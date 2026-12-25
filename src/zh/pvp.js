@@ -13,14 +13,15 @@ const pvpName=G=>{try{return (typeof lbStats==="function"&&lbStats(G).name)||G.p
 function pvpTeam(G){return Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3);}
 const pvpPower=T=>T.length?Math.round(T.reduce((n,f)=>n+ovr(f.a),0)/T.length*10)/10:0;
 function pvpPack(f){const a={};for(const [k] of ATTRS)a[k]=Math.round((f.a[k]||1)*10)/10;return {id:f.id,name:f.name,lv:f.lvl||1,st:fightStyle(f),a,sk:{...(f.skills||{})}};}
-async function pvpUpload(G){const T=pvpTeam(G);if(!T.length||G.trial)return null;try{const r=await fetch(PVP_URL+"/pvp/team",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),name:pvpName(G),team:T.map(pvpPack),power:pvpPower(T)})});
+const pvpNet=()=>typeof lbLive==="function"&&lbLive(); /* v1.91.541: test links and test bots never put a team on the live server; they fight the bot shadows */
+async function pvpUpload(G){const T=pvpTeam(G);if(!T.length||G.trial||!pvpNet())return null;try{const r=await netFetch(PVP_URL+"/pvp/team",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),name:pvpName(G),team:T.map(pvpPack),power:pvpPower(T)})});
   const j=r.ok?await r.json():null;if(j&&j.ok){const P=pvpS(G);P.r=j.rating;P.w=j.w;P.l=j.l;P.up=Date.now();return j;}}catch(e){}return null;}
 /* a bot shadow near our own power, so the list is never empty */
 function pvpBot(G,i,seed){const rng=mulberry32(seed+i*7919),T=pvpTeam(G),pw=pvpPower(T)||8,d=(rng()-.45)*1.6,sty=["power","pressure","counter","footwork","inside"];
   const team=[0,1,2].map(j=>{const a={};for(const [k] of ATTRS)a[k]=clamp(pw+d+(rng()*1.4-.7),3,25);const src=T[j%Math.max(1,T.length)];return {id:"",name:["影子一号","影子二号","影子三号"][j],lv:Math.max(1,((src&&src.lvl)||8)+Math.round(d*2)),st:sty[Math.floor(rng()*5)],a,sk:{}};});
   return {c:"bot"+i,bot:1,name:PVP_BOT_NAMES[(seed+i)%PVP_BOT_NAMES.length],team,pw:Math.round((pw+d)*10)/10,r:Math.round(pvpS(G).r+d*60)};}
 async function pvpFind(G){const P=pvpS(G);UI.pvpBusy=1;render();let L=[];
-  try{if(!P.up||Date.now()-P.up>6*3600e3)await pvpUpload(G);const r=await fetch(`${PVP_URL}/pvp/match?camp=${encodeURIComponent(pvpCamp(G))}&r=${P.r|0}`);const j=r.ok?await r.json():null;if(j&&j.ok)L=j.opp||[];UI.pvpOff=!j;}catch(e){UI.pvpOff=1;}
+  if(!pvpNet())UI.pvpOff=1;else try{if(!P.up||Date.now()-P.up>6*3600e3)await pvpUpload(G);const r=await netFetch(`${PVP_URL}/pvp/match?camp=${encodeURIComponent(pvpCamp(G))}&r=${P.r|0}`);const j=r.ok?await r.json():null;if(j&&j.ok)L=j.opp||[];UI.pvpOff=!j;}catch(e){UI.pvpOff=1;}
   const seed=(G.seed||1)+P.day;for(let i=0;L.length<3;i++)L.push(pvpBot(G,i,seed));P.opp=L.slice(0,3);UI.pvpBusy=0;save();render();}
 /* the shadow fighters, built where the Ladder builds its own (q_lad_ ids are cleared after every bout) */
 function pvpFoe(G,o,i){const m=o.team[i%o.team.length],id=`q_lad_pv${i}`,a={};for(const [k] of ATTRS)a[k]=clamp(+m.a[k]||8,1,25);
@@ -32,11 +33,14 @@ function pvpFight(G,k,live){const P=pvpS(G),o=P.opp&&P.opp[k];if(!o||P.used>=(P.
   P.used++;ladClean(G);const foes=[0,1,2].slice(0,Math.max(1,o.team.length)).map(i=>pvpFoe(G,o,i));UI.modal=null;
   ladRelay(ours,foes,3,live,"pvp",res=>{ladClean(G);pvpDone(G,o,res);});if(!live)render();}
 async function pvpDone(G,o,res){const P=pvpS(G),win=!!res.win;let got=win?PVP_WIN:PVP_LOSS;if(win&&!P.first){P.first=1;got+=PVP_FIRST;}shopGain(G,"pvp",got);
-  if(win)P.w=(P.w||0)+1;else P.l=(P.l||0)+1;let d=0;
-  if(!o.bot){try{const r=await fetch(PVP_URL+"/pvp/result",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),opp:o.c,win:win?1:0})});const j=r.ok?await r.json():null;if(j&&j.ok){d=j.d;P.r=j.rating;}}catch(e){}}
-  else{const E=1/(1+Math.pow(10,((o.r||1000)-P.r)/400));d=Math.round(16*((win?1:0)-E));P.r=Math.max(0,P.r+d);} /* bots move the local rating half as much */
+  if(win)P.w=(P.w||0)+1;else P.l=(P.l||0)+1;let d=0;const net=!o.bot&&pvpNet();
+  if(o.bot){const E=1/(1+Math.pow(10,((o.r||1000)-P.r)/400));d=Math.round(16*((win?1:0)-E));P.r=Math.max(0,P.r+d);} /* bots move the local rating half as much */
   P.best=Math.max(P.best||0,P.r);P.opp=(P.opp||[]).filter(x=>x!==o);save();
-  UI.modal={type:"pvpres",o:{name:o.name,bot:o.bot},res,got,d};render();try{AU.sfx&&AU.sfx(win?"level":"ui");}catch(e){}}
+  /* v1.91.541: the result shows at once; the rating fills in when the server answers (it used to wait on a slow connection with nothing on screen) */
+  const m={type:"pvpres",o:{name:o.name,bot:o.bot},res,got,d,wait:net?1:0,off:!o.bot&&!net?1:0};UI.modal=m;render();try{AU.sfx&&AU.sfx(win?"level":"ui");}catch(e){}
+  if(!net)return;let ok=0;
+  try{const r=await netFetch(PVP_URL+"/pvp/result",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),opp:o.c,win:win?1:0})});const j=r.ok?await r.json():null;if(j&&j.ok){m.d=j.d;P.r=j.rating;P.best=Math.max(P.best||0,P.r);ok=1;save();}}catch(e){}
+  m.wait=0;if(!ok)m.off=1;if(UI.modal===m)render();}
 TIER.pvp={name:"影子对战",win:0,lose:0,rep:0,off:1};
 /* ---- windows ---- */
 function pvpFace(id,dark){const src=id&&typeof faceSrc==="function"?faceSrc(id,"angry"):"";return src?`<img class="pvface${dark?" shadow":""}" src="${src}" alt="" onerror="this.remove()">`:`<span class="pvface shadow">?</span>`;}
@@ -60,7 +64,7 @@ function pvpHTML(m){const P=pvpS(G),T=pvpTeam(G),left=(P.max||PVP_DAY)-P.used,ta
 function pvpResHTML(m){const {o,res,got,d}=m,win=!!res.win;
   const rows=(res.log||[]).map(r=>`<li class="${r.w==="A"?"w":r.w==="B"?"l":"d"}"><b>${esc((G.F[r.a]||{}).name||"")}</b> ${r.w==="A"?"胜":r.w==="B"?"负":"平"}${r.ko?" （KO）":""}${r.combo?` <em class="ladcb">🤝 ${esc(r.combo)}</em>`:""}</li>`).join("");
   return `<div class="ladres ${win?"win":"lose"}"><span class="ladn">影子对战 · ${esc(o.name)}</span><h2>${win?"赢了影子！":"输给影子"}</h2>
-    <p class="meta">积分 ${d>=0?"+":""}${d} → ${pvpS(G).r|0}</p>${rows?`<ol class="ladlog">${rows}</ol>`:""}<div class="ladgot"><span>🏅 +${got} 战章</span></div></div>
+    <p class="meta">${m.wait?"积分 正在上传结果…":m.off?`积分不变 ${pvpS(G).r|0} · 结果没能上传到服务器`:`积分 ${d>=0?"+":""}${d} → ${pvpS(G).r|0}`}</p>${rows?`<ol class="ladlog">${rows}</ol>`:""}<div class="ladgot"><span>🏅 +${got} 战章</span></div></div>
     <div class="mfoot"><button class="btn gold" data-act="pvpopen">回到影子对战</button><button class="btn primary" data-act="closeModal">关闭</button></div>`;}
 if(typeof UPG_MODAL!=="undefined"){UPG_MODAL.pvp=pvpHTML;UPG_MODAL.pvpres=pvpResHTML;}
 function pvpTopLoad(){UI.pvpTop=null;try{fetch(`${PVP_URL}/pvp/top?camp=${encodeURIComponent(pvpCamp(G))}`).then(r=>r.ok?r.json():null).then(j=>{UI.pvpTop=j&&j.ok?j:{err:1};render();}).catch(()=>{UI.pvpTop={err:1};render();});}catch(e){UI.pvpTop={err:1};}}

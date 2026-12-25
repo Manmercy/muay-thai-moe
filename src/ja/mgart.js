@@ -126,4 +126,4 @@ const MGA={
     if(win)man(f,X,!mine,0,ROW.win,2+Math.floor(t*4+i)%2,-Math.abs(Math.sin(t*6+i))*5);else if(lose)man(f,X-s*sh*.12,!mine,-s*.32,ROW.guard,0,0);else man(f,X,!mine,s*(.13+pull*.16)+(calm?0:Math.sin(t*3+i)*.015),ROW.guard,Math.floor(t*5+i)%4,0);
     if(mine&&hv>.3&&!calm){x.fillStyle=`rgba(240,226,190,${hv*.7})`;const q=(1-hv)*18;x.fillRect(X+q,fy-4-q*.4,6,5);x.fillRect(X+8+q*1.3,fy-2-q*.2,4,4);}}};
   side(1,1);side(0,-1);rope();
-  if(hv>0&&!won)this.txt(x,"Heave!!",cx+off-gap*1.6,ry-sh*.62-(1-hv)*10,26+hv*8,"#ffd34a","#5a1408",6);}};
+  if(hv>0&&!won)this.txt(x,"それっ！！",cx+off-gap*1.6,ry-sh*.62-(1-hv)*10,26+hv*8,"#ffd34a","#5a1408",6);}};

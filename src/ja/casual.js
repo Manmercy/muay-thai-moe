@@ -207,7 +207,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
   UI.slot=CASUAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};AU.resume();AU.startMusic("date");
   playScene(casualIntroSteps(G),()=>{save();UI.tab="home";AU.startMusic("hub");render();},{bg:qcKey(G),look:"train"});},
  casualcont:()=>{backupSlot(CASUAL_SLOT);const s0=casualSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("このセーブはこのバージョンでは開けない。データは全部残っていて、消えていない");return;}
-  G=s;UI.slot=CASUAL_SLOT;UI.tab="home";UI.modal=null;UI.title=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}render();});}});
+  G=s;UI.slot=CASUAL_SLOT;tabClaim(CASUAL_SLOT);UI.tab="home";UI.modal=null;UI.title=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}render();});}});
 
 /* ---- v1.91.368 (Man): the Quick Mode hub — one fighter, so the home screen is her training room.
    Her pixel sprite in the middle of her own camp, training menus left and right (tap one = this week's programme, confirmed),
@@ -223,6 +223,7 @@ function qhTip(G,f){const nb=nextBooking(f),wk=nb?nb.week-G.week:99;
   if(f.fatigue>=65)return "かなり疲れてる。今週は回復しましょ。じゃないとけがするわ";
   if(wk<=1)return "試合が近い。試合の準備、負荷を下げて作戦練習を";
   if(nb&&wk>=2&&wk<=3)return `あと${wk}週で対戦：${(G.F[nb.b]||{}).name||"対戦相手"} 計画的にね。きつい練習はあと一週。それから試合の準備よ`;
+  if(f.fatigue<45&&typeof twCoach==="function"){const C=twCoach(f);if(C)return `今は「${PRESETS[C.p].name}」を練習すると勝ちやすくなる。${TW_WHY[C.p]}`;} /* v1.91.535: agrees with the marks on the menu */
   const top=Object.entries(f.a).filter(([k])=>["punch","kick","knee","elbow"].includes(k)).sort((x,y)=>y[1]-x[1])[0][0];
   return f.fatigue>=45?"そこそこ疲れてる。軽めの練習にしてもいいわよ":`強みは${({punch:"パンチ",kick:"キック",knee:"ヒザ",elbow:"ヒジ"})[top]} まずそこを磨いて、それから足りないところを補いましょ`;}
 /* v1.91.396: Quick Mode gets the same timing drill, once a week, for the menus that hit the bag */
@@ -350,7 +351,7 @@ const qYearFights=G=>(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===
 const qWins=(G,ko)=>qYearFights(G).filter(c=>c.res==="W"&&(ko==null||(ko?/KO/.test(c.type||""):!/KO/.test(c.type||"")))).length;
 const QG1={kati:{wk:12,t:"1勝する。小さなジムの子でも戦えると証明するために",ok:G=>qWins(G)>=1},
  mali:{wk:12,t:"2試合に出る。おばあちゃんの治療費のために",ok:G=>qYearFights(G).length>=2},
- rin:{wk:14,t:"判定で1勝する。計算した計画通りに",ok:G=>qWins(G,false)>=1},
+ rin:{wk:14,t:"計算どおり1試合勝つ",ok:G=>qWins(G)>=1}, /* v1.91.535 (Man): a knockout counts too; winning on points, the way she planned it, lifts her morale (qRinPlan) */
  ploy:{wk:14,t:"1勝する。父に時計を止めてもらうために",ok:G=>qWins(G)>=1},
  fah:{wk:16,t:"2勝する。チェンマイに、うちのジムの名前を知ってもらうために",ok:G=>qWins(G)>=2},
  pailin:{wk:14,t:"1勝する。ラボのグラフを外れさせるために",ok:G=>qWins(G)>=1},
@@ -364,7 +365,8 @@ const QGOALS=[
  {wk:49,t:"県王座を獲得",ok:G=>Object.values(G.champ||{}).includes(casPick(G)),last:true}];
 function qGoalState(G){const C=G.casual||{};C.done=C.done||{};return qGoals(G).map((g,i)=>({...g,i,done:!!C.done[i]||(g.ok(G)&&(C.done[i]=true)),failed:C.fail===i}));}
 /* called at the end of each week (engine.js) */
-function qGoalCheck(G){if(!G.casual||G.ended)return;const S=qGoalState(G);for(const g of S){if(g.done||g.last)continue;if(G.week>g.wk){G.casual.fail=g.i;G.ended="season";return;}break;}}
+function qRinPlan(G){const C=G.casual;if(!C||casPick(G)!=="rin"||C.rinPt||G.week>15||qWins(G,false)<1)return;C.rinPt=1;const f=G.F.rin;f.morale=Math.min(100,(f.morale||0)+10);G.log.push("リンが計算どおり判定勝ち · 士気 +10");if(typeof toast==="function")try{toast("リンが計算どおり判定勝ち · 士気 +10");}catch(e){}}
+function qGoalCheck(G){if(!G.casual||G.ended)return;qRinPlan(G);const S=qGoalState(G);for(const g of S){if(g.done||g.last)continue;if(G.week>g.wk){G.casual.fail=g.i;G.ended="season";return;}break;}}
 function qGoalsHTML(G){const S=qGoalState(G),cur=S.find(g=>!g.done&&!g.failed); /* v1.91.398 (usability: hub too dense): one line for the goal that matters now, the year as four dots */
   const left=cur?cur.wk-G.week:0,lab=g=>g.failed?"✕":g.done?"✓":g.wk;
   return `<div class="qg2">${cur?`<div class="qg2-now"><small>目標 · 第${cur.wk}週 · <em>${left>0?`あと${left}週`:"今週！"}</em></small><b>${cur.t}</b></div>`:""}<ol class="qg2-road" aria-label="今年の目標">${S.map(g=>`<li class="${g.failed?"fail":g.done?"done":g===cur?"now":""}" title="第${g.wk}週: ${g.t}"><i>${lab(g)}</i><span class="sr">第${g.wk}週: ${g.t}${g.done?"（達成）":g.failed?"（失敗）":""}</span></li>`).join("")}</ol></div>`;}

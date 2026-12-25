@@ -982,7 +982,12 @@ const regionBlock=(G,wk)=>{const R=G.region;if(!R)return false;const s=G.season|
 let REGION_P=null;
 function regionLoad(){if(typeof REGION!=="undefined")return Promise.resolve(REGION);if(REGION_P)return REGION_P;
   if(typeof window==="undefined"||!window.MTM_JS)return Promise.reject(new Error("no loader"));
-  REGION_P=window.MTM_JS((window.LANG==="en"?"region-en.js":window.LANG==="ja"?"region-ja.js":window.LANG==="zh"?"region-zh.js":"region.js")+"?v="+(window.MTM_BUILD||"")).then(()=>{if(typeof REGION==="undefined")throw new Error("region.js did not run");return REGION;},e=>{REGION_P=null;throw e;});return REGION_P;}
+  if(regionLoad.stale&&Date.now()-regionLoad.stale<60000)return Promise.reject(new Error("newer version online"));
+  /* v1.91.535: a page left open for days asked for the chapter file of a newer build and broke half way — offer the update instead */
+  const fresh=location.protocol!=="https:"||typeof verGT!=="function"?Promise.resolve(null):fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+  REGION_P=fresh.then(j=>{let tried="";try{tried=sessionStorage.getItem("mtm_upd_try")||"";}catch(e){}
+    if(j&&j.v&&tried!==j.v&&verGT(j.v,VERSION)){UPD.newer=j.v;regionLoad.stale=Date.now();throw new Error("newer version online");}
+    return window.MTM_JS((window.LANG==="en"?"region-en.js":window.LANG==="ja"?"region-ja.js":window.LANG==="zh"?"region-zh.js":"region.js")+"?v="+(window.MTM_BUILD||""));}).then(()=>{if(typeof REGION==="undefined")throw new Error("region.js did not run");return REGION;},e=>{REGION_P=null;throw e;});return REGION_P;}
 function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isan","central","south"];
   G.region={edition:1,startAbs:now,belts:Object.fromEntries(R.map(r=>[r,{}])),trip:null,nextTripAbs:now+1,galaAbs:now+1,
     champ:Object.fromEntries(R.map(r=>[r,{state:"locked",fid:null,w:0,l:0}])),cups:[],meet:{},hall:[],pend:[],gc:[]};
@@ -1401,7 +1406,9 @@ const OFFER_BANDS=[-.7,.45,1.4,.9],EFF_BANDS=[-.9,-.1,.8,.3];
 /* v1.83.1: our fighters are stronger than their stats show — skills, mastery, aura, grit, facilities and the corner picking the right plan.
    Measure that edge (in stat points) by sparring a mirror with none of it but a known ring-craft lead; from year 2 matchmaking, the field and rewards all use it. */
 const _edge={};
-function hiddenEdge(f){if(!f||f.camp!=="player")return 0;const key=(traitOf(f)||"")+traitLv(f)+":"+(f.lvl||1)+":"+Object.values(f.skills||{}).reduce((s,v)=>s+v,0)+":"+(f.equip||[]).join()+":"+Math.round(ovr(f.a)*2)/2+":"+(f.aura||0)+":"+(f.grit||0)+":"+(f.facPrep||0)+":"+hasSignature(f);
+function hiddenEdge(f){const g=edgeRun(f);let r;do r=g.next();while(!r.done);return r.value;}
+/* v1.91.535: the same measurement in small steps, so the training menu can run it without a hitch */
+function* edgeRun(f){if(!f||f.camp!=="player")return 0;const key=(traitOf(f)||"")+traitLv(f)+":"+(f.lvl||1)+":"+Object.values(f.skills||{}).reduce((s,v)=>s+v,0)+":"+(f.equip||[]).join()+":"+Math.round(ovr(f.a)*2)/2+":"+(f.aura||0)+":"+(f.grit||0)+":"+(f.facPrep||0)+":"+hasSignature(f);
   if(_edge[f.id]&&_edge[f.id].k===key)return _edge[f.id].v;
   /* v1.91.116 (Man): the cache key rounds her stats to half a point (was a tenth) — the panel costs 2.5× the old clone test, so it re-measures only when she has really grown
      v1.91.116 (Man): measured against a panel of five sparring partners, one per fight style, instead of a flat-stat clone of herself.
@@ -1411,7 +1418,7 @@ function hiddenEdge(f){if(!f||f.camp!=="player")return 0;const key=(traitOf(f)||
   for(const st of Object.keys(EDGE_PANEL)){const T=EDGE_PANEL[st],a={};for(const k of Object.keys(f.a))a[k]=o+(T[k]||0);const d=o-ovr(a);for(const k in a)a[k]+=d;
     const op={...f,id:"_panel_"+st,camp:"npc",canon:false,trait:null,fstyle:st,fstyleN:null,rgSty:null,nlsk:null,vet:OFF,a,skills:{},equip:[],aura:0,grit:0,counterPrep:false,prepBonus:false,ployNotes:false,labPrep:0,morale:65,fatigue:0,injury:0};
     let best=0;for(const plan of Object.keys(PLANS)){let w=0;for(let i=0;i<n;i++){const F=newFight(me,op,{seed:7001+i*13,rounds:3,planA:plan});
-      while(!F.over){F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);fightRound(F);}w+=F.result.win==="A"?1:F.result.win==="D"?.5:0;}best=Math.max(best,w/n);}
+      while(!F.over){F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);fightRound(F);}w+=F.result.win==="A"?1:F.result.win==="D"?.5:0;yield;}best=Math.max(best,w/n);}
     const r=clamp(best,.03,.97);lsum+=Math.log(r/(1-r));}
   const v=Math.max(0,OFF+lsum/5/.9-EDGE_CAL);_edge[f.id]={k:key,v};return v;}
 const EDGE_PANEL={power:{punch:1.5,power:1.5,speed:-1,foot:-.5},pressure:{elbow:1,stamina:1.5,power:.5,guard:-1,counter:-.5},counter:{counter:1.5,guard:1.5,iq:1,power:-1,stamina:-.5},footwork:{foot:1.5,kick:1.5,speed:1,clinch:-1,power:-.5},inside:{knee:1.5,clinch:1.5,dur:1,foot:-1,speed:-.5}},EDGE_CAL=.55;
@@ -7069,6 +7076,18 @@ EVENTS.push(
   {n:"ploy",f:"pout",l:"casual",t:"…That day I was angry at myself, not you. I just didn't know how to say it."},
   {n:"nar",t:"Ploy sets the sacks down for a moment.",choice:[{t:"Pick up the other sack without a word",fx:G=>{(G.flags=G.flags||{}).ployProud=0;add(G,"ploy","bond",3);},then:[{n:"nar",t:"You walk to the patch in silence. Ploy hands you a spade: the first time she has ever shared one."},{n:"ploy",f:"happy",l:"casual",t:"…That side's channel is yours. This side's mine."}]},{t:"\"You don't have to carry it alone.\"",fx:G=>{(G.flags=G.flags||{}).ployProud=0;add(G,"ploy","bond",3);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…Dad taught me to carry things myself. Nobody taught me to ask."},{n:"ploy",f:"happy",l:"casual",t:"Then I'm asking. Help me carry this."}]}]}]});
 
+/* v1.91.541 (a real player's iPhone): iOS limits the memory of all canvases together, and the ones a redraw throws away wait for the garbage collector.
+   After a few fights getContext("2d") came back null and the fight screen crashed. Now a canvas that left the page is emptied right away (cvDrop, called by
+   render), and if there is still no room that one picture stays blank while the game goes on. */
+const CV_GONE=new Set();let cvTm=null,cvLow=0;
+function cvSweep(){cvTm=null;for(const c of [...CV_GONE]){CV_GONE.delete(c);if(c.isConnected)continue;const L=c.__ca;if(L){for(const k in L)if(L[k]&&L[k].getContext)L[k].width=L[k].height=0;c.__ca=null;}c.width=c.height=0;}}
+function cvDrop(list){let n=0;for(const c of list)if(!c.isConnected){CV_GONE.add(c);n++;}if(n&&!cvTm)cvTm=setTimeout(cvSweep,400);}
+function cvBlank(cv){const im=(w,h)=>({width:w=Math.max(1,w|0),height:h=Math.max(1,h|0),data:new Uint8ClampedArray(w*h*4)}),st={canvas:cv,globalAlpha:1,lineWidth:1,imageSmoothingEnabled:false},no=()=>{},
+    fn={measureText:()=>({width:0}),getImageData:(x,y,w,h)=>im(w,h),createImageData:(w,h)=>im(w,h)};
+  return new Proxy(st,{get:(t,k)=>k in t?t[k]:fn[k]||(/^create/.test(String(k))?()=>({addColorStop:no,setTransform:no}):no),set:(t,k,v)=>{t[k]=v;return true;}});}
+if(typeof HTMLCanvasElement!=="undefined"){const P=HTMLCanvasElement.prototype,g0=P.getContext;
+  P.getContext=function(t,o){let x=g0.call(this,t,o);if(x||t!=="2d")return x;cvSweep();x=g0.call(this,t,o);if(x)return x;
+    if(!cvLow){cvLow=1;try{window.MTM_STATS&&MTM_STATS.track("canvas_low",{});}catch(e){}}return this.__nx||(this.__nx=cvBlank(this));};}
 // ================= MUAY THAI MOE v1.2 — PIXEL SYSTEMS =================
 const ASSET="a/";
 const IMGS={};
@@ -8725,6 +8744,136 @@ function pfxOver(el,k,o={}){if(!el||pfxCalm()||!PFX[k])return;const P=PFX[k],sc=
   if(getComputedStyle(el).position==="static")el.style.position="relative";(o.behind?el.prepend(cv):el.appendChild(cv));const x=cv.getContext("2d"),t0=performance.now()+(o.delay||0);pfxImg(k);
   const step=t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);if(!pfxDraw(x,k,P.ax*sc,P.ay*sc,t-t0,sc)){cv.remove();return;}requestAnimationFrame(step);};requestAnimationFrame(step);}
 
+/* v1.91.538 (Man, 24 Dec: "check the bugs in the mini-games, the new ones and the old ones; prettier and more fun, but the same buttons, nothing strange, not too hard").
+   RMK = the small pixel-drawing kit every mini-game shares, then the stages of the camp's own games: the kick bag, Auntie Taew's somtam stall and the tug of war.
+   Rules, notes, timing and buttons stay in src/quest.js; this file only paints. */
+const RMK={
+ css(){if(document.getElementById("rm-css"))return;const s=document.createElement("style");s.id="rm-css";s.textContent=`
+.mgame.rm{padding:8px;overflow:hidden;background:#0c0818}
+.mgame.rm .rmbox{width:min(480px,100%);height:calc(100dvh - 16px);max-height:860px;padding:8px;gap:8px;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.rmhud{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:700}.rmhud img{width:40px;height:40px;image-rendering:pixelated;box-shadow:0 0 0 2px #0c0818,0 0 0 4px #6b5a9a;background:#1a1230}.rmhud .sp{flex:1;min-width:0}.rmhud>span:not(.sp){flex:none;white-space:nowrap}.rmhud small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rmhud small{display:block;font-weight:500;opacity:.8}.rmhud b{font-variant-numeric:tabular-nums}
+.rmst{position:relative;min-height:0;overflow:hidden;box-shadow:inset 0 0 0 3px #6b5a9a;background:#120c22;touch-action:none}.rmst canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rmfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rmpop{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:20px;white-space:nowrap;color:#fff;text-shadow:2px 2px 0 #120c22,-2px 2px 0 #120c22,2px -2px 0 #120c22,-2px -2px 0 #120c22;animation:rmpop .8s steps(12) both}.rmpop.p{color:#ffd34d;font-size:26px}.rmpop.g{color:#a8e67a}.rmpop.m{color:#c9bfe6}.rmpop.big{font-size:min(34px,8.4vw)}
+@keyframes rmpop{0%{transform:translate(-50%,-30%) scale(.6)}20%{transform:translate(-50%,-60%) scale(1.15)}40%{transform:translate(-50%,-60%) scale(1)}75%{opacity:1}100%{transform:translate(-50%,-120%);opacity:0}}
+.rmpan{position:absolute;left:10px;right:10px;bottom:10px;max-width:560px;margin:0 auto;padding:12px;background:rgba(24,16,44,.94);box-shadow:0 0 0 2px #0c0818,0 0 0 4px #ffd34d;display:grid;gap:8px}.rmpan[hidden]{display:none}
+.rmpan h3{margin:0;text-align:center;font-size:20px;color:#ffe9b0}.rmpan p{margin:0}.rmpan .who{display:flex;gap:10px;align-items:center}.rmpan .who img{width:56px;height:56px;flex:none;image-rendering:pixelated;box-shadow:0 0 0 2px #0c0818,0 0 0 4px #6b5a9a}.rmpan .res{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-weight:600}
+.rmstar{display:flex;justify-content:center;gap:6px}.rmstar i{width:36px;height:36px;background:#4a3f6b;clip-path:polygon(50% 0,64% 34%,100% 38%,73% 62%,82% 98%,50% 78%,18% 98%,27% 62%,0 38%,36% 34%)}.rmstar i.on{background:#ffd34d;animation:rmst .4s steps(6) both;animation-delay:calc(var(--i)*.18s)}@keyframes rmst{0%{transform:scale(0)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
+.rmctl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.rmctl .btn{min-height:64px;margin:0;font-size:19px;touch-action:manipulation}.rmctl .btn.hot{background:#e8b23a;color:#1a1208;animation:rmhot .5s steps(2) infinite}@keyframes rmhot{50%{filter:brightness(1.25)}}.rmctl .btn:disabled{opacity:.45}
+.rmbar{flex:1;height:16px;background:#1a1230;box-shadow:0 0 0 2px #0c0818,0 0 0 4px #6b5a9a;position:relative}.rmbar b{position:absolute;left:0;top:0;bottom:0;background:#4ec3e0}.rmbar.low b{background:#ff6b6b}
+.rmfeed{position:absolute;left:8px;right:8px;display:grid;gap:3px;font-size:13px;pointer-events:none}.rmfeed p{margin:0;padding:2px 8px;width:max-content;max-width:100%;background:rgba(12,8,24,.78);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rmfeed p.h{color:#ff9d9d}.rmfeed p.c{color:#9be0ff}.rmfeed p.m{color:#ffd34d}
+@media (min-width:900px) and (min-height:560px){.mgame.rm .rmbox{width:min(1080px,94vw);max-height:none;padding:12px}.rmpan{bottom:24px;padding:16px}.rmctl{max-width:640px;width:100%;margin:0 auto}}
+@media (max-height:600px){.rmctl .btn{min-height:52px}.rmpan .who img{width:44px;height:44px}.rmstar i{width:28px;height:28px}}
+@media (prefers-reduced-motion:reduce){.rmpop,.rmstar i.on,.rmctl .btn.hot{animation-duration:.01s;animation-iteration-count:1}.rmpop{animation:none}}`;document.head.appendChild(s);},
+ shell(id){this.css();let el=document.getElementById(id);if(!el){el=document.createElement("div");el.id=id;document.body.appendChild(el);el.addEventListener("click",e=>{if(performance.now()-(el._at||0)<380&&e.target.closest(".rmctl")){e.stopPropagation();e.preventDefault();}},true);}el.className="mgame rm";
+  el.innerHTML=`<div class="mbox px rmbox"><div class="rmhud"></div><div class="rmst"><canvas></canvas><div class="rmfx"></div><div class="rmpan" hidden></div></div><div class="rmctl"></div></div>`;return el;},
+ /* a canvas painted in the game's own units but at the screen's real pixels: sharp on phones, wider on a computer. base = the units the old fixed canvas had */
+ stage(cv,bw,bh){const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(2,window.devicePixelRatio||1);if(!w||!h)return null;const k=Math.min(w/bw,h/bh);if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r);}
+  const x=cv.getContext("2d");x.setTransform(k*r,0,0,k*r,0,0);x.imageSmoothingEnabled=false;return {x,W:w/k,H:h/k};},
+ q:(M,c)=>{const e=M.el();return e&&e.querySelector(c);},
+ hud(M,h){const e=RMK.q(M,".rmhud");if(e)e.innerHTML=h;},ctl(M,h){const e=RMK.q(M,".rmctl");if(e){e.innerHTML=h;M.el()._at=performance.now();}},
+ pan(M,h){const e=RMK.q(M,".rmpan");if(e){e.hidden=!h;e.innerHTML=h||"";}},
+ who:(id,m,t)=>`<div class="who"><img src="${faceSrc(id,m)}" alt=""><p>${esc(t)}</p></div>`,
+ stars:n=>`<div class="rmstar" aria-label="${n}/3">${[0,1,2].map(i=>`<i class="${i<n?"on":""}" style="--i:${i}"></i>`).join("")}</div>`,
+ pop(M,x,y,t,c){const f=RMK.q(M,".rmfx");if(!f)return;while(f.children.length>5)f.firstChild.remove();const e=document.createElement("span");e.className="rmpop "+(c||"");e.textContent=t;f.appendChild(e);const w=e.offsetWidth/2+6;e.style.left=Math.max(w,Math.min(f.clientWidth-w,x))+"px";e.style.top=Math.max(34,y)+"px";setTimeout(()=>e.remove(),820);},
+ sfx(k){try{AU.sfx&&AU.sfx(k);}catch(e){}},
+ calm:()=>{try{return matchMedia("(prefers-reduced-motion:reduce)").matches||pfxCalm();}catch(e){return false;}},
+ music(S,m){try{S.pm=AU.playing?AU.mode:null;if(m)AU.startMusic(m);else AU.stopMusic();}catch(e){}},
+ back(S){try{AU.startMusic(S.pm||"hub");}catch(e){}},
+ /* one rAF per open game; time lost in a hidden tab is handed to M.skip so nothing is missed while away */
+ loop(M){const S=M.st;let last=performance.now();const tk=()=>{const el=M.el();if(M.st!==S||!el)return;const now=performance.now();let dt=(now-last)/1000;last=now;if(dt>.4){M.skip&&M.skip(dt);dt=.016;}dt=Math.min(.05,dt);
+   const cv=el.querySelector("canvas"),W=cv.clientWidth,H=cv.clientHeight,r=Math.min(2,window.devicePixelRatio||1);if(W&&H){if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r);}
+    S.W=W;S.H=H;M.step&&M.step(dt,now);if(M.st!==S)return;const x=cv.getContext("2d");x.setTransform(r,0,0,r,0,0);x.imageSmoothingEnabled=false;M.paint(x,W,H,now);}requestAnimationFrame(tk);};requestAnimationFrame(tk);},
+ /* small shapes drawn at art-pixel size, snapped to hard edges and outlined, so they sit with the sprites */
+ C:{},
+ pix(k,w,h,fn,line){if(this.C[k])return this.C[k];const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});fn(x);const D=x.getImageData(0,0,w,h),d=D.data,A=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++){A[i]=d[i*4+3]>110?1:0;d[i*4+3]=A[i]?255:0;for(let j=0;j<3;j++)d[i*4+j]=Math.round(d[i*4+j]/12)*12;}
+  if(line!==false){const L=line||[26,14,30];for(let y=0;y<h;y++)for(let q=0;q<w;q++){const i=y*w+q;if(A[i])continue;if((q&&A[i-1])||(q<w-1&&A[i+1])||(y&&A[i-w])||(y<h-1&&A[i+w])){d[i*4]=L[0];d[i*4+1]=L[1];d[i*4+2]=L[2];d[i*4+3]=255;}}}
+  x.putImageData(D,0,0);return this.C[k]=c;},
+ poly(x,c,...p){x.fillStyle=c;x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.closePath();x.fill();},
+ put(x,c,cx,cy,sc,o={}){x.save();x.translate(cx,cy);if(o.r)x.rotate(o.r);if(o.f)x.scale(-1,1);if(o.a!=null)x.globalAlpha=o.a;x.drawImage(c,-c.width*sc*(o.ax==null?.5:o.ax),-c.height*sc*(o.ay==null?.5:o.ay),c.width*sc,c.height*sc);x.restore();},
+ cover(x,name,X,Y,W,H,fx=.5,fy=.5,z=1){const im=img(name);if(!im.complete||!im.naturalWidth)return false;const r=Math.max(W/im.naturalWidth,H/im.naturalHeight)*z,sw=W/r,sh=H/r;x.save();x.imageSmoothingEnabled=true;x.drawImage(im,(im.naturalWidth-sw)*fx,(im.naturalHeight-sh)*fy,sw,sh,X,Y,W,H);x.restore();return true;},
+ grad(x,X,Y,W,H,...st){const g=x.createLinearGradient(0,Y,0,Y+H);st.forEach((c,i)=>g.addColorStop(i/(st.length-1),c));x.fillStyle=g;x.fillRect(X,Y,W,H);},
+ /* chunky particles */
+ burst(S,x,y,n,cols,v=160,g=260,life=.8,sz=5){S.P=S.P||[];if(RMK.calm())n=Math.min(6,n);for(let i=0;i<n;i++){const a=Math.random()*6.283,s=v*(.35+Math.random()*.65);S.P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,g,l:life*(.6+Math.random()*.4),t:0,c:cols[i%cols.length],s:sz*(.7+Math.random()*.6)});}},
+ parts(S,x,dt){const P=S.P;if(!P)return;for(const p of P){p.t+=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const s=Math.max(2,Math.round(p.s*(1-p.t/p.l*.6)));x.fillStyle=p.c;x.fillRect(Math.round(p.x-s/2),Math.round(p.y-s/2),s,s);}S.P=P.filter(p=>p.t<p.l);},
+ heart(){return this.pix("heart",13,12,x=>{x.fillStyle="#ff5a9a";[[2,1,3,1],[8,1,3,1],[1,2,5,1],[7,2,5,1],[1,3,11,3],[2,6,9,1],[3,7,7,1],[4,8,5,1],[5,9,3,1],[6,10,1,1]].forEach(r=>x.fillRect(...r));x.fillStyle="#ffc2dc";x.fillRect(3,3,2,2);});}};
+
+/* ---------- the camp's rhythm games: same lane, same drum, a real stage behind them ---------- */
+const MGA={
+ F:'"Chakra Petch","IBM Plex Sans Thai",sans-serif',
+ txt(x,t,X,Y,sz,col,st="#120c22",lw=5,al="center"){x.font=`900 ${sz}px ${this.F}`;x.textAlign=al;x.lineJoin="round";x.lineWidth=lw;x.strokeStyle=st;x.strokeText(t,X,Y);x.fillStyle=col;x.fillText(t,X,Y);},
+ bag(){return RMK.pix("mgbag",40,112,x=>{x.fillStyle="#8a8794";for(let i=0;i<7;i++){x.fillRect(19,i*3,2,2);x.fillRect(19-i,14+i*1.6,2,2);x.fillRect(19+i,14+i*1.6,2,2);}
+   x.fillStyle="#7d1420";x.beginPath();x.roundRect(5,24,30,84,7);x.fill();x.fillStyle="#c3283a";x.beginPath();x.roundRect(6,24,26,82,6);x.fill();x.fillStyle="#e2465a";x.fillRect(9,28,8,72);x.fillStyle="#ff8a94";x.fillRect(11,32,3,30);x.fillRect(11,66,3,8);
+   x.fillStyle="#2a1a24";x.fillRect(5,34,30,5);x.fillRect(5,92,30,5);x.fillStyle="#f0c24a";x.fillRect(17,35,5,3);x.fillRect(17,93,5,3);
+   x.fillStyle="#f3dfb8";x.fillRect(5,58,30,9);x.fillStyle="#d9b878";x.fillRect(5,65,30,2);x.fillStyle="#2f62b8";x.fillRect(5,61,30,3);});},
+ mortar(){return RMK.pix("mgmortar",56,46,x=>{RMK.poly(x,"#8a4a26",6,10,50,10,46,40,38,45,18,45,10,40);RMK.poly(x,"#b86a3a",6,10,40,10,35,40,28,44,18,44,10,40);RMK.poly(x,"#d9905a",9,12,18,12,18,40,14,38);x.fillStyle="#5e2f16";x.fillRect(5,7,46,6);x.fillStyle="#c97a46";x.fillRect(5,5,46,4);x.fillStyle="#7a3e1e";x.fillRect(12,24,32,2);x.fillRect(13,29,30,2);
+   x.fillStyle="#b9e07a";for(const q of [[12,2,8,4],[24,1,9,5],[36,2,7,4]])x.fillRect(...q);x.fillStyle="#e8f5b0";for(const q of [[17,1,6,2],[30,0,5,2]])x.fillRect(...q);x.fillStyle="#e8402f";x.fillRect(20,2,5,4);x.fillRect(33,3,4,3);x.fillStyle="#3f9a3f";x.fillRect(10,4,3,2);});},
+ pestle(){return RMK.pix("mgpestle",14,62,x=>{x.fillStyle="#a8743e";x.beginPath();x.roundRect(3,1,8,58,4);x.fill();x.fillStyle="#d2a066";x.fillRect(4,3,3,52);x.fillStyle="#7c5228";x.beginPath();x.roundRect(1,44,12,16,5);x.fill();x.fillStyle="#b98650";x.fillRect(3,46,3,11);});},
+ plate(){return RMK.pix("mgplate",34,16,x=>{x.fillStyle="#dfe6ee";x.beginPath();x.ellipse(17,11,15,4,0,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.ellipse(17,10,13,3,0,0,7);x.fill();x.fillStyle="#b9e07a";x.beginPath();x.ellipse(17,7,9,4,0,0,7);x.fill();x.fillStyle="#e8f5b0";x.fillRect(12,4,4,2);x.fillRect(19,5,5,2);x.fillStyle="#e8402f";x.fillRect(15,6,3,2);x.fillRect(22,7,3,2);x.fillStyle="#7a4a2a";x.fillRect(10,7,2,2);x.fillRect(18,3,2,2);});},
+ basket(k){return RMK.pix("mgbk"+k,30,22,x=>{x.fillStyle=["#7ab84a","#e8402f","#f2e6c8"][k];for(const q of [[8,8,5],[15,6,5],[22,8,5]]){x.beginPath();x.arc(...q,0,7);x.fill();}x.fillStyle=["#a8dc72","#ff7a62","#fffaf0"][k];x.fillRect(7,5,3,2);x.fillRect(14,3,3,2);x.fillRect(21,5,3,2);RMK.poly(x,"#b9854a",2,10,28,10,24,21,6,21);x.fillStyle="#d9a868";for(let i=0;i<5;i++)x.fillRect(4+i*5,12,3,3);x.fillStyle="#8a5c2c";x.fillRect(3,16,24,2);});},
+ /* where the ground is in each picture (0 top … 1 bottom), which part to show, and what the place needs: n night lamp light, roof the tin roof we train under, lan sky lanterns */
+ BG:{bg_river_dawn:{g:.84,x:.42},bg_temple:{g:.8,x:.42},bg_camp_day:{g:.84,x:.5},bg_fair:{g:.8,x:.45,n:1},bg_gym_night:{g:.86,x:.42,n:1},bg_camp_rain:{g:.8,x:.42,roof:1},bg_songkran:{g:.78,x:.42},bg_camp_night:{g:.84,x:.45,n:1,lan:1},bg_backstage:{g:.86,x:.5,n:1},
+  bg_somtam_stall:{g:.84,x:.36},bg_market_morning:{g:.72,x:.42},bg_market:{g:.78,x:.5},bg_night_north:{g:.86,x:.4,n:1},bg_food:{g:.93,x:.5,n:1},bg_sea_day:{g:.82,x:.55},bg_night_isan:{g:.82,x:.45,n:1,lan:1},bg_night_central:{g:.86,x:.5,n:1},bg_camp_buatasao:{g:.82,x:.5}},
+ /* everything behind the note lane. H is the full height in game units, the lane keeps its 78 at the bottom */
+ stage(B,x,W,H,t,pul,bph){const S=B.st,f=G.F[S.id],SH=H-78,tam=S.mode==="somtam",z=Math.max(1,Math.min(SH/222,W/290,1.75)),cx=W/2-(W<420&&!tam&&!S.duel?18:0),fy=SH-20,now=performance.now(),dt=(t-S.hitT)*1000,hit=dt>=0&&dt<450,beat=t>0?Math.floor(t/S.beat):0,calm=RMK.calm(),hot=S.combo>=10;
+  const bi=S.bgImg,P=this.BG[String(S.bgN||"").replace(".webp","")]||{g:.84,x:.5};
+  if(bi&&bi.complete&&bi.naturalWidth){/* the picture is scaled and moved so that its ground runs under everybody's feet */const iw=bi.naturalWidth,ih=bi.naturalHeight,r=Math.max(W/iw,fy/(P.g*ih),(SH-fy)/((1-P.g)*ih))*(calm?1:1+pul*.004),bw=iw*r,bh=ih*r;x.save();x.beginPath();x.rect(0,0,W,SH);x.clip();x.imageSmoothingEnabled=true;x.drawImage(bi,(W-bw)*P.x,fy-P.g*bh,bw,bh);x.restore();RMK.grad(x,0,0,W,SH,"rgba(16,10,30,.02)","rgba(16,10,30,.08)","rgba(16,10,30,.34)");}else RMK.grad(x,0,0,W,SH,"#2a1d4a","#4a2f5a");
+  if(P.lan&&!calm)for(let i=0;i<9;i++){const q=((now/26000+i*.23)%1),X=((i*97.3)%(W+40))-20+Math.sin(now/1700+i)*8,Y=SH*.62*(1-q),sz=(i%3+2)*1.5*z*.55;x.globalAlpha=Math.min(1,q*6,(1-q)*3);x.fillStyle="#ffb04a";x.fillRect(X-sz*1.4,Y-sz*2,sz*2.8,sz*3.6);x.fillStyle="#ffe9a8";x.fillRect(X-sz*.7,Y,sz*1.4,sz*1.4);x.fillStyle="#e8762a";x.fillRect(X-sz*1.4,Y+sz*1.4,sz*2.8,sz*.4);x.globalAlpha=1;}
+  if(P.n){x.save();x.translate(cx,fy);x.scale(1,.2);const g=x.createRadialGradient(0,0,10,0,0,Math.min(W*.62,230*z));g.addColorStop(0,"rgba(255,214,140,.4)");g.addColorStop(1,"rgba(255,190,110,0)");x.fillStyle=g;x.fillRect(-W,-fy*2,W*2,fy*4);x.restore();}
+  if(P.roof&&!tam){/* under the camp's tin roof, rain outside */const rh=Math.min(34*z,SH*.12);for(let q=0,i=0;q<W;q+=11,i++){x.fillStyle=i%2?"#77808c":"#5b6470";x.fillRect(q,0,11,rh);x.fillStyle="#98a2ae";x.fillRect(q,0,2,rh);if(i%7===3){x.fillStyle="#8a5a3c";x.fillRect(q+2,rh*.3,7,rh*.5);}}x.fillStyle="#3a2618";x.fillRect(0,rh,W,6*z);x.fillStyle="#6a4428";x.fillRect(0,rh,W,2*z);for(let i=0;i<W/22;i++){const q=(now/520+i*.37)%1;x.fillStyle="rgba(200,220,255,.75)";x.fillRect(i*22+6,rh+6*z+q*(fy-rh-10),2,7);}for(const X of [6*z,W-13*z]){x.fillStyle="#3a2618";x.fillRect(X,rh,8*z,fy-rh);x.fillStyle="#7a4e2a";x.fillRect(X,rh,5*z,fy-rh);}}
+  /* ten in a row and the place warms up */
+  if(hot){const a=Math.min(.34,.12+S.combo*.006)*(.75+pul*.25);const g=x.createRadialGradient(cx,fy-60,10,cx,fy-60,W*.7);g.addColorStop(0,`rgba(255,196,70,${a})`);g.addColorStop(1,"rgba(255,140,60,0)");x.fillStyle=g;x.fillRect(0,0,W,SH);if(!calm)for(let i=0;i<9;i++){const q=(now/1400+i*.37)%1;x.fillStyle=i%2?"#ffd34a":"#ff9a4a";x.globalAlpha=1-q;const s=i%3?3:5;x.fillRect((i*83.7)%W+Math.sin(q*6+i)*8,fy-q*(SH*.75),s,s);x.globalAlpha=1;}}
+  const shd=(X,w)=>{x.fillStyle="rgba(10,6,20,.38)";x.beginPath();x.ellipse(X,fy-1,w,w*.15,0,0,7);x.fill();},ch=180*z*.92,fx=cx-(tam?(W>520?46:34):40)*z;
+  /* who is watching: the champion in a duel, Kru Daeng by the bag, the queue at the stall */
+  if(S.duel&&S.duel.opp){const X=Math.max(38*z,fx-(W>520?150:104)*z);shd(X,26*z);drawFrame(x,img(spriteFile(S.duel.opp+"_sheet")),S.mode==="bag"?(beat%2?ROW.knee:ROW.guard):(beat%2?ROW.punch:ROW.guard),beat%2?(bph<.45?2:3):beat%4,X,fy,112*z,false);}
+  if(!tam&&!S.duel&&W>300){const X=Math.min(W-26*z,cx+(W>520?150:128)*z),up=hot||S.cpop&&t-S.cpop.t<1.2;shd(X,24*z);drawFrame(x,img("coach_daeng_"+(typeof xmasOn==="function"&&xmasOn()?"xmas_":"")+"sheet.webp"),up?ROW.win:ROW.idle,up?(beat%2?3:2):Math.floor(now/320)%4,X,fy-(up&&!calm?pul*6:0),(W>520?106:92)*z,true);}
+  if(tam)this.tam(B,x,W,SH,t,z,cx,fy,hit,dt,shd,ch,fx,now,calm);
+  else{const sw=hit?Math.sin(dt/85)*Math.max(0,1-dt/450)*(S.hitK==="L"?.2:.13):Math.sin(now/800)*.018,bx=cx+44*z,sc=1.5*z,b=this.bag(),top=Math.max(-14*z,fy-(112*sc+30*z));const by=Math.max(2*z,top-8*z),arm=36*z;/* a wooden training frame that stands on the ground, wherever we are */
+   for(const d of [-1,1]){const X=bx+d*arm;x.strokeStyle="#2c1a10";x.lineWidth=8*z;x.lineCap="butt";x.beginPath();x.moveTo(X,by);x.lineTo(X+d*7*z,fy);x.stroke();x.strokeStyle="#7a4e2a";x.lineWidth=5.5*z;x.beginPath();x.moveTo(X,by);x.lineTo(X+d*7*z,fy);x.stroke();x.strokeStyle="#a8703e";x.lineWidth=1.6*z;x.beginPath();x.moveTo(X-1.6*z,by);x.lineTo(X-1.6*z+d*7*z,fy-2*z);x.stroke();x.fillStyle="#2c1a10";x.fillRect(X+d*7*z-9*z,fy-4*z,18*z,6*z);x.fillStyle="#6a4428";x.fillRect(X+d*7*z-8*z,fy-3*z,16*z,3.5*z);}
+   x.fillStyle="#2c1a10";x.fillRect(bx-arm-7*z,by-1*z,arm*2+14*z,10*z);x.fillStyle="#7a4e2a";x.fillRect(bx-arm-6*z,by,arm*2+12*z,8*z);x.fillStyle="#a8703e";x.fillRect(bx-arm-6*z,by,arm*2+12*z,2.4*z);x.fillStyle="#d8c08a";x.fillRect(bx-6*z,by-1.5*z,12*z,11*z);x.fillStyle="#a8895a";for(let i=0;i<3;i++)x.fillRect(bx-6*z,by+(i*3.6)*z,12*z,1.2*z);shd(bx,24*z);
+   x.save();x.translate(bx,top);x.rotate(-sw);x.drawImage(b,-20*sc*(hit&&dt<90?.92:1),0,40*sc*(hit&&dt<90?.92:1),112*sc);x.restore();shd(fx,40*z);}
+  const row=hit?(tam?"punch":S.hitK==="L"?"knee":"punch"):(tam?"idle":"guard"),fr=hit?Math.min(3,Math.floor(dt/90)):Math.floor(now/260)%4;if(!tam)try{drawFrame(x,sheetFor(f),ROW[row],fr,fx,fy-(hit||calm?0:pul*2),ch,false);}catch(e){}
+  const L=S.fx[S.fx.length-1];if(L&&L.q!=="miss"&&hit){const px=tam?cx+(W>520?34:42)*z:cx+26*z,py=tam?fy-62*z:fy-(S.hitK==="L"?84:92)*z;pfxDraw(x,"crit-hit",px,py,dt,(L.q==="perfect"?1.05:.7)*z);}},
+ /* Auntie Taew's stall: her, the table, the mortar, plates going out to a queue; Jae Pla's stall across the lane */
+ tam(B,x,W,SH,t,z,cx,fy,hit,dt,shd,ch,fx,now,calm){const S=B.st,f=G.F[S.id],wide=W>520,mx=cx+(W>520?34:42)*z,ty=fy-40*z,tw=(wide?230:150)*z,tx=cx-(wide?18:6)*z,bob=calm?0:Math.sin(now/420)*2*z;
+  const vend=(k,X,Y,h,bb)=>{const im=img(k);if(!im.complete||!im.naturalWidth)return;const sh=im.naturalHeight*.52,w=im.naturalWidth*h/sh;x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(im,0,0,im.naturalWidth,sh,X-w/2,Y-h+bb,w,h);x.restore();};
+  if(!S.duel){/* the rival */const s=z*(wide?1.05:.74),rx=wide?cx-250*z:3,ry=wide?fy-118*s:fy-22*z-114*s;if(!wide){x.fillStyle="rgba(10,6,20,.3)";x.beginPath();x.ellipse(rx+49*s,ry+116*s,54*s,7*s,0,0,7);x.fill();}x.fillStyle="#5a3e24";x.fillRect(rx+5*s,ry+10*s,5*s,108*s);x.fillRect(rx+87*s,ry+10*s,5*s,108*s);vend("npc_vendor_green.webp",rx+46*s,ry+80*s,66*s,Math.max(0,Math.sin(t/S.beat*Math.PI))*-3*s);
+   x.fillStyle="#8a5c34";x.fillRect(rx,ry+76*s,98*s,8*s);x.fillStyle="#2f7a48";x.fillRect(rx+2*s,ry+84*s,94*s,30*s);x.fillStyle="#27663c";for(let i=0;i<5;i++)x.fillRect(rx+(8+i*19)*s,ry+84*s,8*s,30*s);RMK.put(x,this.mortar(),rx+74*s,ry+78*s,.62*s,{ay:1});
+   for(let i=0;i<7;i++){x.fillStyle=i%2?"#f3f7f0":"#2f8a50";x.fillRect(rx+(-4+i*15.2)*s,ry-6*s,15.4*s,18*s);x.beginPath();x.arc(rx+(3.6+i*15.2)*s,ry+12*s,7.6*s,0,Math.PI);x.fill();}this.txt(x,"Jae Pla's Som Tam",rx+49*s,ry+6*s,Math.max(9.5,10*s),"#fff","#14361f",3);}
+  shd(fx,40*z);try{const row=hit?"punch":"idle";drawFrame(x,sheetFor(f),ROW[row],hit?Math.min(3,Math.floor(dt/90)):Math.floor(now/260)%4,fx,fy-(hit||calm?0:0),ch,false);}catch(e){}
+  if(wide)vend("npc_vendor_red.webp",cx+118*z,ty+6*z,126*z,bob);
+  /* table with a checked cloth */
+  const t0=wide?tx:mx-46*z,t1=wide?tx+tw:Math.min(W-46*z,mx+tw*.62);x.fillStyle="rgba(10,6,20,.34)";x.beginPath();x.ellipse((t0+t1)/2,fy-1,(t1-t0)*.54,6*z,0,0,7);x.fill();for(const X of [t0+4*z,t1-9*z]){x.fillStyle="#3a2618";x.fillRect(X-1,ty+8*z,7*z,fy-ty-8*z);x.fillStyle="#7a4e2a";x.fillRect(X,ty+8*z,5*z,fy-ty-9*z);}x.fillStyle="#7a4e2a";x.fillRect(t0,ty,t1-t0,8*z);x.fillStyle="#a8703e";x.fillRect(t0,ty,t1-t0,3*z);for(let i=0,w=9*z;t0+i*w<t1;i++)for(let j=0;j<3;j++){x.fillStyle=(i+j)%2?"#f6ede0":"#d2404a";x.fillRect(t0+i*w,ty+8*z+j*7*z,Math.min(w,t1-t0-i*w),7*z);}x.fillStyle="rgba(20,8,16,.25)";x.fillRect(t0,ty+25*z,t1-t0,4*z);
+  const py=hit&&S.hitK==="L"?Math.min(1,dt/60)*20*Math.max(0,1-(dt-60)/280):0,pr=hit&&S.hitK==="R"?Math.sin(dt/42)*.32*Math.max(0,1-dt/420):0,m=this.mortar(),ms=1.25*z;
+  RMK.put(x,this.pestle(),mx+4*z,ty+4*z-32*z+py*z,1.25*z,{ay:.86,r:pr+.1});x.save();x.beginPath();x.rect(mx-60*z,ty-50*z+6*ms,120*z,70*z);x.clip();RMK.put(x,m,mx,ty+4*z+(py>12?1.5*z:0),ms,{ay:1});x.restore();
+  if(hit&&!calm){for(let i=0;i<5;i++){const q=dt/420;if(q>1)break;x.fillStyle=["#b9e07a","#e8402f","#e8f5b0","#b9e07a","#ffd34a"][i];x.fillRect(mx+(i-2)*(9+q*26)*z,ty-54*z-Math.sin(q*Math.PI)*(22+i%2*12)*z,5*z,3*z);}}
+  RMK.put(x,this.basket(0),mx+(wide?58:50)*z,ty+3*z,(wide?1.15:.9)*z,{ay:1});if(wide){RMK.put(x,this.basket(1),mx+96*z,ty+3*z,1.15*z,{ay:1});RMK.put(x,this.basket(2),mx+134*z,ty+3*z,1.15*z,{ay:1});}
+  if(!S.duel){/* a plate every 220 points, and somebody happy to take it */const n=Math.floor(S.score/220);if(n!==S.pl){if(S.pl!=null&&n>S.pl){S.plT=t;}S.pl=n;}
+   const Q=["oi","wit","bunruean","som"].map(k=>img("staff_"+k+"_sheet.webp")),e=S.plT!=null?t-S.plT:9,sl=Math.min(1,Math.max(0,e-.45)/.5),gap=(wide?62:40)*z,x0=wide?cx+212*z:W-27*z,ql=wide?3:1;
+   for(let i=ql;i>=0;i--){const g=Q[(n+i)%4];if(!g)continue;const leave=e<.95&&i===0,X=x0+(i-1+(e<.95?1-sl:0))*gap*(wide?1:.9);if(i===0&&!leave)continue;if(leave){const o=Q[(n+3)%4];if(o&&e<.45){shd(X,18*z);drawFrame(x,o,ROW.win,2+Math.floor(now/140)%2,x0,fy-Math.abs(Math.sin(e*9))*6*z,96*z,true);}else if(o){x.save();x.globalAlpha=1-sl;drawFrame(x,o,ROW.walk,Math.floor(now/110)%4,x0+sl*50*z,fy,96*z,false);x.restore();}continue;}shd(X,18*z);drawFrame(x,g,ROW.idle,Math.floor(now/300+i)%4,X,fy,96*z,true);}
+   if(e<.45){const q=e/.45,X0=mx+16*z,X1=x0-18*z;RMK.put(x,this.plate(),X0+(X1-X0)*q,ty-14*z-Math.sin(q*Math.PI)*34*z,1.15*z);}}},
+ /* the note lane, unchanged in layout: red big = left button, blue small = right */
+ note(L){return RMK.pix("mgnote"+(L?1:0),L?42:34,L?42:34,x=>{const r=L?20:16,c=L?21:17;x.fillStyle="#2a120e";x.beginPath();x.arc(c,c,r-.5,0,7);x.fill();x.fillStyle=L?"#fbe9c8":"#eaf4ff";x.beginPath();x.arc(c,c,r-2,0,7);x.fill();x.fillStyle=L?"#e2443c":"#3c8be2";x.beginPath();x.arc(c,c,r-4.5,0,7);x.fill();x.fillStyle=L?"#ff8a78":"#8ac4ff";x.beginPath();x.arc(c-r*.28,c-r*.34,r*.26,0,7);x.fill();x.fillStyle=L?"#a82a26":"#2563ad";x.beginPath();x.arc(c,c+1,r-5,.35,2.8);x.lineTo(c,c+r*.45);x.fill();},[12,8,22]);},
+
+ /* ---------- tug of war ---------- */
+ tug(S,now){const cv=document.getElementById("tgcv"),st=cv&&RMK.stage(cv,360,200);if(!st)return;const {x,W,H}=st,dt=Math.min(.05,S.pn?(now-S.pn)/1000:.016),t=now/1000,calm=RMK.calm();S.pn=now;
+  if(!S.tm)S.tm=["me","tiger"].map(k=>{try{return spSquad(k).slice(0,4);}catch(e){return [];}});
+  const im=img("bg_sportsday.webp"),gy=H*.5;if(im.complete&&im.naturalWidth){const r=Math.max(W/1280,(H*1.02)/720),w=W/r,h=H/r;x.save();x.imageSmoothingEnabled=true;x.drawImage(im,(1280-w)*.45,Math.max(0,(720-h)*.55),w,h,0,0,W,H);x.restore();}else RMK.grad(x,0,0,W,H,"#8fc8f0","#6aa84a");
+  RMK.grad(x,0,gy,W,H-gy,"rgba(20,40,10,0)","rgba(20,40,10,.28)");
+  const wd=W>H*1.5,n=wd?4:3,sh=Math.min(H*.56,W*(wd?.25:.35),170),fy=H-Math.max(12,H*(H>W?.2:.1)),gap=Math.min(sh*.5,(W/2-sh*.24)/(n+.85)),pv=S.vis==null?0:S.vis;S.vis=pv+(Math.max(-1,Math.min(1,S.p))-pv)*Math.min(1,dt*9);const mv=Math.min(W*.2,gap*1.7),off=-S.vis*mv,cx=W/2-off*.6/* the camera goes along with the rope, so nobody is pulled out of the picture */,hv=Math.max(0,1-(now-(S.hv||-9e3))/420),ot=Math.max(0,Math.sin(t*1.7))*.5;
+  /* centre line and the two marks to reach */
+  x.fillStyle="#fff";x.fillRect(cx-2,fy-sh*.1,4,sh*.2);for(const s of [-1,1]){x.fillStyle=s<0?"#ff6a5a":"#ffd34a";x.fillRect(cx+s*mv-2,fy-sh*.08,4,sh*.16);}
+  const ry=fy-sh*.4,won=S.done?(S.p>0?1:-1):0;
+  const man=(f,X,flip,lean,row,fr,dy)=>{x.fillStyle="rgba(10,20,6,.32)";x.beginPath();x.ellipse(X,fy,sh*.24,sh*.05,0,0,7);x.fill();x.save();x.translate(X,fy+dy);x.rotate(lean);try{drawFrame(x,sheetFor(f),row,fr,0,0,sh,flip);}catch(e){}x.restore();};
+  const rope=()=>{const a=cx+off-gap*(n+.35),b=cx+off+gap*(n+.35),wv=q=>won||calm?0:Math.sin(t*22+q)*hv*2;x.lineCap="round";for(const [w,c,d] of [[8,"#3a2412",0],[5,"#c8a46a",0],[2,"#ecd39c",-1.5]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(a,ry+d);for(let i=1;i<=12;i++){const q=i/12;x.lineTo(a+(b-a)*q,ry+d+wv(i)+(won?Math.sin(q*Math.PI)*8:0));}x.stroke();}x.fillStyle="#8a6636";for(let q=a;q<b;q+=9)x.fillRect(q,ry-2,2,4);
+   const X=cx+off;x.fillStyle="#fff";x.fillRect(X-3,ry-4,6,16);RMK.poly(x,"#e23b4e",X-2,ry+4,X+16,ry+10+Math.sin(t*7)*2,X-2,ry+17);};
+  const side=(k,s)=>{const T=S.tm[k]||[],mine=k===0;for(let i=n-1;i>=0;i--){const f=T[i%Math.max(1,T.length)];if(!f)continue;const X=cx+off+s*gap*(i+.95),pull=mine?hv:ot,win=won&&(won>0)===mine,lose=won&&!win;
+    if(win)man(f,X,!mine,0,ROW.win,2+Math.floor(t*4+i)%2,-Math.abs(Math.sin(t*6+i))*5);else if(lose)man(f,X-s*sh*.12,!mine,-s*.32,ROW.guard,0,0);else man(f,X,!mine,s*(.13+pull*.16)+(calm?0:Math.sin(t*3+i)*.015),ROW.guard,Math.floor(t*5+i)%4,0);
+    if(mine&&hv>.3&&!calm){x.fillStyle=`rgba(240,226,190,${hv*.7})`;const q=(1-hv)*18;x.fillRect(X+q,fy-4-q*.4,6,5);x.fillRect(X+8+q*1.3,fy-2-q*.2,4,4);}}};
+  side(1,1);side(0,-1);rope();
+  if(hv>0&&!won)this.txt(x,"Heave!!",cx+off-gap*1.6,ry-sh*.62-(1-hv)*10,26+hv*8,"#ffd34a","#5a1408",6);}};
+
 /* v1.92 (Man): the camp drawn from Man's sprite pack (a/camp/*.webp) in the same 320x180 frame.
    - the camp house (3 looks, by camp level) and the fighters' dorm (6 looks, by dorm level) stand apart, at the back
    - every decoration the player picks (tree, gate, ring + matching training yard, track, vehicle, bags) has its sprite
@@ -8931,17 +9080,19 @@ const ccOpt=()=>{UI.ccard=UI.ccard||{mood:"sunset",theme:"dex",lineup:1};return 
 function campCardHTML(){const o=ccOpt();
   const chip=(act,v,lab,on,ttl)=>`<button class="ccchip${on?" on":""}" data-act="${act}" data-v="${v}" aria-pressed="${on}"${ttl?` title="${ttl}" aria-label="${ttl}"`:""}>${lab}</button>`;
   return `<h2>Camp Card</h2>
-   <div class="ccprev"><img id="ccardimg" alt="Muay Thai camp card" src=""><div class="ccwait">Drawing the card…</div></div>${o.snap&&UI.ccSnap?`<p class="meta center ccnote">${"📸 The camp as it was when you snapped it · want a new moment? Close this and tap 📸 on Home again"}</p>`:""}
+   <div class="ccprev"><img id="ccardimg" alt="Muay Thai camp card" src=""><div class="ccwait">Drawing the card…</div></div>${o.ltr?xshowHTML():""}${!o.ltr&&o.snap&&UI.ccSnap?`<p class="meta center ccnote">${"📸 The camp as it was when you snapped it · want a new moment? Close this and tap 📸 on Home again"}</p>`:""}
    <div class="ccopts">
     <div class="ccrow">${UI.ccSnap?chip("ccsnap","1","📸",!!o.snap,"The camp as it was when you took the shot")+'<span class="ccsep"></span>':""}${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],!o.snap&&o.mood===k,l.split(" ").slice(1).join(" "))).join("")}<span class="ccsep"></span>${chip("cclineup",o.lineup?"0":"1",o.lineup?"🙌":"🥊",!o.snap&&!!o.lineup,o.lineup?"Line up & cheer":"Training as usual")}</div>
     <div class="ccrow">${Object.entries(CC_THEMES).filter(([k,t])=>!t.need||t.need()).map(([k,t])=>`<button class="ccsw${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}" style="--a:${t.bg};--b:${t.panel}"></button>`).join("")}</div></div>
    <button class="btn primary ccsave" data-act="showcaseSave">💾 Save sticker PNG</button>
-   <p class="meta center ccnote">Transparent background, ready for your story · long-press the image to save too</p>${xshowHTML()}`;}
+   <p class="meta center ccnote">Transparent background, ready for your story · long-press the image to save too</p>${o.ltr?"":xshowHTML()}`;} /* v1.91.539: ltr = opened from Kru Daeng's letter — the send question sits right under the card, no scrolling */
 /* v1.91.469 (Man, 15 Dec: "send the camp card to Discord from the game — private, some players are shy"):
    the card goes to Coach Daeng only (a staff-only Discord room, never a public one) through the game server.
    First send gives ✦130 (same reward as the XCAMP code, never both); every sender is in the 5 Jan draw — winners get their prize in the game. */
 const XSHOW_FROM=Date.UTC(2026,11,4,5),XSHOW_END=Date.UTC(2027,0,4,17);
-const xshowOn=()=>{const t=Date.now();return t>=XSHOW_FROM&&t<XSHOW_END&&typeof LB_URL!=="undefined";};
+/* v1.91.537 (24 Dec: test bots posted cards named after their test camps into the staff room): only a real player on the live site can send — no test links, local servers or automated browsers */
+const xshowReal=()=>typeof TEST_HOST!=="undefined"&&!TEST_HOST&&!(typeof navigator!=="undefined"&&navigator.webdriver);
+const xshowOn=()=>{const t=Date.now();return xshowReal()&&t>=XSHOW_FROM&&t<XSHOW_END&&typeof LB_URL!=="undefined";};
 let xshowBusy=0;
 function xshowHTML(){if(!xshowOn()||typeof G==="undefined"||!G)return "";const F=G.flags||{},o=ccOpt();
   if(o.ask){const t1="Send this card to Coach Daeng?",t2="Only the team sees it. It isn't posted in any public room and nobody sees your camp's name",
@@ -8953,7 +9104,7 @@ function xshowHTML(){if(!xshowOn()||typeof G==="undefined"||!G)return "";const F
 async function xshowJPEG(){if(!ccURL)return "";const im=new Image();im.src=ccURL;await im.decode();
   const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");x.fillStyle="#1b1631";x.fillRect(0,0,1080,1350);x.drawImage(im,0,0,1080,1350);
   for(const q of [.86,.76,.64]){const u=c.toDataURL("image/jpeg",q);if(u.length<1300000)return u;}return "";}
-async function xshowSend(){if(xshowBusy||!G)return;xshowBusy=1;render();
+async function xshowSend(){if(xshowBusy||!G||!xshowOn())return;xshowBusy=1;render();
   let res=null;try{const img=await xshowJPEG();if(!img){xshowBusy=0;render();toast("Wait for the card to finish drawing, then tap send again");return;}
     const name=(G.hof&&G.hof.name)||(G.player&&G.player.name)||"";
     const r=await fetch(LB_URL+"/show",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),name,img,week:G.week|0,ver:VERSION,lang:(window.LANG||"th")})});
@@ -9425,7 +9576,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.534";
+const VERSION="1.91.542";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9585,7 +9736,19 @@ function backupSlot(i){try{const raw=localStorage.getItem(slotKey(i));if(!raw)re
   localStorage.setItem(bakKey(i),JSON.stringify({ver:o.ver||"?",week:o.week,at:Date.now(),raw}));}catch(e){}}
 function bakInfo(i){try{const b=JSON.parse(localStorage.getItem(bakKey(i))||"null");return b&&b.raw?b:null;}catch(e){return null;}}
 function safeFix(s){try{return fixSave(s);}catch(e){console.error(e);return null;}}
-function save(){try{if(G&&UI.slot){if(typeof vaultOnSave==="function")vaultOnSave(UI.slot,G); /* v1.91.494 */G.savedAt=Date.now();G._lang=CUR_LANG;G.ver=VERSION;const _js=JSON.stringify(G);try{localStorage.setItem(slotKey(UI.slot),_js);}catch(e){/* v1.91.494: storage full → the rewind copies go first, the save itself must land */for(let i=1;i<=SLOTS;i++)try{localStorage.removeItem(`${slotKey(i)}-snap`);}catch(x){}localStorage.setItem(slotKey(UI.slot),_js);}cloudPush(UI.slot);}}catch(e){}}
+/* v1.91.541: 1) the same save open in two tabs — the older tab used to write its old copy over the newer one. The tab that saved last owns the slot;
+   any other tab stops saving and says so. 2) the browser's storage being full was swallowed: the player kept playing and lost it all on reload. */
+const TAB_ID=Math.random().toString(36).slice(2,10)+Date.now().toString(36);let tabSlot=null,saveWarnAt=0;
+const tabKey=i=>`${SAVE_KEY}-tab${i}`;
+function tabClaim(i){tabSlot=i;try{localStorage.setItem(tabKey(i),TAB_ID);}catch(e){}tabWarn(false);}
+function tabLost(i){if(tabSlot!==i)return false;try{const v=localStorage.getItem(tabKey(i));return !!v&&v!==TAB_ID;}catch(e){return false;}}
+function tabWarn(on){const old=document.getElementById("tabwarn");if(!on){if(old)old.remove();return;}if(old||!document.body)return;
+  const d=document.createElement("div");d.id="tabwarn";d.className="tabwarn";d.setAttribute("role","alertdialog");
+  d.innerHTML=`<div class="px"><h3>This game is open in another tab</h3><p>The latest save is in that tab. This page has stopped saving so it won't overwrite it.</p><div class="ctrl"><button class="btn primary" type="button" data-tab="load">Load the latest save</button><button class="btn" type="button" data-tab="here">Play here instead</button></div></div>`;
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;e.stopPropagation();if(b.dataset.tab==="load")location.reload();else{tabClaim(UI.slot);save();}});document.body.appendChild(d);}
+try{addEventListener("storage",e=>{if(typeof G!=="undefined"&&G&&UI.slot&&tabSlot===UI.slot&&e.key===tabKey(UI.slot)&&e.newValue&&e.newValue!==TAB_ID)tabWarn(true);});}catch(e){}
+function saveFailed(){if(Date.now()-saveWarnAt<60000)return;saveWarnAt=Date.now();toast("Couldn't save: this browser's storage is full · Back up your save as a file in Settings first");try{render();}catch(e){}}
+function save(){try{if(G&&UI.slot){if(tabSlot!==UI.slot)tabClaim(UI.slot);else if(tabLost(UI.slot)){tabWarn(true);return;}if(typeof vaultOnSave==="function")vaultOnSave(UI.slot,G); /* v1.91.494 */G.savedAt=Date.now();G._lang=CUR_LANG;G.ver=VERSION;const _js=JSON.stringify(G);try{localStorage.setItem(slotKey(UI.slot),_js);}catch(e){/* v1.91.494: storage full → the rewind copies go first, the save itself must land */for(let i=1;i<=SLOTS;i++)try{localStorage.removeItem(`${slotKey(i)}-snap`);}catch(x){}try{localStorage.setItem(slotKey(UI.slot),_js);}catch(x){saveFailed();return;}}cloudPush(UI.slot);}}catch(e){}}
 // v1.19 cloud save: browser storage can be wiped (other browser/device, private mode, cleared data), so each slot is
 // mirrored to this viewer's private space in the artifact's database; on open, whichever copy is newer wins
 const CLOUD={db:null,uid:null,ready:false,state:"off",timer:null,busy:false,again:new Set()};
@@ -9605,7 +9768,7 @@ setTimeout(cloudInit,0);
 function exportSave(){if(!G)return;const data=JSON.stringify(G),fn=`muaythaimoe-slot${UI.slot}-wk${G.week}.json`;
   (async()=>{try{const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;if(dl){await dl.save({filename:fn,data});toast("Save exported");return;}}catch(e){if(e&&e.code==="declined")return;}
     try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=fn;document.body.appendChild(a);a.click();a.remove();toast("Save exported");}catch(e){toast("Export failed");}})();}
-function importSave(file){const r=new FileReader();r.onload=()=>{try{let s=JSON.parse(r.result);if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);const i=UI.slot||1;fixSave(s);G=s;UI.slot=i;save();UI.modal=null;UI.title=null;UI.tab="home";AU.startMusic("hub");render();toast(`Imported save into slot ${i}`);}catch(e){toast("Invalid save file");}};r.readAsText(file);}
+function importSave(file){const r=new FileReader();r.onload=()=>{try{let s=JSON.parse(r.result);if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);const i=UI.slot||1;fixSave(s);G=s;UI.slot=i;tabClaim(i);save();UI.modal=null;UI.title=null;UI.tab="home";AU.startMusic("hub");render();toast(`Imported save into slot ${i}`);}catch(e){toast("Invalid save file");}};r.readAsText(file);}
 function loadSlot(i){try{const s=localStorage.getItem(slotKey(i));return s?(typeof I18N_FIX==="function"?I18N_FIX(JSON.parse(s)):JSON.parse(s)):null;}catch(e){return null;}}
 function loadSave(){for(let i=1;i<=SLOTS;i++){if(loadSlot(i))return loadSlot(i);}return null;}
 function clearSave(i=UI.slot){try{if(i)localStorage.removeItem(slotKey(i));}catch(e){}}
@@ -9729,10 +9892,12 @@ function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();
   const albumTop=document.querySelector(".m-album")?.parentElement.scrollTop||0;
   /* v1.91.232 (Man): the screen under a scene changed on the first tap, so the whole dialogue was rebuilt and blinked. Keep the same dialogue node and patch it */
   /* v1.91.330 (Man): …and it still blinked when a line changed money or fame — the dialogue was taken off the page while the screen under it was rebuilt. Now it never leaves the page: only the nodes around it are swapped */
+  const cvOld=[...$app.querySelectorAll("canvas")]; /* v1.91.541: see cvDrop in pixel.js */
   if(vnKeep&&vnKeep.parentNode===$app){const t=document.createElement("template");t.innerHTML=h;const sl=t.content.getElementById("vnslot"),pre=[],post=[];let past=false;
     for(const n of [...t.content.childNodes]){if(n===sl){past=true;continue;}(past?post:pre).push(n);}
     for(const n of [...$app.childNodes])if(n!==vnKeep)n.remove();vnKeep.before(...pre);vnKeep.after(...post);if(!vnPatch(vnKeep,vnNew))vnKeep.outerHTML=vnNew;}
   else{$app.innerHTML=h;if(vnKeep){const sl=document.getElementById("vnslot");if(sl){sl.replaceWith(vnKeep);if(!vnPatch(vnKeep,vnNew))vnKeep.outerHTML=vnNew;}}}
+  if(cvOld.length)cvDrop(cvOld);
   {const pp=document.querySelector(".modal .skpop-ov");if(pp)$app.appendChild(pp);} /* v1.89.2: skill details pop up in the middle of the screen, outside the scrolling modal */
   document.querySelectorAll("[data-sk]").forEach(e=>{const k=e.dataset.sk;if(keep[k]!=null&&!UI.resetScroll)e.scrollTop=keep[k];});{const f2=document.querySelector(".fight");if(f2&&fsTop)f2.scrollTop=fsTop;} /* v1.80: the fight screen re-renders every beat; keep its scroll put */UI.resetScroll=false;{const cb=document.querySelector(".cbody");if(cb)cb.scrollTop=cb.scrollHeight;}
   if(albumTop&&UI.modal?.type==="album"){const modal=document.querySelector(".m-album");if(modal)modal.parentElement.scrollTop=albumTop;}
@@ -10268,8 +10433,10 @@ function trainAdvice(f){const b=nextBooking(f);const wk=b?b.week-G.week:99;const
   if(b&&wk<=2){const cp=counterPreset(op),cap=wk===1?30:50;
     if(scouted(op.id))return {p:cp,i:safeInt(f,cp,cap),why:`${op.name}${COUNTER_WHY[cp]} Train "${PRESETS[cp].name}" for the counter bonus, then fight prep in the fight week`};
     const bk=oppKnown(G,op.id);if(bk&&bk.last.cp)return {p:bk.last.cp,i:safeInt(f,bk.last.cp,cap),why:`I still remember ${op.name} from year ${bk.last.season} week ${bk.last.wk}. Back then: ${COUNTER_WHY[bk.last.cp]} Train "${PRESETS[bk.last.cp].name}" for now, but she may have something new. Watching tape is safer.`};
+    const C=twCoach(f);if(C)return {p:C.p,i:safeInt(f,C.p,cap),why:`Don't know ${op.name} yet. Watch the tape first to train a counter. Until then, train "${PRESETS[C.p].name}" for now: ${TW_WHY[C.p]}`};
     const [w,p]=weakPick(f);
     return {p,i:safeInt(f,p,cap),why:`Don't know ${op.name} yet. Scout the tape before counter-training. Meanwhile, work on ${w[0]}`};}
+  {const C=twCoach(f);if(C)return {p:C.p,i:safeInt(f,C.p,b?58:65),two:{pick:{p:C.p,i:safeInt(f,C.p,b?58:65)},alt:{p:C.alt,i:safeInt(f,C.alt,b?58:65)}},why:`Right now, training "${PRESETS[C.p].name}" helps her win a lot more: ${TW_WHY[C.p]}`};}
   const [w,p,rot]=weakPick(f);const i=safeInt(f,p,b?58:65);
   // v1.18: no fight close → coach lays out two roads (own style vs patch the hole) and lets the player choose
   const ms=mainStyle(f);if(ms!==p){const si=safeInt(f,ms,b?58:65);
@@ -10286,12 +10453,15 @@ function planTip(f){const b=nextBooking(f);if(!b||f.injury)return "";const op=G.
   return `<div class="kv-row"><span>Fight plan, week ${b.week}</span><b class="goldt">${PLANS[A.best].name} · ${TGT[tg]}</b></div><p class="meta">${op.name}'s weak spot is ${oppIntel(op).weak} · use "Fight prep" in the fight week for a readiness bonus</p>`;}
 function masteryLine(f){const s=mainStyle(f),v=styleVal(f,s),m=mastery(f);
   return m?`Mastery: ${STYLE_NAME[s]} ${Math.round(m*100)}%`:`${STYLE_NAME[s]} ${v.toFixed(1)}/${MASTERY_AT}, not yet mastered`;}
-function twoRoads(f,T){const s=T.strong,w=T.weak,m=mastery(f),v=styleVal(f,s.p);const cur=f.plan.preset;
+function twoRoads(f,T){if(T.pick){const own=mainStyle(f),[wx,wp]=weakPick(f),cur=f.plan.preset;
+    const card=(r,t)=>`<div class="road ${cur===r.p?"on":""}"><b>${t}</b><span class="rp" data-tw="${r.p}" data-f="${f.id}">${planName(r.p,r.i)}</span><span class="up">+ ${TW_WHY[r.p]}</span>${r.p===own?`<span class="up">+ It suits her natural style</span>`:r.p===wp?`<span class="up">+ ${esc(wx[0])} is her weak spot now (${wx[1].toFixed(1)})</span>`:""}</div>`;
+    return `<div class="roads">${card(T.pick,"Coach's pick")}${card(T.alt,"Another option")}</div>`;}
+  const s=T.strong,w=T.weak,m=mastery(f),v=styleVal(f,s.p);const cur=f.plan.preset;
   const pro=m>=1?`Fully mastered. Stats still rise with more training`:m?`Main weapons hit sharper and harder (now ${Math.round(m*100)}%)`:`${(MASTERY_AT-v).toFixed(1)} more points unlocks "Mastery" of ${STYLE_NAME[s.p]}: sharper and stronger`;
   return `<div class="roads">
-   <div class="road ${cur===s.p?"on":""}"><b>Road 1 · Build your strengths</b><span class="rp">${planName(s.p,s.i)}</span>
+   <div class="road ${cur===s.p?"on":""}"><b>Road 1 · Build your strengths</b><span class="rp" data-tw="${s.p}" data-f="${f.id}">${planName(s.p,s.i)}</span>
     <span class="up">+ ${pro}</span><span class="up">+ Your own style caps out slower</span><span class="dn">− ${esc(w.w)} remains an opening for opponents</span></div>
-   <div class="road ${cur===w.p?"on":""}"><b>Road 2 · Patch the weakness</b><span class="rp">${planName(w.p,w.i)}</span>
+   <div class="road ${cur===w.p?"on":""}"><b>Road 2 · Patch the weakness</b><span class="rp" data-tw="${w.p}" data-f="${f.id}">${planName(w.p,w.i)}</span>
     <span class="up">+ ${esc(w.w)} is lowest (${w.v.toFixed(1)}) low stats rise fast</span><span class="up">+ Harder for opponents to find holes</span><span class="dn">− Main weapons don't get sharper</span></div></div>`;}
 const DRILL_ROW={punch:"punch",elbow:"punch",defense:"punch",balanced:"punch",kick:"knee",knee:"knee",cond:"knee"};
 const DRILL_Q={perfect:"Perfect!",good:"Good",ok:"Okay"};
@@ -10332,6 +10502,9 @@ function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESET
   return `<h2>Training ${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">Tap when the needle is in the gold zone, ${D.need} times. The closer to the beat, the bigger the training bonus · ${({light:"Light: slow needle, wide zone, +3% per perfect",normal:"Normal training: +6% per perfect",heavy:"Heavy training: fast needle, narrow zone, +7.5% per perfect"})[f.plan.intensity]||""}</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
    <div class="drillstage" style="background-image:url(${ASSET}${gymBg()})"><canvas width="360" height="200" data-drill="${f.id}"></canvas></div>${res}`;}
 function adviceHTML(id){const f=G.F[id],A=trainAdvice(f);const same=f.plan.preset===A.p&&(A.p==="rest"||f.plan.intensity===A.i);
+  if(A.two&&!A.two.pick&&!TW.bad){twAsk(f);return `<h2>${coachNm()}'s advice · ${esc(f.name)}</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>Give me a moment to look at her form…</span></div>
+   <div class="kv-row"><span>Now</span><b>${planName(f.plan.preset,f.plan.intensity)}</b></div>
+   <div class="mfoot roadbtns"><button class="btn primary" data-act="closeModal">Close</button></div>`;} /* v1.91.535: the first look takes a few seconds, then this sheet fills in by itself */
   if(A.two)return `<h2>${coachNm()}'s advice · ${esc(f.name)}</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>${esc(A.why)}</span></div>
    <div class="kv-row"><span>Now</span><b>${planName(f.plan.preset,f.plan.intensity)}</b></div>${twoRoads(f,A.two)}
    ${planTip(f)}<p class="meta">${masteryLine(f)} · Coach only advises, you decide</p>
@@ -10402,7 +10575,7 @@ function coachSheetHTML(){const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R)
     const ic=!t?"":t.p==="rest"?"😴":t.p==="prep"?"🥊":"💪";
     const prog=t?`<span class="cqp ${t.p==="rest"?"rest":""}"><i class="cico">${ic}</i>${esc(planName(t.p,t.i))}</span>`:`<span class="cqp keep">Same program</span>`;
     const fl=bs.map(b=>{const op=G.F[b.b],c=coachPick(b);return `<span class="cqf">🥊 ${esc(op?op.name.split(" ")[0]:"")} week ${b.week} · ${esc(PLANS[c.pl].name)}${scouted(b.b)?"":`<em> · no tape yet</em>`}</span>`;}).join("");
-    const det=[t?esc(t.two?"No fight soon, so Kru starts by patching her weak spot.":t.why):"",...bs.map(b=>{const op=G.F[b.b],sc=scouted(b.b),cost=scoutCost(b.b);return sc?`Kru has watched the tape · this plan has the edge`:`Haven't scouted ${esc(op?op.name:"")} yet, so Balanced for now <button class="btn sm" data-act="scout" data-v="${b.b}" ${G.cash<cost?"disabled":""}>Watch tape ${cost?` ฿${cost.toLocaleString()}`:""}</button>`;})].filter(Boolean).map(x=>`<p>${x}</p>`).join("");
+    const det=[t?esc(t.two&&!t.two.pick?"No fight soon, so Kru starts by patching her weak spot.":t.why):"",...bs.map(b=>{const op=G.F[b.b],sc=scouted(b.b),cost=scoutCost(b.b);return sc?`Kru has watched the tape · this plan has the edge`:`Haven't scouted ${esc(op?op.name:"")} yet, so Balanced for now <button class="btn sm" data-act="scout" data-v="${b.b}" ${G.cash<cost?"disabled":""}>Watch tape ${cost?` ฿${cost.toLocaleString()}`:""}</button>`;})].filter(Boolean).map(x=>`<p>${x}</p>`).join("");
     return `<details class="cqrow"><summary><img src="${faceSrc(id,"happy")}" alt=""><b>${esc(f.name)}</b><span class="cqr">${prog}${fl}</span><i>›</i></summary>${det}</details>`;}).join("");
   return `<div class="wnew cq"><div class="cqh"><img src="${faceSrc("coach")}" alt=""><div><h2>This week's plan from ${coachNm()}</h2><p class="lead">${lead}</p></div></div>
    <div class="cqlist">${rows}</div>
@@ -10568,7 +10741,7 @@ function offersHTML(){const mine=G.bookings.filter(b=>G.F[b.a].camp==="player").
        return `<div class="item offer fc ${v.c} ${sp?"spx "+sp[0]:""}"><button class="oxbtn" data-act="declo" data-v="${o.id}" aria-label="Decline this offer">✕</button>${faceImg(op,"sm")}
        <div class="bk-info"><div class="t">${esc(me.name)} vs ${esc(op.name)}</div><div class="bk-tags"><span class="pill ${o.week===G.week?"red":"gold"}">${o.week===G.week?"This week":`${o.week-G.week} weeks`}</span><span class="pill dtag ${v.c}">${v.t}</span>${gap>.4?`<span class="pill gold">★ Bonus</span>`:""}${flavChips(o)}</div>
        <div class="fcm"><b>${fmt(o.lose)}</b><b class="goldt">Win +${fmt(o.win-o.lose)}</b><span class="${sp?"fcsp":""}">${sp?sp[1]:(o.tierName||TIER[o.tier].name)}</span></div>${cf?`<div class="fcw">${esc(o.reason)}</div>`:""}</div>
-       <div class="obtns3 bk-btns"><button class="btn sm" data-act="consider" data-v="${o.id}">Opponent info</button><button class="btn sm gold" data-act="accept" data-v="${o.id}" ${cf?"disabled":""}>Accept</button></div></div>`;}).join("")||`<p class="lead">${G.bookings.length?"Fight booked. New offers arrive next week":"No offers (injured, or season over)"}</p>`}</div></section>`;}
+       <div class="obtns3 bk-btns"><button class="btn sm" data-act="consider" data-v="${o.id}">Opponent info</button><button class="btn sm gold" data-act="accept" data-v="${o.id}" ${cf?"disabled":""}>Accept</button></div></div>`;}).join("")||`<p class="lead">${G.bookings.length?"Fight booked. New offers arrive next week":G.declAbs===gameWeek(G)&&G.week<50?"Offers declined. New ones arrive next week":"No offers (injured, or season over)"}</p>`}</div></section>`;}
 // v1.84: career tier chips
 const tierIc=t=>t.ic||`<i class="pxcrown" aria-hidden="true"></i>`; /* v1.91.217: the top tier wears a pixel crown, not an emoji */
 function tierChip(f,full){const t=tierOf(f);return full?`<span class="tchip t-${t.k}">${tierIc(t)} <b>${t.n}</b></span>`:`<span class="tchip sm t-${t.k}" title="${t.n}" aria-label="Tier ${t.n}">${tierIc(t)}</span>`;}
@@ -11095,7 +11268,7 @@ function considerHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,
    ${P?`<p class="quote">“${esc(P.line)}” <span class="meta">— ${esc(P.tag)}</span></p>`:""}${h2hText(op)?`<p class="meta goldt">${h2hText(op)}</p>`:""}
    ${intelHTML(op)}${rinGraphHTML(op)}${(()=>{const CI=coachIntel(me,op,A),L=CI.tier===0?[CI.pct,...CI.news,...CI.adv]:CI.tier===1?[CI.pct]:CI.adv;return L.length?`<div class="ctip cintel"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()} <small class="pill sm isrc lv${CI.tier}">${CI.src}</small></b>${L.map(t=>`<i>${t}</i>`).join("")}</span></div>`:"";})()}
    ${sc?`<div class="planbars">${Object.entries(A.rates).sort((a,b)=>b[1]-a[1]).map(([k,x])=>`<div class="bar"><span>${PLANS[k].name}</span><i style="--v:${pct(x)}%;--bc:${k===A.best?"var(--gold)":"var(--blue)"}"></i><b class="num">${pct(x)}%</b></div>`).join("")}</div>`:""}
-   <p class="meta">Week ${o.week} · ${(o.tierName||TIER[o.tier].name)}${op.camp==="rival"?op.lab?" · Vector Gym, Bangkok":op.indie?" · Independent":" · Golden Tiger":""}${o.fair?" · not ranked · purse paid by mail":""}${o.beast?" · off the record":""} · purse ${fmt(o.lose)} · win bonus ${fmt(o.win-o.lose)}</p>
+   <p class="meta">Week ${o.week} · ${(o.tierName||TIER[o.tier].name)}${op.camp==="rival"?op.lab?" · Vector Gym, Bangkok":op.indie?" · Independent":" · Golden Tiger":""}${o.fair?" · not ranked · purse paid by mail":""}${o.beast?" · off the record":""}${o.win>=0&&o.lose>=0?` · purse ${fmt(o.lose)} · win bonus ${fmt(o.win-o.lose)}`:""}</p>
    <div class="mfoot">${coachOn()&&G.offers.some(x=>x.id===o.id)?`<button class="btn" data-act="otip" data-v="${o.id}">Ask Kru Daeng: take it?</button>`:""}${G.offers.some(x=>x.id===o.id)?`<button class="btn gold" data-act="accept" data-v="${o.id}" ${o.status==="conflict"?"disabled":""}>Accept</button>`:""}<button class="btn ghost" data-act="closeModal">Close</button></div>`;}
 function actNear(a){let s=0;if(a.w1&&(G.season||1)===1)s+=Math.max(0,a.w1-G.week);if(a.rep)s+=Math.max(0,a.rep-G.rep)*2;if(a.week)s+=Math.max(0,a.week-G.week);if(a.fac)s+=20;if(a.lv)s+=15;return s;}
 function campActsHTML(){const pk=UI.modal.pick;if(pk){const a=CAMP_ACTIONS[pk];return `<h2>Confirm activity?</h2><div class="px confirm"><b>${a.name}</b><p class="meta">${a.desc}${a.cost?` · cost ${fmt(a.cost)}`:""}</p><p class="meta">One per week</p>${a.mg?`<p class="meta">Play the minigame yourself for a skill-based result · or skip for an average one: ${a.skip}</p>`:""}</div><div class="mfoot"><button class="btn ghost" data-act="campback">Back</button>${a.mg?`<button class="btn" data-act="campok">Skip (average result)</button><button class="btn primary" data-act="campmg">${JOY_PX} Play it</button>`:`<button class="btn primary" data-act="campok">Confirm</button>`}</div>`;}
@@ -11179,17 +11352,20 @@ function reportFull(r,{hi,coachEarly,hu,tu,ann,cut,early}){return `${typeof bust
 // v1.81.1: "what's new" popup — shows once per save after loading, for players who started before this update
 /* v1.87: gacha machine popup */
 const GB_RATES={n:[["SSR",3],["SR",27],["N",70]],xmas:[["SSR",4],["SR",22],["R",34],["N",40]],loy:[["SSR",4],["SR",23],["R",38],["N",35]]};
+/* v1.91.541: Baiyok and Kru Daeng have no "<id>_casual" file — their SSR reveal asked for one that does not exist */
+const CARD_FIG={prod_B:"npc_baiyok_casual",coach:"coach",tani:"npc_tani_smile"};
+const cardFig=C=>`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c))||CARD_FIG[C.c]||C.c+"_casual"}.webp`;
 function gbPreload(){if(GB.pre&&GB.pre[GB.box])return;GB.pre=GB.pre||{};GB.pre[GB.box]=1;const L=Object.keys(CARDS).filter(k=>CARDS[k].r==="SSR"&&(GB.box==="loy"?CARDS[k].lg:GB.box==="xmas"?CARDS[k].xg:CARDS[k].g));
-  L.forEach(k=>{const C=CARDS[k];const srcs=/team/.test(k)?["mali","rin","kati","ploy","fah"].map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[`${ASSET}${C.ci||C.c+"_casual"}.webp`];srcs.forEach(u=>{const im=new Image();im.src=u;});});}
+  L.forEach(k=>{const C=CARDS[k];const srcs=/team/.test(k)?["mali","rin","kati","ploy","fah"].map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[cardFig(C)];srcs.forEach(u=>{const im=new Image();im.src=u;});});}
 function gbCost(){return GB.box==="loy"?LG_COST:GB.box==="xmas"?((G.xmasFree||0)>0?0:XG_COST):GACHA_COST;}
 function gbPityLeft(){return GB.box==="loy"?Math.max(1,LG_PITY-(G.lgPity||0)):GB.box==="xmas"?Math.max(1,XG_PITY-(G.xgPity||0)):Math.max(1,GACHA_PITY-(G.pity||0));}
 function gbCutHTML(s){const C=CARDS[s.id];const team=/team/.test(s.id)?["mali","rin","kati","ploy","fah"]:null;
-  const ims=team?team.map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`];const n=ims.length;
+  const ims=team?team.map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[cardFig(C)];const n=ims.length;
   return `<div class="gbglow"></div><div class="gbrays"></div><div class="gbteam">${ims.map((src,i)=>{const off=i-(n-1)/2,h=n>1?74-Math.abs(off)*6:92;
     return `<div class="m" style="left:${50+off*21}%;z-index:${10-Math.abs(off)}"><img src="${src}" alt="" style="height:${h}%;animation-delay:${.12*Math.abs(off)+.05}s"></div>`;}).join("")}</div>
     <div class="gbssr"><b>SSR</b><span>${esc(C.t)}</span></div>`;}
 function gbMultiHTML(s){const RO={N:0,R:1,SR:2,SSR:3},L=s.multi,nw=L.filter(r=>r.isNew).length;
-  return `<div class="gbmulti">${L.map((r,i)=>{const C=CARDS[r.id],RR=CARD_R[C.r],a=CARD_ART[r.id];const src=a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`;
+  return `<div class="gbmulti">${L.map((r,i)=>{const C=CARDS[r.id],RR=CARD_R[C.r],a=CARD_ART[r.id];const src=a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:cardFig(C);
     return `<button class="gbm" data-act="cardinfo" data-v="${r.id}" data-rarity="${C.r}" style="--rc:${RR.c};animation-delay:${.06*i}s"><span class="gbmi" style="background-image:url(${src})"></span><b>${C.r}</b>${r.isNew?'<i class="gbmn">NEW</i>':""}<small>${esc(C.t)}</small></button>`;}).join("")}</div>
    <p class="gbmsum">New cards: ${nw} · duplicates ${L.length-nw} (level up cards or turn into stardust)</p>
    <div class="gbacts" style="animation-delay:.7s"><button class="btn gold" data-act="gok">OK</button></div>`;}
@@ -11219,7 +11395,7 @@ function gboxHTML(){const loy=GB.box==="loy",xm=GB.box==="xmas",s=GB.st,cost=gbC
 const gbPool=()=>Object.keys(CARDS).filter(k=>{const C=CARDS[k];return GB.box==="loy"?C.lg:GB.box==="xmas"?(C.xg&&cardOpen(G,k)):(C.g&&!C.lg&&!C.xg);});
 function gbFootHTML(){const P=gbPool(),own=P.filter(k=>(G.cards||{})[k]).length,RO={SSR:0,SR:1,R:2,N:3};
   const feat=P.filter(k=>CARDS[k].r==="SSR"||CARDS[k].r==="SR").sort((a,b)=>RO[CARDS[a].r]-RO[CARDS[b].r]||(!!(G.cards||{})[a])-(!!(G.cards||{})[b])).slice(0,3);
-  const img=k=>{const C=CARDS[k],a=CARD_ART[k];return a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`;};
+  const img=k=>{const C=CARDS[k],a=CARD_ART[k];return a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:cardFig(C);};
   const pity=GB.box==="loy"?LG_PITY:GB.box==="xmas"?XG_PITY:GACHA_PITY,left=gbPityLeft(),base=GB.box==="loy"?LG_COST:GB.box==="xmas"?XG_COST:GACHA_COST,free=GB.box==="xmas"?(G.xmasFree||0):0,c1=free?0:base,c10=base*Math.max(0,10-Math.min(free,10)),d=G.dust||0;
   return `<div class="gbfoot ${GB.box}">
    <div class="gbbtns"><button class="btn" data-act="gpull" ${d>=c1?"":"disabled"}>1 pull · ${c1?c1+"✦":"Free!"}</button><button class="btn gold" data-act="gpull10" ${d>=c10?"":"disabled"}>10 pulls · ${c10}✦</button></div>
@@ -11962,6 +12138,11 @@ function endingHTML(){const E=UI.ending,all=roster(G),res=seasonResult();
    <p class="meta center">Seed ${esc(G.seedText||String(G.seed))} · Year ${G.season||1}</p>${!DEMO&&G.ended==="season"&&!gateOpen()&&!G.casual?gateHTML():""}<div class="center endbtns">${!DEMO&&G.ended==="season"&&gateOpen()&&!G.casual?`<button class="btn primary" data-act="newseason">Continue to Year ${(G.season||1)+1} ▸</button><p class="meta center">The camp, fighters and relationships all carry over · the rivals trained harder too</p>`:""}<button class="btn primary" data-act="replay">Play again</button><button class="btn" data-act="restart">Back to title</button></div></main>`;}
 
 // ---------- FIGHT ----------
+/* v1.91.535 (Man: long-time players skip the same lines before every rematch): the first meeting, semi-finals, finals, title and cup bouts play in full;
+   a rematch keeps both choices (posture + cheer, same bonuses) and drops the lines in between */
+const foeKey=b=>`${b.a}_${b.b}`;
+function reFoe(b){if(!b||!G||!(G.flags&&G.flags.waiSeen)||waiBig(b)||BIGFIGHT(b)||["semi","final","cup","cupfin","tiger","tigerfin"].includes(b.tier))return false;
+  const k=foeKey(b);return !!((G.faceoffLast&&G.faceoffLast[k])||(G.waiMet&&G.waiMet[k]));}
 function fightFaceoff(b){const me=G.F[b.a],op=G.F[b.b],key=`${b.a}_${b.b}`,h=G.h2h&&G.h2h[op.id],s=G.faceoffStats&&G.faceoffStats[key],last=G.faceoffLast&&G.faceoffLast[key];
   const met=h&&(h.w+h.l+h.d)>0;
   const tally=s&&(s.w+s.l+s.d)>=2?` We've met ${s.w+s.l+s.d} times now: you've won ${s.w}, I've won ${s.l}${s.d?`, with ${s.d} draws`:""}`:"";
@@ -11970,9 +12151,9 @@ function fightFaceoff(b){const me=G.F[b.a],op=G.F[b.b],key=`${b.a}_${b.b}`,h=G.h
     :s?`We've met ${s.w+s.l+s.d} times. You've won ${s.w}, I've won ${s.l}${s.d?`, with ${s.d} draws`:""}. Let's see what happens today`
     :met?"We've met before. Let's see who prepared better this time"
     :rival[op.id];
-  const reply=last?(last.win==="A"?"I won last time, but I won't underestimate you":last.win==="B"?"I lost last time. I'm here for a rematch":"Last time settled nothing. Let's finish it today")
-    :({kati:"Sirichai Camp is back. I'll give this everything I've got!",mali:"All right~ I'm ready!",rin:"I've got the data in my head. Let's begin",ploy:"I'll give you my answer in the ring",fah:"Good! I like someone who fights back"})[me.id]||"I'm ready. Let's begin";
-  return [{n:"nar",t:`${me.name} and ${op.name} meet at center ring before the pi chawa begins`},
+  const reply=last?(last.win==="A"?`I won last time, but I won't underestimate you today.`:last.win==="B"?`I lost last time. I'm here for a rematch.`:"Last time was a draw. Let's settle it today.")
+    :({kati:"Sirichai Gym is back. I'll give this fight everything!",mali:"Sure~ Mali is ready!",rin:"I have the data in my head. Let's begin.",ploy:"I'll give my answer in the ring.",fah:"Good! I like someone who dares to fight."})[me.id]||"I'm ready. Let's begin.";
+  return [...(reFoe(b)?[]:[{n:"nar",t:`${me.name} and ${op.name} meet in the middle of the ring before the piphat music begins`}]),
     {n:op.id,f:"angry",l:"fight",t:opener},
     {n:me.id,f:"angry",l:"fight",with:op.id,t:reply}];}
 function openFight(b,done){const op=G.F[b.b],k=`taunt_${b.a}_${b.b}_${stageOf(G.week)}`;
@@ -12157,15 +12338,18 @@ Object.assign(WAI_ASK,{"alicia": ["Manager… say something. Anything. I'm liste
 function cheerFor(me,b){const L=cheerLines(me),X=b.ctx&&(WAI_CHEER_CTX[me.id]||{})[b.ctx];if(!X)return L;const rest=L.filter(x=>!x[2]).slice(0,2);const out=[X,...rest];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
 function waiKhruScene(b){const me=G.F[b.a],first=!(G.flags&&G.flags.waiSeen);const away=!!(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs);
   const own=waiCtx(me,G.F[b.b],b)||vary("own_"+me.id,WAI_OWN[me.id]||["Let me pay respects first"]);
+  const ram=full=>ramChoices(me).map(k=>{const r=RAM[k];return {t:(r.own?"★ Signature · ":"")+`She dances the ${r.name} — ${r.hint}`,fx:()=>{b.wai=k;me.waiN=(me.waiN||0)+1;ramNewCheck(me);if(WAI_MORP[k])me.morale=Math.min(100,me.morale+WAI_MORP[k]);if(WAI_SCOUT.includes(k)){G.scoutAbs=G.scoutAbs||{};G.scoutAbs[b.b]=gameWeek(G);}},then:full&&r.nar?[{n:"nar",t:r.nar}]:undefined};});
+  const ask={n:me.id,f:"happy",l:"fight",t:WAI_ASK[me.id]?vary("ask_"+me.id,WAI_ASK[me.id]):"Say something, please"};
+  const cheer=cheerFor(me,b).map(([t,rep,best])=>({t,fx:()=>{me.morale=Math.min(100,me.morale+(best?8:3));b.cheer=best?2:1;},then:[{n:me.id,f:best?"flustered":"happy",l:"fight",t:rep}]}));
+  if(reFoe(b))return [{n:me.id,f:"happy",l:"fight",t:own,choice:ram(false)},{...ask,choice:cheer}];
   return [{n:"nar",t:vary("wai1",WAI_W1)},
     ...(first&&!away?[{n:"coach",t:"Wai khru honors one's teachers, parents and the sacred. The fighter first walks around the ring to \"seal the ring\", then dances"}]:[]),
     {n:"nar",t:vary("wai2_"+me.id,WAI_W2[me.id]||[`${me.name} The mongkhon on her head, the prajiad on her arm, she bows three times at center ring`,...WAI_W2G])},
     {n:me.id,f:"happy",l:"fight",t:own},
-    {choice:ramChoices(me).map(k=>{const r=RAM[k];return {t:(r.own?"★ Signature · ":"")+`She dances the ${r.name} — ${r.hint}`,fx:()=>{b.wai=k;me.waiN=(me.waiN||0)+1;ramNewCheck(me);if(WAI_MORP[k])me.morale=Math.min(100,me.morale+WAI_MORP[k]);if(WAI_SCOUT.includes(k)){G.scoutAbs=G.scoutAbs||{};G.scoutAbs[b.b]=gameWeek(G);}},then:r.nar?[{n:"nar",t:r.nar}]:undefined};})},
+    {choice:ram(true)},
     ...(away?[{n:"nar",t:"The dance ends. Coach Daeng is on leave, so you remove the mongkhon from her head yourself"}]:[{n:"nar",t:vary("wai3",WAI_W3)},
     {n:"coach",t:vary("wai4_"+me.id,WAI_W4[me.id]||["Go on. Coach is in this corner the whole time"])}]),
-    {n:me.id,f:"happy",l:"fight",t:WAI_ASK[me.id]?vary("ask_"+me.id,WAI_ASK[me.id]):"Say something, please"},
-    {choice:cheerFor(me,b).map(([t,rep,best])=>({t,fx:()=>{me.morale=Math.min(100,me.morale+(best?8:3));b.cheer=best?2:1;},then:[{n:me.id,f:best?"flustered":"happy",l:"fight",t:rep}]}))}];}
+    ask,{choice:cheer}];}
 const CHEER={"kati": [["Grandpa Chai is watching. Make him proud", "…Yes! I'll fight so Grandpa hears the cheers all the way up there!", 1], ["Win and we'll go eat moo kratha", "Haha, it's a promise! I'm ordering a lot", 0], ["Stay calm, follow the plan", "Mm… the plan, the plan", 0], ["Your Tha Sao — she's never faced anything like it.", "Right?! Then I'll show her from round one!", 1], ["The Saturday kids brought their cheer sign.", "Really?! …did they spell my name right this time?", 0], ["I'm right here in this corner. Not going anywhere.", "…I know. Neither am I.", 0]], "mali": [["Go show the whole arena that kick!", "You got it~ Mali's kicks will be the loudest tonight!", 1], ["Your mom must be proud", "…Thank you. Mali won't cry before a fight", 0], ["Don't get careless", "I know, I know~", 0], ["That Chaiya stance of yours, nobody else here can do it.", "Really~? Then Mali will kick as pretty as she dances!", 1], ["A big tray of khanom krok is waiting after you win.", "Oh~ now I'm hungry. Better win fast~", 0], ["Keep smiling like that. She'll be confused.", "Hehe, Mali will smile till she loses focus~", 0]], "rin": [["Trust the data you analyzed", "…Yes. It's all in my head. Now I just have to do it", 1], ["Go get 'em, Rin!", "Thank you… I'll try", 0], ["Have fun out there", "Fun… I'll try", 0], ["I believe in you. I don't need numbers to know that.", "…That has no data behind it. I'll remember it anyway.", 1], ["Tonight isn't that second round.", "…No. I fell then. This time I stand to the end.", 0], ["Come back and tell me the stats.", "Deal. I'll log every punch.", 0]], "ploy": [["You don't have to carry anything tonight. Just enjoy it.", "…Thanks. Then tonight I'll fight for me.", 1], ["The camp kids are waiting to cheer for you.", "I know… I won't let them down.", 0], ["Watch the knee.", "Don't worry. I know my knee.", 0], ["Win, then let's go drink your mom's tea.", "…Sure. She'll have made extra.", 1], ["Nobody can take those knees tonight.", "…Say that, and now I have to deliver.", 0], ["Go get her, Tall Big Sister!", "…Who told you that name? I'll find out later.", 0]], "fah": [["Go, Sirichai's tiger!", "Hmph! I know. Just watch!", 1], ["Tonight's your call. Fight how you want.", "…You don't have to tell me. I choose every fight myself!", 1], ["Easy. Don't rush in.", "I'm not hotheaded! …but fine, I'll be careful.", 0], ["I'm not going anywhere. I'll be right here.", "W-who asked?! …but good.", 0], ["The tiger on your arm looks fiercer than usual today.", "Hmph, of course. It knows we have to win.", 0], ["Win and we'll get Isan sausage.", "Ten sticks! Your treat!", 0]], "alicia": [["You got this, princess.", "…Don't call me that. But… thank you.", 1], ["No cameras now. Fight the way you want to.", "…I'm a fighter. I choose.", 1], ["Mint and the band are watching.", "I know. I'll give them something good to tell.", 0]], "baibua": [["You can do it, Baibua.", "…Yes. Baibua will.", 1], ["Nobody's taking your home.", "…Thank you. Baibua will fight for it herself.", 1], ["Win, then a massage at the spa.", "Hehe… Baibua will give it herself.", 0]], "tabtim": [["Kick so the whole ring hears it!", "You bet! Tabtim'll make it a show!", 1], ["Your dad's watching for sure.", "…Is he really? Then all the way.", 1], ["Win and we'll pound som tam to celebrate.", "The big mortar then!", 0]], "chaba": [["Go, Typhoon Fist.", "...Let's go.", 1], ["Your brother's cheering.", "…I know. I'll win.", 1], ["Win and we'll get fish-kidney curry.", "Delicious. Deal.", 0]]};
 /* v1.91.226: three lines per fight from each fighter's pool, always one best */
 function cheerLines(f){const P=CHEER[f.id];if(!P)return [["You can do it!","Yes!",1],["Follow the plan","Noted",0],["Don't get hurt","It is",0]];
@@ -12254,7 +12438,7 @@ function vnType(){const el=document.querySelector(".vn .vbox .txt");const S=UI.s
 function winJuice(){const U=UI.fight;if(!U||U.stage!=="done"||U.wj)return;const box=document.querySelector(".fight .result");if(!box)return;U.wj=1;
   const win=U.F&&U.F.result&&U.F.result.win==="A";if(!win||JUICE_RM())return;buzz([30,40,30]);AU.cheer&&AU.cheer(1);
   box.querySelectorAll("[data-count]").forEach(e=>{const to=+e.dataset.count,t0=performance.now()+250,d=900;const f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/d));e.textContent=fmt(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f);else{e.classList.add("cbump2");}};requestAnimationFrame(f);});
-  const cv=document.createElement("canvas");cv.className="confetti";document.body.appendChild(cv);const W=cv.width=innerWidth,H=cv.height=innerHeight,x=cv.getContext("2d");
+  const cv=document.createElement("canvas");cv.className="confetti";document.body.appendChild(cv);const W=cv.width=innerWidth,H=cv.height=innerHeight,x=cv.getContext("2d");if(!x){cv.remove();return;} /* some iPhones run out of canvas memory */
   const C=["#ffd34a","#ff4d6d","#4dd2ff","#8dff7a","#ffffff","#c77dff"],P=Array.from({length:110},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-8-Math.random()*10,r:Math.random()*6.3,vr:(Math.random()-.5)*.4,c:C[Math.random()*C.length|0],w:5+Math.random()*5}));
   const t0=performance.now();const fr=t=>{const e=t-t0;x.clearRect(0,0,W,H);for(const p of P){p.vy+=.35;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-e/2600);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);x.restore();}
     if(e<2600)requestAnimationFrame(fr);else cv.remove();};requestAnimationFrame(fr);}
@@ -12298,7 +12482,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
     if(U.stage==="done")mid+=U.brawl?brawlDoneHTML():resultHTML();
     mid+=`<details class="logd" ${UI.logOpen?"open":""} ontoggle="UI.logOpen=this.open"><summary>Full fight log</summary><div class="flog">${U.shown.map(l=>l.rd?`<div class="rd">${l.rd}</div>`:`<div class="${l.s}">${esc(l.t||"")}</div>`).join("")}</div></details>`;}
   const tw=UI.confirmTowel?`<div class="tconfirm" role="alertdialog"><div class="px">${UI.towelCoach?`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${esc(me.name)} is badly hurt, only HP ${Math.max(1,Math.round(U.F.A.hp))}. If she gets knocked out she'll be off for weeks. Throw the towel?</span></div>`:""}<h3>🏳️ Throw in the towel?</h3><p>The fight counts as a loss right away, but she won't get hurt any worse (morale drops).</p><div class="ctrl"><button class="btn" data-act="towelno">Keep fighting</button><button class="btn primary" data-act="towelyes">Throw it</button></div></div></div>`:"";
-  return `${tw}${fpopHTML()}<div class="fight pxscroll ${U.stage==="corner"?"incorner":U.stage==="done"?"isdone":""}" data-sk="fight" role="dialog" aria-label="Fight"><div class="fight-in"><div class="fhead">${side(me,"a",hpA,stA)}<div class="vsmid"><b>${b.brawl?"Settling it in the ring":b.region&&b.region.nlfinal?`Underground · bout ${NL_ORDER.indexOf(b.region.nlfinal)+1}`:(b.title||(b.tierName||TIER[b.tier].name))}</b>${U.F&&U.F.round&&U.stage==="playing"?(()=>{const s=Math.max(0,Math.round(180*(1-Math.min(U.F.ex||0,EX_PER_ROUND)/EX_PER_ROUND)));return `<span class="meta">Rd ${U.F.round}/${b.rounds}</span><span class="rclock num">${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</span><i class="rcbar" style="--v:${Math.round(s/1.8)}%"></i>`;})():`<span class="meta">${b.rounds} rds</span>`}</div>${side(op,"b",hpB,stB)}</div>${mid}</div></div>`;}
+  return `${tw}${fpopHTML()}<div class="fight pxscroll ${U.stage==="corner"?"incorner":U.stage==="done"?"isdone":U.stage==="pre"?"":"inring"}" data-sk="fight" role="dialog" aria-label="Fight"><div class="fight-in"><div class="fhead">${side(me,"a",hpA,stA)}<div class="vsmid"><b>${b.brawl?"Settling it in the ring":b.region&&b.region.nlfinal?`Underground · bout ${NL_ORDER.indexOf(b.region.nlfinal)+1}`:(b.title||(b.tierName||TIER[b.tier].name))}</b>${U.F&&U.F.round&&U.stage==="playing"?(()=>{const s=Math.max(0,Math.round(180*(1-Math.min(U.F.ex||0,EX_PER_ROUND)/EX_PER_ROUND)));return `<span class="meta">Rd ${U.F.round}/${b.rounds}</span><span class="rclock num">${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</span><i class="rcbar" style="--v:${Math.round(s/1.8)}%"></i>`;})():`<span class="meta">${b.rounds} rds</span>`}</div>${side(op,"b",hpB,stB)}</div>${mid}</div></div>`;}
 /* street fights and gang bouts have no judges, so no points either */
 const ptStreet=F=>F.A.f.camp==="quest"||F.B.f.camp==="quest";
 function liveStats(){const U=UI.fight,F=U.F;if(!F)return "";let la=0,lb=0;
@@ -12446,7 +12630,7 @@ function fightInsight(F,U){const A=F.A,B=F.B,win=F.result.win==="A",W={punch:"Pu
   if(A.sta<25)out.push(["−","Ran out of energy before the end. Try a more economical pace"]);
   if(B.landed>A.landed+4)out.push(["−","Clearly took more. Try the Counter trap plan or controlling range"]);
   if(!win&&!scouted(B.f.id)&&B.f.camp!=="quest")out.push(["−","Went in without knowing her game. Next time scout and counter-train"]);
-  if(!win&&B.f.a&&A.f.a&&ovr(B.f)>ovr(A.f)+3)out.push(["−","The opponent's stats are quite a bit higher. Train a bit more before facing this level"]);
+  if(!win&&B.f.a&&A.f.a&&ovr(B.f.a)>ovr(A.f.a)+3)out.push(["−","The opponent's stats are quite a bit higher. Train a bit more before facing this level"]);
   const pick=win?out.filter(x=>x[0]==="+").concat(out.filter(x=>x[0]==="−")):out.filter(x=>x[0]==="−").concat(out.filter(x=>x[0]==="+"));
   return pick.slice(0,2).map(([k,t])=>`<li class="${k==="+"?"pos":"neg"}">${k==="+"?"▲":"▼"} ${t}</li>`).join("");}
 function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",draw=r.win==="D";const me=G.F[U.b.a];
@@ -12575,7 +12759,7 @@ function tapePanelHTML(){const U=UI.fight,T=U.tape,L=U.loss,me=G.F[L.a],op=G.F[L
 function lossTapeBtn(L){const op=G.F[L.b],me=G.F[L.a];if(!op||!me||op.camp==="quest")return "";const k=G.losses.indexOf(L);
   return L.watched?`<p class="meta goldt center">✓ Watched with the team · ${esc(me.name)} reads ${esc(op.name)} better</p>${L.tape?`<button class="btn tapebtn" data-act="tapeopen" data-v="${k}">Open the tape again ▸</button>`:""}`:`<button class="btn gold tapebtn" data-act="losstape" data-v="${k}">Watch this fight with the team · EXP +25 · learn the opponent</button>`;}
 const TAPE_LINE={kati:"I see it now… I rushed back then. Next round I won't make that mistake again",mali:"Ah, Mali sees it! She shifts her shoulder before every strike. Next time Mali will catch it!",rin:"Recorded. The pattern repeated three times. Next time I'll use it against her"};
-function coachNote(F,me){const A=F.A,B=F.B,r=F.result,w=r.win==="A",d=r.win==="D",gap=(B.f.a&&A.f.a)?ovr(B.f)-ovr(A.f):0;
+function coachNote(F,me){const A=F.A,B=F.B,r=F.result,w=r.win==="A",d=r.win==="D",gap=(B.f.a&&A.f.a)?ovr(B.f.a)-ovr(A.f.a):0;
   // v1.82.6: draws are not losses, a clean KO is not "took a beating", and the fix names a real training program
   const W={punch:"Punch",kick:"Kick",knee:"Knee",elbow:"Elbow"},bt=Object.entries(B.wl).sort((x,y)=>y[1]-x[1])[0],cp=typeof counterPreset==="function"?counterPreset(B.f):null,fix=cp&&PRESETS[cp]?` Try training "${PRESETS[cp].name}"`:"";
   if(w&&/KO|TKO/.test(r.type))return A.hp<55?`Beautiful, ${me.name}! But you took some damage. Rest next week`:`Beautiful finish, ${me.name}! Barely a scratch, train as normal`;
@@ -12722,7 +12906,7 @@ function fightEnd(){const U=UI.fight;if(U.brawl){brawlEnd();return;}U.stage="don
   const RB=U.b.region,cool=gameWeek(G)-(G.aftLast==null?-99:G.aftLast)>=4;
   if(r.win!=="D"&&!TIER[U.b.tier].off&&!U.b.ev&&(RB?(RB.dest&&!RB.local&&!RB.lr&&!RB.series&&r.win==="A"&&cool&&Math.random()<.34):(U.b.tier==="semi"||U.b.tier==="final"||op.canon&&cool)))G.lastBig={a:me.id,b:op.id,win:r.win,wk:G.week,absWeek:gameWeek(G),shown:false};}
   if(r.win==="B"&&!U.b.ev){const F=U.F,st=s=>({landed:s.landed,thrown:s.thrown,wl:{...s.wl},sta:Math.round(s.sta),kd:s.kd,legs:Math.round(s.legs)});
-    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b])-ovr(me)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F),x:lossSnap(F),tape:tapeMake(U)}]).slice(-6);G.losses.slice(0,-2).forEach(l=>{delete l.tape;});}
+    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b].a)-ovr(me.a)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F),x:lossSnap(F),tape:tapeMake(U)}]).slice(-6);G.losses.slice(0,-2).forEach(l=>{delete l.tape;});}
   U.afterScene=r.towel?towelScene(me):((typeof tigerResultScene==="function"&&tigerResultScene(G,U.b,r.win))||(typeof vecResultScene==="function"&&vecResultScene(G,U.b,r.win))||prodigyResultScene(G,U.b,r.win)||vectorResultScene(G,U.b,r.win));
   save();render();}
 
@@ -12736,7 +12920,7 @@ function giftScene(id,res){const f=G.F[id];const mood=res.t==="dislike"?"pout":r
 function goalHidden(){try{return localStorage.getItem("mtm-goalhide")==="1"}catch(e){return !!UI.goalHide}}
 function beginFight(quick){if(!UI.fight||!UI.fight.b||UI.fight.stage!=="pre")return; /* v1.91.282: a second tap on Start while the wai khru scene holds the fight crashed; and a tap after the bout began (or ended) re-ran it and applied the result twice */const b=UI.fight.b,op=G.F[b.b],first=!(G.flags&&G.flags.waiSeen); /* v1.91.237: the iris plays right as the ring opens, after any wai khru / intro lines */
   if(!b.waiDone&&(first||b.tier==="semi"||b.tier==="final"||op.canon||op.camp==="rival"||waiBig(b))){b.waiDone=true;
-    const sc=waiKhruScene(b);G.flags=G.flags||{};G.flags.waiSeen=true;const keep=UI.fight;UI.fight=null;AU.startMusic("waikhru");
+    const sc=waiKhruScene(b);G.flags=G.flags||{};G.flags.waiSeen=true;(G.waiMet=G.waiMet||{})[foeKey(b)]=1;const keep=UI.fight;UI.fight=null;AU.startMusic("waikhru");
     playScene(sc,()=>{UI.fight=keep;if(!quick)irisIn(()=>fightStart(quick),true);else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
   if(!quick){if(UI._iris)return;AU.resume();irisIn(()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});}else fightStart(quick);}
 const ACT={
@@ -12752,7 +12936,7 @@ const ACT={
   pickslot:d=>{const i=+d.v;if(loadSlot(i)){UI.owSlot=i;render();return;}ACT.beginNew(i);},
   confirmow:()=>{const i=UI.owSlot;UI.owSlot=null;ACT.beginNew(i);},cancelow:()=>{UI.owSlot=null;render();},
   openload:()=>{UI.slotDel=false;UI.delSlot=null;UI.owSlot=null;UI.modal={type:"slots",mode:"load"};render();},
-  loadslot:d=>{backupSlot(+d.v);const s0=loadSlot(+d.v);if(!s0)return;const s=safeFix(s0);if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}G=s;const pk=G.F.ploy&&G.F.ploy.skills;if(pk&&pk.korat){G.F.ploy.skills={kr_swing:2,captain:1};}UI.slot=+d.v;UI.tab="home";UI.modal=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
+  loadslot:d=>{backupSlot(+d.v);const s0=loadSlot(+d.v);if(!s0)return;const s=safeFix(s0);if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}G=s;const pk=G.F.ploy&&G.F.ploy.skills;if(pk&&pk.korat){G.F.ploy.skills={kr_swing:2,captain:1};}UI.slot=+d.v;tabClaim(UI.slot);UI.tab="home";UI.modal=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
   slotdel:()=>{UI.slotDel=!UI.slotDel;UI.delSlot=null;render();},
   askdelslot:d=>{UI.delSlot=+d.v;render();},canceldel:()=>{UI.delSlot=null;render();},
   delslot:()=>{clearSave(UI.delSlot);UI.delSlot=null;UI.slotDel=false;if(!loadSave())UI.modal=null;render();},
@@ -12794,7 +12978,7 @@ const ACT={
   avedit:()=>{try{MGRP.warm(G.avatar);}catch(e){}UI.mgrLastU="";const o={...G.avatar,name:G.player.name,gender:G.player.gender||G.avatar.gender||"m"};UI.creator={...o,orig:o,edit:1,tab:"face"};UI.modal={type:"avedit"};render();},
   mgre:d=>{UI.mgrE=d.v;render();},
   mgrtest:()=>{const c=UI.creator;if(!c)return;c.name=((document.getElementById("pname")||{}).value||c.name||"").trim();const nm=c.name||G.player.name;const look={...c};UI.modal=null;
-    playScene([{n:"kati",f:"happy",t:"Manager! I ran all ten laps today!"},{n:"me",mf:"smile",t:"Great work, Kati. Twelve laps tomorrow."},{n:"kati",f:"sad",t:"…Twelve?"},{n:"me",mf:"serious",t:"Your next opponent has the longer reach. You need gas for round five."},{n:"kati",f:"angry",t:"Then you run with me, Manager!"},{n:"me",mf:"surprised",t:"Wait — me too?"},{n:"kati",f:"happy",t:"Yes! Five a.m. at the gate, ${nm}!"},{n:"me",mf:"flustered",t:"…Fine. Five a.m. it is."},{n:"me",mf:"sad",t:"(Farewell, sleeping in.)"}],
+    playScene([{n:"kati",f:"happy",t:"Manager! I ran all ten laps today!"},{n:"me",mf:"smile",t:"Great work, Kati. Twelve laps tomorrow."},{n:"kati",f:"sad",t:"…Twelve?"},{n:"me",mf:"serious",t:"Your next opponent has the longer reach. You need gas for round five."},{n:"kati",f:"angry",t:"Then you run with me, Manager!"},{n:"me",mf:"surprised",t:"Wait — me too?"},{n:"kati",f:"happy",t:`Yes! Five a.m. at the camp gate, ${nm}!`},{n:"me",mf:"flustered",t:"…Fine. Five a.m. it is."},{n:"me",mf:"sad",t:"(Farewell, sleeping in.)"}],
       ()=>{UI.modal={type:"avedit"};render();},{bg:"gym",mlook:look,look:"casual"});},
   avcancel:()=>{UI.creator=null;UI.modal={type:"settings"};render();},
   avsave:()=>{const c=UI.creator;if(!c||!G)return;const nm=((document.getElementById("pname")||{}).value||"").trim();
@@ -12811,7 +12995,7 @@ const ACT={
   startGame:()=>{const c=UI.creator;c.name=((document.getElementById("pname")||{}).value||"").trim()||(c.gender==="m"?"Ton":"Dao");
     crSeed();const {name,diff,seed,...look}=c;G=newGame({name,gender:c.gender,diff:diff||"normal",avatar:look,seed:seedFrom(seed)});if(seed&&!/^\d{1,10}$/.test(seed))G.seedText=seed;G.newsSeen=PATCH.id;genOffers(G);UI.creator=null;UI.tab="home";G.seen.prologue=true;AU.resume();AU.startMusic("date");
     G.gt=1;G.ob=1;G.seen.spot=true; /* v1.91.324: new camps learn by doing (gtour.js) instead of the spotlight tour */vidWarm("kati_meet");playScene(EVENTS[0].steps,()=>{save();UI.tab="home";UI.spot=G.gt?null:0;AU.startMusic("hub");render();},{bg:"bus",look:"train"});},
-  continue:()=>{let si=0;for(let i=1;i<=SLOTS;i++)if(loadSlot(i)){si=i;break;}if(!si)return;backupSlot(si);const s=safeFix(loadSlot(si));if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}G=s;UI.slot=si;UI.tab="home";UI.modal=null;withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
+  continue:()=>{let si=0;for(let i=1;i<=SLOTS;i++)if(loadSlot(i)){si=i;break;}if(!si)return;backupSlot(si);const s=safeFix(loadSlot(si));if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}G=s;UI.slot=si;tabClaim(si);UI.tab="home";UI.modal=null;withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
   exportsave:()=>exportSave(),
   bakslot:d=>{const i=+d.v,b=bakInfo(i);if(!b||loadSlot(i))return;UI.modal={type:"confirm",title:"Restore the old save in this slot?",text:`This save was kept when the game updated (week ${b.week} · v${b.ver}) You'll continue from there.`,yes:"bakslotyes"};UI.bakSlot=i;render();},
   bakslotyes:()=>{const i=UI.bakSlot,b=bakInfo(i);UI.bakSlot=null;if(!b||loadSlot(i))return;try{localStorage.setItem(slotKey(i),b.raw);}catch(e){toast("Couldn't restore");return;}UI.modal=null;ACT.loadslot({v:i});toast(`Restored save slot ${i}`);}, /* v1.91.495: an emptied slot (bankrupt / deleted) can bring back its pre-update copy */
@@ -12847,8 +13031,6 @@ const ACT={
   skresetgo:()=>{const m=UI.modal;if(!m)return;const f=G.F[m.id];const c=skResetCost(f);if(c&&G.cash<c)return;const n=resetAllSkills(G,m.id);if(!n){UI.modal=m.back||null;render();return;}G.cash-=c;save();UI.modal=m.back||null;toast(`Refunded ${n} points to ${f.name}. Pick a new line now`);render();},
   skresetno:()=>{const m=UI.modal;UI.modal=m&&m.back||null;render();},
   skreset:d=>{const f=G.F[d.id];if(!f||G.cash<SK_RESET_COST)return;const n=resetSharedPath(G,d.id);if(!n)return;G.cash-=SK_RESET_COST;save();toast(`Refunded ${n} points back. Pick a new build path.`);render();},
-  skauto:d=>{const f=G.F[d.id],li=+d.v;let n=0;for(let guard=0;guard<30&&f.sp>0;guard++){const s=skillList(f.id).filter(x=>x.line===li).sort((a,b)=>a.row-b.row||(f.skills[a.id]||0)-(f.skills[b.id]||0)).find(x=>!skillBlock(f,x.id).length);if(!s||!learnSkill(G,f.id,s.id))break;n++;}
-    if(n){AU.sfx("skillup");save();toast(`Up ${(SK_LINES[f.id]||[])[li]||""} ${n} times`);}render();},
   sksel:d=>{const k=d.id+":"+d.v;UI.skSel=UI.skSel===k?null:k;AU.sfx("ui");render();},
   skselx:()=>{UI.skSel=null;render();},trq:d=>{UI.trQ=UI.trQ===d.id?null:d.id;render();},trqbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.trQ=null;render();}},
   skpopbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.skSel=null;render();}},
@@ -13660,7 +13842,7 @@ function evMailSweep(G){if(!G||!G.mail||!G.mail.length)return;const now=gameWeek
   const age=m=>now-(((m.season||1)-1)*52+(m.wk||1));
   const gone=m=>((m.kind==="dm"||m.kind==="lg")&&m.expAbs!=null&&now>m.expAbs)||m.kind==="event"&&((m.ev==="loy"&&age(m)>=EV_MAIL_WEEKS)||((m.ev==="dress"||m.ev==="kongka")&&m.done&&age(m)>=EV_MAIL_WEEKS)||
     (m.ev==="thief"&&(m.done||m.expired||(m.expAbs!=null&&now>m.expAbs)||!(typeof thiefReady==="function"&&thiefReady(G)))&&age(m)>=1)||
-    (m.ev==="tuy"&&(m.done||m.expired||!(typeof tuyReady==="function"&&tuyReady(G)))&&age(m)>=1)||(m.ev==="xmas"&&typeof xmasOn==="function"&&typeof XMAS_FEST!=="undefined"&&!evTest()&&todayStr()>XMAS_FEST.to));
+    (m.ev==="tuy"&&(m.done||m.expired||!(typeof tuyReady==="function"&&tuyReady(G)))&&age(m)>=1)||(m.ev==="xmas"&&typeof xmasOn==="function"&&typeof XMAS_FEST!=="undefined"&&!evTest()&&(todayStr()>XMAS_FEST.to||todayStr()>(((G.ev&&G.ev.xmas&&G.ev.xmas.yr)||2026)+1)+"-01-04")));
   if(G.mail.some(gone))G.mail=G.mail.filter(m=>!gone(m));}
 function mailBadge(){evMailSweep(typeof G!=="undefined"?G:null);if(!G||!G.mail||(typeof casualOn==="function"&&casualOn(G)))return 0;return G.mail.filter(m=>!m.read&&!m.expired).length;} /* v1.91.517 (Man): once a letter has been opened its mark goes away */
 const MAILBOX_PX=pxIcon(["....kkkk....","...kffffk...","..krrrrrrk..",".krrrrrrrrk.",".krwwwwwwrk.",".krwkkkkwrk.",".krwwwwwwrk.",".krrrrrrrrk.",".kkkkkkkkkk.",".....kk.....",".....kk.....","....kkkk...."],{k:"#2a1a10",r:"#c8283c",w:"#f4ead8",f:"#f7d24a"});
@@ -14019,7 +14201,7 @@ Object.assign(ACT,{
   calday:d=>{const w=+d.v;if(!(G.cal||[]).some(c=>c.wk===w&&(c.season===(G.season||1)||c.absWeek>=gameWeek(G)-G.week+1))&&!G.bookings.some(b=>b.week===w)&&!calEvents(w).length)return;UI.modal={type:"calday",w};render();},
   rankhelp:()=>{UI.modal={type:"rankhelp"};render();},
   declo:d=>{UI.modal={type:"declo",id:d.v};render();},
-  declyes:d=>{const o=G.offers.find(x=>x.id===d.v);if(o){G.offers=G.offers.filter(x=>x.id!==o.id);if(!o.beast&&!o.fair&&!o.lab&&o.status!=="conflict"&&!isBooked(G,o.b)){G.snub=G.snub||{};G.snub[o.b]=(G.snub[o.b]||0)+1;}}UI.modal=null;save();render();},
+  declyes:d=>{const o=G.offers.find(x=>x.id===d.v);if(o){G.offers=G.offers.filter(x=>x.id!==o.id);G.declAbs=gameWeek(G);if(!o.beast&&!o.fair&&!o.lab&&o.status!=="conflict"&&!isBooked(G,o.b)){G.snub=G.snub||{};G.snub[o.b]=(G.snub[o.b]||0)+1;}}UI.modal=null;save();render();},
 });
 // a quest sprite preview canvas (in letters)
 function mountQSprites(){document.querySelectorAll("canvas[data-qsprite]").forEach(cv=>{const x=cv.getContext("2d");const sh=img(cv.dataset.qsprite+"_sheet.webp");
@@ -14176,9 +14358,10 @@ Object.assign(ACT,{
   dmletter:()=>{const m=dmMail(G);if(!m)return;UI.dmSel=null;ACT.mopen({v:m.id});},
   dmstart:()=>{const sel=(UI.dmSel||[]).filter(id=>dmMine(id)&&dmCanEnter(G.F[id]));if(!sel.length)return;if(G.dmSeenSeason!==(G.season||1)){G.dmSeen={};G.dmSeenSeason=G.season||1;}G.dmSeen[G.week]=1;{const m=dmLetter(G);if(m)m.done=true;}
     G.dm=dmBuild(G,sel);UI.modal=null;save();
+    const dmOld=((G.vary||{}).dm1||0)>0; /* v1.91.535: after the first Death Match only the announcer speaks */
     playScene([{n:"npc",who:"Ring announcer",img:"caster_shout",t:vary("dm1",["Ladies and gentlemen! Tonight there is no tomorrow! Eight fighters from every division, fighting until one is left! DEATH MATCH!!","We're back! The fight with no rest! Eight go in, one comes out! DEATH MATCH!!","If you're tired, go home now! Tonight we fight straight through to a champion! DEATH MATCH!!","The tent's packed so tight it might burst! Eight of the best women fighters from every division, the Death Match is here!!"])},
-      {n:"coach",t:G=>`${ME(G)}, listen. Win and you fight again right away. The energy you spend won't come back in time. Don't waste it in the early rounds`},
-      {n:sel[0],f:"angry",l:"fight",t:"Everyone here is strong… but our camp came to win!"}],()=>{dmAdvance();UI.modal={type:"dm"};render();},{bg:"hall",look:"fight"});},
+      ...(dmOld?[]:[{n:"coach",t:G=>`${ME(G)}, listen. Win and you fight again right away. The energy you spend won't come back in time. Don't waste it in the early rounds`},
+      {n:sel[0],f:"angry",l:"fight",t:"Everyone here is strong… but our camp came to win!"}])],()=>{dmAdvance();UI.modal={type:"dm"};render();},{bg:"hall",look:"fight"});},
   dmopen:()=>{dmAdvance();UI.modal={type:"dm"};render();},
   dmgo:d=>dmFight(d.id,d.v),
   dmclose:()=>{UI.modal=null;playHonorQueue(()=>render());},
@@ -14188,7 +14371,8 @@ Object.assign(ACT,{
 // self-contained overlay: its own DOM + animation loop, so the main render() never touches it mid-song
 const BAG_DIFF={easy:{name:"Easy",bpm:92,bars:8,dens:0,mul:1},normal:{name:"Normal",bpm:108,bars:10,dens:1,mul:1.25},hard:{name:"It is",bpm:124,bars:12,dens:2,mul:1.6}};
 const BAG_PAT=[["L...L...","L...R...","R...R...","L.L.R...","L...R.R.","R...L..."],["L.R.L.R.","LLR.L...","L.RRL...","R.L.R.L.","L.L.RR.."],["LRLRL.R.","L.LRR.L.","RRL.RRL.","LLRRL.R.","LRRLLRR."]];
-const BAG_WIN={perfect:.06,great:.12,ok:.19};
+const BAG_WIN={perfect:.06,great:.12,ok:.19},BAG_WIN_E={perfect:.08,great:.15,ok:.23};/* v1.91.538 (Man: must not be too hard to play): the easy songs forgive a late thumb a little more */
+const bagWin=S=>S.dk==="easy"&&!S.duel?BAG_WIN_E:BAG_WIN;
 function bagChart(G,dk,salt=0,song=null){const D0=BAG_DIFF[dk],D=song?{...D0,bpm:song.bpm,bars:song.bars}:D0,beat=60/D.bpm,half=beat/2,N=[];let t=4*beat;/* one bar of count-in */
   const R=song?mulberry32(song.seed*7919):null;
   for(let b=0;b<D.bars;b++){const pool=[].concat(...BAG_PAT.slice(0,D.dens+1));const p=b===D.bars-1?"L.......":pool[Math.floor((R?R():srand(G,700+salt+b*13+D.dens*101+G.week))*pool.length)];
@@ -14197,17 +14381,19 @@ function bagChart(G,dk,salt=0,song=null){const D0=BAG_DIFF[dk],D=song?{...D0,bpm
 /* v1.91.188 (Man: the bag drill and the somtam stall need new songs — easy/normal/hard, 3–4 each, own backgrounds, rotating, a best score per song to chase).
    Nine songs, each a fixed chart (same notes every time, so a score means something) and its own backing track synthesised in the browser:
    a phin/pi lead in a Thai pentatonic, a bass line, ching on the beat, klong accents — slow and airy on easy, driving with arpeggios on hard. */
+/* v1.91.540 (Man: "do the somtam and kick-bag backgrounds even fit?" — they didn't: a mortar in the ring, a bag on the river). bg = where the bag hangs, bgT = where the stall stands */
 const BAG_SONGS=[
- {id:"ping",dk:"easy",n:"Cool Breeze on the Ping",sub:"A slow tune by the river at dawn",bpm:88,bars:8,bg:"bg_river_dawn.webp",root:62,prog:[0,4,5,3],seed:11,lead:"triangle",col:"#7fd4ff"},
- {id:"talat",dk:"easy",n:"Holy-Day Morning Market",sub:"The vendor sings while making change",bpm:96,bars:8,bg:"bg_market_morning.webp",root:60,prog:[0,5,3,4],seed:23,lead:"square",col:"#ffd36a"},
- {id:"waikru",dk:"easy",n:"Wai Kru Mid-Morning",sub:"The pi chawa leads, the klong khaek follows",bpm:92,bars:8,bg:"bg_camp_day.webp",root:57,prog:[0,3,0,4],seed:37,lead:"square",col:"#ffb3c8"},
- {id:"ngarnwat",dk:"normal",n:"Temple Fair Klong Khaek",sub:"A ring in the middle of a full-moon temple fair",bpm:108,bars:10,bg:"bg_fair.webp",root:62,prog:[0,4,5,4],seed:41,lead:"square",col:"#ff8a5a"},
- {id:"samlor",dk:"normal",n:"Samlor Rush on Walking Street",sub:"Street lights, roadside stalls, cool wind",bpm:114,bars:10,bg:"bg_night_north.webp",root:59,prog:[0,5,3,4],seed:53,lead:"square",col:"#c89bff"},
- {id:"fontok",dk:"normal",n:"Rain at Camp",sub:"Training under a tin roof",bpm:110,bars:10,bg:"bg_camp_rain.webp",root:57,prog:[0,3,4,0],seed:67,lead:"triangle",col:"#7ab4ff"},
- {id:"songkran",dk:"hard",n:"Songkran, No Mercy",sub:"Water guns, bass and chalk paste",bpm:126,bars:12,bg:"bg_songkran.webp",root:62,prog:[0,4,5,3],seed:71,lead:"square",col:"#5ad8ff"},
- {id:"loy",dk:"hard",n:"Loy Krathong Drum Roll",sub:"Lanterns fill the sky, the drums won't stop",bpm:132,bars:12,bg:"bg_loy_night.webp",root:60,prog:[0,5,3,4],seed:83,lead:"square",col:"#ffcf5a"},
- {id:"final",dk:"hard",n:"Title Night",sub:"The whole arena cheering · final round",bpm:140,bars:12,bg:"bg_final.webp",root:57,prog:[0,4,3,4],seed:97,lead:"sawtooth",col:"#ff5a6a"}];
+ {id:"ping",dk:"easy",n:"Cool Breeze on the Ping",sub:"A slow tune by the river at dawn",bpm:88,bars:8,bg:"bg_river_dawn.webp",bgT:"bg_somtam_stall.webp",root:62,prog:[0,4,5,3],seed:11,lead:"triangle",col:"#7fd4ff"},
+ {id:"talat",dk:"easy",n:"Holy-Day Morning Market",sub:"The vendor sings while making change",bpm:96,bars:8,bg:"bg_temple.webp",bgT:"bg_market_morning.webp",root:60,prog:[0,5,3,4],seed:23,lead:"square",col:"#ffd36a"},
+ {id:"waikru",dk:"easy",n:"Wai Kru Mid-Morning",sub:"The pi chawa leads, the klong khaek follows",bpm:92,bars:8,bg:"bg_camp_day.webp",bgT:"bg_market.webp",root:57,prog:[0,3,0,4],seed:37,lead:"square",col:"#ffb3c8"},
+ {id:"ngarnwat",dk:"normal",n:"Temple Fair Klong Khaek",sub:"A ring in the middle of a full-moon temple fair",bpm:108,bars:10,bg:"bg_fair.webp",bgT:"bg_fair.webp",root:62,prog:[0,4,5,4],seed:41,lead:"square",col:"#ff8a5a"},
+ {id:"samlor",dk:"normal",n:"Samlor Rush on Walking Street",sub:"Street lights, roadside stalls, cool wind",bpm:114,bars:10,bg:"bg_gym_night.webp",bgT:"bg_night_north.webp",root:59,prog:[0,5,3,4],seed:53,lead:"square",col:"#c89bff"},
+ {id:"fontok",dk:"normal",n:"Rain at Camp",sub:"Training under a tin roof",subT:"Pounding away to the rain on the awning",bpm:110,bars:10,bg:"bg_camp_rain.webp",bgT:"bg_food.webp",root:57,prog:[0,3,4,0],seed:67,lead:"triangle",col:"#7ab4ff"},
+ {id:"songkran",dk:"hard",n:"Songkran, No Mercy",sub:"Water guns, bass and chalk paste",bpm:126,bars:12,bg:"bg_songkran.webp",bgT:"bg_sea_day.webp",root:62,prog:[0,4,5,3],seed:71,lead:"square",col:"#5ad8ff"},
+ {id:"loy",dk:"hard",n:"Loy Krathong Drum Roll",sub:"Lanterns fill the sky, the drums won't stop",bpm:132,bars:12,bg:"bg_camp_night.webp",bgT:"bg_night_isan.webp",root:60,prog:[0,5,3,4],seed:83,lead:"square",col:"#ffcf5a"},
+ {id:"final",dk:"hard",n:"Title Night",sub:"The whole arena cheering · final round",subT:"The fight crowd is out, and everyone's hungry",bpm:140,bars:12,bg:"bg_backstage.webp",bgT:"bg_night_central.webp",root:57,prog:[0,4,3,4],seed:97,lead:"sawtooth",col:"#ff5a6a"}];
 const BAG_SCALE=[0,2,4,7,9];
+const songBg=(x,mode)=>mode==="somtam"&&x.bgT||x.bg,songSub=(x,mode)=>mode==="somtam"&&x.subT||x.sub;
 function songsOf(dk){return BAG_SONGS.filter(x=>x.dk===dk);}
 function songBest(G,mode,id){return ((G.mini||{}).song||{})[mode+":"+id]||null;}
 /* the song of the week: rotates through each difficulty so there is always a "new" one to try */
@@ -14279,16 +14465,16 @@ const BAG={st:null,
        <div class="mghub">${Object.entries(MG_MODES).map(([k,X])=>{const op=X.open(G),pl=mgPlayed(G,k);return `<button class="mgitem ${pl?"done":""}" data-mb="mode" data-v="${k}" ${op?"":"disabled"}><span class="mi">${X.icon}</span><span><b>${X.title}</b><small>${op?(pl?"Reward claimed this week ✓":X.note):"Not open yet"}</small></span><span class="chev">▸</span></button>`;}).join("")}</div>
        <div class="mfoot roadbtns"><button class="btn" data-mb="close">Back to camp</button></div></div>`;return;}
     if(S.phase==="pick"){const best=((G.mini&&G.mini.best)||{})[S.mode]||{};
-      el.innerHTML=`<div class="mbox px"><h2>${M.icon} ${M.title}</h2>
+      el.innerHTML=`<div class="mbox px mbpk"><h2>${M.icon} ${M.title}</h2>
        <p class="meta">Hit when a note reaches the circle · <b class="mbL">${M.L}</b> = ${M.Ls} (left button / F) · <b class="mbR">${M.R}</b> = ${M.Rs} (right button / J)</p>
        <div class="mbpick">${F.map(x=>`<button class="mbf ${x.id===S.id?"on":""}" data-mb="pick" data-v="${x.id}"><img src="${faceSrc(x.id,"happy")}" alt=""><small>${esc(x.name)}</small></button>`).join("")}</div>
        <div class="sgtabs">${Object.entries(BAG_DIFF).map(([k,d])=>`<button class="${k===S.dk?"on":""}" data-mb="dk" data-v="${k}">${d.name}</button>`).join("")}</div>
        <div class="songs">${songsOf(S.dk).map(x=>{const b=songBest(G,S.mode,x.id),on=(S.song||songPickDefault(G,S.dk).id)===x.id,rec=songPickDefault(G,S.dk).id===x.id;
-         return `<button class="songc ${on?"on":""}" data-mb="song" data-v="${x.id}" style="--bg:url(a/${x.bg});--sc:${x.col}"><span class="sgt"><b>${esc(x.n)}</b><small>${esc(x.sub)}</small><em>${x.bpm} BPM${rec?` · <i>Song of the week</i>`:""}</em></span>
+         return `<button class="songc ${on?"on":""}" data-mb="song" data-v="${x.id}" style="--bg:url(a/${songBg(x,S.mode)});--sc:${x.col}"><span class="sgt"><b>${esc(x.n)}</b><small>${esc(songSub(x,S.mode))}</small><em>${x.bpm} BPM${rec?` · <i>Song of the week</i>`:""}</em></span>
            <span class="sgb">${b?`<b class="g${b.g}">${b.g}</b><small>${b.s.toLocaleString()}</small>${b.fc?`<i>FC</i>`:""}`:`<small>Not played yet</small>`}</span></button>`;}).join("")}</div>
        <p class="meta center">${S.card?(S.practice?"Card minigame · practise as often as you like":"Card minigame · your first clear earns stardust ✦ by grade"):S.practice?"Already played this week · this run is practice, no rewards":S.mode==="bag"?"Weekly reward: kick/punch · morale · stardust ✦ · an S unlocks a card":"Weekly reward: pay from Auntie Taew · fame · stardust ✦ · an S unlocks a card"}</p>
        <div class="mfoot roadbtns"><button class="btn" data-mb="close">Later</button><button class="btn primary" data-mb="go">Start! ▸</button></div></div>`;return;}
-    if(S.phase==="play"){el.innerHTML=`<div class="mplay"><div class="mhud"><b>${esc(f.name)}</b><span>Combo <b id="mbc">0</b></span><span>Score <b id="mbs">0</b></span><button class="xbtn" data-mb="close" aria-label="Exit">✕</button></div>
+    if(S.phase==="play"){el.innerHTML=`<div class="mplay mbx"><div class="mhud"><b>${esc(f.name)}</b><span>Combo <b id="mbc">0</b></span><span>Score <b id="mbs">0</b></span><button class="xbtn" data-mb="close" aria-label="Exit">✕</button></div>
        ${S.songObj?`<div class="mbsong" style="--sc:${S.songObj.col}"><b>${esc(S.songObj.n)}</b><small>${BAG_DIFF[S.songObj.dk].name} · ${S.songObj.bpm} BPM</small></div>`:""}
        ${S.mode==="somtam"&&!S.duel?`<div class="tamvs"><span class="me">Auntie Taew <b id="tamme">0</b> plates</span><i id="tambar"><u style="width:50%"></u></i><span class="op"><b id="tamop">0</b> plates Jae Pla</span></div>`:""}
        <canvas id="mbcv" width="360" height="300"></canvas>
@@ -14297,7 +14483,7 @@ const BAG={st:null,
       const pd=k=>e=>{e.preventDefault();this.hit(k);};document.getElementById("mbL").addEventListener("pointerdown",pd("L"));document.getElementById("mbR").addEventListener("pointerdown",pd("R"));return;}
     if(S.phase==="abort"){el.innerHTML=`<div class="mbox px"><h2>Stopped</h2><p class="meta center">You switched apps or the screen turned off, so the song stopped · this week's reward is still available</p><div class="mfoot roadbtns"><button class="btn" data-mb="close">Close</button><button class="btn primary" data-mb="again">Play again</button></div></div>`;return;}
     if(S.phase==="result"){const R=S.res,sb=R.song?songBest(G,S.mode,R.song.id):null;
-      el.innerHTML=`<div class="mbox px mres">${R.song?`<div class="mbsong big" style="--sc:${R.song.col};--bg:url(a/${R.song.bg})"><b>${esc(R.song.n)}</b><small>${BAG_DIFF[R.song.dk].name} · ${R.song.bpm} BPM</small></div>`:`<h2>Training result</h2>`}
+      el.innerHTML=`<div class="mbox px mres">${R.song?`<div class="mbsong big" style="--sc:${R.song.col};--bg:url(a/${songBg(R.song,S.mode)})"><b>${esc(R.song.n)}</b><small>${BAG_DIFF[R.song.dk].name} · ${R.song.bpm} BPM</small></div>`:`<h2>Training result</h2>`}
        ${S.mode==="somtam"&&R.rival!=null?`<p class="center tamres">${R.score>=R.rival?`<b class="goldt">Beat Jae Pla's stall!</b>&nbsp; Sold ${Math.floor(R.score/220)} plates to ${Math.floor(R.rival/220)}`:`Jae Pla's stall sold more · ${Math.floor(R.score/220)} to ${Math.floor(R.rival/220)} plates`}</p>`:""}
        ${R.songBest&&R.prev&&R.prev.s?`<p class="center"><b class="newrec">New best for this song!</b> Was ${R.prev.s.toLocaleString()}</p>`:R.song&&sb&&!R.songBest?`<p class="center meta">Song best ${sb.s.toLocaleString()} · grade ${sb.g||"-"}</p>`:""}<div class="mgrade g${R.grade}">${R.grade}</div>
        ${R.c.miss===0&&R.maxc>0?`<div class="fullcombo">FULL COMBO!</div>`:""}<p class="center"><b>${R.score}</b> pts · Max combo ${R.maxc} · Accuracy ${Math.round(R.acc*100)}%</p>
@@ -14306,67 +14492,50 @@ const BAG={st:null,
        <div class="mfoot roadbtns"><button class="btn" data-mb="again">Play again (practice)</button><button class="btn primary" data-mb="close">Back to camp</button></div></div>`;}},
   start(){const S=this.st;AU.resume&&AU.resume();try{AU.stopMusic();}catch(e){}
     G.mini=G.mini||{};G.mini.bagLast=S.id;G.mini.bagDk=S.dk;
-    const song=S.duel?null:(BAG_SONGS.find(x=>x.id===S.song)||songPickDefault(G,S.dk));S.songObj=song;const C=bagChart(G,S.dk,S.mode==="somtam"?5000:0,song);if(S.duel){const cut=C.beat*4*(1+S.duel.bars);C.notes=C.notes.filter(n=>n.t<cut);C.end=cut+C.beat;}S.notes=C.notes;S.end=C.end;S.beat=C.beat;S.phase="play";S.cf={};S.lead=0;S.mstreak=0;S.lastMiss=0;S.missT=0;S.leadT=0;S.score=0;S.combo=0;S.maxc=0;S.c={perfect:0,great:0,ok:0,miss:0};S.fx=[];S.hitT=-9;S.hitK="L";
-    this.draw();S.t0=this.clock()+.6;if(song){this.music(song,S.t0,S.beat,Math.round((S.end-S.beat)/(4*S.beat)));if(song.bg)S.bgImg=img(song.bg);}else{const nb=Math.round(S.end/S.beat);for(let i=0;i<nb;i++)this.ching(S.t0+i*S.beat,i%2===0);}
-    const cv=document.getElementById("mbcv");S.x=cv.getContext("2d");S.x.imageSmoothingEnabled=false;const loop=()=>{if(!this.st||this.st.phase!=="play")return;this.frame();this.raf=requestAnimationFrame(loop);};this.raf=requestAnimationFrame(loop);},
-  now(){return this.clock()-this.st.t0;},
+    const song=S.duel?null:(BAG_SONGS.find(x=>x.id===S.song)||songPickDefault(G,S.dk));S.songObj=song;const C=bagChart(G,S.dk,S.mode==="somtam"?5000:0,song);if(S.duel){const cut=C.beat*4*(1+S.duel.bars);C.notes=C.notes.filter(n=>n.t<cut);C.end=cut+C.beat;}S.notes=C.notes;S.end=C.end;S.beat=C.beat;S.phase="play";S.cf={};S.lead=0;S.mstreak=0;S.lastMiss=0;S.missT=0;S.leadT=0;S.score=0;S.combo=0;S.maxc=0;S.c={perfect:0,great:0,ok:0,miss:0};S.fx=[];S.hitT=-9;S.hitK="L";S.shk=null;S.cpop=null;S.rings=[]; /* v1.91.535: a miss in the last round kept shaking the next one (up to 500 px) */
+    this.draw();S.t0=this.clock()+.6;if(song){this.music(song,S.t0,S.beat,Math.round((S.end-S.beat)/(4*S.beat)));S.bgN=songBg(song,S.mode);S.bgImg=img(S.bgN);}else{const nb=Math.round(S.end/S.beat);for(let i=0;i<nb;i++)this.ching(S.t0+i*S.beat,i%2===0);}
+    const loop=()=>{if(!this.st||this.st.phase!=="play")return;this.frame();this.raf=requestAnimationFrame(loop);};this.raf=requestAnimationFrame(loop);},
+  /* v1.91.538: the song keeps the sound card's time. If the phone holds the sound back for over a second (a call, a silent start on iOS) the drill used to freeze on "พร้อม" for good;
+     now it carries on by the page's clock, without the backing track */
+  now(){const S=this.st,c=this.clock();if(AU.ctx){const p=performance.now()/1000;if(c!==S.cc){S.cc=c;S.cp=p;S.lp=null;}else if(p-S.cp>1.2){if(S.lp==null){S.lp=S.cp+1.2;this.stopMusic();}S.t0-=p-S.lp;S.lp=p;}}return c-S.t0;},
   judge(n,q){const S=this.st;n.j=q;S.c[q]++;if(q==="miss"){S.combo=0;}else{S.combo++;S.maxc=Math.max(S.maxc,S.combo);S.score+=({perfect:100,great:70,ok:40})[q]+Math.min(50,S.combo*2);}
     S.fx.push({q,t:this.now()});if(q!=="miss"){(S.rings=S.rings||[]).push({q,t:this.now()});if(S.combo>=10&&S.combo%10===0)S.cpop={n:S.combo,t:this.now()};}else S.shk=this.now();const c=document.getElementById("mbc"),s=document.getElementById("mbs");if(c){c.textContent=S.combo;c.classList.remove("cb");void c.offsetWidth;if(S.combo>1)c.classList.add("cb");}if(s)s.textContent=S.score;},
   hit(k){const S=this.st;if(!S||S.phase!=="play")return;const t=this.now();if(S.mode==="somtam")this.wood(k,this.clock());else this.drum(k,this.clock());S.hitT=t;S.hitK=k;
     const btn=document.getElementById(k==="L"?"mbL":"mbR");if(btn){btn.classList.remove("hit");void btn.offsetWidth;btn.classList.add("hit");}
-    let best=null,bd=9;for(const n of S.notes){if(n.j)continue;const d=Math.abs(n.t-t);if(d<bd){bd=d;best=n;}if(n.t-t>BAG_WIN.ok)break;}
-    if(!best||bd>BAG_WIN.ok)return;/* stray tap: no penalty */
+    const BW=bagWin(S);let best=null,bd=9;for(const n of S.notes){if(n.j)continue;const d=Math.abs(n.t-t);if(d<bd){bd=d;best=n;}if(n.t-t>BW.ok)break;}
+    if(!best||bd>BW.ok)return;/* stray tap: no penalty */
     if(best.k!==k){this.judge(best,"miss");return;}
-    this.judge(best,bd<=BAG_WIN.perfect?"perfect":bd<=BAG_WIN.great?"great":"ok");},
-  frame(){const S=this.st,x=S.x,W=360,H=300,t=this.now(),f=G.F[S.id];
-    for(const n of S.notes){if(!n.j&&t-n.t>BAG_WIN.ok)this.judge(n,"miss");}
+    this.judge(best,bd<=BW.perfect?"perfect":bd<=BW.great?"great":"ok");},
+  /* v1.91.538: the stage is painted by MGA (src/mgart.js) at the screen's own size; the lane, notes and timing are the same as before */
+  frame(){const S=this.st,t=this.now();
+    for(const n of S.notes){if(!n.j&&t-n.t>bagWin(S).ok)this.judge(n,"miss");}
     if(t>S.end+.4){this.finish();return;}
     if(t>0)this.calls(t);
+    const cv=document.getElementById("mbcv"),V=cv&&RMK.stage(cv,360,300);if(!V)return;const {x,W,H}=V;
     /* v1.91.185 rhythm juice (from the 4-lane rhythm demo): the whole screen pulses on the beat, a miss jolts it, the drum lights up when pressed,
        good hits burst a ring at the drum, PERFECT/GREAT pop big and settle, every 10 in a row a combo pop-up, full combo celebrated at the end */
-    const RM=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-    x.save();if(!RM&&S.shk!=null&&t-S.shk<.18){const k2=1-(t-S.shk)/.18;x.translate((Math.random()-.5)*8*k2,(Math.random()-.5)*6*k2);}
-    x.clearRect(-10,-10,W+20,H+20);const bph=t>0?((t%S.beat)/S.beat):1,pul=RM?0:Math.pow(1-bph,3);x.fillStyle="#1b1530";x.fillRect(-10,-10,W+20,H+20);{const bi=S.bgImg;if(bi&&bi.complete&&bi.naturalWidth){const sc2=Math.max(W/bi.naturalWidth,222/bi.naturalHeight),bw=bi.naturalWidth*sc2,bh=bi.naturalHeight*sc2;x.imageSmoothingEnabled=true;x.drawImage(bi,(W-bw)/2,(222-bh)*.6,bw,bh);x.imageSmoothingEnabled=false;const gr=x.createLinearGradient(0,0,0,222);gr.addColorStop(0,"rgba(16,10,30,.15)");gr.addColorStop(1,"rgba(16,10,30,.75)");x.fillStyle=gr;x.fillRect(0,0,W,222);}}
-    if(pul>0){x.fillStyle=`rgba(255,211,74,${.10*pul})`;x.fillRect(0,0,W,H);}
-    // fighter + heavy bag (same drawing as the training drill)
-    const dt=(t-S.hitT)*1000,hit=dt>=0&&dt<450;const row=hit?(S.mode==="somtam"?"punch":S.hitK==="L"?"knee":"punch"):(S.mode==="somtam"?"idle":"guard");const fr=hit?Math.min(3,Math.floor(dt/90)):Math.floor(performance.now()/260)%4;
-    x.fillStyle="rgba(0,0,0,.35)";x.beginPath();x.ellipse(W*.4,196,40,6,0,0,7);x.fill();
-    if(S.mode==="somtam"&&!S.duel){/* the rival stall across the lane: green awning, Jae Pla pounding on the beat */const rx=6,ry=66;x.fillStyle="#1d5a32";x.fillRect(rx,ry,92,12);for(let i=0;i<6;i++){x.fillStyle=i%2?"#e8f3ea":"#2f8a50";x.fillRect(rx+i*15.3,ry+12,15.3,8);}
-      x.fillStyle="#5a3e24";x.fillRect(rx+4,ry+20,4,70);x.fillRect(rx+84,ry+20,4,70);x.fillStyle="#6b4a2b";x.fillRect(rx,ry+66,92,7);
-      const vg=img("npc_vendor_green.webp");if(vg.complete&&vg.naturalWidth){const bob=Math.max(0,Math.sin((t/S.beat)*Math.PI))*3;x.imageSmoothingEnabled=true;x.drawImage(vg,0,0,vg.naturalWidth,vg.naturalHeight*.55,rx+22,ry+20+bob,46,46*vg.naturalHeight*.55/vg.naturalWidth);x.imageSmoothingEnabled=false;}
-      x.fillStyle="#6b4a2b";x.fillRect(rx,ry+66,92,7);x.fillStyle="#b5653a";x.fillRect(rx+56,ry+56,20,12);
-      x.fillStyle="#fff";x.font="bold 10px sans-serif";x.textAlign="center";x.fillText("Jae Pla's Som Tam",rx+46,ry+9);}
-    if(S.mode==="somtam"){/* stall table, clay mortar, wooden pestle */const mx=W*.62;x.fillStyle="#6b4a2b";x.fillRect(W*.42,150,W*.5,10);x.fillStyle="#4a3220";x.fillRect(W*.45,160,6,40);x.fillRect(W*.86,160,6,40);
-      x.fillStyle="#2a1a10";x.fillRect(mx-30,112,60,40);x.fillStyle="#b5653a";x.fillRect(mx-28,114,56,36);x.fillStyle="#d07a48";x.fillRect(mx-28,114,10,36);x.fillStyle="#7a3d20";x.fillRect(mx-24,114,48,6);
-      x.fillStyle="#9fd36a";for(let i=0;i<5;i++)x.fillRect(mx-20+i*9,108+(i%2)*2,6,6);x.fillStyle="#e84a3a";x.fillRect(mx-8,106,4,4);x.fillRect(mx+10,107,4,4);
-      const py=hit&&S.hitK==="L"?Math.min(1,dt/70)*26*Math.max(0,1-(dt-70)/300):0,pr=hit&&S.hitK==="R"?Math.sin(dt/40)*8*Math.max(0,1-dt/400):0;
-      x.fillStyle="#2a1a10";x.fillRect(mx-6+pr,56+py,12,58);x.fillStyle="#c89a62";x.fillRect(mx-4+pr,58+py,8,54);x.fillStyle="#e0b67e";x.fillRect(mx-4+pr,58+py,3,54);
-      x.fillStyle="#fff";x.font='bold 12px sans-serif';x.textAlign="center";x.fillText("Auntie Taew's",mx,176);}
-    else{const sw=hit?Math.sin(dt/80)*Math.max(0,1-dt/450)*9:Math.sin(performance.now()/700)*1.2,bx=W*.6+sw,by=34;
-    x.fillStyle="#555";x.fillRect(W*.6-1,0,2,by);x.fillStyle="#2b2530";x.fillRect(bx-19,by-2,38,124);x.fillStyle="#c8283c";x.fillRect(bx-17,by,34,120);x.fillStyle="#e23b4e";x.fillRect(bx-17,by,7,120);
-    x.fillStyle="#1f1f24";x.fillRect(bx-17,by+20,34,4);x.fillRect(bx-17,by+92,34,4);}
-    try{drawFrame(x,sheetFor(f),ROW[row],fr,W*.38,198,180,false);}catch(e){}
+    const calm=RMK.calm(),SH=H-78,tam=S.mode==="somtam";
+    x.save();if(!calm&&S.shk!=null&&t>=S.shk&&t-S.shk<.18){const k2=1-(t-S.shk)/.18;x.translate((Math.random()-.5)*8*k2,(Math.random()-.5)*6*k2);}
+    const bph=t>0?((t%S.beat)/S.beat):1,pul=calm?0:Math.pow(1-bph,3);x.fillStyle="#1b1530";x.fillRect(-10,-10,W+20,H+20);
+    MGA.stage(this,x,W,H,t,pul,bph);
     // judgement pop
-    const last=S.fx[S.fx.length-1];if(last&&t-last.t<.6){const a=(t-last.t)/.6,p=Math.min(1,(t-last.t)/.12),sc=last.q==="miss"?1:1+.6*(1-p)+.08*Math.sin(p*Math.PI);x.save();x.globalAlpha=Math.max(0,1-Math.max(0,a-.5)*2);
-      x.translate(W*.6,34-a*8);x.scale(sc,sc);x.font=`900 ${last.q==="perfect"?30:24}px "Chakra Petch","Pixelify Sans",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.lineWidth=6;x.lineJoin="round";x.strokeStyle="#000";
-      const T={perfect:["PERFECT!","#ffd34a"],great:["GREAT!","#8ef0a0"],ok:["OK","#fff"],miss:["MISS","#ff6a6a"]}[last.q];x.strokeText(T[0],0,0);x.fillStyle=T[1];x.fillText(T[0],0,0);x.restore();}
-    if(S.cpop&&t-S.cpop.t<.9){const a=(t-S.cpop.t)/.9,p=Math.min(1,(t-S.cpop.t)/.15);x.save();x.globalAlpha=Math.max(0,1-Math.max(0,a-.6)/.4);x.translate(W*.24,70);x.rotate(-.12);x.scale(1+.7*(1-p),1+.7*(1-p));
-      x.font='900 30px "Chakra Petch",sans-serif';x.textAlign="center";x.lineWidth=7;x.lineJoin="round";x.strokeStyle="#4a0a18";x.strokeText(S.cpop.n+" COMBO!",0,0);x.fillStyle="#ff7a3a";x.fillText(S.cpop.n+" COMBO!",0,0);x.restore();}
+    const last=S.fx[S.fx.length-1],jx=W/2+(tam?0:44),jy=Math.max(34,SH*.15);if(last&&t-last.t<.6){const a=(t-last.t)/.6,p=Math.min(1,(t-last.t)/.12),sc=last.q==="miss"?1:1+.6*(1-p)+.08*Math.sin(p*Math.PI);x.save();x.globalAlpha=Math.max(0,1-Math.max(0,a-.5)*2);
+      x.translate(jx,jy-a*8);x.scale(sc,sc);x.textBaseline="middle";const T={perfect:["PERFECT!","#ffd34a"],great:["GREAT!","#8ef0a0"],ok:["OK","#fff"],miss:["MISS","#ff6a6a"]}[last.q];MGA.txt(x,T[0],0,0,last.q==="perfect"?30:24,T[1],"#000",6);x.restore();}
+    if(S.cpop&&t-S.cpop.t<.9){const a=(t-S.cpop.t)/.9,p=Math.min(1,(t-S.cpop.t)/.15);x.save();x.globalAlpha=Math.max(0,1-Math.max(0,a-.6)/.4);x.translate(Math.max(92,W*.24),Math.max(70,SH*.3));x.rotate(-.12);x.scale(1+.7*(1-p),1+.7*(1-p));MGA.txt(x,S.cpop.n+" COMBO!",0,0,30,"#ff7a3a","#4a0a18",7);x.restore();}
     // note lane (taiko style: notes slide in from the right to the drum circle)
-    const ly=252,hx=46,sp=210;x.fillStyle="#120e22";x.fillRect(0,ly-30,W,60);x.fillStyle="#2c2448";x.fillRect(0,ly-30,W,3);x.fillRect(0,ly+27,W,3);
-    const bt=S.beat;for(let b=Math.ceil((t-.5)/bt)*bt;b<t+1.8;b+=bt){const bx2=hx+(b-t)*sp;if(bx2>0&&bx2<W){x.fillStyle="rgba(255,255,255,.08)";x.fillRect(bx2,ly-26,2,52);}}
-    {const pr=(t-S.hitT);if(pr>=0&&pr<.15){x.fillStyle=S.hitK==="L"?`rgba(226,68,60,${.55*(1-pr/.15)})`:`rgba(60,139,226,${.55*(1-pr/.15)})`;x.fillRect(0,ly-27,W,54);x.beginPath();x.arc(hx,ly,26,0,7);x.fill();}}
-    x.lineWidth=3+2*pul;x.strokeStyle="#ffd34a";x.beginPath();x.arc(hx,ly,22+2*pul,0,7);x.stroke();x.strokeStyle="rgba(255,211,74,.35)";x.beginPath();x.arc(hx,ly,15,0,7);x.stroke();
+    const ly=H-48,hx=W>520?90:46,sp=210;RMK.grad(x,0,ly-30,W,60,"#1c1436","#120e22");x.fillStyle="#4a3f6b";x.fillRect(0,ly-30,W,3);x.fillRect(0,ly+27,W,3);
+    const bt=S.beat;for(let b=Math.ceil((t-.5)/bt)*bt;b<t+W/sp;b+=bt){const bx2=hx+(b-t)*sp;if(bx2>0&&bx2<W){x.fillStyle="rgba(255,255,255,.1)";x.fillRect(bx2,ly-26,2,52);}}
+    {const pr=(t-S.hitT);if(pr>=0&&pr<.15){x.fillStyle=S.hitK==="L"?`rgba(226,68,60,${.5*(1-pr/.15)})`:`rgba(60,139,226,${.5*(1-pr/.15)})`;x.fillRect(0,ly-27,W,54);x.beginPath();x.arc(hx,ly,26,0,7);x.fill();}}
+    x.fillStyle="#2a1f48";x.beginPath();x.arc(hx,ly,22,0,7);x.fill();x.lineWidth=3+2*pul;x.strokeStyle="#ffd34a";x.beginPath();x.arc(hx,ly,22+2*pul,0,7);x.stroke();x.lineWidth=2;x.strokeStyle="rgba(255,211,74,.45)";x.beginPath();x.arc(hx,ly,14,0,7);x.stroke();
     S.rings=(S.rings||[]).filter(r=>t-r.t<.4);for(const r of S.rings){const e=(t-r.t)/.4;x.strokeStyle=r.q==="perfect"?`rgba(255,211,74,${1-e})`:r.q==="great"?`rgba(142,240,160,${1-e})`:`rgba(255,255,255,${.7*(1-e)})`;x.lineWidth=4*(1-e)+1;x.beginPath();x.arc(hx,ly,22+e*34,0,7);x.stroke();
       if(r.q==="perfect")for(let i=0;i<8;i++){const a=i/8*6.283;x.fillStyle=`rgba(255,240,170,${1-e})`;x.fillRect(hx+Math.cos(a)*(26+e*40)-2,ly+Math.sin(a)*(26+e*40)-2,4,4);}}
     for(let i=S.notes.length-1;i>=0;i--){const n=S.notes[i];if(n.j&&n.j!=="miss")continue;const nx=hx+(n.t-t)*sp;if(nx<-30||nx>W+30)continue;
-      const L=n.k==="L",r=L?18:14;x.globalAlpha=n.j==="miss"?.35:1;x.fillStyle="#000";x.beginPath();x.arc(nx,ly,r+3,0,7);x.fill();x.fillStyle=L?"#e2443c":"#3c8be2";x.beginPath();x.arc(nx,ly,r,0,7);x.fill();
-      x.fillStyle="rgba(255,255,255,.35)";x.beginPath();x.arc(nx-r*.3,ly-r*.35,r*.35,0,7);x.fill();x.fillStyle="#fff";x.font=`bold ${L?13:11}px sans-serif`;x.textAlign="center";x.fillText(L?MG_MODES[S.mode].L:MG_MODES[S.mode].R,nx,ly+4);x.globalAlpha=1;}
+      const L=n.k==="L";x.globalAlpha=n.j==="miss"?.35:1;RMK.put(x,MGA.note(L),nx,ly,1);MGA.txt(x,L?MG_MODES[S.mode].L:MG_MODES[S.mode].R,nx,ly+(L?5:4),L?14:11.5,"#fff",L?"#7a1c18":"#173f78",3);x.globalAlpha=1;}
     // count-in
-    if(t<4*bt){const n=4-Math.floor(Math.max(0,t)/bt);x.font='bold 40px "Pixelify Sans",sans-serif';x.textAlign="center";x.fillStyle="#fff";x.strokeStyle="#000";x.lineWidth=5;const s=t<0?"Ready":String(n);x.strokeText(s,W/2,120);x.fillText(s,W/2,120);}
+    if(t<4*bt){const n=4-Math.floor(Math.max(0,t)/bt),e=t<0?0:(t%bt)/bt,sc=calm?1:1.5-.5*Math.min(1,e*4);x.save();x.translate(W/2,SH*.45);x.scale(sc,sc);x.textBaseline="middle";MGA.txt(x,t<0?"Ready":String(n),0,0,t<0?40:56,"#fff","#000",7);x.restore();}
     x.restore();
     // progress
-    x.fillStyle="#2c2448";x.fillRect(0,H-4,W,4);x.fillStyle="#ffd34a";x.fillRect(0,H-4,W*Math.min(1,Math.max(0,t/S.end)),4);},
+    x.fillStyle="#2c2448";x.fillRect(0,H-5,W,5);x.fillStyle="#ffd34a";x.fillRect(0,H-5,W*Math.min(1,Math.max(0,t/S.end)),5);},
   finish(){const S=this.st;cancelAnimationFrame(this.raf);this.stopMusic();S.phase="result";const n=S.notes.length,c=S.c;
     const acc=(c.perfect+c.great*.75+c.ok*.4)/Math.max(1,n);const grade=acc>=.92&&c.miss===0?"S":acc>=.78?"A":acc>=.6?"B":"C";
     if(S.duel&&typeof DUEL!=="undefined"){S.res={acc,grade,score:S.score,maxc:S.maxc,c,best:false,rw:""};DUEL.done({score:acc,win:null},S);return;}
@@ -14866,19 +15035,19 @@ const RUN={st:null,
     const t=document.getElementById("rnt");if(t)t.textContent=el.toFixed(2);this.call(el,now);
     const live=S.lanes.filter(l=>!l.ghost);
     if(L&&L.done&&(live.every(l=>l.done)||el>L.t+2.5)){for(const l of live)if(!l.done){l.t=el+(D-l.x)/Math.max(1,l.v);}this.finish(false);}},
-  paint(){const S=this.st,cv=document.getElementById("rncv");if(!S||!cv)return;const x=cv.getContext("2d");x.imageSmoothingEnabled=false;const W=cv.width,H=cv.height,now=performance.now(),RM=typeof JUICE_RM==="function"?JUICE_RM():false;
+  paint(){const S=this.st,cv=document.getElementById("rncv");if(!S||!cv)return;const V=RMK.stage(cv,360,S.lanes.length>2?300:236);if(!V)return;const {x,W,H}=V,now=performance.now(),RM=typeof JUICE_RM==="function"?JUICE_RM():false;
     const D=S.dist,me=this.meLane();x.save();if(!RM&&S.shk&&now-S.shk<220){const a=(1-(now-S.shk)/220)*4;x.translate((Math.random()-.5)*a,(Math.random()-.5)*a);}
-    const sky=H*(S.lanes.length>2?.36:.46),bg=img("bg_sportsday.webp");if(bg.complete&&bg.naturalWidth){const sw=bg.naturalWidth,sh=bg.naturalHeight*.55,par=me?(me.x*.6)%(sw*.3):0;x.drawImage(bg,par*0,0,sw,sh,0,0,W,sky);}else{x.fillStyle="#7fb6e6";x.fillRect(0,0,W,sky);}
+    const sky=H*(S.lanes.length>2?.34:S.lanes.length>1||H<260?.46:.56),bg=img("bg_sportsday.webp");if(bg.complete&&bg.naturalWidth){const sw=bg.naturalWidth,sh=bg.naturalHeight*.55,par=me?(me.x*.6)%(sw*.3):0;x.drawImage(bg,par*0,0,sw,sh,0,0,W,sky);}else{x.fillStyle="#7fb6e6";x.fillRect(0,0,W,sky);}
     /* track: one lane per runner, ours nearest the camera */
     const n=S.lanes.length,top=sky,lh=(H-top)/n,ly=i=>top+(i+1)*lh-3,lead=Math.max(...S.lanes.map(l=>l.x)),camX=me?me.x:lead;
-    const cam=Math.max(0,Math.min(D-28,camX-12)),px=m=>(m-cam)*(W/36)+40;
-    x.fillStyle="#c8553d";x.fillRect(0,top,W,H-top);x.fillStyle="#b4482f";x.fillRect(0,top,W,4);
+    const cam=Math.max(0,Math.min(D-(W>520?34:28),camX-(W>520?20:12))),px=m=>(m-cam)*Math.max(10,W/36*(W>520?.72:1))+40;
+    RMK.grad(x,0,top,W,H-top,"#c9573f","#b34a33");x.fillStyle="rgba(255,226,200,.10)";for(let i=0;i<90;i++){const gx=((i*53.3-cam*(W/36))%(W+20)+W+20)%(W+20)-10;x.fillRect(gx,top+6+(i*37.7)%(H-top-8),5,2);}x.fillStyle="#e9f3e2";x.fillRect(0,top-6,W,3);x.fillStyle="#6fae56";x.fillRect(0,top-3,W,5);
     for(let i=0;i<n;i++){x.fillStyle=i%2?"rgba(0,0,0,.05)":"rgba(255,255,255,.03)";x.fillRect(0,top+i*lh,W,lh);x.fillStyle="#f3e9dc";x.fillRect(0,top+(i+1)*lh-1,W,2);}
     for(let m=0;m<=D;m+=10){const X=px(m);if(X<-10||X>W+10)continue;x.fillStyle="rgba(255,255,255,.55)";x.fillRect(X,top+2,2,H-top);if(m%50===0||D<=100){x.fillStyle="#fff";x.font="bold 10px sans-serif";x.textAlign="left";x.fillText(m+"",X+3,top+11);}}
     if(S.relay)for(let k=1;k<4;k++){const a=px(k*100-22),b=px(k*100);if(b<-10||a>W+10)continue;x.fillStyle="rgba(255,211,74,.28)";x.fillRect(a,top,b-a,H-top);x.fillStyle="#ffd34a";x.fillRect(b-2,top,3,H-top);}
     if(D>=400&&!S.relay){const kx=px(D-120);if(kx>-30&&kx<W+10){x.fillStyle="#ffd34a";x.fillRect(kx-1,top,3,H-top);x.font='900 13px "Chakra Petch","IBM Plex Sans Thai",sans-serif';x.textAlign="left";x.lineWidth=4;x.strokeStyle="#140a1e";x.strokeText("KICK! 120 m",kx+5,top+26);x.fillStyle="#ffd34a";x.fillText("KICK! 120 m",kx+5,top+26);}}
     const fx=px(D);if(fx<W+10){for(let i=0;i<Math.ceil((H-top)/9.5);i++){x.fillStyle=i%2?"#000":"#fff";x.fillRect(fx,top+i*9.5,6,9.5);}}
-    const fr=v=>v>.5?Math.floor(now/Math.max(70,260-v*18))%4:0,sh=Math.min(62,lh*1.55);
+    const fr=v=>v>.5?Math.floor(now/Math.max(70,260-v*18))%4:0,sh=Math.min(132,Math.max(62,H*.29),lh*(n>2?1.4:1.2));
     const drawR=(f,m,v,footY,stum,al=1)=>{if(!f)return;const s=sheetFor(f);if(!s||!(s.complete||s.width))return;const bob=v>.5?Math.abs(Math.sin(now/90))*3:0;drawFrame(x,s,stum?ROW.guard:ROW.walk,fr(v),px(m),footY-bob,sh,false,al);};
     S.lanes.forEach((L,i)=>{const fy=ly(i),f=this.legF(L);
       if(L.legs&&L.leg<L.legs.length-1&&!L.done){const nx=L.legs[L.leg+1].f,wx=(L.leg+1)*100;drawR(nx,wx,0,fy,false,.9);}
@@ -15078,34 +15247,37 @@ const SPORTS={st:null,
    and the camp's strength (power + stamina) makes each pull stronger, so a strong camp wins more easily. */
 const TUG={st:null,
   start(cb){const R=roster(G),pw=R.length?R.reduce((s,f)=>s+(f.a.power||10)+(f.a.stamina||10),0)/R.length/20:1;
-    this.st={p:0,t0:0,prev:0,cb,pw:Math.max(.85,Math.min(1.6,pw)),mk:0,dir:1,done:false,ready:false,opp:Math.min(.05,.034+.003*(G.season||1)),heaves:0};this.draw();},
+    this.st={p:0,t0:0,prev:0,cb,vis:0,pw:Math.max(.85,Math.min(1.6,pw)),mk:0,dir:1,done:false,ready:false,opp:Math.min(.05,.034+.003*(G.season||1)),heaves:0};this.draw();},
   stop(){cancelAnimationFrame(this.raf);clearTimeout(this.to);clearInterval(this.cd);this.st=null;},
   go(){const S=this.st;if(!S||S.ready)return;S.ready=true;this.draw();let n=3;const c=document.getElementById("tgcd");
     this.cd=setInterval(()=>{n--;const c2=document.getElementById("tgcd");if(n>0){if(c2)c2.textContent=n;AU.sfx&&AU.sfx("ui");return;}
       clearInterval(this.cd);if(c2)c2.remove();if(!this.st)return;S.t0=performance.now();this.say("Pull!!");AU.sfx&&AU.sfx("hit");this.loop();},700);if(c)c.textContent=n;},
-  tap(){const S=this.st;if(!S||S.done||!S.t0)return;const ok=S.mk>.38&&S.mk<.62;S.p+=(ok?.036:.012)*S.pw;
-    if(ok){S.heaves++;this.say("Heave!! All together ×3");AU.sfx&&AU.sfx("hit");}this.bump("tgL",ok);},
+  /* v1.91.538 (Man: rapid tapping hurts the hands; the games must be relaxed): one well-timed tap a swing is now enough to win. The first tap in the green band is the
+     whole team's heave; tapping outside it still pulls a little, and more taps inside the same swing add no second heave */
+  tap(){const S=this.st;if(!S||S.done||!S.t0)return;const inn=S.mk>.36&&S.mk<.64,ok=inn&&!S.used;S.p+=(ok?.095:.011)*S.pw;
+    if(ok){S.used=1;S.heaves++;S.hv=performance.now();this.say("Heave!! All together!");AU.sfx&&AU.sfx("whthud");}else AU.sfx&&AU.sfx("tick");this.bump("tgL",ok);},
   heave(){this.tap();},
   bump(id,ok){const b=document.getElementById(id);if(b){b.classList.remove("hit","big");void b.offsetWidth;b.classList.add("hit");if(ok)b.classList.add("big");}},
   say(t){const m=document.getElementById("tgmsg");if(m)m.textContent=t;},
   loop(){const step=()=>{const S=this.st;if(!S||S.done)return;const now=performance.now(),dt=Math.min(.05,S.prev?(now-S.prev)/1000:.016),el=(now-S.t0)/1000;S.prev=now;
-      S.mk+=S.dir*dt*.9;if(S.mk>1){S.mk=1;S.dir=-1;}if(S.mk<0){S.mk=0;S.dir=1;}
+      S.mk+=S.dir*dt*.9;if(S.mk>1){S.mk=1;S.dir=-1;}if(S.mk<0){S.mk=0;S.dir=1;}if(S.mk<.34||S.mk>.66)S.used=0;MGA.tug(S,now);
       if(el>.6)S.p-=S.opp*dt*(1+.3*Math.sin(el*1.7));
       const f=document.getElementById("tgflag"),k=document.getElementById("tgmk"),t=document.getElementById("tgt"),z=document.querySelector(".tug-meter");if(f)f.style.left=(50-Math.max(-1,Math.min(1,S.p))*42)+"%";if(k)k.style.left=(S.mk*100)+"%";if(t)t.textContent=Math.max(0,20-el).toFixed(1);
-      if(z)z.classList.toggle("on",S.mk>.38&&S.mk<.62);
+      if(z)z.classList.toggle("on",S.mk>.36&&S.mk<.64&&!S.used);
       if(S.p>=1||S.p<=-1||el>=20){this.end(S.p>0);return;}this.raf=requestAnimationFrame(step);};this.raf=requestAnimationFrame(step);},
-  end(win){const S=this.st;S.done=true;this.say(win?"Red wins!":"Yellow wins…");AU.sfx&&AU.sfx(win?"level":"ui");const cb=S.cb,p=S.p;this.to=setTimeout(()=>{this.st=null;cb({win,p});},900);},
+  end(win){const S=this.st;S.done=true;this.say(win?"Red wins!":"Yellow wins…");AU.sfx&&AU.sfx(win?"level":"ui");const cb=S.cb,p=S.p;const cel=()=>{if(this.st!==S)return;MGA.tug(S,performance.now());this.raf=requestAnimationFrame(cel);};this.raf=requestAnimationFrame(cel);this.to=setTimeout(()=>{cancelAnimationFrame(this.raf);this.st=null;cb({win,p});},1700);},
   draw(){const el=document.getElementById("minibag");const S=this.st;if(!el||!S)return;
     if(!S.ready){el.innerHTML=`<div class="mbox px tughow"><h2>🪢 Tug of war · How to play</h2>
-      <ol><li><b>Tap "Pull!" as fast as you can</b>: the faster, the harder you pull</li><li>A yellow marker swings back and forth. <b>Tap while it's in the green = Heave! ×3 pull</b></li><li>Drag the flag all the way to the <b class="redt">Red</b> side before Yellow does · after 20 s, whichever side the flag is on wins</li></ol>
-      <p class="meta center">Your whole camp's strength (power + stamina) makes every pull stronger</p>
-      <div class="mfoot roadbtns"><button class="btn primary" id="tggo">Ready, let's go ▸</button></div></div>`;
+      <ol><li>The yellow marker swings from side to side. <b>Press "Pull!" while it is in the green</b> and the whole team heaves together</li><li>A press outside the green still pulls, but far less. <b>No need to tap fast</b></li><li>Drag the flag to the <b class="redt">red</b> mark before yellow does · after 20 s, whoever has the flag on their side wins</li></ol>
+      <p class="meta center">The whole camp's strength (power + stamina) makes every pull stronger</p>
+      <div class="mfoot roadbtns"><button class="btn primary" id="tggo">Ready, start ▸</button></div></div>`;
       document.getElementById("tggo").addEventListener("click",()=>this.go());return;}
-    el.innerHTML=`<div class="mplay tug"><div class="mhud"><b>🪢 Tug of war</b><span id="tgmsg">Tap fast · green zone = heave ×3</span><span><b id="tgt">20.0</b> s</span></div>
+    el.innerHTML=`<div class="mplay tug"><div class="mhud"><b>🪢 Tug of war</b><span id="tgmsg">Press while the marker is in the green</span><span class="mhr"><b id="tgt">20.0</b> s</span></div>
+     <canvas id="tgcv" aria-hidden="true"></canvas>
      <div class="tug-field"><span class="tug-team r">◀ Red</span><div class="tug-rope"><i class="tug-mid"></i><b id="tgflag" class="tug-flag"></b></div><span class="tug-team y">Yellow</span></div>
      <div class="tug-meter"><i class="tug-zone"></i><b id="tgmk"></b></div>
-     <div class="mbtns one"><button class="mbtn L tugbig" id="tgL"><b>Pull!</b><small>Tap fast · Space / F / J</small></button></div><b id="tgcd" class="tugcd">3</b></div>`;
-    const pd=f=>e=>{e.preventDefault();f();};document.getElementById("tgL").addEventListener("pointerdown",pd(()=>this.tap()));}};
+     <div class="mbtns one"><button class="mbtn L tugbig" id="tgL"><b>Pull!</b><small>in the green · Space / F / J</small></button></div><b id="tgcd" class="tugcd">3</b></div>`;
+    MGA.tug(S,performance.now());const pd=f=>e=>{e.preventDefault();f();};document.getElementById("tgL").addEventListener("pointerdown",pd(()=>this.tap()));}};
 Object.assign(CARDS,{
  sp_team_r:{c:"kati",r:"R",t:"The Second Sports Day Cup",hint:"Win the district sports day",bg:"sportsday",need:G=>(G.flags.sportsWin||0)>0,steps:[
   {n:"nar",t:"Late afternoon at the district school field. The red cheering squad won't stop drumming as the headmaster hands Sirichai Camp a gold plastic cup."},
@@ -15160,7 +15332,7 @@ function kruRedeem(v){const w=kruWeek();for(const wk of [w,w-1])for(const tier o
     toast(tier==="W"?`Coach Daeng's prize for the challenge winner: Stardust ✦ ${n}`:`Thanks for joining the challenge! Stardust ✦ ${n}`);return true;}
   if(/^KRU[PW][0-9A-Z]{5}$/.test(v)){toast("This Coach Daeng code has expired. Catch next week's challenge!");return true;}return false;}
 const loyInvite=G=>addMail(G,{kind:"event",ev:"loy",from:"Auntie Taew, som tam stall by the temple",title:"Loy Krathong at the floating market tonight!",body:"Manager dear, tonight I'm selling krathong at the floating-market fair. Bring the girls! Lots of food, and the som tam's on me! But I hear the helmet gang plans to make trouble… I'd feel much safer with you all there."});
-function redeemCode(raw){const v=(raw||"").toUpperCase().replace(/\s+/g,"");if(!v)return;let key="";try{key=btoa(v);}catch(e){}const R=REDEEM[key];
+function redeemCode(raw){const v=(raw||"").toUpperCase().replace(/\s+/g,"");if(!v){toast("Type a code in the box first, then tap Redeem");return;}let key="";try{key=btoa(v);}catch(e){}const R=REDEEM[key];
   if(!R&&kruRedeem(v))return;
   if(!R){AU.sfx("miss");toast("Code not found. Check the spelling and try again");return;}
   if(R.k==="xmas"){if(typeof xmasRedeem==="function")xmasRedeem();return;}
@@ -17950,7 +18122,9 @@ const QS_DRAG=["The correct answer is… da… da-da… da-da-da-da-da…","Easy
   if(S&&m&&(S.phase==="right"||S.phase==="end")&&S.revK!==S.phase+"|"+(m.k||0)){S.revK=S.phase+"|"+(m.k||0);
     const key=S.phase==="end"?(m.how||"lose"):"right",H=(img,t)=>({n:"npc",who:QS_HOST,img:"qhost_"+img,t}),steps=[];
     const Q=S.lastQ,od=S.lastOrd,ch=Q&&od&&S.sel>=0&&S.sel!=null?`${QS_ABC[S.sel]}. ${Q.o[od[S.sel]]}`:"";
-    if(key!=="quit"&&ch&&Math.random()<.65){steps.push(H("suspense",QS_PICK(QS_TEASE).replace(/\{n\}/g,ME(G)).replace(/\{c\}/g,ch)));steps.push({n:"me",t:QS_PICK(QS_ME_TEASE)});}
+    /* v1.91.535: twenty full reveals a show was too many to sit through — the first show, every fifth question and the final verdict play in full; the rest are two lines, and one skip shortens the rest of the show */
+    const brief=key==="right"&&(S.skp||(qsState(G).shows>0&&(m.k||0)%5!==0));
+    if(!brief&&key!=="quit"&&ch&&Math.random()<.65){steps.push(H("suspense",QS_PICK(QS_TEASE).replace(/\{n\}/g,ME(G)).replace(/\{c\}/g,ch)));steps.push({n:"me",t:QS_PICK(QS_ME_TEASE)});}
     if(key!=="quit")steps.push(H("suspense",QS_PICK(QS_DRAG).replace(/\{n\}/g,ME(G))));
     // Cue the result only when the host reaches the verdict, after all suspense lines.
     if(key!=="quit")steps.push({fx:()=>{
@@ -17959,8 +18133,8 @@ const QS_DRAG=["The correct answer is… da… da-da… da-da-da-da-da…","Easy
       try{AU.sting(ok?"ok":"ng");}catch(e){}
       try{AU.sfx(key==="win"?"champ":ok?"level":"miss");}catch(e){}
     }});
-    if(S.say)steps.push(H(S.host||"smile",S.say));if(S.react)steps.push(H(S.host||"smile",S.react));
-    const L=QS_ME[key];if(L)steps.push({n:"me",t:QS_PICK(L)});
+    if(S.say)steps.push(H(S.host||"smile",S.say));if(S.react&&!brief)steps.push(H(S.host||"smile",S.react));
+    const L=QS_ME[key];if(L&&!brief)steps.push({n:"me",t:QS_PICK(L)});
     setTimeout(()=>{if(this.st===S)QS_CUT(steps,()=>{if(this.st===S)this.draw();});},350);}};}
 
 /* v1.91.156 (Man): the opening monologue and the audience heckle are cutscenes too (the clock is stopped while they play) */
@@ -17974,6 +18148,7 @@ const QS_DRAG=["The correct answer is… da… da-da… da-da-da-da-da…","Easy
     const steps=[{n:"nar",t:"📣 The mic goes out to the audience…"},{n:"npc",who,t},{n:"npc",who:QS_HOST,img:"qhost_excited",t:QS_PICK(QS_AUDC)},{n:"me",t:QS_PICK(QS_ME.aud)}];
     QS_CUT(steps,()=>{if(this.st===S&&S.phase==="q"){this.draw();this.startTimer();}});}};}
 const QS_AUDC=["You heard it loud and clear — expert opinion from the front row!","The voice of the people is the voice of heaven… sometimes a heaven that's lost its way.","Thank you! The crew will send you a bottle of water."];
+if(typeof ACT!=="undefined"&&typeof ACT.vskip==="function"){const _v=ACT.vskip;ACT.vskip=function(){try{if(document.body.classList.contains("qs-cutting")&&QS.st)QS.st.skp=1;}catch(e){}return _v.apply(this,arguments);};}
 
 // ================= MUAY THAI MOE — MERIT & THE GHOST OF THE BANANA TREE "นางตานี" (v1.91.144, Man 24 พ.ย.) =================
 // Phase 1: camp merit (บุญ) from merit-making, the wai kru and new big merit events; it slowly runs down when nobody makes merit.
@@ -21177,14 +21352,16 @@ const GIFT_PX=pxIcon(["..rr....rr..","...rr..rr...","....rrrr....","kkkkkrrkkkkk
 const DAY_REW=[{dust:10},{dust:15},{card:"N"},{dust:20},{dust:30},{card:"N"},{card:"R",dust:20}] /* v1.91.238 (Man): day 7 is an R card + stardust, so the gacha keeps its SR */;
 /* v1.91.245 (Man): 28 days in a row (four full weeks, never missing a day) = one SR card on top of the day's gift */
 const RUN_SR=28;
-function dailyRun(G){const D=G.daily||{},t=dToday();if(D.last===t)return {run:D.run||D.n||0,claimed:true};
+function dailyRun(G){const D=G.daily||{},t=dToday();if(dHeld(D.last,t))return {run:D.run||D.n||0,claimed:true};
   const run=D.last===dYesterday()?(D.run||D.n||0):0;return {run,claimed:false};}
 const PLAY_TIERS=[{min:10,dust:10},{min:20,treat:1},{min:40,dust:20},{min:60,dust:30}];
 const PLAY_MAX=3600,PLAY_IDLE=120000;
 const dKey=t=>{const x=new Date(t);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
 const dToday=()=>dKey(Date.now()),dYesterday=()=>{const x=new Date();x.setDate(x.getDate()-1);return dKey(x.getTime());};
+/* v1.91.541: a gift already taken stays taken when the device clock is set back (up to 3 days — a clock that was wrong by more must not lock the box) */
+const dHeld=(last,t)=>!!last&&(last===t||(last>t&&Date.parse(last)-Date.parse(t)<=3*864e5));
 function dailyState(G){const D=G.daily||{n:0,last:null},t=dToday();
-  if(D.last===t)return {claimed:true,day:D.n};
+  if(dHeld(D.last,t))return {claimed:true,day:D.n};
   const cont=D.last===dYesterday()&&D.n<7;return {claimed:false,day:cont?D.n+1:1,reset:!!D.last&&!cont&&D.n<7};}
 /* a card of the given rarity from the gacha pool: one the player does not own if possible, otherwise a spare copy */
 function dailyCard(G,r){const pool=Object.keys(CARDS).filter(k=>CARDS[k].g&&CARDS[k].r===r&&cardOpen(G,k));if(!pool.length)return null;
@@ -21193,9 +21370,9 @@ function dailyCard(G,r){const pool=Object.keys(CARDS).filter(k=>CARDS[k].g&&CARD
   return {id,isNew:!o};}
 const rewLabel=r=>r.card&&r.dust?`Card ${r.card} + stardust ${r.dust}`:r.dust?`Stardust ${r.dust}`:r.card?`Card ${r.card}`:r.treat?"A treat from the girls":"";
 /* playtime: device-wide seconds for today */
-function playGet(){let P=null;try{P=JSON.parse(localStorage.getItem("mtm_play")||"null");}catch(e){}const t=dToday();if(!P||P.date!==t)P={date:t,sec:0};return P;}
+function playGet(){let P=null;try{P=JSON.parse(localStorage.getItem("mtm_play")||"null");}catch(e){}const t=dToday();if(!P||!dHeld(P.date,t))P={date:t,sec:0};return P;}
 function playPut(P){try{localStorage.setItem("mtm_play",JSON.stringify(P));}catch(e){}}
-function playGot(G){const t=dToday();if(!G.playGot||G.playGot.date!==t)G.playGot={date:t,got:[]};return G.playGot.got;}
+function playGot(G){const t=dToday();if(!G.playGot||!dHeld(G.playGot.date,t))G.playGot={date:t,got:[]};return G.playGot.got;}
 const playReady=G=>{const s=playGet().sec,got=G?playGot(G):[];return PLAY_TIERS.filter((T,i)=>s>=T.min*60&&!got.includes(i)).length;};
 function giftBadge(){if(typeof G==="undefined"||!G||!G.F)return 0;return (dailyState(G).claimed?0:1)+playReady(G);}
 let playLastAct=Date.now(),playLastReady=-1,playTickAt=Date.now();
@@ -22181,6 +22358,20 @@ function xfunMail(G){if(!G||!G.flags||G.flags.xfunMail||todayStr()<xfinDay()||!x
   addMail(G,{kind:"event",ev:"xfun",from:"Kru Daeng",title:"Your Christmas gift is waiting in the finale",
     body:"This year I had funny costumes made for everyone in camp: a Christmas tree, a snowman, a reindeer, a gift box, gingerbread, a bell and a penguin. You can wear them in training and in fights. Fill the Christmas happiness bar, then come watch Christmas night at camp. Your gift is waiting there · And the costume party photo I sneaked, I've put in this letter. It's a free card for every camp"});}
 {const _f=thiefFix;thiefFix=function(G){_f(G);try{xfunMail(G);}catch(e){console.error("xfun mail",e);}};}
+/* v1.91.539 (Man, 24 Dec: "an invitation letter with a button"): Kru Daeng asks every story save, once, to send its camp card — quietly in the mailbox, live site only.
+   The button opens the card with the send question ready. Settled once sent; the letter leaves by itself when sending closes. */
+function xcardMail(G){if(!G||G.casual||G.trial||!G.flags||G.flags.xcardMail||G.flags.xshow||!xshowOn()||!((G.season||1)>1||G.week>=3))return;G.flags.xcardMail=1;
+  addMail(G,{kind:"event",ev:"xcard",from:"Kru Daeng",title:"Let me see your camp",
+    body:"Manager, this Christmas I want to see everyone's camp. Finished decorating or not, send it over. Only the staff will see it; I won't post it anywhere. On 5 January I'll draw 3 camps to win the Christmas Best Camp prize, right in the game."});}
+{const _f=fixSave;fixSave=function(){const g=_f.apply(this,arguments);try{xcardMail(g||arguments[0]);}catch(e){console.error("xcard mail",e);}return g;};}
+{const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{xcardMail(G);}catch(e){}return r;};}
+{const _a=evMailAct;evMailAct=function(m){if(!m||m.ev!=="xcard")return _a(m);const F=G.flags||{};
+  if(F.xshow)return `<p class="meta center">Got your card. Results on 5 Jan!</p>`;if(!xshowOn())return `<p class="meta center">Expired</p>`;
+  return `<button class="btn primary" data-act="xcardgo">${F.xcamp?"Send my camp card":"Send my camp card · get ✦130"}</button>`;};}
+{const _k=mailKeep;mailKeep=function(m){return m&&m.ev==="xcard"?"":_k(m);};}
+{const _s=evMailSweep;evMailSweep=function(G){_s(G);if(G&&G.mail&&Date.now()>=XSHOW_END&&G.mail.some(m=>m.ev==="xcard"))G.mail=G.mail.filter(m=>m.ev!=="xcard");};}
+{const _c=ACT.showcase;ACT.showcase=function(){ccOpt().ltr=0;return _c.apply(this,arguments);};}
+ACT.xcardgo=()=>{ACT.showcase({});if(xshowOn()){const o=ccOpt();o.ask=o.ltr=1;render();}};
 {const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xfun")return xfunLetterHTML(m);}catch(e){console.error("xfun letter",e);}return _l(m);};}
 
 /* v1.91.490 (Man, 15 Dec: "SR — give it free"): the comedy-outfit party card, art by Man (all seven in costume on the sofa) — free for every save through Kru Daeng's letter, never in a gacha box */
@@ -23162,7 +23353,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
   UI.slot=CASUAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};AU.resume();AU.startMusic("date");
   playScene(casualIntroSteps(G),()=>{save();UI.tab="home";AU.startMusic("hub");render();},{bg:qcKey(G),look:"train"});},
  casualcont:()=>{backupSlot(CASUAL_SLOT);const s0=casualSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}
-  G=s;UI.slot=CASUAL_SLOT;UI.tab="home";UI.modal=null;UI.title=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}render();});}});
+  G=s;UI.slot=CASUAL_SLOT;tabClaim(CASUAL_SLOT);UI.tab="home";UI.modal=null;UI.title=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}render();});}});
 
 /* ---- v1.91.368 (Man): the Quick Mode hub — one fighter, so the home screen is her training room.
    Her pixel sprite in the middle of her own camp, training menus left and right (tap one = this week's programme, confirmed),
@@ -23178,6 +23369,7 @@ function qhTip(G,f){const nb=nextBooking(f),wk=nb?nb.week-G.week:99;
   if(f.fatigue>=65)return "She's worn out. Rest this week or she'll get hurt.";
   if(wk<=1)return "The fight is close. Fight prep: lighter load, drill the plan.";
   if(nb&&wk>=2&&wk<=3)return `${wk} weeks until she fights ${(G.F[nb.b]||{}).name||"Opponent"}. Plan it well: one more hard week, then fight prep.`;
+  if(f.fatigue<45&&typeof twCoach==="function"){const C=twCoach(f);if(C)return `Right now, training "${PRESETS[C.p].name}" helps her win a lot more: ${TW_WHY[C.p]}`;} /* v1.91.535: agrees with the marks on the menu */
   const top=Object.entries(f.a).filter(([k])=>["punch","kick","knee","elbow"].includes(k)).sort((x,y)=>y[1]-x[1])[0][0];
   return f.fatigue>=45?"She's fairly tired. Light training is fine this week.":`Her strength is ${({punch:"Punch",kick:"Kick",knee:"Knee",elbow:"Elbow"})[top]}. Sharpen that first, then fill the gaps.`;}
 /* v1.91.396: Quick Mode gets the same timing drill, once a week, for the menus that hit the bag */
@@ -23305,7 +23497,7 @@ const qYearFights=G=>(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===
 const qWins=(G,ko)=>qYearFights(G).filter(c=>c.res==="W"&&(ko==null||(ko?/KO/.test(c.type||""):!/KO/.test(c.type||"")))).length;
 const QG1={kati:{wk:12,t:"Win 1 fight to prove a kid from a small camp can fight",ok:G=>qWins(G)>=1},
  mali:{wk:12,t:"Fight 2 bouts to pay for Grandma's treatment",ok:G=>qYearFights(G).length>=2},
- rin:{wk:14,t:"Win 1 fight on points, as calculated",ok:G=>qWins(G,false)>=1},
+ rin:{wk:14,t:"Win 1 fight, as calculated",ok:G=>qWins(G)>=1}, /* v1.91.535 (Man): a knockout counts too; winning on points, the way she planned it, lifts her morale (qRinPlan) */
  ploy:{wk:14,t:"Win 1 fight so Dad gets to stop the clock",ok:G=>qWins(G)>=1},
  fah:{wk:16,t:"Win 2 fights so Chiang Mai knows our camp",ok:G=>qWins(G)>=2},
  pailin:{wk:14,t:"Win 1 fight and prove the lab's graph wrong",ok:G=>qWins(G)>=1},
@@ -23319,7 +23511,8 @@ const QGOALS=[
  {wk:49,t:"Win the provincial championship",ok:G=>Object.values(G.champ||{}).includes(casPick(G)),last:true}];
 function qGoalState(G){const C=G.casual||{};C.done=C.done||{};return qGoals(G).map((g,i)=>({...g,i,done:!!C.done[i]||(g.ok(G)&&(C.done[i]=true)),failed:C.fail===i}));}
 /* called at the end of each week (engine.js) */
-function qGoalCheck(G){if(!G.casual||G.ended)return;const S=qGoalState(G);for(const g of S){if(g.done||g.last)continue;if(G.week>g.wk){G.casual.fail=g.i;G.ended="season";return;}break;}}
+function qRinPlan(G){const C=G.casual;if(!C||casPick(G)!=="rin"||C.rinPt||G.week>15||qWins(G,false)<1)return;C.rinPt=1;const f=G.F.rin;f.morale=Math.min(100,(f.morale||0)+10);G.log.push("Rin won on points, just as she calculated · morale +10");if(typeof toast==="function")try{toast("Rin won on points, just as she calculated · morale +10");}catch(e){}}
+function qGoalCheck(G){if(!G.casual||G.ended)return;qRinPlan(G);const S=qGoalState(G);for(const g of S){if(g.done||g.last)continue;if(G.week>g.wk){G.casual.fail=g.i;G.ended="season";return;}break;}}
 function qGoalsHTML(G){const S=qGoalState(G),cur=S.find(g=>!g.done&&!g.failed); /* v1.91.398 (usability: hub too dense): one line for the goal that matters now, the year as four dots */
   const left=cur?cur.wk-G.week:0,lab=g=>g.failed?"✕":g.done?"✓":g.wk;
   return `<div class="qg2">${cur?`<div class="qg2-now"><small>Goal · week ${cur.wk} · <em>${left>0?`${left} weeks`:"This week!"}</em></small><b>${cur.t}</b></div>`:""}<ol class="qg2-road" aria-label="This year's goals">${S.map(g=>`<li class="${g.failed?"fail":g.done?"done":g===cur?"now":""}" title="Week ${g.wk}: ${g.t}"><i>${lab(g)}</i><span class="sr">Week ${g.wk}: ${g.t}${g.done?" (passed)":g.failed?" (missed)":""}</span></li>`).join("")}</ol></div>`;}
@@ -23803,7 +23996,7 @@ const qlbAutoName=()=>{try{const nm=x=>String((x&&x.player&&x.player.name)||"").
   return nm(c)||"Manager, "+qlbId().slice(0,4).toUpperCase();}catch(e){return "";}};
 const qlbName=()=>{try{if(localStorage.getItem("mtm_qoff"))return "";return localStorage.getItem("mtm_qname")||qlbAutoName();}catch(e){return "";}};
 const qlbBest=()=>{const H=qHall();return H.slice().sort((a,b)=>b.sc-a.sc||(a.ms||9e9)-(b.ms||9e9))[0]||null;};
-function qlbSend(){const nm=qlbName(),b=qlbBest();if(!nm||!b)return Promise.resolve();
+function qlbSend(){const nm=qlbName(),b=qlbBest();if(!nm||!b||!(typeof lbLive==="function"&&lbLive()))return Promise.resolve();
   const body={id:qlbId(),name:nm,p:b.p,g:b.g,sc:b.sc,w:b.w,l:b.l,res:b.res,ms:b.ms||0,run:b.id,v:typeof VERSION!=="undefined"?VERSION:""};
   return fetch(QLB_URL(),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)}).catch(()=>{});}
 function qlbLoad(){if(UI.qlbBusy)return;UI.qlbBusy=true;UI.qlbErr=false;try{fetch(QLB_URL()+"?me="+qlbId()).then(r=>r.ok?r.json():null).then(j=>{UI.qlbBusy=false;if(j&&j.ok)UI.qlbData=j;else UI.qlbErr=true;render();}).catch(()=>{UI.qlbBusy=false;UI.qlbErr=true;render();});}catch(e){UI.qlbBusy=false;UI.qlbErr=true;}}
@@ -23818,7 +24011,7 @@ function qlbHTML(){const D=UI.qlbData,me=qlbId().slice(0,8),L=D&&D.top||[],nm=ql
 if(typeof ACT!=="undefined")Object.assign(ACT,{
  qlbjoin:()=>{const el=document.getElementById("qlbname"),v=(el&&el.value||"").replace(/[<>]/g,"").trim().slice(0,16);if(!v){toast("Enter a display name first");return;}try{localStorage.setItem("mtm_qname",v);localStorage.removeItem("mtm_qoff");}catch(e){}
    try{window.MTM_STATS&&MTM_STATS.track("quick_board_join",{});}catch(e){}qlbSend().then(()=>{UI.qlbData=null;qlbLoad();});render();},
- qlboff:()=>{try{localStorage.removeItem("mtm_qname");localStorage.setItem("mtm_qoff","1");}catch(e){}fetch(QLB_URL(),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id:qlbId(),remove:true})}).catch(()=>{}).finally(()=>{UI.qlbData=null;qlbLoad();});render();},
+ qlboff:()=>{try{localStorage.removeItem("mtm_qname");localStorage.setItem("mtm_qoff","1");}catch(e){}(typeof lbLive==="function"&&lbLive()?fetch(QLB_URL(),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id:qlbId(),remove:true})}):Promise.resolve()).catch(()=>{}).finally(()=>{UI.qlbData=null;qlbLoad();});render();},
  qlbren:()=>{UI.modal={type:"qname",ren:true,back:UI.modal&&UI.modal.back};render();setTimeout(()=>{const el=document.getElementById("qnamein");if(el){el.focus();el.select();}},60);},
  qlbretry:()=>{UI.qlbErr=false;UI.qlbData=null;qlbLoad();render();},
  qlbopen:()=>{UI.hofQ=true;UI.qlbData=null;UI.modal={type:"hof",back:"qhall"};render();}});
@@ -24227,7 +24420,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   if(typeof sceneNext==="function"){const osn=sceneNext;window.sceneNext=sceneNext=function(){const r=osn.apply(this,arguments);try{const S=UI.scene;
       if(S&&S.sid==="prologue"&&typeof G!=="undefined"&&G&&!(G.flags&&G.flags.stPro)&&S.i!==S.__li){S.__li=S.i;track("prologue_step",{i:S.i,n:S.steps.length,s:Math.round((Date.now()-(S.t0||t0))/1000)});}}catch(e){}return r;};}
   /* v1.91.451: read the scene BEFORE the skip ends it (after it, UI.scene is already gone and the id came out empty) */
-  if(typeof ACT!=="undefined"&&typeof ACT.vskip==="function"){const ovs=ACT.vskip;ACT.vskip=function(){try{const S=UI.scene;track("scene_skip",{id:S&&S.sid||null,at:S&&S.steps?S.i+"/"+S.steps.length:null});}catch(e){}return ovs.apply(this,arguments);};}
+  if(typeof ACT!=="undefined"&&typeof ACT.vskip==="function"){const ovs=ACT.vskip;ACT.vskip=function(){try{const S=UI.scene;track("scene_skip",{id:S&&S.sid||null,at:S&&S.steps?S.i+"/"+S.steps.length:null,sp:S&&S.steps&&S.steps[0]?String(S.steps[0].n==="npc"?S.steps[0].img||"npc":S.steps[0].n||"").slice(0,24):null});}catch(e){}return ovs.apply(this,arguments);};}
   /* the character creator: how long it takes and how much is changed (the step many new players leave at) */
   let cr0=0,crN=0,crRoll=0,crTabs={};
   wrapAct("beginNew",()=>{cr0=Date.now();crN=0;crRoll=0;crTabs={};});
@@ -24381,7 +24574,7 @@ const hofWk=wk=>`Year ${Math.floor((wk-1)/52)+1} week ${(wk-1)%52+1}`;
 function hofId(G){if(!G.hofId){const a="abcdefghijklmnopqrstuvwxyz0123456789";let s="";for(let i=0;i<20;i++)s+=a[Math.floor(Math.random()*36)];G.hofId=s;}return G.hofId;}
 function hofItems(G){const best={};for(const h of G.honors||[]){if(!HOF_K.includes(h.kind)||!h.season||!h.week)continue;const wk=(h.season-1)*52+h.week;
     if(!best[h.kind]||wk<best[h.kind].wk)best[h.kind]={kind:h.kind,wk,f:(G.F[h.id]&&G.F[h.id].name)||""};}return Object.values(best);}
-async function hofPost(b){try{const r=await fetch("https://mtm-online.muaythaimoe.workers.dev/hof",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)});return r.ok;}catch(e){return false;}}
+async function hofPost(b){if(!lbLive())return false;try{const r=await fetch("https://mtm-online.muaythaimoe.workers.dev/hof",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)});return r.ok;}catch(e){return false;}}
 function hofSync(G){if(!G||!G.hof||!G.hof.on)return;const items=hofItems(G);G.hof.n=(G.honors||[]).length;hofPost({camp:hofId(G),name:G.hof.name,items});}
 function hofLoad(){UI.hofData=UI.hofData||null;UI.hofErr=false;try{fetch("https://mtm-online.muaythaimoe.workers.dev/hof").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok)UI.hofData=j.hof;else UI.hofErr=true;if(UI.modal&&UI.modal.type==="hof")render();}).catch(()=>{UI.hofErr=true;if(UI.modal&&UI.modal.type==="hof")render();});}catch(e){UI.hofErr=true;}}
 function hofFastHTML(){const D=UI.hofData,me=typeof G!=="undefined"&&G&&G.hofId?G.hofId.slice(0,8):null;
@@ -24418,6 +24611,8 @@ function lbStats(G){const cal=G.cal||[];let top=null;for(const f of Object.value
   return {name:lbName(G),fights:cal.length,wins:cal.filter(c=>c.res==="W").length,weeks:typeof gameWeek==="function"?gameWeek(G):G.week||0,lv:top?top.lvl||0:0,star:top?top.name:"",honors:(G.honors||[]).length};}
 const lbLive=()=>!!(ONL&&ONL.live)||(()=>{try{return !!localStorage.getItem("mtm_srv");}catch(e){return false;}})();
 let lbLast=0;
+/* v1.91.541: everything that WRITES to the server goes through lbLive() — test links, local servers and automated browsers read the boards but never send a camp to them */
+const netFetch=(url,opt,ms)=>{const c=typeof AbortController!=="undefined"?new AbortController():null,t=c&&setTimeout(()=>c.abort(),ms||8000);return fetch(url,c?{...opt,signal:c.signal}:opt).finally(()=>{if(t)clearTimeout(t);});};
 function lbSync(G,force){if(!G||!G.player||G.ended||!lbOn(G)||!lbLive())return;const now=Date.now();if(!force&&now-lbLast<120000)return;
   const st=lbStats(G),key=JSON.stringify(st);if(!force&&G.lb&&G.lb.sent===key)return;lbLast=now;
   if(!G.hofId){hofId(G);try{save();}catch(e){}} /* keep one id per save, or every visit would add the camp again */
@@ -24451,7 +24646,7 @@ function lbTitleSync(){if(typeof G!=="undefined"&&G||typeof loadSlot!=="function
   UI.lbMe=best.hofId;
   try{fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:best.hofId,...lbStats(best)})}).catch(()=>{}).finally(()=>lbLoad(true));}catch(e){lbLoad(true);}}
 if(typeof ACT!=="undefined"){
-  ACT.lboff=async()=>{if(!G)return;G.lb={off:1};save();try{await fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),remove:true})});}catch(e){}
+  ACT.lboff=async()=>{if(!G)return;G.lb={off:1};save();if(lbLive())try{await fetch(LB_URL+"/lb",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),remove:true})});}catch(e){}
     toast("Your camp is off the board");lbLoad(true);render();};
   ACT.lbon=()=>{if(!G)return;G.lb={off:0};save();lbLast=0;lbSync(G,true);toast("Your camp will be on the board in a few seconds");setTimeout(()=>lbLoad(true),2500);render();};}
 if(typeof setInterval!=="undefined")setInterval(()=>{try{if(typeof G!=="undefined")lbSync(G);}catch(e){}},30000);
@@ -25616,14 +25811,15 @@ const pvpName=G=>{try{return (typeof lbStats==="function"&&lbStats(G).name)||G.p
 function pvpTeam(G){return Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3);}
 const pvpPower=T=>T.length?Math.round(T.reduce((n,f)=>n+ovr(f.a),0)/T.length*10)/10:0;
 function pvpPack(f){const a={};for(const [k] of ATTRS)a[k]=Math.round((f.a[k]||1)*10)/10;return {id:f.id,name:f.name,lv:f.lvl||1,st:fightStyle(f),a,sk:{...(f.skills||{})}};}
-async function pvpUpload(G){const T=pvpTeam(G);if(!T.length||G.trial)return null;try{const r=await fetch(PVP_URL+"/pvp/team",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),name:pvpName(G),team:T.map(pvpPack),power:pvpPower(T)})});
+const pvpNet=()=>typeof lbLive==="function"&&lbLive(); /* v1.91.541: test links and test bots never put a team on the live server; they fight the bot shadows */
+async function pvpUpload(G){const T=pvpTeam(G);if(!T.length||G.trial||!pvpNet())return null;try{const r=await netFetch(PVP_URL+"/pvp/team",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),name:pvpName(G),team:T.map(pvpPack),power:pvpPower(T)})});
   const j=r.ok?await r.json():null;if(j&&j.ok){const P=pvpS(G);P.r=j.rating;P.w=j.w;P.l=j.l;P.up=Date.now();return j;}}catch(e){}return null;}
 /* a bot shadow near our own power, so the list is never empty */
 function pvpBot(G,i,seed){const rng=mulberry32(seed+i*7919),T=pvpTeam(G),pw=pvpPower(T)||8,d=(rng()-.45)*1.6,sty=["power","pressure","counter","footwork","inside"];
   const team=[0,1,2].map(j=>{const a={};for(const [k] of ATTRS)a[k]=clamp(pw+d+(rng()*1.4-.7),3,25);const src=T[j%Math.max(1,T.length)];return {id:"",name:["Shadow One","Shadow Two","Shadow Three"][j],lv:Math.max(1,((src&&src.lvl)||8)+Math.round(d*2)),st:sty[Math.floor(rng()*5)],a,sk:{}};});
   return {c:"bot"+i,bot:1,name:PVP_BOT_NAMES[(seed+i)%PVP_BOT_NAMES.length],team,pw:Math.round((pw+d)*10)/10,r:Math.round(pvpS(G).r+d*60)};}
 async function pvpFind(G){const P=pvpS(G);UI.pvpBusy=1;render();let L=[];
-  try{if(!P.up||Date.now()-P.up>6*3600e3)await pvpUpload(G);const r=await fetch(`${PVP_URL}/pvp/match?camp=${encodeURIComponent(pvpCamp(G))}&r=${P.r|0}`);const j=r.ok?await r.json():null;if(j&&j.ok)L=j.opp||[];UI.pvpOff=!j;}catch(e){UI.pvpOff=1;}
+  if(!pvpNet())UI.pvpOff=1;else try{if(!P.up||Date.now()-P.up>6*3600e3)await pvpUpload(G);const r=await netFetch(`${PVP_URL}/pvp/match?camp=${encodeURIComponent(pvpCamp(G))}&r=${P.r|0}`);const j=r.ok?await r.json():null;if(j&&j.ok)L=j.opp||[];UI.pvpOff=!j;}catch(e){UI.pvpOff=1;}
   const seed=(G.seed||1)+P.day;for(let i=0;L.length<3;i++)L.push(pvpBot(G,i,seed));P.opp=L.slice(0,3);UI.pvpBusy=0;save();render();}
 /* the shadow fighters, built where the Ladder builds its own (q_lad_ ids are cleared after every bout) */
 function pvpFoe(G,o,i){const m=o.team[i%o.team.length],id=`q_lad_pv${i}`,a={};for(const [k] of ATTRS)a[k]=clamp(+m.a[k]||8,1,25);
@@ -25635,11 +25831,14 @@ function pvpFight(G,k,live){const P=pvpS(G),o=P.opp&&P.opp[k];if(!o||P.used>=(P.
   P.used++;ladClean(G);const foes=[0,1,2].slice(0,Math.max(1,o.team.length)).map(i=>pvpFoe(G,o,i));UI.modal=null;
   ladRelay(ours,foes,3,live,"pvp",res=>{ladClean(G);pvpDone(G,o,res);});if(!live)render();}
 async function pvpDone(G,o,res){const P=pvpS(G),win=!!res.win;let got=win?PVP_WIN:PVP_LOSS;if(win&&!P.first){P.first=1;got+=PVP_FIRST;}shopGain(G,"pvp",got);
-  if(win)P.w=(P.w||0)+1;else P.l=(P.l||0)+1;let d=0;
-  if(!o.bot){try{const r=await fetch(PVP_URL+"/pvp/result",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),opp:o.c,win:win?1:0})});const j=r.ok?await r.json():null;if(j&&j.ok){d=j.d;P.r=j.rating;}}catch(e){}}
-  else{const E=1/(1+Math.pow(10,((o.r||1000)-P.r)/400));d=Math.round(16*((win?1:0)-E));P.r=Math.max(0,P.r+d);} /* bots move the local rating half as much */
+  if(win)P.w=(P.w||0)+1;else P.l=(P.l||0)+1;let d=0;const net=!o.bot&&pvpNet();
+  if(o.bot){const E=1/(1+Math.pow(10,((o.r||1000)-P.r)/400));d=Math.round(16*((win?1:0)-E));P.r=Math.max(0,P.r+d);} /* bots move the local rating half as much */
   P.best=Math.max(P.best||0,P.r);P.opp=(P.opp||[]).filter(x=>x!==o);save();
-  UI.modal={type:"pvpres",o:{name:o.name,bot:o.bot},res,got,d};render();try{AU.sfx&&AU.sfx(win?"level":"ui");}catch(e){}}
+  /* v1.91.541: the result shows at once; the rating fills in when the server answers (it used to wait on a slow connection with nothing on screen) */
+  const m={type:"pvpres",o:{name:o.name,bot:o.bot},res,got,d,wait:net?1:0,off:!o.bot&&!net?1:0};UI.modal=m;render();try{AU.sfx&&AU.sfx(win?"level":"ui");}catch(e){}
+  if(!net)return;let ok=0;
+  try{const r=await netFetch(PVP_URL+"/pvp/result",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),opp:o.c,win:win?1:0})});const j=r.ok?await r.json():null;if(j&&j.ok){m.d=j.d;P.r=j.rating;P.best=Math.max(P.best||0,P.r);ok=1;save();}}catch(e){}
+  m.wait=0;if(!ok)m.off=1;if(UI.modal===m)render();}
 TIER.pvp={name:"Shadow Battle",win:0,lose:0,rep:0,off:1};
 /* ---- windows ---- */
 function pvpFace(id,dark){const src=id&&typeof faceSrc==="function"?faceSrc(id,"angry"):"";return src?`<img class="pvface${dark?" shadow":""}" src="${src}" alt="" onerror="this.remove()">`:`<span class="pvface shadow">?</span>`;}
@@ -25663,7 +25862,7 @@ function pvpHTML(m){const P=pvpS(G),T=pvpTeam(G),left=(P.max||PVP_DAY)-P.used,ta
 function pvpResHTML(m){const {o,res,got,d}=m,win=!!res.win;
   const rows=(res.log||[]).map(r=>`<li class="${r.w==="A"?"w":r.w==="B"?"l":"d"}"><b>${esc((G.F[r.a]||{}).name||"")}</b> ${r.w==="A"?"Win":r.w==="B"?"Loss":"Draw"}${r.ko?" (KO)":""}${r.combo?` <em class="ladcb">🤝 ${esc(r.combo)}</em>`:""}</li>`).join("");
   return `<div class="ladres ${win?"win":"lose"}"><span class="ladn">Shadow Battle · ${esc(o.name)}</span><h2>${win?"Shadow beaten!":"Lost to the shadow"}</h2>
-    <p class="meta">Rating ${d>=0?"+":""}${d} → ${pvpS(G).r|0}</p>${rows?`<ol class="ladlog">${rows}</ol>`:""}<div class="ladgot"><span>🏅 +${got} Battle Marks</span></div></div>
+    <p class="meta">${m.wait?"Rating: sending the result…":m.off?`Rating unchanged at ${pvpS(G).r|0} · Couldn't send the result to the server`:`Rating ${d>=0?"+":""}${d} → ${pvpS(G).r|0}`}</p>${rows?`<ol class="ladlog">${rows}</ol>`:""}<div class="ladgot"><span>🏅 +${got} Battle Marks</span></div></div>
     <div class="mfoot"><button class="btn gold" data-act="pvpopen">Back to Shadow Battles</button><button class="btn primary" data-act="closeModal">Close</button></div>`;}
 if(typeof UPG_MODAL!=="undefined"){UPG_MODAL.pvp=pvpHTML;UPG_MODAL.pvpres=pvpResHTML;}
 function pvpTopLoad(){UI.pvpTop=null;try{fetch(`${PVP_URL}/pvp/top?camp=${encodeURIComponent(pvpCamp(G))}`).then(r=>r.ok?r.json():null).then(j=>{UI.pvpTop=j&&j.ok?j:{err:1};render();}).catch(()=>{UI.pvpTop={err:1};render();});}catch(e){UI.pvpTop={err:1};}}
@@ -26974,4 +27173,49 @@ function skillJuice(id,L){if(JUICE_RM())return;const on=(e,c)=>{if(!e)return;e.c
   on(document.querySelector(".sppx b.num"),"spbump");
   if(!L){const T=document.querySelector(".trbar");if(T){on(T.closest(".trbox"),"skflash");const P=T.querySelectorAll("i.on");on(P[P.length-1],"pippop");}return;}
   document.querySelectorAll(".skn2 .skopen,.skrow .skn").forEach(b=>{if(!L.some(v=>b.dataset.v===v||b.dataset.v===id+v))return;on(b.parentElement,"skflash");const P=b.querySelectorAll(".pips i.on");on(P[P.length-1],"pippop");});}
+
+/* v1.91.535 (Man: "every programme feels the same"): what each training programme is really worth in the ring.
+   The power number hardly moves between programmes, but the win rate does — so the training menu now shows it.
+   Nothing about training or fights changes: it trains a copy of the fighter for eight weeks on each programme and lets the copy box
+   five equal opponents (one per fight style, the same panel hiddenEdge uses). Runs in small slices while the menu is open, kept for four weeks. */
+const TW_PRE=["balanced","punch","kick","knee","elbow","defense","cond"],TW_WK=8,TW_N=80,TW={job:null};
+const twKey=f=>[Math.floor((gameWeek(G)+f.id.length*3+f.id.charCodeAt(0))/4),f.lvl||1,Object.values(f.skills||{}).reduce((s,v)=>s+v,0),(f.equip||[]).join(),traitOf(f)||""].join("|");
+/* kept in the save (seven small numbers a fighter), so it is worked out once every four weeks */
+const twCell=f=>{const x=f&&G.tw&&G.tw[f.id];return x&&x.k===twKey(f)?x:null;}; /* up to date */
+const twGet=f=>{const x=f&&G.tw&&G.tw[f.id];return x&&gameWeek(G)-x.w<=8&&gameWeek(G)>=x.w?x.v:null;}; /* the last answer still counts while a new one is worked out */
+function twPanel(f,off){const o=ovr(f.a),R={};for(const st of Object.keys(EDGE_PANEL)){const T=EDGE_PANEL[st],a={};for(const k of Object.keys(f.a))a[k]=o+(T[k]||0);const d=o-ovr(a);for(const k in a)a[k]+=d;
+  R[st]={...f,id:"_tw_"+st,camp:"npc",canon:false,trait:null,fstyle:st,fstyleN:null,rgSty:null,nlsk:null,vet:off,a,skills:{},equip:[],aura:0,grit:0,counterPrep:false,prepBonus:false,ployNotes:false,labPrep:0,morale:65,fatigue:15,injury:0};}return R;}
+function twWins(me,op,plan,n,seed){let w=0;for(let i=0;i<n;i++){const F=newFight(me,op,{seed:seed+i*13,rounds:3,planA:plan});while(!F.over){F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);fightRound(F);}w+=F.result.win==="A"?1:F.result.win==="D"?.5:0;}return w/n;}
+/* her stats after eight steady weeks on each programme (average luck, on a copy of the camp); then the same seeds for every programme, 80 bouts a style (the same luck for all, so only the training differs) */
+function* twRun(f){const off=yield* edgeRun(f);yield;const C=JSON.parse(JSON.stringify(G));yield;const q=C.F[f.id],a0={...q.a},S={base:{...f.a}};
+  for(const pr of TW_PRE){const G0=G;try{G=C;q.a={...a0};for(let w=0;w<TW_WK;w++){q.injury=0;q.fatigue=20;q.morale=65;q.drillBonus=0;q.plan={...q.plan,preset:pr,intensity:"normal"};trainWeek(C,q,()=>.5);}S[pr]={...q.a};}finally{G=G0;}yield;}
+  const P=twPanel(f,off),me=a=>({...f,a:{...a},morale:65,fatigue:15,injury:0}),plan={};yield;
+  for(const st in P){let b=-1;for(const pl of Object.keys(PLANS)){let w=0;for(let i=0;i<4;i++){w+=twWins(me(f.a),P[st],pl,2,501+i*26);yield;}if(w>b){b=w;plan[st]=pl;}}}
+  const T={base:0};for(const pr of TW_PRE)T[pr]=0;const out=n=>{const v={};for(const pr of TW_PRE)v[pr]=Math.round((T[pr]-T.base)/(n/2*5)*100);return v;};
+  for(let n=2;n<=TW_N;n+=2){for(const k in T)for(const st in P){T[k]+=twWins(me(S[k]),P[st],plan[st],2,9001+n*13);yield;}}
+  return out(TW_N);}
+function twAsk(f,bg){if(!f||f.injury||f.camp!=="player"||TW.bad)return;const x=twCell(f);if(x&&x.n>=TW_N)return;if(TW.job){if(TW.job.id===f.id){if(!bg)TW.job.bg=0;return;}if(bg)return;}
+  const J=TW.job={id:f.id,k:twKey(f),g:twRun(f),bg:bg?1:0},g0=G,keep=(v,n)=>{if(twKey(f)===J.k){(G.tw=G.tw||{})[J.id]={k:J.k,w:gameWeek(G),v,n};if(UI.modal&&(UI.modal.type==="coachsheet"||UI.modal.type==="advice"&&UI.modal.id===J.id))render();else twPaint();}},
+   step=()=>{if(TW.job!==J)return;if(G!==g0||UI.fight||UI.scene||UI.montage){TW.job=null;return;}
+    try{const t=performance.now(),B=J.bg?8:16;let r;do r=J.g.next();while(!r.done&&performance.now()-t<B);
+      if(r.done){TW.job=null;keep(r.value,TW_N);}else setTimeout(step,J.bg?20:1);}catch(e){TW.job=null;TW.bad=1;console.warn("trworth",e);if(UI.modal&&UI.modal.type==="advice")render();}};setTimeout(step,bg?900:120);}
+/* 1–3 marks per tile (three = as good as her best option right now), and one line for the programme that is picked */
+const twMenu=()=>G&&G.casual?TW_PRE.filter(k=>k!=="balanced"):TW_PRE; /* Quick Mode has no "balanced" tile */
+const twPips=(v,all)=>{const m=Math.max(...twMenu().map(k=>all[k]));return v<4?1:v>=m*.85?3:v>=m*.5?2:1;},TW_UP='<svg class="pxi" viewBox="0 0 5 4" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1h1v1h1v2H0V2h1V1h1z"/></svg>';
+const twPct=v=>Math.round(v/5)*5;
+/* v1.91.535 (Man: the coach always patched the weak spot first, and for some fighters that was worse than not training on purpose):
+   between fights the coach now picks from the programmes that carry three marks — her own style first, then the weak spot, then whatever helps most */
+function twCoach(f){const v=twGet(f);if(!v)return null;const top=twMenu().filter(k=>twPips(v[k],v)===3);if(!top.length)return null;
+  const own=mainStyle(f),wk=weakPick(f)[1],p=top.includes(own)?own:top.includes(wk)?wk:top.reduce((a,k)=>v[k]>v[a]?k:a);
+  const alt=[own,wk,...twMenu().slice().sort((a,b)=>v[b]-v[a])].find(k=>k!==p);return {p,alt};}
+const TW_WHY={balanced:"she improves everywhere at once",punch:"her punches land harder and her counters come faster",kick:"she kicks harder and controls the distance better",knee:"she gains the edge in the clinch and with knees",elbow:"she gets more dangerous up close",defense:"she gets hit less and reads the fight better",cond:"she stops running out of gas mid-fight and takes hits better"};
+function twText(v){return twPct(v)<5?"8 normal weeks: win chance hardly moves":`8 normal weeks: win chance about +${twPct(v)}%`;}
+function twPaint(){const D=document.querySelectorAll(".rp[data-tw]");if(D.length&&G){const f=G.F[D[0].dataset.f],v=twGet(f);twAsk(f);if(v)D.forEach(e=>{const x=v[e.dataset.tw];if(x==null)return;const nx=e.nextElementSibling;if(nx&&nx.classList.contains("twr"))nx.textContent=twText(x);else e.insertAdjacentHTML("afterend",`<span class="twr">${twText(x)}</span>`);});return;}
+  if(typeof G!=="undefined"&&G&&!UI.modal&&UI.tab==="train"&&!UI.scene&&!UI.fight&&!G.casual||typeof G!=="undefined"&&G&&UI.modal&&UI.modal.type==="coachsheet"){const n=roster(G).find(f=>!f.injury&&!((twCell(f)||{}).n>=TW_N));if(n)twAsk(n,1);}
+  const T=document.querySelectorAll(".qh-m[data-act=preset],.qh-m[data-act=qtrain]");if(!T.length||typeof G==="undefined"||!G)return;
+  const id=T[0].dataset.f||(G.casual&&casPick(G)),f=G.F[id];if(!f||f.injury||f.camp!=="player")return;const v=twGet(f);twAsk(f);
+  const seen=T[0].closest(".modal,.qh,main")||document,pre=seen.querySelector(".qh-pre");
+  T.forEach(b=>{const k=b.dataset.v;if(!TW_PRE.includes(k)||!v)return;const n=twPips(v[k],v),o=b.querySelector(".twp");if(o){if(o.classList.contains("t"+n))return;o.remove();}b.insertAdjacentHTML("beforeend",`<span class="twp t${n}" role="img" aria-label="${twText(v[k])}">${TW_UP.repeat(n)}</span>`);});
+  const cur=f.plan&&f.plan.preset;if(pre&&TW_PRE.includes(cur)){const s=pre.querySelector("small");if(s&&v){s.classList.add("twl");s.textContent=twText(v[cur]);}}}
+if(typeof window!=="undefined"){const _r=render;render=function(){const r=_r.apply(this,arguments);try{twPaint();}catch(e){}return r;};}
 

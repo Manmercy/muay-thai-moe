@@ -360,7 +360,9 @@ const QS_DRAG=["正解は…ダ…ダダ…ダダダダダ…","落ち着いて�
   if(S&&m&&(S.phase==="right"||S.phase==="end")&&S.revK!==S.phase+"|"+(m.k||0)){S.revK=S.phase+"|"+(m.k||0);
     const key=S.phase==="end"?(m.how||"lose"):"right",H=(img,t)=>({n:"npc",who:QS_HOST,img:"qhost_"+img,t}),steps=[];
     const Q=S.lastQ,od=S.lastOrd,ch=Q&&od&&S.sel>=0&&S.sel!=null?`${QS_ABC[S.sel]}. ${Q.o[od[S.sel]]}`:"";
-    if(key!=="quit"&&ch&&Math.random()<.65){steps.push(H("suspense",QS_PICK(QS_TEASE).replace(/\{n\}/g,ME(G)).replace(/\{c\}/g,ch)));steps.push({n:"me",t:QS_PICK(QS_ME_TEASE)});}
+    /* v1.91.535: twenty full reveals a show was too many to sit through — the first show, every fifth question and the final verdict play in full; the rest are two lines, and one skip shortens the rest of the show */
+    const brief=key==="right"&&(S.skp||(qsState(G).shows>0&&(m.k||0)%5!==0));
+    if(!brief&&key!=="quit"&&ch&&Math.random()<.65){steps.push(H("suspense",QS_PICK(QS_TEASE).replace(/\{n\}/g,ME(G)).replace(/\{c\}/g,ch)));steps.push({n:"me",t:QS_PICK(QS_ME_TEASE)});}
     if(key!=="quit")steps.push(H("suspense",QS_PICK(QS_DRAG).replace(/\{n\}/g,ME(G))));
     // Cue the result only when the host reaches the verdict, after all suspense lines.
     if(key!=="quit")steps.push({fx:()=>{
@@ -369,8 +371,8 @@ const QS_DRAG=["正解は…ダ…ダダ…ダダダダダ…","落ち着いて�
       try{AU.sting(ok?"ok":"ng");}catch(e){}
       try{AU.sfx(key==="win"?"champ":ok?"level":"miss");}catch(e){}
     }});
-    if(S.say)steps.push(H(S.host||"smile",S.say));if(S.react)steps.push(H(S.host||"smile",S.react));
-    const L=QS_ME[key];if(L)steps.push({n:"me",t:QS_PICK(L)});
+    if(S.say)steps.push(H(S.host||"smile",S.say));if(S.react&&!brief)steps.push(H(S.host||"smile",S.react));
+    const L=QS_ME[key];if(L&&!brief)steps.push({n:"me",t:QS_PICK(L)});
     setTimeout(()=>{if(this.st===S)QS_CUT(steps,()=>{if(this.st===S)this.draw();});},350);}};}
 
 /* v1.91.156 (Man): the opening monologue and the audience heckle are cutscenes too (the clock is stopped while they play) */
@@ -384,3 +386,4 @@ const QS_DRAG=["正解は…ダ…ダダ…ダダダダダ…","落ち着いて�
     const steps=[{n:"nar",t:"📣 マイクを客席へ…"},{n:"npc",who,t},{n:"npc",who:QS_HOST,img:"qhost_excited",t:QS_PICK(QS_AUDC)},{n:"me",t:QS_PICK(QS_ME.aud)}];
     QS_CUT(steps,()=>{if(this.st===S&&S.phase==="q"){this.draw();this.startTimer();}});}};}
 const QS_AUDC=["はっきり聞こえましたね。最前列の識者の方々のご意見です！","民の声は天の声…たまに、道に迷った天の声もありますけどね","ありがとうございます！スタッフからお水を一本差し上げます"];
+if(typeof ACT!=="undefined"&&typeof ACT.vskip==="function"){const _v=ACT.vskip;ACT.vskip=function(){try{if(document.body.classList.contains("qs-cutting")&&QS.st)QS.st.skp=1;}catch(e){}return _v.apply(this,arguments);};}

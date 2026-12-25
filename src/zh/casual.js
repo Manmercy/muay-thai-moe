@@ -207,7 +207,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
   UI.slot=CASUAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};AU.resume();AU.startMusic("date");
   playScene(casualIntroSteps(G),()=>{save();UI.tab="home";AU.startMusic("hub");render();},{bg:qcKey(G),look:"train"});},
  casualcont:()=>{backupSlot(CASUAL_SLOT);const s0=casualSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("这个存档在这个版本打不开。资料都还在，没有消失");return;}
-  G=s;UI.slot=CASUAL_SLOT;UI.tab="home";UI.modal=null;UI.title=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}render();});}});
+  G=s;UI.slot=CASUAL_SLOT;tabClaim(CASUAL_SLOT);UI.tab="home";UI.modal=null;UI.title=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}render();});}});
 
 /* ---- v1.91.368 (Man): the Quick Mode hub — one fighter, so the home screen is her training room.
    Her pixel sprite in the middle of her own camp, training menus left and right (tap one = this week's programme, confirmed),
@@ -223,6 +223,7 @@ function qhTip(G,f){const nb=nextBooking(f),wk=nb?nb.week-G.week:99;
   if(f.fatigue>=65)return "相当累了，这个星期恢复吧，不然会受伤";
   if(wk<=1)return "比赛快到了，做赛前准备，降低负荷，练习战术";
   if(nb&&wk>=2&&wk<=3)return `还差 ${wk}第${(G.F[nb.b]||{}).name||"对手"}周对战，好好计划。还能猛练一个星期，再来准备比赛`;
+  if(f.fatigue<45&&typeof twCoach==="function"){const C=twCoach(f);if(C)return `这段时间练「${PRESETS[C.p].name}」会让她更容易赢，因为${TW_WHY[C.p]}`;} /* v1.91.535: agrees with the marks on the menu */
   const top=Object.entries(f.a).filter(([k])=>["punch","kick","knee","elbow"].includes(k)).sort((x,y)=>y[1]-x[1])[0][0];
   return f.fatigue>=45?"有点累了，练轻一点也可以":`强项是${({punch:"拳",kick:"腿",knee:"膝",elbow:"肘"})[top]}，把那里磨利，再来补不足的地方`;}
 /* v1.91.396: Quick Mode gets the same timing drill, once a week, for the menus that hit the bag */
@@ -350,7 +351,7 @@ const qYearFights=G=>(G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.a===
 const qWins=(G,ko)=>qYearFights(G).filter(c=>c.res==="W"&&(ko==null||(ko?/KO/.test(c.type||""):!/KO/.test(c.type||"")))).length;
 const QG1={kati:{wk:12,t:"赢1场，证明小拳馆的孩子也能打",ok:G=>qWins(G)>=1},
  mali:{wk:12,t:"打2场比赛，为了奶奶的医药费",ok:G=>qYearFights(G).length>=2},
- rin:{wk:14,t:"判定赢1场，照计算好的计划",ok:G=>qWins(G,false)>=1},
+ rin:{wk:14,t:"按算好的计划赢下1场",ok:G=>qWins(G)>=1}, /* v1.91.535 (Man): a knockout counts too; winning on points, the way she planned it, lifts her morale (qRinPlan) */
  ploy:{wk:14,t:"赢1场，让爸按停秒表",ok:G=>qWins(G)>=1},
  fah:{wk:16,t:"赢2场，让清迈知道我们拳馆的名字",ok:G=>qWins(G)>=2},
  pailin:{wk:14,t:"赢1场，让研究室的图表失准",ok:G=>qWins(G)>=1},
@@ -364,7 +365,8 @@ const QGOALS=[
  {wk:49,t:"夺得府冠军",ok:G=>Object.values(G.champ||{}).includes(casPick(G)),last:true}];
 function qGoalState(G){const C=G.casual||{};C.done=C.done||{};return qGoals(G).map((g,i)=>({...g,i,done:!!C.done[i]||(g.ok(G)&&(C.done[i]=true)),failed:C.fail===i}));}
 /* called at the end of each week (engine.js) */
-function qGoalCheck(G){if(!G.casual||G.ended)return;const S=qGoalState(G);for(const g of S){if(g.done||g.last)continue;if(G.week>g.wk){G.casual.fail=g.i;G.ended="season";return;}break;}}
+function qRinPlan(G){const C=G.casual;if(!C||casPick(G)!=="rin"||C.rinPt||G.week>15||qWins(G,false)<1)return;C.rinPt=1;const f=G.F.rin;f.morale=Math.min(100,(f.morale||0)+10);G.log.push("琳照着算好的计划，点数获胜 · 士气 +10");if(typeof toast==="function")try{toast("琳照着算好的计划，点数获胜 · 士气 +10");}catch(e){}}
+function qGoalCheck(G){if(!G.casual||G.ended)return;qRinPlan(G);const S=qGoalState(G);for(const g of S){if(g.done||g.last)continue;if(G.week>g.wk){G.casual.fail=g.i;G.ended="season";return;}break;}}
 function qGoalsHTML(G){const S=qGoalState(G),cur=S.find(g=>!g.done&&!g.failed); /* v1.91.398 (usability: hub too dense): one line for the goal that matters now, the year as four dots */
   const left=cur?cur.wk-G.week:0,lab=g=>g.failed?"✕":g.done?"✓":g.wk;
   return `<div class="qg2">${cur?`<div class="qg2-now"><small>目标 · 第${cur.wk}周  · <em>${left>0?`还差 ${left} 周`:"本周！"}</em></small><b>${cur.t}</b></div>`:""}<ol class="qg2-road" aria-label="今年的目标">${S.map(g=>`<li class="${g.failed?"fail":g.done?"done":g===cur?"now":""}" title="第${g.wk}周: ${g.t}"><i>${lab(g)}</i><span class="sr">第${g.wk}周 : ${g.t}${g.done?"（达成）":g.failed?"（失败）":""}</span></li>`).join("")}</ol></div>`;}

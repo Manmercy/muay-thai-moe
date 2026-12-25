@@ -536,7 +536,7 @@ EPIC.central={title:"自己选择的公主",cid:"alicia",land:0,inviteBg:"sunflo
   /* v1.91.388: the special round — Alicia, Mabelle and Minnie sing before the main event (RG_SING), the real fans drown out the sasaeng comments */
   pre:(G,go)=>{if(typeof RG_SING==="undefined"){go();return;}
    playScene([epN("主赛前，艾丽西亚要了五分钟，把麦克风递给梅贝尔和米妮：“就一首歌，让真正的粉丝用歌声盖过那些留言”")],()=>RG_SING.open(q=>{const ok=(q||0)>=.6;if(typeof rgMeet==="function")rgMeet(G,"alicia",ok?3:1);save();
-     playScene([epN(ok?"全场跟着唱副歌，私生饭的留言被冲出屏幕，直播人数突破三十万":"歌声还不够响，私生饭的留言仍占满屏幕，可是三个人手牵着手，一步都不退")],go,{bg:"ayutthaya",look:"casual"});}),{bg:"ayutthaya",look:"casual"});},
+     playScene([epN(ok?"全场跟着唱副歌，私生饭的留言被冲出屏幕，直播人数突破三十万":"歌声还不够响，私生饭的留言仍占满屏幕，可是三个人手牵着手，一步都不退")],go,{bg:"ayutthaya",look:"casual"});},{bg:"ayutthaya"}),{bg:"ayutthaya",look:"casual"});},
   win:G=>[epN("私生饭首领坐倒在擂台中央，所有灯光都照在他身上，直播人数突破五十万"),
    epC("central","happy","正在看的各位……我打拳，是因为我爱它，不是因为有人在看"),
    epC("central","happy","如果真的喜欢我，不用跟着我，也不用知道我睡在哪间房……只要来看我在擂台上打拳，这样就够了"),

@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.534";
+const VERSION="1.91.542";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -159,7 +159,19 @@ function backupSlot(i){try{const raw=localStorage.getItem(slotKey(i));if(!raw)re
   localStorage.setItem(bakKey(i),JSON.stringify({ver:o.ver||"?",week:o.week,at:Date.now(),raw}));}catch(e){}}
 function bakInfo(i){try{const b=JSON.parse(localStorage.getItem(bakKey(i))||"null");return b&&b.raw?b:null;}catch(e){return null;}}
 function safeFix(s){try{return fixSave(s);}catch(e){console.error(e);return null;}}
-function save(){try{if(G&&UI.slot){if(typeof vaultOnSave==="function")vaultOnSave(UI.slot,G); /* v1.91.494 */G.savedAt=Date.now();G._lang=CUR_LANG;G.ver=VERSION;const _js=JSON.stringify(G);try{localStorage.setItem(slotKey(UI.slot),_js);}catch(e){/* v1.91.494: storage full → the rewind copies go first, the save itself must land */for(let i=1;i<=SLOTS;i++)try{localStorage.removeItem(`${slotKey(i)}-snap`);}catch(x){}localStorage.setItem(slotKey(UI.slot),_js);}cloudPush(UI.slot);}}catch(e){}}
+/* v1.91.541: 1) the same save open in two tabs — the older tab used to write its old copy over the newer one. The tab that saved last owns the slot;
+   any other tab stops saving and says so. 2) the browser's storage being full was swallowed: the player kept playing and lost it all on reload. */
+const TAB_ID=Math.random().toString(36).slice(2,10)+Date.now().toString(36);let tabSlot=null,saveWarnAt=0;
+const tabKey=i=>`${SAVE_KEY}-tab${i}`;
+function tabClaim(i){tabSlot=i;try{localStorage.setItem(tabKey(i),TAB_ID);}catch(e){}tabWarn(false);}
+function tabLost(i){if(tabSlot!==i)return false;try{const v=localStorage.getItem(tabKey(i));return !!v&&v!==TAB_ID;}catch(e){return false;}}
+function tabWarn(on){const old=document.getElementById("tabwarn");if(!on){if(old)old.remove();return;}if(old||!document.body)return;
+  const d=document.createElement("div");d.id="tabwarn";d.className="tabwarn";d.setAttribute("role","alertdialog");
+  d.innerHTML=`<div class="px"><h3>このゲームは別のタブで開いています</h3><p>最新のセーブはそちらのタブにあります。上書きしないよう、このページはセーブを止めています。</p><div class="ctrl"><button class="btn primary" type="button" data-tab="load">最新のセーブを読み込む</button><button class="btn" type="button" data-tab="here">こちらで続ける</button></div></div>`;
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;e.stopPropagation();if(b.dataset.tab==="load")location.reload();else{tabClaim(UI.slot);save();}});document.body.appendChild(d);}
+try{addEventListener("storage",e=>{if(typeof G!=="undefined"&&G&&UI.slot&&tabSlot===UI.slot&&e.key===tabKey(UI.slot)&&e.newValue&&e.newValue!==TAB_ID)tabWarn(true);});}catch(e){}
+function saveFailed(){if(Date.now()-saveWarnAt<60000)return;saveWarnAt=Date.now();toast("セーブできません。ブラウザの保存容量がいっぱいです · 先に設定からセーブをファイルに書き出してください");try{render();}catch(e){}}
+function save(){try{if(G&&UI.slot){if(tabSlot!==UI.slot)tabClaim(UI.slot);else if(tabLost(UI.slot)){tabWarn(true);return;}if(typeof vaultOnSave==="function")vaultOnSave(UI.slot,G); /* v1.91.494 */G.savedAt=Date.now();G._lang=CUR_LANG;G.ver=VERSION;const _js=JSON.stringify(G);try{localStorage.setItem(slotKey(UI.slot),_js);}catch(e){/* v1.91.494: storage full → the rewind copies go first, the save itself must land */for(let i=1;i<=SLOTS;i++)try{localStorage.removeItem(`${slotKey(i)}-snap`);}catch(x){}try{localStorage.setItem(slotKey(UI.slot),_js);}catch(x){saveFailed();return;}}cloudPush(UI.slot);}}catch(e){}}
 // v1.19 cloud save: browser storage can be wiped (other browser/device, private mode, cleared data), so each slot is
 // mirrored to this viewer's private space in the artifact's database; on open, whichever copy is newer wins
 const CLOUD={db:null,uid:null,ready:false,state:"off",timer:null,busy:false,again:new Set()};
@@ -179,7 +191,7 @@ setTimeout(cloudInit,0);
 function exportSave(){if(!G)return;const data=JSON.stringify(G),fn=`muaythaimoe-slot${UI.slot}-wk${G.week}.json`;
   (async()=>{try{const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;if(dl){await dl.save({filename:fn,data});toast("セーブを書き出しました");return;}}catch(e){if(e&&e.code==="declined")return;}
     try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=fn;document.body.appendChild(a);a.click();a.remove();toast("セーブを書き出しました");}catch(e){toast("書き出しに失敗しました");}})();}
-function importSave(file){const r=new FileReader();r.onload=()=>{try{let s=JSON.parse(r.result);if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);const i=UI.slot||1;fixSave(s);G=s;UI.slot=i;save();UI.modal=null;UI.title=null;UI.tab="home";AU.startMusic("hub");render();toast(`セーブをスロット${i}に読み込みました`);}catch(e){toast("セーブファイルが正しくありません");}};r.readAsText(file);}
+function importSave(file){const r=new FileReader();r.onload=()=>{try{let s=JSON.parse(r.result);if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);const i=UI.slot||1;fixSave(s);G=s;UI.slot=i;tabClaim(i);save();UI.modal=null;UI.title=null;UI.tab="home";AU.startMusic("hub");render();toast(`セーブをスロット${i}に読み込みました`);}catch(e){toast("セーブファイルが正しくありません");}};r.readAsText(file);}
 function loadSlot(i){try{const s=localStorage.getItem(slotKey(i));return s?(typeof I18N_FIX==="function"?I18N_FIX(JSON.parse(s)):JSON.parse(s)):null;}catch(e){return null;}}
 function loadSave(){for(let i=1;i<=SLOTS;i++){if(loadSlot(i))return loadSlot(i);}return null;}
 function clearSave(i=UI.slot){try{if(i)localStorage.removeItem(slotKey(i));}catch(e){}}
@@ -303,10 +315,12 @@ function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();
   const albumTop=document.querySelector(".m-album")?.parentElement.scrollTop||0;
   /* v1.91.232 (Man): the screen under a scene changed on the first tap, so the whole dialogue was rebuilt and blinked. Keep the same dialogue node and patch it */
   /* v1.91.330 (Man): …and it still blinked when a line changed money or fame — the dialogue was taken off the page while the screen under it was rebuilt. Now it never leaves the page: only the nodes around it are swapped */
+  const cvOld=[...$app.querySelectorAll("canvas")]; /* v1.91.541: see cvDrop in pixel.js */
   if(vnKeep&&vnKeep.parentNode===$app){const t=document.createElement("template");t.innerHTML=h;const sl=t.content.getElementById("vnslot"),pre=[],post=[];let past=false;
     for(const n of [...t.content.childNodes]){if(n===sl){past=true;continue;}(past?post:pre).push(n);}
     for(const n of [...$app.childNodes])if(n!==vnKeep)n.remove();vnKeep.before(...pre);vnKeep.after(...post);if(!vnPatch(vnKeep,vnNew))vnKeep.outerHTML=vnNew;}
   else{$app.innerHTML=h;if(vnKeep){const sl=document.getElementById("vnslot");if(sl){sl.replaceWith(vnKeep);if(!vnPatch(vnKeep,vnNew))vnKeep.outerHTML=vnNew;}}}
+  if(cvOld.length)cvDrop(cvOld);
   {const pp=document.querySelector(".modal .skpop-ov");if(pp)$app.appendChild(pp);} /* v1.89.2: skill details pop up in the middle of the screen, outside the scrolling modal */
   document.querySelectorAll("[data-sk]").forEach(e=>{const k=e.dataset.sk;if(keep[k]!=null&&!UI.resetScroll)e.scrollTop=keep[k];});{const f2=document.querySelector(".fight");if(f2&&fsTop)f2.scrollTop=fsTop;} /* v1.80: the fight screen re-renders every beat; keep its scroll put */UI.resetScroll=false;{const cb=document.querySelector(".cbody");if(cb)cb.scrollTop=cb.scrollHeight;}
   if(albumTop&&UI.modal?.type==="album"){const modal=document.querySelector(".m-album");if(modal)modal.parentElement.scrollTop=albumTop;}
@@ -842,8 +856,10 @@ function trainAdvice(f){const b=nextBooking(f);const wk=b?b.week-G.week:99;const
   if(b&&wk<=2){const cp=counterPreset(op),cap=wk===1?30:50;
     if(scouted(op.id))return {p:cp,i:safeInt(f,cp,cap),why:`${op.name}${COUNTER_WHY[cp]} 練習「${PRESETS[cp].name}」で対策ボーナス。試合の週は試合準備に`};
     const bk=oppKnown(G,op.id);if(bk&&bk.last.cp)return {p:bk.last.cp,i:safeInt(f,bk.last.cp,cap),why:`ワシはまだ覚えてる：${op.name}（${bk.last.season} 週 ${bk.last.wk}年目）。あの時は${COUNTER_WHY[bk.last.cp]} 練習「${PRESETS[bk.last.cp].name}」で対策したが、相手は新しい技を持っているかもしれん。映像を見たほうが確実だ`};
+    const C=twCoach(f);if(C)return {p:C.p,i:safeInt(f,C.p,cap),why:`まだ手の内が分からない：${op.name}の戦い方はまだ分からん。映像を見れば対策練習ができる。それまでは「${PRESETS[C.p].name}」を練習しておけ。${TW_WHY[C.p]}`};
     const [w,p]=weakPick(f);
     return {p,i:safeInt(f,p,cap),why:`まだ手の内が分からない：${op.name} 映像を見れば対策練習ができる。それまでは強化：${w[0]}`};}
+  {const C=twCoach(f);if(C)return {p:C.p,i:safeInt(f,C.p,b?58:65),two:{pick:{p:C.p,i:safeInt(f,C.p,b?58:65)},alt:{p:C.alt,i:safeInt(f,C.alt,b?58:65)}},why:`今は「${PRESETS[C.p].name}」を練習すると勝ちやすくなる。${TW_WHY[C.p]}`};}
   const [w,p,rot]=weakPick(f);const i=safeInt(f,p,b?58:65);
   // v1.18: no fight close → coach lays out two roads (own style vs patch the hole) and lets the player choose
   const ms=mainStyle(f);if(ms!==p){const si=safeInt(f,ms,b?58:65);
@@ -860,12 +876,15 @@ function planTip(f){const b=nextBooking(f);if(!b||f.injury)return "";const op=G.
   return `<div class="kv-row"><span>試合プラン 第${b.week}週</span><b class="goldt">${PLANS[A.best].name} · ${TGT[tg]}</b></div><p class="meta">${op.name}の弱点は${oppIntel(op).weak} · 試合の週は「試合準備」でコンディションにボーナス</p>`;}
 function masteryLine(f){const s=mainStyle(f),v=styleVal(f,s),m=mastery(f);
   return m?`流派の極み：${STYLE_NAME[s]} ${Math.round(m*100)}%`:`流${STYLE_NAME[s]} ${v.toFixed(1)}/${MASTERY_AT} はまだ極めていない`;}
-function twoRoads(f,T){const s=T.strong,w=T.weak,m=mastery(f),v=styleVal(f,s.p);const cur=f.plan.preset;
+function twoRoads(f,T){if(T.pick){const own=mainStyle(f),[wx,wp]=weakPick(f),cur=f.plan.preset;
+    const card=(r,t)=>`<div class="road ${cur===r.p?"on":""}"><b>${t}</b><span class="rp" data-tw="${r.p}" data-f="${f.id}">${planName(r.p,r.i)}</span><span class="up">+ ${TW_WHY[r.p]}</span>${r.p===own?`<span class="up">+ 本人の得意な道</span>`:r.p===wp?`<span class="up">+ ${esc(wx[0])}が今の弱点 (${wx[1].toFixed(1)})</span>`:""}</div>`;
+    return `<div class="roads">${card(T.pick,"ワシのおすすめ")}${card(T.alt,"もう一つの道")}</div>`;}
+  const s=T.strong,w=T.weak,m=mastery(f),v=styleVal(f,s.p);const cur=f.plan.preset;
   const pro=m>=1?`極みは最大まで達した。さらに練習しても能力は上がり続ける`:m?`得意技がさらに正確で強くなる（いま ${Math.round(m*100)}%)`:`あと${(MASTERY_AT-v).toFixed(1)} pt で「流派の極み」が解放 ${STYLE_NAME[s.p]}がより正確に、より強く`;
   return `<div class="roads">
-   <div class="road ${cur===s.p?"on":""}"><b>道1 · 流派の長所を伸ばす</b><span class="rp">${planName(s.p,s.i)}</span>
+   <div class="road ${cur===s.p?"on":""}"><b>道1 · 流派の長所を伸ばす</b><span class="rp" data-tw="${s.p}" data-f="${f.id}">${planName(s.p,s.i)}</span>
     <span class="up">+ ${pro}</span><span class="up">+ 自分の流派は練習しても頭打ちになりにくい</span><span class="dn">− ${esc(w.w)}は相手に狙われるすき間のまま</span></div>
-   <div class="road ${cur===w.p?"on":""}"><b>道2 · 弱点をふさぐ</b><span class="rp">${planName(w.p,w.i)}</span>
+   <div class="road ${cur===w.p?"on":""}"><b>道2 · 弱点をふさぐ</b><span class="rp" data-tw="${w.p}" data-f="${f.id}">${planName(w.p,w.i)}</span>
     <span class="up">+ ${esc(w.w)}が最低（${w.v.toFixed(1)}）低い能力は伸びが速い</span><span class="up">+ 相手がすきを見つけにくくなる</span><span class="dn">− 得意技は鋭くならない</span></div></div>`;}
 const DRILL_ROW={punch:"punch",elbow:"punch",defense:"punch",balanced:"punch",kick:"knee",knee:"knee",cond:"knee"};
 const DRILL_Q={perfect:"パーフェクト！",good:"グッド",ok:"まあまあ"};
@@ -906,6 +925,9 @@ function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESET
   return `<h2>練習 ${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">針が金色のゾーンにあるときにタップ ${D.need} 回。タイミングが合うほど練習ボーナスが上がる · ${({light:"軽め：針が遅く、ゾーンが広い。パーフェクトごとに+3%",normal:"普通の練習：パーフェクトごとに+6%",heavy:"激しい練習：針が速く、ゾーンが狭い。パーフェクトごとに+7.5%"})[f.plan.intensity]||""}</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
    <div class="drillstage" style="background-image:url(${ASSET}${gymBg()})"><canvas width="360" height="200" data-drill="${f.id}"></canvas></div>${res}`;}
 function adviceHTML(id){const f=G.F[id],A=trainAdvice(f);const same=f.plan.preset===A.p&&(A.p==="rest"||f.plan.intensity===A.i);
+  if(A.two&&!A.two.pick&&!TW.bad){twAsk(f);return `<h2>${coachNm()}のおすすめ · ${esc(f.name)}</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>ちょっとフォームを見せてくれ…</span></div>
+   <div class="kv-row"><span>いま</span><b>${planName(f.plan.preset,f.plan.intensity)}</b></div>
+   <div class="mfoot roadbtns"><button class="btn primary" data-act="closeModal">閉じる</button></div>`;} /* v1.91.535: the first look takes a few seconds, then this sheet fills in by itself */
   if(A.two)return `<h2>${coachNm()}のおすすめ · ${esc(f.name)}</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>${esc(A.why)}</span></div>
    <div class="kv-row"><span>いま</span><b>${planName(f.plan.preset,f.plan.intensity)}</b></div>${twoRoads(f,A.two)}
    ${planTip(f)}<p class="meta">${masteryLine(f)} · ワシは意見を言うだけだ。決めるのはお前だ</p>
@@ -976,7 +998,7 @@ function coachSheetHTML(){const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R)
     const ic=!t?"":t.p==="rest"?"😴":t.p==="prep"?"🥊":"💪";
     const prog=t?`<span class="cqp ${t.p==="rest"?"rest":""}"><i class="cico">${ic}</i>${esc(planName(t.p,t.i))}</span>`:`<span class="cqp keep">前と同じメニュー</span>`;
     const fl=bs.map(b=>{const op=G.F[b.b],c=coachPick(b);return `<span class="cqf">🥊 ${esc(op?op.name.split(" ")[0]:"")} 第${b.week}週 · ${esc(PLANS[c.pl].name)}${scouted(b.b)?"":`<em> · 映像未チェック</em>`}</span>`;}).join("");
-    const det=[t?esc(t.two?"近い試合はない。まずは弱点をふさぐ道を選んでおいた":t.why):"",...bs.map(b=>{const op=G.F[b.b],sc=scouted(b.b),cost=scoutCost(b.b);return sc?`相手の映像は見た · この作戦が一番有利だ`:`まだ映像を見ていない：${esc(op?op.name:"")} だからひとまずバランス作戦で <button class="btn sm" data-act="scout" data-v="${b.b}" ${G.cash<cost?"disabled":""}>映像を見る${cost?` ฿${cost.toLocaleString()}`:""}</button>`;})].filter(Boolean).map(x=>`<p>${x}</p>`).join("");
+    const det=[t?esc(t.two&&!t.two.pick?"近い試合はない。まずは弱点をふさぐ道を選んでおいた":t.why):"",...bs.map(b=>{const op=G.F[b.b],sc=scouted(b.b),cost=scoutCost(b.b);return sc?`相手の映像は見た · この作戦が一番有利だ`:`まだ映像を見ていない：${esc(op?op.name:"")} だからひとまずバランス作戦で <button class="btn sm" data-act="scout" data-v="${b.b}" ${G.cash<cost?"disabled":""}>映像を見る${cost?` ฿${cost.toLocaleString()}`:""}</button>`;})].filter(Boolean).map(x=>`<p>${x}</p>`).join("");
     return `<details class="cqrow"><summary><img src="${faceSrc(id,"happy")}" alt=""><b>${esc(f.name)}</b><span class="cqr">${prog}${fl}</span><i>›</i></summary>${det}</details>`;}).join("");
   return `<div class="wnew cq"><div class="cqh"><img src="${faceSrc("coach")}" alt=""><div><h2>今週のプラン：${coachNm()}</h2><p class="lead">${lead}</p></div></div>
    <div class="cqlist">${rows}</div>
@@ -1142,7 +1164,7 @@ function offersHTML(){const mine=G.bookings.filter(b=>G.F[b.a].camp==="player").
        return `<div class="item offer fc ${v.c} ${sp?"spx "+sp[0]:""}"><button class="oxbtn" data-act="declo" data-v="${o.id}" aria-label="このオファーを断る">✕</button>${faceImg(op,"sm")}
        <div class="bk-info"><div class="t">${esc(me.name)} vs ${esc(op.name)}</div><div class="bk-tags"><span class="pill ${o.week===G.week?"red":"gold"}">${o.week===G.week?"今週":`あと${o.week-G.week}週`}</span><span class="pill dtag ${v.c}">${v.t}</span>${gap>.4?`<span class="pill gold">★ボーナス</span>`:""}${flavChips(o)}</div>
        <div class="fcm"><b>${fmt(o.lose)}</b><b class="goldt">勝てば+${fmt(o.win-o.lose)}</b><span class="${sp?"fcsp":""}">${sp?sp[1]:(o.tierName||TIER[o.tier].name)}</span></div>${cf?`<div class="fcw">${esc(o.reason)}</div>`:""}</div>
-       <div class="obtns3 bk-btns"><button class="btn sm" data-act="consider" data-v="${o.id}">相手のデータを見る</button><button class="btn sm gold" data-act="accept" data-v="${o.id}" ${cf?"disabled":""}>受ける</button></div></div>`;}).join("")||`<p class="lead">${G.bookings.length?"試合を受けた。新しいオファーは来週届く":"オファーなし（ケガ、またはシーズン終了）"}</p>`}</div></section>`;}
+       <div class="obtns3 bk-btns"><button class="btn sm" data-act="consider" data-v="${o.id}">相手のデータを見る</button><button class="btn sm gold" data-act="accept" data-v="${o.id}" ${cf?"disabled":""}>受ける</button></div></div>`;}).join("")||`<p class="lead">${G.bookings.length?"試合を受けた。新しいオファーは来週届く":G.declAbs===gameWeek(G)&&G.week<50?"オファーは断った。新しいオファーは来週届く":"オファーなし（ケガ、またはシーズン終了）"}</p>`}</div></section>`;}
 // v1.84: career tier chips
 const tierIc=t=>t.ic||`<i class="pxcrown" aria-hidden="true"></i>`; /* v1.91.217: the top tier wears a pixel crown, not an emoji */
 function tierChip(f,full){const t=tierOf(f);return full?`<span class="tchip t-${t.k}">${tierIc(t)} <b>${t.n}</b></span>`:`<span class="tchip sm t-${t.k}" title="${t.n}" aria-label="ランク ${t.n}">${tierIc(t)}</span>`;}
@@ -1669,7 +1691,7 @@ function considerHTML(o){const me=G.F[o.a],op=G.F[o.b];const A=adviseCached(o.a,
    ${P?`<p class="quote">“${esc(P.line)}” <span class="meta">— ${esc(P.tag)}</span></p>`:""}${h2hText(op)?`<p class="meta goldt">${h2hText(op)}</p>`:""}
    ${intelHTML(op)}${rinGraphHTML(op)}${(()=>{const CI=coachIntel(me,op,A),L=CI.tier===0?[CI.pct,...CI.news,...CI.adv]:CI.tier===1?[CI.pct]:CI.adv;return L.length?`<div class="ctip cintel"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()} <small class="pill sm isrc lv${CI.tier}">${CI.src}</small></b>${L.map(t=>`<i>${t}</i>`).join("")}</span></div>`:"";})()}
    ${sc?`<div class="planbars">${Object.entries(A.rates).sort((a,b)=>b[1]-a[1]).map(([k,x])=>`<div class="bar"><span>${PLANS[k].name}</span><i style="--v:${pct(x)}%;--bc:${k===A.best?"var(--gold)":"var(--blue)"}"></i><b class="num">${pct(x)}%</b></div>`).join("")}</div>`:""}
-   <p class="meta">第${o.week}週 · ${(o.tierName||TIER[o.tier].name)}${op.camp==="rival"?op.lab?" · バンコクのベクター":op.indie?" · フリー":" · 黄金虎":""}${o.fair?" · 順位に影響なし · ファイトマネーは手紙で届く":""}${o.beast?" · 記録に残らない":""} · ファイトマネー ${fmt(o.lose)} · 勝利ボーナス ${fmt(o.win-o.lose)}</p>
+   <p class="meta">第${o.week}週 · ${(o.tierName||TIER[o.tier].name)}${op.camp==="rival"?op.lab?" · バンコクのベクター":op.indie?" · フリー":" · 黄金虎":""}${o.fair?" · 順位に影響なし · ファイトマネーは手紙で届く":""}${o.beast?" · 記録に残らない":""}${o.win>=0&&o.lose>=0?` · ファイトマネー ${fmt(o.lose)} · 勝利ボーナス ${fmt(o.win-o.lose)}`:""}</p>
    <div class="mfoot">${coachOn()&&G.offers.some(x=>x.id===o.id)?`<button class="btn" data-act="otip" data-v="${o.id}">クルー・デーンに聞く：受けるべき？</button>`:""}${G.offers.some(x=>x.id===o.id)?`<button class="btn gold" data-act="accept" data-v="${o.id}" ${o.status==="conflict"?"disabled":""}>試合を受ける</button>`:""}<button class="btn ghost" data-act="closeModal">閉じる</button></div>`;}
 function actNear(a){let s=0;if(a.w1&&(G.season||1)===1)s+=Math.max(0,a.w1-G.week);if(a.rep)s+=Math.max(0,a.rep-G.rep)*2;if(a.week)s+=Math.max(0,a.week-G.week);if(a.fac)s+=20;if(a.lv)s+=15;return s;}
 function campActsHTML(){const pk=UI.modal.pick;if(pk){const a=CAMP_ACTIONS[pk];return `<h2>活動を確定する？</h2><div class="px confirm"><b>${a.name}</b><p class="meta">${a.desc}${a.cost?` · 費用 ${fmt(a.cost)}`:""}</p><p class="meta">1週間に1つだけ</p>${a.mg?`<p class="meta">ミニゲームを自分で遊ぶと腕前しだいの結果 · スキップすると平均的な結果：${a.skip}</p>`:""}</div><div class="mfoot"><button class="btn ghost" data-act="campback">戻る</button>${a.mg?`<button class="btn" data-act="campok">スキップ（平均的な結果）</button><button class="btn primary" data-act="campmg">${JOY_PX}自分で遊ぶ</button>`:`<button class="btn primary" data-act="campok">確定</button>`}</div>`;}
@@ -1753,17 +1775,20 @@ function reportFull(r,{hi,coachEarly,hu,tu,ann,cut,early}){return `${typeof bust
 // v1.81.1: "what's new" popup — shows once per save after loading, for players who started before this update
 /* v1.87: gacha machine popup */
 const GB_RATES={n:[["SSR",3],["SR",27],["N",70]],xmas:[["SSR",4],["SR",22],["R",34],["N",40]],loy:[["SSR",4],["SR",23],["R",38],["N",35]]};
+/* v1.91.541: Baiyok and Kru Daeng have no "<id>_casual" file — their SSR reveal asked for one that does not exist */
+const CARD_FIG={prod_B:"npc_baiyok_casual",coach:"coach",tani:"npc_tani_smile"};
+const cardFig=C=>`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c))||CARD_FIG[C.c]||C.c+"_casual"}.webp`;
 function gbPreload(){if(GB.pre&&GB.pre[GB.box])return;GB.pre=GB.pre||{};GB.pre[GB.box]=1;const L=Object.keys(CARDS).filter(k=>CARDS[k].r==="SSR"&&(GB.box==="loy"?CARDS[k].lg:GB.box==="xmas"?CARDS[k].xg:CARDS[k].g));
-  L.forEach(k=>{const C=CARDS[k];const srcs=/team/.test(k)?["mali","rin","kati","ploy","fah"].map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[`${ASSET}${C.ci||C.c+"_casual"}.webp`];srcs.forEach(u=>{const im=new Image();im.src=u;});});}
+  L.forEach(k=>{const C=CARDS[k];const srcs=/team/.test(k)?["mali","rin","kati","ploy","fah"].map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[cardFig(C)];srcs.forEach(u=>{const im=new Image();im.src=u;});});}
 function gbCost(){return GB.box==="loy"?LG_COST:GB.box==="xmas"?((G.xmasFree||0)>0?0:XG_COST):GACHA_COST;}
 function gbPityLeft(){return GB.box==="loy"?Math.max(1,LG_PITY-(G.lgPity||0)):GB.box==="xmas"?Math.max(1,XG_PITY-(G.xgPity||0)):Math.max(1,GACHA_PITY-(G.pity||0));}
 function gbCutHTML(s){const C=CARDS[s.id];const team=/team/.test(s.id)?["mali","rin","kati","ploy","fah"]:null;
-  const ims=team?team.map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`];const n=ims.length;
+  const ims=team?team.map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[cardFig(C)];const n=ims.length;
   return `<div class="gbglow"></div><div class="gbrays"></div><div class="gbteam">${ims.map((src,i)=>{const off=i-(n-1)/2,h=n>1?74-Math.abs(off)*6:92;
     return `<div class="m" style="left:${50+off*21}%;z-index:${10-Math.abs(off)}"><img src="${src}" alt="" style="height:${h}%;animation-delay:${.12*Math.abs(off)+.05}s"></div>`;}).join("")}</div>
     <div class="gbssr"><b>SSR</b><span>${esc(C.t)}</span></div>`;}
 function gbMultiHTML(s){const RO={N:0,R:1,SR:2,SSR:3},L=s.multi,nw=L.filter(r=>r.isNew).length;
-  return `<div class="gbmulti">${L.map((r,i)=>{const C=CARDS[r.id],RR=CARD_R[C.r],a=CARD_ART[r.id];const src=a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`;
+  return `<div class="gbmulti">${L.map((r,i)=>{const C=CARDS[r.id],RR=CARD_R[C.r],a=CARD_ART[r.id];const src=a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:cardFig(C);
     return `<button class="gbm" data-act="cardinfo" data-v="${r.id}" data-rarity="${C.r}" style="--rc:${RR.c};animation-delay:${.06*i}s"><span class="gbmi" style="background-image:url(${src})"></span><b>${C.r}</b>${r.isNew?'<i class="gbmn">NEW</i>':""}<small>${esc(C.t)}</small></button>`;}).join("")}</div>
    <p class="gbmsum">新しいカード ${nw}枚 · ダブり ${L.length-nw}枚（強化か星のかけらに分解）</p>
    <div class="gbacts" style="animation-delay:.7s"><button class="btn gold" data-act="gok">OK</button></div>`;}
@@ -1793,7 +1818,7 @@ function gboxHTML(){const loy=GB.box==="loy",xm=GB.box==="xmas",s=GB.st,cost=gbC
 const gbPool=()=>Object.keys(CARDS).filter(k=>{const C=CARDS[k];return GB.box==="loy"?C.lg:GB.box==="xmas"?(C.xg&&cardOpen(G,k)):(C.g&&!C.lg&&!C.xg);});
 function gbFootHTML(){const P=gbPool(),own=P.filter(k=>(G.cards||{})[k]).length,RO={SSR:0,SR:1,R:2,N:3};
   const feat=P.filter(k=>CARDS[k].r==="SSR"||CARDS[k].r==="SR").sort((a,b)=>RO[CARDS[a].r]-RO[CARDS[b].r]||(!!(G.cards||{})[a])-(!!(G.cards||{})[b])).slice(0,3);
-  const img=k=>{const C=CARDS[k],a=CARD_ART[k];return a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c)||C.c+"_casual")}.webp`;};
+  const img=k=>{const C=CARDS[k],a=CARD_ART[k];return a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:cardFig(C);};
   const pity=GB.box==="loy"?LG_PITY:GB.box==="xmas"?XG_PITY:GACHA_PITY,left=gbPityLeft(),base=GB.box==="loy"?LG_COST:GB.box==="xmas"?XG_COST:GACHA_COST,free=GB.box==="xmas"?(G.xmasFree||0):0,c1=free?0:base,c10=base*Math.max(0,10-Math.min(free,10)),d=G.dust||0;
   return `<div class="gbfoot ${GB.box}">
    <div class="gbbtns"><button class="btn" data-act="gpull" ${d>=c1?"":"disabled"}>1回引く · ${c1?c1+"✦":"無料！"}</button><button class="btn gold" data-act="gpull10" ${d>=c10?"":"disabled"}>10回引く · ${c10}✦</button></div>
@@ -2536,6 +2561,11 @@ function endingHTML(){const E=UI.ending,all=roster(G),res=seasonResult();
    <p class="meta center">Seed ${esc(G.seedText||String(G.seed))} · 第${G.season||1}年目</p>${!DEMO&&G.ended==="season"&&!gateOpen()&&!G.casual?gateHTML():""}<div class="center endbtns">${!DEMO&&G.ended==="season"&&gateOpen()&&!G.casual?`<button class="btn primary" data-act="newseason">続ける 第${(G.season||1)+1}年目 年目 ▸</button><p class="meta center">ジム、選手、関係はすべて引き継ぎ · ライバルも練習を厳しくしてくる</p>`:""}<button class="btn primary" data-act="replay">もう一度遊ぶ</button><button class="btn" data-act="restart">タイトルへ</button></div></main>`;}
 
 // ---------- FIGHT ----------
+/* v1.91.535 (Man: long-time players skip the same lines before every rematch): the first meeting, semi-finals, finals, title and cup bouts play in full;
+   a rematch keeps both choices (posture + cheer, same bonuses) and drops the lines in between */
+const foeKey=b=>`${b.a}_${b.b}`;
+function reFoe(b){if(!b||!G||!(G.flags&&G.flags.waiSeen)||waiBig(b)||BIGFIGHT(b)||["semi","final","cup","cupfin","tiger","tigerfin"].includes(b.tier))return false;
+  const k=foeKey(b);return !!((G.faceoffLast&&G.faceoffLast[k])||(G.waiMet&&G.waiMet[k]));}
 function fightFaceoff(b){const me=G.F[b.a],op=G.F[b.b],key=`${b.a}_${b.b}`,h=G.h2h&&G.h2h[op.id],s=G.faceoffStats&&G.faceoffStats[key],last=G.faceoffLast&&G.faceoffLast[key];
   const met=h&&(h.w+h.l+h.d)>0;
   const tally=s&&(s.w+s.l+s.d)>=2?`。これで対戦は ${s.w+s.l+s.d}回。あなたの勝ち ${s.w}、私の勝ち ${s.l}${s.d?` 引き分け ${s.d}`:""}`:"";
@@ -2546,7 +2576,7 @@ function fightFaceoff(b){const me=G.F[b.a],op=G.F[b.b],key=`${b.a}_${b.b}`,h=G.h
     :rival[op.id];
   const reply=last?(last.win==="A"?`前回は私が勝った。でも今日は油断しない`:last.win==="B"?`前回は私が負けた。今日は雪辱に来た`:"前回は決着がつかなかった。今日ははっきりさせよう")
     :({kati:"シリチャイジムが戻ってきました。全力で戦います！",mali:"いいよ～ マリは準備できてる！",rin:"データは頭に入っています。始めましょう",ploy:"答えはリングの上で出す",fah:"いいね！ 戦う度胸のある人は好きだ"})[me.id]||"準備はできた。始めよう";
-  return [{n:"nar",t:`${me.name}と${op.name}ピー・チャワーが鳴る前に、リング中央で顔を合わせる`},
+  return [...(reFoe(b)?[]:[{n:"nar",t:`${me.name}と${op.name}ピー・チャワーが鳴る前に、リング中央で顔を合わせる`}]),
     {n:op.id,f:"angry",l:"fight",t:opener},
     {n:me.id,f:"angry",l:"fight",with:op.id,t:reply}];}
 function openFight(b,done){const op=G.F[b.b],k=`taunt_${b.a}_${b.b}_${stageOf(G.week)}`;
@@ -2731,15 +2761,18 @@ Object.assign(WAI_ASK,{"alicia": ["Manager… say something. Anything. 聞いて
 function cheerFor(me,b){const L=cheerLines(me),X=b.ctx&&(WAI_CHEER_CTX[me.id]||{})[b.ctx];if(!X)return L;const rest=L.filter(x=>!x[2]).slice(0,2);const out=[X,...rest];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
 function waiKhruScene(b){const me=G.F[b.a],first=!(G.flags&&G.flags.waiSeen);const away=!!(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs);
   const own=waiCtx(me,G.F[b.b],b)||vary("own_"+me.id,WAI_OWN[me.id]||["まずワイクルーをさせてください"]);
+  const ram=full=>ramChoices(me).map(k=>{const r=RAM[k];return {t:(r.own?"★ 専用の型 · ":"")+`舞う型：${r.name} — ${r.hint}`,fx:()=>{b.wai=k;me.waiN=(me.waiN||0)+1;ramNewCheck(me);if(WAI_MORP[k])me.morale=Math.min(100,me.morale+WAI_MORP[k]);if(WAI_SCOUT.includes(k)){G.scoutAbs=G.scoutAbs||{};G.scoutAbs[b.b]=gameWeek(G);}},then:full&&r.nar?[{n:"nar",t:r.nar}]:undefined};});
+  const ask={n:me.id,f:"happy",l:"fight",t:WAI_ASK[me.id]?vary("ask_"+me.id,WAI_ASK[me.id]):"何か言ってくれませんか"};
+  const cheer=cheerFor(me,b).map(([t,rep,best])=>({t,fx:()=>{me.morale=Math.min(100,me.morale+(best?8:3));b.cheer=best?2:1;},then:[{n:me.id,f:best?"flustered":"happy",l:"fight",t:rep}]}));
+  if(reFoe(b))return [{n:me.id,f:"happy",l:"fight",t:own,choice:ram(false)},{...ask,choice:cheer}];
   return [{n:"nar",t:vary("wai1",WAI_W1)},
     ...(first&&!away?[{n:"coach",t:"ワイクルーは、師や父母、神聖なものを思う儀式。選手はまずリングを回って「リングを閉じ」、それから舞う"}]:[]),
     {n:"nar",t:vary("wai2_"+me.id,WAI_W2[me.id]||[`${me.name}頭にモンコンをかぶり、二の腕にプラジアットを結び、リング中央で三度拝む`,...WAI_W2G])},
     {n:me.id,f:"happy",l:"fight",t:own},
-    {choice:ramChoices(me).map(k=>{const r=RAM[k];return {t:(r.own?"★ 専用の型 · ":"")+`舞う型：${r.name} — ${r.hint}`,fx:()=>{b.wai=k;me.waiN=(me.waiN||0)+1;ramNewCheck(me);if(WAI_MORP[k])me.morale=Math.min(100,me.morale+WAI_MORP[k]);if(WAI_SCOUT.includes(k)){G.scoutAbs=G.scoutAbs||{};G.scoutAbs[b.b]=gameWeek(G);}},then:r.nar?[{n:"nar",t:r.nar}]:undefined};})},
+    {choice:ram(true)},
     ...(away?[{n:"nar",t:"舞が終わる。クルー・デーンは休み中なので、あなたが頭からモンコンを外してあげる"}]:[{n:"nar",t:vary("wai3",WAI_W3)},
     {n:"coach",t:vary("wai4_"+me.id,WAI_W4[me.id]||["行ってこい。ワシはずっとこのコーナーにいる"])}]),
-    {n:me.id,f:"happy",l:"fight",t:WAI_ASK[me.id]?vary("ask_"+me.id,WAI_ASK[me.id]):"何か言ってくれませんか"},
-    {choice:cheerFor(me,b).map(([t,rep,best])=>({t,fx:()=>{me.morale=Math.min(100,me.morale+(best?8:3));b.cheer=best?2:1;},then:[{n:me.id,f:best?"flustered":"happy",l:"fight",t:rep}]}))}];}
+    ask,{choice:cheer}];}
 const CHEER={"kati": [["チャイじいちゃんが見てるぞ。誇りに思ってもらえる戦いをしろ", "…はい！ おじいちゃんに空の上まで声援が届くように戦います！", 1], ["勝ったらムーカタ食べに行こう", "あはは、約束ですよ！ いっぱい注文しますから", 0], ["落ち着いて。作戦どおりに", "うん… 作戦どおり、作戦どおり", 0], ["お前のターサオの型、相手は見たことないはずだ", "ですよね！ じゃあ第1Rから見せちゃいます！", 1], ["土曜の子どもたちが応援ボードを持ってきてるよ", "本当ですか！ …今回はわたしの名前、正しく書いてありますよね", 0], ["ここ、このコーナーにいる。どこにも行かない", "…わかってます。わたしもどこにも行きません", 0]], "mali": [["リング中にキックを見せてこい！", "まかせて～ 今夜一番いい音で蹴るね！", 1], ["お母さん、きっと誇りに思ってるよ", "…ありがと。マリ、試合の前に泣いたりしないよ", 0], ["油断するなよ", "わかってるってば～", 0], ["お前のチャイヤーの型、このリングで舞えるやつはいない", "ほんと～？ じゃあマリ、舞と同じくらいきれいに蹴るね！", 1], ["勝ったらカノムクロックが大皿で待ってるぞ", "わっ～ 言われたらお腹すいちゃった。早く勝とう～", 0], ["その笑顔だ。相手は絶対戸惑う", "ふふっ、マリ、相手の集中が切れるまで笑っちゃう～", 0]], "rin": [["自分で分析したデータを信じろ", "…はい。全部頭に入っています。あとは実行するだけです", 1], ["頑張れ、リン！", "ありがとうございます… 頑張ります", 0], ["楽しんでこい", "楽しむ… やってみます", 0], ["お前を信じてる。数字がなくてもわかる", "…その文を裏づけるデータはありません。でも、覚えておきます", 1], ["今夜はあの第2Rとは違う", "…はい。あのときは倒れました。今回は最後まで立っています", 0], ["戻ったら統計を聞かせてくれよ", "了解です。全部のパンチのデータを取ってきます", 0]], "ploy": [["今夜は何も背負わなくていい。楽しんで戦えばいい", "…ありがとう。じゃあ今夜は、自分のために戦うよ", 1], ["ジムの子たちが応援しようと待ってるぞ", "わかってる… がっかりはさせない", 0], ["ひざに気をつけて", "心配いらない。自分のひざのことはよくわかってる", 0], ["勝ったら、お母さんのお茶を飲みに帰ろう", "…いいね。母さん、きっと多めに淹れてある", 1], ["お前のヒザ、今夜は誰も受けきれない", "…そう言われたら、やるしかないね", 0], ["背の高いお姉ちゃん、行けー！", "…誰がその名前教えたの。あとで突き止めるからね", 0]], "fah": [["行け、シリチャイジムの虎！", "ふん！ 言われなくてもわかってる。よく見てなさいよ！", 1], ["今夜はお前が選んだんだ。戦いたいように戦え", "…言われなくてもわかってる。どの試合だってファーが自分で選んでるんだから！", 1], ["落ち着いて、飛び込みすぎるなよ", "熱くなってなんかないし！ …でも気をつけてあげる", 0], ["どこにも行かない。ここで待ってる", "だ、誰も聞いてないし！ …でも、よかった", 0], ["今日の腕の虎、いつもより怖い顔してるな", "ふん、当然でしょ。今日は勝たなきゃいけないってわかってるのよ", 0], ["勝ったらイサーンソーセージ食べに行こう", "10本ね！ あんたのおごり！", 0]], "alicia": [["You got this, princess.", "…Don't call me that. でも… thank you", 1], ["もうカメラはない。戦いたいように戦え", "…I'm a fighter. I choose.", 1], ["ミントとバンドのみんなが見てるぞ", "わかってる。いい話を持って帰ってあげる", 0]], "baibua": [["バイブアならできる", "…はい。バイブア、やってみせます", 1], ["お前の家は誰にも取られない", "…ありがとうございます。バイブア、自分で戦います", 1], ["勝ったらスパでマッサージに行こう", "ふふ… バイブアがマッサージしてあげます", 0]], "tabtim": [["リング中に音が聞こえるくらい蹴ってこい！", "まかせて！ タプティム、思いっきり楽しく蹴るよ！", 1], ["お父さん、きっと見てるぞ", "…本当に見てるのかな。じゃあ思いっきり蹴るよ", 1], ["勝ったらソムタムでお祝いだ", "でっかい臼で作ってね！", 0]], "chaba": [["行け、台風の拳", "…行く", 1], ["兄さんが応援してるぞ", "…わかってる。私が勝つ", 1], ["勝ったらゲーン・タイプラー食べに行こう", "うまいやつ。決まり", 0]]};
 /* v1.91.226: three lines per fight from each fighter's pool, always one best */
 function cheerLines(f){const P=CHEER[f.id];if(!P)return [["お前ならできる！","はい！",1],["作戦どおりにな","了解",0],["ケガするなよ","です",0]];
@@ -2828,7 +2861,7 @@ function vnType(){const el=document.querySelector(".vn .vbox .txt");const S=UI.s
 function winJuice(){const U=UI.fight;if(!U||U.stage!=="done"||U.wj)return;const box=document.querySelector(".fight .result");if(!box)return;U.wj=1;
   const win=U.F&&U.F.result&&U.F.result.win==="A";if(!win||JUICE_RM())return;buzz([30,40,30]);AU.cheer&&AU.cheer(1);
   box.querySelectorAll("[data-count]").forEach(e=>{const to=+e.dataset.count,t0=performance.now()+250,d=900;const f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/d));e.textContent=fmt(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f);else{e.classList.add("cbump2");}};requestAnimationFrame(f);});
-  const cv=document.createElement("canvas");cv.className="confetti";document.body.appendChild(cv);const W=cv.width=innerWidth,H=cv.height=innerHeight,x=cv.getContext("2d");
+  const cv=document.createElement("canvas");cv.className="confetti";document.body.appendChild(cv);const W=cv.width=innerWidth,H=cv.height=innerHeight,x=cv.getContext("2d");if(!x){cv.remove();return;} /* some iPhones run out of canvas memory */
   const C=["#ffd34a","#ff4d6d","#4dd2ff","#8dff7a","#ffffff","#c77dff"],P=Array.from({length:110},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-8-Math.random()*10,r:Math.random()*6.3,vr:(Math.random()-.5)*.4,c:C[Math.random()*C.length|0],w:5+Math.random()*5}));
   const t0=performance.now();const fr=t=>{const e=t-t0;x.clearRect(0,0,W,H);for(const p of P){p.vy+=.35;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-e/2600);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);x.restore();}
     if(e<2600)requestAnimationFrame(fr);else cv.remove();};requestAnimationFrame(fr);}
@@ -2872,7 +2905,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
     if(U.stage==="done")mid+=U.brawl?brawlDoneHTML():resultHTML();
     mid+=`<details class="logd" ${UI.logOpen?"open":""} ontoggle="UI.logOpen=this.open"><summary>試合の全記録</summary><div class="flog">${U.shown.map(l=>l.rd?`<div class="rd">${l.rd}</div>`:`<div class="${l.s}">${esc(l.t||"")}</div>`).join("")}</div></details>`;}
   const tw=UI.confirmTowel?`<div class="tconfirm" role="alertdialog"><div class="px">${UI.towelCoach?`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${esc(me.name)}ひどいダメージ。体力は残り ${Math.max(1,Math.round(U.F.A.hp))}。このまま戦ってKOされたら、何週間も休むことになる。タオルを投げる？</span></div>`:""}<h3>🏳️ タオルを投げる？</h3><p>この試合はすぐ負けになる。でも選手がこれ以上ひどくケガすることはない（士気は下がる）</p><div class="ctrl"><button class="btn" data-act="towelno">続ける</button><button class="btn primary" data-act="towelyes">降参する</button></div></div></div>`:"";
-  return `${tw}${fpopHTML()}<div class="fight pxscroll ${U.stage==="corner"?"incorner":U.stage==="done"?"isdone":""}" data-sk="fight" role="dialog" aria-label="試合"><div class="fight-in"><div class="fhead">${side(me,"a",hpA,stA)}<div class="vsmid"><b>${b.brawl?"リングで決着をつける":b.region&&b.region.nlfinal?`地下ファイト · 第${NL_ORDER.indexOf(b.region.nlfinal)+1}試合`:(b.title||(b.tierName||TIER[b.tier].name))}</b>${U.F&&U.F.round&&U.stage==="playing"?(()=>{const s=Math.max(0,Math.round(180*(1-Math.min(U.F.ex||0,EX_PER_ROUND)/EX_PER_ROUND)));return `<span class="meta">第${U.F.round}/${b.rounds}</span><span class="rclock num">${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</span><i class="rcbar" style="--v:${Math.round(s/1.8)}%"></i>`;})():`<span class="meta">${b.rounds}R</span>`}</div>${side(op,"b",hpB,stB)}</div>${mid}</div></div>`;}
+  return `${tw}${fpopHTML()}<div class="fight pxscroll ${U.stage==="corner"?"incorner":U.stage==="done"?"isdone":U.stage==="pre"?"":"inring"}" data-sk="fight" role="dialog" aria-label="試合"><div class="fight-in"><div class="fhead">${side(me,"a",hpA,stA)}<div class="vsmid"><b>${b.brawl?"リングで決着をつける":b.region&&b.region.nlfinal?`地下ファイト · 第${NL_ORDER.indexOf(b.region.nlfinal)+1}試合`:(b.title||(b.tierName||TIER[b.tier].name))}</b>${U.F&&U.F.round&&U.stage==="playing"?(()=>{const s=Math.max(0,Math.round(180*(1-Math.min(U.F.ex||0,EX_PER_ROUND)/EX_PER_ROUND)));return `<span class="meta">第${U.F.round}/${b.rounds}</span><span class="rclock num">${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</span><i class="rcbar" style="--v:${Math.round(s/1.8)}%"></i>`;})():`<span class="meta">${b.rounds}R</span>`}</div>${side(op,"b",hpB,stB)}</div>${mid}</div></div>`;}
 /* street fights and gang bouts have no judges, so no points either */
 const ptStreet=F=>F.A.f.camp==="quest"||F.B.f.camp==="quest";
 function liveStats(){const U=UI.fight,F=U.F;if(!F)return "";let la=0,lb=0;
@@ -3020,7 +3053,7 @@ function fightInsight(F,U){const A=F.A,B=F.B,win=F.result.win==="A",W={punch:"�
   if(A.sta<25)out.push(["−","試合が終わる前にバテた。もっとスタミナを節約するペースを試そう"]);
   if(B.landed>A.landed+4)out.push(["−","明らかに多く打たれた。カウンター狙いか間合い支配の作戦を試そう"]);
   if(!win&&!scouted(B.f.id)&&B.f.camp!=="quest")out.push(["−","相手の手の内を知らなかった。次は映像を見て対策練習をしよう"]);
-  if(!win&&B.f.a&&A.f.a&&ovr(B.f)>ovr(A.f)+3)out.push(["−","相手の能力がかなり上だった。このレベルと当たる前にもう少し鍛えよう"]);
+  if(!win&&B.f.a&&A.f.a&&ovr(B.f.a)>ovr(A.f.a)+3)out.push(["−","相手の能力がかなり上だった。このレベルと当たる前にもう少し鍛えよう"]);
   const pick=win?out.filter(x=>x[0]==="+").concat(out.filter(x=>x[0]==="−")):out.filter(x=>x[0]==="−").concat(out.filter(x=>x[0]==="+"));
   return pick.slice(0,2).map(([k,t])=>`<li class="${k==="+"?"pos":"neg"}">${k==="+"?"▲":"▼"} ${t}</li>`).join("");}
 function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",draw=r.win==="D";const me=G.F[U.b.a];
@@ -3149,7 +3182,7 @@ function tapePanelHTML(){const U=UI.fight,T=U.tape,L=U.loss,me=G.F[L.a],op=G.F[L
 function lossTapeBtn(L){const op=G.F[L.b],me=G.F[L.a];if(!op||!me||op.camp==="quest")return "";const k=G.losses.indexOf(L);
   return L.watched?`<p class="meta goldt center">✓ この試合の映像をチームで見た · ${esc(me.name)}の手の内が${esc(op.name)}よくわかった</p>${L.tape?`<button class="btn tapebtn" data-act="tapeopen" data-v="${k}">もう一度テープを見る ▸</button>`:""}`:`<button class="btn gold tapebtn" data-act="losstape" data-v="${k}">この試合の映像をチームで見る · EXP +25 · 相手の手の内がわかる</button>`;}
 const TAPE_LINE={kati:"見えました… あのとき、わたし焦りすぎてたんです。次はこんなミスは絶対しません",mali:"あっ、マリ見つけた！ あの子、攻撃の前に肩が動くの。次はマリが待ち伏せする！",rin:"記録しました。同じパターンが3回。次はそれを逆手に取ります"};
-function coachNote(F,me){const A=F.A,B=F.B,r=F.result,w=r.win==="A",d=r.win==="D",gap=(B.f.a&&A.f.a)?ovr(B.f)-ovr(A.f):0;
+function coachNote(F,me){const A=F.A,B=F.B,r=F.result,w=r.win==="A",d=r.win==="D",gap=(B.f.a&&A.f.a)?ovr(B.f.a)-ovr(A.f.a):0;
   // v1.82.6: draws are not losses, a clean KO is not "took a beating", and the fix names a real training program
   const W={punch:"パンチ",kick:"キック",knee:"ヒザ",elbow:"ヒジ"},bt=Object.entries(B.wl).sort((x,y)=>y[1]-x[1])[0],cp=typeof counterPreset==="function"?counterPreset(B.f):null,fix=cp&&PRESETS[cp]?` 練習してみろ「${PRESETS[cp].name}"`:"";
   if(w&&/KO|TKO/.test(r.type))return A.hp<55?`見事だ ${me.name}！ だが結構もらったな。来週はまず回復だ`:`見事な決着だ ${me.name}！ ほとんどダメージもない。いつもどおり練習を続けていい`;
@@ -3296,7 +3329,7 @@ function fightEnd(){const U=UI.fight;if(U.brawl){brawlEnd();return;}U.stage="don
   const RB=U.b.region,cool=gameWeek(G)-(G.aftLast==null?-99:G.aftLast)>=4;
   if(r.win!=="D"&&!TIER[U.b.tier].off&&!U.b.ev&&(RB?(RB.dest&&!RB.local&&!RB.lr&&!RB.series&&r.win==="A"&&cool&&Math.random()<.34):(U.b.tier==="semi"||U.b.tier==="final"||op.canon&&cool)))G.lastBig={a:me.id,b:op.id,win:r.win,wk:G.week,absWeek:gameWeek(G),shown:false};}
   if(r.win==="B"&&!U.b.ev){const F=U.F,st=s=>({landed:s.landed,thrown:s.thrown,wl:{...s.wl},sta:Math.round(s.sta),kd:s.kd,legs:Math.round(s.legs)});
-    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b])-ovr(me)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F),x:lossSnap(F),tape:tapeMake(U)}]).slice(-6);G.losses.slice(0,-2).forEach(l=>{delete l.tape;});}
+    G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b].a)-ovr(me.a)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F),x:lossSnap(F),tape:tapeMake(U)}]).slice(-6);G.losses.slice(0,-2).forEach(l=>{delete l.tape;});}
   U.afterScene=r.towel?towelScene(me):((typeof tigerResultScene==="function"&&tigerResultScene(G,U.b,r.win))||(typeof vecResultScene==="function"&&vecResultScene(G,U.b,r.win))||prodigyResultScene(G,U.b,r.win)||vectorResultScene(G,U.b,r.win));
   save();render();}
 
@@ -3310,7 +3343,7 @@ function giftScene(id,res){const f=G.F[id];const mood=res.t==="dislike"?"pout":r
 function goalHidden(){try{return localStorage.getItem("mtm-goalhide")==="1"}catch(e){return !!UI.goalHide}}
 function beginFight(quick){if(!UI.fight||!UI.fight.b||UI.fight.stage!=="pre")return; /* v1.91.282: a second tap on Start while the wai khru scene holds the fight crashed; and a tap after the bout began (or ended) re-ran it and applied the result twice */const b=UI.fight.b,op=G.F[b.b],first=!(G.flags&&G.flags.waiSeen); /* v1.91.237: the iris plays right as the ring opens, after any wai khru / intro lines */
   if(!b.waiDone&&(first||b.tier==="semi"||b.tier==="final"||op.canon||op.camp==="rival"||waiBig(b))){b.waiDone=true;
-    const sc=waiKhruScene(b);G.flags=G.flags||{};G.flags.waiSeen=true;const keep=UI.fight;UI.fight=null;AU.startMusic("waikhru");
+    const sc=waiKhruScene(b);G.flags=G.flags||{};G.flags.waiSeen=true;(G.waiMet=G.waiMet||{})[foeKey(b)]=1;const keep=UI.fight;UI.fight=null;AU.startMusic("waikhru");
     playScene(sc,()=>{UI.fight=keep;if(!quick)irisIn(()=>fightStart(quick),true);else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
   if(!quick){if(UI._iris)return;AU.resume();irisIn(()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});}else fightStart(quick);}
 const ACT={
@@ -3326,7 +3359,7 @@ const ACT={
   pickslot:d=>{const i=+d.v;if(loadSlot(i)){UI.owSlot=i;render();return;}ACT.beginNew(i);},
   confirmow:()=>{const i=UI.owSlot;UI.owSlot=null;ACT.beginNew(i);},cancelow:()=>{UI.owSlot=null;render();},
   openload:()=>{UI.slotDel=false;UI.delSlot=null;UI.owSlot=null;UI.modal={type:"slots",mode:"load"};render();},
-  loadslot:d=>{backupSlot(+d.v);const s0=loadSlot(+d.v);if(!s0)return;const s=safeFix(s0);if(!s){toast("このセーブはこのバージョンでは開けない。データは全部残っていて、消えていない");return;}G=s;const pk=G.F.ploy&&G.F.ploy.skills;if(pk&&pk.korat){G.F.ploy.skills={kr_swing:2,captain:1};}UI.slot=+d.v;UI.tab="home";UI.modal=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
+  loadslot:d=>{backupSlot(+d.v);const s0=loadSlot(+d.v);if(!s0)return;const s=safeFix(s0);if(!s){toast("このセーブはこのバージョンでは開けない。データは全部残っていて、消えていない");return;}G=s;const pk=G.F.ploy&&G.F.ploy.skills;if(pk&&pk.korat){G.F.ploy.skills={kr_swing:2,captain:1};}UI.slot=+d.v;tabClaim(UI.slot);UI.tab="home";UI.modal=null;UI.advCache={};withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
   slotdel:()=>{UI.slotDel=!UI.slotDel;UI.delSlot=null;render();},
   askdelslot:d=>{UI.delSlot=+d.v;render();},canceldel:()=>{UI.delSlot=null;render();},
   delslot:()=>{clearSave(UI.delSlot);UI.delSlot=null;UI.slotDel=false;if(!loadSave())UI.modal=null;render();},
@@ -3368,7 +3401,7 @@ const ACT={
   avedit:()=>{try{MGRP.warm(G.avatar);}catch(e){}UI.mgrLastU="";const o={...G.avatar,name:G.player.name,gender:G.player.gender||G.avatar.gender||"m"};UI.creator={...o,orig:o,edit:1,tab:"face"};UI.modal={type:"avedit"};render();},
   mgre:d=>{UI.mgrE=d.v;render();},
   mgrtest:()=>{const c=UI.creator;if(!c)return;c.name=((document.getElementById("pname")||{}).value||c.name||"").trim();const nm=c.name||G.player.name;const look={...c};UI.modal=null;
-    playScene([{n:"kati",f:"happy",t:"マネージャー！ 今日は10周走りきりましたよ！"},{n:"me",mf:"smile",t:"よくやった、カティ。明日は12周に増やそう"},{n:"kati",f:"sad",t:"…12周もですか"},{n:"me",mf:"serious",t:"次の相手はリーチが長い。第5Rまでもつスタミナが必要だ"},{n:"kati",f:"angry",t:"じゃあマネージャーも一緒に走りましょうよ！"},{n:"me",mf:"surprised",t:"え、こっちも？"},{n:"kati",f:"happy",t:"はい！ 朝5時にジムの前で待ち合わせです、${nm}！"},{n:"me",mf:"flustered",t:"…わかった。5時なら5時だ"},{n:"me",mf:"sad",t:"（さよなら、朝寝坊）"}],
+    playScene([{n:"kati",f:"happy",t:"マネージャー！ 今日は10周走りきりましたよ！"},{n:"me",mf:"smile",t:"よくやった、カティ。明日は12周に増やそう"},{n:"kati",f:"sad",t:"…12周もですか"},{n:"me",mf:"serious",t:"次の相手はリーチが長い。第5Rまでもつスタミナが必要だ"},{n:"kati",f:"angry",t:"じゃあマネージャーも一緒に走りましょうよ！"},{n:"me",mf:"surprised",t:"え、こっちも？"},{n:"kati",f:"happy",t:`はい！朝5時にジムの前で会いましょうね、${nm}!`},{n:"me",mf:"flustered",t:"…わかった。5時なら5時だ"},{n:"me",mf:"sad",t:"（さよなら、朝寝坊）"}],
       ()=>{UI.modal={type:"avedit"};render();},{bg:"gym",mlook:look,look:"casual"});},
   avcancel:()=>{UI.creator=null;UI.modal={type:"settings"};render();},
   avsave:()=>{const c=UI.creator;if(!c||!G)return;const nm=((document.getElementById("pname")||{}).value||"").trim();
@@ -3385,7 +3418,7 @@ const ACT={
   startGame:()=>{const c=UI.creator;c.name=((document.getElementById("pname")||{}).value||"").trim()||(c.gender==="m"?"トン":"ダーオ");
     crSeed();const {name,diff,seed,...look}=c;G=newGame({name,gender:c.gender,diff:diff||"normal",avatar:look,seed:seedFrom(seed)});if(seed&&!/^\d{1,10}$/.test(seed))G.seedText=seed;G.newsSeen=PATCH.id;genOffers(G);UI.creator=null;UI.tab="home";G.seen.prologue=true;AU.resume();AU.startMusic("date");
     G.gt=1;G.ob=1;G.seen.spot=true; /* v1.91.324: new camps learn by doing (gtour.js) instead of the spotlight tour */vidWarm("kati_meet");playScene(EVENTS[0].steps,()=>{save();UI.tab="home";UI.spot=G.gt?null:0;AU.startMusic("hub");render();},{bg:"bus",look:"train"});},
-  continue:()=>{let si=0;for(let i=1;i<=SLOTS;i++)if(loadSlot(i)){si=i;break;}if(!si)return;backupSlot(si);const s=safeFix(loadSlot(si));if(!s){toast("このセーブはこのバージョンでは開けない。データは全部残っていて、消えていない");return;}G=s;UI.slot=si;UI.tab="home";UI.modal=null;withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
+  continue:()=>{let si=0;for(let i=1;i<=SLOTS;i++)if(loadSlot(i)){si=i;break;}if(!si)return;backupSlot(si);const s=safeFix(loadSlot(si));if(!s){toast("このセーブはこのバージョンでは開けない。データは全部残っていて、消えていない");return;}G=s;UI.slot=si;tabClaim(si);UI.tab="home";UI.modal=null;withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
   exportsave:()=>exportSave(),
   bakslot:d=>{const i=+d.v,b=bakInfo(i);if(!b||loadSlot(i))return;UI.modal={type:"confirm",title:"このスロットの古いセーブを復元する？",text:`このセーブはゲームのアップデート時に保存されたもの（第${b.week}週 · v${b.ver}週）。復元するとそこから続きを遊ぶ`,yes:"bakslotyes"};UI.bakSlot=i;render();},
   bakslotyes:()=>{const i=UI.bakSlot,b=bakInfo(i);UI.bakSlot=null;if(!b||loadSlot(i))return;try{localStorage.setItem(slotKey(i),b.raw);}catch(e){toast("復元できなかった");return;}UI.modal=null;ACT.loadslot({v:i});toast(`セーブを復元：スロット ${i}に読み込みました`);}, /* v1.91.495: an emptied slot (bankrupt / deleted) can bring back its pre-update copy */
@@ -3421,8 +3454,6 @@ const ACT={
   skresetgo:()=>{const m=UI.modal;if(!m)return;const f=G.F[m.id];const c=skResetCost(f);if(c&&G.cash<c)return;const n=resetAllSkills(G,m.id);if(!n){UI.modal=m.back||null;render();return;}G.cash-=c;save();UI.modal=m.back||null;toast(`スキルptを返却 ${n}pt：${f.name} 新しい系統を選び直せる`);render();},
   skresetno:()=>{const m=UI.modal;UI.modal=m&&m.back||null;render();},
   skreset:d=>{const f=G.F[d.id];if(!f||G.cash<SK_RESET_COST)return;const n=resetSharedPath(G,d.id);if(!n)return;G.cash-=SK_RESET_COST;save();toast(`スキルptを返却 ${n}pt。新しい育成方針を選べる`);render();},
-  skauto:d=>{const f=G.F[d.id],li=+d.v;let n=0;for(let guard=0;guard<30&&f.sp>0;guard++){const s=skillList(f.id).filter(x=>x.line===li).sort((a,b)=>a.row-b.row||(f.skills[a.id]||0)-(f.skills[b.id]||0)).find(x=>!skillBlock(f,x.id).length);if(!s||!learnSkill(G,f.id,s.id))break;n++;}
-    if(n){AU.sfx("skillup");save();toast(`強化${(SK_LINES[f.id]||[])[li]||""} ${n}回`);}render();},
   sksel:d=>{const k=d.id+":"+d.v;UI.skSel=UI.skSel===k?null:k;AU.sfx("ui");render();},
   skselx:()=>{UI.skSel=null;render();},trq:d=>{UI.trQ=UI.trQ===d.id?null:d.id;render();},trqbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.trQ=null;render();}},
   skpopbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.skSel=null;render();}},

@@ -536,7 +536,7 @@ EPIC.central={title:"自分で選んだ姫",cid:"alicia",land:0,inviteBg:"sunflo
   /* v1.91.388: the special round — Alicia, Mabelle and Minnie sing before the main event (RG_SING), the real fans drown out the sasaeng comments */
   pre:(G,go)=>{if(typeof RG_SING==="undefined"){go();return;}
    playScene([epN("メインの前に、アリシアが五分もらい、メイベルとミニーにマイクを渡した。「一曲だけ。本物のファンの声で、あのコメントを消しちゃいましょう」")],()=>RG_SING.open(q=>{const ok=(q||0)>=.6;if(typeof rgMeet==="function")rgMeet(G,"alicia",ok?3:1);save();
-     playScene([epN(ok?"広場じゅうがサビを歌い、サセンのコメントは画面から流れて消えた。視聴者は三十万人を突破":"歌声はまだ足りない。サセンのコメントが画面を埋めている。それでも三人は、手をつないだまま引かなかった")],go,{bg:"ayutthaya",look:"casual"});}),{bg:"ayutthaya",look:"casual"});},
+     playScene([epN(ok?"広場じゅうがサビを歌い、サセンのコメントは画面から流れて消えた。視聴者は三十万人を突破":"歌声はまだ足りない。サセンのコメントが画面を埋めている。それでも三人は、手をつないだまま引かなかった")],go,{bg:"ayutthaya",look:"casual"});},{bg:"ayutthaya"}),{bg:"ayutthaya",look:"casual"});},
   win:G=>[epN("サセンのリーダーがリングの真ん中に座り込んだ。すべての照明が彼を照らす。視聴者は五十万人を超えた"),
    epC("central","happy","見てくれているみなさん…私が戦うのは、好きだからです。誰かに見られているからじゃありません"),
    epC("central","happy","本当に私を好きでいてくれるなら、つけ回さなくていいし、どの部屋で寝ているか知らなくてもいい…ただ、リングの上の私を見に来てください。それで十分です"),

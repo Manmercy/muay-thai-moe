@@ -1,3 +1,15 @@
+/* v1.91.541 (a real player's iPhone): iOS limits the memory of all canvases together, and the ones a redraw throws away wait for the garbage collector.
+   After a few fights getContext("2d") came back null and the fight screen crashed. Now a canvas that left the page is emptied right away (cvDrop, called by
+   render), and if there is still no room that one picture stays blank while the game goes on. */
+const CV_GONE=new Set();let cvTm=null,cvLow=0;
+function cvSweep(){cvTm=null;for(const c of [...CV_GONE]){CV_GONE.delete(c);if(c.isConnected)continue;const L=c.__ca;if(L){for(const k in L)if(L[k]&&L[k].getContext)L[k].width=L[k].height=0;c.__ca=null;}c.width=c.height=0;}}
+function cvDrop(list){let n=0;for(const c of list)if(!c.isConnected){CV_GONE.add(c);n++;}if(n&&!cvTm)cvTm=setTimeout(cvSweep,400);}
+function cvBlank(cv){const im=(w,h)=>({width:w=Math.max(1,w|0),height:h=Math.max(1,h|0),data:new Uint8ClampedArray(w*h*4)}),st={canvas:cv,globalAlpha:1,lineWidth:1,imageSmoothingEnabled:false},no=()=>{},
+    fn={measureText:()=>({width:0}),getImageData:(x,y,w,h)=>im(w,h),createImageData:(w,h)=>im(w,h)};
+  return new Proxy(st,{get:(t,k)=>k in t?t[k]:fn[k]||(/^create/.test(String(k))?()=>({addColorStop:no,setTransform:no}):no),set:(t,k,v)=>{t[k]=v;return true;}});}
+if(typeof HTMLCanvasElement!=="undefined"){const P=HTMLCanvasElement.prototype,g0=P.getContext;
+  P.getContext=function(t,o){let x=g0.call(this,t,o);if(x||t!=="2d")return x;cvSweep();x=g0.call(this,t,o);if(x)return x;
+    if(!cvLow){cvLow=1;try{window.MTM_STATS&&MTM_STATS.track("canvas_low",{});}catch(e){}}return this.__nx||(this.__nx=cvBlank(this));};}
 // ================= MUAY THAI MOE v1.2 — PIXEL SYSTEMS =================
 const ASSET="a/";
 const IMGS={};

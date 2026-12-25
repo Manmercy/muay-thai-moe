@@ -659,10 +659,10 @@ const BAG_SONGS=[
  {id:"waikru",dk:"easy",n:"昼前のワイクルー",sub:"ジャワ笛が先導し、ケーク太鼓が続く",bpm:92,bars:8,bg:"bg_camp_day.webp",bgT:"bg_market.webp",root:57,prog:[0,3,0,4],seed:37,lead:"square",col:"#ffb3c8"},
  {id:"ngarnwat",dk:"normal",n:"お寺祭りのケーク太鼓",sub:"満月の夜、お祭りの真ん中のリング",bpm:108,bars:10,bg:"bg_fair.webp",bgT:"bg_fair.webp",root:62,prog:[0,4,5,4],seed:41,lead:"square",col:"#ff8a5a"},
  {id:"samlor",dk:"normal",n:"暴走トゥクトゥク・歩行者天国",sub:"明かり、屋台、冬の風",bpm:114,bars:10,bg:"bg_gym_night.webp",bgT:"bg_night_north.webp",root:59,prog:[0,5,3,4],seed:53,lead:"square",col:"#c89bff"},
- {id:"fontok",dk:"normal",n:"雨の日のジム",sub:"トタン屋根の下の練習",subT:"Pounding away to the rain on the awning",bpm:110,bars:10,bg:"bg_camp_rain.webp",bgT:"bg_food.webp",root:57,prog:[0,3,4,0],seed:67,lead:"triangle",col:"#7ab4ff"},
+ {id:"fontok",dk:"normal",n:"雨の日のジム",sub:"トタン屋根の下の練習",subT:"幌を打つ雨の音を聞きながら搗く",bpm:110,bars:10,bg:"bg_camp_rain.webp",bgT:"bg_food.webp",root:57,prog:[0,3,4,0],seed:67,lead:"triangle",col:"#7ab4ff"},
  {id:"songkran",dk:"hard",n:"ソンクラーンかけ放題",sub:"水鉄砲、ベース音、白い粉",bpm:126,bars:12,bg:"bg_songkran.webp",bgT:"bg_sea_day.webp",root:62,prog:[0,4,5,3],seed:71,lead:"square",col:"#5ad8ff"},
  {id:"loy",dk:"hard",n:"ロイクラトン乱れ太鼓",sub:"空いっぱいのコムローイ、鳴りやまない太鼓",bpm:132,bars:12,bg:"bg_camp_night.webp",bgT:"bg_night_isan.webp",root:60,prog:[0,5,3,4],seed:83,lead:"square",col:"#ffcf5a"},
- {id:"final",dk:"hard",n:"王座決定戦の夜",sub:"会場じゅうの大歓声 · 最終ラウンド",subT:"The fight crowd is out, and everyone's hungry",bpm:140,bars:12,bg:"bg_backstage.webp",bgT:"bg_night_central.webp",root:57,prog:[0,4,3,4],seed:97,lead:"sawtooth",col:"#ff5a6a"}];
+ {id:"final",dk:"hard",n:"王座決定戦の夜",sub:"会場じゅうの大歓声 · 最終ラウンド",subT:"試合帰りのお客さん、みんな腹ペコ",bpm:140,bars:12,bg:"bg_backstage.webp",bgT:"bg_night_central.webp",root:57,prog:[0,4,3,4],seed:97,lead:"sawtooth",col:"#ff5a6a"}];
 const BAG_SCALE=[0,2,4,7,9];
 const songBg=(x,mode)=>mode==="somtam"&&x.bgT||x.bg,songSub=(x,mode)=>mode==="somtam"&&x.subT||x.sub;
 function songsOf(dk){return BAG_SONGS.filter(x=>x.dk===dk);}
@@ -1526,7 +1526,7 @@ const TUG={st:null,
   /* v1.91.538 (Man: rapid tapping hurts the hands; the games must be relaxed): one well-timed tap a swing is now enough to win. The first tap in the green band is the
      whole team's heave; tapping outside it still pulls a little, and more taps inside the same swing add no second heave */
   tap(){const S=this.st;if(!S||S.done||!S.t0)return;const inn=S.mk>.36&&S.mk<.64,ok=inn&&!S.used;S.p+=(ok?.095:.011)*S.pw;
-    if(ok){S.used=1;S.heaves++;S.hv=performance.now();this.say("Heave!! All together!");AU.sfx&&AU.sfx("whthud");}else AU.sfx&&AU.sfx("tick");this.bump("tgL",ok);},
+    if(ok){S.used=1;S.heaves++;S.hv=performance.now();this.say("それっ！！ 一緒に引け");AU.sfx&&AU.sfx("whthud");}else AU.sfx&&AU.sfx("tick");this.bump("tgL",ok);},
   heave(){this.tap();},
   bump(id,ok){const b=document.getElementById(id);if(b){b.classList.remove("hit","big");void b.offsetWidth;b.classList.add("hit");if(ok)b.classList.add("big");}},
   say(t){const m=document.getElementById("tgmsg");if(m)m.textContent=t;},
@@ -1538,16 +1538,16 @@ const TUG={st:null,
       if(S.p>=1||S.p<=-1||el>=20){this.end(S.p>0);return;}this.raf=requestAnimationFrame(step);};this.raf=requestAnimationFrame(step);},
   end(win){const S=this.st;S.done=true;this.say(win?"赤組の勝ち！":"黄組の勝ち…");AU.sfx&&AU.sfx(win?"level":"ui");const cb=S.cb,p=S.p;const cel=()=>{if(this.st!==S)return;MGA.tug(S,performance.now());this.raf=requestAnimationFrame(cel);};this.raf=requestAnimationFrame(cel);this.to=setTimeout(()=>{cancelAnimationFrame(this.raf);this.st=null;cb({win,p});},1700);},
   draw(){const el=document.getElementById("minibag");const S=this.st;if(!el||!S)return;
-    if(!S.ready){el.innerHTML=`<div class="mbox px tughow"><h2>🪢 Tug of war · How to play</h2>
-      <ol><li>The yellow marker swings from side to side. <b>Press "Pull!" while it is in the green</b> and the whole team heaves together</li><li>A press outside the green still pulls, but far less. <b>No need to tap fast</b></li><li>Drag the flag to the <b class="redt">red</b> mark before yellow does · after 20 s, whoever has the flag on their side wins</li></ol>
-      <p class="meta center">The whole camp's strength (power + stamina) makes every pull stronger</p>
-      <div class="mfoot roadbtns"><button class="btn primary" id="tggo">Ready, start ▸</button></div></div>`;
+    if(!S.ready){el.innerHTML=`<div class="mbox px tughow"><h2>🪢 綱引き · 遊び方</h2>
+      <ol><li>黄色い目印が左右に揺れます。<b>緑の枠に入ったら「引け！」を押す</b> と、全員で一気に引きます</li><li>枠の外でも引けますが、力はずっと弱め。<b>連打はいりません</b></li><li>黄色より先に、旗を<b class="redt">赤</b>の線まで引けば勝ち · 20秒たったら、旗がある側の勝ち</li></ol>
+      <p class="meta center">ジム全員の力（パワー＋スタミナ）が高いほど強く引けます</p>
+      <div class="mfoot roadbtns"><button class="btn primary" id="tggo">準備OK、始める ▸</button></div></div>`;
       document.getElementById("tggo").addEventListener("click",()=>this.go());return;}
-    el.innerHTML=`<div class="mplay tug"><div class="mhud"><b>🪢 Tug of war</b><span id="tgmsg">Press while the marker is in the green</span><span class="mhr"><b id="tgt">20.0</b> s</span></div>
+    el.innerHTML=`<div class="mplay tug"><div class="mhud"><b>🪢 綱引き</b><span id="tgmsg">目印が緑の枠に入ったら押す</span><span class="mhr"><b id="tgt">20.0</b> 秒</span></div>
      <canvas id="tgcv" aria-hidden="true"></canvas>
-     <div class="tug-field"><span class="tug-team r">◀ Red</span><div class="tug-rope"><i class="tug-mid"></i><b id="tgflag" class="tug-flag"></b></div><span class="tug-team y">Yellow</span></div>
+     <div class="tug-field"><span class="tug-team r">◀ 赤</span><div class="tug-rope"><i class="tug-mid"></i><b id="tgflag" class="tug-flag"></b></div><span class="tug-team y">黄色</span></div>
      <div class="tug-meter"><i class="tug-zone"></i><b id="tgmk"></b></div>
-     <div class="mbtns one"><button class="mbtn L tugbig" id="tgL"><b>Pull!</b><small>in the green · Space / F / J</small></button></div><b id="tgcd" class="tugcd">3</b></div>`;
+     <div class="mbtns one"><button class="mbtn L tugbig" id="tgL"><b>引け！</b><small>緑の枠で · Space / F / J</small></button></div><b id="tgcd" class="tugcd">3</b></div>`;
     MGA.tug(S,performance.now());const pd=f=>e=>{e.preventDefault();f();};document.getElementById("tgL").addEventListener("pointerdown",pd(()=>this.tap()));}};
 Object.assign(CARDS,{
  sp_team_r:{c:"kati",r:"R",t:"二つ目の優勝カップ",hint:"郡の運動会で優勝",bg:"sportsday",need:G=>(G.flags.sportsWin||0)>0,steps:[
