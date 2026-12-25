@@ -1,0 +1,30 @@
+const {boot,film}=require('./rig.js');const only=(process.argv[2]||'').split(',').filter(Boolean);const want=n=>!only.length||only.includes(n);
+(async()=>{const R=await boot({clock:true});const {p,errs,tick}=R;
+await p.evaluate(()=>{const s=document.createElement('style');s.textContent='.vskip{display:none!important}.vbox .txt+*{}@keyframes rpl{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.6);opacity:0}}.rpl{position:fixed;z-index:99999;width:70px;height:70px;margin:-35px 0 0 -35px;border:6px solid #ffd34d;border-radius:50%;pointer-events:none;animation:rpl .5s ease-out forwards}';document.head.appendChild(s);
+ window.__tap=(sel)=>{const e=typeof sel==='string'?document.querySelector(sel):sel;if(!e)return console.log('no',sel);const r=e.getBoundingClientRect(),d=document.createElement('i');d.className='rpl';d.style.left=r.left+r.width/2+'px';d.style.top=r.top+r.height/2+'px';document.body.appendChild(d);};
+ window.__clr=()=>{clearInterval(window.__i);document.querySelectorAll('.mgame,.rpl').forEach(e=>e.remove());ROAD.st=null;RG_SING.st=null;RG_SAIL.st=null;RG_RKT.st=null;RG_MAS.st=null;UI.scene=null;UI.modal=null;if(UI.fight)clearTimeout(UI.fight.timer);UI.fight=null;UI.montage=null;};
+ G.region.trip=null;G.arcSeen=99;STORY_ARCS.forEach(A=>{G.arcEnd=G.arcEnd||{};G.arcEnd[A.n]=1;});G.flags=G.flags||{};G.flags.waiSeen=true;SETTINGS.textSpeed='fast';
+ window.__flat=a=>{const o=[];const w=x=>(x||[]).forEach(s=>{if(!s)return;if(s.t)o.push(s);(s.choice||[]).forEach(c=>{const th=typeof c.then==='function'?[]:c.then;w(th);});});w(a);return o;};
+ window.__pick=(a,ks)=>{const F=__flat(a);return ks.map(k=>{const s=F.find(x=>typeof x.t==='string'&&x.t.includes(k));if(!s)console.log('MISSING',k);const {choice,...r}=s||{n:'nar',t:'?'};return r;});};});
+p.on('console',m=>{if(/MISSING|^no /.test(m.text()))console.log(m.text());});
+const warm=async L=>{await p.evaluate(L=>Promise.all(L.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src='a/'+u;}))),L);await new Promise(r=>setTimeout(r,300));};
+const settle=async ms=>{await new Promise(r=>setTimeout(r,600));await tick(ms||300);await new Promise(r=>setTimeout(r,300));};
+const J=async(n,setup,secs,ev,o={})=>{if(!want(n))return;try{await p.evaluate(()=>__clr());await p.evaluate(setup);await settle(o.settle);await film(R,n,secs,ev,o);}catch(e){console.log('FAIL',n,e.message.slice(0,400));}};
+const nx=()=>{sceneNext();};
+const V=async(n,src,d,ks,bg,who)=>{if(!want(n))return;await warm(['bg_'+bg+'.webp',...['','_flustered','_sad','_pout'].map(x=>who+'_casual'+x+'.webp')]);
+ await J(n,new Function(`const D=ROAD_DEST['${d}'];const S=${src==='prov'?`RG_PROV['${d}'](G,D)`:`RG_DATE['${d}'](G)`};const L=__pick(${src==='prov'?'S.meet.concat(S.body)':'S'},${JSON.stringify(ks)});L[0]={...L[0],bg:'${bg}'};playScene(L,()=>{},{bg:'${bg}',look:'casual'});`),4.0,[[1.95,nx]],{settle:500});};
+/* she meets you at the real landmark */
+await V('m_baibua','prov','chiangrai',['มาฮอดเชียงรายแล้ว','หนูอยากเดินตามสมุด'],'whitetemple','baibua');
+await V('m_tabtim','prov','udon',['ซำบายดีบ่พี่ผู้จัดการ','งามบ่ล่ะ'],'lotuslake','tabtim');
+await V('m_alicia','prov','suphan',['Good morning','แต่ตำราก็คือตำรา'],'suphantower','alicia');
+await V('m_chaba','prov','songkhla',['คนชอบมาจับผมนางเงือก','ชบาจับตอนจะสอบ'],'samila','chaba');
+/* a night out, just the two of you */
+await V('d_baibua','date','chiangrai',['สองปีก่อนหนูมาดูคนเดียว','ปีนี้บ่ได้มาคนเดียวแล้ว'],'night_north','baibua');
+await V('d_tabtim','date','udon',['วงนี้ม่วนที่สุด','พี่ฟ้อนคือหุ่นยนต์'],'night_isan','tabtim');
+await V('d_alicia','date','lopburi',['คืนนี้ไม่ไลฟ์ค่ะ','ไม่ใช่เดต!'],'lopburi_night','alicia');
+await V('d_chaba','date','surat',['ม่ายได้อยากได้','กอดตุ๊กตาแมวน้ำ'],'night_south','chaba');
+await J('road_c',()=>{ROAD.open('suphan',{paid:true,plan:roadPlan(G,'suphan','bluevan',9),onArrive(){}});ROAD.st.car='bluevan';ROAD.drive(roadPlan(G,'suphan','bluevan',9),'day',false);ROAD.next();ROAD.next();},2.4,[],{settle:900});
+if(['g_mas','g_rkt'].some(want))await warm(['bg_camp_buatasao.webp','baibua_sheet.png','tabtim_sheet.png','kati_sheet.webp','bg_night_isan.webp']);
+await J('g_mas',()=>{G.F.kati.fatigue=60;RG_MAS.open(['kati','mali'],()=>{});RG_MAS.start();window.__i=setInterval(()=>{const S=RG_MAS.st;if(!S||S.phase!=='play'||S.wait)return;if(Math.abs(RG_MAS.u(performance.now())-1)<.03){__tap('[data-mstap]');RG_MAS.tap();}},16);},4,[],{settle:900});
+await J('g_rkt',()=>{RG_RKT.open(()=>{});RG_RKT.aim();const S=RG_RKT.st;S.phase='pow';S.lockAng=1;S.pow=86;S.last=0;RG_RKT.hit();window.__i=setInterval(()=>{const S=RG_RKT.st;if(S&&S.phase==='fly'&&S.fly.B.find(b=>!b.g&&Math.abs(S.fly.t-b.t)<.04))RG_RKT.hit();},16);},4,[],{settle:900});
+console.log('ERR',errs.slice(0,6));await R.b.close();})();
