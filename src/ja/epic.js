@@ -143,7 +143,7 @@ const EPIC={};
 /* ================= ภาคเหนือ · ใบบัว · เงาจินหลง ================= */
 EPIC.north={title:"金龍の影",cid:"baibua",land:2,inviteBg:"home_baibua",
  eps:[
-  {id:"n1",dest:"chiangrai",name:"メコン川の水上賭場",bg:"night_north",ring:"bg_ring_chiangrai.webp",clue:"賭場の帳簿",
+  {id:"n1",dest:"chiangrai",name:"メコン川の水上賭場",bg:"river_night",ring:"bg_ring_chiangrai.webp",clue:"賭場の帳簿",
    ally:{role:"mgr",nm:"メコン川の渡し船の船頭 カムおじさん",sk:4,tr:"steady"},
    foes:[{qk:"ep_n1",t:"ここは親分のリングだ。よそ者は上がれない。サンドバッグになりに来たなら別だがな"},{qk:"ep_n2",t:"乗る船を間違えたな、チェンマイのジム"}],
    between:["船の客が一斉に静まった。もう一人の番人が革ジャンを脱ぎ捨てる"],
@@ -261,7 +261,7 @@ EPIC.isan={title:"コラートムエタイの血筋",cid:"tabtim",land:2,inviteB
     epC("isan","happy","弟に契約書の写真を送るね。この条項…ニン兄ちゃんがサインしたのと、そっくりだ"),
     epN("一つ目の手がかり：ナーガリーグの子ども用契約書。14.3条は、ニン兄ちゃんがサインした契約と同じだった")],
    lose:()=>[epN("ジムはいったん引き上げた。子どもたちは、日が暮れてもまだミットを蹴っている")]},
-  {id:"i2",dest:"khonkaen",name:"コーンケン大学のリング",bg:"night_isan",ring:"bg_ring_khonkaen.webp",clue:"診断書",
+  {id:"i2",dest:"khonkaen",name:"コーンケン大学のリング",bg:"hall",ring:"bg_ring_khonkaen.webp",clue:"診断書",
    ally:{role:"mgr",nm:"コーンケンの医学生 プレーオ先生",sk:4,tr:"steady"},
    foes:[{qk:"ep_i2",t:"三日で五キロ減量。ナーガの選手なら誰でもできる。できない奴は選手じゃない"},{qk:"ep_i3",t:"あの子が倒れたのは根性がないからだ。俺のせいじゃない"}],
    between:["ナーガのコーチがタオルを床に叩きつけ、大声で雇われ選手をリングに呼んだ"],

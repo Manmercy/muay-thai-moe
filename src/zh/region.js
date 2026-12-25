@@ -586,7 +586,7 @@ RG_ARRIVE.isan=(G,D)=>{const top=rgTopGirl(G),ploy=rgInT(G,"ploy"),me=G.F[(G.reg
   {n:"nar",t:me?`${me.name}记住了塔婷的建议 · 士气 +3`:"大家都记住了塔婷的建议"},
   {n:"coach",t:"这家凉拌木瓜辣到我流眼泪……不过真的好吃"},
   {n:"tabtim",f:"happy",l:"casual",t:"走啦各位！塔婷会坐在擂台边加油……帮哪边加油不告诉你们，哈哈"}];};
-RG_TRIPX.buriram={bg:"night_isan",steps:G=>{const ploy=rgInT(G,"ploy");return [
+RG_TRIPX.buriram={bg:"rgring_buriram",steps:G=>{const ploy=rgInT(G,"ploy");return [
   {n:"nar",t:"同一晚，同一座擂台，我们拳馆上场前的垫场赛，维克特拳馆的拳手在第二回合就击倒获胜"},
   {n:"npc",who:"维嘉",t:"数据说她第二回合举防守会变慢……数据从不说谎"},
   ...(ploy?[
@@ -965,7 +965,7 @@ function rgCup2(G){const R=G.region,rin=rgIn(G,"rin");return [
  {fx:()=>{R.c2=R.c2||"later";}}];}
 /* the week after the third cup: Pailin "forgets" a tablet */
 function rgCup3(G){const R=G.region,rin=rgIn(G,"rin"),ploy=rgIn(G,"ploy"),kati=rgIn(G,"kati");return [
- {n:"nar",bg:"camp",t:"下雨的夜晚，派琳站在拳馆门口，没有撑伞"},
+ {n:"nar",bg:"camp_rain",t:"下雨的夜晚，派琳站在拳馆门口，没有撑伞"},
  {n:"pailin",f:"sad",t:"我不是来找谁的，只是路过"},
  {n:"nar",t:"她递出维克特的平板，画面上停着三个打开的档案"},
  {n:"nar",t:"第一个是那伽联赛合约的完整草案，第二个是那伽能量从去年起每个月汇进维克特帐户的汇款单，第三个是影片"},
@@ -1224,7 +1224,7 @@ const RG_DATEP={};
    B("happy","要是诗里猜拳馆拿到难府的腰带……我可以在爸爸的话下面接着写“我来了”吗"),
    ...book(G,"north")]};};
  RG_PROV.uttaradit=(G,D)=>{const opp=REGION.oppName(G,"uttaradit"),kati=rgInT(G,"kati");return {
-  meet:[{n:"nar",bg:"rg_north",t:"程逸府政厅前，断刀将军披猜的雕像双手持刀站着，其中一把断了一半，拜布在底座前合掌行礼"},
+  meet:[{n:"nar",bg:"tasao_shrine",t:"程逸府政厅前，断刀将军披猜的雕像双手持刀站着，其中一把断了一半，拜布在底座前合掌行礼"},
    B("happy","到程逸了，他绍派的故乡……我兴奋到整晚睡不着"),
    ...rgProvTip(G,"uttaradit",[B("happy",`${opp}用的是披猜断刀肘，左肘是骗人的，右肘才是真的`),B("happy","看到左肘来，退半步就够了，退一整步她会跟进来")],"拜布")],
   body:[B("happy","经理知道吗，他一直战斗到断了一把刀，还是没有退"),
@@ -1265,7 +1265,7 @@ const RG_DATEP={};
     {t:"在她耳边低语：“谢谢你带我来”",fx:G2=>rgMeet(G2,"baibua",3),then:[{n:"nar",t:"米饼从拜布手里掉了下来"},B("flustered","……经理！就在那幅画正下方哦！大家全看见了……")]},
     {t:"问她奶奶的事",fx:G2=>rgMeet(G2,"baibua",2),then:[B("happy","奶奶教我织布，可是我每一条都织歪，奶奶就说你还是去打拳好了")]},
     {t:"静静坐着听音乐",fx:G2=>rgMeet(G2,"baibua",2),then:[{n:"nar",t:"三首歌结束，到了第四首，拜布把头靠在经理肩上，假装睡着了"}]}]}];
- RG_DATE.uttaradit=G=>[{n:"nar",bg:"night_north",t:"难河边的粥店，拜布点了两碗鱼粥，然后把一篮兰撒果推到桌子中央"},
+ RG_DATE.uttaradit=G=>[{n:"nar",bg:"khaosoi",t:"难河边的粥店，拜布点了两碗鱼粥，然后把一篮兰撒果推到桌子中央"},
    B("sad","我练习跟爸爸讲话已经三天了，说我会自己照顾拳馆，不用担心……可是一看到爸爸的脸，每次都讲不出口"),
    B("flustered","经理可以当我爸爸吗……让我练习说一次",{choice:[
     {t:"压低声音：“说吧，孩子”",fx:G2=>rgMeet(G2,"baibua",3),then:[B("happy","哈哈，爸爸的声音没有那么低！"),B("happy","……爸爸，我会自己照顾莲花他绍拳馆，爸爸让膝盖好好休息吧……我说出来了！全部都说出来了！")]},
@@ -1349,7 +1349,7 @@ const RG_DATEP={};
     {t:"跟着塔婷跳",fx:G2=>rgMeet(G2,"tabtim",3),then:[{n:"nar",t:"经理每个动作都跳错拍，塔婷笑到坐在地上，却还是握着手不放"},T("happy","你跳得像机器人耶！……不过塔婷喜欢")]},
     {t:"拿着水在台边等",fx:G2=>rgMeet(G2,"tabtim",2),then:[T("happy","经理连在莫兰台前都是经理，哈哈，水拿来，口好渴")]},
     {t:"帮塔婷点一首歌",fx:G2=>rgMeet(G2,"tabtim",2),then:[{n:"nar",t:"莫兰歌手在台上宣布：“这首歌有人点给台前那位红头发的妹妹！”塔婷的脸比头发还红"}]}]})];
- RG_DATE.khonkaen=G=>[{n:"nar",bg:"night_isan",t:"傍晚的肯那空湖畔，跑道上满是出来跑步的人，塔婷指着跑道"},
+ RG_DATE.khonkaen=G=>[{n:"nar",bg:"reservoir",t:"傍晚的肯那空湖畔，跑道上满是出来跑步的人，塔婷指着跑道"},
    T("happy","挑战跑湖一圈！输的人请糯米饭配烤猪肉串！",{choice:[
     {t:"全力冲刺",fx:G2=>rgMeet(G2,"tabtim",2),then:[{n:"nar",t:"经理输得很惨，不过最后一段，塔婷跑回头来陪在旁边一起跑"},T("happy","你输了！……不过是塔婷自己跑回来找你的，不算赢，哈哈")]},
     {t:"改邀她慢慢散步聊天",fx:G2=>rgMeet(G2,"tabtim",3),then:[T("happy","好啊，走路也行……其实塔婷的腿也很酸，只是不想说")]},
@@ -1360,7 +1360,7 @@ const RG_DATEP={};
     {t:"大喊“塔婷最厉害！”",fx:G2=>rgMeet(G2,"tabtim",3),then:[T("flustered","……！喊塔婷的名字干嘛啦！管场子的人都听见了！")]},
     {t:"大喊为诗里猜拳馆加油",fx:G2=>rgMeet(G2,"tabtim",2),then:[T("happy","哈哈，真爱拳馆，塔婷也跟着喊：“诗里猜万岁……不过伊善奖杯是塔婷的！”")]},
     {t:"“我还是听塔婷喊好了”",fx:G2=>rgMeet(G2,"tabtim",2),then:[{n:"nar",t:"塔婷喊到声音沙哑，喊弟弟妹妹的学费，喊痛的膝盖，喊爸爸，然后转过来笑着，像什么都没发生过"},T("happy","舒服了！走，去吃凉拌肉末")]}]})];
- RG_DATE.ubon=G=>[{n:"nar",bg:"night_isan",t:"夜晚的通西孟广场，精雕细琢的巨大守夏节蜡烛立在公园中央，塔婷已经绕着看第三圈了"},
+ RG_DATE.ubon=G=>[{n:"nar",bg:"temple_dusk",t:"夜晚的通西孟广场，精雕细琢的巨大守夏节蜡烛立在公园中央，塔婷已经绕着看第三圈了"},
    T("happy","这支蜡烛，师傅要刻好几个月，只要一点点失手就得重来"),
    T("flustered","塔婷性子急，从来没刻成过一次……可是如果是塔婷想送的人，塔婷觉得自己也能等好几个月",{choice:[
     {t:"“你在等谁吗”",fx:G2=>rgMeet(G2,"tabtim",3),then:[T("flustered","……这么直接问，塔婷要怎么回答啦！")]},
@@ -1429,7 +1429,7 @@ const RG_DATEP={};
    {n:"nar",t:"查芭走到水边，捡起一枚小小的白色贝壳，先递给经理拿着"},
    ...rgJealStep(G,"查芭",0,"near"),
    ...chime(G)]};};
- RG_DATE.chumphon=G=>[{n:"nar",bg:"night_south",t:"夜晚的春蓬河口，鱿鱼船亮着绿灯排满海面，像一座水上城市，查芭坐在码头上晃着脚"},
+ RG_DATE.chumphon=G=>[{n:"nar",bg:"andaman",t:"夜晚的春蓬河口，鱿鱼船亮着绿灯排满海面，像一座水上城市，查芭坐在码头上晃着脚"},
    C("happy","……哥哥以前也开那种船出海，查芭坐在这里等，数灯"),
    C("flustered","……今晚，陪我一起数，好吗",{choice:[
     {t:"坐下来一起数灯",fx:G2=>rgMeet(G2,"chaba",3),then:[{n:"nar",t:"数到一百四十二艘，查芭从四十就靠着肩膀睡着了，经理一个人数到最后"}]},
@@ -1453,7 +1453,7 @@ const RG_DATEP={};
     {t:"“笑一个嘛”",fx:G2=>rgMeet(G2,"chaba",2),then:[{n:"nar",t:"查芭笑到眼睛都眯起来，这是她第一次在照片里笑，然后赶紧要看照片想删掉，可是经理不给"}]}]})];
  RG_DATEP.chaba=[
   G=>[{n:"nar",bg:"andaman",t:"饭店前的海滩，夜晚的大海很安静，只有海浪声"},C("happy","……晚上的海很美"),{n:"nar",t:"查芭没再说什么，不过一直站在旁边，直到海水涨到脚踝"}],
-  G=>[{n:"nar",bg:"night_south",t:"查芭骑边车载你去郊外的海岬，看月亮从海上升起"},C("happy","……不用说话，看就好"),{n:"nar",t:"整轮月亮浮出水面，查芭转头看经理有没有在看，然后很快转回去"}],
+  G=>[{n:"nar",bg:"andaman",t:"查芭骑边车载你去郊外的海岬，看月亮从海上升起"},C("happy","……不用说话，看就好"),{n:"nar",t:"整轮月亮浮出水面，查芭转头看经理有没有在看，然后很快转回去"}],
   G=>[{n:"nar",bg:"night_south",t:"饭店前的煎饼摊，查芭点了两盘香蕉煎饼，然后两盘都放在经理面前"},C("happy","……吃光，太瘦")]];
 }
 /* ---------- Central: Alicia shoots one vlog episode a province ---------- */
@@ -1461,7 +1461,7 @@ const RG_DATEP={};
  const vlog=(G)=>{const n=rgProvN(G,"central");return n>=4?[A("happy","四集都齐了！特别篇……我会在大城拍，在你来抢奖杯的那天"),A("flustered","到时候我会关掉镜头，那集不上传频道……只有一个观众"),{n:"nar",t:"艾丽西亚的Vlog《四府与诗里猜拳馆》，集齐 4/4 集"}]
    :[{n:"nar",t:`艾丽西亚的Vlog《四府与诗里猜拳馆》 第 ${n}/4 集 · 下一集在下一个府拍摄`}];};
  RG_PROV.lopburi=(G,D)=>{const opp=REGION.oppName(G,"lopburi");return {
-  meet:[{n:"nar",bg:"rg_central",t:"华富里的帕甘神庙前，艾丽西亚拿着装在稳定器上的相机，戴着墨镜，肩膀上坐着两只猴子"},
+  meet:[{n:"nar",bg:"lopburi_monkeys",t:"华富里的帕甘神庙前，艾丽西亚拿着装在稳定器上的相机，戴着墨镜，肩膀上坐着两只猴子"},
    A("happy","Welcome to Lopburi～不准笑！这些猴子自己爬上来的，我没有打算让它们变成内容的一部分！"),
    ...rgProvTip(G,"lopburi",[A("happy",`${opp}很会用猴子骗人拳，左骗右骗，像猴子抢东西一样`),A("happy","不过她骗三次才会真的出拳，在心里数，第三次再闪哦")],"艾丽西亚")],
   body:[A("happy","我有个新企划，Vlog系列《四府与诗里猜拳馆》，去哪个府，我就拍一集"),
@@ -1812,7 +1812,7 @@ const RG_WARM=[
   {n:"kati",f:"surprised",l:"casual",t:"经理！你听到了吗，这副拳套我每趟旅程都带着，不然睡不着",choice:[
    {t:"坐到旁边，问爷爷喜欢哪个府",fx:G2=>add(G2,"kati","bond",2),then:[{n:"kati",f:"happy",l:"casual",t:"爷爷最喜欢程逸，爷爷说那里的观众喊得比哪里都大声……我想有一次带大家都去"}]},
    {t:"“孙女带拳馆走到这么远，爷爷一定很高兴”",fx:G2=>add(G2,"kati","bond",2),then:[{n:"kati",f:"flustered",l:"casual",t:"……而且我不是一个人来，有经理和大家一起"}]}]}]},
- {id:"kati_kids",g:["kati"],r:"north",bg:"rg_north",s:(G,D)=>[
+ {id:"kati_kids",g:["kati"],r:"north",bg:"night_north",s:(G,D)=>[
   {n:"nar",t:"傍晚，饭店停车场有五六个附近的小孩站着打空拳，模仿卡蒂的招式"},
   {n:"kati",f:"happy",l:"casual",t:"防守要再高一点！这样这样，对，好棒！"},
   {n:"nar",t:"卡蒂教了半小时，就像拳馆星期六的儿童班，最小的孩子抓着她的手不肯放"},
@@ -1841,7 +1841,7 @@ const RG_WARM=[
   {n:"mali",f:"sad",l:"casual",t:"爸爸以前说女生打拳没有未来……现在我们拳馆的腰带已经有 "+rgB(G)+" 条了哦，好想让爸爸看到",choice:[
    {t:"“你的未来已经开始了，全馆的人都看到了”",fx:G2=>add(G2,"mali","bond",3),then:[{n:"mali",f:"happy",l:"casual",t:"全馆的人都看到了……真的耶～我们回去庆祝吧"}]},
    {t:"递上手帕，坐着等到她不再抽泣",fx:G2=>add(G2,"mali","bond",2),then:[{n:"mali",f:"flustered",l:"casual",t:"经理的手帕，茉莉先借走哦，洗好再还……也可能不还～"}]}]}]},
- {id:"rin_stars",g:["rin"],bg:"night",s:(G,D)=>[
+ {id:"rin_stars",g:["rin"],bg:"rooftop_nan",s:(G,D)=>[
   {n:"nar",t:"饭店屋顶上，琳仰躺在帆布椅上，黑色笔记本合着放在一旁"},
   {n:"rin",f:"surprised",l:"casual",t:"……经理，我不是在偷懒哦，今天我刻意什么都不记，想试试看会怎么样"},
   {n:"rin",f:"happy",l:"casual",t:`在${D.name}的星星看得比清迈清楚，大概……不对，不算，今晚不算`,choice:[
@@ -1894,7 +1894,7 @@ const RG_WARM=[
   {n:"nar",t:"珐的指尖还泡得皱皱的，老虎外套口袋里露出投币洗衣机的收据",choice:[
    {t:"假装相信，然后对着空气感谢帮忙洗的人",fx:G2=>add(G2,"fah","bond",3),then:[{n:"fah",f:"flustered",l:"casual",t:"……洗的人大概很高兴吧，不知道啦，珐可没有洗哦！"}]},
    {t:"把收据拿起来亮给她看",fx:G2=>add(G2,"fah","bond",1),then:[{n:"fah",f:"angry",l:"casual",t:"还来！！……好啦，是珐洗的，奶奶教的，住在谁家就要帮忙，满意了没！"}]}]}]},
- {id:"fah_style",g:["fah"],ok:G=>rgB(G)>=4,bg:"night",s:(G,D)=>[
+ {id:"fah_style",g:["fah"],ok:G=>rgB(G)>=4,bg:"hotel_room",s:(G,D)=>[
   {n:"nar",t:"白天在车上，大家聊起家乡的拳法，卡蒂讲他绍，茉莉讲猜也，珀洛伊讲呵叻，琳讲华富里，那晚珐异常安静"},
   {n:"fah",f:"pout",l:"casual",t:"大家都有家乡的拳派，珐没有，珐完全是在真正的擂台上打出来的……不是在难过哦，只是说一下"},
   {n:"fah",f:"sad",l:"casual",t:"珐到底算哪一派啊，喂",choice:[
@@ -1914,7 +1914,7 @@ const RG_WARM=[
   {n:"ploy",f:"happy",l:"casual",t:"不说也没关系，你离开是对的，我只是比你晚一点出来而已……来，继续放，第二回合这里我的防守掉了对吧",choice:[
    {t:"搬椅子过来一起看录影",fx:G2=>{add(G2,"rin","bond",2);add(G2,"ploy","bond",2);},then:[{n:"rin",f:"happy",l:"casual",t:"统计显示，三个人看比两个人好……这统计是我刚刚才定的"}]},
    {t:"轻轻关上门，让她们俩聊",fx:G2=>{add(G2,"rin","bond",1);add(G2,"ploy","bond",1);},then:[{n:"nar",t:"两个人的笑声不时从门缝传出来，直到深夜"}]}]}]},
- {id:"duo_fah_kati",g:["fah","kati"],bg:"night",s:(G,D)=>[
+ {id:"duo_fah_kati",g:["fah","kati"],bg:"gas_station",s:(G,D)=>[
   {n:"fah",f:"happy",l:"casual",t:"卡蒂！比赛跑到转角的便利商店，谁输谁请冰淇淋！"},
   {n:"kati",f:"happy",l:"casual",t:"接受！经理当裁判哦！"},
   {n:"nar",t:"两个人同时起跑，最后一个弯珐超了过去，卡蒂往前一跳，早半步碰到店门"},
@@ -3472,7 +3472,7 @@ function rgClipSteps(G){const A=rgLine("alicia");return [
  {fx:G2=>{G2.region.alClip=3;rgMeet(G2,"alicia",2);}}];}
 
 /* Baibua: soft voice, no step back — a Naka crew wants a "poor little camp" sob clip from one of ours */
-RG_TRIPX.nan={bg:"rg_north",steps:G=>{const B=rgLine("baibua"),t=rgTopGirl(G),k=rgInT(G,"kati")?"kati":(t&&t.id)||null,who=k?G.F[k].name:"一个小拳馆的孩子";return [
+RG_TRIPX.nan={bg:"fair",steps:G=>{const B=rgLine("baibua"),t=rgTopGirl(G),k=rgInT(G,"kati")?"kati":(t&&t.id)||null,who=k?G.F[k].name:"一个小拳馆的孩子";return [
  {n:"nar",t:`回饭店前，难府拳场前的广场上有那伽能量饮料的绿金色摊位，工作人员拿着镜头直直走向${who}`},
  {n:"npc",who:"那伽工作人员",t:"小妹妹，方便做个简短访问吗，讲讲从零打拼的穷拳馆，可以稍微哭一下吗，这类影片点阅很高"},
  ...(k?[{n:k,f:"surprised",l:"casual",t:k==="kati"?"咦……我没有……":"……咦"}]:[]),

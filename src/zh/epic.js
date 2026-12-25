@@ -143,7 +143,7 @@ const EPIC={};
 /* ================= ภาคเหนือ · ใบบัว · เงาจินหลง ================= */
 EPIC.north={title:"金龙之影",cid:"baibua",land:2,inviteBg:"home_baibua",
  eps:[
-  {id:"n1",dest:"chiangrai",name:"湄公河水上赌场",bg:"night_north",ring:"bg_ring_chiangrai.webp",clue:"赌场账本",
+  {id:"n1",dest:"chiangrai",name:"湄公河水上赌场",bg:"river_night",ring:"bg_ring_chiangrai.webp",clue:"赌场账本",
    ally:{role:"mgr",nm:"湄公河渡船夫 坎叔",sk:4,tr:"steady"},
    foes:[{qk:"ep_n1",t:"这擂台是老大的，外人不准上，除非你是来当沙袋的"},{qk:"ep_n2",t:"你们上错船了，清迈的拳馆"}],
    between:["船上的观众全都安静下来，另一个打手把皮衣脱下来丢掉"],
@@ -261,7 +261,7 @@ EPIC.isan={title:"呵叻泰拳的血脉",cid:"tabtim",land:2,inviteBg:"camp_phim
     epC("isan","happy","塔婷把合约拍给弟弟看，这一条……跟宁哥签的一模一样"),
     epN("第一条线索：那伽联赛儿童合约，第14.3条跟宁哥签的合约一样")],
    lose:()=>[epN("拳馆先撤退，孩子们踢靶踢到天都黑了")]},
-  {id:"i2",dest:"khonkaen",name:"孔敬大学擂台",bg:"night_isan",ring:"bg_ring_khonkaen.webp",clue:"医疗报告",
+  {id:"i2",dest:"khonkaen",name:"孔敬大学擂台",bg:"hall",ring:"bg_ring_khonkaen.webp",clue:"医疗报告",
    ally:{role:"mgr",nm:"孔敬医学生 佩医生",sk:4,tr:"steady"},
    foes:[{qk:"ep_i2",t:"三天减五公斤，那伽的选手人人都做得到，做不到就不算拳手"},{qk:"ep_i3",t:"那孩子倒下是因为没有斗志，不是因为我"}],
    between:["那伽教练把毛巾摔在地上，大声叫雇佣拳手上台"],

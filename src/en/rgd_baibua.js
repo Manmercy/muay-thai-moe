@@ -162,7 +162,7 @@ rgdRegister(c,{
     C("\"Take a photo in the same pose as Grandpa and Dad?\"",4,[N("Kati and Baibua put their arms around each other in front of the shrine, in the same pose as the old photo. Kati grins; Baibua smiles shyly but doesn't hide from the lens."),B("happy","I'll send this photo to Dad… I'm not hiding from the camera anymore.")]),
     C("\"Two Tha Sao lines in one camp\"",4,[K("happy","Baibua and I are officially line sisters now!"),B("flustered","…Yes. Officially line sisters.")])]},
    B("happy","Dad and Grandpa Chai never saw each other again after they split… but today their grandchildren are in the same camp.")]},
-  {bg:"night_north",steps:G=>[N("A big fight at the Chiang Mai stadium. Baibua wears pink shorts embroidered at the hem with two small names: 'Bua Tha Sao' and 'Sirichai'."),
+  {bg:"rg_north",steps:G=>[N("A big fight at the Chiang Mai stadium. Baibua wears pink shorts embroidered at the hem with two small names: 'Bua Tha Sao' and 'Sirichai'."),
    N("In the front row sit her father, her mother and her Tai Lue grandmother. Her mother wears a new gold necklace."),
    N("Round three: Baibua lands her blooming-lotus elbow straight through her opponent's guard. No hesitation, no apology. The opponent drops; the referee counts."),
    B("happy","(raising her hand in victory, then turning to her corner) …Thank you!"),

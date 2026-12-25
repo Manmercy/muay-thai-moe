@@ -143,7 +143,7 @@ const EPIC={};
 /* ================= ภาคเหนือ · ใบบัว · เงาจินหลง ================= */
 EPIC.north={title:"Jin Long's Shadow",cid:"baibua",land:2,inviteBg:"home_baibua",
  eps:[
-  {id:"n1",dest:"chiangrai",name:"The floating gambling den on the Mekong",bg:"night_north",ring:"bg_ring_chiangrai.webp",clue:"The gambling boat's ledger",
+  {id:"n1",dest:"chiangrai",name:"The floating gambling den on the Mekong",bg:"river_night",ring:"bg_ring_chiangrai.webp",clue:"The gambling boat's ledger",
    ally:{role:"mgr",nm:"Uncle Kham, Mekong ferryman",sk:4,tr:"steady"},
    foes:[{qk:"ep_n1",t:"This ring belongs to the boss. Outsiders don't get in, unless they want to be the punching bag"},{qk:"ep_n2",t:"You stepped onto the wrong boat, Chiang Mai camp"}],
    between:["The crowd on the boat goes silent. The other man running the den throws off his leather jacket"],
@@ -261,7 +261,7 @@ EPIC.isan={title:"Korat Blood",cid:"tabtim",land:2,inviteBg:"camp_phimai",
     epC("isan","happy","Tabtim will send a photo of the contract to her little brother. This clause… it's exactly what Nil signed"),
     epN("First clue: the Naka League kids' contract. Clause 14.3 is the same as the contract Nil signed")],
    lose:()=>[epN("The camp pulls back for now. The kids keep kicking pads until dark")]},
-  {id:"i2",dest:"khonkaen",name:"The university ring in Khon Kaen",bg:"night_isan",ring:"bg_ring_khonkaen.webp",clue:"The medical report",
+  {id:"i2",dest:"khonkaen",name:"The university ring in Khon Kaen",bg:"hall",ring:"bg_ring_khonkaen.webp",clue:"The medical report",
    ally:{role:"mgr",nm:"Dr. Praew, a Khon Kaen medical student",sk:4,tr:"steady"},
    foes:[{qk:"ep_i2",t:"Five kilos in three days. Every Naka fighter can do it. If you can't, you're no fighter"},{qk:"ep_i3",t:"That kid fell because she had no heart, not because of me"}],
    between:["The Naka coach throws a towel on the floor and shouts for his hired fighter to get in the ring"],

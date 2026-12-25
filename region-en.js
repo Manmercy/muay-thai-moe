@@ -863,7 +863,7 @@ RG_ARRIVE.isan=(G,D)=>{const top=rgTopGirl(G),ploy=rgInT(G,"ploy"),me=G.F[(G.reg
   {n:"nar",t:me?`${me.name} remembers Tabtim's tips · morale +3`:"Everyone remembers Tabtim's tips."},
   {n:"coach",t:"The som tam here is so spicy Kru's crying… but it's really good."},
   {n:"tabtim",f:"happy",l:"casual",t:"Let's go, everyone! Tabtim will cheer by the ring… not saying which side, haha."}];};
-RG_TRIPX.buriram={bg:"night_isan",steps:G=>{const ploy=rgInT(G,"ploy");return [
+RG_TRIPX.buriram={bg:"rgring_buriram",steps:G=>{const ploy=rgInT(G,"ploy");return [
   {n:"nar",t:"Same night, same ring: on the undercard before our bout, a Vector Camp fighter wins by knockout in round two."},
   {n:"npc",who:"Vega",t:"The data said he'd raise his guard late in round two. …Data never lies."},
   ...(ploy?[
@@ -1242,7 +1242,7 @@ function rgCup2(G){const R=G.region,rin=rgIn(G,"rin");return [
  {fx:()=>{R.c2=R.c2||"later";}}];}
 /* the week after the third cup: Pailin "forgets" a tablet */
 function rgCup3(G){const R=G.region,rin=rgIn(G,"rin"),ploy=rgIn(G,"ploy"),kati=rgIn(G,"kati");return [
- {n:"nar",bg:"camp",t:"A rainy night. Pailin stands at the camp gate without an umbrella"},
+ {n:"nar",bg:"camp_rain",t:"A rainy night. Pailin stands at the camp gate without an umbrella"},
  {n:"pailin",f:"sad",t:"I didn't come to see anyone. I was just passing by"},
  {n:"nar",t:"She hands over Vector's tablet, three files left open on the screen"},
  {n:"nar",t:"The first file is the full Naka League contract draft. The second is monthly transfer slips from Naga Energy to Vector since last year. The third is a video clip"},
@@ -1501,7 +1501,7 @@ const RG_DATEP={};
    B("happy","If Sirichai wins the Nan belt… may I write \"Came back\" under Dad's words, jao?"),
    ...book(G,"north")]};};
  RG_PROV.uttaradit=(G,D)=>{const opp=REGION.oppName(G,"uttaradit"),kati=rgInT(G,"kati");return {
-  meet:[{n:"nar",bg:"rg_north",t:"Outside Uttaradit's provincial hall, the statue of Phraya Phichai Dap Hak holds a sword in each hand, one snapped in half. Baibua stands with her palms together at its base."},
+  meet:[{n:"nar",bg:"tasao_shrine",t:"Outside Uttaradit's provincial hall, the statue of Phraya Phichai Dap Hak holds a sword in each hand, one snapped in half. Baibua stands with her palms together at its base."},
    B("happy","We've made it to Uttaradit, jao, the birthplace of Tha Sao boxing… I was so excited I couldn't sleep."),
    ...rgProvTip(G,"uttaradit",[B("happy",`${opp} uses Phraya Phichai's Broken Sword Elbow, jao. The left elbow is the fake, the right one is real.`),B("happy","When the left elbow comes, step back just half a step, jao. A full step and she follows you in.")],"Baibua")],
   body:[B("happy","Did you know, jao? He fought until one of his swords broke, and he still didn't retreat."),
@@ -1542,7 +1542,7 @@ const RG_DATEP={};
     {t:"Whisper in her ear: \"Thanks for bringing me.\"",fx:G2=>rgMeet(G2,"baibua",3),then:[{n:"nar",t:"The khao kab slips out of Baibua's hand."},B("flustered","…Manager! Right under that mural, jao! Everyone saw…")]},
     {t:"Ask about her grandmother",fx:G2=>rgMeet(G2,"baibua",2),then:[B("happy","Grandma taught me to weave, jao, but every cloth came out crooked. So she said I'd better go box instead.")]},
     {t:"Sit and listen to the music quietly",fx:G2=>rgMeet(G2,"baibua",2),then:[{n:"nar",t:"Three songs end. On the fourth, Baibua leans her head on the manager's shoulder and pretends to be asleep."}]}]}];
- RG_DATE.uttaradit=G=>[{n:"nar",bg:"night_north",t:"A rice-soup shop by the Nan River. Baibua orders two bowls of fish rice soup and slides a basket of langsat into the middle of the table."},
+ RG_DATE.uttaradit=G=>[{n:"nar",bg:"khaosoi",t:"A rice-soup shop by the Nan River. Baibua orders two bowls of fish rice soup and slides a basket of langsat into the middle of the table."},
    B("sad","I've been practising for three days, jao, telling Dad I'll run the camp so he doesn't have to worry… but every time I see his face, the words won't come."),
    B("flustered","Could you pretend to be my dad, jao…? Just let me practise once.",{choice:[
     {t:"Put on a deep voice: \"Go on, child.\"",fx:G2=>rgMeet(G2,"baibua",3),then:[B("happy","Ha ha, Dad's voice isn't that deep, jao!"),B("happy","…Dad, jao, I'll look after Bua Tha Sao Camp myself. Rest your knee… I said it, jao! I said all of it!")]},
@@ -1626,7 +1626,7 @@ const RG_DATEP={};
     {t:"Dance along with Tabtim",fx:G2=>rgMeet(G2,"tabtim",3),then:[{n:"nar",t:"The manager is off the beat on every move. Tabtim laughs so hard she sits down on the ground, but never lets go of the manager's hand."},T("happy","You dance like a robot! …Tabtim likes it.")]},
     {t:"Stand by the stage holding her water",fx:G2=>rgMeet(G2,"tabtim",2),then:[T("happy","You're a manager even in front of a mor lam stage, haha. Pass the water, Tabtim's throat is dry.")]},
     {t:"Request a song for Tabtim",fx:G2=>rgMeet(G2,"tabtim",2),then:[{n:"nar",t:"The mor lam singer announces from the stage, \"This song is requested for the redhead down front!\" Tabtim's face goes redder than her hair."}]}]})];
- RG_DATE.khonkaen=G=>[{n:"nar",bg:"night_isan",t:"Bueng Kaen Nakhon lake in the evening, the path full of runners. Tabtim points at the track."},
+ RG_DATE.khonkaen=G=>[{n:"nar",bg:"reservoir",t:"Bueng Kaen Nakhon lake in the evening, the path full of runners. Tabtim points at the track."},
    T("happy","Race you around the lake! Loser buys sticky rice and grilled pork!",{choice:[
     {t:"Run flat out",fx:G2=>rgMeet(G2,"tabtim",2),then:[{n:"nar",t:"The manager loses by a mile, but on the last stretch Tabtim runs back to jog alongside."},T("happy","You lose! …But Tabtim came back for you, so it doesn't count as a win, haha.")]},
     {t:"Suggest walking slowly and talking instead",fx:G2=>rgMeet(G2,"tabtim",3),then:[T("happy","Okay, okay, walking's fine… honestly Tabtim's legs are tired, she just didn't want to say.")]},
@@ -1637,7 +1637,7 @@ const RG_DATEP={};
     {t:"Shout \"Tabtim is the best!\"",fx:G2=>rgMeet(G2,"tabtim",3),then:[T("flustered","…! Why are you shouting Tabtim's name! The groundskeeper heard you!")]},
     {t:"Shout a cheer for Sirichai Camp",fx:G2=>rgMeet(G2,"tabtim",2),then:[T("happy","Haha, you really love your camp. Tabtim'll shout too: \"Long live Sirichai… but the Isan cup belongs to Tabtim!\"")]},
     {t:"\"I'd rather listen to you shout.\"",fx:G2=>rgMeet(G2,"tabtim",2),then:[{n:"nar",t:"Tabtim shouts until she's hoarse: her siblings' tuition, her aching knee, her dad. Then she turns and smiles as if nothing happened."},T("happy","All better! Let's go eat larb.")]}]})];
- RG_DATE.ubon=G=>[{n:"nar",bg:"night_isan",t:"Thung Si Mueang park at night. A giant intricately carved Buddhist Lent candle stands in the middle of the park. Tabtim is circling it for the third time."},
+ RG_DATE.ubon=G=>[{n:"nar",bg:"temple_dusk",t:"Thung Si Mueang park at night. A giant intricately carved Buddhist Lent candle stands in the middle of the park. Tabtim is circling it for the third time."},
    T("happy","The carvers spend months on a candle like this. One slip and they start over."),
    T("flustered","Tabtim's impatient. She's never managed to carve a candle… but for someone Tabtim wanted to give it to, Tabtim thinks she could wait months too.",{choice:[
     {t:"\"Who are you waiting for?\"",fx:G2=>rgMeet(G2,"tabtim",3),then:[T("flustered","…You ask so straight! How is Tabtim supposed to answer that!")]},
@@ -1706,7 +1706,7 @@ const RG_DATEP={};
    {n:"nar",t:"Chaba walks down to the water's edge, picks up a tiny white shell, and hands it to the manager to hold for now."},
    ...rgJealStep(G,"Chaba",0,"near"),
    ...chime(G)]};};
- RG_DATE.chumphon=G=>[{n:"nar",bg:"night_south",t:"Chumphon's river mouth at night. Squid boats light up the sea in green rows like a floating town. Chaba sits on the fish pier, legs dangling."},
+ RG_DATE.chumphon=G=>[{n:"nar",bg:"andaman",t:"Chumphon's river mouth at night. Squid boats light up the sea in green rows like a floating town. Chaba sits on the fish pier, legs dangling."},
    C("happy","…My brother used to go out on boats like that. I'd sit here waiting. Counting lights."),
    C("flustered","…Tonight. Count with me. Okay?",{choice:[
     {t:"Sit and count the lights together",fx:G2=>rgMeet(G2,"chaba",3),then:[{n:"nar",t:"One hundred and forty-two boats. Chaba falls asleep on the manager's shoulder at forty, and the manager counts the rest alone."}]},
@@ -1730,7 +1730,7 @@ const RG_DATEP={};
     {t:"\"Smile a little.\"",fx:G2=>rgMeet(G2,"chaba",2),then:[{n:"nar",t:"Chaba smiles so wide her eyes crinkle, the first smile in any photo of her, then hurries to grab the phone to delete it. The manager won't let her."}]}]})];
  RG_DATEP.chaba=[
   G=>[{n:"nar",bg:"andaman",t:"The beach in front of the hotel. The sea is quiet at night, only the sound of waves."},C("happy","…The sea is pretty at night."),{n:"nar",t:"Chaba says nothing more, but she stays beside you until the tide reaches her ankles."}],
-  G=>[{n:"nar",bg:"night_south",t:"Chaba takes the manager in her sidecar out to a cape past town to watch the moon rise from the sea."},C("happy","…No need to talk. Just watch."),{n:"nar",t:"The whole moon clears the water. Chaba glances over to check the manager is watching, then quickly looks away."}],
+  G=>[{n:"nar",bg:"andaman",t:"Chaba takes the manager in her sidecar out to a cape past town to watch the moon rise from the sea."},C("happy","…No need to talk. Just watch."),{n:"nar",t:"The whole moon clears the water. Chaba glances over to check the manager is watching, then quickly looks away."}],
   G=>[{n:"nar",bg:"night_south",t:"At the roti stall outside the hotel, Chaba orders two plates of banana roti and puts both in front of the manager."},C("happy","…Eat it all. Too thin.")]];
 }
 /* ---------- Central: Alicia shoots one vlog episode a province ---------- */
@@ -1738,7 +1738,7 @@ const RG_DATEP={};
  const vlog=(G)=>{const n=rgProvN(G,"central");return n>=4?[A("happy","That's all four episodes! The special episode… I'll shoot it in Ayutthaya, the day you come for the cup."),A("flustered","I'll turn the camera off for that one. It's an episode that won't go on the channel… with an audience of one."),{n:"nar",t:"Alicia's vlog \"Four Provinces with Sirichai Camp\": all 4/4 episodes"}]
    :[{n:"nar",t:`Alicia's vlog "Four Provinces with Sirichai Camp": episode ${n}/4 · the next episode is shot in the next province`}];};
  RG_PROV.lopburi=(G,D)=>{const opp=REGION.oppName(G,"lopburi");return {
-  meet:[{n:"nar",bg:"rg_central",t:"Outside the Phra Kan shrine in Lopburi, Alicia stands with a camera on a gimbal and sunglasses on, two monkeys sitting on her shoulders."},
+  meet:[{n:"nar",bg:"lopburi_monkeys",t:"Outside the Phra Kan shrine in Lopburi, Alicia stands with a camera on a gimbal and sunglasses on, two monkeys sitting on her shoulders."},
    A("happy","Welcome to Lopburi~ Don't laugh! The monkeys climbed up on their own. I did not plan for them to be part of the content!"),
    ...rgProvTip(G,"lopburi",[A("happy",`${opp} uses monkey fists, really good at feints. Fake left, fake right, like a monkey snatching things.`),A("happy","But she fakes three times before the real punch. Count in your head and slip on the third.")],"Alicia")],
   body:[A("happy","I have a new project: a vlog series, \"Four Provinces with Sirichai Camp\". One episode in every province we visit."),
@@ -2089,7 +2089,7 @@ const RG_WARM=[
   {n:"kati",f:"surprised",l:"casual",t:"Manager! You heard? I bring these gloves on every trip, or I can't sleep.",choice:[
    {t:"Sit down beside her and ask which province her grandpa liked best",fx:G2=>add(G2,"kati","bond",2),then:[{n:"kati",f:"happy",l:"casual",t:"Grandpa loved Uttaradit most. He said the crowd there shouted louder than anywhere... I want to take everyone there someday."}]},
    {t:"\"Your grandpa must be glad you brought the camp this far\"",fx:G2=>add(G2,"kati","bond",2),then:[{n:"kati",f:"flustered",l:"casual",t:"…and I didn't come alone, either. The manager and everyone came too."}]}]}]},
- {id:"kati_kids",g:["kati"],r:"north",bg:"rg_north",s:(G,D)=>[
+ {id:"kati_kids",g:["kati"],r:"north",bg:"night_north",s:(G,D)=>[
   {n:"nar",t:"At dusk, five or six local kids in the hotel car park are shadowboxing, copying Kati."},
   {n:"kati",f:"happy",l:"casual",t:"Guard higher than that! Like this, like this. Yes! Great job!"},
   {n:"nar",t:"Kati teaches for half an hour like her Saturday kids' class. The smallest one won't let go of her hand."},
@@ -2118,7 +2118,7 @@ const RG_WARM=[
   {n:"mali",f:"sad",l:"casual",t:"Dad used to say women's boxing had no future... our camp has "+rgB(G)+" belts now. I wish Dad could see.",choice:[
    {t:"\"Your future's already started, and everyone in the camp sees it\"",fx:G2=>add(G2,"mali","bond",3),then:[{n:"mali",f:"happy",l:"casual",t:"Everyone in the camp sees it. That's true~ Let's go back in and celebrate."}]},
    {t:"Hand her a handkerchief and wait until she stops crying",fx:G2=>add(G2,"mali","bond",2),then:[{n:"mali",f:"flustered",l:"casual",t:"Your handkerchief, Mali's borrowing it. I'll wash it and give it back... maybe I won't~"}]}]}]},
- {id:"rin_stars",g:["rin"],bg:"night",s:(G,D)=>[
+ {id:"rin_stars",g:["rin"],bg:"rooftop_nan",s:(G,D)=>[
   {n:"nar",t:"On the hotel roof, Rin lies on a deckchair, her black notebook closed beside her."},
   {n:"rin",f:"surprised",l:"casual",t:"...Manager, I'm not slacking. Today I decided not to note anything down, to see what it's like."},
   {n:"rin",f:"happy",l:"casual",t:`The stars in ${D.name} are clearer than Chiang Mai's by about... no. Not counting. Not tonight.`,choice:[
@@ -2171,7 +2171,7 @@ const RG_WARM=[
   {n:"nar",t:"Fah's fingertips are still wrinkled from water, and a coin laundry receipt sticks out of her tiger jacket pocket.",choice:[
    {t:"Play along and thank whoever did it, out loud",fx:G2=>add(G2,"fah","bond",3),then:[{n:"fah",f:"flustered",l:"casual",t:"...Whoever washed them is probably glad, I guess. Don't know. Fah didn't do it!"}]},
    {t:"Hold up the receipt",fx:G2=>add(G2,"fah","bond",1),then:[{n:"fah",f:"angry",l:"casual",t:"Give it back!! ...Fine, Fah did it. Grandma says when you live in someone's house you help out. Happy now!"}]}]}]},
- {id:"fah_style",g:["fah"],ok:G=>rgB(G)>=4,bg:"night",s:(G,D)=>[
+ {id:"fah_style",g:["fah"],ok:G=>rgB(G)>=4,bg:"hotel_room",s:(G,D)=>[
   {n:"nar",t:"In the van that day everyone talked about their home styles: Kati and Tha Sao, Mali and Chaiya, Ploy and Korat, Rin and Lopburi. That night Fah is oddly quiet."},
   {n:"fah",f:"pout",l:"casual",t:"Everyone has a hometown style. Fah doesn't. Fah learned everything in real rings... not that Fah's upset. Just saying."},
   {n:"fah",f:"sad",l:"casual",t:"So what style is Fah, really?",choice:[
@@ -2191,7 +2191,7 @@ const RG_WARM=[
   {n:"ploy",f:"happy",l:"casual",t:"You don't have to tell me. You were right to leave. I just left a bit later than you. …Come on, keep going. Round two here, my guard drops, right?",choice:[
    {t:"Pull up a chair and watch the tape too",fx:G2=>{add(G2,"rin","bond",2);add(G2,"ploy","bond",2);},then:[{n:"rin",f:"happy",l:"casual",t:"Three watch better than two. Statistically... I made that statistic up just now."}]},
    {t:"Close the door quietly and leave them to talk",fx:G2=>{add(G2,"rin","bond",1);add(G2,"ploy","bond",1);},then:[{n:"nar",t:"The two of them keep laughing behind the door until late."}]}]}]},
- {id:"duo_fah_kati",g:["fah","kati"],bg:"night",s:(G,D)=>[
+ {id:"duo_fah_kati",g:["fah","kati"],bg:"gas_station",s:(G,D)=>[
   {n:"fah",f:"happy",l:"casual",t:"Kati! Race you to the corner shop. Loser buys ice cream!"},
   {n:"kati",f:"happy",l:"casual",t:"You're on! Manager, you're the referee!"},
   {n:"nar",t:"They take off together. Fah passes her on the last corner, but Kati leaps and slaps the shop door half a step ahead."},
@@ -3749,7 +3749,7 @@ function rgClipSteps(G){const A=rgLine("alicia");return [
  {fx:G2=>{G2.region.alClip=3;rgMeet(G2,"alicia",2);}}];}
 
 /* Baibua: soft voice, no step back — a Naka crew wants a "poor little camp" sob clip from one of ours */
-RG_TRIPX.nan={bg:"rg_north",steps:G=>{const B=rgLine("baibua"),t=rgTopGirl(G),k=rgInT(G,"kati")?"kati":(t&&t.id)||null,who=k?G.F[k].name:"a kid from a small camp";return [
+RG_TRIPX.nan={bg:"fair",steps:G=>{const B=rgLine("baibua"),t=rgTopGirl(G),k=rgInT(G,"kati")?"kati":(t&&t.id)||null,who=k?G.F[k].name:"a kid from a small camp";return [
  {n:"nar",t:`Before heading back to the hotel, there's a green-and-gold Naka Energy Drink booth outside the Nan ring. A crewman with a camera heads straight for ${who}`},
  {n:"npc",who:"Naka crew",t:"Hi there! Quick interview about a poor little camp fighting up from nothing? Could you cry a little? Clips like that get great views."},
  ...(k?[{n:k,f:"surprised",l:"casual",t:k==="kati"?"Huh… I didn't…":"…Huh?"}]:[]),
@@ -4070,7 +4070,7 @@ rgdRegister(c,{
     C("\"Take a photo in the same pose as Grandpa and Dad?\"",4,[N("Kati and Baibua put their arms around each other in front of the shrine, in the same pose as the old photo. Kati grins; Baibua smiles shyly but doesn't hide from the lens."),B("happy","I'll send this photo to Dad… I'm not hiding from the camera anymore.")]),
     C("\"Two Tha Sao lines in one camp\"",4,[K("happy","Baibua and I are officially line sisters now!"),B("flustered","…Yes. Officially line sisters.")])]},
    B("happy","Dad and Grandpa Chai never saw each other again after they split… but today their grandchildren are in the same camp.")]},
-  {bg:"night_north",steps:G=>[N("A big fight at the Chiang Mai stadium. Baibua wears pink shorts embroidered at the hem with two small names: 'Bua Tha Sao' and 'Sirichai'."),
+  {bg:"rg_north",steps:G=>[N("A big fight at the Chiang Mai stadium. Baibua wears pink shorts embroidered at the hem with two small names: 'Bua Tha Sao' and 'Sirichai'."),
    N("In the front row sit her father, her mother and her Tai Lue grandmother. Her mother wears a new gold necklace."),
    N("Round three: Baibua lands her blooming-lotus elbow straight through her opponent's guard. No hesitation, no apology. The opponent drops; the referee counts."),
    B("happy","(raising her hand in victory, then turning to her corner) …Thank you!"),
@@ -4454,7 +4454,7 @@ rgdRegister(c,{
     C("Put your hand on the fence and shake it hard to show her",4,[N("The fence doesn't budge at all. Chaba looks at the fence, at your hand, then at the screwdriver in her own."),S("sad","…Not broken."),S("flustered","It isn't broken and I'm still scared… so scared I fix good things.")]),
     C("\"How about trying a day of not fixing anything?\"",4,[S("sad","…No fixing, then what do I do?"),N("You take her to sit under the mango tree. The screwdriver lies in her lap; she grips it all afternoon."),N("At five in the evening, Chaba puts the screwdriver on the ground herself, without anyone telling her to.")])]},
    S("happy",rgdYL(G,c,"…This fence. I won't fix it again until it really breaks. Promise.","…This fence. I won't fix it again. I'll try."))]},
-  {bg:"night_south",steps:G=>[N("After the hardest five-round fight of the year, Chaba sits in the locker room, hand wraps still on, head against the wall."),
+  {bg:"backstage",steps:G=>[N("After the hardest five-round fight of the year, Chaba sits in the locker room, hand wraps still on, head against the wall."),
    N("Officials, the MC, reporters — everyone asks the same thing: 'Tired?' Chaba answers 'no' every time."),
    N("When everyone's gone and only you remain, Chaba still says nothing."),
    {n:"nar",t:"What do you do?",choice:[
@@ -4540,7 +4540,7 @@ rgdRegister(c,{
    {n:"nar",t:"What do you do?",choice:[C("Jump in and swim with her",4,[N("You both float on your backs beside the boat, looking at the sky. Chaba holds your hand the whole time."),S("happy","…Good.")]),C("Stay on the boat and hold the sail line steady",4,[S("happy","…Steady hands, steady sail. I can swim far."),N("Chaba swims three laps around the boat, turning each time to check you're still there.")])]}]]],
  cards:{
   rgd_cb_n:{r:"N",t:"The Fence That Doesn't Wobble",hint:"Read Chaba's first chapter",bg:"camp_day",need:G=>!!G.seen.rgd_chaba_ms_0,steps:[N("The fence behind the camp has a small note taped to it in Chaba's writing: 'Don't fix. Not until it really breaks.'"),S("flustered","…Mali already took a photo and sent it to the whole camp.")]},
-  rgd_cb_r1:{r:"R",t:"Tired",hint:"Chaba says \"tired\" for the first time",bg:"night_south",need:G=>!!G.seen.rgd_chaba_ms_1,steps:[N("The locker room after the fight. Chaba asleep against your shoulder, her right hand wrap only half undone."),S("flustered","…No photos.")]},
+  rgd_cb_r1:{r:"R",t:"Tired",hint:"Chaba says \"tired\" for the first time",bg:"backstage",need:G=>!!G.seen.rgd_chaba_ms_1,steps:[N("The locker room after the fight. Chaba asleep against your shoulder, her right hand wrap only half undone."),S("flustered","…No photos.")]},
   rgd_cb_r2:{r:"R",t:"A Cat Named Som",hint:"Chaba adopts the stray cat",bg:"camp",need:G=>!!G.seen.rgd_chaba_ms_2,steps:[N("A calico cat with a slight limp in her back leg sleeps on Chaba's lap on the dorm balcony. She hasn't moved for an hour."),S("happy","…Som's asleep. Don't wake her.")]},
   rgd_cb_sr:{r:"SR",t:"Thirty Steps",hint:"Chaba's brother walks to watch her fight",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_3,steps:[N("The walkway from the stadium door to the front row. Chaba's brother walks on crutches; at step thirty he turns and gives his sister in the ring a thumbs-up."),BR("Thirty steps! I counted them myself!"),S("happy","…I counted too.")]},
   rgd_cb_ssr:{r:"SSR",t:"Chaba Fights for Chaba",hint:"Chaba's last chapter",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_6,steps:[N("The final bell. Chaba raises her hand and looks up at the stadium roof, smiling wider than anyone has ever seen. Her brother leans on his crutches against the red corner ropes."),S("happy","…This time, I fought for me."),BR("See! My sister can smile!")]}}});}
@@ -6961,7 +6961,7 @@ const EPIC={};
 /* ================= ภาคเหนือ · ใบบัว · เงาจินหลง ================= */
 EPIC.north={title:"Jin Long's Shadow",cid:"baibua",land:2,inviteBg:"home_baibua",
  eps:[
-  {id:"n1",dest:"chiangrai",name:"The floating gambling den on the Mekong",bg:"night_north",ring:"bg_ring_chiangrai.webp",clue:"The gambling boat's ledger",
+  {id:"n1",dest:"chiangrai",name:"The floating gambling den on the Mekong",bg:"river_night",ring:"bg_ring_chiangrai.webp",clue:"The gambling boat's ledger",
    ally:{role:"mgr",nm:"Uncle Kham, Mekong ferryman",sk:4,tr:"steady"},
    foes:[{qk:"ep_n1",t:"This ring belongs to the boss. Outsiders don't get in, unless they want to be the punching bag"},{qk:"ep_n2",t:"You stepped onto the wrong boat, Chiang Mai camp"}],
    between:["The crowd on the boat goes silent. The other man running the den throws off his leather jacket"],
@@ -7079,7 +7079,7 @@ EPIC.isan={title:"Korat Blood",cid:"tabtim",land:2,inviteBg:"camp_phimai",
     epC("isan","happy","Tabtim will send a photo of the contract to her little brother. This clause… it's exactly what Nil signed"),
     epN("First clue: the Naka League kids' contract. Clause 14.3 is the same as the contract Nil signed")],
    lose:()=>[epN("The camp pulls back for now. The kids keep kicking pads until dark")]},
-  {id:"i2",dest:"khonkaen",name:"The university ring in Khon Kaen",bg:"night_isan",ring:"bg_ring_khonkaen.webp",clue:"The medical report",
+  {id:"i2",dest:"khonkaen",name:"The university ring in Khon Kaen",bg:"hall",ring:"bg_ring_khonkaen.webp",clue:"The medical report",
    ally:{role:"mgr",nm:"Dr. Praew, a Khon Kaen medical student",sk:4,tr:"steady"},
    foes:[{qk:"ep_i2",t:"Five kilos in three days. Every Naka fighter can do it. If you can't, you're no fighter"},{qk:"ep_i3",t:"That kid fell because she had no heart, not because of me"}],
    between:["The Naka coach throws a towel on the floor and shouts for his hired fighter to get in the ring"],
