@@ -50010,7 +50010,6 @@
  "\" alt=\"\"><span>AUTO จัดให้แล้ว · ": "\" alt=\"\"><span>AUTO took care of it · ",
  "เลือด +": "HP +",
  "แรง +": "stamina +",
-<<<<<<< HEAD
  "ตรงนี้คือ<b>เงินสด</b> หมดเมื่อไหร่ค่ายปิด! ส่วน<b>ชื่อเสียง</b>อยู่ใต้ภาพค่าย เป้าแรก: ติด<b>ท็อป 4 รอบตำบล</b>ภายในสัปดาห์ 20": "This is your <b>cash</b>. If it runs out, the camp closes! Your <b>fame</b> is under the camp picture. First goal: reach the <b>sub-district top 4</b> by week 20.",
  "<button class=\"hrep\" data-act=\"repgraph\"><span class=\"hlv-t\"><small>ชื่อเสียง <i class=\"num\">": "<button class=\"hrep\" data-act=\"repgraph\"><span class=\"hlv-t\"><small>Fame <i class=\"num\">",
  " ถึงขั้นต่อไป": " to next step",
@@ -50028,9 +50027,7 @@
  "ชุดสะสมไม่นับของซื้อและของเทศกาล": "Sets don't count bought or festival items",
  "\n  <p class=\"meta\">ดาว ★ ยิ่งมาก ยิ่งได้ยาก · ชิ้นที่มี 🔒 ได้จากผลงานเท่านั้น · ชิ้นที่มีป้ายราคา ซื้อจากร้านได้</p>\n  ": "\n  <p class=\"meta\">More ★ = harder to get · 🔒 pieces are earned through achievements only · priced pieces are sold in the shop</p>\n  ",
  "<p class=\"meta\">ชุดสะสมไม่นับของซื้อและของเทศกาล</p>": "<p class=\"meta\">Sets don't count bought or festival items</p>",
- " แบบ</span></h3>\n  <div class=\"dwrap\"><div class=\"dtop\"><div class=\"dprev\"><canvas class=\"campcv\" width=\"640\" height=\"360\" data-camp=\"1\" aria-label=\"ตัวอย่างค่ายหลังตกแต่ง\"></canvas></div><div class=\"dchips\">": " styles</span></h3>\n  <div class=\"dwrap\"><div class=\"dtop\"><div class=\"dprev\"><canvas class=\"campcv\" width=\"640\" height=\"360\" data-camp=\"1\" aria-label=\"Camp preview with decorations\"></canvas></div><div class=\"dchips\">"
-}
-=======
+ " แบบ</span></h3>\n  <div class=\"dwrap\"><div class=\"dtop\"><div class=\"dprev\"><canvas class=\"campcv\" width=\"640\" height=\"360\" data-camp=\"1\" aria-label=\"ตัวอย่างค่ายหลังตกแต่ง\"></canvas></div><div class=\"dchips\">": " styles</span></h3>\n  <div class=\"dwrap\"><div class=\"dtop\"><div class=\"dprev\"><canvas class=\"campcv\" width=\"640\" height=\"360\" data-camp=\"1\" aria-label=\"Camp preview with decorations\"></canvas></div><div class=\"dchips\">",
  "หมอนทอง": "Monthong",
  "หมอนทอง ลูกสาวเจ้าของสวนลับแล": "Monthong, the Laplae orchard owner's daughter",
  "คนคุมสวนสองคนขอยอมแพ้ ส่งกระเป๋าเอกสารคืนให้หมอนทองเอง": "The two orchard guards give up and hand the document bag back to Monthong themselves",
@@ -50039,4 +50036,3 @@
  "แชมป์เข้าค่าย": "Champions join",
  "ได้ถ้วยของเธอ จบเรื่องของเธอ และสนิทกันพอ เธอจะมาขอเข้าค่ายเอง": "Win her cup, finish her story and get close enough, and she will ask to join your camp herself"
 }
->>>>>>> 2d4949f (v1.91.550 regional: the story map says when a champion really asks to join (her cup, her own story, close enough) and shows it before the Naka night; the Laplae orchard owner's daughter is now Monthong (Nan's champion is already Namphueng); EN JA ZH)
