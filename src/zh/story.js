@@ -56,24 +56,15 @@ const HON_COACH=[N=>`好好记住今晚吧，${N} 这场胜利已经写进诗里
  (N,n)=>`我们拳馆荣誉角的东西，现在有 ${n} 件了，猜师傅一定笑得合不拢嘴`,
  N=>`今晚尽情庆祝，明天早上五点照旧啊，${N}`,
  N=>`我训练了一辈子选手，这样的夜晚从来没习惯过……好样的，${N}`];
-const RG_BELT_MC={chiangrai:"清莱的乡亲们！这条腰带去诗里猜拳馆咯～掌声大一点！",nan:"来来来！难府的乡亲们！龙舟要赢，泰拳也要赢，这才像话！",
- uttaradit:"乡亲们！断剑披耶披猜的故乡向你敬礼！这份斗志，他老人家看了一定高兴！",lampang:"来，乡亲们！南邦的马车已经准备好游街了！新冠军直接上车吧！",
- udon:"乌隆的乡亲们！红莲海都为新冠军开花了！今晚开心极了！",khonkaen:"孔敬的乡亲们！连普威昂的恐龙都要抬头看，新冠军的拳重得像恐龙脚，太厉害啦！",
- buriram:"武里南的嗓门可是伊森第一！乡亲们，把声音送给新冠军！",ubon:"入夏节的烛光照亮了新冠军的路，乌汶的乡亲们！今晚真的好美啊！",
- lopburi:"冠军啊，小心腰带别被猴子抢走了！华富里向你道贺！",suphan:"素攀武里要送上比乡村歌还响亮的掌声！",
- phetchaburi:"佛丕的绿豆糕，已经在拳台后面等着冠军了！",chanthaburi:"再多的山竹，也比不上今晚胜利的甜。尖竹汶向你道贺！",
- chumphon:"春蓬人大声说一句，太带劲了！这条腰带有新主人了！",surat:"素叻他尼的我们，送冠军一整车敦萨的牡蛎！打得太精彩了！",
- nakhonsi:"洛坤直说了，这位冠军是真货，不是皮影戏！",songkhla:"沙米拉的美人鱼都在挥手！宋卡的我们，恭喜新冠军！"};
-const RG_MC_F={chiangrai:1};
-const RG_MC_REG={chiangrai:"north",nan:"north",uttaradit:"north",lampang:"north",udon:"isan",khonkaen:"isan",buriram:"isan",ubon:"isan",lopburi:"central",suphan:"central",phetchaburi:"central",chanthaburi:"central",chumphon:"south",surat:"south",nakhonsi:"south",songkhla:"south"}; /* v1.91.160: each region its own local MC portrait */ /* Man: เจ้า is a woman's particle, so the Chiang Rai MC is a woman */
-function honorSteps(G,h){const f=G.F[h.id],N=f.name,label=honorLabel(h.kind,h.venue),ranked=h.kind==="local"||h.kind==="district",def=h.kind==="defense";
+/* v1.91.544 (Man: "accents and the way the belt is handed over must differ — they are different provinces"): province belts have their own ceremonies in src/rgd_cere.js */
+function honorSteps(G,h){if(h.kind==="rgbelt"&&typeof rcSteps==="function"){const S=rcSteps(G,h);if(S)return S;}
+  const f=G.F[h.id],N=f.name,label=honorLabel(h.kind,h.venue),ranked=h.kind==="local"||h.kind==="district",def=h.kind==="defense";
   let seed=0;for(const c of String(h.key||h.id+h.week))seed=(seed*31+c.charCodeAt(0))>>>0;const pick=(a,k)=>a[(seed+(k||0)*7)%a.length];
   const V=h.venue&&typeof STADIUMS!=="undefined"&&STADIUMS[h.venue]?STADIUMS[h.venue].name:(typeof STADIUMS!=="undefined"&&STADIUMS.tha?STADIUMS.tha.name:"塔佩体育馆");
   const k=(G.honors||[]).filter(x=>x.kind==="defense"&&x.id===h.id&&x.div===h.div&&(x.venue||null)===(h.venue||null)).length;
   const grp=ranked?"ranked":def?"defense":"title",R=h.kind==="local"?"区赛":"县赛";
   const S=[{n:"nar",t:ranked?`全赛程积分：${R}总结下来，${N} 登上第一名，裁判把她叫回拳台中央`:`终场钟响，裁判举起手臂：${N} 站在拳台中央，欢呼声盖过了一切`},
     {n:"npc",who:"解说员",img:"caster_shout",t:pick(HON_CALL[grp])(N,label,h.div,k,V,R)}];
-  if(h.kind==="rgbelt"&&RG_BELT_MC[h.venue])S.push({n:"npc",who:RG_MC_F[h.venue]?"当地女主持人":"当地主持人",img:RG_MC_F[h.venue]?"mc_north_f_hype":"mc_"+(RG_MC_REG[h.venue]||"central")+"_hype",t:RG_BELT_MC[h.venue]});
   S.push({n:"nar",t:pick(HON_FX[ranked?"ranked":"title"],1)},{n:"nar",t:(ranked||h.kind==="province"||h.kind==="dm"?HON_GIVE.cup:HON_GIVE.belt)(N)});
   const L=HON_SAY[h.id]||HON_SAY._;S.push({n:h.id,f:"happy",l:"fight",t:pick(ranked?L.rank:def?L.def:L.first,2)});
   const fan=HON_GIRLS.filter(id=>id!==h.id&&G.F[id]&&G.F[id].camp==="player"&&(G.F[id].bond||0)>=40).sort((a,b)=>(G.F[b].bond||0)-(G.F[a].bond||0))[0];

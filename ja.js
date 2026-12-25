@@ -3152,24 +3152,15 @@ const HON_COACH=[N=>`今夜のことを忘れるなよ、${N}。この勝利は�
  (N,n)=>`うちのジムの栄誉コーナーの品も、これで${n}個になった。チャイじいさんもきっと笑いが止まらんだろう`,
  N=>`今夜は思いきり祝え。明日の朝はいつも通り5時だぞ、${N}`,
  N=>`ワシは一生ボクサーを鍛えてきたが、こういう夜にはいつまでたっても慣れん…よくやったな、${N}`];
-const RG_BELT_MC={chiangrai:"チェンライの皆さんよ！このベルトはシリチャイジムに行ったよ～。大きな拍手を頼むよ！",nan:"さあさあ！ナーンの皆さんよ！ボートレースも勝たなきゃ、ムエタイも勝たなきゃ、そういうもんだよ！",
- uttaradit:"皆さんよ！折れ刀のプラヤー・ピチャイの町から敬礼だよ！この闘志、ご本人が見たら大喜びだね！",lampang:"さあ皆さんよ！ランパーンの馬車がもう町を練り歩く準備できてるよ！新チャンピオンはそのまま馬車に乗っちゃって！",
- udon:"ウドンの皆さんよ！赤い蓮の海が新チャンピオンを迎えて咲いたよ！今夜は最高に楽しいよ！",khonkaen:"コーンケンの皆さんよ！プーウィアンの恐竜も見上げるほどだよ。新チャンピオンのパンチは恐竜の足みたいに重い、すごいよ！",
- buriram:"ブリーラムはイサーンで一番声がでかいんだよ！新チャンピオンに声を送ってよ、皆さん！",ubon:"入安居のロウソクの光が新チャンピオンの道を照らしたよ、ウボンの皆さん！今夜は本当に美しいね！",
- lopburi:"チャンピオン、猿にベルトを取られないよう気をつけてくださいね！ロッブリーからお祝い申し上げます！",suphan:"スパンブリーは、ルークトゥンの歌より大きな拍手を送りますよ！",
- phetchaburi:"ペッブリーのカノムモーケーンが、リングの裏でチャンピオンを待ってますよ！",chanthaburi:"マンゴスチンが何個あっても、今夜の勝利の甘さにはかないません。チャンタブリーからお祝い申し上げます！",
- chumphon:"チュムポーンの皆で大声で言うよ、最高にうまい！このベルトに新しい持ち主ができたよ！",surat:"スラーターニーのわしらから、ドンサックの牡蠣をトラック一台分チャンピオンに贈るよ！最高の試合だったよ！",
- nakhonsi:"ナコーンシータンマラートからはっきり言うよ、このチャンピオンは本物だ、影絵芝居じゃないよ！",songkhla:"サミラの人魚も手を振ってくれたよ！ソンクラーのわしらから、新チャンピオンにおめでとう！"};
-const RG_MC_F={chiangrai:1};
-const RG_MC_REG={chiangrai:"north",nan:"north",uttaradit:"north",lampang:"north",udon:"isan",khonkaen:"isan",buriram:"isan",ubon:"isan",lopburi:"central",suphan:"central",phetchaburi:"central",chanthaburi:"central",chumphon:"south",surat:"south",nakhonsi:"south",songkhla:"south"}; /* v1.91.160: each region its own local MC portrait */ /* Man: เจ้า is a woman's particle, so the Chiang Rai MC is a woman */
-function honorSteps(G,h){const f=G.F[h.id],N=f.name,label=honorLabel(h.kind,h.venue),ranked=h.kind==="local"||h.kind==="district",def=h.kind==="defense";
+/* v1.91.544 (Man: "accents and the way the belt is handed over must differ — they are different provinces"): province belts have their own ceremonies in src/rgd_cere.js */
+function honorSteps(G,h){if(h.kind==="rgbelt"&&typeof rcSteps==="function"){const S=rcSteps(G,h);if(S)return S;}
+  const f=G.F[h.id],N=f.name,label=honorLabel(h.kind,h.venue),ranked=h.kind==="local"||h.kind==="district",def=h.kind==="defense";
   let seed=0;for(const c of String(h.key||h.id+h.week))seed=(seed*31+c.charCodeAt(0))>>>0;const pick=(a,k)=>a[(seed+(k||0)*7)%a.length];
   const V=h.venue&&typeof STADIUMS!=="undefined"&&STADIUMS[h.venue]?STADIUMS[h.venue].name:(typeof STADIUMS!=="undefined"&&STADIUMS.tha?STADIUMS.tha.name:"ターペー・スタジアム");
   const k=(G.honors||[]).filter(x=>x.kind==="defense"&&x.id===h.id&&x.div===h.div&&(x.venue||null)===(h.venue||null)).length;
   const grp=ranked?"ranked":def?"defense":"title",R=h.kind==="local"?"地区大会":"郡大会";
   const S=[{n:"nar",t:ranked?`ラウンド通算ポイント、${R}の結果、${N}が1位。レフェリーが彼女をリング中央に呼び戻す`:`終了のゴング。レフェリーが${N}の腕を掲げ、リング中央へ。歓声がすべてをかき消した`},
     {n:"npc",who:"実況",img:"caster_shout",t:pick(HON_CALL[grp])(N,label,h.div,k,V,R)}];
-  if(h.kind==="rgbelt"&&RG_BELT_MC[h.venue])S.push({n:"npc",who:RG_MC_F[h.venue]?"地元の女性司会者":"地元の司会者",img:RG_MC_F[h.venue]?"mc_north_f_hype":"mc_"+(RG_MC_REG[h.venue]||"central")+"_hype",t:RG_BELT_MC[h.venue]});
   S.push({n:"nar",t:pick(HON_FX[ranked?"ranked":"title"],1)},{n:"nar",t:(ranked||h.kind==="province"||h.kind==="dm"?HON_GIVE.cup:HON_GIVE.belt)(N)});
   const L=HON_SAY[h.id]||HON_SAY._;S.push({n:h.id,f:"happy",l:"fight",t:pick(ranked?L.rank:def?L.def:L.first,2)});
   const fan=HON_GIRLS.filter(id=>id!==h.id&&G.F[id]&&G.F[id].camp==="player"&&(G.F[id].bond||0)>=40).sort((a,b)=>(G.F[b].bond||0)-(G.F[a].bond||0))[0];
@@ -9581,7 +9572,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.544";
+const VERSION="1.91.545";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10842,7 +10833,7 @@ function fanWallHTML(){const W=typeof FANS!=="undefined"&&FANS&&Array.isArray(FA
 function peopleHTML(){const rgP=typeof REGION!=="undefined"&&REGION.peopleIds&&G.region?(REGION.bondSync(G),REGION.peopleIds(G)):[];const xlP=typeof XL_IDS!=="undefined"?XL_IDS.filter(id=>xlOn(G,id)).map(id=>G.F[id]):[];const met=[...CANON_IDS.map(id=>G.F[id]).filter(f=>f&&f.met),...rgP.map(id=>G.F[id]).filter(Boolean),...xlP];const xl=f=>typeof xlIs==="function"&&xlIs(f.id),rgc=f=>!CANON_IDS.includes(f.id)&&!xl(f),out=f=>rgc(f)&&f.camp!=="player"; /* v1.91.122: Baiyok and Pailin join the list once they open up */ /* v1.91.30 (Man): regional champions you know and can chat with are in the Characters tab — at her own camp until she moves in */
   const hg=typeof featOn!=="function"||featOn("hang");
   return `<div class="card-h">${hg?`<p class="meta">一緒に過ごせるのは週に1人 · 仲良くなると、ときどき向こうからチャットが来る</p>`:""}${typeof featOn!=="function"||featOn("cards")?`<button class="btn sm gold albbtn" data-act="album">🃏 カードアルバム ${Object.keys(G.cards||{}).length}/${Object.keys(CARDS).filter(k=>!CARDS[k].xl||xlShow(G,CARDS[k].c)).length}${Object.entries(G.cards||{}).some(([k,c])=>cardFresh(k,c)||cardCanUp(k,c))?'<i class="ndot"></i>':""}${typeof featTag==="function"?featTag("cards"):""}</button>`:""}${!hg?"":G.freeUsed?"<span class=\"pill\">自由時間：使用済み</span>":"<span class=\"pill gold\">自由時間：残り1</span>"}</div>
-   <div class="plist">${met.map(f=>`<section class="px pcard"><button class="pthumb" data-act="fighter" data-id="${f.id}" data-v="${G.newLook&&G.newLook[f.id]&&f.camp==="player"&&f.canon&&KIT_MASK[f.id]?"look":"rel"}" aria-label="プロフィールを見る：${esc(f.name)}"><img src="${pCardSrc(f)}" alt="" loading="lazy">${G.newLook&&G.newLook[f.id]?"<i class=\"tdot2 nlk\" aria-label=\"新しい服あり\"></i>":""}</button>
+   <div class="plist">${met.map(f=>`<section class="px pcard"><button class="pthumb" data-act="fighter" data-id="${f.id}" data-v="${G.newLook&&G.newLook[f.id]&&f.camp==="player"&&f.canon&&KIT_MASK[f.id]?"look":"rel"}" aria-label="プロフィールを見る：${esc(f.name)}"><img src="${pCardSrc(f)}" alt="" loading="lazy">${G.newLook&&G.newLook[f.id]?"<i class=\"tdot2 nlk\" aria-label=\"新しい服あり\"></i>":""}${typeof rsBadge==="function"?rsBadge(G,f.id):""}</button>
      <div class="pbody"><div class="pnm"><b class="nm">${esc(f.name)}</b><span class="meta">${xl(f)?xlCamp(G,f):f.camp==="player"?(G&&G.casual&&G.casual.camp||"シリチャイジム"):out(f)?esc(REGION.campOf(f.id)):f.camp==="rival"&&!f.indie?"黄金虎":"フリー"}${relTag(G,f)}</span></div>${hearts(f.bond,f)}${joinMeterHTML(f)}
       <div class="pbtns">${typeof featOn==="function"&&!featOn("hang")?"":`<button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"彼女の地方に行くと会える":isAway(G,f.id)?"不在":"一緒に過ごす"}</button>`}${typeof featOn!=="function"||featOn("gift")?`<button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"渡した":"プレゼント"}</span>${typeof featTag==="function"?featTag("gift"):""}</button>`:""}<button class="btn sm chatb" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"新着チャット":isAway(G,f.id)?"返事がない":canChatLov(f)||canChatTell(f)?"チャット":(f.bond||0)<CHAT_BOND?"まだ親しくない":"メッセージなし"}</span>${nw?'<i class="dot"></i><span class="twk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">別れる</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">別れる</button>`:""}</div></div></section>`).join("")}</div>`;}
 function hangHTML(id){const f=G.F[id],hlv=heartLv(f).lv;const pref=k=>f.know["act_"+k]==="like"?"<i class=\"likeb\">好き</i>":f.know["act_"+k]==="dislike"?"<i class=\"disb\">苦手</i>":"";
@@ -10887,7 +10878,7 @@ function trophyRoomHTML(){const it=trophyItems(),UA=UI.hallAll||{};
       ${L.length>8?`<button class="btn sm ghost" data-act="hallall" data-v="${lv.k}">${all?"たたむ":`すべて見る（${L.length})`}</button>`:""}</div>`;};
   const certs=it.map((x,i)=>[x,i]).filter(([x])=>x.lv==="cert");
   const certLeft=Object.entries(CAMP_AWARDS).filter(([id])=>!(G.campAwards||[]).some(a=>a.id===id));
-  return `<div class="troom">${HALL_LV.map(shelf).join("")}
+  return `<div class="troom">${typeof rsShelf==="function"?rsShelf(G):""}${HALL_LV.map(shelf).join("")}
     <div class="tshelf cert"><span class="tlbl">ジムの表彰状 <b>${certs.length}</b></span><div class="trow">${certs.length?certs.map(([x,i])=>`<button class="tit cert" data-act="trophy" data-v="${i}" aria-label="${esc(x.title)}">${trophySVG("cert",x.pal)}</button>`).join(""):["cert","cert"].map(k=>`<span class="tit ghost ${k}">${trophySVG(k,{},true)}</span>`).join("")}</div></div>
     <p class="meta">ベルトやトロフィーをタップすると、どの試合で取ったか見られる</p>
     ${certLeft.length?`<details class="tnext"><summary>まだもらっていない表彰状（${certLeft.length})</summary>${certLeft.map(([id,A])=>`<div class="kv-row"><span>📜 ${A.name}</span><span class="meta">${A.hint}</span></div>`).join("")}</details>`:""}
@@ -11091,7 +11082,7 @@ function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
   let t=UI.ptab;if(!tabs.some(x=>x[0]===t))t="over";
   /* v1.91.517 (Man: "these pages are so cluttered"): the head is face, name, level, the record as one bar and two tags; age, camp, rating and purse moved into a fold on the history tab */
   const bt=G.belt&&Object.values(G.belt).some(x=>x.id===f.id)?"ターペー・スタジアム王者":(()=>{const v=Object.entries(G.venueBelts||{}).find(([v,ds])=>Object.values(ds).some(b=>b.id===f.id));return v?`チャンピオン${STADIUMS[v[0]].name}`:"";})();
-  const head=`<div class="fp-head">${t==="look"?lookFace(f):pFace(f)}<div><h2>${esc(f.full)}</h2>${xpBar(f)}${recBarHTML(f)}<div class="fp-tags">${styleBadge(f,true)}${tierChip(f,1)}${bt?`<span class="beltb">🏆 ${bt}</span>`:""}${mine&&typeof pspChip==="function"?pspChip(f):""}</div></div></div>
+  const head=`<div class="fp-head">${t==="look"?lookFace(f):pFace(f)}<div><h2>${esc(f.full)}</h2>${xpBar(f)}${recBarHTML(f)}<div class="fp-tags">${styleBadge(f,true)}${tierChip(f,1)}${bt?`<span class="beltb">🏆 ${bt}</span>`:""}${mine&&typeof pspChip==="function"?pspChip(f):""}${typeof rsChip==="function"?rsChip(G,f.id):""}</div></div></div>
    <div class="seg ptabs">${tabs.map(([k,n])=>`<button data-act="ptab" data-v="${k}" aria-pressed="${t===k}">${n}${k==="skill"&&(skReady(f)||f.camp==="player"&&G.ramNew&&Object.keys(G.ramNew).length)||k==="look"&&G.newLook&&G.newLook[f.id]?'<i class="tdot2"></i>':""}</button>`).join("")}</div>`;
   let body="";
   if(t==="look")body=XL_LOOK.includes(f.id)?xlLookTabHTML(f):lookTabHTML(f); /* v1.91.357 (Man): outfit tab redesign */
@@ -11658,7 +11649,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="album"){const byC={},AF=UI.albF||"all",inSet=id=>{const C=CARDS[id];return AF==="all"||(AF==="loy"?!!C.lg:AF==="xmas"?!!C.xg:!C.lg&&!C.xg);};for(const id in CARDS)if(cardOpen(G,id)&&inSet(id))(byC[CARDS[id].c]=byC[CARDS[id].c]||[]).push(id);const own=G.cards||{};
     body=`<h2>カードアルバム</h2><p class="meta albtop"><span class="goldt">✦ ${G.dust||0}</span> 星のかけら · 収集 ${Object.keys(own).filter(k=>CARDS[k]).length}/${Object.keys(CARDS).filter(k=>cardOpen(G,k)&&(!CARDS[k].rg||G.region)&&(!CARDS[k].xl||xlShow(G,CARDS[k].c))).length}枚 · カードをタップで詳細</p>
      ${albBoxesHTML()}
-     ${[...CANON_IDS,...(G.region?CHAMP_IDS:[]),...(typeof XL_IDS!=="undefined"?XL_IDS.filter(c=>xlShow(G,c)):[])].concat(["coach","tani"]).filter(c=>(G.F[c]||c==="coach"||c==="tani")&&byC[c]&&(UI.albAll||byC[c].some(id=>own[id]))).map(c=>`<h4 class="albh">${esc(cardWho(c))} <small>${byC[c].filter(id=>own[id]).length}/${byC[c].length}</small></h4><div class="albg">${byC[c].filter(id=>UI.albAll||own[id]).map(id=>{const C=CARDS[id],o=own[id],R=CARD_R[C.r];
+     ${[...CANON_IDS,...(G.region?CHAMP_IDS:[]),...(typeof XL_IDS!=="undefined"?XL_IDS.filter(c=>xlShow(G,c)):[])].concat(["coach","tani"]).filter(c=>(G.F[c]||c==="coach"||c==="tani")&&byC[c]&&(UI.albAll||byC[c].some(id=>own[id]))).map(c=>`<h4 class="albh">${esc(cardWho(c))}${typeof rsAlb==="function"?rsAlb(G,c):""} <small>${byC[c].filter(id=>own[id]).length}/${byC[c].length}</small></h4><div class="albg">${byC[c].filter(id=>UI.albAll||own[id]).map(id=>{const C=CARDS[id],o=own[id],R=CARD_R[C.r];
        return o?`<button class="ccard pxc" data-rarity="${C.r}" style="--rc:${R.c}" data-act="cardinfo" data-v="${id}" title="${esc(C.t)}">${!o.seen?'<i class="ndot"></i>':cardFresh(id,o)?"<i class=\"cnew\">✦新</i>":""}${o.spare?`<i class="cdup">${cardCanUp(id,o)?"⬆ ":""}×${o.spare}</i>`:""}${cardArtHTML(C,true)}<i class="rr">${C.r}${(o.lv||1)>1?`<u>${o.lv}</u>`:""}</i>${typeof scHolder==="function"&&scOn()&&scHolder(G,id)?`<i class="ceq">${esc(scHolder(G,id).name)}</i>`:""}<span class="tstar">${"★".repeat(R.s)}</span><b>${esc(C.t)}</b></button>`
          :`<button class="ccard pxc lock" data-rarity="${C.r}" style="--rc:#77747d" data-act="cardinfo" data-v="${id}" aria-label="未入手のカード">${cardArtHTML(C,true)}<i class="rr">${C.r}</i><span class="tstar">${"★".repeat(R.s)}</span><b>???</b></button>`;}).join("")}</div>`).join("")}<div class="center"><button class="btn sm" data-act="albtog">${UI.albAll?"未入手のカードを隠す":"未入手のカードを表示（ヒントを見る）"}</button></div>`;}
   if(m.type==="cardnew"&&G.casual){G.cardPend=[];UI.modal=null;return "";}
@@ -11728,7 +11719,7 @@ function bgGuess(steps){let T="";for(const s of (steps||[]).slice(0,3)){if(!s||t
 /* v1.91.327 (Man): Baiyok's "happy" in fight kit is her calm face; every other line or so she breaks into the wide grin instead */
 const ybGrin=(n,f,t,look)=>{/* v1.91.327: wide grin dropped (Man) */if(1||n!=="prod_B"||f!=="happy"||look==="casual"||look==="train"||look==="xmas")return f;let h=0;for(const c of String(t||""))h=(h*31+c.charCodeAt(0))|0;return (h&1)?"grin":f;};
 function playScene(steps,done,opts={}){if(!opts.bg){const g=bgGuess(steps);if(g)opts={...opts,bg:g};}WARM_NEED=[];const noThai=sceneNoThai(steps,opts.look||"fight");THAI_HOLD=noThai;try{warmSteps(steps,opts.look||"fight");if(opts.bg&&BGIMG[opts.bg])warm(ASSET+BGIMG[opts.bg]);}finally{}const need=[...new Set(WARM_NEED)];WARM_NEED=null;
-  THAI_HOLD=false;const S=UI.scene={steps:[...steps],i:0,done,mlook:opts.mlook||null,bg:opts.bg||"night",look:opts.look||"fight",cur:null,cast:[],coachOK:!!opts.coachOK,award:opts.award||null,parade:!!opts.parade,fig:opts.fig||null,noThai};
+  THAI_HOLD=false;const S=UI.scene={steps:[...steps],i:0,done,mlook:opts.mlook||null,bg:opts.bg||"night",look:opts.look||"fight",cur:null,cast:[],coachOK:!!opts.coachOK,award:opts.award||null,parade:!!opts.parade,fig:opts.fig||null,awLate:!!opts.awLate,noThai};
   /* v1.91.30 (Man): if the scene's art isn't on the device yet, show the loading screen (bar + tip) until it is — at most 8 s, so nothing ever hangs.
      A scene whose art is already here starts at once; a short wait (<0.2 s) never flashes the loading screen. */
   const wait=need.map(u=>WARMED[u]).filter(i=>i&&!(i.complete&&i.naturalWidth));if(!wait.length){sceneNext();return;}
@@ -11747,7 +11738,7 @@ function playHonorQueue(done){while((G.awards||[]).length&&!(G.F[G.awards[0].id]
   if(!h._pop){h._pop=1;UI.winNext=()=>playHonorQueue(done);UI.wpT0=0;UI.modal={type:"winpop",h};render();setTimeout(()=>{if(UI.modal&&UI.modal.type==="winpop"){AU.sfx("champ");}},2000);return;}
   AU.sfx("champ");
   buzz([40,60,40,60,160]);
-  playScene(honorSteps(G,h),()=>{G.awards.shift();save();playHonorQueue(done);},{bg:h.kind==="rgbelt"&&BGIMG["rgring_"+h.venue]?"rgring_"+h.venue:"hall",look:"fight",award:h});
+  playScene(honorSteps(G,h),()=>{G.awards.shift();save();playHonorQueue(done);},{bg:h.kind==="rgbelt"&&BGIMG["rgring_"+h.venue]?"rgring_"+h.venue:"hall",look:"fight",award:h,...(h.kind==="rgbelt"&&typeof rcOpts==="function"?rcOpts(G,h):{})});if(UI.scene&&UI.scene.awLate)return; /* v1.91.544: a province belt comes out during its ceremony, fireworks with it */
   [500,1100,1900,2900,4200,5600].forEach(ms=>setTimeout(()=>{if(UI.scene&&UI.scene.award===h)AU.sfx("pop");},ms));} /* v1.91.14: fireworks pop over the ceremony */
 function sceneNext(){const S=UI.scene;if(!S)return;
   while(S.i<S.steps.length){const st=S.steps[S.i];
@@ -11851,7 +11842,7 @@ function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?(qCoach
   const mu=mOn&&typeof MGRP!=="undefined"&&(S.mlook||(G&&G.avatar))?MGRP.url(S.mlook||G.avatar,S.mf||"normal",()=>render()):"";
   const girls0=mOn?S.cast.slice(-1):S.cast,many=girls0.length+(mOn?1:0)>3,girls=many?[]:girls0,nOn=girls.length+(mOn&&!many?1:0); /* v1.91.77 (Man): more than three on stage → text only, no portraits */
   const mst=mOn&&!many&&!c.cg?(mu?`<img class="stand mgrst ${girls.length?"l":"c"} ${spk==="me"&&!c.choice?"on":"off"}" src="${mu}" alt="">`:""):"";
-  const cast=mst+girls.map((m,i)=>{const active=nOn===1&&!mOn||m.id===spk||(spk==="npc"&&m.id.startsWith("npc:"))||(c.choice&&i===girls.length-1); /* v1.91.83: someone alone on stage is never dimmed */ /* v1.91.82: an NPC who is talking stays lit (Krerk was dimmed) */const pos=(nOn===1?"c":mOn?"r":nOn>2?"g":i===0?"l":"r")+(STAND_LOW.includes(m.id)?" st-low":"");
+  const cast=mst+girls.map((m,i)=>{const active=nOn===1&&!mOn||m.id===spk||(S.awOn&&c.n==="nar")||(spk==="npc"&&m.id.startsWith("npc:"))||(c.choice&&i===girls.length-1); /* v1.91.83: someone alone on stage is never dimmed */ /* v1.91.82: an NPC who is talking stays lit (Krerk was dimmed) */const pos=(nOn===1?"c":mOn?"r":nOn>2?"g":i===0?"l":"r")+(STAND_LOW.includes(m.id)?" st-low":"");
     const src=m.id.startsWith("npc:")?npcPortraitSrc(m.id.slice(4),{f:active&&!c.choice?c.f:m.f,look:m.look}):m.back?`${ASSET}${m.id}_back.webp`:stand(m.id,m.look,active&&!c.choice?moodFor(c.f,m.look,c.t):moodFor(m.f,m.look,""));
     const key=src.slice(ASSET.length).replace(/\.(?:webp|png)$/,"");
     const fitKey=key.replace(/^npc_baiyok_white_.*/,"npc_baiyok_black").replace(/^npc_baiyok_black_.*/,"npc_baiyok_black");
@@ -11861,7 +11852,7 @@ function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?(qCoach
   const tag="";
   return `<div class="vn" role="dialog" aria-label="ストーリーシーン"><div class="vbg bg-${S.bg==="camp"?"gym":S.bg}" ${bgKey?`style="background-image:url(${ASSET}${bgKey})"`:""}></div>
    ${c.cg?`<div class="vcg" style="--cg:url(${ASSET}${cardArtFile(c.cg)})"><img src="${ASSET}${cardArtFile(c.cg)}" alt=""></div>`:`<div class="cast ${nOn>2?"grp":nOn>1?"duo":""}">${cast||(S.fig?`<i class="vfig${S.fig.win?" win":""}" style="background-image:url(${ASSET}${S.fig.sheet})"></i>`:"")}</div>`}
-   ${S.parade?`<div class="paradefx" aria-hidden="true">${Array.from({length:22},(_,i)=>`<i style="--i:${i}"></i>`).join("")}</div>`:""}${S.award?`<div class="awardfx" aria-hidden="true">${Array.from({length:24},(_,i)=>`<i style="--i:${i}"></i>`).join("")}${[["14%","22%","0s","#ffd45a"],["78%","16%","-.8s","#ff6b6b"],["50%","30%","-1.6s","#8fd3ff"],["30%","12%","-1.2s","#c785e6"],["66%","34%","-.4s","#9dffb0"]].map(([x,y,d,c])=>`<span class="fw" style="--x:${x};--y:${y};--d:${d};--c:${c}">${Array.from({length:12},(_,a)=>`<b style="--a:${a}"></b>`).join("")}</span>`).join("")}<div class="awardbelt${(Date.now()-(S.awT0||(S.awT0=Date.now())))>1500?" settled":""}"><span class="strap"></span><span class="seal">★</span><span class="strap"></span></div><div class="awardname${(Date.now()-(S.awT0||Date.now()))>1500?" settled":""}">${esc(honorLabel(S.award.kind,S.award.venue))}</div></div>`:""}
+   ${S.parade?`<div class="paradefx" aria-hidden="true">${Array.from({length:22},(_,i)=>`<i style="--i:${i}"></i>`).join("")}</div>`:""}${S.award&&(!S.awLate||S.awOn)?`<div class="awardfx${S.award.kind==="rgbelt"?" pv":/^rg(_|nat)/.test(S.award.kind)?" cup":""}"${typeof rcVars==="function"?rcVars(S.award):""} aria-hidden="true">${Array.from({length:24},(_,i)=>`<i style="--i:${i}"></i>`).join("")}${[["14%","22%","0s","#ffd45a"],["90%","20%","-.8s","#ff6b6b"],["73%","8%","-1.6s","#8fd3ff"],["27%","11%","-1.2s","#c785e6"],["5%","46%","-.4s","#9dffb0"]].map(([x,y,d,c])=>`<span class="fw" style="--x:${x};--y:${y};--d:${d};--c:${c}">${Array.from({length:12},(_,a)=>`<b style="--a:${a}"></b>`).join("")}</span>`).join("")}<div class="awardbelt${(Date.now()-(S.awT0||(S.awT0=Date.now())))>1500?" settled":""}"><span class="strap"></span><span class="seal">${typeof rcSeal==="function"?rcSeal(S.award)||"★":"★"}</span><span class="strap"></span></div><div class="awardname${(Date.now()-(S.awT0||Date.now()))>1500?" settled":""}">${esc(S.award.lb||honorLabel(S.award.kind,S.award.venue))}</div></div>`:""}
    ${c.choice?"":`<button class="vtap" data-act="vnext" aria-label="次へ"></button>`}
    <div class="vbox px" data-act="${c.choice?"":"vnext"}" style="--c:${sp.color||"var(--gold)"}">
     ${c.ask==="name"?`<div class="vask"><label for="vname">あなたの名前（マネージャー）</label><div class="vaskrow"><input id="vname" maxlength="14" autocomplete="off" enterkeyhint="done" placeholder="${esc(G.player.name)}" value="${esc(UI.vnameVal||"")}"><button class="btn gold" data-act="vname">OK</button></div><small>空欄でもいい。あとで設定から変えられる</small></div>${(setTimeout(()=>{const e=document.getElementById("vname");if(e&&UI.vnameFocus&&document.activeElement!==e){e.focus();const n=e.value.length;try{e.setSelectionRange(n,n);}catch(x){}}},0),"")}`:c.choice?`<div class="choices">${(UI._ck!==c?(UI._ck=c,UI._ct=Date.now()):0,"")}${c.choice.map((o,i)=>{const t=val(o.t),m0=t.match(/^(.*?)\s*\(([^()]*)\)\s*$/),m=m0&&m0[1].trim()?m0:null,act=m0&&!m0[1].trim();return `<button data-act="vchoose" data-v="${i}" ${act?'class="cact"':""}>${esc(act?m0[2]:m?m[1]:t)}${m?`<small class="cfx">${esc(m[2])}</small>`:""}</button>`;}).join("")}</div>`:
@@ -24884,6 +24875,7 @@ const saEpN=(G,r)=>{const E=typeof EPIC!=="undefined"&&EPIC[r],S=G.region&&G.reg
 const saWayN=G=>typeof rwCount==="function"?rwCount(G):0,saJoinN=G=>Math.min(4,Object.keys((G.region&&G.region.joined)||{}).length),saBrN=G=>Math.min(4,Object.keys(G.branch||{}).length);
 const saArcRg=(G,r)=>!!(G.region&&G.region.champ&&G.region.champ[r]&&G.region.champ[r].state==="won");
 /* each arc: title, a line, the art for its card, when it opens and ends, and its steps. Step kinds: 📘 story · 🥊 fight · 🏠 camp */
+const rgAwOld=G=>typeof rgEd==="function"&&!!G.region&&rgEd(G)>1; /* a camp already past the first tournament */
 const STORY_ARCS=[
  {n:1,title:"県チャンピオンへの第一歩",sub:"地区の小さなジムと、身の丈を超える夢",bg:"bg_camp_day",art:["kati_fight_happy","fah_fight_angry"],col:"#e0453a",
   open:G=>true,done:G=>saArc1Won(G),
@@ -24937,7 +24929,7 @@ const STORY_ARCS=[
    {k:"f",t:"パイリンとベクタージムに勝つ · コラートのリング",bg:"final",ev:"vec_after",w:2,done:G=>saArcVecEnd(G),hint:"プロイを万全の状態に",go:"train"}],
   next:"四地方ムエタイ協会からの手紙… 各地方のチャンピオンが待っている"},
  {n:4,title:"四地方王座戦",sub:"北部、イサーン、中部、南部 — 4人のチャンピオン、4つのリング、ひとつの王座",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",
-  open:G=>!!G.region,done:G=>!!(G.region&&G.region.final&&G.region.final.won),
+  open:G=>!!G.region,done:G=>!!(G.region&&G.region.final&&G.region.final.won&&(G.region.award||rgAwOld(G))), /* v1.91.544: the chapter ends with the award ceremony */
   nodes:[
    {k:"s",t:"四地方の開幕式",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),hint:"バンコクで開催。ジム全員が招待されている"},
    {k:"h",opt:1,g:"限界突破",t:"限界突破 · ジムの外で修行",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"全能力値が20に達した。キャラクター画面からジムの外へ修行に出すと、上限が25になる",go:"people"},
@@ -24956,6 +24948,7 @@ const STORY_ARCS=[
    {k:"h",opt:1,side:1,g:"女の拳の道",t:"いちばん上のロープ",bg:"temple_dusk",done:G=>saWayN(G)>=8,prog:G=>`${saWayN(G)}/8`,frac:G=>saWayN(G)/8,hint:"女性とリングの物語。旅の途中とジムで自然に進み、最終話はナーカーリーグの夜のあとに来る"},
    {k:"s",g:"ナーガリーグ",t:"ナーガリーグからの黒い手紙",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"四地方のチャンピオンを全員倒すと解放"},
    {k:"f",g:"ナーガリーグ",t:"地下の5対5 · ラダと対決",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"5人のチームを用意し、5つのうち3つ勝つ",go:"fights"},
+   {k:"s",g:"ナーガリーグ",t:"四地方王者の授与式",bg:"hall",done:G=>!!(G.region&&(G.region.award||rgAwOld(G))),hint:"ナーカーリーグに勝つと、四地方ムエタイ協会がジムを訪ねてくる"},
    {k:"h",opt:1,side:1,g:"ナーカーリーグのあと",t:"四人の王者がジムへ",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"ナーカーリーグの夜のあと、各地方の王者が一人ずつジム入りを頼みに来る"},
    {k:"h",opt:1,side:1,g:"ナーカーリーグのあと",t:"シリチャイ四地方の支部",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"どの地方の王者の話でも終えれば、その地方の支部を ジム ▸ 支部 で開ける",go:"camp"}],
   next:"国際の舞台が待っている… 近日公開"},

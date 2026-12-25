@@ -108,7 +108,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"トロフィーは、まだチェンマイですね… でも、シリチャイジムと戦えて、すごく楽しかったです"},{n:"baibua",f:"flustered",l:"fight",t:"準備ができたら、いつでも手紙で教えてください。待ってますから"},{n:"nar",t:"バイブアはリングを下りる前にみんなに手を合わせ、もう一度マネージャーを振り返った"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.north.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最終ラウンドのゴングが鳴り、審判が手を上げた。${me.name} 北部王座決定戦は ${J.w}-${J.l}`},
-   {n:"npc",who:"司会者",img:"gala_mc_hype",t:`ご来場の皆さん！四地方王座戦、北部王者のトロフィーは… ${me.name}、シリチャイジム！`},
+   {n:"npc",who:"地元の司会者",img:"mc_north_hype",t:`さあさあ、皆さんよ！今年の北部王者杯は、北を離れることになったよ！${me.name}、シリチャイジム！`},
    {n:"nar",t:"クルーク氏がリングの真ん中で金のトロフィーを渡した。イーペンの天灯が、何百も一斉に空へ昇っていく"},
    {n:"baibua",f:"happy",l:"fight",t:"おめでとうございます… マネージャーさん。今夜、連れていきたい場所があるんです… よかったら、ですけど"},
    {n:"baibua",f:"flustered",l:"fight",t:"言いたいことが一つあったんです… えっと、何でもないです。また今度で"},
@@ -140,7 +140,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"tabtim",f:"happy",l:"fight",t:"あはは、トロフィーはまだコラートだね！でもシリチャイジム、ほんとに強かった。あたし、体じゅう痛いよ"},{n:"tabtim",f:"flustered",l:"fight",t:"また来てね！待ってるよ。絶対会いたくなるって、先に言っとくから、あはは"},{n:"nar",t:"タプティムの別れの声が大きすぎて、司会者がマイクを遠ざけた"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.isan.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最終ラウンドのゴングが鳴り、審判が手を上げた。${me.name} イサーン王座決定戦は ${J.w}-${J.l}`},
-   {n:"npc",who:"司会者",img:"gala_mc_hype",t:`ご来場の皆さん！イサーン王者のトロフィーは… ${me.name}、シリチャイジム！`},
+   {n:"npc",who:"地元の司会者",img:"mc_isan_hype",t:`イサーンの皆さんよ！イサーン王者杯に新しい持ち主が決まったよ！${me.name}、シリチャイジム！すごいよ！`},
    {n:"nar",t:"タプティムが走ってきて、会場じゅうの前でマネージャーに抱きついた。あまりに強く抱くので、クルーク氏はトロフィーを持ったまま待つことになった"},
    {n:"tabtim",f:"happy",l:"fight",t:"負けは負け！でも、抱きついてお返しさせてね、あはは… もうちょっとだけ"},
    {n:"nar",t:"客席の後ろに、日焼けした中年の男が黙って立っていた。タプティムに一度だけうなずき、そして出ていった"},
@@ -169,7 +169,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"alicia",f:"happy",l:"fight",t:"トロフィーは、まだ私のものですね。今夜のコンテンツを今年いちばんにしてくれて、ありがとうございます"},{n:"alicia",f:"flustered",l:"fight",t:"…違う。コンテンツの話じゃないんです。本当に、またあなたのジムと戦いたいんです"},{n:"nar",t:"アリシアは、リングを下りる前にカメラを止めた。その夜、初めて"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.central.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最終ラウンドのゴングが鳴り、審判が手を上げた。${me.name} 中部王座決定戦は ${J.w}-${J.l}`},
-   {n:"npc",who:"司会者",img:"gala_mc_hype",t:`ご来場の皆さん！中部王者のトロフィーは… ${me.name}、シリチャイジム！`},
+   {n:"npc",who:"地元の司会者",img:"mc_central_hype",t:`ご来場の皆さん！中部王者のトロフィーは… ${me.name}、シリチャイジム！`},
    {n:"nar",t:"フラッシュが一斉に光る。クルーク氏がカメラに笑いながらトロフィーを渡した。アリシアはカメラマンをかき分け、マネージャーの前で止まった"},
    {n:"alicia",f:"happy",l:"fight",t:"おめでとうございます… それと、私、まだどことも契約してませんから"},
    {n:"alicia",f:"flustered",l:"fight",t:"…わかりますよね。今すぐ答えなくていいです"},
@@ -197,7 +197,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"chaba",f:"happy",l:"fight",t:"…トロフィー、ここ"},{n:"chaba",f:"flustered",l:"fight",t:"また来ていい …来てほしい"},{n:"nar",t:"チャバーはそれだけ言って、リングを下りた。ジムのみんなは顔を見合わせた"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.south.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最終ラウンドのゴングが鳴り、審判が手を上げた。${me.name} 南部王座決定戦は ${J.w}-${J.l}`},
-   {n:"npc",who:"司会者",img:"gala_mc_hype",t:`ご来場の皆さん！南部王者のトロフィーは… ${me.name}、シリチャイジム！`},
+   {n:"npc",who:"地元の司会者",img:"mc_south_hype",t:`南部のみんな！南部王者杯の持ち主が決まったよ！${me.name}、シリチャイジム！最高だよ！`},
    {n:"nar",t:"リングの横で、車椅子の青年がゆっくりと拍手していた。チャバーはまず彼のところへ行き、それからマネージャーのところへ戻ってきた"},
    {n:"nar",t:"チャバーはマネージャーの手をぎゅっと握り、何も言わずに歩き出した。手を離さないので、三歩ついていくことになった"},
    {n:"chaba",f:"flustered",l:"fight",t:"…兄さん。会いたいって"},
@@ -1937,6 +1937,9 @@ const REGION={
     /* v1.91.194 (playtest): the opening gala comes before every other regional scene, and no trip leaves before it */
     /* v1.91.201 (Man): the travel button waits until the opening gala has actually been watched; a gala cut short plays again next week */
     if(!R.gala||R.galaDone===0){if(R.galaAbs==null)R.galaAbs=now+1;if(now>=R.galaAbs){R.gala=1;R.galaDone=0;AU.startMusic&&AU.startMusic("hub");playScene(rgGala(G),()=>{R.galaDone=1;save();done();},{bg:"gala",look:"casual"});return;}}
+    /* v1.91.544 (Man): the real award ceremony, the week after the Naka night — the end of the chapter */
+    if(this.awardDue&&this.awardDue(G)){this.playAward(G,done);return;}
+    if(this.playAgain&&rgEd(G)>=2&&R.edDone&&R.edAward!==rgEd(G)){this.playAgain(G,done);return;}
     if(rgKritDue(G)){playScene(rgKritSteps(G),()=>{save();done();},{bg:"camp_day",look:"casual"});return;}
     if(rgClipDue(G)){playScene(rgClipSteps(G),()=>{save();done();},{bg:"camp_day",look:"casual"});return;}
     if(typeof rgRinOfferDue==="function"&&rgRinOfferDue(G)){playScene(rgRinOfferSteps(G),()=>{save();done();},{bg:"camp_day",look:"casual"});return;} /* v1.91.279 (Man): Krerk wants Rin */ /* v1.91.274: the full interview, if the backstage night never came */
@@ -1960,7 +1963,7 @@ const REGION={
     if(r&&!R.c1&&c&&now>=(c.wonAbs||0)+1){R.c1="seen";playScene(rgCup1(G,r),()=>{save();done();},{bg:"camp",look:"casual"});return;}
     {const r2=(R.cups||[])[1],c2=r2&&R.champ[r2];if(r2&&!R.c2&&c2&&now>=(c2.wonAbs||0)+1){R.c2="later";playScene(rgCup2(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}}
     {const r3=(R.cups||[])[2],c3=r3&&R.champ[r3];if(r3&&!R.c3&&c3&&now>=(c3.wonAbs||0)+1){R.c3="seen";playScene(rgCup3(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}}
-    {const F=R.final;if(F&&F.won&&!G.tigerRev&&now>=(F.wonAbs||0)+1){G.tigerRev=1;playScene(rgTiger(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}}
+    {const F=R.final;if(F&&F.won&&!G.tigerRev&&now>=(R.award||F.wonAbs||0)+1){G.tigerRev=1;playScene(rgTiger(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}}
     /* v1.91.47 (playtest): a camp that reaches the closing ceremony on the time limit with only one or two cups still gets Krerk's dinner and Pailin's tablet first — the ceremony and the reveal lean on them */
     if(this.closeDue(G)&&!R.c2){R.c2="later";playScene(rgCup2(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}
     if(this.closeDue(G)&&!R.c3){R.c3="seen";playScene(rgCup3(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}
@@ -2267,7 +2270,7 @@ ${RG[r].champ}（${RG[r].name}王者）が地方王座への挑戦を再び受�
   afterBout(T,P,done){const R=G.region,J=R.just;R.just=null;if(J&&(J.kind==="cup"||J.res==="W"))T.won=1; /* v1.91.343: a win here opens the local kru's posture lesson at the hotel */const r=ROAD_DEST[T.dest].r,H=RG_CH[r],cid=this.champId[r];
     if(!J){this.home(T,done);return;}
     if(J.kind==="cup"){AU.startMusic&&AU.startMusic("victory");AU.sfx&&AU.sfx("champ");
-      {const aw={kind:"rg_"+r,key:"cup"+r};AU.startMusic("victory");AU.sfx("champ");playScene(H.cup(G,J),()=>{AU.startMusic("hub");T.cupNight=rgEd(G)===1?1:0;this.night(T,P,1,done);},{bg:"rg_"+H.ring,look:"fight",award:aw});
+      {const aw={kind:"rg_"+r,key:"cup"+r};AU.startMusic("victory");AU.sfx("champ");playScene(H.cup(G,J),()=>{AU.startMusic("hub");T.cupNight=rgEd(G)===1?1:0;const go=()=>this.night(T,P,1,done);if(typeof rsPop==="function"&&rsNew(G,r))rsPop(r,go);else go();},{bg:"rg_"+H.ring,look:"fight",award:aw});
         [600,1300,2200,3300,4700,6200].forEach(ms=>setTimeout(()=>{if(UI.scene&&UI.scene.award===aw)AU.sfx("pop");},ms));}return;} /* v1.91.14: the cup gets the ceremony overlay, fireworks and the victory song */
     const t2=(R.champ[r]||{}).tries||0,P2=t2?((R.nc&&R.nc[r])?RG_POST2._nc:RG_POST2[cid]):null,L2=P2&&(J.res==="W"?P2.lose:P2.win);
     const steps=J.kind==="lost"?H.lost(G,J):[{...this.spk(r,J.res==="W"?"sad":"happy","fight"),t:L2&&L2.length?L2[(t2+(J.n||1))%L2.length]:(J.res==="W"?H.lose:H.win)[Math.min(2,(J.n||1)-1)]},
@@ -2440,7 +2443,7 @@ ${RG[r].champ}（${RG[r].name}王者）が地方王座への挑戦を再び受�
   pathHTML(G){const R=G.region;if(!R)return "";const ok=this.travelOk(G);
     const rows=RG_ORDER.map(r=>{const C=RG[r],n=this.beltCount(G,r),c=(R.champ||{})[r]||{},open=this.regOpen(G,r);
       if(!open)return `<div class="rgp-row lock" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><span>${rgPx("lock")}${esc(this.regNeed(r))}</span></div></div>`;
-      const st=c.state==="won"?`${rgPx("cup")}トロフィー獲得済み`:c.state==="series"?`${rgPx("vs")}王座戦 対 ${esc(C.champ)} ${c.w||0}-${c.l||0}`:c.state==="letter"?`${rgPx("mail")}挑戦できる：${esc(C.champ)}`:c.state==="lost"?"新たな挑戦状を待つ":`ベルト ${n}/4`;
+      const st=c.state==="won"?`${typeof rsMini==="function"?rsMini(r):rgPx("cup")}王者撃破`:c.state==="series"?`${rgPx("vs")}王座戦 対 ${esc(C.champ)} ${c.w||0}-${c.l||0}`:c.state==="letter"?`${rgPx("mail")}挑戦できる：${esc(C.champ)}`:c.state==="lost"?"新たな挑戦状を待つ":`ベルト ${n}/4`;
       const pips=[0,1,2,3].map(i=>`<i class="${i<n||c.state==="won"?"on":""}"></i>`).join("");
       return `<div class="rgp-row" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><em>${pips}</em><span>${st}</span></div>${typeof epLine==="function"?epLine(G,r):""}</div>`;}).join("");
     return `<section class="px card rg-path"><h3>四地方の道</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">物語マップ</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>出発する ▸</button></div></section>`;},

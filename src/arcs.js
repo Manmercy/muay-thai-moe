@@ -34,6 +34,7 @@ const saEpN=(G,r)=>{const E=typeof EPIC!=="undefined"&&EPIC[r],S=G.region&&G.reg
 const saWayN=G=>typeof rwCount==="function"?rwCount(G):0,saJoinN=G=>Math.min(4,Object.keys((G.region&&G.region.joined)||{}).length),saBrN=G=>Math.min(4,Object.keys(G.branch||{}).length);
 const saArcRg=(G,r)=>!!(G.region&&G.region.champ&&G.region.champ[r]&&G.region.champ[r].state==="won");
 /* each arc: title, a line, the art for its card, when it opens and ends, and its steps. Step kinds: 📘 story · 🥊 fight · 🏠 camp */
+const rgAwOld=G=>typeof rgEd==="function"&&!!G.region&&rgEd(G)>1; /* a camp already past the first tournament */
 const STORY_ARCS=[
  {n:1,title:"ก้าวแรกสู่แชมป์จังหวัด",sub:"ค่ายเล็ก ๆ ในตำบล กับความฝันที่ใหญ่กว่าตัว",bg:"bg_camp_day",art:["kati_fight_happy","fah_fight_angry"],col:"#e0453a",
   open:G=>true,done:G=>saArc1Won(G),
@@ -87,7 +88,7 @@ const STORY_ARCS=[
    {k:"f",t:"ชนะไพลินและค่ายเวกเตอร์ · เวทีโคราช",bg:"final",ev:"vec_after",w:2,done:G=>saArcVecEnd(G),hint:"เตรียมพลอยให้พร้อมที่สุด",go:"train"}],
   next:"จดหมายจากสมาคมมวยไทยสี่ภาค… แชมป์แต่ละภาครออยู่"},
  {n:4,title:"ศึกชิงเจ้าสี่ภาค",sub:"เหนือ อีสาน กลาง ใต้ — สี่แชมป์ สี่สังเวียน หนึ่งบัลลังก์",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",
-  open:G=>!!G.region,done:G=>!!(G.region&&G.region.final&&G.region.final.won),
+  open:G=>!!G.region,done:G=>!!(G.region&&G.region.final&&G.region.final.won&&(G.region.award||rgAwOld(G))), /* v1.91.544: the chapter ends with the award ceremony */
   nodes:[
    {k:"s",t:"งานเปิดตัวสี่ภาค",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),hint:"งานจัดที่กรุงเทพฯ ทั้งค่ายได้รับเชิญ"},
    {k:"h",opt:1,g:"ทะลุขีดจำกัด",t:"ทะลุขีดจำกัด · ฝึกวิชานอกค่าย",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"ค่าพลังเต็ม 20 ทุกช่องแล้ว ส่งไปฝึกวิชานอกค่ายจากหน้าตัวละคร ขีดจำกัดจะขึ้นเป็น 25",go:"people"},
@@ -106,6 +107,7 @@ const STORY_ARCS=[
    {k:"h",opt:1,side:1,g:"วิถีหมัดหญิง",t:"เชือกเส้นบน",bg:"temple_dusk",done:G=>saWayN(G)>=8,prog:G=>`${saWayN(G)}/8`,frac:G=>saWayN(G)/8,hint:"เรื่องของผู้หญิงกับเวทีมวย เดินไปเองระหว่างทริปและที่ค่าย ตอนสุดท้ายมาหลังคืนนาคาลีก"},
    {k:"s",g:"นาคาลีก",t:"จดหมายดำจากนาคาลีก",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"เปิดเมื่อเก็บแชมป์ครบสี่ภาค"},
    {k:"f",g:"นาคาลีก",t:"ไฟต์ใต้ดิน 5 ต่อ 5 · เผชิญหน้าลดา",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"เตรียมทีม 5 คน ชนะ 3 ใน 5",go:"fights"},
+   {k:"s",g:"นาคาลีก",t:"พิธีรับตำแหน่งเจ้าสี่ภาค",bg:"hall",done:G=>!!(G.region&&(G.region.award||rgAwOld(G))),hint:"สมาคมมวยไทยสี่ภาคจะมาหาที่ค่าย หลังชนะนาคาลีก"},
    {k:"h",opt:1,side:1,g:"หลังนาคาลีก",t:"สี่แชมป์ย้ายเข้าค่าย",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"หลังคืนนาคาลีก แชมป์แต่ละภาคจะมาขอเข้าค่ายทีละคน"},
    {k:"h",opt:1,side:1,g:"หลังนาคาลีก",t:"สาขาศิริชัยสี่ภาค",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"จบเรื่องของแชมป์ภาคไหน เปิดสาขาภาคนั้นได้ที่ ค่าย ▸ สาขา",go:"camp"}],
   next:"เวทีนานาชาติรออยู่… เร็ว ๆ นี้"},

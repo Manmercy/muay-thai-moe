@@ -56,24 +56,15 @@ const HON_COACH=[N=>`จำคืนนี้ไว้ ${N} ชัยชนะ�
  (N,n)=>`ของในมุมเกียรติยศของค่ายเรามี ${n} ชิ้นแล้ว ปู่ชัยคงยิ้มไม่หุบ`,
  N=>`ฉลองให้เต็มที่คืนนี้ พรุ่งนี้เช้าตีห้าเหมือนเดิมนะ ${N}`,
  N=>`ข้าซ้อมนักมวยมาทั้งชีวิต คืนแบบนี้ไม่เคยชินสักที… เก่งมาก ${N}`];
-const RG_BELT_MC={chiangrai:"ปี้น้องเจียงฮายเจ้า! เข็มขัดเส้นนี้ไปอยู่ค่ายศิริชัยแล้วเน้อ ปรบมือดัง ๆ เจ้า!",nan:"เอาล่ะเน้อ! ปี้น้องชาวน่านคับบ! แข่งเฮือก็ต้องชนะ ชกมวยก็ต้องชนะจะอี้เน้อ!",
- uttaradit:"ปี้น้องคับบ! เมืองพระยาพิชัยดาบหักขอคารวะเน้อ! ใจสู้จะอี้ ท่านพระยาหันก็ม่วนใจแต้ ๆ!",lampang:"เอาล่ะเน้อ ปี้น้องคับบ! รถม้าลำปางพร้อมแห่รอบเวียงแล้ว! แชมป์คนใหม่ขึ้นรถม้าได้เลยเน้อ!",
- udon:"พี่น้องชาวอุดรเอ้ย! ทะเลบัวแดงบานต้อนรับแชมป์คนใหม่แล้วเด้อ! ม่วนอีหลีคืนนี้!",khonkaen:"พี่น้องขอนแก่นเอ้ย! ไดโนเสาร์ภูเวียงยังต้องเงยหน้าเบิ่ง แชมป์คนใหม่หมัดหนักปานตีนไดโนเสาร์ คักอีหลี!",
- buriram:"บุรีรัมย์เสียงดังที่สุดในอีสานเด้อ! ส่งเสียงให้แชมป์คนใหม่แหน่พี่น้อง!",ubon:"แสงเทียนพรรษาส่องทางให้แชมป์คนใหม่แล้วเด้อพี่น้องชาวอุบล! งามหลายคืนนี้!",
- lopburi:"ระวังลิงแย่งเข็มขัดด้วยนะครับแชมป์! ลพบุรีขอแสดงความยินดี!",suphan:"สุพรรณฯ ขอปรบมือดังกว่าเสียงเพลงลูกทุ่งเลยครับ!",
- phetchaburi:"ขนมหม้อแกงเมืองเพชรรอแชมป์อยู่หลังเวทีแล้วครับ!",chanthaburi:"มังคุดกี่ลูกก็หวานไม่เท่าชัยชนะคืนนี้ครับ จันทบุรีขอแสดงความยินดี!",
- chumphon:"พี่น้องชาวชุมพรขอแหลงดัง ๆ ว่า หรอยแรง! สายเอวเส้นนี้ได้เจ้าของใหม่แล้ว!",surat:"โหมเราชาวสุราษฎร์ฯ ขอยกหอยนางรมดอนสักให้แชมป์ทั้งกระบะ! ชกหรอยจังหู!",
- nakhonsi:"เมืองคอนขอแหลงให้ชัด ๆ แชมป์คนนี้เก่งจริง ม่ายใช่หนังตะลุง!",songkhla:"นางเงือกสมิหลาโบกมือให้แล้ว! โหมเราชาวสงขลาขอแสดงความยินดีกับแชมป์คนใหม่!"};
-const RG_MC_F={chiangrai:1};
-const RG_MC_REG={chiangrai:"north",nan:"north",uttaradit:"north",lampang:"north",udon:"isan",khonkaen:"isan",buriram:"isan",ubon:"isan",lopburi:"central",suphan:"central",phetchaburi:"central",chanthaburi:"central",chumphon:"south",surat:"south",nakhonsi:"south",songkhla:"south"}; /* v1.91.160: each region its own local MC portrait */ /* Man: เจ้า is a woman's particle, so the Chiang Rai MC is a woman */
-function honorSteps(G,h){const f=G.F[h.id],N=f.name,label=honorLabel(h.kind,h.venue),ranked=h.kind==="local"||h.kind==="district",def=h.kind==="defense";
+/* v1.91.544 (Man: "accents and the way the belt is handed over must differ — they are different provinces"): province belts have their own ceremonies in src/rgd_cere.js */
+function honorSteps(G,h){if(h.kind==="rgbelt"&&typeof rcSteps==="function"){const S=rcSteps(G,h);if(S)return S;}
+  const f=G.F[h.id],N=f.name,label=honorLabel(h.kind,h.venue),ranked=h.kind==="local"||h.kind==="district",def=h.kind==="defense";
   let seed=0;for(const c of String(h.key||h.id+h.week))seed=(seed*31+c.charCodeAt(0))>>>0;const pick=(a,k)=>a[(seed+(k||0)*7)%a.length];
   const V=h.venue&&typeof STADIUMS!=="undefined"&&STADIUMS[h.venue]?STADIUMS[h.venue].name:(typeof STADIUMS!=="undefined"&&STADIUMS.tha?STADIUMS.tha.name:"เวทีท่าแพ");
   const k=(G.honors||[]).filter(x=>x.kind==="defense"&&x.id===h.id&&x.div===h.div&&(x.venue||null)===(h.venue||null)).length;
   const grp=ranked?"ranked":def?"defense":"title",R=h.kind==="local"?"ตำบล":"อำเภอ";
   const S=[{n:"nar",t:ranked?`คะแนนตลอดรอบ${R}สรุปแล้ว ${N}ขึ้นอันดับหนึ่ง กรรมการเรียกเธอกลับมากลางเวที`:`เสียงระฆังจบ กรรมการชูแขน${N}ขึ้นกลางเวที เสียงเชียร์ดังกลบทุกอย่าง`},
     {n:"npc",who:"นักพากย์",img:"caster_shout",t:pick(HON_CALL[grp])(N,label,h.div,k,V,R)}];
-  if(h.kind==="rgbelt"&&RG_BELT_MC[h.venue])S.push({n:"npc",who:RG_MC_F[h.venue]?"พิธีกรสาวท้องถิ่น":"พิธีกรท้องถิ่น",img:RG_MC_F[h.venue]?"mc_north_f_hype":"mc_"+(RG_MC_REG[h.venue]||"central")+"_hype",t:RG_BELT_MC[h.venue]});
   S.push({n:"nar",t:pick(HON_FX[ranked?"ranked":"title"],1)},{n:"nar",t:(ranked||h.kind==="province"||h.kind==="dm"?HON_GIVE.cup:HON_GIVE.belt)(N)});
   const L=HON_SAY[h.id]||HON_SAY._;S.push({n:h.id,f:"happy",l:"fight",t:pick(ranked?L.rank:def?L.def:L.first,2)});
   const fan=HON_GIRLS.filter(id=>id!==h.id&&G.F[id]&&G.F[id].camp==="player"&&(G.F[id].bond||0)>=40).sort((a,b)=>(G.F[b].bond||0)-(G.F[a].bond||0))[0];

@@ -34,6 +34,7 @@ const saEpN=(G,r)=>{const E=typeof EPIC!=="undefined"&&EPIC[r],S=G.region&&G.reg
 const saWayN=G=>typeof rwCount==="function"?rwCount(G):0,saJoinN=G=>Math.min(4,Object.keys((G.region&&G.region.joined)||{}).length),saBrN=G=>Math.min(4,Object.keys(G.branch||{}).length);
 const saArcRg=(G,r)=>!!(G.region&&G.region.champ&&G.region.champ[r]&&G.region.champ[r].state==="won");
 /* each arc: title, a line, the art for its card, when it opens and ends, and its steps. Step kinds: 📘 story · 🥊 fight · 🏠 camp */
+const rgAwOld=G=>typeof rgEd==="function"&&!!G.region&&rgEd(G)>1; /* a camp already past the first tournament */
 const STORY_ARCS=[
  {n:1,title:"迈向府冠军的第一步",sub:"区里的小拳馆，和超过自身斤两的梦想",bg:"bg_camp_day",art:["kati_fight_happy","fah_fight_angry"],col:"#e0453a",
   open:G=>true,done:G=>saArc1Won(G),
@@ -87,7 +88,7 @@ const STORY_ARCS=[
    {k:"f",t:"击败派琳和维克特拳馆 · 呵叻的拳台",bg:"final",ev:"vec_after",w:2,done:G=>saArcVecEnd(G),hint:"让珀洛伊调整到最佳状态",go:"train"}],
   next:"四地区泰拳协会来信……各地区的冠军正在等着"},
  {n:4,title:"四地区冠军赛",sub:"北部、东北部、中部、南部 — 四位冠军、四座拳台、一个王座",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",
-  open:G=>!!G.region,done:G=>!!(G.region&&G.region.final&&G.region.final.won),
+  open:G=>!!G.region,done:G=>!!(G.region&&G.region.final&&G.region.final.won&&(G.region.award||rgAwOld(G))), /* v1.91.544: the chapter ends with the award ceremony */
   nodes:[
    {k:"s",t:"四地区开幕典礼",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),hint:"在曼谷举行，全馆都受到邀请"},
    {k:"h",opt:1,g:"突破极限",t:"突破极限 · 离馆修行",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"所有能力都到20了。从角色页面派她离馆修行，上限会变成25",go:"people"},
@@ -106,6 +107,7 @@ const STORY_ARCS=[
    {k:"h",opt:1,side:1,g:"女子拳之道",t:"最上面的围绳",bg:"temple_dusk",done:G=>saWayN(G)>=8,prog:G=>`${saWayN(G)}/8`,frac:G=>saWayN(G)/8,hint:"女性与拳台的故事，会在旅程中和拳馆里自己推进，最后一章在那伽联赛之夜后到来"},
    {k:"s",g:"那伽联赛",t:"来自那伽联赛的黑色信件",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"击败四地区全部冠军后解锁"},
    {k:"f",g:"那伽联赛",t:"地下5对5 · 和拉达对决",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"准备5人的队伍，5场赢3场",go:"fights"},
+   {k:"s",g:"那伽联赛",t:"四地区冠军授奖典礼",bg:"hall",done:G=>!!(G.region&&(G.region.award||rgAwOld(G))),hint:"打败纳迦联赛后，四地区泰拳协会会来拳馆"},
    {k:"h",opt:1,side:1,g:"那伽联赛之后",t:"四位冠军搬进拳馆",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"那伽联赛之夜后，各地区的冠军会一个一个来请求入馆"},
    {k:"h",opt:1,side:1,g:"那伽联赛之后",t:"诗里猜四地区分馆",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"完成哪个地区冠军的故事，就能在 拳馆 ▸ 分馆 开设那个地区的分馆",go:"camp"}],
   next:"国际的舞台在等着……即将开放"},

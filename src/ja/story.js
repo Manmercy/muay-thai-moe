@@ -56,24 +56,15 @@ const HON_COACH=[N=>`今夜のことを忘れるなよ、${N}。この勝利は�
  (N,n)=>`うちのジムの栄誉コーナーの品も、これで${n}個になった。チャイじいさんもきっと笑いが止まらんだろう`,
  N=>`今夜は思いきり祝え。明日の朝はいつも通り5時だぞ、${N}`,
  N=>`ワシは一生ボクサーを鍛えてきたが、こういう夜にはいつまでたっても慣れん…よくやったな、${N}`];
-const RG_BELT_MC={chiangrai:"チェンライの皆さんよ！このベルトはシリチャイジムに行ったよ～。大きな拍手を頼むよ！",nan:"さあさあ！ナーンの皆さんよ！ボートレースも勝たなきゃ、ムエタイも勝たなきゃ、そういうもんだよ！",
- uttaradit:"皆さんよ！折れ刀のプラヤー・ピチャイの町から敬礼だよ！この闘志、ご本人が見たら大喜びだね！",lampang:"さあ皆さんよ！ランパーンの馬車がもう町を練り歩く準備できてるよ！新チャンピオンはそのまま馬車に乗っちゃって！",
- udon:"ウドンの皆さんよ！赤い蓮の海が新チャンピオンを迎えて咲いたよ！今夜は最高に楽しいよ！",khonkaen:"コーンケンの皆さんよ！プーウィアンの恐竜も見上げるほどだよ。新チャンピオンのパンチは恐竜の足みたいに重い、すごいよ！",
- buriram:"ブリーラムはイサーンで一番声がでかいんだよ！新チャンピオンに声を送ってよ、皆さん！",ubon:"入安居のロウソクの光が新チャンピオンの道を照らしたよ、ウボンの皆さん！今夜は本当に美しいね！",
- lopburi:"チャンピオン、猿にベルトを取られないよう気をつけてくださいね！ロッブリーからお祝い申し上げます！",suphan:"スパンブリーは、ルークトゥンの歌より大きな拍手を送りますよ！",
- phetchaburi:"ペッブリーのカノムモーケーンが、リングの裏でチャンピオンを待ってますよ！",chanthaburi:"マンゴスチンが何個あっても、今夜の勝利の甘さにはかないません。チャンタブリーからお祝い申し上げます！",
- chumphon:"チュムポーンの皆で大声で言うよ、最高にうまい！このベルトに新しい持ち主ができたよ！",surat:"スラーターニーのわしらから、ドンサックの牡蠣をトラック一台分チャンピオンに贈るよ！最高の試合だったよ！",
- nakhonsi:"ナコーンシータンマラートからはっきり言うよ、このチャンピオンは本物だ、影絵芝居じゃないよ！",songkhla:"サミラの人魚も手を振ってくれたよ！ソンクラーのわしらから、新チャンピオンにおめでとう！"};
-const RG_MC_F={chiangrai:1};
-const RG_MC_REG={chiangrai:"north",nan:"north",uttaradit:"north",lampang:"north",udon:"isan",khonkaen:"isan",buriram:"isan",ubon:"isan",lopburi:"central",suphan:"central",phetchaburi:"central",chanthaburi:"central",chumphon:"south",surat:"south",nakhonsi:"south",songkhla:"south"}; /* v1.91.160: each region its own local MC portrait */ /* Man: เจ้า is a woman's particle, so the Chiang Rai MC is a woman */
-function honorSteps(G,h){const f=G.F[h.id],N=f.name,label=honorLabel(h.kind,h.venue),ranked=h.kind==="local"||h.kind==="district",def=h.kind==="defense";
+/* v1.91.544 (Man: "accents and the way the belt is handed over must differ — they are different provinces"): province belts have their own ceremonies in src/rgd_cere.js */
+function honorSteps(G,h){if(h.kind==="rgbelt"&&typeof rcSteps==="function"){const S=rcSteps(G,h);if(S)return S;}
+  const f=G.F[h.id],N=f.name,label=honorLabel(h.kind,h.venue),ranked=h.kind==="local"||h.kind==="district",def=h.kind==="defense";
   let seed=0;for(const c of String(h.key||h.id+h.week))seed=(seed*31+c.charCodeAt(0))>>>0;const pick=(a,k)=>a[(seed+(k||0)*7)%a.length];
   const V=h.venue&&typeof STADIUMS!=="undefined"&&STADIUMS[h.venue]?STADIUMS[h.venue].name:(typeof STADIUMS!=="undefined"&&STADIUMS.tha?STADIUMS.tha.name:"ターペー・スタジアム");
   const k=(G.honors||[]).filter(x=>x.kind==="defense"&&x.id===h.id&&x.div===h.div&&(x.venue||null)===(h.venue||null)).length;
   const grp=ranked?"ranked":def?"defense":"title",R=h.kind==="local"?"地区大会":"郡大会";
   const S=[{n:"nar",t:ranked?`ラウンド通算ポイント、${R}の結果、${N}が1位。レフェリーが彼女をリング中央に呼び戻す`:`終了のゴング。レフェリーが${N}の腕を掲げ、リング中央へ。歓声がすべてをかき消した`},
     {n:"npc",who:"実況",img:"caster_shout",t:pick(HON_CALL[grp])(N,label,h.div,k,V,R)}];
-  if(h.kind==="rgbelt"&&RG_BELT_MC[h.venue])S.push({n:"npc",who:RG_MC_F[h.venue]?"地元の女性司会者":"地元の司会者",img:RG_MC_F[h.venue]?"mc_north_f_hype":"mc_"+(RG_MC_REG[h.venue]||"central")+"_hype",t:RG_BELT_MC[h.venue]});
   S.push({n:"nar",t:pick(HON_FX[ranked?"ranked":"title"],1)},{n:"nar",t:(ranked||h.kind==="province"||h.kind==="dm"?HON_GIVE.cup:HON_GIVE.belt)(N)});
   const L=HON_SAY[h.id]||HON_SAY._;S.push({n:h.id,f:"happy",l:"fight",t:pick(ranked?L.rank:def?L.def:L.first,2)});
   const fan=HON_GIRLS.filter(id=>id!==h.id&&G.F[id]&&G.F[id].camp==="player"&&(G.F[id].bond||0)>=40).sort((a,b)=>(G.F[b].bond||0)-(G.F[a].bond||0))[0];

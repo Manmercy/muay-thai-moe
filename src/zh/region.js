@@ -108,7 +108,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"奖杯还在清迈呢……不过能跟诗里猜拳馆打，我好开心"},{n:"baibua",f:"flustered",l:"fight",t:"经理准备好了就写信告诉我，我会等的"},{n:"nar",t:"拜布下台前向大家合掌行礼，然后又回头看了经理一眼"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.north.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最后一回合铃声响起，裁判举起手来，${me.name} 北部冠军争夺战以 ${J.w}-${J.l}`},
-   {n:"npc",who:"主持人",img:"gala_mc_hype",t:`各位观众！四地区冠军赛，北部冠军奖杯属于…… ${me.name}，来自诗里猜拳馆！`},
+   {n:"npc",who:"当地主持人",img:"mc_north_hype",t:`来来来，乡亲们！今年的北部冠军杯，要离开北部咯！${me.name}，诗里猜拳馆！`},
    {n:"nar",t:"格立先生走上擂台中央颁发金奖杯，几百盏天灯同时升上天空"},
    {n:"baibua",f:"happy",l:"fight",t:"恭喜你……经理，今晚我有个地方想带你去……如果你不介意的话"},
    {n:"baibua",f:"flustered",l:"fight",t:"我有件事想说……呃，没什么，以后再说也行"},
@@ -140,7 +140,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"tabtim",f:"happy",l:"fight",t:"哈哈，奖杯还在呵叻呢！可是诗里猜拳馆真的很猛，塔婷全身都在痛"},{n:"tabtim",f:"flustered",l:"fight",t:"再来哦！塔婷会等，肯定会想你们的，先跟你说，哈哈"},{n:"nar",t:"塔婷挥手道别的声音大到主持人得把麦克风移开"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.isan.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最后一回合铃声响起，裁判举起手来，${me.name} 伊善冠军争夺战以 ${J.w}-${J.l}`},
-   {n:"npc",who:"主持人",img:"gala_mc_hype",t:`各位观众！伊善冠军奖杯属于…… ${me.name}，来自诗里猜拳馆！`},
+   {n:"npc",who:"当地主持人",img:"mc_isan_hype",t:`东北的乡亲们！东北冠军杯有新主人啦！${me.name}，诗里猜拳馆！太厉害啦！`},
    {n:"nar",t:"塔婷跑过来，在全场面前抱住经理，抱得紧到格立先生只好捧着奖杯等着"},
    {n:"tabtim",f:"happy",l:"fight",t:"输了就输了！不过让我抱一下讨回来，哈哈……再一下下"},
    {n:"nar",t:"后方观众席后面，一个肤色黝黑的中年男人静静站着，对塔婷点了一次头，然后走了出去"},
@@ -169,7 +169,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"alicia",f:"happy",l:"fight",t:"奖杯还是我的，谢谢你们让今晚的内容成为今年最棒的"},{n:"alicia",f:"flustered",l:"fight",t:"……不对，不是内容的事，我是真的还想跟你们拳馆打"},{n:"nar",t:"艾丽西亚下台前关掉了镜头，这是那晚第一次"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.central.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最后一回合铃声响起，裁判举起手来，${me.name} 中部冠军争夺战以 ${J.w}-${J.l}`},
-   {n:"npc",who:"主持人",img:"gala_mc_hype",t:`各位观众！中部冠军奖杯属于…… ${me.name}，来自诗里猜拳馆！`},
+   {n:"npc",who:"当地主持人",img:"mc_central_hype",t:`各位观众！中部冠军奖杯属于…… ${me.name}，来自诗里猜拳馆！`},
    {n:"nar",t:"闪光灯蜂拥而来，格立先生对着镜头微笑，递出奖杯，艾丽西亚穿过摄影师，停在经理面前"},
    {n:"alicia",f:"happy",l:"fight",t:"恭喜你……还有，我还没跟任何人签约哦"},
    {n:"alicia",f:"flustered",l:"fight",t:"……懂了吗，不用现在回答"},
@@ -197,7 +197,7 @@ const RG_CH={
   lost:(G,J)=>[{n:"chaba",f:"happy",l:"fight",t:"……奖杯，在这"},{n:"chaba",f:"flustered",l:"fight",t:"可以再来……希望你来"},{n:"nar",t:"查芭只说了这些就走下擂台，全馆的人面面相觑"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.south.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最后一回合铃声响起，裁判举起手来，${me.name} 南部冠军争夺战以 ${J.w}-${J.l}`},
-   {n:"npc",who:"主持人",img:"gala_mc_hype",t:`各位观众！南部冠军奖杯属于…… ${me.name}，来自诗里猜拳馆！`},
+   {n:"npc",who:"当地主持人",img:"mc_south_hype",t:`我们南部的各位！南部冠军杯有主人了！${me.name}，诗里猜拳馆！太棒了！`},
    {n:"nar",t:"擂台边，一位坐轮椅的青年慢慢鼓掌，查芭先走向他，然后才走回来找经理"},
    {n:"nar",t:"查芭紧紧握住经理的手，什么都没说，就这样走开，手却没放，害得经理跟着走了三步"},
    {n:"chaba",f:"flustered",l:"fight",t:"……哥哥，想认识你"},
@@ -1937,6 +1937,9 @@ const REGION={
     /* v1.91.194 (playtest): the opening gala comes before every other regional scene, and no trip leaves before it */
     /* v1.91.201 (Man): the travel button waits until the opening gala has actually been watched; a gala cut short plays again next week */
     if(!R.gala||R.galaDone===0){if(R.galaAbs==null)R.galaAbs=now+1;if(now>=R.galaAbs){R.gala=1;R.galaDone=0;AU.startMusic&&AU.startMusic("hub");playScene(rgGala(G),()=>{R.galaDone=1;save();done();},{bg:"gala",look:"casual"});return;}}
+    /* v1.91.544 (Man): the real award ceremony, the week after the Naka night — the end of the chapter */
+    if(this.awardDue&&this.awardDue(G)){this.playAward(G,done);return;}
+    if(this.playAgain&&rgEd(G)>=2&&R.edDone&&R.edAward!==rgEd(G)){this.playAgain(G,done);return;}
     if(rgKritDue(G)){playScene(rgKritSteps(G),()=>{save();done();},{bg:"camp_day",look:"casual"});return;}
     if(rgClipDue(G)){playScene(rgClipSteps(G),()=>{save();done();},{bg:"camp_day",look:"casual"});return;}
     if(typeof rgRinOfferDue==="function"&&rgRinOfferDue(G)){playScene(rgRinOfferSteps(G),()=>{save();done();},{bg:"camp_day",look:"casual"});return;} /* v1.91.279 (Man): Krerk wants Rin */ /* v1.91.274: the full interview, if the backstage night never came */
@@ -1960,7 +1963,7 @@ const REGION={
     if(r&&!R.c1&&c&&now>=(c.wonAbs||0)+1){R.c1="seen";playScene(rgCup1(G,r),()=>{save();done();},{bg:"camp",look:"casual"});return;}
     {const r2=(R.cups||[])[1],c2=r2&&R.champ[r2];if(r2&&!R.c2&&c2&&now>=(c2.wonAbs||0)+1){R.c2="later";playScene(rgCup2(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}}
     {const r3=(R.cups||[])[2],c3=r3&&R.champ[r3];if(r3&&!R.c3&&c3&&now>=(c3.wonAbs||0)+1){R.c3="seen";playScene(rgCup3(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}}
-    {const F=R.final;if(F&&F.won&&!G.tigerRev&&now>=(F.wonAbs||0)+1){G.tigerRev=1;playScene(rgTiger(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}}
+    {const F=R.final;if(F&&F.won&&!G.tigerRev&&now>=(R.award||F.wonAbs||0)+1){G.tigerRev=1;playScene(rgTiger(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}}
     /* v1.91.47 (playtest): a camp that reaches the closing ceremony on the time limit with only one or two cups still gets Krerk's dinner and Pailin's tablet first — the ceremony and the reveal lean on them */
     if(this.closeDue(G)&&!R.c2){R.c2="later";playScene(rgCup2(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}
     if(this.closeDue(G)&&!R.c3){R.c3="seen";playScene(rgCup3(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}
@@ -2267,7 +2270,7 @@ ${RG[r].champ}（${RG[r].name}冠军）再次接受地区冠军挑战 · 重赛�
   afterBout(T,P,done){const R=G.region,J=R.just;R.just=null;if(J&&(J.kind==="cup"||J.res==="W"))T.won=1; /* v1.91.343: a win here opens the local kru's posture lesson at the hotel */const r=ROAD_DEST[T.dest].r,H=RG_CH[r],cid=this.champId[r];
     if(!J){this.home(T,done);return;}
     if(J.kind==="cup"){AU.startMusic&&AU.startMusic("victory");AU.sfx&&AU.sfx("champ");
-      {const aw={kind:"rg_"+r,key:"cup"+r};AU.startMusic("victory");AU.sfx("champ");playScene(H.cup(G,J),()=>{AU.startMusic("hub");T.cupNight=rgEd(G)===1?1:0;this.night(T,P,1,done);},{bg:"rg_"+H.ring,look:"fight",award:aw});
+      {const aw={kind:"rg_"+r,key:"cup"+r};AU.startMusic("victory");AU.sfx("champ");playScene(H.cup(G,J),()=>{AU.startMusic("hub");T.cupNight=rgEd(G)===1?1:0;const go=()=>this.night(T,P,1,done);if(typeof rsPop==="function"&&rsNew(G,r))rsPop(r,go);else go();},{bg:"rg_"+H.ring,look:"fight",award:aw});
         [600,1300,2200,3300,4700,6200].forEach(ms=>setTimeout(()=>{if(UI.scene&&UI.scene.award===aw)AU.sfx("pop");},ms));}return;} /* v1.91.14: the cup gets the ceremony overlay, fireworks and the victory song */
     const t2=(R.champ[r]||{}).tries||0,P2=t2?((R.nc&&R.nc[r])?RG_POST2._nc:RG_POST2[cid]):null,L2=P2&&(J.res==="W"?P2.lose:P2.win);
     const steps=J.kind==="lost"?H.lost(G,J):[{...this.spk(r,J.res==="W"?"sad":"happy","fight"),t:L2&&L2.length?L2[(t2+(J.n||1))%L2.length]:(J.res==="W"?H.lose:H.win)[Math.min(2,(J.n||1)-1)]},
@@ -2440,7 +2443,7 @@ ${RG[r].champ}（${RG[r].name}冠军）再次接受地区冠军挑战 · 重赛�
   pathHTML(G){const R=G.region;if(!R)return "";const ok=this.travelOk(G);
     const rows=RG_ORDER.map(r=>{const C=RG[r],n=this.beltCount(G,r),c=(R.champ||{})[r]||{},open=this.regOpen(G,r);
       if(!open)return `<div class="rgp-row lock" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><span>${rgPx("lock")}${esc(this.regNeed(r))}</span></div></div>`;
-      const st=c.state==="won"?`${rgPx("cup")}已夺得奖杯`:c.state==="series"?`${rgPx("vs")}冠军赛 对 ${esc(C.champ)} ${c.w||0}-${c.l||0}`:c.state==="letter"?`${rgPx("mail")}可以挑战${esc(C.champ)}`:c.state==="lost"?"等待新的挑战书":`腰带 ${n}/4`;
+      const st=c.state==="won"?`${typeof rsMini==="function"?rsMini(r):rgPx("cup")}已击败冠军`:c.state==="series"?`${rgPx("vs")}冠军赛 对 ${esc(C.champ)} ${c.w||0}-${c.l||0}`:c.state==="letter"?`${rgPx("mail")}可以挑战${esc(C.champ)}`:c.state==="lost"?"等待新的挑战书":`腰带 ${n}/4`;
       const pips=[0,1,2,3].map(i=>`<i class="${i<n||c.state==="won"?"on":""}"></i>`).join("");
       return `<div class="rgp-row" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><em>${pips}</em><span>${st}</span></div>${typeof epLine==="function"?epLine(G,r):""}</div>`;}).join("");
     return `<section class="px card rg-path"><h3>四地区之路</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">剧情地图</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>出发 ▸</button></div></section>`;},
