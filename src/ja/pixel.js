@@ -425,7 +425,7 @@ function drawCamp(ctx,G,t){
   if(!cc){P(bx+28,sy+14,2,8,"#5a3a2a");P(bx+74,sy+14,2,8,"#5a3a2a");}
   if(dl>=5)for(let i=0;i<18;i++)P(sx+i*4,sy-2,2,2,(Math.floor(t/250)+i)%2?"#fff7c4":"#f7d24a");
   ctx.save();ctx.font=`bold ${9*S}px "Chakra Petch","IBM Plex Sans Thai",sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillStyle=look>=4||dl>=1?"#c8283c":"#6a4a3a";ctx.fillText(dl>=3?"シリチャイジムの寮":"シリチャイ・ムエタイジム",(sx+sw2/2)*S,(sy+7)*S);ctx.restore();
+  ctx.fillStyle=look>=4||dl>=1?"#c8283c":"#6a4a3a";const sg=dl>=3?"シリチャイジムの寮":"シリチャイ・ムエタイジム",sgw=(sw2-4)*S,sgm=ctx.measureText(sg).width;if(sgm>sgw)ctx.font=`bold ${9*S*Math.max(.72,sgw/sgm)}px "Chakra Petch","IBM Plex Sans Thai",sans-serif`; /* v1.91.544: long names (Japanese) shrink to stay on the board */ctx.fillText(sg,(sx+sw2/2)*S,(sy+7)*S,sgw);ctx.restore();
   // string lights
   if(look>=6){for(let i=0;i<22;i++){const x=bx-4+i*5,y=(cc?by-2:topY-2)+Math.sin(i/3)*2;const on=(Math.floor(t/400)+i)%3;P(x,y,2,2,["#ffd36b","#ff7b8a","#8ad7ff"][on]);}
     for(let i=0;i<20;i++){const x=150+i*7,y=78+Math.sin(i/2.5)*3;P(x,y,2,2,["#ffd36b","#ff7b8a","#8ad7ff"][(Math.floor(t/400)+i)%3]);}}

@@ -5649,9 +5649,7 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 /* people: less empty space — the hint and the album row sit together at the top, three small buttons share one row */
 @media (max-width:979px){
   main[data-sk="main-people"]{padding-top:8px;gap:8px}main[data-sk="main-people"] .card-h{margin:0;gap:6px 10px;row-gap:6px}main[data-sk="main-people"] .card-h>.meta{margin:0;font-size:12.5px;line-height:1.35}
-  .pbtns:has(.chatb:not([disabled])):has(.giftb){grid-template-columns:repeat(3,minmax(0,1fr))}.pbtns:has(.chatb:not([disabled])) .btn{padding-left:2px;padding-right:2px;gap:4px}
 }
-@media (max-width:480px){.pbtns:has(.chatb:not([disabled])):has(.giftb) .pxi{display:none}}
 /* bottom menu for one thumb: taller tiles with their own frame, bigger icon and word (Man) */
 @media (max-width:979px){
   .hud .tabs{gap:4px;padding-top:0}
@@ -5814,11 +5812,13 @@ html[lang=ja] .fchip .nm .stybadge{font-size:11px;padding:1px 5px}html[lang=ja] 
 @keyframes twk{0%{opacity:.6;box-shadow:none}8%{opacity:1;box-shadow:0 -3px,0 3px,-3px 0,3px 0}20%{opacity:.6;box-shadow:none}30%,100%{opacity:0;box-shadow:none}}
 .chatb .twk i{color:rgba(255,255,255,.75)}.chatb .twk i:nth-child(2),.chatb .twk i:nth-child(3){color:rgba(255,228,138,.75)}
 @media (prefers-reduced-motion:reduce){.chatb .twk i{animation:none}.chatb .twk i:nth-child(-n+2){opacity:1}}
-/* people cards: profile is a small person icon, gift and chat share the rest */
-.pbtns.hasbio.hasbio{grid-template-columns:46px minmax(0,1fr)}.pbtns.hasbio.hasbio:has(.chatb:not([disabled])):has(.giftb){grid-template-columns:46px minmax(0,1fr) minmax(0,1fr)}
-.pbtns.hasbio .btn.biob.biob{padding:0 0 2px;min-width:0}.pbtns.hasbio .biob.biob .pxi{display:block;width:24px;height:22px;margin:auto}
-@media (max-width:480px){html[lang=ja] .pbtns.hasbio .giftb,html[lang=ja] .pbtns.hasbio .chatb{font-size:12px;letter-spacing:-.04em;white-space:nowrap}}
-@media (max-width:480px){html[lang=ja] .pbtns.hasbio.hasbio:has(.chatb:not([disabled])):has(.giftb){grid-template-columns:42px minmax(0,1fr) minmax(0,1.25fr)}html[lang=ja] .pbtns.hasbio .chatb.chatb{font-size:11.5px}}
+/* people cards (Man, 25 Dec): no profile button — her picture opens it. Gift and chat split the whole row, one line of text, no taller than the red button; alone, either one takes the full row */
+.pbtns.pbtns{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pbtns:not(.qpbtns) .btn.btn{min-height:38px;padding-block:0 3px;white-space:nowrap}
+.pbtns .giftb.giftb,.pbtns .chatb.chatb{position:relative;padding-inline:4px;gap:5px}
+.pbtns:not(:has(.chatb:not([disabled]))) .giftb,.pbtns:not(:has(.giftb)) .chatb,.pbtns [data-act="rgbreak"],.pbtns [data-act="xbreak"]{grid-column:1/-1}
+.pbtns .giftb .ftnew{position:absolute;top:-3px;right:-3px;width:9px;height:9px;margin:0;padding:0;border-radius:0;font-size:0;box-shadow:0 0 0 2px #000}
+:lang(ja) .pbtns:has(.giftb):has(.chatb:not([disabled])) :is(.giftb,.chatb) .pxi{display:none}
 /* short notices sit over the header, clear of buttons, speech boxes, the ring and close buttons */
 .toast.toast.toast.toast,.shell:has(>.hud .endweek)~.toast.toast,body:has(.hud .endweek) .toast.toast{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;max-width:min(280px,calc(100vw - 128px));text-align:center}
 /* desktop home: picture, Kru Daeng and the fixture list on the left, the fighters on the right — no empty half under the camp */
@@ -5947,3 +5947,43 @@ p.center{display:block;text-align:center}
   .cpane:not(.on){display:none}
   .g2:has(>.cpane){grid-template-columns:minmax(0,1fr)}
 }
+/* v1.91.544: buttons that broke in Japanese and Chinese, and in every language where a row is only half wide */
+/* short labels only: Japanese breaks between phrases, and both languages share the lines out evenly, so no single character is left on the last line (cards with a paragraph keep normal wrapping) */
+:lang(ja) :is(.btn,.skopen,.skbtn2,[data-act="skline"],.carebtns button,.islot,.ccard){word-break:auto-phrase;text-wrap:balance}:lang(zh) :is(.btn,.skopen,.skbtn2,[data-act="skline"],.carebtns button,.islot,.ccard){text-wrap:balance}
+/* skill tree, half-wide rows: the name gets the room; the whole row opens the reading page, a small arrow says so. height:auto because the bar class .mini{height:7px} also matched and kept rows from growing with a two-line name */
+.skn2.mini.mini{height:auto}.skn2.mini:not(.wide) .skopen{padding-top:9px}
+.skn2.mini:not(.wide) .skread{min-width:0;min-height:0;padding:0;background:none;box-shadow:none;clip-path:none;font-size:0;color:var(--gold)}
+.skn2.mini:not(.wide) .skread::before,.skn2.mini:not(.wide) .skread::after{content:none}
+.skn2.mini:not(.wide) .skread::after{content:"▸";font-size:13px;line-height:1}
+.skn2.mini:not(.wide):has(.skplus) .skread{display:none}
+.skn2.mini:not(.wide) .nm{font-size:13.5px;line-height:1.25;overflow-wrap:break-word}:lang(ja) .skn2.mini:not(.wide) .nm{font-size:13px;letter-spacing:-.03em}
+/* fight, upright phone: x1 x2 x3 on their own row, so each skill button is a third of the screen; the cost sits beside the icon, the name below at full width */
+@media (max-width:760px) and (orientation:portrait){
+.fight .fctl2:has(.skbar2){grid-template-columns:minmax(0,1fr);gap:8px}
+.fight .fctl2:has(.skbar2) .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fight .fctl2.fctl2:has(.skbar2) .seg button{min-height:38px}
+.fight .fctl2 .skbtn2:not(.empty){display:grid;grid-template-columns:18px minmax(0,1fr);gap:3px 5px;align-content:start;min-height:48px;padding:5px 7px 6px}
+.fight .fctl2 .skbtn2:not(.empty) b{grid-column:1/-1;padding-right:0}
+.fight .fctl2 .skbtn2 .skcost{position:static;grid-column:2;grid-row:1;align-self:center;justify-self:end;font-size:12px}
+}
+/* people cards: "lover ♥" stays on one line, the gauge gives way */
+.pcard .pbody.pbody{grid-template-columns:minmax(0,1fr);min-width:0}.pcard .hearts.hearts{min-width:0;max-width:100%}.pcard .hearts.hearts small{flex:none;white-space:nowrap}.pcard .hearts .hgauge{flex:0 1 auto;min-width:30px}
+/* fight, sideways phone and desktop: the cost reads as one group at the end of the button instead of a 9px number on top of the bolt */
+@media (min-width:761px),(orientation:landscape){
+.fight .fctl2 .skbtn2:not(.empty) b{flex:1;min-width:0;padding-right:0}
+.fight .fctl2 .skbtn2 .skcost{position:static;flex:none;font-size:12px}
+}
+/* settings: a button keeps its words on one line, the text beside it wraps instead */
+.set>span:first-child{min-width:0}.set .obtns{flex:none}.set .btn{flex:none;white-space:nowrap}
+/* decorations: the count sits beside the icon, so the name has the whole width */
+.dchip.dchip{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;row-gap:1px;padding:5px 7px 6px}
+.dchip.dchip .dic{grid-row:1;line-height:1}.dchip.dchip i{position:static;grid-column:2;grid-row:1;justify-self:end}.dchip.dchip b,.dchip.dchip small{grid-column:1/-1}:lang(ja) .dchip.dchip b{font-size:12px;letter-spacing:-.05em;white-space:normal}
+/* camp goods: room for a third line; the full name is also shown below once picked */
+.islot.islot{aspect-ratio:auto;min-height:74px;justify-content:flex-start;padding:5px 2px 7px}.islot small{-webkit-line-clamp:4}
+/* gacha box: a long title (English, Japanese) pushed the box wider than the phone and the "?" with the odds off the screen — the title takes two lines instead */
+@media (max-width:899px){.modal.m-gbox{grid-template-columns:minmax(0,1fr)}}.gbhead.gbhead{min-width:0}.gbhead.gbhead h2{min-width:0;white-space:normal;line-height:1.2}:lang(ja) .gbhead h2{font-size:14.5px;word-break:auto-phrase}
+/* running game: the stat words stay on one line */
+.rstat i,.mgame .rnpick .rstat i{width:auto;min-width:16px;white-space:nowrap}:lang(ja) .mgame .rnpick .mbf.rcard,:lang(zh) .mgame .rnpick .mbf.rcard{width:70px}
+/* desktop fight timeline: the opponent's name takes a second line before it is cut */
+.ftl-b.ftl-b span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:break-word}
+/* long card names in the album get a third line */
+:lang(ja) .ccard.pxc b,:lang(zh) .ccard.pxc b{-webkit-line-clamp:3}
