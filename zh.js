@@ -9584,7 +9584,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.551";
+const VERSION="1.91.552";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -22412,6 +22412,19 @@ function xcardMail(G){if(!G||G.casual||G.trial||!G.flags||G.flags.xcardMail||G.f
 {const _s=evMailSweep;evMailSweep=function(G){_s(G);if(G&&G.mail&&Date.now()>=XSHOW_END&&G.mail.some(m=>m.ev==="xcard"))G.mail=G.mail.filter(m=>m.ev!=="xcard");};}
 {const _c=ACT.showcase;ACT.showcase=function(){ccOpt().ltr=0;return _c.apply(this,arguments);};}
 ACT.xcardgo=()=>{ACT.showcase({});if(xshowOn()){const o=ccOpt();o.ask=o.ltr=1;render();}};
+/* v1.91.552 (Man, 25 Dec: "a Merry Christmas letter in the game"): Kati writes just to say it — no errand, a small gift inside. Every story save gets one each Christmas (25–27 Dec, by the player's own calendar);
+   it stays out of a new camp's first two weeks, signs only the people who really live here, and leaves by itself after the 27th. */
+const xgrtOn=()=>{if(typeof liveEvOff==="function"&&liveEvOff())return false;const d=todayStr().slice(5);return d>="12-25"&&d<="12-27";};
+function xgrtMail(G){if(!G||G.casual||G.trial||!G.flags||!xgrtOn()||!((G.season||1)>1||G.week>=3))return;const y=todayStr().slice(0,4),K=G.F&&G.F.kati;if(G.flags.xgrt===y||!K||K.camp!=="player")return;G.flags.xgrt=y;
+  const who=["kati","mali","rin","ploy","fah","prod_B","pailin"].filter(id=>G.F[id]&&G.F[id].camp==="player").map(id=>G.F[id].name).concat("丹师傅").join(" · ");
+  addMail(G,{kind:"event",ev:"xgrt",from:K.name,title:"圣诞快乐",
+    body:"今天没有事要拜托你，就是想给你写封信。\n\n早上我在拳馆门口挂了一只袜子，到了傍晚，被人塞满了没洗的缠手带。到现在还没找到是谁干的。\n\n谢谢你一直陪在擂台边。今晚好好休息，明天我们再接着练。"+"\n\n"+who});}
+{const _f=fixSave;fixSave=function(){const g=_f.apply(this,arguments);try{xgrtMail(g||arguments[0]);}catch(e){console.error("xgrt mail",e);}return g;};}
+{const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{xgrtMail(G);}catch(e){}return r;};}
+{const _a=evMailAct;evMailAct=function(m){if(!m||m.ev!=="xgrt")return _a(m);return m.done?`<p class="meta center">已领取星屑 ✦25</p>`:`<button class="btn primary" data-act="xgrtok" data-v="${m.id}">领取星屑 ✦25</button>`;};}
+{const _k=mailKeep;mailKeep=function(m){return m&&m.ev==="xgrt"?(m.done?"":"act"):_k(m);};}
+{const _s=evMailSweep;evMailSweep=function(G){_s(G);if(G&&G.mail&&!xgrtOn()&&G.mail.some(m=>m.ev==="xgrt"))G.mail=G.mail.filter(m=>m.ev!=="xgrt");};}
+ACT.xgrtok=d=>{const m=(G.mail||[]).find(x=>x.id===d.v);if(!m||m.ev!=="xgrt"||m.done)return;m.done=true;G.dust=(G.dust||0)+25;save();AU.sfx("level");render();};
 {const _l=letterHTML;letterHTML=function(m){try{if(m&&m.kind==="event"&&m.ev==="xfun")return xfunLetterHTML(m);}catch(e){console.error("xfun letter",e);}return _l(m);};}
 
 /* v1.91.490 (Man, 15 Dec: "SR — give it free"): the comedy-outfit party card, art by Man (all seven in costume on the sofa) — free for every save through Kru Daeng's letter, never in a gacha box */
