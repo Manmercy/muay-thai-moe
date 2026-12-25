@@ -961,7 +961,8 @@ function roundFinish(F){const log=F.rlog,kd0=F.kd0;for(const s of [F.A,F.B])s.bu
     F.result=tie&&Math.abs(pd)<1?{win:"D",type:"平",round:F.round}:tie?{win:pd>0?"A":"B",type:"点数胜（优势）",round:F.round,score:`${tA}–${tB}`}:{win:tA>tB?"A":"B",type:"点数胜",round:F.round,score:`${Math.max(tA,tB)}–${Math.min(tA,tB)}`};
     /* v1.91.514 (Man: "side-quest / hat-gang fights losing on points feels odd"): a street fight has no judges — whoever was on top at the end drives the other off.
        Same winner as before (no balance change), only the wording; no scorecard shown */
-    if(F.A.f.camp==="quest"||F.B.f.camp==="quest"){const R=F.result;R.score=null;R.street=1;R.type=R.win==="D"?"双方各退一步，散开了":R.win==="A"?"把对手赶走了":"打不过，退开了";}}
+    /* v1.91.543: …but not a regional title bout, a local ring or the Naka night — those fighters carry camp "quest" too, and lost their scorecard */
+    const off=f=>f.camp==="quest"&&!f.rg&&!f.rgLocal&&!f.nl;if(off(F.A.f)||off(F.B.f)){const R=F.result;R.score=null;R.street=1;R.type=R.win==="D"?"双方各退一步，散开了":R.win==="A"?"把对手赶走了":"打不过，退开了";}}
   return log;
 }
 function quickFight(fa,fb,seed,rounds,tacA){const F=newFight(fa,fb,{seed,rounds});F.A.tac=tacA||aiTac(fa,F.rng);F.B.tac=aiTac(fb,F.rng);
@@ -1006,7 +1007,7 @@ function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isa
 function regionWeek(G){if(typeof cupWeekly==="function")cupWeekly(G);if(typeof vecWeekly==="function")vecWeekly(G);/* v1.91.254: Arc 3 starts eight weeks after the Golden Tiger */if(!regionOn())return;if(!G.region){if(regionReady(G))regionStart(G);return;}
   if(typeof REGION!=="undefined"&&REGION.weekly)REGION.weekly(G);}
 /* a regional bout just ended: queue it for region.js (it may still be loading) */
-function regionAfterFight(G,b,ret,F){if(!G.region)return;G.region.pend=G.region.pend||[];G.region.lastRes={bid:b.id,res:ret?ret.res:null}; /* v1.91.93: the local-ring knockout reads the result straight after the bout */const rt=(F&&F.result&&F.result.type)||"";G.region.pend.push({bid:b.id,a:b.a,b:b.b,region:b.region,res:ret?ret.res:null,kdA:F&&F.A?F.A.kd||0:0,stop:!!rt&&!/^ชนะคะแนน|^เสมอ/.test(rt)});
+function regionAfterFight(G,b,ret,F){if(!G.region)return;G.region.pend=G.region.pend||[];G.region.lastRes={bid:b.id,res:ret?ret.res:null}; /* v1.91.93: the local-ring knockout reads the result straight after the bout */const rt=(F&&F.result&&F.result.type)||"";G.region.pend.push({bid:b.id,a:b.a,b:b.b,region:b.region,res:ret?ret.res:null,kdA:F&&F.A?F.A.kd||0:0,stop:!!rt&&!!F.result&&F.result.win!=="D"&&!F.result.score&&!F.result.street/* v1.91.543: read from the result, not from its Thai wording */});
   if(typeof REGION!=="undefined"&&REGION.flush)REGION.flush(G);}
 function stageOf(w){return w<=20?"local":w<=40?"district":w<=50?"final":"off";}
 const STAGE_NAME={local:"区赛",district:"县赛",final:"府冠军赛",off:"年末总结"};
@@ -4416,10 +4417,14 @@ function fiveYearSteps(G){const out=[{n:"nar",bg:"camp",t:"五张年度合照排
   if(R.some(f=>f.id==="kati"))out.push({n:"kati",f:"happy",l:"casual",t:`爷爷，我们拳馆再也不会关门了。而且，我也不再是一个人了`});
   if(top&&top.id!=="kati")out.push({n:top.id,f:"happy",l:"casual",t:`${CALL(G,top.id)}，第六年也要像这样在一起哦`});
   return out;}
+/* v1.91.543: a year spent winning regional belts and cups used to end with "no trophy this year" */
+function rgYear(G,y){const H=(G.honors||[]).filter(h=>(h.season||1)===y&&G.F[h.id]&&G.F[h.id].camp==="player"),c=H.filter(h=>/^rg_/.test(h.kind)).length,b=H.filter(h=>h.kind==="rgbelt").length;
+  return c?[{n:"coach",t:`今年咱们拳馆拿了${c}座地区奖杯，都摆在猜师傅的照片旁边了，我到现在还看不腻`}]:b?[{n:"coach",t:`今年咱们从外府带回了${b}条腰带，咱们的孩子打给全国人看了`}]:[];}
 function yearEndScene(G){const y=G.season||1,R=roster(G),pChamp=Object.entries(G.champ).filter(([d,id])=>G.F[id]&&G.F[id].camp==="player").map(([d,id])=>G.F[id]);
   const top=R.slice().sort((a,b)=>(b.bond||0)-(a.bond||0))[0];
   const steps=[{n:"nar",t:`五月底，诗里猜拳馆的第${y}年  落下了帷幕，大家在拳馆招牌前排成一排，拍下年度合照`},
-    pChamp.length?{n:"coach",t:`${pChamp.map(f=>f.name).join(" 和 ")} 拿下今年的府冠军，新奖杯已经摆进荣誉角，就在猜爷爷的照片旁边`}
+    ...rgYear(G,y),
+    rgYear(G,y).length&&!pChamp.length?{n:"coach",t:"明天还是五点起来跑步。……不过今晚先吃饱"}:pChamp.length?{n:"coach",t:`${pChamp.map(f=>f.name).join(" 和 ")} 拿下今年的府冠军，新奖杯已经摆进荣誉角，就在猜爷爷的照片旁边`}
       :{n:"coach",t:"今年还没拿到奖杯。可是大家都在，每天早上一起训练……泰拳馆要用这个来衡量"},
     G.debt>0?{n:"nar",t:`猜爷爷的债还剩 ${fmt(G.debt)}，一年一年慢慢还吧`}:{n:"nar",t:"诗里猜拳馆已经没有债了，拳馆的招牌完完全全属于大家"}];
   if(top)steps.push({n:top.id,f:"happy",l:"casual",t:`${CALL(G,top.id)}，明年也要像这样在一起哦`});
@@ -9576,7 +9581,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.542";
+const VERSION="1.91.543";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);

@@ -429,6 +429,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"nar",show:[{id:"npc:krerk"}],t:"一位身穿深绿西装、绣着金色那伽的男人走上台，笑容灿烂，然后抬手轻轻止住掌声"},
  {n:"npc",who:"格立先生",t:"奥运是很久以前的事了，今天是年轻拳手们的日子，不是打不动的老人的"},
  {n:"npc",who:"格立先生",t:"规则很简单，每个地区四个府，集齐四条府冠军腰带，就有资格挑战地区冠军，打三场，赢两场拿奖杯"},
+ {n:"npc",who:"格立先生",t:"哪家拳馆集齐四座奖杯，就是四地区冠军"},
  {n:"npc",who:"格立先生",t:"收集腰带时的旅费，请各拳馆自行负担，至于奖杯战，那伽能量全额支付……喝那伽，打不完！"},
  {n:"nar",show:[],t:"笑声响遍全场，四盏聚光灯照在舞台上，主持人逐一念出各地区冠军的名字"},
  {vid:"regional_open"}, /* v1.91.429 (Man): 10-second anime opening of the four champions, like Kati's first-meeting clip */
@@ -1608,7 +1609,7 @@ RG_SIDE.isan={cid:"tabtim",bg:"fair",ring:"bg_fair_fest.webp",title:"计划外�
    {n:"nar",t:"还没有人来得及回话，五六个背心男就挤了进来，带头的是脸上有斑、手里拿着白酒杯的男人"},
    {n:"npc",who:"斑虎",t:"哇，伊善第一红宝石塔婷，带了一整车女子拳馆来啊，女人打拳只能表演而已，对吧宁哥"},
    {n:"npc",who:"宁哥",img:"nil_smirk",t:"是你自己说的，我没说"},
-   {n:"tabtim",f:"angry",l:"casual",t:"……宁哥就这样站着跟他一起笑吗"},
+   {n:"tabtim",f:"angry",l:"casual",t:"……宁哥就这样站着跟他一起笑吗",mk:"nil"},
    {n:"npc",who:"庙会擂台播报员",img:"caster_shout",t:"各位观众！节目之外的特别赛！清迈来的女子拳馆，连战三场挑战庙会好汉！请大家加油！"},
    {n:"coach",t:"不用拿谁的名字来赌，上去打给他们看就够了，准备好的就上"}],
   win:G=>[{n:"nar",t:"斑虎仰躺在寺庙擂台中央，全庙会的欢呼声盖过了莫兰，手下把老大抬上皮卡，整群人飞奔逃走"},
@@ -1693,7 +1694,7 @@ RG_SIDE.central={cid:"alicia",bg:"tvstudio",ring:"bg_tvstudio.webp",title:"计�
    {n:"npc",who:"梅贝尔",t:"是诗里猜拳馆的经理对吧！来得正好，两个保全挡不住了"},
    {n:"npc",who:"米妮",t:"艾丽西亚在化妆室里，门锁着，怎么都不肯出来"},
    {n:"npc",who:"私生饭头头",t:"开门！艾丽西亚在直播里答应过要见粉丝的！"},
-   {n:"alicia",f:"angry",l:"casual",t:"我答应过见粉丝，没有答应让人闯进化妆室！……经理？你真的来了吗"},
+   {n:"alicia",f:"angry",l:"casual",t:"我答应过见粉丝，没有答应让人闯进化妆室！……经理？你真的来了吗",mk:"came"},
    {n:"coach",t:"走道很窄，不用打大场面，把这些人从门口挡开就够了，准备好的就上"}],
   win:G=>[{n:"nar",t:"粉丝头头靠墙坐倒，活动保全带着观光警察赶到，私生饭一个一个从后门被带走"},
    {n:"npc",who:"米妮",t:"清场完毕！……哇，诗里猜拳馆是真材实料耶"},
@@ -3081,7 +3082,7 @@ function rgKritSteps(G){return [
  {n:"coach",t:"那晚他要人上传的影片……原来一开始就计划好了"},
  {n:"nar",t:"你打给艾丽西亚，十分钟后她搭计程车到了拳馆，帽子压得低低的，口罩还没拿下来"},
  {n:"alicia",f:"angry",l:"casual",t:"……我自己看"},
- {n:"nar",t:"艾丽西亚把每一页都看完，一句话也没说，拿着纸的手一点都没抖"},
+ {n:"nar",t:"艾丽西亚把每一页都看完，一句话也没说，拿着纸的手一点都没抖",mk:"read"},
  {n:"nar",t:"一辆银色轿车停在拳馆前，吉先生把手机贴在耳边下了车，跟平常一样笑得很灿烂"},
  {n:"npc",who:"吉先生 私人经纪人",img:"krit",t:"艾丽西亚！找你好久了，那伽有新工作，酬劳两倍，只要在这间拳馆直播练拳一小时——"},
  {n:"nar",show:[{id:"npc:krit"},{id:"npc:mint"}],t:"他的视线停在敏手里的文件夹上"},
@@ -3093,7 +3094,7 @@ function rgKritSteps(G){return [
   {t:"“这间拳馆不欢迎出卖自己人的人”",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"npc",who:"吉先生 私人经纪人",img:"krit_panic",t:"……不过是间乡下拳馆，没资格命令我！"},{n:"coach",t:"就是这间乡下拳馆的孩子替你的歌手受了伤，从哪里进来就从哪里出去"}]},
   {t:"“艾丽西亚，你自己决定”",fx:G2=>rgMeet(G2,"alicia",4),then:[{n:"alicia",f:"happy",l:"casual",t:"……谢谢你让我选，从来没有人让我选过"}]},
   {t:"把手机递给艾丽西亚，让她当着他的面打给唱片公司",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"nar",t:"艾丽西亚打开扩音，拨了唱片公司高层的号码，然后把手机放在吉先生面前的桌上"}]}]},
- {n:"alicia",f:"angry",l:"casual",t:"Mr. Krit, you're fired. 我已经通知唱片公司，个人经理合约今天结束，那伽那笔钱让律师去谈"},
+ {n:"alicia",f:"angry",l:"casual",t:"Mr. Krit, you're fired. 我已经通知唱片公司，个人经理合约今天结束，那伽那笔钱让律师去谈",mk:"fired"},
  {n:"npc",who:"吉先生 私人经纪人",img:"krit_panic",t:"你能走多远，没有我，你不过是个会打拳的漂亮小女生——"},
  {n:"alicia",f:"happy",l:"casual",t:"对，我打拳。Goodbye."},
  {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:mint"}],t:"银色轿车倒车离开时，擦到了茉莉花的花盆，茉莉抿紧嘴巴忍着不笑出来"},
@@ -3421,7 +3422,7 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
    {n:"npc",who:"梅贝尔",t:`是诗里猜拳馆的经理吧！我是 Sportygal 的梅贝尔，今晚有迷你演唱会，地点在${D.name}，有一群私生饭从华富里就一直跟着艾丽西亚`},
    {n:"npc",who:"梅贝尔",t:"艾丽西亚因为那支蠢影片，不肯打给你们拳馆，可是保全只有两个人，所以我自己打了！"}];
   X.noT=G=>alSt(G)>=3?_n(G):[{n:"npc",who:"梅贝尔",t:"……好吧，我自己想办法"}];
-  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&/คุณมาจริง ๆ เหรอ$/.test(x.t||""));
+  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&x.mk==="came");
     if(i>=0)S[i]={...S[i],t:"我答应过要见粉丝，没答应让人闯进化妆室！……经理？为什么会来，我明明对你们拳馆说过那种话"};}return S;};}
  /* a night out before she knows: not a date, one question */
  {const _d=REGION.dateLines;REGION.dateLines=function(cid,D,dest){if(cid!=="alicia"||alSt(G)>=3)return _d.call(this,cid,D,dest);
@@ -3431,8 +3432,8 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
      {t:"“因为我不知道有这支影片，直到你拿给我看”",fx:G2=>rgMeet(G2,"alicia",1),then:[A("flustered","……完全不知道吗"),{n:"nar",t:"艾丽西亚沉默了很久，然后整晚都没再提起影片"}]},
      {t:"“说了你也不会信，所以想让你自己看”",fx:G2=>rgMeet(G2,"alicia",1),then:[A("pout","……我正在看，还没看完")]}]})];};}
  /* the reveal on Krit's day (when the backstage night came first): the same folder holds the editing order */
- {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G),at=re=>S.findIndex(x=>x&&typeof x.t==="string"&&re.test(x.t));
-   if(alSt(G)<3){let i=at(/^อลิเซียอ่านทุกหน้า/);if(i>=0)S.splice(i+1,0,
+ {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G);
+   if(alSt(G)<3){let i=S.findIndex(x=>x&&x.mk==="read");if(i>=0)S.splice(i+1,0,
       {n:"npc",who:"敏",img:"mint_flustered",t:"还有……最后一页，吉先生跟剪接人员的对话，讲的是这间拳馆经理的访谈影片"},
       {n:"nar",t:"“剪到只剩六秒，签那伽联赛之前，艾丽西亚必须先跟那间拳馆疏远”"},
       A("sad","……害我对这间拳馆生气的那支影片，也是他做的"),A("sad","我用六秒就断定了你，明明这间拳馆的人为了帮我挡门流了血"));
@@ -3441,7 +3442,7 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
       {n:"nar",t:"那天晚上，艾丽西亚从哈努曼拳馆的训练室开直播，没有环形灯，没有脚本"},
       A("happy","各位，我之前凭一支六秒的影片谈过诗里猜拳馆，是我错了，完整影片贴在这场直播下面……就这样，我回去练拳了"),
       {fx:G2=>{G2.region.alClip=3;}});}
-   else if(G.region.alClip===3){const i=at(/^Mr\. Krit, you're fired/);if(i>=0)S.splice(i,0,A("angry","剪影片抹黑这间拳馆还不够，还把我的行程卖掉"));}
+   else if(G.region.alClip===3){const i=S.findIndex(x=>x&&x.mk==="fired");if(i>=0)S.splice(i,0,A("angry","剪影片抹黑这间拳馆还不够，还把我的行程卖掉"));}
    return S;};}
 }
 /* the reveal on its own: two Central provinces in and the backstage night hasn't come — Mint finds the editing order and the full interview */
@@ -3499,7 +3500,7 @@ RG_TRIPX.khonkaen={bg:"night_isan",steps:G=>{const T=rgLine("tabtim");return rgI
  {fx:G2=>{G2.flags.ttFah=1;}},{n:"nar",t:"回去前，珐和塔婷交换了电话"}]
  :[{n:"nar",t:"那晚，塔婷带全馆去根那空湖边吃烤肉锅，捣的沾酱辣到没人敢碰"},T("pout","没有人吃辣赢得过塔婷……好寂寞哦"),{fx:G2=>rgMeet(G2,"tabtim",1)}];}};
 /* Tabtim's brother Nil sides with the drunk who says women only fight for show — Fah tells him off, Ploy says one line, Tabtim keeps the answer for the ring */
-{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&/ยืนหัวเราะตามมัน/.test(x.t||""));if(i<0)return S;
+{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&x.mk==="nil");if(i<0)return S;
   const fah=rgInT(G,"fah"),ploy=rgInT(G,"ploy"),ex=[];
   if(fah)ex.push({n:"fah",f:"angry",l:"casual",t:"喂！哪有这种哥哥，站在那里跟着瞧不起自己妹妹的人一起笑！珐最讨厌这种男人了！"},
    {n:"npc",who:"宁哥",img:"nil_smirk",t:"哪来的小鬼在叫"},{n:"fah",f:"angry",l:"casual",t:"现在就能上擂台的小鬼！要不要试试！"});

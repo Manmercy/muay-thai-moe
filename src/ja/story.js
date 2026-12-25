@@ -1321,10 +1321,14 @@ function fiveYearSteps(G){const out=[{n:"nar",bg:"camp",t:"五枚の年間写真
   if(R.some(f=>f.id==="kati"))out.push({n:"kati",f:"happy",l:"casual",t:`おじいちゃん、うちのジムはもう閉まりませんよ。それに、もうわたし一人じゃないんです`});
   if(top&&top.id!=="kati")out.push({n:top.id,f:"happy",l:"casual",t:`${CALL(G,top.id)}、六年目もこうして一緒にいましょうね`});
   return out;}
+/* v1.91.543: a year spent winning regional belts and cups used to end with "no trophy this year" */
+function rgYear(G,y){const H=(G.honors||[]).filter(h=>(h.season||1)===y&&G.F[h.id]&&G.F[h.id].camp==="player"),c=H.filter(h=>/^rg_/.test(h.kind)).length,b=H.filter(h=>h.kind==="rgbelt").length;
+  return c?[{n:"coach",t:`今年うちが取った地方のトロフィーは${c}個。チャイじいさんの写真の隣に並べてある。まだ見飽きんな`}]:b?[{n:"coach",t:`今年うちが他県から持ち帰ったベルトは${b}本。うちの子たちの試合を、国じゅうが見たんだ`}]:[];}
 function yearEndScene(G){const y=G.season||1,R=roster(G),pChamp=Object.entries(G.champ).filter(([d,id])=>G.F[id]&&G.F[id].camp==="player").map(([d,id])=>G.F[id]);
   const top=R.slice().sort((a,b)=>(b.bond||0)-(a.bond||0))[0];
   const steps=[{n:"nar",t:`五月末、シリチャイジムのシーズン ${y} が幕を閉じた。みんなジムの看板の前に並んで、恒例の年間写真を撮る`},
-    pChamp.length?{n:"coach",t:`${pChamp.map(f=>f.name).join(" と ")} が今年の県大会を制した。新しいトロフィーは、チャイじいさんの写真の横の栄誉コーナーに飾られた`}
+    ...rgYear(G,y),
+    rgYear(G,y).length&&!pChamp.length?{n:"coach",t:"明日もいつも通り五時から走るぞ。…だが今夜は腹いっぱい食え"}:pChamp.length?{n:"coach",t:`${pChamp.map(f=>f.name).join(" と ")} が今年の県大会を制した。新しいトロフィーは、チャイじいさんの写真の横の栄誉コーナーに飾られた`}
       :{n:"coach",t:"今年はまだトロフィーを取れていない。でもみんなそろっていて、毎朝一緒に練習している…ムエタイジムはそういうもので測るものだ"},
     G.debt>0?{n:"nar",t:`チャイじいさんの借金は、まだ ${fmt(G.debt)} 残っている。一年ずつ少しずつ返していく`}:{n:"nar",t:"シリチャイジムはもう借金がない。ジムの看板は、完全にみんなのものだ"}];
   if(top)steps.push({n:top.id,f:"happy",l:"casual",t:`${CALL(G,top.id)}、来年もこうして一緒にいましょうね`});

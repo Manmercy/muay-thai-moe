@@ -1321,10 +1321,14 @@ function fiveYearSteps(G){const out=[{n:"nar",bg:"camp",t:"รูปประจ
   if(R.some(f=>f.id==="kati"))out.push({n:"kati",f:"happy",l:"casual",t:`ปู่คะ ค่ายเราไม่ปิดแล้วนะคะ แล้วก็ไม่ได้เหลือหนูคนเดียวแล้วด้วย`});
   if(top&&top.id!=="kati")out.push({n:top.id,f:"happy",l:"casual",t:`${CALL(G,top.id)}คะ ปีที่หกก็อยู่ด้วยกันแบบนี้นะคะ`});
   return out;}
+/* v1.91.543: a year spent winning regional belts and cups used to end with "no trophy this year" */
+function rgYear(G,y){const H=(G.honors||[]).filter(h=>(h.season||1)===y&&G.F[h.id]&&G.F[h.id].camp==="player"),c=H.filter(h=>/^rg_/.test(h.kind)).length,b=H.filter(h=>h.kind==="rgbelt").length;
+  return c?[{n:"coach",t:`ปีนี้ค่ายเราได้ถ้วยระดับภาคมา ${c} ใบ ตั้งเรียงอยู่ข้างรูปปู่ชัยแล้ว ครูยังมองไม่เบื่อเลย`}]:b?[{n:"coach",t:`ปีนี้ค่ายเราได้เข็มขัดจากต่างจังหวัดมา ${b} เส้น เด็กบ้านเราไปชกให้คนทั้งประเทศเห็นแล้ว`}]:[];}
 function yearEndScene(G){const y=G.season||1,R=roster(G),pChamp=Object.entries(G.champ).filter(([d,id])=>G.F[id]&&G.F[id].camp==="player").map(([d,id])=>G.F[id]);
   const top=R.slice().sort((a,b)=>(b.bond||0)-(a.bond||0))[0];
   const steps=[{n:"nar",t:`ปลายเดือนพฤษภาคม ปีที่ ${y} ของค่ายศิริชัยปิดฉากลง ทุกคนมายืนเรียงกันหน้าป้ายค่ายเพื่อถ่ายรูปประจำปี`},
-    pChamp.length?{n:"coach",t:`${pChamp.map(f=>f.name).join(" กับ ")} คว้าแชมป์จังหวัดปีนี้ ถ้วยใบใหม่ไปอยู่ในมุมเกียรติยศข้างรูปปู่ชัยแล้ว`}
+    ...rgYear(G,y),
+    rgYear(G,y).length&&!pChamp.length?{n:"coach",t:"พรุ่งนี้ตีห้าวิ่งเหมือนเดิม …แต่คืนนี้กินให้อิ่มก่อน"}:pChamp.length?{n:"coach",t:`${pChamp.map(f=>f.name).join(" กับ ")} คว้าแชมป์จังหวัดปีนี้ ถ้วยใบใหม่ไปอยู่ในมุมเกียรติยศข้างรูปปู่ชัยแล้ว`}
       :{n:"coach",t:"ปีนี้เรายังไม่ได้ถ้วย แต่ทุกคนยังอยู่ครบ ยังซ้อมด้วยกันทุกเช้า …ค่ายมวยวัดกันแบบนี้แหละ"},
     G.debt>0?{n:"nar",t:`หนี้ของปู่ชัยยังเหลือ ${fmt(G.debt)} ค่อย ๆ จ่ายกันไปปีต่อปี`}:{n:"nar",t:"ค่ายศิริชัยไม่มีหนี้ติดตัวแล้ว ป้ายค่ายเป็นของทุกคนเต็มตัว"}];
   if(top)steps.push({n:top.id,f:"happy",l:"casual",t:`${CALL(G,top.id)}คะ ปีหน้าก็อยู่ด้วยกันแบบนี้อีกนะคะ`});

@@ -48,7 +48,7 @@ function epMeet(G,T,r){const cid=epCid(r),f=G.F[cid],nm=f?f.name:RG[r].champ;
   if(rgIn(G,cid))return epInT(G,T,cid)?{n:"nar",t:`${nm}, on this trip with us, leads the way herself. No one needs to show her`}:{n:"nar",t:`${nm} video-calls from the Sirichai camp, the screen shaking with the moving car`};
   return {n:"nar",t:`${nm} has been waiting in the hotel lobby since early evening`};}
 const epC=(r,f,t)=>({n:epCid(r),f,l:"casual",t});
-const epN=t=>({n:"nar",t});
+const epN=(t,mk)=>mk?{n:"nar",t,mk}:{n:"nar",t};
 const epNpc=(who,t,img)=>img?{n:"npc",who,img,t}:{n:"npc",who,t};
 /* the travelling girl with the most heart says something (falls back to narration) */
 function epGirl(G,T,lines){const L=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)&&epInT(G,T,f.id)).sort((a,b)=>(b.bond||0)-(a.bond||0));const f=L[0];
@@ -131,7 +131,10 @@ if(typeof REGION!=="undefined"&&!REGION.__ep){REGION.__ep=1;
     return t0.call(this,b,done);};
   const w0=REGION.weekScene;REGION.weekScene=function(G,done){if(epWeekScene(G,done))return;return w0.call(this,G,done);};
   const h0=REGION.html;REGION.html=function(){let h=h0.call(this);try{for(const r of RG_ORDER){const L=epLine(G,r);if(!L)continue;const k=`<h3>${esc(RG[r].name)}</h3>`;h=h.replace(k,k+L);}}catch(e){}return h;};
-  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){if(!epDueAt(G,p))continue;h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small>holiday · local ring</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 Story waiting</small>`);/* v1.91.386: the hint says what the scroll means */}}catch(e){}return h;};
+  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);
+    /* the hint says what the scroll means, and who would like to come along. v1.91.543: found by the province's own button — matching the Thai wording left the scroll off the map in Japanese and Chinese */
+    try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const got=!!((G.region.belts||{})[r]||{})[p],w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||""):"";
+      h=h.replace(new RegExp(`(data-v="${p}">[^<]*)<small[^>]*>[^<]*</small>`),(m,a)=>`${a}<small class="ep-due">${got?"":`${D.km} km · `}📜 A story is waiting ${nm?` · ${esc(nm)} would like to come`:""}</small>`);}}catch(e){}return h;};
   /* the quick-trip box is always offered for a story trip */
   const q0=REGION.canQuick;REGION.canQuick=function(G,dest){return q0.call(this,G,dest)||(!!epDueAt(G,dest)&&!!((G.region.arrived||{})[ROAD_DEST[dest].r]));};}
 
@@ -237,7 +240,7 @@ EPIC.north={title:"Jin Long's Shadow",cid:"baibua",land:2,inviteBg:"home_baibua"
   epNpc("Baibua's mother","The villagers asked us to thank every one of you","baibua_mom_soft"),
   epNpc("Baibua's father","The hillside plot in Mae Rim that Jin Long had its eye on… the owner won't sell to anyone now. He'd like the camp that saved everyone to use it","baibua_dad_smile"),
   epC("north","flustered","Mum and Dad would like the Sirichai camp to open a branch on the hill side of Chiang Mai… I'll help you find the place myself"),
-  epN("Sirichai camp can now open a Northern branch · see the land in Camp ▸ Branches · the hillside plot in Mae Rim comes at a special price")]};
+  epN("Sirichai camp can now open a Northern branch · see the land in Camp ▸ Branches · the hillside plot in Mae Rim comes at a special price","open")]};
 
 /* ================= ภาคอีสาน · ทับทิม · สายเลือดมวยโคราช ================= */
 /* her brother Nil signed with the Naka League; the secret (he did it to pay for their father's back) comes out in Ubon.
@@ -337,7 +340,7 @@ EPIC.isan={title:"Korat Blood",cid:"tabtim",land:2,inviteBg:"camp_phimai",
   epNpc("Brother Nil","I only drove her here. I didn't come to say thanks","nil"),
   epC("isan","happy","Nil drove four hundred kilometres just to drop me off, ha ha"),
   epN("That night the three siblings light the orange-cat rocket in the middle of the Sirichai yard. It shoots straight up into the sky without the slightest tilt"),
-  epN("Sirichai camp can now open an Isan branch · see the land in Camp ▸ Branches · the old boxing yard in Phimai comes at a special price")],
+  epN("Sirichai camp can now open an Isan branch · see the land in Camp ▸ Branches · the old boxing yard in Phimai comes at a special price","open")],
  /* the special round: the three siblings light the orange-cat rocket together (RG_RKT with its own title and target) */
  inviteAfter:(G,done)=>{if(typeof RG_RKT==="undefined"){done();return;}
    playScene([epC("isan","happy","Manager, help us aim one more time! This time the three of us light it together. Higher than any rocket our family's ever lit!")],()=>RG_RKT.open(best=>{const ok=best>=280;if(typeof rgMeet==="function")rgMeet(G,"tabtim",ok?3:1);G.rep=(G.rep||0)+(ok?1:0);save();
@@ -447,7 +450,7 @@ EPIC.south={title:"The White Bear of the Andaman",cid:"chaba",land:2,inviteBg:"p
   epNpc("Chaba's father","The Rawai fishermen met. The old pier next to the yard isn't used by anyone. They want the boxing camp there: \"This place is safe now because of the camp\"","chaba_dad_soft"),
   epC("south","happy","…A Sirichai camp by the sea. I want to see it"),
   epN("The next stormy night, Chaba slept"),
-  epN("Sirichai camp can now open a Southern branch · see the land in Camp ▸ Branches · the Rawai fishermen's pier comes at a special price")]};
+  epN("Sirichai camp can now open a Southern branch · see the land in Camp ▸ Branches · the Rawai fishermen's pier comes at a special price","open")]};
 
 /* ================= ภาคกลาง · อลิเซีย · เจ้าหญิงที่เลือกเอง ================= */
 /* the villain is the sasaeng leader (back on new accounts after the ban). Sportygal (Alicia, Mabelle, Minnie) is their own group —
@@ -551,6 +554,6 @@ EPIC.central={title:"The princess who chooses",cid:"alicia",land:0,inviteBg:"sun
   epNpc("Minnie","A place where kids can learn without being afraid someone will post their address","minnie_smirk"),
   epC("central","flustered","A Sirichai branch in the Central Plains… I'd like it in Lopburi town. Near the Prang, near the monkeys who saved me"),
   epNpc("Alicia's mother","Our family has an empty plot in Lopburi town. Take it at whatever price you can manage, darling","alicia_mom_soft"),
-  epN("Sirichai camp can now open a Central branch · see the land in Camp ▸ Branches · the plot in Lopburi town comes at a special price")]};
+  epN("Sirichai camp can now open a Central branch · see the land in Camp ▸ Branches · the plot in Lopburi town comes at a special price","open")]};
 
 if(typeof module!=="undefined")module.exports={EPIC,epOpen,epDueAt};

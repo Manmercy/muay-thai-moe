@@ -961,7 +961,8 @@ function roundFinish(F){const log=F.rlog,kd0=F.kd0;for(const s of [F.A,F.B])s.bu
     F.result=tie&&Math.abs(pd)<1?{win:"D",type:"Draw",round:F.round}:tie?{win:pd>0?"A":"B",type:"Decision win (on dominance)",round:F.round,score:`${tA}–${tB}`}:{win:tA>tB?"A":"B",type:"Decision win",round:F.round,score:`${Math.max(tA,tB)}–${Math.min(tA,tB)}`};
     /* v1.91.514 (Man: "side-quest / hat-gang fights losing on points feels odd"): a street fight has no judges — whoever was on top at the end drives the other off.
        Same winner as before (no balance change), only the wording; no scorecard shown */
-    if(F.A.f.camp==="quest"||F.B.f.camp==="quest"){const R=F.result;R.score=null;R.street=1;R.type=R.win==="D"?"Both backed off and went their ways":R.win==="A"?"Drove them off":"Couldn't keep up — had to back off";}}
+    /* v1.91.543: …but not a regional title bout, a local ring or the Naka night — those fighters carry camp "quest" too, and lost their scorecard */
+    const off=f=>f.camp==="quest"&&!f.rg&&!f.rgLocal&&!f.nl;if(off(F.A.f)||off(F.B.f)){const R=F.result;R.score=null;R.street=1;R.type=R.win==="D"?"Both backed off and went their ways":R.win==="A"?"Drove them off":"Couldn't keep up — had to back off";}}
   return log;
 }
 function quickFight(fa,fb,seed,rounds,tacA){const F=newFight(fa,fb,{seed,rounds});F.A.tac=tacA||aiTac(fa,F.rng);F.B.tac=aiTac(fb,F.rng);
@@ -1006,7 +1007,7 @@ Kerk, Chairman of NAGA Energy Drink`});}
 function regionWeek(G){if(typeof cupWeekly==="function")cupWeekly(G);if(typeof vecWeekly==="function")vecWeekly(G);/* v1.91.254: Arc 3 starts eight weeks after the Golden Tiger */if(!regionOn())return;if(!G.region){if(regionReady(G))regionStart(G);return;}
   if(typeof REGION!=="undefined"&&REGION.weekly)REGION.weekly(G);}
 /* a regional bout just ended: queue it for region.js (it may still be loading) */
-function regionAfterFight(G,b,ret,F){if(!G.region)return;G.region.pend=G.region.pend||[];G.region.lastRes={bid:b.id,res:ret?ret.res:null}; /* v1.91.93: the local-ring knockout reads the result straight after the bout */const rt=(F&&F.result&&F.result.type)||"";G.region.pend.push({bid:b.id,a:b.a,b:b.b,region:b.region,res:ret?ret.res:null,kdA:F&&F.A?F.A.kd||0:0,stop:!!rt&&!/^ชนะคะแนน|^เสมอ/.test(rt)});
+function regionAfterFight(G,b,ret,F){if(!G.region)return;G.region.pend=G.region.pend||[];G.region.lastRes={bid:b.id,res:ret?ret.res:null}; /* v1.91.93: the local-ring knockout reads the result straight after the bout */const rt=(F&&F.result&&F.result.type)||"";G.region.pend.push({bid:b.id,a:b.a,b:b.b,region:b.region,res:ret?ret.res:null,kdA:F&&F.A?F.A.kd||0:0,stop:!!rt&&!!F.result&&F.result.win!=="D"&&!F.result.score&&!F.result.street/* v1.91.543: read from the result, not from its Thai wording */});
   if(typeof REGION!=="undefined"&&REGION.flush)REGION.flush(G);}
 function stageOf(w){return w<=20?"local":w<=40?"district":w<=50?"final":"off";}
 const STAGE_NAME={local:"Subdistrict round",district:"District round",final:"Provincial final",off:"Year end"};
@@ -4416,10 +4417,14 @@ function fiveYearSteps(G){const out=[{n:"nar",bg:"camp",t:"Five yearly photos ha
   if(R.some(f=>f.id==="kati"))out.push({n:"kati",f:"happy",l:"casual",t:`Grandpa, our camp isn't closing anymore. And I'm not the only one left here now.`});
   if(top&&top.id!=="kati")out.push({n:top.id,f:"happy",l:"casual",t:`${CALL(G,top.id)}, let's stay together like this in year six too, okay?`});
   return out;}
+/* v1.91.543: a year spent winning regional belts and cups used to end with "no trophy this year" */
+function rgYear(G,y){const H=(G.honors||[]).filter(h=>(h.season||1)===y&&G.F[h.id]&&G.F[h.id].camp==="player"),c=H.filter(h=>/^rg_/.test(h.kind)).length,b=H.filter(h=>h.kind==="rgbelt").length;
+  return c?[{n:"coach",t:`Regional cups our camp won this year: ${c}. They stand in a row beside Grandpa Chai's photo, and I still can't stop looking at them`}]:b?[{n:"coach",t:`Province belts we brought home this year: ${b}. Our girls have fought in front of the whole country now`}]:[];}
 function yearEndScene(G){const y=G.season||1,R=roster(G),pChamp=Object.entries(G.champ).filter(([d,id])=>G.F[id]&&G.F[id].camp==="player").map(([d,id])=>G.F[id]);
   const top=R.slice().sort((a,b)=>(b.bond||0)-(a.bond||0))[0];
   const steps=[{n:"nar",t:`Late May. Year ${y} at Sirichai Camp comes to a close. Everyone lines up in front of the camp sign for the yearly photo.`},
-    pChamp.length?{n:"coach",t:`${pChamp.map(f=>f.name).join(" and ")} won the provincial title this year. The new trophy sits in the hall of fame next to Grandpa Chai's photo.`}
+    ...rgYear(G,y),
+    rgYear(G,y).length&&!pChamp.length?{n:"coach",t:"We run at five tomorrow, same as always. …But tonight, eat your fill first"}:pChamp.length?{n:"coach",t:`${pChamp.map(f=>f.name).join(" and ")} won the provincial title this year. The new trophy sits in the hall of fame next to Grandpa Chai's photo.`}
       :{n:"coach",t:"No trophy this year, but everyone is still here, still training together every morning… That's how you measure a camp."},
     G.debt>0?{n:"nar",t:`Grandpa Chai's debt still has ${fmt(G.debt)} left. We'll keep paying it off, year by year.`}:{n:"nar",t:"Sirichai Camp is debt-free now. The sign belongs to all of us."}];
   if(top)steps.push({n:top.id,f:"happy",l:"casual",t:`${CALL(G,top.id)}, let's stay together like this next year too.`});
@@ -9576,7 +9581,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.542";
+const VERSION="1.91.543";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);

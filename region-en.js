@@ -706,6 +706,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"nar",show:[{id:"npc:krerk"}],t:"A man in a dark green suit embroidered with a golden naga walks on stage, smiling wide, and gently raises a hand to quiet the applause."},
  {n:"npc",who:"Khun Krerk",t:"The Olympics was a long time ago. Today belongs to the young fighters, not to an old man who can't fight anymore."},
  {n:"npc",who:"Khun Krerk",t:"The rules are simple. Each region has four provinces. Collect all four provincial champion belts and you earn the right to challenge the regional champion. Three bouts, win two, take the cup."},
+ {n:"npc",who:"Khun Krerk",t:"The camp that takes all four cups is champion of the Four Regions"},
  {n:"npc",who:"Khun Krerk",t:"Camps pay their own way while collecting belts. For the cup bouts, Naga Energy covers everything… Drink Naga, never run out of gas!"},
  {n:"nar",show:[],t:"Laughter fills the room. Four spotlights fall on the stage, and the MC reads out the regional champions one by one."},
  {vid:"regional_open"}, /* v1.91.429 (Man): 10-second anime opening of the four champions, like Kati's first-meeting clip */
@@ -1885,7 +1886,7 @@ RG_SIDE.isan={cid:"tabtim",bg:"fair",ring:"bg_fair_fest.webp",title:"Off-schedul
    {n:"nar",t:"Before anyone can answer, five or six men in tank tops shove their way in. Their leader has a blotchy face and a glass of rice whisky in his hand."},
    {n:"npc",who:"Seua Dang",t:"Well, well. The Ruby of the Isan Plains, with a whole van of girl boxers. Women's boxing is just for show, right, Nil?"},
    {n:"npc",who:"Brother Nil",img:"nil_smirk",t:"He said it, not me."},
-   {n:"tabtim",f:"angry",l:"casual",t:"...Brother Nil, you're just standing there laughing along with him?"},
+   {n:"tabtim",f:"angry",l:"casual",t:"...Brother Nil, you're just standing there laughing along with him?",mk:"nil"},
    {n:"npc",who:"Temple ring announcer",img:"caster_shout",t:"Ladies and gentlemen! A special bout, off the programme: a women's camp from Chiang Mai takes on the temple-fair boys, three in a row! Let's hear it!"},
    {n:"coach",t:"Nobody's name is on the line. Just go up and fight so they can see. Whoever's ready, step up."}],
   win:G=>[{n:"nar",t:"Seua Dang lies flat on his back in the temple ring. The whole fair roars over the mor lam music. His boys haul him into a pickup and the whole gang tears off."},
@@ -1970,7 +1971,7 @@ RG_SIDE.central={cid:"alicia",bg:"tvstudio",ring:"bg_tvstudio.webp",title:"Off-s
    {n:"npc",who:"Mabelle",t:"You're the manager of Sirichai Camp, right? Perfect timing. Our two guards can't hold them anymore."},
    {n:"npc",who:"Minnie",t:"Alicia's in the dressing room. She's locked the door and won't come out."},
    {n:"npc",who:"Sasaeng fan club leader",t:"Open the door! Alicia promised on her live she'd meet the fans!"},
-   {n:"alicia",f:"angry",l:"casual",t:"I promised to meet fans, not to let people storm my dressing room! ...Manager? You actually came?"},
+   {n:"alicia",f:"angry",l:"casual",t:"I promised to meet fans, not to let people storm my dressing room! ...Manager? You actually came?",mk:"came"},
    {n:"coach",t:"The hallway's narrow. No need for a show. Just get them away from that door. Whoever's ready, go."}],
   win:G=>[{n:"nar",t:"The fan club leader slumps against the wall. Event security arrives with the tourist police, and the sasaeng group is led out the back door one by one."},
    {n:"npc",who:"Minnie",t:"All clear! ...Wow, Sirichai Camp is the real deal."},
@@ -3358,7 +3359,7 @@ function rgKritSteps(G){return [
  {n:"coach",t:"That clip he wanted uploaded that night... it was planned from the start."},
  {n:"nar",t:"You call Alicia. Ten minutes later she arrives by taxi, cap pulled low, mask still on."},
  {n:"alicia",f:"angry",l:"casual",t:"...Let me see it myself."},
- {n:"nar",t:"Alicia reads every page without a word. The hand holding the paper doesn't shake at all."},
+ {n:"nar",t:"Alicia reads every page without a word. The hand holding the paper doesn't shake at all.",mk:"read"},
  {n:"nar",t:"A silver sedan turns in and parks in front of the camp. Mr. Krit steps out, phone to his ear, wearing the same wide smile as always."},
  {n:"npc",who:"Mr. Krit, personal manager",img:"krit",t:"Alicia! I've been looking everywhere. New job from Naka, double the fee, just a one-hour live of you training at this camp—"},
  {n:"nar",show:[{id:"npc:krit"},{id:"npc:mint"}],t:"His eyes land on the folder in Mint's hands."},
@@ -3370,7 +3371,7 @@ function rgKritSteps(G){return [
   {t:"\"This camp doesn't welcome people who sell out their own\"",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"npc",who:"Mr. Krit, personal manager",img:"krit_panic",t:"...This is some backwater boxing camp. You've got no right to order me around!"},{n:"coach",t:"It's this country camp whose kids got hurt for your singer. Leave the way you came."}]},
   {t:"\"Alicia, it's your call\"",fx:G2=>rgMeet(G2,"alicia",4),then:[{n:"alicia",f:"happy",l:"casual",t:"...Thank you for letting me choose. No one ever has."}]},
   {t:"Hand Alicia your phone so she can call the label in front of him",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"nar",t:"Alicia puts it on speaker, dials the label's executive, and sets the phone on the table right in front of Mr. Krit."}]}]},
- {n:"alicia",f:"angry",l:"casual",t:"Mr. Krit, you're fired. I've told the label. Your personal manager contract ends today. The Naka money goes through the lawyers."},
+ {n:"alicia",f:"angry",l:"casual",t:"Mr. Krit, you're fired. I've told the label. Your personal manager contract ends today. The Naka money goes through the lawyers.",mk:"fired"},
  {n:"npc",who:"Mr. Krit, personal manager",img:"krit_panic",t:"How far do you think you'll get? Without me you're just a pretty girl who boxes—"},
  {n:"alicia",f:"happy",l:"casual",t:"Yes. I box. Goodbye."},
  {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:mint"}],t:"The silver sedan reverses out from the front of the camp and clips Mali's jasmine pot. Mali presses her lips together to keep from laughing."},
@@ -3698,7 +3699,7 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
    {n:"npc",who:"Mabelle",t:`Is this Sirichai's manager? It's Mabelle from Sportygal! We have a mini concert tonight in ${D.name}. A group of sasaeng fans has followed Alicia all the way from Lopburi.`},
    {n:"npc",who:"Mabelle",t:"Alicia won't call your camp because of that stupid clip, but there are only two guards, so I'm calling!"}];
   X.noT=G=>alSt(G)>=3?_n(G):[{n:"npc",who:"Mabelle",t:"…Okay. I'll find a way myself."}];
-  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&/คุณมาจริง ๆ เหรอ$/.test(x.t||""));
+  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&x.mk==="came");
     if(i>=0)S[i]={...S[i],t:"I promised to meet fans, not to let people break into my dressing room! …Manager? Why did you come, after what I said to your camp?"};}return S;};}
  /* a night out before she knows: not a date, one question */
  {const _d=REGION.dateLines;REGION.dateLines=function(cid,D,dest){if(cid!=="alicia"||alSt(G)>=3)return _d.call(this,cid,D,dest);
@@ -3708,8 +3709,8 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
      {t:"\"Because I didn't know the clip existed until you showed me\"",fx:G2=>rgMeet(G2,"alicia",1),then:[A("flustered","…You didn't know at all?"),{n:"nar",t:"Alicia goes quiet for a long time, and doesn't mention the clip again all night."}]},
      {t:"\"If I'd said it, you wouldn't have believed me. I wanted you to see for yourself\"",fx:G2=>rgMeet(G2,"alicia",1),then:[A("pout","…I'm watching. I haven't finished yet.")]}]})];};}
  /* the reveal on Krit's day (when the backstage night came first): the same folder holds the editing order */
- {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G),at=re=>S.findIndex(x=>x&&typeof x.t==="string"&&re.test(x.t));
-   if(alSt(G)<3){let i=at(/^อลิเซียอ่านทุกหน้า/);if(i>=0)S.splice(i+1,0,
+ {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G);
+   if(alSt(G)<3){let i=S.findIndex(x=>x&&x.mk==="read");if(i>=0)S.splice(i+1,0,
       {n:"npc",who:"Mint",img:"mint_flustered",t:"And… the last page. Mr. Krit's chat with the editors, about the interview clip of this camp's manager."},
       {n:"nar",t:"'Cut it to six seconds. Alicia has to drop that camp before she signs with the Naka League.'"},
       A("sad","…The clip I was angry at this camp over — that was him too."),A("sad","I judged you from six seconds, while people from this camp bled holding my door shut."));
@@ -3718,7 +3719,7 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
       {n:"nar",t:"That night Alicia goes live from the Hanuman training room. No ring light, no script."},
       A("happy","Everyone, I talked about Sirichai camp based on a six-second clip. I was wrong. The full clip is linked under this live… That's all. Back to training."),
       {fx:G2=>{G2.region.alClip=3;}});}
-   else if(G.region.alClip===3){const i=at(/^Mr\. Krit, you're fired/);if(i>=0)S.splice(i,0,A("angry","Cutting a clip to smear this camp wasn't enough — you sold my schedule too."));}
+   else if(G.region.alClip===3){const i=S.findIndex(x=>x&&x.mk==="fired");if(i>=0)S.splice(i,0,A("angry","Cutting a clip to smear this camp wasn't enough — you sold my schedule too."));}
    return S;};}
 }
 /* the reveal on its own: two Central provinces in and the backstage night hasn't come — Mint finds the editing order and the full interview */
@@ -3776,7 +3777,7 @@ RG_TRIPX.khonkaen={bg:"night_isan",steps:G=>{const T=rgLine("tabtim");return rgI
  {fx:G2=>{G2.flags.ttFah=1;}},{n:"nar",t:"Fah and Tabtim swap numbers before they leave."}]
  :[{n:"nar",t:"That night Tabtim takes the whole camp to a mookata place by Kaen Nakhon lake and pounds a dipping sauce so hot nobody dares touch it."},T("pout","Nobody can out-eat Tabtim on spice… lonely, eh."),{fx:G2=>rgMeet(G2,"tabtim",1)}];}};
 /* Tabtim's brother Nil sides with the drunk who says women only fight for show — Fah tells him off, Ploy says one line, Tabtim keeps the answer for the ring */
-{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&/ยืนหัวเราะตามมัน/.test(x.t||""));if(i<0)return S;
+{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&x.mk==="nil");if(i<0)return S;
   const fah=rgInT(G,"fah"),ploy=rgInT(G,"ploy"),ex=[];
   if(fah)ex.push({n:"fah",f:"angry",l:"casual",t:"Hey! What kind of brother laughs along with someone putting his own sister down! Fah hates guys like that the most!"},
    {n:"npc",who:"Brother Nil",img:"nil_smirk",t:"Where'd this kid come from, barking?"},{n:"fah",f:"angry",l:"casual",t:"A kid who's ready to get in the ring right now! Want to try?"});
@@ -6862,7 +6863,7 @@ function epMeet(G,T,r){const cid=epCid(r),f=G.F[cid],nm=f?f.name:RG[r].champ;
   if(rgIn(G,cid))return epInT(G,T,cid)?{n:"nar",t:`${nm}, on this trip with us, leads the way herself. No one needs to show her`}:{n:"nar",t:`${nm} video-calls from the Sirichai camp, the screen shaking with the moving car`};
   return {n:"nar",t:`${nm} has been waiting in the hotel lobby since early evening`};}
 const epC=(r,f,t)=>({n:epCid(r),f,l:"casual",t});
-const epN=t=>({n:"nar",t});
+const epN=(t,mk)=>mk?{n:"nar",t,mk}:{n:"nar",t};
 const epNpc=(who,t,img)=>img?{n:"npc",who,img,t}:{n:"npc",who,t};
 /* the travelling girl with the most heart says something (falls back to narration) */
 function epGirl(G,T,lines){const L=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)&&epInT(G,T,f.id)).sort((a,b)=>(b.bond||0)-(a.bond||0));const f=L[0];
@@ -6945,7 +6946,10 @@ if(typeof REGION!=="undefined"&&!REGION.__ep){REGION.__ep=1;
     return t0.call(this,b,done);};
   const w0=REGION.weekScene;REGION.weekScene=function(G,done){if(epWeekScene(G,done))return;return w0.call(this,G,done);};
   const h0=REGION.html;REGION.html=function(){let h=h0.call(this);try{for(const r of RG_ORDER){const L=epLine(G,r);if(!L)continue;const k=`<h3>${esc(RG[r].name)}</h3>`;h=h.replace(k,k+L);}}catch(e){}return h;};
-  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){if(!epDueAt(G,p))continue;h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small>holiday · local ring</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 Story waiting</small>`);/* v1.91.386: the hint says what the scroll means */}}catch(e){}return h;};
+  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);
+    /* the hint says what the scroll means, and who would like to come along. v1.91.543: found by the province's own button — matching the Thai wording left the scroll off the map in Japanese and Chinese */
+    try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const got=!!((G.region.belts||{})[r]||{})[p],w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||""):"";
+      h=h.replace(new RegExp(`(data-v="${p}">[^<]*)<small[^>]*>[^<]*</small>`),(m,a)=>`${a}<small class="ep-due">${got?"":`${D.km} km · `}📜 A story is waiting ${nm?` · ${esc(nm)} would like to come`:""}</small>`);}}catch(e){}return h;};
   /* the quick-trip box is always offered for a story trip */
   const q0=REGION.canQuick;REGION.canQuick=function(G,dest){return q0.call(this,G,dest)||(!!epDueAt(G,dest)&&!!((G.region.arrived||{})[ROAD_DEST[dest].r]));};}
 
@@ -7051,7 +7055,7 @@ EPIC.north={title:"Jin Long's Shadow",cid:"baibua",land:2,inviteBg:"home_baibua"
   epNpc("Baibua's mother","The villagers asked us to thank every one of you","baibua_mom_soft"),
   epNpc("Baibua's father","The hillside plot in Mae Rim that Jin Long had its eye on… the owner won't sell to anyone now. He'd like the camp that saved everyone to use it","baibua_dad_smile"),
   epC("north","flustered","Mum and Dad would like the Sirichai camp to open a branch on the hill side of Chiang Mai… I'll help you find the place myself"),
-  epN("Sirichai camp can now open a Northern branch · see the land in Camp ▸ Branches · the hillside plot in Mae Rim comes at a special price")]};
+  epN("Sirichai camp can now open a Northern branch · see the land in Camp ▸ Branches · the hillside plot in Mae Rim comes at a special price","open")]};
 
 /* ================= ภาคอีสาน · ทับทิม · สายเลือดมวยโคราช ================= */
 /* her brother Nil signed with the Naka League; the secret (he did it to pay for their father's back) comes out in Ubon.
@@ -7151,7 +7155,7 @@ EPIC.isan={title:"Korat Blood",cid:"tabtim",land:2,inviteBg:"camp_phimai",
   epNpc("Brother Nil","I only drove her here. I didn't come to say thanks","nil"),
   epC("isan","happy","Nil drove four hundred kilometres just to drop me off, ha ha"),
   epN("That night the three siblings light the orange-cat rocket in the middle of the Sirichai yard. It shoots straight up into the sky without the slightest tilt"),
-  epN("Sirichai camp can now open an Isan branch · see the land in Camp ▸ Branches · the old boxing yard in Phimai comes at a special price")],
+  epN("Sirichai camp can now open an Isan branch · see the land in Camp ▸ Branches · the old boxing yard in Phimai comes at a special price","open")],
  /* the special round: the three siblings light the orange-cat rocket together (RG_RKT with its own title and target) */
  inviteAfter:(G,done)=>{if(typeof RG_RKT==="undefined"){done();return;}
    playScene([epC("isan","happy","Manager, help us aim one more time! This time the three of us light it together. Higher than any rocket our family's ever lit!")],()=>RG_RKT.open(best=>{const ok=best>=280;if(typeof rgMeet==="function")rgMeet(G,"tabtim",ok?3:1);G.rep=(G.rep||0)+(ok?1:0);save();
@@ -7261,7 +7265,7 @@ EPIC.south={title:"The White Bear of the Andaman",cid:"chaba",land:2,inviteBg:"p
   epNpc("Chaba's father","The Rawai fishermen met. The old pier next to the yard isn't used by anyone. They want the boxing camp there: \"This place is safe now because of the camp\"","chaba_dad_soft"),
   epC("south","happy","…A Sirichai camp by the sea. I want to see it"),
   epN("The next stormy night, Chaba slept"),
-  epN("Sirichai camp can now open a Southern branch · see the land in Camp ▸ Branches · the Rawai fishermen's pier comes at a special price")]};
+  epN("Sirichai camp can now open a Southern branch · see the land in Camp ▸ Branches · the Rawai fishermen's pier comes at a special price","open")]};
 
 /* ================= ภาคกลาง · อลิเซีย · เจ้าหญิงที่เลือกเอง ================= */
 /* the villain is the sasaeng leader (back on new accounts after the ban). Sportygal (Alicia, Mabelle, Minnie) is their own group —
@@ -7365,7 +7369,7 @@ EPIC.central={title:"The princess who chooses",cid:"alicia",land:0,inviteBg:"sun
   epNpc("Minnie","A place where kids can learn without being afraid someone will post their address","minnie_smirk"),
   epC("central","flustered","A Sirichai branch in the Central Plains… I'd like it in Lopburi town. Near the Prang, near the monkeys who saved me"),
   epNpc("Alicia's mother","Our family has an empty plot in Lopburi town. Take it at whatever price you can manage, darling","alicia_mom_soft"),
-  epN("Sirichai camp can now open a Central branch · see the land in Camp ▸ Branches · the plot in Lopburi town comes at a special price")]};
+  epN("Sirichai camp can now open a Central branch · see the land in Camp ▸ Branches · the plot in Lopburi town comes at a special price","open")]};
 
 
 /* v1.91.468 (Man): "อยากให้แต่ละบทความสนุก 10/10"
@@ -7593,15 +7597,9 @@ for(const [id,[r,t]] of Object.entries(EP_RIVAL)){const e=(EPIC[r]&&EPIC[r].eps|
 
 /* v1.91.481 (Man): before the Naka final the thank-you visit keeps the land for later instead of opening the branch */
 for(const r of Object.keys(EPIC)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
-  E.invite=G=>{const L=inv(G);if(typeof brFinal==="function"&&brFinal(G))return L;const k=L.findIndex(x=>x&&/^ค่ายศิริชัยเปิดสาขา/.test(x.t||""));if(k>=0)L[k]=epN(`${RG[r].champ}'s family is holding the land for us · branches open after winning the Naka final`);return L;};}
+  E.invite=G=>{const L=inv(G);if(typeof brFinal==="function"&&brFinal(G))return L;const k=L.findIndex(x=>x&&x.mk==="open");if(k>=0)L[k]=epN(`${RG[r].champ}'s family is holding the land for us · branches open after winning the Naka final`);return L;};}
 /* v1.91.481 (Man): the trip planner hints who would like to come along (a girl whose own story ties into the chapter) */
 const EP_HINT={kati:"Kati",mali:"Mali",ploy:"Ploy",rin:"Rin",fah:"Fah"};
-{const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p);if(!e)continue;
-  const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need));if(!w)continue;const nm=G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||"";
-  h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 Story waiting</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 Story waiting · ${esc(nm)} would like to come</small>`);}}catch(x){}
-  /* v1.91.481: chapters no longer wait for the belt, so a province still showing its distance gets the scroll too */
-  try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]):"";
-    h=h.replace(`data-v="${p}">${esc(D.name)}<small>${D.km} km</small>`,`data-v="${p}">${esc(D.name)}<small class="ep-due">${D.km} km · 📜 Story waiting ${nm?` · ${esc(nm)} would like to come`:""}</small>`);}}catch(x){}return h;};}
 
 /* v1.91.472 (Man): "รุ่นน้อง + หัวหน้าทีม" — light, look-in-now-and-then
    - rookies live at the main camp, train and fight on their own, get offers from other camps, and may leave
@@ -7744,4 +7742,97 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
  rkexam:d=>{UI.rkLicOpen=1;if(!rkExam(G,d.v,()=>render()))toast(rkExamOk(G,G.F[d.v])||"Can't sit the exam");}});
 
 if(typeof REGION!=="undefined"&&!REGION.__rk){REGION.__rk=1;const w0=REGION.weekly;REGION.weekly=function(G){w0.call(this,G);try{rkWeekly(G);}catch(e){console.error(e);}};}
+
+/* v1.91.543 (Man 25 Dec: "after the opening gala, is the travel button open, does anyone teach how to travel and what wins the tournament?
+   when do the other systems open, and are they taught?") — Kru Daeng's lessons for the regional chapter, on the same ring-the-button engine as gtour.js.
+   One short line a step · each lesson once, when its system opens · "ข้ามการสอน" turns off that lesson only.
+   rg = how to win + the first trip · rs = the first title series · re = a champion's own story · rk = rookies · br = branch camps · fc = foreign coaches.
+   A camp that already knows a system (belts won, a branch running…) never gets its lesson. Ships with region.js. */
+const RH_KEYS={rg:["rg_how","rg_sign","rg_prov","rg_who","rg_fid","rg_go"],rs:["rs_sign","rs_fin","rs_ser"],rn:["rn_next"],re:["re_due"],rk:["rk_go","rk_row","rk_lic"],br:["br_go","br_land","br_in","br_staff","br_ord","br_mail"],fc:["fc_hire"]};
+const rhOff=g=>!!(G.rhSkip&&G.rhSkip[g]);
+const rhNew=k=>!gtDone(k)&&!rhOff(k.slice(0,2));
+const rhBeen=R=>!!(R.trip||Object.keys(R.arrived||{}).length||(R.cups||[]).length||REGION.beltTotal(G)||rgEd(G)>1);
+const rhIdle=()=>!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&!UI.creator&&!UI.title&&!(G.pops&&G.pops.length);
+const rhTab=(k,key,t)=>({k:key,mode:"tap",sel:[`.tabs [data-act="tab"][data-v="${k}"]`],t});
+
+/* ---------- the rule card: three steps to the title, opened by itself after the gala, then from the regional tab ---------- */
+function rhHowHTML(first){const R=G.region,b=REGION.beltTotal(G),c=(R.cups||[]).length;
+  const row=(n,ic,t,s)=>`<div class="rh-row"><i class="rh-n">${n}</i><span class="rh-ic">${rgPx(ic)}</span><span class="rh-t"><b>${t}</b><small>${s}</small></span></div>`;
+  return `<h2>How to win the Four Regions Championship</h2>
+   <div class="rh-how">${row(1,"belt","Win 4 province belts","Travel and beat each province's champion")}
+    ${row(2,"vs","Fight the regional champion","With 4 belts: 3 bouts, win 2 for the cup")}
+    ${row(3,"cup","4 cups = Four Regions champion","North · Isan · Central · South")}</div>
+   <p class="meta center">${first?"Lose and you can try again":`So far: belts <b>${b}</b>/16 · Cups <b>${c}</b>/4`}${rgEd(G)>1?"":" · It runs for 3 years"}</p>
+   <div class="mfoot"><button class="btn primary" data-act="closeModal">${first?"Let's go ▸":"I see."}</button></div>`;}
+if(typeof XMODAL!=="undefined")XMODAL.rghow=m=>({body:rhHowHTML(m.first),foot:false});
+if(typeof ACT!=="undefined")ACT.rghow=()=>{if(!G.region)return;REGION.css();UI.modal={type:"rghow"};render();};
+{const p0=REGION.pathHTML;REGION.pathHTML=function(G){return p0.call(this,G).replace(/<h3>([^<]*)<\/h3>/,(m,t)=>`<div class="rh-h"><h3>${t}</h3><button class="btn sm" data-act="rghow">How to win</button></div>`);};}
+{const c0=REGION.css;REGION.css=function(){c0.call(this);if(typeof document==="undefined"||document.getElementById("rh-css"))return;const st=document.createElement("style");st.id="rh-css";
+  st.textContent=`.rh-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.rh-how{display:grid;gap:.5rem;margin:.7rem 0 .4rem}
+.rh-row{display:grid;grid-template-columns:auto auto 1fr;gap:.65rem;align-items:center;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 2px #4a3f6b;padding:.6rem .7rem}
+.rh-row:last-child{box-shadow:inset 0 0 0 2px var(--gold,#d9a21b)}.rh-n{font-style:normal;font-weight:800;color:#1b1230;background:var(--gold,#ffcf4a);width:1.5rem;height:1.5rem;display:grid;place-items:center;line-height:1}
+.rh-ic .rgpx,.rh-ic svg{width:34px;height:34px;display:block}.rh-ic .rgpx{margin:0}.rh-t{display:grid;gap:1px;min-width:0}.rh-t b{font-size:1.02rem;line-height:1.35}.rh-t small{color:var(--muted);font-size:.84rem;line-height:1.4}`;document.head.appendChild(st);};}
+
+/* ---------- the steps ---------- */
+function rhStep(){if(typeof G==="undefined"||!G||!G.region||G.casual||!regionOn()||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight||UI.title)return null;
+  const R=G.region,M=UI.modal,mt=M&&M.type;return rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhPlanner(R,mt)||rhRookie(M)||rhBranch(M,mt)||rhCoach(M);}
+/* the way to the travel map from wherever the player is: the button on the regional tab, or the signpost on the camp picture */
+function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,mode:"tap",sel:['.rg-path [data-act="rgtravel"]:not([disabled])'],t};
+  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripspot"],t};}
+function rhTravel(R,M,mt){if(!REGION.travelOk(G)||!gtDone("rg_how")||rhOff("rg")||gtDone("rg_go"))return null;
+  if(rhBeen(R)){RH_KEYS.rg.forEach(gtMark);return null;}
+  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","Let's go win belts. Tap <b>Travel</b>"):null;
+  if(mt==="rgtravel"){gtMark("rg_sign");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"Pick a <b>province</b>. Farther means pricier and more tiring"}:null;}
+  if(mt==="rgplan"){gtMark("rg_sign");gtMark("rg_prov");
+    if((UI.rgStep||1)===1)return rhNew("rg_who")?{k:"rg_who",mode:"info",sel:['.modal .rg-pick:has([data-act="rgparty"])'],t:"Tap a face to choose <b>who comes along</b>. The rest train at camp"}:null;
+    if(rhNew("rg_fid"))return {k:"rg_fid",mode:"info",sel:[".modal .rg-pick"],t:"Pick <b>one fighter</b>. The travel cost is below"};
+    return {k:"rg_go",mode:"info",sel:[".modal .mfoot"],t:document.querySelector('[data-act="rggonow"]')?"Leaving <b>ends this week at once</b>. Set everyone's training first":"You can book ahead. When that week comes, press <b>End week</b> to set off"};}
+  return null;}
+/* four belts in: the first time a regional champion can be challenged */
+function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
+  if(RG_ORDER.some(r=>{const c=R.champ[r]||{};return c.state==="series"||c.state==="won"||c.tries;})){RH_KEYS.rs.forEach(gtMark);return null;}
+  if(!RG_ORDER.some(r=>(R.champ[r]||{}).state==="letter")||R.trip)return null;
+  if(!M)return rhNew("rs_sign")?rhToMap("rs_sign","Four belts! You can now fight for the <b>regional title</b>"):null;
+  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rg-finbtn.hot"],t:"Tap <b>Title match</b>"}:null;}
+  if(mt==="rgfin"){gtMark("rs_fin");return {k:"rs_open",mode:"tap",sel:['.modal [data-act="rgser"]'],t:"Tap <b>pick your title fighter</b>"};}
+  if(mt==="rgser")return {k:"rs_ser",mode:"info",sel:[".modal .rg-pick"],t:"<b>The same fighter for all 3 bouts</b>, no changes. Pick whoever is most ready"};
+  return null;}
+/* on the travel map: a champion's own story waiting in a province, then the next region opening */
+function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
+  if(rhNew("re_due")&&document.querySelector(".rgt-pv .ep-due"))return {k:"re_due",mode:"info",sel:[".rgt-pv button:has(.ep-due)",".rgt-pv .ep-due"],t:"📜 marks a <b>regional champion's story</b>. Go to this province to continue it"};
+  if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regOpen(G,"isan")){if(REGION.beltCount(G,"isan")||(R.arrived||{}).isan){gtMark("rn_next");return null;}
+    return {k:"rn_next",mode:"info",sel:[".rgt-reg:nth-child(2)"],t:"<b>Isan</b> is open. Go now, or finish the North first"};}
+  return null;}
+/* the way to a page inside the camp tab */
+function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);
+  if(!g||cur===sub)return null;if(!g[3].some(x=>x[0]===cur))return {k:key+"_g",mode:"tap",sel:[`[data-act="cgroup"][data-v="${grp}"]`],t:t2};
+  return {k:key+"_s",mode:"tap",sel:[`.csubchips [data-act="csub"][data-v="${sub}"]`],t:t2};}
+function rhRookie(M){if(M||rhOff("rk")||gtDone("rk_lic")||typeof rkOn!=="function"||!rkOn(G)||!(G.rk&&G.rk.intro)||(G.pops&&G.pops.length))return null;const L=rkList(G);
+  if(L.some(k=>k.mentor)||roster(G).some(f=>rkLic(f)>0)){RH_KEYS.rk.forEach(gtMark);return null;}
+  if(!L.length)return null;const on=UI.tab==="camp"&&UI.csub==="rookie";
+  if(!on)return rhNew("rk_go")?rhCamp("people","rookie","rk_go0","Your first <b>rookie</b> is here. Look in <b>Camp</b>","Tap <b>"+(CAMP_GROUPS.find(x=>x[0]==="people")[3].some(x=>x[0]===(UI.csub||"money"))?"Rookie":"People")+"</b>"):null;
+  gtMark("rk_go");if(rhNew("rk_row"))return {k:"rk_row",mode:"info",sel:[".rkpage .rkrow"],t:"Rookies <b>train and fight on their own</b>. With a mentor they grow faster"};
+  return {k:"rk_lic",mode:"info",sel:[".rkpage .rklic"],t:"A main fighter must <b>pass the licence exam</b> here before she can mentor"};}
+function rhBranch(M,mt){if(rhOff("br")||gtDone("br_mail")||typeof brList!=="function"||(G.pops&&G.pops.length))return null;const L=brList(G),open=RG_ORDER.filter(r=>brCanOpen(G,r)),on=UI.tab==="camp"&&UI.csub==="branch";
+  if(!L.length){if(!open.length||M||gtDone("br_land"))return null;
+    if(!on)return rhNew("br_go")?rhCamp("biz","branch","br_go0","You can open a <b>branch camp</b> now. Look in <b>Camp</b>","Tap <b>"+(CAMP_GROUPS.find(x=>x[0]==="biz")[3].some(x=>x[0]===(UI.csub||"money"))?"Branch: ":"Business")+"</b>"):null;
+    gtMark("br_go");if(document.querySelector(".brpick"))return {k:"br_land",mode:"info",sel:[".brpick .brloc"],t:"In town: <b>more students, but expensive</b>. A village is cheap and roomy. You can't move later"};
+    return {k:"br_tour",mode:"tap",sel:[".brcard.new"],t:"Tap to <b>see the land</b>. It costs nothing yet"};}
+  if(L.length>1||L.some(r=>gameWeek(G)-(G.branch[r].open||0)>8)){["br_go","br_land","br_in","br_staff","br_ord","br_mail"].forEach(gtMark);return null;}
+  if(mt==="branch"){gtMark("br_in");const tab=UI.brTab||"fac";
+    if(!gtDone("br_ord")&&tab!=="staff")return {k:"br_tab",mode:"tap",sel:['[data-act="brtab"][data-v="staff"]'],t:"A branch runs itself, but <b>hire people</b> first"};
+    if(rhNew("br_staff"))return {k:"br_staff",mode:"info",sel:['[data-brs="staff"] .item'],t:"<b>Teachers</b> bring students, <b>trainers</b> build fighters, the <b>manager</b> watches the money"};
+    if(rhNew("br_ord"))return {k:"br_ord",mode:"info",sel:['[data-brs="ord"] .brords'],t:"Set <b>orders</b> once and the branch follows them every week"};
+    return {k:"br_mail",mode:"info",sel:[".brstats"],t:"A <b>monthly report</b> comes to your mailbox. No need to check every week"};}
+  if(!M&&on&&rhNew("br_in"))return {k:"br_in0",mode:"tap",sel:[".brcard:not(.new)"],t:"The branch is open! Tap to look inside"};
+  return null;}
+/* foreign coaches open with the chapter: one line, only when the player is on the staff page */
+function rhCoach(M){if(M||!rhNew("fc_hire")||UI.tab!=="camp"||UI.csub!=="staff")return null;const K=Object.keys(STAFF).filter(k=>STAFF[k].tier==="intl");
+  if(!K.length||K.every(k=>staffLocked(G,k)))return null;if((G.staff||[]).some(k=>K.includes(k))){gtMark("fc_hire");return null;}
+  return {k:"fc_hire",mode:"info",sel:[`.staff:has([data-act="hirestaff"][data-v="${K[0]}"])`],t:"You can hire <b>foreign coaches</b> now. Pricey, but the whole camp trains better"};}
+
+{const _s=gtStep;gtStep=function(){let r=_s();if(r)return r;try{r=rhStep();}catch(e){console.error(e);r=null;}return r;};}
+{const _k=ACT.gtskip;ACT.gtskip=function(){const g=gtCur&&String(gtCur.k).slice(0,2);if(g&&RH_KEYS[g]&&gtCur.k[2]==="_"){G.rhSkip=G.rhSkip||{};G.rhSkip[g]=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
+/* the rule card comes up once, the first quiet moment after the gala */
+{const _r=render;render=function(){try{const R=typeof G!=="undefined"&&G&&G.region;if(R&&!G.casual&&R.gala&&R.galaDone&&regionOn()&&!gtDone("rg_how")&&rhIdle()){gtMark("rg_how");if(!rhBeen(R)){REGION.css();UI.modal={type:"rghow",first:1};save();}}}catch(e){}return _r.apply(this,arguments);};}
 

@@ -1321,10 +1321,14 @@ function fiveYearSteps(G){const out=[{n:"nar",bg:"camp",t:"Five yearly photos ha
   if(R.some(f=>f.id==="kati"))out.push({n:"kati",f:"happy",l:"casual",t:`Grandpa, our camp isn't closing anymore. And I'm not the only one left here now.`});
   if(top&&top.id!=="kati")out.push({n:top.id,f:"happy",l:"casual",t:`${CALL(G,top.id)}, let's stay together like this in year six too, okay?`});
   return out;}
+/* v1.91.543: a year spent winning regional belts and cups used to end with "no trophy this year" */
+function rgYear(G,y){const H=(G.honors||[]).filter(h=>(h.season||1)===y&&G.F[h.id]&&G.F[h.id].camp==="player"),c=H.filter(h=>/^rg_/.test(h.kind)).length,b=H.filter(h=>h.kind==="rgbelt").length;
+  return c?[{n:"coach",t:`Regional cups our camp won this year: ${c}. They stand in a row beside Grandpa Chai's photo, and I still can't stop looking at them`}]:b?[{n:"coach",t:`Province belts we brought home this year: ${b}. Our girls have fought in front of the whole country now`}]:[];}
 function yearEndScene(G){const y=G.season||1,R=roster(G),pChamp=Object.entries(G.champ).filter(([d,id])=>G.F[id]&&G.F[id].camp==="player").map(([d,id])=>G.F[id]);
   const top=R.slice().sort((a,b)=>(b.bond||0)-(a.bond||0))[0];
   const steps=[{n:"nar",t:`Late May. Year ${y} at Sirichai Camp comes to a close. Everyone lines up in front of the camp sign for the yearly photo.`},
-    pChamp.length?{n:"coach",t:`${pChamp.map(f=>f.name).join(" and ")} won the provincial title this year. The new trophy sits in the hall of fame next to Grandpa Chai's photo.`}
+    ...rgYear(G,y),
+    rgYear(G,y).length&&!pChamp.length?{n:"coach",t:"We run at five tomorrow, same as always. …But tonight, eat your fill first"}:pChamp.length?{n:"coach",t:`${pChamp.map(f=>f.name).join(" and ")} won the provincial title this year. The new trophy sits in the hall of fame next to Grandpa Chai's photo.`}
       :{n:"coach",t:"No trophy this year, but everyone is still here, still training together every morning… That's how you measure a camp."},
     G.debt>0?{n:"nar",t:`Grandpa Chai's debt still has ${fmt(G.debt)} left. We'll keep paying it off, year by year.`}:{n:"nar",t:"Sirichai Camp is debt-free now. The sign belongs to all of us."}];
   if(top)steps.push({n:top.id,f:"happy",l:"casual",t:`${CALL(G,top.id)}, let's stay together like this next year too.`});

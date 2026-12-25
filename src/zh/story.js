@@ -1321,10 +1321,14 @@ function fiveYearSteps(G){const out=[{n:"nar",bg:"camp",t:"五张年度合照排
   if(R.some(f=>f.id==="kati"))out.push({n:"kati",f:"happy",l:"casual",t:`爷爷，我们拳馆再也不会关门了。而且，我也不再是一个人了`});
   if(top&&top.id!=="kati")out.push({n:top.id,f:"happy",l:"casual",t:`${CALL(G,top.id)}，第六年也要像这样在一起哦`});
   return out;}
+/* v1.91.543: a year spent winning regional belts and cups used to end with "no trophy this year" */
+function rgYear(G,y){const H=(G.honors||[]).filter(h=>(h.season||1)===y&&G.F[h.id]&&G.F[h.id].camp==="player"),c=H.filter(h=>/^rg_/.test(h.kind)).length,b=H.filter(h=>h.kind==="rgbelt").length;
+  return c?[{n:"coach",t:`今年咱们拳馆拿了${c}座地区奖杯，都摆在猜师傅的照片旁边了，我到现在还看不腻`}]:b?[{n:"coach",t:`今年咱们从外府带回了${b}条腰带，咱们的孩子打给全国人看了`}]:[];}
 function yearEndScene(G){const y=G.season||1,R=roster(G),pChamp=Object.entries(G.champ).filter(([d,id])=>G.F[id]&&G.F[id].camp==="player").map(([d,id])=>G.F[id]);
   const top=R.slice().sort((a,b)=>(b.bond||0)-(a.bond||0))[0];
   const steps=[{n:"nar",t:`五月底，诗里猜拳馆的第${y}年  落下了帷幕，大家在拳馆招牌前排成一排，拍下年度合照`},
-    pChamp.length?{n:"coach",t:`${pChamp.map(f=>f.name).join(" 和 ")} 拿下今年的府冠军，新奖杯已经摆进荣誉角，就在猜爷爷的照片旁边`}
+    ...rgYear(G,y),
+    rgYear(G,y).length&&!pChamp.length?{n:"coach",t:"明天还是五点起来跑步。……不过今晚先吃饱"}:pChamp.length?{n:"coach",t:`${pChamp.map(f=>f.name).join(" 和 ")} 拿下今年的府冠军，新奖杯已经摆进荣誉角，就在猜爷爷的照片旁边`}
       :{n:"coach",t:"今年还没拿到奖杯。可是大家都在，每天早上一起训练……泰拳馆要用这个来衡量"},
     G.debt>0?{n:"nar",t:`猜爷爷的债还剩 ${fmt(G.debt)}，一年一年慢慢还吧`}:{n:"nar",t:"诗里猜拳馆已经没有债了，拳馆的招牌完完全全属于大家"}];
   if(top)steps.push({n:top.id,f:"happy",l:"casual",t:`${CALL(G,top.id)}，明年也要像这样在一起哦`});

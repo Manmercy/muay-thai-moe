@@ -429,6 +429,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"nar",show:[{id:"npc:krerk"}],t:"A man in a dark green suit embroidered with a golden naga walks on stage, smiling wide, and gently raises a hand to quiet the applause."},
  {n:"npc",who:"Khun Krerk",t:"The Olympics was a long time ago. Today belongs to the young fighters, not to an old man who can't fight anymore."},
  {n:"npc",who:"Khun Krerk",t:"The rules are simple. Each region has four provinces. Collect all four provincial champion belts and you earn the right to challenge the regional champion. Three bouts, win two, take the cup."},
+ {n:"npc",who:"Khun Krerk",t:"The camp that takes all four cups is champion of the Four Regions"},
  {n:"npc",who:"Khun Krerk",t:"Camps pay their own way while collecting belts. For the cup bouts, Naga Energy covers everything… Drink Naga, never run out of gas!"},
  {n:"nar",show:[],t:"Laughter fills the room. Four spotlights fall on the stage, and the MC reads out the regional champions one by one."},
  {vid:"regional_open"}, /* v1.91.429 (Man): 10-second anime opening of the four champions, like Kati's first-meeting clip */
@@ -1608,7 +1609,7 @@ RG_SIDE.isan={cid:"tabtim",bg:"fair",ring:"bg_fair_fest.webp",title:"Off-schedul
    {n:"nar",t:"Before anyone can answer, five or six men in tank tops shove their way in. Their leader has a blotchy face and a glass of rice whisky in his hand."},
    {n:"npc",who:"Seua Dang",t:"Well, well. The Ruby of the Isan Plains, with a whole van of girl boxers. Women's boxing is just for show, right, Nil?"},
    {n:"npc",who:"Brother Nil",img:"nil_smirk",t:"He said it, not me."},
-   {n:"tabtim",f:"angry",l:"casual",t:"...Brother Nil, you're just standing there laughing along with him?"},
+   {n:"tabtim",f:"angry",l:"casual",t:"...Brother Nil, you're just standing there laughing along with him?",mk:"nil"},
    {n:"npc",who:"Temple ring announcer",img:"caster_shout",t:"Ladies and gentlemen! A special bout, off the programme: a women's camp from Chiang Mai takes on the temple-fair boys, three in a row! Let's hear it!"},
    {n:"coach",t:"Nobody's name is on the line. Just go up and fight so they can see. Whoever's ready, step up."}],
   win:G=>[{n:"nar",t:"Seua Dang lies flat on his back in the temple ring. The whole fair roars over the mor lam music. His boys haul him into a pickup and the whole gang tears off."},
@@ -1693,7 +1694,7 @@ RG_SIDE.central={cid:"alicia",bg:"tvstudio",ring:"bg_tvstudio.webp",title:"Off-s
    {n:"npc",who:"Mabelle",t:"You're the manager of Sirichai Camp, right? Perfect timing. Our two guards can't hold them anymore."},
    {n:"npc",who:"Minnie",t:"Alicia's in the dressing room. She's locked the door and won't come out."},
    {n:"npc",who:"Sasaeng fan club leader",t:"Open the door! Alicia promised on her live she'd meet the fans!"},
-   {n:"alicia",f:"angry",l:"casual",t:"I promised to meet fans, not to let people storm my dressing room! ...Manager? You actually came?"},
+   {n:"alicia",f:"angry",l:"casual",t:"I promised to meet fans, not to let people storm my dressing room! ...Manager? You actually came?",mk:"came"},
    {n:"coach",t:"The hallway's narrow. No need for a show. Just get them away from that door. Whoever's ready, go."}],
   win:G=>[{n:"nar",t:"The fan club leader slumps against the wall. Event security arrives with the tourist police, and the sasaeng group is led out the back door one by one."},
    {n:"npc",who:"Minnie",t:"All clear! ...Wow, Sirichai Camp is the real deal."},
@@ -3081,7 +3082,7 @@ function rgKritSteps(G){return [
  {n:"coach",t:"That clip he wanted uploaded that night... it was planned from the start."},
  {n:"nar",t:"You call Alicia. Ten minutes later she arrives by taxi, cap pulled low, mask still on."},
  {n:"alicia",f:"angry",l:"casual",t:"...Let me see it myself."},
- {n:"nar",t:"Alicia reads every page without a word. The hand holding the paper doesn't shake at all."},
+ {n:"nar",t:"Alicia reads every page without a word. The hand holding the paper doesn't shake at all.",mk:"read"},
  {n:"nar",t:"A silver sedan turns in and parks in front of the camp. Mr. Krit steps out, phone to his ear, wearing the same wide smile as always."},
  {n:"npc",who:"Mr. Krit, personal manager",img:"krit",t:"Alicia! I've been looking everywhere. New job from Naka, double the fee, just a one-hour live of you training at this camp—"},
  {n:"nar",show:[{id:"npc:krit"},{id:"npc:mint"}],t:"His eyes land on the folder in Mint's hands."},
@@ -3093,7 +3094,7 @@ function rgKritSteps(G){return [
   {t:"\"This camp doesn't welcome people who sell out their own\"",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"npc",who:"Mr. Krit, personal manager",img:"krit_panic",t:"...This is some backwater boxing camp. You've got no right to order me around!"},{n:"coach",t:"It's this country camp whose kids got hurt for your singer. Leave the way you came."}]},
   {t:"\"Alicia, it's your call\"",fx:G2=>rgMeet(G2,"alicia",4),then:[{n:"alicia",f:"happy",l:"casual",t:"...Thank you for letting me choose. No one ever has."}]},
   {t:"Hand Alicia your phone so she can call the label in front of him",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"nar",t:"Alicia puts it on speaker, dials the label's executive, and sets the phone on the table right in front of Mr. Krit."}]}]},
- {n:"alicia",f:"angry",l:"casual",t:"Mr. Krit, you're fired. I've told the label. Your personal manager contract ends today. The Naka money goes through the lawyers."},
+ {n:"alicia",f:"angry",l:"casual",t:"Mr. Krit, you're fired. I've told the label. Your personal manager contract ends today. The Naka money goes through the lawyers.",mk:"fired"},
  {n:"npc",who:"Mr. Krit, personal manager",img:"krit_panic",t:"How far do you think you'll get? Without me you're just a pretty girl who boxes—"},
  {n:"alicia",f:"happy",l:"casual",t:"Yes. I box. Goodbye."},
  {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:mint"}],t:"The silver sedan reverses out from the front of the camp and clips Mali's jasmine pot. Mali presses her lips together to keep from laughing."},
@@ -3421,7 +3422,7 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
    {n:"npc",who:"Mabelle",t:`Is this Sirichai's manager? It's Mabelle from Sportygal! We have a mini concert tonight in ${D.name}. A group of sasaeng fans has followed Alicia all the way from Lopburi.`},
    {n:"npc",who:"Mabelle",t:"Alicia won't call your camp because of that stupid clip, but there are only two guards, so I'm calling!"}];
   X.noT=G=>alSt(G)>=3?_n(G):[{n:"npc",who:"Mabelle",t:"…Okay. I'll find a way myself."}];
-  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&/คุณมาจริง ๆ เหรอ$/.test(x.t||""));
+  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&x.mk==="came");
     if(i>=0)S[i]={...S[i],t:"I promised to meet fans, not to let people break into my dressing room! …Manager? Why did you come, after what I said to your camp?"};}return S;};}
  /* a night out before she knows: not a date, one question */
  {const _d=REGION.dateLines;REGION.dateLines=function(cid,D,dest){if(cid!=="alicia"||alSt(G)>=3)return _d.call(this,cid,D,dest);
@@ -3431,8 +3432,8 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
      {t:"\"Because I didn't know the clip existed until you showed me\"",fx:G2=>rgMeet(G2,"alicia",1),then:[A("flustered","…You didn't know at all?"),{n:"nar",t:"Alicia goes quiet for a long time, and doesn't mention the clip again all night."}]},
      {t:"\"If I'd said it, you wouldn't have believed me. I wanted you to see for yourself\"",fx:G2=>rgMeet(G2,"alicia",1),then:[A("pout","…I'm watching. I haven't finished yet.")]}]})];};}
  /* the reveal on Krit's day (when the backstage night came first): the same folder holds the editing order */
- {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G),at=re=>S.findIndex(x=>x&&typeof x.t==="string"&&re.test(x.t));
-   if(alSt(G)<3){let i=at(/^อลิเซียอ่านทุกหน้า/);if(i>=0)S.splice(i+1,0,
+ {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G);
+   if(alSt(G)<3){let i=S.findIndex(x=>x&&x.mk==="read");if(i>=0)S.splice(i+1,0,
       {n:"npc",who:"Mint",img:"mint_flustered",t:"And… the last page. Mr. Krit's chat with the editors, about the interview clip of this camp's manager."},
       {n:"nar",t:"'Cut it to six seconds. Alicia has to drop that camp before she signs with the Naka League.'"},
       A("sad","…The clip I was angry at this camp over — that was him too."),A("sad","I judged you from six seconds, while people from this camp bled holding my door shut."));
@@ -3441,7 +3442,7 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
       {n:"nar",t:"That night Alicia goes live from the Hanuman training room. No ring light, no script."},
       A("happy","Everyone, I talked about Sirichai camp based on a six-second clip. I was wrong. The full clip is linked under this live… That's all. Back to training."),
       {fx:G2=>{G2.region.alClip=3;}});}
-   else if(G.region.alClip===3){const i=at(/^Mr\. Krit, you're fired/);if(i>=0)S.splice(i,0,A("angry","Cutting a clip to smear this camp wasn't enough — you sold my schedule too."));}
+   else if(G.region.alClip===3){const i=S.findIndex(x=>x&&x.mk==="fired");if(i>=0)S.splice(i,0,A("angry","Cutting a clip to smear this camp wasn't enough — you sold my schedule too."));}
    return S;};}
 }
 /* the reveal on its own: two Central provinces in and the backstage night hasn't come — Mint finds the editing order and the full interview */
@@ -3499,7 +3500,7 @@ RG_TRIPX.khonkaen={bg:"night_isan",steps:G=>{const T=rgLine("tabtim");return rgI
  {fx:G2=>{G2.flags.ttFah=1;}},{n:"nar",t:"Fah and Tabtim swap numbers before they leave."}]
  :[{n:"nar",t:"That night Tabtim takes the whole camp to a mookata place by Kaen Nakhon lake and pounds a dipping sauce so hot nobody dares touch it."},T("pout","Nobody can out-eat Tabtim on spice… lonely, eh."),{fx:G2=>rgMeet(G2,"tabtim",1)}];}};
 /* Tabtim's brother Nil sides with the drunk who says women only fight for show — Fah tells him off, Ploy says one line, Tabtim keeps the answer for the ring */
-{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&/ยืนหัวเราะตามมัน/.test(x.t||""));if(i<0)return S;
+{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&x.mk==="nil");if(i<0)return S;
   const fah=rgInT(G,"fah"),ploy=rgInT(G,"ploy"),ex=[];
   if(fah)ex.push({n:"fah",f:"angry",l:"casual",t:"Hey! What kind of brother laughs along with someone putting his own sister down! Fah hates guys like that the most!"},
    {n:"npc",who:"Brother Nil",img:"nil_smirk",t:"Where'd this kid come from, barking?"},{n:"fah",f:"angry",l:"casual",t:"A kid who's ready to get in the ring right now! Want to try?"});

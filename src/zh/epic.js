@@ -48,7 +48,7 @@ function epMeet(G,T,r){const cid=epCid(r),f=G.F[cid],nm=f?f.name:RG[r].champ;
   if(rgIn(G,cid))return epInT(G,T,cid)?{n:"nar",t:`${nm}跟着这趟旅程来了，不用人说就自己走在前面带路`}:{n:"nar",t:`${nm}从诗里猜拳馆打来视频通话，画面跟着车子摇晃`};
   return {n:"nar",t:`${nm}从傍晚就在饭店大厅等着`};}
 const epC=(r,f,t)=>({n:epCid(r),f,l:"casual",t});
-const epN=t=>({n:"nar",t});
+const epN=(t,mk)=>mk?{n:"nar",t,mk}:{n:"nar",t};
 const epNpc=(who,t,img)=>img?{n:"npc",who,img,t}:{n:"npc",who,t};
 /* the travelling girl with the most heart says something (falls back to narration) */
 function epGirl(G,T,lines){const L=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)&&epInT(G,T,f.id)).sort((a,b)=>(b.bond||0)-(a.bond||0));const f=L[0];
@@ -131,7 +131,10 @@ if(typeof REGION!=="undefined"&&!REGION.__ep){REGION.__ep=1;
     return t0.call(this,b,done);};
   const w0=REGION.weekScene;REGION.weekScene=function(G,done){if(epWeekScene(G,done))return;return w0.call(this,G,done);};
   const h0=REGION.html;REGION.html=function(){let h=h0.call(this);try{for(const r of RG_ORDER){const L=epLine(G,r);if(!L)continue;const k=`<h3>${esc(RG[r].name)}</h3>`;h=h.replace(k,k+L);}}catch(e){}return h;};
-  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){if(!epDueAt(G,p))continue;h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small>游玩 · 当地擂台</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 有故事在等</small>`);/* v1.91.386: the hint says what the scroll means */}}catch(e){}return h;};
+  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);
+    /* the hint says what the scroll means, and who would like to come along. v1.91.543: found by the province's own button — matching the Thai wording left the scroll off the map in Japanese and Chinese */
+    try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const got=!!((G.region.belts||{})[r]||{})[p],w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||""):"";
+      h=h.replace(new RegExp(`(data-v="${p}">[^<]*)<small[^>]*>[^<]*</small>`),(m,a)=>`${a}<small class="ep-due">${got?"":`${D.km}公里 · `}📜 有故事在等着${nm?` · ${esc(nm)}应该也想去`:""}</small>`);}}catch(e){}return h;};
   /* the quick-trip box is always offered for a story trip */
   const q0=REGION.canQuick;REGION.canQuick=function(G,dest){return q0.call(this,G,dest)||(!!epDueAt(G,dest)&&!!((G.region.arrived||{})[ROAD_DEST[dest].r]));};}
 
@@ -237,7 +240,7 @@ EPIC.north={title:"金龙之影",cid:"baibua",land:2,inviteBg:"home_baibua",
   epNpc("拜布的妈妈","村民托我们来跟大家说谢谢","baibua_mom_soft"),
   epNpc("拜布的爸爸","金龙以前看上的那块湄林山脚的地，原来的主人不想再卖给任何人了……他希望帮过他的拳馆来用","baibua_dad_smile"),
   epC("north","flustered","爸爸妈妈希望诗里猜拳馆在清迈山脚那边开分馆……我会帮忙看地方"),
-  epN("诗里猜拳馆可以开北部分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 湄林山脚的地有特别价")]};
+  epN("诗里猜拳馆可以开北部分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 湄林山脚的地有特别价","open")]};
 
 /* ================= ภาคอีสาน · ทับทิม · สายเลือดมวยโคราช ================= */
 /* her brother Nil signed with the Naka League; the secret (he did it to pay for their father's back) comes out in Ubon.
@@ -337,7 +340,7 @@ EPIC.isan={title:"呵叻泰拳的血脉",cid:"tabtim",land:2,inviteBg:"camp_phim
   epNpc("宁哥","我只是开车送他们来，不是来道谢的","nil"),
   epC("isan","happy","宁哥开了四百公里的车，就为了送我们来，哈哈"),
   epN("那天晚上，三兄妹在诗里猜拳馆中央点燃橘猫竹火箭，火箭一点都没有歪，笔直冲上天空"),
-  epN("诗里猜拳馆可以开伊善分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 披迈的旧拳场有特别价")],
+  epN("诗里猜拳馆可以开伊善分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 披迈的旧拳场有特别价","open")],
  /* the special round: the three siblings light the orange-cat rocket together (RG_RKT with its own title and target) */
  inviteAfter:(G,done)=>{if(typeof RG_RKT==="undefined"){done();return;}
    playScene([epC("isan","happy","经理，再帮忙瞄准一次！这次三兄妹一起点，要比家里放过的每一支都高！")],()=>RG_RKT.open(best=>{const ok=best>=280;if(typeof rgMeet==="function")rgMeet(G,"tabtim",ok?3:1);G.rep=(G.rep||0)+(ok?1:0);save();
@@ -447,7 +450,7 @@ EPIC.south={title:"安达曼的白熊",cid:"chaba",land:2,inviteBg:"pier_south",
   epNpc("查芭的爸爸","拉威的渔民开过会了，修船厂旁边的旧码头没有人用，他们希望拳馆来，说“这里能安全，是因为拳馆”","chaba_dad_soft"),
   epC("south","happy","……海边的诗里猜拳馆，我想看"),
   epN("下一次暴风雨来的晚上，查芭睡得很熟"),
-  epN("诗里猜拳馆可以开南部分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 拉威渔民码头有特别价")]};
+  epN("诗里猜拳馆可以开南部分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 拉威渔民码头有特别价","open")]};
 
 /* ================= ภาคกลาง · อลิเซีย · เจ้าหญิงที่เลือกเอง ================= */
 /* the villain is the sasaeng leader (back on new accounts after the ban). Sportygal (Alicia, Mabelle, Minnie) is their own group —
@@ -551,6 +554,6 @@ EPIC.central={title:"自己选择的公主",cid:"alicia",land:0,inviteBg:"sunflo
   epNpc("米妮","孩子们可以安心来学，不用怕被人公开住址的地方","minnie_smirk"),
   epC("central","flustered","诗里猜拳馆的中部分馆……我希望在华富里市区，靠近三峰塔，靠近帮过我的猴子"),
   epNpc("艾丽西亚的妈妈","我们家在华富里市区有一块空地，妈妈用女儿付得起的价钱给你们用","alicia_mom_soft"),
-  epN("诗里猜拳馆可以开中部分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 华富里市区的地有特别价")]};
+  epN("诗里猜拳馆可以开中部分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 华富里市区的地有特别价","open")]};
 
 if(typeof module!=="undefined")module.exports={EPIC,epOpen,epDueAt};

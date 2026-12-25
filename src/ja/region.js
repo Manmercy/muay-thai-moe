@@ -429,6 +429,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"nar",show:[{id:"npc:krerk"}],t:"金のナーガを刺しゅうした深緑のスーツの男が舞台に上がった。にっこり笑い、片手をそっと上げて拍手を止める"},
  {n:"npc",who:"クルーク氏",t:"オリンピックは、もう遠い昔の話ですよ。今日は若い選手たちの日です。もう戦えない年寄りの日じゃありません"},
  {n:"npc",who:"クルーク氏",t:"ルールは簡単です。各地方に四つの県。県王者のベルトを四本そろえると、地方王者に挑戦できます。三試合で、二勝すればトロフィーです"},
+ {n:"npc",who:"クルーク氏",t:"四つのトロフィーをそろえたジムが、四地方の王者です"},
  {n:"npc",who:"クルーク氏",t:"ベルト集めの旅費は、各ジムでお願いしますね。トロフィー戦の費用は、ナーガ・エナジーが全部持ちます… ナーガを飲めば、いくらでも戦える！"},
  {n:"nar",show:[],t:"会場じゅうに笑い声が響いた。四つのスポットライトが舞台を照らし、司会者が地方王者の名前を一人ずつ読み上げる"},
  {vid:"regional_open"}, /* v1.91.429 (Man): 10-second anime opening of the four champions, like Kati's first-meeting clip */
@@ -1608,7 +1609,7 @@ RG_SIDE.isan={cid:"tabtim",bg:"fair",ring:"bg_fair_fest.webp",title:"予定外�
    {n:"nar",t:"誰かが言い返す前に、タンクトップの男が五、六人、割り込んできた。先頭は、焼酎のコップを持った顔にしみのある男だ"},
    {n:"npc",who:"スアダーン",t:"おおっ、イサーンの一の紅玉のタプティムが、女のジムを車いっぱい連れてきたぞ。女のムエタイなんて見世物だろ。なあ、ニン兄貴"},
    {n:"npc",who:"ニン兄ちゃん",img:"nil_smirk",t:"おまえが言ったんだ。俺は言ってない"},
-   {n:"tabtim",f:"angry",l:"casual",t:"…ニン兄ちゃん、一緒になって笑ってるの？"},
+   {n:"tabtim",f:"angry",l:"casual",t:"…ニン兄ちゃん、一緒になって笑ってるの？",mk:"nil"},
    {n:"npc",who:"お祭りのリングアナウンサー",img:"caster_shout",t:"ご来場の皆さん！番外の特別試合だ！チェンマイから来た女子ジムが、お祭りの男たちに三連戦を挑むぞ！応援してやってくれ！"},
    {n:"coach",t:"誰の名前も賭けんでいい。上がって、見せてやれば十分だ。準備のできたやつから上がれ"}],
   win:G=>[{n:"nar",t:"スアダーンがお寺のリングの真ん中で、仰向けに倒れた。モーラムをかき消すほどの大歓声が上がる。子分たちは頭をピックアップに担ぎ込み、全員で逃げていった"},
@@ -1693,7 +1694,7 @@ RG_SIDE.central={cid:"alicia",bg:"tvstudio",ring:"bg_tvstudio.webp",title:"予�
    {n:"npc",who:"メイベル",t:"シリチャイジムのマネージャーさんですよね！ちょうどよかった。警備員二人じゃ、もう抑えられないの"},
    {n:"npc",who:"ミニー",t:"アリシアは楽屋にいるよ。鍵をかけて、全然出てこないの"},
    {n:"npc",who:"サセンの頭",t:"開けなさい！アリシアは配信で、ファンに会うって約束したでしょ！"},
-   {n:"alicia",f:"angry",l:"casual",t:"会うとは約束しました。楽屋に押しかけていいなんて、約束してません！ …マネージャーさん？本当に来てくれたんですか"},
+   {n:"alicia",f:"angry",l:"casual",t:"会うとは約束しました。楽屋に押しかけていいなんて、約束してません！ …マネージャーさん？本当に来てくれたんですか",mk:"came"},
    {n:"coach",t:"通路が狭い。派手にやらんでいい。こいつらを扉から離せば十分だ。準備のできたやつから行け"}],
   win:G=>[{n:"nar",t:"サセンの頭は壁にもたれて座り込んだ。警備員と観光警察が到着し、集団は一人ずつ裏口から連れ出された"},
    {n:"npc",who:"ミニー",t:"片づいた！ …わあ、シリチャイジムって本物だね"},
@@ -3081,7 +3082,7 @@ function rgKritSteps(G){return [
  {n:"coach",t:"あの夜、アップしろと言っていた動画… 最初から仕組んでおったのか"},
  {n:"nar",t:"アリシアに電話した。十分後、タクシーでジムに着いた。帽子を深くかぶり、マスクもまだ外していない"},
  {n:"alicia",f:"angry",l:"casual",t:"…自分で見ます"},
- {n:"nar",t:"アリシアは全部のページを読んだ。何も言わない。紙を持つ手は、少しも震えていなかった"},
+ {n:"nar",t:"アリシアは全部のページを読んだ。何も言わない。紙を持つ手は、少しも震えていなかった",mk:"read"},
  {n:"nar",t:"銀色のセダンがジムの前に停まった。クリット氏が、スマホを耳に当てて降りてくる。いつもの満面の笑みで"},
  {n:"npc",who:"クリット氏 個人マネージャー",img:"krit",t:"アリシア！ずいぶん探しましたよ。ナーガから新しい仕事です。ギャラは二倍。このジムの練習を一時間ほど配信するだけで—"},
  {n:"nar",show:[{id:"npc:krit"},{id:"npc:mint"}],t:"彼の目が、ミントの持つファイルで止まった"},
@@ -3093,7 +3094,7 @@ function rgKritSteps(G){return [
   {t:"「このジムは、身内を売る人を歓迎しない」",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"npc",who:"クリット氏 個人マネージャー",img:"krit_panic",t:"…田舎のムエタイジムが、私に指図するな！"},{n:"coach",t:"その田舎のジムの子が、おまえの歌手の代わりにケガをしたんじゃ。来た道を帰れ"}]},
   {t:"「アリシア、自分で決めて」",fx:G2=>rgMeet(G2,"alicia",4),then:[{n:"alicia",f:"happy",l:"casual",t:"…選ばせてくれて、ありがとう。そんな人、今までいませんでした"}]},
   {t:"アリシアに電話を渡し、彼の前で事務所にかけてもらう",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"nar",t:"アリシアはスピーカーにして、事務所の役員の番号を押した。そして電話を、クリット氏の目の前の机に置いた"}]}]},
- {n:"alicia",f:"angry",l:"casual",t:"Mr. Krit, you're fired. 事務所には伝えました。個人マネージャー契約は今日で終わり。ナーガのお金の話は弁護士にどうぞ"},
+ {n:"alicia",f:"angry",l:"casual",t:"Mr. Krit, you're fired. 事務所には伝えました。個人マネージャー契約は今日で終わり。ナーガのお金の話は弁護士にどうぞ",mk:"fired"},
  {n:"npc",who:"クリット氏 個人マネージャー",img:"krit_panic",t:"どこまでやれるかな。私がいなければ、君なんて顔がいいだけの、ムエタイをやる小娘—"},
  {n:"alicia",f:"happy",l:"casual",t:"ええ、ムエタイをやってます。Goodbye."},
  {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:mint"}],t:"銀色のセダンはバックで出ていくとき、ジャスミンの鉢をこすった。マリは、笑わないように口をぎゅっと結んだ"},
@@ -3421,7 +3422,7 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
    {n:"npc",who:"メイベル",t:`シリチャイジムのマネージャーさんですよね！Sportygal のメイベルです。今夜ミニコンサートがあって、場所は${D.name}なんですけど、サセンのグループがロッブリーからずっとアリシアをつけてきてて`},
    {n:"npc",who:"メイベル",t:"アリシアはあのばかげた動画のせいで、そっちに電話しようとしないんです。でも警備は二人だけ。だから、私がかけました！"}];
   X.noT=G=>alSt(G)>=3?_n(G):[{n:"npc",who:"メイベル",t:"…分かりました。自分でなんとかします"}];
-  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&/คุณมาจริง ๆ เหรอ$/.test(x.t||""));
+  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&x.mk==="came");
     if(i>=0)S[i]={...S[i],t:"ファンに会うとは約束しました。でも楽屋に押し入っていいなんて言ってません！ …マネージャー？どうして来たんですか。あんなこと言ったのに"};}return S;};}
  /* a night out before she knows: not a date, one question */
  {const _d=REGION.dateLines;REGION.dateLines=function(cid,D,dest){if(cid!=="alicia"||alSt(G)>=3)return _d.call(this,cid,D,dest);
@@ -3431,8 +3432,8 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
      {t:"「あの動画のことを知らなかったんだ。見せてもらうまで」",fx:G2=>rgMeet(G2,"alicia",1),then:[A("flustered","…本当に知らなかったんですか"),{n:"nar",t:"アリシアは長いこと黙っていた。その夜はもう、動画の話をしなかった"}]},
      {t:"「言っても信じないと思った。だから、自分の目で見てほしかった」",fx:G2=>rgMeet(G2,"alicia",1),then:[A("pout","…今、見ているところです。まだ途中です")]}]})];};}
  /* the reveal on Krit's day (when the backstage night came first): the same folder holds the editing order */
- {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G),at=re=>S.findIndex(x=>x&&typeof x.t==="string"&&re.test(x.t));
-   if(alSt(G)<3){let i=at(/^อลิเซียอ่านทุกหน้า/);if(i>=0)S.splice(i+1,0,
+ {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G);
+   if(alSt(G)<3){let i=S.findIndex(x=>x&&x.mk==="read");if(i>=0)S.splice(i+1,0,
       {n:"npc",who:"ミント",img:"mint_flustered",t:"それから… 最後のページです。クリットさんと編集担当のチャット。このジムのマネージャーさんの、インタビュー動画の話です"},
       {n:"nar",t:"『六秒だけ残して切れ。ナーガリーグと契約する前に、アリシアとあのジムを引き離せ』"},
       A("sad","…私がこのジムに怒ったあの動画も、あの人の仕業だったんですね"),A("sad","六秒で、あなたを決めつけました。このジムの人は、私のために扉を守って血を流したのに"));
@@ -3441,7 +3442,7 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
       {n:"nar",t:"その夜、アリシアはハヌマーンジムの練習場から配信した。リングライトも、台本もなし"},
       A("happy","みなさん、私は前に、六秒の動画だけでシリチャイジムのことを話しました。私が間違ってました。完全版はこの配信の下に貼ってあります …以上です。練習に戻ります"),
       {fx:G2=>{G2.region.alClip=3;}});}
-   else if(G.region.alClip===3){const i=at(/^Mr\. Krit, you're fired/);if(i>=0)S.splice(i,0,A("angry","動画を切ってこのジムを悪者にして、それでも足りなくて、私のスケジュールまで売ったんですね"));}
+   else if(G.region.alClip===3){const i=S.findIndex(x=>x&&x.mk==="fired");if(i>=0)S.splice(i,0,A("angry","動画を切ってこのジムを悪者にして、それでも足りなくて、私のスケジュールまで売ったんですね"));}
    return S;};}
 }
 /* the reveal on its own: two Central provinces in and the backstage night hasn't come — Mint finds the editing order and the full interview */
@@ -3499,7 +3500,7 @@ RG_TRIPX.khonkaen={bg:"night_isan",steps:G=>{const T=rgLine("tabtim");return rgI
  {fx:G2=>{G2.flags.ttFah=1;}},{n:"nar",t:"帰る前に、ファーとタプティムは連絡先を交換した"}]
  :[{n:"nar",t:"その夜、タプティムはジムのみんなをケーンナコーン湖のほとりの焼肉鍋へ連れていった。作ったたれが辛すぎて、誰も手を出せなかった"},T("pout","辛さであたしに勝てる人、誰もいないの… さみしいなあ"),{fx:G2=>rgMeet(G2,"tabtim",1)}];}};
 /* Tabtim's brother Nil sides with the drunk who says women only fight for show — Fah tells him off, Ploy says one line, Tabtim keeps the answer for the ring */
-{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&/ยืนหัวเราะตามมัน/.test(x.t||""));if(i<0)return S;
+{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&x.mk==="nil");if(i<0)return S;
   const fah=rgInT(G,"fah"),ploy=rgInT(G,"ploy"),ex=[];
   if(fah)ex.push({n:"fah",f:"angry",l:"casual",t:"ちょっと！それでも兄貴なの！自分の妹をばかにする人と一緒になって笑うなんて！ファー、そういう男がいちばん嫌い！"},
    {n:"npc",who:"ニン兄ちゃん",img:"nil_smirk",t:"どこのガキが吠えてんだ"},{n:"fah",f:"angry",l:"casual",t:"今すぐリングに上がれるガキよ！試してみる！？"});

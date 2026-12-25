@@ -706,6 +706,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"nar",show:[{id:"npc:krerk"}],t:"一位身穿深绿西装、绣着金色那伽的男人走上台，笑容灿烂，然后抬手轻轻止住掌声"},
  {n:"npc",who:"格立先生",t:"奥运是很久以前的事了，今天是年轻拳手们的日子，不是打不动的老人的"},
  {n:"npc",who:"格立先生",t:"规则很简单，每个地区四个府，集齐四条府冠军腰带，就有资格挑战地区冠军，打三场，赢两场拿奖杯"},
+ {n:"npc",who:"格立先生",t:"哪家拳馆集齐四座奖杯，就是四地区冠军"},
  {n:"npc",who:"格立先生",t:"收集腰带时的旅费，请各拳馆自行负担，至于奖杯战，那伽能量全额支付……喝那伽，打不完！"},
  {n:"nar",show:[],t:"笑声响遍全场，四盏聚光灯照在舞台上，主持人逐一念出各地区冠军的名字"},
  {vid:"regional_open"}, /* v1.91.429 (Man): 10-second anime opening of the four champions, like Kati's first-meeting clip */
@@ -1885,7 +1886,7 @@ RG_SIDE.isan={cid:"tabtim",bg:"fair",ring:"bg_fair_fest.webp",title:"计划外�
    {n:"nar",t:"还没有人来得及回话，五六个背心男就挤了进来，带头的是脸上有斑、手里拿着白酒杯的男人"},
    {n:"npc",who:"斑虎",t:"哇，伊善第一红宝石塔婷，带了一整车女子拳馆来啊，女人打拳只能表演而已，对吧宁哥"},
    {n:"npc",who:"宁哥",img:"nil_smirk",t:"是你自己说的，我没说"},
-   {n:"tabtim",f:"angry",l:"casual",t:"……宁哥就这样站着跟他一起笑吗"},
+   {n:"tabtim",f:"angry",l:"casual",t:"……宁哥就这样站着跟他一起笑吗",mk:"nil"},
    {n:"npc",who:"庙会擂台播报员",img:"caster_shout",t:"各位观众！节目之外的特别赛！清迈来的女子拳馆，连战三场挑战庙会好汉！请大家加油！"},
    {n:"coach",t:"不用拿谁的名字来赌，上去打给他们看就够了，准备好的就上"}],
   win:G=>[{n:"nar",t:"斑虎仰躺在寺庙擂台中央，全庙会的欢呼声盖过了莫兰，手下把老大抬上皮卡，整群人飞奔逃走"},
@@ -1970,7 +1971,7 @@ RG_SIDE.central={cid:"alicia",bg:"tvstudio",ring:"bg_tvstudio.webp",title:"计�
    {n:"npc",who:"梅贝尔",t:"是诗里猜拳馆的经理对吧！来得正好，两个保全挡不住了"},
    {n:"npc",who:"米妮",t:"艾丽西亚在化妆室里，门锁着，怎么都不肯出来"},
    {n:"npc",who:"私生饭头头",t:"开门！艾丽西亚在直播里答应过要见粉丝的！"},
-   {n:"alicia",f:"angry",l:"casual",t:"我答应过见粉丝，没有答应让人闯进化妆室！……经理？你真的来了吗"},
+   {n:"alicia",f:"angry",l:"casual",t:"我答应过见粉丝，没有答应让人闯进化妆室！……经理？你真的来了吗",mk:"came"},
    {n:"coach",t:"走道很窄，不用打大场面，把这些人从门口挡开就够了，准备好的就上"}],
   win:G=>[{n:"nar",t:"粉丝头头靠墙坐倒，活动保全带着观光警察赶到，私生饭一个一个从后门被带走"},
    {n:"npc",who:"米妮",t:"清场完毕！……哇，诗里猜拳馆是真材实料耶"},
@@ -3358,7 +3359,7 @@ function rgKritSteps(G){return [
  {n:"coach",t:"那晚他要人上传的影片……原来一开始就计划好了"},
  {n:"nar",t:"你打给艾丽西亚，十分钟后她搭计程车到了拳馆，帽子压得低低的，口罩还没拿下来"},
  {n:"alicia",f:"angry",l:"casual",t:"……我自己看"},
- {n:"nar",t:"艾丽西亚把每一页都看完，一句话也没说，拿着纸的手一点都没抖"},
+ {n:"nar",t:"艾丽西亚把每一页都看完，一句话也没说，拿着纸的手一点都没抖",mk:"read"},
  {n:"nar",t:"一辆银色轿车停在拳馆前，吉先生把手机贴在耳边下了车，跟平常一样笑得很灿烂"},
  {n:"npc",who:"吉先生 私人经纪人",img:"krit",t:"艾丽西亚！找你好久了，那伽有新工作，酬劳两倍，只要在这间拳馆直播练拳一小时——"},
  {n:"nar",show:[{id:"npc:krit"},{id:"npc:mint"}],t:"他的视线停在敏手里的文件夹上"},
@@ -3370,7 +3371,7 @@ function rgKritSteps(G){return [
   {t:"“这间拳馆不欢迎出卖自己人的人”",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"npc",who:"吉先生 私人经纪人",img:"krit_panic",t:"……不过是间乡下拳馆，没资格命令我！"},{n:"coach",t:"就是这间乡下拳馆的孩子替你的歌手受了伤，从哪里进来就从哪里出去"}]},
   {t:"“艾丽西亚，你自己决定”",fx:G2=>rgMeet(G2,"alicia",4),then:[{n:"alicia",f:"happy",l:"casual",t:"……谢谢你让我选，从来没有人让我选过"}]},
   {t:"把手机递给艾丽西亚，让她当着他的面打给唱片公司",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"nar",t:"艾丽西亚打开扩音，拨了唱片公司高层的号码，然后把手机放在吉先生面前的桌上"}]}]},
- {n:"alicia",f:"angry",l:"casual",t:"Mr. Krit, you're fired. 我已经通知唱片公司，个人经理合约今天结束，那伽那笔钱让律师去谈"},
+ {n:"alicia",f:"angry",l:"casual",t:"Mr. Krit, you're fired. 我已经通知唱片公司，个人经理合约今天结束，那伽那笔钱让律师去谈",mk:"fired"},
  {n:"npc",who:"吉先生 私人经纪人",img:"krit_panic",t:"你能走多远，没有我，你不过是个会打拳的漂亮小女生——"},
  {n:"alicia",f:"happy",l:"casual",t:"对，我打拳。Goodbye."},
  {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:mint"}],t:"银色轿车倒车离开时，擦到了茉莉花的花盆，茉莉抿紧嘴巴忍着不笑出来"},
@@ -3698,7 +3699,7 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
    {n:"npc",who:"梅贝尔",t:`是诗里猜拳馆的经理吧！我是 Sportygal 的梅贝尔，今晚有迷你演唱会，地点在${D.name}，有一群私生饭从华富里就一直跟着艾丽西亚`},
    {n:"npc",who:"梅贝尔",t:"艾丽西亚因为那支蠢影片，不肯打给你们拳馆，可是保全只有两个人，所以我自己打了！"}];
   X.noT=G=>alSt(G)>=3?_n(G):[{n:"npc",who:"梅贝尔",t:"……好吧，我自己想办法"}];
-  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&/คุณมาจริง ๆ เหรอ$/.test(x.t||""));
+  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&x.mk==="came");
     if(i>=0)S[i]={...S[i],t:"我答应过要见粉丝，没答应让人闯进化妆室！……经理？为什么会来，我明明对你们拳馆说过那种话"};}return S;};}
  /* a night out before she knows: not a date, one question */
  {const _d=REGION.dateLines;REGION.dateLines=function(cid,D,dest){if(cid!=="alicia"||alSt(G)>=3)return _d.call(this,cid,D,dest);
@@ -3708,8 +3709,8 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
      {t:"“因为我不知道有这支影片，直到你拿给我看”",fx:G2=>rgMeet(G2,"alicia",1),then:[A("flustered","……完全不知道吗"),{n:"nar",t:"艾丽西亚沉默了很久，然后整晚都没再提起影片"}]},
      {t:"“说了你也不会信，所以想让你自己看”",fx:G2=>rgMeet(G2,"alicia",1),then:[A("pout","……我正在看，还没看完")]}]})];};}
  /* the reveal on Krit's day (when the backstage night came first): the same folder holds the editing order */
- {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G),at=re=>S.findIndex(x=>x&&typeof x.t==="string"&&re.test(x.t));
-   if(alSt(G)<3){let i=at(/^อลิเซียอ่านทุกหน้า/);if(i>=0)S.splice(i+1,0,
+ {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G);
+   if(alSt(G)<3){let i=S.findIndex(x=>x&&x.mk==="read");if(i>=0)S.splice(i+1,0,
       {n:"npc",who:"敏",img:"mint_flustered",t:"还有……最后一页，吉先生跟剪接人员的对话，讲的是这间拳馆经理的访谈影片"},
       {n:"nar",t:"“剪到只剩六秒，签那伽联赛之前，艾丽西亚必须先跟那间拳馆疏远”"},
       A("sad","……害我对这间拳馆生气的那支影片，也是他做的"),A("sad","我用六秒就断定了你，明明这间拳馆的人为了帮我挡门流了血"));
@@ -3718,7 +3719,7 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
       {n:"nar",t:"那天晚上，艾丽西亚从哈努曼拳馆的训练室开直播，没有环形灯，没有脚本"},
       A("happy","各位，我之前凭一支六秒的影片谈过诗里猜拳馆，是我错了，完整影片贴在这场直播下面……就这样，我回去练拳了"),
       {fx:G2=>{G2.region.alClip=3;}});}
-   else if(G.region.alClip===3){const i=at(/^Mr\. Krit, you're fired/);if(i>=0)S.splice(i,0,A("angry","剪影片抹黑这间拳馆还不够，还把我的行程卖掉"));}
+   else if(G.region.alClip===3){const i=S.findIndex(x=>x&&x.mk==="fired");if(i>=0)S.splice(i,0,A("angry","剪影片抹黑这间拳馆还不够，还把我的行程卖掉"));}
    return S;};}
 }
 /* the reveal on its own: two Central provinces in and the backstage night hasn't come — Mint finds the editing order and the full interview */
@@ -3776,7 +3777,7 @@ RG_TRIPX.khonkaen={bg:"night_isan",steps:G=>{const T=rgLine("tabtim");return rgI
  {fx:G2=>{G2.flags.ttFah=1;}},{n:"nar",t:"回去前，珐和塔婷交换了电话"}]
  :[{n:"nar",t:"那晚，塔婷带全馆去根那空湖边吃烤肉锅，捣的沾酱辣到没人敢碰"},T("pout","没有人吃辣赢得过塔婷……好寂寞哦"),{fx:G2=>rgMeet(G2,"tabtim",1)}];}};
 /* Tabtim's brother Nil sides with the drunk who says women only fight for show — Fah tells him off, Ploy says one line, Tabtim keeps the answer for the ring */
-{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&/ยืนหัวเราะตามมัน/.test(x.t||""));if(i<0)return S;
+{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&x.mk==="nil");if(i<0)return S;
   const fah=rgInT(G,"fah"),ploy=rgInT(G,"ploy"),ex=[];
   if(fah)ex.push({n:"fah",f:"angry",l:"casual",t:"喂！哪有这种哥哥，站在那里跟着瞧不起自己妹妹的人一起笑！珐最讨厌这种男人了！"},
    {n:"npc",who:"宁哥",img:"nil_smirk",t:"哪来的小鬼在叫"},{n:"fah",f:"angry",l:"casual",t:"现在就能上擂台的小鬼！要不要试试！"});
@@ -6863,7 +6864,7 @@ function epMeet(G,T,r){const cid=epCid(r),f=G.F[cid],nm=f?f.name:RG[r].champ;
   if(rgIn(G,cid))return epInT(G,T,cid)?{n:"nar",t:`${nm}跟着这趟旅程来了，不用人说就自己走在前面带路`}:{n:"nar",t:`${nm}从诗里猜拳馆打来视频通话，画面跟着车子摇晃`};
   return {n:"nar",t:`${nm}从傍晚就在饭店大厅等着`};}
 const epC=(r,f,t)=>({n:epCid(r),f,l:"casual",t});
-const epN=t=>({n:"nar",t});
+const epN=(t,mk)=>mk?{n:"nar",t,mk}:{n:"nar",t};
 const epNpc=(who,t,img)=>img?{n:"npc",who,img,t}:{n:"npc",who,t};
 /* the travelling girl with the most heart says something (falls back to narration) */
 function epGirl(G,T,lines){const L=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)&&epInT(G,T,f.id)).sort((a,b)=>(b.bond||0)-(a.bond||0));const f=L[0];
@@ -6946,7 +6947,10 @@ if(typeof REGION!=="undefined"&&!REGION.__ep){REGION.__ep=1;
     return t0.call(this,b,done);};
   const w0=REGION.weekScene;REGION.weekScene=function(G,done){if(epWeekScene(G,done))return;return w0.call(this,G,done);};
   const h0=REGION.html;REGION.html=function(){let h=h0.call(this);try{for(const r of RG_ORDER){const L=epLine(G,r);if(!L)continue;const k=`<h3>${esc(RG[r].name)}</h3>`;h=h.replace(k,k+L);}}catch(e){}return h;};
-  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){if(!epDueAt(G,p))continue;h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small>游玩 · 当地擂台</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 有故事在等</small>`);/* v1.91.386: the hint says what the scroll means */}}catch(e){}return h;};
+  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);
+    /* the hint says what the scroll means, and who would like to come along. v1.91.543: found by the province's own button — matching the Thai wording left the scroll off the map in Japanese and Chinese */
+    try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const got=!!((G.region.belts||{})[r]||{})[p],w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||""):"";
+      h=h.replace(new RegExp(`(data-v="${p}">[^<]*)<small[^>]*>[^<]*</small>`),(m,a)=>`${a}<small class="ep-due">${got?"":`${D.km}公里 · `}📜 有故事在等着${nm?` · ${esc(nm)}应该也想去`:""}</small>`);}}catch(e){}return h;};
   /* the quick-trip box is always offered for a story trip */
   const q0=REGION.canQuick;REGION.canQuick=function(G,dest){return q0.call(this,G,dest)||(!!epDueAt(G,dest)&&!!((G.region.arrived||{})[ROAD_DEST[dest].r]));};}
 
@@ -7052,7 +7056,7 @@ EPIC.north={title:"金龙之影",cid:"baibua",land:2,inviteBg:"home_baibua",
   epNpc("拜布的妈妈","村民托我们来跟大家说谢谢","baibua_mom_soft"),
   epNpc("拜布的爸爸","金龙以前看上的那块湄林山脚的地，原来的主人不想再卖给任何人了……他希望帮过他的拳馆来用","baibua_dad_smile"),
   epC("north","flustered","爸爸妈妈希望诗里猜拳馆在清迈山脚那边开分馆……我会帮忙看地方"),
-  epN("诗里猜拳馆可以开北部分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 湄林山脚的地有特别价")]};
+  epN("诗里猜拳馆可以开北部分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 湄林山脚的地有特别价","open")]};
 
 /* ================= ภาคอีสาน · ทับทิม · สายเลือดมวยโคราช ================= */
 /* her brother Nil signed with the Naka League; the secret (he did it to pay for their father's back) comes out in Ubon.
@@ -7152,7 +7156,7 @@ EPIC.isan={title:"呵叻泰拳的血脉",cid:"tabtim",land:2,inviteBg:"camp_phim
   epNpc("宁哥","我只是开车送他们来，不是来道谢的","nil"),
   epC("isan","happy","宁哥开了四百公里的车，就为了送我们来，哈哈"),
   epN("那天晚上，三兄妹在诗里猜拳馆中央点燃橘猫竹火箭，火箭一点都没有歪，笔直冲上天空"),
-  epN("诗里猜拳馆可以开伊善分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 披迈的旧拳场有特别价")],
+  epN("诗里猜拳馆可以开伊善分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 披迈的旧拳场有特别价","open")],
  /* the special round: the three siblings light the orange-cat rocket together (RG_RKT with its own title and target) */
  inviteAfter:(G,done)=>{if(typeof RG_RKT==="undefined"){done();return;}
    playScene([epC("isan","happy","经理，再帮忙瞄准一次！这次三兄妹一起点，要比家里放过的每一支都高！")],()=>RG_RKT.open(best=>{const ok=best>=280;if(typeof rgMeet==="function")rgMeet(G,"tabtim",ok?3:1);G.rep=(G.rep||0)+(ok?1:0);save();
@@ -7262,7 +7266,7 @@ EPIC.south={title:"安达曼的白熊",cid:"chaba",land:2,inviteBg:"pier_south",
   epNpc("查芭的爸爸","拉威的渔民开过会了，修船厂旁边的旧码头没有人用，他们希望拳馆来，说“这里能安全，是因为拳馆”","chaba_dad_soft"),
   epC("south","happy","……海边的诗里猜拳馆，我想看"),
   epN("下一次暴风雨来的晚上，查芭睡得很熟"),
-  epN("诗里猜拳馆可以开南部分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 拉威渔民码头有特别价")]};
+  epN("诗里猜拳馆可以开南部分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 拉威渔民码头有特别价","open")]};
 
 /* ================= ภาคกลาง · อลิเซีย · เจ้าหญิงที่เลือกเอง ================= */
 /* the villain is the sasaeng leader (back on new accounts after the ban). Sportygal (Alicia, Mabelle, Minnie) is their own group —
@@ -7366,7 +7370,7 @@ EPIC.central={title:"自己选择的公主",cid:"alicia",land:0,inviteBg:"sunflo
   epNpc("米妮","孩子们可以安心来学，不用怕被人公开住址的地方","minnie_smirk"),
   epC("central","flustered","诗里猜拳馆的中部分馆……我希望在华富里市区，靠近三峰塔，靠近帮过我的猴子"),
   epNpc("艾丽西亚的妈妈","我们家在华富里市区有一块空地，妈妈用女儿付得起的价钱给你们用","alicia_mom_soft"),
-  epN("诗里猜拳馆可以开中部分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 华富里市区的地有特别价")]};
+  epN("诗里猜拳馆可以开中部分馆了 · 可到 拳馆 ▸ 分馆 去看地 · 华富里市区的地有特别价","open")]};
 
 
 /* v1.91.468 (Man): "อยากให้แต่ละบทความสนุก 10/10"
@@ -7594,15 +7598,9 @@ for(const [id,[r,t]] of Object.entries(EP_RIVAL)){const e=(EPIC[r]&&EPIC[r].eps|
 
 /* v1.91.481 (Man): before the Naka final the thank-you visit keeps the land for later instead of opening the branch */
 for(const r of Object.keys(EPIC)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
-  E.invite=G=>{const L=inv(G);if(typeof brFinal==="function"&&brFinal(G))return L;const k=L.findIndex(x=>x&&/^ค่ายศิริชัยเปิดสาขา/.test(x.t||""));if(k>=0)L[k]=epN(`家人：${RG[r].champ}已经替你留好土地 · 赢得那伽联赛后可开分馆`);return L;};}
+  E.invite=G=>{const L=inv(G);if(typeof brFinal==="function"&&brFinal(G))return L;const k=L.findIndex(x=>x&&x.mk==="open");if(k>=0)L[k]=epN(`家人：${RG[r].champ}已经替你留好土地 · 赢得那伽联赛后可开分馆`);return L;};}
 /* v1.91.481 (Man): the trip planner hints who would like to come along (a girl whose own story ties into the chapter) */
 const EP_HINT={kati:"卡蒂",mali:"茉莉",ploy:"珀洛伊",rin:"琳",fah:"珐"};
-{const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p);if(!e)continue;
-  const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need));if(!w)continue;const nm=G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||"";
-  h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 有故事在等</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 有故事在等 · ${esc(nm)}应该也想去</small>`);}}catch(x){}
-  /* v1.91.481: chapters no longer wait for the belt, so a province still showing its distance gets the scroll too */
-  try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]):"";
-    h=h.replace(`data-v="${p}">${esc(D.name)}<small>${D.km} 公里</small>`,`data-v="${p}">${esc(D.name)}<small class="ep-due">${D.km} 公里 · 📜 有故事在等${nm?` · ${esc(nm)}应该也想去`:""}</small>`);}}catch(x){}return h;};}
 
 /* v1.91.472 (Man): "รุ่นน้อง + หัวหน้าทีม" — light, look-in-now-and-then
    - rookies live at the main camp, train and fight on their own, get offers from other camps, and may leave
@@ -7745,4 +7743,97 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
  rkexam:d=>{UI.rkLicOpen=1;if(!rkExam(G,d.v,()=>render()))toast(rkExamOk(G,G.F[d.v])||"无法报考");}});
 
 if(typeof REGION!=="undefined"&&!REGION.__rk){REGION.__rk=1;const w0=REGION.weekly;REGION.weekly=function(G){w0.call(this,G);try{rkWeekly(G);}catch(e){console.error(e);}};}
+
+/* v1.91.543 (Man 25 Dec: "after the opening gala, is the travel button open, does anyone teach how to travel and what wins the tournament?
+   when do the other systems open, and are they taught?") — Kru Daeng's lessons for the regional chapter, on the same ring-the-button engine as gtour.js.
+   One short line a step · each lesson once, when its system opens · "ข้ามการสอน" turns off that lesson only.
+   rg = how to win + the first trip · rs = the first title series · re = a champion's own story · rk = rookies · br = branch camps · fc = foreign coaches.
+   A camp that already knows a system (belts won, a branch running…) never gets its lesson. Ships with region.js. */
+const RH_KEYS={rg:["rg_how","rg_sign","rg_prov","rg_who","rg_fid","rg_go"],rs:["rs_sign","rs_fin","rs_ser"],rn:["rn_next"],re:["re_due"],rk:["rk_go","rk_row","rk_lic"],br:["br_go","br_land","br_in","br_staff","br_ord","br_mail"],fc:["fc_hire"]};
+const rhOff=g=>!!(G.rhSkip&&G.rhSkip[g]);
+const rhNew=k=>!gtDone(k)&&!rhOff(k.slice(0,2));
+const rhBeen=R=>!!(R.trip||Object.keys(R.arrived||{}).length||(R.cups||[]).length||REGION.beltTotal(G)||rgEd(G)>1);
+const rhIdle=()=>!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&!UI.creator&&!UI.title&&!(G.pops&&G.pops.length);
+const rhTab=(k,key,t)=>({k:key,mode:"tap",sel:[`.tabs [data-act="tab"][data-v="${k}"]`],t});
+
+/* ---------- the rule card: three steps to the title, opened by itself after the gala, then from the regional tab ---------- */
+function rhHowHTML(first){const R=G.region,b=REGION.beltTotal(G),c=(R.cups||[]).length;
+  const row=(n,ic,t,s)=>`<div class="rh-row"><i class="rh-n">${n}</i><span class="rh-ic">${rgPx(ic)}</span><span class="rh-t"><b>${t}</b><small>${s}</small></span></div>`;
+  return `<h2>怎样赢得四地区冠军赛</h2>
+   <div class="rh-how">${row(1,"belt","集齐4个府的腰带","出行打败府冠军，每府一条")}
+    ${row(2,"vs","挑战地区冠军","集齐4条后打3场，赢2场得奖杯")}
+    ${row(3,"cup","4座奖杯，成为四地区冠军","北部 · 东北部 · 中部 · 南部")}</div>
+   <p class="meta center">${first?"输了还能再来":`目前腰带 <b>${b}</b>/16 · 奖杯 <b>${c}</b>/4`}${rgEd(G)>1?"":" · 赛事为期3年"}</p>
+   <div class="mfoot"><button class="btn primary" data-act="closeModal">${first?"出发 ▸":"知道了"}</button></div>`;}
+if(typeof XMODAL!=="undefined")XMODAL.rghow=m=>({body:rhHowHTML(m.first),foot:false});
+if(typeof ACT!=="undefined")ACT.rghow=()=>{if(!G.region)return;REGION.css();UI.modal={type:"rghow"};render();};
+{const p0=REGION.pathHTML;REGION.pathHTML=function(G){return p0.call(this,G).replace(/<h3>([^<]*)<\/h3>/,(m,t)=>`<div class="rh-h"><h3>${t}</h3><button class="btn sm" data-act="rghow">怎么赢</button></div>`);};}
+{const c0=REGION.css;REGION.css=function(){c0.call(this);if(typeof document==="undefined"||document.getElementById("rh-css"))return;const st=document.createElement("style");st.id="rh-css";
+  st.textContent=`.rh-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.rh-how{display:grid;gap:.5rem;margin:.7rem 0 .4rem}
+.rh-row{display:grid;grid-template-columns:auto auto 1fr;gap:.65rem;align-items:center;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 2px #4a3f6b;padding:.6rem .7rem}
+.rh-row:last-child{box-shadow:inset 0 0 0 2px var(--gold,#d9a21b)}.rh-n{font-style:normal;font-weight:800;color:#1b1230;background:var(--gold,#ffcf4a);width:1.5rem;height:1.5rem;display:grid;place-items:center;line-height:1}
+.rh-ic .rgpx,.rh-ic svg{width:34px;height:34px;display:block}.rh-ic .rgpx{margin:0}.rh-t{display:grid;gap:1px;min-width:0}.rh-t b{font-size:1.02rem;line-height:1.35}.rh-t small{color:var(--muted);font-size:.84rem;line-height:1.4}`;document.head.appendChild(st);};}
+
+/* ---------- the steps ---------- */
+function rhStep(){if(typeof G==="undefined"||!G||!G.region||G.casual||!regionOn()||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight||UI.title)return null;
+  const R=G.region,M=UI.modal,mt=M&&M.type;return rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhPlanner(R,mt)||rhRookie(M)||rhBranch(M,mt)||rhCoach(M);}
+/* the way to the travel map from wherever the player is: the button on the regional tab, or the signpost on the camp picture */
+function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,mode:"tap",sel:['.rg-path [data-act="rgtravel"]:not([disabled])'],t};
+  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripspot"],t};}
+function rhTravel(R,M,mt){if(!REGION.travelOk(G)||!gtDone("rg_how")||rhOff("rg")||gtDone("rg_go"))return null;
+  if(rhBeen(R)){RH_KEYS.rg.forEach(gtMark);return null;}
+  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","去争腰带吧。点<b>出发</b>"):null;
+  if(mt==="rgtravel"){gtMark("rg_sign");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"选一个<b>府</b>。越远越贵，也越累"}:null;}
+  if(mt==="rgplan"){gtMark("rg_sign");gtMark("rg_prov");
+    if((UI.rgStep||1)===1)return rhNew("rg_who")?{k:"rg_who",mode:"info",sel:['.modal .rg-pick:has([data-act="rgparty"])'],t:"点头像选<b>同行的人</b>，其他人留在拳馆训练"}:null;
+    if(rhNew("rg_fid"))return {k:"rg_fid",mode:"info",sel:[".modal .rg-pick"],t:"选1名<b>出场拳手</b>，旅费看下面"};
+    return {k:"rg_go",mode:"info",sel:[".modal .mfoot"],t:document.querySelector('[data-act="rggonow"]')?"一出发<b>本周马上结束</b>，先把训练都安排好":"可以先预订，到了那周点<b>结束本周</b>就出发"};}
+  return null;}
+/* four belts in: the first time a regional champion can be challenged */
+function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
+  if(RG_ORDER.some(r=>{const c=R.champ[r]||{};return c.state==="series"||c.state==="won"||c.tries;})){RH_KEYS.rs.forEach(gtMark);return null;}
+  if(!RG_ORDER.some(r=>(R.champ[r]||{}).state==="letter")||R.trip)return null;
+  if(!M)return rhNew("rs_sign")?rhToMap("rs_sign","4条腰带齐了，可以<b>挑战地区冠军</b>了"):null;
+  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rg-finbtn.hot"],t:"点<b>冠军争夺战</b>"}:null;}
+  if(mt==="rgfin"){gtMark("rs_fin");return {k:"rs_open",mode:"tap",sel:['.modal [data-act="rgser"]'],t:"点<b>选择出战拳手</b>"};}
+  if(mt==="rgser")return {k:"rs_ser",mode:"info",sel:[".modal .rg-pick"],t:"<b>3场都是同一个人</b>，中途不能换，选状态最好的"};
+  return null;}
+/* on the travel map: a champion's own story waiting in a province, then the next region opening */
+function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
+  if(rhNew("re_due")&&document.querySelector(".rgt-pv .ep-due"))return {k:"re_due",mode:"info",sel:[".rgt-pv button:has(.ep-due)",".rgt-pv .ep-due"],t:"📜 是<b>地区冠军的故事</b>，去这个府就会继续"};
+  if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regOpen(G,"isan")){if(REGION.beltCount(G,"isan")||(R.arrived||{}).isan){gtMark("rn_next");return null;}
+    return {k:"rn_next",mode:"info",sel:[".rgt-reg:nth-child(2)"],t:"<b>东北部</b>开放了。现在就去，或先打完北部都行"};}
+  return null;}
+/* the way to a page inside the camp tab */
+function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);
+  if(!g||cur===sub)return null;if(!g[3].some(x=>x[0]===cur))return {k:key+"_g",mode:"tap",sel:[`[data-act="cgroup"][data-v="${grp}"]`],t:t2};
+  return {k:key+"_s",mode:"tap",sel:[`.csubchips [data-act="csub"][data-v="${sub}"]`],t:t2};}
+function rhRookie(M){if(M||rhOff("rk")||gtDone("rk_lic")||typeof rkOn!=="function"||!rkOn(G)||!(G.rk&&G.rk.intro)||(G.pops&&G.pops.length))return null;const L=rkList(G);
+  if(L.some(k=>k.mentor)||roster(G).some(f=>rkLic(f)>0)){RH_KEYS.rk.forEach(gtMark);return null;}
+  if(!L.length)return null;const on=UI.tab==="camp"&&UI.csub==="rookie";
+  if(!on)return rhNew("rk_go")?rhCamp("people","rookie","rk_go0","第一个<b>新人</b>来了，去<b>拳馆</b>页看看","点<b>"+(CAMP_GROUPS.find(x=>x[0]==="people")[3].some(x=>x[0]===(UI.csub||"money"))?"新人":"人手")+"</b>"):null;
+  gtMark("rk_go");if(rhNew("rk_row"))return {k:"rk_row",mode:"info",sel:[".rkpage .rkrow"],t:"新人<b>自己训练、自己比赛</b>，有指导会进步更快"};
+  return {k:"rk_lic",mode:"info",sel:[".rkpage .rklic"],t:"主力拳手先在这里<b>考执照</b>，才能当指导"};}
+function rhBranch(M,mt){if(rhOff("br")||gtDone("br_mail")||typeof brList!=="function"||(G.pops&&G.pops.length))return null;const L=brList(G),open=RG_ORDER.filter(r=>brCanOpen(G,r)),on=UI.tab==="camp"&&UI.csub==="branch";
+  if(!L.length){if(!open.length||M||gtDone("br_land"))return null;
+    if(!on)return rhNew("br_go")?rhCamp("biz","branch","br_go0","可以开<b>分馆</b>了，去<b>拳馆</b>页看看","点<b>"+(CAMP_GROUPS.find(x=>x[0]==="biz")[3].some(x=>x[0]===(UI.csub||"money"))?"分馆：":"生意")+"</b>"):null;
+    gtMark("br_go");if(document.querySelector(".brpick"))return {k:"br_land",mode:"info",sel:[".brpick .brloc"],t:"城里<b>学员多但贵</b>，村里便宜又宽敞。选了就不能搬"};
+    return {k:"br_tour",mode:"tap",sel:[".brcard.new"],t:"先点这里去<b>看地</b>，还不用花钱"};}
+  if(L.length>1||L.some(r=>gameWeek(G)-(G.branch[r].open||0)>8)){["br_go","br_land","br_in","br_staff","br_ord","br_mail"].forEach(gtMark);return null;}
+  if(mt==="branch"){gtMark("br_in");const tab=UI.brTab||"fac";
+    if(!gtDone("br_ord")&&tab!=="staff")return {k:"br_tab",mode:"tap",sel:['[data-act="brtab"][data-v="staff"]'],t:"分馆能自己运转，但要先<b>雇人</b>"};
+    if(rhNew("br_staff"))return {k:"br_staff",mode:"info",sel:['[data-brs="staff"] .item'],t:"<b>老师</b>招学员，<b>教练</b>练拳手，<b>经理</b>管钱"};
+    if(rhNew("br_ord"))return {k:"br_ord",mode:"info",sel:['[data-brs="ord"] .brords'],t:"<b>指示</b>下一次，分馆每周自己执行"};
+    return {k:"br_mail",mode:"info",sel:[".brstats"],t:"<b>每月一次报告</b>会寄到信箱，不用每周来看"};}
+  if(!M&&on&&rhNew("br_in"))return {k:"br_in0",mode:"tap",sel:[".brcard:not(.new)"],t:"分馆开张了！点进去看看"};
+  return null;}
+/* foreign coaches open with the chapter: one line, only when the player is on the staff page */
+function rhCoach(M){if(M||!rhNew("fc_hire")||UI.tab!=="camp"||UI.csub!=="staff")return null;const K=Object.keys(STAFF).filter(k=>STAFF[k].tier==="intl");
+  if(!K.length||K.every(k=>staffLocked(G,k)))return null;if((G.staff||[]).some(k=>K.includes(k))){gtMark("fc_hire");return null;}
+  return {k:"fc_hire",mode:"info",sel:[`.staff:has([data-act="hirestaff"][data-v="${K[0]}"])`],t:"可以雇<b>外国教练</b>了。贵，但全馆训练效果更好"};}
+
+{const _s=gtStep;gtStep=function(){let r=_s();if(r)return r;try{r=rhStep();}catch(e){console.error(e);r=null;}return r;};}
+{const _k=ACT.gtskip;ACT.gtskip=function(){const g=gtCur&&String(gtCur.k).slice(0,2);if(g&&RH_KEYS[g]&&gtCur.k[2]==="_"){G.rhSkip=G.rhSkip||{};G.rhSkip[g]=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
+/* the rule card comes up once, the first quiet moment after the gala */
+{const _r=render;render=function(){try{const R=typeof G!=="undefined"&&G&&G.region;if(R&&!G.casual&&R.gala&&R.galaDone&&regionOn()&&!gtDone("rg_how")&&rhIdle()){gtMark("rg_how");if(!rhBeen(R)){REGION.css();UI.modal={type:"rghow",first:1};save();}}}catch(e){}return _r.apply(this,arguments);};}
 

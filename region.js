@@ -706,6 +706,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"nar",show:[{id:"npc:krerk"}],t:"ชายในสูทเขียวเข้มปักลายนาคสีทองเดินขึ้นเวที ยิ้มกว้าง แล้วยกมือห้ามเสียงปรบมือเบา ๆ"},
  {n:"npc",who:"คุณเกริก",t:"เรื่องโอลิมปิกมันนานมาแล้วครับ วันนี้เป็นวันของน้อง ๆ นักมวย ไม่ใช่ของคนแก่ที่ชกไม่ได้แล้ว"},
  {n:"npc",who:"คุณเกริก",t:"กติกาง่าย ๆ ครับ ภาคละสี่จังหวัด เก็บเข็มขัดแชมป์ประจำจังหวัดให้ครบสี่เส้น แล้วจะได้สิทธิ์ท้าแชมป์ประจำภาค ชกสามนัด ชนะสองได้ถ้วย"},
+ {n:"npc",who:"คุณเกริก",t:"ค่ายไหนได้ครบสี่ถ้วย ค่ายนั้นคือเจ้าสี่ภาคครับ"},
  {n:"npc",who:"คุณเกริก",t:"ค่าเดินทางตอนเก็บเข็มขัด ค่ายจ่ายกันเองนะครับ ส่วนศึกชิงถ้วย นาคาเอเนอร์จี้ออกให้หมด… ดื่มนาคา ชกไม่มีหมด!"},
  {n:"nar",show:[],t:"เสียงหัวเราะดังทั่วห้อง สปอตไลต์สี่ดวงส่องลงมาบนเวที พิธีกรอ่านชื่อแชมป์ประจำภาคทีละคน"},
  {vid:"regional_open"}, /* v1.91.429 (Man): 10-second anime opening of the four champions, like Kati's first-meeting clip */
@@ -1885,7 +1886,7 @@ RG_SIDE.isan={cid:"tabtim",bg:"fair",ring:"bg_fair_fest.webp",title:"ไฟต�
    {n:"nar",t:"ยังไม่ทันมีใครตอบ กลุ่มผู้ชายเสื้อกล้ามห้าหกคนก็เดินเบียดเข้ามา หัวโจกเป็นผู้ชายหน้าด่างที่ถือแก้วเหล้าขาวอยู่ในมือ"},
    {n:"npc",who:"เสือด่าง",t:"โอ้โห ทับทิมเอกแดนอีสาน มาพร้อมค่ายผู้หญิงทั้งคัน ผู้หญิงชกมวยได้แค่โชว์ จริงไหมพี่นิล"},
    {n:"npc",who:"พี่นิล",img:"nil_smirk",t:"เอ็งพูดเอง ข้าไม่ได้พูด"},
-   {n:"tabtim",f:"angry",l:"casual",t:"…พี่นิลยืนหัวเราะตามมันจั่งซี้แม่นบ่"},
+   {n:"tabtim",f:"angry",l:"casual",t:"…พี่นิลยืนหัวเราะตามมันจั่งซี้แม่นบ่",mk:"nil"},
    {n:"npc",who:"โฆษกเวทีวัด",img:"caster_shout",t:"ท่านผู้ชมครับ! ศึกพิเศษนอกโปรแกรม ค่ายผู้หญิงจากเชียงใหม่ ท้าหนุ่มงานวัดสามคู่ติด! เชียร์กันหน่อยครับ!"},
    {n:"coach",t:"ไม่ต้องเอาชื่อใครมาเดิมพัน ขึ้นไปชกให้เขาเห็นก็พอ ใครพร้อมก็ขึ้น"}],
   win:G=>[{n:"nar",t:"เสือด่างนอนหงายกลางเวทีวัด คนทั้งงานวัดเฮลั่นจนกลบเสียงหมอลำ ลูกน้องหิ้วหัวโจกขึ้นกระบะบึ่งหนีไปทั้งแก๊ง"},
@@ -1970,7 +1971,7 @@ RG_SIDE.central={cid:"alicia",bg:"tvstudio",ring:"bg_tvstudio.webp",title:"ไ�
    {n:"npc",who:"มาเบลล์",t:"ผู้จัดการค่ายศิริชัยใช่ไหมคะ! มาพอดีเลย การ์ดสองคนกันไม่อยู่แล้ว"},
    {n:"npc",who:"มินนี่",t:"อลิเซียอยู่ห้องแต่งตัว ล็อกประตูไว้ ไม่ยอมออกมาเลย"},
    {n:"npc",who:"หัวหน้าแฟนคลับซาแซง",t:"เปิดประตู! อลิเซียสัญญาไว้ในไลฟ์ว่าจะเจอแฟนคลับ!"},
-   {n:"alicia",f:"angry",l:"casual",t:"ฉันสัญญาว่าจะเจอแฟนคลับ ไม่ได้สัญญาว่าจะให้คนบุกห้องแต่งตัว! …ผู้จัดการ? คุณมาจริง ๆ เหรอ"},
+   {n:"alicia",f:"angry",l:"casual",t:"ฉันสัญญาว่าจะเจอแฟนคลับ ไม่ได้สัญญาว่าจะให้คนบุกห้องแต่งตัว! …ผู้จัดการ? คุณมาจริง ๆ เหรอ",mk:"came"},
    {n:"coach",t:"ทางเดินแคบ ไม่ต้องเล่นใหญ่ กันพวกนี้ออกไปจากประตูก็พอ ใครพร้อมก็ขึ้น"}],
   win:G=>[{n:"nar",t:"หัวหน้าแฟนคลับนั่งพิงกำแพง การ์ดของอีเวนต์มาถึงพร้อมตำรวจท่องเที่ยว กลุ่มซาแซงถูกพาออกไปทางประตูหลังทีละคน"},
    {n:"npc",who:"มินนี่",t:"เคลียร์แล้ว! …โอ้โห ค่ายศิริชัยนี่ของจริงนะเนี่ย"},
@@ -3338,7 +3339,7 @@ function rgKritSteps(G){return [
  {n:"coach",t:"ไอ้คลิปที่เขาจะให้อัปคืนนั้น… มันวางแผนไว้ตั้งแต่แรก"},
  {n:"nar",t:"คุณโทรหาอลิเซีย สิบนาทีต่อมาเธอมาถึงค่ายด้วยแท็กซี่ หมวกแก๊ปดึงต่ำ แมสก์ยังไม่ทันถอด"},
  {n:"alicia",f:"angry",l:"casual",t:"…ขอดูเอง"},
- {n:"nar",t:"อลิเซียอ่านทุกหน้า ไม่พูดอะไรเลย มือที่จับกระดาษไม่สั่นสักนิด"},
+ {n:"nar",t:"อลิเซียอ่านทุกหน้า ไม่พูดอะไรเลย มือที่จับกระดาษไม่สั่นสักนิด",mk:"read"},
  {n:"nar",t:"รถเก๋งสีเงินเลี้ยวเข้ามาจอดหน้าค่าย คุณกฤตก้าวลงมาพร้อมโทรศัพท์แนบหู ยิ้มกว้างเหมือนทุกครั้ง"},
  {n:"npc",who:"คุณกฤต ผู้จัดการส่วนตัว",img:"krit",t:"อลิเซีย! ตามหาตั้งนาน มีงานใหม่จากนาคา ค่าตัวสองเท่า แค่ไลฟ์ซ้อมมวยในค่ายนี้สักชั่วโมง—"},
  {n:"nar",show:[{id:"npc:krit"},{id:"npc:mint"}],t:"สายตาเขาไปหยุดที่แฟ้มในมือมิ้นท์"},
@@ -3350,7 +3351,7 @@ function rgKritSteps(G){return [
   {t:"\"ค่ายนี้ไม่ต้อนรับคนขายคนของตัวเอง\"",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"npc",who:"คุณกฤต ผู้จัดการส่วนตัว",img:"krit_panic",t:"…นี่มันค่ายมวยบ้านนอก ไม่มีสิทธิ์มาสั่งผม!"},{n:"coach",t:"ค่ายบ้านนอกนี่แหละที่เด็กเราไปเจ็บแทนนักร้องของคุณ ออกไปทางเดิมที่เข้ามา"}]},
   {t:"\"อลิเซีย เธอเป็นคนตัดสินเอง\"",fx:G2=>rgMeet(G2,"alicia",4),then:[{n:"alicia",f:"happy",l:"casual",t:"…ขอบคุณที่ให้ฉันเลือก ไม่มีใครเคยให้"}]},
   {t:"ยื่นโทรศัพท์ให้อลิเซียโทรหาค่ายเพลงต่อหน้าเขา",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"nar",t:"อลิเซียเปิดลำโพง กดเบอร์ผู้บริหารค่ายเพลง แล้ววางโทรศัพท์ไว้บนโต๊ะตรงหน้าคุณกฤต"}]}]},
- {n:"alicia",f:"angry",l:"casual",t:"Mr. Krit, you're fired. ฉันแจ้งค่ายเพลงแล้ว สัญญาผู้จัดการส่วนตัวจบวันนี้ เรื่องเงินนาคาให้ทนายคุยกัน"},
+ {n:"alicia",f:"angry",l:"casual",t:"Mr. Krit, you're fired. ฉันแจ้งค่ายเพลงแล้ว สัญญาผู้จัดการส่วนตัวจบวันนี้ เรื่องเงินนาคาให้ทนายคุยกัน",mk:"fired"},
  {n:"npc",who:"คุณกฤต ผู้จัดการส่วนตัว",img:"krit_panic",t:"เธอจะไปได้สักกี่น้ำ ไม่มีผมเธอก็แค่เด็กหน้าสวยที่ชกมวย—"},
  {n:"alicia",f:"happy",l:"casual",t:"ใช่ ฉันชกมวย Goodbye."},
  {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:mint"}],t:"รถเก๋งสีเงินถอยออกจากหน้าค่ายจนเฉี่ยวกระถางต้นมะลิ มะลิเม้มปากไว้ไม่ให้หัวเราะออกมา"},
@@ -3659,7 +3660,7 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
    {n:"npc",who:"มาเบลล์",t:`ผู้จัดการค่ายศิริชัยใช่ไหมคะ! มาเบลล์ Sportygal ค่ะ คืนนี้มีมินิคอนเสิร์ตที่${D.name} แฟนคลับซาแซงกลุ่มหนึ่งตามอลิเซียมาตั้งแต่ลพบุรี`},
    {n:"npc",who:"มาเบลล์",t:"อลิเซียไม่ยอมโทรหาค่ายคุณเพราะเรื่องคลิปบ้า ๆ นั่น แต่การ์ดมีแค่สองคน ฉันเลยโทรเอง!"}];
   X.noT=G=>alSt(G)>=3?_n(G):[{n:"npc",who:"มาเบลล์",t:"…โอเคค่ะ ฉันจะหาทางเอง"}];
-  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&/คุณมาจริง ๆ เหรอ$/.test(x.t||""));
+  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&x.mk==="came");
     if(i>=0)S[i]={...S[i],t:"ฉันสัญญาว่าจะเจอแฟนคลับ ไม่ได้สัญญาว่าจะให้คนบุกห้องแต่งตัว! …ผู้จัดการ? ทำไมถึงมา ทั้งที่ฉันพูดกับค่ายคุณไว้แบบนั้น"};}return S;};}
  /* a night out before she knows: not a date, one question */
  {const _d=REGION.dateLines;REGION.dateLines=function(cid,D,dest){if(cid!=="alicia"||alSt(G)>=3)return _d.call(this,cid,D,dest);
@@ -3669,8 +3670,8 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
      {t:"\"เพราะไม่รู้ว่ามีคลิปนี้ จนเธอเอามาให้ดู\"",fx:G2=>rgMeet(G2,"alicia",1),then:[A("flustered","…ไม่รู้เลยเหรอคะ"),{n:"nar",t:"อลิเซียเงียบไปนาน แล้วไม่พูดถึงคลิปอีกเลยทั้งคืน"}]},
      {t:"\"พูดไปเธอก็ยังไม่เชื่อ เลยอยากให้เห็นเอง\"",fx:G2=>rgMeet(G2,"alicia",1),then:[A("pout","…ฉันกำลังดูอยู่ค่ะ ยังดูไม่จบ")]}]})];};}
  /* the reveal on Krit's day (when the backstage night came first): the same folder holds the editing order */
- {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G),at=re=>S.findIndex(x=>x&&typeof x.t==="string"&&re.test(x.t));
-   if(alSt(G)<3){let i=at(/^อลิเซียอ่านทุกหน้า/);if(i>=0)S.splice(i+1,0,
+ {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G);
+   if(alSt(G)<3){let i=S.findIndex(x=>x&&x.mk==="read");if(i>=0)S.splice(i+1,0,
       {n:"npc",who:"มิ้นท์",img:"mint_flustered",t:"แล้ว… หน้าสุดท้ายค่ะ แชตคุณกฤตกับฝ่ายตัดต่อ เรื่องคลิปสัมภาษณ์ผู้จัดการค่ายนี้"},
       {n:"nar",t:"'ตัดให้เหลือหกวินาที อลิเซียต้องเลิกสนิทกับค่ายนั้นก่อนเซ็นนาคาลีก'"},
       A("sad","…คลิปที่ฉันเอามาโกรธค่ายนี้ ก็ฝีมือเขา"),A("sad","ฉันตัดสินคุณจากหกวินาที ทั้งที่คนในค่ายนี้เลือดออกเพื่อกันประตูให้ฉัน"));
@@ -3679,7 +3680,7 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
       {n:"nar",t:"คืนนั้นอลิเซียเปิดไลฟ์จากห้องซ้อมค่ายหนุมาน ไม่มีไฟวงแหวน ไม่มีสคริปต์"},
       A("happy","ทุกคนคะ ฉันเคยพูดถึงค่ายศิริชัยจากคลิปหกวินาที ฉันผิดเองค่ะ คลิปเต็มแปะไว้ใต้ไลฟ์นี้แล้ว …แค่นี้ค่ะ ไปซ้อมต่อแล้ว"),
       {fx:G2=>{G2.region.alClip=3;}});}
-   else if(G.region.alClip===3){const i=at(/^Mr\. Krit, you're fired/);if(i>=0)S.splice(i,0,A("angry","ตัดคลิปใส่ร้ายค่ายนี้ยังไม่พอ ยังขายตารางงานฉันอีก"));}
+   else if(G.region.alClip===3){const i=S.findIndex(x=>x&&x.mk==="fired");if(i>=0)S.splice(i,0,A("angry","ตัดคลิปใส่ร้ายค่ายนี้ยังไม่พอ ยังขายตารางงานฉันอีก"));}
    return S;};}
 }
 /* the reveal on its own: two Central provinces in and the backstage night hasn't come — Mint finds the editing order and the full interview */
@@ -3737,7 +3738,7 @@ RG_TRIPX.khonkaen={bg:"night_isan",steps:G=>{const T=rgLine("tabtim");return rgI
  {fx:G2=>{G2.flags.ttFah=1;}},{n:"nar",t:"ฟ้ากับทับทิมแลกเบอร์กันก่อนกลับ"}]
  :[{n:"nar",t:"คืนนั้นทับทิมพาทั้งค่ายไปกินหมูกระทะริมบึงแก่นนคร ตำน้ำจิ้มเผ็ดจนไม่มีใครกล้าแตะ"},T("pout","บ่มีไผกินเผ็ดสู้ทับทิมได้เลยบ้อ… เหงาเด้อ"),{fx:G2=>rgMeet(G2,"tabtim",1)}];}};
 /* Tabtim's brother Nil sides with the drunk who says women only fight for show — Fah tells him off, Ploy says one line, Tabtim keeps the answer for the ring */
-{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&/ยืนหัวเราะตามมัน/.test(x.t||""));if(i<0)return S;
+{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&x.mk==="nil");if(i<0)return S;
   const fah=rgInT(G,"fah"),ploy=rgInT(G,"ploy"),ex=[];
   if(fah)ex.push({n:"fah",f:"angry",l:"casual",t:"นี่! พี่ชายประสาอะไร ยืนหัวเราะตามคนที่ดูถูกน้องตัวเอง! ฟ้าเกลียดผู้ชายแบบนี้ที่สุดเลย!"},
    {n:"npc",who:"พี่นิล",img:"nil_smirk",t:"เด็กที่ไหนมาเห่า"},{n:"fah",f:"angry",l:"casual",t:"เด็กที่พร้อมขึ้นเวทีตอนนี้เลยไง! จะลองไหม!"});
@@ -6818,7 +6819,7 @@ function epMeet(G,T,r){const cid=epCid(r),f=G.F[cid],nm=f?f.name:RG[r].champ;
   if(rgIn(G,cid))return epInT(G,T,cid)?{n:"nar",t:`${nm}ที่มากับทริปนี้เดินนำไปเอง ไม่ต้องให้ใครบอกทาง`}:{n:"nar",t:`${nm}วิดีโอคอลมาจากค่ายศิริชัย หน้าจอสั่นตามรถที่วิ่ง`};
   return {n:"nar",t:`${nm}มารอที่ล็อบบี้โรงแรมตั้งแต่หัวค่ำ`};}
 const epC=(r,f,t)=>({n:epCid(r),f,l:"casual",t});
-const epN=t=>({n:"nar",t});
+const epN=(t,mk)=>mk?{n:"nar",t,mk}:{n:"nar",t};
 const epNpc=(who,t,img)=>img?{n:"npc",who,img,t}:{n:"npc",who,t};
 /* the travelling girl with the most heart says something (falls back to narration) */
 function epGirl(G,T,lines){const L=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)&&epInT(G,T,f.id)).sort((a,b)=>(b.bond||0)-(a.bond||0));const f=L[0];
@@ -6901,7 +6902,10 @@ if(typeof REGION!=="undefined"&&!REGION.__ep){REGION.__ep=1;
     return t0.call(this,b,done);};
   const w0=REGION.weekScene;REGION.weekScene=function(G,done){if(epWeekScene(G,done))return;return w0.call(this,G,done);};
   const h0=REGION.html;REGION.html=function(){let h=h0.call(this);try{for(const r of RG_ORDER){const L=epLine(G,r);if(!L)continue;const k=`<h3>${esc(RG[r].name)}</h3>`;h=h.replace(k,k+L);}}catch(e){}return h;};
-  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){if(!epDueAt(G,p))continue;h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small>เที่ยว · เวทีท้องถิ่น</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 มีเรื่องรออยู่</small>`);/* v1.91.386: the hint says what the scroll means */}}catch(e){}return h;};
+  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);
+    /* the hint says what the scroll means, and who would like to come along. v1.91.543: found by the province's own button — matching the Thai wording left the scroll off the map in Japanese and Chinese */
+    try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const got=!!((G.region.belts||{})[r]||{})[p],w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||""):"";
+      h=h.replace(new RegExp(`(data-v="${p}">[^<]*)<small[^>]*>[^<]*</small>`),(m,a)=>`${a}<small class="ep-due">${got?"":`${D.km} กม. · `}📜 มีเรื่องรออยู่${nm?` · ${esc(nm)}น่าจะอยากไปด้วย`:""}</small>`);}}catch(e){}return h;};
   /* the quick-trip box is always offered for a story trip */
   const q0=REGION.canQuick;REGION.canQuick=function(G,dest){return q0.call(this,G,dest)||(!!epDueAt(G,dest)&&!!((G.region.arrived||{})[ROAD_DEST[dest].r]));};}
 
@@ -7007,7 +7011,7 @@ EPIC.north={title:"เงาจินหลง",cid:"baibua",land:2,inviteBg:"ho
   epNpc("แม่ใบบัว","ชาวบ้านฝากมาขอบคุณทุกคนเลยจ้ะ","baibua_mom_soft"),
   epNpc("พ่อใบบัว","ที่ดินเชิงดอยแม่ริมที่จินหลงเคยหมายตา เจ้าของเดิมเขาไม่อยากขายให้ใครแล้ว…เขาอยากให้ค่ายที่ช่วยไว้เป็นคนใช้","baibua_dad_smile"),
   epC("north","flustered","พ่อกับแม่อยากให้ค่ายศิริชัยเปิดสาขาที่เชียงใหม่ฝั่งดอยเจ้า…หนูจะช่วยดูที่ให้เอง"),
-  epN("ค่ายศิริชัยเปิดสาขาภาคเหนือได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ที่ดินเชิงดอยแม่ริมได้ราคาพิเศษ")]};
+  epN("ค่ายศิริชัยเปิดสาขาภาคเหนือได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ที่ดินเชิงดอยแม่ริมได้ราคาพิเศษ","open")]};
 
 /* ================= ภาคอีสาน · ทับทิม · สายเลือดมวยโคราช ================= */
 /* her brother Nil signed with the Naka League; the secret (he did it to pay for their father's back) comes out in Ubon.
@@ -7107,7 +7111,7 @@ EPIC.isan={title:"สายเลือดมวยโคราช",cid:"tabtim"
   epNpc("พี่นิล","ข้าแค่ขับรถมาส่ง ไม่ได้มาขอบคุณ","nil"),
   epC("isan","happy","พี่นิลขับรถมาสี่ร้อยกิโลเพื่อมาส่งเด้อ ฮ่า ๆ"),
   epN("คืนนั้นสามพี่น้องจุดบั้งไฟลายแมวส้มกลางลานค่ายศิริชัย บั้งไฟพุ่งขึ้นตรงไปบนฟ้าไม่เอียงเลยสักนิด"),
-  epN("ค่ายศิริชัยเปิดสาขาภาคอีสานได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ลานมวยเก่าที่พิมายได้ราคาพิเศษ")],
+  epN("ค่ายศิริชัยเปิดสาขาภาคอีสานได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ลานมวยเก่าที่พิมายได้ราคาพิเศษ","open")],
  /* the special round: the three siblings light the orange-cat rocket together (RG_RKT with its own title and target) */
  inviteAfter:(G,done)=>{if(typeof RG_RKT==="undefined"){done();return;}
    playScene([epC("isan","happy","พี่ผู้จัดการ ช่วยเล็งอีกรอบเด้อ! คราวนี้สามพี่น้องจุดพร้อมกัน ขอสูงกว่าทุกลูกที่บ้านเคยจุดมา!")],()=>RG_RKT.open(best=>{const ok=best>=280;if(typeof rgMeet==="function")rgMeet(G,"tabtim",ok?3:1);G.rep=(G.rep||0)+(ok?1:0);save();
@@ -7217,7 +7221,7 @@ EPIC.south={title:"หมีขาวแห่งอันดามัน",cid:"
   epNpc("พ่อชบา","ชาวประมงราไวย์ประชุมกันแล้ว ท่าเรือเก่าข้างอู่ไม่มีใครใช้ เขาอยากให้ค่ายมวยมาอยู่ \"ที่ตรงนี้ปลอดภัยแล้วเพราะค่ายมวย\"","chaba_dad_soft"),
   epC("south","happy","…ค่ายศิริชัยริมทะเล ฉานอยากเห็น"),
   epN("คืนพายุครั้งต่อมา ชบานอนหลับ"),
-  epN("ค่ายศิริชัยเปิดสาขาภาคใต้ได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ท่าเรือชาวประมงราไวย์ได้ราคาพิเศษ")]};
+  epN("ค่ายศิริชัยเปิดสาขาภาคใต้ได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ท่าเรือชาวประมงราไวย์ได้ราคาพิเศษ","open")]};
 
 /* ================= ภาคกลาง · อลิเซีย · เจ้าหญิงที่เลือกเอง ================= */
 /* the villain is the sasaeng leader (back on new accounts after the ban). Sportygal (Alicia, Mabelle, Minnie) is their own group —
@@ -7321,7 +7325,7 @@ EPIC.central={title:"เจ้าหญิงที่เลือกเอง",
   epNpc("มินนี่","ที่ที่เด็ก ๆ มาเรียนได้โดยไม่ต้องกลัวใครแฉที่อยู่","minnie_smirk"),
   epC("central","flustered","ค่ายศิริชัยสาขาภาคกลาง…ฉันอยากให้อยู่ในเมืองลพบุรีค่ะ ใกล้พระปรางค์ ใกล้ลิงที่ช่วยฉันไว้"),
   epNpc("แม่อลิเซีย","ที่ดินในเมืองลพบุรีของครอบครัวเราว่างอยู่แปลงหนึ่ง แม่ให้ลูกใช้ในราคาที่ลูกรับได้","alicia_mom_soft"),
-  epN("ค่ายศิริชัยเปิดสาขาภาคกลางได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ที่ดินในเมืองลพบุรีได้ราคาพิเศษ")]};
+  epN("ค่ายศิริชัยเปิดสาขาภาคกลางได้แล้ว · ไปดูที่ดินได้ที่ ค่าย ▸ สาขา · ที่ดินในเมืองลพบุรีได้ราคาพิเศษ","open")]};
 
 
 /* v1.91.468 (Man): "อยากให้แต่ละบทความสนุก 10/10"
@@ -7549,15 +7553,9 @@ for(const [id,[r,t]] of Object.entries(EP_RIVAL)){const e=(EPIC[r]&&EPIC[r].eps|
 
 /* v1.91.481 (Man): before the Naka final the thank-you visit keeps the land for later instead of opening the branch */
 for(const r of Object.keys(EPIC)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
-  E.invite=G=>{const L=inv(G);if(typeof brFinal==="function"&&brFinal(G))return L;const k=L.findIndex(x=>x&&/^ค่ายศิริชัยเปิดสาขา/.test(x.t||""));if(k>=0)L[k]=epN(`ครอบครัว${RG[r].champ}เก็บที่ดินไว้ให้แล้ว · เปิดสาขาได้หลังชนะศึกนาคาลีก`);return L;};}
+  E.invite=G=>{const L=inv(G);if(typeof brFinal==="function"&&brFinal(G))return L;const k=L.findIndex(x=>x&&x.mk==="open");if(k>=0)L[k]=epN(`ครอบครัว${RG[r].champ}เก็บที่ดินไว้ให้แล้ว · เปิดสาขาได้หลังชนะศึกนาคาลีก`);return L;};}
 /* v1.91.481 (Man): the trip planner hints who would like to come along (a girl whose own story ties into the chapter) */
 const EP_HINT={kati:"กะทิ",mali:"มะลิ",ploy:"พลอย",rin:"ริน",fah:"ฟ้า"};
-{const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p);if(!e)continue;
-  const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need));if(!w)continue;const nm=G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||"";
-  h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 มีเรื่องรออยู่</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 มีเรื่องรออยู่ · ${esc(nm)}น่าจะอยากไปด้วย</small>`);}}catch(x){}
-  /* v1.91.481: chapters no longer wait for the belt, so a province still showing its distance gets the scroll too */
-  try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]):"";
-    h=h.replace(`data-v="${p}">${esc(D.name)}<small>${D.km} กม.</small>`,`data-v="${p}">${esc(D.name)}<small class="ep-due">${D.km} กม. · 📜 มีเรื่องรออยู่${nm?` · ${esc(nm)}น่าจะอยากไปด้วย`:""}</small>`);}}catch(x){}return h;};}
 
 /* v1.91.472 (Man): "รุ่นน้อง + หัวหน้าทีม" — light, look-in-now-and-then
    - rookies live at the main camp, train and fight on their own, get offers from other camps, and may leave
@@ -7700,4 +7698,97 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
  rkexam:d=>{UI.rkLicOpen=1;if(!rkExam(G,d.v,()=>render()))toast(rkExamOk(G,G.F[d.v])||"สอบไม่ได้");}});
 
 if(typeof REGION!=="undefined"&&!REGION.__rk){REGION.__rk=1;const w0=REGION.weekly;REGION.weekly=function(G){w0.call(this,G);try{rkWeekly(G);}catch(e){console.error(e);}};}
+
+/* v1.91.543 (Man 25 Dec: "after the opening gala, is the travel button open, does anyone teach how to travel and what wins the tournament?
+   when do the other systems open, and are they taught?") — Kru Daeng's lessons for the regional chapter, on the same ring-the-button engine as gtour.js.
+   One short line a step · each lesson once, when its system opens · "ข้ามการสอน" turns off that lesson only.
+   rg = how to win + the first trip · rs = the first title series · re = a champion's own story · rk = rookies · br = branch camps · fc = foreign coaches.
+   A camp that already knows a system (belts won, a branch running…) never gets its lesson. Ships with region.js. */
+const RH_KEYS={rg:["rg_how","rg_sign","rg_prov","rg_who","rg_fid","rg_go"],rs:["rs_sign","rs_fin","rs_ser"],rn:["rn_next"],re:["re_due"],rk:["rk_go","rk_row","rk_lic"],br:["br_go","br_land","br_in","br_staff","br_ord","br_mail"],fc:["fc_hire"]};
+const rhOff=g=>!!(G.rhSkip&&G.rhSkip[g]);
+const rhNew=k=>!gtDone(k)&&!rhOff(k.slice(0,2));
+const rhBeen=R=>!!(R.trip||Object.keys(R.arrived||{}).length||(R.cups||[]).length||REGION.beltTotal(G)||rgEd(G)>1);
+const rhIdle=()=>!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&!UI.creator&&!UI.title&&!(G.pops&&G.pops.length);
+const rhTab=(k,key,t)=>({k:key,mode:"tap",sel:[`.tabs [data-act="tab"][data-v="${k}"]`],t});
+
+/* ---------- the rule card: three steps to the title, opened by itself after the gala, then from the regional tab ---------- */
+function rhHowHTML(first){const R=G.region,b=REGION.beltTotal(G),c=(R.cups||[]).length;
+  const row=(n,ic,t,s)=>`<div class="rh-row"><i class="rh-n">${n}</i><span class="rh-ic">${rgPx(ic)}</span><span class="rh-t"><b>${t}</b><small>${s}</small></span></div>`;
+  return `<h2>วิธีชนะศึกชิงเจ้าสี่ภาค</h2>
+   <div class="rh-how">${row(1,"belt","เก็บเข็มขัด 4 จังหวัด","เดินทางไปชนะแชมป์จังหวัด จังหวัดละเส้น")}
+    ${row(2,"vs","ชิงแชมป์ภาค","ครบ 4 เส้น ได้ชก 3 นัด ชนะ 2 ได้ถ้วย")}
+    ${row(3,"cup","ครบ 4 ถ้วย เป็นเจ้าสี่ภาค","เหนือ · อีสาน · กลาง · ใต้")}</div>
+   <p class="meta center">${first?"แพ้แล้วไปแก้มือได้":`ตอนนี้ เข็มขัด <b>${b}</b>/16 · ถ้วย <b>${c}</b>/4`}${rgEd(G)>1?"":" · ศึกนี้จัดยาว 3 ปี"}</p>
+   <div class="mfoot"><button class="btn primary" data-act="closeModal">${first?"ไปกันเลย ▸":"เข้าใจแล้ว"}</button></div>`;}
+if(typeof XMODAL!=="undefined")XMODAL.rghow=m=>({body:rhHowHTML(m.first),foot:false});
+if(typeof ACT!=="undefined")ACT.rghow=()=>{if(!G.region)return;REGION.css();UI.modal={type:"rghow"};render();};
+{const p0=REGION.pathHTML;REGION.pathHTML=function(G){return p0.call(this,G).replace(/<h3>([^<]*)<\/h3>/,(m,t)=>`<div class="rh-h"><h3>${t}</h3><button class="btn sm" data-act="rghow">วิธีชนะ</button></div>`);};}
+{const c0=REGION.css;REGION.css=function(){c0.call(this);if(typeof document==="undefined"||document.getElementById("rh-css"))return;const st=document.createElement("style");st.id="rh-css";
+  st.textContent=`.rh-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.rh-how{display:grid;gap:.5rem;margin:.7rem 0 .4rem}
+.rh-row{display:grid;grid-template-columns:auto auto 1fr;gap:.65rem;align-items:center;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 2px #4a3f6b;padding:.6rem .7rem}
+.rh-row:last-child{box-shadow:inset 0 0 0 2px var(--gold,#d9a21b)}.rh-n{font-style:normal;font-weight:800;color:#1b1230;background:var(--gold,#ffcf4a);width:1.5rem;height:1.5rem;display:grid;place-items:center;line-height:1}
+.rh-ic .rgpx,.rh-ic svg{width:34px;height:34px;display:block}.rh-ic .rgpx{margin:0}.rh-t{display:grid;gap:1px;min-width:0}.rh-t b{font-size:1.02rem;line-height:1.35}.rh-t small{color:var(--muted);font-size:.84rem;line-height:1.4}`;document.head.appendChild(st);};}
+
+/* ---------- the steps ---------- */
+function rhStep(){if(typeof G==="undefined"||!G||!G.region||G.casual||!regionOn()||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight||UI.title)return null;
+  const R=G.region,M=UI.modal,mt=M&&M.type;return rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhPlanner(R,mt)||rhRookie(M)||rhBranch(M,mt)||rhCoach(M);}
+/* the way to the travel map from wherever the player is: the button on the regional tab, or the signpost on the camp picture */
+function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,mode:"tap",sel:['.rg-path [data-act="rgtravel"]:not([disabled])'],t};
+  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripspot"],t};}
+function rhTravel(R,M,mt){if(!REGION.travelOk(G)||!gtDone("rg_how")||rhOff("rg")||gtDone("rg_go"))return null;
+  if(rhBeen(R)){RH_KEYS.rg.forEach(gtMark);return null;}
+  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","ไปชิงเข็มขัดกัน แตะ<b>เดินทาง</b>"):null;
+  if(mt==="rgtravel"){gtMark("rg_sign");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"เลือก<b>จังหวัด</b> ยิ่งไกล ยิ่งแพงและเหนื่อย"}:null;}
+  if(mt==="rgplan"){gtMark("rg_sign");gtMark("rg_prov");
+    if((UI.rgStep||1)===1)return rhNew("rg_who")?{k:"rg_who",mode:"info",sel:['.modal .rg-pick:has([data-act="rgparty"])'],t:"แตะหน้าเลือก<b>คนไปด้วย</b> คนที่เหลือซ้อมอยู่ค่าย"}:null;
+    if(rhNew("rg_fid"))return {k:"rg_fid",mode:"info",sel:[".modal .rg-pick"],t:"เลือก<b>คนขึ้นชก</b> 1 คน ค่าเดินทางดูด้านล่าง"};
+    return {k:"rg_go",mode:"info",sel:[".modal .mfoot"],t:document.querySelector('[data-act="rggonow"]')?"ออกเดินทางแล้ว<b>สัปดาห์นี้จบทันที</b> สั่งซ้อมให้ครบก่อนนะ":"จองไว้ก่อนได้ ถึงสัปดาห์นั้นกด<b>จบสัปดาห์</b> รถก็ออก"};}
+  return null;}
+/* four belts in: the first time a regional champion can be challenged */
+function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
+  if(RG_ORDER.some(r=>{const c=R.champ[r]||{};return c.state==="series"||c.state==="won"||c.tries;})){RH_KEYS.rs.forEach(gtMark);return null;}
+  if(!RG_ORDER.some(r=>(R.champ[r]||{}).state==="letter")||R.trip)return null;
+  if(!M)return rhNew("rs_sign")?rhToMap("rs_sign","ครบ 4 เข็มขัด ไป<b>ชิงแชมป์ภาค</b>ได้แล้ว"):null;
+  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rg-finbtn.hot"],t:"แตะ<b>นัดชิงแชมป์</b>"}:null;}
+  if(mt==="rgfin"){gtMark("rs_fin");return {k:"rs_open",mode:"tap",sel:['.modal [data-act="rgser"]'],t:"แตะ<b>เลือกนักมวย</b>"};}
+  if(mt==="rgser")return {k:"rs_ser",mode:"info",sel:[".modal .rg-pick"],t:"ใช้<b>คนเดิมทั้ง 3 นัด</b> เปลี่ยนไม่ได้ เลือกคนที่พร้อมที่สุด"};
+  return null;}
+/* on the travel map: a champion's own story waiting in a province, then the next region opening */
+function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
+  if(rhNew("re_due")&&document.querySelector(".rgt-pv .ep-due"))return {k:"re_due",mode:"info",sel:[".rgt-pv button:has(.ep-due)",".rgt-pv .ep-due"],t:"📜 คือ<b>เรื่องของแชมป์ภาค</b> ไปจังหวัดนี้ เรื่องจะเดินต่อ"};
+  if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regOpen(G,"isan")){if(REGION.beltCount(G,"isan")||(R.arrived||{}).isan){gtMark("rn_next");return null;}
+    return {k:"rn_next",mode:"info",sel:[".rgt-reg:nth-child(2)"],t:"<b>ภาคอีสาน</b>เปิดแล้ว ไปเลย หรือเก็บภาคเหนือให้ครบก่อนก็ได้"};}
+  return null;}
+/* the way to a page inside the camp tab */
+function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);
+  if(!g||cur===sub)return null;if(!g[3].some(x=>x[0]===cur))return {k:key+"_g",mode:"tap",sel:[`[data-act="cgroup"][data-v="${grp}"]`],t:t2};
+  return {k:key+"_s",mode:"tap",sel:[`.csubchips [data-act="csub"][data-v="${sub}"]`],t:t2};}
+function rhRookie(M){if(M||rhOff("rk")||gtDone("rk_lic")||typeof rkOn!=="function"||!rkOn(G)||!(G.rk&&G.rk.intro)||(G.pops&&G.pops.length))return null;const L=rkList(G);
+  if(L.some(k=>k.mentor)||roster(G).some(f=>rkLic(f)>0)){RH_KEYS.rk.forEach(gtMark);return null;}
+  if(!L.length)return null;const on=UI.tab==="camp"&&UI.csub==="rookie";
+  if(!on)return rhNew("rk_go")?rhCamp("people","rookie","rk_go0","<b>รุ่นน้อง</b>คนแรกมาแล้ว ไปดูที่หน้า<b>ค่าย</b>","แตะ<b>"+(CAMP_GROUPS.find(x=>x[0]==="people")[3].some(x=>x[0]===(UI.csub||"money"))?"รุ่นน้อง":"บุคลากร")+"</b>"):null;
+  gtMark("rk_go");if(rhNew("rk_row"))return {k:"rk_row",mode:"info",sel:[".rkpage .rkrow"],t:"รุ่นน้อง<b>ซ้อมและชกเอง</b> มีครูพี่เลี้ยงแล้วเก่งเร็วขึ้น"};
+  return {k:"rk_lic",mode:"info",sel:[".rkpage .rklic"],t:"ให้นักมวยหลัก<b>สอบใบอนุญาต</b>ตรงนี้ก่อน ถึงเป็นครูพี่เลี้ยงได้"};}
+function rhBranch(M,mt){if(rhOff("br")||gtDone("br_mail")||typeof brList!=="function"||(G.pops&&G.pops.length))return null;const L=brList(G),open=RG_ORDER.filter(r=>brCanOpen(G,r)),on=UI.tab==="camp"&&UI.csub==="branch";
+  if(!L.length){if(!open.length||M||gtDone("br_land"))return null;
+    if(!on)return rhNew("br_go")?rhCamp("biz","branch","br_go0","เปิด<b>ค่ายสาขา</b>ได้แล้ว ไปดูที่หน้า<b>ค่าย</b>","แตะ<b>"+(CAMP_GROUPS.find(x=>x[0]==="biz")[3].some(x=>x[0]===(UI.csub||"money"))?"สาขา":"ธุรกิจ")+"</b>"):null;
+    gtMark("br_go");if(document.querySelector(".brpick"))return {k:"br_land",mode:"info",sel:[".brpick .brloc"],t:"ในเมือง<b>คนเรียนเยอะแต่แพง</b> หมู่บ้านถูกและที่กว้าง เลือกแล้วย้ายไม่ได้"};
+    return {k:"br_tour",mode:"tap",sel:[".brcard.new"],t:"แตะไป<b>ดูที่ดิน</b>ก่อน ยังไม่เสียเงิน"};}
+  if(L.length>1||L.some(r=>gameWeek(G)-(G.branch[r].open||0)>8)){["br_go","br_land","br_in","br_staff","br_ord","br_mail"].forEach(gtMark);return null;}
+  if(mt==="branch"){gtMark("br_in");const tab=UI.brTab||"fac";
+    if(!gtDone("br_ord")&&tab!=="staff")return {k:"br_tab",mode:"tap",sel:['[data-act="brtab"][data-v="staff"]'],t:"สาขาเดินเองได้ แต่ต้อง<b>จ้างคน</b>ก่อน"};
+    if(rhNew("br_staff"))return {k:"br_staff",mode:"info",sel:['[data-brs="staff"] .item'],t:"<b>ครูสอน</b>ดึงนักเรียน <b>ครูฝึก</b>ปั้นนักมวย <b>ผู้จัดการ</b>คุมเงิน"};
+    if(rhNew("br_ord"))return {k:"br_ord",mode:"info",sel:['[data-brs="ord"] .brords'],t:"ตั้ง<b>คำสั่ง</b>ครั้งเดียว สาขาทำเองทุกสัปดาห์"};
+    return {k:"br_mail",mode:"info",sel:[".brstats"],t:"มี<b>รายงานเดือนละครั้ง</b>ในตู้จดหมาย ไม่ต้องเข้ามาดูทุกสัปดาห์"};}
+  if(!M&&on&&rhNew("br_in"))return {k:"br_in0",mode:"tap",sel:[".brcard:not(.new)"],t:"เปิดสาขาแล้ว! แตะเข้าไปดู"};
+  return null;}
+/* foreign coaches open with the chapter: one line, only when the player is on the staff page */
+function rhCoach(M){if(M||!rhNew("fc_hire")||UI.tab!=="camp"||UI.csub!=="staff")return null;const K=Object.keys(STAFF).filter(k=>STAFF[k].tier==="intl");
+  if(!K.length||K.every(k=>staffLocked(G,k)))return null;if((G.staff||[]).some(k=>K.includes(k))){gtMark("fc_hire");return null;}
+  return {k:"fc_hire",mode:"info",sel:[`.staff:has([data-act="hirestaff"][data-v="${K[0]}"])`],t:"จ้าง<b>โค้ชต่างชาติ</b>ได้แล้ว แพง แต่ทั้งค่ายซ้อมได้ผลขึ้น"};}
+
+{const _s=gtStep;gtStep=function(){let r=_s();if(r)return r;try{r=rhStep();}catch(e){console.error(e);r=null;}return r;};}
+{const _k=ACT.gtskip;ACT.gtskip=function(){const g=gtCur&&String(gtCur.k).slice(0,2);if(g&&RH_KEYS[g]&&gtCur.k[2]==="_"){G.rhSkip=G.rhSkip||{};G.rhSkip[g]=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
+/* the rule card comes up once, the first quiet moment after the gala */
+{const _r=render;render=function(){try{const R=typeof G!=="undefined"&&G&&G.region;if(R&&!G.casual&&R.gala&&R.galaDone&&regionOn()&&!gtDone("rg_how")&&rhIdle()){gtMark("rg_how");if(!rhBeen(R)){REGION.css();UI.modal={type:"rghow",first:1};save();}}}catch(e){}return _r.apply(this,arguments);};}
 

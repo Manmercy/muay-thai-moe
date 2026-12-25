@@ -706,6 +706,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"nar",show:[{id:"npc:krerk"}],t:"金のナーガを刺しゅうした深緑のスーツの男が舞台に上がった。にっこり笑い、片手をそっと上げて拍手を止める"},
  {n:"npc",who:"クルーク氏",t:"オリンピックは、もう遠い昔の話ですよ。今日は若い選手たちの日です。もう戦えない年寄りの日じゃありません"},
  {n:"npc",who:"クルーク氏",t:"ルールは簡単です。各地方に四つの県。県王者のベルトを四本そろえると、地方王者に挑戦できます。三試合で、二勝すればトロフィーです"},
+ {n:"npc",who:"クルーク氏",t:"四つのトロフィーをそろえたジムが、四地方の王者です"},
  {n:"npc",who:"クルーク氏",t:"ベルト集めの旅費は、各ジムでお願いしますね。トロフィー戦の費用は、ナーガ・エナジーが全部持ちます… ナーガを飲めば、いくらでも戦える！"},
  {n:"nar",show:[],t:"会場じゅうに笑い声が響いた。四つのスポットライトが舞台を照らし、司会者が地方王者の名前を一人ずつ読み上げる"},
  {vid:"regional_open"}, /* v1.91.429 (Man): 10-second anime opening of the four champions, like Kati's first-meeting clip */
@@ -1885,7 +1886,7 @@ RG_SIDE.isan={cid:"tabtim",bg:"fair",ring:"bg_fair_fest.webp",title:"予定外�
    {n:"nar",t:"誰かが言い返す前に、タンクトップの男が五、六人、割り込んできた。先頭は、焼酎のコップを持った顔にしみのある男だ"},
    {n:"npc",who:"スアダーン",t:"おおっ、イサーンの一の紅玉のタプティムが、女のジムを車いっぱい連れてきたぞ。女のムエタイなんて見世物だろ。なあ、ニン兄貴"},
    {n:"npc",who:"ニン兄ちゃん",img:"nil_smirk",t:"おまえが言ったんだ。俺は言ってない"},
-   {n:"tabtim",f:"angry",l:"casual",t:"…ニン兄ちゃん、一緒になって笑ってるの？"},
+   {n:"tabtim",f:"angry",l:"casual",t:"…ニン兄ちゃん、一緒になって笑ってるの？",mk:"nil"},
    {n:"npc",who:"お祭りのリングアナウンサー",img:"caster_shout",t:"ご来場の皆さん！番外の特別試合だ！チェンマイから来た女子ジムが、お祭りの男たちに三連戦を挑むぞ！応援してやってくれ！"},
    {n:"coach",t:"誰の名前も賭けんでいい。上がって、見せてやれば十分だ。準備のできたやつから上がれ"}],
   win:G=>[{n:"nar",t:"スアダーンがお寺のリングの真ん中で、仰向けに倒れた。モーラムをかき消すほどの大歓声が上がる。子分たちは頭をピックアップに担ぎ込み、全員で逃げていった"},
@@ -1970,7 +1971,7 @@ RG_SIDE.central={cid:"alicia",bg:"tvstudio",ring:"bg_tvstudio.webp",title:"予�
    {n:"npc",who:"メイベル",t:"シリチャイジムのマネージャーさんですよね！ちょうどよかった。警備員二人じゃ、もう抑えられないの"},
    {n:"npc",who:"ミニー",t:"アリシアは楽屋にいるよ。鍵をかけて、全然出てこないの"},
    {n:"npc",who:"サセンの頭",t:"開けなさい！アリシアは配信で、ファンに会うって約束したでしょ！"},
-   {n:"alicia",f:"angry",l:"casual",t:"会うとは約束しました。楽屋に押しかけていいなんて、約束してません！ …マネージャーさん？本当に来てくれたんですか"},
+   {n:"alicia",f:"angry",l:"casual",t:"会うとは約束しました。楽屋に押しかけていいなんて、約束してません！ …マネージャーさん？本当に来てくれたんですか",mk:"came"},
    {n:"coach",t:"通路が狭い。派手にやらんでいい。こいつらを扉から離せば十分だ。準備のできたやつから行け"}],
   win:G=>[{n:"nar",t:"サセンの頭は壁にもたれて座り込んだ。警備員と観光警察が到着し、集団は一人ずつ裏口から連れ出された"},
    {n:"npc",who:"ミニー",t:"片づいた！ …わあ、シリチャイジムって本物だね"},
@@ -3358,7 +3359,7 @@ function rgKritSteps(G){return [
  {n:"coach",t:"あの夜、アップしろと言っていた動画… 最初から仕組んでおったのか"},
  {n:"nar",t:"アリシアに電話した。十分後、タクシーでジムに着いた。帽子を深くかぶり、マスクもまだ外していない"},
  {n:"alicia",f:"angry",l:"casual",t:"…自分で見ます"},
- {n:"nar",t:"アリシアは全部のページを読んだ。何も言わない。紙を持つ手は、少しも震えていなかった"},
+ {n:"nar",t:"アリシアは全部のページを読んだ。何も言わない。紙を持つ手は、少しも震えていなかった",mk:"read"},
  {n:"nar",t:"銀色のセダンがジムの前に停まった。クリット氏が、スマホを耳に当てて降りてくる。いつもの満面の笑みで"},
  {n:"npc",who:"クリット氏 個人マネージャー",img:"krit",t:"アリシア！ずいぶん探しましたよ。ナーガから新しい仕事です。ギャラは二倍。このジムの練習を一時間ほど配信するだけで—"},
  {n:"nar",show:[{id:"npc:krit"},{id:"npc:mint"}],t:"彼の目が、ミントの持つファイルで止まった"},
@@ -3370,7 +3371,7 @@ function rgKritSteps(G){return [
   {t:"「このジムは、身内を売る人を歓迎しない」",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"npc",who:"クリット氏 個人マネージャー",img:"krit_panic",t:"…田舎のムエタイジムが、私に指図するな！"},{n:"coach",t:"その田舎のジムの子が、おまえの歌手の代わりにケガをしたんじゃ。来た道を帰れ"}]},
   {t:"「アリシア、自分で決めて」",fx:G2=>rgMeet(G2,"alicia",4),then:[{n:"alicia",f:"happy",l:"casual",t:"…選ばせてくれて、ありがとう。そんな人、今までいませんでした"}]},
   {t:"アリシアに電話を渡し、彼の前で事務所にかけてもらう",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"nar",t:"アリシアはスピーカーにして、事務所の役員の番号を押した。そして電話を、クリット氏の目の前の机に置いた"}]}]},
- {n:"alicia",f:"angry",l:"casual",t:"Mr. Krit, you're fired. 事務所には伝えました。個人マネージャー契約は今日で終わり。ナーガのお金の話は弁護士にどうぞ"},
+ {n:"alicia",f:"angry",l:"casual",t:"Mr. Krit, you're fired. 事務所には伝えました。個人マネージャー契約は今日で終わり。ナーガのお金の話は弁護士にどうぞ",mk:"fired"},
  {n:"npc",who:"クリット氏 個人マネージャー",img:"krit_panic",t:"どこまでやれるかな。私がいなければ、君なんて顔がいいだけの、ムエタイをやる小娘—"},
  {n:"alicia",f:"happy",l:"casual",t:"ええ、ムエタイをやってます。Goodbye."},
  {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:mint"}],t:"銀色のセダンはバックで出ていくとき、ジャスミンの鉢をこすった。マリは、笑わないように口をぎゅっと結んだ"},
@@ -3698,7 +3699,7 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
    {n:"npc",who:"メイベル",t:`シリチャイジムのマネージャーさんですよね！Sportygal のメイベルです。今夜ミニコンサートがあって、場所は${D.name}なんですけど、サセンのグループがロッブリーからずっとアリシアをつけてきてて`},
    {n:"npc",who:"メイベル",t:"アリシアはあのばかげた動画のせいで、そっちに電話しようとしないんです。でも警備は二人だけ。だから、私がかけました！"}];
   X.noT=G=>alSt(G)>=3?_n(G):[{n:"npc",who:"メイベル",t:"…分かりました。自分でなんとかします"}];
-  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&/คุณมาจริง ๆ เหรอ$/.test(x.t||""));
+  X.arrive=G=>{const S=_a(G);if(alSt(G)<3){const i=S.findIndex(x=>x&&x.n==="alicia"&&x.mk==="came");
     if(i>=0)S[i]={...S[i],t:"ファンに会うとは約束しました。でも楽屋に押し入っていいなんて言ってません！ …マネージャー？どうして来たんですか。あんなこと言ったのに"};}return S;};}
  /* a night out before she knows: not a date, one question */
  {const _d=REGION.dateLines;REGION.dateLines=function(cid,D,dest){if(cid!=="alicia"||alSt(G)>=3)return _d.call(this,cid,D,dest);
@@ -3708,8 +3709,8 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
      {t:"「あの動画のことを知らなかったんだ。見せてもらうまで」",fx:G2=>rgMeet(G2,"alicia",1),then:[A("flustered","…本当に知らなかったんですか"),{n:"nar",t:"アリシアは長いこと黙っていた。その夜はもう、動画の話をしなかった"}]},
      {t:"「言っても信じないと思った。だから、自分の目で見てほしかった」",fx:G2=>rgMeet(G2,"alicia",1),then:[A("pout","…今、見ているところです。まだ途中です")]}]})];};}
  /* the reveal on Krit's day (when the backstage night came first): the same folder holds the editing order */
- {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G),at=re=>S.findIndex(x=>x&&typeof x.t==="string"&&re.test(x.t));
-   if(alSt(G)<3){let i=at(/^อลิเซียอ่านทุกหน้า/);if(i>=0)S.splice(i+1,0,
+ {const _k=rgKritSteps;rgKritSteps=function(G){const S=_k(G);
+   if(alSt(G)<3){let i=S.findIndex(x=>x&&x.mk==="read");if(i>=0)S.splice(i+1,0,
       {n:"npc",who:"ミント",img:"mint_flustered",t:"それから… 最後のページです。クリットさんと編集担当のチャット。このジムのマネージャーさんの、インタビュー動画の話です"},
       {n:"nar",t:"『六秒だけ残して切れ。ナーガリーグと契約する前に、アリシアとあのジムを引き離せ』"},
       A("sad","…私がこのジムに怒ったあの動画も、あの人の仕業だったんですね"),A("sad","六秒で、あなたを決めつけました。このジムの人は、私のために扉を守って血を流したのに"));
@@ -3718,7 +3719,7 @@ const alSt=G=>{const R=G&&G.region;return R&&R.alClip!=null?R.alClip:3;};
       {n:"nar",t:"その夜、アリシアはハヌマーンジムの練習場から配信した。リングライトも、台本もなし"},
       A("happy","みなさん、私は前に、六秒の動画だけでシリチャイジムのことを話しました。私が間違ってました。完全版はこの配信の下に貼ってあります …以上です。練習に戻ります"),
       {fx:G2=>{G2.region.alClip=3;}});}
-   else if(G.region.alClip===3){const i=at(/^Mr\. Krit, you're fired/);if(i>=0)S.splice(i,0,A("angry","動画を切ってこのジムを悪者にして、それでも足りなくて、私のスケジュールまで売ったんですね"));}
+   else if(G.region.alClip===3){const i=S.findIndex(x=>x&&x.mk==="fired");if(i>=0)S.splice(i,0,A("angry","動画を切ってこのジムを悪者にして、それでも足りなくて、私のスケジュールまで売ったんですね"));}
    return S;};}
 }
 /* the reveal on its own: two Central provinces in and the backstage night hasn't come — Mint finds the editing order and the full interview */
@@ -3776,7 +3777,7 @@ RG_TRIPX.khonkaen={bg:"night_isan",steps:G=>{const T=rgLine("tabtim");return rgI
  {fx:G2=>{G2.flags.ttFah=1;}},{n:"nar",t:"帰る前に、ファーとタプティムは連絡先を交換した"}]
  :[{n:"nar",t:"その夜、タプティムはジムのみんなをケーンナコーン湖のほとりの焼肉鍋へ連れていった。作ったたれが辛すぎて、誰も手を出せなかった"},T("pout","辛さであたしに勝てる人、誰もいないの… さみしいなあ"),{fx:G2=>rgMeet(G2,"tabtim",1)}];}};
 /* Tabtim's brother Nil sides with the drunk who says women only fight for show — Fah tells him off, Ploy says one line, Tabtim keeps the answer for the ring */
-{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&/ยืนหัวเราะตามมัน/.test(x.t||""));if(i<0)return S;
+{const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&x.mk==="nil");if(i<0)return S;
   const fah=rgInT(G,"fah"),ploy=rgInT(G,"ploy"),ex=[];
   if(fah)ex.push({n:"fah",f:"angry",l:"casual",t:"ちょっと！それでも兄貴なの！自分の妹をばかにする人と一緒になって笑うなんて！ファー、そういう男がいちばん嫌い！"},
    {n:"npc",who:"ニン兄ちゃん",img:"nil_smirk",t:"どこのガキが吠えてんだ"},{n:"fah",f:"angry",l:"casual",t:"今すぐリングに上がれるガキよ！試してみる！？"});
@@ -6863,7 +6864,7 @@ function epMeet(G,T,r){const cid=epCid(r),f=G.F[cid],nm=f?f.name:RG[r].champ;
   if(rgIn(G,cid))return epInT(G,T,cid)?{n:"nar",t:`${nm}がこの旅に来ていて、誰に言われるでもなく先頭を歩いていく`}:{n:"nar",t:`${nm}からシリチャイジム経由でビデオ通話が来た。画面が車の揺れに合わせて揺れている`};
   return {n:"nar",t:`${nm}が、夕方からホテルのロビーで待っていた`};}
 const epC=(r,f,t)=>({n:epCid(r),f,l:"casual",t});
-const epN=t=>({n:"nar",t});
+const epN=(t,mk)=>mk?{n:"nar",t,mk}:{n:"nar",t};
 const epNpc=(who,t,img)=>img?{n:"npc",who,img,t}:{n:"npc",who,t};
 /* the travelling girl with the most heart says something (falls back to narration) */
 function epGirl(G,T,lines){const L=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)&&epInT(G,T,f.id)).sort((a,b)=>(b.bond||0)-(a.bond||0));const f=L[0];
@@ -6946,7 +6947,10 @@ if(typeof REGION!=="undefined"&&!REGION.__ep){REGION.__ep=1;
     return t0.call(this,b,done);};
   const w0=REGION.weekScene;REGION.weekScene=function(G,done){if(epWeekScene(G,done))return;return w0.call(this,G,done);};
   const h0=REGION.html;REGION.html=function(){let h=h0.call(this);try{for(const r of RG_ORDER){const L=epLine(G,r);if(!L)continue;const k=`<h3>${esc(RG[r].name)}</h3>`;h=h.replace(k,k+L);}}catch(e){}return h;};
-  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){if(!epDueAt(G,p))continue;h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small>観光 · 地元のリング</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 待っている話がある</small>`);/* v1.91.386: the hint says what the scroll means */}}catch(e){}return h;};
+  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);
+    /* the hint says what the scroll means, and who would like to come along. v1.91.543: found by the province's own button — matching the Thai wording left the scroll off the map in Japanese and Chinese */
+    try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const got=!!((G.region.belts||{})[r]||{})[p],w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||""):"";
+      h=h.replace(new RegExp(`(data-v="${p}">[^<]*)<small[^>]*>[^<]*</small>`),(m,a)=>`${a}<small class="ep-due">${got?"":`${D.km}km · `}📜 物語が待っている${nm?` · ${esc(nm)}も行きたいはず`:""}</small>`);}}catch(e){}return h;};
   /* the quick-trip box is always offered for a story trip */
   const q0=REGION.canQuick;REGION.canQuick=function(G,dest){return q0.call(this,G,dest)||(!!epDueAt(G,dest)&&!!((G.region.arrived||{})[ROAD_DEST[dest].r]));};}
 
@@ -7052,7 +7056,7 @@ EPIC.north={title:"金龍の影",cid:"baibua",land:2,inviteBg:"home_baibua",
   epNpc("バイブアの母","村の人たちが、みなさんにお礼をって","baibua_mom_soft"),
   epNpc("バイブアの父","ジンロンが目をつけていたメーリムの山すその土地です。持ち主は、もう誰にも売りたくない…助けてくれたジムに使ってほしいそうです","baibua_dad_smile"),
   epC("north","flustered","父も母も、シリチャイジムがチェンマイの山側に支部を開いてくれたらって…場所は、私がご案内します"),
-  epN("シリチャイジムの北部支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · メーリムの山すその土地は特別価格")]};
+  epN("シリチャイジムの北部支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · メーリムの山すその土地は特別価格","open")]};
 
 /* ================= ภาคอีสาน · ทับทิม · สายเลือดมวยโคราช ================= */
 /* her brother Nil signed with the Naka League; the secret (he did it to pay for their father's back) comes out in Ubon.
@@ -7152,7 +7156,7 @@ EPIC.isan={title:"コラートムエタイの血筋",cid:"tabtim",land:2,inviteB
   epNpc("ニン兄ちゃん","俺は送ってきただけだ。礼を言いに来たんじゃない","nil"),
   epC("isan","happy","兄ちゃん、送るためだけに四百キロも運転してきたんだよ。あはは"),
   epN("その夜、三人はシリチャイジムの真ん中で、茶トラ猫のロケット花火に火をつけた。ロケットは少しも傾かずに、まっすぐ空へ昇っていった"),
-  epN("シリチャイジムのイサーン支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · ピマーイの古い練習場は特別価格")],
+  epN("シリチャイジムのイサーン支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · ピマーイの古い練習場は特別価格","open")],
  /* the special round: the three siblings light the orange-cat rocket together (RG_RKT with its own title and target) */
  inviteAfter:(G,done)=>{if(typeof RG_RKT==="undefined"){done();return;}
    playScene([epC("isan","happy","マネージャーさん、もう一回狙いをつけて！今度は三人いっしょに火をつけるよ。うちで上げた中で、いちばん高いやつにするんだ！")],()=>RG_RKT.open(best=>{const ok=best>=280;if(typeof rgMeet==="function")rgMeet(G,"tabtim",ok?3:1);G.rep=(G.rep||0)+(ok?1:0);save();
@@ -7262,7 +7266,7 @@ EPIC.south={title:"アンダマンの白熊",cid:"chaba",land:2,inviteBg:"pier_s
   epNpc("チャバーの父","ラワイの漁師たちが話し合ったんだ。修理場の隣の古い桟橋は誰も使ってない。ムエタイジムに来てほしいって。「ここが安全になったのは、ムエタイジムのおかげだ」とさ","chaba_dad_soft"),
   epC("south","happy","…海辺のシリチャイジム。見てみたい"),
   epN("次に嵐が来た夜、チャバーはぐっすり眠っていた"),
-  epN("シリチャイジムの南部支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · ラワイの漁師の桟橋は特別価格")]};
+  epN("シリチャイジムの南部支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · ラワイの漁師の桟橋は特別価格","open")]};
 
 /* ================= ภาคกลาง · อลิเซีย · เจ้าหญิงที่เลือกเอง ================= */
 /* the villain is the sasaeng leader (back on new accounts after the ban). Sportygal (Alicia, Mabelle, Minnie) is their own group —
@@ -7366,7 +7370,7 @@ EPIC.central={title:"自分で選んだ姫",cid:"alicia",land:0,inviteBg:"sunflo
   epNpc("ミニー","子どもたちが、住所をさらされる心配をしないで習いに来られる場所","minnie_smirk"),
   epC("central","flustered","シリチャイジムの中部支部…ロッブリーの町にあったらうれしいです。プラーンの近く、私を助けてくれた猿の近くに"),
   epNpc("アリシアの母","うちの家族の土地が、ロッブリーの町に一つ空いてるの。お母さんが、娘に出せる値段で使わせてあげる","alicia_mom_soft"),
-  epN("シリチャイジムの中部支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · ロッブリーの町の土地は特別価格")]};
+  epN("シリチャイジムの中部支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · ロッブリーの町の土地は特別価格","open")]};
 
 
 /* v1.91.468 (Man): "อยากให้แต่ละบทความสนุก 10/10"
@@ -7594,15 +7598,9 @@ for(const [id,[r,t]] of Object.entries(EP_RIVAL)){const e=(EPIC[r]&&EPIC[r].eps|
 
 /* v1.91.481 (Man): before the Naka final the thank-you visit keeps the land for later instead of opening the branch */
 for(const r of Object.keys(EPIC)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
-  E.invite=G=>{const L=inv(G);if(typeof brFinal==="function"&&brFinal(G))return L;const k=L.findIndex(x=>x&&/^ค่ายศิริชัยเปิดสาขา/.test(x.t||""));if(k>=0)L[k]=epN(`家族から：${RG[r].champ}が土地を取っておいてくれた · 支部はナーガリーグ優勝後に開ける`);return L;};}
+  E.invite=G=>{const L=inv(G);if(typeof brFinal==="function"&&brFinal(G))return L;const k=L.findIndex(x=>x&&x.mk==="open");if(k>=0)L[k]=epN(`家族から：${RG[r].champ}が土地を取っておいてくれた · 支部はナーガリーグ優勝後に開ける`);return L;};}
 /* v1.91.481 (Man): the trip planner hints who would like to come along (a girl whose own story ties into the chapter) */
 const EP_HINT={kati:"カティ",mali:"マリ",ploy:"プロイ",rin:"リン",fah:"ファー"};
-{const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p);if(!e)continue;
-  const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need));if(!w)continue;const nm=G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||"";
-  h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 待っている話がある</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 待っている話がある · ${esc(nm)}も行きたいはず</small>`);}}catch(x){}
-  /* v1.91.481: chapters no longer wait for the belt, so a province still showing its distance gets the scroll too */
-  try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]):"";
-    h=h.replace(`data-v="${p}">${esc(D.name)}<small>${D.km} km</small>`,`data-v="${p}">${esc(D.name)}<small class="ep-due">${D.km} km · 📜 待っている話がある${nm?` · ${esc(nm)}も行きたいはず`:""}</small>`);}}catch(x){}return h;};}
 
 /* v1.91.472 (Man): "รุ่นน้อง + หัวหน้าทีม" — light, look-in-now-and-then
    - rookies live at the main camp, train and fight on their own, get offers from other camps, and may leave
@@ -7745,4 +7743,97 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
  rkexam:d=>{UI.rkLicOpen=1;if(!rkExam(G,d.v,()=>render()))toast(rkExamOk(G,G.F[d.v])||"受験できない");}});
 
 if(typeof REGION!=="undefined"&&!REGION.__rk){REGION.__rk=1;const w0=REGION.weekly;REGION.weekly=function(G){w0.call(this,G);try{rkWeekly(G);}catch(e){console.error(e);}};}
+
+/* v1.91.543 (Man 25 Dec: "after the opening gala, is the travel button open, does anyone teach how to travel and what wins the tournament?
+   when do the other systems open, and are they taught?") — Kru Daeng's lessons for the regional chapter, on the same ring-the-button engine as gtour.js.
+   One short line a step · each lesson once, when its system opens · "ข้ามการสอน" turns off that lesson only.
+   rg = how to win + the first trip · rs = the first title series · re = a champion's own story · rk = rookies · br = branch camps · fc = foreign coaches.
+   A camp that already knows a system (belts won, a branch running…) never gets its lesson. Ships with region.js. */
+const RH_KEYS={rg:["rg_how","rg_sign","rg_prov","rg_who","rg_fid","rg_go"],rs:["rs_sign","rs_fin","rs_ser"],rn:["rn_next"],re:["re_due"],rk:["rk_go","rk_row","rk_lic"],br:["br_go","br_land","br_in","br_staff","br_ord","br_mail"],fc:["fc_hire"]};
+const rhOff=g=>!!(G.rhSkip&&G.rhSkip[g]);
+const rhNew=k=>!gtDone(k)&&!rhOff(k.slice(0,2));
+const rhBeen=R=>!!(R.trip||Object.keys(R.arrived||{}).length||(R.cups||[]).length||REGION.beltTotal(G)||rgEd(G)>1);
+const rhIdle=()=>!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&!UI.creator&&!UI.title&&!(G.pops&&G.pops.length);
+const rhTab=(k,key,t)=>({k:key,mode:"tap",sel:[`.tabs [data-act="tab"][data-v="${k}"]`],t});
+
+/* ---------- the rule card: three steps to the title, opened by itself after the gala, then from the regional tab ---------- */
+function rhHowHTML(first){const R=G.region,b=REGION.beltTotal(G),c=(R.cups||[]).length;
+  const row=(n,ic,t,s)=>`<div class="rh-row"><i class="rh-n">${n}</i><span class="rh-ic">${rgPx(ic)}</span><span class="rh-t"><b>${t}</b><small>${s}</small></span></div>`;
+  return `<h2>四地方王座戦の勝ち方</h2>
+   <div class="rh-how">${row(1,"belt","4つの県のベルトを集める","遠征して県王者に勝つ。1県につき1本")}
+    ${row(2,"vs","地方王者に挑む","4本そろえば3戦勝負。2勝でトロフィー")}
+    ${row(3,"cup","トロフィー4つで四地方の王者","北部 · イサーン · 中部 · 南部")}</div>
+   <p class="meta center">${first?"負けても再挑戦できる":`今のベルト <b>${b}</b>/16 · トロフィー <b>${c}</b>/4`}${rgEd(G)>1?"":" · 大会は3年間"}</p>
+   <div class="mfoot"><button class="btn primary" data-act="closeModal">${first?"行こう ▸":"わかった"}</button></div>`;}
+if(typeof XMODAL!=="undefined")XMODAL.rghow=m=>({body:rhHowHTML(m.first),foot:false});
+if(typeof ACT!=="undefined")ACT.rghow=()=>{if(!G.region)return;REGION.css();UI.modal={type:"rghow"};render();};
+{const p0=REGION.pathHTML;REGION.pathHTML=function(G){return p0.call(this,G).replace(/<h3>([^<]*)<\/h3>/,(m,t)=>`<div class="rh-h"><h3>${t}</h3><button class="btn sm" data-act="rghow">勝ち方</button></div>`);};}
+{const c0=REGION.css;REGION.css=function(){c0.call(this);if(typeof document==="undefined"||document.getElementById("rh-css"))return;const st=document.createElement("style");st.id="rh-css";
+  st.textContent=`.rh-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.rh-how{display:grid;gap:.5rem;margin:.7rem 0 .4rem}
+.rh-row{display:grid;grid-template-columns:auto auto 1fr;gap:.65rem;align-items:center;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 2px #4a3f6b;padding:.6rem .7rem}
+.rh-row:last-child{box-shadow:inset 0 0 0 2px var(--gold,#d9a21b)}.rh-n{font-style:normal;font-weight:800;color:#1b1230;background:var(--gold,#ffcf4a);width:1.5rem;height:1.5rem;display:grid;place-items:center;line-height:1}
+.rh-ic .rgpx,.rh-ic svg{width:34px;height:34px;display:block}.rh-ic .rgpx{margin:0}.rh-t{display:grid;gap:1px;min-width:0}.rh-t b{font-size:1.02rem;line-height:1.35}.rh-t small{color:var(--muted);font-size:.84rem;line-height:1.4}`;document.head.appendChild(st);};}
+
+/* ---------- the steps ---------- */
+function rhStep(){if(typeof G==="undefined"||!G||!G.region||G.casual||!regionOn()||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight||UI.title)return null;
+  const R=G.region,M=UI.modal,mt=M&&M.type;return rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhPlanner(R,mt)||rhRookie(M)||rhBranch(M,mt)||rhCoach(M);}
+/* the way to the travel map from wherever the player is: the button on the regional tab, or the signpost on the camp picture */
+function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,mode:"tap",sel:['.rg-path [data-act="rgtravel"]:not([disabled])'],t};
+  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripspot"],t};}
+function rhTravel(R,M,mt){if(!REGION.travelOk(G)||!gtDone("rg_how")||rhOff("rg")||gtDone("rg_go"))return null;
+  if(rhBeen(R)){RH_KEYS.rg.forEach(gtMark);return null;}
+  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","ベルトを取りに行くぞ。<b>遠征</b>をタップ"):null;
+  if(mt==="rgtravel"){gtMark("rg_sign");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"<b>県</b>を選べ。遠いほど金がかかって疲れる"}:null;}
+  if(mt==="rgplan"){gtMark("rg_sign");gtMark("rg_prov");
+    if((UI.rgStep||1)===1)return rhNew("rg_who")?{k:"rg_who",mode:"info",sel:['.modal .rg-pick:has([data-act="rgparty"])'],t:"顔をタップして<b>同行する選手</b>を選べ。残りはジムで練習だ"}:null;
+    if(rhNew("rg_fid"))return {k:"rg_fid",mode:"info",sel:[".modal .rg-pick"],t:"<b>試合に出る選手</b>を1人選べ。旅費は下にある"};
+    return {k:"rg_go",mode:"info",sel:[".modal .mfoot"],t:document.querySelector('[data-act="rggonow"]')?"出発すると<b>この週はすぐ終わる</b>。先に全員の練習を決めておけ":"先に予約できる。その週に<b>週を終える</b>を押せば出発だ"};}
+  return null;}
+/* four belts in: the first time a regional champion can be challenged */
+function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
+  if(RG_ORDER.some(r=>{const c=R.champ[r]||{};return c.state==="series"||c.state==="won"||c.tries;})){RH_KEYS.rs.forEach(gtMark);return null;}
+  if(!RG_ORDER.some(r=>(R.champ[r]||{}).state==="letter")||R.trip)return null;
+  if(!M)return rhNew("rs_sign")?rhToMap("rs_sign","ベルトが4本そろった。<b>地方王者に挑める</b>ぞ"):null;
+  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rg-finbtn.hot"],t:"<b>王座戦</b>をタップ"}:null;}
+  if(mt==="rgfin"){gtMark("rs_fin");return {k:"rs_open",mode:"tap",sel:['.modal [data-act="rgser"]'],t:"<b>王座戦の選手を選ぶ</b>をタップ"};}
+  if(mt==="rgser")return {k:"rs_ser",mode:"info",sel:[".modal .rg-pick"],t:"<b>3戦とも同じ選手</b>だ。途中で替えられん。一番仕上がっている子を選べ"};
+  return null;}
+/* on the travel map: a champion's own story waiting in a province, then the next region opening */
+function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
+  if(rhNew("re_due")&&document.querySelector(".rgt-pv .ep-due"))return {k:"re_due",mode:"info",sel:[".rgt-pv button:has(.ep-due)",".rgt-pv .ep-due"],t:"📜 は<b>地方王者の物語</b>だ。この県へ行けば続きが進む"};
+  if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regOpen(G,"isan")){if(REGION.beltCount(G,"isan")||(R.arrived||{}).isan){gtMark("rn_next");return null;}
+    return {k:"rn_next",mode:"info",sel:[".rgt-reg:nth-child(2)"],t:"<b>イサーン</b>に行けるようになった。すぐ行っても、北部を先に終えてもいい"};}
+  return null;}
+/* the way to a page inside the camp tab */
+function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);
+  if(!g||cur===sub)return null;if(!g[3].some(x=>x[0]===cur))return {k:key+"_g",mode:"tap",sel:[`[data-act="cgroup"][data-v="${grp}"]`],t:t2};
+  return {k:key+"_s",mode:"tap",sel:[`.csubchips [data-act="csub"][data-v="${sub}"]`],t:t2};}
+function rhRookie(M){if(M||rhOff("rk")||gtDone("rk_lic")||typeof rkOn!=="function"||!rkOn(G)||!(G.rk&&G.rk.intro)||(G.pops&&G.pops.length))return null;const L=rkList(G);
+  if(L.some(k=>k.mentor)||roster(G).some(f=>rkLic(f)>0)){RH_KEYS.rk.forEach(gtMark);return null;}
+  if(!L.length)return null;const on=UI.tab==="camp"&&UI.csub==="rookie";
+  if(!on)return rhNew("rk_go")?rhCamp("people","rookie","rk_go0","最初の<b>若手</b>が来たぞ。<b>ジム</b>を見に行こう","タップ：<b>"+(CAMP_GROUPS.find(x=>x[0]==="people")[3].some(x=>x[0]===(UI.csub||"money"))?"若手":"人材")+"</b>"):null;
+  gtMark("rk_go");if(rhNew("rk_row"))return {k:"rk_row",mode:"info",sel:[".rkpage .rkrow"],t:"若手は<b>自分で練習して試合に出る</b>。指導役がつくと早く伸びる"};
+  return {k:"rk_lic",mode:"info",sel:[".rkpage .rklic"],t:"主力選手がここで<b>免許試験</b>に受かれば、指導役になれる"};}
+function rhBranch(M,mt){if(rhOff("br")||gtDone("br_mail")||typeof brList!=="function"||(G.pops&&G.pops.length))return null;const L=brList(G),open=RG_ORDER.filter(r=>brCanOpen(G,r)),on=UI.tab==="camp"&&UI.csub==="branch";
+  if(!L.length){if(!open.length||M||gtDone("br_land"))return null;
+    if(!on)return rhNew("br_go")?rhCamp("biz","branch","br_go0","<b>支部</b>を開けるようになった。<b>ジム</b>を見に行こう","タップ：<b>"+(CAMP_GROUPS.find(x=>x[0]==="biz")[3].some(x=>x[0]===(UI.csub||"money"))?"支部：":"ビジネス")+"</b>"):null;
+    gtMark("br_go");if(document.querySelector(".brpick"))return {k:"br_land",mode:"info",sel:[".brpick .brloc"],t:"街中は<b>生徒が多いが高い</b>。村は安くて広い。選んだら移せない"};
+    return {k:"br_tour",mode:"tap",sel:[".brcard.new"],t:"まずタップして<b>土地を見に行け</b>。まだ金はかからん"};}
+  if(L.length>1||L.some(r=>gameWeek(G)-(G.branch[r].open||0)>8)){["br_go","br_land","br_in","br_staff","br_ord","br_mail"].forEach(gtMark);return null;}
+  if(mt==="branch"){gtMark("br_in");const tab=UI.brTab||"fac";
+    if(!gtDone("br_ord")&&tab!=="staff")return {k:"br_tab",mode:"tap",sel:['[data-act="brtab"][data-v="staff"]'],t:"支部は勝手に回るが、先に<b>人を雇え</b>"};
+    if(rhNew("br_staff"))return {k:"br_staff",mode:"info",sel:['[data-brs="staff"] .item'],t:"<b>講師</b>は生徒を集め、<b>トレーナー</b>は選手を育て、<b>マネージャー</b>は金を見る"};
+    if(rhNew("br_ord"))return {k:"br_ord",mode:"info",sel:['[data-brs="ord"] .brords'],t:"<b>指示</b>は一度出せば、支部が毎週やってくれる"};
+    return {k:"br_mail",mode:"info",sel:[".brstats"],t:"<b>月に一度の報告</b>が郵便受けに届く。毎週見に来なくていい"};}
+  if(!M&&on&&rhNew("br_in"))return {k:"br_in0",mode:"tap",sel:[".brcard:not(.new)"],t:"支部ができたぞ！タップして見てみろ"};
+  return null;}
+/* foreign coaches open with the chapter: one line, only when the player is on the staff page */
+function rhCoach(M){if(M||!rhNew("fc_hire")||UI.tab!=="camp"||UI.csub!=="staff")return null;const K=Object.keys(STAFF).filter(k=>STAFF[k].tier==="intl");
+  if(!K.length||K.every(k=>staffLocked(G,k)))return null;if((G.staff||[]).some(k=>K.includes(k))){gtMark("fc_hire");return null;}
+  return {k:"fc_hire",mode:"info",sel:[`.staff:has([data-act="hirestaff"][data-v="${K[0]}"])`],t:"<b>外国人コーチ</b>を雇えるようになった。高いが、ジム全体の練習効果が上がる"};}
+
+{const _s=gtStep;gtStep=function(){let r=_s();if(r)return r;try{r=rhStep();}catch(e){console.error(e);r=null;}return r;};}
+{const _k=ACT.gtskip;ACT.gtskip=function(){const g=gtCur&&String(gtCur.k).slice(0,2);if(g&&RH_KEYS[g]&&gtCur.k[2]==="_"){G.rhSkip=G.rhSkip||{};G.rhSkip[g]=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
+/* the rule card comes up once, the first quiet moment after the gala */
+{const _r=render;render=function(){try{const R=typeof G!=="undefined"&&G&&G.region;if(R&&!G.casual&&R.gala&&R.galaDone&&regionOn()&&!gtDone("rg_how")&&rhIdle()){gtMark("rg_how");if(!rhBeen(R)){REGION.css();UI.modal={type:"rghow",first:1};save();}}}catch(e){}return _r.apply(this,arguments);};}
 

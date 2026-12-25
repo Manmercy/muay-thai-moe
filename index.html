@@ -5942,6 +5942,17 @@ p.center{display:block;text-align:center}
 .tabwarn{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:16px;background:rgba(10,8,20,.78)}
 .tabwarn>div{max-width:360px;padding:18px;background:var(--panel,#221d40);display:grid;gap:10px;text-align:center}
 .tabwarn h3{margin:0;font-family:var(--f-display);color:var(--gold)}.tabwarn p{margin:0;line-height:1.6}.tabwarn .ctrl{display:grid;gap:8px}.tabwarn .btn{min-height:46px}
+/* v1.91.543: on a desktop the camp menu was hidden, yet upgrades, goods, rookies and branches only open from it — the same tabs as on the phone, one page at a time */
+@media (min-width:980px){
+  .csubs.csubs.csubs{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-bottom:0!important;padding:0 2px;border-bottom:3px solid var(--gold)}
+  .csubs.csubs.csubs button{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:6px 8px;font-size:16px;white-space:nowrap;background:#17122a;color:#b9afd6;border:0;border-radius:0;box-shadow:inset 0 2px 0 rgba(255,255,255,.06)}
+  .csubs.csubs.csubs button[aria-pressed="true"]{background:var(--gold);color:#2a1b02;font-weight:800;box-shadow:none}
+  .csubs.csubs.csubs button:hover:not([aria-pressed="true"]){background:#251d42;color:#fff}
+  .csubs .cico{display:flex;font-style:normal;line-height:1}.csubs .cico img,.csubs .cico .pxe{width:20px;height:20px}
+  .csubchips.csubchips{justify-content:flex-start;margin:10px 0 0}.csubchips.csubchips button{flex:0 0 auto;min-width:150px;padding:9px 14px;font-size:15px}
+  .cpane:not(.on){display:none}
+  .g2:has(>.cpane){grid-template-columns:minmax(0,1fr)}
+}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -7100,7 +7111,8 @@ function roundFinish(F){const log=F.rlog,kd0=F.kd0;for(const s of [F.A,F.B])s.bu
     F.result=tie&&Math.abs(pd)<1?{win:"D",type:"เสมอ",round:F.round}:tie?{win:pd>0?"A":"B",type:"ชนะคะแนน (ตัดสินจากความเหนือกว่า)",round:F.round,score:`${tA}–${tB}`}:{win:tA>tB?"A":"B",type:"ชนะคะแนน",round:F.round,score:`${Math.max(tA,tB)}–${Math.min(tA,tB)}`};
     /* v1.91.514 (Man: "side-quest / hat-gang fights losing on points feels odd"): a street fight has no judges — whoever was on top at the end drives the other off.
        Same winner as before (no balance change), only the wording; no scorecard shown */
-    if(F.A.f.camp==="quest"||F.B.f.camp==="quest"){const R=F.result;R.score=null;R.street=1;R.type=R.win==="D"?"ต่างฝ่ายต่างถอย แยกย้ายกันไป":R.win==="A"?"ไล่จนอีกฝ่ายถอยหนีไป":"สู้ไม่ไหว ต้องถอยออกมาก่อน";}}
+    /* v1.91.543: …but not a regional title bout, a local ring or the Naka night — those fighters carry camp "quest" too, and lost their scorecard */
+    const off=f=>f.camp==="quest"&&!f.rg&&!f.rgLocal&&!f.nl;if(off(F.A.f)||off(F.B.f)){const R=F.result;R.score=null;R.street=1;R.type=R.win==="D"?"ต่างฝ่ายต่างถอย แยกย้ายกันไป":R.win==="A"?"ไล่จนอีกฝ่ายถอยหนีไป":"สู้ไม่ไหว ต้องถอยออกมาก่อน";}}
   return log;
 }
 function quickFight(fa,fb,seed,rounds,tacA){const F=newFight(fa,fb,{seed,rounds});F.A.tac=tacA||aiTac(fa,F.rng);F.B.tac=aiTac(fb,F.rng);
@@ -7136,7 +7148,7 @@ function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isa
 function regionWeek(G){if(typeof cupWeekly==="function")cupWeekly(G);if(typeof vecWeekly==="function")vecWeekly(G);/* v1.91.254: Arc 3 starts eight weeks after the Golden Tiger */if(!regionOn())return;if(!G.region){if(regionReady(G))regionStart(G);return;}
   if(typeof REGION!=="undefined"&&REGION.weekly)REGION.weekly(G);}
 /* a regional bout just ended: queue it for region.js (it may still be loading) */
-function regionAfterFight(G,b,ret,F){if(!G.region)return;G.region.pend=G.region.pend||[];G.region.lastRes={bid:b.id,res:ret?ret.res:null}; /* v1.91.93: the local-ring knockout reads the result straight after the bout */const rt=(F&&F.result&&F.result.type)||"";G.region.pend.push({bid:b.id,a:b.a,b:b.b,region:b.region,res:ret?ret.res:null,kdA:F&&F.A?F.A.kd||0:0,stop:!!rt&&!/^ชนะคะแนน|^เสมอ/.test(rt)});
+function regionAfterFight(G,b,ret,F){if(!G.region)return;G.region.pend=G.region.pend||[];G.region.lastRes={bid:b.id,res:ret?ret.res:null}; /* v1.91.93: the local-ring knockout reads the result straight after the bout */const rt=(F&&F.result&&F.result.type)||"";G.region.pend.push({bid:b.id,a:b.a,b:b.b,region:b.region,res:ret?ret.res:null,kdA:F&&F.A?F.A.kd||0:0,stop:!!rt&&!!F.result&&F.result.win!=="D"&&!F.result.score&&!F.result.street/* v1.91.543: read from the result, not from its Thai wording */});
   if(typeof REGION!=="undefined"&&REGION.flush)REGION.flush(G);}
 function stageOf(w){return w<=20?"local":w<=40?"district":w<=50?"final":"off";}
 const STAGE_NAME={local:"รอบตำบล",district:"รอบอำเภอ",final:"ชิงแชมป์จังหวัด",off:"ปิดปี"};
@@ -10546,10 +10558,14 @@ function fiveYearSteps(G){const out=[{n:"nar",bg:"camp",t:"รูปประจ
   if(R.some(f=>f.id==="kati"))out.push({n:"kati",f:"happy",l:"casual",t:`ปู่คะ ค่ายเราไม่ปิดแล้วนะคะ แล้วก็ไม่ได้เหลือหนูคนเดียวแล้วด้วย`});
   if(top&&top.id!=="kati")out.push({n:top.id,f:"happy",l:"casual",t:`${CALL(G,top.id)}คะ ปีที่หกก็อยู่ด้วยกันแบบนี้นะคะ`});
   return out;}
+/* v1.91.543: a year spent winning regional belts and cups used to end with "no trophy this year" */
+function rgYear(G,y){const H=(G.honors||[]).filter(h=>(h.season||1)===y&&G.F[h.id]&&G.F[h.id].camp==="player"),c=H.filter(h=>/^rg_/.test(h.kind)).length,b=H.filter(h=>h.kind==="rgbelt").length;
+  return c?[{n:"coach",t:`ปีนี้ค่ายเราได้ถ้วยระดับภาคมา ${c} ใบ ตั้งเรียงอยู่ข้างรูปปู่ชัยแล้ว ครูยังมองไม่เบื่อเลย`}]:b?[{n:"coach",t:`ปีนี้ค่ายเราได้เข็มขัดจากต่างจังหวัดมา ${b} เส้น เด็กบ้านเราไปชกให้คนทั้งประเทศเห็นแล้ว`}]:[];}
 function yearEndScene(G){const y=G.season||1,R=roster(G),pChamp=Object.entries(G.champ).filter(([d,id])=>G.F[id]&&G.F[id].camp==="player").map(([d,id])=>G.F[id]);
   const top=R.slice().sort((a,b)=>(b.bond||0)-(a.bond||0))[0];
   const steps=[{n:"nar",t:`ปลายเดือนพฤษภาคม ปีที่ ${y} ของค่ายศิริชัยปิดฉากลง ทุกคนมายืนเรียงกันหน้าป้ายค่ายเพื่อถ่ายรูปประจำปี`},
-    pChamp.length?{n:"coach",t:`${pChamp.map(f=>f.name).join(" กับ ")} คว้าแชมป์จังหวัดปีนี้ ถ้วยใบใหม่ไปอยู่ในมุมเกียรติยศข้างรูปปู่ชัยแล้ว`}
+    ...rgYear(G,y),
+    rgYear(G,y).length&&!pChamp.length?{n:"coach",t:"พรุ่งนี้ตีห้าวิ่งเหมือนเดิม …แต่คืนนี้กินให้อิ่มก่อน"}:pChamp.length?{n:"coach",t:`${pChamp.map(f=>f.name).join(" กับ ")} คว้าแชมป์จังหวัดปีนี้ ถ้วยใบใหม่ไปอยู่ในมุมเกียรติยศข้างรูปปู่ชัยแล้ว`}
       :{n:"coach",t:"ปีนี้เรายังไม่ได้ถ้วย แต่ทุกคนยังอยู่ครบ ยังซ้อมด้วยกันทุกเช้า …ค่ายมวยวัดกันแบบนี้แหละ"},
     G.debt>0?{n:"nar",t:`หนี้ของปู่ชัยยังเหลือ ${fmt(G.debt)} ค่อย ๆ จ่ายกันไปปีต่อปี`}:{n:"nar",t:"ค่ายศิริชัยไม่มีหนี้ติดตัวแล้ว ป้ายค่ายเป็นของทุกคนเต็มตัว"}];
   if(top)steps.push({n:top.id,f:"happy",l:"casual",t:`${CALL(G,top.id)}คะ ปีหน้าก็อยู่ด้วยกันแบบนี้อีกนะคะ`});
@@ -15706,7 +15722,7 @@ function petSynth(c,out,t,kind){
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.542";
+const VERSION="1.91.543";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -33352,7 +33368,7 @@ if(typeof window!=="undefined"){const _r=render;render=function(){const r=_r.app
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="9c9d93200f";
+var B="8b15a3a49d";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";

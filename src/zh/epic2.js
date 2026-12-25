@@ -223,12 +223,6 @@ for(const [id,[r,t]] of Object.entries(EP_RIVAL)){const e=(EPIC[r]&&EPIC[r].eps|
 
 /* v1.91.481 (Man): before the Naka final the thank-you visit keeps the land for later instead of opening the branch */
 for(const r of Object.keys(EPIC)){const E=EPIC[r];if(!E||!E.invite)continue;const inv=E.invite;
-  E.invite=G=>{const L=inv(G);if(typeof brFinal==="function"&&brFinal(G))return L;const k=L.findIndex(x=>x&&/^ค่ายศิริชัยเปิดสาขา/.test(x.t||""));if(k>=0)L[k]=epN(`家人：${RG[r].champ}已经替你留好土地 · 赢得那伽联赛后可开分馆`);return L;};}
+  E.invite=G=>{const L=inv(G);if(typeof brFinal==="function"&&brFinal(G))return L;const k=L.findIndex(x=>x&&x.mk==="open");if(k>=0)L[k]=epN(`家人：${RG[r].champ}已经替你留好土地 · 赢得那伽联赛后可开分馆`);return L;};}
 /* v1.91.481 (Man): the trip planner hints who would like to come along (a girl whose own story ties into the chapter) */
 const EP_HINT={kati:"卡蒂",mali:"茉莉",ploy:"珀洛伊",rin:"琳",fah:"珐"};
-{const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p);if(!e)continue;
-  const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need));if(!w)continue;const nm=G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||"";
-  h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 有故事在等</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 有故事在等 · ${esc(nm)}应该也想去</small>`);}}catch(x){}
-  /* v1.91.481: chapters no longer wait for the belt, so a province still showing its distance gets the scroll too */
-  try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]):"";
-    h=h.replace(`data-v="${p}">${esc(D.name)}<small>${D.km} 公里</small>`,`data-v="${p}">${esc(D.name)}<small class="ep-due">${D.km} 公里 · 📜 有故事在等${nm?` · ${esc(nm)}应该也想去`:""}</small>`);}}catch(x){}return h;};}

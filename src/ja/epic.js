@@ -48,7 +48,7 @@ function epMeet(G,T,r){const cid=epCid(r),f=G.F[cid],nm=f?f.name:RG[r].champ;
   if(rgIn(G,cid))return epInT(G,T,cid)?{n:"nar",t:`${nm}がこの旅に来ていて、誰に言われるでもなく先頭を歩いていく`}:{n:"nar",t:`${nm}からシリチャイジム経由でビデオ通話が来た。画面が車の揺れに合わせて揺れている`};
   return {n:"nar",t:`${nm}が、夕方からホテルのロビーで待っていた`};}
 const epC=(r,f,t)=>({n:epCid(r),f,l:"casual",t});
-const epN=t=>({n:"nar",t});
+const epN=(t,mk)=>mk?{n:"nar",t,mk}:{n:"nar",t};
 const epNpc=(who,t,img)=>img?{n:"npc",who,img,t}:{n:"npc",who,t};
 /* the travelling girl with the most heart says something (falls back to narration) */
 function epGirl(G,T,lines){const L=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)&&epInT(G,T,f.id)).sort((a,b)=>(b.bond||0)-(a.bond||0));const f=L[0];
@@ -131,7 +131,10 @@ if(typeof REGION!=="undefined"&&!REGION.__ep){REGION.__ep=1;
     return t0.call(this,b,done);};
   const w0=REGION.weekScene;REGION.weekScene=function(G,done){if(epWeekScene(G,done))return;return w0.call(this,G,done);};
   const h0=REGION.html;REGION.html=function(){let h=h0.call(this);try{for(const r of RG_ORDER){const L=epLine(G,r);if(!L)continue;const k=`<h3>${esc(RG[r].name)}</h3>`;h=h.replace(k,k+L);}}catch(e){}return h;};
-  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);try{for(const r of RG_ORDER)for(const p of RG[r].prov){if(!epDueAt(G,p))continue;h=h.replace(`data-v="${p}">${esc(ROAD_DEST[p].name)}<small>観光 · 地元のリング</small>`,`data-v="${p}">${esc(ROAD_DEST[p].name)}<small class="ep-due">📜 待っている話がある</small>`);/* v1.91.386: the hint says what the scroll means */}}catch(e){}return h;};
+  const v0=REGION.travelHTML;if(v0)REGION.travelHTML=function(G){let h=v0.call(this,G);
+    /* the hint says what the scroll means, and who would like to come along. v1.91.543: found by the province's own button — matching the Thai wording left the scroll off the map in Japanese and Chinese */
+    try{for(const r of RG_ORDER)for(const p of RG[r].prov){const e=epDueAt(G,p),D=ROAD_DEST[p];if(!e||!D)continue;const got=!!((G.region.belts||{})[r]||{})[p],w=(EP_WAYS[e.id]||[]).find(x=>x.need&&x.need!==epCid(r)&&rgIn(G,x.need)),nm=w?(G.F[w.need]?G.F[w.need].name:EP_HINT[w.need]||""):"";
+      h=h.replace(new RegExp(`(data-v="${p}">[^<]*)<small[^>]*>[^<]*</small>`),(m,a)=>`${a}<small class="ep-due">${got?"":`${D.km}km · `}📜 物語が待っている${nm?` · ${esc(nm)}も行きたいはず`:""}</small>`);}}catch(e){}return h;};
   /* the quick-trip box is always offered for a story trip */
   const q0=REGION.canQuick;REGION.canQuick=function(G,dest){return q0.call(this,G,dest)||(!!epDueAt(G,dest)&&!!((G.region.arrived||{})[ROAD_DEST[dest].r]));};}
 
@@ -237,7 +240,7 @@ EPIC.north={title:"金龍の影",cid:"baibua",land:2,inviteBg:"home_baibua",
   epNpc("バイブアの母","村の人たちが、みなさんにお礼をって","baibua_mom_soft"),
   epNpc("バイブアの父","ジンロンが目をつけていたメーリムの山すその土地です。持ち主は、もう誰にも売りたくない…助けてくれたジムに使ってほしいそうです","baibua_dad_smile"),
   epC("north","flustered","父も母も、シリチャイジムがチェンマイの山側に支部を開いてくれたらって…場所は、私がご案内します"),
-  epN("シリチャイジムの北部支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · メーリムの山すその土地は特別価格")]};
+  epN("シリチャイジムの北部支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · メーリムの山すその土地は特別価格","open")]};
 
 /* ================= ภาคอีสาน · ทับทิม · สายเลือดมวยโคราช ================= */
 /* her brother Nil signed with the Naka League; the secret (he did it to pay for their father's back) comes out in Ubon.
@@ -337,7 +340,7 @@ EPIC.isan={title:"コラートムエタイの血筋",cid:"tabtim",land:2,inviteB
   epNpc("ニン兄ちゃん","俺は送ってきただけだ。礼を言いに来たんじゃない","nil"),
   epC("isan","happy","兄ちゃん、送るためだけに四百キロも運転してきたんだよ。あはは"),
   epN("その夜、三人はシリチャイジムの真ん中で、茶トラ猫のロケット花火に火をつけた。ロケットは少しも傾かずに、まっすぐ空へ昇っていった"),
-  epN("シリチャイジムのイサーン支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · ピマーイの古い練習場は特別価格")],
+  epN("シリチャイジムのイサーン支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · ピマーイの古い練習場は特別価格","open")],
  /* the special round: the three siblings light the orange-cat rocket together (RG_RKT with its own title and target) */
  inviteAfter:(G,done)=>{if(typeof RG_RKT==="undefined"){done();return;}
    playScene([epC("isan","happy","マネージャーさん、もう一回狙いをつけて！今度は三人いっしょに火をつけるよ。うちで上げた中で、いちばん高いやつにするんだ！")],()=>RG_RKT.open(best=>{const ok=best>=280;if(typeof rgMeet==="function")rgMeet(G,"tabtim",ok?3:1);G.rep=(G.rep||0)+(ok?1:0);save();
@@ -447,7 +450,7 @@ EPIC.south={title:"アンダマンの白熊",cid:"chaba",land:2,inviteBg:"pier_s
   epNpc("チャバーの父","ラワイの漁師たちが話し合ったんだ。修理場の隣の古い桟橋は誰も使ってない。ムエタイジムに来てほしいって。「ここが安全になったのは、ムエタイジムのおかげだ」とさ","chaba_dad_soft"),
   epC("south","happy","…海辺のシリチャイジム。見てみたい"),
   epN("次に嵐が来た夜、チャバーはぐっすり眠っていた"),
-  epN("シリチャイジムの南部支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · ラワイの漁師の桟橋は特別価格")]};
+  epN("シリチャイジムの南部支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · ラワイの漁師の桟橋は特別価格","open")]};
 
 /* ================= ภาคกลาง · อลิเซีย · เจ้าหญิงที่เลือกเอง ================= */
 /* the villain is the sasaeng leader (back on new accounts after the ban). Sportygal (Alicia, Mabelle, Minnie) is their own group —
@@ -551,6 +554,6 @@ EPIC.central={title:"自分で選んだ姫",cid:"alicia",land:0,inviteBg:"sunflo
   epNpc("ミニー","子どもたちが、住所をさらされる心配をしないで習いに来られる場所","minnie_smirk"),
   epC("central","flustered","シリチャイジムの中部支部…ロッブリーの町にあったらうれしいです。プラーンの近く、私を助けてくれた猿の近くに"),
   epNpc("アリシアの母","うちの家族の土地が、ロッブリーの町に一つ空いてるの。お母さんが、娘に出せる値段で使わせてあげる","alicia_mom_soft"),
-  epN("シリチャイジムの中部支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · ロッブリーの町の土地は特別価格")]};
+  epN("シリチャイジムの中部支部を開けるようになった · 土地は ジム ▸ 支部 で見に行ける · ロッブリーの町の土地は特別価格","open")]};
 
 if(typeof module!=="undefined")module.exports={EPIC,epOpen,epDueAt};
