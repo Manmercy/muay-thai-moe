@@ -105,10 +105,10 @@ const STORY_ARCS=[
    {k:"f",g:"南部",bg:"phuket_beach",t:"南部チャンピオン · チャバー",w:2,ev:"@cup:south",done:G=>saArcRg(G,"south"),hint:"4本のベルトがそろうと挑戦状が届く",go:"fights"},
    {k:"h",opt:1,side:1,g:"南部",bg:"phuket_beach",t:"アンダマンの白熊",done:G=>saEpN(G,"south").fin,prog:G=>{const E=saEpN(G,"south");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"south");return E.n/E.all;},hint:"チャバーの話は、彼女が助けを求めに来た旅のあとに始まる。話が待っている県には、旅の画面に 📜 がつく",go:"fights"},
    {k:"h",opt:1,side:1,g:"女の拳の道",t:"いちばん上のロープ",bg:"temple_dusk",done:G=>saWayN(G)>=8,prog:G=>`${saWayN(G)}/8`,frac:G=>saWayN(G)/8,hint:"女性とリングの物語。旅の途中とジムで自然に進み、最終話はナーカーリーグの夜のあとに来る"},
+   {k:"h",opt:1,side:1,g:"王者のジム入り",t:"四人の王者がジムへ",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"彼女のカップを獲り、彼女の物語を終え、十分親しくなると、自分からジム入りを頼みに来る"},
    {k:"s",g:"ナーガリーグ",t:"ナーガリーグからの黒い手紙",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"四地方のチャンピオンを全員倒すと解放"},
    {k:"f",g:"ナーガリーグ",t:"地下の5対5 · ラダと対決",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"5人のチームを用意し、5つのうち3つ勝つ",go:"fights"},
    {k:"s",g:"ナーガリーグ",t:"四地方王者の授与式",bg:"hall",done:G=>!!(G.region&&(G.region.award||rgAwOld(G))),hint:"ナーカーリーグに勝つと、四地方ムエタイ協会がジムを訪ねてくる"},
-   {k:"h",opt:1,side:1,g:"ナーカーリーグのあと",t:"四人の王者がジムへ",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"ナーカーリーグの夜のあと、各地方の王者が一人ずつジム入りを頼みに来る"},
    {k:"h",opt:1,side:1,g:"ナーカーリーグのあと",t:"シリチャイ四地方の支部",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"どの地方の王者の話でも終えれば、その地方の支部を ジム ▸ 支部 で開ける",go:"camp"}],
   next:"国際の舞台が待っている… 近日公開"},
  {n:5,title:"国際編",sub:"エンドゲーム · 近日公開",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */

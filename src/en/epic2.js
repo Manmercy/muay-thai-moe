@@ -99,7 +99,7 @@ const EP_WAYS={
   {t:"Ask the whole village to stand around the ring",fx:{amor:.06,bmor:.06},then:[epN("The villagers pack in around the dirt ring with brooms and salt pots. The leather jackets look at each other.")]},
   {t:"Take the deeds to the district office first, then come back",fx:{skip:1,cost:5000},then:[epN("The land office confirms the deed number is fake. One of the men with files hears and drives off; only the guard who won't back down remains.")]}],
  n3:[{t:"Walk up the main path, past the guards one by one",fx:{amor:.04}},
-  {t:"Have Nam Phueng lead you up the shortcut behind the orchard",fx:{skip:1,cond:"slope"},then:[epN("The shortcut is so steep you grab durian roots. You come out right where the last guard is waiting on the hillside.")]},
+  {t:"Have Monthong lead you up the shortcut behind the orchard",fx:{skip:1,cond:"slope"},then:[epN("The shortcut is so steep you grab durian roots. You come out right where the last guard is waiting on the hillside.")]},
   {t:"Stop at Kru Tha Sao's shrine with Kati before climbing the hill",need:"kati",fx:{amor:.12},then:[{n:"kati",l:"casual",f:"happy",t:"Kru Tha Sao, please lend me some strength. Today I'm not fighting for myself."}]}],
  n4:[{t:"Smash through the front door",fx:{amor:.05},then:[epN("The steel door crashes down; every guard runs out at once.")]},
   {t:"Cut the warehouse power and go in the back",fx:{skip:1},then:[epN("The whole factory goes dark. The first guard runs to the fuse box; the back way is clear… but inside the warehouse you can only see shadows.")]},

@@ -105,10 +105,10 @@ const STORY_ARCS=[
    {k:"f",g:"南部",bg:"phuket_beach",t:"南部冠军 · 查芭",w:2,ev:"@cup:south",done:G=>saArcRg(G,"south"),hint:"集满4条腰带后会收到挑战书",go:"fights"},
    {k:"h",opt:1,side:1,g:"南部",bg:"phuket_beach",t:"安达曼的白熊",done:G=>saEpN(G,"south").fin,prog:G=>{const E=saEpN(G,"south");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"south");return E.n/E.all;},hint:"查芭的故事，会在她来求助的那趟旅程之后开启。有故事等着的府，旅行画面会出现 📜 标记",go:"fights"},
    {k:"h",opt:1,side:1,g:"女子拳之道",t:"最上面的围绳",bg:"temple_dusk",done:G=>saWayN(G)>=8,prog:G=>`${saWayN(G)}/8`,frac:G=>saWayN(G)/8,hint:"女性与拳台的故事，会在旅程中和拳馆里自己推进，最后一章在那伽联赛之夜后到来"},
+   {k:"h",opt:1,side:1,g:"冠军入馆",t:"四位冠军搬进拳馆",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"拿下她的奖杯、完成她的故事、关系够亲近，她就会自己来请求入馆"},
    {k:"s",g:"那伽联赛",t:"来自那伽联赛的黑色信件",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"击败四地区全部冠军后解锁"},
    {k:"f",g:"那伽联赛",t:"地下5对5 · 和拉达对决",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"准备5人的队伍，5场赢3场",go:"fights"},
    {k:"s",g:"那伽联赛",t:"四地区冠军授奖典礼",bg:"hall",done:G=>!!(G.region&&(G.region.award||rgAwOld(G))),hint:"打败纳迦联赛后，四地区泰拳协会会来拳馆"},
-   {k:"h",opt:1,side:1,g:"那伽联赛之后",t:"四位冠军搬进拳馆",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"那伽联赛之夜后，各地区的冠军会一个一个来请求入馆"},
    {k:"h",opt:1,side:1,g:"那伽联赛之后",t:"诗里猜四地区分馆",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"完成哪个地区冠军的故事，就能在 拳馆 ▸ 分馆 开设那个地区的分馆",go:"camp"}],
   next:"国际的舞台在等着……即将开放"},
  {n:5,title:"国际篇",sub:"终局 · 即将开放",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */

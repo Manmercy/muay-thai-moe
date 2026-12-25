@@ -105,10 +105,10 @@ const STORY_ARCS=[
    {k:"f",g:"ภาคใต้",bg:"phuket_beach",t:"แชมป์ภาคใต้ · ชบา",w:2,ev:"@cup:south",done:G=>saArcRg(G,"south"),hint:"ครบสี่เข็มขัดแล้วจดหมายท้าชิงจะมา",go:"fights"},
    {k:"h",opt:1,side:1,g:"ภาคใต้",bg:"phuket_beach",t:"หมีขาวแห่งอันดามัน",done:G=>saEpN(G,"south").fin,prog:G=>{const E=saEpN(G,"south");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"south");return E.n/E.all;},hint:"เรื่องของชบาเปิดหลังทริปที่เธอมาขอให้ช่วย จังหวัดที่มีเรื่องรอจะมีป้าย 📜 ในหน้าเดินทาง",go:"fights"},
    {k:"h",opt:1,side:1,g:"วิถีหมัดหญิง",t:"เชือกเส้นบน",bg:"temple_dusk",done:G=>saWayN(G)>=8,prog:G=>`${saWayN(G)}/8`,frac:G=>saWayN(G)/8,hint:"เรื่องของผู้หญิงกับเวทีมวย เดินไปเองระหว่างทริปและที่ค่าย ตอนสุดท้ายมาหลังคืนนาคาลีก"},
+   {k:"h",opt:1,side:1,g:"แชมป์เข้าค่าย",t:"สี่แชมป์ย้ายเข้าค่าย",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"ได้ถ้วยของเธอ จบเรื่องของเธอ และสนิทกันพอ เธอจะมาขอเข้าค่ายเอง"},
    {k:"s",g:"นาคาลีก",t:"จดหมายดำจากนาคาลีก",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"เปิดเมื่อเก็บแชมป์ครบสี่ภาค"},
    {k:"f",g:"นาคาลีก",t:"ไฟต์ใต้ดิน 5 ต่อ 5 · เผชิญหน้าลดา",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"เตรียมทีม 5 คน ชนะ 3 ใน 5",go:"fights"},
    {k:"s",g:"นาคาลีก",t:"พิธีรับตำแหน่งเจ้าสี่ภาค",bg:"hall",done:G=>!!(G.region&&(G.region.award||rgAwOld(G))),hint:"สมาคมมวยไทยสี่ภาคจะมาหาที่ค่าย หลังชนะนาคาลีก"},
-   {k:"h",opt:1,side:1,g:"หลังนาคาลีก",t:"สี่แชมป์ย้ายเข้าค่าย",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"หลังคืนนาคาลีก แชมป์แต่ละภาคจะมาขอเข้าค่ายทีละคน"},
    {k:"h",opt:1,side:1,g:"หลังนาคาลีก",t:"สาขาศิริชัยสี่ภาค",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"จบเรื่องของแชมป์ภาคไหน เปิดสาขาภาคนั้นได้ที่ ค่าย ▸ สาขา",go:"camp"}],
   next:"เวทีนานาชาติรออยู่… เร็ว ๆ นี้"},
  {n:5,title:"นานาชาติ",sub:"Endgame · เร็ว ๆ นี้",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
