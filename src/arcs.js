@@ -22,7 +22,8 @@ const saArcPloyW=G=>typeof ployBeaten==="function"?ployBeaten(G):!!(((G.h2h||{})
 const saArcLB=G=>{const L=Object.values(G.F||{}).filter(f=>f&&f.camp==="player"&&f.canon);return {n:L.filter(f=>(f.cap||20)>=25).length,all:Math.max(1,L.length)};};
 /* Arc 1 is won (Man 16 Dec): beat Ploy and be province champion. Old saves already past it (Fah and Ploy at camp, or a later arc begun) count as won. */
 const saArcProvT=G=>(G.honors||[]).some(h=>h.kind==="province"); /* G.titles logs every season's champions, ours or not */
-const saArc1Won=G=>!G||!G.F||(saArcPloyW(G)&&saArcProvT(G))||(saArcIn(G,"fah")&&saArcIn(G,"ploy"))||saArcTg(G).tgAbs!=null||!!G.vec||!!G.region;
+/* v1.91.556 (Man 26 Dec): from year 2 beating Ploy is enough, in her duel or anywhere else — no more waiting for the next provincial final */
+const saArc1Won=G=>!G||!G.F||(saArcPloyW(G)&&(saArcProvT(G)||(G.season||1)>=2))||(saArcIn(G,"fah")&&saArcIn(G,"ploy"))||saArcTg(G).tgAbs!=null||!!G.vec||!!G.region;
 /* Arc 2 is won (Man 16 Dec): beat Golden Tiger in the showdown and Baiyok has walked out of their camp. Old saves already in Arc 3+ count as won. */
 const saArc2Won=G=>!G||!G.F||(saArcTg(G).tgEnd==="won"&&typeof byFree==="function"&&byFree(G))||!!G.vec||!!G.region;
 const saArcTgN=G=>{const F=saArcTg(G);return F.tgEnd?4:Math.min(4,(F.tgW||0)+(F.tgL||0));};
@@ -122,14 +123,14 @@ function saArcDone(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.done(G))
 function saCurArc(G){let c=1;for(const A of STORY_ARCS)if(!A.soon&&A.open(G))c=A.n;return c;}
 /* each step's state: done (own test, or the whole arc is over, or a later story beat already happened), and how far along it is (0–1) */
 function saArcSt(G,n){const A=STORY_ARCS[n-1];if(!A||!A.nodes||A.soon)return [];const over=A.done(G),open=A.open(G);
-  const st=A.nodes.map(x=>{let d=false,f=0;try{d=(over&&!x.side)||(open&&!!x.done(G));if(!d&&open&&x.frac)f=clamp(+x.frac(G)||0,0,.99);}catch(e){}return {x,d,f};});
+  const st=A.nodes.map(x=>{let d=false,f=0;try{d=(over&&!x.side&&!x.own)||(open&&!!x.done(G));if(!d&&open&&x.frac)f=clamp(+x.frac(G)||0,0,.99);}catch(e){}return {x,d,f};});
   for(let i=st.length-1,later=false;i>=0;i--){if(st[i].x.side)continue;if(st[i].d&&st[i].x.k!=="h")later=true;else if(later&&st[i].x.k==="s"){st[i].d=true;}}return st;}
 /* the pin: the first unfinished main step after the furthest finished one (an older step left open — Ploy still hurt — no longer holds it back) */
 function saArcPinI(st){let last=-1;st.forEach((o,i)=>{if(o.d&&!o.x.opt)last=i;});let i=st.findIndex((o,j)=>j>last&&!o.d&&!o.x.opt);if(i<0)i=st.findIndex(o=>!o.d&&!o.x.opt);return i;}
 function saArcNext(G,n){const st=saArcSt(G,n),i=saArcPinI(st);return i>=0?st[i].x:null;}
 function saArcProg(G,n){const st=saArcSt(G,n);if(!st.length)return 0;let w=0,g=0;for(const o of st){if(o.x.side)continue;const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}return w?g/w:0;}
 /* the whole story so far: every released arc, weighted by its steps */
-function saStoryProg(G){let w=0,g=0;for(const A of STORY_ARCS){if(A.soon||!A.nodes)continue;const st=saArcSt(G,A.n);for(const o of st){if(o.x.side)continue;const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}}return w?g/w:0;}
+function saStoryProg(G){let w=0,g=0;for(const A of STORY_ARCS){if(A.soon||!A.nodes)continue;const st=saArcSt(G,A.n);for(const o of st){if(o.x.side||(o.x.own&&!o.d&&A.done(G)))continue;const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}}return w?g/w:0;}
 const ARC_ICON={s:"📘",f:"🥊",h:"🏠"};
 /* ---- ages follow the arc: Arc 1 as written, a year older each arc after (birthdays still happen, the number holds) ---- */
 const ARC_AGE_ADD=[0,0,1,2,3,3,3];
@@ -154,7 +155,7 @@ if(typeof gainXP==="function"){const ox=gainXP;window.gainXP=gainXP=function(G,f
 /* ---- the arc cards: full screen when an arc opens, a recap + teaser when one ends ---- */
 function saArcCardHTML(m){const A=STORY_ARCS[m.n-1];if(!A)return "";const ended=!!m.end,N=STORY_ARCS[m.n];
   const art=(A.art||[]).map((k,i,L)=>`<img class="arcart a${L.length}-${i}" src="${ASSET}${k}.webp" alt="" onerror="this.remove()">`).join("");
-  const steps=ended&&A.nodes?`<ul class="arcrecap">${A.nodes.map(x=>`<li>${ARC_ICON[x.k]} ${esc(x.t)}</li>`).join("")}</ul>`:"";
+  const steps=ended&&A.nodes?`<ul class="arcrecap">${A.nodes.filter(x=>{try{return !x.own||x.done(G);}catch(e){return true;}}).map(x=>`<li>${ARC_ICON[x.k]} ${esc(x.t)}</li>`).join("")}</ul>`:"";
   return `<div class="arccard${ended?" end":""}" style="--arc:${A.col}"><div class="arcbg" style="background-image:url(${ASSET}${A.bg||"bg_camp"}.webp)"></div>${art}
     <div class="arctxt"><span class="arcno">ARC ${A.n}${ended?" · จบบท":""}</span><h2>${esc(A.title)}</h2><p>${esc(ended?"ผ่านมาได้ทั้งหมดนี้":A.sub)}</p>${steps}
     ${ended&&N?(saFreeMode(G)?`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">ARC ${N.n} ${esc(N.title)} · เร็ว ๆ นี้</span><p class="arcfree">ตอนนี้เป็น<b>โหมดอิสระ</b> เล่นต่อได้ไม่จำกัด ฝึก ชก ไต่บันไดสังเวียน และเก็บความสัมพันธ์ จนกว่า Arc ใหม่จะมา</p>`:`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">ต่อไป · ARC ${N.n} ${esc(N.title)}</span>`):""}

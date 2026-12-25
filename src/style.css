@@ -5579,6 +5579,7 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .vswhy{margin:6px 0 0;font-size:14.5px;color:#f3cfa6;text-align:center}
 .intel.locked{display:grid;gap:5px}.intel.locked>b{color:var(--gold)}.intel .ilk{display:flex;justify-content:space-between;gap:8px;padding:3px 8px;background:rgba(0,0,0,.25);font-size:15px}.intel .ilk i{font-style:normal;color:var(--muted);letter-spacing:2px}
 .letter .dmprize{color:#6b5640}.letter .dmprize b{color:#8a1e2e}.letter .dmask small{color:#6b5640}
+.letter .pdnote{margin:8px 0 0;font-size:14px;color:#6b5640}.letter .pdnote b{color:#8a1e2e}
 .letter .dmpick,.letter .pspo,.letter .pspsad{color:#f3ead8;background:#241d3c}.letter .dmpick b,.letter .pspo b,.letter .pspsad span{color:#fff}.letter .pspo .btn.gold{color:#2a1b02}.letter .dmpick:disabled{opacity:.6}
 .fcinfo{min-height:28px;padding:0 9px;top:5px}.fc.bookcard .bk-info .t{min-height:30px;line-height:30px}
 .intel.locked{grid-template-columns:minmax(0,1fr)!important}.intel.locked .btn{justify-self:stretch;min-height:46px;font-size:16px;white-space:nowrap}

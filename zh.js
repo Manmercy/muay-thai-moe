@@ -1004,7 +1004,7 @@ function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isa
 敬祝 商祺
 那伽能量饮料会长 格立`});}
 /* weekly: send the invitation once the camp qualifies, tidy finished trips */
-function regionWeek(G){if(typeof cupWeekly==="function")cupWeekly(G);if(typeof vecWeekly==="function")vecWeekly(G);/* v1.91.254: Arc 3 starts eight weeks after the Golden Tiger */if(!regionOn())return;if(!G.region){if(regionReady(G))regionStart(G);return;}
+function regionWeek(G){if(typeof cupWeekly==="function")cupWeekly(G);if(typeof vecWeekly==="function")vecWeekly(G);if(typeof pdWeekly==="function")pdWeekly(G);/* v1.91.254: Arc 3 starts eight weeks after the Golden Tiger */if(!regionOn())return;if(!G.region){if(regionReady(G))regionStart(G);return;}
   if(typeof REGION!=="undefined"&&REGION.weekly)REGION.weekly(G);}
 /* a regional bout just ended: queue it for region.js (it may still be loading) */
 function regionAfterFight(G,b,ret,F){if(!G.region)return;G.region.pend=G.region.pend||[];G.region.lastRes={bid:b.id,res:ret?ret.res:null}; /* v1.91.93: the local-ring knockout reads the result straight after the bout */const rt=(F&&F.result&&F.result.type)||"";G.region.pend.push({bid:b.id,a:b.a,b:b.b,region:b.region,res:ret?ret.res:null,kdA:F&&F.A?F.A.kd||0:0,stop:!!rt&&!!F.result&&F.result.win!=="D"&&!F.result.score&&!F.result.street/* v1.91.543: read from the result, not from its Thai wording */});
@@ -1590,7 +1590,7 @@ function applyResult(G,F,booking){
   const RX=booking.region,rgK=RX&&!RX.side&&!booking.nltest?(RX.nlfinal==="ladda"?48:RX.nlfinal||RX.series!=null||RX.nlleg?36:RX.local?16:24):0;
   try{const pw=r.win==="A"?fa:r.win==="B"?fb:null;if(pw&&pw.camp==="player"&&!RX&&!booking.beast&&!booking.nltest)vnMine(G,pw,pw===fa?fb:fa,r.type);clBeat(G,pw,pw===fa?fb:fa);}catch(e){}
   try{const pw=r.win==="A"?fa:r.win==="B"?fb:null;if(pw&&!(TIER[booking.tier]||{}).off)grudgeMark(G,pw,pw===fa?fb:fa,booking);if(pw&&pw.camp!=="player"&&G.grudge&&G.grudge[pw.id])G.grudge[pw.id].done=1;else if(pw&&pw.camp==="player"){const lo=pw===fa?fb:fa;if(G.grudge&&G.grudge[lo.id]&&booking.rm)G.grudge[lo.id].due=gameWeek(G)+GRUDGE_WK+4;}}catch(e){} /* v1.91.450 */
-  if((!tier.off||rgK)&&!booking.beast&&!booking.nltest){if(!G.tierStart||G.tierStart.season!==(G.season||1))snapTiers(G);rateBout(G,fa,fb,r.win==="D"?"D":r.win==="A"?"W":"L",booking.tier,rgK);}
+  if((!tier.off||rgK)&&!booking.beast&&!booking.nltest&&!(booking.pd&&r.win!=="A")){if(!G.tierStart||G.tierStart.season!==(G.season||1))snapTiers(G);rateBout(G,fa,fb,r.win==="D"?"D":r.win==="A"?"W":"L",booking.tier,rgK);}
   let ret=null;
   for(const [me,op,side] of [[fa,fb,"A"],[fb,fa,"B"]]){
     const res=r.win==="D"?"D":r.win===side?"W":"L";
@@ -1608,6 +1608,7 @@ function applyResult(G,F,booking){
     if(r.towel&&side==="A"){if(s.hp<20&&!off)me.injury=Math.max(me.injury,1);me.morale=clamp(me.morale-8,0,100);} /* v1.88: the towel spares her — at most a week off, but it stings */
     else if(s.hp<40&&!off&&mulberry32(F.seed+(side==="A"?1:2))()<(G.diff==="easy"&&me.camp==="player"?.25:.45)*(typeof careInjMul==="function"?careInjMul(me):1))me.injury=Math.max(me.injury,(G.diff==="easy"&&me.camp==="player"?1:2)+(s.hp<15?2:0)); /* v1.91.224 (Man): easy mode is the cosy one — fewer and shorter injuries for our fighters */
     if(res==="L"&&/KO|TKO/.test(r.type)&&!booking.pro&&!booking.ev)me.injury=Math.max(me.injury,booking.dm?1:G.diff==="easy"&&me.camp==="player"?2:3); // v1.37.1: a Death Match KO costs one week, not three
+    if(booking.pd)me.injury=Math.min(me.injury,1); /* v1.91.556 Ploy's duel: a week off at most, for both */
     const pmods=passiveMods(me);if(traitOf(me)==="tt_laugh"&&res==="L"){pmods.moraleLoss+=1;for(const o of roster(G))if(o.id!==me.id)o.morale=clamp(o.morale+3,0,100);}if(isLov(G,me.id)&&lovSolo(G))pmods.moraleLoss+=.3;if(typeof friendPerk==="function"){const fp=friendPerk(me);pmods.lossXp+=fp.lossXp;pmods.moraleLoss+=fp.moraleLoss;}if(me.camp==="player"&&me.trust>=60)pmods.moraleLoss+=.25;if(typeof careOn==="function"&&careOn(me,"team"))pmods.moraleLoss+=.9;me.morale=clamp(me.morale+(res==="W"?10:res==="L"?-10*(1-Math.min(.9,pmods.moraleLoss)):2),0,100);
     // v1.21: beating someone stronger is worth more (ranking point, fame, EXP) — a reason to take the hard offers
     const gapR=effGap(G,me,op),upset=res==="W"&&gapR>.4;
@@ -1623,6 +1624,7 @@ function applyResult(G,F,booking){
         if(res==="W"){op.surge=(op.surge||0)+7;op.potential=Math.min(20,op.potential+.5);G.flags[`beat_${op.id}`]=(G.flags[`beat_${op.id}`]||0)+1;G.flags[`surgeWk_${op.id}`]=G.week;G.flags[`beatS_${op.id}`]=G.season||1;if(op.id==="ploy")op.aura=ployAura(G.week,G);}}
       /* v1.83.1: a win over a much weaker opponent teaches less, a close or tougher fight teaches more */const xpm=clamp(1+gapR*.3,.5,1.45);
       gainXP(G,me,Math.round((res==="W"?45*xpm:res==="D"?35*clamp(xpm,.75,1.2):30)*(1+pmods.fightXp+(res==="L"?pmods.lossXp:0))*(booking.tier==="district"?1.3:booking.tier==="semi"?1.6:booking.tier==="final"?2:1)));
+      if(booking.pd&&typeof pdRecord==="function")pdRecord(G,booking,res);/* v1.91.556 Ploy's duel */
       if(booking.tg&&typeof tgRecord==="function")tgRecord(G,booking,res);/* v1.91.230 Golden Tiger arc */
       if(booking.vc&&typeof vecRecord==="function")vecRecord(G,booking,res);/* v1.91.249 Vector arc */
       if(booking.cup&&typeof cupRecord==="function")cupRecord(G,booking,res);/* v1.91.256 District Cup */
@@ -1759,6 +1761,7 @@ function weekTrain(G){
   oppHistTick(G); /* v1.91.80 */
   for(const f of Object.values(G.F)){if(f.camp==="player")continue;
     if(f.injury>0){f.injury--;}f.fatigue=clamp(f.fatigue-8,0,100);
+    if(f.id==="ploy"&&typeof pdHold==="function"&&pdHold(G)){f.surge=0;f.morale+=(60-f.morale)*.1;continue;} /* v1.91.556 (Man): from year 2 she waits for the camp that has not beaten her */
     // v1.23: the two stars coast until someone beats them — a loss lights a fire (surge) that carries them to the final
     const sg=f.surge>0?(f.surge--,f.id==="ploy"?.16:.13):0;
     npcGrow(f,rng,(f.canon&&f.camp==="rival"?dif(G).rival:1)*(f.id==="ploy"?(G.week>40?.07:G.week>30?.022:.012)+sg:f.id==="fah"?(G.week>40?.07:G.week>30?.03:G.week>10&&G.week<=24?.042:.026)+sg:f.camp==="rival"?.035:NPC_RATE(G.week)));f.morale+=(60-f.morale)*.1;
@@ -2187,7 +2190,7 @@ const divBest=(G,div,year)=>{const mine=roster(G).filter(f=>f.div===div),fl=year
 /* mid-year (week 24) and late-year (week 40) re-check — rivals only climb, never drop; they get a smaller step than the off-season */
 function rivalCatchUp(G,only){const year=G.season||1;if(year<2&&!only)return [];const d=G.diff||"normal",moved=[];
   for(const div of ["A","B"]){const {best,bestLab}=divBest(G,div,year);
-    for(const f of Object.values(G.F)){if(f.div!==div||f.camp!=="rival"||(only&&f.id!==only))continue;
+    for(const f of Object.values(G.F)){if(f.div!==div||f.camp!=="rival"||(only&&f.id!==only)||(f.id==="ploy"&&typeof pdHold==="function"&&pdHold(G)))continue;
       const R=storyRivalTarget(G,f,best,bestLab,year,d),T=rivalT(f,Math.min(f.lab?21.5:25,Math.max(R.floor,(f.lab?bestLab:best)+R.gap))),b0=ovr(f.a)+(f.vet||0);
       liftOpponent(f,T,only?R.max:Math.max(1.2,R.max*.5));if(ovr(f.a)+(f.vet||0)-b0>.3)moved.push(f.name);}}
   return moved;}
@@ -2195,7 +2198,7 @@ function lateSeasonOpposition(G){arcSync(G);const year=G.season||1;ensureStageNP
   if(G.flags.oppositionSeason===year&&!created)return;
   const d=G.diff||"normal",rng=mulberry32(((G.seed||1)*31+year*7919)>>>0),back=[];
   for(const div of ["A","B"]){const mine=roster(G).filter(f=>f.div===div);const best=Math.max(year>=4?12+(year-4)*.6:10.5+(year-2)*.6,...mine.map(f=>effOvr(G,f))),bestLab=Math.max(year>=4?12+(year-4)*.6:10.5+(year-2)*.6,...mine.map(f=>ovr(f.a)+edgeOf(G,f)*.5));/* story bosses only take half the edge — their fights were tuned by hand */
-    for(const f of Object.values(G.F)){if(f.div!==div||f.camp==="player"||f.camp==="free"||f.camp==="quest")continue;
+    for(const f of Object.values(G.F)){if(f.div!==div||f.camp==="player"||f.camp==="free"||f.camp==="quest"||(f.id==="ploy"&&year>2&&typeof pdHold==="function"&&pdHold(G)))continue;
       const lab=!!f.lab,rival=f.camp==="rival",boss=f.id==="pailin";let gap,max,floor,comeback=false;
       if(lab||rival){const R=storyRivalTarget(G,f,best,bestLab,year,d);gap=R.gap;max=R.max;floor=R.floor;}
       else{ // v1.83.1: the field is uneven — most sit a step below our best, a few catch up or overtake us
@@ -9584,7 +9587,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.555";
+const VERSION="1.91.556";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12951,7 +12954,7 @@ function fightEnd(){const U=UI.fight;if(U.brawl){brawlEnd();return;}U.stage="don
   if(r.win!=="D"&&!TIER[U.b.tier].off&&!U.b.ev&&(RB?(RB.dest&&!RB.local&&!RB.lr&&!RB.series&&r.win==="A"&&cool&&Math.random()<.34):(U.b.tier==="semi"||U.b.tier==="final"||op.canon&&cool)))G.lastBig={a:me.id,b:op.id,win:r.win,wk:G.week,absWeek:gameWeek(G),shown:false};}
   if(r.win==="B"&&!U.b.ev){const F=U.F,st=s=>({landed:s.landed,thrown:s.thrown,wl:{...s.wl},sta:Math.round(s.sta),kd:s.kd,legs:Math.round(s.legs)});
     G.losses=(G.losses||[]).concat([{wk:G.week,absWeek:gameWeek(G),a:me.id,b:U.b.b,type:r.type,round:r.round,cards:F.cards.map(c=>[...c]),A:st(F.A),B:st(F.B),sc:scouted(U.b.b),od:Math.round(ovr(G.F[U.b.b].a)-ovr(me.a)),plan:U.plan||"balanced",tg:(F.A.tac&&F.A.tac.target)||"",care:U.careOK||0,why:lossWhy(F),x:lossSnap(F),tape:tapeMake(U)}]).slice(-6);G.losses.slice(0,-2).forEach(l=>{delete l.tape;});}
-  U.afterScene=r.towel?towelScene(me):((typeof tigerResultScene==="function"&&tigerResultScene(G,U.b,r.win))||(typeof vecResultScene==="function"&&vecResultScene(G,U.b,r.win))||prodigyResultScene(G,U.b,r.win)||vectorResultScene(G,U.b,r.win));
+  U.afterScene=r.towel?towelScene(me):((typeof tigerResultScene==="function"&&tigerResultScene(G,U.b,r.win))||(typeof vecResultScene==="function"&&vecResultScene(G,U.b,r.win))||(typeof pdResultScene==="function"&&pdResultScene(G,U.b,r.win))||prodigyResultScene(G,U.b,r.win)||vectorResultScene(G,U.b,r.win));
   save();render();}
 
 // ---------- actions ----------
@@ -13263,7 +13266,7 @@ const ACT={
     G.log.push(`${G.F[U.b.a].name} 因伤退赛`);const done=U.done;UI.fight=null;render();done();},
   fbrawl:d=>brawlPick(+d.v),fthink:()=>thinkNext(),
   fbrawldone:()=>{const U=UI.fight;if(!U||!U.brawl)return;const F=U.F,res={sc:U.brawl.sc,stopped:U.brawl.stopped,hpA:Math.round(F.A.hp),hpB:Math.round(F.B.hp)};const done=U.done;UI.fight=null;AU.startMusic("hub");render();if(done)done(res);},
-  fdone:()=>{const done=UI.fight.done,after=UI.fight.afterScene;UI.fight=null;render();playHonorQueue(()=>{if(after)playScene(after,done,{bg:"ring",look:"fight"});else done();});},
+  fdone:()=>{const done=UI.fight.done,after=UI.fight.afterScene;UI.fight=null;render();playHonorQueue(()=>{if(after)playScene(after,done,{bg:after.bg||"ring",look:"fight"});else done();});},
   gatefree:()=>{G.unlocked=true;try{localStorage.setItem(GATE.key,"1");}catch(e){}save();AU.sfx("level");render();},
   gatego:()=>{const v=((document.getElementById("gatecode")||{}).value||"").toUpperCase().replace(/\s+/g,"");let ok=false;try{ok=btoa(v)===GATE.code;}catch(e){}
     if(ok){G.unlocked=true;try{localStorage.setItem(GATE.key,"1");}catch(e){}UI.gateErr=false;save();AU.sfx("level");toast("解锁了！可以进入第2年");}else{UI.gateErr=true;AU.sfx("miss");}render();},
@@ -13873,7 +13876,7 @@ let MAILN=0;
 function addMail(G,m){if(typeof casualOn==="function"&&casualOn(G))return m;/* v1.91.418 (Man): no letters in Quick Mode */G.mail=G.mail||[];m.id="m"+G.week+"_"+(++MAILN)+"_"+Math.floor(Math.random()*1e4);m.wk=G.week;m.season=G.season||1;if(m.exp!=null)m.expAbs=gameWeek(G)+(m.exp-G.week);m.read=false;G.mail.unshift(m);for(let i=G.mail.length-1;G.mail.length>40&&i>=0;i--)if(!mailKeep(G.mail[i]))G.mail.splice(i,1);if(G.mail.length>60)G.mail=G.mail.slice(0,60);return m;}
 /* v1.91.165 (Man): a daily/weekly event letter whose fight can no longer be taken (played today, or the event window has closed) settles as done — no blinking frame, no red dot, no badge */
 function evSettle(m){if(m&&!m.done&&m.kind==="event"&&((m.ev==="tuy"&&typeof tuyReady==="function"&&!tuyReady(G))||(m.ev==="thief"&&typeof thiefReady==="function"&&!thiefReady(G))))m.done=true;return m;}
-const mailOpen=m=>(evSettle(m),!m.done)&&!m.expired&&(["take","pay","quiz","quest","camp"].includes(m.kind)||(m.kind==="spb"&&m.psp)||(m.kind==="dm"&&dmOfferOn(G))||(m.kind==="lg"&&leagueOn(G)&&!((G.spTut||{}).league&&ladMS(G).best))||(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow")));
+const mailOpen=m=>(evSettle(m),!m.done)&&!m.expired&&(["take","pay","quiz","quest","camp","pduel"].includes(m.kind)||(m.kind==="spb"&&m.psp)||(m.kind==="dm"&&dmOfferOn(G))||(m.kind==="lg"&&leagueOn(G)&&!((G.spTut||{}).league&&ladMS(G).best))||(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow")));
 /* v1.91.32: the player may delete letters — never an event invitation, and only once a letter no longer waits on an answer */
 function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&(m.ev==="loy"||m.ev==="xmas"))return "event";if(m.bk&&!m.done)return "event";if(m.lg)return "event";if(m.done||m.expired)return "";if(mailOpen(m))return "act";
   if(m.kind==="lotto"){try{const [s,i]=String(m.draw).split("_").map(Number),d=lottoSt(G).draws.find(x=>x.season===s&&x.i===i);return d&&d.res&&!d.done?"act":"";}catch(e){return "";}}
@@ -14133,6 +14136,7 @@ function letterHTML(m){m.read=true;let act="";
   if(m.kind==="dm"){if(!UI.dmSel)UI.dmSel=roster(G).filter(dmCanEnter).slice(0,1).map(f=>f.id);act=dmLetterAct(m);}
   if(m.kind==="lg")act=leagueOn(G)?`<button class="btn primary" data-act="ladopen" data-v="month">查看舞台 ▸</button>`:`<p class="meta center">已经过期了</p>`;
   if(m.kind==="event")act=evMailAct(m);
+  if(m.kind==="pduel")act=pdMailAct(m);
   if(m.kind==="camp")act=campMailAct(m);
   if((m.bk||m.lg)&&typeof REGION!=="undefined"&&REGION.letterAct)act=REGION.letterAct(m); /* v1.91.72: Krerk's black card is the way into the warehouse */
   if(m.kind==="loan")act=m.done?`<p class="meta center">${m.took?"已借款":"把名片扔进垃圾桶了"}</p>`:!loanOk(G)?`<p class="meta center">${loanTier(G)>=LOAN_TIERS?"已经借到第3级，还清之前不能再借":"资金危机已经解除，不需要靠这张名片了"}</p>`:`<button class="btn" data-act="mloanno" data-v="${m.id}">扔掉名片</button><button class="btn red" data-act="mloan" data-v="${m.id}">查看借款 ${fmt(loanAmt(G))}</button>`;
@@ -14140,7 +14144,7 @@ function letterHTML(m){m.read=true;let act="";
   if(m.kind==="quest")act=m.done?`<p class="meta center">${m.declined?"已拒绝":"已派选手前往"}</p>`:m.expired?`<p class="meta center">已经过期了</p>`:`<button class="btn" data-act="mdecl" data-v="${m.id}">不去</button><button class="btn primary" data-act="macc" data-v="${m.id}">接受 · 选择选手</button>`;
   const opp=m.qk?QK[m.qk]:m.npc?G.F[m.npc]:null;
   const kp=mailKeep(m);const del=kp?`<small class="mlock">🔒 ${kp==="event"?"活动信件不能删除":"这封信的事处理完后就可以删除"}</small>`:`<button class="btn sm ghost" data-act="mdel" data-v="${m.id}">🗑 删除</button>${UI.mdelAsk===m.id?mdelPop("要删除这封信吗？","",`<button class="btn primary" data-act="mdelok" data-v="${m.id}">删除</button>`):""}`;
-  return `<div class="letter px ${(t=>t?"tl-"+t:"")(mailTone(m))}"><div class="lhead"><small>寄件人</small><b>${esc(m.from)}</b><small>第${m.wk}周 </small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>${m.kind==="dm"?dmLetterPick(m):""}
+  return `<div class="letter px ${(t=>t?"tl-"+t:"")(mailTone(m))}"><div class="lhead"><small>寄件人</small><b>${esc(m.from)}</b><small>第${m.wk}周 </small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>${m.kind==="dm"?dmLetterPick(m):m.kind==="pduel"?pdPickHTML(m):""}
    ${m.kind==="take"||m.kind==="pay"?`<p class="lamt ${m.kind}">${m.kind==="take"?"+":"−"}${fmt(m.amt)}</p>`:""}
    ${opp&&m.kind==="quest"?`<div class="qopp">${m.qk?`<canvas width="96" height="96" data-qsprite="${QK[m.qk].sprite}"></canvas>`:faceImg(opp)}<span><b>${esc(opp.name)}</b><small>${m.q==="belt"?`五回合 · 对手战力 ${ovr(opp.a).toFixed(1)}`:m.q==="challenge"?"表演赛，不计入战绩":"马上开打 · 不计入战绩和排名 · 选手疲劳会增加"}${m.pay?` · 工钱 ${fmt(m.pay)}`:m.q==="gang"?" · 谢礼会寄到信箱":""}</small></span></div>`:""}</div>
    <div class="mfoot lact">${act}</div><div class="mdelrow">${del}</div>`;}
@@ -24951,7 +24955,8 @@ const saArcPloyW=G=>typeof ployBeaten==="function"?ployBeaten(G):!!(((G.h2h||{})
 const saArcLB=G=>{const L=Object.values(G.F||{}).filter(f=>f&&f.camp==="player"&&f.canon);return {n:L.filter(f=>(f.cap||20)>=25).length,all:Math.max(1,L.length)};};
 /* Arc 1 is won (Man 16 Dec): beat Ploy and be province champion. Old saves already past it (Fah and Ploy at camp, or a later arc begun) count as won. */
 const saArcProvT=G=>(G.honors||[]).some(h=>h.kind==="province"); /* G.titles logs every season's champions, ours or not */
-const saArc1Won=G=>!G||!G.F||(saArcPloyW(G)&&saArcProvT(G))||(saArcIn(G,"fah")&&saArcIn(G,"ploy"))||saArcTg(G).tgAbs!=null||!!G.vec||!!G.region;
+/* v1.91.556 (Man 26 Dec): from year 2 beating Ploy is enough, in her duel or anywhere else — no more waiting for the next provincial final */
+const saArc1Won=G=>!G||!G.F||(saArcPloyW(G)&&(saArcProvT(G)||(G.season||1)>=2))||(saArcIn(G,"fah")&&saArcIn(G,"ploy"))||saArcTg(G).tgAbs!=null||!!G.vec||!!G.region;
 /* Arc 2 is won (Man 16 Dec): beat Golden Tiger in the showdown and Baiyok has walked out of their camp. Old saves already in Arc 3+ count as won. */
 const saArc2Won=G=>!G||!G.F||(saArcTg(G).tgEnd==="won"&&typeof byFree==="function"&&byFree(G))||!!G.vec||!!G.region;
 const saArcTgN=G=>{const F=saArcTg(G);return F.tgEnd?4:Math.min(4,(F.tgW||0)+(F.tgL||0));};
@@ -25051,14 +25056,14 @@ function saArcDone(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.done(G))
 function saCurArc(G){let c=1;for(const A of STORY_ARCS)if(!A.soon&&A.open(G))c=A.n;return c;}
 /* each step's state: done (own test, or the whole arc is over, or a later story beat already happened), and how far along it is (0–1) */
 function saArcSt(G,n){const A=STORY_ARCS[n-1];if(!A||!A.nodes||A.soon)return [];const over=A.done(G),open=A.open(G);
-  const st=A.nodes.map(x=>{let d=false,f=0;try{d=(over&&!x.side)||(open&&!!x.done(G));if(!d&&open&&x.frac)f=clamp(+x.frac(G)||0,0,.99);}catch(e){}return {x,d,f};});
+  const st=A.nodes.map(x=>{let d=false,f=0;try{d=(over&&!x.side&&!x.own)||(open&&!!x.done(G));if(!d&&open&&x.frac)f=clamp(+x.frac(G)||0,0,.99);}catch(e){}return {x,d,f};});
   for(let i=st.length-1,later=false;i>=0;i--){if(st[i].x.side)continue;if(st[i].d&&st[i].x.k!=="h")later=true;else if(later&&st[i].x.k==="s"){st[i].d=true;}}return st;}
 /* the pin: the first unfinished main step after the furthest finished one (an older step left open — Ploy still hurt — no longer holds it back) */
 function saArcPinI(st){let last=-1;st.forEach((o,i)=>{if(o.d&&!o.x.opt)last=i;});let i=st.findIndex((o,j)=>j>last&&!o.d&&!o.x.opt);if(i<0)i=st.findIndex(o=>!o.d&&!o.x.opt);return i;}
 function saArcNext(G,n){const st=saArcSt(G,n),i=saArcPinI(st);return i>=0?st[i].x:null;}
 function saArcProg(G,n){const st=saArcSt(G,n);if(!st.length)return 0;let w=0,g=0;for(const o of st){if(o.x.side)continue;const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}return w?g/w:0;}
 /* the whole story so far: every released arc, weighted by its steps */
-function saStoryProg(G){let w=0,g=0;for(const A of STORY_ARCS){if(A.soon||!A.nodes)continue;const st=saArcSt(G,A.n);for(const o of st){if(o.x.side)continue;const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}}return w?g/w:0;}
+function saStoryProg(G){let w=0,g=0;for(const A of STORY_ARCS){if(A.soon||!A.nodes)continue;const st=saArcSt(G,A.n);for(const o of st){if(o.x.side||(o.x.own&&!o.d&&A.done(G)))continue;const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}}return w?g/w:0;}
 const ARC_ICON={s:"📘",f:"🥊",h:"🏠"};
 /* ---- ages follow the arc: Arc 1 as written, a year older each arc after (birthdays still happen, the number holds) ---- */
 const ARC_AGE_ADD=[0,0,1,2,3,3,3];
@@ -25083,7 +25088,7 @@ if(typeof gainXP==="function"){const ox=gainXP;window.gainXP=gainXP=function(G,f
 /* ---- the arc cards: full screen when an arc opens, a recap + teaser when one ends ---- */
 function saArcCardHTML(m){const A=STORY_ARCS[m.n-1];if(!A)return "";const ended=!!m.end,N=STORY_ARCS[m.n];
   const art=(A.art||[]).map((k,i,L)=>`<img class="arcart a${L.length}-${i}" src="${ASSET}${k}.webp" alt="" onerror="this.remove()">`).join("");
-  const steps=ended&&A.nodes?`<ul class="arcrecap">${A.nodes.map(x=>`<li>${ARC_ICON[x.k]} ${esc(x.t)}</li>`).join("")}</ul>`:"";
+  const steps=ended&&A.nodes?`<ul class="arcrecap">${A.nodes.filter(x=>{try{return !x.own||x.done(G);}catch(e){return true;}}).map(x=>`<li>${ARC_ICON[x.k]} ${esc(x.t)}</li>`).join("")}</ul>`:"";
   return `<div class="arccard${ended?" end":""}" style="--arc:${A.col}"><div class="arcbg" style="background-image:url(${ASSET}${A.bg||"bg_camp"}.webp)"></div>${art}
     <div class="arctxt"><span class="arcno">ARC ${A.n}${ended?" · 完结":""}</span><h2>${esc(A.title)}</h2><p>${esc(ended?"一路走来":A.sub)}</p>${steps}
     ${ended&&N?(saFreeMode(G)?`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">ARC ${N.n} ${esc(N.title)} · 即将开放</span><p class="arcfree">现在是<b>自由模式</b>，可以无限玩下去，训练、比赛、爬拳台天梯、培养感情，直到新的Arc到来</p>`:`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">接下来 · ARC ${N.n} ${esc(N.title)}</span>`):""}
@@ -25225,6 +25230,73 @@ function saStepLog(G){if(!upgOn()||!G||G.casual||G.ended||UI.title||UI.replay)re
   if(K[key]==null){K[key]=n;return;}if(n>K[key]){const last=[...st].reverse().find(o=>o.d&&!(o.x.sp&&false));const pc=saArcDone(G,c)?100:Math.round(saArcProg(G,c)*100);
     G.log=G.log||[];G.log.push(`📜 通过剧情关卡：${last?`: ${last.x.t}`:""} · ARC ${c} ${pc}%`);}K[key]=n;}
 if(typeof saArcTick==="function"){const o=saArcTick;window.saArcTick=saArcTick=function(){try{if(typeof G!=="undefined")saStepLog(G);}catch(e){}return o.apply(this,arguments);};}
+
+/* v1.91.556 (Man 26 Dec): Ploy's duel. A camp that did not beat Ploy in year 1 used to wait a whole year for the next provincial final.
+   From year 2 she writes every four weeks: any fighter, three rounds, off the league table. One win ends Arc 1.
+   A loss costs at most a week on the bench and no ranking, her words warm up with every loss, and she stops growing until she is beaten. */
+const PD_GAP=4,PD_FROM=2,PD_LAST=45,PD_PRIZE=5000,PD_FEE=1500;
+const pdS=G=>{const F=G.flags=G.flags||{};return F.pd=F.pd||{l:0,next:0};};
+const pdOn=G=>!!(typeof upgOn==="function"&&upgOn()&&G&&G.F&&!G.casual&&(G.season||1)>=2&&typeof ployRival==="function"&&ployRival(G)&&!ployBeaten(G)&&!saArc1Won(G));
+const pdHold=G=>pdOn(G); /* engine.js asks this before Ploy trains, levels up or catches up */
+const pdBk=G=>(G.bookings||[]).find(b=>b.pd&&b.week>=G.week);
+const pdMail=G=>(G.mail||[]).find(m=>m.kind==="pduel"&&!m.done&&!m.expired);
+const pdReady=G=>pdOn(G)&&!G.F.ploy.injury&&!pdBk(G)&&G.week>=PD_FROM&&G.week<=PD_LAST;
+const pdLetter=n=>[
+  {t:"赛程外的决斗",b:"我们之间还没有结束\n\n来县里的擂台见。三回合，没有腰带，没有排名，派谁来都行\n\n要是还打不倒我，就先别提更大的舞台"},
+  {t:"再来一次",b:"上次我还没觉得累就结束了\n\n还想试的话，我在老地方"},
+  {t:"第三次",b:"别人输给我一次就消失了，只有你们又回来了\n\n上一场的录像我又看了一遍。有一个瞬间我差点失手，不过我不会告诉你是哪里"},
+  {t:"有空吗",b:"教练问我为什么要在小拳馆身上浪费时间。我说，因为那里没有人怕我\n\n来吧，我已经在热身了"},
+  {t:"老地方见",b:"我已经开始数着日子等这一场了。别告诉别人\n\n这次一定要打倒我"}][Math.min(4,Math.max(0,n|0))];
+function pdWeekly(G){if(!G||G.casual||!G.mail)return;const now=gameWeek(G);
+  if(!pdOn(G)){const m=pdMail(G);if(m)m.done=m.gone=true;return;}
+  const S=pdS(G);if(!pdReady(G)||now<(S.next||0))return;
+  G.mail=G.mail.filter(m=>m.kind!=="pduel");const L=pdLetter(S.l);S.next=now+PD_GAP;
+  addMail(G,{kind:"pduel",from:"黄金虎拳馆的珀洛伊",title:L.t,body:L.b,exp:G.week+PD_GAP-1});}
+const pdWeek=(G,id)=>[1,2,3].map(d=>G.week+d).find(w=>w<=48&&!isBooked(G,id,w)&&!isBooked(G,"ploy",w)&&!(typeof regionBlock==="function"&&regionBlock(G,w)));
+const pdWhy=(G,f)=>f.injury?`受伤 ${f.injury} 周`:typeof isAway==="function"&&isAway(G,f.id)?"不在拳馆":!pdWeek(G,f.id)?"赛程已满":"";
+function pdBook(G,id){const f=G.F[id],m=pdMail(G);if(!f||!m||!pdReady(G)||pdWhy(G,f))return 0;const wk=pdWeek(G,id);
+  G.bookings.push({id:`pd${absWeek(G)}_${id}`,a:id,b:"ploy",week:wk,tier:"special",tierName:"与珀洛伊的决斗",rounds:3,win:PD_PRIZE,lose:PD_FEE,pd:1,bg:"bg_district.webp"});
+  G.offers=(G.offers||[]).filter(o=>!(o.week===wk&&(o.a===id||o.b==="ploy")));m.done=true;m.fid=id;m.bwk=wk;return wk;}
+function pdRecord(G,b,res){if(!b||!b.pd)return;const S=pdS(G);if(res==="W"){S.won=absWeek(G);return;}S.l=(S.l||0)+1;if(typeof add==="function")add(G,"ploy","bond",2);}
+function pdResultScene(G,b,win){const S=pdResultSteps(G,b,win);if(S)S.bg="district";return S;} /* same ring as the bout */
+function pdResultSteps(G,b,win){if(!b||!b.pd)return null;const me=G.F[b.a],n=pdS(G).l||0,P=(f,t)=>({n:"ploy",f,l:"fight",t});
+  if(win==="A")return [{n:"nar",t:"裁判举起红角的手。珀洛伊靠着围绳坐着，久久望着那只手"},
+    P("flustered","……我真的输了"),
+    P("happy",n?"写了那么多封信，值了":"才一次？我真是太小看你们了"),
+    {n:"coach",t:"这个府里的心结算是了了。接下来的对手不是一个人，而是一整个拳馆"}];
+  const k=Math.min(4,n),tail={n:"nar",t:"（排名不变 · 珀洛伊每4周还会来信）"};
+  if(win==="D")return [{n:"nar",t:"平局。珀洛伊在擂台中央又站了一会儿，好像还不想下去"},P("pout","平局不算，再来"),tail];
+  return [...(k===1?[{n:"nar",t:"珀洛伊向红角合十行礼，头也不回地走向擂台台阶"},P("pout","慢了半拍。回去改好再来")]
+    :k===2?[{n:"nar",t:"珀洛伊等在擂台台阶旁，手上的绷带还没拆"},P("pout","这次你们没有躲开我的眼睛。……很好")]
+    :k===3?[{n:"nar",t:`珀洛伊先把水递给${me.name}，然后才打开自己的那瓶`},P("happy","输了三次还笑得出来，你们真是怪人")]
+    :[P("shy","就差一点了，我说真的"),P("happy","下一场的日子我已经空出来了，不许放我鸽子")]),tail];}
+/* the letter: pick who goes, Kru Daeng's guess for the one picked (the same verdict as the fight-offer page) */
+const pdRate=id=>{try{return adviseCached(id,"ploy",3).bestRate||0;}catch(e){return 0;}};
+const pdBest=G=>roster(G).filter(f=>!pdWhy(G,f)).sort((a,b)=>effOvr(G,b)-effOvr(G,a)).slice(0,3).map(f=>[f,pdRate(f.id)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
+const pdSel=G=>{const f=G.F[UI.pdSel];if(f&&f.camp==="player"&&!pdWhy(G,f))return f.id;const b=pdBest(G);return b?b.id:null;};
+function pdPickHTML(m){if(m.done||m.expired||!pdReady(G))return "";const s=pdSel(G);let v=null;if(s)try{v=verdictOf(pdRate(s),G.F[s],G.F.ploy);}catch(e){}
+  return `<p class="dmask">派谁去决斗？</p><div class="list">${roster(G).map(f=>{const w=pdWhy(G,f),on=f.id===s;
+    return `<button class="dmpick ${on?"on":""}" data-act="pdsel" data-v="${f.id}" ${w?"disabled":""}>${faceImg(f,"sm")}<span><b>${esc(f.name)} Lv.${f.lvl}</b><small>${w||`疲劳 ${Math.round(f.fatigue)} · 士气 ${Math.round(f.morale)}`}</small></span><i>${on?"✓":""}</i></button>`;}).join("")}</div>${v?`<p class="pdnote">珀洛伊: <b>${v.t}</b></p>`:""}
+    <p class="pdnote">赢一次就完成 Arc 1 · 输了不掉排名，最多休息1周</p>`;}
+function pdMailAct(m){if(m.done)return `<p class="meta center">${m.fid&&G.F[m.fid]?`已应战 · ${G.F[m.fid].name} · 第${m.bwk}周`:m.gone?"此事已了结":"下次吧"}</p>`;
+  if(m.expired||!pdReady(G))return `<p class="meta center">已经过期了</p>`;const s=pdSel(G);
+  return `<button class="btn" data-act="pdno">下次吧</button><button class="btn primary" data-act="pdgo" ${s?"":"disabled"}>${s?`去决斗 · ${G.F[s].name} ▸`:"还没有人能上场"}</button>`;}
+if(typeof ACT!=="undefined"){Object.assign(ACT,{
+  pdsel:d=>{UI.pdSel=d.v;render();},
+  pdno:()=>{const m=pdMail(G);if(m){m.done=true;m.declined=true;}UI.modal=null;save();render();},
+  pdgo:()=>{const id=pdSel(G),wk=id&&pdBook(G,id);UI.modal=null;save();if(wk){AU.sfx("sign");toast(`${G.F[id].name} 与珀洛伊决斗 · 周 ${wk}`);}render();}});
+  const go=ACT.arcgo;ACT.arcgo=d=>{if(d&&d.v==="pduel"){const m=pdMail(G);if(m&&pdReady(G)){ACT.mopen({v:m.id});return;}return go.call(ACT,{v:pdBk(G)?"fights":"home"});}return go.apply(ACT,arguments);};}
+/* the first letter gets a short scene; the later ones just arrive */
+if(typeof EVENTS!=="undefined")EVENTS.push({id:"pd_first",pri:3,look:"casual",bg:"camp",when:G=>pdOn(G)&&!!pdMail(G)&&pdReady(G),steps:[
+  {n:"nar",t:"拳馆的栅栏上插着一封信，字迹工整得不像附近的人写的"},
+  {n:"coach",t:"是珀洛伊写的。她约我们在赛程外打一场，赢一次就够，不用等年底的冠军赛"},
+  {n:"coach",t:"没准备好就先放着，她还会再写来的"}]});
+/* the map tells the truth: from year 2 the provincial road is a side road and Ploy's letter is the way on */
+if(typeof STORY_ARCS!=="undefined"){const N=STORY_ARCS[0].nodes,late=G=>!!G&&(G.season||1)>=2,cur=()=>typeof G!=="undefined"?G:null;
+  for(const x of N)if(["qual_result","ploy_river","district_mid","semi_result","final_result"].includes(x.ev))Object.defineProperty(x,"opt",{configurable:true,enumerable:true,get(){try{const g=cur();return late(g)&&!x.done(g)&&(pdOn(g)||saArc1Won(g));}catch(e){return false;}}});
+  const P=N.find(x=>x.ev==="night_final");for(const x of N)if(x.ev==="final_result"||x.ev==="semi_result")x.own=1; /* never ticked for a camp that did not get there */
+  if(P){const h=P.hint;Object.defineProperty(P,"hint",{configurable:true,enumerable:true,get(){const g=cur();return pdOn(g)?"珀洛伊每4周来信约战，赢一次就完成 Arc 1":h;}});
+    Object.defineProperty(P,"go",{configurable:true,enumerable:true,get(){return pdOn(cur())?"pduel":"fights";}});}}
 
 /* v1.91.494 (Man, 15 Dec: "a tower to climb between arcs, like Spiral Abyss" + "team combos like elemental reactions — fighters tag in one after another").
    บันไดสังเวียน — fights outside the calendar: no week passes, no fatigue, no record, nobody ages (booking.ev).
