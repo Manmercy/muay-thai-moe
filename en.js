@@ -592,7 +592,7 @@ const CORNER={
   counter:{name:"Wait and counter",aggr:-.1,ctr:.1,give:"Better counters",cost:"Fewer strikes",hint:"Safer, fewer strikes thrown"},
   range:{name:"Keep range, kick more",w:{kick:1.5},evade:.05,give:"More kicks, better dodging",hint:"Good vs inside fighters"},
   clinch:{name:"Clinch",w:{knee:1.5},cl:.2,give:"Hold her neck, knee her",hint:"Good vs kickers"},
-  defend:{name:"Defend, protect the lead",aggr:-.25,guard:.08,sta:.8,give:"Better guard",cost:"Fewer strikes",hint:"Use when ahead, recovers energy"},
+  defend:{name:"Defend the lead",aggr:-.25,guard:.08,sta:.8,give:"Better guard",cost:"Fewer strikes",hint:"Use when ahead, recovers energy"},
 };
 /* v1.91.462 (Man: "each weapon should have its own feel — elbows crit and cut, counters crit, the rest stand out as much"):
    punch = combos (each punch landed in a row aims better and scores more) · kick = big points, wears down the body, head kicks can drop
@@ -664,7 +664,7 @@ const hotTitle=f=>HOT_TITLES[f&&f.id]||HOT_TITLES._;
 const STY_GEN=.7;
 const EDGE={"counter>power":{ctr:.1,t:"{w} reads {l}'s heavy punches — every miss is an opening to counter."},"counter>footwork":{ctr:.08,t:"{l} steps in and out right into {w}'s counter timing."},
  "pressure>counter":{noCtr:.45,dmg:.12,t:"{w} pins {l} on the ropes — no room to wait for a counter, and every blow lands harder."},"pressure>inside":{cl:-.1,dmg:.06,t:"{w} drives {l} back before she can lock the neck."},
- "inside>counter":{cl:.12,clNoCtr:.6,t:"{w} closes in and locks the neck; {l} has no room to counter inside."},"inside>power":{cl:.12,ldmg:.1,t:"{w} gets inside, so {l} can't swing with full power."},
+ "inside>counter":{cl:.12,clNoCtr:.6,t:"{w} locks the neck; {l} has no room to counter"},"inside>power":{cl:.12,ldmg:.1,t:"{w} gets inside, so {l} can't swing with full power."},
  "footwork>inside":{cl:-.14,reach:.08,chase:1.2,t:"{w} teeps to keep range; {l} can't get close — elbows and knees fall short."},"footwork>pressure":{reach:.08,chase:1.6,t:"{w} circles off to the side; {l} burns out chasing."},
  "power>pressure":{dmg:.12,t:"{l} walks straight into {w}'s heavy punches."},"power>footwork":{flash:.08,dmg:.06,t:"{l} can circle away, but one heavy punch from {w} is enough."}};
 const styEW=S=>S&&S.edge?EDGE[S.edge]:null,styEL=S=>S&&S.edgeL?EDGE[S.edgeL]:null;
@@ -725,7 +725,7 @@ function mods(s,F){const p0=PLANS[s.plan],c=CORNER[s.instr]||{};const cm=1+((s.s
   let pa=0,ps=1;if(F){const r=F.round,n=F.rounds;if(t.pace==="fast"){pa=r<=2?.15:-.08;ps=r<=2?1.15:1;}if(t.pace==="late"){pa=r>=n-1?.2:-.1;ps=r>=n-1?1.1:.85;}}
   return {aggr:(p.aggr||0)+(c.aggr||0)*cm+pa,ctr:(p.ctr||0)+(c.ctr||0)*cm,evade:(p.evade||0)+(c.evade||0)*cm,cl:(p.cl||0)+(c.cl||0)*cm,guard:(c.guard||0)*cm,sta:(p.sta||1)*(c.sta?1+(c.sta-1)*cm:1)*ps,w};}
 // v1.10 corner care: what the fighter needs this break, in order (water · massage · wipe · cheer)
-const CARE={water:{icon:"💧",name:"Water"},rub:{icon:"💆",name:"Muay oil massage"},wipe:{icon:"🧻",name:"Wipe the face"},cheer:{icon:"💪",name:"Encourage"}};
+const CARE={water:{icon:"💧",name:"Water"},rub:{icon:"💆",name:"Oil rub"},wipe:{icon:"🧻",name:"Wipe face"},cheer:{icon:"💪",name:"Encourage"}};
 function careNeeds(F){const A=F.A,B=F.B,r=mulberry32(F.seed+F.round*977);const sc=k=>({water:100-A.sta,rub:(A.sta<60?20:0)+B.rw.kick*4,wipe:B.rdmg*1.5+B.rlanded*3,cheer:(F.cards.reduce((s,c)=>s+c[1]-c[0],0))*25+(A.hp<50?20:0)}[k])+r()*30;
   return Object.keys(CARE).sort((a,b)=>sc(b)-sc(a)).slice(0,3);}
 // v1.89.1: corner care on one scale — a missed mini-game still gives 60% of a normal corner, coach Daeng / quick fights give a normal corner,
@@ -9584,7 +9584,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.554";
+const VERSION="1.91.555";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12467,9 +12467,15 @@ function irisIn(cb,fromBlack){if(JUICE_RM()||typeof document==="undefined"){if(c
   const d=document.createElement("div");d.className="iris"+(fromBlack?" open":"");d.innerHTML="<i></i>";document.body.appendChild(d);
   if(fromBlack){if(cb)cb();setTimeout(()=>{d.remove();UI._iris=0;},560);return;}
   setTimeout(()=>{if(cb)cb();},400);setTimeout(()=>{d.remove();UI._iris=0;},900);}
+/* v1.91.555 (Man: "check the other languages on the fight screen"): in Latin letters and kana the camp surname of a circuit fighter ran off a phone; the header and the one-line caption use her first name there (Thai and Chinese fit as they are) */
+const fShort=f=>(CUR_LANG==="en"||CUR_LANG==="ja")&&innerWidth<=760&&/^n[AB]\d+$/.test(f.id)?f.name.split(/[ ・]/)[0]:f.name;
+/* a call too long for one line on a phone goes to two small lines, about as tall as the one-line strip, instead of losing its last words */
+let capCtx=null;const capTwo=cap=>{if(!cap||innerWidth>760)return "";try{const w=document.querySelector(".stagewrap"),box=(w&&w.clientWidth||innerWidth-28)-38,b=cap.heat===4?16:cap.heat===3?15:14,cs=getComputedStyle(document.documentElement).getPropertyValue("--f-display")||getComputedStyle(document.body).fontFamily;
+  capCtx=capCtx||document.createElement("canvas").getContext("2d");capCtx.font=`700 ${b}px ${cs}`;return capCtx.measureText(capShort(cap.text)).width>box?" two":"";}catch(e){return "";}};
+const capShort=t=>{const F=UI.fight&&UI.fight.F;if(F)for(const x of [F.A,F.B])if(x&&x.f){const s=fShort(x.f);if(s!==x.f.name)t=String(t).split(x.f.name).join(s);}return t;};
 function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
   const last=U.shown.filter(x=>x.ha!=null).slice(-1)[0];const sv=(s,k)=>F?(last?last[k]:s):100;
-  const side=(f,cls,hp,sta)=>`<div class="fside ${cls}"><div class="fn">${f.canon||f.id==="pailin"?`<img class="face sm" src="${faceSrc(f.id,"happy")}" alt="">`:""}<b>${esc(f.name)}</b><span class="meta">Lv.${lvSeen(f)}</span>${U.stage==="pre"?"":hotBadge(f,1)}</div>
+  const side=(f,cls,hp,sta)=>`<div class="fside ${cls}"><div class="fn">${f.canon||f.id==="pailin"?`<img class="face sm" src="${faceSrc(f.id,"happy")}" alt="">`:""}<b>${esc(fShort(f))}</b><span class="meta">Lv.${lvSeen(f)}</span>${U.stage==="pre"?"":hotBadge(f,1)}</div>
     <div class="meter">${hpGhost(cls,hp)}<i style="--v:${clamp(hp,0,100)}%;--bc:${hp>50?"var(--green)":hp>25?"var(--warn)":"var(--red)"}"></i></div><div class="meter thin"><i style="--v:${clamp(sta,0,100)}%;--bc:var(--gold)"></i></div></div>`;
   const hpN=(S,v)=>S&&S.f.hpX?v*100/(S.hp0||100):v; /* v1.90.13: a boss with extra hp shows her bar as a share of her own max */
   const hpA=F?hpN(F.A,sv(F.A.hp,"ha")):100,hpB=F?hpN(F.B,sv(F.B.hp,"hb")):100,stA=F?sv(F.A.sta,"sa"):100,stB=F?sv(F.B.sta,"sb"):100;
@@ -12489,7 +12495,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
     mid=`<div class="stagewrap px${F&&!F.over&&hpA<=25?" lowhp":""}${xfx?" xmasfx":""}"${xfx?` style="--xt:-${(performance.now()/1000%12).toFixed(2)}s"`:""}><canvas id="fstage" width="960" height="540" aria-label="Boxing ring"></canvas>${roundBanner(U,F)}
       ${F.round&&U.stage!=="playing"?`<div class="rnd">Round ${F.round}/${F.rounds}</div>`:""}<div class="cards">${U.stage!=="done"?"":F.cards.map((c,i)=>`<span class="num">R${i+1} ${c[0]}–${c[1]}</span>`).join("")}</div>
       ${U.stage==="done"&&U.bubble?`<div class="obub ${U.F.result.win==="B"?"taunt":"sulk"}" role="note"><b>${esc(U.F.B.name)}</b>${esc(U.bubble)}</div>`:""}
-      ${U.stage==="corner"?"":`<div class="caption ov ${cap?cap.side:""} ${cap&&cap.heat?"heat"+cap.heat:""}" aria-live="polite">${cap?esc(cap.text):"…"}</div>`}</div>
+      ${U.stage==="corner"?"":`<div class="caption ov ${cap?cap.side:""} ${cap&&cap.heat?"heat"+cap.heat:""}${capTwo(cap)}" aria-live="polite">${cap?esc(capShort(cap.text)):"…"}</div>`}</div>
      ${U.cutin?(U.cutin.skill?`<div class="cutin sk ${U.cutin.kind} ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>${esc(U.cutin.skill)}</b><span>${esc(U.cutin.name)} · ${U.cutin.kind==="atk"?`${WNAME[U.cutin.w]}: sharper and harder for a while`:U.cutin.kind==="def"?"Better evasion and counters for a while":"Energy recovered"}</span></div>`:`<div class="cutin ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>Blood-boil mode!</b><span>${esc(U.cutin.name)} changes eyes · stronger counters, easier criticals</span></div>`):""}
      ${U.stage==="corner"?"":liveStats()}`;
     // v1.21: one compact row — speed, then the 3 carried skills
@@ -12555,7 +12561,7 @@ function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.l
   const score=`<div class="cscore"><div class="cst"><b class="crn">Break ${F.round}</b><b class="num big">${tA}<i>–</i>${tB}</b>${lead}${A.scN?`<span class="scchip" title="Cards active in this fight">🃏×${A.scN}</span>`:""}<button class="chip cardbtn" data-act="cshow" aria-expanded="${!!U.cshow}">${U.cshow?"Hide ▴":"Each round ▾"}</button></div>
     ${U.cshow?`<div class="crds">${rcs}<span class="meta">${left>0?`${left} rounds`:"Last round done"} · landed this round ${A.rlanded}–${B.rlanded}</span></div>`:""}</div>`;
   return `<div class="corner px">${score}
-   ${C.mode==="off"?"":C.auto===2?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>AUTO took care of it · ${autoGain(C)}</span></div></div>`:C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()} took care of it · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span class="ctxt">${C.done?(C.q>=1?"Fully refreshed!":C.q>0?"A little better":"Not much better"):"Do it in this order"}</span><div class="cslots">${slots}</div></div>
+   ${C.mode==="off"?"":C.auto===2?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>AUTO took care of it · ${autoGain(C)}</span></div></div>`:C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()} took care of it · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span class="ctxt">${C.done?(C.q>=1?"Fully refreshed!":C.q>0?"A little better":"Not much better"):"In this order"}</span><div class="cslots">${slots}</div></div>
     <div class="carebtns">${Object.entries(CARE).map(([k,v])=>{const o=C.got.indexOf(k);return `<button data-act="care" data-v="${k}" ${C.done||o>=0?"disabled":""} class="${o>=0?"picked":""}">${o>=0?`<i class="ord">${o+1}</i>`:""}${PIX[k]}<small>${v.name}</small></button>`;}).join("")}</div></div>`}
    <div class="ohead"><b>Orders for next round</b>${note?`<span class="onow">${note}</span>`:""}${coachOn()?`<button class="btn sm" data-act="chint">Kru's advice</button>`:""}</div>
    <div class="opts ${!U.pick&&U.flashOpts&&Date.now()-U.flashOpts<1800?"flash":""}">${Object.entries(CORNER).filter(([k])=>nbCorner(U,F,rec).includes(k)).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}"><span class="cpn">${o.name}<small><em class="agv">${o.give}</em>${o.cost?` <em class="acs">${o.cost}</em>`:""}</small></span></button>`).join("")}</div>
@@ -12627,7 +12633,7 @@ function roundReport(F){const A=F.A,B=F.B,c=F.cards[F.cards.length-1]||[10,10];c
   if(A.rlanded<B.rlanded-2)notes.push("We clearly took more this round");if(A.rage)notes.push("Still in blood-boil mode!");
   return `<div class="rreport"><div><b>This round</b> ${c[0]}–${c[1]}</div><div>We landed <b>${A.rlanded}/${A.rthrown}</b> · most effective: ${top(A)}</div><div>Took <b>${B.rlanded}</b> · her best weapon: ${top(B)}</div>${notes.map(n=>`<div class="note">• ${n}</div>`).join("")}</div>`;}
 function cornerAdvice(F){const A=F.A,B=F.B;const lead=F.cards.reduce((s,c)=>s+c[0]-c[1],0);
-  if(A.sta<35)return "Low energy. Use 'Defend, protect the lead' to recover first";
+  if(A.sta<35)return "Low energy. Use 'Defend the lead' to recover first";
   if(lead>=2)return "Ahead. Don't get careless, bank the points safely";
   if(lead<=-2)return "Behind now. Push the pressure!";
   if(B.wl.kick>B.wl.knee+2)return "She's landing a lot of kicks. Clinch to close the distance";
@@ -12643,7 +12649,7 @@ function fightInsight(F,U){const A=F.A,B=F.B,win=F.result.win==="A",W={punch:"Pu
   if(best&&best[1]>=3)out.push(["+",`Most effective weapon: ${W[best[0]]} ${best[1]} times`]);
   if(A.counterPrep)out.push(["+","Counter-trained for this opponent, an edge from round one"]);
   if(A.peak)out.push(["+","Tapered before the fight and stepped in at peak form"]);
-  if(U.careOK)out.push(["+",`Good corner work ${U.careOK} times, energy came back well`]);
+  if(U.careOK)out.push(["+",`Good corner work ×${U.careOK}, energy came back well`]);
   if(A.rageUsed)out.push(["+","Blood-boil mode turned the fight"]);
   if(A.sta<25)out.push(["−","Ran out of energy before the end. Try a more economical pace"]);
   if(B.landed>A.landed+4)out.push(["−","Clearly took more. Try the Counter trap plan or controlling range"]);

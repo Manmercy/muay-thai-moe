@@ -663,7 +663,7 @@ const hotTitle=f=>HOT_TITLES[f&&f.id]||HOT_TITLES._;
 const STY_GEN=.7;
 const EDGE={"counter>power":{ctr:.1,t:"{w}が{l}の重いパンチを読み切った。空振りのたびにカウンターの隙"},"counter>footwork":{ctr:.08,t:"{l}の出入りが、ちょうど{w}のカウンターのタイミング"},
  "pressure>counter":{noCtr:.45,dmg:.12,t:"{w}が{l}をロープに押し込む。カウンターを待つ間合いがなく、いつもより重くもらう"},"pressure>inside":{cl:-.1,dmg:.06,t:"{w}が{l}を押し下げ、首相撲を取らせない"},
- "inside>counter":{cl:.12,clNoCtr:.6,t:"{w}が詰めて首を捕らえる。{l}は接近戦でカウンターの間合いがない"},"inside>power":{cl:.12,ldmg:.1,t:"{w}が接近戦に入り、{l}は振りきれない"},
+ "inside>counter":{cl:.12,clNoCtr:.6,t:"{w}が首を捕らえた。{l}は返す間合いがない"},"inside>power":{cl:.12,ldmg:.1,t:"{w}が接近戦に入り、{l}は振りきれない"},
  "footwork>inside":{cl:-.14,reach:.08,chase:1.2,t:"{w}が前蹴りで距離を保つ。{l}は届かず、ヒジもヒザも間合いに入らない"},"footwork>pressure":{reach:.08,chase:1.6,t:"{w}が横へ回る。{l}は追いかけてバテる"},
  "power>pressure":{dmg:.12,t:"{l}が自分から{w}の重いパンチに飛び込んだ"},"power>footwork":{flash:.08,dmg:.06,t:"{l}は回って逃げられる。でも{w}の重いパンチは一発で十分"}};
 const styEW=S=>S&&S.edge?EDGE[S.edge]:null,styEL=S=>S&&S.edgeL?EDGE[S.edgeL]:null;
@@ -724,7 +724,7 @@ function mods(s,F){const p0=PLANS[s.plan],c=CORNER[s.instr]||{};const cm=1+((s.s
   let pa=0,ps=1;if(F){const r=F.round,n=F.rounds;if(t.pace==="fast"){pa=r<=2?.15:-.08;ps=r<=2?1.15:1;}if(t.pace==="late"){pa=r>=n-1?.2:-.1;ps=r>=n-1?1.1:.85;}}
   return {aggr:(p.aggr||0)+(c.aggr||0)*cm+pa,ctr:(p.ctr||0)+(c.ctr||0)*cm,evade:(p.evade||0)+(c.evade||0)*cm,cl:(p.cl||0)+(c.cl||0)*cm,guard:(c.guard||0)*cm,sta:(p.sta||1)*(c.sta?1+(c.sta-1)*cm:1)*ps,w};}
 // v1.10 corner care: what the fighter needs this break, in order (water · massage · wipe · cheer)
-const CARE={water:{icon:"💧",name:"水"},rub:{icon:"💆",name:"ムエタイオイルでマッサージ"},wipe:{icon:"🧻",name:"顔をふく"},cheer:{icon:"💪",name:"励ます"}};
+const CARE={water:{icon:"💧",name:"水"},rub:{icon:"💆",name:"マッサージ"},wipe:{icon:"🧻",name:"顔をふく"},cheer:{icon:"💪",name:"励ます"}};
 function careNeeds(F){const A=F.A,B=F.B,r=mulberry32(F.seed+F.round*977);const sc=k=>({water:100-A.sta,rub:(A.sta<60?20:0)+B.rw.kick*4,wipe:B.rdmg*1.5+B.rlanded*3,cheer:(F.cards.reduce((s,c)=>s+c[1]-c[0],0))*25+(A.hp<50?20:0)}[k])+r()*30;
   return Object.keys(CARE).sort((a,b)=>sc(b)-sc(a)).slice(0,3);}
 // v1.89.1: corner care on one scale — a missed mini-game still gives 60% of a normal corner, coach Daeng / quick fights give a normal corner,
@@ -926,7 +926,7 @@ function fightEx(F){const rng=F.rng,log=[],ex=F.ex,mA=F.mA,mB=F.mB;
       if(rng()<ctrP){at.combo=0;const cw=sorry?"elbow":(clinch?[["knee",d.knee],["elbow",d.elbow]]:[["punch",d.punch],["kick",d.kick],["elbow",d.elbow*.95]]).sort((x,y)=>y[1]-x[1])[0][0];if(sorry)df.sorryR=F.round;
         const rc=!!df.rage||rng()<WID.ctrCrit+d.counter/20*WID.ctrCritK+(df.sk.scCrit&&(df.sk.scCrit.all||0)||0);if(df.rage)df.rage--;const dmg=1.3*W_INFO[cw].imp*(rc?WID.ctrCritQ:.7+rng()*.5)*(.6+(BAL.specPow?effA(df,"power"):d.power)/25)*(1-a.guard/70)*(1.25-a.dur/40)*(1+d.counter/20*WID.ctrDmgK+df.sk.ctrDmg+(df.trait==="bb_bua"?.04*(df.buaN||0)*(df.trk!=null?df.trk:1):0))*(df.libOn?trm(TRV.lib,df):1)*(df.trait==="rock"?trm(TRV.rockAtk,df):1)*(at.trait==="rock"?trm(TRV.rockDef,at):1)*vetSoft(df,at);
         at.hp-=dmg;at.sta=clamp(at.sta-dmg*STA.hit,0,100);df.landed++;df.thrown++;df.wl[cw]++;df.dmgDealt+=dmg;df.rw[cw]++;df.rdmg+=dmg;df.rlanded++;df.rthrown++;const p=W_INFO[cw].pts*.9;df.pts+=p;df.rpts+=p;
-        log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:df===F.A?"A":"B",t:`${at.name} が空振り — ${df.name} のカウンター：${cw==="kick"?"キック":cw==="elbow"?"ヒジ":cw==="knee"?"ヒザ":"パンチ"}クリーンヒット！${rc?" カウンターがクリティカル！":""}`,k:rc?"big":"hit",ev:"counter",crit:rc,w:cw,mw:wpn,an:df.name,dn:at.name,sc:typeof scProc==="function"?scProc(F,df,"ctr"):null});
+        log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:df===F.A?"A":"B",t:`${at.name} が空振り — ${df.name} のカウンター：${cw==="kick"?"キック":cw==="elbow"?"ヒジ":cw==="knee"?"ヒザ":"パンチ"}クリーンヒット！${rc?" クリティカル！":""}`,k:rc?"big":"hit",ev:"counter",crit:rc,w:cw,mw:wpn,an:df.name,dn:at.name,sc:typeof scProc==="function"?scProc(F,df,"ctr"):null});
         if(at.hp<=0){F.over=true;F.result={win:df===F.A?"A":"B",type:"KO",round:F.round};log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:"x",t:`${at.name} は倒れて立てない！ KO勝ち`,k:"big",ev:"ko",an:df.name,dn:at.name,koSide:df===F.A?"A":"B"});}
         else if(rc&&cw!=="kick"&&rng()<clamp(WID.ctrKD+(ovr(d)-ovr(a))*.04-(a.dur-8)*.012,.05,.4)){at.kd++;df.pts+=3;df.rpts+=3;if(cw==="elbow"&&rng()<WID.cutHard*2)at.cuts++;
           if(at.hp<55||at.kd>=2){F.over=true;F.result={win:df===F.A?"A":"B",type:"KO",round:F.round};log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:df===F.A?"A":"B",t:`一発のカウンター ${at.name}崩れ落ちた！ テンカウント、KO！`,k:"big",ev:"ko",an:df.name,dn:at.name});}

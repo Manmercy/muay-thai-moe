@@ -591,7 +591,7 @@ const CORNER={
   counter:{name:"Wait and counter",aggr:-.1,ctr:.1,give:"Better counters",cost:"Fewer strikes",hint:"Safer, fewer strikes thrown"},
   range:{name:"Keep range, kick more",w:{kick:1.5},evade:.05,give:"More kicks, better dodging",hint:"Good vs inside fighters"},
   clinch:{name:"Clinch",w:{knee:1.5},cl:.2,give:"Hold her neck, knee her",hint:"Good vs kickers"},
-  defend:{name:"Defend, protect the lead",aggr:-.25,guard:.08,sta:.8,give:"Better guard",cost:"Fewer strikes",hint:"Use when ahead, recovers energy"},
+  defend:{name:"Defend the lead",aggr:-.25,guard:.08,sta:.8,give:"Better guard",cost:"Fewer strikes",hint:"Use when ahead, recovers energy"},
 };
 /* v1.91.462 (Man: "each weapon should have its own feel — elbows crit and cut, counters crit, the rest stand out as much"):
    punch = combos (each punch landed in a row aims better and scores more) · kick = big points, wears down the body, head kicks can drop
@@ -663,7 +663,7 @@ const hotTitle=f=>HOT_TITLES[f&&f.id]||HOT_TITLES._;
 const STY_GEN=.7;
 const EDGE={"counter>power":{ctr:.1,t:"{w} reads {l}'s heavy punches — every miss is an opening to counter."},"counter>footwork":{ctr:.08,t:"{l} steps in and out right into {w}'s counter timing."},
  "pressure>counter":{noCtr:.45,dmg:.12,t:"{w} pins {l} on the ropes — no room to wait for a counter, and every blow lands harder."},"pressure>inside":{cl:-.1,dmg:.06,t:"{w} drives {l} back before she can lock the neck."},
- "inside>counter":{cl:.12,clNoCtr:.6,t:"{w} closes in and locks the neck; {l} has no room to counter inside."},"inside>power":{cl:.12,ldmg:.1,t:"{w} gets inside, so {l} can't swing with full power."},
+ "inside>counter":{cl:.12,clNoCtr:.6,t:"{w} locks the neck; {l} has no room to counter"},"inside>power":{cl:.12,ldmg:.1,t:"{w} gets inside, so {l} can't swing with full power."},
  "footwork>inside":{cl:-.14,reach:.08,chase:1.2,t:"{w} teeps to keep range; {l} can't get close — elbows and knees fall short."},"footwork>pressure":{reach:.08,chase:1.6,t:"{w} circles off to the side; {l} burns out chasing."},
  "power>pressure":{dmg:.12,t:"{l} walks straight into {w}'s heavy punches."},"power>footwork":{flash:.08,dmg:.06,t:"{l} can circle away, but one heavy punch from {w} is enough."}};
 const styEW=S=>S&&S.edge?EDGE[S.edge]:null,styEL=S=>S&&S.edgeL?EDGE[S.edgeL]:null;
@@ -724,7 +724,7 @@ function mods(s,F){const p0=PLANS[s.plan],c=CORNER[s.instr]||{};const cm=1+((s.s
   let pa=0,ps=1;if(F){const r=F.round,n=F.rounds;if(t.pace==="fast"){pa=r<=2?.15:-.08;ps=r<=2?1.15:1;}if(t.pace==="late"){pa=r>=n-1?.2:-.1;ps=r>=n-1?1.1:.85;}}
   return {aggr:(p.aggr||0)+(c.aggr||0)*cm+pa,ctr:(p.ctr||0)+(c.ctr||0)*cm,evade:(p.evade||0)+(c.evade||0)*cm,cl:(p.cl||0)+(c.cl||0)*cm,guard:(c.guard||0)*cm,sta:(p.sta||1)*(c.sta?1+(c.sta-1)*cm:1)*ps,w};}
 // v1.10 corner care: what the fighter needs this break, in order (water · massage · wipe · cheer)
-const CARE={water:{icon:"💧",name:"Water"},rub:{icon:"💆",name:"Muay oil massage"},wipe:{icon:"🧻",name:"Wipe the face"},cheer:{icon:"💪",name:"Encourage"}};
+const CARE={water:{icon:"💧",name:"Water"},rub:{icon:"💆",name:"Oil rub"},wipe:{icon:"🧻",name:"Wipe face"},cheer:{icon:"💪",name:"Encourage"}};
 function careNeeds(F){const A=F.A,B=F.B,r=mulberry32(F.seed+F.round*977);const sc=k=>({water:100-A.sta,rub:(A.sta<60?20:0)+B.rw.kick*4,wipe:B.rdmg*1.5+B.rlanded*3,cheer:(F.cards.reduce((s,c)=>s+c[1]-c[0],0))*25+(A.hp<50?20:0)}[k])+r()*30;
   return Object.keys(CARE).sort((a,b)=>sc(b)-sc(a)).slice(0,3);}
 // v1.89.1: corner care on one scale — a missed mini-game still gives 60% of a normal corner, coach Daeng / quick fights give a normal corner,

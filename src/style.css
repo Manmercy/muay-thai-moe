@@ -6031,3 +6031,12 @@ p.center{display:block;text-align:center}
 @media (max-width:759px){.decorpane .dtop::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:14px;background:var(--surface)}.decorpane .dchip.dchip b{font-size:12px;letter-spacing:-.02em}}
 @media (min-width:760px) and (max-height:520px){.decorpane .dprev{width:190px;margin-bottom:4px}.decorpane .dtop{padding:0 4px}.decorpane .dchip.dchip b{letter-spacing:-.04em}}
 @media (max-width:380px),(max-height:520px){:lang(zh) .decorpane .dchip.dchip b{font-size:11px;letter-spacing:-.08em;white-space:normal;line-height:1.05}}
+/* v1.91.555 (Man): corner care labels on one line in every language, four equal buttons */
+.fight.incorner .corner .carebtns:not(.one,.three,.five){grid-template-columns:repeat(4,minmax(0,1fr))}
+.fight.incorner .corner .carebtns:not(.one,.three,.five) button{padding-left:2px;padding-right:2px}
+.fight.incorner .corner .carebtns:not(.one,.three,.five) button small{white-space:nowrap}
+.fight.incorner .corner .care .need .ctxt{text-wrap:balance}
+@media (max-width:370px){.fight.incorner .corner .opts button{padding-left:7px;padding-right:5px}}
+@media (max-width:760px){.caption.ov.two{white-space:normal;font-size:12px;line-height:1.3;padding:3px 10px 4px;text-overflow:clip;text-wrap:balance}}
+@media (max-width:760px){.fight.incorner .corner .cst .cardbtn{align-content:center}}
+@media (max-width:370px){html[lang=en] .fight.incorner .corner .opts button .cpn *{letter-spacing:-.025em}}

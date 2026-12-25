@@ -39731,7 +39731,7 @@
  "{w}วนออกข้าง {l}ไล่ตามจนแรงหมด": "{w} circles off to the side; {l} burns out chasing.",
  "{w}ถีบกันระยะ {l}เข้าไม่ถึงตัว ศอกเข่าระยะไม่ถึง": "{w} teeps to keep range; {l} can't get close — elbows and knees fall short.",
  "{w}เข้าวงในจน{l}เหวี่ยงหมัดไม่เต็มแรง": "{w} gets inside, so {l} can't swing with full power.",
- "{w}ประชิดแล้วล็อกคอ {l}ไม่มีระยะสวนในวงใน": "{w} closes in and locks the neck; {l} has no room to counter inside.",
+ "{w}ประชิดแล้วล็อกคอ {l}ไม่มีระยะสวนในวงใน": "{w} locks the neck; {l} has no room to counter",
  "{w}ดัน{l}ถอยก่อนจะได้ล็อกคอ": "{w} drives {l} back before she can lock the neck.",
  "{w}ดัน{l}ติดเชือก ไม่มีระยะให้รอสวน แล้วโดนหนักกว่าปกติ": "{w} pins {l} on the ropes — no room to wait for a counter, and every blow lands harder.",
  "{l}ขยับเข้าออกตรงจังหวะสวนของ{w}พอดี": "{l} steps in and out right into {w}'s counter timing.",
@@ -50044,5 +50044,12 @@
  "ออกเดินทางจากแท็บสี่ภาค ครูแดงแนะนำให้มีคน Lv.28 ขึ้นไป": "Travel from the Four Regions tab. Coach Daeng suggests having someone at Lv.28 or above",
  "<section class=\"px card\"><h3>ศึกชิงเจ้าสี่ภาค</h3><p>จดหมายเชิญจะมาถึงค่ายเมื่อจบ Arc 3</p>\n       ": "<section class=\"px card\"><h3>The Four Regions</h3><p>The invitation reaches the camp once Arc 3 is finished</p>\n       ",
  ":</b> แชมป์จังหวัดคนแรก Lv.": ":</b> The first province champion is Lv.",
- " · ไปลองได้ แต่ซ้อมให้ถึง Lv.28 ก่อนจะสู้ไหวกว่า</span></div>": " · You can go and try, but training up to Lv.28 first gives a better chance</span></div>"
+ " · ไปลองได้ แต่ซ้อมให้ถึง Lv.28 ก่อนจะสู้ไหวกว่า</span></div>": " · You can go and try, but training up to Lv.28 first gives a better chance</span></div>",
+ "เช็ดหน้า": "Wipe face",
+ "ทำตามลำดับนี้": "In this order",
+ "ป้องกัน เก็บคะแนน": "Defend the lead",
+ "แรงเหลือน้อย ใช้ 'ป้องกัน เก็บคะแนน' ฟื้นแรงก่อน": "Low energy. Use 'Defend the lead' to recover first",
+ "ดูแลมุมเวทีถูก ": "Good corner work ×",
+ " ครั้ง แรงกลับมาดี": ", energy came back well",
+ "นวดน้ำมัน": "Oil rub"
 }
