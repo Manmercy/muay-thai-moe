@@ -92,7 +92,7 @@ const STORY_ARCS=[
   nodes:[
    {k:"s",t:"งานเปิดตัวสี่ภาค",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),hint:"งานจัดที่กรุงเทพฯ ทั้งค่ายได้รับเชิญ"},
    {k:"h",opt:1,g:"ทะลุขีดจำกัด",t:"ทะลุขีดจำกัด · ฝึกวิชานอกค่าย",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"ค่าพลังเต็ม 20 ทุกช่องแล้ว ส่งไปฝึกวิชานอกค่ายจากหน้าตัวละคร ขีดจำกัดจะขึ้นเป็น 25",go:"people"},
-   {k:"f",g:"ภาคเหนือ",bg:"night_north",t:"เข็มขัดจังหวัด ภาคเหนือ",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"ออกเดินทางจากแท็บสี่ภาค",go:"fights"},
+   {k:"f",g:"ภาคเหนือ",bg:"night_north",t:"เข็มขัดจังหวัด ภาคเหนือ",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"ออกเดินทางจากแท็บสี่ภาค ครูแดงแนะนำให้มีคน Lv.28 ขึ้นไป",go:"fights"},
    {k:"f",g:"ภาคเหนือ",bg:"night_north",t:"แชมป์ภาคเหนือ · ใบบัว",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"ครบสี่เข็มขัดแล้วจดหมายท้าชิงจะมา",go:"fights"},
    {k:"h",opt:1,side:1,g:"ภาคเหนือ",bg:"night_north",t:"เงาจินหลง",done:G=>saEpN(G,"north").fin,prog:G=>{const E=saEpN(G,"north");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"north");return E.n/E.all;},hint:"เรื่องของใบบัวเปิดหลังทริปที่เธอมาขอให้ช่วย จังหวัดที่มีเรื่องรอจะมีป้าย 📜 ในหน้าเดินทาง",go:"fights"},
    {k:"f",g:"ภาคอีสาน",bg:"temple_dusk",t:"เข็มขัดจังหวัด ภาคอีสาน",w:4,done:G=>saArcBelts(G,"isan")>=4||saArcRg(G,"isan"),prog:G=>`${Math.min(4,saArcBelts(G,"isan"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"isan"))/4,hint:"ออกเดินทางจากแท็บสี่ภาค",go:"fights"},
@@ -114,7 +114,7 @@ const STORY_ARCS=[
  {n:5,title:"นานาชาติ",sub:"Endgame · เร็ว ๆ นี้",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
 function saArcReq(G,n){if(n===4){if(typeof regionOn==="function"&&!regionOn())return {soon:1,rows:[]};
-    const prov=(G.honors||[]).filter(h=>h.kind==="province").length;return {rows:[{t:"จบ Arc 3",ok:saArcDone(G,3)},{t:`แชมป์จังหวัด ${Math.min(2,prov)}/2 สมัย`,ok:prov>=2}]};}
+    const V=G.vec;return {rows:[{t:"จบ Arc 3",ok:saArcDone(G,3)},...(V&&!V.legacy&&V.end==="loan"&&!V.end2?[{t:"พลอยกลับมาที่ค่าย",ok:false}]:[])]};} /* v1.91.553: one condition, like the letter (regionReady) */
   return {rows:[{t:`จบ Arc ${n-1}`,ok:saArcDone(G,n-1)}]};}
 function saArcOpen(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.open(G));}
 function saArcDone(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.done(G));}

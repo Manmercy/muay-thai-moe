@@ -977,7 +977,7 @@ const TIER={local:{name:"地区レベル",win:4000,lose:2000,rep:1.5},district:{
 const REGION_LIVE=false;
 TIER.region={name:"四地方王座戦",win:12000,lose:5000,rep:2.5,off:1};
 function regionOn(){if(REGION_LIVE)return true;try{if(typeof location!=="undefined"&&/regiondev/.test(location.hash||""))localStorage.setItem("mtm_regiondev","1");return localStorage.getItem("mtm_regiondev")==="1";}catch(e){return false;}}
-const regionReady=G=>arcDone(G,"vector")&&(G.honors||[]).filter(h=>h.kind==="province").length>=2; /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
+const regionReady=G=>{const v=G.vec&&!G.vec.legacy?!!G.vec.end2&&absWeek(G)>=(G.vec.end2Abs||0)+6:!!(G.seen&&G.seen.y5_vector_resolve);return v||arcDone(G,"vector")&&(G.honors||[]).filter(h=>h.kind==="province").length>=2;}; /* v1.91.553 (Man 26 Dec): finishing Pailin's chapter is enough, won or lost, no titles asked; a very old save that never saw that ending still gets in on its third year with two titles · */ /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
 const regionBlock=(G,wk)=>{const R=G.region;if(!R)return false;const s=G.season||1;if(R.trip&&R.trip.season===s&&R.trip.wk===wk)return true; /* the whole camp is on the road that week */
   return Object.values(R.champ||{}).some(c=>c&&c.next&&c.next.season===s&&c.next.wk===wk);}; /* …or at a regional championship bout */
 let REGION_P=null;
@@ -995,7 +995,7 @@ function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isa
   addMail(G,{kind:"letter",tone:"naka",from:"ナーガ・エナジードリンク",title:"招待状：四地方王座戦",
     body:`シリチャイジム マネージャー様
 
-県王座を何度も獲得された実績を受け、ナーガ・エナジードリンクは貴ジムを、国内初の地方レベルのトーナメント「四地方王座戦」にご招待いたします。
+シリチャイジムの名は、バンコクにまで届いております。このたび、ナーガ・エナジードリンクは貴ジムを、国内初の地方レベルのトーナメント「四地方王座戦」にご招待いたします。
 
 各地方で4県の県ベルトをそろえ、北部・イサーン・中部・南部それぞれの地方王者にトロフィーをかけて挑戦してください。
 
@@ -9584,7 +9584,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.552";
+const VERSION="1.91.553";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -24780,9 +24780,10 @@ function trialNew(){if(UI.trBusy)return;UI.trBusy=1;UI.modal=null;toast("ジム�
   Promise.all([fetch(`saves/trial4.json?v=${window.MTM_BUILD||Date.now()}`).then(r=>{if(!r.ok)throw 0;return r.json();}),regionLoad()]).then(([s])=>{UI.trBusy=0;if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);
     s=safeFix(s);if(!s)throw 0;const sv=loadSave();G=s;G.trial=1;G.lb={off:1};G.gid="trial"+Date.now().toString(36);G.newsSeen=PATCH.id;G.seed=Math.floor(Math.random()*1e9);if(sv&&sv.player){G.player={name:sv.player.name,gender:sv.player.gender};if(sv.avatar)G.avatar=sv.avatar;}
     trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{});}catch(e){}
-    playScene(trialIntro(),()=>{playScene(rgGala(G),()=>{G.region.gala=1;G.region.galaDone=1;UI.tab="fights";UI.fsub="region";save();AU.startMusic("hub");render();},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
+    playScene(trialIntro(),()=>{playScene(rgGala(G).filter(s=>s.tr),()=>{G.region.gala=1;G.region.galaDone=1;UI.tab="fights";UI.fsub="region";save();AU.startMusic("hub");render();},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
   }).catch(e=>{UI.trBusy=0;console.error(e);if(G&&G.trial){G=null;UI.title="menu";}render();toast("お試しモードを開けませんでした。もう一度お試しください");});}
-const trialIntro=()=>[{n:"nar",t:"チェンマイのシリチャイジム · 4年目、招待状が届いた次の朝"},
+/* v1.91.553 (Man 26 Dec): a new player waited through 59 lines before the first tap of their own — now about 20; the full gala stays in Story Mode */
+const trialIntro=()=>[
  {n:"coach",t:"ようこそ、マネージャー。うちのジムは県王者になったばかりだ。今度は大きな戦いに招かれた。全国四つの地方を回って戦うぞ"},
  {n:"kati",f:"happy",l:"train",t:"カティです！ジムを作ったチャイじいちゃんの孫です。準備できてます！"},
  {n:"mali",f:"happy",l:"train",t:"マリです～。ジムでいちばん笑顔が得意です。キックも得意ですよ"},
@@ -25014,7 +25015,7 @@ const STORY_ARCS=[
   nodes:[
    {k:"s",t:"四地方の開幕式",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),hint:"バンコクで開催。ジム全員が招待されている"},
    {k:"h",opt:1,g:"限界突破",t:"限界突破 · ジムの外で修行",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"全能力値が20に達した。キャラクター画面からジムの外へ修行に出すと、上限が25になる",go:"people"},
-   {k:"f",g:"北部",bg:"night_north",t:"北部の県ベルト",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"四地方タブから出発",go:"fights"},
+   {k:"f",g:"北部",bg:"night_north",t:"北部の県ベルト",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"四地方タブから出発。クルー・デーンのおすすめは、Lv.28以上の選手",go:"fights"},
    {k:"f",g:"北部",bg:"night_north",t:"北部チャンピオン · バイブア",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"4本のベルトがそろうと挑戦状が届く",go:"fights"},
    {k:"h",opt:1,side:1,g:"北部",bg:"night_north",t:"金龍の影",done:G=>saEpN(G,"north").fin,prog:G=>{const E=saEpN(G,"north");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"north");return E.n/E.all;},hint:"バイブアの話は、彼女が助けを求めに来た旅のあとに始まる。話が待っている県には、旅の画面に 📜 がつく",go:"fights"},
    {k:"f",g:"イサーン",bg:"temple_dusk",t:"イサーンの県ベルト",w:4,done:G=>saArcBelts(G,"isan")>=4||saArcRg(G,"isan"),prog:G=>`${Math.min(4,saArcBelts(G,"isan"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"isan"))/4,hint:"四地方タブから出発",go:"fights"},
@@ -25036,7 +25037,7 @@ const STORY_ARCS=[
  {n:5,title:"国際編",sub:"エンドゲーム · 近日公開",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
 function saArcReq(G,n){if(n===4){if(typeof regionOn==="function"&&!regionOn())return {soon:1,rows:[]};
-    const prov=(G.honors||[]).filter(h=>h.kind==="province").length;return {rows:[{t:"Arc 3 クリア",ok:saArcDone(G,3)},{t:`県タイトル ${Math.min(2,prov)}/2 回`,ok:prov>=2}]};}
+    const V=G.vec;return {rows:[{t:"Arc 3 クリア",ok:saArcDone(G,3)},...(V&&!V.legacy&&V.end==="loan"&&!V.end2?[{t:"プロイがジムに戻る",ok:false}]:[])]};} /* v1.91.553: one condition, like the letter (regionReady) */
   return {rows:[{t:`Arc クリア ${n-1}`,ok:saArcDone(G,n-1)}]};}
 function saArcOpen(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.open(G));}
 function saArcDone(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.done(G));}

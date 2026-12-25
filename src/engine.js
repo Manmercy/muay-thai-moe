@@ -976,7 +976,7 @@ const TIER={local:{name:"ระดับตำบล",win:4000,lose:2000,rep:1.5
 const REGION_LIVE=false;
 TIER.region={name:"ศึกชิงเจ้าสี่ภาค",win:12000,lose:5000,rep:2.5,off:1};
 function regionOn(){if(REGION_LIVE)return true;try{if(typeof location!=="undefined"&&/regiondev/.test(location.hash||""))localStorage.setItem("mtm_regiondev","1");return localStorage.getItem("mtm_regiondev")==="1";}catch(e){return false;}}
-const regionReady=G=>arcDone(G,"vector")&&(G.honors||[]).filter(h=>h.kind==="province").length>=2; /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
+const regionReady=G=>{const v=G.vec&&!G.vec.legacy?!!G.vec.end2&&absWeek(G)>=(G.vec.end2Abs||0)+6:!!(G.seen&&G.seen.y5_vector_resolve);return v||arcDone(G,"vector")&&(G.honors||[]).filter(h=>h.kind==="province").length>=2;}; /* v1.91.553 (Man 26 Dec): finishing Pailin's chapter is enough, won or lost, no titles asked; a very old save that never saw that ending still gets in on its third year with two titles · */ /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
 const regionBlock=(G,wk)=>{const R=G.region;if(!R)return false;const s=G.season||1;if(R.trip&&R.trip.season===s&&R.trip.wk===wk)return true; /* the whole camp is on the road that week */
   return Object.values(R.champ||{}).some(c=>c&&c.next&&c.next.season===s&&c.next.wk===wk);}; /* …or at a regional championship bout */
 let REGION_P=null;
@@ -992,7 +992,7 @@ function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isa
   G.region={edition:1,startAbs:now,belts:Object.fromEntries(R.map(r=>[r,{}])),trip:null,nextTripAbs:now+1,galaAbs:now+1,
     champ:Object.fromEntries(R.map(r=>[r,{state:"locked",fid:null,w:0,l:0}])),cups:[],meet:{},hall:[],pend:[],gc:[]};
   addMail(G,{kind:"letter",tone:"naka",from:"นาคาเอเนอร์จี้ดริงค์",title:"จดหมายเชิญ: ศึกชิงเจ้าสี่ภาค",
-    body:`เรียน ผู้จัดการค่ายศิริชัย\n\nด้วยผลงานแชมป์จังหวัดหลายสมัย นาคาเอเนอร์จี้ดริงค์ขอเชิญค่ายของท่านร่วม "ศึกชิงเจ้าสี่ภาค" ทัวร์นาเมนต์ระดับภาคครั้งแรกของประเทศ\n\nเก็บเข็มขัดจังหวัดให้ครบสี่จังหวัดในแต่ละภาค แล้วท้าชิงถ้วยกับแชมป์ประจำภาค เหนือ อีสาน กลาง ใต้\n\nเปิดดูรายละเอียดและวางแผนการเดินทางได้ที่หน้าไฟต์ › ศึกชิงเจ้าสี่ภาค\n\nด้วยความนับถือ\nเกริก ประธานนาคาเอเนอร์จี้ดริงค์`});}
+    body:`เรียน ผู้จัดการค่ายศิริชัย\n\nชื่อของค่ายศิริชัยดังมาถึงกรุงเทพฯ แล้ว นาคาเอเนอร์จี้ดริงค์ขอเชิญค่ายของท่านร่วม "ศึกชิงเจ้าสี่ภาค" ทัวร์นาเมนต์ระดับภาคครั้งแรกของประเทศ\n\nเก็บเข็มขัดจังหวัดให้ครบสี่จังหวัดในแต่ละภาค แล้วท้าชิงถ้วยกับแชมป์ประจำภาค เหนือ อีสาน กลาง ใต้\n\nเปิดดูรายละเอียดและวางแผนการเดินทางได้ที่หน้าไฟต์ › ศึกชิงเจ้าสี่ภาค\n\nด้วยความนับถือ\nเกริก ประธานนาคาเอเนอร์จี้ดริงค์`});}
 /* weekly: send the invitation once the camp qualifies, tidy finished trips */
 function regionWeek(G){if(typeof cupWeekly==="function")cupWeekly(G);if(typeof vecWeekly==="function")vecWeekly(G);/* v1.91.254: Arc 3 starts eight weeks after the Golden Tiger */if(!regionOn())return;if(!G.region){if(regionReady(G))regionStart(G);return;}
   if(typeof REGION!=="undefined"&&REGION.weekly)REGION.weekly(G);}

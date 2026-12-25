@@ -420,35 +420,36 @@ function rgWarn5(G,n,now){const me=G.player&&G.player.name||"マネージャー"
   {n:"coach",t:`${me} 今度の四地方の戦いは、最後にナーガの五対五の試合があると聞いた`},
   {n:"coach",t:`今、うちのジムの選手は${n}人だけだ。そこまで行くなら、先に選手を増やしておいたほうがいい`},
   {n:"coach",t:"昔のライバルや、うちと仲のいい地方王者。気持ちが通じれば、移ってきたいと思ってくれるかもしれんぞ"}];}
+/* tr:1 = kept in the short gala of the try-it camp (trial.js) */
 function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),R=G.region,meet=(id,v)=>G2=>rgMeet(G2,id,v);return [
- {n:"nar",bg:"gala",t:"ジムの車が、バンコクの真ん中のホテルの前に止まった。ナーガ・エナジードリンクの看板は三階建ての高さ。中央で緑と金のナーガがとぐろを巻き、首をもたげている"},
+ {tr:1,n:"nar",bg:"gala",t:"ジムの車が、バンコクの真ん中のホテルの前に止まった。ナーガ・エナジードリンクの看板は三階建ての高さ。中央で緑と金のナーガがとぐろを巻き、首をもたげている"},
  {n:"nar",t:"等身大のナーガの着ぐるみが入口で手を振っている。客が通るたびに、シャドーを二発見せてくれる"},
  {n:"coach",t:"前にスーツを着たのは、孫の出家のときだ… 襟が苦しくてかなわん"},
  ...rgIf(fah,[{n:"fah",f:"flustered",l:"casual",t:"ただのパーティーって言ったじゃない！なんでみんな結婚式みたいな格好なの。ファー、ジャージで来たんだけど！"}]),
  ...rgIf(fah&&rgIn(G,"kati"),[{n:"kati",f:"happy",l:"casual",t:"招待状に「正装でお越しください」って書いてあるって言いましたよ… そしたら「ジャージだって正装よ」って"}]),
  {n:"nar",show:[],t:"宴会場の明かりが落ち、太鼓の音が大きくなった。司会者が舞台の真ん中に出てくる"},
- {n:"npc",who:"司会者",t:"皆さま、四地方王座戦へようこそ。タイで初めての大会です！ナーガ・エナジードリンク会長、かつて国のオリンピックメダル候補だった… クルークさん、お願いします！"},
+ {tr:1,n:"npc",who:"司会者",t:"皆さま、四地方王座戦へようこそ。タイで初めての大会です！ナーガ・エナジードリンク会長、かつて国のオリンピックメダル候補だった… クルークさん、お願いします！"},
  {n:"nar",show:[{id:"npc:krerk"}],t:"金のナーガを刺しゅうした深緑のスーツの男が舞台に上がった。にっこり笑い、片手をそっと上げて拍手を止める"},
  {n:"npc",who:"クルーク氏",t:"オリンピックは、もう遠い昔の話ですよ。今日は若い選手たちの日です。もう戦えない年寄りの日じゃありません"},
- {n:"npc",who:"クルーク氏",t:"ルールは簡単です。各地方に四つの県。県王者のベルトを四本そろえると、地方王者に挑戦できます。三試合で、二勝すればトロフィーです"},
- {n:"npc",who:"クルーク氏",t:"四つのトロフィーをそろえたジムが、四地方の王者です"},
+ {tr:1,n:"npc",who:"クルーク氏",t:"ルールは簡単です。各地方に四つの県。県王者のベルトを四本そろえると、地方王者に挑戦できます。三試合で、二勝すればトロフィーです"},
+ {tr:1,n:"npc",who:"クルーク氏",t:"四つのトロフィーをそろえたジムが、四地方の王者です"},
  {n:"npc",who:"クルーク氏",t:"ベルト集めの旅費は、各ジムでお願いしますね。トロフィー戦の費用は、ナーガ・エナジーが全部持ちます… ナーガを飲めば、いくらでも戦える！"},
  {n:"nar",show:[],t:"会場じゅうに笑い声が響いた。四つのスポットライトが舞台を照らし、司会者が地方王者の名前を一人ずつ読み上げる"},
- {vid:"regional_open"}, /* v1.91.429 (Man): 10-second anime opening of the four champions, like Kati's first-meeting clip */
- {n:"npc",who:"司会者",show:[{id:"baibua",l:"casual"}],t:"北部王者、棘を隠したラーンナーの蓮… バイブア！"},
+ {tr:1,vid:"regional_open"}, /* v1.91.429 (Man): 10-second anime opening of the four champions, like Kati's first-meeting clip */
+ {tr:1,n:"npc",who:"司会者",show:[{id:"baibua",l:"casual"}],t:"北部王者、棘を隠したラーンナーの蓮… バイブア！"},
  {n:"baibua",f:"happy",l:"casual",t:"こんにちは… チェンマイのブア・ターサオジムから来ました、バイブアです"},
  {n:"nar",t:"声が小さすぎて、司会者がマイクを近づけた。バイブアはにっこり笑った"},
- {n:"baibua",f:"happy",l:"casual",t:"私のヒジ、そんなに強くないんです… ただ、相手がよく立てなくなるだけで"},
- {n:"npc",who:"司会者",show:[{id:"tabtim",l:"casual"}],t:"イサーン王者、イサーンの一の紅玉… タプティム！"},
- {n:"tabtim",f:"happy",l:"casual",t:"みんな、こんにちはー！冷房すっごく効いてるね。冬のコラートより寒いよ、あはははは"},
+ {tr:1,n:"baibua",f:"happy",l:"casual",t:"私のヒジ、そんなに強くないんです… ただ、相手がよく立てなくなるだけで"},
+ {tr:1,n:"npc",who:"司会者",show:[{id:"tabtim",l:"casual"}],t:"イサーン王者、イサーンの一の紅玉… タプティム！"},
+ {tr:1,n:"tabtim",f:"happy",l:"casual",t:"みんな、こんにちはー！冷房すっごく効いてるね。冬のコラートより寒いよ、あはははは"},
  {n:"nar",t:"タプティムの大笑いに、会場じゅうがつられて笑った。でもそのあいだ、彼女は大股で歩いて、舞台の広さをこっそり測っていた"},
- {n:"npc",who:"司会者",show:[{id:"alicia",l:"casual"}],t:"中部王者、ムエタイのお姫様… アリシア！"},
+ {tr:1,n:"npc",who:"司会者",show:[{id:"alicia",l:"casual"}],t:"中部王者、ムエタイのお姫様… アリシア！"},
  {n:"nar",t:"会場が真っ白に光るほどフラッシュが続いた。アリシアはカメラ一台ずつに、一台も逃さず笑いかけた"},
- {n:"alicia",f:"happy",l:"casual",t:"ありがとうございます。Thank you, everyone. 今年は写真を撮りに来たんじゃありません。勝ちに来たんです"},
- {n:"npc",who:"司会者",show:[{id:"chaba",l:"casual"}],t:"そして南部王者、塵舞う南のパンチ… チャバー！"},
- {n:"chaba",f:"happy",l:"casual",t:"…戦いに来た。しゃべりに来たんじゃない"},
+ {tr:1,n:"alicia",f:"happy",l:"casual",t:"ありがとうございます。Thank you, everyone. 今年は写真を撮りに来たんじゃありません。勝ちに来たんです"},
+ {tr:1,n:"npc",who:"司会者",show:[{id:"chaba",l:"casual"}],t:"そして南部王者、塵舞う南のパンチ… チャバー！"},
+ {tr:1,n:"chaba",f:"happy",l:"casual",t:"…戦いに来た。しゃべりに来たんじゃない"},
  {n:"nar",t:"会場は三秒静まり、司会者が慌ててみんなに拍手を促した"},
- {n:"nar",t:"開会式が終わると、四人の王者は舞台を下り、まっすぐシリチャイジムのテーブルへやって来た",choice:[
+ {tr:1,n:"nar",t:"開会式が終わると、四人の王者は舞台を下り、まっすぐシリチャイジムのテーブルへやって来た",choice:[
    {t:"先にバイブアに声をかける",fx:meet("baibua",1),then:[{n:"baibua",f:"flustered",l:"casual",t:"本物のシリチャイジムのマネージャーさんですね… 父のジムみたいに小さいのに、ここまで来られて。どうやったのか、ずっと知りたかったんです"}]},
    {t:"先にタプティムに声をかける",fx:meet("tabtim",1),then:[{n:"tabtim",f:"happy",l:"casual",t:"マネージャーさん！顔、覚えてるよ。ジムの配信、すっごくおもしろいんだもん"}]},
    {t:"先にアリシアに声をかける",fx:meet("alicia",1),then:[{n:"alicia",f:"happy",l:"casual",t:"Oh、みんなが話してるジムですね。実物は動画より普通です …褒めてるんですよ"}]},
@@ -469,7 +470,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"pailin",f:"happy",t:"この会場のすべてのジムのデータは、もう私のタブレットに入っています …楽しい旅になりますように"},
  {n:"nar",show:[{id:"pailin"},{id:"npc:krerk"}],t:"クルーク氏がパイリンに歩み寄って握手し、肩を軽く二回叩いた。会場の誰が知るよりも、ずっと長い付き合いのように見えた"},
  {n:"nar",show:[],t:"カメラマンが全ジムを呼び、ナーガの看板の前で集合写真を撮った"},
- {fx:G2=>{for(const r of RG_ORDER)rgTouch(G2,RG_CID[r]);}},{n:"coach",t:"さあ、帰って練習だ。ベルト十六本は、いいスーツを着たからって手に入らんぞ"}];}
+ {tr:1,fx:G2=>{for(const r of RG_ORDER)rgTouch(G2,RG_CID[r]);}},{tr:1,n:"coach",t:"さあ、帰って練習だ。ベルト十六本は、いいスーツを着たからって手に入らんぞ"}];}
 /* the week after the first cup: the green-gold contract */
 const RG_C1_CALL={
  north:["マネージャーさんも、緑の封筒が届きましたよね… 14.3条。私も、あそこで引っかかりました","年の初めに、ベクターからバンコクで練習しないかって契約書が来たんです。そこにも同じ条項がありました。文字までそっくりで"],
@@ -2374,9 +2375,8 @@ ${RG[r].champ}（${RG[r].name}王者）が地方王座への挑戦を再び受�
       <section class="px card"><div class="lb-head"><span>#</span><span></span><span>選手</span><span>戦績</span><span>点</span></div>${top}${rest?`<details class="rg-more"><summary>全順位を見る</summary>${rest}</details>`:""}</section>
       <section class="px card"><h4>最近の試合</h4>${log}</section>`;},
   html(){this.css();
-    if(!G.region){const t=(G.honors||[]).filter(h=>h.kind==="province").length;
-      return `<section class="px card"><h3>四地方王座戦</h3><p>Arc 3を終え、ジムが県王者を2回獲得すると、全国大会から招待状が届く</p>
-       <div class="kv-row"><span>県王者</span><b>${Math.min(2,t)} / 2</b></div>
+    if(!G.region){
+      return `<section class="px card"><h3>四地方王座戦</h3><p>Arc 3を終えると、招待状がジムに届く</p>
        ${!REGION_LIVE?`<div class="mfoot"><button class="btn gold" data-act="rgdevstart">章を今すぐ開く（テストモード）</button></div>`:""}</section>`;}
     rgApply(G);const R=G.region,T=R.trip,cups=(R.cups||[]).length,belts=this.beltTotal(G),nx=T?null:this.tripWeek(G);
     const tripCard=T?`<section class="px card rg-trip"><h3>予定の遠征</h3><div class="kv-row"><span>${esc(ROAD_DEST[T.dest].name)} · ${esc(RG[ROAD_DEST[T.dest].r].name)}</span><b>第${T.wk}週</b></div>

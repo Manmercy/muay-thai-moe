@@ -977,7 +977,7 @@ const TIER={local:{name:"区级",win:4000,lose:2000,rep:1.5},district:{name:"县
 const REGION_LIVE=false;
 TIER.region={name:"四地区冠军赛",win:12000,lose:5000,rep:2.5,off:1};
 function regionOn(){if(REGION_LIVE)return true;try{if(typeof location!=="undefined"&&/regiondev/.test(location.hash||""))localStorage.setItem("mtm_regiondev","1");return localStorage.getItem("mtm_regiondev")==="1";}catch(e){return false;}}
-const regionReady=G=>arcDone(G,"vector")&&(G.honors||[]).filter(h=>h.kind==="province").length>=2; /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
+const regionReady=G=>{const v=G.vec&&!G.vec.legacy?!!G.vec.end2&&absWeek(G)>=(G.vec.end2Abs||0)+6:!!(G.seen&&G.seen.y5_vector_resolve);return v||arcDone(G,"vector")&&(G.honors||[]).filter(h=>h.kind==="province").length>=2;}; /* v1.91.553 (Man 26 Dec): finishing Pailin's chapter is enough, won or lost, no titles asked; a very old save that never saw that ending still gets in on its third year with two titles · */ /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
 const regionBlock=(G,wk)=>{const R=G.region;if(!R)return false;const s=G.season||1;if(R.trip&&R.trip.season===s&&R.trip.wk===wk)return true; /* the whole camp is on the road that week */
   return Object.values(R.champ||{}).some(c=>c&&c.next&&c.next.season===s&&c.next.wk===wk);}; /* …or at a regional championship bout */
 let REGION_P=null;
@@ -995,7 +995,7 @@ function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isa
   addMail(G,{kind:"letter",tone:"naka",from:"那伽能量饮料",title:"邀请函：四地区冠军赛",
     body:`诗里猜拳馆 经理 台启
 
-鉴于贵馆多次夺得府冠军的成绩，那伽能量饮料诚邀贵馆参加全国首个地区级锦标赛“四地区冠军赛”。
+诗里猜拳馆的名声已经传到曼谷，那伽能量饮料诚邀贵馆参加全国首个地区级锦标赛“四地区冠军赛”。
 
 请在各地区集齐四府的府级腰带，再向北部、东北部、中部、南部的地区冠军挑战，争夺奖杯。
 
@@ -9584,7 +9584,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.552";
+const VERSION="1.91.553";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -24780,9 +24780,10 @@ function trialNew(){if(UI.trBusy)return;UI.trBusy=1;UI.modal=null;toast("正在�
   Promise.all([fetch(`saves/trial4.json?v=${window.MTM_BUILD||Date.now()}`).then(r=>{if(!r.ok)throw 0;return r.json();}),regionLoad()]).then(([s])=>{UI.trBusy=0;if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);
     s=safeFix(s);if(!s)throw 0;const sv=loadSave();G=s;G.trial=1;G.lb={off:1};G.gid="trial"+Date.now().toString(36);G.newsSeen=PATCH.id;G.seed=Math.floor(Math.random()*1e9);if(sv&&sv.player){G.player={name:sv.player.name,gender:sv.player.gender};if(sv.avatar)G.avatar=sv.avatar;}
     trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{});}catch(e){}
-    playScene(trialIntro(),()=>{playScene(rgGala(G),()=>{G.region.gala=1;G.region.galaDone=1;UI.tab="fights";UI.fsub="region";save();AU.startMusic("hub");render();},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
+    playScene(trialIntro(),()=>{playScene(rgGala(G).filter(s=>s.tr),()=>{G.region.gala=1;G.region.galaDone=1;UI.tab="fights";UI.fsub="region";save();AU.startMusic("hub");render();},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
   }).catch(e=>{UI.trBusy=0;console.error(e);if(G&&G.trial){G=null;UI.title="menu";}render();toast("无法打开试玩模式，请再试一次");});}
-const trialIntro=()=>[{n:"nar",t:"清迈，诗里猜拳馆 · 第4年，邀请信送到后的第一个早晨"},
+/* v1.91.553 (Man 26 Dec): a new player waited through 59 lines before the first tap of their own — now about 20; the full gala stays in Story Mode */
+const trialIntro=()=>[
  {n:"coach",t:"欢迎，经理。我们拳馆刚拿下府冠军，现在受邀参加大赛，要去全国四个地区巡回出赛"},
  {n:"kati",f:"happy",l:"train",t:"我是卡蒂！拳馆创办人猜爷爷的孙女，我准备好了！"},
  {n:"mali",f:"happy",l:"train",t:"茉莉是茉莉～，全馆最会笑的，踢腿也很厉害哦～"},
@@ -25014,7 +25015,7 @@ const STORY_ARCS=[
   nodes:[
    {k:"s",t:"四地区开幕典礼",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),hint:"在曼谷举行，全馆都受到邀请"},
    {k:"h",opt:1,g:"突破极限",t:"突破极限 · 离馆修行",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"所有能力都到20了。从角色页面派她离馆修行，上限会变成25",go:"people"},
-   {k:"f",g:"北部",bg:"night_north",t:"北部的府级腰带",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"从四地区分页出发",go:"fights"},
+   {k:"f",g:"北部",bg:"night_north",t:"北部的府级腰带",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"从四地区分页出发。丹师傅建议有 Lv.28 以上的选手",go:"fights"},
    {k:"f",g:"北部",bg:"night_north",t:"北部冠军 · 拜布",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"集满4条腰带后会收到挑战书",go:"fights"},
    {k:"h",opt:1,side:1,g:"北部",bg:"night_north",t:"金龙之影",done:G=>saEpN(G,"north").fin,prog:G=>{const E=saEpN(G,"north");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"north");return E.n/E.all;},hint:"拜布的故事，会在她来求助的那趟旅程之后开启。有故事等着的府，旅行画面会出现 📜 标记",go:"fights"},
    {k:"f",g:"东北部（伊森）",bg:"temple_dusk",t:"东北部的府级腰带",w:4,done:G=>saArcBelts(G,"isan")>=4||saArcRg(G,"isan"),prog:G=>`${Math.min(4,saArcBelts(G,"isan"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"isan"))/4,hint:"从四地区分页出发",go:"fights"},
@@ -25036,7 +25037,7 @@ const STORY_ARCS=[
  {n:5,title:"国际篇",sub:"终局 · 即将开放",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
 function saArcReq(G,n){if(n===4){if(typeof regionOn==="function"&&!regionOn())return {soon:1,rows:[]};
-    const prov=(G.honors||[]).filter(h=>h.kind==="province").length;return {rows:[{t:"Arc 3 通关",ok:saArcDone(G,3)},{t:`府冠军 ${Math.min(2,prov)}/2 届`,ok:prov>=2}]};}
+    const V=G.vec;return {rows:[{t:"Arc 3 通关",ok:saArcDone(G,3)},...(V&&!V.legacy&&V.end==="loan"&&!V.end2?[{t:"珀洛伊回到拳馆",ok:false}]:[])]};} /* v1.91.553: one condition, like the letter (regionReady) */
   return {rows:[{t:`完成 Arc ${n-1}`,ok:saArcDone(G,n-1)}]};}
 function saArcOpen(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.open(G));}
 function saArcDone(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.done(G));}

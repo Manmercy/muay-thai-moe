@@ -13,9 +13,10 @@ function trialNew(){if(UI.trBusy)return;UI.trBusy=1;UI.modal=null;toast("กำ�
   Promise.all([fetch(`saves/trial4.json?v=${window.MTM_BUILD||Date.now()}`).then(r=>{if(!r.ok)throw 0;return r.json();}),regionLoad()]).then(([s])=>{UI.trBusy=0;if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);
     s=safeFix(s);if(!s)throw 0;const sv=loadSave();G=s;G.trial=1;G.lb={off:1};G.gid="trial"+Date.now().toString(36);G.newsSeen=PATCH.id;G.seed=Math.floor(Math.random()*1e9);if(sv&&sv.player){G.player={name:sv.player.name,gender:sv.player.gender};if(sv.avatar)G.avatar=sv.avatar;}
     trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{});}catch(e){}
-    playScene(trialIntro(),()=>{playScene(rgGala(G),()=>{G.region.gala=1;G.region.galaDone=1;UI.tab="fights";UI.fsub="region";save();AU.startMusic("hub");render();},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
+    playScene(trialIntro(),()=>{playScene(rgGala(G).filter(s=>s.tr),()=>{G.region.gala=1;G.region.galaDone=1;UI.tab="fights";UI.fsub="region";save();AU.startMusic("hub");render();},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
   }).catch(e=>{UI.trBusy=0;console.error(e);if(G&&G.trial){G=null;UI.title="menu";}render();toast("เปิดโหมดลองเล่นไม่ได้ ลองใหม่อีกครั้ง");});}
-const trialIntro=()=>[{n:"nar",t:"ค่ายศิริชัย เชียงใหม่ · ปีที่ 4 เช้าวันแรกหลังจดหมายเชิญมาถึง"},
+/* v1.91.553 (Man 26 Dec): a new player waited through 59 lines before the first tap of their own — now about 20; the full gala stays in Story Mode */
+const trialIntro=()=>[
  {n:"coach",t:"ยินดีต้อนรับ ผู้จัดการ ค่ายเราเพิ่งได้แชมป์จังหวัด ตอนนี้ได้รับเชิญไปศึกใหญ่ ตระเวนชกสี่ภาคทั่วประเทศ"},
  {n:"kati",f:"happy",l:"train",t:"กะทิค่ะ! หลานปู่ชัยเจ้าของค่าย หนูพร้อมแล้วค่ะ"},
  {n:"mali",f:"happy",l:"train",t:"มะลิค่ะ~ ยิ้มเก่งที่สุดในค่าย เตะเก่งด้วยนะคะ"},

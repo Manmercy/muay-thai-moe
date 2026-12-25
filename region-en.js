@@ -697,35 +697,36 @@ function rgWarn5(G,n,now){const me=G.player&&G.player.name||"Manager";return now
   {n:"coach",t:`${me}, word is this Four Regions tournament ends with a five-on-five night run by Naka.`},
   {n:"coach",t:`Right now the camp only has ${n} fighters. If we mean to get that far, better find more before then.`},
   {n:"coach",t:"An old rival, or a regional champion who's close to the camp — if hearts line up, she might want to move in with us."}];}
+/* tr:1 = kept in the short gala of the try-it camp (trial.js) */
 function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),R=G.region,meet=(id,v)=>G2=>rgMeet(G2,id,v);return [
- {n:"nar",bg:"gala",t:"The camp's van pulls up in front of a hotel in the middle of Bangkok. A Naga Energy Drink banner three storeys high hangs above, a green-gold naga coiled at the centre, head raised high."},
+ {tr:1,n:"nar",bg:"gala",t:"The camp's van pulls up in front of a hotel in the middle of Bangkok. A Naga Energy Drink banner three storeys high hangs above, a green-gold naga coiled at the centre, head raised high."},
  {n:"nar",t:"A life-size naga mascot waves at the door. Every time a guest walks past, it throws two punches at the air."},
  {n:"coach",t:"The last time I wore a suit was my nephew's ordination… This collar's strangling me."},
  ...rgIf(fah,[{n:"fah",f:"flustered",l:"casual",t:"You said it was a party! Why is everyone dressed for a wedding? Fah came in a tracksuit!"}]),
  ...rgIf(fah&&rgIn(G,"kati"),[{n:"kati",f:"happy",l:"casual",t:"I told you the invitation said \"smart dress\"… and Fah said \"tracksuits are smart\"."}]),
  {n:"nar",show:[],t:"The ballroom lights dim. A long drum roll starts, and the MC walks out to centre stage."},
- {n:"npc",who:"MC",t:"Welcome, everyone, to the Four Regions Cup, the first in Thailand! Please welcome the chairman of Naga Energy Drink, once the nation's Olympic medal hope… Khun Krerk!"},
+ {tr:1,n:"npc",who:"MC",t:"Welcome, everyone, to the Four Regions Cup, the first in Thailand! Please welcome the chairman of Naga Energy Drink, once the nation's Olympic medal hope… Khun Krerk!"},
  {n:"nar",show:[{id:"npc:krerk"}],t:"A man in a dark green suit embroidered with a golden naga walks on stage, smiling wide, and gently raises a hand to quiet the applause."},
  {n:"npc",who:"Khun Krerk",t:"The Olympics was a long time ago. Today belongs to the young fighters, not to an old man who can't fight anymore."},
- {n:"npc",who:"Khun Krerk",t:"The rules are simple. Each region has four provinces. Collect all four provincial champion belts and you earn the right to challenge the regional champion. Three bouts, win two, take the cup."},
- {n:"npc",who:"Khun Krerk",t:"The camp that takes all four cups is champion of the Four Regions"},
+ {tr:1,n:"npc",who:"Khun Krerk",t:"The rules are simple. Each region has four provinces. Collect all four provincial champion belts and you earn the right to challenge the regional champion. Three bouts, win two, take the cup."},
+ {tr:1,n:"npc",who:"Khun Krerk",t:"The camp that takes all four cups is champion of the Four Regions"},
  {n:"npc",who:"Khun Krerk",t:"Camps pay their own way while collecting belts. For the cup bouts, Naga Energy covers everything… Drink Naga, never run out of gas!"},
  {n:"nar",show:[],t:"Laughter fills the room. Four spotlights fall on the stage, and the MC reads out the regional champions one by one."},
- {vid:"regional_open"}, /* v1.91.429 (Man): 10-second anime opening of the four champions, like Kati's first-meeting clip */
- {n:"npc",who:"MC",show:[{id:"baibua",l:"casual"}],t:"The champion of the North, the lotus with hidden thorns of Lanna… Baibua!"},
+ {tr:1,vid:"regional_open"}, /* v1.91.429 (Man): 10-second anime opening of the four champions, like Kati's first-meeting clip */
+ {tr:1,n:"npc",who:"MC",show:[{id:"baibua",l:"casual"}],t:"The champion of the North, the lotus with hidden thorns of Lanna… Baibua!"},
  {n:"baibua",f:"happy",l:"casual",t:"Hello… I'm Baibua, from Bua Tha Sao Camp in Chiang Mai."},
  {n:"nar",t:"So quiet that the MC has to hold the mic right up close. Baibua smiles sweetly."},
- {n:"baibua",f:"happy",l:"casual",t:"My elbows aren't very strong… it's just that people tend not to get up afterwards."},
- {n:"npc",who:"MC",show:[{id:"tabtim",l:"casual"}],t:"The champion of Isan, the Ruby of the Isan Plains… Tabtim!"},
- {n:"tabtim",f:"happy",l:"casual",t:"Hello, everybody! The air-con is freezing, colder than Korat in winter! Hahaha!"},
+ {tr:1,n:"baibua",f:"happy",l:"casual",t:"My elbows aren't very strong… it's just that people tend not to get up afterwards."},
+ {tr:1,n:"npc",who:"MC",show:[{id:"tabtim",l:"casual"}],t:"The champion of Isan, the Ruby of the Isan Plains… Tabtim!"},
+ {tr:1,n:"tabtim",f:"happy",l:"casual",t:"Hello, everybody! The air-con is freezing, colder than Korat in winter! Hahaha!"},
  {n:"nar",t:"Tabtim laughs so loud the whole room laughs with her, but all the while she's quietly pacing out the width of the ring."},
- {n:"npc",who:"MC",show:[{id:"alicia",l:"casual"}],t:"The champion of the Central Plains, the Muay Thai Princess… Alicia!"},
+ {tr:1,n:"npc",who:"MC",show:[{id:"alicia",l:"casual"}],t:"The champion of the Central Plains, the Muay Thai Princess… Alicia!"},
  {n:"nar",t:"Camera flashes light up the whole room. Alicia smiles at every lens, one by one, without missing a single one."},
- {n:"alicia",f:"happy",l:"casual",t:"Thank you. Thank you, everyone. I'm not here for photos this year. I'm here to win."},
- {n:"npc",who:"MC",show:[{id:"chaba",l:"casual"}],t:"And the champion of the South, the Typhoon Fist… Chaba!"},
- {n:"chaba",f:"happy",l:"casual",t:"…I came to fight, not to talk."},
+ {tr:1,n:"alicia",f:"happy",l:"casual",t:"Thank you. Thank you, everyone. I'm not here for photos this year. I'm here to win."},
+ {tr:1,n:"npc",who:"MC",show:[{id:"chaba",l:"casual"}],t:"And the champion of the South, the Typhoon Fist… Chaba!"},
+ {tr:1,n:"chaba",f:"happy",l:"casual",t:"…I came to fight, not to talk."},
  {n:"nar",t:"The room goes silent for three seconds, then the MC hurriedly calls for applause."},
- {n:"nar",t:"Once the opening is over, the four champions step down from the stage and head straight for Sirichai's table.",choice:[
+ {tr:1,n:"nar",t:"Once the opening is over, the four champions step down from the stage and head straight for Sirichai's table.",choice:[
    {t:"Greet Baibua first",fx:meet("baibua",1),then:[{n:"baibua",f:"flustered",l:"casual",t:"The real Sirichai manager… a small camp like my father's, and you made it here. I've wanted to know for ages how you did it, jao."}]},
    {t:"Greet Tabtim first",fx:meet("tabtim",1),then:[{n:"tabtim",f:"happy",l:"casual",t:"Manager! Tabtim recognises you! Your camp's lives are so much fun!"}]},
    {t:"Greet Alicia first",fx:meet("alicia",1),then:[{n:"alicia",f:"happy",l:"casual",t:"Oh, the camp everyone talks about. You look more ordinary than in the clips. …That's a compliment."}]},
@@ -746,7 +747,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"pailin",f:"happy",t:"Every camp in this room is already on my tablet. …Enjoy the trip."},
  {n:"nar",show:[{id:"pailin"},{id:"npc:krerk"}],t:"Khun Krerk walks over and shakes Pailin's hand, patting her shoulder twice, like two people who have known each other far longer than anyone here knows."},
  {n:"nar",show:[],t:"The photographer calls every camp up for a group photo in front of the naga banner."},
- {fx:G2=>{for(const r of RG_ORDER)rgTouch(G2,RG_CID[r]);}},{n:"coach",t:"Right, back to training. Sixteen belts don't come from looking sharp in a suit."}];}
+ {tr:1,fx:G2=>{for(const r of RG_ORDER)rgTouch(G2,RG_CID[r]);}},{tr:1,n:"coach",t:"Right, back to training. Sixteen belts don't come from looking sharp in a suit."}];}
 /* the week after the first cup: the green-gold contract */
 const RG_C1_CALL={
  north:["You got the green envelope too, Manager… Clause fourteen point three. I tripped over it as well.","Vector sent me a contract early this year, inviting me to train in Bangkok. It had a clause like this too — word for word, jao."],
@@ -2651,9 +2652,8 @@ ${RG[r].champ}, the new champion of ${RG[r].name} is open to a title challenge a
       <section class="px card"><div class="lb-head"><span>#</span><span></span><span>Fighter</span><span>Record</span><span>Pts</span></div>${top}${rest?`<details class="rg-more"><summary>See the full table</summary>${rest}</details>`:""}</section>
       <section class="px card"><h4>Latest bouts</h4>${log}</section>`;},
   html(){this.css();
-    if(!G.region){const t=(G.honors||[]).filter(h=>h.kind==="province").length;
-      return `<section class="px card"><h3>The Four Regions</h3><p>A national tournament will send you an invitation once Arc 3 is finished and the camp has won the provincial title twice</p>
-       <div class="kv-row"><span>Provincial titles</span><b>${Math.min(2,t)} / 2</b></div>
+    if(!G.region){
+      return `<section class="px card"><h3>The Four Regions</h3><p>The invitation reaches the camp once Arc 3 is finished</p>
        ${!REGION_LIVE?`<div class="mfoot"><button class="btn gold" data-act="rgdevstart">Open the chapter now (test mode)</button></div>`:""}</section>`;}
     rgApply(G);const R=G.region,T=R.trip,cups=(R.cups||[]).length,belts=this.beltTotal(G),nx=T?null:this.tripWeek(G);
     const tripCard=T?`<section class="px card rg-trip"><h3>Planned trip</h3><div class="kv-row"><span>${esc(ROAD_DEST[T.dest].name)} · ${esc(RG[ROAD_DEST[T.dest].r].name)}</span><b>Week ${T.wk}</b></div>

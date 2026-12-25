@@ -976,7 +976,7 @@ const TIER={local:{name:"区级",win:4000,lose:2000,rep:1.5},district:{name:"县
 const REGION_LIVE=false;
 TIER.region={name:"四地区冠军赛",win:12000,lose:5000,rep:2.5,off:1};
 function regionOn(){if(REGION_LIVE)return true;try{if(typeof location!=="undefined"&&/regiondev/.test(location.hash||""))localStorage.setItem("mtm_regiondev","1");return localStorage.getItem("mtm_regiondev")==="1";}catch(e){return false;}}
-const regionReady=G=>arcDone(G,"vector")&&(G.honors||[]).filter(h=>h.kind==="province").length>=2; /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
+const regionReady=G=>{const v=G.vec&&!G.vec.legacy?!!G.vec.end2&&absWeek(G)>=(G.vec.end2Abs||0)+6:!!(G.seen&&G.seen.y5_vector_resolve);return v||arcDone(G,"vector")&&(G.honors||[]).filter(h=>h.kind==="province").length>=2;}; /* v1.91.553 (Man 26 Dec): finishing Pailin's chapter is enough, won or lost, no titles asked; a very old save that never saw that ending still gets in on its third year with two titles · */ /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
 const regionBlock=(G,wk)=>{const R=G.region;if(!R)return false;const s=G.season||1;if(R.trip&&R.trip.season===s&&R.trip.wk===wk)return true; /* the whole camp is on the road that week */
   return Object.values(R.champ||{}).some(c=>c&&c.next&&c.next.season===s&&c.next.wk===wk);}; /* …or at a regional championship bout */
 let REGION_P=null;
@@ -994,7 +994,7 @@ function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isa
   addMail(G,{kind:"letter",tone:"naka",from:"那伽能量饮料",title:"邀请函：四地区冠军赛",
     body:`诗里猜拳馆 经理 台启
 
-鉴于贵馆多次夺得府冠军的成绩，那伽能量饮料诚邀贵馆参加全国首个地区级锦标赛“四地区冠军赛”。
+诗里猜拳馆的名声已经传到曼谷，那伽能量饮料诚邀贵馆参加全国首个地区级锦标赛“四地区冠军赛”。
 
 请在各地区集齐四府的府级腰带，再向北部、东北部、中部、南部的地区冠军挑战，争夺奖杯。
 

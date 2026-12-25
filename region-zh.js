@@ -697,35 +697,36 @@ function rgWarn5(G,n,now){const me=G.player&&G.player.name||"经理";return now?
   {n:"coach",t:`${me} 我听说这次四地区之战，最后会以那伽的五对五收尾`},
   {n:"coach",t:`现在我们拳馆的拳手只有 ${n} 人，如果要走到那一步，最好先多找些人`},
   {n:"coach",t:"老对手，或是跟我们拳馆要好的地区冠军，要是心意相通，说不定他们会想搬过来"}];}
+/* tr:1 = kept in the short gala of the try-it camp (trial.js) */
 function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),R=G.region,meet=(id,v)=>G2=>rgMeet(G2,id,v);return [
- {n:"nar",bg:"gala",t:"拳馆的车停在曼谷市中心的饭店前，那伽能量饮料的看板有三层楼高，绿金色的那伽盘着身子昂首立在正中央"},
+ {tr:1,n:"nar",bg:"gala",t:"拳馆的车停在曼谷市中心的饭店前，那伽能量饮料的看板有三层楼高，绿金色的那伽盘着身子昂首立在正中央"},
  {n:"nar",t:"跟真人一样大的那伽吉祥物站在门口挥手，每有客人经过，就打两下空拳给人看"},
  {n:"coach",t:"我上次穿西装是孙子剃度的时候……领口勒得要命"},
  ...rgIf(fah,[{n:"fah",f:"flustered",l:"casual",t:"不是说只是宴会吗！为什么大家穿得像去喝喜酒，珐可是穿运动服来的！"}]),
  ...rgIf(fah&&rgIn(G,"kati"),[{n:"kati",f:"happy",l:"casual",t:"我说过了，邀请卡上写着“请着正式服装”……珐说“运动服也很正式”"}]),
  {n:"nar",show:[],t:"宴会厅灯光暗下，长鼓声越来越急，主持人走到舞台中央"},
- {n:"npc",who:"主持人",t:"欢迎各位莅临四地区冠军赛，泰国史上第一次！有请那伽能量饮料的董事长，昔日国家的奥运奖牌希望……格立先生！"},
+ {tr:1,n:"npc",who:"主持人",t:"欢迎各位莅临四地区冠军赛，泰国史上第一次！有请那伽能量饮料的董事长，昔日国家的奥运奖牌希望……格立先生！"},
  {n:"nar",show:[{id:"npc:krerk"}],t:"一位身穿深绿西装、绣着金色那伽的男人走上台，笑容灿烂，然后抬手轻轻止住掌声"},
  {n:"npc",who:"格立先生",t:"奥运是很久以前的事了，今天是年轻拳手们的日子，不是打不动的老人的"},
- {n:"npc",who:"格立先生",t:"规则很简单，每个地区四个府，集齐四条府冠军腰带，就有资格挑战地区冠军，打三场，赢两场拿奖杯"},
- {n:"npc",who:"格立先生",t:"哪家拳馆集齐四座奖杯，就是四地区冠军"},
+ {tr:1,n:"npc",who:"格立先生",t:"规则很简单，每个地区四个府，集齐四条府冠军腰带，就有资格挑战地区冠军，打三场，赢两场拿奖杯"},
+ {tr:1,n:"npc",who:"格立先生",t:"哪家拳馆集齐四座奖杯，就是四地区冠军"},
  {n:"npc",who:"格立先生",t:"收集腰带时的旅费，请各拳馆自行负担，至于奖杯战，那伽能量全额支付……喝那伽，打不完！"},
  {n:"nar",show:[],t:"笑声响遍全场，四盏聚光灯照在舞台上，主持人逐一念出各地区冠军的名字"},
- {vid:"regional_open"}, /* v1.91.429 (Man): 10-second anime opening of the four champions, like Kati's first-meeting clip */
- {n:"npc",who:"主持人",show:[{id:"baibua",l:"casual"}],t:"北部冠军，兰纳的藏刺莲花……拜布！"},
+ {tr:1,vid:"regional_open"}, /* v1.91.429 (Man): 10-second anime opening of the four champions, like Kati's first-meeting clip */
+ {tr:1,n:"npc",who:"主持人",show:[{id:"baibua",l:"casual"}],t:"北部冠军，兰纳的藏刺莲花……拜布！"},
  {n:"baibua",f:"happy",l:"casual",t:"大家好……我是拜布，来自清迈莲花他绍拳馆"},
  {n:"nar",t:"声音小到主持人得把麦克风凑近，拜布笑得甜甜的"},
- {n:"baibua",f:"happy",l:"casual",t:"我的手肘也没有多重啦……只是对手常常站不起来而已"},
- {n:"npc",who:"主持人",show:[{id:"tabtim",l:"casual"}],t:"伊善冠军，伊善第一红宝石……塔婷！"},
- {n:"tabtim",f:"happy",l:"casual",t:"大家好啊！冷气超强的，比呵叻的冬天还冷，哈哈哈"},
+ {tr:1,n:"baibua",f:"happy",l:"casual",t:"我的手肘也没有多重啦……只是对手常常站不起来而已"},
+ {tr:1,n:"npc",who:"主持人",show:[{id:"tabtim",l:"casual"}],t:"伊善冠军，伊善第一红宝石……塔婷！"},
+ {tr:1,n:"tabtim",f:"happy",l:"casual",t:"大家好啊！冷气超强的，比呵叻的冬天还冷，哈哈哈"},
  {n:"nar",t:"塔婷放声大笑，全场也跟着笑，可是她同时偷偷迈着大步，量着舞台的宽度"},
- {n:"npc",who:"主持人",show:[{id:"alicia",l:"casual"}],t:"中部冠军，泰拳公主……艾丽西亚！"},
+ {tr:1,n:"npc",who:"主持人",show:[{id:"alicia",l:"casual"}],t:"中部冠军，泰拳公主……艾丽西亚！"},
  {n:"nar",t:"闪光灯连闪到全场发白，艾丽西亚对着每一台镜头微笑，一台都没漏掉"},
- {n:"alicia",f:"happy",l:"casual",t:"谢谢大家，Thank you, everyone. 今年我不是来拍照的，我是来赢的"},
- {n:"npc",who:"主持人",show:[{id:"chaba",l:"casual"}],t:"还有南部冠军，南方扬尘拳……查芭！"},
- {n:"chaba",f:"happy",l:"casual",t:"……来打拳，不是来说话"},
+ {tr:1,n:"alicia",f:"happy",l:"casual",t:"谢谢大家，Thank you, everyone. 今年我不是来拍照的，我是来赢的"},
+ {tr:1,n:"npc",who:"主持人",show:[{id:"chaba",l:"casual"}],t:"还有南部冠军，南方扬尘拳……查芭！"},
+ {tr:1,n:"chaba",f:"happy",l:"casual",t:"……来打拳，不是来说话"},
  {n:"nar",t:"全场安静了三秒，主持人赶紧请大家鼓掌"},
- {n:"nar",t:"开幕式结束后，四位冠军走下台，直直走向诗里猜拳馆的桌子",choice:[
+ {tr:1,n:"nar",t:"开幕式结束后，四位冠军走下台，直直走向诗里猜拳馆的桌子",choice:[
    {t:"先跟拜布打招呼",fx:meet("baibua",1),then:[{n:"baibua",f:"flustered",l:"casual",t:"是诗里猜拳馆的经理本人耶……拳馆跟我爸爸的一样小，却能来到这里，我一直很想知道是怎么做到的"}]},
    {t:"先跟塔婷打招呼",fx:meet("tabtim",1),then:[{n:"tabtim",f:"happy",l:"casual",t:"经理！塔婷认得你的脸，你们拳馆的直播超好玩的"}]},
    {t:"先跟艾丽西亚打招呼",fx:meet("alicia",1),then:[{n:"alicia",f:"happy",l:"casual",t:"Oh，大家都在讲的那间拳馆，本人看起来比影片普通呢……我是在称赞哦"}]},
@@ -746,7 +747,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"pailin",f:"happy",t:"在场每间拳馆的资料，都已经在我的平板里了……祝各位旅途愉快"},
  {n:"nar",show:[{id:"pailin"},{id:"npc:krerk"}],t:"格立先生走过去跟派琳握手，轻轻拍了她肩膀两下，看起来他们认识的时间，比在场任何人知道的都久"},
  {n:"nar",show:[],t:"摄影师叫各拳馆上台，在那伽看板前拍大合照"},
- {fx:G2=>{for(const r of RG_ORDER)rgTouch(G2,RG_CID[r]);}},{n:"coach",t:"好了，回去练习吧，十六条腰带可不是穿帅气西装就会来的"}];}
+ {tr:1,fx:G2=>{for(const r of RG_ORDER)rgTouch(G2,RG_CID[r]);}},{tr:1,n:"coach",t:"好了，回去练习吧，十六条腰带可不是穿帅气西装就会来的"}];}
 /* the week after the first cup: the green-gold contract */
 const RG_C1_CALL={
  north:["经理也收到绿信封了对吧……第14.3条，我也卡在那里","维克特年初寄过合约给我，邀我去曼谷练习，里面也有这种条款，连文字都一模一样"],
@@ -2651,9 +2652,8 @@ ${RG[r].champ}（${RG[r].name}冠军）再次接受地区冠军挑战 · 重赛�
       <section class="px card"><div class="lb-head"><span>#</span><span></span><span>拳手</span><span>战绩</span><span>积分</span></div>${top}${rest?`<details class="rg-more"><summary>查看完整排名</summary>${rest}</details>`:""}</section>
       <section class="px card"><h4>最近的比赛</h4>${log}</section>`;},
   html(){this.css();
-    if(!G.region){const t=(G.honors||[]).filter(h=>h.kind==="province").length;
-      return `<section class="px card"><h3>四地区冠军赛</h3><p>完成 Arc 3，且拳馆两次夺得府冠军后，这项全国大赛会寄来邀请函</p>
-       <div class="kv-row"><span>府冠军</span><b>${Math.min(2,t)} / 2</b></div>
+    if(!G.region){
+      return `<section class="px card"><h3>四地区冠军赛</h3><p>完成 Arc 3 后，邀请函会寄到拳馆</p>
        ${!REGION_LIVE?`<div class="mfoot"><button class="btn gold" data-act="rgdevstart">立即开启章节（测试模式）</button></div>`:""}</section>`;}
     rgApply(G);const R=G.region,T=R.trip,cups=(R.cups||[]).length,belts=this.beltTotal(G),nx=T?null:this.tripWeek(G);
     const tripCard=T?`<section class="px card rg-trip"><h3>已约好的行程</h3><div class="kv-row"><span>${esc(ROAD_DEST[T.dest].name)} · ${esc(RG[ROAD_DEST[T.dest].r].name)}</span><b>第${T.wk}周</b></div>

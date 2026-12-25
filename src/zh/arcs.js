@@ -92,7 +92,7 @@ const STORY_ARCS=[
   nodes:[
    {k:"s",t:"四地区开幕典礼",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),hint:"在曼谷举行，全馆都受到邀请"},
    {k:"h",opt:1,g:"突破极限",t:"突破极限 · 离馆修行",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"所有能力都到20了。从角色页面派她离馆修行，上限会变成25",go:"people"},
-   {k:"f",g:"北部",bg:"night_north",t:"北部的府级腰带",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"从四地区分页出发",go:"fights"},
+   {k:"f",g:"北部",bg:"night_north",t:"北部的府级腰带",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"从四地区分页出发。丹师傅建议有 Lv.28 以上的选手",go:"fights"},
    {k:"f",g:"北部",bg:"night_north",t:"北部冠军 · 拜布",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"集满4条腰带后会收到挑战书",go:"fights"},
    {k:"h",opt:1,side:1,g:"北部",bg:"night_north",t:"金龙之影",done:G=>saEpN(G,"north").fin,prog:G=>{const E=saEpN(G,"north");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"north");return E.n/E.all;},hint:"拜布的故事，会在她来求助的那趟旅程之后开启。有故事等着的府，旅行画面会出现 📜 标记",go:"fights"},
    {k:"f",g:"东北部（伊森）",bg:"temple_dusk",t:"东北部的府级腰带",w:4,done:G=>saArcBelts(G,"isan")>=4||saArcRg(G,"isan"),prog:G=>`${Math.min(4,saArcBelts(G,"isan"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"isan"))/4,hint:"从四地区分页出发",go:"fights"},
@@ -114,7 +114,7 @@ const STORY_ARCS=[
  {n:5,title:"国际篇",sub:"终局 · 即将开放",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
 function saArcReq(G,n){if(n===4){if(typeof regionOn==="function"&&!regionOn())return {soon:1,rows:[]};
-    const prov=(G.honors||[]).filter(h=>h.kind==="province").length;return {rows:[{t:"Arc 3 通关",ok:saArcDone(G,3)},{t:`府冠军 ${Math.min(2,prov)}/2 届`,ok:prov>=2}]};}
+    const V=G.vec;return {rows:[{t:"Arc 3 通关",ok:saArcDone(G,3)},...(V&&!V.legacy&&V.end==="loan"&&!V.end2?[{t:"珀洛伊回到拳馆",ok:false}]:[])]};} /* v1.91.553: one condition, like the letter (regionReady) */
   return {rows:[{t:`完成 Arc ${n-1}`,ok:saArcDone(G,n-1)}]};}
 function saArcOpen(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.open(G));}
 function saArcDone(G,n){const A=STORY_ARCS[n-1];return !!(A&&!A.soon&&A.done(G));}

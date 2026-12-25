@@ -198,13 +198,13 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     for(let k=0;k<7;k++)walkL(g,E('pl_ms_'+k).steps);
     const C=Object.values(CARDS).filter(c=>c.c==='pailin');if(C.filter(c=>c.xl).length!==9||C.filter(c=>c.g).length!==8)throw Error('cards '+C.length);for(const c of C)walkL(g,c.steps);
     if(n<120)throw Error('lines '+n);return true;});
-  test('Arcs run in order: Vector waits for the Golden Tiger to close, the regional chapter waits for Vector + 2 provincial titles',()=>{window.__upgOff=true;try{
+  test('Arcs run in order: Vector waits for the Golden Tiger to close, the regional chapter waits for Vector to end (no titles asked)',()=>{window.__upgOff=true;try{
     const g=fresh();G=g;g.season=4;g.week=1;arcSync(g);if(g.arcs.vector!=null)throw Error('vector before tiger');
     g.season=5;arcSync(g);if(g.arcs.vector!==5)throw Error('fallback y5 '+g.arcs.vector);
     const h=fresh();G=h;h.season=3;h.week=20;tgF(h).tgAbs=absWeek(h)-30;arcSync(h);if(h.arcs.vector!=null)throw Error('during tiger');
     tgF(h).tgEnd='won';tgF(h).tgEndAbs=absWeek(h);h.week=40;arcSync(h);if(h.arcs.vector!=null)throw Error('same season');
     h.season=4;h.week=1;arcSync(h);if(h.arcs.vector!==4)throw Error('next season '+h.arcs.vector);
-    h.honors=[{kind:'province'},{kind:'province'}];if(regionReady(h))throw Error('region before vector');h.seen.y5_vector_resolve=1;return regionReady(h);}finally{window.__upgOff=false;}});
+    h.honors=[{kind:'province'},{kind:'province'}];if(regionReady(h))throw Error('region before vector');h.honors=[];h.seen.y5_vector_resolve=1;if(!regionReady(h))throw Error('titles still asked');const at=(end,ago)=>{delete h.seen.y5_vector_resolve;h.vec={end,start:1};if(ago!=null){h.vec.end2=1;h.vec.end2Abs=absWeek(h)-ago;}return regionReady(h);};if(at('won',5)||!at('won',6)||!at('kept',6)||at('loan')||!at('back',6))throw Error('vector ending');h.vec=null;h.season=9;h.arcs.vector=5;if(regionReady(h))throw Error('titleless old save');h.honors=[{kind:'province'},{kind:'province'}];return regionReady(h);}finally{window.__upgOff=false;}});
   test('Manager story: the girls find out one at a time; Mom and Dad call in order, eight weeks apart, then small calls; old saves join mid-way',()=>{
     const walk=(g,steps,pick)=>{for(const st of steps){if(st.fx)st.fx(g);if(st.inject)walk(g,st.inject(g)||[],pick);if(st.choice){const c=st.choice[Math.min(pick,st.choice.length-1)];if(c.fx)c.fx(g);if(c.then)walk(g,c.then,pick);}}};
     const ev=id=>EVENTS.find(e=>e.id===id);const g=fresh();G=g;joinCamp(g,'mali',1500);joinCamp(g,'rin',1500);
