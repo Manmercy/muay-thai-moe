@@ -514,7 +514,7 @@ Object.assign(BGIMG,{rg_north:"bg_region_north.webp",rg_northeast:"bg_region_nor
   camp_andaman:"bg_camp_andaman.webp",camp_hanuman:"bg_camp_hanuman.webp",lopburi_monkeys:"bg_lopburi_monkeys.webp",krerk_dinner:"bg_krerk_dinner.webp",
   closing_ceremony:"bg_closing_ceremony.webp",naka_underground:"bg_naka_underground.webp",naka_lab:"bg_naka_lab.webp",
   /* v1.91.547 (Man): the landmark scenes stand in front of the real landmark */
-  lopburi_night:"bg_lopburi_night.webp",whitetemple:"bg_whitetemple.webp",lotuslake:"bg_lotuslake.webp",khmer:"bg_khmer.webp"});}
+  lopburi_night:"bg_lopburi_night.webp",whitetemple:"bg_whitetemple.webp",lotuslake:"bg_lotuslake.webp",khmer:"bg_khmer.webp",dinopark:"bg_dinopark.webp",phrathat:"bg_phrathat.webp",samila:"bg_samila.webp",suphantower:"bg_suphantower.webp",lampang_street:"bg_lampang_street.webp"});}
 if(typeof SPECIALS!=="undefined")Object.assign(SPECIALS,{
   /* v1.91.43 (Man): a champion's move fires like a heroine's — her weapon landing clean or a big hit when she's hurt — as a rival and in your camp, same art and effects */
   baibua:[{img:"baibua_special",w:"elbow",def:"Blooming Lotus Back Elbow",when:(e,hp)=>(e.ev==="hit"||e.ev==="counter")&&e.w==="elbow"&&(e.crit||e.ev==="counter"||hp<45),npc:1,p:.7}],
@@ -1406,7 +1406,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
  ...rgIf(R.c2==="deal",[rin?{n:"rin",f:"happy",l:"casual",t:"Clause 30. Naka League lost to its contract partner, so the contract ends immediately. The money is ours. And our data is ours again"}:{n:"coach",t:"Clause 30… Naka League lost to us, the contract's over, and the money's still ours. Ha!"}]),
  {n:"nar",show:[{id:"baibua"},{id:"tabtim"},{id:"alicia"},{id:"chaba"}],t:"At ringside, the four regional champions have watched since the first bout. No one says a word, but they are all thinking the same thing"},
  /* v1.91.124 (Man): the hook — the back seat of the black car */
- {n:"nar",bg:"night_central",show:[],t:"The Naka family's black car pulls away from the Khlong Toei docks, city lights sliding across the back-seat window."},
+ {n:"nar",bg:"naka_underground",show:[],t:"The Naka family's black car pulls away from the Khlong Toei docks, city lights sliding across the back-seat window."},
  {n:"npc",who:"Khun Krerk",t:"You lost the rhythm twice tonight. Tomorrow the doctor will add hours to your training."},
  {n:"nar",t:"Ladda doesn't answer, doesn't smile. She pushes her hood back and looks at her reflection in the glass longer than any other night. In the reflection, her blue eye looks like the eye of a child who never grew up."},
  ...(fah?[{n:"nar",t:"The silver-haired girl's voice keeps ringing in her head: \"Fah chose!\""}]:[]),
@@ -1517,7 +1517,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"Baibua",0,"near"),
    ...book(G,"north")]};};
  RG_PROV.lampang=(G,D)=>{const opp=REGION.oppName(G,"lampang");return {
-  meet:[{n:"nar",bg:"river",t:"Lampang in the morning. Brightly painted horse carriages trot along the road. One waits outside the hotel, and the girl beside the driver waves so hard her hat nearly flies off."},
+  meet:[{n:"nar",bg:"lampang_street",t:"Lampang in the morning. Brightly painted horse carriages trot along the road. One waits outside the hotel, and the girl beside the driver waves so hard her hat nearly flies off."},
    B("happy","Get in the carriage, jao! I booked two… you ride in the front one with me, jao, because the back one is… full."),
    ...rgProvTip(G,"lampang",[B("happy",`${opp} uses the Lampang Iron Horse Push Kick, jao. It hits as hard as a bucking horse.`),B("happy","But after the kick she's off balance for half a beat. Counter right then, jao.")],"Baibua")],
   body:[{n:"nar",t:"The carriage rolls past old wooden houses by the Wang River. The horse tosses its head, and Baibua flinches and grabs the manager's sleeve tight."},
@@ -1584,7 +1584,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"Tabtim",0,"near"),
    ...card(G)]};};
  RG_PROV.khonkaen=(G,D)=>{const opp=REGION.oppName(G,"khonkaen");return {
-  meet:[{n:"nar",bg:"rg_northeast",t:"A giant dinosaur stands at the entrance to Khon Kaen. Tabtim stands under it holding up a paper sign: \"Welcome Sirichai Camp to Dinosaur Town\"."},
+  meet:[{n:"nar",bg:"dinopark",t:"A giant dinosaur stands at the entrance to Khon Kaen. Tabtim stands under it holding up a paper sign: \"Welcome Sirichai Camp to Dinosaur Town\"."},
    T("happy","Manager! Khon Kaen has real dinosaurs! They dug up bones at Phu Wiang. Tabtim's going to kick as hard as a dinosaur's tail!"),
    ...rgProvTip(G,"khonkaen",[T("happy",`${opp} uses the Khon Kaen Silk-Loom Knee. Quick knees like a loom, weaving on and on until you run out of gas.`),T("happy","Don't stay in close for long. Come out and kick from range. She's weak outside.")],"Tabtim")],
   body:[{n:"nar",bg:"food",t:"Tabtim takes everyone to a Khao Suan Kwang grilled-chicken shop. Crispy-skinned chicken covers the table and the crab-and-pla-ra som tam comes by the tray."},
@@ -1685,7 +1685,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"Chaba",0,"near"),
    ...chime(G)]};};
  RG_PROV.nakhonsi=(G,D)=>{const opp=REGION.oppName(G,"nakhonsi");return {
-  meet:[{n:"nar",bg:"temple",t:"In front of Wat Phra Mahathat in Nakhon Si Thammarat, the white chedi with its golden spire towers into the sky. Chaba waits under a tree, as expressionless as ever."},
+  meet:[{n:"nar",bg:"phrathat",t:"In front of Wat Phra Mahathat in Nakhon Si Thammarat, the white chedi with its golden spire towers into the sky. Chaba waits under a tree, as expressionless as ever."},
    C("happy","…Nakhon. Good curry rice. Eat first, talk later."),
    ...rgProvTip(G,"nakhonsi",[C("happy",`${opp} uses the Shadow Puppet Punch. …Moves a lot, fakes a lot, like working a puppet.`),C("happy","…Watch the feet, not the hands. Feet don't lie.")],"Chaba")],
   body:[{n:"nar",bg:"nangtalung",t:"That afternoon Chaba takes everyone to an old shadow-puppet house, where a craftsman is punching patterns into cowhide for a clown figure."},
@@ -1697,7 +1697,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"Chaba",0,"near"),
    ...chime(G)]};};
  RG_PROV.songkhla=(G,D)=>{const opp=REGION.oppName(G,"songkhla");return {
-  meet:[{n:"nar",bg:"sea",t:"Samila Beach at dusk. The golden mermaid statue combs her hair on a rock. Chaba stands beside it with her arms folded, just as expressionless."},
+  meet:[{n:"nar",bg:"samila",t:"Samila Beach at dusk. The golden mermaid statue combs her hair on a rock. Chaba stands beside it with her arms folded, just as expressionless."},
    C("happy","…Songkhla. Farthest one. Drive okay?"),
    ...rgProvTip(G,"songkhla",[C("happy",`${opp} uses the Samila Mermaid Kick. …Kick and back off, back off and kick. Like waves.`),C("happy","…Don't chase. Wait. The wave comes back on its own.")],"Chaba")],
   body:[C("happy","…People touch the mermaid's hair. For good grades."),
@@ -1752,7 +1752,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"Alicia",0,"near"),
    ...vlog(G)]};};
  RG_PROV.suphan=(G,D)=>{const opp=REGION.oppName(G,"suphan");return {
-  meet:[{n:"nar",bg:"rg_central",t:"On the viewing deck of the tall tower in the middle of Suphan, Alicia presses against the glass and points her camera at rice fields stretching to the horizon."},
+  meet:[{n:"nar",bg:"suphantower",t:"On the viewing deck of the tall tower in the middle of Suphan, Alicia presses against the glass and points her camera at rice fields stretching to the horizon."},
    A("happy","Good morning! From up here you can see all of Suphan… this episode needs an epic opening."),
    ...rgProvTip(G,"suphan",[A("happy",`${opp} uses the Suphan Master's Kick. Straight from the textbook, never a miss.`),A("happy","But a textbook is a textbook. She kicks on the same beat every time. Once you catch the rhythm you can counter every kick.")],"Alicia")],
   body:[{n:"nar",bg:"market",t:"That afternoon at Sam Chuk, the hundred-year-old wooden market on the Tha Chin River, Alicia films the old coffee shop, the sweet shop, the barber, everything except herself."},

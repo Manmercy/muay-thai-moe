@@ -237,7 +237,7 @@ Object.assign(BGIMG,{rg_north:"bg_region_north.webp",rg_northeast:"bg_region_nor
   camp_andaman:"bg_camp_andaman.webp",camp_hanuman:"bg_camp_hanuman.webp",lopburi_monkeys:"bg_lopburi_monkeys.webp",krerk_dinner:"bg_krerk_dinner.webp",
   closing_ceremony:"bg_closing_ceremony.webp",naka_underground:"bg_naka_underground.webp",naka_lab:"bg_naka_lab.webp",
   /* v1.91.547 (Man): the landmark scenes stand in front of the real landmark */
-  lopburi_night:"bg_lopburi_night.webp",whitetemple:"bg_whitetemple.webp",lotuslake:"bg_lotuslake.webp",khmer:"bg_khmer.webp"});}
+  lopburi_night:"bg_lopburi_night.webp",whitetemple:"bg_whitetemple.webp",lotuslake:"bg_lotuslake.webp",khmer:"bg_khmer.webp",dinopark:"bg_dinopark.webp",phrathat:"bg_phrathat.webp",samila:"bg_samila.webp",suphantower:"bg_suphantower.webp",lampang_street:"bg_lampang_street.webp"});}
 if(typeof SPECIALS!=="undefined")Object.assign(SPECIALS,{
   /* v1.91.43 (Man): a champion's move fires like a heroine's — her weapon landing clean or a big hit when she's hurt — as a rival and in your camp, same art and effects */
   baibua:[{img:"baibua_special",w:"elbow",def:"莲开反肘",when:(e,hp)=>(e.ev==="hit"||e.ev==="counter")&&e.w==="elbow"&&(e.crit||e.ev==="counter"||hp<45),npc:1,p:.7}],
@@ -1129,7 +1129,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
  ...rgIf(R.c2==="deal",[rin?{n:"rin",f:"happy",l:"casual",t:"第30条，那伽联赛败给签约拳馆，合约立即终止，钱是我们的，数据也是我们的"}:{n:"coach",t:"第30条……那伽联赛输给我们，合约结束，钱还是我们的，哈！"}]),
  {n:"nar",show:[{id:"baibua"},{id:"tabtim"},{id:"alicia"},{id:"chaba"}],t:"擂台边，四地区冠军从第一场就站着看，没有人说话，可是大家想的是同一件事"},
  /* v1.91.124 (Man): the hook — the back seat of the black car */
- {n:"nar",bg:"night_central",show:[],t:"那伽的黑色轿车驶离孔提码头，城市的灯光从后座车窗流过"},
+ {n:"nar",bg:"naka_underground",show:[],t:"那伽的黑色轿车驶离孔提码头，城市的灯光从后座车窗流过"},
  {n:"npc",who:"格立先生",t:"今晚你乱了两次节奏，明天医生会给你加练"},
  {n:"nar",t:"拉达没有回答，也没有笑，她拉下帽子，看着玻璃里自己的倒影，比每个晚上都久，倒影里，蓝色那只眼看起来像还没长大的孩子的眼睛"},
  ...(fah?[{n:"nar",t:"脑海里，那个银发女孩的声音还响个不停：“是珐自己选的！”"}]:[]),
@@ -1240,7 +1240,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"拜布",0,"near"),
    ...book(G,"north")]};};
  RG_PROV.lampang=(G,D)=>{const opp=REGION.oppName(G,"lampang");return {
-  meet:[{n:"nar",bg:"river",t:"南邦市的早晨，色彩鲜艳的马车在路边小跑，一辆停在饭店前等着，坐在车夫旁边的人挥手挥得帽子差点飞走"},
+  meet:[{n:"nar",bg:"lampang_street",t:"南邦市的早晨，色彩鲜艳的马车在路边小跑，一辆停在饭店前等着，坐在车夫旁边的人挥手挥得帽子差点飞走"},
    B("happy","上马车吧！我订了两辆……经理跟我坐前面那辆哦，因为后面那辆……已经满了"),
    ...rgProvTip(G,"lampang",[B("happy",`${opp}用的是南邦铁马蹬，踹得像马踢一样重`),B("happy","不过踹完会有半拍失去重心，那时候就反击")],"拜布")],
   body:[{n:"nar",t:"马车经过旺河边的老木屋，马甩了一下头，拜布吓得紧紧抓住经理的袖子"},
@@ -1307,7 +1307,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"塔婷",0,"near"),
    ...card(G)]};};
  RG_PROV.khonkaen=(G,D)=>{const opp=REGION.oppName(G,"khonkaen");return {
-  meet:[{n:"nar",bg:"rg_northeast",t:"孔敬市区前站着一只巨大恐龙，塔婷站在恐龙底下，举着纸牌：“欢迎诗里猜拳馆来到恐龙之乡”"},
+  meet:[{n:"nar",bg:"dinopark",t:"孔敬市区前站着一只巨大恐龙，塔婷站在恐龙底下，举着纸牌：“欢迎诗里猜拳馆来到恐龙之乡”"},
    T("happy","经理！孔敬真的有恐龙哦，在普旺挖到了骨头，塔婷要踢得跟恐龙尾巴一样重！"),
    ...rgProvTip(G,"khonkaen",[T("happy",`${opp}用的是孔敬织绸膝，膝撞密密麻麻像织布机，一直织到我们没力气为止`),T("happy","别在内围待太久，出来用远距离踢她，在外面她不行")],"塔婷")],
   body:[{n:"nar",bg:"food",t:"塔婷带大家去考宣光的烤鸡店，脆皮烤鸡摆满桌子，螃蟹发酵鱼凉拌木瓜一大盘端上来"},
@@ -1408,7 +1408,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"查芭",0,"near"),
    ...chime(G)]};};
  RG_PROV.nakhonsi=(G,D)=>{const opp=REGION.oppName(G,"nakhonsi");return {
-  meet:[{n:"nar",bg:"temple",t:"洛坤的大舍利寺前，金顶白塔高耸入云，查芭站在树下等着，跟每次一样面无表情"},
+  meet:[{n:"nar",bg:"phrathat",t:"洛坤的大舍利寺前，金顶白塔高耸入云，查芭站在树下等着，跟每次一样面无表情"},
    C("happy","……洛坤，咖喱饭好吃，先去吃，再说话"),
    ...rgProvTip(G,"nakhonsi",[C("happy",`${opp}用皮影戏拳……动得多，骗得多，像操作皮影一样`),C("happy","……看脚，不看手，脚不会骗人")],"查芭")],
   body:[{n:"nar",bg:"nangtalung",t:"那天下午，查芭带大家去一间老字号皮影戏馆，师傅正在牛皮上敲凿花纹，做出丑角的形状"},
@@ -1420,7 +1420,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"查芭",0,"near"),
    ...chime(G)]};};
  RG_PROV.songkhla=(G,D)=>{const opp=REGION.oppName(G,"songkhla");return {
-  meet:[{n:"nar",bg:"sea",t:"傍晚的萨米拉海滩，金色美人鱼像坐在岩石上梳头，查芭双手抱胸站在雕像旁，表情一样没有变化"},
+  meet:[{n:"nar",bg:"samila",t:"傍晚的萨米拉海滩，金色美人鱼像坐在岩石上梳头，查芭双手抱胸站在雕像旁，表情一样没有变化"},
    C("happy","……宋卡，最远，开车还撑得住吗"),
    ...rgProvTip(G,"songkhla",[C("happy",`${opp}用萨米拉美人鱼踢……踢了就退，退了就踢，像海浪`),C("happy","……别追，站着等，海浪自己会回来")],"查芭")],
   body:[C("happy","……大家喜欢来摸美人鱼的头发，说会变聪明"),
@@ -1475,7 +1475,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"艾丽西亚",0,"near"),
    ...vlog(G)]};};
  RG_PROV.suphan=(G,D)=>{const opp=REGION.oppName(G,"suphan");return {
-  meet:[{n:"nar",bg:"rg_central",t:"素攀市中心高塔的观景层，艾丽西亚紧靠着玻璃，把镜头对准一望无际的稻田"},
+  meet:[{n:"nar",bg:"suphantower",t:"素攀市中心高塔的观景层，艾丽西亚紧靠着玻璃，把镜头对准一望无际的稻田"},
    A("happy","Good morning！从这里看得到整个素攀……这一集要开得很壮观才行"),
    ...rgProvTip(G,"suphan",[A("happy",`${opp}用的是素攀古法踢，照着教本踢得分毫不差`),A("happy","不过教本就是教本，她每次都用同样的节奏踢，抓到节奏就每一脚都能反击")],"艾丽西亚")],
   body:[{n:"nar",bg:"market",t:"那天下午在三粥市场，他钦河畔的百年木造老市场，艾丽西亚拍古早咖啡店、点心店、理发店，什么都拍，就是没拍自己"},

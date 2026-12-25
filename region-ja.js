@@ -514,7 +514,7 @@ Object.assign(BGIMG,{rg_north:"bg_region_north.webp",rg_northeast:"bg_region_nor
   camp_andaman:"bg_camp_andaman.webp",camp_hanuman:"bg_camp_hanuman.webp",lopburi_monkeys:"bg_lopburi_monkeys.webp",krerk_dinner:"bg_krerk_dinner.webp",
   closing_ceremony:"bg_closing_ceremony.webp",naka_underground:"bg_naka_underground.webp",naka_lab:"bg_naka_lab.webp",
   /* v1.91.547 (Man): the landmark scenes stand in front of the real landmark */
-  lopburi_night:"bg_lopburi_night.webp",whitetemple:"bg_whitetemple.webp",lotuslake:"bg_lotuslake.webp",khmer:"bg_khmer.webp"});}
+  lopburi_night:"bg_lopburi_night.webp",whitetemple:"bg_whitetemple.webp",lotuslake:"bg_lotuslake.webp",khmer:"bg_khmer.webp",dinopark:"bg_dinopark.webp",phrathat:"bg_phrathat.webp",samila:"bg_samila.webp",suphantower:"bg_suphantower.webp",lampang_street:"bg_lampang_street.webp"});}
 if(typeof SPECIALS!=="undefined")Object.assign(SPECIALS,{
   /* v1.91.43 (Man): a champion's move fires like a heroine's — her weapon landing clean or a big hit when she's hurt — as a rival and in your camp, same art and effects */
   baibua:[{img:"baibua_special",w:"elbow",def:"蓮咲きのバックヒジ",when:(e,hp)=>(e.ev==="hit"||e.ev==="counter")&&e.w==="elbow"&&(e.crit||e.ev==="counter"||hp<45),npc:1,p:.7}],
@@ -1406,7 +1406,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
  ...rgIf(R.c2==="deal",[rin?{n:"rin",f:"happy",l:"casual",t:"第30条です。ナーガリーグが契約ジムに敗れたら、契約は直ちに終了。お金は私たちのもの、データも私たちのものです"}:{n:"coach",t:"第30条… ナーガリーグがうちに負けたら契約は終わり。金はうちのものだ。はは！"}]),
  {n:"nar",show:[{id:"baibua"},{id:"tabtim"},{id:"alicia"},{id:"chaba"}],t:"リングの横では、四地方の王者が一試合目からずっと見ていた。誰も何も言わない。でも、全員が同じことを考えていた"},
  /* v1.91.124 (Man): the hook — the back seat of the black car */
- {n:"nar",bg:"night_central",show:[],t:"ナーガの黒い車が、クローントゥーイ港を出ていく。街の灯りが、後ろの窓を流れていった"},
+ {n:"nar",bg:"naka_underground",show:[],t:"ナーガの黒い車が、クローントゥーイ港を出ていく。街の灯りが、後ろの窓を流れていった"},
  {n:"npc",who:"クルーク氏",t:"今夜は、二回リズムを崩したな。明日から、医者が練習時間を増やす"},
  {n:"nar",t:"ラダは答えない。笑いもしない。フードを下ろし、ガラスに映る自分を、いつもの夜より長く見つめていた。映った青い目は、まだ大人になっていない子どもの目みたいだった"},
  ...(fah?[{n:"nar",t:"頭の中で、あの銀色の髪の子の声が鳴りやまない。「ファーが自分で選んだの！」"}]:[]),
@@ -1517,7 +1517,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"バイブア",0,"near"),
    ...book(G,"north")]};};
  RG_PROV.lampang=(G,D)=>{const opp=REGION.oppName(G,"lampang");return {
-  meet:[{n:"nar",bg:"river",t:"朝のランパーンの町。色あざやかな馬車が道をとことこ走っている。一台がホテルの前に止まっていた。御者の隣に座った人が、帽子が飛びそうなほど手を振っている"},
+  meet:[{n:"nar",bg:"lampang_street",t:"朝のランパーンの町。色あざやかな馬車が道をとことこ走っている。一台がホテルの前に止まっていた。御者の隣に座った人が、帽子が飛びそうなほど手を振っている"},
    B("happy","馬車に乗ってください！二台予約しました …マネージャーさんは私と一緒に前の馬車ですよ。後ろの馬車は… もういっぱいなので"),
    ...rgProvTip(G,"lampang",[B("happy",`${opp}が使うのは、ランパーンの鉄馬前蹴りです。馬に蹴られたみたいに重いですよ`),B("happy","でも、蹴ったあとは半拍だけよろけます。そこに合わせてください")],"バイブア")],
   body:[{n:"nar",t:"馬車はワン川沿いの古い木の家の前を走っていく。馬が一度首を振ると、バイブアはびくっとして、マネージャーの袖をぎゅっとつかんだ"},
@@ -1584,7 +1584,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"タプティム",0,"near"),
    ...card(G)]};};
  RG_PROV.khonkaen=(G,D)=>{const opp=REGION.oppName(G,"khonkaen");return {
-  meet:[{n:"nar",bg:"rg_northeast",t:"コンケーンの町の前に、巨大な恐竜が立っていた。その下でタプティムが紙の札を掲げている。「シリチャイジムのみなさん、恐竜の町へようこそ」"},
+  meet:[{n:"nar",bg:"dinopark",t:"コンケーンの町の前に、巨大な恐竜が立っていた。その下でタプティムが紙の札を掲げている。「シリチャイジムのみなさん、恐竜の町へようこそ」"},
    T("happy","マネージャーさん！コンケーンには、ほんとに恐竜がいたんだよ。プーウィアンで骨が出てきたんだ。あたし、恐竜の尾みたいに強く蹴るからね！"),
    ...rgProvTip(G,"khonkaen",[T("happy",`${opp}が使うのは、コンケーンの絹織りヒザ。機織りみたいに細かいヒザを、こっちの力がなくなるまで織り続けてくるよ`),T("happy","懐に長くいちゃだめ。離れたところから蹴って。外だと弱いから")],"タプティム")],
   body:[{n:"nar",bg:"food",t:"タプティムがカオスワンクワーンの焼き鳥屋へ連れていった。皮のぱりぱりの焼き鳥がテーブルいっぱいに並び、カニとパラーのソムタムが大皿で出てくる"},
@@ -1685,7 +1685,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"チャバー",0,"near"),
    ...chime(G)]};};
  RG_PROV.nakhonsi=(G,D)=>{const opp=REGION.oppName(G,"nakhonsi");return {
-  meet:[{n:"nar",bg:"temple",t:"ナコーンシータンマラートの大仏塔寺の前。金の先端の白い仏塔が、空高くそびえている。チャバーは木の下で待っていた。いつもの無表情で"},
+  meet:[{n:"nar",bg:"phrathat",t:"ナコーンシータンマラートの大仏塔寺の前。金の先端の白い仏塔が、空高くそびえている。チャバーは木の下で待っていた。いつもの無表情で"},
    C("happy","…ナコーン。カレーご飯、おいしい。先に食べる。それから、しゃべる"),
    ...rgProvTip(G,"nakhonsi",[C("happy",`${opp}は、影絵芝居のパンチ …いっぱい動く。いっぱいだます。人形みたいに`),C("happy","…足を見る。手は見ない。足は、だまさない")],"チャバー")],
   body:[{n:"nar",bg:"nangtalung",t:"その午後、チャバーがみんなを古い影絵芝居の家へ連れていった。職人が牛の皮に模様を打ち抜き、道化の形を作っている"},
@@ -1697,7 +1697,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"チャバー",0,"near"),
    ...chime(G)]};};
  RG_PROV.songkhla=(G,D)=>{const opp=REGION.oppName(G,"songkhla");return {
-  meet:[{n:"nar",bg:"sea",t:"夕方のサミラー海岸。金の人魚像が岩に座って髪をとかしている。チャバーは像の横で腕を組んで立っていた。同じくらい無表情で"},
+  meet:[{n:"nar",bg:"samila",t:"夕方のサミラー海岸。金の人魚像が岩に座って髪をとかしている。チャバーは像の横で腕を組んで立っていた。同じくらい無表情で"},
    C("happy","…ソンクラー。いちばん遠い。運転、大丈夫？"),
    ...rgProvTip(G,"songkhla",[C("happy",`${opp}は、サミラーの人魚キック …蹴って下がる。下がって蹴る。波みたいに`),C("happy","…追わない。待つ。波は、自分で戻ってくる")],"チャバー")],
   body:[C("happy","…人魚の髪、触ると勉強できるようになるって。みんな触る"),
@@ -1752,7 +1752,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"アリシア",0,"near"),
    ...vlog(G)]};};
  RG_PROV.suphan=(G,D)=>{const opp=REGION.oppName(G,"suphan");return {
-  meet:[{n:"nar",bg:"rg_central",t:"スパンブリーの真ん中の高い塔、その展望階。アリシアはガラスに寄り、果てしない田んぼへカメラを向けていた"},
+  meet:[{n:"nar",bg:"suphantower",t:"スパンブリーの真ん中の高い塔、その展望階。アリシアはガラスに寄り、果てしない田んぼへカメラを向けていた"},
    A("happy","Good morning！ここから、スパンブリー全体が見えるんです… この回は、壮大に始めないと"),
    ...rgProvTip(G,"suphan",[A("happy",`${opp}は、スパンブリーの母技キックを使います。教科書どおりの蹴りで、失敗がありません`),A("happy","でも、教科書は教科書です。毎回同じタイミングで蹴るので、つかめれば全部返せますよ")],"アリシア")],
   body:[{n:"nar",bg:"market",t:"その午後のサームチュック市場。ターチーン川沿いの百年続く木造の市場だ。アリシアは昔ながらの喫茶店を撮り、お菓子屋を撮り、床屋を撮った。自分以外の全部を"},

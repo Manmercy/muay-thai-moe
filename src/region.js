@@ -237,7 +237,7 @@ Object.assign(BGIMG,{rg_north:"bg_region_north.webp",rg_northeast:"bg_region_nor
   camp_andaman:"bg_camp_andaman.webp",camp_hanuman:"bg_camp_hanuman.webp",lopburi_monkeys:"bg_lopburi_monkeys.webp",krerk_dinner:"bg_krerk_dinner.webp",
   closing_ceremony:"bg_closing_ceremony.webp",naka_underground:"bg_naka_underground.webp",naka_lab:"bg_naka_lab.webp",
   /* v1.91.547 (Man): the landmark scenes stand in front of the real landmark */
-  lopburi_night:"bg_lopburi_night.webp",whitetemple:"bg_whitetemple.webp",lotuslake:"bg_lotuslake.webp",khmer:"bg_khmer.webp"});}
+  lopburi_night:"bg_lopburi_night.webp",whitetemple:"bg_whitetemple.webp",lotuslake:"bg_lotuslake.webp",khmer:"bg_khmer.webp",dinopark:"bg_dinopark.webp",phrathat:"bg_phrathat.webp",samila:"bg_samila.webp",suphantower:"bg_suphantower.webp",lampang_street:"bg_lampang_street.webp"});}
 if(typeof SPECIALS!=="undefined")Object.assign(SPECIALS,{
   /* v1.91.43 (Man): a champion's move fires like a heroine's — her weapon landing clean or a big hit when she's hurt — as a rival and in your camp, same art and effects */
   baibua:[{img:"baibua_special",w:"elbow",def:"ศอกบัวบานกลับหลัง",when:(e,hp)=>(e.ev==="hit"||e.ev==="counter")&&e.w==="elbow"&&(e.crit||e.ev==="counter"||hp<45),npc:1,p:.7}],
@@ -1129,7 +1129,7 @@ function rgFinalWin(G,w,l,beatLadda,ladFid){const R=G.region,fah=rgIn(G,"fah"),r
  ...rgIf(R.c2==="deal",[rin?{n:"rin",f:"happy",l:"casual",t:"ข้อ 30 ค่ะ นาคาลีกแพ้ค่ายคู่สัญญา สัญญาสิ้นสุดทันที เงินเป็นของเรา ข้อมูลของเราก็เป็นของเราค่ะ"}:{n:"coach",t:"ข้อ 30… นาคาลีกแพ้ค่ายเรา สัญญาจบ เงินก็ยังเป็นของเรา ฮ่า!"}]),
  {n:"nar",show:[{id:"baibua"},{id:"tabtim"},{id:"alicia"},{id:"chaba"}],t:"ข้างเวที แชมป์ทั้งสี่ภาคยืนดูอยู่ตั้งแต่นัดแรก ไม่มีใครพูดอะไร แต่ทุกคนกำลังคิดเรื่องเดียวกัน"},
  /* v1.91.124 (Man): the hook — the back seat of the black car */
- {n:"nar",bg:"night_central",show:[],t:"รถสีดำของนาคาแล่นออกจากท่าเรือคลองเตย ไฟเมืองไหลผ่านกระจกเบาะหลัง"},
+ {n:"nar",bg:"naka_underground",show:[],t:"รถสีดำของนาคาแล่นออกจากท่าเรือคลองเตย ไฟเมืองไหลผ่านกระจกเบาะหลัง"},
  {n:"npc",who:"คุณเกริก",t:"คืนนี้ลูกเสียจังหวะไปสองครั้ง พรุ่งนี้หมอจะเพิ่มชั่วโมงซ้อมให้"},
  {n:"nar",t:"ลดาไม่ตอบ ไม่ยิ้ม เธอเปิดฮู้ดออก มองเงาตัวเองในกระจกนานกว่าทุกคืน ในเงาสะท้อน ตาข้างฟ้าดูเหมือนตาของเด็กที่ยังไม่โต"},
  ...(fah?[{n:"nar",t:"ในหัวยังได้ยินเสียงเด็กผมเงินคนนั้นดังอยู่ไม่หยุด \"ฟ้าเลือกเอง!\""}]:[]),
@@ -1240,7 +1240,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"ใบบัว",0,"near"),
    ...book(G,"north")]};};
  RG_PROV.lampang=(G,D)=>{const opp=REGION.oppName(G,"lampang");return {
-  meet:[{n:"nar",bg:"river",t:"เมืองลำปางยามเช้า รถม้าสีสดวิ่งเหยาะ ๆ อยู่ริมถนน คันหนึ่งจอดรอหน้าโรงแรม คนที่นั่งข้างคนขับโบกมือแรงจนหมวกแทบปลิว"},
+  meet:[{n:"nar",bg:"lampang_street",t:"เมืองลำปางยามเช้า รถม้าสีสดวิ่งเหยาะ ๆ อยู่ริมถนน คันหนึ่งจอดรอหน้าโรงแรม คนที่นั่งข้างคนขับโบกมือแรงจนหมวกแทบปลิว"},
    B("happy","ขึ้นรถม้าเจ้า! หนูจองไว้สองคัน …ผู้จัดการนั่งคันหน้ากับหนูนะเจ้า เพราะคันหลัง… เต็มแล้ว"),
    ...rgProvTip(G,"lampang",[B("happy",`${opp}ใช้ถีบม้าเหล็กลำปางเจ้า ถีบหนักเหมือนม้าดีด`),B("happy","แต่ถีบเสร็จจะเสียหลักครึ่งจังหวะ สวนตอนนั้นเลยเจ้า")],"ใบบัว")],
   body:[{n:"nar",t:"รถม้าวิ่งผ่านบ้านไม้เก่าริมแม่น้ำวัง ม้าสะบัดหัวทีหนึ่ง ใบบัวสะดุ้งคว้าแขนเสื้อผู้จัดการไว้แน่น"},
@@ -1307,7 +1307,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"ทับทิม",0,"near"),
    ...card(G)]};};
  RG_PROV.khonkaen=(G,D)=>{const opp=REGION.oppName(G,"khonkaen");return {
-  meet:[{n:"nar",bg:"rg_northeast",t:"หน้าเมืองขอนแก่นมีไดโนเสาร์ตัวยักษ์ยืนอยู่ ทับทิมยืนใต้ไดโนเสาร์ ชูป้ายกระดาษ \"ยินดีต้อนรับค่ายศิริชัยสู่บ้านไดโนเสาร์\""},
+  meet:[{n:"nar",bg:"dinopark",t:"หน้าเมืองขอนแก่นมีไดโนเสาร์ตัวยักษ์ยืนอยู่ ทับทิมยืนใต้ไดโนเสาร์ ชูป้ายกระดาษ \"ยินดีต้อนรับค่ายศิริชัยสู่บ้านไดโนเสาร์\""},
    T("happy","พี่ผู้จัดการ! ขอนแก่นมีไดโนเสาร์แท้ ๆ เด้อ เขาขุดเจอกระดูกที่ภูเวียง ทับทิมสิเตะให้แรงเท่าหางไดโนเสาร์เลย!"),
    ...rgProvTip(G,"khonkaen",[T("happy",`${opp}ใช้เข่าทอไหมขอนแก่นเด้อ เข่าถี่ ๆ เหมือนกี่ทอผ้า ทอไปเรื่อย ๆ จนเราหมดแรง`),T("happy","อย่ายืนในวงในนาน ออกมาเตะระยะไกลใส่เขาเลย ข้างนอกเขาบ่เก่งเด้อ")],"ทับทิม")],
   body:[{n:"nar",bg:"food",t:"ทับทิมพาไปร้านไก่ย่างเขาสวนกวาง ไก่ย่างหนังกรอบวางเต็มโต๊ะ ส้มตำปูปลาร้ามาเป็นถาด"},
@@ -1408,7 +1408,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"ชบา",0,"near"),
    ...chime(G)]};};
  RG_PROV.nakhonsi=(G,D)=>{const opp=REGION.oppName(G,"nakhonsi");return {
-  meet:[{n:"nar",bg:"temple",t:"หน้าวัดพระมหาธาตุเมืองนครศรีธรรมราช เจดีย์ขาวยอดทองสูงเสียดฟ้า ชบายืนรอใต้ต้นไม้ หน้านิ่งเหมือนทุกครั้ง"},
+  meet:[{n:"nar",bg:"phrathat",t:"หน้าวัดพระมหาธาตุเมืองนครศรีธรรมราช เจดีย์ขาวยอดทองสูงเสียดฟ้า ชบายืนรอใต้ต้นไม้ หน้านิ่งเหมือนทุกครั้ง"},
    C("happy","…เมืองคอน ข้าวแกงหรอย ไปกินก่อน แล้วค่อยแหลง"),
    ...rgProvTip(G,"nakhonsi",[C("happy",`${opp}ใช้หมัดหนังตะลุง …ขยับเยอะ หลอกเยอะ เหมือนเชิดหนัง`),C("happy","…ดูเท้า ม่ายดูมือ เท้าม่ายหลอก")],"ชบา")],
   body:[{n:"nar",bg:"nangtalung",t:"บ่ายนั้น ชบาพาทุกคนไปบ้านหนังตะลุงเก่าแก่ ช่างกำลังตอกลายหนังวัวเป็นรูปตัวตลก"},
@@ -1420,7 +1420,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"ชบา",0,"near"),
    ...chime(G)]};};
  RG_PROV.songkhla=(G,D)=>{const opp=REGION.oppName(G,"songkhla");return {
-  meet:[{n:"nar",bg:"sea",t:"หาดสมิหลาตอนเย็น รูปปั้นนางเงือกทองนั่งหวีผมอยู่บนโขดหิน ชบายืนกอดอกอยู่ข้างรูปปั้น หน้านิ่งไม่ต่างกัน"},
+  meet:[{n:"nar",bg:"samila",t:"หาดสมิหลาตอนเย็น รูปปั้นนางเงือกทองนั่งหวีผมอยู่บนโขดหิน ชบายืนกอดอกอยู่ข้างรูปปั้น หน้านิ่งไม่ต่างกัน"},
    C("happy","…สงขลา ไกลสุด ขับมาไหว ตะ"),
    ...rgProvTip(G,"songkhla",[C("happy",`${opp}ใช้เตะนางเงือกสมิหลา …เตะแล้วถอย ถอยแล้วเตะ เหมือนคลื่น`),C("happy","…อย่าไล่ ยืนรอ คลื่นต้องกลับมาเอง")],"ชบา")],
   body:[C("happy","…คนชอบมาจับผมนางเงือก ว่าเรียนเก่ง"),
@@ -1475,7 +1475,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"อลิเซีย",0,"near"),
    ...vlog(G)]};};
  RG_PROV.suphan=(G,D)=>{const opp=REGION.oppName(G,"suphan");return {
-  meet:[{n:"nar",bg:"rg_central",t:"บนชั้นชมวิวของหอคอยสูงกลางเมืองสุพรรณ อลิเซียยืนชิดกระจก ชี้กล้องลงไปที่ทุ่งนาสุดสายตา"},
+  meet:[{n:"nar",bg:"suphantower",t:"บนชั้นชมวิวของหอคอยสูงกลางเมืองสุพรรณ อลิเซียยืนชิดกระจก ชี้กล้องลงไปที่ทุ่งนาสุดสายตา"},
    A("happy","Good morning ค่ะ! จากบนนี้เห็นสุพรรณทั้งจังหวัด… ตอนนี้ต้องเปิดฉากให้อลังการค่ะ"),
    ...rgProvTip(G,"suphan",[A("happy",`${opp}ใช้เตะแม่ไม้สุพรรณค่ะ เตะตามตำราเป๊ะ ไม่มีพลาด`),A("happy","แต่ตำราก็คือตำรา เขาเตะจังหวะเดิมทุกครั้ง จับจังหวะได้ก็สวนได้ทุกลูกค่ะ")],"อลิเซีย")],
   body:[{n:"nar",bg:"market",t:"บ่ายนั้นที่ตลาดสามชุก ตลาดไม้ร้อยปีริมแม่น้ำท่าจีน อลิเซียถ่ายร้านกาแฟโบราณ ร้านขนม ร้านตัดผม ถ่ายทุกอย่างยกเว้นตัวเอง"},
