@@ -1975,6 +1975,9 @@ const REGION={
   /* ---------- state helpers ---------- */
   base(G){return ((G.season||1)-1)*52;},
   beltCount(G,r){const b=(G.region.belts||{})[r]||{};return RG[r].prov.filter(p=>b[p]).length;},
+/* v1.91.554 (Man 26 Dec): before the first belt, one line from Kru Daeng when her pick is below Lv.28 — she only says so, the trip can still go. Not in the try-it camp (its team is tuned to win) */
+  lvWarn(G,me){if(!me||G.trial||(me.lvl||1)>=28||this.beltTotal(G)||((G.region||{}).edition||1)>1||!roadCoachAvail(G))return "";
+    return `<div class="ctip rg-lvwarn"><img src="${faceSrc("coach")}" alt=""><span><b>${esc(coachNm())}:</b> The first province champion is Lv.${RG_LV.belt(0)} · ${esc(me.name)} Lv.${me.lvl||1} · You can go and try, but training up to Lv.28 first gives a better chance</span></div>`;},
   beltTotal(G){return RG_ORDER.reduce((s,r)=>s+this.beltCount(G,r),0);},
   /* the first week the whole camp is free to travel: after the rest week, nobody else booked, not past week 50 */
   tripWeek(G){const R=G.region,from=Math.max(G.week,/* v1.90.17 (Man): a trip can go this very week, so one every week */ (R.nextTripAbs||0)-this.base(G));
@@ -2421,6 +2424,7 @@ ${RG[r].champ}, the new champion of ${RG[r].name} is open to a title challenge a
     const me=UI.rgFid&&G.F[UI.rgFid],poor=G.cash<P.total,line=(k,v)=>v?`<div class="kv-row"><span>${k}</span><b class="num">${fmt(v)}</b></div>`:"";
     return `${head}<p class="rg-step">Step 2/2 · Who fights</p>
      ${R.length?`<div class="rg-pick">${R.map(f=>`<button class="btn sm" data-act="rgfid" data-v="${f.id}" aria-pressed="${f.id===UI.rgFid}">${faceImg(f,"sm")}${esc(f.name)} <small>Lv.${f.lvl||1}</small></button>`).join("")}</div>`:`<p class="redt">No one on board is fit to fight</p>`}
+     ${this.lvWarn(G,me)}
      <p class="meta">Coming along: ${UI.rgParty.map(id=>esc(G.F[id]?G.F[id].name:"")).join(" · ")}</p>
      <h3>Travel cost, round trip</h3><div class="rg-bill"><div class="kv-row"><span>Vehicle</span><b>${esc(roadCarName(P.car))}</b></div>
       ${line(`${P.ft==="ev"?"Electricity":"Fuel"} ${Math.round(P.litres)} ${P.unit||"litre"} × ฿${P.price.toFixed(2)}`,P.fuel)}${line("Tolls",P.toll)}${line(`Bus tickets × ${P.onBus}`,P.bus)}${line(`Lodging ${P.nights} night(s)`,P.lodge)}${line(`Food × ${P.people}`,P.food)}
