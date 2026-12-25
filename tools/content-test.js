@@ -210,7 +210,7 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     const h=fresh();G=h;h.season=3;h.week=20;tgF(h).tgAbs=absWeek(h)-30;arcSync(h);if(h.arcs.vector!=null)throw Error('during tiger');
     tgF(h).tgEnd='won';tgF(h).tgEndAbs=absWeek(h);h.week=40;arcSync(h);if(h.arcs.vector!=null)throw Error('same season');
     h.season=4;h.week=1;arcSync(h);if(h.arcs.vector!==4)throw Error('next season '+h.arcs.vector);
-    h.honors=[{kind:'province'},{kind:'province'}];if(regionReady(h))throw Error('region before vector');h.honors=[];h.seen.y5_vector_resolve=1;if(!regionReady(h))throw Error('titles still asked');const at=(end,ago)=>{delete h.seen.y5_vector_resolve;h.vec={end,start:1};if(ago!=null){h.vec.end2=1;h.vec.end2Abs=absWeek(h)-ago;}return regionReady(h);};if(at('won',5)||!at('won',6)||!at('kept',6)||at('loan')||!at('back',6))throw Error('vector ending');h.vec=null;h.season=9;h.arcs.vector=5;if(regionReady(h))throw Error('titleless old save');h.honors=[{kind:'province'},{kind:'province'}];return regionReady(h);}finally{window.__upgOff=false;}});
+    h.honors=[{kind:'province'},{kind:'province'}];if(regionReady(h))throw Error('region before vector');h.honors=[];h.seen.y5_vector_resolve=1;if(!regionReady(h))throw Error('titles still asked');const at=(end,ago)=>{delete h.seen.y5_vector_resolve;h.vec={end,start:1};if(ago!=null){h.vec.end2=1;h.vec.end2Abs=absWeek(h)-ago;}return regionReady(h);};if(at('won',1)||!at('won',2)||!at('kept',2)||at('loan')||!at('back',2))throw Error('vector ending');h.vec=null;h.season=9;h.arcs.vector=5;if(regionReady(h))throw Error('titleless old save');h.honors=[{kind:'province'},{kind:'province'}];return regionReady(h);}finally{window.__upgOff=false;}});
   test('Manager story: the girls find out one at a time; Mom and Dad call in order, eight weeks apart, then small calls; old saves join mid-way',()=>{
     const walk=(g,steps,pick)=>{for(const st of steps){if(st.fx)st.fx(g);if(st.inject)walk(g,st.inject(g)||[],pick);if(st.choice){const c=st.choice[Math.min(pick,st.choice.length-1)];if(c.fx)c.fx(g);if(c.then)walk(g,c.then,pick);}}};
     const ev=id=>EVENTS.find(e=>e.id===id);const g=fresh();G=g;joinCamp(g,'mali',1500);joinCamp(g,'rin',1500);
@@ -261,10 +261,10 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
     const r=mk();r.vec.stay=50;r.week=33;r.seen.vec_mom=true;walk(r,ev('vec_final').steps,0);let rf=r.bookings.find(b=>b.vc==='fin');vecRecord(r,rf,'L');r.bookings=r.bookings.filter(b=>b!==rf);walk(r,ev('vec_final_res').steps,0);
     if(r.vec.end||!r.vec.reTry||r.vec.finOn)throw Error('again');r.week+=2;if(!ev('vec_final').when(r))throw Error('final 2');walk(r,ev('vec_final').steps,0);rf=r.bookings.find(b=>b.vc==='fin');if(!rf)throw Error('book 2');
     vecRecord(r,rf,'L');r.bookings=r.bookings.filter(b=>b!==rf);walk(r,ev('vec_final_res').steps,0);if(r.vec.end!=='loan')throw Error('loan after 2');
-    /* the arc starts eight weeks after the Golden Tiger, mid-season */
+    /* the arc starts four weeks after the Golden Tiger, mid-season */
     const q=fresh();G=q;q.season=3;q.week=10;for(const id of ['fah','ploy'])joinCamp(q,id,1800);q.F.ploy.injury=0;tgF(q).tgAbs=absWeek(q)-40;tgF(q).tgEnd='won';tgF(q).tgEndAbs=absWeek(q);
-    q.week=17;vecWeekly(q);if(q.vec)throw Error('too early');q.week=18;vecWeekly(q);if(!q.vec||q.vec.legacy||!q.F.vector_A||q.arcs.vector!==3)throw Error('start '+JSON.stringify(q.vec));
-    q.week=20;if(!ev('vec_arrive').when(q))throw Error('arrive w3');
+    q.week=13;vecWeekly(q);if(q.vec)throw Error('too early');q.week=14;vecWeekly(q);if(!q.vec||q.vec.legacy||!q.F.vector_A||q.arcs.vector!==3)throw Error('start '+JSON.stringify(q.vec));
+    q.week=16;if(!ev('vec_arrive').when(q))throw Error('arrive w3');
     /* a win settles it outright */
     const k=mk();k.week=34;k.vec.finOn=1;k.vec.fin='W';k.vec.stay=10;walk(k,ev('vec_final_res').steps,0);if(k.vec.end!=='won')throw Error('won');
     /* no Ploy in camp, or the old story already started → the old two-year version */
@@ -434,6 +434,9 @@ const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/
  /* v1.91.219: the on-demand chapter must load next to the core (a clashing top-level name once stopped region.js silently) */
  {const e0=errors.length;await p.evaluate(()=>MTM_JS('region.js?v='+MTM_BUILD));let okR=false;try{await p.waitForFunction(()=>typeof REGION!=='undefined'&&typeof regionStart==='function',null,{timeout:15000});okR=true;}catch(e){}
   out.push(['region.js loads beside the core scripts',okR&&errors.length===e0,okR?(errors.slice(e0).join(' | ')||''):'REGION never defined '+errors.slice(e0).join(' | ')]);}
+ {const r=await p.evaluate(()=>{const fresh=()=>newGame({seed:12345});for(const f of ['north','isan','central','south']){const g=fresh();G=g;g.season=6;g.week=6;regionStart(g);const R=g.region;R.gala=1;R.galaDone=1;const st=()=>{const s=saArcSt(g,4),i=saArcPinI(s);return i<0?null:s[i].x;},op=()=>RG_ORDER.filter(r=>REGION.regOpen(g,r)).join();
+     if(!REGION.regPick(g)||op()||st().ln)return false;R.first=f;if(op()!==f||st().ln!==f)return false;R.arrived={[f]:1};R.belts[f]={[RG[f].prov[0]]:1};if(op()!==f)return false;R.belts[f][RG[f].prov[1]]=1;if(op()!==RG_ORDER.join())return false;
+     const x=RG_ORDER.find(r=>r!==f);R.last=x;if(st().ln!==x)return false;for(const r of RG_ORDER)R.champ[r].state='won';R.cups=[...RG_ORDER];if(st().ln||st().bg!=='letter')return false;}return true;});out.push(['Arc 4 is open-world: any first region, two belts open the other three, the pin follows the region being played',r===true,String(r)]);}
  /* v1.91.234: regional champions' depth content — every chat, heart, chapter, festival, anniversary and card walks clean */
  if(typeof __rgdOK==='undefined'){const r=await p.evaluate(()=>{try{const RES={};for(const c of ['baibua','tabtim','chaba','alicia']){if(!EVENTS.some(e=>e.id===`rgd_${c}_ms_0`))continue;
    const g=newGame({seed:5,diff:'normal',name:'x'});G=g;g.season=6;g.week=20;if(typeof regionStart==='function'&&!g.region)regionStart(g);g.region=g.region||{};const R=g.region;const r0=RG_ORDER.find(x=>RG_CID0[x]===c);if(!g.F[c])REGION.champFighter(g,r0);R.joined={};R.joined[c]=gameWeek(g)-20;const f=g.F[c];if(!f)throw Error('no fighter '+c);f.camp='player';f.met=true;f.bond=62;

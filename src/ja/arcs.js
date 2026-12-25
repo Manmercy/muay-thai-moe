@@ -34,6 +34,15 @@ const saArcBelts=(G,r)=>{const b=G.region&&G.region.belts&&G.region.belts[r];ret
 const saEpN=(G,r)=>{const E=typeof EPIC!=="undefined"&&EPIC[r],S=G.region&&G.region.ep&&G.region.ep[r],all=E?E.eps.length+1:6;return {all,n:S?Math.min(all,Object.keys(S.done||{}).filter(k=>S.done[k]).length+(S.fin?1:0)):0,fin:!!(S&&S.fin)};};
 const saWayN=G=>typeof rwCount==="function"?rwCount(G):0,saJoinN=G=>Math.min(4,Object.keys((G.region&&G.region.joined)||{}).length),saBrN=G=>Math.min(4,Object.keys(G.branch||{}).length);
 const saArcRg=(G,r)=>!!(G.region&&G.region.champ&&G.region.champ[r]&&G.region.champ[r].state==="won");
+/* v1.91.557 (Man 26 Dec): Arc 4 is open-world — the four regions are four roads side by side (ln), not one queue */
+const saRgBegun=G=>{const R=G.region;return !!R&&!!(R.first||R.trip||(R.edition||1)>1||Object.keys(R.arrived||{}).length||(R.cups||[]).length||SA_RG.some(r=>saArcBelts(G,r)));};
+const SA_RG=["north","isan","central","south"];
+const saRgOpen=(G,r)=>{try{return !!G.region&&G.region.galaDone!==0&&!!G.region.gala&&typeof REGION!=="undefined"&&REGION.regOpen(G,r);}catch(e){return false;}};
+const saRgHint=r=>{try{return typeof REGION==="undefined"||!G.region||REGION.regOpen(G,r)?"四地方タブから出発":REGION.regNeed();}catch(e){return "";}};
+/* the road the pin stands on: a title series or challenge first, then the booked trip, the last region travelled to, the fullest one, the first pick */
+function saRgCur(G){const R=G.region;if(!R)return null;const C=R.champ||{},left=SA_RG.filter(r=>!saArcRg(G,r)),b=r=>saArcBelts(G,r);
+  const go=r=>left.includes(r)?r:null,D=R.trip&&typeof ROAD_DEST!=="undefined"&&ROAD_DEST[R.trip.dest];
+  return left.find(r=>(C[r]||{}).state==="series")||left.find(r=>(C[r]||{}).state==="letter")||go(D&&D.r)||go(R.last)||[...left].filter(b).sort((x,y)=>b(y)-b(x))[0]||go(R.first)||left[0]||null;}
 /* each arc: title, a line, the art for its card, when it opens and ends, and its steps. Step kinds: 📘 story · 🥊 fight · 🏠 camp */
 const rgAwOld=G=>typeof rgEd==="function"&&!!G.region&&rgEd(G)>1; /* a camp already past the first tournament */
 const STORY_ARCS=[
@@ -88,29 +97,30 @@ const STORY_ARCS=[
    {k:"s",t:"決戦前夜",bg:"backstage",ev:"vec_eve",done:G=>saArcSeenK(G,"vec_eve")||saArcVecEnd(G)},
    {k:"f",t:"パイリンとベクタージムに勝つ · コラートのリング",bg:"final",ev:"vec_after",w:2,done:G=>saArcVecEnd(G),hint:"プロイを万全の状態に",go:"train"}],
   next:"四地方ムエタイ協会からの手紙… 各地方のチャンピオンが待っている"},
- {n:4,title:"四地方王座戦",sub:"北部、イサーン、中部、南部 — 4人のチャンピオン、4つのリング、ひとつの王座",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",
+ {n:4,title:"四地方王座戦",sub:"北部、イサーン、中部、南部 — 4人のチャンピオン、4つのリング、ひとつの王座",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",fork:1,
   open:G=>!!G.region,done:G=>!!(G.region&&G.region.final&&G.region.final.won&&(G.region.award||rgAwOld(G))), /* v1.91.544: the chapter ends with the award ceremony */
   nodes:[
-   {k:"s",t:"四地方の開幕式",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),hint:"バンコクで開催。ジム全員が招待されている"},
-   {k:"h",opt:1,g:"限界突破",t:"限界突破 · ジムの外で修行",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"全能力値が20に達した。キャラクター画面からジムの外へ修行に出すと、上限が25になる",go:"people"},
-   {k:"f",g:"北部",bg:"night_north",t:"北部の県ベルト",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"四地方タブから出発。クルー・デーンのおすすめは、Lv.28以上の選手",go:"fights"},
-   {k:"f",g:"北部",bg:"night_north",t:"北部チャンピオン · バイブア",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"4本のベルトがそろうと挑戦状が届く",go:"fights"},
-   {k:"h",opt:1,side:1,g:"北部",bg:"night_north",t:"金龍の影",done:G=>saEpN(G,"north").fin,prog:G=>{const E=saEpN(G,"north");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"north");return E.n/E.all;},hint:"バイブアの話は、彼女が助けを求めに来た旅のあとに始まる。話が待っている県には、旅の画面に 📜 がつく",go:"fights"},
-   {k:"f",g:"イサーン",bg:"temple_dusk",t:"イサーンの県ベルト",w:4,done:G=>saArcBelts(G,"isan")>=4||saArcRg(G,"isan"),prog:G=>`${Math.min(4,saArcBelts(G,"isan"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"isan"))/4,hint:"四地方タブから出発",go:"fights"},
-   {k:"f",g:"イサーン",bg:"temple_dusk",t:"イサーンチャンピオン · タプティム",w:2,ev:"@cup:isan",done:G=>saArcRg(G,"isan"),hint:"4本のベルトがそろうと挑戦状が届く",go:"fights"},
-   {k:"h",opt:1,side:1,g:"イサーン",bg:"temple_dusk",t:"コラートムエタイの血筋",done:G=>saEpN(G,"isan").fin,prog:G=>{const E=saEpN(G,"isan");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"isan");return E.n/E.all;},hint:"タプティムの話は、彼女が助けを求めに来た旅のあとに始まる。話が待っている県には、旅の画面に 📜 がつく",go:"fights"},
-   {k:"f",g:"中部",bg:"ayutthaya",t:"中部の県ベルト",w:4,done:G=>saArcBelts(G,"central")>=4||saArcRg(G,"central"),prog:G=>`${Math.min(4,saArcBelts(G,"central"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"central"))/4,hint:"四地方タブから出発",go:"fights"},
-   {k:"f",g:"中部",bg:"ayutthaya",t:"中部チャンピオン · アリシア",w:2,ev:"@cup:central",done:G=>saArcRg(G,"central"),hint:"4本のベルトがそろうと挑戦状が届く",go:"fights"},
-   {k:"h",opt:1,side:1,g:"中部",bg:"ayutthaya",t:"自分で選んだ姫",done:G=>saEpN(G,"central").fin,prog:G=>{const E=saEpN(G,"central");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"central");return E.n/E.all;},hint:"アリシアの話は、彼女が助けを求めに来た旅のあとに始まる。話が待っている県には、旅の画面に 📜 がつく",go:"fights"},
-   {k:"f",g:"南部",bg:"phuket_beach",t:"南部の県ベルト",w:4,done:G=>saArcBelts(G,"south")>=4||saArcRg(G,"south"),prog:G=>`${Math.min(4,saArcBelts(G,"south"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"south"))/4,hint:"四地方タブから出発",go:"fights"},
-   {k:"f",g:"南部",bg:"phuket_beach",t:"南部チャンピオン · チャバー",w:2,ev:"@cup:south",done:G=>saArcRg(G,"south"),hint:"4本のベルトがそろうと挑戦状が届く",go:"fights"},
-   {k:"h",opt:1,side:1,g:"南部",bg:"phuket_beach",t:"アンダマンの白熊",done:G=>saEpN(G,"south").fin,prog:G=>{const E=saEpN(G,"south");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"south");return E.n/E.all;},hint:"チャバーの話は、彼女が助けを求めに来た旅のあとに始まる。話が待っている県には、旅の画面に 📜 がつく",go:"fights"},
-   {k:"h",opt:1,side:1,g:"女の拳の道",t:"いちばん上のロープ",bg:"temple_dusk",done:G=>saWayN(G)>=8,prog:G=>`${saWayN(G)}/8`,frac:G=>saWayN(G)/8,hint:"女性とリングの物語。旅の途中とジムで自然に進み、最終話はナーカーリーグの夜のあとに来る"},
-   {k:"h",opt:1,side:1,g:"王者のジム入り",t:"四人の王者がジムへ",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"彼女のカップを獲り、彼女の物語を終え、十分親しくなると、自分からジム入りを頼みに来る"},
-   {k:"s",g:"ナーガリーグ",t:"ナーガリーグからの黒い手紙",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"四地方のチャンピオンを全員倒すと解放"},
-   {k:"f",g:"ナーガリーグ",t:"地下の5対5 · ラダと対決",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"5人のチームを用意し、5つのうち3つ勝つ",go:"fights"},
-   {k:"s",g:"ナーガリーグ",t:"四地方王者の授与式",bg:"hall",done:G=>!!(G.region&&(G.region.award||rgAwOld(G))),hint:"ナーカーリーグに勝つと、四地方ムエタイ協会がジムを訪ねてくる"},
-   {k:"h",opt:1,side:1,g:"ナーカーリーグのあと",t:"シリチャイ四地方の支部",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"どの地方の王者の話でも終えれば、その地方の支部を ジム ▸ 支部 で開ける",go:"camp"}],
+   {k:"s",t:"四地方の開幕式",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),at:[0,.5],hint:"バンコクで開催。ジム全員が招待されている"},
+   {k:"h",at:[1,.5],t:"最初の地方を選ぶ",bg:"river_bike",done:G=>saRgBegun(G),hint:"最初に会いたいチャンピオンを選ぼう。クルー・デーンのおすすめはLv.28以上の選手",go:"region"},
+   {k:"h",at:[1,.84],opt:1,g:"限界突破",t:"限界突破 · ジムの外で修行",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"全能力値が20に達した。キャラクター画面からジムの外へ修行に出すと、上限が25になる",go:"people"},
+   {k:"f",g:"北部",ln:"north",bg:"night_north",t:"北部の県ベルト",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,get hint(){return saRgHint("north");},go:"region"},
+   {k:"f",g:"北部",ln:"north",bg:"night_north",t:"北部チャンピオン · バイブア",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"4本のベルトがそろうと挑戦状が届く",go:"region"},
+   {k:"h",opt:1,side:1,g:"北部",ln:"north",bg:"night_north",t:"金龍の影",done:G=>saEpN(G,"north").fin,prog:G=>{const E=saEpN(G,"north");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"north");return E.n/E.all;},hint:"バイブアの話は、彼女が助けを求めに来た旅のあとに始まる。話が待っている県には、旅の画面に 📜 がつく",go:"region"},
+   {k:"f",g:"イサーン",ln:"isan",bg:"temple_dusk",t:"イサーンの県ベルト",w:4,done:G=>saArcBelts(G,"isan")>=4||saArcRg(G,"isan"),prog:G=>`${Math.min(4,saArcBelts(G,"isan"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"isan"))/4,get hint(){return saRgHint("isan");},go:"region"},
+   {k:"f",g:"イサーン",ln:"isan",bg:"temple_dusk",t:"イサーンチャンピオン · タプティム",w:2,ev:"@cup:isan",done:G=>saArcRg(G,"isan"),hint:"4本のベルトがそろうと挑戦状が届く",go:"region"},
+   {k:"h",opt:1,side:1,g:"イサーン",ln:"isan",bg:"temple_dusk",t:"コラートムエタイの血筋",done:G=>saEpN(G,"isan").fin,prog:G=>{const E=saEpN(G,"isan");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"isan");return E.n/E.all;},hint:"タプティムの話は、彼女が助けを求めに来た旅のあとに始まる。話が待っている県には、旅の画面に 📜 がつく",go:"region"},
+   {k:"f",g:"中部",ln:"central",bg:"ayutthaya",t:"中部の県ベルト",w:4,done:G=>saArcBelts(G,"central")>=4||saArcRg(G,"central"),prog:G=>`${Math.min(4,saArcBelts(G,"central"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"central"))/4,get hint(){return saRgHint("central");},go:"region"},
+   {k:"f",g:"中部",ln:"central",bg:"ayutthaya",t:"中部チャンピオン · アリシア",w:2,ev:"@cup:central",done:G=>saArcRg(G,"central"),hint:"4本のベルトがそろうと挑戦状が届く",go:"region"},
+   {k:"h",opt:1,side:1,g:"中部",ln:"central",bg:"ayutthaya",t:"自分で選んだ姫",done:G=>saEpN(G,"central").fin,prog:G=>{const E=saEpN(G,"central");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"central");return E.n/E.all;},hint:"アリシアの話は、彼女が助けを求めに来た旅のあとに始まる。話が待っている県には、旅の画面に 📜 がつく",go:"region"},
+   {k:"f",g:"南部",ln:"south",bg:"phuket_beach",t:"南部の県ベルト",w:4,done:G=>saArcBelts(G,"south")>=4||saArcRg(G,"south"),prog:G=>`${Math.min(4,saArcBelts(G,"south"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"south"))/4,get hint(){return saRgHint("south");},go:"region"},
+   {k:"f",g:"南部",ln:"south",bg:"phuket_beach",t:"南部チャンピオン · チャバー",w:2,ev:"@cup:south",done:G=>saArcRg(G,"south"),hint:"4本のベルトがそろうと挑戦状が届く",go:"region"},
+   {k:"h",opt:1,side:1,g:"南部",ln:"south",bg:"phuket_beach",t:"アンダマンの白熊",done:G=>saEpN(G,"south").fin,prog:G=>{const E=saEpN(G,"south");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"south");return E.n/E.all;},hint:"チャバーの話は、彼女が助けを求めに来た旅のあとに始まる。話が待っている県には、旅の画面に 📜 がつく",go:"region"},
+   {k:"h",at:[1,.16],opt:1,side:1,g:"女の拳の道",t:"いちばん上のロープ",bg:"temple_dusk",done:G=>saWayN(G)>=8,prog:G=>`${saWayN(G)}/8`,frac:G=>saWayN(G)/8,hint:"女性とリングの物語。旅の途中とジムで自然に進み、最終話はナーカーリーグの夜のあとに来る"},
+   {k:"h",at:[5,.84],opt:1,side:1,g:"王者のジム入り",t:"四人の王者がジムへ",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"彼女のカップを獲り、彼女の物語を終え、十分親しくなると、自分からジム入りを頼みに来る"},
+   {k:"s",at:[5,.5],g:"ナーガリーグ",t:"ナーガリーグからの黒い手紙",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"四地方のチャンピオンを全員倒すと解放"},
+   {k:"f",at:[6,.5],g:"ナーガリーグ",t:"地下の5対5 · ラダと対決",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"5人のチームを用意し、5つのうち3つ勝つ",go:"fights"},
+   {k:"s",at:[7,.5],g:"ナーガリーグ",t:"四地方王者の授与式",bg:"hall",done:G=>!!(G.region&&(G.region.award||rgAwOld(G))),hint:"ナーカーリーグに勝つと、四地方ムエタイ協会がジムを訪ねてくる"},
+   {k:"h",at:[7,.84],opt:1,side:1,g:"ナーカーリーグのあと",t:"シリチャイ四地方の支部",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"どの地方の王者の話でも終えれば、その地方の支部を ジム ▸ 支部 で開ける",go:"camp"}],
   next:"国際の舞台が待っている… 近日公開"},
  {n:5,title:"国際編",sub:"エンドゲーム · 近日公開",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
@@ -126,7 +136,9 @@ function saArcSt(G,n){const A=STORY_ARCS[n-1];if(!A||!A.nodes||A.soon)return [];
   const st=A.nodes.map(x=>{let d=false,f=0;try{d=(over&&!x.side&&!x.own)||(open&&!!x.done(G));if(!d&&open&&x.frac)f=clamp(+x.frac(G)||0,0,.99);}catch(e){}return {x,d,f};});
   for(let i=st.length-1,later=false;i>=0;i--){if(st[i].x.side)continue;if(st[i].d&&st[i].x.k!=="h")later=true;else if(later&&st[i].x.k==="s"){st[i].d=true;}}return st;}
 /* the pin: the first unfinished main step after the furthest finished one (an older step left open — Ploy still hurt — no longer holds it back) */
-function saArcPinI(st){let last=-1;st.forEach((o,i)=>{if(o.d&&!o.x.opt)last=i;});let i=st.findIndex((o,j)=>j>last&&!o.d&&!o.x.opt);if(i<0)i=st.findIndex(o=>!o.d&&!o.x.opt);return i;}
+function saArcPinI(st){if(st.some(o=>o.x.ln)){const k=st.findIndex(o=>o.x.ln),pre=st.findIndex((o,i)=>i<k&&!o.d&&!o.x.opt);if(pre>=0)return pre;
+    if(st.some(o=>o.x.ln&&!o.d&&!o.x.opt)){const r=saRgCur(G),i=st.findIndex(o=>o.x.ln===r&&!o.d&&!o.x.opt);if(i>=0)return i;}return st.findIndex(o=>!o.d&&!o.x.opt);}
+  let last=-1;st.forEach((o,i)=>{if(o.d&&!o.x.opt)last=i;});let i=st.findIndex((o,j)=>j>last&&!o.d&&!o.x.opt);if(i<0)i=st.findIndex(o=>!o.d&&!o.x.opt);return i;}
 function saArcNext(G,n){const st=saArcSt(G,n),i=saArcPinI(st);return i>=0?st[i].x:null;}
 function saArcProg(G,n){const st=saArcSt(G,n);if(!st.length)return 0;let w=0,g=0;for(const o of st){if(o.x.side)continue;const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}return w?g/w:0;}
 /* the whole story so far: every released arc, weighted by its steps */
@@ -214,7 +226,7 @@ function saArcTick(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended|
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{saArcTick();}catch(e){}},3000);
 if(typeof ACT!=="undefined"){
   ACT.arcmap=d=>{UI.arcFrom=(d&&d.src)||"other";try{G.mapSeenN=saStepsDone(G);save();}catch(e){}UI.modal={type:"arcmap",n:+((d&&d.v)||0)||saCurArc(G)};render();};
-  ACT.arcgo=d=>{UI.modal=null;UI.tab=d.v||"home";render();};}
+  ACT.arcgo=d=>{UI.modal=null;if(d.v==="region"){UI.tab="fights";UI.fsub="region";}else UI.tab=d.v||"home";render();};}
 /* ---- "ซีซัน" in the header ---- */
 const seasonWord=()=>upgOn()?"シーズン":"シーズン";
 if(typeof module!=="undefined")module.exports={STORY_ARCS,saCurArc,saArcCap};
@@ -266,9 +278,9 @@ if(typeof EVENTS!=="undefined")for(const e of EVENTS){if(!e||!SA_FAST[e.id]||e._
 /* the Arc 2 chain jumps the queue of small scenes (pets, memories) — on the retest it waited up to 18 weeks behind them */
 const SA_FAST_PRI=["fah_trainer","fah_join","ploy_injury","ploy_visit2","ploy_visit3","ploy_join","tg_gate"];
 if(typeof EVENTS!=="undefined"&&upgOn())for(const e of EVENTS)if(e&&SA_FAST_PRI.includes(e.id))e.pri=Math.max(e.pri||0,4);
-/* Golden Tiger runs ~1.7× faster on the upgrade: challenges every ~4 weeks, the showdown ~20 weeks in, and the showdown may land up to week 41
+/* Golden Tiger runs ~2.2× faster (1.7 until v1.91.557) on the upgrade: challenges every ~4 weeks, the showdown ~20 weeks in, and the showdown may land up to week 41
    (still clear of the provincial semis in week 44) so it closes inside the same year */
-const SA_TG_PACE=1.7;
+const SA_TG_PACE=2.2;
 if(typeof tgT==="function"){const o=tgT;window.tgT=tgT=function(G){const t=o.apply(this,arguments);return t>0&&saFast(G)?Math.floor(t*SA_TG_PACE):t;};}
 if(typeof EVENTS!=="undefined")for(const e of EVENTS){if(!e||e.id!=="tg_final"||e.__saFast)continue;const w=e.when;e.__saFast=1;
   e.when=G=>{if(saFast(G)&&G.week>37&&G.week<=41){const W=G.week;try{G.week=37;return w(G);}finally{G.week=W;}}return w(G);};}

@@ -3,7 +3,7 @@
    One short line a step · each lesson once, when its system opens · "ข้ามการสอน" turns off that lesson only.
    rg = how to win + the first trip · rs = the first title series · re = a champion's own story · rk = rookies · br = branch camps · fc = foreign coaches.
    A camp that already knows a system (belts won, a branch running…) never gets its lesson. Ships with region.js. */
-const RH_KEYS={rg:["rg_how","rg_sign","rg_prov","rg_who","rg_fid","rg_go"],rs:["rs_sign","rs_fin","rs_ser"],rn:["rn_next"],re:["re_due"],rk:["rk_go","rk_row","rk_lic"],br:["br_go","br_land","br_in","br_staff","br_ord","br_mail"],fc:["fc_hire"]};
+const RH_KEYS={rg:["rg_how","rg_sign","rg_first","rg_prov","rg_who","rg_fid","rg_go"],rs:["rs_sign","rs_fin","rs_ser"],rn:["rn_next"],re:["re_due"],rk:["rk_go","rk_row","rk_lic"],br:["br_go","br_land","br_in","br_staff","br_ord","br_mail"],fc:["fc_hire"]};
 const rhOff=g=>!!(G.rhSkip&&G.rhSkip[g]);
 const rhNew=k=>!gtDone(k)&&!rhOff(k.slice(0,2));
 const rhBeen=R=>!!(R.trip||Object.keys(R.arrived||{}).length||(R.cups||[]).length||REGION.beltTotal(G)||rgEd(G)>1);
@@ -16,7 +16,7 @@ function rhHowHTML(first){const R=G.region,b=REGION.beltTotal(G),c=(R.cups||[]).
   return `<h2>怎样赢得四地区冠军赛</h2>
    <div class="rh-how">${row(1,"belt","集齐4个府的腰带","出行打败府冠军，每府一条")}
     ${row(2,"vs","挑战地区冠军","集齐4条后打3场，赢2场得奖杯")}
-    ${row(3,"cup","4座奖杯，成为四地区冠军","北部 · 东北部 · 中部 · 南部")}</div>
+    ${row(3,"cup","4座奖杯，成为四地区冠军","从哪个地区开始都可以")}</div>
    <p class="meta center">${first?"输了还能再来":`目前腰带 <b>${b}</b>/16 · 奖杯 <b>${c}</b>/4`}${rgEd(G)>1?"":" · 赛事为期3年"}</p>
    <div class="mfoot"><button class="btn primary" data-act="closeModal">${first?"出发 ▸":"知道了"}</button></div>`;}
 if(typeof XMODAL!=="undefined")XMODAL.rghow=m=>({body:rhHowHTML(m.first),foot:false});
@@ -37,7 +37,7 @@ function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,m
 function rhTravel(R,M,mt){if(!REGION.travelOk(G)||!gtDone("rg_how")||rhOff("rg")||gtDone("rg_go"))return null;
   if(rhBeen(R)){RH_KEYS.rg.forEach(gtMark);return null;}
   if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","去争腰带吧。点<b>出发</b>"):null;
-  if(mt==="rgtravel"){gtMark("rg_sign");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"选一个<b>府</b>。越远越贵，也越累"}:null;}
+  if(mt==="rgtravel"){gtMark("rg_sign");if(REGION.regPick(G))return rhNew("rg_first")?{k:"rg_first",mode:"area",sel:[".rgf-list"],t:"按想见的冠军来选择<b>第一个地区</b>"}:null;gtMark("rg_first");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"选一个<b>府</b>。越远越贵，也越累"}:null;}
   if(mt==="rgplan"){gtMark("rg_sign");gtMark("rg_prov");
     if((UI.rgStep||1)===1)return rhNew("rg_who")?{k:"rg_who",mode:"info",sel:['.modal .rg-pick:has([data-act="rgparty"])'],t:"点头像选<b>同行的人</b>，其他人留在拳馆训练"}:null;
     if(rhNew("rg_fid"))return {k:"rg_fid",mode:"info",sel:[".modal .rg-pick"],t:"选1名<b>出场拳手</b>，旅费看下面"};
@@ -55,8 +55,8 @@ function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
 /* on the travel map: a champion's own story waiting in a province, then the next region opening */
 function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
   if(rhNew("re_due")&&document.querySelector(".rgt-pv .ep-due"))return {k:"re_due",mode:"info",sel:[".rgt-pv button:has(.ep-due)",".rgt-pv .ep-due"],t:"📜 是<b>地区冠军的故事</b>，去这个府就会继续"};
-  if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regOpen(G,"isan")){if(REGION.beltCount(G,"isan")||(R.arrived||{}).isan){gtMark("rn_next");return null;}
-    return {k:"rn_next",mode:"info",sel:[".rgt-reg:nth-child(2)"],t:"<b>东北部</b>开放了。现在就去，或先打完北部都行"};}
+  if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
+    return {k:"rn_next",mode:"info",sel:[`.rgt-reg:nth-child(${f===RG_ORDER[1]?1:2})`],t:"<b>其余3个地区已开放</b>，想去哪里都行，也可以先完成这个地区"};}
   return null;}
 /* the way to a page inside the camp tab */
 function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);

@@ -29,31 +29,48 @@ function smReplay(n,i){const A=STORY_ARCS[n-1],x=A&&A.nodes&&A.nodes[i];if(!x||U
 /* ---- the map ---- */
 function smImg(bg){if(!bg)return "";const f=typeof BGIMG!=="undefined"&&BGIMG[bg]?BGIMG[bg]:/\.webp$/.test(bg)?bg:"bg_"+bg+".webp";return (typeof ASSET!=="undefined"?ASSET:"")+f;}
 function smArcBg(A){return smImg(A.bg&&A.bg.replace(/^bg_/,""))||smImg(A.bg);}
+/* v1.91.557 (Man 26 Dec): an arc that branches (Arc 4): one road in, four regions side by side, one road out.
+   Cells are [row, 0–1 across]; phones climb from the bottom, wider screens run left to right. A lane = belts → her own story (extra) → the title. */
+/* a stage on another road that can be done right now: belts in an open region, a title once four belts are in, her story once she has asked */
+const smFree=(G,x,d)=>!!x.ln&&!d&&saRgOpen(G,x.ln)&&(x.side?typeof epStarted==="function"&&epStarted(G,x.ln):x.ev?saArcBelts(G,x.ln)>=4:true);
+const SM_LANE={north:"#e86fa0",isan:"#d23246",central:"#2f62c8",south:"#1f9a7a"};
+function smFork(st,vert,nx){const LN=Object.keys(SM_LANE),A=336,GAP=vert?98:118,pad=60,rows=8,XG=vert?20:74,L=pad*2+XG+GAP*(rows-1),off=r=>r*GAP+(r>1?XG:0),cell=o=>{const x=o.x;if(!x.ln)return x.at||[0,.5];
+    return [x.side?3:x.ev?4:2,(LN.indexOf(x.ln)+.5)/4];};
+  const C=st.map(cell),pts=C.map(([r,f])=>vert?{x:f*A,y:L-pad-off(r)}:{x:pad+off(r),y:f*A+16}),at=(r,f)=>C.findIndex(c=>c[0]===r&&Math.abs(c[1]-f)<.01),E=[],ln=(a,b,on)=>{if(a<0||b<0)return;const p=pts[a],q=pts[b];
+    E.push({on,d:vert?`M ${p.x} ${p.y} C ${p.x} ${(p.y+q.y)/2} ${q.x} ${(p.y+q.y)/2} ${q.x} ${q.y}`:`M ${p.x} ${p.y} C ${(p.x+q.x)/2} ${p.y} ${(p.x+q.x)/2} ${q.y} ${q.x} ${q.y}`});};
+  const D=i=>i>=0&&st[i].d,g=at(0,.5),c=at(1,.5),b=at(5,.5),f=at(6,.5),w=at(7,.5);
+  ln(g,c,D(g));ln(c,at(1,.16),D(at(1,.16)));ln(c,at(1,.84),D(at(1,.84)));
+  LN.forEach((r,k)=>{const u=(k+.5)/4,z=at(2,u),s=at(3,u),h=at(4,u);ln(c,z,D(z)||z===nx||(z>=0&&st[z].f>0));ln(z,s,D(z));ln(s,h,D(z));ln(h,b,D(h));});
+  ln(b,f,D(b));ln(b,at(5,.84),D(at(5,.84)));ln(f,w,D(f));ln(w,at(7,.84),D(at(7,.84)));
+  const flags=LN.map((r,k)=>{const i=at(2,(k+.5)/4),p=pts[i];return p?`<span class="smflag ln" style="--arc:${SM_LANE[r]};left:${p.x-(vert?38:112)}px;top:${p.y+(vert?42:-10)}px">${esc(String(st[i].x.g).replace(/^the /,"").replace(/（.*）/,""))}</span>`:"";});
+  let n=0;const tag=st.map(o=>o.x.ln||o.x.opt?(o.x.prog?o.x.prog(G):"VS"):String(++n));
+  return {pts,flags,tag,w:vert?A:L,h:vert?L:A+32,base:E.map(e=>e.d).join(" "),gold:E.filter(e=>e.on).map(e=>e.d).join(" ")};}
 function smMapHTML(m){const cur=saCurArc(G),n=m.n||cur,A=STORY_ARCS[n-1],pc=v=>Math.round(v*100);
   const tabs=STORY_ARCS.map(B=>{const open=!B.soon&&B.open(G),done=open&&B.done(G),p=open?pc(saArcProg(G,B.n)):0;
     return `<button class="smtab${B.n===n?" on":""}${open?"":" lock"}${done?" done":""}" data-act="arcmap" data-v="${B.n}" style="--arc:${B.col}" aria-pressed="${B.n===n}"><small>ARC ${B.n}</small><b>${open?(done?"✓":p+"%"):"🔒"}</b></button>`;}).join("");
   const tot=pc(saStoryProg(G));
   let body="";
   if(!A||A.soon||!A.open(G)){const prev=STORY_ARCS[n-2];const q=A&&!A.soon?saArcReq(G,n):null;body=`<div class="smlocked"><span class="smlk">🔒</span><b>ARC ${n} · ${esc(A?A.title:"")}</b>${A&&A.soon?`<p>${esc(A.sub)}</p>`:q&&q.soon?`<p>近日公開 · 準備中</p>`:`<p>解放条件</p><ul class="smreq">${q.rows.map(r=>`<li class="${r.ok?"ok":""}">${r.ok?"✓":"○"} ${esc(r.t)}</li>`).join("")}</ul>`}${prev&&prev.next&&!A.soon&&saArcDone(G,n-1)?`<p class="smtz">${esc(prev.next)}</p>`:""}</div>`;}
-  else{const st=saArcSt(G,n),nx=saArcPinI(st),sel=m.sel!=null?m.sel:(nx>=0?nx:st.length-1);
+  else{const FK0=!!A.fork,st=saArcSt(G,n),nx=saArcPinI(st),sel=m.sel!=null?m.sel:(nx>=0?nx:FK0?st.map(o=>!o.x.opt).lastIndexOf(true):st.length-1);
     /* phones: a vertical road climbing from the bottom; wider screens: left to right */
-    const vert=typeof window!=="undefined"&&window.innerWidth<700,W=SM_W,pad=60,len=pad*2+W*(st.length-1),RW=300,H=vert?len:168;
-    const pts=st.map((o,i)=>vert?{x:i%2?RW*.72:RW*.28,y:len-pad-i*W}:{x:pad+i*W,y:i%2?112:40});
+    const vert=typeof window!=="undefined"&&window.innerWidth<700,W=SM_W,pad=60,FK=A.fork?smFork(st,vert,nx):null,len=pad*2+W*(st.length-1),RW=FK?FK.w:300,H=FK?FK.h:vert?len:168;
+    const pts=FK?FK.pts:st.map((o,i)=>vert?{x:i%2?RW*.72:RW*.28,y:len-pad-i*W}:{x:pad+i*W,y:i%2?112:40});
     const seg=(a,p,i)=>vert?`Q ${(a.x+p.x)/2+(i%2?18:-18)} ${(a.y+p.y)/2} ${p.x} ${p.y}`:`Q ${(a.x+p.x)/2} ${(a.y+p.y)/2+(i%2?-18:18)} ${p.x} ${p.y}`;
     const mk=L=>L.map((p,i)=>i?seg(L[i-1],p,i):`M ${p.x} ${p.y}`).join(" ");
-    const path=mk(pts),doneUpTo=Math.max(0,nx<0?st.length-1:nx),pathDone=mk(pts.slice(0,doneUpTo+1)),RWd=vert?RW:len;
-    let g=null;const flags=[];st.forEach((o,i)=>{if(o.x.g&&o.x.g!==g){g=o.x.g;flags.push(`<span class="smflag" style="left:${vert?(i%2?RW*.72-110:RW*.28+40):pts[i].x-30}px;top:${vert?pts[i].y-10:2}px">${esc(g)}</span>`);}});
-    const nodes=st.map((o,i)=>{const x=o.x,d=o.d,me=i===nx,hide=x.sp&&!d&&!me,p=pts[i];
-      return `<button class="smnode${d?" ok":me?" now":" wait"}${hide?" spoil":""}${i===sel?" sel":""}" data-act="smsel" data-v="${i}" style="left:${p.x}px;top:${p.y}px" aria-label="段階 ${i+1} ${hide?"???":esc(x.t)}${d?" クリア済み":me?" 現在の段階":""}">
-        <span class="smth"${x.bg?` style="background-image:url('${smImg(x.bg)}')"`:""}></span>${me?`<i class="smpin" aria-hidden="true">📍</i>`:""}<em>${d?"✓":i+1}</em>${o.f>0&&!d?`<u style="--f:${pc(o.f)}%"></u>`:""}</button>`;}).join("");
-    const o=st[sel],x=o.x,d=o.d,me=sel===nx,hide=x.sp&&!d&&!me,pr=x.prog&&!d?x.prog(G):"";
+    const path=FK?FK.base:mk(pts),doneUpTo=Math.max(0,nx<0?st.length-1:nx),pathDone=FK?FK.gold:mk(pts.slice(0,doneUpTo+1)),RWd=FK?FK.w:vert?RW:len;
+    let g=null;const flags=FK?FK.flags:[];if(!FK)st.forEach((o,i)=>{if(o.x.g&&o.x.g!==g){g=o.x.g;flags.push(`<span class="smflag" style="left:${vert?(i%2?RW*.72-110:RW*.28+40):pts[i].x-30}px;top:${vert?pts[i].y-10:2}px">${esc(g)}</span>`);}});
+    const nodes=st.map((o,i)=>{const x=o.x,d=o.d,me=i===nx,hide=x.sp&&!d&&!me,p=pts[i],go=!me&&smFree(G,x,d);
+      const lab=`段階 ${i+1} ${hide?"???":esc(x.t)}${d?" クリア済み":me?" 現在の段階":""}`; /* kept out of the style string: in English the piles of stages came from "184 px" */
+      return `<button class="smnode${d?" ok":me?" now":go?" go":" wait"}${x.ln?" ln":""}${hide?" spoil":""}${i===sel?" sel":""}" data-act="smsel" data-v="${i}" style="left:${p.x}px;top:${p.y}px" aria-label="${lab}">
+        <span class="smth"${x.bg?` style="background-image:url('${smImg(x.bg)}')"`:""}></span>${me?`<i class="smpin" aria-hidden="true">📍</i>`:""}<em>${d?"✓":FK?FK.tag[i]:i+1}</em>${o.f>0&&!d&&!FK?`<u style="--f:${pc(o.f)}%"></u>`:""}</button>`;}).join("");
+    const o=st[sel],x=o.x,d=o.d,me=sel===nx,hide=x.sp&&!d&&!me,pr=x.prog&&!d?x.prog(G):"",free=!me&&smFree(G,x,d);
     const kind={s:"📘 ストーリー",f:"🥊 試合",h:"🏠 ジム"}[x.k]||"";
     const card=`<div class="smcard${d?" ok":me?" now":""}" style="--arc:${A.col}">
       <span class="smcth"${x.bg&&!hide?` style="background-image:url('${smImg(x.bg)}')"`:""}>${hide?"❔":""}</span>
-      <div class="smcb"><small>ARC ${n} · 段階 ${sel+1}/${st.length}${x.g?` · ${esc(x.g)}`:""}</small><b>${hide?"???":esc(x.t)}</b>
-        <span class="smst">${kind}${x.opt?" · サイド段階":""} · ${d?"達成":me?"📍 現在地":hide?"まだ明かされていない":"まだ先"}${pr&&!hide?` · ${pr}`:""}</span>
+      <div class="smcb"><small>ARC ${n}${FK?"":` · 段階 ${sel+1}/${st.length}`}${x.g?` · ${esc(x.g)}`:""}</small><b>${hide?"???":esc(x.t)}</b>
+        <span class="smst">${kind}${x.opt?" · サイド段階":""} · ${d?"達成":me?"📍 現在地":hide?"まだ明かされていない":free?"行ける":"まだ先"}${pr&&!hide?` · ${pr}`:""}</span>
         ${!d&&x.hint&&!hide?`<p>${esc(x.hint)}</p>`:""}${d&&smCanReplay(G,x,d)?`<p class="smnote">読み返せる · 選び直しはできない</p>`:""}
-        <div class="smcbtn">${d&&smCanReplay(G,x,d)?`<button class="btn gold" data-act="smreplay" data-v="${n}:${sel}">📘 もう一度読む</button>`:""}${me&&x.go?`<button class="btn gold" data-act="arcgo" data-v="${x.go}">行く</button>`:""}</div></div></div>`;
+        <div class="smcbtn">${d&&smCanReplay(G,x,d)?`<button class="btn gold" data-act="smreplay" data-v="${n}:${sel}">📘 もう一度読む</button>`:""}${(me||free)&&x.go?`<button class="btn gold" data-act="arcgo" data-v="${x.go}">行く</button>`:""}</div></div></div>`;
     body=`<div class="smwrap${vert?" vert":""}"><div class="smroad" style="width:${RWd}px;height:${H}px">
         <svg class="smsvg" width="${RWd}" height="${H}" viewBox="0 0 ${RWd} ${H}" aria-hidden="true"><path d="${path}" class="smp"/><path d="${pathDone}" class="smpd"/></svg>${flags.join("")}${nodes}</div></div>${card}
       ${saArcDone(G,n)&&A.next?`<p class="arcteaser smteaser">${esc(A.next)}</p>`:""}`;}

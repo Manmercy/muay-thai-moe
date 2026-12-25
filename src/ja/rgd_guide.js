@@ -3,7 +3,7 @@
    One short line a step · each lesson once, when its system opens · "ข้ามการสอน" turns off that lesson only.
    rg = how to win + the first trip · rs = the first title series · re = a champion's own story · rk = rookies · br = branch camps · fc = foreign coaches.
    A camp that already knows a system (belts won, a branch running…) never gets its lesson. Ships with region.js. */
-const RH_KEYS={rg:["rg_how","rg_sign","rg_prov","rg_who","rg_fid","rg_go"],rs:["rs_sign","rs_fin","rs_ser"],rn:["rn_next"],re:["re_due"],rk:["rk_go","rk_row","rk_lic"],br:["br_go","br_land","br_in","br_staff","br_ord","br_mail"],fc:["fc_hire"]};
+const RH_KEYS={rg:["rg_how","rg_sign","rg_first","rg_prov","rg_who","rg_fid","rg_go"],rs:["rs_sign","rs_fin","rs_ser"],rn:["rn_next"],re:["re_due"],rk:["rk_go","rk_row","rk_lic"],br:["br_go","br_land","br_in","br_staff","br_ord","br_mail"],fc:["fc_hire"]};
 const rhOff=g=>!!(G.rhSkip&&G.rhSkip[g]);
 const rhNew=k=>!gtDone(k)&&!rhOff(k.slice(0,2));
 const rhBeen=R=>!!(R.trip||Object.keys(R.arrived||{}).length||(R.cups||[]).length||REGION.beltTotal(G)||rgEd(G)>1);
@@ -16,7 +16,7 @@ function rhHowHTML(first){const R=G.region,b=REGION.beltTotal(G),c=(R.cups||[]).
   return `<h2>四地方王座戦の勝ち方</h2>
    <div class="rh-how">${row(1,"belt","4つの県のベルトを集める","遠征して県王者に勝つ。1県につき1本")}
     ${row(2,"vs","地方王者に挑む","4本そろえば3戦勝負。2勝でトロフィー")}
-    ${row(3,"cup","トロフィー4つで四地方の王者","北部 · イサーン · 中部 · 南部")}</div>
+    ${row(3,"cup","トロフィー4つで四地方の王者","どの地方から始めてもいい")}</div>
    <p class="meta center">${first?"負けても再挑戦できる":`今のベルト <b>${b}</b>/16 · トロフィー <b>${c}</b>/4`}${rgEd(G)>1?"":" · 大会は3年間"}</p>
    <div class="mfoot"><button class="btn primary" data-act="closeModal">${first?"行こう ▸":"わかった"}</button></div>`;}
 if(typeof XMODAL!=="undefined")XMODAL.rghow=m=>({body:rhHowHTML(m.first),foot:false});
@@ -37,7 +37,7 @@ function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,m
 function rhTravel(R,M,mt){if(!REGION.travelOk(G)||!gtDone("rg_how")||rhOff("rg")||gtDone("rg_go"))return null;
   if(rhBeen(R)){RH_KEYS.rg.forEach(gtMark);return null;}
   if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","ベルトを取りに行くぞ。<b>遠征</b>をタップ"):null;
-  if(mt==="rgtravel"){gtMark("rg_sign");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"<b>県</b>を選べ。遠いほど金がかかって疲れる"}:null;}
+  if(mt==="rgtravel"){gtMark("rg_sign");if(REGION.regPick(G))return rhNew("rg_first")?{k:"rg_first",mode:"area",sel:[".rgf-list"],t:"会いたいチャンピオンで<b>最初の地方</b>を選ぼう"}:null;gtMark("rg_first");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"<b>県</b>を選べ。遠いほど金がかかって疲れる"}:null;}
   if(mt==="rgplan"){gtMark("rg_sign");gtMark("rg_prov");
     if((UI.rgStep||1)===1)return rhNew("rg_who")?{k:"rg_who",mode:"info",sel:['.modal .rg-pick:has([data-act="rgparty"])'],t:"顔をタップして<b>同行する選手</b>を選べ。残りはジムで練習だ"}:null;
     if(rhNew("rg_fid"))return {k:"rg_fid",mode:"info",sel:[".modal .rg-pick"],t:"<b>試合に出る選手</b>を1人選べ。旅費は下にある"};
@@ -55,8 +55,8 @@ function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
 /* on the travel map: a champion's own story waiting in a province, then the next region opening */
 function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
   if(rhNew("re_due")&&document.querySelector(".rgt-pv .ep-due"))return {k:"re_due",mode:"info",sel:[".rgt-pv button:has(.ep-due)",".rgt-pv .ep-due"],t:"📜 は<b>地方王者の物語</b>だ。この県へ行けば続きが進む"};
-  if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regOpen(G,"isan")){if(REGION.beltCount(G,"isan")||(R.arrived||{}).isan){gtMark("rn_next");return null;}
-    return {k:"rn_next",mode:"info",sel:[".rgt-reg:nth-child(2)"],t:"<b>イサーン</b>に行けるようになった。すぐ行っても、北部を先に終えてもいい"};}
+  if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
+    return {k:"rn_next",mode:"info",sel:[`.rgt-reg:nth-child(${f===RG_ORDER[1]?1:2})`],t:"<b>残り3つの地方が開いた</b>。どこへ行ってもいいし、この地方を先に終わらせてもいい"};}
   return null;}
 /* the way to a page inside the camp tab */
 function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);

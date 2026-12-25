@@ -3,7 +3,7 @@
    One short line a step · each lesson once, when its system opens · "ข้ามการสอน" turns off that lesson only.
    rg = how to win + the first trip · rs = the first title series · re = a champion's own story · rk = rookies · br = branch camps · fc = foreign coaches.
    A camp that already knows a system (belts won, a branch running…) never gets its lesson. Ships with region.js. */
-const RH_KEYS={rg:["rg_how","rg_sign","rg_prov","rg_who","rg_fid","rg_go"],rs:["rs_sign","rs_fin","rs_ser"],rn:["rn_next"],re:["re_due"],rk:["rk_go","rk_row","rk_lic"],br:["br_go","br_land","br_in","br_staff","br_ord","br_mail"],fc:["fc_hire"]};
+const RH_KEYS={rg:["rg_how","rg_sign","rg_first","rg_prov","rg_who","rg_fid","rg_go"],rs:["rs_sign","rs_fin","rs_ser"],rn:["rn_next"],re:["re_due"],rk:["rk_go","rk_row","rk_lic"],br:["br_go","br_land","br_in","br_staff","br_ord","br_mail"],fc:["fc_hire"]};
 const rhOff=g=>!!(G.rhSkip&&G.rhSkip[g]);
 const rhNew=k=>!gtDone(k)&&!rhOff(k.slice(0,2));
 const rhBeen=R=>!!(R.trip||Object.keys(R.arrived||{}).length||(R.cups||[]).length||REGION.beltTotal(G)||rgEd(G)>1);
@@ -16,7 +16,7 @@ function rhHowHTML(first){const R=G.region,b=REGION.beltTotal(G),c=(R.cups||[]).
   return `<h2>How to win the Four Regions Championship</h2>
    <div class="rh-how">${row(1,"belt","Win 4 province belts","Travel and beat each province's champion")}
     ${row(2,"vs","Fight the regional champion","With 4 belts: 3 bouts, win 2 for the cup")}
-    ${row(3,"cup","4 cups = Four Regions champion","North · Isan · Central · South")}</div>
+    ${row(3,"cup","4 cups = Four Regions champion","Start with any region")}</div>
    <p class="meta center">${first?"Lose and you can try again":`So far: belts <b>${b}</b>/16 · Cups <b>${c}</b>/4`}${rgEd(G)>1?"":" · It runs for 3 years"}</p>
    <div class="mfoot"><button class="btn primary" data-act="closeModal">${first?"Let's go ▸":"I see."}</button></div>`;}
 if(typeof XMODAL!=="undefined")XMODAL.rghow=m=>({body:rhHowHTML(m.first),foot:false});
@@ -37,7 +37,7 @@ function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,m
 function rhTravel(R,M,mt){if(!REGION.travelOk(G)||!gtDone("rg_how")||rhOff("rg")||gtDone("rg_go"))return null;
   if(rhBeen(R)){RH_KEYS.rg.forEach(gtMark);return null;}
   if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","Let's go win belts. Tap <b>Travel</b>"):null;
-  if(mt==="rgtravel"){gtMark("rg_sign");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"Pick a <b>province</b>. Farther means pricier and more tiring"}:null;}
+  if(mt==="rgtravel"){gtMark("rg_sign");if(REGION.regPick(G))return rhNew("rg_first")?{k:"rg_first",mode:"area",sel:[".rgf-list"],t:"Pick your <b>first region</b> by the champion you want to meet"}:null;gtMark("rg_first");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"Pick a <b>province</b>. Farther means pricier and more tiring"}:null;}
   if(mt==="rgplan"){gtMark("rg_sign");gtMark("rg_prov");
     if((UI.rgStep||1)===1)return rhNew("rg_who")?{k:"rg_who",mode:"info",sel:['.modal .rg-pick:has([data-act="rgparty"])'],t:"Tap a face to choose <b>who comes along</b>. The rest train at camp"}:null;
     if(rhNew("rg_fid"))return {k:"rg_fid",mode:"info",sel:[".modal .rg-pick"],t:"Pick <b>one fighter</b>. The travel cost is below"};
@@ -55,8 +55,8 @@ function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
 /* on the travel map: a champion's own story waiting in a province, then the next region opening */
 function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
   if(rhNew("re_due")&&document.querySelector(".rgt-pv .ep-due"))return {k:"re_due",mode:"info",sel:[".rgt-pv button:has(.ep-due)",".rgt-pv .ep-due"],t:"📜 marks a <b>regional champion's story</b>. Go to this province to continue it"};
-  if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regOpen(G,"isan")){if(REGION.beltCount(G,"isan")||(R.arrived||{}).isan){gtMark("rn_next");return null;}
-    return {k:"rn_next",mode:"info",sel:[".rgt-reg:nth-child(2)"],t:"<b>Isan</b> is open. Go now, or finish the North first"};}
+  if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
+    return {k:"rn_next",mode:"info",sel:[`.rgt-reg:nth-child(${f===RG_ORDER[1]?1:2})`],t:"<b>The other 3 regions are open</b>. Go anywhere, or finish this one first"};}
   return null;}
 /* the way to a page inside the camp tab */
 function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);

@@ -2281,6 +2281,7 @@ const REGION={
     const opp=local?this.localOpp(G,dest,me,abs,1):this.makeOpp(G,dest,me,abs),pay=local?this.localPurse(G,1):this.purse(G),bid=`rg${abs}_${dest}`;
     G.bookings.push({id:bid,a:fid,b:opp,week:wk,tier:"region",rounds:3,win:pay.win,lose:pay.lose,region:local?{r:D.r,dest,local:1,lr:1}:{r:D.r,dest},bg:dest==="chanthaburi"?"bg_region_east.webp":`bg_ring_${dest}.webp`});
     G.cash-=P.total;G.offers=(G.offers||[]).filter(o=>o.week!==wk);
+    if(rgEd(G)===1&&!this.regFirst(G))R.first=D.r;R.last=D.r;
     R.trip={abs,season:G.season||1,wk,dest,fid,opp,bid,cost:P.total,car:P.car,fat:P.fat,quick:this.canQuick(G,dest)&&!!R.quickPref,party:this.party(G,fid),noCoach:roadCoachAvail(G)&&!roadCoachIn(G),local:local?1:0};UI.rgNoCoach=false;
     G.log=G.log||[];G.log.push(`遠征を予定：${D.name} 第${wk}週 · 旅費 ${fmt(P.total)}`);return {ok:true,wk,cost:P.total};},
   /* v1.91.76 (Man): the travelling party — the fighter always, then whoever the player picked, capped by the vehicle's seats */
@@ -2597,7 +2598,7 @@ ${RG[r].champ}（${RG[r].name}王者）が地方王座への挑戦を再び受�
 .lb-n{font-weight:700;text-align:center}.lb-mv{font-style:normal;font-size:.72rem;opacity:.7}.lb-mv.up{color:#7aff9a;opacity:1}.lb-mv.dn{color:#ff7a6a;opacity:1}.lb-mv.new{color:#ffcf4a;opacity:1}
 .lb-who{display:flex;align-items:center;gap:.35rem;min-width:0}.lb-who>span{display:grid;min-width:0}.lb-who small{opacity:.7;font-size:.72rem}.lb-who img{width:26px;height:26px}
 .lb-rec{display:grid;justify-items:end;font-size:.82rem}.lb-rec small{opacity:.7;font-size:.7rem}.lb-fm{display:flex;gap:1px}.lb-fm .fm{font-size:.62rem;padding:0 2px}.fm.W{background:#2f8a4f}.fm.L{background:#8a2f3a}.fm.D{background:#6a6a7a}.lb-pts{text-align:right;color:var(--gold,#ffcf4a);font-size:1.05rem}
-.rg-path{display:grid;gap:.45rem}.rg-path h3{margin:0}.rgp-row{border-left:4px solid var(--rc);background:rgba(0,0,0,.18);padding:.45rem .55rem}.rgp-h{display:flex;align-items:center;gap:.5rem;font-size:.92rem}.rgp-h b{min-width:4.6em}.rgp-h em{display:inline-flex;gap:4px}.rgp-h em i{width:10px;height:10px;border:2px solid var(--rc);box-sizing:border-box}.rgp-h em i.on{background:var(--rc)}.rgp-h span{margin-left:auto;text-align:right;font-size:.85rem}.rgp-row.lock{opacity:.62}.rgp-row .ep-line{margin:.35rem 0 0;font-size:.82rem}.rg-path .mfoot{display:flex;gap:.5rem;margin:0}.rg-path .mfoot .btn{flex:1}.rgt-lock small{opacity:.8}.rg-more summary{padding:.6rem .3rem;cursor:pointer}@media (prefers-reduced-motion:reduce){.rg-finbtn.hot,.rg-nstrip{animation:none}}.rg-pairtag small{color:#ffd36a}.rgt-dev{margin-top:.6rem;padding:.5rem;border:2px dashed #8fd3ff;display:grid;gap:.4rem}.rgt-dev>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.rgt-dev small{opacity:.75;margin-right:4px}.rgt-reg{border-left:6px solid var(--rc);padding:.3rem .5rem;background:rgba(0,0,0,.12)}.rgt-pv{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.rgt-pv .btn{display:grid;text-align:left}.rgt-pv .btn small{opacity:.75}.rg-load{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:#07040c url(${ASSET}bg_naka_underground.webp) center/cover}.rgl-in{background:rgba(8,4,10,.82);box-shadow:inset 0 0 0 3px #c41d33;padding:1rem 1.2rem;max-width:min(90vw,520px);display:grid;gap:.6rem;color:#f3e9ff}.rgl-in b{color:#ff5a6c;font-size:1.2rem}.rgl-in p{margin:0;line-height:1.5}.rgl-bar{height:10px;background:#2a0d14;box-shadow:inset 0 0 0 2px #5a1520}.rgl-bar i{display:block;height:100%;width:0;background:#e0283c;transition:width .2s}.fprep3{display:grid;gap:6px;margin:.4rem 0}.fprep3 h4{margin:0;color:#ff7a8a}.fprep3 .btn{text-align:left;display:grid;justify-items:start;padding:.5rem .8rem}.fprep3 .btn.gold{box-shadow:inset 0 0 0 3px #ffcf4a}.fprep3 .btn small{opacity:.8}.rg-show{position:fixed;inset:0;z-index:9000;background:#07040c;display:flex;align-items:center;justify-content:center}.rgs-in{position:relative;width:min(100vw,960px)}.rg-show canvas{width:100%;height:auto;display:block;image-rendering:auto}.rgs-cap{min-height:3.2em;padding:.7rem 1rem;color:#f3e9ff;font-size:1.05rem;line-height:1.5;background:linear-gradient(180deg,#1a1028,#0d0815);border-top:3px solid #ff4d6d}.rgs-skip{position:absolute;top:.5rem;right:.5rem}.rg-quick{display:grid;grid-template-columns:auto 1fr;column-gap:.5rem;align-items:center;margin:.6rem 0;cursor:pointer}.rg-quick small{grid-column:2}.rg-pick{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}
+.rg-path{display:grid;gap:.45rem}.rg-path h3{margin:0}.rgp-row{border-left:4px solid var(--rc);background:rgba(0,0,0,.18);padding:.45rem .55rem}.rgp-h{display:flex;align-items:center;gap:.5rem;font-size:.92rem}.rgp-h b{min-width:4.6em}.rgp-h em{display:inline-flex;gap:4px}.rgp-h em i{width:10px;height:10px;border:2px solid var(--rc);box-sizing:border-box}.rgp-h em i.on{background:var(--rc)}.rgp-h span{margin-left:auto;text-align:right;font-size:.85rem}.rgp-row.lock{opacity:.62}.rgp-row .ep-line{margin:.35rem 0 0;font-size:.82rem}.rg-path .mfoot{display:flex;gap:.5rem;margin:0}.rg-path .mfoot .btn{flex:1}.rgt-lock small{opacity:.8}.rgf-list{display:grid;gap:.5rem}.rgf{display:grid;grid-template-columns:64px 1fr;gap:.7rem;align-items:center;text-align:left;width:100%;padding:.5rem .6rem;border:0;border-left:6px solid var(--rc);background:rgba(0,0,0,.24);color:inherit;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.1)}.rgf:hover,.rgf:focus-visible{box-shadow:inset 0 0 0 2px var(--gold,#ffcf4a);outline:0}.rgf img{width:64px;height:64px;object-fit:cover;box-shadow:0 0 0 2px var(--rc)}.rgf span{display:grid;gap:1px;min-width:0}.rgf b{font-size:1.08rem}.rgf em{font-style:normal;font-size:.9rem}.rgf small{font-size:.82rem;color:var(--muted)}.rgf u{text-decoration:none;color:#7be0a0;font-weight:700}.rg-more summary{padding:.6rem .3rem;cursor:pointer}@media (prefers-reduced-motion:reduce){.rg-finbtn.hot,.rg-nstrip{animation:none}}.rg-pairtag small{color:#ffd36a}.rgt-dev{margin-top:.6rem;padding:.5rem;border:2px dashed #8fd3ff;display:grid;gap:.4rem}.rgt-dev>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.rgt-dev small{opacity:.75;margin-right:4px}.rgt-reg{border-left:6px solid var(--rc);padding:.3rem .5rem;background:rgba(0,0,0,.12)}.rgt-pv{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.rgt-pv .btn{display:grid;text-align:left}.rgt-pv .btn small{opacity:.75}.rg-load{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:#07040c url(${ASSET}bg_naka_underground.webp) center/cover}.rgl-in{background:rgba(8,4,10,.82);box-shadow:inset 0 0 0 3px #c41d33;padding:1rem 1.2rem;max-width:min(90vw,520px);display:grid;gap:.6rem;color:#f3e9ff}.rgl-in b{color:#ff5a6c;font-size:1.2rem}.rgl-in p{margin:0;line-height:1.5}.rgl-bar{height:10px;background:#2a0d14;box-shadow:inset 0 0 0 2px #5a1520}.rgl-bar i{display:block;height:100%;width:0;background:#e0283c;transition:width .2s}.fprep3{display:grid;gap:6px;margin:.4rem 0}.fprep3 h4{margin:0;color:#ff7a8a}.fprep3 .btn{text-align:left;display:grid;justify-items:start;padding:.5rem .8rem}.fprep3 .btn.gold{box-shadow:inset 0 0 0 3px #ffcf4a}.fprep3 .btn small{opacity:.8}.rg-show{position:fixed;inset:0;z-index:9000;background:#07040c;display:flex;align-items:center;justify-content:center}.rgs-in{position:relative;width:min(100vw,960px)}.rg-show canvas{width:100%;height:auto;display:block;image-rendering:auto}.rgs-cap{min-height:3.2em;padding:.7rem 1rem;color:#f3e9ff;font-size:1.05rem;line-height:1.5;background:linear-gradient(180deg,#1a1028,#0d0815);border-top:3px solid #ff4d6d}.rgs-skip{position:absolute;top:.5rem;right:.5rem}.rg-quick{display:grid;grid-template-columns:auto 1fr;column-gap:.5rem;align-items:center;margin:.6rem 0;cursor:pointer}.rg-quick small{grid-column:2}.rg-pick{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}
 .rg-pick button{display:flex;align-items:center;gap:.35rem}.rg-pick button[aria-pressed="true"]{outline:3px solid var(--gold,#d9a21b)}
 .rg-bill .kv-row{padding:.15rem 0}.rg-fuel.cheap{color:#2f8a50}.rg-fuel.high{color:#c8283c}
 #rdcv{width:100%;height:auto;image-rendering:pixelated;background:#1b1530;box-shadow:inset 0 0 0 2px var(--line)}
@@ -2717,25 +2718,37 @@ ${RG[r].champ}（${RG[r].name}王者）が地方王座への挑戦を再び受�
   finBtn(G,r){const c=G.region.champ[r]||{};if(this.beltCount(G,r)<4||c.state==="won"||c.state==="locked")return "";const C=RG[r],hot=c.state==="letter"||(c.state==="series"&&c.visit==="due");
     return `<button class="btn rg-finbtn ${hot?"hot":""}" data-act="rgfinopen" data-v="${r}">${rgPx("vs")}王座戦：${esc(C.name)} · ${esc(C.champ)}<small>${c.state==="letter"?"王座戦の選手を選ぶ":c.state==="series"?`${c.w}-${c.l}${c.next?` · 試合 ${c.next.n} 第${c.next.wk}週`:""}${c.visit==="due"?" · 彼女がジムに遊びに来る":""}`:c.state==="lost"?"新たな挑戦状を待つ":"手紙を待つ"}</small></button>`;},
   finHTML(r){const C=RG[r];return `<h2>${rgPx("vs")}王座決定戦${esc(C.name)}</h2><div class="rg-reg" style="--rc:${C.col}">${this.finRow(r)}</div><div class="mfoot"><button class="btn" data-act="rgtravel">◂ 戻る</button></div>`;},
-  /* v1.91.532 (Man 24 Dec: "systems open bit by bit, in step with the story map"): the first tournament opens region by region in the map's order —
-     the next one once the one before it has two belts (never closes again; later editions are all open) */
-  regOpen(G,r){const R=G.region,i=RG_ORDER.indexOf(r);if(!R)return false;if(i<1||rgEd(G)>1||R.close!=null||(R.cups||[]).includes(r)||this.beltCount(G,r)||(R.arrived||{})[r])return true;
-    const pv=RG_ORDER[i-1];return this.beltCount(G,pv)>=2||(R.cups||[]).includes(pv);},
-  regNeed(r){const i=RG_ORDER.indexOf(r);return i<1?"":`まず${RG[RG_ORDER[i-1]].name}でベルトを2本獲得`;},
+  /* v1.91.557 (Man 26 Dec: "I want the order of the regions open-world, not fixed"): the player picks the first region; two belts there open the
+     other three at once, in any order (never closes again; later editions are all open). Strength follows belts and cups, never the region. */
+  regFirst(G){const R=G.region;if(!R)return null;const been=RG_ORDER.filter(r=>(R.arrived||{})[r]||this.beltCount(G,r)||(R.cups||[]).includes(r));
+    if(been.length)return been.includes(R.first)?R.first:been.sort((a,b)=>this.beltCount(G,b)-this.beltCount(G,a))[0];
+    if(R.first)return R.first;const D=R.trip&&ROAD_DEST[R.trip.dest];return D?D.r:null;},
+  regPick(G){const R=G.region;return !!R&&rgEd(G)===1&&R.close==null&&!this.regFirst(G);},
+  regAll(G){const R=G.region;return !!R&&(rgEd(G)>1||R.close!=null||RG_ORDER.some(r=>this.beltCount(G,r)>=2||(R.cups||[]).includes(r)));},
+  regOpen(G,r){const R=G.region;if(!R)return false;return this.regAll(G)||!!this.beltCount(G,r)||!!(R.arrived||{})[r]||this.regFirst(G)===r;},
+  regNeed(){const f=this.regFirst(G);return f?`まず${RG[f].name}でベルトを2本獲得`:"先に最初の地方を選ぼう";},
+  regPickHTML(G){const near=r=>Math.min(...RG[r].prov.map(p=>(ROAD_DEST[p]||{}).km||9999)),lo=Math.min(...RG_ORDER.map(near)),W={north:"肘とカウンター",isan:"遠い間合いの蹴り",central:"パンチと首相撲",south:"速い攻め"};
+    return `<h2>どの地方から始める？</h2><p class="meta">最初の地方でベルトを2本取ると、残り3つの地方がまとめて開く</p><div class="rgf-list">${RG_ORDER.map(r=>{const C=RG[r],k=near(r);
+      return `<button class="rgf" data-act="rgfirst" data-v="${r}" style="--rc:${C.col}"><img src="${ASSET}${RG_CID0[r]}_happy_face.webp" alt=""><span><b>${esc(C.name)}</b><em>${esc(C.champ)} · ${W[r]}</em><small>ジムから ${k} km${k===lo?` · <u>ジムから一番近い</u>`:""}</small></span></button>`;}).join("")}</div>
+      <p class="meta">遠いほど費用がかかり、疲れる · 相手の強さはどの地方も同じ</p><div class="mfoot"><button class="btn" data-act="closeModal">閉じる</button></div>`;},
   /* the four regions at a glance on the regional tab: belts, the champion, her story, and the way out of the gate */
   pathHTML(G){const R=G.region;if(!R)return "";const ok=this.travelOk(G);
+    const pick=this.regPick(G);
     const rows=RG_ORDER.map(r=>{const C=RG[r],n=this.beltCount(G,r),c=(R.champ||{})[r]||{},open=this.regOpen(G,r);
+      if(pick)return `<div class="rgp-row" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><span>${esc(C.champ)}</span></div></div>`;
       if(!open)return `<div class="rgp-row lock" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><span>${rgPx("lock")}${esc(this.regNeed(r))}</span></div></div>`;
       const st=c.state==="won"?`${typeof rsMini==="function"?rsMini(r):rgPx("cup")}王者撃破`:c.state==="series"?`${rgPx("vs")}王座戦 対 ${esc(C.champ)} ${c.w||0}-${c.l||0}`:c.state==="letter"?`${rgPx("mail")}挑戦できる：${esc(C.champ)}`:c.state==="lost"?"新たな挑戦状を待つ":`ベルト ${n}/4`;
       const pips=[0,1,2,3].map(i=>`<i class="${i<n||c.state==="won"?"on":""}"></i>`).join("");
       return `<div class="rgp-row" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><em>${pips}</em><span>${st}</span></div>${typeof epLine==="function"?epLine(G,r):""}</div>`;}).join("");
-    return `<section class="px card rg-path"><h3>四地方の道</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">物語マップ</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>出発する ▸</button></div></section>`;},
+    return `<section class="px card rg-path"><h3>四地方の道</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">物語マップ</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>${pick?"最初の地方を選ぶ ▸":"出発 ▸"}</button></div></section>`;},
   travelHTML(G){const R=G.region,wk=this.tripWeek(G),now=wk===G.week;
     if(R.trip){const T=R.trip,D=ROAD_DEST[T.dest];return `<h2>🚐 遠征 · 四地方王座戦</h2><p>予定の行き先：<b>${esc(D?D.name:"")}</b> 第${T.wk}週 · 出場：${esc(G.F[T.fid]?G.F[T.fid].name:"")}</p><p class="meta">その週になったら、週を終えて出発する</p><div class="mfoot"><button class="btn" data-act="rgcancel">遠征をやめる（返金）</button><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
+    if(this.regPick(G))return this.regPickHTML(G);
+    const redo=R.first&&rgEd(G)===1&&!this.beltTotal(G)&&!Object.keys(R.arrived||{}).length;
     const rows=RG_ORDER.map(r=>{const C=RG[r],B=(R.belts||{})[r]||{};if(!this.regOpen(G,r))return `<div class="rgt-reg rgt-lock" style="--rc:${C.col}"><b>${esc(C.name)}</b><small>${rgPx("lock")}${esc(this.regNeed(r))}</small></div>`;return `<div class="rgt-reg" style="--rc:${C.col}"><b>${esc(C.name)}</b><div class="rgt-pv">${C.prov.map(p=>{const D=ROAD_DEST[p];if(!D)return "";const got=!!B[p];
       return `<button class="btn sm ${got?"":"gold"}" data-act="rgtravelto" data-v="${p}">${esc(D.name)}<small>${got?`観光 · 地元リング`:`${D.km} km`}</small></button>`;}).join("")}</div>${this.finBtn(G,r)}</div>`;}).join("");
     return `<h2>🚐 遠征 · 四地方王座戦</h2>${roadSignHTML(G)}<p class="meta">${!wk?"今年は、もう旅に出られる週がない":now?"県を選べば、今週すぐに出発できる":`今週はまだ出発できない · 出発できるのは第${wk}週（予約はできる）`}</p>
-      <div class="rgt-list">${rows}</div>${G.devTravel?this.travelDevHTML(G):""}<div class="mfoot"><button class="btn" data-act="closeModal">閉じる</button></div>`;},
+      <div class="rgt-list">${rows}</div>${G.devTravel?this.travelDevHTML(G):""}<div class="mfoot">${redo?`<button class="btn" data-act="rgfirst" data-v="">最初の地方を変える</button>`:""}<button class="btn" data-act="closeModal">閉じる</button></div>`;},
   /* v1.91.77 (Man): the travel test save (#demo=travel_test) gets a small test panel — swap the camp vehicle, send Kru Daeng on leave, reset */
   travelDevHTML(G){const cur=roadCarKey(G),cars=["none","tuktuk","citycar","pickup","songthaew","minibus","vipvan","evsuv","evvan","limo","tourbus"],away=!roadCoachIn(G);
     return `<div class="rgt-dev"><b>🧪 遠征テストモード</b>
@@ -2895,6 +2908,7 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
   rgfinopen:d=>{UI.modal={type:"rgfin",r:d.v};render();},
   rglegopen:()=>{if(!G.region||!G.region.final||!G.region.final.won)return;REGION.css();UI.modal={type:"rglegend"};render();},
   rgtravel:()=>{if(!REGION.travelOk(G)){if(G.region&&(!G.region.gala||G.region.galaDone===0))toast("先にバンコクの発表会へ行ってから出発しよう");return;}UI.modal={type:"rgtravel"};render();},
+  rgfirst:d=>{const R=G.region;if(!R)return;if(RG_ORDER.includes(d.v)){R.first=d.v;AU.sfx&&AU.sfx("sign");}else R.first=null;save();render();},
   rgtravelto:d=>{UI.rgFid=null;UI.rgParty=null;UI.rgNow=true;UI.rgStep=1;UI.modal={type:"rgplan",dest:d.v};render();},
   rgparty:d=>{const P=UI.rgParty=UI.rgParty||[],i=P.indexOf(d.v);if(i>=0)P.splice(i,1);else if(P.length<roadSeats(G))P.push(d.v);render();},
   rgstep:d=>{UI.rgStep=+d.v;render();},
@@ -7758,7 +7772,7 @@ if(typeof REGION!=="undefined"&&!REGION.__rk){REGION.__rk=1;const w0=REGION.week
    One short line a step · each lesson once, when its system opens · "ข้ามการสอน" turns off that lesson only.
    rg = how to win + the first trip · rs = the first title series · re = a champion's own story · rk = rookies · br = branch camps · fc = foreign coaches.
    A camp that already knows a system (belts won, a branch running…) never gets its lesson. Ships with region.js. */
-const RH_KEYS={rg:["rg_how","rg_sign","rg_prov","rg_who","rg_fid","rg_go"],rs:["rs_sign","rs_fin","rs_ser"],rn:["rn_next"],re:["re_due"],rk:["rk_go","rk_row","rk_lic"],br:["br_go","br_land","br_in","br_staff","br_ord","br_mail"],fc:["fc_hire"]};
+const RH_KEYS={rg:["rg_how","rg_sign","rg_first","rg_prov","rg_who","rg_fid","rg_go"],rs:["rs_sign","rs_fin","rs_ser"],rn:["rn_next"],re:["re_due"],rk:["rk_go","rk_row","rk_lic"],br:["br_go","br_land","br_in","br_staff","br_ord","br_mail"],fc:["fc_hire"]};
 const rhOff=g=>!!(G.rhSkip&&G.rhSkip[g]);
 const rhNew=k=>!gtDone(k)&&!rhOff(k.slice(0,2));
 const rhBeen=R=>!!(R.trip||Object.keys(R.arrived||{}).length||(R.cups||[]).length||REGION.beltTotal(G)||rgEd(G)>1);
@@ -7771,7 +7785,7 @@ function rhHowHTML(first){const R=G.region,b=REGION.beltTotal(G),c=(R.cups||[]).
   return `<h2>四地方王座戦の勝ち方</h2>
    <div class="rh-how">${row(1,"belt","4つの県のベルトを集める","遠征して県王者に勝つ。1県につき1本")}
     ${row(2,"vs","地方王者に挑む","4本そろえば3戦勝負。2勝でトロフィー")}
-    ${row(3,"cup","トロフィー4つで四地方の王者","北部 · イサーン · 中部 · 南部")}</div>
+    ${row(3,"cup","トロフィー4つで四地方の王者","どの地方から始めてもいい")}</div>
    <p class="meta center">${first?"負けても再挑戦できる":`今のベルト <b>${b}</b>/16 · トロフィー <b>${c}</b>/4`}${rgEd(G)>1?"":" · 大会は3年間"}</p>
    <div class="mfoot"><button class="btn primary" data-act="closeModal">${first?"行こう ▸":"わかった"}</button></div>`;}
 if(typeof XMODAL!=="undefined")XMODAL.rghow=m=>({body:rhHowHTML(m.first),foot:false});
@@ -7792,7 +7806,7 @@ function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,m
 function rhTravel(R,M,mt){if(!REGION.travelOk(G)||!gtDone("rg_how")||rhOff("rg")||gtDone("rg_go"))return null;
   if(rhBeen(R)){RH_KEYS.rg.forEach(gtMark);return null;}
   if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","ベルトを取りに行くぞ。<b>遠征</b>をタップ"):null;
-  if(mt==="rgtravel"){gtMark("rg_sign");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"<b>県</b>を選べ。遠いほど金がかかって疲れる"}:null;}
+  if(mt==="rgtravel"){gtMark("rg_sign");if(REGION.regPick(G))return rhNew("rg_first")?{k:"rg_first",mode:"area",sel:[".rgf-list"],t:"会いたいチャンピオンで<b>最初の地方</b>を選ぼう"}:null;gtMark("rg_first");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"<b>県</b>を選べ。遠いほど金がかかって疲れる"}:null;}
   if(mt==="rgplan"){gtMark("rg_sign");gtMark("rg_prov");
     if((UI.rgStep||1)===1)return rhNew("rg_who")?{k:"rg_who",mode:"info",sel:['.modal .rg-pick:has([data-act="rgparty"])'],t:"顔をタップして<b>同行する選手</b>を選べ。残りはジムで練習だ"}:null;
     if(rhNew("rg_fid"))return {k:"rg_fid",mode:"info",sel:[".modal .rg-pick"],t:"<b>試合に出る選手</b>を1人選べ。旅費は下にある"};
@@ -7810,8 +7824,8 @@ function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
 /* on the travel map: a champion's own story waiting in a province, then the next region opening */
 function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
   if(rhNew("re_due")&&document.querySelector(".rgt-pv .ep-due"))return {k:"re_due",mode:"info",sel:[".rgt-pv button:has(.ep-due)",".rgt-pv .ep-due"],t:"📜 は<b>地方王者の物語</b>だ。この県へ行けば続きが進む"};
-  if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regOpen(G,"isan")){if(REGION.beltCount(G,"isan")||(R.arrived||{}).isan){gtMark("rn_next");return null;}
-    return {k:"rn_next",mode:"info",sel:[".rgt-reg:nth-child(2)"],t:"<b>イサーン</b>に行けるようになった。すぐ行っても、北部を先に終えてもいい"};}
+  if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
+    return {k:"rn_next",mode:"info",sel:[`.rgt-reg:nth-child(${f===RG_ORDER[1]?1:2})`],t:"<b>残り3つの地方が開いた</b>。どこへ行ってもいいし、この地方を先に終わらせてもいい"};}
   return null;}
 /* the way to a page inside the camp tab */
 function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);

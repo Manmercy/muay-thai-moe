@@ -34,6 +34,15 @@ const saArcBelts=(G,r)=>{const b=G.region&&G.region.belts&&G.region.belts[r];ret
 const saEpN=(G,r)=>{const E=typeof EPIC!=="undefined"&&EPIC[r],S=G.region&&G.region.ep&&G.region.ep[r],all=E?E.eps.length+1:6;return {all,n:S?Math.min(all,Object.keys(S.done||{}).filter(k=>S.done[k]).length+(S.fin?1:0)):0,fin:!!(S&&S.fin)};};
 const saWayN=G=>typeof rwCount==="function"?rwCount(G):0,saJoinN=G=>Math.min(4,Object.keys((G.region&&G.region.joined)||{}).length),saBrN=G=>Math.min(4,Object.keys(G.branch||{}).length);
 const saArcRg=(G,r)=>!!(G.region&&G.region.champ&&G.region.champ[r]&&G.region.champ[r].state==="won");
+/* v1.91.557 (Man 26 Dec): Arc 4 is open-world — the four regions are four roads side by side (ln), not one queue */
+const saRgBegun=G=>{const R=G.region;return !!R&&!!(R.first||R.trip||(R.edition||1)>1||Object.keys(R.arrived||{}).length||(R.cups||[]).length||SA_RG.some(r=>saArcBelts(G,r)));};
+const SA_RG=["north","isan","central","south"];
+const saRgOpen=(G,r)=>{try{return !!G.region&&G.region.galaDone!==0&&!!G.region.gala&&typeof REGION!=="undefined"&&REGION.regOpen(G,r);}catch(e){return false;}};
+const saRgHint=r=>{try{return typeof REGION==="undefined"||!G.region||REGION.regOpen(G,r)?"从四地区分页出发":REGION.regNeed();}catch(e){return "";}};
+/* the road the pin stands on: a title series or challenge first, then the booked trip, the last region travelled to, the fullest one, the first pick */
+function saRgCur(G){const R=G.region;if(!R)return null;const C=R.champ||{},left=SA_RG.filter(r=>!saArcRg(G,r)),b=r=>saArcBelts(G,r);
+  const go=r=>left.includes(r)?r:null,D=R.trip&&typeof ROAD_DEST!=="undefined"&&ROAD_DEST[R.trip.dest];
+  return left.find(r=>(C[r]||{}).state==="series")||left.find(r=>(C[r]||{}).state==="letter")||go(D&&D.r)||go(R.last)||[...left].filter(b).sort((x,y)=>b(y)-b(x))[0]||go(R.first)||left[0]||null;}
 /* each arc: title, a line, the art for its card, when it opens and ends, and its steps. Step kinds: 📘 story · 🥊 fight · 🏠 camp */
 const rgAwOld=G=>typeof rgEd==="function"&&!!G.region&&rgEd(G)>1; /* a camp already past the first tournament */
 const STORY_ARCS=[
@@ -88,29 +97,30 @@ const STORY_ARCS=[
    {k:"s",t:"决战前夜",bg:"backstage",ev:"vec_eve",done:G=>saArcSeenK(G,"vec_eve")||saArcVecEnd(G)},
    {k:"f",t:"击败派琳和维克特拳馆 · 呵叻的拳台",bg:"final",ev:"vec_after",w:2,done:G=>saArcVecEnd(G),hint:"让珀洛伊调整到最佳状态",go:"train"}],
   next:"四地区泰拳协会来信……各地区的冠军正在等着"},
- {n:4,title:"四地区冠军赛",sub:"北部、东北部、中部、南部 — 四位冠军、四座拳台、一个王座",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",
+ {n:4,title:"四地区冠军赛",sub:"北部、东北部、中部、南部 — 四位冠军、四座拳台、一个王座",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",fork:1,
   open:G=>!!G.region,done:G=>!!(G.region&&G.region.final&&G.region.final.won&&(G.region.award||rgAwOld(G))), /* v1.91.544: the chapter ends with the award ceremony */
   nodes:[
-   {k:"s",t:"四地区开幕典礼",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),hint:"在曼谷举行，全馆都受到邀请"},
-   {k:"h",opt:1,g:"突破极限",t:"突破极限 · 离馆修行",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"所有能力都到20了。从角色页面派她离馆修行，上限会变成25",go:"people"},
-   {k:"f",g:"北部",bg:"night_north",t:"北部的府级腰带",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"从四地区分页出发。丹师傅建议有 Lv.28 以上的选手",go:"fights"},
-   {k:"f",g:"北部",bg:"night_north",t:"北部冠军 · 拜布",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"集满4条腰带后会收到挑战书",go:"fights"},
-   {k:"h",opt:1,side:1,g:"北部",bg:"night_north",t:"金龙之影",done:G=>saEpN(G,"north").fin,prog:G=>{const E=saEpN(G,"north");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"north");return E.n/E.all;},hint:"拜布的故事，会在她来求助的那趟旅程之后开启。有故事等着的府，旅行画面会出现 📜 标记",go:"fights"},
-   {k:"f",g:"东北部（伊森）",bg:"temple_dusk",t:"东北部的府级腰带",w:4,done:G=>saArcBelts(G,"isan")>=4||saArcRg(G,"isan"),prog:G=>`${Math.min(4,saArcBelts(G,"isan"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"isan"))/4,hint:"从四地区分页出发",go:"fights"},
-   {k:"f",g:"东北部（伊森）",bg:"temple_dusk",t:"东北部冠军 · 塔婷",w:2,ev:"@cup:isan",done:G=>saArcRg(G,"isan"),hint:"集满4条腰带后会收到挑战书",go:"fights"},
-   {k:"h",opt:1,side:1,g:"东北部（伊森）",bg:"temple_dusk",t:"呵叻泰拳的血脉",done:G=>saEpN(G,"isan").fin,prog:G=>{const E=saEpN(G,"isan");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"isan");return E.n/E.all;},hint:"塔婷的故事，会在她来求助的那趟旅程之后开启。有故事等着的府，旅行画面会出现 📜 标记",go:"fights"},
-   {k:"f",g:"中部",bg:"ayutthaya",t:"中部的府级腰带",w:4,done:G=>saArcBelts(G,"central")>=4||saArcRg(G,"central"),prog:G=>`${Math.min(4,saArcBelts(G,"central"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"central"))/4,hint:"从四地区分页出发",go:"fights"},
-   {k:"f",g:"中部",bg:"ayutthaya",t:"中部冠军 · 艾丽西亚",w:2,ev:"@cup:central",done:G=>saArcRg(G,"central"),hint:"集满4条腰带后会收到挑战书",go:"fights"},
-   {k:"h",opt:1,side:1,g:"中部",bg:"ayutthaya",t:"自己选择的公主",done:G=>saEpN(G,"central").fin,prog:G=>{const E=saEpN(G,"central");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"central");return E.n/E.all;},hint:"艾丽西亚的故事，会在她来求助的那趟旅程之后开启。有故事等着的府，旅行画面会出现 📜 标记",go:"fights"},
-   {k:"f",g:"南部",bg:"phuket_beach",t:"南部的府级腰带",w:4,done:G=>saArcBelts(G,"south")>=4||saArcRg(G,"south"),prog:G=>`${Math.min(4,saArcBelts(G,"south"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"south"))/4,hint:"从四地区分页出发",go:"fights"},
-   {k:"f",g:"南部",bg:"phuket_beach",t:"南部冠军 · 查芭",w:2,ev:"@cup:south",done:G=>saArcRg(G,"south"),hint:"集满4条腰带后会收到挑战书",go:"fights"},
-   {k:"h",opt:1,side:1,g:"南部",bg:"phuket_beach",t:"安达曼的白熊",done:G=>saEpN(G,"south").fin,prog:G=>{const E=saEpN(G,"south");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"south");return E.n/E.all;},hint:"查芭的故事，会在她来求助的那趟旅程之后开启。有故事等着的府，旅行画面会出现 📜 标记",go:"fights"},
-   {k:"h",opt:1,side:1,g:"女子拳之道",t:"最上面的围绳",bg:"temple_dusk",done:G=>saWayN(G)>=8,prog:G=>`${saWayN(G)}/8`,frac:G=>saWayN(G)/8,hint:"女性与拳台的故事，会在旅程中和拳馆里自己推进，最后一章在那伽联赛之夜后到来"},
-   {k:"h",opt:1,side:1,g:"冠军入馆",t:"四位冠军搬进拳馆",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"拿下她的奖杯、完成她的故事、关系够亲近，她就会自己来请求入馆"},
-   {k:"s",g:"那伽联赛",t:"来自那伽联赛的黑色信件",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"击败四地区全部冠军后解锁"},
-   {k:"f",g:"那伽联赛",t:"地下5对5 · 和拉达对决",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"准备5人的队伍，5场赢3场",go:"fights"},
-   {k:"s",g:"那伽联赛",t:"四地区冠军授奖典礼",bg:"hall",done:G=>!!(G.region&&(G.region.award||rgAwOld(G))),hint:"打败纳迦联赛后，四地区泰拳协会会来拳馆"},
-   {k:"h",opt:1,side:1,g:"那伽联赛之后",t:"诗里猜四地区分馆",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"完成哪个地区冠军的故事，就能在 拳馆 ▸ 分馆 开设那个地区的分馆",go:"camp"}],
+   {k:"s",t:"四地区开幕典礼",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),at:[0,.5],hint:"在曼谷举行，全馆都受到邀请"},
+   {k:"h",at:[1,.5],t:"选择第一个地区",bg:"river_bike",done:G=>saRgBegun(G),hint:"选择第一个想见的冠军。丹师傅建议至少有一名 Lv.28 以上的拳手",go:"region"},
+   {k:"h",at:[1,.84],opt:1,g:"突破极限",t:"突破极限 · 离馆修行",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"所有能力都到20了。从角色页面派她离馆修行，上限会变成25",go:"people"},
+   {k:"f",g:"北部",ln:"north",bg:"night_north",t:"北部的府级腰带",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,get hint(){return saRgHint("north");},go:"region"},
+   {k:"f",g:"北部",ln:"north",bg:"night_north",t:"北部冠军 · 拜布",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"集满4条腰带后会收到挑战书",go:"region"},
+   {k:"h",opt:1,side:1,g:"北部",ln:"north",bg:"night_north",t:"金龙之影",done:G=>saEpN(G,"north").fin,prog:G=>{const E=saEpN(G,"north");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"north");return E.n/E.all;},hint:"拜布的故事，会在她来求助的那趟旅程之后开启。有故事等着的府，旅行画面会出现 📜 标记",go:"region"},
+   {k:"f",g:"东北部（伊森）",ln:"isan",bg:"temple_dusk",t:"东北部的府级腰带",w:4,done:G=>saArcBelts(G,"isan")>=4||saArcRg(G,"isan"),prog:G=>`${Math.min(4,saArcBelts(G,"isan"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"isan"))/4,get hint(){return saRgHint("isan");},go:"region"},
+   {k:"f",g:"东北部（伊森）",ln:"isan",bg:"temple_dusk",t:"东北部冠军 · 塔婷",w:2,ev:"@cup:isan",done:G=>saArcRg(G,"isan"),hint:"集满4条腰带后会收到挑战书",go:"region"},
+   {k:"h",opt:1,side:1,g:"东北部（伊森）",ln:"isan",bg:"temple_dusk",t:"呵叻泰拳的血脉",done:G=>saEpN(G,"isan").fin,prog:G=>{const E=saEpN(G,"isan");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"isan");return E.n/E.all;},hint:"塔婷的故事，会在她来求助的那趟旅程之后开启。有故事等着的府，旅行画面会出现 📜 标记",go:"region"},
+   {k:"f",g:"中部",ln:"central",bg:"ayutthaya",t:"中部的府级腰带",w:4,done:G=>saArcBelts(G,"central")>=4||saArcRg(G,"central"),prog:G=>`${Math.min(4,saArcBelts(G,"central"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"central"))/4,get hint(){return saRgHint("central");},go:"region"},
+   {k:"f",g:"中部",ln:"central",bg:"ayutthaya",t:"中部冠军 · 艾丽西亚",w:2,ev:"@cup:central",done:G=>saArcRg(G,"central"),hint:"集满4条腰带后会收到挑战书",go:"region"},
+   {k:"h",opt:1,side:1,g:"中部",ln:"central",bg:"ayutthaya",t:"自己选择的公主",done:G=>saEpN(G,"central").fin,prog:G=>{const E=saEpN(G,"central");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"central");return E.n/E.all;},hint:"艾丽西亚的故事，会在她来求助的那趟旅程之后开启。有故事等着的府，旅行画面会出现 📜 标记",go:"region"},
+   {k:"f",g:"南部",ln:"south",bg:"phuket_beach",t:"南部的府级腰带",w:4,done:G=>saArcBelts(G,"south")>=4||saArcRg(G,"south"),prog:G=>`${Math.min(4,saArcBelts(G,"south"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"south"))/4,get hint(){return saRgHint("south");},go:"region"},
+   {k:"f",g:"南部",ln:"south",bg:"phuket_beach",t:"南部冠军 · 查芭",w:2,ev:"@cup:south",done:G=>saArcRg(G,"south"),hint:"集满4条腰带后会收到挑战书",go:"region"},
+   {k:"h",opt:1,side:1,g:"南部",ln:"south",bg:"phuket_beach",t:"安达曼的白熊",done:G=>saEpN(G,"south").fin,prog:G=>{const E=saEpN(G,"south");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"south");return E.n/E.all;},hint:"查芭的故事，会在她来求助的那趟旅程之后开启。有故事等着的府，旅行画面会出现 📜 标记",go:"region"},
+   {k:"h",at:[1,.16],opt:1,side:1,g:"女子拳之道",t:"最上面的围绳",bg:"temple_dusk",done:G=>saWayN(G)>=8,prog:G=>`${saWayN(G)}/8`,frac:G=>saWayN(G)/8,hint:"女性与拳台的故事，会在旅程中和拳馆里自己推进，最后一章在那伽联赛之夜后到来"},
+   {k:"h",at:[5,.84],opt:1,side:1,g:"冠军入馆",t:"四位冠军搬进拳馆",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"拿下她的奖杯、完成她的故事、关系够亲近，她就会自己来请求入馆"},
+   {k:"s",at:[5,.5],g:"那伽联赛",t:"来自那伽联赛的黑色信件",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"击败四地区全部冠军后解锁"},
+   {k:"f",at:[6,.5],g:"那伽联赛",t:"地下5对5 · 和拉达对决",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"准备5人的队伍，5场赢3场",go:"fights"},
+   {k:"s",at:[7,.5],g:"那伽联赛",t:"四地区冠军授奖典礼",bg:"hall",done:G=>!!(G.region&&(G.region.award||rgAwOld(G))),hint:"打败纳迦联赛后，四地区泰拳协会会来拳馆"},
+   {k:"h",at:[7,.84],opt:1,side:1,g:"那伽联赛之后",t:"诗里猜四地区分馆",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"完成哪个地区冠军的故事，就能在 拳馆 ▸ 分馆 开设那个地区的分馆",go:"camp"}],
   next:"国际的舞台在等着……即将开放"},
  {n:5,title:"国际篇",sub:"终局 · 即将开放",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
@@ -126,7 +136,9 @@ function saArcSt(G,n){const A=STORY_ARCS[n-1];if(!A||!A.nodes||A.soon)return [];
   const st=A.nodes.map(x=>{let d=false,f=0;try{d=(over&&!x.side&&!x.own)||(open&&!!x.done(G));if(!d&&open&&x.frac)f=clamp(+x.frac(G)||0,0,.99);}catch(e){}return {x,d,f};});
   for(let i=st.length-1,later=false;i>=0;i--){if(st[i].x.side)continue;if(st[i].d&&st[i].x.k!=="h")later=true;else if(later&&st[i].x.k==="s"){st[i].d=true;}}return st;}
 /* the pin: the first unfinished main step after the furthest finished one (an older step left open — Ploy still hurt — no longer holds it back) */
-function saArcPinI(st){let last=-1;st.forEach((o,i)=>{if(o.d&&!o.x.opt)last=i;});let i=st.findIndex((o,j)=>j>last&&!o.d&&!o.x.opt);if(i<0)i=st.findIndex(o=>!o.d&&!o.x.opt);return i;}
+function saArcPinI(st){if(st.some(o=>o.x.ln)){const k=st.findIndex(o=>o.x.ln),pre=st.findIndex((o,i)=>i<k&&!o.d&&!o.x.opt);if(pre>=0)return pre;
+    if(st.some(o=>o.x.ln&&!o.d&&!o.x.opt)){const r=saRgCur(G),i=st.findIndex(o=>o.x.ln===r&&!o.d&&!o.x.opt);if(i>=0)return i;}return st.findIndex(o=>!o.d&&!o.x.opt);}
+  let last=-1;st.forEach((o,i)=>{if(o.d&&!o.x.opt)last=i;});let i=st.findIndex((o,j)=>j>last&&!o.d&&!o.x.opt);if(i<0)i=st.findIndex(o=>!o.d&&!o.x.opt);return i;}
 function saArcNext(G,n){const st=saArcSt(G,n),i=saArcPinI(st);return i>=0?st[i].x:null;}
 function saArcProg(G,n){const st=saArcSt(G,n);if(!st.length)return 0;let w=0,g=0;for(const o of st){if(o.x.side)continue;const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}return w?g/w:0;}
 /* the whole story so far: every released arc, weighted by its steps */
@@ -214,7 +226,7 @@ function saArcTick(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended|
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{saArcTick();}catch(e){}},3000);
 if(typeof ACT!=="undefined"){
   ACT.arcmap=d=>{UI.arcFrom=(d&&d.src)||"other";try{G.mapSeenN=saStepsDone(G);save();}catch(e){}UI.modal={type:"arcmap",n:+((d&&d.v)||0)||saCurArc(G)};render();};
-  ACT.arcgo=d=>{UI.modal=null;UI.tab=d.v||"home";render();};}
+  ACT.arcgo=d=>{UI.modal=null;if(d.v==="region"){UI.tab="fights";UI.fsub="region";}else UI.tab=d.v||"home";render();};}
 /* ---- "ซีซัน" in the header ---- */
 const seasonWord=()=>upgOn()?"赛季":"赛季";
 if(typeof module!=="undefined")module.exports={STORY_ARCS,saCurArc,saArcCap};
@@ -266,9 +278,9 @@ if(typeof EVENTS!=="undefined")for(const e of EVENTS){if(!e||!SA_FAST[e.id]||e._
 /* the Arc 2 chain jumps the queue of small scenes (pets, memories) — on the retest it waited up to 18 weeks behind them */
 const SA_FAST_PRI=["fah_trainer","fah_join","ploy_injury","ploy_visit2","ploy_visit3","ploy_join","tg_gate"];
 if(typeof EVENTS!=="undefined"&&upgOn())for(const e of EVENTS)if(e&&SA_FAST_PRI.includes(e.id))e.pri=Math.max(e.pri||0,4);
-/* Golden Tiger runs ~1.7× faster on the upgrade: challenges every ~4 weeks, the showdown ~20 weeks in, and the showdown may land up to week 41
+/* Golden Tiger runs ~2.2× faster (1.7 until v1.91.557) on the upgrade: challenges every ~4 weeks, the showdown ~20 weeks in, and the showdown may land up to week 41
    (still clear of the provincial semis in week 44) so it closes inside the same year */
-const SA_TG_PACE=1.7;
+const SA_TG_PACE=2.2;
 if(typeof tgT==="function"){const o=tgT;window.tgT=tgT=function(G){const t=o.apply(this,arguments);return t>0&&saFast(G)?Math.floor(t*SA_TG_PACE):t;};}
 if(typeof EVENTS!=="undefined")for(const e of EVENTS){if(!e||e.id!=="tg_final"||e.__saFast)continue;const w=e.when;e.__saFast=1;
   e.when=G=>{if(saFast(G)&&G.week>37&&G.week<=41){const W=G.week;try{G.week=37;return w(G);}finally{G.week=W;}}return w(G);};}

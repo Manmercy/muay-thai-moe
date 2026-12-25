@@ -12,8 +12,8 @@ function vecInit(G){if(G.vec)return G.vec;const seen=k=>!!(G.seen&&G.seen[k]);
   G.vec=(VEC_OLD.some(seen)||arcYear(G,"vector")>=2||!inCamp(G,"ploy")||(G.week||1)>8)?{legacy:1}:{stay:50,start:absWeek(G)};return G.vec;}
 /* v1.91.254 (Man): Arc 3 counts its own weeks — it starts eight weeks after the Golden Tiger arc closes, whatever the calendar says */
 const sOfAbs=a=>Math.ceil(a/52);
-const vecW=G=>{const V=G.vec;if(!V)return 0;const st=V.start!=null?V.start:((G.arcs&&G.arcs.vector||G.season||1)-1)*52+1;return absWeek(G)-st+1;};
-function vecWeekly(G){if(G.vec||!inCamp(G,"ploy")||typeof tgF!=="function")return;const F=tgF(G);if(!F.tgEnd||absWeek(G)<(F.tgEndAbs||0)+8)return;
+const vecW=G=>{const V=G.vec;if(!V)return 0;const st=V.start!=null?V.start:((G.arcs&&G.arcs.vector||G.season||1)-1)*52+1;const w=absWeek(G)-st+1;return w>1&&typeof upgOn==="function"&&upgOn()?Math.floor((w-1)*1.6)+1:w;}; /* v1.91.557 (Man 26 Dec): Pailin's chapter runs 1.6x faster; the weeks left to book the sisters' bout stay as they were (54 -> 66, 50 -> 62) */
+function vecWeekly(G){if(G.vec||!inCamp(G,"ploy")||typeof tgF!=="function")return;const F=tgF(G);if(!F.tgEnd||absWeek(G)<(F.tgEndAbs||0)+4)return;
   G.arcs=G.arcs||{};if(G.arcs.vector==null)G.arcs.vector=G.season||1;G.vec={stay:50,start:absWeek(G)};if(typeof ensureVector==="function"){ensureVector(G);if(typeof lateSeasonOpposition==="function"){G.flags.oppositionSeason=0;lateSeasonOpposition(G);}}}
 const vecNew=G=>!!(G.vec&&!G.vec.legacy);
 const vecLeg=G=>!G.vec||!!G.vec.legacy;
@@ -202,7 +202,7 @@ EVENTS.push(
  {id:"vec_final",pri:5,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_mom",33)&&!G.vec.finOn&&absWeek(G)>=(G.vec.finNext||0)&&!!vecWeek(G,"ploy","pailin",48)&&vecAv(G,"ploy")&&!!G.F.pailin,steps:[{inject:G=>vecFinalSteps(G)}]},
  {id:"vec_final_res",pri:6,look:"fight",bg:"final",when:G=>{const V=G.vec;return vecNew(G)&&!V.end&&!!V.finOn&&(V.fin!=null||!G.bookings.some(b=>b.vc==="fin"));},steps:[{inject:G=>vecFinalResult(G)},{fx:G=>{delete G.seen.vec_final_res;delete G.seen.vec_final;}}]},
  /* the season ran out before the sisters met: Ploy's heart decides */
- {id:"vec_lapse",pri:5,look:"casual",bg:"night",when:G=>vecOn(G)&&vecSeen(G,"vec_mom")&&vecW(G)>=54&&!G.vec.finOn,steps:[{inject:G=>vecLapse(G)}]},
+ {id:"vec_lapse",pri:5,look:"casual",bg:"night",when:G=>vecOn(G)&&vecSeen(G,"vec_mom")&&vecW(G)>=66&&!G.vec.finOn,steps:[{inject:G=>vecLapse(G)}]},
  /* 10 · after (two weeks on) */
  {id:"vec_after",pri:4,look:"casual",bg:"camp",when:G=>vecNew(G)&&(G.vec.end==="won"||G.vec.end==="kept")&&absWeek(G)>=(G.vec.endAbs||0)+2&&!isAway(G,"ploy"),steps:[{inject:G=>vecAfter(G)}]},
  /* Ploy comes home from her sixteen weeks */
@@ -251,7 +251,7 @@ function vecEnd(G,how){const V=G.vec;V.end=how;V.endAbs=absWeek(G);V.finOn=0;
 
 function vecFinalResult(G){const V=G.vec,mom=!!V.mom;
   if(V.fin==null){/* the bout fell through (injury, calendar) — Pailin reschedules once more, then the heart decides */
-    if((V.finTry||0)<3&&vecW(G)<=50){V.finOn=0;V.finNext=absWeek(G)+2;return [{n:"nar",t:"姉妹の試合は延期になった。パイリンから短いメッセージが届いた。「待てます。十年以上待ってきましたから」"}];}
+    if((V.finTry||0)<3&&vecW(G)<=62){V.finOn=0;V.finNext=absWeek(G)+2;return [{n:"nar",t:"姉妹の試合は延期になった。パイリンから短いメッセージが届いた。「待てます。十年以上待ってきましたから」"}];}
     return vecLapse(G);}
   const head=[{n:"nar",t:"土曜の夜のコラートのリング。熱い風が駐車場の土ぼこりをリングの縁まで運んでくる。席は埋まり、通路にまで人が立っていた"},
    ...(mom?[{n:"nar",t:"リングサイドの最前列。プロイのお母さんは背筋を伸ばして座り、ハンカチを握りしめている。隣にはお父さん。手には銀色のストップウォッチ"}]:[{n:"nar",t:"いちばん後ろで、プロイのお父さんが一人、柱にもたれて立っている。手には銀色のストップウォッチ"}])];

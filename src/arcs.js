@@ -34,6 +34,15 @@ const saArcBelts=(G,r)=>{const b=G.region&&G.region.belts&&G.region.belts[r];ret
 const saEpN=(G,r)=>{const E=typeof EPIC!=="undefined"&&EPIC[r],S=G.region&&G.region.ep&&G.region.ep[r],all=E?E.eps.length+1:6;return {all,n:S?Math.min(all,Object.keys(S.done||{}).filter(k=>S.done[k]).length+(S.fin?1:0)):0,fin:!!(S&&S.fin)};};
 const saWayN=G=>typeof rwCount==="function"?rwCount(G):0,saJoinN=G=>Math.min(4,Object.keys((G.region&&G.region.joined)||{}).length),saBrN=G=>Math.min(4,Object.keys(G.branch||{}).length);
 const saArcRg=(G,r)=>!!(G.region&&G.region.champ&&G.region.champ[r]&&G.region.champ[r].state==="won");
+/* v1.91.557 (Man 26 Dec): Arc 4 is open-world — the four regions are four roads side by side (ln), not one queue */
+const saRgBegun=G=>{const R=G.region;return !!R&&!!(R.first||R.trip||(R.edition||1)>1||Object.keys(R.arrived||{}).length||(R.cups||[]).length||SA_RG.some(r=>saArcBelts(G,r)));};
+const SA_RG=["north","isan","central","south"];
+const saRgOpen=(G,r)=>{try{return !!G.region&&G.region.galaDone!==0&&!!G.region.gala&&typeof REGION!=="undefined"&&REGION.regOpen(G,r);}catch(e){return false;}};
+const saRgHint=r=>{try{return typeof REGION==="undefined"||!G.region||REGION.regOpen(G,r)?"ออกเดินทางจากแท็บสี่ภาค":REGION.regNeed();}catch(e){return "";}};
+/* the road the pin stands on: a title series or challenge first, then the booked trip, the last region travelled to, the fullest one, the first pick */
+function saRgCur(G){const R=G.region;if(!R)return null;const C=R.champ||{},left=SA_RG.filter(r=>!saArcRg(G,r)),b=r=>saArcBelts(G,r);
+  const go=r=>left.includes(r)?r:null,D=R.trip&&typeof ROAD_DEST!=="undefined"&&ROAD_DEST[R.trip.dest];
+  return left.find(r=>(C[r]||{}).state==="series")||left.find(r=>(C[r]||{}).state==="letter")||go(D&&D.r)||go(R.last)||[...left].filter(b).sort((x,y)=>b(y)-b(x))[0]||go(R.first)||left[0]||null;}
 /* each arc: title, a line, the art for its card, when it opens and ends, and its steps. Step kinds: 📘 story · 🥊 fight · 🏠 camp */
 const rgAwOld=G=>typeof rgEd==="function"&&!!G.region&&rgEd(G)>1; /* a camp already past the first tournament */
 const STORY_ARCS=[
@@ -88,29 +97,30 @@ const STORY_ARCS=[
    {k:"s",t:"คืนก่อนศึก",bg:"backstage",ev:"vec_eve",done:G=>saArcSeenK(G,"vec_eve")||saArcVecEnd(G)},
    {k:"f",t:"ชนะไพลินและค่ายเวกเตอร์ · เวทีโคราช",bg:"final",ev:"vec_after",w:2,done:G=>saArcVecEnd(G),hint:"เตรียมพลอยให้พร้อมที่สุด",go:"train"}],
   next:"จดหมายจากสมาคมมวยไทยสี่ภาค… แชมป์แต่ละภาครออยู่"},
- {n:4,title:"ศึกชิงเจ้าสี่ภาค",sub:"เหนือ อีสาน กลาง ใต้ — สี่แชมป์ สี่สังเวียน หนึ่งบัลลังก์",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",
+ {n:4,title:"ศึกชิงเจ้าสี่ภาค",sub:"เหนือ อีสาน กลาง ใต้ — สี่แชมป์ สี่สังเวียน หนึ่งบัลลังก์",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",fork:1,
   open:G=>!!G.region,done:G=>!!(G.region&&G.region.final&&G.region.final.won&&(G.region.award||rgAwOld(G))), /* v1.91.544: the chapter ends with the award ceremony */
   nodes:[
-   {k:"s",t:"งานเปิดตัวสี่ภาค",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),hint:"งานจัดที่กรุงเทพฯ ทั้งค่ายได้รับเชิญ"},
-   {k:"h",opt:1,g:"ทะลุขีดจำกัด",t:"ทะลุขีดจำกัด · ฝึกวิชานอกค่าย",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"ค่าพลังเต็ม 20 ทุกช่องแล้ว ส่งไปฝึกวิชานอกค่ายจากหน้าตัวละคร ขีดจำกัดจะขึ้นเป็น 25",go:"people"},
-   {k:"f",g:"ภาคเหนือ",bg:"night_north",t:"เข็มขัดจังหวัด ภาคเหนือ",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,hint:"ออกเดินทางจากแท็บสี่ภาค ครูแดงแนะนำให้มีคน Lv.28 ขึ้นไป",go:"fights"},
-   {k:"f",g:"ภาคเหนือ",bg:"night_north",t:"แชมป์ภาคเหนือ · ใบบัว",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"ครบสี่เข็มขัดแล้วจดหมายท้าชิงจะมา",go:"fights"},
-   {k:"h",opt:1,side:1,g:"ภาคเหนือ",bg:"night_north",t:"เงาจินหลง",done:G=>saEpN(G,"north").fin,prog:G=>{const E=saEpN(G,"north");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"north");return E.n/E.all;},hint:"เรื่องของใบบัวเปิดหลังทริปที่เธอมาขอให้ช่วย จังหวัดที่มีเรื่องรอจะมีป้าย 📜 ในหน้าเดินทาง",go:"fights"},
-   {k:"f",g:"ภาคอีสาน",bg:"temple_dusk",t:"เข็มขัดจังหวัด ภาคอีสาน",w:4,done:G=>saArcBelts(G,"isan")>=4||saArcRg(G,"isan"),prog:G=>`${Math.min(4,saArcBelts(G,"isan"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"isan"))/4,hint:"ออกเดินทางจากแท็บสี่ภาค",go:"fights"},
-   {k:"f",g:"ภาคอีสาน",bg:"temple_dusk",t:"แชมป์ภาคอีสาน · ทับทิม",w:2,ev:"@cup:isan",done:G=>saArcRg(G,"isan"),hint:"ครบสี่เข็มขัดแล้วจดหมายท้าชิงจะมา",go:"fights"},
-   {k:"h",opt:1,side:1,g:"ภาคอีสาน",bg:"temple_dusk",t:"สายเลือดมวยโคราช",done:G=>saEpN(G,"isan").fin,prog:G=>{const E=saEpN(G,"isan");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"isan");return E.n/E.all;},hint:"เรื่องของทับทิมเปิดหลังทริปที่เธอมาขอให้ช่วย จังหวัดที่มีเรื่องรอจะมีป้าย 📜 ในหน้าเดินทาง",go:"fights"},
-   {k:"f",g:"ภาคกลาง",bg:"ayutthaya",t:"เข็มขัดจังหวัด ภาคกลาง",w:4,done:G=>saArcBelts(G,"central")>=4||saArcRg(G,"central"),prog:G=>`${Math.min(4,saArcBelts(G,"central"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"central"))/4,hint:"ออกเดินทางจากแท็บสี่ภาค",go:"fights"},
-   {k:"f",g:"ภาคกลาง",bg:"ayutthaya",t:"แชมป์ภาคกลาง · อลิเซีย",w:2,ev:"@cup:central",done:G=>saArcRg(G,"central"),hint:"ครบสี่เข็มขัดแล้วจดหมายท้าชิงจะมา",go:"fights"},
-   {k:"h",opt:1,side:1,g:"ภาคกลาง",bg:"ayutthaya",t:"เจ้าหญิงที่เลือกเอง",done:G=>saEpN(G,"central").fin,prog:G=>{const E=saEpN(G,"central");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"central");return E.n/E.all;},hint:"เรื่องของอลิเซียเปิดหลังทริปที่เธอมาขอให้ช่วย จังหวัดที่มีเรื่องรอจะมีป้าย 📜 ในหน้าเดินทาง",go:"fights"},
-   {k:"f",g:"ภาคใต้",bg:"phuket_beach",t:"เข็มขัดจังหวัด ภาคใต้",w:4,done:G=>saArcBelts(G,"south")>=4||saArcRg(G,"south"),prog:G=>`${Math.min(4,saArcBelts(G,"south"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"south"))/4,hint:"ออกเดินทางจากแท็บสี่ภาค",go:"fights"},
-   {k:"f",g:"ภาคใต้",bg:"phuket_beach",t:"แชมป์ภาคใต้ · ชบา",w:2,ev:"@cup:south",done:G=>saArcRg(G,"south"),hint:"ครบสี่เข็มขัดแล้วจดหมายท้าชิงจะมา",go:"fights"},
-   {k:"h",opt:1,side:1,g:"ภาคใต้",bg:"phuket_beach",t:"หมีขาวแห่งอันดามัน",done:G=>saEpN(G,"south").fin,prog:G=>{const E=saEpN(G,"south");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"south");return E.n/E.all;},hint:"เรื่องของชบาเปิดหลังทริปที่เธอมาขอให้ช่วย จังหวัดที่มีเรื่องรอจะมีป้าย 📜 ในหน้าเดินทาง",go:"fights"},
-   {k:"h",opt:1,side:1,g:"วิถีหมัดหญิง",t:"เชือกเส้นบน",bg:"temple_dusk",done:G=>saWayN(G)>=8,prog:G=>`${saWayN(G)}/8`,frac:G=>saWayN(G)/8,hint:"เรื่องของผู้หญิงกับเวทีมวย เดินไปเองระหว่างทริปและที่ค่าย ตอนสุดท้ายมาหลังคืนนาคาลีก"},
-   {k:"h",opt:1,side:1,g:"แชมป์เข้าค่าย",t:"สี่แชมป์ย้ายเข้าค่าย",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"ได้ถ้วยของเธอ จบเรื่องของเธอ และสนิทกันพอ เธอจะมาขอเข้าค่ายเอง"},
-   {k:"s",g:"นาคาลีก",t:"จดหมายดำจากนาคาลีก",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"เปิดเมื่อเก็บแชมป์ครบสี่ภาค"},
-   {k:"f",g:"นาคาลีก",t:"ไฟต์ใต้ดิน 5 ต่อ 5 · เผชิญหน้าลดา",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"เตรียมทีม 5 คน ชนะ 3 ใน 5",go:"fights"},
-   {k:"s",g:"นาคาลีก",t:"พิธีรับตำแหน่งเจ้าสี่ภาค",bg:"hall",done:G=>!!(G.region&&(G.region.award||rgAwOld(G))),hint:"สมาคมมวยไทยสี่ภาคจะมาหาที่ค่าย หลังชนะนาคาลีก"},
-   {k:"h",opt:1,side:1,g:"หลังนาคาลีก",t:"สาขาศิริชัยสี่ภาค",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"จบเรื่องของแชมป์ภาคไหน เปิดสาขาภาคนั้นได้ที่ ค่าย ▸ สาขา",go:"camp"}],
+   {k:"s",t:"งานเปิดตัวสี่ภาค",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),at:[0,.5],hint:"งานจัดที่กรุงเทพฯ ทั้งค่ายได้รับเชิญ"},
+   {k:"h",at:[1,.5],t:"เลือกภาคแรก",bg:"river_bike",done:G=>saRgBegun(G),hint:"เลือกแชมป์คนแรกที่อยากเจอ ครูแดงแนะนำให้มีคน Lv.28 ขึ้นไป",go:"region"},
+   {k:"h",at:[1,.84],opt:1,g:"ทะลุขีดจำกัด",t:"ทะลุขีดจำกัด · ฝึกวิชานอกค่าย",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"ค่าพลังเต็ม 20 ทุกช่องแล้ว ส่งไปฝึกวิชานอกค่ายจากหน้าตัวละคร ขีดจำกัดจะขึ้นเป็น 25",go:"people"},
+   {k:"f",g:"ภาคเหนือ",ln:"north",bg:"night_north",t:"เข็มขัดจังหวัด ภาคเหนือ",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,get hint(){return saRgHint("north");},go:"region"},
+   {k:"f",g:"ภาคเหนือ",ln:"north",bg:"night_north",t:"แชมป์ภาคเหนือ · ใบบัว",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"ครบสี่เข็มขัดแล้วจดหมายท้าชิงจะมา",go:"region"},
+   {k:"h",opt:1,side:1,g:"ภาคเหนือ",ln:"north",bg:"night_north",t:"เงาจินหลง",done:G=>saEpN(G,"north").fin,prog:G=>{const E=saEpN(G,"north");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"north");return E.n/E.all;},hint:"เรื่องของใบบัวเปิดหลังทริปที่เธอมาขอให้ช่วย จังหวัดที่มีเรื่องรอจะมีป้าย 📜 ในหน้าเดินทาง",go:"region"},
+   {k:"f",g:"ภาคอีสาน",ln:"isan",bg:"temple_dusk",t:"เข็มขัดจังหวัด ภาคอีสาน",w:4,done:G=>saArcBelts(G,"isan")>=4||saArcRg(G,"isan"),prog:G=>`${Math.min(4,saArcBelts(G,"isan"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"isan"))/4,get hint(){return saRgHint("isan");},go:"region"},
+   {k:"f",g:"ภาคอีสาน",ln:"isan",bg:"temple_dusk",t:"แชมป์ภาคอีสาน · ทับทิม",w:2,ev:"@cup:isan",done:G=>saArcRg(G,"isan"),hint:"ครบสี่เข็มขัดแล้วจดหมายท้าชิงจะมา",go:"region"},
+   {k:"h",opt:1,side:1,g:"ภาคอีสาน",ln:"isan",bg:"temple_dusk",t:"สายเลือดมวยโคราช",done:G=>saEpN(G,"isan").fin,prog:G=>{const E=saEpN(G,"isan");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"isan");return E.n/E.all;},hint:"เรื่องของทับทิมเปิดหลังทริปที่เธอมาขอให้ช่วย จังหวัดที่มีเรื่องรอจะมีป้าย 📜 ในหน้าเดินทาง",go:"region"},
+   {k:"f",g:"ภาคกลาง",ln:"central",bg:"ayutthaya",t:"เข็มขัดจังหวัด ภาคกลาง",w:4,done:G=>saArcBelts(G,"central")>=4||saArcRg(G,"central"),prog:G=>`${Math.min(4,saArcBelts(G,"central"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"central"))/4,get hint(){return saRgHint("central");},go:"region"},
+   {k:"f",g:"ภาคกลาง",ln:"central",bg:"ayutthaya",t:"แชมป์ภาคกลาง · อลิเซีย",w:2,ev:"@cup:central",done:G=>saArcRg(G,"central"),hint:"ครบสี่เข็มขัดแล้วจดหมายท้าชิงจะมา",go:"region"},
+   {k:"h",opt:1,side:1,g:"ภาคกลาง",ln:"central",bg:"ayutthaya",t:"เจ้าหญิงที่เลือกเอง",done:G=>saEpN(G,"central").fin,prog:G=>{const E=saEpN(G,"central");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"central");return E.n/E.all;},hint:"เรื่องของอลิเซียเปิดหลังทริปที่เธอมาขอให้ช่วย จังหวัดที่มีเรื่องรอจะมีป้าย 📜 ในหน้าเดินทาง",go:"region"},
+   {k:"f",g:"ภาคใต้",ln:"south",bg:"phuket_beach",t:"เข็มขัดจังหวัด ภาคใต้",w:4,done:G=>saArcBelts(G,"south")>=4||saArcRg(G,"south"),prog:G=>`${Math.min(4,saArcBelts(G,"south"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"south"))/4,get hint(){return saRgHint("south");},go:"region"},
+   {k:"f",g:"ภาคใต้",ln:"south",bg:"phuket_beach",t:"แชมป์ภาคใต้ · ชบา",w:2,ev:"@cup:south",done:G=>saArcRg(G,"south"),hint:"ครบสี่เข็มขัดแล้วจดหมายท้าชิงจะมา",go:"region"},
+   {k:"h",opt:1,side:1,g:"ภาคใต้",ln:"south",bg:"phuket_beach",t:"หมีขาวแห่งอันดามัน",done:G=>saEpN(G,"south").fin,prog:G=>{const E=saEpN(G,"south");return `${E.n}/${E.all}`;},frac:G=>{const E=saEpN(G,"south");return E.n/E.all;},hint:"เรื่องของชบาเปิดหลังทริปที่เธอมาขอให้ช่วย จังหวัดที่มีเรื่องรอจะมีป้าย 📜 ในหน้าเดินทาง",go:"region"},
+   {k:"h",at:[1,.16],opt:1,side:1,g:"วิถีหมัดหญิง",t:"เชือกเส้นบน",bg:"temple_dusk",done:G=>saWayN(G)>=8,prog:G=>`${saWayN(G)}/8`,frac:G=>saWayN(G)/8,hint:"เรื่องของผู้หญิงกับเวทีมวย เดินไปเองระหว่างทริปและที่ค่าย ตอนสุดท้ายมาหลังคืนนาคาลีก"},
+   {k:"h",at:[5,.84],opt:1,side:1,g:"แชมป์เข้าค่าย",t:"สี่แชมป์ย้ายเข้าค่าย",bg:"camp_day",sp:1,done:G=>saJoinN(G)>=4,prog:G=>`${saJoinN(G)}/4`,frac:G=>saJoinN(G)/4,hint:"ได้ถ้วยของเธอ จบเรื่องของเธอ และสนิทกันพอ เธอจะมาขอเข้าค่ายเอง"},
+   {k:"s",at:[5,.5],g:"นาคาลีก",t:"จดหมายดำจากนาคาลีก",bg:"letter",sp:1,done:G=>!!(G.region&&G.region.final),hint:"เปิดเมื่อเก็บแชมป์ครบสี่ภาค"},
+   {k:"f",at:[6,.5],g:"นาคาลีก",t:"ไฟต์ใต้ดิน 5 ต่อ 5 · เผชิญหน้าลดา",bg:"gang_hideout",sp:1,w:3,done:G=>!!(G.region&&G.region.final&&G.region.final.won),frac:G=>{const F=G.region&&G.region.final;if(!F||!F.cur)return 0;return Math.min(.9,Object.values(F.cur).filter(x=>x==="W").length/3);},hint:"เตรียมทีม 5 คน ชนะ 3 ใน 5",go:"fights"},
+   {k:"s",at:[7,.5],g:"นาคาลีก",t:"พิธีรับตำแหน่งเจ้าสี่ภาค",bg:"hall",done:G=>!!(G.region&&(G.region.award||rgAwOld(G))),hint:"สมาคมมวยไทยสี่ภาคจะมาหาที่ค่าย หลังชนะนาคาลีก"},
+   {k:"h",at:[7,.84],opt:1,side:1,g:"หลังนาคาลีก",t:"สาขาศิริชัยสี่ภาค",bg:"camp_buatasao",sp:1,done:G=>saBrN(G)>=4,prog:G=>`${saBrN(G)}/4`,frac:G=>saBrN(G)/4,hint:"จบเรื่องของแชมป์ภาคไหน เปิดสาขาภาคนั้นได้ที่ ค่าย ▸ สาขา",go:"camp"}],
   next:"เวทีนานาชาติรออยู่… เร็ว ๆ นี้"},
  {n:5,title:"นานาชาติ",sub:"Endgame · เร็ว ๆ นี้",soon:1,col:"#5a5a72"}]; /* Man: Arc 5 is the endgame — no Arc 6 tab */
 /* what a locked arc still needs (for its locked card and the home chip) */
@@ -126,7 +136,9 @@ function saArcSt(G,n){const A=STORY_ARCS[n-1];if(!A||!A.nodes||A.soon)return [];
   const st=A.nodes.map(x=>{let d=false,f=0;try{d=(over&&!x.side&&!x.own)||(open&&!!x.done(G));if(!d&&open&&x.frac)f=clamp(+x.frac(G)||0,0,.99);}catch(e){}return {x,d,f};});
   for(let i=st.length-1,later=false;i>=0;i--){if(st[i].x.side)continue;if(st[i].d&&st[i].x.k!=="h")later=true;else if(later&&st[i].x.k==="s"){st[i].d=true;}}return st;}
 /* the pin: the first unfinished main step after the furthest finished one (an older step left open — Ploy still hurt — no longer holds it back) */
-function saArcPinI(st){let last=-1;st.forEach((o,i)=>{if(o.d&&!o.x.opt)last=i;});let i=st.findIndex((o,j)=>j>last&&!o.d&&!o.x.opt);if(i<0)i=st.findIndex(o=>!o.d&&!o.x.opt);return i;}
+function saArcPinI(st){if(st.some(o=>o.x.ln)){const k=st.findIndex(o=>o.x.ln),pre=st.findIndex((o,i)=>i<k&&!o.d&&!o.x.opt);if(pre>=0)return pre;
+    if(st.some(o=>o.x.ln&&!o.d&&!o.x.opt)){const r=saRgCur(G),i=st.findIndex(o=>o.x.ln===r&&!o.d&&!o.x.opt);if(i>=0)return i;}return st.findIndex(o=>!o.d&&!o.x.opt);}
+  let last=-1;st.forEach((o,i)=>{if(o.d&&!o.x.opt)last=i;});let i=st.findIndex((o,j)=>j>last&&!o.d&&!o.x.opt);if(i<0)i=st.findIndex(o=>!o.d&&!o.x.opt);return i;}
 function saArcNext(G,n){const st=saArcSt(G,n),i=saArcPinI(st);return i>=0?st[i].x:null;}
 function saArcProg(G,n){const st=saArcSt(G,n);if(!st.length)return 0;let w=0,g=0;for(const o of st){if(o.x.side)continue;const k=o.x.w||1;w+=k;g+=o.d?k:o.f*k;}return w?g/w:0;}
 /* the whole story so far: every released arc, weighted by its steps */
@@ -214,7 +226,7 @@ function saArcTick(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended|
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{saArcTick();}catch(e){}},3000);
 if(typeof ACT!=="undefined"){
   ACT.arcmap=d=>{UI.arcFrom=(d&&d.src)||"other";try{G.mapSeenN=saStepsDone(G);save();}catch(e){}UI.modal={type:"arcmap",n:+((d&&d.v)||0)||saCurArc(G)};render();};
-  ACT.arcgo=d=>{UI.modal=null;UI.tab=d.v||"home";render();};}
+  ACT.arcgo=d=>{UI.modal=null;if(d.v==="region"){UI.tab="fights";UI.fsub="region";}else UI.tab=d.v||"home";render();};}
 /* ---- "ซีซัน" in the header ---- */
 const seasonWord=()=>upgOn()?"ซีซัน":"ปีที่";
 if(typeof module!=="undefined")module.exports={STORY_ARCS,saCurArc,saArcCap};
@@ -266,9 +278,9 @@ if(typeof EVENTS!=="undefined")for(const e of EVENTS){if(!e||!SA_FAST[e.id]||e._
 /* the Arc 2 chain jumps the queue of small scenes (pets, memories) — on the retest it waited up to 18 weeks behind them */
 const SA_FAST_PRI=["fah_trainer","fah_join","ploy_injury","ploy_visit2","ploy_visit3","ploy_join","tg_gate"];
 if(typeof EVENTS!=="undefined"&&upgOn())for(const e of EVENTS)if(e&&SA_FAST_PRI.includes(e.id))e.pri=Math.max(e.pri||0,4);
-/* Golden Tiger runs ~1.7× faster on the upgrade: challenges every ~4 weeks, the showdown ~20 weeks in, and the showdown may land up to week 41
+/* Golden Tiger runs ~2.2× faster (1.7 until v1.91.557) on the upgrade: challenges every ~4 weeks, the showdown ~20 weeks in, and the showdown may land up to week 41
    (still clear of the provincial semis in week 44) so it closes inside the same year */
-const SA_TG_PACE=1.7;
+const SA_TG_PACE=2.2;
 if(typeof tgT==="function"){const o=tgT;window.tgT=tgT=function(G){const t=o.apply(this,arguments);return t>0&&saFast(G)?Math.floor(t*SA_TG_PACE):t;};}
 if(typeof EVENTS!=="undefined")for(const e of EVENTS){if(!e||e.id!=="tg_final"||e.__saFast)continue;const w=e.when;e.__saFast=1;
   e.when=G=>{if(saFast(G)&&G.week>37&&G.week<=41){const W=G.week;try{G.week=37;return w(G);}finally{G.week=W;}}return w(G);};}
