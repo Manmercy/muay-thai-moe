@@ -235,7 +235,9 @@ Object.assign(BGIMG,{rg_north:"bg_region_north.webp",rg_northeast:"bg_region_nor
   gala:"bg_gala_ballroom.webp",gas_station:"bg_gas_station.webp",camp_buatasao:"bg_camp_buatasao.webp",tasao_shrine:"bg_tasao_shrine.webp",
   camp_phimai:"bg_camp_phimai.webp",somtam_stall:"bg_somtam_stall.webp",bus_terminal:"bg_bus_terminal.webp",mali_home:"bg_mali_home.webp",pier_south:"bg_pier_south.webp",
   camp_andaman:"bg_camp_andaman.webp",camp_hanuman:"bg_camp_hanuman.webp",lopburi_monkeys:"bg_lopburi_monkeys.webp",krerk_dinner:"bg_krerk_dinner.webp",
-  closing_ceremony:"bg_closing_ceremony.webp",naka_underground:"bg_naka_underground.webp",naka_lab:"bg_naka_lab.webp"});}
+  closing_ceremony:"bg_closing_ceremony.webp",naka_underground:"bg_naka_underground.webp",naka_lab:"bg_naka_lab.webp",
+  /* v1.91.547 (Man): the landmark scenes stand in front of the real landmark */
+  lopburi_night:"bg_lopburi_night.webp",whitetemple:"bg_whitetemple.webp",lotuslake:"bg_lotuslake.webp",khmer:"bg_khmer.webp"});}
 if(typeof SPECIALS!=="undefined")Object.assign(SPECIALS,{
   /* v1.91.43 (Man): a champion's move fires like a heroine's — her weapon landing clean or a big hit when she's hurt — as a rival and in your camp, same art and effects */
   baibua:[{img:"baibua_special",w:"elbow",def:"蓮咲きのバックヒジ",when:(e,hp)=>(e.ev==="hit"||e.ev==="counter")&&e.w==="elbow"&&(e.crit||e.ev==="counter"||hp<45),npc:1,p:.7}],
@@ -1197,7 +1199,7 @@ const RG_DATEP={};
   meet:[{n:"nar",bg:"hill",t:"ジムの車がチェンライに入った。空が澄んで、遠くの山までよく見える。ワット・ロンクンの駐車場で、ピンクのハンカチを振っている人が一人だけいた"},
    B("happy","チェンライに着きましたね！私、七時から待ってました… そんなに長くないですよ。三時間だけです"),
    ...rgProvTip(G,"chiangrai",[B("happy",`${opp}は、この辺りのお寺で修行した人です。得意技はワット・ロンクンのヒジ。お寺みたいに真っ白で、ガラスみたいに鋭いんですよ`),B("happy","第一ラウンドは、こっちが入ってくるのを待ってます。焦らないでくださいね")],"バイブア")],
-  body:[{n:"nar",bg:"temple",t:"バイブアはみんなを連れて白い橋を渡り、お寺に入った。日差しがガラスに反射して、お堂じゅうがきらめいている。彼女は木の下のベンチで立ち止まり、かごから古い布表紙の手帳を取り出した"},
+  body:[{n:"nar",bg:"whitetemple",t:"バイブアはみんなを連れて白い橋を渡り、お寺に入った。日差しがガラスに反射して、お堂じゅうがきらめいている。彼女は木の下のベンチで立ち止まり、かごから古い布表紙の手帳を取り出した"},
    B("happy","父のリング手帳です。若い頃、北部じゅうを試合して回って、行った県ごとに、一ページずつチケットを貼ってたんです"),
    B("happy","これがチェンライのページ。父は第三ラウンドでKO勝ちでした。チケットの下に「チェンライの空がいちばん澄んでいる」って書いてあります"),
    B("flustered","ずっとこの手帳のとおりに回ってみたかったんです。でも、一緒に来てくれる人がいなくて… 今年は、ちょうどシリチャイジムが来てくれました",{choice:[
@@ -1288,7 +1290,7 @@ const RG_DATEP={};
  const card=(G)=>{const n=rgProvN(G,"isan");return n>=4?[T("happy","四つそろったね！賞品は… 五つ目のソムタム。コラートの家で、あたしが作るよ。ピマーイへトロフィーを取りに来たときにね"),T("happy","負けても、ちゃんと作ってあげる。ただし、唐辛子三十本入りね、あはは"),{n:"nar",t:"タプティムのソムタムスタンプカード、4/4そろう"}]
    :[{n:"nar",t:`タプティムのソムタムスタンプカード ${n}/4 · 残りは、ほかの県で待っている`}];};
  RG_PROV.udon=(G,D)=>{const opp=REGION.oppName(G,"udon"),ploy=rgInT(G,"ploy");return {
-  meet:[{n:"nar",bg:"boat",t:"朝五時半。タプティムがみんなをノーンハーンの船着き場に呼び出した。小さな舟が三艘待っている。タプティムは舳先に立ち、つばの広い帽子をかぶって、両手で櫂を振っていた"},
+  meet:[{n:"nar",bg:"lotuslake",t:"朝五時半。タプティムがみんなをノーンハーンの船着き場に呼び出した。小さな舟が三艘待っている。タプティムは舳先に立ち、つばの広い帽子をかぶって、両手で櫂を振っていた"},
    T("happy","おはよう、マネージャーさん！早く乗って！赤い蓮の湖は、朝だけ咲くんだ。遅くなると全部閉じちゃうよ"),
    ...rgProvTip(G,"udon",[T("happy",`${opp}が使うのは、咲き誇る紅蓮の蹴り。蓮が咲くみたいに高くてきれいだけど、咲くのが遅いんだ`),T("happy","蹴る前に、必ずヒザを高く上げるの。ヒザが上がったら、一歩入って止めちゃって")],"タプティム")],
   body:[{n:"nar",t:"舟は湖の真ん中へ進んでいく。赤い蓮が、水面いっぱいに見渡すかぎり咲いていた。薄い霧が水の上に漂い、みんなが一緒に黙った"},
@@ -1319,7 +1321,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"タプティム",0,"near"),
    ...card(G)]};};
  RG_PROV.buriram=(G,D)=>{const opp=REGION.oppName(G,"buriram");return {
-  meet:[{n:"nar",bg:"rg_northeast",t:"古い火山の頂に立つパノムルン遺跡。午後の光が、一直線に並んだ石の門を通り抜けている。タプティムはナーガの階段に座って待っていた"},
+  meet:[{n:"nar",bg:"khmer",t:"古い火山の頂に立つパノムルン遺跡。午後の光が、一直線に並んだ石の門を通り抜けている。タプティムはナーガの階段に座って待っていた"},
    T("happy","ブリーラムに着いたよ！遺跡の町、サッカーの町… それから、稲妻の町！"),
    ...rgProvTip(G,"buriram",[T("happy",`${opp}が使うのは、パノムルンの稲妻パンチ。雷みたいに速くて強いけど、雷は同じところに二度落ちないんだ`),T("happy","一発目のあと、次のパンチまで二つ数えるの。そこだよ。蹴り込んじゃって！")],"タプティム")],
   body:[T("happy","知ってる？年に四回、お日さまの光が十五の門をぴったり通り抜けるんだって。昔の人は計算が得意だったんだね"),
@@ -1508,7 +1510,7 @@ const RG_DATEP={};
     {t:"Vlogの撮影を手伝う",fx:G2=>rgMeet(G2,"alicia",1),then:[A("happy","いいですよ！ここ、光がきれいです。あなたはあそこに立ってください… フレームの中に")]}]}),
    ...rgJealStep(G,"アリシア",0,"near"),
    ...vlog(G)]};};
- RG_DATE.lopburi=G=>[{n:"nar",bg:"night_central",t:"プラプラーンサームヨートの前の深夜カフェ。猿が電線の上に、ビーズみたいに並んで寝ている。アリシアは座ったときから、スマホを伏せて置いていた"},
+ RG_DATE.lopburi=G=>[{n:"nar",bg:"lopburi_night",t:"プラプラーンサームヨートの前の深夜カフェ。猿が電線の上に、ビーズみたいに並んで寝ている。アリシアは座ったときから、スマホを伏せて置いていた"},
    A("happy","今夜は配信も、撮影も、投稿もなし… 普通の人のデートがどんなものか、試してみます"),
    A("flustered","…デートじゃありません！コーヒーを飲みに来たって意味です！",{choice:[
     {t:"「普通の人は、ただ座って話すだけだよ」",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"nar",t:"二人は店が閉まるまで話した。アリシアは一度もスマホに触らなかった"}]},

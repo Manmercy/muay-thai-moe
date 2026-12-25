@@ -512,7 +512,9 @@ Object.assign(BGIMG,{rg_north:"bg_region_north.webp",rg_northeast:"bg_region_nor
   gala:"bg_gala_ballroom.webp",gas_station:"bg_gas_station.webp",camp_buatasao:"bg_camp_buatasao.webp",tasao_shrine:"bg_tasao_shrine.webp",
   camp_phimai:"bg_camp_phimai.webp",somtam_stall:"bg_somtam_stall.webp",bus_terminal:"bg_bus_terminal.webp",mali_home:"bg_mali_home.webp",pier_south:"bg_pier_south.webp",
   camp_andaman:"bg_camp_andaman.webp",camp_hanuman:"bg_camp_hanuman.webp",lopburi_monkeys:"bg_lopburi_monkeys.webp",krerk_dinner:"bg_krerk_dinner.webp",
-  closing_ceremony:"bg_closing_ceremony.webp",naka_underground:"bg_naka_underground.webp",naka_lab:"bg_naka_lab.webp"});}
+  closing_ceremony:"bg_closing_ceremony.webp",naka_underground:"bg_naka_underground.webp",naka_lab:"bg_naka_lab.webp",
+  /* v1.91.547 (Man): the landmark scenes stand in front of the real landmark */
+  lopburi_night:"bg_lopburi_night.webp",whitetemple:"bg_whitetemple.webp",lotuslake:"bg_lotuslake.webp",khmer:"bg_khmer.webp"});}
 if(typeof SPECIALS!=="undefined")Object.assign(SPECIALS,{
   /* v1.91.43 (Man): a champion's move fires like a heroine's — her weapon landing clean or a big hit when she's hurt — as a rival and in your camp, same art and effects */
   baibua:[{img:"baibua_special",w:"elbow",def:"蓮咲きのバックヒジ",when:(e,hp)=>(e.ev==="hit"||e.ev==="counter")&&e.w==="elbow"&&(e.crit||e.ev==="counter"||hp<45),npc:1,p:.7}],
@@ -1474,7 +1476,7 @@ const RG_DATEP={};
   meet:[{n:"nar",bg:"hill",t:"ジムの車がチェンライに入った。空が澄んで、遠くの山までよく見える。ワット・ロンクンの駐車場で、ピンクのハンカチを振っている人が一人だけいた"},
    B("happy","チェンライに着きましたね！私、七時から待ってました… そんなに長くないですよ。三時間だけです"),
    ...rgProvTip(G,"chiangrai",[B("happy",`${opp}は、この辺りのお寺で修行した人です。得意技はワット・ロンクンのヒジ。お寺みたいに真っ白で、ガラスみたいに鋭いんですよ`),B("happy","第一ラウンドは、こっちが入ってくるのを待ってます。焦らないでくださいね")],"バイブア")],
-  body:[{n:"nar",bg:"temple",t:"バイブアはみんなを連れて白い橋を渡り、お寺に入った。日差しがガラスに反射して、お堂じゅうがきらめいている。彼女は木の下のベンチで立ち止まり、かごから古い布表紙の手帳を取り出した"},
+  body:[{n:"nar",bg:"whitetemple",t:"バイブアはみんなを連れて白い橋を渡り、お寺に入った。日差しがガラスに反射して、お堂じゅうがきらめいている。彼女は木の下のベンチで立ち止まり、かごから古い布表紙の手帳を取り出した"},
    B("happy","父のリング手帳です。若い頃、北部じゅうを試合して回って、行った県ごとに、一ページずつチケットを貼ってたんです"),
    B("happy","これがチェンライのページ。父は第三ラウンドでKO勝ちでした。チケットの下に「チェンライの空がいちばん澄んでいる」って書いてあります"),
    B("flustered","ずっとこの手帳のとおりに回ってみたかったんです。でも、一緒に来てくれる人がいなくて… 今年は、ちょうどシリチャイジムが来てくれました",{choice:[
@@ -1565,7 +1567,7 @@ const RG_DATEP={};
  const card=(G)=>{const n=rgProvN(G,"isan");return n>=4?[T("happy","四つそろったね！賞品は… 五つ目のソムタム。コラートの家で、あたしが作るよ。ピマーイへトロフィーを取りに来たときにね"),T("happy","負けても、ちゃんと作ってあげる。ただし、唐辛子三十本入りね、あはは"),{n:"nar",t:"タプティムのソムタムスタンプカード、4/4そろう"}]
    :[{n:"nar",t:`タプティムのソムタムスタンプカード ${n}/4 · 残りは、ほかの県で待っている`}];};
  RG_PROV.udon=(G,D)=>{const opp=REGION.oppName(G,"udon"),ploy=rgInT(G,"ploy");return {
-  meet:[{n:"nar",bg:"boat",t:"朝五時半。タプティムがみんなをノーンハーンの船着き場に呼び出した。小さな舟が三艘待っている。タプティムは舳先に立ち、つばの広い帽子をかぶって、両手で櫂を振っていた"},
+  meet:[{n:"nar",bg:"lotuslake",t:"朝五時半。タプティムがみんなをノーンハーンの船着き場に呼び出した。小さな舟が三艘待っている。タプティムは舳先に立ち、つばの広い帽子をかぶって、両手で櫂を振っていた"},
    T("happy","おはよう、マネージャーさん！早く乗って！赤い蓮の湖は、朝だけ咲くんだ。遅くなると全部閉じちゃうよ"),
    ...rgProvTip(G,"udon",[T("happy",`${opp}が使うのは、咲き誇る紅蓮の蹴り。蓮が咲くみたいに高くてきれいだけど、咲くのが遅いんだ`),T("happy","蹴る前に、必ずヒザを高く上げるの。ヒザが上がったら、一歩入って止めちゃって")],"タプティム")],
   body:[{n:"nar",t:"舟は湖の真ん中へ進んでいく。赤い蓮が、水面いっぱいに見渡すかぎり咲いていた。薄い霧が水の上に漂い、みんなが一緒に黙った"},
@@ -1596,7 +1598,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"タプティム",0,"near"),
    ...card(G)]};};
  RG_PROV.buriram=(G,D)=>{const opp=REGION.oppName(G,"buriram");return {
-  meet:[{n:"nar",bg:"rg_northeast",t:"古い火山の頂に立つパノムルン遺跡。午後の光が、一直線に並んだ石の門を通り抜けている。タプティムはナーガの階段に座って待っていた"},
+  meet:[{n:"nar",bg:"khmer",t:"古い火山の頂に立つパノムルン遺跡。午後の光が、一直線に並んだ石の門を通り抜けている。タプティムはナーガの階段に座って待っていた"},
    T("happy","ブリーラムに着いたよ！遺跡の町、サッカーの町… それから、稲妻の町！"),
    ...rgProvTip(G,"buriram",[T("happy",`${opp}が使うのは、パノムルンの稲妻パンチ。雷みたいに速くて強いけど、雷は同じところに二度落ちないんだ`),T("happy","一発目のあと、次のパンチまで二つ数えるの。そこだよ。蹴り込んじゃって！")],"タプティム")],
   body:[T("happy","知ってる？年に四回、お日さまの光が十五の門をぴったり通り抜けるんだって。昔の人は計算が得意だったんだね"),
@@ -1785,7 +1787,7 @@ const RG_DATEP={};
     {t:"Vlogの撮影を手伝う",fx:G2=>rgMeet(G2,"alicia",1),then:[A("happy","いいですよ！ここ、光がきれいです。あなたはあそこに立ってください… フレームの中に")]}]}),
    ...rgJealStep(G,"アリシア",0,"near"),
    ...vlog(G)]};};
- RG_DATE.lopburi=G=>[{n:"nar",bg:"night_central",t:"プラプラーンサームヨートの前の深夜カフェ。猿が電線の上に、ビーズみたいに並んで寝ている。アリシアは座ったときから、スマホを伏せて置いていた"},
+ RG_DATE.lopburi=G=>[{n:"nar",bg:"lopburi_night",t:"プラプラーンサームヨートの前の深夜カフェ。猿が電線の上に、ビーズみたいに並んで寝ている。アリシアは座ったときから、スマホを伏せて置いていた"},
    A("happy","今夜は配信も、撮影も、投稿もなし… 普通の人のデートがどんなものか、試してみます"),
    A("flustered","…デートじゃありません！コーヒーを飲みに来たって意味です！",{choice:[
     {t:"「普通の人は、ただ座って話すだけだよ」",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"nar",t:"二人は店が閉まるまで話した。アリシアは一度もスマホに触らなかった"}]},
@@ -4248,7 +4250,7 @@ rgdRegister(c,{
     C("「タプティムの蹴りは、子どもの頃、お兄さん二人のパンチを避けるうちに覚えたものです」",4,[{n:"npc",who:"ニン兄ちゃん",t:"…本当か、タプティム"},T("flustered","ほんとだよ！兄ちゃんたち、教えるつもりなしで、あたしに避け方を教えてたんだ"),{n:"npc",who:"ニン兄ちゃん",t:"…じゃあ、うちの蹴りでもあるんだな。悪かったな、きれいな蹴りなんて言って"}]),
     C("ニン兄ちゃんに冷たいタオルを渡す",3,[{n:"npc",who:"ニン兄ちゃん",t:"…礼儀のいいジムだな、タプティム"},T("happy","あたしのジムだもん！"),{n:"npc",who:"ニン兄ちゃん",t:"来年、俺にも蹴りを教えてくれ。四十で蹴れるようになりたい"}])]},
    T("happy","兄ちゃんたちに見てもらえるのを、ずっと待ってたんだ …今日、見てくれた")]},
-  {bg:"temple",steps:G=>[N("午前五時のピマーイ遺跡。タプティムに誘われて、門の隙間から昇る朝日を見に来た。観光客は一人もいない"),
+  {bg:"khmer",steps:G=>[N("午前五時のピマーイ遺跡。タプティムに誘われて、門の隙間から昇る朝日を見に来た。観光客は一人もいない"),
    T("flustered","静かにしてみるね。十分。話さない。曲もかけない …先に話しちゃだめだよ"),
    N("一分目、タプティムの手が動いた。三分目、足でリズムを取った。五分目、彼女はじっとして、石の門からゆっくり差してくる最初の光を見ていた"),
    N("八分目、涙が静かに頬を流れた。すすり泣きの声もなく"),
@@ -4334,7 +4336,7 @@ rgdRegister(c,{
  cards:{
   rgd_tt_n:{r:"N",t:"このテーブルの掟 第1条",hint:"タプティムの第一章を読む",bg:"kitchen",need:G=>!!G.seen.rgd_tabtim_ms_0,steps:[N("ジムの長いテーブルの端に貼られた一枚の紙。クルー・デーンの字で「このテーブルの掟 第1条：一人で食べる者はいない」"),T("happy","ラミネートしといたよ！雨が降ってもふやけない！")]},
   rgd_tt_r1:{r:"R",t:"二人の兄",hint:"タプティムが、ピマーイでニン兄ちゃんとリングに上がる",bg:"camp_phimai",need:G=>!!G.seen.rgd_tabtim_ms_1,steps:[N("ペット兄ちゃんとニン兄ちゃんが、ピマーイの重いパンチのジムのリングの前で、タプティムを挟んで立っている。三人とも片手ずつ拳を突き上げ、タプティムだけは足を上げた"),T("happy","パンチが二人、蹴りが一人 …これでうちの家は完璧だよ！")]},
-  rgd_tt_r2:{r:"R",t:"ピマーイの十分間",hint:"タプティムがピマーイ遺跡で静かに座る",bg:"temple",need:G=>!!G.seen.rgd_tabtim_ms_2,steps:[N("最初の光が、遺跡の門の隙間から差し込む。タプティムは石段にじっと座っている。音楽も、声もない。頬に乾いた涙の跡だけ"),T("flustered","…あたしが静かにできるって、誰にも言わないでよ。評判が落ちちゃうから")]},
+  rgd_tt_r2:{r:"R",t:"ピマーイの十分間",hint:"タプティムがピマーイ遺跡で静かに座る",bg:"khmer",need:G=>!!G.seen.rgd_tabtim_ms_2,steps:[N("最初の光が、遺跡の門の隙間から差し込む。タプティムは石段にじっと座っている。音楽も、声もない。頬に乾いた涙の跡だけ"),T("flustered","…あたしが静かにできるって、誰にも言わないでよ。評判が落ちちゃうから")]},
   rgd_tt_sr:{r:"SR",t:"コラートの女、二人",hint:"タプティムとプロイが一緒につくね団子を食べる",bg:"camp",need:G=>!!G.seen.rgd_tabtim_ms_3,steps:[N("練習場の隅。プロイとタプティムが同じ柱にもたれ、一本ずつつくね団子を持っている。プロイは笑い、タプティムは同じネタを五回目に話している"),P("happy","…もう五回目。相変わらず、つまらない"),T("happy","でもプロイ、毎回笑ってるよ！")]},
   rgd_tt_ssr:{r:"SSR",t:"ピマーイの舞台のモーラム",hint:"タプティムの最終章",bg:"fair_fest",need:G=>!!G.seen.rgd_tabtim_ms_6,steps:[N("ピマーイ遺跡のそばのモーラムの舞台。タプティムが父のピンに合わせ、コラートムエタイのワイクルーを舞う。二人の兄が太鼓を叩き、会場じゅうが静かに見守っている"),T("happy","会場じゅうが静か。でも、あたし、全然怖くないよ …みんなが、ちゃんと聴いてくれてるってわかるから"),T("flustered","今夜は家族みんなで一緒にご飯だよ！一人で食べるのは禁止！")]}}});}
 

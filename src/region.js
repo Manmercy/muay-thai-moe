@@ -235,7 +235,9 @@ Object.assign(BGIMG,{rg_north:"bg_region_north.webp",rg_northeast:"bg_region_nor
   gala:"bg_gala_ballroom.webp",gas_station:"bg_gas_station.webp",camp_buatasao:"bg_camp_buatasao.webp",tasao_shrine:"bg_tasao_shrine.webp",
   camp_phimai:"bg_camp_phimai.webp",somtam_stall:"bg_somtam_stall.webp",bus_terminal:"bg_bus_terminal.webp",mali_home:"bg_mali_home.webp",pier_south:"bg_pier_south.webp",
   camp_andaman:"bg_camp_andaman.webp",camp_hanuman:"bg_camp_hanuman.webp",lopburi_monkeys:"bg_lopburi_monkeys.webp",krerk_dinner:"bg_krerk_dinner.webp",
-  closing_ceremony:"bg_closing_ceremony.webp",naka_underground:"bg_naka_underground.webp",naka_lab:"bg_naka_lab.webp"});}
+  closing_ceremony:"bg_closing_ceremony.webp",naka_underground:"bg_naka_underground.webp",naka_lab:"bg_naka_lab.webp",
+  /* v1.91.547 (Man): the landmark scenes stand in front of the real landmark */
+  lopburi_night:"bg_lopburi_night.webp",whitetemple:"bg_whitetemple.webp",lotuslake:"bg_lotuslake.webp",khmer:"bg_khmer.webp"});}
 if(typeof SPECIALS!=="undefined")Object.assign(SPECIALS,{
   /* v1.91.43 (Man): a champion's move fires like a heroine's — her weapon landing clean or a big hit when she's hurt — as a rival and in your camp, same art and effects */
   baibua:[{img:"baibua_special",w:"elbow",def:"ศอกบัวบานกลับหลัง",when:(e,hp)=>(e.ev==="hit"||e.ev==="counter")&&e.w==="elbow"&&(e.crit||e.ev==="counter"||hp<45),npc:1,p:.7}],
@@ -1197,7 +1199,7 @@ const RG_DATEP={};
   meet:[{n:"nar",bg:"hill",t:"รถของค่ายเลี้ยวเข้าเชียงราย ฟ้าใสจนเห็นดอยไกลสุดตา ที่ลานจอดรถหน้าวัดร่องขุ่น มีคนยืนโบกผ้าเช็ดหน้าสีชมพูอยู่คนเดียว"},
    B("happy","มาฮอดเชียงรายแล้วเจ้า! หนูมารอตั้งแต่เจ็ดโมง… บ่ได้รอนานหรอกเจ้า แค่สามชั่วโมงเอง"),
    ...rgProvTip(G,"chiangrai",[B("happy",`${opp}เป็นลูกศิษย์วัดแถวนี้เจ้า ท่าไม้ตายชื่อศอกวัดร่องขุ่น ขาวสะอาดเหมือนวัด แต่คมเหมือนกระจก`),B("happy","ยกแรกเขาจะรอให้เราเข้าไปก่อน อย่าเพิ่งใจร้อนนะเจ้า")],"ใบบัว")],
-  body:[{n:"nar",bg:"temple",t:"ใบบัวพาทุกคนเดินข้ามสะพานสีขาวเข้าไปในวัด แดดสะท้อนกระจกเงาวับไปทั้งโบสถ์ เธอหยุดตรงม้านั่งใต้ต้นไม้ แล้วหยิบสมุดปกผ้าเก่า ๆ ออกจากตะกร้า"},
+  body:[{n:"nar",bg:"whitetemple",t:"ใบบัวพาทุกคนเดินข้ามสะพานสีขาวเข้าไปในวัด แดดสะท้อนกระจกเงาวับไปทั้งโบสถ์ เธอหยุดตรงม้านั่งใต้ต้นไม้ แล้วหยิบสมุดปกผ้าเก่า ๆ ออกจากตะกร้า"},
    B("happy","สมุดเวทีของพ่อเจ้า สมัยหนุ่ม ๆ พ่อตระเวนชกทั่วภาคเหนือ ไปจังหวัดไหนก็แปะตั๋วมวยไว้หน้าหนึ่ง"),
    B("happy","หน้าเชียงรายนี่ พ่อชนะน็อกยกสามเจ้า ใต้ตั๋วพ่อเขียนไว้ว่า \"ฟ้าเชียงรายใสที่สุด\""),
    B("flustered","หนูอยากเดินตามสมุดเล่มนี้มานานแล้ว แต่ไม่มีใครมาด้วย… ปีนี้ค่ายศิริชัยมาพอดีเจ้า",{choice:[
@@ -1288,7 +1290,7 @@ const RG_DATEP={};
  const card=(G)=>{const n=rgProvN(G,"isan");return n>=4?[T("happy","ครบสี่ช่องแล้วเด้อ! รางวัลคือ… ส้มตำครกที่ห้า ทับทิมตำเองที่บ้านโคราช ตอนพี่มาชิงถ้วยที่พิมาย"),T("happy","ถ้าแพ้ ทับทิมกะตำให้คือเก่าเด้อ แต่ใส่พริกสามสิบเม็ด ฮ่า ๆ"),{n:"nar",t:"บัตรสะสมส้มตำของทับทิม ครบ 4/4 ช่อง"}]
    :[{n:"nar",t:`บัตรสะสมส้มตำของทับทิม ${n}/4 ช่อง · ช่องที่เหลือรออยู่ที่จังหวัดอื่น`}];};
  RG_PROV.udon=(G,D)=>{const opp=REGION.oppName(G,"udon"),ploy=rgInT(G,"ploy");return {
-  meet:[{n:"nar",bg:"boat",t:"ตีห้าครึ่ง ทับทิมนัดทุกคนที่ท่าเรือหนองหาน เรือลำเล็กสามลำจอดรอ ทับทิมยืนบนหัวเรือ สวมหมวกปีกกว้าง โบกไม้พายสองมือ"},
+  meet:[{n:"nar",bg:"lotuslake",t:"ตีห้าครึ่ง ทับทิมนัดทุกคนที่ท่าเรือหนองหาน เรือลำเล็กสามลำจอดรอ ทับทิมยืนบนหัวเรือ สวมหมวกปีกกว้าง โบกไม้พายสองมือ"},
    T("happy","ซำบายดีบ่พี่ผู้จัดการ! ขึ้นเรือเร็ว ๆ เด้อ ทะเลบัวแดงบานแค่ตอนเช้า สายแล้วหุบหมดเลย"),
    ...rgProvTip(G,"udon",[T("happy",`${opp}ใช้เตะบัวแดงบานเด้อ เตะสูงสวยเหมือนดอกบัวบาน แต่บานช้า`),T("happy","เขาง้างเข่าสูงก่อนเตะทุกที เห็นเข่ายกเมื่อไหร่ ก้าวเข้าไปตัดหน้าเลยเด้อ")],"ทับทิม")],
   body:[{n:"nar",t:"เรือแล่นออกไปกลางหนอง ดอกบัวแดงบานเต็มผิวน้ำสุดสายตา หมอกบาง ๆ ลอยอยู่เหนือน้ำ ทุกคนเงียบไปพร้อมกัน"},
@@ -1319,7 +1321,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"ทับทิม",0,"near"),
    ...card(G)]};};
  RG_PROV.buriram=(G,D)=>{const opp=REGION.oppName(G,"buriram");return {
-  meet:[{n:"nar",bg:"rg_northeast",t:"ปราสาทหินพนมรุ้งตั้งอยู่บนยอดภูเขาไฟเก่า แสงบ่ายลอดประตูหินเรียงกันเป็นแถว ทับทิมนั่งรออยู่บนบันไดนาค"},
+  meet:[{n:"nar",bg:"khmer",t:"ปราสาทหินพนมรุ้งตั้งอยู่บนยอดภูเขาไฟเก่า แสงบ่ายลอดประตูหินเรียงกันเป็นแถว ทับทิมนั่งรออยู่บนบันไดนาค"},
    T("happy","มาฮอดบุรีรัมย์แล้วเด้อ! เมืองปราสาท เมืองฟุตบอล… แล้วกะเมืองสายฟ้า"),
    ...rgProvTip(G,"buriram",[T("happy",`${opp}ใช้หมัดสายฟ้าพนมรุ้งเด้อ หมัดเร็วแรงเหมือนฟ้าผ่า แต่ฟ้าบ่ผ่าซ้ำที่เดิม`),T("happy","ปล่อยหมัดแรกแล้วเขาสิรอนับหนึ่งสองก่อนหมัดต่อไป ช่วงนั้นแหละ เตะเข้าไปเลยเด้อ")],"ทับทิม")],
   body:[T("happy","รู้บ่ ปีละสี่เทื่อ แสงตะวันสิลอดประตูทั้งสิบห้าบานพอดีเป๊ะ คนโบราณคำนวณเก่งแท้"),
@@ -1508,7 +1510,7 @@ const RG_DATEP={};
     {t:"ช่วยถ่ายวล็อกต่อ",fx:G2=>rgMeet(G2,"alicia",1),then:[A("happy","ได้ค่ะ! ตรงนี้แสงสวย คุณยืนตรงนั้นนะคะ… ในเฟรมด้วย")]}]}),
    ...rgJealStep(G,"อลิเซีย",0,"near"),
    ...vlog(G)]};};
- RG_DATE.lopburi=G=>[{n:"nar",bg:"night_central",t:"คาเฟ่เปิดดึกหน้าพระปรางค์สามยอด ลิงนอนเรียงกันบนสายไฟเหมือนลูกปัด อลิเซียคว่ำโทรศัพท์ไว้บนโต๊ะตั้งแต่นั่งลง"},
+ RG_DATE.lopburi=G=>[{n:"nar",bg:"lopburi_night",t:"คาเฟ่เปิดดึกหน้าพระปรางค์สามยอด ลิงนอนเรียงกันบนสายไฟเหมือนลูกปัด อลิเซียคว่ำโทรศัพท์ไว้บนโต๊ะตั้งแต่นั่งลง"},
    A("happy","คืนนี้ไม่ไลฟ์ค่ะ ไม่ถ่าย ไม่โพสต์… ฉันจะลองดูว่าคนธรรมดาเขาเดตกันยังไง"),
    A("flustered","…ไม่ใช่เดต! หมายถึงออกมากินกาแฟ!",{choice:[
     {t:"\"งั้นคนธรรมดาเขาก็นั่งคุยกันเฉย ๆ\"",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"nar",t:"สองคนคุยกันจนร้านปิด อลิเซียไม่แตะโทรศัพท์เลยสักครั้ง"}]},

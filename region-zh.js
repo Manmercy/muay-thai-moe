@@ -512,7 +512,9 @@ Object.assign(BGIMG,{rg_north:"bg_region_north.webp",rg_northeast:"bg_region_nor
   gala:"bg_gala_ballroom.webp",gas_station:"bg_gas_station.webp",camp_buatasao:"bg_camp_buatasao.webp",tasao_shrine:"bg_tasao_shrine.webp",
   camp_phimai:"bg_camp_phimai.webp",somtam_stall:"bg_somtam_stall.webp",bus_terminal:"bg_bus_terminal.webp",mali_home:"bg_mali_home.webp",pier_south:"bg_pier_south.webp",
   camp_andaman:"bg_camp_andaman.webp",camp_hanuman:"bg_camp_hanuman.webp",lopburi_monkeys:"bg_lopburi_monkeys.webp",krerk_dinner:"bg_krerk_dinner.webp",
-  closing_ceremony:"bg_closing_ceremony.webp",naka_underground:"bg_naka_underground.webp",naka_lab:"bg_naka_lab.webp"});}
+  closing_ceremony:"bg_closing_ceremony.webp",naka_underground:"bg_naka_underground.webp",naka_lab:"bg_naka_lab.webp",
+  /* v1.91.547 (Man): the landmark scenes stand in front of the real landmark */
+  lopburi_night:"bg_lopburi_night.webp",whitetemple:"bg_whitetemple.webp",lotuslake:"bg_lotuslake.webp",khmer:"bg_khmer.webp"});}
 if(typeof SPECIALS!=="undefined")Object.assign(SPECIALS,{
   /* v1.91.43 (Man): a champion's move fires like a heroine's — her weapon landing clean or a big hit when she's hurt — as a rival and in your camp, same art and effects */
   baibua:[{img:"baibua_special",w:"elbow",def:"莲开反肘",when:(e,hp)=>(e.ev==="hit"||e.ev==="counter")&&e.w==="elbow"&&(e.crit||e.ev==="counter"||hp<45),npc:1,p:.7}],
@@ -1474,7 +1476,7 @@ const RG_DATEP={};
   meet:[{n:"nar",bg:"hill",t:"拳馆的车转进清莱，天空清朗到看得见最远的山，白庙前的停车场上，只有一个人站着挥舞粉红手帕"},
    B("happy","清莱到了！我从七点就在等……没有等很久啦，才三个小时"),
    ...rgProvTip(G,"chiangrai",[B("happy",`${opp}是这附近寺庙的弟子，绝招叫白庙之肘，像寺庙一样洁白，却像玻璃一样锋利`),B("happy","第一回合她会等我们先进去，先别急哦")],"拜布")],
-  body:[{n:"nar",bg:"temple",t:"拜布带大家走过白色的桥进入寺庙，阳光照在玻璃上，整座佛殿闪闪发亮，她在树下的长椅停下，从篮子里拿出一本旧布面手册"},
+  body:[{n:"nar",bg:"whitetemple",t:"拜布带大家走过白色的桥进入寺庙，阳光照在玻璃上，整座佛殿闪闪发亮，她在树下的长椅停下，从篮子里拿出一本旧布面手册"},
    B("happy","是爸爸的擂台手册，他年轻时在北部到处打拳，到哪个府就把拳赛票贴在一页"),
    B("happy","这页是清莱，爸爸第三回合击倒获胜，票的下面写着：“清莱的天空最清朗”"),
    B("flustered","我一直很想照着这本手册走一遍，可是没有人陪……今年刚好诗里猜拳馆来了",{choice:[
@@ -1565,7 +1567,7 @@ const RG_DATEP={};
  const card=(G)=>{const n=rgProvN(G,"isan");return n>=4?[T("happy","四格都集满了！奖品是……第五臼凉拌木瓜，塔婷在呵叻老家亲手舂，等你们来披迈抢奖杯的时候"),T("happy","要是输了，塔婷还是会舂给你，不过放三十根辣椒，哈哈"),{n:"nar",t:"塔婷的凉拌木瓜集点卡，集满 4/4 格"}]
    :[{n:"nar",t:`塔婷的凉拌木瓜集点卡 ${n}/4 格 · 剩下的格子在其他府等着`}];};
  RG_PROV.udon=(G,D)=>{const opp=REGION.oppName(G,"udon"),ploy=rgInT(G,"ploy");return {
-  meet:[{n:"nar",bg:"boat",t:"早上五点半，塔婷约大家在农汉湖码头集合，三艘小船等在那里，塔婷戴着宽边帽站在船头，双手挥着船桨"},
+  meet:[{n:"nar",bg:"lotuslake",t:"早上五点半，塔婷约大家在农汉湖码头集合，三艘小船等在那里，塔婷戴着宽边帽站在船头，双手挥着船桨"},
    T("happy","经理早安！快上船哦，红莲只在早上开，晚了就全都合起来了"),
    ...rgProvTip(G,"udon",[T("happy",`${opp}用的是红莲盛开踢，踢得又高又美，像莲花绽放，可是开得慢`),T("happy","她踢之前每次都会先抬高膝盖，一看到膝盖抬起来，就踏进去拦住她")],"塔婷")],
   body:[{n:"nar",t:"船划到湖中央，红莲开满整片水面，一望无际，薄雾飘在水上，大家同时安静下来"},
@@ -1596,7 +1598,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"塔婷",0,"near"),
    ...card(G)]};};
  RG_PROV.buriram=(G,D)=>{const opp=REGION.oppName(G,"buriram");return {
-  meet:[{n:"nar",bg:"rg_northeast",t:"帕侬蓝石宫坐落在死火山顶上，午后阳光穿过一扇扇排成一列的石门，塔婷坐在那伽阶梯上等着"},
+  meet:[{n:"nar",bg:"khmer",t:"帕侬蓝石宫坐落在死火山顶上，午后阳光穿过一扇扇排成一列的石门，塔婷坐在那伽阶梯上等着"},
    T("happy","到武里南了！石宫之城，足球之城……还有，闪电之城"),
    ...rgProvTip(G,"buriram",[T("happy",`${opp}用的是帕侬蓝闪电拳，又快又重像打雷，可是雷不会打中同一个地方两次`),T("happy","她打出第一拳后，会数一、二才打下一拳，就是那时候，踢进去吧")],"塔婷")],
   body:[T("happy","你知道吗，一年有四次，阳光会刚好穿过全部十五扇门，古人真会算"),
@@ -1785,7 +1787,7 @@ const RG_DATEP={};
     {t:"帮忙继续拍Vlog",fx:G2=>rgMeet(G2,"alicia",1),then:[A("happy","好啊！这里光线很美，你站在那里……也要在画面里")]}]}),
    ...rgJealStep(G,"艾丽西亚",0,"near"),
    ...vlog(G)]};};
- RG_DATE.lopburi=G=>[{n:"nar",bg:"night_central",t:"三峰塔前的深夜咖啡馆，猴子在电线上睡成一排像串珠，艾丽西亚从坐下来就把手机盖在桌上"},
+ RG_DATE.lopburi=G=>[{n:"nar",bg:"lopburi_night",t:"三峰塔前的深夜咖啡馆，猴子在电线上睡成一排像串珠，艾丽西亚从坐下来就把手机盖在桌上"},
    A("happy","今晚不直播，不拍摄，不发文……我要试试看普通人是怎么约会的"),
    A("flustered","……不是约会！我是说出来喝咖啡！",{choice:[
     {t:"“那普通人就是坐着聊天而已”",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"nar",t:"两个人聊到打烊，艾丽西亚一次都没碰手机"}]},
@@ -4248,7 +4250,7 @@ rgdRegister(c,{
     C("“塔婷的踢腿，是小时候闪两位哥哥的拳头学来的”",4,[{n:"npc",who:"宁哥",t:"……真的吗，塔婷"},T("flustered","真的啊！两位哥哥不是故意的，却教会我闪躲了"),{n:"npc",who:"宁哥",t:"……那这也是我们家的踢腿了，对不起，妹妹，漂亮踢腿那句话"}]),
     C("递冷毛巾给宁哥",3,[{n:"npc",who:"宁哥",t:"……你的拳馆很有礼貌嘛，塔婷"},T("happy","是我的拳馆啊！"),{n:"npc",who:"宁哥",t:"明年也教哥踢腿吧，哥想在四十岁学会踢"}])]},
    T("happy","我等了一辈子，等哥哥看见我……今天他们看见了")]},
-  {bg:"temple",steps:G=>[N("凌晨五点的披迈石宫，塔婷约你来看太阳从门缝升起，没有半个观光客"),
+  {bg:"khmer",steps:G=>[N("凌晨五点的披迈石宫，塔婷约你来看太阳从门缝升起，没有半个观光客"),
    T("flustered","我要试试安静，十分钟，不说话，不放歌……你不准先说话哦"),
    N("第一分钟，塔婷动了动手，第三分钟，她用脚打着节拍，第五分钟，她静了下来，看着第一道光慢慢穿过石门"),
    N("第八分钟，眼泪静静流下她的脸颊，没有一声啜泣"),
@@ -4334,7 +4336,7 @@ rgdRegister(c,{
  cards:{
   rgd_tt_n:{r:"N",t:"这张桌子的规矩第1条",hint:"阅读塔婷第一章",bg:"kitchen",need:G=>!!G.seen.rgd_tabtim_ms_0,steps:[N("拳馆长桌最前头贴着一张纸，丹师傅的字迹：“这张桌子的规矩第1条：没有人一个人吃饭”"),T("happy","我已经护贝好了！下雨也不会烂！")]},
   rgd_tt_r1:{r:"R",t:"两个哥哥",hint:"塔婷在披迈跟宁哥上擂台",bg:"camp_phimai",need:G=>!!G.seen.rgd_tabtim_ms_1,steps:[N("碧哥和宁哥站在披迈重拳拳馆的擂台前，把塔婷夹在中间，三兄妹各举一只拳头，塔婷举的却是脚"),T("happy","两个拳头，一个踢腿……我们家的组合齐了！")]},
-  rgd_tt_r2:{r:"R",t:"披迈的十分钟",hint:"塔婷在披迈石宫静静坐着",bg:"temple",need:G=>!!G.seen.rgd_tabtim_ms_2,steps:[N("第一道光穿过石宫的门缝，塔婷静静坐在台阶上，没有音乐，没有声音，只有脸颊上干掉的泪痕"),T("flustered","……不准跟别人说我会安静，会坏了我的名声")]},
+  rgd_tt_r2:{r:"R",t:"披迈的十分钟",hint:"塔婷在披迈石宫静静坐着",bg:"khmer",need:G=>!!G.seen.rgd_tabtim_ms_2,steps:[N("第一道光穿过石宫的门缝，塔婷静静坐在台阶上，没有音乐，没有声音，只有脸颊上干掉的泪痕"),T("flustered","……不准跟别人说我会安静，会坏了我的名声")]},
   rgd_tt_sr:{r:"SR",t:"两个呵叻女孩",hint:"塔婷和珀洛伊一起吃丸子",bg:"camp",need:G=>!!G.seen.rgd_tabtim_ms_3,steps:[N("训练场角落，珀洛伊和塔婷靠着同一根柱子，一人一串丸子，珀洛伊在笑，塔婷正第五次讲同一个笑话"),P("happy","……已经第五次了，还是一样烂"),T("happy","可是珀洛伊每次都笑！")]},
   rgd_tt_ssr:{r:"SSR",t:"披迈舞台上的莫兰",hint:"塔婷最终章",bg:"fair_fest",need:G=>!!G.seen.rgd_tabtim_ms_6,steps:[N("披迈石宫旁的莫兰舞台，塔婷随着爸爸的琴声跳呵叻拳的拜师舞，两个哥哥打鼓，全场静静看着"),T("happy","全场都安静，可是我一点都不怕……因为我知道，大家都在听"),T("flustered","今晚全家一起吃饭！谁都不准一个人吃！")]}}});}
 

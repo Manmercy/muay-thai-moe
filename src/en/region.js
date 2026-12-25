@@ -235,7 +235,9 @@ Object.assign(BGIMG,{rg_north:"bg_region_north.webp",rg_northeast:"bg_region_nor
   gala:"bg_gala_ballroom.webp",gas_station:"bg_gas_station.webp",camp_buatasao:"bg_camp_buatasao.webp",tasao_shrine:"bg_tasao_shrine.webp",
   camp_phimai:"bg_camp_phimai.webp",somtam_stall:"bg_somtam_stall.webp",bus_terminal:"bg_bus_terminal.webp",mali_home:"bg_mali_home.webp",pier_south:"bg_pier_south.webp",
   camp_andaman:"bg_camp_andaman.webp",camp_hanuman:"bg_camp_hanuman.webp",lopburi_monkeys:"bg_lopburi_monkeys.webp",krerk_dinner:"bg_krerk_dinner.webp",
-  closing_ceremony:"bg_closing_ceremony.webp",naka_underground:"bg_naka_underground.webp",naka_lab:"bg_naka_lab.webp"});}
+  closing_ceremony:"bg_closing_ceremony.webp",naka_underground:"bg_naka_underground.webp",naka_lab:"bg_naka_lab.webp",
+  /* v1.91.547 (Man): the landmark scenes stand in front of the real landmark */
+  lopburi_night:"bg_lopburi_night.webp",whitetemple:"bg_whitetemple.webp",lotuslake:"bg_lotuslake.webp",khmer:"bg_khmer.webp"});}
 if(typeof SPECIALS!=="undefined")Object.assign(SPECIALS,{
   /* v1.91.43 (Man): a champion's move fires like a heroine's — her weapon landing clean or a big hit when she's hurt — as a rival and in your camp, same art and effects */
   baibua:[{img:"baibua_special",w:"elbow",def:"Blooming Lotus Back Elbow",when:(e,hp)=>(e.ev==="hit"||e.ev==="counter")&&e.w==="elbow"&&(e.crit||e.ev==="counter"||hp<45),npc:1,p:.7}],
@@ -1197,7 +1199,7 @@ const RG_DATEP={};
   meet:[{n:"nar",bg:"hill",t:"The camp van turns into Chiang Rai under a sky so clear you can see the farthest mountains. In the car park outside Wat Rong Khun, one girl stands alone waving a pink handkerchief."},
    B("happy","We've made it to Chiang Rai, jao! I've been waiting since seven… not long, jao. Only three hours."),
    ...rgProvTip(G,"chiangrai",[B("happy",`${opp} grew up at the temples around here, jao. Her finisher is the Wat Rong Khun Elbow, clean and white like the temple, but sharp as glass.`),B("happy","In the first round she'll wait for us to come in first. Don't rush it, jao.")],"Baibua")],
-  body:[{n:"nar",bg:"temple",t:"Baibua leads everyone across the white bridge into the temple. Sunlight flashes off the mirrors all over the hall. She stops at a bench under a tree and takes an old cloth-covered notebook out of her basket."},
+  body:[{n:"nar",bg:"whitetemple",t:"Baibua leads everyone across the white bridge into the temple. Sunlight flashes off the mirrors all over the hall. She stops at a bench under a tree and takes an old cloth-covered notebook out of her basket."},
    B("happy","It's Dad's ring notebook, jao. When he was young he fought all over the North, and in every province he pasted a ticket on its own page."),
    B("happy","This is the Chiang Rai page. Dad won by knockout in the third round, jao. Under the ticket he wrote: \"Chiang Rai has the clearest sky.\""),
    B("flustered","I've wanted to follow this notebook for so long, but there was nobody to come with me… and this year Sirichai Camp came along, jao.",{choice:[
@@ -1288,7 +1290,7 @@ const RG_DATEP={};
  const card=(G)=>{const n=rgProvN(G,"isan");return n>=4?[T("happy","All four boxes! The prize is… a fifth mortar of som tam, made by Tabtim herself at home in Korat, when you come to Phimai for the cup."),T("happy","If you lose, Tabtim will still make it for you, but with thirty chillies, haha."),{n:"nar",t:"Tabtim's som tam card: all 4/4 boxes"}]
    :[{n:"nar",t:`Tabtim's som tam card: ${n}/4 boxes · the rest are waiting in other provinces`}];};
  RG_PROV.udon=(G,D)=>{const opp=REGION.oppName(G,"udon"),ploy=rgInT(G,"ploy");return {
-  meet:[{n:"nar",bg:"boat",t:"Half past five in the morning. Tabtim has everyone meet at the Nong Han pier, where three small boats wait. Tabtim stands on a prow in a wide-brimmed hat, waving a paddle with both hands."},
+  meet:[{n:"nar",bg:"lotuslake",t:"Half past five in the morning. Tabtim has everyone meet at the Nong Han pier, where three small boats wait. Tabtim stands on a prow in a wide-brimmed hat, waving a paddle with both hands."},
    T("happy","How are you, Manager! Get in the boat quick. The red lotus sea only blooms in the morning. By late morning they all close."),
    ...rgProvTip(G,"udon",[T("happy",`${opp} uses the Red Lotus Bloom Kick. High and pretty like a lotus opening, but it opens slowly.`),T("happy","She always lifts her knee high before the kick. When you see the knee come up, step in and cut her off.")],"Tabtim")],
   body:[{n:"nar",t:"The boat glides into the middle of the lake. Red lotuses bloom across the water as far as the eye can see, with thin mist above them. Everyone falls silent at once."},
@@ -1319,7 +1321,7 @@ const RG_DATEP={};
    ...rgJealStep(G,"Tabtim",0,"near"),
    ...card(G)]};};
  RG_PROV.buriram=(G,D)=>{const opp=REGION.oppName(G,"buriram");return {
-  meet:[{n:"nar",bg:"rg_northeast",t:"Phanom Rung sits on top of an old volcano. Afternoon light shines through its row of stone doorways. Tabtim waits on the naga staircase."},
+  meet:[{n:"nar",bg:"khmer",t:"Phanom Rung sits on top of an old volcano. Afternoon light shines through its row of stone doorways. Tabtim waits on the naga staircase."},
    T("happy","Buriram! City of castles, city of football… and city of lightning."),
    ...rgProvTip(G,"buriram",[T("happy",`${opp} uses the Phanom Rung Lightning Punch. Fast and hard like lightning, but lightning never strikes the same place twice.`),T("happy","After her first punch she counts one-two before the next one. That's the gap. Kick right in.")],"Tabtim")],
   body:[T("happy","Did you know? Four times a year the sunlight shines through all fifteen doorways exactly. The ancients were great at maths."),
@@ -1508,7 +1510,7 @@ const RG_DATEP={};
     {t:"Help her keep filming the vlog",fx:G2=>rgMeet(G2,"alicia",1),then:[A("happy","Sure! The light is lovely here. You stand over there… in the frame, too.")]}]}),
    ...rgJealStep(G,"Alicia",0,"near"),
    ...vlog(G)]};};
- RG_DATE.lopburi=G=>[{n:"nar",bg:"night_central",t:"A late-night café facing Phra Prang Sam Yot. Monkeys sleep in a row on the power lines like beads. Alicia turned her phone face down the moment she sat."},
+ RG_DATE.lopburi=G=>[{n:"nar",bg:"lopburi_night",t:"A late-night café facing Phra Prang Sam Yot. Monkeys sleep in a row on the power lines like beads. Alicia turned her phone face down the moment she sat."},
    A("happy","No live tonight. No filming, no posting… I want to see how ordinary people go on dates."),
    A("flustered","…Not a date! I mean going out for coffee!",{choice:[
     {t:"\"Then ordinary people just sit and talk.\"",fx:G2=>rgMeet(G2,"alicia",3),then:[{n:"nar",t:"They talk until the café closes. Alicia doesn't touch her phone once."}]},
