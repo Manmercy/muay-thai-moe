@@ -400,7 +400,7 @@ function repgraphHTML(){const r=G.rep,S=repSteps();const nx=S.find(([n])=>r<n),p
   return `<h2>ジムの名声 <small class="meta">· ${repTier(G).n}</small></h2><div class="repg"><div class="repg-h"><b class="num">${r.toFixed(1)}</b><span>${nx?`あと${(nx[0]-r).toFixed(1)} 解放：${nx[1]}`:"すべてのランクを解放しました"}</span></div>
     <div class="gauge" role="img" aria-label="名声 ${r.toFixed(1)}"><i style="width:${Math.round(100*Math.min(1,(r-lo)/(hi-lo)))}%"></i></div><div class="repg-f"><small class="num">${lo}</small><small class="num">${nx?hi:""}</small></div></div>
    <h3>ジムのランク</h3><div class="replad">${REP_TIERS.map((T,k)=>{const cur=repTierIx(r)===k,got=(G.repBest||r)>=T.min;return `<div class="rl ${cur?"cur":""} ${got?"got":""}"><b class="num">${T.min}</b><span><i>${T.n}</i><small>${T.p}</small></span>${cur?`<em>今</em>`:""}</div>`;}).join("")}</div>
-   <p class="meta">試合の勝利（大きな試合ほど多い）、ジム活動、自主興行で上がります · 高いほど上がりにくくなります · 勝ち続けないと、名声は少しずつ下がって止まります：${repFloor(G)}${repFloor(G)>55?"（ジムが到達したランク。これより下がりません）":""}</p>
+   <p class="meta">試合の勝利（大きな試合ほど多い）、ジム活動、自主興行、飾りのコレクション達成で上がります · 高いほど上がりにくくなります · 勝ち続けないと、名声は少しずつ下がって止まります：${repFloor(G)}${repFloor(G)>55?"（ジムが到達したランク。これより下がりません）":""}</p>
    <div class="replist">${S.map(([n,t])=>`<div class="${r>=n?"on":""}"><b>${r>=n?"✓":n}</b><span>${t}</span></div>`).join("")}</div>`;}
 // fight calendar under the rankings
 /* v1.87: the calendar also shows birthdays, festivals and the camp beauty contest */

@@ -400,7 +400,7 @@ function repgraphHTML(){const r=G.rep,S=repSteps();const nx=S.find(([n])=>r<n),p
   return `<h2>Camp fame <small class="meta">· ${repTier(G).n}</small></h2><div class="repg"><div class="repg-h"><b class="num">${r.toFixed(1)}</b><span>${nx?`${(nx[0]-r).toFixed(1)} more to unlock: ${nx[1]}`:"Everything unlocked"}</span></div>
     <div class="gauge" role="img" aria-label="Fame ${r.toFixed(1)}"><i style="width:${Math.round(100*Math.min(1,(r-lo)/(hi-lo)))}%"></i></div><div class="repg-f"><small class="num">${lo}</small><small class="num">${nx?hi:""}</small></div></div>
    <h3>Camp steps</h3><div class="replad">${REP_TIERS.map((T,k)=>{const cur=repTierIx(r)===k,got=(G.repBest||r)>=T.min;return `<div class="rl ${cur?"cur":""} ${got?"got":""}"><b class="num">${T.min}</b><span><i>${T.n}</i><small>${T.p}</small></span>${cur?`<em>Now</em>`:""}</div>`;}).join("")}</div>
-   <p class="meta">Comes from winning fights (bigger rounds give more), camp activities and hosting shows · the higher it is, the slower it climbs · without steady wins it slowly drifts down and stops at ${repFloor(G)}${repFloor(G)>55?" (a step the camp has reached — it will not fall below this)":""}</p>
+   <p class="meta">Comes from winning fights (bigger rounds give more), camp activities, hosting shows and complete decor sets · the higher it is, the slower it climbs · without steady wins it slowly drifts down and stops at ${repFloor(G)}${repFloor(G)>55?" (a step the camp has reached — it will not fall below this)":""}</p>
    <div class="replist">${S.map(([n,t])=>`<div class="${r>=n?"on":""}"><b>${r>=n?"✓":n}</b><span>${t}</span></div>`).join("")}</div>`;}
 // fight calendar under the rankings
 /* v1.87: the calendar also shows birthdays, festivals and the camp beauty contest */

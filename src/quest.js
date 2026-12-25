@@ -400,7 +400,7 @@ function repgraphHTML(){const r=G.rep,S=repSteps();const nx=S.find(([n])=>r<n),p
   return `<h2>ชื่อเสียงค่าย <small class="meta">· ${repTier(G).n}</small></h2><div class="repg"><div class="repg-h"><b class="num">${r.toFixed(1)}</b><span>${nx?`อีก ${(nx[0]-r).toFixed(1)} ปลดล็อก: ${nx[1]}`:"ปลดล็อกครบทุกขั้นแล้ว"}</span></div>
     <div class="gauge" role="img" aria-label="ชื่อเสียง ${r.toFixed(1)}"><i style="width:${Math.round(100*Math.min(1,(r-lo)/(hi-lo)))}%"></i></div><div class="repg-f"><small class="num">${lo}</small><small class="num">${nx?hi:""}</small></div></div>
    <h3>ขั้นของค่าย</h3><div class="replad">${REP_TIERS.map((T,k)=>{const cur=repTierIx(r)===k,got=(G.repBest||r)>=T.min;return `<div class="rl ${cur?"cur":""} ${got?"got":""}"><b class="num">${T.min}</b><span><i>${T.n}</i><small>${T.p}</small></span>${cur?`<em>ตอนนี้</em>`:""}</div>`;}).join("")}</div>
-   <p class="meta">ได้จากชนะไฟต์ (รอบใหญ่ได้มาก) กิจกรรมค่าย และจัดศึกที่ค่าย · ยิ่งสูงยิ่งขึ้นช้า · ถ้าไม่ชนะต่อเนื่อง ชื่อเสียงจะค่อย ๆ ลดลงมาหยุดที่ ${repFloor(G)}${repFloor(G)>55?" (ขั้นที่ค่ายเคยไปถึง ไม่ตกต่ำกว่านี้)":""}</p>
+   <p class="meta">ได้จากชนะไฟต์ (รอบใหญ่ได้มาก) กิจกรรมค่าย จัดศึกที่ค่าย และสะสมของแต่งครบชุด · ยิ่งสูงยิ่งขึ้นช้า · ถ้าไม่ชนะต่อเนื่อง ชื่อเสียงจะค่อย ๆ ลดลงมาหยุดที่ ${repFloor(G)}${repFloor(G)>55?" (ขั้นที่ค่ายเคยไปถึง ไม่ตกต่ำกว่านี้)":""}</p>
    <div class="replist">${S.map(([n,t])=>`<div class="${r>=n?"on":""}"><b>${r>=n?"✓":n}</b><span>${t}</span></div>`).join("")}</div>`;}
 // fight calendar under the rankings
 /* v1.87: the calendar also shows birthdays, festivals and the camp beauty contest */

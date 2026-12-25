@@ -400,7 +400,7 @@ function repgraphHTML(){const r=G.rep,S=repSteps();const nx=S.find(([n])=>r<n),p
   return `<h2>拳馆名望 <small class="meta">· ${repTier(G).n}</small></h2><div class="repg"><div class="repg-h"><b class="num">${r.toFixed(1)}</b><span>${nx?`还差 ${(nx[0]-r).toFixed(1)} 解锁： ${nx[1]}`:"已解锁全部等级"}</span></div>
     <div class="gauge" role="img" aria-label="名望 ${r.toFixed(1)}"><i style="width:${Math.round(100*Math.min(1,(r-lo)/(hi-lo)))}%"></i></div><div class="repg-f"><small class="num">${lo}</small><small class="num">${nx?hi:""}</small></div></div>
    <h3>拳馆等级</h3><div class="replad">${REP_TIERS.map((T,k)=>{const cur=repTierIx(r)===k,got=(G.repBest||r)>=T.min;return `<div class="rl ${cur?"cur":""} ${got?"got":""}"><b class="num">${T.min}</b><span><i>${T.n}</i><small>${T.p}</small></span>${cur?`<em>现在</em>`:""}</div>`;}).join("")}</div>
-   <p class="meta">来自比赛获胜（重要轮次更多）、拳馆活动，以及在拳馆办赛 · 越高升得越慢 · 如果没有持续获胜，名望会慢慢下降，最低停在 ${repFloor(G)}${repFloor(G)>55?"（拳馆已达到的等级，不会低于此）":""}</p>
+   <p class="meta">来自比赛获胜（重要轮次更多）、拳馆活动、在拳馆办赛，以及集齐装饰套组 · 越高升得越慢 · 如果没有持续获胜，名望会慢慢下降，最低停在 ${repFloor(G)}${repFloor(G)>55?"（拳馆已达到的等级，不会低于此）":""}</p>
    <div class="replist">${S.map(([n,t])=>`<div class="${r>=n?"on":""}"><b>${r>=n?"✓":n}</b><span>${t}</span></div>`).join("")}</div>`;}
 // fight calendar under the rankings
 /* v1.87: the calendar also shows birthdays, festivals and the camp beauty contest */

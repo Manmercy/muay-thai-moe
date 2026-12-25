@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.549";
+const VERSION="1.91.550";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -334,7 +334,7 @@ function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();
 // v1.12.1 spotlight intro: dim the screen and teach one part of it at a time
 /* v1.91.322 (Man: new players met a 9-step tour all at once) — the first-day tour is three steps; older saves only; new camps get the guided weeks in gtour.js */
 const SPOT=[
-  {sel:".hud .stats",t:"ここが<b>所持金</b>と<b>名声</b>。お金が尽きたらジムは閉鎖！ 最初の目標：20週目までに<b>地区大会ベスト4</b>"},
+  {sel:".hud .stats",t:"ここが<b>所持金</b>。尽きたらジムは閉鎖！ <b>名声</b>はジムの絵のすぐ下。最初の目標：20週目までに<b>地区大会ベスト4</b>"},
   {sel:".guide",t:"<b>クルー・デーン</b>のリストを一つずつこなそう"},
   {sel:".endweek",t:"終わったら<b>週を終える</b>を押そう。最初の週は<b>お寺祭りのエキシビション</b>が待ってる。いざ出陣！"}];
 function spotPaint(){document.querySelectorAll(".spot-ov").forEach(e=>e.remove());if(UI.spot==null||!G||UI.scene||UI.fight||UI.modal||!document.querySelector(".hud"))return;
@@ -645,7 +645,7 @@ function hubHTML(){
   return `<header class="hud"><div class="hud-in">
     <div class="brand">MUAY THAI <b>MOE</b></div>
     <div class="wk"><strong class="num">第${Math.min(G.week,52)}週<small> / ${typeof seasonWord==="function"?seasonWord():"シーズン"} ${G.season||1}</small></strong><span>${stageLabel()}</span></div>
-    <div class="stats"><button class="stat cashbtn" data-act="cashflow"><span>所持金 ▸</span><b class="num ${G.cash<0||weeksLeft()<=4?"neg":""}">${fmt(G.cash)}${weeksLeft()<=6?`<i class="cashwarn" title="お金が尽きるまで約${weeksLeft()}週">⚠</i>`:""}</b></button><button class="stat repbtn" data-act="repgraph" title="${repTier(G).n}"><span>名声 ▸</span><b class="num">${G.rep.toFixed(1)}</b></button></div>
+    <div class="stats"><button class="stat cashbtn" data-act="cashflow"><span>所持金 ▸</span><b class="num ${G.cash<0||weeksLeft()<=4?"neg":""}">${fmt(G.cash)}${weeksLeft()<=6?`<i class="cashwarn" title="お金が尽きるまで約${weeksLeft()}週">⚠</i>`:""}</b></button>${G.casual?`<button class="stat repbtn" data-act="repgraph" title="${repTier(G).n}"><span>名声 ▸</span><b class="num">${G.rep.toFixed(1)}</b></button>`:""/* v1.91.550 (Man): in the story the reputation sits under the camp picture (homeRepHTML) */}</div>
     <div class="hbtns">${typeof giftBadge==="function"&&!(typeof casualOn==="function"&&casualOn(G))/* v1.91.418: no Story gift box in Quick Mode */&&(typeof featOn!=="function"||featOn("dgift"))?`<button class="iconbtn giftbtn ${giftBadge()&&!((G.season||1)===1&&G.week<=3&&mailBadge())?"has":""}" data-act="dgift" aria-label="デイリーギフト">${GIFT_PX}${typeof featTag==="function"?featTag("dgift"):""}${giftBadge()?`<i class="mbadge">!</i>`:""}</button>`:""}<button class="iconbtn mailbtn ${mailBadge()?"has":""}${G.casual?" qhide":""}" data-act="mail" aria-label="郵便受け${mailBadge()?` ${mailBadge()}通の新着`:""}">${MAILBOX_PX}${mailBadge()?`<i class="mbadge">${mailBadge()}</i>`:""}</button><button class="iconbtn" data-act="settings" aria-label="設定">${icon("gear")}</button></div>
     <button class="btn primary endweek ${weekTodo().length?"":"ready"}${fightsNow()?" ew-fight":""}" data-act="endweek"${weekTodo().length?` title="残り：${esc(todoShort())}"`:""}>${typeof qqDue==="function"&&qqDue(G)?`選考戦へ ▸`:fightsNow()?`${EW_GLOVE}試合へ！${fightsNow()>1?` (${fightsNow()} 試合)`:""} ▸${weekTodo().length?` <small>(残り：${todoBtn()})</small>`:""}`:weekTodo().length?`週を終える ▸ <small>(残り: ${todoBtn()})</small>`:"準備OK · 週を終える ▸"}</button>
   </div>
@@ -801,7 +801,7 @@ function homeHTML(){const R=roster(G);
   return `${obCardHTML()}<div class="homegrid">${(()=>{const r=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free").concat(G.region&&G.region.offers?G.region.offers.filter(id=>G.F[id]).map(id=>[id,1]):[]); /* v1.91.30: regional champions asking to join */
      return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join("と")} が入門希望</b><small>タップで契約を見る</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="シリチャイ・ムエタイジムの全景 · タップでジムメニュー"></canvas><button class="campcam" data-act="showcase" aria-label="ジム自慢カード">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 ジム自慢カード</button><button class="btn sm" data-act="merchopen">📦 在庫</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 トロフィールーム</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 ジムの飾りつけ</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="四地方王座戦へ遠征"><span class="triptag">遠征</span></button>`:""}
     </div>
-    <div class="hlvrow">${homeLvHTML(lv)}${ytChipHTML()}</div>${homeWeekHTML()}${rinNoteHTML()}${petsRowHTML()}</section>
+    <div class="hlvrow">${homeLvHTML(lv)}${homeRepHTML()}${ytChipHTML()}</div>${homeWeekHTML()}${rinNoteHTML()}${petsRowHTML()}</section>
    <div class="side">${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
 /* v1.91.470 (Man, 15 Dec: "make it clean — which button do I press, the journey must be better"): the home page leads with one card — this week's goal in plain words, then the three weekly jobs in order, the next one lit; the camp level sits under it as a growth bar (old → modern camp) */
 /* v1.91.517 (Man): the goal box is gone from Home (the Fights tab leads with it); the camp activity takes the whole row */
@@ -809,6 +809,9 @@ function homeWeekHTML(){const campOk=!!G.campUsed;
   return `<section class="hweek slim"><button class="hstep hs-camp${campOk?" ok":" next"}" data-act="campacts"><small>ジム活動</small><b>${campOk&&CAMP_ACTIONS[G.campUsed]?"✓ 選択済み":"選ぶ ▸"}</b></button></section>`;}
 /* v1.91.517 (Man): a thin caption joined to the camp picture — just which level the camp is; the rest is one tap away */
 function homeLvHTML(lv){return `<button class="hlv" data-act="camplv" aria-label="ジムランク Lv.${lv} ${CAMP_LV_NAME[lv]}"><span class="hlv-t"><small>ジム Lv.${lv}</small><b>${CAMP_LV_NAME[lv]}</b></span><span class="chev">▸</span></button>`;}
+/* v1.91.550 (Man, 25 Dec): reputation on the same line as the camp level, with how much is missing for the next step; tap for what each step gives */
+function homeRepHTML(){const r=G.rep||0,ix=repTierIx(r),nx=REP_TIERS[ix+1],left=nx?(Math.ceil((nx.min-r)*10-1e-6)/10).toFixed(1):"",show=nx?Math.min(r,nx.min-.1):r; /* 39.96 reads 39.9, never "40.0, 0.1 to go" */
+  return `<button class="hrep" data-act="repgraph"><span class="hlv-t"><small>名声 <i class="num">${show.toFixed(1)}</i></small><b>${nx?`あと${left}で次の段階`:"最高段階に到達"}</b></span></button>`;}
 /* v1.91.284 (Man): desktop — the next six weeks at a glance, like a manager's fixture list; a bout opens the fights page */
 function fightTimelineHTML(){const W=[0,1,2,3,4,5].map(i=>G.week+i);const B=(G.bookings||[]).filter(b=>G.F[b.a]&&G.F[b.b]);const nx=W.find(w=>B.some(b=>b.week===w));
   return `<section class="px ftl" aria-label="6週間の試合予定"><div class="ftl-h"><b>試合予定</b><span class="meta">今後6週間</span></div><div class="ftl-row">${W.map((w,i)=>{const bs=B.filter(b=>b.week===w);
@@ -921,7 +924,7 @@ function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESET
   const res=D.done?`<div class="dres"><b class="${D.bonus>=8?"goldt":""}">${D.bonus>=10?"最高の練習だった！":D.bonus>=6?"いい練習だった":"なんとか乗り切った"}</b>
      <span>今週の練習効果ボーナス <b class="goldt">+${D.bonus}%</b></span><span class="meta">${esc(planName(f.plan.preset,f.plan.intensity))} → ${at}</span>
      <div class="mfoot"><button class="btn primary" data-act="dskip">OK</button></div></div>`
-   :`<div class="dctl">${drillGaugeHTML(D)}<span class="dpips">${Array.from({length:D.need},(_,i)=>`<i class="${D.res[i]||""}">${D.res[i]?DRILL_Q[D.res[i]]:""}</i>`).join("")}</span>
+   :`<div class="dctl">${drillGaugeHTML(D)}<span class="dcpips">${Array.from({length:D.need},(_,i)=>`<i class="${D.res[i]||""}">${D.res[i]?DRILL_Q[D.res[i]]:""}</i>`).join("")}</span>
      <button class="btn primary big dtap" data-act="dtap" ${D.taps>=D.need?"disabled":""}>${DRILL_ROW[f.plan.preset]==="knee"?"キック！":"パンチ！"}</button><button class="btn sm ghost" data-act="dskip">スキップ</button></div>`;
   return `<h2>練習 ${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">針が金色のゾーンにあるときにタップ ${D.need} 回。タイミングが合うほど練習ボーナスが上がる · ${({light:"軽め：針が遅く、ゾーンが広い。パーフェクトごとに+3%",normal:"普通の練習：パーフェクトごとに+6%",heavy:"激しい練習：針が速く、ゾーンが狭い。パーフェクトごとに+7.5%"})[f.plan.intensity]||""}</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
    <div class="drillstage" style="background-image:url(${ASSET}${gymBg()})"><canvas width="360" height="200" data-drill="${f.id}"></canvas></div>${res}`;}
@@ -1333,6 +1336,9 @@ function hallHTML(){const T=(G.titles||[]).slice().reverse(),H=(G.honors||[]).sl
 const DECOR_STARS={N:1,R:2,SR:3,SSR:4,SS:5};
 const DECOR_SHORT={tree:"木",gate:"門",ring:"リング",track:"ランニングコース",vehicle:"ジムの車",bags:"サンドバッグ"};
 const DECOR_ICON={tree:"🌳",gate:"⛩️",ring:"🥊",track:"🏃",vehicle:"🚐",bags:"🎯"};
+/* opening the page on a phone goes straight to the picture and the pieces */
+function decorSnap(){if(UI.tab!=="camp"||UI.csub!=="decor"||(innerWidth>=980&&innerHeight>520))return;const m=document.querySelector("main"),e=document.querySelector(".decorpane.on .dwrap");if(m&&e)m.scrollTop+=e.getBoundingClientRect().top-m.getBoundingClientRect().top-4;}
+/* v1.91.550 (Man: "scroll down to pick, scroll up to see it — not convenient"): the camp picture and the six kinds stay put while the list scrolls under them */
 function decorHTML(){let total=0,owned=0;const slots=Object.entries(CAMP_DECOR);const cur=CAMP_DECOR[UI.decorSlot]?UI.decorSlot:"tree";
  const vis=(slot,k)=>typeof decorVis!=="function"||decorVis(G,slot,k);
  const chips=slots.map(([slot,D])=>{const keys=Object.keys(D.items).filter(k=>vis(slot,k)),have=keys.filter(k=>!decorUnlockReason(G,slot,k)).length;total+=keys.length;owned+=have;const pick=D.items[decorChoice(G,slot)];
@@ -1344,15 +1350,16 @@ function decorHTML(){let total=0,owned=0;const slots=Object.entries(CAMP_DECOR);
      <span class="dstars" aria-label="ランク ${item.r}">${"★".repeat(DECOR_STARS[item.r])}</span>${decorColor(cur,key)?`<span class="dcol${decorColor(cur,key)===yearColor(G).k?" yc":""}" style="--c:${COLOR_HEX[decorColor(cur,key)]}" title="${COLOR_NAME[decorColor(cur,key)]}">${decorColor(cur,key)===yearColor(G).k?"今年の色 +2":""}</span>`:""}<b>${esc(item.name)}</b>
      <small>${sel?"✓ 使用中":price?`🛒 購入 ${fmt(price)}`:reason?"🔒 "+esc(reason):"タップで使う"}</small></button>`;}).join("");
  const ready=goldRematchReady(G);
+ const sn=decorSetKeys(cur).length,sh=decorSetHave(G,cur),full=sh>=sn,paid=!!(G.decorSets||{})[cur]; /* v1.91.550: the slot's collection */
+ const setBox=G.casual?"":`<div class="dcset${full?" full":""}"><span class="dcpips" aria-hidden="true">${decorSetKeys(cur).map((k,i)=>`<i${i<sh?' class="on"':""}></i>`).join("")}</span><b>${full?"コレクション達成":`コレクション ${sh}/${sn}`}</b><small>${paid?"この分の名声は受け取り済み":full?`週の終わりに名声 +${DECOR_SET_REP}`:`全部そろうと名声 +${DECOR_SET_REP}`}</small></div>`;
  const yc=yearColor(G),cr=(G.contests||{})[G.season||1];
  const ctBox=`<div class="ctbox" style="--yc:${yc.hex}"><span class="ycdot"></span><div><b>今年のラッキーカラー：${yc.n}</b><small>${cr?`今年のコンテストは終了 · 順位 ${cr.rank} (${cr.total}/70)`:G.week>40?"今年のコンテストは終わった":`ジム美観コンテスト 第${CONTEST_WEEK}週 · いまの見込み ${beautyTotal(G)}/70`} · 同じ色の飾りは+2</small></div></div>`;
- return `<section class="px card cpane decorpane ${(UI.csub||"money")==="decor"?"on":""}"><h3>ジムの飾りつけ <span class="pill">${owned}/${total}種類</span></h3>${ctBox}
-  <div class="dprev"><canvas class="campcv" width="640" height="360" data-camp="1" aria-label="飾りつけ後のジムのプレビュー"></canvas></div>
-  <div class="dchips">${chips}</div>
-  <div class="dtiles">${tiles}</div>
-  <p class="meta">★が多いほど手に入りにくい · 🔒つきは実績でのみ入手 · 値札つきは店で買える · 飾りはジムの見た目だけが変わる</p>
+ return `<section class="px card cpane decorpane ${(UI.csub||"money")==="decor"?"on":""}"><h3>ジムの飾りつけ <span class="pill">${owned}/${total}種類</span></h3>
+  <div class="dwrap"><div class="dtop"><div class="dprev"><canvas class="campcv" width="640" height="360" data-camp="1" aria-label="飾りつけ後のジムのプレビュー"></canvas></div><div class="dchips">${chips}</div></div>
+  <div class="dlist">${setBox}<div class="dtiles">${tiles}</div>${ctBox}${G.casual?"":"<p class=\"meta\">コレクションに購入品と季節の品は含まれません</p>"}
+  <p class="meta">★が多いほど手に入りにくい · 🔒つきは実績でのみ入手 · 値札つきは店で買える</p>
   ${cur==="vehicle"?`<div class="dgold"><p class="meta">金色のワゴン：金ヘルメットの親分に10回勝つ（初勝利済み。4週ごとに再挑戦できる）</p>
-  <button class="btn sm gold" data-act="goldrematch" ${ready?"":"disabled"}>金ヘルメットの親分にもう一度挑む${!ready&&G.gangRematchAt?" · "+goldRematchLabel(G):""}</button></div>`:""}</section>`;}
+  <button class="btn sm gold" data-act="goldrematch" ${ready?"":"disabled"}>金ヘルメットの親分にもう一度挑む${!ready&&G.gangRematchAt?" · "+goldRematchLabel(G):""}</button></div>`:""}</div></div></section>`;}
 /* v1.91.475 (Man: "เมนูหน้าค่ายเบียดกันสุด ๆ"): eight side-by-side sub-tabs become four groups, each with 1-3 chips underneath.
    A yellow dot marks a group with something waiting (a rookie with no coach, a coaching exam the player can now sit). */
 const CAMP_GROUPS=[["money","💸","お金",[["money","収支"]]],["camp","🏠","ジム",[["fac","建物"],["decor","飾りつけ"]]],
@@ -3453,7 +3460,7 @@ const ACT={
   askdel:()=>{UI.confirmDel=true;render();},
   delsave:()=>{clearSave();UI.confirmDel=false;UI.modal=null;G=null;UI.title="menu";render();},
   trsel:d=>{UI.trSel=d.v;render();},
-  tab:d=>{UI.tab=d.v;UI.campMenu=false;if(d.sub)UI.csub=d.sub;if(G&&(d.v==="train"||d.v==="fights")){G.tut=G.tut||{};G.tut[d.v]=true;}UI.resetScroll=true;render();window.scrollTo(0,0);},
+  tab:d=>{UI.tab=d.v;UI.campMenu=false;if(d.sub)UI.csub=d.sub;if(G&&(d.v==="train"||d.v==="fights")){G.tut=G.tut||{};G.tut[d.v]=true;}UI.resetScroll=true;render();window.scrollTo(0,0);if(d.sub==="decor")decorSnap();},
   endweek:()=>{if(G.dm&&!G.dm.done&&G.dm.wk===G.week){toast("デスマッチがまだ終わっていない。先に決着をつけよう");UI.modal={type:"dm"};render();return;}const todo=weekTodo();
     if(todo.length&&!UI.skipWarn&&SETTINGS.askEnd!==false){UI.modal={type:"endwarn",todo};render();return;}UI.skipWarn=false;endWeek();},
   ewgo:d=>{UI.modal=null;if(d.v==="campact"){UI.tab="home";render();ACT.campacts&&ACT.campacts({});return;}ACT.tab({v:d.v});},
@@ -3505,7 +3512,7 @@ const ACT={
   intensity:d=>{if(handLocked(G.F[d.f]))return;G.F[d.f].plan.intensity=d.v;save();render();},
   consider:d=>{UI.modal={type:"consider",id:d.v};render();},
   accept:d=>{const o=G.offers.find(x=>x.id===d.v),result=acceptOffer(G,d.v);UI.modal=null;save();if(!result.ok){toast(result.reason);render();return;}if(typeof signJuice==="function"&&signJuice(o)){render();return;}AU.sfx("sign");toast(`試合を受けた：${G.F[o.a].name} vs ${G.F[o.b].name} 第${o.week}週`);render();},
-  fsub:d=>{UI.fsub=d.v;if(d.v==="rank"&&G&&!(G.flags&&G.flags.rankGuide)){G.flags.rankGuide=1;UI.modal={type:"rankhelp"};save();}render();},cgroup:d=>{const g=CAMP_GROUPS.find(x=>x[0]===d.v);if(!g)return;const L=g[3].filter(([k])=>campSubOn(k));const last=(UI.cgLast||{})[d.v];UI.csub=L.some(([k])=>k===last)?last:(L[0]||[])[0]||"money";if(UI.csub==="merch")merchHelpMaybe();render();},csub:d=>{UI.csub=d.v;(UI.cgLast=UI.cgLast||{})[(CAMP_GROUPS.find(x=>x[3].some(([k])=>k===d.v))||[])[0]]=d.v;if(d.v==="merch")merchHelpMaybe();render();},rview:d=>{UI.rview=d.v;AU.sfx&&AU.sfx("ui");render();},rdiv:d=>{UI.rdiv=d.v;render();},
+  fsub:d=>{UI.fsub=d.v;if(d.v==="rank"&&G&&!(G.flags&&G.flags.rankGuide)){G.flags.rankGuide=1;UI.modal={type:"rankhelp"};save();}render();},cgroup:d=>{const g=CAMP_GROUPS.find(x=>x[0]===d.v);if(!g)return;const L=g[3].filter(([k])=>campSubOn(k));const last=(UI.cgLast||{})[d.v];UI.csub=L.some(([k])=>k===last)?last:(L[0]||[])[0]||"money";if(UI.csub==="merch")merchHelpMaybe();render();},csub:d=>{UI.csub=d.v;(UI.cgLast=UI.cgLast||{})[(CAMP_GROUPS.find(x=>x[3].some(([k])=>k===d.v))||[])[0]]=d.v;if(d.v==="merch")merchHelpMaybe();render();decorSnap();},rview:d=>{UI.rview=d.v;AU.sfx&&AU.sfx("ui");render();},rdiv:d=>{UI.rdiv=d.v;render();},
   tipnext:()=>{UI.tipIdx++;render();},hideguide:()=>{G.guideHidden=G.week;save();render();},
   tipact:d=>{if(d.k==="setrest"||d.k==="setprep"){ACT.tab({v:"train"});if(!handLocked(G.F[d.id])){UI.modal={type:"tpick",id:d.id};render();}}
     else if(d.k==="tab"&&d.sub){UI.csub=d.sub;ACT.tab({v:d.v});}

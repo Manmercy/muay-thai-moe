@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.549";
+const VERSION="1.91.550";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -334,7 +334,7 @@ function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();
 // v1.12.1 spotlight intro: dim the screen and teach one part of it at a time
 /* v1.91.322 (Man: new players met a 9-step tour all at once) — the first-day tour is three steps; older saves only; new camps get the guided weeks in gtour.js */
 const SPOT=[
-  {sel:".hud .stats",t:"这里是<b>现金</b>和<b>名望</b>。钱花光，拳馆就关门！第一个目标：第20周前打进<b>区赛四强</b>"},
+  {sel:".hud .stats",t:"这里是<b>现金</b>，花光了拳馆就关门！<b>名望</b>在拳馆画面下方。第一个目标：第20周前打进<b>区赛四强</b>"},
   {sel:".guide",t:"把<b>丹师傅</b>的清单一件件做完吧"},
   {sel:".endweek",t:"做完就按<b>结束本周</b>。第一周有<b>庙会表演赛</b>等着你，上吧！"}];
 function spotPaint(){document.querySelectorAll(".spot-ov").forEach(e=>e.remove());if(UI.spot==null||!G||UI.scene||UI.fight||UI.modal||!document.querySelector(".hud"))return;
@@ -645,7 +645,7 @@ function hubHTML(){
   return `<header class="hud"><div class="hud-in">
     <div class="brand">MUAY THAI <b>MOE</b></div>
     <div class="wk"><strong class="num">第${Math.min(G.week,52)}周<small> / ${typeof seasonWord==="function"?seasonWord():"赛季"} ${G.season||1}</small></strong><span>${stageLabel()}</span></div>
-    <div class="stats"><button class="stat cashbtn" data-act="cashflow"><span>现金 ▸</span><b class="num ${G.cash<0||weeksLeft()<=4?"neg":""}">${fmt(G.cash)}${weeksLeft()<=6?`<i class="cashwarn" title="钱大约会在 ${weeksLeft()} 周后花光">⚠</i>`:""}</b></button><button class="stat repbtn" data-act="repgraph" title="${repTier(G).n}"><span>名望 ▸</span><b class="num">${G.rep.toFixed(1)}</b></button></div>
+    <div class="stats"><button class="stat cashbtn" data-act="cashflow"><span>现金 ▸</span><b class="num ${G.cash<0||weeksLeft()<=4?"neg":""}">${fmt(G.cash)}${weeksLeft()<=6?`<i class="cashwarn" title="钱大约会在 ${weeksLeft()} 周后花光">⚠</i>`:""}</b></button>${G.casual?`<button class="stat repbtn" data-act="repgraph" title="${repTier(G).n}"><span>名望 ▸</span><b class="num">${G.rep.toFixed(1)}</b></button>`:""/* v1.91.550 (Man): in the story the reputation sits under the camp picture (homeRepHTML) */}</div>
     <div class="hbtns">${typeof giftBadge==="function"&&!(typeof casualOn==="function"&&casualOn(G))/* v1.91.418: no Story gift box in Quick Mode */&&(typeof featOn!=="function"||featOn("dgift"))?`<button class="iconbtn giftbtn ${giftBadge()&&!((G.season||1)===1&&G.week<=3&&mailBadge())?"has":""}" data-act="dgift" aria-label="每日礼物">${GIFT_PX}${typeof featTag==="function"?featTag("dgift"):""}${giftBadge()?`<i class="mbadge">!</i>`:""}</button>`:""}<button class="iconbtn mailbtn ${mailBadge()?"has":""}${G.casual?" qhide":""}" data-act="mail" aria-label="信箱${mailBadge()?` 有 ${mailBadge()} 封新信`:""}">${MAILBOX_PX}${mailBadge()?`<i class="mbadge">${mailBadge()}</i>`:""}</button><button class="iconbtn" data-act="settings" aria-label="设置">${icon("gear")}</button></div>
     <button class="btn primary endweek ${weekTodo().length?"":"ready"}${fightsNow()?" ew-fight":""}" data-act="endweek"${weekTodo().length?` title="剩余：${esc(todoShort())}"`:""}>${typeof qqDue==="function"&&qqDue(G)?`去选拔赛 ▸`:fightsNow()?`${EW_GLOVE}登台比赛${fightsNow()>1?` (${fightsNow()} 场）`:""} ▸${weekTodo().length?` <small>（剩余：${todoBtn()})</small>`:""}`:weekTodo().length?`结束本周 ▸ <small>（剩余：${todoBtn()})</small>`:"准备好了 · 结束本周 ▸"}</button>
   </div>
@@ -801,7 +801,7 @@ function homeHTML(){const R=roster(G);
   return `${obCardHTML()}<div class="homegrid">${(()=>{const r=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free").concat(G.region&&G.region.offers?G.region.offers.filter(id=>G.F[id]).map(id=>[id,1]):[]); /* v1.91.30: regional champions asking to join */
      return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join("和")} 想加入拳馆</b><small>点击查看合约</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="诗里猜拳馆全景 · 点击打开拳馆菜单"></canvas><button class="campcam" data-act="showcase" aria-label="拳馆炫耀卡">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 拳馆炫耀卡</button><button class="btn sm" data-act="merchopen">📦 仓库</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 奖杯室</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 布置拳馆</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="出发参加四地区冠军赛"><span class="triptag">出发</span></button>`:""}
     </div>
-    <div class="hlvrow">${homeLvHTML(lv)}${ytChipHTML()}</div>${homeWeekHTML()}${rinNoteHTML()}${petsRowHTML()}</section>
+    <div class="hlvrow">${homeLvHTML(lv)}${homeRepHTML()}${ytChipHTML()}</div>${homeWeekHTML()}${rinNoteHTML()}${petsRowHTML()}</section>
    <div class="side">${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
 /* v1.91.470 (Man, 15 Dec: "make it clean — which button do I press, the journey must be better"): the home page leads with one card — this week's goal in plain words, then the three weekly jobs in order, the next one lit; the camp level sits under it as a growth bar (old → modern camp) */
 /* v1.91.517 (Man): the goal box is gone from Home (the Fights tab leads with it); the camp activity takes the whole row */
@@ -809,6 +809,9 @@ function homeWeekHTML(){const campOk=!!G.campUsed;
   return `<section class="hweek slim"><button class="hstep hs-camp${campOk?" ok":" next"}" data-act="campacts"><small>拳馆活动</small><b>${campOk&&CAMP_ACTIONS[G.campUsed]?"✓ 已选":"选择 ▸"}</b></button></section>`;}
 /* v1.91.517 (Man): a thin caption joined to the camp picture — just which level the camp is; the rest is one tap away */
 function homeLvHTML(lv){return `<button class="hlv" data-act="camplv" aria-label="拳馆等级 Lv.${lv} ${CAMP_LV_NAME[lv]}"><span class="hlv-t"><small>拳馆 Lv.${lv}</small><b>${CAMP_LV_NAME[lv]}</b></span><span class="chev">▸</span></button>`;}
+/* v1.91.550 (Man, 25 Dec): reputation on the same line as the camp level, with how much is missing for the next step; tap for what each step gives */
+function homeRepHTML(){const r=G.rep||0,ix=repTierIx(r),nx=REP_TIERS[ix+1],left=nx?(Math.ceil((nx.min-r)*10-1e-6)/10).toFixed(1):"",show=nx?Math.min(r,nx.min-.1):r; /* 39.96 reads 39.9, never "40.0, 0.1 to go" */
+  return `<button class="hrep" data-act="repgraph"><span class="hlv-t"><small>名望 <i class="num">${show.toFixed(1)}</i></small><b>${nx?`还差 ${left} 升下一级`:"已达最高级"}</b></span></button>`;}
 /* v1.91.284 (Man): desktop — the next six weeks at a glance, like a manager's fixture list; a bout opens the fights page */
 function fightTimelineHTML(){const W=[0,1,2,3,4,5].map(i=>G.week+i);const B=(G.bookings||[]).filter(b=>G.F[b.a]&&G.F[b.b]);const nx=W.find(w=>B.some(b=>b.week===w));
   return `<section class="px ftl" aria-label="6周赛程"><div class="ftl-h"><b>赛程</b><span class="meta">未来6周</span></div><div class="ftl-row">${W.map((w,i)=>{const bs=B.filter(b=>b.week===w);
@@ -921,7 +924,7 @@ function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESET
   const res=D.done?`<div class="dres"><b class="${D.bonus>=8?"goldt":""}">${D.bonus>=10?"练得太棒了！":D.bonus>=6?"练得不错":"总算撑过来了"}</b>
      <span>本周训练加成 <b class="goldt">+${D.bonus}%</b></span><span class="meta">${esc(planName(f.plan.preset,f.plan.intensity))} → ${at}</span>
      <div class="mfoot"><button class="btn primary" data-act="dskip">好的</button></div></div>`
-   :`<div class="dctl">${drillGaugeHTML(D)}<span class="dpips">${Array.from({length:D.need},(_,i)=>`<i class="${D.res[i]||""}">${D.res[i]?DRILL_Q[D.res[i]]:""}</i>`).join("")}</span>
+   :`<div class="dctl">${drillGaugeHTML(D)}<span class="dcpips">${Array.from({length:D.need},(_,i)=>`<i class="${D.res[i]||""}">${D.res[i]?DRILL_Q[D.res[i]]:""}</i>`).join("")}</span>
      <button class="btn primary big dtap" data-act="dtap" ${D.taps>=D.need?"disabled":""}>${DRILL_ROW[f.plan.preset]==="knee"?"踢！":"出拳！"}</button><button class="btn sm ghost" data-act="dskip">跳过</button></div>`;
   return `<h2>训练：${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">指针进入金色区时按下，共 ${D.need} 次。越准，训练加成越高 · ${({light:"轻量：指针慢、区域宽，每次完美 +3%",normal:"普通训练：每次完美 +6%",heavy:"高强度：指针快、区域窄，每次完美 +7.5%"})[f.plan.intensity]||""}</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
    <div class="drillstage" style="background-image:url(${ASSET}${gymBg()})"><canvas width="360" height="200" data-drill="${f.id}"></canvas></div>${res}`;}
@@ -1333,6 +1336,9 @@ function hallHTML(){const T=(G.titles||[]).slice().reverse(),H=(G.honors||[]).sl
 const DECOR_STARS={N:1,R:2,SR:3,SSR:4,SS:5};
 const DECOR_SHORT={tree:"树",gate:"大门",ring:"拳台",track:"跑道",vehicle:"拳馆的车",bags:"沙袋"};
 const DECOR_ICON={tree:"🌳",gate:"⛩️",ring:"🥊",track:"🏃",vehicle:"🚐",bags:"🎯"};
+/* opening the page on a phone goes straight to the picture and the pieces */
+function decorSnap(){if(UI.tab!=="camp"||UI.csub!=="decor"||(innerWidth>=980&&innerHeight>520))return;const m=document.querySelector("main"),e=document.querySelector(".decorpane.on .dwrap");if(m&&e)m.scrollTop+=e.getBoundingClientRect().top-m.getBoundingClientRect().top-4;}
+/* v1.91.550 (Man: "scroll down to pick, scroll up to see it — not convenient"): the camp picture and the six kinds stay put while the list scrolls under them */
 function decorHTML(){let total=0,owned=0;const slots=Object.entries(CAMP_DECOR);const cur=CAMP_DECOR[UI.decorSlot]?UI.decorSlot:"tree";
  const vis=(slot,k)=>typeof decorVis!=="function"||decorVis(G,slot,k);
  const chips=slots.map(([slot,D])=>{const keys=Object.keys(D.items).filter(k=>vis(slot,k)),have=keys.filter(k=>!decorUnlockReason(G,slot,k)).length;total+=keys.length;owned+=have;const pick=D.items[decorChoice(G,slot)];
@@ -1344,15 +1350,16 @@ function decorHTML(){let total=0,owned=0;const slots=Object.entries(CAMP_DECOR);
      <span class="dstars" aria-label="等级 ${item.r}">${"★".repeat(DECOR_STARS[item.r])}</span>${decorColor(cur,key)?`<span class="dcol${decorColor(cur,key)===yearColor(G).k?" yc":""}" style="--c:${COLOR_HEX[decorColor(cur,key)]}" title="${COLOR_NAME[decorColor(cur,key)]}">${decorColor(cur,key)===yearColor(G).k?"今年的颜色 +2":""}</span>`:""}<b>${esc(item.name)}</b>
      <small>${sel?"✓ 使用中":price?`🛒 购买 ${fmt(price)}`:reason?"🔒 "+esc(reason):"点击使用"}</small></button>`;}).join("");
  const ready=goldRematchReady(G);
+ const sn=decorSetKeys(cur).length,sh=decorSetHave(G,cur),full=sh>=sn,paid=!!(G.decorSets||{})[cur]; /* v1.91.550: the slot's collection */
+ const setBox=G.casual?"":`<div class="dcset${full?" full":""}"><span class="dcpips" aria-hidden="true">${decorSetKeys(cur).map((k,i)=>`<i${i<sh?' class="on"':""}></i>`).join("")}</span><b>${full?"已集齐全套":`本套收集 ${sh}/${sn}`}</b><small>${paid?"已获得本套的名望":full?`本周结束时名望 +${DECOR_SET_REP}`:`集齐可得名望 +${DECOR_SET_REP}`}</small></div>`;
  const yc=yearColor(G),cr=(G.contests||{})[G.season||1];
  const ctBox=`<div class="ctbox" style="--yc:${yc.hex}"><span class="ycdot"></span><div><b>今年的幸运色：${yc.n}</b><small>${cr?`今年的评选结束了 · 排名 ${cr.rank} (${cr.total}/70)`:G.week>40?"今年的评选结束了":`美丽拳馆评选 第${CONTEST_WEEK}周 · 目前大约 ${beautyTotal(G)}/70`} · 同色装饰 +2</small></div></div>`;
- return `<section class="px card cpane decorpane ${(UI.csub||"money")==="decor"?"on":""}"><h3>布置拳馆 <span class="pill">${owned}/${total} 种</span></h3>${ctBox}
-  <div class="dprev"><canvas class="campcv" width="640" height="360" data-camp="1" aria-label="布置后的拳馆预览"></canvas></div>
-  <div class="dchips">${chips}</div>
-  <div class="dtiles">${tiles}</div>
-  <p class="meta">★ 越多越难拿到 · 有 🔒 的只能靠成绩获得 · 有价格的可以在商店买 · 装饰只改变拳馆外观</p>
+ return `<section class="px card cpane decorpane ${(UI.csub||"money")==="decor"?"on":""}"><h3>布置拳馆 <span class="pill">${owned}/${total} 种</span></h3>
+  <div class="dwrap"><div class="dtop"><div class="dprev"><canvas class="campcv" width="640" height="360" data-camp="1" aria-label="布置后的拳馆预览"></canvas></div><div class="dchips">${chips}</div></div>
+  <div class="dlist">${setBox}<div class="dtiles">${tiles}</div>${ctBox}${G.casual?"":"<p class=\"meta\">套组不计购买和节日物品</p>"}
+  <p class="meta">★ 越多越难拿到 · 有 🔒 的只能靠成绩获得 · 有价格的可以在商店买</p>
   ${cur==="vehicle"?`<div class="dgold"><p class="meta">金色面包车：赢金盔老大10次（赢过第一次后，每4周可以再挑战一次）</p>
-  <button class="btn sm gold" data-act="goldrematch" ${ready?"":"disabled"}>再次挑战金盔老大${!ready&&G.gangRematchAt?" · "+goldRematchLabel(G):""}</button></div>`:""}</section>`;}
+  <button class="btn sm gold" data-act="goldrematch" ${ready?"":"disabled"}>再次挑战金盔老大${!ready&&G.gangRematchAt?" · "+goldRematchLabel(G):""}</button></div>`:""}</div></div></section>`;}
 /* v1.91.475 (Man: "เมนูหน้าค่ายเบียดกันสุด ๆ"): eight side-by-side sub-tabs become four groups, each with 1-3 chips underneath.
    A yellow dot marks a group with something waiting (a rookie with no coach, a coaching exam the player can now sit). */
 const CAMP_GROUPS=[["money","💸","钱",[["money","收支"]]],["camp","🏠","拳馆",[["fac","建筑"],["decor","装饰"]]],
@@ -3453,7 +3460,7 @@ const ACT={
   askdel:()=>{UI.confirmDel=true;render();},
   delsave:()=>{clearSave();UI.confirmDel=false;UI.modal=null;G=null;UI.title="menu";render();},
   trsel:d=>{UI.trSel=d.v;render();},
-  tab:d=>{UI.tab=d.v;UI.campMenu=false;if(d.sub)UI.csub=d.sub;if(G&&(d.v==="train"||d.v==="fights")){G.tut=G.tut||{};G.tut[d.v]=true;}UI.resetScroll=true;render();window.scrollTo(0,0);},
+  tab:d=>{UI.tab=d.v;UI.campMenu=false;if(d.sub)UI.csub=d.sub;if(G&&(d.v==="train"||d.v==="fights")){G.tut=G.tut||{};G.tut[d.v]=true;}UI.resetScroll=true;render();window.scrollTo(0,0);if(d.sub==="decor")decorSnap();},
   endweek:()=>{if(G.dm&&!G.dm.done&&G.dm.wk===G.week){toast("死斗赛还没结束，先分出胜负吧");UI.modal={type:"dm"};render();return;}const todo=weekTodo();
     if(todo.length&&!UI.skipWarn&&SETTINGS.askEnd!==false){UI.modal={type:"endwarn",todo};render();return;}UI.skipWarn=false;endWeek();},
   ewgo:d=>{UI.modal=null;if(d.v==="campact"){UI.tab="home";render();ACT.campacts&&ACT.campacts({});return;}ACT.tab({v:d.v});},
@@ -3505,7 +3512,7 @@ const ACT={
   intensity:d=>{if(handLocked(G.F[d.f]))return;G.F[d.f].plan.intensity=d.v;save();render();},
   consider:d=>{UI.modal={type:"consider",id:d.v};render();},
   accept:d=>{const o=G.offers.find(x=>x.id===d.v),result=acceptOffer(G,d.v);UI.modal=null;save();if(!result.ok){toast(result.reason);render();return;}if(typeof signJuice==="function"&&signJuice(o)){render();return;}AU.sfx("sign");toast(`已接比赛：${G.F[o.a].name} vs ${G.F[o.b].name} 第${o.week}周`);render();},
-  fsub:d=>{UI.fsub=d.v;if(d.v==="rank"&&G&&!(G.flags&&G.flags.rankGuide)){G.flags.rankGuide=1;UI.modal={type:"rankhelp"};save();}render();},cgroup:d=>{const g=CAMP_GROUPS.find(x=>x[0]===d.v);if(!g)return;const L=g[3].filter(([k])=>campSubOn(k));const last=(UI.cgLast||{})[d.v];UI.csub=L.some(([k])=>k===last)?last:(L[0]||[])[0]||"money";if(UI.csub==="merch")merchHelpMaybe();render();},csub:d=>{UI.csub=d.v;(UI.cgLast=UI.cgLast||{})[(CAMP_GROUPS.find(x=>x[3].some(([k])=>k===d.v))||[])[0]]=d.v;if(d.v==="merch")merchHelpMaybe();render();},rview:d=>{UI.rview=d.v;AU.sfx&&AU.sfx("ui");render();},rdiv:d=>{UI.rdiv=d.v;render();},
+  fsub:d=>{UI.fsub=d.v;if(d.v==="rank"&&G&&!(G.flags&&G.flags.rankGuide)){G.flags.rankGuide=1;UI.modal={type:"rankhelp"};save();}render();},cgroup:d=>{const g=CAMP_GROUPS.find(x=>x[0]===d.v);if(!g)return;const L=g[3].filter(([k])=>campSubOn(k));const last=(UI.cgLast||{})[d.v];UI.csub=L.some(([k])=>k===last)?last:(L[0]||[])[0]||"money";if(UI.csub==="merch")merchHelpMaybe();render();},csub:d=>{UI.csub=d.v;(UI.cgLast=UI.cgLast||{})[(CAMP_GROUPS.find(x=>x[3].some(([k])=>k===d.v))||[])[0]]=d.v;if(d.v==="merch")merchHelpMaybe();render();decorSnap();},rview:d=>{UI.rview=d.v;AU.sfx&&AU.sfx("ui");render();},rdiv:d=>{UI.rdiv=d.v;render();},
   tipnext:()=>{UI.tipIdx++;render();},hideguide:()=>{G.guideHidden=G.week;save();render();},
   tipact:d=>{if(d.k==="setrest"||d.k==="setprep"){ACT.tab({v:"train"});if(!handLocked(G.F[d.id])){UI.modal={type:"tpick",id:d.id};render();}}
     else if(d.k==="tab"&&d.sub){UI.csub=d.sub;ACT.tab({v:d.v});}

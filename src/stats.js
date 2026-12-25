@@ -17,7 +17,8 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   const mobile=(window.matchMedia&&matchMedia("(pointer:coarse)").matches)||/Mobi|Android|iPhone/.test(ua);
   const base=()=>{const p={distinct_id:aid,$session_id:sid,v:typeof VERSION!=="undefined"?VERSION:"",lang:window.LANG||"th",
       device:mobile?"mobile":"desktop",os,app:inapp,$screen_width:screen.width,$screen_height:screen.height,$current_url:location.origin+location.pathname,$lib:"mtm"};
-    if(typeof G!=="undefined"&&G&&G.player){p.season=G.season||1;p.week=G.week;p.weeks_played=typeof gameWeek==="function"?gameWeek(G):null;p.slot=UI&&UI.slot;p.mode=G.casual?"quick":G.trial?"trial":"story";if(G.casual)p.girl=G.casual.pick;p.dust=G.dust||0; /* v1.91.435: star dust balance on every event */}
+    if(typeof G!=="undefined"&&G&&G.player){p.season=G.season||1;p.week=G.week;p.weeks_played=typeof gameWeek==="function"?gameWeek(G):null;p.slot=UI&&UI.slot;p.mode=G.casual?"quick":G.trial?"trial":"story";if(G.casual)p.girl=G.casual.pick;p.dust=G.dust||0; /* v1.91.435: star dust balance on every event */
+      if(G.region){const R=G.region;p.rg_belts=Object.values(R.belts||{}).reduce((x,b)=>x+Object.keys(b||{}).length,0);p.rg_cups=(R.cups||[]).length;p.rg_joined=Object.keys(R.joined||{}).length;} /* v1.91.550 */}
     return p;};
   const send=(beacon)=>{if(!q.length)return;const body=JSON.stringify({api_key:STATS_KEY,batch:q});q=[];
     try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon(STATS_HOST+"/batch/",new Blob([body],{type:"text/plain"}));return;}
@@ -25,6 +26,9 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   const track=(event,props)=>{if(!on())return;try{q.push({event,properties:Object.assign(base(),props||{}),timestamp:new Date().toISOString()});
       if(q.length>=20)send();else{clearTimeout(timer);timer=setTimeout(()=>send(),8000);}}catch(e){}};
   window.MTM_STATS={track,flush:()=>send(true),id:()=>aid};
+  /* v1.91.550 (Man, 25 Dec): everyone the manager can grow close to — the five, Baiyok and Pailin, and the four regional champions once their chapter is open */
+  const FIVE=["kati","mali","rin","ploy","fah"],GIRLS=[...FIVE,"prod_B","pailin"],CHAMPS=["baibua","tabtim","alicia","chaba"];
+  const girlIds=()=>typeof G!=="undefined"&&G&&G.region?GIRLS.concat(CHAMPS.filter(id=>G.F&&G.F[id])):GIRLS;
   /* session start + pageview */
   /* v1.91.356 (Man: which channel brings players) — ?ref=tiktok|fb|discord|card|itch… on the link; the first one a player arrives with is kept */
   const ref=(()=>{try{const u=new URL(location.href),r=(u.searchParams.get("ref")||u.searchParams.get("src")||u.searchParams.get("utm_source")||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,24);
@@ -39,7 +43,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
     track("session_start",{new_player:first,saves,ref:ref||autoRef,first_ref:ref0,referrer:refHost});},1500);
   /* session end */
   /* v1.91.320 (Man, 4 Dec: "where do people stop playing?"): where the player was when the session ended */
-  const where=()=>{try{if(typeof UI==="undefined")return {};const g=typeof G!=="undefined"&&G&&G.player;return {stage:!g?(UI.creator?"creator":"title"):UI.scene?"scene":UI.fight?"fight":UI.modal?"modal":"camp",tab:g?UI.tab:null,modal:UI.modal&&UI.modal.type||null,scene_id:UI.scene&&(UI.scene.sid||UI.scene.id)||null,scene_step:UI.scene&&UI.scene.steps?UI.scene.i+"/"+UI.scene.steps.length:null,creator_tab:UI.creator?(UI.creator.tab||UI.creator.qtab||"quick"):null,mins_in:Math.round((Date.now()-t0)/600)/100,prologue_done:!!(g&&G.flags&&G.flags.stPro),clicks:clicks};}catch(e){return {};}};
+  const where=()=>{try{if(typeof UI==="undefined")return {};const g=typeof G!=="undefined"&&G&&G.player;return {rg_trip:g&&G.region&&G.region.trip?G.region.trip.dest:null,rg_final:g&&G.region&&G.region.final?(G.region.final.won?"won":"open"):null,stage:!g?(UI.creator?"creator":"title"):UI.scene?"scene":UI.fight?"fight":UI.modal?"modal":"camp",tab:g?UI.tab:null,modal:UI.modal&&UI.modal.type||null,scene_id:UI.scene&&(UI.scene.sid||UI.scene.id)||null,scene_step:UI.scene&&UI.scene.steps?UI.scene.i+"/"+UI.scene.steps.length:null,creator_tab:UI.creator?(UI.creator.tab||UI.creator.qtab||"quick"):null,mins_in:Math.round((Date.now()-t0)/600)/100,prologue_done:!!(g&&G.flags&&G.flags.stPro),clicks:clicks};}catch(e){return {};}};
   const end=()=>{if(!on())return;track("session_end",Object.assign({minutes:Math.round((Date.now()-t0)/600)/100,weeks_this_session:wk0===null||typeof G==="undefined"||!G?0:Math.max(0,gameWeek(G)-wk0)},where()));send(true);};
   addEventListener("pagehide",end);let hid=0;document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(on()&&hid++<4)track("app_hidden",where());send(true);}});
   /* v1.91.434: phones and in-app browsers often close without pagehide, so session_end goes missing — app_hidden (max 4 per session) carries the same "where were they" fields */
@@ -67,13 +71,14 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   wrapAct("gopen",d=>track("feature",{name:"box_"+(d&&d.v||"n")}));
   if(typeof redeemCode==="function"){const orc=redeemCode;window.redeemCode=redeemCode=function(c){const r=orc.apply(this,arguments);try{const u=String(c||"").trim().toUpperCase();track("code",{kind:/^XBEST/.test(u)?"XBEST":/^XCAMP/.test(u)?"XCAMP":/^KRU/.test(u)?"KRU":/^[A-Z0-9]{4,16}$/.test(u)?u:"other"});}catch(e){}return r;};}
   /* v1.91.365 (Man, 8 Dec: "what else can PostHog catch?"): Kru Daeng's tutorial — each step the first time it shows and when it's done (once per save) */
-  if(typeof gtMark==="function"){const om=gtMark;window.gtMark=gtMark=function(k){const had=typeof G!=="undefined"&&G&&G.gtF&&G.gtF[k];const r=om.apply(this,arguments);try{if(!had&&G&&G.gt)track("tutorial_done",{step:k,week:G.week});}catch(e){}return r;};}
-  if(typeof gtStep==="function"){const os=gtStep;window.gtStep=gtStep=function(){const r=os.apply(this,arguments);try{if(r&&r.k&&typeof G!=="undefined"&&G&&G.gt){G.flags=G.flags||{};const S=G.flags.stGt=G.flags.stGt||{};if(!S[r.k]){S[r.k]=1;track("tutorial_shown",{step:r.k,week:G.week});}}}catch(e){}return r;};}
+  const RGL=/^(rg|rs|re|rn|rk|br|fc)_/; /* v1.91.550: Kru Daeng's regional lessons */
+  if(typeof gtMark==="function"){const om=gtMark;window.gtMark=gtMark=function(k){const had=typeof G!=="undefined"&&G&&G.gtF&&G.gtF[k];const r=om.apply(this,arguments);try{if(!had&&G&&(G.gt||RGL.test(k)))track(RGL.test(k)?"region_lesson":"tutorial_done",{step:k,at:"done",week:G.week});}catch(e){}return r;};}
+  if(typeof gtStep==="function"){const os=gtStep;window.gtStep=gtStep=function(){const r=os.apply(this,arguments);try{if(r&&r.k&&typeof G!=="undefined"&&G&&(G.gt||RGL.test(r.k))){G.flags=G.flags||{};const S=G.flags.stGt=G.flags.stGt||{};if(!S[r.k]){S[r.k]=1;track(RGL.test(r.k)?"region_lesson":"tutorial_shown",{step:r.k,at:"shown",week:G.week});}}}catch(e){}return r;};}
   wrapAct("setopt",d=>{if(d&&d.k&&typeof SETTINGS!=="undefined")track("setting",{key:d.k,on:!!SETTINGS[d.k]});});
   /* weekly progress + story scenes (diff of G.seen) */
   if(typeof endWeek==="function"){const ow=endWeek;window.endWeek=endWeek=function(){if(typeof G!=="undefined"&&G){if(wk0===null)wk0=gameWeek(G);if(lastSeen===null)lastSeen=Object.keys(G.seen||{}).length;}const r=ow.apply(this,arguments);
     try{setTimeout(()=>{if(typeof G==="undefined"||!G)return;const w=gameWeek(G);
-      const hl={};try{if(typeof heartLv==="function")for(const id of ["kati","mali","rin","ploy","fah"]){const f=G.F[id];if(f&&f.camp==="player"&&f.met)hl["heart_"+id]=heartLv(f).lv;}}catch(e){}track("week_end",{...hl,loss_streak:(G.flags&&G.flags.stLs)||0,cash:Math.round(G.cash||0),fighters:typeof roster==="function"?roster(G).length:null,merit:typeof GHX!=="undefined"&&GHX.ghSt?GHX.ghSt(G).merit:null,pets:(G.pets||[]).length});
+      const hl={};try{if(typeof heartLv==="function")for(const id of girlIds()){const f=G.F[id];if(f&&f.met&&(f.camp==="player"||!FIVE.includes(id)))hl["heart_"+id]=heartLv(f).lv;}}catch(e){}track("week_end",{...hl,loss_streak:(G.flags&&G.flags.stLs)||0,cash:Math.round(G.cash||0),rep:+(G.rep||0).toFixed(1),beauty:G.camp?G.camp.beauty||0:null,camp_lv:typeof campLevel==="function"?campLevel(G):null,fighters:typeof roster==="function"?roster(G).length:null,merit:typeof GHX!=="undefined"&&GHX.ghSt?GHX.ghSt(G).merit:null,pets:(G.pets||[]).length});
       const ks=Object.keys(G.seen||{});if(lastSeen!==null&&ks.length>lastSeen)ks.slice(lastSeen).slice(0,12).forEach(id=>track("story_scene",{id}));lastSeen=ks.length;
       if(G.ended&&!G.__endSent){G.__endSent=1;track("game_over",{reason:String(G.ended).slice(0,40),weeks:w});}
       if(w%26===0)track("milestone",{weeks:w});},0);}catch(e){}return r;};}
@@ -130,28 +135,47 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
     track("xmas_finale",{first:!seen,total:L?L.pts||0:null,givers:typeof xmasWalkers==="function"&&G?xmasWalkers(G).length:null,fun_new:!!(L&&L.fun)&&!fun0,has_fun:!!(L&&L.fun),outfits:n});}});
   wrapFn("xfunLetterHTML",{after:()=>{const L=xL();if(!G||!G.flags||G.flags.xfunLetterT)return;G.flags.xfunLetterT=1;track("xmas_fun_letter",{full:!!L&&(L.pts||0)>=(typeof XP_MAX!=="undefined"?XP_MAX:1e9),has_fun:!!(L&&L.fun),started:!!L});}});
   /* v1.91.435 (Man, 10 Dec: "track all of it") — story choices, hearts, money, fight detail, training, cards, side features, progress, performance */
-  const GIRLS=["kati","mali","rin","ploy","fah","prod_B","pailin"];let ctx=null;
+  let ctx=null;
+  window.MTM_STATS.ctx=v=>{ctx=v;}; /* v1.91.550: rgd_stats.js says which trip, story or outing a choice belongs to */
   /* 1. story choices: which option, in which scene (and whose date / gift / visit it was) */
   wrapFn("sceneChoose",{before:k=>{const S=UI.scene,c=S&&S.cur&&S.cur.choice;return c?{sid:S.sid||null,i:S.i,n:c.length,t:c[k]&&String(c[k].t||"").slice(0,48)}:null;},
     after:(r,pre,a)=>{if(pre)track("story_choice",{scene:pre.sid,ctx,step:pre.i,pick:+a[0],of:pre.n,text:pre.t});}});
   for(const n of ["dateScene","hospScene"])wrapFn(n,{before:(g,id,v)=>{ctx=n.replace("Scene","")+":"+id;},after:()=>{}});
   if(typeof giftScene==="function")wrapFn("giftScene",{before:id=>{ctx="gift:"+id;},after:()=>{}});
   wrapAct("tab",()=>{ctx=null;});
+  /* v1.91.550: outings with Baiyok and Pailin go through their own button and were never counted (the champions' are in rgd_stats.js) */
+  wrapFn("xlHang",{before:()=>!!(G&&G.freeUsed),after:(r,used,a)=>{if(used||!G.freeUsed)return;const f=G.F[a[0]];ctx="hang:"+a[0];track("date",{girl:a[0],activity:"hang",heart:f?heartLv(f).lv:null,n:f?f.xlDate||1:1,lover:relState(G,a[0])==="lover"});}});
+  wrapFn("decorSetCheck",{before:g=>g?+(g.rep||0).toFixed(1):0,after:(got,was)=>{if(got&&got.length)track("decor_set",{sets:got.join(","),n:got.length,total:Object.keys(G.decorSets||{}).length,rep_before:was,rep_after:+(G.rep||0).toFixed(1)});}}); /* v1.91.550 */
+  /* the regional chapter: the invitation, how long its file takes to arrive, and every bout in it */
+  wrapFn("regionStart",{before:g=>!!g.region,after:(r,had,a)=>{const g=a[0];if(had||!g.region)return;const R=roster(g),lv=f=>typeof lvOf==="function"?lvOf(f):f.lvl||0,top=R.slice().sort((x,y)=>lv(y)-lv(x))[0];
+    track("region_open",{fighters:R.length,best:top?top.id:null,best_lv:top?lv(top):null,best_ovr:top?Math.round(ovr(top.a)*10)/10:null,rep:+(g.rep||0).toFixed(1),camp_lv:campLevel(g),cash:Math.round(g.cash||0),titles:(g.honors||[]).filter(h=>h.kind==="province").length});}});
+  if(typeof regionLoad==="function"){const o=regionLoad;let n=0;window.regionLoad=regionLoad=function(){const had=typeof REGION!=="undefined",t=performance.now(),p=o.apply(this,arguments);
+    if(!had&&n<4){n++;p.then(()=>{if(n>0){n=99;track("region_load",{ok:true,ms:Math.round(performance.now()-t)});}},e=>track("region_load",{ok:false,ms:Math.round(performance.now()-t),msg:String(e&&e.message||e).slice(0,80)}));}return p;};}
+  wrapFn("regionAfterFight",{before:(g,b)=>{const x=b&&b.region||{},R=g&&g.region;if(!R)return null;const k=x.nlfinal?"final":x.nlleg?"legend":x.series?"champ":x.local?"local":x.side?(/^rgef/.test(b.id)?"story_final":/^rge\d/.test(b.id)?"story":"way"):"belt",c=x.series&&R.champ&&R.champ[x.r]||{};
+      let n=null;if(k==="belt"&&x.dest){g.flags=g.flags||{};const S=g.flags.stRg=g.flags.stRg||{t:0};S.a=S.a||{};n=S.a[x.dest]=(S.a[x.dest]||0)+1;}return {k,n,w:c.w||0,l:c.l||0,trip:R.trip?R.trip.car:null};},
+    after:(r,p,a)=>{if(!p)return;const [g,b,ret,F]=a,x=b.region||{},me=g.F[b.a]||{},op=g.F[b.b]||{},lv=f=>{try{return typeof lvOf==="function"?lvOf(f):f.lvl;}catch(e){return f.lvl||null;}},ov=f=>{try{return Math.round(ovr(f.a)*10)/10;}catch(e){return null;}},rs=F&&F.result||{};
+      track("region_fight",{kind:p.k,region:x.r||null,province:x.dest||null,result:ret&&ret.res==="W"?"win":ret&&ret.res==="L"?"lose":"draw",how:String(rs.type||"points").slice(0,30),round:rs.round||(F&&F.round)||null,try_n:p.n,bout_n:x.series||x.lr||null,series_w:x.series?p.w:null,series_l:x.series?p.l:null,member:x.nlfinal||x.nlleg||null,
+        fighter:b.a,fighter_lv:lv(me),fighter_ovr:ov(me),fatigue:Math.round(me.fatigue||0),opp:String(b.b||"").slice(0,24),opp_lv:lv(op),opp_ovr:ov(op),weeks_in:gameWeek(g)-(g.region.startAbs||0)});}});
   /* 2. relationships: dates, gifts and every heart level gained */
   wrapAct("date",d=>{const f=G.F[d.id];track("date",{girl:d.id,activity:d.v,heart:f&&typeof heartLv==="function"?heartLv(f).lv:null});});
   wrapFn("giveGift",{before:(g,id,it)=>({tier:typeof giftTier==="function"?giftTier(id,it):null,bond:g.F[id]?g.F[id].bond||0:0}),
     after:(r,pre,a)=>{if(!r)return;const f=a[0].F[a[1]];track("gift",{girl:a[1],gift:a[2],reaction:pre&&pre.tier,bond_gain:f&&pre?Math.round((f.bond||0)-pre.bond):null,times_given:f&&f.giftC?f.giftC[a[2]]:null});}});
   setInterval(()=>{try{if(typeof G==="undefined"||!G||!G.player||typeof heartLv!=="function")return;G.flags=G.flags||{};const H=G.flags.stH=G.flags.stH||{};
-    for(const id of GIRLS){const f=G.F&&G.F[id];if(!f||!f.met)continue;const lv=heartLv(f).lv;if(H[id]==null){H[id]=lv;continue;}if(lv>H[id])track("heart_up",{girl:id,lv,from:H[id],weeks:gameWeek(G)});H[id]=lv;}}catch(e){}},3000);
+    const RS=G.flags.stR=G.flags.stR||{};
+    for(const id of girlIds()){const f=G.F&&G.F[id];if(!f||!f.met)continue;const lv=heartLv(f).lv;
+      /* v1.91.550: who becomes a lover, a promise, an ex or a sworn friend, and from what */
+      const st=(typeof relState==="function"&&relState(G,id))||(typeof platonic==="function"&&platonic(G,id)?"friend":"none");if(RS[id]!=null&&RS[id]!==st)track("relation",{girl:id,from:RS[id],to:st,heart:lv,lovers:girlIds().filter(k=>relState(G,k)==="lover").length,harem:!!G.harem,weeks:gameWeek(G)});RS[id]=st;
+      if(H[id]==null){H[id]=lv;continue;}if(lv>H[id])track("heart_up",{girl:id,lv,from:H[id],weeks:gameWeek(G)});H[id]=lv;}}catch(e){}},3000);
   /* 3. money: what each tap cost or paid (cash and star dust), and each week's net */
   let wkCash=null;
   if(typeof endWeek==="function"){const ow3=endWeek;window.endWeek=endWeek=function(){const c0=typeof G!=="undefined"&&G?G.cash||0:0,w0=typeof G!=="undefined"&&G?gameWeek(G):null;const r=ow3.apply(this,arguments);
     try{setTimeout(()=>{if(!G||gameWeek(G)===w0)return;const c1=G.cash||0;track("week_money",{start:Math.round(c0),end:Math.round(c1),net:Math.round(c1-c0),loan:G.loan||0,broke:c1<0});},0);}catch(e){}return r;};}
   const SKIP=new Set(["vnext","vchoose","tap","tapstart","fspeed","tab","gskip","skip","cfxskip","settings","setopt","ptab","ctab","sttab","cqtab","trsel","msel","sksel","sksel x","mgre","rsort"]);
-  setTimeout(()=>{if(typeof ACT==="undefined")return;for(const k of Object.keys(ACT)){if(SKIP.has(k)||typeof ACT[k]!=="function")continue;const o=ACT[k];
+  const monied=new Set(),moneyWrap=()=>{if(typeof ACT==="undefined")return;for(const k of Object.keys(ACT)){if(SKIP.has(k)||monied.has(k)||typeof ACT[k]!=="function")continue;monied.add(k);const o=ACT[k];
     ACT[k]=function(d){const g=typeof G!=="undefined"&&G&&G.player?G:null,c0=g?g.cash||0:0,u0=g?g.dust||0:0;const r=o.apply(this,arguments);
       try{if(UI.fight&&UI.fight.stage==="playing"&&UI.fight.__acts!=null)UI.fight.__acts[k]=(UI.fight.__acts[k]||0)+1;
-        if(g&&g===G){const dc=Math.round((G.cash||0)-c0),dd=(G.dust||0)-u0;if(dc||dd)track("money",{act:k,id:d&&(d.id||d.v)||null,cash_delta:dc,dust_delta:dd,cash:Math.round(G.cash||0)});}}catch(e){}return r;};}},50);
+        if(g&&g===G){const dc=Math.round((G.cash||0)-c0),dd=(G.dust||0)-u0;if(dc||dd)track("money",{act:k,id:d&&(d.id||d.v)||null,cash_delta:dc,dust_delta:dd,cash:Math.round(G.cash||0)});}}catch(e){}return r;};}};
+  window.MTM_STATS.money=moneyWrap;setTimeout(moneyWrap,50);
   /* 4. fights in detail: how it ended, round, plan and tactics, special moves, cheering, corner care, speed, frame rate */
   let fps=null,raf=0;const fpsLoop=t=>{if(!fps)return;fps.n++;if(fps.last&&t-fps.last>200)fps.long++;fps.last=t;raf=requestAnimationFrame(fpsLoop);};
   if(typeof fightStart==="function"){const ob2=fightStart;window.fightStart=fightStart=function(){const r=ob2.apply(this,arguments);try{const U=UI.fight;if(U){U.__acts={};U.__sp={A:0,B:0};}fps={n:0,long:0,t0:performance.now(),last:0};cancelAnimationFrame(raf);raf=requestAnimationFrame(fpsLoop);}catch(e){}return r;};}
@@ -171,7 +195,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   if(typeof endWeek==="function"){const ow4=endWeek;let snapW=null;window.endWeek=endWeek=function(){const r=ow4.apply(this,arguments);try{setTimeout(()=>{if(!G||!G.player)return;const w=gameWeek(G);if(w%4||w===snapW)return;snapW=w;
       const R=typeof roster==="function"?roster(G):[],sc={};for(const f of R)for(const c of (f.scards||[]))sc[c]=(sc[c]||0)+1;const rg=G.region||{};
       track("snapshot",{weeks:w,cards_owned:nCards(),train_cards:Object.keys(sc).join(",").slice(0,200),train_cards_used:Object.values(sc).reduce((a,b)=>a+b,0),
-        decor_unlocked:G.decorUnlocks?Object.keys(G.decorUnlocks).length:0,decor_spent:G.decorSpent||0,pets:(G.pets||[]).length,camp_lv:typeof campLevel==="function"?campLevel(G):null,
+        decor_unlocked:G.decorUnlocks?Object.keys(G.decorUnlocks).length:0,decor_spent:G.decorSpent||0,decor_own:G.decorUnlocks?Object.values(G.decorUnlocks).reduce((n,x)=>n+(x||[]).length,0):0,decor_sets:Object.keys(G.decorSets||{}).length,pets:(G.pets||[]).length,camp_lv:typeof campLevel==="function"?campLevel(G):null,
         staff:G.staff?Object.keys(G.staff).length:null,region_joined:rg.joined?Object.keys(rg.joined).length:0,region_champ:!!rg.champ,region_final:!!rg.final,region_ep:rg.ep||null,
         quick_girl:G.casual?G.casual.pick:null,quick_fail:G.casual?G.casual.fail||0:null,ghost_on:!!(G.gh&&G.gh.on),shrine:!!(G.gh&&G.gh.shrine)});
         /* v1.91.525: how each of our fighters is being built — stats, style, trait and skills, once every 4 game weeks */

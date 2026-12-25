@@ -24,6 +24,7 @@ const T=+(process.env.T||22.6),SEED=+(process.env.SEED||31),OUT=process.env.OUT|
    if(UI.fight){if(UI.fight.stage==='pre'){try{ACT.fquick();}catch(e){}return 'fight';}click('[data-act=fdone]');return 'fightdone';}
    if(click('[data-act=montageDone]'))return 'montage';
    if(UI.modal){const t=UI.modal.type;
+     if(t==='pop'&&document.querySelector('.modal [data-act=popch]:not([disabled])')){const B=[...document.querySelectorAll('.modal [data-act=popch]:not([disabled])')];B[B.length-1].click();return 'popch';}if(t==='pop'){const k=document.querySelector('.modal [data-act=popok]');if(k){k.click();return 'popok';}} /* a random event asks for an answer */
      if(t==='rgfline'){const F=R.final,C=F.cur||{},k=NL_ORDER.find(x=>!C[x]);if(!k){if(click('[data-act=rgfend]'))return 'rgfend';ACT.rgfend();return 'rgfend2';}
        const used=REGION.finalUses?(id=>REGION.finalUses(F,id)):()=>0;const cap=REGION.finalCap(G);const pool=roster(G).filter(f=>!isAway(G,f.id)&&used(f.id)<cap).sort((a,b)=>ovr(b)-ovr(a));
        if(!pool.length){ACT.rgfforfeit();return 'forfeit';}const pick=k==='ladda'&&pool.find(f=>f.id==='fah')?pool.find(f=>f.id==='fah'):pool[0];ACT.rgfslot({v:k});ACT.rgfset({v:k+'|'+pick.id});return 'fset '+k+'='+pick.id+' live='+F.live+' cur='+JSON.stringify(F.cur)+' line='+JSON.stringify(F.line)+' uses='+pool.map(f=>f.id+':'+used(f.id)).join(',')+' cap='+cap;}

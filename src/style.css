@@ -6001,3 +6001,33 @@ p.center{display:block;text-align:center}
 @media (orientation:landscape) and (max-height:500px) and (min-width:560px){.fight.inring .fsr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6px}.fight .fsr .btn.btn.btn.autob{min-width:0;padding:0 4px}
 .fight.incorner .corner .cfoot .btn.btn.btn.autob{flex:0 0 62px;min-width:0;padding:0 4px}.fight.incorner .corner .cfoot .autob .pxi{display:none}.fight.incorner .corner .cfoot:has(.autob) .btn[data-act="cgo"]{padding-left:4px;padding-right:4px;font-size:14px;white-space:nowrap}}
 @media (orientation:landscape) and (max-height:500px) and (max-width:720px){.fight.incorner .corner .cfoot:has(.autob) .btn[data-act="cgo"]{font-size:12px;letter-spacing:-.02em}}
+
+/* ===== v1.91.550 (Man): camp level · reputation · year theme = one thin, quiet line under the camp picture; the details are one tap away ===== */
+.homegrid.homegrid>.camp-wrap>.hlvrow{border-bottom:1px solid var(--line)}
+.homegrid .hlvrow .hlv,.homegrid .hlvrow .hrep,.homegrid .hlvrow .ytchip{position:relative;min-height:28px;padding:3px 10px;flex:1 1 auto;justify-content:center;max-width:none;border-left:0}
+.homegrid .hlvrow .hrep{margin:0;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;display:flex;align-items:center;min-width:0}
+.homegrid .hlvrow .hrep::before,.homegrid .hlvrow .hlv::before,.homegrid .hlvrow .ytchip::before{content:"";position:absolute;inset:-8px 0 -6px} /* thin to look at, still easy to tap */
+.homegrid .hlvrow .hrep .hlv-t{display:flex;align-items:baseline;gap:8px;min-width:0}
+.homegrid.homegrid .hlvrow .hlv small,.homegrid.homegrid .hlvrow .hrep small,.homegrid.homegrid .hlvrow .hrep b,.homegrid.homegrid .hlvrow .hlv b,.homegrid.homegrid .hlvrow .ytchip b{font-size:13px;line-height:1.3;font-weight:500;color:var(--muted);opacity:1;white-space:nowrap}
+.homegrid .hlvrow .hrep small i{font-style:normal;font-weight:600;color:var(--fg);margin-left:2px}
+.homegrid .hlvrow .chev,.homegrid .hlvrow .ytchip i,.homegrid .hlvrow .ytchip span{display:none}
+@media (max-width:599px){.homegrid .hlvrow .hlv .hlv-t b,.homegrid .hlvrow .hrep .hlv-t b{display:none}}
+.dcset{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;margin:0 0 6px;font-size:13px;line-height:1.35}
+.dcset b{font-weight:600}.dcset small{font-size:13px;color:var(--muted)}
+.dcset .dcpips{display:flex;gap:3px;flex:none}.dcset .dcpips i{width:9px;height:9px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--muted)}.dcset .dcpips i.on{background:var(--gold);box-shadow:none}
+.dcset.full small{color:var(--gold)}
+.decorpane .dtop{position:sticky;top:0;z-index:4;margin:0 -4px 6px;padding:2px 4px 6px;background:var(--surface)}
+.decorpane .dprev{margin:0 auto 6px}.decorpane .dchips{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:0}
+.decorpane .dchip.dchip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;padding:3px 1px;text-align:center}
+.decorpane .dchip.dchip .dic{font-size:16px;line-height:1}.decorpane .dchip.dchip small,.decorpane .dchip.dchip i{display:none}.decorpane .dchip.dchip b{font-size:13px;line-height:1.15;max-width:100%}
+:lang(ja) .decorpane .dchip.dchip b{font-size:11px;letter-spacing:-.05em}
+.decorpane .dtiles{gap:5px}.decorpane .dtile{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:0 6px;min-height:46px;padding:4px 8px}
+.decorpane .dtile b{grid-area:1/1/2/3;font-size:14px;line-height:1.25;padding-right:12px}.decorpane .dtile:has(.dcol.yc) b{padding-right:46px}
+.decorpane .dtile .dstars{grid-area:2/1;font-size:10px;letter-spacing:0;line-height:17px}.decorpane .dtile small{grid-area:2/2;line-height:1.25}
+.decorpane .ctbox{margin:8px 0;padding:6px 10px}
+@media (min-width:760px){.decorpane .dwrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}.decorpane .dtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.decorpane .dtop{margin:0}}
+@media (min-width:760px) and (max-height:520px){.decorpane .dwrap{grid-template-columns:260px minmax(0,1fr)}.decorpane .dprev{width:225px}.decorpane .dchips{grid-template-columns:repeat(6,minmax(0,1fr))}.decorpane .dchip.dchip{min-height:40px}.decorpane .dchip.dchip b{font-size:11px}}
+@media (max-width:759px) and (max-height:700px){.decorpane .dprev{width:80%}}
+@media (max-width:759px){.decorpane .dtop::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:14px;background:var(--surface)}.decorpane .dchip.dchip b{font-size:12px;letter-spacing:-.02em}}
+@media (min-width:760px) and (max-height:520px){.decorpane .dprev{width:190px;margin-bottom:4px}.decorpane .dtop{padding:0 4px}.decorpane .dchip.dchip b{letter-spacing:-.04em}}
+@media (max-width:380px),(max-height:520px){:lang(zh) .decorpane .dchip.dchip b{font-size:11px;letter-spacing:-.08em;white-space:normal;line-height:1.05}}
