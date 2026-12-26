@@ -33,9 +33,10 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     return {k:"w1_end",mode:"tap",sel:[".endweek"],t:typeof fightsNow==="function"&&fightsNow()?"Tap <b>Fight!</b> Let's go!":"Tap <b>End week</b>"};}
   /* v1.91.526: week 2 — now that she has fought, set her training (short: Train tab → programme → confirm) */
   if(G.week===2&&!gtDone("t2")){const k=G.F.kati;
-    if(!k||k.camp!=="player"||trLocked(k)){gtMark("t2");}
+    if(!k||k.camp!=="player"||k.injury||trLocked(k)){gtMark("t2");} /* v1.91.560: knocked out and hurt on the first night — nothing to train, the lesson moves on instead of pointing at a button that is not there */
+    
     else{if(UI.modal&&UI.modal.type==="drill")return {k:"t2_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Tap <b>Punch!</b> when the needle is in the <b>gold zone</b>":"Tap <b>Next</b>"};
-      if(UI.modal&&UI.modal.type==="tpick")return {k:"t2_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"Tap <b>Confirm</b>"};
+      if(UI.modal&&UI.modal.type==="tpick")return UI.flSel?{k:"t2_tpok",mode:"tap",sel:['.modal [data-act="flgo"][data-v="normal"]','.modal [data-act="flgo"]'],t:"Start with <b>Normal</b>"}:{k:"t2_pick",mode:"tap",sel:['.modal .fltile.rec:not([disabled])','.modal .fltile[data-v="kick"]'],t:"Tap what you want to get better at"};
       if(UI.modal)return null;
       if(UI.tab!=="train")return {k:"t2_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"Want to win the next fight? <b>Train</b> her up"};
       return {k:"t2_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"Tap the <b>training plan</b>"};}}
@@ -175,9 +176,8 @@ function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done"
 function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week!==2||!gtDone("w2")||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
   const M=UI.modal,f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x)),tab=k=>`.tabs [data-act="tab"][data-v="${k}"]`;
   if(M&&M.type==="drill")return {k:"l_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Tap <b>Punch!</b> when the needle is in the <b>gold zone</b>":"Training done. Press <b>OK</b>."};
-  if(M&&M.type==="tpick"&&f){if(f.plan.preset!=="kick"&&!gtDone("l_kick")&&document.querySelector('.modal [data-act="preset"][data-v="kick"]:not([disabled])'))
-      return {k:"l_kick",mode:"tap",sel:['.modal [data-act="preset"][data-v="kick"]'],t:"Tap what you want to improve. Try <b>Kick</b>"};
-    return {k:"l_ok",mode:"tap",sel:['[data-act="tpickok"]'],t:"Tap <b>Confirm</b>"};}
+  if(M&&M.type==="tpick"&&f){if(!UI.flSel)return {k:"l_kick",mode:"tap",sel:['.modal .fltile[data-v="kick"]:not([disabled])','.modal .fltile'],t:"Tap what you want to improve. Try <b>Kick</b>"};
+    return {k:"l_ok",mode:"tap",sel:['.modal [data-act="flgo"][data-v="normal"]','.modal [data-act="flgo"]'],t:"Pick how hard. Start with <b>Normal</b>"};}
   if(M)return null;
   if(f){if(UI.tab!=="train")return {k:"l_train",mode:"tap",sel:[tab("train")],t:"Next, <b>training</b>. Every week"};
     return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"Tap the <b>training plan</b>"};}

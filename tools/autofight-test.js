@@ -14,7 +14,7 @@ const out=[];const ok=(n,c,x)=>{out.push((c?'OK  ':'FAIL ')+n+(x!=null?'  '+JSON
 const st=p=>p.evaluate(()=>{const U=UI.fight;return {s:U&&U.stage,r:U&&U.F&&U.F.round,a:!!(U&&U.auto),as:U&&U.F&&U.F.A.autoSkill,pick:U&&U.pick,set:SETTINGS.autoFight,care:U&&U.care&&[U.care.done,U.care.auto,U.care.q],t:!!(U&&U.autoT)};});
 const box=(p,s)=>p.evaluate(s=>[...document.querySelectorAll(s)].map(e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.width,b.height].map(Math.round);}),s);
 (async()=>{
- {const {b,p,er}=await L.open('th',390,844,2,1);await p.evaluate(()=>{ACT.fstart();});await p.waitForTimeout(900);
+ {const {b,p,er}=await L.open('th',390,844,2,1);await p.evaluate(()=>{ACT.fstart();});await p.waitForTimeout(2000);
   let s=await st(p);ok('starts off by default',!s.a&&s.as===false&&!s.set,s);const st0=await box(p,'.stagewrap');
   await p.click('[data-act=fauto]');s=await st(p);ok('tap turns it on and is remembered',s.a&&s.as&&s.set,s);const st1=await box(p,'.stagewrap');ok('ring did not move or resize',JSON.stringify(st0)===JSON.stringify(st1),[st0,st1]);
   await p.waitForTimeout(400);

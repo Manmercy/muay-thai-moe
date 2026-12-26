@@ -9587,7 +9587,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.560";
+const VERSION="1.91.561";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10223,6 +10223,13 @@ function rinBrief(){const r=G.F.rin;if(!r||r.camp!=="player"||G.week%3!==0)retur
   if(nb){const op=G.F[nb.b];t=`${G.F[nb.a].name}'s opponent in week ${nb.week} favors ${{punch:"Punch",kick:"Kick",knee:"Knee",elbow:"Elbow"}[oppTop(op)]} ${scouted(op.id)?`Training "${PRESETS[counterPreset(op)].name}" counters it`:"I've scouted the tape for free. Check the fight plan"}`;}
   else{const w=R.map(f=>[f,RADAR_AX.map(([n,fn])=>[n,fn(f.a)]).sort((a,b)=>a[1]-b[1])[0]]).sort((a,b)=>a[1][1]-b[1][1])[0];t=`The weakest spot in the team right now is ${w[1][0]} of ${w[0].name}. Fix it and the win rate should rise a lot`;}
   return `<div class="px rinnote"><img src="${faceSrc("rin","happy")}" alt=""><span><b>Rin's report</b>${t}</span></div>`;}
+/* v1.91.560 (Man: "the button down there need not shout red all the time: grey and narrow until everything is done, it can still be pressed but gives a little warning, and it says the next step;
+   once every step is done it turns into the big one that blinks — ready, let's go"). Left: the next step, and a tap goes there. Right: end the week anyway. */
+const TODO_STEP={"Some training programs aren't confirmed yet":"Set training","No camp activity chosen yet":"pick camp activity","No fights scheduled yet":"book a fight"};
+function endBtnHTML(){const T=weekTodo(),n=fightsNow(),qq=typeof qqDue==="function"&&qqDue(G);
+  if(G.casual)return `<button class="btn primary endweek ${T.length?"":"ready"}${n?" ew-fight":""}" data-act="endweek"${T.length?` title="Left: ${esc(todoShort())}"`:""}>${qq?"To the qualifier ▸":n?`${EW_GLOVE} Fight!${n>1?` (${n} fights)`:""} ▸${T.length?` <small>(left: ${todoBtn()})</small>`:""}`:T.length?`End week ▸ <small>(Left: ${todoBtn()})</small>`:"Ready · End week ▸"}</button>`;
+  if(!T.length)return `<button class="btn primary endweek ready${n?" ew-fight":""}" data-act="endweek">${n?`${EW_GLOVE} Ready! Fight ${n>1?` (${n} fights)`:""} ▸`:"Ready! End week ▸"}</button>`;
+  const g=TODO_GO[T[0]];return `<button class="ewnext" data-act="ewgo" data-v="${g?g[0]:"train"}"><small>Next</small><b>${TODO_STEP[T[0]]||T[0]}</b><i aria-hidden="true">▸</i></button><button class="btn endweek wait" data-act="endweek" title="Left: ${esc(todoShort())}">${n?"Fight!":"End week"}</button>`;}
 function hubHTML(){
   const dots={fights:(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")),people:(typeof canChat==="function"&&CANON_IDS.some(id=>canChat(G.F[id])))||!!(G.newLook&&Object.keys(G.newLook).some(id=>G.F[id])),home:G.casual?roster(G).some(f=>!f.injury&&!trLocked(f)):!G.campUsed,train:roster(G).some(f=>!f.injury&&!trLocked(f)),camp:typeof saMapNew==="function"&&saMapNew(G)};
   /* v1.91.322 (Man: a new camp lit up every tab at once) — in the first two weeks only the next thing to do gets a dot */
@@ -10234,8 +10241,8 @@ function hubHTML(){
     <div class="brand">MUAY THAI <b>MOE</b></div>
     <div class="wk"><strong class="num">Week ${Math.min(G.week,52)}<small> / ${typeof seasonWord==="function"?seasonWord():"Year"} ${G.season||1}</small></strong><span>${stageLabel()}</span></div>
     <div class="stats"><button class="stat cashbtn" data-act="cashflow"><span>Cash ▸</span><b class="num ${G.cash<0||weeksLeft()<=4?"neg":""}">${fmt(G.cash)}${weeksLeft()<=6?`<i class="cashwarn" title="Money runs out in about ${weeksLeft()} weeks">⚠</i>`:""}</b></button>${G.casual?`<button class="stat repbtn" data-act="repgraph" title="${repTier(G).n}"><span>Fame ▸</span><b class="num">${G.rep.toFixed(1)}</b></button>`:""/* v1.91.550 (Man): in the story the reputation sits under the camp picture (homeRepHTML) */}</div>
-    <div class="hbtns">${typeof giftBadge==="function"&&!(typeof casualOn==="function"&&casualOn(G))/* v1.91.418: no Story gift box in Quick Mode */&&(typeof featOn!=="function"||featOn("dgift"))?`<button class="iconbtn giftbtn ${giftBadge()&&!((G.season||1)===1&&G.week<=3&&mailBadge())?"has":""}" data-act="dgift" aria-label="Daily gifts">${GIFT_PX}${typeof featTag==="function"?featTag("dgift"):""}${giftBadge()?`<i class="mbadge">!</i>`:""}</button>`:""}<button class="iconbtn mailbtn ${mailBadge()?"has":""}${G.casual?" qhide":""}" data-act="mail" aria-label="Mailbox ${mailBadge()?`, ${mailBadge()} new`:""}">${MAILBOX_PX}${mailBadge()?`<i class="mbadge">${mailBadge()}</i>`:""}</button><button class="iconbtn" data-act="settings" aria-label="Settings">${icon("gear")}</button></div>
-    <button class="btn primary endweek ${weekTodo().length?"":"ready"}${fightsNow()?" ew-fight":""}" data-act="endweek"${weekTodo().length?` title="Left: ${esc(todoShort())}"`:""}>${typeof qqDue==="function"&&qqDue(G)?`To the qualifier ▸`:fightsNow()?`${EW_GLOVE} Fight!${fightsNow()>1?` (${fightsNow()} fights)`:""} ▸${weekTodo().length?` <small>(left: ${todoBtn()})</small>`:""}`:weekTodo().length?`End week ▸ <small>(Left: ${todoBtn()})</small>`:"Ready · End week ▸"}</button>
+    <div class="hbtns">${typeof giftBadge==="function"&&!(typeof casualOn==="function"&&casualOn(G))/* v1.91.418: no Story gift box in Quick Mode */&&(typeof featOn!=="function"||featOn("dgift"))?`<button class="iconbtn giftbtn ${giftBadge()&&!((G.season||1)===1&&G.week<=3&&mailBadge())?"has":""}" data-act="dgift" aria-label="Daily gifts">${GIFT_PX}${typeof featTag==="function"?featTag("dgift"):""}${giftBadge()?`<i class="mbadge">!</i>`:""}</button>`:""}<button class="iconbtn mailbtn ${mailBadge()?"has":""}${G.casual?" qhide":""}" data-act="mail" aria-label="Mailbox ${mailBadge()?`, ${mailBadge()} new`:""}">${MAILBOX_PX}${mailBadge()?`<i class="mbadge">${mailBadge()}</i>`:""}</button>${flMuteHTML()}<button class="iconbtn" data-act="settings" aria-label="Settings">${icon("gear")}</button></div>
+    ${endBtnHTML()}
   </div>
   <nav class="tabs${G.casual?" qtabs":""}" aria-label="Menu">${(G.casual?QTABS:TABS).map(([k,t])=>tlk(k)?`<button class="tlk" data-act="tablock" data-v="${k}" aria-label="${t} · not open yet">${icon(k)}<span>${t}</span><i class="tlki" aria-hidden="true">${typeof TLOCK_PX!=="undefined"?TLOCK_PX:""}</i></button>`:`<button data-act="tab" data-v="${k}" ${UI.tab===k?'aria-current="page"':""}>${icon(k)}<span>${t}</span><kbd aria-hidden="true">${(G.casual?QTABS:TABS).findIndex(x=>x[0]===k)+1}</kbd>${dots[k]?'<i class="dot" aria-hidden="true"></i>':""}</button>`).join("")}</nav>${typeof bustBannerHTML==="function"?bustBannerHTML():""}</header>
   <main class="pxscroll" data-sk="main-${UI.tab}"><h1 class="sr">${(TABS.find(t=>t[0]===UI.tab)||["",""])[1]} · Week ${Math.min(G.week,52)}</h1>${G.casual?qhubHTML():({home:homeHTML,train:trainHTML,fights:fightsHTML,people:peopleHTML,camp:campHTML})[UI.tab]()}</main>`;}
@@ -10257,7 +10264,7 @@ function coachTips(force){const T=[],R=roster(G);if(!coachOn()&&!force)return T;
     if(b&&scouted(b.b)){const cp=counterPreset(G.F[b.b]);if(cp&&f.plan.preset!==cp&&b.week-G.week>1&&!trLocked(f))T.push({p:4,t:`The opponent of ${f.name}${COUNTER_WHY[cp]} Train "${PRESETS[cp].name}" to counter for a fight-day bonus`,act:{k:"setprep",id:f.id,label:"Set the program"}});}
     if(b&&!scouted(b.b)&&G.cash>=scoutCost(b.b))T.push({p:5,t:`Haven't scouted ${G.F[b.b].name}, the opponent of ${f.name}. Scout first to find the counter`,act:{k:"tab",v:"fights",label:"Scout the tape"}});
     if(b&&!b.planSet)T.push({p:5,t:`No fight plan set for ${f.name} (week ${b.week})`,act:{k:"tab",v:"train",label:"Set the plan"}});
-    if(skReady(f))T.push({p:6,t:`${f.name} has ${f.sp} skill point(s), go pick a skill`,act:{k:"fighter",id:f.id,v:"skill",label:"Pick skills"}});
+    if(skReady(f)&&!flOk())T.push({p:6,t:`${f.name} has ${f.sp} skill point(s), go pick a skill`,act:{k:"fighter",id:f.id,v:"skill",label:"Pick skills"}});
     if(f.plan.preset==="rest"&&f.fatigue<20&&!f.injury&&!trLocked(f))T.push({p:7,t:`${f.name} has recovered (fatigue ${Math.round(f.fatigue)}) but is still set to rest. Resting again wastes a training week`,act:{k:"tab",v:"train",label:"Set the program"}});
     if(f.plan.intensity==="heavy"&&f.fatigue>50)T.push({p:5,t:`${f.name}: long stretch of hard training, watch for injuries`});}
   if(!G.bookings.some(b=>G.F[b.a].camp==="player")&&G.offers.length)T.push({p:5,t:"No fights scheduled. Coach has checked the offers; colors show which are easy or risky",act:{k:"tab",v:"fights",label:"See offers"}});
@@ -10390,7 +10397,7 @@ function homeHTML(){const R=roster(G);
      return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join(" and ")} wants to join</b><small>Tap to see the contract</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="Sirichai camp overview · tap for the camp menu"></canvas><button class="campcam" data-act="showcase" aria-label="Camp card">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 Camp card</button><button class="btn sm" data-act="merchopen">📦 Stockroom</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 Trophy room</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 Decorate camp</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="Travel to fight for the Four Regions title"><span class="triptag">Travel</span></button>`:""}
     </div>
     <div class="hlvrow">${homeLvHTML(lv)}${homeRepHTML()}${ytChipHTML()}</div>${homeWeekHTML()}${rinNoteHTML()}${petsRowHTML()}</section>
-   <div class="side">${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
+   <div class="side">${flBanHTML()}${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
 /* v1.91.470 (Man, 15 Dec: "make it clean — which button do I press, the journey must be better"): the home page leads with one card — this week's goal in plain words, then the three weekly jobs in order, the next one lit; the camp level sits under it as a growth bar (old → modern camp) */
 /* v1.91.517 (Man): the goal box is gone from Home (the Fights tab leads with it); the camp activity takes the whole row */
 function homeWeekHTML(){const campOk=!!G.campUsed;
@@ -10536,7 +10543,7 @@ const autoLeft=f=>autoOn(f)?f.autoTr-gameWeek(G)+1:0;
 /* v1.91.526: how many of our fighters fight this week — the End Week button then reads "ขึ้นชก" */
 const EW_GLOVE=`<svg class="ewglove" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#7a0f18" d="M2 1h5v1h1v1h1v4H8v1H7v1H2V8H1V2h1z"/><path fill="#e23b3b" d="M2 2h5v1h1v4H7v1H2V7H1V3h1z"/><path fill="#ff8a7a" d="M3 2h2v1H3z"/><path fill="#f2ede4" d="M2 8h5v1H2z"/></svg>`;
 const fightsNow=()=>{try{return (G.bookings||[]).filter(b=>b&&b.week===G.week&&G.F[b.a]&&G.F[b.a].camp==="player").length;}catch(e){return 0;}};
-const trLocked=f=>f?(f.lockWeek===gameWeek(G)||autoOn(f)||isAway(G,f.id)):false;
+const trLocked=f=>f?(f.lockWeek===gameWeek(G)||autoOn(f)||isAway(G,f.id)||flLock(f)):false; /* v1.91.560: flLock = Kru Daeng sets her week (flow.js) */
 const handLocked=f=>!!f&&f.lockWeek===gameWeek(G)&&!autoOn(f);
 function autoPlans(){if(!G||!G.bookings)return;for(const b of G.bookings){const f=G.F[b.a];if(!f||f.camp!=="player"||b.planSet||!autoOn(f))continue;
   let pl="balanced";try{if(scouted(b.b))pl=adviseCached(b.a,b.b,b.rounds||3).best||"balanced";}catch(e){}b.plan=pl;b.planSet=true;b.autoPlan=true;}}
@@ -10545,8 +10552,7 @@ function trainHTML(){const R=roster(G);if(!R.length)return "";
   // v1.13: each fighter gets her own card with the big training animation; programmes are picked in a sheet, then the week is locked in
   const tv=UI.tview==="table"?"table":UI.tview==="spar"&&typeof sparHTML==="function"?"spar":"cards";
   return `<div class="tvbar seg" role="group" aria-label="View"><button data-act="tview" data-v="cards" aria-pressed="${tv==="cards"}">Cards</button><button data-act="tview" data-v="table" aria-pressed="${tv==="table"}">Squad table</button><button data-act="tview" data-v="spar" aria-pressed="${tv==="spar"}">Sparring</button></div>
-   ${R.length>1&&typeof sparHTML==="function"?`<div class="spbar"><button class="btn sm${tv==="spar"?" gold":""}" data-act="tview" data-v="${tv==="spar"?"cards":"spar"}">${tv==="spar"?"◂ Back to training":`🤝 Sparring · ${sparS(G).p.length} pairs ${sparS(G).auto?" · auto":""}${typeof featTag==="function"?featTag("spar"):""}`}</button>${tv==="cards"?trAllBtn(R):""}</div>`:""}
-   <div class="trwrap tv-${tv}">${tv==="spar"?sparHTML():""}${rosterTableHTML(R)}<div class="tcards">${R.map(f=>tcard(f,trLocked(f))).join("")}</div>${tv==="cards"?trAllHTML(R):""}</div>`;}
+   ${flOk()&&R.length>1?flBarHTML(R)+(tv==="cards"&&trAllBtn(R)?`<div class="spbar">${trAllBtn(R)}</div>`:""):R.length>1&&typeof sparHTML==="function"?`<div class="spbar"><button class="btn sm${tv==="spar"?" gold":""}" data-act="tview" data-v="${tv==="spar"?"cards":"spar"}">${tv==="spar"?"◂ Back to training":`🤝 Sparring · ${sparS(G).p.length} pairs ${sparS(G).auto?" · auto":""}${typeof featTag==="function"?featTag("spar"):""}`}</button>${tv==="cards"?trAllBtn(R):""}</div>`:""}   <div class="trwrap tv-${tv}">${tv==="spar"?sparHTML():""}${rosterTableHTML(R)}<div class="tcards">${R.map(f=>tcard(f,trLocked(f))).join("")}</div>${tv==="cards"?trAllHTML(R):""}</div>`;}
 /* v1.91.477 (journey review: confirming each fighter every week is the most repeated chore): one sticky button at the bottom of the training cards confirms everyone still unconfirmed with the programme already set */
 /* v1.91.517 (Man: empty space beside "คู่ซ้อม"): on phones the confirm-all button fills that row and no longer floats over the cards */
 function trAllBtn(R){if(typeof gtOn==="function"&&gtOn())return "";const n=R.filter(f=>!f.injury&&!isAway(G,f.id)&&!trLocked(f)&&!autoOn(f)).length;return n>1?`<button class="btn sm primary" data-act="tlockall">Confirm all (${n})</button>`:"";}
@@ -10571,7 +10577,7 @@ function rosterTableHTML(R){const S=UI.rsort||{k:"ovr",d:-1};const on=k=>S.k===k
      <td class="${on("fat").trim()}"><span class="rtbar" data-tip="Fatigue now ${Math.round(f.fatigue)} · after this week's training ${Math.round(pf)}${pf>70?" · injury risk":""}"><i style="--v:${Math.round(f.fatigue)}%;--c:${f.fatigue>70?"var(--red)":f.fatigue>=52?"var(--warn)":"var(--green)"}"></i><small class="num">${Math.round(f.fatigue)}</small></span></td>
      <td class="l${on("next")}">${nb&&op?`<span class="meta">Wk ${nb.week}</span> ${esc(op.name)}`:'<span class="meta">—</span>'}</td>
      <td class="l${on("prog")}">${isAway(G,f.id)?"<span class=\"meta\">Away</span>":f.injury?"<span class=\"meta\">Recovering</span>":`<button class="rtp" data-act="tpick" data-id="${f.id}">${PRESETS[f.plan.preset].name}${f.plan.preset==="rest"?"":` · ${INTENSITY[f.plan.intensity].name}`}</button>`}</td>
-     <td>${f.injury||isAway(G,f.id)?"":autoOn(f)?"<span class=\"tc-ok auto\">↻ Repeating</span>":L?`<span class="tc-ok${si>=0?" stampok":""}">✓</span>`:`<button class="btn sm gold" data-act="tlock" data-id="${f.id}">Confirm</button>`}</td></tr>`;}).join("")}
+     <td>${f.injury||isAway(G,f.id)?"":autoOn(f)?"<span class=\"tc-ok auto\">↻ Repeating</span>":flLock(f)?"<span class=\"tc-ok auto\">Auto</span>":L?`<span class="tc-ok${si>=0?" stampok":""}">✓</span>`:`<button class="btn sm gold" data-act="tlock" data-id="${f.id}">Confirm</button>`}</td></tr>`;}).join("")}
    </tbody></table></div>`;}
 /* v1.91.237 (Man): one button to do the week the way Kru Daeng suggests — fewer taps for big camps.
    Only touches fighters not yet confirmed, and fight plans not yet set; anyone can still be changed by hand. */
@@ -10622,7 +10628,7 @@ function tcard(f,L){const pf=projFatigue(f),aw=isAway(G,f.id),au=autoOn(f),m=typ
    <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${prepLine(f)}</div>
     ${fatGauge(f.fatigue,pf)}
     ${m&&G.F[m]?`<p class="tc-sp${mo?"":" off"}">${mo?`Sparring with ${esc(G.F[m].name)}${pg?` · gains +${pg}%`:""}`:`Sparring partners ${esc(G.F[m].name)} · resting this week`}</p>`:""}
-    ${aw||f.injury?`<span class="tc-ok auto">${aw?`Back in ${awayLeft(G,f.id)} weeks`:`Recovering, ${f.injury} weeks`}</span>`:`<div class="tc-btns">${L&&!au?`<span class="tc-ok">✓ Confirmed</span>`:`<button class="btn sm${L?"":" gold"}" data-act="tpick" data-id="${f.id}">${au?`↻ ${autoLeft(f)} weeks`:"Training"}</button>`}${coachOn()?`<button class="btn sm ask tcadv" data-act="advice" data-id="${f.id}">Kru tip</button>`:""}</div>`}
+    ${aw||f.injury?`<span class="tc-ok auto">${aw?`Back in ${awayLeft(G,f.id)} weeks`:`Recovering, ${f.injury} weeks`}</span>`:`<div class="tc-btns">${flLock(f)?`<button class="btn sm" data-act="tpick" data-id="${f.id}">Change</button>`:L&&!au?`<span class="tc-ok">✓ Confirmed</span>`:`<button class="btn sm${L?"":" gold"}" data-act="tpick" data-id="${f.id}">${au?`↻ ${autoLeft(f)} weeks`:"Training"}</button>`}${coachOn()?`<button class="btn sm ask tcadv" data-act="advice" data-id="${f.id}">Kru tip</button>`:""}</div>`}
 </div></section>`;}
 // programme sheet: 4 columns, intensity hidden for rest
 function tpickHTML(id){const f=G.F[id],rest=f.plan.preset==="rest"; /* v1.91.389 (Man): same layout as the Quick Mode hub */
@@ -11687,7 +11693,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="masters"){body=`<h2>Invite an old-school master</h2><p class="meta">${fmt(18000)} per session · each fighter can learn once per season</p><div class="mlist">${Object.entries(MASTERS).map(([k,M])=>`<div class="mrow"><b>${M.name}</b><small>Boosts ${M.attrs.map(a=>ATTR_LABEL[a]).join(" · ")}</small><div class="obtns">${roster(G).map(f=>`<button class="btn sm" data-act="hiremaster" data-id="${f.id}" data-v="${k}" ${G.cash<M.cost||f.masterSeason===(G.season||1)?"disabled":""}>${esc(f.name)}</button>`).join("")}</div></div>`).join("")}</div>`;}
   if(m.type==="advice"){body=adviceHTML(m.id);foot=false;}
   if(m.type==="drill"){body=drillHTML();foot=false;}
-  if(m.type==="tpick"){body=tpickHTML(m.id);foot=false;}
+  if(m.type==="tpick"){body=flPickHTML(m.id);foot=false;} /* v1.91.560 (Man): nine plain buttons first, how hard comes up after one is picked (flow.js); tpickHTML is kept */
   if(m.type==="fplan"){body=fplanHTML(m.id);foot=false;}
   if(m.type==="hang"){body=hangHTML(m.id);}
   if(m.type==="qfac"&&typeof qfacHTML==="function"){body=qfacHTML();foot=false;}if(m.type==="qintro"&&typeof qintroHTML==="function"){body=qintroHTML();foot=false;}
@@ -11713,7 +11719,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="souvgive"){body=souvGiveHTML(m.k);foot=false;}
   if(typeof XMODAL!=="undefined"&&XMODAL[m.type]){const r=XMODAL[m.type](m);body=r.body;foot=r.foot;}
   return `<div class="overlay" data-act="closeModalBg" data-sk="ov-${m.type}"><div class="px modal pxscroll m-${m.type}${m.type==="fighter"?" fpm t-"+(UI.ptab||"over"):""}" data-sk="modal-${m.type}" role="dialog" aria-modal="true"><button class="xbtn" data-act="closeModal" aria-label="Close">✕</button>${m.type==="fighter"?fswitchHTML(m.id):""}${body}
-    ${foot?`<div class="mfoot${m.type==="report"?" sticky":""}"><button class="btn ${m.type==="campacts"?"ghost":"primary"}" data-act="closeModal">${m.type==="report"||m.type==="levelup"?"Continue ▸":m.type==="campacts"?"Later":"Close"}</button></div>`:""}</div></div>`;}
+    ${foot?`<div class="mfoot${m.type==="report"?" sticky":""}"><button class="btn ${m.type==="campacts"||m.type==="report"&&flOk()?"ghost":"primary"}" data-act="closeModal">${m.type==="report"&&flOk()?"To camp":m.type==="report"||m.type==="levelup"?"Continue ▸":m.type==="campacts"?"Later":"Close"}</button>${m.type==="report"&&flOk()?`<button class="btn primary flnx" data-act="flnext">Next week ▸</button>`:""}</div>`:""}</div></div>`;}
 
 // ---------- montage ----------
 function montageHTML(){const M=UI.montage;
@@ -11848,7 +11854,7 @@ function vidWarm(name){try{if(typeof document==="undefined"||navigator.webdriver
 function sceneVid(name,next){if(typeof document==="undefined"||navigator.webdriver||(typeof RM!=="undefined"&&RM&&RM.matches))return false;
   const land=matchMedia("(orientation:landscape)").matches,k=land?"d":"m";
   const el=document.createElement("div");el.className="svid";
-  el.innerHTML=`<video playsinline preload="auto" disablepictureinpicture poster="${ASSET}${name}_${k}_0.webp" src="${ASSET}${name}_${k}.mp4"></video><button class="svid-skip" type="button">Skip ▸</button>`;
+  el.innerHTML=`<video ${SETTINGS.mute?"muted ":""}playsinline preload="auto" disablepictureinpicture poster="${ASSET}${name}_${k}_0.webp" src="${ASSET}${name}_${k}.mp4"></video><button class="svid-skip" type="button">Skip ▸</button>`;
   document.body.appendChild(el);const v=el.querySelector("video"),mode=AU.mode,wasOn=!!AU.playing;let done=false;
   try{AU.stopMusic();}catch(e){}
   const end=()=>{if(done)return;done=true;clearTimeout(guard);el.classList.add("out");setTimeout(()=>el.remove(),260);try{if(wasOn&&mode)AU.startMusic(mode);}catch(e){}next();};
@@ -12106,7 +12112,7 @@ function endWeek(){if(UI.scene||UI.fight||UI.montage)return;AU.resume();UI.tipId
   const queue=G.bookings.filter(b=>b.week===G.week&&!b.npc);
   UI.montage={week:G.week,items:roster(G).map(f=>({id:f.id,gains:{...f.gains},xp:f.xpGain||0,preset:f.plan.preset,injury:f.injury,sp:f.sparG||0,mate:typeof sparMate==="function"&&sparOn(G,f.id)?sparMate(G,f.id):null})),fights:queue.length,queue};if(SETTINGS.quick){montageDone();return;}render();}
 function montageDoneQuick(){return SETTINGS.quick;}
-function montageDone(){if(!UI.montage)return;/* v1.91.283: a second click on Continue before the screen changed threw an error */const q=[...UI.montage.queue];UI.montage=null;const next=()=>{const b=q.shift();if(!b){finishWeek();return;}
+function montageDone(){if(!UI.montage)return;/* v1.91.283: a second click on Continue before the screen changed threw an error */const q=[...UI.montage.queue];UI.montage=null;UI.flq={i:0,n:q.length};const next=()=>{const b=q.shift();if(!b){UI.flq=null;finishWeek();return;}UI.flq.i++;
   if(b.region&&typeof REGION!=="undefined"&&REGION.trip){REGION.trip(b,next);return;} /* v1.90 (hidden): regional trip = drive → bout → hotel */
   openFight(b,next);};next();}
 function finishWeek(){G.bookings=G.bookings.filter(b=>b.week!==G.week);weekFinish(G);G.campNote=null;save();
@@ -12378,8 +12384,8 @@ function cheerLines(f){const P=CHEER[f.id];if(!P)return [["You can do it!","Yes!
   const best=sh(P.filter(x=>x[2])),rest=sh(P.filter(x=>!x[2]));return sh([best[0],...rest.slice(0,2)].filter(Boolean));}
 const BIGFIGHT=b=>!!b&&(b.q==="belt"||["final","champ","region","intl","dream","lab"].includes(b.tier)); /* v1.91.362: walk-out music on the pre-fight screen */
 /* v1.91.512 (Man: "make x1/x2 differ more"): x2 now runs 2.2× and a new x3 runs 3.5× */
-const spdK=()=>({1:1,2:2.2,3:3.5})[UI.speed]||1;
-function openFight2(b,done){if(BIGFIGHT(b))try{AU.startMusic("bigfight");}catch(e){}/* v1.91.203 (Man): the iris now closes when the fight starts, not when the pre-fight sheet opens */warmCut(b.a);warmCut(b.b);UI.confirmTowel=false;UI.towelCoach=false;UI.fight={b,done,stage:"pre",plan:b.plan||"balanced",tac:{focus:"auto",pace:"steady",target:(b.tac&&b.tac.target)||"body"},F:null,shown:[],pending:[],timer:null,res:null,caption:null};render();if(b.watch)setTimeout(()=>{const U=UI.fight;if(U&&U.b===b&&U.stage==="pre")beginFight(false);},350);} /* v1.91.327: watch-only bouts start by themselves */
+const spdK=()=>({1:1.35,2:2.4,3:3.8})[UI.speed]||1.35; /* v1.91.560 (Man): x1 runs a third quicker; the choice is remembered (flow.js) */
+function openFight2(b,done){if(BIGFIGHT(b))try{AU.startMusic("bigfight");}catch(e){}/* v1.91.203 (Man): the iris now closes when the fight starts, not when the pre-fight sheet opens */warmCut(b.a);warmCut(b.b);UI.confirmTowel=false;UI.towelCoach=false;UI.fight={b,done,stage:"pre",plan:b.plan||"balanced",tac:{focus:"auto",pace:"steady",target:(b.tac&&b.tac.target)||"body"},F:null,shown:[],pending:[],timer:null,res:null,caption:null};if(flStraight(b)){beginFight(false);return;}render();if(b.watch)setTimeout(()=>{const U=UI.fight;if(U&&U.b===b&&U.stage==="pre")beginFight(false);},350);} /* v1.91.327: watch-only bouts start by themselves */
 // v1.46: side-by-side numbers before the bell (opponent hidden until scouted)
 /* v1.91.0: the fighter's style and the wheel, on her profile — the main heroines can change it with the school line they build */
 /* v1.91.5 hot-form title badge (win HOT_AT in a row) */
@@ -12502,7 +12508,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
      ${U.cutin?(U.cutin.skill?`<div class="cutin sk ${U.cutin.kind} ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>${esc(U.cutin.skill)}</b><span>${esc(U.cutin.name)} · ${U.cutin.kind==="atk"?`${WNAME[U.cutin.w]}: sharper and harder for a while`:U.cutin.kind==="def"?"Better evasion and counters for a while":"Energy recovered"}</span></div>`:`<div class="cutin ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>Blood-boil mode!</b><span>${esc(U.cutin.name)} changes eyes · stronger counters, easier criticals</span></div>`):""}
      ${U.stage==="corner"?"":liveStats()}`;
     // v1.21: one compact row — speed, then the 3 carried skills
-    if(U.stage==="playing")mid+=`<div class="fctl2">${autoOK(U)?'<div class="fsr">':""}<div class="seg sm">${[["1","x1"],["2","x2"],["3","x3"]].map(([v,t])=>`<button data-act="fspeed" data-v="${v}" aria-pressed="${String(UI.speed)===v}" aria-label="Speed ${t}">${t}</button>`).join("")}</div>${autoOK(U)?autoBtn(U)+"</div>":""}${U.tape?`<button class="btn sm" data-act="fskip">Skip to end of round ▸</button><button class="btn sm ghost" data-act="tapeend">Close tape</button>`:U.brawl?`<span class="meta skhint">Watching from ringside · they fight on their own</span>`:skillBarHTML()}</div>`; /* v1.89.3: speed and skills share one row right under the live stats again (as before v1.83 pinned them to the bottom) */
+    if(U.stage==="playing")mid+=`<div class="fctl2">${autoOK(U)?'<div class="fsr">':""}<div class="seg sm">${[["1","x1"],["2","x2"],["3","x3"]].map(([v,t])=>`<button data-act="fspeed" data-v="${v}" aria-pressed="${String(UI.speed)===v}" aria-label="Speed ${t}">${t}</button>`).join("")}${flEndOk(U)?`<button class="flendb" data-act="flend" aria-label="Finish the fight now">Finish</button>`:""}</div>${autoOK(U)?autoBtn(U)+"</div>":""}${U.tape?`<button class="btn sm" data-act="fskip">Skip to end of round ▸</button><button class="btn sm ghost" data-act="tapeend">Close tape</button>`:U.brawl?`<span class="meta skhint">Watching from ringside · they fight on their own</span>`:skillBarHTML()}</div>`; /* v1.89.3: speed and skills share one row right under the live stats again (as before v1.83 pinned them to the bottom) */
     if(U.stage==="corner")mid+=cornerHTML(F);
     if(U.stage==="talk")mid+=U.b.think?thinkHTML():brawlTalkHTML();
     if(U.tape&&/^t(pre|break|done)$/.test(U.stage))mid+=tapePanelHTML();
@@ -12664,9 +12670,8 @@ function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",dr
   const acc=s=>s.thrown?Math.round(s.landed/s.thrown*100)+"%":"—";
   return `<div class="result px"><div class="big ${win?"win wdrop":draw?"":"lose"}">${win?"Win!":draw?"Draw":"Loss"}</div>
    <div>${esc(win||draw?r.type:String(r.type).replace(/^ชนะ/,"Loss").replace("\u52dd\u3061","\u8ca0\u3051").replace("Decision win","Decision loss"))}${r.score?` · ${r.score}`:""} · R${r.round}</div>${U.res?`<div class="meta">${U.res.pay||!TIER[U.b.tier].off?`Purse to camp <b class="num" data-count="${U.res.pay||0}">${fmt(U.res.pay)}</b>`:"Off the record · any reward arrives by mail"} · EXP gained</div>`:""}
-   ${r.win==="B"?"":`<ul class="insight">${fightInsight(F,U)}</ul>`}
+   ${r.win==="B"?flLossHTML(F):`<ul class="insight">${fightInsight(F,U)}</ul>`}
    <div class="rs3">${[["Landed",`${F.A.landed}/${F.A.thrown}`,`${F.B.landed}/${F.B.thrown}`],["Accuracy",acc(F.A),acc(F.B)],["Knocked down",F.A.kd,F.B.kd]].map(([t,a,b])=>`<div><small>${t}</small><span><b class="num ptA">${a}</b><i>:</i><b class="num ptB">${b}</b></span></div>`).join("")}</div>
-   ${r.win==="B"?whyHTML(lossWhy(F),true):""}
    ${coachOn()?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${coachNote(F,me)}</span></div>`:""}
    ${G.F.rin.camp==="player"&&me.id!=="rin"?`<div class="ctip rnt"><img src="${faceSrc("rin","happy")}" alt=""><span><b>Rin:</b> ${rinNote(F)}</span></div>`:""}
    <div class="ctrl frgo">${r.win==="B"&&G.losses&&G.losses.length?`<button class="btn" data-act="frev">Review the loss</button>`:""}<button class="btn primary" data-act="fdone">Continue ▸</button></div>
@@ -12885,7 +12890,7 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
   const e=U.pending.shift();U.shown.push(e);const F=U.F;const now=performance.now();let wait=1500;if(e.pd&&!ptStreet(F))setTimeout(()=>{if(UI.fight===U)ptPop(e.pd,e.pt);},170);
   if(e.bell){AU.sfx("bell");U.caption=e.cap;}
   else if(e.tired){U.caption=e.cap;wait=1300;}
-  else if(e.ev){const sd=sideOf(e,F);FS.play({...e,side:sd},now);if(e.sc&&typeof scPop==="function")scPop(e.sc);FS.burst&&FS.burst(e);if(e.ev==="skill"&&FS.skill)FS.skill(sd,e.skrow||0,e.skk,now);if(e.ev==="rage"&&FS.rage)FS.rage(sd,now);U.caption={text:comLine(e,F,U.rng),side:e.ev==="miss"?"":sd,heat:fightHeat(F)};
+  else if(e.ev){const sd=sideOf(e,F);FS.play({...e,side:sd},now);if(e.sc&&typeof scPop==="function")scPop(e.sc);FS.burst&&FS.burst(e);if(e.ev==="skill"&&FS.skill)FS.skill(sd,e.skrow||0,e.skk,now);if(e.ev==="rage"&&FS.rage)FS.rage(sd,now);{const bl=boothCall(U,e,F,sd);if(bl)U.caption=bl;} /* v1.91.560: the booth keeps its own clock (booth.js) */
     if(e.ev!=="skill"){const sp=spPick({...e},sd,F,U.rng);if(sp&&sp.mv&&sp.mv.lite){FS.special(sp,F.round||1,now);AU.cheer(.6);U.spWait=900;}else if(sp){FS.special(sp,F.round||1,now);const n=F[sp.side].f.name,R=[`Here comes the finisher!! ${sp.name}!!`,`${n} unleashes ${sp.name}!! The whole crowd is on its feet!`,`That right there is ${sp.name}!! The real deal, folks!!`];
       U.caption={text:R[Math.floor(U.rng()*R.length)],side:sp.side,heat:fightHeat(F)};AU.cheer(1);U.spWait=1900;}}
     if(e.ev==="hit"||e.ev==="counter"){AU.sfx(e.w||"punch");if(e.crit)AU.cheer(.8);}
@@ -12905,8 +12910,8 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
 function fskip(){const U=UI.fight;clearTimeout(U.timer);if(U.tape){U.shown.push(...U.pending.filter(x=>!x.bell));U.pending=[];tapeRoundEnd();return;}while(!roundDone(U.F))U.pending.push(...fightEx(U.F));const rest=U.pending.filter(x=>!x.bell&&!x.tired);U.shown.push(...rest);U.pending=[];
   const ko=rest.find(x=>x.ev==="ko");if(ko)FS.play({...ko,side:sideOf(ko,U.F)},performance.now());roundFinish(U.F);roundEnd();}
 function roundEnd(){const U=UI.fight;clearTimeout(U.timer);const F=U.F;if(U.brawl){brawlEnd();return;}
-  if(F.over){fightEnd();return;}  if(U.b.watch){AU.sfx("bell1");U.caption={text:COM.end[Math.floor(Math.random()*2)],side:""};render();U.timer=setTimeout(()=>{if(UI.fight===U)playRound();},1800);return;} /* v1.91.327: no corner in a watch-only bout */
-  AU.sfx("bell1");U.caption={text:COM.end[Math.floor(Math.random()*2)],side:""};U.stage="corner";U.care={mode:"order",need:careNeeds(F),got:[],done:false}; /* v1.89.1: only the order puzzle, as before v1.87.6; card / oil games stay in the code for an outside mini-game later */ /* v1.89.1: corner mini-games are off for now (too tiring every break) — coach Daeng gives a normal corner; newCare/cardSeq/oil stay for an outside mini-game later */U.pick=null;U.hint=false;if(F.A.hp<35&&!U.towelAsked&&F.round<F.rounds){U.towelAsked=true;UI.confirmTowel=true;UI.towelCoach=true;AU.sfx("miss");}render();if(U.auto)autoCorner();}
+  if(F.over){fightEnd();return;}  if(U.b.watch){AU.sfx("bell1");U.caption={text:boothEnd(U),side:""};render();U.timer=setTimeout(()=>{if(UI.fight===U)playRound();},1800);return;} /* v1.91.327: no corner in a watch-only bout */
+  AU.sfx("bell1");U.caption={text:boothEnd(U),side:""};U.stage="corner";U.care={mode:"order",need:careNeeds(F),got:[],done:false}; /* v1.89.1: only the order puzzle, as before v1.87.6; card / oil games stay in the code for an outside mini-game later */ /* v1.89.1: corner mini-games are off for now (too tiring every break) — coach Daeng gives a normal corner; newCare/cardSeq/oil stay for an outside mini-game later */U.pick=null;U.hint=false;if(F.A.hp<35&&!U.towelAsked&&F.round<F.rounds){U.towelAsked=true;UI.confirmTowel=true;UI.towelCoach=true;AU.sfx("miss");}render();if(U.auto)autoCorner();}
 /* v1.88 corner care comes in three flavours: the order puzzle, a face-down card, or a fast oil massage */
 function newCare(F){const r=Math.random(),mode=r<.5?"order":r<.75?"card":"oil";
   if(mode==="card")return {mode,deck:[1.4,1,1,.6,-.3],pos:[0,1,2,3,4],phase:"show",flip:-1,done:false};
@@ -12968,8 +12973,8 @@ function goalHidden(){try{return localStorage.getItem("mtm-goalhide")==="1"}catc
 function beginFight(quick){if(!UI.fight||!UI.fight.b||UI.fight.stage!=="pre")return; /* v1.91.282: a second tap on Start while the wai khru scene holds the fight crashed; and a tap after the bout began (or ended) re-ran it and applied the result twice */const b=UI.fight.b,op=G.F[b.b],first=!(G.flags&&G.flags.waiSeen); /* v1.91.237: the iris plays right as the ring opens, after any wai khru / intro lines */
   if(!b.waiDone&&(first||b.tier==="semi"||b.tier==="final"||op.canon||op.camp==="rival"||waiBig(b))){b.waiDone=true;
     const sc=waiKhruScene(b);G.flags=G.flags||{};G.flags.waiSeen=true;(G.waiMet=G.waiMet||{})[foeKey(b)]=1;const keep=UI.fight;UI.fight=null;AU.startMusic("waikhru");
-    playScene(sc,()=>{UI.fight=keep;if(!quick)irisIn(()=>fightStart(quick),true);else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
-  if(!quick){if(UI._iris)return;AU.resume();irisIn(()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});}else fightStart(quick);}
+    playScene(sc,()=>{UI.fight=keep;if(!quick)flSlam(b,()=>fightStart(quick));else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
+  if(!quick){if(UI._iris)return;AU.resume();flSlam(b,()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});}else fightStart(quick);}
 const ACT={
   goalrank:()=>{UI.tab="fights";UI.fsub="rank";UI.rview="season";AU.sfx&&AU.sfx("ui");render();},
   goaltog:()=>{const h=!goalHidden();UI.goalHide=h;try{localStorage.setItem("mtm-goalhide",h?"1":"0")}catch(e){}render();},
@@ -24183,9 +24188,10 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     return {k:"w1_end",mode:"tap",sel:[".endweek"],t:typeof fightsNow==="function"&&fightsNow()?"Tap <b>Fight!</b> Let's go!":"Tap <b>End week</b>"};}
   /* v1.91.526: week 2 — now that she has fought, set her training (short: Train tab → programme → confirm) */
   if(G.week===2&&!gtDone("t2")){const k=G.F.kati;
-    if(!k||k.camp!=="player"||trLocked(k)){gtMark("t2");}
+    if(!k||k.camp!=="player"||k.injury||trLocked(k)){gtMark("t2");} /* v1.91.560: knocked out and hurt on the first night — nothing to train, the lesson moves on instead of pointing at a button that is not there */
+    
     else{if(UI.modal&&UI.modal.type==="drill")return {k:"t2_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Tap <b>Punch!</b> when the needle is in the <b>gold zone</b>":"Tap <b>Next</b>"};
-      if(UI.modal&&UI.modal.type==="tpick")return {k:"t2_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"Tap <b>Confirm</b>"};
+      if(UI.modal&&UI.modal.type==="tpick")return UI.flSel?{k:"t2_tpok",mode:"tap",sel:['.modal [data-act="flgo"][data-v="normal"]','.modal [data-act="flgo"]'],t:"Start with <b>Normal</b>"}:{k:"t2_pick",mode:"tap",sel:['.modal .fltile.rec:not([disabled])','.modal .fltile[data-v="kick"]'],t:"Tap what you want to get better at"};
       if(UI.modal)return null;
       if(UI.tab!=="train")return {k:"t2_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"Want to win the next fight? <b>Train</b> her up"};
       return {k:"t2_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"Tap the <b>training plan</b>"};}}
@@ -24325,9 +24331,8 @@ function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done"
 function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week!==2||!gtDone("w2")||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
   const M=UI.modal,f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x)),tab=k=>`.tabs [data-act="tab"][data-v="${k}"]`;
   if(M&&M.type==="drill")return {k:"l_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Tap <b>Punch!</b> when the needle is in the <b>gold zone</b>":"Training done. Press <b>OK</b>."};
-  if(M&&M.type==="tpick"&&f){if(f.plan.preset!=="kick"&&!gtDone("l_kick")&&document.querySelector('.modal [data-act="preset"][data-v="kick"]:not([disabled])'))
-      return {k:"l_kick",mode:"tap",sel:['.modal [data-act="preset"][data-v="kick"]'],t:"Tap what you want to improve. Try <b>Kick</b>"};
-    return {k:"l_ok",mode:"tap",sel:['[data-act="tpickok"]'],t:"Tap <b>Confirm</b>"};}
+  if(M&&M.type==="tpick"&&f){if(!UI.flSel)return {k:"l_kick",mode:"tap",sel:['.modal .fltile[data-v="kick"]:not([disabled])','.modal .fltile'],t:"Tap what you want to improve. Try <b>Kick</b>"};
+    return {k:"l_ok",mode:"tap",sel:['.modal [data-act="flgo"][data-v="normal"]','.modal [data-act="flgo"]'],t:"Pick how hard. Start with <b>Normal</b>"};}
   if(M)return null;
   if(f){if(UI.tab!=="train")return {k:"l_train",mode:"tap",sel:[tab("train")],t:"Next, <b>training</b>. Every week"};
     return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"Tap the <b>training plan</b>"};}
@@ -27405,4 +27410,284 @@ function twPaint(){const D=document.querySelectorAll(".rp[data-tw]");if(D.length
   T.forEach(b=>{const k=b.dataset.v;if(!TW_PRE.includes(k)||!v)return;const n=twPips(v[k],v),o=b.querySelector(".twp");if(o){if(o.classList.contains("t"+n))return;o.remove();}b.insertAdjacentHTML("beforeend",`<span class="twp t${n}" role="img" aria-label="${twText(v[k])}">${TW_UP.repeat(n)}</span>`);});
   const cur=f.plan&&f.plan.preset;if(pre&&TW_PRE.includes(cur)){const s=pre.querySelector("small");if(s&&v){s.classList.add("twl");s.textContent=twText(v[cur]);}}}
 if(typeof window!=="undefined"){const _r=render;render=function(){const r=_r.apply(this,arguments);try{twPaint();}catch(e){}return r;};}
+
+/* ================= v1.91.560 (Man, 26 Dec 2026): "conveniences that keep the flow going and take load off the head" =================
+   1 change her style straight from the style window (skills are handed back and spent again on the new line, at the reset price the game already had)
+   2 the training sheet: nine plain buttons, how hard only comes up after one is picked
+   3 "set it for me": training, fight plans and sparring pairs, for everyone, every week — anyone can still be changed by hand
+   4 the week sheet: from the summary straight into the next week, everything that is left on one page
+   5 fights: the bill slams down, splits and opens on the ring; "finish it" ends a routine bout at once
+   Nothing here changes how strong anything is: the same programmes, plans, prices and corner values, set for you. */
+const flS=G=>{if(!G.flow||typeof G.flow!=="object")G.flow={};return G.flow;};
+const flOk=()=>typeof G!=="undefined"&&!!G&&!G.casual&&!G.ended&&((G.season||1)>1||G.week>=4);
+const flTr=()=>flOk()&&!!(G.flow&&G.flow.tr),flFp=()=>flOk()&&!!(G.flow&&G.flow.fp);
+const flMine=f=>!!f&&f.camp==="player"&&!f.injury&&!isAway(G,f.id);
+/* her week is settled by Kru: on, hers, and not set by hand this week or for four weeks */
+const flLock=f=>flTr()&&flMine(f)&&f.lockWeek!==gameWeek(G)&&!autoOn(f);
+let FL_KEY={};
+function flTrain(force){if(!flTr())return;for(const f of roster(G)){if(!flLock(f))continue;const b=nextBooking(f);
+    const k=[gameWeek(G),Math.round(f.fatigue),b?b.id+b.week+(scouted(b.b)?"s":""):"",typeof twCell==="function"&&(twCell(f)||{}).n>=TW_N?1:0].join("|");if(!force&&FL_KEY[f.id]===k)continue;FL_KEY[f.id]=k;
+    let A=null;try{A=trainAdvice(f);}catch(e){}if(!A||!PRESETS[A.p])continue;f.plan={...f.plan,preset:A.p,intensity:A.p==="rest"?"normal":A.i||"normal"};f.drillBonus=0;}}
+/* a plan Kru wrote is his to rewrite (a tape watched later changes it); one the player touched is left alone */
+function flPlans(){if(!flFp())return;for(const b of G.bookings||[]){const f=G.F[b.a];if(!f||f.camp!=="player"||!G.F[b.b])continue;
+    const cur=(b.plan||"")+"|"+((b.tac&&b.tac.target)||"");if(b.planSet&&b.fla!==cur)continue;const k="p"+b.id,v=gameWeek(G)+(scouted(b.b)?"s":"");if(b.planSet&&FL_KEY[k]===v)continue;
+    let A=null;try{A=planAdvice(b);}catch(e){}if(!A||!PLANS[A.pl])continue;FL_KEY[k]=v;b.plan=A.pl;b.tac={...(b.tac||{}),target:A.tg||"body"};b.planSet=true;b.fla=b.plan+"|"+b.tac.target;}}
+function flApply(force){try{flTrain(force);flPlans();}catch(e){console.warn("flow",e);}}
+
+/* ---------- 3 the bar over the training cards ---------- */
+const FL_BOX=on=>`<svg class="flck" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h10v10H0zM1 1v8h8V1z" fill-rule="evenodd"/>${on?'<path fill="currentColor" d="M7 2h1v2H7v1H6v1H5v1H4v1H3V7H2V5h1v1h1V5h1V4h1V3h1z"/>':""}</svg>`;
+function flBarHTML(R){if(!flOk()||R.length<2)return "";const S=flS(G),sp=typeof sparS==="function"&&(typeof featOn!=="function"||featOn("spar")),P=sp?sparS(G):null;
+  const chip=(k,t,on)=>`<button class="flchip${on?" on":""}" data-act="flauto" data-v="${k}" aria-pressed="${!!on}">${FL_BOX(on)}<span>${t}</span></button>`;
+  return `<div class="flbar" role="group" aria-label="Set for me every week"><div class="flcap"><b>Set for me every week</b>${sp?`<button class="linkbtn" data-act="tview" data-v="${UI.tview==="spar"?"cards":"spar"}">${UI.tview==="spar"?"◂ Back":"Pick pairs myself ▸"}</button>`:""}</div>
+   <div class="flrow">${chip("tr","Train",S.tr)}${chip("fp","Fight plan",S.fp)}${P?chip("sp","Sparring partners",P.auto):""}</div></div>`;}
+
+/* ---------- 2 the training sheet ---------- */
+const FL_TILES=()=>[["balanced","Balanced","⚖"],...QH_L,...QH_R];
+function flWhy(f,A){const b=nextBooking(f),op=b&&G.F[b.b],w=b?b.week-G.week:99;
+  if(A.p==="rest")return f.injury?" is still injured":"too tired";if(A.p==="prep")return "fight this week";
+  if(op&&w<=2&&scouted(op.id))return `counters ${op.name.split(" ")[0]}`;return typeof TW_WHY!=="undefined"&&TW_WHY[A.p]||"shores up a weak spot";}
+function flPickHTML(id){const f=G.F[id];if(!f)return "";let A=null;try{A=trainAdvice(f);}catch(e){}
+  const S=UI.flSel&&UI.flSel.id===id?UI.flSel:null,cur=f.plan.preset,nm=k=>(FL_TILES().find(t=>t[0]===k)||["",PRESETS[k].name])[1];
+  const tile=([k,t,ic])=>`<button class="fltile${S&&S.p===k?" on":""}${A&&A.p===k?" rec":""}" data-act="flpre" data-id="${id}" data-v="${k}" aria-pressed="${!!(S&&S.p===k)}" ${f.injury&&k!=="rest"?"disabled":""}><span class="flic" aria-hidden="true">${ic}</span><b>${t}</b>${A&&A.p===k?"<em>Best</em>":""}</button>`;
+  const w4=S?S.w4:autoOn(f);
+  const low=!S?(A?`<p class="flwhy"><img src="${faceSrc("coach")}" alt=""><span>${coachNm()} suggests <b>${nm(A.p)}</b>: ${esc(flWhy(f,A))}</span></p>`:`<p class="flwhy"><span>Pick what to train this week</span></p>`)
+   :S.p==="rest"?`<div class="flint one"><button class="btn gold" data-act="flgo" data-id="${id}" data-v="normal">Rest this week</button></div>`
+   :`<p class="flq">${nm(S.p)} · how hard?</p><div class="flint">${["light","normal","heavy"].map(i=>{const v=fatigueAfter(G,f,S.p,i);return `<button class="fli i-${i}${A&&A.p===S.p&&A.i===i?" rec":""}" data-act="flgo" data-id="${id}" data-v="${i}"><b>${INTENSITY[i].name}</b><small class="${v>55?"redt":v>30?"warnt":"greent"}">${fatWord(v)}</small></button>`;}).join("")}</div>
+     <button class="flw4" data-act="flw4" aria-pressed="${!!w4}">${FL_BOX(w4)}<span>Keep this for 4 weeks</span></button>`;
+  return `<h2>Train: ${esc(f.name)}</h2><div class="flgrid" role="group" aria-label="Training programme">${FL_TILES().map(tile).join("")}</div><div class="fllow">${low}</div>`;}
+
+/* ---------- 1 change her style ---------- */
+/* spend every point the new line can take, then what is left on moves that belong to no other line; points nothing can take stay in hand */
+function flSpend(G2,f,li,rest,keep){let n=0,guard=0;const own=s=>s.line===li&&s.school&&s.school!=="build",free=s=>!s.school||s.school==="build"||s.line>2;
+  for(const pass of rest?[own,free]:[own])while(f.sp>0&&guard++<400){const ok=skillList(f.id).filter(s=>pass(s)&&!skillBlock(f,s.id).length);if(!ok.length)break;
+      const v=s=>(s.row||0)*3-((f.skills||{})[s.id]||0)+(s.passive?.5:0);const p=ok.sort((a,b)=>v(b)-v(a))[0];if(!learnSkill(G2,f.id,p.id))break;n++;if(!rest&&heroLine(f)===li)return n;}
+  if(rest&&!keep){const act=skillList(f.id).filter(s=>!s.passive&&(f.skills[s.id]||0)>0).sort((a,b)=>(own(b)-own(a))||(b.row||0)-(a.row||0)||(f.skills[b.id]-f.skills[a.id]));f.equip=act.slice(0,MAX_EQUIP).map(s=>s.id);}
+  return n;}
+/* what switching would take: points already in hand, a reset, or more training first. Worked out on a copy */
+function flStySim(f,li){const mk=()=>{const c=JSON.parse(JSON.stringify(f));return [{...G,F:{...G.F,[f.id]:c}},c];};
+  if((f.sp||0)>0){const [g,c]=mk(),n=flSpend(g,c,li,false);if(heroLine(c)===li)return {mode:"add",c,n};}
+  const spent=skPointsSpent(f);if(spent||(f.sp||0)>0){const [g,c]=mk();flReset(g,c,li);if(heroLine(c)===li)return {mode:"reset",c,back:spent,cost:skResetCost(f)};}
+  const s0=skillList(f.id).filter(s=>s.line===li&&s.school&&s.school!=="build"&&!s.pre).sort((a,b)=>(a.row||0)-(b.row||0))[0];
+  const B=s0?skillReqs(f.id,s0.id,1).filter(q=>f.a[q.k]+1e-6<q.v):[];return {mode:"no",need:B[0]||null};}
+/* her hidden power is not part of a style, so its level is bought back first */
+function flReset(g,f,li){const tr=f.trLv||1,base=f.trBase||1;resetAllSkills(g,f.id);const c=Math.max(0,tr-base)*TR_COST;if(c&&f.sp>=c){f.trLv=tr;f.sp-=c;}flSpend(g,f,li,true);}
+const flBd=k=>`<span class="stybadge sm st-${k}">${FSTYLE[k]}</span>`;
+function flStyRows(f){const L=styleLines(f);if(!L||f.camp!=="player")return "";
+  return `<div class="flsty"><b>Change style</b>${L.filter(x=>!x.cur).map(x=>{const s=flStySim(f,x.i),t=s.mode==="add"?`Uses ${s.n} of your points`:s.mode==="reset"?(s.cost?fmt(s.cost):"Free"):"Not yet earned";
+    return `<button class="flso${s.mode==="no"?" no":""}" data-act="flsty" data-id="${f.id}" data-v="${x.i}">${flBd(x.st)}<span>${esc(x.name)}</span><em>${t}</em><i aria-hidden="true">▸</i></button>`;}).join("")}</div>`;}
+{const _h=styleHelpHTML;styleHelpHTML=function(id){const h=_h(id),f=G.F[id],r=f?flStyRows(f):"";return r?h.replace(/<div class="shl">[\s\S]*?<\/div>/,()=>r):h;};}
+XMODAL.flsty=m=>{const f=G.F[m.id],x=(styleLines(f)||[])[m.li];if(!f||!x)return {body:"",foot:true};const s=flStySim(f,m.li),st=x.st,win=FSTYLE_BEATS[st]||[],lose=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(st));
+  const poor=s.mode==="reset"&&s.cost>G.cash,wn=s.mode==="no";
+  const L=wn?[s.need?`Train ${ATTR_LABEL[s.need.k]} to ${fmtA(s.need.v)} first (now ${fmtA(f.a[s.need.k])})`:"Not enough skill points yet. Wait for a level up"]
+   :s.mode==="add"?[`Uses skill points you have: ${s.n} pts`,"Current skills stay, no reset"]
+   :[`Current skills are reset, you get back ${s.back} pts`,`Points go back in for you: ${esc(x.name)}`,s.c.sp>0?`${s.c.sp} points for you to spend`:""].filter(Boolean);
+  return {foot:false,body:`<h2>Change style: ${esc(f.name)}</h2><p class="flto">${styleBadge(f)}<i aria-hidden="true">▸</i><span class="stybadge st-${st}">${FSTYLE[st]}</span></p>
+   <ul class="fll">${L.map(t=>`<li>${t}</li>`).join("")}</ul>
+   <div class="shw"><span>Beats</span><i>${win.map(flBd).join("")}</i><span>Loses to</span><i>${lose.map(flBd).join("")}</i></div>
+   ${s.mode==="reset"?`<p class="flcost"><span>Cost</span><b class="${poor?"redt":"goldt"}">${s.cost?fmt(s.cost):"first reset is free"}</b></p>`:""}
+   <div class="mfoot"><button class="btn ghost" data-act="flstyback" data-id="${f.id}">Cancel</button>${wn?`<button class="btn primary" data-act="flstytrain" data-id="${f.id}">Go train ▸</button>`:`<button class="btn primary" data-act="flstygo" data-id="${f.id}" data-v="${m.li}" ${poor?"disabled":""}>${poor?"Not enough money":"Switch"}</button>`}</div>`};};
+
+/* ---------- skill points: a yellow banner from the game itself (Man: "not Kru Daeng here, the system; press the banner or close it; then the points go up by themselves the way the player wants this fighter to be") ---------- */
+const flCan=f=>!!f&&f.camp==="player"&&f.sp>0&&skillList(f.id).some(k=>hasTree(f.id)?!skillBlock(f,k.id).length:((k.lv||1)<=f.lvl&&((f.skills||{})[k.id]||0)<3));
+const flPts=()=>flOk()?roster(G).filter(flCan):[];
+function flBanHTML(){const L=flPts();if(!L.length||flS(G).skOff===gameWeek(G))return "";
+  return `<div class="flban"><button class="flbanb" data-act="flskill" data-id="${L[0].id}"><b>${L.length>1?`${L.slice(0,3).map(f=>esc(f.name)).join(" ")} have skill points`:`${esc(L[0].name)} You have ${L[0].sp} pts`}</b><span>Tap to level them up for you ▸</span></button><button class="xbtn" data-act="flbanx" aria-label="Close">✕</button></div>`;}
+/* spend what is in hand along one line (then on moves that belong to no line); what she carries into the ring stays as the player set it */
+function flUp(g,f,li){if(li<0||!hasTree(f.id))return autoSkills(g,f);return flSpend(g,f,li,true,true);}
+XMODAL.flskill=m=>{const f=G.F[m.id];if(!f)return {body:"",foot:true};const L=f.camp==="player"?styleLines(f):null,cur=L?heroLine(f):-1,sel=m.li==null?cur:m.li,c=JSON.parse(JSON.stringify(f));flUp({...G,F:{...G.F,[f.id]:c}},c,sel);
+  const got=skillList(f.id).map(k=>[k.name,(f.skills||{})[k.id]||0,(c.skills||{})[k.id]||0]).filter(x=>x[2]>x[1]);
+  return {foot:false,body:`<h2>Skills: ${esc(f.name)}</h2><p class="flsp">You have <b class="goldt">${f.sp}</b> points ${L?" · Which style should she grow into?":""}</p>
+   ${L?`<div class="flaim" role="group" aria-label="Fighting style">${L.map(x=>{const s=x.i===cur?null:flStySim(f,x.i);return `<button class="flso${x.i===sel?" on":""}${s&&s.mode==="no"?" no":""}" data-act="flaim" data-id="${f.id}" data-v="${x.i}" aria-pressed="${x.i===sel}">${flBd(x.st)}<span>${esc(x.name)}</span><em>${!s?"Now":s.mode==="add"?"Can switch":s.mode==="reset"?(s.cost?fmt(s.cost):"Free"):"Not yet earned"}</em></button>`;}).join("")}</div>`:""}
+   ${got.length?`<ul class="flgot">${got.slice(0,4).map(([n,a,b])=>`<li><b>${esc(n)}</b><span>${a?`Rank ${a} ▸ ${b}`:`New · rank ${b}`}</span></li>`).join("")}${got.length>4?`<li><b>and ${got.length-4} more</b></li>`:""}</ul>`:`<p class="meta">These points can't go into this line yet. Train the stats first</p>`}
+   <div class="mfoot"><button class="btn ghost" data-act="fighter" data-id="${f.id}" data-v="skill">Pick myself</button><button class="btn primary big" data-act="flupgo" data-id="${f.id}" data-v="${sel}" ${got.length?"":"disabled"}>Do it</button></div>`};};
+
+/* ---------- 4 the week sheet ---------- */
+/* nothing is dropped: letters, scenes and choices stay where they were, this only lines up the doors */
+const flIdle=()=>!!(G&&!G.ended&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&!UI.creator&&!UI._iris&&!document.getElementById("minibag")&&!document.getElementById("xmg"));
+let FL_T=0;
+function flWait(){clearTimeout(FL_T);if(!UI.flNext)return;let n=0;const go=()=>{if(!UI.flNext||!G)return;if(!flIdle()){n=0;FL_T=setTimeout(go,300);return;}if(++n<2){FL_T=setTimeout(go,220);return;}UI.flNext=0;UI.tab="home";UI.modal={type:"flweek"};render();};FL_T=setTimeout(go,200);}
+function flWeekHTML(){flApply();const R=roster(G),row=(t,b,btn,ok)=>`<div class="flw${ok?" ok":""}"><small>${t}</small><b>${b}</b>${btn||(ok?"<i class=\"flok\" aria-label=\"Done\">✓</i>":"")}</div>`,bt=(a,t,x="")=>`<button class="btn sm" data-act="${a}" ${x}>${t}</button>`;
+  const todo=R.filter(f=>flMine(f)&&!trLocked(f)),L=[];
+  L.push(row("Train",todo.length?`${todo.length} not set yet`:flTr()?"Set automatically":"All set",todo.length?bt("tlockall","Same as before"):"",!todo.length));
+  const mine=(G.bookings||[]).filter(b=>G.F[b.a]&&G.F[b.a].camp==="player").sort((a,b)=>a.week-b.week),now=mine.filter(b=>b.week===G.week),nx=mine[0],un=now.filter(b=>!b.planSet);
+  const vs=b=>`${esc(G.F[b.a].name)} vs ${esc(G.F[b.b].name.split(" ")[0])}`;
+  if(now.length)L.push(row("Tonight's bout",now.map(vs).join("<br>"),un.length?bt("flplan","Set it for me"):"",!un.length));
+  else if(nx)L.push(row("Next fight",`${vs(nx)} · ${nx.week-G.week} weeks`,"",true));
+  else L.push(row("Fights",G.offers&&G.offers.length?`${G.offers.length} offers waiting`:"No bout this week",G.offers&&G.offers.length?bt("tab","Choose",'data-v="fights"'):"",!(G.offers&&G.offers.length)));
+  const used=G.campUsed&&CAMP_ACTIONS[G.campUsed],k=(G.actHist||[])[0],a=k&&CAMP_ACTIONS[k],can=a&&!a.hidden&&!a.mg&&!(a.yt&&!ytIn(G,a.yt))&&!campActLocked(G,a)&&!(a.cost>0&&G.cash<a.cost);
+  L.push(used?row("Camp activities",esc(used.name),"",true):`<div class="flw two"><small>Camp activity</small><b>Not chosen yet</b><span>${can?bt("flact",`${esc(a.name)} again ${a.cost>0?` ${fmt(a.cost)}`:""}`,`data-v="${k}"`):""}${bt("flacts",can?"Something else":"Select")}</span></div>`);
+  const m=mailBadge();if(m)L.push(row("New letters",`${m} letters`,bt("flmail","Read")));
+  const n=fightsNow();return `<h2>Week ${Math.min(G.week,52)}</h2><div class="flweek">${L.join("")}</div><div class="mfoot"><button class="btn ghost" data-act="closeModal">To camp</button><button class="btn primary big" data-act="endgo">${n?`Fight!${n>1?` (${n} fights)`:""} ▸`:"End week ▸"}</button></div>`;}
+XMODAL.flweek=()=>({body:flWeekHTML(),foot:false});
+
+/* ---------- 5 fights ---------- */
+/* The bill for tonight drops, lands with a bang, holds a beat, then tears down the middle and the ring is behind it. A tap skips the hold */
+function flSlam(b,cb){if(typeof document==="undefined"||JUICE_RM()||(typeof gtOn==="function"&&gtOn()&&b.id===GT_BOUT)){irisIn(cb);return;}if(UI._iris)return;UI._iris=1;
+  const d=document.createElement("div"),P=posterHTML(b,true),q=UI.flq;d.className="flslam";d.innerHTML=`<div class="flp">${P}</div><div class="flh l" hidden>${P}</div><div class="flh r" hidden>${P}</div><i class="flf"></i>${q&&q.n>1?`<b class="fln">Bout ${q.i}/${q.n}</b>`:""}`;document.body.appendChild(d);try{mountCanvases();startLoops();}catch(e){} /* the two on the bill are live sprites */
+  let done=0;const land=setTimeout(()=>{AU.sfx("whstamp");AU.sfx("kd");buzz&&buzz([40]);d.classList.add("hit");},170);
+  const open=()=>{if(done)return;done=1;clearTimeout(land);clearTimeout(hold);d.classList.add("split");d.querySelector(".flp").remove();d.querySelectorAll(".flh").forEach(e=>e.hidden=false);UI._iris=0;try{cb&&cb();}finally{setTimeout(()=>d.remove(),420);}};
+  const hold=setTimeout(open,1150);d.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();open();});}
+/* with Kru writing the plans, a routine bout goes from the bill straight to the bell; anything that asks for a decision still stops at the pre-fight screen */
+function flStraight(b){if(!flFp()||!b||!b.planSet||b.watch||b.region||b.ev||b.dm||b.brawl||BIGFIGHT(b)||POSTER(b)||waiBig(b))return false;const f=G.F[b.a];return !!f&&!f.injury&&f.fatigue<=55&&(G.bookings||[]).includes(b);}
+/* the rest of a routine bout at once: orders from the corner as AUTO would give them, the same corner care AUTO gives */
+const flEndOk=U=>!!(U&&U.F&&U.stage==="playing"&&!U.tape&&!U.brawl&&!U.b.watch&&autoOK(U)&&!autoBig(U.b));
+function flFinish(){const U=UI.fight;if(!flEndOk(U))return;const F=U.F;clearTimeout(U.timer);U.cutin=null;U.rban=null;while(!roundDone(F))U.pending.push(...fightEx(F));U.shown.push(...U.pending.filter(x=>!x.bell&&!x.tired));U.pending=[];roundFinish(F);
+  while(!F.over){applyCare(F,AUTO_CARE);F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);F.A.autoSkill=true;(U.rdI=U.rdI||[]).push([F.A.instr||"none",F.B.instr||"none"]);const lg=fightRound(F);U.shown.push({rd:`Round ${F.round}`},...lg);}
+  U.finish=1;fightEnd();}
+
+/* the next one with points, or done */
+function flNextPts(id){const L=flPts().filter(f=>f.id!==id);UI.modal=L.length?{type:"flskill",id:L[0].id}:null;render();}
+
+/* ---------- actions and hooks ---------- */
+Object.assign(ACT,{
+ flauto:d=>{const S=flS(G);AU.sfx("plan");if(d.v==="sp"){ACT.spartoggle({});return;}S[d.v]=!S[d.v];FL_KEY={};
+   if(S[d.v])flApply(true);else if(d.v==="fp")for(const b of G.bookings||[]){if(b.fla&&b.fla===(b.plan||"")+"|"+((b.tac&&b.tac.target)||""))b.planSet=false;delete b.fla;}
+   try{window.MTM_STATS&&MTM_STATS.track("flow_auto",{k:d.v,on:!!S[d.v]});}catch(e){}
+   toast(S[d.v]?(d.v==="tr"?"Training is set for everyone, every week":"Fight plans are set for every bout"):"Back to setting it yourself");save();render();},
+ flpre:d=>{const f=G.F[d.id];if(!f)return;AU.sfx("ui");UI.flSel={id:d.id,p:d.v,w4:UI.flSel&&UI.flSel.id===d.id?UI.flSel.w4:autoOn(f)};render();},
+ flw4:()=>{if(UI.flSel){UI.flSel.w4=!UI.flSel.w4;AU.sfx("ui");render();}},
+ flgo:d=>{const f=G.F[d.id],S=UI.flSel;if(!f||!S||S.id!==d.id||handLocked(f))return;UI.flSel=null;f.plan={...f.plan,preset:S.p,intensity:S.p==="rest"?"normal":d.v};
+   if(S.w4&&S.p!=="rest"){f.autoTr=gameWeek(G)+3;autoPlans();}else if(autoOn(f))ACT.autotr({id:f.id});UI.modal=null;ACT.tlock({id:d.id});},
+ flsty:d=>{UI.modal={type:"flsty",id:d.id,li:+d.v,back:UI.modal};AU.sfx("ui");render();},
+ flstyback:()=>{UI.modal=UI.modal&&UI.modal.back||null;render();},
+ flstytrain:d=>{UI.modal=null;UI.tview="cards";ACT.tab({v:"train"});if(!handLocked(G.F[d.id])){UI.flSel=null;UI.modal={type:"tpick",id:d.id};render();}},
+ flstygo:d=>{const f=G.F[d.id],li=+d.v;if(!f)return;const s=flStySim(f,li);if(s.mode==="no"||(s.mode==="reset"&&s.cost>G.cash))return;const m=UI.modal;
+   if(s.mode==="add")flSpend(G,f,li,false);else{flReset(G,f,li);G.cash-=s.cost;}AU.sfx("skillup");save();UI.modal=m&&m.back||null;if(UI.modal&&UI.modal.type==="flskill"&&!flCan(f)){const L=flPts();UI.modal=L.length?{type:"flskill",id:L[0].id}:null;}popToast(`${f.name} · ${FSTYLE[fightStyle(f)]}`,"ok");
+   try{window.MTM_STATS&&MTM_STATS.track("style_change",{id:f.id,mode:s.mode,to:fightStyle(f)});}catch(e){}render();},
+ flskill:d=>{UI.modal={type:"flskill",id:d.id};AU.sfx("ui");render();},
+ flbanx:()=>{flS(G).skOff=gameWeek(G);save();render();},
+ flaim:d=>{const f=G.F[d.id],li=+d.v,m=UI.modal;if(!f||!m)return;AU.sfx("ui");if(li!==heroLine(f)&&flStySim(f,li).mode!=="add"){UI.modal={type:"flsty",id:d.id,li,back:{type:"flskill",id:d.id}};render();return;}UI.modal={type:"flskill",id:d.id,li};render();},
+ flupgo:d=>{const f=G.F[d.id];if(!f)return;const n=flUp(G,f,+d.v);if(!n)return;AU.sfx("skillup");save();popToast(`${f.name} · up ${n} steps`,"ok");try{window.MTM_STATS&&MTM_STATS.track("skill_auto",{id:f.id,n,style:fightStyle(f)});}catch(e){}flNextPts(d.id);},
+ flnext:()=>{UI.flNext=1;ACT.closeModal();flWait();},
+ flplan:()=>{for(const b of G.bookings||[]){const f=G.F[b.a];if(!f||f.camp!=="player"||b.planSet||b.week!==G.week)continue;let A=null;try{A=planAdvice(b);}catch(e){}if(A&&PLANS[A.pl]){b.plan=A.pl;b.tac={...(b.tac||{}),target:A.tg||"body"};b.planSet=true;}}AU.sfx("plan");save();render();},
+ flact:d=>{UI.flNext=1;UI.modal=null;ACT.campact({v:d.v});flWait();},
+ flacts:()=>{UI.flNext=1;ACT.campacts({});flWait();},
+ flmail:()=>{UI.flNext=1;ACT.mail({});flWait();},
+ flend:()=>flFinish()});
+/* "next" pressed on the page it points to goes one step further: the next fighter's sheet, the first offer */
+{const _g=ACT.ewgo;ACT.ewgo=function(d){const at=UI.tab,r=_g.apply(this,arguments);if(at!==UI.tab||UI.modal)return r;
+   if(at==="train"){const f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x));if(f){UI.tview="cards";ACT.tpick({id:f.id});}}
+   else if(at==="fights"&&typeof document!=="undefined"){UI.fsub="offers";render();const e=document.querySelector('main [data-act="accept"],main [data-act="consider"]');if(e){e.scrollIntoView({block:"center",behavior:"smooth"});e.classList.add("flping");setTimeout(()=>e.classList.remove("flping"),1200);}}
+   return r;};}
+{const _t=ACT.tab;ACT.tab=function(){if(UI.modal&&UI.modal.type==="flweek")UI.modal=null;UI.flNext=0;return _t.apply(this,arguments);};
+ const _p=ACT.tpick;ACT.tpick=function(){UI.flSel=null;return _p.apply(this,arguments);};
+ const _s=ACT.fspeed;ACT.fspeed=function(){const r=_s.apply(this,arguments);SETTINGS.fspd=UI.speed;saveSettings();return r;};
+ const _e=endWeek;endWeek=function(){flApply();UI.flNext=0;try{for(const b of G.bookings||[])if(b.week===G.week&&G.F[b.a]&&G.F[b.b]){sheetFor(G.F[b.a]);sheetFor(G.F[b.b]);}}catch(e){} /* tonight's sprites load while the week plays */return _e.apply(this,arguments);};
+ const _r=render;render=function(){if(typeof G!=="undefined"&&G&&(G.flow&&(G.flow.tr||G.flow.fp))&&!UI.fight&&!UI.scene&&!UI.montage)flApply();return _r.apply(this,arguments);};}
+UI.speed=[1,2,3].includes(SETTINGS.fspd)?SETTINGS.fspd:1;
+
+/* ---------- the speaker in the top bar (Man: "the music is on all the time, it gets tiring") ---------- */
+/* one tap silences the whole game and it stays that way next time; music alone is still a switch in Settings */
+const FL_SPK=on=>`<svg class="pxi flspk" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f3efff" d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5z"/>${on?'<path fill="#f2c14e" d="M7 4h1v4H7zM9 3h1v1H9zM10 4h1v4h-1zM9 8h1v1H9z"/>':'<path fill="#ff6b7d" d="M7 4h1v1H7zM8 5h1v2H8zM9 5h1v2H9zM10 4h1v1h-1zM7 7h1v1H7zM10 7h1v1h-1z"/>'}</svg>`;
+function flMuteHTML(){return `<button class="iconbtn flmute" data-act="flmute" aria-pressed="${!!SETTINGS.mute}" aria-label="${SETTINGS.mute?"Unmute":"Mute"}">${FL_SPK(!SETTINGS.mute)}</button>`;}
+ACT.flmute=()=>{SETTINGS.mute=!SETTINGS.mute;saveSettings();AU.setMuted(!!SETTINGS.mute);if(!SETTINGS.mute){AU.resume();AU.sfx("ui");}render();};
+if(SETTINGS.mute)AU.muted=true;
+
+/* ---------- why she lost, said straight (Man: "our style, power, loses to theirs, inside") ---------- */
+/* styles first and big when that is what happened, with the badges the player knows; the other reasons follow, one line each. Longer advice stays in the review */
+function flLossHTML(F){const L=lossWhy(F),A=F.A.fst,B=F.B.fst,sty=A&&B&&styleEdge(B,A)>0,rest=sty?L.filter(x=>x[3]!==`Style matchup lost: ${FSTYLE[A]} Loss ${FSTYLE[B]}`):L;
+  return `${sty?`<p class="flls"><span>Our style</span><b class="stybadge st-${A}">${FSTYLE[A]}</b><span>loses to theirs</span><b class="stybadge st-${B}">${FSTYLE[B]}</b></p>`:""}${rest.length?whyHTML(rest,true).replace("Why you lost",()=>sty?"Also":"Why you lost"):""}`;}
+
+/* ================= v1.91.560 (Man, 26 Dec 2026): "I hardly read the commentary any more, it isn't funny and it all sounds the same" =================
+   Why it went unread: every blow replaced the line, so at x1 a call lived 1.5 s and at x3 0.4 s, and the end-of-round call only ever picked the first two of nine.
+   Now the booth has its own clock: a line stays long enough to read whatever the speed, only something bigger may cut in, and plain blows in between go uncalled (the points already pop).
+   What it says is new too: each call is one whole joke, it notices what is going on (a run, a run of misses, one weapon again and again, tired legs, the score),
+   and every bout carries one little story from ringside that moves on a step at a time. No line twice in a bout, and the last sixty are kept out of the next ones. */
+const BT={
+ punch:["{a} lands! {d} glances at the exit sign","{a} connects! {d} sees stars before sunset","{a} lands it straight! {d} needs a new ID photo","Flush! {d} no longer recalls dinner","{a} throws two punches and one more on the house","{a} delivers that punch to the door, no signature needed","{a} knocks. {d} was slow to answer","{a} is straighter with the right than any ex"],
+ kick:["{a} lands the kick! Sounds like auntie beating a pillow","{a} brings the shin! {d} asks for a spare leg","{a} kicks the same spot, address memorised","On the leg. Stairs will be hard for {d} tomorrow","{a} lands full shin. My own leg hurts","Kicks like that, {a} must be out of banana trees","A kick that loud, every dog in the street went quiet","{d} lifts a leg to check it… and gets all of it"],
+ knee:["{a} drives a knee! The dinner of {d} asks to leave","Knee to the belly! {d} now breathes in another language","Holding each other this tight, and not in love","{a} hugs, then knees. Only half of it was warm","Another knee! {d} would like to go home","{a} has knees sharper than an exam-day pencil"],
+ elbow:["{a} grazes an eyebrow! That is a free trim","{a} lands the elbow! Short, clear, to the point","The elbow of {a} arrives faster than a power bill","{d} saw the elbow. The head did not agree to move","One elbow, and {d} will remember the name {a}"],
+ miss:["{a} swats a mosquito. {d} is fine","{d} ducks as if a teacher walked in","Whoosh! That wind, I need a jacket","{d} slips it, with a little smile. The nerve","Who was that {w} for, {a}? Nobody lives there","One step back saves {d} thousands in doctor bills","Almost! Almost… there are no points for that word","The {w} goes past, {d} could smell the glove"],
+ counter:["{d} came to visit, so {a} opened the door","{a} counters! Exact change, not a baht short","One question, two answers. {a} is generous","{d} left the door open, {a} is already sitting down","{a} had that counter ready since yesterday","{a} waited for that longer than for a bus"],
+ crit:["Wow! I am saving that one for bedtime","Flush! The neighbours rang to ask what that was","{a} goes heavy! Even the referee gulped","An expensive one, and {d} paid in cash","So loud the pi skipped a note"],
+ kd:["{d} lies down as if for fun. The face says otherwise","Down! The referee counts, the crowd counts, a kid learns to count","{d} is just resting the eyes in the middle of the ring","Down! Is the canvas nice and cool, {d}?"],
+ ko:["Over! {a} puts {d} to bed before nine","Knockout! Home early, and no traffic","{a} turned off the light. Sweet dreams, {d}","Knockout! I had not finished my sentence"],
+ end:["End of the round! If you need the toilet, run","End of the round! Cold water. I would like one too","The bell! Both found the right corner. Well done","End of the round! The fists stop, Auntie Taew does not"],
+ run:["{a} lands one after another, {d} cannot settle","{a} is warmed up. Somebody pull the plug","{d} only receives, like a letterbox"],
+ air:["Nobody is more hurt than the air this round","Both are great at hitting air. The air gives up","They take turns missing. Lovely manners"],
+ same:["The {w} again! {a} has a one-item menu today","{a} throws the {w} so often I have run out of words","How many {w}s is that? I lost count"],
+ hurt:["{x} is standing on heart alone","{x} has legs like glass noodles now","{x} is badly hurt and still says \"I'm fine\""],
+ tired:["{x} is panting so hard I am out of breath","{x} moves like a Monday morning","{x} is on red battery"],
+ last:["{x} is behind. Time to empty the pockets","Last round. {x} has no need to save any for tomorrow"],
+ even:["So close the judges have asked for a calculator","Level on points. I forgot to eat my dinner"]};
+const BT_TALE=[
+ ["Auntie Taew brought a basin to bang. Brand new","Auntie Taew hits the basin so hard it has a dent","Auntie Taew went through the basin! Still banging","Auntie Taew is borrowing the neighbour's rice pot"],
+ ["A man in the front row is asleep. He paid for that seat","Still asleep. Through all of this","The man woke up! He asks which bout this is","Now he is the loudest fan here. For the wrong side"],
+ ["Just me tonight, my partner went for meatballs","My partner is still gone. Long meatball queue","My partner is back! No meatballs left, only sauce","So we sniff the sauce and watch the fight. Not bad"],
+ ["A dog at ringside is watching harder than I am","The referee chases the dog. The dog chases the referee","The dog is in a judge seat now, scoring","Two barks. I think that is for the red corner"],
+ ["My mic is dying. If it goes quiet, I am still talking","Hello, can you hear me? Oh. You heard all of it?","New batteries in, borrowed from the fan remote","Now the fan will not turn off. We are all blowing away"],
+ ["I ordered a mild papaya salad for after the bout","My papaya salad is here. Ten chillies. I said mild","Very spicy. That last shot was spicier","I am in tears. Not moved, just papaya salad"],
+ ["A kid in the back asks Mum why they are so angry","Mum says they are not angry, they are at work","The kid wants to be a referee one day. No bruises","Mum says that is lovely, homework first"],
+ ["The piper has been red in the face since the first tune","The pi speeds up, the piper is turning purple","The piper raises a hand… to ask for air","Air at last! The pi is louder than before"],
+ ["Announcement: a white truck is blocking the rice shop","White truck, please. The shop owner has the guard up","The owner of that truck is… oh. It is mine","I will talk faster now, I have a truck to move"],
+ ["The coach stands very still. The knees do not","The coach has shouted the voice away, only hand signals now","The coach is shadowboxing at ringside, and winning","The person next to the coach has moved two seats away"]];
+const BT_PRI={ko:9,wake:9,kd:8,rage:7,cut:7,skill:6};
+/* reading time: about 24 Thai letters a second plus a beat, never under a second and a half */
+const btHold=t=>Math.max(1500,Math.min(3000,700+String(t||"").length*42));
+const btSeen=()=>UI.btSeen||(UI.btSeen=[]);
+function btPick(B,L){const S=btSeen(),ok=L.filter(t=>!B.used[t]),fresh=ok.filter(t=>!S.includes(t)),P=fresh.length?fresh:ok;if(!P.length)return "";const t=P[Math.floor(Math.random()*P.length)];B.used[t]=1;S.push(t);if(S.length>60)S.shift();return t;}
+function btState(F,B,e){const x=s=>({x:s.name}),A=F.A,D=F.B;
+  if(B.run>=3&&!B.d1&&B.runS){B.d1=1;return [BT.run,{}];}
+  if(B.air>=3&&!B.d2){B.d2=1;return [BT.air,{}];}
+  if(B.same>=3&&!B.d3&&e.w){B.d3=1;return [BT.same,{}];}
+  for(const s of [A,D]){if(s.hp<32&&!B["h"+s.name]){B["h"+s.name]=1;return [BT.hurt,x(s)];}if(s.sta<28&&!B["t"+s.name]){B["t"+s.name]=1;return [BT.tired,x(s)];}}
+  const sc=F.cards.reduce((n,c)=>n+c[0]-c[1],0);
+  if(F.rounds>1&&F.round>=F.rounds&&Math.abs(sc)>=1&&!B.d4){B.d4=1;return [BT.last,x(sc<0?A:D)];}
+  if(F.round>=2&&!sc&&!B.d5){B.d5=1;return [BT.even,{}];}return null;}
+function boothCall(U,e,F,sd){const now=performance.now(),B=U.bt||(U.bt={used:{},n:0,run:0,runS:"",air:0,same:0,sw:"",ti:0});
+  /* keep count of what is going on, whether or not it gets said */
+  if(e.ev==="hit"||e.ev==="counter"){B.run=B.runS===sd?B.run+1:1;B.runS=sd;B.air=0;const k=sd+e.w;B.same=B.sw===k?B.same+1:1;B.sw=k;}else if(e.ev==="miss")B.air++;
+  const p=BT_PRI[e.ev]||(e.crit?4:1);if(U.caption&&U.capAt){const left=btHold(U.caption.text)-(now-U.capAt);if(left>0&&!(p>=6&&p>(U.caption.pri||5))&&!(p>(U.caption.pri||0)&&now-U.capAt>900&&p>=4))return null;}
+  const cap=t=>({text:t,side:e.ev==="miss"?"":sd,heat:fightHeat(F),pri:p}),o={a:e.an,d:e.dn,w:WNAME[e.w]||""},fill=(t,q)=>t.replace(/\{(\w)\}/g,(m,k)=>(q||o)[k]??o[k]??"");
+  const own=BT[e.ev==="hit"?(e.crit?"crit":e.w):e.ev];
+  if(!own||(F.B.f&&F.B.f.grp&&CREATURE_COM[F.B.f.grp]))return cap(comLine(e,F,U.rng)); /* skills, cuts, waking up and the odd opponents keep their own lines */
+  let t="",q=null;B.n++;
+  if(e.ev==="ko"&&fightHeat(F)>=2&&Math.random()<.5)t=comLine(e,F,U.rng);
+  else if(p>=4)t=btPick(B,own);
+  else{const s=B.n>2&&btState(F,B,e);if(s){t=btPick(B,s[0]);q=s[1];}
+    if(!t&&!U.b.brawl&&B.n>=3&&B.n%3===0){if(!B.tale){const L=btTale();B.tale=BT_TALE[L];}t=B.tale[B.ti++]||"";if(t)return {...cap(t),side:""};}
+    if(!t)t=btPick(B,own);}
+  if(!t)t=comLine(e,F,U.rng);return cap(fill(t,q));}
+/* a different ringside story each bout, all ten before any comes back */
+function btTale(){const D=UI.btTales&&UI.btTales.length?UI.btTales:(UI.btTales=BT_TALE.map((_,i)=>i).sort(()=>Math.random()-.5));return D.pop();}
+function boothEnd(U){const B=U.bt||(U.bt={used:{},n:0,run:0,runS:"",air:0,same:0,sw:"",ti:0});return btPick(B,[...BT.end,...BT.end,...COM.end])||COM.end[0];}
+{const _t=tick;tick=function(){const U=UI.fight,c=U&&U.caption,r=_t.apply(this,arguments);if(UI.fight===U&&U&&U.caption!==c)U.capAt=performance.now();return r;};}
+
+/* ================= v1.91.560 (Man, 26 Dec 2026): "the music loops; when it was coded music it wasn't this annoying" =================
+   The recorded camp theme came round every 38 s for as long as the camp was open, and the pi in the fight played the same 32 notes without a breath.
+   Camp by day: the recorded theme plays through once, then steps aside for the camp's coded tune in a light day arrangement — five short parts that never come in the same order twice running —
+   a few quiet seconds, and round again. The recording is on for about a third of the time instead of all of it. Night keeps its own coded tune.
+   Fight: the pi rests every other phrase and has two more phrases to choose from; drums and ching keep the pace as before. */
+Object.assign(AU,{dayCode:false,dayAt:0,DAY_REC:52000,DAY_CODE:112000,DAY_REST:7000,DAY_VOL:.75,
+  /* the day side of the camp: when to hand over */
+  dayFlip(on,now){this.dayCode=on;this.dayAt=now;const t=this.ctx.currentTime;if(on){this.trkStop(3);this.tempo=88;this.music.gain.setTargetAtTime(this.DAY_VOL,t+2,.8);this.step=0;this.dSec=-1;this.dQ=null;this.next=t+2.2;}
+    else{this.music.gain.setTargetAtTime(.2,t,.8);this.trkStart("hub",3);}},
+  /* five parts: A the old tune, B an answer, C high and sparse, D only the bass and bells, E the tune an octave down */
+  DB:[79,0,76,0,74,0,72,74,76,0,0,0,69,0,72,0,74,0,72,0,69,67,0,69,72,0,0,0,0,0,0,0],
+  DC:[0,0,84,0,0,0,81,0,79,0,0,0,0,0,81,79,76,0,0,0,79,0,0,0,74,0,0,0,0,0,0,0],
+  DCH:[[48,64,67],[45,60,64],[53,65,69],[43,59,62]],
+  dayStep(s,t,spb){const m=this.music,st=s%8,hz=n=>440*Math.pow(2,(n-69)/12);
+    if(s===0){this.dSec=(this.dSec==null?-1:this.dSec)+1;if(!this.dQ||!this.dQ.length){const last=this.dP;this.dQ=[0,1,2,3,4].sort(()=>Math.random()-.5);if(this.dQ[0]===last)this.dQ.push(this.dQ.shift());}this.dP=this.dSec===0?0:this.dQ.shift();}
+    const q=this.dP||0,C=this.DCH[(s>>3)%4],L=q===1?this.DB:q===2?this.DC:q===3?null:this.HUB,n=L&&L[s],up=q===4?-12:0;
+    if(st===0)this.tone(t,{f:hz(C[0]),type:"triangle",dur:spb*4.5,peak:.2,bus:m});if(st===4&&q!==2)this.tone(t,{f:hz(C[0]+7),type:"triangle",dur:spb*2.5,peak:.11,bus:m});
+    if(q!==0&&st%2===1)this.tone(t,{f:hz(C[1+(st>>1)%2]+12),type:"sine",dur:spb*.8,peak:.035,bus:m});
+    if(s%16===0)[2600,3900].forEach((f,k)=>this.tone(t,{f,dur:.6/(k+1),peak:.028/(k+1),bus:m}));if(s%16===8)this.tone(t,{f:3100,dur:.05,peak:.028,bus:m});
+    if((q===1||q===4)&&(st===0||st===5))this.tone(t,{f:118,to:82,dur:.18,peak:.16,bus:m});
+    if(n){this.tone(t,{f:hz(n+up),type:"triangle",dur:spb*1.8,peak:.14,bus:m});if(q!==2)this.tone(t,{f:hz(n+up+12),type:"sine",dur:spb*.8,peak:.03,bus:m});}},
+  /* two more phrases for the pi; every other pass it takes a breath */
+  MELB:[74,0,76,74,71,0,69,71,74,0,0,71,69,67,69,0,71,74,76,79,76,74,71,0,69,71,69,67,69,0,0,0],
+  MELC:[64,0,67,0,69,0,0,0,67,0,64,0,62,0,0,0,64,67,69,0,71,0,69,0,67,0,0,0,64,0,0,0]});
+{const _ns=AU.nightSync;AU.nightSync=function(){_ns.apply(this,arguments);if(!this.ctx||!this.playing||this.mode!=="hub"||this.hubNight||this.muted||!SETTINGS.music){if(this.hubNight||this.mode!=="hub"){this.dayCode=false;this.dayAt=0;}return;}
+   if(typeof G==="undefined"||!G||(typeof casualOn==="function"&&casualOn(G)))return;const now=Date.now();if(!this.dayAt){if(this.trk||this.dayCode)this.dayAt=now;return;}
+   const el=now-this.dayAt;if(typeof UI!=="undefined"&&UI&&(UI.fight||UI.montage))return;
+   if(!this.dayCode&&el>=this.DAY_REC)this.dayFlip(true,now);
+   else if(this.dayCode&&el>=this.DAY_CODE&&!this.dayHush){this.dayHush=1;this.music.gain.setTargetAtTime(0,this.ctx.currentTime,1.2);}
+   else if(this.dayCode&&el>=this.DAY_CODE+this.DAY_REST){this.dayHush=0;this.dayFlip(false,now);}};
+ const _ts=AU.trkStart;AU.trkStart=function(mode){if(mode==="hub"&&this.dayCode)return;return _ts.apply(this,arguments);};
+ /* any other place's music starts the turn over: coming back to camp opens with the recorded theme only if it has been away for a while */
+ const _sm=AU.startMusic;AU.startMusic=function(mode){const was=this.mode,wasCode=this.dayCode,left=this.dayAt;const hub=mode==="hub";if(!hub&&was==="hub")this.dayOut={c:wasCode,e:Date.now()-(left||Date.now())};if(!hub){this.dayCode=false;this.dayAt=0;this.dayHush=0;}
+   const back=hub&&was!=="hub"&&this.dayOut;const r=_sm.apply(this,arguments);if(back&&!this.hubNight){const O=this.dayOut;this.dayOut=null;if(this.ctx&&!O.c&&O.e>20000)this.dayFlip(true,Date.now());}if(hub&&this.dayCode&&!this.dayHush&&this.music)this.music.gain.setTargetAtTime(this.DAY_VOL,this.ctx.currentTime,.4);return r;};
+ const _hs=AU.hubStep;AU.hubStep=function(s,t,spb){if(this.dayCode&&!this.hubNight&&this.mode==="hub"){this.dayStep(s,t,spb);return;}return _hs.apply(this,arguments);};
+ const _fs=AU.fbStep;AU.fbStep=function(s){if(s===0){const n=this.pN=(this.pN||0)+1,hot=(this.heat||0)>=3;this.MEL0=this.MEL0||this.MEL;this.MEL=n%2===0&&!hot?this.FB_REST:[this.MEL0,this.MELB,this.MELC][Math.floor(n/2)%3];}return _fs.apply(this,arguments);};AU.FB_REST=AU.MEL.map(()=>0);}
 

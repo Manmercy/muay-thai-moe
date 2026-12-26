@@ -5712,6 +5712,7 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .spchip.spchip,
 .pill.lvbtn.lvbtn,
 .hstep.hs-camp.hs-camp.hs-camp,
+.flban.flban.flban,
 .gidx.gidx button,
 .corner .cfoot .towel.towel.towel,
 .tcard .tc-h .fpbtn.fpbtn{
@@ -6042,3 +6043,90 @@ p.center{display:block;text-align:center}
 @media (max-width:760px){.caption.ov.two{white-space:normal;font-size:12px;line-height:1.3;padding:3px 10px 4px;text-overflow:clip;text-wrap:balance}}
 @media (max-width:760px){.fight.incorner .corner .cst .cardbtn{align-content:center}}
 @media (max-width:370px){html[lang=en] .fight.incorner .corner .opts button .cpn *{letter-spacing:-.025em}}
+/* ================= v1.91.560 flow (src/flow.js) ================= */
+/* bottom button: a quiet grey one until every step is done, then the big one that blinks */
+.ewnext{display:flex;align-items:center;gap:8px;min-width:0;padding:0 12px;border:0;color:#d9d2f5;background:#221b3a;box-shadow:inset 0 0 0 2px #3a3060;font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.ewnext small{flex:none;font-size:13px;color:var(--muted)}.ewnext b{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ewnext i{font-style:normal;color:var(--gold)}
+.ewnext:active{transform:translateY(2px)}
+.endweek.btn.btn.btn.wait{--o:#3a3454;--h:#373052;--d:#15112a;--c:#262040;color:#a79fc4;font-size:14px;font-weight:600;box-shadow:none;animation:none}
+@media (max-width:979px){
+  .hud .ewnext{position:fixed;z-index:21;left:max(10px,env(safe-area-inset-left,0px));right:calc(max(10px,env(safe-area-inset-right,0px)) + 116px);bottom:calc(var(--nav-h) + 9px + env(safe-area-inset-bottom,0px));height:38px}
+  .hud .endweek.wait{left:auto;right:max(10px,env(safe-area-inset-right,0px));width:108px;min-height:38px;height:38px;padding:0 6px;bottom:calc(var(--nav-h) + 9px + env(safe-area-inset-bottom,0px))}
+  :root:has(.hud .endweek.wait){--ew-h:56px}
+  :root:has(.hud .endweek.ready){--ew-h:78px}
+  .hud .endweek.ready{min-height:56px;font-size:20px}
+}
+@media (min-width:980px){.hud .ewnext{min-height:46px;max-width:280px}.hud .endweek.wait{min-height:46px;padding:8px 14px;font-size:14px}}
+.endweek.btn.btn.btn.ready{animation:flready 1.1s ease-in-out infinite}
+@keyframes flready{0%,100%{filter:brightness(1);box-shadow:0 0 0 2px rgba(255,214,90,.5),0 0 10px rgba(226,59,59,.4)}50%{filter:brightness(1.22);box-shadow:0 0 0 4px rgba(255,214,90,.95),0 0 26px rgba(255,120,90,.85)}}
+@media (prefers-reduced-motion:reduce){.endweek.btn.btn.btn.ready{animation:none}}
+/* auto bar over the training cards */
+.flbar{display:grid;gap:6px;margin:0 0 8px}.flcap{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}.flcap b{font-size:14px;font-weight:600;color:var(--muted)}.flcap .linkbtn{margin:0;padding:4px 0;font-size:14px;min-height:0}
+.flrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.flchip{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 6px;border:0;background:#1d1732;box-shadow:inset 0 0 0 2px #3a3060;color:#b9b1d6;font:inherit;font-size:15px;font-weight:700;line-height:1.15;cursor:pointer;text-align:left}
+.flchip.on{background:#1f3b2c;box-shadow:inset 0 0 0 2px #5bd17a;color:#dff7e6}.flchip.on .flck{color:#5bd17a}.flchip:active{transform:translateY(2px)}
+.flck{width:16px;height:16px;flex:none;image-rendering:pixelated}
+@media (min-width:980px){.flbar{max-width:560px}}
+/* training sheet: nine plain buttons, then how hard */
+/* hung from a fixed line, so the tiles stay under the finger when the second question opens below them */
+.modal.m-tpick{width:min(420px,calc(100vw - 20px));margin:max(12px,calc(50dvh - 270px)) auto auto;gap:12px}.m-tpick h2{margin:0;font-size:20px;padding-right:48px}
+.flgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fltile{position:relative;display:grid;justify-items:center;align-content:center;gap:6px;min-height:86px;padding:10px 4px 8px;border:0;background:#241d3c;box-shadow:inset 0 0 0 2px #3a3060;color:#f0eaff;font:inherit;cursor:pointer}
+.fltile .flic{font-size:26px;line-height:1;height:30px;display:grid;place-items:center}.fltile .flic .pxe,.fltile .flic img{width:30px;height:30px;margin:0}
+.fltile b{font-size:14.5px;font-weight:700;line-height:1.2;text-align:center}
+.fltile.rec{box-shadow:inset 0 0 0 2px #7d6a33}.fltile em{position:absolute;top:-7px;left:50%;transform:translateX(-50%);padding:1px 7px;font-style:normal;font-size:11.5px;font-weight:700;line-height:1.35;color:#231a08;background:var(--gold);white-space:nowrap}
+.fltile.on{background:#4a3a1e;box-shadow:inset 0 0 0 3px var(--gold)}.fltile.on b{color:var(--gold)}.fltile:active{transform:translateY(2px)}.fltile:disabled{opacity:.35}
+.fllow{display:grid;gap:10px;align-content:start}
+.flwhy{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;line-height:1.45;color:#d9d2f5}.flwhy img{width:44px;height:44px;object-fit:cover;flex:none}.flwhy b{color:var(--gold);margin:0 .25em}
+.flq{margin:0;font-size:15px;font-weight:700}
+.flint{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.flint.one{grid-template-columns:1fr}.flint .btn{min-height:56px;font-size:18px}
+.fli{display:grid;justify-items:center;align-content:center;gap:2px;min-height:60px;border:0;background:#342a58;box-shadow:inset 0 0 0 2px #5a4b8c,inset 0 -5px 0 #1f1838;color:#fff;font:inherit;cursor:pointer;padding:6px 4px 9px}.fli b{font-size:17px}.fli small{font-size:13px}.fli.rec{box-shadow:inset 0 0 0 2px var(--gold),inset 0 -5px 0 #6b5426}.fli:active{transform:translateY(2px)}
+.flw4{display:flex;align-items:center;gap:10px;min-height:40px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:14.5px;cursor:pointer;text-align:left}.flw4[aria-pressed=true]{color:#fff}.flw4[aria-pressed=true] .flck{color:#5bd17a}
+/* style window */
+.flsty{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding-top:10px;border-top:1px dashed var(--line)}.flsty>b{font-size:15px}
+.flso{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 10px;border:0;background:#241d3c;box-shadow:inset 0 0 0 2px #3a3060;color:#f0eaff;font:inherit;font-size:14.5px;cursor:pointer;text-align:left}
+.flso>span:nth-of-type(2){flex:1;min-width:0;line-height:1.25}.flso em{flex:0 1 auto;font-style:normal;font-weight:700;line-height:1.2;color:var(--gold);text-align:right;max-width:46%}.flso i{font-style:normal;color:var(--gold)}.flso.no em,.flso.no i{color:var(--muted)}.flso.on{background:#4a3a1e;box-shadow:inset 0 0 0 3px var(--gold)}.flso:active{transform:translateY(2px)}
+.modal.m-flsty,.modal.m-flskill,.modal.m-flweek{width:min(400px,calc(100vw - 24px));margin:auto;gap:12px}.m-flsty h2,.m-flskill h2,.m-flweek h2{margin:0;font-size:20px;padding-right:48px}
+.flto{display:flex;align-items:center;gap:12px;margin:0}.flto i{font-style:normal;color:var(--gold)}.flto .stybadge{font-size:15px;padding:4px 12px}
+.fll{display:grid;gap:5px;margin:0;padding:0 0 0 18px;font-size:15px;line-height:1.45}
+.flcost{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding-top:10px;border-top:1px dashed var(--line);font-size:15px}.flcost b{font-size:18px}
+.m-flsty .mfoot .btn,.m-flskill .mfoot .btn,.m-flweek .mfoot .btn{flex:1;min-height:52px}.m-flsty .mfoot .primary,.m-flskill .mfoot .primary,.m-flweek .mfoot .primary{flex:1.7;font-size:17px}
+/* skill points */
+.flban{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:stretch;margin:0 0 8px}
+.flban.flban.flban{--o:#6e4a0c;--h:#ffe9a6;--d:#b9811f;--c:#f5c34f}
+.flbanb{display:grid;gap:1px;padding:10px 6px 13px 14px;border:0;background:none;color:#231a08;font:inherit;text-align:left;cursor:pointer;min-width:0}.flbanb b{font-size:16.5px;line-height:1.3}.flbanb span{font-size:14px}
+.flban .xbtn.xbtn{position:static;align-self:center;justify-self:center;width:36px;height:36px;min-width:0;min-height:0;margin:0 6px 3px 0;--o:#7c5a12;--h:#ffe9a8;--d:#a77b1c;--c:#e0a93a;color:#231a08}
+.flban:active{transform:translateY(2px)}
+.flsp{margin:0;font-size:15px}.flaim{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.flgot{display:grid;gap:0;margin:0;padding:0;list-style:none}.flgot li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}.flgot li span{color:#8fe0a6;font-weight:700;white-space:nowrap}
+/* week sheet */
+.flweek{display:grid}.flw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.flw:first-child{border-top:0;padding-top:0}
+.flw small{grid-column:1;font-size:13.5px;color:var(--muted)}.flw b{grid-column:1;font-size:16px;line-height:1.4}.flw>.btn,.flw>.flok{grid-column:2;grid-row:1/3}.flw>.btn{min-height:44px;font-size:14.5px}.flok{font-style:normal;color:#5bd17a;font-size:20px;padding-right:4px}
+.flw.two>span{grid-column:1/-1;display:flex;gap:7px;margin-top:7px}.flw.two>span .btn{flex:1;min-height:44px;font-size:14.5px;min-width:0}
+/* the bill: drop, bang, split */
+.flslam{position:fixed;inset:0;z-index:9997;display:grid;place-items:center;overflow:hidden;background:rgba(8,5,16,.92);cursor:pointer;touch-action:manipulation}
+.flslam .poster.big{width:min(88vw,400px,calc(74dvh * .8));margin:0;pointer-events:none}
+.flp,.flh{grid-area:1/1}.flp{animation:flin .19s cubic-bezier(.6,0,1,.6) both}
+.flslam.hit .flp{animation:flshake .3s steps(6) both}
+@keyframes flin{from{transform:scale(2.6) rotate(-5deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes flshake{0%{transform:scale(1.05)}20%{transform:translate(-9px,5px) scale(1.03)}40%{transform:translate(8px,-6px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}100%{transform:none}}
+.flf{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.flslam.hit .flf{animation:flflash .34s ease-out both}@keyframes flflash{from{opacity:.95}to{opacity:0}}
+.fln{position:absolute;left:0;right:0;top:calc(10px + env(safe-area-inset-top,0px));text-align:center;font-family:var(--f-display);font-size:20px;color:#fff;text-shadow:0 2px 0 #000}
+.flh.l{clip-path:polygon(0 0,57% 0,43% 100%,0 100%)}.flh.r{clip-path:polygon(57% 0,100% 0,100% 100%,43% 100%)}
+.flslam.split{animation:flbg .4s ease-in both;pointer-events:none}@keyframes flbg{to{background:rgba(8,5,16,0)}}
+.flslam.split .l{animation:flL .4s cubic-bezier(.5,0,.9,.5) both}.flslam.split .r{animation:flR .4s cubic-bezier(.5,0,.9,.5) both}.flslam.split .fln{display:none}
+@keyframes flL{to{transform:translate(-75vw,-3vh) scale(1.6) rotate(-7deg);opacity:.2}}@keyframes flR{to{transform:translate(75vw,3vh) scale(1.6) rotate(7deg);opacity:.2}}
+.fight.fight .fctl2 .seg:has(.flendb){display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.45fr)}.fight.fight .fctl2 .seg .flendb{font-size:13px;white-space:nowrap;min-width:0;padding:0 2px}
+/* the speaker, and the loss line */
+.flmute .flspk{width:24px;height:24px;image-rendering:pixelated}.flmute[aria-pressed=true]{--o:#7a3444!important;--c:#2a1c33!important}
+.flls{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;justify-items:start;gap:7px 12px;margin:8px 0;padding:10px 8px;background:#2a1430;box-shadow:inset 0 0 0 2px #e05a7a;font-size:16px;font-weight:700}
+.flls .stybadge{font-size:16px;padding:3px 10px}
+/* phones on their side: the sheets use the width */
+@media (max-height:560px){.modal.m-tpick,.modal.m-flsty,.modal.m-flskill,.modal.m-flweek,.modal.m-stylehelp{width:min(720px,calc(100vw - 20px))!important;max-height:calc(100dvh - 12px);margin:auto;gap:8px;overflow-y:auto}
+  .flgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.fltile{min-height:62px;padding:6px 2px 4px;gap:3px}.fltile .flic,.fltile .flic .pxe,.fltile .flic img{height:24px;width:24px}.fltile b{font-size:13px}
+  .flaim{grid-template-columns:repeat(3,minmax(0,1fr))}.flsty{grid-template-columns:repeat(2,minmax(0,1fr))}.flsty>b{grid-column:1/-1}.flso{flex-wrap:wrap;gap:4px 8px;padding:6px 8px;font-size:13.5px}.flgot{grid-template-columns:1fr 1fr;gap:0 16px}
+  .flweek{grid-template-columns:1fr 1fr;gap:0 18px}.flw:nth-child(2){border-top:0;padding-top:0}}
+.ewnext b::first-letter,.flw .btn::first-letter{text-transform:uppercase}
+/* the bill in the slam: long names take a second line instead of running off the paper */
+.flslam .ppbot{left:0;right:0;min-width:0}.flslam .ppnames{min-width:0;max-width:100%}.flslam .ppn{overflow:visible;white-space:normal;text-overflow:clip;line-height:1.2;font-size:clamp(22px,7vw,32px)}.flslam .ppn.a{flex:0 0 auto;max-width:48%}.flslam .ppn.b{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+.flping{animation:flping .4s ease-in-out 3}@keyframes flping{50%{filter:brightness(1.5);transform:scale(1.03)}}
