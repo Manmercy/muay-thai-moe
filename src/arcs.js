@@ -101,7 +101,7 @@ const STORY_ARCS=[
   open:G=>!!G.region,done:G=>!!(G.region&&G.region.final&&G.region.final.won&&(G.region.award||rgAwOld(G))), /* v1.91.544: the chapter ends with the award ceremony */
   nodes:[
    {k:"s",t:"งานเปิดตัวสี่ภาค",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),at:[0,.5],hint:"งานจัดที่กรุงเทพฯ ทั้งค่ายได้รับเชิญ"},
-   {k:"h",at:[1,.5],t:"เลือกภาคแรก",bg:"river_bike",done:G=>saRgBegun(G),hint:"เลือกแชมป์คนแรกที่อยากเจอ ครูแดงแนะนำให้มีคน Lv.28 ขึ้นไป",go:"region"},
+   {k:"h",at:[1,.5],t:"เลือกภาคแรก",bg:"river_bike",done:G=>saRgBegun(G),hint:"เลือกแชมป์คนแรกที่อยากเจอ ครูแดงแนะนำให้มีคน Lv.18 ขึ้นไป",go:"region"},
    {k:"h",at:[1,.84],opt:1,g:"ทะลุขีดจำกัด",t:"ทะลุขีดจำกัด · ฝึกวิชานอกค่าย",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"ค่าพลังเต็ม 20 ทุกช่องแล้ว ส่งไปฝึกวิชานอกค่ายจากหน้าตัวละคร ขีดจำกัดจะขึ้นเป็น 25",go:"people"},
    {k:"f",g:"ภาคเหนือ",ln:"north",bg:"night_north",t:"เข็มขัดจังหวัด ภาคเหนือ",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,get hint(){return saRgHint("north");},go:"region"},
    {k:"f",g:"ภาคเหนือ",ln:"north",bg:"night_north",t:"แชมป์ภาคเหนือ · ใบบัว",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"ครบสี่เข็มขัดแล้วจดหมายท้าชิงจะมา",go:"region"},

@@ -101,7 +101,7 @@ const STORY_ARCS=[
   open:G=>!!G.region,done:G=>!!(G.region&&G.region.final&&G.region.final.won&&(G.region.award||rgAwOld(G))), /* v1.91.544: the chapter ends with the award ceremony */
   nodes:[
    {k:"s",t:"四地区开幕典礼",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),at:[0,.5],hint:"在曼谷举行，全馆都受到邀请"},
-   {k:"h",at:[1,.5],t:"选择第一个地区",bg:"river_bike",done:G=>saRgBegun(G),hint:"选择第一个想见的冠军。丹师傅建议至少有一名 Lv.28 以上的拳手",go:"region"},
+   {k:"h",at:[1,.5],t:"选择第一个地区",bg:"river_bike",done:G=>saRgBegun(G),hint:"选择第一个想见的冠军。丹师傅建议至少有一名 Lv.18 以上的拳手",go:"region"},
    {k:"h",at:[1,.84],opt:1,g:"突破极限",t:"突破极限 · 离馆修行",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"所有能力都到20了。从角色页面派她离馆修行，上限会变成25",go:"people"},
    {k:"f",g:"北部",ln:"north",bg:"night_north",t:"北部的府级腰带",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,get hint(){return saRgHint("north");},go:"region"},
    {k:"f",g:"北部",ln:"north",bg:"night_north",t:"北部冠军 · 拜布",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"集满4条腰带后会收到挑战书",go:"region"},

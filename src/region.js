@@ -79,6 +79,12 @@ function rgFit(me,opp,setT,p,ceil,rounds){const M={...me,a:{...me.a},fatigue:0,i
   if(win(ceil)>=p)return ceil;let lo=Math.min(12,ceil-1),hi=ceil;for(let i=0;i<7;i++){const m=(lo+hi)/2;win(m)>p?lo=m:hi=m;}const T=(lo+hi)/2;setT(T);return T;}
 /* v1.91.290 (Man): the level shown is fixed, measured against a serious player's main fighter in years 4–5 (about Lv.23): province champions +25–60%, regional champions +70–95%, the Naka team about +100%, Ladda +150%. Real strength stays RG_FIX (already hard for that fighter). */
 const RG_LV={belt:n=>29+Math.round(8*Math.min(15,n||0)/15),champ:cups=>39+2*Math.min(3,cups||0),nl:{nia:45,meili:46,varya:48,rosa:50,ladda:59}};
+/* v1.91.558 (Man 26 Dec: "let's bring the level of the first ones down"): a camp fresh out of Arc 3 (best girls about Lv.15–20, strength 15.6–17.5) won 6–10% against the first
+   province champions. The first seven belts now climb from there and meet the old line at the eighth; regional champions and the Naka League are as they were.
+   First edition only — later editions and the try-it camp (its team is tuned to win) keep the old line. [strength, level shown] */
+const RG_EARLY=[[20,18],[20.4,20],[20.9,22],[21.4,25],[22,28],[22.6,30],[23,31]];
+const rgEarly=(G,n)=>rgEd(G)===1&&!G.trial?RG_EARLY[n]||null:null;
+const rgBeltT=(G,n)=>(rgEarly(G,n)||[RG_FIX.belt(n)])[0],rgBeltLv=(G,n)=>(rgEarly(G,n)||[0,RG_LV.belt(n)])[1];
 const RG_LADDER={belt:n=>RG_LADDER.b0+n*RG_LADDER.bs,champ:(cups,tries)=>RG_LADDER.c0+cups*RG_LADDER.cs-Math.min(RG_RETRY.sMax,tries||0)*.15,b0:24.9,bs:.027,c0:24.8,cs:.15};
 const RG_OPP={chiangrai:"แก้วกาญจน์ ส.แม่สาย",nan:"น้ำผึ้ง ลูกเมืองน่าน",uttaradit:"ทองดี ศิษย์ดาบหัก",lampang:"ม้าเหล็ก ลูกรถม้า",
  udon:"บัวแดง หนองหาน",khonkaen:"ไหมแก้ว ลูกชนบท",buriram:"สายฟ้า พนมรุ้ง",ubon:"เทียนทอง ริมโขง",
@@ -1975,9 +1981,9 @@ const REGION={
   /* ---------- state helpers ---------- */
   base(G){return ((G.season||1)-1)*52;},
   beltCount(G,r){const b=(G.region.belts||{})[r]||{};return RG[r].prov.filter(p=>b[p]).length;},
-/* v1.91.554 (Man 26 Dec): before the first belt, one line from Kru Daeng when her pick is below Lv.28 — she only says so, the trip can still go. Not in the try-it camp (its team is tuned to win) */
-  lvWarn(G,me){if(!me||G.trial||(me.lvl||1)>=28||this.beltTotal(G)||((G.region||{}).edition||1)>1||!roadCoachAvail(G))return "";
-    return `<div class="ctip rg-lvwarn"><img src="${faceSrc("coach")}" alt=""><span><b>${esc(coachNm())}:</b> แชมป์จังหวัดคนแรก Lv.${RG_LV.belt(0)} · ${esc(me.name)} Lv.${me.lvl||1} · ไปลองได้ แต่ซ้อมให้ถึง Lv.28 ก่อนจะสู้ไหวกว่า</span></div>`;},
+/* v1.91.554 (Man 26 Dec): before the first belt, one line from Kru Daeng when her pick is below that champion's level — she only says so, the trip can still go. Not in the try-it camp (its team is tuned to win) */
+  lvWarn(G,me){if(!me||G.trial||(me.lvl||1)>=rgBeltLv(G,0)||this.beltTotal(G)||((G.region||{}).edition||1)>1||!roadCoachAvail(G))return "";
+    return `<div class="ctip rg-lvwarn"><img src="${faceSrc("coach")}" alt=""><span><b>${esc(coachNm())}:</b> แชมป์จังหวัดคนแรก Lv.${rgBeltLv(G,0)} · ${esc(me.name)} Lv.${me.lvl||1} · ไปลองได้ แต่ซ้อมให้ถึง Lv.18 ก่อนจะสู้ไหวกว่า</span></div>`;},
   beltTotal(G){return RG_ORDER.reduce((s,r)=>s+this.beltCount(G,r),0);},
   /* the first week the whole camp is free to travel: after the rest week, nobody else booked, not past week 50 */
   tripWeek(G){const R=G.region,from=Math.max(G.week,/* v1.90.17 (Man): a trip can go this very week, so one every week */ (R.nextTripAbs||0)-this.base(G));
@@ -1990,10 +1996,10 @@ const REGION={
   makeOpp(G,dest,me,abs){const r=ROAD_DEST[dest].r,id=`rg_${dest}_${abs}`;if(G.F[id]){G.F[id].rgSty=G.F[id].rgSty||rgBeltSty(r,id);return id;}
     /* a little under your fighter at the first belt, a little over by the sixteenth; the regional style (tilt) is part of that budget, not on top of it */
     const n=this.beltTotal(G),target=RG_LADDER.belt(n),rng=mulberry32((G.seed||1)+stableHash(id)),tilt=RG[r].tilt;
-    const f=baseFighter(id,mkNPC(id,this.oppName(G,dest),"X",Math.min(19,Math.round(target-1)),rng,RG_ORDER.indexOf(r)+2)),base={...f.a};
+    const f=baseFighter(id,mkNPC(id,this.oppName(G,dest),"X",Math.min(19,Math.round(Math.min(target,rgBeltT(G,n))-1)),rng,RG_ORDER.indexOf(r)+2)),base={...f.a};
     const setT=T=>{f.a={...base};f.vet=0;for(const [k,v] of Object.entries(tilt))f.a[k]=Math.min(20,f.a[k]+v);liftOpponent(f,T,20);
       for(let i=0;i<80&&ovr(f.a)>T+.05;i++)for(const k in f.a)if(!(k in tilt))f.a[k]=Math.max(1,f.a[k]-.15);};
-    f.rg=dest;rgDress(f);f.lvl=RG_LV.belt(n);f.fixLv=1;/* v1.91.290 (Man): fixed levels — province champions Lv.29–37 */f.fatigue=0;f.morale=70;setT(RG_FIX.belt(n)+rgEdB(G,"eb")+rgTierT(G));f.rgT=+(RG_FIX.belt(n)+rgEdB(G,"eb")+rgTierT(G)).toFixed(2);f.rgTier=rgTierK(G);f.camp="quest";f.div="X";f.rg=dest;f.rgSty=rgBeltSty(r,id);rgDress(f);f.sprite="rgp_"+dest;/* v1.89.14: high-level sheet dyed in the province colour */f.color=RG[r].col;f.lvl=RG_LV.belt(n);f.fixLv=1;/* v1.91.290 (Man): fixed levels — province champions Lv.29–37 */f.fatigue=0;f.morale=70;
+    f.rg=dest;rgDress(f);f.lvl=rgBeltLv(G,n);f.fixLv=1;/* v1.91.290 (Man): fixed levels — province champions Lv.29–37 */f.fatigue=0;f.morale=70;setT(rgBeltT(G,n)+rgEdB(G,"eb")+rgTierT(G));f.rgT=+(rgBeltT(G,n)+rgEdB(G,"eb")+rgTierT(G)).toFixed(2);f.rgTier=rgTierK(G);f.camp="quest";f.div="X";f.rg=dest;f.rgSty=rgBeltSty(r,id);rgDress(f);f.sprite="rgp_"+dest;/* v1.89.14: high-level sheet dyed in the province colour */f.color=RG[r].col;f.lvl=rgBeltLv(G,n);f.fixLv=1;/* v1.91.290 (Man): fixed levels — province champions Lv.29–37 */f.fatigue=0;f.morale=70;
     G.F[id]=f;syncFighterAges(G);return id;},
   purse(G){const n=this.beltTotal(G),w=Math.round((10000+n*800)*(1+Math.min(G.rep,50)/100)*rgTierPay(G)/100)*100;return {win:w,lose:Math.round(w*.4/100)*100};},
   book(G,dest,fid,now){const R=G.region,D=ROAD_DEST[dest],me=G.F[fid];if(!R||!D||!me)return {ok:false,why:"ข้อมูลไม่ครบ"};
@@ -2044,10 +2050,10 @@ const REGION={
   champId:{north:"baibua",isan:"tabtim",central:"alicia",south:"chaba"},
   hotelBg:{north:"night_north",isan:"night_isan",central:"night_central",south:"night_south"},
   /* v1.91.93 (Man): the local ring — a one-night knockout of up to three local fighters (random names, generic sprites), each a little better, purse per win, a small honour for the night's champion */
-  localOpp(G,dest,me,abs,k){const id=`rgl_${dest}_${abs}_${k}`;if(G.F[id])return id;const rng=mulberry32((G.seed||1)+stableHash(id)),T=21.0+.45*(k-1);
+  localOpp(G,dest,me,abs,k){const id=`rgl_${dest}_${abs}_${k}`;if(G.F[id])return id;const rng=mulberry32((G.seed||1)+stableHash(id)),T=Math.min(21,rgBeltT(G,this.beltTotal(G))-1)+.45*(k-1);/* v1.91.558: never above the belt on offer */
     const nm=rgNm({f:Math.floor(rng()*997),k:Math.floor(rng()*97),p:Math.floor(rng()*3)},dest);
     const f=baseFighter(id,mkNPC(id,nm,"X",Math.min(18,Math.round(T-2)),rng,Math.floor(rng()*9)));liftOpponent(f,T,20);
-    f.camp="quest";f.div="X";f.rgLocal=1;f.lvl=Math.max(1,(me.lvl||1)-2+k);f.fatigue=0;f.morale=70;G.F[id]=f;syncFighterAges(G);return id;},
+    f.camp="quest";f.div="X";f.rgLocal=1;f.lvl=rgEarly(G,this.beltTotal(G))?rgBeltLv(G,this.beltTotal(G))-3+k:Math.max(1,(me.lvl||1)-2+k);f.fatigue=0;f.morale=70;G.F[id]=f;syncFighterAges(G);return id;},
   localPurse(G,k){const w=Math.round(2500*k*(1+Math.min(G.rep||0,50)/100)/100)*100;return {win:w,lose:500};},
   localRun(b,T,cb){const D=ROAD_DEST[T.dest],k=(b.region&&b.region.lr)||1,RND=["รอบแรก","รอบรองชนะเลิศ","รอบชิงชนะเลิศ"];
     openFight(b,()=>{const R=G.region,L=R.lastRes,res=L&&L.bid===b.id?L.res:null,me=G.F[b.a],bg=b.bg?b.bg.replace(/\.webp$/,"").replace(/^bg_/,""):"camp";

@@ -101,7 +101,7 @@ const STORY_ARCS=[
   open:G=>!!G.region,done:G=>!!(G.region&&G.region.final&&G.region.final.won&&(G.region.award||rgAwOld(G))), /* v1.91.544: the chapter ends with the award ceremony */
   nodes:[
    {k:"s",t:"四地方の開幕式",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),at:[0,.5],hint:"バンコクで開催。ジム全員が招待されている"},
-   {k:"h",at:[1,.5],t:"最初の地方を選ぶ",bg:"river_bike",done:G=>saRgBegun(G),hint:"最初に会いたいチャンピオンを選ぼう。クルー・デーンのおすすめはLv.28以上の選手",go:"region"},
+   {k:"h",at:[1,.5],t:"最初の地方を選ぶ",bg:"river_bike",done:G=>saRgBegun(G),hint:"最初に会いたいチャンピオンを選ぼう。クルー・デーンのおすすめはLv.18以上の選手",go:"region"},
    {k:"h",at:[1,.84],opt:1,g:"限界突破",t:"限界突破 · ジムの外で修行",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"全能力値が20に達した。キャラクター画面からジムの外へ修行に出すと、上限が25になる",go:"people"},
    {k:"f",g:"北部",ln:"north",bg:"night_north",t:"北部の県ベルト",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,get hint(){return saRgHint("north");},go:"region"},
    {k:"f",g:"北部",ln:"north",bg:"night_north",t:"北部チャンピオン · バイブア",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"4本のベルトがそろうと挑戦状が届く",go:"region"},

@@ -101,7 +101,7 @@ const STORY_ARCS=[
   open:G=>!!G.region,done:G=>!!(G.region&&G.region.final&&G.region.final.won&&(G.region.award||rgAwOld(G))), /* v1.91.544: the chapter ends with the award ceremony */
   nodes:[
    {k:"s",t:"Four Regions opening gala",bg:"hall",ev:"@gala",done:G=>!!(G.region&&G.region.gala&&G.region.galaDone!==0),at:[0,.5],hint:"Held in Bangkok · the whole camp is invited"},
-   {k:"h",at:[1,.5],t:"Pick your first region",bg:"river_bike",done:G=>saRgBegun(G),hint:"Pick the first champion you want to meet. Coach Daeng suggests having someone at Lv.28 or above",go:"region"},
+   {k:"h",at:[1,.5],t:"Pick your first region",bg:"river_bike",done:G=>saRgBegun(G),hint:"Pick the first champion you want to meet. Coach Daeng suggests having someone at Lv.18 or above",go:"region"},
    {k:"h",at:[1,.84],opt:1,g:"Limit break",t:"Limit break · training away from camp",bg:"mountain",w:2,done:G=>saArcLB(G).n>=saArcLB(G).all,prog:G=>{const L=saArcLB(G);return `${L.n}/${L.all}`;},frac:G=>{const L=saArcLB(G);return L.n/L.all;},hint:"Once every stat is 20, send her to train away from camp from the Characters tab · her ceiling rises to 25",go:"people"},
    {k:"f",g:"the North",ln:"north",bg:"night_north",t:"Province belts · North",w:4,done:G=>saArcBelts(G,"north")>=4||saArcRg(G,"north"),prog:G=>`${Math.min(4,saArcBelts(G,"north"))}/4`,frac:G=>Math.min(4,saArcBelts(G,"north"))/4,get hint(){return saRgHint("north");},go:"region"},
    {k:"f",g:"the North",ln:"north",bg:"night_north",t:"Northern champion · Baibua",w:2,ev:"@cup:north",done:G=>saArcRg(G,"north"),hint:"Win all four belts and the title challenge arrives",go:"region"},
