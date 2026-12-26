@@ -85,6 +85,9 @@ const RG_LV={belt:n=>29+Math.round(8*Math.min(15,n||0)/15),champ:cups=>39+2*Math
 const RG_EARLY=[[20,18],[20.4,20],[20.9,22],[21.4,25],[22,28],[22.6,30],[23,31]];
 const rgEarly=(G,n)=>rgEd(G)===1&&!G.trial?RG_EARLY[n]||null:null;
 const rgBeltT=(G,n)=>(rgEarly(G,n)||[RG_FIX.belt(n)])[0],rgBeltLv=(G,n)=>(rgEarly(G,n)||[0,RG_LV.belt(n)])[1];
+/* v1.91.559 (Man 26 Dec): the first regional champion, whichever region comes first, stands at Lv.30 (was 39): a Lv.23 team wins her series about half the time (13% before),
+   a Lv.28 team 73% (25%), a camp that has just arrived 9%. Champions two to four, later editions and the try-it camp are unchanged. */
+const RG_CH1={lv:30,t:-1.4},rgCh1=(G,r)=>rgEd(G)===1&&!G.trial&&!((G.region.cups||[]).length)&&!(G.region.nc&&G.region.nc[r]);
 const RG_LADDER={belt:n=>RG_LADDER.b0+n*RG_LADDER.bs,champ:(cups,tries)=>RG_LADDER.c0+cups*RG_LADDER.cs-Math.min(RG_RETRY.sMax,tries||0)*.15,b0:24.9,bs:.027,c0:24.8,cs:.15};
 const RG_OPP={chiangrai:"高甘·梅赛馆",nan:"南蓬·难城之子",uttaradit:"通迪·断刀门",lampang:"铁马·马车之子",
  udon:"红莲·农汉",khonkaen:"迈考·春那博之子",buriram:"赛法·帕侬蓝",ubon:"天通·湄公河畔",
@@ -2203,12 +2206,12 @@ const REGION={
       Object.assign(f,{name:C.champ,nick:C.nick,color:C.col,canon:true,camp:"region",div:"X",fatigue:0,injury:0,morale:75});G.F[id]=f;syncFighterAges(G);}
     const NC=G.region.nc&&G.region.nc[r];f.pfx=H.perk.fx;f.canon=!NC;f.camp="region";if(NC){f.sprite="rgp_"+NC.home;f.color=C.col;f.name=C.champ;}
     if(me){const cups=(G.region.cups||[]).length,c=G.region.champ[r],ceil=RG_LADDER.champ(cups,c.tries),tilt=C.tilt;
-      f.lvl=RG_LV.champ(cups);f.fixLv=1/* v1.91.290 (Man): regional champions Lv.39–45 */;f.fatigue=0;f.injury=0;f.morale=75;
+      const ch1=rgCh1(G,r);f.lvl=ch1?RG_CH1.lv:RG_LV.champ(cups);f.fixLv=1/* v1.91.290 (Man): regional champions Lv.39–45 */;f.fatigue=0;f.injury=0;f.morale=75;
       /* re-fit only when your fighter or the stakes changed (this runs before every bout) */
-      const key=[cups,c.tries||0,rgEd(G)].join("|");
+      const key=[cups,c.tries||0,rgEd(G)].join("|")+(ch1?"|first":"");
       if(f.rgKey!==key){const setT=T=>{f.vet=0;for(const k in f.a)f.a[k]=Math.max(1,Math.min(20,T-.6));for(const [k,v] of Object.entries(tilt))f.a[k]=Math.min(20,f.a[k]+v);
           liftOpponent(f,T,20);for(let i=0;i<80&&ovr(f.a)>T+.05;i++)for(const k in f.a)if(!(k in tilt))f.a[k]=Math.max(1,f.a[k]-.12);};
-        const T=RG_FIX.champ(cups,c.tries)+rgEdB(G,G.region.nc&&G.region.nc[r]?"nb":"cb")-(RG_SK_ADJ[r]||0)-(RG_SK_CUP[r]||0)*Math.min(3,cups)+rgTierT(G);c.tier=rgTierK(G); /* a lost series makes the rematch a little easier (v1.90.14) */setT(T);f.rgT=+T.toFixed(2);f.rgKey=key;}
+        if(ch1)f.rgLow=1;else delete f.rgLow;const T=RG_FIX.champ(cups,c.tries)+(ch1?RG_CH1.t:0)+rgEdB(G,G.region.nc&&G.region.nc[r]?"nb":"cb")-(RG_SK_ADJ[r]||0)-(RG_SK_CUP[r]||0)*Math.min(3,cups)+rgTierT(G);c.tier=rgTierK(G); /* a lost series makes the rematch a little easier (v1.90.14) */setT(T);f.rgT=+T.toFixed(2);f.rgKey=key;}
       /* her tree is built at a fixed level (35 + cups, max 37) — never from your fighter's level, so heavy and casual players meet the same champion (v1.90.21 rule) */
       {const tl=RG_CH_SKLV+Math.min(2,cups);if(f.rgSkLv!==tl&&hasTree(id)){const lv=f.lvl;f.lvl=tl;this.autoLearn(G,id);f.lvl=lv;f.rgSkLv=tl;}}}
     return f;},
@@ -3204,7 +3207,7 @@ Object.assign(REGION,{
     G.log=G.log||[];G.log.push(`签约：${G.F[cid]?G.F[cid].name:cid} · 签约费 ${fmt(RG_JOIN_FEE)} · 下周搬来`);toast(`已签约 · ${G.F[cid]?G.F[cid].name:""}下周搬来`);},
   joinApply(G,cid){if(G.region.joined&&G.region.joined[cid])return; /* v1.91.35: never twice */const R=G.region,r=RG_ORDER.find(x=>RG_CID0[x]===cid),f=G.F[cid]||this.champFighter(G,r),pair=G.F[RG_CH[r].pair],now=gameWeek(G);
     f.camp="player";f.canon=true;f.met=true;f.div=(pair&&(pair.div==="A"||pair.div==="B"))?pair.div:"A";
-    f.lvl=Math.max(10,(f.rgSkLv||f.lvl||14)-RG_JOIN_LVDROP);for(const k in f.a)f.a[k]=Math.round(Math.min(20,f.a[k])*RG_JOIN_STAT*10)/10;f.vet=0; /* v1.91.45 (Man): she has to be rebuilt — level −5, stats ×0.9, ring craft stays behind */
+    f.lvl=Math.max(10,(f.rgSkLv||f.lvl||14)-RG_JOIN_LVDROP);if(f.rgLow){for(const k in f.a)f.a[k]-=RG_CH1.t;delete f.rgLow;} /* v1.91.559: the first champion joins as strong as the others would */for(const k in f.a)f.a[k]=Math.round(Math.min(20,f.a[k])*RG_JOIN_STAT*10)/10;f.vet=0; /* v1.91.45 (Man): she has to be rebuilt — level −5, stats ×0.9, ring craft stays behind */
     f.spv=2;f.xp=0;f.wage=RG_JOIN_WAGE;f.fee=0;f.potential=20;f.fatigue=0;f.injury=0;f.morale=80;f.trust=Math.max(f.trust||0,50);
     f.bond=Math.max(f.bond||0,Math.max(30,rgBondOf(R.meet[cid])));f.joinAbs=now;f.lastTouch=absWeek(G);delete f.rgKey;delete f.rgT;delete f.rgSty;
     G.rank=G.rank||{A:{},B:{}};G.rank[f.div]=G.rank[f.div]||{};if(!G.rank[f.div][f.id])G.rank[f.div][f.id]={pts:0,w:0,l:0,d:0};
