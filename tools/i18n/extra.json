@@ -50115,5 +50115,11 @@
 "เริ่มภาคไหนก่อนก็ได้": "Start with any region",
 "ด่าน ": "Stage ",
 " · ไปลองได้ แต่ซ้อมให้ถึง Lv.18 ก่อนจะสู้ไหวกว่า</span></div>": " · You can go and try, but training up to Lv.18 first gives a better chance</span></div>",
-"เลือกแชมป์คนแรกที่อยากเจอ ครูแดงแนะนำให้มีคน Lv.18 ขึ้นไป": "Pick the first champion you want to meet. Coach Daeng suggests having someone at Lv.18 or above"
+"เลือกแชมป์คนแรกที่อยากเจอ ครูแดงแนะนำให้มีคน Lv.18 ขึ้นไป": "Pick the first champion you want to meet. Coach Daeng suggests having someone at Lv.18 or above",
+"ผู้จัดช่วยค่าเดินทาง": "Organizer travel support",
+"</div>\n      <p class=\"meta\">ค่าเดินทางคิดจากไปกันทั้งทีม ไปน้อยคนจ่ายน้อยลง · คู่ชกเก่งเท่ากันทุกภาค</p><div class=\"mfoot\"><button class=\"btn\" data-act=\"closeModal\">ปิด</button></div>": "</div>\n      <p class=\"meta\">Travel cost is for the whole team, less if fewer go · Opponents are equally strong in every region</p><div class=\"mfoot\"><button class=\"btn\" data-act=\"closeModal\">Close</button></div>",
+" ต่อทริป</small></span></button>": " per trip</small></span></button>",
+"</small><small class=\"rgf-c\">ค่าเดินทาง ": "</small><small class=\"rgf-c\">Travel ",
+"<div class=\"kv-row\"><span>ผู้จัดช่วยค่าเดินทาง</span><b class=\"num goldt\">−": "<div class=\"kv-row\"><span>Organizer travel support</span><b class=\"num goldt\">−",
+"ค่าเดินทางตอนเก็บเข็มขัด ค่ายจ่ายเองนะครับ ทริปไหนแพง ผู้จัดช่วยออกให้ส่วนหนึ่ง ส่วนศึกชิงถ้วย นาคาเอเนอร์จี้ออกให้หมด… ดื่มนาคา ชกไม่มีหมด!": "Camps pay their own way while collecting belts, and the organizer chips in on the expensive trips. For the cup bouts, Naga Energy covers everything… Drink Naga, never run out of gas!"
 }

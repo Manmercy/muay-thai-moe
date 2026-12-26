@@ -67,6 +67,9 @@ function roadCoachAvail(G){return !(G&&G.coachAwayAbs&&gameWeek(G)<G.coachAwayAb
 function roadCoachIn(G){if(!roadCoachAvail(G))return false;const T=G&&G.region&&G.region.trip;if(T&&T.party)return !T.noCoach;return !(typeof UI!=="undefined"&&UI.rgNoCoach);}
 function roadSeats(G){const k=roadCarKey(G),C=ROAD_CAR[k]||ROAD_CAR.none;if(k==="none")return 30;return Math.max(1,C.seats-1-(roadCoachIn(G)?1:0));}
 
+/* v1.91.560 (Man): any region can come first now, so the organiser pays half of what a long trip costs above ฿6,000 — a win leaves money in every region, far still costs more than near, a camp vehicle still pays off */
+const ROAD_HELP={over:6000,share:.5};
+function roadHelp(gross){return Math.max(0,Math.round((gross-ROAD_HELP.over)*ROAD_HELP.share));}
 /* the whole bill for one trip, there and back */
 function roadPlan(G,destKey,carKey,wk){const D=ROAD_DEST[destKey],k=carKey||roadCarKey(G),C=ROAD_CAR[k]||ROAD_CAR.none,ft=C.fuel||"diesel",price=roadFuel(G,wk,ft);
   const people=Math.max(1,roadRiders(G).length)+1/* the manager */+(roadCoachIn(G)?1:0)/* v1.91.76: Kru Daeng */,nights=roadNights(D.km),rt=D.km*2;
@@ -74,7 +77,8 @@ function roadPlan(G,destKey,carKey,wk){const D=ROAD_DEST[destKey],k=carKey||road
   const litres=C.kmL?rt/C.kmL:0,fuel=Math.round(litres*price),toll=k==="none"?0:Math.round(rt*ROAD_TOLL_PER_KM*ROAD_KM_K),bus=Math.round(onBus*rt*ROAD_BUS_PER_KM*ROAD_KM_K);
   const rooms=Math.ceil(people/2),lodge=nights*rooms*ROAD_ROOM,food=(nights+1)*people*ROAD_FOOD;
   const fat=Math.round(D.km/100*C.fat*1.2*ROAD_KM_K); // fatigue every traveller picks up on the way
-  return {dest:destKey,D,car:k,C,ft,unit:(ROAD_FUELS[ft]||ROAD_FUELS.diesel).u,price,band:roadFuelBand(price,ft),people,inCar,onBus,nights,rt,litres,fuel,toll,bus,lodge,food,fat,total:fuel+toll+bus+lodge+food};}
+  const gross=fuel+toll+bus+lodge+food,help=roadHelp(gross);
+  return {dest:destKey,D,car:k,C,ft,unit:(ROAD_FUELS[ft]||ROAD_FUELS.diesel).u,price,band:roadFuelBand(price,ft),people,inCar,onBus,nights,rt,litres,fuel,toll,bus,lodge,food,fat,gross,help,total:gross-help};}
 
 // ---------- driving scene: lines ----------
 const ROAD_SCENERY={
@@ -226,7 +230,7 @@ const ROAD={st:null,
      <div class="rd-fuel ${band[1]}"><span class="rd-pump">⛽</span><div class="rd-gauge"><i style="left:${pos}%"></i></div><b>${fmt(P.price)}/${U} · ${band[0]}</b></div>
      ${G?`<p class="meta center">${roadFuelHint(G)}</p>`:""}
      <div class="px rd-bill">${P.fuel?row(`${P.ft==="ev"?"電気代":"燃料代"}（往復 ${P.rt.toLocaleString("en-US")}km · ${Math.round(P.litres)} ${U})`,fmt(P.fuel)):""}${P.toll?row("高速料金",fmt(P.toll)):""}
-      ${P.bus?row(`バスの切符 ${P.onBus}人${P.car!=="none"?"（車に乗りきれない）":""}`,fmt(P.bus)):""}${P.lodge?row(`宿泊 ${P.nights}晩`,fmt(P.lodge)):""}${row(`食費 ${P.people}人`,fmt(P.food))}
+      ${P.bus?row(`バスの切符 ${P.onBus}人${P.car!=="none"?"（車に乗りきれない）":""}`,fmt(P.bus)):""}${P.lodge?row(`宿泊 ${P.nights}晩`,fmt(P.lodge)):""}${row(`食費 ${P.people}人`,fmt(P.food))}${P.help?row("主催者の旅費補助",`<b class="goldt">−${fmt(P.help)}</b>`):""}
       <div class="kv-row rd-total"><span>合計</span><b class="goldt">${fmt(P.total)}</b></div></div>
      <p class="meta center">移動の疲労 +${P.fat}/人${P.nights?` · 泊数 ${P.nights}晩`:" · 日帰り"}</p>`;},
   frontHTML(S){const ids=S.riders.filter(id=>ROAD_SHOTGUN[id]);if(!ids.length||(S.car==="none"))return "";
