@@ -36,7 +36,7 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     if(!k||k.camp!=="player"||k.injury||trLocked(k)){gtMark("t2");} /* v1.91.560: knocked out and hurt on the first night — nothing to train, the lesson moves on instead of pointing at a button that is not there */
     
     else{if(UI.modal&&UI.modal.type==="drill")return {k:"t2_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"針が<b>金色のゾーン</b>に入ったら<b>パンチ！</b>":"<b>次へ</b>をタップ"};
-      if(UI.modal&&UI.modal.type==="tpick")return UI.flSel?{k:"t2_tpok",mode:"tap",sel:['.modal [data-act="flgo"][data-v="normal"]','.modal [data-act="flgo"]'],t:"まずは<b>普通</b>から"}:{k:"t2_pick",mode:"tap",sel:['.modal .fltile.rec:not([disabled])','.modal .fltile[data-v="kick"]'],t:"伸ばしたいものをタップ"};
+      if(UI.modal&&UI.modal.type==="tpick")return {k:"t2_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"<b>手動で練習</b>をタップ。ゲージで決めるとボーナスが多い"};
       if(UI.modal)return null;
       if(UI.tab!=="train")return {k:"t2_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"次の試合に勝ちたいなら<b>練習</b>で強くなろう"};
       return {k:"t2_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"<b>練習メニュー</b>をタップ"};}}
@@ -176,8 +176,9 @@ function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done"
 function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week!==2||!gtDone("w2")||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
   const M=UI.modal,f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x)),tab=k=>`.tabs [data-act="tab"][data-v="${k}"]`;
   if(M&&M.type==="drill")return {k:"l_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"針が<b>金色のゾーン</b>に入ったら<b>パンチ！</b>":"練習終了。<b>OK</b>をタップ"};
-  if(M&&M.type==="tpick"&&f){if(!UI.flSel)return {k:"l_kick",mode:"tap",sel:['.modal .fltile[data-v="kick"]:not([disabled])','.modal .fltile'],t:"伸ばしたいものを選ぼう。まずは<b>キック</b>"};
-    return {k:"l_ok",mode:"tap",sel:['.modal [data-act="flgo"][data-v="normal"]','.modal [data-act="flgo"]'],t:"強度を選ぶ。まずは<b>普通</b>から"};}
+  if(M&&M.type==="tpick"&&f){if(f.plan.preset!=="kick"&&!gtDone("l_kick")&&document.querySelector('.modal [data-act="preset"][data-v="kick"]:not([disabled])'))
+      return {k:"l_kick",mode:"tap",sel:['.modal [data-act="preset"][data-v="kick"]'],t:"伸ばしたいものを選ぼう。まずは<b>キック</b>"};
+    return {k:"l_ok",mode:"tap",sel:['[data-act="tpickok"]'],t:"<b>手動で練習</b>をタップ。ゲージで決めるとボーナスが多い"};}
   if(M)return null;
   if(f){if(UI.tab!=="train")return {k:"l_train",mode:"tap",sel:[tab("train")],t:"次は<b>練習</b>。毎週やるぞ"};
     return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"<b>練習メニュー</b>をタップ"};}

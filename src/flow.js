@@ -1,6 +1,6 @@
 /* ================= v1.91.560 (Man, 26 Dec 2026): "conveniences that keep the flow going and take load off the head" =================
    1 change her style straight from the style window (skills are handed back and spent again on the new line, at the reset price the game already had)
-   2 the training sheet: nine plain buttons, how hard only comes up after one is picked
+   2 the training sheet: the picture and both columns as before, with two clear ways to train
    3 "set it for me": training, fight plans and sparring pairs, for everyone, every week — anyone can still be changed by hand
    4 the week sheet: from the summary straight into the next week, everything that is left on one page
    5 fights: the bill slams down, splits and opens on the ring; "finish it" ends a routine bout at once
@@ -29,19 +29,28 @@ function flBarHTML(R){if(!flOk()||R.length<2)return "";const S=flS(G),sp=typeof 
    <div class="flrow">${chip("tr","ฝึก",S.tr)}${chip("fp","แผนไฟต์",S.fp)}${P?chip("sp","คู่ซ้อม",P.auto):""}</div></div>`;}
 
 /* ---------- 2 the training sheet ---------- */
-const FL_TILES=()=>[["balanced","สมดุล","⚖"],...QH_L,...QH_R];
-function flWhy(f,A){const b=nextBooking(f),op=b&&G.F[b.b],w=b?b.week-G.week:99;
-  if(A.p==="rest")return f.injury?"ยังเจ็บอยู่":"ล้ามากแล้ว";if(A.p==="prep")return "สัปดาห์นี้ขึ้นชก";
-  if(op&&w<=2&&scouted(op.id))return `แก้ทาง${op.name.split(" ")[0]}`;return typeof TW_WHY!=="undefined"&&TW_WHY[A.p]||"เสริมจุดที่ยังอ่อน";}
-function flPickHTML(id){const f=G.F[id];if(!f)return "";let A=null;try{A=trainAdvice(f);}catch(e){}
-  const S=UI.flSel&&UI.flSel.id===id?UI.flSel:null,cur=f.plan.preset,nm=k=>(FL_TILES().find(t=>t[0]===k)||["",PRESETS[k].name])[1];
-  const tile=([k,t,ic])=>`<button class="fltile${S&&S.p===k?" on":""}${A&&A.p===k?" rec":""}" data-act="flpre" data-id="${id}" data-v="${k}" aria-pressed="${!!(S&&S.p===k)}" ${f.injury&&k!=="rest"?"disabled":""}><span class="flic" aria-hidden="true">${ic}</span><b>${t}</b>${A&&A.p===k?"<em>แนะนำ</em>":""}</button>`;
-  const w4=S?S.w4:autoOn(f);
-  const low=!S?(A?`<p class="flwhy"><img src="${faceSrc("coach")}" alt=""><span>${coachNm()}แนะนำ<b>${nm(A.p)}</b> เพราะ${esc(flWhy(f,A))}</span></p>`:`<p class="flwhy"><span>เลือกสิ่งที่จะฝึกสัปดาห์นี้</span></p>`)
-   :S.p==="rest"?`<div class="flint one"><button class="btn gold" data-act="flgo" data-id="${id}" data-v="normal">พักสัปดาห์นี้</button></div>`
-   :`<p class="flq">${nm(S.p)} · ซ้อมหนักแค่ไหน</p><p class="rlodds"><i>♥</i>กำลังใจ ${Math.round(f.morale||0)}<span>ลุ้นระเบิดฟอร์ม ${Math.round(rlBurst(f)*100)}%</span></p><div class="flint">${["light","normal","heavy"].map(i=>{const v=fatigueAfter(G,f,S.p,i);return `<button class="fli i-${i}${A&&A.p===S.p&&A.i===i?" rec":""}" data-act="flgo" data-id="${id}" data-v="${i}"><b>${INTENSITY[i].name}</b><small class="${v>55?"redt":v>30?"warnt":"greent"}">${fatWord(v)}</small></button>`;}).join("")}</div>
-     <button class="flw4" data-act="flw4" aria-pressed="${!!w4}">${FL_BOX(w4)}<span>ใช้แผนนี้ต่อ 4 สัปดาห์</span></button>`;
-  return `<h2>ฝึก${esc(f.name)}</h2><div class="flgrid" role="group" aria-label="โปรแกรมฝึก">${FL_TILES().map(tile).join("")}</div><div class="fllow">${low}</div>`;}
+/* v1.91.561 (Man, 27 Dec: "the one-by-one training page was better the old way, just make it a bit easier; playing the gauge yourself should pay more than automatic"):
+   the picture in the middle, programmes on both sides, as before. What is easier: Kru's pick is marked on its own tile, what the programme raises is named,
+   each intensity says how tired she will be, and the two ways to train are two buttons with what they pay written on them */
+const TS_ALL=()=>[["balanced","สมดุล","⚖"],...QH_L,...QH_R];
+const tsHand=f=>!!f&&!f.injury&&f.plan.preset!=="rest"&&f.plan.preset!=="prep";
+function trSheetHTML(id){const f=G.F[id];if(!f)return "";let A=null;try{A=trainAdvice(f);}catch(e){}
+  const wait=!!(A&&A.two&&!A.two.pick&&!TW.bad&&!twGet(f));if(wait)A=null; /* Kru needs a second or two to look at her first; no pick is shown until it is final, so the mark never jumps */
+  const cur=f.plan.preset,it=f.plan.intensity,hand=tsHand(f),I=drillInt(f),nm=k=>(TS_ALL().find(t=>t[0]===k)||["",PRESETS[k].name])[1],dsc=k=>esc((PRESETS[k].desc||"").split(":").pop().trim()),sp=k=>typeof sparPresetHit==="function"&&sparPresetHit(G,f,k);
+  const tile=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}${sp(k)?" sup":""}${A&&A.p===k?" rec":""}" data-act="preset" data-f="${id}" data-v="${k}" aria-pressed="${cur===k}" ${f.injury&&k!=="rest"?"disabled":""}>${sp(k)?sparTag(G,f,k):""}<span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b>${A&&A.p===k?"<em>แนะนำ</em>":""}</button>`;
+  const w=Object.entries(PRESETS[cur].w||{}).sort((a,b)=>b[1]-a[1]).slice(0,3),get=cur==="balanced"?["ทุกด้าน"]:hand?w.map(x=>ATTR_LABEL[x[0]]):[],tv=hand&&typeof twGet==="function"&&twGet(f),up=tv&&tv[cur]!=null?twPct(tv[cur]):0;
+  return `<h2>โปรแกรมฝึก · ${esc(f.name)}</h2>${coachOn()&&A?`<button class="tskru" data-act="advice" data-id="${id}"><img src="${faceSrc("coach")}" alt=""><span>${coachNm()}แนะนำ <b>${nm(A.p)}</b></span><i aria-hidden="true">ดูเหตุผล ▸</i></button>`:coachOn()&&wait?`<p class="tskru"><img src="${faceSrc("coach")}" alt=""><span>ขอครูดูฟอร์มเธอแป๊บหนึ่งนะ…</span></p>`:""}
+   <div class="fp-qh ts" style="--qc:${(typeof QP_COL!=="undefined"&&QP_COL[id])||"#d9373b"}"><div class="qh-main"><div class="qh-col">${[["balanced","สมดุล","⚖"],...QH_L].map(tile).join("")}</div>
+     <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${id}" data-floor="1"></canvas></div>
+      <div class="tsget">${f.injury?`<p>พักรักษา · อีก ${f.injury} สัปดาห์</p>`:get.length?`<small>ฝึกแล้วเพิ่ม</small><span>${get.map(x=>`<b>${esc(x)}</b>`).join("")}</span>${up>=5?`<em>โอกาสชนะ +${up}%</em>`:""}`:`<p>${dsc(cur)}</p>`}</div></div>
+     <div class="qh-col">${QH_R.map(tile).join("")}</div></div>
+   ${typeof sparMate==="function"&&!f.injury&&sparMate(G,id)?sparLineHTML(G,f):""}
+   ${cur==="rest"||f.injury?"":`<div class="qh-int" role="group" aria-label="ความหนัก"><span class="qh-il">ความหนัก</span>${Object.entries(INTENSITY).map(([k,x])=>{const v=fatigueAfter(G,f,cur,k);return `<button class="int-${k}" data-act="intensity" data-f="${id}" data-v="${k}" aria-pressed="${it===k}"><b>${x.name}</b><small>${fatWord(v)}</small></button>`;}).join("")}</div>`}</div>
+   <label class="autotr"><input type="checkbox" data-act="autotr" data-id="${id}" ${autoOn(f)?"checked":""}><span>ซ้อมแผนนี้ต่อ 4 สัปดาห์ <small>${autoOn(f)?`(เหลือ ${autoLeft(f)})`:"(ไม่ต้องกดยืนยันทุกสัปดาห์)"}</small></span></label>
+   ${hand?`<div class="mfoot tsfoot"><button class="btn" data-act="tpickauto" data-id="${id}"><b>อัตโนมัติ</b><small>โบนัส +${rlPct(it,0)}–${rlPct(it,2)}%</small></button><button class="btn gold tpgo" data-act="tpickok" data-id="${id}"><b>ฝึกเอง ▸</b><small>โบนัสสูงสุด +${I.need*I.pf}%</small></button></div>`
+    :`<div class="mfoot tpfoot"><button class="btn gold tpgo" data-act="tpickok" data-id="${id}">ยืนยันโปรแกรม</button></div>`}`;}
+/* after a gauge: straight on to the next one who has not trained by hand yet */
+const tsNext=id=>{const L=roster(G),i=L.findIndex(f=>f.id===id);return L.slice(i+1).concat(L.slice(0,Math.max(0,i))).find(f=>flMine(f)&&!handLocked(f)&&!autoOn(f))||null;};
 
 /* ---------- 1 change her style ---------- */
 /* spend every point the new line can take, then what is left on moves that belong to no other line; points nothing can take stay in hand */
@@ -107,6 +116,35 @@ function flWeekHTML(){flApply();const R=roster(G),row=(t,b,btn,ok)=>`<div class=
   const n=fightsNow();return `<h2>สัปดาห์ที่ ${Math.min(G.week,52)}</h2><div class="flweek">${L.join("")}</div><div class="mfoot"><button class="btn ghost" data-act="closeModal">เข้าค่าย</button><button class="btn primary big" data-act="endgo">${n?`ขึ้นชก${n>1?` (${n} ไฟต์)`:""} ▸`:"จบสัปดาห์ ▸"}</button></div>`;}
 XMODAL.flweek=()=>({body:flWeekHTML(),foot:false});
 
+/* ---------- 4b "is everyone set?" before the week ends ---------- */
+/* v1.91.561 (Man, 27 Dec: "when they press to go and fight, pop up once with everyone's training set automatically, they confirm, then the training results, then the fight"):
+   anyone without a programme gets Kru's pick, shown before it counts; a tap on a name still opens her own sheet. What is on the page is exactly what is applied */
+const tgOpen=f=>flMine(f)&&!trLocked(f);
+const tgNeed=()=>flOk()&&SETTINGS.askEnd!==false&&roster(G).some(tgOpen);
+function tgPlan(f){let A=null;try{A=trainAdvice(f);}catch(e){}return A&&PRESETS[A.p]?{p:A.p,i:A.p==="rest"?"normal":A.i||"normal"}:{p:f.plan.preset,i:f.plan.intensity};}
+function tgHTML(){const P=UI.tgP=UI.tgP&&UI.tgP.w===gameWeek(G)?UI.tgP:{w:gameWeek(G),m:{}},n=fightsNow(),nm=(p,i)=>p==="rest"?PRESETS.rest.name:PRESETS[p].name+" · "+INTENSITY[i].name;
+  const rows=roster(G).map(f=>{const off=isAway(G,f.id)||f.injury,op=!off&&tgOpen(f);let p,tag;
+    if(op){const q=P.m[f.id]=P.m[f.id]||tgPlan(f);p=nm(q.p,q.i);tag="<em>จัดให้</em>";}else if(off){p=f.injury?`พักรักษา · อีก ${f.injury} สัปดาห์`:"ไม่อยู่ค่าย";tag="";}else{p=nm(f.plan.preset,f.plan.intensity);tag=f.drillBonus>0?`<em class="hand">ฝึกเอง +${Math.round(f.drillBonus*100)}%</em>`:'<em class="ok">✓</em>';}
+    const fgt=(G.bookings||[]).some(b=>b.a===f.id&&b.week===G.week);
+    return `<${op?`button data-act="tgedit" data-id="${f.id}"`:"div"} class="tgr${off?" off":""}">${faceImg(f)}<span><b>${esc(f.name)}${fgt?'<u>ชกคืนนี้</u>':""}</b><small>${p}</small></span>${tag}${op?'<i aria-hidden="true">▸</i>':""}</${op?"button":"div"}>`;}).join("");
+  const rest=weekTodo().filter(t=>TODO_GO[t]&&TODO_GO[t][0]!=="train");
+  return `<h2>ฝึกสัปดาห์นี้</h2><p class="flsp">ครูจัดให้คนที่ยังไม่ได้ตั้ง · แตะชื่อเพื่อฝึกเอง</p><div class="tgl pxscroll">${rows}</div>
+   <button class="flw4" data-act="tgkeep" aria-pressed="${!!UI.tgKeep}">${FL_BOX(UI.tgKeep)}<span>จัดให้ทุกสัปดาห์ ไม่ต้องถามอีก</span></button>
+   ${rest.map(t=>`<button class="oflow" data-act="ewgo" data-v="${TODO_GO[t][0]}"><span>${t}</span><b>${TODO_GO[t][1]} ▸</b></button>`).join("")}
+   <div class="mfoot"><button class="btn ghost" data-act="closeModal">กลับ</button><button class="btn primary big" data-act="tggo">${n?"ยืนยัน ขึ้นชก ▸":"ยืนยัน จบสัปดาห์ ▸"}</button></div>`;}
+XMODAL.trgo=()=>({body:tgHTML(),foot:false});
+Object.assign(ACT,{
+ tgedit:d=>{UI.tgBack=1;AU.sfx("ui");ACT.tpick({id:d.id});},
+ tgkeep:()=>{UI.tgKeep=!UI.tgKeep;AU.sfx("ui");render();},
+ tggo:()=>{const M=(UI.tgP||{}).m||{};let n=0;for(const f of roster(G)){if(!tgOpen(f))continue;const q=M[f.id]||tgPlan(f);f.plan={...f.plan,preset:q.p,intensity:q.i};f.lockWeek=gameWeek(G);f.drillBonus=0;n++;}
+   if(UI.tgKeep)flS(G).tr=true;try{window.MTM_STATS&&MTM_STATS.track("train_popup",{n,keep:!!UI.tgKeep});}catch(e){}UI.tgKeep=false;UI.tgP=null;UI.tgBack=0;UI.modal=null;UI.skipWarn=true;save();ACT.endweek();}});
+/* her own sheet opened from the pop-up comes back to it, whichever way it is left */
+{const bk=(n,when)=>{const o=ACT[n];if(!o)return;ACT[n]=function(){const M=UI.modal,go=UI.tgBack&&(!when||when(M)),r=o.apply(this,arguments);if(go&&!UI.modal&&G&&!UI.montage&&!UI.fight){UI.modal={type:"trgo"};render();}return r;};};
+ bk("closeModal",M=>M&&(M.type==="tpick"||M.type==="drill"||M.type==="advice"));bk("dskip");bk("tlock");
+ const _w=ACT.endweek;ACT.endweek=function(){if(G&&!G.casual&&!UI.skipWarn&&!(G.dm&&!G.dm.done&&G.dm.wk===G.week)&&tgNeed()){UI.tgP=null;UI.tgBack=0;UI.tgKeep=false;UI.modal={type:"trgo"};AU.sfx("ui");render();return;}return _w.apply(this,arguments);};
+ const _g=ACT.endgo;ACT.endgo=function(){if(UI.modal&&UI.modal.type==="flweek"&&tgNeed()){UI.skipWarn=false;return ACT.endweek();}return _g.apply(this,arguments);};
+ const _t=ACT.tab;ACT.tab=function(){UI.tgBack=0;return _t.apply(this,arguments);};}
+
 /* ---------- 5 fights ---------- */
 /* The bill for tonight drops, lands with a bang, holds a beat, then tears down the middle and the ring is behind it. A tap skips the hold */
 function flSlam(b,cb){if(typeof document==="undefined"||JUICE_RM()||(typeof gtOn==="function"&&gtOn()&&b.id===GT_BOUT)){irisIn(cb);return;}if(UI._iris)return;UI._iris=1;
@@ -128,13 +166,11 @@ Object.assign(ACT,{
    if(S[d.v])flApply(true);else if(d.v==="fp")for(const b of G.bookings||[]){if(b.fla&&b.fla===(b.plan||"")+"|"+((b.tac&&b.tac.target)||""))b.planSet=false;delete b.fla;}
    try{window.MTM_STATS&&MTM_STATS.track("flow_auto",{k:d.v,on:!!S[d.v]});}catch(e){}
    toast(S[d.v]?(d.v==="tr"?"ตั้งโปรแกรมฝึกให้ทุกคนทุกสัปดาห์แล้ว":"ตั้งแผนไฟต์ให้ทุกคู่แล้ว"):"กลับมาตั้งเองแล้ว");save();render();},
- flpre:d=>{const f=G.F[d.id];if(!f)return;AU.sfx("ui");UI.flSel={id:d.id,p:d.v,w4:UI.flSel&&UI.flSel.id===d.id?UI.flSel.w4:autoOn(f)};render();},
- flw4:()=>{if(UI.flSel){UI.flSel.w4=!UI.flSel.w4;AU.sfx("ui");render();}},
- flgo:d=>{const f=G.F[d.id],S=UI.flSel;if(!f||!S||S.id!==d.id||handLocked(f))return;UI.flSel=null;f.plan={...f.plan,preset:S.p,intensity:S.p==="rest"?"normal":d.v};
-   if(S.w4&&S.p!=="rest"){f.autoTr=gameWeek(G)+3;autoPlans();}else if(autoOn(f))ACT.autotr({id:f.id});UI.modal=null;ACT.tlock({id:d.id});},
+ tpickauto:d=>{UI.modal=null;ACT.tlock({id:d.id,auto:1});},
+ drnext:d=>{UI.drill=null;UI.trSay=null;UI.modal=null;if(G.F[d.id]&&!handLocked(G.F[d.id]))ACT.tpick({id:d.id});else render();},
  flsty:d=>{UI.modal={type:"flsty",id:d.id,li:+d.v,back:UI.modal};AU.sfx("ui");render();},
  flstyback:()=>{UI.modal=UI.modal&&UI.modal.back||null;render();},
- flstytrain:d=>{UI.modal=null;UI.tview="cards";ACT.tab({v:"train"});if(!handLocked(G.F[d.id])){UI.flSel=null;UI.modal={type:"tpick",id:d.id};render();}},
+ flstytrain:d=>{UI.modal=null;UI.tview="cards";ACT.tab({v:"train"});if(!handLocked(G.F[d.id])){UI.modal={type:"tpick",id:d.id};render();}},
  flstygo:d=>{const f=G.F[d.id],li=+d.v;if(!f)return;const s=flStySim(f,li);if(s.mode==="no"||(s.mode==="reset"&&s.cost>G.cash))return;const m=UI.modal;
    if(s.mode==="add")flSpend(G,f,li,false);else{flReset(G,f,li);G.cash-=s.cost;}AU.sfx("skillup");save();UI.modal=m&&m.back||null;if(UI.modal&&UI.modal.type==="flskill"){if(UI.tuAim)delete UI.tuAim[f.id];UI.modal=flPts().length?{type:"flteam"}:null;}popToast(`${f.name} · ${FSTYLE[fightStyle(f)]}`,"ok");
    try{window.MTM_STATS&&MTM_STATS.track("style_change",{id:f.id,mode:s.mode,to:fightStyle(f)});}catch(e){}render();},
@@ -153,7 +189,6 @@ Object.assign(ACT,{
    else if(at==="fights"&&typeof document!=="undefined"){UI.fsub="offers";render();const e=document.querySelector('main [data-act="accept"],main [data-act="consider"]');if(e){e.scrollIntoView({block:"center",behavior:"smooth"});e.classList.add("flping");setTimeout(()=>e.classList.remove("flping"),1200);}}
    return r;};}
 {const _t=ACT.tab;ACT.tab=function(){if(UI.modal&&UI.modal.type==="flweek")UI.modal=null;UI.flNext=0;return _t.apply(this,arguments);};
- const _p=ACT.tpick;ACT.tpick=function(){UI.flSel=null;return _p.apply(this,arguments);};
  const _s=ACT.fspeed;ACT.fspeed=function(){const r=_s.apply(this,arguments);SETTINGS.fspd=UI.speed;saveSettings();return r;};
  const _e=endWeek;endWeek=function(){flApply();UI.flNext=0;try{for(const b of G.bookings||[])if(b.week===G.week&&G.F[b.a]&&G.F[b.b]){sheetFor(G.F[b.a]);sheetFor(G.F[b.b]);}}catch(e){} /* tonight's sprites load while the week plays */return _e.apply(this,arguments);};
  const _r=render;render=function(){if(typeof G!=="undefined"&&G&&(G.flow&&(G.flow.tr||G.flow.fp))&&!UI.fight&&!UI.scene&&!UI.montage)flApply();return _r.apply(this,arguments);};}

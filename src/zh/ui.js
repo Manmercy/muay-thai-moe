@@ -288,6 +288,7 @@ function prefetchArt(){if(PREF||!G)return;PREF=true;const c=navigator.connection
   (window.requestIdleCallback||((f)=>setTimeout(f,300)))(next);}
 let MGRP_W=0;
 function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();} /* v1.91.321 the loading splash from build.sh */
+  if(G&&UI.title)UI.title=null; /* v1.91.561: a save opened from the menu kept "on the title screen" set, so the Arc cards, swiping between tabs and the four-region guide never ran */
   try{if(!MGRP_W&&typeof G!=="undefined"&&G&&G.avatar&&typeof MGRP!=="undefined"){MGRP_W=1;setTimeout(()=>{try{MGRP.warm(G.avatar);}catch(e){}},2500);}}catch(e){} /* v1.91.68 */
   try{if(typeof G!=="undefined"&&G&&!G.ended)autoPlans();}catch(e){}
   try{if(typeof G!=="undefined"&&G&&G.region&&typeof REGION==="undefined"&&regionOn())regionLoad().then(R=>{if(R.flush&&G)R.flush(G);render();}).catch(()=>{});}catch(e){}
@@ -930,7 +931,7 @@ function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESET
   const at=Object.keys(P.w).map(k=>ATTR_LABEL[k]).filter(Boolean).slice(0,4).join(" · ");
   const res=D.done?`<div class="dres"><b class="${D.bonus>=8?"goldt":""}">${D.bonus>=10?"练得太棒了！":D.bonus>=6?"练得不错":"总算撑过来了"}</b>
      <span>本周训练加成 <b class="goldt">+${D.bonus}%</b></span><span class="meta">${esc(planName(f.plan.preset,f.plan.intensity))} → ${at}</span>
-     <div class="mfoot"><button class="btn primary" data-act="dskip">好的</button></div></div>`
+     ${(()=>{const n=!G.casual&&typeof tsNext==="function"?tsNext(f.id):null;return n?`<div class="mfoot drnx"><button class="btn" data-act="dskip">好</button><button class="btn primary" data-act="drnext" data-id="${n.id}">下一位：${esc(n.name)} ▸</button></div>`:`<div class="mfoot"><button class="btn primary" data-act="dskip">好</button></div>`;})()}</div>`
    :`<div class="dctl">${drillGaugeHTML(D)}<span class="dcpips">${Array.from({length:D.need},(_,i)=>`<i class="${D.res[i]||""}">${D.res[i]?DRILL_Q[D.res[i]]:""}</i>`).join("")}</span>
      <button class="btn primary big dtap" data-act="dtap" ${D.taps>=D.need?"disabled":""}>${DRILL_ROW[f.plan.preset]==="knee"?"踢！":"出拳！"}</button><button class="btn sm ghost" data-act="dskip">跳过</button></div>`;
   return `<h2>训练：${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">指针进入金色区时按下，共 ${D.need} 次。越准，训练加成越高 · ${({light:"轻量：指针慢、区域宽，每次完美 +3%",normal:"普通训练：每次完美 +6%",heavy:"高强度：指针快、区域窄，每次完美 +7.5%"})[f.plan.intensity]||""}</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
@@ -1041,7 +1042,7 @@ function tcard(f,L){const pf=projFatigue(f),aw=isAway(G,f.id),au=autoOn(f),m=typ
    <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${prepLine(f)}</div>
     ${fatGauge(f.fatigue,pf)}
     ${m&&G.F[m]?`<p class="tc-sp${mo?"":" off"}">${mo?`对练：${esc(G.F[m].name)}${pg?` · 效果 +${pg}%`:""}`:`对练搭档${esc(G.F[m].name)} · 本周不对练`}</p>`:""}
-    ${aw||f.injury?`<span class="tc-ok auto">${aw?`回来还要 ${awayLeft(G,f.id)} 周`:`养伤 ${f.injury} 周`}</span>`:`<div class="tc-btns">${flLock(f)?`<button class="btn sm" data-act="tpick" data-id="${f.id}">自己改</button>`:L&&!au?`<span class="tc-ok">✓ 已确定</span>`:`<button class="btn sm${L?"":" gold"}" data-act="tpick" data-id="${f.id}">${au?`↻ 还有 ${autoLeft(f)} 周`:"训练内容"}</button>`}${coachOn()?`<button class="btn sm ask tcadv" data-act="advice" data-id="${f.id}">师傅建议</button>`:""}</div>`}
+    ${aw||f.injury?`<span class="tc-ok auto">${aw?`回来还要 ${awayLeft(G,f.id)} 周`:`养伤 ${f.injury} 周`}</span>`:`<div class="tc-btns">${flLock(f)?`<button class="btn sm" data-act="tpick" data-id="${f.id}">自己改</button>`:L&&!au?`<span class="tc-ok${f.drillBonus>0&&!G.casual?" hand":""}">${f.drillBonus>0&&!G.casual?`✓ 亲自练 +${Math.round(f.drillBonus*100)}%`:"✓ 已确认"}</span>`:`<button class="btn sm${L?"":" gold"}" data-act="tpick" data-id="${f.id}">${au?`↻ 还有 ${autoLeft(f)} 周`:"训练内容"}</button>`}${coachOn()?`<button class="btn sm ask tcadv" data-act="advice" data-id="${f.id}">师傅建议</button>`:""}</div>`}
 </div></section>`;}
 // programme sheet: 4 columns, intensity hidden for rest
 function tpickHTML(id){const f=G.F[id],rest=f.plan.preset==="rest"; /* v1.91.389 (Man): same layout as the Quick Mode hub */
@@ -2106,7 +2107,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="masters"){body=`<h2>请古泰拳宗师</h2><p class="meta">${fmt(18000)} /次 · 每位选手每赛季只能学1次</p><div class="mlist">${Object.entries(MASTERS).map(([k,M])=>`<div class="mrow"><b>${M.name}</b><small>提升 ${M.attrs.map(a=>ATTR_LABEL[a]).join(" · ")}</small><div class="obtns">${roster(G).map(f=>`<button class="btn sm" data-act="hiremaster" data-id="${f.id}" data-v="${k}" ${G.cash<M.cost||f.masterSeason===(G.season||1)?"disabled":""}>${esc(f.name)}</button>`).join("")}</div></div>`).join("")}</div>`;}
   if(m.type==="advice"){body=adviceHTML(m.id);foot=false;}
   if(m.type==="drill"){body=drillHTML();foot=false;}
-  if(m.type==="tpick"){body=flPickHTML(m.id);foot=false;} /* v1.91.560 (Man): nine plain buttons first, how hard comes up after one is picked (flow.js); tpickHTML is kept */
+  if(m.type==="tpick"){body=trSheetHTML(m.id);foot=false;} /* v1.91.561 (Man): the original sheet, easier to read (flow.js); tpickHTML is kept */
   if(m.type==="fplan"){body=fplanHTML(m.id);foot=false;}
   if(m.type==="hang"){body=hangHTML(m.id);}
   if(m.type==="qfac"&&typeof qfacHTML==="function"){body=qfacHTML();foot=false;}if(m.type==="qintro"&&typeof qintroHTML==="function"){body=qintroHTML();foot=false;}
@@ -3108,10 +3109,10 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
   const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>b[3]-a[3])[0];
   if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0)
     W.push([3,`风格被克：${FSTYLE[A.fst]}（我方）被克于${FSTYLE[B.fst]}（对方）`,"",`试试走这条路线来克制：${fstLoses(B.fst).replace("和","或")} `,`风格被克：${FSTYLE[A.fst]}负${FSTYLE[B.fst]}`,{k:"style"}]);
-  if(A.kd>=1){const k=low(["dur","guard"]);W.push([2.6,`被击倒 ${A.kd} 次，因为${ATTR_LABEL[k]} ${v(k)} 还扛不住${bwn?` · 对手风格是${bwn}`:""}`,"",`训练${ATTR_LABEL[k]}提升${bwn?`，并下令防守${bwn}`:""}`,`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,{k:"kd",h:`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,a:v(k),b:r1(op.a[k]||0)}]);}
-  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([2,`挨了很多下（${B.landed} 对 ${A.landed}），因为${ATTR_LABEL[k]} ${v(k)} 还防不住`,"",`训练${ATTR_LABEL[k]}提升，并下令保持距离`,`挨了很多下 · ${ATTR_LABEL[k]}不够：`,{k:"hit",h:"对手命中更多",a:A.landed,b:B.landed}]);}
+  if(A.kd>=1){const k=low(["dur","guard"]);W.push([2.6,`被击倒 ${A.kd} 次，因为${ATTR_LABEL[k]} ${v(k)} 还扛不住${bwn?` · 对手风格是${bwn}`:""}`,"",`${ATTR_LABEL[k]}提升${bwn?`，并下令防守${bwn}`:""}`,`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,{k:"kd",s:k,h:`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,a:v(k),b:r1(op.a[k]||0)}]);}
+  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([2,`挨了很多下（${B.landed} 对 ${A.landed}），因为${ATTR_LABEL[k]} ${v(k)} 还防不住`,"",`${ATTR_LABEL[k]}提升，并下令保持距离`,`挨了很多下 · ${ATTR_LABEL[k]}不够：`,{k:"hit",s:k,h:"对手命中更多",a:A.landed,b:B.landed}]);}
   if(A.sta<30)W.push([2.2,`结束前就没力了（剩 ${Math.round(A.sta)}%），因为耐力 ${v("stamina")} 还不够`,"","多练耐力，或在领先时下令节省体力","体力撑不到最后 · 耐力不足",{k:"sta",h:"比赛没结束就没力气了",a:Math.round(A.sta),b:Math.round(B.sta),u:"%"}]);
-  if(eb-ea>=.4){if(ahead)W.push([2.4,`${ahead[0]}比不过：她 ${ahead[1]} · 我方 ${ahead[2]}`,"",`训练${ahead[0]}先提升再碰她`,`${ahead[0]}比不过她：`,{k:"stat",h:`${ahead[0]}比不过她：`,a:ahead[2],b:ahead[1]}]);
+  if(eb-ea>=.4){if(ahead)W.push([2.4,`${ahead[0]}比不过：她 ${ahead[1]} · 我方 ${ahead[2]}`,"",`${ahead[0]}先提升再碰她`,`${ahead[0]}比不过她：`,{k:"stat",h:`${ahead[0]}比不过她：`,a:ahead[2],b:ahead[1]}]);
     else if(lb>la)W.push([2.4,`等级较低：她 Lv.${lb} · 我方 Lv.${la}`,"","先升级，或选等级相近的对手","等级比对手低",{k:"lvl",h:"等级比对手低",a:la,b:lb}]);
     else W.push([2.4,`她打过更多比赛，经验 +${vet}，让总实力超过我们（${eb} 对 ${ea})`,"","选总实力相近的对手（接之前先看）","对手比赛经验更多",{k:"vet",h:"对手综合实力更高",a:ea,b:eb}]);}
   if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,`没看录像，不知道她擅长${bwn||"什么"}`,"","赛前看录像，做克制训练","没看过对手的录像",{k:"tape"}]);
@@ -3631,7 +3632,7 @@ const ACT={
   tpickok:d=>{UI.modal=null;ACT.tlock(d);},
   tlock:d=>{const f=G.F[d.id];if(!f)return;f.lockWeek=gameWeek(G);f.drillBonus=0;AU.sfx("plan");save();
     // v1.19.1: a short drill scene — tap to make her strike, then see how the session went
-    const pr=f.plan.preset,drill=!!G.casual&&!f.injury&&pr!=="rest"&&pr!=="prep"; /* v1.91.561 (Man): in the story the gauge is gone, luck decides at the week's end (flow2.js); Quick Mode keeps it */
+    const pr=f.plan.preset,drill=!d.auto&&!f.injury&&pr!=="rest"&&pr!=="prep"; /* v1.91.561 (Man): play the gauge yourself for more, or let luck decide at the week's end (flow2.js) */
     /* v1.91.352: she answers when you set her programme yourself (Kru's confirm-all stays silent) */
     const S=UI.trSay={id:f.id,t:trSayPick(f),card:!drill};if(!drill)setTimeout(()=>{if(UI.trSay===S){UI.trSay=null;render();}},3500);
     if(drill){UI.drill={id:f.id,taps:0,need:drillInt(f).need,res:[],hitT:0};UI.modal={type:"drill",id:f.id};}else UI.modal=null;render();},

@@ -9876,6 +9876,7 @@ function prefetchArt(){if(PREF||!G)return;PREF=true;const c=navigator.connection
   (window.requestIdleCallback||((f)=>setTimeout(f,300)))(next);}
 let MGRP_W=0;
 function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();} /* v1.91.321 the loading splash from build.sh */
+  if(G&&UI.title)UI.title=null; /* v1.91.561: a save opened from the menu kept "on the title screen" set, so the Arc cards, swiping between tabs and the four-region guide never ran */
   try{if(!MGRP_W&&typeof G!=="undefined"&&G&&G.avatar&&typeof MGRP!=="undefined"){MGRP_W=1;setTimeout(()=>{try{MGRP.warm(G.avatar);}catch(e){}},2500);}}catch(e){} /* v1.91.68 */
   try{if(typeof G!=="undefined"&&G&&!G.ended)autoPlans();}catch(e){}
   try{if(typeof G!=="undefined"&&G&&G.region&&typeof REGION==="undefined"&&regionOn())regionLoad().then(R=>{if(R.flush&&G)R.flush(G);render();}).catch(()=>{});}catch(e){}
@@ -10518,7 +10519,7 @@ function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESET
   const at=Object.keys(P.w).map(k=>ATTR_LABEL[k]).filter(Boolean).slice(0,4).join(" · ");
   const res=D.done?`<div class="dres"><b class="${D.bonus>=8?"goldt":""}">${D.bonus>=10?"练得太棒了！":D.bonus>=6?"练得不错":"总算撑过来了"}</b>
      <span>本周训练加成 <b class="goldt">+${D.bonus}%</b></span><span class="meta">${esc(planName(f.plan.preset,f.plan.intensity))} → ${at}</span>
-     <div class="mfoot"><button class="btn primary" data-act="dskip">好的</button></div></div>`
+     ${(()=>{const n=!G.casual&&typeof tsNext==="function"?tsNext(f.id):null;return n?`<div class="mfoot drnx"><button class="btn" data-act="dskip">好</button><button class="btn primary" data-act="drnext" data-id="${n.id}">下一位：${esc(n.name)} ▸</button></div>`:`<div class="mfoot"><button class="btn primary" data-act="dskip">好</button></div>`;})()}</div>`
    :`<div class="dctl">${drillGaugeHTML(D)}<span class="dcpips">${Array.from({length:D.need},(_,i)=>`<i class="${D.res[i]||""}">${D.res[i]?DRILL_Q[D.res[i]]:""}</i>`).join("")}</span>
      <button class="btn primary big dtap" data-act="dtap" ${D.taps>=D.need?"disabled":""}>${DRILL_ROW[f.plan.preset]==="knee"?"踢！":"出拳！"}</button><button class="btn sm ghost" data-act="dskip">跳过</button></div>`;
   return `<h2>训练：${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">指针进入金色区时按下，共 ${D.need} 次。越准，训练加成越高 · ${({light:"轻量：指针慢、区域宽，每次完美 +3%",normal:"普通训练：每次完美 +6%",heavy:"高强度：指针快、区域窄，每次完美 +7.5%"})[f.plan.intensity]||""}</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
@@ -10629,7 +10630,7 @@ function tcard(f,L){const pf=projFatigue(f),aw=isAway(G,f.id),au=autoOn(f),m=typ
    <div class="tc-body"><div class="tc-h"><b class="nm">${esc(f.name)}</b><span class="lv">Lv.${f.lvl}</span>${prepLine(f)}</div>
     ${fatGauge(f.fatigue,pf)}
     ${m&&G.F[m]?`<p class="tc-sp${mo?"":" off"}">${mo?`对练：${esc(G.F[m].name)}${pg?` · 效果 +${pg}%`:""}`:`对练搭档${esc(G.F[m].name)} · 本周不对练`}</p>`:""}
-    ${aw||f.injury?`<span class="tc-ok auto">${aw?`回来还要 ${awayLeft(G,f.id)} 周`:`养伤 ${f.injury} 周`}</span>`:`<div class="tc-btns">${flLock(f)?`<button class="btn sm" data-act="tpick" data-id="${f.id}">自己改</button>`:L&&!au?`<span class="tc-ok">✓ 已确定</span>`:`<button class="btn sm${L?"":" gold"}" data-act="tpick" data-id="${f.id}">${au?`↻ 还有 ${autoLeft(f)} 周`:"训练内容"}</button>`}${coachOn()?`<button class="btn sm ask tcadv" data-act="advice" data-id="${f.id}">师傅建议</button>`:""}</div>`}
+    ${aw||f.injury?`<span class="tc-ok auto">${aw?`回来还要 ${awayLeft(G,f.id)} 周`:`养伤 ${f.injury} 周`}</span>`:`<div class="tc-btns">${flLock(f)?`<button class="btn sm" data-act="tpick" data-id="${f.id}">自己改</button>`:L&&!au?`<span class="tc-ok${f.drillBonus>0&&!G.casual?" hand":""}">${f.drillBonus>0&&!G.casual?`✓ 亲自练 +${Math.round(f.drillBonus*100)}%`:"✓ 已确认"}</span>`:`<button class="btn sm${L?"":" gold"}" data-act="tpick" data-id="${f.id}">${au?`↻ 还有 ${autoLeft(f)} 周`:"训练内容"}</button>`}${coachOn()?`<button class="btn sm ask tcadv" data-act="advice" data-id="${f.id}">师傅建议</button>`:""}</div>`}
 </div></section>`;}
 // programme sheet: 4 columns, intensity hidden for rest
 function tpickHTML(id){const f=G.F[id],rest=f.plan.preset==="rest"; /* v1.91.389 (Man): same layout as the Quick Mode hub */
@@ -11694,7 +11695,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="masters"){body=`<h2>请古泰拳宗师</h2><p class="meta">${fmt(18000)} /次 · 每位选手每赛季只能学1次</p><div class="mlist">${Object.entries(MASTERS).map(([k,M])=>`<div class="mrow"><b>${M.name}</b><small>提升 ${M.attrs.map(a=>ATTR_LABEL[a]).join(" · ")}</small><div class="obtns">${roster(G).map(f=>`<button class="btn sm" data-act="hiremaster" data-id="${f.id}" data-v="${k}" ${G.cash<M.cost||f.masterSeason===(G.season||1)?"disabled":""}>${esc(f.name)}</button>`).join("")}</div></div>`).join("")}</div>`;}
   if(m.type==="advice"){body=adviceHTML(m.id);foot=false;}
   if(m.type==="drill"){body=drillHTML();foot=false;}
-  if(m.type==="tpick"){body=flPickHTML(m.id);foot=false;} /* v1.91.560 (Man): nine plain buttons first, how hard comes up after one is picked (flow.js); tpickHTML is kept */
+  if(m.type==="tpick"){body=trSheetHTML(m.id);foot=false;} /* v1.91.561 (Man): the original sheet, easier to read (flow.js); tpickHTML is kept */
   if(m.type==="fplan"){body=fplanHTML(m.id);foot=false;}
   if(m.type==="hang"){body=hangHTML(m.id);}
   if(m.type==="qfac"&&typeof qfacHTML==="function"){body=qfacHTML();foot=false;}if(m.type==="qintro"&&typeof qintroHTML==="function"){body=qintroHTML();foot=false;}
@@ -12696,10 +12697,10 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
   const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>b[3]-a[3])[0];
   if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0)
     W.push([3,`风格被克：${FSTYLE[A.fst]}（我方）被克于${FSTYLE[B.fst]}（对方）`,"",`试试走这条路线来克制：${fstLoses(B.fst).replace("和","或")} `,`风格被克：${FSTYLE[A.fst]}负${FSTYLE[B.fst]}`,{k:"style"}]);
-  if(A.kd>=1){const k=low(["dur","guard"]);W.push([2.6,`被击倒 ${A.kd} 次，因为${ATTR_LABEL[k]} ${v(k)} 还扛不住${bwn?` · 对手风格是${bwn}`:""}`,"",`训练${ATTR_LABEL[k]}提升${bwn?`，并下令防守${bwn}`:""}`,`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,{k:"kd",h:`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,a:v(k),b:r1(op.a[k]||0)}]);}
-  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([2,`挨了很多下（${B.landed} 对 ${A.landed}），因为${ATTR_LABEL[k]} ${v(k)} 还防不住`,"",`训练${ATTR_LABEL[k]}提升，并下令保持距离`,`挨了很多下 · ${ATTR_LABEL[k]}不够：`,{k:"hit",h:"对手命中更多",a:A.landed,b:B.landed}]);}
+  if(A.kd>=1){const k=low(["dur","guard"]);W.push([2.6,`被击倒 ${A.kd} 次，因为${ATTR_LABEL[k]} ${v(k)} 还扛不住${bwn?` · 对手风格是${bwn}`:""}`,"",`${ATTR_LABEL[k]}提升${bwn?`，并下令防守${bwn}`:""}`,`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,{k:"kd",s:k,h:`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,a:v(k),b:r1(op.a[k]||0)}]);}
+  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([2,`挨了很多下（${B.landed} 对 ${A.landed}），因为${ATTR_LABEL[k]} ${v(k)} 还防不住`,"",`${ATTR_LABEL[k]}提升，并下令保持距离`,`挨了很多下 · ${ATTR_LABEL[k]}不够：`,{k:"hit",s:k,h:"对手命中更多",a:A.landed,b:B.landed}]);}
   if(A.sta<30)W.push([2.2,`结束前就没力了（剩 ${Math.round(A.sta)}%），因为耐力 ${v("stamina")} 还不够`,"","多练耐力，或在领先时下令节省体力","体力撑不到最后 · 耐力不足",{k:"sta",h:"比赛没结束就没力气了",a:Math.round(A.sta),b:Math.round(B.sta),u:"%"}]);
-  if(eb-ea>=.4){if(ahead)W.push([2.4,`${ahead[0]}比不过：她 ${ahead[1]} · 我方 ${ahead[2]}`,"",`训练${ahead[0]}先提升再碰她`,`${ahead[0]}比不过她：`,{k:"stat",h:`${ahead[0]}比不过她：`,a:ahead[2],b:ahead[1]}]);
+  if(eb-ea>=.4){if(ahead)W.push([2.4,`${ahead[0]}比不过：她 ${ahead[1]} · 我方 ${ahead[2]}`,"",`${ahead[0]}先提升再碰她`,`${ahead[0]}比不过她：`,{k:"stat",h:`${ahead[0]}比不过她：`,a:ahead[2],b:ahead[1]}]);
     else if(lb>la)W.push([2.4,`等级较低：她 Lv.${lb} · 我方 Lv.${la}`,"","先升级，或选等级相近的对手","等级比对手低",{k:"lvl",h:"等级比对手低",a:la,b:lb}]);
     else W.push([2.4,`她打过更多比赛，经验 +${vet}，让总实力超过我们（${eb} 对 ${ea})`,"","选总实力相近的对手（接之前先看）","对手比赛经验更多",{k:"vet",h:"对手综合实力更高",a:ea,b:eb}]);}
   if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,`没看录像，不知道她擅长${bwn||"什么"}`,"","赛前看录像，做克制训练","没看过对手的录像",{k:"tape"}]);
@@ -13219,7 +13220,7 @@ const ACT={
   tpickok:d=>{UI.modal=null;ACT.tlock(d);},
   tlock:d=>{const f=G.F[d.id];if(!f)return;f.lockWeek=gameWeek(G);f.drillBonus=0;AU.sfx("plan");save();
     // v1.19.1: a short drill scene — tap to make her strike, then see how the session went
-    const pr=f.plan.preset,drill=!!G.casual&&!f.injury&&pr!=="rest"&&pr!=="prep"; /* v1.91.561 (Man): in the story the gauge is gone, luck decides at the week's end (flow2.js); Quick Mode keeps it */
+    const pr=f.plan.preset,drill=!d.auto&&!f.injury&&pr!=="rest"&&pr!=="prep"; /* v1.91.561 (Man): play the gauge yourself for more, or let luck decide at the week's end (flow2.js) */
     /* v1.91.352: she answers when you set her programme yourself (Kru's confirm-all stays silent) */
     const S=UI.trSay={id:f.id,t:trSayPick(f),card:!drill};if(!drill)setTimeout(()=>{if(UI.trSay===S){UI.trSay=null;render();}},3500);
     if(drill){UI.drill={id:f.id,taps:0,need:drillInt(f).need,res:[],hitT:0};UI.modal={type:"drill",id:f.id};}else UI.modal=null;render();},
@@ -24192,7 +24193,7 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     if(!k||k.camp!=="player"||k.injury||trLocked(k)){gtMark("t2");} /* v1.91.560: knocked out and hurt on the first night — nothing to train, the lesson moves on instead of pointing at a button that is not there */
     
     else{if(UI.modal&&UI.modal.type==="drill")return {k:"t2_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"指针进入<b>金色区</b>时<b>出拳！</b>":"点<b>下一步</b>"};
-      if(UI.modal&&UI.modal.type==="tpick")return UI.flSel?{k:"t2_tpok",mode:"tap",sel:['.modal [data-act="flgo"][data-v="normal"]','.modal [data-act="flgo"]'],t:"先从<b>普通</b>开始"}:{k:"t2_pick",mode:"tap",sel:['.modal .fltile.rec:not([disabled])','.modal .fltile[data-v="kick"]'],t:"想练什么就点什么"};
+      if(UI.modal&&UI.modal.type==="tpick")return {k:"t2_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"点<b>亲自练</b>，打准时机奖励更多"};
       if(UI.modal)return null;
       if(UI.tab!=="train")return {k:"t2_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"想赢下一场，就靠<b>训练</b>变强"};
       return {k:"t2_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"点<b>训练菜单</b>"};}}
@@ -24332,8 +24333,9 @@ function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done"
 function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week!==2||!gtDone("w2")||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
   const M=UI.modal,f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x)),tab=k=>`.tabs [data-act="tab"][data-v="${k}"]`;
   if(M&&M.type==="drill")return {k:"l_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"指针进入<b>金色区</b>时<b>出拳！</b>":"训练结束，点<b>OK</b>"};
-  if(M&&M.type==="tpick"&&f){if(!UI.flSel)return {k:"l_kick",mode:"tap",sel:['.modal .fltile[data-v="kick"]:not([disabled])','.modal .fltile'],t:"选想提升的能力，先从<b>踢腿</b>开始"};
-    return {k:"l_ok",mode:"tap",sel:['.modal [data-act="flgo"][data-v="normal"]','.modal [data-act="flgo"]'],t:"选择强度，先从<b>普通</b>开始"};}
+  if(M&&M.type==="tpick"&&f){if(f.plan.preset!=="kick"&&!gtDone("l_kick")&&document.querySelector('.modal [data-act="preset"][data-v="kick"]:not([disabled])'))
+      return {k:"l_kick",mode:"tap",sel:['.modal [data-act="preset"][data-v="kick"]'],t:"选想提升的能力，先从<b>踢腿</b>开始"};
+    return {k:"l_ok",mode:"tap",sel:['[data-act="tpickok"]'],t:"点<b>亲自练</b>，打准时机奖励更多"};}
   if(M)return null;
   if(f){if(UI.tab!=="train")return {k:"l_train",mode:"tap",sel:[tab("train")],t:"接下来是<b>训练</b>，每周都要做"};
     return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"点<b>训练菜单</b>"};}
@@ -27388,7 +27390,7 @@ function* twRun(f){const off=yield* edgeRun(f);yield;const C=JSON.parse(JSON.str
   for(let n=2;n<=TW_N;n+=2){for(const k in T)for(const st in P){T[k]+=twWins(me(S[k]),P[st],plan[st],2,9001+n*13);yield;}}
   return out(TW_N);}
 function twAsk(f,bg){if(!f||f.injury||f.camp!=="player"||TW.bad)return;const x=twCell(f);if(x&&x.n>=TW_N)return;if(TW.job){if(TW.job.id===f.id){if(!bg)TW.job.bg=0;return;}if(bg)return;}
-  const J=TW.job={id:f.id,k:twKey(f),g:twRun(f),bg:bg?1:0},g0=G,keep=(v,n)=>{if(twKey(f)===J.k){(G.tw=G.tw||{})[J.id]={k:J.k,w:gameWeek(G),v,n};if(UI.modal&&(UI.modal.type==="coachsheet"||UI.modal.type==="advice"&&UI.modal.id===J.id))render();else twPaint();}},
+  const J=TW.job={id:f.id,k:twKey(f),g:twRun(f),bg:bg?1:0},g0=G,keep=(v,n)=>{if(twKey(f)===J.k){(G.tw=G.tw||{})[J.id]={k:J.k,w:gameWeek(G),v,n};if(UI.modal&&(UI.modal.type==="coachsheet"||(UI.modal.type==="advice"||UI.modal.type==="tpick")&&UI.modal.id===J.id))render();else twPaint();}},
    step=()=>{if(TW.job!==J)return;if(G!==g0||UI.fight||UI.scene||UI.montage){TW.job=null;return;}
     try{const t=performance.now(),B=J.bg?8:16;let r;do r=J.g.next();while(!r.done&&performance.now()-t<B);
       if(r.done){TW.job=null;keep(r.value,TW_N);}else setTimeout(step,J.bg?20:1);}catch(e){TW.job=null;TW.bad=1;console.warn("trworth",e);if(UI.modal&&UI.modal.type==="advice")render();}};setTimeout(step,bg?900:120);}
@@ -27414,7 +27416,7 @@ if(typeof window!=="undefined"){const _r=render;render=function(){const r=_r.app
 
 /* ================= v1.91.560 (Man, 26 Dec 2026): "conveniences that keep the flow going and take load off the head" =================
    1 change her style straight from the style window (skills are handed back and spent again on the new line, at the reset price the game already had)
-   2 the training sheet: nine plain buttons, how hard only comes up after one is picked
+   2 the training sheet: the picture and both columns as before, with two clear ways to train
    3 "set it for me": training, fight plans and sparring pairs, for everyone, every week — anyone can still be changed by hand
    4 the week sheet: from the summary straight into the next week, everything that is left on one page
    5 fights: the bill slams down, splits and opens on the ring; "finish it" ends a routine bout at once
@@ -27443,19 +27445,28 @@ function flBarHTML(R){if(!flOk()||R.length<2)return "";const S=flS(G),sp=typeof 
    <div class="flrow">${chip("tr","训练",S.tr)}${chip("fp","战术",S.fp)}${P?chip("sp","对练搭档",P.auto):""}</div></div>`;}
 
 /* ---------- 2 the training sheet ---------- */
-const FL_TILES=()=>[["balanced","平衡","⚖"],...QH_L,...QH_R];
-function flWhy(f,A){const b=nextBooking(f),op=b&&G.F[b.b],w=b?b.week-G.week:99;
-  if(A.p==="rest")return f.injury?"伤还没好":"太累了";if(A.p==="prep")return "本周有比赛";
-  if(op&&w<=2&&scouted(op.id))return `针对${op.name.split(" ")[0]}`;return typeof TW_WHY!=="undefined"&&TW_WHY[A.p]||"补上短板";}
-function flPickHTML(id){const f=G.F[id];if(!f)return "";let A=null;try{A=trainAdvice(f);}catch(e){}
-  const S=UI.flSel&&UI.flSel.id===id?UI.flSel:null,cur=f.plan.preset,nm=k=>(FL_TILES().find(t=>t[0]===k)||["",PRESETS[k].name])[1];
-  const tile=([k,t,ic])=>`<button class="fltile${S&&S.p===k?" on":""}${A&&A.p===k?" rec":""}" data-act="flpre" data-id="${id}" data-v="${k}" aria-pressed="${!!(S&&S.p===k)}" ${f.injury&&k!=="rest"?"disabled":""}><span class="flic" aria-hidden="true">${ic}</span><b>${t}</b>${A&&A.p===k?"<em>推荐</em>":""}</button>`;
-  const w4=S?S.w4:autoOn(f);
-  const low=!S?(A?`<p class="flwhy"><img src="${faceSrc("coach")}" alt=""><span>${coachNm()}推荐<b>${nm(A.p)}</b>：${esc(flWhy(f,A))}</span></p>`:`<p class="flwhy"><span>选择本周的训练</span></p>`)
-   :S.p==="rest"?`<div class="flint one"><button class="btn gold" data-act="flgo" data-id="${id}" data-v="normal">本周休息</button></div>`
-   :`<p class="flq">${nm(S.p)} · 练多狠？</p><p class="rlodds"><i>♥</i>士气 ${Math.round(f.morale||0)}<span>爆发几率 ${Math.round(rlBurst(f)*100)}%</span></p><div class="flint">${["light","normal","heavy"].map(i=>{const v=fatigueAfter(G,f,S.p,i);return `<button class="fli i-${i}${A&&A.p===S.p&&A.i===i?" rec":""}" data-act="flgo" data-id="${id}" data-v="${i}"><b>${INTENSITY[i].name}</b><small class="${v>55?"redt":v>30?"warnt":"greent"}">${fatWord(v)}</small></button>`;}).join("")}</div>
-     <button class="flw4" data-act="flw4" aria-pressed="${!!w4}">${FL_BOX(w4)}<span>连续 4 周都这样练</span></button>`;
-  return `<h2>训练：${esc(f.name)}</h2><div class="flgrid" role="group" aria-label="训练项目">${FL_TILES().map(tile).join("")}</div><div class="fllow">${low}</div>`;}
+/* v1.91.561 (Man, 27 Dec: "the one-by-one training page was better the old way, just make it a bit easier; playing the gauge yourself should pay more than automatic"):
+   the picture in the middle, programmes on both sides, as before. What is easier: Kru's pick is marked on its own tile, what the programme raises is named,
+   each intensity says how tired she will be, and the two ways to train are two buttons with what they pay written on them */
+const TS_ALL=()=>[["balanced","平衡","⚖"],...QH_L,...QH_R];
+const tsHand=f=>!!f&&!f.injury&&f.plan.preset!=="rest"&&f.plan.preset!=="prep";
+function trSheetHTML(id){const f=G.F[id];if(!f)return "";let A=null;try{A=trainAdvice(f);}catch(e){}
+  const wait=!!(A&&A.two&&!A.two.pick&&!TW.bad&&!twGet(f));if(wait)A=null; /* Kru needs a second or two to look at her first; no pick is shown until it is final, so the mark never jumps */
+  const cur=f.plan.preset,it=f.plan.intensity,hand=tsHand(f),I=drillInt(f),nm=k=>(TS_ALL().find(t=>t[0]===k)||["",PRESETS[k].name])[1],dsc=k=>esc((PRESETS[k].desc||"").split(":").pop().trim()),sp=k=>typeof sparPresetHit==="function"&&sparPresetHit(G,f,k);
+  const tile=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}${sp(k)?" sup":""}${A&&A.p===k?" rec":""}" data-act="preset" data-f="${id}" data-v="${k}" aria-pressed="${cur===k}" ${f.injury&&k!=="rest"?"disabled":""}>${sp(k)?sparTag(G,f,k):""}<span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b>${A&&A.p===k?"<em>推荐</em>":""}</button>`;
+  const w=Object.entries(PRESETS[cur].w||{}).sort((a,b)=>b[1]-a[1]).slice(0,3),get=cur==="balanced"?["全能力"]:hand?w.map(x=>ATTR_LABEL[x[0]]):[],tv=hand&&typeof twGet==="function"&&twGet(f),up=tv&&tv[cur]!=null?twPct(tv[cur]):0;
+  return `<h2>训练内容 · ${esc(f.name)}</h2>${coachOn()&&A?`<button class="tskru" data-act="advice" data-id="${id}"><img src="${faceSrc("coach")}" alt=""><span>${coachNm()}推荐 <b>${nm(A.p)}</b></span><i aria-hidden="true">看理由 ▸</i></button>`:coachOn()&&wait?`<p class="tskru"><img src="${faceSrc("coach")}" alt=""><span>教练先看看她的状态…</span></p>`:""}
+   <div class="fp-qh ts" style="--qc:${(typeof QP_COL!=="undefined"&&QP_COL[id])||"#d9373b"}"><div class="qh-main"><div class="qh-col">${[["balanced","平衡","⚖"],...QH_L].map(tile).join("")}</div>
+     <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${id}" data-floor="1"></canvas></div>
+      <div class="tsget">${f.injury?`<p>养伤 · 还有 ${f.injury} 周</p>`:get.length?`<small>提升</small><span>${get.map(x=>`<b>${esc(x)}</b>`).join("")}</span>${up>=5?`<em>胜率 +${up}%</em>`:""}`:`<p>${dsc(cur)}</p>`}</div></div>
+     <div class="qh-col">${QH_R.map(tile).join("")}</div></div>
+   ${typeof sparMate==="function"&&!f.injury&&sparMate(G,id)?sparLineHTML(G,f):""}
+   ${cur==="rest"||f.injury?"":`<div class="qh-int" role="group" aria-label="强度"><span class="qh-il">强度</span>${Object.entries(INTENSITY).map(([k,x])=>{const v=fatigueAfter(G,f,cur,k);return `<button class="int-${k}" data-act="intensity" data-f="${id}" data-v="${k}" aria-pressed="${it===k}"><b>${x.name}</b><small>${fatWord(v)}</small></button>`;}).join("")}</div>`}</div>
+   <label class="autotr"><input type="checkbox" data-act="autotr" data-id="${id}" ${autoOn(f)?"checked":""}><span>按这个安排连练4周 <small>${autoOn(f)?`（剩 ${autoLeft(f)})`:"（不用每周确定）"}</small></span></label>
+   ${hand?`<div class="mfoot tsfoot"><button class="btn" data-act="tpickauto" data-id="${id}"><b>自动</b><small>奖励 +${rlPct(it,0)}–${rlPct(it,2)}%</small></button><button class="btn gold tpgo" data-act="tpickok" data-id="${id}"><b>亲自练 ▸</b><small>奖励最高 +${I.need*I.pf}%</small></button></div>`
+    :`<div class="mfoot tpfoot"><button class="btn gold tpgo" data-act="tpickok" data-id="${id}">确定训练</button></div>`}`;}
+/* after a gauge: straight on to the next one who has not trained by hand yet */
+const tsNext=id=>{const L=roster(G),i=L.findIndex(f=>f.id===id);return L.slice(i+1).concat(L.slice(0,Math.max(0,i))).find(f=>flMine(f)&&!handLocked(f)&&!autoOn(f))||null;};
 
 /* ---------- 1 change her style ---------- */
 /* spend every point the new line can take, then what is left on moves that belong to no other line; points nothing can take stay in hand */
@@ -27521,6 +27532,35 @@ function flWeekHTML(){flApply();const R=roster(G),row=(t,b,btn,ok)=>`<div class=
   const n=fightsNow();return `<h2>第${Math.min(G.week,52)}周</h2><div class="flweek">${L.join("")}</div><div class="mfoot"><button class="btn ghost" data-act="closeModal">回拳馆</button><button class="btn primary big" data-act="endgo">${n?`登台比赛${n>1?` (${n} 场）`:""} ▸`:"结束本周 ▸"}</button></div>`;}
 XMODAL.flweek=()=>({body:flWeekHTML(),foot:false});
 
+/* ---------- 4b "is everyone set?" before the week ends ---------- */
+/* v1.91.561 (Man, 27 Dec: "when they press to go and fight, pop up once with everyone's training set automatically, they confirm, then the training results, then the fight"):
+   anyone without a programme gets Kru's pick, shown before it counts; a tap on a name still opens her own sheet. What is on the page is exactly what is applied */
+const tgOpen=f=>flMine(f)&&!trLocked(f);
+const tgNeed=()=>flOk()&&SETTINGS.askEnd!==false&&roster(G).some(tgOpen);
+function tgPlan(f){let A=null;try{A=trainAdvice(f);}catch(e){}return A&&PRESETS[A.p]?{p:A.p,i:A.p==="rest"?"normal":A.i||"normal"}:{p:f.plan.preset,i:f.plan.intensity};}
+function tgHTML(){const P=UI.tgP=UI.tgP&&UI.tgP.w===gameWeek(G)?UI.tgP:{w:gameWeek(G),m:{}},n=fightsNow(),nm=(p,i)=>p==="rest"?PRESETS.rest.name:PRESETS[p].name+" · "+INTENSITY[i].name;
+  const rows=roster(G).map(f=>{const off=isAway(G,f.id)||f.injury,op=!off&&tgOpen(f);let p,tag;
+    if(op){const q=P.m[f.id]=P.m[f.id]||tgPlan(f);p=nm(q.p,q.i);tag="<em>自动</em>";}else if(off){p=f.injury?`养伤 · 还有 ${f.injury} 周`:"不在拳馆";tag="";}else{p=nm(f.plan.preset,f.plan.intensity);tag=f.drillBonus>0?`<em class="hand">亲自练 +${Math.round(f.drillBonus*100)}%</em>`:'<em class="ok">✓</em>';}
+    const fgt=(G.bookings||[]).some(b=>b.a===f.id&&b.week===G.week);
+    return `<${op?`button data-act="tgedit" data-id="${f.id}"`:"div"} class="tgr${off?" off":""}">${faceImg(f)}<span><b>${esc(f.name)}${fgt?"<u>今晚比赛</u>":""}</b><small>${p}</small></span>${tag}${op?'<i aria-hidden="true">▸</i>':""}</${op?"button":"div"}>`;}).join("");
+  const rest=weekTodo().filter(t=>TODO_GO[t]&&TODO_GO[t][0]!=="train");
+  return `<h2>本周训练</h2><p class="flsp">没安排的人由教练补上，点名字可亲自练</p><div class="tgl pxscroll">${rows}</div>
+   <button class="flw4" data-act="tgkeep" aria-pressed="${!!UI.tgKeep}">${FL_BOX(UI.tgKeep)}<span>每周自动安排，不再询问</span></button>
+   ${rest.map(t=>`<button class="oflow" data-act="ewgo" data-v="${TODO_GO[t][0]}"><span>${t}</span><b>${TODO_GO[t][1]} ▸</b></button>`).join("")}
+   <div class="mfoot"><button class="btn ghost" data-act="closeModal">返回</button><button class="btn primary big" data-act="tggo">${n?"确认，上场 ▸":"确认，结束本周 ▸"}</button></div>`;}
+XMODAL.trgo=()=>({body:tgHTML(),foot:false});
+Object.assign(ACT,{
+ tgedit:d=>{UI.tgBack=1;AU.sfx("ui");ACT.tpick({id:d.id});},
+ tgkeep:()=>{UI.tgKeep=!UI.tgKeep;AU.sfx("ui");render();},
+ tggo:()=>{const M=(UI.tgP||{}).m||{};let n=0;for(const f of roster(G)){if(!tgOpen(f))continue;const q=M[f.id]||tgPlan(f);f.plan={...f.plan,preset:q.p,intensity:q.i};f.lockWeek=gameWeek(G);f.drillBonus=0;n++;}
+   if(UI.tgKeep)flS(G).tr=true;try{window.MTM_STATS&&MTM_STATS.track("train_popup",{n,keep:!!UI.tgKeep});}catch(e){}UI.tgKeep=false;UI.tgP=null;UI.tgBack=0;UI.modal=null;UI.skipWarn=true;save();ACT.endweek();}});
+/* her own sheet opened from the pop-up comes back to it, whichever way it is left */
+{const bk=(n,when)=>{const o=ACT[n];if(!o)return;ACT[n]=function(){const M=UI.modal,go=UI.tgBack&&(!when||when(M)),r=o.apply(this,arguments);if(go&&!UI.modal&&G&&!UI.montage&&!UI.fight){UI.modal={type:"trgo"};render();}return r;};};
+ bk("closeModal",M=>M&&(M.type==="tpick"||M.type==="drill"||M.type==="advice"));bk("dskip");bk("tlock");
+ const _w=ACT.endweek;ACT.endweek=function(){if(G&&!G.casual&&!UI.skipWarn&&!(G.dm&&!G.dm.done&&G.dm.wk===G.week)&&tgNeed()){UI.tgP=null;UI.tgBack=0;UI.tgKeep=false;UI.modal={type:"trgo"};AU.sfx("ui");render();return;}return _w.apply(this,arguments);};
+ const _g=ACT.endgo;ACT.endgo=function(){if(UI.modal&&UI.modal.type==="flweek"&&tgNeed()){UI.skipWarn=false;return ACT.endweek();}return _g.apply(this,arguments);};
+ const _t=ACT.tab;ACT.tab=function(){UI.tgBack=0;return _t.apply(this,arguments);};}
+
 /* ---------- 5 fights ---------- */
 /* The bill for tonight drops, lands with a bang, holds a beat, then tears down the middle and the ring is behind it. A tap skips the hold */
 function flSlam(b,cb){if(typeof document==="undefined"||JUICE_RM()||(typeof gtOn==="function"&&gtOn()&&b.id===GT_BOUT)){irisIn(cb);return;}if(UI._iris)return;UI._iris=1;
@@ -27542,13 +27582,11 @@ Object.assign(ACT,{
    if(S[d.v])flApply(true);else if(d.v==="fp")for(const b of G.bookings||[]){if(b.fla&&b.fla===(b.plan||"")+"|"+((b.tac&&b.tac.target)||""))b.planSet=false;delete b.fla;}
    try{window.MTM_STATS&&MTM_STATS.track("flow_auto",{k:d.v,on:!!S[d.v]});}catch(e){}
    toast(S[d.v]?(d.v==="tr"?"每周自动安排所有人的训练":"所有比赛的战术已自动安排"):"已改回手动设置");save();render();},
- flpre:d=>{const f=G.F[d.id];if(!f)return;AU.sfx("ui");UI.flSel={id:d.id,p:d.v,w4:UI.flSel&&UI.flSel.id===d.id?UI.flSel.w4:autoOn(f)};render();},
- flw4:()=>{if(UI.flSel){UI.flSel.w4=!UI.flSel.w4;AU.sfx("ui");render();}},
- flgo:d=>{const f=G.F[d.id],S=UI.flSel;if(!f||!S||S.id!==d.id||handLocked(f))return;UI.flSel=null;f.plan={...f.plan,preset:S.p,intensity:S.p==="rest"?"normal":d.v};
-   if(S.w4&&S.p!=="rest"){f.autoTr=gameWeek(G)+3;autoPlans();}else if(autoOn(f))ACT.autotr({id:f.id});UI.modal=null;ACT.tlock({id:d.id});},
+ tpickauto:d=>{UI.modal=null;ACT.tlock({id:d.id,auto:1});},
+ drnext:d=>{UI.drill=null;UI.trSay=null;UI.modal=null;if(G.F[d.id]&&!handLocked(G.F[d.id]))ACT.tpick({id:d.id});else render();},
  flsty:d=>{UI.modal={type:"flsty",id:d.id,li:+d.v,back:UI.modal};AU.sfx("ui");render();},
  flstyback:()=>{UI.modal=UI.modal&&UI.modal.back||null;render();},
- flstytrain:d=>{UI.modal=null;UI.tview="cards";ACT.tab({v:"train"});if(!handLocked(G.F[d.id])){UI.flSel=null;UI.modal={type:"tpick",id:d.id};render();}},
+ flstytrain:d=>{UI.modal=null;UI.tview="cards";ACT.tab({v:"train"});if(!handLocked(G.F[d.id])){UI.modal={type:"tpick",id:d.id};render();}},
  flstygo:d=>{const f=G.F[d.id],li=+d.v;if(!f)return;const s=flStySim(f,li);if(s.mode==="no"||(s.mode==="reset"&&s.cost>G.cash))return;const m=UI.modal;
    if(s.mode==="add")flSpend(G,f,li,false);else{flReset(G,f,li);G.cash-=s.cost;}AU.sfx("skillup");save();UI.modal=m&&m.back||null;if(UI.modal&&UI.modal.type==="flskill"){if(UI.tuAim)delete UI.tuAim[f.id];UI.modal=flPts().length?{type:"flteam"}:null;}popToast(`${f.name} · ${FSTYLE[fightStyle(f)]}`,"ok");
    try{window.MTM_STATS&&MTM_STATS.track("style_change",{id:f.id,mode:s.mode,to:fightStyle(f)});}catch(e){}render();},
@@ -27567,7 +27605,6 @@ Object.assign(ACT,{
    else if(at==="fights"&&typeof document!=="undefined"){UI.fsub="offers";render();const e=document.querySelector('main [data-act="accept"],main [data-act="consider"]');if(e){e.scrollIntoView({block:"center",behavior:"smooth"});e.classList.add("flping");setTimeout(()=>e.classList.remove("flping"),1200);}}
    return r;};}
 {const _t=ACT.tab;ACT.tab=function(){if(UI.modal&&UI.modal.type==="flweek")UI.modal=null;UI.flNext=0;return _t.apply(this,arguments);};
- const _p=ACT.tpick;ACT.tpick=function(){UI.flSel=null;return _p.apply(this,arguments);};
  const _s=ACT.fspeed;ACT.fspeed=function(){const r=_s.apply(this,arguments);SETTINGS.fspd=UI.speed;saveSettings();return r;};
  const _e=endWeek;endWeek=function(){flApply();UI.flNext=0;try{for(const b of G.bookings||[])if(b.week===G.week&&G.F[b.a]&&G.F[b.b]){sheetFor(G.F[b.a]);sheetFor(G.F[b.b]);}}catch(e){} /* tonight's sprites load while the week plays */return _e.apply(this,arguments);};
  const _r=render;render=function(){if(typeof G!=="undefined"&&G&&(G.flow&&(G.flow.tr||G.flow.fp))&&!UI.fight&&!UI.scene&&!UI.montage)flApply();return _r.apply(this,arguments);};}
@@ -27582,10 +27619,11 @@ if(SETTINGS.mute)AU.muted=true;
 
 /* ================= v1.91.561 (Man, 27 Dec 2026): rewards you can feel =================
    1 the shop in front of the camp sells while you are away: one quiet green strip, the whole strip is the button; the coins fly into the cash
-   2 training by luck, not by gauge: at the end of the week every fighter's reels spin, and the real numbers land — 14.2 ▸ 14.6
+   2 at the end of the week every fighter's reels spin, and the real numbers land — 14.2 ▸ 14.6. Trained automatically = luck; trained by hand = what the gauge earned
    3 one press raises the whole team's skills, then the camp shows it off
    4 a loss says one thing: why, and what to do about it
-   Average training is the same as the gauge gave real players (light 4.5 · normal 8.7 · heavy 9.8 %); no bout, price or stat rule is touched. */
+   The gauge pays what it always did (up to 6 / 12 / 15 %, real players average 4.5 / 8.7 / 9.8); automatic training averages under half of that, and its best luck
+   stays under a perfect gauge (Man: "reward the ones who put the work in"). No bout, price or stat rule is touched. */
 
 /* ---------- 1 the shop while away ---------- */
 /* eight real hours sell what the camp shop sells in one week, then it is full. Pieces really leave the stockroom, at the usual price */
@@ -27613,13 +27651,14 @@ function ofDust(r,from,n){if(typeof document==="undefined"||JUICE_RM())return;do
   setTimeout(()=>el.classList.add("out"),2300);setTimeout(()=>el.remove(),2700);}
 
 /* ---------- 2 the weekly reels ---------- */
-/* three ways a week can go. Morale moves the odds between the first and the last; at 70 the average is exactly what the gauge paid */
-const RL_BASE={light:4.5,normal:8.7,heavy:9.8},RL_MUL=[.35,1.15,2.95],RL_BEST="爆发！";
+/* three ways an automatic week can go. Morale moves the odds between the first and the last */
+const RL_BASE={light:2.2,normal:4.4,heavy:5.2},RL_MUL=[.35,1.15,2],rlPct=(i,t)=>Math.max(1,Math.round((RL_BASE[i]||4.4)*RL_MUL[t])),RL_BEST="爆发！";
 const rlBurst=f=>clamp(.14+((f.morale||0)-70)*.0025,.05,.22);
 const rlOn=(G,f)=>!!(G&&!G.casual&&f&&f.camp==="player"&&!f.injury&&!isAway(G,f.id)&&f.plan&&f.plan.preset!=="rest"&&f.plan.preset!=="prep"&&!(f.id==="rin"&&G.rinSpyAbs===gameWeek(G)));
-function rlRoll(G,f){const h=[...f.id].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,7),r=mulberry32((G.seed*13+gameWeek(G)*7919+h)>>>0)(),pb=rlBurst(f),t=r<pb?2:r<pb+.36?1:0;return {t,b:(RL_BASE[f.plan.intensity]||8.7)*RL_MUL[t]/100};}
-/* before the week is worked out: each roll becomes the same training bonus the gauge used to give */
-function rlWeek(G){const R={lv:{}};for(const f of roster(G)){R.lv[f.id]=f.lvl;if(!rlOn(G,f))continue;const q=rlRoll(G,f);f.drillBonus=Math.max(f.drillBonus||0,q.b);R[f.id]=q.t;}return R;}
+function rlRoll(G,f){const h=[...f.id].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,7),r=mulberry32((G.seed*13+gameWeek(G)*7919+h)>>>0)(),pb=rlBurst(f),t=r<pb?2:r<pb+.36?1:0;return {t,b:rlPct(f.plan.intensity,t)/100};}
+/* before the week is worked out: her own gauge result if she trained by hand (never worse than luck), otherwise the roll */
+function rlWeek(G){const R={lv:{},b:{},hand:{}};for(const f of roster(G)){R.lv[f.id]=f.lvl;if(!rlOn(G,f))continue;const q=rlRoll(G,f),h=f.drillBonus||0,I=drillInt(f),mx=I.need*I.pf/100;
+    if(h>=q.b&&h>0){R[f.id]=h>=mx-1e-6?2:h>=mx*.5?1:0;R.hand[f.id]=1;}else{f.drillBonus=q.b;R[f.id]=q.t;}R.b[f.id]=Math.round(f.drillBonus*100);}return R;}
 const RL_SYM={punch:"👊",kick:"🦶",knee:"🦵",elbow:"🦾",defense:"🛡",cond:"🏃",balanced:"⚖"},RL_ALL=["👊","🦶","🦵","🦾","🛡","🏃"];
 function rlReels(p,t,i,seed){const own=RL_SYM[p]||"👊",o=RL_ALL.filter(x=>x!==own),end=t===2?["⭐","⭐","⭐"]:t===1?[own,own,own]:[own,own,o[seed%o.length]];
   return `<span class="rls" aria-hidden="true">${end.map((s,r)=>{const L=[];for(let k=0;k<8+r*2;k++)L.push(k%5===3?"⭐":RL_ALL[(k*2+r+seed)%6]);L.push(s);return `<span class="rl"><span class="rlt" style="--n:${L.length-1};--s:${(.55+i*.2+r*.2).toFixed(2)}s">${L.map(x=>`<b>${x}</b>`).join("")}</span></span>`;}).join("")}</span>`;}
@@ -27627,7 +27666,7 @@ const rlEnd=n=>.75+Math.max(0,n-1)*.2+.4;
 function rlHTML(){const M=UI.montage,now=performance.now();if(!M.t0){M.t0=now;rlSound(M);}const el=M.fast?99:Math.min(99,(now-M.t0)/1000),n=M.items.length,f1=v=>v.toFixed(1),pw=campPower(G),p0=pw-M.items.reduce((s,g)=>{const f=G.F[g.id],a={...f.a};for(const k in g.gains)a[k]-=g.gains[k]||0;return s+(ovr(f.a)-ovr(a));},0);
   const rows=M.items.map((g,i)=>{const f=G.F[g.id],t=g.roll,top=Object.entries(g.gains).sort((a,b)=>b[1]-a[1]).slice(0,2).filter(x=>x[1]>=.03),at=(t==null?.25+i*.1:.6+i*.2+.4).toFixed(2);
     const st=top.map(([k,v])=>{const b=f.a[k],a=b-v,same=f1(a)===f1(b);return `<span><em>${ATTR_LABEL[k]}</em> ${same?a.toFixed(2):f1(a)}<i>▸</i><b>${same?b.toFixed(2):f1(b)}</b></span>`;}).join("");
-    return `<div class="rlc px${t===2?" burst":t===1?" good":""}" style="--at:${at}s;--in:${(i*.08).toFixed(2)}s"><canvas width="160" height="150" data-sprite="${f.id}" data-floor="1"></canvas><div class="rli"><p><b>${esc(f.name)}</b>${g.lv0&&f.lvl>g.lv0?`<u>Lv.${g.lv0}<s>▸</s>${f.lvl}</u>`:""}</p><p class="rlp"><small>${g.injury?"养伤中":PRESETS[g.preset].name}</small>${t===2?`<i class="rlb">${RL_BEST}</i>`:""}</p><div class="rlg">${st||`<span class="dim">${g.injury?"快好了":g.preset==="rest"?"体力恢复了":`EXP +${g.xp}`}</span>`}</div></div>${t==null?"":rlReels(g.preset,t,i,(G.seed+M.week*3+i*7)%97)}</div>`;}).join("");
+    return `<div class="rlc px${t===2?" burst":t===1?" good":""}" style="--at:${at}s;--in:${(i*.08).toFixed(2)}s"><canvas width="160" height="150" data-sprite="${f.id}" data-floor="1"></canvas><div class="rli"><p><b>${esc(f.name)}</b>${g.lv0&&f.lvl>g.lv0?`<u>Lv.${g.lv0}<s>▸</s>${f.lvl}</u>`:""}</p><p class="rlp"><small>${g.injury?"养伤中":PRESETS[g.preset].name}</small>${t===2?`<i class="rlb">${RL_BEST}</i>`:""}</p><div class="rlg">${st||`<span class="dim">${g.injury?"快好了":g.preset==="rest"?"体力恢复了":`EXP +${g.xp}`}</span>`}</div></div>${t==null?"":`<span class="rlrt">${rlReels(g.preset,t,i,(G.seed+M.week*3+i*7)%97)}${g.bp?`<em class="rlx${g.hand?" hand":""}">${g.hand?"亲练 ":""}+${g.bp}%</em>`:""}</span>`}</div>`;}).join("");
   return `<div class="montage rlm${n>5?" many":""}${n>6?" lots":""}${M.fast?" fast":""}" role="dialog" aria-label="本周训练" data-act="rlfast" style="--el:${el.toFixed(2)}s"><div class="mt-bg" style="background-image:url(${ASSET}${gymBg()})"></div>
    <h2 class="mt-h">训练 · 第${M.week}周</h2><div class="rlrow pxscroll">${rows}</div>
    ${pw-p0>=.05?`<p class="rlpw" style="--at:${(rlEnd(n)+.1).toFixed(2)}s"><span>拳馆战力</span> ${f1(p0)}<i>▸</i><b>${f1(pw)}</b></p>`:""}
@@ -27636,7 +27675,7 @@ function rlSound(M){if(JUICE_RM())return;M.T=[];const at=(s,fn)=>M.T.push(setTim
   M.items.forEach((g,i)=>{if(g.roll==null)return;for(let r=0;r<3;r++)at(.55+i*.2+r*.2,()=>AU.sfx("tick"));at(.6+i*.2+.4,()=>{if(g.roll===2){AU.sfx("whup");buzz(30);}else if(g.roll===1)AU.sfx("whrise"+Math.min(8,i+2));});});}
 {const _m=montageHTML;montageHTML=function(){return G&&!G.casual&&UI.montage&&UI.montage.rl?rlHTML():_m.apply(this,arguments);};
  const _w=weekTrain;weekTrain=function(g){let R=null;try{if(!g.casual)R=rlWeek(g);}catch(e){console.warn("flow",e);}const r=_w.apply(this,arguments);UI.rlNow=R;return r;};
- const _e=endWeek;endWeek=function(){UI.rlNow=null;const r=_e.apply(this,arguments),M=UI.montage;if(M&&UI.rlNow&&!M.rl){M.rl=1;for(const g of M.items){g.roll=UI.rlNow[g.id];g.lv0=UI.rlNow.lv[g.id];}render();}return r;};}
+ const _e=endWeek;endWeek=function(){UI.rlNow=null;const r=_e.apply(this,arguments),M=UI.montage;if(M&&UI.rlNow&&!M.rl){M.rl=1;for(const g of M.items){g.roll=UI.rlNow[g.id];g.lv0=UI.rlNow.lv[g.id];g.bp=UI.rlNow.b[g.id];g.hand=UI.rlNow.hand[g.id];}render();}return r;};}
 /* a tap anywhere stops every reel at once */
 ACT.rlfast=()=>{const M=UI.montage;if(!M||M.fast)return;M.fast=1;(M.T||[]).forEach(clearTimeout);const e=document.querySelector(".rlm");if(e)e.classList.add("fast");if(M.items.some(g=>g.roll===2)&&performance.now()-M.t0<rlEnd(M.items.length)*1000)AU.sfx("whup");else AU.sfx("ui");};
 
@@ -27663,17 +27702,33 @@ Object.assign(ACT,{flteam:()=>{UI.modal={type:"flteam"};AU.sfx("ui");render();},
  /* a style picked for one fighter goes back to the team list; a paid change still asks first */
  flupgo:d=>{const f=G.F[d.id];if(!f)return;(UI.tuAim=UI.tuAim||{})[f.id]=+d.v;UI.modal={type:"flteam"};AU.sfx("ui");render();}});
 
-/* ---------- 4 a loss, said once ---------- */
-/* the one cause at the top as a picture anyone can read, one thing to do next, two buttons. Figures and the coach's long view live behind "see why" */
-function lsBars(D){const m=Math.max(D.a,D.b,1),r=(w,v,c)=>`<div class="lsr ${c}"><span>${w}</span><i><u style="width:${Math.max(4,Math.round(v/m*100))}%"></u></i><b>${v}${D.u||""}</b></div>`;return `<div class="lsb">${r("我方",D.a,"me")}${r("对手",D.b,"op")}</div>`;}
-function lossCard(F,U){const me=F.A.f,op=F.B.f,A=F.A.fst,B=F.B.fst,sty=A&&B&&styleEdge(B,A)>0,L=lossWhy(F),SN=x=>x[4]&&x[4].k==="style",one=sty?L.find(SN)||L[0]:L[0],two=L.find(x=>x!==one&&!SN(x)&&x[4]&&x[4].k!=="tape"),D=one&&one[4]||{},r=F.result,nm=f=>esc(typeof fShort==="function"?fShort(f):f.name);
-  const face=f=>f.canon?`<img class="lsf" src="${faceSrc(f.id,f===me?"sad":"happy")}" alt="">`:faceImg(f,"lsf"),win=sty?Object.keys(FSTYLE_BEATS).filter(s=>FSTYLE_BEATS[s].includes(B)):[];
-  const top=sty?`<div class="lsv"><div>${face(me)}<b class="stybadge st-${A}">${FSTYLE[A]}</b><small>${nm(me)}</small></div><p>被克制</p><div>${face(op)}<b class="stybadge st-${B}">${FSTYLE[B]}</b><small>${nm(op)}</small></div></div>`
-    :`<div class="lsc"><b>${esc(D.h||one&&one[3]||"真的只差一点点")}</b>${D.a!=null?lsBars(D):""}</div>`;
-  const fix=sty?`用 ${win.map(flBd).join("或")} 会占优`:esc(one&&one[2]||"");
-  return `<div class="result px lsx"><div class="lsh"><b>负</b><span>${esc(String(r.type).replace(/^ชนะ/,"").replace("\u52dd\u3061","").replace("Decision win","Decision"))} · 第${r.round}回合 </span>${U.res&&U.res.pay?`<em>+${fmt(U.res.pay)}</em>`:""}</div>
-   ${top}${two?`<p class="lst">${esc(two[4].h||two[3])}</p>`:""}
-   ${fix?`<div class="lsn"><img src="${faceSrc("coach")}" alt=""><span><small>下次</small><b>${fix}</b></span></div>`:""}
+/* ---------- 4 a loss: the score, what made the difference, three things to do ---------- */
+/* v1.91.561 (Man, 27 Dec: "I like it with about three tips, the score as well, and the differences that counted"): read from top to bottom —
+   who beat whom and by how much, up to three gaps that decided it (largest first), then three short things to try. Everything else is behind "see why" */
+function lossDiff(F){const A=F.A,B=F.B,me=A.f,op=B.f,r1=x=>Math.round(x*10)/10,ea=r1(effOvr(G,me)),eb=r1(effOvr(G,op)),g=f=>ATTR_GROUPS.map(([n,ks])=>[n,r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length)]),gm=g(me),go=g(op),W=[];
+  if(A.kd>B.kd)W.push([2.4+A.kd-B.kd,"击倒",A.kd,B.kd,"",1]); /* a count is worth three points of a round to the judges */
+  if(B.landed>A.landed)W.push([(B.landed-A.landed)/B.landed*3,"命中",A.landed,B.landed,""]);
+  if(B.sta-A.sta>=10)W.push([(B.sta-A.sta)/100*2.6,"剩余体力",Math.round(A.sta),Math.round(B.sta),"%"]);
+  if(eb-ea>=.4)W.push([(eb-ea)/2.5,"总实力",ea,eb,""]);
+  const w=go.map(([n,x],i)=>[n,gm[i][1],x,x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>b[3]-a[3])[0];if(w)W.push([w[3]/3,w[0],w[1],w[2],""]);
+  if(!W.length)W.push([0,"命中",A.landed,B.landed,""]);
+  return W.sort((a,b)=>b[0]-a[0]).slice(0,3);}
+function lossTips(F){const me=F.A.f,op=F.B.f,A=F.A.fst,B=F.B.fst,out=[],used={},L=lossWhy(F),add=(k,h)=>{if(h&&!used[k]&&out.length<3){used[k]=1;out.push(h);}};
+  for(const x of L){const D=x[4]||{};if(D.k==="style")add("style",`试试 ${Object.keys(FSTYLE_BEATS).filter(s=>FSTYLE_BEATS[s].includes(B)).map(flBd).join("或")}`);else add(D.s||D.k,esc(x[2]||""));}
+  if((me.sp||0)>0)add("sp",`还有技能点 ${me.sp} 点没用，下场前先加上`);
+  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))add("tape","赛前看录像，做克制训练");
+  if(!G.casual)add("hand","亲自练，打准金色区奖励更多");
+  add("peak","比赛那周轻练，状态最佳");add("again","还能再碰上，到时讨回来");
+  return out;}
+function lossCard(F,U){const me=F.A.f,op=F.B.f,A=F.A.fst,B=F.B.fst,sty=A&&B&&styleEdge(B,A)>0,r=F.result,nm=f=>esc(typeof fShort==="function"?fShort(f):f.name),C=F.cards||[],pts=!!r.score,ko=/KO/.exec(r.type)&&(/TKO/.test(r.type)?"TKO":"KO"),sum=i=>C.reduce((n,c)=>n+c[i],0);
+  const face=f=>f.canon?`<img class="lsf" src="${faceSrc(f.id,f===me?"sad":"happy")}" alt="">`:faceImg(f,"lsf"),side=(f,s)=>`<div>${face(f)}<small>${nm(f)}</small>${s?`<b class="stybadge st-${s}">${FSTYLE[s]}</b>`:""}</div>`;
+  const ty=String(r.type).replace(/^ชนะ/,"").replace("\u52dd\u3061","").replace("Decision win","Decision"),big=pts?`<b class="lsn2"><i>${sum(0)}</i>–<i>${sum(1)}</i></b>`:`<b class="lsn2 ko">${ko||`R${r.round}`}</b>`;
+  const rd=C.length&&!r.street?`<p class="lsrd">${C.map((c,i)=>`<span class="${c[0]>c[1]?"w":c[0]<c[1]?"l":""}"><small>第${i+1}回合 </small>${c[0]}–${c[1]}</span>`).join("")}${ko&&C.length<r.round?`<span class="l"><small>R${r.round}</small>${ko}</span>`:""}</p>`:"";
+  const D=lossDiff(F),f1=v=>Math.round(v*10)/10,row=([,n,a,b,u,bad])=>{const m=Math.max(a,b,1),d=f1(a-b);return `<div class="lsd"><span>${n}</span><b>${a}${u}</b><i class="a"><u style="width:${Math.max(3,Math.round(a/m*100))}%"></u></i><i class="b"><u style="width:${Math.max(3,Math.round(b/m*100))}%"></u></i><b>${b}${u}</b><em>${d>0?"+":d<0?"−":""}${Math.abs(d)}</em></div>`;};
+  return `<div class="result px lsx"><div class="lsh"><b>负</b><span>${esc(ty)} · 第${r.round}回合 </span>${U.res&&U.res.pay?`<em>+${fmt(U.res.pay)}</em>`:""}</div>
+   <div class="lsv">${side(me,A)}<div class="lsm">${big}${sty?"<p>被克制</p>":""}</div>${side(op,B)}</div>${rd}
+   <div class="lsds"><h4>决定胜负的差距</h4>${D.map(row).join("")}</div>
+   <div class="lsn"><h4><img src="${faceSrc("coach")}" alt="">下次</h4><ol>${lossTips(F).map(t=>`<li>${t}</li>`).join("")}</ol></div>
    ${U.b.region?'<div class="rs3" hidden></div>':""}<div class="ctrl frgo">${G.losses&&G.losses.length?`<button class="btn" data-act="frev">看详情</button>`:""}<button class="btn primary" data-act="fdone">继续 ▸</button></div></div>`;}
 
 /* ================= v1.91.560 (Man, 26 Dec 2026): "I hardly read the commentary any more, it isn't funny and it all sounds the same" =================

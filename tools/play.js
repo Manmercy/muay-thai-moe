@@ -24,7 +24,7 @@ for(let w=0;w<120;w++){if(w<3||w%5===0)console.log("w",w,await p.evaluate(()=>[G
   if(w%3===0){await tap('[data-act=tab][data-v=home]');await tap('[data-act=campacts]');await tap('[data-act=campick]:not([disabled])');await tap('[data-act=campok]');await tap('.modal .xbtn');}
   if(w===10||w===16){await tap('[data-act=tab][data-v=camp]');await tap('[data-act=csub][data-v=staff]');if(await tap('[data-act=sign]:not([disabled])')){await p.waitForTimeout(200);if(await has('.m-signwarn')){await shot('10b_signwarn');await tap('.mfoot [data-act=sign]');}await adv();}await tap('[data-act=csub][data-v=fac]');}
   if(w%4===1){await tap('[data-act=tab][data-v=camp]');await tap('[data-act=buyfac]:not([disabled])');await tap('[data-act=daeng]:not([disabled])');}
-  await tap('[data-act=endweek]');await p.waitForTimeout(150);await tap('[data-act=endgo]');await p.waitForTimeout(150);
+  await tap('[data-act=endweek]');await p.waitForTimeout(150);await tap('[data-act=tggo]');await p.waitForTimeout(100);await tap('[data-act=endgo]');await p.waitForTimeout(150);
   if(w===0){await p.waitForTimeout(1500);await shot('10_montage');}
   await tap('[data-act=montageDone]');
   for(let k=0;k<4;k++){

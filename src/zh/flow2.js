@@ -1,9 +1,10 @@
 /* ================= v1.91.561 (Man, 27 Dec 2026): rewards you can feel =================
    1 the shop in front of the camp sells while you are away: one quiet green strip, the whole strip is the button; the coins fly into the cash
-   2 training by luck, not by gauge: at the end of the week every fighter's reels spin, and the real numbers land — 14.2 ▸ 14.6
+   2 at the end of the week every fighter's reels spin, and the real numbers land — 14.2 ▸ 14.6. Trained automatically = luck; trained by hand = what the gauge earned
    3 one press raises the whole team's skills, then the camp shows it off
    4 a loss says one thing: why, and what to do about it
-   Average training is the same as the gauge gave real players (light 4.5 · normal 8.7 · heavy 9.8 %); no bout, price or stat rule is touched. */
+   The gauge pays what it always did (up to 6 / 12 / 15 %, real players average 4.5 / 8.7 / 9.8); automatic training averages under half of that, and its best luck
+   stays under a perfect gauge (Man: "reward the ones who put the work in"). No bout, price or stat rule is touched. */
 
 /* ---------- 1 the shop while away ---------- */
 /* eight real hours sell what the camp shop sells in one week, then it is full. Pieces really leave the stockroom, at the usual price */
@@ -31,13 +32,14 @@ function ofDust(r,from,n){if(typeof document==="undefined"||JUICE_RM())return;do
   setTimeout(()=>el.classList.add("out"),2300);setTimeout(()=>el.remove(),2700);}
 
 /* ---------- 2 the weekly reels ---------- */
-/* three ways a week can go. Morale moves the odds between the first and the last; at 70 the average is exactly what the gauge paid */
-const RL_BASE={light:4.5,normal:8.7,heavy:9.8},RL_MUL=[.35,1.15,2.95],RL_BEST="爆发！";
+/* three ways an automatic week can go. Morale moves the odds between the first and the last */
+const RL_BASE={light:2.2,normal:4.4,heavy:5.2},RL_MUL=[.35,1.15,2],rlPct=(i,t)=>Math.max(1,Math.round((RL_BASE[i]||4.4)*RL_MUL[t])),RL_BEST="爆发！";
 const rlBurst=f=>clamp(.14+((f.morale||0)-70)*.0025,.05,.22);
 const rlOn=(G,f)=>!!(G&&!G.casual&&f&&f.camp==="player"&&!f.injury&&!isAway(G,f.id)&&f.plan&&f.plan.preset!=="rest"&&f.plan.preset!=="prep"&&!(f.id==="rin"&&G.rinSpyAbs===gameWeek(G)));
-function rlRoll(G,f){const h=[...f.id].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,7),r=mulberry32((G.seed*13+gameWeek(G)*7919+h)>>>0)(),pb=rlBurst(f),t=r<pb?2:r<pb+.36?1:0;return {t,b:(RL_BASE[f.plan.intensity]||8.7)*RL_MUL[t]/100};}
-/* before the week is worked out: each roll becomes the same training bonus the gauge used to give */
-function rlWeek(G){const R={lv:{}};for(const f of roster(G)){R.lv[f.id]=f.lvl;if(!rlOn(G,f))continue;const q=rlRoll(G,f);f.drillBonus=Math.max(f.drillBonus||0,q.b);R[f.id]=q.t;}return R;}
+function rlRoll(G,f){const h=[...f.id].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,7),r=mulberry32((G.seed*13+gameWeek(G)*7919+h)>>>0)(),pb=rlBurst(f),t=r<pb?2:r<pb+.36?1:0;return {t,b:rlPct(f.plan.intensity,t)/100};}
+/* before the week is worked out: her own gauge result if she trained by hand (never worse than luck), otherwise the roll */
+function rlWeek(G){const R={lv:{},b:{},hand:{}};for(const f of roster(G)){R.lv[f.id]=f.lvl;if(!rlOn(G,f))continue;const q=rlRoll(G,f),h=f.drillBonus||0,I=drillInt(f),mx=I.need*I.pf/100;
+    if(h>=q.b&&h>0){R[f.id]=h>=mx-1e-6?2:h>=mx*.5?1:0;R.hand[f.id]=1;}else{f.drillBonus=q.b;R[f.id]=q.t;}R.b[f.id]=Math.round(f.drillBonus*100);}return R;}
 const RL_SYM={punch:"👊",kick:"🦶",knee:"🦵",elbow:"🦾",defense:"🛡",cond:"🏃",balanced:"⚖"},RL_ALL=["👊","🦶","🦵","🦾","🛡","🏃"];
 function rlReels(p,t,i,seed){const own=RL_SYM[p]||"👊",o=RL_ALL.filter(x=>x!==own),end=t===2?["⭐","⭐","⭐"]:t===1?[own,own,own]:[own,own,o[seed%o.length]];
   return `<span class="rls" aria-hidden="true">${end.map((s,r)=>{const L=[];for(let k=0;k<8+r*2;k++)L.push(k%5===3?"⭐":RL_ALL[(k*2+r+seed)%6]);L.push(s);return `<span class="rl"><span class="rlt" style="--n:${L.length-1};--s:${(.55+i*.2+r*.2).toFixed(2)}s">${L.map(x=>`<b>${x}</b>`).join("")}</span></span>`;}).join("")}</span>`;}
@@ -45,7 +47,7 @@ const rlEnd=n=>.75+Math.max(0,n-1)*.2+.4;
 function rlHTML(){const M=UI.montage,now=performance.now();if(!M.t0){M.t0=now;rlSound(M);}const el=M.fast?99:Math.min(99,(now-M.t0)/1000),n=M.items.length,f1=v=>v.toFixed(1),pw=campPower(G),p0=pw-M.items.reduce((s,g)=>{const f=G.F[g.id],a={...f.a};for(const k in g.gains)a[k]-=g.gains[k]||0;return s+(ovr(f.a)-ovr(a));},0);
   const rows=M.items.map((g,i)=>{const f=G.F[g.id],t=g.roll,top=Object.entries(g.gains).sort((a,b)=>b[1]-a[1]).slice(0,2).filter(x=>x[1]>=.03),at=(t==null?.25+i*.1:.6+i*.2+.4).toFixed(2);
     const st=top.map(([k,v])=>{const b=f.a[k],a=b-v,same=f1(a)===f1(b);return `<span><em>${ATTR_LABEL[k]}</em> ${same?a.toFixed(2):f1(a)}<i>▸</i><b>${same?b.toFixed(2):f1(b)}</b></span>`;}).join("");
-    return `<div class="rlc px${t===2?" burst":t===1?" good":""}" style="--at:${at}s;--in:${(i*.08).toFixed(2)}s"><canvas width="160" height="150" data-sprite="${f.id}" data-floor="1"></canvas><div class="rli"><p><b>${esc(f.name)}</b>${g.lv0&&f.lvl>g.lv0?`<u>Lv.${g.lv0}<s>▸</s>${f.lvl}</u>`:""}</p><p class="rlp"><small>${g.injury?"养伤中":PRESETS[g.preset].name}</small>${t===2?`<i class="rlb">${RL_BEST}</i>`:""}</p><div class="rlg">${st||`<span class="dim">${g.injury?"快好了":g.preset==="rest"?"体力恢复了":`EXP +${g.xp}`}</span>`}</div></div>${t==null?"":rlReels(g.preset,t,i,(G.seed+M.week*3+i*7)%97)}</div>`;}).join("");
+    return `<div class="rlc px${t===2?" burst":t===1?" good":""}" style="--at:${at}s;--in:${(i*.08).toFixed(2)}s"><canvas width="160" height="150" data-sprite="${f.id}" data-floor="1"></canvas><div class="rli"><p><b>${esc(f.name)}</b>${g.lv0&&f.lvl>g.lv0?`<u>Lv.${g.lv0}<s>▸</s>${f.lvl}</u>`:""}</p><p class="rlp"><small>${g.injury?"养伤中":PRESETS[g.preset].name}</small>${t===2?`<i class="rlb">${RL_BEST}</i>`:""}</p><div class="rlg">${st||`<span class="dim">${g.injury?"快好了":g.preset==="rest"?"体力恢复了":`EXP +${g.xp}`}</span>`}</div></div>${t==null?"":`<span class="rlrt">${rlReels(g.preset,t,i,(G.seed+M.week*3+i*7)%97)}${g.bp?`<em class="rlx${g.hand?" hand":""}">${g.hand?"亲练 ":""}+${g.bp}%</em>`:""}</span>`}</div>`;}).join("");
   return `<div class="montage rlm${n>5?" many":""}${n>6?" lots":""}${M.fast?" fast":""}" role="dialog" aria-label="本周训练" data-act="rlfast" style="--el:${el.toFixed(2)}s"><div class="mt-bg" style="background-image:url(${ASSET}${gymBg()})"></div>
    <h2 class="mt-h">训练 · 第${M.week}周</h2><div class="rlrow pxscroll">${rows}</div>
    ${pw-p0>=.05?`<p class="rlpw" style="--at:${(rlEnd(n)+.1).toFixed(2)}s"><span>拳馆战力</span> ${f1(p0)}<i>▸</i><b>${f1(pw)}</b></p>`:""}
@@ -54,7 +56,7 @@ function rlSound(M){if(JUICE_RM())return;M.T=[];const at=(s,fn)=>M.T.push(setTim
   M.items.forEach((g,i)=>{if(g.roll==null)return;for(let r=0;r<3;r++)at(.55+i*.2+r*.2,()=>AU.sfx("tick"));at(.6+i*.2+.4,()=>{if(g.roll===2){AU.sfx("whup");buzz(30);}else if(g.roll===1)AU.sfx("whrise"+Math.min(8,i+2));});});}
 {const _m=montageHTML;montageHTML=function(){return G&&!G.casual&&UI.montage&&UI.montage.rl?rlHTML():_m.apply(this,arguments);};
  const _w=weekTrain;weekTrain=function(g){let R=null;try{if(!g.casual)R=rlWeek(g);}catch(e){console.warn("flow",e);}const r=_w.apply(this,arguments);UI.rlNow=R;return r;};
- const _e=endWeek;endWeek=function(){UI.rlNow=null;const r=_e.apply(this,arguments),M=UI.montage;if(M&&UI.rlNow&&!M.rl){M.rl=1;for(const g of M.items){g.roll=UI.rlNow[g.id];g.lv0=UI.rlNow.lv[g.id];}render();}return r;};}
+ const _e=endWeek;endWeek=function(){UI.rlNow=null;const r=_e.apply(this,arguments),M=UI.montage;if(M&&UI.rlNow&&!M.rl){M.rl=1;for(const g of M.items){g.roll=UI.rlNow[g.id];g.lv0=UI.rlNow.lv[g.id];g.bp=UI.rlNow.b[g.id];g.hand=UI.rlNow.hand[g.id];}render();}return r;};}
 /* a tap anywhere stops every reel at once */
 ACT.rlfast=()=>{const M=UI.montage;if(!M||M.fast)return;M.fast=1;(M.T||[]).forEach(clearTimeout);const e=document.querySelector(".rlm");if(e)e.classList.add("fast");if(M.items.some(g=>g.roll===2)&&performance.now()-M.t0<rlEnd(M.items.length)*1000)AU.sfx("whup");else AU.sfx("ui");};
 
@@ -81,15 +83,31 @@ Object.assign(ACT,{flteam:()=>{UI.modal={type:"flteam"};AU.sfx("ui");render();},
  /* a style picked for one fighter goes back to the team list; a paid change still asks first */
  flupgo:d=>{const f=G.F[d.id];if(!f)return;(UI.tuAim=UI.tuAim||{})[f.id]=+d.v;UI.modal={type:"flteam"};AU.sfx("ui");render();}});
 
-/* ---------- 4 a loss, said once ---------- */
-/* the one cause at the top as a picture anyone can read, one thing to do next, two buttons. Figures and the coach's long view live behind "see why" */
-function lsBars(D){const m=Math.max(D.a,D.b,1),r=(w,v,c)=>`<div class="lsr ${c}"><span>${w}</span><i><u style="width:${Math.max(4,Math.round(v/m*100))}%"></u></i><b>${v}${D.u||""}</b></div>`;return `<div class="lsb">${r("我方",D.a,"me")}${r("对手",D.b,"op")}</div>`;}
-function lossCard(F,U){const me=F.A.f,op=F.B.f,A=F.A.fst,B=F.B.fst,sty=A&&B&&styleEdge(B,A)>0,L=lossWhy(F),SN=x=>x[4]&&x[4].k==="style",one=sty?L.find(SN)||L[0]:L[0],two=L.find(x=>x!==one&&!SN(x)&&x[4]&&x[4].k!=="tape"),D=one&&one[4]||{},r=F.result,nm=f=>esc(typeof fShort==="function"?fShort(f):f.name);
-  const face=f=>f.canon?`<img class="lsf" src="${faceSrc(f.id,f===me?"sad":"happy")}" alt="">`:faceImg(f,"lsf"),win=sty?Object.keys(FSTYLE_BEATS).filter(s=>FSTYLE_BEATS[s].includes(B)):[];
-  const top=sty?`<div class="lsv"><div>${face(me)}<b class="stybadge st-${A}">${FSTYLE[A]}</b><small>${nm(me)}</small></div><p>被克制</p><div>${face(op)}<b class="stybadge st-${B}">${FSTYLE[B]}</b><small>${nm(op)}</small></div></div>`
-    :`<div class="lsc"><b>${esc(D.h||one&&one[3]||"真的只差一点点")}</b>${D.a!=null?lsBars(D):""}</div>`;
-  const fix=sty?`用 ${win.map(flBd).join("或")} 会占优`:esc(one&&one[2]||"");
-  return `<div class="result px lsx"><div class="lsh"><b>负</b><span>${esc(String(r.type).replace(/^ชนะ/,"").replace("\u52dd\u3061","").replace("Decision win","Decision"))} · 第${r.round}回合 </span>${U.res&&U.res.pay?`<em>+${fmt(U.res.pay)}</em>`:""}</div>
-   ${top}${two?`<p class="lst">${esc(two[4].h||two[3])}</p>`:""}
-   ${fix?`<div class="lsn"><img src="${faceSrc("coach")}" alt=""><span><small>下次</small><b>${fix}</b></span></div>`:""}
+/* ---------- 4 a loss: the score, what made the difference, three things to do ---------- */
+/* v1.91.561 (Man, 27 Dec: "I like it with about three tips, the score as well, and the differences that counted"): read from top to bottom —
+   who beat whom and by how much, up to three gaps that decided it (largest first), then three short things to try. Everything else is behind "see why" */
+function lossDiff(F){const A=F.A,B=F.B,me=A.f,op=B.f,r1=x=>Math.round(x*10)/10,ea=r1(effOvr(G,me)),eb=r1(effOvr(G,op)),g=f=>ATTR_GROUPS.map(([n,ks])=>[n,r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length)]),gm=g(me),go=g(op),W=[];
+  if(A.kd>B.kd)W.push([2.4+A.kd-B.kd,"击倒",A.kd,B.kd,"",1]); /* a count is worth three points of a round to the judges */
+  if(B.landed>A.landed)W.push([(B.landed-A.landed)/B.landed*3,"命中",A.landed,B.landed,""]);
+  if(B.sta-A.sta>=10)W.push([(B.sta-A.sta)/100*2.6,"剩余体力",Math.round(A.sta),Math.round(B.sta),"%"]);
+  if(eb-ea>=.4)W.push([(eb-ea)/2.5,"总实力",ea,eb,""]);
+  const w=go.map(([n,x],i)=>[n,gm[i][1],x,x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>b[3]-a[3])[0];if(w)W.push([w[3]/3,w[0],w[1],w[2],""]);
+  if(!W.length)W.push([0,"命中",A.landed,B.landed,""]);
+  return W.sort((a,b)=>b[0]-a[0]).slice(0,3);}
+function lossTips(F){const me=F.A.f,op=F.B.f,A=F.A.fst,B=F.B.fst,out=[],used={},L=lossWhy(F),add=(k,h)=>{if(h&&!used[k]&&out.length<3){used[k]=1;out.push(h);}};
+  for(const x of L){const D=x[4]||{};if(D.k==="style")add("style",`试试 ${Object.keys(FSTYLE_BEATS).filter(s=>FSTYLE_BEATS[s].includes(B)).map(flBd).join("或")}`);else add(D.s||D.k,esc(x[2]||""));}
+  if((me.sp||0)>0)add("sp",`还有技能点 ${me.sp} 点没用，下场前先加上`);
+  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))add("tape","赛前看录像，做克制训练");
+  if(!G.casual)add("hand","亲自练，打准金色区奖励更多");
+  add("peak","比赛那周轻练，状态最佳");add("again","还能再碰上，到时讨回来");
+  return out;}
+function lossCard(F,U){const me=F.A.f,op=F.B.f,A=F.A.fst,B=F.B.fst,sty=A&&B&&styleEdge(B,A)>0,r=F.result,nm=f=>esc(typeof fShort==="function"?fShort(f):f.name),C=F.cards||[],pts=!!r.score,ko=/KO/.exec(r.type)&&(/TKO/.test(r.type)?"TKO":"KO"),sum=i=>C.reduce((n,c)=>n+c[i],0);
+  const face=f=>f.canon?`<img class="lsf" src="${faceSrc(f.id,f===me?"sad":"happy")}" alt="">`:faceImg(f,"lsf"),side=(f,s)=>`<div>${face(f)}<small>${nm(f)}</small>${s?`<b class="stybadge st-${s}">${FSTYLE[s]}</b>`:""}</div>`;
+  const ty=String(r.type).replace(/^ชนะ/,"").replace("\u52dd\u3061","").replace("Decision win","Decision"),big=pts?`<b class="lsn2"><i>${sum(0)}</i>–<i>${sum(1)}</i></b>`:`<b class="lsn2 ko">${ko||`R${r.round}`}</b>`;
+  const rd=C.length&&!r.street?`<p class="lsrd">${C.map((c,i)=>`<span class="${c[0]>c[1]?"w":c[0]<c[1]?"l":""}"><small>第${i+1}回合 </small>${c[0]}–${c[1]}</span>`).join("")}${ko&&C.length<r.round?`<span class="l"><small>R${r.round}</small>${ko}</span>`:""}</p>`:"";
+  const D=lossDiff(F),f1=v=>Math.round(v*10)/10,row=([,n,a,b,u,bad])=>{const m=Math.max(a,b,1),d=f1(a-b);return `<div class="lsd"><span>${n}</span><b>${a}${u}</b><i class="a"><u style="width:${Math.max(3,Math.round(a/m*100))}%"></u></i><i class="b"><u style="width:${Math.max(3,Math.round(b/m*100))}%"></u></i><b>${b}${u}</b><em>${d>0?"+":d<0?"−":""}${Math.abs(d)}</em></div>`;};
+  return `<div class="result px lsx"><div class="lsh"><b>负</b><span>${esc(ty)} · 第${r.round}回合 </span>${U.res&&U.res.pay?`<em>+${fmt(U.res.pay)}</em>`:""}</div>
+   <div class="lsv">${side(me,A)}<div class="lsm">${big}${sty?"<p>被克制</p>":""}</div>${side(op,B)}</div>${rd}
+   <div class="lsds"><h4>决定胜负的差距</h4>${D.map(row).join("")}</div>
+   <div class="lsn"><h4><img src="${faceSrc("coach")}" alt="">下次</h4><ol>${lossTips(F).map(t=>`<li>${t}</li>`).join("")}</ol></div>
    ${U.b.region?'<div class="rs3" hidden></div>':""}<div class="ctrl frgo">${G.losses&&G.losses.length?`<button class="btn" data-act="frev">看详情</button>`:""}<button class="btn primary" data-act="fdone">继续 ▸</button></div></div>`;}

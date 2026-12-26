@@ -19,7 +19,7 @@ function* twRun(f){const off=yield* edgeRun(f);yield;const C=JSON.parse(JSON.str
   for(let n=2;n<=TW_N;n+=2){for(const k in T)for(const st in P){T[k]+=twWins(me(S[k]),P[st],plan[st],2,9001+n*13);yield;}}
   return out(TW_N);}
 function twAsk(f,bg){if(!f||f.injury||f.camp!=="player"||TW.bad)return;const x=twCell(f);if(x&&x.n>=TW_N)return;if(TW.job){if(TW.job.id===f.id){if(!bg)TW.job.bg=0;return;}if(bg)return;}
-  const J=TW.job={id:f.id,k:twKey(f),g:twRun(f),bg:bg?1:0},g0=G,keep=(v,n)=>{if(twKey(f)===J.k){(G.tw=G.tw||{})[J.id]={k:J.k,w:gameWeek(G),v,n};if(UI.modal&&(UI.modal.type==="coachsheet"||UI.modal.type==="advice"&&UI.modal.id===J.id))render();else twPaint();}},
+  const J=TW.job={id:f.id,k:twKey(f),g:twRun(f),bg:bg?1:0},g0=G,keep=(v,n)=>{if(twKey(f)===J.k){(G.tw=G.tw||{})[J.id]={k:J.k,w:gameWeek(G),v,n};if(UI.modal&&(UI.modal.type==="coachsheet"||(UI.modal.type==="advice"||UI.modal.type==="tpick")&&UI.modal.id===J.id))render();else twPaint();}},
    step=()=>{if(TW.job!==J)return;if(G!==g0||UI.fight||UI.scene||UI.montage){TW.job=null;return;}
     try{const t=performance.now(),B=J.bg?8:16;let r;do r=J.g.next();while(!r.done&&performance.now()-t<B);
       if(r.done){TW.job=null;keep(r.value,TW_N);}else setTimeout(step,J.bg?20:1);}catch(e){TW.job=null;TW.bad=1;console.warn("trworth",e);if(UI.modal&&UI.modal.type==="advice")render();}};setTimeout(step,bg?900:120);}

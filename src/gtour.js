@@ -36,7 +36,7 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     if(!k||k.camp!=="player"||k.injury||trLocked(k)){gtMark("t2");} /* v1.91.560: knocked out and hurt on the first night — nothing to train, the lesson moves on instead of pointing at a button that is not there */
     
     else{if(UI.modal&&UI.modal.type==="drill")return {k:"t2_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"กด<b>ต่อย!</b>ตอนเข็มเข้า<b>ช่องทอง</b>":"กด<b>ต่อไป</b>"};
-      if(UI.modal&&UI.modal.type==="tpick")return UI.flSel?{k:"t2_tpok",mode:"tap",sel:['.modal [data-act="flgo"][data-v="normal"]','.modal [data-act="flgo"]'],t:"เริ่มที่<b>ปกติ</b>ก่อน"}:{k:"t2_pick",mode:"tap",sel:['.modal .fltile.rec:not([disabled])','.modal .fltile[data-v="kick"]'],t:"อยากเก่งอะไร กดอันนั้น"};
+      if(UI.modal&&UI.modal.type==="tpick")return {k:"t2_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"กด<b>ฝึกเอง</b> เล่นเกจได้โบนัสมากกว่า"};
       if(UI.modal)return null;
       if(UI.tab!=="train")return {k:"t2_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"อยากชนะไฟต์หน้า ต้อง<b>ซ้อม</b>ให้เก่งขึ้น"};
       return {k:"t2_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"กด<b>โปรแกรมฝึก</b>"};}}
@@ -176,8 +176,9 @@ function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done"
 function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week!==2||!gtDone("w2")||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
   const M=UI.modal,f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x)),tab=k=>`.tabs [data-act="tab"][data-v="${k}"]`;
   if(M&&M.type==="drill")return {k:"l_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"กด<b>ต่อย!</b>ตอนเข็มเข้า<b>ช่องทอง</b>":"ซ้อมเสร็จแล้ว กด<b>ตกลง</b>"};
-  if(M&&M.type==="tpick"&&f){if(!UI.flSel)return {k:"l_kick",mode:"tap",sel:['.modal .fltile[data-v="kick"]:not([disabled])','.modal .fltile'],t:"อยากเก่งอะไร กดอันนั้น ลอง<b>เตะ</b>"};
-    return {k:"l_ok",mode:"tap",sel:['.modal [data-act="flgo"][data-v="normal"]','.modal [data-act="flgo"]'],t:"เลือกความหนัก เริ่มที่<b>ปกติ</b>ก่อน"};}
+  if(M&&M.type==="tpick"&&f){if(f.plan.preset!=="kick"&&!gtDone("l_kick")&&document.querySelector('.modal [data-act="preset"][data-v="kick"]:not([disabled])'))
+      return {k:"l_kick",mode:"tap",sel:['.modal [data-act="preset"][data-v="kick"]'],t:"อยากเก่งอะไร กดอันนั้น ลอง<b>เตะ</b>"};
+    return {k:"l_ok",mode:"tap",sel:['[data-act="tpickok"]'],t:"กด<b>ฝึกเอง</b> เล่นเกจได้โบนัสมากกว่า"};}
   if(M)return null;
   if(f){if(UI.tab!=="train")return {k:"l_train",mode:"tap",sel:[tab("train")],t:"ต่อไป<b>ซ้อม</b> ทำทุกสัปดาห์"};
     return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"กด<b>โปรแกรมฝึก</b>"};}

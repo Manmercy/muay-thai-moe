@@ -74,7 +74,7 @@ for(let w=0;w<60;w++){
     for(const k of ['nok','paeng','jan','wit','ying','yai','tong'])if(G.cash>40000&&hireStaff(G,k))break;save();});
   // end week
   await ev(()=>{ACT.tab({v:'home'})});
-  await tap('[data-act=endweek]');await p.waitForTimeout(150);if(await has('[data-act=endgo]')){if(w===0)await shot('endconfirm');await tap('[data-act=endgo]');}
+  await tap('[data-act=endweek]');await p.waitForTimeout(150);await tap('[data-act=tggo]');await p.waitForTimeout(100);if(await has('[data-act=endgo]')){if(w===0)await shot('endconfirm');await tap('[data-act=endgo]');}
   await p.waitForTimeout(300);if(w===0)await shot('montage');await tap('[data-act=montageDone]');
   for(let k=0;k<12;k++){await scenes('week');
     if(await has('[data-act=fstart]')){await playFight();continue;}
