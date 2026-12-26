@@ -5719,6 +5719,7 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .pill.lvbtn.lvbtn,
 .hstep.hs-camp.hs-camp.hs-camp,
 .flban.flban.flban,
+.ofb.ofb.ofb,
 .gidx.gidx button,
 .corner .cfoot .towel.towel.towel,
 .tcard .tc-h .fpbtn.fpbtn{
@@ -6063,9 +6064,6 @@ p.center{display:block;text-align:center}
   .hud .endweek.ready{min-height:56px;font-size:20px}
 }
 @media (min-width:980px){.hud .ewnext{min-height:46px;max-width:280px}.hud .endweek.wait{min-height:46px;padding:8px 14px;font-size:14px}}
-.endweek.btn.btn.btn.ready{animation:flready 1.1s ease-in-out infinite}
-@keyframes flready{0%,100%{filter:brightness(1);box-shadow:0 0 0 2px rgba(255,214,90,.5),0 0 10px rgba(226,59,59,.4)}50%{filter:brightness(1.22);box-shadow:0 0 0 4px rgba(255,214,90,.95),0 0 26px rgba(255,120,90,.85)}}
-@media (prefers-reduced-motion:reduce){.endweek.btn.btn.btn.ready{animation:none}}
 /* auto bar over the training cards */
 .flbar{display:grid;gap:6px;margin:0 0 8px}.flcap{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}.flcap b{font-size:14px;font-weight:600;color:var(--muted)}.flcap .linkbtn{margin:0;padding:4px 0;font-size:14px;min-height:0}
 .flrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
@@ -6125,8 +6123,6 @@ p.center{display:block;text-align:center}
 .fight.fight .fctl2 .seg:has(.flendb){display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.45fr)}.fight.fight .fctl2 .seg .flendb{font-size:13px;white-space:nowrap;min-width:0;padding:0 2px}
 /* the speaker, and the loss line */
 .flmute .flspk{width:24px;height:24px;image-rendering:pixelated}.flmute[aria-pressed=true]{--o:#7a3444!important;--c:#2a1c33!important}
-.flls{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;justify-items:start;gap:7px 12px;margin:8px 0;padding:10px 8px;background:#2a1430;box-shadow:inset 0 0 0 2px #e05a7a;font-size:16px;font-weight:700}
-.flls .stybadge{font-size:16px;padding:3px 10px}
 /* phones on their side: the sheets use the width */
 @media (max-height:560px){.modal.m-tpick,.modal.m-flsty,.modal.m-flskill,.modal.m-flweek,.modal.m-stylehelp{width:min(720px,calc(100vw - 20px))!important;max-height:calc(100dvh - 12px);margin:auto;gap:8px;overflow-y:auto}
   .flgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.fltile{min-height:62px;padding:6px 2px 4px;gap:3px}.fltile .flic,.fltile .flic .pxe,.fltile .flic img{height:24px;width:24px}.fltile b{font-size:13px}
@@ -6136,6 +6132,85 @@ p.center{display:block;text-align:center}
 /* the bill in the slam: long names take a second line instead of running off the paper */
 .flslam .ppbot{left:0;right:0;min-width:0}.flslam .ppnames{min-width:0;max-width:100%}.flslam .ppn{overflow:visible;white-space:normal;text-overflow:clip;line-height:1.2;font-size:clamp(22px,7vw,32px)}.flslam .ppn.a{flex:0 0 auto;max-width:48%}.flslam .ppn.b{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
 .flping{animation:flping .4s ease-in-out 3}@keyframes flping{50%{filter:brightness(1.5);transform:scale(1.03)}}
+
+/* ================= v1.91.561 rewards (src/flow2.js) ================= */
+/* ready: one well-made button — deep red, thin gold line, a slow sweep of light; no flashing */
+.endweek.btn.btn.btn.ready.ew2{--o:#e9bd55;--h:#e4717f;--d:#74131f;--c:#b92d3e;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:4px 18px 8px;overflow:hidden;text-align:left;box-shadow:0 2px 14px rgba(200,40,60,.28);animation:ew2b 3.6s ease-in-out infinite}
+.ew2 .ewglove{width:30px;height:30px;margin:0;animation:ew2g 3.6s steps(1) infinite}
+.ew2>span{display:flex;align-items:baseline;gap:10px;min-width:0}.ew2 b{font-size:21px;font-weight:700;letter-spacing:.01em}.ew2 small{font-size:14.5px;font-weight:500;color:#ffd9b8;white-space:nowrap}.ew2>i{font-style:normal;font-size:18px;color:#ffe2a0}
+.ew2::after{content:"";position:absolute;top:0;bottom:0;left:0;width:70px;background:linear-gradient(100deg,transparent,rgba(255,240,205,.3),transparent);transform:translateX(-120px);animation:ew2s 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes ew2b{0%,100%{box-shadow:0 2px 14px rgba(200,40,60,.22)}50%{box-shadow:0 2px 20px rgba(233,120,80,.42)}}
+@keyframes ew2s{0%,55%{transform:translateX(-120px)}85%,100%{transform:translateX(min(100vw,1200px))}}
+@keyframes ew2g{0%,52%,60%,100%{transform:none}54%{transform:translate(2px,-2px)}57%{transform:translate(-1px,1px)}}
+@media (max-width:979px){.hud .endweek.ready.ew2{min-height:54px}:root:has(.hud .endweek.ready){--ew-h:74px}}
+@media (min-width:980px){.hud .endweek.ready.ew2{position:relative;min-width:240px}}
+@media (prefers-reduced-motion:reduce){.endweek.btn.btn.btn.ready.ew2,.ew2 .ewglove{animation:none}.ew2::after{display:none}}
+/* the shop strip: calm green, raised like a key; the whole strip is the button */
+.ofbox{display:grid;margin:0 0 8px}
+.ofb{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:60px;padding:8px 14px 11px 12px;border:0;color:#eafff0;font:inherit;text-align:left;cursor:pointer;overflow:hidden}
+.ofb.ofb.ofb{--o:#2f7a4c;--h:#2b5a3d;--d:#0e2417;--c:#183825}
+.ofb .ofpx{width:48px;height:36px;margin:0;image-rendering:pixelated}
+.ofb>span{display:grid;gap:1px;min-width:0}.ofb small{font-size:14px;color:#a9d8b8}.ofb b{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:700;color:#ffe08a;font-variant-numeric:tabular-nums}.ofb b i{font-style:normal;margin-left:8px;color:#cfe3ff;font-size:16px}
+.ofb em{font-style:normal;font-size:14px;color:#a9d8b8}
+.ofcoin{width:16px;height:16px;flex:none}.ofb .ofcoin{animation:ofhop 2.6s steps(1) infinite}
+@keyframes ofhop{0%,70%,100%{transform:none}76%{transform:translateY(-3px)}84%{transform:translateY(-1px)}}
+.ofb:active{transform:translateY(2px);--h:var(--d)!important}
+.oflow{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:38px;padding:4px 14px;border:0;background:#1a1530;box-shadow:inset 0 0 0 2px #2c2548;color:var(--muted);font:inherit;font-size:14px;text-align:left;cursor:pointer}.oflow b{font-weight:600;color:var(--gold);white-space:nowrap}
+.ofb+.oflow{margin-top:-2px}
+.ofdust{position:fixed;z-index:9998;display:flex;align-items:center;gap:6px;padding:4px 10px;background:#1b1733;box-shadow:inset 0 0 0 2px #6f7fc4;color:#fff;font-size:16px;font-weight:700;pointer-events:none;animation:ofin .22s steps(4) both;font-variant-numeric:tabular-nums}.ofdust i{font-style:normal;color:#cfe3ff}.ofdust.bump b{animation:cbump .18s ease-out}.ofdust.out{opacity:0;transform:translateY(-6px);transition:.3s}
+@keyframes ofin{from{opacity:0;transform:translateY(-8px)}}
+.ofstar{position:fixed;left:0;top:0;z-index:9999;font-style:normal;font-size:20px;color:#dfeaff;pointer-events:none}
+/* the weekly reels */
+.rlm{cursor:pointer}.rlrow{position:relative;display:grid;gap:7px;width:min(430px,calc(100vw - 24px));margin:0 auto;min-height:0;overflow-y:auto;padding:12px 2px 6px}
+.rlc{position:relative;display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:74px;padding:6px 10px 6px 6px;background:rgba(16,12,32,.92);animation:rlin .26s steps(5) both;animation-delay:calc(var(--in) - var(--el))}
+.rlc canvas{width:66px;height:auto;aspect-ratio:160/150;margin:0 -2px}
+@keyframes rlin{from{opacity:0;transform:translateX(-14px)}}
+.rli{display:grid;gap:1px;min-width:0}.rli p{display:flex;align-items:baseline;gap:8px;margin:0}.rli p b{font-size:16.5px}.rli .rlp{display:grid;align-items:center;min-width:0}.rlp>*{grid-area:1/1;justify-self:start}.rli p small{font-size:13px;color:var(--muted);white-space:nowrap}.burst .rlp small{animation:rlgone .1s both;animation-delay:calc(var(--at) - var(--el))}@keyframes rlgone{to{opacity:0}}
+.rli p u{text-decoration:none;font-size:14px;font-weight:700;color:var(--gold);white-space:nowrap;animation:rlnum .22s steps(4) both;animation-delay:calc(var(--at) - var(--el))}.rli p s{text-decoration:none;margin:0 3px;font-size:11px;color:var(--muted)}
+.rlg{display:grid;gap:0}.rlg span{font-size:14.5px;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap;animation:rlnum .22s steps(4) both;animation-delay:calc(var(--at) - var(--el))}.rlg em{font-style:normal;color:#cfc7ea}.rlg i{font-style:normal;color:var(--muted);margin:0 4px;font-size:12px}.rlg b{color:#8ff0b0;font-size:16px}.rlg .dim{color:var(--muted)}
+@keyframes rlnum{from{opacity:0;transform:translateY(7px)}}
+.rls{display:flex;gap:3px;padding:4px;background:#0b0817;box-shadow:inset 0 0 0 2px #3a3060}
+.rl{width:28px;height:34px;overflow:hidden;background:linear-gradient(#2a2347,#3a3163 48%,#2a2347);box-shadow:inset 0 0 0 1px #000}
+.rlt{display:block;animation:rlspin var(--s) cubic-bezier(.18,.62,.3,1) both;animation-delay:calc(0s - var(--el))}.rlt b{display:grid;place-items:center;height:34px;font-size:21px;line-height:1}.rlt .pxe,.rlt img,.rlt svg{width:24px;height:24px;margin:0}
+@keyframes rlspin{from{transform:translateY(0)}to{transform:translateY(calc(var(--n) * -34px))}}
+.rlc.good::before,.rlc.burst::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;animation:rlglow .5s ease-out both;animation-delay:calc(var(--at) - var(--el))}
+.rlc.good::before{box-shadow:inset 0 0 0 2px #4fae74}.rlc.burst::before{box-shadow:inset 0 0 0 2px #f2c14e,0 0 22px rgba(242,193,78,.5);background:linear-gradient(90deg,transparent,rgba(242,193,78,.14))}
+@keyframes rlglow{from{opacity:0}30%{opacity:1}to{opacity:1}}
+.rlb{padding:0 8px 1px;white-space:nowrap;font-style:normal;font-size:14px;font-weight:700;color:#2a1b02;background:#f5c34f;box-shadow:0 0 0 2px #6e4a0c;transform-origin:left center;animation:rlstamp .28s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--at) - var(--el))}
+@keyframes rlstamp{from{opacity:0;transform:scale(1.9) rotate(-6deg)}}
+.rlpw{position:relative;margin:0;text-align:center;font-size:17px;font-variant-numeric:tabular-nums;animation:rlnum .3s steps(5) both;animation-delay:calc(var(--at) - var(--el))}.rlpw span{color:var(--muted);font-size:15px;margin-right:6px}.rlpw i{font-style:normal;color:var(--muted);margin:0 7px;font-size:13px}.rlpw b{color:var(--gold);font-size:21px}
+.rlm.fast *,.rlm.fast *::before{animation-duration:.01s!important;animation-delay:0s!important}
+.rlrow{grid-auto-rows:max-content}
+@media (max-height:720px){.rlm .rlc:not(.burst) .rlp{display:none}.rlm .rlc{min-height:58px}.rlm .rlrow{gap:5px;padding-top:4px}.rlm .rlc{padding-block:3px}.rlm.many .rlg span+span{display:none}.rlm.many .rlc{min-height:50px;padding-block:3px}.montage.rlm .mt-go{min-height:44px}}
+.rlm.lots .rlg span+span{display:none}.rlm.many .rlc:not(.burst) .rlp{display:none}.rlm.many .rlc{min-height:62px}.rlm.many .rlc canvas{width:54px}.rlm.many .rlrow{gap:5px}
+@media (orientation:landscape) and (max-height:500px){.rlrow{width:min(860px,calc(100vw - 40px));grid-template-columns:1fr 1fr}.rlm .rlc{min-height:52px;padding-block:2px}.rlc canvas{width:52px}.rlm .rlg span+span{display:none}.montage .mt-h{font-size:18px}.montage.rlm{gap:4px}.rlm .rlrow{gap:4px 8px}}
+@media (min-width:980px){.rlrow{width:min(940px,90vw);grid-template-columns:repeat(auto-fit,minmax(400px,1fr))}}
+.rlodds{display:flex;align-items:center;gap:6px;margin:-4px 0 0;font-size:14px;color:#cfc7ea}.rlodds i{font-style:normal;color:#ff8fa3}.rlodds span{margin-left:auto;color:var(--gold)}
+/* the team list, then the show */
+.modal.m-flteam{width:min(400px,calc(100vw - 24px));margin:auto;gap:12px}.m-flteam h2{margin:0;font-size:20px;padding-right:48px}.m-flteam .mfoot .btn{flex:1;min-height:54px;font-size:18px}
+.tul{display:grid;gap:6px;max-height:52dvh;overflow-y:auto}.tur{display:flex;align-items:center;gap:10px;min-height:56px;padding:4px 10px 4px 6px;border:0;background:#241d3c;box-shadow:inset 0 0 0 2px #3a3060;color:#f0eaff;font:inherit;text-align:left;cursor:pointer}.tur .face{width:44px;height:44px;margin:0;flex:none}.tur>span:nth-of-type(1){flex:1;display:grid;min-width:0}.tur b{font-size:16px}.tur small{font-size:13.5px;color:var(--gold)}.tur>i{font-style:normal;color:var(--muted)}.tur:active{transform:translateY(2px)}
+.pwu{position:fixed;inset:0;z-index:9996;display:grid;place-items:center;overflow:hidden;background:rgba(10,7,20,.93);cursor:pointer;animation:pwbg .18s ease-out both}.pwu.out{opacity:0;transition:opacity .2s}@keyframes pwbg{from{opacity:0}}
+.pwr{position:absolute;left:50%;top:50%;width:190vmax;height:190vmax;margin:-95vmax;background:repeating-conic-gradient(rgba(242,193,78,.075) 0 7.5deg,transparent 7.5deg 15deg);animation:pwspin 60s linear infinite;-webkit-mask:radial-gradient(closest-side,#000,transparent 62%);mask:radial-gradient(closest-side,#000,transparent 62%)}@keyframes pwspin{to{transform:rotate(360deg)}}
+.pwi{position:relative;display:grid;justify-items:center;gap:18px;width:min(430px,calc(100vw - 24px))}
+.pwi h2{margin:0;font-family:var(--f-display);font-size:clamp(34px,10.5vw,46px);font-weight:900;line-height:1.25;color:#ffd65a;text-shadow:0 2px 0 #8a5a10,0 4px 0 #3a2408,0 0 26px rgba(255,190,80,.35);animation:pwt .34s cubic-bezier(.2,1.5,.4,1) both}@keyframes pwt{from{opacity:0;transform:scale(1.7)}}
+.pwc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}.pwc.n1{grid-template-columns:minmax(0,150px)}.pwc.n2{grid-template-columns:repeat(2,minmax(0,150px))}.pwc.n4{grid-template-columns:repeat(2,minmax(0,150px))}.pwc.n1,.pwc.n2,.pwc.n4{justify-content:center}
+.pwk{position:relative;display:grid;justify-items:center;gap:1px;padding:0 4px 9px;background:#1c1631;box-shadow:inset 0 0 0 2px var(--fc);animation:pwk .34s cubic-bezier(.25,1.4,.45,1) both;animation-delay:var(--d)}@keyframes pwk{from{opacity:0;transform:translateY(34px) scale(.9)}}
+.pwf{position:relative;display:grid;place-items:center;width:calc(100% + 8px);margin:0 -4px 5px;height:124px;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--fc) 50%,#1a1430),#1a1430);box-shadow:inset 0 0 0 2px var(--fc)}.pwf.bust img{position:absolute;left:50%;top:6px;height:312px;width:auto;max-width:none;transform:translateX(var(--cx,-50%))}.pwf .face{width:88px;height:88px}.pwf::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--fc);background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%) no-repeat;background-size:260% 100%;animation:pwsh .6s ease-out both;animation-delay:calc(var(--d) + .2s)}@keyframes pwsh{from{background-position:130% 0}to{background-position:-60% 0}}
+.pwk>b{font-size:16px}.pwk em{font-style:normal;font-size:17px;font-weight:700;color:#8ff0b0}.pwk small{max-width:100%;text-wrap:balance;font-size:12.5px;line-height:1.3;color:#cfc7ea;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pwn{display:grid;justify-items:center;margin:0;animation:rlnum .3s steps(5) both;animation-delay:var(--d)}.pwn small{font-size:14.5px;color:#cfc7ea}.pwn b{font-family:var(--f-display);font-size:58px;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}.pwn em{font-style:normal;font-size:22px;font-weight:700;color:#8ff0b0;opacity:0}.pwu.done .pwn b{color:#ffd65a;animation:pwpop .32s cubic-bezier(.2,1.6,.4,1)}.pwu.done .pwn em,.pwu.still .pwn em{opacity:1;animation:rlnum .25s steps(4) both}@keyframes pwpop{40%{transform:scale(1.16)}}
+.pwx{margin:0;font-size:14px;color:var(--muted);opacity:0}.pwu.done .pwx,.pwu.still .pwx{opacity:1}
+@media (max-height:720px) and (min-height:501px){.pwi{gap:9px}.pwf{height:92px}.pwf.bust img{height:236px}.pwi h2{font-size:32px}.pwn b{font-size:42px}.pwk{padding-bottom:6px}.pwk small{-webkit-line-clamp:1}}
+@media (max-height:500px){.pwi{width:min(780px,calc(100vw - 40px));gap:8px}.pwc{grid-template-columns:repeat(6,minmax(0,1fr))!important}.pwf{height:92px}.pwf.bust img{height:236px}.pwi h2{font-size:28px}.pwn{display:flex;align-items:baseline;gap:10px}.pwn b{font-size:34px}}
+.pwu.still *{animation:none!important}
+/* a loss: one cause, one next step */
+.fight.isdone .result.lsx.lsx{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:16px 14px 10px;text-align:left}
+.lsh{display:flex;align-items:baseline;gap:10px}.lsh>b{font-family:var(--f-display);font-size:34px;font-weight:900;line-height:1.1;color:#ff8a97}.lsh>span{font-size:16px;color:#cfc7ea}.lsh>em{margin-left:auto;font-style:normal;font-size:16px;font-weight:700;color:var(--gold)}
+.lsv{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}.lsv>div{display:grid;justify-items:center;gap:5px;min-width:0}.lsv p{margin:0 0 20px;font-size:20px;font-weight:700;color:#ff8a97;white-space:nowrap}.lsf.lsf{width:76px;height:76px;object-fit:cover;margin:0;box-shadow:0 0 0 2px var(--line);background:#2a2347}.lsv .stybadge{font-size:16px;padding:3px 10px}:root:not([lang=th]) .lsv .stybadge{font-size:14.5px;padding:3px 7px}.lsv small{font-size:14px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lsc{display:grid;gap:12px}.lsc>b{font-size:21px;line-height:1.35}
+.lsb{display:grid;gap:7px}.lsr{display:grid;grid-template-columns:34px minmax(0,1fr) 54px;align-items:center;gap:10px;font-size:15px}.lsr span{color:#cfc7ea}.lsr i{height:16px;background:#0f0b1d}.lsr u{display:block;height:100%;text-decoration:none;background:#7e6fc0;animation:lsg .5s steps(10) both}.lsr.op u{background:#e0566a}.lsr b{text-align:right;font-size:17px;font-variant-numeric:tabular-nums}@keyframes lsg{from{width:0}}
+.lst{margin:-2px 0 0;font-size:15px;color:#cfc7ea}
+.lsn{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px;background:#2a2140}.lsn img{width:46px;height:46px;object-fit:cover}.lsn>span{display:grid;gap:3px;min-width:0}.lsn small{font-size:14px;color:var(--gold)}.lsn b{font-size:16.5px;font-weight:600;line-height:1.45}.lsn .stybadge{font-size:14.5px;padding:2px 9px;vertical-align:1px}
+.lsx .frgo .btn:first-child:not(:last-child){flex:1}.lsx .frgo .btn.primary{flex:1.7}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -16552,7 +16627,7 @@ function rinBrief(){const r=G.F.rin;if(!r||r.camp!=="player"||G.week%3!==0)retur
 const TODO_STEP={"ยังไม่ได้ยืนยันโปรแกรมฝึกบางคน":"ตั้งโปรแกรมฝึก","ยังไม่ได้เลือกกิจกรรมค่าย":"เลือกกิจกรรมค่าย","ยังไม่มีไฟต์ในตาราง":"รับไฟต์"};
 function endBtnHTML(){const T=weekTodo(),n=fightsNow(),qq=typeof qqDue==="function"&&qqDue(G);
   if(G.casual)return `<button class="btn primary endweek ${T.length?"":"ready"}${n?" ew-fight":""}" data-act="endweek"${T.length?` title="เหลือ: ${esc(todoShort())}"`:""}>${qq?"ไปศึกคัดเลือก ▸":n?`${EW_GLOVE}ขึ้นชก${n>1?` (${n} ไฟต์)`:""} ▸${T.length?` <small>(เหลือ: ${todoBtn()})</small>`:""}`:T.length?`จบสัปดาห์ ▸ <small>(เหลือ: ${todoBtn()})</small>`:"พร้อมแล้ว · จบสัปดาห์ ▸"}</button>`;
-  if(!T.length)return `<button class="btn primary endweek ready${n?" ew-fight":""}" data-act="endweek">${n?`${EW_GLOVE}พร้อมแล้ว ขึ้นชก${n>1?` (${n} ไฟต์)`:""} ▸`:"พร้อมแล้ว จบสัปดาห์ ▸"}</button>`;
+  if(!T.length)return `<button class="btn primary endweek ready ew2${n?" ew-fight":""}" data-act="endweek">${n?EW_GLOVE:EW_OK}<span><b>${n?"ขึ้นชก":"จบสัปดาห์"}</b>${n?`<small>คืนนี้ ${n} ไฟต์</small>`:"<small>ทำครบแล้ว</small>"}</span><i aria-hidden="true">▸</i></button>`;
   const g=TODO_GO[T[0]];return `<button class="ewnext" data-act="ewgo" data-v="${g?g[0]:"train"}"><small>ต่อไป</small><b>${TODO_STEP[T[0]]||T[0]}</b><i aria-hidden="true">▸</i></button><button class="btn endweek wait" data-act="endweek" title="เหลือ: ${esc(todoShort())}">${n?"ขึ้นชก":"จบสัปดาห์"}</button>`;}
 function hubHTML(){
   const dots={fights:(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")),people:(typeof canChat==="function"&&CANON_IDS.some(id=>canChat(G.F[id])))||!!(G.newLook&&Object.keys(G.newLook).some(id=>G.F[id])),home:G.casual?roster(G).some(f=>!f.injury&&!trLocked(f)):!G.campUsed,train:roster(G).some(f=>!f.injury&&!trLocked(f)),camp:typeof saMapNew==="function"&&saMapNew(G)};
@@ -16721,7 +16796,7 @@ function homeHTML(){const R=roster(G);
      return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join(" และ ")} อยากเข้าค่าย</b><small>แตะเพื่อดูสัญญา</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="ภาพรวมค่ายมวยศิริชัย · แตะเพื่อเปิดเมนูค่าย"></canvas><button class="campcam" data-act="showcase" aria-label="การ์ดอวดค่าย">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 การ์ดอวดค่าย</button><button class="btn sm" data-act="merchopen">📦 คลังสินค้า</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 ห้องถ้วยรางวัล</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 ตกแต่งค่าย</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="เดินทางไปชกศึกชิงเจ้าสี่ภาค"><span class="triptag">เดินทาง</span></button>`:""}
     </div>
     <div class="hlvrow">${homeLvHTML(lv)}${homeRepHTML()}${ytChipHTML()}</div>${homeWeekHTML()}${rinNoteHTML()}${petsRowHTML()}</section>
-   <div class="side">${flBanHTML()}${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
+   <div class="side">${ofHTML()}${flBanHTML()}${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
 /* v1.91.470 (Man, 15 Dec: "make it clean — which button do I press, the journey must be better"): the home page leads with one card — this week's goal in plain words, then the three weekly jobs in order, the next one lit; the camp level sits under it as a growth bar (old → modern camp) */
 /* v1.91.517 (Man): the goal box is gone from Home (the Fights tab leads with it); the camp activity takes the whole row */
 function homeWeekHTML(){const campOk=!!G.campUsed;
@@ -16865,6 +16940,7 @@ function adviceHTML(id){const f=G.F[id],A=trainAdvice(f);const same=f.plan.prese
 const autoOn=f=>!!(f&&f.autoTr&&gameWeek(G)<=f.autoTr);
 const autoLeft=f=>autoOn(f)?f.autoTr-gameWeek(G)+1:0;
 /* v1.91.526: how many of our fighters fight this week — the End Week button then reads "ขึ้นชก" */
+const EW_OK=`<svg class="ewglove" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#6e4a0c" d="M1 0h8v1h1v8H9v1H1V9H0V1h1z"/><path fill="#f5c34f" d="M1 1h8v8H1z"/><path fill="#ffe9a6" d="M1 1h8v1H1z"/><path fill="#5a3a08" d="M7 3h1v2H7v1H6v1H5v1H4V7H3V6H2V5h1v1h1v1h1V6h1V5h1z"/></svg>`;
 const EW_GLOVE=`<svg class="ewglove" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#7a0f18" d="M2 1h5v1h1v1h1v4H8v1H7v1H2V8H1V2h1z"/><path fill="#e23b3b" d="M2 2h5v1h1v4H7v1H2V7H1V3h1z"/><path fill="#ff8a7a" d="M3 2h2v1H3z"/><path fill="#f2ede4" d="M2 8h5v1H2z"/></svg>`;
 const fightsNow=()=>{try{return (G.bookings||[]).filter(b=>b&&b.week===G.week&&G.F[b.a]&&G.F[b.a].camp==="player").length;}catch(e){return 0;}};
 const trLocked=f=>f?(f.lockWeek===gameWeek(G)||autoOn(f)||isAway(G,f.id)||flLock(f)):false; /* v1.91.560: flLock = Kru Daeng sets her week (flow.js) */
@@ -18763,11 +18839,11 @@ function cashJuice(){if(typeof document==="undefined"||!G)return;const el=docume
   if(el&&prev!=null&&G.cash<prev&&!UI.fight&&typeof cashSpent==="function"){cashSpent(el,prev);return;}
   if(!el||prev==null||G.cash<=prev||UI.fight)return;const gain=G.cash-prev;if(gain<50)return;
   const reduce=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const r=el.getBoundingClientRect(),n=Math.max(4,Math.min(12,Math.round(Math.log10(gain)*3))),T=reduce?0:900;
+  const O=UI.cashFrom;UI.cashFrom=null;const r=el.getBoundingClientRect(),n=O?O.n:Math.max(4,Math.min(12,Math.round(Math.log10(gain)*3))),T=reduce?0:900; /* v1.91.561: a tapped reward says where its coins come from */
   if(!reduce)for(let i=0;i<n;i++){const c=document.createElement("i");c.className="flycoin";document.body.appendChild(c);
-    const sx=innerWidth*(.42+Math.random()*.16),sy=innerHeight*(.5+Math.random()*.1),px=sx+(Math.random()-.5)*160,py=sy-60-Math.random()*90;
+    const sx=O?O.x+(Math.random()-.5)*150:innerWidth*(.42+Math.random()*.16),sy=O?O.y:innerHeight*(.5+Math.random()*.1),px=sx+(Math.random()-.5)*160,py=sy-60-Math.random()*90;
     const tx=r.left+r.width*.6,ty=r.top+r.height*.5,d=i*55;
-    const a=c.animate([{transform:`translate(${sx}px,${sy}px) scale(.4)`,opacity:0},{transform:`translate(${px}px,${py}px) scale(1.1)`,opacity:1,offset:.35},{transform:`translate(${tx}px,${ty}px) scale(.55)`,opacity:1}],{duration:760,delay:d,easing:"cubic-bezier(.5,0,.75,.2)",fill:"forwards"});
+    const a=c.animate([{transform:`translate(${sx}px,${sy}px) scale(.4)`,opacity:0},{transform:`translate(${px}px,${py}px) scale(1.1)`,opacity:1,offset:.35},{transform:`translate(${tx}px,${ty}px) scale(.55)`,opacity:1}],{duration:760,delay:d,easing:"cubic-bezier(.5,0,.75,.2)",fill:"both"});
     a.onfinish=()=>{c.remove();AU.coin&&AU.coin(i);const b=document.querySelector(".cashbtn");if(b){b.classList.remove("cbump");void b.offsetWidth;b.classList.add("cbump");}};}
   const t0=performance.now()+(reduce?0:420),dur=reduce?1:T;el.textContent=fmt(prev);
   const tok=UI.cashTok=(UI.cashTok||0)+1;const step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/dur));const e2=document.querySelector(".cashbtn b.num");if(!e2||UI.cashTok!==tok)return;const v=Math.round(prev+gain*(1-Math.pow(1-k,3)));
@@ -18990,11 +19066,11 @@ function fightInsight(F,U){const A=F.A,B=F.B,win=F.result.win==="A",W={punch:"�
   if(!win&&B.f.a&&A.f.a&&ovr(B.f.a)>ovr(A.f.a)+3)out.push(["−","คู่ชกค่าพลังสูงกว่าพอสมควร ฝึกเพิ่มอีกนิดก่อนเจอระดับนี้"]);
   const pick=win?out.filter(x=>x[0]==="+").concat(out.filter(x=>x[0]==="−")):out.filter(x=>x[0]==="−").concat(out.filter(x=>x[0]==="+"));
   return pick.slice(0,2).map(([k,t])=>`<li class="${k==="+"?"pos":"neg"}">${k==="+"?"▲":"▼"} ${t}</li>`).join("");}
-function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",draw=r.win==="D";const me=G.F[U.b.a];
+function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",draw=r.win==="D";const me=G.F[U.b.a];if(r.win==="B")return lossCard(F,U); /* v1.91.561: a loss is one card, one cause (flow2.js) */
   const acc=s=>s.thrown?Math.round(s.landed/s.thrown*100)+"%":"—";
   return `<div class="result px"><div class="big ${win?"win wdrop":draw?"":"lose"}">${win?"ชนะ!":draw?"เสมอ":"แพ้"}</div>
    <div>${esc(win||draw?r.type:String(r.type).replace(/^ชนะ/,"แพ้").replace("\u52dd\u3061","\u8ca0\u3051").replace("Decision win","Decision loss"))}${r.score?` · ${r.score}`:""} · ยก ${r.round}</div>${U.res?`<div class="meta">${U.res.pay||!TIER[U.b.tier].off?`ค่าตัวเข้าค่าย <b class="num" data-count="${U.res.pay||0}">${fmt(U.res.pay)}</b>`:"ไม่นับสถิติ · ค่าตอบแทน (ถ้ามี) ส่งมาทางตู้จดหมาย"} · EXP เพิ่มขึ้น</div>`:""}
-   ${r.win==="B"?flLossHTML(F):`<ul class="insight">${fightInsight(F,U)}</ul>`}
+   <ul class="insight">${fightInsight(F,U)}</ul>
    <div class="rs3">${[["เข้าเป้า",`${F.A.landed}/${F.A.thrown}`,`${F.B.landed}/${F.B.thrown}`],["ความแม่น",acc(F.A),acc(F.B)],["ถูกนับ",F.A.kd,F.B.kd]].map(([t,a,b])=>`<div><small>${t}</small><span><b class="num ptA">${a}</b><i>:</i><b class="num ptB">${b}</b></span></div>`).join("")}</div>
    ${coachOn()?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${coachNote(F,me)}</span></div>`:""}
    ${G.F.rin.camp==="player"&&me.id!=="rin"?`<div class="ctip rnt"><img src="${faceSrc("rin","happy")}" alt=""><span><b>ริน:</b> ${rinNote(F)}</span></div>`:""}
@@ -19018,15 +19094,15 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
   const grp=f=>ATTR_GROUPS.map(([n,ks])=>[n,r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length)]),gm=grp(me),go=grp(op);
   const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>b[3]-a[3])[0];
   if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0)
-    W.push([3,`สไตล์แพ้ทาง: สาย${FSTYLE[A.fst]}ของเราแพ้สาย${FSTYLE[B.fst]}ของเขา`,"",`ลองบิลด์สาย${fstLoses(B.fst).replace(" และ "," หรือ ")}เพื่อแก้ทาง`,`สไตล์แพ้ทาง: ${FSTYLE[A.fst]}แพ้${FSTYLE[B.fst]}`]);
-  if(A.kd>=1){const k=low(["dur","guard"]);W.push([2.6,`ถูกต่อยล้ม ${A.kd} ครั้ง เพราะ${ATTR_LABEL[k]} ${v(k)} ยังรับไม่ไหว${bwn?` · คู่ชกเป็นสาย${bwn}`:""}`,"",`ฝึก${ATTR_LABEL[k]}เพิ่ม${bwn?` และสั่งป้องกัน${bwn}`:""}`,`ถูกต่อยล้ม ${A.kd} ครั้ง · ${ATTR_LABEL[k]}ไม่พอ`]);}
-  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([2,`โดนอาวุธเข้าเยอะ (${B.landed} ต่อ ${A.landed}) เพราะ${ATTR_LABEL[k]} ${v(k)} ยังกันไม่อยู่`,"",`ฝึก${ATTR_LABEL[k]}เพิ่ม และสั่งรักษาระยะ`,`โดนอาวุธเข้าเยอะ · ${ATTR_LABEL[k]}ไม่พอ`]);}
-  if(A.sta<30)W.push([2.2,`หมดแรงก่อนจบ (เหลือ ${Math.round(A.sta)}%) เพราะความอึด ${v("stamina")} ยังไม่พอ`,"","ฝึกความอึดเพิ่ม หรือสั่งเก็บแรงตอนนำ","หมดแรงก่อนจบ · ความอึดไม่พอ"]);
-  if(eb-ea>=.4){if(ahead)W.push([2.4,`${ahead[0]}สู้ไม่ได้: เขา ${ahead[1]} · เรา ${ahead[2]}`,"",`ฝึก${ahead[0]}เพิ่มก่อนเจอกันอีก`,`${ahead[0]}สู้เขาไม่ได้`]);
-    else if(lb>la)W.push([2.4,`เลเวลต่ำกว่า: เขา Lv.${lb} · เรา Lv.${la}`,"","เก็บเลเวลเพิ่ม หรือเลือกคู่ที่เลเวลใกล้กัน","เลเวลต่ำกว่าเขา"]);
-    else W.push([2.4,`เขาชกมาเยอะกว่า ประสบการณ์ +${vet} ทำให้ฝีมือรวมชนะเรา (${eb} ต่อ ${ea})`,"","เลือกคู่ที่ฝีมือรวมใกล้เรา (ดูก่อนรับไฟต์)","เขามีประสบการณ์ชกมากกว่า"]);}
-  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,`ไม่ได้ดูเทป เลยไม่รู้ว่าเขาถนัด${bwn||"อะไร"}`,"","ดูเทปก่อนชก แล้วซ้อมแก้ทาง","ไม่ได้ดูเทปคู่ชกก่อน"]);
-  if(!W.length)W.push([1,`แพ้กันนิดเดียว (${ga}–${gb}) ไม่มีจุดอ่อนชัด ๆ`,"","ชกกับเขาอีกได้ ดูเทปก่อนจะได้เปรียบ","แพ้กันนิดเดียว"]);
+    W.push([3,`สไตล์แพ้ทาง: สาย${FSTYLE[A.fst]}ของเราแพ้สาย${FSTYLE[B.fst]}ของเขา`,"",`ลองบิลด์สาย${fstLoses(B.fst).replace(" และ "," หรือ ")}เพื่อแก้ทาง`,`สไตล์แพ้ทาง: ${FSTYLE[A.fst]}แพ้${FSTYLE[B.fst]}`,{k:"style"}]);
+  if(A.kd>=1){const k=low(["dur","guard"]);W.push([2.6,`ถูกต่อยล้ม ${A.kd} ครั้ง เพราะ${ATTR_LABEL[k]} ${v(k)} ยังรับไม่ไหว${bwn?` · คู่ชกเป็นสาย${bwn}`:""}`,"",`ฝึก${ATTR_LABEL[k]}เพิ่ม${bwn?` และสั่งป้องกัน${bwn}`:""}`,`ถูกต่อยล้ม ${A.kd} ครั้ง · ${ATTR_LABEL[k]}ไม่พอ`,{k:"kd",h:`ถูกต่อยล้ม ${A.kd} ครั้ง · ${ATTR_LABEL[k]}ไม่พอ`,a:v(k),b:r1(op.a[k]||0)}]);}
+  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([2,`โดนอาวุธเข้าเยอะ (${B.landed} ต่อ ${A.landed}) เพราะ${ATTR_LABEL[k]} ${v(k)} ยังกันไม่อยู่`,"",`ฝึก${ATTR_LABEL[k]}เพิ่ม และสั่งรักษาระยะ`,`โดนอาวุธเข้าเยอะ · ${ATTR_LABEL[k]}ไม่พอ`,{k:"hit",h:"เขาเข้าเป้ามากกว่าเรา",a:A.landed,b:B.landed}]);}
+  if(A.sta<30)W.push([2.2,`หมดแรงก่อนจบ (เหลือ ${Math.round(A.sta)}%) เพราะความอึด ${v("stamina")} ยังไม่พอ`,"","ฝึกความอึดเพิ่ม หรือสั่งเก็บแรงตอนนำ","หมดแรงก่อนจบ · ความอึดไม่พอ",{k:"sta",h:"หมดแรงก่อนจบไฟต์",a:Math.round(A.sta),b:Math.round(B.sta),u:"%"}]);
+  if(eb-ea>=.4){if(ahead)W.push([2.4,`${ahead[0]}สู้ไม่ได้: เขา ${ahead[1]} · เรา ${ahead[2]}`,"",`ฝึก${ahead[0]}เพิ่มก่อนเจอกันอีก`,`${ahead[0]}สู้เขาไม่ได้`,{k:"stat",h:`${ahead[0]}สู้เขาไม่ได้`,a:ahead[2],b:ahead[1]}]);
+    else if(lb>la)W.push([2.4,`เลเวลต่ำกว่า: เขา Lv.${lb} · เรา Lv.${la}`,"","เก็บเลเวลเพิ่ม หรือเลือกคู่ที่เลเวลใกล้กัน","เลเวลต่ำกว่าเขา",{k:"lvl",h:"เลเวลต่ำกว่าเขา",a:la,b:lb}]);
+    else W.push([2.4,`เขาชกมาเยอะกว่า ประสบการณ์ +${vet} ทำให้ฝีมือรวมชนะเรา (${eb} ต่อ ${ea})`,"","เลือกคู่ที่ฝีมือรวมใกล้เรา (ดูก่อนรับไฟต์)","เขามีประสบการณ์ชกมากกว่า",{k:"vet",h:"ฝีมือรวมเขาสูงกว่า",a:ea,b:eb}]);}
+  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,`ไม่ได้ดูเทป เลยไม่รู้ว่าเขาถนัด${bwn||"อะไร"}`,"","ดูเทปก่อนชก แล้วซ้อมแก้ทาง","ไม่ได้ดูเทปคู่ชกก่อน",{k:"tape"}]);
+  if(!W.length)W.push([1,`แพ้กันนิดเดียว (${ga}–${gb}) ไม่มีจุดอ่อนชัด ๆ`,"","ชกกับเขาอีกได้ ดูเทปก่อนจะได้เปรียบ","แพ้กันนิดเดียว",{k:"close",h:"แพ้กันนิดเดียว",a:ga,b:gb}]);
   return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
 /* the result screen is a summary: one line per reason, nothing under it (Man: "details belong in the review, don't stuff the summary") */
 function whyHTML(L,short){return L&&L.length?`<div class="lwhy px${short?" short":""}"><b class="lwh">ทำไมถึงแพ้</b>${L.map(([t,d,fx,sh],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(short?(sh||t):t)}</b>${!short&&d?`<small>${esc(d)}</small>`:""}${!short&&fx?`<small class="lfx">คราวหน้า: ${esc(fx)}</small>`:""}</span></div>`).join("")}</div>`:"";}
@@ -19542,7 +19618,7 @@ const ACT={
   tpickok:d=>{UI.modal=null;ACT.tlock(d);},
   tlock:d=>{const f=G.F[d.id];if(!f)return;f.lockWeek=gameWeek(G);f.drillBonus=0;AU.sfx("plan");save();
     // v1.19.1: a short drill scene — tap to make her strike, then see how the session went
-    const pr=f.plan.preset,drill=!f.injury&&pr!=="rest"&&pr!=="prep";
+    const pr=f.plan.preset,drill=!!G.casual&&!f.injury&&pr!=="rest"&&pr!=="prep"; /* v1.91.561 (Man): in the story the gauge is gone, luck decides at the week's end (flow2.js); Quick Mode keeps it */
     /* v1.91.352: she answers when you set her programme yourself (Kru's confirm-all stays silent) */
     const S=UI.trSay={id:f.id,t:trSayPick(f),card:!drill};if(!drill)setTimeout(()=>{if(UI.trSay===S){UI.trSay=null;render();}},3500);
     if(drill){UI.drill={id:f.id,taps:0,need:drillInt(f).need,res:[],hitT:0};UI.modal={type:"drill",id:f.id};}else UI.modal=null;render();},
@@ -33775,7 +33851,7 @@ function flPickHTML(id){const f=G.F[id];if(!f)return "";let A=null;try{A=trainAd
   const w4=S?S.w4:autoOn(f);
   const low=!S?(A?`<p class="flwhy"><img src="${faceSrc("coach")}" alt=""><span>${coachNm()}แนะนำ<b>${nm(A.p)}</b> เพราะ${esc(flWhy(f,A))}</span></p>`:`<p class="flwhy"><span>เลือกสิ่งที่จะฝึกสัปดาห์นี้</span></p>`)
    :S.p==="rest"?`<div class="flint one"><button class="btn gold" data-act="flgo" data-id="${id}" data-v="normal">พักสัปดาห์นี้</button></div>`
-   :`<p class="flq">${nm(S.p)} · ซ้อมหนักแค่ไหน</p><div class="flint">${["light","normal","heavy"].map(i=>{const v=fatigueAfter(G,f,S.p,i);return `<button class="fli i-${i}${A&&A.p===S.p&&A.i===i?" rec":""}" data-act="flgo" data-id="${id}" data-v="${i}"><b>${INTENSITY[i].name}</b><small class="${v>55?"redt":v>30?"warnt":"greent"}">${fatWord(v)}</small></button>`;}).join("")}</div>
+   :`<p class="flq">${nm(S.p)} · ซ้อมหนักแค่ไหน</p><p class="rlodds"><i>♥</i>กำลังใจ ${Math.round(f.morale||0)}<span>ลุ้นระเบิดฟอร์ม ${Math.round(rlBurst(f)*100)}%</span></p><div class="flint">${["light","normal","heavy"].map(i=>{const v=fatigueAfter(G,f,S.p,i);return `<button class="fli i-${i}${A&&A.p===S.p&&A.i===i?" rec":""}" data-act="flgo" data-id="${id}" data-v="${i}"><b>${INTENSITY[i].name}</b><small class="${v>55?"redt":v>30?"warnt":"greent"}">${fatWord(v)}</small></button>`;}).join("")}</div>
      <button class="flw4" data-act="flw4" aria-pressed="${!!w4}">${FL_BOX(w4)}<span>ใช้แผนนี้ต่อ 4 สัปดาห์</span></button>`;
   return `<h2>ฝึก${esc(f.name)}</h2><div class="flgrid" role="group" aria-label="โปรแกรมฝึก">${FL_TILES().map(tile).join("")}</div><div class="fllow">${low}</div>`;}
 
@@ -33814,7 +33890,7 @@ XMODAL.flsty=m=>{const f=G.F[m.id],x=(styleLines(f)||[])[m.li];if(!f||!x)return 
 const flCan=f=>!!f&&f.camp==="player"&&f.sp>0&&skillList(f.id).some(k=>hasTree(f.id)?!skillBlock(f,k.id).length:((k.lv||1)<=f.lvl&&((f.skills||{})[k.id]||0)<3));
 const flPts=()=>flOk()?roster(G).filter(flCan):[];
 function flBanHTML(){const L=flPts();if(!L.length||flS(G).skOff===gameWeek(G))return "";
-  return `<div class="flban"><button class="flbanb" data-act="flskill" data-id="${L[0].id}"><b>${L.length>1?`${L.slice(0,3).map(f=>esc(f.name)).join(" ")} มีแต้มสกิล`:`${esc(L[0].name)}มีแต้มสกิล ${L[0].sp} แต้ม`}</b><span>แตะเพื่ออัปให้อัตโนมัติ ▸</span></button><button class="xbtn" data-act="flbanx" aria-label="ปิด">✕</button></div>`;}
+  return `<div class="flban"><button class="flbanb" data-act="flteam"><b>${L.length>1?`${L.slice(0,3).map(f=>esc(f.name)).join(" ")+(L.length>3?" +"+(L.length-3):"")} มีแต้มสกิล`:`${esc(L[0].name)}มีแต้มสกิล ${L[0].sp} แต้ม`}</b><span>แตะเพื่ออัปทั้งทีม ▸</span></button><button class="xbtn" data-act="flbanx" aria-label="ปิด">✕</button></div>`;}
 /* spend what is in hand along one line (then on moves that belong to no line); what she carries into the ring stays as the player set it */
 function flUp(g,f,li){if(li<0||!hasTree(f.id))return autoSkills(g,f);return flSpend(g,f,li,true,true);}
 XMODAL.flskill=m=>{const f=G.F[m.id];if(!f)return {body:"",foot:true};const L=f.camp==="player"?styleLines(f):null,cur=L?heroLine(f):-1,sel=m.li==null?cur:m.li,c=JSON.parse(JSON.stringify(f));flUp({...G,F:{...G.F,[f.id]:c}},c,sel);
@@ -33822,7 +33898,7 @@ XMODAL.flskill=m=>{const f=G.F[m.id];if(!f)return {body:"",foot:true};const L=f.
   return {foot:false,body:`<h2>อัปสกิล${esc(f.name)}</h2><p class="flsp">มี <b class="goldt">${f.sp}</b> แต้ม${L?" · อยากให้เป็นมวยแบบไหน":""}</p>
    ${L?`<div class="flaim" role="group" aria-label="สไตล์มวย">${L.map(x=>{const s=x.i===cur?null:flStySim(f,x.i);return `<button class="flso${x.i===sel?" on":""}${s&&s.mode==="no"?" no":""}" data-act="flaim" data-id="${f.id}" data-v="${x.i}" aria-pressed="${x.i===sel}">${flBd(x.st)}<span>${esc(x.name)}</span><em>${!s?"ตอนนี้":s.mode==="add"?"เปลี่ยนได้":s.mode==="reset"?(s.cost?fmt(s.cost):"ฟรี"):"ยังไม่ได้"}</em></button>`;}).join("")}</div>`:""}
    ${got.length?`<ul class="flgot">${got.slice(0,4).map(([n,a,b])=>`<li><b>${esc(n)}</b><span>${a?`ขั้น ${a} ▸ ${b}`:`ใหม่ ขั้น ${b}`}</span></li>`).join("")}${got.length>4?`<li><b>และอีก ${got.length-4} ท่า</b></li>`:""}</ul>`:`<p class="meta">แต้มนี้ยังอัปสายนี้ไม่ได้ ฝึกค่าพลังเพิ่มก่อน</p>`}
-   <div class="mfoot"><button class="btn ghost" data-act="fighter" data-id="${f.id}" data-v="skill">เลือกเอง</button><button class="btn primary big" data-act="flupgo" data-id="${f.id}" data-v="${sel}" ${got.length?"":"disabled"}>อัปให้เลย</button></div>`};};
+   <div class="mfoot"><button class="btn ghost" data-act="fighter" data-id="${f.id}" data-v="skill">เลือกเอง</button><button class="btn primary big" data-act="flupgo" data-id="${f.id}" data-v="${sel}" ${got.length?"":"disabled"}>เลือกแนวนี้</button></div>`};};
 
 /* ---------- 4 the week sheet ---------- */
 /* nothing is dropped: letters, scenes and choices stay where they were, this only lines up the doors */
@@ -33858,9 +33934,6 @@ function flFinish(){const U=UI.fight;if(!flEndOk(U))return;const F=U.F;clearTime
   while(!F.over){applyCare(F,AUTO_CARE);F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);F.A.autoSkill=true;(U.rdI=U.rdI||[]).push([F.A.instr||"none",F.B.instr||"none"]);const lg=fightRound(F);U.shown.push({rd:`ยกที่ ${F.round}`},...lg);}
   U.finish=1;fightEnd();}
 
-/* the next one with points, or done */
-function flNextPts(id){const L=flPts().filter(f=>f.id!==id);UI.modal=L.length?{type:"flskill",id:L[0].id}:null;render();}
-
 /* ---------- actions and hooks ---------- */
 Object.assign(ACT,{
  flauto:d=>{const S=flS(G);AU.sfx("plan");if(d.v==="sp"){ACT.spartoggle({});return;}S[d.v]=!S[d.v];FL_KEY={};
@@ -33875,12 +33948,11 @@ Object.assign(ACT,{
  flstyback:()=>{UI.modal=UI.modal&&UI.modal.back||null;render();},
  flstytrain:d=>{UI.modal=null;UI.tview="cards";ACT.tab({v:"train"});if(!handLocked(G.F[d.id])){UI.flSel=null;UI.modal={type:"tpick",id:d.id};render();}},
  flstygo:d=>{const f=G.F[d.id],li=+d.v;if(!f)return;const s=flStySim(f,li);if(s.mode==="no"||(s.mode==="reset"&&s.cost>G.cash))return;const m=UI.modal;
-   if(s.mode==="add")flSpend(G,f,li,false);else{flReset(G,f,li);G.cash-=s.cost;}AU.sfx("skillup");save();UI.modal=m&&m.back||null;if(UI.modal&&UI.modal.type==="flskill"&&!flCan(f)){const L=flPts();UI.modal=L.length?{type:"flskill",id:L[0].id}:null;}popToast(`${f.name} · ${FSTYLE[fightStyle(f)]}`,"ok");
+   if(s.mode==="add")flSpend(G,f,li,false);else{flReset(G,f,li);G.cash-=s.cost;}AU.sfx("skillup");save();UI.modal=m&&m.back||null;if(UI.modal&&UI.modal.type==="flskill"){if(UI.tuAim)delete UI.tuAim[f.id];UI.modal=flPts().length?{type:"flteam"}:null;}popToast(`${f.name} · ${FSTYLE[fightStyle(f)]}`,"ok");
    try{window.MTM_STATS&&MTM_STATS.track("style_change",{id:f.id,mode:s.mode,to:fightStyle(f)});}catch(e){}render();},
  flskill:d=>{UI.modal={type:"flskill",id:d.id};AU.sfx("ui");render();},
  flbanx:()=>{flS(G).skOff=gameWeek(G);save();render();},
  flaim:d=>{const f=G.F[d.id],li=+d.v,m=UI.modal;if(!f||!m)return;AU.sfx("ui");if(li!==heroLine(f)&&flStySim(f,li).mode!=="add"){UI.modal={type:"flsty",id:d.id,li,back:{type:"flskill",id:d.id}};render();return;}UI.modal={type:"flskill",id:d.id,li};render();},
- flupgo:d=>{const f=G.F[d.id];if(!f)return;const n=flUp(G,f,+d.v);if(!n)return;AU.sfx("skillup");save();popToast(`${f.name} · อัป ${n} ขั้น`,"ok");try{window.MTM_STATS&&MTM_STATS.track("skill_auto",{id:f.id,n,style:fightStyle(f)});}catch(e){}flNextPts(d.id);},
  flnext:()=>{UI.flNext=1;ACT.closeModal();flWait();},
  flplan:()=>{for(const b of G.bookings||[]){const f=G.F[b.a];if(!f||f.camp!=="player"||b.planSet||b.week!==G.week)continue;let A=null;try{A=planAdvice(b);}catch(e){}if(A&&PLANS[A.pl]){b.plan=A.pl;b.tac={...(b.tac||{}),target:A.tg||"body"};b.planSet=true;}}AU.sfx("plan");save();render();},
  flact:d=>{UI.flNext=1;UI.modal=null;ACT.campact({v:d.v});flWait();},
@@ -33906,10 +33978,101 @@ function flMuteHTML(){return `<button class="iconbtn flmute" data-act="flmute" a
 ACT.flmute=()=>{SETTINGS.mute=!SETTINGS.mute;saveSettings();AU.setMuted(!!SETTINGS.mute);if(!SETTINGS.mute){AU.resume();AU.sfx("ui");}render();};
 if(SETTINGS.mute)AU.muted=true;
 
-/* ---------- why she lost, said straight (Man: "our style, power, loses to theirs, inside") ---------- */
-/* styles first and big when that is what happened, with the badges the player knows; the other reasons follow, one line each. Longer advice stays in the review */
-function flLossHTML(F){const L=lossWhy(F),A=F.A.fst,B=F.B.fst,sty=A&&B&&styleEdge(B,A)>0,rest=sty?L.filter(x=>x[3]!==`สไตล์แพ้ทาง: ${FSTYLE[A]}แพ้${FSTYLE[B]}`):L;
-  return `${sty?`<p class="flls"><span>เชิงมวยของเรา</span><b class="stybadge st-${A}">${FSTYLE[A]}</b><span>แพ้ทางของเขา</span><b class="stybadge st-${B}">${FSTYLE[B]}</b></p>`:""}${rest.length?whyHTML(rest,true).replace("ทำไมถึงแพ้",()=>sty?"และอีกอย่าง":"ทำไมถึงแพ้"):""}`;}
+/* ================= v1.91.561 (Man, 27 Dec 2026): rewards you can feel =================
+   1 the shop in front of the camp sells while you are away: one quiet green strip, the whole strip is the button; the coins fly into the cash
+   2 training by luck, not by gauge: at the end of the week every fighter's reels spin, and the real numbers land — 14.2 ▸ 14.6
+   3 one press raises the whole team's skills, then the camp shows it off
+   4 a loss says one thing: why, and what to do about it
+   Average training is the same as the gauge gave real players (light 4.5 · normal 8.7 · heavy 9.8 %); no bout, price or stat rule is touched. */
+
+/* ---------- 1 the shop while away ---------- */
+/* eight real hours sell what the camp shop sells in one week, then it is full. Pieces really leave the stockroom, at the usual price */
+const OF_CAP=8*3600e3,OF_RATE=[3,6,14,26];
+const ofLv=G=>Math.min(3,(G.fac&&G.fac.shop)||0);
+const ofKinds=G=>{const M=merchOf(G);return LIVE_ITEMS.filter(it=>it.open(G)&&(M.st[it.k]||0)>0).sort((a,b)=>(M.st[b.k]||0)-(M.st[a.k]||0)).slice(0,Math.max(2,SHOP_KINDS[ofLv(G)]||0));};
+const ofStock=G=>ofKinds(G).reduce((n,it)=>n+(merchOf(G).st[it.k]||0),0);
+function ofSale(G){const S=flS(G),now=Date.now(),lv=ofLv(G);if(!S.shopAt)S.shopAt=now-OF_CAP;if(S.shopAt>now)S.shopAt=now; /* first time: a full counter; a clock set back starts again */
+  const el=Math.min(OF_CAP,now-S.shopAt),K=ofKinds(G),st={...merchOf(G).st},cut={};let n=Math.min(ofStock(G),Math.floor(OF_RATE[lv]*el/OF_CAP+1e-6)),got=0,rev=0;
+  while(got<n){let any=0;for(const it of K){if(got>=n)break;if(st[it.k]>0){st[it.k]--;cut[it.k]=(cut[it.k]||0)+1;got++;rev+=it.price;any=1;}}if(!any)break;}
+  return {n:got,rev,cut,dust:got>=3?Math.min(4,1+Math.floor(got/8)):0,full:el>=OF_CAP,h:el/3600e3,lv};}
+const OF_PX=pxIcon(["...rrwwrrwwrr...","..rrrwwrrwwrrr..",".rrrrwwrrwwrrrr.",".rrr.www.rr.www.","..k..........k..","..k.yy..bb...k..","..kyYYybBBb..k..","kkkkkkkkkkkkkkkk","knnnnnnnnnnnnnnk","kNnNnNnNnNnNnNnk","knnnnnnnnnnnnnnk","kkkkkkkkkkkkkkkk"],{r:"#d8343a",w:"#f7efe0",k:"#2a1a10",y:"#ffe07a",Y:"#d99a2b",b:"#7ab8ff",B:"#3a6fc0",n:"#a86a35",N:"#7d4a22"}).replace('class="pxi"','class="pxi ofpx"');
+const OF_COIN=`<svg class="ofcoin" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#7a4d08" d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z"/><path fill="#ffd65a" d="M2 1h4v1h1v4H6v1H2V6H1V2h1z"/><path fill="#fff3b8" d="M2 2h1v3H2zM3 1h2v1H3z"/><path fill="#c98a1a" d="M4 3h1v2H4z"/></svg>`;
+function ofHTML(){if(!flOk()||typeof merchOf!=="function"||!G.F)return "";let s;try{s=ofSale(G);}catch(e){return "";}
+  const need=Math.max(2,Math.ceil(OF_RATE[s.lv]*.25)),show=s.n>=need,left=ofStock(G)-(show?s.n:0),coming=(merchOf(G).inc||[]).length,low=left<Math.max(3,OF_RATE[s.lv]*.6)&&!coming;if(!show&&!low)return "";
+  return `<div class="ofbox">${show?`<button class="ofb${s.full?" full":""}" data-act="ofclaim" aria-label="เก็บเงินจากร้านหน้าค่าย ${fmt(s.rev)}">${OF_PX}<span><small>ร้านหน้าค่ายขายได้ ${s.n} ชิ้น</small><b>${OF_COIN}${fmt(s.rev)}${s.dust?`<i>✦ ${s.dust}</i>`:""}</b></span><em>แตะเก็บ</em></button>`:""}${low?`<button class="oflow" data-act="merchopen"><span>${left?`ของในร้านเหลือ ${left} ชิ้น`:"ของหมดร้านแล้ว"}</span><b>สั่งเพิ่ม ▸</b></button>`:""}</div>`;}
+ACT.ofclaim=()=>{const e=document.querySelector(".ofb"),s=ofSale(G);if(!s.n)return;const r=e?e.getBoundingClientRect():null,M=merchOf(G),d0=G.dust||0;
+  for(const k in s.cut)M.st[k]-=s.cut[k];M.wk=M.wk||{rev:0,cost:0,shop:0};M.wk.rev+=s.rev;M.wk.shop=(M.wk.shop||0)+s.rev;G.cash+=s.rev;G.dust=d0+s.dust;flS(G).shopAt=Date.now();save();
+  try{window.MTM_STATS&&MTM_STATS.track("shop_claim",{n:s.n,rev:s.rev,lv:s.lv,h:Math.round(s.h*10)/10});}catch(x){}
+  UI.cashFrom=r?{x:r.left+r.width*.5,y:r.top+r.height*.5,n:Math.min(18,8+Math.round(s.n/2))}:null;AU.sfx("gift");buzz(12);if(s.dust)ofDust(r,d0,s.dust);render();};
+/* star shards have no counter on this page, so one drops in under the cash, counts up and leaves */
+function ofDust(r,from,n){if(typeof document==="undefined"||JUICE_RM())return;document.querySelectorAll(".ofdust").forEach(x=>x.remove());const c=document.querySelector(".cashbtn");if(!c)return;const q=c.getBoundingClientRect(),el=document.createElement("div");el.className="ofdust";el.innerHTML=`<i>✦</i><b>${from}</b>`;el.style.left=Math.round(q.left)+"px";el.style.top=Math.round(q.bottom+4)+"px";document.body.appendChild(el);
+  for(let i=0;i<n;i++){const p=document.createElement("i");p.className="ofstar";p.textContent="✦";document.body.appendChild(p);const sx=(r?r.left+90:innerWidth/2)+i*14,sy=r?r.top+30:innerHeight/2;const a=p.animate([{transform:`translate(${sx}px,${sy}px) scale(.5)`,opacity:0},{transform:`translate(${sx+(i-n/2)*30}px,${sy-70}px) scale(1.3)`,opacity:1,offset:.4},{transform:`translate(${q.left+14}px,${q.bottom+14}px) scale(.7)`,opacity:1}],{duration:820,delay:320+i*110,easing:"cubic-bezier(.45,0,.7,.3)",fill:"both"});
+    a.onfinish=()=>{p.remove();const b=el.querySelector("b");if(b)b.textContent=from+i+1;el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump");AU.coin&&AU.coin(4+i);};}
+  setTimeout(()=>el.classList.add("out"),2300);setTimeout(()=>el.remove(),2700);}
+
+/* ---------- 2 the weekly reels ---------- */
+/* three ways a week can go. Morale moves the odds between the first and the last; at 70 the average is exactly what the gauge paid */
+const RL_BASE={light:4.5,normal:8.7,heavy:9.8},RL_MUL=[.35,1.15,2.95],RL_BEST="ระเบิดฟอร์ม!";
+const rlBurst=f=>clamp(.14+((f.morale||0)-70)*.0025,.05,.22);
+const rlOn=(G,f)=>!!(G&&!G.casual&&f&&f.camp==="player"&&!f.injury&&!isAway(G,f.id)&&f.plan&&f.plan.preset!=="rest"&&f.plan.preset!=="prep"&&!(f.id==="rin"&&G.rinSpyAbs===gameWeek(G)));
+function rlRoll(G,f){const h=[...f.id].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,7),r=mulberry32((G.seed*13+gameWeek(G)*7919+h)>>>0)(),pb=rlBurst(f),t=r<pb?2:r<pb+.36?1:0;return {t,b:(RL_BASE[f.plan.intensity]||8.7)*RL_MUL[t]/100};}
+/* before the week is worked out: each roll becomes the same training bonus the gauge used to give */
+function rlWeek(G){const R={lv:{}};for(const f of roster(G)){R.lv[f.id]=f.lvl;if(!rlOn(G,f))continue;const q=rlRoll(G,f);f.drillBonus=Math.max(f.drillBonus||0,q.b);R[f.id]=q.t;}return R;}
+const RL_SYM={punch:"👊",kick:"🦶",knee:"🦵",elbow:"🦾",defense:"🛡",cond:"🏃",balanced:"⚖"},RL_ALL=["👊","🦶","🦵","🦾","🛡","🏃"];
+function rlReels(p,t,i,seed){const own=RL_SYM[p]||"👊",o=RL_ALL.filter(x=>x!==own),end=t===2?["⭐","⭐","⭐"]:t===1?[own,own,own]:[own,own,o[seed%o.length]];
+  return `<span class="rls" aria-hidden="true">${end.map((s,r)=>{const L=[];for(let k=0;k<8+r*2;k++)L.push(k%5===3?"⭐":RL_ALL[(k*2+r+seed)%6]);L.push(s);return `<span class="rl"><span class="rlt" style="--n:${L.length-1};--s:${(.55+i*.2+r*.2).toFixed(2)}s">${L.map(x=>`<b>${x}</b>`).join("")}</span></span>`;}).join("")}</span>`;}
+const rlEnd=n=>.75+Math.max(0,n-1)*.2+.4;
+function rlHTML(){const M=UI.montage,now=performance.now();if(!M.t0){M.t0=now;rlSound(M);}const el=M.fast?99:Math.min(99,(now-M.t0)/1000),n=M.items.length,f1=v=>v.toFixed(1),pw=campPower(G),p0=pw-M.items.reduce((s,g)=>{const f=G.F[g.id],a={...f.a};for(const k in g.gains)a[k]-=g.gains[k]||0;return s+(ovr(f.a)-ovr(a));},0);
+  const rows=M.items.map((g,i)=>{const f=G.F[g.id],t=g.roll,top=Object.entries(g.gains).sort((a,b)=>b[1]-a[1]).slice(0,2).filter(x=>x[1]>=.03),at=(t==null?.25+i*.1:.6+i*.2+.4).toFixed(2);
+    const st=top.map(([k,v])=>{const b=f.a[k],a=b-v,same=f1(a)===f1(b);return `<span><em>${ATTR_LABEL[k]}</em> ${same?a.toFixed(2):f1(a)}<i>▸</i><b>${same?b.toFixed(2):f1(b)}</b></span>`;}).join("");
+    return `<div class="rlc px${t===2?" burst":t===1?" good":""}" style="--at:${at}s;--in:${(i*.08).toFixed(2)}s"><canvas width="160" height="150" data-sprite="${f.id}" data-floor="1"></canvas><div class="rli"><p><b>${esc(f.name)}</b>${g.lv0&&f.lvl>g.lv0?`<u>Lv.${g.lv0}<s>▸</s>${f.lvl}</u>`:""}</p><p class="rlp"><small>${g.injury?"พักรักษาตัว":PRESETS[g.preset].name}</small>${t===2?`<i class="rlb">${RL_BEST}</i>`:""}</p><div class="rlg">${st||`<span class="dim">${g.injury?"อีกไม่นานก็หาย":g.preset==="rest"?"ฟื้นแรงแล้ว":`EXP +${g.xp}`}</span>`}</div></div>${t==null?"":rlReels(g.preset,t,i,(G.seed+M.week*3+i*7)%97)}</div>`;}).join("");
+  return `<div class="montage rlm${n>5?" many":""}${n>6?" lots":""}${M.fast?" fast":""}" role="dialog" aria-label="ฝึกซ้อมประจำสัปดาห์" data-act="rlfast" style="--el:${el.toFixed(2)}s"><div class="mt-bg" style="background-image:url(${ASSET}${gymBg()})"></div>
+   <h2 class="mt-h">ฝึกซ้อม · สัปดาห์ที่ ${M.week}</h2><div class="rlrow pxscroll">${rows}</div>
+   ${pw-p0>=.05?`<p class="rlpw" style="--at:${(rlEnd(n)+.1).toFixed(2)}s"><span>พลังค่าย</span> ${f1(p0)}<i>▸</i><b>${f1(pw)}</b></p>`:""}
+   <button class="btn primary mt-go" data-act="montageDone">${M.fights?"ไปขึ้นชก ▸":"ไปต่อ ▸"}</button></div>`;}
+function rlSound(M){if(JUICE_RM())return;M.T=[];const at=(s,fn)=>M.T.push(setTimeout(()=>{if(UI.montage===M&&!M.fast)try{fn();}catch(e){}},s*1000));
+  M.items.forEach((g,i)=>{if(g.roll==null)return;for(let r=0;r<3;r++)at(.55+i*.2+r*.2,()=>AU.sfx("tick"));at(.6+i*.2+.4,()=>{if(g.roll===2){AU.sfx("whup");buzz(30);}else if(g.roll===1)AU.sfx("whrise"+Math.min(8,i+2));});});}
+{const _m=montageHTML;montageHTML=function(){return G&&!G.casual&&UI.montage&&UI.montage.rl?rlHTML():_m.apply(this,arguments);};
+ const _w=weekTrain;weekTrain=function(g){let R=null;try{if(!g.casual)R=rlWeek(g);}catch(e){console.warn("flow",e);}const r=_w.apply(this,arguments);UI.rlNow=R;return r;};
+ const _e=endWeek;endWeek=function(){UI.rlNow=null;const r=_e.apply(this,arguments),M=UI.montage;if(M&&UI.rlNow&&!M.rl){M.rl=1;for(const g of M.items){g.roll=UI.rlNow[g.id];g.lv0=UI.rlNow.lv[g.id];}render();}return r;};}
+/* a tap anywhere stops every reel at once */
+ACT.rlfast=()=>{const M=UI.montage;if(!M||M.fast)return;M.fast=1;(M.T||[]).forEach(clearTimeout);const e=document.querySelector(".rlm");if(e)e.classList.add("fast");if(M.items.some(g=>g.roll===2)&&performance.now()-M.t0<rlEnd(M.items.length)*1000)AU.sfx("whup");else AU.sfx("ui");};
+
+/* ---------- 3 one press for the whole team ---------- */
+const TU_PTS=L=>L.reduce((n,f)=>n+f.sp,0),tuAim=f=>{const m=(UI.tuAim||{})[f.id],c=hasTree(f.id)?heroLine(f):-1;return m==null||(m!==c&&flStySim(f,m).mode!=="add")?c:m;};
+XMODAL.flteam=()=>{const L=flPts();if(!L.length)return {body:"",foot:true};
+  return {foot:false,body:`<h2>อัปสกิลทั้งทีม</h2><p class="flsp">มี <b class="goldt">${TU_PTS(L)}</b> แต้ม · แตะชื่อเพื่อเปลี่ยนแนวมวย</p><div class="tul pxscroll">${L.map(f=>{const S=hasTree(f.id)&&styleLines(f),li=tuAim(f),x=S&&S.find(q=>q.i===li);
+    return `<button class="tur" data-act="${S?"flskill":"fighter"}" data-id="${f.id}" ${S?"":'data-v="skill"'}>${faceImg(f)}<span><b>${esc(f.name)}</b><small>${f.sp} แต้ม</small></span>${x?flBd(x.st):""}<i aria-hidden="true">▸</i></button>`;}).join("")}</div>
+   <div class="mfoot"><button class="btn primary big" data-act="tugo">อัปทั้งหมด</button></div>`};};
+/* what each one had and has now, read off the fighter herself, so the show can never say more than what happened */
+const tuSnap=f=>({...(f.skills||{})}),tuRank=f=>Object.values(f.skills||{}).reduce((n,v)=>n+v,0);
+function tuRun(L){const T0=roster(G).reduce((n,f)=>n+tuRank(f),0),out=[];for(const f of L){const a=tuSnap(f),li=tuAim(f);flUp(G,f,li);const got=skillList(f.id).map(k=>({n:k.name,a:a[k.id]||0,b:(f.skills||{})[k.id]||0})).filter(x=>x.b>x.a).sort((x,y)=>(y.b-y.a)-(x.b-x.a));if(got.length)out.push({f,got,up:got.reduce((n,x)=>n+x.b-x.a,0)});}
+  UI.tuAim={};save();try{window.MTM_STATS&&MTM_STATS.track("team_up",{who:out.length,n:out.reduce((n,x)=>n+x.up,0)});}catch(e){}return {out,from:T0,to:roster(G).reduce((n,f)=>n+tuRank(f),0)};}
+function tuShow(R){if(!R.out.length)return;if(typeof document==="undefined")return;const rm=JUICE_RM();document.querySelectorAll(".pwu").forEach(e=>e.remove());const d=document.createElement("div");d.className="pwu"+(rm?" still":"");d.setAttribute("role","dialog");d.setAttribute("aria-label","สกิลทีมเพิ่มขึ้น");
+  const art=f=>{const src=f.canon&&typeof STANDFIT!=="undefined"?stand(f.id,"fight","happy"):"",fit=src&&STANDFIT[src.split("/").pop().replace(/\.webp.*$/,"")];return fit?`<span class="pwf bust"><img src="${src}" alt="" style="--cx:${-fit[2]*100}%"></span>`:`<span class="pwf">${faceImg(f)}</span>`;};
+  const n=R.out.length;d.innerHTML=`<i class="pwr" aria-hidden="true"></i><div class="pwi"><h2>เก่งขึ้นแล้ว!</h2><div class="pwc n${Math.min(n,6)}">${R.out.slice(0,6).map((x,i)=>`<div class="pwk" style="--d:${(.18+i*.13).toFixed(2)}s;--fc:${x.f.color||"#f2c14e"}">${art(x.f)}<b>${esc(x.f.name)}</b><em>+${x.up} ขั้น</em><small>${esc(x.got[0].n)}${x.got.length>1?` และอีก ${x.got.length-1} ท่า`:""}</small></div>`).join("")}</div>
+   <p class="pwn" style="--d:${(.3+n*.13).toFixed(2)}s"><small>ขั้นสกิลรวมทั้งค่าย</small><b>${rm?R.to:R.from}</b><em>+${R.to-R.from}</em></p><p class="pwx">แตะเพื่อปิด</p></div>`;document.body.appendChild(d);try{mountCanvases();startLoops();}catch(e){}
+  const T=[],at=(s,fn)=>T.push(setTimeout(()=>{try{fn();}catch(e){}},s*1000));if(!rm){AU.sfx("whsweep");R.out.slice(0,6).forEach((x,i)=>at(.24+i*.13,()=>AU.sfx("whrise"+i)));
+    const t1=.36+n*.13;at(t1,()=>{const b=d.querySelector(".pwn b"),t0=performance.now(),D=620;const step=t=>{const k=clamp((t-t0)/D,0,1);b.textContent=Math.round(R.from+(R.to-R.from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step);else{d.classList.add("done");AU.sfx("whup");buzz(25);}};requestAnimationFrame(step);});}
+  let gone=0;const close=()=>{if(gone)return;gone=1;T.forEach(clearTimeout);d.classList.add("out");setTimeout(()=>d.remove(),220);};const ok=performance.now()+(rm?0:450);
+  d.addEventListener("click",e=>{e.stopPropagation();if(performance.now()>ok)close();});}
+Object.assign(ACT,{flteam:()=>{UI.modal={type:"flteam"};AU.sfx("ui");render();},
+ tugo:()=>{const L=flPts();if(!L.length)return;const R=tuRun(L);UI.modal=null;render();tuShow(R);},
+ /* a style picked for one fighter goes back to the team list; a paid change still asks first */
+ flupgo:d=>{const f=G.F[d.id];if(!f)return;(UI.tuAim=UI.tuAim||{})[f.id]=+d.v;UI.modal={type:"flteam"};AU.sfx("ui");render();}});
+
+/* ---------- 4 a loss, said once ---------- */
+/* the one cause at the top as a picture anyone can read, one thing to do next, two buttons. Figures and the coach's long view live behind "see why" */
+function lsBars(D){const m=Math.max(D.a,D.b,1),r=(w,v,c)=>`<div class="lsr ${c}"><span>${w}</span><i><u style="width:${Math.max(4,Math.round(v/m*100))}%"></u></i><b>${v}${D.u||""}</b></div>`;return `<div class="lsb">${r("เรา",D.a,"me")}${r("เขา",D.b,"op")}</div>`;}
+function lossCard(F,U){const me=F.A.f,op=F.B.f,A=F.A.fst,B=F.B.fst,sty=A&&B&&styleEdge(B,A)>0,L=lossWhy(F),SN=x=>x[4]&&x[4].k==="style",one=sty?L.find(SN)||L[0]:L[0],two=L.find(x=>x!==one&&!SN(x)&&x[4]&&x[4].k!=="tape"),D=one&&one[4]||{},r=F.result,nm=f=>esc(typeof fShort==="function"?fShort(f):f.name);
+  const face=f=>f.canon?`<img class="lsf" src="${faceSrc(f.id,f===me?"sad":"happy")}" alt="">`:faceImg(f,"lsf"),win=sty?Object.keys(FSTYLE_BEATS).filter(s=>FSTYLE_BEATS[s].includes(B)):[];
+  const top=sty?`<div class="lsv"><div>${face(me)}<b class="stybadge st-${A}">${FSTYLE[A]}</b><small>${nm(me)}</small></div><p>แพ้ทาง</p><div>${face(op)}<b class="stybadge st-${B}">${FSTYLE[B]}</b><small>${nm(op)}</small></div></div>`
+    :`<div class="lsc"><b>${esc(D.h||one&&one[3]||"แพ้กันนิดเดียว")}</b>${D.a!=null?lsBars(D):""}</div>`;
+  const fix=sty?`ใช้ ${win.map(flBd).join(" หรือ ")} จะได้เปรียบ`:esc(one&&one[2]||"");
+  return `<div class="result px lsx"><div class="lsh"><b>แพ้</b><span>${esc(String(r.type).replace(/^ชนะ/,"").replace("\u52dd\u3061","").replace("Decision win","Decision"))} · ยก ${r.round}</span>${U.res&&U.res.pay?`<em>+${fmt(U.res.pay)}</em>`:""}</div>
+   ${top}${two?`<p class="lst">${esc(two[4].h||two[3])}</p>`:""}
+   ${fix?`<div class="lsn"><img src="${faceSrc("coach")}" alt=""><span><small>คราวหน้า</small><b>${fix}</b></span></div>`:""}
+   ${U.b.region?'<div class="rs3" hidden></div>':""}<div class="ctrl frgo">${G.losses&&G.losses.length?`<button class="btn" data-act="frev">ดูละเอียด</button>`:""}<button class="btn primary" data-act="fdone">ไปต่อ ▸</button></div></div>`;}
 
 /* ================= v1.91.560 (Man, 26 Dec 2026): "I hardly read the commentary any more, it isn't funny and it all sounds the same" =================
    Why it went unread: every blow replaced the line, so at x1 a call lived 1.5 s and at x3 0.4 s, and the end-of-round call only ever picked the first two of nine.
@@ -34018,7 +34181,7 @@ Object.assign(AU,{dayCode:false,dayAt:0,DAY_REC:52000,DAY_CODE:112000,DAY_REST:7
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="8b5000d5da";
+var B="9f1cd7fde2";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";

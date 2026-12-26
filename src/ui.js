@@ -640,7 +640,7 @@ function rinBrief(){const r=G.F.rin;if(!r||r.camp!=="player"||G.week%3!==0)retur
 const TODO_STEP={"ยังไม่ได้ยืนยันโปรแกรมฝึกบางคน":"ตั้งโปรแกรมฝึก","ยังไม่ได้เลือกกิจกรรมค่าย":"เลือกกิจกรรมค่าย","ยังไม่มีไฟต์ในตาราง":"รับไฟต์"};
 function endBtnHTML(){const T=weekTodo(),n=fightsNow(),qq=typeof qqDue==="function"&&qqDue(G);
   if(G.casual)return `<button class="btn primary endweek ${T.length?"":"ready"}${n?" ew-fight":""}" data-act="endweek"${T.length?` title="เหลือ: ${esc(todoShort())}"`:""}>${qq?"ไปศึกคัดเลือก ▸":n?`${EW_GLOVE}ขึ้นชก${n>1?` (${n} ไฟต์)`:""} ▸${T.length?` <small>(เหลือ: ${todoBtn()})</small>`:""}`:T.length?`จบสัปดาห์ ▸ <small>(เหลือ: ${todoBtn()})</small>`:"พร้อมแล้ว · จบสัปดาห์ ▸"}</button>`;
-  if(!T.length)return `<button class="btn primary endweek ready${n?" ew-fight":""}" data-act="endweek">${n?`${EW_GLOVE}พร้อมแล้ว ขึ้นชก${n>1?` (${n} ไฟต์)`:""} ▸`:"พร้อมแล้ว จบสัปดาห์ ▸"}</button>`;
+  if(!T.length)return `<button class="btn primary endweek ready ew2${n?" ew-fight":""}" data-act="endweek">${n?EW_GLOVE:EW_OK}<span><b>${n?"ขึ้นชก":"จบสัปดาห์"}</b>${n?`<small>คืนนี้ ${n} ไฟต์</small>`:"<small>ทำครบแล้ว</small>"}</span><i aria-hidden="true">▸</i></button>`;
   const g=TODO_GO[T[0]];return `<button class="ewnext" data-act="ewgo" data-v="${g?g[0]:"train"}"><small>ต่อไป</small><b>${TODO_STEP[T[0]]||T[0]}</b><i aria-hidden="true">▸</i></button><button class="btn endweek wait" data-act="endweek" title="เหลือ: ${esc(todoShort())}">${n?"ขึ้นชก":"จบสัปดาห์"}</button>`;}
 function hubHTML(){
   const dots={fights:(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")),people:(typeof canChat==="function"&&CANON_IDS.some(id=>canChat(G.F[id])))||!!(G.newLook&&Object.keys(G.newLook).some(id=>G.F[id])),home:G.casual?roster(G).some(f=>!f.injury&&!trLocked(f)):!G.campUsed,train:roster(G).some(f=>!f.injury&&!trLocked(f)),camp:typeof saMapNew==="function"&&saMapNew(G)};
@@ -809,7 +809,7 @@ function homeHTML(){const R=roster(G);
      return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join(" และ ")} อยากเข้าค่าย</b><small>แตะเพื่อดูสัญญา</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="ภาพรวมค่ายมวยศิริชัย · แตะเพื่อเปิดเมนูค่าย"></canvas><button class="campcam" data-act="showcase" aria-label="การ์ดอวดค่าย">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 การ์ดอวดค่าย</button><button class="btn sm" data-act="merchopen">📦 คลังสินค้า</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 ห้องถ้วยรางวัล</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 ตกแต่งค่าย</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="เดินทางไปชกศึกชิงเจ้าสี่ภาค"><span class="triptag">เดินทาง</span></button>`:""}
     </div>
     <div class="hlvrow">${homeLvHTML(lv)}${homeRepHTML()}${ytChipHTML()}</div>${homeWeekHTML()}${rinNoteHTML()}${petsRowHTML()}</section>
-   <div class="side">${flBanHTML()}${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
+   <div class="side">${ofHTML()}${flBanHTML()}${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
 /* v1.91.470 (Man, 15 Dec: "make it clean — which button do I press, the journey must be better"): the home page leads with one card — this week's goal in plain words, then the three weekly jobs in order, the next one lit; the camp level sits under it as a growth bar (old → modern camp) */
 /* v1.91.517 (Man): the goal box is gone from Home (the Fights tab leads with it); the camp activity takes the whole row */
 function homeWeekHTML(){const campOk=!!G.campUsed;
@@ -953,6 +953,7 @@ function adviceHTML(id){const f=G.F[id],A=trainAdvice(f);const same=f.plan.prese
 const autoOn=f=>!!(f&&f.autoTr&&gameWeek(G)<=f.autoTr);
 const autoLeft=f=>autoOn(f)?f.autoTr-gameWeek(G)+1:0;
 /* v1.91.526: how many of our fighters fight this week — the End Week button then reads "ขึ้นชก" */
+const EW_OK=`<svg class="ewglove" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#6e4a0c" d="M1 0h8v1h1v8H9v1H1V9H0V1h1z"/><path fill="#f5c34f" d="M1 1h8v8H1z"/><path fill="#ffe9a6" d="M1 1h8v1H1z"/><path fill="#5a3a08" d="M7 3h1v2H7v1H6v1H5v1H4V7H3V6H2V5h1v1h1v1h1V6h1V5h1z"/></svg>`;
 const EW_GLOVE=`<svg class="ewglove" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#7a0f18" d="M2 1h5v1h1v1h1v4H8v1H7v1H2V8H1V2h1z"/><path fill="#e23b3b" d="M2 2h5v1h1v4H7v1H2V7H1V3h1z"/><path fill="#ff8a7a" d="M3 2h2v1H3z"/><path fill="#f2ede4" d="M2 8h5v1H2z"/></svg>`;
 const fightsNow=()=>{try{return (G.bookings||[]).filter(b=>b&&b.week===G.week&&G.F[b.a]&&G.F[b.a].camp==="player").length;}catch(e){return 0;}};
 const trLocked=f=>f?(f.lockWeek===gameWeek(G)||autoOn(f)||isAway(G,f.id)||flLock(f)):false; /* v1.91.560: flLock = Kru Daeng sets her week (flow.js) */
@@ -2851,11 +2852,11 @@ function cashJuice(){if(typeof document==="undefined"||!G)return;const el=docume
   if(el&&prev!=null&&G.cash<prev&&!UI.fight&&typeof cashSpent==="function"){cashSpent(el,prev);return;}
   if(!el||prev==null||G.cash<=prev||UI.fight)return;const gain=G.cash-prev;if(gain<50)return;
   const reduce=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const r=el.getBoundingClientRect(),n=Math.max(4,Math.min(12,Math.round(Math.log10(gain)*3))),T=reduce?0:900;
+  const O=UI.cashFrom;UI.cashFrom=null;const r=el.getBoundingClientRect(),n=O?O.n:Math.max(4,Math.min(12,Math.round(Math.log10(gain)*3))),T=reduce?0:900; /* v1.91.561: a tapped reward says where its coins come from */
   if(!reduce)for(let i=0;i<n;i++){const c=document.createElement("i");c.className="flycoin";document.body.appendChild(c);
-    const sx=innerWidth*(.42+Math.random()*.16),sy=innerHeight*(.5+Math.random()*.1),px=sx+(Math.random()-.5)*160,py=sy-60-Math.random()*90;
+    const sx=O?O.x+(Math.random()-.5)*150:innerWidth*(.42+Math.random()*.16),sy=O?O.y:innerHeight*(.5+Math.random()*.1),px=sx+(Math.random()-.5)*160,py=sy-60-Math.random()*90;
     const tx=r.left+r.width*.6,ty=r.top+r.height*.5,d=i*55;
-    const a=c.animate([{transform:`translate(${sx}px,${sy}px) scale(.4)`,opacity:0},{transform:`translate(${px}px,${py}px) scale(1.1)`,opacity:1,offset:.35},{transform:`translate(${tx}px,${ty}px) scale(.55)`,opacity:1}],{duration:760,delay:d,easing:"cubic-bezier(.5,0,.75,.2)",fill:"forwards"});
+    const a=c.animate([{transform:`translate(${sx}px,${sy}px) scale(.4)`,opacity:0},{transform:`translate(${px}px,${py}px) scale(1.1)`,opacity:1,offset:.35},{transform:`translate(${tx}px,${ty}px) scale(.55)`,opacity:1}],{duration:760,delay:d,easing:"cubic-bezier(.5,0,.75,.2)",fill:"both"});
     a.onfinish=()=>{c.remove();AU.coin&&AU.coin(i);const b=document.querySelector(".cashbtn");if(b){b.classList.remove("cbump");void b.offsetWidth;b.classList.add("cbump");}};}
   const t0=performance.now()+(reduce?0:420),dur=reduce?1:T;el.textContent=fmt(prev);
   const tok=UI.cashTok=(UI.cashTok||0)+1;const step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/dur));const e2=document.querySelector(".cashbtn b.num");if(!e2||UI.cashTok!==tok)return;const v=Math.round(prev+gain*(1-Math.pow(1-k,3)));
@@ -3078,11 +3079,11 @@ function fightInsight(F,U){const A=F.A,B=F.B,win=F.result.win==="A",W={punch:"�
   if(!win&&B.f.a&&A.f.a&&ovr(B.f.a)>ovr(A.f.a)+3)out.push(["−","คู่ชกค่าพลังสูงกว่าพอสมควร ฝึกเพิ่มอีกนิดก่อนเจอระดับนี้"]);
   const pick=win?out.filter(x=>x[0]==="+").concat(out.filter(x=>x[0]==="−")):out.filter(x=>x[0]==="−").concat(out.filter(x=>x[0]==="+"));
   return pick.slice(0,2).map(([k,t])=>`<li class="${k==="+"?"pos":"neg"}">${k==="+"?"▲":"▼"} ${t}</li>`).join("");}
-function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",draw=r.win==="D";const me=G.F[U.b.a];
+function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",draw=r.win==="D";const me=G.F[U.b.a];if(r.win==="B")return lossCard(F,U); /* v1.91.561: a loss is one card, one cause (flow2.js) */
   const acc=s=>s.thrown?Math.round(s.landed/s.thrown*100)+"%":"—";
   return `<div class="result px"><div class="big ${win?"win wdrop":draw?"":"lose"}">${win?"ชนะ!":draw?"เสมอ":"แพ้"}</div>
    <div>${esc(win||draw?r.type:String(r.type).replace(/^ชนะ/,"แพ้").replace("\u52dd\u3061","\u8ca0\u3051").replace("Decision win","Decision loss"))}${r.score?` · ${r.score}`:""} · ยก ${r.round}</div>${U.res?`<div class="meta">${U.res.pay||!TIER[U.b.tier].off?`ค่าตัวเข้าค่าย <b class="num" data-count="${U.res.pay||0}">${fmt(U.res.pay)}</b>`:"ไม่นับสถิติ · ค่าตอบแทน (ถ้ามี) ส่งมาทางตู้จดหมาย"} · EXP เพิ่มขึ้น</div>`:""}
-   ${r.win==="B"?flLossHTML(F):`<ul class="insight">${fightInsight(F,U)}</ul>`}
+   <ul class="insight">${fightInsight(F,U)}</ul>
    <div class="rs3">${[["เข้าเป้า",`${F.A.landed}/${F.A.thrown}`,`${F.B.landed}/${F.B.thrown}`],["ความแม่น",acc(F.A),acc(F.B)],["ถูกนับ",F.A.kd,F.B.kd]].map(([t,a,b])=>`<div><small>${t}</small><span><b class="num ptA">${a}</b><i>:</i><b class="num ptB">${b}</b></span></div>`).join("")}</div>
    ${coachOn()?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${coachNote(F,me)}</span></div>`:""}
    ${G.F.rin.camp==="player"&&me.id!=="rin"?`<div class="ctip rnt"><img src="${faceSrc("rin","happy")}" alt=""><span><b>ริน:</b> ${rinNote(F)}</span></div>`:""}
@@ -3106,15 +3107,15 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
   const grp=f=>ATTR_GROUPS.map(([n,ks])=>[n,r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length)]),gm=grp(me),go=grp(op);
   const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>b[3]-a[3])[0];
   if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0)
-    W.push([3,`สไตล์แพ้ทาง: สาย${FSTYLE[A.fst]}ของเราแพ้สาย${FSTYLE[B.fst]}ของเขา`,"",`ลองบิลด์สาย${fstLoses(B.fst).replace(" และ "," หรือ ")}เพื่อแก้ทาง`,`สไตล์แพ้ทาง: ${FSTYLE[A.fst]}แพ้${FSTYLE[B.fst]}`]);
-  if(A.kd>=1){const k=low(["dur","guard"]);W.push([2.6,`ถูกต่อยล้ม ${A.kd} ครั้ง เพราะ${ATTR_LABEL[k]} ${v(k)} ยังรับไม่ไหว${bwn?` · คู่ชกเป็นสาย${bwn}`:""}`,"",`ฝึก${ATTR_LABEL[k]}เพิ่ม${bwn?` และสั่งป้องกัน${bwn}`:""}`,`ถูกต่อยล้ม ${A.kd} ครั้ง · ${ATTR_LABEL[k]}ไม่พอ`]);}
-  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([2,`โดนอาวุธเข้าเยอะ (${B.landed} ต่อ ${A.landed}) เพราะ${ATTR_LABEL[k]} ${v(k)} ยังกันไม่อยู่`,"",`ฝึก${ATTR_LABEL[k]}เพิ่ม และสั่งรักษาระยะ`,`โดนอาวุธเข้าเยอะ · ${ATTR_LABEL[k]}ไม่พอ`]);}
-  if(A.sta<30)W.push([2.2,`หมดแรงก่อนจบ (เหลือ ${Math.round(A.sta)}%) เพราะความอึด ${v("stamina")} ยังไม่พอ`,"","ฝึกความอึดเพิ่ม หรือสั่งเก็บแรงตอนนำ","หมดแรงก่อนจบ · ความอึดไม่พอ"]);
-  if(eb-ea>=.4){if(ahead)W.push([2.4,`${ahead[0]}สู้ไม่ได้: เขา ${ahead[1]} · เรา ${ahead[2]}`,"",`ฝึก${ahead[0]}เพิ่มก่อนเจอกันอีก`,`${ahead[0]}สู้เขาไม่ได้`]);
-    else if(lb>la)W.push([2.4,`เลเวลต่ำกว่า: เขา Lv.${lb} · เรา Lv.${la}`,"","เก็บเลเวลเพิ่ม หรือเลือกคู่ที่เลเวลใกล้กัน","เลเวลต่ำกว่าเขา"]);
-    else W.push([2.4,`เขาชกมาเยอะกว่า ประสบการณ์ +${vet} ทำให้ฝีมือรวมชนะเรา (${eb} ต่อ ${ea})`,"","เลือกคู่ที่ฝีมือรวมใกล้เรา (ดูก่อนรับไฟต์)","เขามีประสบการณ์ชกมากกว่า"]);}
-  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,`ไม่ได้ดูเทป เลยไม่รู้ว่าเขาถนัด${bwn||"อะไร"}`,"","ดูเทปก่อนชก แล้วซ้อมแก้ทาง","ไม่ได้ดูเทปคู่ชกก่อน"]);
-  if(!W.length)W.push([1,`แพ้กันนิดเดียว (${ga}–${gb}) ไม่มีจุดอ่อนชัด ๆ`,"","ชกกับเขาอีกได้ ดูเทปก่อนจะได้เปรียบ","แพ้กันนิดเดียว"]);
+    W.push([3,`สไตล์แพ้ทาง: สาย${FSTYLE[A.fst]}ของเราแพ้สาย${FSTYLE[B.fst]}ของเขา`,"",`ลองบิลด์สาย${fstLoses(B.fst).replace(" และ "," หรือ ")}เพื่อแก้ทาง`,`สไตล์แพ้ทาง: ${FSTYLE[A.fst]}แพ้${FSTYLE[B.fst]}`,{k:"style"}]);
+  if(A.kd>=1){const k=low(["dur","guard"]);W.push([2.6,`ถูกต่อยล้ม ${A.kd} ครั้ง เพราะ${ATTR_LABEL[k]} ${v(k)} ยังรับไม่ไหว${bwn?` · คู่ชกเป็นสาย${bwn}`:""}`,"",`ฝึก${ATTR_LABEL[k]}เพิ่ม${bwn?` และสั่งป้องกัน${bwn}`:""}`,`ถูกต่อยล้ม ${A.kd} ครั้ง · ${ATTR_LABEL[k]}ไม่พอ`,{k:"kd",h:`ถูกต่อยล้ม ${A.kd} ครั้ง · ${ATTR_LABEL[k]}ไม่พอ`,a:v(k),b:r1(op.a[k]||0)}]);}
+  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([2,`โดนอาวุธเข้าเยอะ (${B.landed} ต่อ ${A.landed}) เพราะ${ATTR_LABEL[k]} ${v(k)} ยังกันไม่อยู่`,"",`ฝึก${ATTR_LABEL[k]}เพิ่ม และสั่งรักษาระยะ`,`โดนอาวุธเข้าเยอะ · ${ATTR_LABEL[k]}ไม่พอ`,{k:"hit",h:"เขาเข้าเป้ามากกว่าเรา",a:A.landed,b:B.landed}]);}
+  if(A.sta<30)W.push([2.2,`หมดแรงก่อนจบ (เหลือ ${Math.round(A.sta)}%) เพราะความอึด ${v("stamina")} ยังไม่พอ`,"","ฝึกความอึดเพิ่ม หรือสั่งเก็บแรงตอนนำ","หมดแรงก่อนจบ · ความอึดไม่พอ",{k:"sta",h:"หมดแรงก่อนจบไฟต์",a:Math.round(A.sta),b:Math.round(B.sta),u:"%"}]);
+  if(eb-ea>=.4){if(ahead)W.push([2.4,`${ahead[0]}สู้ไม่ได้: เขา ${ahead[1]} · เรา ${ahead[2]}`,"",`ฝึก${ahead[0]}เพิ่มก่อนเจอกันอีก`,`${ahead[0]}สู้เขาไม่ได้`,{k:"stat",h:`${ahead[0]}สู้เขาไม่ได้`,a:ahead[2],b:ahead[1]}]);
+    else if(lb>la)W.push([2.4,`เลเวลต่ำกว่า: เขา Lv.${lb} · เรา Lv.${la}`,"","เก็บเลเวลเพิ่ม หรือเลือกคู่ที่เลเวลใกล้กัน","เลเวลต่ำกว่าเขา",{k:"lvl",h:"เลเวลต่ำกว่าเขา",a:la,b:lb}]);
+    else W.push([2.4,`เขาชกมาเยอะกว่า ประสบการณ์ +${vet} ทำให้ฝีมือรวมชนะเรา (${eb} ต่อ ${ea})`,"","เลือกคู่ที่ฝีมือรวมใกล้เรา (ดูก่อนรับไฟต์)","เขามีประสบการณ์ชกมากกว่า",{k:"vet",h:"ฝีมือรวมเขาสูงกว่า",a:ea,b:eb}]);}
+  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,`ไม่ได้ดูเทป เลยไม่รู้ว่าเขาถนัด${bwn||"อะไร"}`,"","ดูเทปก่อนชก แล้วซ้อมแก้ทาง","ไม่ได้ดูเทปคู่ชกก่อน",{k:"tape"}]);
+  if(!W.length)W.push([1,`แพ้กันนิดเดียว (${ga}–${gb}) ไม่มีจุดอ่อนชัด ๆ`,"","ชกกับเขาอีกได้ ดูเทปก่อนจะได้เปรียบ","แพ้กันนิดเดียว",{k:"close",h:"แพ้กันนิดเดียว",a:ga,b:gb}]);
   return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
 /* the result screen is a summary: one line per reason, nothing under it (Man: "details belong in the review, don't stuff the summary") */
 function whyHTML(L,short){return L&&L.length?`<div class="lwhy px${short?" short":""}"><b class="lwh">ทำไมถึงแพ้</b>${L.map(([t,d,fx,sh],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(short?(sh||t):t)}</b>${!short&&d?`<small>${esc(d)}</small>`:""}${!short&&fx?`<small class="lfx">คราวหน้า: ${esc(fx)}</small>`:""}</span></div>`).join("")}</div>`:"";}
@@ -3630,7 +3631,7 @@ const ACT={
   tpickok:d=>{UI.modal=null;ACT.tlock(d);},
   tlock:d=>{const f=G.F[d.id];if(!f)return;f.lockWeek=gameWeek(G);f.drillBonus=0;AU.sfx("plan");save();
     // v1.19.1: a short drill scene — tap to make her strike, then see how the session went
-    const pr=f.plan.preset,drill=!f.injury&&pr!=="rest"&&pr!=="prep";
+    const pr=f.plan.preset,drill=!!G.casual&&!f.injury&&pr!=="rest"&&pr!=="prep"; /* v1.91.561 (Man): in the story the gauge is gone, luck decides at the week's end (flow2.js); Quick Mode keeps it */
     /* v1.91.352: she answers when you set her programme yourself (Kru's confirm-all stays silent) */
     const S=UI.trSay={id:f.id,t:trSayPick(f),card:!drill};if(!drill)setTimeout(()=>{if(UI.trSay===S){UI.trSay=null;render();}},3500);
     if(drill){UI.drill={id:f.id,taps:0,need:drillInt(f).need,res:[],hitT:0};UI.modal={type:"drill",id:f.id};}else UI.modal=null;render();},

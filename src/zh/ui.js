@@ -640,7 +640,7 @@ function rinBrief(){const r=G.F.rin;if(!r||r.camp!=="player"||G.week%3!==0)retur
 const TODO_STEP={"有些选手还没确定训练内容":"安排训练","还没选拳馆活动":"选拳馆活动","还没有比赛":"接比赛"};
 function endBtnHTML(){const T=weekTodo(),n=fightsNow(),qq=typeof qqDue==="function"&&qqDue(G);
   if(G.casual)return `<button class="btn primary endweek ${T.length?"":"ready"}${n?" ew-fight":""}" data-act="endweek"${T.length?` title="剩余：${esc(todoShort())}"`:""}>${qq?"去选拔赛 ▸":n?`${EW_GLOVE}登台比赛${n>1?` (${n} 场）`:""} ▸${T.length?` <small>（剩余：${todoBtn()})</small>`:""}`:T.length?`结束本周 ▸ <small>（剩余：${todoBtn()})</small>`:"准备好了 · 结束本周 ▸"}</button>`;
-  if(!T.length)return `<button class="btn primary endweek ready${n?" ew-fight":""}" data-act="endweek">${n?`${EW_GLOVE}准备好了！上场${n>1?` (${n} 场）`:""} ▸`:"准备好了！结束本周 ▸"}</button>`;
+  if(!T.length)return `<button class="btn primary endweek ready ew2${n?" ew-fight":""}" data-act="endweek">${n?EW_GLOVE:EW_OK}<span><b>${n?"登台比赛":"结束本周"}</b>${n?`<small>今晚 ${n} 场</small>`:"<small>全部完成</small>"}</span><i aria-hidden="true">▸</i></button>`;
   const g=TODO_GO[T[0]];return `<button class="ewnext" data-act="ewgo" data-v="${g?g[0]:"train"}"><small>下一步</small><b>${TODO_STEP[T[0]]||T[0]}</b><i aria-hidden="true">▸</i></button><button class="btn endweek wait" data-act="endweek" title="还剩：${esc(todoShort())}">${n?"登台比赛":"结束本周"}</button>`;}
 function hubHTML(){
   const dots={fights:(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")),people:(typeof canChat==="function"&&CANON_IDS.some(id=>canChat(G.F[id])))||!!(G.newLook&&Object.keys(G.newLook).some(id=>G.F[id])),home:G.casual?roster(G).some(f=>!f.injury&&!trLocked(f)):!G.campUsed,train:roster(G).some(f=>!f.injury&&!trLocked(f)),camp:typeof saMapNew==="function"&&saMapNew(G)};
@@ -809,7 +809,7 @@ function homeHTML(){const R=roster(G);
      return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join("和")} 想加入拳馆</b><small>点击查看合约</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="诗里猜拳馆全景 · 点击打开拳馆菜单"></canvas><button class="campcam" data-act="showcase" aria-label="拳馆炫耀卡">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 拳馆炫耀卡</button><button class="btn sm" data-act="merchopen">📦 仓库</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 奖杯室</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 布置拳馆</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="出发参加四地区冠军赛"><span class="triptag">出发</span></button>`:""}
     </div>
     <div class="hlvrow">${homeLvHTML(lv)}${homeRepHTML()}${ytChipHTML()}</div>${homeWeekHTML()}${rinNoteHTML()}${petsRowHTML()}</section>
-   <div class="side">${flBanHTML()}${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
+   <div class="side">${ofHTML()}${flBanHTML()}${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
 /* v1.91.470 (Man, 15 Dec: "make it clean — which button do I press, the journey must be better"): the home page leads with one card — this week's goal in plain words, then the three weekly jobs in order, the next one lit; the camp level sits under it as a growth bar (old → modern camp) */
 /* v1.91.517 (Man): the goal box is gone from Home (the Fights tab leads with it); the camp activity takes the whole row */
 function homeWeekHTML(){const campOk=!!G.campUsed;
@@ -953,6 +953,7 @@ function adviceHTML(id){const f=G.F[id],A=trainAdvice(f);const same=f.plan.prese
 const autoOn=f=>!!(f&&f.autoTr&&gameWeek(G)<=f.autoTr);
 const autoLeft=f=>autoOn(f)?f.autoTr-gameWeek(G)+1:0;
 /* v1.91.526: how many of our fighters fight this week — the End Week button then reads "ขึ้นชก" */
+const EW_OK=`<svg class="ewglove" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#6e4a0c" d="M1 0h8v1h1v8H9v1H1V9H0V1h1z"/><path fill="#f5c34f" d="M1 1h8v8H1z"/><path fill="#ffe9a6" d="M1 1h8v1H1z"/><path fill="#5a3a08" d="M7 3h1v2H7v1H6v1H5v1H4V7H3V6H2V5h1v1h1v1h1V6h1V5h1z"/></svg>`;
 const EW_GLOVE=`<svg class="ewglove" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#7a0f18" d="M2 1h5v1h1v1h1v4H8v1H7v1H2V8H1V2h1z"/><path fill="#e23b3b" d="M2 2h5v1h1v4H7v1H2V7H1V3h1z"/><path fill="#ff8a7a" d="M3 2h2v1H3z"/><path fill="#f2ede4" d="M2 8h5v1H2z"/></svg>`;
 const fightsNow=()=>{try{return (G.bookings||[]).filter(b=>b&&b.week===G.week&&G.F[b.a]&&G.F[b.a].camp==="player").length;}catch(e){return 0;}};
 const trLocked=f=>f?(f.lockWeek===gameWeek(G)||autoOn(f)||isAway(G,f.id)||flLock(f)):false; /* v1.91.560: flLock = Kru Daeng sets her week (flow.js) */
@@ -2851,11 +2852,11 @@ function cashJuice(){if(typeof document==="undefined"||!G)return;const el=docume
   if(el&&prev!=null&&G.cash<prev&&!UI.fight&&typeof cashSpent==="function"){cashSpent(el,prev);return;}
   if(!el||prev==null||G.cash<=prev||UI.fight)return;const gain=G.cash-prev;if(gain<50)return;
   const reduce=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const r=el.getBoundingClientRect(),n=Math.max(4,Math.min(12,Math.round(Math.log10(gain)*3))),T=reduce?0:900;
+  const O=UI.cashFrom;UI.cashFrom=null;const r=el.getBoundingClientRect(),n=O?O.n:Math.max(4,Math.min(12,Math.round(Math.log10(gain)*3))),T=reduce?0:900; /* v1.91.561: a tapped reward says where its coins come from */
   if(!reduce)for(let i=0;i<n;i++){const c=document.createElement("i");c.className="flycoin";document.body.appendChild(c);
-    const sx=innerWidth*(.42+Math.random()*.16),sy=innerHeight*(.5+Math.random()*.1),px=sx+(Math.random()-.5)*160,py=sy-60-Math.random()*90;
+    const sx=O?O.x+(Math.random()-.5)*150:innerWidth*(.42+Math.random()*.16),sy=O?O.y:innerHeight*(.5+Math.random()*.1),px=sx+(Math.random()-.5)*160,py=sy-60-Math.random()*90;
     const tx=r.left+r.width*.6,ty=r.top+r.height*.5,d=i*55;
-    const a=c.animate([{transform:`translate(${sx}px,${sy}px) scale(.4)`,opacity:0},{transform:`translate(${px}px,${py}px) scale(1.1)`,opacity:1,offset:.35},{transform:`translate(${tx}px,${ty}px) scale(.55)`,opacity:1}],{duration:760,delay:d,easing:"cubic-bezier(.5,0,.75,.2)",fill:"forwards"});
+    const a=c.animate([{transform:`translate(${sx}px,${sy}px) scale(.4)`,opacity:0},{transform:`translate(${px}px,${py}px) scale(1.1)`,opacity:1,offset:.35},{transform:`translate(${tx}px,${ty}px) scale(.55)`,opacity:1}],{duration:760,delay:d,easing:"cubic-bezier(.5,0,.75,.2)",fill:"both"});
     a.onfinish=()=>{c.remove();AU.coin&&AU.coin(i);const b=document.querySelector(".cashbtn");if(b){b.classList.remove("cbump");void b.offsetWidth;b.classList.add("cbump");}};}
   const t0=performance.now()+(reduce?0:420),dur=reduce?1:T;el.textContent=fmt(prev);
   const tok=UI.cashTok=(UI.cashTok||0)+1;const step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/dur));const e2=document.querySelector(".cashbtn b.num");if(!e2||UI.cashTok!==tok)return;const v=Math.round(prev+gain*(1-Math.pow(1-k,3)));
@@ -3078,11 +3079,11 @@ function fightInsight(F,U){const A=F.A,B=F.B,win=F.result.win==="A",W={punch:"�
   if(!win&&B.f.a&&A.f.a&&ovr(B.f.a)>ovr(A.f.a)+3)out.push(["−","对手的能力高出不少，碰这个级别之前再多练练"]);
   const pick=win?out.filter(x=>x[0]==="+").concat(out.filter(x=>x[0]==="−")):out.filter(x=>x[0]==="−").concat(out.filter(x=>x[0]==="+"));
   return pick.slice(0,2).map(([k,t])=>`<li class="${k==="+"?"pos":"neg"}">${k==="+"?"▲":"▼"} ${t}</li>`).join("");}
-function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",draw=r.win==="D";const me=G.F[U.b.a];
+function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",draw=r.win==="D";const me=G.F[U.b.a];if(r.win==="B")return lossCard(F,U); /* v1.91.561: a loss is one card, one cause (flow2.js) */
   const acc=s=>s.thrown?Math.round(s.landed/s.thrown*100)+"%":"—";
   return `<div class="result px"><div class="big ${win?"win wdrop":draw?"":"lose"}">${win?"胜利！":draw?"平":"负"}</div>
    <div>${esc(win||draw?r.type:String(r.type).replace(/^ชนะ/,"负").replace("\u52dd\u3061","\u8ca0\u3051").replace("Decision win","Decision loss"))}${r.score?` · ${r.score}`:""} · 第${r.round}回合 </div>${U.res?`<div class="meta">${U.res.pay||!TIER[U.b.tier].off?`出场费进账 <b class="num" data-count="${U.res.pay||0}">${fmt(U.res.pay)}</b>`:"不计入战绩 · 报酬（若有）会寄到信箱"} · EXP增加</div>`:""}
-   ${r.win==="B"?flLossHTML(F):`<ul class="insight">${fightInsight(F,U)}</ul>`}
+   <ul class="insight">${fightInsight(F,U)}</ul>
    <div class="rs3">${[["命中",`${F.A.landed}/${F.A.thrown}`,`${F.B.landed}/${F.B.thrown}`],["命中率",acc(F.A),acc(F.B)],["击倒",F.A.kd,F.B.kd]].map(([t,a,b])=>`<div><small>${t}</small><span><b class="num ptA">${a}</b><i>:</i><b class="num ptB">${b}</b></span></div>`).join("")}</div>
    ${coachOn()?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${coachNote(F,me)}</span></div>`:""}
    ${G.F.rin.camp==="player"&&me.id!=="rin"?`<div class="ctip rnt"><img src="${faceSrc("rin","happy")}" alt=""><span><b>琳：</b> ${rinNote(F)}</span></div>`:""}
@@ -3106,15 +3107,15 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
   const grp=f=>ATTR_GROUPS.map(([n,ks])=>[n,r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length)]),gm=grp(me),go=grp(op);
   const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>b[3]-a[3])[0];
   if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0)
-    W.push([3,`风格被克：${FSTYLE[A.fst]}（我方）被克于${FSTYLE[B.fst]}（对方）`,"",`试试走这条路线来克制：${fstLoses(B.fst).replace("和","或")} `,`风格被克：${FSTYLE[A.fst]}负${FSTYLE[B.fst]}`]);
-  if(A.kd>=1){const k=low(["dur","guard"]);W.push([2.6,`被击倒 ${A.kd} 次，因为${ATTR_LABEL[k]} ${v(k)} 还扛不住${bwn?` · 对手风格是${bwn}`:""}`,"",`训练${ATTR_LABEL[k]}提升${bwn?`，并下令防守${bwn}`:""}`,`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`]);}
-  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([2,`挨了很多下（${B.landed} 对 ${A.landed}），因为${ATTR_LABEL[k]} ${v(k)} 还防不住`,"",`训练${ATTR_LABEL[k]}提升，并下令保持距离`,`挨了很多下 · ${ATTR_LABEL[k]}不够：`]);}
-  if(A.sta<30)W.push([2.2,`结束前就没力了（剩 ${Math.round(A.sta)}%），因为耐力 ${v("stamina")} 还不够`,"","多练耐力，或在领先时下令节省体力","体力撑不到最后 · 耐力不足"]);
-  if(eb-ea>=.4){if(ahead)W.push([2.4,`${ahead[0]}比不过：她 ${ahead[1]} · 我方 ${ahead[2]}`,"",`训练${ahead[0]}先提升再碰她`,`${ahead[0]}比不过她：`]);
-    else if(lb>la)W.push([2.4,`等级较低：她 Lv.${lb} · 我方 Lv.${la}`,"","先升级，或选等级相近的对手","等级比对手低"]);
-    else W.push([2.4,`她打过更多比赛，经验 +${vet}，让总实力超过我们（${eb} 对 ${ea})`,"","选总实力相近的对手（接之前先看）","对手比赛经验更多"]);}
-  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,`没看录像，不知道她擅长${bwn||"什么"}`,"","赛前看录像，做克制训练","没看过对手的录像"]);
-  if(!W.length)W.push([1,`只差一点点（${ga}–${gb}），没有明显的弱点`,"","还能再打，先看录像吧","真的只差一点点"]);
+    W.push([3,`风格被克：${FSTYLE[A.fst]}（我方）被克于${FSTYLE[B.fst]}（对方）`,"",`试试走这条路线来克制：${fstLoses(B.fst).replace("和","或")} `,`风格被克：${FSTYLE[A.fst]}负${FSTYLE[B.fst]}`,{k:"style"}]);
+  if(A.kd>=1){const k=low(["dur","guard"]);W.push([2.6,`被击倒 ${A.kd} 次，因为${ATTR_LABEL[k]} ${v(k)} 还扛不住${bwn?` · 对手风格是${bwn}`:""}`,"",`训练${ATTR_LABEL[k]}提升${bwn?`，并下令防守${bwn}`:""}`,`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,{k:"kd",h:`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,a:v(k),b:r1(op.a[k]||0)}]);}
+  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([2,`挨了很多下（${B.landed} 对 ${A.landed}），因为${ATTR_LABEL[k]} ${v(k)} 还防不住`,"",`训练${ATTR_LABEL[k]}提升，并下令保持距离`,`挨了很多下 · ${ATTR_LABEL[k]}不够：`,{k:"hit",h:"对手命中更多",a:A.landed,b:B.landed}]);}
+  if(A.sta<30)W.push([2.2,`结束前就没力了（剩 ${Math.round(A.sta)}%），因为耐力 ${v("stamina")} 还不够`,"","多练耐力，或在领先时下令节省体力","体力撑不到最后 · 耐力不足",{k:"sta",h:"比赛没结束就没力气了",a:Math.round(A.sta),b:Math.round(B.sta),u:"%"}]);
+  if(eb-ea>=.4){if(ahead)W.push([2.4,`${ahead[0]}比不过：她 ${ahead[1]} · 我方 ${ahead[2]}`,"",`训练${ahead[0]}先提升再碰她`,`${ahead[0]}比不过她：`,{k:"stat",h:`${ahead[0]}比不过她：`,a:ahead[2],b:ahead[1]}]);
+    else if(lb>la)W.push([2.4,`等级较低：她 Lv.${lb} · 我方 Lv.${la}`,"","先升级，或选等级相近的对手","等级比对手低",{k:"lvl",h:"等级比对手低",a:la,b:lb}]);
+    else W.push([2.4,`她打过更多比赛，经验 +${vet}，让总实力超过我们（${eb} 对 ${ea})`,"","选总实力相近的对手（接之前先看）","对手比赛经验更多",{k:"vet",h:"对手综合实力更高",a:ea,b:eb}]);}
+  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,`没看录像，不知道她擅长${bwn||"什么"}`,"","赛前看录像，做克制训练","没看过对手的录像",{k:"tape"}]);
+  if(!W.length)W.push([1,`只差一点点（${ga}–${gb}），没有明显的弱点`,"","还能再打，先看录像吧","真的只差一点点",{k:"close",h:"真的只差一点点",a:ga,b:gb}]);
   return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
 /* the result screen is a summary: one line per reason, nothing under it (Man: "details belong in the review, don't stuff the summary") */
 function whyHTML(L,short){return L&&L.length?`<div class="lwhy px${short?" short":""}"><b class="lwh">为什么输了</b>${L.map(([t,d,fx,sh],i)=>`<div class="lwr"><i>${i+1}</i><span><b>${esc(short?(sh||t):t)}</b>${!short&&d?`<small>${esc(d)}</small>`:""}${!short&&fx?`<small class="lfx">下次：${esc(fx)}</small>`:""}</span></div>`).join("")}</div>`:"";}
@@ -3630,7 +3631,7 @@ const ACT={
   tpickok:d=>{UI.modal=null;ACT.tlock(d);},
   tlock:d=>{const f=G.F[d.id];if(!f)return;f.lockWeek=gameWeek(G);f.drillBonus=0;AU.sfx("plan");save();
     // v1.19.1: a short drill scene — tap to make her strike, then see how the session went
-    const pr=f.plan.preset,drill=!f.injury&&pr!=="rest"&&pr!=="prep";
+    const pr=f.plan.preset,drill=!!G.casual&&!f.injury&&pr!=="rest"&&pr!=="prep"; /* v1.91.561 (Man): in the story the gauge is gone, luck decides at the week's end (flow2.js); Quick Mode keeps it */
     /* v1.91.352: she answers when you set her programme yourself (Kru's confirm-all stays silent) */
     const S=UI.trSay={id:f.id,t:trSayPick(f),card:!drill};if(!drill)setTimeout(()=>{if(UI.trSay===S){UI.trSay=null;render();}},3500);
     if(drill){UI.drill={id:f.id,taps:0,need:drillInt(f).need,res:[],hitT:0};UI.modal={type:"drill",id:f.id};}else UI.modal=null;render();},

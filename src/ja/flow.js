@@ -39,7 +39,7 @@ function flPickHTML(id){const f=G.F[id];if(!f)return "";let A=null;try{A=trainAd
   const w4=S?S.w4:autoOn(f);
   const low=!S?(A?`<p class="flwhy"><img src="${faceSrc("coach")}" alt=""><span>${coachNm()}のおすすめは<b>${nm(A.p)}</b>：${esc(flWhy(f,A))}</span></p>`:`<p class="flwhy"><span>今週の練習を選ぼう</span></p>`)
    :S.p==="rest"?`<div class="flint one"><button class="btn gold" data-act="flgo" data-id="${id}" data-v="normal">今週は休む</button></div>`
-   :`<p class="flq">${nm(S.p)} · 強度は？</p><div class="flint">${["light","normal","heavy"].map(i=>{const v=fatigueAfter(G,f,S.p,i);return `<button class="fli i-${i}${A&&A.p===S.p&&A.i===i?" rec":""}" data-act="flgo" data-id="${id}" data-v="${i}"><b>${INTENSITY[i].name}</b><small class="${v>55?"redt":v>30?"warnt":"greent"}">${fatWord(v)}</small></button>`;}).join("")}</div>
+   :`<p class="flq">${nm(S.p)} · 強度は？</p><p class="rlodds"><i>♥</i>やる気 ${Math.round(f.morale||0)}<span>絶好調の確率 ${Math.round(rlBurst(f)*100)}%</span></p><div class="flint">${["light","normal","heavy"].map(i=>{const v=fatigueAfter(G,f,S.p,i);return `<button class="fli i-${i}${A&&A.p===S.p&&A.i===i?" rec":""}" data-act="flgo" data-id="${id}" data-v="${i}"><b>${INTENSITY[i].name}</b><small class="${v>55?"redt":v>30?"warnt":"greent"}">${fatWord(v)}</small></button>`;}).join("")}</div>
      <button class="flw4" data-act="flw4" aria-pressed="${!!w4}">${FL_BOX(w4)}<span>4週間これを続ける</span></button>`;
   return `<h2>練習：${esc(f.name)}</h2><div class="flgrid" role="group" aria-label="練習メニュー">${FL_TILES().map(tile).join("")}</div><div class="fllow">${low}</div>`;}
 
@@ -78,7 +78,7 @@ XMODAL.flsty=m=>{const f=G.F[m.id],x=(styleLines(f)||[])[m.li];if(!f||!x)return 
 const flCan=f=>!!f&&f.camp==="player"&&f.sp>0&&skillList(f.id).some(k=>hasTree(f.id)?!skillBlock(f,k.id).length:((k.lv||1)<=f.lvl&&((f.skills||{})[k.id]||0)<3));
 const flPts=()=>flOk()?roster(G).filter(flCan):[];
 function flBanHTML(){const L=flPts();if(!L.length||flS(G).skOff===gameWeek(G))return "";
-  return `<div class="flban"><button class="flbanb" data-act="flskill" data-id="${L[0].id}"><b>${L.length>1?`${L.slice(0,3).map(f=>esc(f.name)).join(" ")}：スキルptあり`:`${esc(L[0].name)}スキルptが${L[0].sp}pt`}</b><span>タップで自動強化 ▸</span></button><button class="xbtn" data-act="flbanx" aria-label="閉じる">✕</button></div>`;}
+  return `<div class="flban"><button class="flbanb" data-act="flteam"><b>${L.length>1?`${L.slice(0,3).map(f=>esc(f.name)).join(" ")+(L.length>3?" +"+(L.length-3):"")}：スキルptあり`:`${esc(L[0].name)}スキルptが${L[0].sp}pt`}</b><span>タップで全員まとめて強化 ▸</span></button><button class="xbtn" data-act="flbanx" aria-label="閉じる">✕</button></div>`;}
 /* spend what is in hand along one line (then on moves that belong to no line); what she carries into the ring stays as the player set it */
 function flUp(g,f,li){if(li<0||!hasTree(f.id))return autoSkills(g,f);return flSpend(g,f,li,true,true);}
 XMODAL.flskill=m=>{const f=G.F[m.id];if(!f)return {body:"",foot:true};const L=f.camp==="player"?styleLines(f):null,cur=L?heroLine(f):-1,sel=m.li==null?cur:m.li,c=JSON.parse(JSON.stringify(f));flUp({...G,F:{...G.F,[f.id]:c}},c,sel);
@@ -86,7 +86,7 @@ XMODAL.flskill=m=>{const f=G.F[m.id];if(!f)return {body:"",foot:true};const L=f.
   return {foot:false,body:`<h2>スキル強化：${esc(f.name)}</h2><p class="flsp">残り<b class="goldt">${f.sp}</b>ポイント${L?" · どのスタイルに育てる？":""}</p>
    ${L?`<div class="flaim" role="group" aria-label="スタイル">${L.map(x=>{const s=x.i===cur?null:flStySim(f,x.i);return `<button class="flso${x.i===sel?" on":""}${s&&s.mode==="no"?" no":""}" data-act="flaim" data-id="${f.id}" data-v="${x.i}" aria-pressed="${x.i===sel}">${flBd(x.st)}<span>${esc(x.name)}</span><em>${!s?"いま":s.mode==="add"?"変更できる":s.mode==="reset"?(s.cost?fmt(s.cost):"無料"):"まだ持っていない"}</em></button>`;}).join("")}</div>`:""}
    ${got.length?`<ul class="flgot">${got.slice(0,4).map(([n,a,b])=>`<li><b>${esc(n)}</b><span>${a?`ランク${a} ▸ ${b}`:`新・ランク${b}`}</span></li>`).join("")}${got.length>4?`<li><b>ほか${got.length-4}つ</b></li>`:""}</ul>`:`<p class="meta">このスタイルにはまだ使えない。先に能力を鍛えよう</p>`}
-   <div class="mfoot"><button class="btn ghost" data-act="fighter" data-id="${f.id}" data-v="skill">自分で選ぶ</button><button class="btn primary big" data-act="flupgo" data-id="${f.id}" data-v="${sel}" ${got.length?"":"disabled"}>強化する</button></div>`};};
+   <div class="mfoot"><button class="btn ghost" data-act="fighter" data-id="${f.id}" data-v="skill">自分で選ぶ</button><button class="btn primary big" data-act="flupgo" data-id="${f.id}" data-v="${sel}" ${got.length?"":"disabled"}>このスタイルにする</button></div>`};};
 
 /* ---------- 4 the week sheet ---------- */
 /* nothing is dropped: letters, scenes and choices stay where they were, this only lines up the doors */
@@ -122,9 +122,6 @@ function flFinish(){const U=UI.fight;if(!flEndOk(U))return;const F=U.F;clearTime
   while(!F.over){applyCare(F,AUTO_CARE);F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);F.A.autoSkill=true;(U.rdI=U.rdI||[]).push([F.A.instr||"none",F.B.instr||"none"]);const lg=fightRound(F);U.shown.push({rd:`第${F.round}ラウンド`},...lg);}
   U.finish=1;fightEnd();}
 
-/* the next one with points, or done */
-function flNextPts(id){const L=flPts().filter(f=>f.id!==id);UI.modal=L.length?{type:"flskill",id:L[0].id}:null;render();}
-
 /* ---------- actions and hooks ---------- */
 Object.assign(ACT,{
  flauto:d=>{const S=flS(G);AU.sfx("plan");if(d.v==="sp"){ACT.spartoggle({});return;}S[d.v]=!S[d.v];FL_KEY={};
@@ -139,12 +136,11 @@ Object.assign(ACT,{
  flstyback:()=>{UI.modal=UI.modal&&UI.modal.back||null;render();},
  flstytrain:d=>{UI.modal=null;UI.tview="cards";ACT.tab({v:"train"});if(!handLocked(G.F[d.id])){UI.flSel=null;UI.modal={type:"tpick",id:d.id};render();}},
  flstygo:d=>{const f=G.F[d.id],li=+d.v;if(!f)return;const s=flStySim(f,li);if(s.mode==="no"||(s.mode==="reset"&&s.cost>G.cash))return;const m=UI.modal;
-   if(s.mode==="add")flSpend(G,f,li,false);else{flReset(G,f,li);G.cash-=s.cost;}AU.sfx("skillup");save();UI.modal=m&&m.back||null;if(UI.modal&&UI.modal.type==="flskill"&&!flCan(f)){const L=flPts();UI.modal=L.length?{type:"flskill",id:L[0].id}:null;}popToast(`${f.name} · ${FSTYLE[fightStyle(f)]}`,"ok");
+   if(s.mode==="add")flSpend(G,f,li,false);else{flReset(G,f,li);G.cash-=s.cost;}AU.sfx("skillup");save();UI.modal=m&&m.back||null;if(UI.modal&&UI.modal.type==="flskill"){if(UI.tuAim)delete UI.tuAim[f.id];UI.modal=flPts().length?{type:"flteam"}:null;}popToast(`${f.name} · ${FSTYLE[fightStyle(f)]}`,"ok");
    try{window.MTM_STATS&&MTM_STATS.track("style_change",{id:f.id,mode:s.mode,to:fightStyle(f)});}catch(e){}render();},
  flskill:d=>{UI.modal={type:"flskill",id:d.id};AU.sfx("ui");render();},
  flbanx:()=>{flS(G).skOff=gameWeek(G);save();render();},
  flaim:d=>{const f=G.F[d.id],li=+d.v,m=UI.modal;if(!f||!m)return;AU.sfx("ui");if(li!==heroLine(f)&&flStySim(f,li).mode!=="add"){UI.modal={type:"flsty",id:d.id,li,back:{type:"flskill",id:d.id}};render();return;}UI.modal={type:"flskill",id:d.id,li};render();},
- flupgo:d=>{const f=G.F[d.id];if(!f)return;const n=flUp(G,f,+d.v);if(!n)return;AU.sfx("skillup");save();popToast(`${f.name} · 強化 ${n} 回アップグレード`,"ok");try{window.MTM_STATS&&MTM_STATS.track("skill_auto",{id:f.id,n,style:fightStyle(f)});}catch(e){}flNextPts(d.id);},
  flnext:()=>{UI.flNext=1;ACT.closeModal();flWait();},
  flplan:()=>{for(const b of G.bookings||[]){const f=G.F[b.a];if(!f||f.camp!=="player"||b.planSet||b.week!==G.week)continue;let A=null;try{A=planAdvice(b);}catch(e){}if(A&&PLANS[A.pl]){b.plan=A.pl;b.tac={...(b.tac||{}),target:A.tg||"body"};b.planSet=true;}}AU.sfx("plan");save();render();},
  flact:d=>{UI.flNext=1;UI.modal=null;ACT.campact({v:d.v});flWait();},
@@ -169,8 +165,3 @@ const FL_SPK=on=>`<svg class="pxi flspk" viewBox="0 0 12 12" shape-rendering="cr
 function flMuteHTML(){return `<button class="iconbtn flmute" data-act="flmute" aria-pressed="${!!SETTINGS.mute}" aria-label="${SETTINGS.mute?"ミュート解除":"ミュート"}">${FL_SPK(!SETTINGS.mute)}</button>`;}
 ACT.flmute=()=>{SETTINGS.mute=!SETTINGS.mute;saveSettings();AU.setMuted(!!SETTINGS.mute);if(!SETTINGS.mute){AU.resume();AU.sfx("ui");}render();};
 if(SETTINGS.mute)AU.muted=true;
-
-/* ---------- why she lost, said straight (Man: "our style, power, loses to theirs, inside") ---------- */
-/* styles first and big when that is what happened, with the badges the player knows; the other reasons follow, one line each. Longer advice stays in the review */
-function flLossHTML(F){const L=lossWhy(F),A=F.A.fst,B=F.B.fst,sty=A&&B&&styleEdge(B,A)>0,rest=sty?L.filter(x=>x[3]!==`相性負け：${FSTYLE[A]}負け${FSTYLE[B]}`):L;
-  return `${sty?`<p class="flls"><span>こちらのスタイル</span><b class="stybadge st-${A}">${FSTYLE[A]}</b><span>相手に不利</span><b class="stybadge st-${B}">${FSTYLE[B]}</b></p>`:""}${rest.length?whyHTML(rest,true).replace("負けた理由",()=>sty?"ほかの理由":"負けた理由"):""}`;}
