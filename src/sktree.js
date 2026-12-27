@@ -155,15 +155,16 @@ const skNumsHTML=(s,r,next)=>skNums(s,r,next).map(([l,a,b,x])=>`<span>${l?`${l.t
 function skTale(s){if(s.passive)return "";const P=s.desc.split(" \u00b7 "),t=P[P.length-2];if(!t||/^Lv\.?\s?\d/.test(t)||(s.shared&&s.br==null)||(s.br==null&&s.row===5&&P.length<4))return "";return t;}
 const skRoot=(f,s)=>s.br==null?null:((SK_ROOTS[s.line<3?f.id:"build"]||SK_ROOTS[REQ_ALIAS[f.id]]||[])[s.line%3]||[])[s.br];
 
-/* the school's colour, a shade darker so white words on it stay easy to read */
-const skSchool=L=>{const S=SCHOOLS[(L.find(s=>s.school&&s.school!=="build")||{}).school]||{name:"",color:"#e23b4e"};return {name:S.name,color:/^#[0-9a-f]{6}$/i.test(S.color)?"#"+[1,3,5].map(i=>Math.round(parseInt(S.color.substr(i,2),16)*.86).toString(16).padStart(2,"0")).join(""):S.color};};
+/* the school's colour, darkened just enough for white words on it to stay easy to read (a yellow never gets there: it keeps its colour and takes dark words) */
+const skLum=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.substr(i,2),16)/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4;});return .2126*v[0]+.7152*v[1]+.0722*v[2];},skDim=(c,k)=>"#"+[1,3,5].map(i=>Math.round(parseInt(c.substr(i,2),16)*k).toString(16).padStart(2,"0")).join(""),skInk=c=>1.05/(skLum(c)+.05)<4.4?"#2a1b02":"#fff";
+const skSchool=L=>{const S=SCHOOLS[(L.find(s=>s.school&&s.school!=="build")||{}).school]||{name:"",color:"#e23b4e"};let c=S.color;if(/^#[0-9a-f]{6}$/i.test(c)){const k=[1,.94,.88,.82,.76,.7].find(k=>skInk(skDim(c,k))==="#fff");c=skDim(c,k||.95);}return {name:S.name,color:c};};
 /* ---------- the two families (Man: "if it is too tight show one at a time, the whole width, and give these two tabs icons") ----------
    two big tabs, the open one runs into its three branches and the tree under them */
 function skFamHTML(f,mine,L,M){const N=(SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["สาย 1","สาย 2","สาย 3"]).concat(SK_SHARED),sc=skSchool(L),up=li=>mine&&L.some(s=>s.line===li&&skState(f,s,mine).st==="can"),A={a:[0,1,2],b:[3,4,5]},pl='<em class="q-plus">+</em>',
   fam=(k,ic,n,t,c)=>`<button data-act="skfam" data-id="${f.id}" data-v="${k}" aria-pressed="${M.fam===k}" style="--qc:${c};--qi:${skInk(c)}"><i class="q-ic">${PIC(ic)}</i><span><b>${n}</b><small>${t}</small></span>${M.fam!==k&&A[k].some(up)?pl:""}</button>`;
   return `<div class="q-fam" style="--qc:${M.fam==="b"?SK_BC:sc.color}"><div class="q-f2" role="group" aria-label="เลือกสาย">${fam("a","v_gate","สายสำนัก",`วิชา${sc.name}`,sc.color)}${fam("b","v_glove","สายปั้น","ทุกคนฝึกได้",SK_BC)}</div>
    <div class="q-tabs" role="group" aria-label="${M.fam==="b"?"สายปั้น":"สายสำนัก"}">${A[M.fam].map(i=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${M[M.fam]===i}"><b>${skShort(N[i])}</b>${M[M.fam]!==i&&up(i)?pl:""}</button>`).join("")}</div></div>`;}
-const SK_BC="#e9d9b2",skInk=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.substr(i,2),16)/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4;});return .2126*v[0]+.7152*v[1]+.0722*v[2]>.2?"#2a1b02":"#fff";};
+const SK_BC="#e9d9b2";
 
 /* ---------- one tree ---------- */
 const QX=[50,20,80],QRH=94,QTL=30;

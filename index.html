@@ -5870,7 +5870,7 @@ html[lang=ja] .fchip .nm .stybadge{font-size:11px;padding:1px 5px}html[lang=ja] 
 button.sgline{width:100%;border:0;color:var(--fg);text-align:left;font:inherit;font-size:13px;min-height:44px;cursor:pointer}
 /* v1.91.531: management-side feedback (src/juice.js) */
 .payc,.payk{position:fixed;left:0;top:0;z-index:9998;pointer-events:none}.payc .pic{display:block;width:100%;height:auto}.payk{width:6px;height:6px}
-.paym{position:fixed;z-index:9999;pointer-events:none;white-space:nowrap;padding:2px 9px 3px;font:700 17px/1.25 var(--f-display);color:#fff;background:#c2263b;box-shadow:0 0 0 2px #120d1f,inset 0 -3px 0 rgba(20,4,12,.32);transform-origin:50% 0}.paym.t2{font-size:19px}.paym.t3{font-size:23px;padding:3px 11px 4px}.paym.t4{font-size:28px;padding:3px 13px 5px;background:#a81a4a}.paym.t5{font-size:34px;padding:4px 16px 6px;background:#8a1470;box-shadow:0 0 0 3px #ffd34a,0 0 0 6px #120d1f}
+.paym{position:fixed;z-index:9999;pointer-events:none;white-space:nowrap;font:700 21px/1.2 var(--f-display);color:#ff7d8a;-webkit-text-stroke:5px #1b1230;paint-order:stroke fill;transform-origin:50% 0}.paym.t2{font-size:23px}.paym.t3{font-size:27px;-webkit-text-stroke-width:6px;color:#ff6476}.paym.t4{font-size:33px;-webkit-text-stroke-width:7px;color:#ff4d7a}.paym.t5{font-size:40px;-webkit-text-stroke-width:8px;color:#ff63d0;filter:drop-shadow(0 0 0 #ffd34a) drop-shadow(0 3px 0 #ffd34a)}
 .cashbtn.cbroke{animation:cbroke .4s linear}.cashbtn.cbroke b.num{color:#ff5d6c!important}
 @keyframes cbroke{0%,100%{transform:none}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 .signfx{position:fixed;inset:0;z-index:125;pointer-events:none;display:grid;place-items:center;padding-bottom:12vh}
@@ -6636,6 +6636,9 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 .cdiff.gn li.up.hit{animation:gnhit .5s steps(10) both}@keyframes gnhit{0%{background:#fff;box-shadow:inset 0 0 0 2px #fff}40%{background:#2f7a4c;box-shadow:inset 0 0 0 3px #8ff0b0}100%{background:#17301f;box-shadow:inset 0 0 0 2px #2f7a4c}}.cdiff.gn.dn li.up{background:#17301f;box-shadow:inset 0 0 0 2px #2f7a4c}
 @media (prefers-reduced-motion:reduce){.abdk i,.cdiff.gn li.in,.cdiff.gn li.up.hit{animation:none!important}}
 @media (min-width:700px) and (max-height:560px){.campres{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:14px}.campres.skip:not(:has(.cfxwrap)){grid-template-columns:minmax(0,1fr)}}
+
+/* v1.91.561: the dithered sweep between pages (src/trans.js) */
+.trw{position:fixed;z-index:40;pointer-events:none;image-rendering:pixelated}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -35080,7 +35083,7 @@ const RL_G=/(?:^|;)\s*(--v|--lo|--hi|width)\s*:\s*(-?[\d.]+)%/g;
 function rlScan(root,key){const now=performance.now(),ctx=rlCtx(root),S=RL.sc[key]||(RL.sc[key]={}),U=UI.fight,live=key==="fight"&&U&&U.stage==="playing";let open=S.ctx!==ctx;if(open){S.ctx=ctx;S.n=new Map();S.at=now;}else if(now-S.at<420)open=true; /* drawn twice in a row: still the same opening */
   const hold=now<RL.quiet,seen=new Map(),keyOf=(b,m)=>{const i=m.get(b)||0;m.set(b,i+1);return b+"#"+i;},dly=e=>{const r=e.closest("[data-rd]");return r?+r.dataset.rd:0;},put=(k,v,p,e)=>{S.n.set(k,p&&p.v===v?p:{v,t:now,from:p?p.v:undefined,open:!p});return S.n.get(k);};
   /* numbers */
-  const w=document.createTreeWalker(root,4);let q,L=[];while((q=w.nextNode())){const s=q.nodeValue;if(s.length>34||!/\d/.test(s)||!RL_T.test(s))continue;const e=q.parentElement;if(!e||e.closest(rlSkip)||e.namespaceURI!=="http://www.w3.org/1999/xhtml")continue;L.push([q,s,e]);if(L.length>220)break;}
+  const w=document.createTreeWalker(root,4);let q,L=[];while((q=w.nextNode())){const s=q.nodeValue;if(s.length>34||!/\d/.test(s)||!RL_T.test(s))continue;if((s.match(/\p{L}/gu)||[]).length>14)continue;/* a sentence with a number in it is read, not spun */const e=q.parentElement;if(!e||e.closest(rlSkip)||e.namespaceURI!=="http://www.w3.org/1999/xhtml")continue;L.push([q,s,e]);if(L.length>220)break;}
   const N=[];for(const [q,s,e] of L){const k=keyOf("n"+e.className+rlLabel(e),seen),p=S.n.get(k);let r=p;if(!p){if(!open){S.n.set(k,{v:s,t:0});continue;}r={v:s,t:S.at};S.n.set(k,r);}else if(p.v!==s){r={v:s,t:now,from:p.v};S.n.set(k,r);}
     if(hold||!r.t||now-r.t>2200)continue;N.push([q,s,r,e]);}
   N.filter(x=>!rlHide(x[3])).slice(0,90).forEach(([q,s,r,e])=>rlSpin(q,s,r.from,now-r.t,r.from===undefined?dly(e):0,live));
@@ -35672,15 +35675,16 @@ const skNumsHTML=(s,r,next)=>skNums(s,r,next).map(([l,a,b,x])=>`<span>${l?`${l.t
 function skTale(s){if(s.passive)return "";const P=s.desc.split(" \u00b7 "),t=P[P.length-2];if(!t||/^Lv\.?\s?\d/.test(t)||(s.shared&&s.br==null)||(s.br==null&&s.row===5&&P.length<4))return "";return t;}
 const skRoot=(f,s)=>s.br==null?null:((SK_ROOTS[s.line<3?f.id:"build"]||SK_ROOTS[REQ_ALIAS[f.id]]||[])[s.line%3]||[])[s.br];
 
-/* the school's colour, a shade darker so white words on it stay easy to read */
-const skSchool=L=>{const S=SCHOOLS[(L.find(s=>s.school&&s.school!=="build")||{}).school]||{name:"",color:"#e23b4e"};return {name:S.name,color:/^#[0-9a-f]{6}$/i.test(S.color)?"#"+[1,3,5].map(i=>Math.round(parseInt(S.color.substr(i,2),16)*.86).toString(16).padStart(2,"0")).join(""):S.color};};
+/* the school's colour, darkened just enough for white words on it to stay easy to read (a yellow never gets there: it keeps its colour and takes dark words) */
+const skLum=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.substr(i,2),16)/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4;});return .2126*v[0]+.7152*v[1]+.0722*v[2];},skDim=(c,k)=>"#"+[1,3,5].map(i=>Math.round(parseInt(c.substr(i,2),16)*k).toString(16).padStart(2,"0")).join(""),skInk=c=>1.05/(skLum(c)+.05)<4.4?"#2a1b02":"#fff";
+const skSchool=L=>{const S=SCHOOLS[(L.find(s=>s.school&&s.school!=="build")||{}).school]||{name:"",color:"#e23b4e"};let c=S.color;if(/^#[0-9a-f]{6}$/i.test(c)){const k=[1,.94,.88,.82,.76,.7].find(k=>skInk(skDim(c,k))==="#fff");c=skDim(c,k||.95);}return {name:S.name,color:c};};
 /* ---------- the two families (Man: "if it is too tight show one at a time, the whole width, and give these two tabs icons") ----------
    two big tabs, the open one runs into its three branches and the tree under them */
 function skFamHTML(f,mine,L,M){const N=(SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["สาย 1","สาย 2","สาย 3"]).concat(SK_SHARED),sc=skSchool(L),up=li=>mine&&L.some(s=>s.line===li&&skState(f,s,mine).st==="can"),A={a:[0,1,2],b:[3,4,5]},pl='<em class="q-plus">+</em>',
   fam=(k,ic,n,t,c)=>`<button data-act="skfam" data-id="${f.id}" data-v="${k}" aria-pressed="${M.fam===k}" style="--qc:${c};--qi:${skInk(c)}"><i class="q-ic">${PIC(ic)}</i><span><b>${n}</b><small>${t}</small></span>${M.fam!==k&&A[k].some(up)?pl:""}</button>`;
   return `<div class="q-fam" style="--qc:${M.fam==="b"?SK_BC:sc.color}"><div class="q-f2" role="group" aria-label="เลือกสาย">${fam("a","v_gate","สายสำนัก",`วิชา${sc.name}`,sc.color)}${fam("b","v_glove","สายปั้น","ทุกคนฝึกได้",SK_BC)}</div>
    <div class="q-tabs" role="group" aria-label="${M.fam==="b"?"สายปั้น":"สายสำนัก"}">${A[M.fam].map(i=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${M[M.fam]===i}"><b>${skShort(N[i])}</b>${M[M.fam]!==i&&up(i)?pl:""}</button>`).join("")}</div></div>`;}
-const SK_BC="#e9d9b2",skInk=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.substr(i,2),16)/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4;});return .2126*v[0]+.7152*v[1]+.0722*v[2]>.2?"#2a1b02":"#fff";};
+const SK_BC="#e9d9b2";
 
 /* ---------- one tree ---------- */
 const QX=[50,20,80],QRH=94,QTL=30;
@@ -36462,11 +36466,44 @@ function gtkPick(id,ks){const A=GTK[id],U=(G.gtk=G.gtk||{})[id]=(G.gtk[id]||[]);
     S=[...(op?[add(op)]:[]),s0,...(af?[add(af)]:[]),...S.slice(1)];}catch(e){console.warn(e);}return p.call(this,S,done,o);};
   try{return _g.apply(this,arguments);}finally{playScene=p;}};}
 
+/* v1.91.561 (Man, 27 Dec: "add transitions, pretty and fun"): moving between pages.
+   Everything is under a quarter of a second, runs on top of a page that is already live (a tap never waits for it), moves in hard steps like the rest of the pixel art, and is off for people who ask for less motion.
+   · bottom menu: a dithered sweep in the direction you went, the new page slides in behind it
+   · tabs inside a page: only what is under the tabs slides
+   · another fighter: her picture and page come in from the side she stands on
+   · a branch of the skill tree: the moves pop up row by row
+   · one window replacing another, and coming back from the ring */
+const TR_B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function trWipe(r,dx,dy,col,ms){if(JUICE_RM()||document.hidden||!r||r.width<40||r.height<40)return;const S=10,w=Math.ceil(r.width/S),h=Math.ceil(r.height/S),c=document.createElement("canvas");c.width=w;c.height=h;c.className="trw";c.style.cssText=`left:${r.left}px;top:${r.top}px;width:${w*S}px;height:${h*S}px;clip-path:inset(0 ${w*S-r.width}px ${h*S-r.height}px 0)`;
+  const x=c.getContext("2d");x.fillStyle=col||"#171128";x.fillRect(0,0,w,h);document.body.appendChild(c);const t0=performance.now(),T=ms||220;
+  const step=now=>{const p=Math.min(1,(now-t0)/T);if(p>=1){c.remove();return;}x.clearRect(0,0,w,h);const e=p*1.5;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const a=dx?(dx>0?w-1-i:i)/w:dy?(dy>0?h-1-j:j)/h:Math.hypot(i/w-.5,j/h-.5)*1.3;if(e-a*.95<(TR_B[(j&3)*4+(i&3)]+.5)/16*.5)x.fillRect(i,j,1,1);}requestAnimationFrame(step);};requestAnimationFrame(step);setTimeout(()=>c.remove(),T+400);}
+const trSlide=(L,dx,ms,dy)=>{if(JUICE_RM())return;for(const e of L)if(e&&e.getClientRects&&e.getClientRects().length)mcAnim(e,[{transform:`translate(${dx}px,${dy||0}px)`,opacity:.25},{transform:"none",opacity:1}],{duration:ms||170,easing:"steps(6)"});};
+/* which way: the order of the buttons decides */
+const trWay=(sel,a,b)=>{const L=[...document.querySelectorAll(sel)].map(e=>e.dataset.v||e.dataset.id);const i=L.indexOf(String(a)),j=L.indexOf(String(b));return i<0||j<0||j>=i?1:-1;};
+{let P=null;const now=()=>{const M=UI.modal;return {g:G,tab:UI.tab,fs:UI.fsub,cs:UI.csub,m:M?M.type:"",id:M&&M.type==="fighter"?M.id:"",pt:UI.ptab||"over",f:!!UI.fight,s:!!UI.scene,mo:!!UI.montage};};
+ const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(typeof G==="undefined"||!G){P=null;return r;}const a=P,b=P=now();if(!a||a.g!==b.g||JUICE_RM())return r;
+   if(a.f&&!b.f&&!b.s){trWipe({left:0,top:0,width:innerWidth,height:innerHeight},0,0,"#0f0a1e",260);return r;}
+   if(b.f||b.s||b.mo||UI.spot!=null&&UI.spot!==undefined&&a.tab===b.tab&&a.m===b.m)return r;
+   const main=document.querySelector("main.pxscroll");
+   if(!b.m){if(a.tab!==b.tab&&main&&!a.m){const w=trWay("nav.tabs [data-act=\"tab\"]",a.tab,b.tab);trSlide([...main.children],18*w,190);trWipe(main.getBoundingClientRect(),w,0,"#171128",210);}
+     else if(main&&(a.fs!==b.fs&&b.tab==="fights"||a.cs!==b.cs&&b.tab==="camp")){const w=b.tab==="fights"?trWay('[data-act="fsub"]',a.fs||"offers",b.fs):1,bars=[...main.querySelectorAll(".subtabs,.csubchips")],last=bars[bars.length-1],K=[...main.children],i=last?K.findIndex(e=>e===last||e.contains(last)):-1;if(i>=0)trSlide(K.slice(i+1),16*w,170);}
+     return r;}
+   if(a.m&&a.m!==b.m){const m=document.querySelector(".overlay .modal");if(m&&!m.classList.contains("m-pop")&&!/^(gift|draw|pack|cardopen|album)/.test(b.m))mcAnim(m,[{transform:"translateX(14px)",opacity:.35},{transform:"none",opacity:1}],{duration:160,easing:"steps(6)"});return r;}
+   if(b.m==="fighter"&&a.m==="fighter"){const bd=document.querySelector(".fpm .fp-body");if(!bd)return r;
+     if(a.id!==b.id){const w=trWay(".fswitch button",a.id,b.id);trSlide(document.querySelectorAll(".fpm .fp-head>*"),22*w,190);trSlide([...bd.children],14*w,190);}
+     else if(a.pt!==b.pt)trSlide([...bd.children],16*trWay(".ptabs button",a.pt,b.pt),170);}
+  }catch(e){}return r;};}
+/* the skill tree: the moves of a branch come up row by row, and the lines draw themselves behind them */
+{const pop=()=>{if(JUICE_RM())return;const T=document.querySelector(".q-tr"),S=document.querySelector(".q-scr");if(!T||!S)return;const H=S.getBoundingClientRect().height||400;let k=0;[...T.querySelectorAll(".q-nd")].sort((a,b)=>a.offsetTop-b.offsetTop).forEach(e=>{if(e.offsetTop>H+40)return;mcAnim(e.querySelector(".q-o"),[{transform:"scale(.3)",opacity:0},{transform:"scale(1.12)",opacity:1,offset:.7},{transform:"none",opacity:1}],{duration:150,delay:Math.min(130,k++*26),easing:"steps(6)",fill:"backwards"});mcAnim(e.querySelector(".q-nn"),[{opacity:0},{opacity:1}],{duration:90,delay:60+k*26,easing:"steps(3)",fill:"backwards"});});
+   T.querySelectorAll(".q-w").forEach(e=>{if(e.offsetTop<H+40)mcAnim(e,[{opacity:0},{opacity:1}],{duration:120,delay:70,easing:"steps(3)",fill:"backwards"});});};
+ for(const k of ["skfam","skline"]){const o=ACT[k];if(o)ACT[k]=function(){const r=o.apply(this,arguments);pop();return r;};}
+ const p=ACT.ptab;ACT.ptab=function(d){const r=p.apply(this,arguments);if(d&&d.v==="skill")pop();return r;};}
+
 </script>
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="0fc0d85be4";
+var B="29d2a09512";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";

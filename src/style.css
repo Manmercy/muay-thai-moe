@@ -5864,7 +5864,7 @@ html[lang=ja] .fchip .nm .stybadge{font-size:11px;padding:1px 5px}html[lang=ja] 
 button.sgline{width:100%;border:0;color:var(--fg);text-align:left;font:inherit;font-size:13px;min-height:44px;cursor:pointer}
 /* v1.91.531: management-side feedback (src/juice.js) */
 .payc,.payk{position:fixed;left:0;top:0;z-index:9998;pointer-events:none}.payc .pic{display:block;width:100%;height:auto}.payk{width:6px;height:6px}
-.paym{position:fixed;z-index:9999;pointer-events:none;white-space:nowrap;padding:2px 9px 3px;font:700 17px/1.25 var(--f-display);color:#fff;background:#c2263b;box-shadow:0 0 0 2px #120d1f,inset 0 -3px 0 rgba(20,4,12,.32);transform-origin:50% 0}.paym.t2{font-size:19px}.paym.t3{font-size:23px;padding:3px 11px 4px}.paym.t4{font-size:28px;padding:3px 13px 5px;background:#a81a4a}.paym.t5{font-size:34px;padding:4px 16px 6px;background:#8a1470;box-shadow:0 0 0 3px #ffd34a,0 0 0 6px #120d1f}
+.paym{position:fixed;z-index:9999;pointer-events:none;white-space:nowrap;font:700 21px/1.2 var(--f-display);color:#ff7d8a;-webkit-text-stroke:5px #1b1230;paint-order:stroke fill;transform-origin:50% 0}.paym.t2{font-size:23px}.paym.t3{font-size:27px;-webkit-text-stroke-width:6px;color:#ff6476}.paym.t4{font-size:33px;-webkit-text-stroke-width:7px;color:#ff4d7a}.paym.t5{font-size:40px;-webkit-text-stroke-width:8px;color:#ff63d0;filter:drop-shadow(0 0 0 #ffd34a) drop-shadow(0 3px 0 #ffd34a)}
 .cashbtn.cbroke{animation:cbroke .4s linear}.cashbtn.cbroke b.num{color:#ff5d6c!important}
 @keyframes cbroke{0%,100%{transform:none}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 .signfx{position:fixed;inset:0;z-index:125;pointer-events:none;display:grid;place-items:center;padding-bottom:12vh}
@@ -6630,3 +6630,6 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 .cdiff.gn li.up.hit{animation:gnhit .5s steps(10) both}@keyframes gnhit{0%{background:#fff;box-shadow:inset 0 0 0 2px #fff}40%{background:#2f7a4c;box-shadow:inset 0 0 0 3px #8ff0b0}100%{background:#17301f;box-shadow:inset 0 0 0 2px #2f7a4c}}.cdiff.gn.dn li.up{background:#17301f;box-shadow:inset 0 0 0 2px #2f7a4c}
 @media (prefers-reduced-motion:reduce){.abdk i,.cdiff.gn li.in,.cdiff.gn li.up.hit{animation:none!important}}
 @media (min-width:700px) and (max-height:560px){.campres{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:14px}.campres.skip:not(:has(.cfxwrap)){grid-template-columns:minmax(0,1fr)}}
+
+/* v1.91.561: the dithered sweep between pages (src/trans.js) */
+.trw{position:fixed;z-index:40;pointer-events:none;image-rendering:pixelated}
