@@ -1945,10 +1945,20 @@ const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jp
  ["🗾","日本語 β","可以用日语玩了（设置 ▸ 语言）"],
  ["🛠️","玩起来更顺手","回合之间也看得到整个拳台 · 节日的信过期会自动消失 · 修正手机画面超出边界的问题"]],
  foot:"哪里不对劲，就从设置告诉我吧"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30],PATCH=PATCHES[PATCHES.length-1];
+/* v3.1 (Man 28 Dec: "sum up everything since the last popup in the game and get a new popup ready"): everything between v1.91.514 and v1.91.567 on one page. Short teasers only — players find the rest themselves; the regional chapter stays out while it is closed */
+const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,title:"能摸能玩的拳馆",lead:"这次请到处点点看，藏了好多东西哦",items:[
+ ["heart","长按试试姑娘们","在拳馆画面里，每个人反应都不一样"],
+ ["g_giftbox","礼物转盘","转一转，三选一。关系越好，越常出她喜欢的"],
+ ["v_glove","比赛更好看，也更看得懂","有AUTO按钮，音乐随对手变化，赛后告诉你输赢的原因"],
+ ["cam","可以拍照留念","比赛或小游戏结束后点相机，分享或保存"],
+ ["s_book","训练和技能更简单","全拳馆一次训练，点哪个招式就在哪里升级"],
+ ["moon","你的拳馆到 Lv.3 了吗？","深夜里，仔细听听看……"],
+ ["p_flag","日本語 · 中文","全游戏都能玩了，在设置里切换语言"]],
+ foot:"哪里不对劲，就从设置告诉我吧"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
-function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">更新 · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
+function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"更新"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"下一步 ▸":"去拳馆 ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">更新 · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
   <div class="wnlist">${P.items.map(([ic,t,b])=>`<details class="wnitem"><summary><span class="wnic">${ic}</span><b>${esc(t)}</b><i>▸</i></summary><p>${esc(b)}</p></details>`).join("")}</div><p class="meta wnhint">点标题看详情</p>
   <p class="meta center">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"下一步 ▸":"去拳馆 ▸"}</button></div>`;}
 function modalHTML(){const m=UI.modal;let body="",foot=true;

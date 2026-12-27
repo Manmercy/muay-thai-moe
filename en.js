@@ -11546,10 +11546,20 @@ const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jp
  ["🗾","日本語 β","The game can now be played in Japanese (Settings ▸ Language)"],
  ["🛠️","Smoother play","The ring stays fully visible in the corner break · festival letters leave the mailbox when the event ends · phone screens no longer overflow"]],
  foot:"Spot anything odd? Tell Rin from the settings page!"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30],PATCH=PATCHES[PATCHES.length-1];
+/* v3.1 (Man 28 Dec: "sum up everything since the last popup in the game and get a new popup ready"): everything between v1.91.514 and v1.91.567 on one page. Short teasers only — players find the rest themselves; the regional chapter stays out while it is closed */
+const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,title:"A gym you can touch",lead:"Try tapping everything. There is a lot hidden in there!",items:[
+ ["heart","Press and hold one of the girls","In the gym picture. Each one reacts differently"],
+ ["g_giftbox","The gift wheel","Spin, then pick 1 of 3. Closer girls, more favourites"],
+ ["v_glove","Bouts are easier to follow","AUTO button, new music, and why you won or lost"],
+ ["cam","Take a picture to keep","Tap the camera after a bout or a mini-game"],
+ ["s_book","Training and skills made easy","Train everyone at once. Tap a move to level it"],
+ ["moon","Is your gym Lv.3 yet?","Listen closely at midnight…"],
+ ["p_flag","日本語 · 中文","The whole game. Switch in Settings"]],
+ foot:"Spot anything odd? Tell Rin from the settings page!"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
-function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
+function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"Update"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"Next ▸":"Into camp ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
   <div class="wnlist">${P.items.map(([ic,t,b])=>`<details class="wnitem"><summary><span class="wnic">${ic}</span><b>${esc(t)}</b><i>▸</i></summary><p>${esc(b)}</p></details>`).join("")}</div><p class="meta wnhint">Tap a topic to read more</p>
   <p class="meta center">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"Next ▸":"Into camp ▸"}</button></div>`;}
 function modalHTML(){const m=UI.modal;let body="",foot=true;
@@ -30043,7 +30053,7 @@ const bnRow=(L,o={})=>[...L].slice(0,24).forEach((e,i)=>mcAnim(e,[{scale:o.s||".
    One small camera key on the result of a bout and of every mini-game. It takes the picture that is on the stage right now (or puts the winner on the song's own stage), prints it like a photo
    with the result, the date in the game, the camp's name and a QR to the game, and hands it to the phone's own share sheet — or saves it. Nothing leaves the phone unless the player shares it. */
 const SHP={W:1080,H:1350,url:null,blob:null};
-Object.assign(PIC_G,{cam:["","","","......kkkkk","..kkkkWWWWWkkkkk",".kddkkkkkkkkkddkk",".krrrrrrrrrrrrrrk",".krrrrrkkkkkrrrgk",".krrrrkbBBbbkrrrk",".kRRRkbBwBbbbkRRk",".krrrkBBBbbbnkrrk",".krrrkbbbbbnnkrrk",".krrrrkbbbnnkrrrk",".kddddrkkkkkddddk","..kkkkkkkkkkkkkk","","","","",""]});
+Object.assign(PIC_G,{moon:["","","......kkkkk",".....kwGGGk","....kwGgk","...kwGgk",".w.kGGgk......w","...kGggk",".. kGggk".replace(" ","."),"...kGggok",".w.kgGggok....k","....kgGggokkkkok",".....kgggggggok","......kkoooookk","........kkkkk","","","","",""],cam:["","","","......kkkkk","..kkkkWWWWWkkkkk",".kddkkkkkkkkkddkk",".krrrrrrrrrrrrrrk",".krrrrrkkkkkrrrgk",".krrrrkbBBbbkrrrk",".kRRRkbBwBbbbkRRk",".krrrkBBBbbbnkrrk",".krrrkbbbbbnnkrrk",".krrrrkbbbnnkrrrk",".kddddrkkkkkddddk","..kkkkkkkkkkkkkk","","","","",""]});
 const shpWhen=()=>G?`Week ${G.week} · year ${G.season||1}`:"",shpCamp=()=>`The gym of ${(G&&G.player&&G.player.name)||"Manager"}`;
 async function shpCard(o){try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}
   const W=SHP.W,H=SHP.H,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),B=(X,Y,w,h,q)=>{x.fillStyle=q;x.fillRect(Math.round(X),Math.round(Y),Math.round(w),Math.round(h));},box=(X,Y,w,h,f,l,u=8)=>{B(X+u,Y,w-2*u,h,l);B(X,Y+u,w,h-2*u,l);B(X+u,Y+u,w-2*u,h-2*u,f);};

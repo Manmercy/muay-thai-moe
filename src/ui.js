@@ -1945,10 +1945,20 @@ const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jp
  ["🗾","日本語 β","เล่นเป็นภาษาญี่ปุ่นได้แล้ว (ตั้งค่า ▸ ภาษา)"],
  ["🛠️","เล่นสบายขึ้น","พักยกเห็นเวทีเต็มเสมอ · จดหมายเทศกาลหายเองเมื่อหมดช่วง · แก้หน้าจอล้นบนมือถือ"]],
  foot:"เจออะไรแปลก ๆ บอกรินได้ที่หน้าตั้งค่านะคะ"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30],PATCH=PATCHES[PATCHES.length-1];
+/* v3.1 (Man 28 Dec: "sum up everything since the last popup in the game and get a new popup ready"): everything between v1.91.514 and v1.91.567 on one page. Short teasers only — players find the rest themselves; the regional chapter stays out while it is closed */
+const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,title:"ค่ายที่หยิบจับได้",lead:"รอบนี้ลองแตะทุกอย่างดูนะคะ มีอะไรซ่อนอยู่เยอะเลย",items:[
+ ["heart","ลองกดค้างที่สาว ๆ","ในภาพหน้าค่าย แต่ละคนไม่เหมือนกันเลยค่ะ"],
+ ["g_giftbox","วงล้อของขวัญ","หมุนแล้วเลือก 1 จาก 3 ยิ่งสนิท ของโปรดยิ่งออกบ่อย"],
+ ["v_glove","ไฟต์สนุกขึ้น ดูรู้เรื่องขึ้น","มีปุ่ม AUTO เพลงเปลี่ยนตามคู่ชก จบแล้วรู้ว่าแพ้ชนะเพราะอะไร"],
+ ["cam","ถ่ายรูปเก็บไว้ได้","จบไฟต์หรือมินิเกม แตะรูปกล้อง แล้วแชร์หรือเก็บไว้"],
+ ["s_book","ฝึกกับสกิลง่ายขึ้น","ฝึกทั้งค่ายในครั้งเดียว แตะท่าไหนก็อัปได้ตรงนั้น"],
+ ["moon","ค่ายโตถึง Lv.3 แล้วหรือยัง","กลางดึกลองเงี่ยหูฟังดูนะคะ…"],
+ ["p_mic","日本語 · 中文","เล่นได้ทั้งเกมแล้ว เปลี่ยนภาษาที่ตั้งค่า"]],
+ foot:"เจออะไรแปลก ๆ บอกรินได้ที่หน้าตั้งค่านะคะ"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
-function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
+function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"อัปเดต"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"ถัดไป ▸":"เข้าค่ายเลย ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
   <div class="wnlist">${P.items.map(([ic,t,b])=>`<details class="wnitem"><summary><span class="wnic">${ic}</span><b>${esc(t)}</b><i>▸</i></summary><p>${esc(b)}</p></details>`).join("")}</div><p class="meta wnhint">แตะหัวข้อเพื่ออ่านรายละเอียด</p>
   <p class="meta center">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"ถัดไป ▸":"เข้าค่ายเลย ▸"}</button></div>`;}
 function modalHTML(){const m=UI.modal;let body="",foot=true;
