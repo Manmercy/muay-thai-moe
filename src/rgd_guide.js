@@ -33,30 +33,27 @@ function rhStep(){if(typeof G==="undefined"||!G||!G.region||G.casual||!regionOn(
   const R=G.region,M=UI.modal,mt=M&&M.type;return rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhPlanner(R,mt)||rhRookie(M)||rhBranch(M,mt)||rhCoach(M);}
 /* the way to the travel map from wherever the player is: the button on the regional tab, or the signpost on the camp picture */
 function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,mode:"tap",sel:['.rg-path [data-act="rgtravel"]:not([disabled])'],t};
-  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripspot"],t};}
+  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripvan",".tripspot"],t};}
 function rhTravel(R,M,mt){if(!REGION.travelOk(G)||!gtDone("rg_how")||rhOff("rg")||gtDone("rg_go"))return null;
   if(rhBeen(R)){RH_KEYS.rg.forEach(gtMark);return null;}
-  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","ไปชิงเข็มขัดกัน แตะ<b>เดินทาง</b>"):null;
-  if(mt==="rgtravel"){gtMark("rg_sign");if(REGION.regPick(G))return rhNew("rg_first")?{k:"rg_first",mode:"area",sel:[".rgf-list"],t:"เลือก<b>ภาคแรก</b> จากแชมป์ที่อยากเจอ"}:null;gtMark("rg_first");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"เลือก<b>จังหวัด</b> ยิ่งไกล ยิ่งแพงและเหนื่อย"}:null;}
-  if(mt==="rgplan"){gtMark("rg_sign");gtMark("rg_prov");
-    if((UI.rgStep||1)===1)return rhNew("rg_who")?{k:"rg_who",mode:"info",sel:['.modal .rg-pick:has([data-act="rgparty"])'],t:"แตะหน้าเลือก<b>คนไปด้วย</b> คนที่เหลือซ้อมอยู่ค่าย"}:null;
-    if(rhNew("rg_fid"))return {k:"rg_fid",mode:"info",sel:[".modal .rg-pick"],t:"เลือก<b>คนขึ้นชก</b> 1 คน ค่าเดินทางดูด้านล่าง"};
-    return {k:"rg_go",mode:"info",sel:[".modal .mfoot"],t:document.querySelector('[data-act="rggonow"]')?"ออกเดินทางแล้ว<b>สัปดาห์นี้จบทันที</b> สั่งซ้อมให้ครบก่อนนะ":"จองไว้ก่อนได้ ถึงสัปดาห์นั้นกด<b>จบสัปดาห์</b> รถก็ออก"};}
+  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","ไปชิงเข็มขัดกัน แตะ<b>รถค่าย</b>"):null;
+  /* v1.91.566: the map and the party page speak for themselves (one question a screen, the button says what happens) — the guide only leads to the truck */
+  if(mt==="rgtravel"||mt==="rgplan"){RH_KEYS.rg.forEach(k=>{if(k!=="rg_go"||mt==="rgplan")gtMark(k);});return null;}
   return null;}
 /* four belts in: the first time a regional champion can be challenged */
 function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
   if(RG_ORDER.some(r=>{const c=R.champ[r]||{};return c.state==="series"||c.state==="won"||c.tries;})){RH_KEYS.rs.forEach(gtMark);return null;}
   if(!RG_ORDER.some(r=>(R.champ[r]||{}).state==="letter")||R.trip)return null;
   if(!M)return rhNew("rs_sign")?rhToMap("rs_sign","ครบ 4 เข็มขัด ไป<b>ชิงแชมป์ภาค</b>ได้แล้ว"):null;
-  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rg-finbtn.hot"],t:"แตะ<b>นัดชิงแชมป์</b>"}:null;}
+  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rm-pin.fin.hot"],t:"แตะ<b>แชมป์ภาค</b>ที่กระพริบ"}:null;}
   if(mt==="rgfin"){gtMark("rs_fin");return {k:"rs_open",mode:"tap",sel:['.modal [data-act="rgser"]'],t:"แตะ<b>เลือกนักมวย</b>"};}
   if(mt==="rgser")return {k:"rs_ser",mode:"info",sel:[".modal .rg-pick"],t:"ใช้<b>คนเดิมทั้ง 3 นัด</b> เปลี่ยนไม่ได้ เลือกคนที่พร้อมที่สุด"};
   return null;}
 /* on the travel map: a champion's own story waiting in a province, then the next region opening */
 function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
-  if(rhNew("re_due")&&document.querySelector(".rgt-pv .ep-due"))return {k:"re_due",mode:"info",sel:[".rgt-pv button:has(.ep-due)",".rgt-pv .ep-due"],t:"📜 คือ<b>เรื่องของแชมป์ภาค</b> ไปจังหวัดนี้ เรื่องจะเดินต่อ"};
+  if(rhNew("re_due")&&document.querySelector(".rm-pin.due")&&!UI.rgSel)return {k:"re_due",mode:"info",sel:[".rm-pin.due"],t:"ซองจดหมายคือ<b>เรื่องของแชมป์ภาค</b> ไปจังหวัดนี้ เรื่องจะเดินต่อ"};
   if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
-    return {k:"rn_next",mode:"info",sel:[`.rgt-reg:nth-child(${f===RG_ORDER[1]?1:2})`],t:"<b>อีก 3 ภาคเปิดแล้ว</b> ไปไหนต่อก็ได้ หรือเก็บภาคนี้ให้ครบก่อน"};}
+    return {k:"rn_next",mode:"info",sel:[`.rm-pin[data-r="${f===RG_ORDER[1]?RG_ORDER[0]:RG_ORDER[1]}"]`],t:"<b>อีก 3 ภาคเปิดแล้ว</b> ไปไหนต่อก็ได้ หรือเก็บภาคนี้ให้ครบก่อน"};}
   return null;}
 /* the way to a page inside the camp tab */
 function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);

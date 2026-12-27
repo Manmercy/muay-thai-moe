@@ -33,30 +33,27 @@ function rhStep(){if(typeof G==="undefined"||!G||!G.region||G.casual||!regionOn(
   const R=G.region,M=UI.modal,mt=M&&M.type;return rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhPlanner(R,mt)||rhRookie(M)||rhBranch(M,mt)||rhCoach(M);}
 /* the way to the travel map from wherever the player is: the button on the regional tab, or the signpost on the camp picture */
 function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,mode:"tap",sel:['.rg-path [data-act="rgtravel"]:not([disabled])'],t};
-  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripspot"],t};}
+  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripvan",".tripspot"],t};}
 function rhTravel(R,M,mt){if(!REGION.travelOk(G)||!gtDone("rg_how")||rhOff("rg")||gtDone("rg_go"))return null;
   if(rhBeen(R)){RH_KEYS.rg.forEach(gtMark);return null;}
-  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","ベルトを取りに行くぞ。<b>遠征</b>をタップ"):null;
-  if(mt==="rgtravel"){gtMark("rg_sign");if(REGION.regPick(G))return rhNew("rg_first")?{k:"rg_first",mode:"area",sel:[".rgf-list"],t:"会いたいチャンピオンで<b>最初の地方</b>を選ぼう"}:null;gtMark("rg_first");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"<b>県</b>を選べ。遠いほど金がかかって疲れる"}:null;}
-  if(mt==="rgplan"){gtMark("rg_sign");gtMark("rg_prov");
-    if((UI.rgStep||1)===1)return rhNew("rg_who")?{k:"rg_who",mode:"info",sel:['.modal .rg-pick:has([data-act="rgparty"])'],t:"顔をタップして<b>同行する選手</b>を選べ。残りはジムで練習だ"}:null;
-    if(rhNew("rg_fid"))return {k:"rg_fid",mode:"info",sel:[".modal .rg-pick"],t:"<b>試合に出る選手</b>を1人選べ。旅費は下にある"};
-    return {k:"rg_go",mode:"info",sel:[".modal .mfoot"],t:document.querySelector('[data-act="rggonow"]')?"出発すると<b>この週はすぐ終わる</b>。先に全員の練習を決めておけ":"先に予約できる。その週に<b>週を終える</b>を押せば出発だ"};}
+  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","ベルトを取りに行こう。<b>ジムの車</b>をタップ"):null;
+  /* v1.91.566: the map and the party page speak for themselves (one question a screen, the button says what happens) — the guide only leads to the truck */
+  if(mt==="rgtravel"||mt==="rgplan"){RH_KEYS.rg.forEach(k=>{if(k!=="rg_go"||mt==="rgplan")gtMark(k);});return null;}
   return null;}
 /* four belts in: the first time a regional champion can be challenged */
 function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
   if(RG_ORDER.some(r=>{const c=R.champ[r]||{};return c.state==="series"||c.state==="won"||c.tries;})){RH_KEYS.rs.forEach(gtMark);return null;}
   if(!RG_ORDER.some(r=>(R.champ[r]||{}).state==="letter")||R.trip)return null;
   if(!M)return rhNew("rs_sign")?rhToMap("rs_sign","ベルトが4本そろった。<b>地方王者に挑める</b>ぞ"):null;
-  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rg-finbtn.hot"],t:"<b>王座戦</b>をタップ"}:null;}
+  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rm-pin.fin.hot"],t:"光っている<b>地方王者</b>をタップ"}:null;}
   if(mt==="rgfin"){gtMark("rs_fin");return {k:"rs_open",mode:"tap",sel:['.modal [data-act="rgser"]'],t:"<b>王座戦の選手を選ぶ</b>をタップ"};}
   if(mt==="rgser")return {k:"rs_ser",mode:"info",sel:[".modal .rg-pick"],t:"<b>3戦とも同じ選手</b>だ。途中で替えられん。一番仕上がっている子を選べ"};
   return null;}
 /* on the travel map: a champion's own story waiting in a province, then the next region opening */
 function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
-  if(rhNew("re_due")&&document.querySelector(".rgt-pv .ep-due"))return {k:"re_due",mode:"info",sel:[".rgt-pv button:has(.ep-due)",".rgt-pv .ep-due"],t:"📜 は<b>地方王者の物語</b>だ。この県へ行けば続きが進む"};
+  if(rhNew("re_due")&&document.querySelector(".rm-pin.due")&&!UI.rgSel)return {k:"re_due",mode:"info",sel:[".rm-pin.due"],t:"手紙の印は<b>地方王者の物語</b>。その県へ行くと話が進む"};
   if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
-    return {k:"rn_next",mode:"info",sel:[`.rgt-reg:nth-child(${f===RG_ORDER[1]?1:2})`],t:"<b>残り3つの地方が開いた</b>。どこへ行ってもいいし、この地方を先に終わらせてもいい"};}
+    return {k:"rn_next",mode:"info",sel:[`.rm-pin[data-r="${f===RG_ORDER[1]?RG_ORDER[0]:RG_ORDER[1]}"]`],t:"<b>残り3つの地方が開いた</b>。どこへ行ってもいいし、この地方を先に終わらせてもいい"};}
   return null;}
 /* the way to a page inside the camp tab */
 function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);

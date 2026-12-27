@@ -212,7 +212,9 @@ const ROAD={st:null,
     return el;},
   /* real trip: charge:true takes the money; onArrive(plan) runs after the drive */
   open(destKey,opts={}){if(!ROAD_DEST[destKey])return;const riders=roadRiders(G).map(f=>f.id);
-    this.st={phase:"sheet",dest:destKey,car:roadCarKey(G),front:riders.find(id=>CANON_IDS.includes(id))||null,riders,opts,demo:false};this.el();this.draw();},
+    this.st={phase:"sheet",dest:destKey,car:roadCarKey(G),front:riders.find(id=>CANON_IDS.includes(id))||null,riders,opts,demo:false};this.el();
+    /* v1.91.566 (Man 28 Dec: "…choose who comes, then go"): the bill was settled on the party page, so a paid trip rolls at once — no second sheet. The seat by the driver goes round: whoever has sat there least */
+    if(opts.paid&&!opts.sponsor){const N=G.region?(G.region.frontN=G.region.frontN||{}):{},L=riders.filter(id=>ROAD_SHOTGUN[id]).sort((a,b)=>(N[a]||0)-(N[b]||0)||(G.F[b].bond||0)-(G.F[a].bond||0));if(L.length&&this.st.car!=="none"){this.st.front=L[0];N[L[0]]=(N[L[0]]||0)+1;}this.act("go");return;}this.draw();},
   /* free preview of any region, time, weather and car */
   demo(){const riders=G?roadRiders(G).map(f=>f.id).filter(id=>ROAD_TALK[id]):CANON_IDS.slice();
     this.st={phase:"demo",region:"north",time:"day",wet:false,car:G?roadCarKey(G):"minibus",front:riders[0]||null,riders,demo:true,opts:{}};this.el();this.draw();},
@@ -710,8 +712,31 @@ function rgWarn5(G,n,now){const me=G.player&&G.player.name||"マネージャー"
   {n:"coach",t:`${me} 今度の四地方の戦いは、最後にナーガの五対五の試合があると聞いた`},
   {n:"coach",t:`今、うちのジムの選手は${n}人だけだ。そこまで行くなら、先に選手を増やしておいたほうがいい`},
   {n:"coach",t:"昔のライバルや、うちと仲のいい地方王者。気持ちが通じれば、移ってきたいと思ってくれるかもしれんぞ"}];}
+/* v1.91.566 (Man 28 Dec: "at the opening I should be able to go round and talk to everyone") — a board of faces: whoever has been greeted gets a tick, and it comes back
+   until everyone is done or the manager moves on. The first champion greeted still gets the small bonus, the others none (as before). HS = one evening's memory */
+const RG_WHO={baibua:["バイブア","北部"],tabtim:["タプティム","イサーン"],alicia:["アリシア","中部"],chaba:["チャバー","南部"],krerk:["クルーク氏","主催者"],pailin:["パイリン","ベクタージム"]};
+function rgHall(G,ids,S,bye){const left=ids.filter(id=>!S.met[id]),any=!!bye||Object.keys(S.met).length>0;if(!left.length)return [];
+  const o=id=>({t:RG_WHO[id][0],face:id==="krerk"?"npc_krerk":id+"_casual",at:ids.indexOf(id),sub:RG_WHO[id][1],ok:!!S.met[id],fx:G2=>{if(!S.first&&RG_CID0&&Object.values(RG_CID0).includes(id)){S.first=id;rgMeet(G2,id,1);}S.met[id]=1;},then:[...rgHallTalk(G,id),{inject:()=>rgHall(G,ids,S,bye)}]});
+  const t=S.n++?`あと${left.length}人にまだ挨拶していない`:S.t||"開会式が終わると、四人の王者は舞台を下り、まっすぐシリチャイジムのテーブルへやって来た";
+  return [{n:"nar",show:[],t,choice:[...left.map(o),...(any?[{t:bye?"このくらいで、ジムへ帰る ▸":"このくらいで、次へ ▸"}]:[]),...ids.filter(id=>S.met[id]).map(o)]}];}
+function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
+  if(id==="baibua")return [C("baibua","flustered","本物のシリチャイジムのマネージャーさんですね… 父のジムみたいに小さいのに、ここまで来られて。どうやったのか、ずっと知りたかったんです"),
+    ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"カティさんですよね。同じターサオ流の… お名前、ずっと前から聞いてました"},C("kati","flustered","わ、私もバイブアさんのお名前、聞いてます！噂の、あの蓮咲きのバックヒジ…")])];
+  if(id==="tabtim")return [C("tabtim","happy","マネージャーさん！顔、覚えてるよ。ジムの配信、すっごくおもしろいんだもん"),
+    ...rgIf(rgIn(G,"ploy"),[{n:"tabtim",with:"ploy",f:"happy",l:"casual",t:"あ！あなたがコラートパンチのプロイだね。うちの地元の子で、チェンマイのジムで有名になった。あたし、一発もらってみたいな"},C("ploy","happy","…もらいたいなら、リングに上がっておいで")])];
+  if(id==="alicia")return [C("alicia","happy","Oh、みんなが話してるジムですね。実物は動画より普通です …褒めてるんですよ"),
+    ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"契約書を十四ページ読んでからサインした人、あなたですよね？あの動画、私の試合の動画より再生されてましたよ"},C("rin","happy","読むのは当然です。契約書の最後の小さい字は、たいてい、いちばん高くつくところですから")])];
+  if(id==="chaba")return [C("chaba","happy","…チャバー"),{n:"nar",t:"チャバーは一度だけうなずいた。でも、必要以上に長くそこに立っていた"},
+    ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"チャバーお姉ちゃん！！チャバーお姉ちゃんですよね！マリです、チャイヤーのちっちゃいマリです！"},C("chaba","happy","…人違い"),{n:"nar",t:"チャバーは背を向けて歩き出した。でもマリは、彼女の耳が首まで赤くなっているのを見た"},C("mali","sad","…人違いじゃない。マリ、覚えてますもん")])];
+  if(id==="krerk")return [{n:"npc",who:"クルーク氏",t:"シリチャイジムですね。歴史を読みましたよ。閉めることを拒んだ小さなジム。そういう話が好きでね。",choice:[
+      {t:"こんな大きな大会を開いてくれてありがとう",then:[{n:"npc",who:"クルーク氏",t:"お礼はまだ早いですよ。カップを一つ取ったら、ゆっくり話しましょう。"}]},
+      {t:"なぜ四地方すべてを？",then:[{n:"npc",who:"クルーク氏",t:"いいものは一か所だけにあるわけじゃありません。それが同じリングに並ぶところを見たいだけです。"}]}]}];
+  if(id==="pailin")return [C("pailin","happy","あなたのジムが最初のカップを取る確率は三十一パーセントです。…切り上げておきました。",{choice:[
+      {t:"残りの六十九は？",then:[C("pailin","happy","そこをあなたがどうするのか、見てみたいんです。")]},
+      {t:"タブレットだって間違えるよ",then:[C("pailin","pout","ええ。今年は二回外れました。…二回とも、あなたのジムです。")]}]})];
+  return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
-function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),R=G.region,meet=(id,v)=>G2=>rgMeet(G2,id,v);return [
+function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),HS={met:{},n:0};return [
  {tr:1,n:"nar",bg:"gala",t:"ジムの車が、バンコクの真ん中のホテルの前に止まった。ナーガ・エナジードリンクの看板は三階建ての高さ。中央で緑と金のナーガがとぐろを巻き、首をもたげている"},
  {n:"nar",t:"等身大のナーガの着ぐるみが入口で手を振っている。客が通るたびに、シャドーを二発見せてくれる"},
  {n:"coach",t:"前にスーツを着たのは、孫の出家のときだ… 襟が苦しくてかなわん"},
@@ -739,16 +764,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {tr:1,n:"npc",who:"司会者",show:[{id:"chaba",l:"casual"}],t:"そして南部王者、塵舞う南のパンチ… チャバー！"},
  {tr:1,n:"chaba",f:"happy",l:"casual",t:"…戦いに来た。しゃべりに来たんじゃない"},
  {n:"nar",t:"会場は三秒静まり、司会者が慌ててみんなに拍手を促した"},
- {tr:1,n:"nar",t:"開会式が終わると、四人の王者は舞台を下り、まっすぐシリチャイジムのテーブルへやって来た",choice:[
-   {t:"先にバイブアに声をかける",fx:meet("baibua",1),then:[{n:"baibua",f:"flustered",l:"casual",t:"本物のシリチャイジムのマネージャーさんですね… 父のジムみたいに小さいのに、ここまで来られて。どうやったのか、ずっと知りたかったんです"}]},
-   {t:"先にタプティムに声をかける",fx:meet("tabtim",1),then:[{n:"tabtim",f:"happy",l:"casual",t:"マネージャーさん！顔、覚えてるよ。ジムの配信、すっごくおもしろいんだもん"}]},
-   {t:"先にアリシアに声をかける",fx:meet("alicia",1),then:[{n:"alicia",f:"happy",l:"casual",t:"Oh、みんなが話してるジムですね。実物は動画より普通です …褒めてるんですよ"}]},
-   {t:"先にチャバーに声をかける",fx:meet("chaba",1),then:[{n:"chaba",f:"happy",l:"casual",t:"…チャバー"},{n:"nar",t:"チャバーは一度だけうなずいた。でも、必要以上に長くそこに立っていた"}]}]},
- ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"カティさんですよね。同じターサオ流の… お名前、ずっと前から聞いてました"},{n:"kati",f:"flustered",l:"casual",t:"わ、私もバイブアさんのお名前、聞いてます！噂の、あの蓮咲きのバックヒジ…"}]),
- ...rgIf(ploy,[{n:"tabtim",with:"ploy",f:"happy",l:"casual",t:"あ！あなたがコラートパンチのプロイだね。うちの地元の子で、チェンマイのジムで有名になった。あたし、一発もらってみたいな"},{n:"ploy",f:"happy",l:"casual",t:"…もらいたいなら、リングに上がっておいで"}]),
- ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"契約書を十四ページ読んでからサインした人、あなたですよね？あの動画、私の試合の動画より再生されてましたよ"},{n:"rin",f:"happy",l:"casual",t:"読むのは当然です。契約書の最後の小さい字は、たいてい、いちばん高くつくところですから"}]),
- ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"チャバーお姉ちゃん！！チャバーお姉ちゃんですよね！マリです、チャイヤーのちっちゃいマリです！"},{n:"chaba",f:"happy",l:"casual",t:"…人違い"},
-   {n:"nar",t:"チャバーは背を向けて歩き出した。でもマリは、彼女の耳が首まで赤くなっているのを見た"},{n:"mali",f:"sad",l:"casual",t:"…人違いじゃない。マリ、覚えてますもん"}]),
+ {tr:1,inject:()=>rgHall(G,G.trial?[...RG_ORDER.map(r=>RG_CID0[r]),"krerk"]:RG_ORDER.map(r=>RG_CID0[r]),HS)},
  {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:krit"}],t:"四人の王者が席に戻る前、ベージュのスーツの男がアリシアに近づいて耳打ちし、スマホの画面を見せた"},
  {n:"alicia",f:"pout",l:"casual",t:"…失礼しますね"},
  {n:"nar",show:[],t:"アリシアは一瞬だけマネージャーを見た。さっきより冷たい目だった。それから、その男と一緒に会場を出ていった"},
@@ -760,6 +776,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"pailin",f:"happy",t:"この会場のすべてのジムのデータは、もう私のタブレットに入っています …楽しい旅になりますように"},
  {n:"nar",show:[{id:"pailin"},{id:"npc:krerk"}],t:"クルーク氏がパイリンに歩み寄って握手し、肩を軽く二回叩いた。会場の誰が知るよりも、ずっと長い付き合いのように見えた"},
  {n:"nar",show:[],t:"カメラマンが全ジムを呼び、ナーガの看板の前で集合写真を撮った"},
+ {inject:()=>{HS.met.alicia=1;HS.t="記念撮影が終わり、客が少しずつ帰りはじめた。まだ何人かに挨拶する時間はある。";HS.n=0;return rgHall(G,[...RG_ORDER.map(r=>RG_CID0[r]).filter(id=>!HS.met[id]),"krerk",...(G.F.pailin&&G.F.pailin.camp==="player"?[]:["pailin"])],HS,1);}},
  {tr:1,fx:G2=>{for(const r of RG_ORDER)rgTouch(G2,RG_CID[r]);}},{tr:1,n:"coach",t:"さあ、帰って練習だ。ベルト十六本は、いいスーツを着たからって手に入らんぞ"}];}
 /* the week after the first cup: the green-gold contract */
 const RG_C1_CALL={
@@ -2395,7 +2412,7 @@ const REGION={
     const intro=again?[]:[{n:"nar",t:`ホテルにチェックイン · ${D.name}。みんなが荷物を置いた。${me.name}は、ベッドの端で黙ってバンテージを巻いている`},
       T.local?{n:"nar",t:`この旅は遊びに来た。でも今夜は、地元のリングで大会がある。場所は${D.name}。地元の選手八人の勝ち抜き戦で、三連勝した人が今夜の王者。${me.name}は、もう申し込んである`}:
       roadCoachIn(G)?{n:"coach",t:`今夜の相手は${op.name}、県王者だ。地元の客の前で戦う。歓声に浮き足立つなよ`}:{n:"nar",t:`今夜の相手は${op.name}、県王者だ。地元の客の前で戦う。クルー・デーンから電話で一言。「歓声に浮き足立つなよ」`}];
-    playScene([...intro,{n:"nar",t:"試合までまだ時間がある。何をする？",choice:menu}],()=>{save();
+    playScene([...intro,{n:"nar",show:[],t:"試合までまだ時間がある。何をする？",choice:menu}],()=>{save();
       if(T.goShop){T.goShop=0;this.shop(T,()=>this.hotel(b,T,go,1),1,1);return;}
       if(T.menuBack){T.menuBack=0;this.hotel(b,T,go,1);return;}
       T.goRing=0;playScene([{n:"nar",t:RG_TO_RING[(G.region.ringN=(G.region.ringN||0)+1)%RG_TO_RING.length]}],()=>go(),{bg:"hotel_room",look:"casual"});},{bg:"hotel_room",look:"casual"});},
@@ -2759,7 +2776,7 @@ ${RG[r].champ}（${RG[r].name}王者）が地方王座への挑戦を再び受�
       const st=c.state==="won"?`${typeof rsMini==="function"?rsMini(r):rgPx("cup")}王者撃破`:c.state==="series"?`${rgPx("vs")}王座戦 対 ${esc(C.champ)} ${c.w||0}-${c.l||0}`:c.state==="letter"?`${rgPx("mail")}挑戦できる：${esc(C.champ)}`:c.state==="lost"?"新たな挑戦状を待つ":`ベルト ${n}/4`;
       const pips=[0,1,2,3].map(i=>`<i class="${i<n||c.state==="won"?"on":""}"></i>`).join("");
       return `<div class="rgp-row" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><em>${pips}</em><span>${st}</span></div>${typeof epLine==="function"?epLine(G,r):""}</div>`;}).join("");
-    return `<section class="px card rg-path"><h3>四地方の道</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">物語マップ</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>${pick?"最初の地方を選ぶ ▸":"出発 ▸"}</button></div></section>`;},
+    return `<section class="px card rg-path"><h3>四地方の道</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">物語マップ</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>出発する ▸</button></div></section>`;},
   travelHTML(G){const R=G.region,wk=this.tripWeek(G),now=wk===G.week;
     if(R.trip){const T=R.trip,D=ROAD_DEST[T.dest];return `<h2>🚐 遠征 · 四地方王座戦</h2><p>予定の行き先：<b>${esc(D?D.name:"")}</b> 第${T.wk}週 · 出場：${esc(G.F[T.fid]?G.F[T.fid].name:"")}</p><p class="meta">その週になったら、週を終えて出発する</p><div class="mfoot"><button class="btn" data-act="rgcancel">遠征をやめる（返金）</button><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
     if(this.regPick(G))return this.regPickHTML(G);
@@ -7783,6 +7800,147 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
 
 if(typeof REGION!=="undefined"&&!REGION.__rk){REGION.__rk=1;const w0=REGION.weekly;REGION.weekly=function(G){w0.call(this,G);try{rkWeekly(G);}catch(e){console.error(e);}};}
 
+/* v1.91.566 (Man 28 Dec: "tap the truck → a pixel map of Thailand with the places to choose → confirm the fuel → choose who comes, a better layout → go"):
+   the way out of the gate in four screens. The map is painted from public-domain province borders (Natural Earth); a/rmap.webp is 195×333 drawn at whole
+   pixels, a/rmap_lk_* darkens a region that is still closed, a/rmap_ol_* lights the one being looked at.
+   Screens keep the old modal names (rgtravel = map + confirm, rgplan = who comes), so the guide, the stats and the back button still know where they are.
+   Nothing about cost, seats, booking or opponents changes here. */
+const RM_PIN={ /* x,y on the 195×333 map (nudged apart so a thumb can hit each one) · side the name sits on */
+ chiangrai:[64,21,"l"],nan:[85,45,"r"],lampang:[61,62,"r"],uttaradit:[74,83,"r"],
+ udon:[126,73,"r"],khonkaen:[122,98,"r"],buriram:[133,131,"b"],ubon:[167,119,"b"],
+ lopburi:[86,121,"l"],suphan:[61,138,"l"],phetchaburi:[62,168,"l"],chanthaburi:[112,177,"r"],
+ chumphon:[50,221,"r"],surat:[55,246,"r"],nakhonsi:[67,268,"r"],songkhla:[82,294,"r"]};
+const RM_CAMP=[44,42],RM_FIN={north:[35,66,"b"],isan:[107,128,"t"],central:[85,146,"b"],south:[29,279,"b"]};
+const RM_VAN=[["....kkkkkkkkk...",".kkggggggggggkk.","kggwwgwwgwwgbbk.","kggwwgwwgwwgbbbk","kggggggggggggggk","kyggggggggggggyk","kkkddkkkkkkddkkk","..kdwk....kdwk..","...kk......kk..."],{k:"#1c1230",g:"#2f8a4f",w:"#dff3ff",b:"#8fd3ff",y:"#ffd65a",d:"#3a3550"}];
+let RM_VANU=null;const rmVan=()=>RM_VANU=RM_VANU||pxIcon(RM_VAN[0],RM_VAN[1]);
+const rmFuelBand={cheap:"安い",mid:"ふつう",high:"高い"};
+/* before the first belt every region can still be the first one, even when one was picked on the old page */
+function rmFree(G){const R=G.region;return REGION.regPick(G)||(!!R.first&&rgEd(G)===1&&!REGION.beltTotal(G)&&!Object.keys(R.arrived||{}).length&&!R.trip);}
+/* who comes by default: the girl with a story there first, then the closest, as many as the car seats */
+function rmParty(G,dest){const max=roadSeats(G),cand=roster(G).filter(f=>!f.injury||f.injury<3);
+  if(!UI.rgParty){const pr=REGION.pairDue(G,dest);UI.rgParty=[...cand].sort((a,b)=>(b.id===pr)-(a.id===pr)||(b.bond||0)-(a.bond||0)).map(f=>f.id).slice(0,max);}
+  UI.rgParty=UI.rgParty.filter(id=>cand.some(f=>f.id===id)).slice(0,max);return cand;}
+function rmLeg(a,b){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,k=Math.min(16,L*.16);return `M${a[0]} ${a[1]} Q${(mx+dy/L*k).toFixed(1)} ${(my-dx/L*k).toFixed(1)} ${b[0]} ${b[1]}`;}
+let RM_LAST="";
+Object.assign(REGION,{
+  travelHTML(G){this.css();const R=G.region,T=R.trip,wk=this.tripWeek(G),free=rmFree(G);
+    if(UI.rgSel&&!RM_PIN[UI.rgSel])UI.rgSel=null;const sel=T?T.dest:UI.rgSel,sr=sel?ROAD_DEST[sel].r:null,key="m:"+(sel||""),fresh=RM_LAST!==key;RM_LAST=key;
+    const open=r=>free||this.regOpen(G,r),at=(x,y)=>`left:${(x/195*100).toFixed(2)}%;top:${(y/333*100).toFixed(2)}%`;
+    const pins=RG_ORDER.map(r=>{const C=RG[r],B=(R.belts||{})[r]||{},op=open(r);return C.prov.map(p=>{const D=ROAD_DEST[p],P=RM_PIN[p];if(!D||!P)return "";const got=!!B[p],ep=op&&typeof epDueAt==="function"?epDueAt(G,p):null;
+      return `<button class="rm-pin s-${P[2]}${got?" got":""}${op?"":" lock"}${sel===p?" on":""}${ep?" due":""}" style="${at(P[0],P[1])};--rc:${C.col}" data-act="rgmpin" data-v="${p}" data-r="${r}" aria-label="${esc(D.name)}${got?" ベルト獲得済み":""}"><i>${rgPx(!op?"lock":got?"belt":"vs")}</i><span>${esc(p==="ubon"?"ウボン":D.name)}</span>${ep?`<em>${rgPx("mail")}</em>`:""}</button>`;}).join("")
+      +(()=>{const F=RM_FIN[r],c=(R.champ||{})[r]||{},hot=op&&this.beltCount(G,r)>=4&&c.state!=="won"&&c.state!=="locked",blink=c.state==="letter"||(c.state==="series"&&c.visit==="due"),won=c.state==="won",cid=this.champId[r]||RG_CID0[r],im=G.F[cid]&&REGIONAL_IDS.includes(cid)?faceSrc(cid,"happy"):`${ASSET}${RG_CID0[r]}_happy_face.webp`;
+        return `<button class="rm-pin fin s-${F[2]}${hot?" ready":""}${hot&&blink?" hot":""}${won?" won":""}${op?"":" lock"}" style="${at(F[0],F[1])};--rc:${C.col}" data-act="rgmfin" data-v="${r}" data-r="${r}" aria-label="王者 ${esc(C.name)}"><i><img src="${im}" alt=""></i><span>${esc(C.champ)}</span></button>`;})();}).join("");
+    const shades=RG_ORDER.filter(r=>!open(r)).map(r=>`<img class="rm-ly" src="${ASSET}rmap_lk_${r}.webp" alt="">`).join("")+(sr?`<img class="rm-ly rm-ol" src="${ASSET}rmap_ol_${sr}.webp" alt="">`:"");
+    const sp=sel?RM_PIN[sel]:null,route=sp?`<svg class="rm-rt" viewBox="0 0 195 333" aria-hidden="true"><path class="b" d="${rmLeg(RM_CAMP,sp)}"/><path class="f" d="${rmLeg(RM_CAMP,sp)}"/></svg>`:"";
+    const car=roadCarKey(G),ft=roadFuelOf(car),fp=roadFuel(G,gameWeek(G),ft),fb=roadFuelBand(fp,ft),belts=this.beltTotal(G);
+    const say=T?"遠征は予約済み":!wk?"今年は空き週がありません":free?"最初に行く県をタップ":this.regAll(G)?"行きたい県をタップ":`ベルト2本で残り3地方も開放`;
+    return `<div class="rm${sel?" has":""}"><div class="rm-view"><div class="rm-map" style="--sh:${sp?Math.max(0,(sp[1]-92)/333*100).toFixed(1):0}%"><img class="rm-base" alt="タイの地図" src="${ASSET}rmap.webp">${shades}${route}
+        <div class="rm-camp" style="${at(RM_CAMP[0],RM_CAMP[1])}"><i>${rmVan()}</i><span>うちのジム</span></div>${pins}
+        <div class="rm-top"><h2>どこへ行く？</h2><p>${say}</p><b>${rgPx("belt")}${belts}/16</b></div>
+        <div class="rm-info">${car==="none"?`<span>${esc(roadCarName(car))}</span><small>切符は1人1枚</small>`:`<small>${esc(ROAD_FUELS[ft].n)}</small><b class="${fb}">฿${fp.toFixed(2)} <u>${rmFuelBand[fb]}</u></b>`}<small>ジムの資金</small><b>${fmt(G.cash)}</b></div></div></div>
+      ${T?this.rmBooked(G,T):sel?this.rmConfirm(G,sel,wk,free,fresh):""}${G.devTravel&&!sel?`<div class="rm-dev">${this.travelDevHTML(G)}</div>`:""}</div>`;},
+  rmHead(dest){const D=ROAD_DEST[dest],C=RG[D.r],bg=dest==="chanthaburi"?"bg_region_east":`bg_ring_${dest}`;return `<div class="rm-ph" style="--rc:${C.col};background-image:url(${ASSET}${bg}.webp)"><small>${esc(C.name)}</small><h3>${esc(D.name)}</h3></div>`;},
+  rmBooked(G,T){const f=G.F[T.fid],o=G.F[T.opp];return `<section class="rm-sheet" style="--rc:${RG[ROAD_DEST[T.dest].r].col}">${this.rmHead(T.dest)}<div class="rm-bd"><p class="rm-l"><b>第${T.wk}週</b> · ${f?esc(f.name):""} 対 ${o?esc(o.name):""}</p><p class="meta">その週を終えると車が出ます</p></div>
+      <div class="rm-ft"><button class="btn" data-act="rgcancel">取り消して返金</button><button class="btn primary" data-act="closeModal">閉じる</button></div></section>`;},
+  /* screen 3: one province, one bill, yes or no */
+  rmConfirm(G,dest,wk,free,fresh){const D=ROAD_DEST[dest],C=RG[D.r],R=G.region,got=!!((R.belts||{})[D.r]||{})[dest],ep=typeof epDueAt==="function"?epDueAt(G,dest):null;rmParty(G,dest);
+    /* who would like to come along for this chapter (was on the old list, v1.91.543) */
+    const way=ep&&typeof EP_WAYS!=="undefined"?(EP_WAYS[ep.id]||[]).find(x=>x.need&&x.need!==epCid(D.r)&&rgIn(G,x.need)):null,nm=way?(G.F[way.need]?G.F[way.need].name:EP_HINT[way.need]||""):"";
+    const abs=this.base(G)+(wk||G.week),P=roadPlan(G,dest,null,abs),bus=P.car==="none",W=RG_PSP[dest],n=this.beltTotal(G),poor=G.cash<Math.max(0,P.fuel+P.toll);
+    const facts=[[`${D.km}`,"km"],[P.nights||"1日",P.nights?"泊":"日帰り"],[`+${P.fat}`,"疲労"]];
+    return `<section class="rm-sheet${fresh?" in":""}" style="--rc:${C.col}">${this.rmHead(dest)}<div class="rm-bd">
+      <div class="rm-op"><i style="background-image:url(${ASSET}rgp_${dest}_sheet.webp)"></i><span>${got?`<b>地元リングの興行</b><small>ベルト獲得済み · 訪れて3連戦</small>`:`<b>${esc(this.oppName(G,dest))}</b><small>県チャンピオン Lv.${rgBeltLv(G,n)}${W?` · 得意は${WNAME[W[1]]}`:""}</small>`}${ep?`<small class="rm-ep">${rgPx("mail")}ここで${esc(C.champ)}の話が待っている</small>`:""}${nm?`<small>${esc(nm)+"も行きたいはず"}</small>`:""}</span></div>
+      <div class="rm-fa">${facts.map(x=>`<span><b>${x[0]}</b><small>${x[1]}</small></span>`).join("")}</div>
+      <div class="rm-oil"><span>${bus?"バス代（往復）":P.ft==="ev"?"充電代（往復）":"ガソリン代（往復）"}<small>${bus?"1人あたり":`${Math.round(P.litres)} ${P.unit||"リットル"} × ฿${P.price.toFixed(2)}${P.toll?` · 高速代 ${fmt(P.toll)}`:""}`}</small></span><b>${fmt(bus?Math.round(P.bus/Math.max(1,P.onBus)):P.fuel)}</b></div>
+      <p class="meta">${free?`最初は${esc(C.name)} · ベルト2本で残り3地方も開放`:"食費と宿代は次のページで人数に応じて計算"}</p></div>
+      <div class="rm-ft"><button class="btn" data-act="rgmback">◂ 選び直す</button><button class="btn primary" data-act="rgmok" data-v="${dest}" ${wk&&!poor?"":"disabled"}>${!wk?"空き週なし":poor?"お金が足りない":"決定、ここへ行く ▸"}</button></div></section>`;},
+  /* screen 4: everyone on one page — tap a card to bring her along, the glove picks who fights */
+  planHTML(dest){this.css();const D=ROAD_DEST[dest],C=RG[D.r],R=G.region,wk=this.tripWeek(G);if(!wk)return `<div class="rm-pl"><h2>${esc(D.name)}</h2><p>今年はもう遠征できる週がありません</p></div>`;
+    const cand=rmParty(G,dest),max=roadSeats(G),RD=this.riders(G,wk),got=!!((R.belts||{})[D.r]||{})[dest],pr=this.pairDue(G,dest),coach=roadCoachAvail(G),cin=roadCoachIn(G),bus=roadCarKey(G)==="none";
+    const go=RD.filter(f=>UI.rgParty.includes(f.id));if(!UI.rgFid||!go.some(f=>f.id===UI.rgFid)){const b=[...go].sort((a,b)=>(b.lvl||1)-(a.lvl||1)||(a.fatigue||0)-(b.fatigue||0))[0];UI.rgFid=b?b.id:null;}
+    const me=UI.rgFid&&G.F[UI.rgFid],now=wk===G.week,abs=this.base(G)+wk,P=roadPlan(G,dest,null,abs),poor=G.cash<P.total,W=RG_PSP[dest],lv=rgBeltLv(G,this.beltTotal(G));
+    const line=(k,v)=>v?`<div class="kv-row"><span>${k}</span><b class="num">${fmt(v)}</b></div>`:"";
+    const card=f=>{const on=UI.rgParty.includes(f.id),full=!on&&UI.rgParty.length>=max,fit=RD.some(x=>x.id===f.id),ft=f.id===UI.rgFid,fg=Math.round(f.fatigue||0);
+      return `<div class="rmc${on?" on":""}${ft?" ft":""}${full?" full":""}" style="--fc:${f.color||"#d9a21b"}"><button class="rmc-m" data-act="rgparty" data-v="${f.id}" aria-pressed="${on}" ${full?"disabled":""}>${faceImg(f)}<b>${esc(f.name)}</b><small>${fit?`Lv.${f.lvl||1} · <u class="${fg>=60?"bad":fg>=35?"mid":""}">疲労 ${fg}</u>`:f.injury?`ケガ あと ${f.injury}週`:"試合に出られない"}</small>${pr===f.id?`<em>${rgPx("chat")}因縁の相手：${esc(C.champ)}</em>`:""}</button>
+        <button class="rmc-f" data-act="rgfid" data-v="${f.id}" aria-pressed="${ft}" ${fit&&(!full||on)?"":"disabled"}>${ft?"試合へ！":fit?"出場させる":"応援"}</button></div>`;};
+    const cc=coach?`<div class="rmc coach${cin?" on":""}" style="--fc:#d98a4a"><button class="rmc-m" data-act="rgcoach" aria-pressed="${cin}"><img class="face" src="${faceSrc("coach","happy")}" alt=""><b>クルー・デーン</b><small>${cin?"セコンドで助言":"ジムで留守番"}</small></button><span class="rmc-f">${cin?"同行":"残る"}</span></div>`:"";
+    const net=typeof weeklyNet==="function"?weeklyNet(G):0,left=G.cash-P.total,thin=!poor&&net<0&&left<-net*4;
+    return `<div class="rm-pl" style="--rc:${C.col}"><header><button class="btn sm" data-act="rgmmap" aria-label="地図に戻る">◂</button><h2>同行 · ${esc(D.name)}</h2><span class="rm-seat">${bus?UI.rgParty.length:`${UI.rgParty.length}/${max}`} 席</span></header>
+      <div class="rm-vs" style="background-image:url(${ASSET}${dest==="chanthaburi"?"bg_region_east":`bg_ring_${dest}`}.webp)"><div class="a">${me?`<img src="${stand(me.id,"fight","happy")}" alt="" style="--cx:${((STANDFIT[`${me.id}_fight_happy`]||[0,0,.5])[2]*100).toFixed(1)}%">`:""}<span><b>${me?esc(me.name):"未選択"}</b><small>${me?`Lv.${me.lvl||1}`:"「出場させる」をタップ"}</small></span></div><i class="vs">VS</i>
+        <div class="b"><i style="background-image:url(${ASSET}rgp_${dest}_sheet.webp)"></i><span><b>${got?"地元の興行":esc(this.oppName(G,dest))}</b><small>${got?"3連戦":`Lv.${lv}${W?` · ${WNAME[W[1]]}`:""}`}</small></span></div></div>
+      <div class="rm-grid pxscroll">${cand.map(card).join("")}${cc}</div>
+      <footer>${this.lvWarn(G,me)}<details class="rm-bill"${UI.rgBill?" open":""}><summary data-act="rgmbill"><span>旅費合計 <b class="${poor?"redt":"goldt"}">${fmt(P.total)}</b></span><small class="${poor||thin?"redt":""}">残り ${fmt(left)}</small></summary>
+        <div>${line(`${P.ft==="ev"?"電気":"ガソリン"} ${Math.round(P.litres)} ${P.unit||"リットル"}`,P.fuel)}${line("高速道路",P.toll)}${line(`バスの切符 × ${P.onBus}`,P.bus)}${line(`宿泊 ${P.nights}晩`,P.lodge)}${line(`食費 × ${P.people} 人（マネージャー${cin?"とクルー・デーン":""})`,P.food)}${P.help?`<div class="kv-row"><span>主催者の補助</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}</div></details>
+        ${thin?`<p class="redt">残りのお金でジムを維持できるのは約${Math.max(0,Math.floor(left/-net))} 週</p>`:""}
+        ${this.canQuick(G,dest)?`<label class="rg-quick"><input type="checkbox" data-act="rgquick" ${R.quickPref?"checked":""}> 短縮モード <small class="meta">移動とホテルの場面を省略</small></label>`:""}
+        <button class="btn primary rm-go" data-act="${now?"rggonow":"rggo"}" data-v="${dest}" ${me&&!poor?"":"disabled"}>${poor?"お金が足りない":!me?"先に出場選手を選ぼう":now?`<b>出発 ▸</b><small>今週を終えてすぐ出発</small>`:`<b>第${wk}週に予約 ▸</b><small>その週を終えると車が出ます</small>`}</button></footer></div>`;}
+});
+if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo,_fid=ACT.rgfid,_pt=ACT.rgparty;Object.assign(ACT,{
+  rgtravel:function(d){if(!(UI.modal&&UI.modal.type==="rgtravel")){UI.rgSel=null;RM_LAST="";}return _tr.call(ACT,d);},
+  rgmpin:d=>{const D=ROAD_DEST[d.v];if(!D||!G.region||G.region.trip)return;if(!rmFree(G)&&!REGION.regOpen(G,D.r)){toast(REGION.regNeed(D.r));return;}AU.sfx&&AU.sfx("ui");UI.rgParty=null;UI.rgFid=null;UI.rgSel=UI.rgSel===d.v?null:d.v;render();},
+  rgmback:()=>{UI.rgSel=null;render();},
+  rgmmap:()=>{const k=UI.modal&&UI.modal.dest;UI.rgSel=k||null;RM_LAST="m:"+(k||"");UI.modal={type:"rgtravel"};render();},
+  rgmok:d=>{UI.rgFid=null;UI.rgBill=false;AU.sfx&&AU.sfx("sign");UI.modal={type:"rgplan",dest:d.v};render();},
+  rgmfin:d=>{const r=d.v,c=(G.region.champ||{})[r]||{},C=RG[r];if(!REGION.regOpen(G,r)&&!rmFree(G)){toast(REGION.regNeed(r));return;}if(c.state==="won"){toast(`制覇済み: ${C.champ}`);return;}
+    const n=REGION.beltCount(G,r);if(n<4||c.state==="locked"){toast(`${C.champ}（${C.name} · 先にベルト4本を集めよう (${n}/4)`);return;}UI.modal={type:"rgfin",r};render();},
+  rgmbill:()=>{UI.rgBill=!UI.rgBill;render();},
+  /* picking who fights brings her along; the last seat makes room for her */
+  rgfid:function(d){if(UI.modal&&UI.modal.type==="rgplan"){const P=UI.rgParty=UI.rgParty||[];if(!P.includes(d.v)){if(P.length>=roadSeats(G))P.pop();P.push(d.v);}}return _fid.call(ACT,d);},
+  rgparty:function(d){if(UI.rgFid===d.v&&(UI.rgParty||[]).includes(d.v))UI.rgFid=null;return _pt.call(ACT,d);},
+  rggonow:function(d){if(rmFree(G))G.region.first=null;UI.rgSel=null;return _go.call(ACT,d);},
+  rggo:function(d){if(rmFree(G))G.region.first=null;UI.rgSel=null;return _bk.call(ACT,d);}});}
+{const c0=REGION.css;REGION.css=function(){c0.call(this);if(typeof document==="undefined"||document.getElementById("rm-css"))return;const st=document.createElement("style");st.id="rm-css";st.textContent=`
+.overlay:has(>.m-rgtravel),.overlay:has(>.m-rgplan){padding:0;overflow:hidden;background:#151026}
+.modal.m-rgtravel,.modal.m-rgplan{width:100%;height:100dvh;max-height:none;margin:0;padding:0;border:0;box-shadow:none;clip-path:none;background:none;display:block;overflow:hidden}
+.m-rgtravel>.xbtn,.m-rgplan>.xbtn{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:12}
+.rm{position:absolute;inset:0;background:linear-gradient(#433f5f 0 12%,#2a4a78 55%,#1a4a78);overflow:hidden}
+.rm-view{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start}
+.rm-map{position:relative;flex:none;width:min(100vw,calc(100dvh*.5856));aspect-ratio:195/333;transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+.rm.has .rm-map{transform:translateY(calc(var(--sh)*-1))}
+.rm-base,.rm-ly{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;display:block}.rm-ol{animation:rmol 1.2s steps(2) infinite}@keyframes rmol{50%{opacity:.55}}
+.rm-rt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;overflow:visible}.rm-rt path{stroke-width:2;shape-rendering:crispEdges}.rm-rt .b{stroke:#1c1230;stroke-width:4;stroke-dasharray:4 3}.rm-rt .f{stroke:#ffe27a;stroke-dasharray:4 3}.rm-rt path{animation:rmrt .7s linear infinite}@keyframes rmrt{to{stroke-dashoffset:-7}}
+.rm-pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;font:inherit;color:#fff;z-index:3;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rm-pin i{display:grid;place-items:center;width:28px;height:28px;background:var(--rc);box-shadow:0 0 0 2px #fff3b0,0 0 0 4px #1c1230,0 6px 0 2px rgba(20,10,34,.45);font-style:normal}.rm-pin .rgpx{margin:0;box-shadow:none;background:none;width:auto;height:auto;padding:0}.rm-pin .rgpx svg,.rm-pin .rgpx img{width:20px;height:20px;display:block}
+.rm-pin span,.rm-camp span{position:absolute;white-space:nowrap;font:700 13px/1.1 "IBM Plex Sans Thai",system-ui,sans-serif;color:#fff;text-shadow:0 0 3px #150c26,1.5px 0 0 #150c26,-1.5px 0 0 #150c26,0 1.5px 0 #150c26,0 -1.5px 0 #150c26,1px 1px 0 #150c26,-1px -1px 0 #150c26,1px -1px 0 #150c26,-1px 1px 0 #150c26;pointer-events:none}
+.s-r span{left:41px;top:15px}.s-l span{right:41px;top:15px}.s-b span{top:42px;left:50%;transform:translateX(-50%)}.s-t span{bottom:42px;left:50%;transform:translateX(-50%)}
+.rm-pin:not(.lock):not(.got):not(.fin) i{animation:rmpin 1.4s steps(2) infinite}@keyframes rmpin{50%{transform:translateY(-3px)}}
+.rm-pin.got i{background:#3a3350;box-shadow:0 0 0 2px #f7d24a,0 0 0 4px #1c1230}.rm-pin.lock i{background:#3b3754;box-shadow:0 0 0 2px #6d6690,0 0 0 4px #1c1230}.rm-pin.lock span{color:#b9b2d2}
+.rm-pin.on{z-index:6}.rm-pin.on i{box-shadow:0 0 0 3px #fff,0 0 0 6px #e23b4e,0 0 18px 6px rgba(255,214,90,.75);animation:none;transform:scale(1.15)}
+.rm-pin em{position:absolute;left:28px;top:-3px;font-style:normal;background:#ffd65a;padding:2px;box-shadow:0 0 0 2px #1c1230}.rm-pin em .rgpx svg,.rm-pin em .rgpx img{width:13px;height:13px}
+.rm-pin.fin i{border-radius:50%;overflow:hidden;width:30px;height:30px;background:#1c1230;box-shadow:0 0 0 2px var(--rc),0 0 0 4px #1c1230}.rm-pin.fin img{width:100%;height:100%;object-fit:cover;display:block}.rm-pin.fin span{font-size:11px;color:#ffe9b0}.rm-pin.fin:not(.ready):not(.won) img{filter:brightness(.72) saturate(.75)}.rm-pin.fin.won i,.rm-pin.fin.ready i{box-shadow:0 0 0 3px #ffd65a,0 0 0 5px #1c1230}.rm-pin.fin.hot i{animation:rmhot .8s steps(2) infinite}@keyframes rmhot{50%{box-shadow:0 0 0 4px #fff,0 0 0 7px #e23b4e}}
+.rm-camp{position:absolute;z-index:4;width:44px;height:26px;margin:-15px 0 0 -22px;pointer-events:none}.rm-camp i{display:block}.rm-camp i svg,.rm-camp i img{width:42px;height:auto;display:block;filter:drop-shadow(0 2px 0 rgba(20,10,34,.5))}.rm-camp span{right:46px;top:4px;left:auto;color:#ffe27a}
+.rm-top{position:absolute;right:3%;top:calc(2% + 46px + env(safe-area-inset-top,0px));left:54%;text-align:right;display:grid;justify-items:end;gap:2px;pointer-events:none;z-index:2}.rm-top h2{margin:0;font-size:22px;color:#ffd65a;text-shadow:2px 2px 0 #150c26;position:absolute;right:52px;top:-42px;white-space:nowrap}.rm-top p{margin:0;font-size:13px;line-height:1.35;text-shadow:1px 1px 0 #150c26;color:#fff}.rm-top b{display:flex;gap:4px;align-items:center;font-size:15px;color:#ffe9b0;text-shadow:1px 1px 0 #150c26}
+.rm-info{position:absolute;right:3%;bottom:calc(3% + env(safe-area-inset-bottom,0px));display:grid;justify-items:end;gap:0;text-align:right;color:#fff;text-shadow:1px 1px 0 #0c2440;z-index:2;pointer-events:none}.rm-info span{font-weight:700;font-size:14px}.rm-info small{font-size:12px;color:#cfe6f4}.rm-info b{font-size:17px;margin-bottom:4px}.rm-info b u{text-decoration:none;font-size:12px}.rm-info .cheap{color:#9dffb0}.rm-info .high{color:#ffb0a8}
+.rm-sheet{position:absolute;left:0;right:0;bottom:0;z-index:10;background:#1b1430;box-shadow:0 -4px 0 var(--rc),0 -8px 0 #0d0818;padding-bottom:env(safe-area-inset-bottom,0px);display:grid}.rm-sheet.in{animation:rmin .24s cubic-bezier(.2,.9,.3,1)}@keyframes rmin{from{transform:translateY(100%)}}
+.rm-ph{height:74px;background-size:cover;background-position:center 42%;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 12px}.rm-ph::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,12,36,.86),rgba(20,12,36,.25) 70%,transparent)}.rm-ph>*{position:relative}.rm-ph h3{margin:0;font-size:24px;line-height:1.15;color:#fff;text-shadow:2px 2px 0 #150c26}.rm-ph small{align-self:flex-start;background:var(--rc);color:#fff;font-weight:700;font-size:12px;padding:1px 8px}
+.rm-bd{display:grid;gap:8px;padding:10px 12px 4px}.rm-bd p{margin:0}.rm-l{font-size:16px}
+.rm-op{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center}.rm-op>i{width:52px;height:52px;background-color:#2b2146;background-size:400% 600%;background-position:33.333% 20.6%;image-rendering:pixelated;box-shadow:inset 0 0 0 2px var(--rc)}.rm-op span{display:grid;gap:1px;min-width:0}.rm-op b{font-size:16px;line-height:1.25}.rm-op small{color:var(--muted);font-size:13px}.rm-op .rm-ep{color:#ffd65a;display:flex;gap:4px;align-items:center}
+.rm-fa{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.rm-fa span{display:grid;justify-items:center;background:rgba(0,0,0,.28);padding:5px 4px}.rm-fa b{font-size:16px;line-height:1.2}.rm-fa small{font-size:12px;color:var(--muted)}
+.rm-oil{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0f3d2e;box-shadow:inset 0 0 0 2px #d9a21b;padding:8px 12px}.rm-oil span{display:grid;font-weight:700;font-size:15px}.rm-oil small{font-weight:400;font-size:12px;color:#bfe3cf}.rm-oil>b{font-size:24px;color:#ffd65a;white-space:nowrap}
+.rm-ft{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:8px 12px 12px}.rm-ft .btn{min-height:48px;justify-content:center}.rm-ft .primary{font-size:17px}
+.rm-dev{position:absolute;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(20,12,36,.92);z-index:9;padding:6px}
+.rm-pl{position:absolute;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:#171028;padding-top:env(safe-area-inset-top,0px)}
+.rm-pl header{display:flex;align-items:center;gap:8px;padding:8px 58px 8px 10px;min-height:56px}.rm-pl header .btn{min-width:42px;min-height:40px;justify-content:center}.rm-pl header h2{margin:0;font-size:18px;line-height:1.2;flex:1;min-width:0}.rm-seat{font-weight:700;font-size:14px;color:#ffd65a;white-space:nowrap}
+.rm-vs{position:relative;height:clamp(104px,18dvh,150px);background-size:cover;background-position:center 46%;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;box-shadow:0 3px 0 var(--rc),0 -3px 0 var(--rc)}.rm-vs::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(24,12,40,.72),rgba(24,12,40,.2) 50%,rgba(24,12,40,.72))}
+.rm-vs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:52px;background:linear-gradient(transparent,rgba(14,8,26,.88));z-index:1}.rm-vs>div{position:relative;overflow:hidden}.rm-vs .a img{position:absolute;height:calc(100%*4.1);left:34%;top:-6%;transform:translateX(calc(var(--cx)*-1));max-width:none;max-height:calc(1448px*var(--dprc,1))}.rm-vs .b i{position:absolute;right:14%;bottom:-20%;height:128%;aspect-ratio:1;background-size:400% 600%;background-position:33.333% 20%;image-rendering:pixelated;transform:scaleX(-1)}
+.rm-vs span{position:absolute;bottom:6px;display:grid;line-height:1.2;text-shadow:1px 1px 0 #000,0 0 6px #000;z-index:2}.rm-vs .a span{right:26px;text-align:right}.rm-vs .b span{left:26px;right:4px}.rm-vs .b span b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rm-vs b{font-size:15px}.rm-vs small{font-size:12px;color:#ffe9b0}
+.rm-vs .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-95%) rotate(-6deg);font:700 26px/1 "MTM Num","Pixelify Sans",sans-serif;color:#ffd65a;text-shadow:3px 3px 0 #7a1020,0 0 0 #000;font-style:normal;z-index:3}
+.rm-grid{overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;align-content:start;-webkit-overflow-scrolling:touch}
+.rmc{display:grid;background:#241b3d;box-shadow:inset 0 0 0 2px #4a3f6b;position:relative}.rmc-m{display:grid;justify-items:center;gap:1px;padding:8px 4px 6px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-width:0;position:relative}.rmc .face{width:58px;height:58px;object-fit:cover;filter:grayscale(.75) brightness(.6);border:0;box-shadow:0 0 0 2px #4a3f6b}.rmc b{font-size:15px;line-height:1.25}.rmc small{font-size:12px;color:var(--muted);white-space:nowrap}.rmc small u{text-decoration:none}.rmc u.mid{color:#ffd65a}.rmc u.bad{color:#ff8f8f}.rmc em{font-style:normal;font-size:11px;line-height:1.2;color:#ffd65a;display:flex;gap:3px;align-items:center;text-align:center}
+.rmc.on{box-shadow:inset 0 0 0 2px var(--fc),0 0 0 1px var(--fc)}.rmc.on .face{filter:none;box-shadow:0 0 0 2px var(--fc)}.rmc.on .rmc-m::after{content:"";position:absolute;right:6px;top:6px;width:18px;height:18px;background:#3fbf6a;clip-path:polygon(12% 48%,28% 32%,42% 48%,74% 14%,90% 30%,42% 82%);filter:drop-shadow(0 0 0 #000)}
+.rmc-f{display:grid;place-items:center;border:0;min-height:34px;font-family:inherit;font-weight:700;font-size:14px;line-height:1;color:#cfc6ea;background:#33285a;cursor:pointer}.rmc-f:disabled,span.rmc-f{color:#8f86a8;background:#1e1734;cursor:default}.rmc.ft{box-shadow:inset 0 0 0 3px #ffd65a,0 0 0 2px #e23b4e}.rmc.ft .rmc-f{background:#e23b4e;color:#fff}.rmc.full{opacity:.55}.rmc.coach.on span.rmc-f{color:#ffe9b0}
+.rm-pl footer{display:grid;gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#120c22;box-shadow:0 -3px 0 #2c2248}.rm-pl footer p{margin:0;font-size:13px}.rm-bill{position:relative}.rm-bill>div{position:absolute;left:-10px;right:-10px;bottom:100%;background:#1b1430;box-shadow:0 -3px 0 #d9a21b;padding:8px 12px;z-index:5}.rm-bill summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;min-height:30px;font-size:15px;list-style:none}.rm-bill summary::-webkit-details-marker{display:none}.rm-bill summary span::after{content:" ▴";color:var(--muted)}.rm-bill[open] summary span::after{content:" ▾"}.rm-bill small{color:var(--muted)}.rm-bill .kv-row{font-size:13px}.rm-bill .num{white-space:nowrap}
+.rm-go{min-height:54px;display:grid;justify-items:center;align-content:center;gap:0;width:100%}.rm-go b{font-size:18px;line-height:1.2}.rm-go small{font-size:12px;opacity:.9;font-weight:400}
+.tripvan{position:absolute;right:1.5%;bottom:0;width:25%;height:24%;z-index:5;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.tripvan:focus-visible{outline:2px dashed #ffcf4a}.tripvan:active{background:rgba(255,226,122,.18)}
+@media (min-resolution:1.5dppx){.rm-pl{--dprc:.875}}@media (min-resolution:2.5dppx){.rm-pl{--dprc:.583}}
+@media (max-height:600px) and (max-width:760px){.rm-ph{height:58px}.rm-vs{height:92px}.rmc .face{width:48px;height:48px}.rm-bd{gap:6px}}
+@media (max-width:379px){.rm-top h2{font-size:18px;top:-38px}}
+@media (min-width:761px){.rm-view{right:400px}.rm-map{width:min(100%,calc(100dvh*.5856))}.rm.has .rm-map{transform:none}.rm-sheet{left:auto;right:24px;bottom:auto;top:50%;width:360px;transform:translateY(-50%);box-shadow:0 0 0 4px var(--rc),0 0 0 8px #0d0818}.rm-sheet.in{animation:rmind .2s}@keyframes rmind{from{opacity:0;transform:translateY(-46%)}}.rm-ph{height:130px}.rm-pin span,.rm-camp span{font-size:14px}
+ .rm-pl{inset:auto;left:50%;top:50%;width:min(980px,100%);max-height:100dvh;transform:translate(-50%,-50%);grid-template-rows:auto auto minmax(0,auto) auto;box-shadow:0 0 0 4px var(--rc),0 0 0 8px #0d0818}.rm-vs{height:clamp(120px,26dvh,230px)}.rm-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));padding:16px}.rmc .face{width:84px;height:84px}.rm-pl footer{grid-template-columns:minmax(0,1fr) 300px;align-items:center}.rm-pl footer>*{grid-column:1}.rm-pl footer .rm-go{grid-column:2;grid-row:1/span 4}}
+@media (min-width:761px) and (max-height:560px){.rm-view{overflow-y:auto;align-items:flex-start}.rm-map{width:min(100%,360px)}.rm-top{top:52px}.rm-sheet{max-height:100dvh;overflow:auto;right:8px}.rm-ph{height:56px}.rm-vs{height:88px}.rm-grid{align-content:start}.rmc .face{width:48px;height:48px}}
+@media (prefers-reduced-motion:reduce){.rm-map{transition:none}.rm-pin i,.rm-ol,.rm-rt path,.rm-sheet.in{animation:none!important}}
+`;document.head.appendChild(st);};}
+
 /* v1.91.543 (Man 25 Dec: "after the opening gala, is the travel button open, does anyone teach how to travel and what wins the tournament?
    when do the other systems open, and are they taught?") — Kru Daeng's lessons for the regional chapter, on the same ring-the-button engine as gtour.js.
    One short line a step · each lesson once, when its system opens · "ข้ามการสอน" turns off that lesson only.
@@ -7818,30 +7976,27 @@ function rhStep(){if(typeof G==="undefined"||!G||!G.region||G.casual||!regionOn(
   const R=G.region,M=UI.modal,mt=M&&M.type;return rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhPlanner(R,mt)||rhRookie(M)||rhBranch(M,mt)||rhCoach(M);}
 /* the way to the travel map from wherever the player is: the button on the regional tab, or the signpost on the camp picture */
 function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,mode:"tap",sel:['.rg-path [data-act="rgtravel"]:not([disabled])'],t};
-  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripspot"],t};}
+  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripvan",".tripspot"],t};}
 function rhTravel(R,M,mt){if(!REGION.travelOk(G)||!gtDone("rg_how")||rhOff("rg")||gtDone("rg_go"))return null;
   if(rhBeen(R)){RH_KEYS.rg.forEach(gtMark);return null;}
-  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","ベルトを取りに行くぞ。<b>遠征</b>をタップ"):null;
-  if(mt==="rgtravel"){gtMark("rg_sign");if(REGION.regPick(G))return rhNew("rg_first")?{k:"rg_first",mode:"area",sel:[".rgf-list"],t:"会いたいチャンピオンで<b>最初の地方</b>を選ぼう"}:null;gtMark("rg_first");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"<b>県</b>を選べ。遠いほど金がかかって疲れる"}:null;}
-  if(mt==="rgplan"){gtMark("rg_sign");gtMark("rg_prov");
-    if((UI.rgStep||1)===1)return rhNew("rg_who")?{k:"rg_who",mode:"info",sel:['.modal .rg-pick:has([data-act="rgparty"])'],t:"顔をタップして<b>同行する選手</b>を選べ。残りはジムで練習だ"}:null;
-    if(rhNew("rg_fid"))return {k:"rg_fid",mode:"info",sel:[".modal .rg-pick"],t:"<b>試合に出る選手</b>を1人選べ。旅費は下にある"};
-    return {k:"rg_go",mode:"info",sel:[".modal .mfoot"],t:document.querySelector('[data-act="rggonow"]')?"出発すると<b>この週はすぐ終わる</b>。先に全員の練習を決めておけ":"先に予約できる。その週に<b>週を終える</b>を押せば出発だ"};}
+  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","ベルトを取りに行こう。<b>ジムの車</b>をタップ"):null;
+  /* v1.91.566: the map and the party page speak for themselves (one question a screen, the button says what happens) — the guide only leads to the truck */
+  if(mt==="rgtravel"||mt==="rgplan"){RH_KEYS.rg.forEach(k=>{if(k!=="rg_go"||mt==="rgplan")gtMark(k);});return null;}
   return null;}
 /* four belts in: the first time a regional champion can be challenged */
 function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
   if(RG_ORDER.some(r=>{const c=R.champ[r]||{};return c.state==="series"||c.state==="won"||c.tries;})){RH_KEYS.rs.forEach(gtMark);return null;}
   if(!RG_ORDER.some(r=>(R.champ[r]||{}).state==="letter")||R.trip)return null;
   if(!M)return rhNew("rs_sign")?rhToMap("rs_sign","ベルトが4本そろった。<b>地方王者に挑める</b>ぞ"):null;
-  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rg-finbtn.hot"],t:"<b>王座戦</b>をタップ"}:null;}
+  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rm-pin.fin.hot"],t:"光っている<b>地方王者</b>をタップ"}:null;}
   if(mt==="rgfin"){gtMark("rs_fin");return {k:"rs_open",mode:"tap",sel:['.modal [data-act="rgser"]'],t:"<b>王座戦の選手を選ぶ</b>をタップ"};}
   if(mt==="rgser")return {k:"rs_ser",mode:"info",sel:[".modal .rg-pick"],t:"<b>3戦とも同じ選手</b>だ。途中で替えられん。一番仕上がっている子を選べ"};
   return null;}
 /* on the travel map: a champion's own story waiting in a province, then the next region opening */
 function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
-  if(rhNew("re_due")&&document.querySelector(".rgt-pv .ep-due"))return {k:"re_due",mode:"info",sel:[".rgt-pv button:has(.ep-due)",".rgt-pv .ep-due"],t:"📜 は<b>地方王者の物語</b>だ。この県へ行けば続きが進む"};
+  if(rhNew("re_due")&&document.querySelector(".rm-pin.due")&&!UI.rgSel)return {k:"re_due",mode:"info",sel:[".rm-pin.due"],t:"手紙の印は<b>地方王者の物語</b>。その県へ行くと話が進む"};
   if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
-    return {k:"rn_next",mode:"info",sel:[`.rgt-reg:nth-child(${f===RG_ORDER[1]?1:2})`],t:"<b>残り3つの地方が開いた</b>。どこへ行ってもいいし、この地方を先に終わらせてもいい"};}
+    return {k:"rn_next",mode:"info",sel:[`.rm-pin[data-r="${f===RG_ORDER[1]?RG_ORDER[0]:RG_ORDER[1]}"]`],t:"<b>残り3つの地方が開いた</b>。どこへ行ってもいいし、この地方を先に終わらせてもいい"};}
   return null;}
 /* the way to a page inside the camp tab */
 function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);

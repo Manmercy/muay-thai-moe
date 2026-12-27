@@ -429,8 +429,31 @@ function rgWarn5(G,n,now){const me=G.player&&G.player.name||"ผู้จัด�
   {n:"coach",t:`${me} ครูได้ข่าวมาว่าศึกสี่ภาคครั้งนี้จะปิดท้ายด้วยไฟต์ห้าต่อห้าของนาคา`},
   {n:"coach",t:`ตอนนี้ค่ายเรามีนักมวยแค่ ${n} คน ถ้าจะไปถึงตรงนั้น หาคนมาเพิ่มไว้ก่อนดีกว่า`},
   {n:"coach",t:"คู่แข่งเก่า หรือแชมป์ภาคที่สนิทกับค่ายเรา ถ้าใจตรงกัน เขาอาจอยากย้ายมาอยู่ด้วยนะ"}];}
+/* v1.91.566 (Man 28 Dec: "at the opening I should be able to go round and talk to everyone") — a board of faces: whoever has been greeted gets a tick, and it comes back
+   until everyone is done or the manager moves on. The first champion greeted still gets the small bonus, the others none (as before). HS = one evening's memory */
+const RG_WHO={baibua:["ใบบัว","ภาคเหนือ"],tabtim:["ทับทิม","ภาคอีสาน"],alicia:["อลิเซีย","ภาคกลาง"],chaba:["ชบา","ภาคใต้"],krerk:["คุณเกริก","ผู้จัดงาน"],pailin:["ไพลิน","ค่ายเวกเตอร์"]};
+function rgHall(G,ids,S,bye){const left=ids.filter(id=>!S.met[id]),any=!!bye||Object.keys(S.met).length>0;if(!left.length)return [];
+  const o=id=>({t:RG_WHO[id][0],face:id==="krerk"?"npc_krerk":id+"_casual",at:ids.indexOf(id),sub:RG_WHO[id][1],ok:!!S.met[id],fx:G2=>{if(!S.first&&RG_CID0&&Object.values(RG_CID0).includes(id)){S.first=id;rgMeet(G2,id,1);}S.met[id]=1;},then:[...rgHallTalk(G,id),{inject:()=>rgHall(G,ids,S,bye)}]});
+  const t=S.n++?`ยังมีอีก ${left.length} คนที่ยังไม่ได้ทัก`:S.t||"พอพิธีเปิดจบ แชมป์ทั้งสี่เดินลงจากเวที แล้วตรงมาที่โต๊ะของค่ายศิริชัย";
+  return [{n:"nar",show:[],t,choice:[...left.map(o),...(any?[{t:bye?"พอแค่นี้ กลับค่าย ▸":"พอแค่นี้ ไปต่อ ▸"}]:[]),...ids.filter(id=>S.met[id]).map(o)]}];}
+function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
+  if(id==="baibua")return [C("baibua","flustered","ผู้จัดการค่ายศิริชัยตัวจริงเลย… ค่ายเล็กเหมือนค่ายพ่อหนู แต่มาถึงงานนี้ได้ หนูอยากรู้มานานแล้วเจ้าว่าทำได้จะได"),
+    ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"กะทิใช่ไหม ท่าเสาเหมือนกัน… หนูได้ยินชื่อมาตั้งนานแล้ว"},C("kati","flustered","ห-หนูก็ได้ยินชื่อใบบัวค่ะ! ศอกบัวบานกลับหลังที่ลือกันนั่น…")])];
+  if(id==="tabtim")return [C("tabtim","happy","พี่ผู้จัดการ! ทับทิมจำหน้าได้ ไลฟ์ค่ายพี่สนุกมากเลย"),
+    ...rgIf(rgIn(G,"ploy"),[{n:"tabtim",with:"ploy",f:"happy",l:"casual",t:"อ้อ! นี่เองพลอยหมัดโคราช ลูกหลานบ้านเราที่ไปดังค่ายเชียงใหม่ ทับทิมอยากลองโดนสักหมัด"},C("ploy","happy","…อยากลองก็ขึ้นเวทีมาสิ")])];
+  if(id==="alicia")return [C("alicia","happy","Oh ค่ายที่ใคร ๆ ก็พูดถึง ตัวจริงดูธรรมดากว่าในคลิปนะคะ …ฉันชมนะ"),
+    ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"เธอคือคนที่อ่านสัญญาสิบสี่หน้าก่อนเซ็นใช่ไหม? คลิปนั้นยอดวิวเยอะกว่าคลิปไฟต์ฉันอีกนะ"},C("rin","happy","ก็ต้องอ่านสิคะ ตัวหนังสือเล็ก ๆ ท้ายสัญญามักเป็นส่วนที่แพงที่สุด")])];
+  if(id==="chaba")return [C("chaba","happy","…ชบา"),{n:"nar",t:"ชบาพยักหน้าครั้งเดียว แต่ยืนอยู่ตรงนั้นนานกว่าที่จำเป็น"},
+    ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"พี่ชบา!! พี่ชบาใช่ไหมคะ! มะลิเองไง มะลิตัวเล็กที่ไชยา!"},C("chaba","happy","…จำผิดคนแล้ว"),{n:"nar",t:"ชบาหันหลังเดินไป แต่มะลิทันเห็นว่าหูของเธอแดงไปถึงต้นคอ"},C("mali","sad","…ไม่ผิดคนหรอก มะลิจำได้")])];
+  if(id==="krerk")return [{n:"npc",who:"คุณเกริก",t:"ค่ายศิริชัยใช่ไหมครับ ผมอ่านประวัติค่ายคุณแล้ว ค่ายเล็กที่ไม่ยอมปิด ผมชอบเรื่องแบบนี้",choice:[
+      {t:"ขอบคุณที่จัดงานใหญ่ขนาดนี้",then:[{n:"npc",who:"คุณเกริก",t:"อย่าเพิ่งขอบคุณครับ ได้ถ้วยสักใบแล้วเราค่อยคุยกันยาว ๆ"}]},
+      {t:"ทำไมต้องไปถึงสี่ภาค",then:[{n:"npc",who:"คุณเกริก",t:"ของดีไม่ได้อยู่ที่เดียวครับ ผมแค่อยากเห็นมันมายืนอยู่บนเวทีเดียวกัน"}]}]}];
+  if(id==="pailin")return [C("pailin","happy","ค่ายคุณมีโอกาสได้ถ้วยใบแรกสามสิบเอ็ดเปอร์เซ็นต์ค่ะ …ฉันปัดขึ้นให้แล้ว",{choice:[
+      {t:"แล้วอีกหกสิบเก้าล่ะ",then:[C("pailin","happy","คือส่วนที่ฉันอยากเห็นว่าคุณจะทำยังไงค่ะ")]},
+      {t:"แท็บเล็ตก็คิดผิดได้นะ",then:[C("pailin","pout","ได้ค่ะ ปีนี้ผิดไปสองครั้ง …ทั้งสองครั้งเป็นค่ายคุณ")]}]})];
+  return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
-function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),R=G.region,meet=(id,v)=>G2=>rgMeet(G2,id,v);return [
+function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),HS={met:{},n:0};return [
  {tr:1,n:"nar",bg:"gala",t:"รถของค่ายจอดหน้าโรงแรมกลางกรุงเทพฯ ป้ายนาคาเอเนอร์จี้ดริงค์สูงเท่าตึกสามชั้น พญานาคสีเขียวทองขดตัวชูคออยู่กลางป้าย"},
  {n:"nar",t:"มาสคอตพญานาคตัวเท่าคนยืนโบกมืออยู่หน้าประตู ทุกครั้งที่มีแขกเดินผ่าน มันจะชกลมให้ดูสองที"},
  {n:"coach",t:"ครูใส่สูทครั้งล่าสุดตอนงานบวชหลานชาย… คอเสื้อมันรัดชะมัด"},
@@ -458,16 +481,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {tr:1,n:"npc",who:"พิธีกร",show:[{id:"chaba",l:"casual"}],t:"และแชมป์ภาคใต้ หมัดใต้ฝุ่น… ชบา!"},
  {tr:1,n:"chaba",f:"happy",l:"casual",t:"…มาชก ไม่ได้มาแหลง"},
  {n:"nar",t:"ห้องเงียบไปสามวินาที แล้วพิธีกรก็รีบชวนทุกคนปรบมือ"},
- {tr:1,n:"nar",t:"พอพิธีเปิดจบ แชมป์ทั้งสี่เดินลงจากเวที แล้วตรงมาที่โต๊ะของค่ายศิริชัย",choice:[
-   {t:"ทักใบบัวก่อน",fx:meet("baibua",1),then:[{n:"baibua",f:"flustered",l:"casual",t:"ผู้จัดการค่ายศิริชัยตัวจริงเลย… ค่ายเล็กเหมือนค่ายพ่อหนู แต่มาถึงงานนี้ได้ หนูอยากรู้มานานแล้วเจ้าว่าทำได้จะได"}]},
-   {t:"ทักทับทิมก่อน",fx:meet("tabtim",1),then:[{n:"tabtim",f:"happy",l:"casual",t:"พี่ผู้จัดการ! ทับทิมจำหน้าได้ ไลฟ์ค่ายพี่สนุกมากเลย"}]},
-   {t:"ทักอลิเซียก่อน",fx:meet("alicia",1),then:[{n:"alicia",f:"happy",l:"casual",t:"Oh ค่ายที่ใคร ๆ ก็พูดถึง ตัวจริงดูธรรมดากว่าในคลิปนะคะ …ฉันชมนะ"}]},
-   {t:"ทักชบาก่อน",fx:meet("chaba",1),then:[{n:"chaba",f:"happy",l:"casual",t:"…ชบา"},{n:"nar",t:"ชบาพยักหน้าครั้งเดียว แต่ยืนอยู่ตรงนั้นนานกว่าที่จำเป็น"}]}]},
- ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"กะทิใช่ไหม ท่าเสาเหมือนกัน… หนูได้ยินชื่อมาตั้งนานแล้ว"},{n:"kati",f:"flustered",l:"casual",t:"ห-หนูก็ได้ยินชื่อใบบัวค่ะ! ศอกบัวบานกลับหลังที่ลือกันนั่น…"}]),
- ...rgIf(ploy,[{n:"tabtim",with:"ploy",f:"happy",l:"casual",t:"อ้อ! นี่เองพลอยหมัดโคราช ลูกหลานบ้านเราที่ไปดังค่ายเชียงใหม่ ทับทิมอยากลองโดนสักหมัด"},{n:"ploy",f:"happy",l:"casual",t:"…อยากลองก็ขึ้นเวทีมาสิ"}]),
- ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"เธอคือคนที่อ่านสัญญาสิบสี่หน้าก่อนเซ็นใช่ไหม? คลิปนั้นยอดวิวเยอะกว่าคลิปไฟต์ฉันอีกนะ"},{n:"rin",f:"happy",l:"casual",t:"ก็ต้องอ่านสิคะ ตัวหนังสือเล็ก ๆ ท้ายสัญญามักเป็นส่วนที่แพงที่สุด"}]),
- ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"พี่ชบา!! พี่ชบาใช่ไหมคะ! มะลิเองไง มะลิตัวเล็กที่ไชยา!"},{n:"chaba",f:"happy",l:"casual",t:"…จำผิดคนแล้ว"},
-   {n:"nar",t:"ชบาหันหลังเดินไป แต่มะลิทันเห็นว่าหูของเธอแดงไปถึงต้นคอ"},{n:"mali",f:"sad",l:"casual",t:"…ไม่ผิดคนหรอก มะลิจำได้"}]),
+ {tr:1,inject:()=>rgHall(G,G.trial?[...RG_ORDER.map(r=>RG_CID0[r]),"krerk"]:RG_ORDER.map(r=>RG_CID0[r]),HS)},
  {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:krit"}],t:"ก่อนแชมป์ทั้งสี่จะเดินกลับโต๊ะ ผู้ชายในสูทสีเบจเดินเข้ามากระซิบข้างหูอลิเซีย แล้วยื่นมือถือให้ดู"},
  {n:"alicia",f:"pout",l:"casual",t:"…ขอตัวก่อนนะคะ"},
  {n:"nar",show:[],t:"อลิเซียมองมาที่ผู้จัดการแวบเดียว สายตาเย็นลงกว่าเมื่อครู่ แล้วเดินออกจากห้องไปกับผู้ชายคนนั้น"},
@@ -479,6 +493,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"pailin",f:"happy",t:"ข้อมูลของทุกค่ายในห้องนี้อยู่ในแท็บเล็ตของฉันหมดแล้วค่ะ …ขอให้สนุกกับการเดินทางนะคะ"},
  {n:"nar",show:[{id:"pailin"},{id:"npc:krerk"}],t:"คุณเกริกเดินเข้าไปจับมือไพลิน ตบไหล่เบา ๆ สองที ท่าทางเหมือนคนที่รู้จักกันมานานกว่าที่ใครในห้องรู้"},
  {n:"nar",show:[],t:"ช่างภาพเรียกทุกค่ายขึ้นถ่ายรูปหมู่หน้าป้ายพญานาค"},
+ {inject:()=>{HS.met.alicia=1;HS.t="ถ่ายรูปเสร็จ แขกเริ่มทยอยกลับ ยังพอมีเวลาทักคนอีก";HS.n=0;return rgHall(G,[...RG_ORDER.map(r=>RG_CID0[r]).filter(id=>!HS.met[id]),"krerk",...(G.F.pailin&&G.F.pailin.camp==="player"?[]:["pailin"])],HS,1);}},
  {tr:1,fx:G2=>{for(const r of RG_ORDER)rgTouch(G2,RG_CID[r]);}},{tr:1,n:"coach",t:"เอาล่ะ กลับไปซ้อมกัน เข็มขัดสิบหกเส้นไม่ได้มาเพราะใส่สูทหล่อหรอก"}];}
 /* the week after the first cup: the green-gold contract */
 const RG_C1_CALL={
@@ -2110,7 +2125,7 @@ const REGION={
     const intro=again?[]:[{n:"nar",t:`เช็กอินโรงแรมใน${D.name} ทุกคนวางกระเป๋า ${me.name}นั่งพันมืออยู่ปลายเตียงเงียบ ๆ`},
       T.local?{n:"nar",t:`ทริปนี้มาเที่ยว แต่คืนนี้เวทีท้องถิ่น${D.name}จัดศึกน็อกเอาต์ คนท้องถิ่นแปดคน ใครชนะสามไฟต์รวดคือแชมป์ประจำคืน ${me.name}ลงชื่อไว้แล้ว`}:
       roadCoachIn(G)?{n:"coach",t:`คืนนี้${op.name} แชมป์ประจำจังหวัด ชกต่อหน้าคนบ้านเขา อย่าตื่นเสียงเชียร์`}:{n:"nar",t:`คืนนี้${op.name} แชมป์ประจำจังหวัด ชกต่อหน้าคนบ้านเขา ครูแดงโทรมาสั้น ๆ ว่าอย่าตื่นเสียงเชียร์`}];
-    playScene([...intro,{n:"nar",t:"ยังมีเวลาก่อนขึ้นชก ทำอะไรดี?",choice:menu}],()=>{save();
+    playScene([...intro,{n:"nar",show:[],t:"ยังมีเวลาก่อนขึ้นชก ทำอะไรดี?",choice:menu}],()=>{save();
       if(T.goShop){T.goShop=0;this.shop(T,()=>this.hotel(b,T,go,1),1,1);return;}
       if(T.menuBack){T.menuBack=0;this.hotel(b,T,go,1);return;}
       T.goRing=0;playScene([{n:"nar",t:RG_TO_RING[(G.region.ringN=(G.region.ringN||0)+1)%RG_TO_RING.length]}],()=>go(),{bg:"hotel_room",look:"casual"});},{bg:"hotel_room",look:"casual"});},
@@ -2470,7 +2485,7 @@ const REGION={
       const st=c.state==="won"?`${typeof rsMini==="function"?rsMini(r):rgPx("cup")}พิชิตแชมป์แล้ว`:c.state==="series"?`${rgPx("vs")}ชิงแชมป์กับ${esc(C.champ)} ${c.w||0}-${c.l||0}`:c.state==="letter"?`${rgPx("mail")}พร้อมท้าชิง${esc(C.champ)}`:c.state==="lost"?"รอคำท้าครั้งใหม่":`เข็มขัด ${n}/4`;
       const pips=[0,1,2,3].map(i=>`<i class="${i<n||c.state==="won"?"on":""}"></i>`).join("");
       return `<div class="rgp-row" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><em>${pips}</em><span>${st}</span></div>${typeof epLine==="function"?epLine(G,r):""}</div>`;}).join("");
-    return `<section class="px card rg-path"><h3>เส้นทางสี่ภาค</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">แผนที่เนื้อเรื่อง</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>${pick?"เลือกภาคแรก ▸":"ออกเดินทาง ▸"}</button></div></section>`;},
+    return `<section class="px card rg-path"><h3>เส้นทางสี่ภาค</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">แผนที่เนื้อเรื่อง</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>ออกเดินทาง ▸</button></div></section>`;},
   travelHTML(G){const R=G.region,wk=this.tripWeek(G),now=wk===G.week;
     if(R.trip){const T=R.trip,D=ROAD_DEST[T.dest];return `<h2>🚐 เดินทาง · ศึกชิงเจ้าสี่ภาค</h2><p>นัดเดินทางไป<b>${esc(D?D.name:"")}</b> สัปดาห์ ${T.wk} แล้ว · ${esc(G.F[T.fid]?G.F[T.fid].name:"")}ขึ้นชก</p><p class="meta">ถึงสัปดาห์นั้น กดจบสัปดาห์แล้วออกเดินทาง</p><div class="mfoot"><button class="btn" data-act="rgcancel">ยกเลิกทริป (คืนเงิน)</button><button class="btn primary" data-act="closeModal">ปิด</button></div>`;}
     if(this.regPick(G))return this.regPickHTML(G);

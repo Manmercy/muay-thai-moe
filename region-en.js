@@ -212,7 +212,9 @@ const ROAD={st:null,
     return el;},
   /* real trip: charge:true takes the money; onArrive(plan) runs after the drive */
   open(destKey,opts={}){if(!ROAD_DEST[destKey])return;const riders=roadRiders(G).map(f=>f.id);
-    this.st={phase:"sheet",dest:destKey,car:roadCarKey(G),front:riders.find(id=>CANON_IDS.includes(id))||null,riders,opts,demo:false};this.el();this.draw();},
+    this.st={phase:"sheet",dest:destKey,car:roadCarKey(G),front:riders.find(id=>CANON_IDS.includes(id))||null,riders,opts,demo:false};this.el();
+    /* v1.91.566 (Man 28 Dec: "…choose who comes, then go"): the bill was settled on the party page, so a paid trip rolls at once — no second sheet. The seat by the driver goes round: whoever has sat there least */
+    if(opts.paid&&!opts.sponsor){const N=G.region?(G.region.frontN=G.region.frontN||{}):{},L=riders.filter(id=>ROAD_SHOTGUN[id]).sort((a,b)=>(N[a]||0)-(N[b]||0)||(G.F[b].bond||0)-(G.F[a].bond||0));if(L.length&&this.st.car!=="none"){this.st.front=L[0];N[L[0]]=(N[L[0]]||0)+1;}this.act("go");return;}this.draw();},
   /* free preview of any region, time, weather and car */
   demo(){const riders=G?roadRiders(G).map(f=>f.id).filter(id=>ROAD_TALK[id]):CANON_IDS.slice();
     this.st={phase:"demo",region:"north",time:"day",wet:false,car:G?roadCarKey(G):"minibus",front:riders[0]||null,riders,demo:true,opts:{}};this.el();this.draw();},
@@ -710,8 +712,31 @@ function rgWarn5(G,n,now){const me=G.player&&G.player.name||"Manager";return now
   {n:"coach",t:`${me}, word is this Four Regions tournament ends with a five-on-five night run by Naka.`},
   {n:"coach",t:`Right now the camp only has ${n} fighters. If we mean to get that far, better find more before then.`},
   {n:"coach",t:"An old rival, or a regional champion who's close to the camp — if hearts line up, she might want to move in with us."}];}
+/* v1.91.566 (Man 28 Dec: "at the opening I should be able to go round and talk to everyone") — a board of faces: whoever has been greeted gets a tick, and it comes back
+   until everyone is done or the manager moves on. The first champion greeted still gets the small bonus, the others none (as before). HS = one evening's memory */
+const RG_WHO={baibua:["Baibua","the North"],tabtim:["Tabtim","Isan"],alicia:["Alicia","the Central Plains"],chaba:["Chaba","the South"],krerk:["Khun Krerk","Organiser"],pailin:["Pailin","Vector Gym"]};
+function rgHall(G,ids,S,bye){const left=ids.filter(id=>!S.met[id]),any=!!bye||Object.keys(S.met).length>0;if(!left.length)return [];
+  const o=id=>({t:RG_WHO[id][0],face:id==="krerk"?"npc_krerk":id+"_casual",at:ids.indexOf(id),sub:RG_WHO[id][1],ok:!!S.met[id],fx:G2=>{if(!S.first&&RG_CID0&&Object.values(RG_CID0).includes(id)){S.first=id;rgMeet(G2,id,1);}S.met[id]=1;},then:[...rgHallTalk(G,id),{inject:()=>rgHall(G,ids,S,bye)}]});
+  const t=S.n++?`${left.length} left to greet`:S.t||"Once the opening is over, the four champions step down from the stage and head straight for Sirichai's table.";
+  return [{n:"nar",show:[],t,choice:[...left.map(o),...(any?[{t:bye?"That's enough, back to camp ▸":"That's enough, move on ▸"}]:[]),...ids.filter(id=>S.met[id]).map(o)]}];}
+function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
+  if(id==="baibua")return [C("baibua","flustered","The real Sirichai manager… a small camp like my father's, and you made it here. I've wanted to know for ages how you did it, jao."),
+    ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"You're Kati, aren't you? Tha Sao, same as me… I've heard your name for a long time."},C("kati","flustered","I-I've heard of you too, Baibua! That reverse spinning elbow everyone talks about…")])];
+  if(id==="tabtim")return [C("tabtim","happy","Manager! Tabtim recognises you! Your camp's lives are so much fun!"),
+    ...rgIf(rgIn(G,"ploy"),[{n:"tabtim",with:"ploy",f:"happy",l:"casual",t:"Oh! So this is Ploy of the Korat punch — one of our own who made her name at a Chiang Mai camp. Tabtim wants to take one of those punches!"},C("ploy","happy","…If you want to try, get in the ring.")])];
+  if(id==="alicia")return [C("alicia","happy","Oh, the camp everyone talks about. You look more ordinary than in the clips. …That's a compliment."),
+    ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"You're the one who read a fourteen-page contract before signing, right? That clip got more views than my fight clips."},C("rin","happy","Of course I read it. The small print at the end of a contract is usually the most expensive part.")])];
+  if(id==="chaba")return [C("chaba","happy","…Chaba."),{n:"nar",t:"Chaba nods once, then stays standing there longer than she needs to."},
+    ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"Big sis Chaba!! It's you, isn't it! It's Mali! Little Mali from Chaiya!"},C("chaba","happy","…Wrong person."),{n:"nar",t:"Chaba turns and walks off, but Mali catches her ears turning red all the way down her neck."},C("mali","sad","…It's not the wrong person. Mali remembers.")])];
+  if(id==="krerk")return [{n:"npc",who:"Khun Krerk",t:"Sirichai Gym, isn't it? I've read your camp's history. A small gym that refused to close. I like stories like that.",choice:[
+      {t:"Thank you for putting on something this big",then:[{n:"npc",who:"Khun Krerk",t:"Don't thank me yet. Win one of the cups, then we'll have a proper talk."}]},
+      {t:"Why all four regions?",then:[{n:"npc",who:"Khun Krerk",t:"Good things don't all live in one place. I just want to see them stand on the same stage."}]}]}];
+  if(id==="pailin")return [C("pailin","happy","Your gym has a thirty-one percent chance at the first cup. …I rounded up for you.",{choice:[
+      {t:"And the other sixty-nine?",then:[C("pailin","happy","That is the part I want to watch you work out.")]},
+      {t:"Tablets can be wrong, you know",then:[C("pailin","pout","It can. It has been wrong twice this year… and both times it was your gym.")]}]})];
+  return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
-function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),R=G.region,meet=(id,v)=>G2=>rgMeet(G2,id,v);return [
+function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),HS={met:{},n:0};return [
  {tr:1,n:"nar",bg:"gala",t:"The camp's van pulls up in front of a hotel in the middle of Bangkok. A Naga Energy Drink banner three storeys high hangs above, a green-gold naga coiled at the centre, head raised high."},
  {n:"nar",t:"A life-size naga mascot waves at the door. Every time a guest walks past, it throws two punches at the air."},
  {n:"coach",t:"The last time I wore a suit was my nephew's ordination… This collar's strangling me."},
@@ -739,16 +764,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {tr:1,n:"npc",who:"MC",show:[{id:"chaba",l:"casual"}],t:"And the champion of the South, the Typhoon Fist… Chaba!"},
  {tr:1,n:"chaba",f:"happy",l:"casual",t:"…I came to fight, not to talk."},
  {n:"nar",t:"The room goes silent for three seconds, then the MC hurriedly calls for applause."},
- {tr:1,n:"nar",t:"Once the opening is over, the four champions step down from the stage and head straight for Sirichai's table.",choice:[
-   {t:"Greet Baibua first",fx:meet("baibua",1),then:[{n:"baibua",f:"flustered",l:"casual",t:"The real Sirichai manager… a small camp like my father's, and you made it here. I've wanted to know for ages how you did it, jao."}]},
-   {t:"Greet Tabtim first",fx:meet("tabtim",1),then:[{n:"tabtim",f:"happy",l:"casual",t:"Manager! Tabtim recognises you! Your camp's lives are so much fun!"}]},
-   {t:"Greet Alicia first",fx:meet("alicia",1),then:[{n:"alicia",f:"happy",l:"casual",t:"Oh, the camp everyone talks about. You look more ordinary than in the clips. …That's a compliment."}]},
-   {t:"Greet Chaba first",fx:meet("chaba",1),then:[{n:"chaba",f:"happy",l:"casual",t:"…Chaba."},{n:"nar",t:"Chaba nods once, then stays standing there longer than she needs to."}]}]},
- ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"You're Kati, aren't you? Tha Sao, same as me… I've heard your name for a long time."},{n:"kati",f:"flustered",l:"casual",t:"I-I've heard of you too, Baibua! That reverse spinning elbow everyone talks about…"}]),
- ...rgIf(ploy,[{n:"tabtim",with:"ploy",f:"happy",l:"casual",t:"Oh! So this is Ploy of the Korat punch — one of our own who made her name at a Chiang Mai camp. Tabtim wants to take one of those punches!"},{n:"ploy",f:"happy",l:"casual",t:"…If you want to try, get in the ring."}]),
- ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"You're the one who read a fourteen-page contract before signing, right? That clip got more views than my fight clips."},{n:"rin",f:"happy",l:"casual",t:"Of course I read it. The small print at the end of a contract is usually the most expensive part."}]),
- ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"Big sis Chaba!! It's you, isn't it! It's Mali! Little Mali from Chaiya!"},{n:"chaba",f:"happy",l:"casual",t:"…Wrong person."},
-   {n:"nar",t:"Chaba turns and walks off, but Mali catches her ears turning red all the way down her neck."},{n:"mali",f:"sad",l:"casual",t:"…It's not the wrong person. Mali remembers."}]),
+ {tr:1,inject:()=>rgHall(G,G.trial?[...RG_ORDER.map(r=>RG_CID0[r]),"krerk"]:RG_ORDER.map(r=>RG_CID0[r]),HS)},
  {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:krit"}],t:"Before the four champions head back to their tables, a man in a beige suit leans in to whisper in Alicia's ear and holds out his phone."},
  {n:"alicia",f:"pout",l:"casual",t:"…Excuse me."},
  {n:"nar",show:[],t:"Alicia glances at the manager once, her eyes colder than a moment ago, and leaves the room with the man."},
@@ -760,6 +776,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"pailin",f:"happy",t:"Every camp in this room is already on my tablet. …Enjoy the trip."},
  {n:"nar",show:[{id:"pailin"},{id:"npc:krerk"}],t:"Khun Krerk walks over and shakes Pailin's hand, patting her shoulder twice, like two people who have known each other far longer than anyone here knows."},
  {n:"nar",show:[],t:"The photographer calls every camp up for a group photo in front of the naga banner."},
+ {inject:()=>{HS.met.alicia=1;HS.t="The photo is done and guests start to leave. There is still time to talk to a few more people.";HS.n=0;return rgHall(G,[...RG_ORDER.map(r=>RG_CID0[r]).filter(id=>!HS.met[id]),"krerk",...(G.F.pailin&&G.F.pailin.camp==="player"?[]:["pailin"])],HS,1);}},
  {tr:1,fx:G2=>{for(const r of RG_ORDER)rgTouch(G2,RG_CID[r]);}},{tr:1,n:"coach",t:"Right, back to training. Sixteen belts don't come from looking sharp in a suit."}];}
 /* the week after the first cup: the green-gold contract */
 const RG_C1_CALL={
@@ -2395,7 +2412,7 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
     const intro=again?[]:[{n:"nar",t:`Checked into a hotel in ${D.name}. Everyone drops their bags. ${me.name} sits at the end of the bed, quietly wrapping her hands`},
       T.local?{n:"nar",t:`This trip is a holiday, but tonight the local ring of ${D.name} runs a knockout of eight locals — win three in a row and you're champion of the night. ${me.name} is already signed up`}:
       roadCoachIn(G)?{n:"coach",t:`Tonight ${op.name}, the province champion, fights in front of her home crowd tonight. Don't let the cheering rattle you.`}:{n:"nar",t:`Tonight ${op.name}, the province champion, fights in front of her home crowd tonight. Kru Daeng calls briefly: don't let the cheering rattle you.`}];
-    playScene([...intro,{n:"nar",t:"There's still time before the bout. What now?",choice:menu}],()=>{save();
+    playScene([...intro,{n:"nar",show:[],t:"There's still time before the bout. What now?",choice:menu}],()=>{save();
       if(T.goShop){T.goShop=0;this.shop(T,()=>this.hotel(b,T,go,1),1,1);return;}
       if(T.menuBack){T.menuBack=0;this.hotel(b,T,go,1);return;}
       T.goRing=0;playScene([{n:"nar",t:RG_TO_RING[(G.region.ringN=(G.region.ringN||0)+1)%RG_TO_RING.length]}],()=>go(),{bg:"hotel_room",look:"casual"});},{bg:"hotel_room",look:"casual"});},
@@ -2759,7 +2776,7 @@ ${RG[r].champ}, the new champion of ${RG[r].name} is open to a title challenge a
       const st=c.state==="won"?`${typeof rsMini==="function"?rsMini(r):rgPx("cup")} Champion beaten`:c.state==="series"?`${rgPx("vs")} Title series vs ${esc(C.champ)} ${c.w||0}-${c.l||0}`:c.state==="letter"?`${rgPx("mail")} Ready to challenge ${esc(C.champ)}`:c.state==="lost"?"Waiting for a new challenge":`Belts ${n}/4`;
       const pips=[0,1,2,3].map(i=>`<i class="${i<n||c.state==="won"?"on":""}"></i>`).join("");
       return `<div class="rgp-row" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><em>${pips}</em><span>${st}</span></div>${typeof epLine==="function"?epLine(G,r):""}</div>`;}).join("");
-    return `<section class="px card rg-path"><h3>The road through four regions</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">Story map</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>${pick?"Pick your first region ▸":"Travel ▸"}</button></div></section>`;},
+    return `<section class="px card rg-path"><h3>The road through four regions</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">Story map</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>Hit the road ▸</button></div></section>`;},
   travelHTML(G){const R=G.region,wk=this.tripWeek(G),now=wk===G.week;
     if(R.trip){const T=R.trip,D=ROAD_DEST[T.dest];return `<h2>🚐 Travel · Four Regions Championship</h2><p>Trip booked to <b>${esc(D?D.name:"")}</b> week ${T.wk} booked · ${esc(G.F[T.fid]?G.F[T.fid].name:"")} fights</p><p class="meta">When that week comes, end the week to set off</p><div class="mfoot"><button class="btn" data-act="rgcancel">Cancel trip (refund)</button><button class="btn primary" data-act="closeModal">Close</button></div>`;}
     if(this.regPick(G))return this.regPickHTML(G);
@@ -7782,6 +7799,147 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
 
 if(typeof REGION!=="undefined"&&!REGION.__rk){REGION.__rk=1;const w0=REGION.weekly;REGION.weekly=function(G){w0.call(this,G);try{rkWeekly(G);}catch(e){console.error(e);}};}
 
+/* v1.91.566 (Man 28 Dec: "tap the truck → a pixel map of Thailand with the places to choose → confirm the fuel → choose who comes, a better layout → go"):
+   the way out of the gate in four screens. The map is painted from public-domain province borders (Natural Earth); a/rmap.webp is 195×333 drawn at whole
+   pixels, a/rmap_lk_* darkens a region that is still closed, a/rmap_ol_* lights the one being looked at.
+   Screens keep the old modal names (rgtravel = map + confirm, rgplan = who comes), so the guide, the stats and the back button still know where they are.
+   Nothing about cost, seats, booking or opponents changes here. */
+const RM_PIN={ /* x,y on the 195×333 map (nudged apart so a thumb can hit each one) · side the name sits on */
+ chiangrai:[64,21,"l"],nan:[85,45,"r"],lampang:[61,62,"r"],uttaradit:[74,83,"r"],
+ udon:[126,73,"r"],khonkaen:[122,98,"r"],buriram:[133,131,"b"],ubon:[167,119,"b"],
+ lopburi:[86,121,"l"],suphan:[61,138,"l"],phetchaburi:[62,168,"l"],chanthaburi:[112,177,"r"],
+ chumphon:[50,221,"r"],surat:[55,246,"r"],nakhonsi:[67,268,"r"],songkhla:[82,294,"r"]};
+const RM_CAMP=[44,42],RM_FIN={north:[35,66,"b"],isan:[107,128,"t"],central:[85,146,"b"],south:[29,279,"b"]};
+const RM_VAN=[["....kkkkkkkkk...",".kkggggggggggkk.","kggwwgwwgwwgbbk.","kggwwgwwgwwgbbbk","kggggggggggggggk","kyggggggggggggyk","kkkddkkkkkkddkkk","..kdwk....kdwk..","...kk......kk..."],{k:"#1c1230",g:"#2f8a4f",w:"#dff3ff",b:"#8fd3ff",y:"#ffd65a",d:"#3a3550"}];
+let RM_VANU=null;const rmVan=()=>RM_VANU=RM_VANU||pxIcon(RM_VAN[0],RM_VAN[1]);
+const rmFuelBand={cheap:"cheap",mid:"Normal",high:"pricey"};
+/* before the first belt every region can still be the first one, even when one was picked on the old page */
+function rmFree(G){const R=G.region;return REGION.regPick(G)||(!!R.first&&rgEd(G)===1&&!REGION.beltTotal(G)&&!Object.keys(R.arrived||{}).length&&!R.trip);}
+/* who comes by default: the girl with a story there first, then the closest, as many as the car seats */
+function rmParty(G,dest){const max=roadSeats(G),cand=roster(G).filter(f=>!f.injury||f.injury<3);
+  if(!UI.rgParty){const pr=REGION.pairDue(G,dest);UI.rgParty=[...cand].sort((a,b)=>(b.id===pr)-(a.id===pr)||(b.bond||0)-(a.bond||0)).map(f=>f.id).slice(0,max);}
+  UI.rgParty=UI.rgParty.filter(id=>cand.some(f=>f.id===id)).slice(0,max);return cand;}
+function rmLeg(a,b){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,k=Math.min(16,L*.16);return `M${a[0]} ${a[1]} Q${(mx+dy/L*k).toFixed(1)} ${(my-dx/L*k).toFixed(1)} ${b[0]} ${b[1]}`;}
+let RM_LAST="";
+Object.assign(REGION,{
+  travelHTML(G){this.css();const R=G.region,T=R.trip,wk=this.tripWeek(G),free=rmFree(G);
+    if(UI.rgSel&&!RM_PIN[UI.rgSel])UI.rgSel=null;const sel=T?T.dest:UI.rgSel,sr=sel?ROAD_DEST[sel].r:null,key="m:"+(sel||""),fresh=RM_LAST!==key;RM_LAST=key;
+    const open=r=>free||this.regOpen(G,r),at=(x,y)=>`left:${(x/195*100).toFixed(2)}%;top:${(y/333*100).toFixed(2)}%`;
+    const pins=RG_ORDER.map(r=>{const C=RG[r],B=(R.belts||{})[r]||{},op=open(r);return C.prov.map(p=>{const D=ROAD_DEST[p],P=RM_PIN[p];if(!D||!P)return "";const got=!!B[p],ep=op&&typeof epDueAt==="function"?epDueAt(G,p):null;
+      return `<button class="rm-pin s-${P[2]}${got?" got":""}${op?"":" lock"}${sel===p?" on":""}${ep?" due":""}" style="${at(P[0],P[1])};--rc:${C.col}" data-act="rgmpin" data-v="${p}" data-r="${r}" aria-label="${esc(D.name)}${got?" belt won":""}"><i>${rgPx(!op?"lock":got?"belt":"vs")}</i><span>${esc(p==="ubon"?"Ubon":D.name)}</span>${ep?`<em>${rgPx("mail")}</em>`:""}</button>`;}).join("")
+      +(()=>{const F=RM_FIN[r],c=(R.champ||{})[r]||{},hot=op&&this.beltCount(G,r)>=4&&c.state!=="won"&&c.state!=="locked",blink=c.state==="letter"||(c.state==="series"&&c.visit==="due"),won=c.state==="won",cid=this.champId[r]||RG_CID0[r],im=G.F[cid]&&REGIONAL_IDS.includes(cid)?faceSrc(cid,"happy"):`${ASSET}${RG_CID0[r]}_happy_face.webp`;
+        return `<button class="rm-pin fin s-${F[2]}${hot?" ready":""}${hot&&blink?" hot":""}${won?" won":""}${op?"":" lock"}" style="${at(F[0],F[1])};--rc:${C.col}" data-act="rgmfin" data-v="${r}" data-r="${r}" aria-label="Champion of ${esc(C.name)}"><i><img src="${im}" alt=""></i><span>${esc(C.champ)}</span></button>`;})();}).join("");
+    const shades=RG_ORDER.filter(r=>!open(r)).map(r=>`<img class="rm-ly" src="${ASSET}rmap_lk_${r}.webp" alt="">`).join("")+(sr?`<img class="rm-ly rm-ol" src="${ASSET}rmap_ol_${sr}.webp" alt="">`:"");
+    const sp=sel?RM_PIN[sel]:null,route=sp?`<svg class="rm-rt" viewBox="0 0 195 333" aria-hidden="true"><path class="b" d="${rmLeg(RM_CAMP,sp)}"/><path class="f" d="${rmLeg(RM_CAMP,sp)}"/></svg>`:"";
+    const car=roadCarKey(G),ft=roadFuelOf(car),fp=roadFuel(G,gameWeek(G),ft),fb=roadFuelBand(fp,ft),belts=this.beltTotal(G);
+    const say=T?"Trip already booked":!wk?"No free week left this year":free?"Tap your first province":this.regAll(G)?"Tap where you want to go":`2 belts open the other 3 regions`;
+    return `<div class="rm${sel?" has":""}"><div class="rm-view"><div class="rm-map" style="--sh:${sp?Math.max(0,(sp[1]-92)/333*100).toFixed(1):0}%"><img class="rm-base" alt="Map of Thailand" src="${ASSET}rmap.webp">${shades}${route}
+        <div class="rm-camp" style="${at(RM_CAMP[0],RM_CAMP[1])}"><i>${rmVan()}</i><span>Our camp</span></div>${pins}
+        <div class="rm-top"><h2>Where to?</h2><p>${say}</p><b>${rgPx("belt")}${belts}/16</b></div>
+        <div class="rm-info">${car==="none"?`<span>${esc(roadCarName(car))}</span><small>One ticket per person</small>`:`<small>${esc(ROAD_FUELS[ft].n)}</small><b class="${fb}">฿${fp.toFixed(2)} <u>${rmFuelBand[fb]}</u></b>`}<small>Camp money</small><b>${fmt(G.cash)}</b></div></div></div>
+      ${T?this.rmBooked(G,T):sel?this.rmConfirm(G,sel,wk,free,fresh):""}${G.devTravel&&!sel?`<div class="rm-dev">${this.travelDevHTML(G)}</div>`:""}</div>`;},
+  rmHead(dest){const D=ROAD_DEST[dest],C=RG[D.r],bg=dest==="chanthaburi"?"bg_region_east":`bg_ring_${dest}`;return `<div class="rm-ph" style="--rc:${C.col};background-image:url(${ASSET}${bg}.webp)"><small>${esc(C.name)}</small><h3>${esc(D.name)}</h3></div>`;},
+  rmBooked(G,T){const f=G.F[T.fid],o=G.F[T.opp];return `<section class="rm-sheet" style="--rc:${RG[ROAD_DEST[T.dest].r].col}">${this.rmHead(T.dest)}<div class="rm-bd"><p class="rm-l"><b>Week ${T.wk}</b> · ${f?esc(f.name):""} vs ${o?esc(o.name):""}</p><p class="meta">End that week and the truck leaves</p></div>
+      <div class="rm-ft"><button class="btn" data-act="rgcancel">Cancel, refund</button><button class="btn primary" data-act="closeModal">Close</button></div></section>`;},
+  /* screen 3: one province, one bill, yes or no */
+  rmConfirm(G,dest,wk,free,fresh){const D=ROAD_DEST[dest],C=RG[D.r],R=G.region,got=!!((R.belts||{})[D.r]||{})[dest],ep=typeof epDueAt==="function"?epDueAt(G,dest):null;rmParty(G,dest);
+    /* who would like to come along for this chapter (was on the old list, v1.91.543) */
+    const way=ep&&typeof EP_WAYS!=="undefined"?(EP_WAYS[ep.id]||[]).find(x=>x.need&&x.need!==epCid(D.r)&&rgIn(G,x.need)):null,nm=way?(G.F[way.need]?G.F[way.need].name:EP_HINT[way.need]||""):"";
+    const abs=this.base(G)+(wk||G.week),P=roadPlan(G,dest,null,abs),bus=P.car==="none",W=RG_PSP[dest],n=this.beltTotal(G),poor=G.cash<Math.max(0,P.fuel+P.toll);
+    const facts=[[`${D.km}`,"km"],[P.nights||"1 day",P.nights?"nights away":"same day"],[`+${P.fat}`,"Fatigue"]];
+    return `<section class="rm-sheet${fresh?" in":""}" style="--rc:${C.col}">${this.rmHead(dest)}<div class="rm-bd">
+      <div class="rm-op"><i style="background-image:url(${ASSET}rgp_${dest}_sheet.webp)"></i><span>${got?`<b>Local ring show</b><small>Belt already won · visit for 3 fights in a row</small>`:`<b>${esc(this.oppName(G,dest))}</b><small>Province champion Lv.${rgBeltLv(G,n)}${W?` · best at ${WNAME[W[1]]}`:""}</small>`}${ep?`<small class="rm-ep">${rgPx("mail")} A story with ${esc(C.champ)} is waiting here</small>`:""}${nm?`<small>${esc(nm)+" would like to come"}</small>`:""}</span></div>
+      <div class="rm-fa">${facts.map(x=>`<span><b>${x[0]}</b><small>${x[1]}</small></span>`).join("")}</div>
+      <div class="rm-oil"><span>${bus?"Bus tickets, there and back":P.ft==="ev"?"Charging, there and back":"Fuel, there and back"}<small>${bus?"per person":`${Math.round(P.litres)} ${P.unit||"litre"} × ฿${P.price.toFixed(2)}${P.toll?` · tolls ${fmt(P.toll)}`:""}`}</small></span><b>${fmt(bus?Math.round(P.bus/Math.max(1,P.onBus)):P.fuel)}</b></div>
+      <p class="meta">${free?`Starting with ${esc(C.name)} · 2 belts open the other 3 regions`:"Food and beds depend on how many come, on the next page"}</p></div>
+      <div class="rm-ft"><button class="btn" data-act="rgmback">◂ Pick again</button><button class="btn primary" data-act="rgmok" data-v="${dest}" ${wk&&!poor?"":"disabled"}>${!wk?"No free week":poor?"Not enough money":"OK, let's go here ▸"}</button></div></section>`;},
+  /* screen 4: everyone on one page — tap a card to bring her along, the glove picks who fights */
+  planHTML(dest){this.css();const D=ROAD_DEST[dest],C=RG[D.r],R=G.region,wk=this.tripWeek(G);if(!wk)return `<div class="rm-pl"><h2>${esc(D.name)}</h2><p>No free week left to travel this year</p></div>`;
+    const cand=rmParty(G,dest),max=roadSeats(G),RD=this.riders(G,wk),got=!!((R.belts||{})[D.r]||{})[dest],pr=this.pairDue(G,dest),coach=roadCoachAvail(G),cin=roadCoachIn(G),bus=roadCarKey(G)==="none";
+    const go=RD.filter(f=>UI.rgParty.includes(f.id));if(!UI.rgFid||!go.some(f=>f.id===UI.rgFid)){const b=[...go].sort((a,b)=>(b.lvl||1)-(a.lvl||1)||(a.fatigue||0)-(b.fatigue||0))[0];UI.rgFid=b?b.id:null;}
+    const me=UI.rgFid&&G.F[UI.rgFid],now=wk===G.week,abs=this.base(G)+wk,P=roadPlan(G,dest,null,abs),poor=G.cash<P.total,W=RG_PSP[dest],lv=rgBeltLv(G,this.beltTotal(G));
+    const line=(k,v)=>v?`<div class="kv-row"><span>${k}</span><b class="num">${fmt(v)}</b></div>`:"";
+    const card=f=>{const on=UI.rgParty.includes(f.id),full=!on&&UI.rgParty.length>=max,fit=RD.some(x=>x.id===f.id),ft=f.id===UI.rgFid,fg=Math.round(f.fatigue||0);
+      return `<div class="rmc${on?" on":""}${ft?" ft":""}${full?" full":""}" style="--fc:${f.color||"#d9a21b"}"><button class="rmc-m" data-act="rgparty" data-v="${f.id}" aria-pressed="${on}" ${full?"disabled":""}>${faceImg(f)}<b>${esc(f.name)}</b><small>${fit?`Lv.${f.lvl||1} · <u class="${fg>=60?"bad":fg>=35?"mid":""}">Tired ${fg}</u>`:f.injury?`injured ${f.injury} weeks`:"can't fight"}</small>${pr===f.id?`<em>${rgPx("chat")} has a story with ${esc(C.champ)}</em>`:""}</button>
+        <button class="rmc-f" data-act="rgfid" data-v="${f.id}" aria-pressed="${ft}" ${fit&&(!full||on)?"":"disabled"}>${ft?"Fight!":fit?"Let her fight":"Cheers"}</button></div>`;};
+    const cc=coach?`<div class="rmc coach${cin?" on":""}" style="--fc:#d98a4a"><button class="rmc-m" data-act="rgcoach" aria-pressed="${cin}"><img class="face" src="${faceSrc("coach","happy")}" alt=""><b>Kru Daeng</b><small>${cin?"Corner advice":"Looks after camp"}</small></button><span class="rmc-f">${cin?"Comes along":"Stays"}</span></div>`:"";
+    const net=typeof weeklyNet==="function"?weeklyNet(G):0,left=G.cash-P.total,thin=!poor&&net<0&&left<-net*4;
+    return `<div class="rm-pl" style="--rc:${C.col}"><header><button class="btn sm" data-act="rgmmap" aria-label="Back to the map">◂</button><h2>Who goes to ${esc(D.name)}</h2><span class="rm-seat">${bus?UI.rgParty.length:`${UI.rgParty.length}/${max}`} seats</span></header>
+      <div class="rm-vs" style="background-image:url(${ASSET}${dest==="chanthaburi"?"bg_region_east":`bg_ring_${dest}`}.webp)"><div class="a">${me?`<img src="${stand(me.id,"fight","happy")}" alt="" style="--cx:${((STANDFIT[`${me.id}_fight_happy`]||[0,0,.5])[2]*100).toFixed(1)}%">`:""}<span><b>${me?esc(me.name):"Not chosen"}</b><small>${me?`Lv.${me.lvl||1}`:"Tap “Let her fight”"}</small></span></div><i class="vs">VS</i>
+        <div class="b"><i style="background-image:url(${ASSET}rgp_${dest}_sheet.webp)"></i><span><b>${got?"Local show":esc(this.oppName(G,dest))}</b><small>${got?"3 fights in a row":`Lv.${lv}${W?` · ${WNAME[W[1]]}`:""}`}</small></span></div></div>
+      <div class="rm-grid pxscroll">${cand.map(card).join("")}${cc}</div>
+      <footer>${this.lvWarn(G,me)}<details class="rm-bill"${UI.rgBill?" open":""}><summary data-act="rgmbill"><span>Trip total <b class="${poor?"redt":"goldt"}">${fmt(P.total)}</b></span><small class="${poor||thin?"redt":""}">Left ${fmt(left)}</small></summary>
+        <div>${line(`${P.ft==="ev"?"Electricity":"Fuel"} ${Math.round(P.litres)} ${P.unit||"litre"}`,P.fuel)}${line("Tolls",P.toll)}${line(`Bus tickets × ${P.onBus}`,P.bus)}${line(`Lodging ${P.nights} night(s)`,P.lodge)}${line(`Food × ${P.people} people (incl. the manager ${cin?" and Kru Daeng":""})`,P.food)}${P.help?`<div class="kv-row"><span>Organiser pays</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}</div></details>
+        ${thin?`<p class="redt">What is left covers camp costs for about ${Math.max(0,Math.floor(left/-net))} weeks</p>`:""}
+        ${this.canQuick(G,dest)?`<label class="rg-quick"><input type="checkbox" data-act="rgquick" ${R.quickPref?"checked":""}> Quick trip <small class="meta">skips the drive and the hotel</small></label>`:""}
+        <button class="btn primary rm-go" data-act="${now?"rggonow":"rggo"}" data-v="${dest}" ${me&&!poor?"":"disabled"}>${poor?"Not enough money":!me?"Choose who fights first":now?`<b>Set off ▸</b><small>Ends this week and leaves right away</small>`:`<b>Book week ${wk} ▸</b><small>End the week when it comes and the truck leaves</small>`}</button></footer></div>`;}
+});
+if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo,_fid=ACT.rgfid,_pt=ACT.rgparty;Object.assign(ACT,{
+  rgtravel:function(d){if(!(UI.modal&&UI.modal.type==="rgtravel")){UI.rgSel=null;RM_LAST="";}return _tr.call(ACT,d);},
+  rgmpin:d=>{const D=ROAD_DEST[d.v];if(!D||!G.region||G.region.trip)return;if(!rmFree(G)&&!REGION.regOpen(G,D.r)){toast(REGION.regNeed(D.r));return;}AU.sfx&&AU.sfx("ui");UI.rgParty=null;UI.rgFid=null;UI.rgSel=UI.rgSel===d.v?null:d.v;render();},
+  rgmback:()=>{UI.rgSel=null;render();},
+  rgmmap:()=>{const k=UI.modal&&UI.modal.dest;UI.rgSel=k||null;RM_LAST="m:"+(k||"");UI.modal={type:"rgtravel"};render();},
+  rgmok:d=>{UI.rgFid=null;UI.rgBill=false;AU.sfx&&AU.sfx("sign");UI.modal={type:"rgplan",dest:d.v};render();},
+  rgmfin:d=>{const r=d.v,c=(G.region.champ||{})[r]||{},C=RG[r];if(!REGION.regOpen(G,r)&&!rmFree(G)){toast(REGION.regNeed(r));return;}if(c.state==="won"){toast(`Already beat ${C.champ}`);return;}
+    const n=REGION.beltCount(G,r);if(n<4||c.state==="locked"){toast(`${C.champ}, the new champion of ${C.name} · win all 4 belts here first (${n}/4)`);return;}UI.modal={type:"rgfin",r};render();},
+  rgmbill:()=>{UI.rgBill=!UI.rgBill;render();},
+  /* picking who fights brings her along; the last seat makes room for her */
+  rgfid:function(d){if(UI.modal&&UI.modal.type==="rgplan"){const P=UI.rgParty=UI.rgParty||[];if(!P.includes(d.v)){if(P.length>=roadSeats(G))P.pop();P.push(d.v);}}return _fid.call(ACT,d);},
+  rgparty:function(d){if(UI.rgFid===d.v&&(UI.rgParty||[]).includes(d.v))UI.rgFid=null;return _pt.call(ACT,d);},
+  rggonow:function(d){if(rmFree(G))G.region.first=null;UI.rgSel=null;return _go.call(ACT,d);},
+  rggo:function(d){if(rmFree(G))G.region.first=null;UI.rgSel=null;return _bk.call(ACT,d);}});}
+{const c0=REGION.css;REGION.css=function(){c0.call(this);if(typeof document==="undefined"||document.getElementById("rm-css"))return;const st=document.createElement("style");st.id="rm-css";st.textContent=`
+.overlay:has(>.m-rgtravel),.overlay:has(>.m-rgplan){padding:0;overflow:hidden;background:#151026}
+.modal.m-rgtravel,.modal.m-rgplan{width:100%;height:100dvh;max-height:none;margin:0;padding:0;border:0;box-shadow:none;clip-path:none;background:none;display:block;overflow:hidden}
+.m-rgtravel>.xbtn,.m-rgplan>.xbtn{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:12}
+.rm{position:absolute;inset:0;background:linear-gradient(#433f5f 0 12%,#2a4a78 55%,#1a4a78);overflow:hidden}
+.rm-view{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start}
+.rm-map{position:relative;flex:none;width:min(100vw,calc(100dvh*.5856));aspect-ratio:195/333;transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+.rm.has .rm-map{transform:translateY(calc(var(--sh)*-1))}
+.rm-base,.rm-ly{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;display:block}.rm-ol{animation:rmol 1.2s steps(2) infinite}@keyframes rmol{50%{opacity:.55}}
+.rm-rt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;overflow:visible}.rm-rt path{stroke-width:2;shape-rendering:crispEdges}.rm-rt .b{stroke:#1c1230;stroke-width:4;stroke-dasharray:4 3}.rm-rt .f{stroke:#ffe27a;stroke-dasharray:4 3}.rm-rt path{animation:rmrt .7s linear infinite}@keyframes rmrt{to{stroke-dashoffset:-7}}
+.rm-pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;font:inherit;color:#fff;z-index:3;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rm-pin i{display:grid;place-items:center;width:28px;height:28px;background:var(--rc);box-shadow:0 0 0 2px #fff3b0,0 0 0 4px #1c1230,0 6px 0 2px rgba(20,10,34,.45);font-style:normal}.rm-pin .rgpx{margin:0;box-shadow:none;background:none;width:auto;height:auto;padding:0}.rm-pin .rgpx svg,.rm-pin .rgpx img{width:20px;height:20px;display:block}
+.rm-pin span,.rm-camp span{position:absolute;white-space:nowrap;font:700 13px/1.1 "IBM Plex Sans Thai",system-ui,sans-serif;color:#fff;text-shadow:0 0 3px #150c26,1.5px 0 0 #150c26,-1.5px 0 0 #150c26,0 1.5px 0 #150c26,0 -1.5px 0 #150c26,1px 1px 0 #150c26,-1px -1px 0 #150c26,1px -1px 0 #150c26,-1px 1px 0 #150c26;pointer-events:none}
+.s-r span{left:41px;top:15px}.s-l span{right:41px;top:15px}.s-b span{top:42px;left:50%;transform:translateX(-50%)}.s-t span{bottom:42px;left:50%;transform:translateX(-50%)}
+.rm-pin:not(.lock):not(.got):not(.fin) i{animation:rmpin 1.4s steps(2) infinite}@keyframes rmpin{50%{transform:translateY(-3px)}}
+.rm-pin.got i{background:#3a3350;box-shadow:0 0 0 2px #f7d24a,0 0 0 4px #1c1230}.rm-pin.lock i{background:#3b3754;box-shadow:0 0 0 2px #6d6690,0 0 0 4px #1c1230}.rm-pin.lock span{color:#b9b2d2}
+.rm-pin.on{z-index:6}.rm-pin.on i{box-shadow:0 0 0 3px #fff,0 0 0 6px #e23b4e,0 0 18px 6px rgba(255,214,90,.75);animation:none;transform:scale(1.15)}
+.rm-pin em{position:absolute;left:28px;top:-3px;font-style:normal;background:#ffd65a;padding:2px;box-shadow:0 0 0 2px #1c1230}.rm-pin em .rgpx svg,.rm-pin em .rgpx img{width:13px;height:13px}
+.rm-pin.fin i{border-radius:50%;overflow:hidden;width:30px;height:30px;background:#1c1230;box-shadow:0 0 0 2px var(--rc),0 0 0 4px #1c1230}.rm-pin.fin img{width:100%;height:100%;object-fit:cover;display:block}.rm-pin.fin span{font-size:11px;color:#ffe9b0}.rm-pin.fin:not(.ready):not(.won) img{filter:brightness(.72) saturate(.75)}.rm-pin.fin.won i,.rm-pin.fin.ready i{box-shadow:0 0 0 3px #ffd65a,0 0 0 5px #1c1230}.rm-pin.fin.hot i{animation:rmhot .8s steps(2) infinite}@keyframes rmhot{50%{box-shadow:0 0 0 4px #fff,0 0 0 7px #e23b4e}}
+.rm-camp{position:absolute;z-index:4;width:44px;height:26px;margin:-15px 0 0 -22px;pointer-events:none}.rm-camp i{display:block}.rm-camp i svg,.rm-camp i img{width:42px;height:auto;display:block;filter:drop-shadow(0 2px 0 rgba(20,10,34,.5))}.rm-camp span{right:46px;top:4px;left:auto;color:#ffe27a}
+.rm-top{position:absolute;right:3%;top:calc(2% + 46px + env(safe-area-inset-top,0px));left:54%;text-align:right;display:grid;justify-items:end;gap:2px;pointer-events:none;z-index:2}.rm-top h2{margin:0;font-size:22px;color:#ffd65a;text-shadow:2px 2px 0 #150c26;position:absolute;right:52px;top:-42px;white-space:nowrap}.rm-top p{margin:0;font-size:13px;line-height:1.35;text-shadow:1px 1px 0 #150c26;color:#fff}.rm-top b{display:flex;gap:4px;align-items:center;font-size:15px;color:#ffe9b0;text-shadow:1px 1px 0 #150c26}
+.rm-info{position:absolute;right:3%;bottom:calc(3% + env(safe-area-inset-bottom,0px));display:grid;justify-items:end;gap:0;text-align:right;color:#fff;text-shadow:1px 1px 0 #0c2440;z-index:2;pointer-events:none}.rm-info span{font-weight:700;font-size:14px}.rm-info small{font-size:12px;color:#cfe6f4}.rm-info b{font-size:17px;margin-bottom:4px}.rm-info b u{text-decoration:none;font-size:12px}.rm-info .cheap{color:#9dffb0}.rm-info .high{color:#ffb0a8}
+.rm-sheet{position:absolute;left:0;right:0;bottom:0;z-index:10;background:#1b1430;box-shadow:0 -4px 0 var(--rc),0 -8px 0 #0d0818;padding-bottom:env(safe-area-inset-bottom,0px);display:grid}.rm-sheet.in{animation:rmin .24s cubic-bezier(.2,.9,.3,1)}@keyframes rmin{from{transform:translateY(100%)}}
+.rm-ph{height:74px;background-size:cover;background-position:center 42%;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 12px}.rm-ph::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,12,36,.86),rgba(20,12,36,.25) 70%,transparent)}.rm-ph>*{position:relative}.rm-ph h3{margin:0;font-size:24px;line-height:1.15;color:#fff;text-shadow:2px 2px 0 #150c26}.rm-ph small{align-self:flex-start;background:var(--rc);color:#fff;font-weight:700;font-size:12px;padding:1px 8px}
+.rm-bd{display:grid;gap:8px;padding:10px 12px 4px}.rm-bd p{margin:0}.rm-l{font-size:16px}
+.rm-op{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center}.rm-op>i{width:52px;height:52px;background-color:#2b2146;background-size:400% 600%;background-position:33.333% 20.6%;image-rendering:pixelated;box-shadow:inset 0 0 0 2px var(--rc)}.rm-op span{display:grid;gap:1px;min-width:0}.rm-op b{font-size:16px;line-height:1.25}.rm-op small{color:var(--muted);font-size:13px}.rm-op .rm-ep{color:#ffd65a;display:flex;gap:4px;align-items:center}
+.rm-fa{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.rm-fa span{display:grid;justify-items:center;background:rgba(0,0,0,.28);padding:5px 4px}.rm-fa b{font-size:16px;line-height:1.2}.rm-fa small{font-size:12px;color:var(--muted)}
+.rm-oil{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0f3d2e;box-shadow:inset 0 0 0 2px #d9a21b;padding:8px 12px}.rm-oil span{display:grid;font-weight:700;font-size:15px}.rm-oil small{font-weight:400;font-size:12px;color:#bfe3cf}.rm-oil>b{font-size:24px;color:#ffd65a;white-space:nowrap}
+.rm-ft{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:8px 12px 12px}.rm-ft .btn{min-height:48px;justify-content:center}.rm-ft .primary{font-size:17px}
+.rm-dev{position:absolute;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(20,12,36,.92);z-index:9;padding:6px}
+.rm-pl{position:absolute;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:#171028;padding-top:env(safe-area-inset-top,0px)}
+.rm-pl header{display:flex;align-items:center;gap:8px;padding:8px 58px 8px 10px;min-height:56px}.rm-pl header .btn{min-width:42px;min-height:40px;justify-content:center}.rm-pl header h2{margin:0;font-size:18px;line-height:1.2;flex:1;min-width:0}.rm-seat{font-weight:700;font-size:14px;color:#ffd65a;white-space:nowrap}
+.rm-vs{position:relative;height:clamp(104px,18dvh,150px);background-size:cover;background-position:center 46%;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;box-shadow:0 3px 0 var(--rc),0 -3px 0 var(--rc)}.rm-vs::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(24,12,40,.72),rgba(24,12,40,.2) 50%,rgba(24,12,40,.72))}
+.rm-vs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:52px;background:linear-gradient(transparent,rgba(14,8,26,.88));z-index:1}.rm-vs>div{position:relative;overflow:hidden}.rm-vs .a img{position:absolute;height:calc(100%*4.1);left:34%;top:-6%;transform:translateX(calc(var(--cx)*-1));max-width:none;max-height:calc(1448px*var(--dprc,1))}.rm-vs .b i{position:absolute;right:14%;bottom:-20%;height:128%;aspect-ratio:1;background-size:400% 600%;background-position:33.333% 20%;image-rendering:pixelated;transform:scaleX(-1)}
+.rm-vs span{position:absolute;bottom:6px;display:grid;line-height:1.2;text-shadow:1px 1px 0 #000,0 0 6px #000;z-index:2}.rm-vs .a span{right:26px;text-align:right}.rm-vs .b span{left:26px;right:4px}.rm-vs .b span b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rm-vs b{font-size:15px}.rm-vs small{font-size:12px;color:#ffe9b0}
+.rm-vs .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-95%) rotate(-6deg);font:700 26px/1 "MTM Num","Pixelify Sans",sans-serif;color:#ffd65a;text-shadow:3px 3px 0 #7a1020,0 0 0 #000;font-style:normal;z-index:3}
+.rm-grid{overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;align-content:start;-webkit-overflow-scrolling:touch}
+.rmc{display:grid;background:#241b3d;box-shadow:inset 0 0 0 2px #4a3f6b;position:relative}.rmc-m{display:grid;justify-items:center;gap:1px;padding:8px 4px 6px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-width:0;position:relative}.rmc .face{width:58px;height:58px;object-fit:cover;filter:grayscale(.75) brightness(.6);border:0;box-shadow:0 0 0 2px #4a3f6b}.rmc b{font-size:15px;line-height:1.25}.rmc small{font-size:12px;color:var(--muted);white-space:nowrap}.rmc small u{text-decoration:none}.rmc u.mid{color:#ffd65a}.rmc u.bad{color:#ff8f8f}.rmc em{font-style:normal;font-size:11px;line-height:1.2;color:#ffd65a;display:flex;gap:3px;align-items:center;text-align:center}
+.rmc.on{box-shadow:inset 0 0 0 2px var(--fc),0 0 0 1px var(--fc)}.rmc.on .face{filter:none;box-shadow:0 0 0 2px var(--fc)}.rmc.on .rmc-m::after{content:"";position:absolute;right:6px;top:6px;width:18px;height:18px;background:#3fbf6a;clip-path:polygon(12% 48%,28% 32%,42% 48%,74% 14%,90% 30%,42% 82%);filter:drop-shadow(0 0 0 #000)}
+.rmc-f{display:grid;place-items:center;border:0;min-height:34px;font-family:inherit;font-weight:700;font-size:14px;line-height:1;color:#cfc6ea;background:#33285a;cursor:pointer}.rmc-f:disabled,span.rmc-f{color:#8f86a8;background:#1e1734;cursor:default}.rmc.ft{box-shadow:inset 0 0 0 3px #ffd65a,0 0 0 2px #e23b4e}.rmc.ft .rmc-f{background:#e23b4e;color:#fff}.rmc.full{opacity:.55}.rmc.coach.on span.rmc-f{color:#ffe9b0}
+.rm-pl footer{display:grid;gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#120c22;box-shadow:0 -3px 0 #2c2248}.rm-pl footer p{margin:0;font-size:13px}.rm-bill{position:relative}.rm-bill>div{position:absolute;left:-10px;right:-10px;bottom:100%;background:#1b1430;box-shadow:0 -3px 0 #d9a21b;padding:8px 12px;z-index:5}.rm-bill summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;min-height:30px;font-size:15px;list-style:none}.rm-bill summary::-webkit-details-marker{display:none}.rm-bill summary span::after{content:" ▴";color:var(--muted)}.rm-bill[open] summary span::after{content:" ▾"}.rm-bill small{color:var(--muted)}.rm-bill .kv-row{font-size:13px}.rm-bill .num{white-space:nowrap}
+.rm-go{min-height:54px;display:grid;justify-items:center;align-content:center;gap:0;width:100%}.rm-go b{font-size:18px;line-height:1.2}.rm-go small{font-size:12px;opacity:.9;font-weight:400}
+.tripvan{position:absolute;right:1.5%;bottom:0;width:25%;height:24%;z-index:5;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.tripvan:focus-visible{outline:2px dashed #ffcf4a}.tripvan:active{background:rgba(255,226,122,.18)}
+@media (min-resolution:1.5dppx){.rm-pl{--dprc:.875}}@media (min-resolution:2.5dppx){.rm-pl{--dprc:.583}}
+@media (max-height:600px) and (max-width:760px){.rm-ph{height:58px}.rm-vs{height:92px}.rmc .face{width:48px;height:48px}.rm-bd{gap:6px}}
+@media (max-width:379px){.rm-top h2{font-size:18px;top:-38px}}
+@media (min-width:761px){.rm-view{right:400px}.rm-map{width:min(100%,calc(100dvh*.5856))}.rm.has .rm-map{transform:none}.rm-sheet{left:auto;right:24px;bottom:auto;top:50%;width:360px;transform:translateY(-50%);box-shadow:0 0 0 4px var(--rc),0 0 0 8px #0d0818}.rm-sheet.in{animation:rmind .2s}@keyframes rmind{from{opacity:0;transform:translateY(-46%)}}.rm-ph{height:130px}.rm-pin span,.rm-camp span{font-size:14px}
+ .rm-pl{inset:auto;left:50%;top:50%;width:min(980px,100%);max-height:100dvh;transform:translate(-50%,-50%);grid-template-rows:auto auto minmax(0,auto) auto;box-shadow:0 0 0 4px var(--rc),0 0 0 8px #0d0818}.rm-vs{height:clamp(120px,26dvh,230px)}.rm-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));padding:16px}.rmc .face{width:84px;height:84px}.rm-pl footer{grid-template-columns:minmax(0,1fr) 300px;align-items:center}.rm-pl footer>*{grid-column:1}.rm-pl footer .rm-go{grid-column:2;grid-row:1/span 4}}
+@media (min-width:761px) and (max-height:560px){.rm-view{overflow-y:auto;align-items:flex-start}.rm-map{width:min(100%,360px)}.rm-top{top:52px}.rm-sheet{max-height:100dvh;overflow:auto;right:8px}.rm-ph{height:56px}.rm-vs{height:88px}.rm-grid{align-content:start}.rmc .face{width:48px;height:48px}}
+@media (prefers-reduced-motion:reduce){.rm-map{transition:none}.rm-pin i,.rm-ol,.rm-rt path,.rm-sheet.in{animation:none!important}}
+`;document.head.appendChild(st);};}
+
 /* v1.91.543 (Man 25 Dec: "after the opening gala, is the travel button open, does anyone teach how to travel and what wins the tournament?
    when do the other systems open, and are they taught?") — Kru Daeng's lessons for the regional chapter, on the same ring-the-button engine as gtour.js.
    One short line a step · each lesson once, when its system opens · "ข้ามการสอน" turns off that lesson only.
@@ -7817,30 +7975,27 @@ function rhStep(){if(typeof G==="undefined"||!G||!G.region||G.casual||!regionOn(
   const R=G.region,M=UI.modal,mt=M&&M.type;return rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhPlanner(R,mt)||rhRookie(M)||rhBranch(M,mt)||rhCoach(M);}
 /* the way to the travel map from wherever the player is: the button on the regional tab, or the signpost on the camp picture */
 function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,mode:"tap",sel:['.rg-path [data-act="rgtravel"]:not([disabled])'],t};
-  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripspot"],t};}
+  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripvan",".tripspot"],t};}
 function rhTravel(R,M,mt){if(!REGION.travelOk(G)||!gtDone("rg_how")||rhOff("rg")||gtDone("rg_go"))return null;
   if(rhBeen(R)){RH_KEYS.rg.forEach(gtMark);return null;}
-  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","Let's go win belts. Tap <b>Travel</b>"):null;
-  if(mt==="rgtravel"){gtMark("rg_sign");if(REGION.regPick(G))return rhNew("rg_first")?{k:"rg_first",mode:"area",sel:[".rgf-list"],t:"Pick your <b>first region</b> by the champion you want to meet"}:null;gtMark("rg_first");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"Pick a <b>province</b>. Farther means pricier and more tiring"}:null;}
-  if(mt==="rgplan"){gtMark("rg_sign");gtMark("rg_prov");
-    if((UI.rgStep||1)===1)return rhNew("rg_who")?{k:"rg_who",mode:"info",sel:['.modal .rg-pick:has([data-act="rgparty"])'],t:"Tap a face to choose <b>who comes along</b>. The rest train at camp"}:null;
-    if(rhNew("rg_fid"))return {k:"rg_fid",mode:"info",sel:[".modal .rg-pick"],t:"Pick <b>one fighter</b>. The travel cost is below"};
-    return {k:"rg_go",mode:"info",sel:[".modal .mfoot"],t:document.querySelector('[data-act="rggonow"]')?"Leaving <b>ends this week at once</b>. Set everyone's training first":"You can book ahead. When that week comes, press <b>End week</b> to set off"};}
+  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","Time to win some belts. Tap the <b>camp truck</b>"):null;
+  /* v1.91.566: the map and the party page speak for themselves (one question a screen, the button says what happens) — the guide only leads to the truck */
+  if(mt==="rgtravel"||mt==="rgplan"){RH_KEYS.rg.forEach(k=>{if(k!=="rg_go"||mt==="rgplan")gtMark(k);});return null;}
   return null;}
 /* four belts in: the first time a regional champion can be challenged */
 function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
   if(RG_ORDER.some(r=>{const c=R.champ[r]||{};return c.state==="series"||c.state==="won"||c.tries;})){RH_KEYS.rs.forEach(gtMark);return null;}
   if(!RG_ORDER.some(r=>(R.champ[r]||{}).state==="letter")||R.trip)return null;
   if(!M)return rhNew("rs_sign")?rhToMap("rs_sign","Four belts! You can now fight for the <b>regional title</b>"):null;
-  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rg-finbtn.hot"],t:"Tap <b>Title match</b>"}:null;}
+  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rm-pin.fin.hot"],t:"Tap the <b>champion</b> that is flashing"}:null;}
   if(mt==="rgfin"){gtMark("rs_fin");return {k:"rs_open",mode:"tap",sel:['.modal [data-act="rgser"]'],t:"Tap <b>pick your title fighter</b>"};}
   if(mt==="rgser")return {k:"rs_ser",mode:"info",sel:[".modal .rg-pick"],t:"<b>The same fighter for all 3 bouts</b>, no changes. Pick whoever is most ready"};
   return null;}
 /* on the travel map: a champion's own story waiting in a province, then the next region opening */
 function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
-  if(rhNew("re_due")&&document.querySelector(".rgt-pv .ep-due"))return {k:"re_due",mode:"info",sel:[".rgt-pv button:has(.ep-due)",".rgt-pv .ep-due"],t:"📜 marks a <b>regional champion's story</b>. Go to this province to continue it"};
+  if(rhNew("re_due")&&document.querySelector(".rm-pin.due")&&!UI.rgSel)return {k:"re_due",mode:"info",sel:[".rm-pin.due"],t:"A letter means <b>a regional champion's story</b>. Go to that province and it moves on."};
   if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
-    return {k:"rn_next",mode:"info",sel:[`.rgt-reg:nth-child(${f===RG_ORDER[1]?1:2})`],t:"<b>The other 3 regions are open</b>. Go anywhere, or finish this one first"};}
+    return {k:"rn_next",mode:"info",sel:[`.rm-pin[data-r="${f===RG_ORDER[1]?RG_ORDER[0]:RG_ORDER[1]}"]`],t:"<b>The other 3 regions are open</b>. Go anywhere, or finish this one first"};}
   return null;}
 /* the way to a page inside the camp tab */
 function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);
