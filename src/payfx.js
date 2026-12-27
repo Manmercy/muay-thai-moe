@@ -39,3 +39,5 @@ FXN.pay=(D,t)=>{const S=PAY.snd||{T:1,N:4,D:.44,gap:.03,to:1},m=[91,88,86,84,81,
   if(S.T>3){SV.o(D,e,"sine",96,.6,.002,.3,40);SV.n(D,e,"lowpass",620,.7,.45,.12);SV.tum(D,e,.34);SC.duck(.45,.9);}if(S.T>4){SV.tum(D,e+.13,.4);SV.tum(D,e+.25,.46);SV.ching(D,e+.26,.2);[76,79,84,88,91].forEach((x,i)=>SV.mal(D,e+.3+i*.06,x,.16));}};
 /* the gift wheel takes the money when the card is pressed, not after the wrapping */
 {const _p=ACT.grpick;ACT.grpick=function(d){const M=UI.modal,it=GIFTS[d.v],ok=M&&!M.busy&&M.st!=="spin"&&M.st!=="fly"&&it&&G.cash>=it.price,b=ok&&[...document.querySelectorAll(".grc")].find(x=>x.dataset.v===d.v),n=ok&&b&&b.querySelector("em"),src=document.querySelector(".grft .num"),r=_p.apply(this,arguments);if(ok&&M.busy&&src)payNow(it.price,src,n||b);return r;};}
+/* a small happy "mew" when the till is emptied */
+FXN.ofmew=(D,t)=>{SV.o(D,t+.02,"triangle",760,.1,.02,.12,1180);SV.o(D,t+.13,"triangle",1180,.11,.01,.2,690);SV.n(D,t+.12,"bandpass",2400,2,.025,.16);};

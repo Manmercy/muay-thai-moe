@@ -6137,7 +6137,17 @@ p.center{display:block;text-align:center}
 .ofbox{display:grid;margin:0 0 8px}
 .ofb{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:60px;padding:8px 14px 11px 12px;border:0;color:#eafff0;font:inherit;text-align:left;cursor:pointer;overflow:hidden}
 .ofb.ofb.ofb{--o:#2f7a4c;--h:#2b5a3d;--d:#0e2417;--c:#183825}
-.ofb .ofpx{width:48px;height:36px;margin:0;image-rendering:pixelated}
+.ofst{display:block;width:66px;height:51px;flex:none;overflow:visible;transform-origin:50% 100%;animation:ofsq 4.2s steps(12) infinite}.ofb .ofst{margin:-3px 0 -4px -2px}
+.ofst g{transform-box:fill-box}.ofcat{animation:ofbob 1.4s steps(1) infinite}.ofeye{animation:ofblk 3.4s steps(1) infinite}.ofwink{opacity:0;animation:ofblk2 3.4s steps(1) infinite}.ofpaw{transform-origin:50% 100%;animation:ofwav 1.05s steps(1) infinite}.ofhem{animation:ofhem 1.2s steps(1) infinite}
+.ofi1{transform-origin:50% 100%;animation:ofhp 2.8s steps(8) .3s infinite}.ofi2{transform-origin:50% 100%;animation:ofhp 2.8s steps(8) 1.6s infinite}.ofpop{opacity:0;transform-origin:50% 50%;animation:ofpop 4.2s linear infinite}
+@keyframes ofsq{0%,78%,100%{transform:none}82%{transform:scale(1.07,.9)}87%{transform:scale(.95,1.09) translateY(-2px)}92%{transform:scale(1.03,.96)}96%{transform:scale(.99,1.02)}}
+@keyframes ofbob{0%,100%{transform:none}50%{transform:translateY(1px)}}@keyframes ofblk{0%,88%,96%,100%{opacity:1}90%,94%{opacity:0}}@keyframes ofblk2{0%,88%,96%,100%{opacity:0}90%,94%{opacity:1}}
+@keyframes ofwav{0%,100%{transform:none}25%{transform:translateY(-1px)}50%{transform:translate(0,-2px)}75%{transform:translateY(-1px)}}@keyframes ofhem{0%,100%{transform:none}50%{transform:translateX(-1px)}}
+@keyframes ofhp{0%,70%,100%{transform:none}74%{transform:scale(1.15,.8)}80%{transform:translateY(-3px) scale(.92,1.12)}86%{transform:translateY(-1px)}90%{transform:scale(1.12,.85)}95%{transform:none}}
+@keyframes ofpop{0%,82%{opacity:0;transform:none}84%{opacity:1;transform:translateY(-1px) scaleX(1)}88%{transform:translateY(-7px) scaleX(.3)}91%{transform:translateY(-10px) scaleX(1)}95%{opacity:1;transform:translateY(-7px) scaleX(.3)}98%,100%{opacity:0;transform:translateY(-2px) scaleX(1)}}
+.ofb:active .ofst{animation:none;transform:scale(1.08,.88)}.ofst.ofbye{position:fixed;z-index:9990;margin:0;pointer-events:none;animation:ofbye .85s steps(14) both}.ofbye .ofeye{opacity:0;animation:none}.ofbye .ofwink{opacity:1;animation:none}
+@keyframes ofbye{0%{transform:scale(1.1,.85)}22%{transform:translateY(-20px) scale(.94,1.1) rotate(-5deg)}44%{transform:scale(1.1,.88)}60%{transform:translateY(-9px) rotate(4deg)}76%{transform:none;opacity:1}100%{transform:scale(.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ofst,.ofst g{animation:none}}
 .ofb>span{display:grid;gap:1px;min-width:0}.ofb small{font-size:14px;color:#a9d8b8}.ofb b{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:700;color:#ffe08a;font-variant-numeric:tabular-nums}.ofb b i{font-style:normal;margin-left:8px;color:#cfe3ff;font-size:16px}
 .ofb em{font-style:normal;font-size:14px;color:#a9d8b8}
 .ofcoin{width:16px;height:16px;flex:none}.ofb .ofcoin{animation:ofhop 2.6s steps(1) infinite}
