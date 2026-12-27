@@ -7,7 +7,7 @@ const FMU={u:null,k:"sarama",n:0,g:null,c:null};
 /* who is in the other corner decides the band */
 function fmKit(U){const b=U.b||{},o=(U.F&&U.F.B&&U.F.B.f)||(typeof G!=="undefined"&&G&&G.F[b.b])||{},sp=String(o.sprite||o.id||""),g=o.grp;
   if(g==="gang"||b.tier==="raid")return "gang";if(g==="rooster")return "rooster";if(g==="bull"||b.tier==="beast")return "bull";
-  if(b.tier==="evloy")return "sneak";if(b.tier==="evxmas"||b.xev)return "xmas";if(b.dm||b.tier==="dm")return "metal";
+  if(b.tier==="evloy")return "sneak";if(b.tier==="evxmas"||b.xev)return "xmas";if((b.dm||b.tier==="dm")&&!(G.dm&&G.dm.belt))return "metal";/* a belt bracket runs on the same code but is a title night */
   if(sp.startsWith("nl_")||(/naka/.test(b.bg||"")&&!b.lad))return "naka";if(o.lab||b.tier==="lab"||/vector_lab/.test(b.bg||""))return "lab";
   if(g==="pvp"||b.tier==="mpduel"||b.lad)return "funk";
   const r=b.region&&(b.region.r||b.region.dest);if(r&&FM_RG[r])return FM_RG[r];
@@ -57,7 +57,13 @@ const FM={
     /* khaen: a held fifth that breathes on the off beat */if(e%2)[57,64,69].forEach(k=>{SV.o(D,t,"square",scHz(k),.017,.02,h*.9);SV.o(D,t,"sawtooth",scHz(k)*1.003,.012,.02,h*.9);});if(m){SV.plk(D,t,m,.3,.34);if(H>0&&m)SV.plk(D,t+h/2,m,.16,.2);}}},
   north:{r:[98,126],v:0.76,f(n,e,b,t,h,H,D){const L=[72,0,74,76,79,0,76,0,74,0,72,69,72,0,0,0,69,0,72,74,76,0,74,72,69,0,67,69,72,0,0,0,79,0,81,79,76,0,79,0,76,74,72,0,74,0,0,0,72,74,76,79,76,0,74,72,69,72,67,69,72,0,0,0],m=L[n%64],c=FM_CH[["C","C","Am","C","Em","G","Am","C"][b%8]];if(e===0||e===3||e===6)SV.tum(D,t,e?.2:.36);if(e===4)SV.ting(D,t,.2);if(e===0)SV.ching(D,t,.14);if(e===4)SV.chap(D,t,.1);if(H>1&&e%2)SV.ting(D,t,.14,1);if(e===0&&b%2===0)SV.bell(D,t,43,.14);if(e===0||e===4)SV.bas(D,t,c[0]-(e?5:0),.28,h*2.4);
     c.slice(1).forEach((k,i)=>{if(e===i*2+1)SV.plk(D,t,k,.1,.5);});if(m){const l=h*(L[(n+1)%64]?1:2.3);SV.flu(D,t,m,.15,l);SV.plk(D,t,m-12,.13,.5);}}},
-  south:{r:[108,138],v:0.66,f(n,e,b,t,h,H,D){FM.bull.f(n,e,b,t,h,H,D);if(fmIn([1,3,4,6],e))SV.wood(D,t,.09,e>3);}},
+  /* the south is not the bull ring: a Nora dance beat, two small gongs answering each other, a pair of thap, split-bamboo clappers and a pi that skips */
+  south:{r:[116,146],v:0.7,f(n,e,b,t,h,H,D){const L=[74,0,76,79,0,76,74,71,74,76,0,74,71,69,67,0,69,0,71,74,0,71,69,67,69,71,0,69,67,64,0,0,79,0,81,83,0,81,79,76,79,81,0,79,76,74,71,0,74,76,74,71,69,71,69,67,64,0,67,69,67,0,0,0],m=L[n%64],mong=(f,v)=>[1,2.76,4.07].forEach((k,i)=>SV.o(D,t,"sine",f*k,v/(1+i*2),.003,.5/(1+i)));
+    if(e===0||e===4)mong(e?392:294,.13);if(e===2||e===6)SV.ching(D,t,.12);if(e===4)SV.chap(D,t,.1);
+    if(fmIn([0,3,6],e))SV.tum(D,t,e?.3:.46);if(fmIn([2,5,7],e))SV.ting(D,t,.24,e===5);if(H>0&&fmIn([1,4],e))SV.ting(D,t+h/2,.14,1);
+    if(fmIn([1,3,5],e))SV.wood(D,t,.12,e===3);if(H>1&&e%2)SV.wood(D,t+h/2,.08,1);if(e===0)SV.kick(D,t,.4);if(e===0||e===3)SV.bas(D,t,[43,43,45,40,43,43,38,43][b%8]-(e?5:0),.3,h*2);
+    if(m){const l=h*(L[(n+1)%64]?1:2.1);if(!AU.samp("p"+m,t,{peak:1,dur:l,bus:D}))SV.reed(D,t,m,.13,l);if(e===0&&b%2)SV.mal(D,t,m-12,.12);if(H>1)SV.mal(D,t,m,.08);}
+    if(b%4===3&&e>4)[0,.5].forEach(d=>SV.tum(D,t+d*h,.2+e*.03));}},
   centre:{r:[112,146],v:0.62,f(n,e,b,t,h,H,D){const L=[76,76,79,81,79,79,76,74,72,72,74,76,74,74,72,69,69,69,72,74,76,76,74,72,74,76,74,72,69,0,69,0,81,81,84,81,79,79,81,79,76,76,79,76,74,74,76,74,72,74,76,79,76,74,72,69,72,69,67,69,72,0,0,0],m=L[n%64],c=FM_CH[["C","Am","Am","C","F","C","Am","C"][b%8]];if(e%4===0)SV.ching(D,t,.18);if(e%4===2)SV.chap(D,t,.16);if(fmIn([0,3,5],e))SV.tum(D,t,.32);if(fmIn([2,4,6,7],e))SV.ting(D,t,.19,e===7);if(e===0||e===4)SV.bas(D,t,c[0],.3,h*2);if(e===0)SV.kick(D,t,.34);
     if(m){SV.mal(D,t,m,.26);SV.mal(D,t,m-12,.14);SV.mal(D,t+h/2,m,.13);}if(H>1&&e===0)SV.pad(D,t,c.slice(1),.035,h*7);}},
   /* the thief of the krathongs: on tiptoe */
