@@ -86,7 +86,7 @@ function resSign(txt,k){const id=k+txt;if(RSGN_IMG[id])return RSGN_IMG[id];try{
     for(const [i,j] of [[9,6],[W-10,6],[9,H-7],[W-10,H-7]]){P(i-1,j,"#8a4a12",3);P(i,j-1,"#8a4a12",1,3);P(i,j,"#fff6cf");}
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){if(on(i,j))P(i,j,j<17?"#ffffff":"#fff0c4");else if(near(i,j,1)||on(i,j-2))P(i,j,"#5a1c0c");}
   }else{R(0,1,W,H-2,"#120e20");R(1,2,W-2,H-4,"#a9b6e6");R(3,4,W-6,H-8,"#3a4478");for(let j=0;j<H;j++)for(let i=0;i<W;i++){if(on(i,j))P(i,j,"#f0f3ff");else if(near(i,j,1))P(i,j,"#1a2044");}}
-  return RSGN_IMG[id]=`<img src="${c.toDataURL()}" alt="${esc(txt)}" width="${W}" height="${H}" style="--r:${(W/H).toFixed(3)}">`;}catch(e){return `<b>${esc(txt)}</b>`;}}
+  return RSGN_IMG[id]=`<img src="${c.toDataURL()}" alt="${esc(txt)}" width="${W}" height="${H}" style="--sgr:${(W/H).toFixed(3)}">`;}catch(e){return `<b>${esc(txt)}</b>`;}}
 /* tighter one notch at a time: first her line goes, then the sizes */
 const resNotch=n=>[""," h1"," h1 m1"," h1 t1"," h1 t2"," h1 t3"][n||0]||"";
 function resCard(F,U){const r=F.result,win=r.win==="A",draw=r.win==="D",C=F.cards||[],ko=/KO/.test(r.type)&&(/TKO/.test(r.type)?"TKO":"KO"),dt=(/\((.+)\)/.exec(r.type)||[])[1],sum=i=>C.reduce((n,c)=>n+c[i],0),pts=C.length&&r.score&&!r.street;

@@ -6248,7 +6248,7 @@ p.center{display:block;text-align:center}
 .fight.isdone .result.rsx.rsx{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:7px;padding:9px 12px 10px;text-align:left;overflow:hidden}.fight.isdone .stagewrap .rnd{display:none}
 /* round 5 (Man, 27 Dec): the verdict is a stamp / a plate, the score small in dots, the money in its own frame, the reasons in a loud frame, the numbers behind it in a quiet one */
 .rsh{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
-.rsw{--sh:72px;--sw:calc(100vw - 200px);height:var(--sh);display:grid;align-items:center;justify-items:center;padding:0 2px}.rsw img{display:block;height:auto;width:min(calc(var(--sh)*var(--r)),var(--sw));image-rendering:pixelated}.lose .rsw{transform:rotate(-5deg);margin:2px 0 2px 2px}.rsw b{font:700 34px/1 var(--f-display)}
+.rsw{--sh:72px;--sw:calc(100vw - 200px);height:var(--sh);display:grid;align-items:center;justify-items:center;padding:0 2px}.rsw img{display:block;max-width:none;height:auto;width:min(calc(var(--sh)*var(--sgr)),var(--sw));image-rendering:pixelated}.lose .rsw{transform:rotate(-5deg);margin:2px 0 2px 2px}.rsw b{font:700 34px/1 var(--f-display)}
 .rsi{display:grid;justify-items:end;align-content:center;gap:7px;min-width:0}
 .rsl{margin:0;display:grid;justify-items:end;gap:3px;min-width:0;text-align:right}.rsl small{font-size:13px;line-height:1.2;color:#b9b0d8}
 .rss{display:flex;align-items:center;gap:7px;font-family:var(--f-dot);font-weight:400;font-size:25px;line-height:1;white-space:nowrap}.rss i{font-style:normal}.rss s{text-decoration:none;font-size:20px;color:#8f84b8}.rss .ko{color:#fff}.rsx .ptA{color:#ff8a94}.rsx .ptB{color:#c9a3ff}
@@ -6287,7 +6287,7 @@ p.center{display:block;text-align:center}
 .rsy{animation:rsPop .24s calc(.42s - var(--el,0s)) steps(5) both}.rsy li{animation:rsIn .24s calc(.55s + var(--i)*.13s - var(--el,0s)) steps(5) both}@keyframes rsIn{0%{transform:translateX(-16px);opacity:0}}
 .rsy li:first-child>i .pic{animation:rsBeat .5s calc(.85s - var(--el,0s)) steps(6) 2}@keyframes rsBeat{40%{transform:scale(1.22)}}}
 /* numbers that roll (roll.js) */
-r-w{display:inline}r-n{display:inline;white-space:nowrap}r-l{display:inline-block;position:relative;clip-path:inset(-1px 0)}r-s{visibility:hidden}r-i{position:absolute;left:0;right:0;top:0;text-align:center;animation:rlGo .4s cubic-bezier(.12,.75,.25,1) both}@keyframes rlGo{from{transform:translateY(var(--a))}to{transform:translateY(var(--b))}}
+r-w{display:inline}r-n{display:inline;white-space:nowrap}r-l{display:inline-block;position:relative;clip-path:inset(-1px 0)}r-s{visibility:hidden}r-i{position:absolute;left:0;right:0;top:0;text-align:center;animation:rlGo .4s cubic-bezier(.12,.75,.25,1) both}@keyframes rlGo{from{transform:translateY(var(--a));opacity:0}6%{opacity:1}to{transform:translateY(var(--b))}}
 /* the line after the bell sits over the head of the one who says it */
 .obub.at{right:auto;top:auto;width:max-content;max-width:min(74%,300px);transform-origin:var(--tx,24px) 100%}.obub.at::after{left:var(--tx,24px)}
 /* laptops: the ring and its panel sit together in the middle, the panel is as tall as the ring */
@@ -6333,7 +6333,7 @@ r-w{display:inline}r-n{display:inline;white-space:nowrap}r-l{display:inline-bloc
 .fight.isdone .result.rsx.rsx:is(.t1,.t2,.t3){gap:5px;padding-top:6px;padding-bottom:7px}.rsx.h1:not(.t1):not(.t2):not(.t3) .rsw{--sh:68px}.rsx:is(.t1,.t2,.t3) .rsw{--sh:52px}.rsx:is(.t1,.t2,.t3) .rsi{gap:3px}.rsx:is(.t1,.t2,.t3) .rsy h4{padding:2px 8px 3px;font-size:13.5px}.rsx:is(.t1,.t2,.t3) .rsy ol{padding:2px;gap:2px}.rsx:is(.t1,.t2,.t3) .rsy li{min-height:27px;font-size:14px;line-height:1.12;padding-block:1px}.rsx:is(.t1,.t2,.t3) .rsy li:first-child{min-height:32px;font-size:15px}.rsx:is(.t1,.t2,.t3) .rsy li>i,.rsx:is(.t1,.t2,.t3) .rsy li>i .pic{width:24px;height:24px}.rsx:is(.t1,.t2,.t3) .rsy li>em{font-size:13px}.rsx:is(.t1,.t2,.t3) .rsdt{padding:4px 8px}.rsx:is(.t1,.t2,.t3) .rsg{gap:2px}.rsx:is(.t1,.t2,.t3) .rsl small{font-size:12px;line-height:1.1}
 .rsx:is(.t2,.t3) .rsw{--sh:42px}.rsx:is(.t2,.t3) .rsm{min-height:26px}.rsx:is(.t2,.t3) .rsd:nth-child(3){display:none}.fight.isdone .rsx:is(.t2,.t3) .rsb .btn.btn{min-height:44px}
 .rsx.t3 .rsdt{display:none}.rsx.t3 .rsi{display:flex;align-items:center;justify-content:flex-end;gap:9px}.rsx.t3 .rss{font-size:20px}.rsx.t3 .rsm b{font-size:18px}.fight.isdone .rsx.t3 .rsb .btn.btn{padding-block:6px;min-height:42px}
-@media (max-width:340px){.rsx.t3 .rsm{padding-right:7px;gap:4px}.rsx.t3 .rsm b,.rsx.t3 .rss{font-size:15px}.rsx.t3 .rsm>.pic{width:18px;height:18px}}
+@media (max-width:340px){.rsx.t3 .rsy li,.rsx.t3 .rsy li:first-child{font-size:13px;line-height:1.08;gap:6px;padding-right:6px}.rsx.t3 .rsy li>em{font-size:12px;max-width:38%}.rsx.t3 .rsm{padding-right:7px;gap:4px}.rsx.t3 .rsm b,.rsx.t3 .rss{font-size:15px}.rsx.t3 .rsm>.pic{width:18px;height:18px}}
 .rsx.fit,.rsx.fit *{animation:none!important}.rsx.fit .rsm>i{display:none}
 .fight .fpop-in{grid-template-columns:minmax(0,1fr)}.fpop-in .lcmp,.fpop-in .lwhy{min-width:0}
 @media (max-height:600px) and (max-width:559px){.ts.ts .qh-m{min-height:44px;gap:0}.ts.ts .qh-m .qh-ic,.ts.ts .qh-m .qh-ic:has(.pic),.ts.ts .qh-m .qh-ic .pic{width:26px;height:26px}.tsget{min-height:46px}.modal.m-tpick{gap:6px;padding:8px}.m-tpick .autotr{padding:3px 2px 0}.tint{gap:4px}.tsl{--h:36px}.tsl-k .pic{width:26px;height:26px}.tsl button::before{height:28px}.tsl button .pic{width:22px;height:22px}.modal .tsfoot.tsfoot .btn{min-height:46px}
@@ -34611,7 +34611,7 @@ function resSign(txt,k){const id=k+txt;if(RSGN_IMG[id])return RSGN_IMG[id];try{
     for(const [i,j] of [[9,6],[W-10,6],[9,H-7],[W-10,H-7]]){P(i-1,j,"#8a4a12",3);P(i,j-1,"#8a4a12",1,3);P(i,j,"#fff6cf");}
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){if(on(i,j))P(i,j,j<17?"#ffffff":"#fff0c4");else if(near(i,j,1)||on(i,j-2))P(i,j,"#5a1c0c");}
   }else{R(0,1,W,H-2,"#120e20");R(1,2,W-2,H-4,"#a9b6e6");R(3,4,W-6,H-8,"#3a4478");for(let j=0;j<H;j++)for(let i=0;i<W;i++){if(on(i,j))P(i,j,"#f0f3ff");else if(near(i,j,1))P(i,j,"#1a2044");}}
-  return RSGN_IMG[id]=`<img src="${c.toDataURL()}" alt="${esc(txt)}" width="${W}" height="${H}" style="--r:${(W/H).toFixed(3)}">`;}catch(e){return `<b>${esc(txt)}</b>`;}}
+  return RSGN_IMG[id]=`<img src="${c.toDataURL()}" alt="${esc(txt)}" width="${W}" height="${H}" style="--sgr:${(W/H).toFixed(3)}">`;}catch(e){return `<b>${esc(txt)}</b>`;}}
 /* tighter one notch at a time: first her line goes, then the sizes */
 const resNotch=n=>[""," h1"," h1 m1"," h1 t1"," h1 t2"," h1 t3"][n||0]||"";
 function resCard(F,U){const r=F.result,win=r.win==="A",draw=r.win==="D",C=F.cards||[],ko=/KO/.test(r.type)&&(/TKO/.test(r.type)?"TKO":"KO"),dt=(/\((.+)\)/.exec(r.type)||[])[1],sum=i=>C.reduce((n,c)=>n+c[i],0),pts=C.length&&r.score&&!r.street;
@@ -34874,7 +34874,7 @@ document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.close
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="91e07c366c";
+var B="6e9312b2cf";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
