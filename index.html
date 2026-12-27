@@ -6484,7 +6484,7 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 .q-x{position:relative;display:grid;align-content:center;min-width:0;height:48px;padding:3px 6px 3px 9px;border:0;background:none;text-align:left;line-height:1.22}.q-x+.q-x{box-shadow:inset 2px 0 0 #332a58}
 .q-x small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.q-x b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q-x.gold b{color:var(--gold)}.q-x.no b{display:flex;align-items:center;gap:4px;color:#ff8fab}.q-x.no b svg{flex:none}
-.q-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--green)}.q-x .tdot2{position:absolute;top:4px;right:4px;margin:0}
+.q-dot{position:absolute;top:3px;right:3px;width:6px;height:6px;background:var(--green)}.q-x .tdot2{position:absolute;top:4px;right:4px;margin:0}
 .q-pt{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 4px 0 9px;background:#1b1530}
 .q-pt.rdy{min-height:54px;padding:5px 5px 5px 9px}
 .q-star{display:flex;align-items:center;gap:6px;flex:none}.q-star .pic{width:22px;height:22px}.q-star b{font:400 25px/1 var(--f-dot);color:var(--gold)}.q-star small{font-size:13.5px}
@@ -6501,7 +6501,7 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 .q-sign{display:grid;align-content:center;min-height:46px;padding:4px 10px 5px;background:var(--qc);color:var(--ink);line-height:1.18}
 .q-sign b{font-family:var(--f-display);font-size:18px;white-space:nowrap}.q-sign small{font-size:12.5px;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#130e25}
-.q-tabs button{position:relative;display:grid;place-items:center;min-width:0;min-height:44px;padding:5px 2px 3px;border:0;background:none;font-size:13px;line-height:1.12;text-align:center;color:#a99fca}
+.q-tabs button{position:relative;display:grid;place-items:center;min-width:0;min-height:46px;padding:9px 2px 4px;border:0;background:none;font-size:13px;line-height:1.12;text-align:center;color:#a99fca}
 .q-tabs b{font-weight:500;overflow-wrap:anywhere}
 .q-page .q-tabs button[aria-pressed="true"]{background:#2d2450;color:#fff;box-shadow:inset 0 3px 0 var(--qc)}.q-tabs button[aria-pressed="true"] b{font-weight:700}
 .q-tabs button:active b{transform:translateY(1px)}
@@ -6576,7 +6576,7 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
  .q-s{height:64px;padding:5px 2px 3px}
  .q-det{grid-template-columns:32px minmax(0,1fr) auto;gap:7px}.q-big{width:32px;height:32px}.q-star small{display:none}.q-page .q-auto{white-space:nowrap;padding-inline:4px;font-size:15px}
  .q-sign{min-height:32px;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline;padding:2px 9px}.q-sign b{font-size:16px}
- .q-tabs button{min-height:36px}}
+ .q-tabs button{min-height:38px;padding-top:8px}}
 @media (max-height:520px) and (min-width:560px) and (max-width:780px){.q-sign small{display:none}.q-tabs button{font-size:12px}}
 /* (Man, 27 Dec: "the hidden-power switch is not pretty" · "tabs should look like one sheet") the two powers are two tabs of the same sheet: the open one runs into the text about it */
 .q-cap{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));background:#130e25;margin-bottom:-10px}.q-cap.n1{--n:1}.q-cap.n3{--n:3}
@@ -36352,7 +36352,7 @@ FXN.gnend=(D,t)=>{[72,76,79,84].forEach(m=>SV.ep(D,t,m,.08,1.1));SV.ching(D,t,.2
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="f236066ca6";
+var B="0f0b2932dd";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
