@@ -114,15 +114,15 @@ const RG_CH={
   reply:"来吧，我准备好了",pairLine:"都是他绍派呢……不过今天请让我赢吧",
  win:["谢谢你跟我打，下一场我等你哦","还没结束，我已经知道该改哪里了","…"],
  lose:["你真的很厉害，我有点大意了，下一场见","我的手肘完全被看穿了……最后一场我不会轻易让步","…"],
-  lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"奖杯还在清迈呢……不过能跟诗里猜拳馆打，我好开心"},{n:"baibua",f:"flustered",l:"fight",t:"经理准备好了就写信告诉我，我会等的"},{n:"nar",t:"拜布下台前向大家合掌行礼，然后又回头看了经理一眼"}],
+  lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"奖杯还是留在我们拳馆呢……不过能跟诗里猜拳馆打，我好开心"},{n:"baibua",f:"flustered",l:"fight",t:"经理准备好了就写信告诉我，我会等的"},{n:"nar",t:"拜布下台前向大家合掌行礼，然后又回头看了经理一眼"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.north.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最后一回合铃声响起，裁判举起手来，${me.name} 北部冠军争夺战以 ${J.w}-${J.l}`},
-   {n:"npc",who:"当地主持人",img:"mc_north_hype",t:`来来来，乡亲们！今年的北部冠军杯，要离开北部咯！${me.name}，诗里猜拳馆！`},
+   {n:"npc",who:"当地主持人",img:"mc_north_hype",t:`来来来，乡亲们！今年的北部冠军杯，要搬新家咯！${me.name}，诗里猜拳馆！`},
    {n:"nar",t:"格立先生走上擂台中央颁发金奖杯，几百盏天灯同时升上天空"},
    {n:"baibua",f:"happy",l:"fight",t:"恭喜你……经理，今晚我有个地方想带你去……如果你不介意的话"},
    {n:"baibua",f:"flustered",l:"fight",t:"我有件事想说……呃，没什么，以后再说也行"},
    ...(top?[{n:top.id,f:"pout",l:"fight",t:rgJeal(top.id,"拜布")}]:[]),
-   {n:"coach",t:"拳馆第一座地区级的奖杯……爷爷一定在笑着"}];},
+   {n:"coach",t:(G.region.cups||[]).length<=1&&rgEd(G)<2?"拳馆第一座地区级的奖杯……爷爷一定在笑着":"又一座地区奖杯……猜师傅的柜子开始挤不下了，他在上面大概正笑着抱怨呢"}];},
   night:(G,T)=>[
    {n:"nar",t:"早上五点，拜布骑着旧机车在饭店门口等着，趁天还没亮骑上素贴山"},
    {n:"baibua",f:"happy",l:"casual",t:"这里是我的老地方，爸爸还能教拳的时候，每年新年都带我来看雾"},
@@ -554,7 +554,7 @@ const RG_TRIPX={
    {fx:G2=>rgMeet(G2,"baibua",1)}])];}}};
 /* the week after the cup: her answer (v1.91.119: to the Jin Long resort, was Vector), in a letter */
 const RG_POST={
- north:"诗里猜拳馆经理 您好\n\n我已经回复金龙度假村了，莲花他绍的地不卖，拳馆、水疗馆、妈妈的莲花池，全都不卖\n\n爸爸问我勇气是从哪里来的，我说：“谁来欺负都不用怕，看看诗里猜拳馆”，爸爸笑了，是两年来第一次\n\n奖杯已经在诗里猜拳馆了，不过他绍派的心还留在清迈哦，有空就上来找我和爸爸玩吧\n\n— 拜布"};
+ north:"诗里猜拳馆经理 您好\n\n我已经回复金龙度假村了，莲花他绍的地不卖，拳馆、水疗馆、妈妈的莲花池，全都不卖\n\n爸爸问我勇气是从哪里来的，我说：“谁来欺负都不用怕，看看诗里猜拳馆”，爸爸笑了，是两年来第一次\n\n奖杯已经在诗里猜拳馆了，不过他绍派的心还留在我们拳馆哦，我们就住同一座城，有空就过来找我和爸爸玩吧\n\n— 拜布"};
 /* champion chats: open after her first visit to the camp (or the cup); a reply moves her bond a little and counts as contact */
 const RG_CHAT={
  baibua:[
@@ -1193,10 +1193,13 @@ const RG_JEALP={
    fah:["哦，是跟{c}去的对吧！珐没有闹别扭！只是……肚子饿！","珐才不在乎！……不过你还帮{c}拿东西对吧，珐看到了哦！"]}};
 /* kind: "near" when she is standing next to the champion, "date" after a night out with her */
 /* v1.91.486 (Man): a sworn friend (friendship route) doesn't sulk — she teases like a friend, no morale cost */
-const RG_FRTEASE={kati:"经理跟{c}去了啊！下次也约我嘛，我想认识{c}",mali:"是跟{c}去的对吧～跟茉莉说嘛，哪家好吃，茉莉要记下来～",
- rin:"跟{c}去的吗，很好，从最接近的人取得对手情报，晚点说给我听",ploy:"跟{c}去了啊，很好，她也需要圈内的朋友",
- fah:"跟{c}去走走了啊！下次也约珐嘛！珐要跟她赛跑"};
-function rgJealStep(G,champ,mood,kind){const g=rgJealGirl(G);if(!g)return [];if((typeof isFriendz==="function"&&isFriendz(G,g.id))||(typeof platonic==="function"&&platonic(G,g.id))||(typeof isPact==="function"&&isPact(G,g.id)))return [{n:g.id,f:"happy",l:"casual",t:(RG_FRTEASE[g.id]||"跟{c}去了啊，好玩吗").replace(/\{c\}/g,champ)}];const R=G.region,P=(RG_JEALP[kind||"date"]||RG_JEALP.date)[g.id]||["…"],k=Math.floor((R.jealN||0)/2)%P.length;
+/* v1.91.563: one line a girl was heard on every trip (Rin's 16 times in one run) — three each now, in turn */
+const RG_FRTEASE={kati:["经理跟{c}去了啊！下次也约我嘛，我想认识{c}","见到{c}了吗？她最近在练什么……我只是问问哦，才没有要偷偷跟着练！","{c}喜欢椰香饼吗！下次我托你带给她，要热腾腾的那种"],
+ mali:["是跟{c}去的对吧～跟茉莉说嘛，哪家好吃，茉莉要记下来～","茉莉闻到衣服上有好吃的味道～{c}带你去吃了什么，全部说出来哦","{c}能吃辣吗～茉莉做一罐辣酱，你帮忙带给她"],
+ rin:["跟{c}去的吗，很好，从最接近的人取得对手情报，晚点说给我听","今天你比上次出门晚回来十二分钟……我没有计时，只是常常看钟","{c}还好吗……我是以朋友的身份问的，今天不是以分析师的身份"],
+ ploy:["跟{c}去了啊，很好，她也需要圈内的朋友","{c}啊，那孩子不错。帮我转告她，我在等着看她下一场","回来了？跟{c}吃过饭了吗……我给你留了一盘，不吃也没关系"],
+ fah:["跟{c}去走走了啊！下次也约珐嘛！珐要跟她赛跑","{c}踢得重不重、跑得快不快，全部告诉我！珐才不是想知道，只是必须知道！","又跟{c}出去了！那明天也要跟珐去吃香肠……是以朋友的身份啦，想那么多干嘛！"]};
+function rgJealStep(G,champ,mood,kind){const g=rgJealGirl(G);if(!g)return [];if((typeof isFriendz==="function"&&isFriendz(G,g.id))||(typeof platonic==="function"&&platonic(G,g.id))||(typeof isPact==="function"&&isPact(G,g.id))){const T=RG_FRTEASE[g.id]||["跟{c}去了啊，好玩吗"];return [{n:g.id,f:"happy",l:"casual",t:T[(G.region.frN||0)%T.length].replace(/\{c\}/g,champ)},{fx:G2=>{G2.region.frN=(G2.region.frN||0)+1;}}];}const R=G.region,P=(RG_JEALP[kind||"date"]||RG_JEALP.date)[g.id]||["…"],k=Math.floor((R.jealN||0)/2)%P.length;
   return [{n:g.id,f:"pout",l:"casual",t:P[k].replace(/\{c\}/g,champ)},{fx:G2=>{const R2=G2.region;R2.jealN=(R2.jealN||0)+1;if(mood){const f=G2.F[g.id];if(f)f.morale=Math.max(0,(f.morale||0)-mood);}}}];}
 const RG_PROV={};
 const RG_DATE={};

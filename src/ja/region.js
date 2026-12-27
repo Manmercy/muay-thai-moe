@@ -114,15 +114,15 @@ const RG_CH={
   reply:"来い。準備はしてきた",pairLine:"同じターサオですね… でも今日は、私が勝たせてもらいます",
  win:["一緒に戦ってくれて、ありがとうございます。次の試合も待ってますね","まだ終わってません。どこを直せばいいか、もうわかりましたから","…"],
  lose:["本当に強いですね。ちょっと油断しました。次の試合で会いましょう","私のヒジ、完全に読まれてますね… 最後の試合は、簡単には譲りません","…"],
-  lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"トロフィーは、まだチェンマイですね… でも、シリチャイジムと戦えて、すごく楽しかったです"},{n:"baibua",f:"flustered",l:"fight",t:"準備ができたら、いつでも手紙で教えてください。待ってますから"},{n:"nar",t:"バイブアはリングを下りる前にみんなに手を合わせ、もう一度マネージャーを振り返った"}],
+  lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"トロフィーは、まだうちのジムですね… でも、シリチャイジムと戦えて、すごく楽しかったです"},{n:"baibua",f:"flustered",l:"fight",t:"準備ができたら、いつでも手紙で教えてください。待ってますから"},{n:"nar",t:"バイブアはリングを下りる前にみんなに手を合わせ、もう一度マネージャーを振り返った"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.north.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最終ラウンドのゴングが鳴り、審判が手を上げた。${me.name} 北部王座決定戦は ${J.w}-${J.l}`},
-   {n:"npc",who:"地元の司会者",img:"mc_north_hype",t:`さあさあ、皆さんよ！今年の北部王者杯は、北を離れることになったよ！${me.name}、シリチャイジム！`},
+   {n:"npc",who:"地元の司会者",img:"mc_north_hype",t:`さあさあ、皆さんよ！今年の北部王者杯は、お引っ越しだよ！${me.name}、シリチャイジム！`},
    {n:"nar",t:"クルーク氏がリングの真ん中で金のトロフィーを渡した。イーペンの天灯が、何百も一斉に空へ昇っていく"},
    {n:"baibua",f:"happy",l:"fight",t:"おめでとうございます… マネージャーさん。今夜、連れていきたい場所があるんです… よかったら、ですけど"},
    {n:"baibua",f:"flustered",l:"fight",t:"言いたいことが一つあったんです… えっと、何でもないです。また今度で"},
    ...(top?[{n:top.id,f:"pout",l:"fight",t:rgJeal(top.id,"バイブア")}]:[]),
-   {n:"coach",t:"ジムで初めての、地方のトロフィーです… チャイおじいちゃん、きっと笑ってますね"}];},
+   {n:"coach",t:(G.region.cups||[]).length<=1&&rgEd(G)<2?"ジムで初めての、地方のトロフィーです… チャイおじいちゃん、きっと笑ってますね":"また地方のトロフィーか …チャイじいさんの棚が狭くなってきたな。上で笑いながらぼやいてるだろうよ"}];},
   night:(G,T)=>[
    {n:"nar",t:"朝五時。バイブアが古いバイクで、ホテルの前に待っていた。まだ暗いうちにドイ・ステープへ上っていく"},
    {n:"baibua",f:"happy",l:"casual",t:"ここが、私のいつもの場所なんです。父がまだムエタイを教えられた頃は、毎年お正月に霧を見に連れてきてくれました"},
@@ -554,7 +554,7 @@ const RG_TRIPX={
    {fx:G2=>rgMeet(G2,"baibua",1)}])];}}};
 /* the week after the cup: her answer (v1.91.119: to the Jin Long resort, was Vector), in a letter */
 const RG_POST={
- north:"シリチャイジムのマネージャー様\n\nジンロンのリゾートに、返事をしました。ブア・ターサオの土地は売りませんって。ジムも、スパも、母の蓮池も、全部です。\n\nその勇気はどこから来たんだと父に聞かれて、「誰に脅されても怖がらなくていい。シリチャイジムを見て」って答えました。父が、二年ぶりに笑ってくれました。\n\nトロフィーは、もうシリチャイジムのものです。でもターサオ流の心は、まだチェンマイにありますよ。お暇なときは、私と父に会いに来てくださいね。\n\n― バイブア"};
+ north:"シリチャイジムのマネージャー様\n\nジンロンのリゾートに、返事をしました。ブア・ターサオの土地は売りませんって。ジムも、スパも、母の蓮池も、全部です。\n\nその勇気はどこから来たんだと父に聞かれて、「誰に脅されても怖がらなくていい。シリチャイジムを見て」って答えました。父が、二年ぶりに笑ってくれました。\n\nトロフィーは、もうシリチャイジムのものです。でもターサオ流の心は、まだうちのジムにありますよ。同じ街なんですから、お暇なときは、私と父に会いに寄ってくださいね。\n\n― バイブア"};
 /* champion chats: open after her first visit to the camp (or the cup); a reply moves her bond a little and counts as contact */
 const RG_CHAT={
  baibua:[
@@ -1193,10 +1193,13 @@ const RG_JEALP={
    fah:["ふーん、{c}と行ってきたんだ！ファー、すねてないから！ただ…お腹すいただけ！","どうでもいいけど！ …でもあんた、{c}の荷物持ってあげてたでしょ。ファー、見たんだから！"]}};
 /* kind: "near" when she is standing next to the champion, "date" after a night out with her */
 /* v1.91.486 (Man): a sworn friend (friendship route) doesn't sulk — she teases like a friend, no morale cost */
-const RG_FRTEASE={kati:"マネージャーさん、{c}さんと行ってきたんですか！次は私も誘ってくださいね。{c}さんと仲良くなりたいです",mali:"{c}さんと行ってきたんですよね～マリに聞かせてください。どのお店がおいしかったか、メモしておきます～",
- rin:"{c}さんと？いいですね。いちばん近い人から、ライバルの情報が取れます。あとで聞かせてください",ploy:"{c}と行ってきたの？よかったね。あの子にも、同じ世界の友だちが必要だよ",
- fah:"{c}と歩いてきたの！？次はファーも誘いなさいよ！かけっこ勝負するんだから"};
-function rgJealStep(G,champ,mood,kind){const g=rgJealGirl(G);if(!g)return [];if((typeof isFriendz==="function"&&isFriendz(G,g.id))||(typeof platonic==="function"&&platonic(G,g.id))||(typeof isPact==="function"&&isPact(G,g.id)))return [{n:g.id,f:"happy",l:"casual",t:(RG_FRTEASE[g.id]||"{c}さんと行ってきたんだ。楽しかった？").replace(/\{c\}/g,champ)}];const R=G.region,P=(RG_JEALP[kind||"date"]||RG_JEALP.date)[g.id]||["…"],k=Math.floor((R.jealN||0)/2)%P.length;
+/* v1.91.563: one line a girl was heard on every trip (Rin's 16 times in one run) — three each now, in turn */
+const RG_FRTEASE={kati:["マネージャーさん、{c}さんと行ってきたんですか！次は私も誘ってくださいね。{c}さんと仲良くなりたいです","{c}さんに会ってきたんですか？どんな練習してました？…聞いただけですよ！こっそり真似しようなんて思ってませんから！","{c}さんって、カノムクロック好きですか！次はわたしが持たせますね。あつあつのを！"],
+ mali:["{c}さんと行ってきたんですよね～マリに聞かせてください。どのお店がおいしかったか、メモしておきます～","服からおいしそうなにおいがします～{c}さんに何を食べに連れていってもらったんですか？全部教えてくださいね","{c}さんって辛いもの大丈夫ですか～？マリがナムプリックを瓶に詰めるので、持っていってあげてください"],
+ rin:["{c}さんと？いいですね。いちばん近い人から、ライバルの情報が取れます。あとで聞かせてください","今日は前回より12分遅いお帰りですね …計っていたわけではありません。時計をよく見るだけです","{c}さんは元気でしたか …友人として聞いています。今日は分析担当としてではありません"],
+ ploy:["{c}と行ってきたの？よかったね。あの子にも、同じ世界の友だちが必要だよ","{c}か。あの子はいいね。次の試合を楽しみにしてるって伝えておいて","おかえり。{c}とご飯は食べてきた？…一皿取っておいたけど、食べなくても大丈夫だから"],
+ fah:["{c}と歩いてきたの！？次はファーも誘いなさいよ！かけっこ勝負するんだから","{c}のキック、強い？足は速い？全部話して！べ、別に知りたいわけじゃないけど、知っとかなきゃいけないの！","また{c}と行ってきたの！じゃあ明日はファーとソーセージ食べに行くからね …友達としてだよ、考えすぎないで！"]};
+function rgJealStep(G,champ,mood,kind){const g=rgJealGirl(G);if(!g)return [];if((typeof isFriendz==="function"&&isFriendz(G,g.id))||(typeof platonic==="function"&&platonic(G,g.id))||(typeof isPact==="function"&&isPact(G,g.id))){const T=RG_FRTEASE[g.id]||["{c}さんと行ってきたんだ。楽しかった？"];return [{n:g.id,f:"happy",l:"casual",t:T[(G.region.frN||0)%T.length].replace(/\{c\}/g,champ)},{fx:G2=>{G2.region.frN=(G2.region.frN||0)+1;}}];}const R=G.region,P=(RG_JEALP[kind||"date"]||RG_JEALP.date)[g.id]||["…"],k=Math.floor((R.jealN||0)/2)%P.length;
   return [{n:g.id,f:"pout",l:"casual",t:P[k].replace(/\{c\}/g,champ)},{fx:G2=>{const R2=G2.region;R2.jealN=(R2.jealN||0)+1;if(mood){const f=G2.F[g.id];if(f)f.morale=Math.max(0,(f.morale||0)-mood);}}}];}
 const RG_PROV={};
 const RG_DATE={};

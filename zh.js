@@ -5248,7 +5248,7 @@ DILEMMAS.push(
 // ---------- closeness milestones as weekly events (not only on dates) — heartfelt beats ----------
 const BOND_BEATS={
  kati:{20:[{n:"nar",t:"早上五点，你比预定时间早到拳馆，看到卡蒂正在擦架子上猜师傅的照片"},{n:"kati",f:"happy",l:"train",t:"我早就习惯五点起床了。小时候妈妈一大早就出门工作，所以每天都跟她一起起来……到现在都改不掉"},{n:"kati",f:"flustered",l:"train",t:"……不过最近，不是一个人醒着了，真好"}],
-   55:[{n:"nar",t:"下大雨没法训练，卡蒂坐在屋檐下，帮你卷缠手带"},{n:"kati",f:"sad",l:"casual",t:"去年的拳馆好安静。我以为这里再也不会有笑声了"},{n:"kati",f:"happy",l:"casual",t:"谢谢你没让拳馆一直安静下去……也没让我一直安静"},
+   55:[{n:"nar",t:"下大雨没法训练，卡蒂坐在屋檐下，帮你卷缠手带"},{n:"kati",f:"sad",l:"casual",t:"我一个人练习的那段日子，拳馆好安静。我以为这里再也不会有笑声了"},{n:"kati",f:"happy",l:"casual",t:"谢谢你没让拳馆一直安静下去……也没让我一直安静"},
      {choice:[{t:"我也不想看到你安安静静的",fx:G=>add(G,"kati","bond",3),then:[{n:"kati",f:"flustered",l:"casual",t:"……那我每天要说更多话哦，不准抱怨！"}]},{t:"这间拳馆有笑声，是因为有你",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",l:"casual",t:"……你这样说，我会哭的"}]}]}]},
  mali:{20:[{n:"nar",t:"茉莉跟猜也的妈妈视频通话，突然把镜头转向你"},{n:"mali",f:"happy",l:"casual",t:"妈妈～，这就是我说的经理！买椰香饼给茉莉的人！"},{n:"nar",t:"茉莉的妈妈隔着屏幕合十：“女儿就拜托你了。这孩子很会笑，可是其实很怕寂寞”"},{n:"mali",f:"flustered",l:"casual",t:"妈妈！！那个不用说啦！"}],
    55:[{n:"nar",t:"半夜，你发现茉莉抱着膝盖坐在拳台边"},{n:"mali",f:"sad",l:"casual",t:"爸爸说，女孩子打泰拳没有前途……然后，他一次也没看到茉莉赢，就走了"},{n:"mali",f:"sad",l:"casual",t:"所以茉莉才一直笑。总觉得只要不笑了，就等于爸爸说对了"},
@@ -5512,16 +5512,26 @@ const BDAY_CAMP={
  mali:{bg:"camp",y1:[{n:"nar",t:"星期六傍晚，茉莉的妈妈打来视频通话，屏幕前挤了十几个亲戚，各唱各的调，唱着生日快乐歌"},{n:"mali",f:"flustered",l:"casual",t:"今天生日的事，茉莉没跟这里的任何人说……不想给大家添麻烦"},{n:"kati",f:"happy",l:"casual",t:"来不及了，香蕉蛋糕中午就买好了！"}],
    y2:[{n:"nar",t:"又到了茉莉的生日，今年妈妈寄了两箱粽子给全馆"},{n:"mali",f:"happy",l:"casual",t:G=>`${CALL(G,"mali")}，今年茉莉自己告诉大家今天生日了！……因为这里已经是家了嘛`}]},
  rin:{bg:"camp",y1:[{n:"nar",t:"琳跟平常一样，一个人填着统计表"},{n:"kati",f:"surprised",l:"casual",t:"（小声）今天是琳姐的生日，我在报名表上看到的，可是姐姐什么都没说"},{n:"rin",f:"flustered",l:"casual",t:"……生日不过是三百六十五天里的一天，没有统计上的显著性"}],
-   y2:[{n:"nar",t:"又到了琳的生日，今年她自己把蛋糕放到桌上，还附了一张牌子：“禁止装作不知道”"},{n:"rin",f:"flustered",l:"casual",t:"……去年因为你们，我的数据变了。生日开始有显著性了"}]}};
+   y2:[{n:"nar",t:"又到了琳的生日，今年她自己把蛋糕放到桌上，还附了一张牌子：“禁止装作不知道”"},{n:"rin",f:"flustered",l:"casual",t:"……去年因为你们，我的数据变了。生日开始有显著性了"}]},
+ /* v1.91.563: once they live with us their birthdays had vanished — only the message to a rival existed */
+ ploy:{bg:"kitchen",y1:[{n:"nar",t:"1月1日，拳馆的大家还在收拾跨年夜的盘子。桌上有个小蛋糕，上面写的不是新年快乐"},{n:"ploy",f:"surprised",l:"casual",t:"……这个蛋糕上写的是“珀洛伊”？平常今天大家都在庆祝新年，几乎没有人会想起来"},{n:"kati",f:"happy",l:"casual",t:"姐姐搬进来那天我就记下来了！新年是大家的，可是这个蛋糕是姐姐一个人的"}],
+   y2:[{n:"nar",t:"又是元旦，桌上有两个蛋糕，大的写着新年，小的写着珀洛伊……大家都还没起床，珀洛伊就已经坐在那里等了"},{n:"ploy",f:"flustered",l:"casual",t:"……我不是在等蛋糕。我平常就起得早"}]},
+ fah:{bg:"camp_night",y1:[{n:"nar",t:"10月31日晚上，珐扮成银发女巫，在拳馆门口给周六班的孩子们发糖。帽子上贴着一张纸：“今天是我生日，不许忘记”"},{n:"fah",f:"happy",l:"casual",t:"小时候大家都去万圣节派对了，没有人来过珐的生日。所以今年珐先把告示贴好了！"},{n:"nar",t:"珐的外婆端着一盘烤香肠走进拳馆大门，上面插着一根蜡烛。全拳馆的人拿着手电筒，排成一列跟在后面"},{n:"fah",f:"flustered",l:"casual",t:"外婆！？……是谁去接外婆来的……不许看！只是香肠的烟熏到眼睛啦！"}],
+   y2:[{n:"nar",t:"又到万圣节，全拳馆都扮成了鬼怪，丹师傅从下午起就被戴上猫耳朵。珐却穿着普通T恤走了出来"},{n:"fah",f:"flustered",l:"casual",t:"……今年不用扮鬼去别人的派对了嘛，派对就在珐自己家里"}]}};
 const BDAY_GIFT_LINE={kati:["去年的礼物，我现在每天都还在用哦","去年的派对超开心的，今年让我吹蜡烛吹久一点！","去年大家的祝福，我全都记得"],
  mali:["去年的礼物，茉莉每天都放在茉莉花旁边","去年大家唱得太大声，隔壁的狗都跟着嚎叫了呢，现在想起来还是会笑","去年你的祝福很短很短，不过茉莉写在本子里了哦"],
- rin:["去年的礼物我每天都在用，使用率100%","去年的派对，音量超过了标准值……不过我很喜欢","去年的祝福，我存在“重要”文件夹里"]};
+ rin:["去年的礼物我每天都在用，使用率100%","去年的派对，音量超过了标准值……不过我很喜欢","去年的祝福，我存在“重要”文件夹里"],
+ ploy:["去年的礼物还在我的拳套包里，一直没有拿出来过","去年吵到我以为又放了一轮烟花……今年可以再吵一点","去年你对我说的祝福，我写下来当书签了……不告诉你夹在哪本书里"],
+ fah:["去年的礼物珐收在特别的盒子里……盒子开始寂寞了哦。只是说说而已","去年唱歌唱得太大声，隔壁阿姨都跑来要糖了，今年要比去年更大声！","去年的祝福，珐才不是故意记住的呢！是它自己粘在脑袋里！"]};
+const BDAY_RE={ploy:["……是你自己挑的吧？我看得出来。已经很久没有人这样为我挑东西了","……谢谢。今年有人先说了“生日快乐”，才说“新年快乐”"],
+ fah:["真的是自己挑的！？……珐才没有那么高兴呢！只是要放在枕头旁边而已！","……再说一遍好不好，刚才没听清楚。是真的没听清楚啦！"]};
 const bdayChoice=id=>({choice:[
-  {t:"用心挑选的礼物（฿800）",fx:G=>{G.cash-=800;add(G,id,"bond",8);add(G,id,"trust",2);(G.bday=G.bday||{})[id]={y:yr(G),c:0};},then:[{n:id,f:"flustered",l:"casual",t:"……是你亲自挑的吗？我好高兴"}]},
+  {t:"用心挑选的礼物（฿800）",fx:G=>{G.cash-=800;add(G,id,"bond",8);add(G,id,"trust",2);(G.bday=G.bday||{})[id]={y:yr(G),c:0};},then:[{n:id,f:"flustered",l:"casual",t:BDAY_RE[id]?BDAY_RE[id][0]:"……是你亲自挑的吗？我好高兴"}]},
   {t:"全馆一起办派对（฿2,000 · 全员士气 +6）",fx:G=>{G.cash-=2000;add(G,id,"bond",5);R_ALL(G,f=>{f.morale=Math.min(100,f.morale+6);});(G.bday=G.bday||{})[id]={y:yr(G),c:1};},then:[{n:"nar",t:"那天晚上，诗里猜拳馆的灯亮到很晚，生日快乐歌一直传到市场"}]},
-  {t:"真心祝福她",fx:G=>{add(G,id,"bond",3);(G.bday=G.bday||{})[id]={y:yr(G),c:2};},then:[{n:id,f:"happy",l:"casual",t:"谢谢你……这样真的就够了"}]}]});
+  {t:"真心祝福她",fx:G=>{add(G,id,"bond",3);(G.bday=G.bday||{})[id]={y:yr(G),c:2};},then:[{n:id,f:"happy",l:"casual",t:BDAY_RE[id]?BDAY_RE[id][1]:"谢谢你……这样真的就够了"}]}]});
 for(const id of Object.keys(BDAY_CAMP)){const B=BDAY_CAMP[id];
-  EVENTS.push({id:"bday_"+id,annual:true,pri:1,look:"casual",bg:B.bg,when:G=>{const w=bdayWeek(id);return w>0&&G.week>=w&&G.week<=w+1&&inCamp(G,id);},steps:[
+  const rv=id==="ploy"||id==="fah";/* they also have the message to a rival (bday_ploy / bday_fah), so the scene in camp needs its own name */
+  EVENTS.push({id:"bday_"+id+(rv?"_in":""),annual:true,pri:1,look:"casual",bg:B.bg,when:G=>{const w=bdayWeek(id);return w>0&&G.week>=w&&G.week<=w+1&&inCamp(G,id)&&!isAway(G,id)&&!(rv&&(G.seenY||{})["bday_"+id]===yr(G));},steps:[
     {inject:G=>{const last=G.bday&&G.bday[id];const lines=last&&last.y<yr(G)?B.y2.concat([{n:id,f:"happy",l:"casual",t:BDAY_GIFT_LINE[id][last.c]}]):B.y1;return lines.concat([bdayChoice(id)]);}}]});}
 // rivals: a short message on their birthday
 const BDAY_RIVAL={ploy:{t:"1月1日，大家都在庆祝新年，没有人记得，这天也是珀洛伊的生日",reply:["……你怎么知道的。从来没有人记得，因为大家都忙着过新年……谢谢","蛋糕？寄到黄金虎来？……会全被后辈们抢光的。不过，谢谢"]},
@@ -5719,9 +5729,9 @@ EVENTS.push(
   {n:"fah",f:"sad",l:"casual",t:"珐还想当拳手，师傅。想踢出让全场惊呼的一脚……只是希望回到拳馆的时候，有人会问一声：吃饭了没"},
   {n:"nar",t:"拳馆后面的沙袋声停了，珐回头看了一眼，然后深吸一口气，直直看着经理"},
   {n:"fah",f:"flustered",l:"casual",t:"如果这里有空位，可以让珐重新开始吗？珐可以练得很苦、可以早起，连碗都可以洗……只有一个请求，希望不用一直假装没事"},
-  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"珐姐！？你带包包来……是要跟我们一起住吗？"},{n:"fah",f:"happy",l:"casual",t:"然后那孩子爬起来，把珐的眼睛打成黑眼圈还了回来！所以算扯平了！"}]:[]},
+  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"珐姐！？你带包包来……是要跟我们一起住吗？"},...((G.cal||[]).some(c=>(c.a==="mali"&&c.b==="fah")||(c.a==="fah"&&c.b==="mali"))?[{n:"mali",f:"pout",l:"casual",t:"可是珐姐，你在拳台中间把茉莉踢倒过耶，茉莉到现在都还记得哦"},{n:"fah",f:"happy",l:"casual",t:"然后你不是爬起来，把珐的眼睛也打青了吗！算扯平啦！"}]:[{n:"fah",f:"happy",l:"casual",t:"对啊！以后不用等比赛那天了，你每天都能跟珐一起练！"}])]:[]},
   {choice:[
-   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"欢迎（黄金虎已解约 · 薪水 ฿1,800/周）":"欢迎（买断合约 ฿60,000 · 薪水 ฿1,800/周）",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
+   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"欢迎（黄金虎已解约 · 薪水 ฿1,800/周）":"欢迎（买断合约 ฿60,000 · 薪水 ฿1,800/周）",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");if(typeof cupMend==="function")cupMend(G);add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
     then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"真的！？……不准再反悔了哦！珐在这里也会是原来的珐，在拳台上会笑，赢了会跳舞！"},{n:"fah",f:"flustered",l:"casual",t:"还有，房间的一面墙给珐，要贴画好的老虎，已经超过五十只了……总有一天，珐要开一家自己的泰式图腾刺青店"},{n:"nar",t:"（珐加入了诗里猜拳馆）"}]
       :[{n:"nar",t:"珐的合约买断金要 ฿60,000，黄金虎不会轻易放走明星。拳馆的资金还不够，珐说她会等，答应之后再来问"},{n:"fah",f:"pout",l:"casual",t:"没关系，珐可以等。不过别让珐等太久哦！"}]}]},
    {t:"需要时间让拳馆做准备",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"可以啊！又不急！……过一个月珐再来问哦"}]}]}]},
@@ -5760,7 +5770,7 @@ EVENTS.push(
   {n:"ploy",f:"sad",l:"casual",t:"……你来干什么？来看对手变得破破烂烂的样子？"},
   {choice:[{t:"（什么都不说，递上她喜欢的热茶）",fx:G=>{add(G,"ploy","bond",4);add(G,"ploy","trust",4);},then:[{n:"ploy",f:"flustered",l:"casual",t:"……你还记得我喝什么茶"}]},
    {t:"因为你是我最尊敬的对手，所以我来了",fx:G=>{add(G,"ploy","trust",6);},then:[{n:"ploy",f:"sad",l:"casual",t:"尊敬……在我们拳馆，没有人会对受伤的人用这个词"}]}]},
-  {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);}},
+  {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);if(typeof cupMend==="function")cupMend(G);}},
   {n:"nar",t:"（珀洛伊疗养中 · 黄金虎门生佩查拉取而代之，成为A级的头号对手）"}]},
  {id:"ploy_visit2",look:"casual",bg:"river",when:G=>pv(G)===1&&ployRival(G)&&absWeek(G)>=G.flags.ployW+3,steps:[
   {n:"nar",t:"傍晚的屏河边，珀洛伊膝盖戴着护具，慢慢抬腿想对着空气踢，却又坐了下去"},
@@ -6689,14 +6699,14 @@ function hospScene(G,id){const f=G.F[id],H=HOSP_VISIT[id];G.freeUsed=true;f.hang
    Fah's comes after the Naka underground final. A camp that never takes her on the road sees it at the camp (kcLate: year 2 without the chapter, else year 3). Characters' third layer: claude/character-bible.md. */
 const kcCup=(G,r)=>!!(G.region&&G.region.cups&&G.region.cups.includes(r));
 /* v1.91.437 (Man, 11 Dec): Kati is an orphan again — a shy child whose parents brought her to Grandpa Chai's camp, then died in a road accident when she was 8; Grandpa and Grandma took her in.
-   Her growth scene (name kept: KATI_MOM, trip id kati_mom): o.place = her first night away from camp on a regional trip; else she takes you to her parents' ashes at the village temple */
+   Her growth scene (name kept: KATI_MOM, trip id kati_mom): o.place = a sleepless night away from camp on a regional trip (any trip — v1.91.563: she has travelled before, so never "the first night"); else she takes you to her parents' ashes at the village temple */
 function KATI_MOM(G,o){o=o||{};G.seen=G.seen||{};G.seen.kati_grown=1;const K=(f,t)=>({n:"kati",f,l:"casual",t});
  return [
   o.place?{n:"nar",t:`半夜一点，饭店，地点是 ${o.place} 卡蒂房间的灯还亮着。你敲了门，卡蒂抱着第一副拳套坐在床上`}
          :{n:"nar",bg:"temple",t:"星期天下午，卡蒂请你陪她去村子边上的寺庙。她拿着两个花环，走在前面，来到大殿后面的骨灰墙"},
-  o.place?K("sad",!o.fought?"我睡不着……今天明明没有比赛。可是从八岁以来，今晚是我第一次睡在拳馆外面"
-                 :o.won?"我睡不着……今天明明赢了。可是从八岁以来，今晚是我第一次睡在拳馆外面"
-                 :"我睡不着……不是因为输了哦。从八岁以来，今晚是我第一次睡在拳馆外面")
+  o.place?K("sad",!o.fought?"我睡不着……今天明明没有比赛。可是只要睡在拳馆外面，我每次都这样，从八岁开始就是了"
+                 :o.won?"我睡不着……今天明明赢了。可是只要睡在拳馆外面，我每次都这样，从八岁开始就是了"
+                 :"我睡不着……不是因为输了哦。只要睡在拳馆外面，我每次都这样，从八岁开始就是了")
          :K("sad","我第一次带人来这里……这是我的爸爸和妈妈"),
   K("sad","小时候，我不跟任何人说话。所以爸爸妈妈带我到猜爷爷那里学泰拳，我喜欢得不得了，哭着说每天都要来"),
   K("sad","那一年，爸爸妈妈开车去外地送货，说一个晚上就回来……然后就再也没有回来"),
@@ -6784,7 +6794,7 @@ function PLOY_GROWN(G,o){o=o||{};G.seen=G.seen||{};G.seen.ploy_grown=1;const PM=
    {t:"再唱一首吧",fx:G=>{add(G,"ploy","bond",5);add(G,"ploy","morale",6);},then:[{n:"ploy",f:"flustered",l:"casual",t:"……只有一首，如果你跟我合唱的话"}]},
    {t:"谢谢你，让我们也一起分担",fx:G=>{add(G,"ploy","bond",3);add(G,"ploy","trust",5);},then:[{n:"ploy",f:"happy",l:"casual",t:"谢谢你，我赶你走的那天，没有丢下我去练习"}]}]}];}
 EVENTS.push(
- {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>(G.season||1)===1&&G.week>=22&&inCamp(G,"kati"),steps:[
+ {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>absWeek(G)>=22&&inCamp(G,"kati"),steps:[
   {n:"nar",t:"星期天傍晚，卡蒂一个人踢着沙袋，长椅上的手机一直在震动"},
   {inject:G=>nunIntro(G)},
   {n:"kati",f:"surprised",l:"train",t:"糟了！今天是小棉新咖啡摊开张的日子。我答应她早上七点去当第一个客人的"},
@@ -6801,7 +6811,7 @@ EVENTS.push(
     {n:"kati",f:"sad",l:"casual",t:"小棉叫我别在意……可是今天早上，她没有叫我“小蒂”"}]}]}]},
  {id:"kati_grown",look:"casual",bg:"market",when:G=>inCamp(G,"kati")&&!!G.seen.kati_nun_cart&&kcLate(G,30),steps:[{inject:G=>KATI_MOM(G,{})}]},
 
- {id:"mali_split",look:"casual",bg:"food",when:G=>(G.season||1)===1&&G.week>=28&&inCamp(G,"mali")&&inCamp(G,"rin"),steps:[
+ {id:"mali_split",look:"casual",bg:"food",when:G=>absWeek(G)>=28/* v1.91.563: not only in year 1 — these three open the "grown" scenes later, and nobody had ever seen them */&&inCamp(G,"mali")&&inCamp(G,"rin"),steps:[
   {n:"nar",t:"练习后的烤肉火锅，桌上堆满空盘，账单有手臂那么长"},
   {n:"mali",f:"happy",l:"casual",t:"各付各的哦～，一个人三百四十二铢，茉莉已经算好了"},
   {n:"rin",f:"pout",l:"casual",t:"不公平。我只吃了蔬菜和三片猪肉，茉莉吃了两盘虾，我有记录"},
@@ -6860,7 +6870,7 @@ EVENTS.push(
   {choice:[
    {t:"你一次都没有软弱过，错的是那些人。而且你站起来反抗，就证明了你是“强的平方”",fx:G=>{add(G,"rin","bond",4);add(G,"rin","trust",4);(G.flags=G.flags||{}).rinStrong=1;},then:[{n:"rin",f:"surprised",l:"casual",t:"……平方"},{n:"rin",f:"flustered",l:"casual",t:"这个方程式，我从来没想过要写。因为我一直以为，错的变数是我"},{n:"nar",t:"琳翻开黑色笔记本，在第一页只写了一行，给你看：强²，不用再证明了"},{n:"rin",f:"happy",l:"casual",t:"明天要是再遇到她，我会主动打招呼……只是打招呼，不计算"}]},
    {t:"忘了那种人吧，都是过去的事了",fx:G=>{add(G,"rin","bond",1);add(G,"rin","morale",-2);(G.flags=G.flags||{}).rinScarCold=1;},then:[{n:"rin",f:"sad",l:"casual",t:"……好，我早就忘了"},{n:"nar",t:"可是那天晚上，分析室的灯一直亮到凌晨三点"}]}]}]},
- {id:"rin_kidgame",look:"casual",bg:"camp",when:G=>(G.season||1)===1&&G.week>=34&&inCamp(G,"rin"),steps:[
+ {id:"rin_kidgame",look:"casual",bg:"camp",when:G=>absWeek(G)>=34&&inCamp(G,"rin"),steps:[
   {n:"nar",t:"星期六的课结束后，琳在跟班上最小的女孩下跳棋"},
   {n:"rin",f:"happy",l:"casual",t:"第五局，我五比零。你走棋跟茉莉一样，全靠运气呢"},
   {n:"nar",t:"女孩瘪着嘴，眼眶都湿了，琳还是一脸认真地摆着第六局的棋子"},
@@ -9587,7 +9597,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.562";
+const VERSION="1.91.563";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -11974,14 +11984,35 @@ EVENTS.push({id:"coach_talk",get steps(){const w=gameWeek(G)+":"+(G.seed||0);if(
   when:G=>G.week>=4&&gameWeek(G)-(G.coachTalkWk||0)>=4&&!G.ended&&roster(G).length>0&&typeof coachOn==="function"&&coachOn()&&!(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)});
 // v1.49: annual events can play once per year
 const evSeen=e=>e.id==="coach_talk"?G.coachTalkWk===gameWeek(G):e.rep?((G.seenAbs||{})[e.id]===gameWeek(G)):e.annual?((G.seenY||{})[e.id]===(G.season||1)):!!G.seen[e.id];
-function pendingEvents(){return EVENTS.filter(e=>{try{if(G&&G.casual&&!e.casual)return false; /* v1.91.361: Quick Mode plays only its own scenes (casual.js) */return e.when&&!evSeen(e)&&e.when(G);}catch(err){console.error("event when",e.id,err);return false;}});}
+/* v1.91.563 (content test, 27 Dec): two optional scenes fit in a week, but up to 40 were waiting, first come first served — a girl's scene could land
+   months after its moment ("Mali's first day" in year 2, Ploy as a rival after she had moved in) and three never came up at all.
+   EV_LIVE: scenes that belong to a certain time stop waiting once that time is over. evRank: the girls' own scenes go first and climb while they wait;
+   jokes, pets and errands take one slot at most while a girl's scene waits. Setbacks and festivals keep their own calendar, so money events come as often as before. */
+const evJoinAbs=(G,id)=>{const F=G.flags||{},l=(G.joinLog||[]).find(x=>x.id===id),t=[F[id+"JoinedAbs"],F[id+"InAbs"],l&&((l.season||1)-1)*52+(l.wk||1)].find(x=>x!=null);return t==null?null:t;};
+const evNear=(id,w)=>G=>{const t=evJoinAbs(G,id);return t==null?(G.season||1)===1:gameWeek(G)-t<=w;};
+const evPloyRv=G=>ployRival(G)&&!((G.flags||{}).ployV)&&!(G.F.ploy.injury>0),evFahRv=G=>fahRival(G);
+const evFought=(G,a,b)=>(G.cal||[]).some(c=>(!a||c.a===a)&&c.b===b&&gameWeek(G)-(c.absWeek||0)<=2);
+const evWait=(G,id)=>{const t=(G.evW||{})[id];return t==null?0:Math.max(0,gameWeek(G)-t);};
+const EV_LIVE={mali_day1:evNear("mali",8),fah_settle:evNear("fah",8),ploy_back:evNear("ploy",26),
+ prodigy_intro:G=>{const f=G.prodigy&&G.F[G.prodigy.B];return !!f&&f.camp==="rival"&&!byFree(G);},
+ rin_corner:G=>!G.seen.rin_meet,rin_note:G=>!G.seen.rin_meet,rin_notebook:evPloyRv,
+ ploy_dawn:evPloyRv,ploy_ko40:evPloyRv,ploy_fear:evPloyRv,ploy_river:evPloyRv,ploy_doubt:evPloyRv,tw_ploy_night:evPloyRv,bb_ploy_20:evPloyRv,tw_dirty:G=>ployRival(G),
+ fah_mali:evFahRv,fah_visit:evFahRv,fah_night:evFahRv,tiger_news:evFahRv,bb_fah_20:evFahRv,dis_termite:evFahRv,
+ sp_ploy_return:G=>evPloyRv(G)&&evFought(G,"kati","ploy"),sp_fah_respect:G=>evFahRv(G)&&evFought(G,null,"fah"),
+ ploy_surge:evPloyRv,ploy_surge2:evPloyRv,
+ kati_ourcamp:G=>(G.season||1)===1,hf_coach_letter:G=>absWeek(G)<=78,me_grave:G=>absWeek(G)<=104,buyout:G=>(G.flags||{}).tgEnd!=="won"};
+function pendingEvents(){return EVENTS.filter(e=>{try{if(G&&G.casual&&!e.casual)return false; /* v1.91.361: Quick Mode plays only its own scenes (casual.js) */return e.when&&!evSeen(e)&&e.when(G)&&(!EV_LIVE[e.id]||EV_LIVE[e.id](G));}catch(err){console.error("event when",e.id,err);return false;}});}
+const EV_DUE=/^(dis_|fest_|songkran$|loykrathong$|year_open$|early_ad$|yt_|up_)/,EV_FILL=/^(fun_|drain_|camp_|petx?_|fame|poach|lotto|mg_call|coach_|nai_)/;
+function evRank(G,e){const p=e.pri||0;if(G.casual||p>=4)return p*10;if(EV_DUE.test(e.id))return 39;const w=evWait(G,e.id);
+  return EV_FILL.test(e.id)?p*10+Math.min(9,w/6):Math.min(38,Math.max(p*10,15)+Math.min(14,w/2)+(EV_LIVE[e.id]?6:0)+(e.id==="rin_meet"?w*3:0));}/* Rin's arrival is not held back: a third fighter matters for the camp's money */
 // v1.41: at most two optional story scenes a week — the rest wait for next week (main story / finals always play)
 const EV_MUST=/^(champ_parade|lv_val|lv_harem|lv_back|prologue|daeng_leave|pre_qual|qual_result|final_result|semi_result|night_final|lover_final|ploy_prefinal|fah_prefinal|first_win|first_loss)/,EV_CAP=2;
-function runEvents(done){const list=pendingEvents().sort((a,b)=>(b.pri||0)-(a.pri||0));let played=0,opt=0;/* time-limited scenes go first */
+function runEvents(done){const list=pendingEvents(),now=gameWeek(G),fin=(G.season||1)>=2&&(G.week===44||G.week===49);{const W={};for(const e of list)W[e.id]=(G.evW||{})[e.id]??now;G.evW=W;}/* since when each scene has been waiting */
+  list.sort((a,b)=>evRank(G,b)-evRank(G,a));let played=0,opt=0,fill=0;const girls=!G.casual&&list.some(e=>!EV_FILL.test(e.id)&&!EV_DUE.test(e.id)&&!EV_MUST.test(e.id)&&!/^(feat|bday)_/.test(e.id));
   const step=()=>{const e=list.shift();if(!e||G.ended){done&&done(played);return;}if(evSeen(e)||!(()=>{try{return e.when(G);}catch(x){return false;}})()){step();return;}
     if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&!EV_MUST.test(e.id)&&!/daeng|coach/.test(e.id)&&e.steps.some(x=>x.n==="coach")){step();return;}/* v1.60: scenes where Kru Daeng talks wait until he is back */
     if(!EV_MUST.test(e.id)&&!/^lv_/.test(e.id)&&awaySpeaks(G,e.steps)){step();return;}/* v1.89.11: scenes with a girl who left camp wait until she is back */
-    if(!EV_MUST.test(e.id)){if(opt>=((G.season||1)>=2&&(G.week===44||G.week===49)?0:EV_CAP)){step();return;}opt++;}
+    if(!EV_MUST.test(e.id)&&!(/^bday_/.test(e.id)&&!fin)){/* a birthday comes once a year and takes no slot; in a finals week it waits for the next one */const fl=EV_FILL.test(e.id)&&(e.pri||0)<4;if(opt>=(fin?0:EV_CAP)||(girls&&fl&&fill)){step();return;}opt++;if(fl)fill++;}
     if(e.id==="coach_talk")G.coachTalkWk=gameWeek(G);else if(e.rep){}else if(e.annual){G.seenY=G.seenY||{};G.seenY[e.id]=G.season||1;}else G.seen[e.id]=true;G.seenWk=G.seenWk||{};G.seenWk[e.id]=G.week;G.seenAbs=G.seenAbs||{};G.seenAbs[e.id]=gameWeek(G);played++;UI.evThen=null;playScene(e.steps,()=>{const t=UI.evThen;UI.evThen=null;if(t)t(step);else step();},{evId:e.id,bg:EV_BG[e.id]||e.bg,look:e.look,parade:!!e.parade,coachOK:/daeng|coach/.test(e.id)});};step();}
 function weeklyExtra(done){if(G&&G.casual){done();return;} /* v1.91.375 Quick Mode: Sirichai camp chatter, happenings and dilemmas stay in Story Mode */const rng=mulberry32(G.seed+G.week*313);if(typeof questExtra==="function"&&questExtra(done,mulberry32(G.seed+G.week*59)))return;
   const dil=(typeof DILEMMAS!=="undefined"?DILEMMAS:[]).filter(d=>!G.seen[d.id]&&G.week>=d.from&&G.week<=d.to&&d.need(G)&&!awaySpeaks(G,d.steps));
@@ -19473,9 +19504,13 @@ function cupWeekly(G){if(G.cup||(G.season||1)!==2||(G.week||1)>3)return;G.cup={s
 const cupAv=(G,id)=>inCamp(G,id)&&!(G.F[id].injury>0)&&!isAway(G,id);
 /* our three: best available, one per bout; their side matches each one's division */
 function cupLineup(G){return roster(G).filter(f=>cupAv(G,f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3);}
-function cupFoes(G,n,ours){const used=[];
+/* v1.91.563: the cup now waits for Arc 1, so Fah — sometimes Ploy too — has usually moved in with us before it starts. Their old lines on Golden Tiger's side
+   play only while they are still there; otherwise the pair that took their places speaks (Petchara, Baiyok) */
+const cupFah=G=>inCamp(G,"fah"),cupPloy=G=>inCamp(G,"ploy"),cupPloyRv=G=>!!(G.F.ploy&&G.F.ploy.camp==="rival"&&!((G.flags||{}).ployV));
+const cupPet=G=>{const f=G.prodigy&&G.F[G.prodigy.A];return !!f&&f.camp==="rival";};
+function cupFoes(G,n,ours,taken){const used=[...(taken||[])];
   if(n===3){if(typeof tgSquad==="function")tgSquad(G);/* Amphan and Thongkwao join the Golden Tiger side a year early */ensureStageNPCs(G,"district");const tg=Object.values(G.F).filter(f=>f.camp==="rival"&&!f.lab&&!f.indie&&!(f.injury>0));
-    return ours.map(me=>{const pref=[G.F.ploy,G.F.fah].filter(f=>f&&f.camp==="rival"&&f.div===me.div&&!used.includes(f.id));
+    return ours.map(me=>{const pref=[G.F.ploy,G.F.fah].filter(f=>f&&f.camp==="rival"&&f.div===me.div&&!used.includes(f.id)&&(f.id!=="ploy"||cupPloyRv(G)));
       const o=pref[0]||tg.filter(f=>f.div===me.div&&!used.includes(f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a))[0]||Object.values(G.F).filter(f=>f.camp==="npc"&&/^x/.test(f.id)&&f.div===me.div&&!used.includes(f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a))[0];if(o)used.push(o.id);return o||null;});}
   ensureStageNPCs(G,n===1?"local":"district");const pool=Object.values(G.F).filter(f=>f.camp==="npc"&&!(f.injury>0)&&(n===1?/^l/.test(f.id):/^x/.test(f.id)));
   return ours.map(me=>{const o=pool.filter(f=>f.div===me.div&&!used.includes(f.id)).sort((a,b)=>Math.abs(ovr(a.a)-ovr(me.a)+(n===1?.8:0))-Math.abs(ovr(b.a)-ovr(me.a)+(n===1?.8:0)))[0];if(o)used.push(o.id);return o||null;});}
@@ -19484,6 +19519,10 @@ function cupBook(G,n){const C=G.cup,wk=Math.max(CUP_WK[n-1],G.week+1),ours=cupLi
     G.bookings.push({id:`cup${n}_${absWeek(G)}_${me.id}`,a:me.id,b:o.id,week:wk,tier,rounds:5,win:T.win,lose:T.lose,cup:n});C.lineup[n].push([me.id,o.id]);});
   C.round=n;C.booked=n;(C.wk=C.wk||{})[n]=wk;return C.lineup[n];}
 function cupRecord(G,b,res){const C=G.cup;if(!C)return;C.res[b.cup]=C.res[b.cup]||[];if(C.res[b.cup].some(r=>r.id===b.id))return;C.res[b.cup].push({id:b.id,a:b.a,b:b.b,w:res==="W"});}
+/* a booked rival left before the bout (Fah moved in, Ploy hurt her knee): the next one on their side takes her place, our girl keeps her fight */
+function cupMend(G){const C=G.cup;if(!cupOn(G)||!C.booked)return;const n=C.booked,wk=(C.wk||{})[n],L=(C.lineup||{})[n]||[],tier=n===3?"cupfin":"cup",T=TIER[tier];if(!wk||G.week>wk)return;
+  for(const p of L){if(G.bookings.some(b=>b.cup===n&&b.a===p[0])||((C.res||{})[n]||[]).some(r=>r.a===p[0])||!cupAv(G,p[0]))continue;
+    const o=cupFoes(G,n,[G.F[p[0]]],L.map(x=>x[1]))[0];if(!o)continue;p[1]=o.id;G.bookings.push({id:`cup${n}_${absWeek(G)}_${p[0]}`,a:p[0],b:o.id,week:wk,tier,rounds:5,win:T.win,lose:T.lose,cup:n});}}
 const cupDue=(G,n)=>cupOn(G)&&G.cup.booked===n&&G.week>((G.cup.wk||{})[n]||CUP_WK[n-1])&&!G.bookings.some(b=>b.cup===n);
 const cupWins=(G,n)=>((G.cup.res||{})[n]||[]).filter(r=>r.w).length;
 const cupNames=(G,n)=>(G.cup.lineup&&G.cup.lineup[n]||[]).map(([a])=>G.F[a]&&G.F[a].name).filter(Boolean).join(" · ");
@@ -19493,10 +19532,7 @@ EVENTS.push(
  {id:"cup_open",pri:4,look:"casual",bg:"market",when:G=>cupOn(G)&&G.week>=2&&!G.cup.round,steps:[
   {n:"nar",t:"市场前挂起了大横幅：“女子泰拳团体赛 县长杯 · 每队3人”"},
   {n:"coach",t:"每队三个人，一人打一场。三场赢两场就晋级，赢三次就拿杯……猜师傅在我还年轻的时候，带队打进过决赛"},
-  {n:"nar",t:"一辆金色皮卡在横幅前长长地按了声喇叭，虎老板带着两位穿黑底金边衣服的选手下了车"},
-  {n:"npc",who:"虎老板",t:"这座杯子是黄金虎的了！队长珀洛伊，加上希望新星珐，剩下一个随便谁来都赢定了"},
-  {n:"ploy",f:"happy",t:"诗里猜拳馆现在有几个选手了？一队要三个人哦，可不是把丹师傅算进去凑三个"},
-  {n:"fah",f:"happy",t:"珐在决赛等你们！来不了的话，我会把奖杯照片传给你们看！"},
+  {inject:G=>cupGuests(G)},
   {inject:G=>{const n=roster(G).length;return n>=3?[{n:"kati",f:"angry",l:"casual",t:"我们的队伍到齐了，决赛见！"}]
     :[{n:"kati",f:"angry",l:"casual",t:"我们只有 "+n+" 个人耶，师傅"},{n:"coach",t:"离第一轮的第8周还有时间，去把队友凑齐。在拳馆门口犹豫的人可不少"}];}},
   {n:"nar",t:"（县团体对抗赛杯 · 第一轮 第8周 · 半决赛 第15周 · 决赛 第22周 · 每队3人，3场赢2场晋级）"},
@@ -19526,48 +19562,73 @@ EVENTS.push(
   {fx:G=>{G.cup.fahFree=1;G.F.fah.bond=Math.max(G.F.fah.bond||0,40);G.seen.fah_trainer=true;}}]}
 );
 
+const cupBoss=t=>({n:"npc",who:"虎老板",t}),cupPetS=t=>({n:"npc",who:"佩查拉",t}),cupFahS=(f,t)=>({n:"fah",f,l:"casual",t}),cupPloyS=(f,t)=>({n:"ploy",f,l:"casual",t});
+/* who climbs out of the gold pickup */
+function cupGuests(G){const ask={n:"ploy",f:"happy",t:"诗里猜拳馆现在有几个选手了？一队要三个人哦，可不是把丹师傅算进去凑三个"},wait={n:"fah",f:"happy",t:"珐在决赛等你们！来不了的话，我会把奖杯照片传给你们看！"};
+  if(cupPloyRv(G)&&!cupFah(G))return [{n:"nar",t:"一辆金色皮卡在横幅前长长地按了声喇叭，虎老板带着两位穿黑底金边衣服的选手下了车"},
+    cupBoss("这座杯子是黄金虎的了！队长珀洛伊，加上希望新星珐，剩下一个随便谁来都赢定了"),ask,wait];
+  if(cupPloyRv(G))return [{n:"nar",t:"一辆金色皮卡在横幅前长长地按了声喇叭，虎老板带着穿黑底金边衣服的珀洛伊下了车，她旁边的座位是空的"},
+    cupBoss("这座杯子是黄金虎的了！想走的就走吧，我的队长还在这里，剩下的随便谁来都赢定了"),ask,
+    cupFahS("happy","把珐也算进去！这次珐在这边了，珀洛伊姐你准备好吧！")];
+  return [{n:"nar",t:"一辆金色皮卡在横幅前长长地按了声喇叭，虎老板一个人下了车"},
+    cupBoss("这座杯子是黄金虎的了！走掉的人，我一天就能找到新的"),
+    ...(cupPloy(G)?[cupPloyS("happy","……我在那间拳馆待了十年，他们真的一天就找到人顶替我。也是那天，我才知道自己该去哪里")]:[]),
+    ...(cupFah(G)?[cupFahS("angry","一天！？那就决赛见，看看新人和珐谁踢得更响！")]:[wait])];}
+/* the old kneeling pair, or the new one, after our semi-final */
+function cupSemiTalk(G){const wait={n:"fah",f:"happy",t:"珐说过会等你们的吧！给我做好准备！"},mine=cupFahS("happy","决赛打以前的拳馆！珐要第一个上！");
+  if(cupPloyRv(G))return [{n:"ploy",f:"happy",t:"终于走到这里了，诗里猜拳馆……我在决赛等你们。不会手下留情"},cupFah(G)?mine:wait];
+  return [...(cupPet(G)?[{n:"nar",t:"台边，有个穿黑底金边衣服的人，从第一回合起就一直站着看"},cupPetS("决赛见。……珀洛伊姐的位置，现在是我站着")]:[]),
+    ...(cupPloy(G)&&cupPet(G)?[cupPloyS("sad","那个位置很冷的，佩查拉……决赛见")]:[]),cupFah(G)?mine:wait];}
 function cupRoundResult(G,n){const C=G.cup,R=(C.res[n]||[]),w=R.filter(r=>r.w).length,sent=(C.lineup[n]||[]).length,won=w>=2;
   const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"胜":"负"} ${G.F[r.b].name}`).join(" · ")||"没有比赛";
   if(won){C.round=n+.5;G.rep+=1;
     return [{n:"nar",t:`比赛结果：${n===1?"第一轮":"半决赛"}: ${lines} · 诗里猜获胜 ${w} 对 ${3-w}`},
      n===1?{n:"coach",t:"第一轮过了！猜师傅一定也在笑。接下来是半决赛"}:{n:"coach",t:"进决赛了！这次要和黄金虎正面对决"},
-     ...(n===2?[{n:"ploy",f:"happy",t:"终于走到这里了，诗里猜拳馆……我在决赛等你们。不会手下留情"},{n:"fah",f:"happy",t:"珐说过会等你们的吧！给我做好准备！"}]:[])];}
+     ...(n===2?cupSemiTalk(G):[])];}
   C.out=n;C.round=n+.5;
   return [{n:"nar",t:`比赛结果：${n===1?"第一轮":"半决赛"}: ${lines} · 诗里猜落败 ${w} 对 ${3-w}`+(sent<3?` （只能派出 ${sent} 人）`:"")},
    {n:"coach",t:sent<3?"人凑不齐，上台之前就已经输了。明年我们拳馆得有更多人才行":"输就是输了。可是每个人都打到了最后的钟声，我很骄傲"},
-   {n:"kati",f:"sad",l:"casual",t:"……决赛应该是黄金虎对某一队吧。我想去看，想知道珀洛伊姐和珐会怎么打"}];}
+   {n:"kati",f:"sad",l:"casual",t:!cupPloyRv(G)?"……决赛应该是黄金虎对某一队吧。我想去看，想知道换了人的黄金虎会怎么打":cupFah(G)?"……决赛应该是黄金虎对某一队吧。我想去看，想知道珐不在身边，珀洛伊姐会怎么打":"……决赛应该是黄金虎对某一队吧。我想去看，想知道珀洛伊姐和珐会怎么打"}];}
 
 function cupFinalSteps(G){const C=G.cup;C.round=3;const L=cupBook(G,3),bouts=L.map(([a,b])=>`${G.F[a].name} 对 ${G.F[b].name}`).join(" · ");
+  const Rv=cupPloyRv(G),F=cupFah(G),P=cupPloy(G),us=x=>({...x,...(F?{l:"casual"}:{})}),seat=[P&&(G.prodigy||{}).A,(G.prodigy||{}).B].map(id=>id&&G.F[id]).filter(f=>f&&f.camp==="rival").map(f=>f.name).join(" · ");/* who sits where they used to */
   return [{n:"nar",t:"县礼堂里正在开县长杯决赛记者会，左边是丹师傅刚重新漆过的红色诗里猜招牌，右边是一人高的金老虎"},
-   {n:"npc",who:"虎老板",t:"去年只有一个选手的拳馆，今年能凑出三个人就很了不起了，奖杯就别指望啦"},
-   {n:"ploy",f:"happy",t:"老板，请少说两句。上台的是我们"},
-   {n:"nar",t:"珀洛伊从椅子上站起来，比平常慢，站起来时一只手抓着桌沿。珐瞥了一眼她的膝盖，马上移开了视线"},
-   {n:"fah",f:"angry",t:"珐会赢给你们看，用珐自己的方式赢。赢了就要跳舞，拦得住就来拦啊！"},
-   {n:"nar",t:"房间角落，黄金虎的主教练抱着胳膊站着，每次珀洛伊动一下腿，就在平板上写些什么"},
-   {inject:G2=>inCamp(G2,"rin")?[{n:"rin",f:"sad",l:"casual",t:"……珀洛伊姐的左膝没有完全承重。我都看得出来，那位教练也一定看得出来"}]:[{n:"kati",f:"sad",l:"casual",t:"师傅，珀洛伊姐走路是不是怪怪的？还是我想太多了"}]},
-   {n:"coach",t:"现在只看拳台上的事。对方拳馆的事，迟早会知道"},
+   cupBoss(F||!Rv?"这间拳馆是捡黄金虎不要的来组队的，奖杯就别想了":"去年只有一个选手的拳馆，今年能凑出三个人就很了不起了，奖杯就别指望啦"),
+   ...(Rv?[{n:"ploy",f:"happy",t:"老板，请少说两句。上台的是我们"},
+     {n:"nar",t:F?"珀洛伊从椅子上站起来，比平常慢，站起来时一只手抓着桌沿。坐在我们这边的珐，一直盯着她的膝盖":"珀洛伊从椅子上站起来，比平常慢，站起来时一只手抓着桌沿。珐瞥了一眼她的膝盖，马上移开了视线"}]
+    :[...(seat&&F?[{n:"nar",t:(P?"珀洛伊和珐坐在红色牌子这边。她们在金虎那边的旧位置，现在坐着 ":"珐坐在红色牌子这边。她在金虎那边的旧位置，现在坐着 ")+seat}]:[]),
+     ...(P?[cupPloyS("happy","老板，请少说两句。上台的是我们")]:[])]),
+   us({n:"fah",f:"angry",t:"珐会赢给你们看，用珐自己的方式赢。赢了就要跳舞，拦得住就来拦啊！"}),
+   ...(Rv?[{n:"nar",t:"房间角落，黄金虎的主教练抱着胳膊站着，每次珀洛伊动一下腿，就在平板上写些什么"},
+     {inject:G2=>inCamp(G2,"rin")?[{n:"rin",f:"sad",l:"casual",t:"……珀洛伊姐的左膝没有完全承重。我都看得出来，那位教练也一定看得出来"}]:[{n:"kati",f:"sad",l:"casual",t:"师傅，珀洛伊姐走路是不是怪怪的？还是我想太多了"}]},
+     {n:"coach",t:"现在只看拳台上的事。对方拳馆的事，迟早会知道"}]
+    :[{n:"coach",t:"谁以前站在哪个角落不重要。比赛那天，只要看谁跟我们站在同一个角落就够了"}]),
    {n:"nar",t:L.length?`（决赛在第${C.wk[3]}周 : ${bouts}${L.length<3?` · 缺 ${3-L.length} 人，算输）`:""})`:"（没有人能上场，诗里猜放弃决赛）"}];}
 
 function cupFinalResult(G){const C=G.cup,R=C.res[3]||[],w=R.filter(r=>r.w).length,won=w>=2;C.done=1;C.doneAbs=absWeek(G);C.won=won?1:0;
-  const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"胜":"负"} ${G.F[r.b].name}`).join(" · ");const vsPloy=R.find(r=>r.b==="ploy");
+  const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"胜":"负"} ${G.F[r.b].name}`).join(" · ");const vsPloy=R.find(r=>r.b==="ploy"),Rv=cupPloyRv(G),F=cupFah(G),P=cupPloy(G),Pt=cupPet(G);
   const head=[{n:"nar",t:`县长杯决赛：${lines} · ${won?"诗里猜获胜":"黄金虎获胜"} ${won?w:3-w} 对 ${won?3-w:w}`}];
   if(won){G.rep+=4;roster(G).forEach(f=>{f.morale=Math.min(100,(f.morale||0)+10);});
     return [...head,{n:"nar",t:"县长把小小的银杯交到丹师傅手上，丹师傅用两只手捧着，像怕它掉下来"},
      {n:"coach",t:"……猜师傅走了之后，这是拳馆的第一座杯"},
-     ...(vsPloy&&vsPloy.w?[{n:"ploy",f:"sad",t:"你赢了我。今天我没有手下留情，这点请你记住"}]:[{n:"ploy",f:"happy",t:"我赢了自己那场，可是团队是你们赢了……恭喜你们，诗里猜拳馆"}]),
-     {n:"nar",t:"台边，黄金虎的主教练把珀洛伊和珐叫进休息室，门砰地一声关上"},
-     {n:"fah",f:"sad",t:"（门后传来的声音）……可是珀洛伊姐膝盖受伤了啊！教练你明明知道！"},
+     ...(Rv?(vsPloy&&vsPloy.w?[{n:"ploy",f:"sad",t:"你赢了我。今天我没有手下留情，这点请你记住"}]:[{n:"ploy",f:"happy",t:vsPloy?"我赢了自己那场，可是团队是你们赢了……恭喜你们，诗里猜拳馆":"你们队赢了……恭喜，诗里猜拳馆"}])
+      :[...(Pt?[cupPetS("……今天的诗里猜，打起来就像背后一直站着人。我从来没有过那种感觉")]:[]),...(P?[cupPloyS("happy","在以前的拳馆，赢了当晚还要继续练……今天就让我坐着看看奖杯吧")]:[])]),
+     ...(Rv&&!F?[{n:"nar",t:"台边，黄金虎的主教练把珀洛伊和珐叫进休息室，门砰地一声关上"},{n:"fah",f:"sad",t:"（门后传来的声音）……可是珀洛伊姐膝盖受伤了啊！教练你明明知道！"}]
+      :Rv?[{n:"nar",t:"台边，黄金虎的主教练把珀洛伊叫进休息室，门砰地一声关上"},cupFahS("sad","珀洛伊姐的膝盖受伤了，教练明明知道！……珐已经不在那里了，谁来替她说话呢")]
+      :[{n:"nar",t:"台边，黄金虎的主教练把选手们叫进休息室，门砰地一声关上"},...(F?[cupFahS("sad","……珐记得那扇门的声音。不想再让任何人听到了")]:[])]),
      {n:"nar",t:"（县长杯冠军 · 名望 +4 · 全馆士气 +10）"}];}
-  G.rep+=1;return [...head,{n:"nar",t:"小小的银杯落在虎老板手上，他对着满屋子的镜头高高举起，可是珀洛伊和珐一次都没笑"},
+  G.rep+=1;return [...head,{n:"nar",t:!Rv?"小小的银杯落在虎老板手上，他对着满屋子的镜头高高举起，可是他的选手没有一个人笑":F?"小小的银杯落在虎老板手上，他对着满屋子的镜头高高举起，可是珀洛伊一次都没笑":"小小的银杯落在虎老板手上，他对着满屋子的镜头高高举起，可是珀洛伊和珐一次都没笑"},
    {n:"coach",t:"输在决赛不丢人。去年只有一个选手的拳馆，今年走到了决赛"},
-   {n:"ploy",f:"sad",t:"赢了，却觉得什么都没得到……教练说今晚还要继续练，“队长要以身作则”"},
-   {n:"fah",f:"angry",t:"珀洛伊姐的膝盖都肿了耶！"},
+   ...(Rv?[{n:"ploy",f:"sad",t:"赢了，却觉得什么都没得到……教练说今晚还要继续练，“队长要以身作则”"},{n:"fah",f:"angry",...(F?{l:"casual"}:{}),t:"珀洛伊姐的膝盖都肿了耶！"}]
+    :[...(Pt?[cupPetS("赢了，却觉得什么都没得到……教练说今晚还要继续练，“队长要以身作则”")]:[]),...(P&&Pt?[cupPloyS("sad","……那句话我听了十年。佩查拉，要是累了，这间拳馆的门没有门闩")]:F?[cupFahS("angry","赢了还要继续练！？……所以珐才离开的啊")]:[])]),
    {n:"nar",t:"（县长杯决赛 · 名望 +1）"}];}
 
 function cupWatch(G){const C=G.cup;C.done=1;C.doneAbs=absWeek(G);C.won=0;
+  const Rv=cupPloyRv(G),F=cupFah(G),K=t=>({n:"kati",f:"sad",l:"casual",t});
   return [{n:"nar",t:"县长杯决赛，诗里猜拳馆全员坐在第十排看。黄金虎以3比0赢了湄林代表队"},
-   {n:"nar",t:"珀洛伊赢了自己那场，下台时几乎是单脚走的。珐跑过去想扶，黄金虎的主教练却把珐的胳膊扯开了"},
-   {n:"kati",f:"sad",l:"casual",t:"……师傅，为什么不让珐扶珀洛伊姐？"},
+   ...(Rv&&!F?[{n:"nar",t:"珀洛伊赢了自己那场，下台时几乎是单脚走的。珐跑过去想扶，黄金虎的主教练却把珐的胳膊扯开了"},K("……师傅，为什么不让珐扶珀洛伊姐？")]
+    :Rv?[{n:"nar",t:"珀洛伊赢了自己那场，下台时几乎是单脚走的，没有人过去扶。珐从第十排猛地站起来，却被保安拦住了"},cupFahS("sad","……以前都是珐去扶珀洛伊姐的，现在没有人做了")]
+    :[{n:"nar",t:"黄金虎的新队长赢了自己那场，下台时却几乎走不动。队友跑过去想扶，主教练把那人的胳膊扯开了"},K("……师傅，为什么不让队友互相帮忙呢？"),...(F?[cupFahS("sad","……以前在那里的，是珐和珀洛伊姐")]:[])]),
    {n:"coach",t:"禁止互相扶持的拳馆，奖杯再大也撑不久"}];}
 
 /* ---------- v1.91.256 (Man): Grandpa Chai's letter box — opened one letter at a time through year 2; seeds for Arcs 3 and 4 ---------- */

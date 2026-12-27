@@ -2140,7 +2140,7 @@ DILEMMAS.push(
 // ---------- closeness milestones as weekly events (not only on dates) — heartfelt beats ----------
 const BOND_BEATS={
  kati:{20:[{n:"nar",t:"朝五時、予定より早くジムに着くと、カティが棚の上のチャイじいさんの写真を拭いていた"},{n:"kati",f:"happy",l:"train",t:"朝五時に起きるのにはもう慣れちゃいました。子どものころ、お母さんが朝早く仕事に出かけてたから、毎日一緒に起きてたんです…今もやめられなくて"},{n:"kati",f:"flustered",l:"train",t:"…でも最近は、一人で起きてるんじゃないんです。いいですね"}],
-   55:[{n:"nar",t:"大雨で練習ができない。カティは軒下に座って、あなたのバンテージを巻いてくれている"},{n:"kati",f:"sad",l:"casual",t:"去年のジムはすごく静かだったんです。もう二度とここに笑い声が戻ることはないって思ってました"},{n:"kati",f:"happy",l:"casual",t:"ジムを静かなままにしないでくれて、ありがとうございます…わたしのことも"},
+   55:[{n:"nar",t:"大雨で練習ができない。カティは軒下に座って、あなたのバンテージを巻いてくれている"},{n:"kati",f:"sad",l:"casual",t:"わたしが一人で練習してたころ、ジムはすごく静かだったんです。もう二度とここに笑い声が戻ることはないって思ってました"},{n:"kati",f:"happy",l:"casual",t:"ジムを静かなままにしないでくれて、ありがとうございます…わたしのことも"},
      {choice:[{t:"僕も君には静かでいてほしくないよ",fx:G=>add(G,"kati","bond",3),then:[{n:"kati",f:"flustered",l:"casual",t:"…じゃあ毎日もっとおしゃべりしますからね。文句禁止です！"}]},{t:"このジムに笑い声があるのは、君のおかげだよ",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",l:"casual",t:"…そんなこと言われたら泣いちゃいますよ"}]}]}]},
  mali:{20:[{n:"nar",t:"マリがチャイヤーのお母さんにビデオ通話をかけ、いきなりカメラをあなたに向けた"},{n:"mali",f:"happy",l:"casual",t:"お母さん～、この人が話してたマネージャー！マリにカノムクロック買ってくれた人！"},{n:"nar",t:"マリのお母さんは画面越しに手を合わせた。「娘をよろしくお願いします。この子は笑顔が上手だけど、寂しがり屋なんです」"},{n:"mali",f:"flustered",l:"casual",t:"お母さん！！それは言わなくていいの！"}],
    55:[{n:"nar",t:"真夜中、リングの脇でひざを抱えているマリを見つけた"},{n:"mali",f:"sad",l:"casual",t:"お父さんは、女の子がムエタイやっても将来はないって言ってました…それで、マリが勝つところを一度も見られないまま"},{n:"mali",f:"sad",l:"casual",t:"だからマリはずっと笑ってるんです。笑うのをやめたら、お父さんが正しかったことになっちゃう気がして"},
@@ -2404,16 +2404,26 @@ const BDAY_CAMP={
  mali:{bg:"camp",y1:[{n:"nar",t:"土曜の夕方、マリのお母さんからビデオ通話がかかってきた。画面の前には十人以上の親戚がぎゅうぎゅうに並び、それぞれ違うキーでハッピーバースデーを歌っている"},{n:"mali",f:"flustered",l:"casual",t:"今日が誕生日だって、ここでは誰にも言ってないんです…みんなに迷惑かけたくなくて"},{n:"kati",f:"happy",l:"casual",t:"もう遅いよ。バナナケーキ、昼から買ってあるんだから！"}],
    y2:[{n:"nar",t:"またマリの誕生日。今年はお母さんがジムのみんなにカオトムマットを二箱送ってくれた"},{n:"mali",f:"happy",l:"casual",t:G=>`${CALL(G,"mali")}、今年はマリが自分でみんなに誕生日だって言いました！…だってここはもう家だから`}]},
  rin:{bg:"camp",y1:[{n:"nar",t:"リンはいつもの日と同じように、一人で統計表を埋めている"},{n:"kati",f:"surprised",l:"casual",t:"（小声で）今日はリン先輩の誕生日なんです。申込書で見たんですけど、先輩何も言わなくて"},{n:"rin",f:"flustered",l:"casual",t:"…誕生日は三百六十五日のうちの一日にすぎません。統計的有意性はありません"}],
-   y2:[{n:"nar",t:"またリンの誕生日。今年は彼女が自分でケーキをテーブルに置いた。「知らないふり禁止」と書いた札をつけて"},{n:"rin",f:"flustered",l:"casual",t:"…去年あなたたちのせいで私のデータが変わりました。誕生日に有意性が出てきたんです"}]}};
+   y2:[{n:"nar",t:"またリンの誕生日。今年は彼女が自分でケーキをテーブルに置いた。「知らないふり禁止」と書いた札をつけて"},{n:"rin",f:"flustered",l:"casual",t:"…去年あなたたちのせいで私のデータが変わりました。誕生日に有意性が出てきたんです"}]},
+ /* v1.91.563: once they live with us their birthdays had vanished — only the message to a rival existed */
+ ploy:{bg:"kitchen",y1:[{n:"nar",t:"1月1日。ジムのみんなは、まだ年越しの皿を片づけている。テーブルの上に、「あけましておめでとう」とは書かれていない小さなケーキがあった"},{n:"ploy",f:"surprised",l:"casual",t:"…このケーキ、「プロイ」って書いてあるの？今日はいつも、みんな新年のお祝いばかりで、思い出してくれる人なんてほとんどいないのに"},{n:"kati",f:"happy",l:"casual",t:"先輩が引っ越してきた日から、ちゃんとメモしてました！お正月はみんなのものですけど、このケーキは先輩だけのものです"}],
+   y2:[{n:"nar",t:"また元日が来た。テーブルにはケーキが二つ。大きいほうには「新年」、小さいほうには「プロイ」と書いてある …プロイは、まだ誰も起きていないうちからそこに座っていた"},{n:"ploy",f:"flustered",l:"casual",t:"…ケーキを待ってたわけじゃないよ。早起きはいつものこと"}]},
+ fah:{bg:"camp_night",y1:[{n:"nar",t:"10月31日の夜。銀髪の魔女に仮装したファーが、ジムの前で土曜クラスの子どもたちにアメを配っている。帽子には「今日は誕生日。忘れるの禁止」という紙が貼ってある"},{n:"fah",f:"happy",l:"casual",t:"子どものころは、みんなハロウィンパーティーに行っちゃって、ファーの誕生日には誰も来なかったの。だから今年は先に貼り紙しといた！"},{n:"nar",t:"ファーのおばあちゃんが、焼きソーセージのお盆を持ってジムの門をくぐってきた。ロウソクが一本立っている。その後ろを、ジムのみんなが懐中電灯を持って一列でついてくる"},{n:"fah",f:"flustered",l:"casual",t:"おばあちゃん！？…誰が迎えに行ったの …見ないでよ！ソーセージの煙が目に入っただけなんだから！"}],
+   y2:[{n:"nar",t:"今年もハロウィン。ジムじゅうが仮装して、クルー・デーンは昼からネコ耳をつけられている。なのにファーは普通のTシャツで出てきた"},{n:"fah",f:"flustered",l:"casual",t:"…今年はお化けの格好で人のパーティーに行かなくていいんだもん。パーティーは、ファーの家でやってるんだから"}]}};
 const BDAY_GIFT_LINE={kati:["去年のプレゼント、今も毎日使ってますよ","去年のパーティーすごく楽しかったです。今年はもっと長くろうそくを吹かせてください！","去年のお祝いの言葉、全部覚えてます"],
  mali:["去年のプレゼント、毎日ジャスミンの横に置いてるんです","去年はみんなの歌声が大きすぎて隣の犬が遠吠えしてましたね。今でも笑っちゃいます","去年あなたのお祝いの言葉はすごく短かったけど、ノートに書いておきましたよ"],
- rin:["去年のプレゼント、毎日使っています。使用率100%です","去年のパーティーは基準値を超える音量でした…でも気に入りました","去年のお祝いの言葉は、「大切」フォルダに保存してあります"]};
+ rin:["去年のプレゼント、毎日使っています。使用率100%です","去年のパーティーは基準値を超える音量でした…でも気に入りました","去年のお祝いの言葉は、「大切」フォルダに保存してあります"],
+ ploy:["去年もらったもの、まだグローブのバッグに入ってる。一度も出してない","去年はにぎやかすぎて、花火がまた上がったのかと思った …今年はもっとうるさくてもいいよ","去年もらった言葉、紙に書いて本のしおりにしてる …どの本かは内緒"],
+ fah:["去年のプレゼントは特別な箱にしまってあるよ …箱がちょっと寂しがってるけど。言ってみただけ","去年は歌がうるさすぎて、隣のおばさんがアメをもらいに来たよね。今年はもっと大きな声で！","去年のお祝いの言葉、覚えようとしたわけじゃないんだからね！勝手に頭に残ってるだけ！"]};
+const BDAY_RE={ploy:["…自分で選んでくれたの？わかるよ。こんなふうに誰かが選んでくれたの、ずいぶん久しぶり","…ありがとう。今年は「あけましておめでとう」より先に、「誕生日おめでとう」を言ってもらえた"],
+ fah:["自分で選んだの、マジで！？…べ、別にそこまで嬉しくないんだからね！枕の横に置くだけだし！","…もう一回言ってくれる？今の、聞き取れなかったの。ほ、本当に聞き取れなかったんだからね！"]};
 const bdayChoice=id=>({choice:[
-  {t:"心をこめて選んだプレゼント（฿800）",fx:G=>{G.cash-=800;add(G,id,"bond",8);add(G,id,"trust",2);(G.bday=G.bday||{})[id]={y:yr(G),c:0};},then:[{n:id,f:"flustered",l:"casual",t:"…自分で選んでくれたんですか。すごくうれしいです"}]},
+  {t:"心をこめて選んだプレゼント（฿800）",fx:G=>{G.cash-=800;add(G,id,"bond",8);add(G,id,"trust",2);(G.bday=G.bday||{})[id]={y:yr(G),c:0};},then:[{n:id,f:"flustered",l:"casual",t:BDAY_RE[id]?BDAY_RE[id][0]:"…自分で選んでくれたんですか。すごくうれしいです"}]},
   {t:"ジム全員でパーティーを開く（฿2,000・全員の士気 +6）",fx:G=>{G.cash-=2000;add(G,id,"bond",5);R_ALL(G,f=>{f.morale=Math.min(100,f.morale+6);});(G.bday=G.bday||{})[id]={y:yr(G),c:1};},then:[{n:"nar",t:"その夜、シリチャイジムは遅くまで明かりがつき、ハッピーバースデーの歌声が市場まで響いた"}]},
-  {t:"心からお祝いする",fx:G=>{add(G,id,"bond",3);(G.bday=G.bday||{})[id]={y:yr(G),c:2};},then:[{n:id,f:"happy",l:"casual",t:"ありがとうございます…これで本当に十分です"}]}]});
+  {t:"心からお祝いする",fx:G=>{add(G,id,"bond",3);(G.bday=G.bday||{})[id]={y:yr(G),c:2};},then:[{n:id,f:"happy",l:"casual",t:BDAY_RE[id]?BDAY_RE[id][1]:"ありがとうございます…これで本当に十分です"}]}]});
 for(const id of Object.keys(BDAY_CAMP)){const B=BDAY_CAMP[id];
-  EVENTS.push({id:"bday_"+id,annual:true,pri:1,look:"casual",bg:B.bg,when:G=>{const w=bdayWeek(id);return w>0&&G.week>=w&&G.week<=w+1&&inCamp(G,id);},steps:[
+  const rv=id==="ploy"||id==="fah";/* they also have the message to a rival (bday_ploy / bday_fah), so the scene in camp needs its own name */
+  EVENTS.push({id:"bday_"+id+(rv?"_in":""),annual:true,pri:1,look:"casual",bg:B.bg,when:G=>{const w=bdayWeek(id);return w>0&&G.week>=w&&G.week<=w+1&&inCamp(G,id)&&!isAway(G,id)&&!(rv&&(G.seenY||{})["bday_"+id]===yr(G));},steps:[
     {inject:G=>{const last=G.bday&&G.bday[id];const lines=last&&last.y<yr(G)?B.y2.concat([{n:id,f:"happy",l:"casual",t:BDAY_GIFT_LINE[id][last.c]}]):B.y1;return lines.concat([bdayChoice(id)]);}}]});}
 // rivals: a short message on their birthday
 const BDAY_RIVAL={ploy:{t:"一月一日。みんな新年を祝っていて、プロイの誕生日でもあることを覚えている人は誰もいない",reply:["…どうして知ってるの。誰も覚えてたことないのに。みんなお正月で忙しいから…ありがとう","ケーキ？黄金虎に送ってきたの？…後輩たちに全部取られちゃうよ。でも、ありがとう"]},
@@ -2611,9 +2621,9 @@ EVENTS.push(
   {n:"fah",f:"sad",l:"casual",t:"ファー、まだボクサーでいたいんです、クルー。会場じゅうがどよめくような蹴りを打ちたい…ただ、ジムに帰ったら、ごはん食べたかって聞いてくれる人がいてほしいだけなんです"},
   {n:"nar",t:"ジムの裏のサンドバッグの音が止んだ。ファーは一瞬そちらを振り向き、それから息を吸いこんで、マネージャーをまっすぐ見た"},
   {n:"fah",f:"flustered",l:"casual",t:"ここに空きがあるなら、ファー、やり直させてもらえますか？厳しい練習もできるし、早起きもできるし、皿洗いだってやります…一つだけお願い。ずっと平気なふりをしなくていいようにしてほしいんです"},
-  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"ファー先輩！？かばん持ってきて…わたしたちと一緒に住むの？"},{n:"fah",f:"happy",l:"casual",t:"それであの子、起き上がってファーの目を青あざにしてやり返したんだよ！おあいこってことで！"}]:[]},
+  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"ファー先輩！？かばん持ってきて…わたしたちと一緒に住むの？"},...((G.cal||[]).some(c=>(c.a==="mali"&&c.b==="fah")||(c.a==="fah"&&c.b==="mali"))?[{n:"mali",f:"pout",l:"casual",t:"でもファー先輩、リングの真ん中でマリを蹴り倒したことあるじゃないですか。マリ、まだ覚えてますよ"},{n:"fah",f:"happy",l:"casual",t:"で、あんたも起き上がって、ファーの目に青あざ作ってやり返したでしょ！おあいこってことで！"}]:[{n:"fah",f:"happy",l:"casual",t:"そうだよ！これからは試合の日を待たなくていいの。毎日ファーと練習できるんだからね！"}])]:[]},
   {choice:[
-   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"ようこそ（黄金虎は契約を解除済み・給料 ฿1,800/週）":"ようこそ（契約の買い取り ฿60,000・給料 ฿1,800/週）",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
+   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"ようこそ（黄金虎は契約を解除済み・給料 ฿1,800/週）":"ようこそ（契約の買い取り ฿60,000・給料 ฿1,800/週）",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");if(typeof cupMend==="function")cupMend(G);add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
     then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"本当！？…もう心変わり禁止だからね！ファーはここでもいつものファーでいる。リングで笑うし、勝ったら踊る！"},{n:"fah",f:"flustered",l:"casual",t:"それと部屋の壁を一面ちょうだい。描いた虎の絵を貼るの、もう五十匹以上いるんだから…いつかファー、自分のタイ柄タトゥーの店を開くんだ"},{n:"nar",t:"（ファーがシリチャイジムに入った）"}]
       :[{n:"nar",t:"ファーの契約の買い取り額は ฿60,000 もする。黄金虎はスターを簡単には手放さない。ジムの資金はまだ足りない。ファーは待つと言い、また聞きに来ると約束した"},{n:"fah",f:"pout",l:"casual",t:"大丈夫、ファー待てるから。でもあんまり長くは待たせないでよ！"}]}]},
    {t:"ジムの準備をする時間がほしい",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"いいよ！別に急いでないし！…一か月したらまた聞きに来るからね"}]}]}]},
@@ -2652,7 +2662,7 @@ EVENTS.push(
   {n:"ploy",f:"sad",l:"casual",t:"…何しに来たの。ライバルがぼろぼろになったのを見に来た？"},
   {choice:[{t:"（彼女が好きな熱いお茶を、何も言わずに差し出す）",fx:G=>{add(G,"ploy","bond",4);add(G,"ploy","trust",4);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…私が何のお茶を飲むか、覚えてたの"}]},
    {t:"君が、僕が一番尊敬するライバルだから来たんだ",fx:G=>{add(G,"ploy","trust",6);},then:[{n:"ploy",f:"sad",l:"casual",t:"尊敬…うちのジムでは、ケガ人にその言葉を使う人はいないよ"}]}]},
-  {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);}},
+  {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);if(typeof cupMend==="function")cupMend(G);}},
   {n:"nar",t:"（プロイは療養中・黄金虎の門下生ペチャラーが代わりにAクラスのトップライバルになった）"}]},
  {id:"ploy_visit2",look:"casual",bg:"river",when:G=>pv(G)===1&&ployRival(G)&&absWeek(G)>=G.flags.ployW+3,steps:[
   {n:"nar",t:"夕方のピン川のほとり。プロイはひざに装具をつけ、ゆっくり少しずつ脚を上げて空を蹴ろうとしては、座りこんでしまう"},
@@ -3581,14 +3591,14 @@ function hospScene(G,id){const f=G.F[id],H=HOSP_VISIT[id];G.freeUsed=true;f.hang
    Fah's comes after the Naka underground final. A camp that never takes her on the road sees it at the camp (kcLate: year 2 without the chapter, else year 3). Characters' third layer: claude/character-bible.md. */
 const kcCup=(G,r)=>!!(G.region&&G.region.cups&&G.region.cups.includes(r));
 /* v1.91.437 (Man, 11 Dec): Kati is an orphan again — a shy child whose parents brought her to Grandpa Chai's camp, then died in a road accident when she was 8; Grandpa and Grandma took her in.
-   Her growth scene (name kept: KATI_MOM, trip id kati_mom): o.place = her first night away from camp on a regional trip; else she takes you to her parents' ashes at the village temple */
+   Her growth scene (name kept: KATI_MOM, trip id kati_mom): o.place = a sleepless night away from camp on a regional trip (any trip — v1.91.563: she has travelled before, so never "the first night"); else she takes you to her parents' ashes at the village temple */
 function KATI_MOM(G,o){o=o||{};G.seen=G.seen||{};G.seen.kati_grown=1;const K=(f,t)=>({n:"kati",f,l:"casual",t});
  return [
   o.place?{n:"nar",t:`深夜一時、${o.place}のホテル。カティの部屋の明かりがまだついている。ノックすると、カティはベッドの上で最初のグローブを抱えて座っていた`}
          :{n:"nar",bg:"temple",t:"日曜の午後、カティは村はずれのお寺に一緒に行ってほしいと言った。花輪を二つ持ち、本堂の裏の納骨壁へと先に歩いていく"},
-  o.place?K("sad",!o.fought?"眠れないんです…今日は試合もしてないのに。でも、八歳のときから、ジムの外で寝るのは今夜が初めてなんです"
-                 :o.won?"眠れないんです…今日勝ったのに。でも、八歳のときから、ジムの外で寝るのは今夜が初めてなんです"
-                 :"眠れないんです…負けたからじゃないですよ。八歳のときから、ジムの外で寝るのは今夜が初めてなんです")
+  o.place?K("sad",!o.fought?"眠れないんです…今日は試合もしてないのに。ジムの外で寝る夜は、いつもこうなんです。八歳のときから、ずっと"
+                 :o.won?"眠れないんです…今日勝ったのに。ジムの外で寝る夜は、いつもこうなんです。八歳のときから、ずっと"
+                 :"眠れないんです…負けたからじゃないですよ。ジムの外で寝る夜は、いつもこうなんです。八歳のときから、ずっと")
          :K("sad","ここに誰かを連れてきたの、初めてです…これがわたしのお父さんとお母さん"),
   K("sad","子どものころ、わたし誰とも話さなかったんです。それでお父さんとお母さんが、チャイじいちゃんのところにムエタイを習いに連れてきてくれて。好きになりすぎて、毎日来たいって泣いてせがみました"),
   K("sad","その年、お父さんとお母さんは地方に荷物を届けに車で出かけました。一晩で帰るって言って…それきり帰ってきませんでした"),
@@ -3676,7 +3686,7 @@ function PLOY_GROWN(G,o){o=o||{};G.seen=G.seen||{};G.seen.ploy_grown=1;const PM=
    {t:"もう一曲歌って",fx:G=>{add(G,"ploy","bond",5);add(G,"ploy","morale",6);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…一曲だけ。あなたがデュエットするなら"}]},
    {t:"私たちにも一緒に持たせてくれてありがとう",fx:G=>{add(G,"ploy","bond",3);add(G,"ploy","trust",5);},then:[{n:"ploy",f:"happy",l:"casual",t:"私が追い払った日、練習に行かずにいてくれてありがとう"}]}]}];}
 EVENTS.push(
- {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>(G.season||1)===1&&G.week>=22&&inCamp(G,"kati"),steps:[
+ {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>absWeek(G)>=22&&inCamp(G,"kati"),steps:[
   {n:"nar",t:"日曜の夕方、カティは一人でサンドバッグを蹴っていた。ベンチの上のスマホがずっと震えている"},
   {inject:G=>nunIntro(G)},
   {n:"kati",f:"surprised",l:"train",t:"しまった！今日ヌンの新しいコーヒー屋台の開店日なのに。朝七時から最初のお客さんになるって約束してたんです"},
@@ -3693,7 +3703,7 @@ EVENTS.push(
     {n:"kati",f:"sad",l:"casual",t:"ヌンは気にしないでって言ってくれました…でも今朝、わたしのこと「ティー」って呼んでくれなかったんです"}]}]}]},
  {id:"kati_grown",look:"casual",bg:"market",when:G=>inCamp(G,"kati")&&!!G.seen.kati_nun_cart&&kcLate(G,30),steps:[{inject:G=>KATI_MOM(G,{})}]},
 
- {id:"mali_split",look:"casual",bg:"food",when:G=>(G.season||1)===1&&G.week>=28&&inCamp(G,"mali")&&inCamp(G,"rin"),steps:[
+ {id:"mali_split",look:"casual",bg:"food",when:G=>absWeek(G)>=28/* v1.91.563: not only in year 1 — these three open the "grown" scenes later, and nobody had ever seen them */&&inCamp(G,"mali")&&inCamp(G,"rin"),steps:[
   {n:"nar",t:"練習後のムーガタ。テーブルは空の皿でいっぱい、伝票は腕の長さほどある"},
   {n:"mali",f:"happy",l:"casual",t:"割り勘ですよ～。一人三百四十二バーツ。マリ、もう計算しました"},
   {n:"rin",f:"pout",l:"casual",t:"不公平です。私は野菜と豚肉三切れ。マリはエビを二皿食べました。記録があります"},
@@ -3752,7 +3762,7 @@ EVENTS.push(
   {choice:[
    {t:"君は一度も弱くなかった。悪いのはあいつらだ。それに君が立ち上がって戦ったことが、君が強さの二乗だって証明してる",fx:G=>{add(G,"rin","bond",4);add(G,"rin","trust",4);(G.flags=G.flags||{}).rinStrong=1;},then:[{n:"rin",f:"surprised",l:"casual",t:"…二乗"},{n:"rin",f:"flustered",l:"casual",t:"この方程式、書こうと思ったこともありませんでした。間違った変数は私だとずっと思っていたので"},{n:"nar",t:"リンは黒い手帳を開き、最初のページに一行だけ書いて、あなたに見せた：強さ²、もう証明しなくていい"},{n:"rin",f:"happy",l:"casual",t:"明日またあの人に会ったら、私から声をかけます…声をかけるだけ。計算はしません"}]},
    {t:"あんな連中のことは忘れなよ。もう昔のことだ",fx:G=>{add(G,"rin","bond",1);add(G,"rin","morale",-2);(G.flags=G.flags||{}).rinScarCold=1;},then:[{n:"rin",f:"sad",l:"casual",t:"…はい。もうとっくに忘れました"},{n:"nar",t:"でもその夜、分析室の明かりは朝三時までついていた"}]}]}]},
- {id:"rin_kidgame",look:"casual",bg:"camp",when:G=>(G.season||1)===1&&G.week>=34&&inCamp(G,"rin"),steps:[
+ {id:"rin_kidgame",look:"casual",bg:"camp",when:G=>absWeek(G)>=34&&inCamp(G,"rin"),steps:[
   {n:"nar",t:"土曜クラスのあと、リンはクラスで一番小さな女の子とチェッカーをしていた"},
   {n:"rin",f:"happy",l:"casual",t:"五局目です。私の五対〇。あなたはマリみたいに運任せで駒を動かしますね"},
   {n:"nar",t:"女の子は口をへの字にして涙ぐんでいる。リンはそれでも六局目の駒を真剣に並べていた"},

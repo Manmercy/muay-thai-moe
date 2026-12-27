@@ -2140,7 +2140,7 @@ DILEMMAS.push(
 // ---------- closeness milestones as weekly events (not only on dates) — heartfelt beats ----------
 const BOND_BEATS={
  kati:{20:[{n:"nar",t:"Five a.m. You arrive at camp early and find Kati dusting Grandpa Chai's photo on the shelf"},{n:"kati",f:"happy",l:"train",t:"I'm used to getting up at five. When I was little, Mom had to leave for work early, so I got up with her every day… and I still can't stop."},{n:"kati",f:"flustered",l:"train",t:"…But lately I'm not the only one awake. That's really nice"}],
-   55:[{n:"nar",t:"Rain is too heavy to train. Kati sits under the eaves wrapping your hands"},{n:"kati",f:"sad",l:"casual",t:"Last year the camp was so quiet. I thought there'd never be laughter here again."},{n:"kati",f:"happy",l:"casual",t:"Thank you for not letting the camp go quiet… and not letting me go quiet either"},
+   55:[{n:"nar",t:"Rain is too heavy to train. Kati sits under the eaves wrapping your hands"},{n:"kati",f:"sad",l:"casual",t:"Back when I trained here all alone, the camp was so quiet. I thought there'd never be laughter here again."},{n:"kati",f:"happy",l:"casual",t:"Thank you for not letting the camp go quiet… and not letting me go quiet either"},
      {choice:[{t:"I don't want you to go quiet either",fx:G=>add(G,"kati","bond",3),then:[{n:"kati",f:"flustered",l:"casual",t:"…Then I'll talk more every day. No complaining!"}]},{t:"This camp has laughter because of you",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",l:"casual",t:"…Say that and I'll cry"}]}]}]},
  mali:{20:[{n:"nar",t:"Mali video-calls her mother in Chaiya, then suddenly turns the camera to you"},{n:"mali",f:"happy",l:"casual",t:"Mom~ this is the manager I told you about! The one who buys Mali khanom khrok!"},{n:"nar",t:"Mali's mother puts her hands together through the screen: 'Please take care of my daughter. She smiles a lot, but she gets lonely'"},{n:"mali",f:"flustered",l:"casual",t:"Mom!! You didn't have to say that!"}],
    55:[{n:"nar",t:"Late at night you find Mali hugging her knees beside the ring"},{n:"mali",f:"sad",l:"casual",t:"Dad used to say girls who box have no future… and he never got to see Mali win, not even once."},{n:"mali",f:"sad",l:"casual",t:"So Mali smiles all the time, because if she stops, she's scared he was right"},
@@ -2404,16 +2404,26 @@ const BDAY_CAMP={
  mali:{bg:"camp",y1:[{n:"nar",t:"Saturday evening, Mali's mom video-calls. A dozen relatives crowd the camera, singing happy birthday in a dozen different keys."},{n:"mali",f:"flustered",l:"casual",t:"I didn't tell anyone here it's my birthday… I didn't want to trouble anyone."},{n:"kati",f:"happy",l:"casual",t:"Too late! I bought a banana cake this afternoon!"}],
    y2:[{n:"nar",t:"Mali's birthday again. This year her mom sent two whole boxes of khao tom mat for the camp."},{n:"mali",f:"happy",l:"casual",t:G=>`${CALL(G,"mali")}, this year I told everyone myself that it's my birthday! …Because this is home now.`}]},
  rin:{bg:"camp",y1:[{n:"nar",t:"Rin sits alone filling in stat sheets, like any other day."},{n:"kati",f:"surprised",l:"casual",t:"(whispering) Today's Rin's birthday. I saw it on her application, but she hasn't said a word."},{n:"rin",f:"flustered",l:"casual",t:"…A birthday is just one day in three hundred sixty-five. Not statistically significant."}],
-   y2:[{n:"nar",t:"Rin's birthday again. This year she put the cake on the table herself, with a sign: ‘Do not pretend you didn't know.’"},{n:"rin",f:"flustered",l:"casual",t:"…Last year you all changed my data. Birthdays have become statistically significant."}]}};
+   y2:[{n:"nar",t:"Rin's birthday again. This year she put the cake on the table herself, with a sign: ‘Do not pretend you didn't know.’"},{n:"rin",f:"flustered",l:"casual",t:"…Last year you all changed my data. Birthdays have become statistically significant."}]},
+ /* v1.91.563: once they live with us their birthdays had vanished — only the message to a rival existed */
+ ploy:{bg:"kitchen",y1:[{n:"nar",t:"January 1st. Everyone at camp is still clearing the plates from New Year's Eve. On the table sits a small cake that doesn't say Happy New Year."},{n:"ploy",f:"surprised",l:"casual",t:"…This cake says ‘Ploy’? Everyone's always busy with New Year today. Hardly anyone remembers."},{n:"kati",f:"happy",l:"casual",t:"I wrote it down the day you moved in! New Year belongs to everybody, but this cake is only yours."}],
+   y2:[{n:"nar",t:"New Year's Day again. Two cakes on the table: the big one says New Year, the little one says Ploy. …Ploy has been sitting there since before anyone woke up."},{n:"ploy",f:"flustered",l:"casual",t:"…I'm not here waiting for cake. I always get up early."}]},
+ fah:{bg:"camp_night",y1:[{n:"nar",t:"The night of October 31st. Fah, dressed as a silver-haired witch, hands out candy to the Saturday-class kids in front of the camp. A note on her hat reads ‘My birthday today. Do not forget.’"},{n:"fah",f:"happy",l:"casual",t:"When I was little everyone went to Halloween parties, and nobody ever came to my birthday. So this year I put up a sign first!"},{n:"nar",t:"Fah's grandma walks through the camp gate with a tray of grilled sausages, one candle stuck in the middle. The whole camp follows in a line with flashlights."},{n:"fah",f:"flustered",l:"casual",t:"Grandma!? …Who went and picked her up? …Don't look at me! It's just sausage smoke in my eyes!"}],
+   y2:[{n:"nar",t:"Halloween again. The whole camp is in costume, and Kru Daeng has been stuck in cat ears since the afternoon. But Fah walks out in a plain T-shirt."},{n:"fah",f:"flustered",l:"casual",t:"…I don't have to dress up and go to someone else's party this year. The party's at my own house."}]}};
 const BDAY_GIFT_LINE={kati:["I still use last year's gift every day!","Last year's party was so much fun! This year I'm blowing out the candles for longer!","I remember every word of your wishes from last year."],
  mali:["Last year's gift sits next to my jasmine every day.","Last year everyone sang so loud the neighbor's dog howled. I still laugh about it.","Your wishes last year were really short, but I wrote them down in my notebook."],
- rin:["Last year's gift, I use it every day. 100% utilization rate.","Last year's party exceeded the acceptable noise level… but I liked it.","Your wishes from last year, I saved in a file called ‘Important’."]};
+ rin:["Last year's gift, I use it every day. 100% utilization rate.","Last year's party exceeded the acceptable noise level… but I liked it.","Your wishes from last year, I saved in a file called ‘Important’."],
+ ploy:["Last year's present is still in my glove bag. I've never taken it out.","Last year it was so loud I thought the fireworks had started again. …You can be louder this year.","I wrote down what you wished me last year. It's my bookmark now. …I'm not saying which book."],
+ fah:["Last year's present is still in my special box. …The box is getting lonely, by the way. Just saying.","Last year we sang so loud the auntie next door came over to ask for candy. This year has to be even louder!","Your birthday wish from last year? I didn't memorise it on purpose! It just got stuck in my head!"]};
+const BDAY_RE={ploy:["…You chose this yourself? I can tell. It's been a long time since anyone picked something out for me like this.","…Thank you. This year somebody said 'happy birthday' before 'happy new year'."],
+ fah:["You picked it yourself, for real!? …I'm not THAT happy, okay! I'm just putting it next to my pillow, that's all!","…Can you say that again? I didn't catch it. I really didn't catch it, okay!"]};
 const bdayChoice=id=>({choice:[
-  {t:"A gift chosen with care (฿800)",fx:G=>{G.cash-=800;add(G,id,"bond",8);add(G,id,"trust",2);(G.bday=G.bday||{})[id]={y:yr(G),c:0};},then:[{n:id,f:"flustered",l:"casual",t:"…You picked this yourself? It's exactly what I wanted."}]},
+  {t:"A gift chosen with care (฿800)",fx:G=>{G.cash-=800;add(G,id,"bond",8);add(G,id,"trust",2);(G.bday=G.bday||{})[id]={y:yr(G),c:0};},then:[{n:id,f:"flustered",l:"casual",t:BDAY_RE[id]?BDAY_RE[id][0]:"…You picked this yourself? It's exactly what I wanted."}]},
   {t:"Throw a party for the whole camp (฿2,000 · everyone: morale +6)",fx:G=>{G.cash-=2000;add(G,id,"bond",5);R_ALL(G,f=>{f.morale=Math.min(100,f.morale+6);});(G.bday=G.bday||{})[id]={y:yr(G),c:1};},then:[{n:"nar",t:"That night Sirichai Camp keeps its lights on late, and the birthday song carries all the way to the market."}]},
-  {t:"Heartfelt wishes",fx:G=>{add(G,id,"bond",3);(G.bday=G.bday||{})[id]={y:yr(G),c:2};},then:[{n:id,f:"happy",l:"casual",t:"Thank you… This is really enough."}]}]});
+  {t:"Heartfelt wishes",fx:G=>{add(G,id,"bond",3);(G.bday=G.bday||{})[id]={y:yr(G),c:2};},then:[{n:id,f:"happy",l:"casual",t:BDAY_RE[id]?BDAY_RE[id][1]:"Thank you… This is really enough."}]}]});
 for(const id of Object.keys(BDAY_CAMP)){const B=BDAY_CAMP[id];
-  EVENTS.push({id:"bday_"+id,annual:true,pri:1,look:"casual",bg:B.bg,when:G=>{const w=bdayWeek(id);return w>0&&G.week>=w&&G.week<=w+1&&inCamp(G,id);},steps:[
+  const rv=id==="ploy"||id==="fah";/* they also have the message to a rival (bday_ploy / bday_fah), so the scene in camp needs its own name */
+  EVENTS.push({id:"bday_"+id+(rv?"_in":""),annual:true,pri:1,look:"casual",bg:B.bg,when:G=>{const w=bdayWeek(id);return w>0&&G.week>=w&&G.week<=w+1&&inCamp(G,id)&&!isAway(G,id)&&!(rv&&(G.seenY||{})["bday_"+id]===yr(G));},steps:[
     {inject:G=>{const last=G.bday&&G.bday[id];const lines=last&&last.y<yr(G)?B.y2.concat([{n:id,f:"happy",l:"casual",t:BDAY_GIFT_LINE[id][last.c]}]):B.y1;return lines.concat([bdayChoice(id)]);}}]});}
 // rivals: a short message on their birthday
 const BDAY_RIVAL={ploy:{t:"January 1st. Everyone celebrates New Year, and nobody remembers it's also Ploy's birthday.",reply:["…How did you know? Nobody ever remembers, everyone's busy with New Year. …Thanks.","Cake? Sent to Golden Tiger? …The juniors will steal it all. But, thank you."]},
@@ -2611,9 +2621,9 @@ EVENTS.push(
   {n:"fah",f:"sad",l:"casual",t:"Fah still wants to be a fighter, Kru. I still want to kick so the whole stadium goes 'oh'… I just want to come back to camp and have someone ask if I've eaten."},
   {n:"nar",t:"The heavy bag behind the camp falls silent. Fah glances at it for a moment, then takes a breath and looks the manager straight in the eye."},
   {n:"fah",f:"flustered",l:"casual",t:"If there's room here, can Fah start over? I can train hard, wake up early, wash dishes… I only ask one thing: don't make Fah pretend it doesn't hurt all the time."},
-  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"Fah!? You brought your bag… are you coming to live with us?"},{n:"fah",f:"happy",l:"casual",t:"And then you got up and punched me back till my eye went purple! Call it even!"}]:[]},
+  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"Fah!? You brought your bag… are you coming to live with us?"},...((G.cal||[]).some(c=>(c.a==="mali"&&c.b==="fah")||(c.a==="fah"&&c.b==="mali"))?[{n:"mali",f:"pout",l:"casual",t:"But you once kicked Mali right down in the middle of the ring. Mali still remembers it, you know."},{n:"fah",f:"happy",l:"casual",t:"And then you got up and punched me back till my eye went purple! Call it even!"}]:[{n:"fah",f:"happy",l:"casual",t:"That's right! No more waiting for fight day. You get to spar with Fah every single day!"}])]:[]},
   {choice:[
-   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"Welcome aboard (Golden Tiger has cancelled her contract · wage ฿1,800/week)":"Welcome aboard (contract buyout ฿60,000 · wage ฿1,800/week)",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
+   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"Welcome aboard (Golden Tiger has cancelled her contract · wage ฿1,800/week)":"Welcome aboard (contract buyout ฿60,000 · wage ฿1,800/week)",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");if(typeof cupMend==="function")cupMend(G);add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
     then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"Really!? …No take-backs! I get to be the old Fah here. Smile in the ring, dance when I win!"},{n:"fah",f:"flustered",l:"casual",t:"And Fah wants one wall of the room. Fah's putting up her tiger designs, more than fifty now… One day Fah's opening her own Thai tattoo shop."},{n:"nar",t:"(Fah has joined Sirichai Camp)"}]
       :[{n:"nar",t:"Fah's buyout is a steep ฿60,000. Golden Tiger won't let its star go cheap. The camp can't afford it yet. Fah says she'll wait and ask again."},{n:"fah",f:"pout",l:"casual",t:"It's okay. I can wait. Just not too long!"}]}]},
    {t:"Give me time to get the camp ready first.",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"Fine! I'm not in a hurry anyway! …I'll ask again in a month."}]}]}]},
@@ -2647,13 +2657,13 @@ EVENTS.push(
   {n:"nar",t:"(Ploy only respects those who can actually beat her · you need at least one official win over Ploy)"}]},
  {id:"ploy_injury",look:"casual",bg:"night",when:G=>ployOpen(G)&&G.week>=6&&G.week<=40&&(typeof cupLetJoin!=="function"||cupLetJoin(G)),steps:[
   {n:"nar",t:"Word spreads through the market: Ploy tore a knee ligament in sparring after Coach Kraingkrai made her keep going while hurt. The doctor ordered a long rest."},
-  {n:"nar",t:"Golden Tiger announces their new fighter, 'Petcha', will take her place the very next day."},
+  {n:"nar",t:"Golden Tiger announces their new fighter, 'Petchara', will take her place the very next day."},
   {n:"nar",t:"District hospital. A long, quiet corridor. Ploy sits alone in a wheelchair outside the physiotherapy room."},
   {n:"ploy",f:"sad",l:"casual",t:"…Why are you here? To see your rival wrecked?"},
   {choice:[{t:"(Hand her the hot tea she likes, without a word)",fx:G=>{add(G,"ploy","bond",4);add(G,"ploy","trust",4);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…You remember what tea I drink?"}]},
    {t:"I came because you're the rival I respect most.",fx:G=>{add(G,"ploy","trust",6);},then:[{n:"ploy",f:"sad",l:"casual",t:"Respect… Nobody at my camp uses that word for the injured."}]}]},
-  {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);}},
-  {n:"nar",t:"(Ploy is out injured · Petcha, Golden Tiger disciple, becomes Division A's top rival in her place)"}]},
+  {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);if(typeof cupMend==="function")cupMend(G);}},
+  {n:"nar",t:"(Ploy is out injured · Petchara, Golden Tiger disciple, becomes Division A's top rival in her place)"}]},
  {id:"ploy_visit2",look:"casual",bg:"river",when:G=>pv(G)===1&&ployRival(G)&&absWeek(G)>=G.flags.ployW+3,steps:[
   {n:"nar",t:"Evening by the Ping River. Ploy, in a knee brace, slowly tries kicking the air, a little at a time, then sinks down to sit."},
   {n:"ploy",f:"sad",l:"casual",t:"I've fought since I was ten. Everyone said I was born for this. …If the knee doesn't come back, I have nothing left."},
@@ -2733,7 +2743,7 @@ function prodigyFightScene(G,b){if(!prodigyMatch(G,b))return null;if(b.a==="mali
   {n:"npc",who:"Baiyok",t:first?"Coach says I have to fight like you to earn my place in the ring.":"Today I'll fight in my own style, not the coach's."},
   {n:"fah",f:"angry",l:"fight",t:first?"You don't need to be the new Fah. Be Baiyok and give it everything!":"Good! Let's see who trained harder!"}]:[
   {n:"nar",t:first?"Ploy enters the ring on her healed knee. Petchara stands in the corner that used to be hers.":"Ploy and Petchara face each other in the middle of the ring again."},
-  {n:"npc",who:"Petcha",t:first?"They told me to replace you, but never asked who I wanted to be.":"I remember everything you said after our last fight. I'm ready this time."},
+  {n:"npc",who:"Petchara",t:first?"They told me to replace you, but never asked who I wanted to be.":"I remember everything you said after our last fight. I'm ready this time."},
   {n:"ploy",f:"angry",l:"fight",t:first?"You don't have to replace anyone. Show me your own style.":"Then show me again that you're fighting for yourself."}];}
 function prodigyResultScene(G,b,win){if(!prodigyMatch(G,b))return null;const key=`prod_result_${b.a}`;if(b.a==="mali"||b.a==="kati"||G.seen[key]){const r=byResultScene(G,b,win);prodCount(G,b.a);return r;}G.seen[key]=true;prodCount(G,b.a);const fah=b.a==="fah";
  return fah?[
@@ -2743,7 +2753,7 @@ function prodigyResultScene(G,b,win){if(!prodigyMatch(G,b))return null;const key
   {n:"fah",f:"happy",l:"fight",t:"Stop looking so stern and come eat with us. Sirichai Gym is treating!"}]:[
   {n:"nar",t:"Ploy touches her healed knee, then looks at Petchara waiting in the center of the ring."},
   {n:"ploy",f:win==="A"?"happy":"sad",l:"fight",t:win==="A"?"I'm back, but you fought well. You don't have to be my shadow.":"I lost today, but my knee is no excuse. You won on your own skill."},
-  {n:"npc",who:"Petcha",t:"I thought there would be no place for me when you came back... Now I know there is room for both of us."},
+  {n:"npc",who:"Petchara",t:"I thought there would be no place for me when you came back... Now I know there is room for both of us."},
   {n:"ploy",f:"happy",l:"fight",t:"Remember, we're still rivals in the next match. We can talk after we leave the ring."}];}
 
 // ===== v1.89.25: Baiyok leaves Golden Tiger and fights in white, unattached — she keeps coming back (visits, Fah's rematch letters, Mali's yearly grudge) · Petchara stays Golden Tiger and gets her own exchanges with Kati =====
@@ -2772,11 +2782,11 @@ function byFightScene(G,b){const free=byFree(G),n=prodN(G,b.a),me=b.a;G.flags=G.
       [{n:"npc",who:"Baiyok",t:"My grandma's here today, front row… Don't embarrass me."},{n:"fah",f:"happy",l:"fight",t:"I'll give your grandma the best fight she's ever seen!"}],
       [{n:"npc",who:"Baiyok",t:"I never get tired of fighting you."},{n:"fah",f:"happy",l:"fight",t:"Because you have fun! You caught it from me!"}]]);}
   if(me==="kati"){
-    if(n===0)return [{n:"nar",t:"Petcha steps into the ring in the same black-and-gold kit Ploy once wore. Boss Suea sits front row, an unlit cigar in his teeth."},
-      {n:"npc",who:"Petcha",t:"So you're Ploy's rival… I'm supposed to replace everything of hers. Her rival too."},{n:"kati",f:"angry",l:"fight",t:"I'm not a position for someone to fill! Fight under your own name!"}];
-    const L=[[{n:"npc",who:"Petcha",t:"The boss says if I lose to you again, I have to cut my hair."},{n:"kati",f:"surprised",l:"fight",t:"Eh! Then… I'll fight all-out, but after the fight I'll put in a word with your boss!"}],
-      [{n:"npc",who:"Petcha",t:"I've fought twenty bouts this year. Every one, I thought I might meet you."},{n:"kati",f:"happy",l:"fight",t:"I've been waiting too!"}]];
-    if(free)L.push([{n:"npc",who:"Petcha",t:"I saw Baiyok going to train at your camp… What's it like there?"},{n:"kati",f:"happy",l:"fight",t:"Beat me first, then I'll tell you!"}]);
+    if(n===0)return [{n:"nar",t:"Petchara steps into the ring in the same black-and-gold kit Ploy once wore. Boss Suea sits front row, an unlit cigar in his teeth."},
+      {n:"npc",who:"Petchara",t:"So you're Ploy's rival… I'm supposed to replace everything of hers. Her rival too."},{n:"kati",f:"angry",l:"fight",t:"I'm not a position for someone to fill! Fight under your own name!"}];
+    const L=[[{n:"npc",who:"Petchara",t:"The boss says if I lose to you again, I have to cut my hair."},{n:"kati",f:"surprised",l:"fight",t:"Eh! Then… I'll fight all-out, but after the fight I'll put in a word with your boss!"}],
+      [{n:"npc",who:"Petchara",t:"I've fought twenty bouts this year. Every one, I thought I might meet you."},{n:"kati",f:"happy",l:"fight",t:"I've been waiting too!"}]];
+    if(free)L.push([{n:"npc",who:"Petchara",t:"I saw Baiyok going to train at your camp… What's it like there?"},{n:"kati",f:"happy",l:"fight",t:"Beat me first, then I'll tell you!"}]);
     return L[n%L.length];}
   return null;}
 function byResultScene(G,b,win){const me=b.a,W=win==="A",n=prodN(G,me),free=byFree(G);
@@ -2790,8 +2800,8 @@ function byResultScene(G,b,win){const me=b.a,W=win==="A",n=prodN(G,me),free=byFr
   if(me==="fah"){if(!free)return null;
     return W?[{n:"fah",f:"happy",l:"fight",t:"I win! Loser buys moo ping!"},{n:"npc",who:"Baiyok",t:"Ten sticks… and then I'll train ten extra rounds."}]
       :[{n:"fah",f:"pout",l:"fight",t:"You were better today… but I'm not sad! I'm going back to train!"},{n:"npc",who:"Baiyok",t:"You taught me to have fun. Today I really did, Fah."}];}
-  if(me==="kati")return W?[{n:"npc",who:"Petcha",t:"…Golden Tiger doesn't lose twice. Remember that."},{n:"kati",f:"happy",l:"fight",t:"I'll remember. And I'll be waiting every time."}]
-    :[{n:"kati",f:"happy",l:"fight",t:"Petcha gets better every time!"},{n:"npc",who:"Petcha",t:"Because I've been chasing you the whole time."}];
+  if(me==="kati")return W?[{n:"npc",who:"Petchara",t:"…Golden Tiger doesn't lose twice. Remember that."},{n:"kati",f:"happy",l:"fight",t:"I'll remember. And I'll be waiting every time."}]
+    :[{n:"kati",f:"happy",l:"fight",t:"Petchara gets better every time!"},{n:"npc",who:"Petchara",t:"Because I've been chasing you the whole time."}];
   return null;}
 const prodCount=(G,a)=>{G.flags=G.flags||{};const P=G.flags.prodN=G.flags.prodN||{};P[a]=(P[a]||0)+1;G.flags.prodLast=absWeek(G);};
 
@@ -2801,7 +2811,7 @@ EVENTS.push(
  {id:"by_leave",pri:3,look:"casual",bg:"night",when:G=>!!(G.prodigy&&G.prodigy.B&&G.F[G.prodigy.B])&&!byFree(G)&&(G.season||1)>=2&&G.flags.fahJoinedAbs!=null
     &&(G.flags.tgAbs!=null?/* v1.91.230 (Man): inside the Golden Tiger arc she leaves only after the reckoning with Fah */!!G.flags.tgEnd&&absWeek(G)>=(G.flags.tgEndAbs||0)+3:byMet(G)>=3&&absWeek(G)>=G.flags.fahJoinedAbs+20&&absWeek(G)>=((G.flags.prodLast||0)+2)||absWeek(G)>=G.flags.fahJoinedAbs+52),steps:[ /* v1.91.228 (Man): "Baiyok left before I knew who she was" — she now needs three meetings in the ring and at least 20 weeks after her debut (a year at most) */
   {n:"nar",t:"The news is all over the market by morning: Baiyok walked out of Golden Tiger mid-training, leaving her black-and-gold kit folded on the ring."},
-  {inject:G=>G.flags.tgEnd?[{n:"nar",t:G.flags.tgEnd==="won"?"Three weeks after the reckoning, Petchara chose to stay on as Golden Tiger's captain. Baiyok chose another road.":"Golden Tiger won the reckoning, but Baiyok had already decided. Petchara chose to stay on as captain; Baiyok chose another road."},{n:"npc",who:"Petcha",t:"(outside Golden Tiger) I won't stop her. Baiyok fought Fah twice, and I saw her face at the end… she doesn't want to win the old way anymore."}]:[]},
+  {inject:G=>G.flags.tgEnd?[{n:"nar",t:G.flags.tgEnd==="won"?"Three weeks after the reckoning, Petchara chose to stay on as Golden Tiger's captain. Baiyok chose another road.":"Golden Tiger won the reckoning, but Baiyok had already decided. Petchara chose to stay on as captain; Baiyok chose another road."},{n:"npc",who:"Petchara",t:"(outside Golden Tiger) I won't stop her. Baiyok fought Fah twice, and I saw her face at the end… she doesn't want to win the old way anymore."}]:[]},
   {n:"npc",who:"Boss Suea, Golden Tiger Camp",t:"(interviewed outside the camp) A girl I raised with my own hands… She's gone, so she doesn't get to use the Golden Tiger name again. Let her go wherever she likes."},
   {n:"nar",t:"That night, in a light drizzle, someone stands under the light at Sirichai's gate: silver hair tied high, dressed all in white, carrying a single glove bag."},
   {fx:G=>{G.flags.byFree=absWeek(G);fixProdigies(G);}},
@@ -2844,7 +2854,7 @@ function byVisitSteps(G){const F=G.flags,fah=inCamp(G,"fah"),mali=inCamp(G,"mali
      {n:"npc",who:"Boss Suea",t:"Sirichai sure loves picking up my leftovers. Ploy, Fah, and now you want Baiyok too."},
      ...(fah?[{n:"fah",f:"angry",l:"casual",t:"Fah's not a leftover! Neither is Baiyok!"}]:[]),...(inCamp(G,"ploy")?[{n:"ploy",f:"sad",l:"casual",t:"You haven't changed a bit, Boss."}]:[]),
      {choice:[{t:"Baiyok belongs to no one. She decides for herself",then:[{n:"npc",who:"Baiyok",t:"I'm not going back. I fight as Baiyok, not as a tiger."},{n:"nar",t:"Boss Suea roars with laughter, tosses the envelope into the car, and drives off in a cloud of dust."},{n:"npc",who:"Boss Suea",t:"Fine! Then I'll see you in the ring. Every Golden Tiger kid will be waiting to drop you!"}]},
-       {t:"If you want her back, beat her in the ring first",then:[{n:"npc",who:"Boss Suea",t:"Ha! Petcha, you hear that? You've got work this year!"},{n:"npc",who:"Baiyok",t:"Petcha isn't my enemy… but if we meet in the ring, I won't back down."}]}]},
+       {t:"If you want her back, beat her in the ring first",then:[{n:"npc",who:"Boss Suea",t:"Ha! Petchara, you hear that? You've got work this year!"},{n:"npc",who:"Baiyok",t:"Petchara isn't my enemy… but if we meet in the ring, I won't back down."}]}]},
      {n:"npc",who:"Baiyok",t:"…Sorry for bringing trouble to your camp."},{n:"coach",t:"This camp has dealt with that man since year one. We're used to it."}],
    ()=>fah&&[{n:"nar",bg:"river",t:"Behind the camp by the river, Baiyok sits wrapping her hands with white wraps worn to threads. Fah sits beside her holding a paper bag."},
      {n:"fah",f:"flustered",l:"casual",t:"Hey! I didn't buy it for you, okay? It was just… on sale."},
@@ -2888,39 +2898,39 @@ EVENTS.push(
 const PC_GAP=[0,6,7,8],PC_DROP_GAP=11;
 function pcVisitSteps(G){const F=G.flags,kati=inCamp(G,"kati"),ploy=inCamp(G,"ploy");
   const V=[
-   ()=>[{n:"nar",bg:"market",t:"A brand-new banner hangs at Golden Tiger's gate — a huge picture of Petcha in the middle, and beneath it: 'Golden Tiger Captain.'"},
-     {n:"npc",who:"Boss Suea",t:"(Announcing in the market) Who comes and who goes doesn't matter! Golden Tiger needs only Petcha!"},
-     {n:"nar",t:"Petcha stands beside the boss and smiles for the cameras as ordered — but her wrapped hands are clenched white at the knuckles."},
-     ...(kati?[{n:"kati",f:"sad",l:"casual",t:"Petcha can't even smile… just like Ploy in her first year."}]:[]),
+   ()=>[{n:"nar",bg:"market",t:"A brand-new banner hangs at Golden Tiger's gate — a huge picture of Petchara in the middle, and beneath it: 'Golden Tiger Captain.'"},
+     {n:"npc",who:"Boss Suea",t:"(Announcing in the market) Who comes and who goes doesn't matter! Golden Tiger needs only Petchara!"},
+     {n:"nar",t:"Petchara stands beside the boss and smiles for the cameras as ordered — but her wrapped hands are clenched white at the knuckles."},
+     ...(kati?[{n:"kati",f:"sad",l:"casual",t:"Petchara can't even smile… just like Ploy in her first year."}]:[]),
      ...(ploy?[{n:"ploy",f:"sad",l:"casual",t:"…My face used to be on that banner. It's heavier than it looks."}]:[]),
-     {choice:[{t:"Send Petcha a cold drink after the event",then:[{n:"nar",t:"Petcha takes the water bottle and stares at the Sirichai logo for a long time, then hides it in her glove bag before the boss turns around."},{n:"npc",who:"Petcha",t:"…Thanks. Don't tell anyone."}]},
+     {choice:[{t:"Send Petchara a cold drink after the event",then:[{n:"nar",t:"Petchara takes the water bottle and stares at the Sirichai logo for a long time, then hides it in her glove bag before the boss turns around."},{n:"npc",who:"Petchara",t:"…Thanks. Don't tell anyone."}]},
        {t:"Leave it — that's their camp's business",then:[{n:"coach",t:"Good. Each camp minds its own… but I won't forget that girl's face."}]}]}],
    ()=>kati&&[{n:"nar",bg:"camp",t:"Before dawn, someone crouches behind the bushes on the hill behind camp with a small notebook — a black-and-gold kit half in view."},
-     {n:"kati",f:"surprised",l:"train",t:"Petcha!? Are you spying on my training?"},{n:"npc",who:"Petcha",t:"The boss told me to write down what you train."},
+     {n:"kati",f:"surprised",l:"train",t:"Petchara!? Are you spying on my training?"},{n:"npc",who:"Petchara",t:"The boss told me to write down what you train."},
      {n:"kati",f:"happy",l:"train",t:"Then come down and watch up close! You can't see the footwork from up there."},
-     {n:"nar",t:"Petcha hesitates a long time, then comes down to stand by the ring, noting every kick Kati throws — until Kati slips and falls, and she laughs despite herself."},
-     {n:"npc",who:"Petcha",t:"…You train like this every day? And when you fall, people laugh?"},
-     {choice:[{t:"Invite Petcha to kick pads together for a round",fx:G2=>{const k=G2.F.kati;k.morale=Math.min(100,(k.morale||0)+3);},then:[{n:"nar",t:"The two take turns kicking the pads Kru Daeng holds until they're drenched. Kru Daeng complains his arms will fall off, but won't put the pads down."},{n:"npc",who:"Petcha",t:"Don't tell the boss I trained with the enemy."},{n:"kati",f:"happy",l:"train",t:"I'm not your enemy! I'm your rival!"}]},
-       {t:"Tell Petcha to write down whatever she likes — we have no secrets",then:[{n:"npc",who:"Petcha",t:"A camp with no secrets… At mine I need permission just to eat."}]}]}],
-   ()=>prodN(G,"kati")>=1&&[{n:"nar",bg:"market",t:"Monday morning market: Boss Suea is yelling at Petcha in front of the coffee shop, loud enough for the whole market to turn and look."},
-     {n:"npc",who:"Boss Suea",t:"Lost to the little camp again! Ploy's gone, Baiyok's gone — are you next?!"},{n:"npc",who:"Petcha",t:"I'm not going anywhere, Boss."},
-     ...(kati?[{n:"kati",f:"angry",l:"casual",t:"Boss! Petcha fought really well! I nearly lost!"}]:[]),
-     {choice:[{t:"Step in and say winning and losing are just part of the ring",then:[{n:"npc",who:"Boss Suea",t:"Don't you lecture me, Sirichai!"},{n:"nar",t:"The boss stomps off. Petcha stands still for a moment, then gives you a small bow."}]},
-       {t:"Invite Petcha to breakfast",then:[{n:"nar",t:"Petcha shakes her head, but her stomach growls exactly like Baiyok's did. Kati laughs so hard she has to crouch down."},{n:"npc",who:"Petcha",t:"…Does Golden Tiger just not let anyone eat breakfast?"}]}]}],
-   ()=>(ploy||kati)&&[{n:"nar",bg:"river",t:ploy?"By the river after the temple fair, Petcha waits for Ploy under the rain tree.":"By the river after the temple fair, Petcha waits for Kati under the rain tree."},
-     ...(ploy?[{n:"npc",who:"Petcha",t:"Ploy… now that you're out, are you happy?"},{n:"ploy",f:"sad",l:"casual",t:"Happy, but it hurts. Everyone there used to be my team."},
-         {n:"npc",who:"Petcha",t:"I can't leave. Eleven trainees at the camp still need someone to take them running every morning. If I go, no one looks after them."},{n:"ploy",f:"happy",l:"casual",t:"Then you're already a better captain than I was. I never once counted how many trainees we had."}]
-       :[{n:"npc",who:"Petcha",t:"Have you ever thought about switching camps?"},{n:"kati",f:"happy",l:"casual",t:"Never. This camp is my home."},
-         {n:"npc",who:"Petcha",t:"I'm not moving either. Eleven trainees still need someone to lead the morning run."},{n:"kati",f:"happy",l:"casual",t:"Then Phetchara is the heart of your camp, isn't she?"}]),
-     {n:"nar",t:"(Petcha stays at Golden Tiger as captain · she'll send Kati a challenge letter every year)"}]];
+     {n:"nar",t:"Petchara hesitates a long time, then comes down to stand by the ring, noting every kick Kati throws — until Kati slips and falls, and she laughs despite herself."},
+     {n:"npc",who:"Petchara",t:"…You train like this every day? And when you fall, people laugh?"},
+     {choice:[{t:"Invite Petchara to kick pads together for a round",fx:G2=>{const k=G2.F.kati;k.morale=Math.min(100,(k.morale||0)+3);},then:[{n:"nar",t:"The two take turns kicking the pads Kru Daeng holds until they're drenched. Kru Daeng complains his arms will fall off, but won't put the pads down."},{n:"npc",who:"Petchara",t:"Don't tell the boss I trained with the enemy."},{n:"kati",f:"happy",l:"train",t:"I'm not your enemy! I'm your rival!"}]},
+       {t:"Tell Petchara to write down whatever she likes — we have no secrets",then:[{n:"npc",who:"Petchara",t:"A camp with no secrets… At mine I need permission just to eat."}]}]}],
+   ()=>prodN(G,"kati")>=1&&[{n:"nar",bg:"market",t:"Monday morning market: Boss Suea is yelling at Petchara in front of the coffee shop, loud enough for the whole market to turn and look."},
+     {n:"npc",who:"Boss Suea",t:"Lost to the little camp again! Ploy's gone, Baiyok's gone — are you next?!"},{n:"npc",who:"Petchara",t:"I'm not going anywhere, Boss."},
+     ...(kati?[{n:"kati",f:"angry",l:"casual",t:"Boss! Petchara fought really well! I nearly lost!"}]:[]),
+     {choice:[{t:"Step in and say winning and losing are just part of the ring",then:[{n:"npc",who:"Boss Suea",t:"Don't you lecture me, Sirichai!"},{n:"nar",t:"The boss stomps off. Petchara stands still for a moment, then gives you a small bow."}]},
+       {t:"Invite Petchara to breakfast",then:[{n:"nar",t:"Petchara shakes her head, but her stomach growls exactly like Baiyok's did. Kati laughs so hard she has to crouch down."},{n:"npc",who:"Petchara",t:"…Does Golden Tiger just not let anyone eat breakfast?"}]}]}],
+   ()=>(ploy||kati)&&[{n:"nar",bg:"river",t:ploy?"By the river after the temple fair, Petchara waits for Ploy under the rain tree.":"By the river after the temple fair, Petchara waits for Kati under the rain tree."},
+     ...(ploy?[{n:"npc",who:"Petchara",t:"Ploy… now that you're out, are you happy?"},{n:"ploy",f:"sad",l:"casual",t:"Happy, but it hurts. Everyone there used to be my team."},
+         {n:"npc",who:"Petchara",t:"I can't leave. Eleven trainees at the camp still need someone to take them running every morning. If I go, no one looks after them."},{n:"ploy",f:"happy",l:"casual",t:"Then you're already a better captain than I was. I never once counted how many trainees we had."}]
+       :[{n:"npc",who:"Petchara",t:"Have you ever thought about switching camps?"},{n:"kati",f:"happy",l:"casual",t:"Never. This camp is my home."},
+         {n:"npc",who:"Petchara",t:"I'm not moving either. Eleven trainees still need someone to lead the morning run."},{n:"kati",f:"happy",l:"casual",t:"Then Phetchara is the heart of your camp, isn't she?"}]),
+     {n:"nar",t:"(Petchara stays at Golden Tiger as captain · she'll send Kati a challenge letter every year)"}]];
   const D=[
-   ()=>kati&&[{n:"nar",bg:"camp",t:"A note is tucked into the camp gate: 'Next time I've got an answer for your spinning kick — Petcha.' In the corner, a child's handwriting adds: 'Petcha trained all night.'"},{n:"kati",f:"happy",l:"casual",t:"Their trainees are snitching again!"}],
-   ()=>[{n:"nar",bg:"fair",t:"Saturday night at the temple fair: Petcha brings a dozen Golden Tiger trainees and queues to buy each of them a snack. When she spots Sirichai people she puts on a scowl — still holding cotton candy."}],
-   ()=>byFree(G)&&[{n:"nar",bg:"market",t:"Word in the market says Petcha and Baiyok secretly meet to train at the riverside temple yard — even though one of them has left the camp."},{n:"coach",t:"The boss probably doesn't know yet. Don't tell him."}]];
+   ()=>kati&&[{n:"nar",bg:"camp",t:"A note is tucked into the camp gate: 'Next time I've got an answer for your spinning kick — Petchara.' In the corner, a child's handwriting adds: 'Petchara trained all night.'"},{n:"kati",f:"happy",l:"casual",t:"Their trainees are snitching again!"}],
+   ()=>[{n:"nar",bg:"fair",t:"Saturday night at the temple fair: Petchara brings a dozen Golden Tiger trainees and queues to buy each of them a snack. When she spots Sirichai people she puts on a scowl — still holding cotton candy."}],
+   ()=>byFree(G)&&[{n:"nar",bg:"market",t:"Word in the market says Petchara and Baiyok secretly meet to train at the riverside temple yard — even though one of them has left the camp."},{n:"coach",t:"The boss probably doesn't know yet. Don't tell him."}]];
   let k=F.pcV||0;
   if(k<V.length){while(k<V.length){const s=V[k]();k++;if(s){F.pcV=k;F.pcNext=absWeek(G)+(PC_GAP[k]||PC_DROP_GAP);return s;}}}
   const d=F.pcD||0;for(let i=0;i<D.length;i++){const s=D[(d+i)%D.length]();if(s){F.pcV=Math.max(k,V.length);F.pcD=d+i+1;F.pcNext=absWeek(G)+PC_DROP_GAP;return s;}}
-  F.pcNext=absWeek(G)+PC_DROP_GAP;return [{n:"nar",t:"A whistle rings out from Golden Tiger at five a.m. — Petcha is leading the trainees on a run past Sirichai's gate again."}];}
+  F.pcNext=absWeek(G)+PC_DROP_GAP;return [{n:"nar",t:"A whistle rings out from Golden Tiger at five a.m. — Petchara is leading the trainees on a run past Sirichai's gate again."}];}
 EVENTS.push(
  {id:"pc_visit",pri:2,look:"casual",bg:"market",when:G=>{const id=G.prodigy&&G.prodigy.A,f=id&&G.F[id];if(!f||f.camp!=="rival"||(G.season||1)<2)return false;G.flags=G.flags||{};
     if(G.flags.pcNext==null)G.flags.pcNext=absWeek(G)+(G.flags.ployW!=null&&absWeek(G)-G.flags.ployW>6?0:6);return absWeek(G)>=G.flags.pcNext&&!(f.injury>0);},
@@ -3581,14 +3591,14 @@ function hospScene(G,id){const f=G.F[id],H=HOSP_VISIT[id];G.freeUsed=true;f.hang
    Fah's comes after the Naka underground final. A camp that never takes her on the road sees it at the camp (kcLate: year 2 without the chapter, else year 3). Characters' third layer: claude/character-bible.md. */
 const kcCup=(G,r)=>!!(G.region&&G.region.cups&&G.region.cups.includes(r));
 /* v1.91.437 (Man, 11 Dec): Kati is an orphan again — a shy child whose parents brought her to Grandpa Chai's camp, then died in a road accident when she was 8; Grandpa and Grandma took her in.
-   Her growth scene (name kept: KATI_MOM, trip id kati_mom): o.place = her first night away from camp on a regional trip; else she takes you to her parents' ashes at the village temple */
+   Her growth scene (name kept: KATI_MOM, trip id kati_mom): o.place = a sleepless night away from camp on a regional trip (any trip — v1.91.563: she has travelled before, so never "the first night"); else she takes you to her parents' ashes at the village temple */
 function KATI_MOM(G,o){o=o||{};G.seen=G.seen||{};G.seen.kati_grown=1;const K=(f,t)=>({n:"kati",f,l:"casual",t});
  return [
   o.place?{n:"nar",t:`1 a.m. at the hotel in ${o.place}, Kati's light is still on. You knock. She's sitting on the bed, hugging her first pair of gloves.`}
          :{n:"nar",bg:"temple",t:"Sunday afternoon, Kati asks you to come with her to the temple at the end of the village. Carrying two garlands, she leads you to the wall of ashes behind the ordination hall."},
-  o.place?K("sad",!o.fought?"I can't sleep… I didn't even fight today, but this is the first night I've slept away from the camp since I was eight."
-                 :o.won?"I can't sleep… I won today and everything, but this is the first night I've slept away from the camp since I was eight."
-                 :"I can't sleep… Not because I lost. This is the first night I've slept away from the camp since I was eight.")
+  o.place?K("sad",!o.fought?"I can't sleep… I didn't even fight today, but I've been like this every night I sleep away from the camp, ever since I was eight."
+                 :o.won?"I can't sleep… I won today and everything, but I've been like this every night I sleep away from the camp, ever since I was eight."
+                 :"I can't sleep… Not because I lost. I've been like this every night I sleep away from the camp, ever since I was eight.")
          :K("sad","I've never brought anyone here… These are my mom and dad."),
   K("sad","When I was little I didn't talk to anyone. So Mom and Dad brought me to learn Muay Thai with Grandpa Chai. I loved it so much I cried to come every day."),
   K("sad","Then that year Mom and Dad drove upcountry to deliver goods. They said they'd be back after one night… and they never came back."),
@@ -3676,7 +3686,7 @@ function PLOY_GROWN(G,o){o=o||{};G.seen=G.seen||{};G.seen.ploy_grown=1;const PM=
    {t:"Sing another one.",fx:G=>{add(G,"ploy","bond",5);add(G,"ploy","morale",6);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…One song. If you sing it with me."}]},
    {t:"Thank you for letting us help carry it.",fx:G=>{add(G,"ploy","bond",3);add(G,"ploy","trust",5);},then:[{n:"ploy",f:"happy",l:"casual",t:"Thank you for not going to train when I sent you all away that day."}]}]}];}
 EVENTS.push(
- {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>(G.season||1)===1&&G.week>=22&&inCamp(G,"kati"),steps:[
+ {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>absWeek(G)>=22&&inCamp(G,"kati"),steps:[
   {n:"nar",t:"Sunday evening. Kati is kicking the heavy bag alone. The phone on the bench won't stop buzzing."},
   {inject:G=>nunIntro(G)},
   {n:"kati",f:"surprised",l:"train",t:"Oh no! Nun opened her new coffee cart today. I promised I'd be her first customer at seven this morning."},
@@ -3693,7 +3703,7 @@ EVENTS.push(
     {n:"kati",f:"sad",l:"casual",t:"Nun said it's fine… but this morning she didn't call me 'Thi'."}]}]}]},
  {id:"kati_grown",look:"casual",bg:"market",when:G=>inCamp(G,"kati")&&!!G.seen.kati_nun_cart&&kcLate(G,30),steps:[{inject:G=>KATI_MOM(G,{})}]},
 
- {id:"mali_split",look:"casual",bg:"food",when:G=>(G.season||1)===1&&G.week>=28&&inCamp(G,"mali")&&inCamp(G,"rin"),steps:[
+ {id:"mali_split",look:"casual",bg:"food",when:G=>absWeek(G)>=28/* v1.91.563: not only in year 1 — these three open the "grown" scenes later, and nobody had ever seen them */&&inCamp(G,"mali")&&inCamp(G,"rin"),steps:[
   {n:"nar",t:"Pork barbecue after training. The table is full of empty plates and the bill is almost as long as an arm."},
   {n:"mali",f:"happy",l:"casual",t:"Split evenly~ Three hundred forty-two each. Mali's already worked it out."},
   {n:"rin",f:"pout",l:"casual",t:"That's not fair. I had vegetables and three pieces of pork. Mali ate two plates of shrimp. I have records."},
@@ -3752,7 +3762,7 @@ EVENTS.push(
   {choice:[
    {t:"You were never weak. They were the rotten ones. And getting back up to fight proves you're strong — squared.",fx:G=>{add(G,"rin","bond",4);add(G,"rin","trust",4);(G.flags=G.flags||{}).rinStrong=1;},then:[{n:"rin",f:"surprised",l:"casual",t:"…Squared."},{n:"rin",f:"flustered",l:"casual",t:"I never thought to write that equation. I always assumed the wrong variable was me."},{n:"nar",t:"Rin opens the black notebook, writes one line on the first page, and hands it to you: strong², no proof required."},{n:"rin",f:"happy",l:"casual",t:"If I see her again tomorrow, I'll say hello first… Just hello. No calculating."}]},
    {t:"Forget about them. That was a long time ago.",fx:G=>{add(G,"rin","bond",1);add(G,"rin","morale",-2);(G.flags=G.flags||{}).rinScarCold=1;},then:[{n:"rin",f:"sad",l:"casual",t:"…Yes. I forgot about it long ago."},{n:"nar",t:"But the light in the analysis room stays on until three in the morning."}]}]}]},
- {id:"rin_kidgame",look:"casual",bg:"camp",when:G=>(G.season||1)===1&&G.week>=34&&inCamp(G,"rin"),steps:[
+ {id:"rin_kidgame",look:"casual",bg:"camp",when:G=>absWeek(G)>=34&&inCamp(G,"rin"),steps:[
   {n:"nar",t:"After Saturday class, Rin sits playing checkers with the smallest girl in the class."},
   {n:"rin",f:"happy",l:"casual",t:"That's game five. I'm up five to nothing. She plays on luck, just like Mali."},
   {n:"nar",t:"The little girl's lip trembles and her eyes fill with tears. Rin keeps setting up the sixth game in deadly earnest."},
