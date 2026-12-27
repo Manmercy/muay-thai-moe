@@ -92,7 +92,7 @@ const GH_MERIT_ACTS={merit:6,waikhru:10};
   return h.replace("</h2>",`</h2><div class="ghbar" title="ジムの功徳"><span>🪷 ジムの功徳</span><i><b style="width:${m}%"></b></i><em>${m} · ${lab}</em></div>`);};}
 
 /* ---------- Tani wakes up ---------- */
-const ghReady=G=>{try{return campLevel(G)>=3&&roster(G).length>=1;}catch(e){return false;}}; /* 28 Dec (Man): camp Lv.3 is enough */
+const ghReady=G=>{try{return !G.casual&&campLevel(G)>=3&&roster(G).length>=1;}catch(e){return false;}}; /* 28 Dec (Man): camp Lv.3 is enough */
 EVENTS.push({id:"gh_wake",look:"casual",bg:"camp_night",pri:6,when:G=>!ghSt(G).on&&ghReady(G),steps:[
  N("シリチャイジムはかつてなく活気づき、夕方ごとにミットの音が響く。そして裏のバナナの木も…毎日蹴られている"),
  C("バナナの木を蹴るのが本物だ！ワシが子どもの頃はサンドバッグなんてなかった。すねが木みたいに硬くなるまで蹴ったもんだ"),
@@ -171,7 +171,7 @@ function ghFight(fid,live,done,kind,taniOn){kind=kind||"tani";const f=G.F[fid],q
       ghPlay([N(win?`ナーン・ターニーがくるりと回り、バナナの葉で打ちつけた。${gn}は闇の中へ吹き飛んで消えた`:`${gn}が大笑いし、ナーン・ターニーはよろめいてコーナーの柱にもたれた`),TN(win?GH_TANI_WIN[S.wins%GH_TANI_WIN.length]:"今夜のは思ったより強い…もう少しタンブンしておくれ。そうすれば力が出る",win?"angry_smile":"angry"),
         GMOFF(),{n:"nar",t:"― 次の日の朝 ―",bg:"camp",show:[]},GH_ENTER[f.id]?GL(f.id,"happy",`ゆうべ、ナーン・ターニーが戦ってくれる夢を見ました。相手は${gn}。すっごくかっこよかったです！誰も熱を出してません`):{n:"nar",t:`ジム中がすっきり目を覚ました。熱を出した人は一人もいない`}],done,{bg:"dream",look:"casual"});};
     if(!live){const F=quickFight(G.F[ally],G.F[qid],(G.seed^0xd2eb)+gameWeek(G)*13,GH_ROUNDS);fin(dmWinFrom(F)==="A");return;}
-    const bk={id:"bdream"+gameWeek(G),a:ally,b:qid,week:G.week,tier:"dream",rounds:GH_ROUNDS,ev:1,dream:1,ctrl:ghCtrl(G,1),waiDone:true,bg:"bg_dream.webp"};ghCtrlToast(bk);
+    const bk={id:"bdream"+gameWeek(G),a:ally,b:qid,week:G.week,tier:"gnight",rounds:GH_ROUNDS,ev:1,dream:1,ctrl:ghCtrl(G,1),waiDone:true,bg:"bg_dream.webp"};ghCtrlToast(bk);
     try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF;fin(!!(F&&F.result&&F.result.win==="A"));});return;}
   const fin=win=>{const S=ghSt(G);delete G.F[qid];if(win)S.wins++; /* 28 Dec (Man): a lost dream never costs a week of training */
     if(win)S.merit=clamp(S.merit+1,0,GH_MAX);save();
@@ -184,7 +184,7 @@ function ghFight(fid,live,done,kind,taniOn){kind=kind||"tani";const f=G.F[fid],q
       ...(win?[C("夢の中で幽霊に勝った…記録にどう書けばいいんだ")]:[])];
     ghPlay(steps,done,{bg:"dream",look:"casual"});};
   if(!live){const F=quickFight(f,G.F[qid],(G.seed^0xd2ea)+gameWeek(G)*13,GH_ROUNDS);fin(dmWinFrom(F)==="A");return;}
-  const bk={id:"bdream"+gameWeek(G),a:fid,b:qid,week:G.week,tier:"dream",rounds:GH_ROUNDS,ev:1,dream:1,ctrl:ghCtrl(G,0),waiDone:true,bg:"bg_dream.webp"};ghCtrlToast(bk);
+  const bk={id:"bdream"+gameWeek(G),a:fid,b:qid,week:G.week,tier:"gnight",rounds:GH_ROUNDS,ev:1,dream:1,ctrl:ghCtrl(G,0),waiDone:true,bg:"bg_dream.webp"};ghCtrlToast(bk);
   try{document.body.classList.add("dreamfx");}catch(e){}
   openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF;fin(!!(F&&F.result&&F.result.win==="A"));});}
 /* in a dream fight the manager can only shout — the corner becomes a row of (useless, loud) cheers */
@@ -825,12 +825,13 @@ const gnNext=F=>{const q=F.B.f.gn;return GN[q.k2&&(F.round+1)%2===0?q.k2:q.k];};
 /* between rounds she says what it is doing to her; an order that worked before carries a small mark */
 {const _c=cornerHTML;cornerHTML=function(F){const U=UI.fight,T=gnTrick(F);if(T&&U&&U.care&&!U.care.done&&!ghSlv(G)){U.care.mode="off";U.care.done=true;U.care.q=.5;try{applyCare(F,.5);}catch(e){}} /* before the shrine stands there is only one thing to think about here: the order */
   const h=_c(F);if(!T||!U||!U.b||!U.b.dream)return h;if(!F.gnOn)(F.gnSaid=F.gnSaid||{})[T.K.ans]=1;const N2=gnNext(F),kn=T.q.kn||F.gnSaid&&F.gnSaid[N2.ans],t=F.gnSafe?"おまえの夜露が効いている！あいつの小細工はまるで通じない":F.gnOn?T.K.say:"それだ！もう小細工は通じない";
-  const b=`<div class="gnh"><img class="face sm" src="${ASSET}npc_tani_face.webp" alt=""><span>“${t}”</span></div>`;
+  const b=`<div class="gnh"><img class="face sm" src="${ASSET}npc_tani_face.webp" alt=""><span>“${t}”</span>${gnSt(G).pl.length?`<b class="gnhp">${gnSt(G).pl.map(k=>`<i class="gni">${PIC("gn_"+k)}</i>`).join("")}</b>`:""}</div>`;
   let r=h.replace('<div class="ohead">',b+'<div class="ohead">');if(kn&&!F.gnSafe)r=r.replace(new RegExp(`(data-v="${N2.ans}"[^>]*>)`),"$1<em class=\"gnk\">対策</em>");return r;};}
 
 /* ---------- when ---------- */
 const gnGap=G=>ghIn(G,GH_LENT())?4:7;
 function gnPlan(G){const S=gnSt(G),L=GN_KS.filter(k=>!S.fr[k]&&k!==S.nk),P=L.length?L:GN_KS.filter(k=>!S.fr[k]);S.nw=gameWeek(G)+gnGap(G);S.wd=P.length?null:Math.floor(Math.random()*GH_WANDER.length);S.nk=P.length?P[Math.floor(Math.random()*P.length)]:GH_WANDER[S.wd][0];}
+{const _w=ghWeekly;ghWeekly=function(G){_w(G);const S=gnSt(G);if(S.on&&S.alt&&S.nw==null&&roster(G).length){gnPlan(G);S.nw=gameWeek(G)+2;}};} /* a camp that already knew her gets its first ghost night soon after this update */
 const gnQuiet=(G,S)=>!S.on||!S.alt||S.sulk===1||S.pendShrine||gameWeek(G)-(S.lastAny??-99)<2||!roster(G).length;
 {const _d=ghHauntDue;ghHauntDue=function(G,rng){const S=gnSt(G);if(!S.on)return false;if(!S.alt)return gameWeek(G)-(S.wakeAbs||0)>=1;return S.shrine&&S.sulk===1?_d(G,rng):false;};} /* once she boxes for the camp she only haunts it when she sulks */
 {const _h=ghHaunt;ghHaunt=function(done){return gnSt(G).alt?_h(done):gnFirst(done);};}
@@ -841,6 +842,14 @@ const gnBossDue=G=>{const S=gnSt(G),e=GH_LENT()[1],y=ghYear(G);return G.week>e&&
   if(S.nw==null)gnPlan(G);
   if(!(S.om=S.om||{})[S.nk]&&!S.kn[S.nk]&&S.wd==null&&w>=S.nw-2){S.om[S.nk]=1;S.nw=Math.max(S.nw,w+2);save();const f=ghPickFighter(G)||gnRef(G);ghPlay([N("― 真夜中の不思議な話 ―"),...ghSight[S.nk](f.name).map(s=>s.n==="_f"?(GH_ENTER[f.id]?GL(f.id,"surprised",s.t):{n:"nar",t:`${f.name}: ${s.t}`}):s)],done,{bg:"camp_night",look:"casual"});return true;}
   if(w>=S.nw){S.lastAny=w;gnNight(done);return true;}}}catch(e){console.error("ghost night",e);}return false;};}
+/* weeks full of camp stories keep her waiting, but only for so long: a week late and the night follows the week's scenes (never in a finals week) */
+window.gnLate=function(done){try{if(G&&!G.ended&&!G.casual&&G.week!==44&&G.week!==49){const S=gnSt(G),w=gameWeek(G),rest=w-(S.lastAny??-99),L=GH_LENT();if(S.on&&roster(G).length){
+  if(rest>=3&&ghStory(done)){S.lastAny=w;return;}
+  if(rest>=2&&S.sulk!==1&&!S.pendShrine){
+    if(!S.alt){if(w-(S.wakeAbs||0)>=2){S.lastAny=w;gnFirst(done);return;}}
+    else if(gnBossDue(G)&&G.week>=L[1]+3){S.lastAny=w;gnBoss(done);return;}
+    else if(ghWaveDue(G)&&G.week>=L[1]-3){S.lastAny=w;ghWave(done);return;}
+    else if(S.nw!=null&&w>=S.nw+1){S.lastAny=w;gnNight(done);return;}}}}}catch(e){console.error("ghost late",e);}done();};
 /* the two old end-of-Lent chapters of her story are that year's big night */
 {const _s=ghStory;ghStory=function(done){const S=gnSt(G),a=S.f1,b=S.f3;return _s(()=>{if(!a&&S.f1||!b&&S.f3){S.bs=G.season||1;gnRelic(S);S.sh+=10;save();gnShop(done);}else done&&done();});};}
 const gnRelic=S=>{const k=Object.keys(GN_REL).find(k=>!S.it[k]);if(k)S.it[k]=1;return k;};
@@ -913,19 +922,19 @@ function gnStats(G){const r=gnRef(G);if(!r)return null;const id=ghAlly(G,r),a={.
 const GN_TABS=[["o","お供えをする"],["s","腕前"],["b","幽霊帳"]];
 function ghShrineHTML(){const S=gnSt(G),t=UI.gnTab||"o",[l,x,n]=gnLv(G),lv=ghSlv(G),a=gnStats(G)||{},wk=S.nw==null?null:Math.max(1,S.nw-gameWeek(G)),used=S.giftW===gameWeek(G);
   const bar=(k,v)=>`<div class="gnb"><span>${k}</span><i><b style="width:${Math.min(100,v*5)}%"></b></i><em class="num">${v.toFixed(1)}</em></div>`;
-  const head=`<h2>${lv?"ナーン・ターニーの祠":"バナナの木のそばの机"}</h2><div class="gnt"><img class="face" src="${ASSET}npc_tani_face.webp" alt=""><div><b>ナーン・ターニー Lv.${l}</b><i class="gnx" role="img" aria-label="${x}/${n}"><b style="width:${l>=GN_LV?100:x/n*100}%"></b></i><small>親密度 ${S.tb||0} · 功徳 ${S.merit}</small></div>${gnSh(S.sh)}</div>
+  const head=`<h2>${lv?"ナーン・ターニーの祠":"バナナの木のそばの机"}</h2><div class="gnt"><img class="face" src="${ASSET}npc_tani_face.webp" alt=""><div><b>${TANI} Lv.${l}</b><i class="gnx" role="img" aria-label="${x}/${n}"><b style="width:${l>=GN_LV?100:x/n*100}%"></b></i><small>親密度 ${S.tb||0} · 功徳 ${S.merit}</small></div>${gnSh(S.sh)}</div>
    <div class="seg gntabs" role="group">${GN_TABS.map(([k,v])=>`<button data-act="gntab" data-v="${k}" aria-pressed="${t===k}">${v}</button>`).join("")}</div>`;
   let b="";
   if(t==="o"){const pl=[0,1,2].map(i=>{const k=S.pl[i];return k?`<div class="gnp">${gnPic(k)}<small>${GN_OFF[k].n}</small></div>`:`<div class="gnp no"><small>空の皿</small></div>`;}).join("");
     const row=k=>{const o=GN_OFF[k],h=S.it[k]||0,on=S.pl.includes(k),no=on||S.pl.length>=3||(o.s?!h:G.cash<o.c);return `<button class="gnr" data-act="gnoff" data-v="${k}" ${no?"disabled":""}>${gnPic(k)}<span><b>${o.n}</b><small>${o.d}</small></span><em>${on?"お供え済み":o.s?`所持 ${h}`:fmt(o.c)}</em></button>`;};
-    b=`<p class="gnw">${S.sulk===1?"ナーン・ターニーはすねている。まず功徳を45まで戻そう":wk==null?"":`次の幽霊の夜まで約${wk}週 · ${S.wd!=null?GH_WANDER[S.wd][1]:S.kn[S.nk]||S.om&&S.om[S.nk]?GH_NAME[S.nk]:"誰が来るかはまだ不明"}`}</p><div class="gnpl">${pl}</div><p class="meta">3皿まで。次の幽霊の夜に使われる${used?"":" · 週の最初のお供えは親密度も上がる"}</p>
+    b=`<p class="gnw">${S.sulk===1?"ナーン・ターニーはすねている。まず功徳を45まで戻そう":wk==null?"":`次の幽霊の夜：${S.wd!=null?GH_WANDER[S.wd][1]:S.kn[S.nk]||S.om&&S.om[S.nk]?GH_NAME[S.nk]:"誰が来るかはまだ不明"} · あと約${wk}週`}</p><div class="gnpl">${pl}</div><p class="meta">3皿まで。次の幽霊の夜に使われる${used?"":" · 週の最初のお供えは親密度も上がる"}</p>
      <div class="gnl">${Object.keys(GN_OFF).filter(k=>!GN_OFF[k].s||S.it[k]||S.pl.includes(k)).map(row).join("")}</div>`;}
   else if(t==="s"){const T=gnTk(G),nx=GH_SLV[lv+1];
     b=`<p class="meta">毎晩こっそり練習を見ている。ジムが強くなれば、彼女も勝手に強くなる</p>${bar("パンチ",a.punch||0)}${bar("キック",a.kick||0)}${bar("膝・肘",((a.knee||0)+(a.elbow||0))/2)}${bar("ガード",((a.guard||0)+(a.counter||0))/2)}${bar("タフさ",((a.stamina||0)+(a.dur||0))/2)}
      ${lv?(nx?`<div class="ghup"><div><b>祠 Lv.${lv} ▸ ${nx.n}</b><small>${nx.d}</small></div><button class="btn primary" data-act="ghslvup" ${G.cash<nx.c?"disabled":""}>アップグレード ${fmt(nx.c)}</button></div>`:`<p class="meta">祠 Lv.5・最高段階</p>`):""}
      <h3>彼女の技</h3><div class="gnl two">${GN_AUTO.map(([k,v])=>{const m=GH_TREE.find(q=>q.k===k),on=T[k];return `<div class="gnv${on?" on":""}"><b>${m.n}</b><small>${on?m.d:`Lv.${v}`}</small></div>`;}).join("")}</div>`;}
   else{const own=GN_COL.filter(k=>S.it[k]),rel=Object.keys(GN_REL).filter(k=>S.it[k]);
-    b=`${["tani",...GN_KS].map(k=>{const w=S.kn[k]||0,on=k==="tani"||w||S.om&&S.om[k];return `<div class="gnk2${on?"":" no"}"><b>${on?GH_NAME[k]:"???"}</b>${k==="tani"?"":`<em>${S.fr[k]?"もう友だち":`先に ${Math.min(3,w)}/3`}</em>`}${on?`<p>${GN_BOOK[k][0]}</p><p class="v">${GN_BOOK[k][1]}</p>${w?`<p class="t">${GN[k].tip}</p>`:""}`:""}</div>`;}).join("")}
+    b=`${["tani",...GN_KS].map(k=>{const w=S.kn[k]||0,on=k==="tani"||w||S.om&&S.om[k];return `<div class="gnk2${on?"":" no"}"><b>${on?GH_NAME[k]:"???"}</b>${k==="tani"?"":`<em>${S.fr[k]?"もう友だち":`勝利 ${Math.min(3,w)}/3`}</em>`}${on?`<p>${GN_BOOK[k][0]}</p><p class="v">${GN_BOOK[k][1]}</p>${w?`<p class="t">${GN[k].tip}</p>`:""}`:""}</div>`;}).join("")}
      <h3>コレクション ${own.length+rel.length}/${GN_COL.length+4}</h3><div class="gncol">${own.map(k=>`<div>${gnPic(k)}<small>${GN_SHOP[k].n}</small></div>`).join("")}${rel.map(k=>`<div>${gnPic(k)}<small>${GN_REL[k]}</small></div>`).join("")||(own.length?"":"<p class=\"meta\">午前3時の幽霊市で買える。幽霊との試合の後にだけ開く</p>")}</div>`;}
   return `<div class="gnm">${head}${b}</div>`;}
 Object.assign(ACT,{ghshrine:()=>{if(!gnHas(G))return;UI.modal={type:"ghshrine"};UI.gnTab="o";AU.sfx("ui");render();},gntab:d=>{UI.gnTab=d.v;AU.sfx("ui");render();},
@@ -1063,5 +1072,5 @@ EVENTS.push(
   C("……夕方、ワシも赤いジュースを一杯供えに行く。ジムを見守ってくれてありがとうと、伝えておいてくれ"),
   N("その夜の祠には、赤いジュースが二杯あった。一杯はあなたの、もう一杯には走り書きの紙。「デーンより」"),
   TN("そなたの先生は、ずっと知っておったのかえ……","shy"),TN("この百年でいちばん恥ずかしいよ！…だが、ジュースはおいしいね","smile"),TSEND(6)]});
-try{window.GHX={setLvl:(k,v)=>{QK[k].lvl=v;},ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
+try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();

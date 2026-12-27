@@ -40,7 +40,8 @@ const skPicked=(f,M)=>{const k=UI.skSel&&UI.skSel.startsWith(f.id+":")?UI.skSel.
 function skNums(s,r,next){const T=s.desc.split(" \u00b7 ").pop(),RX=/([+\u2212-]?)(\d+(?:\.\d+)?)(%?)/g,out=[];let m,at=0;const v=(m,k)=>m[1]+String(+(m[2]*k).toFixed(2))+m[3];
   while(m=RX.exec(T)){if(!m[1]&&!m[3])continue;const lab=T.slice(at,m.index).replace(/^[\s,、，]+/,"");at=m.index+m[0].length;out.push([lab,r?v(m,r):"",next?v(m,r+1):""]);}
   const rest=T.slice(at).trim();if(!out.length)return [[T,"",""]];if(rest)out[out.length-1][3]=rest;return out;}
-const skNumsHTML=(s,r,next)=>skNums(s,r,next).map(([l,a,b,x])=>`<span>${l?`${l.trim()} `:""}<i>${a?`<b>${a}</b>`:""}${a&&b?" ▸ ":""}${b?`<b class="nx">${b}</b>`:""}</i>${x?" "+x:""}</span>`).join("");
+const skCap=l=>window.LANG==="en"?l.charAt(0).toUpperCase()+l.slice(1):l;
+const skNumsHTML=(s,r,next)=>skNums(s,r,next).map(([l,a,b,x])=>`<span>${l?`${skCap(l.trim())} `:""}<i>${a?`<b>${a}</b>`:""}${a&&b?" ▸ ":""}${b?`<b class="nx">${b}</b>`:""}</i>${x?" "+x:""}</span>`).join("");
 /* the line that says what the body does (not every move has one) */
 function skTale(s){if(s.passive)return "";const P=s.desc.split(" \u00b7 "),t=P[P.length-2];if(!t||/^Lv\.?\s?\d/.test(t)||(s.shared&&s.br==null)||(s.br==null&&s.row===5&&P.length<4))return "";return t;}
 const skRoot=(f,s)=>s.br==null?null:((SK_ROOTS[s.line<3?f.id:"build"]||SK_ROOTS[REQ_ALIAS[f.id]]||[])[s.line%3]||[])[s.br];
@@ -68,7 +69,7 @@ function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line=
   let n=0;const nd=L.map(s=>{const t=skState(f,s,mine),[x,r]=pos[s.id],lv=t.st==="lock"&&t.B&&t.B.find(b=>b.t==="lv"),r4=t.st==="lock"&&t.B&&t.B.find(b=>b.t==="rg"),has=t.r>0,can=t.st==="can",on=eq.includes(s.id)&&mine,pk=s===sel;
     return `<button class="q-nd ${has?"has":can?"can":"lock"}${s.passive?" pas":""}${s.nd===5?" leg":""}${s.rg4?" rg4":""}${on?" eq":""}${pk?" pk":""}" style="left:${QX[x]}%;top:${Y(r)}px${s.rg4?`;--rc:${SK4_SCH[s.rg4].c}`:""}" data-act="sksel" data-id="${f.id}" data-v="${s.id}" aria-pressed="${pk}" aria-label="${s.name} 级 ${t.r}/3">
       <span class="q-o"><span class="q-cr"><span>${skPic(f.id,s,pk?"go":can?"wk":"")}</span></span>${has||can?skPips(t.r,can):lv?`<em class="q-lv">Lv.${lv.v}</em>`:""}</span><b class="q-nn">${s.name}</b>${r4?`<em class="q-r4">${sk4Tag(r4)}</em>`:""}</button>`;}).join("");
-  const R=skRoot(f,{line:li,br:0}),R1=skRoot(f,{line:li,br:1}),lab=R&&R1&&L.some(s=>s.br!=null)?`<span class="q-rt a" style="top:${Y(rr)-QTL}px">${R.n}</span><span class="q-rt b" style="top:${Y(rr)-QTL}px">${R1.n}</span>${L.some(s=>s.rg4)?`<span class="q-rt c" style="top:${Y(rr)-QTL}px">四地区</span>`:""}`:"";
+  const R=skRoot(f,{line:li,br:0}),R1=skRoot(f,{line:li,br:1}),lab=R&&R1&&L.some(s=>s.br!=null)?`<span class="q-rt a" style="top:${Y(rr)-QTL}px">${R.n}</span><span class="q-rt b" style="top:${Y(rr)-QTL}px">${R1.n}</span>${L.some(s=>s.rg4)?`<span class="q-rt c" style="top:${Y(rr)-QTL}px">${"四地区"}</span>`:""}`:"";
   return `<div class="q-col ${k}"><div class="q-tr" style="height:${Y(end)-6}px">${w}${lab}${nd}</div></div>`;}
 
 /* ---------- the move you tapped: takes the place of the two rows above, so the tree never shrinks or jumps ---------- */

@@ -51264,7 +51264,7 @@
  " · บุญค่าย ": " · Camp merit ",
  "%\"></b></i><small>ความสนิท ": "%\"></b></i><small>Closeness ",
  "npc_tani_face.webp\" alt=\"\"><div><b>นางตานี Lv.": "npc_tani_face.webp\" alt=\"\"><div><b>Nang Tani Lv.",
- "โต๊ะข้างกอกล้วย": "The table by the banana trees",
+ "โต๊ะข้างกอกล้วย": "Nang Tani's table",
  "สมุดผี": "Ghost book",
  "ฝีมือ": "Skill",
  "ของดี! อย่าลืมเอามาวางให้ข้าก่อนคืนผีล่ะ": "Good stuff! Don't forget to set it out for me before the ghost night",
@@ -51503,5 +51503,7 @@
  "ปิดประตูเป็นแล้ว ต่อไปก็หัดเปิด": "She can shut the door. Now she learns to open it",
  "ศอกเปิดประตูไชยา": "Chaiya Door-Opening Elbow",
  "ป้องกันวงใน": "Inside defence",
- "px\">สี่ภาค</span>": "px\">Regions</span>"
+ "px\">สี่ภาค</span>": "px\">Regions</span>",
+ " · อีกราว ": " · in about ",
+ "คืนผีครั้งหน้า: ": "Next ghost night: "
 }
