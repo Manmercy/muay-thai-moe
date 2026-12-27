@@ -1221,13 +1221,18 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
         x.globalCompositeOperation="source-over";for(let i=0;i<(f.crit?10:6);i++){const ang=-Math.PI/2+f.dir*(.3+i*.22)+Math.sin(f.seed+i)*.3,sp=(70+i*18)*sc,px=Math.cos(ang)*sp*e,py=Math.sin(ang)*sp*e+260*sc*e*e,r=(i%2?3:4.5)*sc*(1-e*.5);
           x.globalAlpha=Math.max(0,1-e*1.1);x.fillStyle=i%3?"#e9f6ff":"#ffffff";x.beginPath();x.arc(px,py,r,0,7);x.fill();}
         x.restore();continue;}
-      {const e=t-f.t0,L=f.big?620:420;if(e<L){const u=W/960,g=Math.max(1,Math.round(u*(f.big?3:2)));pxT(x,f.txt,f.x,f.y-24*u-(e>L-90?(e-L+90)*.25*u:0),g,f.venom?"#ff7ad6":f.heal?"#7dffae":f.miss?"#bfe3ff":f.cut?"#ff5468":f.col||"#ffe36b",{z:f.big?Math.min(1.35,pxPop(e)):pxPop(e),a:e>L-60?.5:1,dp:2});}}}}
+      x.save();x.globalAlpha=1-k;x.translate(f.x,f.y-40*k);
+      if(f.pop){const q=Math.min(1,(t-f.t0)/120),z=q<1?.4+q*.85:1.25-Math.min(.25,(k-.13)*.6);x.scale(Math.max(.4,z),Math.max(.4,z));}
+      if(!f.miss&&!f.pop){x.fillStyle=f.venom?(Math.random()<.5?"#3dff8c":"#ff5ccf"):f.cut?"#ff4b5c":"#fff3a6";for(let i=0;i<8;i++){const a=i/8*6.283;x.fillRect(Math.cos(a)*(14+40*k)-3,Math.sin(a)*(14+40*k)-3,6,6);}}
+      x.font=`700 ${f.pop?Math.round(W*(f.big?.062:.042)):f.big?34:24}px "Pixelify Sans","Chakra Petch",sans-serif`;x.textAlign="center";x.lineWidth=f.pop?Math.max(6,W*.009):6;x.lineJoin="round";x.strokeStyle="#1b1230";x.strokeText(f.txt,0,-24);x.fillStyle=f.venom?"#ff7ad6":f.heal?"#7dffae":f.miss?"#bfe3ff":f.cut?"#ff8a97":f.col||"#ffe36b";x.fillText(f.txt,0,-24);x.restore();}}
     if(S.flashAt&&t>=S.flashAt&&t-S.flashAt<(S.flashCol?170:110)){const L=S.flashCol?170:110;x.save();x.globalAlpha=(S.flashCol?.5:.28)*(1-(t-S.flashAt)/L);x.fillStyle=S.flashCol&&t-S.flashAt<60?"#ffffff":(S.flashCol||"#ffffff");x.fillRect(0,0,W,H);x.restore();}
     if(S.flashCol&&t-S.flashAt>=170)S.flashCol=null;
-    if(S.banner){const k=(t-S.banner.t0)/1600;if(k>=1)S.banner=null;else{x.save();x.globalAlpha=k<.12?k/.12:k>.8?(1-k)/.2:1;const y=H*.29;
-      /* a flat band that shoots in from her side; pixel letters, no outline */
-      const bt=S.banner.tier||1,u=W/960,dir=S.banner.side==="A"?-1:1,e=t-S.banner.t0,sl=e<110?(1-e/110)*W*.7*dir:0,jx=bt===3&&Math.random()<.25?(Math.random()-.5)*8:0;x.fillStyle=bt===3?"#0d0208":S.banner.side==="A"?"#96143a":"#2c1a86";x.fillRect(Math.round((W*.12+sl)/4)*4,y-H*.1,W*.76,H*.2);if(bt===3){x.fillStyle="#5c0820";x.fillRect(W*.12+sl,y-H*.1,W*.76*Math.min(1,k*6),H*.2);}
-      pxT(x,S.banner.head||"ท่าไม้ตาย!",W/2+sl*.6+jx,y-H*.052,Math.max(1,Math.round(2*u)),bt===3?"#ff6070":"#ffd34a");const nm=S.banner.txt,g3=Math.round(3*u),fit=pxMask(nm).width*g3<W*.74?g3:Math.round(2*u);if(e>60)pxT(x,nm,W/2+sl+jx,y+H*.036,Math.max(1,fit),"#ffffff",{z:pxPop(e-60)});x.restore();}}
+    if(S.banner){const k=(t-S.banner.t0)/1600;if(k>=1)S.banner=null;else{x.save();x.globalAlpha=k<.12?k/.12:k>.8?(1-k)/.2:1;const y=H*.29,pop=1+Math.max(0,.25-k)*.8;
+      x.translate(W/2,y);x.scale(pop,pop);const bt=S.banner.tier||1;if(bt===3&&Math.random()<.25)x.translate((Math.random()-.5)*6,(Math.random()-.5)*4);
+      x.fillStyle=bt===3?"rgba(10,0,4,.9)":S.banner.side==="A"?"rgba(150,20,40,.75)":"rgba(40,20,120,.75)";x.fillRect(-W*.38,-H*.1,W*.76,H*.2);x.fillStyle=bt===3?"#ff1838":bt===2?"#ffe680":"#ffd34a";const bw=bt>1?5:3;x.fillRect(-W*.38,-H*.1,W*.76,bw);x.fillRect(-W*.38,H*.1-bw,W*.76,bw);
+      if(bt===3){x.fillStyle="rgba(255,20,50,.35)";x.fillRect(-W*.38,-H*.1,W*.76*Math.min(1,k*6),H*.2);}
+      x.font=`700 ${Math.round(H*.05)}px "Chakra Petch",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillStyle=bt===3?"#ff6070":"#ffe9a0";x.fillText(S.banner.head||"ท่าไม้ตาย!",0,-H*.05);
+      x.font=`700 ${Math.round(H*(S.banner.txt.length>12?.075:.09))}px "Chakra Petch",sans-serif`;x.lineWidth=8;x.strokeStyle=bt===3?"#5a0010":"#1b1230";x.strokeText(S.banner.txt,0,H*.035);if(bt===3){x.fillStyle="rgba(255,0,40,.8)";x.fillText(S.banner.txt,-4,H*.035);}x.fillStyle="#ffffff";x.fillText(S.banner.txt,0,H*.035);x.restore();}}
     x.restore();}
 };
 /* v1.91.178 game juice (Man: "make the game feel heavier") — the knockout punch plays in slow motion with the camera punching in,

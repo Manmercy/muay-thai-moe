@@ -1,14 +1,7 @@
-/* ================= v1.91.561 (Man, 27 Dec 2026): "this is a pixel art game — numbers and effects should not have outlines or gradients" =================
-   One rule for everything that flashes on screen: real pixels, one flat colour, a hard shadow one pixel below, in and out fast.
-   Letters are cut from the game's own display font at a tiny size, so Thai and every other language get true pixel letters. */
-const PXT=new Map(),PXC=new Map();
-function pxMask(s){let m=PXT.get(s);if(m)return m;if(PXT.size>260)PXT.clear();const c=document.createElement("canvas"),q=c.getContext("2d",{willReadFrequently:true}),F='700 20px "Chakra Petch","IBM Plex Sans Thai","Noto Sans JP","Noto Sans SC",sans-serif';q.font=F;c.width=Math.max(4,Math.ceil(q.measureText(s).width)+4);c.height=34;q.font=F;q.textBaseline="alphabetic";q.fillStyle="#fff";q.fillText(s,2,24);
-  try{const im=q.getImageData(0,0,c.width,34),d=im.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]>118?255:0;q.putImageData(im,0,0);}catch(e){}PXT.set(s,c);return c;}
-function pxInk(s,col,b){const k=(b?"b":"")+col+s;let c=PXC.get(k);if(c)return c;if(PXC.size>320)PXC.clear();const m=pxMask(s);c=document.createElement("canvas");c.width=m.width;c.height=m.height;const q=c.getContext("2d");q.drawImage(m,0,0);if(b)q.drawImage(m,1,0);q.globalCompositeOperation="source-in";q.fillStyle=col;q.fillRect(0,0,c.width,c.height);PXC.set(k,c);return c;}
-/* centred on X, letters standing about Y; g = how many canvas pixels one letter-pixel takes */
-function pxT(x,s,X,Y,g,col,o){o=o||{};s=String(s);const c=pxInk(s,col,o.b),z=o.z||1,w=c.width*g*z,h=c.height*g*z,a=Math.round((X-w/2)/g)*g,b=Math.round((Y-h*.5)/g)*g;x.save();x.imageSmoothingEnabled=false;if(o.a!=null)x.globalAlpha*=o.a;const n=o.dp||1;for(let i=n;i>0;i--)x.drawImage(pxInk(s,o.sh||"#1a0a2a",o.b),a,b+i*g*z,w,h);x.drawImage(c,a,b,w,h);x.restore();return w;}
-/* the same letters as an element, for the pages */
-function pxEl(s,g,col,sh,dp){const c=pxInk(String(s),col),n=dp||1,e=document.createElement("canvas");e.width=c.width;e.height=c.height+n;const q=e.getContext("2d");for(let i=n;i>0;i--)q.drawImage(pxInk(String(s),sh||"#1a0a2a"),0,i);q.drawImage(c,0,0);e.className="pxel";e.style.width=e.width*g+"px";e.style.height=e.height*g+"px";return e;}
+/* ================= v1.91.561 (Man, 27 Dec 2026): "this is a pixel art game — the effects should be pixels too" · "the lettering: the old one was right, go back to it" =================
+   Effects are painted small and enlarged without smoothing. Words keep the game's own ring lettering: Pixelify Sans / Chakra Petch, one flat colour, the dark edge it always had. */
+function pxT(x,s,X,Y,px,col,o){o=o||{};x.save();if(o.a!=null)x.globalAlpha*=o.a;x.translate(X,Y);const z=o.z||1;if(z!==1)x.scale(z,z);if(o.r)x.rotate(o.r);x.font=`${o.st?"bold":700} ${Math.round(px)}px "Pixelify Sans","Chakra Petch",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";x.lineWidth=o.st?px*.15:Math.max(6,px*.13);x.strokeStyle=o.st?"#1a0006":"#1b1230";x.strokeText(s,0,0);
+  /* stamped: the look of the K.O. */if(o.st){x.fillStyle=o.st;x.fillText(s,0,0);x.fillStyle=col;x.fillText(s,-px*.042,-px*.05);}else{x.fillStyle=col;x.fillText(s,0,0);}x.restore();}
 /* how a word moves: too big, a touch too small, right — then straight off */
 const pxPop=e=>e<35?1.7:e<70?.86:e<105?1.14:1;
 /* everything that is not a word is painted on a quarter-size sheet, cut to hard edges and few tones, and laid over the ring */

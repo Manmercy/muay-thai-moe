@@ -2,73 +2,139 @@
    "the two words สายสำนัก and สายปั้น matter a lot: make them stand out and say what they are, the three tabs under them too" · "skills animate; raising one gets an animation and a cool sound" =================
    Top to bottom: hidden power · points + the moves she carries · the two families side by side (her school's sign and the manager's own plan), three tabs each, a tree under each · the move you tapped.
    Everything stays put except the two trees. A circle is a move you press in the ring, a square one works by itself. */
+/* (Man: "the icons don't have to be feet and arms — read the name: a naga that flicks its tail should be a naga") one symbol for each idea in the names, 16×16, flat, no outline and no motion lines */
 Object.assign(PIC_G,{
- s_high:["","................kkk","............GkkkSStk","............kSSSssst","...........kwWsssttk","..........kwwwWttkk",".........kwwwwWkkGG","........kSWwwwWk..G","........kSsWWWk....G","......kkSssstk.....G",".....kBSssstk","....kBSsssstk.....g","...kBbtssstk","..kBbbbtttnk......g",".kBbbbbbbnk.......g","kBbbbbbbnk........g","kBbbbbbnk.........g","kBbbbbnk..........g","knbbbbnk",".knnnnk"],
- s_low:["","",".kkkk","kBBBnk","Bbbbbnk","Bbbbbnk","Bbbbbbnk","nbbbbbnk","knbbbbbnk.......g",".knbSSStnk...g...g","..kBSssstkk...g...g","..knSsssswWk","...kttsswwwWkkkkkkk","....kkttwwwwWSSSSStk","......kkWwwwWssssstk","........kWWWWssttttk",".........kkttttkkkk","...........kkkk",".....GG.......GGG",".......GGGGGGG"],
- s_spin:[".......GGGG",".....GGGG.Gkk","....G...G.kStk","...G.....GkSstk","..G.......ktsstk",".G.........kSstk",".G.........ktwWtk",".G........kwwwWtk","G.......kkSwwwwWk","G......kSSswwwWk","G......kSssWWWk","G.....kBSssstk",".G....kBttttnk",".G....kBbbbbnk....g",".G....kBbbbbnk....g","..G...knbbbbnk...g","...G...kBbbnk...g","....G..knnnnk..g",".....GGGkkkk.gg","........G"],
- s_teep:["","",".................G","",".............kkk...G","............kSStk.G",".kkkkkkkkkkkkSstk","kBBBBBSSSSwwWSstk.w","BbbbbSssswwwwWstk","BbbbbSssswwwwWstk.GG","BbbbbtsssWwwwWstk","nbbbbbttttWWWSstk.w","knnnnnkkkkkkkSstk",".kkkkk......ktttk.G",".............kkk...G","",".................G","","",""],
+ v_naga:[".....g..........","....gG..........","...gEEe.........","..eEEEEe........",".eEkEEEee.......",".EEEEEEee.......",".rwwEEeee.......","....wGEee.......",".....GGee.......","....GGEe.....e..","...GGEe.....Ee..","..GGEee....Eef..","..GEEeeeeeEeef..","..fEEEEEEEeef...","...ffeeeeeff....","....fffffff....."],
+ v_croc:["................","................","....ee..........","...eEEe.........","..eEwkEe........",".eEEEEEEeee.....","eEEEEEEEEEEEeee.","eEEEEEEEEEEEEkE.","eeEEEEEEEEEEEEEe",".eewewewewewewe.",".eer............",".eerr...........",".eewewewewewew..","..eeeeeeeeeeee..","...ffffffffff...","................"],
+ v_thunder:["................",".....WWWW.......","....WwwwwWW.....","..WWwwwwwwwW....",".WwwwwwwwwwwWW..",".WwwwwwwwwwwwwW.",".pWWwwwwwwwwWWp.","..ppppGGpppppp..",".....GGG........","....GGG.........","...GGGGGG.......",".....GGG........","....GGg.........","....Gg..........","...Gg...........","...g............"],
+ v_wind:["................","......BBBB......",".....BB..BB.....","..........BB....","..........BB....","BBBBBBBBBBB.....","................","wwwwwwwwwwwwww..","..............ww","..............ww","...........w..ww","...........wwww.","BBBBBBBB........",".......BB.......","....B..BB.......","....BBBB........"],
+ v_sky:["................",".......g........","..g....g....g...","...g.......g....",".....gGGGg......","....gGGGGGg.....","gg..GGGGGGG..gg.","....GGGGGGG.....","...wwwGGGGg.....","..wwwwwGGg.ww...",".wwwwwwwwwwwww..",".wwwwwwwwwwwwww.","wwwwwwwwwwwwwwww","WWwwwwwwwwwwwwWW",".WWWWWWWWWWWWWW.","................"],
+ v_ring:["......RRRR......",".....RrwrrR.....",".....rrrrrd.....","......rrrd......",".....ggddgg.....","....gG....go....","...gG......go...","..gG........go..","..gG........go..","..gG........go..","..gG........go..","..gG........go..","...gG......go...","....gGg..ggo....",".....ogggoo.....",".......oo......."],
+ v_monkey:[".......GG.......","......GggG......",".....gGrrGg.....","....wwwwwwww....","...wwwwwwwwww...",".WwwSSSwwSSSwwW.","WSwSSSSSSSSSSwSW","WSwSSkSSSSkSSwSW",".WwSSkSSSSkSSwW.","..wSSSSSSSSSSw..","..wwSSSttSSSww..","..wwSSSSSSSSww..","...wSkkkkkkSw...","...wwSSSSSSww...","....wwwwwwww....","......WWWW......"],
+ v_elephant:["................",".....WWWWWW.....","....WWWWWWWW....",".ppWWWGGGGWWWpp.","pPPWWWWGGWWWWPPp","pPPWWWWWWWWWWPPp","pPPWkWWWWWWkWPPp","pPPWWWWWWWWWWPPp",".pPWWWWWWWWWWPp.","..ppWWWWWWWWpp..","....wwWWWWww....","....w.WWWW.w....","...ww.WWWW.ww...","......WWWWp.....",".......WWWWWp...","........ppppp..."],
+ v_bow:["....gg..........",".....gg.........","....W.gg........","....W..gg.......","....W...gg......","....W....g...w..","rr..W....gg..ww.",".rrmmmmmmmmmmwww",".rrmmmmmmmmmmwww","rr..W....gg..ww.","....W....g...w..","....W...gg......","....W..gg.......","....W.gg........",".....gg.........","....gg.........."],
+ v_knife:[".............ww.","............wwW.","...........wwWW.","..........wwWW..",".........wwWW...","........wwWW....",".......wwWW.....","......wwWW......",".....wwWW.......","....gwWW........","...ggggW........","....mggg........","...mm.gg........","..mm............",".mm.............",".h.............."],
+ v_fire:[".......r........",".......rr.......","......rrr.......","......rRr..r....",".r...rRRrr.rr...",".rr..rRRRrrrr...",".rr.rRRRRRrrr...",".rrrrRRGRRRrr...","..rrRRGGGRRRr...","..rRRRGGGRRRrr..","..rRRGGwGGRRrr..","..rRRGwwwGRRr...","..rrRGwwwGRRr...","...rrRGwGRRr....","....rrRRRrr.....","......rrr......."],
+ v_heart:["................","..rrrr....rrrr..",".rRRRRr..rrrrrr.","rRwwRRRrrrrrrrrr","rRwRRRrrrrrrrrrd","rRRRRrrrrrrrrrrd","rRRrrrrrrrrrrrrd",".rrrrrrrrrrrrrd.",".drrrrrrrrrrrdd.","..drrrrrrrrrdd..","...drrrrrrrdd...","....drrrrrdd....",".....drrrdd.....","......drdd......",".......dd.......","................"],
+ v_wall:["................","RRRRRdRRRRRRdRRR","rrrrrdrrrrrrdrrr","rrrrrdrrrrrrdrrr","dddddddddddddddd","RRdRRRRRRdRRRRRR","rrdrrrrrrdrrrrrr","rrdrrrrrrdrrrrrr","dddddddddddddddd","RRRRRdRRRRRRdRRR","rrrrrdrrrrrrdrrr","rrrrrdrrrrrrdrrr","dddddddddddddddd","RRdRRRRRRdRRRRRR","rrdrrrrrrdrrrrrr","................"],
+ v_post:["......GGGG......","......gggg......",".....MMMMMM.....",".....Mmmmmh.....",".....Mmmmmh.....",".....wwwwwW.....",".....WWWWWW.....",".....Mmmmmh.....",".....Mmmmmh.....",".....Mmmmmh.....",".....wwwwwW.....",".....WWWWWW.....",".....Mmmmmh.....","..ffeMmmmmheff..",".feeeehhhheeeef.","..ffffffffffff.."],
+ v_shield:["................","..gggggggggggg..","..gBBBBBbbbbbo..","..gBBBBBbbbbbo..","..gBBBBBbbbbbo..","..gBBBGGggbbbo..","..gBBGGGgggbbo..","..gBBGGGgggbbo..","..gBBBGGggbbbo..","..gBBBBBbbbbbo..","..gBBBBBbbbbbo..","...gBBBBbbbbo...","....gBBBbbbo....",".....gBBbbo.....","......gBbo......",".......go......."],
+ v_mountain:["................",".......ww.......","......wwwW......","......wwWW......",".....wwwWWW.....","....PwwPWWpp....","....PPPPpppp....","...PPPPPppppp...","..wPPPPPppppp...",".wwWPPPPpppppp..",".PwPPPPPppppppp.","PPPPPPPPpppppppp","PPPPPPPPpppppppp","PPPPPPPPqqpppppq","qqqqqqqqqqqqqqqq","................"],
+ v_jasmine:["......wwww......",".....wwwwww.....",".....wwwwww.....",".www.wwWWww.www.","wwwwwwwWWwwwwwww","wwwwwwwWWwwwwwww","wwwwWWgGGgWWwwww",".wwwwwGGGGwwwww.","...wwwgGGgwww...","..wwwwWggWwwww..",".wwwwwWwwWwwwww.",".wwwwww..wwwwww.",".wwwww.ff.wwwww.","..www.feef.www..",".....feEEef.....","......ffff......"],
+ v_garland:["....wwwwwwww....","..wwWwWwWwWwww..",".wwW........Www.",".ww..........ww.","ww............ww","wW............Ww","ww............ww",".ww..........ww.",".wwW........Www.","..wwWw.RR.wWww..","....wwRrrRww....","......rrrr......","......grrg......","......wrrw......",".....ww..ww.....",".....rr..rr....."],
+ v_wing:["................","................","............rrr.",".........rrrRRr.",".......rrRRRRRr.",".....rrRRRRRRr..","...ggRRRRRRRRr..","..gGGgRRgRRRr...",".gGGGgGGgRRrr...",".gGGgGGgGGgr....","gGGgGGgGGgGg....","gGgGGgGGgGg.....","gggGgGGgGg......",".g.ggGgGg.......","....g.gg........","................"],
+ v_giant:[".......GG.......","......gGGg......",".....gGrrGg.....","....gGGGGGGg....","...ggrggggrgg...","..eeeeeeeeeeee..",".eekkkeeeekkkee.",".eewwkkeekkwwee.",".eewrkeeeekrwee.",".eeeeeeEEeeeeee.",".eeeeeEEEEeeeee.","..eerrrrrrrree..","..ewrwwwwwwrwe..","..ewrrrrrrrrwe..","...eeeeeeeeee...",".....ffffff....."],
+ v_chess:["................","......www.......",".....wwwwww.....","....wwwwwwww....","...wwkwwwwwwW...","..wwwwwwwwwwW...",".wwwwwwwwwwwWW..",".wwwwwWwwwwwWW..","..ww.WwwwwwwWW..","....wwwwwwwWW...","...wwwwwwwwWW...","...wwwwwwwWWW...","....wwwwwwWW....","...gggggggggg...","..gGGGGGGGGGGg..","..oooooooooooo.."],
+ v_book:["................","..bbbbbbbbbbb...",".bBBBBBBBBBBbW..",".bBggggggggBbW..",".bBBBBBBBBBBbW..",".bBwwwwwwwwBbW..",".bBwkkkkkkwBbW..",".bBwwwwwwwwBbW..",".bBwkkkkwwwBbW..",".bBwwwwwwwwBbW..",".bBBBBBBBBBBbW..",".bBggggggggBbW..",".bbbbbbbbbbbbW..",".bWWWWWWWWWWWW..","..bbbbbbbbbbb...","................"],
+ v_kris:[".............ww.","............wwW.","...........wwW..","...........wW...",".........wwwW...","........wwWW....","........wWW.....","......wwwW......",".....wwWW.......",".gg..wWW........",".gGgwwW.........","..gGgW..........","...gGg..........","..mmgGg.........",".mm..gg.........",".m.............."],
+ v_lamp:[".......r........","......rGr.......","......GGG.......","......GwG.......",".......G........",".....gggggg.....","....gBBBBBBg....","....gBGGGGBg....","....gBGwwGBg....","....gBGwwGBg....","....gBGGGGBg....","....gBBBBBBg....",".....gggggg.....","......oggo......","....gggggggg....","....oooooooo...."],
+ v_tiger:[".oo..........oo.","oggo........oggo","ogSgggkkkkgggSgo",".gggggkggkggggg.",".gkkgggkkgggkkg.","gggggggggggggggg","gggwwggggggwwggg","gkgwkggggggkwgkg","gggggggggggggggg","kkggwwwrrwwwggkk","ggwwwwwkkwwwwwgg","kkwwwwkwwkwwwwkk",".gwwwwwwwwwwwwg.",".ggwwwkrrkwwwgg.","...ggwwwwwwgg...",".....gggggg....."],
+ v_buffalo:["................","W..............W","wW............Ww","wwW..........Www",".wwW..hhhh..Www.","..wwwwhhhhwwww..","....wmmmmmmw....",".hhmmmmmmmmmmhh.",".hhmmmmmmmmmmhh.","....mwkmmkwm....","....mkkmmkkm....","....mmmmmmmm....","....mMMMMMMm....",".....MkMMkM.....",".....MMMMMM.....","......gGGg......"],
+ v_deer:["..m..........m..","m.m..m....m..m.m","mmm..m....m..mmm","..mm.m....m.mm..","...mmm....mmm...",".....mm..mm.....",".tt..MMMMMM..tt.","..tSMMMMMMMMSt..","....MMMMMMMM....","....MkMMMMkM....","....MMMMMMMM....",".....MMwwMM.....",".....MwwwwM.....","......wkkw......","......wwww......","................"],
+ v_crown:["................",".......RR.......",".......RR.......","R......GG......R","R.....gGGg.....R","GG....gGGg....GG","gGg..gGGGGg..gGg","gGGggGGGGGGggGGg","gGGGGGGGGGGGGGGg","gGGGGGGGGGGGGGGg","gGGrrGGbbGGrrGGg","oGGrrGGbbGGrrGGo","ogggggggggggggGo","oooooooooooooooo","GGGGGGGGGGGGGGGG","................"],
+ v_spear:["............www.","...........wwWw.","..........wwWWw.",".........wwWWw..",".........wWWw...","........rwww....",".......mmrr.....","......mm.rr.....",".....mm.........","....mm..........","...mm...........","..mm............",".mm.............","mm..............","m...............","................"],
+ v_gate:[".......GG.......","......GRRG......","....GGRRRRGG....","..GGRRRRRRRRGG..","GGRRRRRRRRRRRRGG",".gggggggggggggg.","..wwhhhhhhhhww..","..wwhmmhhmmhww..","..wwhmmhhmmhww..","..wwhmmhhmmhww..","..wwhmghhgmhww..","..wwhmmhhmmhww..","..wwhmmhhmmhww..","..wwhmmhhmmhww..","..WWhhhhhhhhWW..",".oooooooooooooo."],
+ v_ice:[".......BB.......","....w..BB..w....",".....w.BB.w.....","......wBBw......",".B..w..BB..w..B.","..BB.w.BB.w.BB..","....BBwwwwBB....","......wwww......","......wwww......","....BBwwwwBB....","..BB.w.BB.w.BB..",".B..w..BB..w..B.","......wBBw......",".....w.BB.w.....","....w..BB..w....",".......BB......."],
+ v_tornado:[".WWWWWWWWWWWWWW.","wwwwwwwwwwwwwwww",".pppppppppppppp.","..WWWWWWWWWWWW..","..wwwwwwwwwwwww.","...pppppppppp...","....WWWWWWWWW...",".....wwwwwwww...",".....ppppppp....","......WWWWWW....",".......wwww.....","......pppp......","......WWW.......",".......ww.......",".......w........","......w........."],
+ v_star:[".......GG.......",".......GG.......","......GGGg......","......GGGg......",".....GGGGgg.....","GGGGGGGGGggggggg",".GGGGGGGGgggggg.","..GGGGGGGggggg..","...GGGGGGgggg...","....GGGGGggg....","....GGGGGggg....","...GGGGGgggggg..","...GGGG..gggg...","..GGGG....gggg..","..GGG......ggg..","..G..........g.."],
+ v_target:[".....rrrrrr.....","...rrrrrrrrrr...","..rrwwwwwwwwrr..",".rrwwwwwwwwwwrr.",".rwwwrrrrrrwwwr.","rrwwrrrrrrrrwwrr","rrwwrrwwwwrrwwrr","rrwwrrwGGwrrwwrr","rrwwrrwGGwrrwwrr","rrwwrrwwwwrrwwrr","rrwwrrrrrrrrwwrr",".rwwwrrrrrrwwwr.",".rrwwwwwwwwwwrr.","..rrwwwwwwwwrr..","...rrrrrrrrrr...",".....rrrrrr....."],
+ v_eye:["................","................","................",".....wwwwww.....","...wwwwwwwwww...","..wwwwggggwwww..",".wwwwggkkggwwww.","wwwwggkkkkggwwww","wwwwggkwkkggwwww","wwwwggkkkkggwwww",".wwwwggkkggwwww.","..wwwwggggwwww..","...wwwwwwwwww...",".....wwwwww.....","................","................"],
+ v_smile:[".....GGGGGG.....","...GGGGGGGGGG...","..GGGGGGGGGGGG..",".GGGGGGGGGGGGGG.",".GGGkGGGGGGkGGg.","GGGkGkGGGGkGkGgg","GGGGGGGGGGGGGGgg","GRRGGGGGGGGGGRRg","GGGkkkkkkkkkkGgg","GGGkwwwwwwwwkGgg",".GGGkrrrrrrkGgg.",".GGGGkkkkkkGggg.","..GGGGGGGGGggg..","...GGGGGGgggg...",".....gggggg.....","................"],
+ v_fan:["................",".....RRRRRR.....","...RRrRrrRrRR...","..RrrRrrrrRrrR..",".RrrrRrrrrRrrrR.",".RgrrrRrrRrrrgR.","RrrgrrRrrRrrgrrR","RrrrgrrRRrrgrrrR",".RrrrgrrrrgrrrR.","..RrrrgrrgrrrR..","...RrrrggrrrR...","....RrrggrrR....",".....RrggrR.....","......ogg.......",".......gg.......",".......RR......."],
+ v_note:["................","................",".....PPPPPPPPP..",".....PPPPPPPPP..",".....PP.....PP..",".....PPPPPPPPP..",".....PP.....PP..",".....PP.....PP..",".....PP.....PP..",".....PP.....PP..","..PPPPP..PPPPP..",".PPPPPP.PPPPPP..",".PPPPPp.PPPPPp..",".pPPPp..pPPPp...","..ppp....ppp....","................"],
+ v_lungs:[".......WW.......",".......WW.......",".......WW.......","....RR.WW.RR....","...RRRRWWRRRR...","..RRRRrWWrRRRR..","..RRRr.WW.rRRR..",".RRRRrW..WrRRRR.",".RRRRr....rRRRR.","RRRRRr....rRRRRR","RRRRRr....rRRRRR","RRRRRr....rRRRRR","RRRRrr....rrRRRR",".rrrr......rrrr.","..rr........rr..","................"],
+ v_iron:["................","................","................","WWWWWWWWWWWWWWW.","pwwwwwwwwwwwwwWW",".pppWWWWWWWWWp..","...ppWWWWWWpp...",".....pWWWWp.....","......WWWW......","......WWWW......",".....pWWWWp.....","....pWWWWWWp....","...WWWWWWWWWW...","..pppppppppppp..","..pppppppppppp..","................"],
+ v_link:["................",".........GGGGG..","........GG...GG.",".......GG.....GG","......GG......GG","......GG......GG","...wwwwGG....GG.","..ww...wwGGGGG..",".ww..GGGww......","ww......ww......","ww......ww......","ww......ww......",".ww....ww.......","..wwwwww........","................","................"],
+ v_hour:["..mmmmmmmmmmmm..","..hhhhhhhhhhhh..","...wGGGGGGGGw...","...wGGGGGGGGw...","....wGGGGGGw....",".....wGGGGw.....","......wGGw......",".......GG.......","......w.Gw......",".....w.G..w.....","....w..GG..w....","...w..GGGG..w...","...wGGGGGGGGw...","...wGGGGGGGGw...","..mmmmmmmmmmmm..","..hhhhhhhhhhhh.."],
+ v_rope:["................","....MMMMMMMM....","..MMmmMMmmMMmm..",".MMm........mMM.",".Mm..........mM.",".MM..........MM.",".mM..........Mm.",".MMm........mMM.","..MMmmMMMMmmMM..","....MMwwwwMM....",".....MwmmwM.....","....MMwwwwMM....","...MMm....mMM...","..MMm......mMM..","..Mm........mM..","..G..........G.."],
+ v_moon:[".....PPPPP......","...PPPPPP.......","..PPPPPP.....w..",".PPPPPP.........",".PPPPPp.........","PPPPPp......w...","PPPPPp..........","PPPPPp..........","PPPPPp.........w","PPPPPpp.......P.",".PPPPPpp.....PP.",".PPPPPPppp.PPPp.","..PPPPPPPPPPPp..","...PPPPPPPPpp...",".....ppppp......","................"],
+ v_feather:[".............ww.","...........wwwwB",".........wwwwwB.","........wwwwWwB.",".......wwwwWwB..","......wwwwWwwB..",".....wwwwWwwB...","....wwwwWwwB....","....wwwWwwB.....","...wwwWwwB......","...wwWwwB.......","...wWBBB........","..WW............",".W..............","W...............","................"],
+ v_gourd:["............hh..","...........hh...",".........eeee...","........eEeEee..",".......eEEeEEe..",".......EEeEEe...","......w.EeEe....","....wwEw.ee.....","...eEwwEw.......","..eEEEwww.......",".eEeEEEw........",".eEeEEe.........",".eEEeEe.........",".eeEEe..........","..eee...........","................"],
+ v_trophy:["..gggggggggggg..","..gGGGGGGGGGgg..","gggGwGGGGGGGgggg","g.gGwGGGGGGGgo.g","g.gGwGGGGGGGgo.g","gggGGGGGGGGGgggg","..gGGGGGGGGGgo..","...gGGGGGGGgo...","....gGGGGGgo....",".....gGGGgo.....","......gggo......",".......go.......","......gggo......","....mmmmmmmm....","....hhhhhhhh....","....mmmmmmmm...."],
+ v_glove:["................",".....RRRRRR.....","...RRRRRRRRRr...","..RRwwRRRRRRrr..","..RwwRRRRRRRrrr.",".RRwRRRRRRRRrrr.",".RRRRRRRRRRRrrrr",".RRRRRRRrrRRrrrr",".RRRRRRrRRRrrrrr",".rRRRRrrRRRrrrr.","..rrrrrrrrrrrrd.","...rrrrrrrrrrd..","...wwwwwwwwwww..","...wWWWWWWWWWw..","...wwwwwwwwwww..","................"],
+ v_hammer:["................","....WWWWWWWWW...","...WwwwwwwwwwW..","...Wwwwwwwwwwp..","...WWWWWWWWWpp..","...pppppmmppp...","........mm......","........mmh.....",".......mmh......",".......mmh......","......mmh.......","......mmh.......",".....mmh........",".....mmh........","....gggg........","....oooo........"],
+ v_bomb:["..........m..G..",".........m.G.r.G","........m...GwG.","........m..G.r.G","......WWW....G..","....ppppppp.....","...ppppppppp....","..ppwwppppppp...","..pwwpppppppp...","..pwppppppppp...","..pppppppppqq...","..pppppppppqq...","...ppppppqqq....","....pppqqqq.....",".....qqqq.......","................"],
+ v_broom:[".............mm.","............mm..","...........mm...","..........mm....",".........mm.....","........mm......",".......mm.......","......rr........","....ggrr........","...gGggg........","..gGgGgg........",".gGgGgGg........","gGgGgGgg........","GgGgGgg.........","gGgGg...........",".gg............."],
+ v_flag:["..mm............","..mmrrrr....rr..","..mmRRRRrrrrRr..","..mmRRRRRRRRRr..","..mmRRwwRRRRRr..","..mmRwwwwRRRRr..","..mmRRwwRRRRRr..","..mmrrRRRRRRRr..","..mm..rrrrRRrr..","..mm......rr....","..mm............","..mm............","..mm............","..mm............",".mmmm...........","................"],
+ v_bolt:["................",".........GG.....","........GGg.....",".......GGg......","......GGGg......",".....GGGg.......","....GGGg........","...GGGggggg.....","..GGGGGGGg......",".....GGGg.......",".....GGg........","....GGg.........","....Gg..........","...Gg...........","...g............","................"],
+ v_ring2:["................",".....BBBBBB.....","...BB......BB...","..B..........B..",".B....BBBB....B.",".B...B....B...B.","B...B......B...B","B...B..ww..B...B","B...B..ww..B...B","B...B......B...B",".B...B....B...B.",".B....BBBB....B.","..B..........B..","...BB......BB...",".....BBBBBB.....","................"],
+ v_hand:["................","................","..........rrr...","........rrwwr...","......rrwwwwr...","....rrwwwwwwr.G.","gg.rwwwwwwwwr..G","ggrrwwwwwwwwr.GG","ggrrwwwwwwwwr..G","gg.rwwwwwwwwr.G.","....rrwwwwwwr...","....mmrrwwwwr...","....mm..rrwwr...","....mmm...rrr...",".....mm.........","................"],
  s_fly:["",".................G","...........kkk..GGG",".........kkSStk..G",".......kkSSssstk","......kBSssssstkG",".....kBSsssSSttk..G","....kBbSsssSstk","....kBbSsssSstk","...kBbbttttSstk","..kBbbbbbbnwwwWk",".kBbbbbbbnkwwwWk","kBbbbbbbnkkwwwWk","Bbbbbbbnk.kWWWk","Bbbbbbbnk.ktstk","Bbbbbbnk...ktk","nbbbbnk.....k","knnnnk..g...g",".kkkg...g...g",".g..g...g...g"],
- s_neck:["........kkkk",".......kSSStk","......kSsssstk",".....kSsssssstk","...G.kSsssssstk.G","..G..kSsksskstk..G","...G.ktsssssstk.G","......ktsStstk","......kRdssRdk",".....kRrrdRrrdk","....kRrrrdRrrrdk","...kRrrrrddrrrrdk",".kkRrrrrdssdrrrrdkk","kRRrrrrdkttkdrrrrRdk","Rrrrrrdk.kk.kdrrrrrd","Rrrrrdk......kdrrrrd","Rrrrdk........kdrrrd","Rrrdk..........kdrrd","dddk............kddd","kkk..............kkk"],
- s_combo:[".............kkkk","............kRRRdk","...........kRrwrrdk","..........kkRwrrrrdk","........kkkkRrrrrrdk",".......kkkRddrrrrdk",".....kkkRRrrRddddk","....kkkkRwrrrdkkk","...kkwwwRrrrrdkk...G","..kkwwwwRrrrrdkk..G","..kkWWWWddrrddkk.G","kkkkRrrrdkddkkk","kkkRrwrrrdkkkk","kkwRrrrrrdkkkG","wwwdrrrrrdkkG","wwwwdddddkkG","wwWWkkkkkkk","WWkkkkkkkk","kkkkkkkkk","kkkk"],
- s_upper:[".........gg","......g.kkkk.g",".......kRRRdk....G","......kRrrrrdk",".....kRrwrrrrdk...G","...GkRrwrrrrrrdk..G","..G.kRrwrrrrrRRdk.G",".GG.kRrrrrrrrRrdk","..G.kRrrrrrrrRrdk","....kdrrrrrrrRrdk",".....kRrrrrrrddk",".....kddrrrrddk...G","...G..kwddddkk....G","...G..kwwwwWk","......kwwwwWk","......kwwwwWk","......kwwwwWk","......kwwwwWk","......kwwwwWk","......kWWWWWk"],
- s_hook:["........GG...g","..........GG..gg","............G..g",".............G..g","......kkkkk...GG.g",".....kRRRRdk...G..g","....kRrrrrrdk...G.g","...kRrrwrrrrdk..G.g","...kRrwrrrrrdk...G.g","...kRrwrrrrrrdk..G","...kRrrrrrrRddk..G","...kdrrrrrRrrdk..G","...kwdrrrrRrdk...G","..kwwwdddddddk...G",".kwwwwwWkkkkk",".kwwwwWk","kwwwwWk","kwwwwWk","kWwwWk",".kWWk"],
- s_espin:["","","......kkkkkkk","...kkkwwWRSSSk...w","..kRRwwwwWsssSk.w",".kRrWwwwwWssstk",".kRrrwwwwWssstk..ww",".kdrrWWWWtssstk","..kddkkkkkSsstk","...kk....kSsstk",".........kSsstk",".........kSssstkG.G",".G.......ktssstk.G.G",".G........ktstk...G","..G........ktk...GG","..G.........k....G","...G............G","....GG........GG","......GG....GG","........GGGG"],
- s_counter:["","","....kkkkk","...kBBBBnk..GGGG","..kBbwbbbnk.....G",".kBbwbbbbbnk...GGG",".kBbbbbbbbnk....G",".kBbbbbbbbnk",".knbbbbbbbnkkkkk","..knbbbbbnkRRRRdk","...knnnnnkRrwrrrdk","....kkkkkRrwrrrrrdk","........kRrrrrrrrdk","...G....kRrrrrrrrdk","..GGG...kdrrrrrrrdk","...G.....kdrrrrrdk","....GGGG..kdddddk","...........kkkkk","",""],
- s_wall:["","","..kkkkkkkkkkkkkkkk",".kMMMMhhRRRRdhRRRdk",".kMmmmhhRrrrdhRrrdk",".khhhhhhdddddhddddk",".khhhhhhhhhhhhhhhhk",".kRdhRRRRdhMMMMhhdk",".kRdhRrrrdhMmmmhhdk",".kddhdddddhhhhhhhdk",".khhhhhhhhhhhhhhhhk",".kRRRRdhMMMMhhRRRdk",".kRrrrdhMmmmhhRrrdk",".kdddddhhhhhhhddddk",".khhhhhhhhhhhhhhhhk",".kMhhRRRRdhRRRRdhhk",".kMhhRrrrdhRrrrdhhk",".khhhdddddhdddddhhk","..kkkkkkkkkkkkkkkk",""],
- s_mind:["","........kkkk",".......kPPPqk","......kPpwppqk..G","......kPwpppqk.G.G","......kPppppqk..G","......kPppppqk","......kqqppqqk","...G..kPPPPPqk","..G.G.kqqqqqqk","...G...kPppqk","......kPppppqk","......kPppppqk","......kqqqqqqk","....kkqqqqqqqqkk","...kPPPPPPPPPPPqk","...kPppppppppppqk","...kqqqqqqqqqqqqk","....kkkkkkkkkkkk",""],
- s_dodge:["","","","","......kkkk",".....kEEEfk",".....kEwefk","GGG..kEeefk",".....kEeefk",".....kEeeefkkk","....kEeeeeewwfkk","GGGGkEeeeeeeewwfk","....kEeeeeeeeeeefk","....kEeeeeeeeeeeefk","....kfffffffffffffk",".GG.kwwwwwwwwwwwwwWk","....kWWWWWWWWWWWWWWk",".....kkkkkkkkkkkkkk","",""],
- s_smile:["",".........kk","......kkkGokkk",".....kGGGggGGok","....kGggggggggok","...kGggggggggggok","..kGgggkggggkgggok","..kGggkgkggkgkggok","..kGggkgkggkgkggok",".kGggggggggggggggok",".kogrggggggggggrgok","..kGgkggggggggkgok","..kGggkwwwwwwkggok","..kogggkwwwwkgggok","...kogggkkkkgggok","....koggggggggok",".....koooggoook","......kkkookkk",".........kk",""],
  s_breath:["","............kkk","...........kwwbk","..........kwkkwbk","...........k.kwbk","..kkkkkkkkkkkwbk",".kBBBBBBBwwwwkkkkk","..kbbbbbbbbbbkkwwbk","...kkkkkkkkkk..kkwbk","................kwbk",".kkkkkkkkkkkkkkkwbk","kBBBBBBBBBBBwwwwkk",".kbbbbbbbbbbbbbbk","..kkkkkkkkkkkkkk","","....kkkkkkk","...kBBBwwwwkkk","....kbbbbbbkwbk",".....kkkkkkkkwk","..........kbwk"],
  s_link:["","............kkkkk","...........kwwwwpk","..........kwWpppWpk",".........kwWpkkkwpk","........kwWpk..kwpk","......kkwWpk...kwpk",".....kkkwpk...kwWpk","....kkGGwpkk.kwWpk","...kkGgopWpkkwWpk","..kkGgokggWwwWpk",".kkGgokkkgppppk","kkGgokk.kkGokk","kkGokk.kkGgokk","kkGokkkkGgokk","kkGokkkGgokk","kkogGGGgokk",".kkoooookk","..kkkkkkk","...kkkkk"],
  s_book:["","...kkkkkkkkkkkkk.gg","..kBBBBBBBBBBBBnkgg","..kBGbbbbbbbbbbngg","..kBbbbbbbbbbbbgg","..kBGbwwwwwwwWbnk","..kBbbwkkkkkwWbnk","..kBGbwkkkwwwWbnk","..kBbbWWWWWWWWbnk","..kBGbbbbbbbbbbnk","..kBbbbbbbbbbbbnk","..kBGbbbbbbbbbbnk","..kBbbbbbbbbbbbnk","..kBGbbbbbbbbbbnk","..kBbbbbbbbbbbbwk","..kBGbbbbbbbbbbwk","..kBbbbbbbbbbbbwk","..knnnnwwwwwwwwnk","...kkkkkkkkkkkkk",""],
- s_eye:["..........G","..........G","...G............G","....G..........G","......kkkkkkkk","....kkwwwwwwwWkk","...kwwwwwGowwwwWk","..kwwwwGGggGowwwWk",".kwwwwwGwwkgowwwwWk","kwwwwwGgkkkkgowwwwWk","kWwwwwogkkkkgowwwwWk",".kWwwwwGgkkgowwwwWk","..kWwwwooggoowwwWk","...kWWwwwoowwwWWk","....kkWWWWWWWWkk","......kkkkkkkk","","","..........G","..........G"],
  s_bolt:["............kk","...........kGok","..........kGok",".........kGwok","........kGgok","..r....kGgwok",".r.r...kGggok","..r...kGggokkkkk",".....kGgwggGGGGok","....kGggggggggok","...koooooggggok","....kkkkkGggok","........kGgok",".......kGgok.....r",".......kGgok....r.r",".......kGok......r",".......kok","......kok",".......k",""],
  s_iron:["....kwpk","...kwWWpk","..kwWWWWpk","..kwWWWWpk....G","..kwWWWWpk...GGG","..kGGGGGok....G","..kooooook","..kwWWWWpk","..kwWWWWpk........G","..kwWWWWpk.......GGG","..kGGGGGok........G","..kooooook","..kpWWWWpkkkkkk","...kwwwwwwwwwwpk","...kwWWWWWWWWWWpk","...kwWWWWWWWWWWWpk","...kppppppppppppk","....kkkkkkkkkkkk","",""],
  s_school:["..........G",".........kk","........kRdk",".......kRrrdk","......kRrrrrdk",".....kRrrGorrdk","....kRrrGwgorrdk","...kRrrGggrgorrdk","G.kRrrrGgrrgorrrdk.G",".GRrrroooooooorrrdG","kddddddddddddddddddk",".kGGGGGGGGGGGGGGGok",".kooooooooooooooook","..kwwWkkRRRdkkwwWk","..kwwWkkRrrdkkwwWk","..kwwWkkRrrdkkwwWk","..kwwWkkRrrdkkwwWk",".kkWWWkkddddkkWWWkk","khhhhhhhhhhhhhhhhhhk",".kkkkkkkkkkkkkkkkkk"],
- s_fin:["",".........kk",".k......kRdk......k","kdkk....kRdk....kkdk",".kddkk.kRrrdk.kkRdk","..kRRdkkRrrdkkRRdk","..kdrrRRrGorRRrrdk","...kRrrrGggorrrdk","...kRoGGggwgGGodk","...kRroggwwggordk",".kkRrrrGgwwworrrdkk","kddrrrrGggwgorrrrddk",".kkdddrGgoogordddkk","...kkkRoorroodkkk",".....korrrrrrok",".....kRrrddrrdk","....kRrddkkddrdk","....kRdkk..kkddk","....kdk......kdk",".....k........k"],
  s_band:["..kkkkkkkk",".kwwwwwwwwk","kwwwwrrwwwwk","kwwwwrrwwwwk","kwwrrrrrrwwk","kwwrrrrrrwwk","kwwwwrrwwwwk","kwwwwrrwwwwk",".kWWWWWWWWk","..kkkkkkkk"],
- s_undo:["",".......kk","....kkkGok","..kkGGGgokkkkk",".koGggggooGGGok","..koggggokogggok","...kogggokkooggok","....koogok.kkoggok",".....kkook...kGgok","...kk..kok...kogok","..kGok..k.....kGok","..kGok........kGok","..kGgok......kGgok","..kGgok......kGgok","..koggokk..kkGggok","...koggGokkGGggok","....kogggGGgggok",".....kooooooook","......kkkkkkkk",""],
- s_build:["........kkkk",".......kkGokk","....kkkkkGokkkkk","...kkkkkGggokkkkk","..kkoGGGgwggGGGokk","...kkoogwggggookk","....kkkGggggokkk",".....kkGggggokk",".....kkGgoogokk","....kkGookkoookk","..kkkkokkkkkkokkkk",".kStkkkkk..kkkkkStk",".kSstkkkkkkkkkkSstk",".ktstSSSSSSSSSSSstk","..ktstssssssssSstk",".kSsttssssssssttstk",".ktssssssssssssstk","..kttttwwwwwWttttk","...kkkkwwwwwWkkkk","......kWWWWWWk"]});
+ s_smile:["",".........kk","......kkkGokkk",".....kGGGggGGok","....kGggggggggok","...kGggggggggggok","..kGgggkggggkgggok","..kGggkgkggkgkggok","..kGggkgkggkgkggok",".kGggggggggggggggok",".kogrggggggggggrgok","..kGgkggggggggkgok","..kGggkwwwwwwkggok","..kogggkwwwwkgggok","...kogggkkkkgggok","....koggggggggok",".....koooggoook","......kkkookkk",".........kk",""],
+ s_fin:["",".........kk",".k......kRdk......k","kdkk....kRdk....kkdk",".kddkk.kRrrdk.kkRdk","..kRRdkkRrrdkkRRdk","..kdrrRRrGorRRrrdk","...kRrrrGggorrrdk","...kRoGGggwgGGodk","...kRroggwwggordk",".kkRrrrGgwwworrrdkk","kddrrrrGggwgorrrrddk",".kkdddrGgoogordddkk","...kkkRoorroodkkk",".....korrrrrrok",".....kRrrddrrdk","....kRrddkkddrdk","....kRdkk..kkddk","....kdk......kdk",".....k........k"],
+ s_undo:["",".......kk","....kkkGok","..kkGGGgokkkkk",".koGggggooGGGok","..koggggokogggok","...kogggokkooggok","....koogok.kkoggok",".....kkook...kGgok","...kk..kok...kogok","..kGok..k.....kGok","..kGok........kGok","..kGgok......kGgok","..kGgok......kGgok","..koggokk..kkGggok","...koggGokkGGggok","....kogggGGgggok",".....kooooooook","......kkkkkkkk",""]});
 /* what each move looks like */
 const SM_OF={
- s_spin:"ts_fast ts_croc ts_thunder kati_0a1 kati_0a3 kati_0b3 cy_bloom cy_gale mali_1a5 mali_1b3 lb_tiger lb_circle rin_2b3 rin_2b5 kr_tiger ploy_1a3",
- s_low:"ts_low kati_0a5 kati_0b1 mali_1a1",
- cond:"k_shin k_grind p_iron f_flex sh_ko3 sh_ir3",
- punch:"ts_jab ts_trunk kati_1b1 kati_1b5 lb_proof rin_0a5 kr_genius ploy_0b5 f_heaven f_show fah_1a3 fah_1a5 fah_1b3 fah_1b5 sh_ko1 sh_ko4 sh3a1 sh3a5 sh3b1",
- s_espin:"ts_elbow ts_bolt kati_1a1 kati_1a3 cy_flash cy_soar mali_0a3 f_storm f_sky fah_0b1",
- s_book:"k_blood m_heart p_note f_party sh_tc3",
- s_combo:"ts_ring kati_1b3 rin_0a3 fah_rush f_blitz f_tornado f_hurricane fah_1a1 sh3a3 sh3b5",
- s_dodge:"ts_step kati_2b2 kati_2b5 mali_1b1 mali_1b5 lb_shadow rin_0a1 rin_0b1 rin_0b2 rin_0b5 rin_1b1 rin_2a2 rin_2b1 p_sister ploy_0b3 ploy_2a1 ploy_2a2 fah_2a3",
- heart:"heart kati_2a1 kati_2a2 kati_2a3 kati_2a5 m_smile mali_2b2 lb_calm p_cold ploy_2b3 fah_0b2 fah_2a2 fah_2b2 fah_2b3 sh3b2 sh5b2 sh5b3",
- s_wall:"ts_iron ts_heart ts_fort cy_root cy_meru mali_2a5 ploy_2a5 sh_ir4 sh5b5",
- s_high:"ts_wind kati_0b5 mali_1a3 kr_knee kr_neck ploy_1a1 ploy_1a5",
- s_bolt:"kati_0a2 kati_1a2 mali_0a2 ploy_0a2 ploy_1a2 fah_0a2 fah_1b2 sh3a2",
- s_link:"kati_0a4 kati_0b4 kati_1a4 kati_1b4 kati_2a4 kati_2b4 mali_0a4 mali_0b4 mali_1a4 mali_1b4 mali_2a4 mali_2b4 rin_0a4 rin_0b4 rin_1a4 rin_1b4 rin_2a4 rin_2b4 ploy_0a4 ploy_0b4 ploy_1a4 ploy_1b4 ploy_2a4 ploy_2b4 fah_0a4 fah_0b4 fah_1a4 fah_1b4 fah_2a4 fah_2b4 sh3a4 sh3b4 sh4a4 sh4b4 sh5a4 sh5b4",
- s_eye:"kati_0b2 kati_1b2 rin_1b2 ploy_2b2 sh4a2",
- elbow:"kati_1a5 cy_kick cy_spin cy_erawan mali_0a1 mali_0a5 tiger f_cut f_thunder fah_0a1 fah_0a3 fah_0a5 fah_0b3 fah_0b5",
- s_counter:"kati_2b1 kati_2b3 mali_2a3 lb_feint rin_0a2 rin_1a5 p_wall p_crown ploy_2a3 f_taunt",
- kick:"cy_tee",
- s_breath:"cy_poise cy_breath mali_1a2 mali_1b2 mali_2a2 r_pace rin_2b2 reckless fah_1a2 sh_ir2 sh5a1 sh5a2 sh5a3 sh5a5",
- s_fly:"cy_hanuman cy_knee mali_0b3",
- defense:"cy_guard cy_gate mali_2a1 captain sh_ir1 sh5b1",
- s_neck:"mali_0b1 mali_0b5 kr_clinch ploy_1b1 ploy_1b3 ploy_1b5",
- s_iron:"mali_0b2 ploy_1b2",
- s_smile:"mali_2b1 mali_2b3 mali_2b5 grin f_smile fah_2a1 fah_2a5 fah_2b1",
- s_mind:"lb_read lb_plan r_note lb_giant lb_three lb_book rin_1a1 rin_1a2 rin_1a3 rin_1b3 rin_1b5 p_read ploy_0b2 ploy_2b1 ploy_2b5 sh4b1 sh4b2 sh4b3 sh4b5",
- s_upper:"lb_jab lb_kris kr_thunder",
- s_teep:"lb_teep lb_range lb_fold rin_2a1 rin_2a3 rin_2a5 kr_sweep",
- knee:"rin_0b3 sh_ko2 sh3b3",
- s_hook:"kr_swing kr_hook kr_buffalo ploy_0a1 ploy_0a3 ploy_0a5 fah_1b1",
- target:"ploy_0b1 sh_tc2",
- star:"f_star fah_2b5 sh_tc1 sh_tc4 sh4a1 sh4a3 sh4a5"};
+ v_naga:"ts_fast ploy_2a3",
+ v_broom:"ts_low",
+ v_croc:"ts_croc",
+ v_thunder:"ts_thunder ts_bolt kati_1b1 kati_1b5 cy_flash mali_0a1 f_thunder fah_0a1 fah_0a5 fah_1b5",
+ v_wind:"ts_wind kati_0a5 cy_gale mali_1a1 mali_1a2",
+ v_sky:"kati_0a1 kati_0a3 kati_2b5 cy_soar mali_0a3 f_cut f_sky f_heaven",
+ v_ring:"ts_ring",
+ v_monkey:"cy_hanuman lb_read rin_1b3",
+ v_elephant:"ts_trunk kati_1a5 cy_erawan mali_0b5 mali_2b2 lb_jab",
+ v_bow:"ts_jab p_wall fah_0a3",
+ v_knife:"ts_elbow kati_1a3 fah_0a2 mali_0a4 rin_0a1",
+ v_fire:"k_blood heart kati_2a5 fah_1b2 fah_1b3 reckless fah_1a5 sh3b1 sh5a5 sh5a3",
+ v_heart:"m_heart kati_2a2 kati_2a4 m_smile fah_2b2 sh5b4 sh3b2",
+ v_wall:"ts_iron ts_fort mali_2a4 ploy_2a5 sh_ir4 rin_0b2 kati_2b2",
+ v_post:"ts_heart kati_2a1 kati_2a3 cy_root mali_2a2 lb_teep kr_sweep rin_2a1 rin_2a3 kati_0b5",
+ v_shield:"cy_guard mali_2a1 sh_ir1 sh5b1 ploy_2a1 ploy_2a2 ts_step kati_2b4",
+ v_mountain:"kati_0a2 cy_meru mali_2a5 kr_thunder sh5b5",
+ v_jasmine:"cy_bloom mali_1a3 mali_2b3 mali_2b5",
+ v_garland:"cy_gate mali_2b1",
+ v_wing:"mali_0a5 rin_0b1",
+ v_giant:"kati_1a1 lb_giant rin_2b3 lb_fold",
+ v_chess:"lb_three rin_1a1 rin_1a3 rin_1a5 rin_1b5 sh4b1 sh4b3 sh4b5",
+ v_book:"r_note lb_book rin_0a5 rin_1a2 rin_0a4 sh_tc3",
+ v_kris:"mali_2a3 rin_0a3 lb_kris",
+ v_lamp:"lb_feint",
+ v_tiger:"lb_tiger kr_tiger p_read p_note p_sister ploy_1a5 ploy_1b5 ploy_2b1 ploy_2b2 ploy_2b3 ploy_2b5 tiger fah_2b3",
+ v_buffalo:"kr_swing kr_buffalo ploy_0a1 ploy_0a5 ploy_0a2",
+ v_deer:"ploy_1a3",
+ v_crown:"p_crown fah_2a5 kr_genius ploy_0b5",
+ v_spear:"kati_2b1 kati_2b3 lb_range",
+ v_gate:"cy_tee mali_0b4 rin_2a5",
+ v_ice:"lb_calm p_cold",
+ v_tornado:"f_storm fah_rush f_tornado f_hurricane mali_1a5",
+ v_star:"sh_tc1 sh4a1 sh4a3 sh4a5 sh4a4 f_star fah_2b5 fah_0b5 f_show",
+ v_target:"ploy_0b1 sh_tc2 lb_plan sh3b4 fah_2a3",
+ v_eye:"kati_0b2 kati_1b2 rin_1b2 sh4a2 rin_1b4",
+ v_smile:"grin f_smile fah_2a1 fah_2a2 fah_2b1 fah_2b4 fah_0b4 f_taunt",
+ v_fan:"mali_1b3 mali_1b5 fah_0b2",
+ v_note:"f_party fah_0b3 f_flex",
+ v_lungs:"cy_breath mali_1b2 sh_ir2 sh5a1 sh5a2 sh5a4 fah_1a2",
+ v_iron:"k_shin k_grind p_iron kati_1a2 mali_0b2 ploy_1a2 ploy_1b2 sh5b2",
+ v_hour:"r_pace rin_0a2 kati_0b1 sh_ir3 sh5b3 rin_1a4",
+ v_rope:"kr_clinch captain ploy_1b1 ploy_1b3 ploy_1b4 mali_0b1 kr_neck ploy_0a3 ploy_1a1",
+ v_moon:"lb_shadow rin_0b5 rin_1b1",
+ v_feather:"mali_1b1 cy_poise cy_knee mali_0a2 mali_2b4 mali_1b4 mali_1a4 rin_2a2 rin_2b1 rin_2b2 kati_0b3 sh_ko3",
+ v_gourd:"cy_spin",
+ v_trophy:"sh_tc4 lb_proof",
+ v_hammer:"kr_hook sh_ko1 ploy_0b2 ploy_0b3 ploy_0b4 sh3a1 sh3b5",
+ v_bomb:"sh_ko4 sh3a2 sh3a3 sh3a5 sh_ko2 sh3b3",
+ v_flag:"f_blitz fah_1a3 fah_1a4 fah_1b1",
+ v_glove:"kati_1b3 fah_1a1 kr_knee cy_kick",
+ v_link:"kati_0a4 kati_0b4 kati_1a4 kati_1b4 rin_0b4 rin_2a4 ploy_0a4 ploy_1a4 ploy_2a4 ploy_2b4 fah_0a4 fah_1b4 fah_2a4 sh3a4 sh4b4",
+ v_bolt:"rin_0b3 fah_0b1 mali_0b3",
+ v_hand:"sh4b2",
+ v_ring2:"lb_circle rin_2b5 rin_2b4"};
 const SM_ID={};for(const k in SM_OF)for(const id of SM_OF[k].split(" "))SM_ID[id]=k;
-const skMotif=s=>{if(SM_ID[s.id])return SM_ID[s.id];if(s.passive)return s.feed!=null?"s_link":"s_bolt";const k=skillKind(s);return k.k==="def"?"defense":k.k==="rec"?"heart":({punch:"punch",kick:"s_high",knee:"knee",elbow:"elbow"})[k.w]||"punch";};
+const skMotif=s=>{if(SM_ID[s.id])return SM_ID[s.id];if(s.passive)return s.feed!=null?"v_link":"v_bolt";const k=skillKind(s);return k.k==="def"?"v_shield":k.k==="rec"?"v_heart":({punch:"v_glove",kick:"v_wind",knee:"v_hammer",elbow:"v_knife"})[k.w]||"v_glove";};
 /* how each picture moves (css: .mv-*) */
-const SM_MV={kick:"kick",s_high:"kick",s_low:"low",s_spin:"spin",s_teep:"push",knee:"up",s_fly:"up",s_neck:"grab",punch:"push",s_combo:"push",s_upper:"up",s_hook:"kick",elbow:"cut",s_espin:"cut",defense:"block",s_wall:"block",s_iron:"block",s_counter:"grab",s_mind:"hop",s_dodge:"hop",cond:"hop",heart:"beat",s_smile:"beat",s_breath:"wind",s_link:"grab",s_book:"cut",s_eye:"blink",s_bolt:"beat",target:"beat",star:"beat"};
+const SM_MV={v_naga:"wind",v_croc:"grab",v_thunder:"blink",v_wind:"wind",v_broom:"kick",v_knife:"cut",v_kris:"cut",v_spear:"push",v_bow:"push",v_fire:"wind",v_shield:"block",v_wall:"block",v_mountain:"block",v_iron:"block",v_post:"block",v_tornado:"wind",v_ring:"hop",v_monkey:"hop",v_chess:"hop",v_feather:"wind",v_wing:"up",v_hammer:"kick",v_bomb:"beat",v_glove:"push",v_buffalo:"push",v_tiger:"grab",v_elephant:"grab",v_eye:"blink",v_lamp:"blink",v_gourd:"cut",v_flag:"wind",v_fan:"wind"};
 const skPic=(s,go)=>{const m=skMotif(s);return `<span class="q-ic mv-${SM_MV[m]||"beat"}${go?" "+go:""}">${PIC(m)}</span>`;};
 /* the three tabs of each family */
-const SK_LI={kati:["s_high","punch","defense"],mali:["elbow","s_spin","defense"],rin:["s_counter","s_mind","s_teep"],ploy:["s_hook","s_high","s_wall"],fah:["elbow","s_combo","s_smile"]},SK_LB=["target","star","w_heavy"];
-const skPips=r=>`<span class="q-pp" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=r?"on":""}"></i>`).join("")}</span>`;
+const SK_LI={kati:["v_naga","v_thunder","v_shield"],mali:["v_elephant","v_wind","v_shield"],rin:["v_lamp","v_chess","v_giant"],ploy:["v_buffalo","v_rope","v_tiger"],fah:["v_knife","v_tornado","v_smile"]};
+const skPips=(r,can)=>`<span class="q-pp" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=r?"on":can&&i===r+1?"nx":""}"></i>`).join("")}</span>`;
 
 /* which tab is open on each side; the first time, one where something can be raised, else the one she has built most */
 function skOpen(f,mine){const M=UI.skTwo&&UI.skTwo.id===f.id?UI.skTwo:(UI.skTwo={id:f.id}),q=UI.skLine;if(q&&q.id===f.id){M[q.li<3?"a":"b"]=q.li;UI.skLine=null;}
@@ -91,13 +157,13 @@ const skRoot=(f,s)=>s.br==null?null:((SK_ROOTS[s.line<3?f.id:"build"]||SK_ROOTS[
 
 const skSchool=L=>SCHOOLS[(L.find(s=>s.school&&s.school!=="build")||{}).school]||{name:"",color:"#e23b4e"};
 /* ---------- one family: sign, three tabs ---------- */
-function skHeadHTML(f,mine,L,k,li){const b=k==="b",A=b?[3,4,5]:[0,1,2],N=(SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["สาย 1","สาย 2","สาย 3"]).concat(SK_SHARED),sc=skSchool(L),ic=b?SK_LB:SK_LI[f.id]||SK_LI[REQ_ALIAS[f.id]]||SK_LI.kati;
-  return `<div class="q-hd ${k}" style="--qc:${b?"#f1e2bf":sc.color}"><div class="q-sign">${PIC(b?"s_build":"s_school")}<span><b>${b?"สายปั้น":"สายสำนัก"}</b><small>${b?"ทุกคนฝึกได้":`วิชา${sc.name}`}</small></span></div>
-   <div class="q-tabs" role="group" aria-label="${b?"สายปั้น":"สายสำนัก"}">${A.map((i,j)=>{const T=L.filter(s=>s.line===i),n=skLineN(f,L,i),can=mine&&T.some(s=>skState(f,s,mine).st==="can");
-     return `<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${N[i]}"><i class="q-ic">${PIC(ic[j])}</i><b>${skShort(N[i])}</b><u style="--v:${Math.round(n/(T.length*3)*100)}%"></u>${can?'<em class="q-dot"></em>':""}</button>`;}).join("")}</div></div>`;}
+function skHeadHTML(f,mine,L,k,li){const b=k==="b",A=b?[3,4,5]:[0,1,2],N=(SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["สาย 1","สาย 2","สาย 3"]).concat(SK_SHARED),sc=skSchool(L);
+  return `<div class="q-hd ${k}" style="--qc:${b?"#f1e2bf":sc.color}"><div class="q-sign"><b>${b?"สายปั้น":"สายสำนัก"}</b><small>${b?"ทุกคนฝึกได้":`วิชา${sc.name}`}</small></div>
+   <div class="q-tabs" role="group" aria-label="${b?"สายปั้น":"สายสำนัก"}">${A.map(i=>{const T=L.filter(s=>s.line===i),can=mine&&T.some(s=>skState(f,s,mine).st==="can");
+     return `<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${N[i]}"><b>${skShort(N[i])}</b>${can?'<em class="q-dot"></em>':""}</button>`;}).join("")}</div></div>`;}
 
 /* ---------- one tree ---------- */
-const QX=[50,25.5,74.5],QRH=96,QTL=28;
+const QX=[50,25.5,74.5],QRH=108,QTL=28;
 /* c l r l r c, then the two roots side by side all the way down */
 function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line===li),eq=equipped(f),T=L.filter(s=>s.br==null).sort((a,b)=>a.row-b.row),six=T.length>4,rr=six?4:3,lang=window.LANG||"th",rh=QRH+(lang==="en"?12:0),pos={};
   T.forEach((s,i)=>pos[s.id]=six?[[0,0],[1,1],[2,1],[1,2],[2,2],[0,3]][i]:[[0,0],[1,1],[2,1],[1,2]][i]);let end=rr;
@@ -106,10 +172,9 @@ function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line=
   const V=(x,y0,y1,c,e)=>`<i class="q-w ${c}" ${e} style="left:${QX[x]}%;top:${Math.min(y0,y1)}px;height:${Math.abs(y1-y0)}px"></i>`,H=(a,b,y,c,e)=>{const p=Math.min(QX[a],QX[b]),q=Math.max(QX[a],QX[b]);return `<i class="q-w h ${c}" ${e} style="left:${p}%;top:${y}px;width:${+(q-p).toFixed(2)}%"></i>`;};
   let w="";for(const s of L){const p=by[s.pre];if(!p)continue;const [x1,r1]=pos[p.id],[x2,r2]=pos[s.id],y1=Y(r1)+25,y2=Y(r2)+25,c=rk(p)?"on":"",e=`data-e="${s.id}"`,ym=Y(r2)-10-(r2===rr?QTL:0);
     w+=x1===x2?V(x1,y1,y2,c,e):r1===r2?H(x1,x2,y1-2,c,e):V(x1,y1,ym,c,e)+H(x1,x2,ym-2,c,e)+V(x2,ym,y2,c,e);}
-  const tx=(li%3*2+1)/6*100;w=`<i class="q-w on" style="left:${tx.toFixed(2)}%;top:-2px;height:7px"></i>${li%3===1?"":`<i class="q-w h on" style="left:${Math.min(tx,50).toFixed(2)}%;top:3px;width:${Math.abs(tx-50).toFixed(2)}%"></i>`}<i class="q-w on" style="left:50%;top:3px;height:30px"></i>`+w;
   let n=0;const nd=L.map(s=>{const t=skState(f,s,mine),[x,r]=pos[s.id],lv=t.st==="lock"&&t.B&&t.B.find(b=>b.t==="lv"),has=t.r>0,can=t.st==="can",on=eq.includes(s.id)&&mine,pk=s===sel;
     return `<button class="q-nd ${has?"has":can?"can":"lock"}${s.passive?" pas":""}${s.nd===5?" leg":""}${on?" eq":""}${pk?" pk":""}" style="left:${QX[x]}%;top:${Y(r)}px" data-act="sksel" data-id="${f.id}" data-v="${s.id}" aria-pressed="${pk}" aria-label="${s.name} ขั้น ${t.r}/3">
-      <span class="q-o"><span class="q-cr"><span>${skPic(s,pk?"go":can?"wk":"")}</span></span>${can?'<em class="q-up">+</em>':lv&&!has?`<em class="q-lv">Lv.${lv.v}</em>`:""}${on?`<em class="q-eq">${CHECK_PX}</em>`:""}${skPips(t.r)}</span><b class="q-nn">${s.name}</b></button>`;}).join("");
+      <span class="q-o"><span class="q-cr"><span>${skPic(s,pk?"go":can?"wk":"")}</span></span>${has||can?skPips(t.r,can):lv?`<em class="q-lv">Lv.${lv.v}</em>`:""}</span><b class="q-nn">${s.name}</b></button>`;}).join("");
   const R=skRoot(f,{line:li,br:0}),R1=skRoot(f,{line:li,br:1}),lab=R&&R1&&L.some(s=>s.br!=null)?`<span class="q-rt a" style="top:${Y(rr)-QTL}px">${R.n}</span><span class="q-rt b" style="top:${Y(rr)-QTL}px">${R1.n}</span>`:"";
   return `<div class="q-col ${k}" style="--qx:${qc}"><div class="q-tr" style="height:${Y(end)-6}px">${w}${lab}${nd}</div></div>`;}
 
@@ -117,7 +182,7 @@ function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line=
 function skBarHTML(f,mine,s){const t=skState(f,s,mine),on=equipped(f).includes(s.id),R=skRoot(f,s),c=SK_COST[skillKind(s).k]||SK_COST.atk,cost=c[Math.max(0,t.r-1)],N=skNums(s,t.r,mine&&t.r<3).length,tale=N<3?skTale(s):"";
   const why=t.st==="lock"&&t.B?t.B.map(b=>b.t==="pre"?`ต้องมี "${skillDef(f.id,b.id).name}" ก่อน`:b.t==="lv"?`ต้อง Lv.${b.v}`:b.t==="stat"?`${SK_AN[b.k]} ${fmtA(b.have)}/${fmtA(b.v)}`:"").filter(Boolean).join(" · "):t.st==="nosp"?"แต้มหมด · ได้เพิ่มตอนเลเวลอัป":"";
   const eqb=mine&&t.r&&!s.passive;
-  return `<div class="q-det${s.passive?" pas":""}"><span class="q-big">${skPic(s,"go")}</span><div class="q-tx"><div class="q-nm"><b>${s.name}</b>${skPips(t.r)}</div>
+  return `<div class="q-det${s.passive?" pas":""}"><span class="q-big">${skPic(s,"go")}</span><div class="q-tx"><div class="q-nm"><b>${s.name}</b>${skPips(t.r,t.st==="can")}</div>
     <small class="q-kd">${s.passive?"ติดตัว ทำงานเอง":cost?`กดใช้ตอนชก · ใช้แรง ${cost}`:"กดใช้ตอนชก · ไม่ใช้แรง"}${R?` · ${s.nd===5?"ขั้นตำนาน":R.n}`:""}</small><div class="q-fx">${skNumsHTML(s,t.r,mine&&t.r<3)}</div>${why?`<small class="q-why">${why}</small>`:tale?`<small class="q-tale">${tale}</small>`:""}</div>
    <div class="q-bt"><button class="q-cl" data-act="skoff" aria-label="ปิดรายละเอียด">✕</button>${!mine?"":t.st==="can"?`<button class="btn gold q-go" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="อัป ${s.name} เป็นขั้น ${t.r+1}">+ อัป<i>${PIC("star")}${f.sp}</i></button>`:t.st==="max"?'<span class="q-full">เต็มขั้น</span>':""}${eqb?`<button class="btn sm q-eqb${on?" on":""}" data-act="equip" data-id="${f.id}" data-v="${s.id}">${on?"ถอด":"ใส่"}</button>`:""}</div></div>`;}
 
@@ -126,26 +191,26 @@ function skBarHTML(f,mine,s){const t=skState(f,s,mine),on=equipped(f).includes(s
 const skSheet=(k,f,t,h)=>`<div class="skpop-ov" data-act="skshbg"><div class="px skpop q-sheet sh-${k}" role="dialog" aria-modal="true" aria-label="${t}"><div class="skdet-h trqh"><div><b>${t}</b></div><button class="skx" data-act="skshx" aria-label="ปิดรายละเอียด">✕</button></div>${h}</div></div>`;
 function skPowerHTML(f,mine){const L=TRAITS[f.id];if(!L||!traitOf(f))return "";const cur=traitOf(f),me=f.camp==="player",lv=traitLv(f),up=mine&&me&&lv<TR_MAX,b=traitBlock(f),T=L.find(t=>t.id===cur);
   const extra=t=>t.id==="grit"&&f.grit?` <b class="goldt">สะสมแล้ว +${Math.round(f.grit*100)}%</b>`:"";
-  return `<div class="q-cap n${L.length}" role="group" aria-label="เลือกพลังแฝง">${(mine?L:[T]).map(t=>{const on=cur===t.id,h=`${TRAIT_PX[t.id]||""}<b>${t.name}</b>`;return mine?`<button data-act="trait" data-id="${f.id}" data-v="${t.id}" aria-pressed="${on}">${h}</button>`:`<span aria-pressed="true">${h}</span>`;}).join("")}</div>
+  return `<div class="q-cap n${L.length}" role="group" aria-label="เลือกพลังแฝง">${(mine?L:[T]).map(t=>{const on=cur===t.id,h=`<b>${t.name}</b>`;return mine?`<button data-act="trait" data-id="${f.id}" data-v="${t.id}" aria-pressed="${on}">${h}</button>`:`<span aria-pressed="true">${h}</span>`;}).join("")}</div><div class="q-capb">
    ${me?`<div class="q-lvr"><b>Lv.${lv}</b><span class="q-tp" role="img" aria-label="Lv.${lv}/${TR_MAX}">${Array.from({length:TR_MAX},(_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span></div>`:""}
    <p class="skc-d">${T.desc}${extra(T)}</p>${me?`<p class="meta">${trStrength(lv,Math.round(traitK(f)*100))}</p>`:""}
-   ${up?`<button class="btn gold" data-act="trup" data-id="${f.id}" ${b?"disabled":""}>+ อัปพลังแฝง · ${TR_COST} แต้ม</button>`:""}`;}
+   ${up?`<button class="btn gold" data-act="trup" data-id="${f.id}" ${b?"disabled":""}>+ อัปพลังแฝง · ${TR_COST} แต้ม</button>`:""}</div>`;}
 /* fighters without a tree keep it as a box on the page */
 const traitHTML=(f,mine)=>{const h=skPowerHTML(f,mine);return h?`<div class="q-flat"><b>พลังแฝง</b>${h}</div>`:"";};
 const skPerk=f=>typeof REGION!=="undefined"&&REGION.perkCard?REGION.perkCard(f):"";
 function skTopHTML(f,mine,sel){const eq=equipped(f),rdy=mine&&skReady(f),nw=Object.keys(G.ramNew||{}).length,sg=SIGNATURE[f.id],own=sg&&hasSignature(f),T=(TRAITS[f.id]||[]).find(t=>t.id===traitOf(f)),me=f.camp==="player",pk=skPerk(f);
-  const x=(k,ic,l,v,c,d)=>`<button class="q-x ${c||""}" data-act="sksh" data-v="${k}" data-id="${f.id}">${ic}<span><small>${l}</small><b>${v}</b></span>${d||""}</button>`;
-  const X=[T?x("pow",`<i class="q-ic">${TRAIT_PX[T.id]||PIC("s_bolt")}</i>`,`พลังแฝง${me?` Lv.${traitLv(f)}`:""}`,T.name,"",mine&&me&&!traitBlock(f)?'<em class="q-up">+</em>':""):"",
-    sg||pk?x("sig",`<i class="q-ic">${PIC("s_fin")}</i>`,"ท่าไม้ตาย",sg?own?sg.name:`♥ ${Math.round(f.bond||0)}/60`:"ท่าประจำตัว",sg&&!own?"no":"gold"):"",
-    mine?x("ram",`<i class="q-ic">${PIC("g_mongkhon")}</i>`,"ไหว้ครู",`${ramEquip(f).length}/3 ท่า`,"",nw?'<i class="tdot2"></i>':""):""].filter(Boolean);
-  return `${mine?`<div class="q-cp"><b>พกขึ้นเวที</b><small>แตะช่องเพื่อดูหรือเปลี่ยน</small></div><div class="q-sl" role="group" aria-label="พกขึ้นเวที">${[0,1,2].map(i=>{const s=eq[i]&&skillDef(f.id,eq[i]);return s?`<button class="q-s" data-act="sksel" data-id="${f.id}" data-v="${s.id}">${skPic(s)}<b>${s.name}</b></button>`:`<button class="q-s no" data-act="skput" data-id="${f.id}"><i>+</i><span>ใส่ท่าที่ ${i+1}</span></button>`;}).join("")}</div>`:""}
+  const x=(k,l,v,c,d)=>`<button class="q-x ${c||""}" data-act="sksh" data-v="${k}" data-id="${f.id}"><small>${l}</small><b>${v}</b>${d||""}</button>`;
+  const X=[T?x("pow",`พลังแฝง${me?` Lv.${traitLv(f)}`:""}`,T.name,"",mine&&me&&!traitBlock(f)?'<em class="q-dot"></em>':""):"",
+    sg||pk?x("sig","ท่าไม้ตาย",sg?own?sg.name:`♥ ${Math.round(f.bond||0)}/60`:"ท่าประจำตัว",sg&&!own?"no":"gold"):"",
+    mine?x("ram","ไหว้ครู",`${ramEquip(f).length}/3 ท่า`,"",nw?'<i class="tdot2"></i>':""):""].filter(Boolean);
+  return `${mine?`<div class="q-cp"><b>พกขึ้นเวที</b></div><div class="q-sl" role="group" aria-label="พกขึ้นเวที">${[0,1,2].map(i=>{const s=eq[i]&&skillDef(f.id,eq[i]);return s?`<button class="q-s" data-act="sksel" data-id="${f.id}" data-v="${s.id}">${skPic(s)}<b>${s.name}</b></button>`:`<button class="q-s no" data-act="skput" data-id="${f.id}"><i>+</i><span>ใส่ท่าที่ ${i+1}</span></button>`;}).join("")}</div>`:""}
    ${sel?skBarHTML(f,mine,sel):`<div class="q-two2">${X.length?`<div class="q-xs n${X.length}">${X.join("")}</div>`:""}
     ${mine?skPointsHTML(f,rdy):""}</div>`}`;}
 /* (Man: "let me set which kind of boxer the automatic button builds, then it follows that" · "and don't forget reset") f.skAim = the school line to build, kept on the fighter; unset = the style she has now */
 const skAimOf=f=>styleLines(f)?(f.skAim!=null?f.skAim:heroLine(f)):-1;
 function skPointsHTML(f,rdy){const li=skAimOf(f),x=li<0?null:styleLines(f)[li];
   return `<div class="q-pt${rdy?" rdy":""}"><span class="q-star">${PIC("star")}<b class="num">${f.sp}</b><small>แต้ม</small></span>${x?`<button class="q-way st-${x.st}" data-act="sksh" data-v="way" data-id="${f.id}"><small>แนวมวย ▾</small><b>${FSTYLE[x.st]}</b></button>`:""}
-    ${rdy?`<button class="btn gold q-auto" data-act="skauto" data-id="${f.id}">อัปให้เลย</button>`:`<small class="q-none">${f.sp>0?"ฝึกค่าพลังเพิ่ม แล้วจะอัปท่าต่อได้":"ได้แต้มเพิ่มตอนเลเวลอัป"}</small>`}${skPointsSpent(f)?`<button class="q-rst" data-act="skresetask" data-id="${f.id}" aria-label="รีเซ็ตสกิล">${PIC("s_undo")}<small>รีเซ็ต</small></button>`:""}</div>`;}
+    ${rdy?`<button class="btn gold q-auto" data-act="skauto" data-id="${f.id}">อัปให้เลย</button>`:`<small class="q-none">${f.sp>0?"ฝึกค่าพลังเพิ่ม แล้วจะอัปท่าต่อได้":"ได้แต้มเพิ่มตอนเลเวลอัป"}</small>`}${skPointsSpent(f)?`<button class="q-rst" data-act="skresetask" data-id="${f.id}" aria-label="รีเซ็ตสกิล"><small>รีเซ็ต</small></button>`:""}</div>`;}
 function skWayHTML(f){const L=styleLines(f),li=skAimOf(f),x=L[li],s=x.cur?null:flStySim(f,li),ic=SK_LI[f.id]||SK_LI[REQ_ALIAS[f.id]]||SK_LI.kati,rdy=skReady(f);
   return `<div class="q-ways" role="radiogroup" aria-label="อยากให้เป็นมวยแบบไหน">${L.map(w=>`<button role="radio" aria-checked="${w.i===li}" data-act="skway" data-id="${f.id}" data-v="${w.i}"><i class="q-ic">${PIC(ic[w.i])}</i><span><b>${FSTYLE[w.st]}</b><small>ลงแต้มที่สาย${esc(w.name)}</small></span><em>${w.cur?"ตอนนี้":`อีก ${w.need} แต้ม`}</em></button>`).join("")}</div>
    <div class="shw"><span>ชนะทาง</span><i>${(FSTYLE_BEATS[x.st]||[]).map(flBd).join("")}</i><span>แพ้ทาง</span><i>${Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(x.st)).map(flBd).join("")}</i></div>

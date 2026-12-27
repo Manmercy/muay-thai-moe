@@ -2,7 +2,7 @@
    then: "no icons, just the word, quick and fun, never cluttered; the guard must not look like a magic barrier, keep it ordinary; the dodge splits too much, a hint is enough;
    effects should climb a scale: basics light but readable, the high ones big" =================
    Basics: one word, one tiny pixel sign of what happened, gone in under half a second. Critical and counter-critical: bigger letters, a burst of pixels, the ring holds its breath. */
-const RF={dodge:{t:"หลบ!",c:"#bfe9ff",g:3},slip:{t:"เบี่ยง!",c:"#bfe9ff",g:3},back:{t:"ถอย!",c:"#bfe9ff",g:3},guard:{t:"การ์ด!",c:"#ffffff",g:3},check:{t:"บล็อก!",c:"#ffffff",g:3},ctr:{t:"สวนกลับ!",c:"#fff07a",g:3},crit:{t:"คริติคอล!",c:"#fff07a",g:4,b:1},cctr:{t:"สวนคริ!!",c:"#ffb0ea",g:4,b:1},cut:{t:"แตก!",c:"#ff6470",g:4}};
+const RF={dodge:{t:"หลบ!",c:"#bfe3ff"},slip:{t:"เบี่ยง!",c:"#bfe3ff"},back:{t:"ถอย!",c:"#bfe3ff"},guard:{t:"การ์ด!",c:"#ffffff"},check:{t:"บล็อก!",c:"#ffffff"},ctr:{t:"สวนกลับ!",c:"#ffe36b"},crit:{t:"คริติคอล!",c:"#ffd34a",b:1},cctr:{t:"สวนคริ!!",c:"#ff9ae6",b:1},cut:{t:"แตก!",c:"#ff8a97"}};
 PIC_G.s_cut=["","..........r","..........r",".........rRr",".........rRr","........rRrrr","........rRrrr",".......rRrrrrr",".......rwrrrrr","......rRwrrrrrr","......rRrrrrrrd","......rRrrrrrrd","......rrrrrrrdd","......rrrrrrrdd",".......rrrrrdd","........dddddd"].map(r=>r);
 const rfGl=t=>typeof Intl!=="undefined"&&Intl.Segmenter?[...new Intl.Segmenter("th",{granularity:"grapheme"}).segment(t)].map(q=>q.segment):[...t];
 /* the small signs, painted on the quarter-size sheet: squares only */
@@ -15,9 +15,8 @@ function rfDraw(x,f,t,W,H){const e=t-f.t0;if(e<0)return;const k=f.k,s=f.s,h=H*.5
   if(k==="crit"||k==="cctr"){/* eight arms of squares shoot out, then break off from the middle */
     if(e>300)return;const X=s.x-f.dir*h*.06,Y=foot-h*.52,q=1-Math.pow(1-e/300,3),c=k==="cctr"?"#ff5ac8":"#ff9a1f";for(let i=0;i<8;i++){const a=i*.7854,l=i%2?.3:.46;for(let j=0;j<6;j++){const p=j/6,d=h*l*p*q*1.15+h*.04;if(p<q*1.5-.75)continue;sq(X+Math.cos(a)*d,Y+Math.sin(a)*d*.86,j<2?16:j<4?12:8,j<2?"#fff":j<4?"#ffe27a":c);}}return;}
   if(k==="cut"){if(e>620)return;const X=s.x-f.dir*h*.05,Y=foot-h*.72;if(e<110)for(let i=0;i<9;i++)sq(X+f.dir*(i-4)*9,Y+(i-4)*-7,8,i%4?"#ff4b5c":"#fff");for(let i=0;i<9;i++){const q=Math.max(0,e-60)/1000,vx=f.dir*(40+sxR(i)*150)*(i%3?1:-.5),vy=-150-sxR(i+5)*130;sq(X+vx*q*1.6,Y+vy*q+620*q*q,i%3?8:12,i%2?"#c2102e":"#ff4b5c");}}}
-/* the word, on top of everything: in with a snap, gone before the next one */
-function rfWord(x,f,t,W,H){const e=t-f.t0,D=RF[f.k];if(e<0||!D||FS.banner&&t-FS.banner.t0<1900)return;const L=D.b?640:f.k==="cut"?600:430;if(e>L)return;const u=W/960,g=Math.max(1,Math.round(D.g*u)),out=Math.max(0,e-L+80);
-  const col=D.b&&e<200&&Math.floor(e/45)%2?"#ffffff":D.c;pxT(x,D.t,Math.max(W*.14,Math.min(W*.86,f.tx)),f.ty-out*.4*u,g,HIT_CALM()?D.c:col,{z:HIT_CALM()?1:D.b?Math.min(1.35,pxPop(e)):pxPop(e),b:D.b,a:out>40?.5:1,dp:2,sh:f.k==="cut"?"#2e0410":"#1a0a2a"});}
+/* the word, in the ring's own lettering: in with a snap, gone before the next one */
+function rfWord(x,f,t,W,H){const e=t-f.t0,D=RF[f.k];if(e<0||!D||FS.banner&&t-FS.banner.t0<1900)return;const L=D.b?700:f.k==="cut"?640:500;if(e>L)return;const out=Math.max(0,e-L+120);pxT(x,D.t,Math.max(W*.14,Math.min(W*.86,f.tx)),f.ty-out*.25*W/960,W*(D.b?.056:f.k==="cut"?.048:.038),D.c,{z:HIT_CALM()?1:D.b?Math.min(1.35,pxPop(e)):pxPop(e),a:1-out/140});}
 {const _p=FS.play;FS.play=function(e,now){const raw=now==null?performance.now():now,n0=this.fx?this.fx.length:0,r=_p.apply(this,arguments),T=raw-(FS.lag||0),H=this.cv?this.cv.height:540,atk=this[e.side==="A"?"A":"B"],def=this[e.side==="A"?"B":"A"];if(!atk||!def||!this.fx||def.gnd)return r;
   const k=e.ev==="miss"?e.mk||"dodge":e.ev==="cut"?"cut":e.ev==="counter"?(e.crit?"cctr":"ctr"):e.ev==="hit"&&e.crit?"crit":null;if(!k)return r;
   /* the plain word that used to be there makes room */
