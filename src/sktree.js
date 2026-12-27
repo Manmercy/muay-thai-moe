@@ -4,7 +4,6 @@
    Everything stays put except the two trees. Every move sits in a square; one that works by itself has a teal ground. */
 /* (Man: "the icons don't have to be feet and arms — read the name: a naga that flicks its tail should be a naga") one symbol for each idea in the names, 16×16, flat, no outline and no motion lines */
 Object.assign(PIC_G,{
- v_mountain:["................",".......ww.......","......wwwW......","......wwWW......",".....wwwWWW.....","....PwwPWWpp....","....PPPPpppp....","...PPPPPppppp...","..wPPPPPppppp...",".wwWPPPPpppppp..",".PwPPPPPppppppp.","PPPPPPPPpppppppp","PPPPPPPPpppppppp","PPPPPPPPqqpppppq","qqqqqqqqqqqqqqqq","................"],
  v_gate:[".......GG.......","......GRRG......","....GGRRRRGG....","..GGRRRRRRRRGG..","GGRRRRRRRRRRRRGG",".gggggggggggggg.","..wwhhhhhhhhww..","..wwhmmhhmmhww..","..wwhmmhhmmhww..","..wwhmmhhmmhww..","..wwhmghhgmhww..","..wwhmmhhmmhww..","..wwhmmhhmmhww..","..wwhmmhhmmhww..","..WWhhhhhhhhWW..",".oooooooooooooo."],
  v_glove:["................",".....RRRRRR.....","...RRRRRRRRRr...","..RRwwRRRRRRrr..","..RwwRRRRRRRrrr.",".RRwRRRRRRRRrrr.",".RRRRRRRRRRRrrrr",".RRRRRRRrrRRrrrr",".RRRRRRrRRRrrrrr",".rRRRRrrRRRrrrr.","..rrrrrrrrrrrrd.","...rrrrrrrrrrd..","...wwwwwwwwwww..","...wWWWWWWWWWw..","...wwwwwwwwwww..","................"],
  s_fly:["",".................G","...........kkk..GGG",".........kkSStk..G",".......kkSSssstk","......kBSssssstkG",".....kBSsssSSttk..G","....kBbSsssSstk","....kBbSsssSstk","...kBbbttttSstk","..kBbbbbbbnwwwWk",".kBbbbbbbnkwwwWk","kBbbbbbbnkkwwwWk","Bbbbbbbnk.kWWWk","Bbbbbbbnk.ktstk","Bbbbbbnk...ktk","nbbbbnk.....k","knnnnk..g...g",".kkkg...g...g",".g..g...g...g"],
@@ -26,12 +25,12 @@ const SK_LI={kati:["mid.arc","two.star","cross.shield"],mali:["elbow.arc","high.
 const skPips=(r,can)=>`<span class="q-pp" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=r?"on":can&&i===r+1?"nx":""}"></i>`).join("")}</span>`;
 
 /* which tab is open on each side; the first time, one where something can be raised, else the one she has built most */
-/* which family a line belongs to: her school (0-2), the open lines (3-5), the four regions (6, only once that chapter runs: rgfin.js) */
-const skFam=li=>li<3?"a":li<6?"b":"c",skHas4=f=>typeof sk4Run==="function"&&sk4Run(G)&&skillList(f.id).some(s=>s.rg4);
-function skOpen(f,mine){const M=UI.skTwo&&UI.skTwo.id===f.id?UI.skTwo:(UI.skTwo={id:f.id}),q=UI.skLine;if(q&&q.id===f.id){const k=skFam(q.li);M[k]=q.li;M.fam=k;UI.skLine=null;}if(!M.fam)M.fam="a";
-  const L=skillList(f.id),R=(k,A)=>{if(M[k]!=null)return;const c=mine&&A.find(li=>L.some(s=>s.line===li&&skState(f,s,mine).st==="can"));if(c!=null&&c!==false){M[k]=c;return;}
+/* which family a line belongs to: her school (0-2), the open lines (3-5). The four regions' moves (rgfin.js) hang under both, only once that chapter runs */
+const skFam=li=>li<3?"a":"b",skSee=s=>!s.rg4||typeof sk4Run==="function"&&sk4Run(G);
+function skOpen(f,mine){const M=UI.skTwo&&UI.skTwo.id===f.id?UI.skTwo:(UI.skTwo={id:f.id}),q=UI.skLine;if(q&&q.id===f.id){const k=skFam(q.li);M[k]=Math.min(5,q.li);M.fam=k;UI.skLine=null;}if(!M.fam)M.fam="a";
+  const L=skillList(f.id).filter(skSee),R=(k,A)=>{if(M[k]!=null)return;const c=mine&&A.find(li=>L.some(s=>s.line===li&&skState(f,s,mine).st==="can"));if(c!=null&&c!==false){M[k]=c;return;}
     const p=A.map(li=>skLineN(f,L,li));M[k]=A[p.indexOf(Math.max(...p))];};
-  R("a",[0,1,2]);R("b",[3,4,5]);M.c=6;if(M.fam==="c"&&!skHas4(f))M.fam="a";return M;}
+  R("a",[0,1,2]);R("b",[3,4,5]);return M;}
 const skLineN=(f,L,li)=>L.reduce((n,s)=>s.line===li?n+((f.skills&&f.skills[s.id])||0):n,0);
 /* point at a move: its tab opens too. Tap it again and the bar goes away */
 function skAim(id,v,keep){const s=skillDef(id,v);if(!s)return;if(!keep&&UI.skSel===id+":"+v){UI.skSel=null;return;}UI.skSel=id+":"+v;UI.skAimT=performance.now();if(!UI.skTwo||UI.skTwo.id!==id)UI.skTwo={id};UI.skTwo[skFam(s.line)]=s.line;UI.skTwo.fam=skFam(s.line);}
@@ -49,29 +48,27 @@ const skRoot=(f,s)=>s.br==null?null:((SK_ROOTS[s.line<3?f.id:"build"]||SK_ROOTS[
 const skSchool=L=>SCHOOLS[(L.find(s=>s.school&&s.school!=="build")||{}).school]||{name:""};
 /* ---------- the two families (Man: "if it is too tight show one at a time, the whole width, and give these two tabs icons") ----------
    two big tabs, the open one runs into its three branches and the tree under them */
-function skFamHTML(f,mine,L,M){const N=(SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["สาย 1","สาย 2","สาย 3"]).concat(SK_SHARED),sc=skSchool(L),up=li=>mine&&L.some(s=>s.line===li&&skState(f,s,mine).st==="can"),A={a:[0,1,2],b:[3,4,5],c:[6]},rg=skHas4(f),FC={a:SK_AC,b:SK_BC,c:SK_RC},pl='<em class="q-plus">+</em>',
+function skFamHTML(f,mine,L,M){const N=(SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["สาย 1","สาย 2","สาย 3"]).concat(SK_SHARED),sc=skSchool(L),up=li=>mine&&L.some(s=>s.line===li&&skState(f,s,mine).st==="can"),A={a:[0,1,2],b:[3,4,5]},FC={a:SK_AC,b:SK_BC},pl='<em class="q-plus">+</em>',
   fam=(k,ic,n,t,c)=>`<button data-act="skfam" data-id="${f.id}" data-v="${k}" aria-pressed="${M.fam===k}" style="--qc:${c}"><i class="q-ic">${PIC(ic)}</i><span><b>${n}</b><small>${t}</small></span>${M.fam!==k&&A[k].some(up)?pl:""}</button>`;
-  return `<div class="q-fam" style="--qc:${FC[M.fam]}"><div class="q-f2${rg?" n3":""}" role="group" aria-label="เลือกสาย">${fam("a","v_gate","สายสำนัก",`วิชา${sc.name}`,SK_AC)}${fam("b","v_glove","สายปั้น","ทุกคนฝึกได้",SK_BC)}${rg?fam("c","v_mountain","สี่ภาค","ท่าจากสี่ภาค",SK_RC):""}</div>
-   ${M.fam==="c"?`<div class="q-rg4"></div>`:`<div class="q-tabs" role="group" aria-label="${M.fam==="b"?"สายปั้น":"สายสำนัก"}">${A[M.fam].map(i=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${M[M.fam]===i}"><b>${skShort(N[i])}</b>${M[M.fam]!==i&&up(i)?pl:""}</button>`).join("")}</div>`}</div>`;}
+  return `<div class="q-fam" style="--qc:${FC[M.fam]}"><div class="q-f2" role="group" aria-label="เลือกสาย">${fam("a","v_gate","สายสำนัก",`วิชา${sc.name}`,SK_AC)}${fam("b","v_glove","สายปั้น","ทุกคนฝึกได้",SK_BC)}</div>
+   <div class="q-tabs" role="group" aria-label="${M.fam==="b"?"สายปั้น":"สายสำนัก"}">${A[M.fam].map(i=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${M[M.fam]===i}"><b>${skShort(N[i])}</b>${M[M.fam]!==i&&up(i)?pl:""}</button>`).join("")}</div></div>`;}
 /* (Man: "red for the school, blue for the open lines") the same two colours for everybody */
-const SK_AC="#c9354a",SK_BC="#2f60bf",SK_RC="#2f7f86";
+const SK_AC="#c9354a",SK_BC="#2f60bf";
 
 /* ---------- one tree ---------- */
 const QX=[50,20,80],QRH=100,QTL=30;
-/* c l r l r c, then the two roots side by side all the way down */
-function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line===li),eq=equipped(f),T=L.filter(s=>s.br==null).sort((a,b)=>a.row-b.row),six=T.length>4,rr=li===6?2:six?4:3,lang=window.LANG||"th",rh=QRH+(lang==="en"?15:0),pos={};
-  T.forEach((s,i)=>pos[s.id]=li===6?[1+i%2,i>>1]:six?[[0,0],[1,1],[2,1],[1,2],[2,2],[0,3]][i]:[[0,0],[1,1],[2,1],[1,2]][i]);let end=rr;
-  for(const s of L)if(s.br!=null){pos[s.id]=[s.br?2:1,rr+s.nd-1];end=Math.max(end,rr+s.nd);}
-  const Y=r=>li===6?44+r*(rh+34):14+r*rh+(r>=rr?QTL:0),rk=s=>(f.skills&&f.skills[s.id])||0,by=Object.fromEntries(L.map(s=>[s.id,s]));
+/* c l r l r c, then the two roots side by side all the way down; the regions' two moves go straight on down between them, half a row lower so no name meets another */
+function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line===li&&skSee(s)),eq=equipped(f),T=L.filter(s=>s.br==null&&!s.rg4).sort((a,b)=>a.row-b.row),six=T.length>4,rr=six?4:3,lang=window.LANG||"th",rh=QRH+(lang==="en"?15:0),pos={};
+  T.forEach((s,i)=>pos[s.id]=six?[[0,0],[1,1],[2,1],[1,2],[2,2],[0,3]][i]:[[0,0],[1,1],[2,1],[1,2]][i]);let end=rr;
+  for(const s of L)if(s.br!=null){pos[s.id]=[s.br?2:1,rr+s.nd-1];end=Math.max(end,rr+s.nd);}else if(s.rg4)pos[s.id]=[0,rr+(s.nr-1)*1.12+.5];
+  const Y=r=>Math.round(14+r*rh+(r>=rr?QTL:0)),rk=s=>(f.skills&&f.skills[s.id])||0,by=Object.fromEntries(L.map(s=>[s.id,s]));
   const V=(x,y0,y1,c,e)=>`<i class="q-w ${c}" ${e} style="left:${QX[x]}%;top:${Math.min(y0,y1)}px;height:${Math.abs(y1-y0)}px"></i>`,H=(a,b,y,c,e)=>{const p=Math.min(QX[a],QX[b]),q=Math.max(QX[a],QX[b]);return `<i class="q-w h ${c}" ${e} style="left:${p}%;top:${y}px;width:${+(q-p).toFixed(2)}%"></i>`;};
   let w="";for(const s of L){const p=by[s.pre];if(!p)continue;const [x1,r1]=pos[p.id],[x2,r2]=pos[s.id],y1=Y(r1)+28,y2=Y(r2)+28,c=rk(p)?"on":"",e=`data-e="${s.id}"`,ym=Y(r2)-10-(r2===rr?QTL:0);
     w+=x1===x2?V(x1,y1,y2,c,e):r1===r2?H(x1,x2,y1-2,c,e):V(x1,y1,ym,c,e)+H(x1,x2,ym-2,c,e)+V(x2,ym,y2,c,e);}
   let n=0;const nd=L.map(s=>{const t=skState(f,s,mine),[x,r]=pos[s.id],lv=t.st==="lock"&&t.B&&t.B.find(b=>b.t==="lv"),r4=t.st==="lock"&&t.B&&t.B.find(b=>b.t==="rg"),has=t.r>0,can=t.st==="can",on=eq.includes(s.id)&&mine,pk=s===sel;
-    return `<button class="q-nd ${has?"has":can?"can":"lock"}${s.passive?" pas":""}${s.nd===5?" leg":""}${on?" eq":""}${pk?" pk":""}" style="left:${QX[x]}%;top:${Y(r)}px" data-act="sksel" data-id="${f.id}" data-v="${s.id}" aria-pressed="${pk}" aria-label="${s.name} ขั้น ${t.r}/3">
+    return `<button class="q-nd ${has?"has":can?"can":"lock"}${s.passive?" pas":""}${s.nd===5?" leg":""}${s.rg4?" rg4":""}${on?" eq":""}${pk?" pk":""}" style="left:${QX[x]}%;top:${Y(r)}px${s.rg4?`;--rc:${SK4_SCH[s.rg4].c}`:""}" data-act="sksel" data-id="${f.id}" data-v="${s.id}" aria-pressed="${pk}" aria-label="${s.name} ขั้น ${t.r}/3">
       <span class="q-o"><span class="q-cr"><span>${skPic(f.id,s,pk?"go":can?"wk":"")}</span></span>${has||can?skPips(t.r,can):lv?`<em class="q-lv">Lv.${lv.v}</em>`:""}</span><b class="q-nn">${s.name}</b>${r4?`<em class="q-r4">${sk4Tag(r4)}</em>`:""}</button>`;}).join("");
-  /* (four regions) each of the four boxes carries its line of the old rhyme; a region without a belt yet is grey */
-  if(li===6)w+=L.map(s=>{const S=SK4_SCH[s.rg4],[x,r]=pos[s.id],on=sk4Got(G,s.rg4);return `<span class="q-rh${on?" on":""}" style="left:${QX[x]}%;top:${Y(r)-30}px;--c:${S.c}">${S.v}</span>`;}).join("")+`<i class="q-rx v" style="height:${Y(2)-52}px"></i><i class="q-rx h" style="top:${Y(1)-40}px"></i>`;
-  const R=skRoot(f,{line:li,br:0}),R1=skRoot(f,{line:li,br:1}),lab=R&&R1&&L.some(s=>s.br!=null)?`<span class="q-rt a" style="top:${Y(rr)-QTL}px">${R.n}</span><span class="q-rt b" style="top:${Y(rr)-QTL}px">${R1.n}</span>`:"";
+  const R=skRoot(f,{line:li,br:0}),R1=skRoot(f,{line:li,br:1}),lab=R&&R1&&L.some(s=>s.br!=null)?`<span class="q-rt a" style="top:${Y(rr)-QTL}px">${R.n}</span><span class="q-rt b" style="top:${Y(rr)-QTL}px">${R1.n}</span>${L.some(s=>s.rg4)?`<span class="q-rt c" style="top:${Y(rr)-QTL}px">สี่ภาค</span>`:""}`:"";
   return `<div class="q-col ${k}"><div class="q-tr" style="height:${Y(end)-6}px">${w}${lab}${nd}</div></div>`;}
 
 /* ---------- the move you tapped: takes the place of the two rows above, so the tree never shrinks or jumps ---------- */
@@ -79,7 +76,7 @@ function skBarHTML(f,mine,s){const t=skState(f,s,mine),on=equipped(f).includes(s
   const why=t.st==="lock"&&t.B?t.B.map(b=>b.t==="pre"?`ต้องมี "${skillDef(f.id,b.id).name}" ก่อน`:b.t==="lv"?`ต้อง Lv.${b.v}`:b.t==="stat"?`${SK_AN[b.k]} ${fmtA(b.have)}/${fmtA(b.v)}`:b.t==="rg"?sk4Why(b):"").filter(Boolean).join(" · "):t.st==="nosp"?"แต้มหมด · ได้เพิ่มตอนเลเวลอัป":"";
   const eqb=mine&&t.r&&!s.passive;
   return `<div class="q-det${s.passive?" pas":""}" role="region" aria-label="${s.name}"><button class="q-cl" data-act="skoff" aria-label="ปิดรายละเอียด">✕</button><span class="q-big">${skPic(f.id,s,"go")}</span><div class="q-tx"><div class="q-nm"><b>${s.name}</b>${skPips(t.r,t.st==="can")}</div>
-    <small class="q-kd">${s.passive?"ติดตัว ทำงานเอง":cost?`กดใช้ตอนชก · ใช้แรง ${cost}`:"กดใช้ตอนชก · ไม่ใช้แรง"}${R?` · ${s.nd===5?"ขั้นตำนาน":R.n}`:""}</small><div class="q-fx">${skNumsHTML(s,t.r,mine&&t.r<3)}</div>${tale?`<small class="q-tale">${tale}</small>`:""}</div>
+    <small class="q-kd">${s.passive?"ติดตัว ทำงานเอง":cost?`กดใช้ตอนชก · ใช้แรง ${cost}`:"กดใช้ตอนชก · ไม่ใช้แรง"}${R?` · ${s.nd===5?"ขั้นตำนาน":R.n}`:s.rg4?` · ${SK4_SCH[s.rg4].v}`:""}</small><div class="q-fx">${skNumsHTML(s,t.r,mine&&t.r<3)}</div>${tale?`<small class="q-tale">${tale}</small>`:""}</div>
    ${mine?`<div class="q-bt">${eqb?`<button class="btn q-eqb${on?" on":""}" data-act="equip" data-id="${f.id}" data-v="${s.id}">${on?"ถอดออก":"ใส่ขึ้นเวที"}</button>`:""}${t.st==="can"?`<button class="btn gold q-go" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="อัป ${s.name} เป็นขั้น ${t.r+1}">${t.r?`อัปเป็นขั้น ${t.r+1}`:"เรียนท่านี้"}<i>${PIC("star")}1</i></button>`:t.st==="max"?'<span class="q-full">เต็มขั้นแล้ว</span>':`<span class="q-why">${why||"ยังอัปไม่ได้"}</span>`}</div>`:""}</div>`;}
 
 /* ---------- what she carries into the ring, and the points (Man, 27 Dec: "I like this part, mix it in" · "and find a place for the finisher, the wai khru and the rest") ----------
@@ -124,7 +121,7 @@ function skSheetHTML(f,mine){const k=UI.skSh;if(!k)return "";if(k==="pow"){const
   return "";}
 
 /* top = what she takes into the ring; middle = one family, its branch and its tree; bottom = the points, or the move you tapped with its button, right under the thumb */
-function skPageHTML(f,mine){const L=skillList(f.id),M=skOpen(f,mine),s=skPicked(f,M),k=M.fam,c=k==="b"?SK_BC:k==="c"?SK_RC:SK_AC;
+function skPageHTML(f,mine){const L=skillList(f.id),M=skOpen(f,mine),s=skPicked(f,M),k=M.fam,c=k==="b"?SK_BC:SK_AC;
   return `<div class="q-scrl" data-sk="skpage"><div class="q-top">${skTopHTML(f,mine,s)}</div><div class="q-side">${skFamHTML(f,mine,L,M)}<div class="q-scr${s?" dt":""}" data-sk="sktree" style="--qc:${c}">${skTreeCol(f,M[k],mine,s,k)}</div></div></div>
    <div class="q-dock">${mine?skGrp("อัปสกิลอัตโนมัติ",skPointsHTML(f,skReady(f))):""}${s?skBarHTML(f,mine,s):""}</div>
    ${skSheetHTML(f,mine)}`;}
