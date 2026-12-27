@@ -2107,7 +2107,7 @@ const REGION={
     if(!riders.length){fin(false);return;}
     let pick=null;
     playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`ไฟต์นอกตาราง คู่ที่ ${i+1}/${N} · ส่งใครขึ้นชก?`,choice:[
-      ...riders.slice(0,4).map(f=>({t:`ส่ง${f.name} (ล้า ${Math.round(f.fatigue||0)})`,fx:()=>{pick=f.id;}})),
+      ...riders.slice(0,4).map(f=>({t:`ส่ง${f.name} (ล้า ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
       {t:"ถอยก่อน ค่อยมาใหม่",then:[{n:"nar",t:"ค่ายถอยกลับขึ้นรถ เสียงหัวเราะของนักเลงไล่หลังมา"}]}]}],()=>{
       if(!pick){fin(false);return;}
       (T.sideFought=T.sideFought||[]).push(pick);const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`side_${r}_${T.abs}_${i}`);
@@ -2152,8 +2152,8 @@ const REGION={
       if(key){const X=RG_TRIPX[key];tx[key]=1;delete dfr[key];rgTouch(G,RG_CID[r]);playScene(X.steps(G,T),()=>this.night(T,P,n,done),{bg:X.bg,look:"casual"});return;}}
     if(n>nights){if(nights===0&&n===1&&!T.extra&&!T.series){const rooms=Math.ceil((P.people||roadRiders(G).length)/2),cost=rooms*ROAD_ROOM;
         playScene([{n:"nar",t:`ไฟต์ที่${D.name}จบแล้ว ทุกคนยืนรออยู่ข้างรถ`,choice:[
-          {t:"กลับค่ายเลย",then:[{n:"nar",t:"รถเลี้ยวออกจากเมือง ทุกคนหลับกันตั้งแต่ยังไม่พ้นเขตจังหวัด"}]},
-          {t:`อยู่เที่ยวต่ออีก 1 คืน (ค่าห้อง ${fmt(cost)})`,fx:G2=>{if(G2.cash<cost){T.extraNo=1;return;}G2.cash-=cost;T.extra=1;}}]}],
+          {t:"กลับค่ายเลย",pic:"ic_wheel",then:[{n:"nar",t:"รถเลี้ยวออกจากเมือง ทุกคนหลับกันตั้งแต่ยังไม่พ้นเขตจังหวัด"}]},
+          {t:`อยู่เที่ยวต่ออีก 1 คืน (ค่าห้อง ${fmt(cost)})`,pic:"ic_bed",fx:G2=>{if(G2.cash<cost){T.extraNo=1;return;}G2.cash-=cost;T.extra=1;}}]}],
           ()=>{if(T.extra)this.night(T,{...P,nights:1},1,done);else{if(T.extraNo)toast("เงินไม่พอค่าห้อง กลับค่ายกันก่อน");this.home(T,done);}},{bg:this.hotelBg[r],look:"casual"});return;}
       return this.home(T,done);}
     /* v1.91.122 (Man): a quiet moment with the camp's own girls — at most one a trip, each moment once */
@@ -2169,22 +2169,22 @@ const REGION={
       if(T.goShop){T.goShop=0;this.shop(T,()=>{T.backShop=1;this.night(T,P,n,done);},1,1);return;}
       if(T.menuBack){T.menuBack=0;T.backShop=1;this.night(T,P,n,done);return;}this.night(T,P,n+1,done);},{bg:this.hotelBg[r],look:"casual"});},
   /* v1.91.82 (Man): the hotel menu in layers — go out ▸ pick who · go out with the champion · rest at the hotel · souvenirs · (before the bout) straight to the ring */
-  hotelMenu(T,D,girls,n,pre){const r=D.r,cid=this.champId[r],C=RG[r],top=girls[0],back={t:"◂ กลับ",fx:()=>{T.menuBack=1;}};
-    const outs=[...girls.map(g=>({t:`ไปกับ${g.name}`,fx:G2=>{add(G2,g.id,"bond",2);g.morale=Math.min(100,(g.morale||0)+4);},then:[{n:g.id,f:"happy",l:"casual",t:this.girlLine(g.id,D.name)}]})),
+  hotelMenu(T,D,girls,n,pre){const r=D.r,cid=this.champId[r],C=RG[r],top=girls[0],back={t:"◂ กลับ",fx:()=>{T.menuBack=1;}},ram="ic_wai";
+    const outs=[...girls.map(g=>({t:`ไปกับ${g.name}`,fc:g.id,fl:"casual",fx:G2=>{add(G2,g.id,"bond",2);g.morale=Math.min(100,(g.morale||0)+4);},then:[{n:g.id,f:"happy",l:"casual",t:this.girlLine(g.id,D.name)}]})),
       ...(RG_OUT[T.dest]&&girls.length?[{t:`ไปกันทั้งทีม: ${RG_OUT[T.dest].t}`,fx:G2=>{for(const f of roadRiders(G2))f.morale=Math.min(100,(f.morale||0)+3);add(G2,girls[0].id,"bond",1);},then:[{n:"nar",t:RG_OUT[T.dest].l.replace(/\{g\}/g,girls[n%girls.length].name)+" · กำลังใจ +3"}]}]:[]),back];
     /* v1.91.343 (Man): ask the local kru for a wai khru posture — once a trip, only after the camp has won here */
     const ramO=!pre&&!T.ramDone&&typeof ramLocalOffer==="function"?ramLocalOffer(G,T.dest):null;
-    const ramOpt=ramO?[T.won?{t:`ไปขอเรียนท่ารำไหว้ครูกับ${ramO.kru}`,fx:()=>{T.ramDone=1;},then:ramLocalSteps(G,T.dest,ramO,girls)}
-      :{t:`ไปขอเรียนท่ารำไหว้ครูกับ${ramO.kru} (ต้องชนะไฟต์ที่นี่ก่อน)`,then:[{n:"npc",who:ramO.kru,t:"ค่ายไหนก็ไม่รู้ ยังไม่เห็นฝีมือเลย… ชนะที่เวทีเมืองนี้มาก่อน แล้วค่อยมาคุยกัน"},{n:"nar",t:"ต้องชนะไฟต์ใน"+((ROAD_DEST[T.dest]||{}).name||"จังหวัดนี้")+"ก่อน ครูถึงจะยอมสอน"}],fx:()=>{T.menuBack=1;}}]:[];
+    const ramOpt=ramO?[T.won?{t:`ไปขอเรียนท่ารำไหว้ครูกับ${ramO.kru}`,pic:ram,wd:1,fx:()=>{T.ramDone=1;},then:ramLocalSteps(G,T.dest,ramO,girls)}
+      :{t:`ไปขอเรียนท่ารำไหว้ครูกับ${ramO.kru} (ต้องชนะไฟต์ที่นี่ก่อน)`,pic:ram,wd:1,then:[{n:"npc",who:ramO.kru,t:"ค่ายไหนก็ไม่รู้ ยังไม่เห็นฝีมือเลย… ชนะที่เวทีเมืองนี้มาก่อน แล้วค่อยมาคุยกัน"},{n:"nar",t:"ต้องชนะไฟต์ใน"+((ROAD_DEST[T.dest]||{}).name||"จังหวัดนี้")+"ก่อน ครูถึงจะยอมสอน"}],fx:()=>{T.menuBack=1;}}]:[];
     return [
       ...ramOpt,
-      ...(outs.length>1?[{t:`ออกไปเที่ยว${D.name} ▸`,then:[{n:"nar",t:"ชวนใครไปเที่ยวดี?",choice:outs}]}]:[]),
-      {t:`ออกไปเที่ยวกับ${C.champ} (แชมป์${C.name})`,fx:G2=>{rgMeet(G2,cid,3);this.dateMark(G2,cid,T.dest);},
+      ...(outs.length>1?[{t:`ออกไปเที่ยว${D.name} ▸`,pic:"ic_team",then:[{n:"nar",t:"ชวนใครไปเที่ยวดี?",choice:outs}]}]:[]),
+      {t:`ออกไปเที่ยวกับ${C.champ} (แชมป์${C.name})`,pim:rgFace(G,r),fx:G2=>{rgMeet(G2,cid,3);this.dateMark(G2,cid,T.dest);},
         then:[...this.dateLines(cid,D,T.dest),...rgJealStep(G,C.champ,3)]},
-      {t:"พักผ่อนที่โรงแรม (ความล้า −10)",fx:G2=>{for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:pre?"ทุกคนนอนพักในห้องจนถึงเวลาออกไปเวที · ความล้า −10":"ทุกคนเข้านอนแต่หัวค่ำ เช้ามาร่างกายสดชื่นขึ้น · ความล้า −10"}]},
-      ...(pre?[]:[{t:"ซ้อมเบา ๆ ที่ลานจอดรถโรงแรม",fx:G2=>{for(const f of roadRiders(G2)){f.exp=(f.exp||0)+6;f.fatigue=Math.min(100,(f.fatigue||0)+2);}},then:[{n:"nar",t:"เตะเป้าใต้ไฟลานจอดรถจนยามโรงแรมมาดู · ประสบการณ์ +6"}]}]),
-      {t:`🛍 ซื้อของฝาก${D.name} (ไม่เสียเวลา)`,fx:()=>{T.goShop=1;}},
-      ...(pre?[{t:"มุ่งสู่เวทีเลย ▸",fx:()=>{T.goRing=1;}}]:[])];},
+      {t:"พักผ่อนที่โรงแรม (ความล้า −10)",pic:"ic_bed",fx:G2=>{for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:pre?"ทุกคนนอนพักในห้องจนถึงเวลาออกไปเวที · ความล้า −10":"ทุกคนเข้านอนแต่หัวค่ำ เช้ามาร่างกายสดชื่นขึ้น · ความล้า −10"}]},
+      ...(pre?[]:[{t:"ซ้อมเบา ๆ ที่ลานจอดรถโรงแรม",pic:"ic_glove",fx:G2=>{for(const f of roadRiders(G2)){f.exp=(f.exp||0)+6;f.fatigue=Math.min(100,(f.fatigue||0)+2);}},then:[{n:"nar",t:"เตะเป้าใต้ไฟลานจอดรถจนยามโรงแรมมาดู · ประสบการณ์ +6"}]}]),
+      {t:`ซื้อของฝาก${D.name} (ไม่เสียเวลา)`,pic:"ic_bag",fx:()=>{T.goShop=1;}},
+      ...(pre?[{t:"มุ่งสู่เวทีเลย ▸",pic:"ic_ring",wd:girls.length?0:1,fx:()=>{T.goRing=1;}}]:[])];},
   home(T,done){window.__rgHotelR=null;const R=G.region;R.shopSeen=R.shopSeen||{};if(!T.shopDone){T.shopDone=1;if(!R.shopSeen[T.dest]){R.shopSeen[T.dest]=1;this.shop(T,()=>this.home(T,done),1);return;}} /* v1.91.166 (Man): the roadside shop stop only the first time per province — the hotel shop stays open every trip */G.log=G.log||[];G.log.push(`กลับถึงค่ายจาก${ROAD_DEST[T.dest].name}`);save();done();},
   /* v1.89.23: the souvenir shop on the way out of town — the only place regional souvenirs are sold; keep buying until you get back on the bus */
   shopIntro:{north:"ขากลับ รถแวะร้านของฝากริมถนน ร่มกระดาษสาแขวนเรียงเป็นแถว ผ้าทอผืนงามพับวางอยู่บนโต๊ะไม้",
@@ -2193,7 +2193,7 @@ const REGION={
     south:"ก่อนออกจากเมือง รถแวะร้านของฝากริมทะเล รูปหนังตะลุงแขวนโปร่งแสงอยู่หน้าร้าน ไข่มุกวางอยู่ในตู้กระจก"},
   shop(T,next,first,hotel){const r=ROAD_DEST[T.dest].r,L=SOUV_IDS.filter(k=>GIFTS[k].souv===r&&(!GIFTS[k].pv||GIFTS[k].pv===T.dest)).sort((a,b)=>(GIFTS[b].pv?1:0)-(GIFTS[a].pv?1:0));if(!L.length){next();return;}
     G.souv=G.souv||{};const st={};
-    const choice=[...L.map(k=>({t:`ซื้อ${GIFTS[k].name} (${fmt(GIFTS[k].price)}${G.souv[k]?` · มีอยู่ ${G.souv[k]}`:""})`,
+    const choice=[...L.map(k=>({t:`${GIFTS[k].name} (${fmt(GIFTS[k].price)}${G.souv[k]?` · มีอยู่ ${G.souv[k]}`:""})`,pic:RTi["sv_"+k]?"sv_"+k:"ic_bag",
         fx:G2=>{if(G2.cash<GIFTS[k].price){st.no=1;return;}G2.cash-=GIFTS[k].price;G2.souv=G2.souv||{};G2.souv[k]=(G2.souv[k]||0)+1;st.got=k;}})),
       {t:hotel?"พอแล้ว กลับห้อง":first?"ไม่ซื้อ ขึ้นรถกลับค่าย":"พอแล้ว ขึ้นรถกลับค่าย",fx:()=>{st.end=1;}}];
     const pv=L.find(k=>GIFTS[k].pv),head=hotel&&first?[{n:"nar",t:`ร้านของฝากข้างโรงแรมยังเปิดไฟอยู่${pv?` ${GIFTS[pv].name}ของขึ้นชื่อ${ROAD_DEST[T.dest].name}วางเรียงอยู่หน้าร้าน`:""}`}]:first?[{n:"nar",t:this.shopIntro[r]},{n:"nar",t:"ของฝากแพงหน่อย แต่ได้ใจสาว ๆ มาก · ซื้อเก็บไว้แล้วค่อยให้ทีหลังได้ (ร้านแบบนี้มีแค่ตอนมาทริป)"}]:[];

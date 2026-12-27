@@ -7799,6 +7799,156 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
 
 if(typeof REGION!=="undefined"&&!REGION.__rk){REGION.__rk=1;const w0=REGION.weekly;REGION.weekly=function(G){w0.call(this,G);try{rkWeekly(G);}catch(e){console.error(e);}};}
 
+/* v1.91.567 (Man, 28 Dec: "make the journey fun, tricks on the map, mini-games on the way, as pretty as it can be"): the small pictures of the road — drawn in code on an art-pixel grid (RMK.pix outlines them),
+   so the map, the pump, the road-side games and the travel book all speak the same way. RTi[name] = [width, height, paint] */
+const RTb=(x,c,...L)=>{x.fillStyle=c;for(const q of L)x.fillRect(...q);},RTe=(x,c,a,b,r,s,t)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,r,s==null?r:s,t||0,0,7);x.fill();},RTp=(x,c,...p)=>RMK.poly(x,c,...p);
+const RTi={
+/* what each province is loved for — stamped on the map when its belt is won */
+st_chiangrai:[22,20,x=>{RTp(x,"#e9eef8",2,18,2,14,11,5,20,14,20,18);RTp(x,"#ffffff",4,14,11,2,18,14);RTb(x,"#fff",[10,0,2,5]);RTb(x,"#b9c6e2",[6,14,2,4],[14,14,2,4],[4,12,14,1]);RTb(x,"#6d7fae",[10,13,2,5]);}],
+st_nan:[22,20,x=>{RTe(x,"#c9824e",7,9,5,6);RTe(x,"#e0a56e",15,10,5,6);RTb(x,"#2b1a2e",[3,2,8,3],[12,3,7,3],[2,4,2,6],[18,5,2,7]);RTb(x,"#fff",[5,8,2,2],[13,9,2,2]);RTb(x,"#a8283c",[8,12,2,1],[13,13,2,1],[1,15,10,4]);RTb(x,"#2f8a4f",[11,16,10,3]);RTb(x,"#ff5a8a",[10,1,2,2],[9,0,1,1],[12,0,1,1]);}],
+st_lampang:[22,18,x=>{RTp(x,"#f4f1e6",2,5,20,5,16,15,6,15);RTb(x,"#d8d2c0",[7,15,8,2],[2,5,18,1]);RTb(x,"#e23b3b",[8,8,4,4],[7,7,2,2],[8,6,1,1]);RTb(x,"#1f2430",[11,7,3,3],[13,6,1,3]);RTb(x,"#f2b134",[6,8,1,1]);RTb(x,"#3f9a4a",[4,12,3,1],[14,12,3,1]);}],
+st_uttaradit:[20,20,x=>{RTe(x,"#7d9a32",10,11,8,8);for(let i=0;i<6;i++)for(let j=0;j<5;j++)RTb(x,(i+j)%2?"#a7c247":"#5d7a22",[3+i*2.6,5+j*2.8,1,1]);RTe(x,"#f6d95a",11,12,3,5.5);RTb(x,"#ffefa0",[10,8,1,7]);RTb(x,"#6b4a2a",[9,0,2,4]);}],
+st_udon:[22,18,x=>{for(const [a,b,r] of [[4,12,-.9],[18,12,.9],[7,9,-.5],[15,9,.5],[11,8,0]])RTe(x,r?"#e8558f":"#ff8fb8",a,b,3,6,r);RTe(x,"#ffd0e2",11,10,2,4);RTb(x,"#ffd34d",[10,12,2,2]);RTb(x,"#3f9a5a",[2,15,18,2]);}],
+st_khonkaen:[24,20,x=>{RTe(x,"#5aa84a",11,13,7,4);RTp(x,"#5aa84a",15,12,17,3,20,3,20,12);RTb(x,"#5aa84a",[16,2,7,4],[6,15,3,4],[13,15,3,4]);RTp(x,"#5aa84a",5,11,0,16,6,16);RTb(x,"#8fd06a",[8,10,6,1],[17,2,4,1]);RTb(x,"#1a1026",[20,3,1,1]);RTb(x,"#3b7a34",[7,8,1,2],[10,7,1,2],[13,8,1,2]);}],
+st_buriram:[22,20,x=>{RTp(x,"#9a6a4a",7,18,8,6,11,1,14,6,15,18);RTb(x,"#b9855e",[8,8,2,10],[9,5,1,3]);RTb(x,"#7a4e36",[1,13,5,5],[16,13,5,5],[2,11,3,2],[17,11,3,2],[7,9,8,1],[7,13,8,1]);RTb(x,"#3a2230",[10,14,3,4]);RTb(x,"#ffd34d",[10,0,2,1]);}],
+st_ubon:[18,20,x=>{RTb(x,"#f0b43c",[6,6,6,12]);RTb(x,"#ffd97a",[7,6,1,12]);RTb(x,"#c8842a",[6,9,6,1],[6,13,6,1],[11,6,1,12]);RTb(x,"#e23b4e",[3,16,12,2]);RTe(x,"#ff8a2a",9,3.5,1.8,2.6);RTb(x,"#fff3b0",[8.6,3,1,2]);RTb(x,"#8ad0ff",[4,11,2,2],[12,11,2,2]);}],
+st_lopburi:[20,18,x=>{RTe(x,"#8a6242",10,9,7,7);RTe(x,"#a87c56",3,9,2.4);RTe(x,"#a87c56",17,9,2.4);RTe(x,"#f0cba0",10,11,5,4.6);RTe(x,"#f0cba0",7.6,8,2.4);RTe(x,"#f0cba0",12.4,8,2.4);RTb(x,"#1a1026",[7,8,1,2],[12,8,1,2],[9,11,2,1],[7,13,6,1]);}],
+st_suphan:[16,22,x=>{RTb(x,"#e9e2d0",[6,8,4,12]);RTb(x,"#fff8e6",[6,8,1,12]);RTb(x,"#e8892a",[3,5,10,4],[5,3,6,2]);RTb(x,"#8fd3ff",[4,6,8,1]);RTb(x,"#c8283c",[7,0,2,3]);RTb(x,"#b9b09a",[4,19,8,2]);}],
+st_phetchaburi:[22,16,x=>{RTb(x,"#b9c3d0",[2,6,18,8]);RTb(x,"#e6edf4",[2,6,18,1]);RTb(x,"#e8a83a",[4,5,14,6]);RTb(x,"#ffd36a",[4,5,14,1]);RTb(x,"#8a4a1c",[6,6,2,1],[10,7,3,1],[15,6,2,1],[8,9,2,1],[13,9,2,1]);RTb(x,"#5aa84a",[9,2,1,3],[10,1,3,1]);}],
+st_chanthaburi:[20,18,x=>{RTe(x,"#6a2350",10,11,7,6.5);RTe(x,"#8f3a6e",8,9,3,3);RTb(x,"#5aa84a",[5,3,10,2],[7,2,2,1],[11,2,2,1]);RTb(x,"#3b7a34",[9,0,2,3]);RTe(x,"#fff6f0",12,12,3,3);RTb(x,"#e0c8d4",[12,10,1,5],[10,12,4,1]);}],
+st_chumphon:[20,18,x=>{RTb(x,"#f3ead8",[3,7,11,8],[14,9,3,1],[16,9,1,4],[14,12,3,1]);RTb(x,"#d8cbb0",[3,14,11,1],[1,16,15,1]);RTb(x,"#5a3420",[4,7,9,2]);RTb(x,"#cfc6e6",[6,2,1,3],[9,1,1,4],[7,1,1,1],[10,3,1,2]);RTb(x,"#c8283c",[6,11,4,1]);}],
+st_surat:[22,16,x=>{RTe(x,"#f6f2ea",7,9,5.5,5.5);RTe(x,"#f6f2ea",15.5,10,5,5);RTe(x,"#f28a1c",7,9.4,3,3);RTe(x,"#f28a1c",15.5,10.4,2.8,2.8);RTb(x,"#ffc05a",[6,8,2,1],[15,9,2,1]);}],
+st_nakhonsi:[20,22,x=>{RTe(x,"#f2efe6",10,14,6,5);RTp(x,"#f2efe6",6,11,10,4,14,11);RTb(x,"#cfc8b8",[3,18,14,2],[5,16,10,1]);RTb(x,"#f2b134",[9,0,2,7],[8,6,4,1]);RTb(x,"#fff",[7,11,1,4]);}],
+st_songkhla:[22,20,x=>{RTe(x,"#d9a23a",12,4,2.6,3);RTb(x,"#8a5a1c",[13,2,3,7]);RTp(x,"#e6b24a",9,7,14,7,14,13,9,13);RTp(x,"#c98a2a",8,12,15,12,9,17,3,15);RTp(x,"#ffd36a",4,14,0,10,1,17,5,17);RTb(x,"#7f8a96",[6,16,14,3],[9,15,9,1]);}],
+st_final:[22,20,x=>{RTb(x,"#f2b134",[5,2,12,8],[7,10,8,2],[9,12,4,3],[6,15,10,3]);RTb(x,"#ffe08a",[6,2,2,7]);RTb(x,"#c8842a",[2,3,3,1],[2,3,1,4],[3,7,2,1],[17,3,3,1],[19,3,1,4],[17,7,2,1]);RTb(x,"#e23b4e",[10,4,2,3]);}],
+naga:[24,22,x=>{RTp(x,"#1f6a4a",4,20,4,10,9,3,16,3,20,9,20,20);RTb(x,"#2f9a64",[6,9,12,8],[8,5,8,3]);RTb(x,"#ffd34d",[7,10,3,2],[14,10,3,2],[11,0,2,4],[8,2,2,2],[14,2,2,2]);RTb(x,"#e23b4e",[8,10,1,2],[15,10,1,2],[11,17,1,4]);RTb(x,"#fff",[8,15,1,2],[15,15,1,2]);RTb(x,"#0f3a28",[8,14,8,1]);}],
+/* the animals that hide on the map */
+cr_elephant:[20,14,x=>{RTe(x,"#8b93a8",10,7,6,4.4);RTe(x,"#8b93a8",16,6,3.2);RTb(x,"#8b93a8",[5,9,2,4],[8,10,2,3],[12,10,2,3],[18,7,1,5]);RTe(x,"#aab2c4",14,6,1.8,2.6);RTb(x,"#1a1026",[17,5,1,1]);RTb(x,"#fff",[17,9,2,1]);}],
+cr_catfish:[22,10,x=>{RTe(x,"#7f94ad",11,5,7.5,3);RTp(x,"#66799a",3,5,0,1,0,9);RTb(x,"#d8e2ee",[7,7,8,1]);RTb(x,"#1a1026",[16,4,1,1]);RTb(x,"#66799a",[18,6,3,1],[10,1,4,1]);}],
+cr_rooster:[16,16,x=>{RTe(x,"#2a2430",8,9,4.4,3.6);RTp(x,"#fff",2,2,5,8,6,10,1,9);RTb(x,"#e8b23a",[10,3,3,6],[6,6,5,2]);RTb(x,"#e23b3b",[10,1,3,2],[13,5,1,2]);RTb(x,"#f2b134",[13,4,2,1],[7,12,1,3],[9,12,1,3]);RTb(x,"#1a1026",[12,4,1,1]);}],
+cr_dino:[20,16,x=>{RTe(x,"#4f9e6a",9,10,5,3.4);RTb(x,"#4f9e6a",[12,3,3,6],[12,2,6,4],[6,12,2,3],[10,12,2,3]);RTp(x,"#4f9e6a",5,9,0,13,6,12);RTb(x,"#8fd6a0",[7,8,4,1]);RTb(x,"#1a1026",[16,3,1,1]);RTb(x,"#fff",[15,5,2,1]);}],
+cr_cat:[16,14,x=>{RTe(x,"#7d8aa8",7,9,4.6,3.4);RTe(x,"#7d8aa8",11,5,3.4,3);RTp(x,"#7d8aa8",8,4,8,0,10,2);RTp(x,"#7d8aa8",12,2,14,0,14,4);RTb(x,"#7d8aa8",[1,4,1,5],[2,8,2,1],[5,11,1,2],[9,11,1,2]);RTb(x,"#8fe06a",[9,5,1,1],[12,5,1,1]);RTb(x,"#a9b4cc",[6,7,4,1]);}],
+cr_buffalo:[22,14,x=>{RTe(x,"#4a4658",10,8,6.4,4);RTe(x,"#4a4658",17,7,3,2.8);RTb(x,"#4a4658",[5,11,2,2],[8,11,2,2],[12,11,2,2]);RTb(x,"#d8cfc0",[14,2,2,1],[13,3,1,2],[19,2,2,1],[20,3,1,2],[15,3,1,1],[18,3,1,1]);RTb(x,"#1a1026",[17,6,1,1]);RTb(x,"#8a8498",[18,8,2,1],[7,5,5,1]);}],
+cr_monkey:[16,16,x=>{RTe(x,"#8a6242",7,10,3.6,4);RTe(x,"#8a6242",9,5,3.6);RTe(x,"#f0cba0",10,6,2.2);RTb(x,"#8a6242",[1,4,1,7],[2,3,2,1],[2,11,3,1],[5,13,2,2],[9,13,2,2]);RTb(x,"#1a1026",[9,5,1,1],[11,5,1,1]);RTb(x,"#ffd34d",[11,10,3,2]);}],
+cr_mackerel:[18,10,x=>{RTe(x,"#8fc0d6",9,5,6,3);RTb(x,"#3a7a9a",[4,2,9,1],[5,3,1,1],[8,3,1,1],[11,3,1,1]);RTp(x,"#3a7a9a",3,5,0,1,0,9);RTb(x,"#f2f8fc",[6,6,6,1]);RTb(x,"#1a1026",[13,4,1,1]);RTb(x,"#ffd34d",[9,5,3,1]);}],
+cr_whale:[24,16,x=>{RTe(x,"#3f5f86",11,10,9,4.4);RTp(x,"#3f5f86",3,9,0,4,5,6);RTb(x,"#d6e4f0",[11,12,8,2]);RTb(x,"#1a1026",[16,8,1,1]);RTb(x,"#bfe6ff",[13,1,1,4],[11,1,2,1],[14,1,2,1]);RTb(x,"#5f82aa",[8,6,6,1]);}],
+cr_dolphin:[22,14,x=>{RTe(x,"#f29ab4",11,7,7,3.2,-.2);RTp(x,"#f29ab4",9,5,11,0,14,4);RTp(x,"#d97a98",4,9,0,6,1,12);RTb(x,"#ffd0dc",[9,9,6,1]);RTb(x,"#f29ab4",[18,5,3,1]);RTb(x,"#1a1026",[16,5,1,1]);}],
+cr_dugong:[22,12,x=>{RTe(x,"#a39a8e",11,6,7.4,3.6);RTp(x,"#8b8276",4,6,0,2,0,10);RTb(x,"#c9c1b4",[8,8,7,1]);RTe(x,"#a39a8e",17,7,2.6);RTb(x,"#8b8276",[11,9,3,2]);RTb(x,"#1a1026",[17,5,1,1]);}],
+cr_hornbill:[20,16,x=>{RTe(x,"#26222e",8,9,5,3.4);RTb(x,"#26222e",[1,9,4,2]);RTb(x,"#fff",[1,11,4,1],[6,10,3,2]);RTe(x,"#26222e",12,5,2.6);RTb(x,"#f2b134",[13,4,6,2],[12,1,4,2]);RTb(x,"#e8762a",[17,5,2,1]);RTb(x,"#fff",[11,4,1,1]);RTb(x,"#6a5a4a",[7,12,1,2],[9,12,1,2]);}],
+/* things on the road */
+it_coin:[14,14,x=>{RTe(x,"#c8842a",7,7,5.6);RTe(x,"#ffd34d",6.6,6.6,4.8);RTb(x,"#c8842a",[6,4,2,6]);RTb(x,"#fff3b0",[4,4,1,3]);}],
+it_straw:[14,14,x=>{RTp(x,"#e23b3b",2,5,12,5,7,13);RTe(x,"#e23b3b",5,5,3);RTe(x,"#e23b3b",9,5,3);RTb(x,"#ffd9a0",[5,6,1,1],[8,6,1,1],[6,9,1,1],[10,6,1,1]);RTb(x,"#4fa84a",[4,1,6,2],[6,0,2,1]);}],
+it_orange:[14,14,x=>{RTe(x,"#f28a1c",7,8,5.4);RTb(x,"#ffbe5a",[4,5,2,2]);RTb(x,"#4fa84a",[7,1,4,2]);RTb(x,"#6b4a2a",[6,2,1,2]);}],
+it_chick:[16,14,x=>{RTb(x,"#d9b878",[1,6,14,1]);RTe(x,"#b8622a",8,6,5,4);RTb(x,"#e0893c",[5,3,5,1],[4,5,1,2]);RTb(x,"#8a3f18",[6,8,5,1],[10,4,1,3]);}],
+it_rice:[14,16,x=>{RTb(x,"#c89a58",[2,5,10,9]);for(let i=0;i<5;i++)for(let j=0;j<4;j++)if((i+j)%2)RTb(x,"#9a6f38",[2+i*2,6+j*2,2,2]);RTb(x,"#e6c288",[1,3,12,2]);RTb(x,"#e23b4e",[5,0,4,1],[4,1,1,2],[9,1,1,2]);}],
+it_banana:[16,14,x=>{RTp(x,"#ffd94d",2,3,5,3,8,8,14,8,13,11,7,12,3,8);RTb(x,"#e0a82a",[7,10,6,1]);RTb(x,"#6b4a2a",[2,1,2,2],[13,8,1,2]);}],
+it_palm:[14,12,x=>{RTb(x,"#4fa84a",[1,6,12,5]);RTb(x,"#7cc86a",[1,6,12,1]);RTe(x,"#ffd34d",7,5,4.6,3);RTb(x,"#fff",[5,3,1,1],[8,3,1,1],[6,5,1,1],[9,5,1,1]);}],
+it_coco:[14,14,x=>{RTe(x,"#5aa84a",7,8,5.6);RTe(x,"#7cc86a",5,6,2);RTb(x,"#fff",[4,3,6,2]);RTb(x,"#ff8a94",[8,0,1,4],[9,0,2,1]);}],
+it_mango:[14,14,x=>{RTe(x,"#6a2350",7,8.4,5.2);RTe(x,"#8f3a6e",5,7,2);RTb(x,"#5aa84a",[4,2,6,2],[6,1,2,1]);}],
+hz_rock:[20,14,x=>{RTp(x,"#6f6a7c",1,13,4,5,10,2,16,5,19,13);RTp(x,"#918ca0",5,6,10,3,12,7,7,9);RTb(x,"#55506a",[4,11,12,1]);}],
+hz_cone:[14,16,x=>{RTp(x,"#e8622a",4,13,7,1,10,13);RTb(x,"#fff",[5,8,4,2],[6,5,2,1]);RTb(x,"#b8401c",[2,13,10,2]);}],
+hz_puddle:[24,10,x=>{RTe(x,"#3f7ab8",12,5.5,10,3.6);RTe(x,"#6fb0e0",11,5,7,2);RTb(x,"#d6f0ff",[7,4,3,1],[14,5,2,1]);}],
+hz_hole:[22,10,x=>{RTe(x,"#2a2630",11,5.5,9,3.4);RTe(x,"#141018",11,6,6.4,2.2);RTb(x,"#6a6470",[4,3,3,1],[14,2,4,1]);}],
+/* food on the way, sixteen plates */
+...(()=>{const O={},bowl=(k,soup,top,dot,rim)=>O["fd_"+k]=[22,16,x=>{RTe(x,rim||"#f4f1e6",11,7,9,4);RTe(x,soup,11,7,7.4,3);RTp(x,rim||"#f4f1e6",2,8,20,8,16,15,6,15);RTb(x,"#d8d2c0",[7,14,8,1]);RTb(x,"#3c6fd0",[4,10,14,1]);RTb(x,top,[6,5,4,2],[12,6,4,2],[9,7,3,1]);RTb(x,dot,[8,4,2,1],[13,4,2,1],[11,5,1,1]);}],
+ plate=(k,m,top,dot)=>O["fd_"+k]=[24,14,x=>{RTe(x,"#e6edf4",12,9.5,10.4,3.6);RTe(x,"#fff",12,9,8.4,2.6);RTe(x,m,12,7,6.4,3.8);RTb(x,top,[8,4,4,2],[13,5,3,2]);RTb(x,dot,[10,3,2,1],[15,7,2,1],[7,7,2,1]);}];
+ bowl("khaosoi","#e8892a","#ffd97a","#c8283c");bowl("ngiao","#b8301c","#f6f2ea","#4fa84a");bowl("boat","#5a3420","#f3e2c0","#4fa84a");bowl("khaochae","#dff3fb","#ffffff","#f29ab4","#8fb8e0");
+ plate("saiua","#b8522a","#e07a3a","#4fa84a");plate("nong","#6fa84a","#8a4a2a","#f3ead8");plate("somtam","#e8d8a0","#e23b3b","#4fa84a");plate("larb","#a8683c","#7cc86a","#e23b3b");plate("padthai","#e8a04a","#f29a6a","#7cc86a");plate("khaoyam","#7fa8e8","#ffd34d","#4fa84a");plate("friedch","#c87a2a","#f0b24a","#8a4a1c");
+ O.fd_gaiyang=[24,14,x=>{for(const y of [3,8]){RTb(x,"#d9b878",[1,y+1,22,1]);RTe(x,"#b8622a",12,y+1.5,7,2.4);RTb(x,"#e8953c",[7,y,8,1]);}}];O.fd_sticky=[18,18,x=>RTi.it_rice[2](x)];O.fd_mokaeng=[22,16,x=>RTi.st_phetchaburi[2](x)];
+ O.fd_roti=[22,14,x=>{RTe(x,"#e0a24a",11,7.5,9,5);RTe(x,"#ffd58a",10,6.5,7,3.6);RTb(x,"#b8742a",[6,5,2,1],[12,8,3,1],[9,6,2,1]);RTb(x,"#fff8e0",[5,8,10,1],[7,9,6,1]);}];O.fd_chachak=[14,18,x=>{RTb(x,"#e6edf4",[3,4,8,12]);RTb(x,"#e8a05a",[4,6,6,9]);RTb(x,"#fff3dc",[4,4,6,2]);RTb(x,"#fff",[4,7,1,6]);}];return O;})(),
+/* souvenirs on the shelf */
+sv_n_umbrella:[20,20,x=>{RTp(x,"#e23b4e",1,10,10,2,19,10);RTp(x,"#ff8a94",6,8,10,3,12,9);RTb(x,"#ffd34d",[4,8,2,1],[14,8,2,1],[9,6,2,1]);RTb(x,"#8a5a34",[9,9,2,9]);RTb(x,"#6a3f20",[8,17,4,1]);}],
+sv_n_jok:[18,18,x=>{RTb(x,"#7a1a3a",[2,2,14,14]);RTb(x,"#e23b4e",[2,9,14,5]);for(let i=0;i<4;i++)RTb(x,"#ffd34d",[3+i*3.5,10,2,1],[4+i*3.5,12,1,1]);RTb(x,"#a8405e",[2,2,14,2]);}],
+sv_i_pillow:[22,18,x=>{RTp(x,"#3f6fb0",2,16,11,2,20,16);RTp(x,"#e23b4e",6,16,11,6,16,16);RTb(x,"#ffd34d",[10,9,2,1],[9,12,4,1]);RTb(x,"#2a4a80",[2,15,18,1]);}],
+sv_i_praewa:[18,18,x=>{RTb(x,"#a8283c",[2,3,14,12]);for(let i=0;i<3;i++)for(let j=0;j<3;j++)RTb(x,(i+j)%2?"#ffd34d":"#7cc86a",[4+i*4,5+j*3,2,2]);RTb(x,"#d9546a",[2,3,14,1]);}],
+sv_c_khon:[18,20,x=>{RTe(x,"#3f9a5a",9,12,6,6);RTp(x,"#f2b134",5,7,9,0,13,7);RTb(x,"#f2b134",[4,6,10,2]);RTb(x,"#fff",[6,10,2,2],[10,10,2,2],[7,15,4,2]);RTb(x,"#e23b4e",[7,14,4,1]);RTb(x,"#1a1026",[7,11,1,1],[11,11,1,1]);}],
+sv_c_bencharong:[18,16,x=>{RTb(x,"#1f6a8a",[4,5,10,9]);RTb(x,"#ffd34d",[4,5,10,1],[4,13,10,1],[7,8,4,3]);RTb(x,"#e23b4e",[8,9,2,1]);RTb(x,"#ffd34d",[7,2,4,2],[8,1,2,1]);}],
+sv_s_talung:[18,20,x=>{RTe(x,"#3a2018",9,5,3.4);RTb(x,"#3a2018",[6,8,6,8],[2,9,4,2],[12,7,4,2],[6,15,2,4],[10,15,2,4]);RTb(x,"#ffb04a",[8,4,1,1],[8,10,2,1],[8,12,2,1]);RTb(x,"#8a5a34",[15,3,1,14]);}],
+sv_s_pearl:[20,16,x=>{for(const [a,b] of [[3,4],[4,8],[7,11],[10,12],[13,11],[16,8],[17,4]])RTe(x,"#f6f2fa",a,b,1.9);for(const [a,b] of [[3,3],[7,10],[13,10],[17,3]])RTb(x,"#fff",[a,b,1,1]);RTb(x,"#cfc0e0",[10,13,1,1],[4,9,1,1]);}],
+sv_p_chiangrai:[16,18,x=>{RTb(x,"#2f6a3a",[3,3,10,13]);RTb(x,"#4f9a5a",[3,3,10,2]);RTb(x,"#f6ecd4",[5,8,6,5]);RTb(x,"#4fa84a",[7,9,2,3]);RTb(x,"#1f4a28",[3,15,10,1]);}],
+sv_p_nan:[18,18,x=>{RTb(x,"#3a5aa8",[2,3,14,12]);for(let j=0;j<3;j++)for(let i=0;i<4;i++)RTb(x,j%2?"#fff":"#ffd34d",[3+i*3.4,5+j*3+(i%2),2,1]);}],
+sv_p_uttaradit:[18,16,x=>{for(const [a,b] of [[5,8],[9,5],[13,8],[7,12],[11,12]])RTe(x,"#e6c97a",a,b,2.6);RTb(x,"#8a5a34",[8,1,2,3]);RTb(x,"#fff3c8",[4,7,1,1],[12,7,1,1]);}],
+sv_p_udon:[18,18,x=>{RTb(x,"#5a2a7a",[2,3,14,12]);for(let i=0;i<5;i++)RTb(x,"#e8a0ff",[3+i*2.6,6+(i%2)*2,2,1],[3+i*2.6,11-(i%2)*2,2,1]);}],
+sv_p_khonkaen:[20,14,x=>{for(const [a,b] of [[4,7],[8,6],[12,7],[16,6]])RTe(x,"#c8603a",a,b,2.6,3);RTb(x,"#8a3a1c",[6,6,1,2],[10,6,1,2],[14,6,1,2]);RTb(x,"#ffb08a",[3,5,1,1],[11,5,1,1]);}],
+sv_p_buriram:[18,18,x=>{RTb(x,"#8a4a2a",[2,3,14,12]);RTb(x,"#d98a4a",[2,6,14,1],[2,10,14,1]);RTb(x,"#5a2a18",[2,13,14,2]);}],
+sv_p_ubon:[18,20,x=>RTi.st_ubon[2](x)],sv_p_lopburi:[20,18,x=>RTi.st_lopburi[2](x)],sv_p_lampang:[22,18,x=>RTi.st_lampang[2](x)],sv_p_phetchaburi:[22,16,x=>RTi.st_phetchaburi[2](x)],sv_p_surat:[22,16,x=>RTi.st_surat[2](x)],sv_p_chumphon:[16,14,x=>RTi.it_banana[2](x)],
+sv_p_suphan:[18,16,x=>{RTb(x,"#ffd97a",[3,4,12,8]);RTb(x,"#fff0b8",[3,4,12,2]);RTb(x,"#e23b4e",[6,3,1,1],[10,3,1,1],[8,5,1,1]);RTb(x,"#e6edf4",[2,12,14,2]);}],
+sv_p_chanthaburi:[16,14,x=>{RTp(x,"#e23b6a",3,5,6,2,11,2,14,5,8,12);RTp(x,"#ff8ab0",6,5,8,3,10,5,8,9);RTb(x,"#fff",[5,3,1,1]);}],
+sv_p_nakhonsi:[18,14,x=>{RTe(x,"#c9d2de",9,8,7,4);RTe(x,"#2a2a3a",9,7,5.4,2.6);RTb(x,"#e6edf4",[6,6,2,1],[10,7,2,1],[8,8,1,1]);}],
+sv_p_songkhla:[18,16,x=>{RTe(x,"#f6dcae",6,6,4,3);RTe(x,"#f6dcae",12,8,4,3);RTe(x,"#f6dcae",7,11,4,3);RTb(x,"#e0b878",[5,6,2,1],[11,8,2,1],[6,11,2,1]);}],
+ic_pump:[16,18,x=>{RTb(x,"#e23b4e",[2,2,9,14]);RTb(x,"#ff7a84",[2,2,2,14]);RTb(x,"#1a2a24",[4,4,5,4]);RTb(x,"#7dff9a",[5,5,3,1],[5,6,2,1]);RTb(x,"#8a8498",[1,15,11,2]);RTb(x,"#2a2436",[12,5,1,8],[13,4,1,2],[11,12,2,1]);RTb(x,"#f2c14e",[13,2,2,2]);}],
+ic_book:[18,16,x=>{RTb(x,"#a8283c",[1,2,16,13]);RTb(x,"#f6ecd4",[2,3,6,10],[10,3,6,10]);RTb(x,"#d8c8a4",[3,5,4,1],[3,7,4,1],[3,9,3,1],[11,5,4,1],[11,7,3,1]);RTb(x,"#7a1a2a",[8,2,2,13]);RTb(x,"#ffd34d",[12,0,2,6]);}],
+ic_cam:[18,14,x=>{RTb(x,"#2f2a44",[1,3,16,10],[5,1,5,2]);RTb(x,"#5a527a",[1,3,16,2]);RTe(x,"#c9d6ea",9,8,3.8);RTe(x,"#3a6fb0",9,8,2.6);RTb(x,"#fff",[8,6,1,1]);RTb(x,"#ffd34d",[14,5,2,1]);}],
+ic_wheel:[20,20,x=>{RTe(x,"#8a7ad0",10,10,8.4);RTe(x,"#c9bfff",9,8,6.6);x.globalCompositeOperation="destination-out";RTe(x,"#000",10,10,5.8);x.globalCompositeOperation="source-over";RTb(x,"#8a7ad0",[3,9,14,3],[9,10,2,7]);RTe(x,"#e23b4e",10,10.5,2.6);RTb(x,"#ff97a1",[9,9,1,1]);}],
+cloud:[34,16,x=>{RTe(x,"#fff",10,10,7,4);RTe(x,"#fff",17,7,7,5);RTe(x,"#fff",24,10,7,4);RTb(x,"#fff",[6,9,22,5]);RTb(x,"#d6e2f4",[6,13,22,1],[12,11,4,1],[21,11,5,1]);},0],
+cloudw:[34,28,x=>{RTe(x,"#b6c0d2",10,10,7,4);RTe(x,"#b6c0d2",17,7,7,5);RTe(x,"#b6c0d2",24,10,7,4);RTb(x,"#b6c0d2",[6,9,22,5]);RTb(x,"#8e9ab2",[6,13,22,1],[12,11,4,1]);for(let i=0;i<6;i++)RTb(x,"#bfe0ff",[7+i*4,17+(i%3)*3,1,3]);},0],
+ic_food:[18,16,x=>RTi.fd_khaosoi[2](x)],
+ic_walk:[16,18,x=>{RTb(x,"#ffd9b5",[6,1,5,5]);RTb(x,"#4a2a20",[5,0,6,2],[5,2,1,3]);RTb(x,"#e23b4e",[5,6,6,6]);RTb(x,"#ffd9b5",[3,7,2,4],[11,7,2,3]);RTb(x,"#2f3a6a",[5,12,2,4],[9,12,2,3],[10,14,2,2]);RTb(x,"#fff",[4,16,3,1],[11,15,2,1]);}],
+ic_bed:[20,14,x=>{RTb(x,"#8a5a34",[1,2,2,11],[17,6,2,7]);RTb(x,"#e6edf4",[3,6,5,3]);RTb(x,"#4a7de0",[8,6,9,4]);RTb(x,"#8fc0ff",[8,6,9,1]);RTb(x,"#8a5a34",[3,10,14,2]);RTb(x,"#cfc6e6",[10,1,3,1],[11,2,1,1],[10,3,3,1]);}],
+ic_bag:[16,16,x=>{RTb(x,"#e8558f",[2,5,12,10]);RTb(x,"#ff9ac0",[2,5,12,2]);RTb(x,"#7a2450",[5,2,1,3],[10,2,1,3],[6,1,4,1]);RTb(x,"#ffd34d",[7,9,2,3]);}],
+ic_ring:[20,16,x=>{RTb(x,"#8a7ad0",[1,11,18,3]);RTb(x,"#e23b4e",[1,3,2,9]);RTb(x,"#4a7de0",[17,3,2,9]);RTb(x,"#fff",[3,4,14,1],[3,7,14,1]);RTb(x,"#e23b4e",[3,9,14,1]);RTb(x,"#cabfff",[3,11,14,1]);}],
+ic_heart:[14,12,x=>{RTb(x,"#ff5a8a",[2,1,4,2],[8,1,4,2],[1,2,12,4],[2,6,10,2],[4,8,6,1],[5,9,4,1],[6,10,2,1]);RTb(x,"#ffc2dc",[3,2,2,2]);}],
+ic_glove:[16,16,x=>{RTb(x,"#e23b4e",[3,2,9,8],[2,4,11,5],[12,5,2,4]);RTb(x,"#ff8a94",[4,3,4,1],[3,4,1,3]);RTb(x,"#fff",[4,10,8,2]);RTb(x,"#a8283c",[4,12,8,2]);}],
+ic_team:[20,16,x=>{for(const [a,c] of [[4,"#e23b4e"],[10,"#4a7de0"],[16,"#3f9a5a"]]){RTb(x,"#ffd9b5",[a-2,3,4,4]);RTb(x,"#4a2a20",[a-2,2,4,2]);RTb(x,c,[a-3,7,6,6]);}}],
+ic_wai:[16,18,x=>{RTb(x,"#ffd9b5",[6,1,5,5]);RTb(x,"#2a1a20",[5,0,6,2]);RTb(x,"#f2b134",[5,2,7,1]);RTb(x,"#e23b4e",[4,7,9,6]);RTb(x,"#ffd9b5",[7,6,3,4]);RTb(x,"#c8283c",[3,13,11,3]);}],
+ic_leaf:[14,14,x=>{RTb(x,"#8a8498",[1,6,9,2],[3,4,1,6],[2,5,1,4],[4,3,1,8]);}]};
+const RTsrc={},rtI=k=>{const q=RTi[k];return q?RMK.pix("rt_"+k,q[0],q[1],q[2],q[3]===0?false:undefined):null;},rtSrc=k=>RTsrc[k]||(RTsrc[k]=(c=>c?c.toDataURL():"")(rtI(k)));
+/* s = how many screen pixels one art pixel takes */
+const rtImg=(k,s,c)=>{const q=RTi[k];return q?`<img class="rti ${c||""}" src="${rtSrc(k)}" alt="" width="${q[0]*(s||2)}" height="${q[1]*(s||2)}">`:"";};
+
+/* v1.91.567 (Man, 28 Dec: "while the car drives they talk, at random, hardly ever the same"): what is said in the car. One entry = one short exchange; it plays only when everybody in it is on board,
+   r = only on the way to that region, tm = time of day, wet = rain, lo = long roads, car = no camp car. The trip remembers what was said (R.rdSaid) and starts again only when the list has run out. */
+const RT_TALK=[
+{i:"song",L:[["mali","ใครมีเพลงขอไหมคะ~ มะลิคุมวิทยุเอง"],["fah","เพลงร็อก! ดังๆ!"],["mali","งั้นมะลิเปิดเพลงช้านะคะ~"]]},
+{i:"nap",L:[["kati","ริน หลับแล้วเหรอ"],["rin","ไม่ได้หลับค่ะ กำลังประมวลผลแบบปิดตา"],["kati","แต่น้ำลายไหลนะ"],["rin","…ข้อมูลรั่วค่ะ"]]},
+{i:"bet",L:[["fah","พนันกันไหม ใครเห็นวัวก่อนชนะ"],["ploy","ข้างขวา สามตัว"],["fah","ยังไม่ได้เริ่มเลย!"]]},
+{i:"window",L:[["mali","ลมเย็นดีจัง~ มะลิขอยื่นมือออกไปนะคะ"],["coach","เอามือเข้ามา! มือนักมวยแพงนะ"]]},
+{i:"snack",L:[["kati","ถุงนี้ใครกินไปครึ่งนึง"],["ploy","ลมพัด"],["kati","พลอย มีเศษติดปากอยู่นะ"],["ploy","…ลมแรง"]]},
+{i:"map",L:[["kati","หนูดูแผนที่ให้ค่ะ! ตรงไปอีกหน่อยแล้วเลี้ยว"],["rin","ถือกลับหัวอยู่ค่ะ"]]},
+{i:"dream",L:[["fah","เมื่อคืนฟ้าฝันว่าชกกับยักษ์"],["mali","ชนะไหมคะ~"],["fah","ยักษ์ขอลายเซ็น!"]]},
+{i:"quiet",L:[["ploy","ชอบเวลาอยู่บนรถนะ"],["ploy","ไม่มีใครถามว่าซ้อมหรือยัง"],["coach","ซ้อมหรือยัง"]]},
+{i:"shoe",L:[["mali","ใครถอดรองเท้าคะ…"],["coach","ไม่ใช่ครู"],["mali","มะลิยังไม่ได้บอกเลยค่ะว่าใคร~"]]},
+{i:"count",L:[["rin","ผ่านร้านกาแฟมาสิบเอ็ดร้านแล้วค่ะ"],["kati","นับทำไมเหรอ"],["rin","รอผู้จัดการเข้าใจความหมายค่ะ"]]},
+{i:"nick",L:[["fah","ตั้งฉายาให้รถคันนี้ดีกว่า ชื่อ พยัคฆ์สายฟ้า"],["mali","มะลิเรียกมันว่าน้องถั่วเขียวมาตลอดเลยค่ะ~"],["fah","…พยัคฆ์ถั่วเขียว"]]},
+{i:"phone",L:[["kati","แบตหนูเหลือสองเปอร์เซ็นต์"],["fah","ถ่ายรูปท้องฟ้าไปกี่รูป"],["kati","แค่ร้อยเดียวเอง"]]},
+{i:"fear",L:[["mali","ก่อนขึ้นชก ทุกคนกลัวไหมคะ"],["ploy","กลัวทุกครั้ง"],["mali","พลอยเนี่ยนะคะ!"],["ploy","แค่เดินขึ้นไปทั้งที่กลัว"]]},
+{i:"tattoo",L:[["kati","ฟ้า สักอันนี้เจ็บไหม"],["fah","ไม่เจ็บสักนิด!"],["fah","…ร้องไปสองรอบ"]]},
+{i:"cook",L:[["fah","ถ้าไม่ได้ชกมวย ทุกคนจะทำอะไร"],["rin","นักสืบค่ะ"],["mali","ร้านดอกไม้ค่ะ~"],["fah","ฟ้าจะเป็นลูกค้าประจำทั้งสองร้านเอง"]]},
+{i:"sleepy",L:[["rin","ผู้จัดการกะพริบตาช้าลงสี่สิบเปอร์เซ็นต์ค่ะ"],["mali","มะลิเล่าเรื่องตลกให้ฟังนะคะ~"],["mali","…ลืมตอนจบไปแล้วค่ะ"]]},
+{i:"hum",L:[["coach","เงียบๆ หน่อย ครูจะงีบ"],["kati","ครูกรนดังกว่าเครื่องยนต์อีกค่ะ"]]},
+{i:"rank",L:[["fah","จัดอันดับคนกินเก่งสุดในค่าย"],["kati","ฟ้าที่หนึ่ง"],["ploy","ฟ้าที่หนึ่ง"],["fah","ทำไมไม่มีใครเถียงเลย!"]]},
+{i:"glove",L:[["mali","พลอยคะ ถุงมือพลอยหอมจัง"],["ploy","ใส่ใบเตยไว้ข้างใน"],["mali","น่ารักอะ~"],["ploy","…ห้ามบอกใคร"]]},
+{i:"plan",L:[["rin","คู่ชกวันนี้ถนัดขวา การ์ดตกหลังเตะค่ะ"],["fah","ก็แค่ต่อยหน้าให้โดน"],["rin","…สรุปได้กระชับดีค่ะ"]]},
+{i:"truck",L:[["kati","ท้ายสิบล้อคันหน้าเขียนว่า เบรกแล้วแต่หัวใจไม่หยุด"],["mali","โรแมนติกจัง~"],["rin","แปลว่าเบรกไม่ดีค่ะ เว้นระยะไว้"]]},
+{i:"letter",L:[["ploy","เมื่อเช้ามีเด็กมาขอลายเซ็นหน้าค่าย"],["kati","ดีใจไหม"],["ploy","เซ็นผิดชื่อตัวเอง"]]},
+{i:"weight",L:[["coach","พรุ่งนี้ชั่งน้ำหนัก ใครซ่อนขนมไว้ส่งมา"],["fah","ไม่มี!"],["kati","ไม่มีค่ะ"],["coach","แล้วเสียงถุงกรอบแกรบเมื่อกี้คืออะไร"]]},
+{i:"n_curve",r:"north",L:[["mali","โค้งอีกแล้วเหรอคะ… มะลิขอหลับตานะ"],["fah","โค้งนี้สนุก! เอาอีก!"],["rin","มีอีกสี่สิบสองโค้งค่ะ"]]},
+{i:"n_fog",r:"north",L:[["kati","หมอกหนาจังค่ะ เหมือนขับอยู่ในก้อนเมฆเลย"],["ploy","อ้าปากสิ ชิมดู"],["kati","…จืด"]]},
+{i:"n_khao",r:"north",L:[["fah","กลิ่นข้าวซอยมาแล้ว!"],["rin","ร้านที่ใกล้ที่สุดอยู่อีกเก้ากิโลค่ะ"],["fah","จมูกฟ้าแม่นกว่าแผนที่!"]]},
+{i:"n_cold",r:"north",L:[["ploy","หนาวไหม"],["mali","นิดหน่อยค่ะ"],["ploy","เอาผ้าพันคอไป …ไม่ต้องคืน"]]},
+{i:"i_field",r:"isan",L:[["kati","ฟ้ากว้างจัง เห็นเมฆทั้งก้อนเลยค่ะ"],["mali","ก้อนนั้นเหมือนนวมเลยค่ะ~"],["fah","เหมือนไก่ย่างต่างหาก"]]},
+{i:"i_som",r:"isan",L:[["fah","คืนนี้ฟ้าจะกินส้มตำเผ็ดสิบเม็ด"],["coach","พรุ่งนี้ชก วันนี้เอาแค่สองเม็ด"],["fah","…สี่"],["coach","สองครึ่ง"]]},
+{i:"i_buff",r:"isan",L:[["rin","ควายข้างทางมองเราอยู่ค่ะ"],["kati","มันแข็งแรงจัง อยากชวนมาค่าย"],["rin","รุ่นน้ำหนักเกินไปเก้าร้อยกิโลค่ะ"]]},
+{i:"i_mor",r:"isan",L:[["mali","ได้ยินเสียงแคนไหมคะ~"],["kati","ขยับตามอัตโนมัติเลย"],["ploy","อย่าเซิ้งในรถ รถโยก"]]},
+{i:"c_mon",r:"central",L:[["kati","ลิงตัวนั้นหยิบแว่นใครไป!"],["rin","ของฉันค่ะ"],["rin","…เข้ากับมันดีนะคะ"]]},
+{i:"c_boat",r:"central",L:[["mali","ก๋วยเตี๋ยวเรือชามเล็กนิดเดียว กินได้กี่ชามคะ"],["ploy","สิบสอง"],["fah","ฟ้าสิบสาม!"],["ploy","สิบสี่"]]},
+{i:"c_rice",r:"central",L:[["rin","นาข้าวแถวนี้เรียงตรงมาก สบายใจค่ะ"],["fah","มีหุ่นไล่กาใส่นวมด้วย"],["rin","การ์ดเขาแน่นกว่าฟ้าค่ะ"]]},
+{i:"s_sea",r:"south",L:[["mali","ทะเลค่ะ! มะลิเห็นทะเลก่อน!"],["ploy","นั่นหลังคาสังกะสี"],["mali","…สวยเหมือนทะเลเลยค่ะ"]]},
+{i:"s_roti",r:"south",L:[["fah","ใต้ต้องโรตี! แผ่นเท่าหน้า!"],["kati","แล้วก็ชาชักยืดๆ ค่ะ"],["coach","คนเทชาแขนแข็งแรงดี น่าให้มาล่อเป้า"]]},
+{i:"s_rain",r:"south",L:[["rin","ฝนตกสามนาที หยุดหนึ่งนาที แล้วตกอีกค่ะ"],["kati","เหมือนซ้อมยกเลยค่ะ"],["fah","ใครเป็นคนกดระฆังอยู่ข้างบน"]]},
+{i:"s_boat",r:"south",L:[["ploy","เรือประมงเปิดไฟเขียวเต็มทะเลเลย"],["mali","เขาล่อหมึกกันค่ะ~"],["ploy","…แล้วทำไมเราเดินตามไฟสีแดงกันทุกคน"]]},
+{i:"w_rain",wet:1,L:[["mali","ฝนตกแล้ว~ มะลิชอบเสียงบนหลังคาจัง"],["ploy","ขับช้าๆ ก็ได้นะ ไม่รีบ"]]},
+{i:"w_leak",wet:1,L:[["fah","น้ำหยดใส่หัวฟ้า!"],["rin","ย้ายไปทางซ้ายสิบสองเซนติเมตรค่ะ"],["fah","…หายจริงด้วย"]]},
+{i:"d_dusk",tm:"dusk",L:[["kati","ฟ้าเป็นสีส้มแล้ว ทุกคนดูสิคะ"],["fah","เรียกฟ้าเหรอ"],["kati","ฟ้าบนฟ้าค่ะ!"]]},
+{i:"d_star",tm:"night",L:[["mali","ดาวเยอะจังเลยค่ะ นับไม่หมด"],["rin","สองร้อยสิบเจ็ดดวงค่ะ เฉพาะหน้าต่างฝั่งนี้"],["mali","งั้นมะลินับอีกฝั่งนะคะ~"]]},
+{i:"d_ghost",tm:"night",L:[["fah","ริมทางเมื่อกี้มีผู้หญิงยืนโบกรถ"],["kati","อย่าพูด! หนูไม่ฟัง!"],["ploy","ป้ายร้านหมูกระทะ"]]},
+{i:"d_late",tm:"night",L:[["coach","ทุกคนหลับกันหมดแล้ว"],["coach","ขับดีๆ นะผู้จัดการ ในรถนี้มีแชมป์ทั้งคัน"]]},
+{i:"l_long",lo:1,L:[["kati","ถึงหรือยังคะ"],["rin","ถามมาแปดรอบแล้วค่ะ คำตอบเดิม"],["kati","งั้นอีกสิบนาทีหนูถามใหม่"]]},
+{i:"l_game",lo:1,L:[["mali","เล่นต่อคำกันค่ะ~ มวยไทย"],["fah","ไทยแลนด์!"],["ploy","แลนด์…สไลด์"],["fah","ใครสอนให้เล่นแบบนี้!"]]},
+{i:"l_sit",lo:1,L:[["coach","จอดยืดขากันหน่อย นั่งนานสะโพกตึง เตะไม่ขึ้น"],["fah","ครูนั่นแหละลุกไม่ขึ้น"]]},
+{i:"bus",car:"none",L:[["kati","คนข้างๆ ขอถ่ายรูปกับพลอยค่ะ"],["ploy","บอกว่าหลับอยู่"],["kati","พลอยพูดอยู่นะ"]]},
+];
+
 /* v1.91.566 (Man 28 Dec: "tap the truck → a pixel map of Thailand with the places to choose → confirm the fuel → choose who comes, a better layout → go"):
    the way out of the gate in four screens. The map is painted from public-domain province borders (Natural Earth); a/rmap.webp is 195×333 drawn at whole
    pixels, a/rmap_lk_* darkens a region that is still closed, a/rmap_ol_* lights the one being looked at.
@@ -7939,6 +8089,295 @@ if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo
 @media (min-width:761px) and (max-height:560px){.rm-view{overflow-y:auto;align-items:flex-start}.rm-map{width:min(100%,360px)}.rm-top{top:52px}.rm-sheet{max-height:100dvh;overflow:auto;right:8px}.rm-ph{height:56px}.rm-vs{height:88px}.rm-grid{align-content:start}.rmc .face{width:48px;height:48px}}
 @media (prefers-reduced-motion:reduce){.rm-map{transition:none}.rm-pin i,.rm-ol,.rm-rt path,.rm-sheet.in{animation:none!important}}
 `;document.head.appendChild(st);};}
+
+/* v1.91.567 (Man, 28 Dec: "travelling should be fun — tricks on the map, a driving scene that pops up with talk that hardly repeats, mini-games that pop up like a board game, money and fuel always in sight"):
+   the road from the gate to the province. The camp's own car runs from space to space along a real road on the pixel map; the driving scene opens over it in its own frame while everybody talks;
+   a "?" space rolls one of four short games. Costs, seats, opponents and the story after the drive are exactly what they were. */
+/* ---------- the roads ---------- */
+const RT_WAY={chiangrai:[[52,33]],lampang:[[51,54]],nan:[[53,56],[63,60],[75,54]],uttaradit:[[51,54],[61,63],[68,73]],
+ udon:[[51,54],[61,63],[73,82],[92,88],[109,82]],khonkaen:[[51,54],[61,63],[73,82],[88,96],[106,98]],buriram:[[51,54],[61,63],[73,84],[84,102],[101,122],[118,130]],ubon:[[51,54],[61,63],[73,82],[88,96],[121,99],[146,108]],
+ lopburi:[[51,54],[61,63],[72,82],[77,104]],suphan:[[51,54],[61,63],[72,82],[74,106],[70,126]],phetchaburi:[[51,54],[61,63],[72,82],[74,106],[68,130],[63,150]],chanthaburi:[[51,54],[61,63],[72,82],[77,104],[86,122],[90,146],[100,166]],
+ chumphon:[[51,54],[61,63],[72,82],[74,106],[68,130],[63,152],[62,180],[58,198],[51,212]],surat:[[51,54],[61,63],[72,82],[74,106],[68,130],[63,152],[62,180],[58,198],[49,216],[46,234]],
+ nakhonsi:[[51,54],[61,63],[72,82],[74,106],[68,130],[63,152],[62,180],[58,198],[49,216],[46,236],[56,252]],songkhla:[[51,54],[61,63],[72,82],[74,106],[68,130],[63,152],[62,180],[58,198],[49,216],[46,236],[58,258],[70,280]],
+ chiangmai:[[40,54]],korat:[[51,54],[61,63],[73,84],[84,104],[97,120]],ayutthaya:[[51,54],[61,63],[72,82],[77,104],[84,124]],phuket:[[51,54],[61,63],[72,82],[74,106],[68,130],[63,152],[62,180],[58,198],[49,216],[44,238],[38,258]]};
+const RT_RD={};
+function rtRoad(dest){if(RT_RD[dest])return RT_RD[dest];const D=ROAD_DEST[dest],e=RM_PIN[dest]||RM_FIN[D.r],K=[RM_CAMP,...(RT_WAY[dest]||[]),e].map(p=>[p[0],p[1]]),P=[],n=K.length;
+  for(let i=0;i<n-1;i++){const a=K[Math.max(0,i-1)],b=K[i],c=K[i+1],d=K[Math.min(n-1,i+2)];for(let j=0;j<12;j++){const t=j/12,q=[0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t));P.push(q);}}P.push(K[n-1]);
+  const S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const L=S[S.length-1],N=Math.max(5,Math.round(L/8));
+  const at=f=>{const d=Math.max(0,Math.min(1,f))*L;let i=1;while(i<S.length-1&&S[i]<d)i++;const k=(d-S[i-1])/Math.max(.001,S[i]-S[i-1]);return [P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k];};
+  return RT_RD[dest]={L,N,at,nodes:Array.from({length:N+1},(_,i)=>at(i/N))};}
+/* the same road on the page where a province is picked: small plates that light up one after the other */
+const rmRoute=dest=>{const R=rtRoad(dest);return `<svg class="rm-rt" viewBox="0 0 195 333" aria-hidden="true">${R.nodes.slice(1,-1).map((p,i)=>`<g style="--i:${i}"><rect class="b" x="${p[0].toFixed(1)-2.6}" y="${p[1].toFixed(1)-1.8}" width="5.2" height="3.8"/><rect class="f" x="${p[0].toFixed(1)-1.6}" y="${p[1].toFixed(1)-1}" width="3.2" height="1.9"/></g>`).join("")}</svg>`;};
+/* ---------- the camp's car as a small picture, any size, either way ---------- */
+const RT_VC={},RT_CX={tuktuk:259,tourbus:246,limo:249,citycar:255,pickup:254,evsuv:255};
+function rtVan(x,k,cx,fy,s,t,dir){let c=RT_VC[k];if(!c){c=RT_VC[k]=document.createElement("canvas");c.width=176;c.height=88;}const v=c.getContext("2d");v.setTransform(1,0,0,1,0,0);v.clearRect(0,0,176,88);v.imageSmoothingEnabled=false;v.save();
+  if(k==="none"){v.translate(88-34*RS,84-166*RS);roadCar(decorPainter(v,RS),{plan:{car:"none"},carX:34,time:"day"},t,q=>q);}else{v.translate(88-(RT_CX[k]||253)*RS,84-178*RS);decorVehicle(null,{decor:{vehicle:k},decorUnlocks:{vehicle:[k]}},t,decorPainter(v,RS));}v.restore();
+  x.save();x.imageSmoothingEnabled=false;x.translate(Math.round(cx),Math.round(fy));if(dir<0)x.scale(-1,1);x.drawImage(c,-88*s/RS,-84*s/RS,176*s/RS,88*s/RS);x.restore();}
+const rtTxt=(x,t,X,Y,sz,col,al,st)=>MGA.txt(x,t,X,Y,sz,col,st||"#120c22",Math.max(3,sz*.24),al||"center");
+/* the scenery of a region, painted once a frame on its own sheet (the same layers as the driving scene) */
+let RT_BC=null;function rtBack(r,time,wet,dist,t){const c=RT_BC=RT_BC||document.createElement("canvas");if(c.width!==RW*RS){c.width=RW*RS;c.height=134*RS;}const x=c.getContext("2d"),F=decorPainter(x,RS),dim=ROAD_DIM[wet?"wet":time]+(wet&&time==="night"?.4:0),dk=q=>dim?shadeHex(q,-Math.min(.75,dim)):q,P=(a,b,w,h,q)=>F(a,b,w,h,dk(q));x.imageSmoothingEnabled=false;
+  ROAD_SKY[wet?"wet":time].forEach((q,i)=>F(0,i*28,RW,28,q));F(0,84,RW,50,ROAD_SKY[wet?"wet":time][3]);
+  if(time==="night"&&!wet){const q=mulberry32(9);for(let i=0;i<40;i++){const a=q()*RW,b=q()*80;if((Math.floor(t/500)+i)%7)F(a,b,.5,.5,"#f4e9ff");}F.disc(232,40,7,"#fff3c4");F.disc(229,38,6,"#16133a");}else if(!wet){F.glow(70,time==="dusk"?74:46,24,time==="dusk"?"rgba(255,170,100,.55)":"rgba(255,250,210,.6)");F.disc(70,time==="dusk"?74:46,8,time==="dusk"?"#ffb26b":"#fff4c8");}
+  for(let i=0;i<5;i++){const a=wrapX(i*83-dist*.03,RW+60)-30,b=22+((i*29)%40),q=wet?"#b8bec8":time==="night"?"#3a3566":time==="dusk"?"#f2b8a0":"#ffffff";F(a,b,24,4,q);F(a+5,b-3,14,4,q);F(a+3,b+2,20,2,wet?"#9aa2ae":shadeHex(q,-.08));}
+  ROAD_LAYERS[r](F,P,dk,dist,t,{time,wet});return c;}
+/* ---------- the driving scene gets company: other people are on the road too ---------- */
+const RT_PASS=[
+ (F,x,dk)=>{F.shadow(x+27,150,28,2);F.box(x,128,38,18,dk("#c8283c"),"#120c1c",dk("#ff7a84"));F(x+2,131,34,2,dk("#ffd34d"));F(x+2,139,34,2,dk("#4a7de0"));for(let i=0;i<6;i++)F(x+3+i*6,134,3,3,dk(i%2?"#fff":"#ffd34d"));F.box(x+40,131,13,15,dk("#2f8a4f"),"#120c1c",dk("#7cc86a"));F(x+45,133,7,5,dk("#bfe6ff"));for(const w of [6,14,30,46]){F.disc(x+w,147,3.4,"#120c1c");F.disc(x+w,147,1.6,"#9aa0aa");}},
+ (F,x,dk)=>{F.shadow(x+12,150,12,1.5);F.disc(x+4,147,3,"#120c1c");F.disc(x+19,147,3,"#120c1c");F.disc(x+4,147,1.2,"#9aa0aa");F.disc(x+19,147,1.2,"#9aa0aa");F(x+4,142,14,3,dk("#e23b4e"));F(x+16,138,1.5,6,dk("#5a527a"));F(x+8,134,6,8,dk("#4a7de0"));F(x+9,130,4,4,dk("#ffd9b5"));F(x+8.5,128.5,5,3,dk("#ffd34d"));},
+ (F,x,dk)=>{F.shadow(x+20,150,20,2);F(x+2,138,24,2,dk("#8a5a34"));F(x+4,130,18,8,dk("#e0b41b"));for(let i=0;i<5;i++)F(x+4+i*4,128+i%2,3,3,dk("#f2d25a"));F(x+27,139,10,4,dk("#3f9a5a"));F(x+37,136,2,10,dk("#5a527a"));for(const [w,q] of [[8,4],[33,3]]){F.disc(x+w,146,q,"#120c1c");F.disc(x+w,146,q*.45,"#9aa0aa");}F(x+28,131,5,8,dk("#e8622a"));F(x+29,127,4,4,dk("#ffd9b5"));F(x+27.5,126,7,1.5,dk("#e6c288"));}];
+function rtPass(x,S,t){const F=decorPainter(x,RS),dim=ROAD_DIM[S.wet?"wet":S.time]||0,dk=c=>dim?shadeHex(c,-Math.min(.75,dim)):c;if(!S.ps||t>S.ps.end){const r=mulberry32((S.seed||1)+Math.floor(t)),k=Math.floor(r()*3);S.ps={k,t0:t+900+r()*2600,v:-(62+r()*46)};S.ps.end=S.ps.t0+430/Math.abs(S.ps.v)*1000;}const q=S.ps;if(t<q.t0)return;x.save();x.translate((RW+50)*RS,0);x.translate((q.v*(t-q.t0)/1000)*RS,0);x.save();x.scale(-1,1);RT_PASS[q.k](F,0,dk);x.restore();x.restore();}
+/* ---------- the map while the car is on it ---------- */
+function rtMapPaint(x,W,H,S,now){const M=img("rmap.webp"),z=Math.max(3,Math.round(Math.min(W/80,H/70))),R=S.road,p=R.at(S.f),q=R.at(Math.min(1,S.f+.012));if(Math.abs(q[0]-p[0])>.02)S.dir=q[0]<p[0]?-1:1;
+  const vw=W/z,vh=H/z,tx=Math.max(-6,Math.min(201-vw,p[0]-vw/2)),ty=Math.max(-4,Math.min(337-vh,p[1]-vh*.56));if(S.cx==null){S.cx=tx;S.cy=ty;}S.cx+=(tx-S.cx)*.09;S.cy+=(ty-S.cy)*.09;const cx=Math.round(S.cx*z),cy=Math.round(S.cy*z),X=a=>a*z-cx,Y=b=>b*z-cy,G_=G&&G.region;
+  x.fillStyle="#1b4a78";x.fillRect(0,0,W,H);x.imageSmoothingEnabled=false;if(M.complete&&M.naturalWidth)x.drawImage(M,-cx,-cy,195*z,333*z);
+  /* the road: plates to land on */
+  const cur=S.f*R.N;R.nodes.forEach((n,i)=>{if(!i)return;const a=X(n[0]),b=Y(n[1]);if(a<-20||a>W+20||b<-20||b>H+20)return;const ev=S.marks.find(m=>m.i===i),done=i<=cur+.02;x.fillStyle="#1c1230";x.fillRect(Math.round(a-2.9*z),Math.round(b-1.7*z),Math.round(5.8*z),Math.round(3.8*z));x.fillStyle=i===R.N?"#e23b4e":ev?(ev.done?"#8a7ad0":"#4a7de0"):done?"#ffd34d":"#f6ecd4";x.fillRect(Math.round(a-2.1*z),Math.round(b-1.1*z),Math.round(4.2*z),Math.round(2.2*z));x.fillStyle="rgba(255,255,255,.45)";x.fillRect(Math.round(a-2.1*z),Math.round(b-1.1*z),Math.round(4.2*z),Math.max(1,Math.round(.5*z)));
+    if(ev&&!ev.done){const u=Math.sin(now/240)*z*.5;rtTxt(x,"?",a,b-2.6*z+u,Math.max(18,5*z),"#ffd34d");}});
+  /* what we already won stands on the map, other towns are little flags */
+  for(const k in RM_PIN){const n=RM_PIN[k],a=X(n[0]),b=Y(n[1]);if(a<-40||a>W+40||b<-30||b>H+40||k===S.dest)continue;const got=G_&&((G_.belts||{})[ROAD_DEST[k].r]||{})[k];if(got)RMK.put(x,rtI("st_"+k),a,b-1.4*z,Math.max(1,z*.42),{ay:1});else{x.fillStyle="#1c1230";x.fillRect(a-1,b-3.4*z,2,3*z);x.fillStyle="#cfc6e6";x.fillRect(a+1,b-3.4*z,1.9*z,1.3*z);}
+    rtTxt(x,ROAD_DEST[k].name,a,b+3.2*z,Math.max(11,2.5*z),got?"#ffe9a0":"#e9e3ff");}
+  const e=R.nodes[R.N],ex=X(e[0]),ey=Y(e[1]),wv=Math.sin(now/180);x.fillStyle="#1c1230";x.fillRect(ex-2,ey-7.4*z,3,7*z);x.fillStyle="#e23b4e";x.fillRect(ex+1,ey-7.4*z,4.4*z,2.9*z+wv);x.fillStyle="#ffd34d";x.fillRect(ex+1.2*z,ey-6.6*z,1.6*z,1.2*z);rtTxt(x,S.plan.D.name,ex,ey+3.8*z,Math.max(13,3*z),"#fff");
+  /* the car hops from plate to plate */
+  const mv=Math.abs(S.fv||0)>1e-5,hop=mv?Math.abs(Math.sin(cur*Math.PI))*1.5*z:0,vx=X(p[0]),vy=Y(p[1])+1.2*z;x.fillStyle="rgba(12,6,26,.35)";x.beginPath();x.ellipse(vx,vy,6*z,1.3*z,0,0,7);x.fill();
+  if(mv&&!RMK.calm())for(let i=0;i<4;i++){const a=((now/70)+i*6)%24;x.fillStyle=`rgba(246,236,212,${.6-a/44})`;const s=Math.max(2,z*(1.3-a*.03));x.fillRect(vx-S.dir*(4.6*z+a*z*.25),vy-a*.16*z-s,s,s);}
+  rtVan(x,S.plan.car,vx,vy-hop,z*.27,mv?now:0,S.dir);
+  if(!RMK.calm())for(let i=0;i<4;i++){const a=X(wrapX(i*61+now*.0016,250)-26),b=Y(18+i*88+Math.sin(i*4)*20),c=rtI("cloud"),s=z*(i%2?.62:.8);x.fillStyle="rgba(20,16,50,.14)";x.fillRect(a-10*s,b+16*s,24*s,4*s);RMK.put(x,c,a,b,s,{a:.62});}
+  if(S.wet&&!RMK.calm()){x.fillStyle="rgba(205,225,255,.45)";for(let i=0;i<46;i++)x.fillRect(wrapX(i*47+now*.18,W+20)-10,wrapX(i*61+now*.72,H+20)-10,2,11);}
+  const dk=S.time==="night"?.46:S.time==="dusk"?.24:0;if(dk){x.fillStyle=S.time==="dusk"?`rgba(180,60,60,${dk})`:`rgba(14,10,58,${dk})`;x.fillRect(0,0,W,H);
+    if(S.time==="night"){x.globalCompositeOperation="lighter";for(const k in RM_PIN){const n=RM_PIN[k],a=X(n[0]),b=Y(n[1]);if(a<-20||a>W+20||b<-20||b>H+20)continue;const g=x.createRadialGradient(a,b,0,a,b,6*z);g.addColorStop(0,"rgba(255,200,110,.5)");g.addColorStop(1,"rgba(255,180,80,0)");x.fillStyle=g;x.fillRect(a-6*z,b-6*z,12*z,12*z);}const g=x.createRadialGradient(vx+S.dir*9*z,vy-2*z,0,vx+S.dir*9*z,vy-2*z,9*z);g.addColorStop(0,"rgba(255,240,180,.55)");g.addColorStop(1,"rgba(255,230,150,0)");x.fillStyle=g;x.fillRect(vx-18*z,vy-12*z,36*z,22*z);x.globalCompositeOperation="source-over";}}}
+/* ---------- the talk ---------- */
+const RT_NM={kati:"กะทิ",mali:"มะลิ",rin:"ริน",ploy:"พลอย",fah:"ฟ้า",coach:"ครูแดง"},rtNm=id=>G&&G.F&&G.F[id]?G.F[id].name:RT_NM[id]||id;
+function rtTalk(S,tm,used){const R=G&&G.region,on=new Set([...S.riders,...(!G||roadCoachIn(G)?["coach"]:[])]),said=R?(R.rdSaid=R.rdSaid||[]):[],D=S.plan.D;
+  const ok=RT_TALK.filter(e=>!used.includes(e.i)&&(!e.r||e.r===D.r)&&(!e.tm||e.tm===tm)&&(!e.wet||S.wet)&&(!e.lo||D.km>=700)&&(!e.car||e.car===S.plan.car)&&e.L.every(l=>on.has(l[0])));if(!ok.length)return null;
+  let L=ok.filter(e=>!said.includes(e.i));if(!L.length){for(const e of ok){const i=said.indexOf(e.i);if(i>=0)said.splice(i,1);}L=ok;}
+  const w=e=>1+(e.r?2.2:0)+(e.tm||e.wet||e.car?1.4:0)+(e.lo?.6:0);let n=Math.random()*L.reduce((a,e)=>a+w(e),0),e=L[0];for(const q of L){n-=w(q);if(n<=0){e=q;break;}}if(R)said.push(e.i);used.push(e.i);return e.L.map(l=>({n:l[0],t:l[1]}));}
+/* ---------- the trip itself ---------- */
+const RT_GAMES={drive:["ทางข้างหน้าของเพียบ","ขับหลบของบนถนน เก็บของฝากให้ได้มากที่สุด","ic_wheel"],pump:["แวะปั๊มกลางทาง","เติมน้ำมันกับลมยางให้พอดี","ic_pump"],food:["แวะกินข้าวข้างทาง","จำให้ได้ว่าใครสั่งอะไร","ic_food"],photo:["จุดชมวิว","กดถ่ายตอนทุกคนยิ้มพร้อมกัน","ic_cam"]};
+Object.assign(ROAD,{
+ rtTime(f){const S=this.st;return S.end==="day"?"day":S.end==="dusk"?(f<.55?"day":"dusk"):f<.34?"day":f<.67?"dusk":"night";},
+ drive(P,time,wet){const S=this.st,D=P.D,R=G&&G.region,bus=P.car==="none";Object.assign(S,{phase:"drive",plan:P,end:time,time:"day",wet:!!wet,r:D.r,v:64,carX:138,seed:((G&&G.seed)||7)+(G?gameWeek(G):0)*7+D.km,road:rtRoad(P.dest),f:0,dir:1,signAt:null,cash:G?G.cash:0,fuel:1});S.dest=P.dest;
+  const nS=D.km<500?1:2,pool=bus?["food","photo"]:["drive","pump","food","photo"],k0=R?(R.rtN=R.rtN||0):Math.floor(Math.random()*4);S.stops=Array.from({length:nS},(_,i)=>pool[(k0+i)%pool.length]);if(R)R.rtN=k0+nS;
+  S.marks=S.stops.map((g,i)=>({g,i:Math.round(S.road.N*(i+1)/(nS+1)),done:0}));
+  const used=[],rng=mulberry32(S.seed),pick=a=>a[Math.floor(rng()*a.length)],talk=f=>rtTalk(S,this.rtTime(f),used)||[{n:"nar",t:pick(ROAD_SCENERY[D.r])}];S.seg=[];
+  for(let i=0;i<=nS;i++){const L=[];if(!i){L.push({n:"nar",t:`${roadCarName(P.car)}ออกจากค่าย มุ่งหน้า${D.name}`});if(S.front&&ROAD_SHOTGUN[S.front]&&R&&!(R.rtSg=R.rtSg||{})[S.front]){R.rtSg[S.front]=1;L.push({n:S.front,t:ROAD_SHOTGUN[S.front]});}}
+    else if(i<nS||rng()<.5)L.push({n:"nar",t:pick(ROAD_SCENERY[D.r])});L.push(...talk((i+.5)/(nS+1)));if(i===nS)L.push({n:"nar",t:`ถึง${D.name}แล้ว`,sign:1});S.seg.push(L);}
+  S.lines=S.seg.flat();S.s=0;S.i=0;S.hold=0;S.t0=performance.now();S.lineAt=S.t0;try{AU.startMusic&&AU.startMusic("date");}catch(e){}this.rtDraw();RMK.sfx("whlaunch");cancelAnimationFrame(this.raf);
+  let last=performance.now();const loop=now=>{const S=this.st;if(!S||S.phase!=="drive")return;const dt=Math.min(.05,(now-last)/1000);last=now;this.rtStep(dt,now);if(this.st===S&&S.phase==="drive")this.raf=requestAnimationFrame(loop);};this.raf=requestAnimationFrame(loop);},
+ rtDur:l=>Math.min(4300,1250+l.t.length*46),
+ rtStep(dt,now){const S=this.st,L=S.seg[S.s],n=S.seg.length,RMQ=RMK.calm();
+  if(!S.hold&&!S.card){if(now-S.lineAt>this.rtDur(L[S.i]))this.next();if(this.st!==S||S.phase!=="drive")return;
+    const k=(S.i+Math.min(1,(now-S.lineAt)/this.rtDur(L[S.i])))/L.length,m=S.marks,a=S.s?m[S.s-1].i/S.road.N:0,b=S.s<n-1?m[S.s].i/S.road.N:1,g=a+(b-a)*Math.min(1,k*1.04),f0=S.f;S.f+=(g-S.f)*Math.min(1,dt*5);S.fv=S.f-f0;}else S.fv=0;
+  S.time=this.rtTime(S.f);if(S.plan.car!=="none"){S.fuelT=Math.max(.18,(S.top||1)-(S.f-(S.topF||0))*.72);S.fuel+=(S.fuelT-S.fuel)*Math.min(1,dt*4);}
+  const cv=document.getElementById("rtcv");if(cv){const W=cv.clientWidth,H=cv.clientHeight,r=Math.min(2,window.devicePixelRatio||1);if(W&&H){if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r);}const x=cv.getContext("2d");x.setTransform(r,0,0,r,0,0);rtMapPaint(x,W,H,S,now);}}
+  if(S.x&&S.x.canvas.isConnected&&!S.hold){const t=RMQ?0:now-S.t0;S.x.setTransform(1,0,0,1,0,0);S.x.clearRect(0,0,RW*RS,RH*RS);roadDraw(S.x,S,t);}
+  const q=document.getElementById("rtkm");if(q){const km=Math.round(S.plan.D.km*S.f);if(q._v!==km){q._v=km;q.textContent=km.toLocaleString("en-US")+" / "+S.plan.D.km.toLocaleString("en-US");}const b=document.getElementById("rtbar");if(b)b.style.width=(S.f*100).toFixed(1)+"%";const g=document.getElementById("rtfuel");if(g)g.style.setProperty("--f",(S.fuel*100).toFixed(0)+"%"),g.classList.toggle("lo",S.fuel<.34);}},
+ rtDraw(){const S=this.st,el=this.el(),D=S.plan.D,bus=S.plan.car==="none";el.classList.add("rtg");el.innerHTML=`<div class="rtw" style="--rc:${(typeof RG!=="undefined"&&RG[D.r]||{}).col||"#d9a21b"}"><div class="rtmap"><canvas id="rtcv"></canvas>
+   <div class="rthud"><div class="rtdest"><b>${esc(D.name)}</b><div class="rtroad"><i id="rtbar"></i>${S.marks.map(m=>`<u style="left:${(m.i/S.road.N*100).toFixed(1)}%"></u>`).join("")}</div><small><span id="rtkm">0</span> ${"กม."}</small></div><button class="btn sm" data-rd="skip">${"ข้าม"} ▸▸</button></div>
+   <div class="rtchips"><span class="rtchip" id="rtcash">${PIC("coin")}<b class="num">${fmt(S.cash)}</b></span>${bus?"":`<span class="rtchip rtf" id="rtfuel">${rtImg("ic_pump",1.25)}<i class="rtgau"></i></span>`}</div></div>
+   <div class="rtscn"><canvas id="rdcv" width="${RW*RS}" height="${RH*RS}"></canvas></div><div class="rtsay rd-say"></div></div>`;S.x=document.getElementById("rdcv").getContext("2d");
+  const sc=el.querySelector(".rtscn");mcAnim(sc,[{transform:"scale(.2)",opacity:0},{transform:"scale(1.05)",opacity:1,offset:.7},{transform:"none"}],{duration:300,delay:260,easing:"steps(8)",fill:"backwards"});this.rtSay();},
+ rtSay(){const S=this.st,e=document.querySelector("#roadtrip .rtsay"),l=S.seg[S.s][S.i];if(!e)return;const who=l.n!=="nar",im=l.n==="coach"?faceSrc("coach","happy"):who?faceSrc(l.n,"happy","casual"):"";e.classList.toggle("nar",!who);e.innerHTML=who?`<img src="${im}" alt=""><div><b>${esc(rtNm(l.n))}</b><p>${esc(l.t)}</p></div><i class="rtnx">▸</i>`:`<p>${esc(l.t)}</p><i class="rtnx">▸</i>`;
+  mcAnim(e.firstElementChild,[{transform:"translateY(8px)",opacity:0},{transform:"none",opacity:1}],{duration:130,easing:"steps(4)"});if(who)RMK.sfx("tick");},
+ next(){const S=this.st;if(!S||S.phase!=="drive"||S.hold||S.card)return;const L=S.seg[S.s];if(S.i<L.length-1){S.i++;S.lineAt=performance.now();if(L[S.i].sign&&S.signAt==null){S.signAt=performance.now()-S.t0;}this.rtSay();return;}
+  if(S.s<S.seg.length-1){this.rtStop(S.s);return;}this.rtArrive();},
+ /* a "?" space: the wheel turns, one of the four games stops */
+ rtStop(i){const S=this.st,m=S.marks[i],w=document.querySelector("#roadtrip .rtw");S.hold=1;S.f=m.i/S.road.N;S.fv=0;RMK.sfx("whstamp");if(!w){this.rtOn(i);return;}
+  const K=S.plan.car==="none"?["food","photo"]:["drive","pump","food","photo"],c=document.createElement("div");c.className="rtstop";const show=k=>{const q=RT_GAMES[k];c.innerHTML=`<div class="rtcardb"><h3>${"จุดแวะ"}</h3><div class="rtreel">${rtImg(q[2],4)}</div><b>…</b></div>`;};show(K[0]);w.appendChild(c);mcAnim(c.firstElementChild,[{transform:"scale(.4)",opacity:0},{transform:"scale(1.06)",opacity:1,offset:.7},{transform:"none"}],{duration:220,easing:"steps(6)"});
+  const land=()=>{if(this.st!==S||!c.isConnected)return;const q=RT_GAMES[m.g];c.innerHTML=`<div class="rtcardb on"><h3>${esc(q[0])}</h3><div class="rtreel">${rtImg(q[2],5)}</div><p>${esc(q[1])}</p><div class="rtft"><button class="btn" data-rd="pass">${"ขับผ่าน"}</button><button class="btn primary" data-rd="play">${"เล่นเลย"} ▸</button></div></div>`;RMK.sfx("good");mcAnim(c.querySelector(".rtreel"),[{transform:"scale(1.5)"},{transform:"scale(.92)",offset:.6},{transform:"none"}],{duration:240,easing:"steps(6)"});};
+  if(RMK.calm()){land();return;}let n=0,k=0;const T=9,tick=()=>{if(this.st!==S||!c.isConnected)return;if(n++>=T){land();return;}k=(k+1)%K.length;const r=c.querySelector(".rtreel");if(r){r.innerHTML=rtImg(RT_GAMES[K[k]][2],4);mcAnim(r.firstElementChild,[{transform:"translateY(-22px)",opacity:.3},{transform:"none",opacity:1}],{duration:60,easing:"steps(3)"});}RMK.sfx("tick");setTimeout(tick,46+n*n*2.1);};setTimeout(tick,160);},
+ rtPlay(){const S=this.st,m=S.marks[S.s],M=RT_PLAY[m.g];document.querySelectorAll("#roadtrip .rtstop").forEach(e=>e.remove());const ids=S.riders.slice();trWipe({left:0,top:0,width:innerWidth,height:innerHeight},0,0,"#0f0a1e",240);
+  M.open({r:S.r,time:S.time,wet:S.wet,car:S.plan.car,dest:S.dest,ids,coach:!G||roadCoachIn(G)},res=>{if(this.st!==S)return;this.rtPaid(res||{n:0,coin:0},m.g);this.rtOn(S.s);});},
+ /* what a stop is worth: a little rest, a little cheer, pocket money */
+ rtPaid(res,g){const S=this.st,n=res.n||0,c=Math.round(res.coin||0);if(G&&!S.demo){for(const f of roadRiders(G)){f.fatigue=Math.max(0,(f.fatigue||0)-n);f.morale=Math.min(100,(f.morale||0)+n);}if(c>0){G.cash+=c;S.cash=G.cash;}if(res.ph&&G.region){const P=G.region.photos=G.region.photos||{},o=P[S.dest];if(!o||res.ph.n>=o.n)P[S.dest]=res.ph;}save();}
+  if(g==="pump"){S.top=1;S.topF=S.f;}const e=document.getElementById("rtcash");if(e&&c>0){const r=e.getBoundingClientRect();for(let i=0;i<Math.min(9,2+c/30);i++){const k=document.createElement("i");k.className="payc";k.style.width="20px";k.innerHTML=PIC("coin");document.body.appendChild(k);const x0=innerWidth/2+(Math.random()-.5)*120,y0=innerHeight*.55;const A=mcAnim(k,[{transform:`translate(${x0}px,${y0}px) scale(.5)`,opacity:0},{transform:`translate(${x0}px,${y0-50}px) scale(1.2)`,opacity:1,offset:.3},{transform:`translate(${r.left+8}px,${r.top+4}px) scale(.7)`,opacity:1}],{duration:560,delay:i*46,easing:"ease-in",fill:"both"});if(A)A.onfinish=()=>k.remove();else k.remove();}setTimeout(()=>{const b=document.querySelector("#rtcash b");if(b)b.textContent=fmt(S.cash);mcAnim(e,[{transform:"scale(1)"},{transform:"scale(1.18)"},{transform:"none"}],{duration:240,easing:"steps(6)"});RMK.sfx("coin");},600);}
+  else if(e){const b=e.querySelector("b");if(b)b.textContent=fmt(S.cash);}if(n)toast(`${"หายล้า"} −${n} · ${"กำลังใจ"} +${n}`);},
+ rtOn(i){const S=this.st;document.querySelectorAll("#roadtrip .rtstop").forEach(e=>e.remove());S.marks[i].done=1;S.hold=0;S.s=i+1;S.i=0;S.lineAt=performance.now();this.rtSay();},
+ /* the town gate: a name, what is waiting there, and the curtain */
+ rtArrive(){const S=this.st;if(S.card)return;S.card=1;S.f=1;const D=S.plan.D,Q=typeof rgQuest==="function"&&G&&G.region?rgQuest(G,S.dest):[],w=document.querySelector("#roadtrip .rtw");if(!w){this.finish();return;}
+  const bg=S.dest==="chanthaburi"?"bg_region_east":D.final?`bg_region_${{north:"north",isan:"northeast",central:"central",south:"south"}[D.r]}`:`bg_ring_${S.dest}`,c=document.createElement("button");c.className="rtarr";c.dataset.rd="in";c.style.setProperty("--rc",(RG[D.r]||{}).col||"#d9a21b");
+  c.innerHTML=`<i class="rtbg" style="background-image:url(${ASSET}${bg}.webp)"></i><span class="rtgate"><small>${esc((RG[D.r]||{}).name||"")}</small><b>${esc(D.name)}</b>${RTi["st_"+S.dest]?rtImg("st_"+S.dest,3):rtImg("st_final",3)}</span>${Q.length?`<span class="rtqs">${Q.map(q=>`<em class="${q.k}">${q.ic}<span><small>${q.h}</small>${esc(q.t)}</span></em>`).join("")}</span>`:""}`;w.appendChild(c);RMK.sfx("good");
+  mcAnim(c.querySelector(".rtbg"),[{clipPath:"inset(50% 0 50% 0)"},{clipPath:"inset(0 0 0 0)"}],{duration:260,easing:"steps(8)"});mcAnim(c.querySelector(".rtgate"),[{transform:"translateY(-120%)"},{transform:"translateY(8%)",offset:.7},{transform:"none"}],{duration:380,delay:160,easing:"steps(10)",fill:"backwards"});[...c.querySelectorAll("em")].forEach((e,i)=>mcAnim(e,[{transform:"translateX(-40px)",opacity:0},{transform:"none",opacity:1}],{duration:200,delay:520+i*140,easing:"steps(6)",fill:"backwards"}));
+  S.arrT=setTimeout(()=>this.rtIn(),Q.length?2900:1900);},
+ rtIn(){const S=this.st;if(!S||S.phase!=="drive")return;clearTimeout(S.arrT);this.finish();trWipe({left:0,top:0,width:innerWidth,height:innerHeight},0,0,"#0f0a1e",320);}});
+{const _a=ROAD.act,_c=ROAD.close,_d=ROAD.draw;ROAD.act=function(a,v){const S=this.st;if(S&&S.phase==="drive"){if(a==="play"){this.rtPlay();return;}if(a==="pass"){RMK.sfx("ui");this.rtOn(S.s);return;}if(a==="in"){this.rtIn();return;}if(a==="skip"){clearTimeout(S.arrT);Object.values(RT_PLAY).forEach(M=>M.st&&M.shut());}}return _a.apply(this,arguments);};
+ ROAD.draw=function(){const S=this.st;if(S&&S.phase==="drive"){this.rtDraw();return;}const e=document.getElementById("roadtrip");if(e)e.classList.remove("rtg");return _d.apply(this,arguments);};
+ ROAD.close=function(){if(this.st)clearTimeout(this.st.arrT);return _c.apply(this,arguments);};}
+
+/* v1.91.567: the four short games of the road. Each one is a window that pops up over the map (like a board game), under half a minute, one verb, no button mashing, can always be driven past.
+   They hand back {n: 0–3 stars, coin, ph}: the trip turns that into a little rest, a little cheer and pocket money — never anything a fight depends on. */
+const RT_PLAY={};
+const RTM={
+ /* the common part of every window */
+ make(id,ic,T){return {id,st:null,el(){return document.getElementById(this.id);},
+  open(o,done){const el=RMK.shell(this.id);el.classList.add("rtp");el.style.setProperty("--rc",(RG[o.r]||{}).col||"#d9a21b");this.st={...o,done,phase:"intro",t:0};this.init(this.st);
+   el.onclick=e=>{const b=e.target.closest("[data-rg]");if(!b)return;const k=b.dataset.rg;if(k==="go")this.start();else if(k==="end")this.close();else this.press&&this.press(k,b.dataset.v);};
+   if(!this.kd){this.kd=e=>{if(!this.st)return;if(this.st.phase!=="play"){if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();e.stopPropagation();const b=RMK.q(this,".rmctl .btn.primary");b&&b.click();}return;}this.key&&this.key(e);};document.addEventListener("keydown",this.kd,true);}
+   el.oncontextmenu=e=>e.preventDefault();RMK.music(this.st,"mini");RMK.hud(this,`${rtImg(ic,1.6)}<b class="sp">${esc(T)}</b><span id="${id}n"></span>`);RMK.pan(this,this.intro(this.st));RMK.ctl(this,`<button class="btn primary" data-rg="go">${"เริ่ม"} ▸</button>`);
+   mcAnim(el.querySelector(".rmbox"),[{transform:"scale(.3)",opacity:0},{transform:"scale(1.05)",opacity:1,offset:.7},{transform:"none"}],{duration:260,easing:"steps(8)"});RMK.sfx("pop");RMK.loop(this);},
+  start(){const S=this.st;S.phase="play";S.t=0;RMK.pan(this,"");this.begin(S);},
+  over(n,head,lines,coin,ph){const S=this.st;if(S.phase==="end")return;S.phase="end";S.res={n,coin:coin||0,ph};RMK.pan(this,`<h3>${esc(head)}</h3>${RMK.stars(n)}<div class="res">${lines.map(l=>`<span>${l}</span>`).join("")}${coin?`<span class="goldt">+${fmt(coin)}</span>`:""}</div>`);RMK.ctl(this,`<button class="btn primary" data-rg="end">${"ไปต่อ"} ▸</button>`);RMK.sfx(n>=3?"level":n>=2?"good":"ui");},
+  num(h){const e=document.getElementById(this.id+"n");if(e&&e._h!==h){e._h=h;e.innerHTML=h;}},
+  shut(){const S=this.st,el=this.el();if(this.off)this.off();this.st=null;if(el)el.remove();if(S)RMK.back(S);},
+  close(){const S=this.st;if(!S)return;const r=S.res,d=S.done;this.shut();d&&d(r);},
+  skip(){}};}};
+/* ---------- 1) the road ahead: three lanes, pick up what the region is known for, leave the stones where they are ---------- */
+const RT_ROADS={north:{it:["it_straw","it_orange"],hz:["hz_rock","hz_cone"]},isan:{it:["it_chick","it_rice"],hz:["cr_buffalo","hz_hole"]},central:{it:["it_banana","it_palm"],hz:["hz_cone","hz_hole"]},south:{it:["it_coco","it_mango"],hz:["hz_puddle","hz_cone"]}};
+RT_PLAY.drive=Object.assign(RTM.make("rtdrive","ic_wheel","ทางข้างหน้า"),{T:17,
+ init(S){S.car=S.car==="none"?"minibus":S.car;S.lane=1;S.ly=1;S.d=0;S.v=80;S.got=0;S.hit=0;S.cb=0;S.coin=0;S.O=[];S.all=0;const r=mulberry32(Date.now()%1e9),A=RT_ROADS[S.r];let at=150,pl=1;
+  while(at<this.T*100-60){const h=r()<.78?Math.floor(r()*3):-1;let l=Math.floor(r()*3);if(l===h)l=(l+1+Math.floor(r()*2))%3;if(Math.abs(l-pl)>1&&r()<.6&&1!==h)l=1;pl=l;const n=2+Math.floor(r()*2);for(let i=0;i<n;i++){const c=r()<.24;S.O.push({at:at+i*15,l,k:c?"it_coin":A.it[Math.floor(r()*2)],g:1,c});S.all++;}
+   if(h>=0)S.O.push({at:at+4+r()*20,l:h,k:A.hz[r()<.6?0:1],g:0,wk:0});if(r()<.2){const q=[0,1,2].find(q=>q!==h&&q!==l);if(q!=null)S.O.push({at:at+26,l:q,k:A.hz[1],g:0});}at+=74+r()*22;}},
+ intro:S=>RMK.who(S.ids.find(id=>CANON_IDS.includes(id))||"kati","happy","แตะบนหรือล่างของจอเพื่อเปลี่ยนเลน เก็บของฝาก แล้วหลบของบนถนนค่ะ"),
+ begin(){RMK.ctl(this,`<button class="btn" data-rg="up" aria-label="ขึ้น">▲</button><button class="btn" data-rg="dn" aria-label="ลง">▼</button>`);const st=RMK.q(this,".rmst");st.onpointerdown=e=>{const S=this.st;if(!S||S.phase!=="play")return;e.preventDefault();S.py=e.clientY;S.pd=1;const r=st.getBoundingClientRect(),y=e.clientY-r.top;S.tapY=y;S.mv=0;};
+  st.onpointermove=e=>{const S=this.st;if(!S||!S.pd)return;const d=e.clientY-S.py;if(Math.abs(d)>26){this.go(d>0?1:-1);S.py=e.clientY;S.mv=1;}};st.onpointerup=st.onpointercancel=()=>{const S=this.st;if(!S||!S.pd)return;S.pd=0;if(!S.mv&&S.vy!=null)this.go(S.tapY>S.vy-(S.gap||40)*.35?1:-1);};},
+ go(d){const S=this.st;if(!S||S.phase!=="play")return;const l=Math.max(0,Math.min(2,S.lane+d));if(l!==S.lane){S.lane=l;S.tl=d;RMK.sfx("whsweep");}},
+ press(k){if(k==="up")this.go(-1);if(k==="dn")this.go(1);},key(e){if(/ArrowUp|^w$/i.test(e.key)){e.preventDefault();e.stopPropagation();this.go(-1);}else if(/ArrowDown|^s$/i.test(e.key)){e.preventDefault();e.stopPropagation();this.go(1);}},
+ step(dt,now){const S=this.st;S.dt=dt;const run=S.phase==="play";if(run){S.t+=dt;S.slow=Math.max(0,(S.slow||0)-dt);S.v+=((S.slow?46:88+S.t*1.5)-S.v)*Math.min(1,dt*5);}else S.v+=((S.phase==="end"?0:42)-S.v)*Math.min(1,dt*2);S.d+=S.v*dt;S.ly+=(S.lane-S.ly)*Math.min(1,dt*13);S.shake=Math.max(0,(S.shake||0)-dt);
+  if(!run)return;for(const o of S.O){if(o.x||S.gx==null)continue;const X=o.at-(S.d-(S.d0==null?(S.d0=S.d,S.d0):S.d0));if(X<-6||X>19)continue;if(Math.abs(o.l-S.ly)>.46)continue;o.x=now;const px=S.vx+X*S.k*.5,py=S.LY(o.l)-22*S.k*.4;
+    if(o.g){S.got++;S.cb++;if(o.c)S.coin+=20;RMK.sfx(o.c?"coin":"whrise"+Math.min(8,S.cb));RMK.burst(S,px,py,o.c?12:8,o.c?["#ffd34d","#fff3b0"]:["#fff","#ffd34d","#a8e67a"],130,220,.5,5);if(S.cb%5===0)RMK.pop(this,px,py-34,`${S.cb} ${"ชิ้นติด!"}`,"p");}
+    else{S.hit++;S.cb=0;S.slow=.7;S.shake=.35;RMK.sfx("hit");buzz&&buzz(25);RMK.pop(this,px,py-30,"โอ๊ย!","m");RMK.burst(S,px,py,14,["#cfc6e6","#8a8498","#f6ecd4"],170,260,.6,6);}}
+  this.num(`${rtImg(RT_ROADS[S.r].it[0],1.4)} <b>${S.got}</b>/${S.all}`);if(S.t>=this.T){const q=S.got/Math.max(1,S.all),n=q>=.72&&S.hit<=2?3:q>=.45?2:1;this.over(n,n===3?"ของฝากเต็มรถ!":n===2?"ได้ของติดมือเพียบ":"ถึงช้านิดแต่ถึงนะ",[`${"เก็บได้"} ${S.got}/${S.all}`,`${"ชน"} ${S.hit}`],S.coin);}},
+ paint(x,W,H,now){const S=this.st,wide=W>H*1.25,rh=Math.round(Math.max(96,Math.min(250,H*(wide?.46:.36)))),vg=Math.round(rh*.12),top=H-rh-vg,k=Math.max(W/(RW-4),Math.min(W/170,top/112)),sh=S.shake?(Math.random()-.5)*9*S.shake/.35:0,run=S.phase!=="intro";S.k=k;x.save();x.translate(0,Math.round(sh));
+  const B=rtBack(S.r,S.time,S.wet,S.d*1.15,now),sw=Math.min(RW*RS,W/k*RS),shh=Math.min(134*RS,top/k*RS),dh=shh*k/RS;x.fillStyle=ROAD_SKY[S.wet?"wet":S.time][0];x.fillRect(0,0,W,top);x.imageSmoothingEnabled=false;x.drawImage(B,0,134*RS-shh,sw,shh,0,Math.round(top-dh),W,Math.round(dh)+1);
+  const nt=S.time==="night",as=nt?"#2a2738":S.time==="dusk"?"#453d4c":"#4e4a58";x.fillStyle="#1c1230";x.fillRect(0,top-3,W,rh+6);x.fillStyle=as;x.fillRect(0,top,W,rh);x.fillStyle="rgba(255,255,255,.06)";x.fillRect(0,top,W,Math.round(rh*.08));x.fillStyle="#f2c94c";x.fillRect(0,top+3,W,3);x.fillStyle="#f2f2f2";x.fillRect(0,top+rh-6,W,3);
+  const sp=k*.92,off=S.d*sp,lh=rh/3;for(const j of [1,2])for(let i=-1;i<W/(46*k*.5)+2;i++){const a=i*46*k*.5-(off%(46*k*.5));x.fillStyle="rgba(255,255,255,.75)";x.fillRect(Math.round(a),Math.round(top+lh*j-1.5),Math.round(20*k*.5),3);}
+  x.fillStyle=nt?"#1d3a24":"#4f8a3a";x.fillRect(0,top+rh,W,vg+4);x.fillStyle=nt?"#2a5230":"#6fae4a";for(let i=-1;i<W/14+1;i++){const a=i*14-(off*1.05%14);x.fillRect(Math.round(a),top+rh+((i&1)?3:7),5,4);}
+  const LY=S.LY=l=>top+lh*(l+.82),vs=Math.min(lh/24,W/150),vx=S.vx=Math.round(W*.21),vy=LY(S.ly);S.vy=vy-lh*.4;S.gap=lh;S.gx=1;const u=sp;
+  if(S.wet){x.fillStyle="rgba(200,225,255,.16)";for(let i=0;i<5;i++)x.fillRect(wrapX(i*131-off,W+80)-40,top+lh*(.4+i%3),60,4);}
+  const D0=S.d0==null?S.d:S.d0,draw=[];if(S.phase==="play"||S.phase==="end")for(const o of S.O){const X=vx+(o.at-(S.d-D0))*u;if(X<-60||X>W+60)continue;if(o.x&&o.g)continue;draw.push({y:LY(o.l),f:()=>{const c=rtI(o.k),s=Math.max(1.6,lh/(o.g?25:23)),b=o.g?Math.sin(now/170+o.at)*3-lh*.16:0;x.fillStyle="rgba(10,6,20,.3)";x.beginPath();x.ellipse(X,LY(o.l)+1,c.width*s*.42,4,0,0,7);x.fill();RMK.put(x,c,X,LY(o.l)+b+(o.x?-Math.min(40,(now-o.x)*.12):0),s,{ay:1,f:o.k==="cr_buffalo",r:o.x?(now-o.x)*.006:0});}});}
+  draw.push({y:vy+.5,f:()=>{x.fillStyle="rgba(10,6,20,.35)";x.beginPath();x.ellipse(vx,vy,27*vs,3*vs,0,0,7);x.fill();if(!RMK.calm()&&S.v>10)for(let i=0;i<5;i++){const a=((now/60)+i*7)%34;x.fillStyle=`rgba(240,232,214,${.55-a/62})`;const s=Math.max(3,8-a*.14);x.fillRect(vx-27*vs-a*2.2,vy-5-a*.35,s,s);}
+    rtVan(x,S.car,vx,vy-(S.v>10&&Math.sin(now/70)>.6?1.5:0),vs,now,1);if(nt||S.wet){x.save();x.globalCompositeOperation="lighter";const g=x.createLinearGradient(vx+22*vs,0,vx+22*vs+W*.4,0);g.addColorStop(0,"rgba(255,240,180,.34)");g.addColorStop(1,"rgba(255,230,150,0)");x.fillStyle=g;x.beginPath();x.moveTo(vx+22*vs,vy-11*vs);x.lineTo(vx+22*vs+W*.4,vy-24*vs);x.lineTo(vx+22*vs+W*.4,vy+3*vs);x.lineTo(vx+22*vs,vy-6*vs);x.fill();x.restore();}}});
+  draw.sort((a,b)=>a.y-b.y).forEach(q=>q.f());if(S.wet&&!RMK.calm()){x.fillStyle="rgba(205,222,250,.5)";for(let i=0;i<40;i++)x.fillRect(wrapX(i*47-now*.3,W+20)-10,wrapX(i*61+now*.9,H+20)-10,2,14);}
+  if(S.phase==="play"){const p=Math.min(1,S.t/this.T),bw=W-24;x.fillStyle="#120c22";x.fillRect(12,10,bw,10);x.fillStyle="#ffd34d";x.fillRect(14,12,(bw-4)*p,6);rtVan(x,S.car,14+(bw-4)*p,26,.42,0,1);if(S.t<.9)rtTxt(x,"ไปเลย!",W/2,H*.3,34,"#ffd34d");}
+  RMK.parts(S,x,S.dt||.016);x.restore();}});
+/* ---------- 2) the pump: hold and let go on the exact baht, then two tyres ---------- */
+RT_PLAY.pump=Object.assign(RTM.make("rtpump","ic_pump","แวะปั๊ม"),{
+ init(S){S.car=S.car==="none"?"minibus":S.car;S.goal=[300,400,500,600,800][Math.floor(Math.random()*5)];S.amt=0;S.pt=[];S.n=0;S.ev=(ROAD_CAR[S.car]||{}).fuel==="ev";},
+ intro:S=>RMK.who("coach","happy",S.ev?"กดค้างชาร์จไฟ ปล่อยให้ตรงยอดเป๊ะ แล้วเติมลมยางสองล้อ":"กดค้างเติมน้ำมัน ปล่อยให้ตรงยอดเป๊ะ แล้วเติมลมยางสองล้อ"),
+ begin(S){S.m="fuel";this.btn();const el=this.el(),dn=e=>{const S=this.st;if(!S||S.phase!=="play"||!e.target.closest("[data-hold],.rmst"))return;e.preventDefault();if(S.m==="fuel"&&!S.lock){S.on=1;S.on0=performance.now();}else if(S.m==="air")this.air();},up=()=>{const S=this.st;if(S&&S.on){S.on=0;this.fuel();}};el.onpointerdown=dn;el.onpointerup=el.onpointercancel=el.onpointerleave=up;},
+ btn(){const S=this.st;RMK.ctl(this,S.m==="fuel"?`<button class="btn primary" data-hold>${"กดค้าง"}</button>`:`<button class="btn primary" data-hold>${"หยุดเข็ม!"}</button>`);},
+ key(e){if(e.key!==" "&&e.key!=="Enter")return;e.preventDefault();e.stopPropagation();if(e.repeat)return;const S=this.st;if(S.m==="air")this.air();else if(!S.lock){if(S.on){S.on=0;this.fuel();}else{S.on=1;}}},
+ grade(d,a,b){return d<=a?"p":d<=b?"g":"m";},
+ fuel(){const S=this.st;if(S.lock)return;if(S.amt<20){S.amt=0;return;}S.lock=1;const d=Math.abs(S.amt-S.goal),g=this.grade(d,8,45);S.pt.push(g);S.nz=0;RMK.sfx(g==="p"?"level":g==="g"?"good":"miss");RMK.pop(this,S.W*.5,S.H*.32,g==="p"?"เป๊ะ!":g==="g"?"เกือบตรง":S.amt>S.goal?"เกินไปนิด":"ขาดไปหน่อย",g);if(g==="p")RMK.burst(S,S.W*.3,S.H*.5,18,["#ffd34d","#fff","#7dff9a"],180,240,.7,6);setTimeout(()=>{if(this.st!==S)return;S.m="air";S.n=0;S.at=performance.now();S.lock=0;this.btn();},900);},
+ psi(now){const S=this.st,w=(now-S.at)/1000*(S.n?1.55:1.15);return Math.abs(((w*1.05)%2)-1);},
+ air(){const S=this.st;if(S.lock)return;S.lock=1;const v=this.psi(performance.now()),g=this.grade(Math.abs(v-.68),.055,.13);S.stop=v;S.pt.push(g);RMK.sfx(g==="p"?"level":g==="g"?"good":"miss");RMK.pop(this,S.W*.5,S.H*.3,g==="p"?"32 พอดี!":g==="g"?"ใช้ได้":v>.68?"แข็งไป":"อ่อนไป",g);S.jmp=performance.now();
+  setTimeout(()=>{if(this.st!==S)return;S.n++;S.lock=0;S.stop=null;S.at=performance.now();if(S.n>=2)this.fin();},850);},
+ fin(){const S=this.st,p=S.pt.reduce((a,g)=>a+(g==="p"?2:g==="g"?1:0),0),n=p>=5?3:p>=3?2:1;this.over(n,n===3?"มือเติมระดับโปร!":n===2?"รถพร้อมวิ่งแล้ว":"วิ่งได้เหมือนกันนะ",[`${"เป๊ะ"} ${S.pt.filter(g=>g==="p").length}/3`],S.pt[0]==="p"?100:0);},
+ step(dt,now){const S=this.st;S.dt=dt;if(S.phase!=="play")return;S.t+=dt;if(S.on&&S.m==="fuel"){const h=(now-(S.on0||now))/1000;S.amt+=dt*Math.min(330,120+h*190);if(Math.random()<.3)RMK.sfx("tick");if(S.amt>S.goal+90){S.on=0;this.fuel();}}this.num(S.m==="fuel"?`<b>฿${S.goal}</b>`:`${"ล้อ"} <b>${Math.min(2,S.n+1)}</b>/2`);},
+ paint(x,W,H,now){const S=this.st,fy=Math.round(H*.86),s=Math.min(W/122,H/92,3.6);if(!RMK.cover(x,"bg_gas_station.webp",0,0,W,H,.62,.7,1))RMK.grad(x,0,0,W,H,"#8fb8e0","#e8a06a");RMK.grad(x,0,H*.4,W,H*.6,"rgba(16,10,30,0)","rgba(16,10,30,.42)");
+  const px=W*.2,ph=62*s*.62,pw=30*s*.62,vx=W*.64,jm=S.jmp?Math.max(0,1-(now-S.jmp)/260):0;x.fillStyle="rgba(10,6,20,.4)";x.fillRect(px-pw*.8,fy-3,pw*1.6,7);
+  /* the pump */
+  const bx=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(px+a*s*.62),Math.round(fy+b*s*.62),Math.round(w*s*.62),Math.round(h*s*.62));};bx(-17,-64,34,64,"#120c1c");bx(-15,-62,30,60,"#e23b4e");bx(-15,-62,4,60,"#ff7a84");bx(-15,-8,30,6,"#8a1c30");bx(-12,-57,24,20,"#120c1c");bx(-11,-56,22,18,"#0f2a1c");bx(-9,-33,18,9,"#f6ecd4");bx(15,-46,4,22,"#2a2436");
+  const led=Math.max(11,s*4.2);x.font=`700 ${led}px "MTM Num","Pixelify Sans",monospace`;x.textAlign="center";x.fillStyle="#7dff9a";x.fillText(S.phase==="intro"?"0":String(Math.round(S.amt)),px,fy-45*s*.62);x.fillStyle="#7a1a2a";x.font=`700 ${Math.max(9,led*.72)}px "IBM Plex Sans Thai",sans-serif`;x.fillText(S.ev?"ไฟ":"น้ำมัน",px,fy-26.4*s*.62);
+  /* hose and car */
+  const cxr=vx-20*s,hy=fy-13*s;if(S.m!=="air"&&S.phase==="play"){x.strokeStyle="#120c1c";x.lineWidth=5;x.beginPath();x.moveTo(px+17*s*.62,fy-28*s);x.quadraticCurveTo((px+cxr)/2,fy-4*s+(S.on?Math.sin(now/60)*3:0),cxr,hy);x.stroke();x.strokeStyle="#5a527a";x.lineWidth=2;x.stroke();if(S.on)for(let i=0;i<3;i++){const u=((now/420)+i/3)%1,a=px+17*s*.62+(cxr-px-17*s*.62)*u,b=(1-u)*(1-u)*(fy-28*s)+2*(1-u)*u*(fy-4*s)+u*u*hy;x.fillStyle=S.ev?"#8fe0ff":"#ffd34d";x.fillRect(a-3,b-3,6,6);}}
+  const cs=Math.min(H*.42,34*s);drawFrame(x,img("coach_daeng_"+(typeof xmasOn==="function"&&xmasOn()?"xmas_":"")+"sheet.webp"),S.pt.length&&S.pt[S.pt.length-1]==="p"?ROW.win:ROW.idle,S.pt.length&&S.pt[S.pt.length-1]==="p"?2+Math.floor(now/160)%2:Math.floor(now/320)%4,W*.41,fy,cs,false);
+  x.fillStyle="rgba(10,6,20,.4)";x.beginPath();x.ellipse(vx,fy,28*s,3*s,0,0,7);x.fill();rtVan(x,S.car,vx,fy-(S.on?Math.abs(Math.sin(now/90))*2:0)-jm*8,s,now,1);
+    if(S.phase==="play"&&S.m==="fuel"){const v=S.amt/(S.goal+90),bw=W-32,g=S.goal/(S.goal+90);x.fillStyle="#120c22";x.fillRect(14,14,bw+4,26);x.fillStyle="#2a2146";x.fillRect(16,16,bw,22);x.fillStyle="#2f8a4f";x.fillRect(16+bw*(g-45/(S.goal+90)),16,bw*90/(S.goal+90),22);x.fillStyle="#7dff9a";x.fillRect(16+bw*(g-8/(S.goal+90)),16,Math.max(4,bw*16/(S.goal+90)),22);x.fillStyle="#ffd34d";x.fillRect(16,20,bw*Math.min(1,v),14);x.fillStyle="#fff";x.fillRect(14+bw*Math.min(1,v),14,4,26);rtTxt(x,`฿${Math.round(S.amt)}`,W/2,72,30,"#fff");}
+  if(S.phase==="play"&&S.m==="air"){const v=S.stop!=null?S.stop:this.psi(now),R=Math.min(W*.24,H*.2,96),cx=W/2,cy=Math.max(R+34,H*.3),A=q=>Math.PI*(1.12+q*.76*1.02);x.lineCap="butt";for(const [w,c,a,b] of [[24,"#120c22",-.03,1.03],[18,"#5a527a",0,1],[18,"#2f8a4f",.55,.81],[18,"#7dff9a",.625,.735]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.arc(cx,cy,R,A(a),A(b));x.stroke();}
+   const a=A(v);x.strokeStyle="#120c22";x.lineWidth=9;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*(R-6),cy+Math.sin(a)*(R-6));x.stroke();x.strokeStyle="#ffd34d";x.lineWidth=5;x.stroke();x.fillStyle="#e23b4e";x.beginPath();x.arc(cx,cy,9,0,7);x.fill();rtTxt(x,String(Math.round(12+v*29.4)),cx,cy+34,26,"#fff");
+   const wx=vx+(S.n?14.5:-16.5)*s;x.strokeStyle="#ffd34d";x.lineWidth=3;x.strokeRect(Math.round(wx-6*s-3+Math.sin(now/120)*2),Math.round(fy-9*s),12*s+6,10*s);}
+  RMK.parts(S,x,S.dt||.016);}});
+/* ---------- 3) the food stall: who ordered what ---------- */
+const RT_MENU={north:["khaosoi","saiua","ngiao","nong"],isan:["somtam","gaiyang","sticky","larb"],central:["boat","padthai","mokaeng","khaochae"],south:["khaoyam","roti","friedch","chachak"]};
+const RT_FN={khaosoi:"ข้าวซอย",saiua:"ไส้อั่ว",ngiao:"ขนมจีนน้ำเงี้ยว",nong:"น้ำพริกหนุ่ม",somtam:"ส้มตำ",gaiyang:"ไก่ย่าง",sticky:"ข้าวเหนียว",larb:"ลาบ",boat:"ก๋วยเตี๋ยวเรือ",padthai:"ผัดไทย",mokaeng:"ขนมหม้อแกง",khaochae:"ข้าวแช่",khaoyam:"ข้าวยำ",roti:"โรตี",friedch:"ไก่ทอดหาดใหญ่",chachak:"ชาชัก"};
+RT_PLAY.food=Object.assign(RTM.make("rtfood","ic_food","ร้านข้างทาง"),{
+ init(S){const P=S.ids.filter(id=>G&&G.F[id]).slice(0,S.coach?3:4).map(id=>({id,n:rtNm(id),f:faceSrc(id,"happy","casual"),sh:()=>sheetFor(G.F[id])}));if(S.coach)P.push({id:"coach",n:"ครูแดง",f:faceSrc("coach","happy"),sh:()=>img("coach_daeng_"+(typeof xmasOn==="function"&&xmasOn()?"xmas_":"")+"sheet.webp")});
+  for(const [k,n] of [["wit","ลุงโต๊ะข้างๆ"],["som","พี่โต๊ะข้างๆ"]])if(P.length<3)P.push({id:k,n,sh:()=>img("staff_"+k+"_sheet.webp")});S.Q=P;S.ok=0;S.bad=0;S.rd=0;S.tot=0;},
+ intro:S=>RMK.who("coach","happy","ดูให้ดีว่าใครสั่งอะไร พออาหารมาก็แตะคนให้ถูก"),
+ begin(){const st=RMK.q(this,".rmst");st.onpointerdown=e=>{const S=this.st;if(!S||S.phase!=="play"||!S.ask||!S.PX)return;const X=e.clientX-st.getBoundingClientRect().left;let b=0,m=1e9;S.PX.forEach((q,i)=>{const d=Math.abs(q-X);if(d<m){m=d;b=i;}});this.press("p",b);};this.round();},
+ round(){const S=this.st,M=RT_MENU[S.r].slice();for(let i=M.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[M[i],M[j]]=[M[j],M[i]];}S.Q.forEach((p,i)=>{p.o=M[i%M.length];p.done=0;p.r=null;});S.ord=S.Q.map((_,i)=>i).sort(()=>Math.random()-.5);S.show=performance.now();S.showT=S.rd?1700:2500;S.ask=null;S.tot+=S.Q.length;RMK.ctl(this,`<button class="btn" disabled>${"จำให้ดี…"}</button>`);RMK.sfx("pop");},
+ serve(){const S=this.st,i=S.ord.shift();if(i==null){S.rd++;S.ask=null;if(S.rd>=2)setTimeout(()=>{if(this.st===S)this.fin();},500);else setTimeout(()=>{if(this.st===S)this.round();},650);return;}S.ask={o:S.Q[i].o,t:performance.now()};RMK.ctl(this,S.Q.map((p,j)=>`<button class="btn rtpb" data-rg="p" data-v="${j}" ${p.done?"disabled":""}>${p.f?`<img src="${p.f}" alt="">`:""}<span>${esc(p.n)}</span></button>`).join(""));this.el()._at=0;},
+ press(k,v){const S=this.st;if(k!=="p"||!S||S.phase!=="play"||!S.ask)return;const p=S.Q[+v];if(!p||p.done)return;const good=p.o===S.ask.o,X=S.PX?S.PX[+v]:S.W/2;if(good){S.ok++;p.done=1;p.r={g:1,t:performance.now()};RMK.sfx("whrise"+Math.min(8,S.ok));RMK.pop(this,X,S.PY||120,"ใช่เลย!","p");RMK.burst(S,X,(S.PY||120)+30,12,["#ffd34d","#ff8ac0","#fff"],150,220,.6,5);}
+  else{S.bad++;p.r={g:0,t:performance.now()};const w=S.Q.find(q=>q.o===S.ask.o&&!q.done);if(w){w.done=1;w.r={g:2,t:performance.now()};}RMK.sfx("miss");RMK.pop(this,X,S.PY||120,"ไม่ใช่ของฉัน","m");}S.ask=null;setTimeout(()=>{if(this.st===S)this.serve();},560);},
+ key(e){const n=+e.key;if(n>=1&&n<=4){e.preventDefault();e.stopPropagation();this.press("p",n-1);}},
+ fin(){const S=this.st,n=S.bad<=0?3:S.ok/S.tot>=.6?2:1;this.over(n,n===3?"จำแม่นทุกจาน!":n===2?"อิ่มกันทั้งโต๊ะ":"สลับจานกันนิดหน่อย",[`${"เสิร์ฟถูก"} ${S.ok}/${S.tot}`],0);},
+ step(dt,now){const S=this.st;S.dt=dt;if(S.phase!=="play")return;if(S.show&&now-S.show>S.showT){S.show=0;this.serve();}this.num(`${"ถูก"} <b>${S.ok}</b>`);},
+ skip(dt){const S=this.st;if(S.show)S.show+=dt*1000;},
+ paint(x,W,H,now){const S=this.st,bg={north:"bg_night_north",isan:"bg_night_isan",central:"bg_market_morning",south:"bg_night_south"}[S.r]+".webp";if(!RMK.cover(x,bg,0,0,W,H,.5,.55,1.1))RMK.grad(x,0,0,W,H,"#2a1d4a","#5a3a5a");RMK.grad(x,0,0,W,H,"rgba(16,10,30,.12)","rgba(16,10,30,.5)");
+  const n=S.Q.length,ty=Math.round(H*.68),gp=Math.min(W/(n+.15),150),x0=W/2-gp*(n-1)/2,ch=Math.min(gp*1.42,H*.4,170);S.PX=S.Q.map((_,i)=>x0+gp*i);S.PY=ty-ch*.95;
+  for(let i=0;i<W/34+1;i++){x.fillStyle=i%2?"#f6ede0":"#e23b4e";x.fillRect(i*34-6,0,34,20);x.beginPath();x.arc(i*34+11,20,17,0,Math.PI);x.fill();}
+  S.Q.forEach((p,i)=>{const X=S.PX[i],hap=p.r&&p.r.g===1&&now-p.r.t<700,no=p.r&&p.r.g===0&&now-p.r.t<420;try{drawFrame(x,p.sh(),hap?ROW.win:ROW.idle,hap?2+Math.floor(now/130)%2:Math.floor(now/300+i)%4,X+(no?Math.sin(now/28)*5:0),ty+ch*.2-(hap?Math.abs(Math.sin(now/90))*8:0),ch,i>=n/2);}catch(e){}});
+  x.fillStyle="#120c1c";x.fillRect(0,ty-2,W,H-ty+2);x.fillStyle="#8a5a34";x.fillRect(0,ty,W,8);x.fillStyle="#b87a48";x.fillRect(0,ty,W,3);for(let i=0;i<W/22+1;i++)for(let j=0;j<Math.ceil((H-ty-8)/22);j++){x.fillStyle=(i+j)%2?"#f2e8d8":"#c8404e";x.fillRect(i*22,ty+8+j*22,22,22);}RMK.grad(x,0,ty+8,W,H-ty,"rgba(20,8,16,0)","rgba(20,8,16,.45)");
+  S.Q.forEach((p,i)=>{const X=S.PX[i];rtTxt(x,p.n,X,ty+30,Math.min(16,gp*.17),"#fff");if(p.done){const c=rtI("fd_"+p.o);RMK.put(x,c,X,ty+4,Math.max(2,gp/42),{ay:1});}
+   if(S.show){const c=rtI("fd_"+p.o),q=Math.min(1,(now-S.show)/140),bw=Math.min(gp*.92,96)*q,bh=bw*.78,by=Math.max(28,S.PY-bh-6);x.fillStyle="#1c1230";x.fillRect(X-bw/2-3,by-3,bw+6,bh+6);x.fillStyle="#fff8ea";x.fillRect(X-bw/2,by,bw,bh);x.fillStyle="#fff8ea";RMK.poly(x,"#fff8ea",X-6,by+bh,X+6,by+bh,X,by+bh+10);if(q>=1)RMK.put(x,c,X,by+bh/2,bw/30);}});
+  if(S.show&&S.phase==="play"){const q=1-(now-S.show)/S.showT;x.fillStyle="#120c22";x.fillRect(W*.2-2,H-20,W*.6+4,12);x.fillStyle="#ffd34d";x.fillRect(W*.2,H-18,W*.6*Math.max(0,q),8);}
+  if(S.ask){const c=rtI("fd_"+S.ask.o),q=Math.min(1,(now-S.ask.t)/180),Y=H-(H-ty)*.36,s=Math.min(5,W/90);RMK.put(x,c,W/2+(1-q)*W*.5,Y,s);rtTxt(x,RT_FN[S.ask.o]+" "+"ของใคร?",W/2,H-12,Math.min(22,W*.056),"#ffd34d");}
+  RMK.parts(S,x,S.dt||.016);}});
+/* ---------- 4) the view point: one picture with everybody smiling ---------- */
+const RT_VIEW={north:"bg_mountain.webp",isan:"bg_lotuslake.webp",central:"bg_region_central.webp",south:"bg_samila.webp"},RT_BOMB={north:"cr_elephant",isan:"cr_buffalo",central:"cr_monkey",south:"cr_hornbill"};
+/* the same painter for the live view, the print and the page in the travel book: P = [[id, smiling]], b = who walked in */
+function rtGroup(x,W,H,o,now){RMK.cover(x,RT_VIEW[o.r]||"bg_mountain.webp",0,0,W,H,.5,.62,1.05)||RMK.grad(x,0,0,W,H,"#8fc8f0","#6aa84a");RMK.grad(x,0,H*.55,W,H*.45,"rgba(16,10,30,0)","rgba(16,10,30,.3)");const n=o.P.length,ch=Math.min(H*.6,W/(n*.44+.6)),gp=Math.min(ch*.56,(W-ch*.52)/Math.max(1,n-1||1)),fy=H*.93;
+ o.P.forEach((p,i)=>{const X=W/2+(i-(n-1)/2)*gp,sh=p.id==="coach"?img("coach_daeng_"+(typeof xmasOn==="function"&&xmasOn()?"xmas_":"")+"sheet.webp"):G&&G.F[p.id]?sheetFor(G.F[p.id]):null;if(!sh)return;x.fillStyle="rgba(10,6,20,.3)";x.beginPath();x.ellipse(X,fy,ch*.2,ch*.04,0,0,7);x.fill();const f=Math.floor((now||0)/150+i);
+  if(p.ok)drawFrame(x,sh,ROW.win,2+(now?f%2:i%2),X,fy-(now?Math.abs(Math.sin(now/130+i))*ch*.04:0),ch,i>=n/2);else drawFrame(x,sh,p.m===1?ROW.walk:ROW.idle,p.m===1?f%4:0,X,fy,ch,p.m===2?i<n/2:i>=n/2);
+  if(!p.ok&&now){rtTxt(x,p.m===0?"z z":p.m===1?"?":"…",X+ch*.16,fy-ch*.86,Math.max(12,ch*.15),"#cfe6ff");}});
+ if(o.b!=null){const c=rtI(RT_BOMB[o.r]),s=ch/28;RMK.put(x,c,o.b*W,fy+ch*.07,s,{ay:1});}}
+RT_PLAY.photo=Object.assign(RTM.make("rtphoto","ic_cam","จุดชมวิว"),{
+ init(S){S.Q=S.ids.filter(id=>G&&G.F[id]).slice(0,S.coach?4:5).map(id=>({id,n:rtNm(id)}));if(S.coach)S.Q.push({id:"coach",n:"ครูแดง"});S.sh=3;S.best=null;S.c0=performance.now();this.cyc(S,0);},
+ /* a cycle: somebody blinks, looks away, asks something — and once in it, everybody smiles */
+ cyc(S,k){S.k=k;S.len=2.5-Math.min(2,k)*.12;S.win=.75+Math.random()*(S.len-1.7);S.wl=.74-Math.min(3,k)*.05;S.bad=S.Q.map(()=>({m:Math.floor(Math.random()*3)}));S.f0=Math.floor(Math.random()*S.Q.length);S.f1=Math.floor(Math.random()*S.Q.length);S.bomb=k%3===2;},
+ intro:S=>RMK.who(S.ids.find(id=>CANON_IDS.includes(id))||"mali","happy","มีฟิล์มสามใบ รอให้ทุกคนยิ้มพร้อมกันแล้วค่อยกดนะคะ"),
+ begin(S){S.c0=performance.now();RMK.ctl(this,`<button class="btn primary" data-snap>${"แชะ!"}</button>`);const el=this.el();el.onpointerdown=e=>{if(!e.target.closest("[data-snap],.rmst"))return;const S=this.st;if(S&&S.phase==="play"){e.preventDefault();this.snap();}};},
+ key(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!e.repeat)this.snap();}},
+ look(now){const S=this.st,t=(now-S.c0)/1000,all=t>=S.win&&t<S.win+S.wl;S.Q.forEach((p,i)=>{p.ok=all||(t<S.win?i!==S.f0&&i!==S.f1:i!==(S.f0+1)%S.Q.length);p.m=S.bad[i].m;});return all;},
+ snap(){const S=this.st,now=performance.now();if(S.fz)return;this.look(now);const n=S.Q.filter(p=>p.ok).length,all=n===S.Q.length,b=S.bomb?S.bx:null,sc=n/S.Q.length+(b!=null&&b>.1&&b<.9?.05:0);S.sh--;S.fz=now;S.pic={r:S.r,P:S.Q.map(p=>({id:p.id,ok:p.ok,m:p.m})),b};if(!S.best||sc>S.best.sc)S.best={sc,n,all,pic:S.pic};RMK.sfx("whstamp");if(all)setTimeout(()=>RMK.sfx("level"),90);
+  const bad=S.Q.find(p=>!p.ok);RMK.pop(this,S.W/2,S.H*.24,all?"ยิ้มครบทุกคน!":bad?`${bad.n}${["หลับตา","หันไปถาม","มองไปทางอื่น"][bad.m]}`:"",all?"p":"m");setTimeout(()=>{if(this.st!==S)return;S.fz=0;if(S.sh<=0||S.best.all&&S.best.sc>1){this.fin();return;}this.cyc(S,S.k+1);S.c0=performance.now();},950);},
+ fin(){const S=this.st,B=S.best,n=B.all?3:B.n/S.Q.length>=.6?2:1;this.over(n,B.all?"ใบนี้ใส่กรอบเลย!":n===2?"เกือบครบ น่ารักไปอีกแบบ":"หลุดแต่ฮา เก็บไว้ดูกัน",[`${"ยิ้ม"} ${B.n}/${S.Q.length}`,"เก็บไว้ในสมุดเดินทางแล้ว"],0,{n,r:S.r,b:B.pic.b==null?null:+B.pic.b.toFixed(2),P:B.pic.P.map(p=>[p.id,p.ok?1:0,p.m||0])});},
+ step(dt,now){const S=this.st;S.dt=dt;const t=(now-S.c0)/1000;if(S.phase!=="end"&&!S.fz&&t>S.len){this.cyc(S,(S.k||0)+1);S.c0=now;}if(S.bomb)S.bx=-.12+t/S.len*1.24;this.num(`${"ฟิล์ม"} <b>${S.sh}</b>`);},
+ skip(dt){this.st.c0+=dt*1000;},
+ paint(x,W,H,now){const S=this.st;if(S.phase==="end"){RMK.grad(x,0,0,W,H,"#2a2146","#171028");const pw=Math.min(W*.84,H*.86),ph=pw*.86,B=S.best;x.save();x.translate(W/2,Math.max(ph*.5+14,H*.34));x.rotate(-.045);x.fillStyle="#120c1c";x.fillRect(-pw/2-4,-ph/2-4,pw+8,ph+8);x.fillStyle="#fbf6ea";x.fillRect(-pw/2,-ph/2,pw,ph);x.beginPath();x.rect(-pw/2+10,-ph/2+10,pw-20,ph*.76);x.clip();x.translate(-pw/2+10,-ph/2+10);rtGroup(x,pw-20,ph*.76,B.pic,0);x.restore();return;}
+  if(!S.fz)this.look(now);rtGroup(x,W,H,S.fz?S.pic:{r:S.r,P:S.Q,b:S.bomb?S.bx:null},S.fz?S.fz:now);
+  const all=!S.fz&&S.phase==="play"&&S.Q.every(p=>p.ok),m=16,l=30,c=all?"#7dff9a":"#fff";x.fillStyle=c;for(const [a,b,sx,sy] of [[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]]){x.fillRect(sx>0?a:a-l,sy>0?b:b-4,l,4);x.fillRect(sx>0?a:a-4,sy>0?b:b-l,4,l);}x.fillRect(W/2-10,H/2-1,20,2);x.fillRect(W/2-1,H/2-10,2,20);
+  if(S.fz){const q=Math.max(0,1-(performance.now()-S.fz)/230);if(q>0&&!RMK.calm()){x.fillStyle=`rgba(255,255,255,${q})`;x.fillRect(0,0,W,H);}}}});
+
+/* v1.91.567 (Man, 28 Dec: "people should enjoy the road and the story of every province — the main quest for the belts, the side quests of the four champions, all the way to the last boss"):
+   what is waiting where, on the map, at the pump, at the town gate and in one travel book. Nothing here decides anything; it reads what the chapter already knows. */
+const rgFace=(G,r)=>{const cid=(REGION.champId||{})[r]||RG_CID0[r];return G.F[cid]&&REGIONAL_IDS.includes(cid)?faceSrc(cid,"happy"):`${ASSET}${RG_CID0[r]}_happy_face.webp`;};
+function rgQuest(G,dest){const D=ROAD_DEST[dest],R=G.region,out=[];if(!D||!R)return out;const C=RG[D.r],got=!!((R.belts||{})[D.r]||{})[dest],face=`<img src="${rgFace(G,D.r)}" alt="">`;
+  if(D.final)out.push({k:"main",ic:rtImg("st_final",1.6),h:"เควสหลัก · ชิงแชมป์ภาค",t:C.champ,s:C.nick});
+  else if(!got){const W=RG_PSP[dest];out.push({k:"main",ic:rtImg("ic_glove",2),h:"เควสหลัก · ชิงเข็มขัด",t:REGION.oppName(G,dest),s:`Lv.${rgBeltLv(G,REGION.beltTotal(G))}${W?` · ถนัด${WNAME[W[1]]}`:""}`});}
+  else out.push({k:"fun",ic:rtImg("ic_ring",1.6),h:"เวทีท้องถิ่น",t:"น็อกเอาต์ 3 ไฟต์รวด",s:"ได้เข็มขัดแล้ว มาเอาเงินรางวัลกับประสบการณ์"});
+  const ep=typeof epDueAt==="function"?epDueAt(G,dest):null;if(ep)out.push({k:"side",ic:face,h:`เควสรอง · ${EPIC[D.r].title}`,t:ep.name||C.champ,s:""});
+  else if(!D.final){let sd=null;try{sd=typeof rgSideDue==="function"&&!((R.side||{})[D.r]||{}).won?rgSideDue(G,{dest,abs:gameWeek(G)}):null;}catch(e){}
+    if(sd)out.push({k:"side",ic:face,h:`เควสรอง · ${C.champ}`,t:sd.title||C.champ,s:""});else if(RG_PROV[dest]&&!(R.provMet||{})[dest]&&!(R.joined||{})[RG_CID[D.r]])out.push({k:"side",ic:face,h:"มีคนรอพบ",t:C.champ+"อยู่ในเมืองนี้",s:""});}
+  return out;}
+/* ---------- the map is alive ---------- */
+const RM_CRIT={elephant:[47,75,"ช้างลำปาง","ลำปางมีศูนย์อนุรักษ์ช้างไทย ช้างที่นี่อาบน้ำทุกเช้า"],catfish:[80,13,"ปลาบึกแม่น้ำโขง","ปลาน้ำจืดยักษ์แห่งแม่น้ำโขง ตัวโตได้เกินสองร้อยกิโล"],rooster:[70,99,"ไก่ชนเหลืองหางขาว","ไก่ของพระนเรศวร ถิ่นเดิมอยู่พิษณุโลก"],
+ dino:[105,86,"ไดโนเสาร์ภูเวียง","ฟอสซิลไดโนเสาร์แห่งแรกของไทยเจอที่ภูเวียง ขอนแก่น"],cat:[97,116,"แมวโคราช","แมวสีสวาด แมวมงคลจากพิมาย"],buffalo:[151,95,"ควายไทย","เพื่อนชาวนา ชอบแช่ปลักตอนบ่าย"],monkey:[103,134,"ลิงลพบุรี","เจ้าถิ่นพระปรางค์สามยอด ระวังแว่นตา"],
+ mackerel:[78,178,"ปลาทูแม่กลอง","หน้างอ คอหัก ของแท้ต้องแบบนี้"],whale:[101,203,"วาฬบรูด้า","แวะมาอ้าปากกินปลากะตักที่อ่าวไทยตอนบนทุกปี"],dolphin:[89,251,"โลมาสีชมพู","อยู่ที่ขนอม นครศรีธรรมราช"],dugong:[19,262,"พะยูน","หมูน้ำแห่งทะเลตรัง กินหญ้าทะเลทั้งวัน"],hornbill:[97,313,"นกเงือก","รักเดียวใจเดียว อยู่ป่าฮาลา-บาลา"]};
+const rmCrN=G=>Object.keys((G.region||{}).crit||{}).length;
+function rmLife(G,at){const f=G.region.crit||{},wy=((gameWeek(G)-1)%52)+1,wet=wy>=20&&wy<=42,K=Object.keys(RM_CRIT);return K.map((k,i)=>{const c=RM_CRIT[k],q=RTi["cr_"+k];return `<button class="rm-cr${f[k]?" ok":""}" data-act="rgcr" data-v="${k}" style="${at(c[0],c[1])};--w:${q[0]};--h:${q[1]};--d:${(-(i*4.7)%19).toFixed(1)}s" aria-label="${esc(c[2])}">${rtImg("cr_"+k,1)}</button>`;}).join("")
+  +[0,1,2].map(i=>`<i class="rm-cl" style="top:${[16,46,72][i]}%;--t:${[58,74,66][i]}s;--d:${[-10,-44,-28][i]}s">${rtImg(wet&&i<2?"cloudw":"cloud",2)}</i>`).join("");}
+function rmCrit(k){const c=RM_CRIT[k],R=G.region,e=document.querySelector(`.rm-cr[data-v="${k}"]`);if(!c)return;const nw=!(R.crit=R.crit||{})[k];if(e){e.classList.add("hit");setTimeout(()=>e.classList.remove("hit"),900);const r=e.getBoundingClientRect();if(nw&&!JUICE_RM())for(let i=0;i<5;i++){const n=document.createElement("i");n.className="payc";n.style.width="18px";n.innerHTML=PIC("coin");document.body.appendChild(n);const q=document.getElementById("rmcash"),b=q?q.getBoundingClientRect():{left:innerWidth-60,top:60};const A=mcAnim(n,[{transform:`translate(${r.left}px,${r.top}px) scale(.5)`,opacity:0},{transform:`translate(${r.left+(i-2)*16}px,${r.top-34}px) scale(1.1)`,opacity:1,offset:.35},{transform:`translate(${b.left+6}px,${b.top+4}px) scale(.7)`,opacity:1}],{duration:620,delay:i*45,easing:"ease-in",fill:"both"});if(A)A.onfinish=()=>n.remove();else n.remove();}}
+  AU.sfx&&AU.sfx(nw?"whrise5":"tick");if(nw){R.crit[k]=1;G.cash+=100;save();const n=rmCrN(G),all=n>=Object.keys(RM_CRIT).length;setTimeout(()=>{const q=document.querySelector("#rmcash b");if(q)q.textContent=fmt(G.cash);if(e)e.classList.add("ok");},700);toast(`${c[2]} · ${c[3]} · ${n}/12`);if(all){G.rep=(G.rep||0)+1;save();setTimeout(()=>{AU.sfx&&AU.sfx("level");toast("เจอสัตว์ครบทั้งแผนที่! ชื่อเสียง +1");},1600);}}else toast(`${c[2]} · ${c[3]}`);}
+/* the one who waits at the end */
+function rmBoss(G,at){const R=G.region,F=R.final,n=(R.cups||[]).length,on=F&&!F.won&&gameWeek(G)>=F.abs;return `<button class="rm-pin rm-boss s-b${on?" hot":""}${F?" seen":""}${F&&F.won?" won":""}" style="${at(84,170)}" data-act="rgboss" aria-label="ทีมนาคา"><i>${rtImg("naga",1.4)}</i><span>${F?"ทีมนาคา":"???"}${F&&F.won?"":F?"":` ${n}/4`}</span></button>`;}
+let RM_STN=0;function rmStamp(p){const k=RM_STN++;setTimeout(()=>{try{const R=G.region;R.stSeen=R.stSeen||{};if(!R.stSeen[p]){R.stSeen[p]=1;save();AU.sfx&&AU.sfx("whstamp");const m=document.querySelector(".rm-map");if(m&&!JUICE_RM())mcAnim(m,[{marginTop:"0"},{marginTop:"5px"},{marginTop:"-3px"},{marginTop:"0"}],{duration:180,easing:"steps(6)"});}}catch(e){}RM_STN=0;},760+k*170);}
+/* the price board and the book, down in the sea where nothing is in the way */
+function rmSide(G,car,ft,fp,fb,belts){const w=gameWeek(G),row=(t,me)=>{const p=roadFuel(G,w,t),d=p-roadFuel(G,w-1,t),b=roadFuelBand(p,t);return `<p class="${me?"me":""}"><small>${esc(ROAD_FUELS[t].n)}</small><b class="${b}">${p.toFixed(2)}</b><u class="${d>0?"up":"dn"}">${d>0?"▲":"▼"}</u></p>`;};
+  return `<div class="rm-side"><button class="rm-book" data-act="rgbook">${rtImg("ic_book",2)}<span>${"สมุดเดินทาง"}<b>${belts}/16</b></span></button><div class="rm-tot"><h4>${rtImg("ic_pump",1)}${"ราคาวันนี้"}<em class="${fb}">${rmFuelBand[fb]}</em></h4>${car==="none"?`<p class="me"><small>${"รถทัวร์"}</small><b class="mid">${"ซื้อตั๋วรายหัว"}</b></p>`:row(ft,1)}${["diesel","g95","ev"].filter(t=>car==="none"||t!==ft).slice(0,2).map(t=>row(t)).join("")}</div></div>`;}
+/* ---------- the pump on the confirm page: the car stands there, the numbers run ---------- */
+function rmPump(){const cv=document.getElementById("rmpump"),P=UI.rgPump;if(!cv||!P||cv._on)return;cv._on=1;const lb=document.getElementById("rmlb"),ll=document.getElementById("rmll"),calm=RMK.calm();let tk=0;if(P.fresh)P.t0=performance.now()+(calm?0:240);
+  const step=now=>{if(!cv.isConnected||UI.rgPump!==P)return;const W=cv.clientWidth,H=cv.clientHeight,r=Math.min(2,window.devicePixelRatio||1);if(W&&H){if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r);}const x=cv.getContext("2d");x.setTransform(r,0,0,r,0,0);
+    const e=calm?1:Math.max(0,Math.min(1,(now-P.t0)/1050)),q=1-Math.pow(1-e,2.2),run=e>0&&e<1,out=P.out?(now-P.out)/430:0;if(lb)lb.textContent=Math.round(P.price*q).toLocaleString("en-US");if(ll)ll.textContent=(P.lit*q).toFixed(1);if(run&&now-tk>72){tk=now;AU.sfx&&AU.sfx("tick");}if(e>=1&&!P.dn){P.dn=1;if(P.fresh&&!calm)AU.sfx&&AU.sfx("coin");P.fresh=0;}
+    const B=rtBack(P.region,"day",false,now*.004,now),k=Math.max(W/200,H/96),gy=Math.round(H*.8);x.imageSmoothingEnabled=false;x.drawImage(B,60,B.height-gy/k*RS-8,W/k*RS,gy/k*RS,0,0,W,gy);x.fillStyle="#1c1230";x.fillRect(0,gy-2,W,H);x.fillStyle="#6a6478";x.fillRect(0,gy,W,H-gy);x.fillStyle="#837c92";x.fillRect(0,gy,W,4);
+    const s=H/64;/* the roof over the pump */x.fillStyle="#1c1230";x.fillRect(W*.02,0,W*.96,H*.17+3);x.fillStyle="#f6ecd4";x.fillRect(W*.02+3,0,W*.96-6,H*.17);x.fillStyle="#e23b4e";x.fillRect(W*.02+3,H*.1,W*.96-6,H*.035);x.fillStyle="#2f8a4f";x.fillRect(W*.02+3,H*.135,W*.96-6,H*.035);for(const a of [.09,.9]){x.fillStyle="#1c1230";x.fillRect(W*a-3,H*.17,9,gy-H*.17);x.fillStyle="#cfc6e6";x.fillRect(W*a-1,H*.17,5,gy-H*.17);}
+    const px=W*.24,fy=gy+H*.1,bx=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(px+a*s),Math.round(fy+b*s),Math.round(w*s),Math.round(h*s));};if(P.bus){bx(-9,-33,18,33,"#1c1230");bx(-8,-32,16,31,"#4a7de0");bx(-6,-29,12,10,"#f6ecd4");x.fillStyle="#1c1230";x.font=`700 ${Math.max(9,5*s)}px "IBM Plex Sans Thai",sans-serif`;x.textAlign="center";x.fillText("ตั๋ว",px,fy-21.5*s);}else{bx(-9,-36,18,36,"#1c1230");bx(-8,-35,16,34,"#e23b4e");bx(-8,-35,2,34,"#ff7a84");bx(-6,-32,12,9,"#0f2a1c");bx(-5,-30,q*10,2,"#7dff9a");bx(-5,-27,(q*37%10),2,"#7dff9a");bx(-5,-18,10,5,"#f6ecd4");bx(8,-25,2,11,"#2a2436");}
+    const vx=W*.63+(out>0?Math.pow(out,2)*W*.7:0),vs=s*.92;if(!P.bus&&!out){const a0=px+9*s,b0=fy-15*s,a1=W*.63-22*vs,b1=fy-10*s;x.strokeStyle="#1c1230";x.lineWidth=5;x.beginPath();x.moveTo(a0,b0);x.quadraticCurveTo((a0+a1)/2,fy-1*s+(run?Math.sin(now/55)*2:0),a1,b1);x.stroke();x.strokeStyle="#5a527a";x.lineWidth=2;x.stroke();if(run)for(let i=0;i<3;i++){const u=((now/300)+i/3)%1,a=(1-u)*(1-u)*a0+2*(1-u)*u*(a0+a1)/2+u*u*a1,b=(1-u)*(1-u)*b0+2*(1-u)*u*(fy-s)+u*u*b1;x.fillStyle=P.ev?"#8fe0ff":"#ffd34d";x.fillRect(a-3,b-3,6,6);}}
+    if(out>0&&!calm)for(let i=0;i<8;i++){const a=(now*.2+i*13)%70;x.fillStyle=`rgba(246,236,212,${.7-a/100})`;const z=7+a*.12;x.fillRect(vx-26*vs-a,fy-5-a*.18-z/2,z,z);}
+    x.fillStyle="rgba(10,6,20,.35)";x.beginPath();x.ellipse(vx,fy,27*vs,3*vs,0,0,7);x.fill();rtVan(x,P.car,vx,fy-(run?Math.abs(Math.sin(now/80))*2:out?Math.abs(Math.sin(now/40))*2:0),vs,now,1);}
+   requestAnimationFrame(step);};requestAnimationFrame(step);}
+/* ---------- the travel book ---------- */
+function rgBookHTML(){const R=G.region,t=UI.rgBk||"north",tabs=RG_ORDER.map(r=>`<button class="rb-tab" data-act="rgbook" data-v="${r}" aria-pressed="${t===r}" style="--rc:${RG[r].col}"><img src="${rgFace(G,r)}" alt=""><span>${esc(RG[r].name.replace(/^ภาค/,""))}</span></button>`).join("")+`<button class="rb-tab" data-act="rgbook" data-v="naga" aria-pressed="${t==="naga"}" style="--rc:#2f9a64">${rtImg("naga",1.5,R.final?"":"dk")}<span>${R.final?"นาคา":"???"}</span></button>`;
+  const head=`<h2>${rtImg("ic_book",1.6)}${"สมุดเดินทาง"}</h2><div class="rb-tabs">${tabs}</div>`;
+  if(t==="naga"){const n=(R.cups||[]).length,F=R.final;return head+`<div class="rb-boss">${rtImg("naga",7,F?"":"dk")}<h3>${F?"ทีมนาคา":"ใครบางคนในโกดัง"}</h3><p>${F?F.won?`ชนะแล้ว ${esc(F.score||"")}`:"ไฟต์ใต้ดิน 5 ต่อ 5 ที่โกดังท่าเรือคลองเตย ชนะ 3 ใน 5":"ได้ถ้วยครบสี่ภาคเมื่อไหร่ เขาจะส่งการ์ดสีดำมาเอง"}</p><div class="rb-cups">${RG_ORDER.map(r=>`<span class="${(R.cups||[]).includes(r)?"on":""}">${rtImg("st_final",2)}<small>${esc(RG[r].name.replace(/^ภาค/,""))}</small></span>`).join("")}</div><p class="meta">${"ถ้วยแชมป์ภาค"} ${n}/4</p></div>`+rbAnimals();}
+  const C=RG[t],B=(R.belts||{})[t]||{},c=(R.champ||{})[t]||{},cup=(R.cups||[]).includes(t),E=typeof EPIC!=="undefined"?EPIC[t]:null,S=E?epS(G,t):null,on=E&&epStarted(G,t),op=E?epOpen(G,t):[],ph=C.prov.concat(C.fin).filter(p=>(R.photos||{})[p]);
+  return head+`<div class="rb-pg" style="--rc:${C.col}"><h3>${"เควสหลัก"} · ${"ชิงเจ้า"}${esc(C.name)}</h3><div class="rb-st">${C.prov.map(p=>`<span class="${B[p]?"on":""}">${rtImg("st_"+p,2)}<small>${esc(p==="ubon"?"อุบลฯ":ROAD_DEST[p].name)}</small></span>`).join("")}<span class="cup${cup?" on":""}">${rtImg("st_final",2)}<small>${esc(C.champ)}</small></span></div>
+   ${E?`<h3 class="s">${"เควสรอง"} · ${esc(E.title)}</h3><div class="rb-ep"><img src="${rgFace(G,t)}" alt=""><ol>${E.eps.map(e=>{const dn=S.done[e.id],o=op.includes(e);return `<li class="${dn?"dn":o?"op":""}"><b>${dn||o?esc(e.name||""):"???"}</b><small>${dn?(e.clue?`${"ได้"} ${esc(e.clue)}`:"ผ่านแล้ว"):o?`${"รออยู่ที่"} ${esc(ROAD_DEST[e.dest].name)}`:""}</small></li>`;}).join("")}<li class="${S.fin?"dn":""} big"><b>${S.fin||epAllDone(G,t)?esc((E.fin&&E.fin.name)||"ศึกใหญ่"):"ศึกใหญ่ปิดภาค"}</b></li></ol></div>${on||S.fin?"":`<p class="meta">${esc(C.champ)}${"ยังไม่ได้เล่าให้ฟัง ไปหาเธออีกสักทริป"}</p>`}`:""}
+   ${ph.length?`<h3 class="s">${"รูปจากทริป"}</h3><div class="rb-phs">${ph.map(p=>`<figure><canvas class="rb-ph" data-p="${p}" width="280" height="196"></canvas><figcaption>${esc(ROAD_DEST[p].name)}</figcaption></figure>`).join("")}</div>`:""}</div>`+rbAnimals();}
+const rbAnimals=()=>{const f=G.region.crit||{};return `<h3 class="s">${"สัตว์บนแผนที่"} ${rmCrN(G)}/12</h3><div class="rb-an">${Object.keys(RM_CRIT).map(k=>`<button data-act="rgcrs" data-v="${k}" class="${f[k]?"on":""}" ${f[k]?"":"disabled"} aria-label="${f[k]?esc(RM_CRIT[k][2]):"???"}">${rtImg("cr_"+k,1.5)}</button>`).join("")}</div>`;};
+function rbPaint(){document.querySelectorAll("canvas.rb-ph").forEach(c=>{const q=(G.region.photos||{})[c.dataset.p];if(!q)return;const x=c.getContext("2d");let n=0;const go=()=>{if(!c.isConnected)return;x.setTransform(1,0,0,1,0,0);rtGroup(x,c.width,c.height,{r:q.r,b:q.b,P:q.P.map(p=>({id:p[0],ok:!!p[1],m:p[2]}))},0);if(n++<4)setTimeout(go,280);};go();});}
+if(typeof XMODAL!=="undefined"){XMODAL.rgbook=()=>{setTimeout(rbPaint,0);return {body:rgBookHTML()+`<div class="mfoot"><button class="btn primary" data-act="rgtravel">${"กลับไปแผนที่"}</button></div>`,foot:false};};}
+if(typeof ACT!=="undefined")ACT.rgcrs=d=>{const c=RM_CRIT[d.v];if(c)toast(`${c[2]} · ${c[3]}`);};
 
 /* v1.91.543 (Man 25 Dec: "after the opening gala, is the travel button open, does anyone teach how to travel and what wins the tournament?
    when do the other systems open, and are they taught?") — Kru Daeng's lessons for the regional chapter, on the same ring-the-button engine as gtour.js.
