@@ -350,10 +350,8 @@ const AF_RB={kati:["…Thank you. That's all I need today.", "Then let me tell y
 
 /* her line on the result card: picked once per bout, each list goes round before it repeats */
 function boutSay(U){if(!U||!U.F||!U.F.result)return null;const r=U.F.result,id=U.b.a;if(r.win==="D"||!G.F[id])return null;if(!U.herSay){const w=r.win==="A",T=w?BT_WIN:BT_LOSE;U.herSay={id,w,t:pickR(T[id]||T.any,G,(w?"bw_":"bl_")+id)};}return U.herSay;}
-const _resultHTML=resultHTML;
-resultHTML=function(){const h=_resultHTML.apply(this,arguments);let S=null;try{S=boutSay(UI.fight);}catch(e){}if(!S)return h;
-  const row=`<div class="ctip hersay"><img src="${!S.w&&S.id==="fah"?ASSET+"fah_angry_face.webp":faceSrc(S.id,S.w?"happy":"flustered",S.id==="prod_B"?"casual":"fight")}" alt=""><span><b>${esc(G.F[S.id].name)}:</b> ${esc(S.t)}</span></div>`;
-  const i=h.indexOf('<ul class="insight">'),j=h.indexOf('<div class="rs3">'),k=i>=0?i:j;return k<0?h:h.slice(0,k)+row+h.slice(k);};
+/* v1.91.561: her line moved into the review (result.js), so the result page fits one screen */
+const herSayHTML=S=>`<div class="ctip hersay"><img src="${!S.w&&S.id==="fah"?ASSET+"fah_angry_face.webp":faceSrc(S.id,S.w?"happy":"flustered",S.id==="prod_B"?"casual":"fight")}" alt=""><span><b>${esc(G.F[S.id].name)}:</b> ${esc(S.t)}</span></div>`;
 /* who calls whom older sister */
 const AF_ELD={kati:["rin","ploy","pailin","tabtim","chaba"],mali:["kati","rin","ploy","fah","prod_B","pailin","tabtim","chaba","alicia"],rin:["ploy","pailin"],fah:["ploy","rin","pailin"],prod_B:["ploy","pailin"]};
 const afName=(by,f)=>{const n=f.name;if(!(AF_ELD[by]||[]).includes(f.id))return n;return CUR_LANG==="ja"?n+"\u5148\u8f29":CUR_LANG==="zh"?n+"\u59d0":CUR_LANG==="en"?n:""+n;};

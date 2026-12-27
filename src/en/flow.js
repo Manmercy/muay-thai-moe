@@ -29,24 +29,23 @@ function flBarHTML(R){if(!flOk()||R.length<2)return "";const S=flS(G),sp=typeof 
    <div class="flrow">${chip("tr","Train",S.tr)}${chip("fp","Fight plan",S.fp)}${P?chip("sp","Sparring partners",P.auto):""}</div></div>`;}
 
 /* ---------- 2 the training sheet ---------- */
-/* v1.91.561 (Man, 27 Dec: "the one-by-one training page was better the old way, just make it a bit easier; playing the gauge yourself should pay more than automatic"):
-   the picture in the middle, programmes on both sides, as before. What is easier: Kru's pick is marked on its own tile, what the programme raises is named,
-   each intensity says how tired she will be, and the two ways to train are two buttons with what they pay written on them */
-const TS_ALL=()=>[["balanced","Balanced","⚖"],...QH_L,...QH_R];
+/* v1.91.561 (Man, 27 Dec: "the one-by-one training page was better the old way, just make it a bit easier; playing the gauge yourself should pay more than automatic", then
+   "show light and heavy with a gauge, not words · drop Kru's advice on top, people can look at it outside · prettier programme buttons, clean, minimal, beautiful pixel · the title says choose a programme"):
+   the picture in the middle, programmes on both sides. The only words are the programmes, what they raise, and the two ways to train with what they pay */
 const tsHand=f=>!!f&&!f.injury&&f.plan.preset!=="rest"&&f.plan.preset!=="prep";
-function trSheetHTML(id){const f=G.F[id];if(!f)return "";let A=null;try{A=trainAdvice(f);}catch(e){}
-  const wait=!!(A&&A.two&&!A.two.pick&&!TW.bad&&!twGet(f));if(wait)A=null; /* Kru needs a second or two to look at her first; no pick is shown until it is final, so the mark never jumps */
-  const cur=f.plan.preset,it=f.plan.intensity,hand=tsHand(f),I=drillInt(f),nm=k=>(TS_ALL().find(t=>t[0]===k)||["",PRESETS[k].name])[1],dsc=k=>esc((PRESETS[k].desc||"").split(":").pop().trim()),sp=k=>typeof sparPresetHit==="function"&&sparPresetHit(G,f,k);
-  const tile=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}${sp(k)?" sup":""}${A&&A.p===k?" rec":""}" data-act="preset" data-f="${id}" data-v="${k}" aria-pressed="${cur===k}" ${f.injury&&k!=="rest"?"disabled":""}>${sp(k)?sparTag(G,f,k):""}<span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b>${A&&A.p===k?"<em>Best</em>":""}</button>`;
+function trSheetHTML(id){const f=G.F[id];if(!f)return "";
+  const cur=f.plan.preset,it=f.plan.intensity,hand=tsHand(f),I=drillInt(f),dsc=k=>esc((PRESETS[k].desc||"").split(":").pop().trim()),lv=Object.keys(INTENSITY),at=lv.indexOf(it);
+  const tile=([k,t])=>`<button class="qh-m ${cur===k?"on":""}" data-act="preset" data-f="${id}" data-v="${k}" aria-pressed="${cur===k}" ${f.injury&&k!=="rest"?"disabled":""}><span class="qh-ic" aria-hidden="true">${PIC(k)}</span><b>${t}</b></button>`;
   const w=Object.entries(PRESETS[cur].w||{}).sort((a,b)=>b[1]-a[1]).slice(0,3),get=cur==="balanced"?["all-round"]:hand?w.map(x=>ATTR_LABEL[x[0]]):[],tv=hand&&typeof twGet==="function"&&twGet(f),up=tv&&tv[cur]!=null?twPct(tv[cur]):0;
-  return `<h2>Training program · ${esc(f.name)}</h2>${coachOn()&&A?`<button class="tskru" data-act="advice" data-id="${id}"><img src="${faceSrc("coach")}" alt=""><span>${coachNm()} suggests <b>${nm(A.p)}</b></span><i aria-hidden="true">Why ▸</i></button>`:coachOn()&&wait?`<p class="tskru"><img src="${faceSrc("coach")}" alt=""><span>Let Kru look at her form…</span></p>`:""}
-   <div class="fp-qh ts" style="--qc:${(typeof QP_COL!=="undefined"&&QP_COL[id])||"#d9373b"}"><div class="qh-main"><div class="qh-col">${[["balanced","Balanced","⚖"],...QH_L].map(tile).join("")}</div>
-     <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${id}" data-floor="1"></canvas></div>
-      <div class="tsget">${f.injury?`<p>Recovering · ${f.injury} weeks</p>`:get.length?`<small>Raises</small><span>${get.map(x=>`<b>${esc(x)}</b>`).join("")}</span>${up>=5?`<em>Win chance +${up}%</em>`:""}`:`<p>${dsc(cur)}</p>`}</div></div>
+  const mt=typeof sparMate==="function"&&!f.injury&&cur!=="rest"&&typeof sparOn==="function"&&sparOn(G,id)?G.F[sparMate(G,id)]:null,pg=mt?Math.round(sparPresetGain(G,f,cur)*100):0,ft=fatigueAfter(G,f,cur,it),lo=Math.round(clamp(f.fatigue,0,100)),hi=Math.round(clamp(ft,0,100));
+  return `<h2>Choose a programme</h2>
+   <div class="fp-qh ts" style="--qc: ${(typeof QP_COL!=="undefined"&&QP_COL[id])||"#d9373b"}"><div class="qh-main"><div class="qh-col">${[["balanced","Balanced"],...QH_L].map(tile).join("")}</div>
+     <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${gymBg()})"><b class="tsnm">${esc(f.name)}</b><canvas width="220" height="190" data-sprite="${id}" data-floor="1"></canvas></div>
+      <div class="tsget">${f.injury?`<p>Recovering · ${f.injury} weeks</p>`:get.length?`<span>${get.map(x=>`<b>${esc(x)}</b>`).join("")}</span>${up>=5?`<em>Win chance +${up}%</em>`:""}${pg>0?`<i class="tsmt">${faceImg(mt)}+${pg}%</i>`:""}`:`<p>${dsc(cur)}</p>`}</div></div>
      <div class="qh-col">${QH_R.map(tile).join("")}</div></div>
-   ${typeof sparMate==="function"&&!f.injury&&sparMate(G,id)?sparLineHTML(G,f):""}
-   ${cur==="rest"||f.injury?"":`<div class="qh-int" role="group" aria-label="Intensity"><span class="qh-il">Intensity</span>${Object.entries(INTENSITY).map(([k,x])=>{const v=fatigueAfter(G,f,cur,k);return `<button class="int-${k}" data-act="intensity" data-f="${id}" data-v="${k}" aria-pressed="${it===k}"><b>${x.name}</b><small>${fatWord(v)}</small></button>`;}).join("")}</div>`}</div>
-   <label class="autotr"><input type="checkbox" data-act="autotr" data-id="${id}" ${autoOn(f)?"checked":""}><span>Keep this plan for 4 weeks <small>${autoOn(f)?`(weeks left: ${autoLeft(f)})`:"(no need to confirm each week)"}</small></span></label>
+   ${cur==="rest"||f.injury?"":`<div class="tint" role="group" aria-label="Intensity"><div class="tint-b">${lv.map((k,i)=>{const v=fatigueAfter(G,f,cur,k),t=`${INTENSITY[k].name} · ${fatWord(v)}`;return `<button class="ti-${k}${i<=at?" lit":""}" data-act="intensity" data-f="${id}" data-v="${k}" aria-pressed="${it===k}" aria-label="${t}" title="${t}">${PIC("w_"+k)}</button>`;}).join("")}</div>
+     <div class="tint-f${hi>70?" hot":""}" role="img" aria-label="Fatigue now ${lo} → after this week's training ${hi}">${PIC("sweat")}<i class="fg2 ${hi>lo?"up":"down"}" style="--lo:${Math.min(lo,hi)}%;--hi:${Math.max(lo,hi)}%;--bc:${hi>70?"var(--red)":hi>55?"var(--warn)":"var(--green)"}"></i></div></div>`}</div>
+   <label class="autotr"><input type="checkbox" data-act="autotr" data-id="${id}" ${autoOn(f)?"checked":""}><span>Keep this plan for 4 weeks ${autoOn(f)?` <small>(${autoLeft(f)})</small>`:""}</span></label>
    ${hand?`<div class="mfoot tsfoot"><button class="btn" data-act="tpickauto" data-id="${id}"><b>Auto</b><small>Bonus +${rlPct(it,0)}–${rlPct(it,2)}%</small></button><button class="btn gold tpgo" data-act="tpickok" data-id="${id}"><b>Train by hand ▸</b><small>Bonus up to +${I.need*I.pf}%</small></button></div>`
     :`<div class="mfoot tpfoot"><button class="btn gold tpgo" data-act="tpickok" data-id="${id}">Confirm program</button></div>`}`;}
 /* after a gauge: straight on to the next one who has not trained by hand yet */

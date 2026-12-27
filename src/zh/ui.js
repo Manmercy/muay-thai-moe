@@ -2916,7 +2916,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
   else{const cap=U.caption;
     const xfx=typeof xmasWear==="function"&&[G.F[U.b.a],G.F[U.b.b]].some(x=>xmasWear(x)); /* v1.91.288: snow + fireworks over the ring when a Santa outfit is in the fight */
     mid=`<div class="stagewrap px${F&&!F.over&&hpA<=25?" lowhp":""}${xfx?" xmasfx":""}"${xfx?` style="--xt:-${(performance.now()/1000%12).toFixed(2)}s"`:""}><canvas id="fstage" width="960" height="540" aria-label="拳台"></canvas>${roundBanner(U,F)}
-      ${F.round&&U.stage!=="playing"?`<div class="rnd">回合 ${F.round}/${F.rounds}</div>`:""}<div class="cards">${U.stage!=="done"?"":F.cards.map((c,i)=>`<span class="num">第${i+1} ${c[0]}–${c[1]}</span>`).join("")}</div>
+      ${F.round&&U.stage!=="playing"?`<div class="rnd">回合 ${F.round}/${F.rounds}</div>`:""}
       ${U.stage==="done"&&U.bubble?`<div class="obub ${U.F.result.win==="B"?"taunt":"sulk"}" role="note"><b>${esc(U.F.B.name)}</b>${esc(U.bubble)}</div>`:""}
       ${U.stage==="corner"?"":`<div class="caption ov ${cap?cap.side:""} ${cap&&cap.heat?"heat"+cap.heat:""}${capTwo(cap)}" aria-live="polite">${cap?esc(capShort(cap.text)):"…"}</div>`}</div>
      ${U.cutin?(U.cutin.skill?`<div class="cutin sk ${U.cutin.kind} ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>${esc(U.cutin.skill)}</b><span>${esc(U.cutin.name)} · ${U.cutin.kind==="atk"?`${WNAME[U.cutin.w]}短时间内更准更狠`:U.cutin.kind==="def"?"短时间内闪避和反击上升":"体力恢复"}</span></div>`:`<div class="cutin ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>爆气模式！</b><span>${esc(U.cutin.name)} 杀红了眼 · 反击更重，更容易暴击</span></div>`):""}
@@ -2927,7 +2927,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
     if(U.stage==="talk")mid+=U.b.think?thinkHTML():brawlTalkHTML();
     if(U.tape&&/^t(pre|break|done)$/.test(U.stage))mid+=tapePanelHTML();
     if(U.stage==="done")mid+=U.brawl?brawlDoneHTML():resultHTML();
-    mid+=`<details class="logd" ${UI.logOpen?"open":""} ontoggle="UI.logOpen=this.open"><summary>完整比赛记录</summary><div class="flog">${U.shown.map(l=>l.rd?`<div class="rd">${l.rd}</div>`:`<div class="${l.s}">${esc(l.t||"")}</div>`).join("")}</div></details>`;}
+    if(U.stage!=="done"||U.brawl)mid+=`<details class="logd" ${UI.logOpen?"open":""} ontoggle="UI.logOpen=this.open"><summary>完整比赛记录</summary><div class="flog">${U.shown.map(l=>l.rd?`<div class="rd">${l.rd}</div>`:`<div class="${l.s}">${esc(l.t||"")}</div>`).join("")}</div></details>`;}
   const tw=UI.confirmTowel?`<div class="tconfirm" role="alertdialog"><div class="px">${UI.towelCoach?`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${esc(me.name)}伤得很重，血只剩 ${Math.max(1,Math.round(U.F.A.hp))}。再打下去被KO，就要休息好几周。要扔毛巾吗？</span></div>`:""}<h3>🏳️ 要扔毛巾认输吗？</h3><p>这场会立刻算输，但选手不会伤得更重（士气会下降）</p><div class="ctrl"><button class="btn" data-act="towelno">继续打</button><button class="btn primary" data-act="towelyes">认输</button></div></div></div>`:"";
   return `${tw}${fpopHTML()}<div class="fight pxscroll ${U.stage==="corner"?"incorner":U.stage==="done"?"isdone":U.stage==="pre"?"":"inring"}" data-sk="fight" role="dialog" aria-label="比赛"><div class="fight-in"><div class="fhead">${side(me,"a",hpA,stA)}<div class="vsmid"><b>${b.brawl?"在拳台上做个了断":b.region&&b.region.nlfinal?`地下比赛 · 第${NL_ORDER.indexOf(b.region.nlfinal)+1}场 `:(b.title||(b.tierName||TIER[b.tier].name))}</b>${U.F&&U.F.round&&U.stage==="playing"?(()=>{const s=Math.max(0,Math.round(180*(1-Math.min(U.F.ex||0,EX_PER_ROUND)/EX_PER_ROUND)));return `<span class="meta">回合 ${U.F.round}/${b.rounds}</span><span class="rclock num">${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</span><i class="rcbar" style="--v:${Math.round(s/1.8)}%"></i>`;})():`<span class="meta">${b.rounds} 回合</span>`}</div>${side(op,"b",hpB,stB)}</div>${mid}</div></div>`;}
 /* street fights and gang bouts have no judges, so no points either */
@@ -3080,18 +3080,9 @@ function fightInsight(F,U){const A=F.A,B=F.B,win=F.result.win==="A",W={punch:"�
   if(!win&&B.f.a&&A.f.a&&ovr(B.f.a)>ovr(A.f.a)+3)out.push(["−","对手的能力高出不少，碰这个级别之前再多练练"]);
   const pick=win?out.filter(x=>x[0]==="+").concat(out.filter(x=>x[0]==="−")):out.filter(x=>x[0]==="−").concat(out.filter(x=>x[0]==="+"));
   return pick.slice(0,2).map(([k,t])=>`<li class="${k==="+"?"pos":"neg"}">${k==="+"?"▲":"▼"} ${t}</li>`).join("");}
-function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",draw=r.win==="D";const me=G.F[U.b.a];if(r.win==="B")return lossCard(F,U); /* v1.91.561: a loss is one card, one cause (flow2.js) */
-  const acc=s=>s.thrown?Math.round(s.landed/s.thrown*100)+"%":"—";
-  return `<div class="result px"><div class="big ${win?"win wdrop":draw?"":"lose"}">${win?"胜利！":draw?"平":"负"}</div>
-   <div>${esc(win||draw?r.type:String(r.type).replace(/^ชนะ/,"负").replace("\u52dd\u3061","\u8ca0\u3051").replace("Decision win","Decision loss"))}${r.score?` · ${r.score}`:""} · 第${r.round}回合 </div>${U.res?`<div class="meta">${U.res.pay||!TIER[U.b.tier].off?`出场费进账 <b class="num" data-count="${U.res.pay||0}">${fmt(U.res.pay)}</b>`:"不计入战绩 · 报酬（若有）会寄到信箱"} · EXP增加</div>`:""}
-   <ul class="insight">${fightInsight(F,U)}</ul>
-   <div class="rs3">${[["命中",`${F.A.landed}/${F.A.thrown}`,`${F.B.landed}/${F.B.thrown}`],["命中率",acc(F.A),acc(F.B)],["击倒",F.A.kd,F.B.kd]].map(([t,a,b])=>`<div><small>${t}</small><span><b class="num ptA">${a}</b><i>:</i><b class="num ptB">${b}</b></span></div>`).join("")}</div>
-   ${coachOn()?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${coachNote(F,me)}</span></div>`:""}
-   ${G.F.rin.camp==="player"&&me.id!=="rin"?`<div class="ctip rnt"><img src="${faceSrc("rin","happy")}" alt=""><span><b>琳：</b> ${rinNote(F)}</span></div>`:""}
-   <div class="ctrl frgo">${r.win==="B"&&G.losses&&G.losses.length?`<button class="btn" data-act="frev">回顾败仗</button>`:""}<button class="btn primary" data-act="fdone">继续 ▸</button></div>
-</div>`;}
+function resultHTML(){return resCard(UI.fight.F,UI.fight);} /* v1.91.561: one page for a win, a loss and a draw (result.js) */
 function fpopHTML(){const U=UI.fight;if(!U||!U.F)return "";if(U.stage==="corner"&&U.hint)return cornerThinkHTML(U.F);
-  if(U.stage==="done"&&U.rev&&G.losses)return `<div class="fpop"><div class="fpop-in px">${lossBody(G.losses[G.losses.length-1])}<button class="btn primary" data-act="frev">关闭</button></div></div>`;return "";}
+  if(U.stage==="done"&&U.rev)return resReview(U.F,U);return "";}
 /* v1.91.514 (Man: "my strong fighters often lose to ones half their level and I can't tell why — say why when we lose"): the real reasons, from the fight itself —
    real ring strength (stats + ring craft / our hidden edge, the numbers the engine actually used), the style wheel, stamina, scouting, what landed. Top 3. */
 /* v1.91.514 round 2 (Man: "say it so someone who knows nothing about Muay Thai gets it — why does one count make me lose?"):
@@ -3106,16 +3097,22 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
   const bw=Object.entries(B.wl||{}).sort((a,b)=>b[1]-a[1])[0],bwn=bw&&bw[1]?WN[bw[0]]:"";
   const low=ks=>ks.slice().sort((a,b)=>(me.a[a]||0)-(me.a[b]||0))[0];
   const grp=f=>ATTR_GROUPS.map(([n,ks])=>[n,r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length)]),gm=grp(me),go=grp(op);
-  const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>b[3]-a[3])[0];
+  const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>wiW(F,"up:"+b[0],b[3])-wiW(F,"up:"+a[0],a[3]))[0];
   if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0)
-    W.push([3,`风格被克：${FSTYLE[A.fst]}（我方）被克于${FSTYLE[B.fst]}（对方）`,"",`试试走这条路线来克制：${fstLoses(B.fst).replace("和","或")} `,`风格被克：${FSTYLE[A.fst]}负${FSTYLE[B.fst]}`,{k:"style"}]);
-  if(A.kd>=1){const k=low(["dur","guard"]);W.push([2.6,`被击倒 ${A.kd} 次，因为${ATTR_LABEL[k]} ${v(k)} 还扛不住${bwn?` · 对手风格是${bwn}`:""}`,"",`${ATTR_LABEL[k]}提升${bwn?`，并下令防守${bwn}`:""}`,`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,{k:"kd",s:k,h:`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,a:v(k),b:r1(op.a[k]||0)}]);}
-  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([2,`挨了很多下（${B.landed} 对 ${A.landed}），因为${ATTR_LABEL[k]} ${v(k)} 还防不住`,"",`${ATTR_LABEL[k]}提升，并下令保持距离`,`挨了很多下 · ${ATTR_LABEL[k]}不够：`,{k:"hit",s:k,h:"对手命中更多",a:A.landed,b:B.landed}]);}
-  if(A.sta<30)W.push([2.2,`结束前就没力了（剩 ${Math.round(A.sta)}%），因为耐力 ${v("stamina")} 还不够`,"","多练耐力，或在领先时下令节省体力","体力撑不到最后 · 耐力不足",{k:"sta",h:"比赛没结束就没力气了",a:Math.round(A.sta),b:Math.round(B.sta),u:"%"}]);
-  if(eb-ea>=.4){if(ahead)W.push([2.4,`${ahead[0]}比不过：她 ${ahead[1]} · 我方 ${ahead[2]}`,"",`${ahead[0]}先提升再碰她`,`${ahead[0]}比不过她：`,{k:"stat",h:`${ahead[0]}比不过她：`,a:ahead[2],b:ahead[1]}]);
-    else if(lb>la)W.push([2.4,`等级较低：她 Lv.${lb} · 我方 Lv.${la}`,"","先升级，或选等级相近的对手","等级比对手低",{k:"lvl",h:"等级比对手低",a:la,b:lb}]);
-    else W.push([2.4,`她打过更多比赛，经验 +${vet}，让总实力超过我们（${eb} 对 ${ea})`,"","选总实力相近的对手（接之前先看）","对手比赛经验更多",{k:"vet",h:"对手综合实力更高",a:ea,b:eb}]);}
-  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,`没看录像，不知道她擅长${bwn||"什么"}`,"","赛前看录像，做克制训练","没看过对手的录像",{k:"tape"}]);
+    W.push([wiW(F,"style",3),`风格被克：${FSTYLE[A.fst]}（我方）被克于${FSTYLE[B.fst]}（对方）`,"",`试试走这条路线来克制：${fstLoses(B.fst).replace("和","或")} `,`被克制：${FSTYLE[A.fst]}＜${FSTYLE[B.fst]}`,{k:"style"}]);
+  if(A.kd>=1){const k=low(["dur","guard"]);W.push([1.3*A.kd+(/KO/.test((F.result||{}).type||"")?3:0),`被击倒 ${A.kd} 次，因为${ATTR_LABEL[k]} ${v(k)} 还扛不住${bwn?` · 对手风格是${bwn}`:""}`,"",`${ATTR_LABEL[k]}提升${bwn?`，并下令防守${bwn}`:""}`,`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,{k:"kd",s:k,h:`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,a:v(k),b:r1(op.a[k]||0)}]);}
+  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([(B.landed-A.landed)/B.landed*1.9,`挨了很多下（${B.landed} 对 ${A.landed}），因为${ATTR_LABEL[k]} ${v(k)} 还防不住`,"",`${ATTR_LABEL[k]}提升，并下令保持距离`,`挨了很多下 · ${ATTR_LABEL[k]}不够：`,{k:"hit",s:k,h:"对手命中更多",a:A.landed,b:B.landed}]);}
+  if(A.sta<30)W.push([1+(30-A.sta)/30*1.6,`结束前就没力了（剩 ${Math.round(A.sta)}%），因为耐力 ${v("stamina")} 还不够`,"","多练耐力，或在领先时下令节省体力","体力撑不到最后 · 耐力不足",{k:"sta",h:"比赛没结束就没力气了",a:Math.round(A.sta),b:Math.round(B.sta),u:"%"}]);
+  if(eb-ea>=.4){if(ahead)W.push([wiW(F,"up:"+ahead[0],2.4),`${ahead[0]}比不过：她 ${ahead[1]} · 我方 ${ahead[2]}`,"",`${ahead[0]}先提升再碰她`,`${ahead[0]}比不过她：`,{k:"stat",g:ahead[0],h:`${ahead[0]}比不过她：`,a:ahead[2],b:ahead[1]}]);
+    else if(lb>la)W.push([wiW(F,"vet",2),`等级较低：她 Lv.${lb} · 我方 Lv.${la}`,"","先升级，或选等级相近的对手","等级比对手低",{k:"lvl",h:"等级比对手低",a:la,b:lb}]);
+    else W.push([wiW(F,"vet",2),`她打过更多比赛，经验 +${vet}，让总实力超过我们（${eb} 对 ${ea})`,"","选总实力相近的对手（接之前先看）","对手比赛经验更多",{k:"vet",h:"对手综合实力更高",a:ea,b:eb}]);}
+  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([wiW(F,"scout",1.2),`没看录像，不知道她擅长${bwn||"什么"}`,"","赛前看录像，做克制训练","没看过对手的录像",{k:"tape"}]);
+  else if(op.camp!=="quest"&&!A.counterPrep&&typeof scouted==="function")W.push([wiW(F,"scout",1.1),"看了录像，但还没做针对训练","","看完录像后，用教练推荐的训练来针对","看了录像却没针对训练",{k:"ctr"}]);
+  /* v1.91.561 (Man: "the real main reasons, first ones first"): what each one was worth is measured (wiRun, result.js); two more real ones for the days there are fewer than three */
+  {const ft=F.wi&&F.wi.ft||0;if(ft>=25)W.push([wiW(F,"fat",ft/25),`带着疲劳上场 ${ft}，体力掉得更快`,"","比赛那周休息或轻练",`带着疲劳上场 ${ft}`,{k:"fat",h:"带着疲劳上场"}]);}
+  {const pa=A.thrown?A.landed/A.thrown:0,pb=B.thrown?B.landed/B.thrown:0;if(pb-pa>=.08&&A.thrown>=8)W.push([Math.min(1,(pb-pa)*4),`出招打不中 命中率 ${Math.round(pa*100)}% 对手 ${Math.round(pb*100)}%`,"","让她等机会，别急着出招",`出招打不中 ${Math.round(pa*100)}%`,{k:"acc",h:"命中率",a:Math.round(pa*100),b:Math.round(pb*100),u:"%"}]);}
+  if(!W.some(x=>x[5].k==="hit")&&B.landed>A.landed)W.push([Math.min(.6,(B.landed-A.landed)/B.landed*1.9),`命中比她少 (${A.landed} 对 ${B.landed})`,"","把拿手招式练得更准",`命中比她少 ${A.landed} : ${B.landed}`,{k:"less"}]);
+  if(A.sta>=30&&B.sta-A.sta>=4)W.push([.4,`剩余体力比她少 (${Math.round(A.sta)}% 比 ${Math.round(B.sta)}%)`,"","多练耐力，或在领先时下令节省体力",`剩余体力比她少`,{k:"sta"}]);
   if(!W.length)W.push([1,`只差一点点（${ga}–${gb}），没有明显的弱点`,"","还能再打，先看录像吧","真的只差一点点",{k:"close",h:"真的只差一点点",a:ga,b:gb}]);
   return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
 /* the result screen is a summary: one line per reason, nothing under it (Man: "details belong in the review, don't stuff the summary") */

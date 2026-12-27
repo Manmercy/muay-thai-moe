@@ -6022,15 +6022,12 @@ function rfBout(b,T,cb){const G0=G,dest=b.region&&b.region.dest,C=RF_CH[dest];
   const after=()=>{const L=G.region&&G.region.lastRes,res=L&&L.bid===b.id?L.res:null;if(!res||res==="D"){cb();return;}
     const A=rfL(G,dest,res==="W"?C.aw:C.al);playScene(A,()=>{save();cb();},{bg,look:"casual",fig:{sheet:`rgp_${dest}_sheet.webp`,win:res!=="W"}});};
   playScene(rfL(G0,dest,n?C.r:C.e),()=>openFight(b,after),{bg,look:"fight",fig:{sheet:`rgp_${dest}_sheet.webp`}});}
-/* her own line on the result card, beside our fighter's */
-function rfFace(d){return `<i class="rf-face" style="background-image:url(${ASSET}rgp_${d}_sheet.webp)" aria-hidden="true"></i>`;}
-if(typeof resultHTML==="function"&&!window.__rfRes){window.__rfRes=1;const _r=resultHTML;
-  const wrap=function(){const h=_r.apply(this,arguments);try{const U=UI.fight,r=U.F.result,d=U.b.region&&U.b.region.dest,C=d&&RF_CH[d];
-    if(!C||U.b.region.local||U.b.region.side||U.b.region.series||!rfFirst(G)||r.win==="D")return h;
-    if(!U.rfSay)U.rfSay=pickR(r.win==="A"?C.w:C.l,G,(r.win==="A"?"rfw_":"rfl_")+d);
-    const row=`<div class="ctip hersay rf-say">${rfFace(d)}<span><b>${esc(rfWho(G,d))}:</b> ${esc(U.rfSay)}</span></div>`;
-    const i=h.indexOf('<ul class="insight">'),j=h.indexOf('<div class="rs3">'),k=i>=0?i:j;return k<0?h:h.slice(0,k)+row+h.slice(k);}catch(e){return h;}};
-  resultHTML=wrap;try{window.resultHTML=wrap;}catch(e){}}
+/* what she says when the bout is over: in her speech bubble over the ring (v1.91.561; it used to be a row on the result card, which now has to fit one screen) */
+if(typeof postBubble==="function"&&!window.__rfRes){window.__rfRes=1;const _p=postBubble;
+  const wrap=function(){const t=_p.apply(this,arguments);try{const U=UI.fight,r=U.F.result,d=U.b.region&&U.b.region.dest,C=d&&RF_CH[d];
+    if(!C||U.b.region.local||U.b.region.side||U.b.region.series||!rfFirst(G)||r.win==="D")return t;
+    if(!U.rfSay)U.rfSay=pickR(r.win==="A"?C.w:C.l,G,(r.win==="A"?"rfw_":"rfl_")+d);return U.rfSay;}catch(e){return t;}};
+  postBubble=wrap;try{window.postBubble=wrap;}catch(e){}}
 
 /* ---------- 2) four folk bouts, one gauge ---------- */
 const RF_FOLK={

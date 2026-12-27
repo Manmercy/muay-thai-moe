@@ -83,31 +83,3 @@ Object.assign(ACT,{flteam:()=>{UI.modal={type:"flteam"};AU.sfx("ui");render();},
  /* a style picked for one fighter goes back to the team list; a paid change still asks first */
  flupgo:d=>{const f=G.F[d.id];if(!f)return;(UI.tuAim=UI.tuAim||{})[f.id]=+d.v;UI.modal={type:"flteam"};AU.sfx("ui");render();}});
 
-/* ---------- 4 a loss: the score, what made the difference, three things to do ---------- */
-/* v1.91.561 (Man, 27 Dec: "I like it with about three tips, the score as well, and the differences that counted"): read from top to bottom —
-   who beat whom and by how much, up to three gaps that decided it (largest first), then three short things to try. Everything else is behind "see why" */
-function lossDiff(F){const A=F.A,B=F.B,me=A.f,op=B.f,r1=x=>Math.round(x*10)/10,ea=r1(effOvr(G,me)),eb=r1(effOvr(G,op)),g=f=>ATTR_GROUPS.map(([n,ks])=>[n,r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length)]),gm=g(me),go=g(op),W=[];
-  if(A.kd>B.kd)W.push([2.4+A.kd-B.kd,"ถูกนับ",A.kd,B.kd,"",1]); /* a count is worth three points of a round to the judges */
-  if(B.landed>A.landed)W.push([(B.landed-A.landed)/B.landed*3,"เข้าเป้า",A.landed,B.landed,""]);
-  if(B.sta-A.sta>=10)W.push([(B.sta-A.sta)/100*2.6,"แรงที่เหลือ",Math.round(A.sta),Math.round(B.sta),"%"]);
-  if(eb-ea>=.4)W.push([(eb-ea)/2.5,"ฝีมือรวม",ea,eb,""]);
-  const w=go.map(([n,x],i)=>[n,gm[i][1],x,x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>b[3]-a[3])[0];if(w)W.push([w[3]/3,w[0],w[1],w[2],""]);
-  if(!W.length)W.push([0,"เข้าเป้า",A.landed,B.landed,""]);
-  return W.sort((a,b)=>b[0]-a[0]).slice(0,3);}
-function lossTips(F){const me=F.A.f,op=F.B.f,A=F.A.fst,B=F.B.fst,out=[],used={},L=lossWhy(F),add=(k,h)=>{if(h&&!used[k]&&out.length<3){used[k]=1;out.push(h);}};
-  for(const x of L){const D=x[4]||{};if(D.k==="style")add("style",`ลองใช้ ${Object.keys(FSTYLE_BEATS).filter(s=>FSTYLE_BEATS[s].includes(B)).map(flBd).join(" หรือ ")}`);else add(D.s||D.k,esc(x[2]||""));}
-  if((me.sp||0)>0)add("sp",`มีแต้มสกิลเหลือ ${me.sp} แต้ม อัปก่อนไฟต์หน้า`);
-  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))add("tape","ดูเทปก่อนชก แล้วซ้อมแก้ทาง");
-  if(!G.casual)add("hand","ฝึกเอง เล่นเกจให้ตรงช่องทอง ได้โบนัสมากกว่า");
-  add("peak","สัปดาห์ที่ขึ้นชก ซ้อมเบา จะได้ฟอร์มพีค");add("again","เจอกันอีกได้ ค่อยขอแก้มือ");
-  return out;}
-function lossCard(F,U){const me=F.A.f,op=F.B.f,A=F.A.fst,B=F.B.fst,sty=A&&B&&styleEdge(B,A)>0,r=F.result,nm=f=>esc(typeof fShort==="function"?fShort(f):f.name),C=F.cards||[],pts=!!r.score,ko=/KO/.exec(r.type)&&(/TKO/.test(r.type)?"TKO":"KO"),sum=i=>C.reduce((n,c)=>n+c[i],0);
-  const face=f=>f.canon?`<img class="lsf" src="${faceSrc(f.id,f===me?"sad":"happy")}" alt="">`:faceImg(f,"lsf"),side=(f,s)=>`<div>${face(f)}<small>${nm(f)}</small>${s?`<b class="stybadge st-${s}">${FSTYLE[s]}</b>`:""}</div>`;
-  const ty=String(r.type).replace(/^ชนะ/,"").replace("\u52dd\u3061","").replace("Decision win","Decision"),big=pts?`<b class="lsn2"><i>${sum(0)}</i>–<i>${sum(1)}</i></b>`:`<b class="lsn2 ko">${ko||`จบยก ${r.round}`}</b>`;
-  const rd=C.length&&!r.street?`<p class="lsrd">${C.map((c,i)=>`<span class="${c[0]>c[1]?"w":c[0]<c[1]?"l":""}"><small>ยก ${i+1}</small>${c[0]}–${c[1]}</span>`).join("")}${ko&&C.length<r.round?`<span class="l"><small>ยก ${r.round}</small>${ko}</span>`:""}</p>`:"";
-  const D=lossDiff(F),f1=v=>Math.round(v*10)/10,row=([,n,a,b,u,bad])=>{const m=Math.max(a,b,1),d=f1(a-b);return `<div class="lsd"><span>${n}</span><b>${a}${u}</b><i class="a"><u style="width:${Math.max(3,Math.round(a/m*100))}%"></u></i><i class="b"><u style="width:${Math.max(3,Math.round(b/m*100))}%"></u></i><b>${b}${u}</b><em>${d>0?"+":d<0?"−":""}${Math.abs(d)}</em></div>`;};
-  return `<div class="result px lsx"><div class="lsh"><b>แพ้</b><span>${esc(ty)} · ยก ${r.round}</span>${U.res&&U.res.pay?`<em>+${fmt(U.res.pay)}</em>`:""}</div>
-   <div class="lsv">${side(me,A)}<div class="lsm">${big}${sty?"<p>แพ้ทาง</p>":""}</div>${side(op,B)}</div>${rd}
-   <div class="lsds"><h4>ส่วนต่างที่มีผล</h4>${D.map(row).join("")}</div>
-   <div class="lsn"><h4><img src="${faceSrc("coach")}" alt="">คราวหน้า</h4><ol>${lossTips(F).map(t=>`<li>${t}</li>`).join("")}</ol></div>
-   ${U.b.region?'<div class="rs3" hidden></div>':""}<div class="ctrl frgo">${G.losses&&G.losses.length?`<button class="btn" data-act="frev">ดูละเอียด</button>`:""}<button class="btn primary" data-act="fdone">ไปต่อ ▸</button></div></div>`;}

@@ -12504,7 +12504,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
   else{const cap=U.caption;
     const xfx=typeof xmasWear==="function"&&[G.F[U.b.a],G.F[U.b.b]].some(x=>xmasWear(x)); /* v1.91.288: snow + fireworks over the ring when a Santa outfit is in the fight */
     mid=`<div class="stagewrap px${F&&!F.over&&hpA<=25?" lowhp":""}${xfx?" xmasfx":""}"${xfx?` style="--xt:-${(performance.now()/1000%12).toFixed(2)}s"`:""}><canvas id="fstage" width="960" height="540" aria-label="ムエタイのリング"></canvas>${roundBanner(U,F)}
-      ${F.round&&U.stage!=="playing"?`<div class="rnd">R ${F.round}/${F.rounds}</div>`:""}<div class="cards">${U.stage!=="done"?"":F.cards.map((c,i)=>`<span class="num">R${i+1} ${c[0]}–${c[1]}</span>`).join("")}</div>
+      ${F.round&&U.stage!=="playing"?`<div class="rnd">R ${F.round}/${F.rounds}</div>`:""}
       ${U.stage==="done"&&U.bubble?`<div class="obub ${U.F.result.win==="B"?"taunt":"sulk"}" role="note"><b>${esc(U.F.B.name)}</b>${esc(U.bubble)}</div>`:""}
       ${U.stage==="corner"?"":`<div class="caption ov ${cap?cap.side:""} ${cap&&cap.heat?"heat"+cap.heat:""}${capTwo(cap)}" aria-live="polite">${cap?esc(capShort(cap.text)):"…"}</div>`}</div>
      ${U.cutin?(U.cutin.skill?`<div class="cutin sk ${U.cutin.kind} ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>${esc(U.cutin.skill)}</b><span>${esc(U.cutin.name)} · ${U.cutin.kind==="atk"?`${WNAME[U.cutin.w]}しばらく正確さと威力がアップ`:U.cutin.kind==="def"?"しばらく回避とカウンターがアップ":"体力回復"}</span></div>`:`<div class="cutin ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>闘魂モード！</b><span>${esc(U.cutin.name)} の目つきが変わる · カウンターが強くなり、クリティカルが出やすい</span></div>`):""}
@@ -12515,7 +12515,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
     if(U.stage==="talk")mid+=U.b.think?thinkHTML():brawlTalkHTML();
     if(U.tape&&/^t(pre|break|done)$/.test(U.stage))mid+=tapePanelHTML();
     if(U.stage==="done")mid+=U.brawl?brawlDoneHTML():resultHTML();
-    mid+=`<details class="logd" ${UI.logOpen?"open":""} ontoggle="UI.logOpen=this.open"><summary>試合の全記録</summary><div class="flog">${U.shown.map(l=>l.rd?`<div class="rd">${l.rd}</div>`:`<div class="${l.s}">${esc(l.t||"")}</div>`).join("")}</div></details>`;}
+    if(U.stage!=="done"||U.brawl)mid+=`<details class="logd" ${UI.logOpen?"open":""} ontoggle="UI.logOpen=this.open"><summary>試合の全記録</summary><div class="flog">${U.shown.map(l=>l.rd?`<div class="rd">${l.rd}</div>`:`<div class="${l.s}">${esc(l.t||"")}</div>`).join("")}</div></details>`;}
   const tw=UI.confirmTowel?`<div class="tconfirm" role="alertdialog"><div class="px">${UI.towelCoach?`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${esc(me.name)}ひどいダメージ。体力は残り ${Math.max(1,Math.round(U.F.A.hp))}。このまま戦ってKOされたら、何週間も休むことになる。タオルを投げる？</span></div>`:""}<h3>🏳️ タオルを投げる？</h3><p>この試合はすぐ負けになる。でも選手がこれ以上ひどくケガすることはない（士気は下がる）</p><div class="ctrl"><button class="btn" data-act="towelno">続ける</button><button class="btn primary" data-act="towelyes">降参する</button></div></div></div>`:"";
   return `${tw}${fpopHTML()}<div class="fight pxscroll ${U.stage==="corner"?"incorner":U.stage==="done"?"isdone":U.stage==="pre"?"":"inring"}" data-sk="fight" role="dialog" aria-label="試合"><div class="fight-in"><div class="fhead">${side(me,"a",hpA,stA)}<div class="vsmid"><b>${b.brawl?"リングで決着をつける":b.region&&b.region.nlfinal?`地下ファイト · 第${NL_ORDER.indexOf(b.region.nlfinal)+1}試合`:(b.title||(b.tierName||TIER[b.tier].name))}</b>${U.F&&U.F.round&&U.stage==="playing"?(()=>{const s=Math.max(0,Math.round(180*(1-Math.min(U.F.ex||0,EX_PER_ROUND)/EX_PER_ROUND)));return `<span class="meta">R ${U.F.round}/${b.rounds}</span><span class="rclock num">${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</span><i class="rcbar" style="--v:${Math.round(s/1.8)}%"></i>`;})():`<span class="meta">${b.rounds}R</span>`}</div>${side(op,"b",hpB,stB)}</div>${mid}</div></div>`;}
 /* street fights and gang bouts have no judges, so no points either */
@@ -12668,18 +12668,9 @@ function fightInsight(F,U){const A=F.A,B=F.B,win=F.result.win==="A",W={punch:"�
   if(!win&&B.f.a&&A.f.a&&ovr(B.f.a)>ovr(A.f.a)+3)out.push(["−","相手の能力がかなり上だった。このレベルと当たる前にもう少し鍛えよう"]);
   const pick=win?out.filter(x=>x[0]==="+").concat(out.filter(x=>x[0]==="−")):out.filter(x=>x[0]==="−").concat(out.filter(x=>x[0]==="+"));
   return pick.slice(0,2).map(([k,t])=>`<li class="${k==="+"?"pos":"neg"}">${k==="+"?"▲":"▼"} ${t}</li>`).join("");}
-function resultHTML(){const U=UI.fight,F=U.F,r=F.result;const win=r.win==="A",draw=r.win==="D";const me=G.F[U.b.a];if(r.win==="B")return lossCard(F,U); /* v1.91.561: a loss is one card, one cause (flow2.js) */
-  const acc=s=>s.thrown?Math.round(s.landed/s.thrown*100)+"%":"—";
-  return `<div class="result px"><div class="big ${win?"win wdrop":draw?"":"lose"}">${win?"勝利！":draw?"引き分け":"負け"}</div>
-   <div>${esc(win||draw?r.type:String(r.type).replace(/^ชนะ/,"負け").replace("\u52dd\u3061","\u8ca0\u3051").replace("Decision win","Decision loss"))}${r.score?` · ${r.score}`:""} · R${r.round}</div>${U.res?`<div class="meta">${U.res.pay||!TIER[U.b.tier].off?`ジムに入るファイトマネー <b class="num" data-count="${U.res.pay||0}">${fmt(U.res.pay)}</b>`:"記録には残らない · 報酬（あれば）は郵便受けに届く"} · EXP獲得</div>`:""}
-   <ul class="insight">${fightInsight(F,U)}</ul>
-   <div class="rs3">${[["命中",`${F.A.landed}/${F.A.thrown}`,`${F.B.landed}/${F.B.thrown}`],["命中率",acc(F.A),acc(F.B)],["ダウン",F.A.kd,F.B.kd]].map(([t,a,b])=>`<div><small>${t}</small><span><b class="num ptA">${a}</b><i>:</i><b class="num ptB">${b}</b></span></div>`).join("")}</div>
-   ${coachOn()?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${coachNote(F,me)}</span></div>`:""}
-   ${G.F.rin.camp==="player"&&me.id!=="rin"?`<div class="ctip rnt"><img src="${faceSrc("rin","happy")}" alt=""><span><b>リン：</b> ${rinNote(F)}</span></div>`:""}
-   <div class="ctrl frgo">${r.win==="B"&&G.losses&&G.losses.length?`<button class="btn" data-act="frev">敗戦を振り返る</button>`:""}<button class="btn primary" data-act="fdone">進む ▸</button></div>
-</div>`;}
+function resultHTML(){return resCard(UI.fight.F,UI.fight);} /* v1.91.561: one page for a win, a loss and a draw (result.js) */
 function fpopHTML(){const U=UI.fight;if(!U||!U.F)return "";if(U.stage==="corner"&&U.hint)return cornerThinkHTML(U.F);
-  if(U.stage==="done"&&U.rev&&G.losses)return `<div class="fpop"><div class="fpop-in px">${lossBody(G.losses[G.losses.length-1])}<button class="btn primary" data-act="frev">閉じる</button></div></div>`;return "";}
+  if(U.stage==="done"&&U.rev)return resReview(U.F,U);return "";}
 /* v1.91.514 (Man: "my strong fighters often lose to ones half their level and I can't tell why — say why when we lose"): the real reasons, from the fight itself —
    real ring strength (stats + ring craft / our hidden edge, the numbers the engine actually used), the style wheel, stamina, scouting, what landed. Top 3. */
 /* v1.91.514 round 2 (Man: "say it so someone who knows nothing about Muay Thai gets it — why does one count make me lose?"):
@@ -12694,16 +12685,22 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
   const bw=Object.entries(B.wl||{}).sort((a,b)=>b[1]-a[1])[0],bwn=bw&&bw[1]?WN[bw[0]]:"";
   const low=ks=>ks.slice().sort((a,b)=>(me.a[a]||0)-(me.a[b]||0))[0];
   const grp=f=>ATTR_GROUPS.map(([n,ks])=>[n,r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length)]),gm=grp(me),go=grp(op);
-  const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>b[3]-a[3])[0];
+  const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>wiW(F,"up:"+b[0],b[3])-wiW(F,"up:"+a[0],a[3]))[0];
   if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0)
-    W.push([3,`相性負け：相手の${FSTYLE[A.fst]}はこちらの負け、相手の系統：${FSTYLE[B.fst]}の`,"",`次は系統：${fstLoses(B.fst).replace("と","または")}を育てて対策`,`相性負け：${FSTYLE[A.fst]}負け${FSTYLE[B.fst]}`,{k:"style"}]);
-  if(A.kd>=1){const k=low(["dur","guard"]);W.push([2.6,`倒された ${A.kd}回、原因：${ATTR_LABEL[k]} ${v(k)}では耐えられなかった${bwn?` · 相手の得意技：${bwn}`:""}`,"",`${ATTR_LABEL[k]}をもっと鍛える${bwn?`、防御の指示：${bwn}`:""}`,`倒された ${A.kd}回 · ${ATTR_LABEL[k]}不足`,{k:"kd",s:k,h:`倒された ${A.kd}回 · ${ATTR_LABEL[k]}不足`,a:v(k),b:r1(op.a[k]||0)}]);}
-  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([2,`攻撃を受けすぎた（${B.landed} 対 ${A.landed}）原因：${ATTR_LABEL[k]} ${v(k)}では防ぎきれなかった`,"",`${ATTR_LABEL[k]}をもっと鍛え、距離を保つよう指示`,`攻撃を受けすぎた · ${ATTR_LABEL[k]}不足`,{k:"hit",s:k,h:"相手のほうが多く当てた",a:A.landed,b:B.landed}]);}
-  if(A.sta<30)W.push([2.2,`最後まで体力がもたなかった（残り ${Math.round(A.sta)}%）持久力 ${v("stamina")}では足りなかった`,"","持久力をもっと鍛えるか、リード中は体力温存を指示","最後まで体力がもたなかった · 持久力不足",{k:"sta",h:"最後まで体力がもたなかった",a:Math.round(A.sta),b:Math.round(B.sta),u:"%"}]);
-  if(eb-ea>=.4){if(ahead)W.push([2.4,`${ahead[0]}で負けている：相手 ${ahead[1]} · こちら ${ahead[2]}`,"",`${ahead[0]}をもっと鍛えてから再戦`,`${ahead[0]}で負けている`,{k:"stat",h:`${ahead[0]}で負けている`,a:ahead[2],b:ahead[1]}]);
-    else if(lb>la)W.push([2.4,`レベルが下：相手 Lv.${lb} · こちら Lv.${la}`,"","レベルを上げるか、レベルが近い相手を選ぶ","相手よりレベルが低い",{k:"lvl",h:"相手よりレベルが低い",a:la,b:lb}]);
-    else W.push([2.4,`相手のほうが試合経験が多い：経験 +${vet}で総合力がこちらを上回った（${eb} 対 ${ea})`,"","総合力が近い相手を選ぶ（受ける前に確認）","相手のほうが試合経験が多い",{k:"vet",h:"総合力で負けている",a:ea,b:eb}]);}
-  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([1.2,`テープを見ていなかったので、相手の得意技が分からなかった：${bwn||"何"}`,"","試合前にテープを見て、対策練習をする","相手のテープを見ていなかった",{k:"tape"}]);
+    W.push([wiW(F,"style",3),`相性負け：相手の${FSTYLE[A.fst]}はこちらの負け、相手の系統：${FSTYLE[B.fst]}の`,"",`次は系統：${fstLoses(B.fst).replace("と","または")}を育てて対策`,`相性負け：${FSTYLE[A.fst]}＜${FSTYLE[B.fst]}`,{k:"style"}]);
+  if(A.kd>=1){const k=low(["dur","guard"]);W.push([1.3*A.kd+(/KO/.test((F.result||{}).type||"")?3:0),`倒された ${A.kd}回、原因：${ATTR_LABEL[k]} ${v(k)}では耐えられなかった${bwn?` · 相手の得意技：${bwn}`:""}`,"",`${ATTR_LABEL[k]}をもっと鍛える${bwn?`、防御の指示：${bwn}`:""}`,`倒された ${A.kd}回 · ${ATTR_LABEL[k]}不足`,{k:"kd",s:k,h:`倒された ${A.kd}回 · ${ATTR_LABEL[k]}不足`,a:v(k),b:r1(op.a[k]||0)}]);}
+  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([(B.landed-A.landed)/B.landed*1.9,`攻撃を受けすぎた（${B.landed} 対 ${A.landed}）原因：${ATTR_LABEL[k]} ${v(k)}では防ぎきれなかった`,"",`${ATTR_LABEL[k]}をもっと鍛え、距離を保つよう指示`,`攻撃を受けすぎた · ${ATTR_LABEL[k]}不足`,{k:"hit",s:k,h:"相手のほうが多く当てた",a:A.landed,b:B.landed}]);}
+  if(A.sta<30)W.push([1+(30-A.sta)/30*1.6,`最後まで体力がもたなかった（残り ${Math.round(A.sta)}%）持久力 ${v("stamina")}では足りなかった`,"","持久力をもっと鍛えるか、リード中は体力温存を指示","最後まで体力がもたなかった · 持久力不足",{k:"sta",h:"最後まで体力がもたなかった",a:Math.round(A.sta),b:Math.round(B.sta),u:"%"}]);
+  if(eb-ea>=.4){if(ahead)W.push([wiW(F,"up:"+ahead[0],2.4),`${ahead[0]}で負けている：相手 ${ahead[1]} · こちら ${ahead[2]}`,"",`${ahead[0]}をもっと鍛えてから再戦`,`${ahead[0]}で負けている`,{k:"stat",g:ahead[0],h:`${ahead[0]}で負けている`,a:ahead[2],b:ahead[1]}]);
+    else if(lb>la)W.push([wiW(F,"vet",2),`レベルが下：相手 Lv.${lb} · こちら Lv.${la}`,"","レベルを上げるか、レベルが近い相手を選ぶ","相手よりレベルが低い",{k:"lvl",h:"相手よりレベルが低い",a:la,b:lb}]);
+    else W.push([wiW(F,"vet",2),`相手のほうが試合経験が多い：経験 +${vet}で総合力がこちらを上回った（${eb} 対 ${ea})`,"","総合力が近い相手を選ぶ（受ける前に確認）","相手のほうが試合経験が多い",{k:"vet",h:"総合力で負けている",a:ea,b:eb}]);}
+  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([wiW(F,"scout",1.2),`テープを見ていなかったので、相手の得意技が分からなかった：${bwn||"何"}`,"","試合前にテープを見て、対策練習をする","相手のテープを見ていなかった",{k:"tape"}]);
+  else if(op.camp!=="quest"&&!A.counterPrep&&typeof scouted==="function")W.push([wiW(F,"scout",1.1),"映像は見たが、対策練習をしていない","","映像の後、先生おすすめの練習で対策しよう","映像は見たが対策練習なし",{k:"ctr"}]);
+  /* v1.91.561 (Man: "the real main reasons, first ones first"): what each one was worth is measured (wiRun, result.js); two more real ones for the days there are fewer than three */
+  {const ft=F.wi&&F.wi.ft||0;if(ft>=25)W.push([wiW(F,"fat",ft/25),`疲れたまま試合 ${ft}、体力切れが早かった`,"","試合の週は休むか軽めに",`疲れたまま試合 ${ft}`,{k:"fat",h:"疲れたまま試合"}]);}
+  {const pa=A.thrown?A.landed/A.thrown:0,pb=B.thrown?B.landed/B.thrown:0;if(pb-pa>=.08&&A.thrown>=8)W.push([Math.min(1,(pb-pa)*4),`攻撃が当たらない 命中率 ${Math.round(pa*100)}% 相手 ${Math.round(pb*100)}%`,"","焦らず隙を待つ指示を",`攻撃が当たらない ${Math.round(pa*100)}%`,{k:"acc",h:"命中率",a:Math.round(pa*100),b:Math.round(pb*100),u:"%"}]);}
+  if(!W.some(x=>x[5].k==="hit")&&B.landed>A.landed)W.push([Math.min(.6,(B.landed-A.landed)/B.landed*1.9),`命中が少ない (${A.landed} 対 ${B.landed})`,"","得意な攻撃の精度を上げよう",`命中が少ない ${A.landed} : ${B.landed}`,{k:"less"}]);
+  if(A.sta>=30&&B.sta-A.sta>=4)W.push([.4,`残り体力で負けた (${Math.round(A.sta)}% 対 ${Math.round(B.sta)}%)`,"","持久力をもっと鍛えるか、リード中は体力温存を指示",`残り体力で負けた`,{k:"sta"}]);
   if(!W.length)W.push([1,`ほんの僅差の負け（${ga}–${gb}）はっきりした弱点はなし`,"","また対戦できます。先にテープを見ましょう","ほんの僅差の負け",{k:"close",h:"ほんの僅差の負け",a:ga,b:gb}]);
   return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
 /* the result screen is a summary: one line per reason, nothing under it (Man: "details belong in the review, don't stuff the summary") */
@@ -26864,10 +26861,8 @@ const AF_RB={kati:["…ありがとうございます。今日はそれだけで
 
 /* her line on the result card: picked once per bout, each list goes round before it repeats */
 function boutSay(U){if(!U||!U.F||!U.F.result)return null;const r=U.F.result,id=U.b.a;if(r.win==="D"||!G.F[id])return null;if(!U.herSay){const w=r.win==="A",T=w?BT_WIN:BT_LOSE;U.herSay={id,w,t:pickR(T[id]||T.any,G,(w?"bw_":"bl_")+id)};}return U.herSay;}
-const _resultHTML=resultHTML;
-resultHTML=function(){const h=_resultHTML.apply(this,arguments);let S=null;try{S=boutSay(UI.fight);}catch(e){}if(!S)return h;
-  const row=`<div class="ctip hersay"><img src="${!S.w&&S.id==="fah"?ASSET+"fah_angry_face.webp":faceSrc(S.id,S.w?"happy":"flustered",S.id==="prod_B"?"casual":"fight")}" alt=""><span><b>${esc(G.F[S.id].name)}:</b> ${esc(S.t)}</span></div>`;
-  const i=h.indexOf('<ul class="insight">'),j=h.indexOf('<div class="rs3">'),k=i>=0?i:j;return k<0?h:h.slice(0,k)+row+h.slice(k);};
+/* v1.91.561: her line moved into the review (result.js), so the result page fits one screen */
+const herSayHTML=S=>`<div class="ctip hersay"><img src="${!S.w&&S.id==="fah"?ASSET+"fah_angry_face.webp":faceSrc(S.id,S.w?"happy":"flustered",S.id==="prod_B"?"casual":"fight")}" alt=""><span><b>${esc(G.F[S.id].name)}:</b> ${esc(S.t)}</span></div>`;
 /* who calls whom older sister */
 const AF_ELD={kati:["rin","ploy","pailin","tabtim","chaba"],mali:["kati","rin","ploy","fah","prod_B","pailin","tabtim","chaba","alicia"],rin:["ploy","pailin"],fah:["ploy","rin","pailin"],prod_B:["ploy","pailin"]};
 const afName=(by,f)=>{const n=f.name;if(!(AF_ELD[by]||[]).includes(f.id))return n;return CUR_LANG==="ja"?n+"\u5148\u8f29":CUR_LANG==="zh"?n+"\u59d0":CUR_LANG==="en"?n:""+n;};
@@ -27414,6 +27409,29 @@ function twPaint(){const D=document.querySelectorAll(".rp[data-tw]");if(D.length
   const cur=f.plan&&f.plan.preset;if(pre&&TW_PRE.includes(cur)){const s=pre.querySelector("small");if(s&&v){s.classList.add("twl");s.textContent=twText(v[cur]);}}}
 if(typeof window!=="undefined"){const _r=render;render=function(){const r=_r.apply(this,arguments);try{twPaint();}catch(e){}return r;};}
 
+/* ================= v1.91.561 (Man, 27 Dec 2026): "make the programme buttons prettier, beautiful icons, clean, minimal, beautiful pixel" · "show light and heavy with a gauge, not words" =================
+   Drawn in code on a 20×20 grid (the emoji icons are 10×10): one light from the top left, three tones a material, a dark outline. PIC(k) gives the svg. */
+const PIC_C={"B":"#8fc0ff","E":"#9cf0b4","G":"#ffe9a0","M":"#d0a27c","P":"#c9a3ff","R":"#ff7a84","S":"#ffd9b5","W":"#d9cfe6","b":"#4a7de0","d":"#9c2140","e":"#4fc07a","f":"#2a8050","g":"#f2c14e","h":"#6d4a38","k":"#1a1026","m":"#a5795a","n":"#2b4aa0","o":"#b57a22","p":"#8e6fd0","q":"#5a3f9c","r":"#e23b4e","s":"#f2b48c","t":"#c67a5c","w":"#fff6e6"};
+const PIC_G={"balanced":["","........kkkk",".......kRRRdk",".......kRrrdk","..kkkkkkddddkkkkkk",".kGGGGGGGGGGGGGGGok",".kooooooooooooooook","..kkWkkkkgokkkkWkk","..kWkWk.kgok.kWkWk",".kWk.kWkkgokkWk.kWk",".kWkkkWkkgokkWkkkWk","knBBBBBnkgoknBBBBBnk",".kBbbbnkkgokkBbbbnk",".knnnnnkkgokknnnnnk","..kkkkk.kgok.kkkkk","......kkkookkk",".....kGGGGGGGok",".....kooooooook","......kkkkkkkk",""],
+ "punch":["","","..........kkkk","......kkkkRRRdkk",".....kRRRRdrrrRdk",".....kRrrrdrrRwrdk","....kdrrrrrdrrRwrdk",".....kddrdddrrrwrdk",".kkkkRdddddrrrrrRrdk","kwwwWRrrrrrrrrrrrrdk","kwwwWrrrrrrrrrrrrrdk","kwwwWrrrrrrrrrrrrdk","krrrrrrrrrrrrrrrrdk","krrrrrrrrrrrrrrrdk","kwwwWrrrrrrrrrddk","kwwwWdddddddddkk","kWWWWkkkkkkkkk",".kkkk","",""],
+ "kick":["......kkkkk",".....kSSSStk",".....kSssstk","...G.ksssstk","...G.ksssstk","..G..ksssstk","g.G..ksssstk","g.G..ksssstk","g.G..krrrrrrk","g.G..kggggggk...G",".g.G.kddddddk..G...G",".g.G.ksssstk......G","..g..kssssstkkk","..g..kssssssSStkkk","...g.ksssssssssSStk",".....ksssssssssssSk",".....kttttttttttttk","......kkkkkkkkkkkk","",""],
+ "knee":["","...............G","...............G...G","kkkkkkk...........G","BBBBBBnkkkkkkkk","BbbbbbbngSSSSStk","bbbbbbbbgssssSStk","bbbbbbbbgsssssStk.GG","bbbbbbbbgsssssstk","bbbbbbbbgsssssstk","bbbbbbbbgttsssstk.G","bbbbbbbngkksssstk..G","nnnnnnngk.kssstk","kkkkkkkk..krrrrrk","..........kggggk","..........ksssstkk","..........ksssssStk","..........ktttttttk","...........kkkkkkk",""],
+ "elbow":[".....kkkkk","....kRRRRdk","...kRrwrrrdk","...kRwrrrrrdk","..kRrrrrrrrdk","..kdrrrrrrrdk","...krrrrrrdwwk","...kddrrrwwwWtk","....kkddwwwsstk....G","......kkkwsssstk..G","......kkkkssssstk",".kkkkkSSSSssssstk","kSSSSgbbsssssssstk.G","kSsssgbbsssssssstk.G","kssssgbbsssstttttk","ksssssgbttttkkkkk","ksssttgbkkkk......G","ktttkkgbk..........G",".kkk..kk",""],
+ "defense":["........kkkk",".....kkkGGGokkk","...kkGGGggggGGokk","..kGGgggbbnngggGok","..kGgbbbbbnnnnngok","..kggBBbbbnnnnngok","..kggBBbbwWnnnngok","..kggbBbbwWnnnngok","..kggbbwwwwwWnngok","..kggbbwwwWWWnngok","..kogbbbbwWnnnngok","...kggbbbwWnnngok","...kogbbbwWnnngok","....kggbbbnnngok","....koggbbnnggok",".....koggbnggok","......kooggook",".......kkookk",".........kk",""],
+ "cond":["","","","","....kkkkk","...kwwwwwk","...kWWWWWk","..kRrrrrrdkk","GGkRrrrrrrdwkk","..krrrrrrrwRRwkk","..krrrrrrrrrwrRdkk","GGkrrggrrrrrrrrrRdk","..krrrrggrrrrrrrrrdk","..krrrrrrggrrrrrrrdk","GGkddddddddddddddddk","..kwwwwwwwwwwwwwwwwk","..kWWWWWWWWWWWWWWWWk","...kkkkkkkkkkkkkkkk","",""],
+ "prep":[".......kkkkkk","......kGGGGGok","...kkkkGggggokkkk","..kMMMMgggggoMMMhk","..kMmmmoooooommmhk","..kmmwwwwwwwwwWmhk","..kmmwwwwwwwwwWmhk","..kmmwrwrwwwwwWmhk","..kmmwwrwwwwwwWmhk","..kmmwrwrwwqqwWmhk","..kmmwwwwqqqqwWmhk","..kmmwwwqwwwqwWmhk","..kmmwwwwwwbbwWmhk","..kmmwwwwwbwwbWmhk","..kmmwwwwwbwwbWmhk","..kmmwwwwwwbbwWmhk","..kmmWWWWWWWWWWmhk","..kmmmmmmmmmmmmmhk","..khhhhhhhhhhhhhhk","...kkkkkkkkkkkkkk"],
+ "rest":["","","................www",".....kk..........w","....kGok...P....www","...kGgok..PPP","..kGgok....P",".kGggok",".kGggok......wwww",".kgggok........w","kGgggok.......w","koggggok.....wwww",".kgggggok",".kggggggokk....k",".koggggggGokkkkok","..kogggggggGGGok","...koggggggggok","....koooggoook",".....kkkookkk","........kk"],
+ "w_light":["","","","","","",".....kk......kk","....kEfk....kEfk","...kkEfkkkkkkEfkk","..kwwefwwwwwwefwpk","..kppefppppppefppk","...kkefkkkkkkefkk","....kffk....kffk",".....kk......kk","","","","","",""],
+ "w_normal":["","","","","...kkk........kkk","..kGGok......kGGok","..kGgok......kGgok","..kggook....koggok","..kggookkkkkkoggok","..kggoowwwwwwoggok","..kggooppppppoggok","..kggookkkkkkoggok","..kggook....koggok","..kggok......kggok","..koook......koook","...kkk........kkk","","","",""],
+ "w_heavy":["","....kk........kk","...kRdk......kRdk",".kkkRdk......kRdkkk","kRRdrdk......krdRRdk","kRrdrdk......krdRrdk","krrdrddk....kdrdrrdk","krrdrddk....kdrdrrdk","krrdrddkkkkkkdrdrrdk","krrdrddwwwwwwdrdrrdk","krrdrddppppppdrdrrdk","krrdrddkkkkkkdrdrrdk","krrdrddk....kdrdrrdk","krrdrddk....kdrdrrdk","krrdrdk......krdrrdk","kdddrdk......krddddk",".kkkrdk......krdkkk","...kddk......kddk","....kk........kk",""],
+ "sweat":["...k","..kbk","..kBk",".kBbbk",".kBbbk","kBbbbbk","kbbbbnk",".kbbnk","..kkk"]};
+const PIC_S={};
+function PIC(k){if(PIC_S[k])return PIC_S[k];const g=PIC_G[k];if(!g)return "";const w=Math.max(...g.map(r=>r.length)),W=g.length===20?20:w,by={};
+  g.forEach((r,y)=>{for(let x=0;x<r.length;){const c=r[x];let n=1;while(r[x+n]===c)n++;if(c!==".")by[c]=(by[c]||"")+`M${x} ${y}h${n}v1h-${n}z`;x+=n;}});
+  return PIC_S[k]=`<svg class="pic" viewBox="0 0 ${W} ${g.length}" shape-rendering="crispEdges" aria-hidden="true">${Object.keys(by).map(c=>`<path fill="${PIC_C[c]}" d="${by[c]}"/>`).join("")}</svg>`;}
+/* the same pictures wherever a programme is picked (training sheet, Quick Mode) */
+for(const L of [QH_L,QH_R])for(const x of L)if(PIC_G[x[0]])x[2]=PIC(x[0]);
+
 /* ================= v1.91.560 (Man, 26 Dec 2026): "conveniences that keep the flow going and take load off the head" =================
    1 change her style straight from the style window (skills are handed back and spent again on the new line, at the reset price the game already had)
    2 the training sheet: the picture and both columns as before, with two clear ways to train
@@ -27445,24 +27463,23 @@ function flBarHTML(R){if(!flOk()||R.length<2)return "";const S=flS(G),sp=typeof 
    <div class="flrow">${chip("tr","練習",S.tr)}${chip("fp","作戦",S.fp)}${P?chip("sp","スパー相手",P.auto):""}</div></div>`;}
 
 /* ---------- 2 the training sheet ---------- */
-/* v1.91.561 (Man, 27 Dec: "the one-by-one training page was better the old way, just make it a bit easier; playing the gauge yourself should pay more than automatic"):
-   the picture in the middle, programmes on both sides, as before. What is easier: Kru's pick is marked on its own tile, what the programme raises is named,
-   each intensity says how tired she will be, and the two ways to train are two buttons with what they pay written on them */
-const TS_ALL=()=>[["balanced","バランス","⚖"],...QH_L,...QH_R];
+/* v1.91.561 (Man, 27 Dec: "the one-by-one training page was better the old way, just make it a bit easier; playing the gauge yourself should pay more than automatic", then
+   "show light and heavy with a gauge, not words · drop Kru's advice on top, people can look at it outside · prettier programme buttons, clean, minimal, beautiful pixel · the title says choose a programme"):
+   the picture in the middle, programmes on both sides. The only words are the programmes, what they raise, and the two ways to train with what they pay */
 const tsHand=f=>!!f&&!f.injury&&f.plan.preset!=="rest"&&f.plan.preset!=="prep";
-function trSheetHTML(id){const f=G.F[id];if(!f)return "";let A=null;try{A=trainAdvice(f);}catch(e){}
-  const wait=!!(A&&A.two&&!A.two.pick&&!TW.bad&&!twGet(f));if(wait)A=null; /* Kru needs a second or two to look at her first; no pick is shown until it is final, so the mark never jumps */
-  const cur=f.plan.preset,it=f.plan.intensity,hand=tsHand(f),I=drillInt(f),nm=k=>(TS_ALL().find(t=>t[0]===k)||["",PRESETS[k].name])[1],dsc=k=>esc((PRESETS[k].desc||"").split(":").pop().trim()),sp=k=>typeof sparPresetHit==="function"&&sparPresetHit(G,f,k);
-  const tile=([k,t,ic])=>`<button class="qh-m ${cur===k?"on":""}${sp(k)?" sup":""}${A&&A.p===k?" rec":""}" data-act="preset" data-f="${id}" data-v="${k}" aria-pressed="${cur===k}" ${f.injury&&k!=="rest"?"disabled":""}>${sp(k)?sparTag(G,f,k):""}<span class="qh-ic" aria-hidden="true">${ic}</span><b>${t}</b>${A&&A.p===k?"<em>おすすめ</em>":""}</button>`;
+function trSheetHTML(id){const f=G.F[id];if(!f)return "";
+  const cur=f.plan.preset,it=f.plan.intensity,hand=tsHand(f),I=drillInt(f),dsc=k=>esc((PRESETS[k].desc||"").split(":").pop().trim()),lv=Object.keys(INTENSITY),at=lv.indexOf(it);
+  const tile=([k,t])=>`<button class="qh-m ${cur===k?"on":""}" data-act="preset" data-f="${id}" data-v="${k}" aria-pressed="${cur===k}" ${f.injury&&k!=="rest"?"disabled":""}><span class="qh-ic" aria-hidden="true">${PIC(k)}</span><b>${t}</b></button>`;
   const w=Object.entries(PRESETS[cur].w||{}).sort((a,b)=>b[1]-a[1]).slice(0,3),get=cur==="balanced"?["全能力"]:hand?w.map(x=>ATTR_LABEL[x[0]]):[],tv=hand&&typeof twGet==="function"&&twGet(f),up=tv&&tv[cur]!=null?twPct(tv[cur]):0;
-  return `<h2>練習メニュー · ${esc(f.name)}</h2>${coachOn()&&A?`<button class="tskru" data-act="advice" data-id="${id}"><img src="${faceSrc("coach")}" alt=""><span>${coachNm()}のおすすめ <b>${nm(A.p)}</b></span><i aria-hidden="true">理由を見る ▸</i></button>`:coachOn()&&wait?`<p class="tskru"><img src="${faceSrc("coach")}" alt=""><span>調子を見ているよ、少し待って…</span></p>`:""}
-   <div class="fp-qh ts" style="--qc:${(typeof QP_COL!=="undefined"&&QP_COL[id])||"#d9373b"}"><div class="qh-main"><div class="qh-col">${[["balanced","バランス","⚖"],...QH_L].map(tile).join("")}</div>
-     <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${gymBg()})"><canvas width="220" height="190" data-sprite="${id}" data-floor="1"></canvas></div>
-      <div class="tsget">${f.injury?`<p>治療中 · あと${f.injury} 週</p>`:get.length?`<small>伸びる能力</small><span>${get.map(x=>`<b>${esc(x)}</b>`).join("")}</span>${up>=5?`<em>勝率 +${up}%</em>`:""}`:`<p>${dsc(cur)}</p>`}</div></div>
+  const mt=typeof sparMate==="function"&&!f.injury&&cur!=="rest"&&typeof sparOn==="function"&&sparOn(G,id)?G.F[sparMate(G,id)]:null,pg=mt?Math.round(sparPresetGain(G,f,cur)*100):0,ft=fatigueAfter(G,f,cur,it),lo=Math.round(clamp(f.fatigue,0,100)),hi=Math.round(clamp(ft,0,100));
+  return `<h2>練習メニューを選ぶ</h2>
+   <div class="fp-qh ts" style="--qc:${(typeof QP_COL!=="undefined"&&QP_COL[id])||"#d9373b"}"><div class="qh-main"><div class="qh-col">${[["balanced","バランス"],...QH_L].map(tile).join("")}</div>
+     <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${gymBg()})"><b class="tsnm">${esc(f.name)}</b><canvas width="220" height="190" data-sprite="${id}" data-floor="1"></canvas></div>
+      <div class="tsget">${f.injury?`<p>治療中 · あと${f.injury} 週</p>`:get.length?`<span>${get.map(x=>`<b>${esc(x)}</b>`).join("")}</span>${up>=5?`<em>勝率 +${up}%</em>`:""}${pg>0?`<i class="tsmt">${faceImg(mt)}+${pg}%</i>`:""}`:`<p>${dsc(cur)}</p>`}</div></div>
      <div class="qh-col">${QH_R.map(tile).join("")}</div></div>
-   ${typeof sparMate==="function"&&!f.injury&&sparMate(G,id)?sparLineHTML(G,f):""}
-   ${cur==="rest"||f.injury?"":`<div class="qh-int" role="group" aria-label="強度"><span class="qh-il">強度</span>${Object.entries(INTENSITY).map(([k,x])=>{const v=fatigueAfter(G,f,cur,k);return `<button class="int-${k}" data-act="intensity" data-f="${id}" data-v="${k}" aria-pressed="${it===k}"><b>${x.name}</b><small>${fatWord(v)}</small></button>`;}).join("")}</div>`}</div>
-   <label class="autotr"><input type="checkbox" data-act="autotr" data-id="${id}" ${autoOn(f)?"checked":""}><span>この作戦を4週続ける <small>${autoOn(f)?`（残り ${autoLeft(f)})`:"（毎週確定しなくていい）"}</small></span></label>
+   ${cur==="rest"||f.injury?"":`<div class="tint" role="group" aria-label="強度"><div class="tint-b">${lv.map((k,i)=>{const v=fatigueAfter(G,f,cur,k),t=`${INTENSITY[k].name} · ${fatWord(v)}`;return `<button class="ti-${k}${i<=at?" lit":""}" data-act="intensity" data-f="${id}" data-v="${k}" aria-pressed="${it===k}" aria-label="${t}" title="${t}">${PIC("w_"+k)}</button>`;}).join("")}</div>
+     <div class="tint-f${hi>70?" hot":""}" role="img" aria-label="今の疲労 ${lo} → 今週の練習後 ${hi}">${PIC("sweat")}<i class="fg2 ${hi>lo?"up":"down"}" style="--lo:${Math.min(lo,hi)}%;--hi:${Math.max(lo,hi)}%;--bc:${hi>70?"var(--red)":hi>55?"var(--warn)":"var(--green)"}"></i></div></div>`}</div>
+   <label class="autotr"><input type="checkbox" data-act="autotr" data-id="${id}" ${autoOn(f)?"checked":""}><span>この練習を4週間続ける${autoOn(f)?` <small>(あと${autoLeft(f)})</small>`:""}</span></label>
    ${hand?`<div class="mfoot tsfoot"><button class="btn" data-act="tpickauto" data-id="${id}"><b>おまかせ</b><small>ボーナス +${rlPct(it,0)}–${rlPct(it,2)}%</small></button><button class="btn gold tpgo" data-act="tpickok" data-id="${id}"><b>手動で練習 ▸</b><small>ボーナス最大 +${I.need*I.pf}%</small></button></div>`
     :`<div class="mfoot tpfoot"><button class="btn gold tpgo" data-act="tpickok" data-id="${id}">メニューを確定</button></div>`}`;}
 /* after a gauge: straight on to the next one who has not trained by hand yet */
@@ -27702,34 +27719,6 @@ Object.assign(ACT,{flteam:()=>{UI.modal={type:"flteam"};AU.sfx("ui");render();},
  /* a style picked for one fighter goes back to the team list; a paid change still asks first */
  flupgo:d=>{const f=G.F[d.id];if(!f)return;(UI.tuAim=UI.tuAim||{})[f.id]=+d.v;UI.modal={type:"flteam"};AU.sfx("ui");render();}});
 
-/* ---------- 4 a loss: the score, what made the difference, three things to do ---------- */
-/* v1.91.561 (Man, 27 Dec: "I like it with about three tips, the score as well, and the differences that counted"): read from top to bottom —
-   who beat whom and by how much, up to three gaps that decided it (largest first), then three short things to try. Everything else is behind "see why" */
-function lossDiff(F){const A=F.A,B=F.B,me=A.f,op=B.f,r1=x=>Math.round(x*10)/10,ea=r1(effOvr(G,me)),eb=r1(effOvr(G,op)),g=f=>ATTR_GROUPS.map(([n,ks])=>[n,r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length)]),gm=g(me),go=g(op),W=[];
-  if(A.kd>B.kd)W.push([2.4+A.kd-B.kd,"ダウン",A.kd,B.kd,"",1]); /* a count is worth three points of a round to the judges */
-  if(B.landed>A.landed)W.push([(B.landed-A.landed)/B.landed*3,"命中",A.landed,B.landed,""]);
-  if(B.sta-A.sta>=10)W.push([(B.sta-A.sta)/100*2.6,"残り体力",Math.round(A.sta),Math.round(B.sta),"%"]);
-  if(eb-ea>=.4)W.push([(eb-ea)/2.5,"総合力",ea,eb,""]);
-  const w=go.map(([n,x],i)=>[n,gm[i][1],x,x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>b[3]-a[3])[0];if(w)W.push([w[3]/3,w[0],w[1],w[2],""]);
-  if(!W.length)W.push([0,"命中",A.landed,B.landed,""]);
-  return W.sort((a,b)=>b[0]-a[0]).slice(0,3);}
-function lossTips(F){const me=F.A.f,op=F.B.f,A=F.A.fst,B=F.B.fst,out=[],used={},L=lossWhy(F),add=(k,h)=>{if(h&&!used[k]&&out.length<3){used[k]=1;out.push(h);}};
-  for(const x of L){const D=x[4]||{};if(D.k==="style")add("style",`おすすめ ${Object.keys(FSTYLE_BEATS).filter(s=>FSTYLE_BEATS[s].includes(B)).map(flBd).join("または")}`);else add(D.s||D.k,esc(x[2]||""));}
-  if((me.sp||0)>0)add("sp",`スキル${me.sp}ポイント残り。次の試合前に使おう`);
-  if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))add("tape","試合前にテープを見て、対策練習をする");
-  if(!G.casual)add("hand","手動で練習し金ゾーンを狙うとボーナス増");
-  add("peak","試合の週は軽めの練習でピーク状態に");add("again","また当たれる。再戦を挑もう");
-  return out;}
-function lossCard(F,U){const me=F.A.f,op=F.B.f,A=F.A.fst,B=F.B.fst,sty=A&&B&&styleEdge(B,A)>0,r=F.result,nm=f=>esc(typeof fShort==="function"?fShort(f):f.name),C=F.cards||[],pts=!!r.score,ko=/KO/.exec(r.type)&&(/TKO/.test(r.type)?"TKO":"KO"),sum=i=>C.reduce((n,c)=>n+c[i],0);
-  const face=f=>f.canon?`<img class="lsf" src="${faceSrc(f.id,f===me?"sad":"happy")}" alt="">`:faceImg(f,"lsf"),side=(f,s)=>`<div>${face(f)}<small>${nm(f)}</small>${s?`<b class="stybadge st-${s}">${FSTYLE[s]}</b>`:""}</div>`;
-  const ty=String(r.type).replace(/^ชนะ/,"").replace("\u52dd\u3061","").replace("Decision win","Decision"),big=pts?`<b class="lsn2"><i>${sum(0)}</i>–<i>${sum(1)}</i></b>`:`<b class="lsn2 ko">${ko||`R${r.round}`}</b>`;
-  const rd=C.length&&!r.street?`<p class="lsrd">${C.map((c,i)=>`<span class="${c[0]>c[1]?"w":c[0]<c[1]?"l":""}"><small>R${i+1}</small>${c[0]}–${c[1]}</span>`).join("")}${ko&&C.length<r.round?`<span class="l"><small>R${r.round}</small>${ko}</span>`:""}</p>`:"";
-  const D=lossDiff(F),f1=v=>Math.round(v*10)/10,row=([,n,a,b,u,bad])=>{const m=Math.max(a,b,1),d=f1(a-b);return `<div class="lsd"><span>${n}</span><b>${a}${u}</b><i class="a"><u style="width:${Math.max(3,Math.round(a/m*100))}%"></u></i><i class="b"><u style="width:${Math.max(3,Math.round(b/m*100))}%"></u></i><b>${b}${u}</b><em>${d>0?"+":d<0?"−":""}${Math.abs(d)}</em></div>`;};
-  return `<div class="result px lsx"><div class="lsh"><b>負け</b><span>${esc(ty)} · R${r.round}</span>${U.res&&U.res.pay?`<em>+${fmt(U.res.pay)}</em>`:""}</div>
-   <div class="lsv">${side(me,A)}<div class="lsm">${big}${sty?"<p>相性負け</p>":""}</div>${side(op,B)}</div>${rd}
-   <div class="lsds"><h4>勝敗を分けた差</h4>${D.map(row).join("")}</div>
-   <div class="lsn"><h4><img src="${faceSrc("coach")}" alt="">次は</h4><ol>${lossTips(F).map(t=>`<li>${t}</li>`).join("")}</ol></div>
-   ${U.b.region?'<div class="rs3" hidden></div>':""}<div class="ctrl frgo">${G.losses&&G.losses.length?`<button class="btn" data-act="frev">詳しく見る</button>`:""}<button class="btn primary" data-act="fdone">進む ▸</button></div></div>`;}
 
 /* ================= v1.91.560 (Man, 26 Dec 2026): "I hardly read the commentary any more, it isn't funny and it all sounds the same" =================
    Why it went unread: every blow replaced the line, so at x1 a call lived 1.5 s and at x3 0.4 s, and the end-of-round call only ever picked the first two of nine.
@@ -27799,13 +27788,9 @@ function boothEnd(U){const B=U.bt||(U.bt={used:{},n:0,run:0,runS:"",air:0,same:0
 
 /* ================= v1.91.560 (Man, 26 Dec 2026): "the music loops; when it was coded music it wasn't this annoying" =================
    The recorded camp theme came round every 38 s for as long as the camp was open, and the pi in the fight played the same 32 notes without a breath.
-   Camp by day: the recorded theme plays through once, then steps aside for the camp's coded tune in a light day arrangement — five short parts that never come in the same order twice running —
-   a few quiet seconds, and round again. The recording is on for about a third of the time instead of all of it. Night keeps its own coded tune.
+   Camp by day: the old coded tune in a light day arrangement — five short parts that never come in the same order twice running. When it plays, and what it takes turns with, is in score.js.
    Fight: the pi rests every other phrase and has two more phrases to choose from; drums and ching keep the pace as before. */
-Object.assign(AU,{dayCode:false,dayAt:0,DAY_REC:52000,DAY_CODE:112000,DAY_REST:7000,DAY_VOL:.75,
-  /* the day side of the camp: when to hand over */
-  dayFlip(on,now){this.dayCode=on;this.dayAt=now;const t=this.ctx.currentTime;if(on){this.trkStop(3);this.tempo=88;this.music.gain.setTargetAtTime(this.DAY_VOL,t+2,.8);this.step=0;this.dSec=-1;this.dQ=null;this.next=t+2.2;}
-    else{this.music.gain.setTargetAtTime(.2,t,.8);this.trkStart("hub",3);}},
+Object.assign(AU,{
   /* five parts: A the old tune, B an answer, C high and sparse, D only the bass and bells, E the tune an octave down */
   DB:[79,0,76,0,74,0,72,74,76,0,0,0,69,0,72,0,74,0,72,0,69,67,0,69,72,0,0,0,0,0,0,0],
   DC:[0,0,84,0,0,0,81,0,79,0,0,0,0,0,81,79,76,0,0,0,79,0,0,0,74,0,0,0,0,0,0,0],
@@ -27821,16 +27806,387 @@ Object.assign(AU,{dayCode:false,dayAt:0,DAY_REC:52000,DAY_CODE:112000,DAY_REST:7
   /* two more phrases for the pi; every other pass it takes a breath */
   MELB:[74,0,76,74,71,0,69,71,74,0,0,71,69,67,69,0,71,74,76,79,76,74,71,0,69,71,69,67,69,0,0,0],
   MELC:[64,0,67,0,69,0,0,0,67,0,64,0,62,0,0,0,64,67,69,0,71,0,69,0,67,0,0,0,64,0,0,0]});
-{const _ns=AU.nightSync;AU.nightSync=function(){_ns.apply(this,arguments);if(!this.ctx||!this.playing||this.mode!=="hub"||this.hubNight||this.muted||!SETTINGS.music){if(this.hubNight||this.mode!=="hub"){this.dayCode=false;this.dayAt=0;}return;}
-   if(typeof G==="undefined"||!G||(typeof casualOn==="function"&&casualOn(G)))return;const now=Date.now();if(!this.dayAt){if(this.trk||this.dayCode)this.dayAt=now;return;}
-   const el=now-this.dayAt;if(typeof UI!=="undefined"&&UI&&(UI.fight||UI.montage))return;
-   if(!this.dayCode&&el>=this.DAY_REC)this.dayFlip(true,now);
-   else if(this.dayCode&&el>=this.DAY_CODE&&!this.dayHush){this.dayHush=1;this.music.gain.setTargetAtTime(0,this.ctx.currentTime,1.2);}
-   else if(this.dayCode&&el>=this.DAY_CODE+this.DAY_REST){this.dayHush=0;this.dayFlip(false,now);}};
- const _ts=AU.trkStart;AU.trkStart=function(mode){if(mode==="hub"&&this.dayCode)return;return _ts.apply(this,arguments);};
- /* any other place's music starts the turn over: coming back to camp opens with the recorded theme only if it has been away for a while */
- const _sm=AU.startMusic;AU.startMusic=function(mode){const was=this.mode,wasCode=this.dayCode,left=this.dayAt;const hub=mode==="hub";if(!hub&&was==="hub")this.dayOut={c:wasCode,e:Date.now()-(left||Date.now())};if(!hub){this.dayCode=false;this.dayAt=0;this.dayHush=0;}
-   const back=hub&&was!=="hub"&&this.dayOut;const r=_sm.apply(this,arguments);if(back&&!this.hubNight){const O=this.dayOut;this.dayOut=null;if(this.ctx&&!O.c&&O.e>20000)this.dayFlip(true,Date.now());}if(hub&&this.dayCode&&!this.dayHush&&this.music)this.music.gain.setTargetAtTime(this.DAY_VOL,this.ctx.currentTime,.4);return r;};
- const _hs=AU.hubStep;AU.hubStep=function(s,t,spb){if(this.dayCode&&!this.hubNight&&this.mode==="hub"){this.dayStep(s,t,spb);return;}return _hs.apply(this,arguments);};
- const _fs=AU.fbStep;AU.fbStep=function(s){if(s===0){const n=this.pN=(this.pN||0)+1,hot=(this.heat||0)>=3;this.MEL0=this.MEL0||this.MEL;this.MEL=n%2===0&&!hot?this.FB_REST:[this.MEL0,this.MELB,this.MELC][Math.floor(n/2)%3];}return _fs.apply(this,arguments);};AU.FB_REST=AU.MEL.map(()=>0);}
+{const _fs=AU.fbStep;AU.fbStep=function(s){if(s===0){const n=this.pN=(this.pN||0)+1,hot=(this.heat||0)>=3;this.MEL0=this.MEL0||this.MEL;this.MEL=n%2===0&&!hot?this.FB_REST:[this.MEL0,this.MELB,this.MELC][Math.floor(n/2)%3];}return _fs.apply(this,arguments);};AU.FB_REST=AU.MEL.map(()=>0);}
+
+/* ================= v1.91.561 (Man, 27 Dec 2026): "compose more music in code, let the camp take turns, give each menu its own air — and place it so it feels right" =================
+   All of it is played live by the browser, no audio files. Everything lives in the key of the camp's old tune (C, five notes), so one page can hand over to the next without a clash.
+   How it stays out of the way:
+   · a page's music only starts once you have stayed there for a couple of seconds, and it comes in on the beat — flicking through the tabs never touches it
+   · each tune plays for about a minute, then the camp is quiet for a while (birds by day, crickets by night) before the next one
+   · by day the camp takes turns: the recorded theme, two new tunes and the old coded one; by night everything is slower, softer and without shakers
+   · the music steps back for a moment when something good happens, and the buttons play notes from whatever chord is sounding
+   Quick Mode, scenes, fights, dates and events keep the music they had. */
+const scHz=n=>440*Math.pow(2,(n-69)/12);
+/* "e5 . g5 - | d5 …" → per bar, a list of [note, length] on a grid; '-' holds the note before it */
+const scP=str=>str.split("|").map(b=>{const k=b.trim().split(/\s+/),o=k.map(()=>0);let l=-1;const N={c:0,d:2,e:4,f:5,g:7,a:9,b:11};
+  k.forEach((x,i)=>{if(x==="-"){if(l>=0)o[l][1]++;return;}if(x==="."){l=-1;return;}const m=/^([a-g])(#?)(\d)$/.exec(x);o[i]=[12*(+m[3]+1)+N[m[1]]+(m[2]?1:0),1];l=i;});return o;});
+/* chords: b = bass note, v = where the hands sit, p = notes a button may use while it sounds */
+const SCHD={C:{b:48,v:[55,62,64],p:[72,76,79]},Am:{b:45,v:[55,60,64],p:[72,76,81]},F:{b:41,v:[57,60,64],p:[72,81,76]},G:{b:43,v:[55,60,62],p:[74,79,72]},Dm:{b:50,v:[53,57,60,64],p:[74,81,76]},Em:{b:40,v:[55,59,62],p:[76,79,74]},
+  E:{b:40,v:[56,59,64],p:[76,83,76]},C9:{b:48,v:[52,59,62,67],p:[76,79,74]},F9:{b:41,v:[57,60,64,67],p:[76,81,79]},A:{b:45,v:[52,57,60],p:[72,76,81]},D:{b:38,v:[53,57,62],p:[74,81,76]},Fl:{b:41,v:[53,57,60],p:[72,81,76]}};
+
+/* ---------- instruments ---------- */
+const SV={
+  o(D,t,type,f,g0,at,dec,to){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dec);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,g0),t+at);g.gain.exponentialRampToValueAtTime(.0001,t+at+dec);o.connect(g);g.connect(D);o.start(t);o.stop(t+at+dec+.03);return o;},
+  n(D,t,type,f,q,g0,dec,to,at){const c=AU.ctx,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;b.type=type;b.frequency.setValueAtTime(f,t);if(to)b.frequency.exponentialRampToValueAtTime(to,t+dec);b.Q.value=q;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,g0),t+(at||.003));g.gain.exponentialRampToValueAtTime(.0001,t+(at||.003)+dec);s.connect(b);b.connect(g);g.connect(D);s.start(t,Math.random()*1.2);s.stop(t+(at||.003)+dec+.03);},
+  /* ranat: a wooden bar — body, a short bright knock on top */
+  mal(D,t,m,v){const f=scHz(m),d=Math.max(.22,.62-(m-60)*.012);SV.o(D,t,"sine",f,v,.002,d);SV.o(D,t,"triangle",f,v*.28,.002,d*.5);SV.o(D,t,"sine",f*3.93,v*.3,.001,.055);},
+  /* khim: two strings a hair apart, bright then dull */
+  plk(D,t,m,v,l){const c=AU.ctx,f=scHz(m),b=c.createBiquadFilter(),d=l||.9;b.type="lowpass";b.frequency.setValueAtTime(Math.min(9000,f*7),t);b.frequency.exponentialRampToValueAtTime(f*1.3,t+d*.55);b.Q.value=.4;b.connect(D);SV.o(b,t,"sawtooth",f*.9985,v*.34,.002,d);SV.o(b,t,"sawtooth",f*1.0015,v*.3,.002,d*.9);SV.o(D,t,"sine",f,v*.4,.002,d*.8);},
+  /* soft electric piano */
+  ep(D,t,m,v,l){const c=AU.ctx,f=scHz(m),d=l||1.1,o=c.createOscillator(),k=c.createOscillator(),kg=c.createGain(),g=c.createGain();o.frequency.value=f;k.frequency.value=f;kg.gain.setValueAtTime(f*1.25,t);kg.gain.exponentialRampToValueAtTime(f*.12,t+.35);k.connect(kg);kg.connect(o.frequency);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(D);[o,k].forEach(x=>{x.start(t);x.stop(t+d+.03);});},
+  pad(D,t,ns,v,l){const c=AU.ctx,b=c.createBiquadFilter(),g=c.createGain();b.type="lowpass";b.frequency.setValueAtTime(500,t);b.frequency.linearRampToValueAtTime(1050,t+l*.5);b.frequency.linearRampToValueAtTime(520,t+l+.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.7,l*.35));g.gain.setValueAtTime(v,t+l*.8);g.gain.linearRampToValueAtTime(0,t+l+.5);b.connect(g);g.connect(D);
+    ns.forEach(m=>[-4,4].forEach(ct=>{const o=c.createOscillator();o.type="sawtooth";o.frequency.value=scHz(m);o.detune.value=ct;o.connect(b);o.start(t);o.stop(t+l+.55);}));},
+  /* khlui: breath first, then the note, a slow shake once it is held */
+  flu(D,t,m,v,l){const c=AU.ctx,f=scHz(m),o=c.createOscillator(),o2=c.createOscillator(),g2=c.createGain(),w=c.createOscillator(),wg=c.createGain(),g=c.createGain();o.type="triangle";o.frequency.setValueAtTime(f*.985,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);o2.frequency.value=f*2;g2.gain.value=.12;w.frequency.value=4.8;wg.gain.setValueAtTime(0,t);wg.gain.linearRampToValueAtTime(l>.5?f*.007:0,t+Math.min(l,.6));w.connect(wg);wg.connect(o.frequency);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.06);g.gain.setValueAtTime(v,t+Math.max(.07,l-.06));g.gain.exponentialRampToValueAtTime(.0001,t+l+.14);o.connect(g);o2.connect(g2);g2.connect(g);g.connect(D);[o,o2,w].forEach(x=>{x.start(t);x.stop(t+l+.18);});SV.n(D,t,"bandpass",f*2,1.6,v*.12,.09);},
+  /* a quiet pi for the fight page */
+  reed(D,t,m,v,l){const c=AU.ctx,f=scHz(m),o=c.createOscillator(),w=c.createOscillator(),wg=c.createGain(),b=c.createBiquadFilter(),g=c.createGain();o.type="sawtooth";o.frequency.setValueAtTime(f*.97,t);o.frequency.exponentialRampToValueAtTime(f,t+.09);w.frequency.value=5.4;wg.gain.setValueAtTime(0,t);wg.gain.linearRampToValueAtTime(f*.011,t+Math.min(l,.5));w.connect(wg);wg.connect(o.frequency);b.type="bandpass";b.frequency.value=1250;b.Q.value=1.1;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.05);g.gain.setValueAtTime(v,t+Math.max(.06,l-.08));g.gain.exponentialRampToValueAtTime(.0001,t+l+.16);o.connect(b);b.connect(g);g.connect(D);[o,w].forEach(x=>{x.start(t);x.stop(t+l+.2);});},
+  bas(D,t,m,v,l){const f=scHz(m);SV.o(D,t,"triangle",f,v,.006,l);SV.o(D,t,"sine",f*2,v*.22,.004,l*.6);},
+  piz(D,t,m,v){const f=scHz(m);SV.o(D,t,"triangle",f,v,.003,.2);SV.o(D,t,"sine",f*2,v*.3,.002,.11);SV.n(D,t,"bandpass",f*5,2,v*.12,.02);},
+  bell(D,t,m,v){const f=scHz(m);[1,2.76,5.4].forEach((k,i)=>SV.o(D,t,"sine",f*k,v/(1+i*1.6),.002,1.3/(i+1)));},
+  kick(D,t,v){SV.o(D,t,"sine",128,v,.002,.16,48);SV.n(D,t,"lowpass",900,.7,v*.18,.02);},
+  shk(D,t,v){SV.n(D,t,"highpass",6800,.6,v,.028,0,.006);},
+  clap(D,t,v){SV.n(D,t,"bandpass",1700,1,v,.09);SV.n(D,t+.011,"bandpass",2300,1.2,v*.7,.06);},
+  wood(D,t,v,hi){SV.o(D,t,"sine",hi?1180:860,v,.001,.045);SV.o(D,t,"triangle",hi?2360:1720,v*.25,.001,.02);},
+  /* the fight band's recorded drums and cymbals once they have loaded, plain ones until then */
+  tum(D,t,v){if(!AU.samp("tum",t,{peak:v*2.6,bus:D}))SV.o(D,t,"sine",150,v,.002,.2,92);},
+  ting(D,t,v,b){if(!AU.samp(b?"ting2":"ting",t,{peak:v*2.4,bus:D}))SV.o(D,t,"sine",430,v*.7,.001,.06,310);},
+  ching(D,t,v){if(!AU.samp("ching",t,{peak:v*2.2,bus:D}))[2600,3900,5200].forEach((f,k)=>SV.o(D,t,"sine",f,v*.5/(k+1),.001,.7/(k+1)));},
+  chap(D,t,v){if(!AU.samp("chap",t,{peak:v*2.2,bus:D}))SV.o(D,t,"sine",3100,v*.5,.001,.05);}
+};
+
+/* ---------- the tunes ---------- */
+/* each: bpm, steps in a bar (16 = four beats, 12 = three), form = the order of its parts, and one function that plays a sixteenth.
+   x = {s step in the bar, t, q length of a sixteenth, D where to play, c chord, n [note,length] if the tune has one here, b bar in the part, S part, p how many times round, nt night} */
+const SONGS={
+  /* the camp in the morning: ranat over a relaxed electric piano */
+  camp1:{bpm:92,bar:16,gr:8,sw:.1,lv:.92,form:["I","A","B","A2","O"],parts:{
+    I:{ch:"C Am",ld:". . . . . . . . | . . . . . . g4 a4"},
+    A:{ch:"C Am F G C Am Dm C",ld:"e5 . g5 . a5 g5 e5 . | d5 . e5 - - . c5 d5 | e5 . g5 a5 c6 . a5 g5 | e5 . d5 c5 d5 - - . | e5 . g5 . a5 g5 e5 . | c6 . a5 . g5 - e5 g5 | a5 . g5 e5 d5 . e5 d5 | c5 - - . . . . ."},
+    B:{ch:"F G Em Am Dm G C G",ld:"a5 . . c6 . a5 g5 . | g5 . . a5 . g5 d5 . | e5 . g5 - - e5 d5 e5 | c5 - - . e5 . d5 c5 | d5 . . a5 . g5 e5 . | g5 . . e5 . d5 c5 . | e5 - d5 . c5 - - . | . . . . g4 a4 c5 d5"},
+    A2:{ch:"C Am F G C Am Dm C",ld:"e5 . g5 . a5 g5 e5 . | d5 . e5 - - . c5 d5 | e5 . g5 a5 c6 . a5 g5 | e5 . d5 c5 d5 - - . | e5 . g5 . a5 g5 e5 . | c6 . a5 . g5 - e5 g5 | a5 . g5 e5 d5 . e5 d5 | c5 - - . . . . ."},
+    O:{ch:"C C",ld:"e5 . g5 . c6 - - . | . . . . . . . ."}},
+   play({s,t,q,D,c,n,b,S,p,nt}){const h=S==="A2",out=S==="O"&&b===1;if(s===0&&!out)SV.bas(D,t,c.b,.3,q*5);if(!out&&s===6)SV.bas(D,t,c.b+(b%2?7:12),.17,q*3);if(!out&&s===10&&b%2)SV.bas(D,t,c.b+7,.15,q*3);
+     if(!out&&(b%2?[0,6,10]:[0,6,12]).includes(s))c.v.forEach((m,i)=>SV.ep(D,t+i*.008,m,s?.05:.065,q*(s===6?5:6)));
+     if(!nt&&!out&&S!=="I"&&s%2===0)SV.shk(D,t,s%8===4?.045:.022);if(!out&&s===0&&b%2===0)SV.ching(D,t,.05);if(!out&&s===8&&S!=="I")SV.chap(D,t,.04);
+     if(S==="B"||h){if(s===0||s===11)SV.tum(D,t,.1);if(s===6||s===14)SV.ting(D,t,.05,s===14);}
+     if(h&&s%4===2)SV.plk(D,t,c.v[(s>>2)%c.v.length]+12,.035,.7);
+     if(n){const al=p%2===1&&S==="A";al?SV.plk(D,t,n[0],.13,.55+n[1]*.12):SV.mal(D,t,n[0],.2);if(h&&n[1]>1)SV.mal(D,t+q,n[0]+12,.05);}}},
+  /* the camp in the afternoon (and, slower, at night): a small waltz, khim then khlui */
+  camp2:{bpm:100,nbpm:78,bar:12,gr:6,sw:0,lv:1.05,form:["I","A","B","A","O"],parts:{
+    I:{ch:"C G",ld:". . . . . . | . . . . . ."},
+    A:{ch:"C G Am Em F C Dm G",ld:"e5 - - d5 c5 . | d5 - - . g4 . | c5 - - a4 c5 . | g4 - - - - . | a4 - c5 - d5 - | e5 - - d5 e5 . | d5 - - c5 a4 . | g4 - - - . ."},
+    B:{ch:"F G Em Am F C G C",ld:"a5 - - g5 e5 . | g5 - - e5 d5 . | e5 - g5 - d5 - | c5 - - - e5 . | a4 - c5 - d5 - | e5 - - c5 . . | d5 - - e5 d5 . | c5 - - - - ."},
+    O:{ch:"F C",ld:"a4 - c5 - g5 - | c5 - - - - ."}},
+   play({s,t,q,D,c,n,b,S,p,nt}){const last=S==="O"&&b===1;if(s===0)SV.bas(D,t,c.b,.27,q*9);if(!last&&(s===4||s===8))c.v.slice(-3).forEach((m,i)=>SV.ep(D,t+i*.006,m,.045,q*3.4));
+     if(s===0)SV.pad(D,t,c.v.slice(0,3),.016,q*12);if(!last&&s%2===0&&s)SV.plk(D,t,c.v[(s/2)%c.v.length]+12,nt?.026:.034,.6);if(s===0&&b%4===0)SV.ching(D,t,.045);
+     if(last&&s===0)[72,76,79,84].forEach((m,i)=>SV.bell(D,t+i*q*1.2,m,.03));
+     if(n){const f=S==="B"||nt||p%2===1;f?SV.flu(D,t,n[0],.115,Math.max(.25,n[1]*q*2*.94)):SV.plk(D,t,n[0],.17,.7+n[1]*.12);if(!f&&n[1]>2)SV.plk(D,t+q*2,n[0]+12,.04,.5);}}},
+  /* training: klong khaek, ching on the beat, a running ranat riff */
+  train:{bpm:118,nbpm:104,bar:16,gr:16,sw:0,lv:.98,form:["I","A","B","K","A","O"],parts:{
+    I:{ch:"Am Am",ld:". . . . . . . . . . . . . . . . | . . . . . . . . . . . . a4 . c5 d5"},
+    A:{ch:"Am Am F G Am Am F Am",ld:"a4 . c5 . d5 . e5 . . e5 d5 . c5 . a4 . | c5 . d5 . e5 . g5 . . e5 . . d5 . c5 . | a4 . c5 . d5 . e5 . . g5 e5 . d5 . c5 . | d5 . . d5 . . e5 . d5 - - . . . g4 . | a4 . c5 . d5 . e5 . . e5 d5 . c5 . a4 . | c5 . d5 . e5 . g5 . . e5 . . d5 . c5 . | c5 . d5 . e5 . g5 . a5 . g5 . e5 . d5 . | e5 . d5 . c5 . d5 . a4 - - . . . . ."},
+    B:{ch:"C G Am F C G F Am",ld:"e5 . . e5 . . g5 . e5 . d5 . c5 . . . | d5 . . d5 . . e5 . d5 . c5 . g4 . . . | c5 . . c5 . . d5 . e5 . g5 . a5 . . . | g5 . e5 . d5 . c5 . d5 - - . . . . . | e5 . . e5 . . g5 . e5 . d5 . c5 . . . | d5 . . d5 . . e5 . d5 . c5 . g4 . . . | a5 . g5 . e5 . g5 . e5 . d5 . c5 . d5 . | e5 . . d5 . . c5 . a4 - - . . . . ."},
+    K:{ch:"Am Am F G",ld:"a4 . . . . . . . . . . . . . . . | a4 . . . . . . . . . . . . . . . | c5 . . . . . . . . . . . . . . . | d5 . d5 . d5 . d5 . e5 e5 e5 e5 g5 g5 a5 a5"},
+    O:{ch:"Am Am",ld:"a4 . c5 . d5 . e5 . a5 - - . . . . . | . . . . . . . . . . . . . . . ."}},
+   play({s,t,q,D,c,n,b,S,p,nt}){const out=S==="O"&&b===1,k=S==="K";if(out){if(s===0){SV.tum(D,t,.16);SV.ching(D,t,.07);}return;}
+     if([0,3,6,10,12].includes(s))SV.tum(D,t,s?.1:.15);if([2,5,8,11,14,15].includes(s))SV.ting(D,t,k?.1:.065,s%3===2);if(k&&b===3&&s>7)SV.ting(D,t+q/2,.05,s%2);
+     if(s%8===0)SV.ching(D,t,.055);if(s%8===4)SV.chap(D,t,.06);if(!nt&&S!=="I"){if(s===0||s===8)SV.kick(D,t,.26);if(s===4||s===12)SV.clap(D,t,.05);if(s%2)SV.shk(D,t,.02);}
+     if(!k||s===0){if([0,3,6,8,11,14].includes(s))SV.bas(D,t,c.b+(s===6||s===14?12:s===11?7:0),s%8?.17:.25,q*2.2);}
+     if(S!=="I"&&!k&&(s===4||s===10))c.v.forEach(m=>SV.ep(D,t,m,.034,q*2.4));
+     if(n){SV.mal(D,t,n[0]+(k&&b===3?0:0),k?.12:.17);if(S==="B")SV.plk(D,t,n[0]+12,.035,.25);if(n[1]>1)[1,2,3].forEach(i=>SV.mal(D,t+q*i,n[0],.07));}}},
+  /* fights: low pulse, a heartbeat, a pi far away */
+  fights:{bpm:80,nbpm:76,bar:16,gr:8,sw:0,lv:1,form:["I","A","R","B","O"],parts:{
+    I:{ch:"A A",ld:". . . . . . . . | . . . . . . . ."},
+    A:{ch:"A Fl D E A Fl D E",ld:"a4 - - - . . c5 d5 | e5 - - - d5 - c5 - | d5 - - - . . a4 c5 | b4 - - - - . . . | a4 - - - . . c5 d5 | e5 - g5 - e5 - d5 c5 | d5 - e5 - f5 - e5 d5 | e5 - - - - . . ."},
+    R:{ch:"A Fl D E",ld:"a3 . e4 . c4 . e4 . | a3 . c4 . f4 . c4 . | a3 . d4 . f4 . d4 . | b3 . e4 . g#4 . b4 ."},
+    B:{ch:"A Fl D E A Fl D E",ld:"a4 - c5 - e5 - d5 c5 | c5 - - - a4 - c5 - | d5 - f5 - e5 - d5 - | e5 - - - b4 - - . | a4 - c5 - e5 - g5 - | a5 - - - g5 - e5 - | f5 - e5 - d5 - c5 - | b4 - - - e5 - - ."},
+    O:{ch:"A A",ld:"a4 - - - - - - . | . . . . . . . ."}},
+   play({s,t,q,D,c,n,b,S,p,nt}){const out=S==="O"&&b===1;if(s===0){SV.pad(D,t,c.v,S==="I"?.018:.026,q*16);SV.ching(D,t,.07);if(b%2===0)SV.tum(D,t,.16);}if(out)return;
+     if(s===0||s===8)SV.kick(D,t,.34);if(s===3||s===11)SV.kick(D,t,.17);if(s%2===0)SV.bas(D,t,c.b,s%8?.1:.2,q*1.7);if(S!=="I"&&s%4===2)SV.wood(D,t,.03,s===10);if(s===8)SV.chap(D,t,.035);
+     if((S==="B"||S==="R"||S==="A"&&b>3)&&[6,14].includes(s))SV.tum(D,t,.09);if(b%4===3&&s>9)SV.ting(D,t,.03+(s-9)*.008,s%2);
+     if(n){if(S==="R"){SV.mal(D,t,n[0],.15);SV.mal(D,t,n[0]+12,.05);}else{const l=Math.max(.25,n[1]*q*2*.95);p%2===1?SV.flu(D,t,n[0]-12,.12,l):SV.reed(D,t,n[0],.11,l);}}}},
+  /* the girls' page: electric piano, khlui, nothing that hits */
+  people:{bpm:72,nbpm:66,bar:16,gr:8,sw:.06,lv:.85,form:["I","A","M","A","O"],parts:{
+    I:{ch:"F9 C9",ld:". . . . . . . . | . . . . . . . ."},
+    A:{ch:"F9 Em Dm C9 F9 Em G C",ld:"a5 - g5 e5 - - c5 d5 | e5 - - - - . d5 e5 | a4 - c5 d5 - - e5 d5 | c5 - - - - . . . | a5 - g5 e5 - - g5 a5 | g5 - - e5 - - d5 . | d5 - e5 - g5 - d5 e5 | c5 - - - - . . ."},
+    M:{ch:"Am F9 C9 G Am F9 Dm G",ld:"e5 . g5 . a5 g5 e5 . | d5 . e5 - - . c5 d5 | e5 . g5 a5 c6 . a5 g5 | e5 . d5 c5 d5 - - . | e5 . g5 . a5 g5 e5 . | c6 - a5 . g5 - e5 g5 | a5 . g5 e5 d5 - - . | g4 . a4 . c5 . d5 ."},
+    O:{ch:"F9 C",ld:"a5 - g5 e5 - - g5 - | c6 - - - - - . ."}},
+   play({s,t,q,D,c,n,b,S,p,nt}){if(s===0){SV.bas(D,t,c.b,.22,q*11);SV.pad(D,t,c.v.slice(-3),.014,q*16);}if(S==="O"&&b===1){if(s===0)c.v.forEach((m,i)=>SV.ep(D,t+i*.05,m+12,.05,2.4));if(s===4)SV.bell(D,t,88,.02);}
+     else if(s%2===0){const A=[0,1,2,3,2,1,2,1],m=c.v[A[s>>1]%c.v.length]+(s===6?12:0);SV.ep(D,t,m,s?.045:.06,q*6);}
+     if(s===0&&b%2===0&&S!=="I")SV.ching(D,t,.028);if(S==="A"&&b%4===3&&s===8)SV.plk(D,t,79,.05,1);if(S==="A"&&b%4===3&&s===10)SV.plk(D,t,84,.04,1.1);
+     if(n){const l=Math.max(.3,n[1]*q*2*.96);S==="M"?SV.plk(D,t,n[0]-(p%2?12:0),.12,.8+n[1]*.12):SV.flu(D,t,n[0],.105,l);}}},
+  /* running the camp: plucked bass, wood block, a cheeky ranat */
+  manage:{bpm:104,nbpm:92,bar:16,gr:8,sw:.3,lv:1.06,form:["I","A","B","A","O"],parts:{
+    I:{ch:"C G",ld:". . . . . . . . | . . . . . . g4 a4"},
+    A:{ch:"C Am Dm G C Am Dm C",ld:"c5 . e5 . g5 . e5 . | a5 . g5 e5 . c5 . . | d5 . e5 . a5 . g5 . | e5 d5 . c5 d5 . . . | c5 . e5 . g5 . c6 . | a5 . g5 e5 . g5 . . | a5 g5 e5 d5 . e5 . d5 | c5 . . c5 . . . ."},
+    B:{ch:"F C Dm G F Em Dm G",ld:"a5 . . a5 g5 . e5 . | g5 . . e5 . . . . | d5 . . d5 e5 . g5 . | a5 . g5 . . . . . | c6 . . a5 g5 . a5 . | g5 . e5 . . . g4 a4 | d5 . e5 . g5 . a5 . | g5 . . . g5 . . ."},
+    O:{ch:"C C",ld:"c5 . e5 . g5 . c6 . | . . c5 . . . . ."}},
+   play({s,t,q,D,c,n,b,S,p,nt}){const out=S==="O"&&b===1;if(!out){if(s===0)SV.piz(D,t,c.b,.3);if(s===8)SV.piz(D,t,c.b+7,.24);if(s===14&&b%2)SV.piz(D,t,c.b+4,.16);if(s===4||s===12)c.v.slice(-3).forEach(m=>SV.ep(D,t,m,.05,q*1.5));
+       if(S!=="I"&&(s===6||s===14))SV.wood(D,t,.05,s===14);if(!nt&&S!=="I"&&s%4===2)SV.shk(D,t,.024);if(s===0&&b%2===0)SV.ching(D,t,.035);if(S==="B"&&s===10)SV.tum(D,t,.07);}
+     if(n){const al=S==="B"||p%2===1;al?SV.plk(D,t,n[0],.13,.3):SV.mal(D,t,n[0],.19);if(!al&&b%4===3)SV.mal(D,t+q*.5,n[0]+12,.05);}}}
+};
+for(const k in SONGS){const T=SONGS[k];T.id=k;for(const S in T.parts){const P=T.parts[S];P.c=P.ch.split(" ").map(x=>SCHD[x]);P.n=scP(P.ld);}
+  T.bars=T.form.flatMap(S=>T.parts[S].c.map((c,b)=>({S,b,c,n:T.parts[S].n[b]})));}
+
+/* ---------- who plays when ---------- */
+const SC={on:false,cur:null,want:null,wantAt:0,dk:null,deck:null,night:false,nightAt:0,pass:{},turn:0,rest:0,LV:.8,
+  STAY:2200, /* stay on a page this long before its music comes in */
+  QUIET:[9000,14000],
+  DAY:["rec","camp1","old","camp2"],NIGHT:["oldn","camp2"],
+  PAGE:{home:"home",train:"train",fights:"fights",people:"people",camp:"manage"},
+  now(){return Date.now();},
+  graph(){if(this.bus&&this.gctx===AU.ctx)return;const c=this.gctx=AU.ctx;this.bus=c.createGain();this.bus.gain.value=this.LV;this.duckG=c.createGain();this.lp=c.createBiquadFilter();this.lp.type="lowpass";this.lp.frequency.value=16000;this.lp.Q.value=.3;this.lp.connect(this.duckG);this.duckG.connect(this.bus);this.bus.connect(AU.master);
+    /* one small wooden room, made once: noise that dies away in 1.5 s */
+    const n=Math.floor(c.sampleRate*1.5),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let y=0;for(let i=0;i<n;i++){const k=i/n;y+=((Math.random()*2-1)-y)*(.55-.4*k);d[i]=y*Math.pow(1-k,2.6);}}
+    const cv=c.createConvolver();cv.buffer=b;this.send=c.createGain();this.send.gain.value=.34;this.send.connect(cv);cv.connect(this.lp);this.sfxSend=c.createGain();this.sfxSend.gain.value=.16;const v2=c.createConvolver();v2.buffer=b;this.sfxSend.connect(v2);v2.connect(AU.sfxBus);
+    this.amb=c.createGain();this.amb.gain.value=.5;this.amb.connect(this.bus);},
+  mk(id,at,fade){const c=AU.ctx,g=c.createGain(),T=SONGS[id],nt=this.night;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(T?T.lv*(nt?.82:1):1,at+(fade||.05));g.connect(this.lp);g.connect(this.send);
+    const bpm=T?(nt&&T.nbpm||T.bpm):id==="oldn"?74:88;return {id,T,g,nt,p:this.pass[id]||0,i:0,next:at,q:T?60/bpm/4:60/bpm/2,end:null};},
+  /* what should be sounding for the page on screen */
+  wish(){if(typeof G==="undefined"||!G||typeof UI==="undefined"||!UI)return null;if(UI.fight)return UI.fight.stage==="pre"?"fights":this.cur||"home";if(UI.montage)return "train";if(UI.scene)return this.cur||"home";return this.PAGE[UI.tab]||"home";},
+  story(){return typeof G!=="undefined"&&!!G&&!(typeof casualOn==="function"&&casualOn(G));},
+  start(){this.graph();if(this.on)return;this.on=true;this.night=AU.nightNow();this.nightAt=this.now();this.tone();this.cur=null;this.want=null;this.rest=0;AU.fbLoad();},
+  stop(f){if(!this.on)return;this.on=false;this.drop(f||.5);this.cur=null;},
+  drop(f,at){const d=this.deck;if(!d)return;this.deck=null;const c=AU.ctx,t=at||c.currentTime;try{d.g.gain.cancelScheduledValues(t);d.g.gain.setValueAtTime(d.T?d.T.lv*(d.nt?.82:1):1,t);d.g.gain.linearRampToValueAtTime(0,t+(f||.6));}catch(e){}setTimeout(()=>{try{d.g.disconnect();}catch(e){}},((f||.6)+Math.max(0,t-c.currentTime)+2.5)*1000);},
+  tone(){if(this.lp)this.lp.frequency.setTargetAtTime(this.night?3400:16000,AU.ctx.currentTime,.8);},
+  /* start the next thing for a page; at = when (on the beat) */
+  play(page,at){const c=AU.ctx;at=at||c.currentTime+.08;this.cur=page;this.rest=0;let id=page;if(page==="home"){const L=this.night?this.NIGHT:this.DAY;id=L[this.turn++%L.length];if(id==="rec"&&!(AU.trkBuf&&AU.trkBuf.hub)){AU.trkFetch("hub");id=L[this.turn++%L.length];}}
+    if(id==="rec"){this.drop(1.2,at);this.rec=1;this.recEnd=this.now()+48600+(at-c.currentTime)*1000;AU.trkStart("hub",1.2);return;}
+    if(AU.trk&&AU.trkMode==="hub")AU.trkStop(1.6);this.rec=0;this.drop(.9,at);this.deck=this.mk(id,at);this.pass[id]=(this.pass[id]||0)+1;},
+  quiet(ms){this.rest=this.now()+(ms||this.QUIET[0]+Math.random()*(this.QUIET[1]-this.QUIET[0])+Math.min(12000,3000*((this.pass[this.cur]||0)>2?(this.pass[this.cur]-2):0)));},
+  /* four times a second: page changed? time to rest? time to start again? */
+  tick(){if(!this.on||!AU.ctx||AU.ctx.state!=="running"&&!SC.film)return;const n=this.now(),w=this.wish();if(!w)return;
+    if(w!==this.want){this.want=w;this.wantAt=n;}
+    const nn=AU.nightNow();if(nn!==this.night&&n-this.nightAt>60000&&!UI.scene&&!UI.fight&&!UI.montage){this.night=nn;this.nightAt=n;this.turn=0;this.tone();if(this.cur==="home"&&!this.rest){this.pend="home";}}
+    if(!this.cur){this.play(w);return;}
+    if(w!==this.cur&&!this.pend&&n-this.wantAt>=this.STAY){if(this.rest||this.rec||!this.deck){this.play(w,AU.ctx.currentTime+(this.rec?.9:.15));}else this.pend=w;}
+    if(this.pend&&!this.deck){const x=this.pend;this.pend=null;this.play(x);}
+    if(this.rec&&n>=this.recEnd){this.rec=0;AU.trkStop(3);this.quiet();}
+    if(this.rest&&n>=this.rest&&!this.pend)this.play(this.cur);
+    this.air(n);},
+  /* called with the engine's own clock, a little ahead of time */
+  sched(){const d=this.deck;if(!this.on||!d)return;const c=AU.ctx,ah=(typeof document!=="undefined"&&document.hidden)?1.5:.14;let g=0;while(this.deck===d&&d.next<c.currentTime+ah&&g++<64){const t=d.next;
+      if(d.T){const T=d.T,bi=Math.floor(d.i/T.bar),s=d.i%T.bar;if(s===0&&this.pend){const p=this.pend;this.pend=null;if(p!==this.cur||p==="home"){SV.ching(this.lp,t,.04);this.play(p,t);return;}}
+        if(bi>=T.bars.length){this.drop(3,t);this.quiet();return;}const B=T.bars[bi],k=T.bar/T.gr,n=s%k===0?B.n[s/k]:0;this.c=B.c;const sw=T.sw&&(T.gr===8?(s%4===2?T.sw*d.q*2:0):0);
+        T.play({s,t:t+sw,q:d.q,D:d.g,c:B.c,n:n||0,b:B.b,S:B.S,p:d.p,nt:d.nt});}
+      else{const s=d.i%32;if(s%8===0&&this.pend){const p=this.pend;this.pend=null;this.play(p,t);return;}if(d.i>=(d.id==="oldn"?128:160)){this.drop(3,t);this.quiet();return;}this.c=null;const m=AU.music;AU.music=d.g;try{d.id==="oldn"?AU.nightStep(s,t,d.q):AU.dayStep(s,t,d.q);}finally{AU.music=m;}}
+      d.next+=d.q;d.i++;}
+    if(d.next<c.currentTime-.3)d.next=c.currentTime+.05;},
+  /* the air of the place: a bird now and then by day, crickets by night, a bag being hit far away on the training page */
+  air(n){if(!SETTINGS.sfx||n<(this.airAt||0)||UI.scene||UI.fight||UI.montage)return;const t=AU.ctx.currentTime+.05,A=this.amb,r=Math.random;
+    if(this.night){for(let k=0;k<3;k++)for(let i=0;i<4;i++)SV.o(A,t+k*.42+i*.028,"sine",4300+r()*60,.012,.006,.018);this.airAt=n+2600+r()*3400;return;}
+    if(this.cur==="train"&&r()<.6){const k=1+(r()*3|0);for(let i=0;i<k;i++)SV.n(A,t+i*.31,"lowpass",420,.8,.075,.11);this.airAt=n+3800+r()*5200;return;}
+    const f=2500+r()*900,k=2+(r()*3|0);for(let i=0;i<k;i++){const u=t+i*(.11+r()*.05);SV.o(A,u,"sine",f*(1+r()*.16),.014,.012,.06,f*(1.25+r()*.3));}this.airAt=n+(this.rest?2600:6500)+r()*6000;},
+  /* step back for something that matters */
+  duck(k,s){if(!this.duckG||!AU.ctx)return;const g=this.duckG.gain,t=AU.ctx.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(k,t,.03);g.setTargetAtTime(1,t+(s||.6),.35);if(AU.trk&&AU.trkMode==="hub"&&AU.trkBase){const b=AU.trkBase.gain;b.cancelScheduledValues(t);b.setTargetAtTime(k,t,.03);b.setTargetAtTime(1,t+(s||.6),.35);}},
+  /* a note a button may use right now */
+  note(i){const p=this.on&&this.c?this.c.p:[72,76,79];return p[(i==null?(this.ni=(this.ni||0)+1):i)%p.length];}};
+
+/* ---------- into the old engine: only the story camp's own music changes hands ---------- */
+{const _sm=AU.startMusic;AU.startMusic=function(mode){const hub=mode==="hub"&&SC.story()&&SETTINGS.music;if(!hub)SC.stop(.7);else if(this.init()){this.resume();SC.start();}const r=_sm.apply(this,arguments);if(hub&&this.music)this.music.gain.setTargetAtTime(0,this.ctx.currentTime,.1);return r;};
+ const _tp=AU.stopMusic;AU.stopMusic=function(){SC.stop(.4);return _tp.apply(this,arguments);};
+ const _ts=AU.trkStart;AU.trkStart=function(mode){if(mode==="hub"&&SC.on&&!SC.rec)return;return _ts.apply(this,arguments);};
+ const _ns=AU.nightSync;AU.nightSync=function(){if(SC.on)return;if(this.playing&&this.mode==="hub"&&SC.story()&&SETTINGS.music){this.startMusic("hub");return;}return _ns.apply(this,arguments);};
+ const _hs=AU.hubStep;AU.hubStep=function(){if(SC.on&&this.mode==="hub")return;return _hs.apply(this,arguments);};
+ const _sc=AU.sched;AU.sched=function(){const r=_sc.apply(this,arguments);if(SC.on){const n=Date.now();if(n-(SC.tk||0)>=240){SC.tk=n;try{SC.tick();}catch(e){console.warn("score",e);}}try{SC.sched();}catch(e){console.warn("score",e);SC.drop(.3);SC.quiet(4000);}}return r;};}
+
+/* ================= v1.91.561 (Man, 27 Dec 2026, with a marked-up picture of the loss page) =================
+   "1 the ring stays the same size, always full, never shrunk · 2 everything fits the screen and the next button can be pressed at once, no scrolling ·
+    in this order: won or lost, the score, three reasons (the real main ones first), the graph, then review on the left and next on the right" */
+
+/* ---------- what each thing was worth ---------- */
+/* While the bout is on, copies of the two fighters box it again a few dozen times with one thing changed (no style edge, her weakest group brought level, rested, scouted…).
+   How much the win rate moves is that thing's weight, so the first reason on the page is the one that mattered most. Two bouts at a time, nothing the fight uses is touched. */
+const WI_N=36;
+function wiTasks(U){const b=U.b,A=G.F[b.a],B=G.F[b.b],cp=(f,o)=>({...f,a:{...f.a},...o}),T=[["base",cp(A),cp(B)]];if(!A||!B||!A.a||!B.a)return null;
+  if(styleEdge(fightStyle(A),fightStyle(B))!==0)T.push(["style",cp(A),cp(B),1]);
+  const av=(f,ks)=>ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length;
+  for(const [n,ks] of ATTR_GROUPS){const d=av(B,ks)-av(A,ks);if(Math.abs(d)<.8)continue;const me=cp(A);for(const k of ks)me.a[k]=Math.max(1,(me.a[k]||0)+d);T.push([(d>0?"up:":"dn:")+n,me,cp(B)]);}
+  if(Math.abs((B.vet||0)-(A.vet||0))>=.4)T.push(["vet",cp(A),cp(B,{vet:A.vet||0})]);
+  if((A.fatigue||0)>=15)T.push(["fat",cp(A,{fatigue:0}),cp(B)]);
+  T.push(["scout",cp(A,{counterPrep:!A.counterPrep}),cp(B)]);return T;}
+function* wiRun(U,J){const T=J.T,b=U.b,seat=styleEdge;for(let i=0;i<WI_N;i++)for(const t of T){if(t[3])styleEdge=()=>0;try{const F=newFight(t[1],t[2],{seed:7001+i*37,rounds:b.rounds||3,planA:U.plan});while(!F.over){F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);fightRound(F);}
+    const w=F.result.win,x=F.A.dmgDealt,y=F.B.dmgDealt;J.w[t[0]]=(J.w[t[0]]||0)+(w==="A"?1:w==="D"?.5:0);J.s[t[0]]=(J.s[t[0]]||0)+(x+y?x/(x+y):.5);J.n[t[0]]=(J.n[t[0]]||0)+1;}finally{styleEdge=seat;}yield;}}
+function wiStart(U){try{if(!U||!U.F||U.brawl||U.tape||U.wi)return;const T=wiTasks(U);if(!T)return;const J=U.wi={T,w:{},s:{},n:{},ft:Math.round(G.F[U.b.a].fatigue||0)};J.g=wiRun(U,J);
+  const step=()=>{if(UI.fight!==U||J.done||U.stage==="done")return;if(document.hidden){setTimeout(step,900);return;}try{for(let i=0;i<2;i++)if(J.g.next().done){J.done=1;return;}}catch(e){J.done=J.bad=1;return;}setTimeout(step,70);};setTimeout(step,1500);}catch(e){}}
+/* the bout is over: finish what is left for a moment (a skipped fight has had no time), then read the weights */
+function wiEnd(U){const J=U&&U.wi;if(!J||!U.F)return;try{const t=performance.now();while(!J.done&&performance.now()-t<140)if(J.g.next().done)J.done=1;}catch(e){J.bad=1;}
+  const W=U.F.wi={ft:J.ft};if(J.bad||(J.n.scout||0)<8)return;
+  /* against someone far stronger (or weaker) the win rate sits at the floor whatever changes, so there the share of the damage speaks instead */
+  const p=J.w.base/J.n.base,q=J.s.base/J.n.base,c=clamp(4*p*(1-p),0,1);for(const k in J.w)if(k!=="base")W[k]=(J.w[k]/J.n[k]-p)*c+(J.s[k]/J.n[k]-q)*2.6*(1-c);}
+/* a tenth of the win rate = 1 point; without a measurement the old fixed weight stands. sg −1 = something that helped us */
+const wiW=(F,k,d,sg)=>{const v=F&&F.wi&&F.wi[k];return v==null?d:Math.max(.05,v*10*(sg||1));};
+{const _fs=fightStart;fightStart=function(quick){const U=UI.fight,r=_fs.apply(this,arguments);if(!quick)wiStart(U);return r;};
+ const _fe=fightEnd;fightEnd=function(){wiEnd(UI.fight);return _fe.apply(this,arguments);};}
+
+/* ---------- why she won ---------- */
+function winWhy(F,U){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],WN={punch:"パンチ",kick:"キック",knee:"ヒザ",elbow:"ヒジ"},ko=/KO/.test(F.result.type);
+  if(A.fst&&B.fst&&styleEdge(A.fst,B.fst)>0)W.push([wiW(F,"style",2.6,-1),`相性勝ち：${FSTYLE[A.fst]}＞${FSTYLE[B.fst]}`]);
+  if(B.kd)W.push([1.3*B.kd+(ko?3:0),ko?"立てないダウンを奪った":"ダウンを奪った",`${B.kd}回`]);
+  if(A.landed>B.landed)W.push([(A.landed-B.landed)/A.landed*2.6,"命中が多い",`${A.landed} : ${B.landed}`]);
+  const av=(f,ks)=>ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length;for(const [n,ks] of ATTR_GROUPS){const d=av(me,ks)-av(op,ks);if(d>=.8)W.push([wiW(F,"dn:"+n,d/3,-1),`${n}で上回った`,`+${Math.round(d*10)/10}`]);}
+  if(A.counterPrep)W.push([wiW(F,"scout",1.4,-1),"対策練習をしていた"]);if(A.peak)W.push([1.2,"ピーク状態で試合"]);
+  if(B.sta<30&&A.sta>B.sta)W.push([1+(30-B.sta)/30*1.2,"相手が先に体力切れ",`${Math.round(A.sta)}% : ${Math.round(B.sta)}%`]);
+  if(A.rageUsed)W.push([1.5,"闘魂モードで試合をひっくり返した"]);if(U.careOK)W.push([.35*U.careOK,"セコンドの手当てが的確",`${U.careOK}回`]);
+  const w=Object.entries(A.wl||{}).sort((a,b)=>b[1]-a[1])[0];if(w&&w[1]>=3)W.push([.7,`${WN[w[0]]}が一番効いた`,`${w[1]}回`]);
+  const C=F.cards||[],wr=C.filter(c=>c[0]>c[1]).length,pa=A.thrown?A.landed/A.thrown:0,pb=B.thrown?B.landed/B.thrown:0;if(wr&&!ko&&wr>C.length-wr)W.push([.6,"取ったラウンドが多い",`${wr} : ${C.filter(c=>c[1]>c[0]).length}`]);
+  if(pa-pb>=.08&&A.thrown>=8)W.push([(pa-pb)*5,"命中率で勝った",`${Math.round(pa*100)}% : ${Math.round(pb*100)}%`]);if(B.sta>=30&&A.sta-B.sta>=4)W.push([.5,"残り体力で勝った",`${Math.round(A.sta)}% : ${Math.round(B.sta)}%`]);
+  if(W.length<3&&A.hp/(A.hp0||100)>B.hp/(B.hp0||100)+.05)W.push([.3,"受けた傷が少ない"]);
+  return W.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
+/* the short thing to do about each reason; the full advice is in the review */
+/* of the styles that beat hers, one our fighter has a skill line for */
+const fixSty=F=>{const ok=Object.keys(FSTYLE_BEATS).filter(s=>FSTYLE_BEATS[s].includes(F.B.fst));let L=[];try{L=(styleLines(G.F[F.A.f.id])||[]).map(x=>x.st);}catch(e){}return ok.find(s=>L.includes(s))||ok[0];};
+function whyFix(x,F){const D=x[4]||{};return D.k==="style"?`おすすめ：${FSTYLE[fixSty(F)]}`
+  :D.s?`練習${ATTR_LABEL[D.s]}`:D.k==="sta"?`練習${ATTR_LABEL.stamina}`:D.k==="stat"?`練習${D.g}`:D.k==="lvl"?"先にレベル上げ":D.k==="vet"?"近い実力の相手を":D.k==="tape"?"映像→対策練習":D.k==="ctr"?"対策練習":D.k==="fat"?"試合前に休む":D.k==="acc"?"隙を待つ指示":D.k==="less"?"得意技を練習":"再戦しよう";}
+/* ---------- the gaps that counted, largest first ---------- */
+function resGaps(F,win){const A=F.A,B=F.B,me=A.f,op=B.f,s=win?1:-1,r1=x=>Math.round(x*10)/10,W=[],pc=S=>S.thrown?Math.round(S.landed/S.thrown*100):0,put=(w,n,a,b,u)=>{const d=(a-b)*s;if(d>0)W.push([w(d,Math.max(a,b,1)),n,a,b,u||""]);};
+  if(A.kd!==B.kd)W.push([(B.kd-A.kd)*s>0?2.4+Math.abs(A.kd-B.kd):.3,"が",A.kd,B.kd,"",1]);
+  put((d,m)=>d/m*3,"命中",A.landed,B.landed);put((d)=>d/100*2.6,"体力",Math.round(A.sta),Math.round(B.sta),"%");put(d=>d/2.5,"総合力",r1(effOvr(G,me)),r1(effOvr(G,op)));put(d=>d/18,"命中率",pc(A),pc(B),"%");
+  const all=[["命中",A.landed,B.landed,""],["命中率",pc(A),pc(B),"%"],["体力",Math.round(A.sta),Math.round(B.sta),"%"]];
+  const L=W.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x.slice(1));for(const x of all)if(L.length<3&&!L.some(y=>y[0]===x[0]))L.push(x);return L;}
+const resRounds=C=>C.length?`<p class="rsr">${C.map((c,i)=>`<span class="${c[0]>c[1]?"w":c[0]<c[1]?"l":""}"><small>R${i+1}</small><b>${c[0]}–${c[1]}</b></span>`).join("")}</p>`:"";
+/* ---------- the page ---------- */
+const resType=r=>String(r.type).replace(/^ชนะ/,"").replace("\u52dd\u3061","").replace("Decision win","Decision");
+function resCard(F,U){const r=F.result,win=r.win==="A",draw=r.win==="D",C=F.cards||[],ko=/KO/.test(r.type)&&(/TKO/.test(r.type)?"TKO":"KO"),dt=(/\((.+)\)/.exec(r.type)||[])[1],sum=i=>C.reduce((n,c)=>n+c[i],0),pts=C.length&&r.score&&!r.street;
+  const L=win?winWhy(F,U):lossWhy(F).map(x=>[x[3]||x[0],whyFix(x,F)]),D=resGaps(F,!!win);if(!U.resAt)U.resAt=performance.now();const el=((performance.now()-U.resAt)/1000).toFixed(2);
+  const bar=([n,a,b,u,bad],i)=>{const m=Math.max(a,b,1),w=v=>Math.max(2,Math.round(v/m*100));return `<div class="rsd" style="--i:${i}"><b class="ptA">${a}${u}</b><i class="a"><u style="width:${w(a)}%"></u></i><span>${n}</span><i class="b"><u style="width:${w(b)}%"></u></i><b class="ptB">${b}${u}</b></div>`;};
+  const S=typeof boutSay==="function"?boutSay(U):null,say=S?herSayHTML(S):""; /* the last two rows only show where the screen has room for them */
+  return `<div class="result px rsx ${win?"win":draw?"draw":"lose"}${U.resT?" t"+U.resT:""}" style="--el:${el}s">
+   <div class="rsh"><b class="rsw">${win?"勝利！":draw?"引き分け":"負け"}</b><b class="rss">${pts?`<i class="ptA" data-roll="${sum(0)}">${sum(0)}</i><s>–</s><i class="ptB" data-roll="${sum(1)}">${sum(1)}</i>`:ko?`<i class="ko">${ko}</i>`:""}</b><span class="rst"><small>${ko&&!pts?`${dt?esc(dt)+" · ":""}ラウンド${r.round}`:pts&&!draw&&sum(0)===sum(1)?(win?"同点 こちらが優勢":"同点 相手が優勢"):esc(resType(r).replace(/ *\(.+\)$/,""))}</small>${U.res&&U.res.pay?`<b class="rsm">+${fmt(U.res.pay)}</b>`:""}</span></div>
+   <div class="rsy"><h4><span>${win?"勝った理由":draw?"勝てなかった理由":"負けた理由"}</span>${win||!L.length?"":"<span>対策</span>"}</h4><ol>${L.map(([t,x],i)=>`<li style="--i:${i}"><i>${i+1}</i><span>${esc(t)}</span>${x?`<em>${esc(x)}</em>`:""}</li>`).join("")}</ol></div>
+   <div class="rsg">${D.map(bar).join("")}</div>
+   ${resRounds(C)}${say}
+   <div class="ctrl frgo rsb"><button class="btn" data-act="frev">振り返り</button><button class="btn primary" data-act="fdone">次へ ▸</button></div></div>`;}
+/* everything else about the bout: round by round, what worked, what Kru and Rin say, the full log */
+function resReview(F,U){const r=F.result,me=G.F[U.b.a],op=G.F[U.b.b],C=F.cards||[],acc=s=>s.thrown?Math.round(s.landed/s.thrown*100)+"%":"—",last=G.losses&&G.losses[G.losses.length-1],lost=r.win==="B"&&last&&last.a===me.id&&last.b===U.b.b;
+  const log=`<details class="logd" ${UI.logOpen?"open":""} ontoggle="UI.logOpen=this.open"><summary>試合の全記録</summary><div class="flog">${U.shown.map(l=>l.rd?`<div class="rd">${l.rd}</div>`:`<div class="${l.s}">${esc(l.t||"")}</div>`).join("")}</div></details>`;
+  const S=typeof boutSay==="function"?boutSay(U):null,say=S?herSayHTML(S):"";
+  const body=lost?lossBody(last):`<h3>振り返り：${esc(me.name)} vs ${esc(op.name)}</h3>${resRounds(C)}
+   <ul class="insight">${fightInsight(F,U)}</ul><div class="rs3">${[["命中",`${F.A.landed}/${F.A.thrown}`,`${F.B.landed}/${F.B.thrown}`],["命中率",acc(F.A),acc(F.B)],["ダウン",F.A.kd,F.B.kd]].map(([t,a,b])=>`<div><small>${t}</small><span><b class="num ptA">${a}</b><i>:</i><b class="num ptB">${b}</b></span></div>`).join("")}</div>
+   ${coachOn()?`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${coachNote(F,me)}</span></div>`:""}${G.F.rin.camp==="player"&&me.id!=="rin"?`<div class="ctip big"><img src="${faceSrc("rin","happy")}" alt=""><span><b>リン：</b> ${rinNote(F)}</span></div>`:""}`;
+  return `<div class="fpop"><div class="fpop-in px">${body}${say}${log}<button class="btn primary rsx-c" data-act="frev">閉じる</button></div></div>`;}
+/* whatever the language or the screen, the page fits: one notch tighter at a time until it does */
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const U=UI.fight;if(U&&U.stage==="done"&&!U.brawl){const e=document.querySelector(".rsx");if(e){if(U.resW!==innerWidth+"x"+innerHeight){U.resW=innerWidth+"x"+innerHeight;U.resT=0;e.classList.remove("t1","t2","t3");}
+   while((U.resT||0)<3&&e.scrollHeight>e.clientHeight+1){e.classList.remove("t"+U.resT);U.resT=(U.resT||0)+1;e.classList.add("t"+U.resT);}}}}catch(e){}return r;};
+ addEventListener("resize",()=>{const U=UI.fight;if(U&&U.stage==="done"&&!U.brawl)render();});}
+
+/* ================= v1.91.561 (Man, 27 Dec 2026): "button sounds, effects, camp activities too" · "find the small spots and give them a little motion and a sound, so even those feel alive" =================
+   Sounds: everything here is wood, strings and soft bells, tuned to the camp's music — a button plays a note of the chord that is sounding (score.js), so tapping about never clashes with the tune.
+   Motion: only when something is pressed or has just changed, never on its own; short, and off for people who asked their phone for less motion. */
+const FX={el:null,at:0,last:0};
+const fxOut=()=>{SC.graph();if(!FX.d||FX.ctx!==AU.ctx){FX.ctx=AU.ctx;FX.d=AU.ctx.createGain();FX.d.connect(AU.sfxBus);FX.d.connect(SC.sfxSend);}return FX.d;};
+const fxOk=()=>AU.init()&&!AU.muted&&SETTINGS.sfx;
+/* small noises shared by the buttons and the camp scenes */
+const FN={
+  bag(D,t,v){SV.n(D,t,"lowpass",620,.8,v,.1);SV.o(D,t,"sine",96,v*.8,.002,.13,52);},
+  slap(D,t,v){SV.n(D,t,"bandpass",1500,1,v*1.2,.08);SV.o(D,t,"sine",180,v*.9,.001,.08,95);},
+  step(D,t,v){SV.n(D,t,"lowpass",460,.9,v*2,.07);SV.o(D,t,"sine",130,v*.5,.002,.06,70);SV.n(D,t+.012,"highpass",3600,.6,v*.3,.035);},
+  swish(D,t,v,l){SV.n(D,t,"bandpass",900,.7,v,l||.16,2600,.04);},
+  broom(D,t,v){SV.n(D,t,"bandpass",2400,.8,v,.2,4200,.06);},
+  shut(D,t,v){SV.n(D,t,"bandpass",3900,.7,v*1.1,.03);SV.n(D,t+.06,"bandpass",2100,1.4,v*1.2,.045);},
+  blip(D,t,v,m){SV.o(D,t,"sine",scHz(m),v,.002,.07);SV.o(D,t+.05,"sine",scHz(m+5),v*.8,.002,.09);},
+  knock(D,t,v){SV.o(D,t,"sine",330,v,.001,.05,250);SV.n(D,t,"bandpass",1500,3,v*.5,.02);},
+  whistle(D,t,v,l){const c=AU.ctx,o=c.createOscillator(),w=c.createOscillator(),wg=c.createGain(),g=c.createGain();o.frequency.value=2350;w.frequency.value=34;wg.gain.value=120;w.connect(wg);wg.connect(o.frequency);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.setValueAtTime(v,t+l-.03);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g);g.connect(D);[o,w].forEach(x=>{x.start(t);x.stop(t+l+.02);});},
+  fizz(D,t,v,l){const c=AU.ctx,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;s.loop=true;b.type="highpass";b.frequency.value=4200;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.25);g.gain.setValueAtTime(v,t+l-.5);g.gain.linearRampToValueAtTime(0,t+l);s.connect(b);b.connect(g);g.connect(D);s.start(t);s.stop(t+l+.02);for(let i=0;i<9;i++)SV.n(D,t+.2+Math.random()*(l-.6),"bandpass",3000+Math.random()*2500,4,v*3.4,.014);},
+  water(D,t,v,l){const c=AU.ctx,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain(),w=c.createOscillator(),wg=c.createGain();s.buffer=AU.noise;s.loop=true;b.type="lowpass";b.frequency.value=620;w.frequency.value=.55;wg.gain.value=260;w.connect(wg);wg.connect(b.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.5);g.gain.setValueAtTime(v,t+l-.6);g.gain.linearRampToValueAtTime(0,t+l);s.connect(b);b.connect(g);g.connect(D);[s,w].forEach(x=>{x.start(t);x.stop(t+l+.02);});},
+  chant(D,t,v,l){[98,98.7,147,196].forEach((f,i)=>{const c=AU.ctx,o=c.createOscillator(),b=c.createBiquadFilter(),g=c.createGain();o.type="sawtooth";o.frequency.value=f;b.type="lowpass";b.frequency.value=430;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v/(1+i*.5),t+.5);g.gain.setValueAtTime(v/(1+i*.5),t+l-.7);g.gain.linearRampToValueAtTime(0,t+l);o.connect(b);b.connect(g);g.connect(D);o.start(t);o.stop(t+l+.02);});},
+  crowd(D,t,v,l){const c=AU.ctx,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;s.loop=true;b.type="bandpass";b.frequency.value=950;b.Q.value=.6;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.3);g.gain.linearRampToValueAtTime(v*.55,t+l*.6);g.gain.linearRampToValueAtTime(0,t+l);s.connect(b);b.connect(g);g.connect(D);s.start(t);s.stop(t+l+.02);},
+  run(D,t,a,gap,v,f){a.forEach((m,i)=>m&&(f||SV.mal)(D,t+i*gap,m,v));}
+};
+/* ---------- buttons ---------- */
+const FX_TAB={home:72,train:74,fights:76,people:79,camp:81};
+const FX_PICK={punch(D,t){FN.bag(D,t,.3);},kick(D,t){FN.swish(D,t,.09,.1);FN.slap(D,t+.09,.32);},knee(D,t){SV.o(D,t,"sine",120,.34,.002,.15,50);SV.n(D,t,"lowpass",500,.8,.18,.08);},elbow(D,t){FN.slap(D,t,.3);SV.wood(D,t,.12,1);},
+  defense(D,t){FN.knock(D,t,.17);FN.knock(D,t+.1,.13);},cond(D,t){[0,.09,.18].forEach(d=>FN.step(D,t+d,.3));},prep(D,t){[0,.07,.13].forEach(d=>SV.n(D,t+d,"bandpass",3600,1.4,.06,.045));SV.mal(D,t+.2,79,.1);},
+  rest(D,t){SV.ep(D,t,76,.11,.7);SV.ep(D,t+.16,72,.1,.9);},balanced(D,t){SV.mal(D,t,72,.13);SV.mal(D,t+.06,79,.12);}};
+function fxKind(e){if(!e||!e.dataset)return "tap";const a=e.dataset.act||"",c=e.classList;if(a==="tab"&&e.closest("nav.tabs"))return "tab";if(a==="preset"||a==="qtrain")return "pick";if(a==="intensity"||a==="qint")return "int";
+  if(e.type==="checkbox")return e.checked?"on":"off";if(a==="closeModal"||c.contains("mx")||c.contains("ghost")||/^(dskip|cfxskip|flbanx|frevx)$/.test(a))return "back";
+  if(a==="tggo"||a==="fstart"||a==="tugo"||c.contains("endweek")&&c.contains("ready"))return "go";if(e.hasAttribute("aria-pressed"))return e.getAttribute("aria-pressed")==="true"?"off":"on";if(c.contains("primary")||c.contains("gold"))return "ok";return "tap";}
+function fxBtn(){const n=performance.now();if(n-FX.last<55)return;FX.last=n;const D=fxOut(),t=AU.ctx.currentTime+.005,e=n-FX.at<140?FX.el:null,k=e?FX.kind:"soft",d=e&&e.dataset||{};
+  if(k==="soft"){SV.wood(D,t,.07,1);return;}
+  if(k==="tab"){const m=FX_TAB[d.v]||72;SV.mal(D,t,m,.17);SV.mal(D,t+.055,m+12,.06);return;}
+  if(k==="pick"){(FX_PICK[d.v]||FX_PICK.balanced)(D,t);return;}
+  if(k==="int"){const i={light:1,normal:2,heavy:3}[d.v]||1;for(let j=0;j<i;j++){SV.tum(D,t+j*.075,.12+j*.05);SV.mal(D,t+j*.075,[72,76,79][j],.07);}return;}
+  if(k==="on"){SV.wood(D,t,.07,1);SV.mal(D,t+.03,79,.11);return;}if(k==="off"){SV.wood(D,t,.07,0);SV.mal(D,t+.03,72,.08);return;}
+  if(k==="back"){SV.mal(D,t,76,.1);SV.mal(D,t+.06,72,.09);return;}
+  if(k==="ok"){SV.kick(D,t,.14);const m=SC.note(0);SV.mal(D,t,m,.13);SV.mal(D,t+.06,m+7>84?84:m+7,.14);return;}
+  if(k==="go"){SV.tum(D,t,.3);SV.ching(D,t,.09);[72,76,79,84].forEach((m,i)=>SV.mal(D,t+i*.055,m,.13+i*.015));return;}
+  SV.mal(D,t,SC.note(),.13);SV.wood(D,t,.02,1);}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-act],input,label");if(!b)return;FX.el=b;FX.at=performance.now();FX.kind=fxKind(b);},true);
+/* ---------- the other effects ---------- */
+const FXN={
+  tick(D,t){if(performance.now()-FX.at<90&&FX.el&&FX.el.dataset.act==="vnext"){SV.n(D,t,"bandpass",2300,.9,.08,.045,3600,.008);SV.wood(D,t,.06,0);}else SV.wood(D,t,.14,1);},
+  choose(D,t){const m=SC.note(0);SV.mal(D,t,m,.15);SV.mal(D,t+.07,m+7>86?86:m+7,.16);},
+  level(D,t){FN.run(D,t,[72,76,79,84],.085,.2);SV.bell(D,t+.3,84,.07);SV.bell(D,t+.36,88,.045);SV.tum(D,t,.2);SV.ching(D,t+.26,.1);SC.duck(.45,.7);},
+  skillup(D,t){SV.n(D,t,"bandpass",700,1,.07,.16,3200,.03);SV.mal(D,t+.13,79,.18);SV.mal(D,t+.2,84,.19);SV.bell(D,t+.2,91,.035);SC.duck(.55,.4);},
+  gift(D,t){FN.run(D,t,[76,79,81,84,88],.055,.12,SV.plk);SV.bell(D,t+.24,88,.05);SC.duck(.55,.5);},
+  plan(D,t){SV.n(D,t,"bandpass",2600,1.2,.1,.05);SV.kick(D,t+.05,.2);SV.mal(D,t+.06,74,.13);SV.mal(D,t+.14,81,.14);},
+  coin(D,t){SV.o(D,t,"sine",2637,.15,.001,.06);SV.o(D,t+.05,"sine",3520,.14,.001,.22);SV.o(D,t+.05,"sine",5274,.03,.001,.1);},
+  nomoney(D,t){FN.knock(D,t,.2);FN.knock(D,t+.13,.17);SV.ep(D,t,57,.1,.3);},
+  paid(D,t){[84,79,76].forEach((m,i)=>SV.mal(D,t+i*.055,m,.1));SV.n(D,t+.02,"highpass",5200,.7,.03,.06);},
+  whup(D,t){FN.run(D,t,[79,83,86,91],.06,.17);SV.bell(D,t+.2,91,.08);SV.bell(D,t+.27,95,.05);for(let i=0;i<4;i++)SV.o(D,t+.25+i*.07,"sine",2600+Math.random()*1800,.022,.002,.09);SV.ching(D,t+.2,.12);SC.duck(.5,.6);},
+  lose(D,t){[[69,57,60,64],[67,55,59,62],[64,53,57,60],[60,48,55,64]].forEach((c,i)=>c.forEach((m,j)=>SV.ep(D,t+i*.27,m,j?.05:.12,i===3?1.6:.5)));SC.duck(.25,1.6);}
+};
+for(let i=0;i<9;i++)FXN["whrise"+i]=(D,t)=>{SV.mal(D,t,[72,74,76,79,81,84,86,88,91][i],.15);SV.wood(D,t,.04,1);};
+{const _s=AU.sfx;AU.sfx=function(kind){const f=FXN[kind];if(kind!=="ui"&&!f){if(kind==="win"||kind==="champ")try{SC.duck(.2,1.6);}catch(e){}return _s.apply(this,arguments);}
+   if(kind!=="ui"&&kind!=="tick")this.lastFx=Date.now();if(!fxOk())return;try{if(kind==="ui")fxBtn();else f(fxOut(),this.ctx.currentTime+.008);}catch(e){return _s.apply(this,arguments);}};
+ /* coins into the purse: small bright metal, climbing the five-note scale */
+ AU.coin=function(i){if(!fxOk())return;const D=fxOut(),t=this.ctx.currentTime+.005,m=[84,86,88,91,93,96,98,100][Math.min(i,7)];SV.o(D,t,"sine",scHz(m),.15,.001,.05);SV.o(D,t+.035,"sine",scHz(m+7),.13,.001,.16);SV.n(D,t,"highpass",7000,.7,.02,.02);};}
+/* ---------- every camp activity has its own three seconds ---------- */
+const ACT_SND={
+  rest(D,t){FN.water(D,t,.11,2.9);for(let k=0;k<3;k++)for(let i=0;i<4;i++)SV.o(D,t+.3+k*.9+i*.03,"sine",4350,.012,.006,.018);SV.ep(D,t+.5,76,.08,1.4);SV.ep(D,t+1.2,72,.08,1.6);},
+  class(D,t){FN.whistle(D,t+.05,.035,.22);[.45,.85,1.25,1.65,2.05].forEach((d,i)=>{FN.bag(D,t+d,.2);FN.slap(D,t+d+.2,.13);SV.mal(D,t+d,[72,74,76,79,81][i],.08);});},
+  promo(D,t){[0,.32,.55,.9,1.05,1.3,1.6,1.72,1.95,2.2].forEach((d,i)=>FN.blip(D,t+.2+d,.055,[84,86,88,91,84,88,91,93,88,96][i]));},
+  repair(D,t){[.1,.32,.54].forEach(d=>{FN.knock(D,t+d,.24);SV.o(D,t+d,"sine",1900,.03,.001,.06);});FN.broom(D,t+.95,.07);FN.broom(D,t+1.3,.07);[1.75,1.97,2.19].forEach(d=>FN.knock(D,t+d,.2));SV.mal(D,t+2.5,84,.1);},
+  merit(D,t){SV.bell(D,t+.05,62,.13);FN.chant(D,t+.2,.05,2.7);[.9,1.25,1.6,1.95].forEach(d=>SV.n(D,t+d,"bandpass",4200,.9,.035,.12));SV.bell(D,t+2.2,74,.05);},
+  clip(D,t){FN.blip(D,t+.05,.05,84);FN.swish(D,t+.45,.09);FN.slap(D,t+.6,.26);FN.shut(D,t+.95,.12);FN.swish(D,t+1.3,.09);FN.bag(D,t+1.45,.26);FN.shut(D,t+1.85,.12);FN.blip(D,t+2.3,.05,88);},
+  spar(D,t){SV.bell(D,t+.02,81,.1);[.5,.72,1.05,1.3,1.42,1.85,2.1].forEach((d,i)=>{i%3===2?FN.swish(D,t+d-.08,.07):0;(i%2?FN.slap:FN.bag)(D,t+d,.24);});SV.bell(D,t+2.55,81,.09);},
+  ladies(D,t){[0,.25,.5,.75,1,1.25,1.5,1.75,2,2.25].forEach((d,i)=>{SV.kick(D,t+d,.16);if(i%2)SV.clap(D,t+d,.05);SV.shk(D,t+d+.125,.03);});FN.run(D,t+.25,[76,79,81,79,84,81,79,76],.25,.09,SV.plk);},
+  massage(D,t){SV.n(D,t+.1,"bandpass",1100,.6,.045,1.2,700,.4);FN.run(D,t+.2,[72,79,76,84,81,79],.34,.1,SV.plk);SV.bell(D,t+2.2,84,.035);},
+  media(D,t){FN.shut(D,t+.1,.11);FN.shut(D,t+.5,.11);FN.shut(D,t+.66,.1);SV.ep(D,t+.9,79,.06,.8);FN.shut(D,t+1.3,.11);FN.shut(D,t+1.42,.09);FN.shut(D,t+1.9,.11);FN.blip(D,t+2.3,.05,88);},
+  kids(D,t){FN.whistle(D,t+.05,.03,.14);FN.whistle(D,t+.24,.03,.2);FN.run(D,t+.6,[84,88,84,91,88,84,86,88],.17,.09);[.6,.94,1.28,1.62].forEach(d=>FN.slap(D,t+d,.09));SV.bell(D,t+2.1,96,.03);},
+  stall(D,t){FN.fizz(D,t,.03,2.9);[.4,.52,.95,1.4,1.52,2.05].forEach(d=>{SV.o(D,t+d,"sine",3300,.035,.001,.12);SV.o(D,t+d,"sine",5100,.015,.001,.07);});SV.mal(D,t+2.4,79,.09);SV.mal(D,t+2.5,84,.09);},
+  tourist(D,t){FN.blip(D,t+.05,.045,84);FN.swish(D,t+.5,.08);FN.bag(D,t+.66,.16);FN.crowd(D,t+.7,.05,1.1);FN.shut(D,t+1.1,.11);FN.swish(D,t+1.5,.09);FN.slap(D,t+1.65,.28);FN.crowd(D,t+1.7,.08,1.1);FN.shut(D,t+2.2,.11);},
+  trail(D,t){for(let i=0;i<13;i++)FN.step(D,t+.05+i*.2,.24);[.4,1.5].forEach(d=>[0,.12,.23].forEach((x,i)=>SV.o(D,t+d+x,"sine",2700+i*260,.02,.01,.06,3500)));SV.n(D,t+1,"bandpass",600,.5,.05,1.2,1200,.6);},
+  tape(D,t){SV.o(D,t+.02,"triangle",700,.05,.01,.5,2600);SV.n(D,t+.02,"bandpass",2600,2,.04,.5);FN.knock(D,t+.62,.2);for(let i=0;i<8;i++)SV.n(D,t+.9+i*.24,"highpass",5200,.8,.016,.1);SV.reed(D,t+1.1,69,.035,.5);SV.reed(D,t+1.7,72,.035,.6);},
+  fightnight(D,t){SV.bell(D,t+.02,81,.11);FN.crowd(D,t+.1,.11,2.8);[.7,.95,1.5,1.72,2.1].forEach((d,i)=>(i%2?FN.slap:FN.bag)(D,t+d,.22));[0,3,6,8,11].forEach(i=>SV.tum(D,t+.5+i*.14,.13));},
+  clinicday(D,t){[.1,.6,1.1].forEach(d=>SV.o(D,t+d,"sine",988,.045,.004,.09));SV.n(D,t+.3,"bandpass",1200,.7,.035,1.4,800,.4);SV.ep(D,t+1.5,72,.09,.9);SV.ep(D,t+1.75,76,.09,.9);SV.ep(D,t+2,79,.09,1.1);},
+  waikhru(D,t){SV.ching(D,t+.05,.13);SV.tum(D,t+.05,.2);SV.reed(D,t+.35,64,.075,.55);SV.reed(D,t+.95,67,.075,.35);SV.reed(D,t+1.35,69,.08,.95);SV.chap(D,t+1.05,.09);SV.ching(D,t+2.05,.12);SV.tum(D,t+2.05,.18);},
+  bootcamp(D,t){FN.whistle(D,t+.03,.035,.3);for(let i=0;i<9;i++){FN.step(D,t+.5+i*.25,.3);if(i%4===3)FN.bag(D,t+.5+i*.25,.2);}FN.whistle(D,t+2.65,.03,.15);},
+  coachclinic(D,t){[.05,.13,.2].forEach(d=>SV.n(D,t+d,"bandpass",3600,1.4,.05,.05));FN.slap(D,t+.7,.2);FN.slap(D,t+1.05,.2);FN.bag(D,t+1.4,.24);[1.75,1.83,1.92,2].forEach(d=>SV.n(D,t+d,"bandpass",3600,1.4,.045,.05));SV.mal(D,t+2.4,79,.1);},
+  charity(D,t){FN.crowd(D,t,.09,2.8);SV.bell(D,t+.1,79,.07);[.7,.85,1.2,1.32,1.7,1.95].forEach((d,i)=>{SV.o(D,t+d,"sine",2637+i*160,.05,.001,.05);SV.o(D,t+d+.04,"sine",3520+i*160,.04,.001,.14);});FN.run(D,t+2.05,[76,79,84],.1,.12);},
+  spa(D,t){FN.water(D,t,.09,2.9);FN.run(D,t+.25,[72,76,79,84,88,84],.33,.09,SV.plk);SV.n(D,t+.6,"bandpass",1300,.6,.03,1.4,800,.5);},
+  master(D,t){SV.ching(D,t+.03,.12);SV.reed(D,t+.25,69,.06,.6);FN.swish(D,t+.95,.09);FN.slap(D,t+1.08,.28);FN.swish(D,t+1.5,.09);FN.bag(D,t+1.62,.28);SV.reed(D,t+1.9,72,.06,.7);},
+  mask(D,t){SV.n(D,t+.1,"bandpass",500,.5,.05,1.8,900,.7);[.5,1,1.5].forEach(d=>{SV.n(D,t+d,"bandpass",3000,1.2,.05,.07);SV.mal(D,t+d+.08,76,.08);});SV.mal(D,t+2,79,.1);SV.mal(D,t+2.12,84,.1);}
+};
+Object.assign(ACT_SND,{ramfuk:ACT_SND.waikhru,hostshow:ACT_SND.fightnight,gh_bigmerit:ACT_SND.merit,gh_phapa:ACT_SND.merit,gh_kathin:ACT_SND.merit,gh_ordain:ACT_SND.merit,gh_offer:ACT_SND.merit,gh_shrine:ACT_SND.waikhru,gh_wood:ACT_SND.repair});
+/* the scene's sound runs on its own fader, so skipping the picture stops it too; then the result comes in with a small chord */
+function actSound(k){if(!fxOk())return;FX.stopAct&&FX.stopAct();const c=AU.ctx,g=c.createGain();g.gain.value=1;g.connect(fxOut());SC.duck(.35,2.6);const t=c.currentTime+.05;(ACT_SND[k]||((D,t)=>FN.run(D,t,[72,76,79,81,84,81,79,84],.24,.11)))(g,t);
+  FX.stopAct=()=>{try{g.gain.setTargetAtTime(0,c.currentTime,.05);setTimeout(()=>g.disconnect(),600);}catch(e){}FX.stopAct=null;};}
+function actDone(){if(!fxOk())return;const D=fxOut(),t=AU.ctx.currentTime+.01;[60,67,72,76].forEach(m=>SV.ep(D,t,m,.06,1.3));FN.run(D,t,[76,79,84],.07,.15);SV.bell(D,t+.16,88,.045);}
+if(typeof ACT!=="undefined"){
+ const _ca=ACT.campact;ACT.campact=function(d){FX.hush=1;const r=_ca.apply(this,arguments);FX.hush=0;const M=UI.modal;if(M&&M.type==="campres"){if(M.skip)actDone();else{actSound(M.k);const m=M;clearTimeout(FX.actT);FX.actT=setTimeout(()=>{if(UI.modal===m&&!m.skip)actDone();},JUICE_RM()?60:2950);}}return r;};
+ const _cs=ACT.cfxskip;ACT.cfxskip=function(){const M=UI.modal,was=M&&M.type==="campres"&&!M.skip;const r=_cs.apply(this,arguments);if(was){clearTimeout(FX.actT);FX.stopAct&&FX.stopAct();actDone();}return r;};
+ const _cm=ACT.closeModal;ACT.closeModal=function(){FX.stopAct&&FX.stopAct();clearTimeout(FX.actT);return _cm.apply(this,arguments);};
+}
+{const _s=AU.sfx;AU.sfx=function(k){if(FX.hush&&k==="gift")return;return _s.apply(this,arguments);};}
+
+/* ---------- small motion ---------- */
+const alHit=(e,c,ms)=>{if(!e||JUICE_RM())return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList&&e.classList.remove(c),ms||420);};
+const alSel=e=>{const d=e.dataset;return "[data-act=\""+d.act+"\"]"+(d.v!=null?"[data-v=\""+String(d.v).replace(/"/g,"")+"\"]":"")+(d.id!=null?"[data-id=\""+String(d.id).replace(/"/g,"")+"\"]":"");};
+/* whatever was pressed answers with a little bounce once the page has settled; a menu icon does its own trick */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-act]");if(!b||b.disabled||JUICE_RM())return;const s=alSel(b),tab=!!b.closest("nav.tabs"),pick=b.classList.contains("qh-m")||!!b.closest(".tint-b");if(/campfx|cfx/.test(b.dataset.act))return;
+  requestAnimationFrame(()=>{let q=null;try{q=[...document.querySelectorAll(s)].find(x=>x.getClientRects().length);}catch(x){}if(!q)return;if(tab)alHit(q,"al-tab",520);else if(pick)alHit(q,"al-pick",460);else if(q.matches("button,.btn,label")&&q.offsetWidth<420)alHit(q,"al-tap",240);});});
+{const key=m=>m?m.type:"";let pm="",pw=null,pt="";const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(typeof G==="undefined"||!G)return r;
+   const k=key(UI.modal);if(k&&k!==pm&&!pm&&!UI.fight&&!UI.scene){const m=document.querySelector(".overlay .modal");if(m&&!m.classList.contains("m-pop")){alHit(m,"al-in",260);if(fxOk()&&performance.now()-FX.at<400)FN.swish(fxOut(),AU.ctx.currentTime+.02,.035,.12);}}pm=k;
+   const w=(G.season||1)*100+G.week;if(pw!=null&&w!==pw&&G===FX.g){FX.wk=1;}if(FX.g!==G){FX.g=G;FX.wk=0;}pw=w;
+   if(FX.wk&&!UI.modal&&!UI.fight&&!UI.scene&&!UI.montage){const e=document.querySelector(".wk strong");if(e){FX.wk=0;alHit(e,"al-week",700);if(fxOk()){const D=fxOut(),t=AU.ctx.currentTime+.12;SV.n(D,t,"bandpass",2400,.8,.06,.09,3800,.02);SV.mal(D,t+.09,79,.11);}}}
+   const tm=UI.toast&&UI.toast.msg||"";if(tm&&tm!==pt){alHit(document.querySelector(".toast"),"al-toast",360);if(fxOk()&&Date.now()-(AU.lastFx||0)>350&&performance.now()-FX.last>120){const D=fxOut(),t=AU.ctx.currentTime+.03;SV.mal(D,t,81,.08);}}pt=tm;
+  }catch(e){}return r;};}
+/* a programme confirmed on her card: she hops and the tick is stamped on */
+if(typeof ACT!=="undefined"){const _tl=ACT.tlock;ACT.tlock=function(d){const r=_tl.apply(this,arguments);requestAnimationFrame(()=>{if(UI.modal)return;const c=document.querySelector('.tcard [data-sprite="'+(d&&d.id)+'"]');if(c){alHit(c,"al-hop",520);const o=c.closest(".tcard").querySelector(".tc-ok");alHit(o,"al-stamp",420);}});return r;};}
+/* the result page: the score rolls up, each reason lands with a tick, the bars slide out. Once, and the buttons work from the first moment */
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const U=UI.fight;if(U&&U.stage==="done"&&!U.brawl&&!U.resFx&&document.querySelector(".rsx")){U.resFx=1;const rm=JUICE_RM(),n=document.querySelectorAll(".rsy li").length;
+  if(!rm){const t0=performance.now(),go=()=>{if(UI.fight!==U)return;const k=Math.min(1,(performance.now()-t0-120)/480);document.querySelectorAll(".rss [data-roll]").forEach(e=>{e.textContent=Math.round(+e.dataset.roll*Math.max(0,k));});if(k<1)requestAnimationFrame(go);};go();}
+  if(fxOk()&&!rm){const D=fxOut(),t=AU.ctx.currentTime;for(let i=0;i<7;i++)SV.wood(D,t+.14+i*.065,.03+i*.004,1);for(let i=0;i<n;i++){SV.wood(D,t+.57+i*.13,.09,0);SV.mal(D,t+.58+i*.13,[72,76,79][i],.05);}SV.n(D,t+1,"bandpass",700,.8,.035,.4,1900,.05);}}}catch(e){}return r;};}
 
