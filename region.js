@@ -7990,7 +7990,7 @@ if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo
   /* the car pulls away from the pump, then the next page opens */
   rgmok:d=>{const go=()=>{UI.rgPump=null;UI.rgFid=null;UI.rgBill=false;UI.modal={type:"rgplan",dest:d.v};render();},P=UI.rgPump;if(P&&P.out)return;AU.sfx&&AU.sfx("sign");if(!P||JUICE_RM()||!document.getElementById("rmpump")){go();return;}P.out=performance.now();AU.sfx&&AU.sfx("whlaunch");setTimeout(()=>{if(UI.rgPump===P)go();},430);},
   rgcr:d=>rmCrit(d.v),
-  rgboss:()=>{const R=G.region,F=R.final,n=(R.cups||[]).length;if(F&&(F.won||gameWeek(G)>=F.abs)){UI.modal={type:"rgfline"};ACT.rgfline?ACT.rgfline({}):render();return;}toast(F?`โกดังท่าเรือคลองเตย เปิดในอีก ${F.abs-gameWeek(G)} สัปดาห์`:`มีใครบางคนรออยู่ในโกดัง · ได้ถ้วยครบ 4 ภาคก่อน (${n}/4)`);},
+  rgboss:()=>{const R=G.region,F=R.final,n=(R.cups||[]).length;if(F&&(F.won||gameWeek(G)>=F.abs)){UI.modal={type:"rgfline"};ACT.rgfline?ACT.rgfline({}):render();return;}toast(F?`โกดังท่าเรือคลองเตย เปิดในอีก ${F.abs-gameWeek(G)} สัปดาห์`:((G.region.cups||[]).length>=4?"เขารู้แล้วว่าเราได้ครบ 4 ถ้วย รอการ์ดสีดำได้เลย":`มีใครบางคนรออยู่ในโกดัง · ได้ถ้วยครบ 4 ภาคก่อน (${n}/4)`));},
   rgbook:d=>{UI.rgBk=(d&&d.v)||UI.rgBk||"north";UI.modal={type:"rgbook"};render();},
   rgmfin:d=>{const r=d.v,c=(G.region.champ||{})[r]||{},C=RG[r];if(!REGION.regOpen(G,r)&&!rmFree(G)){toast(REGION.regNeed(r));return;}if(c.state==="won"){toast(`พิชิต${C.champ}แล้ว`);return;}
     const n=REGION.beltCount(G,r);if(n<4||c.state==="locked"){toast(`${C.champ} แชมป์${C.name} · เก็บเข็มขัดให้ครบ 4 เส้นก่อน (${n}/4)`);return;}UI.modal={type:"rgfin",r};render();},
