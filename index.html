@@ -25903,7 +25903,7 @@ function gnFirst(done){const S=gnSt(G),f=gnRef(G);if(!f){done();return;}S.last=g
       GMOFF(),MORNING(),C("เมื่อเช้าครูยกโต๊ะไม้เก่ากับน้ำแดงไปตั้งข้างกอกล้วยให้เขาแล้ว ขอขมากันหน่อย"),{n:"nar",t:"คืนนั้น น้ำแดงหายไปครึ่งแก้ว",bg:"camp_night"},
       TN("ข้าไม่ได้จะช่วยพวกเจ้าหรอกนะ แต่ผีตนไหนมาเหยียบที่ของข้า ข้าจะไล่เอง","angry_smile"),N("กดโต๊ะข้างกอกล้วยในภาพค่าย ดูฝีมือนางตานี แล้วถวายของให้เธอก่อนคืนผีครั้งหน้าได้")],done,{bg:"dream",look:"casual"});};
   ghPlay([...GH_OPEN[1],TN("เตะต้นข้าวันละสามร้อยที… ขึ้นมาให้ข้าลองแรงหน่อยซิ","angry_smile"),N((GH_ENTER[f.id]||GH_ENTER._).replace(/\{f\}/g,f.name)),
-    {choice:[{t:`ให้${f.name}ลองแรงกับนางตานี`,fx:()=>{W.go=1;}},{t:"ขอโทษนางตานี แล้วนอนต่อ",fx:()=>{W.go=0;}}]}],()=>{if(W.go)ghDuel({fid:f.id,kind:"tani",adj:-2,live:1},end);else end(null);},{bg:"dream_room",look:"casual"});}
+    {choice:[{t:`${f.name}ขอลองแรงกับนางตานีดู`,fx:()=>{W.go=1;}},{t:"ขอโทษนางตานี แล้วนอนต่อ",fx:()=>{W.go=0;}}]}],()=>{if(W.go)ghDuel({fid:f.id,kind:"tani",adj:-2,live:1},end);else end(null);},{bg:"dream_room",look:"casual"});}
 
 /* ---------- a ghost night ---------- */
 const GN_IN=["หมาข้างค่ายหอนพร้อมกันสามตัว แล้วเงียบกริบ ในฝันมีเวทีตั้งอยู่ใต้ต้นไทรใหญ่","ตีสอง กลิ่นธูปลอยมาทั้งที่ไม่มีใครจุด ในฝันคุณยืนอยู่ข้างเวทีใต้ต้นไทร","ลมเย็นพัดผ่านกอกล้วยทั้งที่หน้าต่างปิดหมด ใต้ต้นไทรมีไฟเวทีติดขึ้นเองทีละดวง"];
@@ -36831,7 +36831,7 @@ const trWay=(sel,a,b)=>{const L=[...document.querySelectorAll(sel)].map(e=>e.dat
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="d5c98ee5b6";
+var B="f751de1fd3";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";

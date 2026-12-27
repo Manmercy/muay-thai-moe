@@ -8225,8 +8225,8 @@ Object.assign(REGION,{
 
 /* v1.91.564 (Man, 27 Dec: "new skill lines and new finishing moves for the regional level, some with a condition to unlock; the four champions too; one system for everybody").
    Two things for all eleven fighters, both only once the regional chapter runs:
-   1. สายสี่ภาค — a seventh skill line of four moves, one from each region's old school. A region's move opens with the camp's FIRST BELT there
-      (not by level: camps reach the regions around Lv.15–25, a Lv.44 gate would never be seen); step 3 asks for that region's cup.
+   1. the regions' moves — two under the trunk of every line, school and open alike (28 Dec; until then a seventh line of four). A region's moves open with the camp's FIRST BELT there
+      (not by level: camps reach the regions around Lv.15–25, a Lv.44 gate would never be seen) once the line itself is built down to them; step 3 asks for that region's cup.
    2. ท่าไม้ตาย — a finishing move the player presses in the ring, once a bout, from round 2. Three a fighter, one carried:
       the first by closeness, the second by a win that fits her, the third (hidden) when the knot in her own story is untied.
    Regional champions, belt holders and the Naka League use theirs on us, so the bouts stay as hard as before (numbers: claude/finisher-spec.md).
@@ -8238,36 +8238,64 @@ const sk4On=()=>{if(SK4_ON!=null)return SK4_ON;let d=false;try{const h=location.
 const sk4Run=G=>sk4On()&&!!G&&!!G.region&&!G.casual;
 const SK4_IDS=["kati","mali","rin","ploy","fah","prod_B","pailin","baibua","tabtim","alicia","chaba"];
 
-/* ================= 1. สายสี่ภาค ================= */
+/* ================= 1. the regions' moves ================= */
 /* the old boxers' rhyme gives each region its character: heavy Korat, clever Lopburi, fine-form Chaiya, faster than Tha Sao */
 const SK4_SCH={north:{v:"ターサオより速く",c:"#7fd6ff",belt:"北部ベルト",cup:"北部トロフィー",w1:"先に北部のベルトが1本必要",w2:"3段階目には北部のトロフィーが必要"},
   isan:{v:"コラートの重い拳",c:"#ff9a5a",belt:"イサーンベルト",cup:"イサーントロフィー",w1:"先にイサーンのベルトが1本必要",w2:"3段階目にはイサーンのトロフィーが必要"},
   central:{v:"賢きロッブリー",c:"#ffd65a",belt:"中部ベルト",cup:"中部トロフィー",w1:"先に中部のベルトが1本必要",w2:"3段階目には中部のトロフィーが必要"},
   south:{v:"チャイヤーの美しい型",c:"#6fe3a0",belt:"南部ベルト",cup:"南部トロフィー",w1:"先に南部のベルトが1本必要",w2:"3段階目には南部のトロフィーが必要"}};
-const SK4_FXN={hit:{kick:"キック精度",knee:"ヒザ精度",elbow:"ヒジ精度"},dmg:{punch:"パンチ威力",kick:"キック威力",knee:"ヒザ威力",elbow:"ヒジ威力"},pts:{punch:"パンチの採点",kick:"キックの採点"},
+const SK4_FXN={hit:{punch:"百発百中",kick:"キック精度",knee:"ヒザ精度",elbow:"ヒジ精度"},dmg:{punch:"パンチ威力",kick:"キック威力",knee:"ヒザ威力",elbow:"ヒジ威力"},pts:{punch:"パンチの採点",kick:"キックの採点"},clDef:"接近戦の守り",
   evade:"回避",ctr:"カウンター",ctrDmg:"カウンターのパンチ威力",prep:"基本精度",corner:"インターバル指示",clutch:"体力が低いと精度アップ"};
 const sk4Pc=v=>`${Math.round(v*1000)/10}%`;
-function sk4FxText(e){const o=[];for(const k in e){const N=SK4_FXN[k];if(!N)continue;if(typeof e[k]==="object"){for(const w in e[k])o.push(`${N[w]} +${sk4Pc(e[k][w])}`);}else o.push(`${N} +${sk4Pc(e[k])}`);}if(typeof window==="undefined"||window.LANG!=="en")return o.join(" ");const t=o.join(", ").toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1);}
+function sk4FxText(e){const o=[];for(const k in e){const N=SK4_FXN[k];if(!N)continue;if(typeof e[k]==="object"){for(const w in e[k])o.push(`${N[w]} +${sk4Pc(e[k][w])}`);}else o.push(`${N} +${k==="clDef"?Math.round(e[k]*10)/10:sk4Pc(e[k])}`);}if(typeof window==="undefined"||window.LANG!=="en")return o.join(" ");const t=o.join(", ").toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1);}
 /* builders: north = fast and clean · isan = heavy · central = always on · south = take it and answer. h = her own school's region: a little more */
 const SK4_FX={
   north:(w,h)=>r=>({hit:{[w]:(h?.05:.035)*r},dmg:{[w]:(h?.16:.11)*r}}),
-  isan:(w,h)=>r=>w==="knee"?{dmg:{knee:.3*r},hit:{knee:.06*r}}:{dmg:{[w]:(h?.26:.19)*r},pts:{[w]:(h?.08:.06)*r}}, /* a knee is thrown less often, so it hits harder */
+  isan:(w,h)=>r=>w==="tough"?{clDef:.6*r,clutch:.03*r}:w==="knee"?{dmg:{knee:.3*r},hit:{knee:.06*r}}:{dmg:{[w]:(h?.26:.19)*r},pts:{[w]:(h?.08:.06)*r}}, /* a knee is thrown less often, so it hits harder */
   central:(w,h)=>r=>w==="ctr"?{ctr:(h?.014:.01)*r,ctrDmg:(h?.06:.04)*r}:w==="corner"?{corner:(h?.1:.08)*r,prep:(h?.006:.004)*r}:{prep:(h?.007:.005)*r,clutch:.01*r},
   south:(w,h)=>r=>w==="elbow"?{dmg:{elbow:(h?.23:.17)*r},evade:.01*r}:{evade:.015*r,ctr:.024*r,ctrDmg:.07*r}};
-/* [name, weapon or kind, the two stats it trains on, her own school, one line of hers] */
+/* (Man, 28 Dec: "I didn't want a line of its own: the new moves should grow down from สายปั้น and สายสำนัก")
+   Two moves under the end of every line's trunk, in the middle between its two roots: [region, name, weapon or kind, the stats it trains on, her own school, one line of hers, an id letter of its own].
+   A move whose id letter is left out keeps the id it had as a fourth-family move, so a point spent on it stays. */
 const SK4={
- kati:{north:["ターサオ里帰りの脛","kick",["kick","speed"],1,"カティがずっと蹴ってきたキックは、ここから始まった"],isan:["コラート借り力の拳","punch",["punch","power"],0,"腕ではなく、腰で打つ"],central:["ロッブリー流・考えてから蹴る","prep",["iq"],0,"一つ息をして、それから蹴る"],south:["チャイヤー流・門を閉ざす","def",["guard","counter"],0,"守る、払う、閉じる、開く。チャイヤーの先生に覚えさせられた四つの言葉"]},
- mali:{north:["ターサオ速蹴り","kick",["kick","speed"],0,"相手がまばたきする前に、足はもう床に戻っている"],isan:["コラートの重いヒザ","knee",["knee","power"],0,"米袋を放るように、ヒザを放つ"],central:["ロッブリーのだまし笑い","ctr",["comp"],0,"左に笑って、右から返す"],south:["チャイヤー里帰りのヒジ","elbow",["elbow","foot"],1,"マリがずっと磨いてきたヒジが、やっと家に帰ってきた"]},
- rin:{north:["ターサオ拍数の蹴り","kick",["kick","foot"],0,"三拍ごとに一回。多くも少なくもなく"],isan:["コラートの重り拳","punch",["punch","counter"],0,"届く前に、体重を拳に移しておく"],central:["ロッブリー里帰りの教本","corner",["iq"],1,"リンがぼろぼろになるまで読んだ本は、この町で書かれた"],south:["チャイヤー師範の型ノート","def",["counter","guard"],0,"受けをすべて書き留め、相手が見たことのない型を使う"]},
- ploy:{north:["ターサオの速い脛","kick",["kick","speed"],0,"脚はもともと重い。あとは速くするだけ"],isan:["コラート里帰りの拳","punch",["punch","power"],1,"プロイがずっと振ってきたパンチは、この町で生まれた"],central:["ロッブリーの見切り","ctr",["iq"],0,"相手が考え終わるのを待って、返す"],south:["チャイヤーの壁","def",["guard","counter"],0,"手のひら一つ分低く立てば、二倍堅い"]},
- fah:{north:["ターサオの風ステップ","kick",["kick","foot"],0,"足音は消えて、風の音だけ"],isan:["コラートの大振り","punch",["punch","power"],0,"先に振る、考えるのはあと"],central:["ロッブリー流の挑発","ctr",["comp"],0,"顔を出して誘って、もうそこにはいない"],south:["チャイヤーの見せヒジ","elbow",["elbow","foot"],0,"一番後ろの席まで響くヒジ"]},
- prod_B:{north:["写し・ターサオの脛","kick",["kick","foot"],0,"三回見れば、持ち主と同じように蹴れる"],isan:["写し・コラートの拳","punch",["punch","power"],0,"重さを覚えれば、拳も覚えられる"],central:["ロッブリーの一手も忘れない","ctr",["comp"],0,"相手が外した間合いさえ、忘れない"],south:["写し・チャイヤーのヒジ","elbow",["elbow","foot"],0,"先生のヒジを、バイヨックの間合いで"]},
- pailin:{north:["ターサオ計測キック","kick",["kick","speed"],0,"画面の数字が動かなくなるまで蹴る"],isan:["コラートの衝撃力","punch",["punch","power"],0,"力は質量かける加速度。あとは当てるだけ"],central:["ロッブリーのグラフ","corner",["iq"],0,"これまでの三ラウンドから、次のラウンドへ線を引く"],south:["チャイヤーの防御角","def",["guard","counter"],0,"ガードを四十五度傾ければ、パンチは勝手に滑っていく"]},
- baibua:{north:["ターサオ里帰りのヒジ","elbow",["elbow","power"],1,"心が一番静かなとき、ヒジは一番鋭い"],isan:["コラートのフルスイング","punch",["punch","power"],0,"先に謝らず、腕いっぱいに振る"],central:["ロッブリーのリングの音を聴く","ctr",["iq"],0,"床の音を聴けば、相手が次にどこへ踏むかわかる"],south:["チャイヤーのやわらかい受け","def",["guard","counter"],0,"力をそっと受けて、そっと返す"]},
- tabtim:{north:["ターサオのごきげん脛蹴り","kick",["kick","speed"],0,"笑いながら蹴るから、相手はリズムをつかめない"],isan:["ピマーイ里帰りの脛","kick",["kick","power"],1,"ピマーイの土の庭で育った脛"],central:["ロッブリーの早算","prep",["iq"],0,"足が床につく前に、頭の中で計算を終える"],south:["チャイヤー流・受けて笑う","def",["guard","counter"],0,"打たれても笑っていれば、先に心が折れるのは相手"]},
- alicia:{north:["ターサオの速いステップ","kick",["kick","foot"],0,"足が速くなって、カメラが追いつかない"],isan:["コラートの重いフック","punch",["punch","counter"],0,"フック一発で、観客が席を立つ"],central:["お姫様、ロッブリーへ帰る","ctr",["iq"],1,"カメラが一台もなかった頃から習ってきたメーマイ"],south:["チャイヤー師範のポーズ","def",["counter","guard"],0,"表紙を飾れるほど美しく、パンチを止めるほど堅い構え"]},
- chaba:{north:["ターサオの無音の脛","kick",["kick","speed"],0,"当たるまで、音はしない"],isan:["コラートの釘打ち拳","punch",["punch","power"],0,"沈むまで、同じ場所を打つ"],central:["ロッブリーのまなざし","prep",["comp"],0,"じっと見ていると、先に目をそらすのは相手"],south:["チャイヤーの海辺のヒジ","elbow",["elbow","foot"],1,"毎朝、波の音と一緒に磨いたヒジ"]}};
-const sk4Id=(id,r)=>`${id}_r4${r[0]}`;
+ kati:[[["north","ターサオ里帰りの脛","kick",["kick","speed"],1,"カティがずっと蹴ってきたキックは、ここから始まった"],["central","ロッブリー流・考えてから蹴る","prep",["iq"],0,"一つ息をして、それから蹴る"]],
+  [["isan","コラート借り力の拳","punch",["punch","power"],0,"腕ではなく、腰で打つ"],["south","チャイヤーの門開け肘","elbow",["elbow","speed"],0,"門の閉め方は覚えた。次は開け方だ","x"]],
+  [["south","チャイヤー流・門を閉ざす","def",["guard","counter"],0,"守る、払う、閉じる、開く。チャイヤーの先生に覚えさせられた四つの言葉"],["isan","コラートの大黒柱","tough",["dur","guard"],0,"何発もらっても、同じ場所に立っている","x"]]],
+ mali:[[["south","チャイヤー里帰りのヒジ","elbow",["elbow","foot"],1,"マリがずっと磨いてきたヒジが、やっと家に帰ってきた"],["isan","コラートの重いヒザ","knee",["knee","power"],0,"米袋を放るように、ヒザを放つ"]],
+  [["north","ターサオ速蹴り","kick",["kick","speed"],0,"相手がまばたきする前に、足はもう床に戻っている"],["central","ロッブリー流・足読み","prep",["foot","iq"],0,"まず相手の足を見て、それから行く方向を決める","x"]],
+  [["central","ロッブリーのだまし笑い","ctr",["comp"],0,"左に笑って、右から返す"],["south","チャイヤーの花びら払い","def",["guard","foot"],0,"ジャスミンを傷めず摘むように、そっと払う","x"]]],
+ rin:[[["isan","コラートの重り拳","punch",["punch","counter"],0,"届く前に、体重を拳に移しておく"],["south","チャイヤー師範の型ノート","def",["counter","guard"],0,"受けをすべて書き留め、相手が見たことのない型を使う"]],
+  [["central","ロッブリー里帰りの教本","corner",["iq"],1,"リンがぼろぼろになるまで読んだ本は、この町で書かれた"],["north","ターサオのデータ収集蹴り","kick",["kick","iq"],0,"一蹴りで、データが三行","x"]],
+  [["north","ターサオ拍数の蹴り","kick",["kick","foot"],0,"三拍ごとに一回。多くも少なくもなく"],["south","チャイヤー流・半歩下がり","def",["foot","guard"],0,"ちょうど半歩。余裕はいらない","x"]]],
+ ploy:[[["isan","コラート里帰りの拳","punch",["punch","power"],1,"プロイがずっと振ってきたパンチは、この町で生まれた"],["central","ロッブリーの見切り","ctr",["iq"],0,"相手が考え終わるのを待って、返す"]],
+  [["north","ターサオの速い脛","kick",["kick","speed"],0,"脚はもともと重い。あとは速くするだけ"],["isan","コラートの杭打ち蹴り","kick",["kick","power"],0,"体重を全部乗せる。一発でわからせる","x"]],
+  [["south","チャイヤーの壁","def",["guard","counter"],0,"手のひら一つ分低く立てば、二倍堅い"],["isan","コラート流・一歩も退かず","tough",["dur","guard"],0,"後ろに下がる場所がない。だから下がらない","y"]]],
+ fah:[[["south","チャイヤーの見せヒジ","elbow",["elbow","foot"],0,"一番後ろの席まで響くヒジ"],["north","ターサオ音より速い肘","elbow",["elbow","speed"],0,"観客はまず肘を見て、後から音を聞く","x"]],
+  [["isan","コラートの大振り","punch",["punch","power"],0,"先に振る、考えるのはあと"],["north","ターサオの風ステップ","kick",["kick","foot"],0,"足音は消えて、風の音だけ"]],
+  [["central","ロッブリー流の挑発","ctr",["comp"],0,"顔を出して誘って、もうそこにはいない"],["south","チャイヤーの回避と一礼","def",["foot","counter"],0,"かわしたら、観客に一礼","x"]]],
+ prod_B:[[["north","写し・ターサオの脛","kick",["kick","foot"],0,"三回見れば、持ち主と同じように蹴れる"],["south","写し・チャイヤーのヒジ","elbow",["elbow","foot"],0,"先生のヒジを、バイヨックの間合いで"]],
+  [["isan","写し・コラートの拳","punch",["punch","power"],0,"重さを覚えれば、拳も覚えられる"],["north","ターサオのリズム写し","punch",["punch","speed"],0,"技だけでなく、呼吸の間まで覚えてきた","x"]],
+  [["central","ロッブリーの一手も忘れない","ctr",["comp"],0,"相手が外した間合いさえ、忘れない"],["south","チャイヤー師範の静けさ","def",["guard","iq"],0,"動く価値が出るまで動かない","x"]]],
+ pailin:[[["isan","コラートの衝撃力","punch",["punch","power"],0,"力は質量かける加速度。あとは当てるだけ"],["central","ロッブリーの交点","ctr",["counter","iq"],0,"相手の拳の線と自分の線は、ちょうどここで交わる","x"]],
+  [["north","ターサオ計測キック","kick",["kick","speed"],0,"画面の数字が動かなくなるまで蹴る"],["central","ロッブリーのグラフ","corner",["iq"],0,"これまでの三ラウンドから、次のラウンドへ線を引く"]],
+  [["south","チャイヤーの防御角","def",["guard","counter"],0,"ガードを四十五度傾ければ、パンチは勝手に滑っていく"],["isan","コラートの重心","tough",["dur","guard"],0,"重心を少し下げるだけで、ずっと倒れにくくなる","x"]]],
+ baibua:[[["north","ターサオの寒風蹴り","kick",["kick","speed"],0,"風のように軽く、骨まで冷える蹴り","x"],["central","ロッブリー流・心を込めて蹴る","prep",["iq","kick"],0,"心の中で一度手を合わせ、それから蹴る","x"]],
+  [["north","ターサオ里帰りのヒジ","elbow",["elbow","power"],1,"心が一番静かなとき、ヒジは一番鋭い"],["isan","コラートのフルスイング","punch",["punch","power"],0,"先に謝らず、腕いっぱいに振る"]],
+  [["central","ロッブリーのリングの音を聴く","ctr",["iq"],0,"床の音を聴けば、相手が次にどこへ踏むかわかる"],["south","チャイヤーのやわらかい受け","def",["guard","counter"],0,"力をそっと受けて、そっと返す"]]],
+ tabtim:[[["isan","コラートの笑い拳","punch",["punch","power"],0,"思いきり笑い、声が切れた瞬間に打つ","x"],["central","ロッブリーの早算","prep",["iq"],0,"足が床につく前に、頭の中で計算を終える"]],
+  [["isan","ピマーイ里帰りの脛","kick",["kick","power"],1,"ピマーイの土の庭で育った脛"],["north","ターサオのごきげん脛蹴り","kick",["kick","speed"],0,"笑いながら蹴るから、相手はリズムをつかめない"]],
+  [["south","チャイヤー流・受けて笑う","def",["guard","counter"],0,"打たれても笑っていれば、先に心が折れるのは相手"],["isan","ピマーイ遺跡の堅さ","tough",["dur","guard"],0,"遺跡は千年立っている。タプティムは5ラウンドでいい","y"]]],
+ alicia:[[["isan","コラートの重いフック","punch",["punch","counter"],0,"フック一発で、観客が席を立つ"],["south","チャイヤー師範のポーズ","def",["counter","guard"],0,"表紙を飾れるほど美しく、パンチを止めるほど堅い構え"]],
+  [["central","お姫様、ロッブリーへ帰る","ctr",["iq"],1,"カメラが一台もなかった頃から習ってきたメーマイ"],["north","ターサオのカメラ前ジャブ","punch",["punch","speed"],0,"フラッシュが消える前にジャブ","x"]],
+  [["north","ターサオの速いステップ","kick",["kick","foot"],0,"足が速くなって、カメラが追いつかない"],["south","チャイヤーの間合い","def",["foot","guard"],0,"写真に入る近さ、拳の届かない遠さ","x"]]],
+ chaba:[[["south","チャイヤーの海辺のヒジ","elbow",["elbow","foot"],1,"毎朝、波の音と一緒に磨いたヒジ"],["isan","コラートの釘打ち拳","punch",["punch","power"],0,"沈むまで、同じ場所を打つ"]],
+  [["north","ターサオの無音の脛","kick",["kick","speed"],0,"当たるまで、音はしない"],["south","チャイヤーの砂歩き","def",["foot","speed"],0,"砂に足跡を残さず歩けば、相手も見つけられない","x"]],
+  [["central","ロッブリーのまなざし","prep",["comp"],0,"じっと見ていると、先に目をそらすのは相手"],["isan","コラートの防波堤","tough",["guard","dur"],0,"よい堤は高くなくていい。壊れなければいい","x"]]]};
+/* the open lines: the same two for everybody */
+const SK4_SH=[[["isan","コラート流・体重落とし",r=>({dmg:{punch:.13*r,knee:.1*r}}),["power","punch"],"一発に全身を落とし込む"],["north","ターサオ流・速攻速退",r=>({dmg:{kick:.12*r},hit:{kick:.02*r,punch:.02*r}}),["speed","power"],"重いだけでは足りない。離れるのも間に合うこと"]],
+ [["central","ロッブリー流・点の数え方",r=>({prep:.006*r,corner:.06*r}),["iq"],"何点リードか、掲示を見ずにわかること"],["north","ターサオの半拍",r=>({pts:{kick:.1*r,punch:.1*r},hit:{kick:.015*r}}),["speed","kick"],"半拍早く入れば、審判に一発ごとに見える"]],
+ [["south","守る・払う・閉じる・開く",r=>({evade:.015*r,ctr:.02*r,ctrDmg:.05*r}),["guard","counter"],"短い四つの言葉が、5ラウンドずっと効く"],["isan","コラート牛の粘り",r=>({clDef:.7*r,clutch:.035*r}),["dur"],"一歩ずつ。だが誰にも止められない"]]];
+const sk4Id=(id,r,x)=>`${id}_r4${r[0]}${x||""}`;
 /* the camp's best result in each region: 1 = a belt, 2 = the cup. Kept for good, also when a new edition clears the belts */
 function sk4Sync(G){if(!G||!G.region)return {};const R=G.region,K=((G.flags=G.flags||{}).sk4=G.flags.sk4||{});
   for(const r of RG_ORDER){let v=0;try{if((R.cups||[]).includes(r))v=2;else if(REGION.beltCount(G,r)>0)v=1;}catch(e){}if(v>(K[r]||0))K[r]=v;}return K;}
@@ -8277,19 +8305,17 @@ const finTrial=G=>{if(G.trial&&!G.fins)finFirsts(G);}; /* the try-it camp has th
 const sk4Got=(G,r)=>((G&&G.flags&&G.flags.sk4)||{})[r]||0;
 function sk4Init(){if(!sk4On()||typeof SKILLS==="undefined")return;try{REGION.treeInit();}catch(e){}
   if(SKILLS.ploy&&(!SKILLS.pailin||SKILLS.pailin===SKILLS.ploy))SKILLS.pailin=SKILLS.ploy.slice(); /* Pailin learns on her sister's tree — her own copy now, so her regional moves stay hers */
-  for(const id of SK4_IDS){const L=SKILLS[id];if(!L||L.some(s=>s.rg4))continue;let pre=null;
-    for(const r of RG_ORDER){const [name,w,req,h,fl]=SK4[id][r],fx=SK4_FX[r](w,h),pas=r==="central";
-      L.push(SKX(sk4Id(id,r),6,3,null,req,"region4",name,`${fl} · ${sk4FxText(fx(1))}`,fx,{rg4:r,passive:pas?1:undefined}));}}
+  const end=(L,li)=>{const T=L.filter(s=>s.line===li&&s.br==null&&!s.rg4).sort((a,b)=>b.row-a.row)[0];return T||null;};
+  for(const id of SK4_IDS){const L=SKILLS[id];if(!L||L.some(s=>s.rg4))continue;const sch=(L.find(s=>s.school&&s.school!=="build")||{}).school;
+    SK4[id].forEach((A,li)=>{const t=end(L,li);let pre=t&&t.id;A.forEach(([r,name,w,req,h,fl,x],i)=>{const fx=SK4_FX[r](w,h),k=sk4Id(id,r,x);
+      L.push(SKX(k,li,t.row+1+i,pre,req,sch,name,`${fl} · ${sk4FxText(fx(1))}`,fx,{rg4:r,nr:i+1,passive:r==="central"?1:undefined}));pre=k;});});}
+  if(!SHARED_SKILLS.some(s=>s.rg4))SK4_SH.forEach((A,i)=>{const li=3+i,t=end(SHARED_SKILLS,li);let pre=t.id;A.forEach(([r,name,fx,req,fl],n)=>{const k=`sh${li}r${n+1}`;
+      SHARED_SKILLS.push(SKX(k,li,t.row+1+n,pre,req,"build",name,`${fl} · ${sk4FxText(fx(1))}`,fx,{rg4:r,nr:n+1,shared:1,passive:r==="central"?1:undefined}));pre=k;});});
   if(typeof SK_ICONS!=="undefined")SK_ICONS=null;}
 if(typeof skillBlock==="function"){const o=skillBlock;window.skillBlock=skillBlock=function(f,sk){const B=o.apply(this,arguments),d=skillDef(f.id,sk);if(!d||!d.rg4||B.some(b=>b.t==="max"||b.t==="none"))return B;
-  const v=typeof G!=="undefined"?sk4Got(G,d.rg4):0,r=(f.skills&&f.skills[sk])||0;if(f.camp!=="player"||!v)return [{t:"rg",r:d.rg4,n:1}];if(r>=2&&v<2)return [{t:"rg",r:d.rg4,n:2}];return B;};}
+  const v=typeof G!=="undefined"?sk4Got(G,d.rg4):0,r=(f.skills&&f.skills[sk])||0;if(f.camp!=="player"||!v||!sk4Run(G))return [{t:"rg",r:d.rg4,n:1}].concat(B.filter(b=>b.t==="pre"));if(r>=2&&v<2)return [{t:"rg",r:d.rg4,n:2}];return B;};}
 const sk4Why=b=>SK4_SCH[b.r][b.n===2?"w2":"w1"],sk4Tag=b=>SK4_SCH[b.r][b.n===2?"cup":"belt"];
 const sk4Kind=s=>SK4_SCH[s.rg4].v;
-/* the third row of the line buttons in the skill tab: one button, four small region lights */
-function sk4Nav(f,li,mine){if(!sk4Run(G)||!(SKILLS[f.id]||[]).some(s=>s.rg4))return "";sk4Sync(G);const can=mine&&SKILLS[f.id].some(s=>s.rg4&&skState(f,s,mine).st==="can");
-  const lb="地方",nm="四地方";
-  return `<div class="seg sklines rg4"><span class="sklbl">${lb}</span><button data-act="skline" data-id="${f.id}" data-v="6" aria-pressed="${li===6}"><span>${nm}</span><i class="rg4l">${RG_ORDER.map(r=>`<em class="${sk4Got(G,r)?"on":""}" style="--c:${SK4_SCH[r].c}"></em>`).join("")}</i>${can?'<i class="tdot2"></i>':""}</button></div>`;}
-const sk4Head=()=>`<p class="rg4v">${["isan","central","south","north"].map(r=>`<span class="${sk4Got(G,r)?"on":""}" style="--c:${SK4_SCH[r].c}">${SK4_SCH[r].v}</span>`).join("")}</p>`;
 
 /* ================= 2. ท่าไม้ตาย ================= */
 /* what a finisher does (k) — ten kinds, each one line on the card */
@@ -8350,7 +8376,11 @@ const finCarried=(G,f)=>{const L=finList(G,f.id);return L.find(X=>X.id===f.fin)|
 function finNext(G){if(!sk4Run(G))return null;for(const id of SK4_IDS){const f=G.F[id];if(!f||f.camp!=="player"||(typeof isAway==="function"&&isAway(G,id)))continue;for(const X of FINM[id])if(!(G.fins||{})[X.id]&&finOpen(G,id,X))return {id,X};}return null;}
 
 /* ---------- in the ring ---------- */
-const FIN_RD=2,FIN_BASE=15;
+const FIN_BASE=15;
+/* (Man, 28 Dec: "the finisher should need a gauge that fills while you fight") s.fg, 0–100 on both sides: blows that land, blows made to miss or stopped, and a little from being hurt, so the one who is behind keeps a chance.
+   Usually full in the middle of round 2 (a bout often ends in round 2 or 3); still one a bout. Win rates with and without finishers stay within a point (even bout 65 against 66). */
+const FG={land:8.5,save:3,hurt:.85};
+const finGain=(s,n)=>{if(s.fin&&!s.finUsed&&(s.fg||0)<100){s.fg=Math.min(100,(s.fg||0)+n);if(s.fg>=100&&!s.fgT)s.fgT=1;}};
 /* strength of each kind, tuned so that all ten are worth about the same in an even bout (claude/finisher-spec.md) */
 const FIN_N={blow:1,storm:[3,.37],read:[4,3.2],stand:[10,5,1.2],drain:[.6,15],wild:[.45,1.25],double:.54,rage:[5,35],breath:[5,2,4,60]};
 const FIN_PW={us:1,champ:1,belt:1,nl:1,ladda:1}; /* measured, see claude/finisher-spec.md */
@@ -8367,7 +8397,7 @@ const finFoe=f=>!!(f&&(f.nl||f.rg||f.camp==="region")),finBout=(a,b)=>(a.camp===
 if(typeof newFight==="function"){const o=newFight;window.newFight=newFight=function(fa,fb,op){const F=o.apply(this,arguments);try{if(F&&F.A&&!(op&&op.noFin)&&finBout(F.A.f,F.B.f)&&sk4Run(G)){finTrial(G);const a=finFor(F.A.f),b=finFor(F.B.f);if(a&&b){F.A.fin=a;F.B.fin=b;}}}catch(e){}return F;};}
 /* about 15 health between two even fighters, more from a strong one, less into a good guard */
 function finDmg(s,o,w,q){const a=s.f.a,d=o.f.a;return FIN_BASE*q*((.6+a.power/25)/1.35)*((1-d.guard/70)/.79)*((1.25-d.dur/40)/.875)*(1+(s.sk.dmg[w]||0)*.4)*(o.f.hurt?.8:1);}
-const finReady=(F,s)=>!!(s&&s.fin&&!s.finUsed&&!F.over&&F.round>=Math.min(FIN_RD,F.rounds));
+const finReady=(F,s)=>!!(s&&s.fin&&!s.finUsed&&!F.over&&(s.fg||0)>=100);
 function useFin(F,s){if(!finReady(F,s))return null;const X=s.fin,o=s===F.A?F.B:F.A,sd=s===F.A?"A":"B",pw=X.pw,L=[];s.finUsed=F.round;
   const ev=(t,k,e,x)=>{const q={ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:sd,t,k,ev:e,rid:s.f.id,an:s.name,dn:o.name,...x};L.push(q);return q;};
   const w=X.k==="mirror"?oppTop(o.f):X.w;ev(`${s.name}が必殺技を放つ「${X.n}"!!`,"big","fin",{skn:X.n,w,fk:X.k,npc:s.f.camp!=="player"});
@@ -8396,7 +8426,9 @@ if(typeof fightEx==="function"){const o=fightEx;window.fightEx=fightEx=function(
   for(const s of [F.A,F.B])if(s.finB){if(s.finB.left<=0||(s.finB.r&&s.finB.r!==F.round))s.finB=null;else if(!s.burst)s.burst=s.finB;}
   const pre=[];for(const s of [F.A,F.B])if(s.fin&&s.autoSkill!==false&&!F.over){const e=aiFin(F,s);if(e)pre.push(...e);}
   if(pre.length){F.rlog.push(...pre);if(F.over){F.ex++;return pre;}}
-  const log=o.apply(this,arguments);
+  const at=[F.A,F.B].map(s=>[s.landed,s.thrown,s.hp]),log=o.apply(this,arguments);
+  [F.A,F.B].forEach((s,i)=>{const q=i?F.A:F.B,L=s.landed-at[i][0],ms=(q.thrown-at[1-i][1])-(q.landed-at[1-i][0]);finGain(s,L*FG.land+Math.max(0,ms)*FG.save+Math.max(0,at[i][2]-s.hp)*FG.hurt);});
+  for(const e of log)e.fg=[Math.floor(F.A.fg||0),Math.floor(F.B.fg||0)];
   /* "won't fall this round": a knockout or a third knockdown is taken back */
   for(const s of [F.A,F.B])if(s.standR===F.round&&F.over&&F.result&&F.result.win!==(s===F.A?"A":"B")){const i=log.findIndex(q=>q.ev==="ko");if(i<0&&s.kd<3)continue;F.over=false;F.result=null;s.hp=Math.max(1,s.hp);if(s.kd>=3)s.kd=2;
     const q=i>=0?log[i]:null;if(q)Object.assign(q,{ev:"wake",s:s===F.A?"A":"B",an:s.name,t:`${s.name}は倒れない！ まだ立っている！`,ha:F.A.hp,hb:F.B.hp});}
@@ -8404,20 +8436,29 @@ if(typeof fightEx==="function"){const o=fightEx;window.fightEx=fightEx=function(
 
 /* ---------- the button and the cut-in ---------- */
 const FIN_PX=typeof pxIcon==="function"?pxIcon(["....kk....","...kyyk...","...kyyk...","kkkkyykkkk","kyyyywyyyk",".kyywwyyk.","..kyyyyk..",".kyykkyyk.","kyyk..kyyk","kkk....kkk"],{k:"#5a2306",y:"#ffc93a",w:"#fff6c8"}):"";
-function finBtn(){const U=UI.fight,F=U&&U.F;if(!F||!F.A.fin||U.tape||U.brawl||(U.b&&U.b.watch))return "";const X=F.A.fin,used=F.A.finUsed,lock=!used&&F.round<Math.min(FIN_RD,F.rounds);
-  return `<button class="finbtn${used?" used":lock?" wait":" rdy"}" data-act="ffin" ${used||lock||F.over?"disabled":""}>${finArt(F.A.f.id,+String(X.id).slice(-1)-1)}<b>${esc(X.n)}</b><small>${used?"使用済み":lock?"第2Rから":"必殺技"}</small></button>`;}
+/* the other side's gauge: a small star by her name that fills from below and blinks when she is ready */
+function finFoeMark(){const U=UI.fight,F=U&&U.F;if(!F||!F.B.fin||F.B.finUsed||U.tape||U.brawl||U.stage!=="playing")return "";const g=Math.min(100,Math.floor(F.B.fg||0));return `<i class="fgb${g>=100?" full":""}" style="--fg:${Math.floor(g/10)*10}%" role="img" aria-label="相手の必殺技ゲージ ${g}%"></i>`;}
+function finBtn(){const U=UI.fight,F=U&&U.F;if(!F||!F.A.fin||U.tape||U.brawl||(U.b&&U.b.watch))return "";const X=F.A.fin,used=F.A.finUsed,g=Math.min(100,Math.floor(F.A.fg||0)),lock=!used&&g<100;if(g>=100&&!used&&F.A.fgT===1){F.A.fgT=2;try{AU.sfx("skillup");}catch(e){}}
+  return `<button class="finbtn${used?" used":lock?" wait":" rdy"}" data-act="ffin" style="--fg:${used?0:Math.floor(g/5)*5}%" ${used||lock||F.over?"disabled":""}>${finArt(F.A.f.id,+String(X.id).slice(-1)-1)}<b>${esc(X.n)}</b><small>${used?"使用済み":lock?`ゲージ ${g}%`:"発動できる！"}</small></button>`;}
 if(typeof skillBarHTML==="function"){const o=skillBarHTML;window.skillBarHTML=skillBarHTML=function(){return o.apply(this,arguments)+finBtn();};}
 if(typeof ACT!=="undefined"){
   ACT.ffin=()=>{const U=UI.fight;if(!U||U.stage!=="playing"||U.tape||U.brawl)return;const F=U.F,p0=ptNow(F),L=useFin(F,F.A);if(!L)return;ptMark(F,L,p0);F.rlog&&F.rlog.push(...L);U.pending.unshift(...L);clearTimeout(U.timer);tick();};
   ACT.fintog=d=>{UI.finOp=UI.finOp===d.id?null:d.id;AU.sfx("ui");render();};
-  ACT.finput=d=>{const f=G.F[d.id];if(!f||!finList(G,f.id).some(X=>X.id===d.v))return;f.fin=d.v;AU.sfx("ui");save();render();};}
+  ACT.finput=d=>{const f=G.F[d.id];if(!f||!finList(G,f.id).some(X=>X.id===d.v))return;f.fin=d.v;UI.finPv=null;AU.sfx("ui");save();render();};}
 /* called from tick(). The press shows the cut-in alone; the blow that follows plays her drawn special together with the damage */
+/* v1.91.566: her drawn move starts as the cut-in closes, and the blow (its burst, number and sound) lands on the frame where it touches — they used to come apart by half a second.
+   delay = when the move may start; gives back how much longer to wait for the blow */
+function finPre(U,F,delay){const e=U.pending[0];if(!e||e.fin!==1||e.ev!=="hit"||HIT_CALM())return 0;const sd=sideOf(e,F),me=F[sd].f,m=spSheet(me.id,e.w,null,me),mv=m&&m.img&&!m.td&&!m.ph&&!m.awaken?m:null;if(!mv)return 0;
+  const tr=spTier(me),lead=Math.max(0,(SP_HIT[mv.img]??5)*SP_TIER[tr].fr-170);e.pre=1;
+  setTimeout(()=>{if(UI.fight!==U||!FS[sd])return;const n=performance.now();FS.special({side:sd,mv,w:e.w,kind:"atk",name:e.skn},F.round||1,n);FS.banner=null;FS.heat={tier:Math.max(2,tr),t0:n,side:sd,len:FS[sd].sp?FS[sd].sp.len:1300};},Math.max(0,delay));return lead;}
 function finShow(U,e,F,now){const sd=sideOf(e,F),k=spdK(),calm=HIT_CALM(),ms=calm?380:Math.max(1500/k,850);
   U.cutin={id:e.rid,name:e.an,side:sd,t:now,skill:e.skn,kind:"fin",w:e.w,fin:1,ms};U.caption={text:e.t,side:sd,heat:4};AU.sfx("kd");AU.cheer(1);if(navigator.vibrate&&SETTINGS.sfx!==false)try{navigator.vibrate(sd==="A"?[30,40,60]:40)}catch(_){}
-  setTimeout(()=>{if(UI.fight===U&&U.cutin&&U.cutin.t===now){U.cutin=null;render();}},ms-30);return ms*k;}
+  setTimeout(()=>{if(UI.fight===U&&U.cutin&&U.cutin.t===now){U.cutin=null;render();}},ms-30);return (ms+finPre(U,F,ms-30))*k;}
 /* what the ring plays for a finisher's own events (fin 1 = the big one, 2 = the quick blows and the count after it) */
-function finPlay(U,e,sd,F,now){U.caption={text:e.t,side:sd,heat:4};if(e.fin!==1){if(e.ev==="hit")U.finW=520;return;}
+function finPlay(U,e,sd,F,now){U.caption={text:e.t,side:sd,heat:4};if(e.fin!==1){if(e.ev==="hit")U.finW=520+finPre(U,F,520/spdK())*spdK();return;}
+  if(e.pre){const s=FS[sd];if(s&&s.sp)s.anim="special";AU.cheer(1);U.spWait=1300+finPre(U,F,1300/spdK())*spdK();return;}
   const me=F[sd].f,atk=e.ev==="hit",m=atk?spSheet(me.id,e.w,null,me):e.fk==="read"||e.fk==="breath"?spSheet(me.id,null,"def"):null,mv=m&&!m.td&&!m.ph&&!m.awaken?m:null;
+  if(!atk&&FS.skill&&!HIT_CALM())FS.skill(sd,5,e.fk==="rage"||e.fk==="breath"?"rec":"def",now); /* guard, reading, breath: the ring's strongest skill burst, in pixels */
   FS.special({side:sd,mv,w:e.w,kind:atk?"atk":e.fk==="rage"||e.fk==="breath"?"rec":"def",name:e.skn},F.round||1,now);FS.banner=null;
   if(!HIT_CALM())FS.heat={tier:Math.max(2,spTier(me)),t0:now,side:sd,len:(FS[sd].sp&&mv?FS[sd].sp.len:1300)};AU.cheer(1);U.spWait=1900;}
 /* v1.91.565: the cut-in shows her from head to chest and never larger than the picture's own pixels allow (Man: a portrait must not go soft — it was 4–6 times enlarged on phones).
@@ -8432,7 +8473,7 @@ if(typeof fightInsight==="function"){const o=fightInsight;window.fightInsight=fi
   const first=String(h).split("</li>")[0];const t=`必殺技で決めた：${esc(r.fin)}`;return `<li class="pos">▲ ${t}</li>${first?first+"</li>":""}`;};}
 if(typeof lossWhy==="function"){const o=lossWhy;window.lossWhy=lossWhy=function(F){const L=o.apply(this,arguments);try{const r=F.result;if(!F.A.fin)return L;
   if(r&&r.fin&&r.win==="B"){const t=`必殺技に敗れた：${r.fin}`;L.unshift([t,"","こちらの体力が減ると出してくる。その前に守りを指示しておこう",t]);}
-  if(!F.A.finUsed&&F.round>=FIN_RD)L.splice(Math.min(1,L.length),0,["こちらの必殺技を使わなかった","","第2ラウンドから、スキルの下の金色のボタンを押せる。相手の体力が少ないときが一番効く","必殺技を押していない"]);
+  if(!F.A.finUsed&&(F.A.fg||0)>=100)L.splice(Math.min(1,L.length),0,["こちらの必殺技を使わなかった","","ゲージが満タンになったら、スキルの下の金色ボタンを押そう。相手の体力が少ないときが一番効く","必殺技を押していない"]);
   return L.slice(0,3);}catch(e){return L;}};}
 /* the older drawn moves that go off by themselves keep a smaller word while real finishers are in the bout */
 const finWord=()=>{const F=typeof UI!=="undefined"&&UI.fight&&UI.fight.F;return F&&(F.A.fin||F.B.fin)?1:0;};
@@ -8441,13 +8482,37 @@ const finWord=()=>{const F=typeof UI!=="undefined"&&UI.fight&&UI.fight.F;return 
 /* v1.91.566: in the new skill page (sktree.js) — each finisher has its own picture like every other move, a raised key carries it, the first one also shows what it gives in every bout */
 const FIN_ART={kati:["eback.star","mid.echo","heart.fire"],mali:["high.petal","edown.wind","lungs.wind"],rin:["eye.target","hook.ring","over.spark"],ploy:["body.shield","upper.crack","two.sun"],fah:["two.bolt","lowk.dust","eye.fire"],prod_B:["high.moon","cross.echo","elbow.star"],pailin:["lean.lines","jab.lines","two.star"],baibua:["eback.petal","stance.wind","etwo.beat"],tabtim:["jump.fire","knee.fire","heart.sun"],alicia:["upper.star","stance.sun","two.petal"],chaba:["hook.wave","elbow.wave","clinch.mood"]};
 const finArt=(id,i)=>{const f=G.F[id]||{},a=(FIN_ART[id]||[])[i];return a&&typeof skaSVG==="function"?skaSVG(...a.split("."),f.color||"#e23b4e",{hair:SKA_HAIR[id]}):FIN_PX;};
-function finCard(f,mine){if(!sk4Run(G)||!FINM[f.id]||f.camp!=="player")return "";finTrial(G);const cur=finCarried(G,f),sg=SIGNATURE[f.id],own=sg&&hasSignature(f),same=sg&&sg.name===FINM[f.id][0].n;
-  const row=X=>{const on=(G.fins||{})[X.id],c=cur&&cur.id===X.id,ps=X.i===0&&same?`<small class="${own?"ev":"ev no"}">${esc(sg.desc)}</small>`:"";
-    if(!on){const how=X.i===0?`親密度 ♥ Lv.7 · 今は Lv.${heartLv(f).lv}`:X.i===1?(X.ok===finOurs?X.how:`${X.how} · ${FIN_HOW10}`):X.hint;
-      return `<div class="q-fn lock"><i class="q-ic">${finArt(f.id,X.i)}</i><div><b>${X.i===2?"???":esc(X.n)}</b><small>${esc(how)}</small></div></div>`;}
-    return `<div class="q-fn${c?" on":""}"><i class="q-ic">${finArt(f.id,X.i)}</i><div><b>${esc(X.n)}${mine&&c?" <em>装備中</em>":""}</b><small>${esc(finText(X))}</small>${ps}</div>${mine&&!c?`<button class="q-eqb" data-act="finput" data-id="${f.id}" data-v="${X.id}">持つ</button>`:""}</div>`;};
-  const use="四地方王座戦で使える · 持てるのは1つ · 一試合に一度";
-  return `<div class="q-fns"><p class="meta">${use}</p>${FINM[f.id].map(row).join("")}</div>`;}
+function finCard(f,mine){if(!sk4Run(G)||!FINM[f.id]||f.camp!=="player")return "";finTrial(G);const cur=finCarried(G,f),sg=SIGNATURE[f.id],own=sg&&hasSignature(f),same=sg&&sg.name===FINM[f.id][0].n,L=FINM[f.id],at=finPvAt(f),P=L[at],has=X=>!!(G.fins||{})[X.id];
+  const row=X=>{const on=has(X),c=cur&&cur.id===X.id,ps=on&&X.i===0&&same?`<small class="${own?"ev":"ev no"}">${esc(sg.desc)}</small>`:"",how=on?finText(X):X.i===0?`親密度 ♥ Lv.7 · 今は Lv.${heartLv(f).lv}`:X.i===1?(X.ok===finOurs?X.how:`${X.how} · ${FIN_HOW10}`):X.hint;
+    return `<div class="q-fn${c?" on":""}${on?"":" lock"}${at===X.i?" pv":""}"><button class="q-fnb" data-act="finpv" data-id="${f.id}" data-v="${X.i}" aria-pressed="${at===X.i}"><i class="q-ic">${finArt(f.id,X.i)}</i><span><b>${!on&&X.i===2?"???":esc(X.n)}${mine&&c?" <em>装備中</em>":""}</b><small>${esc(how)}</small>${ps}</span></button>${mine&&on&&!c?`<button class="q-eqb" data-act="finput" data-id="${f.id}" data-v="${X.id}">持つ</button>`:""}</div>`;};
+  const use="四地方の戦いで使用。1つ装備し、ゲージが満タンになれば一試合に一度使える";
+  finPvGo(f,P);
+  return `<div class="q-fns"><p class="meta">${use}</p>${L.map(row).join("")}</div><div class="finpv${has(P)?"":P.i===2?" dark":" dim"}"><canvas width="960" height="540" role="img" aria-label="技のプレビュー"></canvas><b>${!has(P)&&P.i===2?"???":esc(P.n)}</b></div>`;}
+/* (Man, 28 Dec: "a small screen underneath that shows the move while you choose") the ring itself, small: she does the move on a sparring partner, again and again, without sound.
+   It uses the one ring engine, so it stops the moment the sheet closes or a bout opens. A move not found yet is only a dark shape */
+const FPV={f:null,X:null,run:0,t:0,n:0,cv:null};
+const finPvAt=f=>{const q=UI.finPv;if(q&&q.id===f.id)return q.i;const c=finCarried(G,f);return c?FINM[f.id].findIndex(X=>X.id===c.id):0;};
+let FPV_FOE=null;
+const finFoeDoll=()=>FPV_FOE||(FPV_FOE=(()=>{const a={};for(const [k] of ATTRS)a[k]=10;return baseFighter("pv_dummy",{name:"スパー相手",full:"スパー相手",div:"X",camp:"quest",color:"#7a86a8",potential:12,a});})());
+function finPvGo(f,X){const k=f.id+X.id;if(FPV.key!==k){FPV.key=k;FPV.f=f;FPV.X=X;FPV.t=0;FPV.cv=null;}if(!FPV.run&&typeof requestAnimationFrame!=="undefined"){FPV.run=1;requestAnimationFrame(finPvLoop);}}
+function finPvLoop(){const cv=document.querySelector(".finpv canvas");if(!cv||UI.fight||!FPV.f){FPV.run=0;FPV.cv=null;FPV.key=null;return;}
+  requestAnimationFrame(finPvLoop);const now=performance.now();if(now-(FPV.last||0)<30)return;FPV.last=now;
+  if(FPV.cv!==cv){if(!FPV.cv||FPV.t===0){FS.init(cv,"bg_local.webp",FPV.f,finFoeDoll());FPV.t=now+350;FPV.q=[];}else FS.attach(cv);FPV.cv=cv;}
+  if(now>=FPV.t&&!FPV.q.length){finPvPlay(now);}
+  while(FPV.q.length&&now>=FPV.q[0][0]){const q=FPV.q.shift();try{q[1](now);}catch(e){}}
+  try{FS.render(now);}catch(e){}if(JUICE_RM()&&!FPV.q.length&&now<FPV.t-600)FPV.last=now+400;}
+/* one turn of it: the same calls the bout makes, spaced as in the bout */
+function finPvPlay(now){const X=FPV.X,f=FPV.f,A=FS.A,B=FS.B,Q=FPV.q=[],k=X.k,at=(ms,fn)=>Q.push([now+ms,fn]);if(!A||!B)return;for(const s of [A,B]){s.anim="guard";s.x=s.base;s.ko=s.win=false;s.sp=null;}
+  const w=k==="mirror"?"punch":X.w||"punch",atk=k!=="read"&&k!=="stand"&&k!=="rage"&&k!=="breath",hit=(ms,w,big)=>at(ms,n=>{FS.play({ev:"hit",side:"A",w,crit:big},n);});let end=2600;
+  const go=(ms,w)=>{const m=spSheet(f.id,w,null,f),mv=m&&!m.td&&!m.ph&&!m.awaken?m:null,tr=spTier(f),lead=mv&&mv.img?Math.max(0,(SP_HIT[mv.img]??5)*SP_TIER[tr].fr-170):120;at(ms,n=>{FS.special({side:"A",mv,w,kind:"atk",name:""},1,n);FS.banner=null;if(!HIT_CALM())FS.heat={tier:Math.max(2,tr),t0:n,side:"A",len:FS.A.sp?FS.A.sp.len:1300};});return ms+lead;};
+  if(atk){if(k==="storm"){let t=go(0,w);hit(t,w,false);hit(t+430,w,false);hit(t+860,w,true);end=t+2300;}
+    else if(k==="double"){const t=go(0,"punch");hit(t,"punch",false);const u=go(t+650,"kick");hit(u,"kick",true);end=u+1700;}
+    else{const t=go(0,w);hit(t,w,true);end=t+2000;}}
+  else{at(0,n=>{const kd=k==="rage"||k==="breath"?"rec":"def",m=k==="read"||k==="breath"?spSheet(f.id,null,"def"):null;if(!HIT_CALM())FS.skill("A",5,kd,n);FS.special({side:"A",mv:m&&!m.td&&!m.ph&&!m.awaken?m:null,kind:kd,name:""},1,n);FS.banner=null;});
+    if(k==="read"||k==="breath"){at(1000,n=>FS.play({ev:"miss",side:"B",w:"punch"},n));at(1650,n=>FS.play({ev:"miss",side:"B",w:"kick"},n));}
+    else if(k==="stand")at(1200,n=>FS.play({ev:"hit",side:"B",w:"punch"},n));else at(1300,n=>FS.play({ev:"hit",side:"A",w:"punch",crit:true},n));end=2900;}
+  FPV.t=now+end+(JUICE_RM()?2500:700);}
+if(typeof ACT!=="undefined")ACT.finpv=d=>{UI.finPv={id:d.id,i:+d.v};AU.sfx("ui");render();};
 
 /* ---------- how they arrive: short scenes in the weekly queue ---------- */
 const finName=(G,id)=>(G.F[id]||{}).name||"";
@@ -8459,11 +8524,11 @@ function finScene(G){const N=finNext(G);if(!N)return [];const {id,X}=N,f=G.F[id]
 const SK4_SAY={north:"このベルトには、ターサオの速さがついてきたな",isan:"このベルトには、コラートの拳の重さがついてきたな",central:"このベルトには、ロッブリーの賢さがついてきたな",south:"このベルトには、チャイヤーの美しい型がついてきたな"};
 function sk4Scene(G,r){const n=RG_ORDER.filter(x=>(G.seen||{})["sk4_"+x]).length,all=RG_ORDER.every(x=>sk4Got(G,x)>0);
   return [...(n<=1?[{n:"coach",t:"昔から拳士が唱えてきた句がある。「コラートの重い拳、賢きロッブリー、チャイヤーの美しい型、ターサオより速く」。四つの地方を回れば、四句ぜんぶ自分のものだ"}]:[]),
-   {n:"coach",t:SK4_SAY[r]},{n:"nar",t:"四地方の系統に、ジム全員が覚えられる新しい技が加わりました · 選手画面のスキルタブで強化できます"},
+   {n:"coach",t:SK4_SAY[r]},{n:"nar",t:"ジムの全員がこの地方の技を覚えられる · スキルタブの流派と自由育成の下に続いている"},
    ...(all?[{n:"coach",t:"四句ぜんぶそろったな。…五句目は、ワシらが作る番だ"}]:[])];}
 if(typeof EVENTS!=="undefined"&&!EVENTS.some(e=>e.id==="fin_new")){EVENTS.push(
   {id:"fin_intro",pri:6,look:"fight",bg:"gym",when:G=>sk4Run(G)&&!!G.region.galaDone,steps:[{fx:G=>finFirsts(G)},{n:"coach",t:"四地方王座戦の相手は、どいつも一段上だ。うちの選手にも、自分だけの必殺技が要るころだな"},
-    {n:"coach",t:"使えるのは四地方王座戦だ。一試合に一度きり、二ラウンド目から。タイミングをよく選べ"},
+    {n:"coach",t:"当てるほど、かわすほどゲージがたまる。満タンになればすぐ押せる。一試合に一度きり、タイミングを選べ"},
     {n:"coach",t:"それと、気をつけろ。各地方の王者も、自分の技を持っとるぞ"},
     {n:"nar",t:"それぞれの必殺技と新しい技の覚え方は、選手画面のスキルタブで見られます"}]},
   {id:"fin_new",rep:1,pri:5,look:"fight",bg:"gym",when:G=>sk4Run(G)&&!!(G.seen&&G.seen.fin_intro)&&G.finW!==gameWeek(G)&&!!finNext(G),steps:[{inject:G=>finScene(G)}]});
