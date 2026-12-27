@@ -61,7 +61,7 @@ function rlSound(M){if(JUICE_RM())return;M.T=[];const at=(s,fn)=>M.T.push(setTim
 ACT.rlfast=()=>{const M=UI.montage;if(!M||M.fast)return;M.fast=1;(M.T||[]).forEach(clearTimeout);const e=document.querySelector(".rlm");if(e)e.classList.add("fast");if(M.items.some(g=>g.roll===2)&&performance.now()-M.t0<rlEnd(M.items.length)*1000)AU.sfx("whup");else AU.sfx("ui");};
 
 /* ---------- 3 one press for the whole team ---------- */
-const TU_PTS=L=>L.reduce((n,f)=>n+f.sp,0),tuAim=f=>{const m=(UI.tuAim||{})[f.id],c=hasTree(f.id)?heroLine(f):-1;return m==null||(m!==c&&flStySim(f,m).mode!=="add")?c:m;};
+const TU_PTS=L=>L.reduce((n,f)=>n+f.sp,0),tuAim=f=>{const m=(UI.tuAim||{})[f.id],c=hasTree(f.id)?heroLine(f):-1;if(m==null&&f.skAim!=null&&c>=0)return f.skAim;return m==null||(m!==c&&flStySim(f,m).mode!=="add")?c:m;};
 XMODAL.flteam=()=>{const L=flPts();if(!L.length)return {body:"",foot:true};
   return {foot:false,body:`<h2>อัปสกิลทั้งทีม</h2><p class="flsp">มี <b class="goldt">${TU_PTS(L)}</b> แต้ม · แตะชื่อเพื่อเปลี่ยนแนวมวย</p><div class="tul pxscroll">${L.map(f=>{const S=hasTree(f.id)&&styleLines(f),li=tuAim(f),x=S&&S.find(q=>q.i===li);
     return `<button class="tur" data-act="${S?"flskill":"fighter"}" data-id="${f.id}" ${S?"":'data-v="skill"'}>${faceImg(f)}<span><b>${esc(f.name)}</b><small>${f.sp} แต้ม</small></span>${x?flBd(x.st):""}<i aria-hidden="true">▸</i></button>`;}).join("")}</div>
@@ -81,5 +81,5 @@ function tuShow(R){if(!R.out.length)return;if(typeof document==="undefined")retu
 Object.assign(ACT,{flteam:()=>{UI.modal={type:"flteam"};AU.sfx("ui");render();},
  tugo:()=>{const L=flPts();if(!L.length)return;const R=tuRun(L);UI.modal=null;render();tuShow(R);},
  /* a style picked for one fighter goes back to the team list; a paid change still asks first */
- flupgo:d=>{const f=G.F[d.id];if(!f)return;(UI.tuAim=UI.tuAim||{})[f.id]=+d.v;UI.modal={type:"flteam"};AU.sfx("ui");render();}});
+ flupgo:d=>{const f=G.F[d.id];if(!f)return;(UI.tuAim=UI.tuAim||{})[f.id]=+d.v;if(+d.v>=0)f.skAim=+d.v;save();UI.modal={type:"flteam"};AU.sfx("ui");render();}});
 

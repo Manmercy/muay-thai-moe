@@ -28687,3 +28687,400 @@ function hdPost(ctx,t,S,P,POS){const cv=ctx.canvas;if(!cv.dataset||cv.dataset.ac
   HD.hr=HD.hr.filter(h=>{const u=(t-h.t)/800;if(u>=1)return false;const x=h.x+Math.sin(u*6)*2,y=h.y-u*18;for(const [a,b,c] of [[0,0,2],[3,0,2],[0,1,5],[1,2,3],[2,3,1]])P(x+a,y+b,c,1,u>.8?"#ff9db0":"#ff4d6d");return true;});
   HD.du=HD.du.filter(d=>{const u=(t-d.t)/420;if(u>=1)return false;const r=2.6*(1-u)+.6;P(d.x+d.s*Math.sqrt(u),d.y-2-d.h*Math.sin(u*Math.PI),r,r,u<.5?"#f0d9b8":"#c79a72");return true;});}
 
+/* ================= v1.91.561 (Man, 27 Dec 2026): "can the skill effects be prettier, the animation more fun?" =================
+   Pixel effects drawn in code, one function of time, so the same picture plays on the skill page and can be put in the ring.
+   Every weapon has its own (crescent, shock, slash, pillar, barrier, breath, chevrons, flames) and a move named after something gets that too:
+   thunder, jasmine, the tiger's claws, the naga's tail, wind, falling rock, stars. */
+const SX_OF={
+ N:"ts_fast ts_croc ploy_2a3",
+ R:"ts_iron ts_trunk ts_fort kati_0a2 kati_1a1 kati_1a5 kati_2b5 cy_erawan cy_meru mali_0b5 mali_2a5 mali_2b2 lb_jab kr_swing kr_buffalo kr_thunder kr_sweep ploy_0a1 ploy_0a5 fah_1a3 sh3b3 sh3b5 sh5b5",
+ T:"ts_thunder ts_bolt kati_0a1 kati_0a3 kati_1b1 kati_1b5 cy_flash mali_0a1 f_thunder f_heaven fah_0a1 fah_0a5 fah_1b5",
+ W:"ts_wind kati_0a5 cy_breath cy_soar cy_gale mali_0a4 mali_1a1 mali_1a2 mali_1a4 mali_1b2 lb_range lb_circle rin_2b5 f_storm fah_rush f_tornado f_hurricane fah_1a5 sh_ir2",
+ F:"cy_bloom cy_gate mali_1a3 mali_1a5 mali_2b1 mali_2b3 mali_2b5",
+ S:"mali_2a2 lb_book rin_0a5 kr_genius ploy_0b5 f_sky f_show f_star fah_0b2 fah_0b4 fah_2b5 sh4a1 sh4a2 sh4a3 sh4a4 sh4a5",
+ C:"lb_tiger kr_tiger p_read p_sister p_crown ploy_1a5 ploy_1b5 ploy_2a5 ploy_2b1 ploy_2b2 ploy_2b3 ploy_2b5 tiger fah_2b3"};
+const SX_ID={};for(const k in SX_OF)for(const id of SX_OF[k].split(" "))SX_ID[id]=k;
+const SX_BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const sxR=n=>{const v=Math.sin(n*127.1+11.7)*43758.5453;return v-Math.floor(v);},sxE=k=>1-Math.pow(1-Math.max(0,Math.min(1,k)),3);
+/* x canvas · o {k weapon, th theme, t ms since it landed, cx cy the middle of her body, h her height, g size of one pixel, col, dir 1 right −1 left, max} */
+function skFxDraw(x,o){const {k,t,cx,cy,h,g,col}=o,D=o.dir||1;if(t<0||t>900)return;const dk=sxShade(col,.52),lt=sxShade(col,1.35),
+  P=(X,Y,c,n=1,m=n)=>{x.fillStyle=c;x.fillRect(Math.round((cx+D*X)/g)*g-(D<0?(n-1)*g:0),Math.round((cy+Y)/g)*g,g*n,g*m);},
+  /* a on/off pattern instead of see-through: a = how much is left */
+  dz=(i,j,a)=>a>=1||SX_BAY[(((j%4)+4)%4)*4+(((i%4)+4)%4)]/16<a,
+  cells=(x0,y0,x1,y1,fn)=>{for(let Y=y0,j=0;Y<=y1;Y+=g,j++)for(let X=x0,i=0;X<=x1;X+=g,i++){const c=fn(X,Y,i,j);if(c)P(X,Y,c);}},
+  ring=(X0,Y0,rx,ry,w,c,a)=>{const n=Math.ceil(6.3*Math.max(rx,ry)/g*1.1);for(let i=0;i<n;i++){const q=i/n*6.283;for(let j=0;j<w;j++)if(dz(i,j,a))P(X0+Math.cos(q)*(rx-j*g),Y0+Math.sin(q)*(ry-j*g*.8),j?c:"#fff");}},
+  slash=(x0,y0,x1,y1,W,q,c)=>{if(q<0||q>300)return;const L=Math.hypot(x1-x0,y1-y0),ux=(x1-x0)/L,uy=(y1-y0)/L,hd=sxE(q/90),tl=sxE((q-70)/230);for(let s=tl*L;s<hd*L;s+=g*.8){const u=s/L,w=W*Math.sin(Math.PI*Math.pow(u,.8))*(1-tl*.7);for(let v=-w;v<=w;v+=g*.8)P(x0+ux*s-uy*v,y0+uy*s+ux*v,Math.abs(v)<w*.42?"#fff":Math.abs(v)<w*.75?lt:c);}},
+  bits=(X0,Y0,n,sp,c,gr=260,life=430)=>{for(let i=0;i<n;i++){const L=life*(.55+sxR(i+3)*.6),q=t/1000;if(t>L)continue;const an=sxR(i*7+1)*6.283,v=sp*(.4+sxR(i*3+2)*.8);P(X0+Math.cos(an)*v*q*h,Y0+Math.sin(an)*v*q*h*.8+gr*q*q*h/130,i%3?c:"#fff",t<L*.5&&i%2?2:1);}};
+  const st=o.max?1.18:1;
+  if(k==="kick"){const A0=-2.75,A1=1.05,hd=A0+(A1-A0)*sxE(t/130),tl=A0+(A1-A0)*sxE((t-90)/330),R=h*.62*st;if(t<420)cells(-R*.7,-R*1.02,R*1.25,R*.8,(X,Y,i,j)=>{const dx=(X-h*.08),dy=(Y+h*.02)/.82,r=Math.hypot(dx,dy);if(r>R||r<R*.45)return 0;let a=Math.atan2(dy,dx);if(a>2.4)a-=6.283;if(a<tl||a>hd)return 0;const u=(a-tl)/Math.max(.01,hd-tl),w=R*.42*Math.pow(Math.sin(Math.PI*Math.min(1,u*.92)),.8);if(r<R-w)return 0;const d=(R-r)/w;if(u<.34&&!dz(i,j,u/.34))return 0;return d<.24?"#fff":d<.55?lt:d<.82?col:dk;});
+    bits(h*.55,-h*.08,16,2.1,col);if(t<360){const q=sxE(t/360);for(let i=0;i<8;i++)P(-h*.1-q*h*(.1+i*.045),h*.42-sxR(i)*h*.09*(1-q),i%2?"#e8d6c0":"#b59a86",q<.5?2:1);}}
+  else if(k==="punch"){const X0=h*.5,Y0=-h*.05;ring(X0,Y0,h*(.07+.42*sxE(t/300))*st,h*(.1+.52*sxE(t/300))*st,t<120?3:t<220?2:1,col,1-Math.max(0,t-120)/230);
+    if(t<230){const q=1-t/230,L=h*.36*st*(.5+.5*q);for(let i=0;i<10;i++){const an=i*.628+.15,l=i%2?L*.55:L;for(let d=0;d<l;d+=g*.9)P(X0+Math.cos(an)*d,Y0+Math.sin(an)*d,d<l*.45?"#fff":d<l*.75?lt:col,d<l*.4?2:1);}}
+    if(t<300)for(let i=0;i<9;i++){const s=sxE(t/260),l=h*(.12+sxR(i)*.3)*(1-t/300),X=X0+h*(.1+s*(.5+sxR(i+9)*.5));for(let d=0;d<l;d+=g)P(X+d,Y0+(i-4)*h*.055,i%3?lt:"#fff");}bits(X0,Y0,16,2.4,col);}
+  else if(k==="elbow"){const W=h*.055*st;slash(h*.02,-h*.62,h*.78,h*.22,W,t,col);slash(h*.82,-h*.5,h*.1,h*.2,W*.8,t-85,col);if(t>60)bits(h*.42,-h*.14,20,2.3,lt,420);}
+  else if(k==="knee"){const q=sxE(t/150),f=Math.max(0,t-140)/300;if(f<1)for(let i=-6;i<=6;i++){const X=h*.3+i*g*1.9,H=h*(1.02-Math.abs(i)*.085+(sxR(i+Math.floor(t/45)*3)-.5)*.16)*q*st;for(let y=0,j=0;y<H;y+=g,j++){if(!dz(i+6,j,(1-f)*1.1-(y/H)*.35))continue;P(X,h*.44-y,Math.abs(i)<2?"#fff":Math.abs(i)<4?lt:y/H>.7?dk:col,2,1);}}
+    if(t<420)for(let i=0;i<11;i++){const u=t/1000,v=.7+sxR(i)*.9,X=h*.3+(sxR(i+5)-.5)*h*1.5*u*2.2,Y=h*.42-v*u*h*1.6+u*u*h*3.4;if(Y<h*.46)P(X,Y,i%2?"#b59a86":"#7d6458",i%3?1:2);}
+    if(t<260)for(let i=-9;i<=9;i++)if(Math.abs(i)/9<sxE(t/110))P(h*.3+i*h*.05,h*.45+(i%2?0:g),"#fff",2,1);}
+  else if(k==="def"){const S=h*.17,fd=1-Math.max(0,t-380)/230;[[0,0],[0,-1],[0,1],[1,-.5],[1,.5],[-.0,-2],[0,2],[1,-1.5],[1,1.5]].forEach((c,i)=>{const q=t-i*24;if(q<0||fd<=0)return;const X=h*.44+c[0]*S*1.55,Y=-h*.04+c[1]*S*1.78,s=S*(q<60?.6+.4*q/60:1);const hot=q<70;for(let a=0;a<6;a++){const p=a*1.0472,n=p+1.0472;for(let d=0;d<=1;d+=g/s*.8)if(dz(a+Math.round(d*9),i,fd))P(X+s*(Math.cos(p)*(1-d)+Math.cos(n)*d),Y+s*(Math.sin(p)*(1-d)+Math.sin(n)*d),hot?"#fff":lt);}
+      if(hot||(t%200<100&&fd>.6))for(let yy=-s*.55;yy<s*.55;yy+=g*2)for(let xx=-s*.5;xx<s*.5;xx+=g*2)P(X+xx,Y+yy,hot?"#fff":col);});if(t<340)ring(h*.62,-h*.04,h*.5*sxE(t/300),h*.5*sxE(t/300),1,col,1-t/340);bits(h*.66,-h*.04,14,1.9,lt);}
+  else if(k==="rec"){for(let j=0;j<2;j++){const q=(t-j*170)/420;if(q>0&&q<1)ring(0,h*.42,h*.62*sxE(q),h*.13*sxE(q),2,col,1-q);}
+    for(let i=0;i<13;i++){const q=(t-i*34)/520;if(q<0||q>1)continue;const an=i*2.2+q*2.4,X=Math.cos(an)*h*(.46-.12*q),Y=h*.4-q*h*1.02,c=i%3?col:"#fff";if(i%2){P(X,Y,c);P(X-g,Y,c);P(X+g,Y,c);P(X,Y-g,c);P(X,Y+g,c);}else P(X,Y,c,2);}
+    if(t<560)for(let i=-3;i<=3;i++){const H=h*(.95-Math.abs(i)*.1)*sxE(t/240);for(let y=0,j=0;y<H;y+=g*1,j++)if(dz(i+3,j+Math.floor(t/50),.34*(1-t/560)*(1-y/H)+.05))P(i*h*.12,h*.42-y,lt);}}
+  else if(k==="pas"){for(let i=0;i<9;i++){const q=(t-i*48)/430;if(q<0||q>1)continue;const X=(i%3-1)*h*.36,Y=h*.36-q*h*.98-(i%3===1?h*.08:0);for(let a=0;a<4;a++){const c=q<.2?"#fff":a?col:lt;if(dz(a,i,1.2-q*.9)){P(X-a*g,Y+a*g,c,1,2);P(X+a*g,Y+a*g,c,1,2);}}}ring(0,h*.42,h*.56*sxE(t/360),h*.12*sxE(t/360),2,col,1-t/420);bits(0,-h*.1,12,1.5,"#ffe07a",60);}
+  else if(k==="pow"){const fd=t<560?1:1-(t-560)/300,T=Math.floor(t/42);for(let i=-11;i<=11;i++){const e=1-Math.pow(Math.abs(i)/12,2),n=.62+.3*Math.sin(i*1.7+t/70)+.25*Math.sin(i*3.1-t/47),H=h*1.12*e*n*sxE(t/160)*fd;for(let y=0,j=0;y<H;y+=g,j++){const u=y/H;if(u>.55&&!dz(i+T,j,(1-u)*2))continue;P(i*h*.052,h*.46-y,u<.22?"#fff6c8":u<.5?"#ffe07a":u<.78?col:dk,2,1);}}
+    for(let i=0;i<4;i++)if(sxR(T+i*9)>.35)sxBolt(P,h*(sxR(T+i)-.5)*.9,-h*.62,h*(sxR(T+i+4)-.5)*1.3,h*.3,T+i,g,"#fff",lt);}
+  /* what the move is named after */
+  const th=o.th;if(!th)return;
+  if(th==="T"&&t<380){const T=Math.floor(t/48);for(let i=0;i<3;i++)if(t<120||sxR(T*3+i)>.42)sxBolt(P,h*(.1+i*.34),-h*.95,h*(.36+(sxR(T+i)-.5)*.3),h*.4,T*5+i,g,"#fffbe0","#ffd94a");}
+  else if(th==="F"){for(let i=0;i<16;i++){const q=(t-i*12)/760;if(q<0||q>1)continue;const an=i*.95+q*3.4,R=h*(.16+.62*sxE(q)),X=h*.24+Math.cos(an)*R,Y=-h*.06+Math.sin(an)*R*.62+q*q*h*.3,w=Math.floor(t/90+i)%2;if(i%4===0){P(X-g,Y,"#fff");P(X+g,Y,"#fff");P(X,Y-g,"#fff");P(X,Y+g,"#ffe3ef");P(X,Y,"#ffd34a");}else{P(X,Y,"#fff",2,w?2:1);P(X+(w?g:0),Y+(w?2*g:g),"#ffb3cf",w?1:2,1);}}}
+  else if(th==="C"&&t>40){for(let i=0;i<3;i++)slash(h*(.12+i*.2),-h*.66,h*(.42+i*.2),h*.3,h*.034,t-40-i*22,"#ff8a2a");}
+  else if(th==="N"&&t<640){const hd=sxE(t/340)*1.45,tl=sxE((t-190)/440)*1.45,Yo=u=>h*.17*Math.sin(u*7.5+t/150)-h*.02;for(let u=tl;u<hd;u+=.016){const X=h*(-.5+u),i=Math.round(u/.016),w=Math.max(1,Math.round(Math.min(5,(u-tl)*22)));for(let j=0;j<w;j++)P(X,Yo(u)+(j-w/2)*g,j===0?"#ffe07a":j===w-1?"#c9ffe6":(i+j)%3?"#2fae8f":"#1b7a66");if(i%6===0)P(X,Yo(u)-(w/2+1)*g,"#ffe07a");}
+    if(hd-tl>.12){const X=h*(-.5+hd),Y=Yo(hd);P(X-g,Y-3*g,"#2fae8f",4,5);P(X+3*g,Y-g,"#2fae8f",2,3);P(X+g,Y-2*g,"#ffe07a",1,1);P(X+3*g,Y+g,"#ff5a6e",3,1);P(X-g,Y-5*g,"#ffe07a",1,2);P(X+g,Y-4*g,"#ffe07a",1,1);}}
+  else if(th==="W"){for(let a=0;a<3;a++)for(let i=0;i<22;i++){const q=(t-a*70)/560;if(q<0||q>1)continue;const an=q*8+a*2.1-i*.09,R=h*(.2+q*.52);if(dz(i,a,(1-q)*1.4-i/26))P(h*.12+Math.cos(an)*R,h*.16-a*h*.22+Math.sin(an)*R*.26-q*h*.12,i<6?"#fff":"#bfe9ff",i<12?2:1,i<5?2:1);}}
+  else if(th==="R"){for(let i=0;i<10;i++){const u=(t-i*14)/1000;if(u<0)continue;const X=h*(-.35+i*.14),Y=h*.44-u*h*(1.9+sxR(i))+u*u*h*5.2,s=2+(i%3);if(Y>h*.46)continue;P(X,Y,"#8d7b9c",s);P(X,Y,"#d9cfe6",s,1);P(X,Y+(s-1)*g,"#574866",s,1);}if(t<220)for(let i=-10;i<=10;i++)if(Math.abs(i)/10<sxE(t/120))P(i*h*.075,h*.45,"#d9cfe6",2,1);}
+  else if(th==="S"){for(let i=0;i<11;i++){const q=(t-i*30)/620;if(q<0||q>1)continue;const X=h*(-.45+sxR(i+2)*1.45),Y=h*(-.62+sxR(i+8)*.8)+q*h*.16,b=Math.sin(q*3.14)>.55;P(X,Y,"#fff");if(b||q<.8){P(X-g,Y,"#ffe07a");P(X+g,Y,"#ffe07a");P(X,Y-g,"#ffe07a");P(X,Y+g,"#ffe07a");}if(b){P(X-2*g,Y,"#f2c14e");P(X+2*g,Y,"#f2c14e");P(X,Y-2*g,"#f2c14e");P(X,Y+2*g,"#f2c14e");}}}}
+function sxBolt(P,x0,y0,x1,y1,sd,g,c,c2){const n=7;let X=x0,Y=y0;for(let i=1;i<=n;i++){const u=i/n,nx=x0+(x1-x0)*u+(i<n?(sxR(sd*13+i)-.5)*g*13:0),ny=y0+(y1-y0)*u,L=Math.hypot(nx-X,ny-Y);for(let d=0;d<L;d+=g*.8){const v=d/L,a=X+(nx-X)*v,b=Y+(ny-Y)*v;P(a+g,b,c2);P(a-g,b,c2);P(a,b,c);}X=nx;Y=ny;}}
+const SX_SH={};function sxShade(c,k){const id=c+k;if(SX_SH[id])return SX_SH[id];const n=parseInt(c.slice(1,7),16),f=v=>Math.max(0,Math.min(255,Math.round(k>1?v+(255-v)*(k-1)*1.4:v*k)));return SX_SH[id]="#"+[n>>16&255,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,"0")).join("");}
+/* turning gold rays behind a move that has reached its last step */
+function sxRays(x,cx,cy,R,t,g,a){x.save();x.globalAlpha=a;for(let i=0;i<14;i++){const an=i*.4488+t/900;x.fillStyle=i%2?"#ffd34a":"#fff0b0";x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(an)*R,cy+Math.sin(an)*R);x.lineTo(cx+Math.cos(an+.17)*R,cy+Math.sin(an+.17)*R);x.fill();}x.restore();}
+
+/* ================= v1.91.561 (Man, 27 Dec 2026, his own sketch): "the skill page like this" · "the top stays, only the tree scrolls — new moves can just be added below" ·
+   "the two words สายสำนัก and สายปั้น matter a lot: make them stand out and say what they are, the three tabs under them too" · "skills animate; raising one gets an animation and a cool sound" =================
+   Top to bottom: hidden power · points + the moves she carries · the two families side by side (her school's sign and the manager's own plan), three tabs each, a tree under each · the move you tapped.
+   Everything stays put except the two trees. A circle is a move you press in the ring, a square one works by itself. */
+Object.assign(PIC_G,{
+ s_high:["","................kkk","............GkkkSStk","............kSSSssst","...........kwWsssttk","..........kwwwWttkk",".........kwwwwWkkGG","........kSWwwwWk..G","........kSsWWWk....G","......kkSssstk.....G",".....kBSssstk","....kBSsssstk.....g","...kBbtssstk","..kBbbbtttnk......g",".kBbbbbbbnk.......g","kBbbbbbbnk........g","kBbbbbbnk.........g","kBbbbbnk..........g","knbbbbnk",".knnnnk"],
+ s_low:["","",".kkkk","kBBBnk","Bbbbbnk","Bbbbbnk","Bbbbbbnk","nbbbbbnk","knbbbbbnk.......g",".knbSSStnk...g...g","..kBSssstkk...g...g","..knSsssswWk","...kttsswwwWkkkkkkk","....kkttwwwwWSSSSStk","......kkWwwwWssssstk","........kWWWWssttttk",".........kkttttkkkk","...........kkkk",".....GG.......GGG",".......GGGGGGG"],
+ s_spin:[".......GGGG",".....GGGG.Gkk","....G...G.kStk","...G.....GkSstk","..G.......ktsstk",".G.........kSstk",".G.........ktwWtk",".G........kwwwWtk","G.......kkSwwwwWk","G......kSSswwwWk","G......kSssWWWk","G.....kBSssstk",".G....kBttttnk",".G....kBbbbbnk....g",".G....kBbbbbnk....g","..G...knbbbbnk...g","...G...kBbbnk...g","....G..knnnnk..g",".....GGGkkkk.gg","........G"],
+ s_teep:["","",".................G","",".............kkk...G","............kSStk.G",".kkkkkkkkkkkkSstk","kBBBBBSSSSwwWSstk.w","BbbbbSssswwwwWstk","BbbbbSssswwwwWstk.GG","BbbbbtsssWwwwWstk","nbbbbbttttWWWSstk.w","knnnnnkkkkkkkSstk",".kkkkk......ktttk.G",".............kkk...G","",".................G","","",""],
+ s_fly:["",".................G","...........kkk..GGG",".........kkSStk..G",".......kkSSssstk","......kBSssssstkG",".....kBSsssSSttk..G","....kBbSsssSstk","....kBbSsssSstk","...kBbbttttSstk","..kBbbbbbbnwwwWk",".kBbbbbbbnkwwwWk","kBbbbbbbnkkwwwWk","Bbbbbbbnk.kWWWk","Bbbbbbbnk.ktstk","Bbbbbbnk...ktk","nbbbbnk.....k","knnnnk..g...g",".kkkg...g...g",".g..g...g...g"],
+ s_neck:["........kkkk",".......kSSStk","......kSsssstk",".....kSsssssstk","...G.kSsssssstk.G","..G..kSsksskstk..G","...G.ktsssssstk.G","......ktsStstk","......kRdssRdk",".....kRrrdRrrdk","....kRrrrdRrrrdk","...kRrrrrddrrrrdk",".kkRrrrrdssdrrrrdkk","kRRrrrrdkttkdrrrrRdk","Rrrrrrdk.kk.kdrrrrrd","Rrrrrdk......kdrrrrd","Rrrrdk........kdrrrd","Rrrdk..........kdrrd","dddk............kddd","kkk..............kkk"],
+ s_combo:[".............kkkk","............kRRRdk","...........kRrwrrdk","..........kkRwrrrrdk","........kkkkRrrrrrdk",".......kkkRddrrrrdk",".....kkkRRrrRddddk","....kkkkRwrrrdkkk","...kkwwwRrrrrdkk...G","..kkwwwwRrrrrdkk..G","..kkWWWWddrrddkk.G","kkkkRrrrdkddkkk","kkkRrwrrrdkkkk","kkwRrrrrrdkkkG","wwwdrrrrrdkkG","wwwwdddddkkG","wwWWkkkkkkk","WWkkkkkkkk","kkkkkkkkk","kkkk"],
+ s_upper:[".........gg","......g.kkkk.g",".......kRRRdk....G","......kRrrrrdk",".....kRrwrrrrdk...G","...GkRrwrrrrrrdk..G","..G.kRrwrrrrrRRdk.G",".GG.kRrrrrrrrRrdk","..G.kRrrrrrrrRrdk","....kdrrrrrrrRrdk",".....kRrrrrrrddk",".....kddrrrrddk...G","...G..kwddddkk....G","...G..kwwwwWk","......kwwwwWk","......kwwwwWk","......kwwwwWk","......kwwwwWk","......kwwwwWk","......kWWWWWk"],
+ s_hook:["........GG...g","..........GG..gg","............G..g",".............G..g","......kkkkk...GG.g",".....kRRRRdk...G..g","....kRrrrrrdk...G.g","...kRrrwrrrrdk..G.g","...kRrwrrrrrdk...G.g","...kRrwrrrrrrdk..G","...kRrrrrrrRddk..G","...kdrrrrrRrrdk..G","...kwdrrrrRrdk...G","..kwwwdddddddk...G",".kwwwwwWkkkkk",".kwwwwWk","kwwwwWk","kwwwwWk","kWwwWk",".kWWk"],
+ s_espin:["","","......kkkkkkk","...kkkwwWRSSSk...w","..kRRwwwwWsssSk.w",".kRrWwwwwWssstk",".kRrrwwwwWssstk..ww",".kdrrWWWWtssstk","..kddkkkkkSsstk","...kk....kSsstk",".........kSsstk",".........kSssstkG.G",".G.......ktssstk.G.G",".G........ktstk...G","..G........ktk...GG","..G.........k....G","...G............G","....GG........GG","......GG....GG","........GGGG"],
+ s_counter:["","","....kkkkk","...kBBBBnk..GGGG","..kBbwbbbnk.....G",".kBbwbbbbbnk...GGG",".kBbbbbbbbnk....G",".kBbbbbbbbnk",".knbbbbbbbnkkkkk","..knbbbbbnkRRRRdk","...knnnnnkRrwrrrdk","....kkkkkRrwrrrrrdk","........kRrrrrrrrdk","...G....kRrrrrrrrdk","..GGG...kdrrrrrrrdk","...G.....kdrrrrrdk","....GGGG..kdddddk","...........kkkkk","",""],
+ s_wall:["","","..kkkkkkkkkkkkkkkk",".kMMMMhhRRRRdhRRRdk",".kMmmmhhRrrrdhRrrdk",".khhhhhhdddddhddddk",".khhhhhhhhhhhhhhhhk",".kRdhRRRRdhMMMMhhdk",".kRdhRrrrdhMmmmhhdk",".kddhdddddhhhhhhhdk",".khhhhhhhhhhhhhhhhk",".kRRRRdhMMMMhhRRRdk",".kRrrrdhMmmmhhRrrdk",".kdddddhhhhhhhddddk",".khhhhhhhhhhhhhhhhk",".kMhhRRRRdhRRRRdhhk",".kMhhRrrrdhRrrrdhhk",".khhhdddddhdddddhhk","..kkkkkkkkkkkkkkkk",""],
+ s_mind:["","........kkkk",".......kPPPqk","......kPpwppqk..G","......kPwpppqk.G.G","......kPppppqk..G","......kPppppqk","......kqqppqqk","...G..kPPPPPqk","..G.G.kqqqqqqk","...G...kPppqk","......kPppppqk","......kPppppqk","......kqqqqqqk","....kkqqqqqqqqkk","...kPPPPPPPPPPPqk","...kPppppppppppqk","...kqqqqqqqqqqqqk","....kkkkkkkkkkkk",""],
+ s_dodge:["","","","","......kkkk",".....kEEEfk",".....kEwefk","GGG..kEeefk",".....kEeefk",".....kEeeefkkk","....kEeeeeewwfkk","GGGGkEeeeeeeewwfk","....kEeeeeeeeeeefk","....kEeeeeeeeeeeefk","....kfffffffffffffk",".GG.kwwwwwwwwwwwwwWk","....kWWWWWWWWWWWWWWk",".....kkkkkkkkkkkkkk","",""],
+ s_smile:["",".........kk","......kkkGokkk",".....kGGGggGGok","....kGggggggggok","...kGggggggggggok","..kGgggkggggkgggok","..kGggkgkggkgkggok","..kGggkgkggkgkggok",".kGggggggggggggggok",".kogrggggggggggrgok","..kGgkggggggggkgok","..kGggkwwwwwwkggok","..kogggkwwwwkgggok","...kogggkkkkgggok","....koggggggggok",".....koooggoook","......kkkookkk",".........kk",""],
+ s_breath:["","............kkk","...........kwwbk","..........kwkkwbk","...........k.kwbk","..kkkkkkkkkkkwbk",".kBBBBBBBwwwwkkkkk","..kbbbbbbbbbbkkwwbk","...kkkkkkkkkk..kkwbk","................kwbk",".kkkkkkkkkkkkkkkwbk","kBBBBBBBBBBBwwwwkk",".kbbbbbbbbbbbbbbk","..kkkkkkkkkkkkkk","","....kkkkkkk","...kBBBwwwwkkk","....kbbbbbbkwbk",".....kkkkkkkkwk","..........kbwk"],
+ s_link:["","............kkkkk","...........kwwwwpk","..........kwWpppWpk",".........kwWpkkkwpk","........kwWpk..kwpk","......kkwWpk...kwpk",".....kkkwpk...kwWpk","....kkGGwpkk.kwWpk","...kkGgopWpkkwWpk","..kkGgokggWwwWpk",".kkGgokkkgppppk","kkGgokk.kkGokk","kkGokk.kkGgokk","kkGokkkkGgokk","kkGokkkGgokk","kkogGGGgokk",".kkoooookk","..kkkkkkk","...kkkkk"],
+ s_book:["","...kkkkkkkkkkkkk.gg","..kBBBBBBBBBBBBnkgg","..kBGbbbbbbbbbbngg","..kBbbbbbbbbbbbgg","..kBGbwwwwwwwWbnk","..kBbbwkkkkkwWbnk","..kBGbwkkkwwwWbnk","..kBbbWWWWWWWWbnk","..kBGbbbbbbbbbbnk","..kBbbbbbbbbbbbnk","..kBGbbbbbbbbbbnk","..kBbbbbbbbbbbbnk","..kBGbbbbbbbbbbnk","..kBbbbbbbbbbbbwk","..kBGbbbbbbbbbbwk","..kBbbbbbbbbbbbwk","..knnnnwwwwwwwwnk","...kkkkkkkkkkkkk",""],
+ s_eye:["..........G","..........G","...G............G","....G..........G","......kkkkkkkk","....kkwwwwwwwWkk","...kwwwwwGowwwwWk","..kwwwwGGggGowwwWk",".kwwwwwGwwkgowwwwWk","kwwwwwGgkkkkgowwwwWk","kWwwwwogkkkkgowwwwWk",".kWwwwwGgkkgowwwwWk","..kWwwwooggoowwwWk","...kWWwwwoowwwWWk","....kkWWWWWWWWkk","......kkkkkkkk","","","..........G","..........G"],
+ s_bolt:["............kk","...........kGok","..........kGok",".........kGwok","........kGgok","..r....kGgwok",".r.r...kGggok","..r...kGggokkkkk",".....kGgwggGGGGok","....kGggggggggok","...koooooggggok","....kkkkkGggok","........kGgok",".......kGgok.....r",".......kGgok....r.r",".......kGok......r",".......kok","......kok",".......k",""],
+ s_iron:["....kwpk","...kwWWpk","..kwWWWWpk","..kwWWWWpk....G","..kwWWWWpk...GGG","..kGGGGGok....G","..kooooook","..kwWWWWpk","..kwWWWWpk........G","..kwWWWWpk.......GGG","..kGGGGGok........G","..kooooook","..kpWWWWpkkkkkk","...kwwwwwwwwwwpk","...kwWWWWWWWWWWpk","...kwWWWWWWWWWWWpk","...kppppppppppppk","....kkkkkkkkkkkk","",""],
+ s_school:["..........G",".........kk","........kRdk",".......kRrrdk","......kRrrrrdk",".....kRrrGorrdk","....kRrrGwgorrdk","...kRrrGggrgorrdk","G.kRrrrGgrrgorrrdk.G",".GRrrroooooooorrrdG","kddddddddddddddddddk",".kGGGGGGGGGGGGGGGok",".kooooooooooooooook","..kwwWkkRRRdkkwwWk","..kwwWkkRrrdkkwwWk","..kwwWkkRrrdkkwwWk","..kwwWkkRrrdkkwwWk",".kkWWWkkddddkkWWWkk","khhhhhhhhhhhhhhhhhhk",".kkkkkkkkkkkkkkkkkk"],
+ s_fin:["",".........kk",".k......kRdk......k","kdkk....kRdk....kkdk",".kddkk.kRrrdk.kkRdk","..kRRdkkRrrdkkRRdk","..kdrrRRrGorRRrrdk","...kRrrrGggorrrdk","...kRoGGggwgGGodk","...kRroggwwggordk",".kkRrrrGgwwworrrdkk","kddrrrrGggwgorrrrddk",".kkdddrGgoogordddkk","...kkkRoorroodkkk",".....korrrrrrok",".....kRrrddrrdk","....kRrddkkddrdk","....kRdkk..kkddk","....kdk......kdk",".....k........k"],
+ s_undo:["",".......kk","....kkkGok","..kkGGGgokkkkk",".koGggggooGGGok","..koggggokogggok","...kogggokkooggok","....koogok.kkoggok",".....kkook...kGgok","...kk..kok...kogok","..kGok..k.....kGok","..kGok........kGok","..kGgok......kGgok","..kGgok......kGgok","..koggokk..kkGggok","...koggGokkGGggok","....kogggGGgggok",".....kooooooook","......kkkkkkkk",""],
+ s_build:["........kkkk",".......kkGokk","....kkkkkGokkkkk","...kkkkkGggokkkkk","..kkoGGGgwggGGGokk","...kkoogwggggookk","....kkkGggggokkk",".....kkGggggokk",".....kkGgoogokk","....kkGookkoookk","..kkkkokkkkkkokkkk",".kStkkkkk..kkkkkStk",".kSstkkkkkkkkkkSstk",".ktstSSSSSSSSSSSstk","..ktstssssssssSstk",".kSsttssssssssttstk",".ktssssssssssssstk","..kttttwwwwwWttttk","...kkkkwwwwwWkkkk","......kWWWWWWk"]});
+/* what each move looks like */
+const SM_OF={
+ s_spin:"ts_fast ts_croc ts_thunder kati_0a1 kati_0a3 kati_0b3 cy_bloom cy_gale mali_1a5 mali_1b3 lb_tiger lb_circle rin_2b3 rin_2b5 kr_tiger ploy_1a3",
+ s_low:"ts_low kati_0a5 kati_0b1 mali_1a1",
+ cond:"k_shin k_grind p_iron f_flex sh_ko3 sh_ir3",
+ punch:"ts_jab ts_trunk kati_1b1 kati_1b5 lb_proof rin_0a5 kr_genius ploy_0b5 f_heaven f_show fah_1a3 fah_1a5 fah_1b3 fah_1b5 sh_ko1 sh_ko4 sh3a1 sh3a5 sh3b1",
+ s_espin:"ts_elbow ts_bolt kati_1a1 kati_1a3 cy_flash cy_soar mali_0a3 f_storm f_sky fah_0b1",
+ s_book:"k_blood m_heart p_note f_party sh_tc3",
+ s_combo:"ts_ring kati_1b3 rin_0a3 fah_rush f_blitz f_tornado f_hurricane fah_1a1 sh3a3 sh3b5",
+ s_dodge:"ts_step kati_2b2 kati_2b5 mali_1b1 mali_1b5 lb_shadow rin_0a1 rin_0b1 rin_0b2 rin_0b5 rin_1b1 rin_2a2 rin_2b1 p_sister ploy_0b3 ploy_2a1 ploy_2a2 fah_2a3",
+ heart:"heart kati_2a1 kati_2a2 kati_2a3 kati_2a5 m_smile mali_2b2 lb_calm p_cold ploy_2b3 fah_0b2 fah_2a2 fah_2b2 fah_2b3 sh3b2 sh5b2 sh5b3",
+ s_wall:"ts_iron ts_heart ts_fort cy_root cy_meru mali_2a5 ploy_2a5 sh_ir4 sh5b5",
+ s_high:"ts_wind kati_0b5 mali_1a3 kr_knee kr_neck ploy_1a1 ploy_1a5",
+ s_bolt:"kati_0a2 kati_1a2 mali_0a2 ploy_0a2 ploy_1a2 fah_0a2 fah_1b2 sh3a2",
+ s_link:"kati_0a4 kati_0b4 kati_1a4 kati_1b4 kati_2a4 kati_2b4 mali_0a4 mali_0b4 mali_1a4 mali_1b4 mali_2a4 mali_2b4 rin_0a4 rin_0b4 rin_1a4 rin_1b4 rin_2a4 rin_2b4 ploy_0a4 ploy_0b4 ploy_1a4 ploy_1b4 ploy_2a4 ploy_2b4 fah_0a4 fah_0b4 fah_1a4 fah_1b4 fah_2a4 fah_2b4 sh3a4 sh3b4 sh4a4 sh4b4 sh5a4 sh5b4",
+ s_eye:"kati_0b2 kati_1b2 rin_1b2 ploy_2b2 sh4a2",
+ elbow:"kati_1a5 cy_kick cy_spin cy_erawan mali_0a1 mali_0a5 tiger f_cut f_thunder fah_0a1 fah_0a3 fah_0a5 fah_0b3 fah_0b5",
+ s_counter:"kati_2b1 kati_2b3 mali_2a3 lb_feint rin_0a2 rin_1a5 p_wall p_crown ploy_2a3 f_taunt",
+ kick:"cy_tee",
+ s_breath:"cy_poise cy_breath mali_1a2 mali_1b2 mali_2a2 r_pace rin_2b2 reckless fah_1a2 sh_ir2 sh5a1 sh5a2 sh5a3 sh5a5",
+ s_fly:"cy_hanuman cy_knee mali_0b3",
+ defense:"cy_guard cy_gate mali_2a1 captain sh_ir1 sh5b1",
+ s_neck:"mali_0b1 mali_0b5 kr_clinch ploy_1b1 ploy_1b3 ploy_1b5",
+ s_iron:"mali_0b2 ploy_1b2",
+ s_smile:"mali_2b1 mali_2b3 mali_2b5 grin f_smile fah_2a1 fah_2a5 fah_2b1",
+ s_mind:"lb_read lb_plan r_note lb_giant lb_three lb_book rin_1a1 rin_1a2 rin_1a3 rin_1b3 rin_1b5 p_read ploy_0b2 ploy_2b1 ploy_2b5 sh4b1 sh4b2 sh4b3 sh4b5",
+ s_upper:"lb_jab lb_kris kr_thunder",
+ s_teep:"lb_teep lb_range lb_fold rin_2a1 rin_2a3 rin_2a5 kr_sweep",
+ knee:"rin_0b3 sh_ko2 sh3b3",
+ s_hook:"kr_swing kr_hook kr_buffalo ploy_0a1 ploy_0a3 ploy_0a5 fah_1b1",
+ target:"ploy_0b1 sh_tc2",
+ star:"f_star fah_2b5 sh_tc1 sh_tc4 sh4a1 sh4a3 sh4a5"};
+const SM_ID={};for(const k in SM_OF)for(const id of SM_OF[k].split(" "))SM_ID[id]=k;
+const skMotif=s=>{if(SM_ID[s.id])return SM_ID[s.id];if(s.passive)return s.feed!=null?"s_link":"s_bolt";const k=skillKind(s);return k.k==="def"?"defense":k.k==="rec"?"heart":({punch:"punch",kick:"s_high",knee:"knee",elbow:"elbow"})[k.w]||"punch";};
+/* how each picture moves (css: .mv-*) */
+const SM_MV={kick:"kick",s_high:"kick",s_low:"low",s_spin:"spin",s_teep:"push",knee:"up",s_fly:"up",s_neck:"grab",punch:"push",s_combo:"push",s_upper:"up",s_hook:"kick",elbow:"cut",s_espin:"cut",defense:"block",s_wall:"block",s_iron:"block",s_counter:"grab",s_mind:"hop",s_dodge:"hop",cond:"hop",heart:"beat",s_smile:"beat",s_breath:"wind",s_link:"grab",s_book:"cut",s_eye:"blink",s_bolt:"beat",target:"beat",star:"beat"};
+const skPic=(s,go)=>{const m=skMotif(s);return `<span class="q-ic mv-${SM_MV[m]||"beat"}${go?" "+go:""}">${PIC(m)}</span>`;};
+/* the three tabs of each family */
+const SK_LI={kati:["s_high","punch","defense"],mali:["elbow","s_spin","defense"],rin:["s_counter","s_mind","s_teep"],ploy:["s_hook","s_high","s_wall"],fah:["elbow","s_combo","s_smile"]},SK_LB=["target","star","w_heavy"];
+const skPips=r=>`<span class="q-pp" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=r?"on":""}"></i>`).join("")}</span>`;
+
+/* which tab is open on each side; the first time, one where something can be raised, else the one she has built most */
+function skOpen(f,mine){const M=UI.skTwo&&UI.skTwo.id===f.id?UI.skTwo:(UI.skTwo={id:f.id}),q=UI.skLine;if(q&&q.id===f.id){M[q.li<3?"a":"b"]=q.li;UI.skLine=null;}
+  const L=skillList(f.id),R=(k,A)=>{if(M[k]!=null)return;const c=mine&&A.find(li=>L.some(s=>s.line===li&&skState(f,s,mine).st==="can"));if(c!=null&&c!==false){M[k]=c;return;}
+    const p=A.map(li=>skLineN(f,L,li));M[k]=A[p.indexOf(Math.max(...p))];};
+  R("a",[0,1,2]);R("b",[3,4,5]);return M;}
+const skLineN=(f,L,li)=>L.reduce((n,s)=>s.line===li?n+((f.skills&&f.skills[s.id])||0):n,0);
+/* point at a move: its tab opens too. Tap it again and the bar goes away */
+function skAim(id,v,keep){const s=skillDef(id,v);if(!s)return;if(!keep&&UI.skSel===id+":"+v){UI.skSel=null;return;}UI.skSel=id+":"+v;UI.skAimT=performance.now();if(!UI.skTwo||UI.skTwo.id!==id)UI.skTwo={id};UI.skTwo[s.line<3?"a":"b"]=s.line;}
+const skPicked=(f,M)=>{const k=UI.skSel&&UI.skSel.startsWith(f.id+":")?UI.skSel.slice(f.id.length+1):null;return k&&skillList(f.id).find(s=>s.id===k&&(s.line===M.a||s.line===M.b))||null;};
+
+/* the last part of a move's text holds its numbers, all of them per step: "+3%" at step 2 reads "+6%" */
+function skNums(s,r,next){const T=s.desc.split(" \u00b7 ").pop(),RX=/([+\u2212-]?)(\d+(?:\.\d+)?)(%?)/g,out=[];let m,at=0;const v=(m,k)=>m[1]+String(+(m[2]*k).toFixed(2))+m[3];
+  while(m=RX.exec(T)){if(!m[1]&&!m[3])continue;const lab=T.slice(at,m.index).replace(/^[\s,、，]+/,"");at=m.index+m[0].length;out.push([lab,r?v(m,r):"",next?v(m,r+1):""]);}
+  const rest=T.slice(at).trim();if(!out.length)return [[T,"",""]];if(rest)out[out.length-1][3]=rest;return out;}
+const skNumsHTML=(s,r,next)=>skNums(s,r,next).map(([l,a,b,x])=>`<span>${l?`${l.trim()} `:""}<i>${a?`<b>${a}</b>`:""}${a&&b?" ▸ ":""}${b?`<b class="nx">${b}</b>`:""}</i>${x?" "+x:""}</span>`).join("");
+/* the line that says what the body does (not every move has one) */
+function skTale(s){if(s.passive)return "";const P=s.desc.split(" \u00b7 "),t=P[P.length-2];if(!t||/^Lv\.?\s?\d/.test(t)||(s.shared&&s.br==null)||(s.br==null&&s.row===5&&P.length<4))return "";return t;}
+const skRoot=(f,s)=>s.br==null?null:((SK_ROOTS[s.line<3?f.id:"build"]||SK_ROOTS[REQ_ALIAS[f.id]]||[])[s.line%3]||[])[s.br];
+
+const skSchool=L=>SCHOOLS[(L.find(s=>s.school&&s.school!=="build")||{}).school]||{name:"",color:"#e23b4e"};
+/* ---------- one family: sign, three tabs ---------- */
+function skHeadHTML(f,mine,L,k,li){const b=k==="b",A=b?[3,4,5]:[0,1,2],N=(SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["สาย 1","สาย 2","สาย 3"]).concat(SK_SHARED),sc=skSchool(L),ic=b?SK_LB:SK_LI[f.id]||SK_LI[REQ_ALIAS[f.id]]||SK_LI.kati;
+  return `<div class="q-hd ${k}" style="--qc:${b?"#f1e2bf":sc.color}"><div class="q-sign">${PIC(b?"s_build":"s_school")}<span><b>${b?"สายปั้น":"สายสำนัก"}</b><small>${b?"ทุกคนฝึกได้":`วิชา${sc.name}`}</small></span></div>
+   <div class="q-tabs" role="group" aria-label="${b?"สายปั้น":"สายสำนัก"}">${A.map((i,j)=>{const T=L.filter(s=>s.line===i),n=skLineN(f,L,i),can=mine&&T.some(s=>skState(f,s,mine).st==="can");
+     return `<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${N[i]}"><i class="q-ic">${PIC(ic[j])}</i><b>${skShort(N[i])}</b><u style="--v:${Math.round(n/(T.length*3)*100)}%"></u>${can?'<em class="q-dot"></em>':""}</button>`;}).join("")}</div></div>`;}
+
+/* ---------- one tree ---------- */
+const QX=[50,25.5,74.5],QRH=96,QTL=28;
+/* c l r l r c, then the two roots side by side all the way down */
+function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line===li),eq=equipped(f),T=L.filter(s=>s.br==null).sort((a,b)=>a.row-b.row),six=T.length>4,rr=six?4:3,lang=window.LANG||"th",rh=QRH+(lang==="en"?12:0),pos={};
+  T.forEach((s,i)=>pos[s.id]=six?[[0,0],[1,1],[2,1],[1,2],[2,2],[0,3]][i]:[[0,0],[1,1],[2,1],[1,2]][i]);let end=rr;
+  for(const s of L)if(s.br!=null){pos[s.id]=[s.br?2:1,rr+s.nd-1];end=Math.max(end,rr+s.nd);}
+  const Y=r=>14+r*rh+(r>=rr?QTL:0),rk=s=>(f.skills&&f.skills[s.id])||0,by=Object.fromEntries(L.map(s=>[s.id,s]));
+  const V=(x,y0,y1,c,e)=>`<i class="q-w ${c}" ${e} style="left:${QX[x]}%;top:${Math.min(y0,y1)}px;height:${Math.abs(y1-y0)}px"></i>`,H=(a,b,y,c,e)=>{const p=Math.min(QX[a],QX[b]),q=Math.max(QX[a],QX[b]);return `<i class="q-w h ${c}" ${e} style="left:${p}%;top:${y}px;width:${+(q-p).toFixed(2)}%"></i>`;};
+  let w="";for(const s of L){const p=by[s.pre];if(!p)continue;const [x1,r1]=pos[p.id],[x2,r2]=pos[s.id],y1=Y(r1)+25,y2=Y(r2)+25,c=rk(p)?"on":"",e=`data-e="${s.id}"`,ym=Y(r2)-10-(r2===rr?QTL:0);
+    w+=x1===x2?V(x1,y1,y2,c,e):r1===r2?H(x1,x2,y1-2,c,e):V(x1,y1,ym,c,e)+H(x1,x2,ym-2,c,e)+V(x2,ym,y2,c,e);}
+  const tx=(li%3*2+1)/6*100;w=`<i class="q-w on" style="left:${tx.toFixed(2)}%;top:-2px;height:7px"></i>${li%3===1?"":`<i class="q-w h on" style="left:${Math.min(tx,50).toFixed(2)}%;top:3px;width:${Math.abs(tx-50).toFixed(2)}%"></i>`}<i class="q-w on" style="left:50%;top:3px;height:30px"></i>`+w;
+  let n=0;const nd=L.map(s=>{const t=skState(f,s,mine),[x,r]=pos[s.id],lv=t.st==="lock"&&t.B&&t.B.find(b=>b.t==="lv"),has=t.r>0,can=t.st==="can",on=eq.includes(s.id)&&mine,pk=s===sel;
+    return `<button class="q-nd ${has?"has":can?"can":"lock"}${s.passive?" pas":""}${s.nd===5?" leg":""}${on?" eq":""}${pk?" pk":""}" style="left:${QX[x]}%;top:${Y(r)}px" data-act="sksel" data-id="${f.id}" data-v="${s.id}" aria-pressed="${pk}" aria-label="${s.name} ขั้น ${t.r}/3">
+      <span class="q-o"><span class="q-cr"><span>${skPic(s,pk?"go":can?"wk":"")}</span></span>${can?'<em class="q-up">+</em>':lv&&!has?`<em class="q-lv">Lv.${lv.v}</em>`:""}${on?`<em class="q-eq">${CHECK_PX}</em>`:""}${skPips(t.r)}</span><b class="q-nn">${s.name}</b></button>`;}).join("");
+  const R=skRoot(f,{line:li,br:0}),R1=skRoot(f,{line:li,br:1}),lab=R&&R1&&L.some(s=>s.br!=null)?`<span class="q-rt a" style="top:${Y(rr)-QTL}px">${R.n}</span><span class="q-rt b" style="top:${Y(rr)-QTL}px">${R1.n}</span>`:"";
+  return `<div class="q-col ${k}" style="--qx:${qc}"><div class="q-tr" style="height:${Y(end)-6}px">${w}${lab}${nd}</div></div>`;}
+
+/* ---------- the move you tapped: takes the place of the two rows above, so the tree never shrinks or jumps ---------- */
+function skBarHTML(f,mine,s){const t=skState(f,s,mine),on=equipped(f).includes(s.id),R=skRoot(f,s),c=SK_COST[skillKind(s).k]||SK_COST.atk,cost=c[Math.max(0,t.r-1)],N=skNums(s,t.r,mine&&t.r<3).length,tale=N<3?skTale(s):"";
+  const why=t.st==="lock"&&t.B?t.B.map(b=>b.t==="pre"?`ต้องมี "${skillDef(f.id,b.id).name}" ก่อน`:b.t==="lv"?`ต้อง Lv.${b.v}`:b.t==="stat"?`${SK_AN[b.k]} ${fmtA(b.have)}/${fmtA(b.v)}`:"").filter(Boolean).join(" · "):t.st==="nosp"?"แต้มหมด · ได้เพิ่มตอนเลเวลอัป":"";
+  const eqb=mine&&t.r&&!s.passive;
+  return `<div class="q-det${s.passive?" pas":""}"><span class="q-big">${skPic(s,"go")}</span><div class="q-tx"><div class="q-nm"><b>${s.name}</b>${skPips(t.r)}</div>
+    <small class="q-kd">${s.passive?"ติดตัว ทำงานเอง":cost?`กดใช้ตอนชก · ใช้แรง ${cost}`:"กดใช้ตอนชก · ไม่ใช้แรง"}${R?` · ${s.nd===5?"ขั้นตำนาน":R.n}`:""}</small><div class="q-fx">${skNumsHTML(s,t.r,mine&&t.r<3)}</div>${why?`<small class="q-why">${why}</small>`:tale?`<small class="q-tale">${tale}</small>`:""}</div>
+   <div class="q-bt"><button class="q-cl" data-act="skoff" aria-label="ปิดรายละเอียด">✕</button>${!mine?"":t.st==="can"?`<button class="btn gold q-go" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="อัป ${s.name} เป็นขั้น ${t.r+1}">+ อัป<i>${PIC("star")}${f.sp}</i></button>`:t.st==="max"?'<span class="q-full">เต็มขั้น</span>':""}${eqb?`<button class="btn sm q-eqb${on?" on":""}" data-act="equip" data-id="${f.id}" data-v="${s.id}">${on?"ถอด":"ใส่"}</button>`:""}</div></div>`;}
+
+/* ---------- what she carries into the ring, and the points (Man, 27 Dec: "I like this part, mix it in" · "and find a place for the finisher, the wai khru and the rest") ----------
+   three big slots with a picture and a name, one row for the three things that are not on a tree, then the points with one button */
+const skSheet=(k,f,t,h)=>`<div class="skpop-ov" data-act="skshbg"><div class="px skpop q-sheet sh-${k}" role="dialog" aria-modal="true" aria-label="${t}"><div class="skdet-h trqh"><div><b>${t}</b></div><button class="skx" data-act="skshx" aria-label="ปิดรายละเอียด">✕</button></div>${h}</div></div>`;
+function skPowerHTML(f,mine){const L=TRAITS[f.id];if(!L||!traitOf(f))return "";const cur=traitOf(f),me=f.camp==="player",lv=traitLv(f),up=mine&&me&&lv<TR_MAX,b=traitBlock(f),T=L.find(t=>t.id===cur);
+  const extra=t=>t.id==="grit"&&f.grit?` <b class="goldt">สะสมแล้ว +${Math.round(f.grit*100)}%</b>`:"";
+  return `<div class="q-cap n${L.length}" role="group" aria-label="เลือกพลังแฝง">${(mine?L:[T]).map(t=>{const on=cur===t.id,h=`${TRAIT_PX[t.id]||""}<b>${t.name}</b>`;return mine?`<button data-act="trait" data-id="${f.id}" data-v="${t.id}" aria-pressed="${on}">${h}</button>`:`<span aria-pressed="true">${h}</span>`;}).join("")}</div>
+   ${me?`<div class="q-lvr"><b>Lv.${lv}</b><span class="q-tp" role="img" aria-label="Lv.${lv}/${TR_MAX}">${Array.from({length:TR_MAX},(_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span></div>`:""}
+   <p class="skc-d">${T.desc}${extra(T)}</p>${me?`<p class="meta">${trStrength(lv,Math.round(traitK(f)*100))}</p>`:""}
+   ${up?`<button class="btn gold" data-act="trup" data-id="${f.id}" ${b?"disabled":""}>+ อัปพลังแฝง · ${TR_COST} แต้ม</button>`:""}`;}
+/* fighters without a tree keep it as a box on the page */
+const traitHTML=(f,mine)=>{const h=skPowerHTML(f,mine);return h?`<div class="q-flat"><b>พลังแฝง</b>${h}</div>`:"";};
+const skPerk=f=>typeof REGION!=="undefined"&&REGION.perkCard?REGION.perkCard(f):"";
+function skTopHTML(f,mine,sel){const eq=equipped(f),rdy=mine&&skReady(f),nw=Object.keys(G.ramNew||{}).length,sg=SIGNATURE[f.id],own=sg&&hasSignature(f),T=(TRAITS[f.id]||[]).find(t=>t.id===traitOf(f)),me=f.camp==="player",pk=skPerk(f);
+  const x=(k,ic,l,v,c,d)=>`<button class="q-x ${c||""}" data-act="sksh" data-v="${k}" data-id="${f.id}">${ic}<span><small>${l}</small><b>${v}</b></span>${d||""}</button>`;
+  const X=[T?x("pow",`<i class="q-ic">${TRAIT_PX[T.id]||PIC("s_bolt")}</i>`,`พลังแฝง${me?` Lv.${traitLv(f)}`:""}`,T.name,"",mine&&me&&!traitBlock(f)?'<em class="q-up">+</em>':""):"",
+    sg||pk?x("sig",`<i class="q-ic">${PIC("s_fin")}</i>`,"ท่าไม้ตาย",sg?own?sg.name:`♥ ${Math.round(f.bond||0)}/60`:"ท่าประจำตัว",sg&&!own?"no":"gold"):"",
+    mine?x("ram",`<i class="q-ic">${PIC("g_mongkhon")}</i>`,"ไหว้ครู",`${ramEquip(f).length}/3 ท่า`,"",nw?'<i class="tdot2"></i>':""):""].filter(Boolean);
+  return `${mine?`<div class="q-cp"><b>พกขึ้นเวที</b><small>แตะช่องเพื่อดูหรือเปลี่ยน</small></div><div class="q-sl" role="group" aria-label="พกขึ้นเวที">${[0,1,2].map(i=>{const s=eq[i]&&skillDef(f.id,eq[i]);return s?`<button class="q-s" data-act="sksel" data-id="${f.id}" data-v="${s.id}">${skPic(s)}<b>${s.name}</b></button>`:`<button class="q-s no" data-act="skput" data-id="${f.id}"><i>+</i><span>ใส่ท่าที่ ${i+1}</span></button>`;}).join("")}</div>`:""}
+   ${sel?skBarHTML(f,mine,sel):`<div class="q-two2">${X.length?`<div class="q-xs n${X.length}">${X.join("")}</div>`:""}
+    ${mine?skPointsHTML(f,rdy):""}</div>`}`;}
+/* (Man: "let me set which kind of boxer the automatic button builds, then it follows that" · "and don't forget reset") f.skAim = the school line to build, kept on the fighter; unset = the style she has now */
+const skAimOf=f=>styleLines(f)?(f.skAim!=null?f.skAim:heroLine(f)):-1;
+function skPointsHTML(f,rdy){const li=skAimOf(f),x=li<0?null:styleLines(f)[li];
+  return `<div class="q-pt${rdy?" rdy":""}"><span class="q-star">${PIC("star")}<b class="num">${f.sp}</b><small>แต้ม</small></span>${x?`<button class="q-way st-${x.st}" data-act="sksh" data-v="way" data-id="${f.id}"><small>แนวมวย ▾</small><b>${FSTYLE[x.st]}</b></button>`:""}
+    ${rdy?`<button class="btn gold q-auto" data-act="skauto" data-id="${f.id}">อัปให้เลย</button>`:`<small class="q-none">${f.sp>0?"ฝึกค่าพลังเพิ่ม แล้วจะอัปท่าต่อได้":"ได้แต้มเพิ่มตอนเลเวลอัป"}</small>`}${skPointsSpent(f)?`<button class="q-rst" data-act="skresetask" data-id="${f.id}" aria-label="รีเซ็ตสกิล">${PIC("s_undo")}<small>รีเซ็ต</small></button>`:""}</div>`;}
+function skWayHTML(f){const L=styleLines(f),li=skAimOf(f),x=L[li],s=x.cur?null:flStySim(f,li),ic=SK_LI[f.id]||SK_LI[REQ_ALIAS[f.id]]||SK_LI.kati,rdy=skReady(f);
+  return `<div class="q-ways" role="radiogroup" aria-label="อยากให้เป็นมวยแบบไหน">${L.map(w=>`<button role="radio" aria-checked="${w.i===li}" data-act="skway" data-id="${f.id}" data-v="${w.i}"><i class="q-ic">${PIC(ic[w.i])}</i><span><b>${FSTYLE[w.st]}</b><small>ลงแต้มที่สาย${esc(w.name)}</small></span><em>${w.cur?"ตอนนี้":`อีก ${w.need} แต้ม`}</em></button>`).join("")}</div>
+   <div class="shw"><span>ชนะทาง</span><i>${(FSTYLE_BEATS[x.st]||[]).map(flBd).join("")}</i><span>แพ้ทาง</span><i>${Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(x.st)).map(flBd).join("")}</i></div>
+   <p class="meta">ปุ่ม "อัปให้เลย" จะลงแต้มตามแนวนี้ทุกครั้ง</p>
+   ${rdy?`<button class="btn gold" data-act="skauto" data-id="${f.id}">อัปแนวนี้เลย · มี ${f.sp} แต้ม</button>`:""}
+   ${s&&s.mode==="reset"?`<button class="btn" data-act="flsty" data-id="${f.id}" data-v="${li}">รีเซ็ตแล้วเปลี่ยนแนวทันที · ${s.cost?fmt(s.cost):"ครั้งแรกฟรี"}</button>`:""}`;}
+function skSheetHTML(f,mine){const k=UI.skSh;if(!k)return "";if(k==="pow")return skSheet(k,f,"พลังแฝง",skPowerHTML(f,mine));
+  if(k==="way"&&mine&&skAimOf(f)>=0)return skSheet(k,f,"อยากให้เป็นมวยแบบไหน",skWayHTML(f));
+  if(k==="ram"&&mine)return skSheet(k,f,"ท่ารำไหว้ครู",ramCardHTML(f));
+  if(k==="sig"){const s=SIGNATURE[f.id],on=s&&hasSignature(f);return skSheet(k,f,"ท่าไม้ตาย",`${s?`<div class="q-sg${on?" on":""}"><span class="q-big">${PIC("s_fin")}</span><div><b>${s.name}</b><p class="skc-d">${s.desc}</p></div></div>${on?'<p class="meta">ออกเองตอนชก ไม่ใช้ช่องท่า</p>':`<div class="q-lvr"><b>♥ ${Math.round(f.bond||0)}/60</b><span class="q-hb"><i style="width:${Math.min(100,(f.bond||0)/60*100)}%"></i></span></div><p class="meta">สนิทกันครบ 60 แล้วจะใช้ได้</p>`}`:""}${skPerk(f)}`);}
+  return "";}
+
+function skPageHTML(f,mine){const L=skillList(f.id),M=skOpen(f,mine),s=skPicked(f,M);
+  return `<div class="q-top">${skTopHTML(f,mine,s)}</div><div class="q-hds">${skHeadHTML(f,mine,L,"a",M.a)}${skHeadHTML(f,mine,L,"b",M.b)}</div>
+   <div class="q-scr" data-sk="sktree"><div class="q-two">${skTreeCol(f,M.a,mine,s,"a",skSchool(L).color)}${skTreeCol(f,M.b,mine,s,"b","#f1e2bf")}</div></div>
+   ${skSheetHTML(f,mine)}`;}
+Object.assign(ACT,{
+  skoff:()=>{UI.skSel=null;AU.sfx("ui");render();},
+  sksh:d=>{UI.skSh=d.v;AU.sfx("ui");render();},skshx:()=>{UI.skSh=null;render();},
+  skway:d=>{const f=G.F[d.id];if(!f)return;f.skAim=+d.v;AU.sfx("ui");save();render();},
+  skshbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.skSh=null;render();}},
+  /* an empty slot: put in the move you are looking at, else the first one she knows and does not carry */
+  skput:d=>{const f=G.F[d.id];if(!f)return;const eq=equipped(f),ok=s=>s&&!s.passive&&f.skills[s.id]>0&&!eq.includes(s.id),k=UI.skSel&&UI.skSel.startsWith(d.id+":")?skillDef(d.id,UI.skSel.slice(d.id.length+1)):null,s=ok(k)?k:skillList(d.id).find(ok);
+    if(!s){popToast("อัปท่าก่อน แล้วค่อยใส่ขึ้นชก");return;}skAim(d.id,s.id,1);ACT.equip({id:d.id,v:s.id});}
+});
+{const _f=ACT.fighter;ACT.fighter=function(d){if(!(UI.modal&&UI.modal.type==="fighter"&&UI.modal.id===d.id)){UI.skTwo=null;UI.skSel=null;}UI.skSh=null;return _f.apply(this,arguments);};
+ const _y=ACT.flsty;ACT.flsty=function(){UI.skSh=null;return _y.apply(this,arguments);};
+ const _p=ACT.ptab;ACT.ptab=function(){UI.skSh=null;return _p.apply(this,arguments);};}
+
+/* ================= raising a move (Man: "there should be an animation when a skill goes up, and cool sounds") =================
+   0 the point leaves the counter and the picture shakes while it charges · .23 s it hits: the picture bursts, the step pops in, and a strip shows her doing that very move with that weapon's sound ·
+   then light runs down the line to whatever it opened. The third step gets a gong and gold. About 1.2 s, nothing waits for it: tap again and the next one starts at once, a note higher.
+   Nothing here takes a tap, and "reduce motion" keeps only the sound. */
+const SKF={run:0,tm:[],n:0,at:0,snd:null};
+const skLater=(ms,fn)=>SKF.tm.push(setTimeout(()=>{try{fn();}catch(e){}},ms));
+function skStop(){SKF.run++;SKF.tm.forEach(clearTimeout);SKF.tm=[];document.querySelectorAll(".skfx,.skcut").forEach(e=>e.remove());document.querySelectorAll(".q-hide,.q-wait,.q-dim").forEach(e=>e.classList.remove("q-hide","q-wait","q-dim"));}
+const skCan=(f,M)=>new Set(skillList(f.id).filter(s=>skState(f,s,true).st==="can").map(s=>s.id));
+/* what she had just before, so the show can never say more than what happened */
+function skSnap(id){const f=G.F[id];return {sk:{...(f.skills||{})},can:skCan(f),lv:traitLv(f),k:traitK(f),sp:f.sp};}
+
+/* ---------- sounds: one press = one little piece, timed to the picture ---------- */
+const SK_HIT={
+  kick(D,T){SV.n(D,T-.13,"bandpass",480,.9,.36,.18,2700,.09);SV.n(D,T,"bandpass",1700,.8,.55,.07);SV.n(D,T,"lowpass",720,.7,.6,.11);SV.o(D,T,"sine",150,.62,.002,.22,46);SV.n(D,T+.004,"highpass",3900,.7,.24,.035);},
+  punch(D,T){SV.n(D,T-.07,"bandpass",900,.9,.24,.09,2500,.05);SV.o(D,T,"sine",190,.7,.001,.17,50);SV.n(D,T,"lowpass",1350,.8,.7,.07);SV.n(D,T+.003,"bandpass",2600,1.1,.2,.03);},
+  knee(D,T){SV.n(D,T-.09,"bandpass",380,.8,.28,.12,1300,.06);SV.o(D,T,"sine",112,.72,.002,.24,40);SV.n(D,T,"lowpass",520,.8,.7,.12);SV.o(D,T+.1,"sine",96,.36,.002,.18,40);SV.n(D,T+.1,"lowpass",420,.8,.35,.09);},
+  elbow(D,T){SV.n(D,T-.06,"highpass",2900,.9,.24,.08,8200,.04);SV.n(D,T,"highpass",6000,.8,.45,.06);SV.o(D,T,"sawtooth",1900,.07,.001,.13,480);SV.bell(D,T,96,.06);SV.o(D,T,"sine",170,.42,.001,.12,62);},
+  def(D,T){SV.bell(D,T,64,.2);SV.bell(D,T,71,.09);SV.n(D,T,"lowpass",620,.7,.5,.09);SV.o(D,T,"sine",116,.42,.002,.24,60);SV.wood(D,T,.2,1);SV.wood(D,T+.07,.1,1);},
+  rec(D,T){SV.n(D,T-.16,"bandpass",520,.7,.2,.6,2300,.22);[60,64,67,72].forEach((m,i)=>SV.ep(D,T+i*.045,m,.13,1.2));},
+  pas(D,T){SV.n(D,T,"highpass",5200,.8,.1,.04);SV.wood(D,T,.2,1);[84,88,91].forEach((m,i)=>SV.o(D,T+i*.045,"square",scHz(m),.045,.002,.07));},
+  auto(D,T){SK_HIT.punch(D,T);SK_HIT.elbow(D,T+.15);SK_HIT.kick(D,T+.31);},
+  pow(D,T){SV.o(D,T-.2,"sawtooth",62,.13,.16,.75,196);SV.n(D,T-.18,"bandpass",260,.8,.34,.8,2600,.3);SV.o(D,T,"sine",92,.6,.002,.4,38);SV.bell(D,T,57,.2);[0,.07,.14].forEach(d=>SV.tum(D,T+d,.26));}
+};
+FXN.skup=(D,t)=>{const S=SKF.snd||{},h=S.h||.23,T=t+h,n=Math.min(7,S.n||0),up=[0,2,4,7,9,12,14,16][n];
+  SV.o(D,t,"triangle",210+n*40,.12,.02,h,940+n*70);SV.n(D,t,"bandpass",760,1.3,.09,h,3900,.04);(SK_HIT[S.w]||SK_HIT.punch)(D,T);
+  if(S.r>=3){SV.bell(D,T,43,.42);SV.bell(D,T+.004,50,.2);SV.bell(D,T+.01,62,.07);SV.ching(D,T,.2);SV.ching(D,T+.5,.12);[0,.13,.25,.35,.44].forEach((d,i)=>SV.tum(D,T+d,.16+i*.05));[72,76,79,84,88].forEach((m,i)=>SV.mal(D,T+.16+i*.075,m,.2));SV.bell(D,T+.55,91,.06);SC.duck(.3,1.3);}
+  else{(S.r===2?[72,76,81]:[72,79]).forEach((m,i)=>SV.mal(D,T+.09+i*.07,m+up,.19));if(S.w==="pow")SV.bell(D,T+.2,88,.05);SC.duck(.5,.6);}
+  for(let i=0;i<(S.open||0);i++){SV.mal(D,T+(S.od||.3)+i*.1,84+i*4,.13);SV.bell(D,T+(S.od||.3)+i*.1,91+i*2,.035);}
+  for(let i=1;i<(S.many||0);i++)SV.mal(D,T+i*.07,[72,74,76,79,81,84,86,88,91,93][i%10],.13);};
+FXN.skeq=(D,t)=>{SV.n(D,t,"bandpass",900,1,.12,.1,2600,.05);SV.wood(D,t+.13,.3);SV.wood(D,t+.19,.26,1);SV.o(D,t+.13,"sine",150,.3,.002,.1,70);SV.bell(D,t+.19,79,.05);};
+
+/* ---------- the strip: she does the move ---------- */
+const SK_COL={kick:"#ff5a3c",punch:"#ff8a2a",knee:"#ff4d6d",elbow:"#ffd34a",def:"#5ab0ff",rec:"#4fe08a",pas:"#c08aff",auto:"#ffd34a",pow:"#ff9a3c"};
+const skKind=s=>{if(s.passive)return "pas";const k=skillKind(s);return k.k==="def"?"def":k.k==="rec"?"rec":SK_HIT[k.w]?k.w:"punch";};
+function skCut(f,o){const run=SKF.run,M=document.querySelector(".q-page"),sc=document.querySelector(".q-scr");if(!M||!sc)return;const B=M.getBoundingClientRect(),S=sc.getBoundingClientRect(),H=Math.min(132,Math.max(92,S.height*.42)),top=o.y!=null&&o.y>S.top+S.height*.5?S.top+4:S.bottom-H-8;
+  const el=document.createElement("div");el.className="skcut"+(o.max?" max":"");el.setAttribute("aria-hidden","true");el.style.cssText=`left:${B.left}px;top:${Math.round(top)}px;width:${B.width}px;height:${Math.round(H)}px;--cc:${o.col}`;
+  el.innerHTML=`<canvas></canvas><div class="skct"><small>${o.tag}</small><b>${o.name}</b>${o.fx?`<span class="skcf">${o.fx.map(([l,a,b])=>`<i>${l?l+" ":""}<u data-a="${a}" data-b="${b}">${a||"0"}</u></i>`).join("")}</span>`:""}</div>`;document.body.appendChild(el);
+  if(!o.quick)mcAnim(el,[{clipPath:"inset(48% 0 48% 0)"},{clipPath:"inset(0 0 0 0)"}],{duration:110,easing:"steps(5)"});
+  const cv=el.querySelector("canvas"),d=Math.min(3,window.devicePixelRatio||1),W=cv.width=Math.round(B.width*d),h0=cv.height=Math.round(H*d),x=cv.getContext("2d");if(!x)return;const g=Math.max(2,Math.round(2.6*d)),t0=performance.now(),hit=o.hit,L=o.len,sp=o.sheet,fh=h0*1.06,foot=h0*1.0,cx=W*.27,cy=foot-fh*.46,sh=sheetFor(f);
+  const seq=o.k==="auto"?[["punch",0,"punch"],["elbow",150,"punch"],["kick",310,"knee"]]:[[o.k,0,o.k==="def"?"guard":o.k==="rec"||o.k==="pas"||o.k==="pow"?"win":o.k==="kick"||o.k==="knee"?"knee":"punch"]];
+  const calm=["def","rec","pas","pow"].includes(o.k),draw=()=>{if(SKF.run!==run||!cv.isConnected)return;const e0=performance.now()-t0,q0=e0-hit,q=q0<0?q0:q0<70?q0*.25:q0-52,e=e0;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,h0);
+    /* the ground of the strip: speed lines for a strike, a slow rise for the rest; it jolts as the move lands */
+    x.fillStyle="#120b24";x.fillRect(0,0,W,h0);const jl=q0>=0&&q0<(o.max?300:170)?(1-q0/(o.max?300:170))*(o.max?3.2:2):0;if(jl)x.translate(Math.round((Math.random()-.5)*2*jl)*g,Math.round((Math.random()-.5)*2*jl)*g);
+    x.globalAlpha=q0<0?.2:.34;x.fillStyle=o.col;x.fillRect(-g*4,Math.round(h0*.1),W+g*8,Math.round(h0*.8));x.globalAlpha=1;if(o.max&&q0>0)sxRays(x,cx,cy,W,e,g,.3);
+    for(let i=0;i<22;i++){const len=W*(.08+((i*37)%30)/110),y=Math.round(h0*(.05+((i*53)%90)/100)/g)*g;if(!calm){const v=q0<0?.35:1.25,X=W-((e*(v+(i%4)*.35)*d+i*173)%(W+len*2))+len*.2;x.globalAlpha=i%3?.3:.6;x.fillStyle=i%3?o.col:"#fff";x.fillRect(X,y,len,g);}else{const Y=h0-((e*(.1+(i%4)*.05)*d+i*61)%(h0*1.3)),X=Math.round(W*((i*71)%100)/100/g)*g;x.globalAlpha=i%3?.34:.6;x.fillStyle=i%3?o.col:"#fff";x.fillRect(X,Y,g,g*(3+i%4));}}
+    x.globalAlpha=1;x.fillStyle="rgba(8,4,18,.45)";x.beginPath();x.ellipse(cx,foot-h0*.03,fh*.24,h0*.035,0,0,7);x.fill();
+    /* she gathers herself, then the move; the striking frame is the third of its row and is held */
+    let cur=seq[0];for(const s of seq)if(q>=s[1]-55)cur=s;const u=q-cur[1];let row=cur[2],col=0,dx=0,dy=0,sx=1,sy=1;
+    if(u<0){const w=Math.min(1,e/Math.max(60,hit*.7));row="guard";sx=1+.07*w;sy=1-.08*w;dx=(calm?0:-fh*.1*w)+(Math.floor(e/24)%2?1:-1)*g*.5;
+      for(let i=0;i<12;i++){const a=i*.524+e/260,R=fh*(.62-.5*((e/hit+i*.13)%1));x.fillStyle=i%3?o.col:"#fff";x.fillRect(Math.round((cx+dx+Math.cos(a)*R)/g)*g,Math.round((cy+Math.sin(a)*R*.8)/g)*g,g*(i%2+1),g*(i%2+1));}}
+    else if(!calm){col=u<26?1:u<(seq.length>1?120:380)?2:3;dx=fh*.2*Math.min(1,u/34)*(u>380?Math.max(.4,1-(u-380)/400):1);if(cur[0]==="knee")dy=-fh*.1*Math.sin(Math.min(1,u/260)*Math.PI);if(u<70){sx=1.1;sy=.95;}}
+    else{col=Math.floor(e/130)%4;if(o.k==="def")dx=-fh*.06*Math.max(0,1-u/180);else dy=-fh*.07*Math.max(0,Math.sin(Math.min(1,u/300)*Math.PI));}
+    const fr=(im,r,c,a,ox=0)=>{x.save();x.translate(cx+dx+ox,foot+dy);x.scale(sx,sy);drawFrame(x,im,r,c,0,0,fh,false,a);x.restore();};x.imageSmoothingEnabled=true;const sK=sp&&sp.complete&&sp.naturalWidth;
+    if(o.k==="pow")skFxDraw(x,{k:"pow",t:q,cx,cy,h:fh,g,col:o.col});
+    if(sK){const n=Math.min(7,Math.max(0,Math.floor((q+o.hi*56)/56)));drawFrame(x,sp,Math.floor(n/4),n%4,cx+fh*.04,foot,fh);}
+    else{if(!calm&&u>=0&&u<260){const gh=silFrame(sh,ROW[row],col,o.col);if(gh)for(let i=4;i>=1;i--)fr(gh,0,0,(.46-.09*i)*(1-u/260),-i*fh*.075);}
+      if(o.k==="pow"||o.max){const ol=silFrame(sh,ROW[row],col,o.max?"#ffe07a":o.col);if(ol)for(const a of [-1,1])fr(ol,0,0,1,a*g);}
+      fr(sh,ROW[row],col,1);if(u>=0&&u<60){x.save();x.globalCompositeOperation="lighter";fr(sh,ROW[row],col,.8);x.restore();}}
+    for(const s of seq)if(s[0]!=="pow")skFxDraw(x,{k:s[0],th:s===seq[seq.length-1]?o.th:"",t:q-s[1],cx:cx+fh*.12,cy,h:fh,g,col:SK_COL[s[0]]&&!o.max?SK_COL[s[0]]:o.col,max:o.max});
+    if(o.k==="pow"&&o.th)skFxDraw(x,{k:"",th:o.th,t:q,cx,cy,h:fh,g,col:o.col});
+    if(o.max&&q>0)for(let i=0;i<26;i++){const v=q/1000,X=cx+(sxR(i)-.35)*W*.95*Math.min(1,v*3.2),Y=h0*.55-(1.2+sxR(i+40))*v*h0*1.5+v*v*h0*2.5;x.fillStyle=["#ffd34a","#fff","#ff5a6e","#ffe9a0"][i%4];x.fillRect(Math.round(X/g)*g,Math.round(Y/g)*g,g*(1+(Math.floor(e/90)+i)%2),g*(2-(Math.floor(e/90)+i)%2));}
+    if(q0>=0&&q0<54){x.globalAlpha=.62*(1-q0/54);x.fillStyle="#fff";x.fillRect(-g*4,-g*4,W+g*8,h0+g*8);x.globalAlpha=1;}
+    if(e<L)requestAnimationFrame(draw);};draw();
+  /* the numbers run up as it lands */
+  const U=[...el.querySelectorAll("u[data-b]")],num=s=>{const m=/([+\u2212-]?)(\d+(?:\.\d+)?)(.*)/.exec(s||"");return m?[m[1],+m[2],m[3]]:["",0,""];};
+  skLater(hit,()=>{el.classList.add("hit");const t1=performance.now(),st=()=>{if(SKF.run!==run)return;const k=Math.min(1,(performance.now()-t1)/360),z=1-Math.pow(1-k,3);U.forEach(u=>{const a=num(u.dataset.a),b=num(u.dataset.b),dp=/\./.test(u.dataset.b)?1:0;u.textContent=b[0]+(k<1?(a[1]+(b[1]-a[1])*z).toFixed(dp):b[1])+b[2];});if(k<1)requestAnimationFrame(st);};st();});
+  skLater(L-110,()=>{mcAnim(el,[{clipPath:"inset(0 0 0 0)"},{clipPath:"inset(48% 0 48% 0)"}],{duration:110,easing:"steps(5)",fill:"forwards"});});skLater(L,()=>el.remove());}
+
+/* ---------- on the tree ---------- */
+const skEl=(c,x,y,h)=>{const e=document.createElement("i");e.className="skfx "+c;e.style.left=x+"px";e.style.top=y+"px";if(h)e.innerHTML=h;document.body.appendChild(e);return e;};
+const skMid=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];};
+function skBurst(n,col,big){const o=n.querySelector(".q-o")||n,[x,y]=skMid(o.querySelector(".q-cr")||o);
+  mcAnim(o,[{transform:"scale(1.42)"},{transform:"scale(.9)",offset:.45},{transform:"scale(1.08)",offset:.72},{transform:"scale(1)"}],{duration:300,easing:"steps(9)"});
+  const r=skEl("skring"+(n.classList.contains("pas")?" sq":""),x,y);r.style.setProperty("--cc",big?"#ffe07a":col);const a=mcAnim(r,[{transform:"translate(-50%,-50%) scale(.8)",opacity:1},{transform:"translate(-50%,-50%) scale(2.3)",opacity:0}],{duration:big?460:320,easing:"steps(10)",fill:"both"});if(a)a.onfinish=()=>r.remove();else r.remove();
+  const N=big?16:10;for(let i=0;i<N;i++){const an=i/N*6.283+.2,L=(big?70:46)*(.7+((i*37)%40)/80),e=skEl("skbit",x,y);e.style.background=i%3?(big?"#ffd34a":col):"#fff";const b=mcAnim(e,[{transform:"translate(-50%,-50%)"},{transform:`translate(calc(-50% + ${Math.cos(an)*L}px),calc(-50% + ${Math.sin(an)*L}px))`,opacity:1,offset:.7},{transform:`translate(calc(-50% + ${Math.cos(an)*L*1.1}px),calc(-50% + ${Math.sin(an)*L*1.1+14}px))`,opacity:0}],{duration:big?560:400,easing:"cubic-bezier(.1,.7,.4,1)",fill:"both"});if(b)b.onfinish=()=>e.remove();else e.remove();}
+  const P=n.querySelectorAll(".q-pp i.on"),p=P[P.length-1];mcAnim(p,[{transform:"scale(2)",background:"#fff"},{transform:"scale(1)"}],{duration:260,easing:"steps(7)"});}
+/* light runs along the real lines, piece by piece, and the move at the end wakes up */
+function skFlow(id,d){const W=[...document.querySelectorAll(`.q-w[data-e="${CSS.escape(id)}"]`)],n=document.querySelector(`.q-nd[data-v="${CSS.escape(id)}"]`);let t=d;if(!n)return;
+  W.forEach((w,i)=>{const r=w.getBoundingClientRect(),h=w.classList.contains("h"),nx=W[i+1]&&W[i+1].getBoundingClientRect(),right=!nx||nx.left>r.left+r.width/2,D=h?80:60,at=t;t+=D;skLater(at,()=>{w.classList.remove("q-dim");const q=w.getBoundingClientRect(),e=skEl("sklight",q.left,q.top);e.style.width=q.width+"px";e.style.height=q.height+"px";const A=mcAnim(e,[{clipPath:h?(right?"inset(-3px 100% -3px 0)":"inset(-3px 0 -3px 100%)"):"inset(0 -3px 100% -3px)"},{clipPath:"inset(-3px)",offset:.45},{clipPath:"inset(-3px)",opacity:0}],{duration:D*2.6,fill:"both"});if(A)A.onfinish=()=>e.remove();else e.remove();});});
+  skLater(t,()=>{n.classList.remove("q-wait");const o=n.querySelector(".q-o");mcAnim(o,[{transform:"scale(.7)"},{transform:"scale(1.25)",offset:.5},{transform:"scale(1)"}],{duration:260,easing:"steps(8)"});const [x,y]=skMid(o),r=skEl("skring"+(n.classList.contains("pas")?" sq":""),x,y);r.style.setProperty("--cc","#4fc07a");const a=mcAnim(r,[{transform:"translate(-50%,-50%) scale(.9)",opacity:1},{transform:"translate(-50%,-50%) scale(1.7)",opacity:0}],{duration:300,easing:"steps(8)",fill:"both"});if(a)a.onfinish=()=>r.remove();else r.remove();});}
+
+function skShow(id,P){const f=G.F[id];if(!f)return;skStop();const L=skillList(id),up=L.filter(s=>((f.skills||{})[s.id]||0)>(P.sk[s.id]||0)),pow=traitLv(f)>P.lv,now=performance.now();if(!up.length&&!pow)return;
+  SKF.n=now-SKF.at<1700?Math.min(7,SKF.n+1):0;SKF.at=now;const quick=SKF.n>0,h=quick?120:230,many=up.length>1||(up[0]&&f.skills[up[0].id]-(P.sk[up[0].id]||0)>1),steps=up.reduce((n,s)=>n+f.skills[s.id]-(P.sk[s.id]||0),0);
+  const s=up.slice().sort((a,b)=>(b.row||0)+(b.nd||0)*2-(a.row||0)-(a.nd||0)*2)[0],r=s?f.skills[s.id]:0,k=pow?"pow":many?"auto":skKind(s),max=!pow&&r>=3&&!many,col=pow?SK_COL.pow:SK_COL[k];
+  const nodeOf=v=>document.querySelector(`.q-nd[data-v="${CSS.escape(v)}"]`),open=pow?[]:[...skCan(f)].filter(v=>!P.can.has(v)&&!(f.skills[v]>0)&&!up.some(q=>q.id===v)&&nodeOf(v)),live=document.getElementById("live");
+  if(live)live.textContent=pow?`พลังแฝง Lv.${traitLv(f)}`:many?`อัปสกิลให้ ${steps} ขั้น`:`${s.name} ขั้น ${r}`;
+  SKF.snd={w:k,r:many?2:pow?2:r,n:SKF.n,h:h/1000,open:Math.min(3,open.length),od:.32,many:many?Math.min(9,steps):0};AU.sfx("skup");
+  try{window.MTM_STATS&&MTM_STATS.track("skill_up",{who:id,k:pow?"power":many?"auto":skillKind(s).k,r:pow?traitLv(f):many?steps:r,way:many?(typeof fightStyle==="function"?fightStyle(f):""):""});}catch(e){}
+  if(JUICE_RM()){popToast(pow?`พลังแฝง Lv.${traitLv(f)}`:many?`อัปสกิลให้ ${steps} ขั้น`:`${s.name} ขั้น ${r}`,"ok");return;}
+  buzz(max?[20,60,40]:18);
+  /* the counter drops, a point flies to the picture */
+  const star=document.querySelector(".q-star")||document.querySelector(".q-go"),N=pow?document.querySelector('.q-x[data-v="pow"]'):null,vis=up.map(q=>[q,nodeOf(q.id)]).filter(q=>q[1]);
+  const sc=document.querySelector(".q-scr");if(!many&&vis[0]&&sc){const a=vis[0][1].getBoundingClientRect(),b=sc.getBoundingClientRect();if(a.top<b.top+4||a.bottom>b.bottom-4){sc.scrollTop+=a.top-(b.top+b.height*.3);}}
+  const fly=(to,d,n)=>{if(!star||!to)return;const [x0,y0]=skMid(star),[x1,y1]=skMid(to.querySelector&&to.querySelector(".q-cr")||to);for(let i=0;i<n;i++){const e=skEl("skpt",0,0,PIC("star")),mx=(x0+x1)/2+(i%2?1:-1)*(20+i*8),my=Math.min(y0,y1)-26;const A=mcAnim(e,[{transform:`translate(${x0-9}px,${y0-9}px) scale(1.2)`},{transform:`translate(${mx-9}px,${(y0+y1)/2-9}px) scale(1.3)`,offset:.5},{transform:`translate(${x1-9}px,${y1-9}px) scale(.5)`}],{duration:h-d,delay:d+i*16,easing:"cubic-bezier(.4,0,.9,.7)",fill:"both"});if(A)A.onfinish=()=>e.remove();else e.remove();}};
+  mcAnim(document.querySelector(".q-star b"),[{transform:"scale(1.5)"},{transform:"scale(1)"}],{duration:220,easing:"steps(6)"});
+  if(pow){skLater(0,()=>{});if(N){fly(N,0,5);mcAnim(N,[{transform:"translateX(-2px)"},{transform:"translateX(2px)"}],{duration:46,iterations:Math.ceil(h/46),direction:"alternate"});skLater(h,()=>skBurst(N,SK_COL.pow,true));}}
+  else vis.slice(0,10).forEach(([q,n],i)=>{const d=many?i*70:0;n.classList.add("q-hide");if(!many||i<6)fly(n,Math.min(h-60,0),many?1:2);const c=n.querySelector(".q-cr");if(!many)mcAnim(c,[{transform:"translate(-2px,1px)"},{transform:"translate(2px,-1px)"}],{duration:44,iterations:Math.ceil(h/44),direction:"alternate"});
+    skLater(h+d,()=>{n.classList.remove("q-hide");skBurst(n,SK_COL[skKind(q)],f.skills[q.id]>=3);});});
+  open.slice(0,4).forEach((v,i)=>{const n=nodeOf(v),pr=L.find(q=>q.id===v),fresh=pr&&up.some(q=>q.id===pr.pre);n.classList.add("q-wait");document.querySelectorAll(`.q-w[data-e="${CSS.escape(v)}"]`).forEach(w=>fresh&&w.classList.add("q-dim"));skFlow(v,h+(many?Math.min(6,vis.length)*70:160)+i*110);});
+  /* the strip */
+  const S=!pow&&!many&&(SPECIALS[id]||[]).find(m=>!m.dodge&&(m.sk===s.id||(max&&m.w===k))),sheet=S?img(spriteFile(loyImg(id,S.img,f))):null,T=(TRAITS[id]||[]).find(t=>t.id===traitOf(f)),ny=!pow&&vis[0]?skMid(vis[0][1])[1]:null,nm=s&&!many?skNums(s,r-1||0,true):null;
+  if(document.querySelector(".q-sheet")){return;}
+  skCut(f,{k,col:max?"#ffb52e":col,max,hit:h,len:max?1750:many?1500:quick?1000:1250,quick,y:many?null:ny,th:s&&!many&&!pow?SX_ID[s.id]:"",sheet,hi:S?(SP_HIT[S.img]!=null?SP_HIT[S.img]:5):5,
+    tag:pow?`พลังแฝง Lv.${P.lv} ▸ ${traitLv(f)}`:many?`แนว${FSTYLE[fightStyle(f)]}`:max?"เต็มขั้น!":r===1?"ท่าใหม่!":`ขั้น ${r-1} ▸ ${r}`,name:pow?(T?T.name:"พลังแฝง"):many?`อัปให้แล้ว ${steps} ขั้น`:s.name,
+    fx:pow?[["ทำงาน",Math.round(P.k*100)+"%",Math.round(traitK(f)*100)+"%"]]:many?up.slice(0,2).map(q=>[q.name,"",""]).filter(q=>0):nm.slice(0,3).filter(q=>q[2]).map(([l,a,b])=>[l.trim(),r>1?a:"",b])});}
+/* put on: the picture jumps from the panel into its slot */
+{const _e=ACT.equip;ACT.equip=function(d){const f=G.F[d.id],a=f?equipped(f).includes(d.v):true,big=document.querySelector(".q-det .q-big"),from=big&&skMid(big),r=_e.apply(this,arguments);if(!f||a||!equipped(f).includes(d.v)||!hasTree(d.id))return r;
+  AU.sfx("skeq");const i=equipped(f).indexOf(d.v),slot=document.querySelectorAll(".q-sl .q-s")[i];if(!slot||JUICE_RM())return r;const s=skillDef(d.id,d.v),[x1,y1]=skMid(slot),[x0,y0]=from||[x1,y1+60],e=skEl("skput",0,0,PIC(skMotif(s)));slot.classList.add("q-hide");
+  const A=mcAnim(e,[{transform:`translate(${x0-20}px,${y0-20}px) scale(1)`},{transform:`translate(${(x0+x1)/2-20}px,${Math.min(y0,y1)-34}px) scale(1.35)`,offset:.55},{transform:`translate(${x1-20}px,${y1-26}px) scale(.8)`}],{duration:140,easing:"linear",fill:"both"}),done=()=>{e.remove();slot.classList.remove("q-hide");mcAnim(slot,[{transform:"scale(1.18,.86)"},{transform:"scale(.95,1.08)",offset:.5},{transform:"none"}],{duration:220,easing:"steps(7)"});};if(A)A.onfinish=done;else done();buzz(12);return r;};}
+/* the special-move pictures are fetched while the page is open, so the first third step already has them */
+{const _t=skPageHTML;skPageHTML=function(f,mine){if(mine&&SPECIALS[f.id])try{SPECIALS[f.id].forEach(m=>img(spriteFile(loyImg(f.id,m.img,f))));}catch(e){}return _t(f,mine);};}
+/* a tap anywhere else lets the strip go */
+if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("pointerdown",e=>{if(!document.querySelector(".skcut"))return;const b=e.target.closest&&e.target.closest("[data-act]");if(b&&(b.dataset.act==="learn"||b.dataset.act==="trup"))return;const c=document.querySelector(".skcut");if(performance.now()-SKF.at>420&&c)c.remove();},true);
+
+/* ================= v1.91.561 (Man, 27 Dec 2026): "in the fight, a dodge, a guard, a block, a critical, a cut — they should stand out, bounce, be clear to see" =================
+   Each moment has one colour, one picture, one motion and one sound, so it reads without the words:
+   dodge = light blue, she leaves shadows behind and slides away · guard = blue wall in front of her · shin block = pale spark, bone on bone · counter = violet ·
+   critical = gold and red, the ring holds its breath for a beat · cut = red, a line and drops. Drawn over the ring only, never over its frame. */
+const RF={dodge:{t:"หลบ!",c:"#7fe0ff",i:"s_dodge",z:1},slip:{t:"เบี่ยง!",c:"#7fe0ff",i:"s_dodge",z:1},back:{t:"ถอย!",c:"#a9d6ff",i:"s_dodge",z:1},guard:{t:"การ์ด!",c:"#6db4ff",i:"defense",z:1.12},check:{t:"บล็อก!",c:"#ffe3a6",i:"s_iron",z:1.12},
+  ctr:{t:"สวนกลับ!",c:"#d59bff",i:"s_counter",z:1.18},crit:{t:"คริติคอล!",c:"#ffd34a",i:"s_fin",z:1.42},cctr:{t:"สวนคริ!!",c:"#ff7ae0",i:"s_fin",z:1.45},cut:{t:"แตก!",c:"#ff4b5c",i:"s_cut",z:1.35}};
+PIC_G.s_cut=["","..........r","..........r",".........rRr",".........rRr","........rRrrr","........rRrrr",".......rRrrrrr",".......rwrrrrr","......rRwrrrrrr","......rRrrrrrrd","......rRrrrrrrd","......rrrrrrrdd","......rrrrrrrdd",".......rrrrrdd","........dddddd"].map(r=>r);
+/* a pixel picture straight onto a canvas */
+function rfPic(x,k,X,Y,g){const R=PIC_G[k];if(!R)return;R.forEach((r,j)=>{for(let i=0;i<r.length;){const c=r[i];let n=1;while(r[i+n]===c)n++;if(c!=="."){x.fillStyle=PIC_C[c];x.fillRect(X+i*g,Y+j*g,n*g+.4,g+.4);}i+=n;}});}
+/* called by the ring for every one of these on screen */
+function rfDraw(x,f,t,W,H){const e=t-f.t0;if(e<0)return;const D=RF[f.k],s=f.s,h=H*.5,foot=H*.8,g=Math.max(2,Math.round(H/150)),cy=foot-h*.46,dir=f.dir,calm=HIT_CALM(),col=D.c;
+  if(!calm){x.save();
+    if(f.k==="dodge"||f.k==="slip"||f.k==="back"){if(e<360){const gh=silFrame(sheetFor(s.f),ROW.guard,0,"#9fe6ff");if(gh)for(let i=3;i>=1;i--){x.imageSmoothingEnabled=true;drawFrame(x,gh,0,0,f.x+dir*i*h*.13*(1-e/420)*(f.k==="slip"?Math.sin(e/60+i):1),foot,h*ringK(s.f),s.side==="B",(.62-.15*i)*(1-e/360));}
+        for(let i=0;i<9;i++){const L=h*(.12+sxR(i)*.26)*(1-e/360),X=f.x+dir*(h*.1+e*h*.0014+sxR(i+4)*h*.3),Y=foot-h*(.12+i*.092);x.fillStyle=i%3?"#9fe6ff":"#fff";x.fillRect(Math.round((dir>0?X:X-L)/g)*g,Math.round(Y/g)*g,L,g);}}}
+    else if(f.k==="guard")skFxDraw(x,{k:"def",t:e,cx:s.x-dir*h*.02,cy,h:h*.86,g,col:"#4a9cff",dir:-dir});
+    else if(f.k==="check"){skFxDraw(x,{k:"punch",t:e,cx:s.x-dir*h*.08,cy:cy+h*.26,h:h*.6,g,col:"#ffb347",dir:-dir});}
+    else if(f.k==="crit"||f.k==="cctr")skFxDraw(x,{k:SK_HIT[f.w]?f.w:"punch",t:e,cx:f.x-dir*h*.38,cy,h:h*1.02,g,col:SK_COL[f.w]||"#ffd34a",dir,max:1});
+    else if(f.k==="ctr")skFxDraw(x,{k:SK_HIT[f.w]?f.w:"punch",t:e,cx:f.x-dir*h*.38,cy,h:h*.78,g,col:"#c38bff",dir});
+    else if(f.k==="cut"){const q=sxE(e/90);x.fillStyle="#fff";for(let i=0;i<40*q;i++){const u=i/40,w=1+Math.round(4.2*Math.sin(u*3.14));for(let j=0;j<w;j++){if(e>330&&(i*7+j)%5<(e-330)/60)continue;x.fillStyle=Math.abs(j-w/2)<1?"#fff":"#ff2d45";x.fillRect(Math.round((f.x+(u-.5)*h*.9)/g)*g,Math.round((foot-h*.72+(u-.5)*-h*.42+(j-w/2)*g)/g)*g,g*1.6,g);}}
+      for(let i=0;i<18;i++){const v=e/1000,X=f.x+(sxR(i)-.5)*h*1.3*v*2.2,Y=foot-h*.82-(.5+sxR(i+6))*v*h*1.3+v*v*h*3.6;if(Y>foot)continue;x.fillStyle=i%3?"#e2203a":"#ff7a86";x.fillRect(Math.round(X/g)*g,Math.round(Y/g)*g,g*(i%3?2:1),g*(i%4?2:1));}
+      if(e<260){const G2=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.62);G2.addColorStop(0,"rgba(200,0,30,0)");G2.addColorStop(1,`rgba(200,0,30,${.5*(1-e/260)})`);x.fillStyle=G2;x.fillRect(0,0,W,H);}}
+    x.restore();}
+  /* the word: slams in, settles, hops once, leaves upward */
+  const L=f.k==="crit"||f.k==="cctr"||f.k==="cut"?1150:900;if(e>L)return;let z=calm?1:e<80?2.3-1.45*(e/80):e<150?.85+.33*((e-80)/70):e<220?1.18-.18*((e-150)/70):1,oy=e>330&&e<480&&!calm?-H*.022*Math.sin((e-330)/150*Math.PI):0,a=e>L-200?(L-e)/200:Math.min(1,e/40);if(e>L-200)oy-=(e-L+200)*H*.0003;
+  const fs=Math.round(W*.05*D.z),ic=fs*1.18;x.save();x.globalAlpha=Math.max(0,a);x.font=`700 ${fs}px "Chakra Petch","IBM Plex Sans Thai",sans-serif`;const tw=x.measureText(D.t).width,w=tw+ic*1.12+fs*.7,hh=fs*1.36,X=Math.max(w*.54,Math.min(W-w*.54,f.tx)),sh=(f.k==="crit"||f.k==="cctr")&&e<300&&!calm?(Math.random()-.5)*H*.012:0;
+  x.translate(X+sh,f.ty+oy+sh);x.scale(z,z);x.rotate(f.k==="crit"||f.k==="cctr"?-.05:f.k==="cut"?.03:0);x.transform(1,0,-.16,1,0,0);
+  const c=Math.max(3,fs*.085),box=(o,fl)=>{x.fillStyle=fl;x.fillRect(-w/2-o+c,-hh/2-o,w+o*2-c*2,hh+o*2);x.fillRect(-w/2-o,-hh/2-o+c,w+o*2,hh+o*2-c*2);};
+  box(c*1.7,"#0d0717");box(c*.7,col);box(0,f.k==="crit"?"#7a1020":f.k==="cctr"?"#5a1166":f.k==="cut"?"#5a0612":"#1a1230");x.fillStyle="rgba(255,255,255,.16)";x.fillRect(-w/2+c,-hh/2,w-c*2,hh*.3);
+  const pg=ic/20;rfPic(x,D.i,-w/2+fs*.24,-ic/2+(D.i==="s_cut"?fs*.05:0),pg);x.textAlign="left";x.textBaseline="middle";x.lineJoin="round";x.lineWidth=fs*.2;x.strokeStyle="#0d0717";const Tx=-w/2+fs*.24+ic*1.12;x.strokeText(D.t,Tx,fs*.06);x.fillStyle=e<110&&!calm?"#fff":f.k==="crit"?"#ffe27a":f.k==="cctr"?"#ffc9f4":f.k==="cut"?"#ffb3bb":col;x.fillText(D.t,Tx,fs*.06);x.restore();}
+{const _p=FS.play;FS.play=function(e,now){const raw=now==null?performance.now():now,n0=this.fx?this.fx.length:0,r=_p.apply(this,arguments),T=raw-(FS.lag||0),H=this.cv?this.cv.height:540,atk=this[e.side==="A"?"A":"B"],def=this[e.side==="A"?"B":"A"];if(!atk||!def||!this.fx||def.gnd)return r;
+  const k=e.ev==="miss"?e.mk||"dodge":e.ev==="cut"?"cut":e.ev==="counter"?(e.crit?"cctr":"ctr"):e.ev==="hit"&&e.crit?"crit":null;if(!k)return r;
+  /* the plain word that used to be there makes room */
+  this.fx=this.fx.filter((f,i)=>i<n0||!(f.txt&&!f.big===!e.crit||f.txt&&(k==="cut"||k==="crit"||k==="cctr")||f.txt&&e.ev==="miss"));
+  const s=k==="cut"&&e.cs?this[e.cs]:def,dir=s.side==="A"?-1:1,t0=T+(e.ev==="hit"||e.ev==="counter"?170:20);
+  if(e.ev==="miss"){if(k==="guard"||k==="check"){this.shakeAt=t0;this.shakeAmt=6;s.flash=t0;}else s.x+=dir*H*(k==="back"?.075:.05);}
+  const up=this.fx.filter(f=>f.sx&&t0-f.t0<700).length;
+  this.fx.push({sx:1,k,s,x:s.x,t0,dir,w:e.w,tx:s.x+dir*H*.02,ty:Math.max(H*.1,H*(.225-up*.085))});
+  if((k==="crit"||k==="cctr")&&!HIT_CALM()){this.stopAt=raw+178;this.stopLen=k==="cctr"?120:90;setTimeout(()=>{AU.sfx("rfcrit");buzz(k==="cctr"?[30,30,50]:30);},172);}
+  else if(k==="ctr")setTimeout(()=>AU.sfx("rfctr"),165);else if(k==="cut")setTimeout(()=>{AU.sfx("rfcut");buzz([15,25,15]);},20);else if(k==="guard"||k==="check")buzz(10);
+  return r;};}
+/* sounds: a swish that rises, a shield, bone on bone, a boom with a cymbal, a rip */
+Object.assign(FXN,{
+  rfdodge(D,t){SV.n(D,t,"bandpass",700,.9,.3,.17,3600,.03);SV.n(D,t+.09,"highpass",4200,.8,.1,.1);SV.o(D,t+.02,"sine",620,.05,.01,.13,1500);},
+  rfguard(D,t){SV.n(D,t,"lowpass",900,.8,.55,.08);SV.bell(D,t,62,.17);SV.bell(D,t+.004,69,.08);SV.o(D,t,"sine",130,.4,.002,.16,70);SV.wood(D,t,.16,1);},
+  rfcheck(D,t){SV.wood(D,t,.42);SV.wood(D,t+.018,.3,1);SV.n(D,t,"bandpass",1500,.9,.45,.05);SV.o(D,t,"sine",150,.45,.001,.14,60);},
+  rfctr(D,t){SV.n(D,t-.0,"bandpass",1400,1,.22,.1,4200,.02);SV.mal(D,t+.05,81,.15);SV.mal(D,t+.1,86,.15);},
+  rfcrit(D,t){SV.o(D,t,"sine",92,.85,.001,.42,34);SV.n(D,t,"lowpass",1600,.8,.7,.13);SV.n(D,t,"highpass",5200,.8,.3,.16);SV.ching(D,t+.01,.17);SV.bell(D,t+.02,88,.06);SV.tum(D,t,.4);SV.tum(D,t+.11,.24);},
+  rfcut(D,t){SV.n(D,t,"highpass",3600,.9,.34,.09,8800,.01);SV.n(D,t+.06,"bandpass",1200,.8,.24,.18,380,.02);SV.o(D,t+.05,"sawtooth",300,.09,.004,.26,120);}
+});
+
