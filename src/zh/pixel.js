@@ -1077,7 +1077,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     x.save();const sh=S.shake;if(sh>.3){x.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);S.shake*=.88;}
     if(S.zoomAt&&t>=S.zoomAt){const zk=1-(t-S.zoomAt)/200;if(zk<=0)S.zoomAt=0;else{const z=1+(S.zoomAmt||.03)*Math.sin(zk*Math.PI/2);x.translate(W/2,H*.55);x.scale(z,z);x.translate(-W/2,-H*.55);}}
     if(S.bg&&S.bg.naturalWidth){const r=S.bg.naturalWidth/S.bg.naturalHeight,fit=BG_FIT[(S.bg.src||"").split("/").pop()];
-      if(fit){const dh=H*fit.z,dw=dh*r;x.drawImage(S.bg,(W-dw)/2+(fit.dx||0)*dw,H*.8-fit.fy*dh,dw,dh);}else{const bw=H*r;x.drawImage(S.bg,(W-bw)/2,0,bw,H);}}else{x.fillStyle="#221b3d";x.fillRect(0,0,W,H);}
+      if(fit){const dh=H*fit.z,dw=dh*r;x.drawImage(S.bg,(W-dw)/2+(fit.dx||0)*dw,H*.8-fit.fy*dh,dw,dh);}else{const bw=H*r;x.drawImage(S.bg,(W-bw)/2,0,bw,H);if(/bg_dm\.webp/.test(S.bg.src)&&typeof dmTent==="function")dmTent(x,t,W,H,S);}}else{x.fillStyle="#221b3d";x.fillRect(0,0,W,H);}
     /* ฝันของปู่ชัย: an old-film tint over the ring */
     if(typeof UI!=="undefined"&&UI.fight&&UI.fight.b&&UI.fight.b.tier==="dream"){x.save();x.fillStyle="rgba(120,78,30,.36)";x.fillRect(-20,-20,W+40,H+40);x.globalAlpha=.07;x.fillStyle="#000";for(let i=0;i<3;i++){const lx=((t/7+i*331)%W);x.fillRect(lx,0,1.5,H);}x.restore();}
     /* pixelfx auras (Man 17 Dec), drawn behind the fighters: spirit wisps drift around ghost fighters; a raid boss below half HP burns with red flames */
@@ -1491,7 +1491,7 @@ function honorRival(h){const fs=G&&G.F||{},win=fs[h.id];if(!win)return null;
   if(ranked&&ranked.length)return fs[ranked[0][0]];
   return Object.values(fs).filter(f=>f.id!==h.id&&f.div===h.div&&f.camp!=="free"&&f.camp!=="quest").sort((a,b)=>Math.abs(ovr(a.a)-ovr(win.a))-Math.abs(ovr(b.a)-ovr(win.a)))[0]||null;}
 function mountWinPop(){document.querySelectorAll("canvas[data-winpop]").forEach(cv=>{if(cv._wp)return;cv._wp=1;const x=cv.getContext("2d");x.imageSmoothingEnabled=false;
-  const m=UI.modal,h=m&&m.h,f=h&&G.F[h.id];if(!f)return;const rival=honorRival(h),bgk=h.kind==="rgbelt"&&BGIMG["rgring_"+h.venue]?"rgring_"+h.venue:(BGIMG.ring?"ring":"hall"),bg=img(BGIMG[bgk]||BGIMG.hall);const T0=performance.now();
+  const m=UI.modal,h=m&&m.h,f=h&&G.F[h.id];if(!f)return;const rival=honorRival(h),bgk=h.kind==="rgbelt"&&BGIMG["rgring_"+h.venue]?"rgring_"+h.venue:h.kind==="dm"?"dm":(BGIMG.ring?"ring":"hall"),bg=img(BGIMG[bgk]||BGIMG.hall);const T0=performance.now();
   LOOPS.add(t=>{if(!cv.isConnected)return;const e=t-T0,W=cv.width,H=cv.height,up=e>=2000,foot=H*.985,sh2=H*.79,wx=W*.28,ox=W*.72;x.clearRect(0,0,W,H);
     if(bg.complete&&bg.naturalWidth){const r=Math.max(W/bg.naturalWidth,H/bg.naturalHeight),bw=bg.naturalWidth*r,bh=bg.naturalHeight*r;x.drawImage(bg,(W-bw)/2,(H-bh)/2,bw,bh);}
     x.fillStyle="rgba(8,4,14,.55)";x.fillRect(0,0,W,H);

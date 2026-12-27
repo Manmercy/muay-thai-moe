@@ -584,7 +584,7 @@ function dmAdvance(){const D=G.dm;if(!D||D.done)return;
     const F=quickFight(G.F[a],G.F[b],(G.seed^(G.week*313))+D.r*17+m,3);D.w[D.r].push(dmWinFrom(F)==="A"?a:b);}
   D.done=true;dmFinish();}
 function dmNextMatch(){const D=G.dm;if(!D||D.done||D.r>=3)return null;const L=dmList(D),m=D.w[D.r].length;return [L[m*2],L[m*2+1]];}
-function dmFight(meId,opId){const D=G.dm;if(!D||D.done)return;const next=dmNextMatch();if(!next||!next.includes(meId)||!next.includes(opId)||!dmMine(meId))return;if(!G.F[opId]){D.w[D.r].push(meId);dmAdvance();UI.modal={type:"dm"};save();render();return;}const b={id:"dm"+G.week+"_"+D.r+"_"+meId,a:meId,b:opId,week:G.week,tier:"dm",rounds:D.belt?5:3,win:0,lose:0,dm:1,title:D.belt?STADIUMS[D.belt.venue].name+" · "+D.belt.div:null,bg:D.belt?STADIUMS[D.belt.venue].bg:"bg_hall.webp"};
+function dmFight(meId,opId){const D=G.dm;if(!D||D.done)return;const next=dmNextMatch();if(!next||!next.includes(meId)||!next.includes(opId)||!dmMine(meId))return;if(!G.F[opId]){D.w[D.r].push(meId);dmAdvance();UI.modal={type:"dm"};save();render();return;}const b={id:"dm"+G.week+"_"+D.r+"_"+meId,a:meId,b:opId,week:G.week,tier:"dm",rounds:D.belt?5:3,win:0,lose:0,dm:1,title:D.belt?STADIUMS[D.belt.venue].name+" · "+D.belt.div:null,bg:D.belt?STADIUMS[D.belt.venue].bg:D.qq?"bg_hall.webp":"bg_dm.webp"};
   UI.modal=null;const go=()=>openFight(b,()=>{const w=b.result;const winner=w==="A"?meId:opId,loser=w==="A"?opId:meId;D.w[D.r].push(winner);if(dmMine(loser))D.out[loser]=D.r+1;
     dmAdvance();UI.modal={type:"dm"};save();render();});
   /* v1.91.213 (Man: couldn't set a plan for bracket bouts) — the plan sheet comes up before each bout, like letter fights */
@@ -633,7 +633,7 @@ Object.assign(ACT,{
     const dmOld=((G.vary||{}).dm1||0)>0; /* v1.91.535: after the first Death Match only the announcer speaks */
     playScene([{n:"npc",who:"拳台播报员",img:"caster_shout",t:vary("dm1",["各位观众！今晚没有明天！来自各量级的八位战士，打到只剩最后一个人！Death Match！！","它回来了！字典里没有“休息”两个字的战斗！进去八个人，出来一个人！Death Match！！","累的人请回家！今晚不停不歇，直到冠军诞生！Death Match！！","超满座，帐篷都快撑破了！各量级女子泰拳最强八人！Death Match正式开始！！"])},
       ...(dmOld?[]:[{n:"coach",t:G=>`${ME(G)} 听好，赢了就得接着打，消耗的体力来不及恢复。前几回合别浪费力气`},
-      {n:sel[0],f:"angry",l:"fight",t:"大家都好强……不过我们是来赢的！"}])],()=>{dmAdvance();UI.modal={type:"dm"};render();},{bg:"hall",look:"fight"});},
+      {n:sel[0],f:"angry",l:"fight",t:"大家都好强……不过我们是来赢的！"}])],()=>{dmAdvance();UI.modal={type:"dm"};render();},{bg:"dm",look:"fight"});},
   dmopen:()=>{dmAdvance();UI.modal={type:"dm"};render();},
   dmgo:d=>dmFight(d.id,d.v),
   dmclose:()=>{UI.modal=null;playHonorQueue(()=>render());},
