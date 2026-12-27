@@ -8,7 +8,7 @@ PIC_G.s_cut=["","..........r","..........r",".........rRr",".........rRr",".....
 /* a pixel picture straight onto a canvas */
 function rfPic(x,k,X,Y,g){const R=PIC_G[k];if(!R)return;R.forEach((r,j)=>{for(let i=0;i<r.length;){const c=r[i];let n=1;while(r[i+n]===c)n++;if(c!=="."){x.fillStyle=PIC_C[c];x.fillRect(X+i*g,Y+j*g,n*g+.4,g+.4);}i+=n;}});}
 /* called by the ring for every one of these on screen */
-function rfDraw(x,f,t,W,H){const e=t-f.t0;if(e<0)return;const D=RF[f.k],s=f.s,h=H*.5,foot=H*.8,g=Math.max(2,Math.round(H/150)),cy=foot-h*.46,dir=f.dir,calm=HIT_CALM(),col=D.c;
+function rfDraw(x,f,t,W,H){const e=t-f.t0;if(e<0)return;const D=RF[f.k]||{},s=f.s,h=H*.5,foot=H*.8,g=Math.max(2,Math.round(H/150)),cy=foot-h*.46,dir=f.dir,calm=HIT_CALM(),col=D.c;
   if(!calm){x.save();
     /* (Man: "when anyone dodges it should feel a little like splitting into several of herself — Mali's own is already cool")
        the one that was aimed at comes apart in strips where she stood; two more fan out to the sides and fold back into the real one */
@@ -26,7 +26,7 @@ function rfDraw(x,f,t,W,H){const e=t-f.t0;if(e<0)return;const D=RF[f.k],s=f.s,h=
       if(e<260){const G2=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.62);G2.addColorStop(0,"rgba(200,0,30,0)");G2.addColorStop(1,`rgba(200,0,30,${.5*(1-e/260)})`);x.fillStyle=G2;x.fillRect(0,0,W,H);}}
     x.restore();}
   if(f.k==="card"){if(!calm){skFxDraw(x,{k:"pas",t:e,cx:s.x,cy,h,g,col:f.col});if(f.r>1)skFxDraw(x,{k:"",th:"S",t:e,cx:s.x-h*.2,cy,h,g,col:f.col});}return;}
-  rfWord(x,f,D,e,W,H,calm);}
+  if(!FS.banner||t-FS.banner.t0>1900)rfWord(x,f,D,e,W,H,calm);} /* a named finishing move already has the top of the ring */
 /* (Man: "the words are better without a box — and don't forget the juice") each letter lands on its own; every kind of moment moves its own way */
 const RF_SEG=typeof Intl!=="undefined"&&Intl.Segmenter?new Intl.Segmenter("th",{granularity:"grapheme"}):null,RF_GL={};
 const rfGl=t=>RF_GL[t]||(RF_GL[t]=RF_SEG?[...RF_SEG.segment(t)].map(q=>q.segment):[...t]);

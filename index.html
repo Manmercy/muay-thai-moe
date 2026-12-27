@@ -14929,7 +14929,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     if(g>=3){this.flashAt=now;this.flashCol=null;this.shake=Math.max(this.shake,6+g*2);}
     if(g>=4){this.skHeat={t0:now,len:900+g*200,col,g,side};this.fx.push({ring:1,x:s.x,y,t0:now+120,col:"#ffffff"});}
     if(g>=5){this.flashCol="#fff0a0";for(let i=1;i<3;i++)this.fx.push({ring:1,x:s.x,y,t0:now+i*140,col:i%2?"#ffffff":col});this.fx.push({petal:1,t0:now,col,side});}},
-  burst(e){for(const k of ["A","B"]){const v=e["b"+k];if(v===undefined)continue;const s=this[k];if(!s)continue;if(v!=="def"&&s.bkT&&performance.now()-s.bkT<1800)continue;s.bk=v==="def"?"def":null;}},
+  burst(e){for(const k of ["A","B"]){const v=e["b"+k];if(v===undefined)continue;const s=this[k];if(!s)continue;if(v!=="def"&&s.bkT&&performance.now()-(FS.lag||0)-s.bkT<1800)continue;s.bk=v==="def"?"def":null;}},
   special(sp,round,now){const s=this[sp.side];if(!s)return;this.spN=this.spN||{A:0,B:0};this.spN[sp.side]=this.spR[sp.side]===round?(this.spN[sp.side]||0)+1:1;this.spR[sp.side]=round;this.banner={txt:sp.name,side:sp.side,t0:now,head:sp.head,tier:spTier(s.f)};
     const tier=spTier(s.f),T=SP_TIER[tier];
     if(sp.mv&&sp.mv.img){s.anim="special";const hi=SP_HIT[sp.mv.img]??5;s.sp={im:img(spriteFile(loyImg(s.f.id,sp.mv.img,s.f))),t0:now,tier,fr:T.fr,hold:T.hold,hi,len:T.fr*8+T.hold+200,hit:false,dodge:!!(sp.mv.dodge||sp.mv.noHit),col:SP_COL[s.f.id]||(s.f&&s.f.color)||"#ffd34a"};this.shake=sp.mv.dodge?6:tier===3?20:tier===2?16:14;if(tier>1){this.heat={tier,t0:now,side:sp.side,len:s.sp.len};}
@@ -14969,7 +14969,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
       if(K.g>=5){x.globalCompositeOperation="lighter";for(let i=0;i<7;i++){const bx=W*(i+.5)/7+Math.sin(t/400+i)*20,bw=W*.05;const pg=x.createLinearGradient(bx-bw,0,bx+bw,0);pg.addColorStop(0,K.col+"00");pg.addColorStop(.5,K.col+"44");pg.addColorStop(1,K.col+"00");x.globalAlpha=a*(.5+.5*Math.sin(t/180+i*1.3));x.fillStyle=pg;x.fillRect(bx-bw,0,bw*2,H);}}x.restore();}}
     // approach centre
     if(!S.A||!S.B){x.restore();return;}if(!S.A.gnd&&!S.B.gnd)for(const q of [S.A,S.B])if(q.base0!=null&&!(q.sx&&t-q.sx.t0<1600)){q.base=q.base0;q.base0=null;q.lieAng=null;} /* nobody on the floor → home corners */
-    if(S.mid)S.mid(x,t); /* the referee stands behind the fighters (refcount.js) */
+    if(S.mid)try{S.mid(x,t);}catch(err){S.mid=null;console.warn(err);} /* the referee stands behind the fighters (refcount.js) */
     for(const s of [S.A,S.B]){s.x+=(s.base-s.x)*.08;if(!(s.th&&s.th.hide&&s.gnd&&s.throwT&&t-s.throwT>=s.th.grab&&t-s.throwT<s.th.imp))fsAura(x,s,t,H,S);x.shadowBlur=0;if(s.rageT&&t-s.rageT<(s.rageMs||9000)){x.shadowColor="rgba(255,24,24,.95)";x.shadowBlur=20+8*Math.sin(t/90);} /* blood rage: the sprite itself glows red */
       if(s.anim==="fx"){const X=s.fx,se=t-X.t0;if(se>FX_LEN){s.anim=s.win?"win":"guard";}
         else{const foot=H*.8,h=H*.5*ringK(s.f),flip=s.side==="B",dir=flip?-1:1,atk=X.kind==="atk",sh=sheetFor(s.f);
@@ -15056,7 +15056,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
         S.fwT=t+900+Math.random()*1000;}}
     // effects
     S.fx=S.fx.filter(f=>f.pfx?t<f.until:t-f.t0<(f.petal?2200:f.fw?1100:f.sx?1300:900));
-    for(const f of S.fx){if(f.pfx){if(t>=f.t0&&typeof pfxDraw==="function")pfxDraw(x,f.pfx,f.x,f.y,t-f.t0,f.sc,f.flip);continue;}const k=(t-f.t0)/900;if(k<0)continue;if(f.sx){rfDraw(x,f,t,W,H);continue;}
+    for(const f of S.fx){if(f.pfx){if(t>=f.t0&&typeof pfxDraw==="function")pfxDraw(x,f.pfx,f.x,f.y,t-f.t0,f.sc,f.flip);continue;}const k=(t-f.t0)/900;if(k<0)continue;if(f.sx){try{rfDraw(x,f,t,W,H);}catch(err){f.t0=-1e9;console.warn(err);}continue;}
       if(f.petal){const e=(t-f.t0)/2200;x.save();for(let i=0;i<26;i++){const px=((i*97)%W)+Math.sin(e*6+i)*30,py=-20+((e*1.3+i*.071)%1.1)*H,r=6+(i%3)*2;x.globalAlpha=Math.max(0,1-e)*.9;x.fillStyle=i%3?f.col:"#ffe9a8";x.save();x.translate(px,py);x.rotate(e*4+i);x.beginPath();x.ellipse(0,0,r,r*.45,0,0,7);x.fill();x.restore();}x.restore();continue;}
       if(f.burst){x.save();x.globalCompositeOperation="lighter";for(let i=0;i<f.n;i++){const a=i/f.n*6.283+(i%3)*.4,d=(30+(i*37%60))*f.sp*(.3+k*2.2),sz=(9-k*8)*(i%2?1:.6)+1;x.globalAlpha=Math.max(0,1-k*1.3);x.fillStyle=i%3?f.col:"#ffffff";
           x.save();x.translate(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d*.8);x.rotate(a);x.fillRect(-sz*1.8,-sz/2,sz*3.6,sz);x.restore();}x.restore();continue;}
@@ -15114,6 +15114,8 @@ FS.slowmo=function(t,dur){if(typeof matchMedia!=="undefined"&&matchMedia("(prefe
 {const R0=FS.render,P0=FS.play,I0=FS.init;
  FS.init=function(){FS.lag=0;FS._rt=0;FS.slow=null;return I0.apply(FS,arguments);};
  FS.play=function(e,now){return P0.call(FS,e,(now==null?performance.now():now)-FS.lag);};
+ /* v1.91.561: finishing moves, skills and rage start on the same slowed clock — after any slow beat they used to begin "in the future" and the fighter vanished until it caught up */
+ for(const [k,i] of [["special",2],["skill",3],["rage",1]]){const f=FS[k];if(f)FS[k]=function(...a){a[i]=(a[i]==null?performance.now():a[i])-FS.lag;return f.apply(FS,a);};}
  /* v1.91.184: the combo counter (v1.91.181–183) was taken out at Man's call — it didn't read like a fighting-game combo */
 
 
@@ -16067,7 +16069,7 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
      Until the file has loaded (or if it fails) the old procedural title music plays. */
   trk:null,trkBuf:null,trkLoad:null,trkG:null,trkMode:null,trkPre:0,
   init(){if(this.ctx)return true;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;this.ctx=new C();}catch(e){return false;}
-    const c=this.ctx;this.master=c.createGain();this.master.gain.value=this.muted?0:.8;this.master.connect(c.destination);
+    const c=this.ctx;this.master=c.createGain();this.master.gain.value=this.muted?0:.8;/* v1.91.561: a limiter at the very end — a big hit, the crowd and the band together used to go over the top and crackle */try{const L=c.createDynamicsCompressor(),P=c.createGain();L.threshold.value=-5;L.knee.value=2;L.ratio.value=20;L.attack.value=.002;L.release.value=.14;P.gain.value=.75;this.master.connect(L);L.connect(P);P.connect(c.destination);}catch(e){this.master.connect(c.destination);}
     this.music=c.createGain();this.music.gain.value=.32;this.music.connect(this.master);this.sfxBus=c.createGain();this.sfxBus.gain.value=.9;this.sfxBus.connect(this.master);
     // noise buffer
     const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=b;
@@ -35753,7 +35755,7 @@ PIC_G.s_cut=["","..........r","..........r",".........rRr",".........rRr",".....
 /* a pixel picture straight onto a canvas */
 function rfPic(x,k,X,Y,g){const R=PIC_G[k];if(!R)return;R.forEach((r,j)=>{for(let i=0;i<r.length;){const c=r[i];let n=1;while(r[i+n]===c)n++;if(c!=="."){x.fillStyle=PIC_C[c];x.fillRect(X+i*g,Y+j*g,n*g+.4,g+.4);}i+=n;}});}
 /* called by the ring for every one of these on screen */
-function rfDraw(x,f,t,W,H){const e=t-f.t0;if(e<0)return;const D=RF[f.k],s=f.s,h=H*.5,foot=H*.8,g=Math.max(2,Math.round(H/150)),cy=foot-h*.46,dir=f.dir,calm=HIT_CALM(),col=D.c;
+function rfDraw(x,f,t,W,H){const e=t-f.t0;if(e<0)return;const D=RF[f.k]||{},s=f.s,h=H*.5,foot=H*.8,g=Math.max(2,Math.round(H/150)),cy=foot-h*.46,dir=f.dir,calm=HIT_CALM(),col=D.c;
   if(!calm){x.save();
     /* (Man: "when anyone dodges it should feel a little like splitting into several of herself — Mali's own is already cool")
        the one that was aimed at comes apart in strips where she stood; two more fan out to the sides and fold back into the real one */
@@ -35771,7 +35773,7 @@ function rfDraw(x,f,t,W,H){const e=t-f.t0;if(e<0)return;const D=RF[f.k],s=f.s,h=
       if(e<260){const G2=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.62);G2.addColorStop(0,"rgba(200,0,30,0)");G2.addColorStop(1,`rgba(200,0,30,${.5*(1-e/260)})`);x.fillStyle=G2;x.fillRect(0,0,W,H);}}
     x.restore();}
   if(f.k==="card"){if(!calm){skFxDraw(x,{k:"pas",t:e,cx:s.x,cy,h,g,col:f.col});if(f.r>1)skFxDraw(x,{k:"",th:"S",t:e,cx:s.x-h*.2,cy,h,g,col:f.col});}return;}
-  rfWord(x,f,D,e,W,H,calm);}
+  if(!FS.banner||t-FS.banner.t0>1900)rfWord(x,f,D,e,W,H,calm);} /* a named finishing move already has the top of the ring */
 /* (Man: "the words are better without a box — and don't forget the juice") each letter lands on its own; every kind of moment moves its own way */
 const RF_SEG=typeof Intl!=="undefined"&&Intl.Segmenter?new Intl.Segmenter("th",{granularity:"grapheme"}):null,RF_GL={};
 const rfGl=t=>RF_GL[t]||(RF_GL[t]=RF_SEG?[...RF_SEG.segment(t)].map(q=>q.segment):[...t]);
@@ -35986,7 +35988,7 @@ FS.mid=function(x,t){const C=FS.cnt;if(C)rcRef(x,C,C.now||t,FS.cv.height);};
   x.save();x.translate(cx,cy);x.scale(z,z);x.translate(-cx,-cy);R.call(S,t);x.restore();
   /* the lights go down around her, breathing with the heart */
   const d=C.landed?(C.fin?1-c:Math.min(1,(t-C.land)/300/v)):.5*a;if(d>0){const hot=Math.max(0,C.i-6)/4,g=x.createRadialGradient(W/2,H*.62,H*.3,W/2,H*.62,W*.62);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,`rgba(${Math.round(60*hot)},0,${Math.round(18-10*hot)},${(.72+.2*beat)*d})`);x.save();x.fillStyle=g;x.fillRect(0,0,W,H);x.restore();}
-  rcNum(x,C,t,W,H);};}
+  try{rcNum(x,C,t,W,H);}catch(e){console.warn(e);rcStop();}};}
 /* the numbers, and how it ends */
 function rcNum(x,C,t,W,H){const v=C.v,big=(s,X,Y,fs,col,lo,z,al,rot)=>{x.save();x.translate(X,Y);x.rotate(rot||0);x.scale(z,z);x.globalAlpha=al;x.font=`700 ${fs}px "Chakra Petch","Pixelify Sans",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";x.lineWidth=fs*.26;x.strokeStyle="#fff";x.strokeText(s,0,0);x.lineWidth=fs*.17;x.strokeStyle="#0d0717";x.strokeText(s,0,0);const g=x.createLinearGradient(0,-fs*.45,0,fs*.45);g.addColorStop(0,"#fff");g.addColorStop(.35,col);g.addColorStop(1,lo);x.fillStyle=g;x.fillText(s,0,0);x.restore();};
   const X=W/2-C.out*W*.1,Y=H*.29;
@@ -36002,19 +36004,19 @@ function rcNum(x,C,t,W,H){const v=C.v,big=(s,X,Y,fs,col,lo,z,al,rot)=>{x.save();
 /* sounds: time stretching, the body landing, a heart, a drone that will not resolve, a drum and the whole stand shouting each number */
 function rcShout(D,t,g,f){const c=AU.ctx,b=c.createBiquadFilter(),b2=c.createBiquadFilter(),G2=c.createGain();b.type="bandpass";b.frequency.value=760;b.Q.value=1.1;b2.type="lowpass";b2.frequency.value=2400;G2.gain.setValueAtTime(.0001,t);G2.gain.exponentialRampToValueAtTime(g,t+.03);G2.gain.exponentialRampToValueAtTime(g*.5,t+.12);G2.gain.exponentialRampToValueAtTime(.0001,t+.24);b.connect(b2);b2.connect(G2);G2.connect(D);
   for(let i=0;i<6;i++){const o=c.createOscillator();o.type="sawtooth";const q=f*(1+(i-2.5)*.035)*(i%3===2?1.5:1);o.frequency.setValueAtTime(q*1.06,t);o.frequency.exponentialRampToValueAtTime(q*.9,t+.22);o.connect(b);o.start(t+i*.006);o.stop(t+.27);}SV.n(D,t,"bandpass",1500,.8,g*.5,.16);}
-FXN.rcslow=(D,t)=>{const s=FS.cnt?FS.cnt.slow/1000:.9;SV.n(D,t,"lowpass",5200,.8,.5,s,160);SV.o(D,t,"sine",230,.42,.01,s,34);SV.o(D,t,"triangle",920,.09,.01,s*.9,110);SV.n(D,t,"highpass",3800,.7,.22,.09);};
-FXN.rcland=(D,t)=>{SV.o(D,t,"sine",96,.95,.002,.55,27);SV.n(D,t,"lowpass",460,.7,.8,.26);SV.tum(D,t+.01,.5);SV.n(D,t+.05,"bandpass",1700,.6,.06,.4);};
+FXN.rcslow=(D,t)=>{const s=FS.cnt?FS.cnt.slow/1000:.9;SV.n(D,t,"lowpass",4200,.8,.17,s,160);SV.o(D,t,"sine",230,.3,.01,s,34);SV.o(D,t,"triangle",920,.09,.01,s*.9,110);SV.n(D,t,"highpass",3800,.7,.22,.09);};
+FXN.rcland=(D,t)=>{SV.o(D,t,"sine",96,.6,.002,.55,27);SV.n(D,t,"lowpass",460,.7,.45,.26);SV.tum(D,t+.01,.34);SV.n(D,t+.05,"bandpass",1700,.6,.06,.4);};
 FXN.rcheart=(D,t)=>{SV.o(D,t,"sine",74,.62,.006,.13,40);SV.o(D,t+.15,"sine",62,.42,.006,.16,34);};
 FXN.rcdrone=(D,t)=>{const L=FS.cnt?FS.cnt.len:3;[[55,.13],[58.3,.09],[110,.05],[116.5,.045]].forEach(([f,g],i)=>{const o=SV.o(D,t,i<2?"triangle":"sine",f,g,L*.75,L*.32);o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.12,t+L);});SV.n(D,t,"bandpass",420,2.5,.05,L*.3,1500,L*.72);};
 for(let i=1;i<=10;i++)FXN["rcn"+i]=(D,t)=>{const m=[57,58,60,61,63,64,66,67,69,72][i-1],g=.2+i*.014;SV.wood(D,t,.14+i*.012,i>7);SV.tum(D,t,.2+i*.03);SV.mal(D,t,m+12,g*.7);SV.ep(D,t,m,.13,.3);rcShout(D,t+.012,.16+i*.02,150+i*7);if(i>7){SV.ching(D,t,.12);SV.o(D,t,"sine",82,.4,.002,.2,40);}};
 FXN.rcup=(D,t)=>{[72,76,79,84,88].forEach((m,i)=>SV.mal(D,t+i*.06,m,.2));SV.ching(D,t+.04,.2);SV.tum(D,t,.4);SV.tum(D,t+.16,.3);rcShout(D,t+.02,.3,230);SV.bell(D,t+.3,91,.07);};
-FXN.rcko=(D,t)=>{SV.o(D,t,"sine",110,1,.002,.7,26);SV.n(D,t,"lowpass",900,.7,.9,.35);[0,.105,.21].forEach((d,i)=>{SV.tum(D,t+.09+d,.5+i*.08);SV.n(D,t+.09+d,"bandpass",1400,.7,.3,.1);});[0,.3,.6].forEach(d=>[1,2.76,5.4].forEach((k,j)=>SV.o(D,t+.42+d,"sine",880*k,.26/(j+1),.002,1.1/(j+1))));rcShout(D,t+.3,.34,240);SV.ching(D,t+.3,.24);[76,79,84,88,91,96].forEach((m,i)=>SV.mal(D,t+.6+i*.07,m,.16));};
+FXN.rcko=(D,t)=>{SV.o(D,t,"sine",110,.58,.002,.7,26);SV.n(D,t,"lowpass",900,.7,.4,.35);[0,.105,.21].forEach((d,i)=>{SV.tum(D,t+.09+d,.34+i*.06);SV.n(D,t+.09+d,"bandpass",1400,.7,.3,.1);});[0,.3,.6].forEach(d=>[1,2.76,5.4].forEach((k,j)=>SV.o(D,t+.42+d,"sine",880*k,.26/(j+1),.002,1.1/(j+1))));rcShout(D,t+.3,.34,240);SV.ching(D,t+.3,.24);[76,79,84,88,91,96].forEach((m,i)=>SV.mal(D,t+.6+i*.07,m,.16));};
 
 </script>
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="fd880d1be4";
+var B="1d54f0cd85";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";

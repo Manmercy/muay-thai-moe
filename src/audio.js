@@ -18,7 +18,7 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
      Until the file has loaded (or if it fails) the old procedural title music plays. */
   trk:null,trkBuf:null,trkLoad:null,trkG:null,trkMode:null,trkPre:0,
   init(){if(this.ctx)return true;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;this.ctx=new C();}catch(e){return false;}
-    const c=this.ctx;this.master=c.createGain();this.master.gain.value=this.muted?0:.8;this.master.connect(c.destination);
+    const c=this.ctx;this.master=c.createGain();this.master.gain.value=this.muted?0:.8;/* v1.91.561: a limiter at the very end — a big hit, the crowd and the band together used to go over the top and crackle */try{const L=c.createDynamicsCompressor(),P=c.createGain();L.threshold.value=-5;L.knee.value=2;L.ratio.value=20;L.attack.value=.002;L.release.value=.14;P.gain.value=.75;this.master.connect(L);L.connect(P);P.connect(c.destination);}catch(e){this.master.connect(c.destination);}
     this.music=c.createGain();this.music.gain.value=.32;this.music.connect(this.master);this.sfxBus=c.createGain();this.sfxBus.gain.value=.9;this.sfxBus.connect(this.master);
     // noise buffer
     const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=b;
