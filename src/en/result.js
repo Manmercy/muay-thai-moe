@@ -101,7 +101,7 @@ function resCard(F,U){const r=F.result,win=r.win==="A",draw=r.win==="D",C=F.card
    ${typeof spRow==="function"?spRow(U):""}
    ${L.length?`<div class="rsy"><h4><b>${win?"Why she won":draw?"Why it was not a win":"Why she lost"}</b>${win?"":"<span>What to do</span>"}</h4><ol>${L.map(([,t,x,ic],i)=>`<li style="--i:${i}"><i>${PIC(ic)||PIC("target")}<b>${i+1}</b></i><span>${esc(t)}</span>${x?`<em>${esc(x)}</em>`:""}</li>`).join("")}</ol></div>`:""}
    <div class="rsdt" data-rd="1000"><div class="rsg">${D.map(bar).join("")}</div>${resRounds(C)}${say}</div>
-   <div class="ctrl frgo rsb"><button class="btn" data-act="frev">Review</button><button class="btn primary" data-act="fdone">Next ▸</button></div></div>`;}
+   <div class="ctrl frgo rsb"><button class="btn" data-act="frev">Review</button>${typeof shpKey==="function"?shpKey("fight"):""}<button class="btn primary" data-act="fdone">Next ▸</button></div></div>`;}
 /* the line she says after the bell hangs over her own head, whatever the size of the ring (Man, 27 Dec: on a computer it floated off to the right) */
 function bubPlace(){const e=document.querySelector(".stagewrap .obub"),cv=e&&document.getElementById("fstage"),s=FS.B;if(!cv||!s||!cv.clientWidth)return;const W=cv.width,H=cv.height,q=cv.clientWidth/W,h=H*.5*(typeof ringK==="function"?ringK(s.f):1),w=e.parentElement,
    hx=cv.offsetLeft+(s.x+(s.ko?h*.74:h*.02))*q,hy=cv.offsetTop+(H*.8-h*(s.ko?.36:.9))*q,bw=e.offsetWidth,L=Math.max(cv.offsetLeft+4,Math.min(cv.offsetLeft+cv.clientWidth-bw-4,hx-bw*.4)),B=Math.min(w.clientHeight-hy+9,w.clientHeight-cv.offsetTop-e.offsetHeight-3),k=Math.round(L)+"/"+Math.round(B);

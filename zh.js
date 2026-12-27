@@ -11740,7 +11740,7 @@ function sceneNext(){const S=UI.scene;if(!S)return;
   const d=S.done;UI.scene=null;save();render();if(d)d();}
 // v1.35: once she is close she calls you by name, not by title
 function nameCall(n,t){if(typeof t!=="string"||!G||!G.F[n]||!G.F[n].canon||(G.F[n].bond||0)<25)return t;const nm=G.player.name;return t.replace(/^ผู้จัดการ(?=คะ|ครับ|!|…| )/,""+nm).replace(/^Manager(?=[,!…. ])/,nm);}
-function sceneChoose(k){const S=UI.scene,c=S.cur.choice[k];AU.sfx("ui");if(c.fx)c.fx(G);S.steps.splice(S.i+1,0,...(c.then||[]));S.i++;sceneNext();}
+function sceneChoose(k){const S=UI.scene,c=S.cur.choice[k];if(!c||c.dn)return;AU.sfx("ui");if(c.fx)c.fx(G);S.steps.splice(S.i+1,0,...(c.then||[]));S.i++;sceneNext();}
 /* v1.91.77: art drawn crouching/sitting (not standing full height) is shown smaller so heads match everyone else */
 const STAND_LOW=["npc:thief"],STAND_SOLO=["lada"];
 /* Most scene portraits are 960px tall; these painted originals are about 1500px tall. */
@@ -11827,7 +11827,7 @@ function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?(qCoach
     ${c.ask==="name"?`<div class="vask"><label for="vname">你的名字（经理）</label><div class="vaskrow"><input id="vname" maxlength="14" autocomplete="off" enterkeyhint="done" placeholder="${esc(G.player.name)}" value="${esc(UI.vnameVal||"")}"><button class="btn gold" data-act="vname">确定</button></div><small>可以留空，之后在设置里能改</small></div>${(setTimeout(()=>{const e=document.getElementById("vname");if(e&&UI.vnameFocus&&document.activeElement!==e){e.focus();const n=e.value.length;try{e.setSelectionRange(n,n);}catch(x){}}},0),"")}`:c.choice?`<div class="choices${c.choice.some(o=>o.face||o.fc)?` who n${c.choice.filter(o=>o.face||o.fc).length}`:c.choice.some(o=>o.pic||o.pim)&&typeof rtImg==="function"?" tiles":""}">${(UI._ck!==c?(UI._ck=c,UI._ct=Date.now()):0,"")}${c.choice.map((o,i)=>{if(o.face)return `<button class="cface${o.ok?" ok":""}" style="order:${o.at||0}" data-act="vchoose" data-v="${i}" ${o.ok?"disabled":""}><img src="${ASSET}${o.face}_face.webp" alt=""><b>${esc(o.t)}</b><small>${o.ok?"已打招呼":esc(o.sub||"")}</small></button>`; /* v1.91.566: a board of people to talk to */const t=val(o.t),m0=t.match(/^(.*?)\s*\(([^()]*)\)\s*$/),m=m0&&m0[1].trim()?m0:null,act=m0&&!m0[1].trim();
       /* v1.91.567: somebody to send or go with = her face; something to do in town = a picture */
       if(o.fc)return `<button class="cface" data-act="vchoose" data-v="${i}"><img src="${faceSrc(o.fc,"happy",o.fl)}" alt=""><b>${esc(m?m[1]:t)}</b>${m?`<small>${esc(m[2])}</small>`:""}</button>`;
-      if((o.pic||o.pim)&&typeof rtImg==="function")return `<button class="ctile${o.wd?" wd":""}" data-act="vchoose" data-v="${i}">${o.pim?`<img class="cpim" src="${o.pim}" alt="">`:rtImg(o.pic,2)}<span>${esc(m?m[1]:t)}${m?`<small>${esc(m[2])}</small>`:""}</span></button>`;
+      if((o.pic||o.pim)&&typeof rtImg==="function")return `<button class="ctile${o.wd?" wd":""}${o.dn?" dn":""}${o.hot?" hot":""}" data-act="vchoose" data-v="${i}"${o.dn?" disabled":""}>${o.pim?`<img class="cpim" src="${o.pim}" alt="">`:rtImg(o.pic,2)}<span>${esc(m?m[1]:t)}${m?`<small>${esc(m[2])}</small>`:""}</span></button>`;
       return `<button data-act="vchoose" data-v="${i}" ${act?'class="cact"':""}>${esc(act?m0[2]:m?m[1]:t)}${m?`<small class="cfx">${esc(m[2])}</small>`:""}</button>`;}).join("")}</div>`:
      `${who?`<div class="who">${tag}<b>${who}</b></div>`:""}<div class="txt ${c.n==="nar"?"nar":""}">${esc(thLat(c.t||""))}</div><div class="nextc">点击继续 ▸</div>`}
    </div><button class="btn sm vskip" data-act="vskip">跳过场景</button></div>`;}
@@ -14527,7 +14527,7 @@ const BAG={st:null,
        ${R.c.miss===0&&R.maxc>0?`<div class="fullcombo">FULL COMBO!</div>`:""}<p class="center"><b>${R.score}</b> 分 · 最高连击 ${R.maxc} · 准确率 ${Math.round(R.acc*100)}%</p>
        <p class="center meta">完美 ${R.c.perfect} · 很好 ${R.c.great} · 还行 ${R.c.ok} · 失误 ${R.c.miss}${R.best?" · <b class=\"goldt\">新纪录！</b>":""}</p>
        ${S.practice?`<p class="center meta">练习模式 · 没有奖励</p>`:`<p class="center">${R.rw}</p>`}
-       <div class="mfoot roadbtns"><button class="btn" data-mb="again">再玩一次（练习）</button><button class="btn primary" data-mb="close">回拳馆</button></div></div>`;}},
+       <div class="mfoot roadbtns">${shpKey("song")}<button class="btn" data-mb="again">再来一局（练习）</button><button class="btn primary" data-mb="close">返回拳馆</button></div></div>`;}},
   start(){const S=this.st;AU.resume&&AU.resume();try{AU.stopMusic();}catch(e){}
     G.mini=G.mini||{};G.mini.bagLast=S.id;G.mini.bagDk=S.dk;
     const song=S.duel?null:(BAG_SONGS.find(x=>x.id===S.song)||songPickDefault(G,S.dk));S.songObj=song;const C=bagChart(G,S.dk,S.mode==="somtam"?5000:0,song);if(S.duel){const cut=C.beat*4*(1+S.duel.bars);C.notes=C.notes.filter(n=>n.t<cut);C.end=cut+C.beat;}S.notes=C.notes;S.end=C.end;S.beat=C.beat;S.phase="play";S.cf={};S.lead=0;S.mstreak=0;S.lastMiss=0;S.missT=0;S.leadT=0;S.score=0;S.combo=0;S.maxc=0;S.c={perfect:0,great:0,ok:0,miss:0};S.fx=[];S.hitT=-9;S.hitK="L";S.shk=null;S.cpop=null;S.rings=[]; /* v1.91.535: a miss in the last round kept shaking the next one (up to 500 px) */
@@ -28341,7 +28341,7 @@ function resCard(F,U){const r=F.result,win=r.win==="A",draw=r.win==="D",C=F.card
    ${typeof spRow==="function"?spRow(U):""}
    ${L.length?`<div class="rsy"><h4><b>${win?"赢的原因":draw?"没赢的原因":"输的原因"}</b>${win?"":"<span>怎么改</span>"}</h4><ol>${L.map(([,t,x,ic],i)=>`<li style="--i:${i}"><i>${PIC(ic)||PIC("target")}<b>${i+1}</b></i><span>${esc(t)}</span>${x?`<em>${esc(x)}</em>`:""}</li>`).join("")}</ol></div>`:""}
    <div class="rsdt" data-rd="1000"><div class="rsg">${D.map(bar).join("")}</div>${resRounds(C)}${say}</div>
-   <div class="ctrl frgo rsb"><button class="btn" data-act="frev">回顾</button><button class="btn primary" data-act="fdone">下一步 ▸</button></div></div>`;}
+   <div class="ctrl frgo rsb"><button class="btn" data-act="frev">回顾</button>${typeof shpKey==="function"?shpKey("fight"):""}<button class="btn primary" data-act="fdone">下一步 ▸</button></div></div>`;}
 /* the line she says after the bell hangs over her own head, whatever the size of the ring (Man, 27 Dec: on a computer it floated off to the right) */
 function bubPlace(){const e=document.querySelector(".stagewrap .obub"),cv=e&&document.getElementById("fstage"),s=FS.B;if(!cv||!s||!cv.clientWidth)return;const W=cv.width,H=cv.height,q=cv.clientWidth/W,h=H*.5*(typeof ringK==="function"?ringK(s.f):1),w=e.parentElement,
    hx=cv.offsetLeft+(s.x+(s.ko?h*.74:h*.02))*q,hy=cv.offsetTop+(H*.8-h*(s.ko?.36:.9))*q,bw=e.offsetWidth,L=Math.max(cv.offsetLeft+4,Math.min(cv.offsetLeft+cv.clientWidth-bw-4,hx-bw*.4)),B=Math.min(w.clientHeight-hy+9,w.clientHeight-cv.offsetTop-e.offsetHeight-3),k=Math.round(L)+"/"+Math.round(B);
@@ -29980,4 +29980,110 @@ const trWay=(sel,a,b)=>{const L=[...document.querySelectorAll(sel)].map(e=>e.dat
    T.querySelectorAll(".q-w").forEach(e=>{if(e.offsetTop<H+40)mcAnim(e,[{opacity:0},{opacity:1}],{duration:120,delay:70,easing:"steps(3)",fill:"backwards"});});};
  for(const k of ["skfam","skline"]){const o=ACT[k];if(o)ACT[k]=function(){const r=o.apply(this,arguments);pop();return r;};}
  const p=ACT.ptab;ACT.ptab=function(d){const r=p.apply(this,arguments);if(d&&d.v==="skill")pop();return r;};}
+
+/* ================= v1.91.567 (Man, 28 Dec 2026): "lots of bouncy animation, cute effects, but still smooth" =================
+   · every key gives when it is pressed and springs back   · the ones that matter throw a little handful of pixel stars or hearts
+   · whoever starts to talk hops, and her mood shows for a moment beside her head   · answers, windows, map pins and cards pop into place one after the other
+   Only `scale`, `translate`, `rotate` and opacity move (nothing on the page is laid out again), the handful is one small canvas that sleeps when it is empty,
+   nothing takes a tap, and people who asked for less motion get none of it. The ring stays as it was. */
+const BN_S="cubic-bezier(.34,1.56,.64,1)",bnCalm=()=>JUICE_RM()||pfxCalm();
+/* ---------- the handful ---------- */
+const BN_G={star:["...o...","..oyo..","oooyooo",".oywyo.","..yyy..",".oyoyo.",".oo.oo."],heart:[".oo.oo.","oRrorro","orrrrro","orrrrro",".orrro.","..oro..","...o..."],spark:["...w...","...w...","..wyw..","wwywyww","..wyw..","...w...","...w..."],note:["..ooo..","..obbo.","..obob.","..ob.o.",".oob...","obbb...",".oo...."],dot:[".oo.","obbo","obbo",".oo."],leaf:["....oo.","..oggo.",".oggGo.","oggGo..","ogGo...",".oo...."],drop:["...o...","..obo..","..obo..",".obbbo.","obwbbbo",".obbbo.","..ooo.."],puff:["..www..",".wwwww.","wwwwwww","wwwwwww",".wwwww."],mad:["r..r..r",".r.r.r.","..r.r..","rr...rr","..r.r..",".r.r.r.","r..r..r"],bang:["orrro","orrro","orrro",".oro.",".oro.",".....",".oro.",".ooo."]};
+const BN_C={o:"#1b1030",y:"#ffd34d",w:"#fff6e0",r:"#ff4d6d",R:"#ffb3c1",b:"#5ad1ff",g:"#4fd07a",G:"#2f9a5a"},BN_SP={};
+function bnSp(k){if(BN_SP[k])return BN_SP[k];const g=BN_G[k],c=document.createElement("canvas");c.width=Math.max(...g.map(r=>r.length));c.height=g.length;const x=c.getContext("2d");g.forEach((r,j)=>[...r].forEach((q,i)=>{if(BN_C[q]){x.fillStyle=BN_C[q];x.fillRect(i,j,1,1);}}));return BN_SP[k]=c;}
+const BN={L:[],cv:null,on:0,U:3};
+function bnPuff(x,y,kinds,n,o={}){if(bnCalm()||document.hidden)return;let c=BN.cv;if(!c||!c.isConnected){c=BN.cv=document.createElement("canvas");c.id="bnfx";document.body.appendChild(c);}const U=BN.U,w=Math.ceil(innerWidth/U),h=Math.ceil(innerHeight/U);if(c.width!==w||c.height!==h){c.width=w;c.height=h;c.style.width=w*U+"px";c.style.height=h*U+"px";}c.style.display="";
+  const K=[].concat(kinds||"star");for(let i=0;i<n&&BN.L.length<70;i++){const a=o.up?-Math.PI/2+(i/(n-1||1)-.5)*1.7:-Math.PI/2+(i/n)*Math.PI*2,s=(o.v||78)*(.72+((i*37)%10)/18);BN.L.push({x:x/U,y:y/U,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(o.up?34:26),g:o.g==null?210:o.g,t:-(o.d||0)-i*(o.st||0),T:(o.T||.62)+((i*53)%10)/50,s:bnSp(K[i%K.length]),q:i});}
+  if(!BN.on){BN.on=1;BN.last=performance.now();requestAnimationFrame(bnTick);}}
+function bnTick(now){const c=BN.cv;if(!c||!c.isConnected||!BN.L.length){BN.on=0;BN.L.length=0;if(c)c.style.display="none";return;}const dt=Math.min(.04,(now-BN.last)/1000);BN.last=now;const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
+  for(const p of BN.L){p.t+=dt;if(p.t<0)continue;p.vy+=p.g*dt;p.vx*=1-1.6*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const k=p.t/p.T;if(k>=1)continue;if(k>.72&&Math.floor(p.t*30)%2)continue;x.drawImage(p.s,Math.round(p.x-p.s.width/2+(p.g<60?Math.sin(p.t*7+p.q)*2:0)),Math.round(p.y-p.s.height/2));}
+  BN.L=BN.L.filter(p=>p.t<p.T);requestAnimationFrame(bnTick);}
+/* ---------- keys ---------- */
+const bnKey=t=>{const e=t&&t.closest&&t.closest("button,summary,[role=button],.fcard,.pcard [data-id]");if(!e||e.disabled||e.classList.contains("vtap")||e.closest(".rmctl"))return null;const r=e.getBoundingClientRect();return r.width*r.height>innerWidth*innerHeight*.5?null:e;};
+const bnSpring=(e,k=1)=>mcAnim(e,[{scale:`${1-.05*k} ${1-.075*k}`},{scale:`${1+.055*k} ${1+.075*k}`,offset:.38},{scale:`${1-.02*k} ${1-.025*k}`,offset:.68},{scale:"1 1"}],{duration:300,easing:"ease-out"});
+const bnTwin=e=>{if(e.isConnected)return e;const D=e.dataset;if(!D||!D.act)return null;return [...document.querySelectorAll(`[data-act="${CSS.escape(D.act)}"]`)].find(q=>q.dataset.v===D.v&&q.dataset.id===D.id)||null;};
+{let dn=null,A=null;const up=()=>{if(A){try{A.cancel();}catch(x){}}A=null;const e=dn;dn=null;return e;};
+ document.addEventListener("pointerdown",e=>{if(bnCalm())return;up();const k=bnKey(e.target);if(!k)return;dn=k;A=mcAnim(k,[{scale:"1 1"},{scale:".95 .925"}],{duration:60,fill:"forwards",easing:"ease-out"});},{capture:true,passive:true});
+ document.addEventListener("pointercancel",()=>up(),true);
+ document.addEventListener("pointerup",()=>{const e=up();if(!e)return;if(e.isConnected)bnSpring(e);},{capture:true,passive:true});
+ /* the page is often drawn again by the tap itself: the key that took its place does the springing */
+ document.addEventListener("click",e=>{if(bnCalm())return;const k=bnKey(e.target);if(!k)return;const r=k.getBoundingClientRect(),X=e.clientX||r.left+r.width/2,Y=e.clientY||r.top+r.height/2,big=k.matches(".primary,.gold,.ctile,.cface,.rm-go,.rm-pin,.rm-book,.rmc-m,.choices button"),love=k.matches(".cface")||k.matches(".choices button")&&!k.matches(".hot,.dn");
+  if(big&&!UI.fight)bnPuff(X,Y,love?["heart","spark"]:k.matches(".rm-pin,.rm-book")?["spark","star"]:["star","dot","spark"],k.matches(".primary,.rm-go,.hot")?9:6);
+  setTimeout(()=>{if(k.isConnected)return;const q=bnTwin(k);if(q)bnSpring(q,.8);},16);},true);}
+/* ---------- somebody talks ---------- */
+const BN_M={happy:{k:["spark","star"],n:5,hop:1},flustered:{k:["heart"],n:4,up:1,sway:1},surprised:{b:"bang",jump:1},angry:{b:"mad",shake:1},sad:{b:"drop",sink:1},cry:{b:"drop",sink:1},pout:{k:["puff"],n:3,squash:1}};
+function bnTalk(S,c){const im=document.querySelector(".vn .cast .stand.on:not(.back)");if(!im)return;const key=c.n+"|"+(c.who||""),f=c.f||"",same=BN.who===key,mood=!same||BN.f!==f;BN.who=key;BN.f=f;if(same&&!mood)return;const M=BN_M[f]||{},T=(k,d,e)=>mcAnim(im,k,{duration:d,easing:e||"ease-out"});
+  if(M.sink)T([{translate:"0 0"},{translate:"0 5px",offset:.4},{translate:"0 3px",offset:.8},{translate:"0 0"}],900,"ease-in-out");
+  else if(M.shake)T([{translate:"0 0"},{translate:"-6px 0"},{translate:"6px 0"},{translate:"-4px 0"},{translate:"3px 0"},{translate:"0 0"}],340);
+  else if(M.jump)T([{translate:"0 0"},{translate:"0 -20px",offset:.32},{translate:"0 3px",offset:.62},{translate:"0 -4px",offset:.8},{translate:"0 0"}],440);
+  else if(M.sway)T([{rotate:"0deg"},{rotate:"-1.1deg",offset:.25},{rotate:"1.1deg",offset:.6},{rotate:"0deg"}],720,"ease-in-out");
+  else if(M.squash)T([{scale:"1 1"},{scale:"1.02 .975",offset:.35},{scale:"1 1"}],320,BN_S);
+  else if(M.hop&&!same)T([{translate:"0 0"},{translate:"0 -12px",offset:.24},{translate:"0 2px",offset:.46},{translate:"0 -6px",offset:.66},{translate:"0 0"}],460);
+  else if(!same)T([{translate:"0 0"},{translate:"0 -7px",offset:.35},{translate:"0 1px",offset:.7},{translate:"0 0"}],300);
+  /* the little sign beside her head: past her hair, never over her face */
+  if(!M.k&&!M.b)return;const r=im.getBoundingClientRect(),cx=r.left+r.width*(parseFloat(im.style.getPropertyValue("--cx"))||.5),q=Math.min(r.height*.15,innerWidth*.24),left=im.classList.contains("r"),X=Math.max(24,Math.min(innerWidth-24,cx+(left?-q:q))),Y=Math.max(64,innerHeight*(innerWidth<=760?.255:.215));
+  if(M.k)bnPuff(X,Y,M.k,M.n,M.up?{up:1,g:-30,v:26,T:.95,st:.08}:{v:54,T:.6,st:.02});
+  if(M.b){document.querySelectorAll(".bnem").forEach(e=>e.remove());const e=document.createElement("i"),c=bnSp(M.b);e.className="bnem";e.setAttribute("aria-hidden","true");const k=document.createElement("canvas");k.width=c.width;k.height=c.height;k.getContext("2d").drawImage(c,0,0);e.appendChild(k);e.style.cssText=`left:${X}px;top:${Y}px;--w:${c.width*5}px`;document.body.appendChild(e);
+    const a=mcAnim(e,M.sink?[{translate:"0 -8px",opacity:0},{translate:"0 0",opacity:1,offset:.25},{translate:"0 26px",opacity:1,offset:.75},{translate:"0 38px",opacity:0}]:[{scale:".2",opacity:0},{scale:"1.35",opacity:1,offset:.22},{scale:"1",offset:.36},{scale:"1.08",offset:.6},{scale:"1",opacity:1,offset:.84},{scale:".7",opacity:0}],{duration:M.sink?1000:820,easing:"ease-out"});if(a)a.onfinish=()=>e.remove();else e.remove();}}
+/* ---------- things that arrive one after the other ---------- */
+const bnRow=(L,o={})=>[...L].slice(0,24).forEach((e,i)=>mcAnim(e,[{scale:o.s||".8",translate:o.y===0?"0 0":`0 ${o.y||12}px`,opacity:0},{scale:"1",translate:"0 0",opacity:1}],{duration:o.d||300,delay:(o.w||0)+(o.at?o.at(e,i):i*(o.st||38)),easing:BN_S,fill:"backwards"}));
+{let P={};const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(bnCalm()||typeof G==="undefined")return r;const S=UI.scene,c=S&&S.cur,M=UI.modal,m=M?M.type:"",sel=UI.rgSel||"";
+   if(S&&c&&c!==P.c&&!UI.fight){if(c.choice){const L=document.querySelectorAll(".vn .choices>button");if(L.length){bnRow(L,{st:46,y:14});L.forEach((e,i)=>{const q=e.querySelector(".rti,.cpim,img");mcAnim(q,[{rotate:"0deg",scale:"1"},{rotate:"-9deg",scale:"1.12"},{rotate:"7deg",scale:"1.06"},{rotate:"0deg",scale:"1"}],{duration:300,delay:300+i*46,easing:"ease-out"});});}}else if(!c.cg&&c.t)bnTalk(S,c);}
+   if(!S){BN.who=BN.f=null;}
+   if(m&&m!==P.m){if(m==="rgtravel"&&!sel){const C=typeof RM_CAMP!=="undefined"?RM_CAMP:[0,0];bnRow(document.querySelectorAll(".rm-pin"),{s:".2",y:0,d:340,w:120,at:e=>Math.hypot((parseFloat(e.style.left)||0)-C[0]/1.95,(parseFloat(e.style.top)||0)-C[1]/3.33)*7});bnRow(document.querySelectorAll(".rm-side>*"),{s:".9",y:30,w:260,st:70});mcAnim(document.querySelector(".rm-camp i"),[{translate:"0 0"},{translate:"0 -9px"},{translate:"0 0"},{translate:"0 -4px"},{translate:"0 0"}],{duration:520,delay:80,easing:"ease-out"});}
+     else if(m==="rgplan"){bnRow(document.querySelectorAll(".rmc"),{st:40});}
+     else if(m==="rgbook"){bnRow(document.querySelectorAll(".rb-tab"),{st:34,y:-10});bnRow(document.querySelectorAll(".rb-st span,.rb-cups span,.rb-phs figure,.rb-ep li"),{st:26,w:120,s:".7"});}
+     else if(!P.m&&!/^(gift|draw|pack|cardopen|album|winpop|report)/.test(m)){const e=document.querySelector(".overlay>.modal");if(e&&!e.classList.contains("m-pop")&&e.offsetHeight<innerHeight-10)mcAnim(e,[{scale:".9",opacity:.2},{scale:"1.02",opacity:1,offset:.6},{scale:"1"}],{duration:240,easing:"ease-out"});}}
+   else if(m==="rgbook"&&P.rb!==UI.rgBk)bnRow(document.querySelectorAll(".rb-st span,.rb-cups span,.rb-phs figure,.rb-ep li"),{st:24,s:".7"});
+   else if(m==="rgtravel"&&sel&&sel!==P.sel){bnRow(document.querySelectorAll(".rm-qr,.rm-pump,.rm-fa span"),{st:46,w:110,s:".9"});}
+   if(UI.tab!==P.tab&&P.tab){const e=document.querySelector(`nav.tabs [data-act="tab"][data-v="${UI.tab}"]`);if(e)mcAnim(e.querySelector("svg,img,canvas,i")||e,[{translate:"0 0",scale:"1"},{translate:"0 -7px",scale:"1.14",offset:.35},{translate:"0 1px",scale:".95",offset:.65},{translate:"0 0",scale:"1"}],{duration:340,easing:"ease-out"});}
+   P={c,m,sel,tab:UI.tab,rb:UI.rgBk};}catch(e){console.warn("bounce",e);}return r;};}
+
+/* ================= v1.91.567 (Man, 28 Dec 2026): "every fight result or mini-game could be shared as a picture; it would be fun, and players can keep the memory" =================
+   One small camera key on the result of a bout and of every mini-game. It takes the picture that is on the stage right now (or puts the winner on the song's own stage), prints it like a photo
+   with the result, the date in the game, the camp's name and a QR to the game, and hands it to the phone's own share sheet — or saves it. Nothing leaves the phone unless the player shares it. */
+const SHP={W:1080,H:1350,url:null,blob:null};
+Object.assign(PIC_G,{cam:["","","","......kkkkk","..kkkkWWWWWkkkkk",".kddkkkkkkkkkddkk",".krrrrrrrrrrrrrrk",".krrrrrkkkkkrrrgk",".krrrrkbBBbbkrrrk",".kRRRkbBwBbbbkRRk",".krrrkBBBbbbnkrrk",".krrrkbbbbbnnkrrk",".krrrrkbbbnnkrrrk",".kddddrkkkkkddddk","..kkkkkkkkkkkkkk","","","","",""]});
+const shpWhen=()=>G?`第${G.week}周 · 年 ${G.season||1}`:"",shpCamp=()=>`拳馆主：${(G&&G.player&&G.player.name)||"经理"}`;
+async function shpCard(o){try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}
+  const W=SHP.W,H=SHP.H,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),B=(X,Y,w,h,q)=>{x.fillStyle=q;x.fillRect(Math.round(X),Math.round(Y),Math.round(w),Math.round(h));},box=(X,Y,w,h,f,l,u=8)=>{B(X+u,Y,w-2*u,h,l);B(X,Y+u,w,h-2*u,l);B(X+u,Y+u,w-2*u,h-2*u,f);};
+  const F=(p,w)=>`${w||700} ${p}px "Chakra Petch","IBM Plex Sans Thai",sans-serif`,txt=(s,X,Y,p,q,al,w,mw)=>{x.font=F(p,w);if(mw){const m=x.measureText(s).width;if(m>mw){p=Math.floor(p*mw/m);x.font=F(p,w);}}x.fillStyle=q;x.textAlign=al||"left";x.textBaseline="alphabetic";x.fillText(s,X,Y);};
+  const col=o.col||"#ffd34d";B(0,0,W,H,"#1a1130");for(let j=0;j<H/24;j++)for(let i=0;i<W/24;i++)if((i*7+j*3)%5===0)B(i*24+8,j*24+8,8,8,"#251a42");
+  /* the photo */
+  const X=48,Y=48,w=W-96,h=784;B(X-16,Y-16,w+32,h+32,"#0d0818");B(X-10,Y-10,w+20,h+20,"#fff6e6");B(X,Y,w,h,"#120c22");x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();
+  try{if(o.src&&o.src.width){const r=Math.max(w/o.src.width,h/o.src.height),sw=w/r,sh=h/r,fy=o.fy==null?.5:o.fy;x.imageSmoothingEnabled=r<1;x.drawImage(o.src,(o.src.width-sw)*(o.fx==null?.5:o.fx),(o.src.height-sh)*fy,sw,sh,X,Y,w,h);}if(o.paint)await o.paint(x,X,Y,w,h);}catch(e){}
+  x.restore();B(X,Y,w,5,"rgba(0,0,0,.25)");
+  /* the words */
+  let y=Y+h+38;if(o.sign){const im=new Image(),m=/src="([^"]+)"/.exec(o.sign);if(m){im.src=m[1];try{await im.decode();const z=Math.min(5,Math.floor(560/im.width));x.imageSmoothingEnabled=false;x.drawImage(im,W/2-im.width*z/2,Y+h-im.height*z*.55,im.width*z,im.height*z);y=Y+h+im.height*z*.45+24;}catch(e){}}}
+  else if(o.title){box(W/2-w*.44,Y+h-46,w*.88,96,"#2b1f52",col,8);txt(o.title,W/2,Y+h+20,50,"#fff6e0","center",700,w*.82);y=Y+h+84;}
+  if(o.stars!=null){const st=[".....yy.....",".....yy.....","....yyyy....","yyyyyyyyyyyy",".yyyyyyyyyy.","..yyyyyyyy..","..yyyyyyyy..",".yyyy..yyyy.",".yy......yy."],z=7;for(let i=0;i<3;i++)st.forEach((r,j)=>[...r].forEach((q,k)=>{if(q==="y")B(W/2+(i-1)*112-42+k*z,y-8+j*z,z,z,i<o.stars?(j<4?"#ffe37a":"#ffc42e"):"#453a6e");}));y+=84;}
+  if(o.vs){const [a,b,s]=o.vs;box(X,y,w*.36,84,"#8a1c30","#0d0818");box(X+w*.64,y,w*.36,84,"#22459a","#0d0818");txt(a,X+w*.18,y+56,42,"#fff","center",700,w*.32);txt(b,X+w*.82,y+56,42,"#fff","center",700,w*.32);txt(s,W/2,y+64,66,col,"center",700,w*.26);y+=116;}
+  if(o.line)txt(o.line,W/2,y+40,40,"#ffe9b0","center",700,w);if(o.line2)txt(o.line2,W/2,y+(o.line?90:40),34,"#cfc2ea","center",600,w);
+  /* the foot: whose camp, when, and the way in */
+  const fy=H-178;B(0,fy,W,H-fy,"#0d0818");B(0,fy,W,6,col);const Q=CC_QR.split("|"),z=4,n=Q.length*z,qx=W-48-n,qy=fy+25;B(qx-10,qy-8,n+20,n+18,"#fff");Q.forEach((r,j)=>[...r].forEach((q,i)=>{if(q==="1")B(qx+i*z,qy+j*z,z,z,"#141020");}));
+  txt(shpCamp(),48,fy+66,44,"#fff","left",700,w-n-60);txt(`${shpWhen()}`,48,fy+108,30,"#ffd97a","left",600,w-n-60);txt("Muay Thai Moe · 网页免费玩",48,fy+148,28,"#b9add6","left",600,w-n-60);return c;}
+async function shpOpen(o){if(SHP.busy)return;SHP.busy=1;try{const c=await shpCard(o),b=await new Promise(r=>c.toBlob(r,"image/png"));if(!b){toast("这个浏览器无法保存图片");return;}shpShut();SHP.blob=b;SHP.k=o.k||"pic";SHP.url=URL.createObjectURL(b);
+   const e=document.createElement("div");e.id="shpov";e.setAttribute("role","dialog");e.setAttribute("aria-label","纪念照");e.innerHTML=`<div class="shp-in"><img src="${SHP.url}" alt="纪念照"><p>长按图片也能保存</p><div class="shp-b"><button class="btn" data-shp="x">关闭</button><button class="btn" data-shp="save">保存</button><button class="btn primary" data-shp="share">分享 ▸</button></div></div>`;document.body.appendChild(e);
+   try{AU.sfx("tick");}catch(x){}if(!bnCalm()){const f=document.createElement("i");f.className="shp-f";e.appendChild(f);mcAnim(f,[{opacity:1},{opacity:0}],{duration:320,easing:"ease-out",fill:"forwards"});mcAnim(e.querySelector("img"),[{scale:".5",rotate:"-9deg",opacity:0},{scale:"1.04",rotate:"1.6deg",opacity:1,offset:.6},{scale:"1",rotate:"0deg"}],{duration:420,easing:"ease-out"});bnPuff(innerWidth/2,innerHeight*.3,["star","heart","spark"],14,{v:120,T:.9});}
+   try{window.MTM_STATS&&MTM_STATS.track("photo_open",{kind:SHP.k});}catch(x){}}finally{SHP.busy=0;}}
+function shpShut(){const e=document.getElementById("shpov");if(e)e.remove();if(SHP.url){const u=SHP.url;setTimeout(()=>URL.revokeObjectURL(u),1500);}SHP.url=SHP.blob=null;}
+async function shpSend(save){if(!SHP.blob)return;const fn=`muay-thai-moe-${SHP.k}-${G?`y${G.season||1}w${G.week}`:"pic"}.png`,f=new File([SHP.blob],fn,{type:"image/png"});try{window.MTM_STATS&&MTM_STATS.track("photo_share",{kind:SHP.k,how:save?"save":"share"});}catch(e){}
+  try{if(!save&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Muay Thai Moe",text:"网页免费玩 https://manmercy.github.io/muay-thai-moe/?ref=share"});return;}
+    const a=document.createElement("a");a.href=SHP.url;a.download=fn;document.body.appendChild(a);a.click();a.remove();toast(save?"图片已保存":"此设备无法直接分享，已为你保存图片");}catch(e){if(e&&e.name==="AbortError")return;toast("长按图片即可保存");}}
+const shpKey=k=>`<button class="btn shp-k" data-shp="${k}" aria-label="拍下这个结果">${PIC("cam")}</button>`;
+/* a bout: the ring exactly as it stands after the bell */
+function shpFight(){const U=UI.fight,cv=document.getElementById("fstage");if(!U||!U.F||!cv)return;const F=U.F,r=F.result,win=r.win==="A",draw=r.win==="D",A=G.F[U.b.a],B=G.F[U.b.b],C=F.cards||[],sum=i=>C.reduce((n,c)=>n+c[i],0),ko=/KO/.test(r.type);
+  const s=document.createElement("canvas");s.width=cv.width;s.height=cv.height;s.getContext("2d").drawImage(cv,0,0);
+  return shpOpen({k:"fight",src:s,fy:.9,sign:resSign(win?"胜利！":draw?"平":"负",win?"win":draw?"draw":"lose"),col:win?"#ffd34d":draw?"#a9b6e6":"#ff8a96",vs:[A.name,B.name,ko&&!(C.length&&r.score)?(/TKO/.test(r.type)?"TKO":"KO"):C.length?`${sum(0)} – ${sum(1)}`:"VS"],line:ko?`${/TKO/.test(r.type)?"TKO":"KO"} · 第${r.round}回合 `:String(r.type||"").replace(/ *\(.+\)$/,""),line2:U.b.title||(U.b.tier&&TIERS[U.b.tier]?TIERS[U.b.tier].name:"")});}
+/* a mini-game drawn on the shared kit: the stage without the result window */
+function shpGame(M){const el=M&&M.el&&M.el(),cv=el&&el.querySelector(".rmst canvas");if(!cv)return;const s=document.createElement("canvas");s.width=cv.width;s.height=cv.height;s.getContext("2d").drawImage(cv,0,0);const p=el.querySelector(".rmpan"),t=p&&p.querySelector("h3"),res=p?[...p.querySelectorAll(".res span")].map(e=>e.textContent.trim()).filter(Boolean):[],st=p&&p.querySelector(".rmstar"),n=st?st.querySelectorAll(".on").length:null,T=((el.querySelector(".rmhud .sp")||el.querySelector(".rmhud b")||{}).textContent||"").trim();
+  return shpOpen({k:"game",src:s,fy:typeof RT_PLAY!=="undefined"&&M===RT_PLAY.photo?.14:.5,title:t?t.textContent:T,stars:n,line:res.slice(0,2).join(" · "),line2:t?T:""});}
+/* the drum songs and the somtam stall: the girl on the song's own stage */
+function shpBag(){const S=BAG.st,R=S&&S.res;if(!R)return;const f=G.F[S.id]||G.F.kati,bg=img(R.song?songBg(R.song,S.mode):"bg_gym_real.webp"),sh=img(sheetFor(f));
+  return shpOpen({k:"song",title:R.song?R.song.n:"训练结果",col:R.song?R.song.col:null,paint:async(x,X,Y,w,h)=>{try{await bg.decode();}catch(e){}try{await sh.decode();}catch(e){}if(bg.naturalWidth){const r=Math.max(w/bg.naturalWidth,h/bg.naturalHeight),a=w/r,b=h/r;x.drawImage(bg,(bg.naturalWidth-a)/2,(bg.naturalHeight-b)*.6,a,b,X,Y,w,h);}
+     x.fillStyle="rgba(12,6,26,.35)";x.beginPath();x.ellipse(X+w*.34,Y+h*.9,150,22,0,0,7);x.fill();x.imageSmoothingEnabled=false;drawFrame(x,sheetFor(f),ROW.win,1,X+w*.34,Y+h*.92,h*.72,false);x.font='700 300px "Chakra Petch","IBM Plex Sans Thai",sans-serif';x.textAlign="center";x.lineWidth=34;x.lineJoin="round";x.strokeStyle="#1a1030";x.strokeText(R.grade,X+w*.76,Y+h*.62);x.fillStyle="#ffd34d";x.fillText(R.grade,X+w*.76,Y+h*.62);},
+   line:`${R.score} 分 · 连击 ${R.maxc}`,line2:`${f.name} · 准确率 ${Math.round(R.acc*100)}%`});}
+{const p=RMK.pan;RMK.pan=function(M,h){p.call(this,M,h);if(h&&/rmstar|class="res"/.test(h)){const e=RMK.q(M,".rmpan");if(e){e.insertAdjacentHTML("beforeend",shpKey("game"));SHP.M=M;}}};}
+document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("[data-shp]"),ov=e.target&&e.target.id==="shpov";if(!b&&!ov)return;e.stopPropagation();e.preventDefault();const k=ov?"x":b.dataset.shp;if(k==="x")shpShut();else if(k==="save")shpSend(true);else if(k==="share")shpSend(false);else if(k==="fight")shpFight();else if(k==="game")shpGame(SHP.M);else if(k==="song")shpBag();},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("shpov")){e.stopPropagation();shpShut();}},true);
 

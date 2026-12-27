@@ -761,7 +761,7 @@ const BAG={st:null,
        ${R.c.miss===0&&R.maxc>0?`<div class="fullcombo">FULL COMBO!</div>`:""}<p class="center"><b>${R.score}</b> 分 · 最高连击 ${R.maxc} · 准确率 ${Math.round(R.acc*100)}%</p>
        <p class="center meta">完美 ${R.c.perfect} · 很好 ${R.c.great} · 还行 ${R.c.ok} · 失误 ${R.c.miss}${R.best?" · <b class=\"goldt\">新纪录！</b>":""}</p>
        ${S.practice?`<p class="center meta">练习模式 · 没有奖励</p>`:`<p class="center">${R.rw}</p>`}
-       <div class="mfoot roadbtns"><button class="btn" data-mb="again">再玩一次（练习）</button><button class="btn primary" data-mb="close">回拳馆</button></div></div>`;}},
+       <div class="mfoot roadbtns">${shpKey("song")}<button class="btn" data-mb="again">再来一局（练习）</button><button class="btn primary" data-mb="close">返回拳馆</button></div></div>`;}},
   start(){const S=this.st;AU.resume&&AU.resume();try{AU.stopMusic();}catch(e){}
     G.mini=G.mini||{};G.mini.bagLast=S.id;G.mini.bagDk=S.dk;
     const song=S.duel?null:(BAG_SONGS.find(x=>x.id===S.song)||songPickDefault(G,S.dk));S.songObj=song;const C=bagChart(G,S.dk,S.mode==="somtam"?5000:0,song);if(S.duel){const cut=C.beat*4*(1+S.duel.bars);C.notes=C.notes.filter(n=>n.t<cut);C.end=cut+C.beat;}S.notes=C.notes;S.end=C.end;S.beat=C.beat;S.phase="play";S.cf={};S.lead=0;S.mstreak=0;S.lastMiss=0;S.missT=0;S.leadT=0;S.score=0;S.combo=0;S.maxc=0;S.c={perfect:0,great:0,ok:0,miss:0};S.fx=[];S.hitT=-9;S.hitK="L";S.shk=null;S.cpop=null;S.rings=[]; /* v1.91.535: a miss in the last round kept shaking the next one (up to 500 px) */
