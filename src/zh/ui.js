@@ -2790,7 +2790,7 @@ function waiKhruScene(b){const me=G.F[b.a],first=!(G.flags&&G.flags.waiSeen);con
   /* v1.91.561 (Man, 27 Dec: "shorten the wai khru before the first fight"): a new camp's very first bout keeps the ritual in three lines and one choice — what to say to her.
      The dance is the first one she carries, with its usual effect; choosing dances comes with the next full wai khru */
   if(b.first&&first&&!away){const k=(ramChoices(me)[0])||"";if(k)ram(false)[0].fx();
-    return [{n:"nar",t:`爪哇笛响起，${me.name}戴上蒙空，三次跪拜，在擂台中央跳起拜师舞`},
+    return [{n:"nar",t:`双簧管响起，${me.name}戴上蒙空，三次跪拜，在擂台中央跳起拜师舞`},
       {n:"coach",t:"拜师舞，是比赛前感谢师父和父母的仪式"},
       {n:me.id,f:"happy",l:"fight",t:own,choice:cheer}];}
   return [{n:"nar",t:vary("wai1",WAI_W1)},

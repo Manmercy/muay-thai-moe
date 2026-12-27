@@ -12372,7 +12372,7 @@ function waiKhruScene(b){const me=G.F[b.a],first=!(G.flags&&G.flags.waiSeen);con
   /* v1.91.561 (Man, 27 Dec: "shorten the wai khru before the first fight"): a new camp's very first bout keeps the ritual in three lines and one choice — what to say to her.
      The dance is the first one she carries, with its usual effect; choosing dances comes with the next full wai khru */
   if(b.first&&first&&!away){const k=(ramChoices(me)[0])||"";if(k)ram(false)[0].fx();
-    return [{n:"nar",t:`The pi java rises. ${me.name} puts on the mongkol, bows three times and dances the wai khru in the middle of the ring`},
+    return [{n:"nar",t:`The pi chawa rises. ${me.name} puts on the mongkhon, bows three times and dances the wai khru in the middle of the ring`},
       {n:"coach",t:"The wai khru is how we thank our teachers and parents before a fight"},
       {n:me.id,f:"happy",l:"fight",t:own,choice:cheer}];}
   return [{n:"nar",t:vary("wai1",WAI_W1)},
@@ -27492,6 +27492,7 @@ Object.assign(PIC_G,{
  "g_pl_pen":["","..............kkkk",".............kGGGGk","............kkggggk","...........kGGgggok","...........kggggok","...........kgggook","..........kBooojk",".........kBnnnjk","........kBnnnjk",".......kBBnnjk","......kBBnnjk",".....kBBnnjk","....kBnnnjk","...kBnnnjk","..kgnnnjk","..kggjjk","..kgggk",".kgkkk","..k"],
  "g_pl_scarf":["","",".....kkkkkkkkkk","....kPPppppppPPk","...kPpqkkkkkkqpPk","..kPpqk......kppPk","..kpppPkkkkkkPpppk","..kqpppPPPPPPpppqk","...kqPPPPPppPPPqk","....kpppppqqpppPk","....kpppppkkppppk","....kpppppkkppppk","....kwwwwwkkwwwpk","....kpppppkkppppk","....kpppppkkppppk","....kwwwwwkkqqqqk","....kpppppk.kkkk","....kpppppk","....kqqqqqk",".....kkkkk"],
  "g_giftbox":["","","....kkkkkkkkkkkk","...kGGggGGGGggGGk","...kgokkgggokkggk","..kkooggooooggookk",".kRRRRRRggggRRRRRRk",".krrrrrrggggrrrrrrk",".krrrrrrggggrrrrrrk",".kddddddggggddddddk","..kRrrrrggggrrrrRk","..krrrrrggggrrrrrk","..krrrrrggggrrrrrk","..krrrrrggggrrrrrk","..krrrrrggggrrrrrk","..krrrrrggggrrrrrk","..krrrrrggggrrrrrk","..kdrrrrggggrrrrdk","...kddddggggddddk","....kkkkkkkkkkkk"]});
+PIC_G.g_k_glove=PIC_G.punch;
 
 /* ================= v1.91.560 (Man, 26 Dec 2026): "conveniences that keep the flow going and take load off the head" =================
    1 change her style straight from the style window (skills are handed back and spent again on the new line, at the reset price the game already had)
@@ -28483,7 +28484,7 @@ const RK={G:null,s:{}};
 function rkCheck(){const T=document.querySelector(".tbl-wrap table");if(!T||UI.rview==="camps"||UI.rview==="career")return;if(RK.G!==G){RK.G=G;RK.s={};}const d=UI.rdiv,w=gameWeek(G);if(RK.s[d]===w)return;RK.s[d]=w;const mv=(G.rankMove&&G.rankMove[d])||{},R=standings(G,d),rows=[...T.querySelectorAll("tbody tr")];if(mcRM()||rows.length!==R.length)return;
   /* where every row stood last week; ties are broken by today's order so no two start on one line */
   const was=R.map((r,i)=>[r.id,i+(mv[r.id]||0),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]),tops=rows.map(r=>r.offsetTop);let up=0;
-  rows.forEach((r,i)=>{const id=R[i].id,from=was.indexOf(id),dy=tops[from]-tops[i];if(!dy)return;const me=r.classList.contains("me");if(me&&dy>0)up++;for(const c of r.children){if(me){c.style.position="relative";c.style.zIndex=2;}mcAnim(c,me?[{transform:`translateY(${dy}px)`},{transform:`translateY(${dy}px)`,offset:.22},{transform:`translateY(${-Math.sign(dy)*3}px)`,offset:.86},{transform:"none"}]:[{transform:`translateY(${dy}px)`},{transform:`translateY(${dy}px)`,offset:.3},{transform:"none"}],{duration:me?820:700,easing:"cubic-bezier(.3,0,.25,1)",fill:"backwards"});}
+  rows.forEach((r,i)=>{const id=R[i].id,from=was.indexOf(id),dy=tops[from]-tops[i];if(!dy)return;const me=r.classList.contains("me");if(me&&dy>0)up++;for(const c of r.children){if(me){c.style.position="relative";c.style.zIndex=2;}mcAnim(c,me?[{transform:`translateY(${dy}px)`,backgroundColor:"#4a2750"},{transform:`translateY(${dy}px)`,offset:.22},{transform:`translateY(${-Math.sign(dy)*3}px)`,backgroundColor:"#4a2750",offset:.86},{transform:"none"}]:[{transform:`translateY(${dy}px)`},{transform:`translateY(${dy}px)`,offset:.3},{transform:"none"}],{duration:me?820:700,easing:"cubic-bezier(.3,0,.25,1)",fill:"backwards"});}
     if(me&&dy>0)setTimeout(()=>{if(!r.isConnected)return;for(const c of r.children)mcAnim(c,[{backgroundColor:"rgba(242,193,78,.75)"},{backgroundColor:"rgba(242,193,78,0)"}],{duration:520,easing:"steps(8)"});AU.sfx("whup");buzz(14);},760);});
   if(up)for(let k=0;k<4;k++)setTimeout(()=>AU.sfx("tick"),220+k*110);}
 

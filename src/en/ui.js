@@ -2790,7 +2790,7 @@ function waiKhruScene(b){const me=G.F[b.a],first=!(G.flags&&G.flags.waiSeen);con
   /* v1.91.561 (Man, 27 Dec: "shorten the wai khru before the first fight"): a new camp's very first bout keeps the ritual in three lines and one choice — what to say to her.
      The dance is the first one she carries, with its usual effect; choosing dances comes with the next full wai khru */
   if(b.first&&first&&!away){const k=(ramChoices(me)[0])||"";if(k)ram(false)[0].fx();
-    return [{n:"nar",t:`The pi java rises. ${me.name} puts on the mongkol, bows three times and dances the wai khru in the middle of the ring`},
+    return [{n:"nar",t:`The pi chawa rises. ${me.name} puts on the mongkhon, bows three times and dances the wai khru in the middle of the ring`},
       {n:"coach",t:"The wai khru is how we thank our teachers and parents before a fight"},
       {n:me.id,f:"happy",l:"fight",t:own,choice:cheer}];}
   return [{n:"nar",t:vary("wai1",WAI_W1)},
