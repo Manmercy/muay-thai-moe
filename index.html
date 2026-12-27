@@ -6535,11 +6535,6 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 .q-page .q-bt .btn{min-height:34px;padding:3px 9px;font-size:14.5px;white-space:nowrap;color:var(--fg)}.q-page .q-bt .q-go{min-height:40px;color:#2a1b02;gap:5px}.q-go i{display:inline-flex;align-items:center;gap:2px;font-style:normal;font-size:13px}.q-go i .pic{width:14px;height:14px}.q-page .q-bt .q-eqb.on{color:var(--gold)}.q-full{align-self:center;color:var(--gold);font-weight:700;font-size:13.5px;text-align:center}
 /* sheets */
 .q-sheet{gap:10px;padding:14px}.q-sheet .ramcard{margin:0;box-shadow:none;padding:0;background:none}.q-sheet .ramh>b{display:none}.q-sheet .btn{min-height:44px}
-.q-cap{display:grid;grid-template-columns:1fr 1fr;height:50px}.q-cap>*{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;padding:0 6px;border:0;background:#1b1530;color:#b7abd6;font-size:14.5px;line-height:1.15}.q-cap b{font-weight:700}.q-cap svg{flex:none;width:22px;height:22px}
-.q-cap>[aria-pressed="true"]{background:var(--red);color:#fff}.q-cap.n1{grid-template-columns:1fr}
-.q-cap.n2>:first-child{clip-path:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,100% 0,calc(100% - 24px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px));padding-right:20px}
-.q-cap.n2>:last-child{margin-left:-18px;padding-left:24px;clip-path:polygon(24px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,0 100%)}
-.q-cap.n3{grid-template-columns:repeat(3,1fr);gap:4px}
 .q-lvr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;font-size:15px}.q-tp{display:flex;gap:3px}.q-tp i{flex:1;height:12px;background:#4a3f72}.q-tp i.on{background:var(--gold)}.q-hb{height:12px;background:#4a3f72}.q-hb i{display:block;height:100%;background:#ff6f91}
 .q-sg{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}.q-sg .q-big{width:48px;height:48px}.q-sg:not(.on) .q-big{filter:grayscale(1) brightness(.7)}.q-sg b{font-size:17px}
 .q-flat{display:grid;gap:8px;margin-bottom:10px}
@@ -6589,6 +6584,17 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
  .q-hd{grid-template-rows:36px minmax(0,1fr)}.q-sign .pic{width:27px;height:27px}.q-sign span{grid-template-columns:auto minmax(0,1fr);gap:7px;align-items:baseline}.q-sign b{font-size:15.5px}
  .q-tabs button{min-height:36px;grid-template-rows:1fr auto;grid-template-columns:22px auto;justify-content:center;gap:2px 4px;padding:3px 2px 5px}.q-tabs .q-ic{width:22px;height:22px}.q-tabs u{grid-column:1/-1;height:4px}.q-page .q-tabs button[aria-pressed="true"]{padding-bottom:7px}}
 @media (max-height:520px) and (min-width:560px) and (max-width:780px){.q-sign small{display:none}.q-tabs button{grid-template-columns:none;grid-template-rows:22px 1fr auto;min-height:52px;gap:1px}.q-tabs b{font-size:11.5px}}
+/* (Man, 27 Dec: "this may need to stand out / sink in, so it is clear what is active") — real keys: the one in use is pressed down and lit, the others stand up and wait */
+.q-cap{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:6px;padding:6px 6px 8px;background:#0e0a1b;box-shadow:inset 0 0 0 2px #2c2548}.q-cap.n1{--n:1}.q-cap.n3{--n:3}
+.q-cap button,.q-cap span{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:50px;padding:0 10px 6px;border:0;font:inherit;font-size:15px;line-height:1.15;color:#ded4f5;background:#4b3f78;box-shadow:inset 0 2px 0 #7a6bb0,inset 2px 0 0 #6153939c,inset -2px 0 0 #2f2652,0 5px 0 #342960,0 5px 0 2px #120d1f;cursor:pointer;transition:transform .07s steps(2)}
+.q-cap b{font-weight:600;overflow-wrap:anywhere}.q-cap .pxi{filter:grayscale(.75) brightness(.8)}
+.q-cap [aria-pressed="true"]{transform:translateY(5px);padding:4px 10px 0;background:#d8344a;color:#fff;box-shadow:inset 0 5px 0 rgba(40,2,16,.42),inset 4px 0 0 rgba(40,2,16,.22),inset 0 -2px 0 rgba(255,190,190,.38),0 0 0 2px #120d1f,0 0 14px rgba(255,70,90,.45)}
+.q-cap [aria-pressed="true"] b{font-weight:700}.q-cap [aria-pressed="true"] .pxi{filter:none}
+/* a small lamp on each key: green when it is the one working */
+.q-cap button::before{content:"";position:absolute;right:8px;top:9px;width:7px;height:7px;background:#251c42;box-shadow:0 0 0 2px #1a1330}.q-cap button[aria-pressed="true"]::before{top:13px;background:#8dffa8;box-shadow:0 0 0 2px #5a0c1c,0 0 8px 2px rgba(120,255,160,.8)}
+.q-cap button:active{transform:translateY(5px);box-shadow:inset 0 4px 0 rgba(0,0,0,.35),0 0 0 2px #120d1f}
+.q-tabs button:not([aria-pressed="true"]){margin-bottom:7px;color:#e2d9f7;background:#43386d;box-shadow:inset 0 2px 0 #7466ab,inset 2px 0 0 #584a8a,inset -2px 0 0 #2d244e,0 4px 0 #1d1636}.q-tabs button:not([aria-pressed="true"]) .q-ic{opacity:1;filter:saturate(.7) brightness(.92)}.q-tabs button:not([aria-pressed="true"]) u{background:linear-gradient(90deg,var(--gold) var(--v),#2a2148 0)}
+.q-page .q-tabs button[aria-pressed="true"]{padding-top:8px;box-shadow:inset 0 5px 0 rgba(20,6,20,.3),inset 3px 0 0 rgba(20,6,20,.14)}.q-tabs button:not([aria-pressed="true"]):active{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(0,0,0,.35)}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -36008,7 +36014,7 @@ FXN.rcko=(D,t)=>{SV.o(D,t,"sine",110,1,.002,.7,26);SV.n(D,t,"lowpass",900,.7,.9,
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="40f650fc26";
+var B="fd880d1be4";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
