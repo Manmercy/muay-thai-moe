@@ -1701,10 +1701,10 @@ function fixProdigies(G){const P=G.prodigy||{};
   if(G.flags&&!G.flags.prodN){const PP={fah:"prod_B",mali:"prod_B",ploy:"prod_A",kati:"prod_A"},N={};let last=0;
     for(const c of G.cal||[])if(PP[c.a]&&PP[c.a]===c.b){N[c.a]=(N[c.a]||0)+1;last=Math.max(last,c.absWeek||0);}
     if(Object.keys(N).length){G.flags.prodN=N;G.flags.prodLast=last;}}
-  if(P.A&&G.F[P.A]){const f=G.F[P.A];f.sprite="petchara";f.full="Petcha Golden Tiger";}
+  if(P.A&&G.F[P.A]){const f=G.F[P.A];f.sprite="petchara";f.full="Petchara Golden Tiger";}
   if(P.B&&G.F[P.B]){const f=G.F[P.B],fr=byFree(G);f.sprite=fr?"baiyok_white":"baiyok";f.full=fr?"Baiyok":"Baiyok Golden Tiger";f.indie=fr;}}
 function makeProdigy(G,div,from){G.prodigy=G.prodigy||{};if(G.prodigy[div])return G.F[G.prodigy[div]];const id="prod_"+div,src=G.F[from];
-  const names={A:["Petcha Golden Tiger","Petcha"],B:["Baiyok Golden Tiger","Baiyok"]};
+  const names={A:["Petchara Golden Tiger","Petchara"],B:["Baiyok Golden Tiger","Baiyok"]};
   const f=baseFighter(id,{name:names[div][1],full:names[div][0],div,camp:"rival",color:"#3b3f8f",potential:Math.min(20,(src?src.potential:17)+2),a:{}});
   for(const k in src.a)f.a[k]=Math.min(20,src.a[k]+.8);f.lvl=Math.max(1,(src.lvl||5));f.xp=0;f.canon=false;f.prodigy=true;f.met=true;f.sprite=PROD_SPRITE[div];f.skills={...(src.skills||{})};
   G.F[id]=f;syncFighterAges(G);G.prodigy[div]=id;G.rank=G.rank||{A:{},B:{}};G.rank[div][id]={pts:0,w:0,l:0,d:0};if((G.season||1)>=2)rivalCatchUp(G,id);return f;}

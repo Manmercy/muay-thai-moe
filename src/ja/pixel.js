@@ -177,7 +177,7 @@ function radarSVG(f,size=220,prev){
   const poly=vals.map((v,i)=>pt(i,v).join(",")).join(" ");
   const pot=RADAR_AX.map((_,i)=>pt(i,clamp(f.potential/cap,0,1)).join(",")).join(" ");
   const labels=RADAR_AX.map(([n,fn],i)=>{const [x,y]=pt(i,1.24);const v=(vals[i]*cap).toFixed(1);const dl=prev?fn(f.a)-fn(prev):0;
-    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" class="rl">${n}</text><text x="${x}" y="${y+13}" text-anchor="middle" class="rv">${v}${dl>=.05?`<tspan class="rup"> +${dl.toFixed(1)}</tspan>`:""}</text>`;}).join("");
+    return `<text x="${x}" y="${y-5}" text-anchor="middle" dominant-baseline="middle" class="rl">${n}</text><text x="${x}" y="${y+15}" text-anchor="middle" class="rv">${v}${dl>=.05?`<tspan class="rup"> +${dl.toFixed(1)}</tspan>`:""}</text>`;}).join("");
   const id="rg"+Math.random().toString(36).slice(2,7);
   return `<svg class="radar" viewBox="0 0 ${size} ${size+10}" role="img" aria-label="能力値の六角形グラフ：${f.name}">
    <defs><radialGradient id="${id}"><stop offset="0%" stop-color="${col}" stop-opacity=".25"/><stop offset="100%" stop-color="${col}" stop-opacity=".75"/></radialGradient></defs>
@@ -1231,7 +1231,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
       x.translate(W/2,y);x.scale(pop,pop);const bt=S.banner.tier||1;if(bt===3&&Math.random()<.25)x.translate((Math.random()-.5)*6,(Math.random()-.5)*4);
       x.fillStyle=bt===3?"rgba(10,0,4,.9)":S.banner.side==="A"?"rgba(150,20,40,.75)":"rgba(40,20,120,.75)";x.fillRect(-W*.38,-H*.1,W*.76,H*.2);x.fillStyle=bt===3?"#ff1838":bt===2?"#ffe680":"#ffd34a";const bw=bt>1?5:3;x.fillRect(-W*.38,-H*.1,W*.76,bw);x.fillRect(-W*.38,H*.1-bw,W*.76,bw);
       if(bt===3){x.fillStyle="rgba(255,20,50,.35)";x.fillRect(-W*.38,-H*.1,W*.76*Math.min(1,k*6),H*.2);}
-      x.font=`700 ${Math.round(H*.05)}px "Chakra Petch",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillStyle=bt===3?"#ff6070":"#ffe9a0";x.fillText(S.banner.head||"必殺技！",0,-H*.05);
+      x.font=`700 ${Math.round(H*.05)}px "Chakra Petch",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillStyle=bt===3?"#ff6070":"#ffe9a0";x.fillText(S.banner.head||(typeof finWord==="function"&&finWord()?"大技！":"必殺技！"),0,-H*.05);
       x.font=`700 ${Math.round(H*(S.banner.txt.length>12?.075:.09))}px "Chakra Petch",sans-serif`;x.lineWidth=8;x.strokeStyle=bt===3?"#5a0010":"#1b1230";x.strokeText(S.banner.txt,0,H*.035);if(bt===3){x.fillStyle="rgba(255,0,40,.8)";x.fillText(S.banner.txt,-4,H*.035);}x.fillStyle="#ffffff";x.fillText(S.banner.txt,0,H*.035);x.restore();}}
     x.restore();}
 };

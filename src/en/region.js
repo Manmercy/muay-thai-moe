@@ -114,15 +114,15 @@ const RG_CH={
   reply:"Bring it. I came ready.",pairLine:"Tha Sao, same as you… but today I want to be the one who wins.",
  win:["Thank you for fighting me. I'll be waiting for the next bout.","It's not over. I know what I have to fix now.","…"],
  lose:["You're really good. I got careless. See you next bout.","You read my elbows completely… I won't give in easily in the last bout.","…"],
-  lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"The cup stays in Chiang Mai… but I really enjoyed fighting Sirichai Camp."},{n:"baibua",f:"flustered",l:"fight",t:"Whenever you're ready, write and tell me. I'll be waiting."},{n:"nar",t:"Baibua wais everyone before she leaves the ring, then turns back to look at the Manager once more."}],
+  lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"The cup stays at my camp… but I really enjoyed fighting Sirichai Camp."},{n:"baibua",f:"flustered",l:"fight",t:"Whenever you're ready, write and tell me. I'll be waiting."},{n:"nar",t:"Baibua wais everyone before she leaves the ring, then turns back to look at the Manager once more."}],
   cup:(G,J)=>{const me=G.F[G.region.champ.north.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`The bell for the last round rings. The referee raises the arm of ${me.name} — the Northern title series ends ${J.w}-${J.l}`},
-   {n:"npc",who:"Local MC",img:"mc_north_hype",t:`Here we go, folks! This year the Northern Cup is leaving the North! ${me.name} of Sirichai Camp!`},
+   {n:"npc",who:"Local MC",img:"mc_north_hype",t:`Here we go, folks! This year the Northern Cup is moving house! ${me.name} of Sirichai Camp!`},
    {n:"nar",t:"Khun Krerk hands over a golden cup in the middle of the ring. Hundreds of Yi Peng lanterns rise into the sky at once."},
    {n:"baibua",f:"happy",l:"fight",t:"Congratulations… Manager, tonight there's a place I'd like to take you… if you don't mind."},
    {n:"baibua",f:"flustered",l:"fight",t:"There's something I want to tell you… Um, never mind. Later is fine."},
    ...(top?[{n:top.id,f:"pout",l:"fight",t:rgJeal(top.id,"Baibua")}]:[]),
-   {n:"coach",t:"The camp's first regional cup… Grandpa Chai must be smiling."}];},
+   {n:"coach",t:(G.region.cups||[]).length<=1&&rgEd(G)<2?"The camp's first regional cup… Grandpa Chai must be smiling.":"Another regional cup. …Grandpa Chai's cabinet is getting crowded. He must be grumbling up there with a smile."}];},
   night:(G,T)=>[
    {n:"nar",t:"At five in the morning Baibua is waiting outside the hotel on an old motorbike. You ride up Doi Suthep while the sky is still dark."},
    {n:"baibua",f:"happy",l:"casual",t:"This is my place. When Dad could still teach, he brought me to watch the mist every New Year."},
@@ -554,7 +554,7 @@ const RG_TRIPX={
    {fx:G2=>rgMeet(G2,"baibua",1)}])];}}};
 /* the week after the cup: her answer (v1.91.119: to the Jin Long resort, was Vector), in a letter */
 const RG_POST={
- north:"Dear Manager of Sirichai Camp, jao,\n\nI've given the Jin Long resort my answer, jao: the Bua Tha Sao land is not for sale. Not the camp, not the spa, not Mum's lotus pond.\n\nDad asked where I found the nerve. I told him, \"Nobody can push us around. Look at Sirichai Camp, jao.\" Dad laughed for the first time in two years, jao.\n\nThe cup is with Sirichai Camp now, but the heart of Tha Sao boxing is still here in Chiang Mai. Come up and visit me and Dad sometime, jao.\n\n— Baibua"};
+ north:"Dear Manager of Sirichai Camp, jao,\n\nI've given the Jin Long resort my answer, jao: the Bua Tha Sao land is not for sale. Not the camp, not the spa, not Mum's lotus pond.\n\nDad asked where I found the nerve. I told him, \"Nobody can push us around. Look at Sirichai Camp, jao.\" Dad laughed for the first time in two years, jao.\n\nThe cup is with Sirichai Camp now, but the heart of Tha Sao boxing is still at our camp. We live in the same city, so drop by and see me and Dad sometime, jao.\n\n— Baibua"};
 /* champion chats: open after her first visit to the camp (or the cup); a reply moves her bond a little and counts as contact */
 const RG_CHAT={
  baibua:[
@@ -1193,10 +1193,13 @@ const RG_JEALP={
    fah:["Oh, so you went out with {c}! I'm not sulking! I'm just… hungry!","Not that I care! …But you carried {c}'s stuff for her, didn't you? I saw!"]}};
 /* kind: "near" when she is standing next to the champion, "date" after a night out with her */
 /* v1.91.486 (Man): a sworn friend (friendship route) doesn't sulk — she teases like a friend, no morale cost */
-const RG_FRTEASE={kati:"You went out with {c}, Manager! Take me next time, I want to get to know {c} too",mali:"You went with {c}, right~ Tell Mali everything — which place was tasty? I'm taking notes~",
- rin:"You were with {c}? Good — rival data from the closest source. Tell me about it later.",ploy:"Went out with {c}? Good. She needs a friend in the business too.",
- fah:"You went walking with {c}?! Bring me next time! I'll race her."};
-function rgJealStep(G,champ,mood,kind){const g=rgJealGirl(G);if(!g)return [];if((typeof isFriendz==="function"&&isFriendz(G,g.id))||(typeof platonic==="function"&&platonic(G,g.id))||(typeof isPact==="function"&&isPact(G,g.id)))return [{n:g.id,f:"happy",l:"casual",t:(RG_FRTEASE[g.id]||"Went out with {c}? Was it fun?").replace(/\{c\}/g,champ)}];const R=G.region,P=(RG_JEALP[kind||"date"]||RG_JEALP.date)[g.id]||["…"],k=Math.floor((R.jealN||0)/2)%P.length;
+/* v1.91.563: one line a girl was heard on every trip (Rin's 16 times in one run) — three each now, in turn */
+const RG_FRTEASE={kati:["You went out with {c}, Manager! Take me next time, I want to get to know {c} too","You saw {c}? What's she been training? …I'm only asking! It's not like I'm going to copy it in secret!","Does {c} like khanom krok? Next time I'll send some along for her, nice and hot!"],
+ mali:["You went with {c}, right~ Tell Mali everything — which place was tasty? I'm taking notes~","Mali can smell something yummy on your shirt~ What did {c} take you to eat? Tell me everything","Can {c} eat spicy food~? Mali will make a jar of chili paste for you to take to her"],
+ rin:["You were with {c}? Good — rival data from the closest source. Tell me about it later.","You're back twelve minutes later than last trip. …I wasn't timing you. I just look at the clock a lot.","Is {c} doing well? …I'm asking as a friend. Not as an analyst today."],
+ ploy:["Went out with {c}? Good. She needs a friend in the business too.","{c}, huh? That one's good. Tell her I'm waiting to see her next fight.","You're back. Did you eat with {c}? …I saved you a plate. It's fine if you don't want it."],
+ fah:["You went walking with {c}?! Bring me next time! I'll race her.","Does {c} kick hard? Run fast? Tell me everything! I'm not curious, okay, I just need to know!","You were with {c} again! Then tomorrow you're having sausages with me. …As friends, obviously. Don't overthink it!"]};
+function rgJealStep(G,champ,mood,kind){const g=rgJealGirl(G);if(!g)return [];if((typeof isFriendz==="function"&&isFriendz(G,g.id))||(typeof platonic==="function"&&platonic(G,g.id))||(typeof isPact==="function"&&isPact(G,g.id))){const T=RG_FRTEASE[g.id]||["Went out with {c}? Was it fun?"];return [{n:g.id,f:"happy",l:"casual",t:T[(G.region.frN||0)%T.length].replace(/\{c\}/g,champ)},{fx:G2=>{G2.region.frN=(G2.region.frN||0)+1;}}];}const R=G.region,P=(RG_JEALP[kind||"date"]||RG_JEALP.date)[g.id]||["…"],k=Math.floor((R.jealN||0)/2)%P.length;
   return [{n:g.id,f:"pout",l:"casual",t:P[k].replace(/\{c\}/g,champ)},{fx:G2=>{const R2=G2.region;R2.jealN=(R2.jealN||0)+1;if(mood){const f=G2.F[g.id];if(f)f.morale=Math.max(0,(f.morale||0)-mood);}}}];}
 const RG_PROV={};
 const RG_DATE={};

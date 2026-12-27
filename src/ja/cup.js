@@ -13,9 +13,13 @@ function cupWeekly(G){if(G.cup||(G.season||1)!==2||(G.week||1)>3)return;G.cup={s
 const cupAv=(G,id)=>inCamp(G,id)&&!(G.F[id].injury>0)&&!isAway(G,id);
 /* our three: best available, one per bout; their side matches each one's division */
 function cupLineup(G){return roster(G).filter(f=>cupAv(G,f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3);}
-function cupFoes(G,n,ours){const used=[];
+/* v1.91.563: the cup now waits for Arc 1, so Fah — sometimes Ploy too — has usually moved in with us before it starts. Their old lines on Golden Tiger's side
+   play only while they are still there; otherwise the pair that took their places speaks (Petchara, Baiyok) */
+const cupFah=G=>inCamp(G,"fah"),cupPloy=G=>inCamp(G,"ploy"),cupPloyRv=G=>!!(G.F.ploy&&G.F.ploy.camp==="rival"&&!((G.flags||{}).ployV));
+const cupPet=G=>{const f=G.prodigy&&G.F[G.prodigy.A];return !!f&&f.camp==="rival";};
+function cupFoes(G,n,ours,taken){const used=[...(taken||[])];
   if(n===3){if(typeof tgSquad==="function")tgSquad(G);/* Amphan and Thongkwao join the Golden Tiger side a year early */ensureStageNPCs(G,"district");const tg=Object.values(G.F).filter(f=>f.camp==="rival"&&!f.lab&&!f.indie&&!(f.injury>0));
-    return ours.map(me=>{const pref=[G.F.ploy,G.F.fah].filter(f=>f&&f.camp==="rival"&&f.div===me.div&&!used.includes(f.id));
+    return ours.map(me=>{const pref=[G.F.ploy,G.F.fah].filter(f=>f&&f.camp==="rival"&&f.div===me.div&&!used.includes(f.id)&&(f.id!=="ploy"||cupPloyRv(G)));
       const o=pref[0]||tg.filter(f=>f.div===me.div&&!used.includes(f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a))[0]||Object.values(G.F).filter(f=>f.camp==="npc"&&/^x/.test(f.id)&&f.div===me.div&&!used.includes(f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a))[0];if(o)used.push(o.id);return o||null;});}
   ensureStageNPCs(G,n===1?"local":"district");const pool=Object.values(G.F).filter(f=>f.camp==="npc"&&!(f.injury>0)&&(n===1?/^l/.test(f.id):/^x/.test(f.id)));
   return ours.map(me=>{const o=pool.filter(f=>f.div===me.div&&!used.includes(f.id)).sort((a,b)=>Math.abs(ovr(a.a)-ovr(me.a)+(n===1?.8:0))-Math.abs(ovr(b.a)-ovr(me.a)+(n===1?.8:0)))[0];if(o)used.push(o.id);return o||null;});}
@@ -24,6 +28,10 @@ function cupBook(G,n){const C=G.cup,wk=Math.max(CUP_WK[n-1],G.week+1),ours=cupLi
     G.bookings.push({id:`cup${n}_${absWeek(G)}_${me.id}`,a:me.id,b:o.id,week:wk,tier,rounds:5,win:T.win,lose:T.lose,cup:n});C.lineup[n].push([me.id,o.id]);});
   C.round=n;C.booked=n;(C.wk=C.wk||{})[n]=wk;return C.lineup[n];}
 function cupRecord(G,b,res){const C=G.cup;if(!C)return;C.res[b.cup]=C.res[b.cup]||[];if(C.res[b.cup].some(r=>r.id===b.id))return;C.res[b.cup].push({id:b.id,a:b.a,b:b.b,w:res==="W"});}
+/* a booked rival left before the bout (Fah moved in, Ploy hurt her knee): the next one on their side takes her place, our girl keeps her fight */
+function cupMend(G){const C=G.cup;if(!cupOn(G)||!C.booked)return;const n=C.booked,wk=(C.wk||{})[n],L=(C.lineup||{})[n]||[],tier=n===3?"cupfin":"cup",T=TIER[tier];if(!wk||G.week>wk)return;
+  for(const p of L){if(G.bookings.some(b=>b.cup===n&&b.a===p[0])||((C.res||{})[n]||[]).some(r=>r.a===p[0])||!cupAv(G,p[0]))continue;
+    const o=cupFoes(G,n,[G.F[p[0]]],L.map(x=>x[1]))[0];if(!o)continue;p[1]=o.id;G.bookings.push({id:`cup${n}_${absWeek(G)}_${p[0]}`,a:p[0],b:o.id,week:wk,tier,rounds:5,win:T.win,lose:T.lose,cup:n});}}
 const cupDue=(G,n)=>cupOn(G)&&G.cup.booked===n&&G.week>((G.cup.wk||{})[n]||CUP_WK[n-1])&&!G.bookings.some(b=>b.cup===n);
 const cupWins=(G,n)=>((G.cup.res||{})[n]||[]).filter(r=>r.w).length;
 const cupNames=(G,n)=>(G.cup.lineup&&G.cup.lineup[n]||[]).map(([a])=>G.F[a]&&G.F[a].name).filter(Boolean).join(" · ");
@@ -33,10 +41,7 @@ EVENTS.push(
  {id:"cup_open",pri:4,look:"casual",bg:"market",when:G=>cupOn(G)&&G.week>=2&&!G.cup.round,steps:[
   {n:"nar",t:"市場の前に大きな横断幕が出た：「女子ムエタイ団体戦 郡長杯 · 1チーム3人」"},
   {n:"coach",t:"1チーム3人、1人1試合。3つのうち2つ勝てば勝ち抜け、3回勝てばカップだ …チャイじいさんは、ワシがまだ若い頃にチームを決勝まで連れて行ったことがある"},
-  {n:"nar",t:"金色のピックアップが横断幕の前で長くクラクションを鳴らした。虎のボスが、黒に金の縁取りの服を着た選手2人を連れて降りてくる"},
-  {n:"npc",who:"タオケー・スア",t:"このカップは黄金虎がもらった！キャプテンのプロイに、期待の新星ファー。あと1人が誰だろうと勝ちは決まりだ"},
-  {n:"ploy",f:"happy",t:"シリチャイジムは選手が何人になったかね。チームは3人だぞ。クルー・デーンを入れて3人じゃないぞ"},
-  {n:"fah",f:"happy",t:"ファーは決勝で待ってるからね！来られなかったら、カップの写真を送ってあげる！"},
+  {inject:G=>cupGuests(G)},
   {inject:G=>{const n=roster(G).length;return n>=3?[{n:"kati",f:"angry",l:"casual",t:"うちのチームはそろってます。決勝で会いましょう！"}]
     :[{n:"kati",f:"angry",l:"casual",t:"わたしたち、まだ "+n+" 人しかいないんです、クルー"},{n:"coach",t:"1回戦の第8週まで時間はある。チームの仲間をそろえてこい。ジムの前で迷ってるヤツは少なくないぞ"}];}},
   {n:"nar",t:"（郡のチーム対抗戦カップ · 1回戦 第8週 · 準決勝 第15週 · 決勝 第22週 · 1チーム3人、3試合中2勝で勝ち抜け）"},
@@ -66,48 +71,73 @@ EVENTS.push(
   {fx:G=>{G.cup.fahFree=1;G.F.fah.bond=Math.max(G.F.fah.bond||0,40);G.seen.fah_trainer=true;}}]}
 );
 
+const cupBoss=t=>({n:"npc",who:"タオケー・スア",t}),cupPetS=t=>({n:"npc",who:"ペッチャラー",t}),cupFahS=(f,t)=>({n:"fah",f,l:"casual",t}),cupPloyS=(f,t)=>({n:"ploy",f,l:"casual",t});
+/* who climbs out of the gold pickup */
+function cupGuests(G){const ask={n:"ploy",f:"happy",t:"シリチャイジムは選手が何人になったかね。チームは3人だぞ。クルー・デーンを入れて3人じゃないぞ"},wait={n:"fah",f:"happy",t:"ファーは決勝で待ってるからね！来られなかったら、カップの写真を送ってあげる！"};
+  if(cupPloyRv(G)&&!cupFah(G))return [{n:"nar",t:"金色のピックアップが横断幕の前で長くクラクションを鳴らした。虎のボスが、黒に金の縁取りの服を着た選手2人を連れて降りてくる"},
+    cupBoss("このカップは黄金虎がもらった！キャプテンのプロイに、期待の新星ファー。あと1人が誰だろうと勝ちは決まりだ"),ask,wait];
+  if(cupPloyRv(G))return [{n:"nar",t:"金色のピックアップが横断幕の前で長くクラクションを鳴らした。虎のボスが、黒に金の縁取りの服を着たプロイを連れて降りてくる。彼女の隣の席は空いていた"},
+    cupBoss("このカップは黄金虎がもらった！出て行きたい奴は行けばいい。うちのキャプテンはここにいる。残りが誰だろうと勝ちは決まりだ"),ask,
+    cupFahS("happy","ファーも数えてよね！今回はこっち側なんだから。プロイ姉、覚悟しといて！")];
+  return [{n:"nar",t:"金色のピックアップが横断幕の前で長くクラクションを鳴らした。虎のボスが一人で降りてくる"},
+    cupBoss("このカップは黄金虎がもらった！出て行った奴の代わりなんぞ、一日で見つかる"),
+    ...(cupPloy(G)?[cupPloyS("happy","…十年いたジムだけど、本当に一日で代わりを見つけられた。あの日にわかったの。自分がどこにいるべきか")]:[]),
+    ...(cupFah(G)?[cupFahS("angry","一日で！？じゃあ決勝で見せてもらおうじゃん、新しい子とファー、どっちのキックがいい音するか！")]:[wait])];}
+/* the old kneeling pair, or the new one, after our semi-final */
+function cupSemiTalk(G){const wait={n:"fah",f:"happy",t:"ファー、待ってるって言ったでしょ！覚悟しときなさいよ！"},mine=cupFahS("happy","決勝で前のジムと対戦！ファーが一番手で行くからね！");
+  if(cupPloyRv(G))return [{n:"ploy",f:"happy",t:"ついにここまで来たのね、シリチャイジム …決勝で待ってる。手加減はしない"},cupFah(G)?mine:wait];
+  return [...(cupPet(G)?[{n:"nar",t:"リングサイドに、黒に金の縁取りの服を着た誰かが、1ラウンド目からずっと立って見ていた"},cupPetS("決勝でお会いしましょう …プロイさんのいた場所には、今は私が立っています")]:[]),
+    ...(cupPloy(G)&&cupPet(G)?[cupPloyS("sad","そこは寒いよ、ペッチャラー …決勝で会おう")]:[]),cupFah(G)?mine:wait];}
 function cupRoundResult(G,n){const C=G.cup,R=(C.res[n]||[]),w=R.filter(r=>r.w).length,sent=(C.lineup[n]||[]).length,won=w>=2;
   const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"勝ち":"負け"} ${G.F[r.b].name}`).join(" · ")||"試合なし";
   if(won){C.round=n+.5;G.rep+=1;
     return [{n:"nar",t:`結果：${n===1?"1回戦":"準決勝"}: ${lines} · シリチャイ勝利 ${w} 対 ${3-w}`},
      n===1?{n:"coach",t:"1回戦突破！チャイじいさんもきっと笑ってる。次は準決勝だ"}:{n:"coach",t:"決勝進出！今度こそ黄金虎と真っ向勝負だ"},
-     ...(n===2?[{n:"ploy",f:"happy",t:"ついにここまで来たのね、シリチャイジム …決勝で待ってる。手加減はしない"},{n:"fah",f:"happy",t:"ファー、待ってるって言ったでしょ！覚悟しときなさいよ！"}]:[])];}
+     ...(n===2?cupSemiTalk(G):[])];}
   C.out=n;C.round=n+.5;
   return [{n:"nar",t:`結果：${n===1?"1回戦":"準決勝"}: ${lines} · シリチャイ敗北 ${w} 対 ${3-w}`+(sent<3?` （出場できたのは ${sent}人）`:"")},
    {n:"coach",t:sent<3?"チームがそろわなければ、リングに上がる前に負けだ。来年はうちのジムにもっと人がいないとな":"負けは負けだ。だが全員ゴングまで戦った。ワシは誇りに思う"},
-   {n:"kati",f:"sad",l:"casual",t:"…決勝はたぶん黄金虎とどこかのチーム。見に行きたいです。プロイ先輩とファーがどう戦うのか知りたい"}];}
+   {n:"kati",f:"sad",l:"casual",t:!cupPloyRv(G)?"…決勝はたぶん黄金虎とどこかのチーム。見に行きたいです。顔ぶれの変わった黄金虎がどう戦うのか、知りたい":cupFah(G)?"…決勝はたぶん黄金虎とどこかのチーム。見に行きたいです。ファーが隣にいないプロイ先輩がどう戦うのか、知りたい":"…決勝はたぶん黄金虎とどこかのチーム。見に行きたいです。プロイ先輩とファーがどう戦うのか知りたい"}];}
 
 function cupFinalSteps(G){const C=G.cup;C.round=3;const L=cupBook(G,3),bouts=L.map(([a,b])=>`${G.F[a].name} 対 ${G.F[b].name}`).join(" · ");
+  const Rv=cupPloyRv(G),F=cupFah(G),P=cupPloy(G),us=x=>({...x,...(F?{l:"casual"}:{})}),seat=[P&&(G.prodigy||{}).A,(G.prodigy||{}).B].map(id=>id&&G.F[id]).filter(f=>f&&f.camp==="rival").map(f=>f.name).join(" · ");/* who sits where they used to */
   return [{n:"nar",t:"郡の講堂で郡長杯決勝の記者会見。左にはクルー・デーンが塗り直したばかりの赤いシリチャイの看板、右には人の背丈ほどもある金の虎"},
-   {n:"npc",who:"タオケー・スア",t:"去年は選手が1人しかいなかったジムだ。今年3人いるだけでも大したもんだ。カップは期待せん方がいい"},
-   {n:"ploy",f:"happy",t:"ボス、少し口数を減らしてください。リングに上がるのは私たちです"},
-   {n:"nar",t:"プロイはいつもよりゆっくり椅子から立ち上がった。立つときに片手で机の端をつかんでいる。ファーは一瞬プロイのヒザを見て、すぐに目をそらした"},
-   {n:"fah",f:"angry",t:"ファーが勝ってみせる。ファーのやり方で勝つ。勝ったら踊るからね、止められるもんなら止めてみなさいよ！"},
-   {n:"nar",t:"部屋の隅で、黄金虎のヘッドコーチが腕を組んで立ち、プロイが脚を動かすたびにタブレットに何かを書きこんでいる"},
-   {inject:G2=>inCamp(G2,"rin")?[{n:"rin",f:"sad",l:"casual",t:"…プロイ先輩の左ヒザ、体重をかけきれていない。私に見えるなら、あのコーチにも見えているはず"}]:[{n:"kati",f:"sad",l:"casual",t:"クルー、プロイ先輩の歩き方、変じゃないですか。わたしの気のせいかな"}]},
-   {n:"coach",t:"今はリングの上のことだけ見ていろ。向こうのジムのことは、そのうちわかる"},
+   cupBoss(F||!Rv?"このジムは、黄金虎が捨てたものを拾ってチームを作った。カップなんぞ夢のまた夢だ":"去年は選手が1人しかいなかったジムだ。今年3人いるだけでも大したもんだ。カップは期待せん方がいい"),
+   ...(Rv?[{n:"ploy",f:"happy",t:"ボス、少し口数を減らしてください。リングに上がるのは私たちです"},
+     {n:"nar",t:F?"プロイはいつもよりゆっくり椅子から立ち上がった。立つときに片手で机の端をつかんでいる。こちら側に座るファーは、プロイのヒザから目を離せずにいた":"プロイはいつもよりゆっくり椅子から立ち上がった。立つときに片手で机の端をつかんでいる。ファーは一瞬プロイのヒザを見て、すぐに目をそらした"}]
+    :[...(seat&&F?[{n:"nar",t:(P?"プロイとファーは赤い看板の側に座っている。金の虎の側にあった二人の元の席に、今座っているのは ":"ファーは赤い看板の側に座っている。金の虎の側にあった元の席に、今座っているのは ")+seat}]:[]),
+     ...(P?[cupPloyS("happy","ボス、少し口数を減らしてください。リングに上がるのは私たちです")]:[])]),
+   us({n:"fah",f:"angry",t:"ファーが勝ってみせる。ファーのやり方で勝つ。勝ったら踊るからね、止められるもんなら止めてみなさいよ！"}),
+   ...(Rv?[{n:"nar",t:"部屋の隅で、黄金虎のヘッドコーチが腕を組んで立ち、プロイが脚を動かすたびにタブレットに何かを書きこんでいる"},
+     {inject:G2=>inCamp(G2,"rin")?[{n:"rin",f:"sad",l:"casual",t:"…プロイ先輩の左ヒザ、体重をかけきれていない。私に見えるなら、あのコーチにも見えているはず"}]:[{n:"kati",f:"sad",l:"casual",t:"クルー、プロイ先輩の歩き方、変じゃないですか。わたしの気のせいかな"}]},
+     {n:"coach",t:"今はリングの上のことだけ見ていろ。向こうのジムのことは、そのうちわかる"}]
+    :[{n:"coach",t:"誰が前にどっちのコーナーにいたかは関係ない。試合の日は、自分のコーナーに誰が立ってるかだけ見てりゃいい"}]),
    {n:"nar",t:L.length?`（決勝 · 第${C.wk[3]}週: ${bouts}${L.length<3?` · 不足 ${3-L.length} 人、負け扱い）`:""})`:"（出られる者がおらず、シリチャイは決勝を棄権）"}];}
 
 function cupFinalResult(G){const C=G.cup,R=C.res[3]||[],w=R.filter(r=>r.w).length,won=w>=2;C.done=1;C.doneAbs=absWeek(G);C.won=won?1:0;
-  const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"勝ち":"負け"} ${G.F[r.b].name}`).join(" · ");const vsPloy=R.find(r=>r.b==="ploy");
+  const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"勝ち":"負け"} ${G.F[r.b].name}`).join(" · ");const vsPloy=R.find(r=>r.b==="ploy"),Rv=cupPloyRv(G),F=cupFah(G),P=cupPloy(G),Pt=cupPet(G);
   const head=[{n:"nar",t:`郡長杯決勝：${lines} · ${won?"シリチャイの勝ち":"黄金虎の勝ち"} ${won?w:3-w} 対 ${won?3-w:w}`}];
   if(won){G.rep+=4;roster(G).forEach(f=>{f.morale=Math.min(100,(f.morale||0)+10);});
     return [...head,{n:"nar",t:"郡長が小さな銀のカップをクルー・デーンに手渡した。クルー・デーンは落とすのが怖いかのように両手で持った"},
      {n:"coach",t:"…チャイじいさんがいなくなってから、ジム初めてのカップだ"},
-     ...(vsPloy&&vsPloy.w?[{n:"ploy",f:"sad",t:"あなたは私に勝った。今日、私は手加減しなかった。それを覚えておいて"}]:[{n:"ploy",f:"happy",t:"私は自分の試合に勝った。でもチームはあなたたちの勝ち …おめでとう、シリチャイジム"}]),
-     {n:"nar",t:"リングサイドで、黄金虎のヘッドコーチがプロイとファーを控え室に呼んだ。ドアが大きな音を立てて閉まる"},
-     {n:"fah",f:"sad",t:"（ドア越しの声）…だってプロイ先輩、ヒザをケガしてるんだよ！コーチだって知ってるでしょ！"},
+     ...(Rv?(vsPloy&&vsPloy.w?[{n:"ploy",f:"sad",t:"あなたは私に勝った。今日、私は手加減しなかった。それを覚えておいて"}]:[{n:"ploy",f:"happy",t:vsPloy?"私は自分の試合に勝った。でもチームはあなたたちの勝ち …おめでとう、シリチャイジム":"そっちのチームの勝ち …おめでとう、シリチャイジム"}])
+      :[...(Pt?[cupPetS("…今日のシリチャイは、ずっと後ろに誰かが立っているような戦い方でした。私は、そう感じたことが一度もありません")]:[]),...(P?[cupPloyS("happy","前のジムでは、勝ってもその夜にまた練習だった …今日は、ただ座ってカップを眺めさせて")]:[])]),
+     ...(Rv&&!F?[{n:"nar",t:"リングサイドで、黄金虎のヘッドコーチがプロイとファーを控え室に呼んだ。ドアが大きな音を立てて閉まる"},{n:"fah",f:"sad",t:"（ドア越しの声）…だってプロイ先輩、ヒザをケガしてるんだよ！コーチだって知ってるでしょ！"}]
+      :Rv?[{n:"nar",t:"リングサイドで、黄金虎のヘッドコーチがプロイを控え室に呼んだ。ドアが大きな音を立てて閉まる"},cupFahS("sad","プロイ姉、ヒザが痛いんだよ。コーチだって知ってるのに！…ファーはもうあそこにいない。誰がプロイ姉の代わりに言ってくれるの")]
+      :[{n:"nar",t:"リングサイドで、黄金虎のヘッドコーチが選手たちを控え室に呼んだ。ドアが大きな音を立てて閉まる"},...(F?[cupFahS("sad","…あのドアの音、ファーは覚えてる。もう誰にも聞かせたくない")]:[])]),
      {n:"nar",t:"（郡長杯優勝 · 名声 +4 · ジム全員の士気 +10）"}];}
-  G.rep+=1;return [...head,{n:"nar",t:"小さな銀のカップは虎のボスの手の中。ボスは部屋じゅうのカメラに向けて掲げたが、プロイもファーも一度も笑わなかった"},
+  G.rep+=1;return [...head,{n:"nar",t:!Rv?"小さな銀のカップは虎のボスの手の中。ボスは部屋じゅうのカメラに向けて掲げたが、彼の選手は誰ひとり笑わなかった":F?"小さな銀のカップは虎のボスの手の中。ボスは部屋じゅうのカメラに向けて掲げたが、プロイは一度も笑わなかった":"小さな銀のカップは虎のボスの手の中。ボスは部屋じゅうのカメラに向けて掲げたが、プロイもファーも一度も笑わなかった"},
    {n:"coach",t:"決勝で負けるのは恥じゃない。去年は選手が1人だったジムが、決勝まで来たんだ"},
-   {n:"ploy",f:"sad",t:"勝っても何も得た気がしない …コーチは今夜も練習を続けろって。「キャプテンが手本を見せろ」だって"},
-   {n:"fah",f:"angry",t:"プロイ先輩のヒザ、腫れてるんだよ！"},
+   ...(Rv?[{n:"ploy",f:"sad",t:"勝っても何も得た気がしない …コーチは今夜も練習を続けろって。「キャプテンが手本を見せろ」だって"},{n:"fah",f:"angry",...(F?{l:"casual"}:{}),t:"プロイ先輩のヒザ、腫れてるんだよ！"}]
+    :[...(Pt?[cupPetS("勝っても何も得た気がしない …コーチは今夜も練習を続けろって。「キャプテンが手本を見せろ」だって")]:[]),...(P&&Pt?[cupPloyS("sad","…その言葉、姉さんは十年聞いてきた。ペッチャラー、疲れたら、うちのジムの門にはかんぬきがないからね")]:F?[cupFahS("angry","勝ったのにまだ練習するの！？…だからファーは出てきたんだよ")]:[])]),
    {n:"nar",t:"（郡長杯決勝 · 名声 +1）"}];}
 
 function cupWatch(G){const C=G.cup;C.done=1;C.doneAbs=absWeek(G);C.won=0;
+  const Rv=cupPloyRv(G),F=cupFah(G),K=t=>({n:"kati",f:"sad",l:"casual",t});
   return [{n:"nar",t:"郡長杯決勝。シリチャイジムは全員で10列目から観戦。黄金虎がメーリム選抜に3対0で勝った"},
-   {n:"nar",t:"プロイは自分の試合に勝ったが、リングを下りるときはほとんど片脚だった。ファーが支えに駆け寄ると、黄金虎のヘッドコーチがファーの腕を引きはがした"},
-   {n:"kati",f:"sad",l:"casual",t:"…クルー、どうしてファーにプロイ先輩を支えさせないんですか"},
+   ...(Rv&&!F?[{n:"nar",t:"プロイは自分の試合に勝ったが、リングを下りるときはほとんど片脚だった。ファーが支えに駆け寄ると、黄金虎のヘッドコーチがファーの腕を引きはがした"},K("…クルー、どうしてファーにプロイ先輩を支えさせないんですか")]
+    :Rv?[{n:"nar",t:"プロイは自分の試合に勝ったが、リングを下りるときはほとんど片脚だった。支えに行く者はいない。十列目からファーが飛び出したが、警備員に止められた"},cupFahS("sad","…前はファーがプロイ姉を支えてたの。今は、誰もしてくれない")]
+    :[{n:"nar",t:"黄金虎の新しいキャプテンは自分の試合に勝ったが、リングを下りる足はふらついていた。チームメイトが支えに駆け寄ると、ヘッドコーチがその腕を引きはがした"},K("…クルー、どうして仲間同士で助け合わせてあげないんですか"),...(F?[cupFahS("sad","…あそこにいたの、前はファーとプロイ姉だったんだよ")]:[])]),
    {n:"coach",t:"助け合いを禁じるジムは、カップがどれだけ大きくても長くはもたん"}];}
 
 /* ---------- v1.91.256 (Man): Grandpa Chai's letter box — opened one letter at a time through year 2; seeds for Arcs 3 and 4 ---------- */

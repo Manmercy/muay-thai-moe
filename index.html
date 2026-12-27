@@ -6504,6 +6504,7 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 .q-page .q-f2 button{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center;min-width:0;height:50px;margin-bottom:6px;padding:3px 8px 6px 9px;text-align:left;color:#d9cff2}
 .q-f2 .q-ic{width:32px;height:32px}.q-f2 span{display:grid;line-height:1.2;min-width:0}.q-f2 b{font-family:var(--f-display);font-size:18px;white-space:nowrap}.q-f2 small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q-page .q-f2 button[aria-pressed="true"]{margin-bottom:0;height:56px;padding-bottom:7px;background:var(--qc);color:var(--qi)}.q-f2 button:not([aria-pressed="true"]):active,.q-tabs button:not([aria-pressed="true"]):active{transform:translateY(2px)}
+.q-f2.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.q-page .q-f2.n3 button{grid-template-columns:26px minmax(0,1fr);gap:5px;padding-inline:6px 4px}.q-f2.n3 .q-ic{width:26px;height:26px}.q-f2.n3 b{font-size:15.5px}.q-f2.n3 small{display:none}.q-rg4{padding:8px 8px 6px;background:#2d2450;box-shadow:inset 2px 0 0 var(--qc),inset -2px 0 0 var(--qc)}.q-rg4 .rg4v{margin:0}
 .q-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px 6px 0;background:#1a1430;box-shadow:inset 2px 0 0 var(--qc),inset -2px 0 0 var(--qc),inset 0 -2px 0 var(--qc)}
 .q-page .q-tabs button{position:relative;display:grid;place-items:center;min-width:0;min-height:40px;padding:2px 4px 5px;margin-bottom:7px;font-size:14px;line-height:1.12;text-align:center;color:#d9cff2}.q-tabs b{font-weight:600;overflow-wrap:anywhere}
 .q-page .q-tabs button[aria-pressed="true"]{margin-bottom:0;padding-bottom:9px;background:#2d2450;color:#fff;box-shadow:inset 2px 0 0 var(--qc),inset -2px 0 0 var(--qc),inset 0 2px 0 var(--qc)}.q-tabs button[aria-pressed="true"] b{font-weight:700}
@@ -6521,7 +6522,7 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 .q-pp{display:flex;justify-content:center;gap:2px}.q-pp i{width:12px;height:7px;background:#54488a}.q-pp i.on{background:var(--gold)}.q-pp i.nx{background:var(--green);animation:qnx 1.1s steps(2,jump-none) infinite}@keyframes qnx{to{background:#c9ffdd}}.q-o .q-pp{padding-top:4px;background:#2d2450}
 .q-nn{margin-top:3px;padding:0 2px;background:#2d2450;font-weight:500;font-size:13px;line-height:1.18;overflow-wrap:anywhere}
 .q-lv{display:block;height:11px;padding-top:4px;background:#2d2450;font-size:12.5px;line-height:8px;font-style:normal;color:#ab9fd0}
-.q-nd.pk{z-index:3}.q-nd.pk .q-nn{font-weight:700;color:#fff}.q-nd.pk .q-o::before{content:"";position:absolute;inset:-5px;clip-path:var(--circ);background:#fff}.q-nd.pk.pas .q-o::before{clip-path:var(--sq);inset:-3px}.q-nd.pk .q-cr{position:relative}
+.q-r4{font-style:normal;font-size:12.5px;line-height:1.2;color:#e8b04a}.q-nd.pk{z-index:3}.q-nd.pk .q-nn{font-weight:700;color:#fff}.q-nd.pk .q-o::before{content:"";position:absolute;inset:-5px;clip-path:var(--circ);background:#fff}.q-nd.pk.pas .q-o::before{clip-path:var(--sq);inset:-3px}.q-nd.pk .q-cr{position:relative}
 .q-nd:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 .q-rt{position:absolute;transform:translateX(-50%);width:38%;display:grid;place-items:center;height:24px;font-size:13px;line-height:1.05;font-weight:700;color:var(--gold);background:#2d2450;text-align:center;z-index:1}.q-rt.a{left:20%}.q-rt.b{left:80%}
 /* the move you tapped: comes up from the foot of the page, over the points, with its buttons under the thumb */
@@ -6641,6 +6642,40 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 
 /* v1.91.561: the dithered sweep between pages (src/trans.js) */
 .trw{position:fixed;z-index:40;pointer-events:none;image-rendering:pixelated}
+
+/* ================= v1.91.564 finishers and the four-region line (src/rgfin.js) ================= */
+.finbtn{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:46px;padding:6px 10px;border:0;cursor:pointer;font:inherit;text-align:left;color:#2a1302;background:linear-gradient(180deg,#ffe27a,#f2a81d 70%,#d97a12);box-shadow:inset 0 0 0 2px #fff1b8,0 3px 0 #6b2f05}
+.finbtn svg{width:26px;height:26px}.finbtn b{font:700 15px/1.2 var(--f-display,sans-serif);min-width:0;overflow-wrap:anywhere}.finbtn small{font-size:12px;font-weight:700;opacity:.85;text-align:right;max-width:104px;line-height:1.2}
+.finbtn.rdy{animation:finrdy 1.1s steps(2) infinite}.finbtn:not([disabled]):active{transform:translateY(2px)}
+.finbtn.wait{background:#3a2c1a;color:#e9c987;box-shadow:inset 0 0 0 2px #7a5a22,0 3px 0 #120d1f;cursor:default}.finbtn.used{background:#241d33;color:#8f86a8;box-shadow:inset 0 0 0 2px var(--line),0 3px 0 #120d1f;cursor:default}.finbtn.used svg{filter:grayscale(1) brightness(.6)}
+@keyframes finrdy{50%{box-shadow:inset 0 0 0 2px #fff,0 0 0 3px rgba(255,201,58,.55),0 3px 0 #6b2f05}}
+.fincut{position:fixed;inset:0;z-index:60;pointer-events:none;display:grid;align-content:center;justify-items:center;background:rgba(8,4,16,.62);animation:fcfade var(--t,1.5s) linear both;animation-delay:var(--d,0ms)}
+.fc-band{position:relative;width:100%;height:clamp(150px,27vh,260px);overflow:hidden;background:linear-gradient(90deg,#0b0613,var(--c) 45%,#0b0613);box-shadow:0 0 0 5px #000,0 0 0 8px #ffd65a;transform:skewY(-6deg);animation:fcband var(--t,1.5s) cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d,0ms)}
+.fincut.B .fc-band{transform:skewY(6deg);animation-name:fcbandB}
+.fc-band i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 26px,transparent 26px 84px,rgba(255,255,255,.12) 84px 92px,transparent 92px 170px);animation:fclines .35s linear infinite}
+.fc-face{position:absolute;left:0;right:0;height:100%}.fc-band img{position:absolute;left:50%;height:900%;top:-62%;transform:translateX(-50%) skewY(6deg);filter:contrast(1.1) saturate(1.15) drop-shadow(0 0 0 #000)}.fincut.B .fc-band img{transform:translateX(-50%) skewY(-6deg)}
+.fc-tx{position:relative;z-index:2;display:grid;justify-items:center;gap:2px;margin-top:-14px;padding:0 12px;text-align:center;animation:fcname var(--t,1.5s) cubic-bezier(.2,1.3,.3,1) both;animation-delay:var(--d,0ms)}
+.fc-tx small{font:700 15px/1.2 var(--f-display,sans-serif);color:#2a1302;background:#ffd65a;padding:3px 12px}.fc-tx b{font:700 clamp(30px,9vw,60px)/1.1 var(--f-display,sans-serif);color:#fff;text-shadow:4px 4px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,0 0 26px var(--c)}.fc-tx span{font:700 15px/1.2 var(--f-display,sans-serif);color:#ffe9a0;text-shadow:2px 2px 0 #000}
+@keyframes fcfade{0%{opacity:0}6%{opacity:1}88%{opacity:1}100%{opacity:0}}
+@keyframes fcband{0%{transform:skewY(-6deg) translateX(-105%)}14%{transform:skewY(-6deg) translateX(0)}86%{transform:skewY(-6deg) translateX(1.5%)}100%{transform:skewY(-6deg) translateX(105%)}}
+@keyframes fcbandB{0%{transform:skewY(6deg) translateX(105%)}14%{transform:skewY(6deg) translateX(0)}86%{transform:skewY(6deg) translateX(-1.5%)}100%{transform:skewY(6deg) translateX(-105%)}}
+@keyframes fclines{to{background-position:-170px 0}}
+@keyframes fcname{0%,12%{opacity:0;transform:scale(2.2)}24%{opacity:1;transform:scale(.96)}30%{transform:scale(1)}88%{opacity:1}100%{opacity:0;transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.fincut,.fc-band,.fc-band i,.fc-tx,.finbtn.rdy{animation:none}}
+.finbox{display:grid;gap:5px;margin:0 0 8px}
+.finh{display:grid;grid-template-columns:24px auto minmax(0,1fr) auto 14px;align-items:center;gap:8px;width:100%;min-height:44px;padding:5px 10px;border:0;cursor:pointer;font:inherit;text-align:left;color:var(--fg);background:linear-gradient(180deg,rgba(242,168,29,.24),rgba(242,168,29,.08));box-shadow:inset 0 0 0 2px #b27a1c}
+.finh .fi svg{width:22px;height:22px;display:block}.finh b{font:700 15px/1.2 var(--f-display,sans-serif);color:#ffd65a}.finh .fcn{font-size:14px;font-weight:700;line-height:1.25;min-width:0;overflow-wrap:anywhere}.finh .num{color:#ffd65a;font-weight:700}.finh i{font-style:normal;color:#ffd65a}
+.finbox.op{padding:0 0 4px;box-shadow:inset 0 0 0 2px #b27a1c}.finbox.op .finr{margin:0 6px}.finbox .meta{margin:0 8px;font-size:12.5px}
+.finr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:46px;padding:5px 6px;background:var(--raise);border:2px solid var(--line)}.finr.on{border-color:#ffd65a;background:rgba(242,168,29,.16)}
+.finr .fi svg{width:26px;height:26px;display:block}.finr b{display:block;font:700 14px/1.25 var(--f-body,sans-serif)}.finr small{display:block;font-size:12.5px;line-height:1.3;color:var(--muted)}.finr.on small{color:var(--fg)}.finr.lock b{color:var(--muted)}.finr .btn{min-width:62px}
+.modal.fpm.t-skill .sklines.rg4,.sklines.rg4{grid-template-columns:52px minmax(0,1fr)}.sklines.rg4 button{display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 0 0 2px #b27a1c}.sklines.rg4 button[aria-pressed="true"]{background:#7a4f10;color:#fff;box-shadow:inset 0 0 0 2px #ffd65a}
+.rg4l{display:inline-flex;gap:4px;font-style:normal}.rg4l em{width:12px;height:12px;background:#2a2140;box-shadow:inset 0 0 0 2px #5a4a7a}.rg4l em.on{background:var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.rg4v{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;margin:2px 0;font:700 13px/1.3 var(--f-display,sans-serif)}.rg4v span{color:var(--muted);opacity:.6}.rg4v span.on{color:var(--c);opacity:1}
+@media (max-width:760px) and (orientation:portrait){.finbtn{min-height:44px;padding:5px 8px}.finbtn b{font-size:14px}}
+@media (min-width:761px){.fight .fctl2 .finbtn{grid-column:1/-1}}
+@media (min-width:761px) and (orientation:landscape) and (min-height:501px){.fight.fight .fctl2:has(.finbtn){grid-template-columns:auto minmax(0,1fr) minmax(190px,23%)}
+.fight .fctl2 .finbtn{grid-column:auto;grid-template-columns:22px minmax(0,1fr);gap:1px 7px;min-height:40px;padding:3px 9px}.fight .fctl2 .finbtn svg{width:22px;height:22px;grid-row:1/3}.fight .fctl2 .finbtn b{font-size:14px;line-height:1.15}.fight .fctl2 .finbtn small{grid-column:2;text-align:left;max-width:none;font-size:12px;line-height:1.1}}
+@media (orientation:landscape) and (max-height:500px){.fight.inring .fctl2 .finbtn{grid-template-columns:22px minmax(0,1fr);gap:1px 7px;min-height:50px;padding:4px 9px}.fight .fctl2 .finbtn svg{width:22px;height:22px;grid-row:1/3}.fight.inring .fctl2 .finbtn small{grid-column:2;text-align:left;max-width:none;line-height:1.1}}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -12080,7 +12115,7 @@ DILEMMAS.push(
 // ---------- closeness milestones as weekly events (not only on dates) — heartfelt beats ----------
 const BOND_BEATS={
  kati:{20:[{n:"nar",t:"ตีห้า คุณมาถึงค่ายก่อนเวลา เห็นกะทิกำลังเช็ดรูปปู่ชัยบนหิ้ง"},{n:"kati",f:"happy",l:"train",t:"ตื่นตีห้าจนชินแล้วค่ะ ตอนเด็กแม่ต้องออกไปทำงานแต่เช้า หนูเลยตื่นตามแม่ทุกวัน… จนตอนนี้ก็ยังเลิกไม่ได้"},{n:"kati",f:"flustered",l:"train",t:"…แต่ช่วงนี้ไม่ได้ตื่นคนเดียวแล้ว ดีจังเลยนะคะ"}],
-   55:[{n:"nar",t:"ฝนตกหนักจนซ้อมไม่ได้ กะทินั่งพันผ้าพันมือให้คุณอยู่ใต้ชายคา"},{n:"kati",f:"sad",l:"casual",t:"ปีที่แล้วค่ายเงียบมากเลยค่ะ หนูคิดว่าที่นี่จะไม่มีวันมีเสียงหัวเราะอีกแล้ว"},{n:"kati",f:"happy",l:"casual",t:"ขอบคุณที่ไม่ปล่อยให้ค่ายเงียบนะคะ… และไม่ปล่อยให้หนูเงียบด้วย"},
+   55:[{n:"nar",t:"ฝนตกหนักจนซ้อมไม่ได้ กะทินั่งพันผ้าพันมือให้คุณอยู่ใต้ชายคา"},{n:"kati",f:"sad",l:"casual",t:"ตอนที่หนูซ้อมอยู่คนเดียว ค่ายเงียบมากเลยค่ะ หนูคิดว่าที่นี่จะไม่มีวันมีเสียงหัวเราะอีกแล้ว"},{n:"kati",f:"happy",l:"casual",t:"ขอบคุณที่ไม่ปล่อยให้ค่ายเงียบนะคะ… และไม่ปล่อยให้หนูเงียบด้วย"},
      {choice:[{t:"ฉันก็ไม่อยากให้เธอเงียบเหมือนกัน",fx:G=>add(G,"kati","bond",3),then:[{n:"kati",f:"flustered",l:"casual",t:"…งั้นหนูจะพูดมากขึ้นทุกวันเลยนะคะ ห้ามบ่น!"}]},{t:"ค่ายนี้มีเสียงหัวเราะเพราะเธอต่างหาก",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",l:"casual",t:"…พูดแบบนี้หนูจะร้องไห้นะคะ"}]}]}]},
  mali:{20:[{n:"nar",t:"มะลิโทรวิดีโอคอลหาแม่ที่ไชยา แล้วหันกล้องมาหาคุณกะทันหัน"},{n:"mali",f:"happy",l:"casual",t:"แม่~ นี่ผู้จัดการที่เล่าให้ฟังไง! คนที่ซื้อขนมครกให้มะลิ!"},{n:"nar",t:"แม่ของมะลิยกมือไหว้ผ่านจอ 'ฝากลูกสาวด้วยนะคะ เด็กคนนี้ยิ้มเก่งแต่ขี้เหงา'"},{n:"mali",f:"flustered",l:"casual",t:"แม่!! ไม่ต้องบอกเรื่องนั้น!"}],
    55:[{n:"nar",t:"กลางดึก คุณเจอมะลินั่งกอดเข่าอยู่ข้างเวที"},{n:"mali",f:"sad",l:"casual",t:"พ่อเคยบอกว่าผู้หญิงชกมวยไม่มีอนาคต… แล้วพ่อก็ไม่ทันได้เห็นมะลิชนะเลยสักครั้ง"},{n:"mali",f:"sad",l:"casual",t:"มะลิเลยยิ้มตลอด เพราะถ้าหยุดยิ้ม มะลิกลัวว่าพ่อจะพูดถูก"},
@@ -12344,16 +12379,26 @@ const BDAY_CAMP={
  mali:{bg:"camp",y1:[{n:"nar",t:"เย็นวันเสาร์ แม่ของมะลิโทรวิดีโอคอลมา มีญาติยืนเบียดกันอยู่หน้ากล้องสิบกว่าคน ร้องเพลงวันเกิดเพี้ยนกันคนละคีย์"},{n:"mali",f:"flustered",l:"casual",t:"หนูไม่ได้บอกใครที่นี่เลยนะคะว่าวันนี้วันเกิด… กลัวทุกคนต้องลำบาก"},{n:"kati",f:"happy",l:"casual",t:"ช้าไปแล้วจ้ะ เค้กกล้วยหอมซื้อมาตั้งแต่บ่าย!"}],
    y2:[{n:"nar",t:"วันเกิดมะลิอีกปี ปีนี้แม่ของเธอส่งข้าวต้มมัดมาให้ทั้งค่ายสองลัง"},{n:"mali",f:"happy",l:"casual",t:G=>`${CALL(G,"mali")}คะ ปีนี้หนูบอกทุกคนเองเลยว่าวันเกิด! …เพราะที่นี่เป็นบ้านแล้วนี่คะ`}]},
  rin:{bg:"camp",y1:[{n:"nar",t:"รินนั่งกรอกตารางสถิติอยู่คนเดียว เหมือนวันธรรมดาทุกวัน"},{n:"kati",f:"surprised",l:"casual",t:"(กระซิบ) วันนี้วันเกิดพี่รินนะคะ หนูเห็นในใบสมัคร แต่พี่เขาไม่พูดอะไรเลย"},{n:"rin",f:"flustered",l:"casual",t:"…วันเกิดเป็นแค่วันที่หนึ่งในสามร้อยหกสิบห้าวันค่ะ ไม่มีนัยสำคัญทางสถิติ"}],
-   y2:[{n:"nar",t:"วันเกิดรินอีกปี ปีนี้เธอเป็นคนวางเค้กไว้บนโต๊ะเอง พร้อมป้ายเขียนว่า ‘ห้ามทำเป็นไม่รู้’"},{n:"rin",f:"flustered",l:"casual",t:"…ปีที่แล้วพวกคุณทำให้ข้อมูลฉันเปลี่ยนค่ะ วันเกิดมีนัยสำคัญขึ้นมาแล้ว"}]}};
+   y2:[{n:"nar",t:"วันเกิดรินอีกปี ปีนี้เธอเป็นคนวางเค้กไว้บนโต๊ะเอง พร้อมป้ายเขียนว่า ‘ห้ามทำเป็นไม่รู้’"},{n:"rin",f:"flustered",l:"casual",t:"…ปีที่แล้วพวกคุณทำให้ข้อมูลฉันเปลี่ยนค่ะ วันเกิดมีนัยสำคัญขึ้นมาแล้ว"}]},
+ /* v1.91.563: once they live with us their birthdays had vanished — only the message to a rival existed */
+ ploy:{bg:"kitchen",y1:[{n:"nar",t:"วันที่ 1 มกราคม ทุกคนในค่ายยังเก็บจานคืนข้ามปีกันอยู่ บนโต๊ะมีเค้กก้อนเล็กที่ไม่ได้เขียนว่าสวัสดีปีใหม่"},{n:"ploy",f:"surprised",l:"casual",t:"…เค้กนี้เขียนว่า ‘พลอย’ เหรอ ปกติวันนี้ทุกคนฉลองปีใหม่กันหมด แทบไม่มีใครนึกออกเลยนะ"},{n:"kati",f:"happy",l:"casual",t:"หนูจดไว้ตั้งแต่วันที่พี่ย้ายเข้ามาค่ะ! ปีใหม่เป็นของทุกคน แต่เค้กก้อนนี้ของพี่คนเดียว"}],
+   y2:[{n:"nar",t:"วันปีใหม่อีกปี บนโต๊ะมีเค้กสองก้อน ก้อนใหญ่เขียนว่าปีใหม่ ก้อนเล็กเขียนว่าพลอย …พลอยนั่งรออยู่ตรงนั้นตั้งแต่ยังไม่มีใครตื่น"},{n:"ploy",f:"flustered",l:"casual",t:"…พี่ไม่ได้มารอเค้กนะ พี่ตื่นเช้าเป็นปกติ"}]},
+ fah:{bg:"camp_night",y1:[{n:"nar",t:"คืนวันที่ 31 ตุลาคม ฟ้าแต่งเป็นแม่มดผมสีเงินแจกลูกอมเด็กคลาสวันเสาร์อยู่หน้าค่าย บนหมวกมีกระดาษแปะไว้ว่า ‘วันนี้วันเกิด ห้ามลืม’"},{n:"fah",f:"happy",l:"casual",t:"ตอนเด็กทุกคนไปปาร์ตี้ฮาโลวีนกันหมด ไม่มีใครมาวันเกิดฟ้าเลย ปีนี้ฟ้าเลยแปะป้ายไว้ก่อน!"},{n:"nar",t:"ยายของฟ้าเดินเข้าประตูค่ายมาพร้อมถาดไส้กรอกย่าง ปักเทียนไว้หนึ่งเล่ม ทั้งค่ายเดินถือไฟฉายตามหลังมาเป็นแถว"},{n:"fah",f:"flustered",l:"casual",t:"ยาย!? …ใครไปรับยายมา …อย่ามองนะ! ควันไส้กรอกเข้าตาเฉย ๆ!"}],
+   y2:[{n:"nar",t:"ฮาโลวีนอีกปี ทั้งค่ายแต่งผีกันหมด ครูแดงโดนจับใส่หูแมวตั้งแต่บ่าย แต่ฟ้าเดินออกมาในเสื้อยืดธรรมดา"},{n:"fah",f:"flustered",l:"casual",t:"…ก็ปีนี้ไม่ต้องแต่งผีไปงานใครแล้วนี่ ปาร์ตี้มันอยู่ที่บ้านฟ้าเอง"}]}};
 const BDAY_GIFT_LINE={kati:["ของปีที่แล้วหนูยังใช้ทุกวันเลยนะคะ","ปาร์ตี้ปีก่อนสนุกมาก ปีนี้หนูขอเป่าเค้กนานกว่าเดิม!","คำอวยพรปีที่แล้ว หนูจำได้ทุกคำเลยค่ะ"],
  mali:["ของขวัญปีที่แล้ว หนูวางไว้ข้างต้นมะลิทุกวันเลยค่ะ","ปีก่อนทุกคนร้องเพลงดังจนหมาข้างบ้านหอน หนูยังขำอยู่เลย","ปีที่แล้วคุณอวยพรสั้นมาก แต่หนูจดไว้ในสมุดนะคะ"],
- rin:["ของปีที่แล้ว ฉันใช้ทุกวันค่ะ อัตราการใช้งาน 100%","ปาร์ตี้ปีที่แล้วเสียงดังเกินค่ามาตรฐาน …แต่ฉันชอบ","คำอวยพรปีที่แล้ว ฉันบันทึกไว้ในไฟล์ ‘สำคัญ’ ค่ะ"]};
+ rin:["ของปีที่แล้ว ฉันใช้ทุกวันค่ะ อัตราการใช้งาน 100%","ปาร์ตี้ปีที่แล้วเสียงดังเกินค่ามาตรฐาน …แต่ฉันชอบ","คำอวยพรปีที่แล้ว ฉันบันทึกไว้ในไฟล์ ‘สำคัญ’ ค่ะ"],
+ ploy:["ของปีที่แล้วยังอยู่ในกระเป๋านวมพี่ ไม่ได้เอาออกเลย","ปีที่แล้วเสียงดังจนพี่นึกว่าจุดพลุรอบสอง …ปีนี้ดังกว่านั้นก็ได้นะ","คำที่อวยพรปีที่แล้ว พี่เอาไปคั่นหนังสือไว้ …เล่มไหนไม่บอก"],
+ fah:["ของปีที่แล้วฟ้าเก็บไว้ในกล่องพิเศษ …กล่องเริ่มเหงาแล้วนะ บอกไว้เฉย ๆ","ปีที่แล้วร้องเพลงกันดังจนป้าข้างบ้านมาขอลูกอม ปีนี้ต้องดังกว่าเดิม!","คำอวยพรปีที่แล้ว ฟ้าไม่ได้ตั้งใจจำนะ! มันติดหัวเอง!"]};
+const BDAY_RE={ploy:["…เลือกเองเหรอ พี่ดูออกนะ ไม่มีใครเลือกอะไรให้พี่แบบนี้มานานแล้ว","…ขอบใจนะ ปีนี้มีคนพูดว่าสุขสันต์วันเกิด ก่อนสวัสดีปีใหม่ด้วย"],
+ fah:["เลือกเองจริงดิ!? …ฟ้าไม่ได้ดีใจขนาดนั้นนะ! แค่จะวางไว้ข้างหมอนเฉย ๆ!","…พูดอีกรอบได้ไหม เมื่อกี้ฟังไม่ทัน ฟังไม่ทันจริง ๆ นะ!"]};
 const bdayChoice=id=>({choice:[
-  {t:"ของขวัญที่ตั้งใจเลือกให้ (฿800)",fx:G=>{G.cash-=800;add(G,id,"bond",8);add(G,id,"trust",2);(G.bday=G.bday||{})[id]={y:yr(G),c:0};},then:[{n:id,f:"flustered",l:"casual",t:"…นี่เลือกเองเหรอคะ ตรงใจมากเลย"}]},
+  {t:"ของขวัญที่ตั้งใจเลือกให้ (฿800)",fx:G=>{G.cash-=800;add(G,id,"bond",8);add(G,id,"trust",2);(G.bday=G.bday||{})[id]={y:yr(G),c:0};},then:[{n:id,f:"flustered",l:"casual",t:BDAY_RE[id]?BDAY_RE[id][0]:"…นี่เลือกเองเหรอคะ ตรงใจมากเลย"}]},
   {t:"จัดปาร์ตี้ทั้งค่าย (฿2,000 · ทุกคนกำลังใจ +6)",fx:G=>{G.cash-=2000;add(G,id,"bond",5);R_ALL(G,f=>{f.morale=Math.min(100,f.morale+6);});(G.bday=G.bday||{})[id]={y:yr(G),c:1};},then:[{n:"nar",t:"คืนนั้นค่ายศิริชัยเปิดไฟสว่างจนดึก เสียงร้องเพลงวันเกิดดังไปถึงตลาด"}]},
-  {t:"อวยพรจากใจ",fx:G=>{add(G,id,"bond",3);(G.bday=G.bday||{})[id]={y:yr(G),c:2};},then:[{n:id,f:"happy",l:"casual",t:"ขอบคุณค่ะ …แค่นี้ก็พอแล้วจริง ๆ"}]}]});
+  {t:"อวยพรจากใจ",fx:G=>{add(G,id,"bond",3);(G.bday=G.bday||{})[id]={y:yr(G),c:2};},then:[{n:id,f:"happy",l:"casual",t:BDAY_RE[id]?BDAY_RE[id][1]:"ขอบคุณค่ะ …แค่นี้ก็พอแล้วจริง ๆ"}]}]});
 for(const id of Object.keys(BDAY_CAMP)){const B=BDAY_CAMP[id];
-  EVENTS.push({id:"bday_"+id,annual:true,pri:1,look:"casual",bg:B.bg,when:G=>{const w=bdayWeek(id);return w>0&&G.week>=w&&G.week<=w+1&&inCamp(G,id);},steps:[
+  const rv=id==="ploy"||id==="fah";/* they also have the message to a rival (bday_ploy / bday_fah), so the scene in camp needs its own name */
+  EVENTS.push({id:"bday_"+id+(rv?"_in":""),annual:true,pri:1,look:"casual",bg:B.bg,when:G=>{const w=bdayWeek(id);return w>0&&G.week>=w&&G.week<=w+1&&inCamp(G,id)&&!isAway(G,id)&&!(rv&&(G.seenY||{})["bday_"+id]===yr(G));},steps:[
     {inject:G=>{const last=G.bday&&G.bday[id];const lines=last&&last.y<yr(G)?B.y2.concat([{n:id,f:"happy",l:"casual",t:BDAY_GIFT_LINE[id][last.c]}]):B.y1;return lines.concat([bdayChoice(id)]);}}]});}
 // rivals: a short message on their birthday
 const BDAY_RIVAL={ploy:{t:"วันที่ 1 มกราคม ทุกคนฉลองปีใหม่ ไม่มีใครจำได้ว่าเป็นวันเกิดพลอยด้วย",reply:["…รู้ได้ไงคะ ไม่มีใครเคยจำได้เลย เพราะทุกคนยุ่งกับปีใหม่ …ขอบคุณ","เค้ก? ส่งมาที่ค่ายพยัคฆ์ทองเนี่ยนะ …เดี๋ยวพวกรุ่นน้องแย่งหมด แต่ ขอบคุณค่ะ"]},
@@ -12551,9 +12596,9 @@ EVENTS.push(
   {n:"fah",f:"sad",l:"casual",t:"ฟ้ายังอยากเป็นนักมวยนะคะครู ยังอยากเตะให้เสียงโอ้ดังทั้งสนาม… แค่อยากกลับค่ายแล้วมีคนถามว่ากินข้าวหรือยังบ้าง"},
   {n:"nar",t:"เสียงกระสอบทรายหลังค่ายหยุดลง ฟ้าหันไปมองครู่หนึ่ง ก่อนสูดลมหายใจแล้วมองผู้จัดการตรง ๆ"},
   {n:"fah",f:"flustered",l:"casual",t:"ถ้าที่นี่มีที่ว่าง ฟ้าขอเริ่มใหม่ได้ไหมคะ? ซ้อมหนักได้ ตื่นเช้าได้ ล้างจานก็ได้… ขออย่างเดียว อย่าให้ฟ้าต้องทำเป็นไม่เจ็บตลอดเวลา"},
-  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"พี่ฟ้า!? เอากระเป๋ามาด้วย… จะมาอยู่กับพวกเราเหรอ?"},{n:"fah",f:"happy",l:"casual",t:"แล้วเธอก็ลุกขึ้นมาต่อยฟ้าคืนจนตาเขียวไง! ถือว่าเจ๊ากัน!"}]:[]},
+  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"พี่ฟ้า!? เอากระเป๋ามาด้วย… จะมาอยู่กับพวกเราเหรอ?"},...((G.cal||[]).some(c=>(c.a==="mali"&&c.b==="fah")||(c.a==="fah"&&c.b==="mali"))?[{n:"mali",f:"pout",l:"casual",t:"แต่พี่ฟ้าเคยเตะมะลิร่วงกลางเวทีเลยนะคะ มะลิยังจำได้อยู่เลย"},{n:"fah",f:"happy",l:"casual",t:"แล้วเธอก็ลุกขึ้นมาต่อยฟ้าคืนจนตาเขียวไง! ถือว่าเจ๊ากัน!"}]:[{n:"fah",f:"happy",l:"casual",t:"ก็ใช่ไง! ต่อไปนี้ไม่ต้องรอวันชกแล้ว เธอได้ซ้อมกับฟ้าทุกวันเลย!"}])]:[]},
   {choice:[
-   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"ยินดีต้อนรับ (พยัคฆ์ทองยกเลิกสัญญาแล้ว · ค่าจ้าง ฿1,800/สัปดาห์)":"ยินดีต้อนรับ (ค่าไถ่สัญญา ฿60,000 · ค่าจ้าง ฿1,800/สัปดาห์)",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
+   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"ยินดีต้อนรับ (พยัคฆ์ทองยกเลิกสัญญาแล้ว · ค่าจ้าง ฿1,800/สัปดาห์)":"ยินดีต้อนรับ (ค่าไถ่สัญญา ฿60,000 · ค่าจ้าง ฿1,800/สัปดาห์)",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");if(typeof cupMend==="function")cupMend(G);add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
     then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"จริงนะ!? …ห้ามเปลี่ยนใจแล้วนะ! ฟ้าจะเป็นฟ้าแบบเดิมที่นี่ ยิ้มบนเวทีได้ เต้นตอนชนะได้!"},{n:"fah",f:"flustered",l:"casual",t:"แล้วขอผนังห้องสักด้านนะ ฟ้าจะแปะลายเสือที่วาดไว้ ห้าสิบกว่าตัวแล้ว …วันหนึ่งฟ้าจะเปิดร้านสักลายไทยของตัวเอง"},{n:"nar",t:"(ฟ้าเข้าค่ายศิริชัยแล้ว)"}]
       :[{n:"nar",t:"ค่าไถ่สัญญาฟ้าแพงถึง ฿60,000 ค่ายพยัคฆ์ทองไม่ยอมปล่อยดาวง่าย ๆ เงินในค่ายยังไม่พอ ฟ้าบอกว่าจะรอ แล้วจะกลับมาถามใหม่"},{n:"fah",f:"pout",l:"casual",t:"ไม่เป็นไร ฟ้ารอได้ แต่อย่านานนะ!"}]}]},
    {t:"ขอเวลาเตรียมค่ายก่อน",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"ก็ได้! ฟ้าไม่ได้รีบสักหน่อย! …อีกเดือนนึงฟ้ามาถามใหม่นะ"}]}]}]},
@@ -12592,7 +12637,7 @@ EVENTS.push(
   {n:"ploy",f:"sad",l:"casual",t:"…มาทำไม มาดูคู่ปรับตัวเองหมดสภาพเหรอ"},
   {choice:[{t:"(ยื่นชาร้อนที่เธอชอบให้ ไม่พูดอะไร)",fx:G=>{add(G,"ploy","bond",4);add(G,"ploy","trust",4);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…จำได้ด้วยเหรอว่าฉันกินชาอะไร"}]},
    {t:"มาเพราะเธอเป็นคู่ปรับที่ฉันเคารพที่สุด",fx:G=>{add(G,"ploy","trust",6);},then:[{n:"ploy",f:"sad",l:"casual",t:"เคารพ… ที่ค่ายฉันไม่มีใครใช้คำนี้กับคนเจ็บหรอก"}]}]},
-  {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);}},
+  {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);if(typeof cupMend==="function")cupMend(G);}},
   {n:"nar",t:"(พลอยพักรักษาตัว · เพชรา ศิษย์พยัคฆ์ทองขึ้นเป็นคู่ปรับตัวท็อปของรุ่น A แทน)"}]},
  {id:"ploy_visit2",look:"casual",bg:"river",when:G=>pv(G)===1&&ployRival(G)&&absWeek(G)>=G.flags.ployW+3,steps:[
   {n:"nar",t:"ริมแม่น้ำปิงตอนเย็น พลอยใส่ที่ล็อกเข่า พยายามยกขาเตะลมช้า ๆ ทีละนิด แล้วก็ทรุดลงนั่ง"},
@@ -13521,14 +13566,14 @@ function hospScene(G,id){const f=G.F[id],H=HOSP_VISIT[id];G.freeUsed=true;f.hang
    Fah's comes after the Naka underground final. A camp that never takes her on the road sees it at the camp (kcLate: year 2 without the chapter, else year 3). Characters' third layer: claude/character-bible.md. */
 const kcCup=(G,r)=>!!(G.region&&G.region.cups&&G.region.cups.includes(r));
 /* v1.91.437 (Man, 11 Dec): Kati is an orphan again — a shy child whose parents brought her to Grandpa Chai's camp, then died in a road accident when she was 8; Grandpa and Grandma took her in.
-   Her growth scene (name kept: KATI_MOM, trip id kati_mom): o.place = her first night away from camp on a regional trip; else she takes you to her parents' ashes at the village temple */
+   Her growth scene (name kept: KATI_MOM, trip id kati_mom): o.place = a sleepless night away from camp on a regional trip (any trip — v1.91.563: she has travelled before, so never "the first night"); else she takes you to her parents' ashes at the village temple */
 function KATI_MOM(G,o){o=o||{};G.seen=G.seen||{};G.seen.kati_grown=1;const K=(f,t)=>({n:"kati",f,l:"casual",t});
  return [
   o.place?{n:"nar",t:`ตีหนึ่งที่โรงแรมใน${o.place} ไฟห้องกะทิยังเปิดอยู่ คุณเคาะประตู กะทินั่งกอดนวมคู่แรกอยู่บนเตียง`}
          :{n:"nar",bg:"temple",t:"บ่ายวันอาทิตย์ กะทิขอให้คุณไปวัดท้ายหมู่บ้านด้วยกัน เธอถือพวงมาลัยสองพวง เดินนำไปที่กำแพงเก็บอัฐิหลังโบสถ์"},
-  o.place?K("sad",!o.fought?"นอนไม่หลับค่ะ… วันนี้หนูไม่ได้ชกด้วยซ้ำ แต่นี่เป็นคืนแรกที่หนูนอนนอกค่าย ตั้งแต่อายุแปดขวบ"
-                 :o.won?"นอนไม่หลับค่ะ… ชนะวันนี้แท้ ๆ แต่นี่เป็นคืนแรกที่หนูนอนนอกค่าย ตั้งแต่อายุแปดขวบ"
-                 :"นอนไม่หลับค่ะ… ไม่ใช่เพราะแพ้นะคะ นี่เป็นคืนแรกที่หนูนอนนอกค่าย ตั้งแต่อายุแปดขวบ")
+  o.place?K("sad",!o.fought?"นอนไม่หลับค่ะ… วันนี้หนูไม่ได้ชกด้วยซ้ำ แต่พอต้องนอนนอกค่ายทีไร หนูเป็นแบบนี้ทุกที ตั้งแต่อายุแปดขวบ"
+                 :o.won?"นอนไม่หลับค่ะ… ชนะวันนี้แท้ ๆ แต่พอต้องนอนนอกค่ายทีไร หนูเป็นแบบนี้ทุกที ตั้งแต่อายุแปดขวบ"
+                 :"นอนไม่หลับค่ะ… ไม่ใช่เพราะแพ้นะคะ แค่พอต้องนอนนอกค่ายทีไร หนูเป็นแบบนี้ทุกที ตั้งแต่อายุแปดขวบ")
          :K("sad","หนูไม่เคยพาใครมาตรงนี้เลยค่ะ… นี่พ่อกับแม่หนู"),
   K("sad","ตอนเด็กหนูไม่พูดกับใครเลยค่ะ พ่อกับแม่เลยพามาเรียนมวยกับปู่ชัย หนูชอบจนร้องไห้ขอมาทุกวัน"),
   K("sad","แล้วปีนั้นพ่อกับแม่ขับรถไปส่งของต่างจังหวัด บอกว่าคืนเดียวก็กลับ …แล้วก็ไม่ได้กลับมาอีก"),
@@ -13616,7 +13661,7 @@ function PLOY_GROWN(G,o){o=o||{};G.seen=G.seen||{};G.seen.ploy_grown=1;const PM=
    {t:"ร้องอีกเพลงสิ",fx:G=>{add(G,"ploy","bond",5);add(G,"ploy","morale",6);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…เพลงเดียว ถ้าคุณร้องคู่"}]},
    {t:"ขอบคุณที่ให้พวกเราช่วยถือนะ",fx:G=>{add(G,"ploy","bond",3);add(G,"ploy","trust",5);},then:[{n:"ploy",f:"happy",l:"casual",t:"ขอบคุณที่ไม่ยอมไปซ้อมตอนพี่ไล่วันนั้น"}]}]}];}
 EVENTS.push(
- {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>(G.season||1)===1&&G.week>=22&&inCamp(G,"kati"),steps:[
+ {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>absWeek(G)>=22&&inCamp(G,"kati"),steps:[
   {n:"nar",t:"เย็นวันอาทิตย์ กะทิซ้อมเตะกระสอบอยู่คนเดียว โทรศัพท์บนม้านั่งสั่นไม่หยุด"},
   {inject:G=>nunIntro(G)},
   {n:"kati",f:"surprised",l:"train",t:"ตายแล้ว! วันนี้นุ่นเปิดรถกาแฟคันใหม่ หนูสัญญาว่าจะไปเป็นลูกค้าคนแรกตั้งแต่เจ็ดโมงเช้า"},
@@ -13633,7 +13678,7 @@ EVENTS.push(
     {n:"kati",f:"sad",l:"casual",t:"นุ่นบอกว่าไม่เป็นไรค่ะ …แต่เมื่อเช้านุ่นไม่ได้เรียกหนูว่า 'ทิ'"}]}]}]},
  {id:"kati_grown",look:"casual",bg:"market",when:G=>inCamp(G,"kati")&&!!G.seen.kati_nun_cart&&kcLate(G,30),steps:[{inject:G=>KATI_MOM(G,{})}]},
 
- {id:"mali_split",look:"casual",bg:"food",when:G=>(G.season||1)===1&&G.week>=28&&inCamp(G,"mali")&&inCamp(G,"rin"),steps:[
+ {id:"mali_split",look:"casual",bg:"food",when:G=>absWeek(G)>=28/* v1.91.563: not only in year 1 — these three open the "grown" scenes later, and nobody had ever seen them */&&inCamp(G,"mali")&&inCamp(G,"rin"),steps:[
   {n:"nar",t:"หมูกระทะหลังซ้อม โต๊ะเต็มไปด้วยจานเปล่า บิลยาวเกือบเท่าแขน"},
   {n:"mali",f:"happy",l:"casual",t:"หารเท่ากันค่ะ~ คนละสามร้อยสี่สิบสอง มะลิคิดเสร็จแล้ว"},
   {n:"rin",f:"pout",l:"casual",t:"ไม่ยุติธรรมค่ะ ฉันกินผักกับหมูสามชิ้น มะลิกินกุ้งไปสองจาน ฉันมีบันทึก"},
@@ -13692,7 +13737,7 @@ EVENTS.push(
   {choice:[
    {t:"เธอไม่เคยอ่อนแอเลย พวกนั้นต่างหากที่แย่ แล้วการที่เธอลุกขึ้นสู้ ก็พิสูจน์ว่าเธอแกร่งยกกำลังสอง",fx:G=>{add(G,"rin","bond",4);add(G,"rin","trust",4);(G.flags=G.flags||{}).rinStrong=1;},then:[{n:"rin",f:"surprised",l:"casual",t:"…ยกกำลังสอง"},{n:"rin",f:"flustered",l:"casual",t:"สมการนี้ฉันไม่เคยคิดจะเขียนเลยค่ะ ฉันคิดมาตลอดว่าตัวแปรที่ผิดคือฉัน"},{n:"nar",t:"รินเปิดสมุดดำ เขียนบรรทัดเดียวที่หน้าแรก แล้วยื่นให้คุณอ่าน: แกร่ง² ไม่ต้องพิสูจน์ซ้ำ"},{n:"rin",f:"happy",l:"casual",t:"พรุ่งนี้ถ้าเจอเขาอีก ฉันจะทักก่อนค่ะ …แค่ทัก ไม่ต้องคำนวณ"}]},
    {t:"ลืมเรื่องพวกนั้นไปเถอะ ผ่านมานานแล้ว",fx:G=>{add(G,"rin","bond",1);add(G,"rin","morale",-2);(G.flags=G.flags||{}).rinScarCold=1;},then:[{n:"rin",f:"sad",l:"casual",t:"…ค่ะ ฉันลืมไปนานแล้วค่ะ"},{n:"nar",t:"แต่คืนนั้นไฟห้องวิเคราะห์เปิดอยู่จนตีสาม"}]}]}]},
- {id:"rin_kidgame",look:"casual",bg:"camp",when:G=>(G.season||1)===1&&G.week>=34&&inCamp(G,"rin"),steps:[
+ {id:"rin_kidgame",look:"casual",bg:"camp",when:G=>absWeek(G)>=34&&inCamp(G,"rin"),steps:[
   {n:"nar",t:"หลังคลาสวันเสาร์ รินนั่งเล่นหมากฮอสกับเด็กผู้หญิงตัวเล็กที่สุดในคลาส"},
   {n:"rin",f:"happy",l:"casual",t:"ตาที่ห้าแล้วค่ะ ฉันชนะห้าศูนย์ เธอเดินหมากตามดวงเหมือนมะลิเลย"},
   {n:"nar",t:"เด็กน้อยปากเบะ น้ำตาเริ่มคลอ รินยังจัดหมากตาที่หกอย่างจริงจัง"},
@@ -15149,7 +15194,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
       x.translate(W/2,y);x.scale(pop,pop);const bt=S.banner.tier||1;if(bt===3&&Math.random()<.25)x.translate((Math.random()-.5)*6,(Math.random()-.5)*4);
       x.fillStyle=bt===3?"rgba(10,0,4,.9)":S.banner.side==="A"?"rgba(150,20,40,.75)":"rgba(40,20,120,.75)";x.fillRect(-W*.38,-H*.1,W*.76,H*.2);x.fillStyle=bt===3?"#ff1838":bt===2?"#ffe680":"#ffd34a";const bw=bt>1?5:3;x.fillRect(-W*.38,-H*.1,W*.76,bw);x.fillRect(-W*.38,H*.1-bw,W*.76,bw);
       if(bt===3){x.fillStyle="rgba(255,20,50,.35)";x.fillRect(-W*.38,-H*.1,W*.76*Math.min(1,k*6),H*.2);}
-      x.font=`700 ${Math.round(H*.05)}px "Chakra Petch",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillStyle=bt===3?"#ff6070":"#ffe9a0";x.fillText(S.banner.head||"ท่าไม้ตาย!",0,-H*.05);
+      x.font=`700 ${Math.round(H*.05)}px "Chakra Petch",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillStyle=bt===3?"#ff6070":"#ffe9a0";x.fillText(S.banner.head||(typeof finWord==="function"&&finWord()?"ท่าเด็ด!":"ท่าไม้ตาย!"),0,-H*.05);
       x.font=`700 ${Math.round(H*(S.banner.txt.length>12?.075:.09))}px "Chakra Petch",sans-serif`;x.lineWidth=8;x.strokeStyle=bt===3?"#5a0010":"#1b1230";x.strokeText(S.banner.txt,0,H*.035);if(bt===3){x.fillStyle="rgba(255,0,40,.8)";x.fillText(S.banner.txt,-4,H*.035);}x.fillStyle="#ffffff";x.fillText(S.banner.txt,0,H*.035);x.restore();}}
     x.restore();}
 };
@@ -16418,7 +16463,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.561";
+const VERSION="1.91.565";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -18728,18 +18773,39 @@ EVENTS.push({id:"coach_talk",get steps(){const w=gameWeek(G)+":"+(G.seed||0);if(
   when:G=>G.week>=4&&gameWeek(G)-(G.coachTalkWk||0)>=4&&!G.ended&&roster(G).length>0&&typeof coachOn==="function"&&coachOn()&&!(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)});
 // v1.49: annual events can play once per year
 const evSeen=e=>e.id==="coach_talk"?G.coachTalkWk===gameWeek(G):e.rep?((G.seenAbs||{})[e.id]===gameWeek(G)):e.annual?((G.seenY||{})[e.id]===(G.season||1)):!!G.seen[e.id];
-function pendingEvents(){return EVENTS.filter(e=>{try{if(G&&G.casual&&!e.casual)return false; /* v1.91.361: Quick Mode plays only its own scenes (casual.js) */return e.when&&!evSeen(e)&&e.when(G);}catch(err){console.error("event when",e.id,err);return false;}});}
+/* v1.91.563 (content test, 27 Dec): two optional scenes fit in a week, but up to 40 were waiting, first come first served — a girl's scene could land
+   months after its moment ("Mali's first day" in year 2, Ploy as a rival after she had moved in) and three never came up at all.
+   EV_LIVE: scenes that belong to a certain time stop waiting once that time is over. evRank: the girls' own scenes go first and climb while they wait;
+   jokes, pets and errands take one slot at most while a girl's scene waits. Setbacks and festivals keep their own calendar, so money events come as often as before. */
+const evJoinAbs=(G,id)=>{const F=G.flags||{},l=(G.joinLog||[]).find(x=>x.id===id),t=[F[id+"JoinedAbs"],F[id+"InAbs"],l&&((l.season||1)-1)*52+(l.wk||1)].find(x=>x!=null);return t==null?null:t;};
+const evNear=(id,w)=>G=>{const t=evJoinAbs(G,id);return t==null?(G.season||1)===1:gameWeek(G)-t<=w;};
+const evPloyRv=G=>ployRival(G)&&!((G.flags||{}).ployV)&&!(G.F.ploy.injury>0),evFahRv=G=>fahRival(G);
+const evFought=(G,a,b)=>(G.cal||[]).some(c=>(!a||c.a===a)&&c.b===b&&gameWeek(G)-(c.absWeek||0)<=2);
+const evWait=(G,id)=>{const t=(G.evW||{})[id];return t==null?0:Math.max(0,gameWeek(G)-t);};
+const EV_LIVE={mali_day1:evNear("mali",8),fah_settle:evNear("fah",8),ploy_back:evNear("ploy",26),
+ prodigy_intro:G=>{const f=G.prodigy&&G.F[G.prodigy.B];return !!f&&f.camp==="rival"&&!byFree(G);},
+ rin_corner:G=>!G.seen.rin_meet,rin_note:G=>!G.seen.rin_meet,rin_notebook:evPloyRv,
+ ploy_dawn:evPloyRv,ploy_ko40:evPloyRv,ploy_fear:evPloyRv,ploy_river:evPloyRv,ploy_doubt:evPloyRv,tw_ploy_night:evPloyRv,bb_ploy_20:evPloyRv,tw_dirty:G=>ployRival(G),
+ fah_mali:evFahRv,fah_visit:evFahRv,fah_night:evFahRv,tiger_news:evFahRv,bb_fah_20:evFahRv,dis_termite:evFahRv,
+ sp_ploy_return:G=>evPloyRv(G)&&evFought(G,"kati","ploy"),sp_fah_respect:G=>evFahRv(G)&&evFought(G,null,"fah"),
+ ploy_surge:evPloyRv,ploy_surge2:evPloyRv,
+ kati_ourcamp:G=>(G.season||1)===1,hf_coach_letter:G=>absWeek(G)<=78,me_grave:G=>absWeek(G)<=104,buyout:G=>(G.flags||{}).tgEnd!=="won"};
+function pendingEvents(){return EVENTS.filter(e=>{try{if(G&&G.casual&&!e.casual)return false; /* v1.91.361: Quick Mode plays only its own scenes (casual.js) */return e.when&&!evSeen(e)&&e.when(G)&&(!EV_LIVE[e.id]||EV_LIVE[e.id](G));}catch(err){console.error("event when",e.id,err);return false;}});}
+const EV_DUE=/^(dis_|fest_|songkran$|loykrathong$|year_open$|early_ad$|yt_|up_)/,EV_FILL=/^(fun_|drain_|camp_|petx?_|fame|poach|lotto|mg_call|coach_|nai_)/;
+function evRank(G,e){const p=e.pri||0;if(G.casual||p>=4)return p*10;if(EV_DUE.test(e.id))return 39;const w=evWait(G,e.id);
+  return EV_FILL.test(e.id)?p*10+Math.min(9,w/6):Math.min(38,Math.max(p*10,15)+Math.min(14,w/2)+(EV_LIVE[e.id]?6:0)+(e.id==="rin_meet"?w*3:0));}/* Rin's arrival is not held back: a third fighter matters for the camp's money */
 // v1.41: at most two optional story scenes a week — the rest wait for next week (main story / finals always play)
 const EV_MUST=/^(champ_parade|lv_val|lv_harem|lv_back|prologue|daeng_leave|pre_qual|qual_result|final_result|semi_result|night_final|lover_final|ploy_prefinal|fah_prefinal|first_win|first_loss)/,EV_CAP=2;
 /* v1.91.561 (Man, 27 Dec: "split the long scenes after the first win"): in the first weeks of a new camp one story scene opens a week, so it is never minutes of reading before the next thing to do.
    Win party → Ploy and Fah at the market → the cat → why Kati fights; whatever is left waits its turn from week 6, nothing is lost */
 const evEarly=G=>typeof lean2==="function"&&lean2()&&(G.season||1)===1&&G.week<=5,EV_FIRST=["rival_meet","pet_cat","kati_why"];
-const evPri=e=>{const i=evEarly(G)?EV_FIRST.indexOf(e.id):-1;return i<0?e.pri||0:60-i;};
-function runEvents(done){const list=pendingEvents().sort((a,b)=>evPri(b)-evPri(a));let played=0,opt=0;/* time-limited scenes go first */
+const evPri=(G,e)=>{const i=evEarly(G)?EV_FIRST.indexOf(e.id):-1;return i<0?evRank(G,e):90-i;};
+function runEvents(done){const list=pendingEvents(),now=gameWeek(G),fin=(G.season||1)>=2&&(G.week===44||G.week===49);{const W={};for(const e of list)W[e.id]=(G.evW||{})[e.id]??now;G.evW=W;}/* since when each scene has been waiting */
+  list.sort((a,b)=>evPri(G,b)-evPri(G,a));let played=0,opt=0,fill=0;const girls=!G.casual&&list.some(e=>!EV_FILL.test(e.id)&&!EV_DUE.test(e.id)&&!EV_MUST.test(e.id)&&!/^(feat|bday)_/.test(e.id));
   const step=()=>{const e=list.shift();if(!e||G.ended){done&&done(played);return;}if(evSeen(e)||!(()=>{try{return e.when(G);}catch(x){return false;}})()){step();return;}
     if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&!EV_MUST.test(e.id)&&!/daeng|coach/.test(e.id)&&e.steps.some(x=>x.n==="coach")){step();return;}/* v1.60: scenes where Kru Daeng talks wait until he is back */
     if(!EV_MUST.test(e.id)&&!/^lv_/.test(e.id)&&awaySpeaks(G,e.steps)){step();return;}/* v1.89.11: scenes with a girl who left camp wait until she is back */
-    if(!EV_MUST.test(e.id)&&!(evEarly(G)&&/^feat_/.test(e.id))){if(opt>=((G.season||1)>=2&&(G.week===44||G.week===49)?0:evEarly(G)?1:EV_CAP)){step();return;}opt++;}
+    if(!EV_MUST.test(e.id)&&!(/^bday_/.test(e.id)&&!fin)&&!(evEarly(G)&&/^feat_/.test(e.id))){/* a birthday comes once a year and takes no slot; in a finals week it waits for the next one */const fl=EV_FILL.test(e.id)&&(e.pri||0)<4;if(opt>=(fin?0:evEarly(G)?1:EV_CAP)||(girls&&fl&&fill)){step();return;}opt++;if(fl)fill++;}
     if(e.id==="coach_talk")G.coachTalkWk=gameWeek(G);else if(e.rep){}else if(e.annual){G.seenY=G.seenY||{};G.seenY[e.id]=G.season||1;}else G.seen[e.id]=true;G.seenWk=G.seenWk||{};G.seenWk[e.id]=G.week;G.seenAbs=G.seenAbs||{};G.seenAbs[e.id]=gameWeek(G);played++;UI.evThen=null;playScene(e.steps,()=>{const t=UI.evThen;UI.evThen=null;if(t)t(step);else step();},{evId:e.id,bg:EV_BG[e.id]||e.bg,look:e.look,parade:!!e.parade,coachOK:/daeng|coach/.test(e.id)});};step();}
 function weeklyExtra(done){if(G&&G.casual){done();return;} /* v1.91.375 Quick Mode: Sirichai camp chatter, happenings and dilemmas stay in Story Mode */const rng=mulberry32(G.seed+G.week*313);if(typeof questExtra==="function"&&questExtra(done,mulberry32(G.seed+G.week*59)))return;
   const dil=(typeof DILEMMAS!=="undefined"?DILEMMAS:[]).filter(d=>!G.seen[d.id]&&G.week>=d.from&&G.week<=d.to&&d.need(G)&&!awaySpeaks(G,d.steps));
@@ -19263,7 +19329,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
       ${F.round&&U.stage!=="playing"?`<div class="rnd">ยก ${F.round}/${F.rounds}</div>`:""}
       ${U.stage==="done"&&U.bubble?`<div class="obub ${U.F.result.win==="B"?"taunt":"sulk"}" role="note"><b>${esc(U.F.B.name)}</b>${esc(U.bubble)}</div>`:""}
       ${U.stage==="corner"?"":`<div class="caption ov ${cap?cap.side:""} ${cap&&cap.heat?"heat"+cap.heat:""}${capTwo(cap)}" aria-live="polite">${cap?esc(capShort(cap.text)):"…"}</div>`}</div>
-     ${U.cutin?(U.cutin.skill?`<div class="cutin sk ${U.cutin.kind} ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>${esc(U.cutin.skill)}</b><span>${esc(U.cutin.name)} · ${U.cutin.kind==="atk"?`${WNAME[U.cutin.w]}แม่นและแรงขึ้นช่วงหนึ่ง`:U.cutin.kind==="def"?"หลบและสวนกลับดีขึ้นช่วงหนึ่ง":"เรียกแรงกลับมา"}</span></div>`:`<div class="cutin ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>โหมดเลือดเดือด!</b><span>${esc(U.cutin.name)} ตาเปลี่ยน · สวนกลับแรงขึ้น คริติคอลง่ายขึ้น</span></div>`):""}
+     ${U.cutin?(U.cutin.fin&&typeof finCutHTML==="function"?finCutHTML(U.cutin):U.cutin.skill?`<div class="cutin sk ${U.cutin.kind} ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>${esc(U.cutin.skill)}</b><span>${esc(U.cutin.name)} · ${U.cutin.kind==="atk"?`${WNAME[U.cutin.w]}แม่นและแรงขึ้นช่วงหนึ่ง`:U.cutin.kind==="def"?"หลบและสวนกลับดีขึ้นช่วงหนึ่ง":"เรียกแรงกลับมา"}</span></div>`:`<div class="cutin ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>โหมดเลือดเดือด!</b><span>${esc(U.cutin.name)} ตาเปลี่ยน · สวนกลับแรงขึ้น คริติคอลง่ายขึ้น</span></div>`):""}
      ${U.stage==="corner"?"":liveStats()}`;
     // v1.21: one compact row — speed, then the 3 carried skills
     if(U.stage==="playing")mid+=`<div class="fctl2">${autoOK(U)?'<div class="fsr">':""}<div class="seg sm">${[["1","x1"],["2","x2"],["3","x3"]].map(([v,t])=>`<button data-act="fspeed" data-v="${v}" aria-pressed="${String(UI.speed)===v}" aria-label="ความเร็ว ${t}">${t}</button>`).join("")}${flEndOk(U)?`<button class="flendb" data-act="flend" aria-label="จบไฟต์เลย">จบเลย</button>`:""}</div>${autoOK(U)?autoBtn(U)+"</div>":""}${U.tape?`<button class="btn sm" data-act="fskip">ข้ามไปจบยก ▸</button><button class="btn sm ghost" data-act="tapeend">ปิดเทป</button>`:U.brawl?`<span class="meta skhint">ดูอยู่ข้างเวที · ทั้งคู่ชกกันเอง</span>`:skillBarHTML()}</div>`; /* v1.89.3: speed and skills share one row right under the live stats again (as before v1.83 pinned them to the bottom) */
@@ -19654,8 +19720,10 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
   const e=U.pending.shift();U.shown.push(e);const F=U.F;const now=performance.now();let wait=1500;if(e.pd&&!ptStreet(F))setTimeout(()=>{if(UI.fight===U)ptPop(e.pd,e.pt);},170);
   if(e.bell){AU.sfx("bell");U.caption=e.cap;}
   else if(e.tired){U.caption=e.cap;wait=1300;}
+  else if(e.ev==="fin"&&typeof finShow==="function")wait=finShow(U,e,F,now); /* v1.91.564 finishers (rgfin.js) */
   else if(e.ev){const sd=sideOf(e,F);FS.play({...e,side:sd},now);if(e.sc&&typeof scPop==="function")scPop(e.sc);FS.burst&&FS.burst(e);if(e.ev==="skill"&&FS.skill)FS.skill(sd,e.skrow||0,e.skk,now);if(e.ev==="rage"&&FS.rage)FS.rage(sd,now);{const bl=boothCall(U,e,F,sd);if(bl)U.caption=bl;} /* v1.91.560: the booth keeps its own clock (booth.js) */
-    if(e.ev!=="skill"){const sp=spPick({...e},sd,F,U.rng);if(sp&&sp.mv&&sp.mv.lite){FS.special(sp,F.round||1,now);AU.cheer(.6);U.spWait=900;}else if(sp){FS.special(sp,F.round||1,now);const n=F[sp.side].f.name,R=[`ท่าไม้ตายมาแล้วครับ!! ${sp.name}!!`,`${n} ปล่อย${sp.name}!! คนดูลุกทั้งสนาม!`,`นี่แหละ${sp.name}!! ของจริงครับท่านผู้ชม!!`];
+    if(e.fin)finPlay(U,e,sd,F,now);
+    else if(e.ev!=="skill"){const sp=spPick({...e},sd,F,U.rng);if(sp&&sp.mv&&sp.mv.lite){FS.special(sp,F.round||1,now);AU.cheer(.6);U.spWait=900;}else if(sp){FS.special(sp,F.round||1,now);const n=F[sp.side].f.name,R=[typeof finWord==="function"&&finWord()?`ท่าเด็ดมาแล้วครับ!! ${sp.name}!!`:`ท่าไม้ตายมาแล้วครับ!! ${sp.name}!!`,`${n} ปล่อย${sp.name}!! คนดูลุกทั้งสนาม!`,`นี่แหละ${sp.name}!! ของจริงครับท่านผู้ชม!!`];
       U.caption={text:R[Math.floor(U.rng()*R.length)],side:sp.side,heat:fightHeat(F)};AU.cheer(1);U.spWait=1900;}}
     if(e.ev==="hit"||e.ev==="counter"){AU.sfx(e.w||"punch");if(e.crit)AU.cheer(.8);}
     if(e.ev==="miss"){AU.sfx(e.mk==="guard"?"rfguard":e.mk==="check"?"rfcheck":"rfdodge");wait=1150;}
@@ -19666,10 +19734,10 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
     if(e.ev==="wake"){AU.sfx("kd");AU.cheer(.9);wait=2200;}
     if(e.ev==="skill"&&e.skrow>=4&&SPECIALS[e.rid]){/* v1.88: a Lv.14/Lv.22 move pressed (or used by the AI) plays the heroine's special sheet */
       const mv=e.skk==="atk"?spSheet(e.rid,e.w):e.skk==="def"?spSheet(e.rid,null,"def"):null;FS.special({side:sd,mv,w:e.w,kind:e.skk,name:e.skn},F.round||1,now);
-      U.caption={text:`${e.an} ใช้ท่าไม้ตาย "${e.skn}"!!`,side:sd,heat:fightHeat(F)};AU.sfx("kd");AU.cheer(1);wait=2000;}
+      U.caption={text:typeof finWord==="function"&&finWord()?`${e.an} ใช้ท่าเด็ด "${e.skn}"!!`:`${e.an} ใช้ท่าไม้ตาย "${e.skn}"!!`,side:sd,heat:fightHeat(F)};AU.sfx("kd");AU.cheer(1);wait=2000;}
     else if(e.ev==="skill"){U.cutin={id:e.rid,name:e.an,side:sd,t:now,skill:e.skn,kind:e.skk,w:e.w};AU.sfx(e.skk==="rec"?"level":"kd");AU.cheer(.7);wait=2000;setTimeout(()=>{if(UI.fight&&UI.fight.cutin&&UI.fight.cutin.t===now){UI.fight.cutin=null;render();}},1900);}
-    if(e.ev==="rage"){if(sd==="A"){G.flags=G.flags||{};G.flags.rageShown=true;}U.cutin={id:e.rid,name:e.an,side:sd,t:now};AU.sfx("kd");AU.cheer(1);wait=2200;setTimeout(()=>{if(UI.fight&&UI.fight.cutin&&UI.fight.cutin.t===now){UI.fight.cutin=null;render();}},2000);}}
-  if(U.spWait){wait=Math.max(wait,U.spWait);U.spWait=0;}
+    if(e.ev==="rage"&&!e.fin){if(sd==="A"){G.flags=G.flags||{};G.flags.rageShown=true;}U.cutin={id:e.rid,name:e.an,side:sd,t:now};AU.sfx("kd");AU.cheer(1);wait=2200;setTimeout(()=>{if(UI.fight&&UI.fight.cutin&&UI.fight.cutin.t===now){UI.fight.cutin=null;render();}},2000);}}
+  if(U.spWait){wait=Math.max(wait,U.spWait);U.spWait=0;}if(U.finW){wait=U.finW;U.finW=0;}
   if((e.ev==="kd"||e.ev==="ko")&&typeof rcStart==="function"){const ms=rcStart(U,e,sideOf(e,F),now);if(ms)wait=ms*spdK();} /* v1.91.561: slow motion, then the referee counts (refcount.js) */
   render();U.timer=setTimeout(tick,(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?400:wait)/spdK());}
 function fskip(){const U=UI.fight;clearTimeout(U.timer);if(U.tape){U.shown.push(...U.pending.filter(x=>!x.bell));U.pending=[];tapeRoundEnd();return;}while(!roundDone(U.F))U.pending.push(...fightEx(U.F));const rest=U.pending.filter(x=>!x.bell&&!x.tired);U.shown.push(...rest);U.pending=[];
@@ -21034,7 +21102,7 @@ function mountQSprites(){document.querySelectorAll("canvas[data-qsprite]").forEa
 const NEWS_REAL=["6 กุมภาพันธ์ คือวันมวยไทย ตรงกับวันที่สมเด็จพระเจ้าเสือขึ้นครองราชย์",
  "เวทีราชดำเนินจัดชกครั้งแรก 23 ธันวาคม 2488",
  "เวทีลุมพินีเปิดอย่างเป็นทางการ 8 ธันวาคม 2499",
- "เวทีราชดำเนินให้นักมวยหญิงขึ้นชกครั้งแรกเมื่อ 22 กรกฎาคม 2565",
+ "เวทีราชดำเนินให้นักมวยหญิงขึ้นชกครั้งแรกเมื่อ 5 สิงหาคม 2565",
  "คณะกรรมการโอลิมปิกสากลรับรองกีฬามวยไทยเต็มรูปแบบในปี 2564",
  "มวยไทยได้แข่งในเวิลด์เกมส์ครั้งแรกปี 2560 ที่ประเทศโปแลนด์",
  "ยูเนสโกขึ้นทะเบียนโขน ปี 2561 และนวดไทย ปี 2562",
@@ -24692,7 +24760,7 @@ const QS_Q=[
 ["สหพันธ์มวยไทยสมัครเล่นนานาชาติ (IFMA) ได้รับการรับรองเต็มรูปแบบจากคณะกรรมการโอลิมปิกสากลเมื่อปีใด?",["ค.ศ. 2021","ค.ศ. 1950","ค.ศ. 1988","ยังไม่เคยได้รับ"],0,"ก้าวสำคัญบนเส้นทางสู่โอลิมปิก"],
 ["เวทีมวยแบบมีเชือกกั้นตามแบบสากลแห่งแรกของไทย สร้างขึ้นที่ใด?",["สนามโรงเรียนสวนกุหลาบวิทยาลัย","ท่าแพ เชียงใหม่","สนามหลวง","หน้าวัดอรุณฯ"],0,"เมื่อ พ.ศ. 2464"],
 ["ท่ารำมวยที่นักมวยหันไปไหว้ครบทั้งสี่ทิศ เรียกว่าอะไร?",["พรหมสี่หน้า","สี่ทิศพิชิตครก","หมุนสี่แยก","ไหว้รอบวง"],0,""],
-["ในตำนานพระเจ้าเสือที่ตลาดกรวด นักมวยชื่อ “นายเล็ก” มีฉายาว่าอะไร?",["หมัดเหล็ก","หมัดทอง","ขาไว","ศอกเพชร"],0,"อีกสองคนคือนายกลาง หมัดหนัก และนายใหญ่ หมัดมั่น"],
+["ในตำนานพระเจ้าเสือที่ตลาดกรวด นักมวยชื่อ “นายเล็ก” มีฉายาว่าอะไร?",["“หมัดหนัก”","“หมัดทอง”","“ขาไว”","“ศอกเพชร”"],0,"อีกสองคนคือนายกลาง หมัดตาย และนายใหญ่ หมัดเหล็ก"],
 ["หลังชนะสิบคน นายขนมต้มขอพระราชทานสิ่งใดจากพระเจ้ามังระ?",["ปล่อยเชลยไทยกลับบ้าน","ภรรยาชาวพม่า","ทองคำหนึ่งหาบ","ตำแหน่งแม่ทัพ"],0,"เชลยไทยได้กลับคืนสู่แผ่นดินเกิด"],
 ["นวมเข้ามาแทนการคาดเชือกในเวทีมวยไทย หลักๆ เพราะเหตุผลใด?",["ความปลอดภัยของนักมวย","นวมราคาถูกกว่าเชือก","เชือกขาดตลาด","ให้ถ่ายรูปสวย"],0,""],
 ["ในแม่ไม้มวยไทย “หักงวงไอยรา” เกี่ยวข้องกับการรับมือแบบใด?",["รับลูกเตะของคู่ชกแล้วตอบโต้ที่ขา","กอดคอแล้วร้องเพลง","ชกหมัดตรงใส่จมูก","ลอดใต้เชือกหนี"],0,""],
@@ -26243,9 +26311,13 @@ function cupWeekly(G){if(G.cup||(G.season||1)!==2||(G.week||1)>3)return;G.cup={s
 const cupAv=(G,id)=>inCamp(G,id)&&!(G.F[id].injury>0)&&!isAway(G,id);
 /* our three: best available, one per bout; their side matches each one's division */
 function cupLineup(G){return roster(G).filter(f=>cupAv(G,f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3);}
-function cupFoes(G,n,ours){const used=[];
+/* v1.91.563: the cup now waits for Arc 1, so Fah — sometimes Ploy too — has usually moved in with us before it starts. Their old lines on Golden Tiger's side
+   play only while they are still there; otherwise the pair that took their places speaks (Petchara, Baiyok) */
+const cupFah=G=>inCamp(G,"fah"),cupPloy=G=>inCamp(G,"ploy"),cupPloyRv=G=>!!(G.F.ploy&&G.F.ploy.camp==="rival"&&!((G.flags||{}).ployV));
+const cupPet=G=>{const f=G.prodigy&&G.F[G.prodigy.A];return !!f&&f.camp==="rival";};
+function cupFoes(G,n,ours,taken){const used=[...(taken||[])];
   if(n===3){if(typeof tgSquad==="function")tgSquad(G);/* Amphan and Thongkwao join the Golden Tiger side a year early */ensureStageNPCs(G,"district");const tg=Object.values(G.F).filter(f=>f.camp==="rival"&&!f.lab&&!f.indie&&!(f.injury>0));
-    return ours.map(me=>{const pref=[G.F.ploy,G.F.fah].filter(f=>f&&f.camp==="rival"&&f.div===me.div&&!used.includes(f.id));
+    return ours.map(me=>{const pref=[G.F.ploy,G.F.fah].filter(f=>f&&f.camp==="rival"&&f.div===me.div&&!used.includes(f.id)&&(f.id!=="ploy"||cupPloyRv(G)));
       const o=pref[0]||tg.filter(f=>f.div===me.div&&!used.includes(f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a))[0]||Object.values(G.F).filter(f=>f.camp==="npc"&&/^x/.test(f.id)&&f.div===me.div&&!used.includes(f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a))[0];if(o)used.push(o.id);return o||null;});}
   ensureStageNPCs(G,n===1?"local":"district");const pool=Object.values(G.F).filter(f=>f.camp==="npc"&&!(f.injury>0)&&(n===1?/^l/.test(f.id):/^x/.test(f.id)));
   return ours.map(me=>{const o=pool.filter(f=>f.div===me.div&&!used.includes(f.id)).sort((a,b)=>Math.abs(ovr(a.a)-ovr(me.a)+(n===1?.8:0))-Math.abs(ovr(b.a)-ovr(me.a)+(n===1?.8:0)))[0];if(o)used.push(o.id);return o||null;});}
@@ -26254,6 +26326,10 @@ function cupBook(G,n){const C=G.cup,wk=Math.max(CUP_WK[n-1],G.week+1),ours=cupLi
     G.bookings.push({id:`cup${n}_${absWeek(G)}_${me.id}`,a:me.id,b:o.id,week:wk,tier,rounds:5,win:T.win,lose:T.lose,cup:n});C.lineup[n].push([me.id,o.id]);});
   C.round=n;C.booked=n;(C.wk=C.wk||{})[n]=wk;return C.lineup[n];}
 function cupRecord(G,b,res){const C=G.cup;if(!C)return;C.res[b.cup]=C.res[b.cup]||[];if(C.res[b.cup].some(r=>r.id===b.id))return;C.res[b.cup].push({id:b.id,a:b.a,b:b.b,w:res==="W"});}
+/* a booked rival left before the bout (Fah moved in, Ploy hurt her knee): the next one on their side takes her place, our girl keeps her fight */
+function cupMend(G){const C=G.cup;if(!cupOn(G)||!C.booked)return;const n=C.booked,wk=(C.wk||{})[n],L=(C.lineup||{})[n]||[],tier=n===3?"cupfin":"cup",T=TIER[tier];if(!wk||G.week>wk)return;
+  for(const p of L){if(G.bookings.some(b=>b.cup===n&&b.a===p[0])||((C.res||{})[n]||[]).some(r=>r.a===p[0])||!cupAv(G,p[0]))continue;
+    const o=cupFoes(G,n,[G.F[p[0]]],L.map(x=>x[1]))[0];if(!o)continue;p[1]=o.id;G.bookings.push({id:`cup${n}_${absWeek(G)}_${p[0]}`,a:p[0],b:o.id,week:wk,tier,rounds:5,win:T.win,lose:T.lose,cup:n});}}
 const cupDue=(G,n)=>cupOn(G)&&G.cup.booked===n&&G.week>((G.cup.wk||{})[n]||CUP_WK[n-1])&&!G.bookings.some(b=>b.cup===n);
 const cupWins=(G,n)=>((G.cup.res||{})[n]||[]).filter(r=>r.w).length;
 const cupNames=(G,n)=>(G.cup.lineup&&G.cup.lineup[n]||[]).map(([a])=>G.F[a]&&G.F[a].name).filter(Boolean).join(" · ");
@@ -26263,10 +26339,7 @@ EVENTS.push(
  {id:"cup_open",pri:4,look:"casual",bg:"market",when:G=>cupOn(G)&&G.week>=2&&!G.cup.round,steps:[
   {n:"nar",t:"ป้ายไวนิลผืนใหญ่ขึ้นที่หน้าตลาด: 'ศึกมวยทีมหญิง ชิงถ้วยนายอำเภอ · ทีมละสามคน'"},
   {n:"coach",t:"ทีมละสามคน ชกคนละไฟต์ ชนะสองในสามผ่านรอบ สามรอบถึงถ้วย …ปู่ชัยเคยพาทีมไปถึงรอบชิงตั้งแต่สมัยข้ายังหนุ่ม"},
-  {n:"nar",t:"เสียงรถกระบะทองบีบแตรยาวหน้าป้าย เถ้าแก่เสือลงมาพร้อมนักมวยสองคนในชุดดำขลิบทอง"},
-  {n:"npc",who:"เถ้าแก่เสือ",t:"ถ้วยนี้พยัคฆ์ทองจองไว้แล้ว! กัปตันพลอย กับดาวรุ่งฟ้า อีกคนจะเป็นใครก็ชนะอยู่ดี"},
-  {n:"ploy",f:"happy",t:"ค่ายศิริชัยมีนักมวยกี่คนแล้วนะ ทีมต้องมีสามคนนะ ไม่ใช่สามคนรวมครูแดง"},
-  {n:"fah",f:"happy",t:"ฟ้าจะรอที่รอบชิงนะ! ถ้ามาไม่ถึง ฟ้าจะส่งรูปถ้วยไปให้ดู!"},
+  {inject:G=>cupGuests(G)},
   {inject:G=>{const n=roster(G).length;return n>=3?[{n:"kati",f:"angry",l:"casual",t:"ทีมเราครบแล้วค่ะ แล้วเจอกันรอบชิง!"}]
     :[{n:"kati",f:"angry",l:"casual",t:"เรามีกันแค่ "+n+" คนเองค่ะครู"},{n:"coach",t:"ยังมีเวลาถึงรอบแรกสัปดาห์ที่แปด ไปหาเพื่อนร่วมทีมมาให้ครบ คนที่ลังเลอยู่หน้าค่ายเรามีไม่น้อยนะ"}];}},
   {n:"nar",t:"(ศึกมวยทีมถ้วยอำเภอ · รอบแรกสัปดาห์ 8 · รองชนะเลิศสัปดาห์ 15 · รอบชิงสัปดาห์ 22 · ส่งได้ทีมละ 3 คน ชนะ 2 ใน 3 ผ่านรอบ)"},
@@ -26296,48 +26369,73 @@ EVENTS.push(
   {fx:G=>{G.cup.fahFree=1;G.F.fah.bond=Math.max(G.F.fah.bond||0,40);G.seen.fah_trainer=true;}}]}
 );
 
+const cupBoss=t=>({n:"npc",who:"เถ้าแก่เสือ",t}),cupPetS=t=>({n:"npc",who:"เพชรา",t}),cupFahS=(f,t)=>({n:"fah",f,l:"casual",t}),cupPloyS=(f,t)=>({n:"ploy",f,l:"casual",t});
+/* who climbs out of the gold pickup */
+function cupGuests(G){const ask={n:"ploy",f:"happy",t:"ค่ายศิริชัยมีนักมวยกี่คนแล้วนะ ทีมต้องมีสามคนนะ ไม่ใช่สามคนรวมครูแดง"},wait={n:"fah",f:"happy",t:"ฟ้าจะรอที่รอบชิงนะ! ถ้ามาไม่ถึง ฟ้าจะส่งรูปถ้วยไปให้ดู!"};
+  if(cupPloyRv(G)&&!cupFah(G))return [{n:"nar",t:"เสียงรถกระบะทองบีบแตรยาวหน้าป้าย เถ้าแก่เสือลงมาพร้อมนักมวยสองคนในชุดดำขลิบทอง"},
+    cupBoss("ถ้วยนี้พยัคฆ์ทองจองไว้แล้ว! กัปตันพลอย กับดาวรุ่งฟ้า อีกคนจะเป็นใครก็ชนะอยู่ดี"),ask,wait];
+  if(cupPloyRv(G))return [{n:"nar",t:"เสียงรถกระบะทองบีบแตรยาวหน้าป้าย เถ้าแก่เสือลงมาพร้อมพลอยในชุดดำขลิบทอง ที่นั่งข้างเธอว่างอยู่"},
+    cupBoss("ถ้วยนี้พยัคฆ์ทองจองไว้แล้ว! ใครจะย้ายค่ายก็ย้ายไป กัปตันของผมยังอยู่ตรงนี้ คนที่เหลือจะเป็นใครก็ชนะอยู่ดี"),ask,
+    cupFahS("happy","นับฟ้าด้วยสิ! รอบนี้ฟ้าอยู่ฝั่งนี้แล้วนะ พี่พลอยเตรียมตัวไว้เลย!")];
+  return [{n:"nar",t:"เสียงรถกระบะทองบีบแตรยาวหน้าป้าย เถ้าแก่เสือลงมาคนเดียว"},
+    cupBoss("ถ้วยนี้พยัคฆ์ทองจองไว้แล้ว! คนที่ย้ายออกไป ผมหาใหม่ได้ภายในวันเดียว"),
+    ...(cupPloy(G)?[cupPloyS("happy","…พี่อยู่ค่ายนั้นมาสิบปี เขาหาคนแทนพี่ได้ในวันเดียวจริง ๆ แหละ วันนั้นพี่ถึงรู้ว่าควรไปอยู่ที่ไหน")]:[]),
+    ...(cupFah(G)?[cupFahS("angry","วันเดียวเหรอ! งั้นรอบชิงมาดูกันเลยว่าคนใหม่กับฟ้า ใครเตะดังกว่ากัน!")]:[wait])];}
+/* the old kneeling pair, or the new one, after our semi-final */
+function cupSemiTalk(G){const wait={n:"fah",f:"happy",t:"ฟ้าบอกแล้วว่าจะรอ! เตรียมใจไว้ด้วย!"},mine=cupFahS("happy","ชกกับค่ายเก่าในรอบชิง! ฟ้าขอขึ้นคนแรกเลย!");
+  if(cupPloyRv(G))return [{n:"ploy",f:"happy",t:"ถึงจนได้นะ ค่ายศิริชัย …ฉันจะรอที่รอบชิง ไม่ออมมือให้หรอก"},cupFah(G)?mine:wait];
+  return [...(cupPet(G)?[{n:"nar",t:"ข้างเวที มีคนในชุดดำขลิบทองยืนดูอยู่ตั้งแต่ยกแรก"},cupPetS("รอบชิงเจอกันค่ะ …ที่ของพี่พลอย ตอนนี้ฉันยืนอยู่")]:[]),
+    ...(cupPloy(G)&&cupPet(G)?[cupPloyS("sad","ที่ตรงนั้นหนาวนะ เพชรา …เจอกันรอบชิง")]:[]),cupFah(G)?mine:wait];}
 function cupRoundResult(G,n){const C=G.cup,R=(C.res[n]||[]),w=R.filter(r=>r.w).length,sent=(C.lineup[n]||[]).length,won=w>=2;
   const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"ชนะ":"แพ้"} ${G.F[r.b].name}`).join(" · ")||"ไม่มีไฟต์";
   if(won){C.round=n+.5;G.rep+=1;
     return [{n:"nar",t:`ผลรอบ${n===1?"แรก":"รองชนะเลิศ"}: ${lines} · ศิริชัยชนะ ${w} ต่อ ${3-w}`},
      n===1?{n:"coach",t:"ผ่านรอบแรก! ปู่ชัยคงยิ้มอยู่ ไปต่อรองชนะเลิศ"}:{n:"coach",t:"เข้ารอบชิง! คราวนี้ได้เจอพยัคฆ์ทองเต็ม ๆ"},
-     ...(n===2?[{n:"ploy",f:"happy",t:"ถึงจนได้นะ ค่ายศิริชัย …ฉันจะรอที่รอบชิง ไม่ออมมือให้หรอก"},{n:"fah",f:"happy",t:"ฟ้าบอกแล้วว่าจะรอ! เตรียมใจไว้ด้วย!"}]:[])];}
+     ...(n===2?cupSemiTalk(G):[])];}
   C.out=n;C.round=n+.5;
   return [{n:"nar",t:`ผลรอบ${n===1?"แรก":"รองชนะเลิศ"}: ${lines} · ศิริชัยแพ้ ${w} ต่อ ${3-w}`+(sent<3?` (ส่งได้แค่ ${sent} คน)`:"")},
    {n:"coach",t:sent<3?"ทีมไม่ครบก็แพ้ตั้งแต่ก่อนขึ้นเวที ปีหน้าค่ายเราต้องมีคนมากกว่านี้":"แพ้ก็แพ้ แต่ทุกคนชกจนระฆัง ข้าภูมิใจ"},
-   {n:"kati",f:"sad",l:"casual",t:"…รอบชิงคงเป็นพยัคฆ์ทองกับใครสักทีม หนูอยากไปดูค่ะ อยากรู้ว่าพี่พลอยกับฟ้าชกยังไง"}];}
+   {n:"kati",f:"sad",l:"casual",t:!cupPloyRv(G)?"…รอบชิงคงเป็นพยัคฆ์ทองกับใครสักทีม หนูอยากไปดูค่ะ อยากรู้ว่าพยัคฆ์ทองที่เปลี่ยนคนไปแล้วชกยังไง":cupFah(G)?"…รอบชิงคงเป็นพยัคฆ์ทองกับใครสักทีม หนูอยากไปดูค่ะ อยากรู้ว่าพี่พลอยชกยังไงตอนไม่มีฟ้าอยู่ข้าง ๆ":"…รอบชิงคงเป็นพยัคฆ์ทองกับใครสักทีม หนูอยากไปดูค่ะ อยากรู้ว่าพี่พลอยกับฟ้าชกยังไง"}];}
 
 function cupFinalSteps(G){const C=G.cup;C.round=3;const L=cupBook(G,3),bouts=L.map(([a,b])=>`${G.F[a].name} ปะทะ ${G.F[b].name}`).join(" · ");
+  const Rv=cupPloyRv(G),F=cupFah(G),P=cupPloy(G),us=x=>({...x,...(F?{l:"casual"}:{})}),seat=[P&&(G.prodigy||{}).A,(G.prodigy||{}).B].map(id=>id&&G.F[id]).filter(f=>f&&f.camp==="rival").map(f=>f.name).join(" · ");/* who sits where they used to */
   return [{n:"nar",t:"หอประชุมอำเภอ แถลงข่าวรอบชิงถ้วยนายอำเภอ ฝั่งซ้ายเป็นป้ายศิริชัยสีแดงที่ครูแดงเพิ่งทาสีใหม่ ฝั่งขวาเป็นเสือทองตัวเท่าคน"},
-   {n:"npc",who:"เถ้าแก่เสือ",t:"ปีที่แล้วค่ายนี้มีนักมวยคนเดียว ปีนี้มีสามคนก็เก่งแล้ว ถ้วยไม่ต้องหวังหรอก"},
-   {n:"ploy",f:"happy",t:"เถ้าแก่ พูดให้น้อยลงหน่อย คนที่ต้องขึ้นเวทีคือพวกเรา"},
-   {n:"nar",t:"พลอยลุกจากเก้าอี้ช้ากว่าปกติ มือข้างหนึ่งจับขอบโต๊ะไว้ตอนยืน ฟ้าหันมามองเข่าพลอยแวบหนึ่ง แล้วรีบหันกลับ"},
-   {n:"fah",f:"angry",t:"ฟ้าจะชนะให้ดู ชนะแบบฟ้า เต้นตอนชนะด้วย ใครจะห้ามก็ห้ามไป!"},
-   {n:"nar",t:"มุมห้อง โค้ชใหญ่ของพยัคฆ์ทองยืนกอดอก จดอะไรบางอย่างลงแท็บเล็ตทุกครั้งที่พลอยขยับขา"},
-   {inject:G2=>inCamp(G2,"rin")?[{n:"rin",f:"sad",l:"casual",t:"…เข่าซ้ายพี่พลอยลงน้ำหนักไม่เต็ม ถ้าฉันเห็น โค้ชคนนั้นก็ต้องเห็น"}]:[{n:"kati",f:"sad",l:"casual",t:"ครูคะ พี่พลอยเดินแปลก ๆ หรือหนูคิดไปเอง"}]},
-   {n:"coach",t:"ตอนนี้ดูแค่เรื่องบนเวทีพอ เรื่องค่ายเขา เดี๋ยวก็รู้กันเอง"},
+   cupBoss(F||!Rv?"ค่ายนี้เก็บของที่พยัคฆ์ทองทิ้งไปทำทีม ถ้วยไม่ต้องหวังหรอก":"ปีที่แล้วค่ายนี้มีนักมวยคนเดียว ปีนี้มีสามคนก็เก่งแล้ว ถ้วยไม่ต้องหวังหรอก"),
+   ...(Rv?[{n:"ploy",f:"happy",t:"เถ้าแก่ พูดให้น้อยลงหน่อย คนที่ต้องขึ้นเวทีคือพวกเรา"},
+     {n:"nar",t:F?"พลอยลุกจากเก้าอี้ช้ากว่าปกติ มือข้างหนึ่งจับขอบโต๊ะไว้ตอนยืน ฟ้าที่นั่งอยู่ฝั่งเรามองเข่าของพลอยไม่วางตา":"พลอยลุกจากเก้าอี้ช้ากว่าปกติ มือข้างหนึ่งจับขอบโต๊ะไว้ตอนยืน ฟ้าหันมามองเข่าพลอยแวบหนึ่ง แล้วรีบหันกลับ"}]
+    :[...(seat&&F?[{n:"nar",t:(P?"พลอยกับฟ้านั่งอยู่ฝั่งป้ายแดง ที่เดิมของทั้งคู่ฝั่งเสือทอง ตอนนี้เป็นของ ":"ฟ้านั่งอยู่ฝั่งป้ายแดง ที่เดิมของเธอฝั่งเสือทอง ตอนนี้เป็นของ ")+seat}]:[]),
+     ...(P?[cupPloyS("happy","เถ้าแก่ พูดให้น้อยลงหน่อย คนที่ต้องขึ้นเวทีคือพวกเรา")]:[])]),
+   us({n:"fah",f:"angry",t:"ฟ้าจะชนะให้ดู ชนะแบบฟ้า เต้นตอนชนะด้วย ใครจะห้ามก็ห้ามไป!"}),
+   ...(Rv?[{n:"nar",t:"มุมห้อง โค้ชใหญ่ของพยัคฆ์ทองยืนกอดอก จดอะไรบางอย่างลงแท็บเล็ตทุกครั้งที่พลอยขยับขา"},
+     {inject:G2=>inCamp(G2,"rin")?[{n:"rin",f:"sad",l:"casual",t:"…เข่าซ้ายพี่พลอยลงน้ำหนักไม่เต็ม ถ้าฉันเห็น โค้ชคนนั้นก็ต้องเห็น"}]:[{n:"kati",f:"sad",l:"casual",t:"ครูคะ พี่พลอยเดินแปลก ๆ หรือหนูคิดไปเอง"}]},
+     {n:"coach",t:"ตอนนี้ดูแค่เรื่องบนเวทีพอ เรื่องค่ายเขา เดี๋ยวก็รู้กันเอง"}]
+    :[{n:"coach",t:"ใครเคยอยู่มุมไหนมาก่อนไม่สำคัญ วันชก มองแค่ว่าใครยืนอยู่มุมเดียวกับเราก็พอ"}]),
    {n:"nar",t:L.length?`(รอบชิงสัปดาห์ ${C.wk[3]}: ${bouts}${L.length<3?` · ขาด ${3-L.length} คน นับเป็นแพ้`:""})`:"(ไม่มีใครพร้อมชก ศิริชัยสละสิทธิ์รอบชิง)"}];}
 
 function cupFinalResult(G){const C=G.cup,R=C.res[3]||[],w=R.filter(r=>r.w).length,won=w>=2;C.done=1;C.doneAbs=absWeek(G);C.won=won?1:0;
-  const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"ชนะ":"แพ้"} ${G.F[r.b].name}`).join(" · ");const vsPloy=R.find(r=>r.b==="ploy");
+  const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"ชนะ":"แพ้"} ${G.F[r.b].name}`).join(" · ");const vsPloy=R.find(r=>r.b==="ploy"),Rv=cupPloyRv(G),F=cupFah(G),P=cupPloy(G),Pt=cupPet(G);
   const head=[{n:"nar",t:`รอบชิงถ้วยนายอำเภอ: ${lines} · ${won?"ศิริชัยชนะ":"พยัคฆ์ทองชนะ"} ${won?w:3-w} ต่อ ${won?3-w:w}`}];
   if(won){G.rep+=4;roster(G).forEach(f=>{f.morale=Math.min(100,(f.morale||0)+10);});
     return [...head,{n:"nar",t:"นายอำเภอยื่นถ้วยเงินใบเล็กให้ครูแดง ครูแดงถือมันด้วยมือสองข้างเหมือนกลัวจะทำตก"},
      {n:"coach",t:"…ถ้วยแรกของค่ายตั้งแต่ปู่ชัยไม่อยู่"},
-     ...(vsPloy&&vsPloy.w?[{n:"ploy",f:"sad",t:"เธอชนะฉันได้แล้วนะ จำไว้ว่าวันนี้ฉันไม่ได้ออมมือ"}]:[{n:"ploy",f:"happy",t:"ฉันชนะไฟต์ของฉัน แต่ทีมคุณชนะ …ยินดีด้วย ค่ายศิริชัย"}]),
-     {n:"nar",t:"ข้างเวที โค้ชใหญ่ของพยัคฆ์ทองเรียกพลอยกับฟ้าเข้าห้องแต่งตัว ประตูปิดเสียงดัง"},
-     {n:"fah",f:"sad",t:"(เสียงลอดประตู) …ก็พี่พลอยเข่าเจ็บอยู่! โค้ชก็รู้!"},
+     ...(Rv?(vsPloy&&vsPloy.w?[{n:"ploy",f:"sad",t:"เธอชนะฉันได้แล้วนะ จำไว้ว่าวันนี้ฉันไม่ได้ออมมือ"}]:[{n:"ploy",f:"happy",t:vsPloy?"ฉันชนะไฟต์ของฉัน แต่ทีมคุณชนะ …ยินดีด้วย ค่ายศิริชัย":"ทีมคุณชนะ …ยินดีด้วย ค่ายศิริชัย"}])
+      :[...(Pt?[cupPetS("…วันนี้ศิริชัยชกเหมือนมีคนยืนอยู่ข้างหลังตลอดเวลาค่ะ ฉันไม่เคยรู้สึกแบบนั้นเลย")]:[]),...(P?[cupPloyS("happy","ที่ค่ายเก่า ชนะแล้วต้องซ้อมต่อคืนนั้นเลย …วันนี้พี่ขอนั่งดูถ้วยเฉย ๆ ก่อน")]:[])]),
+     ...(Rv&&!F?[{n:"nar",t:"ข้างเวที โค้ชใหญ่ของพยัคฆ์ทองเรียกพลอยกับฟ้าเข้าห้องแต่งตัว ประตูปิดเสียงดัง"},{n:"fah",f:"sad",t:"(เสียงลอดประตู) …ก็พี่พลอยเข่าเจ็บอยู่! โค้ชก็รู้!"}]
+      :Rv?[{n:"nar",t:"ข้างเวที โค้ชใหญ่ของพยัคฆ์ทองเรียกพลอยเข้าห้องแต่งตัว ประตูปิดเสียงดัง"},cupFahS("sad","พี่พลอยเข่าเจ็บอยู่นะ โค้ชก็รู้! …ฟ้าไม่ได้อยู่ตรงนั้นแล้ว ใครจะพูดแทนพี่เขา")]
+      :[{n:"nar",t:"ข้างเวที โค้ชใหญ่ของพยัคฆ์ทองเรียกนักมวยของเขาเข้าห้องแต่งตัว ประตูปิดเสียงดัง"},...(F?[cupFahS("sad","…ฟ้าจำเสียงประตูนั้นได้ ไม่อยากให้ใครต้องได้ยินอีกเลย")]:[])]),
      {n:"nar",t:"(ชนะถ้วยนายอำเภอ · ชื่อเสียง +4 · กำลังใจทั้งค่าย +10)"}];}
-  G.rep+=1;return [...head,{n:"nar",t:"ถ้วยเงินใบเล็กอยู่ในมือเถ้าแก่เสือ เขาชูมันให้กล้องทุกตัวในห้อง แต่พลอยกับฟ้าไม่ได้ยิ้มสักคน"},
+  G.rep+=1;return [...head,{n:"nar",t:!Rv?"ถ้วยเงินใบเล็กอยู่ในมือเถ้าแก่เสือ เขาชูมันให้กล้องทุกตัวในห้อง แต่นักมวยของเขาไม่ได้ยิ้มสักคน":F?"ถ้วยเงินใบเล็กอยู่ในมือเถ้าแก่เสือ เขาชูมันให้กล้องทุกตัวในห้อง แต่พลอยไม่ได้ยิ้มเลย":"ถ้วยเงินใบเล็กอยู่ในมือเถ้าแก่เสือ เขาชูมันให้กล้องทุกตัวในห้อง แต่พลอยกับฟ้าไม่ได้ยิ้มสักคน"},
    {n:"coach",t:"แพ้ในรอบชิงไม่ใช่เรื่องน่าอาย ค่ายที่มีนักมวยคนเดียวเมื่อปีก่อน มาถึงรอบชิงได้"},
-   {n:"ploy",f:"sad",t:"ชนะแล้วก็เหมือนไม่ได้อะไร …โค้ชบอกว่าคืนนี้ต้องซ้อมต่อ 'ให้กัปตันเป็นตัวอย่าง'"},
-   {n:"fah",f:"angry",t:"เข่าพี่พลอยบวมอยู่นะ!"},
+   ...(Rv?[{n:"ploy",f:"sad",t:"ชนะแล้วก็เหมือนไม่ได้อะไร …โค้ชบอกว่าคืนนี้ต้องซ้อมต่อ 'ให้กัปตันเป็นตัวอย่าง'"},{n:"fah",f:"angry",...(F?{l:"casual"}:{}),t:"เข่าพี่พลอยบวมอยู่นะ!"}]
+    :[...(Pt?[cupPetS("ชนะแล้วก็เหมือนไม่ได้อะไร …โค้ชบอกว่าคืนนี้ต้องซ้อมต่อ 'ให้กัปตันเป็นตัวอย่าง'")]:[]),...(P&&Pt?[cupPloyS("sad","…ประโยคนั้นพี่ฟังมาสิบปี เพชรา ถ้าเหนื่อย ประตูค่ายนี้ไม่มีกลอนนะ")]:F?[cupFahS("angry","ชนะแล้วยังต้องซ้อมต่ออีกเหรอ! …ฟ้าถึงได้ออกมาไง")]:[])]),
    {n:"nar",t:"(รอบชิงถ้วยนายอำเภอ · ชื่อเสียง +1)"}];}
 
 function cupWatch(G){const C=G.cup;C.done=1;C.doneAbs=absWeek(G);C.won=0;
+  const Rv=cupPloyRv(G),F=cupFah(G),K=t=>({n:"kati",f:"sad",l:"casual",t});
   return [{n:"nar",t:"รอบชิงถ้วยนายอำเภอ ทั้งค่ายศิริชัยนั่งดูอยู่แถวที่สิบ พยัคฆ์ทองชนะรวมดาวแม่ริมสามต่อศูนย์"},
-   {n:"nar",t:"พลอยชนะไฟต์ของตัวเอง แต่เดินลงเวทีด้วยขาข้างเดียวเกือบทั้งหมด ฟ้าวิ่งไปพยุง โค้ชใหญ่ของพยัคฆ์ทองดึงแขนฟ้าออก"},
-   {n:"kati",f:"sad",l:"casual",t:"…ครูคะ ทำไมเขาไม่ให้ฟ้าช่วยพี่พลอย"},
+   ...(Rv&&!F?[{n:"nar",t:"พลอยชนะไฟต์ของตัวเอง แต่เดินลงเวทีด้วยขาข้างเดียวเกือบทั้งหมด ฟ้าวิ่งไปพยุง โค้ชใหญ่ของพยัคฆ์ทองดึงแขนฟ้าออก"},K("…ครูคะ ทำไมเขาไม่ให้ฟ้าช่วยพี่พลอย")]
+    :Rv?[{n:"nar",t:"พลอยชนะไฟต์ของตัวเอง แต่เดินลงเวทีด้วยขาข้างเดียวเกือบทั้งหมด ไม่มีใครเข้าไปพยุง ฟ้าลุกพรวดจากแถวที่สิบ แต่การ์ดกันไว้ไม่ให้ลงไป"},cupFahS("sad","…เมื่อก่อนฟ้าเป็นคนพยุงพี่พลอยนะ ตอนนี้ไม่มีใครทำแล้ว")]
+    :[{n:"nar",t:"กัปตันคนใหม่ของพยัคฆ์ทองชนะไฟต์ของตัวเอง แต่เดินลงเวทีแทบไม่ไหว เพื่อนร่วมทีมวิ่งไปพยุง โค้ชใหญ่ดึงแขนคนนั้นออก"},K("…ครูคะ ทำไมเขาไม่ให้เพื่อนช่วยกันคะ"),...(F?[cupFahS("sad","…ตรงนั้นเคยเป็นฟ้ากับพี่พลอย")]:[])]),
    {n:"coach",t:"ค่ายที่ห้ามคนช่วยกัน ไม่ว่าถ้วยจะใหญ่แค่ไหน อยู่ได้ไม่นานหรอก"}];}
 
 /* ---------- v1.91.256 (Man): Grandpa Chai's letter box — opened one letter at a time through year 2; seeds for Arcs 3 and 4 ---------- */
@@ -32070,7 +32168,7 @@ if(typeof ACT!=="undefined"){Object.assign(ACT,{
   pdsel:d=>{UI.pdSel=d.v;render();},
   pdno:()=>{const m=pdMail(G);if(m){m.done=true;m.declined=true;}UI.modal=null;save();render();},
   pdgo:()=>{const id=pdSel(G),wk=id&&pdBook(G,id);UI.modal=null;save();if(wk){AU.sfx("sign");toast(`${G.F[id].name} ดวลกับพลอย สัปดาห์ ${wk}`);}render();}});
-  const go=ACT.arcgo;ACT.arcgo=d=>{if(d&&d.v==="pduel"){const m=pdMail(G);if(m&&pdReady(G)){ACT.mopen({v:m.id});return;}return go.call(ACT,{v:pdBk(G)?"fights":"home"});}return go.apply(ACT,arguments);};}
+  /* a plain function, not an arrow: "arguments" does not exist in an arrow, and the button did nothing since v1.91.556 */const go=ACT.arcgo;ACT.arcgo=function(d){if(d&&d.v==="pduel"){const m=pdMail(G);if(m&&pdReady(G)){ACT.mopen({v:m.id});return;}return go.call(ACT,{v:pdBk(G)?"fights":"home"});}return go.apply(ACT,arguments);};}
 /* the first letter gets a short scene; the later ones just arrive */
 if(typeof EVENTS!=="undefined")EVENTS.push({id:"pd_first",pri:3,look:"casual",bg:"camp",when:G=>pdOn(G)&&!!pdMail(G)&&pdReady(G),steps:[
   {n:"nar",t:"มีจดหมายเสียบอยู่ที่รั้วค่าย ลายมือเรียบร้อยเกินกว่าจะเป็นของคนแถวนี้"},
@@ -32283,7 +32381,7 @@ function cuBond(G,f){if(!cuOn()||!f||f.camp!=="player")return null;const wk=type
 if(typeof scTrainMul==="function"){const o=scTrainMul;window.scTrainMul=scTrainMul=function(G,f,k){const m=o.apply(this,arguments);try{const b=cuBond(G,f);if(b&&b.tr.includes(k))return m*CU_BOND_MUL;}catch(e){}return m;};}
 /* ---- 2. SSR finisher ---- */
 if(typeof scProc==="function"){const o=scProc;window.scProc=scProc=function(F,s,key,w){const r=o.apply(this,arguments);try{if(r&&cuOn()&&!s.ultDone){const C=CARDS[r.id],own=(G.cards||{})[r.id];
-  if(C&&C.r==="SSR"&&own&&(own.lv||1)>=3){s.ultDone=1;const df=s===F.A?F.B:F.A;df.hp=Math.max(1,df.hp-CU_ULT_DMG);r.t=`ท่าไม้ตาย! ${C.t}`;r.ult=1;}}}catch(e){}return r;};}
+  if(C&&C.r==="SSR"&&own&&(own.lv||1)>=3){s.ultDone=1;const df=s===F.A?F.B:F.A;df.hp=Math.max(1,df.hp-CU_ULT_DMG);r.t=typeof finWord==="function"&&finWord()?`การ์ดช่วยชก! ${C.t}`:`ท่าไม้ตาย! ${C.t}`;r.ult=1;}}}catch(e){}return r;};}
 /* ---- 3. region set bonus ---- */
 function cuSets(G,f){const n={};for(const id of scList(G,f)){const r=CU_REGION[cuOwner(id)];if(r)n[r]=(n[r]||0)+1;}const out=[];for(const r in n)if(n[r]>=2)out.push({r,n:n[r],fx:CU_SET[r][Math.min(3,n[r])]});return out;}
 if(typeof scFightMods==="function"){const o=scFightMods;window.scFightMods=scFightMods=function(f,sk){o.apply(this,arguments);try{if(!cuOn())return;const g=Array.isArray(f.scards)?f:G.F[f.id];if(!g||g.camp!=="player")return;
@@ -35659,13 +35757,15 @@ const SK_LI={kati:["v_naga","v_thunder","v_shield"],mali:["v_elephant","v_wind",
 const skPips=(r,can)=>`<span class="q-pp" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=r?"on":can&&i===r+1?"nx":""}"></i>`).join("")}</span>`;
 
 /* which tab is open on each side; the first time, one where something can be raised, else the one she has built most */
-function skOpen(f,mine){const M=UI.skTwo&&UI.skTwo.id===f.id?UI.skTwo:(UI.skTwo={id:f.id}),q=UI.skLine;if(q&&q.id===f.id){M[q.li<3?"a":"b"]=q.li;M.fam=q.li<3?"a":"b";UI.skLine=null;}if(!M.fam)M.fam="a";
+/* which family a line belongs to: her school (0-2), the open lines (3-5), the four regions (6, only once that chapter runs: rgfin.js) */
+const skFam=li=>li<3?"a":li<6?"b":"c",skHas4=f=>typeof sk4Run==="function"&&sk4Run(G)&&skillList(f.id).some(s=>s.rg4);
+function skOpen(f,mine){const M=UI.skTwo&&UI.skTwo.id===f.id?UI.skTwo:(UI.skTwo={id:f.id}),q=UI.skLine;if(q&&q.id===f.id){const k=skFam(q.li);M[k]=q.li;M.fam=k;UI.skLine=null;}if(!M.fam)M.fam="a";
   const L=skillList(f.id),R=(k,A)=>{if(M[k]!=null)return;const c=mine&&A.find(li=>L.some(s=>s.line===li&&skState(f,s,mine).st==="can"));if(c!=null&&c!==false){M[k]=c;return;}
     const p=A.map(li=>skLineN(f,L,li));M[k]=A[p.indexOf(Math.max(...p))];};
-  R("a",[0,1,2]);R("b",[3,4,5]);return M;}
+  R("a",[0,1,2]);R("b",[3,4,5]);M.c=6;if(M.fam==="c"&&!skHas4(f))M.fam="a";return M;}
 const skLineN=(f,L,li)=>L.reduce((n,s)=>s.line===li?n+((f.skills&&f.skills[s.id])||0):n,0);
 /* point at a move: its tab opens too. Tap it again and the bar goes away */
-function skAim(id,v,keep){const s=skillDef(id,v);if(!s)return;if(!keep&&UI.skSel===id+":"+v){UI.skSel=null;return;}UI.skSel=id+":"+v;UI.skAimT=performance.now();if(!UI.skTwo||UI.skTwo.id!==id)UI.skTwo={id};UI.skTwo[s.line<3?"a":"b"]=s.line;UI.skTwo.fam=s.line<3?"a":"b";}
+function skAim(id,v,keep){const s=skillDef(id,v);if(!s)return;if(!keep&&UI.skSel===id+":"+v){UI.skSel=null;return;}UI.skSel=id+":"+v;UI.skAimT=performance.now();if(!UI.skTwo||UI.skTwo.id!==id)UI.skTwo={id};UI.skTwo[skFam(s.line)]=s.line;UI.skTwo.fam=skFam(s.line);}
 const skPicked=(f,M)=>{const k=UI.skSel&&UI.skSel.startsWith(f.id+":")?UI.skSel.slice(f.id.length+1):null;return k&&skillList(f.id).find(s=>s.id===k&&s.line===M[M.fam])||null;};
 
 /* the last part of a move's text holds its numbers, all of them per step: "+3%" at step 2 reads "+6%" */
@@ -35682,31 +35782,31 @@ const skLum=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.substr(i,2),16)/255;r
 const skSchool=L=>{const S=SCHOOLS[(L.find(s=>s.school&&s.school!=="build")||{}).school]||{name:"",color:"#e23b4e"};let c=S.color;if(/^#[0-9a-f]{6}$/i.test(c)){const k=[1,.94,.88,.82,.76,.7].find(k=>skInk(skDim(c,k))==="#fff");c=skDim(c,k||.95);}return {name:S.name,color:c};};
 /* ---------- the two families (Man: "if it is too tight show one at a time, the whole width, and give these two tabs icons") ----------
    two big tabs, the open one runs into its three branches and the tree under them */
-function skFamHTML(f,mine,L,M){const N=(SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["สาย 1","สาย 2","สาย 3"]).concat(SK_SHARED),sc=skSchool(L),up=li=>mine&&L.some(s=>s.line===li&&skState(f,s,mine).st==="can"),A={a:[0,1,2],b:[3,4,5]},pl='<em class="q-plus">+</em>',
+function skFamHTML(f,mine,L,M){const N=(SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["สาย 1","สาย 2","สาย 3"]).concat(SK_SHARED),sc=skSchool(L),up=li=>mine&&L.some(s=>s.line===li&&skState(f,s,mine).st==="can"),A={a:[0,1,2],b:[3,4,5],c:[6]},rg=skHas4(f),FC={a:sc.color,b:SK_BC,c:SK_RC},pl='<em class="q-plus">+</em>',
   fam=(k,ic,n,t,c)=>`<button data-act="skfam" data-id="${f.id}" data-v="${k}" aria-pressed="${M.fam===k}" style="--qc:${c};--qi:${skInk(c)}"><i class="q-ic">${PIC(ic)}</i><span><b>${n}</b><small>${t}</small></span>${M.fam!==k&&A[k].some(up)?pl:""}</button>`;
-  return `<div class="q-fam" style="--qc:${M.fam==="b"?SK_BC:sc.color}"><div class="q-f2" role="group" aria-label="เลือกสาย">${fam("a","v_gate","สายสำนัก",`วิชา${sc.name}`,sc.color)}${fam("b","v_glove","สายปั้น","ทุกคนฝึกได้",SK_BC)}</div>
-   <div class="q-tabs" role="group" aria-label="${M.fam==="b"?"สายปั้น":"สายสำนัก"}">${A[M.fam].map(i=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${M[M.fam]===i}"><b>${skShort(N[i])}</b>${M[M.fam]!==i&&up(i)?pl:""}</button>`).join("")}</div></div>`;}
-const SK_BC="#e9d9b2";
+  return `<div class="q-fam" style="--qc:${FC[M.fam]}"><div class="q-f2${rg?" n3":""}" role="group" aria-label="เลือกสาย">${fam("a","v_gate","สายสำนัก",`วิชา${sc.name}`,sc.color)}${fam("b","v_glove","สายปั้น","ทุกคนฝึกได้",SK_BC)}${rg?fam("c","v_mountain","สี่ภาค","ท่าจากสี่ภาค",SK_RC):""}</div>
+   ${M.fam==="c"?`<div class="q-rg4">${sk4Head()}</div>`:`<div class="q-tabs" role="group" aria-label="${M.fam==="b"?"สายปั้น":"สายสำนัก"}">${A[M.fam].map(i=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${M[M.fam]===i}"><b>${skShort(N[i])}</b>${M[M.fam]!==i&&up(i)?pl:""}</button>`).join("")}</div>`}</div>`;}
+const SK_BC="#e9d9b2",SK_RC="#2f7f86";
 
 /* ---------- one tree ---------- */
 const QX=[50,20,80],QRH=94,QTL=30;
 /* c l r l r c, then the two roots side by side all the way down */
-function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line===li),eq=equipped(f),T=L.filter(s=>s.br==null).sort((a,b)=>a.row-b.row),six=T.length>4,rr=six?4:3,lang=window.LANG||"th",rh=QRH+(lang==="en"?15:0),pos={};
-  T.forEach((s,i)=>pos[s.id]=six?[[0,0],[1,1],[2,1],[1,2],[2,2],[0,3]][i]:[[0,0],[1,1],[2,1],[1,2]][i]);let end=rr;
+function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line===li),eq=equipped(f),T=L.filter(s=>s.br==null).sort((a,b)=>a.row-b.row),six=T.length>4,rr=li===6?2:six?4:3,lang=window.LANG||"th",rh=QRH+(lang==="en"?15:0),pos={};
+  T.forEach((s,i)=>pos[s.id]=li===6?[1+i%2,i>>1]:six?[[0,0],[1,1],[2,1],[1,2],[2,2],[0,3]][i]:[[0,0],[1,1],[2,1],[1,2]][i]);let end=rr;
   for(const s of L)if(s.br!=null){pos[s.id]=[s.br?2:1,rr+s.nd-1];end=Math.max(end,rr+s.nd);}
   const Y=r=>14+r*rh+(r>=rr?QTL:0),rk=s=>(f.skills&&f.skills[s.id])||0,by=Object.fromEntries(L.map(s=>[s.id,s]));
   const V=(x,y0,y1,c,e)=>`<i class="q-w ${c}" ${e} style="left:${QX[x]}%;top:${Math.min(y0,y1)}px;height:${Math.abs(y1-y0)}px"></i>`,H=(a,b,y,c,e)=>{const p=Math.min(QX[a],QX[b]),q=Math.max(QX[a],QX[b]);return `<i class="q-w h ${c}" ${e} style="left:${p}%;top:${y}px;width:${+(q-p).toFixed(2)}%"></i>`;};
   let w="";for(const s of L){const p=by[s.pre];if(!p)continue;const [x1,r1]=pos[p.id],[x2,r2]=pos[s.id],y1=Y(r1)+25,y2=Y(r2)+25,c=rk(p)?"on":"",e=`data-e="${s.id}"`,ym=Y(r2)-10-(r2===rr?QTL:0);
     w+=x1===x2?V(x1,y1,y2,c,e):r1===r2?H(x1,x2,y1-2,c,e):V(x1,y1,ym,c,e)+H(x1,x2,ym-2,c,e)+V(x2,ym,y2,c,e);}
-  let n=0;const nd=L.map(s=>{const t=skState(f,s,mine),[x,r]=pos[s.id],lv=t.st==="lock"&&t.B&&t.B.find(b=>b.t==="lv"),has=t.r>0,can=t.st==="can",on=eq.includes(s.id)&&mine,pk=s===sel;
+  let n=0;const nd=L.map(s=>{const t=skState(f,s,mine),[x,r]=pos[s.id],lv=t.st==="lock"&&t.B&&t.B.find(b=>b.t==="lv"),r4=t.st==="lock"&&t.B&&t.B.find(b=>b.t==="rg"),has=t.r>0,can=t.st==="can",on=eq.includes(s.id)&&mine,pk=s===sel;
     return `<button class="q-nd ${has?"has":can?"can":"lock"}${s.passive?" pas":""}${s.nd===5?" leg":""}${on?" eq":""}${pk?" pk":""}" style="left:${QX[x]}%;top:${Y(r)}px" data-act="sksel" data-id="${f.id}" data-v="${s.id}" aria-pressed="${pk}" aria-label="${s.name} ขั้น ${t.r}/3">
-      <span class="q-o"><span class="q-cr"><span>${skPic(s,pk?"go":can?"wk":"")}</span></span>${has||can?skPips(t.r,can):lv?`<em class="q-lv">Lv.${lv.v}</em>`:""}</span><b class="q-nn">${s.name}</b></button>`;}).join("");
+      <span class="q-o"><span class="q-cr"><span>${skPic(s,pk?"go":can?"wk":"")}</span></span>${has||can?skPips(t.r,can):lv?`<em class="q-lv">Lv.${lv.v}</em>`:""}</span><b class="q-nn">${s.name}</b>${r4?`<em class="q-r4">${sk4Tag(r4)}</em>`:""}</button>`;}).join("");
   const R=skRoot(f,{line:li,br:0}),R1=skRoot(f,{line:li,br:1}),lab=R&&R1&&L.some(s=>s.br!=null)?`<span class="q-rt a" style="top:${Y(rr)-QTL}px">${R.n}</span><span class="q-rt b" style="top:${Y(rr)-QTL}px">${R1.n}</span>`:"";
   return `<div class="q-col ${k}"><div class="q-tr" style="height:${Y(end)-6}px">${w}${lab}${nd}</div></div>`;}
 
 /* ---------- the move you tapped: takes the place of the two rows above, so the tree never shrinks or jumps ---------- */
 function skBarHTML(f,mine,s){const t=skState(f,s,mine),on=equipped(f).includes(s.id),R=skRoot(f,s),c=SK_COST[skillKind(s).k]||SK_COST.atk,cost=c[Math.max(0,t.r-1)],tale=skTale(s);
-  const why=t.st==="lock"&&t.B?t.B.map(b=>b.t==="pre"?`ต้องมี "${skillDef(f.id,b.id).name}" ก่อน`:b.t==="lv"?`ต้อง Lv.${b.v}`:b.t==="stat"?`${SK_AN[b.k]} ${fmtA(b.have)}/${fmtA(b.v)}`:"").filter(Boolean).join(" · "):t.st==="nosp"?"แต้มหมด · ได้เพิ่มตอนเลเวลอัป":"";
+  const why=t.st==="lock"&&t.B?t.B.map(b=>b.t==="pre"?`ต้องมี "${skillDef(f.id,b.id).name}" ก่อน`:b.t==="lv"?`ต้อง Lv.${b.v}`:b.t==="stat"?`${SK_AN[b.k]} ${fmtA(b.have)}/${fmtA(b.v)}`:b.t==="rg"?sk4Why(b):"").filter(Boolean).join(" · "):t.st==="nosp"?"แต้มหมด · ได้เพิ่มตอนเลเวลอัป":"";
   const eqb=mine&&t.r&&!s.passive;
   return `<div class="q-det${s.passive?" pas":""}" role="region" aria-label="${s.name}"><button class="q-cl" data-act="skoff" aria-label="ปิดรายละเอียด">✕</button><span class="q-big">${skPic(s,"go")}</span><div class="q-tx"><div class="q-nm"><b>${s.name}</b>${skPips(t.r,t.st==="can")}</div>
     <small class="q-kd">${s.passive?"ติดตัว ทำงานเอง":cost?`กดใช้ตอนชก · ใช้แรง ${cost}`:"กดใช้ตอนชก · ไม่ใช้แรง"}${R?` · ${s.nd===5?"ขั้นตำนาน":R.n}`:""}</small><div class="q-fx">${skNumsHTML(s,t.r,mine&&t.r<3)}</div>${tale?`<small class="q-tale">${tale}</small>`:""}</div>
@@ -35730,9 +35830,9 @@ const skGrp=(t,h,c)=>`<section class="q-g ${c||""}"><b class="q-gl">${t}</b>${h}
 function skPowRow(f,mine){const L=TRAITS[f.id],cur=traitOf(f);if(!L||!cur)return "";const me=f.camp==="player",lv=traitLv(f),b=traitBlock(f),T=L.find(t=>t.id===cur),up=mine&&me&&lv<TR_MAX;
   return skGrp(`พลังแฝง${me?` <i>Lv.${lv}</i>`:""}`,`<div class="q-pr"><div class="q-cap n${L.length}" role="group" aria-label="เลือกพลังแฝง">${(mine?L:[T]).map(t=>mine?`<button data-act="${cur===t.id?"sksh":"trait"}" data-id="${f.id}" data-v="${cur===t.id?"pow":t.id}" aria-pressed="${cur===t.id}"><b>${t.name}</b></button>`:`<span aria-pressed="true"><b>${t.name}</b></span>`).join("")}</div>
     ${up?`<button class="btn gold q-pu" data-act="trup" data-id="${f.id}" ${b?"disabled":""} aria-label="อัปพลังแฝง ใช้ ${TR_COST} แต้ม">อัป<i>${PIC("star")}${TR_COST}</i></button>`:me&&mine?'<span class="q-full">เต็มขั้น</span>':""}<button class="q-hlp" data-act="sksh" data-v="pow" data-id="${f.id}" aria-label="พลังแฝงทำอะไร">?</button></div>`,"q-pow");}
-function skTopHTML(f,mine,sel){const eq=equipped(f),nw=Object.keys(G.ramNew||{}).length,sg=SIGNATURE[f.id],own=sg&&hasSignature(f),pk=skPerk(f);
+function skTopHTML(f,mine,sel){const fc=typeof sk4Run==="function"&&sk4Run(G)&&FINM[f.id]&&f.camp==="player"?finCarried(G,f):null,eq=equipped(f),nw=Object.keys(G.ramNew||{}).length,sg=SIGNATURE[f.id],own=sg&&hasSignature(f),pk=skPerk(f);
   const x=(k,l,v,c,d)=>`<button class="q-x ${c||""}" data-act="sksh" data-v="${k}" data-id="${f.id}"><small>${l}</small><b>${v}</b>${d||""}</button>`;
-  const X=[sg||pk?x("sig","ท่าไม้ตาย",sg?own?sg.name:`♥ ${Math.round(f.bond||0)}/60`:"ท่าประจำตัว",sg&&!own?"no":"gold"):"",
+  const X=[sg||pk?x("sig","ท่าไม้ตาย",fc?fc.n:sg?own?sg.name:`♥ ${Math.round(f.bond||0)}/60`:"ท่าประจำตัว",sg&&!own&&!fc?"no":"gold"):"",
     mine?x("ram","ไหว้ครู",`${ramEquip(f).length}/3 ท่า`,"",nw?'<i class="tdot2"></i>':""):""].filter(Boolean),xs=X.length?`<div class="q-xs n${X.length}">${X.join("")}</div>`:"";
   const slots=`<div class="q-sl" role="group" aria-label="พกขึ้นเวที">${[0,1,2].map(i=>{const s=eq[i]&&skillDef(f.id,eq[i]);return s?`<button class="q-s${sel&&sel.id===s.id?" on":""}" data-act="sksel" data-id="${f.id}" data-v="${s.id}">${skPic(s)}<b>${s.name}</b></button>`:`<button class="q-s no" data-act="skput" data-id="${f.id}"><i>+</i><span>ใส่ท่าที่ ${i+1}</span></button>`;}).join("")}</div>`;
   return `${mine||xs?skGrp(mine?"พกขึ้นเวที":"ท่าไม้ตาย",`${mine?slots:""}${xs}`):""}${skPowRow(f,mine)}`;}
@@ -35750,11 +35850,11 @@ function skWayHTML(f){const L=styleLines(f),li=skAimOf(f),x=L[li],s=x.cur?null:f
 function skSheetHTML(f,mine){const k=UI.skSh;if(!k)return "";if(k==="pow"){const L=TRAITS[f.id]||[],me=f.camp==="player",cur=traitOf(f);return skSheet(k,f,"พลังแฝง",`${L.map(t=>`<div class="q-pwx${t.id===cur?" on":""}"><b>${t.name}${t.id===cur?" <i>ใช้อยู่</i>":""}</b><p class="skc-d">${t.desc}${t.id==="grit"&&f.grit?` <b class="goldt">สะสมแล้ว +${Math.round(f.grit*100)}%</b>`:""}</p></div>`).join("")}${me?`<p class="meta">Lv.${traitLv(f)}/${TR_MAX} · ${trStrength(traitLv(f),Math.round(traitK(f)*100))}</p>`:""}`);}
   if(k==="way"&&mine&&skAimOf(f)>=0)return skSheet(k,f,"อยากให้เป็นมวยแบบไหน",skWayHTML(f));
   if(k==="ram"&&mine)return skSheet(k,f,"ท่ารำไหว้ครู",ramCardHTML(f));
-  if(k==="sig"){const s=SIGNATURE[f.id],on=s&&hasSignature(f);return skSheet(k,f,"ท่าไม้ตาย",`${s?`<div class="q-sg${on?" on":""}"><span class="q-big">${PIC("s_fin")}</span><div><b>${s.name}</b><p class="skc-d">${s.desc}</p></div></div>${on?'<p class="meta">ออกเองตอนชก ไม่ใช้ช่องท่า</p>':`<div class="q-lvr"><b>♥ ${Math.round(f.bond||0)}/60</b><span class="q-hb"><i style="width:${Math.min(100,(f.bond||0)/60*100)}%"></i></span></div><p class="meta">สนิทกันครบ 60 แล้วจะใช้ได้</p>`}`:""}${skPerk(f)}`);}
+  if(k==="sig"){const s=SIGNATURE[f.id],on=s&&hasSignature(f);return skSheet(k,f,"ท่าไม้ตาย",`${typeof finCard==="function"?finCard(f,mine):""}${s?`<div class="q-sg${on?" on":""}"><span class="q-big">${PIC("s_fin")}</span><div><b>${s.name}</b><p class="skc-d">${s.desc}</p></div></div>${on?'<p class="meta">ออกเองตอนชก ไม่ใช้ช่องท่า</p>':`<div class="q-lvr"><b>♥ ${Math.round(f.bond||0)}/60</b><span class="q-hb"><i style="width:${Math.min(100,(f.bond||0)/60*100)}%"></i></span></div><p class="meta">สนิทกันครบ 60 แล้วจะใช้ได้</p>`}`:""}${skPerk(f)}`);}
   return "";}
 
 /* top = what she takes into the ring; middle = one family, its branch and its tree; bottom = the points, or the move you tapped with its button, right under the thumb */
-function skPageHTML(f,mine){const L=skillList(f.id),M=skOpen(f,mine),s=skPicked(f,M),k=M.fam,c=k==="b"?SK_BC:skSchool(L).color;
+function skPageHTML(f,mine){const L=skillList(f.id),M=skOpen(f,mine),s=skPicked(f,M),k=M.fam,c=k==="b"?SK_BC:k==="c"?SK_RC:skSchool(L).color;
   return `<div class="q-scrl" data-sk="skpage"><div class="q-top">${skTopHTML(f,mine,s)}</div><div class="q-side">${skFamHTML(f,mine,L,M)}<div class="q-scr${s?" dt":""}" data-sk="sktree" style="--qc:${c}">${skTreeCol(f,M[k],mine,s,k)}</div></div></div>
    <div class="q-dock">${mine?skGrp("อัปสกิล",skPointsHTML(f,skReady(f))):""}${s?skBarHTML(f,mine,s):""}</div>
    ${skSheetHTML(f,mine)}`;}
@@ -36505,7 +36605,7 @@ const trWay=(sel,a,b)=>{const L=[...document.querySelectorAll(sel)].map(e=>e.dat
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="969e6a96d0";
+var B="78a913adb4";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";

@@ -13,9 +13,13 @@ function cupWeekly(G){if(G.cup||(G.season||1)!==2||(G.week||1)>3)return;G.cup={s
 const cupAv=(G,id)=>inCamp(G,id)&&!(G.F[id].injury>0)&&!isAway(G,id);
 /* our three: best available, one per bout; their side matches each one's division */
 function cupLineup(G){return roster(G).filter(f=>cupAv(G,f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3);}
-function cupFoes(G,n,ours){const used=[];
+/* v1.91.563: the cup now waits for Arc 1, so Fah — sometimes Ploy too — has usually moved in with us before it starts. Their old lines on Golden Tiger's side
+   play only while they are still there; otherwise the pair that took their places speaks (Petchara, Baiyok) */
+const cupFah=G=>inCamp(G,"fah"),cupPloy=G=>inCamp(G,"ploy"),cupPloyRv=G=>!!(G.F.ploy&&G.F.ploy.camp==="rival"&&!((G.flags||{}).ployV));
+const cupPet=G=>{const f=G.prodigy&&G.F[G.prodigy.A];return !!f&&f.camp==="rival";};
+function cupFoes(G,n,ours,taken){const used=[...(taken||[])];
   if(n===3){if(typeof tgSquad==="function")tgSquad(G);/* Amphan and Thongkwao join the Golden Tiger side a year early */ensureStageNPCs(G,"district");const tg=Object.values(G.F).filter(f=>f.camp==="rival"&&!f.lab&&!f.indie&&!(f.injury>0));
-    return ours.map(me=>{const pref=[G.F.ploy,G.F.fah].filter(f=>f&&f.camp==="rival"&&f.div===me.div&&!used.includes(f.id));
+    return ours.map(me=>{const pref=[G.F.ploy,G.F.fah].filter(f=>f&&f.camp==="rival"&&f.div===me.div&&!used.includes(f.id)&&(f.id!=="ploy"||cupPloyRv(G)));
       const o=pref[0]||tg.filter(f=>f.div===me.div&&!used.includes(f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a))[0]||Object.values(G.F).filter(f=>f.camp==="npc"&&/^x/.test(f.id)&&f.div===me.div&&!used.includes(f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a))[0];if(o)used.push(o.id);return o||null;});}
   ensureStageNPCs(G,n===1?"local":"district");const pool=Object.values(G.F).filter(f=>f.camp==="npc"&&!(f.injury>0)&&(n===1?/^l/.test(f.id):/^x/.test(f.id)));
   return ours.map(me=>{const o=pool.filter(f=>f.div===me.div&&!used.includes(f.id)).sort((a,b)=>Math.abs(ovr(a.a)-ovr(me.a)+(n===1?.8:0))-Math.abs(ovr(b.a)-ovr(me.a)+(n===1?.8:0)))[0];if(o)used.push(o.id);return o||null;});}
@@ -24,6 +28,10 @@ function cupBook(G,n){const C=G.cup,wk=Math.max(CUP_WK[n-1],G.week+1),ours=cupLi
     G.bookings.push({id:`cup${n}_${absWeek(G)}_${me.id}`,a:me.id,b:o.id,week:wk,tier,rounds:5,win:T.win,lose:T.lose,cup:n});C.lineup[n].push([me.id,o.id]);});
   C.round=n;C.booked=n;(C.wk=C.wk||{})[n]=wk;return C.lineup[n];}
 function cupRecord(G,b,res){const C=G.cup;if(!C)return;C.res[b.cup]=C.res[b.cup]||[];if(C.res[b.cup].some(r=>r.id===b.id))return;C.res[b.cup].push({id:b.id,a:b.a,b:b.b,w:res==="W"});}
+/* a booked rival left before the bout (Fah moved in, Ploy hurt her knee): the next one on their side takes her place, our girl keeps her fight */
+function cupMend(G){const C=G.cup;if(!cupOn(G)||!C.booked)return;const n=C.booked,wk=(C.wk||{})[n],L=(C.lineup||{})[n]||[],tier=n===3?"cupfin":"cup",T=TIER[tier];if(!wk||G.week>wk)return;
+  for(const p of L){if(G.bookings.some(b=>b.cup===n&&b.a===p[0])||((C.res||{})[n]||[]).some(r=>r.a===p[0])||!cupAv(G,p[0]))continue;
+    const o=cupFoes(G,n,[G.F[p[0]]],L.map(x=>x[1]))[0];if(!o)continue;p[1]=o.id;G.bookings.push({id:`cup${n}_${absWeek(G)}_${p[0]}`,a:p[0],b:o.id,week:wk,tier,rounds:5,win:T.win,lose:T.lose,cup:n});}}
 const cupDue=(G,n)=>cupOn(G)&&G.cup.booked===n&&G.week>((G.cup.wk||{})[n]||CUP_WK[n-1])&&!G.bookings.some(b=>b.cup===n);
 const cupWins=(G,n)=>((G.cup.res||{})[n]||[]).filter(r=>r.w).length;
 const cupNames=(G,n)=>(G.cup.lineup&&G.cup.lineup[n]||[]).map(([a])=>G.F[a]&&G.F[a].name).filter(Boolean).join(" · ");
@@ -33,10 +41,7 @@ EVENTS.push(
  {id:"cup_open",pri:4,look:"casual",bg:"market",when:G=>cupOn(G)&&G.week>=2&&!G.cup.round,steps:[
   {n:"nar",t:"ป้ายไวนิลผืนใหญ่ขึ้นที่หน้าตลาด: 'ศึกมวยทีมหญิง ชิงถ้วยนายอำเภอ · ทีมละสามคน'"},
   {n:"coach",t:"ทีมละสามคน ชกคนละไฟต์ ชนะสองในสามผ่านรอบ สามรอบถึงถ้วย …ปู่ชัยเคยพาทีมไปถึงรอบชิงตั้งแต่สมัยข้ายังหนุ่ม"},
-  {n:"nar",t:"เสียงรถกระบะทองบีบแตรยาวหน้าป้าย เถ้าแก่เสือลงมาพร้อมนักมวยสองคนในชุดดำขลิบทอง"},
-  {n:"npc",who:"เถ้าแก่เสือ",t:"ถ้วยนี้พยัคฆ์ทองจองไว้แล้ว! กัปตันพลอย กับดาวรุ่งฟ้า อีกคนจะเป็นใครก็ชนะอยู่ดี"},
-  {n:"ploy",f:"happy",t:"ค่ายศิริชัยมีนักมวยกี่คนแล้วนะ ทีมต้องมีสามคนนะ ไม่ใช่สามคนรวมครูแดง"},
-  {n:"fah",f:"happy",t:"ฟ้าจะรอที่รอบชิงนะ! ถ้ามาไม่ถึง ฟ้าจะส่งรูปถ้วยไปให้ดู!"},
+  {inject:G=>cupGuests(G)},
   {inject:G=>{const n=roster(G).length;return n>=3?[{n:"kati",f:"angry",l:"casual",t:"ทีมเราครบแล้วค่ะ แล้วเจอกันรอบชิง!"}]
     :[{n:"kati",f:"angry",l:"casual",t:"เรามีกันแค่ "+n+" คนเองค่ะครู"},{n:"coach",t:"ยังมีเวลาถึงรอบแรกสัปดาห์ที่แปด ไปหาเพื่อนร่วมทีมมาให้ครบ คนที่ลังเลอยู่หน้าค่ายเรามีไม่น้อยนะ"}];}},
   {n:"nar",t:"(ศึกมวยทีมถ้วยอำเภอ · รอบแรกสัปดาห์ 8 · รองชนะเลิศสัปดาห์ 15 · รอบชิงสัปดาห์ 22 · ส่งได้ทีมละ 3 คน ชนะ 2 ใน 3 ผ่านรอบ)"},
@@ -66,48 +71,73 @@ EVENTS.push(
   {fx:G=>{G.cup.fahFree=1;G.F.fah.bond=Math.max(G.F.fah.bond||0,40);G.seen.fah_trainer=true;}}]}
 );
 
+const cupBoss=t=>({n:"npc",who:"เถ้าแก่เสือ",t}),cupPetS=t=>({n:"npc",who:"เพชรา",t}),cupFahS=(f,t)=>({n:"fah",f,l:"casual",t}),cupPloyS=(f,t)=>({n:"ploy",f,l:"casual",t});
+/* who climbs out of the gold pickup */
+function cupGuests(G){const ask={n:"ploy",f:"happy",t:"ค่ายศิริชัยมีนักมวยกี่คนแล้วนะ ทีมต้องมีสามคนนะ ไม่ใช่สามคนรวมครูแดง"},wait={n:"fah",f:"happy",t:"ฟ้าจะรอที่รอบชิงนะ! ถ้ามาไม่ถึง ฟ้าจะส่งรูปถ้วยไปให้ดู!"};
+  if(cupPloyRv(G)&&!cupFah(G))return [{n:"nar",t:"เสียงรถกระบะทองบีบแตรยาวหน้าป้าย เถ้าแก่เสือลงมาพร้อมนักมวยสองคนในชุดดำขลิบทอง"},
+    cupBoss("ถ้วยนี้พยัคฆ์ทองจองไว้แล้ว! กัปตันพลอย กับดาวรุ่งฟ้า อีกคนจะเป็นใครก็ชนะอยู่ดี"),ask,wait];
+  if(cupPloyRv(G))return [{n:"nar",t:"เสียงรถกระบะทองบีบแตรยาวหน้าป้าย เถ้าแก่เสือลงมาพร้อมพลอยในชุดดำขลิบทอง ที่นั่งข้างเธอว่างอยู่"},
+    cupBoss("ถ้วยนี้พยัคฆ์ทองจองไว้แล้ว! ใครจะย้ายค่ายก็ย้ายไป กัปตันของผมยังอยู่ตรงนี้ คนที่เหลือจะเป็นใครก็ชนะอยู่ดี"),ask,
+    cupFahS("happy","นับฟ้าด้วยสิ! รอบนี้ฟ้าอยู่ฝั่งนี้แล้วนะ พี่พลอยเตรียมตัวไว้เลย!")];
+  return [{n:"nar",t:"เสียงรถกระบะทองบีบแตรยาวหน้าป้าย เถ้าแก่เสือลงมาคนเดียว"},
+    cupBoss("ถ้วยนี้พยัคฆ์ทองจองไว้แล้ว! คนที่ย้ายออกไป ผมหาใหม่ได้ภายในวันเดียว"),
+    ...(cupPloy(G)?[cupPloyS("happy","…พี่อยู่ค่ายนั้นมาสิบปี เขาหาคนแทนพี่ได้ในวันเดียวจริง ๆ แหละ วันนั้นพี่ถึงรู้ว่าควรไปอยู่ที่ไหน")]:[]),
+    ...(cupFah(G)?[cupFahS("angry","วันเดียวเหรอ! งั้นรอบชิงมาดูกันเลยว่าคนใหม่กับฟ้า ใครเตะดังกว่ากัน!")]:[wait])];}
+/* the old kneeling pair, or the new one, after our semi-final */
+function cupSemiTalk(G){const wait={n:"fah",f:"happy",t:"ฟ้าบอกแล้วว่าจะรอ! เตรียมใจไว้ด้วย!"},mine=cupFahS("happy","ชกกับค่ายเก่าในรอบชิง! ฟ้าขอขึ้นคนแรกเลย!");
+  if(cupPloyRv(G))return [{n:"ploy",f:"happy",t:"ถึงจนได้นะ ค่ายศิริชัย …ฉันจะรอที่รอบชิง ไม่ออมมือให้หรอก"},cupFah(G)?mine:wait];
+  return [...(cupPet(G)?[{n:"nar",t:"ข้างเวที มีคนในชุดดำขลิบทองยืนดูอยู่ตั้งแต่ยกแรก"},cupPetS("รอบชิงเจอกันค่ะ …ที่ของพี่พลอย ตอนนี้ฉันยืนอยู่")]:[]),
+    ...(cupPloy(G)&&cupPet(G)?[cupPloyS("sad","ที่ตรงนั้นหนาวนะ เพชรา …เจอกันรอบชิง")]:[]),cupFah(G)?mine:wait];}
 function cupRoundResult(G,n){const C=G.cup,R=(C.res[n]||[]),w=R.filter(r=>r.w).length,sent=(C.lineup[n]||[]).length,won=w>=2;
   const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"ชนะ":"แพ้"} ${G.F[r.b].name}`).join(" · ")||"ไม่มีไฟต์";
   if(won){C.round=n+.5;G.rep+=1;
     return [{n:"nar",t:`ผลรอบ${n===1?"แรก":"รองชนะเลิศ"}: ${lines} · ศิริชัยชนะ ${w} ต่อ ${3-w}`},
      n===1?{n:"coach",t:"ผ่านรอบแรก! ปู่ชัยคงยิ้มอยู่ ไปต่อรองชนะเลิศ"}:{n:"coach",t:"เข้ารอบชิง! คราวนี้ได้เจอพยัคฆ์ทองเต็ม ๆ"},
-     ...(n===2?[{n:"ploy",f:"happy",t:"ถึงจนได้นะ ค่ายศิริชัย …ฉันจะรอที่รอบชิง ไม่ออมมือให้หรอก"},{n:"fah",f:"happy",t:"ฟ้าบอกแล้วว่าจะรอ! เตรียมใจไว้ด้วย!"}]:[])];}
+     ...(n===2?cupSemiTalk(G):[])];}
   C.out=n;C.round=n+.5;
   return [{n:"nar",t:`ผลรอบ${n===1?"แรก":"รองชนะเลิศ"}: ${lines} · ศิริชัยแพ้ ${w} ต่อ ${3-w}`+(sent<3?` (ส่งได้แค่ ${sent} คน)`:"")},
    {n:"coach",t:sent<3?"ทีมไม่ครบก็แพ้ตั้งแต่ก่อนขึ้นเวที ปีหน้าค่ายเราต้องมีคนมากกว่านี้":"แพ้ก็แพ้ แต่ทุกคนชกจนระฆัง ข้าภูมิใจ"},
-   {n:"kati",f:"sad",l:"casual",t:"…รอบชิงคงเป็นพยัคฆ์ทองกับใครสักทีม หนูอยากไปดูค่ะ อยากรู้ว่าพี่พลอยกับฟ้าชกยังไง"}];}
+   {n:"kati",f:"sad",l:"casual",t:!cupPloyRv(G)?"…รอบชิงคงเป็นพยัคฆ์ทองกับใครสักทีม หนูอยากไปดูค่ะ อยากรู้ว่าพยัคฆ์ทองที่เปลี่ยนคนไปแล้วชกยังไง":cupFah(G)?"…รอบชิงคงเป็นพยัคฆ์ทองกับใครสักทีม หนูอยากไปดูค่ะ อยากรู้ว่าพี่พลอยชกยังไงตอนไม่มีฟ้าอยู่ข้าง ๆ":"…รอบชิงคงเป็นพยัคฆ์ทองกับใครสักทีม หนูอยากไปดูค่ะ อยากรู้ว่าพี่พลอยกับฟ้าชกยังไง"}];}
 
 function cupFinalSteps(G){const C=G.cup;C.round=3;const L=cupBook(G,3),bouts=L.map(([a,b])=>`${G.F[a].name} ปะทะ ${G.F[b].name}`).join(" · ");
+  const Rv=cupPloyRv(G),F=cupFah(G),P=cupPloy(G),us=x=>({...x,...(F?{l:"casual"}:{})}),seat=[P&&(G.prodigy||{}).A,(G.prodigy||{}).B].map(id=>id&&G.F[id]).filter(f=>f&&f.camp==="rival").map(f=>f.name).join(" · ");/* who sits where they used to */
   return [{n:"nar",t:"หอประชุมอำเภอ แถลงข่าวรอบชิงถ้วยนายอำเภอ ฝั่งซ้ายเป็นป้ายศิริชัยสีแดงที่ครูแดงเพิ่งทาสีใหม่ ฝั่งขวาเป็นเสือทองตัวเท่าคน"},
-   {n:"npc",who:"เถ้าแก่เสือ",t:"ปีที่แล้วค่ายนี้มีนักมวยคนเดียว ปีนี้มีสามคนก็เก่งแล้ว ถ้วยไม่ต้องหวังหรอก"},
-   {n:"ploy",f:"happy",t:"เถ้าแก่ พูดให้น้อยลงหน่อย คนที่ต้องขึ้นเวทีคือพวกเรา"},
-   {n:"nar",t:"พลอยลุกจากเก้าอี้ช้ากว่าปกติ มือข้างหนึ่งจับขอบโต๊ะไว้ตอนยืน ฟ้าหันมามองเข่าพลอยแวบหนึ่ง แล้วรีบหันกลับ"},
-   {n:"fah",f:"angry",t:"ฟ้าจะชนะให้ดู ชนะแบบฟ้า เต้นตอนชนะด้วย ใครจะห้ามก็ห้ามไป!"},
-   {n:"nar",t:"มุมห้อง โค้ชใหญ่ของพยัคฆ์ทองยืนกอดอก จดอะไรบางอย่างลงแท็บเล็ตทุกครั้งที่พลอยขยับขา"},
-   {inject:G2=>inCamp(G2,"rin")?[{n:"rin",f:"sad",l:"casual",t:"…เข่าซ้ายพี่พลอยลงน้ำหนักไม่เต็ม ถ้าฉันเห็น โค้ชคนนั้นก็ต้องเห็น"}]:[{n:"kati",f:"sad",l:"casual",t:"ครูคะ พี่พลอยเดินแปลก ๆ หรือหนูคิดไปเอง"}]},
-   {n:"coach",t:"ตอนนี้ดูแค่เรื่องบนเวทีพอ เรื่องค่ายเขา เดี๋ยวก็รู้กันเอง"},
+   cupBoss(F||!Rv?"ค่ายนี้เก็บของที่พยัคฆ์ทองทิ้งไปทำทีม ถ้วยไม่ต้องหวังหรอก":"ปีที่แล้วค่ายนี้มีนักมวยคนเดียว ปีนี้มีสามคนก็เก่งแล้ว ถ้วยไม่ต้องหวังหรอก"),
+   ...(Rv?[{n:"ploy",f:"happy",t:"เถ้าแก่ พูดให้น้อยลงหน่อย คนที่ต้องขึ้นเวทีคือพวกเรา"},
+     {n:"nar",t:F?"พลอยลุกจากเก้าอี้ช้ากว่าปกติ มือข้างหนึ่งจับขอบโต๊ะไว้ตอนยืน ฟ้าที่นั่งอยู่ฝั่งเรามองเข่าของพลอยไม่วางตา":"พลอยลุกจากเก้าอี้ช้ากว่าปกติ มือข้างหนึ่งจับขอบโต๊ะไว้ตอนยืน ฟ้าหันมามองเข่าพลอยแวบหนึ่ง แล้วรีบหันกลับ"}]
+    :[...(seat&&F?[{n:"nar",t:(P?"พลอยกับฟ้านั่งอยู่ฝั่งป้ายแดง ที่เดิมของทั้งคู่ฝั่งเสือทอง ตอนนี้เป็นของ ":"ฟ้านั่งอยู่ฝั่งป้ายแดง ที่เดิมของเธอฝั่งเสือทอง ตอนนี้เป็นของ ")+seat}]:[]),
+     ...(P?[cupPloyS("happy","เถ้าแก่ พูดให้น้อยลงหน่อย คนที่ต้องขึ้นเวทีคือพวกเรา")]:[])]),
+   us({n:"fah",f:"angry",t:"ฟ้าจะชนะให้ดู ชนะแบบฟ้า เต้นตอนชนะด้วย ใครจะห้ามก็ห้ามไป!"}),
+   ...(Rv?[{n:"nar",t:"มุมห้อง โค้ชใหญ่ของพยัคฆ์ทองยืนกอดอก จดอะไรบางอย่างลงแท็บเล็ตทุกครั้งที่พลอยขยับขา"},
+     {inject:G2=>inCamp(G2,"rin")?[{n:"rin",f:"sad",l:"casual",t:"…เข่าซ้ายพี่พลอยลงน้ำหนักไม่เต็ม ถ้าฉันเห็น โค้ชคนนั้นก็ต้องเห็น"}]:[{n:"kati",f:"sad",l:"casual",t:"ครูคะ พี่พลอยเดินแปลก ๆ หรือหนูคิดไปเอง"}]},
+     {n:"coach",t:"ตอนนี้ดูแค่เรื่องบนเวทีพอ เรื่องค่ายเขา เดี๋ยวก็รู้กันเอง"}]
+    :[{n:"coach",t:"ใครเคยอยู่มุมไหนมาก่อนไม่สำคัญ วันชก มองแค่ว่าใครยืนอยู่มุมเดียวกับเราก็พอ"}]),
    {n:"nar",t:L.length?`(รอบชิงสัปดาห์ ${C.wk[3]}: ${bouts}${L.length<3?` · ขาด ${3-L.length} คน นับเป็นแพ้`:""})`:"(ไม่มีใครพร้อมชก ศิริชัยสละสิทธิ์รอบชิง)"}];}
 
 function cupFinalResult(G){const C=G.cup,R=C.res[3]||[],w=R.filter(r=>r.w).length,won=w>=2;C.done=1;C.doneAbs=absWeek(G);C.won=won?1:0;
-  const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"ชนะ":"แพ้"} ${G.F[r.b].name}`).join(" · ");const vsPloy=R.find(r=>r.b==="ploy");
+  const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"ชนะ":"แพ้"} ${G.F[r.b].name}`).join(" · ");const vsPloy=R.find(r=>r.b==="ploy"),Rv=cupPloyRv(G),F=cupFah(G),P=cupPloy(G),Pt=cupPet(G);
   const head=[{n:"nar",t:`รอบชิงถ้วยนายอำเภอ: ${lines} · ${won?"ศิริชัยชนะ":"พยัคฆ์ทองชนะ"} ${won?w:3-w} ต่อ ${won?3-w:w}`}];
   if(won){G.rep+=4;roster(G).forEach(f=>{f.morale=Math.min(100,(f.morale||0)+10);});
     return [...head,{n:"nar",t:"นายอำเภอยื่นถ้วยเงินใบเล็กให้ครูแดง ครูแดงถือมันด้วยมือสองข้างเหมือนกลัวจะทำตก"},
      {n:"coach",t:"…ถ้วยแรกของค่ายตั้งแต่ปู่ชัยไม่อยู่"},
-     ...(vsPloy&&vsPloy.w?[{n:"ploy",f:"sad",t:"เธอชนะฉันได้แล้วนะ จำไว้ว่าวันนี้ฉันไม่ได้ออมมือ"}]:[{n:"ploy",f:"happy",t:"ฉันชนะไฟต์ของฉัน แต่ทีมคุณชนะ …ยินดีด้วย ค่ายศิริชัย"}]),
-     {n:"nar",t:"ข้างเวที โค้ชใหญ่ของพยัคฆ์ทองเรียกพลอยกับฟ้าเข้าห้องแต่งตัว ประตูปิดเสียงดัง"},
-     {n:"fah",f:"sad",t:"(เสียงลอดประตู) …ก็พี่พลอยเข่าเจ็บอยู่! โค้ชก็รู้!"},
+     ...(Rv?(vsPloy&&vsPloy.w?[{n:"ploy",f:"sad",t:"เธอชนะฉันได้แล้วนะ จำไว้ว่าวันนี้ฉันไม่ได้ออมมือ"}]:[{n:"ploy",f:"happy",t:vsPloy?"ฉันชนะไฟต์ของฉัน แต่ทีมคุณชนะ …ยินดีด้วย ค่ายศิริชัย":"ทีมคุณชนะ …ยินดีด้วย ค่ายศิริชัย"}])
+      :[...(Pt?[cupPetS("…วันนี้ศิริชัยชกเหมือนมีคนยืนอยู่ข้างหลังตลอดเวลาค่ะ ฉันไม่เคยรู้สึกแบบนั้นเลย")]:[]),...(P?[cupPloyS("happy","ที่ค่ายเก่า ชนะแล้วต้องซ้อมต่อคืนนั้นเลย …วันนี้พี่ขอนั่งดูถ้วยเฉย ๆ ก่อน")]:[])]),
+     ...(Rv&&!F?[{n:"nar",t:"ข้างเวที โค้ชใหญ่ของพยัคฆ์ทองเรียกพลอยกับฟ้าเข้าห้องแต่งตัว ประตูปิดเสียงดัง"},{n:"fah",f:"sad",t:"(เสียงลอดประตู) …ก็พี่พลอยเข่าเจ็บอยู่! โค้ชก็รู้!"}]
+      :Rv?[{n:"nar",t:"ข้างเวที โค้ชใหญ่ของพยัคฆ์ทองเรียกพลอยเข้าห้องแต่งตัว ประตูปิดเสียงดัง"},cupFahS("sad","พี่พลอยเข่าเจ็บอยู่นะ โค้ชก็รู้! …ฟ้าไม่ได้อยู่ตรงนั้นแล้ว ใครจะพูดแทนพี่เขา")]
+      :[{n:"nar",t:"ข้างเวที โค้ชใหญ่ของพยัคฆ์ทองเรียกนักมวยของเขาเข้าห้องแต่งตัว ประตูปิดเสียงดัง"},...(F?[cupFahS("sad","…ฟ้าจำเสียงประตูนั้นได้ ไม่อยากให้ใครต้องได้ยินอีกเลย")]:[])]),
      {n:"nar",t:"(ชนะถ้วยนายอำเภอ · ชื่อเสียง +4 · กำลังใจทั้งค่าย +10)"}];}
-  G.rep+=1;return [...head,{n:"nar",t:"ถ้วยเงินใบเล็กอยู่ในมือเถ้าแก่เสือ เขาชูมันให้กล้องทุกตัวในห้อง แต่พลอยกับฟ้าไม่ได้ยิ้มสักคน"},
+  G.rep+=1;return [...head,{n:"nar",t:!Rv?"ถ้วยเงินใบเล็กอยู่ในมือเถ้าแก่เสือ เขาชูมันให้กล้องทุกตัวในห้อง แต่นักมวยของเขาไม่ได้ยิ้มสักคน":F?"ถ้วยเงินใบเล็กอยู่ในมือเถ้าแก่เสือ เขาชูมันให้กล้องทุกตัวในห้อง แต่พลอยไม่ได้ยิ้มเลย":"ถ้วยเงินใบเล็กอยู่ในมือเถ้าแก่เสือ เขาชูมันให้กล้องทุกตัวในห้อง แต่พลอยกับฟ้าไม่ได้ยิ้มสักคน"},
    {n:"coach",t:"แพ้ในรอบชิงไม่ใช่เรื่องน่าอาย ค่ายที่มีนักมวยคนเดียวเมื่อปีก่อน มาถึงรอบชิงได้"},
-   {n:"ploy",f:"sad",t:"ชนะแล้วก็เหมือนไม่ได้อะไร …โค้ชบอกว่าคืนนี้ต้องซ้อมต่อ 'ให้กัปตันเป็นตัวอย่าง'"},
-   {n:"fah",f:"angry",t:"เข่าพี่พลอยบวมอยู่นะ!"},
+   ...(Rv?[{n:"ploy",f:"sad",t:"ชนะแล้วก็เหมือนไม่ได้อะไร …โค้ชบอกว่าคืนนี้ต้องซ้อมต่อ 'ให้กัปตันเป็นตัวอย่าง'"},{n:"fah",f:"angry",...(F?{l:"casual"}:{}),t:"เข่าพี่พลอยบวมอยู่นะ!"}]
+    :[...(Pt?[cupPetS("ชนะแล้วก็เหมือนไม่ได้อะไร …โค้ชบอกว่าคืนนี้ต้องซ้อมต่อ 'ให้กัปตันเป็นตัวอย่าง'")]:[]),...(P&&Pt?[cupPloyS("sad","…ประโยคนั้นพี่ฟังมาสิบปี เพชรา ถ้าเหนื่อย ประตูค่ายนี้ไม่มีกลอนนะ")]:F?[cupFahS("angry","ชนะแล้วยังต้องซ้อมต่ออีกเหรอ! …ฟ้าถึงได้ออกมาไง")]:[])]),
    {n:"nar",t:"(รอบชิงถ้วยนายอำเภอ · ชื่อเสียง +1)"}];}
 
 function cupWatch(G){const C=G.cup;C.done=1;C.doneAbs=absWeek(G);C.won=0;
+  const Rv=cupPloyRv(G),F=cupFah(G),K=t=>({n:"kati",f:"sad",l:"casual",t});
   return [{n:"nar",t:"รอบชิงถ้วยนายอำเภอ ทั้งค่ายศิริชัยนั่งดูอยู่แถวที่สิบ พยัคฆ์ทองชนะรวมดาวแม่ริมสามต่อศูนย์"},
-   {n:"nar",t:"พลอยชนะไฟต์ของตัวเอง แต่เดินลงเวทีด้วยขาข้างเดียวเกือบทั้งหมด ฟ้าวิ่งไปพยุง โค้ชใหญ่ของพยัคฆ์ทองดึงแขนฟ้าออก"},
-   {n:"kati",f:"sad",l:"casual",t:"…ครูคะ ทำไมเขาไม่ให้ฟ้าช่วยพี่พลอย"},
+   ...(Rv&&!F?[{n:"nar",t:"พลอยชนะไฟต์ของตัวเอง แต่เดินลงเวทีด้วยขาข้างเดียวเกือบทั้งหมด ฟ้าวิ่งไปพยุง โค้ชใหญ่ของพยัคฆ์ทองดึงแขนฟ้าออก"},K("…ครูคะ ทำไมเขาไม่ให้ฟ้าช่วยพี่พลอย")]
+    :Rv?[{n:"nar",t:"พลอยชนะไฟต์ของตัวเอง แต่เดินลงเวทีด้วยขาข้างเดียวเกือบทั้งหมด ไม่มีใครเข้าไปพยุง ฟ้าลุกพรวดจากแถวที่สิบ แต่การ์ดกันไว้ไม่ให้ลงไป"},cupFahS("sad","…เมื่อก่อนฟ้าเป็นคนพยุงพี่พลอยนะ ตอนนี้ไม่มีใครทำแล้ว")]
+    :[{n:"nar",t:"กัปตันคนใหม่ของพยัคฆ์ทองชนะไฟต์ของตัวเอง แต่เดินลงเวทีแทบไม่ไหว เพื่อนร่วมทีมวิ่งไปพยุง โค้ชใหญ่ดึงแขนคนนั้นออก"},K("…ครูคะ ทำไมเขาไม่ให้เพื่อนช่วยกันคะ"),...(F?[cupFahS("sad","…ตรงนั้นเคยเป็นฟ้ากับพี่พลอย")]:[])]),
    {n:"coach",t:"ค่ายที่ห้ามคนช่วยกัน ไม่ว่าถ้วยจะใหญ่แค่ไหน อยู่ได้ไม่นานหรอก"}];}
 
 /* ---------- v1.91.256 (Man): Grandpa Chai's letter box — opened one letter at a time through year 2; seeds for Arcs 3 and 4 ---------- */

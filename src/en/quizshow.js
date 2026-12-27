@@ -110,7 +110,7 @@ const QS_Q=[
 ["In which year did IFMA, the International Federation of Muaythai Associations, receive full recognition from the International Olympic Committee?",["2021","1950","1988","Never"],0,"A big step on the road to the Olympics"],
 ["Where was Thailand's first international-style roped boxing ring built?",["The field of Suankularb Wittayalai School","Tha Phae, Chiang Mai","Sanam Luang","In front of Wat Arun"],0,"In 1921 (B.E. 2464)"],
 ["What is the ram muay posture where the boxer bows to all four directions called?",["Four-Faced Brahma","Four Directions Conquer the Mortar","The four-way spin","Bowing around the circle"],0,""],
-["In the legend of King Suea at Talat Kruat, what was the boxer “Nai Lek” called?",["Iron Fist","Golden Fist","Quick Legs","Diamond Elbow"],0,"The other two were Nai Klang “Heavy Fist” and Nai Yai “Firm Fist”"],
+["In the legend of King Suea at Talat Kruat, what was the boxer “Nai Lek” called?",["“Heavy Fist”","“Golden Fist”","“Quick Legs”","“Diamond Elbow”"],0,"The other two were Nai Klang “Death Fist” and Nai Yai “Iron Fist”"],
 ["After beating ten men, what did Nai Khanom Tom ask of King Mangra?",["Freedom for the Thai captives","A Burmese wife","A load of gold","A general's post"],0,"The Thai captives returned to their homeland"],
 ["Why did gloves mainly replace rope-binding in Thai rings?",["Fighter safety","Gloves were cheaper than rope","A rope shortage","Better photos"],0,""],
 ["In Mae Mai Muay Thai, what kind of defence is “Hak Nguang Aiyara” (Breaking the Elephant's Trunk)?",["Catching the opponent's kick and countering at the leg","Clinching and singing","A straight punch to the nose","Crawling under the ropes to escape"],0,""],

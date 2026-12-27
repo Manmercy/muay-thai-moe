@@ -6,7 +6,7 @@
 const FMU={u:null,k:"sarama",n:0,g:null,c:null};
 /* who is in the other corner decides the band */
 function fmKit(U){const b=U.b||{},o=(U.F&&U.F.B&&U.F.B.f)||(typeof G!=="undefined"&&G&&G.F[b.b])||{},sp=String(o.sprite||o.id||""),g=o.grp;
-  if(g==="gang"||b.tier==="raid")return "gang";if(g==="rooster")return "rooster";if(g==="bull"||b.tier==="beast")return "bull";
+  if(g==="gang"||b.tier==="raid")return "gang";if(g==="rooster")return "rooster";if(g==="ghost")return "sneak";if(g==="bull"||b.tier==="beast")return "bull";
   if(b.tier==="evloy")return "sneak";if(b.tier==="evxmas"||b.xev)return "xmas";if((b.dm||b.tier==="dm")&&!(G.dm&&G.dm.belt))return "metal";/* a belt bracket runs on the same code but is a title night */
   if(sp.startsWith("nl_")||(/naka/.test(b.bg||"")&&!b.lad))return "naka";if(o.lab||b.tier==="lab"||/vector_lab/.test(b.bg||""))return "lab";
   if(g==="pvp"||b.tier==="mpduel"||b.lad)return "funk";

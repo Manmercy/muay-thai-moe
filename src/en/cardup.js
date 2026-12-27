@@ -22,7 +22,7 @@ function cuBond(G,f){if(!cuOn()||!f||f.camp!=="player")return null;const wk=type
 if(typeof scTrainMul==="function"){const o=scTrainMul;window.scTrainMul=scTrainMul=function(G,f,k){const m=o.apply(this,arguments);try{const b=cuBond(G,f);if(b&&b.tr.includes(k))return m*CU_BOND_MUL;}catch(e){}return m;};}
 /* ---- 2. SSR finisher ---- */
 if(typeof scProc==="function"){const o=scProc;window.scProc=scProc=function(F,s,key,w){const r=o.apply(this,arguments);try{if(r&&cuOn()&&!s.ultDone){const C=CARDS[r.id],own=(G.cards||{})[r.id];
-  if(C&&C.r==="SSR"&&own&&(own.lv||1)>=3){s.ultDone=1;const df=s===F.A?F.B:F.A;df.hp=Math.max(1,df.hp-CU_ULT_DMG);r.t=`Finisher! ${C.t}`;r.ult=1;}}}catch(e){}return r;};}
+  if(C&&C.r==="SSR"&&own&&(own.lv||1)>=3){s.ultDone=1;const df=s===F.A?F.B:F.A;df.hp=Math.max(1,df.hp-CU_ULT_DMG);r.t=typeof finWord==="function"&&finWord()?`Card assist! ${C.t}`:`Finisher! ${C.t}`;r.ult=1;}}}catch(e){}return r;};}
 /* ---- 3. region set bonus ---- */
 function cuSets(G,f){const n={};for(const id of scList(G,f)){const r=CU_REGION[cuOwner(id)];if(r)n[r]=(n[r]||0)+1;}const out=[];for(const r in n)if(n[r]>=2)out.push({r,n:n[r],fx:CU_SET[r][Math.min(3,n[r])]});return out;}
 if(typeof scFightMods==="function"){const o=scFightMods;window.scFightMods=scFightMods=function(f,sk){o.apply(this,arguments);try{if(!cuOn())return;const g=Array.isArray(f.scards)?f:G.F[f.id];if(!g||g.camp!=="player")return;

@@ -2140,7 +2140,7 @@ DILEMMAS.push(
 // ---------- closeness milestones as weekly events (not only on dates) — heartfelt beats ----------
 const BOND_BEATS={
  kati:{20:[{n:"nar",t:"ตีห้า คุณมาถึงค่ายก่อนเวลา เห็นกะทิกำลังเช็ดรูปปู่ชัยบนหิ้ง"},{n:"kati",f:"happy",l:"train",t:"ตื่นตีห้าจนชินแล้วค่ะ ตอนเด็กแม่ต้องออกไปทำงานแต่เช้า หนูเลยตื่นตามแม่ทุกวัน… จนตอนนี้ก็ยังเลิกไม่ได้"},{n:"kati",f:"flustered",l:"train",t:"…แต่ช่วงนี้ไม่ได้ตื่นคนเดียวแล้ว ดีจังเลยนะคะ"}],
-   55:[{n:"nar",t:"ฝนตกหนักจนซ้อมไม่ได้ กะทินั่งพันผ้าพันมือให้คุณอยู่ใต้ชายคา"},{n:"kati",f:"sad",l:"casual",t:"ปีที่แล้วค่ายเงียบมากเลยค่ะ หนูคิดว่าที่นี่จะไม่มีวันมีเสียงหัวเราะอีกแล้ว"},{n:"kati",f:"happy",l:"casual",t:"ขอบคุณที่ไม่ปล่อยให้ค่ายเงียบนะคะ… และไม่ปล่อยให้หนูเงียบด้วย"},
+   55:[{n:"nar",t:"ฝนตกหนักจนซ้อมไม่ได้ กะทินั่งพันผ้าพันมือให้คุณอยู่ใต้ชายคา"},{n:"kati",f:"sad",l:"casual",t:"ตอนที่หนูซ้อมอยู่คนเดียว ค่ายเงียบมากเลยค่ะ หนูคิดว่าที่นี่จะไม่มีวันมีเสียงหัวเราะอีกแล้ว"},{n:"kati",f:"happy",l:"casual",t:"ขอบคุณที่ไม่ปล่อยให้ค่ายเงียบนะคะ… และไม่ปล่อยให้หนูเงียบด้วย"},
      {choice:[{t:"ฉันก็ไม่อยากให้เธอเงียบเหมือนกัน",fx:G=>add(G,"kati","bond",3),then:[{n:"kati",f:"flustered",l:"casual",t:"…งั้นหนูจะพูดมากขึ้นทุกวันเลยนะคะ ห้ามบ่น!"}]},{t:"ค่ายนี้มีเสียงหัวเราะเพราะเธอต่างหาก",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",l:"casual",t:"…พูดแบบนี้หนูจะร้องไห้นะคะ"}]}]}]},
  mali:{20:[{n:"nar",t:"มะลิโทรวิดีโอคอลหาแม่ที่ไชยา แล้วหันกล้องมาหาคุณกะทันหัน"},{n:"mali",f:"happy",l:"casual",t:"แม่~ นี่ผู้จัดการที่เล่าให้ฟังไง! คนที่ซื้อขนมครกให้มะลิ!"},{n:"nar",t:"แม่ของมะลิยกมือไหว้ผ่านจอ 'ฝากลูกสาวด้วยนะคะ เด็กคนนี้ยิ้มเก่งแต่ขี้เหงา'"},{n:"mali",f:"flustered",l:"casual",t:"แม่!! ไม่ต้องบอกเรื่องนั้น!"}],
    55:[{n:"nar",t:"กลางดึก คุณเจอมะลินั่งกอดเข่าอยู่ข้างเวที"},{n:"mali",f:"sad",l:"casual",t:"พ่อเคยบอกว่าผู้หญิงชกมวยไม่มีอนาคต… แล้วพ่อก็ไม่ทันได้เห็นมะลิชนะเลยสักครั้ง"},{n:"mali",f:"sad",l:"casual",t:"มะลิเลยยิ้มตลอด เพราะถ้าหยุดยิ้ม มะลิกลัวว่าพ่อจะพูดถูก"},
@@ -2404,16 +2404,26 @@ const BDAY_CAMP={
  mali:{bg:"camp",y1:[{n:"nar",t:"เย็นวันเสาร์ แม่ของมะลิโทรวิดีโอคอลมา มีญาติยืนเบียดกันอยู่หน้ากล้องสิบกว่าคน ร้องเพลงวันเกิดเพี้ยนกันคนละคีย์"},{n:"mali",f:"flustered",l:"casual",t:"หนูไม่ได้บอกใครที่นี่เลยนะคะว่าวันนี้วันเกิด… กลัวทุกคนต้องลำบาก"},{n:"kati",f:"happy",l:"casual",t:"ช้าไปแล้วจ้ะ เค้กกล้วยหอมซื้อมาตั้งแต่บ่าย!"}],
    y2:[{n:"nar",t:"วันเกิดมะลิอีกปี ปีนี้แม่ของเธอส่งข้าวต้มมัดมาให้ทั้งค่ายสองลัง"},{n:"mali",f:"happy",l:"casual",t:G=>`${CALL(G,"mali")}คะ ปีนี้หนูบอกทุกคนเองเลยว่าวันเกิด! …เพราะที่นี่เป็นบ้านแล้วนี่คะ`}]},
  rin:{bg:"camp",y1:[{n:"nar",t:"รินนั่งกรอกตารางสถิติอยู่คนเดียว เหมือนวันธรรมดาทุกวัน"},{n:"kati",f:"surprised",l:"casual",t:"(กระซิบ) วันนี้วันเกิดพี่รินนะคะ หนูเห็นในใบสมัคร แต่พี่เขาไม่พูดอะไรเลย"},{n:"rin",f:"flustered",l:"casual",t:"…วันเกิดเป็นแค่วันที่หนึ่งในสามร้อยหกสิบห้าวันค่ะ ไม่มีนัยสำคัญทางสถิติ"}],
-   y2:[{n:"nar",t:"วันเกิดรินอีกปี ปีนี้เธอเป็นคนวางเค้กไว้บนโต๊ะเอง พร้อมป้ายเขียนว่า ‘ห้ามทำเป็นไม่รู้’"},{n:"rin",f:"flustered",l:"casual",t:"…ปีที่แล้วพวกคุณทำให้ข้อมูลฉันเปลี่ยนค่ะ วันเกิดมีนัยสำคัญขึ้นมาแล้ว"}]}};
+   y2:[{n:"nar",t:"วันเกิดรินอีกปี ปีนี้เธอเป็นคนวางเค้กไว้บนโต๊ะเอง พร้อมป้ายเขียนว่า ‘ห้ามทำเป็นไม่รู้’"},{n:"rin",f:"flustered",l:"casual",t:"…ปีที่แล้วพวกคุณทำให้ข้อมูลฉันเปลี่ยนค่ะ วันเกิดมีนัยสำคัญขึ้นมาแล้ว"}]},
+ /* v1.91.563: once they live with us their birthdays had vanished — only the message to a rival existed */
+ ploy:{bg:"kitchen",y1:[{n:"nar",t:"วันที่ 1 มกราคม ทุกคนในค่ายยังเก็บจานคืนข้ามปีกันอยู่ บนโต๊ะมีเค้กก้อนเล็กที่ไม่ได้เขียนว่าสวัสดีปีใหม่"},{n:"ploy",f:"surprised",l:"casual",t:"…เค้กนี้เขียนว่า ‘พลอย’ เหรอ ปกติวันนี้ทุกคนฉลองปีใหม่กันหมด แทบไม่มีใครนึกออกเลยนะ"},{n:"kati",f:"happy",l:"casual",t:"หนูจดไว้ตั้งแต่วันที่พี่ย้ายเข้ามาค่ะ! ปีใหม่เป็นของทุกคน แต่เค้กก้อนนี้ของพี่คนเดียว"}],
+   y2:[{n:"nar",t:"วันปีใหม่อีกปี บนโต๊ะมีเค้กสองก้อน ก้อนใหญ่เขียนว่าปีใหม่ ก้อนเล็กเขียนว่าพลอย …พลอยนั่งรออยู่ตรงนั้นตั้งแต่ยังไม่มีใครตื่น"},{n:"ploy",f:"flustered",l:"casual",t:"…พี่ไม่ได้มารอเค้กนะ พี่ตื่นเช้าเป็นปกติ"}]},
+ fah:{bg:"camp_night",y1:[{n:"nar",t:"คืนวันที่ 31 ตุลาคม ฟ้าแต่งเป็นแม่มดผมสีเงินแจกลูกอมเด็กคลาสวันเสาร์อยู่หน้าค่าย บนหมวกมีกระดาษแปะไว้ว่า ‘วันนี้วันเกิด ห้ามลืม’"},{n:"fah",f:"happy",l:"casual",t:"ตอนเด็กทุกคนไปปาร์ตี้ฮาโลวีนกันหมด ไม่มีใครมาวันเกิดฟ้าเลย ปีนี้ฟ้าเลยแปะป้ายไว้ก่อน!"},{n:"nar",t:"ยายของฟ้าเดินเข้าประตูค่ายมาพร้อมถาดไส้กรอกย่าง ปักเทียนไว้หนึ่งเล่ม ทั้งค่ายเดินถือไฟฉายตามหลังมาเป็นแถว"},{n:"fah",f:"flustered",l:"casual",t:"ยาย!? …ใครไปรับยายมา …อย่ามองนะ! ควันไส้กรอกเข้าตาเฉย ๆ!"}],
+   y2:[{n:"nar",t:"ฮาโลวีนอีกปี ทั้งค่ายแต่งผีกันหมด ครูแดงโดนจับใส่หูแมวตั้งแต่บ่าย แต่ฟ้าเดินออกมาในเสื้อยืดธรรมดา"},{n:"fah",f:"flustered",l:"casual",t:"…ก็ปีนี้ไม่ต้องแต่งผีไปงานใครแล้วนี่ ปาร์ตี้มันอยู่ที่บ้านฟ้าเอง"}]}};
 const BDAY_GIFT_LINE={kati:["ของปีที่แล้วหนูยังใช้ทุกวันเลยนะคะ","ปาร์ตี้ปีก่อนสนุกมาก ปีนี้หนูขอเป่าเค้กนานกว่าเดิม!","คำอวยพรปีที่แล้ว หนูจำได้ทุกคำเลยค่ะ"],
  mali:["ของขวัญปีที่แล้ว หนูวางไว้ข้างต้นมะลิทุกวันเลยค่ะ","ปีก่อนทุกคนร้องเพลงดังจนหมาข้างบ้านหอน หนูยังขำอยู่เลย","ปีที่แล้วคุณอวยพรสั้นมาก แต่หนูจดไว้ในสมุดนะคะ"],
- rin:["ของปีที่แล้ว ฉันใช้ทุกวันค่ะ อัตราการใช้งาน 100%","ปาร์ตี้ปีที่แล้วเสียงดังเกินค่ามาตรฐาน …แต่ฉันชอบ","คำอวยพรปีที่แล้ว ฉันบันทึกไว้ในไฟล์ ‘สำคัญ’ ค่ะ"]};
+ rin:["ของปีที่แล้ว ฉันใช้ทุกวันค่ะ อัตราการใช้งาน 100%","ปาร์ตี้ปีที่แล้วเสียงดังเกินค่ามาตรฐาน …แต่ฉันชอบ","คำอวยพรปีที่แล้ว ฉันบันทึกไว้ในไฟล์ ‘สำคัญ’ ค่ะ"],
+ ploy:["ของปีที่แล้วยังอยู่ในกระเป๋านวมพี่ ไม่ได้เอาออกเลย","ปีที่แล้วเสียงดังจนพี่นึกว่าจุดพลุรอบสอง …ปีนี้ดังกว่านั้นก็ได้นะ","คำที่อวยพรปีที่แล้ว พี่เอาไปคั่นหนังสือไว้ …เล่มไหนไม่บอก"],
+ fah:["ของปีที่แล้วฟ้าเก็บไว้ในกล่องพิเศษ …กล่องเริ่มเหงาแล้วนะ บอกไว้เฉย ๆ","ปีที่แล้วร้องเพลงกันดังจนป้าข้างบ้านมาขอลูกอม ปีนี้ต้องดังกว่าเดิม!","คำอวยพรปีที่แล้ว ฟ้าไม่ได้ตั้งใจจำนะ! มันติดหัวเอง!"]};
+const BDAY_RE={ploy:["…เลือกเองเหรอ พี่ดูออกนะ ไม่มีใครเลือกอะไรให้พี่แบบนี้มานานแล้ว","…ขอบใจนะ ปีนี้มีคนพูดว่าสุขสันต์วันเกิด ก่อนสวัสดีปีใหม่ด้วย"],
+ fah:["เลือกเองจริงดิ!? …ฟ้าไม่ได้ดีใจขนาดนั้นนะ! แค่จะวางไว้ข้างหมอนเฉย ๆ!","…พูดอีกรอบได้ไหม เมื่อกี้ฟังไม่ทัน ฟังไม่ทันจริง ๆ นะ!"]};
 const bdayChoice=id=>({choice:[
-  {t:"ของขวัญที่ตั้งใจเลือกให้ (฿800)",fx:G=>{G.cash-=800;add(G,id,"bond",8);add(G,id,"trust",2);(G.bday=G.bday||{})[id]={y:yr(G),c:0};},then:[{n:id,f:"flustered",l:"casual",t:"…นี่เลือกเองเหรอคะ ตรงใจมากเลย"}]},
+  {t:"ของขวัญที่ตั้งใจเลือกให้ (฿800)",fx:G=>{G.cash-=800;add(G,id,"bond",8);add(G,id,"trust",2);(G.bday=G.bday||{})[id]={y:yr(G),c:0};},then:[{n:id,f:"flustered",l:"casual",t:BDAY_RE[id]?BDAY_RE[id][0]:"…นี่เลือกเองเหรอคะ ตรงใจมากเลย"}]},
   {t:"จัดปาร์ตี้ทั้งค่าย (฿2,000 · ทุกคนกำลังใจ +6)",fx:G=>{G.cash-=2000;add(G,id,"bond",5);R_ALL(G,f=>{f.morale=Math.min(100,f.morale+6);});(G.bday=G.bday||{})[id]={y:yr(G),c:1};},then:[{n:"nar",t:"คืนนั้นค่ายศิริชัยเปิดไฟสว่างจนดึก เสียงร้องเพลงวันเกิดดังไปถึงตลาด"}]},
-  {t:"อวยพรจากใจ",fx:G=>{add(G,id,"bond",3);(G.bday=G.bday||{})[id]={y:yr(G),c:2};},then:[{n:id,f:"happy",l:"casual",t:"ขอบคุณค่ะ …แค่นี้ก็พอแล้วจริง ๆ"}]}]});
+  {t:"อวยพรจากใจ",fx:G=>{add(G,id,"bond",3);(G.bday=G.bday||{})[id]={y:yr(G),c:2};},then:[{n:id,f:"happy",l:"casual",t:BDAY_RE[id]?BDAY_RE[id][1]:"ขอบคุณค่ะ …แค่นี้ก็พอแล้วจริง ๆ"}]}]});
 for(const id of Object.keys(BDAY_CAMP)){const B=BDAY_CAMP[id];
-  EVENTS.push({id:"bday_"+id,annual:true,pri:1,look:"casual",bg:B.bg,when:G=>{const w=bdayWeek(id);return w>0&&G.week>=w&&G.week<=w+1&&inCamp(G,id);},steps:[
+  const rv=id==="ploy"||id==="fah";/* they also have the message to a rival (bday_ploy / bday_fah), so the scene in camp needs its own name */
+  EVENTS.push({id:"bday_"+id+(rv?"_in":""),annual:true,pri:1,look:"casual",bg:B.bg,when:G=>{const w=bdayWeek(id);return w>0&&G.week>=w&&G.week<=w+1&&inCamp(G,id)&&!isAway(G,id)&&!(rv&&(G.seenY||{})["bday_"+id]===yr(G));},steps:[
     {inject:G=>{const last=G.bday&&G.bday[id];const lines=last&&last.y<yr(G)?B.y2.concat([{n:id,f:"happy",l:"casual",t:BDAY_GIFT_LINE[id][last.c]}]):B.y1;return lines.concat([bdayChoice(id)]);}}]});}
 // rivals: a short message on their birthday
 const BDAY_RIVAL={ploy:{t:"วันที่ 1 มกราคม ทุกคนฉลองปีใหม่ ไม่มีใครจำได้ว่าเป็นวันเกิดพลอยด้วย",reply:["…รู้ได้ไงคะ ไม่มีใครเคยจำได้เลย เพราะทุกคนยุ่งกับปีใหม่ …ขอบคุณ","เค้ก? ส่งมาที่ค่ายพยัคฆ์ทองเนี่ยนะ …เดี๋ยวพวกรุ่นน้องแย่งหมด แต่ ขอบคุณค่ะ"]},
@@ -2611,9 +2621,9 @@ EVENTS.push(
   {n:"fah",f:"sad",l:"casual",t:"ฟ้ายังอยากเป็นนักมวยนะคะครู ยังอยากเตะให้เสียงโอ้ดังทั้งสนาม… แค่อยากกลับค่ายแล้วมีคนถามว่ากินข้าวหรือยังบ้าง"},
   {n:"nar",t:"เสียงกระสอบทรายหลังค่ายหยุดลง ฟ้าหันไปมองครู่หนึ่ง ก่อนสูดลมหายใจแล้วมองผู้จัดการตรง ๆ"},
   {n:"fah",f:"flustered",l:"casual",t:"ถ้าที่นี่มีที่ว่าง ฟ้าขอเริ่มใหม่ได้ไหมคะ? ซ้อมหนักได้ ตื่นเช้าได้ ล้างจานก็ได้… ขออย่างเดียว อย่าให้ฟ้าต้องทำเป็นไม่เจ็บตลอดเวลา"},
-  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"พี่ฟ้า!? เอากระเป๋ามาด้วย… จะมาอยู่กับพวกเราเหรอ?"},{n:"fah",f:"happy",l:"casual",t:"แล้วเธอก็ลุกขึ้นมาต่อยฟ้าคืนจนตาเขียวไง! ถือว่าเจ๊ากัน!"}]:[]},
+  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"พี่ฟ้า!? เอากระเป๋ามาด้วย… จะมาอยู่กับพวกเราเหรอ?"},...((G.cal||[]).some(c=>(c.a==="mali"&&c.b==="fah")||(c.a==="fah"&&c.b==="mali"))?[{n:"mali",f:"pout",l:"casual",t:"แต่พี่ฟ้าเคยเตะมะลิร่วงกลางเวทีเลยนะคะ มะลิยังจำได้อยู่เลย"},{n:"fah",f:"happy",l:"casual",t:"แล้วเธอก็ลุกขึ้นมาต่อยฟ้าคืนจนตาเขียวไง! ถือว่าเจ๊ากัน!"}]:[{n:"fah",f:"happy",l:"casual",t:"ก็ใช่ไง! ต่อไปนี้ไม่ต้องรอวันชกแล้ว เธอได้ซ้อมกับฟ้าทุกวันเลย!"}])]:[]},
   {choice:[
-   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"ยินดีต้อนรับ (พยัคฆ์ทองยกเลิกสัญญาแล้ว · ค่าจ้าง ฿1,800/สัปดาห์)":"ยินดีต้อนรับ (ค่าไถ่สัญญา ฿60,000 · ค่าจ้าง ฿1,800/สัปดาห์)",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
+   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"ยินดีต้อนรับ (พยัคฆ์ทองยกเลิกสัญญาแล้ว · ค่าจ้าง ฿1,800/สัปดาห์)":"ยินดีต้อนรับ (ค่าไถ่สัญญา ฿60,000 · ค่าจ้าง ฿1,800/สัปดาห์)",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");if(typeof cupMend==="function")cupMend(G);add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
     then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"จริงนะ!? …ห้ามเปลี่ยนใจแล้วนะ! ฟ้าจะเป็นฟ้าแบบเดิมที่นี่ ยิ้มบนเวทีได้ เต้นตอนชนะได้!"},{n:"fah",f:"flustered",l:"casual",t:"แล้วขอผนังห้องสักด้านนะ ฟ้าจะแปะลายเสือที่วาดไว้ ห้าสิบกว่าตัวแล้ว …วันหนึ่งฟ้าจะเปิดร้านสักลายไทยของตัวเอง"},{n:"nar",t:"(ฟ้าเข้าค่ายศิริชัยแล้ว)"}]
       :[{n:"nar",t:"ค่าไถ่สัญญาฟ้าแพงถึง ฿60,000 ค่ายพยัคฆ์ทองไม่ยอมปล่อยดาวง่าย ๆ เงินในค่ายยังไม่พอ ฟ้าบอกว่าจะรอ แล้วจะกลับมาถามใหม่"},{n:"fah",f:"pout",l:"casual",t:"ไม่เป็นไร ฟ้ารอได้ แต่อย่านานนะ!"}]}]},
    {t:"ขอเวลาเตรียมค่ายก่อน",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"ก็ได้! ฟ้าไม่ได้รีบสักหน่อย! …อีกเดือนนึงฟ้ามาถามใหม่นะ"}]}]}]},
@@ -2652,7 +2662,7 @@ EVENTS.push(
   {n:"ploy",f:"sad",l:"casual",t:"…มาทำไม มาดูคู่ปรับตัวเองหมดสภาพเหรอ"},
   {choice:[{t:"(ยื่นชาร้อนที่เธอชอบให้ ไม่พูดอะไร)",fx:G=>{add(G,"ploy","bond",4);add(G,"ploy","trust",4);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…จำได้ด้วยเหรอว่าฉันกินชาอะไร"}]},
    {t:"มาเพราะเธอเป็นคู่ปรับที่ฉันเคารพที่สุด",fx:G=>{add(G,"ploy","trust",6);},then:[{n:"ploy",f:"sad",l:"casual",t:"เคารพ… ที่ค่ายฉันไม่มีใครใช้คำนี้กับคนเจ็บหรอก"}]}]},
-  {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);}},
+  {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);if(typeof cupMend==="function")cupMend(G);}},
   {n:"nar",t:"(พลอยพักรักษาตัว · เพชรา ศิษย์พยัคฆ์ทองขึ้นเป็นคู่ปรับตัวท็อปของรุ่น A แทน)"}]},
  {id:"ploy_visit2",look:"casual",bg:"river",when:G=>pv(G)===1&&ployRival(G)&&absWeek(G)>=G.flags.ployW+3,steps:[
   {n:"nar",t:"ริมแม่น้ำปิงตอนเย็น พลอยใส่ที่ล็อกเข่า พยายามยกขาเตะลมช้า ๆ ทีละนิด แล้วก็ทรุดลงนั่ง"},
@@ -3581,14 +3591,14 @@ function hospScene(G,id){const f=G.F[id],H=HOSP_VISIT[id];G.freeUsed=true;f.hang
    Fah's comes after the Naka underground final. A camp that never takes her on the road sees it at the camp (kcLate: year 2 without the chapter, else year 3). Characters' third layer: claude/character-bible.md. */
 const kcCup=(G,r)=>!!(G.region&&G.region.cups&&G.region.cups.includes(r));
 /* v1.91.437 (Man, 11 Dec): Kati is an orphan again — a shy child whose parents brought her to Grandpa Chai's camp, then died in a road accident when she was 8; Grandpa and Grandma took her in.
-   Her growth scene (name kept: KATI_MOM, trip id kati_mom): o.place = her first night away from camp on a regional trip; else she takes you to her parents' ashes at the village temple */
+   Her growth scene (name kept: KATI_MOM, trip id kati_mom): o.place = a sleepless night away from camp on a regional trip (any trip — v1.91.563: she has travelled before, so never "the first night"); else she takes you to her parents' ashes at the village temple */
 function KATI_MOM(G,o){o=o||{};G.seen=G.seen||{};G.seen.kati_grown=1;const K=(f,t)=>({n:"kati",f,l:"casual",t});
  return [
   o.place?{n:"nar",t:`ตีหนึ่งที่โรงแรมใน${o.place} ไฟห้องกะทิยังเปิดอยู่ คุณเคาะประตู กะทินั่งกอดนวมคู่แรกอยู่บนเตียง`}
          :{n:"nar",bg:"temple",t:"บ่ายวันอาทิตย์ กะทิขอให้คุณไปวัดท้ายหมู่บ้านด้วยกัน เธอถือพวงมาลัยสองพวง เดินนำไปที่กำแพงเก็บอัฐิหลังโบสถ์"},
-  o.place?K("sad",!o.fought?"นอนไม่หลับค่ะ… วันนี้หนูไม่ได้ชกด้วยซ้ำ แต่นี่เป็นคืนแรกที่หนูนอนนอกค่าย ตั้งแต่อายุแปดขวบ"
-                 :o.won?"นอนไม่หลับค่ะ… ชนะวันนี้แท้ ๆ แต่นี่เป็นคืนแรกที่หนูนอนนอกค่าย ตั้งแต่อายุแปดขวบ"
-                 :"นอนไม่หลับค่ะ… ไม่ใช่เพราะแพ้นะคะ นี่เป็นคืนแรกที่หนูนอนนอกค่าย ตั้งแต่อายุแปดขวบ")
+  o.place?K("sad",!o.fought?"นอนไม่หลับค่ะ… วันนี้หนูไม่ได้ชกด้วยซ้ำ แต่พอต้องนอนนอกค่ายทีไร หนูเป็นแบบนี้ทุกที ตั้งแต่อายุแปดขวบ"
+                 :o.won?"นอนไม่หลับค่ะ… ชนะวันนี้แท้ ๆ แต่พอต้องนอนนอกค่ายทีไร หนูเป็นแบบนี้ทุกที ตั้งแต่อายุแปดขวบ"
+                 :"นอนไม่หลับค่ะ… ไม่ใช่เพราะแพ้นะคะ แค่พอต้องนอนนอกค่ายทีไร หนูเป็นแบบนี้ทุกที ตั้งแต่อายุแปดขวบ")
          :K("sad","หนูไม่เคยพาใครมาตรงนี้เลยค่ะ… นี่พ่อกับแม่หนู"),
   K("sad","ตอนเด็กหนูไม่พูดกับใครเลยค่ะ พ่อกับแม่เลยพามาเรียนมวยกับปู่ชัย หนูชอบจนร้องไห้ขอมาทุกวัน"),
   K("sad","แล้วปีนั้นพ่อกับแม่ขับรถไปส่งของต่างจังหวัด บอกว่าคืนเดียวก็กลับ …แล้วก็ไม่ได้กลับมาอีก"),
@@ -3676,7 +3686,7 @@ function PLOY_GROWN(G,o){o=o||{};G.seen=G.seen||{};G.seen.ploy_grown=1;const PM=
    {t:"ร้องอีกเพลงสิ",fx:G=>{add(G,"ploy","bond",5);add(G,"ploy","morale",6);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…เพลงเดียว ถ้าคุณร้องคู่"}]},
    {t:"ขอบคุณที่ให้พวกเราช่วยถือนะ",fx:G=>{add(G,"ploy","bond",3);add(G,"ploy","trust",5);},then:[{n:"ploy",f:"happy",l:"casual",t:"ขอบคุณที่ไม่ยอมไปซ้อมตอนพี่ไล่วันนั้น"}]}]}];}
 EVENTS.push(
- {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>(G.season||1)===1&&G.week>=22&&inCamp(G,"kati"),steps:[
+ {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>absWeek(G)>=22&&inCamp(G,"kati"),steps:[
   {n:"nar",t:"เย็นวันอาทิตย์ กะทิซ้อมเตะกระสอบอยู่คนเดียว โทรศัพท์บนม้านั่งสั่นไม่หยุด"},
   {inject:G=>nunIntro(G)},
   {n:"kati",f:"surprised",l:"train",t:"ตายแล้ว! วันนี้นุ่นเปิดรถกาแฟคันใหม่ หนูสัญญาว่าจะไปเป็นลูกค้าคนแรกตั้งแต่เจ็ดโมงเช้า"},
@@ -3693,7 +3703,7 @@ EVENTS.push(
     {n:"kati",f:"sad",l:"casual",t:"นุ่นบอกว่าไม่เป็นไรค่ะ …แต่เมื่อเช้านุ่นไม่ได้เรียกหนูว่า 'ทิ'"}]}]}]},
  {id:"kati_grown",look:"casual",bg:"market",when:G=>inCamp(G,"kati")&&!!G.seen.kati_nun_cart&&kcLate(G,30),steps:[{inject:G=>KATI_MOM(G,{})}]},
 
- {id:"mali_split",look:"casual",bg:"food",when:G=>(G.season||1)===1&&G.week>=28&&inCamp(G,"mali")&&inCamp(G,"rin"),steps:[
+ {id:"mali_split",look:"casual",bg:"food",when:G=>absWeek(G)>=28/* v1.91.563: not only in year 1 — these three open the "grown" scenes later, and nobody had ever seen them */&&inCamp(G,"mali")&&inCamp(G,"rin"),steps:[
   {n:"nar",t:"หมูกระทะหลังซ้อม โต๊ะเต็มไปด้วยจานเปล่า บิลยาวเกือบเท่าแขน"},
   {n:"mali",f:"happy",l:"casual",t:"หารเท่ากันค่ะ~ คนละสามร้อยสี่สิบสอง มะลิคิดเสร็จแล้ว"},
   {n:"rin",f:"pout",l:"casual",t:"ไม่ยุติธรรมค่ะ ฉันกินผักกับหมูสามชิ้น มะลิกินกุ้งไปสองจาน ฉันมีบันทึก"},
@@ -3752,7 +3762,7 @@ EVENTS.push(
   {choice:[
    {t:"เธอไม่เคยอ่อนแอเลย พวกนั้นต่างหากที่แย่ แล้วการที่เธอลุกขึ้นสู้ ก็พิสูจน์ว่าเธอแกร่งยกกำลังสอง",fx:G=>{add(G,"rin","bond",4);add(G,"rin","trust",4);(G.flags=G.flags||{}).rinStrong=1;},then:[{n:"rin",f:"surprised",l:"casual",t:"…ยกกำลังสอง"},{n:"rin",f:"flustered",l:"casual",t:"สมการนี้ฉันไม่เคยคิดจะเขียนเลยค่ะ ฉันคิดมาตลอดว่าตัวแปรที่ผิดคือฉัน"},{n:"nar",t:"รินเปิดสมุดดำ เขียนบรรทัดเดียวที่หน้าแรก แล้วยื่นให้คุณอ่าน: แกร่ง² ไม่ต้องพิสูจน์ซ้ำ"},{n:"rin",f:"happy",l:"casual",t:"พรุ่งนี้ถ้าเจอเขาอีก ฉันจะทักก่อนค่ะ …แค่ทัก ไม่ต้องคำนวณ"}]},
    {t:"ลืมเรื่องพวกนั้นไปเถอะ ผ่านมานานแล้ว",fx:G=>{add(G,"rin","bond",1);add(G,"rin","morale",-2);(G.flags=G.flags||{}).rinScarCold=1;},then:[{n:"rin",f:"sad",l:"casual",t:"…ค่ะ ฉันลืมไปนานแล้วค่ะ"},{n:"nar",t:"แต่คืนนั้นไฟห้องวิเคราะห์เปิดอยู่จนตีสาม"}]}]}]},
- {id:"rin_kidgame",look:"casual",bg:"camp",when:G=>(G.season||1)===1&&G.week>=34&&inCamp(G,"rin"),steps:[
+ {id:"rin_kidgame",look:"casual",bg:"camp",when:G=>absWeek(G)>=34&&inCamp(G,"rin"),steps:[
   {n:"nar",t:"หลังคลาสวันเสาร์ รินนั่งเล่นหมากฮอสกับเด็กผู้หญิงตัวเล็กที่สุดในคลาส"},
   {n:"rin",f:"happy",l:"casual",t:"ตาที่ห้าแล้วค่ะ ฉันชนะห้าศูนย์ เธอเดินหมากตามดวงเหมือนมะลิเลย"},
   {n:"nar",t:"เด็กน้อยปากเบะ น้ำตาเริ่มคลอ รินยังจัดหมากตาที่หกอย่างจริงจัง"},

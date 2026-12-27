@@ -77,10 +77,10 @@ EVENTS.push(
  {id:"tg_final_res",pri:6,look:"fight",bg:"ring",when:G=>{const F=tgF(G);return !!F.tgFinalOn&&((F.tgFinalR||[]).length>=3||!G.bookings.some(b=>b.tg==="fin"));},steps:[{inject:G=>tgFinalResult(G)},{fx:G=>{delete G.seen.tg_final_res;delete G.seen.tg_final;}}]},
  {id:"tg_after",pri:4,look:"casual",bg:"market",when:G=>tgF(G).tgEnd==="won"&&absWeek(G)>=(tgF(G).tgEndAbs||0)+2,steps:[
   {n:"nar",t:"Two weeks after the reckoning, the banner outside Golden Tiger comes down. The new one is handwritten: 'Train hard. Rest is allowed. If it hurts, say so.'"},
-  {n:"npc",who:"Petcha",t:"I wrote it myself. The boss let me hang it… after Coach Kriangkrai drove back to Bangkok the day before yesterday."},
+  {n:"npc",who:"Petchara",t:"I wrote it myself. The boss let me hang it… after Coach Kriangkrai drove back to Bangkok the day before yesterday."},
   {n:"ploy",f:"happy",l:"casual",t:"Petchara… you're really not leaving? There's room here."},
-  {n:"npc",who:"Petcha",t:"No. Eleven trainees still run with me every morning. Golden Tiger isn't just the boss and the coach… it's them too."},
-  {n:"npc",who:"Petcha",t:"Next year I'll bring a better Golden Tiger to fight you. If we lose again, nobody will get yelled at in front of the market."},
+  {n:"npc",who:"Petchara",t:"No. Eleven trainees still run with me every morning. Golden Tiger isn't just the boss and the coach… it's them too."},
+  {n:"npc",who:"Petchara",t:"Next year I'll bring a better Golden Tiger to fight you. If we lose again, nobody will get yelled at in front of the market."},
   {n:"kati",f:"happy",l:"casual",t:"Then I'll come cheer for your trainees too! …But if we meet in the ring, I won't go easy."},
   {n:"nar",t:"(Petchara stays at Golden Tiger as captain · Coach Kriangkrai has left Chiang Mai)"}]}
 );
@@ -88,10 +88,10 @@ EVENTS.push(
 function tgChallenge(G,n){const F=tgF(G);F["tgCh"+n]=1;
   const head={1:[{n:"nar",t:"A letter sealed in gold wax, a roaring tiger on the letterhead, delivered straight to the manager's office."},{n:"npc",who:TG_BOSS,t:"(letter) Sirichai took two of my people, so it pays for that in the ring. Golden Tiger challenges Kati, your camp's first fighter."}],
    2:[{n:"nar",t:"Friday night, a note is tucked into the heavy bag behind the camp, the handwriting as neat as print."},{n:"npc",who:"Baiyok",t:"(note) Coach told me to challenge Fah. I don't want to fight because he says so… but I want to know how much better Fah has got."},{n:"fah",f:"surprised",l:"casual",t:"Baiyok wrote a note herself!? She never used to write anything except training schedules!"}],
-   3:[{n:"nar",t:"Petchara waits at the gate at dusk, still in black and gold, two Golden Tiger trainees peeking from behind her."},{n:"npc",who:"Petcha",t:"The boss sent me to challenge you, Ploy… I won't lie and say I don't want it. I've wanted to fight you since you were still captain."},{n:"ploy",f:"sad",l:"casual",t:"Back then I never really looked at you, did I, Petchara."},{n:"npc",who:"Petcha",t:"It's not too late to look now."}],
+   3:[{n:"nar",t:"Petchara waits at the gate at dusk, still in black and gold, two Golden Tiger trainees peeking from behind her."},{n:"npc",who:"Petchara",t:"The boss sent me to challenge you, Ploy… I won't lie and say I don't want it. I've wanted to fight you since you were still captain."},{n:"ploy",f:"sad",l:"casual",t:"Back then I never really looked at you, did I, Petchara."},{n:"npc",who:"Petchara",t:"It's not too late to look now."}],
    4:[{n:"nar",t:"Boss Suea comes to the camp in person, standing behind the fence, refusing to step inside."},{n:"npc",who:TG_BOSS,t:"One last bout before we settle accounts. Send anyone you like — your choice… so the whole province can see how much a wrong pick hurts."}]}[n];
   if(n<4){const p=tgPair(G,n),o=p&&G.F[p.b];if(!p)return head;
-    const vs=n===2&&tgBy(G)&&o.id===tgBy(G).id?"Baiyok":n===3&&tgPet(G)&&o.id===tgPet(G).id?"Petcha":o.name;
+    const vs=n===2&&tgBy(G)&&o.id===tgBy(G).id?"Baiyok":n===3&&tgPet(G)&&o.id===tgPet(G).id?"Petchara":o.name;
     return [...head,{choice:[{t:`Accept: ${G.F[p.a].name} vs ${vs}`,fx:G2=>{const wk=tgBook(G2,p.a,p.b,n);tgF(G2)["tgAcc"+n]=!!wk;if(!wk){delete tgF(G2)["tgCh"+n];delete G2.seen["tg_ch"+n];}/* calendar full: the letter comes again next week */},then:[{n:"nar",t:`(Fight: ${TIER.tiger.name} · ${G.F[p.a].name} vs ${vs} · in a few weeks · a win pays well and lifts your reputation)`}]},
       {t:"Decline — not yet",fx:G2=>{G2.rep=Math.max(0,G2.rep-2);},then:[{n:"nar",t:"The next day Boss Suea tells reporters 'Sirichai Camp didn't dare accept.' The market talks about it for days."}]}]}];}
   const PX=[G.prodigy&&G.prodigy.A,G.prodigy&&G.prodigy.B].filter(Boolean),picks=roster(G).filter(f=>tgAvail(G,f.id)).map(f=>({f,o:tgTop(G,f.div,PX)})).filter(x=>x.o).sort((x,y)=>ovr(y.f.a)-ovr(x.f.a)).slice(0,3);
@@ -109,8 +109,8 @@ function tigerResultScene(G,b,win){if(!b||!b.tg)return null;const me=b.a,W=win==
   const by=G.prodigy&&b.b===G.prodigy.B,pet=G.prodigy&&b.b===G.prodigy.A;
   if(me==="fah"&&by)return W?[{n:"nar",t:"The final bell. Baiyok stands panting in her corner, then crosses the ring to touch gloves with Fah. Nobody told her to."},{n:"npc",who:"Baiyok",t:"That spinning kick… Coach called it a pointless show move. But it really landed on me."},{n:"fah",f:"happy",l:"fight",t:"Because Fah trains for fun! You should try it, Baiyok."},{n:"nar",t:"In the Golden Tiger corner, Coach Kriangkrai snaps his tablet shut and leaves the stadium early."}]
     :[{n:"nar",t:"Baiyok wins on points but doesn't raise her hands. She looks to Coach Kriangkrai's corner; he nods once and turns back to his phone."},{n:"fah",f:"flustered",l:"fight",t:"You won and nobody even hugged you… Baiyok, if you ever want a hug, Fah's right here."},{n:"npc",who:"Baiyok",t:"…Next fight, I won't fight just to get a nod from him."}];
-  if(me==="ploy"&&pet)return W?[{n:"nar",t:"Ploy wins, but she's the first to bend down and help Petchara up. The two of them stand leaning on each other in the middle of the ring for a long time."},{n:"npc",who:"Petcha",t:"You're as good as ever… no, better. At Golden Tiger you never fought like you were enjoying it."},{n:"ploy",f:"happy",l:"fight",t:"Because I'm not fighting to prove I'm not damaged goods anymore."}]
-    :[{n:"nar",t:"Petchara edges it on points. Boss Suea claps louder than anyone, but Petchara walks over to Ploy first."},{n:"npc",who:"Petcha",t:"Your knee isn't a hundred percent, is it? I felt it from round two… next time I want you at full strength."},{n:"ploy",f:"sad",l:"fight",t:"…Then get ready for next time."}];
+  if(me==="ploy"&&pet)return W?[{n:"nar",t:"Ploy wins, but she's the first to bend down and help Petchara up. The two of them stand leaning on each other in the middle of the ring for a long time."},{n:"npc",who:"Petchara",t:"You're as good as ever… no, better. At Golden Tiger you never fought like you were enjoying it."},{n:"ploy",f:"happy",l:"fight",t:"Because I'm not fighting to prove I'm not damaged goods anymore."}]
+    :[{n:"nar",t:"Petchara edges it on points. Boss Suea claps louder than anyone, but Petchara walks over to Ploy first."},{n:"npc",who:"Petchara",t:"Your knee isn't a hundred percent, is it? I felt it from round two… next time I want you at full strength."},{n:"ploy",f:"sad",l:"fight",t:"…Then get ready for next time."}];
   return W?[{n:"nar",t:`${G.F[me].name} wins! Boss Suea leaves his seat before the referee even announces it.`},{n:"coach",t:"See? A small camp can bring down a tiger."}]
     :[{n:"nar",t:`${G.F[me].name} loses. Boss Suea stands smiling for the cameras at ringside.`},{n:"npc",who:TG_BOSS,t:"That's all Sirichai Camp has!"},{n:"coach",t:"Let him talk. We've written down what we need to fix."}];}
 
@@ -128,7 +128,7 @@ function tgLineup(G){const L=[],used=[];const pet=tgPet(G),by=tgBy(G);
   for(const f of roster(G).sort((x,y)=>ovr(y.a)-ovr(x.a)))if(L.length<3)take(f.id,tgTop(G,f.div,used));
   return L;}
 function tgFinalSteps(G){const F=tgF(G),L=tgLineup(G),again=(F.tgFinalTry||0)>0;
-  const nm=p=>{const o=G.F[p.b];return G.prodigy&&p.b===G.prodigy.A?"Petcha":G.prodigy&&p.b===G.prodigy.B?"Baiyok":o.name;};
+  const nm=p=>{const o=G.F[p.b];return G.prodigy&&p.b===G.prodigy.A?"Petchara":G.prodigy&&p.b===G.prodigy.B?"Baiyok":o.name;};
   return [{n:"nar",t:again?"Two months after losing the reckoning, Boss Suea sends the same letter again. This time the word 'rematch' is written in red pen.":"Boss Suea holds a press conference in the provincial ring, Coach Kriangkrai at his side with his tablet."},
    {n:"npc",who:TG_BOSS,t:"The reckoning! Three from Golden Tiger, three from Sirichai. Win two of three and take the title of the province's number-one camp!"},
    {n:"npc",who:TG_KR,t:"And if Sirichai wins… I'll stop coaching Golden Tiger. That's how sure I am of my system."},
@@ -148,7 +148,7 @@ function tgFinalResult(G){const F=tgF(G),R=F.tgFinalR||[],w=R.filter(r=>r.w).len
      {n:"fah",f:"happy",l:"fight",t:"Fah's dancing! Nobody gets to stop Fah today!"},
      {n:"nar",t:"(Sirichai Camp is now the province's number-one camp · Reputation +6)"}];}
   if((F.tgFinalTry||0)>=2){F.tgEnd="lost";F.tgEndAbs=absWeek(G);G.rep=Math.max(0,G.rep-3);
-    return [{n:"nar",t:`The rematch ends ${w} to ${3-w} — Golden Tiger wins again.`},{n:"npc",who:"Petcha",t:"(ringside) We won, but it doesn't feel like winning… your camp fights the way I want to fight."},
+    return [{n:"nar",t:`The rematch ends ${w} to ${3-w} — Golden Tiger wins again.`},{n:"npc",who:"Petchara",t:"(ringside) We won, but it doesn't feel like winning… your camp fights the way I want to fight."},
      {n:"coach",t:"Losing twice hurts. But the ring's still here and so is every one of us. Next year we go up again."},{n:"nar",t:"(This year's Golden Tiger story is over · Petchara is still Golden Tiger's captain)"}];}
   F.tgFinalNext=absWeek(G)+10;/* v1.91.256 (Man): no empty half-year — the rematch comes in about ten weeks */G.rep=Math.max(0,G.rep-4);
   return [{n:"nar",t:`The reckoning ends ${w} to ${3-w} to Golden Tiger. Boss Suea raises Coach Kriangkrai's hand in the middle of the ring.`},

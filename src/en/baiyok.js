@@ -173,16 +173,16 @@ const YB_MS=[
     {t:"\"Wasting time is fine. Today your time is yours\"",fx:G=>add(G,"prod_B","bond",4),then:[xB("pout","…My time."),xN("She says it twice more, as if testing her own voice, then orders two cups of coconut ice cream and eats them slower than you've ever seen.")]}]},
    xB("happy",yL(G,"Next rest day I'm booking you for the whole day. No other plans.","Next rest day I'll try it alone… if I can't manage, I'll call."))]},
  {bg:"river_dawn",steps:G=>{const won=G.flags&&G.flags.tgEnd==="won";return [xN("Before dawn, someone is already waiting at the temple yard before Baiyok — black-and-gold tracksuit, hair tied high. Petchara."),
-   {n:"npc",who:"Petcha",t:won?"Nobody orders me to come anymore… I came on my own.":"Coach doesn't know I'm here. I said I was running further than usual."},
+   {n:"npc",who:"Petchara",t:won?"Nobody orders me to come anymore… I came on my own.":"Coach doesn't know I'm here. I said I was running further than usual."},
    xB("pout","…I thought you were angry with me, for leaving and abandoning you there alone."),
-   {n:"npc",who:"Petcha",t:"Of course I'm angry. I've been angry since we were thirteen — when the coach picked you first, when everyone called you the prodigy and called me 'the other one'."},
+   {n:"npc",who:"Petchara",t:"Of course I'm angry. I've been angry since we were thirteen — when the coach picked you first, when everyone called you the prodigy and called me 'the other one'."},
    xB("sad","…When you were sick at fifteen and they made you train anyway, I saw it and said nothing. I'm sorry, Petchara. I've wanted to say that for five years."),
    xN("Petchara is quiet for a long time, then laughs softly."),
-   {n:"npc",who:"Petcha",t:"I envied you for five years… but the day you walked out of the camp, I realised you never had a single friend. At least I had trainees to run with."},
+   {n:"npc",who:"Petchara",t:"I envied you for five years… but the day you walked out of the camp, I realised you never had a single friend. At least I had trainees to run with."},
    {n:"nar",t:"They both turn to look at you.",choice:[
-    {t:"\"It's not too late to start being friends now\"",fx:G2=>add(G2,"prod_B","bond",4),then:[{n:"npc",who:"Petcha",t:"…Friends who fight each other twice a year."},xB("happy","Fight all out every time, and eat porridge together afterwards.")]},
+    {t:"\"It's not too late to start being friends now\"",fx:G2=>add(G2,"prod_B","bond",4),then:[{n:"npc",who:"Petchara",t:"…Friends who fight each other twice a year."},xB("happy","Fight all out every time, and eat porridge together afterwards.")]},
     {t:"Hand them a rope each and step back",fx:G2=>add(G2,"prod_B","bond",4),then:[xN("Golden Tiger's two prodigies skip rope side by side without a word. Their ropes slowly fall into the same rhythm, with nobody counting."),xB("happy","…Five hundred. You still skip a little faster than me.")]}]},
-   {n:"npc",who:"Petcha",t:won?"Come see the trainees at the camp some Sunday. There are rest days there now — I wrote the sign myself.":"If that place can change one day, I want you to come and see… but I have to get to training now. Coach is timing me."},
+   {n:"npc",who:"Petchara",t:won?"Come see the trainees at the camp some Sunday. There are rest days there now — I wrote the sign myself.":"If that place can change one day, I want you to come and see… but I have to get to training now. Coach is timing me."},
    xB("happy","Item nine in my notebook, 'Apologise to Petchara'… crossed out.")];}},
  {bg:"food",steps:G=>[xN("A Buddhist holy day; the porridge shop is closed. Baiyok's grandmother opens an old wooden chest from under her bed in front of you both."),
    xN("Inside: a faded red prajiad, a black-and-white photo of a short-haired girl in boxing shorts, and a poster from the San Kamphaeng temple fair, 1975."),
@@ -283,7 +283,7 @@ Object.assign(CARDS,{
  xl_by_r3:{c:"prod_B",xl:1,r:"R",t:"Ai Chan's Prajiad",hint:"Hear the story of Baiyok's grandmother's boxing",bg:"food",need:G=>!!G.seen.yb_ms_4,steps:[
   xN("A faded red prajiad tied around her upper arm, in the tight old knot Grandma tied."),xB("happy","Fifty years ago it was on Grandma's arm, in fights where nobody knew she was a woman."),xB("pout","…Now everyone knows. I fight under my own name. So does Grandma.")]},
  xl_by_sr2:{c:"prod_B",xl:1,r:"SR",t:"Two Prodigies",hint:"Baiyok and Petchara make peace",bg:"river_dawn",need:G=>!!G.seen.yb_ms_3,steps:[
-  xN("The temple yard at dawn. Two skipping ropes swing to one rhythm, white and black kit an arm's length apart."),{n:"npc",who:"Petcha",t:"Five years standing side by side in photos, and today we finally skipped rope together."},xB("happy","…Next year we'll fight each other, and eat rice porridge together afterwards.")]},
+  xN("The temple yard at dawn. Two skipping ropes swing to one rhythm, white and black kit an arm's length apart."),{n:"npc",who:"Petchara",t:"Five years standing side by side in photos, and today we finally skipped rope together."},xB("happy","…Next year we'll fight each other, and eat rice porridge together afterwards.")]},
  xl_by_ssr2:{c:"prod_B",xl:1,r:"SSR",t:"The One Who Counts",hint:"Baiyok's last chapter — Sunday Temple Yard",bg:"river_dawn",need:G=>!!G.seen.yb_ms_6,steps:[
   xN("A small wooden sign hangs from the tamarind branch, the handwriting as neat as print: 'Sunday Temple Yard — No Whistles'"),xN("Under the sign, Baiyok squats with her little notebook, counting skips for four children one at a time."),
   xB("happy","Grandma counted for me. You counted for me… today I can count for someone else."),xB("flustered","Don't take a picture while I'm smiling… you already did? Then send it to Grandma too.")]}});

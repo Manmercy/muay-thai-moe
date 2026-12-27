@@ -1702,10 +1702,10 @@ function fixProdigies(G){const P=G.prodigy||{};
   if(G.flags&&!G.flags.prodN){const PP={fah:"prod_B",mali:"prod_B",ploy:"prod_A",kati:"prod_A"},N={};let last=0;
     for(const c of G.cal||[])if(PP[c.a]&&PP[c.a]===c.b){N[c.a]=(N[c.a]||0)+1;last=Math.max(last,c.absWeek||0);}
     if(Object.keys(N).length){G.flags.prodN=N;G.flags.prodLast=last;}}
-  if(P.A&&G.F[P.A]){const f=G.F[P.A];f.sprite="petchara";f.full="Petcha Golden Tiger";}
+  if(P.A&&G.F[P.A]){const f=G.F[P.A];f.sprite="petchara";f.full="Petchara Golden Tiger";}
   if(P.B&&G.F[P.B]){const f=G.F[P.B],fr=byFree(G);f.sprite=fr?"baiyok_white":"baiyok";f.full=fr?"Baiyok":"Baiyok Golden Tiger";f.indie=fr;}}
 function makeProdigy(G,div,from){G.prodigy=G.prodigy||{};if(G.prodigy[div])return G.F[G.prodigy[div]];const id="prod_"+div,src=G.F[from];
-  const names={A:["Petcha Golden Tiger","Petcha"],B:["Baiyok Golden Tiger","Baiyok"]};
+  const names={A:["Petchara Golden Tiger","Petchara"],B:["Baiyok Golden Tiger","Baiyok"]};
   const f=baseFighter(id,{name:names[div][1],full:names[div][0],div,camp:"rival",color:"#3b3f8f",potential:Math.min(20,(src?src.potential:17)+2),a:{}});
   for(const k in src.a)f.a[k]=Math.min(20,src.a[k]+.8);f.lvl=Math.max(1,(src.lvl||5));f.xp=0;f.canon=false;f.prodigy=true;f.met=true;f.sprite=PROD_SPRITE[div];f.skills={...(src.skills||{})};
   G.F[id]=f;syncFighterAges(G);G.prodigy[div]=id;G.rank=G.rank||{A:{},B:{}};G.rank[div][id]={pts:0,w:0,l:0,d:0};if((G.season||1)>=2)rivalCatchUp(G,id);return f;}
@@ -5251,7 +5251,7 @@ DILEMMAS.push(
 // ---------- closeness milestones as weekly events (not only on dates) — heartfelt beats ----------
 const BOND_BEATS={
  kati:{20:[{n:"nar",t:"Five a.m. You arrive at camp early and find Kati dusting Grandpa Chai's photo on the shelf"},{n:"kati",f:"happy",l:"train",t:"I'm used to getting up at five. When I was little, Mom had to leave for work early, so I got up with her every day… and I still can't stop."},{n:"kati",f:"flustered",l:"train",t:"…But lately I'm not the only one awake. That's really nice"}],
-   55:[{n:"nar",t:"Rain is too heavy to train. Kati sits under the eaves wrapping your hands"},{n:"kati",f:"sad",l:"casual",t:"Last year the camp was so quiet. I thought there'd never be laughter here again."},{n:"kati",f:"happy",l:"casual",t:"Thank you for not letting the camp go quiet… and not letting me go quiet either"},
+   55:[{n:"nar",t:"Rain is too heavy to train. Kati sits under the eaves wrapping your hands"},{n:"kati",f:"sad",l:"casual",t:"Back when I trained here all alone, the camp was so quiet. I thought there'd never be laughter here again."},{n:"kati",f:"happy",l:"casual",t:"Thank you for not letting the camp go quiet… and not letting me go quiet either"},
      {choice:[{t:"I don't want you to go quiet either",fx:G=>add(G,"kati","bond",3),then:[{n:"kati",f:"flustered",l:"casual",t:"…Then I'll talk more every day. No complaining!"}]},{t:"This camp has laughter because of you",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",l:"casual",t:"…Say that and I'll cry"}]}]}]},
  mali:{20:[{n:"nar",t:"Mali video-calls her mother in Chaiya, then suddenly turns the camera to you"},{n:"mali",f:"happy",l:"casual",t:"Mom~ this is the manager I told you about! The one who buys Mali khanom khrok!"},{n:"nar",t:"Mali's mother puts her hands together through the screen: 'Please take care of my daughter. She smiles a lot, but she gets lonely'"},{n:"mali",f:"flustered",l:"casual",t:"Mom!! You didn't have to say that!"}],
    55:[{n:"nar",t:"Late at night you find Mali hugging her knees beside the ring"},{n:"mali",f:"sad",l:"casual",t:"Dad used to say girls who box have no future… and he never got to see Mali win, not even once."},{n:"mali",f:"sad",l:"casual",t:"So Mali smiles all the time, because if she stops, she's scared he was right"},
@@ -5515,16 +5515,26 @@ const BDAY_CAMP={
  mali:{bg:"camp",y1:[{n:"nar",t:"Saturday evening, Mali's mom video-calls. A dozen relatives crowd the camera, singing happy birthday in a dozen different keys."},{n:"mali",f:"flustered",l:"casual",t:"I didn't tell anyone here it's my birthday… I didn't want to trouble anyone."},{n:"kati",f:"happy",l:"casual",t:"Too late! I bought a banana cake this afternoon!"}],
    y2:[{n:"nar",t:"Mali's birthday again. This year her mom sent two whole boxes of khao tom mat for the camp."},{n:"mali",f:"happy",l:"casual",t:G=>`${CALL(G,"mali")}, this year I told everyone myself that it's my birthday! …Because this is home now.`}]},
  rin:{bg:"camp",y1:[{n:"nar",t:"Rin sits alone filling in stat sheets, like any other day."},{n:"kati",f:"surprised",l:"casual",t:"(whispering) Today's Rin's birthday. I saw it on her application, but she hasn't said a word."},{n:"rin",f:"flustered",l:"casual",t:"…A birthday is just one day in three hundred sixty-five. Not statistically significant."}],
-   y2:[{n:"nar",t:"Rin's birthday again. This year she put the cake on the table herself, with a sign: ‘Do not pretend you didn't know.’"},{n:"rin",f:"flustered",l:"casual",t:"…Last year you all changed my data. Birthdays have become statistically significant."}]}};
+   y2:[{n:"nar",t:"Rin's birthday again. This year she put the cake on the table herself, with a sign: ‘Do not pretend you didn't know.’"},{n:"rin",f:"flustered",l:"casual",t:"…Last year you all changed my data. Birthdays have become statistically significant."}]},
+ /* v1.91.563: once they live with us their birthdays had vanished — only the message to a rival existed */
+ ploy:{bg:"kitchen",y1:[{n:"nar",t:"January 1st. Everyone at camp is still clearing the plates from New Year's Eve. On the table sits a small cake that doesn't say Happy New Year."},{n:"ploy",f:"surprised",l:"casual",t:"…This cake says ‘Ploy’? Everyone's always busy with New Year today. Hardly anyone remembers."},{n:"kati",f:"happy",l:"casual",t:"I wrote it down the day you moved in! New Year belongs to everybody, but this cake is only yours."}],
+   y2:[{n:"nar",t:"New Year's Day again. Two cakes on the table: the big one says New Year, the little one says Ploy. …Ploy has been sitting there since before anyone woke up."},{n:"ploy",f:"flustered",l:"casual",t:"…I'm not here waiting for cake. I always get up early."}]},
+ fah:{bg:"camp_night",y1:[{n:"nar",t:"The night of October 31st. Fah, dressed as a silver-haired witch, hands out candy to the Saturday-class kids in front of the camp. A note on her hat reads ‘My birthday today. Do not forget.’"},{n:"fah",f:"happy",l:"casual",t:"When I was little everyone went to Halloween parties, and nobody ever came to my birthday. So this year I put up a sign first!"},{n:"nar",t:"Fah's grandma walks through the camp gate with a tray of grilled sausages, one candle stuck in the middle. The whole camp follows in a line with flashlights."},{n:"fah",f:"flustered",l:"casual",t:"Grandma!? …Who went and picked her up? …Don't look at me! It's just sausage smoke in my eyes!"}],
+   y2:[{n:"nar",t:"Halloween again. The whole camp is in costume, and Kru Daeng has been stuck in cat ears since the afternoon. But Fah walks out in a plain T-shirt."},{n:"fah",f:"flustered",l:"casual",t:"…I don't have to dress up and go to someone else's party this year. The party's at my own house."}]}};
 const BDAY_GIFT_LINE={kati:["I still use last year's gift every day!","Last year's party was so much fun! This year I'm blowing out the candles for longer!","I remember every word of your wishes from last year."],
  mali:["Last year's gift sits next to my jasmine every day.","Last year everyone sang so loud the neighbor's dog howled. I still laugh about it.","Your wishes last year were really short, but I wrote them down in my notebook."],
- rin:["Last year's gift, I use it every day. 100% utilization rate.","Last year's party exceeded the acceptable noise level… but I liked it.","Your wishes from last year, I saved in a file called ‘Important’."]};
+ rin:["Last year's gift, I use it every day. 100% utilization rate.","Last year's party exceeded the acceptable noise level… but I liked it.","Your wishes from last year, I saved in a file called ‘Important’."],
+ ploy:["Last year's present is still in my glove bag. I've never taken it out.","Last year it was so loud I thought the fireworks had started again. …You can be louder this year.","I wrote down what you wished me last year. It's my bookmark now. …I'm not saying which book."],
+ fah:["Last year's present is still in my special box. …The box is getting lonely, by the way. Just saying.","Last year we sang so loud the auntie next door came over to ask for candy. This year has to be even louder!","Your birthday wish from last year? I didn't memorise it on purpose! It just got stuck in my head!"]};
+const BDAY_RE={ploy:["…You chose this yourself? I can tell. It's been a long time since anyone picked something out for me like this.","…Thank you. This year somebody said 'happy birthday' before 'happy new year'."],
+ fah:["You picked it yourself, for real!? …I'm not THAT happy, okay! I'm just putting it next to my pillow, that's all!","…Can you say that again? I didn't catch it. I really didn't catch it, okay!"]};
 const bdayChoice=id=>({choice:[
-  {t:"A gift chosen with care (฿800)",fx:G=>{G.cash-=800;add(G,id,"bond",8);add(G,id,"trust",2);(G.bday=G.bday||{})[id]={y:yr(G),c:0};},then:[{n:id,f:"flustered",l:"casual",t:"…You picked this yourself? It's exactly what I wanted."}]},
+  {t:"A gift chosen with care (฿800)",fx:G=>{G.cash-=800;add(G,id,"bond",8);add(G,id,"trust",2);(G.bday=G.bday||{})[id]={y:yr(G),c:0};},then:[{n:id,f:"flustered",l:"casual",t:BDAY_RE[id]?BDAY_RE[id][0]:"…You picked this yourself? It's exactly what I wanted."}]},
   {t:"Throw a party for the whole camp (฿2,000 · everyone: morale +6)",fx:G=>{G.cash-=2000;add(G,id,"bond",5);R_ALL(G,f=>{f.morale=Math.min(100,f.morale+6);});(G.bday=G.bday||{})[id]={y:yr(G),c:1};},then:[{n:"nar",t:"That night Sirichai Camp keeps its lights on late, and the birthday song carries all the way to the market."}]},
-  {t:"Heartfelt wishes",fx:G=>{add(G,id,"bond",3);(G.bday=G.bday||{})[id]={y:yr(G),c:2};},then:[{n:id,f:"happy",l:"casual",t:"Thank you… This is really enough."}]}]});
+  {t:"Heartfelt wishes",fx:G=>{add(G,id,"bond",3);(G.bday=G.bday||{})[id]={y:yr(G),c:2};},then:[{n:id,f:"happy",l:"casual",t:BDAY_RE[id]?BDAY_RE[id][1]:"Thank you… This is really enough."}]}]});
 for(const id of Object.keys(BDAY_CAMP)){const B=BDAY_CAMP[id];
-  EVENTS.push({id:"bday_"+id,annual:true,pri:1,look:"casual",bg:B.bg,when:G=>{const w=bdayWeek(id);return w>0&&G.week>=w&&G.week<=w+1&&inCamp(G,id);},steps:[
+  const rv=id==="ploy"||id==="fah";/* they also have the message to a rival (bday_ploy / bday_fah), so the scene in camp needs its own name */
+  EVENTS.push({id:"bday_"+id+(rv?"_in":""),annual:true,pri:1,look:"casual",bg:B.bg,when:G=>{const w=bdayWeek(id);return w>0&&G.week>=w&&G.week<=w+1&&inCamp(G,id)&&!isAway(G,id)&&!(rv&&(G.seenY||{})["bday_"+id]===yr(G));},steps:[
     {inject:G=>{const last=G.bday&&G.bday[id];const lines=last&&last.y<yr(G)?B.y2.concat([{n:id,f:"happy",l:"casual",t:BDAY_GIFT_LINE[id][last.c]}]):B.y1;return lines.concat([bdayChoice(id)]);}}]});}
 // rivals: a short message on their birthday
 const BDAY_RIVAL={ploy:{t:"January 1st. Everyone celebrates New Year, and nobody remembers it's also Ploy's birthday.",reply:["…How did you know? Nobody ever remembers, everyone's busy with New Year. …Thanks.","Cake? Sent to Golden Tiger? …The juniors will steal it all. But, thank you."]},
@@ -5722,9 +5732,9 @@ EVENTS.push(
   {n:"fah",f:"sad",l:"casual",t:"Fah still wants to be a fighter, Kru. I still want to kick so the whole stadium goes 'oh'… I just want to come back to camp and have someone ask if I've eaten."},
   {n:"nar",t:"The heavy bag behind the camp falls silent. Fah glances at it for a moment, then takes a breath and looks the manager straight in the eye."},
   {n:"fah",f:"flustered",l:"casual",t:"If there's room here, can Fah start over? I can train hard, wake up early, wash dishes… I only ask one thing: don't make Fah pretend it doesn't hurt all the time."},
-  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"Fah!? You brought your bag… are you coming to live with us?"},{n:"fah",f:"happy",l:"casual",t:"And then you got up and punched me back till my eye went purple! Call it even!"}]:[]},
+  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"Fah!? You brought your bag… are you coming to live with us?"},...((G.cal||[]).some(c=>(c.a==="mali"&&c.b==="fah")||(c.a==="fah"&&c.b==="mali"))?[{n:"mali",f:"pout",l:"casual",t:"But you once kicked Mali right down in the middle of the ring. Mali still remembers it, you know."},{n:"fah",f:"happy",l:"casual",t:"And then you got up and punched me back till my eye went purple! Call it even!"}]:[{n:"fah",f:"happy",l:"casual",t:"That's right! No more waiting for fight day. You get to spar with Fah every single day!"}])]:[]},
   {choice:[
-   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"Welcome aboard (Golden Tiger has cancelled her contract · wage ฿1,800/week)":"Welcome aboard (contract buyout ฿60,000 · wage ฿1,800/week)",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
+   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"Welcome aboard (Golden Tiger has cancelled her contract · wage ฿1,800/week)":"Welcome aboard (contract buyout ฿60,000 · wage ฿1,800/week)",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");if(typeof cupMend==="function")cupMend(G);add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
     then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"Really!? …No take-backs! I get to be the old Fah here. Smile in the ring, dance when I win!"},{n:"fah",f:"flustered",l:"casual",t:"And Fah wants one wall of the room. Fah's putting up her tiger designs, more than fifty now… One day Fah's opening her own Thai tattoo shop."},{n:"nar",t:"(Fah has joined Sirichai Camp)"}]
       :[{n:"nar",t:"Fah's buyout is a steep ฿60,000. Golden Tiger won't let its star go cheap. The camp can't afford it yet. Fah says she'll wait and ask again."},{n:"fah",f:"pout",l:"casual",t:"It's okay. I can wait. Just not too long!"}]}]},
    {t:"Give me time to get the camp ready first.",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"Fine! I'm not in a hurry anyway! …I'll ask again in a month."}]}]}]},
@@ -5758,13 +5768,13 @@ EVENTS.push(
   {n:"nar",t:"(Ploy only respects those who can actually beat her · you need at least one official win over Ploy)"}]},
  {id:"ploy_injury",look:"casual",bg:"night",when:G=>ployOpen(G)&&G.week>=6&&G.week<=40&&(typeof cupLetJoin!=="function"||cupLetJoin(G)),steps:[
   {n:"nar",t:"Word spreads through the market: Ploy tore a knee ligament in sparring after Coach Kraingkrai made her keep going while hurt. The doctor ordered a long rest."},
-  {n:"nar",t:"Golden Tiger announces their new fighter, 'Petcha', will take her place the very next day."},
+  {n:"nar",t:"Golden Tiger announces their new fighter, 'Petchara', will take her place the very next day."},
   {n:"nar",t:"District hospital. A long, quiet corridor. Ploy sits alone in a wheelchair outside the physiotherapy room."},
   {n:"ploy",f:"sad",l:"casual",t:"…Why are you here? To see your rival wrecked?"},
   {choice:[{t:"(Hand her the hot tea she likes, without a word)",fx:G=>{add(G,"ploy","bond",4);add(G,"ploy","trust",4);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…You remember what tea I drink?"}]},
    {t:"I came because you're the rival I respect most.",fx:G=>{add(G,"ploy","trust",6);},then:[{n:"ploy",f:"sad",l:"casual",t:"Respect… Nobody at my camp uses that word for the injured."}]}]},
-  {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);}},
-  {n:"nar",t:"(Ploy is out injured · Petcha, Golden Tiger disciple, becomes Division A's top rival in her place)"}]},
+  {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);if(typeof cupMend==="function")cupMend(G);}},
+  {n:"nar",t:"(Ploy is out injured · Petchara, Golden Tiger disciple, becomes Division A's top rival in her place)"}]},
  {id:"ploy_visit2",look:"casual",bg:"river",when:G=>pv(G)===1&&ployRival(G)&&absWeek(G)>=G.flags.ployW+3,steps:[
   {n:"nar",t:"Evening by the Ping River. Ploy, in a knee brace, slowly tries kicking the air, a little at a time, then sinks down to sit."},
   {n:"ploy",f:"sad",l:"casual",t:"I've fought since I was ten. Everyone said I was born for this. …If the knee doesn't come back, I have nothing left."},
@@ -5844,7 +5854,7 @@ function prodigyFightScene(G,b){if(!prodigyMatch(G,b))return null;if(b.a==="mali
   {n:"npc",who:"Baiyok",t:first?"Coach says I have to fight like you to earn my place in the ring.":"Today I'll fight in my own style, not the coach's."},
   {n:"fah",f:"angry",l:"fight",t:first?"You don't need to be the new Fah. Be Baiyok and give it everything!":"Good! Let's see who trained harder!"}]:[
   {n:"nar",t:first?"Ploy enters the ring on her healed knee. Petchara stands in the corner that used to be hers.":"Ploy and Petchara face each other in the middle of the ring again."},
-  {n:"npc",who:"Petcha",t:first?"They told me to replace you, but never asked who I wanted to be.":"I remember everything you said after our last fight. I'm ready this time."},
+  {n:"npc",who:"Petchara",t:first?"They told me to replace you, but never asked who I wanted to be.":"I remember everything you said after our last fight. I'm ready this time."},
   {n:"ploy",f:"angry",l:"fight",t:first?"You don't have to replace anyone. Show me your own style.":"Then show me again that you're fighting for yourself."}];}
 function prodigyResultScene(G,b,win){if(!prodigyMatch(G,b))return null;const key=`prod_result_${b.a}`;if(b.a==="mali"||b.a==="kati"||G.seen[key]){const r=byResultScene(G,b,win);prodCount(G,b.a);return r;}G.seen[key]=true;prodCount(G,b.a);const fah=b.a==="fah";
  return fah?[
@@ -5854,7 +5864,7 @@ function prodigyResultScene(G,b,win){if(!prodigyMatch(G,b))return null;const key
   {n:"fah",f:"happy",l:"fight",t:"Stop looking so stern and come eat with us. Sirichai Gym is treating!"}]:[
   {n:"nar",t:"Ploy touches her healed knee, then looks at Petchara waiting in the center of the ring."},
   {n:"ploy",f:win==="A"?"happy":"sad",l:"fight",t:win==="A"?"I'm back, but you fought well. You don't have to be my shadow.":"I lost today, but my knee is no excuse. You won on your own skill."},
-  {n:"npc",who:"Petcha",t:"I thought there would be no place for me when you came back... Now I know there is room for both of us."},
+  {n:"npc",who:"Petchara",t:"I thought there would be no place for me when you came back... Now I know there is room for both of us."},
   {n:"ploy",f:"happy",l:"fight",t:"Remember, we're still rivals in the next match. We can talk after we leave the ring."}];}
 
 // ===== v1.89.25: Baiyok leaves Golden Tiger and fights in white, unattached — she keeps coming back (visits, Fah's rematch letters, Mali's yearly grudge) · Petchara stays Golden Tiger and gets her own exchanges with Kati =====
@@ -5883,11 +5893,11 @@ function byFightScene(G,b){const free=byFree(G),n=prodN(G,b.a),me=b.a;G.flags=G.
       [{n:"npc",who:"Baiyok",t:"My grandma's here today, front row… Don't embarrass me."},{n:"fah",f:"happy",l:"fight",t:"I'll give your grandma the best fight she's ever seen!"}],
       [{n:"npc",who:"Baiyok",t:"I never get tired of fighting you."},{n:"fah",f:"happy",l:"fight",t:"Because you have fun! You caught it from me!"}]]);}
   if(me==="kati"){
-    if(n===0)return [{n:"nar",t:"Petcha steps into the ring in the same black-and-gold kit Ploy once wore. Boss Suea sits front row, an unlit cigar in his teeth."},
-      {n:"npc",who:"Petcha",t:"So you're Ploy's rival… I'm supposed to replace everything of hers. Her rival too."},{n:"kati",f:"angry",l:"fight",t:"I'm not a position for someone to fill! Fight under your own name!"}];
-    const L=[[{n:"npc",who:"Petcha",t:"The boss says if I lose to you again, I have to cut my hair."},{n:"kati",f:"surprised",l:"fight",t:"Eh! Then… I'll fight all-out, but after the fight I'll put in a word with your boss!"}],
-      [{n:"npc",who:"Petcha",t:"I've fought twenty bouts this year. Every one, I thought I might meet you."},{n:"kati",f:"happy",l:"fight",t:"I've been waiting too!"}]];
-    if(free)L.push([{n:"npc",who:"Petcha",t:"I saw Baiyok going to train at your camp… What's it like there?"},{n:"kati",f:"happy",l:"fight",t:"Beat me first, then I'll tell you!"}]);
+    if(n===0)return [{n:"nar",t:"Petchara steps into the ring in the same black-and-gold kit Ploy once wore. Boss Suea sits front row, an unlit cigar in his teeth."},
+      {n:"npc",who:"Petchara",t:"So you're Ploy's rival… I'm supposed to replace everything of hers. Her rival too."},{n:"kati",f:"angry",l:"fight",t:"I'm not a position for someone to fill! Fight under your own name!"}];
+    const L=[[{n:"npc",who:"Petchara",t:"The boss says if I lose to you again, I have to cut my hair."},{n:"kati",f:"surprised",l:"fight",t:"Eh! Then… I'll fight all-out, but after the fight I'll put in a word with your boss!"}],
+      [{n:"npc",who:"Petchara",t:"I've fought twenty bouts this year. Every one, I thought I might meet you."},{n:"kati",f:"happy",l:"fight",t:"I've been waiting too!"}]];
+    if(free)L.push([{n:"npc",who:"Petchara",t:"I saw Baiyok going to train at your camp… What's it like there?"},{n:"kati",f:"happy",l:"fight",t:"Beat me first, then I'll tell you!"}]);
     return L[n%L.length];}
   return null;}
 function byResultScene(G,b,win){const me=b.a,W=win==="A",n=prodN(G,me),free=byFree(G);
@@ -5901,8 +5911,8 @@ function byResultScene(G,b,win){const me=b.a,W=win==="A",n=prodN(G,me),free=byFr
   if(me==="fah"){if(!free)return null;
     return W?[{n:"fah",f:"happy",l:"fight",t:"I win! Loser buys moo ping!"},{n:"npc",who:"Baiyok",t:"Ten sticks… and then I'll train ten extra rounds."}]
       :[{n:"fah",f:"pout",l:"fight",t:"You were better today… but I'm not sad! I'm going back to train!"},{n:"npc",who:"Baiyok",t:"You taught me to have fun. Today I really did, Fah."}];}
-  if(me==="kati")return W?[{n:"npc",who:"Petcha",t:"…Golden Tiger doesn't lose twice. Remember that."},{n:"kati",f:"happy",l:"fight",t:"I'll remember. And I'll be waiting every time."}]
-    :[{n:"kati",f:"happy",l:"fight",t:"Petcha gets better every time!"},{n:"npc",who:"Petcha",t:"Because I've been chasing you the whole time."}];
+  if(me==="kati")return W?[{n:"npc",who:"Petchara",t:"…Golden Tiger doesn't lose twice. Remember that."},{n:"kati",f:"happy",l:"fight",t:"I'll remember. And I'll be waiting every time."}]
+    :[{n:"kati",f:"happy",l:"fight",t:"Petchara gets better every time!"},{n:"npc",who:"Petchara",t:"Because I've been chasing you the whole time."}];
   return null;}
 const prodCount=(G,a)=>{G.flags=G.flags||{};const P=G.flags.prodN=G.flags.prodN||{};P[a]=(P[a]||0)+1;G.flags.prodLast=absWeek(G);};
 
@@ -5912,7 +5922,7 @@ EVENTS.push(
  {id:"by_leave",pri:3,look:"casual",bg:"night",when:G=>!!(G.prodigy&&G.prodigy.B&&G.F[G.prodigy.B])&&!byFree(G)&&(G.season||1)>=2&&G.flags.fahJoinedAbs!=null
     &&(G.flags.tgAbs!=null?/* v1.91.230 (Man): inside the Golden Tiger arc she leaves only after the reckoning with Fah */!!G.flags.tgEnd&&absWeek(G)>=(G.flags.tgEndAbs||0)+3:byMet(G)>=3&&absWeek(G)>=G.flags.fahJoinedAbs+20&&absWeek(G)>=((G.flags.prodLast||0)+2)||absWeek(G)>=G.flags.fahJoinedAbs+52),steps:[ /* v1.91.228 (Man): "Baiyok left before I knew who she was" — she now needs three meetings in the ring and at least 20 weeks after her debut (a year at most) */
   {n:"nar",t:"The news is all over the market by morning: Baiyok walked out of Golden Tiger mid-training, leaving her black-and-gold kit folded on the ring."},
-  {inject:G=>G.flags.tgEnd?[{n:"nar",t:G.flags.tgEnd==="won"?"Three weeks after the reckoning, Petchara chose to stay on as Golden Tiger's captain. Baiyok chose another road.":"Golden Tiger won the reckoning, but Baiyok had already decided. Petchara chose to stay on as captain; Baiyok chose another road."},{n:"npc",who:"Petcha",t:"(outside Golden Tiger) I won't stop her. Baiyok fought Fah twice, and I saw her face at the end… she doesn't want to win the old way anymore."}]:[]},
+  {inject:G=>G.flags.tgEnd?[{n:"nar",t:G.flags.tgEnd==="won"?"Three weeks after the reckoning, Petchara chose to stay on as Golden Tiger's captain. Baiyok chose another road.":"Golden Tiger won the reckoning, but Baiyok had already decided. Petchara chose to stay on as captain; Baiyok chose another road."},{n:"npc",who:"Petchara",t:"(outside Golden Tiger) I won't stop her. Baiyok fought Fah twice, and I saw her face at the end… she doesn't want to win the old way anymore."}]:[]},
   {n:"npc",who:"Boss Suea, Golden Tiger Camp",t:"(interviewed outside the camp) A girl I raised with my own hands… She's gone, so she doesn't get to use the Golden Tiger name again. Let her go wherever she likes."},
   {n:"nar",t:"That night, in a light drizzle, someone stands under the light at Sirichai's gate: silver hair tied high, dressed all in white, carrying a single glove bag."},
   {fx:G=>{G.flags.byFree=absWeek(G);fixProdigies(G);}},
@@ -5955,7 +5965,7 @@ function byVisitSteps(G){const F=G.flags,fah=inCamp(G,"fah"),mali=inCamp(G,"mali
      {n:"npc",who:"Boss Suea",t:"Sirichai sure loves picking up my leftovers. Ploy, Fah, and now you want Baiyok too."},
      ...(fah?[{n:"fah",f:"angry",l:"casual",t:"Fah's not a leftover! Neither is Baiyok!"}]:[]),...(inCamp(G,"ploy")?[{n:"ploy",f:"sad",l:"casual",t:"You haven't changed a bit, Boss."}]:[]),
      {choice:[{t:"Baiyok belongs to no one. She decides for herself",then:[{n:"npc",who:"Baiyok",t:"I'm not going back. I fight as Baiyok, not as a tiger."},{n:"nar",t:"Boss Suea roars with laughter, tosses the envelope into the car, and drives off in a cloud of dust."},{n:"npc",who:"Boss Suea",t:"Fine! Then I'll see you in the ring. Every Golden Tiger kid will be waiting to drop you!"}]},
-       {t:"If you want her back, beat her in the ring first",then:[{n:"npc",who:"Boss Suea",t:"Ha! Petcha, you hear that? You've got work this year!"},{n:"npc",who:"Baiyok",t:"Petcha isn't my enemy… but if we meet in the ring, I won't back down."}]}]},
+       {t:"If you want her back, beat her in the ring first",then:[{n:"npc",who:"Boss Suea",t:"Ha! Petchara, you hear that? You've got work this year!"},{n:"npc",who:"Baiyok",t:"Petchara isn't my enemy… but if we meet in the ring, I won't back down."}]}]},
      {n:"npc",who:"Baiyok",t:"…Sorry for bringing trouble to your camp."},{n:"coach",t:"This camp has dealt with that man since year one. We're used to it."}],
    ()=>fah&&[{n:"nar",bg:"river",t:"Behind the camp by the river, Baiyok sits wrapping her hands with white wraps worn to threads. Fah sits beside her holding a paper bag."},
      {n:"fah",f:"flustered",l:"casual",t:"Hey! I didn't buy it for you, okay? It was just… on sale."},
@@ -5999,39 +6009,39 @@ EVENTS.push(
 const PC_GAP=[0,6,7,8],PC_DROP_GAP=11;
 function pcVisitSteps(G){const F=G.flags,kati=inCamp(G,"kati"),ploy=inCamp(G,"ploy");
   const V=[
-   ()=>[{n:"nar",bg:"market",t:"A brand-new banner hangs at Golden Tiger's gate — a huge picture of Petcha in the middle, and beneath it: 'Golden Tiger Captain.'"},
-     {n:"npc",who:"Boss Suea",t:"(Announcing in the market) Who comes and who goes doesn't matter! Golden Tiger needs only Petcha!"},
-     {n:"nar",t:"Petcha stands beside the boss and smiles for the cameras as ordered — but her wrapped hands are clenched white at the knuckles."},
-     ...(kati?[{n:"kati",f:"sad",l:"casual",t:"Petcha can't even smile… just like Ploy in her first year."}]:[]),
+   ()=>[{n:"nar",bg:"market",t:"A brand-new banner hangs at Golden Tiger's gate — a huge picture of Petchara in the middle, and beneath it: 'Golden Tiger Captain.'"},
+     {n:"npc",who:"Boss Suea",t:"(Announcing in the market) Who comes and who goes doesn't matter! Golden Tiger needs only Petchara!"},
+     {n:"nar",t:"Petchara stands beside the boss and smiles for the cameras as ordered — but her wrapped hands are clenched white at the knuckles."},
+     ...(kati?[{n:"kati",f:"sad",l:"casual",t:"Petchara can't even smile… just like Ploy in her first year."}]:[]),
      ...(ploy?[{n:"ploy",f:"sad",l:"casual",t:"…My face used to be on that banner. It's heavier than it looks."}]:[]),
-     {choice:[{t:"Send Petcha a cold drink after the event",then:[{n:"nar",t:"Petcha takes the water bottle and stares at the Sirichai logo for a long time, then hides it in her glove bag before the boss turns around."},{n:"npc",who:"Petcha",t:"…Thanks. Don't tell anyone."}]},
+     {choice:[{t:"Send Petchara a cold drink after the event",then:[{n:"nar",t:"Petchara takes the water bottle and stares at the Sirichai logo for a long time, then hides it in her glove bag before the boss turns around."},{n:"npc",who:"Petchara",t:"…Thanks. Don't tell anyone."}]},
        {t:"Leave it — that's their camp's business",then:[{n:"coach",t:"Good. Each camp minds its own… but I won't forget that girl's face."}]}]}],
    ()=>kati&&[{n:"nar",bg:"camp",t:"Before dawn, someone crouches behind the bushes on the hill behind camp with a small notebook — a black-and-gold kit half in view."},
-     {n:"kati",f:"surprised",l:"train",t:"Petcha!? Are you spying on my training?"},{n:"npc",who:"Petcha",t:"The boss told me to write down what you train."},
+     {n:"kati",f:"surprised",l:"train",t:"Petchara!? Are you spying on my training?"},{n:"npc",who:"Petchara",t:"The boss told me to write down what you train."},
      {n:"kati",f:"happy",l:"train",t:"Then come down and watch up close! You can't see the footwork from up there."},
-     {n:"nar",t:"Petcha hesitates a long time, then comes down to stand by the ring, noting every kick Kati throws — until Kati slips and falls, and she laughs despite herself."},
-     {n:"npc",who:"Petcha",t:"…You train like this every day? And when you fall, people laugh?"},
-     {choice:[{t:"Invite Petcha to kick pads together for a round",fx:G2=>{const k=G2.F.kati;k.morale=Math.min(100,(k.morale||0)+3);},then:[{n:"nar",t:"The two take turns kicking the pads Kru Daeng holds until they're drenched. Kru Daeng complains his arms will fall off, but won't put the pads down."},{n:"npc",who:"Petcha",t:"Don't tell the boss I trained with the enemy."},{n:"kati",f:"happy",l:"train",t:"I'm not your enemy! I'm your rival!"}]},
-       {t:"Tell Petcha to write down whatever she likes — we have no secrets",then:[{n:"npc",who:"Petcha",t:"A camp with no secrets… At mine I need permission just to eat."}]}]}],
-   ()=>prodN(G,"kati")>=1&&[{n:"nar",bg:"market",t:"Monday morning market: Boss Suea is yelling at Petcha in front of the coffee shop, loud enough for the whole market to turn and look."},
-     {n:"npc",who:"Boss Suea",t:"Lost to the little camp again! Ploy's gone, Baiyok's gone — are you next?!"},{n:"npc",who:"Petcha",t:"I'm not going anywhere, Boss."},
-     ...(kati?[{n:"kati",f:"angry",l:"casual",t:"Boss! Petcha fought really well! I nearly lost!"}]:[]),
-     {choice:[{t:"Step in and say winning and losing are just part of the ring",then:[{n:"npc",who:"Boss Suea",t:"Don't you lecture me, Sirichai!"},{n:"nar",t:"The boss stomps off. Petcha stands still for a moment, then gives you a small bow."}]},
-       {t:"Invite Petcha to breakfast",then:[{n:"nar",t:"Petcha shakes her head, but her stomach growls exactly like Baiyok's did. Kati laughs so hard she has to crouch down."},{n:"npc",who:"Petcha",t:"…Does Golden Tiger just not let anyone eat breakfast?"}]}]}],
-   ()=>(ploy||kati)&&[{n:"nar",bg:"river",t:ploy?"By the river after the temple fair, Petcha waits for Ploy under the rain tree.":"By the river after the temple fair, Petcha waits for Kati under the rain tree."},
-     ...(ploy?[{n:"npc",who:"Petcha",t:"Ploy… now that you're out, are you happy?"},{n:"ploy",f:"sad",l:"casual",t:"Happy, but it hurts. Everyone there used to be my team."},
-         {n:"npc",who:"Petcha",t:"I can't leave. Eleven trainees at the camp still need someone to take them running every morning. If I go, no one looks after them."},{n:"ploy",f:"happy",l:"casual",t:"Then you're already a better captain than I was. I never once counted how many trainees we had."}]
-       :[{n:"npc",who:"Petcha",t:"Have you ever thought about switching camps?"},{n:"kati",f:"happy",l:"casual",t:"Never. This camp is my home."},
-         {n:"npc",who:"Petcha",t:"I'm not moving either. Eleven trainees still need someone to lead the morning run."},{n:"kati",f:"happy",l:"casual",t:"Then Phetchara is the heart of your camp, isn't she?"}]),
-     {n:"nar",t:"(Petcha stays at Golden Tiger as captain · she'll send Kati a challenge letter every year)"}]];
+     {n:"nar",t:"Petchara hesitates a long time, then comes down to stand by the ring, noting every kick Kati throws — until Kati slips and falls, and she laughs despite herself."},
+     {n:"npc",who:"Petchara",t:"…You train like this every day? And when you fall, people laugh?"},
+     {choice:[{t:"Invite Petchara to kick pads together for a round",fx:G2=>{const k=G2.F.kati;k.morale=Math.min(100,(k.morale||0)+3);},then:[{n:"nar",t:"The two take turns kicking the pads Kru Daeng holds until they're drenched. Kru Daeng complains his arms will fall off, but won't put the pads down."},{n:"npc",who:"Petchara",t:"Don't tell the boss I trained with the enemy."},{n:"kati",f:"happy",l:"train",t:"I'm not your enemy! I'm your rival!"}]},
+       {t:"Tell Petchara to write down whatever she likes — we have no secrets",then:[{n:"npc",who:"Petchara",t:"A camp with no secrets… At mine I need permission just to eat."}]}]}],
+   ()=>prodN(G,"kati")>=1&&[{n:"nar",bg:"market",t:"Monday morning market: Boss Suea is yelling at Petchara in front of the coffee shop, loud enough for the whole market to turn and look."},
+     {n:"npc",who:"Boss Suea",t:"Lost to the little camp again! Ploy's gone, Baiyok's gone — are you next?!"},{n:"npc",who:"Petchara",t:"I'm not going anywhere, Boss."},
+     ...(kati?[{n:"kati",f:"angry",l:"casual",t:"Boss! Petchara fought really well! I nearly lost!"}]:[]),
+     {choice:[{t:"Step in and say winning and losing are just part of the ring",then:[{n:"npc",who:"Boss Suea",t:"Don't you lecture me, Sirichai!"},{n:"nar",t:"The boss stomps off. Petchara stands still for a moment, then gives you a small bow."}]},
+       {t:"Invite Petchara to breakfast",then:[{n:"nar",t:"Petchara shakes her head, but her stomach growls exactly like Baiyok's did. Kati laughs so hard she has to crouch down."},{n:"npc",who:"Petchara",t:"…Does Golden Tiger just not let anyone eat breakfast?"}]}]}],
+   ()=>(ploy||kati)&&[{n:"nar",bg:"river",t:ploy?"By the river after the temple fair, Petchara waits for Ploy under the rain tree.":"By the river after the temple fair, Petchara waits for Kati under the rain tree."},
+     ...(ploy?[{n:"npc",who:"Petchara",t:"Ploy… now that you're out, are you happy?"},{n:"ploy",f:"sad",l:"casual",t:"Happy, but it hurts. Everyone there used to be my team."},
+         {n:"npc",who:"Petchara",t:"I can't leave. Eleven trainees at the camp still need someone to take them running every morning. If I go, no one looks after them."},{n:"ploy",f:"happy",l:"casual",t:"Then you're already a better captain than I was. I never once counted how many trainees we had."}]
+       :[{n:"npc",who:"Petchara",t:"Have you ever thought about switching camps?"},{n:"kati",f:"happy",l:"casual",t:"Never. This camp is my home."},
+         {n:"npc",who:"Petchara",t:"I'm not moving either. Eleven trainees still need someone to lead the morning run."},{n:"kati",f:"happy",l:"casual",t:"Then Phetchara is the heart of your camp, isn't she?"}]),
+     {n:"nar",t:"(Petchara stays at Golden Tiger as captain · she'll send Kati a challenge letter every year)"}]];
   const D=[
-   ()=>kati&&[{n:"nar",bg:"camp",t:"A note is tucked into the camp gate: 'Next time I've got an answer for your spinning kick — Petcha.' In the corner, a child's handwriting adds: 'Petcha trained all night.'"},{n:"kati",f:"happy",l:"casual",t:"Their trainees are snitching again!"}],
-   ()=>[{n:"nar",bg:"fair",t:"Saturday night at the temple fair: Petcha brings a dozen Golden Tiger trainees and queues to buy each of them a snack. When she spots Sirichai people she puts on a scowl — still holding cotton candy."}],
-   ()=>byFree(G)&&[{n:"nar",bg:"market",t:"Word in the market says Petcha and Baiyok secretly meet to train at the riverside temple yard — even though one of them has left the camp."},{n:"coach",t:"The boss probably doesn't know yet. Don't tell him."}]];
+   ()=>kati&&[{n:"nar",bg:"camp",t:"A note is tucked into the camp gate: 'Next time I've got an answer for your spinning kick — Petchara.' In the corner, a child's handwriting adds: 'Petchara trained all night.'"},{n:"kati",f:"happy",l:"casual",t:"Their trainees are snitching again!"}],
+   ()=>[{n:"nar",bg:"fair",t:"Saturday night at the temple fair: Petchara brings a dozen Golden Tiger trainees and queues to buy each of them a snack. When she spots Sirichai people she puts on a scowl — still holding cotton candy."}],
+   ()=>byFree(G)&&[{n:"nar",bg:"market",t:"Word in the market says Petchara and Baiyok secretly meet to train at the riverside temple yard — even though one of them has left the camp."},{n:"coach",t:"The boss probably doesn't know yet. Don't tell him."}]];
   let k=F.pcV||0;
   if(k<V.length){while(k<V.length){const s=V[k]();k++;if(s){F.pcV=k;F.pcNext=absWeek(G)+(PC_GAP[k]||PC_DROP_GAP);return s;}}}
   const d=F.pcD||0;for(let i=0;i<D.length;i++){const s=D[(d+i)%D.length]();if(s){F.pcV=Math.max(k,V.length);F.pcD=d+i+1;F.pcNext=absWeek(G)+PC_DROP_GAP;return s;}}
-  F.pcNext=absWeek(G)+PC_DROP_GAP;return [{n:"nar",t:"A whistle rings out from Golden Tiger at five a.m. — Petcha is leading the trainees on a run past Sirichai's gate again."}];}
+  F.pcNext=absWeek(G)+PC_DROP_GAP;return [{n:"nar",t:"A whistle rings out from Golden Tiger at five a.m. — Petchara is leading the trainees on a run past Sirichai's gate again."}];}
 EVENTS.push(
  {id:"pc_visit",pri:2,look:"casual",bg:"market",when:G=>{const id=G.prodigy&&G.prodigy.A,f=id&&G.F[id];if(!f||f.camp!=="rival"||(G.season||1)<2)return false;G.flags=G.flags||{};
     if(G.flags.pcNext==null)G.flags.pcNext=absWeek(G)+(G.flags.ployW!=null&&absWeek(G)-G.flags.ployW>6?0:6);return absWeek(G)>=G.flags.pcNext&&!(f.injury>0);},
@@ -6692,14 +6702,14 @@ function hospScene(G,id){const f=G.F[id],H=HOSP_VISIT[id];G.freeUsed=true;f.hang
    Fah's comes after the Naka underground final. A camp that never takes her on the road sees it at the camp (kcLate: year 2 without the chapter, else year 3). Characters' third layer: claude/character-bible.md. */
 const kcCup=(G,r)=>!!(G.region&&G.region.cups&&G.region.cups.includes(r));
 /* v1.91.437 (Man, 11 Dec): Kati is an orphan again — a shy child whose parents brought her to Grandpa Chai's camp, then died in a road accident when she was 8; Grandpa and Grandma took her in.
-   Her growth scene (name kept: KATI_MOM, trip id kati_mom): o.place = her first night away from camp on a regional trip; else she takes you to her parents' ashes at the village temple */
+   Her growth scene (name kept: KATI_MOM, trip id kati_mom): o.place = a sleepless night away from camp on a regional trip (any trip — v1.91.563: she has travelled before, so never "the first night"); else she takes you to her parents' ashes at the village temple */
 function KATI_MOM(G,o){o=o||{};G.seen=G.seen||{};G.seen.kati_grown=1;const K=(f,t)=>({n:"kati",f,l:"casual",t});
  return [
   o.place?{n:"nar",t:`1 a.m. at the hotel in ${o.place}, Kati's light is still on. You knock. She's sitting on the bed, hugging her first pair of gloves.`}
          :{n:"nar",bg:"temple",t:"Sunday afternoon, Kati asks you to come with her to the temple at the end of the village. Carrying two garlands, she leads you to the wall of ashes behind the ordination hall."},
-  o.place?K("sad",!o.fought?"I can't sleep… I didn't even fight today, but this is the first night I've slept away from the camp since I was eight."
-                 :o.won?"I can't sleep… I won today and everything, but this is the first night I've slept away from the camp since I was eight."
-                 :"I can't sleep… Not because I lost. This is the first night I've slept away from the camp since I was eight.")
+  o.place?K("sad",!o.fought?"I can't sleep… I didn't even fight today, but I've been like this every night I sleep away from the camp, ever since I was eight."
+                 :o.won?"I can't sleep… I won today and everything, but I've been like this every night I sleep away from the camp, ever since I was eight."
+                 :"I can't sleep… Not because I lost. I've been like this every night I sleep away from the camp, ever since I was eight.")
          :K("sad","I've never brought anyone here… These are my mom and dad."),
   K("sad","When I was little I didn't talk to anyone. So Mom and Dad brought me to learn Muay Thai with Grandpa Chai. I loved it so much I cried to come every day."),
   K("sad","Then that year Mom and Dad drove upcountry to deliver goods. They said they'd be back after one night… and they never came back."),
@@ -6787,7 +6797,7 @@ function PLOY_GROWN(G,o){o=o||{};G.seen=G.seen||{};G.seen.ploy_grown=1;const PM=
    {t:"Sing another one.",fx:G=>{add(G,"ploy","bond",5);add(G,"ploy","morale",6);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…One song. If you sing it with me."}]},
    {t:"Thank you for letting us help carry it.",fx:G=>{add(G,"ploy","bond",3);add(G,"ploy","trust",5);},then:[{n:"ploy",f:"happy",l:"casual",t:"Thank you for not going to train when I sent you all away that day."}]}]}];}
 EVENTS.push(
- {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>(G.season||1)===1&&G.week>=22&&inCamp(G,"kati"),steps:[
+ {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>absWeek(G)>=22&&inCamp(G,"kati"),steps:[
   {n:"nar",t:"Sunday evening. Kati is kicking the heavy bag alone. The phone on the bench won't stop buzzing."},
   {inject:G=>nunIntro(G)},
   {n:"kati",f:"surprised",l:"train",t:"Oh no! Nun opened her new coffee cart today. I promised I'd be her first customer at seven this morning."},
@@ -6804,7 +6814,7 @@ EVENTS.push(
     {n:"kati",f:"sad",l:"casual",t:"Nun said it's fine… but this morning she didn't call me 'Thi'."}]}]}]},
  {id:"kati_grown",look:"casual",bg:"market",when:G=>inCamp(G,"kati")&&!!G.seen.kati_nun_cart&&kcLate(G,30),steps:[{inject:G=>KATI_MOM(G,{})}]},
 
- {id:"mali_split",look:"casual",bg:"food",when:G=>(G.season||1)===1&&G.week>=28&&inCamp(G,"mali")&&inCamp(G,"rin"),steps:[
+ {id:"mali_split",look:"casual",bg:"food",when:G=>absWeek(G)>=28/* v1.91.563: not only in year 1 — these three open the "grown" scenes later, and nobody had ever seen them */&&inCamp(G,"mali")&&inCamp(G,"rin"),steps:[
   {n:"nar",t:"Pork barbecue after training. The table is full of empty plates and the bill is almost as long as an arm."},
   {n:"mali",f:"happy",l:"casual",t:"Split evenly~ Three hundred forty-two each. Mali's already worked it out."},
   {n:"rin",f:"pout",l:"casual",t:"That's not fair. I had vegetables and three pieces of pork. Mali ate two plates of shrimp. I have records."},
@@ -6863,7 +6873,7 @@ EVENTS.push(
   {choice:[
    {t:"You were never weak. They were the rotten ones. And getting back up to fight proves you're strong — squared.",fx:G=>{add(G,"rin","bond",4);add(G,"rin","trust",4);(G.flags=G.flags||{}).rinStrong=1;},then:[{n:"rin",f:"surprised",l:"casual",t:"…Squared."},{n:"rin",f:"flustered",l:"casual",t:"I never thought to write that equation. I always assumed the wrong variable was me."},{n:"nar",t:"Rin opens the black notebook, writes one line on the first page, and hands it to you: strong², no proof required."},{n:"rin",f:"happy",l:"casual",t:"If I see her again tomorrow, I'll say hello first… Just hello. No calculating."}]},
    {t:"Forget about them. That was a long time ago.",fx:G=>{add(G,"rin","bond",1);add(G,"rin","morale",-2);(G.flags=G.flags||{}).rinScarCold=1;},then:[{n:"rin",f:"sad",l:"casual",t:"…Yes. I forgot about it long ago."},{n:"nar",t:"But the light in the analysis room stays on until three in the morning."}]}]}]},
- {id:"rin_kidgame",look:"casual",bg:"camp",when:G=>(G.season||1)===1&&G.week>=34&&inCamp(G,"rin"),steps:[
+ {id:"rin_kidgame",look:"casual",bg:"camp",when:G=>absWeek(G)>=34&&inCamp(G,"rin"),steps:[
   {n:"nar",t:"After Saturday class, Rin sits playing checkers with the smallest girl in the class."},
   {n:"rin",f:"happy",l:"casual",t:"That's game five. I'm up five to nothing. She plays on luck, just like Mali."},
   {n:"nar",t:"The little girl's lip trembles and her eyes fill with tears. Rin keeps setting up the sixth game in deadly earnest."},
@@ -7266,7 +7276,7 @@ function radarSVG(f,size=220,prev){
   const poly=vals.map((v,i)=>pt(i,v).join(",")).join(" ");
   const pot=RADAR_AX.map((_,i)=>pt(i,clamp(f.potential/cap,0,1)).join(",")).join(" ");
   const labels=RADAR_AX.map(([n,fn],i)=>{const [x,y]=pt(i,1.24);const v=(vals[i]*cap).toFixed(1);const dl=prev?fn(f.a)-fn(prev):0;
-    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" class="rl">${n}</text><text x="${x}" y="${y+13}" text-anchor="middle" class="rv">${v}${dl>=.05?`<tspan class="rup"> +${dl.toFixed(1)}</tspan>`:""}</text>`;}).join("");
+    return `<text x="${x}" y="${y-5}" text-anchor="middle" dominant-baseline="middle" class="rl">${n}</text><text x="${x}" y="${y+15}" text-anchor="middle" class="rv">${v}${dl>=.05?`<tspan class="rup"> +${dl.toFixed(1)}</tspan>`:""}</text>`;}).join("");
   const id="rg"+Math.random().toString(36).slice(2,7);
   return `<svg class="radar" viewBox="0 0 ${size} ${size+10}" role="img" aria-label="Stat hexagon chart of ${f.name}">
    <defs><radialGradient id="${id}"><stop offset="0%" stop-color="${col}" stop-opacity=".25"/><stop offset="100%" stop-color="${col}" stop-opacity=".75"/></radialGradient></defs>
@@ -8320,7 +8330,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
       x.translate(W/2,y);x.scale(pop,pop);const bt=S.banner.tier||1;if(bt===3&&Math.random()<.25)x.translate((Math.random()-.5)*6,(Math.random()-.5)*4);
       x.fillStyle=bt===3?"rgba(10,0,4,.9)":S.banner.side==="A"?"rgba(150,20,40,.75)":"rgba(40,20,120,.75)";x.fillRect(-W*.38,-H*.1,W*.76,H*.2);x.fillStyle=bt===3?"#ff1838":bt===2?"#ffe680":"#ffd34a";const bw=bt>1?5:3;x.fillRect(-W*.38,-H*.1,W*.76,bw);x.fillRect(-W*.38,H*.1-bw,W*.76,bw);
       if(bt===3){x.fillStyle="rgba(255,20,50,.35)";x.fillRect(-W*.38,-H*.1,W*.76*Math.min(1,k*6),H*.2);}
-      x.font=`700 ${Math.round(H*.05)}px "Chakra Petch",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillStyle=bt===3?"#ff6070":"#ffe9a0";x.fillText(S.banner.head||"SPECIAL MOVE!",0,-H*.05);
+      x.font=`700 ${Math.round(H*.05)}px "Chakra Petch",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillStyle=bt===3?"#ff6070":"#ffe9a0";x.fillText(S.banner.head||(typeof finWord==="function"&&finWord()?"BIG MOVE!":"SPECIAL MOVE!"),0,-H*.05);
       x.font=`700 ${Math.round(H*(S.banner.txt.length>12?.075:.09))}px "Chakra Petch",sans-serif`;x.lineWidth=8;x.strokeStyle=bt===3?"#5a0010":"#1b1230";x.strokeText(S.banner.txt,0,H*.035);if(bt===3){x.fillStyle="rgba(255,0,40,.8)";x.fillText(S.banner.txt,-4,H*.035);}x.fillStyle="#ffffff";x.fillText(S.banner.txt,0,H*.035);x.restore();}}
     x.restore();}
 };
@@ -9589,7 +9599,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.561";
+const VERSION="1.91.565";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10759,7 +10769,7 @@ function offersHTML(){const mine=G.bookings.filter(b=>G.F[b.a].camp==="player").
        <div class="fcm">${b.win?`<b>${fmt(b.lose)}</b><b class="goldt">Win +${fmt(b.win-b.lose)}</b>`:""}${b.title||BK_BIG[b.tier]?`<span class="fcsp">${b.title||(b.tierName||TIER[b.tier].name)}</span>`:""}</div></div><div class="bk-btns">${b.planSet?`<button class="btn sm done" data-act="fplan" data-id="${b.id}">✓ Plan: ${PLANS[b.plan||"balanced"].name}</button>`:`<button class="btn sm red" data-act="fplan" data-id="${b.id}">Set fight plan</button>`}${scouted(o.id)?`<button class="btn sm done" disabled>${G.F.rin.camp==="player"?"✓ Rin analyzed":"✓ Scouted"}</button>`:`<button class="btn sm gold" data-act="scout" data-v="${o.id}" ${G.cash<scoutCost(o.id)?"disabled":""}>${scoutLabel(o.id)}</button>`}</div></div>`;}).join("")}</div></section>`:""}
    ${dmCardHTML()}<section class="px card fcsec"><div class="card-h"><h3>This week's offers</h3>${G.losses&&G.losses.length?`<button class="btn sm" data-act="lossrev">Review the loss</button>`:""}</div><div class="list">${
      [...G.offers].sort((x,y)=>(y.first?2:y.rv||y.beast||y.hard||y.tier==="special"?1:0)-(x.first?2:x.rv||x.beast||x.hard||x.tier==="special"?1:0)).map(o=>{const op=G.F[o.b],me=G.F[o.a];const A=adviseCached(o.a,o.b,o.rounds||3);const v=verdictOf(A.bestRate,me,op);
-       const sp=o.first?["rv","Temple-fair show bout · fights this weekend"]:o.xlp?["rv",o.b==="pailin"?"Pailin's challenge to prove it":"Baiyok's challenge to prove it"]:o.by?["rv","Baiyok's rematch letter"]:o.pc?["rv","Challenge letter from Petcha"]:o.rv?["rv","Grudge match · the whole province is watching"]:o.beast?["beast",QK[o.beast].grp==="rooster"?"Wild bout · Human vs fighting rooster":"Wild bout · Bull wrestling, Muay Thai edition"]:o.tier==="special"?["sp","Special cross-division bout"]:o.rm?["hard",`Rematch · lost to ${G.F[o.a]?G.F[o.a].name:""}`]:o.hard?["hard","Punch up · purse ×1.5"]:o.fair?["fair",o.cross?"Temple fair · cross-division star!":"Temple fair bout · not ranked"]:null;
+       const sp=o.first?["rv","Temple-fair show bout · fights this weekend"]:o.xlp?["rv",o.b==="pailin"?"Pailin's challenge to prove it":"Baiyok's challenge to prove it"]:o.by?["rv","Baiyok's rematch letter"]:o.pc?["rv","Challenge letter from Petchara"]:o.rv?["rv","Grudge match · the whole province is watching"]:o.beast?["beast",QK[o.beast].grp==="rooster"?"Wild bout · Human vs fighting rooster":"Wild bout · Bull wrestling, Muay Thai edition"]:o.tier==="special"?["sp","Special cross-division bout"]:o.rm?["hard",`Rematch · lost to ${G.F[o.a]?G.F[o.a].name:""}`]:o.hard?["hard","Punch up · purse ×1.5"]:o.fair?["fair",o.cross?"Temple fair · cross-division star!":"Temple fair bout · not ranked"]:null;
        const cf=o.status==="conflict",gap=effGap(G,me,op);
        return `<div class="item offer fc ${v.c} ${sp?"spx "+sp[0]:""}"><button class="oxbtn" data-act="declo" data-v="${o.id}" aria-label="Decline this offer">✕</button>${faceImg(op,"sm")}
        <div class="bk-info"><div class="t">${esc(me.name)} vs ${esc(op.name)}</div><div class="bk-tags"><span class="pill ${o.week===G.week?"red":"gold"}">${o.week===G.week?"This week":`${o.week-G.week} weeks`}</span><span class="pill dtag ${v.c}">${v.t}</span>${gap>.4?`<span class="pill gold">★ Bonus</span>`:""}${flavChips(o)}</div>
@@ -11899,18 +11909,39 @@ EVENTS.push({id:"coach_talk",get steps(){const w=gameWeek(G)+":"+(G.seed||0);if(
   when:G=>G.week>=4&&gameWeek(G)-(G.coachTalkWk||0)>=4&&!G.ended&&roster(G).length>0&&typeof coachOn==="function"&&coachOn()&&!(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)});
 // v1.49: annual events can play once per year
 const evSeen=e=>e.id==="coach_talk"?G.coachTalkWk===gameWeek(G):e.rep?((G.seenAbs||{})[e.id]===gameWeek(G)):e.annual?((G.seenY||{})[e.id]===(G.season||1)):!!G.seen[e.id];
-function pendingEvents(){return EVENTS.filter(e=>{try{if(G&&G.casual&&!e.casual)return false; /* v1.91.361: Quick Mode plays only its own scenes (casual.js) */return e.when&&!evSeen(e)&&e.when(G);}catch(err){console.error("event when",e.id,err);return false;}});}
+/* v1.91.563 (content test, 27 Dec): two optional scenes fit in a week, but up to 40 were waiting, first come first served — a girl's scene could land
+   months after its moment ("Mali's first day" in year 2, Ploy as a rival after she had moved in) and three never came up at all.
+   EV_LIVE: scenes that belong to a certain time stop waiting once that time is over. evRank: the girls' own scenes go first and climb while they wait;
+   jokes, pets and errands take one slot at most while a girl's scene waits. Setbacks and festivals keep their own calendar, so money events come as often as before. */
+const evJoinAbs=(G,id)=>{const F=G.flags||{},l=(G.joinLog||[]).find(x=>x.id===id),t=[F[id+"JoinedAbs"],F[id+"InAbs"],l&&((l.season||1)-1)*52+(l.wk||1)].find(x=>x!=null);return t==null?null:t;};
+const evNear=(id,w)=>G=>{const t=evJoinAbs(G,id);return t==null?(G.season||1)===1:gameWeek(G)-t<=w;};
+const evPloyRv=G=>ployRival(G)&&!((G.flags||{}).ployV)&&!(G.F.ploy.injury>0),evFahRv=G=>fahRival(G);
+const evFought=(G,a,b)=>(G.cal||[]).some(c=>(!a||c.a===a)&&c.b===b&&gameWeek(G)-(c.absWeek||0)<=2);
+const evWait=(G,id)=>{const t=(G.evW||{})[id];return t==null?0:Math.max(0,gameWeek(G)-t);};
+const EV_LIVE={mali_day1:evNear("mali",8),fah_settle:evNear("fah",8),ploy_back:evNear("ploy",26),
+ prodigy_intro:G=>{const f=G.prodigy&&G.F[G.prodigy.B];return !!f&&f.camp==="rival"&&!byFree(G);},
+ rin_corner:G=>!G.seen.rin_meet,rin_note:G=>!G.seen.rin_meet,rin_notebook:evPloyRv,
+ ploy_dawn:evPloyRv,ploy_ko40:evPloyRv,ploy_fear:evPloyRv,ploy_river:evPloyRv,ploy_doubt:evPloyRv,tw_ploy_night:evPloyRv,bb_ploy_20:evPloyRv,tw_dirty:G=>ployRival(G),
+ fah_mali:evFahRv,fah_visit:evFahRv,fah_night:evFahRv,tiger_news:evFahRv,bb_fah_20:evFahRv,dis_termite:evFahRv,
+ sp_ploy_return:G=>evPloyRv(G)&&evFought(G,"kati","ploy"),sp_fah_respect:G=>evFahRv(G)&&evFought(G,null,"fah"),
+ ploy_surge:evPloyRv,ploy_surge2:evPloyRv,
+ kati_ourcamp:G=>(G.season||1)===1,hf_coach_letter:G=>absWeek(G)<=78,me_grave:G=>absWeek(G)<=104,buyout:G=>(G.flags||{}).tgEnd!=="won"};
+function pendingEvents(){return EVENTS.filter(e=>{try{if(G&&G.casual&&!e.casual)return false; /* v1.91.361: Quick Mode plays only its own scenes (casual.js) */return e.when&&!evSeen(e)&&e.when(G)&&(!EV_LIVE[e.id]||EV_LIVE[e.id](G));}catch(err){console.error("event when",e.id,err);return false;}});}
+const EV_DUE=/^(dis_|fest_|songkran$|loykrathong$|year_open$|early_ad$|yt_|up_)/,EV_FILL=/^(fun_|drain_|camp_|petx?_|fame|poach|lotto|mg_call|coach_|nai_)/;
+function evRank(G,e){const p=e.pri||0;if(G.casual||p>=4)return p*10;if(EV_DUE.test(e.id))return 39;const w=evWait(G,e.id);
+  return EV_FILL.test(e.id)?p*10+Math.min(9,w/6):Math.min(38,Math.max(p*10,15)+Math.min(14,w/2)+(EV_LIVE[e.id]?6:0)+(e.id==="rin_meet"?w*3:0));}/* Rin's arrival is not held back: a third fighter matters for the camp's money */
 // v1.41: at most two optional story scenes a week — the rest wait for next week (main story / finals always play)
 const EV_MUST=/^(champ_parade|lv_val|lv_harem|lv_back|prologue|daeng_leave|pre_qual|qual_result|final_result|semi_result|night_final|lover_final|ploy_prefinal|fah_prefinal|first_win|first_loss)/,EV_CAP=2;
 /* v1.91.561 (Man, 27 Dec: "split the long scenes after the first win"): in the first weeks of a new camp one story scene opens a week, so it is never minutes of reading before the next thing to do.
    Win party → Ploy and Fah at the market → the cat → why Kati fights; whatever is left waits its turn from week 6, nothing is lost */
 const evEarly=G=>typeof lean2==="function"&&lean2()&&(G.season||1)===1&&G.week<=5,EV_FIRST=["rival_meet","pet_cat","kati_why"];
-const evPri=e=>{const i=evEarly(G)?EV_FIRST.indexOf(e.id):-1;return i<0?e.pri||0:60-i;};
-function runEvents(done){const list=pendingEvents().sort((a,b)=>evPri(b)-evPri(a));let played=0,opt=0;/* time-limited scenes go first */
+const evPri=(G,e)=>{const i=evEarly(G)?EV_FIRST.indexOf(e.id):-1;return i<0?evRank(G,e):90-i;};
+function runEvents(done){const list=pendingEvents(),now=gameWeek(G),fin=(G.season||1)>=2&&(G.week===44||G.week===49);{const W={};for(const e of list)W[e.id]=(G.evW||{})[e.id]??now;G.evW=W;}/* since when each scene has been waiting */
+  list.sort((a,b)=>evPri(G,b)-evPri(G,a));let played=0,opt=0,fill=0;const girls=!G.casual&&list.some(e=>!EV_FILL.test(e.id)&&!EV_DUE.test(e.id)&&!EV_MUST.test(e.id)&&!/^(feat|bday)_/.test(e.id));
   const step=()=>{const e=list.shift();if(!e||G.ended){done&&done(played);return;}if(evSeen(e)||!(()=>{try{return e.when(G);}catch(x){return false;}})()){step();return;}
     if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&!EV_MUST.test(e.id)&&!/daeng|coach/.test(e.id)&&e.steps.some(x=>x.n==="coach")){step();return;}/* v1.60: scenes where Kru Daeng talks wait until he is back */
     if(!EV_MUST.test(e.id)&&!/^lv_/.test(e.id)&&awaySpeaks(G,e.steps)){step();return;}/* v1.89.11: scenes with a girl who left camp wait until she is back */
-    if(!EV_MUST.test(e.id)&&!(evEarly(G)&&/^feat_/.test(e.id))){if(opt>=((G.season||1)>=2&&(G.week===44||G.week===49)?0:evEarly(G)?1:EV_CAP)){step();return;}opt++;}
+    if(!EV_MUST.test(e.id)&&!(/^bday_/.test(e.id)&&!fin)&&!(evEarly(G)&&/^feat_/.test(e.id))){/* a birthday comes once a year and takes no slot; in a finals week it waits for the next one */const fl=EV_FILL.test(e.id)&&(e.pri||0)<4;if(opt>=(fin?0:evEarly(G)?1:EV_CAP)||(girls&&fl&&fill)){step();return;}opt++;if(fl)fill++;}
     if(e.id==="coach_talk")G.coachTalkWk=gameWeek(G);else if(e.rep){}else if(e.annual){G.seenY=G.seenY||{};G.seenY[e.id]=G.season||1;}else G.seen[e.id]=true;G.seenWk=G.seenWk||{};G.seenWk[e.id]=G.week;G.seenAbs=G.seenAbs||{};G.seenAbs[e.id]=gameWeek(G);played++;UI.evThen=null;playScene(e.steps,()=>{const t=UI.evThen;UI.evThen=null;if(t)t(step);else step();},{evId:e.id,bg:EV_BG[e.id]||e.bg,look:e.look,parade:!!e.parade,coachOK:/daeng|coach/.test(e.id)});};step();}
 function weeklyExtra(done){if(G&&G.casual){done();return;} /* v1.91.375 Quick Mode: Sirichai camp chatter, happenings and dilemmas stay in Story Mode */const rng=mulberry32(G.seed+G.week*313);if(typeof questExtra==="function"&&questExtra(done,mulberry32(G.seed+G.week*59)))return;
   const dil=(typeof DILEMMAS!=="undefined"?DILEMMAS:[]).filter(d=>!G.seen[d.id]&&G.week>=d.from&&G.week<=d.to&&d.need(G)&&!awaySpeaks(G,d.steps));
@@ -12434,7 +12465,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
       ${F.round&&U.stage!=="playing"?`<div class="rnd">Round ${F.round}/${F.rounds}</div>`:""}
       ${U.stage==="done"&&U.bubble?`<div class="obub ${U.F.result.win==="B"?"taunt":"sulk"}" role="note"><b>${esc(U.F.B.name)}</b>${esc(U.bubble)}</div>`:""}
       ${U.stage==="corner"?"":`<div class="caption ov ${cap?cap.side:""} ${cap&&cap.heat?"heat"+cap.heat:""}${capTwo(cap)}" aria-live="polite">${cap?esc(capShort(cap.text)):"…"}</div>`}</div>
-     ${U.cutin?(U.cutin.skill?`<div class="cutin sk ${U.cutin.kind} ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>${esc(U.cutin.skill)}</b><span>${esc(U.cutin.name)} · ${U.cutin.kind==="atk"?`${WNAME[U.cutin.w]}: sharper and harder for a while`:U.cutin.kind==="def"?"Better evasion and counters for a while":"Energy recovered"}</span></div>`:`<div class="cutin ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>Blood-boil mode!</b><span>${esc(U.cutin.name)} changes eyes · stronger counters, easier criticals</span></div>`):""}
+     ${U.cutin?(U.cutin.fin&&typeof finCutHTML==="function"?finCutHTML(U.cutin):U.cutin.skill?`<div class="cutin sk ${U.cutin.kind} ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>${esc(U.cutin.skill)}</b><span>${esc(U.cutin.name)} · ${U.cutin.kind==="atk"?`${WNAME[U.cutin.w]}: sharper and harder for a while`:U.cutin.kind==="def"?"Better evasion and counters for a while":"Energy recovered"}</span></div>`:`<div class="cutin ${U.cutin.side}" aria-live="assertive" style="animation-delay:-${Math.max(0,Math.round(performance.now()-(U.cutin.t||0)))}ms"><div class="cut-band">${cutPic(U.cutin.id)}</div><b>Blood-boil mode!</b><span>${esc(U.cutin.name)} changes eyes · stronger counters, easier criticals</span></div>`):""}
      ${U.stage==="corner"?"":liveStats()}`;
     // v1.21: one compact row — speed, then the 3 carried skills
     if(U.stage==="playing")mid+=`<div class="fctl2">${autoOK(U)?'<div class="fsr">':""}<div class="seg sm">${[["1","x1"],["2","x2"],["3","x3"]].map(([v,t])=>`<button data-act="fspeed" data-v="${v}" aria-pressed="${String(UI.speed)===v}" aria-label="Speed ${t}">${t}</button>`).join("")}${flEndOk(U)?`<button class="flendb" data-act="flend" aria-label="Finish the fight now">Finish</button>`:""}</div>${autoOK(U)?autoBtn(U)+"</div>":""}${U.tape?`<button class="btn sm" data-act="fskip">Skip to end of round ▸</button><button class="btn sm ghost" data-act="tapeend">Close tape</button>`:U.brawl?`<span class="meta skhint">Watching from ringside · they fight on their own</span>`:skillBarHTML()}</div>`; /* v1.89.3: speed and skills share one row right under the live stats again (as before v1.83 pinned them to the bottom) */
@@ -12825,8 +12856,10 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
   const e=U.pending.shift();U.shown.push(e);const F=U.F;const now=performance.now();let wait=1500;if(e.pd&&!ptStreet(F))setTimeout(()=>{if(UI.fight===U)ptPop(e.pd,e.pt);},170);
   if(e.bell){AU.sfx("bell");U.caption=e.cap;}
   else if(e.tired){U.caption=e.cap;wait=1300;}
+  else if(e.ev==="fin"&&typeof finShow==="function")wait=finShow(U,e,F,now); /* v1.91.564 finishers (rgfin.js) */
   else if(e.ev){const sd=sideOf(e,F);FS.play({...e,side:sd},now);if(e.sc&&typeof scPop==="function")scPop(e.sc);FS.burst&&FS.burst(e);if(e.ev==="skill"&&FS.skill)FS.skill(sd,e.skrow||0,e.skk,now);if(e.ev==="rage"&&FS.rage)FS.rage(sd,now);{const bl=boothCall(U,e,F,sd);if(bl)U.caption=bl;} /* v1.91.560: the booth keeps its own clock (booth.js) */
-    if(e.ev!=="skill"){const sp=spPick({...e},sd,F,U.rng);if(sp&&sp.mv&&sp.mv.lite){FS.special(sp,F.round||1,now);AU.cheer(.6);U.spWait=900;}else if(sp){FS.special(sp,F.round||1,now);const n=F[sp.side].f.name,R=[`Here comes the finisher!! ${sp.name}!!`,`${n} unleashes ${sp.name}!! The whole crowd is on its feet!`,`That right there is ${sp.name}!! The real deal, folks!!`];
+    if(e.fin)finPlay(U,e,sd,F,now);
+    else if(e.ev!=="skill"){const sp=spPick({...e},sd,F,U.rng);if(sp&&sp.mv&&sp.mv.lite){FS.special(sp,F.round||1,now);AU.cheer(.6);U.spWait=900;}else if(sp){FS.special(sp,F.round||1,now);const n=F[sp.side].f.name,R=[typeof finWord==="function"&&finWord()?`Here comes her big move!! ${sp.name}!!`:`Here comes the finisher!! ${sp.name}!!`,`${n} unleashes ${sp.name}!! The whole crowd is on its feet!`,`That right there is ${sp.name}!! The real deal, folks!!`];
       U.caption={text:R[Math.floor(U.rng()*R.length)],side:sp.side,heat:fightHeat(F)};AU.cheer(1);U.spWait=1900;}}
     if(e.ev==="hit"||e.ev==="counter"){AU.sfx(e.w||"punch");if(e.crit)AU.cheer(.8);}
     if(e.ev==="miss"){AU.sfx(e.mk==="guard"?"rfguard":e.mk==="check"?"rfcheck":"rfdodge");wait=1150;}
@@ -12837,10 +12870,10 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
     if(e.ev==="wake"){AU.sfx("kd");AU.cheer(.9);wait=2200;}
     if(e.ev==="skill"&&e.skrow>=4&&SPECIALS[e.rid]){/* v1.88: a Lv.14/Lv.22 move pressed (or used by the AI) plays the heroine's special sheet */
       const mv=e.skk==="atk"?spSheet(e.rid,e.w):e.skk==="def"?spSheet(e.rid,null,"def"):null;FS.special({side:sd,mv,w:e.w,kind:e.skk,name:e.skn},F.round||1,now);
-      U.caption={text:`${e.an} unleashes "${e.skn}"!!`,side:sd,heat:fightHeat(F)};AU.sfx("kd");AU.cheer(1);wait=2000;}
+      U.caption={text:typeof finWord==="function"&&finWord()?`${e.an} goes for "${e.skn}"!!`:`${e.an} unleashes "${e.skn}"!!`,side:sd,heat:fightHeat(F)};AU.sfx("kd");AU.cheer(1);wait=2000;}
     else if(e.ev==="skill"){U.cutin={id:e.rid,name:e.an,side:sd,t:now,skill:e.skn,kind:e.skk,w:e.w};AU.sfx(e.skk==="rec"?"level":"kd");AU.cheer(.7);wait=2000;setTimeout(()=>{if(UI.fight&&UI.fight.cutin&&UI.fight.cutin.t===now){UI.fight.cutin=null;render();}},1900);}
-    if(e.ev==="rage"){if(sd==="A"){G.flags=G.flags||{};G.flags.rageShown=true;}U.cutin={id:e.rid,name:e.an,side:sd,t:now};AU.sfx("kd");AU.cheer(1);wait=2200;setTimeout(()=>{if(UI.fight&&UI.fight.cutin&&UI.fight.cutin.t===now){UI.fight.cutin=null;render();}},2000);}}
-  if(U.spWait){wait=Math.max(wait,U.spWait);U.spWait=0;}
+    if(e.ev==="rage"&&!e.fin){if(sd==="A"){G.flags=G.flags||{};G.flags.rageShown=true;}U.cutin={id:e.rid,name:e.an,side:sd,t:now};AU.sfx("kd");AU.cheer(1);wait=2200;setTimeout(()=>{if(UI.fight&&UI.fight.cutin&&UI.fight.cutin.t===now){UI.fight.cutin=null;render();}},2000);}}
+  if(U.spWait){wait=Math.max(wait,U.spWait);U.spWait=0;}if(U.finW){wait=U.finW;U.finW=0;}
   if((e.ev==="kd"||e.ev==="ko")&&typeof rcStart==="function"){const ms=rcStart(U,e,sideOf(e,F),now);if(ms)wait=ms*spdK();} /* v1.91.561: slow motion, then the referee counts (refcount.js) */
   render();U.timer=setTimeout(tick,(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?400:wait)/spdK());}
 function fskip(){const U=UI.fight;clearTimeout(U.timer);if(U.tape){U.shown.push(...U.pending.filter(x=>!x.bell));U.pending=[];tapeRoundEnd();return;}while(!roundDone(U.F))U.pending.push(...fightEx(U.F));const rest=U.pending.filter(x=>!x.bell&&!x.tired);U.shown.push(...rest);U.pending=[];
@@ -14206,7 +14239,7 @@ function mountQSprites(){document.querySelectorAll("canvas[data-qsprite]").forEa
 const NEWS_REAL=["February 6 is National Muay Thai Day, the day King Suea took the throne",
  "Rajadamnern Stadium held its first fights on 23 December 1945",
  "Lumpinee Stadium officially opened on 8 December 1956",
- "Women fought at Rajadamnern Stadium for the first time on 22 July 2022",
+ "Women fought at Rajadamnern Stadium for the first time on 5 August 2022",
  "The International Olympic Committee gave Muay Thai full recognition in 2021",
  "Muay Thai joined the World Games for the first time in 2017, in Poland",
  "UNESCO listed Khon masked dance in 2018 and Thai massage in 2019",
@@ -17864,7 +17897,7 @@ const QS_Q=[
 ["In which year did IFMA, the International Federation of Muaythai Associations, receive full recognition from the International Olympic Committee?",["2021","1950","1988","Never"],0,"A big step on the road to the Olympics"],
 ["Where was Thailand's first international-style roped boxing ring built?",["The field of Suankularb Wittayalai School","Tha Phae, Chiang Mai","Sanam Luang","In front of Wat Arun"],0,"In 1921 (B.E. 2464)"],
 ["What is the ram muay posture where the boxer bows to all four directions called?",["Four-Faced Brahma","Four Directions Conquer the Mortar","The four-way spin","Bowing around the circle"],0,""],
-["In the legend of King Suea at Talat Kruat, what was the boxer “Nai Lek” called?",["Iron Fist","Golden Fist","Quick Legs","Diamond Elbow"],0,"The other two were Nai Klang “Heavy Fist” and Nai Yai “Firm Fist”"],
+["In the legend of King Suea at Talat Kruat, what was the boxer “Nai Lek” called?",["“Heavy Fist”","“Golden Fist”","“Quick Legs”","“Diamond Elbow”"],0,"The other two were Nai Klang “Death Fist” and Nai Yai “Iron Fist”"],
 ["After beating ten men, what did Nai Khanom Tom ask of King Mangra?",["Freedom for the Thai captives","A Burmese wife","A load of gold","A general's post"],0,"The Thai captives returned to their homeland"],
 ["Why did gloves mainly replace rope-binding in Thai rings?",["Fighter safety","Gloves were cheaper than rope","A rope shortage","Better photos"],0,""],
 ["In Mae Mai Muay Thai, what kind of defence is “Hak Nguang Aiyara” (Breaking the Elephant's Trunk)?",["Catching the opponent's kick and countering at the leg","Clinching and singing","A straight punch to the nose","Crawling under the ropes to escape"],0,""],
@@ -19321,10 +19354,10 @@ EVENTS.push(
  {id:"tg_final_res",pri:6,look:"fight",bg:"ring",when:G=>{const F=tgF(G);return !!F.tgFinalOn&&((F.tgFinalR||[]).length>=3||!G.bookings.some(b=>b.tg==="fin"));},steps:[{inject:G=>tgFinalResult(G)},{fx:G=>{delete G.seen.tg_final_res;delete G.seen.tg_final;}}]},
  {id:"tg_after",pri:4,look:"casual",bg:"market",when:G=>tgF(G).tgEnd==="won"&&absWeek(G)>=(tgF(G).tgEndAbs||0)+2,steps:[
   {n:"nar",t:"Two weeks after the reckoning, the banner outside Golden Tiger comes down. The new one is handwritten: 'Train hard. Rest is allowed. If it hurts, say so.'"},
-  {n:"npc",who:"Petcha",t:"I wrote it myself. The boss let me hang it… after Coach Kriangkrai drove back to Bangkok the day before yesterday."},
+  {n:"npc",who:"Petchara",t:"I wrote it myself. The boss let me hang it… after Coach Kriangkrai drove back to Bangkok the day before yesterday."},
   {n:"ploy",f:"happy",l:"casual",t:"Petchara… you're really not leaving? There's room here."},
-  {n:"npc",who:"Petcha",t:"No. Eleven trainees still run with me every morning. Golden Tiger isn't just the boss and the coach… it's them too."},
-  {n:"npc",who:"Petcha",t:"Next year I'll bring a better Golden Tiger to fight you. If we lose again, nobody will get yelled at in front of the market."},
+  {n:"npc",who:"Petchara",t:"No. Eleven trainees still run with me every morning. Golden Tiger isn't just the boss and the coach… it's them too."},
+  {n:"npc",who:"Petchara",t:"Next year I'll bring a better Golden Tiger to fight you. If we lose again, nobody will get yelled at in front of the market."},
   {n:"kati",f:"happy",l:"casual",t:"Then I'll come cheer for your trainees too! …But if we meet in the ring, I won't go easy."},
   {n:"nar",t:"(Petchara stays at Golden Tiger as captain · Coach Kriangkrai has left Chiang Mai)"}]}
 );
@@ -19332,10 +19365,10 @@ EVENTS.push(
 function tgChallenge(G,n){const F=tgF(G);F["tgCh"+n]=1;
   const head={1:[{n:"nar",t:"A letter sealed in gold wax, a roaring tiger on the letterhead, delivered straight to the manager's office."},{n:"npc",who:TG_BOSS,t:"(letter) Sirichai took two of my people, so it pays for that in the ring. Golden Tiger challenges Kati, your camp's first fighter."}],
    2:[{n:"nar",t:"Friday night, a note is tucked into the heavy bag behind the camp, the handwriting as neat as print."},{n:"npc",who:"Baiyok",t:"(note) Coach told me to challenge Fah. I don't want to fight because he says so… but I want to know how much better Fah has got."},{n:"fah",f:"surprised",l:"casual",t:"Baiyok wrote a note herself!? She never used to write anything except training schedules!"}],
-   3:[{n:"nar",t:"Petchara waits at the gate at dusk, still in black and gold, two Golden Tiger trainees peeking from behind her."},{n:"npc",who:"Petcha",t:"The boss sent me to challenge you, Ploy… I won't lie and say I don't want it. I've wanted to fight you since you were still captain."},{n:"ploy",f:"sad",l:"casual",t:"Back then I never really looked at you, did I, Petchara."},{n:"npc",who:"Petcha",t:"It's not too late to look now."}],
+   3:[{n:"nar",t:"Petchara waits at the gate at dusk, still in black and gold, two Golden Tiger trainees peeking from behind her."},{n:"npc",who:"Petchara",t:"The boss sent me to challenge you, Ploy… I won't lie and say I don't want it. I've wanted to fight you since you were still captain."},{n:"ploy",f:"sad",l:"casual",t:"Back then I never really looked at you, did I, Petchara."},{n:"npc",who:"Petchara",t:"It's not too late to look now."}],
    4:[{n:"nar",t:"Boss Suea comes to the camp in person, standing behind the fence, refusing to step inside."},{n:"npc",who:TG_BOSS,t:"One last bout before we settle accounts. Send anyone you like — your choice… so the whole province can see how much a wrong pick hurts."}]}[n];
   if(n<4){const p=tgPair(G,n),o=p&&G.F[p.b];if(!p)return head;
-    const vs=n===2&&tgBy(G)&&o.id===tgBy(G).id?"Baiyok":n===3&&tgPet(G)&&o.id===tgPet(G).id?"Petcha":o.name;
+    const vs=n===2&&tgBy(G)&&o.id===tgBy(G).id?"Baiyok":n===3&&tgPet(G)&&o.id===tgPet(G).id?"Petchara":o.name;
     return [...head,{choice:[{t:`Accept: ${G.F[p.a].name} vs ${vs}`,fx:G2=>{const wk=tgBook(G2,p.a,p.b,n);tgF(G2)["tgAcc"+n]=!!wk;if(!wk){delete tgF(G2)["tgCh"+n];delete G2.seen["tg_ch"+n];}/* calendar full: the letter comes again next week */},then:[{n:"nar",t:`(Fight: ${TIER.tiger.name} · ${G.F[p.a].name} vs ${vs} · in a few weeks · a win pays well and lifts your reputation)`}]},
       {t:"Decline — not yet",fx:G2=>{G2.rep=Math.max(0,G2.rep-2);},then:[{n:"nar",t:"The next day Boss Suea tells reporters 'Sirichai Camp didn't dare accept.' The market talks about it for days."}]}]}];}
   const PX=[G.prodigy&&G.prodigy.A,G.prodigy&&G.prodigy.B].filter(Boolean),picks=roster(G).filter(f=>tgAvail(G,f.id)).map(f=>({f,o:tgTop(G,f.div,PX)})).filter(x=>x.o).sort((x,y)=>ovr(y.f.a)-ovr(x.f.a)).slice(0,3);
@@ -19353,8 +19386,8 @@ function tigerResultScene(G,b,win){if(!b||!b.tg)return null;const me=b.a,W=win==
   const by=G.prodigy&&b.b===G.prodigy.B,pet=G.prodigy&&b.b===G.prodigy.A;
   if(me==="fah"&&by)return W?[{n:"nar",t:"The final bell. Baiyok stands panting in her corner, then crosses the ring to touch gloves with Fah. Nobody told her to."},{n:"npc",who:"Baiyok",t:"That spinning kick… Coach called it a pointless show move. But it really landed on me."},{n:"fah",f:"happy",l:"fight",t:"Because Fah trains for fun! You should try it, Baiyok."},{n:"nar",t:"In the Golden Tiger corner, Coach Kriangkrai snaps his tablet shut and leaves the stadium early."}]
     :[{n:"nar",t:"Baiyok wins on points but doesn't raise her hands. She looks to Coach Kriangkrai's corner; he nods once and turns back to his phone."},{n:"fah",f:"flustered",l:"fight",t:"You won and nobody even hugged you… Baiyok, if you ever want a hug, Fah's right here."},{n:"npc",who:"Baiyok",t:"…Next fight, I won't fight just to get a nod from him."}];
-  if(me==="ploy"&&pet)return W?[{n:"nar",t:"Ploy wins, but she's the first to bend down and help Petchara up. The two of them stand leaning on each other in the middle of the ring for a long time."},{n:"npc",who:"Petcha",t:"You're as good as ever… no, better. At Golden Tiger you never fought like you were enjoying it."},{n:"ploy",f:"happy",l:"fight",t:"Because I'm not fighting to prove I'm not damaged goods anymore."}]
-    :[{n:"nar",t:"Petchara edges it on points. Boss Suea claps louder than anyone, but Petchara walks over to Ploy first."},{n:"npc",who:"Petcha",t:"Your knee isn't a hundred percent, is it? I felt it from round two… next time I want you at full strength."},{n:"ploy",f:"sad",l:"fight",t:"…Then get ready for next time."}];
+  if(me==="ploy"&&pet)return W?[{n:"nar",t:"Ploy wins, but she's the first to bend down and help Petchara up. The two of them stand leaning on each other in the middle of the ring for a long time."},{n:"npc",who:"Petchara",t:"You're as good as ever… no, better. At Golden Tiger you never fought like you were enjoying it."},{n:"ploy",f:"happy",l:"fight",t:"Because I'm not fighting to prove I'm not damaged goods anymore."}]
+    :[{n:"nar",t:"Petchara edges it on points. Boss Suea claps louder than anyone, but Petchara walks over to Ploy first."},{n:"npc",who:"Petchara",t:"Your knee isn't a hundred percent, is it? I felt it from round two… next time I want you at full strength."},{n:"ploy",f:"sad",l:"fight",t:"…Then get ready for next time."}];
   return W?[{n:"nar",t:`${G.F[me].name} wins! Boss Suea leaves his seat before the referee even announces it.`},{n:"coach",t:"See? A small camp can bring down a tiger."}]
     :[{n:"nar",t:`${G.F[me].name} loses. Boss Suea stands smiling for the cameras at ringside.`},{n:"npc",who:TG_BOSS,t:"That's all Sirichai Camp has!"},{n:"coach",t:"Let him talk. We've written down what we need to fix."}];}
 
@@ -19372,7 +19405,7 @@ function tgLineup(G){const L=[],used=[];const pet=tgPet(G),by=tgBy(G);
   for(const f of roster(G).sort((x,y)=>ovr(y.a)-ovr(x.a)))if(L.length<3)take(f.id,tgTop(G,f.div,used));
   return L;}
 function tgFinalSteps(G){const F=tgF(G),L=tgLineup(G),again=(F.tgFinalTry||0)>0;
-  const nm=p=>{const o=G.F[p.b];return G.prodigy&&p.b===G.prodigy.A?"Petcha":G.prodigy&&p.b===G.prodigy.B?"Baiyok":o.name;};
+  const nm=p=>{const o=G.F[p.b];return G.prodigy&&p.b===G.prodigy.A?"Petchara":G.prodigy&&p.b===G.prodigy.B?"Baiyok":o.name;};
   return [{n:"nar",t:again?"Two months after losing the reckoning, Boss Suea sends the same letter again. This time the word 'rematch' is written in red pen.":"Boss Suea holds a press conference in the provincial ring, Coach Kriangkrai at his side with his tablet."},
    {n:"npc",who:TG_BOSS,t:"The reckoning! Three from Golden Tiger, three from Sirichai. Win two of three and take the title of the province's number-one camp!"},
    {n:"npc",who:TG_KR,t:"And if Sirichai wins… I'll stop coaching Golden Tiger. That's how sure I am of my system."},
@@ -19392,7 +19425,7 @@ function tgFinalResult(G){const F=tgF(G),R=F.tgFinalR||[],w=R.filter(r=>r.w).len
      {n:"fah",f:"happy",l:"fight",t:"Fah's dancing! Nobody gets to stop Fah today!"},
      {n:"nar",t:"(Sirichai Camp is now the province's number-one camp · Reputation +6)"}];}
   if((F.tgFinalTry||0)>=2){F.tgEnd="lost";F.tgEndAbs=absWeek(G);G.rep=Math.max(0,G.rep-3);
-    return [{n:"nar",t:`The rematch ends ${w} to ${3-w} — Golden Tiger wins again.`},{n:"npc",who:"Petcha",t:"(ringside) We won, but it doesn't feel like winning… your camp fights the way I want to fight."},
+    return [{n:"nar",t:`The rematch ends ${w} to ${3-w} — Golden Tiger wins again.`},{n:"npc",who:"Petchara",t:"(ringside) We won, but it doesn't feel like winning… your camp fights the way I want to fight."},
      {n:"coach",t:"Losing twice hurts. But the ring's still here and so is every one of us. Next year we go up again."},{n:"nar",t:"(This year's Golden Tiger story is over · Petchara is still Golden Tiger's captain)"}];}
   F.tgFinalNext=absWeek(G)+10;/* v1.91.256 (Man): no empty half-year — the rematch comes in about ten weeks */G.rep=Math.max(0,G.rep-4);
   return [{n:"nar",t:`The reckoning ends ${w} to ${3-w} to Golden Tiger. Boss Suea raises Coach Kriangkrai's hand in the middle of the ring.`},
@@ -19415,9 +19448,13 @@ function cupWeekly(G){if(G.cup||(G.season||1)!==2||(G.week||1)>3)return;G.cup={s
 const cupAv=(G,id)=>inCamp(G,id)&&!(G.F[id].injury>0)&&!isAway(G,id);
 /* our three: best available, one per bout; their side matches each one's division */
 function cupLineup(G){return roster(G).filter(f=>cupAv(G,f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3);}
-function cupFoes(G,n,ours){const used=[];
+/* v1.91.563: the cup now waits for Arc 1, so Fah — sometimes Ploy too — has usually moved in with us before it starts. Their old lines on Golden Tiger's side
+   play only while they are still there; otherwise the pair that took their places speaks (Petchara, Baiyok) */
+const cupFah=G=>inCamp(G,"fah"),cupPloy=G=>inCamp(G,"ploy"),cupPloyRv=G=>!!(G.F.ploy&&G.F.ploy.camp==="rival"&&!((G.flags||{}).ployV));
+const cupPet=G=>{const f=G.prodigy&&G.F[G.prodigy.A];return !!f&&f.camp==="rival";};
+function cupFoes(G,n,ours,taken){const used=[...(taken||[])];
   if(n===3){if(typeof tgSquad==="function")tgSquad(G);/* Amphan and Thongkwao join the Golden Tiger side a year early */ensureStageNPCs(G,"district");const tg=Object.values(G.F).filter(f=>f.camp==="rival"&&!f.lab&&!f.indie&&!(f.injury>0));
-    return ours.map(me=>{const pref=[G.F.ploy,G.F.fah].filter(f=>f&&f.camp==="rival"&&f.div===me.div&&!used.includes(f.id));
+    return ours.map(me=>{const pref=[G.F.ploy,G.F.fah].filter(f=>f&&f.camp==="rival"&&f.div===me.div&&!used.includes(f.id)&&(f.id!=="ploy"||cupPloyRv(G)));
       const o=pref[0]||tg.filter(f=>f.div===me.div&&!used.includes(f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a))[0]||Object.values(G.F).filter(f=>f.camp==="npc"&&/^x/.test(f.id)&&f.div===me.div&&!used.includes(f.id)).sort((a,b)=>ovr(b.a)-ovr(a.a))[0];if(o)used.push(o.id);return o||null;});}
   ensureStageNPCs(G,n===1?"local":"district");const pool=Object.values(G.F).filter(f=>f.camp==="npc"&&!(f.injury>0)&&(n===1?/^l/.test(f.id):/^x/.test(f.id)));
   return ours.map(me=>{const o=pool.filter(f=>f.div===me.div&&!used.includes(f.id)).sort((a,b)=>Math.abs(ovr(a.a)-ovr(me.a)+(n===1?.8:0))-Math.abs(ovr(b.a)-ovr(me.a)+(n===1?.8:0)))[0];if(o)used.push(o.id);return o||null;});}
@@ -19426,6 +19463,10 @@ function cupBook(G,n){const C=G.cup,wk=Math.max(CUP_WK[n-1],G.week+1),ours=cupLi
     G.bookings.push({id:`cup${n}_${absWeek(G)}_${me.id}`,a:me.id,b:o.id,week:wk,tier,rounds:5,win:T.win,lose:T.lose,cup:n});C.lineup[n].push([me.id,o.id]);});
   C.round=n;C.booked=n;(C.wk=C.wk||{})[n]=wk;return C.lineup[n];}
 function cupRecord(G,b,res){const C=G.cup;if(!C)return;C.res[b.cup]=C.res[b.cup]||[];if(C.res[b.cup].some(r=>r.id===b.id))return;C.res[b.cup].push({id:b.id,a:b.a,b:b.b,w:res==="W"});}
+/* a booked rival left before the bout (Fah moved in, Ploy hurt her knee): the next one on their side takes her place, our girl keeps her fight */
+function cupMend(G){const C=G.cup;if(!cupOn(G)||!C.booked)return;const n=C.booked,wk=(C.wk||{})[n],L=(C.lineup||{})[n]||[],tier=n===3?"cupfin":"cup",T=TIER[tier];if(!wk||G.week>wk)return;
+  for(const p of L){if(G.bookings.some(b=>b.cup===n&&b.a===p[0])||((C.res||{})[n]||[]).some(r=>r.a===p[0])||!cupAv(G,p[0]))continue;
+    const o=cupFoes(G,n,[G.F[p[0]]],L.map(x=>x[1]))[0];if(!o)continue;p[1]=o.id;G.bookings.push({id:`cup${n}_${absWeek(G)}_${p[0]}`,a:p[0],b:o.id,week:wk,tier,rounds:5,win:T.win,lose:T.lose,cup:n});}}
 const cupDue=(G,n)=>cupOn(G)&&G.cup.booked===n&&G.week>((G.cup.wk||{})[n]||CUP_WK[n-1])&&!G.bookings.some(b=>b.cup===n);
 const cupWins=(G,n)=>((G.cup.res||{})[n]||[]).filter(r=>r.w).length;
 const cupNames=(G,n)=>(G.cup.lineup&&G.cup.lineup[n]||[]).map(([a])=>G.F[a]&&G.F[a].name).filter(Boolean).join(" · ");
@@ -19435,10 +19476,7 @@ EVENTS.push(
  {id:"cup_open",pri:4,look:"casual",bg:"market",when:G=>cupOn(G)&&G.week>=2&&!G.cup.round,steps:[
   {n:"nar",t:"A huge vinyl banner goes up outside the market: 'Women's Team Muay Thai · District Chief's Cup · Three to a team'."},
   {n:"coach",t:"Three to a team, one bout each, two wins go through, three rounds to the cup. …Grandpa Chai once took a team to the final, back when I was young."},
-  {n:"nar",t:"A gold pickup gives a long blast of its horn by the poster. Boss Suea climbs out with two fighters in black trimmed with gold."},
-  {n:"npc",who:"Boss Suea",t:"This cup's already booked for Golden Tiger! Captain Ploy and rising star Fah. Whoever the third is, we win anyway."},
-  {n:"ploy",f:"happy",t:"How many fighters does Sirichai have now? A team needs three. Three not counting Kru Daeng."},
-  {n:"fah",f:"happy",t:"I'll be waiting in the final! If you don't make it, I'll send you a photo of the cup!"},
+  {inject:G=>cupGuests(G)},
   {inject:G=>{const n=roster(G).length;return n>=3?[{n:"kati",f:"angry",l:"casual",t:"Our team's full! See you in the final!"}]
     :[{n:"kati",f:"angry",l:"casual",t:"There are only "+n+" of us, Kru."},{n:"coach",t:"There's time before the first round in week eight. Go find teammates. There are plenty of fighters hesitating outside our gate."}];}},
   {n:"nar",t:"(District Cup team bouts · first round week 8 · semi-final week 15 · final week 22 · three fighters per team, two wins go through)"},
@@ -19468,48 +19506,73 @@ EVENTS.push(
   {fx:G=>{G.cup.fahFree=1;G.F.fah.bond=Math.max(G.F.fah.bond||0,40);G.seen.fah_trainer=true;}}]}
 );
 
+const cupBoss=t=>({n:"npc",who:"Boss Suea",t}),cupPetS=t=>({n:"npc",who:"Petchara",t}),cupFahS=(f,t)=>({n:"fah",f,l:"casual",t}),cupPloyS=(f,t)=>({n:"ploy",f,l:"casual",t});
+/* who climbs out of the gold pickup */
+function cupGuests(G){const ask={n:"ploy",f:"happy",t:"How many fighters does Sirichai have now? A team needs three. Three not counting Kru Daeng."},wait={n:"fah",f:"happy",t:"I'll be waiting in the final! If you don't make it, I'll send you a photo of the cup!"};
+  if(cupPloyRv(G)&&!cupFah(G))return [{n:"nar",t:"A gold pickup gives a long blast of its horn by the poster. Boss Suea climbs out with two fighters in black trimmed with gold."},
+    cupBoss("This cup's already booked for Golden Tiger! Captain Ploy and rising star Fah. Whoever the third is, we win anyway."),ask,wait];
+  if(cupPloyRv(G))return [{n:"nar",t:"A gold pickup gives a long blast of its horn by the poster. Boss Suea climbs out with Ploy, in black trimmed with gold. The seat beside hers is empty."},
+    cupBoss("This cup's already booked for Golden Tiger! Let whoever wants to leave, leave. My captain's right here. Whoever the rest are, we win anyway."),ask,
+    cupFahS("happy","Count me in! I'm on this side now. You'd better get ready, Ploy!")];
+  return [{n:"nar",t:"A gold pickup gives a long blast of its horn by the poster. Boss Suea climbs out alone."},
+    cupBoss("This cup's already booked for Golden Tiger! Anyone who walks out, I can replace in a day."),
+    ...(cupPloy(G)?[cupPloyS("happy","…I gave that camp ten years, and they really did replace me in a day. That was the day I knew where I should be.")]:[]),
+    ...(cupFah(G)?[cupFahS("angry","One day, huh!? Then let's see in the final whose kick lands louder, the new girl's or mine!")]:[wait])];}
+/* the old kneeling pair, or the new one, after our semi-final */
+function cupSemiTalk(G){const wait={n:"fah",f:"happy",t:"I said I'd wait! Get ready!"},mine=cupFahS("happy","My old camp in the final! I'm going up first!");
+  if(cupPloyRv(G))return [{n:"ploy",f:"happy",t:"You made it, Sirichai. …I'll be waiting in the final. I won't hold back."},cupFah(G)?mine:wait];
+  return [...(cupPet(G)?[{n:"nar",t:"At ringside, someone in gold-trimmed black has been watching since round one."},cupPetS("See you in the final. …I'm the one standing in Ploy's place now.")]:[]),
+    ...(cupPloy(G)&&cupPet(G)?[cupPloyS("sad","It's cold in that spot, Petchara. …See you in the final.")]:[]),cupFah(G)?mine:wait];}
 function cupRoundResult(G,n){const C=G.cup,R=(C.res[n]||[]),w=R.filter(r=>r.w).length,sent=(C.lineup[n]||[]).length,won=w>=2;
   const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"Win":"Loss"} ${G.F[r.b].name}`).join(" · ")||"no bouts";
   if(won){C.round=n+.5;G.rep+=1;
     return [{n:"nar",t:`Result of the ${n===1?"first round":"semi-final"}: ${lines} · Sirichai win ${w} to ${3-w}`},
      n===1?{n:"coach",t:"Through the first round! Grandpa Chai must be smiling. On to the semi-final."}:{n:"coach",t:"Into the final! This time we get Golden Tiger at full strength."},
-     ...(n===2?[{n:"ploy",f:"happy",t:"You made it, Sirichai. …I'll be waiting in the final. I won't hold back."},{n:"fah",f:"happy",t:"I said I'd wait! Get ready!"}]:[])];}
+     ...(n===2?cupSemiTalk(G):[])];}
   C.out=n;C.round=n+.5;
   return [{n:"nar",t:`Result of the ${n===1?"first round":"semi-final"}: ${lines} · Sirichai lose ${w} to ${3-w}`+(sent<3?` (only ${sent} fighters)`:"")},
    {n:"coach",t:sent<3?"A team that isn't full loses before it gets in the ring. Next year this camp needs more people.":"We lost, but everyone fought to the bell. I'm proud."},
-   {n:"kati",f:"sad",l:"casual",t:"…The final will be Golden Tiger against someone. I want to go and watch. I want to see how Ploy and Fah fight."}];}
+   {n:"kati",f:"sad",l:"casual",t:!cupPloyRv(G)?"…The final will be Golden Tiger against someone. I want to go and watch. I want to see how Golden Tiger fights with its new faces.":cupFah(G)?"…The final will be Golden Tiger against someone. I want to go and watch. I want to see how Ploy fights without Fah beside her.":"…The final will be Golden Tiger against someone. I want to go and watch. I want to see how Ploy and Fah fight."}];}
 
 function cupFinalSteps(G){const C=G.cup;C.round=3;const L=cupBook(G,3),bouts=L.map(([a,b])=>`${G.F[a].name} vs ${G.F[b].name}`).join(" · ");
+  const Rv=cupPloyRv(G),F=cupFah(G),P=cupPloy(G),us=x=>({...x,...(F?{l:"casual"}:{})}),seat=[P&&(G.prodigy||{}).A,(G.prodigy||{}).B].map(id=>id&&G.F[id]).filter(f=>f&&f.camp==="rival").map(f=>f.name).join(" · ");/* who sits where they used to */
   return [{n:"nar",t:"District hall, the press call for the District Cup final. On the left, Sirichai's red sign, freshly painted by Kru Daeng. On the right, a life-size golden tiger."},
-   {n:"npc",who:"Boss Suea",t:"Last year this camp had one fighter. Three this year is already an achievement. Don't get your hopes up for the cup."},
-   {n:"ploy",f:"happy",t:"Boss, talk a little less. We're the ones getting in the ring."},
-   {n:"nar",t:"Ploy gets up from her chair more slowly than usual, one hand on the table edge as she stands. Fah glances at Ploy's knee, then quickly looks away."},
-   {n:"fah",f:"angry",t:"I'm going to win. My way. And I'll dance when I win. Try and stop me!"},
-   {n:"nar",t:"In the corner, Golden Tiger's head coach stands with his arms folded, noting something on his tablet every time Ploy moves her leg."},
-   {inject:G2=>inCamp(G2,"rin")?[{n:"rin",f:"sad",l:"casual",t:"…Ploy's left knee isn't taking full weight. If I can see it, that coach can too."}]:[{n:"kati",f:"sad",l:"casual",t:"Kru, is Ploy walking strangely, or am I imagining it?"}]},
-   {n:"coach",t:"Just watch what happens in the ring for now. Their camp's business will come out on its own."},
+   cupBoss(F||!Rv?"This camp built its team from what Golden Tiger threw away. They can forget about the cup.":"Last year this camp had one fighter. Three this year is already an achievement. Don't get your hopes up for the cup."),
+   ...(Rv?[{n:"ploy",f:"happy",t:"Boss, talk a little less. We're the ones getting in the ring."},
+     {n:"nar",t:F?"Ploy gets up from her chair more slowly than usual, one hand on the table edge as she stands. On our side, Fah can't take her eyes off Ploy's knee.":"Ploy gets up from her chair more slowly than usual, one hand on the table edge as she stands. Fah glances at Ploy's knee, then quickly looks away."}]
+    :[...(seat&&F?[{n:"nar",t:(P?"Ploy and Fah sit on the red-banner side. Their old seats on the gold-tiger side now belong to ":"Fah sits on the red-banner side. Her old seat on the gold-tiger side now belongs to ")+seat}]:[]),
+     ...(P?[cupPloyS("happy","Boss, talk a little less. We're the ones getting in the ring.")]:[])]),
+   us({n:"fah",f:"angry",t:"I'm going to win. My way. And I'll dance when I win. Try and stop me!"}),
+   ...(Rv?[{n:"nar",t:"In the corner, Golden Tiger's head coach stands with his arms folded, noting something on his tablet every time Ploy moves her leg."},
+     {inject:G2=>inCamp(G2,"rin")?[{n:"rin",f:"sad",l:"casual",t:"…Ploy's left knee isn't taking full weight. If I can see it, that coach can too."}]:[{n:"kati",f:"sad",l:"casual",t:"Kru, is Ploy walking strangely, or am I imagining it?"}]},
+     {n:"coach",t:"Just watch what happens in the ring for now. Their camp's business will come out on its own."}]
+    :[{n:"coach",t:"Whose corner anyone used to stand in doesn't matter. On fight day, just look at who's standing in yours."}]),
    {n:"nar",t:L.length?`(Final, week ${C.wk[3]}: ${bouts}${L.length<3?` · ${3-L.length} short, counted as losses`:""})`:"(Nobody is fit to fight. Sirichai withdraws from the final)"}];}
 
 function cupFinalResult(G){const C=G.cup,R=C.res[3]||[],w=R.filter(r=>r.w).length,won=w>=2;C.done=1;C.doneAbs=absWeek(G);C.won=won?1:0;
-  const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"Win":"Loss"} ${G.F[r.b].name}`).join(" · ");const vsPloy=R.find(r=>r.b==="ploy");
+  const lines=R.map(r=>`${G.F[r.a].name} ${r.w?"Win":"Loss"} ${G.F[r.b].name}`).join(" · ");const vsPloy=R.find(r=>r.b==="ploy"),Rv=cupPloyRv(G),F=cupFah(G),P=cupPloy(G),Pt=cupPet(G);
   const head=[{n:"nar",t:`District Cup final: ${lines} · ${won?"Sirichai win":"Golden Tiger win"} ${won?w:3-w} to ${won?3-w:w}`}];
   if(won){G.rep+=4;roster(G).forEach(f=>{f.morale=Math.min(100,(f.morale||0)+10);});
     return [...head,{n:"nar",t:"The district chief hands the little silver cup to Kru Daeng. He holds it in both hands, as if scared he'll drop it."},
      {n:"coach",t:"…The camp's first cup since Grandpa Chai."},
-     ...(vsPloy&&vsPloy.w?[{n:"ploy",f:"sad",t:"You beat me. Remember I wasn't holding back today."}]:[{n:"ploy",f:"happy",t:"I won my bout, but your team won. …Congratulations, Sirichai."}]),
-     {n:"nar",t:"At ringside, Golden Tiger's head coach calls Ploy and Fah into the dressing room. The door slams."},
-     {n:"fah",f:"sad",t:"(Through the door) …But Ploy's knee is hurt! You know it is!"},
+     ...(Rv?(vsPloy&&vsPloy.w?[{n:"ploy",f:"sad",t:"You beat me. Remember I wasn't holding back today."}]:[{n:"ploy",f:"happy",t:vsPloy?"I won my bout, but your team won. …Congratulations, Sirichai.":"Your team won. …Congratulations, Sirichai."}])
+      :[...(Pt?[cupPetS("…Today Sirichai fought as if someone was standing behind you the whole time. I've never felt that.")]:[]),...(P?[cupPloyS("happy","At my old camp, you won and then trained again the same night. …Today I just want to sit and look at the cup.")]:[])]),
+     ...(Rv&&!F?[{n:"nar",t:"At ringside, Golden Tiger's head coach calls Ploy and Fah into the dressing room. The door slams."},{n:"fah",f:"sad",t:"(Through the door) …But Ploy's knee is hurt! You know it is!"}]
+      :Rv?[{n:"nar",t:"At ringside, Golden Tiger's head coach calls Ploy into the dressing room. The door slams."},cupFahS("sad","Ploy's knee is hurt, and the coach knows it! …I'm not in there anymore. Who's going to speak up for her?")]
+      :[{n:"nar",t:"At ringside, Golden Tiger's head coach calls his fighters into the dressing room. The door slams."},...(F?[cupFahS("sad","…I remember that door. I don't want anyone to ever hear it again.")]:[])]),
      {n:"nar",t:"(District Cup won · Fame +4 · camp morale +10)"}];}
-  G.rep+=1;return [...head,{n:"nar",t:"The little silver cup is in Boss Suea's hands. He holds it up to every camera in the room, but neither Ploy nor Fah smiles."},
+  G.rep+=1;return [...head,{n:"nar",t:!Rv?"The little silver cup is in Boss Suea's hands. He holds it up to every camera in the room, but not one of his fighters smiles.":F?"The little silver cup is in Boss Suea's hands. He holds it up to every camera in the room, but Ploy never smiles.":"The little silver cup is in Boss Suea's hands. He holds it up to every camera in the room, but neither Ploy nor Fah smiles."},
    {n:"coach",t:"Losing in a final is nothing to be ashamed of. A camp with one fighter last year made it to the final."},
-   {n:"ploy",f:"sad",t:"Winning feels like nothing. …The coach says we train again tonight, 'so the captain sets an example'."},
-   {n:"fah",f:"angry",t:"Ploy's knee is swollen!"},
+   ...(Rv?[{n:"ploy",f:"sad",t:"Winning feels like nothing. …The coach says we train again tonight, 'so the captain sets an example'."},{n:"fah",f:"angry",...(F?{l:"casual"}:{}),t:"Ploy's knee is swollen!"}]
+    :[...(Pt?[cupPetS("Winning feels like nothing. …The coach says we train again tonight, 'so the captain sets an example'.")]:[]),...(P&&Pt?[cupPloyS("sad","…I listened to that line for ten years, Petchara. If you ever get tired, this camp's door has no lock.")]:F?[cupFahS("angry","You won and you still have to train!? …That's exactly why I left.")]:[])]),
    {n:"nar",t:"(District Cup final · Fame +1)"}];}
 
 function cupWatch(G){const C=G.cup;C.done=1;C.doneAbs=absWeek(G);C.won=0;
+  const Rv=cupPloyRv(G),F=cupFah(G),K=t=>({n:"kati",f:"sad",l:"casual",t});
   return [{n:"nar",t:"District Cup final. The whole Sirichai camp watches from row ten. Golden Tiger beat the Mae Rim All-Stars three–nil."},
-   {n:"nar",t:"Ploy wins her bout but comes down the steps almost on one leg. Fah runs to hold her up. Golden Tiger's head coach pulls Fah away by the arm."},
-   {n:"kati",f:"sad",l:"casual",t:"…Kru, why won't they let Fah help Ploy?"},
+   ...(Rv&&!F?[{n:"nar",t:"Ploy wins her bout but comes down the steps almost on one leg. Fah runs to hold her up. Golden Tiger's head coach pulls Fah away by the arm."},K("…Kru, why won't they let Fah help Ploy?")]
+    :Rv?[{n:"nar",t:"Ploy wins her bout but comes down the steps almost on one leg. Nobody goes to hold her up. Fah jumps up from row ten, but the guards won't let her through."},cupFahS("sad","…I used to be the one who held her up. Now nobody does.")]
+    :[{n:"nar",t:"Golden Tiger's new captain wins her bout but can barely walk down the steps. A teammate runs to hold her up. The head coach pulls the girl away by the arm."},K("…Kru, why won't they let friends help each other?"),...(F?[cupFahS("sad","…That used to be me and Ploy.")]:[])]),
    {n:"coach",t:"A camp that won't let its people help each other doesn't last long, however big the cup."}];}
 
 /* ---------- v1.91.256 (Man): Grandpa Chai's letter box — opened one letter at a time through year 2; seeds for Arcs 3 and 4 ---------- */
@@ -19875,16 +19938,16 @@ const YB_MS=[
     {t:"\"Wasting time is fine. Today your time is yours\"",fx:G=>add(G,"prod_B","bond",4),then:[xB("pout","…My time."),xN("She says it twice more, as if testing her own voice, then orders two cups of coconut ice cream and eats them slower than you've ever seen.")]}]},
    xB("happy",yL(G,"Next rest day I'm booking you for the whole day. No other plans.","Next rest day I'll try it alone… if I can't manage, I'll call."))]},
  {bg:"river_dawn",steps:G=>{const won=G.flags&&G.flags.tgEnd==="won";return [xN("Before dawn, someone is already waiting at the temple yard before Baiyok — black-and-gold tracksuit, hair tied high. Petchara."),
-   {n:"npc",who:"Petcha",t:won?"Nobody orders me to come anymore… I came on my own.":"Coach doesn't know I'm here. I said I was running further than usual."},
+   {n:"npc",who:"Petchara",t:won?"Nobody orders me to come anymore… I came on my own.":"Coach doesn't know I'm here. I said I was running further than usual."},
    xB("pout","…I thought you were angry with me, for leaving and abandoning you there alone."),
-   {n:"npc",who:"Petcha",t:"Of course I'm angry. I've been angry since we were thirteen — when the coach picked you first, when everyone called you the prodigy and called me 'the other one'."},
+   {n:"npc",who:"Petchara",t:"Of course I'm angry. I've been angry since we were thirteen — when the coach picked you first, when everyone called you the prodigy and called me 'the other one'."},
    xB("sad","…When you were sick at fifteen and they made you train anyway, I saw it and said nothing. I'm sorry, Petchara. I've wanted to say that for five years."),
    xN("Petchara is quiet for a long time, then laughs softly."),
-   {n:"npc",who:"Petcha",t:"I envied you for five years… but the day you walked out of the camp, I realised you never had a single friend. At least I had trainees to run with."},
+   {n:"npc",who:"Petchara",t:"I envied you for five years… but the day you walked out of the camp, I realised you never had a single friend. At least I had trainees to run with."},
    {n:"nar",t:"They both turn to look at you.",choice:[
-    {t:"\"It's not too late to start being friends now\"",fx:G2=>add(G2,"prod_B","bond",4),then:[{n:"npc",who:"Petcha",t:"…Friends who fight each other twice a year."},xB("happy","Fight all out every time, and eat porridge together afterwards.")]},
+    {t:"\"It's not too late to start being friends now\"",fx:G2=>add(G2,"prod_B","bond",4),then:[{n:"npc",who:"Petchara",t:"…Friends who fight each other twice a year."},xB("happy","Fight all out every time, and eat porridge together afterwards.")]},
     {t:"Hand them a rope each and step back",fx:G2=>add(G2,"prod_B","bond",4),then:[xN("Golden Tiger's two prodigies skip rope side by side without a word. Their ropes slowly fall into the same rhythm, with nobody counting."),xB("happy","…Five hundred. You still skip a little faster than me.")]}]},
-   {n:"npc",who:"Petcha",t:won?"Come see the trainees at the camp some Sunday. There are rest days there now — I wrote the sign myself.":"If that place can change one day, I want you to come and see… but I have to get to training now. Coach is timing me."},
+   {n:"npc",who:"Petchara",t:won?"Come see the trainees at the camp some Sunday. There are rest days there now — I wrote the sign myself.":"If that place can change one day, I want you to come and see… but I have to get to training now. Coach is timing me."},
    xB("happy","Item nine in my notebook, 'Apologise to Petchara'… crossed out.")];}},
  {bg:"food",steps:G=>[xN("A Buddhist holy day; the porridge shop is closed. Baiyok's grandmother opens an old wooden chest from under her bed in front of you both."),
    xN("Inside: a faded red prajiad, a black-and-white photo of a short-haired girl in boxing shorts, and a poster from the San Kamphaeng temple fair, 1975."),
@@ -19985,7 +20048,7 @@ Object.assign(CARDS,{
  xl_by_r3:{c:"prod_B",xl:1,r:"R",t:"Ai Chan's Prajiad",hint:"Hear the story of Baiyok's grandmother's boxing",bg:"food",need:G=>!!G.seen.yb_ms_4,steps:[
   xN("A faded red prajiad tied around her upper arm, in the tight old knot Grandma tied."),xB("happy","Fifty years ago it was on Grandma's arm, in fights where nobody knew she was a woman."),xB("pout","…Now everyone knows. I fight under my own name. So does Grandma.")]},
  xl_by_sr2:{c:"prod_B",xl:1,r:"SR",t:"Two Prodigies",hint:"Baiyok and Petchara make peace",bg:"river_dawn",need:G=>!!G.seen.yb_ms_3,steps:[
-  xN("The temple yard at dawn. Two skipping ropes swing to one rhythm, white and black kit an arm's length apart."),{n:"npc",who:"Petcha",t:"Five years standing side by side in photos, and today we finally skipped rope together."},xB("happy","…Next year we'll fight each other, and eat rice porridge together afterwards.")]},
+  xN("The temple yard at dawn. Two skipping ropes swing to one rhythm, white and black kit an arm's length apart."),{n:"npc",who:"Petchara",t:"Five years standing side by side in photos, and today we finally skipped rope together."},xB("happy","…Next year we'll fight each other, and eat rice porridge together afterwards.")]},
  xl_by_ssr2:{c:"prod_B",xl:1,r:"SSR",t:"The One Who Counts",hint:"Baiyok's last chapter — Sunday Temple Yard",bg:"river_dawn",need:G=>!!G.seen.yb_ms_6,steps:[
   xN("A small wooden sign hangs from the tamarind branch, the handwriting as neat as print: 'Sunday Temple Yard — No Whistles'"),xN("Under the sign, Baiyok squats with her little notebook, counting skips for four children one at a time."),
   xB("happy","Grandma counted for me. You counted for me… today I can count for someone else."),xB("flustered","Don't take a picture while I'm smiling… you already did? Then send it to Grandma too.")]}});
@@ -25242,7 +25305,7 @@ if(typeof ACT!=="undefined"){Object.assign(ACT,{
   pdsel:d=>{UI.pdSel=d.v;render();},
   pdno:()=>{const m=pdMail(G);if(m){m.done=true;m.declined=true;}UI.modal=null;save();render();},
   pdgo:()=>{const id=pdSel(G),wk=id&&pdBook(G,id);UI.modal=null;save();if(wk){AU.sfx("sign");toast(`${G.F[id].name} duels Ploy in week ${wk}`);}render();}});
-  const go=ACT.arcgo;ACT.arcgo=d=>{if(d&&d.v==="pduel"){const m=pdMail(G);if(m&&pdReady(G)){ACT.mopen({v:m.id});return;}return go.call(ACT,{v:pdBk(G)?"fights":"home"});}return go.apply(ACT,arguments);};}
+  /* a plain function, not an arrow: "arguments" does not exist in an arrow, and the button did nothing since v1.91.556 */const go=ACT.arcgo;ACT.arcgo=function(d){if(d&&d.v==="pduel"){const m=pdMail(G);if(m&&pdReady(G)){ACT.mopen({v:m.id});return;}return go.call(ACT,{v:pdBk(G)?"fights":"home"});}return go.apply(ACT,arguments);};}
 /* the first letter gets a short scene; the later ones just arrive */
 if(typeof EVENTS!=="undefined")EVENTS.push({id:"pd_first",pri:3,look:"casual",bg:"camp",when:G=>pdOn(G)&&!!pdMail(G)&&pdReady(G),steps:[
   {n:"nar",t:"A letter is tucked into the camp fence. The handwriting is too neat to be anyone's from around here"},
@@ -25455,7 +25518,7 @@ function cuBond(G,f){if(!cuOn()||!f||f.camp!=="player")return null;const wk=type
 if(typeof scTrainMul==="function"){const o=scTrainMul;window.scTrainMul=scTrainMul=function(G,f,k){const m=o.apply(this,arguments);try{const b=cuBond(G,f);if(b&&b.tr.includes(k))return m*CU_BOND_MUL;}catch(e){}return m;};}
 /* ---- 2. SSR finisher ---- */
 if(typeof scProc==="function"){const o=scProc;window.scProc=scProc=function(F,s,key,w){const r=o.apply(this,arguments);try{if(r&&cuOn()&&!s.ultDone){const C=CARDS[r.id],own=(G.cards||{})[r.id];
-  if(C&&C.r==="SSR"&&own&&(own.lv||1)>=3){s.ultDone=1;const df=s===F.A?F.B:F.A;df.hp=Math.max(1,df.hp-CU_ULT_DMG);r.t=`Finisher! ${C.t}`;r.ult=1;}}}catch(e){}return r;};}
+  if(C&&C.r==="SSR"&&own&&(own.lv||1)>=3){s.ultDone=1;const df=s===F.A?F.B:F.A;df.hp=Math.max(1,df.hp-CU_ULT_DMG);r.t=typeof finWord==="function"&&finWord()?`Card assist! ${C.t}`:`Finisher! ${C.t}`;r.ult=1;}}}catch(e){}return r;};}
 /* ---- 3. region set bonus ---- */
 function cuSets(G,f){const n={};for(const id of scList(G,f)){const r=CU_REGION[cuOwner(id)];if(r)n[r]=(n[r]||0)+1;}const out=[];for(const r in n)if(n[r]>=2)out.push({r,n:n[r],fx:CU_SET[r][Math.min(3,n[r])]});return out;}
 if(typeof scFightMods==="function"){const o=scFightMods;window.scFightMods=scFightMods=function(f,sk){o.apply(this,arguments);try{if(!cuOn())return;const g=Array.isArray(f.scards)?f:G.F[f.id];if(!g||g.camp!=="player")return;
@@ -28831,13 +28894,15 @@ const SK_LI={kati:["v_naga","v_thunder","v_shield"],mali:["v_elephant","v_wind",
 const skPips=(r,can)=>`<span class="q-pp" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=r?"on":can&&i===r+1?"nx":""}"></i>`).join("")}</span>`;
 
 /* which tab is open on each side; the first time, one where something can be raised, else the one she has built most */
-function skOpen(f,mine){const M=UI.skTwo&&UI.skTwo.id===f.id?UI.skTwo:(UI.skTwo={id:f.id}),q=UI.skLine;if(q&&q.id===f.id){M[q.li<3?"a":"b"]=q.li;M.fam=q.li<3?"a":"b";UI.skLine=null;}if(!M.fam)M.fam="a";
+/* which family a line belongs to: her school (0-2), the open lines (3-5), the four regions (6, only once that chapter runs: rgfin.js) */
+const skFam=li=>li<3?"a":li<6?"b":"c",skHas4=f=>typeof sk4Run==="function"&&sk4Run(G)&&skillList(f.id).some(s=>s.rg4);
+function skOpen(f,mine){const M=UI.skTwo&&UI.skTwo.id===f.id?UI.skTwo:(UI.skTwo={id:f.id}),q=UI.skLine;if(q&&q.id===f.id){const k=skFam(q.li);M[k]=q.li;M.fam=k;UI.skLine=null;}if(!M.fam)M.fam="a";
   const L=skillList(f.id),R=(k,A)=>{if(M[k]!=null)return;const c=mine&&A.find(li=>L.some(s=>s.line===li&&skState(f,s,mine).st==="can"));if(c!=null&&c!==false){M[k]=c;return;}
     const p=A.map(li=>skLineN(f,L,li));M[k]=A[p.indexOf(Math.max(...p))];};
-  R("a",[0,1,2]);R("b",[3,4,5]);return M;}
+  R("a",[0,1,2]);R("b",[3,4,5]);M.c=6;if(M.fam==="c"&&!skHas4(f))M.fam="a";return M;}
 const skLineN=(f,L,li)=>L.reduce((n,s)=>s.line===li?n+((f.skills&&f.skills[s.id])||0):n,0);
 /* point at a move: its tab opens too. Tap it again and the bar goes away */
-function skAim(id,v,keep){const s=skillDef(id,v);if(!s)return;if(!keep&&UI.skSel===id+":"+v){UI.skSel=null;return;}UI.skSel=id+":"+v;UI.skAimT=performance.now();if(!UI.skTwo||UI.skTwo.id!==id)UI.skTwo={id};UI.skTwo[s.line<3?"a":"b"]=s.line;UI.skTwo.fam=s.line<3?"a":"b";}
+function skAim(id,v,keep){const s=skillDef(id,v);if(!s)return;if(!keep&&UI.skSel===id+":"+v){UI.skSel=null;return;}UI.skSel=id+":"+v;UI.skAimT=performance.now();if(!UI.skTwo||UI.skTwo.id!==id)UI.skTwo={id};UI.skTwo[skFam(s.line)]=s.line;UI.skTwo.fam=skFam(s.line);}
 const skPicked=(f,M)=>{const k=UI.skSel&&UI.skSel.startsWith(f.id+":")?UI.skSel.slice(f.id.length+1):null;return k&&skillList(f.id).find(s=>s.id===k&&s.line===M[M.fam])||null;};
 
 /* the last part of a move's text holds its numbers, all of them per step: "+3%" at step 2 reads "+6%" */
@@ -28854,31 +28919,31 @@ const skLum=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.substr(i,2),16)/255;r
 const skSchool=L=>{const S=SCHOOLS[(L.find(s=>s.school&&s.school!=="build")||{}).school]||{name:"",color:"#e23b4e"};let c=S.color;if(/^#[0-9a-f]{6}$/i.test(c)){const k=[1,.94,.88,.82,.76,.7].find(k=>skInk(skDim(c,k))==="#fff");c=skDim(c,k||.95);}return {name:S.name,color:c};};
 /* ---------- the two families (Man: "if it is too tight show one at a time, the whole width, and give these two tabs icons") ----------
    two big tabs, the open one runs into its three branches and the tree under them */
-function skFamHTML(f,mine,L,M){const N=(SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["Line 1","Line 2","Line 3"]).concat(SK_SHARED),sc=skSchool(L),up=li=>mine&&L.some(s=>s.line===li&&skState(f,s,mine).st==="can"),A={a:[0,1,2],b:[3,4,5]},pl='<em class="q-plus">+</em>',
+function skFamHTML(f,mine,L,M){const N=(SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["Line 1","Line 2","Line 3"]).concat(SK_SHARED),sc=skSchool(L),up=li=>mine&&L.some(s=>s.line===li&&skState(f,s,mine).st==="can"),A={a:[0,1,2],b:[3,4,5],c:[6]},rg=skHas4(f),FC={a:sc.color,b:SK_BC,c:SK_RC},pl='<em class="q-plus">+</em>',
   fam=(k,ic,n,t,c)=>`<button data-act="skfam" data-id="${f.id}" data-v="${k}" aria-pressed="${M.fam===k}" style="--qc:${c};--qi:${skInk(c)}"><i class="q-ic">${PIC(ic)}</i><span><b>${n}</b><small>${t}</small></span>${M.fam!==k&&A[k].some(up)?pl:""}</button>`;
-  return `<div class="q-fam" style="--qc:${M.fam==="b"?SK_BC:sc.color}"><div class="q-f2" role="group" aria-label="Choose a path">${fam("a","v_gate","School",` ${sc.name}`,sc.color)}${fam("b","v_glove","Training path","Open to all",SK_BC)}</div>
-   <div class="q-tabs" role="group" aria-label="${M.fam==="b"?"Training path":"School"}">${A[M.fam].map(i=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${M[M.fam]===i}"><b>${skShort(N[i])}</b>${M[M.fam]!==i&&up(i)?pl:""}</button>`).join("")}</div></div>`;}
-const SK_BC="#e9d9b2";
+  return `<div class="q-fam" style="--qc:${FC[M.fam]}"><div class="q-f2${rg?" n3":""}" role="group" aria-label="Choose a path">${fam("a","v_gate","School",` ${sc.name}`,sc.color)}${fam("b","v_glove","Training path","Open to all",SK_BC)}${rg?fam("c","v_mountain","Four Regions","From four regions",SK_RC):""}</div>
+   ${M.fam==="c"?`<div class="q-rg4">${sk4Head()}</div>`:`<div class="q-tabs" role="group" aria-label="${M.fam==="b"?"Training path":"School"}">${A[M.fam].map(i=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${M[M.fam]===i}"><b>${skShort(N[i])}</b>${M[M.fam]!==i&&up(i)?pl:""}</button>`).join("")}</div>`}</div>`;}
+const SK_BC="#e9d9b2",SK_RC="#2f7f86";
 
 /* ---------- one tree ---------- */
 const QX=[50,20,80],QRH=94,QTL=30;
 /* c l r l r c, then the two roots side by side all the way down */
-function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line===li),eq=equipped(f),T=L.filter(s=>s.br==null).sort((a,b)=>a.row-b.row),six=T.length>4,rr=six?4:3,lang=window.LANG||"th",rh=QRH+(lang==="en"?15:0),pos={};
-  T.forEach((s,i)=>pos[s.id]=six?[[0,0],[1,1],[2,1],[1,2],[2,2],[0,3]][i]:[[0,0],[1,1],[2,1],[1,2]][i]);let end=rr;
+function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line===li),eq=equipped(f),T=L.filter(s=>s.br==null).sort((a,b)=>a.row-b.row),six=T.length>4,rr=li===6?2:six?4:3,lang=window.LANG||"th",rh=QRH+(lang==="en"?15:0),pos={};
+  T.forEach((s,i)=>pos[s.id]=li===6?[1+i%2,i>>1]:six?[[0,0],[1,1],[2,1],[1,2],[2,2],[0,3]][i]:[[0,0],[1,1],[2,1],[1,2]][i]);let end=rr;
   for(const s of L)if(s.br!=null){pos[s.id]=[s.br?2:1,rr+s.nd-1];end=Math.max(end,rr+s.nd);}
   const Y=r=>14+r*rh+(r>=rr?QTL:0),rk=s=>(f.skills&&f.skills[s.id])||0,by=Object.fromEntries(L.map(s=>[s.id,s]));
   const V=(x,y0,y1,c,e)=>`<i class="q-w ${c}" ${e} style="left:${QX[x]}%;top:${Math.min(y0,y1)}px;height:${Math.abs(y1-y0)}px"></i>`,H=(a,b,y,c,e)=>{const p=Math.min(QX[a],QX[b]),q=Math.max(QX[a],QX[b]);return `<i class="q-w h ${c}" ${e} style="left:${p}%;top:${y}px;width:${+(q-p).toFixed(2)}%"></i>`;};
   let w="";for(const s of L){const p=by[s.pre];if(!p)continue;const [x1,r1]=pos[p.id],[x2,r2]=pos[s.id],y1=Y(r1)+25,y2=Y(r2)+25,c=rk(p)?"on":"",e=`data-e="${s.id}"`,ym=Y(r2)-10-(r2===rr?QTL:0);
     w+=x1===x2?V(x1,y1,y2,c,e):r1===r2?H(x1,x2,y1-2,c,e):V(x1,y1,ym,c,e)+H(x1,x2,ym-2,c,e)+V(x2,ym,y2,c,e);}
-  let n=0;const nd=L.map(s=>{const t=skState(f,s,mine),[x,r]=pos[s.id],lv=t.st==="lock"&&t.B&&t.B.find(b=>b.t==="lv"),has=t.r>0,can=t.st==="can",on=eq.includes(s.id)&&mine,pk=s===sel;
+  let n=0;const nd=L.map(s=>{const t=skState(f,s,mine),[x,r]=pos[s.id],lv=t.st==="lock"&&t.B&&t.B.find(b=>b.t==="lv"),r4=t.st==="lock"&&t.B&&t.B.find(b=>b.t==="rg"),has=t.r>0,can=t.st==="can",on=eq.includes(s.id)&&mine,pk=s===sel;
     return `<button class="q-nd ${has?"has":can?"can":"lock"}${s.passive?" pas":""}${s.nd===5?" leg":""}${on?" eq":""}${pk?" pk":""}" style="left:${QX[x]}%;top:${Y(r)}px" data-act="sksel" data-id="${f.id}" data-v="${s.id}" aria-pressed="${pk}" aria-label="${s.name} rank ${t.r}/3">
-      <span class="q-o"><span class="q-cr"><span>${skPic(s,pk?"go":can?"wk":"")}</span></span>${has||can?skPips(t.r,can):lv?`<em class="q-lv">Lv.${lv.v}</em>`:""}</span><b class="q-nn">${s.name}</b></button>`;}).join("");
+      <span class="q-o"><span class="q-cr"><span>${skPic(s,pk?"go":can?"wk":"")}</span></span>${has||can?skPips(t.r,can):lv?`<em class="q-lv">Lv.${lv.v}</em>`:""}</span><b class="q-nn">${s.name}</b>${r4?`<em class="q-r4">${sk4Tag(r4)}</em>`:""}</button>`;}).join("");
   const R=skRoot(f,{line:li,br:0}),R1=skRoot(f,{line:li,br:1}),lab=R&&R1&&L.some(s=>s.br!=null)?`<span class="q-rt a" style="top:${Y(rr)-QTL}px">${R.n}</span><span class="q-rt b" style="top:${Y(rr)-QTL}px">${R1.n}</span>`:"";
   return `<div class="q-col ${k}"><div class="q-tr" style="height:${Y(end)-6}px">${w}${lab}${nd}</div></div>`;}
 
 /* ---------- the move you tapped: takes the place of the two rows above, so the tree never shrinks or jumps ---------- */
 function skBarHTML(f,mine,s){const t=skState(f,s,mine),on=equipped(f).includes(s.id),R=skRoot(f,s),c=SK_COST[skillKind(s).k]||SK_COST.atk,cost=c[Math.max(0,t.r-1)],tale=skTale(s);
-  const why=t.st==="lock"&&t.B?t.B.map(b=>b.t==="pre"?`Needs "${skillDef(f.id,b.id).name}" first`:b.t==="lv"?`Needs Lv.${b.v}`:b.t==="stat"?`${SK_AN[b.k]} ${fmtA(b.have)}/${fmtA(b.v)}`:"").filter(Boolean).join(" · "):t.st==="nosp"?"No points · level up for more":"";
+  const why=t.st==="lock"&&t.B?t.B.map(b=>b.t==="pre"?`Needs "${skillDef(f.id,b.id).name}" first`:b.t==="lv"?`Needs Lv.${b.v}`:b.t==="stat"?`${SK_AN[b.k]} ${fmtA(b.have)}/${fmtA(b.v)}`:b.t==="rg"?sk4Why(b):"").filter(Boolean).join(" · "):t.st==="nosp"?"No points · level up for more":"";
   const eqb=mine&&t.r&&!s.passive;
   return `<div class="q-det${s.passive?" pas":""}" role="region" aria-label="${s.name}"><button class="q-cl" data-act="skoff" aria-label="Close details">✕</button><span class="q-big">${skPic(s,"go")}</span><div class="q-tx"><div class="q-nm"><b>${s.name}</b>${skPips(t.r,t.st==="can")}</div>
     <small class="q-kd">${s.passive?"Passive, always on":cost?`Tap in a fight · energy ${cost}`:"Tap in a fight · free"}${R?` · ${s.nd===5?"Legendary":R.n}`:""}</small><div class="q-fx">${skNumsHTML(s,t.r,mine&&t.r<3)}</div>${tale?`<small class="q-tale">${tale}</small>`:""}</div>
@@ -28902,9 +28967,9 @@ const skGrp=(t,h,c)=>`<section class="q-g ${c||""}"><b class="q-gl">${t}</b>${h}
 function skPowRow(f,mine){const L=TRAITS[f.id],cur=traitOf(f);if(!L||!cur)return "";const me=f.camp==="player",lv=traitLv(f),b=traitBlock(f),T=L.find(t=>t.id===cur),up=mine&&me&&lv<TR_MAX;
   return skGrp(`Hidden power ${me?` <i>Lv.${lv}</i>`:""}`,`<div class="q-pr"><div class="q-cap n${L.length}" role="group" aria-label="Choose a hidden power">${(mine?L:[T]).map(t=>mine?`<button data-act="${cur===t.id?"sksh":"trait"}" data-id="${f.id}" data-v="${cur===t.id?"pow":t.id}" aria-pressed="${cur===t.id}"><b>${t.name}</b></button>`:`<span aria-pressed="true"><b>${t.name}</b></span>`).join("")}</div>
     ${up?`<button class="btn gold q-pu" data-act="trup" data-id="${f.id}" ${b?"disabled":""} aria-label="Raise hidden power, costs ${TR_COST} points">Up<i>${PIC("star")}${TR_COST}</i></button>`:me&&mine?"<span class=\"q-full\">Max</span>":""}<button class="q-hlp" data-act="sksh" data-v="pow" data-id="${f.id}" aria-label="What hidden power does">?</button></div>`,"q-pow");}
-function skTopHTML(f,mine,sel){const eq=equipped(f),nw=Object.keys(G.ramNew||{}).length,sg=SIGNATURE[f.id],own=sg&&hasSignature(f),pk=skPerk(f);
+function skTopHTML(f,mine,sel){const fc=typeof sk4Run==="function"&&sk4Run(G)&&FINM[f.id]&&f.camp==="player"?finCarried(G,f):null,eq=equipped(f),nw=Object.keys(G.ramNew||{}).length,sg=SIGNATURE[f.id],own=sg&&hasSignature(f),pk=skPerk(f);
   const x=(k,l,v,c,d)=>`<button class="q-x ${c||""}" data-act="sksh" data-v="${k}" data-id="${f.id}"><small>${l}</small><b>${v}</b>${d||""}</button>`;
-  const X=[sg||pk?x("sig","Finisher",sg?own?sg.name:`♥ ${Math.round(f.bond||0)}/60`:"Signature move",sg&&!own?"no":"gold"):"",
+  const X=[sg||pk?x("sig","Finisher",fc?fc.n:sg?own?sg.name:`♥ ${Math.round(f.bond||0)}/60`:"Signature move",sg&&!own&&!fc?"no":"gold"):"",
     mine?x("ram","Wai khru",`${ramEquip(f).length}/3 set`,"",nw?'<i class="tdot2"></i>':""):""].filter(Boolean),xs=X.length?`<div class="q-xs n${X.length}">${X.join("")}</div>`:"";
   const slots=`<div class="q-sl" role="group" aria-label="Carried into the ring">${[0,1,2].map(i=>{const s=eq[i]&&skillDef(f.id,eq[i]);return s?`<button class="q-s${sel&&sel.id===s.id?" on":""}" data-act="sksel" data-id="${f.id}" data-v="${s.id}">${skPic(s)}<b>${s.name}</b></button>`:`<button class="q-s no" data-act="skput" data-id="${f.id}"><i>+</i><span>Add move ${i+1}</span></button>`;}).join("")}</div>`;
   return `${mine||xs?skGrp(mine?"Carried into the ring":"Finisher",`${mine?slots:""}${xs}`):""}${skPowRow(f,mine)}`;}
@@ -28922,11 +28987,11 @@ function skWayHTML(f){const L=styleLines(f),li=skAimOf(f),x=L[li],s=x.cur?null:f
 function skSheetHTML(f,mine){const k=UI.skSh;if(!k)return "";if(k==="pow"){const L=TRAITS[f.id]||[],me=f.camp==="player",cur=traitOf(f);return skSheet(k,f,"Hidden power",`${L.map(t=>`<div class="q-pwx${t.id===cur?" on":""}"><b>${t.name}${t.id===cur?" <i>In use</i>":""}</b><p class="skc-d">${t.desc}${t.id==="grit"&&f.grit?` <b class="goldt">Built up +${Math.round(f.grit*100)}%</b>`:""}</p></div>`).join("")}${me?`<p class="meta">Lv.${traitLv(f)}/${TR_MAX} · ${trStrength(traitLv(f),Math.round(traitK(f)*100))}</p>`:""}`);}
   if(k==="way"&&mine&&skAimOf(f)>=0)return skSheet(k,f,"What kind of boxer should she be?",skWayHTML(f));
   if(k==="ram"&&mine)return skSheet(k,f,"Wai khru postures",ramCardHTML(f));
-  if(k==="sig"){const s=SIGNATURE[f.id],on=s&&hasSignature(f);return skSheet(k,f,"Finisher",`${s?`<div class="q-sg${on?" on":""}"><span class="q-big">${PIC("s_fin")}</span><div><b>${s.name}</b><p class="skc-d">${s.desc}</p></div></div>${on?"<p class=\"meta\">Fires by itself in the ring. Takes no slot</p>":`<div class="q-lvr"><b>♥ ${Math.round(f.bond||0)}/60</b><span class="q-hb"><i style="width:${Math.min(100,(f.bond||0)/60*100)}%"></i></span></div><p class="meta">Unlocks at 60 closeness</p>`}`:""}${skPerk(f)}`);}
+  if(k==="sig"){const s=SIGNATURE[f.id],on=s&&hasSignature(f);return skSheet(k,f,"Finisher",`${typeof finCard==="function"?finCard(f,mine):""}${s?`<div class="q-sg${on?" on":""}"><span class="q-big">${PIC("s_fin")}</span><div><b>${s.name}</b><p class="skc-d">${s.desc}</p></div></div>${on?"<p class=\"meta\">Fires by itself in the ring. Takes no slot</p>":`<div class="q-lvr"><b>♥ ${Math.round(f.bond||0)}/60</b><span class="q-hb"><i style="width:${Math.min(100,(f.bond||0)/60*100)}%"></i></span></div><p class="meta">Unlocks at 60 closeness</p>`}`:""}${skPerk(f)}`);}
   return "";}
 
 /* top = what she takes into the ring; middle = one family, its branch and its tree; bottom = the points, or the move you tapped with its button, right under the thumb */
-function skPageHTML(f,mine){const L=skillList(f.id),M=skOpen(f,mine),s=skPicked(f,M),k=M.fam,c=k==="b"?SK_BC:skSchool(L).color;
+function skPageHTML(f,mine){const L=skillList(f.id),M=skOpen(f,mine),s=skPicked(f,M),k=M.fam,c=k==="b"?SK_BC:k==="c"?SK_RC:skSchool(L).color;
   return `<div class="q-scrl" data-sk="skpage"><div class="q-top">${skTopHTML(f,mine,s)}</div><div class="q-side">${skFamHTML(f,mine,L,M)}<div class="q-scr${s?" dt":""}" data-sk="sktree" style="--qc:${c}">${skTreeCol(f,M[k],mine,s,k)}</div></div></div>
    <div class="q-dock">${mine?skGrp("Raise skills",skPointsHTML(f,skReady(f))):""}${s?skBarHTML(f,mine,s):""}</div>
    ${skSheetHTML(f,mine)}`;}
@@ -29556,7 +29621,7 @@ FXN.gnend=(D,t)=>{[72,76,79,84].forEach(m=>SV.ep(D,t,m,.08,1.1));SV.ching(D,t,.2
 const FMU={u:null,k:"sarama",n:0,g:null,c:null};
 /* who is in the other corner decides the band */
 function fmKit(U){const b=U.b||{},o=(U.F&&U.F.B&&U.F.B.f)||(typeof G!=="undefined"&&G&&G.F[b.b])||{},sp=String(o.sprite||o.id||""),g=o.grp;
-  if(g==="gang"||b.tier==="raid")return "gang";if(g==="rooster")return "rooster";if(g==="bull"||b.tier==="beast")return "bull";
+  if(g==="gang"||b.tier==="raid")return "gang";if(g==="rooster")return "rooster";if(g==="ghost")return "sneak";if(g==="bull"||b.tier==="beast")return "bull";
   if(b.tier==="evloy")return "sneak";if(b.tier==="evxmas"||b.xev)return "xmas";if((b.dm||b.tier==="dm")&&!(G.dm&&G.dm.belt))return "metal";/* a belt bracket runs on the same code but is a title night */
   if(sp.startsWith("nl_")||(/naka/.test(b.bg||"")&&!b.lad))return "naka";if(o.lab||b.tier==="lab"||/vector_lab/.test(b.bg||""))return "lab";
   if(g==="pvp"||b.tier==="mpduel"||b.lad)return "funk";

@@ -486,7 +486,7 @@ function mountQSprites(){document.querySelectorAll("canvas[data-qsprite]").forEa
 const NEWS_REAL=["February 6 is National Muay Thai Day, the day King Suea took the throne",
  "Rajadamnern Stadium held its first fights on 23 December 1945",
  "Lumpinee Stadium officially opened on 8 December 1956",
- "Women fought at Rajadamnern Stadium for the first time on 22 July 2022",
+ "Women fought at Rajadamnern Stadium for the first time on 5 August 2022",
  "The International Olympic Committee gave Muay Thai full recognition in 2021",
  "Muay Thai joined the World Games for the first time in 2017, in Poland",
  "UNESCO listed Khon masked dance in 2018 and Thai massage in 2019",
