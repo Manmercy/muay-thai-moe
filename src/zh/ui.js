@@ -935,7 +935,7 @@ function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESET
    :`<div class="dctl">${drillGaugeHTML(D)}<span class="dcpips">${Array.from({length:D.need},(_,i)=>`<i class="${D.res[i]||""}">${D.res[i]?DRILL_Q[D.res[i]]:""}</i>`).join("")}</span>
      <button class="btn primary big dtap" data-act="dtap" ${D.taps>=D.need?"disabled":""}>${DRILL_ROW[f.plan.preset]==="knee"?"踢！":"出拳！"}</button><button class="btn sm ghost" data-act="dskip">跳过</button></div>`;
   return `<h2>训练：${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">指针进入金色区时按下，共 ${D.need} 次。越准，训练加成越高 · ${({light:"轻量：指针慢、区域宽，每次完美 +3%",normal:"普通训练：每次完美 +6%",heavy:"高强度：指针快、区域窄，每次完美 +7.5%"})[f.plan.intensity]||""}</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
-   <div class="drillstage" style="background-image:url(${ASSET}${gymBg()})"><canvas width="360" height="200" data-drill="${f.id}"></canvas></div>${res}`;}
+   <div class="drillstage" style="background-image:url(${ASSET}${gymBg()})"><canvas width="720" height="400" data-drill="${f.id}"></canvas></div>${res}`;}
 function adviceHTML(id){const f=G.F[id],A=trainAdvice(f);const same=f.plan.preset===A.p&&(A.p==="rest"||f.plan.intensity===A.i);
   if(A.two&&!A.two.pick&&!TW.bad){twAsk(f);return `<h2>${coachNm()}建议 · ${esc(f.name)}</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>让我先看看她的状态…</span></div>
    <div class="kv-row"><span>现在</span><b>${planName(f.plan.preset,f.plan.intensity)}</b></div>
@@ -3097,22 +3097,31 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
   const bw=Object.entries(B.wl||{}).sort((a,b)=>b[1]-a[1])[0],bwn=bw&&bw[1]?WN[bw[0]]:"";
   const low=ks=>ks.slice().sort((a,b)=>(me.a[a]||0)-(me.a[b]||0))[0];
   const grp=f=>ATTR_GROUPS.map(([n,ks])=>[n,r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length)]),gm=grp(me),go=grp(op);
-  const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>wiW(F,"up:"+b[0],b[3])-wiW(F,"up:"+a[0],a[3]))[0];
+  const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).map(x=>[...x,wiW(F,"up:"+x[0],x[3]/1.4)]).sort((a,b)=>b[4]-a[4]);
   if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0)
     W.push([wiW(F,"style",3),`风格被克：${FSTYLE[A.fst]}（我方）被克于${FSTYLE[B.fst]}（对方）`,"",`试试走这条路线来克制：${fstLoses(B.fst).replace("和","或")} `,`被克制：${FSTYLE[A.fst]}＜${FSTYLE[B.fst]}`,{k:"style"}]);
   if(A.kd>=1){const k=low(["dur","guard"]);W.push([1.3*A.kd+(/KO/.test((F.result||{}).type||"")?3:0),`被击倒 ${A.kd} 次，因为${ATTR_LABEL[k]} ${v(k)} 还扛不住${bwn?` · 对手风格是${bwn}`:""}`,"",`${ATTR_LABEL[k]}提升${bwn?`，并下令防守${bwn}`:""}`,`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,{k:"kd",s:k,h:`被击倒 ${A.kd} 次 · ${ATTR_LABEL[k]}不够：`,a:v(k),b:r1(op.a[k]||0)}]);}
-  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([(B.landed-A.landed)/B.landed*1.9,`挨了很多下（${B.landed} 对 ${A.landed}），因为${ATTR_LABEL[k]} ${v(k)} 还防不住`,"",`${ATTR_LABEL[k]}提升，并下令保持距离`,`挨了很多下 · ${ATTR_LABEL[k]}不够：`,{k:"hit",s:k,h:"对手命中更多",a:A.landed,b:B.landed}]);}
+  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([(B.landed-A.landed)/B.landed*1.3,`挨了很多下（${B.landed} 对 ${A.landed}），因为${ATTR_LABEL[k]} ${v(k)} 还防不住`,"",`${ATTR_LABEL[k]}提升，并下令保持距离`,`挨了很多下 · ${ATTR_LABEL[k]}不够：`,{k:"hit",s:k,h:"对手命中更多",a:A.landed,b:B.landed}]);}
   if(A.sta<30)W.push([1+(30-A.sta)/30*1.6,`结束前就没力了（剩 ${Math.round(A.sta)}%），因为耐力 ${v("stamina")} 还不够`,"","多练耐力，或在领先时下令节省体力","体力撑不到最后 · 耐力不足",{k:"sta",h:"比赛没结束就没力气了",a:Math.round(A.sta),b:Math.round(B.sta),u:"%"}]);
-  if(eb-ea>=.4){if(ahead)W.push([wiW(F,"up:"+ahead[0],2.4),`${ahead[0]}比不过：她 ${ahead[1]} · 我方 ${ahead[2]}`,"",`${ahead[0]}先提升再碰她`,`${ahead[0]}比不过她：`,{k:"stat",g:ahead[0],h:`${ahead[0]}比不过她：`,a:ahead[2],b:ahead[1]}]);
-    else if(lb>la)W.push([wiW(F,"vet",2),`等级较低：她 Lv.${lb} · 我方 Lv.${la}`,"","先升级，或选等级相近的对手","等级比对手低",{k:"lvl",h:"等级比对手低",a:la,b:lb}]);
-    else W.push([wiW(F,"vet",2),`她打过更多比赛，经验 +${vet}，让总实力超过我们（${eb} 对 ${ea})`,"","选总实力相近的对手（接之前先看）","对手比赛经验更多",{k:"vet",h:"对手综合实力更高",a:ea,b:eb}]);}
+  /* v1.91.561 round 5: every group she was behind in counts for what it was worth, not only the widest one; experience is its own line */
+  for(const g of ahead.slice(0,2))W.push([g[4],`${g[0]}比不过：她 ${g[1]} · 我方 ${g[2]}`,"",`${g[0]}先提升再碰她`,`${g[0]}比不过她：`,{k:"stat",g:g[0],h:`${g[0]}比不过她：`,a:g[2],b:g[1]}]);
+  {const vd=(op.vet||0)-(me.vet||0);if(vd>=.4)W.push([wiW(F,"vet",1),`她打过更多比赛，经验 +${vet}，让总实力超过我们（${eb} 对 ${ea})`,"","选总实力相近的对手（接之前先看）","对手比赛经验更多",{k:"vet",h:"对手综合实力更高",a:ea,b:eb}]);
+    else if(eb-ea>=.4&&!ahead.length&&lb>la)W.push([1,`等级较低：她 Lv.${lb} · 我方 Lv.${la}`,"","先升级，或选等级相近的对手","等级比对手低",{k:"lvl",h:"等级比对手低",a:la,b:lb}]);}
+  if(F.wi&&F.wi.plan&&F.wi.plan!=="balanced"&&PLANS[F.wi.plan])W.push([wiW(F,"plan",0),`战术不适合对手：${PLANS[F.wi.plan].name}`,"","比赛前在训练页换个战术",`战术不适合对手：${PLANS[F.wi.plan].name}`,{k:"plan"}]);
+  if(bw&&bw[1]>=3&&B.landed>A.landed)W.push([.4+2.4*bw[1]/B.landed*(B.landed-A.landed)/B.landed,`${WPN_HIT[bw[0]]} ${bw[1]} 次`,"","下令防住这一招，并多练防守",`${WPN_HIT[bw[0]]} ${bw[1]} 次`,{k:"wpn",w:bw[0],h:WPN_HIT[bw[0]],a:(A.wl||{})[bw[0]]||0,b:bw[1]}]);
+  {const T=turnRound(F,-1);if(T)W.push([1.7,`没能追回 R${T} (${C[T-1][0]}–${C[T-1][1]})`,"","落后时最后一回合下令进攻",`没能追回 R${T}`,{k:"round",h:`回合${T}`,a:C[T-1][0],b:C[T-1][1]}]);}
+  if(resTie(F))W.push([1.6,"回合打平，裁判判给出招更清楚的一方","","在最后一回合前拉开分差","分数相同，对手打得更清楚",{k:"tie"}]);
   if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([wiW(F,"scout",1.2),`没看录像，不知道她擅长${bwn||"什么"}`,"","赛前看录像，做克制训练","没看过对手的录像",{k:"tape"}]);
   else if(op.camp!=="quest"&&!A.counterPrep&&typeof scouted==="function")W.push([wiW(F,"scout",1.1),"看了录像，但还没做针对训练","","看完录像后，用教练推荐的训练来针对","看了录像却没针对训练",{k:"ctr"}]);
   /* v1.91.561 (Man: "the real main reasons, first ones first"): what each one was worth is measured (wiRun, result.js); two more real ones for the days there are fewer than three */
   {const ft=F.wi&&F.wi.ft||0;if(ft>=25)W.push([wiW(F,"fat",ft/25),`带着疲劳上场 ${ft}，体力掉得更快`,"","比赛那周休息或轻练",`带着疲劳上场 ${ft}`,{k:"fat",h:"带着疲劳上场"}]);}
-  {const pa=A.thrown?A.landed/A.thrown:0,pb=B.thrown?B.landed/B.thrown:0;if(pb-pa>=.08&&A.thrown>=8)W.push([Math.min(1,(pb-pa)*4),`出招打不中 命中率 ${Math.round(pa*100)}% 对手 ${Math.round(pb*100)}%`,"","让她等机会，别急着出招",`出招打不中 ${Math.round(pa*100)}%`,{k:"acc",h:"命中率",a:Math.round(pa*100),b:Math.round(pb*100),u:"%"}]);}
-  if(!W.some(x=>x[5].k==="hit")&&B.landed>A.landed)W.push([Math.min(.6,(B.landed-A.landed)/B.landed*1.9),`命中比她少 (${A.landed} 对 ${B.landed})`,"","把拿手招式练得更准",`命中比她少 ${A.landed} : ${B.landed}`,{k:"less"}]);
-  if(A.sta>=30&&B.sta-A.sta>=4)W.push([.4,`剩余体力比她少 (${Math.round(A.sta)}% 比 ${Math.round(B.sta)}%)`,"","多练耐力，或在领先时下令节省体力",`剩余体力比她少`,{k:"sta"}]);
+  {const pa=A.thrown?A.landed/A.thrown:0,pb=B.thrown?B.landed/B.thrown:0;if(pb-pa>=.08&&A.thrown>=8)W.push([Math.min(.9,(pb-pa)*3),`出招打不中 命中率 ${Math.round(pa*100)}% 对手 ${Math.round(pb*100)}%`,"","让她等机会，别急着出招",`出招打不中 ${Math.round(pa*100)}%`,{k:"acc",h:"命中率",a:Math.round(pa*100),b:Math.round(pb*100),u:"%"}]);}
+  /* what was worth next to nothing is not a reason, even when it is true */
+  for(let i=W.length;i--;)if(W[i][0]<.4)W.splice(i,1);
+  if(W.length<3&&!W.some(x=>x[5].k==="hit"||x[5].k==="wpn")&&B.landed>A.landed)W.push([.35,`命中比她少 (${A.landed} 对 ${B.landed})`,"","把拿手招式练得更准",`命中比她少 ${A.landed} : ${B.landed}`,{k:"less"}]);
+  if(W.length<3&&A.sta>=30&&B.sta-A.sta>=15)W.push([.3,`剩余体力比她少 (${Math.round(A.sta)}% 比 ${Math.round(B.sta)}%)`,"","多练耐力，或在领先时下令节省体力",`剩余体力比她少`,{k:"sta"}]);
+  if(W.length<3&&B.landed<=A.landed&&B.pts-A.pts>=1)W.push([.33,`打中的招式得分较低 ${Math.round(A.pts)} : ${Math.round(B.pts)}`,"","多用踢击和膝击，这两样得分最高","打中的招式得分较低",{k:"wpt"}]);
+  {const ln=C.filter(c=>c[1]>c[0]).length;if(W.length<3&&C.length>1&&ln*2>C.length&&!/KO/.test((F.result||{}).type||""))W.push([.2,`丢掉的回合更多 ${ln}/${C.length} (${ga}–${gb})`,"","落后时最后一回合下令进攻",`丢掉的回合更多 ${ln}/${C.length}`,{k:"rds"}]);}
   if(!W.length)W.push([1,`只差一点点（${ga}–${gb}），没有明显的弱点`,"","还能再打，先看录像吧","真的只差一点点",{k:"close",h:"真的只差一点点",a:ga,b:gb}]);
   return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
 /* the result screen is a summary: one line per reason, nothing under it (Man: "details belong in the review, don't stuff the summary") */

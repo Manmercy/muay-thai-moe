@@ -935,7 +935,7 @@ function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESET
    :`<div class="dctl">${drillGaugeHTML(D)}<span class="dcpips">${Array.from({length:D.need},(_,i)=>`<i class="${D.res[i]||""}">${D.res[i]?DRILL_Q[D.res[i]]:""}</i>`).join("")}</span>
      <button class="btn primary big dtap" data-act="dtap" ${D.taps>=D.need?"disabled":""}>${DRILL_ROW[f.plan.preset]==="knee"?"キック！":"パンチ！"}</button><button class="btn sm ghost" data-act="dskip">スキップ</button></div>`;
   return `<h2>練習 ${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">針が金色のゾーンにあるときにタップ ${D.need} 回。タイミングが合うほど練習ボーナスが上がる · ${({light:"軽め：針が遅く、ゾーンが広い。パーフェクトごとに+3%",normal:"普通の練習：パーフェクトごとに+6%",heavy:"激しい練習：針が速く、ゾーンが狭い。パーフェクトごとに+7.5%"})[f.plan.intensity]||""}</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
-   <div class="drillstage" style="background-image:url(${ASSET}${gymBg()})"><canvas width="360" height="200" data-drill="${f.id}"></canvas></div>${res}`;}
+   <div class="drillstage" style="background-image:url(${ASSET}${gymBg()})"><canvas width="720" height="400" data-drill="${f.id}"></canvas></div>${res}`;}
 function adviceHTML(id){const f=G.F[id],A=trainAdvice(f);const same=f.plan.preset===A.p&&(A.p==="rest"||f.plan.intensity===A.i);
   if(A.two&&!A.two.pick&&!TW.bad){twAsk(f);return `<h2>${coachNm()}のおすすめ · ${esc(f.name)}</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>ちょっとフォームを見せてくれ…</span></div>
    <div class="kv-row"><span>いま</span><b>${planName(f.plan.preset,f.plan.intensity)}</b></div>
@@ -3097,22 +3097,31 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
   const bw=Object.entries(B.wl||{}).sort((a,b)=>b[1]-a[1])[0],bwn=bw&&bw[1]?WN[bw[0]]:"";
   const low=ks=>ks.slice().sort((a,b)=>(me.a[a]||0)-(me.a[b]||0))[0];
   const grp=f=>ATTR_GROUPS.map(([n,ks])=>[n,r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length)]),gm=grp(me),go=grp(op);
-  const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>wiW(F,"up:"+b[0],b[3])-wiW(F,"up:"+a[0],a[3]))[0];
+  const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).map(x=>[...x,wiW(F,"up:"+x[0],x[3]/1.4)]).sort((a,b)=>b[4]-a[4]);
   if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0)
     W.push([wiW(F,"style",3),`相性負け：相手の${FSTYLE[A.fst]}はこちらの負け、相手の系統：${FSTYLE[B.fst]}の`,"",`次は系統：${fstLoses(B.fst).replace("と","または")}を育てて対策`,`相性負け：${FSTYLE[A.fst]}＜${FSTYLE[B.fst]}`,{k:"style"}]);
   if(A.kd>=1){const k=low(["dur","guard"]);W.push([1.3*A.kd+(/KO/.test((F.result||{}).type||"")?3:0),`倒された ${A.kd}回、原因：${ATTR_LABEL[k]} ${v(k)}では耐えられなかった${bwn?` · 相手の得意技：${bwn}`:""}`,"",`${ATTR_LABEL[k]}をもっと鍛える${bwn?`、防御の指示：${bwn}`:""}`,`倒された ${A.kd}回 · ${ATTR_LABEL[k]}不足`,{k:"kd",s:k,h:`倒された ${A.kd}回 · ${ATTR_LABEL[k]}不足`,a:v(k),b:r1(op.a[k]||0)}]);}
-  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([(B.landed-A.landed)/B.landed*1.9,`攻撃を受けすぎた（${B.landed} 対 ${A.landed}）原因：${ATTR_LABEL[k]} ${v(k)}では防ぎきれなかった`,"",`${ATTR_LABEL[k]}をもっと鍛え、距離を保つよう指示`,`攻撃を受けすぎた · ${ATTR_LABEL[k]}不足`,{k:"hit",s:k,h:"相手のほうが多く当てた",a:A.landed,b:B.landed}]);}
+  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([(B.landed-A.landed)/B.landed*1.3,`攻撃を受けすぎた（${B.landed} 対 ${A.landed}）原因：${ATTR_LABEL[k]} ${v(k)}では防ぎきれなかった`,"",`${ATTR_LABEL[k]}をもっと鍛え、距離を保つよう指示`,`攻撃を受けすぎた · ${ATTR_LABEL[k]}不足`,{k:"hit",s:k,h:"相手のほうが多く当てた",a:A.landed,b:B.landed}]);}
   if(A.sta<30)W.push([1+(30-A.sta)/30*1.6,`最後まで体力がもたなかった（残り ${Math.round(A.sta)}%）持久力 ${v("stamina")}では足りなかった`,"","持久力をもっと鍛えるか、リード中は体力温存を指示","最後まで体力がもたなかった · 持久力不足",{k:"sta",h:"最後まで体力がもたなかった",a:Math.round(A.sta),b:Math.round(B.sta),u:"%"}]);
-  if(eb-ea>=.4){if(ahead)W.push([wiW(F,"up:"+ahead[0],2.4),`${ahead[0]}で負けている：相手 ${ahead[1]} · こちら ${ahead[2]}`,"",`${ahead[0]}をもっと鍛えてから再戦`,`${ahead[0]}で負けている`,{k:"stat",g:ahead[0],h:`${ahead[0]}で負けている`,a:ahead[2],b:ahead[1]}]);
-    else if(lb>la)W.push([wiW(F,"vet",2),`レベルが下：相手 Lv.${lb} · こちら Lv.${la}`,"","レベルを上げるか、レベルが近い相手を選ぶ","相手よりレベルが低い",{k:"lvl",h:"相手よりレベルが低い",a:la,b:lb}]);
-    else W.push([wiW(F,"vet",2),`相手のほうが試合経験が多い：経験 +${vet}で総合力がこちらを上回った（${eb} 対 ${ea})`,"","総合力が近い相手を選ぶ（受ける前に確認）","相手のほうが試合経験が多い",{k:"vet",h:"総合力で負けている",a:ea,b:eb}]);}
+  /* v1.91.561 round 5: every group she was behind in counts for what it was worth, not only the widest one; experience is its own line */
+  for(const g of ahead.slice(0,2))W.push([g[4],`${g[0]}で負けている：相手 ${g[1]} · こちら ${g[2]}`,"",`${g[0]}をもっと鍛えてから再戦`,`${g[0]}で負けている`,{k:"stat",g:g[0],h:`${g[0]}で負けている`,a:g[2],b:g[1]}]);
+  {const vd=(op.vet||0)-(me.vet||0);if(vd>=.4)W.push([wiW(F,"vet",1),`相手のほうが試合経験が多い：経験 +${vet}で総合力がこちらを上回った（${eb} 対 ${ea})`,"","総合力が近い相手を選ぶ（受ける前に確認）","相手のほうが試合経験が多い",{k:"vet",h:"総合力で負けている",a:ea,b:eb}]);
+    else if(eb-ea>=.4&&!ahead.length&&lb>la)W.push([1,`レベルが下：相手 Lv.${lb} · こちら Lv.${la}`,"","レベルを上げるか、レベルが近い相手を選ぶ","相手よりレベルが低い",{k:"lvl",h:"相手よりレベルが低い",a:la,b:lb}]);}
+  if(F.wi&&F.wi.plan&&F.wi.plan!=="balanced"&&PLANS[F.wi.plan])W.push([wiW(F,"plan",0),`作戦が合わなかった：${PLANS[F.wi.plan].name}`,"","試合前に練習画面で別の作戦を試そう",`作戦が合わなかった：${PLANS[F.wi.plan].name}`,{k:"plan"}]);
+  if(bw&&bw[1]>=3&&B.landed>A.landed)W.push([.4+2.4*bw[1]/B.landed*(B.landed-A.landed)/B.landed,`${WPN_HIT[bw[0]]} ${bw[1]}回`,"","この攻撃への防御を指示し、ガードも鍛えよう",`${WPN_HIT[bw[0]]} ${bw[1]}回`,{k:"wpn",w:bw[0],h:WPN_HIT[bw[0]],a:(A.wl||{})[bw[0]]||0,b:bw[1]}]);
+  {const T=turnRound(F,-1);if(T)W.push([1.7,`追いつけなかった R${T} (${C[T-1][0]}–${C[T-1][1]})`,"","負けていたら最終ラウンドは攻めの指示を",`追いつけなかった R${T}`,{k:"round",h:`ラウンド${T}`,a:C[T-1][0],b:C[T-1][1]}]);}
+  if(resTie(F))W.push([1.6,"ラウンドは同点。攻撃が明確だった方の勝ち","","最終ラウンド前に差をつけよう","同点、相手の方が明確だった",{k:"tie"}]);
   if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([wiW(F,"scout",1.2),`テープを見ていなかったので、相手の得意技が分からなかった：${bwn||"何"}`,"","試合前にテープを見て、対策練習をする","相手のテープを見ていなかった",{k:"tape"}]);
   else if(op.camp!=="quest"&&!A.counterPrep&&typeof scouted==="function")W.push([wiW(F,"scout",1.1),"映像は見たが、対策練習をしていない","","映像の後、先生おすすめの練習で対策しよう","映像は見たが対策練習なし",{k:"ctr"}]);
   /* v1.91.561 (Man: "the real main reasons, first ones first"): what each one was worth is measured (wiRun, result.js); two more real ones for the days there are fewer than three */
   {const ft=F.wi&&F.wi.ft||0;if(ft>=25)W.push([wiW(F,"fat",ft/25),`疲れたまま試合 ${ft}、体力切れが早かった`,"","試合の週は休むか軽めに",`疲れたまま試合 ${ft}`,{k:"fat",h:"疲れたまま試合"}]);}
-  {const pa=A.thrown?A.landed/A.thrown:0,pb=B.thrown?B.landed/B.thrown:0;if(pb-pa>=.08&&A.thrown>=8)W.push([Math.min(1,(pb-pa)*4),`攻撃が当たらない 命中率 ${Math.round(pa*100)}% 相手 ${Math.round(pb*100)}%`,"","焦らず隙を待つ指示を",`攻撃が当たらない ${Math.round(pa*100)}%`,{k:"acc",h:"命中率",a:Math.round(pa*100),b:Math.round(pb*100),u:"%"}]);}
-  if(!W.some(x=>x[5].k==="hit")&&B.landed>A.landed)W.push([Math.min(.6,(B.landed-A.landed)/B.landed*1.9),`命中が少ない (${A.landed} 対 ${B.landed})`,"","得意な攻撃の精度を上げよう",`命中が少ない ${A.landed} : ${B.landed}`,{k:"less"}]);
-  if(A.sta>=30&&B.sta-A.sta>=4)W.push([.4,`残り体力で負けた (${Math.round(A.sta)}% 対 ${Math.round(B.sta)}%)`,"","持久力をもっと鍛えるか、リード中は体力温存を指示",`残り体力で負けた`,{k:"sta"}]);
+  {const pa=A.thrown?A.landed/A.thrown:0,pb=B.thrown?B.landed/B.thrown:0;if(pb-pa>=.08&&A.thrown>=8)W.push([Math.min(.9,(pb-pa)*3),`攻撃が当たらない 命中率 ${Math.round(pa*100)}% 相手 ${Math.round(pb*100)}%`,"","焦らず隙を待つ指示を",`攻撃が当たらない ${Math.round(pa*100)}%`,{k:"acc",h:"命中率",a:Math.round(pa*100),b:Math.round(pb*100),u:"%"}]);}
+  /* what was worth next to nothing is not a reason, even when it is true */
+  for(let i=W.length;i--;)if(W[i][0]<.4)W.splice(i,1);
+  if(W.length<3&&!W.some(x=>x[5].k==="hit"||x[5].k==="wpn")&&B.landed>A.landed)W.push([.35,`命中が少ない (${A.landed} 対 ${B.landed})`,"","得意な攻撃の精度を上げよう",`命中が少ない ${A.landed} : ${B.landed}`,{k:"less"}]);
+  if(W.length<3&&A.sta>=30&&B.sta-A.sta>=15)W.push([.3,`残り体力で負けた (${Math.round(A.sta)}% 対 ${Math.round(B.sta)}%)`,"","持久力をもっと鍛えるか、リード中は体力温存を指示",`残り体力で負けた`,{k:"sta"}]);
+  if(W.length<3&&B.landed<=A.landed&&B.pts-A.pts>=1)W.push([.33,`当てた攻撃の点数で負けた ${Math.round(A.pts)} : ${Math.round(B.pts)}`,"","キックとヒザを増やそう。点数が一番高い","当てた攻撃の点数で負けた",{k:"wpt"}]);
+  {const ln=C.filter(c=>c[1]>c[0]).length;if(W.length<3&&C.length>1&&ln*2>C.length&&!/KO/.test((F.result||{}).type||""))W.push([.2,`落としたラウンドが多い ${ln}/${C.length} (${ga}–${gb})`,"","負けていたら最終ラウンドは攻めの指示を",`落としたラウンドが多い ${ln}/${C.length}`,{k:"rds"}]);}
   if(!W.length)W.push([1,`ほんの僅差の負け（${ga}–${gb}）はっきりした弱点はなし`,"","また対戦できます。先にテープを見ましょう","ほんの僅差の負け",{k:"close",h:"ほんの僅差の負け",a:ga,b:gb}]);
   return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
 /* the result screen is a summary: one line per reason, nothing under it (Man: "details belong in the review, don't stuff the summary") */

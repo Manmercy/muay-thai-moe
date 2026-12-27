@@ -7958,7 +7958,7 @@ function mountCanvases(){
   document.querySelectorAll("canvas[data-camp]").forEach(cv=>{const x=cv.getContext("2d");LOOPS.add(t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);drawCamp(x,G,t);});});
   document.querySelectorAll("canvas[data-sprite]").forEach(cv=>{const x=cv.getContext("2d");const id=cv.dataset.sprite;const mode=cv.dataset.mode||"";
     LOOPS.add(t=>{if(!cv.isConnected||!G)return;let f=G.F[id];if(!f)return;if(cv.dataset.outfit)f={...f,outfit:cv.dataset.outfit,camp:"player"}; /* v1.91.357: outfit thumbnails */x.clearRect(0,0,cv.width,cv.height);
-      let row=mode||(f.injury?"idle":PRESET_ROW[f.plan.preset]||"guard");if(row==="cycle")row=["guard","punch","knee","walk"][Math.floor(t/1800)%4];
+      if(cv.dataset.train&&!f.injury){tgTrain(x,cv,f,t);return;}let row=mode||(f.injury?"idle":PRESET_ROW[f.plan.preset]||"guard");if(row==="cycle")row=["guard","punch","knee","walk"][Math.floor(t/1800)%4];
       const fr=Math.floor(t/(row==="idle"?260:150))%4;x.imageSmoothingEnabled=!cv.dataset.px;
       if(cv.dataset.half){const hh=cv.width*HALF_K;drawFrame(x,sheetFor(f),ROW[row],fr,cv.width*(cv.dataset.flip==="1"?.54:.46),cv.height*.2+.816*hh,hh,cv.dataset.flip==="1");return;} /* v1.91.512: poster — upper body fills the canvas */
       if(cv.dataset.floor){x.fillStyle="rgba(0,0,0,.25)";x.beginPath();x.ellipse(cv.width/2,cv.height*.93,cv.width*.28,cv.height*.035,0,0,7);x.fill();}
@@ -7974,16 +7974,7 @@ function mountCanvases(){
   if(typeof mountSpar==="function")mountSpar();if(typeof mountCampFx==="function")mountCampFx();if(typeof mountContest==="function")mountContest();if(typeof mountWinPop==="function")mountWinPop();if(typeof mountWaiKhru==="function")mountWaiKhru();if(typeof mountLoyWish==="function")mountLoyWish();if(typeof mountGbox==="function")mountGbox();
   document.querySelectorAll("canvas[data-drill]").forEach(cv=>{const x=cv.getContext("2d");const id=cv.dataset.drill;
     LOOPS.add(t=>{if(!cv.isConnected||!G)return;const f=G.F[id],D=UI.drill;if(!f)return;const W=cv.width,H=cv.height;x.clearRect(0,0,W,H);x.imageSmoothingEnabled=false;
-      const dt=D&&D.hitT?t-D.hitT:9999,hit=dt<600;const row=hit?(DRILL_ROW[f.plan.preset]||"punch"):"guard";const fr=hit?Math.min(3,Math.floor(dt/110)):Math.floor(t/260)%4;
-      x.fillStyle="rgba(0,0,0,.3)";x.beginPath();x.ellipse(W*.4,H*.95,W*.12,H*.03,0,0,7);x.fill();
-      // heavy bag on a chain, swings after a hit
-      const sw=hit?Math.sin(dt/90)*Math.max(0,1-dt/600)*10:Math.sin(t/700)*1.2,bx=W*.585+sw,by=H*.22;
-      x.fillStyle="#555";x.fillRect(W*.585-1,0,2,by);x.fillStyle="#2b2530";x.fillRect(bx-17,by-2,34,H*.6+4);x.fillStyle="#c8283c";x.fillRect(bx-15,by,30,H*.6);
-      x.fillStyle="#e23b4e";x.fillRect(bx-15,by,6,H*.6);x.fillStyle="#1f1f24";x.fillRect(bx-15,by+H*.1,30,4);x.fillRect(bx-15,by+H*.45,30,4);
-      drawFrame(x,sheetFor(f),ROW[row],fr,W*.38,H*.97,H*.92,false);
-      if(hit&&dt>180){const a=(dt-180)/420;x.globalAlpha=Math.max(0,1-a);x.fillStyle="#fff6a0";for(let i=0;i<8;i++){const ang=i*Math.PI/4;x.fillRect(W*.55+Math.cos(ang)*a*30,H*.45+Math.sin(ang)*a*30,4,4);}
-        x.font=`bold ${22+a*8}px "Pixelify Sans",sans-serif`;x.textAlign="center";x.lineWidth=4;x.strokeStyle="#000";const tx=D.q==="perfect"?"PERFECT!":D.q==="good"?"GOOD":"OK";x.fillStyle=D.q==="perfect"?"#ffd34a":"#fff";
-        x.strokeText(tx,W*.62,H*.2-a*14);x.fillText(tx,W*.62,H*.2-a*14);x.globalAlpha=1;}});});
+      tgDrill(x,f,D,W,H,t);});});
   if(UI.fight&&UI.fight.stage!=="pre"&&FS.cv)LOOPS.add(FS.render);
   if(LOOPS.size)startLoops();
 }
@@ -10523,7 +10514,7 @@ function drillHTML(){const D=UI.drill;if(!D)return "";const f=G.F[D.id],P=PRESET
    :`<div class="dctl">${drillGaugeHTML(D)}<span class="dcpips">${Array.from({length:D.need},(_,i)=>`<i class="${D.res[i]||""}">${D.res[i]?DRILL_Q[D.res[i]]:""}</i>`).join("")}</span>
      <button class="btn primary big dtap" data-act="dtap" ${D.taps>=D.need?"disabled":""}>${DRILL_ROW[f.plan.preset]==="knee"?"キック！":"パンチ！"}</button><button class="btn sm ghost" data-act="dskip">スキップ</button></div>`;
   return `<h2>練習 ${esc(P.name)} · ${esc(f.name)}</h2><p class="meta">針が金色のゾーンにあるときにタップ ${D.need} 回。タイミングが合うほど練習ボーナスが上がる · ${({light:"軽め：針が遅く、ゾーンが広い。パーフェクトごとに+3%",normal:"普通の練習：パーフェクトごとに+6%",heavy:"激しい練習：針が速く、ゾーンが狭い。パーフェクトごとに+7.5%"})[f.plan.intensity]||""}</p>${UI.trSay&&UI.trSay.id===f.id?trSayHTML(f):""}
-   <div class="drillstage" style="background-image:url(${ASSET}${gymBg()})"><canvas width="360" height="200" data-drill="${f.id}"></canvas></div>${res}`;}
+   <div class="drillstage" style="background-image:url(${ASSET}${gymBg()})"><canvas width="720" height="400" data-drill="${f.id}"></canvas></div>${res}`;}
 function adviceHTML(id){const f=G.F[id],A=trainAdvice(f);const same=f.plan.preset===A.p&&(A.p==="rest"||f.plan.intensity===A.i);
   if(A.two&&!A.two.pick&&!TW.bad){twAsk(f);return `<h2>${coachNm()}のおすすめ · ${esc(f.name)}</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span>ちょっとフォームを見せてくれ…</span></div>
    <div class="kv-row"><span>いま</span><b>${planName(f.plan.preset,f.plan.intensity)}</b></div>
@@ -12685,22 +12676,31 @@ function lossWhy(F){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],r1=x=>Math.round(x*
   const bw=Object.entries(B.wl||{}).sort((a,b)=>b[1]-a[1])[0],bwn=bw&&bw[1]?WN[bw[0]]:"";
   const low=ks=>ks.slice().sort((a,b)=>(me.a[a]||0)-(me.a[b]||0))[0];
   const grp=f=>ATTR_GROUPS.map(([n,ks])=>[n,r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length)]),gm=grp(me),go=grp(op);
-  const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).sort((a,b)=>wiW(F,"up:"+b[0],b[3])-wiW(F,"up:"+a[0],a[3]))[0];
+  const ahead=go.map(([n,x],i)=>[n,x,gm[i][1],x-gm[i][1]]).filter(x=>x[3]>=.8).map(x=>[...x,wiW(F,"up:"+x[0],x[3]/1.4)]).sort((a,b)=>b[4]-a[4]);
   if(A.fst&&B.fst&&typeof styleEdge==="function"&&styleEdge(B.fst,A.fst)>0)
     W.push([wiW(F,"style",3),`相性負け：相手の${FSTYLE[A.fst]}はこちらの負け、相手の系統：${FSTYLE[B.fst]}の`,"",`次は系統：${fstLoses(B.fst).replace("と","または")}を育てて対策`,`相性負け：${FSTYLE[A.fst]}＜${FSTYLE[B.fst]}`,{k:"style"}]);
   if(A.kd>=1){const k=low(["dur","guard"]);W.push([1.3*A.kd+(/KO/.test((F.result||{}).type||"")?3:0),`倒された ${A.kd}回、原因：${ATTR_LABEL[k]} ${v(k)}では耐えられなかった${bwn?` · 相手の得意技：${bwn}`:""}`,"",`${ATTR_LABEL[k]}をもっと鍛える${bwn?`、防御の指示：${bwn}`:""}`,`倒された ${A.kd}回 · ${ATTR_LABEL[k]}不足`,{k:"kd",s:k,h:`倒された ${A.kd}回 · ${ATTR_LABEL[k]}不足`,a:v(k),b:r1(op.a[k]||0)}]);}
-  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([(B.landed-A.landed)/B.landed*1.9,`攻撃を受けすぎた（${B.landed} 対 ${A.landed}）原因：${ATTR_LABEL[k]} ${v(k)}では防ぎきれなかった`,"",`${ATTR_LABEL[k]}をもっと鍛え、距離を保つよう指示`,`攻撃を受けすぎた · ${ATTR_LABEL[k]}不足`,{k:"hit",s:k,h:"相手のほうが多く当てた",a:A.landed,b:B.landed}]);}
+  if(B.landed>A.landed*1.3&&B.landed>=6){const k=low(["guard","foot"]);W.push([(B.landed-A.landed)/B.landed*1.3,`攻撃を受けすぎた（${B.landed} 対 ${A.landed}）原因：${ATTR_LABEL[k]} ${v(k)}では防ぎきれなかった`,"",`${ATTR_LABEL[k]}をもっと鍛え、距離を保つよう指示`,`攻撃を受けすぎた · ${ATTR_LABEL[k]}不足`,{k:"hit",s:k,h:"相手のほうが多く当てた",a:A.landed,b:B.landed}]);}
   if(A.sta<30)W.push([1+(30-A.sta)/30*1.6,`最後まで体力がもたなかった（残り ${Math.round(A.sta)}%）持久力 ${v("stamina")}では足りなかった`,"","持久力をもっと鍛えるか、リード中は体力温存を指示","最後まで体力がもたなかった · 持久力不足",{k:"sta",h:"最後まで体力がもたなかった",a:Math.round(A.sta),b:Math.round(B.sta),u:"%"}]);
-  if(eb-ea>=.4){if(ahead)W.push([wiW(F,"up:"+ahead[0],2.4),`${ahead[0]}で負けている：相手 ${ahead[1]} · こちら ${ahead[2]}`,"",`${ahead[0]}をもっと鍛えてから再戦`,`${ahead[0]}で負けている`,{k:"stat",g:ahead[0],h:`${ahead[0]}で負けている`,a:ahead[2],b:ahead[1]}]);
-    else if(lb>la)W.push([wiW(F,"vet",2),`レベルが下：相手 Lv.${lb} · こちら Lv.${la}`,"","レベルを上げるか、レベルが近い相手を選ぶ","相手よりレベルが低い",{k:"lvl",h:"相手よりレベルが低い",a:la,b:lb}]);
-    else W.push([wiW(F,"vet",2),`相手のほうが試合経験が多い：経験 +${vet}で総合力がこちらを上回った（${eb} 対 ${ea})`,"","総合力が近い相手を選ぶ（受ける前に確認）","相手のほうが試合経験が多い",{k:"vet",h:"総合力で負けている",a:ea,b:eb}]);}
+  /* v1.91.561 round 5: every group she was behind in counts for what it was worth, not only the widest one; experience is its own line */
+  for(const g of ahead.slice(0,2))W.push([g[4],`${g[0]}で負けている：相手 ${g[1]} · こちら ${g[2]}`,"",`${g[0]}をもっと鍛えてから再戦`,`${g[0]}で負けている`,{k:"stat",g:g[0],h:`${g[0]}で負けている`,a:g[2],b:g[1]}]);
+  {const vd=(op.vet||0)-(me.vet||0);if(vd>=.4)W.push([wiW(F,"vet",1),`相手のほうが試合経験が多い：経験 +${vet}で総合力がこちらを上回った（${eb} 対 ${ea})`,"","総合力が近い相手を選ぶ（受ける前に確認）","相手のほうが試合経験が多い",{k:"vet",h:"総合力で負けている",a:ea,b:eb}]);
+    else if(eb-ea>=.4&&!ahead.length&&lb>la)W.push([1,`レベルが下：相手 Lv.${lb} · こちら Lv.${la}`,"","レベルを上げるか、レベルが近い相手を選ぶ","相手よりレベルが低い",{k:"lvl",h:"相手よりレベルが低い",a:la,b:lb}]);}
+  if(F.wi&&F.wi.plan&&F.wi.plan!=="balanced"&&PLANS[F.wi.plan])W.push([wiW(F,"plan",0),`作戦が合わなかった：${PLANS[F.wi.plan].name}`,"","試合前に練習画面で別の作戦を試そう",`作戦が合わなかった：${PLANS[F.wi.plan].name}`,{k:"plan"}]);
+  if(bw&&bw[1]>=3&&B.landed>A.landed)W.push([.4+2.4*bw[1]/B.landed*(B.landed-A.landed)/B.landed,`${WPN_HIT[bw[0]]} ${bw[1]}回`,"","この攻撃への防御を指示し、ガードも鍛えよう",`${WPN_HIT[bw[0]]} ${bw[1]}回`,{k:"wpn",w:bw[0],h:WPN_HIT[bw[0]],a:(A.wl||{})[bw[0]]||0,b:bw[1]}]);
+  {const T=turnRound(F,-1);if(T)W.push([1.7,`追いつけなかった R${T} (${C[T-1][0]}–${C[T-1][1]})`,"","負けていたら最終ラウンドは攻めの指示を",`追いつけなかった R${T}`,{k:"round",h:`ラウンド${T}`,a:C[T-1][0],b:C[T-1][1]}]);}
+  if(resTie(F))W.push([1.6,"ラウンドは同点。攻撃が明確だった方の勝ち","","最終ラウンド前に差をつけよう","同点、相手の方が明確だった",{k:"tie"}]);
   if(op.camp!=="quest"&&typeof scouted==="function"&&!scouted(op.id))W.push([wiW(F,"scout",1.2),`テープを見ていなかったので、相手の得意技が分からなかった：${bwn||"何"}`,"","試合前にテープを見て、対策練習をする","相手のテープを見ていなかった",{k:"tape"}]);
   else if(op.camp!=="quest"&&!A.counterPrep&&typeof scouted==="function")W.push([wiW(F,"scout",1.1),"映像は見たが、対策練習をしていない","","映像の後、先生おすすめの練習で対策しよう","映像は見たが対策練習なし",{k:"ctr"}]);
   /* v1.91.561 (Man: "the real main reasons, first ones first"): what each one was worth is measured (wiRun, result.js); two more real ones for the days there are fewer than three */
   {const ft=F.wi&&F.wi.ft||0;if(ft>=25)W.push([wiW(F,"fat",ft/25),`疲れたまま試合 ${ft}、体力切れが早かった`,"","試合の週は休むか軽めに",`疲れたまま試合 ${ft}`,{k:"fat",h:"疲れたまま試合"}]);}
-  {const pa=A.thrown?A.landed/A.thrown:0,pb=B.thrown?B.landed/B.thrown:0;if(pb-pa>=.08&&A.thrown>=8)W.push([Math.min(1,(pb-pa)*4),`攻撃が当たらない 命中率 ${Math.round(pa*100)}% 相手 ${Math.round(pb*100)}%`,"","焦らず隙を待つ指示を",`攻撃が当たらない ${Math.round(pa*100)}%`,{k:"acc",h:"命中率",a:Math.round(pa*100),b:Math.round(pb*100),u:"%"}]);}
-  if(!W.some(x=>x[5].k==="hit")&&B.landed>A.landed)W.push([Math.min(.6,(B.landed-A.landed)/B.landed*1.9),`命中が少ない (${A.landed} 対 ${B.landed})`,"","得意な攻撃の精度を上げよう",`命中が少ない ${A.landed} : ${B.landed}`,{k:"less"}]);
-  if(A.sta>=30&&B.sta-A.sta>=4)W.push([.4,`残り体力で負けた (${Math.round(A.sta)}% 対 ${Math.round(B.sta)}%)`,"","持久力をもっと鍛えるか、リード中は体力温存を指示",`残り体力で負けた`,{k:"sta"}]);
+  {const pa=A.thrown?A.landed/A.thrown:0,pb=B.thrown?B.landed/B.thrown:0;if(pb-pa>=.08&&A.thrown>=8)W.push([Math.min(.9,(pb-pa)*3),`攻撃が当たらない 命中率 ${Math.round(pa*100)}% 相手 ${Math.round(pb*100)}%`,"","焦らず隙を待つ指示を",`攻撃が当たらない ${Math.round(pa*100)}%`,{k:"acc",h:"命中率",a:Math.round(pa*100),b:Math.round(pb*100),u:"%"}]);}
+  /* what was worth next to nothing is not a reason, even when it is true */
+  for(let i=W.length;i--;)if(W[i][0]<.4)W.splice(i,1);
+  if(W.length<3&&!W.some(x=>x[5].k==="hit"||x[5].k==="wpn")&&B.landed>A.landed)W.push([.35,`命中が少ない (${A.landed} 対 ${B.landed})`,"","得意な攻撃の精度を上げよう",`命中が少ない ${A.landed} : ${B.landed}`,{k:"less"}]);
+  if(W.length<3&&A.sta>=30&&B.sta-A.sta>=15)W.push([.3,`残り体力で負けた (${Math.round(A.sta)}% 対 ${Math.round(B.sta)}%)`,"","持久力をもっと鍛えるか、リード中は体力温存を指示",`残り体力で負けた`,{k:"sta"}]);
+  if(W.length<3&&B.landed<=A.landed&&B.pts-A.pts>=1)W.push([.33,`当てた攻撃の点数で負けた ${Math.round(A.pts)} : ${Math.round(B.pts)}`,"","キックとヒザを増やそう。点数が一番高い","当てた攻撃の点数で負けた",{k:"wpt"}]);
+  {const ln=C.filter(c=>c[1]>c[0]).length;if(W.length<3&&C.length>1&&ln*2>C.length&&!/KO/.test((F.result||{}).type||""))W.push([.2,`落としたラウンドが多い ${ln}/${C.length} (${ga}–${gb})`,"","負けていたら最終ラウンドは攻めの指示を",`落としたラウンドが多い ${ln}/${C.length}`,{k:"rds"}]);}
   if(!W.length)W.push([1,`ほんの僅差の負け（${ga}–${gb}）はっきりした弱点はなし`,"","また対戦できます。先にテープを見ましょう","ほんの僅差の負け",{k:"close",h:"ほんの僅差の負け",a:ga,b:gb}]);
   return W.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
 /* the result screen is a summary: one line per reason, nothing under it (Man: "details belong in the review, don't stuff the summary") */
@@ -27424,6 +27424,12 @@ const PIC_G={"balanced":["","........kkkk",".......kRRRdk",".......kRrrdk","..kk
  "w_light":["","","","","","",".....kk......kk","....kEfk....kEfk","...kkEfkkkkkkEfkk","..kwwefwwwwwwefwpk","..kppefppppppefppk","...kkefkkkkkkefkk","....kffk....kffk",".....kk......kk","","","","","",""],
  "w_normal":["","","","","...kkk........kkk","..kGGok......kGGok","..kGgok......kGgok","..kggook....koggok","..kggookkkkkkoggok","..kggoowwwwwwoggok","..kggooppppppoggok","..kggookkkkkkoggok","..kggook....koggok","..kggok......kggok","..koook......koook","...kkk........kkk","","","",""],
  "w_heavy":["","....kk........kk","...kRdk......kRdk",".kkkRdk......kRdkkk","kRRdrdk......krdRRdk","kRrdrdk......krdRrdk","krrdrddk....kdrdrrdk","krrdrddk....kdrdrrdk","krrdrddkkkkkkdrdrrdk","krrdrddwwwwwwdrdrrdk","krrdrddppppppdrdrrdk","krrdrddkkkkkkdrdrrdk","krrdrddk....kdrdrrdk","krrdrddk....kdrdrrdk","krrdrdk......krdrrdk","kdddrdk......krddddk",".kkkrdk......krdkkk","...kddk......kddk","....kk........kk",""],
+ "tape":["","","","",".kkkkkkkkkkkkkkkkkk","kpppppppppppppppppkk","kpqqqqqqqqqqqqqqqqkk","kqqqwwwwwwwwwwwWqqkk","kqqqwwkkkwwkkkwWqqkk","kqqqwwkWkwwkWkwWqqkk","kqqqwwkkkwwkkkwWqqkk","kqqqWWWWWWWWWWWWqqkk","kqqqqqqqqqqqqqqqqqkk","kqqqqggggggggggqqqkk","kqqqqooooooooooqqqkk","kkkkkkkkkkkkkkkkkkkk",".kkkkkkkkkkkkkkkkkk","","",""],
+ "star":["","",".........kk","........kGok","........kGok",".......kGggok",".....kkkGwgokkk","...kkGGGgwggGGokk","..koGgggwggggggGok","...koggggggggggok","....koggggggggok",".....kgggggggok",".....kgggggggok",".....kgggggggok",".....kggoooogok","....kGookkkkoook","....kokk....kkok",".....k........k","",""],
+ "target":["",".......kkkkkk",".....kkRRRRRdkk","....kRRrrrrrrRdk","...kRrrrrwwrrrrdk","..kRrrrwwwwwwrrrdk","..kRrrwwwwwwwwrrdk",".kRrrwwwrrrrwwwrrdk",".kRrrwwrrrrrrwwrrdk",".krrwwwrrggrrwwwrdk",".krrwwwrrggrrwwwrdk",".krrrwwrrrrrrwwrrdk",".kdrrwwwrrrrwwwrrdk","..krrrwwwwwwwwrrdk","..kdrrrwwwwwwrrrdk","...kdrrrrwwrrrrdk","....kddrrrrrrddk",".....kkddddddkk",".......kkkkkk",""],
+ "bell":["",".........kk",".......kkGokk","......kGGggGok",".....kGggggggok",".....kGggggggok",".....kgwgggggok","....kGgwggggggok","....kGggggggggok","....kgwgggggggok","....kgggggggggok","....kgggggggggok","...kGggggggggggok","..kGgggggggggggok","..kooooooooooooook","...kkkkkRRRdkkkkk",".......kRrrdk",".......kddddk","........kkkk",""],
+ "dizzy":["","..........G","...G.....G.G....G","..G.G....kG....G.G","...G..kkkStkkk..G",".....kSSSssSStk","....kSsssssssstk","...kSsssssssssstk","...kSsssssssssstk","..kSsskskssksksstk","..kSsssksssskssstk","..kssskskssksksstk","..ktsssssssssssstk","...ksssssdsdssstk","...ktsssdsdsdsstk","....ktsssssssstk",".....ktttsstttk","......kkkttkkk",".........kk",""],
+ "coin":["",".......kkkkkk",".....kkGGGGGokk","....kGGggggggGok","...kGgwggooggggok","..kGgwgooggoogggok","..kGggoggooggoggok",".kGgwoggooooggoggok",".kGggoggooogogoggok",".kggogggooogoggogok",".kggogggoooogggogok",".kgggoggooogogoggok",".koggoggooogogoggok","..kgggogoooogoggok","..kogggoooooogggok","...koggggooggggok","....kooggggggook",".....kkooooookk",".......kkkkkk",""],
  "sweat":["...k","..kbk","..kBk",".kBbbk",".kBbbk","kBbbbbk","kbbbbnk",".kbbnk","..kkk"]};
 const PIC_S={};
 function PIC(k){if(PIC_S[k])return PIC_S[k];const g=PIC_G[k];if(!g)return "";const w=Math.max(...g.map(r=>r.length)),W=g.length===20?20:w,by={};
@@ -27474,10 +27480,10 @@ function trSheetHTML(id){const f=G.F[id];if(!f)return "";
   const mt=typeof sparMate==="function"&&!f.injury&&cur!=="rest"&&typeof sparOn==="function"&&sparOn(G,id)?G.F[sparMate(G,id)]:null,pg=mt?Math.round(sparPresetGain(G,f,cur)*100):0,ft=fatigueAfter(G,f,cur,it),lo=Math.round(clamp(f.fatigue,0,100)),hi=Math.round(clamp(ft,0,100));
   return `<h2>練習メニューを選ぶ</h2>
    <div class="fp-qh ts" style="--qc:${(typeof QP_COL!=="undefined"&&QP_COL[id])||"#d9373b"}"><div class="qh-main"><div class="qh-col">${[["balanced","バランス"],...QH_L].map(tile).join("")}</div>
-     <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${gymBg()})"><b class="tsnm">${esc(f.name)}</b><canvas width="220" height="190" data-sprite="${id}" data-floor="1"></canvas></div>
+     <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${gymBg()})"><b class="tsnm">${esc(f.name)}</b><canvas width="440" height="380" data-sprite="${id}" data-train="1" data-floor="1"></canvas></div>
       <div class="tsget">${f.injury?`<p>治療中 · あと${f.injury} 週</p>`:get.length?`<span>${get.map(x=>`<b>${esc(x)}</b>`).join("")}</span>${up>=5?`<em>勝率 +${up}%</em>`:""}${pg>0?`<i class="tsmt">${faceImg(mt)}+${pg}%</i>`:""}`:`<p>${dsc(cur)}</p>`}</div></div>
      <div class="qh-col">${QH_R.map(tile).join("")}</div></div>
-   ${cur==="rest"||f.injury?"":`<div class="tint" role="group" aria-label="強度"><div class="tint-b">${lv.map((k,i)=>{const v=fatigueAfter(G,f,cur,k),t=`${INTENSITY[k].name} · ${fatWord(v)}`;return `<button class="ti-${k}${i<=at?" lit":""}" data-act="intensity" data-f="${id}" data-v="${k}" aria-pressed="${it===k}" aria-label="${t}" title="${t}">${PIC("w_"+k)}</button>`;}).join("")}</div>
+   ${cur==="rest"||f.injury?"":`<div class="tint"><div class="tsl noroll ti-${it}" role="radiogroup" aria-label="強度" data-f="${id}"><div class="tsl-t"><i class="tsl-f" style="width:${at*50}%"></i><b class="tsl-k" style="left:${at*50}%">${PIC("w_"+it)}</b></div>${lv.map(k=>{const t=`${INTENSITY[k].name} · ${fatWord(fatigueAfter(G,f,cur,k))}`;return `<button role="radio" data-act="intensity" data-f="${id}" data-v="${k}" aria-checked="${it===k}" tabindex="${it===k?0:-1}" aria-label="${t}" title="${t}">${PIC("w_"+k)}</button>`;}).join("")}</div>
      <div class="tint-f${hi>70?" hot":""}" role="img" aria-label="今の疲労 ${lo} → 今週の練習後 ${hi}">${PIC("sweat")}<i class="fg2 ${hi>lo?"up":"down"}" style="--lo:${Math.min(lo,hi)}%;--hi:${Math.max(lo,hi)}%;--bc:${hi>70?"var(--red)":hi>55?"var(--warn)":"var(--green)"}"></i></div></div>`}</div>
    <label class="autotr"><input type="checkbox" data-act="autotr" data-id="${id}" ${autoOn(f)?"checked":""}><span>この練習を4週間続ける${autoOn(f)?` <small>(あと${autoLeft(f)})</small>`:""}</span></label>
    ${hand?`<div class="mfoot tsfoot"><button class="btn" data-act="tpickauto" data-id="${id}"><b>おまかせ</b><small>ボーナス +${rlPct(it,0)}–${rlPct(it,2)}%</small></button><button class="btn gold tpgo" data-act="tpickok" data-id="${id}"><b>手動で練習 ▸</b><small>ボーナス最大 +${I.need*I.pf}%</small></button></div>`
@@ -27998,66 +28004,106 @@ const SC={on:false,cur:null,want:null,wantAt:0,dk:null,deck:null,night:false,nig
 /* ---------- what each thing was worth ---------- */
 /* While the bout is on, copies of the two fighters box it again a few dozen times with one thing changed (no style edge, her weakest group brought level, rested, scouted…).
    How much the win rate moves is that thing's weight, so the first reason on the page is the one that mattered most. Two bouts at a time, nothing the fight uses is touched. */
-const WI_N=36;
-function wiTasks(U){const b=U.b,A=G.F[b.a],B=G.F[b.b],cp=(f,o)=>({...f,a:{...f.a},...o}),T=[["base",cp(A),cp(B)]];if(!A||!B||!A.a||!B.a)return null;
-  if(styleEdge(fightStyle(A),fightStyle(B))!==0)T.push(["style",cp(A),cp(B),1]);
+const WI_N=60;
+function wiTasks(U){const b=U.b,A=G.F[b.a],B=G.F[b.b],cp=(f,o)=>({...f,a:{...f.a},...o});if(!A||!B||!A.a||!B.a)return null;const T=[{k:"base",a:cp(A),b:cp(B)}],pl=U.plan||"balanced";
+  if(styleEdge(fightStyle(A),fightStyle(B))!==0)T.push({k:"style",a:cp(A),b:cp(B),flat:1});
   const av=(f,ks)=>ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length;
-  for(const [n,ks] of ATTR_GROUPS){const d=av(B,ks)-av(A,ks);if(Math.abs(d)<.8)continue;const me=cp(A);for(const k of ks)me.a[k]=Math.max(1,(me.a[k]||0)+d);T.push([(d>0?"up:":"dn:")+n,me,cp(B)]);}
-  if(Math.abs((B.vet||0)-(A.vet||0))>=.4)T.push(["vet",cp(A),cp(B,{vet:A.vet||0})]);
-  if((A.fatigue||0)>=15)T.push(["fat",cp(A,{fatigue:0}),cp(B)]);
-  T.push(["scout",cp(A,{counterPrep:!A.counterPrep}),cp(B)]);return T;}
-function* wiRun(U,J){const T=J.T,b=U.b,seat=styleEdge;for(let i=0;i<WI_N;i++)for(const t of T){if(t[3])styleEdge=()=>0;try{const F=newFight(t[1],t[2],{seed:7001+i*37,rounds:b.rounds||3,planA:U.plan});while(!F.over){F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);fightRound(F);}
-    const w=F.result.win,x=F.A.dmgDealt,y=F.B.dmgDealt;J.w[t[0]]=(J.w[t[0]]||0)+(w==="A"?1:w==="D"?.5:0);J.s[t[0]]=(J.s[t[0]]||0)+(x+y?x/(x+y):.5);J.n[t[0]]=(J.n[t[0]]||0)+1;}finally{styleEdge=seat;}yield;}}
-function wiStart(U){try{if(!U||!U.F||U.brawl||U.tape||U.wi)return;const T=wiTasks(U);if(!T)return;const J=U.wi={T,w:{},s:{},n:{},ft:Math.round(G.F[U.b.a].fatigue||0)};J.g=wiRun(U,J);
-  const step=()=>{if(UI.fight!==U||J.done||U.stage==="done")return;if(document.hidden){setTimeout(step,900);return;}try{for(let i=0;i<2;i++)if(J.g.next().done){J.done=1;return;}}catch(e){J.done=J.bad=1;return;}setTimeout(step,70);};setTimeout(step,1500);}catch(e){}}
+  for(const [n,ks] of ATTR_GROUPS){const d=av(B,ks)-av(A,ks);if(Math.abs(d)<.8)continue;const me=cp(A);for(const k of ks)me.a[k]=Math.max(1,(me.a[k]||0)+d);T.push({k:(d>0?"up:":"dn:")+n,a:me,b:cp(B)});}
+  if(Math.abs((B.vet||0)-(A.vet||0))>=.4)T.push({k:"vet",a:cp(A),b:cp(B,{vet:A.vet||0})});
+  if((A.fatigue||0)>=15)T.push({k:"fat",a:cp(A,{fatigue:0}),b:cp(B)});
+  if(pl!=="balanced")T.push({k:"plan",a:cp(A),b:cp(B),plan:"balanced"});
+  T.push({k:"scout",a:cp(A,{counterPrep:!A.counterPrep}),b:cp(B)});for(const t of T)t.plan=t.plan||pl;return T;}
+function* wiRun(T,J,rounds,N,s0){const seat=styleEdge;for(let i=0;i<N;i++)for(const t of T){if(t.flat)styleEdge=()=>0;try{const F=newFight(t.a,t.b,{seed:(s0||7001)+i*37,rounds,planA:t.plan});while(!F.over){F.A.instr=aiCorner(F,F.A,F.B);F.B.instr=aiCorner(F,F.B,F.A);fightRound(F);}
+    const w=F.result.win,x=F.A.dmgDealt,y=F.B.dmgDealt;J.w[t.k]=(J.w[t.k]||0)+(w==="A"?1:w==="D"?.5:0);J.s[t.k]=(J.s[t.k]||0)+(x+y?x/(x+y):.5);J.n[t.k]=(J.n[t.k]||0)+1;}finally{styleEdge=seat;}yield;}}
+/* what each one was worth, as a share of the win rate. The share of the damage moves with it but is far less noisy (and still speaks when one side is so much stronger that the win rate sits at the floor), so the two are read together */
+function wiRead(J){const W={},p=J.w.base/J.n.base,q=J.s.base/J.n.base,c=clamp(4*p*(1-p),0,1);for(const k in J.w)if(k!=="base"){const d=J.w[k]/J.n[k]-p,e=(J.s[k]/J.n[k]-q)*2.6;W[k]=d*c*.4+e*(1-c*.4);}return W;}
+function wiStart(U){try{if(!U||!U.F||U.brawl||U.tape||U.wi)return;const T=wiTasks(U);if(!T)return;const J=U.wi={w:{},s:{},n:{},ft:Math.round(G.F[U.b.a].fatigue||0),keys:T.map(t=>t.k)};J.g=wiRun(T,J,U.b.rounds||3,WI_N);
+  const step=()=>{if(UI.fight!==U||J.done||U.stage==="done")return;if(document.hidden){setTimeout(step,900);return;}try{for(let i=0;i<2;i++)if(J.g.next().done){J.done=1;return;}}catch(e){J.done=J.bad=1;return;}setTimeout(step,60);};setTimeout(step,1200);}catch(e){}}
 /* the bout is over: finish what is left for a moment (a skipped fight has had no time), then read the weights */
-function wiEnd(U){const J=U&&U.wi;if(!J||!U.F)return;try{const t=performance.now();while(!J.done&&performance.now()-t<140)if(J.g.next().done)J.done=1;}catch(e){J.bad=1;}
-  const W=U.F.wi={ft:J.ft};if(J.bad||(J.n.scout||0)<8)return;
-  /* against someone far stronger (or weaker) the win rate sits at the floor whatever changes, so there the share of the damage speaks instead */
-  const p=J.w.base/J.n.base,q=J.s.base/J.n.base,c=clamp(4*p*(1-p),0,1);for(const k in J.w)if(k!=="base")W[k]=(J.w[k]/J.n[k]-p)*c+(J.s[k]/J.n[k]-q)*2.6*(1-c);}
+function wiEnd(U){const J=U&&U.wi;if(!J||!U.F||U.F.wi)return;try{const t=performance.now();while(!J.done&&performance.now()-t<160)if(J.g.next().done)J.done=1;}catch(e){J.bad=1;}
+  const W=U.F.wi={ft:J.ft,plan:U.plan||"balanced"};if(J.bad||(J.n[J.keys[J.keys.length-1]]||0)<8)return;Object.assign(W,wiRead(J));}
 /* a tenth of the win rate = 1 point; without a measurement the old fixed weight stands. sg −1 = something that helped us */
-const wiW=(F,k,d,sg)=>{const v=F&&F.wi&&F.wi[k];return v==null?d:Math.max(.05,v*10*(sg||1));};
+const wiW=(F,k,d,sg)=>{const v=F&&F.wi&&F.wi[k];return v==null?d:v*10*(sg||1);};
 {const _fs=fightStart;fightStart=function(quick){const U=UI.fight,r=_fs.apply(this,arguments);if(!quick)wiStart(U);return r;};
  const _fe=fightEnd;fightEnd=function(){wiEnd(UI.fight);return _fe.apply(this,arguments);};}
 
-/* ---------- why she won ---------- */
-function winWhy(F,U){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],WN={punch:"パンチ",kick:"キック",knee:"ヒザ",elbow:"ヒジ"},ko=/KO/.test(F.result.type);
-  if(A.fst&&B.fst&&styleEdge(A.fst,B.fst)>0)W.push([wiW(F,"style",2.6,-1),`相性勝ち：${FSTYLE[A.fst]}＞${FSTYLE[B.fst]}`]);
-  if(B.kd)W.push([1.3*B.kd+(ko?3:0),ko?"立てないダウンを奪った":"ダウンを奪った",`${B.kd}回`]);
-  if(A.landed>B.landed)W.push([(A.landed-B.landed)/A.landed*2.6,"命中が多い",`${A.landed} : ${B.landed}`]);
-  const av=(f,ks)=>ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length;for(const [n,ks] of ATTR_GROUPS){const d=av(me,ks)-av(op,ks);if(d>=.8)W.push([wiW(F,"dn:"+n,d/3,-1),`${n}で上回った`,`+${Math.round(d*10)/10}`]);}
-  if(A.counterPrep)W.push([wiW(F,"scout",1.4,-1),"対策練習をしていた"]);if(A.peak)W.push([1.2,"ピーク状態で試合"]);
-  if(B.sta<30&&A.sta>B.sta)W.push([1+(30-B.sta)/30*1.2,"相手が先に体力切れ",`${Math.round(A.sta)}% : ${Math.round(B.sta)}%`]);
-  if(A.rageUsed)W.push([1.5,"闘魂モードで試合をひっくり返した"]);if(U.careOK)W.push([.35*U.careOK,"セコンドの手当てが的確",`${U.careOK}回`]);
-  const w=Object.entries(A.wl||{}).sort((a,b)=>b[1]-a[1])[0];if(w&&w[1]>=3)W.push([.7,`${WN[w[0]]}が一番効いた`,`${w[1]}回`]);
-  const C=F.cards||[],wr=C.filter(c=>c[0]>c[1]).length,pa=A.thrown?A.landed/A.thrown:0,pb=B.thrown?B.landed/B.thrown:0;if(wr&&!ko&&wr>C.length-wr)W.push([.6,"取ったラウンドが多い",`${wr} : ${C.filter(c=>c[1]>c[0]).length}`]);
-  if(pa-pb>=.08&&A.thrown>=8)W.push([(pa-pb)*5,"命中率で勝った",`${Math.round(pa*100)}% : ${Math.round(pb*100)}%`]);if(B.sta>=30&&A.sta-B.sta>=4)W.push([.5,"残り体力で勝った",`${Math.round(A.sta)}% : ${Math.round(B.sta)}%`]);
-  if(W.length<3&&A.hp/(A.hp0||100)>B.hp/(B.hp0||100)+.05)W.push([.3,"受けた傷が少ない"]);
-  return W.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x.slice(1));}catch(e){return [];}}
+/* ---------- the reasons ---------- */
+/* v1.91.561 round 5 (Man: "the reasons must really be the reasons"): two kinds only — what the measuring says was worth something, and what happened in front of everyone (a knockdown, the weapon that scored, the round that turned it).
+   Nothing that only repeats the score. [weight, what, number or advice, icon, graph row, key] */
+const WPN={punch:"パンチ",kick:"キック",knee:"ヒザ",elbow:"ヒジ"},WPN_TOP={punch:"パンチが一番の得点源",kick:"キックが一番の得点源",knee:"ヒザが一番の得点源",elbow:"ヒジが一番の得点源"},WPN_HIT={punch:"パンチを一番もらった",kick:"キックを一番もらった",knee:"ヒザを一番もらった",elbow:"ヒジを一番もらった"},WPN_FIX={punch:"パンチを防ぐ指示",kick:"キックを防ぐ指示",knee:"ヒザを防ぐ指示",elbow:"ヒジを防ぐ指示"},GRP_IC={"武器":"punch","テクニック":"defense","フィジカル":"w_heavy","メンタル":"prep"};
+const topW=S=>Object.entries(S.wl||{}).sort((a,b)=>b[1]-a[1])[0]||["",0];
+/* the round after which the lead never changed hands, in a bout decided by a point or two */
+function turnRound(F,s){const C=F.cards||[];let d=0,t=0;for(let i=0;i<C.length;i++){const p=d;d+=(C[i][0]-C[i][1])*s;if(d>0&&p<=0)t=i+1;if(d<=0)t=0;}return d>0&&d<=2&&t>=2?t:0;}
+const resTie=F=>{const C=F.cards||[];return !!C.length&&C.reduce((n,c)=>n+c[0]-c[1],0)===0&&F.result.win!=="D";};
+function winWhy(F,U){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],ko=/KO/.test(F.result.type),MIN=.4,put=(w,...r)=>{if(w>=MIN)W.push([w,...r]);};
+  if(A.fst&&B.fst&&styleEdge(A.fst,B.fst)>0)put(wiW(F,"style",2.6,-1),`${FSTYLE[A.fst]}勝てる相手${FSTYLE[B.fst]}`,"","balanced");
+  if(B.kd)put(1.3*B.kd+(ko?3:0),ko?"立てないダウンを奪った":"ダウンを奪った",`${B.kd}回`,"dizzy","kd");
+  const av=(f,ks)=>ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length;for(const [n,ks] of ATTR_GROUPS){const d=av(me,ks)-av(op,ks);if(d>=.8)put(wiW(F,"dn:"+n,d/3,-1),`${n}で上回った`,`+${Math.round(d*10)/10}`,GRP_IC[n],"g:"+n);}
+  if((me.vet||0)-(op.vet||0)>=.4)put(wiW(F,"vet",1,-1),"リング経験で上回った",`+${Math.round((me.vet-(op.vet||0))*10)/10}`,"star","ovr");
+  if(A.counterPrep)put(wiW(F,"scout",1.4,-1),"対策練習をしていた","","tape","hit");
+  if(F.wi&&F.wi.plan&&F.wi.plan!=="balanced"&&PLANS[F.wi.plan])put(wiW(F,"plan",0,-1),"作戦が当たった",PLANS[F.wi.plan].name,"prep");
+  if(A.peak)put(1.2,"ピーク状態で試合","","star");
+  if(B.sta<30&&A.sta-B.sta>=15)put(1+(30-B.sta)/30*1.2,"相手が先に体力切れ",`${Math.round(A.sta)}% : ${Math.round(B.sta)}%`,"cond","sta");
+  if(A.rageUsed)put(1.5,"闘魂モードで試合をひっくり返した","","star");
+  const [w,n]=topW(A);if(n>=3&&A.landed>B.landed)put(.5+1.6*n/Math.max(1,A.landed)*(A.landed-B.landed)/A.landed*2,WPN_TOP[w],`${n}回`,w,"w:"+w);
+  const T=turnRound(F,1);if(T)put(1.7,"逆転して守りきった",`ラウンド${T}`,"bell");
+  if(resTie(F))put(1.6,"同点、こちらが明確だった",`${Math.round(A.pts)} : ${Math.round(B.pts)}`,"target","pts");
+  if(U.careOK>=2)put(.35*U.careOK,"セコンドの手当てが的確",`${U.careOK}回`,"rest");
+  /* fewer than three that mattered: what the numbers of the bout itself show, only where they are on our side */
+  if(W.length<3){const pa=A.thrown?A.landed/A.thrown:0,pb=B.thrown?B.landed/B.thrown:0,C=F.cards||[],wn=C.filter(c=>c[0]>c[1]).length;if(pa-pb>=.05)W.push([.35,"命中率で勝った",`${Math.round(pa*100)}% : ${Math.round(pb*100)}%`,"target","acc"]);if(A.landed>B.landed)W.push([.33,"命中が多い",`${A.landed} : ${B.landed}`,"target","hit"]);else if(A.pts-B.pts>=1)W.push([.33,"当てた攻撃の点数で勝った",`${Math.round(A.pts)} : ${Math.round(B.pts)}`,"star","pts"]);
+    if(n>=2&&n>((B.wl||{})[w]||0))W.push([.3,WPN_TOP[w],`${n}回`,w,"w:"+w]);if(C.length>1&&wn*2>C.length&&!ko)W.push([.2,"取ったラウンドが多い",`${wn}/${C.length}`,"bell"]);}
+  const seen={};return W.sort((a,b)=>b[0]-a[0]).filter(x=>!seen[x[1]]&&(seen[x[1]]=1)).slice(0,3);}catch(e){return [];}}
+const WHY_IC={style:"balanced",kd:"dizzy",hit:"defense",sta:"cond",lvl:"star",vet:"star",tape:"tape",ctr:"tape",fat:"rest",acc:"target",less:"target",close:"bell",rds:"bell",wpt:"star",round:"bell",tie:"target",plan:"prep"},WHY_G={kd:"kd",hit:"hit",sta:"sta",lvl:"lvl",vet:"ovr",tape:"hit",ctr:"hit",fat:"sta",acc:"acc",less:"hit",wpt:"pts",tie:"pts"};
+const lossRows=F=>lossWhy(F).map(x=>{const D=x[4]||{};return [0,x[3]||x[0],whyFix(x,F),D.k==="stat"?GRP_IC[D.g]:D.k==="wpn"?D.w:WHY_IC[D.k]||"bell",D.k==="stat"?"g:"+D.g:D.k==="wpn"?"w:"+D.w:WHY_G[D.k]||""];});
 /* the short thing to do about each reason; the full advice is in the review */
 /* of the styles that beat hers, one our fighter has a skill line for */
 const fixSty=F=>{const ok=Object.keys(FSTYLE_BEATS).filter(s=>FSTYLE_BEATS[s].includes(F.B.fst));let L=[];try{L=(styleLines(G.F[F.A.f.id])||[]).map(x=>x.st);}catch(e){}return ok.find(s=>L.includes(s))||ok[0];};
 function whyFix(x,F){const D=x[4]||{};return D.k==="style"?`おすすめ：${FSTYLE[fixSty(F)]}`
-  :D.s?`練習${ATTR_LABEL[D.s]}`:D.k==="sta"?`練習${ATTR_LABEL.stamina}`:D.k==="stat"?`練習${D.g}`:D.k==="lvl"?"先にレベル上げ":D.k==="vet"?"近い実力の相手を":D.k==="tape"?"映像→対策練習":D.k==="ctr"?"対策練習":D.k==="fat"?"試合前に休む":D.k==="acc"?"隙を待つ指示":D.k==="less"?"得意技を練習":"再戦しよう";}
-/* ---------- the gaps that counted, largest first ---------- */
-function resGaps(F,win){const A=F.A,B=F.B,me=A.f,op=B.f,s=win?1:-1,r1=x=>Math.round(x*10)/10,W=[],pc=S=>S.thrown?Math.round(S.landed/S.thrown*100):0,put=(w,n,a,b,u)=>{const d=(a-b)*s;if(d>0)W.push([w(d,Math.max(a,b,1)),n,a,b,u||""]);};
-  if(A.kd!==B.kd)W.push([(B.kd-A.kd)*s>0?2.4+Math.abs(A.kd-B.kd):.3,"が",A.kd,B.kd,"",1]);
-  put((d,m)=>d/m*3,"命中",A.landed,B.landed);put((d)=>d/100*2.6,"体力",Math.round(A.sta),Math.round(B.sta),"%");put(d=>d/2.5,"総合力",r1(effOvr(G,me)),r1(effOvr(G,op)));put(d=>d/18,"命中率",pc(A),pc(B),"%");
-  const all=[["命中",A.landed,B.landed,""],["命中率",pc(A),pc(B),"%"],["体力",Math.round(A.sta),Math.round(B.sta),"%"]];
-  const L=W.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x.slice(1));for(const x of all)if(L.length<3&&!L.some(y=>y[0]===x[0]))L.push(x);return L;}
+  :D.s?`練習${ATTR_LABEL[D.s]}`:D.k==="sta"?`練習${ATTR_LABEL.stamina}`:D.k==="stat"?`練習${D.g}`:D.k==="lvl"?"先にレベル上げ":D.k==="vet"?"近い実力の相手を":D.k==="tape"?"映像→対策練習":D.k==="ctr"?"対策練習":D.k==="fat"?"試合前に休む":D.k==="acc"?"隙を待つ指示":D.k==="less"?"得意技を練習":D.k==="wpn"?WPN_FIX[D.w]:D.k==="round"||D.k==="rds"?"最終Rは攻める":D.k==="wpt"?"キックとヒザを":D.k==="tie"?"点差を広げる":D.k==="plan"?"別の作戦を":"再戦しよう";}
+/* ---------- the graph: first the rows the reasons speak of, then the widest gaps ---------- */
+function resGaps(F,win,R){const A=F.A,B=F.B,me=A.f,op=B.f,s=win?1:-1,r1=x=>Math.round(x*10)/10,pc=S=>S.thrown?Math.round(S.landed/S.thrown*100):0,av=(f,ks)=>r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length),
+   M={kd:["が",A.kd,B.kd,""],hit:["命中",A.landed,B.landed,""],acc:["命中率",pc(A),pc(B),"%"],sta:["体力",Math.round(A.sta),Math.round(B.sta),"%"],ovr:["総合力",r1(effOvr(G,me)),r1(effOvr(G,op)),""],lvl:["レベル",me.lvl||1,lvSeen(op),""],pts:["得点",Math.round(A.pts),Math.round(B.pts),""]};
+  for(const [n,ks] of ATTR_GROUPS)M["g:"+n]=[n,av(me,ks),av(op,ks),""];for(const w in WPN)M["w:"+w]=[WPN[w],(A.wl||{})[w]||0,(B.wl||{})[w]||0,""];
+  const out=[],use={},add=k=>{if(k&&M[k]&&!use[k]&&out.length<3){use[k]=1;out.push(M[k]);}};R.forEach(x=>add(x[4]));
+  const gap=k=>{const [,a,b]=M[k];return (a-b)*s/Math.max(a,b,1);};["hit","acc","sta","ovr"].sort((a,b)=>gap(b)-gap(a)).forEach(add);return out;}
 const resRounds=C=>C.length?`<p class="rsr">${C.map((c,i)=>`<span class="${c[0]>c[1]?"w":c[0]<c[1]?"l":""}"><small>R${i+1}</small><b>${c[0]}–${c[1]}</b></span>`).join("")}</p>`:"";
 /* ---------- the page ---------- */
 const resType=r=>String(r.type).replace(/^ชนะ/,"").replace("\u52dd\u3061","").replace("Decision win","Decision");
+/* v1.91.561 round 5 (Man): the verdict is a thing you can see — a red rubber stamp for a loss, a gold plate for a win. The word is drawn dot by dot from the page's own font, so it works in every language */
+const RS_C={};
+function resSign(txt,k){const id=k+txt;if(RS_C[id])return RS_C[id];try{
+  const S=22,c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true}),ff=getComputedStyle(document.documentElement).getPropertyValue("--f-display")||"sans-serif",f=`700 ${S}px ${ff}`;x.font=f;
+  const w=Math.ceil(x.measureText(txt).width),PX=Math.max(k==="win"?17:11,Math.ceil(((k==="win"?76:66)-w)/2)),W=w+PX*2,H=36;c.width=W;c.height=H;x.font=f;x.textBaseline="alphabetic";x.fillStyle="#fff";x.fillText(txt,PX,28);
+  const A=x.getImageData(0,0,W,H).data,on=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&A[(j*W+i)*4+3]>112,near=(i,j,r)=>{for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)if(on(i+a,j+b))return 1;return 0;};
+  x.clearRect(0,0,W,H);const P=(i,j,col,n,m)=>{x.fillStyle=col;x.fillRect(i,j,n||1,m||1);},R=(X,Y,w2,h2,col)=>{P(X+1,Y,col,w2-2,h2);P(X,Y+1,col,w2,h2-2);};
+  if(k==="lose"){const r="#ff4d60",d="#4a0d1c";R(0,0,W,H,"#14060d");R(1,1,W-2,H-2,r);R(3,3,W-6,H-6,d);R(4,4,W-8,H-8,"#d8344a");R(5,5,W-10,H-10,d);
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++){if(on(i,j))P(i,j,j<17?"#ffe3e2":"#ff97a0");else if(near(i,j,1))P(i,j,"#1d040c");}
+    let s=7;for(let n=0;n<W*.75;n++){s=(s*1103515245+12345)&0x7fffffff;const i=s%W,j=(s>>9)%H;if(j<6||j>H-7||i<6||i>W-7)P(i,j,d,1+(s>>5)%2,1);} /* worn ink on the frame only: the word stays clean */
+  }else if(k==="win"){const o="#241202";for(const m of [0,1]){const X=i=>m?W-1-i:i;for(let j=9;j<33;j++){const n=j<21?Math.floor((j-9)/3):Math.floor((32-j)/3);for(let i=n;i<9;i++)P(X(i),j,i===n||j===9||j===32?o:i>6?"#8a4a12":"#d98b22");}}
+    R(5,2,W-10,H-5,o);R(6,3,W-12,H-7,"#fff0b0");R(7,4,W-14,H-8,"#f2b632");P(8,5,"#ffd968",W-16,9);P(8,H-9,"#d28a1c",W-16,4);R(8,5,W-16,1,"#fff6cf");
+    for(const [i,j] of [[9,6],[W-10,6],[9,H-7],[W-10,H-7]]){P(i-1,j,"#8a4a12",3);P(i,j-1,"#8a4a12",1,3);P(i,j,"#fff6cf");}
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++){if(on(i,j))P(i,j,j<17?"#ffffff":"#fff0c4");else if(near(i,j,1)||on(i,j-2))P(i,j,"#5a1c0c");}
+  }else{R(0,1,W,H-2,"#120e20");R(1,2,W-2,H-4,"#a9b6e6");R(3,4,W-6,H-8,"#3a4478");for(let j=0;j<H;j++)for(let i=0;i<W;i++){if(on(i,j))P(i,j,"#f0f3ff");else if(near(i,j,1))P(i,j,"#1a2044");}}
+  return RS_C[id]=`<img src="${c.toDataURL()}" alt="${esc(txt)}" width="${W}" height="${H}" style="--r:${(W/H).toFixed(3)}">`;}catch(e){return `<b>${esc(txt)}</b>`;}}
+/* tighter one notch at a time: first her line goes, then the sizes */
+const resNotch=n=>[""," h1"," h1 m1"," h1 t1"," h1 t2"," h1 t3"][n||0]||"";
 function resCard(F,U){const r=F.result,win=r.win==="A",draw=r.win==="D",C=F.cards||[],ko=/KO/.test(r.type)&&(/TKO/.test(r.type)?"TKO":"KO"),dt=(/\((.+)\)/.exec(r.type)||[])[1],sum=i=>C.reduce((n,c)=>n+c[i],0),pts=C.length&&r.score&&!r.street;
-  const L=win?winWhy(F,U):lossWhy(F).map(x=>[x[3]||x[0],whyFix(x,F)]),D=resGaps(F,!!win);if(!U.resAt)U.resAt=performance.now();const el=((performance.now()-U.resAt)/1000).toFixed(2);
-  const bar=([n,a,b,u,bad],i)=>{const m=Math.max(a,b,1),w=v=>Math.max(2,Math.round(v/m*100));return `<div class="rsd" style="--i:${i}"><b class="ptA">${a}${u}</b><i class="a"><u style="width:${w(a)}%"></u></i><span>${n}</span><i class="b"><u style="width:${w(b)}%"></u></i><b class="ptB">${b}${u}</b></div>`;};
+  const L=U.resL||(U.resL=win?winWhy(F,U):lossRows(F)),D=resGaps(F,!!win,L);if(!U.resAt)U.resAt=performance.now();const el=((performance.now()-U.resAt)/1000).toFixed(2),pay=U.res&&U.res.pay||0;
+  const bar=([n,a,b,u],i)=>{const m=Math.max(a,b,1),w=v=>Math.max(2,Math.round(v/m*100));return `<div class="rsd"><b class="ptA num">${a}${u}</b><i class="a"><u style="width:${w(a)}%"></u></i><span>${n}</span><i class="b"><u style="width:${w(b)}%"></u></i><b class="ptB num">${b}${u}</b></div>`;};
   const S=typeof boutSay==="function"?boutSay(U):null,say=S?herSayHTML(S):""; /* the last two rows only show where the screen has room for them */
-  return `<div class="result px rsx ${win?"win":draw?"draw":"lose"}${U.resT?" t"+U.resT:""}" style="--el:${el}s">
-   <div class="rsh"><b class="rsw">${win?"勝利！":draw?"引き分け":"負け"}</b><b class="rss">${pts?`<i class="ptA" data-roll="${sum(0)}">${sum(0)}</i><s>–</s><i class="ptB" data-roll="${sum(1)}">${sum(1)}</i>`:ko?`<i class="ko">${ko}</i>`:""}</b><span class="rst"><small>${ko&&!pts?`${dt?esc(dt)+" · ":""}ラウンド${r.round}`:pts&&!draw&&sum(0)===sum(1)?(win?"同点 こちらが優勢":"同点 相手が優勢"):esc(resType(r).replace(/ *\(.+\)$/,""))}</small>${U.res&&U.res.pay?`<b class="rsm">+${fmt(U.res.pay)}</b>`:""}</span></div>
-   <div class="rsy"><h4><span>${win?"勝った理由":draw?"勝てなかった理由":"負けた理由"}</span>${win||!L.length?"":"<span>対策</span>"}</h4><ol>${L.map(([t,x],i)=>`<li style="--i:${i}"><i>${i+1}</i><span>${esc(t)}</span>${x?`<em>${esc(x)}</em>`:""}</li>`).join("")}</ol></div>
-   <div class="rsg">${D.map(bar).join("")}</div>
-   ${resRounds(C)}${say}
+  const how=ko&&!pts?`${dt?esc(dt)+" · ":""}ラウンド${r.round}`:pts&&!draw&&sum(0)===sum(1)?(win?"同点 こちらが優勢":"同点 相手が優勢"):esc(resType(r).replace(/ *\(.+\)$/,""));
+  return `<div class="result px rsx ${win?"win":draw?"draw":"lose"}${resNotch(U.resT)}" style="--el:${el}s">
+   <div class="rsh"><div class="rsw">${resSign(win?"勝利！":draw?"引き分け":"負け",win?"win":draw?"draw":"lose")}</div>
+    <div class="rsi"><p class="rsl"><b class="rss" data-rd="260">${pts?`<i class="ptA num">${sum(0)}</i><s>–</s><i class="ptB num">${sum(1)}</i>`:ko?`<i class="ko">${ko}</i>`:""}</b><small>${how}</small></p>
+     ${pay?`<div class="rsm" data-rd="420">${PIC("coin")}<b class="num">+${fmt(pay)}</b>${[0,1,2,3,4,5,6].map(i=>`<i style="--k:${i};--x:${[-46,-28,-12,6,24,40,58][i]}px;--y:${[-20,-34,-26,-40,-28,-36,-18][i]}px">${PIC("coin")}</i>`).join("")}</div>`:""}</div></div>
+   ${L.length?`<div class="rsy"><h4><b>${win?"勝った理由":draw?"勝てなかった理由":"負けた理由"}</b>${win?"":"<span>対策</span>"}</h4><ol>${L.map(([,t,x,ic],i)=>`<li style="--i:${i}"><i>${PIC(ic)||PIC("target")}<b>${i+1}</b></i><span>${esc(t)}</span>${x?`<em>${esc(x)}</em>`:""}</li>`).join("")}</ol></div>`:""}
+   <div class="rsdt" data-rd="1000"><div class="rsg">${D.map(bar).join("")}</div>${resRounds(C)}${say}</div>
    <div class="ctrl frgo rsb"><button class="btn" data-act="frev">振り返り</button><button class="btn primary" data-act="fdone">次へ ▸</button></div></div>`;}
+/* the line she says after the bell hangs over her own head, whatever the size of the ring (Man, 27 Dec: on a computer it floated off to the right) */
+function bubPlace(){const e=document.querySelector(".stagewrap .obub"),cv=e&&document.getElementById("fstage"),s=FS.B;if(!cv||!s||!cv.clientWidth)return;const W=cv.width,H=cv.height,q=cv.clientWidth/W,h=H*.5*(typeof ringK==="function"?ringK(s.f):1),w=e.parentElement,
+   hx=cv.offsetLeft+(s.x+(s.ko?h*.74:h*.02))*q,hy=cv.offsetTop+(H*.8-h*(s.ko?.36:.9))*q,bw=e.offsetWidth,L=Math.max(cv.offsetLeft+4,Math.min(cv.offsetLeft+cv.clientWidth-bw-4,hx-bw*.4)),B=Math.min(w.clientHeight-hy+9,w.clientHeight-cv.offsetTop-e.offsetHeight-3),k=Math.round(L)+"/"+Math.round(B);
+  if(e._k===k)return;e._k=k;e.classList.add("at");e.style.left=Math.round(L)+"px";e.style.bottom=Math.round(B)+"px";e.style.setProperty("--tx",Math.round(Math.max(12,Math.min(bw-24,hx-L-6)))+"px");}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(UI.fight&&UI.fight.stage==="done"){bubPlace();LOOPS.add(bubPlace);}}catch(e){}return r;};}
 /* everything else about the bout: round by round, what worked, what Kru and Rin say, the full log */
 function resReview(F,U){const r=F.result,me=G.F[U.b.a],op=G.F[U.b.b],C=F.cards||[],acc=s=>s.thrown?Math.round(s.landed/s.thrown*100)+"%":"—",last=G.losses&&G.losses[G.losses.length-1],lost=r.win==="B"&&last&&last.a===me.id&&last.b===U.b.b;
   const log=`<details class="logd" ${UI.logOpen?"open":""} ontoggle="UI.logOpen=this.open"><summary>試合の全記録</summary><div class="flog">${U.shown.map(l=>l.rd?`<div class="rd">${l.rd}</div>`:`<div class="${l.s}">${esc(l.t||"")}</div>`).join("")}</div></details>`;
@@ -28067,8 +28113,9 @@ function resReview(F,U){const r=F.result,me=G.F[U.b.a],op=G.F[U.b.b],C=F.cards||
    ${coachOn()?`<div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>${coachNm()}:</b> ${coachNote(F,me)}</span></div>`:""}${G.F.rin.camp==="player"&&me.id!=="rin"?`<div class="ctip big"><img src="${faceSrc("rin","happy")}" alt=""><span><b>リン：</b> ${rinNote(F)}</span></div>`:""}`;
   return `<div class="fpop"><div class="fpop-in px">${body}${say}${log}<button class="btn primary rsx-c" data-act="frev">閉じる</button></div></div>`;}
 /* whatever the language or the screen, the page fits: one notch tighter at a time until it does */
-{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const U=UI.fight;if(U&&U.stage==="done"&&!U.brawl){const e=document.querySelector(".rsx");if(e){if(U.resW!==innerWidth+"x"+innerHeight){U.resW=innerWidth+"x"+innerHeight;U.resT=0;e.classList.remove("t1","t2","t3");}
-   while((U.resT||0)<3&&e.scrollHeight>e.clientHeight+1){e.classList.remove("t"+U.resT);U.resT=(U.resT||0)+1;e.classList.add("t"+U.resT);}}}}catch(e){}return r;};
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const U=UI.fight;if(U&&U.stage==="done"&&!U.brawl){const e=document.querySelector(".rsx");if(e){const set=n=>{e.classList.remove("h1","m1","t1","t2","t3");resNotch(U.resT=n).trim().split(" ").forEach(c=>c&&e.classList.add(c));};if(U.resW!==innerWidth+"x"+innerHeight){U.resW=innerWidth+"x"+innerHeight;set(0);}
+   e.classList.add("fit"); /* measured at rest: a stamp in mid-air is not the size of the page */
+   while((U.resT||0)<5&&e.scrollHeight>e.clientHeight+1)set((U.resT||0)+1);e.classList.remove("fit");}}}catch(e){}return r;};
  addEventListener("resize",()=>{const U=UI.fight;if(U&&U.stage==="done"&&!U.brawl)render();});}
 
 /* ================= v1.91.561 (Man, 27 Dec 2026): "button sounds, effects, camp activities too" · "find the small spots and give them a little motion and a sound, so even those feel alive" =================
@@ -28182,7 +28229,7 @@ if(typeof ACT!=="undefined"){
 const alHit=(e,c,ms)=>{if(!e||JUICE_RM())return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList&&e.classList.remove(c),ms||420);};
 const alSel=e=>{const d=e.dataset;return "[data-act=\""+d.act+"\"]"+(d.v!=null?"[data-v=\""+String(d.v).replace(/"/g,"")+"\"]":"")+(d.id!=null?"[data-id=\""+String(d.id).replace(/"/g,"")+"\"]":"");};
 /* whatever was pressed answers with a little bounce once the page has settled; a menu icon does its own trick */
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-act]");if(!b||b.disabled||JUICE_RM())return;const s=alSel(b),tab=!!b.closest("nav.tabs"),pick=b.classList.contains("qh-m")||!!b.closest(".tint-b");if(/campfx|cfx/.test(b.dataset.act))return;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-act]");if(!b||b.disabled||JUICE_RM())return;const s=alSel(b),tab=!!b.closest("nav.tabs"),pick=b.classList.contains("qh-m")||!!b.closest(".tsl");if(/campfx|cfx/.test(b.dataset.act))return;
   requestAnimationFrame(()=>{let q=null;try{q=[...document.querySelectorAll(s)].find(x=>x.getClientRects().length);}catch(x){}if(!q)return;if(tab)alHit(q,"al-tab",520);else if(pick)alHit(q,"al-pick",460);else if(q.matches("button,.btn,label")&&q.offsetWidth<420)alHit(q,"al-tap",240);});});
 {const key=m=>m?m.type:"";let pm="",pw=null,pt="";const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(typeof G==="undefined"||!G)return r;
    const k=key(UI.modal);if(k&&k!==pm&&!pm&&!UI.fight&&!UI.scene){const m=document.querySelector(".overlay .modal");if(m&&!m.classList.contains("m-pop")){alHit(m,"al-in",260);if(fxOk()&&performance.now()-FX.at<400)FN.swish(fxOut(),AU.ctx.currentTime+.02,.035,.12);}}pm=k;
@@ -28194,6 +28241,105 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 if(typeof ACT!=="undefined"){const _tl=ACT.tlock;ACT.tlock=function(d){const r=_tl.apply(this,arguments);requestAnimationFrame(()=>{if(UI.modal)return;const c=document.querySelector('.tcard [data-sprite="'+(d&&d.id)+'"]');if(c){alHit(c,"al-hop",520);const o=c.closest(".tcard").querySelector(".tc-ok");alHit(o,"al-stamp",420);}});return r;};}
 /* the result page: the score rolls up, each reason lands with a tick, the bars slide out. Once, and the buttons work from the first moment */
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{const U=UI.fight;if(U&&U.stage==="done"&&!U.brawl&&!U.resFx&&document.querySelector(".rsx")){U.resFx=1;const rm=JUICE_RM(),n=document.querySelectorAll(".rsy li").length;
-  if(!rm){const t0=performance.now(),go=()=>{if(UI.fight!==U)return;const k=Math.min(1,(performance.now()-t0-120)/480);document.querySelectorAll(".rss [data-roll]").forEach(e=>{e.textContent=Math.round(+e.dataset.roll*Math.max(0,k));});if(k<1)requestAnimationFrame(go);};go();}
-  if(fxOk()&&!rm){const D=fxOut(),t=AU.ctx.currentTime;for(let i=0;i<7;i++)SV.wood(D,t+.14+i*.065,.03+i*.004,1);for(let i=0;i<n;i++){SV.wood(D,t+.57+i*.13,.09,0);SV.mal(D,t+.58+i*.13,[72,76,79][i],.05);}SV.n(D,t+1,"bandpass",700,.8,.035,.4,1900,.05);}}}catch(e){}return r;};}
+  if(fxOk()&&!rm){const D=fxOut(),t=AU.ctx.currentTime;SV.mal(D,t+.13,U.F.result.win==="A"?76:48,.1);SV.wood(D,t+.13,.2,0);for(let i=0;i<7;i++)SV.wood(D,t+.3+i*.06,.026+i*.004,1);if(document.querySelector(".rsm"))setTimeout(()=>{if(UI.fight===U)AU.sfx("coin");},620);for(let i=0;i<n;i++){SV.wood(D,t+.57+i*.13,.09,0);SV.mal(D,t+.58+i*.13,[72,76,79][i],.05);}SV.n(D,t+1,"bandpass",700,.8,.035,.4,1900,.05);}}}catch(e){}return r;};}
+
+/* v1.91.561 round 5 (Man, 27 Dec): "every number should spin, flow and stop; every gauge should shoot up or drop".
+   One place for the whole game. After a page is drawn: a page that has just opened spins all its numbers in and shoots its gauges out from empty;
+   on a page that was already open only what changed moves, from the old value to the new one. Nothing repeats by itself, the page is never slower to use,
+   and the real text is back in place in under a second. Nothing here changes the game or its numbers. */
+const RL={sc:{},gs:[],raf:0,quiet:0};
+const RL_SEL="header,.topbar,.hud,main,.overlay .modal,.fight,.mont";
+/* left alone: clocks and countdowns, the minigames, the money in the top bar and the weekly report (they already count), long text, keys */
+const rlSkip=".noroll,[data-count],.cashbtn,.cashout,kbd,.sr,.mgame,.dgauge,.vn,.rclock,.rcbar,.cdown,#minibag,.flslam,.careq,.ptpop,.dres,.obub,.hersay,.gt-ov,p,h1,.flog,.logd,select,option,textarea,.pet3,.mbadge";
+const RL_T=/^[\p{L}\p{M}\p{N}\p{Z}\s฿+\-−–—,.:\/%()<>=×·▸★✦#!?…&]*$/u;
+/* what page this is: another page = everything plays, the same page = only the changes */
+function rlCtx(root){const h=e=>{const x=e&&e.querySelector("h1,h2,.fn b");return x?x.textContent.replace(/[\d.,%]+/g,"").trim().slice(0,30):"";};
+  if(root.classList.contains("fight")){const U=UI.fight;return U?"f"+U.b.id+(U.stage==="done"?"done":U.stage==="pre"?"pre":"in"):"";}
+  if(root.classList.contains("modal"))return "m"+(UI.modal?UI.modal.type+(UI.modal.id||""):"")+h(root);
+  if(root.tagName==="MAIN")return "p"+(UI.tab||"")+(UI.sel||"")+h(root);return root.tagName+root.className.split(" ")[0];}
+const rlLabel=e=>{const p=e.parentElement;return ((p&&p.textContent||"")+"|"+(p&&p.parentElement&&p.parentElement.className||"")).replace(/[\d.,]+/g,"#").slice(0,46);};
+const rlHide=e=>{const r=e.getBoundingClientRect();return !r.width||r.bottom<0||r.top>innerHeight;};
+/* one number: each digit is a little reel; the words around it stand still. from=undefined → a spin into place */
+function rlSpin(q,to,from,el,dly,fast){const D=to.replace(/\D/g,""),n=D.length,od=String(from||"").replace(/\D/g,"").padStart(n,"0").slice(-n),nv=x=>parseFloat(String(x||"0").replace(/[^\d.]/g,""))||0,up=nv(from)<=nv(to),open=from===undefined;let k=-1,h="",mx=0;
+  h=to.replace(/[\d.,]*\d|[^\d]+/g,run=>{if(!/\d/.test(run))return esc(run);let o="";for(const c of run){if(!/\d/.test(c)){o+=c;continue;}k++;const a=+od[k],b=+c;if(!open&&od.slice(0,k+1)===D.slice(0,k+1)){o+=c;continue;}
+    const N=open?Math.min(16,6+k*3):Math.min(18,(((up?b-a:a-b)+10)%10+(k===n-1||n>2?10:0))||10),L=[];for(let i=N;i>=0;i--)L.push(((up?b-i:b+i)%10+10)%10);
+    const d=(fast?180:320)+Math.min(k,6)*(fast?40:85);mx=Math.max(mx,d);const S=up?L:L.reverse(),f=100/S.length*(S.length-1);
+    o+=`<r-l><r-s>${c}</r-s><r-i style="--a:${up?0:-f}%;--b:${up?-f:0}%;animation-duration:${d}ms;animation-delay:${dly-el}ms">${S.join("<br>")}</r-i></r-l>`;}return `<r-n>${o}</r-n>`;});
+  if(!mx||el>=mx+dly)return;const w=document.createElement("r-w");w.innerHTML=h;q.replaceWith(w);setTimeout(()=>{if(w.isConnected)w.replaceWith(q);},mx+dly-el+40);}
+function rlTick(){RL.raf=0;const t=performance.now();RL.gs=RL.gs.filter(g=>{if(!g.e.isConnected)return false;const k=clamp((t-g.t)/g.d,0,1),q=Math.round((1-Math.pow(1-k,3))*24)/24;g.p.forEach(([p,a,b])=>g.e.style.setProperty(p,(k>=1?b:a+(b-a)*q)+"%"));if(k>=1)g.e.style.transition=g.tr;return k<1;});if(RL.gs.length)RL.raf=requestAnimationFrame(rlTick);}
+const RL_G=/(?:^|;)\s*(--v|--lo|--hi|width)\s*:\s*(-?[\d.]+)%/g;
+function rlScan(root,key){const now=performance.now(),ctx=rlCtx(root),S=RL.sc[key]||(RL.sc[key]={}),U=UI.fight,live=key==="fight"&&U&&U.stage==="playing";let open=S.ctx!==ctx;if(open){S.ctx=ctx;S.n=new Map();S.at=now;}else if(now-S.at<420)open=true; /* drawn twice in a row: still the same opening */
+  const hold=now<RL.quiet,seen=new Map(),keyOf=(b,m)=>{const i=m.get(b)||0;m.set(b,i+1);return b+"#"+i;},dly=e=>{const r=e.closest("[data-rd]");return r?+r.dataset.rd:0;},put=(k,v,p,e)=>{S.n.set(k,p&&p.v===v?p:{v,t:now,from:p?p.v:undefined,open:!p});return S.n.get(k);};
+  /* numbers */
+  const w=document.createTreeWalker(root,4);let q,L=[];while((q=w.nextNode())){const s=q.nodeValue;if(s.length>34||!/\d/.test(s)||!RL_T.test(s))continue;const e=q.parentElement;if(!e||e.closest(rlSkip)||e.namespaceURI!=="http://www.w3.org/1999/xhtml")continue;L.push([q,s,e]);if(L.length>220)break;}
+  const N=[];for(const [q,s,e] of L){const k=keyOf("n"+e.className+rlLabel(e),seen),p=S.n.get(k);let r=p;if(!p){if(!open){S.n.set(k,{v:s,t:0});continue;}r={v:s,t:S.at};S.n.set(k,r);}else if(p.v!==s){r={v:s,t:now,from:p.v};S.n.set(k,r);}
+    if(hold||!r.t||now-r.t>2200)continue;N.push([q,s,r,e]);}
+  N.filter(x=>!rlHide(x[3])).slice(0,90).forEach(([q,s,r,e])=>rlSpin(q,s,r.from,now-r.t,r.from===undefined?dly(e):0,live));
+  /* gauges */
+  const GS=[];root.querySelectorAll('[style*="--v:"],[style*="--hi:"],[style*="width:"]').forEach(e=>{if(e.closest(rlSkip)||e.classList.contains("hpg")||/--g:/.test(e.getAttribute("style")))return;const st=e.getAttribute("style"),P=[];let m;RL_G.lastIndex=0;while((m=RL_G.exec(st)))P.push([m[1],+m[2]]);if(!P.length||e.tagName==="IMG"||e.tagName==="CANVAS")return;GS.push([e,P]);});
+  for(const [e,P] of GS){const k=keyOf("g"+e.className+(e.parentElement?e.parentElement.className:"")+rlLabel(e),seen),v=P.map(x=>x[1]).join("/"),p=S.n.get(k);let r=p;if(!p){if(!open){S.n.set(k,{v,t:0,P});continue;}r={v,t:S.at,P,F:P.map(x=>0)};S.n.set(k,r);}else if(p.v!==v){r={v,t:now,P,F:p.P?p.P.map(x=>x[1]):P.map(()=>0),ch:1};S.n.set(k,r);}
+    const d=live?230:460,D=r.ch?0:dly(e);if(hold||!r.t||now-r.t>d+D||(live&&!r.ch))continue;if(e.offsetHeight>26||rlHide(e.parentElement||e))continue;const g={e,t:r.t+D,d,tr:e.style.transition,p:P.map((x,i)=>[x[0],r.F[i]??0,x[1]])};e.style.transition="none";g.p.forEach(([p2,a])=>e.style.setProperty(p2,a+"%"));RL.gs.push(g);}
+  if(RL.gs.length&&!RL.raf)rlTick();}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);if(JUICE_RM()||(typeof G==="undefined")||!G||UI.scene&&!UI.fight)return r;try{const seen={};
+  document.querySelectorAll(RL_SEL).forEach(e=>{if(!e.getClientRects().length||e.closest(".vn"))return;const top=UI.fight?"fight":UI.modal?"modal":"";const key=e.classList.contains("fight")?"fight":e.classList.contains("modal")?"modal":e.tagName==="MAIN"?"main":"h"+e.className.split(" ")[0]+e.tagName;if(e.parentElement&&e.parentElement.closest(RL_SEL)&&key!=="modal")return;if(top&&key!==top)return; /* covered by a sheet: it plays when it can be seen */seen[key]=1;rlScan(e,key);});
+  for(const k of ["modal","fight"])if(!seen[k]&&RL.sc[k])delete RL.sc[k];}catch(e){}return r;};}
+
+/* v1.91.561 round 5 (Man, 27 Dec): training looks like training. The bag is the one hanging in our own camp (the colour picked in the decor page), drawn sharp;
+   guard work gets a speed ball in the same colour, fitness gets the tyres and the ladder. The bag swings on its chain from every blow, harder for a cleaner one.
+   Looks only: the gauge, the timing and the bonus are the same. */
+const TG_KIT={balanced:"bag",punch:"bag",elbow:"bag",kick:"bag",knee:"bag",prep:"bag",defense:"ball",cond:"tyre"},TG={burst:0,st:new WeakMap()};
+const TG_ROW={balanced:["punch","punch","knee","guard"],punch:["punch","punch","punch","guard"],elbow:["punch","guard","punch","punch"],kick:["knee","knee","guard"],knee:["knee","knee","knee","guard"],defense:["guard","guard","punch","guard"],cond:["walk","walk","knee","walk","walk","knee"],prep:["guard","punch","guard","knee"],rest:["idle"]};
+const tgCol=()=>{try{const k=decorChoice(G,"bags");return /^(plain|red|blue|team|gold|green|black|pink|white|orange|yellow|xcandy|xever|xsanta|xstar)$/.test(k)?k:"plain";}catch(e){return "plain";}};
+const tgImg=k=>k==="tyre"?img("qgym/hill_1.webp"):img("train/"+(k==="ball"?"ball_":"bag_")+tgCol()+".webp");
+/* the bag on its chain: a damped swing, pushed by each blow */
+function tgSwing(cv,t){let s=TG.st.get(cv);if(!s){s={a:0,v:0,t,id:-1,sq:0};TG.st.set(cv,s);}let dt=Math.min(60,Math.max(0,t-s.t))/1000;s.t=t;while(dt>0){const h=Math.min(.008,dt);s.v+=(-46*s.a-3.1*s.v)*h;s.a+=s.v*h;dt-=h;}s.sq=Math.max(0,s.sq-.09);return s;}
+/* a chain from the rafters down to the ring of the bag */
+function tgChain(x,y0,y1,u){const L=5*u;for(let y=y1-L*.4,i=0;y>y0-L;y-=L*.82,i++){x.fillStyle="#14101f";if(i%2)x.fillRect(-1.7*u,y-L*.55,3.4*u,L*1.1);else x.fillRect(-2.9*u,y-L*.55,5.8*u,L*1.1);x.fillStyle=i%2?"#8d93a8":"#b9bfd2";if(i%2)x.fillRect(-.8*u,y-L*.4,1.6*u,L*.8);else{x.fillRect(-2*u,y-L*.38,1.3*u,L*.76);x.fillRect(.7*u,y-L*.38,1.3*u,L*.76);}}}
+/* top = where the ring of the bag hangs, len = its height; it turns about the rafters above */
+function tgDrawKit(x,k,cx,top,len,s,t,u){const im=tgImg(k);if(!im.complete||!im.naturalWidth)return;x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+  if(k==="tyre"){const w=len,h=w*im.naturalHeight/im.naturalWidth;x.translate(cx,top);x.scale(1,1-s.sq*.08);x.drawImage(im,-w/2,-h,w,h);x.restore();return;}
+  const h=len,w=h*im.naturalWidth/im.naturalHeight,up=Math.max(0,top);x.translate(cx,0);x.rotate(-(s.a+Math.sin(t/900)*.012)*(up>h?.55:.8));if(up)tgChain(x,0,top,u||1);x.transform(1-s.sq*.07,0,0,1,0,0);x.drawImage(im,-w/2,top,w,h);x.restore();}
+const tgShade=(x,cx,y,w,h)=>{x.fillStyle="rgba(8,4,18,.34)";x.beginPath();x.ellipse(cx,y,w,h,0,0,7);x.fill();};
+/* a landed blow: a star of light, rays and a little dust, drawn in blocks */
+function tgHit(x,cx,cy,e,q,u){if(e<0||e>1)return;const big=q==="perfect"?1.35:q==="good"?1:.72,col=q==="perfect"?["#ffffff","#ffe36b","#ff9a3c"]:q==="good"?["#ffffff","#ffe9a0","#f2c14e"]:["#ffffff","#d9d2f5","#a99fd0"];
+  x.save();x.globalAlpha=Math.min(1,(1-e)*1.6);const n=q==="perfect"?12:8,R=(16+e*62)*u*big,b=q1=>Math.max(1,Math.round(q1));
+  if(e<.34){const z=(1-e/.34)*30*u*big;x.fillStyle=col[1];x.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8+.2,r=i%2?z*.42:z*1.25;x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}x.fill();x.fillStyle=col[0];x.beginPath();x.arc(cx,cy,z*.45,0,7);x.fill();}
+  for(let i=0;i<n;i++){const a=i*Math.PI*2/n+.3,s=b((i%2?5:7)*u*(1-e*.6));x.fillStyle=col[1+i%2];x.fillRect(Math.round(cx+Math.cos(a)*R*(i%2?1:.72)-s/2),Math.round(cy+Math.sin(a)*R*(i%2?1:.72)+e*e*22*u-s/2),s,s);}x.restore();}
+/* the timing drill */
+function tgDrill(x,f,D,W,H,t){const u=H/200,k=TG_KIT[f.plan.preset]||"bag",s=tgSwing(x.canvas,t),dt=D&&D.hitT?t-D.hitT:9999,hit=dt<430,kn=(DRILL_ROW[f.plan.preset]||"punch")==="knee",pf=f.plan.preset,q=D&&D.q,id=D?D.taps:0;
+  const HY=pf==="kick"?.62:pf==="knee"?.56:pf==="defense"?.4:.45,pow=q==="perfect"?1:q==="good"?.72:.42;
+  if(s.id<0)s.id=id;if(id!==s.id&&dt>105){s.id=id;s.v+=k==="ball"?5.2*pow:2.5*pow;s.sq=pow;s.sh=t;}
+  x.save();if(s.sh&&t-s.sh<170&&!HIT_CALM()){const m=(1-(t-s.sh)/170)*4*u*pow;x.translate(Math.round((Math.random()-.5)*m),Math.round((Math.random()-.5)*m));}
+  const row=hit?(kn?"knee":"punch"):"guard",fr=hit?Math.min(3,Math.floor(dt/78)):Math.floor(t/170)%4,step=hit?Math.sin(Math.min(1,dt/430)*Math.PI)*8*u:0,fx=W*.36+step,bx=W*(k==="tyre"?.62:k==="ball"?.565:.585);
+  tgShade(x,fx,H*.955,W*.115,H*.028);if(k!=="tyre")tgShade(x,bx+Math.sin(s.a)*H*.6,H*.955,W*.055,H*.018);
+  if(k==="tyre")tgDrawKit(x,k,bx,H*.985,W*.34,s,t,u);else tgDrawKit(x,k,bx,k==="ball"?-H*.16:-H*.05,k==="ball"?H*.74:H*.87,s,t,u);
+  x.imageSmoothingEnabled=true;drawFrame(x,sheetFor(f),ROW[row],fr,fx,H*.97,H*.92,false);
+  const hx=bx-W*.03+Math.sin(s.a)*H*.3,hy=H*HY;if(dt>105&&dt<620)tgHit(x,hx,hy,(dt-105)/515,q,u);
+  if(q&&dt>90&&dt<900){const e=(dt-90)/810,z=e<.16?.5+e/.16*.7:1.2-Math.min(.2,(e-.16)*.8),tx=q==="perfect"?"PERFECT!":q==="good"?"GOOD!":"OK";x.save();x.globalAlpha=e>.7?(1-e)/.3:1;x.translate(Math.round(W*.79),Math.round(H*.3-Math.min(1,e*2)*10*u));if(!HIT_CALM())x.rotate(-.07);x.scale(z,z);x.font=`700 ${Math.round((q==="perfect"?27:23)*u)}px "Pixelify Sans",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";x.lineWidth=7*u;x.strokeStyle="#1a1026";x.strokeText(tx,0,0);x.fillStyle=q==="perfect"?"#ffd34a":q==="good"?"#7fe39a":"#ffffff";x.fillText(tx,0,0);x.restore();}
+  x.restore();}
+/* the training sheet: she works at the chosen programme without stopping, in quick combinations; a new choice starts with a burst */
+function tgTrain(x,cv,f,t){if(cv.clientWidth){const nh=Math.round(cv.width*cv.clientHeight/cv.clientWidth);if(Math.abs(nh-cv.height)>3&&nh>60&&nh<1400)cv.height=nh;}const W=cv.width,H=cv.height,pf=f.plan.preset,k=TG_KIT[pf],s=tgSwing(cv,t),P=TG_ROW[pf]||["guard"],it=f.plan.intensity,b=t-TG.burst<900,base=pf==="rest"?250:(it==="heavy"?66:it==="light"?92:78)*(b?.8:1);
+  if(s.pf!==pf){s.pf=pf;s.c=t;s.id=-1;}if(s.base!==base){/* keep her in step when the speed changes */const n=(t-(s.c||t))/(s.base||base);s.c=t-n*base;s.base=base;}
+  const n=Math.floor((t-s.c)/base),st=Math.floor(n/4),fr=n%4,row=P[st%P.length],blow=row==="punch"||row==="knee";
+  if(blow&&fr===2&&s.id!==st){s.id=st;s.sh=t;const p=it==="heavy"?1:it==="light"?.5:.75;s.v+=(k==="ball"?2.1:1.5)*p;s.sq=p;}
+  const h=Math.min(H*.9,W*.8),u=h/171,fl=H*.955,fx=W*(k?.4:.5),bx=W*(k==="tyre"?.68:k==="ball"?.77:.79),len=h*(k==="ball"?.78:.9),top=fl-h*(k==="ball"?.36:.09)-len,lean=blow?[0,3,7,2][fr]*u:0;
+  tgShade(x,fx,fl-h*.015,W*.2,h*.034);if(k&&k!=="tyre")tgShade(x,bx+Math.sin(s.a)*h*.3,fl-h*.015,W*.09,h*.02);
+  if(k==="tyre")tgDrawKit(x,k,bx,H*.985,W*.56,s,t,u);else if(k)tgDrawKit(x,k,bx,top,len,s,t,u);
+  x.imageSmoothingEnabled=true;drawFrame(x,sheetFor(f),ROW[row],fr,fx+lean,fl,h,false);
+  const e=s.sh?(t-s.sh)/260:9;if(e<1&&k&&k!=="tyre"&&!HIT_CALM())tgHit(x,bx-W*.07,fl-h*(pf==="kick"?.34:row==="knee"?.42:k==="ball"?.56:.52),e,it==="heavy"?"perfect":"good",u*.8);}
+/* a new programme or a new weight: a short burst */
+if(typeof ACT!=="undefined")for(const k of ["preset","intensity"])if(ACT[k]){const _a=ACT[k];ACT[k]=function(){TG.burst=performance.now();return _a.apply(this,arguments);};}
+/* the pictures are fetched when the sheet opens, not when the first blow lands */
+if(typeof ACT!=="undefined")for(const k of ["tpick","trgo"])if(ACT[k]){const _a=ACT[k];ACT[k]=function(){try{["bag","ball","tyre"].forEach(tgImg);}catch(e){}return _a.apply(this,arguments);};}
+/* ---------- light / normal / heavy: a slider with three stops. Tap a stop, drag the weight, or use the arrow keys ---------- */
+const TI_K=()=>Object.keys(INTENSITY);
+document.addEventListener("pointerdown",e=>{const r=e.target.closest&&e.target.closest(".tsl");if(!r||e.button>0)return;const K=TI_K(),box=r.querySelector(".tsl-t").getBoundingClientRect(),kn=r.querySelector(".tsl-k"),at=x=>clamp((x-box.left)/box.width,0,1),x0=e.clientX;let mv=false,p=0;
+  const move=ev=>{if(Math.abs(ev.clientX-x0)>6)mv=true;if(!mv)return;p=at(ev.clientX);kn.style.left=(p*100)+"%";r.classList.add("drag");ev.preventDefault();},up=ev=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);r.classList.remove("drag");if(!mv)return;
+    const i=Math.round(p*(K.length-1));RL.tsl=p*100;TG.slid=performance.now();ACT.intensity({f:r.dataset.f,v:K[i]});};
+  addEventListener("pointermove",move,{passive:false});addEventListener("pointerup",up);addEventListener("pointercancel",up);});
+document.addEventListener("click",e=>{if(TG.slid&&performance.now()-TG.slid<350&&e.target.closest&&e.target.closest(".tsl")){e.stopPropagation();e.preventDefault();}},true);
+document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest(".tsl");if(!r||!/^Arrow(Left|Right)$/.test(e.key))return;const K=TI_K(),f=G.F[r.dataset.f],i=clamp(K.indexOf(f.plan.intensity)+(e.key==="ArrowRight"?1:-1),0,K.length-1);e.preventDefault();ACT.intensity({f:f.id,v:K[i]});requestAnimationFrame(()=>{const b=document.querySelector(".tsl button[aria-checked=true]");b&&b.focus();});});
+/* the weight glides from where it was to its new stop */
+{let was=null;const _r=render;render=function(){const r=_r.apply(this,arguments);try{const k=document.querySelector(".tsl-k");if(!k){was=null;RL.tsl=null;return r;}const to=parseFloat(k.style.left)||0,from=RL.tsl!=null?RL.tsl:was;RL.tsl=null;was=to;
+  if(from!=null&&Math.abs(from-to)>.5&&!JUICE_RM()&&k.animate){k.animate([{left:from+"%"},{left:to+"%"}],{duration:200,easing:"cubic-bezier(.2,.9,.3,1.25)"});const fl=document.querySelector(".tsl-f");fl&&fl.animate([{width:from+"%"},{width:to+"%"}],{duration:200,easing:"ease-out"});}}catch(e){}return r;};}
 
