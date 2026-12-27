@@ -15039,7 +15039,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     x.save();const sh=S.shake;if(sh>.3){x.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);S.shake*=.88;}
     if(S.zoomAt&&t>=S.zoomAt){const zk=1-(t-S.zoomAt)/200;if(zk<=0)S.zoomAt=0;else{const z=1+(S.zoomAmt||.03)*Math.sin(zk*Math.PI/2);x.translate(W/2,H*.55);x.scale(z,z);x.translate(-W/2,-H*.55);}}
     if(S.bg&&S.bg.naturalWidth){const r=S.bg.naturalWidth/S.bg.naturalHeight,fit=BG_FIT[(S.bg.src||"").split("/").pop()];
-      if(fit){const dh=H*fit.z,dw=dh*r;x.drawImage(S.bg,(W-dw)/2+(fit.dx||0)*dw,H*.8-fit.fy*dh,dw,dh);}else{const bw=H*r;x.drawImage(S.bg,(W-bw)/2,0,bw,H);}}else{x.fillStyle="#221b3d";x.fillRect(0,0,W,H);}
+      if(fit){const dh=H*fit.z,dw=dh*r;x.drawImage(S.bg,(W-dw)/2+(fit.dx||0)*dw,H*.8-fit.fy*dh,dw,dh);}else{const bw=H*r;x.drawImage(S.bg,(W-bw)/2,0,bw,H);if(/bg_dm\.webp/.test(S.bg.src)&&typeof dmTent==="function")dmTent(x,t,W,H,S);}}else{x.fillStyle="#221b3d";x.fillRect(0,0,W,H);}
     /* ฝันของปู่ชัย: an old-film tint over the ring */
     if(typeof UI!=="undefined"&&UI.fight&&UI.fight.b&&UI.fight.b.tier==="dream"){x.save();x.fillStyle="rgba(120,78,30,.36)";x.fillRect(-20,-20,W+40,H+40);x.globalAlpha=.07;x.fillStyle="#000";for(let i=0;i<3;i++){const lx=((t/7+i*331)%W);x.fillRect(lx,0,1.5,H);}x.restore();}
     /* pixelfx auras (Man 17 Dec), drawn behind the fighters: spirit wisps drift around ghost fighters; a raid boss below half HP burns with red flames */
@@ -15453,7 +15453,7 @@ function honorRival(h){const fs=G&&G.F||{},win=fs[h.id];if(!win)return null;
   if(ranked&&ranked.length)return fs[ranked[0][0]];
   return Object.values(fs).filter(f=>f.id!==h.id&&f.div===h.div&&f.camp!=="free"&&f.camp!=="quest").sort((a,b)=>Math.abs(ovr(a.a)-ovr(win.a))-Math.abs(ovr(b.a)-ovr(win.a)))[0]||null;}
 function mountWinPop(){document.querySelectorAll("canvas[data-winpop]").forEach(cv=>{if(cv._wp)return;cv._wp=1;const x=cv.getContext("2d");x.imageSmoothingEnabled=false;
-  const m=UI.modal,h=m&&m.h,f=h&&G.F[h.id];if(!f)return;const rival=honorRival(h),bgk=h.kind==="rgbelt"&&BGIMG["rgring_"+h.venue]?"rgring_"+h.venue:(BGIMG.ring?"ring":"hall"),bg=img(BGIMG[bgk]||BGIMG.hall);const T0=performance.now();
+  const m=UI.modal,h=m&&m.h,f=h&&G.F[h.id];if(!f)return;const rival=honorRival(h),bgk=h.kind==="rgbelt"&&BGIMG["rgring_"+h.venue]?"rgring_"+h.venue:h.kind==="dm"?"dm":(BGIMG.ring?"ring":"hall"),bg=img(BGIMG[bgk]||BGIMG.hall);const T0=performance.now();
   LOOPS.add(t=>{if(!cv.isConnected)return;const e=t-T0,W=cv.width,H=cv.height,up=e>=2000,foot=H*.985,sh2=H*.79,wx=W*.28,ox=W*.72;x.clearRect(0,0,W,H);
     if(bg.complete&&bg.naturalWidth){const r=Math.max(W/bg.naturalWidth,H/bg.naturalHeight),bw=bg.naturalWidth*r,bh=bg.naturalHeight*r;x.drawImage(bg,(W-bw)/2,(H-bh)/2,bw,bh);}
     x.fillStyle="rgba(8,4,14,.55)";x.fillRect(0,0,W,H);
@@ -16521,7 +16521,7 @@ const THAI_IDS=["kati","mali","rin","ploy","fah"];
 // v1.91.48: sad + pout Thai-dress art — with THAI_XP on, every mood has its own picture and the casual-clothes guard is off
 const THAI_XP=true;const thaiSuf=m=>THAI_XP&&m==="sad"?"_sad":THAI_XP&&["pout","angry"].includes(m)?"_pout":["flustered","surprised","pout","sad","angry"].includes(m)?"_fl":"";
 const faceSrc=(id,mood,look)=>look==="xfun"&&typeof xfunArt==="function"&&xfunArt(id)?`${ASSET}${xfunArt(id)}_face.webp`:id==="coach"&&qCoachOn()?`${ASSET}${qCoachArt(mood)}_face.webp`:(id==="coach"&&typeof xmasOn==="function"&&xmasOn()?look="xmas":0,look==="xmas")&&typeof xmasArt==="function"&&xmasArt(id,mood)?`${ASSET}${xmasArt(id,mood)}_face.webp`:id==="prod_B"&&look==="train"&&typeof byFree==="function"&&byFree(G)?`${ASSET}npc_baiyok_train_face.webp`:id==="prod_B"?stand(id,look==="casual"||!look?"casual":look,mood).replace(/\.(png|webp)$/,"_face.webp"):look==="thai"&&THAI_IDS.includes(id)?`${ASSET}${id}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"webp":"webp"}`:id==="coach"?`${ASSET}coach_face.webp`:id==="pailin"?`${ASSET}${look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":mood==="sad"?"_sad":["angry","pout"].includes(mood)?"_pout":""}_face`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}_face`}.webp`:look&&look!=="fight"&&look!=="thai"?`${ASSET}${id}_${look}_face.${REGIONAL_IDS.includes(id)||id==="fah"&&look.startsWith("casual")||id==="kati"&&look==="casual_flustered"?"webp":"webp"}`:`${ASSET}${id}_${["happy","sad","flustered"].includes(mood)||REGIONAL_IDS.includes(id)&&["angry","surprised"].includes(mood)?mood:"happy"}_face.${REGIONAL_IDS.includes(id)?"webp":"webp"}`;
-const BGIMG={boat:"bg_boat.webp",temple_dusk:"bg_temple_dusk.webp",amphawa_night:"bg_amphawa_night.webp",sea_day:"bg_sea_day.webp",gym_night:"bg_gym_night.webp",sunflower_stage:"bg_sunflower_stage.webp",reservoir:"bg_reservoir.webp",river_bike:"bg_river_bike.webp",rooftop_nan:"bg_rooftop_nan.webp",khaosoi:"bg_khaosoi.webp",river_dawn:"bg_river_dawn.webp",gang_hq:"bg_gang_hq.webp",gang_hideout:"bg_gang_hideout.webp",loy_ring:"bg_loy_ring.webp",market_morning:"bg_market_morning.webp",camp:"bg_camp.webp",night:"bg_camp_night.webp",bus:"bg_bus_rain.webp",letter:"bg_grandpa_letter.webp",fair:"bg_fair.webp",fair_ring:"bg_fair_fest.webp",fair_fest:"bg_fair_fest.webp",night_north:"bg_night_north.webp",grandma_home:"bg_grandma_home.webp",lecture_hall:"bg_lecture_hall.webp",conv_night:"bg_conv_night.webp",river_night:"bg_river_night.webp",backstage:"bg_backstage.webp",rooftop:"bg_rooftop.webp",nangtalung:"bg_nangtalung.webp",camp_day:"bg_camp_day.webp",home_baibua:"bg_home_baibua.webp",home_tabtim:"bg_home_tabtim.webp",home_chaba:"bg_home_chaba.webp",home_alicia:"bg_home_alicia.webp",phuket_beach:"bg_phuket_beach.webp",local:"bg_local.webp",district:"bg_district.webp",ring:"bg_local.webp",final:"bg_final.webp",hall:"bg_hall.webp",gym:null,gymdusk:"gym1.webp",food:"bg_food.webp",temple:"bg_temple.webp",cafe:"bg_cafe.webp",river:"bg_river.webp",market:"bg_market.webp",rooster:"bg_rooster.webp",farm:"bg_farm.webp",sea:"bg_sea.webp",mountain:"bg_mountain.webp",ayutthaya:"bg_ayutthaya.webp",amphawa:"bg_amphawa.webp",
+const BGIMG={dm:"bg_dm.webp",boat:"bg_boat.webp",temple_dusk:"bg_temple_dusk.webp",amphawa_night:"bg_amphawa_night.webp",sea_day:"bg_sea_day.webp",gym_night:"bg_gym_night.webp",sunflower_stage:"bg_sunflower_stage.webp",reservoir:"bg_reservoir.webp",river_bike:"bg_river_bike.webp",rooftop_nan:"bg_rooftop_nan.webp",khaosoi:"bg_khaosoi.webp",river_dawn:"bg_river_dawn.webp",gang_hq:"bg_gang_hq.webp",gang_hideout:"bg_gang_hideout.webp",loy_ring:"bg_loy_ring.webp",market_morning:"bg_market_morning.webp",camp:"bg_camp.webp",night:"bg_camp_night.webp",bus:"bg_bus_rain.webp",letter:"bg_grandpa_letter.webp",fair:"bg_fair.webp",fair_ring:"bg_fair_fest.webp",fair_fest:"bg_fair_fest.webp",night_north:"bg_night_north.webp",grandma_home:"bg_grandma_home.webp",lecture_hall:"bg_lecture_hall.webp",conv_night:"bg_conv_night.webp",river_night:"bg_river_night.webp",backstage:"bg_backstage.webp",rooftop:"bg_rooftop.webp",nangtalung:"bg_nangtalung.webp",camp_day:"bg_camp_day.webp",home_baibua:"bg_home_baibua.webp",home_tabtim:"bg_home_tabtim.webp",home_chaba:"bg_home_chaba.webp",home_alicia:"bg_home_alicia.webp",phuket_beach:"bg_phuket_beach.webp",local:"bg_local.webp",district:"bg_district.webp",ring:"bg_local.webp",final:"bg_final.webp",hall:"bg_hall.webp",gym:null,gymdusk:"gym1.webp",food:"bg_food.webp",temple:"bg_temple.webp",cafe:"bg_cafe.webp",river:"bg_river.webp",market:"bg_market.webp",rooster:"bg_rooster.webp",farm:"bg_farm.webp",sea:"bg_sea.webp",mountain:"bg_mountain.webp",ayutthaya:"bg_ayutthaya.webp",amphawa:"bg_amphawa.webp",
   /* v1.89.7: new scenes, ready to use */camp_night:"bg_camp_night.webp",camp_rain:"bg_camp_rain.webp",songkran:"bg_songkran.webp",newyear:"bg_newyear.webp",kitchen:"bg_kitchen.webp",hill:"bg_hill.webp",tvstudio:"bg_tvstudio.webp",live_corner:"bg_live_corner.webp",hospital:"bg_hospital.webp",vector_lab:"bg_vector_lab.webp",loy_night:"bg_loy_night.webp",xmas_school:"bg_xmas_school.webp",xmas_gate:"bg_xmas_gate.webp",xmas_lights:"bg_xmas_lights.webp",sportsday:"bg_sportsday.webp",dorm_room:"bg_dorm_room.webp"};
 /* v1.91.26 (Man): every SSR card has its own illustration — shown full-screen at its moment in the card story, viewable in the card's
    details once owned, and usable as the card face (G.cardArt[id]=1). at = the story line it appears on (it stays for the next line too). */
@@ -21199,7 +21199,7 @@ function dmAdvance(){const D=G.dm;if(!D||D.done)return;
     const F=quickFight(G.F[a],G.F[b],(G.seed^(G.week*313))+D.r*17+m,3);D.w[D.r].push(dmWinFrom(F)==="A"?a:b);}
   D.done=true;dmFinish();}
 function dmNextMatch(){const D=G.dm;if(!D||D.done||D.r>=3)return null;const L=dmList(D),m=D.w[D.r].length;return [L[m*2],L[m*2+1]];}
-function dmFight(meId,opId){const D=G.dm;if(!D||D.done)return;const next=dmNextMatch();if(!next||!next.includes(meId)||!next.includes(opId)||!dmMine(meId))return;if(!G.F[opId]){D.w[D.r].push(meId);dmAdvance();UI.modal={type:"dm"};save();render();return;}const b={id:"dm"+G.week+"_"+D.r+"_"+meId,a:meId,b:opId,week:G.week,tier:"dm",rounds:D.belt?5:3,win:0,lose:0,dm:1,title:D.belt?STADIUMS[D.belt.venue].name+" · "+D.belt.div:null,bg:D.belt?STADIUMS[D.belt.venue].bg:"bg_hall.webp"};
+function dmFight(meId,opId){const D=G.dm;if(!D||D.done)return;const next=dmNextMatch();if(!next||!next.includes(meId)||!next.includes(opId)||!dmMine(meId))return;if(!G.F[opId]){D.w[D.r].push(meId);dmAdvance();UI.modal={type:"dm"};save();render();return;}const b={id:"dm"+G.week+"_"+D.r+"_"+meId,a:meId,b:opId,week:G.week,tier:"dm",rounds:D.belt?5:3,win:0,lose:0,dm:1,title:D.belt?STADIUMS[D.belt.venue].name+" · "+D.belt.div:null,bg:D.belt?STADIUMS[D.belt.venue].bg:D.qq?"bg_hall.webp":"bg_dm.webp"};
   UI.modal=null;const go=()=>openFight(b,()=>{const w=b.result;const winner=w==="A"?meId:opId,loser=w==="A"?opId:meId;D.w[D.r].push(winner);if(dmMine(loser))D.out[loser]=D.r+1;
     dmAdvance();UI.modal={type:"dm"};save();render();});
   /* v1.91.213 (Man: couldn't set a plan for bracket bouts) — the plan sheet comes up before each bout, like letter fights */
@@ -21248,7 +21248,7 @@ Object.assign(ACT,{
     const dmOld=((G.vary||{}).dm1||0)>0; /* v1.91.535: after the first Death Match only the announcer speaks */
     playScene([{n:"npc",who:"โฆษกสนาม",img:"caster_shout",t:vary("dm1",["ท่านผู้ชมครับ! คืนนี้ไม่มีพรุ่งนี้! แปดนักชกจากทุกรุ่น ชกจนเหลือคนสุดท้าย! ศึก Death Match!!","กลับมาอีกครั้งครับ! ศึกที่ไม่มีคำว่าพัก! แปดคนเข้า หนึ่งคนออก! Death Match!!","ใครเหนื่อยกลับบ้านไปได้เลยครับ! คืนนี้ชกรวดเดียวจนได้แชมป์! Death Match!!","คนดูแน่นจนเต็นท์จะพัง! แปดยอดมวยหญิงทุกรุ่น ศึก Death Match มาแล้วครับ!!"])},
       ...(dmOld?[]:[{n:"coach",t:G=>`${ME(G)} ฟังนะ ชนะแล้วต้องชกต่อเลย แรงที่เสียไปไม่กลับมาทันหรอก ยกแรก ๆ อย่าเปลืองแรง`},
-      {n:sel[0],f:"angry",l:"fight",t:"ทุกคนเก่งหมดเลย… แต่ค่ายเรามาเพื่อชนะค่ะ!"}])],()=>{dmAdvance();UI.modal={type:"dm"};render();},{bg:"hall",look:"fight"});},
+      {n:sel[0],f:"angry",l:"fight",t:"ทุกคนเก่งหมดเลย… แต่ค่ายเรามาเพื่อชนะค่ะ!"}])],()=>{dmAdvance();UI.modal={type:"dm"};render();},{bg:"dm",look:"fight"});},
   dmopen:()=>{dmAdvance();UI.modal={type:"dm"};render();},
   dmgo:d=>dmFight(d.id,d.v),
   dmclose:()=>{UI.modal=null;playHonorQueue(()=>render());},
@@ -35723,6 +35723,56 @@ const skaPic=(owner,s)=>{const o=skaOf(s),f=typeof G!=="undefined"&&G&&G.F&&G.F[
 /* how each pose moves (css .mv-*) */
 const SKA_MV={jab:"push",hook:"cut",upper:"up",over:"cut",low:"push",two:"push",mid:"kick",high:"kick",lowk:"low",teep:"push",heel:"spin",jump:"up",shin:"block",calf:"hop",knee:"up",fly:"hop",clinch:"grab",kside:"push",elbow:"cut",eup:"up",edown:"cut",eback:"spin",etwo:"grab",guard:"block",cross:"block",check:"block",parry:"grab",lean:"wind",stance:"block",step:"hop",heart:"beat",lungs:"beat",eye:"blink",head:"block",smile:"hop",ear:"beat",body:"beat",book:"beat"};
 
+/* ================= v1.91.565 (Man, 28 Dec 2026): the eight-woman knockout has its own ring — a cheerful temple-fair tent, "an ordinary knockout tournament, not a boss fight" =================
+   The picture (a/bg_dm.webp, 1680×944) has a bracket board with eight empty boxes and two bays of open sky. This file brings them to life, drawn into the ring's canvas behind the fighters:
+   eight cloth flags, one colour per fighter, sway from the tent's edge · the same colours fill the eight boxes on the board, a winner's line takes her colour ·
+   a fighter who is out loses her flag: it comes off its hook and flutters down behind the ropes · the bulbs twinkle. Colours only, no words, no icons. */
+const DMT={W:1680,H:944,cv:{},key:"",out:{},
+  /* [x of the hook, y of the hook]: four in the left bay, four in the right one, in the order of the bracket */
+  fl:[[356,268],[430,274],[504,272],[578,262],[1072,262],[1146,272],[1220,274],[1294,268]],
+  /* the eight boxes on the board: left four, right four */
+  bx:[[710,251],[710,288],[710,325],[710,361],[942,251],[942,288],[942,325],[942,361]],
+  bulb:[[40,28],[220,43],[257,66],[348,100],[424,128],[526,143],[598,138],[660,122],[729,92],[787,54],[825,16],[861,16],[898,54],[956,92],[1029,124],[1089,138],[1157,145],[1260,128],[1337,100],[1429,66],[1464,44],[1645,25]],
+  pal:["#e0382e","#2f6fe0","#2fa850","#f6c02e","#8a4ad8","#f58a1e","#f27ab8","#22b8b0","#f4efe0","#3a3550","#9ad23a"]};
+const dmtMix=(c,k)=>{const n=parseInt(c.slice(1),16),t=k<0?0:255,a=Math.abs(k),m=v=>Math.round(v+(t-v)*a);return `rgb(${m(n>>16&255)},${m(n>>8&255)},${m(n&255)})`;};
+/* one colour for each of the eight: the main girls keep their own, nobody shares */
+function dmtCols(D){const used=[],p=x=>{const n=parseInt(x.slice(1),16);return [n>>16&255,n>>8&255,n&255];},di=(a,b)=>{const A=p(a),B=p(b);return Math.abs(A[0]-B[0])+Math.abs(A[1]-B[1])+Math.abs(A[2]-B[2]);},near=c=>used.reduce((m,u)=>Math.min(m,di(u,c)),999);
+  const C=D.slots.map(id=>{const f=G.F[id],c=f&&f.canon&&/^#[0-9a-f]{6}$/i.test(f.color||"")?f.color:null;if(c&&near(c)>120){used.push(c);return c;}return null;});
+  /* the rest take whatever is furthest from the colours already hanging */
+  return C.map(c=>{if(c)return c;const q=DMT.pal.reduce((m,x)=>near(x)>near(m)?x:m);used.push(q);return q;});}
+/* who is out: everybody who lost a bout that has been decided */
+function dmtOut(D){const o={};D.w.forEach((w,r)=>{const L=r?D.w[r-1]:D.slots;w.forEach((id,m)=>{for(const x of [L[m*2],L[m*2+1]])if(x&&x!==id)o[x]=1;});});return o;}
+/* a flag, 15×25 cells, swallow tail; k = which moment of the sway (0-5) */
+function dmtFlag(c,k,hot){const key=c+k+(hot?"h":"");if(DMT.cv[key])return DMT.cv[key];const cv=document.createElement("canvas");cv.width=19;cv.height=27;const x=cv.getContext("2d"),lo=dmtMix(c,-.28),hi=dmtMix(c,.28),ol=dmtMix(c,-.66),tr=hot?"#ffd65a":dmtMix(c,.55);
+  for(let y=0;y<25;y++){const s=Math.round(Math.sin(k*Math.PI/3-y*.26)*Math.min(1.6,y*.09)),cut=y>18?y-18:0;
+    for(let i=0;i<15;i++){const d=Math.abs(i-7);if(cut&&d<cut)continue;const e=i===0||i===14||y===0||y===24||(cut&&d===cut)||(!cut&&y===18&&d<1),f=Math.sin(k*Math.PI/3-y*.26+i*.42);
+      x.fillStyle=e?ol:y===2||y===3||(y===16&&!cut)?tr:f>.55?hi:f<-.55?lo:c;x.fillRect(2+i+s,1+y,1,1);}}
+  DMT.cv[key]=cv;return cv;}
+/* once per picture: called by FS.render right after the background */
+function dmTent(x,t,W,H,S){const D=typeof G!=="undefined"&&G&&G.dm,U=typeof UI!=="undefined"&&UI.fight;if(!D||D.belt||!D.slots||D.slots.length!==8||!U||!U.b||!U.b.dm)return;
+  const k=H/DMT.H,ox=(W-DMT.W*k)/2,rm=JUICE_RM(),X=v=>ox+v*k,Y=v=>v*k,key=U.b.id+D.absWeek;
+  if(DMT.key!==key){DMT.key=key;DMT.t0=t;DMT.col=dmtCols(D);DMT.out=dmtOut(D);D.fl=D.fl||{};DMT.fall={};let n=0;for(const id of D.slots)if(DMT.out[id]&&!D.fl[id]){D.fl[id]=1;DMT.fall[id]=rm?-1e9:t+700+n++*260;}}
+  /* the bout is over on the screen: her flag goes too */
+  const lose=S.A.win&&!S.B.win?U.b.b:S.B.win&&!S.A.win?U.b.a:null;if(lose&&!DMT.out[lose]){DMT.out[lose]=2;DMT.fall[lose]=rm?-1e9:t+500;}
+  const sm=x.imageSmoothingEnabled;x.save();x.imageSmoothingEnabled=false;
+  /* the board */
+  const box=(i,c)=>{const [bx,by]=DMT.bx[i];x.fillStyle=c;x.fillRect(X(bx+3),Y(by+3),30*k,17*k);x.fillStyle="rgba(255,255,255,.35)";x.fillRect(X(bx+3),Y(by+3),30*k,4*k);};
+  let lc="#000";const ln=(a,b,w,h)=>{x.fillStyle=lc;x.fillRect(X(a),Y(b),Math.max(2,w*k),Math.max(2,h*k));};
+  D.slots.forEach((id,i)=>{const o=DMT.out[id]&&!(DMT.fall[id]>t);box(i,o?"#a5906c":DMT.col[i]);});
+  (D.w[0]||[]).forEach((id,m)=>{const i=D.slots.indexOf(id);if(i<0)return;lc=dmtMix(DMT.col[i],-.22);const l=i<4,[bx,by]=DMT.bx[i],y=by+10,mid=(DMT.bx[m*2][1]+DMT.bx[m*2+1][1])/2+10;
+    if(l){ln(746,y,20,6);ln(763,Math.min(y,mid),6,Math.abs(mid-y)+6);ln(763,mid,38,6);}else{ln(922,y,20,6);ln(921,Math.min(y,mid),6,Math.abs(mid-y)+6);ln(887,mid,38,6);}});
+  (D.w[1]||[]).forEach((id,m)=>{const i=D.slots.indexOf(id);if(i<0)return;lc=dmtMix(DMT.col[i],-.22);const g=Math.floor(i/2)*2,mid=(DMT.bx[g][1]+DMT.bx[g+1][1])/2+10;if(i<4){ln(798,Math.min(mid,316),6,Math.abs(mid-316)+6);ln(798,316,38,6);}else{ln(886,Math.min(mid,316),6,Math.abs(mid-316)+6);ln(851,316,38,6);}});
+  /* the line they hang from, then the flags */
+  for(const [a,b] of [[0,4],[4,8]]){x.fillStyle="#4a2a1c";const P=DMT.fl.slice(a,b),x0=a?1046:324,x1=a?1368:648;for(let i=x0;i<x1;i+=4){const u=(i-x0)/(x1-x0);x.fillRect(X(i),Y(250+Math.round(Math.sin(u*Math.PI)*5)*4),Math.max(1,4*k+.5),Math.max(1,4*k));}}
+  const cw=4*k,step=rm?0:Math.floor(t/170);
+  D.slots.forEach((id,i)=>{const [fx,fy]=DMT.fl[i],f=DMT.fall[id],hot=id===U.b.a||id===U.b.b;if(DMT.out[id]&&f==null)return;let dx=0,dy=0,al=1,kf=(step+i*2)%6;
+    if(f!=null&&t>f){const e=(t-f)/1500;if(e>=1)return;dy=e*e*190;dx=Math.sin(e*9+i)*22*e;al=e>.72?(1-e)/.28:1;kf=Math.floor(t/70)%6;}
+    x.globalAlpha=al;x.drawImage(dmtFlag(DMT.col[i],kf,hot),Math.round(X(fx-38+dx)),Math.round(Y(fy-6+dy)),19*cw,27*cw);x.globalAlpha=1;
+    if(!(f!=null&&t>f)){x.fillStyle="#ffe9a8";x.fillRect(X(fx-6),Y(fy-8),8*k,8*k);}});
+  /* the bulbs: every other one breathes, three steps, no blur */
+  if(!rm){x.globalCompositeOperation="lighter";DMT.bulb.forEach(([bx,by],i)=>{const s=(Math.floor(t/260)+i*3)%8,a=s===0?.42:s===1||s===7?.2:0;if(!a)return;x.fillStyle=`rgba(255,214,120,${a})`;x.fillRect(X(bx-14),Y(by-6),28*k,20*k);x.fillRect(X(bx-8),Y(by-14),16*k,34*k);});x.globalCompositeOperation="source-over";}
+  x.restore();x.imageSmoothingEnabled=sm;}
+
 /* ================= v1.91.561 (Man, 27 Dec 2026, his own sketch): "the skill page like this" · "the top stays, only the tree scrolls — new moves can just be added below" ·
    "the two words สายสำนัก and สายปั้น matter a lot: make them stand out and say what they are, the three tabs under them too" · "skills animate; raising one gets an animation and a cool sound" =================
    Top to bottom: hidden power · points + the moves she carries · the two families side by side (her school's sign and the manager's own plan), three tabs each, a tree under each · the move you tapped.
@@ -36599,7 +36649,7 @@ const trWay=(sel,a,b)=>{const L=[...document.querySelectorAll(sel)].map(e=>e.dat
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="5925103e74";
+var B="df4b79719b";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
