@@ -827,13 +827,13 @@ function fighterMini(f){const c=condition(f);const nb=nextBooking(f);
     <div class="minis" data-tip="コンディション ${c} · 疲労 ${Math.round(f.fatigue)}"><span>準備</span>${mini(c,condColor(c))}<span>疲労</span>${mini(f.fatigue,f.fatigue>=52?"var(--red)":"var(--warn)")}</div>
     <span class="meta">${f.injury?"<span class=\"redt\">ケガ</span>":nb?`試合 第${nb.week}週`:"空き"}${skReady(f)?" · <span class=\"goldt\">スキル！</span>":""}</span><span class="fmore">▸</span></button>`;}
 /* v1.91.517 (Man: "too much empty space, put the status in order"): who and her next bout on the left, how tired she is in its own column on the right so the rows line up */
-function fighterChip(f){const nb=G.bookings.find(b=>b.a===f.id),v=Math.round(f.fatigue),cl=f.injury||v>55?"redt":v>30?"warnt":"greent";
+function fighterChip(f){const nb=G.bookings.find(b=>b.a===f.id),v=Math.round(f.fatigue),k=f.injury?4:v>70?3:v>55?2:v>30?1:0; /* v1.91.561 (Man): the label on one line, a gauge that fits, "fresh" and "hurt" easy to see */
   /* v1.91.522 (Man: "bigger picture, more detail"): a bust from her own full-size art (never enlarged), then one line each for the next bout, this week's training and how tired she is */
   const src=f.canon&&typeof STANDFIT!=="undefined"?stand(f.id,"fight","happy"):"",fit=src&&STANDFIT[src.split("/").pop().replace(/\.webp.*$/,"")],aw=isAway(G,f.id);
   return `<button class="px fchip" data-act="fighter" data-id="${f.id}" aria-label="状態とデータを見る：${esc(f.name)}" style="--fc:${f.color||"var(--line)"}"><span class="fcf${fit?" bust":""}">${fit?`<img src="${src}" alt="" loading="lazy" style="--cx:${-fit[2]*100}%">`:faceImg(f)}</span><span class="fci"><span class="nm">${esc(f.name)} <span class="lv">Lv.${f.lvl}</span>${recChip(f)}${styleBadge(f)}</span>
     <span class="fcl"><small>試合</small><span>${nb?`${nb.week===G.week?"今週":`あと${nb.week-G.week}週`} vs ${esc(G.F[nb.b].name)}`:"試合なし"}</span></span>
     <span class="fcl"><small>練習</small><span>${aw?"不在":f.injury?"療養中":PRESETS[f.plan.preset].name+(f.plan.preset==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}</span>${skReady(f)?`<em>★ ${f.sp}</em>`:""}</span>
-    <span class="fcl fcx" aria-label="疲労 ${v} / 100"><small>疲労</small>${mini(f.fatigue,v>55?"var(--red)":v>30?"var(--warn)":"var(--green)")}<b class="${cl}">${f.injury?`ケガ ${f.injury}週`:fatWord(f.fatigue)}</b></span></span></button>`;}
+    <span class="fcl fcx k${k}" aria-label="疲労 ${v} / 100"><small>疲労</small>${f.injury?"":`<i class="fcg" style="--v:${clamp(v,0,100)}%"></i>`}<b class="fcst">${PIC(["s_smile","sweat","sweat","dizzy","s_band"][k])}${f.injury?`ケガ · あと${f.injury}週`:fatWord(f.fatigue)}</b></span></span></button>`;}
 /* v1.91.284 (Man): hover help on desktop — what each stat does */
 const ATTR_TIP={punch:"パンチの技術",kick:"キックの技術",knee:"ヒザの技術",elbow:"ヒジの技術",clinch:"接近戦での首相撲",guard:"相手の攻撃の防御",foot:"フットワークと間合い",counter:"カウンターのタイミング",power:"攻撃の重さ",speed:"攻撃のスピード",stamina:"タフさ · 試合中のスタミナ量",dur:"打たれ強さ",iq:"試合の読みと技の選択",comp:"プレッシャー下の冷静さ"};
 function projFatigue(f){return fatigueAfter(G,f,f.plan.preset,f.plan.intensity);}
@@ -1534,103 +1534,20 @@ function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
       ${mine?`<p class="meta goldt">${masteryLine(f)}</p>`:""}${TRAITS[f.id]&&traitOf(f)?`<p class="meta trov">${TRAIT_PX[traitOf(f)]||""} 潜在能力：<b>${TRAITS[f.id].find(t=>t.id===traitOf(f)).name}</b></p>`:""}<p class="meta">調子 ${formHTML(f)}${nb?` · 次の試合 第${nb.week}週`:""}</p><details><summary>詳しい能力</summary>${attrsHTML(f,mine)}</details></div></div>`;}
   if(t==="train"){body=`<div class="fp-train"><div class="tr-anim big" style="background-image:url(${ASSET}${gymBg()})"><canvas width="260" height="200" data-sprite="${f.id}" data-floor="1"></canvas><span class="tr-tag">${PRESETS[f.plan.preset].name}</span></div>
      <div><p class="meta">${PRESETS[f.plan.preset].desc} · 来週の疲労 ${Math.round(projFatigue(f))}</p>${presetPicker(f)}${radarSVG(f,200)}</div></div>`;}
-  if(t==="skill"&&hasTree(f.id))body=(typeof REGION!=="undefined"&&REGION.perkCard?REGION.perkCard(f):"")+skillGrid(f,mine);else if(t==="skill")body=skillGrid(f,mine)+(SIGNATURE[f.id]?`<details class="sigcard ${hasSignature(f)?"on":""}"><summary><b>${hasSignature(f)?"✦":"🔒"} 必殺技：${SIGNATURE[f.id].name}</b></summary><span class="meta">${SIGNATURE[f.id].desc}${hasSignature(f)?"":` · いま ♥ Lv.${heartLv(f).lv}/7`}</span></details>`:"")+`<details class="skhelp"><summary>スキルの仕組みは？</summary><p class="meta">レベルアップごとにスキルpt 1 · 新しい技はレベルで解放 · 技は3段階まで強化できる · 試合で使えるのは「使用」中の3つだけ · 技名をタップで詳細</p></details>`;
-  if(t==="skill")body=traitHTML(f,mine)+body+(mine?ramCardHTML(f):"");
+  const tree=t==="skill"&&hasTree(f.id);if(tree)body=skPageHTML(f,mine);else if(t==="skill")body=skillGrid(f,mine)+(SIGNATURE[f.id]?`<details class="sigcard ${hasSignature(f)?"on":""}"><summary><b>${hasSignature(f)?"✦":"🔒"} 必殺技：${SIGNATURE[f.id].name}</b></summary><span class="meta">${SIGNATURE[f.id].desc}${hasSignature(f)?"":` · いま ♥ Lv.${heartLv(f).lv}/7`}</span></details>`:"")+`<details class="skhelp"><summary>スキルの仕組みは？</summary><p class="meta">レベルアップごとにスキルpt 1 · 新しい技はレベルで解放 · 技は3段階まで強化できる · 試合で使えるのは「使用」中の3つだけ · 技名をタップで詳細</p></details>`;
+  if(t==="skill"&&!tree)body=traitHTML(f,mine)+body+(mine?ramCardHTML(f):"");
   if(t==="rel")body=relHTML(f)+(mine&&typeof pspFold==="function"?pspFold(f):"")+`<details class="pfold" name="pf"><summary>選手データ</summary><div class="pf-kv">${[["年齢",f.age!=null?`${f.age}歳`:""],["ジム",f.camp==="player"?(G&&G.casual&&G.casual.camp||"シリチャイジム"):f.lab?"バンコクのベクタージム":f.camp==="rival"&&!f.indie?"黄金虎ジム":f.camp==="rookie"?"シリチャイジムの後輩":"フリーの選手"],["階級",f.div],["スタイル",styName(f)],["KO勝ち",recKO(f)],["レーティング",ratingOf(f)],["報酬",f.camp==="player"?`×${fameMult(f).toFixed(2)} 名声による`:""],["ベルト",f.belts&&!bt?"元スタジアム王者":""]].filter(x=>x[1]!=="").map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>${tierYearNote(f)}</details>`;
   if(t==="card"&&typeof scTabHTML==="function")body=scTabHTML(f);
-  return head+`<div class="fp-body"${t==="skill"||t==="look"?' data-sk="fpb"':""}>${body}</div>`;}
+  return head+`<div class="fp-body${tree?" q-page":""}"${(t==="skill"&&!tree)||t==="look"?' data-sk="fpb"':""}>${body}</div>`;}
 const SK_AN=Object.fromEntries(ATTRS);
 const SK_LINES={kati:["スネの系統","パンチとヒジの系統","ガードと心の系統"],mali:["ヒジの系統","キックとスピードの系統","防御の系統"],rin:["カウンターの系統","試合を読む系統","間合いの系統"],ploy:["コラート・パンチの系統","首刈りキックの系統","虎の壁の系統"],fah:["虎のヒジの系統","捨て身の突進の系統","不敵な笑みの系統"]};
 const SK_SHARED=["KO型に育てる","ポイント型に育てる","タフ型に育てる"];const SK_RESET_COST=10000;
-const SK_ROWN=["基本","中級","中級 · パッシブ","上級","必殺技 · Lv.14","達人級 · Lv.22"];
 const skReady=f=>f.sp>0&&(hasTree(f.id)?(!traitBlock(f)||skillList(f.id).some(k=>!skillBlock(f,k.id).length)):true);
 const fmtA=v=>(Math.floor(v*10)/10).toFixed(1).replace(/\.0$/,"");
 // v1.31: skill screen — points up top, one line (สาย) at a time, a scrollable list of pixel cards with the upgrade button on each card
 const skState=(f,s,mine)=>{const r=(f.skills&&f.skills[s.id])||0;if(!mine)return {r,st:r?"has":"lock"};const B=skillBlock(f,s.id);
   if(r>=3)return {r,st:"max"};if(!B.length)return {r,st:"can"};const nb=B.filter(b=>b.t!=="sp");if(!nb.length)return {r,st:"nosp"};return {r,st:"lock",B:nb};};
-function skillTree(f,mine){const L=skillList(f.id),eqd=equipped(f),sc=SCHOOLS[L[0].school]||{name:""};
-  const lines=(SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["系統1","系統2","系統3"]).concat(SK_SHARED);const can=li=>mine&&L.some(s=>s.line===li&&skState(f,s,mine).st==="can");
-  let li=UI.skLine&&UI.skLine.id===f.id?UI.skLine.li:[0,1,2,3,4,5].find(can);if(li==null){const pts=[0,1,2,3,4,5].map(i=>L.filter(s=>s.line===i).reduce((a,s)=>a+((f.skills&&f.skills[s.id])||0),0));li=pts.indexOf(Math.max(...pts));} /* nothing to raise: open the line she has built most */const path=null; /* v1.91.45: build lines are open to mix */
-  const nCan=L.filter(s=>skState(f,s,mine).st==="can").length;
-  const why=st=>st.B.map(b=>b.t==="pre"?`必要：「${skillDef(f.id,b.id).name}」が先`:b.t==="lv"?`必要 Lv.${b.v}`:b.t==="stat"?`${SK_AN[b.k]} ${fmtA(b.have)}/${fmtA(b.v)}`:b.t==="path"?`「${SK_SHARED[path-3]}」を選択済み（育てられるのは1系統ずつ）`:"").filter(Boolean).join(" · ");
-  const card=s=>{const st=skState(f,s,mine),eq=eqd.includes(s.id),k=skillKind(s);
-    return `<div class="skc ${st.st} ${eq?"eq":""}"><div class="skc-ic">${s.passive?PIX.sk_rec:PIX["sk_"+k.k]}</div>
-     <div class="skc-m"><div class="skc-h"><b>${s.name}</b><span class="pips">${[1,2,3].map(i=>`<i class="${i<=st.r?"on":""}"></i>`).join("")}</span></div>
-      <small class="skc-t">${SK_ROWN[s.row]}${eq?" · <span class=\"goldt\">試合で使用中</span>":""}</small>
-      <p class="skc-d">${s.desc}</p>
-      <p class="skc-s">${st.st==="can"?`<span class="ok">強化できる → 段階 ${st.r+1}</span>`:st.st==="max"?"<span class=\"goldt\">最大まで強化済み</span>":st.st==="nosp"?"<span class=\"dim\">スキルptなし · レベルアップ待ち</span>":`<span class="no">まだ強化できない：${why(st)}</span>`}</p></div>
-     ${mine?`<div class="skc-b">${st.st==="can"?`<button class="btn sm gold" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="強化：${s.name}">+ 強化</button>`:""}${st.r&&!s.passive?`<button class="btn sm eqbtn ${eq?"on":""}" data-act="equip" data-id="${f.id}" data-v="${s.id}" ${!eq&&eqd.length>=MAX_EQUIP?"disabled":""}>${eq?"外す":"使う"}</button>`:""}</div>`:""}</div>`;};
-  /* v1.91.517 (Man): points, the three moves she takes into the ring, reset — nothing else on top */
-  return `<div class="skwrap">${mine?`<div class="sktop"><div class="sppx"><small>pt</small><b class="num">★ ${f.sp}</b></div>
-     <div class="skslots">${[0,1,2].map(i=>{const s=eqd[i]&&skillDef(f.id,eqd[i]);return s?`<button data-act="sksel" data-id="${f.id}" data-v="${s.id}">${skIcon(s,f.id)}<span>${s.name}</span></button>`:`<span class="emp">空き</span>`;}).join("")}</div></div>
-     ${skReady(f)?`<button class="btn sm gold skauto" data-act="skauto" data-id="${f.id}">自動で習得</button>`:""}`:""}
-   <div class="sknav"><div class="seg sklines"><span class="sklbl">流派の系統</span>${lines.slice(0,3).map((n,i)=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${n}" class="${skShort(n).length>10?"lng":""}">${skShort(n)}${can(i)?'<i class="tdot2"></i>':""}</button>`).join("")}</div>
-   <div class="seg sklines shared"><span class="sklbl" title="どの系統でも強化でき、自由に組み合わせられる">育成系統</span>${lines.slice(3).map((n,j)=>{const i=j+3;return `<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${n}" class="${path!=null&&path!==i?"off":""}">${path===i?"✓ ":""}${skShort(n)}${can(i)?'<i class="tdot2"></i>':""}</button>`;}).join("")}</div>
-   </div>
-   ${skTreeHTML(f,li,mine,lines,path)}${mine?skResetBtn(f):""}</div>`;}
-// v1.89: the skill tab is a tree — small nodes in three columns (trunk in the middle, the two roots split left and right);
-// tapping a node opens its details in the panel pinned to the bottom, where the upgrade and equip buttons live
 const skShort=n=>String(n).replace(/ (line|build)$/i,"").replace(/^(\u0e2a\u0e32\u0e22|\u0e1b\u0e31\u0e49\u0e19)/,""); // v1.89.1: "สายแข้ง"→"แข้ง", "Shin line"→"Shin" on the buttons
-const skKindTag=s=>s.br==null?SK_ROWN[s.row]:s.nd===5?`伝説級 · Lv.${s.lv}`:s.nd===4?"パッシブ · 系統を後押し":s.nd===2?`パッシブ · Lv.${s.lv}`:`Lv.${s.lv}`;
-// v1.89.3: skills keep the original three icons (fist = attack, shield = guard, heart = recovery/always-on);
-// each skill only adds a tiny mark or two in the corners so no two skills of one fighter look exactly alike
-const SKO={atk:{r:["..........",".kkkkkkk..","kydydydyk.","kyyyyyyyk.","kyyyyyyykk","kyyyyyyyyk",".kyyyyyyk.",".kyyyyyk..","..kyyyk...","..kkkkk..."],p:{k:"#4a1020",y:"#ff6a4d",d:"#b8322a"}},
- def:{r:[".kkkkkkkk.",".kbbbbbbk.",".kbwbbbbk.",".kbwbbbbk.",".kbbbbbbk.",".kbbbbbbk.","..kbbbbk..","..kbbbbk..","...kbbk...","....kk...."],p:{k:"#16264a",b:"#4a8fe8",w:"#bfe0ff"}},
- rec:{r:["..........",".kk...kk..","kggk.kggk.","kgwgkgggk.","kgggggggk.",".kgggggk..","..kgggk...","...kgk....","....k.....",".........."],p:{k:"#123a22",g:"#3fd17a",w:"#c8ffd9"}}};
-const SKM={tl:[[0,0],[1,0],[0,1]],tr:[[11,0],[10,0],[11,1]],bl:[[0,11],[1,11],[0,10]],br:[[11,11],[10,11],[11,10]],tm:[[5,0],[6,0]],bm:[[5,11],[6,11]],lm:[[0,5],[0,6]],rm:[[11,5],[11,6]]};
-const SKM_POOL=[];for(const c of ["e","w"])for(const k of Object.keys(SKM))SKM_POOL.push(k+":"+c);
-let SK_ICONS=null;
-function skGrid(I){const N=12,grid=[...Array(N)].map(()=>Array(N).fill("."));
-  SKO[I.g].r.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!==".")grid[y+1][x+1]=c;}));
-  for(const m of I.mk){const [k,c]=m.split(":");for(const [x,y] of SKM[k])if(grid[y][x]===".")grid[y][x]=c;}
-  return grid.map(r=>r.join(""));}
-function skBuildIcons(){SK_ICONS={};const all=[];for(const fid of CANON_IDS)for(const s of SKILLS[fid]||[])all.push([fid,s]);for(const s of SHARED_SKILLS)all.push(["build",s]);
-  const used={};let n=0;
-  for(const [fid,s] of all){const g=s.passive?"rec":skillKind(s).k;const tag=s.nd===5?"tr:e":s.row===5&&s.br==null?"tm:e":s.feed!=null?"br:g":null;
-    const scope=s.shared?"build":fid;used[scope]=used[scope]||{};let pick=null;const P=SKM_POOL.length,st=(n++*5)%P;
-    const tries=[[]];for(let a=0;a<P;a++)tries.push([SKM_POOL[(st+a)%P]]);for(let a=0;a<P;a++)for(let b=a+1;b<P;b++)tries.push([SKM_POOL[(st+a)%P],SKM_POOL[(st+b)%P]]);
-    for(const t of tries){const mk=[tag].concat(t).filter(Boolean);if(new Set(mk.map(x=>x.split(":")[0])).size<mk.length)continue;const I={g,mk};const k=skGrid(I).join("");if(!used[scope][k]){used[scope][k]=1;pick=I;break;}}
-    SK_ICONS[(s.shared?"":fid+":")+s.id]=pick||{g,mk:[]};}}
-function skIconSVG(fid,s){if(!SK_ICONS)skBuildIcons();const I=SK_ICONS[(s.shared?"":fid+":")+s.id];if(!I)return PIX.sk_rec;
-  return pxIcon(skGrid(I),Object.assign({e:"#ffd65a",w:"#fff6e8",g:"#5fe39a"},SKO[I.g].p));}
-const skIcon=(s,fid)=>`<span class="ic">${skIconSVG(fid||skOwner(s),s)}</span>`;
-const skOwner=s=>{for(const id of CANON_IDS)if((SKILLS[id]||[]).includes(s))return id;return "kati";};
-function skTreeHTML(f,li,mine,lines,path){const L=skillList(f.id).filter(s=>s.line===li),eqd=equipped(f);
-  const st=s=>skState(f,s,mine);
-  let sel=UI.skSel&&UI.skSel.startsWith(f.id+":")?skillList(f.id).find(s=>s.id===UI.skSel.slice(f.id.length+1)):null;
-  // v1.89.1: the original moves stay one per row down the middle (as before); only the new roots split into two columns
-  const trunk=L.filter(s=>s.br==null).sort((a,b)=>a.row-b.row),last=trunk.length,ocol=0;
-  const pos=s=>s.br==null?[trunk.indexOf(s)+1,"1/-1",(trunk.indexOf(s)?"up":"")+" wide"]:[last+1+s.nd,s.br?2:1,s.nd>1?"up":""];
-  const tag=s=>{const t=st(s);if(t.st==="can")return "<small class=\"tg ok\">強化可</small>";if(t.st==="max")return "<small class=\"tg gold\">最大</small>";
-    if(t.st==="lock"&&t.B){const lv=t.B.find(b=>b.t==="lv");if(lv)return `<small class="tg">Lv.${lv.v}</small>`;return "";}
-    return "";};
-  const R=(SK_ROOTS[li<3?f.id:"build"]||[])[li<3?li:li-3];
-  // v1.89.3: description sits on the row again (no i / popup); equip is a pixel toggle — yellow while equipped, grey when not
-  const node=s=>{const t=st(s),[r,c,cn]=pos(s),eq=eqd.includes(s.id);
-    const cls=(t.st==="lock"||t.st==="nosp")&&t.r?"has":t.st; /* v1.91.92: a learned skill keeps its colours when you are out of points */
-    /* v1.91.517 (Man): icon, name, steps, "+" and "in use" only — tap it to read what it does */
-    return `<div class="skn2 mini ${cls}${s.passive?" pas":""}${s.nd===5?" leg":""}${eq?" eq":""}${cn?" "+cn:""}" style="grid-row:${r};grid-column:${c}"><button class="skopen" data-act="sksel" data-id="${f.id}" data-v="${s.id}">
-      ${skIcon(s,f.id)}<b class="nm">${s.name}<span class="pips" aria-label="段階 ${t.r}/3">${[1,2,3].map(i=>`<i class="${i<=t.r?"on":""}"></i>`).join("")}</span></b><em class="skread">読む</em>${eq?"<em class=\"skuse\">使用中</em>":""}</button>${mine&&t.st==="can"?`<button class="skplus" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="強化：${s.name} / 段階 ${t.r+1}">+</button>`:""}${t.st==="lock"?tag(s):""}</div>`;};
-  const split=R&&L.some(s=>s.br!=null)?`<div class="sksplit" style="grid-row:${last+1}" aria-hidden="false"><svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V8H73V20M150 8H227V20"/></svg>
-    <span class="rt a"><b>${R[0].n}</b><small>${R[0].m}</small></span><span class="rt b"><b>${R[1].n}</b><small>${R[1].m}</small></span></div>`:"";
-  const why=t=>t.B.map(b=>b.t==="pre"?`必要：「${skillDef(f.id,b.id).name}」が先`:b.t==="lv"?`必要 Lv.${b.v}`:b.t==="stat"?`${SK_AN[b.k]} ${fmtA(b.have)}/${fmtA(b.v)}`:b.t==="path"?`「${SK_SHARED[path-3]}」を選択済み（育てられるのは1系統ずつ）`:"").filter(Boolean).join(" · ");
-  let det="";if(sel){const t=st(sel),eq=eqd.includes(sel.id);
-    const ftxt=sel.feed!=null?`<p class="skfeed">↗ 後押し：${sel.feed==="school"?"すべての流派系統":`"${lines[sel.feed]}"`} · 常に発動、試合の枠は使わない</p>`:"";
-    // v1.89.1: details open as a popup in the middle of the screen; upgrading stays on the + of each row
-    det=`<div class="skpop-ov" data-act="skpopbg"><div class="px skpop" role="dialog" aria-modal="true" aria-label="${sel.name}"><div class="skdet-h">${skIcon(sel,f.id)}<div><b>${sel.name}</b><small>${skKindTag(sel)} · ${sel.passive?"パッシブ。枠を使わず自動で発動":eq?"<span class=\"goldt\">試合で使用中</span>":"アクティブ。試合用にセットできる"}</small></div><button class="skx" data-act="skselx" aria-label="詳細を閉じる">✕</button></div>
-      <div class="skpop-r"><span class="pips">${[1,2,3].map(i=>`<i class="${i<=t.r?"on":""}"></i>`).join("")}</span><small>段階 ${t.r}/3</small></div>
-      <p class="skc-d">${sel.desc}</p>${sel.passive?"":skCostLine(sel,t.r)}${ftxt}
-      <p class="skc-s">${t.st==="can"?"":t.st==="max"?"<span class=\"goldt\">最大まで強化済み</span>":t.st==="nosp"?"<span class=\"dim\">スキルptなし · レベルアップ待ち</span>":t.st==="has"?"":t.B?`<span class="no">まだ強化できない：${why(t)}</span>`:""}</p>
-      ${mine?`<div class="skdet-b">${t.r&&!sel.passive?`<button class="btn eqbtn ${eq?"on":""}" data-act="equip" data-id="${f.id}" data-v="${sel.id}">${eq?"外す":"試合で使う"}</button>`:""}${t.st==="can"?`<button class="btn gold" data-act="learn" data-id="${f.id}" data-v="${sel.id}">+ 強化：段階 ${t.r+1}</button>`:""}</div>`:""}</div></div>`;}
-  const sig=SIGNATURE[f.id]?`<details class="pfold"><summary>✦ ${SIGNATURE[f.id].name} <small>${hasSignature(f)?"必殺技":`親しさ60で解放 · 現在 ${Math.round(f.bond||0)}`}</small></summary><p>${SIGNATURE[f.id].desc}</p></details>`:"";
-  return `<div class="sktree">${L.map(node).join("")}${split}</div>${sig}${det}`;}
-/* v1.87: innate traits — two per girl, pick one */
-function traitHTML(f,mine){const L=TRAITS[f.id];if(!L||!traitOf(f))return "";const cur=traitOf(f),T=L.find(t=>t.id===cur),lv=traitLv(f),b=traitBlock(f);
-  const extra=t=>t.id==="grit"&&f.grit?` <b class="goldt">蓄積 +${Math.round(f.grit*100)}%</b>`:"";
-  /* v1.91.517 (Man): two buttons, a level bar and "?" — the reading is in the popup */
-  const q=UI.trQ===f.id?`<div class="skpop-ov" data-act="trqbg"><div class="px skpop" role="dialog" aria-modal="true" aria-label="秘めた力"><div class="skdet-h trqh"><div><b>秘めた力</b></div><button class="skx" data-act="trq" data-id="${f.id}" aria-label="詳細を閉じる">✕</button></div>${L.map(t=>`<p class="skc-d"><b class="${t.id===cur?"goldt":""}">${t.name}${t.id===cur?" · 使用中":""}</b><br>${t.desc}${t.id===cur?extra(t):""}</p>`).join("")}${f.camp==="player"?`<p class="meta">${trStrength(lv,Math.round(traitK(f)*100))}${lv<TR_MAX?` · 強化に ${TR_COST}pt`:""}</p>`:""}</div></div>`:"";
-  return `<div class="trbox tr3"><div class="trt"><b>秘めた力</b>${f.camp==="player"?`<span class="trbar" role="img" aria-label="Lv.${lv}/${TR_MAX}">${Array.from({length:TR_MAX},(_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span><span class="num">Lv.${lv}</span>`:""}<button class="gq" data-act="trq" data-id="${f.id}" aria-label="秘めた力とは">?</button>${mine&&f.camp==="player"&&!b?`<button class="skplus" data-act="trup" data-id="${f.id}" aria-label="潜在パワーを上げる・スキルポイント5消費">+</button>`:""}</div>
-   ${mine?`<div class="seg trseg" role="group" aria-label="潜在能力を選ぶ">${L.map(t=>`<button data-act="trait" data-id="${f.id}" data-v="${t.id}" aria-pressed="${cur===t.id}">${TRAIT_PX[t.id]||""}<span>${t.name}</span></button>`).join("")}</div>`:`<span class="trone">${TRAIT_PX[T.id]||""}${T.name}</span>`}</div>${q}`;}
 /* v1.91.45: hidden power Lv.1–10 · 5 skill points a level · the numbers above are Lv.3 (100%) */
 /* v1.91.80 (Man): keep the percentage players know, just say plainly what it is: 100% = the numbers written above; it powers this hidden power only, not the moves */
 function trStrength(lv,k){return `${lv>=TR_MAX?"最大 · ":""}この潜在能力は上の数値の ${k}% で発動`;}
@@ -1638,7 +1555,7 @@ function skResetBtn(f){const n=skPointsSpent(f);if(!n)return "";const c=skResetC
   return `<button class="btn sm skrbtn" data-act="skresetask" data-id="${f.id}" ${c&&G.cash<c?"disabled":""} aria-label="スキルをリセット、返却 ${n}pt" title="スキルをリセット · 返却 ${n}pt · ${c?fmt(c):"初回は無料"}">↺ リセット</button>`;}
 function skResetRow(f){const n=skPointsSpent(f);if(!n)return "";const c=skResetCost(f);
   return `<div class="skreset"><span><b>スキルを全部リセット</b><small>${n}pt を返却して、新しく系統を選び直せる · ${c?`費用 ${fmt(c)}`:"初回は無料"}</small></span><button class="btn sm" data-act="skresetask" data-id="${f.id}" ${c&&G.cash<c?"disabled":""}>リセット</button></div>`;}
-function skillGrid(f,mine){if(hasTree(f.id))return skillTree(f,mine);const L=SKILLS[f.id]||[];const sc=SCHOOLS[L[0]&&L[0].school]||{name:"",motto:""};
+function skillGrid(f,mine){const L=SKILLS[f.id]||[];const sc=SCHOOLS[L[0]&&L[0].school]||{name:"",motto:""};
   // v1.23: compact — unlocked moves as short rows (tap the name for details), locked ones folded away
   const op=L.filter(s=>(s.lv||1)<=f.lvl),lk=L.filter(s=>(s.lv||1)>f.lvl),eqd=equipped(f);
   const row=s=>{const r=f.skills[s.id]||0,eq=eqd.includes(s.id),k=skillKind(s),o=UI.skOpen===f.id+s.id;
@@ -3322,10 +3239,10 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
     if(e.ev!=="skill"){const sp=spPick({...e},sd,F,U.rng);if(sp&&sp.mv&&sp.mv.lite){FS.special(sp,F.round||1,now);AU.cheer(.6);U.spWait=900;}else if(sp){FS.special(sp,F.round||1,now);const n=F[sp.side].f.name,R=[`出たー、必殺技だ!! ${sp.name}!!`,`${n}が放つ${sp.name}!! 会場総立ち!`,`これぞ${sp.name}!! 本物ですよ皆さん!!`];
       U.caption={text:R[Math.floor(U.rng()*R.length)],side:sp.side,heat:fightHeat(F)};AU.cheer(1);U.spWait=1900;}}
     if(e.ev==="hit"||e.ev==="counter"){AU.sfx(e.w||"punch");if(e.crit)AU.cheer(.8);}
-    if(e.ev==="miss"){AU.sfx("miss");wait=1150;}
-    if(e.ev==="kd"){AU.sfx("kd");wait=2300;F.musicKd=performance.now();}
+    if(e.ev==="miss"){AU.sfx(e.mk==="guard"?"rfguard":e.mk==="check"?"rfcheck":"rfdodge");wait=1150;}
+    const rcc=typeof rcOn==="function"&&rcOn(U,e);if(e.ev==="kd"){if(!rcc)AU.sfx("kd");wait=2300;F.musicKd=performance.now();}
     if(e.ev)fightMusic(F);
-    if(e.ev==="ko"){AU.sfx("kd");AU.cheer(1);wait=3100;FS.slowmo&&FS.slowmo(now,1100);if(navigator.vibrate&&SETTINGS.sfx!==false)try{navigator.vibrate([40,60,120])}catch(_){}}
+    if(e.ev==="ko"&&rcc)wait=3100;else if(e.ev==="ko"){AU.sfx("kd");AU.cheer(1);wait=3100;FS.slowmo&&FS.slowmo(now,1100);if(navigator.vibrate&&SETTINGS.sfx!==false)try{navigator.vibrate([40,60,120])}catch(_){}}
     if(e.ev==="cut"){wait=1700;if(typeof spCut==="function"&&spCut(U))wait=2300;} /* v1.91.561: the ringside sponsor pays by the stitch (spon.js) */
     if(e.ev==="wake"){AU.sfx("kd");AU.cheer(.9);wait=2200;}
     if(e.ev==="skill"&&e.skrow>=4&&SPECIALS[e.rid]){/* v1.88: a Lv.14/Lv.22 move pressed (or used by the AI) plays the heroine's special sheet */
@@ -3334,6 +3251,7 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
     else if(e.ev==="skill"){U.cutin={id:e.rid,name:e.an,side:sd,t:now,skill:e.skn,kind:e.skk,w:e.w};AU.sfx(e.skk==="rec"?"level":"kd");AU.cheer(.7);wait=2000;setTimeout(()=>{if(UI.fight&&UI.fight.cutin&&UI.fight.cutin.t===now){UI.fight.cutin=null;render();}},1900);}
     if(e.ev==="rage"){if(sd==="A"){G.flags=G.flags||{};G.flags.rageShown=true;}U.cutin={id:e.rid,name:e.an,side:sd,t:now};AU.sfx("kd");AU.cheer(1);wait=2200;setTimeout(()=>{if(UI.fight&&UI.fight.cutin&&UI.fight.cutin.t===now){UI.fight.cutin=null;render();}},2000);}}
   if(U.spWait){wait=Math.max(wait,U.spWait);U.spWait=0;}
+  if((e.ev==="kd"||e.ev==="ko")&&typeof rcStart==="function"){const ms=rcStart(U,e,sideOf(e,F),now);if(ms)wait=ms*spdK();} /* v1.91.561: slow motion, then the referee counts (refcount.js) */
   render();U.timer=setTimeout(tick,(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?400:wait)/spdK());}
 function fskip(){const U=UI.fight;clearTimeout(U.timer);if(U.tape){U.shown.push(...U.pending.filter(x=>!x.bell));U.pending=[];tapeRoundEnd();return;}while(!roundDone(U.F))U.pending.push(...fightEx(U.F));const rest=U.pending.filter(x=>!x.bell&&!x.tired);U.shown.push(...rest);U.pending=[];
   const ko=rest.find(x=>x.ev==="ko");if(ko)FS.play({...ko,side:sideOf(ko,U.F)},performance.now());roundFinish(U.F);roundEnd();}
@@ -3373,7 +3291,7 @@ function brawlEnd(){const U=UI.fight;if(!U||U.stage==="done")return;clearTimeout
 function brawlDoneHTML(){const U=UI.fight,B=U.brawl;
   return `<div class="res px brawlres"><h3>${B.sc>=5?"止められた":"止められなかった"}</h3><p class="meta">${B.sc>=5?"あなたの言葉で2人とも落ち着いた":"2人ともまったく聞いてくれない"} · この試合は結果に数えない。誰もケガしていない</p>
    <button class="btn primary big" data-act="fbrawldone">進む ▸</button></div>`;}
-function fightEnd(){const U=UI.fight;if(U.brawl){brawlEnd();return;}U.stage="done";{const w=U.F.result.win;U.bubble=postBubble(U.F.B.f,w==="A"?"lose":w==="B"?"win":"draw",(U.F.seed>>>3)+G.week+[...U.F.B.f.id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,0)+(G.cal||[]).length*7,U.F.A.f);}AU.startMusic("hub");setTimeout(()=>AU.sfx(U.F.result.win==="A"?"win":U.F.result.win==="B"?"lose":"bell1"),200);
+function fightEnd(){const U=UI.fight;if(U.brawl){brawlEnd();return;}U.stage="done";{const w=U.F.result.win;U.bubble=postBubble(U.F.B.f,w==="A"?"lose":w==="B"?"win":"draw",(U.F.seed>>>3)+G.week+[...U.F.B.f.id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,0)+(G.cal||[]).length*7,U.F.A.f);}AU.startMusic("hub");if(!(FS.kw&&FS.kw.mine&&FS.kw.on))setTimeout(()=>AU.sfx(U.F.result.win==="A"?"win":U.F.result.win==="B"?"lose":"bell1"),200);
   const me=G.F[U.b.a];if(me.injury&&!U.b.ev)me.trust=clamp(me.trust-12,0,100);
   U.res=applyResult(G,U.F,U.b);if(U.b.dm)U.b.result=dmWinFrom(U.F);if(!U.b.ev)me.prepBonus=false;if(U.b.tier==="final"||U.b.tier==="semi")finishBracket(G,U.b,U.F);
   const r=U.F.result;if(FS.A){if(r.win==="A"){FS.A.win=true;FS.A.anim="win";}else if(r.win==="B"){FS.B.win=true;FS.B.anim="win";}}
@@ -3499,25 +3417,26 @@ const ACT={
     UI.stampIds=ids;AU.sfx("plan");ids.forEach((_,i)=>setTimeout(()=>AU.sfx("ui"),i*140));render();setTimeout(()=>{UI.stampIds=null;},1600);toast(`メニューを確定した ${ids.length}人`);},
   rsort:d=>{UI.rsortT=Date.now();const S=UI.rsort||{k:"ovr",d:-1};UI.rsort=S.k===d.v?{k:d.v,d:-S.d}:{k:d.v,d:d.v==="name"||d.v==="next"||d.v==="prog"||d.v==="fat"?1:-1};render();},
   fighter:d=>{{const f=G.F[d.id];if(f&&G.newLook&&G.newLook[d.id]&&(d.v==="look"||!(f.camp==="player"&&f.canon&&KIT_MASK[d.id]))){delete G.newLook[d.id];save();}}UI.ptab=d.v||"over";UI.scd=null;UI.look=pLookOf(G.F[d.id]);UI.lookId=d.id;UI.modal={type:"fighter",id:d.id};render();},
-  ptab:d=>{UI.ptab=d.v;UI.skSel=null;UI.trQ=null;const id=UI.modal&&UI.modal.id;if(d.v==="look"&&id&&G.newLook&&G.newLook[id]){delete G.newLook[id];save();}render();},
+  ptab:d=>{UI.ptab=d.v;UI.skSel=null;const id=UI.modal&&UI.modal.id;if(d.v==="look"&&id&&G.newLook&&G.newLook[id]){delete G.newLook[id];save();}render();},
   plook:d=>{UI.look=d.v;const id=UI.modal&&UI.modal.id;UI.lookId=id;const f=id&&G.F[id];if(f&&(f.canon||f.camp==="player"&&CHAMP_IDS.includes(f.id)||id==="prod_B"||id==="pailin")){G.pLook=G.pLook||{};G.pLook[id]=d.v;save();} /* v1.91.388 (player report): Baiyok/Pailin picture did not stick */ /* v1.91.318 (Man): Ploy/Fah before they join keep the outfit picked in their profile too (the Christmas one did not stick on Ploy's character card) */render();},
   albtog:()=>{UI.albAll=!UI.albAll;render();},
   /* v1.91.514 (Man): one tap spends every skill point the way Kru would — carried-in skills first, then the highest row that can be learned now */
-  skauto:d=>{const f=G.F[d.id];if(!f)return;const n=autoSkills(G,f);if(n){AU.sfx("skillup");save();popToast(`技を習得：${n} 回アップグレード`,"ok");}else popToast("まだ覚えられる技がありません。先に能力を鍛えましょう");render();},
-  learn:d=>{const sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(learnSkill(G,d.id,d.v)){AU.sfx("skillup");save();render();if(typeof skillJuice==="function")skillJuice(d.id,[d.v]);const n=document.querySelector(".sklist");if(n)n.scrollTop=y;}},
+  skauto:d=>{const f=G.F[d.id];if(!f)return;const T=hasTree(d.id),P=T?skSnap(d.id):null,li=T?skAimOf(f):-1,n=T?flUp(G,f,li):autoSkills(G,f);UI.skSh=null;if(!n){popToast(li>=0?"このスタイルはまだ上げられません。能力を鍛えるか、別のスタイルを選んでください":"まだ覚えられる技がありません。先に能力を鍛えましょう");render();return;}
+    UI.skSel=null;save();render();if(P)skShow(d.id,P);else{AU.sfx("skillup");popToast(`技を習得：${n} 回アップグレード`,"ok");}},
+  learn:d=>{const P=hasTree(d.id)?skSnap(d.id):null,sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(!learnSkill(G,d.id,d.v))return;save();if(P){UI.skSel=d.id+":"+d.v;render();skShow(d.id,P);return;}
+    AU.sfx("skillup");render();skillJuice(d.id,[d.v]);const n=document.querySelector(".sklist");if(n)n.scrollTop=y;},
   rinread:()=>{const n=G.rinNote;if(!n)return;G.rinNote=null;save();playScene(n.steps,()=>{save();render();},{bg:"gym",look:"casual"});},
   skline:d=>{UI.skLine={id:d.id,li:+d.v};UI.skSel=null;AU.sfx("ui");render();},
   skresetask:d=>{const f=G.F[d.id];if(!f)return;UI.modal={type:"skresetask",id:d.id,back:UI.modal};render();},
   skresetgo:()=>{const m=UI.modal;if(!m)return;const f=G.F[m.id];const c=skResetCost(f);if(c&&G.cash<c)return;const n=resetAllSkills(G,m.id);if(!n){UI.modal=m.back||null;render();return;}G.cash-=c;save();UI.modal=m.back||null;toast(`スキルptを返却 ${n}pt：${f.name} 新しい系統を選び直せる`);render();},
   skresetno:()=>{const m=UI.modal;UI.modal=m&&m.back||null;render();},
   skreset:d=>{const f=G.F[d.id];if(!f||G.cash<SK_RESET_COST)return;const n=resetSharedPath(G,d.id);if(!n)return;G.cash-=SK_RESET_COST;save();toast(`スキルptを返却 ${n}pt。新しい育成方針を選べる`);render();},
-  sksel:d=>{const k=d.id+":"+d.v;UI.skSel=UI.skSel===k?null:k;AU.sfx("ui");render();},
-  skselx:()=>{UI.skSel=null;render();},trq:d=>{UI.trQ=UI.trQ===d.id?null:d.id;render();},trqbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.trQ=null;render();}},
-  skpopbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.skSel=null;render();}},
+  sksel:d=>{skAim(d.id,d.v);AU.sfx("ui");render();},
+  
   newsok:()=>{const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||PATCH;G.newsSeen=P.id;UI.modal=null;save();const N=nextPatch();if(N)UI.modal={type:"whatsnew",id:N.id};render();},
   postersave:d=>{posterSave(d.v);},
   closeModal:()=>{const m=UI.modal;if(m&&m.type==="stylehelp"&&m.back){UI.modal=m.back;render();return;} /* the style help sheet goes back to where it was opened */if(m&&/^xmas(gang|tum)$/.test(m.type)&&typeof xopenHub==="function"&&xmasOf(G)&&(G.mail||[]).some(x=>x.ev==="xmas")){xopenHub();return;} /* v1.91.379 (Man): ✕ on the Santa siege / fake-reindeer page goes back to the Christmas event page, not the camp */if(m&&m.type==="letter"&&m.box){ACT.mail();return;} /* v1.91.517 (Man): ✕ on any letter opened from the mailbox goes back to the mailbox */if(m&&m.type==="letter"&&G){const x=(G.mail||[]).find(y=>y.id===m.id);if(x&&x.kind==="event"){ACT.mail();return;}} /* v1.91.304 (Man): ✕ on an event page goes back to the mailbox */if(m&&m.type==="winpop"){ACT.winpopgo();return;}if(m&&m.type==="cardnew"){ACT.cardlater();return;} /* v1.91.357: ✕ on "new card" = keep it for later (it used to pop up again every week) */ /* v1.91.282: closing the trophy pop-up any other way still carries on the week (it used to strand the week, and ending it again replayed the bout) */if(m&&m.type==="whatsnew"){if(G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();return;} /* v1.91.192 (Man): closing the update note just closes it — no queue of older notes after */if(m&&m.type==="avedit")UI.creator=null;if(m&&m.type==="loywish"){ACT.lwclose();return;}if(m&&m.type==="waikhru"){if(m.ph==="pick")runWaiKhru(G,"s");ACT.waidone();return;}if(m&&m.type==="lotto"&&typeof ACT.lottoskip==="function"){ACT.lottoskip();return;} /* closing the ticket sheet skips the draw */if(m&&m.back==="album"&&G){ACT.album();return;}if(m&&m.type==="contest"){ACT.contestdone();return;}if(m&&m.type==="whatsnew"&&G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();if(m&&m.after)m.after();},
-  trup:d=>{const f=G.F[d.id];if(!f)return;const sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(!traitUp(G,d.id))return;AU.sfx("skillup");save();render();if(typeof skillJuice==="function")skillJuice(d.id,null);const n=document.querySelector(".sklist");if(n)n.scrollTop=y;},
+  trup:d=>{const f=G.F[d.id];if(!f)return;const P=skSnap(d.id);if(!traitUp(G,d.id))return;save();render();skShow(d.id,P);},
   trait:d=>{const f=G.F[d.id],L=TRAITS[d.id];if(!f||!L||f.camp!=="player")return;const t=L.find(x=>x.id===d.v);if(!t||traitOf(f)===t.id)return;f.trait=t.id;save();render();toast(`${f.name}が潜在能力を使用「${t.name}"`);},
   gopen:d=>{GB.box=d.v==="loy"?"loy":d.v==="xmas"?"xmas":"n";if(GB.box==="xmas"&&!xmasOn()){toast(xmasSoon()?"クリスマスガチャは12月4日の正午に開く":"クリスマスガチャは終了。また来年");return;}if(GB.box==="loy"&&!loyFest()){toast(loySoon()?`ロイクラトンガチャの開始日：${dayTxt(LOY_FEST.from)}`:"ロイクラトンガチャは終了。また次のお祭りで");return;}const fromAlb=UI.modal&&UI.modal.type==="album";if(fromAlb)albKeep();GB.st=null;GB.ps=[];UI.gq=false;UI.modal={type:"gbox",back:fromAlb?"album":null};render();gbPreload();},
   gpull:()=>{if(GB.st)return;const cost=gbCost();if((G.dust||0)<cost){AU.sfx("ui");toast(`星のかけらが足りない。必要 ${cost}✦ · 試合の勝利、新しいカード、ダブりの分解で手に入る`);return;}

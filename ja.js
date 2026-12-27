@@ -892,7 +892,7 @@ function fightEx(F){const rng=F.rng,log=[],ex=F.ex,mA=F.mA,mB=F.mB;
     const tx=TXT[wpn][Math.floor(rng()*TXT[wpn].length)];
     const checked=chkP>0&&rng()<chkP;
     if(checked){at.combo=0;at.legs=Math.min(60,at.legs+BAL.chkLegs);at.sta=clamp(at.sta-BAL.chkSta,0,100);at.hp-=BAL.chkHp;df.pts+=.3;df.rpts+=.3;
-      log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:df===F.A?"A":"B",t:`${df.name} がスネで${at.name}の蹴りを受けた。スネとスネがぶつかる！`,k:"miss",ev:"miss",w:wpn,cl:clinch,mside:at===F.A?"A":"B",an:at.name,dn:df.name});}
+      log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:df===F.A?"A":"B",t:`${df.name} がスネで${at.name}の蹴りを受けた。スネとスネがぶつかる！`,k:"miss",ev:"miss",mk:"check",w:wpn,cl:clinch,mside:at===F.A?"A":"B",an:at.name,dn:df.name});}
     else if(rng()<hitP){
       const crit=rng()<(at.rage?.35:.07+((at.sk.scCrit&&(at.sk.scCrit[wpn]||0)+(at.sk.scCrit.all||0))||0)+(at.trait==="bb_sorry"&&wpn==="elbow"?.08*(at.trk!=null?at.trk:1):0)+(wpn==="elbow"?WID.elbowCrit:0));const scp=typeof scProc==="function"?(crit?scProc(F,at,"crit",wpn):at.hp<45?scProc(F,at,"clutch"):null):null;const q=crit?(wpn==="elbow"?WID.elbowQ:1.6):.6+rng()*.6;if(at.rage)at.rage--;
       let dmg=1.35*W_INFO[wpn].imp*q*(.6+(BAL.specPow?effA(at,"power"):a.power)/25)*(1-d.guard/70)*(1.25-d.dur/40)*(1+(at.sk.dmg[wpn]||0))*(bA&&bA.w===wpn?1+.3*bA.pw:1)*(1+fury*TRV.furyDmg)*(at.libOn?trm(TRV.lib,at):1)*(at.trait==="rock"?trm(TRV.rockAtk,at):1)*(df.trait==="rock"?trm(TRV.rockDef,df):1)*(at.ph&&at.ph.dmg||1)*(at.f.camp==="player"?1+(HERO_D[at.f.id]||0):1)*(1+(at.titleD||0))*(df.f.hurt?1-df.f.hurt.def*hurtW(df):1)*(at.trait==="cb_wave"?(F.round===at.waveR?1+.2*(at.trk!=null?at.trk:1):.96):1)*(1+(eAt&&eAt.dmg||0))*(1-(eDf&&eDf.ldmg||0))*vetSoft(at,df);const tg=at.tac.target;if(eAt&&(eAt.dmg||eAt.cl>0&&clinch))edgeSay(F,at,df,log);if(eDf&&eDf.reach&&(wpn==="elbow"||wpn==="knee")&&!clinch)edgeSay(F,df,at,log);
@@ -932,7 +932,8 @@ function fightEx(F){const rng=F.rng,log=[],ex=F.ex,mA=F.mA,mB=F.mB;
         else if(rc&&cw!=="kick"&&rng()<clamp(WID.ctrKD+(ovr(d)-ovr(a))*.04-(a.dur-8)*.012,.05,.4)){at.kd++;df.pts+=3;df.rpts+=3;if(cw==="elbow"&&rng()<WID.cutHard*2)at.cuts++;
           if(at.hp<55||at.kd>=2){F.over=true;F.result={win:df===F.A?"A":"B",type:"KO",round:F.round};log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:df===F.A?"A":"B",t:`一発のカウンター ${at.name}崩れ落ちた！ テンカウント、KO！`,k:"big",ev:"ko",an:df.name,dn:at.name});}
           else log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:df===F.A?"A":"B",t:`${at.name}カウンターでダウン！ カウント内に立ち上がった`,k:"big",ev:"kd",an:df.name,dn:at.name});}
-      } else if(rng()<.45) log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:"x",t:`${at.name} ${tx}、しかし ${df.name} ${TXT.miss[Math.floor(rng()*4)]}`,k:"miss",ev:"miss",w:wpn,cl:clinch,mside:at===F.A?"A":"B",an:at.name,dn:df.name,sc:typeof scProc==="function"?scProc(F,df,"evade"):null});
+      } else if(rng()<.45){const mi=Math.floor(rng()*4); /* v1.91.561: the picture says the same thing as the line (dodged · guarded · stepped back · slipped) */
+        log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:"x",t:`${at.name} ${tx}、しかし ${df.name} ${TXT.miss[mi]}`,k:"miss",ev:"miss",mk:["dodge","guard","back","slip"][mi],w:wpn,cl:clinch,mside:at===F.A?"A":"B",an:at.name,dn:df.name,sc:typeof scProc==="function"?scProc(F,df,"evade"):null});}
     }
     for(const s of [F.A,F.B])s.sta=clamp(s.sta+STA.ex+s.f.a.stamina*STA.exK+s.sk.regen+(s.trait==="tt_laugh"?.1*(s.trk!=null?s.trk:1):0),0,100);
     for(const s of [F.A,F.B])if(s.burst&&--s.burst.left<=0)s.burst=null;
@@ -7242,7 +7243,7 @@ function spriteTint(sp,hue){const key=sp+"|h"+hue;if(TINTS[key])return TINTS[key
   TINTS[key]=c;return c;}
 function drawFrame(ctx,sheet,row,col,cx,footY,h,flip,alpha){
   if(!sheet||(sheet.complete===false)||(!sheet.width&&!sheet.naturalWidth))return;
-  const sc=h/CELL,W=sheet.naturalWidth||sheet.width,wide=sheet._cw?sheet._cw>CELL:(W===1536||W===3072),cw=wide?384:CELL,ch=wide?192:CELL,fy=wide?184:CELL*.94,k=sheetK(sheet,wide); /* v1.91.62: wide 384×192 cells (foot at 184) for specials whose dashes/trails don't fit a 128 cell */
+  if(FS.clean)sheet=shNo(sheet);const sc=h/CELL,W=sheet.naturalWidth||sheet.width,wide=sheet._cw?sheet._cw>CELL:(W===1536||W===3072),cw=wide?384:CELL,ch=wide?192:CELL,fy=wide?184:CELL*.94,k=sheetK(sheet,wide); /* v1.91.62: wide 384×192 cells (foot at 184) for specials whose dashes/trails don't fit a 128 cell */
   ctx.save();ctx.globalAlpha=alpha??1;ctx.translate(cx,footY);if(flip)ctx.scale(-1,1);
   if(sheet._fx&&typeof outfitFx==="function")try{outfitFx(ctx,sheet._fx,h,cx,0);}catch(e){}ctx.drawImage(sheet,col*cw*k,row*ch*k,cw*k,ch*k,-cw*sc/2,-fy*sc,cw*sc,ch*sc);if(sheet._fx&&typeof outfitFx==="function")try{outfitFx(ctx,sheet._fx,h,cx,1);}catch(e){}ctx.restore();}
 /* v1.91.41x: a sheet may come at 2x (1024x1536; wide 3072x768) so sprites stay sharp on phones; cells and feet scale with it, game code still thinks in 128 */
@@ -8064,7 +8065,7 @@ function bolt(x,x0,y0,x1,y1,seg,amp){x.beginPath();x.moveTo(x0,y0);for(let i=1;i
 /* the drawn sheet that fits a move: a guard move → the dodge sheet; otherwise the sheet for that weapon. None → the plain row + code effects */
 /* one sprite frame as a flat colour silhouette (glow outline, afterimages) — cached per sheet/frame/colour */
 const SIL=new WeakMap();
-function silFrame(sheet,row,col,color){if(!sheet||!(sheet.width||sheet.naturalWidth))return null;let m=SIL.get(sheet);if(!m){m={};SIL.set(sheet,m);}const key=row+"_"+col+color;if(m[key])return m[key];
+function silFrame(sheet,row,col,color){if(!sheet||!(sheet.width||sheet.naturalWidth))return null;if(FS.clean)sheet=shNo(sheet);let m=SIL.get(sheet);if(!m){m={};SIL.set(sheet,m);}const key=row+"_"+col+color;if(m[key])return m[key];
   const W=sheet.naturalWidth||sheet.width,wide=sheet._cw?sheet._cw>CELL:(W===1536||W===3072),cw=wide?384:CELL,ch=wide?192:CELL,k=sheetK(sheet,wide);
   const c=document.createElement("canvas");c.width=cw*k;c.height=ch*k;c._cw=cw;c._k=k;const x=c.getContext("2d");x.drawImage(sheet,col*cw*k,row*ch*k,cw*k,ch*k,0,0,cw*k,ch*k);x.globalCompositeOperation="source-in";x.fillStyle=color;x.fillRect(0,0,cw*k,ch*k);return m[key]=c;}
 /* v1.90: a fighter may carry her own move list (f.spl — the province champions' moves, code effects only) */
@@ -8145,7 +8146,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     if(g>=3){this.flashAt=now;this.flashCol=null;this.shake=Math.max(this.shake,6+g*2);}
     if(g>=4){this.skHeat={t0:now,len:900+g*200,col,g,side};this.fx.push({ring:1,x:s.x,y,t0:now+120,col:"#ffffff"});}
     if(g>=5){this.flashCol="#fff0a0";for(let i=1;i<3;i++)this.fx.push({ring:1,x:s.x,y,t0:now+i*140,col:i%2?"#ffffff":col});this.fx.push({petal:1,t0:now,col,side});}},
-  burst(e){for(const k of ["A","B"]){const v=e["b"+k];if(v===undefined)continue;const s=this[k];if(!s)continue;if(v!=="def"&&s.bkT&&performance.now()-s.bkT<1800)continue;s.bk=v==="def"?"def":null;}},
+  burst(e){for(const k of ["A","B"]){const v=e["b"+k];if(v===undefined)continue;const s=this[k];if(!s)continue;if(v!=="def"&&s.bkT&&performance.now()-(FS.lag||0)-s.bkT<1800)continue;s.bk=v==="def"?"def":null;}},
   special(sp,round,now){const s=this[sp.side];if(!s)return;this.spN=this.spN||{A:0,B:0};this.spN[sp.side]=this.spR[sp.side]===round?(this.spN[sp.side]||0)+1:1;this.spR[sp.side]=round;this.banner={txt:sp.name,side:sp.side,t0:now,head:sp.head,tier:spTier(s.f)};
     const tier=spTier(s.f),T=SP_TIER[tier];
     if(sp.mv&&sp.mv.img){s.anim="special";const hi=SP_HIT[sp.mv.img]??5;s.sp={im:img(spriteFile(loyImg(s.f.id,sp.mv.img,s.f))),t0:now,tier,fr:T.fr,hold:T.hold,hi,len:T.fr*8+T.hold+200,hit:false,dodge:!!(sp.mv.dodge||sp.mv.noHit),col:SP_COL[s.f.id]||(s.f&&s.f.color)||"#ffd34a"};this.shake=sp.mv.dodge?6:tier===3?20:tier===2?16:14;if(tier>1){this.heat={tier,t0:now,side:sp.side,len:s.sp.len};}
@@ -8185,6 +8186,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
       if(K.g>=5){x.globalCompositeOperation="lighter";for(let i=0;i<7;i++){const bx=W*(i+.5)/7+Math.sin(t/400+i)*20,bw=W*.05;const pg=x.createLinearGradient(bx-bw,0,bx+bw,0);pg.addColorStop(0,K.col+"00");pg.addColorStop(.5,K.col+"44");pg.addColorStop(1,K.col+"00");x.globalAlpha=a*(.5+.5*Math.sin(t/180+i*1.3));x.fillStyle=pg;x.fillRect(bx-bw,0,bw*2,H);}}x.restore();}}
     // approach centre
     if(!S.A||!S.B){x.restore();return;}if(!S.A.gnd&&!S.B.gnd)for(const q of [S.A,S.B])if(q.base0!=null&&!(q.sx&&t-q.sx.t0<1600)){q.base=q.base0;q.base0=null;q.lieAng=null;} /* nobody on the floor → home corners */
+    if(S.mid)try{S.mid(x,t);}catch(err){S.mid=null;console.warn(err);} /* the referee stands behind the fighters (refcount.js) */
     for(const s of [S.A,S.B]){s.x+=(s.base-s.x)*.08;if(!(s.th&&s.th.hide&&s.gnd&&s.throwT&&t-s.throwT>=s.th.grab&&t-s.throwT<s.th.imp))fsAura(x,s,t,H,S);x.shadowBlur=0;if(s.rageT&&t-s.rageT<(s.rageMs||9000)){x.shadowColor="rgba(255,24,24,.95)";x.shadowBlur=20+8*Math.sin(t/90);} /* blood rage: the sprite itself glows red */
       if(s.anim==="fx"){const X=s.fx,se=t-X.t0;if(se>FX_LEN){s.anim=s.win?"win":"guard";}
         else{const foot=H*.8,h=H*.5*ringK(s.f),flip=s.side==="B",dir=flip?-1:1,atk=X.kind==="atk",sh=sheetFor(s.f);
@@ -8192,7 +8194,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
           x.save();x.globalCompositeOperation="lighter";const g=x.createRadialGradient(s.x,foot-h*.45,4,s.x,foot-h*.45,h*.75);g.addColorStop(0,X.col+"aa");g.addColorStop(1,X.col+"00");
           x.globalAlpha=Math.min(1,se/150)*(se>FX_LEN-300?(FX_LEN-se)/300:1)*pulse;x.fillStyle=g;x.fillRect(s.x-h,foot-h*1.3,h*2,h*1.5);x.restore();
           if(atk&&se<700)for(let i=0;i<9;i++){const yy=foot-h*(.15+((i*37)%70)/100),len=40+((i*53)%60),off=((se*1.4+i*90)%260);x.fillStyle="rgba(255,255,255,.8)";x.fillRect(s.x-dir*(off+20),yy,-dir*len*1.6,5);}
-          x.fillStyle="rgba(0,0,0,.3)";x.beginPath();x.ellipse(s.x,foot,h*.25,h*.04,0,0,7);x.fill();
+          fsShadow(x,s,t,foot,h,flip);
           const fade=Math.min(1,se/120)*(se>FX_LEN-250?(FX_LEN-se)/250:1);
           if(atk||X.kind==="def"){const gh=silFrame(sh,ROW[X.row],Math.max(0,col-1),X.col);if(gh)for(let i=3;i>=1;i--){x.save();x.imageSmoothingEnabled=true;
             drawFrame(x,gh,0,0,s.x-dir*i*(atk?30:18)*(X.kind==="def"?Math.sin(se/90+i):1),foot,h,flip,fade*(.55-.13*i));x.restore();}}
@@ -8204,7 +8206,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
       if(s.anim==="suplex"){const X=s.sx,e=t-X.t0,foot=H*.8,h=H*.5*ringK(s.f),flip=s.side==="B";if(e>SUP.len){s.anim=s.win?"win":"guard";}
         else{if(e<SUP.grab){const tx=X.ox-X.dir*h*.24;s.x+=(tx-s.x)*.35;}
           const ra=-X.dir*supArch(e)*.9,col=e<SUP.dash?1:e<SUP.imp?3:e<SUP.imp+260?3:Math.min(3,Math.floor((e-SUP.imp-260)/120));
-          x.fillStyle="rgba(0,0,0,.3)";x.beginPath();x.ellipse(s.x,foot,h*.25,h*.04,0,0,7);x.fill();
+          fsShadow(x,s,t,foot,h,flip);
           x.save();x.translate(s.x,foot);x.rotate(ra);x.translate(-s.x,-foot);x.imageSmoothingEnabled=true;drawFrame(x,sheetFor(s.f),ROW[e<SUP.dash?"walk":"punch"],col,s.x,foot,h,flip);x.restore();continue;}}
       if(s.anim==="special"){const P=s.sp,se=t-P.t0,im=P.im,len=P.len||SP_LEN;if(se>len||!im||!im.naturalWidth){s.anim=s.win?"win":"guard";}
         else{const k=P.fr?spK(se,P):Math.min(7,Math.floor(se/SP_FRAME)),foot=H*.8,h=H*.5*ringK(s.f),flip=s.side==="B",dir=flip?-1:1,tier=P.tier||1,col=P.col||"#ffd34a",o=s===S.A?S.B:S.A;
@@ -8215,7 +8217,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
             if(tier===3){x.strokeStyle="rgba(255,90,210,.95)";x.lineWidth=3;x.lineCap="round";for(let i=0;i<2;i++)if(Math.random()<.7)bolt(x,s.x+(Math.random()-.5)*h*.9,foot-h*(.9+Math.random()*.3),s.x+(Math.random()-.5)*h*.5,foot-h*Math.random()*.3,6,36);}
             x.restore();
             /* afterimages before the blow */if(k<=P.hi&&!P.dodge){for(let i=3;i>=1;i--){const kk=Math.max(0,k-i),gh=silFrame(im,kk>>2,kk&3,tier===3?"#22e070":col);if(gh){x.save();x.globalCompositeOperation="lighter";drawFrame(x,gh,0,0,s.x-dir*i*(tier===3?26:18),foot,h,flip,(tier===3?.5:.38)-.1*i);x.restore();}}}}
-          x.fillStyle="rgba(0,0,0,.3)";x.beginPath();x.ellipse(s.x,foot,h*.25,h*.04,0,0,7);x.fill();
+          fsShadow(x,s,t,foot,h,flip);
           if(tier===3){/* chromatic split: blood-red ghost either side, jittering */const r=silFrame(im,k>>2,k&3,"#20ff80"),c=silFrame(im,k>>2,k&3,"#3a0030");const j=(k===P.hi?10:5)+Math.random()*3;
             if(c){x.save();drawFrame(x,c,0,0,s.x+dir*j,foot+2,h,flip,.55);x.restore();}if(r){x.save();x.globalCompositeOperation="lighter";drawFrame(x,r,0,0,s.x-dir*j,foot,h,flip,.7);x.restore();}}
           x.save();x.imageSmoothingEnabled=true;drawFrame(x,im,k>>2,k&3,s.x,foot,h,flip);x.restore();
@@ -8231,7 +8233,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
       if(s.f.blood){x.save();x.globalCompositeOperation="lighter";const pu=.6+.4*Math.sin(t/90),g=x.createRadialGradient(s.x,foot-h*.45,6,s.x,foot-h*.45,h*.7);const LG=s.f.nl==="ladda";g.addColorStop(0,LG?"rgba(60,255,140,"+(.4*pu)+")":"rgba(255,30,40,"+(.45*pu)+")");g.addColorStop(1,LG?"rgba(255,60,200,0)":"rgba(255,0,0,0)");
         x.fillStyle=g;x.fillRect(s.x-h,foot-h*1.25,h*2,h*1.4);if(Math.floor(t/110)%3===0){x.strokeStyle=LG?"rgba(255,110,220,.85)":"rgba(255,90,90,.85)";x.lineWidth=3;x.beginPath();const bx=s.x+(Math.sin(t/37)*h*.35);x.moveTo(bx,foot-h*.95);x.lineTo(bx+12,foot-h*.75);x.lineTo(bx-6,foot-h*.62);x.lineTo(bx+8,foot-h*.42);x.stroke();}x.restore();}
       // shadow
-      x.fillStyle="rgba(0,0,0,.3)";x.beginPath();x.ellipse(s.x,foot,h*.25,h*.04,0,0,7);x.fill();
+      fsShadow(x,s,t,foot,h,flip);
       if(s.top){const o=s===S.A?S.B:S.A;s.x+=((o.x+(s.side==="A"?-46:46))-s.x)*.2;}
       x.save();
       if(s.gnd&&!s.ko){/* v1.91.63 (Man): a real throw — she is lifted off her feet, flipped through the air and slammed down (dust, shake, thud) */
@@ -8254,7 +8256,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
         else{if(!s.slam&&s.throwT){s.slam=true;const big=s.thrownBy===3;S.shake=big?28:18;S.fx.push({dust:1,x:s.x,y:foot,t0:t,big});S.fx.push({x:s.x,y:foot-h*.35,t0:t,txt:big?"ドシーン！！":"ドシーン！",big:true});if(big){S.flashAt=t;S.flashCol="#ff2040";S.fx.push({crack:1,x:s.x,y:foot,t0:t,seed:Math.random()*99});}if(typeof AU!=="undefined"&&AU.sfx)AU.sfx("kd");}
           x.translate(s.x,foot);x.rotate(fin);x.translate(-s.x,-foot+h*.02);}}
       else if(s.top&&!s.win){x.translate(0,h*.13);}
-      if(s.ko||(s.down&&t-s.down<1300)){const k=s.ko?1:Math.max(0,1-Math.max(0,t-s.down-700)/600);x.translate(s.x,foot);x.rotate((flip?1:-1)*Math.PI/2*Math.min(1,(t-s.down)/220)*k);x.translate(-s.x,-foot);}
+      if(s.ko||(s.down&&t-s.down<1300)){const k=s.ko?1:Math.max(0,1-Math.max(0,t-s.down-700)/600);const q=Math.min(1,(t-s.down)/220)*k;x.translate(s.x,foot-h*.17*q);x.rotate((flip?1:-1)*Math.PI/2*q);x.translate(-s.x,-foot);}
       x.imageSmoothingEnabled=true;drawFrame(x,sheetFor(s.f),ROW[row],col,s.x,foot,h,flip);
       if(t>=s.flash&&t-s.flash<140){x.globalCompositeOperation="source-atop";}
       x.restore();
@@ -8270,8 +8272,8 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
         for(let i=0;i<n;i++)S.fx.push({fw:1,x:W*(.12+Math.random()*.76),y:H*(.1+Math.random()*.2),t0:t+i*170,col:P[Math.floor(Math.random()*P.length)],n:18+Math.floor(Math.random()*8),seed:Math.random()*6});
         S.fwT=t+900+Math.random()*1000;}}
     // effects
-    S.fx=S.fx.filter(f=>f.pfx?t<f.until:t-f.t0<(f.petal?2200:f.fw?1100:900));
-    for(const f of S.fx){if(f.pfx){if(t>=f.t0&&typeof pfxDraw==="function")pfxDraw(x,f.pfx,f.x,f.y,t-f.t0,f.sc,f.flip);continue;}const k=(t-f.t0)/900;if(k<0)continue;
+    S.fx=S.fx.filter(f=>f.pfx?t<f.until:t-f.t0<(f.petal?2200:f.fw?1100:f.sx?1300:900));
+    const LX=pxlOn(W,H);for(let ps=0;ps<2;ps++){if(ps)pxlOff(S.ctx,W,H);for(const f of S.fx){if(!f.sx&&!!f.txt!==!!ps)continue;const x=ps||f.pfx?S.ctx:LX;if(x===LX)PXL._n=1;if(f.pfx){if(t>=f.t0&&typeof pfxDraw==="function")pfxDraw(x,f.pfx,f.x,f.y,t-f.t0,f.sc,f.flip);continue;}const k=(t-f.t0)/900;if(k<0)continue;if(f.sx){try{(ps?rfWord:rfDraw)(x,f,t,W,H);}catch(err){f.t0=-1e9;console.warn(err);}continue;}
       if(f.petal){const e=(t-f.t0)/2200;x.save();for(let i=0;i<26;i++){const px=((i*97)%W)+Math.sin(e*6+i)*30,py=-20+((e*1.3+i*.071)%1.1)*H,r=6+(i%3)*2;x.globalAlpha=Math.max(0,1-e)*.9;x.fillStyle=i%3?f.col:"#ffe9a8";x.save();x.translate(px,py);x.rotate(e*4+i);x.beginPath();x.ellipse(0,0,r,r*.45,0,0,7);x.fill();x.restore();}x.restore();continue;}
       if(f.burst){x.save();x.globalCompositeOperation="lighter";for(let i=0;i<f.n;i++){const a=i/f.n*6.283+(i%3)*.4,d=(30+(i*37%60))*f.sp*(.3+k*2.2),sz=(9-k*8)*(i%2?1:.6)+1;x.globalAlpha=Math.max(0,1-k*1.3);x.fillStyle=i%3?f.col:"#ffffff";
           x.save();x.translate(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d*.8);x.rotate(a);x.fillRect(-sz*1.8,-sz/2,sz*3.6,sz);x.restore();}x.restore();continue;}
@@ -8311,7 +8313,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
       x.save();x.globalAlpha=1-k;x.translate(f.x,f.y-40*k);
       if(f.pop){const q=Math.min(1,(t-f.t0)/120),z=q<1?.4+q*.85:1.25-Math.min(.25,(k-.13)*.6);x.scale(Math.max(.4,z),Math.max(.4,z));}
       if(!f.miss&&!f.pop){x.fillStyle=f.venom?(Math.random()<.5?"#3dff8c":"#ff5ccf"):f.cut?"#ff4b5c":"#fff3a6";for(let i=0;i<8;i++){const a=i/8*6.283;x.fillRect(Math.cos(a)*(14+40*k)-3,Math.sin(a)*(14+40*k)-3,6,6);}}
-      x.font=`700 ${f.pop?Math.round(W*(f.big?.062:.042)):f.big?34:24}px "Pixelify Sans","Chakra Petch",sans-serif`;x.textAlign="center";x.lineWidth=f.pop?Math.max(6,W*.009):6;x.lineJoin="round";x.strokeStyle="#1b1230";x.strokeText(f.txt,0,-24);x.fillStyle=f.venom?"#ff7ad6":f.heal?"#7dffae":f.miss?"#bfe3ff":f.cut?"#ff8a97":f.col||"#ffe36b";x.fillText(f.txt,0,-24);x.restore();}
+      x.font=`700 ${f.pop?Math.round(W*(f.big?.062:.042)):f.big?34:24}px "Pixelify Sans","Chakra Petch",sans-serif`;x.textAlign="center";x.lineWidth=f.pop?Math.max(6,W*.009):6;x.lineJoin="round";x.strokeStyle="#1b1230";x.strokeText(f.txt,0,-24);x.fillStyle=f.venom?"#ff7ad6":f.heal?"#7dffae":f.miss?"#bfe3ff":f.cut?"#ff8a97":f.col||"#ffe36b";x.fillText(f.txt,0,-24);x.restore();}}
     if(S.flashAt&&t>=S.flashAt&&t-S.flashAt<(S.flashCol?170:110)){const L=S.flashCol?170:110;x.save();x.globalAlpha=(S.flashCol?.5:.28)*(1-(t-S.flashAt)/L);x.fillStyle=S.flashCol&&t-S.flashAt<60?"#ffffff":(S.flashCol||"#ffffff");x.fillRect(0,0,W,H);x.restore();}
     if(S.flashCol&&t-S.flashAt>=170)S.flashCol=null;
     if(S.banner){const k=(t-S.banner.t0)/1600;if(k>=1)S.banner=null;else{x.save();x.globalAlpha=k<.12?k/.12:k>.8?(1-k)/.2:1;const y=H*.29,pop=1+Math.max(0,.25-k)*.8;
@@ -8329,21 +8331,25 @@ FS.slowmo=function(t,dur){if(typeof matchMedia!=="undefined"&&matchMedia("(prefe
 {const R0=FS.render,P0=FS.play,I0=FS.init;
  FS.init=function(){FS.lag=0;FS._rt=0;FS.slow=null;return I0.apply(FS,arguments);};
  FS.play=function(e,now){return P0.call(FS,e,(now==null?performance.now():now)-FS.lag);};
+ /* v1.91.561: finishing moves, skills and rage start on the same slowed clock — after any slow beat they used to begin "in the future" and the fighter vanished until it caught up */
+ for(const [k,i] of [["special",2],["skill",3],["rage",1]]){const f=FS[k];if(f)FS[k]=function(...a){a[i]=(a[i]==null?performance.now():a[i])-FS.lag;return f.apply(FS,a);};}
  /* v1.91.184: the combo counter (v1.91.181–183) was taken out at Man's call — it didn't read like a fighting-game combo */
 
 
 
- FS.render=function(t){const S=FS;if(!S.cv||!S.cv.isConnected||!S.ctx)return R0(t);const dt=S._rt?Math.min(100,Math.max(0,t-S._rt)):0;S._rt=t;
+ FS.render=function(t){const S=FS;if(!S.cv||!S.cv.isConnected||!S.ctx)return R0(t);S.clean=1;try{return R1(t);}finally{S.clean=0;}};
+ const R1=function(t){const S=FS;const dt=S._rt?Math.min(100,Math.max(0,t-S._rt)):0;S._rt=t;
   const sl=S.slow;let z=1,cx=0,cy=0,k=0;
+  if(S.stopAt&&t>=S.stopAt){if(t<S.stopAt+S.stopLen)S.lag+=dt;else S.stopAt=0;} /* v1.91.561: a beat of stillness as a clean one lands */
   if(sl){if(t<sl.t1)S.lag+=dt*.78;k=t<sl.t1?Math.min(1,(t-sl.t0)/160):Math.max(0,1-(t-sl.t1)/450);if(t>sl.t1+450){S.slow=null;k=0;}
-    z=1+.3*k;cx=S.A&&S.B?(S.A.x+S.B.x)/2:S.cv.width/2;cy=S.cv.height*.62;}
+    z=sl.nz?1:1+.3*k;cx=S.A&&S.B?(S.A.x+S.B.x)/2:S.cv.width/2;cy=S.cv.height*.62;}
   const x=S.ctx;if(z!==1){x.save();x.translate(cx,cy);x.scale(z,z);x.translate(-cx,-cy);}
   R0(t-S.lag);if(z!==1)x.restore();
 
   if(sl){const W=S.cv.width,H=S.cv.height,e=t-sl.t0;x.save();
     if(e<520){x.globalCompositeOperation="saturation";x.globalAlpha=Math.max(0,1-e/520);x.fillStyle="#808080";x.fillRect(0,0,W,H);x.globalCompositeOperation="source-over";}
     if(e<90){x.globalAlpha=.55*(1-e/90);x.fillStyle="#fff";x.fillRect(0,0,W,H);}
-    if(e>220){const p=Math.min(1,(e-220)/160),out=t>sl.t1?Math.max(0,1-(t-sl.t1)/450):1,sc=2.2-1.2*(1-Math.pow(1-p,3));x.globalAlpha=out;
+    if(e>220&&!sl.nz){const p=Math.min(1,(e-220)/160),out=t>sl.t1?Math.max(0,1-(t-sl.t1)/450):1,sc=2.2-1.2*(1-Math.pow(1-p,3));x.globalAlpha=out;
       x.translate(W/2,H*.6);x.rotate(-.08);x.scale(sc,sc);x.font='bold 120px "Pixelify Sans",sans-serif';x.textAlign="center";x.textBaseline="middle";
       x.lineWidth=18;x.strokeStyle="#1a0006";x.strokeText("KO!",0,0);x.fillStyle="#ff2a3a";x.fillText("KO!",0,0);x.lineWidth=0;x.fillStyle="#ffd34a";x.fillText("KO!",-5,-6);}
     x.restore();}};}
@@ -10411,13 +10417,13 @@ function fighterMini(f){const c=condition(f);const nb=nextBooking(f);
     <div class="minis" data-tip="コンディション ${c} · 疲労 ${Math.round(f.fatigue)}"><span>準備</span>${mini(c,condColor(c))}<span>疲労</span>${mini(f.fatigue,f.fatigue>=52?"var(--red)":"var(--warn)")}</div>
     <span class="meta">${f.injury?"<span class=\"redt\">ケガ</span>":nb?`試合 第${nb.week}週`:"空き"}${skReady(f)?" · <span class=\"goldt\">スキル！</span>":""}</span><span class="fmore">▸</span></button>`;}
 /* v1.91.517 (Man: "too much empty space, put the status in order"): who and her next bout on the left, how tired she is in its own column on the right so the rows line up */
-function fighterChip(f){const nb=G.bookings.find(b=>b.a===f.id),v=Math.round(f.fatigue),cl=f.injury||v>55?"redt":v>30?"warnt":"greent";
+function fighterChip(f){const nb=G.bookings.find(b=>b.a===f.id),v=Math.round(f.fatigue),k=f.injury?4:v>70?3:v>55?2:v>30?1:0; /* v1.91.561 (Man): the label on one line, a gauge that fits, "fresh" and "hurt" easy to see */
   /* v1.91.522 (Man: "bigger picture, more detail"): a bust from her own full-size art (never enlarged), then one line each for the next bout, this week's training and how tired she is */
   const src=f.canon&&typeof STANDFIT!=="undefined"?stand(f.id,"fight","happy"):"",fit=src&&STANDFIT[src.split("/").pop().replace(/\.webp.*$/,"")],aw=isAway(G,f.id);
   return `<button class="px fchip" data-act="fighter" data-id="${f.id}" aria-label="状態とデータを見る：${esc(f.name)}" style="--fc:${f.color||"var(--line)"}"><span class="fcf${fit?" bust":""}">${fit?`<img src="${src}" alt="" loading="lazy" style="--cx:${-fit[2]*100}%">`:faceImg(f)}</span><span class="fci"><span class="nm">${esc(f.name)} <span class="lv">Lv.${f.lvl}</span>${recChip(f)}${styleBadge(f)}</span>
     <span class="fcl"><small>試合</small><span>${nb?`${nb.week===G.week?"今週":`あと${nb.week-G.week}週`} vs ${esc(G.F[nb.b].name)}`:"試合なし"}</span></span>
     <span class="fcl"><small>練習</small><span>${aw?"不在":f.injury?"療養中":PRESETS[f.plan.preset].name+(f.plan.preset==="rest"?"":" · "+INTENSITY[f.plan.intensity].name)}</span>${skReady(f)?`<em>★ ${f.sp}</em>`:""}</span>
-    <span class="fcl fcx" aria-label="疲労 ${v} / 100"><small>疲労</small>${mini(f.fatigue,v>55?"var(--red)":v>30?"var(--warn)":"var(--green)")}<b class="${cl}">${f.injury?`ケガ ${f.injury}週`:fatWord(f.fatigue)}</b></span></span></button>`;}
+    <span class="fcl fcx k${k}" aria-label="疲労 ${v} / 100"><small>疲労</small>${f.injury?"":`<i class="fcg" style="--v:${clamp(v,0,100)}%"></i>`}<b class="fcst">${PIC(["s_smile","sweat","sweat","dizzy","s_band"][k])}${f.injury?`ケガ · あと${f.injury}週`:fatWord(f.fatigue)}</b></span></span></button>`;}
 /* v1.91.284 (Man): hover help on desktop — what each stat does */
 const ATTR_TIP={punch:"パンチの技術",kick:"キックの技術",knee:"ヒザの技術",elbow:"ヒジの技術",clinch:"接近戦での首相撲",guard:"相手の攻撃の防御",foot:"フットワークと間合い",counter:"カウンターのタイミング",power:"攻撃の重さ",speed:"攻撃のスピード",stamina:"タフさ · 試合中のスタミナ量",dur:"打たれ強さ",iq:"試合の読みと技の選択",comp:"プレッシャー下の冷静さ"};
 function projFatigue(f){return fatigueAfter(G,f,f.plan.preset,f.plan.intensity);}
@@ -11118,103 +11124,20 @@ function fighterHTML(f){const mine=f.camp==="player";const P=PROFILES[f.id];
       ${mine?`<p class="meta goldt">${masteryLine(f)}</p>`:""}${TRAITS[f.id]&&traitOf(f)?`<p class="meta trov">${TRAIT_PX[traitOf(f)]||""} 潜在能力：<b>${TRAITS[f.id].find(t=>t.id===traitOf(f)).name}</b></p>`:""}<p class="meta">調子 ${formHTML(f)}${nb?` · 次の試合 第${nb.week}週`:""}</p><details><summary>詳しい能力</summary>${attrsHTML(f,mine)}</details></div></div>`;}
   if(t==="train"){body=`<div class="fp-train"><div class="tr-anim big" style="background-image:url(${ASSET}${gymBg()})"><canvas width="260" height="200" data-sprite="${f.id}" data-floor="1"></canvas><span class="tr-tag">${PRESETS[f.plan.preset].name}</span></div>
      <div><p class="meta">${PRESETS[f.plan.preset].desc} · 来週の疲労 ${Math.round(projFatigue(f))}</p>${presetPicker(f)}${radarSVG(f,200)}</div></div>`;}
-  if(t==="skill"&&hasTree(f.id))body=(typeof REGION!=="undefined"&&REGION.perkCard?REGION.perkCard(f):"")+skillGrid(f,mine);else if(t==="skill")body=skillGrid(f,mine)+(SIGNATURE[f.id]?`<details class="sigcard ${hasSignature(f)?"on":""}"><summary><b>${hasSignature(f)?"✦":"🔒"} 必殺技：${SIGNATURE[f.id].name}</b></summary><span class="meta">${SIGNATURE[f.id].desc}${hasSignature(f)?"":` · いま ♥ Lv.${heartLv(f).lv}/7`}</span></details>`:"")+`<details class="skhelp"><summary>スキルの仕組みは？</summary><p class="meta">レベルアップごとにスキルpt 1 · 新しい技はレベルで解放 · 技は3段階まで強化できる · 試合で使えるのは「使用」中の3つだけ · 技名をタップで詳細</p></details>`;
-  if(t==="skill")body=traitHTML(f,mine)+body+(mine?ramCardHTML(f):"");
+  const tree=t==="skill"&&hasTree(f.id);if(tree)body=skPageHTML(f,mine);else if(t==="skill")body=skillGrid(f,mine)+(SIGNATURE[f.id]?`<details class="sigcard ${hasSignature(f)?"on":""}"><summary><b>${hasSignature(f)?"✦":"🔒"} 必殺技：${SIGNATURE[f.id].name}</b></summary><span class="meta">${SIGNATURE[f.id].desc}${hasSignature(f)?"":` · いま ♥ Lv.${heartLv(f).lv}/7`}</span></details>`:"")+`<details class="skhelp"><summary>スキルの仕組みは？</summary><p class="meta">レベルアップごとにスキルpt 1 · 新しい技はレベルで解放 · 技は3段階まで強化できる · 試合で使えるのは「使用」中の3つだけ · 技名をタップで詳細</p></details>`;
+  if(t==="skill"&&!tree)body=traitHTML(f,mine)+body+(mine?ramCardHTML(f):"");
   if(t==="rel")body=relHTML(f)+(mine&&typeof pspFold==="function"?pspFold(f):"")+`<details class="pfold" name="pf"><summary>選手データ</summary><div class="pf-kv">${[["年齢",f.age!=null?`${f.age}歳`:""],["ジム",f.camp==="player"?(G&&G.casual&&G.casual.camp||"シリチャイジム"):f.lab?"バンコクのベクタージム":f.camp==="rival"&&!f.indie?"黄金虎ジム":f.camp==="rookie"?"シリチャイジムの後輩":"フリーの選手"],["階級",f.div],["スタイル",styName(f)],["KO勝ち",recKO(f)],["レーティング",ratingOf(f)],["報酬",f.camp==="player"?`×${fameMult(f).toFixed(2)} 名声による`:""],["ベルト",f.belts&&!bt?"元スタジアム王者":""]].filter(x=>x[1]!=="").map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>${tierYearNote(f)}</details>`;
   if(t==="card"&&typeof scTabHTML==="function")body=scTabHTML(f);
-  return head+`<div class="fp-body"${t==="skill"||t==="look"?' data-sk="fpb"':""}>${body}</div>`;}
+  return head+`<div class="fp-body${tree?" q-page":""}"${(t==="skill"&&!tree)||t==="look"?' data-sk="fpb"':""}>${body}</div>`;}
 const SK_AN=Object.fromEntries(ATTRS);
 const SK_LINES={kati:["スネの系統","パンチとヒジの系統","ガードと心の系統"],mali:["ヒジの系統","キックとスピードの系統","防御の系統"],rin:["カウンターの系統","試合を読む系統","間合いの系統"],ploy:["コラート・パンチの系統","首刈りキックの系統","虎の壁の系統"],fah:["虎のヒジの系統","捨て身の突進の系統","不敵な笑みの系統"]};
 const SK_SHARED=["KO型に育てる","ポイント型に育てる","タフ型に育てる"];const SK_RESET_COST=10000;
-const SK_ROWN=["基本","中級","中級 · パッシブ","上級","必殺技 · Lv.14","達人級 · Lv.22"];
 const skReady=f=>f.sp>0&&(hasTree(f.id)?(!traitBlock(f)||skillList(f.id).some(k=>!skillBlock(f,k.id).length)):true);
 const fmtA=v=>(Math.floor(v*10)/10).toFixed(1).replace(/\.0$/,"");
 // v1.31: skill screen — points up top, one line (สาย) at a time, a scrollable list of pixel cards with the upgrade button on each card
 const skState=(f,s,mine)=>{const r=(f.skills&&f.skills[s.id])||0;if(!mine)return {r,st:r?"has":"lock"};const B=skillBlock(f,s.id);
   if(r>=3)return {r,st:"max"};if(!B.length)return {r,st:"can"};const nb=B.filter(b=>b.t!=="sp");if(!nb.length)return {r,st:"nosp"};return {r,st:"lock",B:nb};};
-function skillTree(f,mine){const L=skillList(f.id),eqd=equipped(f),sc=SCHOOLS[L[0].school]||{name:""};
-  const lines=(SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["系統1","系統2","系統3"]).concat(SK_SHARED);const can=li=>mine&&L.some(s=>s.line===li&&skState(f,s,mine).st==="can");
-  let li=UI.skLine&&UI.skLine.id===f.id?UI.skLine.li:[0,1,2,3,4,5].find(can);if(li==null){const pts=[0,1,2,3,4,5].map(i=>L.filter(s=>s.line===i).reduce((a,s)=>a+((f.skills&&f.skills[s.id])||0),0));li=pts.indexOf(Math.max(...pts));} /* nothing to raise: open the line she has built most */const path=null; /* v1.91.45: build lines are open to mix */
-  const nCan=L.filter(s=>skState(f,s,mine).st==="can").length;
-  const why=st=>st.B.map(b=>b.t==="pre"?`必要：「${skillDef(f.id,b.id).name}」が先`:b.t==="lv"?`必要 Lv.${b.v}`:b.t==="stat"?`${SK_AN[b.k]} ${fmtA(b.have)}/${fmtA(b.v)}`:b.t==="path"?`「${SK_SHARED[path-3]}」を選択済み（育てられるのは1系統ずつ）`:"").filter(Boolean).join(" · ");
-  const card=s=>{const st=skState(f,s,mine),eq=eqd.includes(s.id),k=skillKind(s);
-    return `<div class="skc ${st.st} ${eq?"eq":""}"><div class="skc-ic">${s.passive?PIX.sk_rec:PIX["sk_"+k.k]}</div>
-     <div class="skc-m"><div class="skc-h"><b>${s.name}</b><span class="pips">${[1,2,3].map(i=>`<i class="${i<=st.r?"on":""}"></i>`).join("")}</span></div>
-      <small class="skc-t">${SK_ROWN[s.row]}${eq?" · <span class=\"goldt\">試合で使用中</span>":""}</small>
-      <p class="skc-d">${s.desc}</p>
-      <p class="skc-s">${st.st==="can"?`<span class="ok">強化できる → 段階 ${st.r+1}</span>`:st.st==="max"?"<span class=\"goldt\">最大まで強化済み</span>":st.st==="nosp"?"<span class=\"dim\">スキルptなし · レベルアップ待ち</span>":`<span class="no">まだ強化できない：${why(st)}</span>`}</p></div>
-     ${mine?`<div class="skc-b">${st.st==="can"?`<button class="btn sm gold" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="強化：${s.name}">+ 強化</button>`:""}${st.r&&!s.passive?`<button class="btn sm eqbtn ${eq?"on":""}" data-act="equip" data-id="${f.id}" data-v="${s.id}" ${!eq&&eqd.length>=MAX_EQUIP?"disabled":""}>${eq?"外す":"使う"}</button>`:""}</div>`:""}</div>`;};
-  /* v1.91.517 (Man): points, the three moves she takes into the ring, reset — nothing else on top */
-  return `<div class="skwrap">${mine?`<div class="sktop"><div class="sppx"><small>pt</small><b class="num">★ ${f.sp}</b></div>
-     <div class="skslots">${[0,1,2].map(i=>{const s=eqd[i]&&skillDef(f.id,eqd[i]);return s?`<button data-act="sksel" data-id="${f.id}" data-v="${s.id}">${skIcon(s,f.id)}<span>${s.name}</span></button>`:`<span class="emp">空き</span>`;}).join("")}</div></div>
-     ${skReady(f)?`<button class="btn sm gold skauto" data-act="skauto" data-id="${f.id}">自動で習得</button>`:""}`:""}
-   <div class="sknav"><div class="seg sklines"><span class="sklbl">流派の系統</span>${lines.slice(0,3).map((n,i)=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${n}" class="${skShort(n).length>10?"lng":""}">${skShort(n)}${can(i)?'<i class="tdot2"></i>':""}</button>`).join("")}</div>
-   <div class="seg sklines shared"><span class="sklbl" title="どの系統でも強化でき、自由に組み合わせられる">育成系統</span>${lines.slice(3).map((n,j)=>{const i=j+3;return `<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${li===i}" aria-label="${n}" class="${path!=null&&path!==i?"off":""}">${path===i?"✓ ":""}${skShort(n)}${can(i)?'<i class="tdot2"></i>':""}</button>`;}).join("")}</div>
-   </div>
-   ${skTreeHTML(f,li,mine,lines,path)}${mine?skResetBtn(f):""}</div>`;}
-// v1.89: the skill tab is a tree — small nodes in three columns (trunk in the middle, the two roots split left and right);
-// tapping a node opens its details in the panel pinned to the bottom, where the upgrade and equip buttons live
 const skShort=n=>String(n).replace(/ (line|build)$/i,"").replace(/^(\u0e2a\u0e32\u0e22|\u0e1b\u0e31\u0e49\u0e19)/,""); // v1.89.1: "สายแข้ง"→"แข้ง", "Shin line"→"Shin" on the buttons
-const skKindTag=s=>s.br==null?SK_ROWN[s.row]:s.nd===5?`伝説級 · Lv.${s.lv}`:s.nd===4?"パッシブ · 系統を後押し":s.nd===2?`パッシブ · Lv.${s.lv}`:`Lv.${s.lv}`;
-// v1.89.3: skills keep the original three icons (fist = attack, shield = guard, heart = recovery/always-on);
-// each skill only adds a tiny mark or two in the corners so no two skills of one fighter look exactly alike
-const SKO={atk:{r:["..........",".kkkkkkk..","kydydydyk.","kyyyyyyyk.","kyyyyyyykk","kyyyyyyyyk",".kyyyyyyk.",".kyyyyyk..","..kyyyk...","..kkkkk..."],p:{k:"#4a1020",y:"#ff6a4d",d:"#b8322a"}},
- def:{r:[".kkkkkkkk.",".kbbbbbbk.",".kbwbbbbk.",".kbwbbbbk.",".kbbbbbbk.",".kbbbbbbk.","..kbbbbk..","..kbbbbk..","...kbbk...","....kk...."],p:{k:"#16264a",b:"#4a8fe8",w:"#bfe0ff"}},
- rec:{r:["..........",".kk...kk..","kggk.kggk.","kgwgkgggk.","kgggggggk.",".kgggggk..","..kgggk...","...kgk....","....k.....",".........."],p:{k:"#123a22",g:"#3fd17a",w:"#c8ffd9"}}};
-const SKM={tl:[[0,0],[1,0],[0,1]],tr:[[11,0],[10,0],[11,1]],bl:[[0,11],[1,11],[0,10]],br:[[11,11],[10,11],[11,10]],tm:[[5,0],[6,0]],bm:[[5,11],[6,11]],lm:[[0,5],[0,6]],rm:[[11,5],[11,6]]};
-const SKM_POOL=[];for(const c of ["e","w"])for(const k of Object.keys(SKM))SKM_POOL.push(k+":"+c);
-let SK_ICONS=null;
-function skGrid(I){const N=12,grid=[...Array(N)].map(()=>Array(N).fill("."));
-  SKO[I.g].r.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!==".")grid[y+1][x+1]=c;}));
-  for(const m of I.mk){const [k,c]=m.split(":");for(const [x,y] of SKM[k])if(grid[y][x]===".")grid[y][x]=c;}
-  return grid.map(r=>r.join(""));}
-function skBuildIcons(){SK_ICONS={};const all=[];for(const fid of CANON_IDS)for(const s of SKILLS[fid]||[])all.push([fid,s]);for(const s of SHARED_SKILLS)all.push(["build",s]);
-  const used={};let n=0;
-  for(const [fid,s] of all){const g=s.passive?"rec":skillKind(s).k;const tag=s.nd===5?"tr:e":s.row===5&&s.br==null?"tm:e":s.feed!=null?"br:g":null;
-    const scope=s.shared?"build":fid;used[scope]=used[scope]||{};let pick=null;const P=SKM_POOL.length,st=(n++*5)%P;
-    const tries=[[]];for(let a=0;a<P;a++)tries.push([SKM_POOL[(st+a)%P]]);for(let a=0;a<P;a++)for(let b=a+1;b<P;b++)tries.push([SKM_POOL[(st+a)%P],SKM_POOL[(st+b)%P]]);
-    for(const t of tries){const mk=[tag].concat(t).filter(Boolean);if(new Set(mk.map(x=>x.split(":")[0])).size<mk.length)continue;const I={g,mk};const k=skGrid(I).join("");if(!used[scope][k]){used[scope][k]=1;pick=I;break;}}
-    SK_ICONS[(s.shared?"":fid+":")+s.id]=pick||{g,mk:[]};}}
-function skIconSVG(fid,s){if(!SK_ICONS)skBuildIcons();const I=SK_ICONS[(s.shared?"":fid+":")+s.id];if(!I)return PIX.sk_rec;
-  return pxIcon(skGrid(I),Object.assign({e:"#ffd65a",w:"#fff6e8",g:"#5fe39a"},SKO[I.g].p));}
-const skIcon=(s,fid)=>`<span class="ic">${skIconSVG(fid||skOwner(s),s)}</span>`;
-const skOwner=s=>{for(const id of CANON_IDS)if((SKILLS[id]||[]).includes(s))return id;return "kati";};
-function skTreeHTML(f,li,mine,lines,path){const L=skillList(f.id).filter(s=>s.line===li),eqd=equipped(f);
-  const st=s=>skState(f,s,mine);
-  let sel=UI.skSel&&UI.skSel.startsWith(f.id+":")?skillList(f.id).find(s=>s.id===UI.skSel.slice(f.id.length+1)):null;
-  // v1.89.1: the original moves stay one per row down the middle (as before); only the new roots split into two columns
-  const trunk=L.filter(s=>s.br==null).sort((a,b)=>a.row-b.row),last=trunk.length,ocol=0;
-  const pos=s=>s.br==null?[trunk.indexOf(s)+1,"1/-1",(trunk.indexOf(s)?"up":"")+" wide"]:[last+1+s.nd,s.br?2:1,s.nd>1?"up":""];
-  const tag=s=>{const t=st(s);if(t.st==="can")return "<small class=\"tg ok\">強化可</small>";if(t.st==="max")return "<small class=\"tg gold\">最大</small>";
-    if(t.st==="lock"&&t.B){const lv=t.B.find(b=>b.t==="lv");if(lv)return `<small class="tg">Lv.${lv.v}</small>`;return "";}
-    return "";};
-  const R=(SK_ROOTS[li<3?f.id:"build"]||[])[li<3?li:li-3];
-  // v1.89.3: description sits on the row again (no i / popup); equip is a pixel toggle — yellow while equipped, grey when not
-  const node=s=>{const t=st(s),[r,c,cn]=pos(s),eq=eqd.includes(s.id);
-    const cls=(t.st==="lock"||t.st==="nosp")&&t.r?"has":t.st; /* v1.91.92: a learned skill keeps its colours when you are out of points */
-    /* v1.91.517 (Man): icon, name, steps, "+" and "in use" only — tap it to read what it does */
-    return `<div class="skn2 mini ${cls}${s.passive?" pas":""}${s.nd===5?" leg":""}${eq?" eq":""}${cn?" "+cn:""}" style="grid-row:${r};grid-column:${c}"><button class="skopen" data-act="sksel" data-id="${f.id}" data-v="${s.id}">
-      ${skIcon(s,f.id)}<b class="nm">${s.name}<span class="pips" aria-label="段階 ${t.r}/3">${[1,2,3].map(i=>`<i class="${i<=t.r?"on":""}"></i>`).join("")}</span></b><em class="skread">読む</em>${eq?"<em class=\"skuse\">使用中</em>":""}</button>${mine&&t.st==="can"?`<button class="skplus" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="強化：${s.name} / 段階 ${t.r+1}">+</button>`:""}${t.st==="lock"?tag(s):""}</div>`;};
-  const split=R&&L.some(s=>s.br!=null)?`<div class="sksplit" style="grid-row:${last+1}" aria-hidden="false"><svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V8H73V20M150 8H227V20"/></svg>
-    <span class="rt a"><b>${R[0].n}</b><small>${R[0].m}</small></span><span class="rt b"><b>${R[1].n}</b><small>${R[1].m}</small></span></div>`:"";
-  const why=t=>t.B.map(b=>b.t==="pre"?`必要：「${skillDef(f.id,b.id).name}」が先`:b.t==="lv"?`必要 Lv.${b.v}`:b.t==="stat"?`${SK_AN[b.k]} ${fmtA(b.have)}/${fmtA(b.v)}`:b.t==="path"?`「${SK_SHARED[path-3]}」を選択済み（育てられるのは1系統ずつ）`:"").filter(Boolean).join(" · ");
-  let det="";if(sel){const t=st(sel),eq=eqd.includes(sel.id);
-    const ftxt=sel.feed!=null?`<p class="skfeed">↗ 後押し：${sel.feed==="school"?"すべての流派系統":`"${lines[sel.feed]}"`} · 常に発動、試合の枠は使わない</p>`:"";
-    // v1.89.1: details open as a popup in the middle of the screen; upgrading stays on the + of each row
-    det=`<div class="skpop-ov" data-act="skpopbg"><div class="px skpop" role="dialog" aria-modal="true" aria-label="${sel.name}"><div class="skdet-h">${skIcon(sel,f.id)}<div><b>${sel.name}</b><small>${skKindTag(sel)} · ${sel.passive?"パッシブ。枠を使わず自動で発動":eq?"<span class=\"goldt\">試合で使用中</span>":"アクティブ。試合用にセットできる"}</small></div><button class="skx" data-act="skselx" aria-label="詳細を閉じる">✕</button></div>
-      <div class="skpop-r"><span class="pips">${[1,2,3].map(i=>`<i class="${i<=t.r?"on":""}"></i>`).join("")}</span><small>段階 ${t.r}/3</small></div>
-      <p class="skc-d">${sel.desc}</p>${sel.passive?"":skCostLine(sel,t.r)}${ftxt}
-      <p class="skc-s">${t.st==="can"?"":t.st==="max"?"<span class=\"goldt\">最大まで強化済み</span>":t.st==="nosp"?"<span class=\"dim\">スキルptなし · レベルアップ待ち</span>":t.st==="has"?"":t.B?`<span class="no">まだ強化できない：${why(t)}</span>`:""}</p>
-      ${mine?`<div class="skdet-b">${t.r&&!sel.passive?`<button class="btn eqbtn ${eq?"on":""}" data-act="equip" data-id="${f.id}" data-v="${sel.id}">${eq?"外す":"試合で使う"}</button>`:""}${t.st==="can"?`<button class="btn gold" data-act="learn" data-id="${f.id}" data-v="${sel.id}">+ 強化：段階 ${t.r+1}</button>`:""}</div>`:""}</div></div>`;}
-  const sig=SIGNATURE[f.id]?`<details class="pfold"><summary>✦ ${SIGNATURE[f.id].name} <small>${hasSignature(f)?"必殺技":`親しさ60で解放 · 現在 ${Math.round(f.bond||0)}`}</small></summary><p>${SIGNATURE[f.id].desc}</p></details>`:"";
-  return `<div class="sktree">${L.map(node).join("")}${split}</div>${sig}${det}`;}
-/* v1.87: innate traits — two per girl, pick one */
-function traitHTML(f,mine){const L=TRAITS[f.id];if(!L||!traitOf(f))return "";const cur=traitOf(f),T=L.find(t=>t.id===cur),lv=traitLv(f),b=traitBlock(f);
-  const extra=t=>t.id==="grit"&&f.grit?` <b class="goldt">蓄積 +${Math.round(f.grit*100)}%</b>`:"";
-  /* v1.91.517 (Man): two buttons, a level bar and "?" — the reading is in the popup */
-  const q=UI.trQ===f.id?`<div class="skpop-ov" data-act="trqbg"><div class="px skpop" role="dialog" aria-modal="true" aria-label="秘めた力"><div class="skdet-h trqh"><div><b>秘めた力</b></div><button class="skx" data-act="trq" data-id="${f.id}" aria-label="詳細を閉じる">✕</button></div>${L.map(t=>`<p class="skc-d"><b class="${t.id===cur?"goldt":""}">${t.name}${t.id===cur?" · 使用中":""}</b><br>${t.desc}${t.id===cur?extra(t):""}</p>`).join("")}${f.camp==="player"?`<p class="meta">${trStrength(lv,Math.round(traitK(f)*100))}${lv<TR_MAX?` · 強化に ${TR_COST}pt`:""}</p>`:""}</div></div>`:"";
-  return `<div class="trbox tr3"><div class="trt"><b>秘めた力</b>${f.camp==="player"?`<span class="trbar" role="img" aria-label="Lv.${lv}/${TR_MAX}">${Array.from({length:TR_MAX},(_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span><span class="num">Lv.${lv}</span>`:""}<button class="gq" data-act="trq" data-id="${f.id}" aria-label="秘めた力とは">?</button>${mine&&f.camp==="player"&&!b?`<button class="skplus" data-act="trup" data-id="${f.id}" aria-label="潜在パワーを上げる・スキルポイント5消費">+</button>`:""}</div>
-   ${mine?`<div class="seg trseg" role="group" aria-label="潜在能力を選ぶ">${L.map(t=>`<button data-act="trait" data-id="${f.id}" data-v="${t.id}" aria-pressed="${cur===t.id}">${TRAIT_PX[t.id]||""}<span>${t.name}</span></button>`).join("")}</div>`:`<span class="trone">${TRAIT_PX[T.id]||""}${T.name}</span>`}</div>${q}`;}
 /* v1.91.45: hidden power Lv.1–10 · 5 skill points a level · the numbers above are Lv.3 (100%) */
 /* v1.91.80 (Man): keep the percentage players know, just say plainly what it is: 100% = the numbers written above; it powers this hidden power only, not the moves */
 function trStrength(lv,k){return `${lv>=TR_MAX?"最大 · ":""}この潜在能力は上の数値の ${k}% で発動`;}
@@ -11222,7 +11145,7 @@ function skResetBtn(f){const n=skPointsSpent(f);if(!n)return "";const c=skResetC
   return `<button class="btn sm skrbtn" data-act="skresetask" data-id="${f.id}" ${c&&G.cash<c?"disabled":""} aria-label="スキルをリセット、返却 ${n}pt" title="スキルをリセット · 返却 ${n}pt · ${c?fmt(c):"初回は無料"}">↺ リセット</button>`;}
 function skResetRow(f){const n=skPointsSpent(f);if(!n)return "";const c=skResetCost(f);
   return `<div class="skreset"><span><b>スキルを全部リセット</b><small>${n}pt を返却して、新しく系統を選び直せる · ${c?`費用 ${fmt(c)}`:"初回は無料"}</small></span><button class="btn sm" data-act="skresetask" data-id="${f.id}" ${c&&G.cash<c?"disabled":""}>リセット</button></div>`;}
-function skillGrid(f,mine){if(hasTree(f.id))return skillTree(f,mine);const L=SKILLS[f.id]||[];const sc=SCHOOLS[L[0]&&L[0].school]||{name:"",motto:""};
+function skillGrid(f,mine){const L=SKILLS[f.id]||[];const sc=SCHOOLS[L[0]&&L[0].school]||{name:"",motto:""};
   // v1.23: compact — unlocked moves as short rows (tap the name for details), locked ones folded away
   const op=L.filter(s=>(s.lv||1)<=f.lvl),lk=L.filter(s=>(s.lv||1)>f.lvl),eqd=equipped(f);
   const row=s=>{const r=f.skills[s.id]||0,eq=eqd.includes(s.id),k=skillKind(s),o=UI.skOpen===f.id+s.id;
@@ -12906,10 +12829,10 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
     if(e.ev!=="skill"){const sp=spPick({...e},sd,F,U.rng);if(sp&&sp.mv&&sp.mv.lite){FS.special(sp,F.round||1,now);AU.cheer(.6);U.spWait=900;}else if(sp){FS.special(sp,F.round||1,now);const n=F[sp.side].f.name,R=[`出たー、必殺技だ!! ${sp.name}!!`,`${n}が放つ${sp.name}!! 会場総立ち!`,`これぞ${sp.name}!! 本物ですよ皆さん!!`];
       U.caption={text:R[Math.floor(U.rng()*R.length)],side:sp.side,heat:fightHeat(F)};AU.cheer(1);U.spWait=1900;}}
     if(e.ev==="hit"||e.ev==="counter"){AU.sfx(e.w||"punch");if(e.crit)AU.cheer(.8);}
-    if(e.ev==="miss"){AU.sfx("miss");wait=1150;}
-    if(e.ev==="kd"){AU.sfx("kd");wait=2300;F.musicKd=performance.now();}
+    if(e.ev==="miss"){AU.sfx(e.mk==="guard"?"rfguard":e.mk==="check"?"rfcheck":"rfdodge");wait=1150;}
+    const rcc=typeof rcOn==="function"&&rcOn(U,e);if(e.ev==="kd"){if(!rcc)AU.sfx("kd");wait=2300;F.musicKd=performance.now();}
     if(e.ev)fightMusic(F);
-    if(e.ev==="ko"){AU.sfx("kd");AU.cheer(1);wait=3100;FS.slowmo&&FS.slowmo(now,1100);if(navigator.vibrate&&SETTINGS.sfx!==false)try{navigator.vibrate([40,60,120])}catch(_){}}
+    if(e.ev==="ko"&&rcc)wait=3100;else if(e.ev==="ko"){AU.sfx("kd");AU.cheer(1);wait=3100;FS.slowmo&&FS.slowmo(now,1100);if(navigator.vibrate&&SETTINGS.sfx!==false)try{navigator.vibrate([40,60,120])}catch(_){}}
     if(e.ev==="cut"){wait=1700;if(typeof spCut==="function"&&spCut(U))wait=2300;} /* v1.91.561: the ringside sponsor pays by the stitch (spon.js) */
     if(e.ev==="wake"){AU.sfx("kd");AU.cheer(.9);wait=2200;}
     if(e.ev==="skill"&&e.skrow>=4&&SPECIALS[e.rid]){/* v1.88: a Lv.14/Lv.22 move pressed (or used by the AI) plays the heroine's special sheet */
@@ -12918,6 +12841,7 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
     else if(e.ev==="skill"){U.cutin={id:e.rid,name:e.an,side:sd,t:now,skill:e.skn,kind:e.skk,w:e.w};AU.sfx(e.skk==="rec"?"level":"kd");AU.cheer(.7);wait=2000;setTimeout(()=>{if(UI.fight&&UI.fight.cutin&&UI.fight.cutin.t===now){UI.fight.cutin=null;render();}},1900);}
     if(e.ev==="rage"){if(sd==="A"){G.flags=G.flags||{};G.flags.rageShown=true;}U.cutin={id:e.rid,name:e.an,side:sd,t:now};AU.sfx("kd");AU.cheer(1);wait=2200;setTimeout(()=>{if(UI.fight&&UI.fight.cutin&&UI.fight.cutin.t===now){UI.fight.cutin=null;render();}},2000);}}
   if(U.spWait){wait=Math.max(wait,U.spWait);U.spWait=0;}
+  if((e.ev==="kd"||e.ev==="ko")&&typeof rcStart==="function"){const ms=rcStart(U,e,sideOf(e,F),now);if(ms)wait=ms*spdK();} /* v1.91.561: slow motion, then the referee counts (refcount.js) */
   render();U.timer=setTimeout(tick,(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?400:wait)/spdK());}
 function fskip(){const U=UI.fight;clearTimeout(U.timer);if(U.tape){U.shown.push(...U.pending.filter(x=>!x.bell));U.pending=[];tapeRoundEnd();return;}while(!roundDone(U.F))U.pending.push(...fightEx(U.F));const rest=U.pending.filter(x=>!x.bell&&!x.tired);U.shown.push(...rest);U.pending=[];
   const ko=rest.find(x=>x.ev==="ko");if(ko)FS.play({...ko,side:sideOf(ko,U.F)},performance.now());roundFinish(U.F);roundEnd();}
@@ -12957,7 +12881,7 @@ function brawlEnd(){const U=UI.fight;if(!U||U.stage==="done")return;clearTimeout
 function brawlDoneHTML(){const U=UI.fight,B=U.brawl;
   return `<div class="res px brawlres"><h3>${B.sc>=5?"止められた":"止められなかった"}</h3><p class="meta">${B.sc>=5?"あなたの言葉で2人とも落ち着いた":"2人ともまったく聞いてくれない"} · この試合は結果に数えない。誰もケガしていない</p>
    <button class="btn primary big" data-act="fbrawldone">進む ▸</button></div>`;}
-function fightEnd(){const U=UI.fight;if(U.brawl){brawlEnd();return;}U.stage="done";{const w=U.F.result.win;U.bubble=postBubble(U.F.B.f,w==="A"?"lose":w==="B"?"win":"draw",(U.F.seed>>>3)+G.week+[...U.F.B.f.id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,0)+(G.cal||[]).length*7,U.F.A.f);}AU.startMusic("hub");setTimeout(()=>AU.sfx(U.F.result.win==="A"?"win":U.F.result.win==="B"?"lose":"bell1"),200);
+function fightEnd(){const U=UI.fight;if(U.brawl){brawlEnd();return;}U.stage="done";{const w=U.F.result.win;U.bubble=postBubble(U.F.B.f,w==="A"?"lose":w==="B"?"win":"draw",(U.F.seed>>>3)+G.week+[...U.F.B.f.id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,0)+(G.cal||[]).length*7,U.F.A.f);}AU.startMusic("hub");if(!(FS.kw&&FS.kw.mine&&FS.kw.on))setTimeout(()=>AU.sfx(U.F.result.win==="A"?"win":U.F.result.win==="B"?"lose":"bell1"),200);
   const me=G.F[U.b.a];if(me.injury&&!U.b.ev)me.trust=clamp(me.trust-12,0,100);
   U.res=applyResult(G,U.F,U.b);if(U.b.dm)U.b.result=dmWinFrom(U.F);if(!U.b.ev)me.prepBonus=false;if(U.b.tier==="final"||U.b.tier==="semi")finishBracket(G,U.b,U.F);
   const r=U.F.result;if(FS.A){if(r.win==="A"){FS.A.win=true;FS.A.anim="win";}else if(r.win==="B"){FS.B.win=true;FS.B.anim="win";}}
@@ -13083,25 +13007,26 @@ const ACT={
     UI.stampIds=ids;AU.sfx("plan");ids.forEach((_,i)=>setTimeout(()=>AU.sfx("ui"),i*140));render();setTimeout(()=>{UI.stampIds=null;},1600);toast(`メニューを確定した ${ids.length}人`);},
   rsort:d=>{UI.rsortT=Date.now();const S=UI.rsort||{k:"ovr",d:-1};UI.rsort=S.k===d.v?{k:d.v,d:-S.d}:{k:d.v,d:d.v==="name"||d.v==="next"||d.v==="prog"||d.v==="fat"?1:-1};render();},
   fighter:d=>{{const f=G.F[d.id];if(f&&G.newLook&&G.newLook[d.id]&&(d.v==="look"||!(f.camp==="player"&&f.canon&&KIT_MASK[d.id]))){delete G.newLook[d.id];save();}}UI.ptab=d.v||"over";UI.scd=null;UI.look=pLookOf(G.F[d.id]);UI.lookId=d.id;UI.modal={type:"fighter",id:d.id};render();},
-  ptab:d=>{UI.ptab=d.v;UI.skSel=null;UI.trQ=null;const id=UI.modal&&UI.modal.id;if(d.v==="look"&&id&&G.newLook&&G.newLook[id]){delete G.newLook[id];save();}render();},
+  ptab:d=>{UI.ptab=d.v;UI.skSel=null;const id=UI.modal&&UI.modal.id;if(d.v==="look"&&id&&G.newLook&&G.newLook[id]){delete G.newLook[id];save();}render();},
   plook:d=>{UI.look=d.v;const id=UI.modal&&UI.modal.id;UI.lookId=id;const f=id&&G.F[id];if(f&&(f.canon||f.camp==="player"&&CHAMP_IDS.includes(f.id)||id==="prod_B"||id==="pailin")){G.pLook=G.pLook||{};G.pLook[id]=d.v;save();} /* v1.91.388 (player report): Baiyok/Pailin picture did not stick */ /* v1.91.318 (Man): Ploy/Fah before they join keep the outfit picked in their profile too (the Christmas one did not stick on Ploy's character card) */render();},
   albtog:()=>{UI.albAll=!UI.albAll;render();},
   /* v1.91.514 (Man): one tap spends every skill point the way Kru would — carried-in skills first, then the highest row that can be learned now */
-  skauto:d=>{const f=G.F[d.id];if(!f)return;const n=autoSkills(G,f);if(n){AU.sfx("skillup");save();popToast(`技を習得：${n} 回アップグレード`,"ok");}else popToast("まだ覚えられる技がありません。先に能力を鍛えましょう");render();},
-  learn:d=>{const sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(learnSkill(G,d.id,d.v)){AU.sfx("skillup");save();render();if(typeof skillJuice==="function")skillJuice(d.id,[d.v]);const n=document.querySelector(".sklist");if(n)n.scrollTop=y;}},
+  skauto:d=>{const f=G.F[d.id];if(!f)return;const T=hasTree(d.id),P=T?skSnap(d.id):null,li=T?skAimOf(f):-1,n=T?flUp(G,f,li):autoSkills(G,f);UI.skSh=null;if(!n){popToast(li>=0?"このスタイルはまだ上げられません。能力を鍛えるか、別のスタイルを選んでください":"まだ覚えられる技がありません。先に能力を鍛えましょう");render();return;}
+    UI.skSel=null;save();render();if(P)skShow(d.id,P);else{AU.sfx("skillup");popToast(`技を習得：${n} 回アップグレード`,"ok");}},
+  learn:d=>{const P=hasTree(d.id)?skSnap(d.id):null,sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(!learnSkill(G,d.id,d.v))return;save();if(P){UI.skSel=d.id+":"+d.v;render();skShow(d.id,P);return;}
+    AU.sfx("skillup");render();skillJuice(d.id,[d.v]);const n=document.querySelector(".sklist");if(n)n.scrollTop=y;},
   rinread:()=>{const n=G.rinNote;if(!n)return;G.rinNote=null;save();playScene(n.steps,()=>{save();render();},{bg:"gym",look:"casual"});},
   skline:d=>{UI.skLine={id:d.id,li:+d.v};UI.skSel=null;AU.sfx("ui");render();},
   skresetask:d=>{const f=G.F[d.id];if(!f)return;UI.modal={type:"skresetask",id:d.id,back:UI.modal};render();},
   skresetgo:()=>{const m=UI.modal;if(!m)return;const f=G.F[m.id];const c=skResetCost(f);if(c&&G.cash<c)return;const n=resetAllSkills(G,m.id);if(!n){UI.modal=m.back||null;render();return;}G.cash-=c;save();UI.modal=m.back||null;toast(`スキルptを返却 ${n}pt：${f.name} 新しい系統を選び直せる`);render();},
   skresetno:()=>{const m=UI.modal;UI.modal=m&&m.back||null;render();},
   skreset:d=>{const f=G.F[d.id];if(!f||G.cash<SK_RESET_COST)return;const n=resetSharedPath(G,d.id);if(!n)return;G.cash-=SK_RESET_COST;save();toast(`スキルptを返却 ${n}pt。新しい育成方針を選べる`);render();},
-  sksel:d=>{const k=d.id+":"+d.v;UI.skSel=UI.skSel===k?null:k;AU.sfx("ui");render();},
-  skselx:()=>{UI.skSel=null;render();},trq:d=>{UI.trQ=UI.trQ===d.id?null:d.id;render();},trqbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.trQ=null;render();}},
-  skpopbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.skSel=null;render();}},
+  sksel:d=>{skAim(d.id,d.v);AU.sfx("ui");render();},
+  
   newsok:()=>{const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||PATCH;G.newsSeen=P.id;UI.modal=null;save();const N=nextPatch();if(N)UI.modal={type:"whatsnew",id:N.id};render();},
   postersave:d=>{posterSave(d.v);},
   closeModal:()=>{const m=UI.modal;if(m&&m.type==="stylehelp"&&m.back){UI.modal=m.back;render();return;} /* the style help sheet goes back to where it was opened */if(m&&/^xmas(gang|tum)$/.test(m.type)&&typeof xopenHub==="function"&&xmasOf(G)&&(G.mail||[]).some(x=>x.ev==="xmas")){xopenHub();return;} /* v1.91.379 (Man): ✕ on the Santa siege / fake-reindeer page goes back to the Christmas event page, not the camp */if(m&&m.type==="letter"&&m.box){ACT.mail();return;} /* v1.91.517 (Man): ✕ on any letter opened from the mailbox goes back to the mailbox */if(m&&m.type==="letter"&&G){const x=(G.mail||[]).find(y=>y.id===m.id);if(x&&x.kind==="event"){ACT.mail();return;}} /* v1.91.304 (Man): ✕ on an event page goes back to the mailbox */if(m&&m.type==="winpop"){ACT.winpopgo();return;}if(m&&m.type==="cardnew"){ACT.cardlater();return;} /* v1.91.357: ✕ on "new card" = keep it for later (it used to pop up again every week) */ /* v1.91.282: closing the trophy pop-up any other way still carries on the week (it used to strand the week, and ending it again replayed the bout) */if(m&&m.type==="whatsnew"){if(G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();return;} /* v1.91.192 (Man): closing the update note just closes it — no queue of older notes after */if(m&&m.type==="avedit")UI.creator=null;if(m&&m.type==="loywish"){ACT.lwclose();return;}if(m&&m.type==="waikhru"){if(m.ph==="pick")runWaiKhru(G,"s");ACT.waidone();return;}if(m&&m.type==="lotto"&&typeof ACT.lottoskip==="function"){ACT.lottoskip();return;} /* closing the ticket sheet skips the draw */if(m&&m.back==="album"&&G){ACT.album();return;}if(m&&m.type==="contest"){ACT.contestdone();return;}if(m&&m.type==="whatsnew"&&G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();if(m&&m.after)m.after();},
-  trup:d=>{const f=G.F[d.id];if(!f)return;const sl=document.querySelector(".sklist"),y=sl?sl.scrollTop:0;if(!traitUp(G,d.id))return;AU.sfx("skillup");save();render();if(typeof skillJuice==="function")skillJuice(d.id,null);const n=document.querySelector(".sklist");if(n)n.scrollTop=y;},
+  trup:d=>{const f=G.F[d.id];if(!f)return;const P=skSnap(d.id);if(!traitUp(G,d.id))return;save();render();skShow(d.id,P);},
   trait:d=>{const f=G.F[d.id],L=TRAITS[d.id];if(!f||!L||f.camp!=="player")return;const t=L.find(x=>x.id===d.v);if(!t||traitOf(f)===t.id)return;f.trait=t.id;save();render();toast(`${f.name}が潜在能力を使用「${t.name}"`);},
   gopen:d=>{GB.box=d.v==="loy"?"loy":d.v==="xmas"?"xmas":"n";if(GB.box==="xmas"&&!xmasOn()){toast(xmasSoon()?"クリスマスガチャは12月4日の正午に開く":"クリスマスガチャは終了。また来年");return;}if(GB.box==="loy"&&!loyFest()){toast(loySoon()?`ロイクラトンガチャの開始日：${dayTxt(LOY_FEST.from)}`:"ロイクラトンガチャは終了。また次のお祭りで");return;}const fromAlb=UI.modal&&UI.modal.type==="album";if(fromAlb)albKeep();GB.st=null;GB.ps=[];UI.gq=false;UI.modal={type:"gbox",back:fromAlb?"album":null};render();gbPreload();},
   gpull:()=>{if(GB.st)return;const cost=gbCost();if((G.dust||0)<cost){AU.sfx("ui");toast(`星のかけらが足りない。必要 ${cost}✦ · 試合の勝利、新しいカード、ダブりの分解で手に入る`);return;}
@@ -27351,12 +27276,8 @@ CHAT.fah.push({id:"f_thfun",x:[
 
 /* v1.91.531 (Man): small feedback for the management side — money going out, a fight signed, a skill raised.
    Everything here is under 1.5 s, never takes a tap (pointer-events:none) and drops to a plain toast or nothing under "reduce motion". */
-/* money out: the number rolls down and a small "-฿" drops off it (money in keeps its flying coins) */
-function cashSpent(el,prev){const loss=prev-G.cash;if(loss<50)return;const r=el.getBoundingClientRect();if(!r.width)return;toastLow();
-  const tok=UI.cashTok=(UI.cashTok||0)+1,rm=JUICE_RM();setTimeout(()=>{if(Date.now()-(AU.lastFx||0)>1200)AU.sfx("paid");},40);if(rm)return;
-  const p=document.createElement("i");p.className="cashout";p.textContent="-"+fmt(loss);p.style.left=Math.round(r.left)+"px";p.style.top=Math.round(r.bottom+2)+"px";document.body.appendChild(p);setTimeout(()=>p.remove(),1000);
-  const put=(e,v)=>{if(e.firstChild&&e.firstChild.nodeType===3)e.firstChild.nodeValue=fmt(v);else e.textContent=fmt(v);};
-  put(el,prev);const t0=performance.now(),to=G.cash;const step=t=>{const e=document.querySelector(".cashbtn b.num");if(!e||UI.cashTok!==tok)return;const k=Math.max(0,Math.min(1,(t-t0)/550));put(e,Math.round(prev-(prev-to)*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+/* money out lives in payfx.js */
+function cashSpent(el,prev){}
 /* the message steps below the header while the cash readout is telling something, so it never covers the number */
 function toastLow(){if(!UI.toast)return;UI.toast.low=1;const e=document.querySelector(".toast");if(e)e.classList.add("low");}
 /* not enough money: the cash readout shakes red */
@@ -27588,7 +27509,7 @@ function flBanHTML(){const L=flPts();if(!L.length||flS(G).skOff===gameWeek(G))re
   return `<div class="flban"><button class="flbanb" data-act="flteam"><b>${L.length>1?`${L.slice(0,3).map(f=>esc(f.name)).join(" ")+(L.length>3?" +"+(L.length-3):"")}：スキルptあり`:`${esc(L[0].name)}スキルptが${L[0].sp}pt`}</b><span>タップで全員まとめて強化 ▸</span></button><button class="xbtn" data-act="flbanx" aria-label="閉じる">✕</button></div>`;}
 /* spend what is in hand along one line (then on moves that belong to no line); what she carries into the ring stays as the player set it */
 function flUp(g,f,li){if(li<0||!hasTree(f.id))return autoSkills(g,f);return flSpend(g,f,li,true,true);}
-XMODAL.flskill=m=>{const f=G.F[m.id];if(!f)return {body:"",foot:true};const L=f.camp==="player"?styleLines(f):null,cur=L?heroLine(f):-1,sel=m.li==null?cur:m.li,c=JSON.parse(JSON.stringify(f));flUp({...G,F:{...G.F,[f.id]:c}},c,sel);
+XMODAL.flskill=m=>{const f=G.F[m.id];if(!f)return {body:"",foot:true};const L=f.camp==="player"?styleLines(f):null,cur=L?heroLine(f):-1,sel=m.li==null?(cur>=0&&f.skAim!=null?f.skAim:cur):m.li,c=JSON.parse(JSON.stringify(f));flUp({...G,F:{...G.F,[f.id]:c}},c,sel);
   const got=skillList(f.id).map(k=>[k.name,(f.skills||{})[k.id]||0,(c.skills||{})[k.id]||0]).filter(x=>x[2]>x[1]);
   return {foot:false,body:`<h2>スキル強化：${esc(f.name)}</h2><p class="flsp">残り<b class="goldt">${f.sp}</b>ポイント${L?" · どのスタイルに育てる？":""}</p>
    ${L?`<div class="flaim" role="group" aria-label="スタイル">${L.map(x=>{const s=x.i===cur?null:flStySim(f,x.i);return `<button class="flso${x.i===sel?" on":""}${s&&s.mode==="no"?" no":""}" data-act="flaim" data-id="${f.id}" data-v="${x.i}" aria-pressed="${x.i===sel}">${flBd(x.st)}<span>${esc(x.name)}</span><em>${!s?"いま":s.mode==="add"?"変更できる":s.mode==="reset"?(s.cost?fmt(s.cost):"無料"):"まだ持っていない"}</em></button>`;}).join("")}</div>`:""}
@@ -27669,7 +27590,7 @@ Object.assign(ACT,{
  flsty:d=>{UI.modal={type:"flsty",id:d.id,li:+d.v,back:UI.modal};AU.sfx("ui");render();},
  flstyback:()=>{UI.modal=UI.modal&&UI.modal.back||null;render();},
  flstytrain:d=>{UI.modal=null;UI.tview="cards";ACT.tab({v:"train"});if(!handLocked(G.F[d.id])){UI.modal={type:"tpick",id:d.id};render();}},
- flstygo:d=>{const f=G.F[d.id],li=+d.v;if(!f)return;const s=flStySim(f,li);if(s.mode==="no"||(s.mode==="reset"&&s.cost>G.cash))return;const m=UI.modal;
+ flstygo:d=>{const f=G.F[d.id],li=+d.v;if(!f)return;const s=flStySim(f,li);if(s.mode==="no"||(s.mode==="reset"&&s.cost>G.cash))return;const m=UI.modal;f.skAim=li;
    if(s.mode==="add")flSpend(G,f,li,false);else{flReset(G,f,li);G.cash-=s.cost;}AU.sfx("skillup");save();UI.modal=m&&m.back||null;if(UI.modal&&UI.modal.type==="flskill"){if(UI.tuAim)delete UI.tuAim[f.id];UI.modal=flPts().length?{type:"flteam"}:null;}popToast(`${f.name} · ${FSTYLE[fightStyle(f)]}`,"ok");
    try{window.MTM_STATS&&MTM_STATS.track("style_change",{id:f.id,mode:s.mode,to:fightStyle(f)});}catch(e){}render();},
  flskill:d=>{UI.modal={type:"flskill",id:d.id};AU.sfx("ui");render();},
@@ -27717,14 +27638,18 @@ function ofSale(G){const S=flS(G),now=Date.now(),lv=ofLv(G);if(!S.shopAt)S.shopA
   const el=Math.min(OF_CAP,now-S.shopAt),K=ofKinds(G),st={...merchOf(G).st},cut={};let n=Math.min(ofStock(G),Math.floor(OF_RATE[lv]*el/OF_CAP+1e-6)),got=0,rev=0;
   while(got<n){let any=0;for(const it of K){if(got>=n)break;if(st[it.k]>0){st[it.k]--;cut[it.k]=(cut[it.k]||0)+1;got++;rev+=it.price;any=1;}}if(!any)break;}
   return {n:got,rev,cut,dust:got>=3?Math.min(4,1+Math.floor(got/8)):0,full:el>=OF_CAP,h:el/3600e3,lv};}
-const OF_PX=pxIcon(["...rrwwrrwwrr...","..rrrwwrrwwrrr..",".rrrrwwrrwwrrrr.",".rrr.www.rr.www.","..k..........k..","..k.yy..bb...k..","..kyYYybBBb..k..","kkkkkkkkkkkkkkkk","knnnnnnnnnnnnnnk","kNnNnNnNnNnNnNnk","knnnnnnnnnnnnnnk","kkkkkkkkkkkkkkkk"],{r:"#d8343a",w:"#f7efe0",k:"#2a1a10",y:"#ffe07a",Y:"#d99a2b",b:"#7ab8ff",B:"#3a6fc0",n:"#a86a35",N:"#7d4a22"}).replace('class="pxi"','class="pxi ofpx"');
+/* (Man: "let the shop wriggle a little, cute") a tiny living stall: a ginger cat minds the counter, blinks and beckons, the hem flutters, the shirts hop, a coin jumps out now and then. One svg, css steps only */
+const OF_C={r:"#d8343a",R:"#a8222c",w:"#f7efe0",W:"#d8cbb2",k:"#2a1a10",y:"#ffe07a",Y:"#d99a2b",b:"#7ab8ff",B:"#3a6fc0",n:"#a86a35",N:"#7d4a22",d:"#4b2a1e",o:"#f7a850",O:"#cf7426",c:"#fff3e0",p:"#ff8fa0",e:"#2a1a10",g:"#ffd65a",G:"#c98a1a",h:"#fff6c8",v:"#ff5a7a"};
+const ofG=(rows,x,y,c)=>`<g class="${c}">${rows.map((r,j)=>r.replace(/([^.])\1*/g,(m,q,i)=>`<path fill="${OF_C[q]}" d="M${x+i} ${y+j}h${m.length}v1h-${m.length}z"/>`).match(/<path[^>]*>/g)||[]).map(q=>q.join("")).join("")}</g>`;
+const ofStall=c=>`<svg class="ofst ${c||""}" viewBox="0 0 22 17" shape-rendering="crispEdges" aria-hidden="true">${ofG(["dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd"],4,5,"o0")}${ofG([["kk"],["kk"],["kk"],["kk"],["kk"],["kk"]].map(q=>q[0]+"............"+q[0]),3,5,"o0")}<g class="ofcat">${ofG(["o.....o","oo...oo","ooOoOoo","ooooooo","ooooooo","coopooc",".ccccc."],7,5,"o1")}${ofG(["e...e","e...e"],8,8,"ofeye")}${ofG(["O...O"],8,9,"ofwink")}${ofG(["oc","oo","oo","oo"],14,7,"ofpaw")}</g>${ofG(["yy.yy","yyyyy",".YYY."],2,9,"ofi1")}${ofG(["bb.bb","bbbbb",".BBB."],15,9,"ofi2")}${ofG(["kkkkkkkkkkkkkkkkkkkk","knnnnnnnnnnnnnnnnnnk","kNnnNnnNnnNnnNnnNnNk","knnnnnnnnnnnnnnnnnnk","kkkkkkkkkkkkkkkkkkkk"],1,12,"o0")}${ofG(["..rrrwwwrrrwwwrrr..",".rrrrwwwrrrwwwrrrr.","rrrrwwwwrrrwwwwrrrr","RRRRWWWWRRRWWWWRRRR"],1.5,0,"o0")}${ofG(["rrrr.www.rrr.www.rrr"],1,4,"ofhem")}${ofG([".gg.","ghgG","ghgG",".GG."],9,8,"ofpop")}</svg>`;
 const OF_COIN=`<svg class="ofcoin" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#7a4d08" d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z"/><path fill="#ffd65a" d="M2 1h4v1h1v4H6v1H2V6H1V2h1z"/><path fill="#fff3b8" d="M2 2h1v3H2zM3 1h2v1H3z"/><path fill="#c98a1a" d="M4 3h1v2H4z"/></svg>`;
 function ofHTML(){if(!flOk()||typeof merchOf!=="function"||!G.F)return "";let s;try{s=ofSale(G);}catch(e){return "";}
   const need=Math.max(2,Math.ceil(OF_RATE[s.lv]*.25)),show=s.n>=need,left=ofStock(G)-(show?s.n:0),coming=(merchOf(G).inc||[]).length,low=left<Math.max(3,OF_RATE[s.lv]*.6)&&!coming;if(!show&&!low)return "";
-  return `<div class="ofbox">${show?`<button class="ofb${s.full?" full":""}" data-act="ofclaim" aria-label="ジム前の店の売上を受け取る ${fmt(s.rev)}">${OF_PX}<span><small>ジム前の店 売上 ${s.n}個</small><b>${OF_COIN}${fmt(s.rev)}${s.dust?`<i>✦ ${s.dust}</i>`:""}</b></span><em>タップで受取</em></button>`:""}${low?`<button class="oflow" data-act="merchopen"><span>${left?`店の在庫 残り ${left} 個`:"店の在庫なし"}</span><b>追加注文 ▸</b></button>`:""}</div>`;}
+  return `<div class="ofbox">${show?`<button class="ofb${s.full?" full":""}" data-act="ofclaim" aria-label="ジム前の店の売上を受け取る ${fmt(s.rev)}">${ofStall()}<span><small>ジム前の店 売上 ${s.n}個</small><b>${OF_COIN}${fmt(s.rev)}${s.dust?`<i>✦ ${s.dust}</i>`:""}</b></span><em>タップで受取</em></button>`:""}${low?`<button class="oflow" data-act="merchopen"><span>${left?`店の在庫 残り ${left} 個`:"店の在庫なし"}</span><b>追加注文 ▸</b></button>`:""}</div>`;}
 ACT.ofclaim=()=>{const e=document.querySelector(".ofb"),s=ofSale(G);if(!s.n)return;const r=e?e.getBoundingClientRect():null,M=merchOf(G),d0=G.dust||0;
   for(const k in s.cut)M.st[k]-=s.cut[k];M.wk=M.wk||{rev:0,cost:0,shop:0};M.wk.rev+=s.rev;M.wk.shop=(M.wk.shop||0)+s.rev;G.cash+=s.rev;G.dust=d0+s.dust;flS(G).shopAt=Date.now();save();
   try{window.MTM_STATS&&MTM_STATS.track("shop_claim",{n:s.n,rev:s.rev,lv:s.lv,h:Math.round(s.h*10)/10});}catch(x){}
+  const st=e&&e.querySelector(".ofst");if(st&&!JUICE_RM()){const q=st.getBoundingClientRect(),c=st.cloneNode(true);c.classList.add("ofbye");c.style.left=q.left+"px";c.style.top=q.top+"px";document.body.appendChild(c);setTimeout(()=>c.remove(),900);AU.sfx("ofmew");}
   UI.cashFrom=r?{x:r.left+r.width*.5,y:r.top+r.height*.5,n:Math.min(18,8+Math.round(s.n/2))}:null;AU.sfx("gift");buzz(12);if(s.dust)ofDust(r,d0,s.dust);render();};
 /* star shards have no counter on this page, so one drops in under the cash, counts up and leaves */
 function ofDust(r,from,n){if(typeof document==="undefined"||JUICE_RM())return;document.querySelectorAll(".ofdust").forEach(x=>x.remove());const c=document.querySelector(".cashbtn");if(!c)return;const q=c.getBoundingClientRect(),el=document.createElement("div");el.className="ofdust";el.innerHTML=`<i>✦</i><b>${from}</b>`;el.style.left=Math.round(q.left)+"px";el.style.top=Math.round(q.bottom+4)+"px";document.body.appendChild(el);
@@ -27762,7 +27687,7 @@ function rlSound(M){if(JUICE_RM())return;M.T=[];const at=(s,fn)=>M.T.push(setTim
 ACT.rlfast=()=>{const M=UI.montage;if(!M||M.fast)return;M.fast=1;(M.T||[]).forEach(clearTimeout);const e=document.querySelector(".rlm");if(e)e.classList.add("fast");if(M.items.some(g=>g.roll===2)&&performance.now()-M.t0<rlEnd(M.items.length)*1000)AU.sfx("whup");else AU.sfx("ui");};
 
 /* ---------- 3 one press for the whole team ---------- */
-const TU_PTS=L=>L.reduce((n,f)=>n+f.sp,0),tuAim=f=>{const m=(UI.tuAim||{})[f.id],c=hasTree(f.id)?heroLine(f):-1;return m==null||(m!==c&&flStySim(f,m).mode!=="add")?c:m;};
+const TU_PTS=L=>L.reduce((n,f)=>n+f.sp,0),tuAim=f=>{const m=(UI.tuAim||{})[f.id],c=hasTree(f.id)?heroLine(f):-1;if(m==null&&f.skAim!=null&&c>=0)return f.skAim;return m==null||(m!==c&&flStySim(f,m).mode!=="add")?c:m;};
 XMODAL.flteam=()=>{const L=flPts();if(!L.length)return {body:"",foot:true};
   return {foot:false,body:`<h2>チーム全員を強化</h2><p class="flsp">残り<b class="goldt">${TU_PTS(L)}</b>ポイント · 名前をタップでスタイル変更</p><div class="tul pxscroll">${L.map(f=>{const S=hasTree(f.id)&&styleLines(f),li=tuAim(f),x=S&&S.find(q=>q.i===li);
     return `<button class="tur" data-act="${S?"flskill":"fighter"}" data-id="${f.id}" ${S?"":'data-v="skill"'}>${faceImg(f)}<span><b>${esc(f.name)}</b><small>${f.sp}ポイント</small></span>${x?flBd(x.st):""}<i aria-hidden="true">▸</i></button>`;}).join("")}</div>
@@ -27782,7 +27707,7 @@ function tuShow(R){if(!R.out.length)return;if(typeof document==="undefined")retu
 Object.assign(ACT,{flteam:()=>{UI.modal={type:"flteam"};AU.sfx("ui");render();},
  tugo:()=>{const L=flPts();if(!L.length)return;const R=tuRun(L);UI.modal=null;render();tuShow(R);},
  /* a style picked for one fighter goes back to the team list; a paid change still asks first */
- flupgo:d=>{const f=G.F[d.id];if(!f)return;(UI.tuAim=UI.tuAim||{})[f.id]=+d.v;UI.modal={type:"flteam"};AU.sfx("ui");render();}});
+ flupgo:d=>{const f=G.F[d.id];if(!f)return;(UI.tuAim=UI.tuAim||{})[f.id]=+d.v;if(+d.v>=0)f.skAim=+d.v;save();UI.modal={type:"flteam"};AU.sfx("ui");render();}});
 
 
 /* ================= v1.91.560 (Man, 26 Dec 2026): "I hardly read the commentary any more, it isn't funny and it all sounds the same" =================
@@ -28420,14 +28345,17 @@ function grRoll(G,id){const f=G.F[id],w=gameWeek(G),R=f.giftRoll;if(R&&R.w===w&&
   while(g.length<3&&g.length<L.length)g.push(take(L.filter(k=>!g.includes(k))));
   const good=k=>{const t=giftTier(id,k);return t==="love"||t==="like";};if(g.length&&!g.some(good)){const S=L.filter(good);if(S.length)g[Math.floor(r()*g.length)]=take(S);}
   f.giftRoll={w,g};return g;}
+/* (Man: "sometimes something very rare comes up — it could look different, and if you draw it there should be a wow") how rare a gift is comes from what the game already says about it:
+   2 = her own dream present, only on offer once you are close; 1 = a favourite that takes some closeness, or something dear. For the eye and ear only: the odds are untouched */
+const grRare=(id,k)=>{const b=giftBond(id,k),l=giftTier(id,k)==="love";return l&&b>=30?2:l&&b>=12||GIFTS[k].price>=1200?1:0;},GR_RN=["","レア","激レア"];
 const grPic=k=>PIC("g_"+k)||PIC("g_giftbox");
 /* the wheel: twelve places, one colour for each kind of gift; the three that count sit a third of a turn apart (left card = lower left pointer, middle = top, right = lower right) */
 const GR_C={food:["#ffcf4d","#ffe59b"],wear:["#ff86ad","#ffc3d6"],keep:["#6cbcff","#b5dfff"],exp:["#7fdc9d","#c3f3d0"]},GR_AT=[8,0,4],GR_P=["#3d8bff","#ee3f58","#23b26d"];
-function grSlots(G,id,g){const r=grSeed(G,id,77),f=G.F[id],rest=grOpen(f,id).filter(k=>!g.includes(k)).map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),W=Array(12).fill(null);g.forEach((k,i)=>{W[GR_AT[i]]=k;});let pool=rest.slice();
+function grSlots(G,id,g){const r=grSeed(G,id,77),f=G.F[id],w0=gameWeek(G),op=grOpen(f,id).filter(k=>!g.includes(k)),nc=op.filter(k=>!grCool(f,k,w0)),rest=(nc.length>=6?nc:op).map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),W=Array(12).fill(null);g.forEach((k,i)=>{W[GR_AT[i]]=k;});let pool=rest.slice();{const j=pool.findIndex(k=>grRare(id,k)>1);if(j>5)pool.splice(3,0,pool.splice(j,1)[0]);}
   for(let i=0;i<12;i++){if(W[i])continue;if(!pool.length)pool=rest.length?rest.slice():g.slice();const c=x=>x&&giftCat(x),a=c(W[(i+11)%12]),b=c(W[(i+1)%12]);let j=pool.findIndex(k=>c(k)!==a&&c(k)!==b);if(j<0)j=pool.findIndex(k=>c(k)!==a);W[i]=pool.splice(Math.max(0,j),1)[0];}return W;}
 const grWedge=i=>{const p=d=>{const a=(i*30+d-90)*Math.PI/180;return `${(100+87.5*Math.cos(a)).toFixed(2)} ${(100+87.5*Math.sin(a)).toFixed(2)}`;};return `M100 100L${p(-15)}A87.5 87.5 0 0 1 ${p(15)}z`;};
 function grWheel(f,W,ang){return `<div class="grwh"><svg class="grrim" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="99" fill="#2a1408"/><circle cx="100" cy="100" r="97.500" fill="#f2b632"/><circle cx="100" cy="100" r="97.500" fill="none" stroke="#ffe9a0" stroke-width="1.500"/><circle cx="100" cy="100" r="93" fill="none" stroke="#d98b22" stroke-width="7"/><circle cx="100" cy="100" r="89" fill="#2a1408"/></svg>
-   <div class="grd" style="transform:rotate(${ang}deg)"><svg viewBox="0 0 200 200" aria-hidden="true">${W.map((k,i)=>{const c=GR_C[giftCat(k)]||GR_C.keep;return `<path d="${grWedge(i)}" fill="${c[i%2]}"/>`;}).join("")}${W.map((k,i)=>{const a=(i*30-105)*Math.PI/180;return `<path d="M100 100L${(100+87.5*Math.cos(a)).toFixed(2)} ${(100+87.5*Math.sin(a)).toFixed(2)}" stroke="#fff" stroke-width="1.800"/>`;}).join("")}<circle cx="100" cy="100" r="84.500" fill="none" stroke="rgba(120,50,10,.16)" stroke-width="6"/><circle cx="100" cy="100" r="40" fill="none" stroke="rgba(120,50,10,.16)" stroke-width="8"/></svg>${W.map((k,i)=>`<i class="gri" data-n="${i}" style="transform:rotate(${i*30}deg)"><u>${grPic(k)}</u></i>`).join("")}</div>
+   <div class="grd" style="transform:rotate(${ang}deg)"><svg viewBox="0 0 200 200" aria-hidden="true">${W.map((k,i)=>{const c=GR_C[giftCat(k)]||GR_C.keep;return `<path class="grz${grRare(f.id,k)}" d="${grWedge(i)}" fill="${c[i%2]}"/>`;}).join("")}${W.map((k,i)=>{const a=(i*30-105)*Math.PI/180;return `<path d="M100 100L${(100+87.5*Math.cos(a)).toFixed(2)} ${(100+87.5*Math.sin(a)).toFixed(2)}" stroke="#fff" stroke-width="1.800"/>`;}).join("")}<circle cx="100" cy="100" r="84.500" fill="none" stroke="rgba(120,50,10,.16)" stroke-width="6"/><circle cx="100" cy="100" r="40" fill="none" stroke="rgba(120,50,10,.16)" stroke-width="8"/></svg>${W.map((k,i)=>`<i class="gri r${grRare(f.id,k)}" data-n="${i}" style="transform:rotate(${i*30}deg)"><u>${grPic(k)}</u></i>`).join("")}</div>
    <span class="grbs" aria-hidden="true">${Array.from({length:24},(_,i)=>`<i style="transform:rotate(${i*15+7.5}deg)"></i>`).join("")}</span>
    ${[240,0,120].map((a,i)=>`<span class="grpt" style="transform:rotate(${a}deg);--pc:${GR_P[i]}" aria-hidden="true"><b></b></span>`).join("")}
    <span class="grhub" style="--fc:${f.color||"#f283ae"}"><img src="${faceSrc(f.id,"happy","casual")}" alt=""></span></div>`;}
@@ -28437,20 +28365,36 @@ function grWheel(f,W,ang){return `<div class="grwh"><svg class="grrim" viewBox="
   const lv=heartLv(f).lv,sv=typeof souvCount==="function"?souvCount():0,wait=M.st==="spin"||M.st==="fly";
   return `<div class="grm ${M.st}" data-act="grfast" style="--fc:${f.color||"#f283ae"}"><i class="grsun" aria-hidden="true"></i><h2>プレゼント：${esc(f.name)}</h2>
     <p class="grlv"><b>${PIC("heart")}Lv.${lv}</b><span>仲良くなるほど、好物が出やすい</span></p>${grWheel(f,M.W,M.ang)}
-    <div class="grw n${g.length}">${g.map((k,i)=>{const it=GIFTS[k],no=G.cash<it.price;return `<button class="grc${M.op&&M.op>i||!wait?" up":""}" data-act="grpick" data-id="${id}" data-v="${k}" ${no?"disabled":""} style="--pc:${GR_P[i]}"><span class="grfl"><span class="grbk"><b>?</b></span><span class="grft2"><u>${(f.giftC||{})[k]?"前にあげた":"はじめて"}</u><i>${grPic(k)}</i><b>${esc(it.name)}</b><em>${fmt(it.price)}</em></span></span></button>`;}).join("")}</div>
+    <div class="grw n${g.length}">${g.map((k,i)=>{const it=GIFTS[k],no=G.cash<it.price;const rr=grRare(id,k);return `<button class="grc r${rr}${M.op&&M.op>i||!wait?" up":""}" data-act="grpick" data-id="${id}" data-v="${k}" ${no?"disabled":""} style="--pc:${GR_P[i]}"><span class="grfl"><span class="grbk"><b>?</b></span><span class="grft2"><u>${rr?GR_RN[rr]:(f.giftC||{})[k]?"前にあげた":"はじめて"}</u><i>${grPic(k)}</i><b>${esc(it.name)}</b><em>${fmt(it.price)}</em></span></span></button>`;}).join("")}</div>
     <p class="grft"><span class="num">${PIC("coin")}${fmt(G.cash)}</span><span class="grhint">${wait?"タップで止める":"あげる物をタップ"}</span><button class="btn sm" data-act="grall">${sv?`自分で選ぶ · おみやげ ${sv}`:"自分で選ぶ"}</button></p></div>`;};}
 /* the turn is worked out frame by frame, so every peg that passes a pointer knocks it and ticks */
 function grSpin(M){if(UI.modal!==M||M.st!=="spin")return;const T=2700,to=1800;M.s0=performance.now();M.k=null;M.kick=0;const E=x=>1-Math.pow(1-x,3.2);let lastT=0;
   const fr=()=>{if(UI.modal!==M||M.st!=="spin")return;const now=performance.now();let a,x;
     if(M.fast){if(!M.f0){M.f0=now;M.fa=M.ang;M.ft=Math.ceil((M.ang+100)/360)*360;}x=Math.min(1,(now-M.f0)/520);a=M.fa+(M.ft-M.fa)*E(x);}else{x=Math.min(1,(now-M.s0)/T);a=M.from+(to-M.from)*E(x);}
     M.ang=a;const D=document.querySelector(".grd");if(D)D.style.transform=`rotate(${a.toFixed(2)}deg)`;
-    const k=Math.floor((a+15)/30);if(M.k!=null&&k!==M.k){M.kick=1;if(now-lastT>45){lastT=now;AU.sfx("tick");}}M.k=k;M.kick*=.8;document.querySelectorAll(".grpt b").forEach(b=>{b.style.transform=M.kick>.03?`rotate(${(-26*M.kick).toFixed(1)}deg)`:"";});
+    const k=Math.floor((a+15)/30);if(M.k!=null&&k!==M.k){M.kick=1;if(now-lastT>45){lastT=now;AU.sfx("tick");}const n=M.W.length,hit=GR_AT.map((p,j)=>grRare(M.id,M.W[(((p-k)%n)+n)%n])>1?j:-1).filter(j=>j>=0);if(hit.length){AU.sfx("grshine");document.querySelectorAll(".grpt b").forEach((b,j)=>{if(hit.includes(j))mcAnim(b,[{filter:"brightness(2.4)",scale:"1.4"},{filter:"none",scale:"1"}],{duration:200,easing:"steps(4)"});});}}M.k=k;M.kick*=.8;document.querySelectorAll(".grpt b").forEach(b=>{b.style.transform=M.kick>.03?`rotate(${(-26*M.kick).toFixed(1)}deg)`:"";});
     if(x<1)requestAnimationFrame(fr);else grStop(M);};requestAnimationFrame(fr);}
 /* it stops: the three under the pointers light up, hop out of the wheel into their cards, and the cards turn over one by one */
 function grStop(M){M.ang=0;M.st="fly";M.op=0;const R=document.querySelector(".grm"),D=document.querySelector(".grd");if(!R||!D){M.st="still";return;}D.style.transform="rotate(0deg)";R.classList.remove("spin");R.classList.add("fly");AU.sfx("whup");buzz(18);
   const C=[...R.querySelectorAll(".grc")];C.forEach((c,i)=>{const u=R.querySelector(`.gri[data-n="${GR_AT[i]}"] u`);if(!u)return;setTimeout(()=>{if(UI.modal!==M||!u.isConnected)return;const a=u.getBoundingClientRect(),b=c.getBoundingClientRect(),e=document.createElement("i");e.className="grfly";e.innerHTML=grPic(c.dataset.v);document.body.appendChild(e);u.style.visibility="hidden";
-      const X=a.left+a.width/2-32,Y=a.top+a.height/2-32,x=b.left+b.width/2-32,y=b.top+b.height/2-40,done=()=>{e.remove();if(UI.modal!==M)return;c.classList.add("up");M.op=i+1;AU.sfx("whrise"+(3+i*2));if(typeof bfBurst==="function"&&i===C.length-1)buzz(12);if(i===C.length-1)setTimeout(()=>{if(UI.modal!==M)return;M.st="still";R.classList.remove("fly");R.classList.add("still");R.querySelectorAll(".gri u").forEach(q=>q.style.visibility="");const h=R.querySelector(".grhint");if(h)h.textContent="あげる物をタップ";},260);};
+      const X=a.left+a.width/2-32,Y=a.top+a.height/2-32,x=b.left+b.width/2-32,y=b.top+b.height/2-40,rr=grRare(M.id,c.dataset.v),done=()=>{e.remove();if(UI.modal!==M)return;if(rr>1)c.classList.add("hot");else c.classList.add("up");M.op=i+1;AU.sfx(rr===1?"grrare":rr?"grhot":"whrise"+(3+i*2));if(rr===1){const q=c.getBoundingClientRect();paySpark(q.left+q.width/2,q.top+q.height*.4,3);}if(typeof bfBurst==="function"&&i===C.length-1)buzz(12);if(i===C.length-1)grWow(M,R,()=>{if(UI.modal!==M)return;M.st="still";R.classList.remove("fly");R.classList.add("still");R.querySelectorAll(".gri u").forEach(q=>q.style.visibility="");const h=R.querySelector(".grhint");if(h)h.textContent="あげる物をタップ";});};
       const A=e.animate([{transform:`translate(${X}px,${Y}px) scale(.8)`},{transform:`translate(${X}px,${Y-14}px) scale(1.35)`,offset:.3},{transform:`translate(${x}px,${y}px) scale(1)`}],{duration:330,easing:"cubic-bezier(.4,0,.5,1)",fill:"both"});A.onfinish=done;},120+i*170);});}
+/* the dream present: the lights go down, the card trembles, light leaks out of its edges — then it turns over and everything goes off */
+function grWow(M,R,done){const H=[...R.querySelectorAll(".grc.hot")];if(!H.length){setTimeout(done,260);return;}const c=H.shift(),fl=c.querySelector(".grfl"),q=c.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2;R.classList.add("wow");c.classList.add("on");AU.sfx("grroll");buzz([12,40,12,40,12,40,20]);
+  mcAnim(c,Array.from({length:16},(_,i)=>({transform:`translate(${(i%2?1:-1)*i*.32}px,${-i*.9}px) rotate(${(i%2?1:-1)*i*.22}deg) scale(${1+i*.008})`})),{duration:900,fill:"forwards"});
+  setTimeout(()=>{if(UI.modal!==M||!c.isConnected)return;c.getAnimations().forEach(a=>a.cancel());c.classList.remove("on");c.classList.add("up","lit");AU.sfx("grwow");buzz([60,40,120]);
+    const f=document.createElement("i");f.className="grflash";R.appendChild(f);setTimeout(()=>f.remove(),420);
+    const w=document.createElement("b");w.className="grwow";w.innerHTML=[...rfGl(GR_RN[2]+"!")].map((x,i)=>`<i style="--i:${i}">${x}</i>`).join("");R.appendChild(w);setTimeout(()=>w.remove(),1500);
+    grConf(cx,cy,46);setTimeout(()=>grConf(innerWidth*.2,innerHeight*.3,16),180);setTimeout(()=>grConf(innerWidth*.8,innerHeight*.26,16),300);
+    mcAnim(c,[{transform:"scale(1.3) translateY(-14px)"},{transform:"scale(.94)",offset:.45},{transform:"scale(1.05)",offset:.7},{transform:"none"}],{duration:520,easing:"steps(14)"});
+    setTimeout(()=>{c.classList.remove("hot");if(UI.modal!==M)return;R.classList.remove("wow");if(H.length)grWow(M,R,done);else done();},1250);},920);}
+/* square confetti thrown out of a point, turning as it falls */
+function grConf(x,y,n){if(mcRM())return;const C=["#ff5a8c","#ffd34a","#6cbcff","#7dffa8","#b48aff","#fff"];for(let i=0;i<n;i++){const e=document.createElement("i"),a=i/n*6.283+sxR(i)*.5,v=70+sxR(i+3)*130,dx=Math.cos(a)*v,dy=Math.sin(a)*v*.8-60,z=5+Math.round(sxR(i+7)*2)*2;e.className="payk";e.style.cssText=`background:${C[i%6]};width:${z}px;height:${z+(i%3)*3}px`;document.body.appendChild(e);const A=mcAnim(e,[{transform:`translate(${x}px,${y}px) rotate(0)`,easing:"cubic-bezier(.1,.7,.4,1)"},{transform:`translate(${x+dx}px,${y+dy}px) rotate(${a*200}deg)`,offset:.38,easing:"cubic-bezier(.5,0,.9,.6)"},{transform:`translate(${x+dx*1.25+Math.sin(i)*20}px,${y+dy+190+sxR(i)*160}px) rotate(${a*200+400}deg)`,opacity:0}],{duration:1100+sxR(i+9)*600,fill:"both"});if(A)A.onfinish=()=>e.remove();else e.remove();}}
+FXN.grshine=(D,t)=>{SV.o(D,t,"sine",2637,.07,.001,.16);SV.o(D,t+.03,"sine",3520,.05,.001,.2);};
+FXN.grrare=(D,t)=>{[79,83,86,91].forEach((m,i)=>SV.mal(D,t+i*.05,m,.17));SV.ching(D,t+.12,.1);};
+FXN.grhot=(D,t)=>{SV.tum(D,t,.3);SV.bell(D,t+.02,72,.08);};
+FXN.grroll=(D,t)=>{for(let i=0;i<22;i++){const u=t+.9*(1-Math.pow(1-i/22,1.35));SV.n(D,u,"bandpass",900+i*70,1.2,.05+i*.008,.05);SV.wood(D,u,.03+i*.004,i%2);}SV.o(D,t,"triangle",147,.06,.8,.1,294);SV.n(D,t,"bandpass",500,1.5,.1,.12,4200,.86);SC.duck(.25,2.4);};
+FXN.grwow=(D,t)=>{SV.o(D,t,"sine",104,.55,.002,.5,30);SV.tum(D,t,.44);SV.ching(D,t,.24);SV.n(D,t,"highpass",3000,.7,.24,.3);[[72,76,79],[74,77,81],[79,83,86]].forEach((c,i)=>c.forEach(m=>{SV.mal(D,t+.06+i*.13,m+12,.13);SV.ep(D,t+.06+i*.13,m,.09,i>1?1:.2);}));SV.tum(D,t+.32,.36);[91,95,98,103,107,110].forEach((m,i)=>SV.mal(D,t+.46+i*.055,m,.1));SV.bell(D,t+.8,103,.06);};
 /* the first tap stops the wheel, the next one gives the gift */
 ACT.grfast=()=>{const M=UI.modal;if(!M||M.st!=="spin"||M.fast)return;M.fast=1;};
 ACT.grall=()=>{if(UI.modal){UI.modal.all=1;UI.modal.st="still";UI.modal.ang=0;}AU.sfx("ui");render();};
@@ -28461,7 +28405,7 @@ ACT.grpick=d=>{const M=UI.modal;if(!M||M.busy)return;if(M.st==="spin"){ACT.grfas
   /* the gift is wrapped, hops up to her, and she jumps */
   const r=b.querySelector(".grft2>i").getBoundingClientRect(),q=p.getBoundingClientRect(),x=document.createElement("i");x.className="grfly";x.innerHTML=grPic(d.v);document.body.appendChild(x);
   const X=r.left+r.width/2-32,Y=r.top+r.height/2-32,TX=q.left+q.width/2-32,TY=q.bottom-34;setTimeout(()=>{x.innerHTML=PIC("g_giftbox");AU.sfx("ui");},150);
-  x.animate([{transform:`translate(${X}px,${Y}px) scale(1)`},{transform:`translate(${X}px,${Y-10}px) scale(1.3)`,offset:.2},{transform:`translate(${X}px,${Y}px) scale(1.1,.9)`,offset:.34},{transform:`translate(${(X+TX)/2}px,${Math.min(Y,TY)-20}px) scale(1.15) rotate(${TX>=X?14:-14}deg)`,offset:.68},{transform:`translate(${TX}px,${TY}px) scale(.8)`}],{duration:600,easing:"steps(24)",fill:"both"}).onfinish=()=>{x.remove();p.classList.add("hop");AU.sfx("gift");if(typeof bfBurst==="function")bfBurst(q.left+q.width/2,q.top+q.height*.3,6);setTimeout(()=>{if(UI.modal===M)ACT.give(d);},430);};};
+  x.animate([{transform:`translate(${X}px,${Y}px) scale(1)`},{transform:`translate(${X}px,${Y-10}px) scale(1.3)`,offset:.2},{transform:`translate(${X}px,${Y}px) scale(1.1,.9)`,offset:.34},{transform:`translate(${(X+TX)/2}px,${Math.min(Y,TY)-20}px) scale(1.15) rotate(${TX>=X?14:-14}deg)`,offset:.68},{transform:`translate(${TX}px,${TY}px) scale(.8)`}],{duration:600,easing:"steps(24)",fill:"both"}).onfinish=()=>{x.remove();p.classList.add("hop");AU.sfx("gift");if(typeof bfBurst==="function")bfBurst(q.left+q.width/2,q.top+q.height*.3,[6,8,10][grRare(d.id,d.v)]);if(grRare(d.id,d.v)>1){AU.sfx("grrare");grConf(q.left+q.width/2,q.top+q.height*.5,26);}setTimeout(()=>{if(UI.modal===M)ACT.give(d);},430);};};
 
 /* ================= v1.91.561 (Man, 27 Dec 2026): "where else can little animations go, to make it fun?" → "put them in every spot you suggested" =================
    Seven spots. Each one answers a tap or shows something that has just changed, lasts under a second, and is off for people who asked their phone for less motion.
@@ -28530,13 +28474,6 @@ FXN.paper=(D,t)=>{const R=Math.random;SV.n(D,t,"bandpass",2600,.7,.42,.09,5200,.
     const a=mcAnim(e,[{transform:`translate(${x}px,${y+60}px) scale(.5)`,opacity:0},{transform:`translate(${x}px,${y-8}px) scale(1.15,1.05)`,opacity:1,offset:.28},{transform:`translate(${x}px,${y}px) scale(1.05,.92)`,opacity:1,offset:.42},{transform:`translate(${x}px,${y}px) scale(1)`,opacity:1,offset:.72},{transform:`translate(${x}px,${y+70}px) scale(.9)`,opacity:0}],{duration:290,easing:"steps(14)",fill:"both"});if(a)a.onfinish=()=>e.remove();else e.remove();}
   return r;};}
 
-/* ---------- 6 the skill tree ---------- */
-{const _l=ACT.learn;ACT.learn=function(d){const S=()=>new Set([...document.querySelectorAll(".skn2 .skplus")].map(b=>b.dataset.v)),a=S(),r=_l.apply(this,arguments);if(mcRM())return r;const from=[...document.querySelectorAll(".skn2 .skopen")].find(b=>b.dataset.v===d.v);if(!from)return r;
-  const T=[...document.querySelectorAll(".skn2")].filter(n=>{const b=n.querySelector(".skplus");return b&&!a.has(b.dataset.v)&&b.dataset.v!==d.v;}).slice(0,3),q=from.getBoundingClientRect();
-  T.forEach((n,i)=>{const p=n.getBoundingClientRect();for(let j=0;j<5;j++){const e=document.createElement("i");e.className="skspk";document.body.appendChild(e);const x0=q.left+34,y0=q.top+q.height/2,x1=p.left+34,y1=p.top+p.height/2;const A=mcAnim(e,[{transform:`translate(${x0}px,${y0}px) scale(${1-j*.14})`,opacity:0},{transform:`translate(${x0}px,${y0+8}px) scale(${1-j*.14})`,opacity:1,offset:.12},{transform:`translate(${x1}px,${y1}px) scale(${1-j*.14})`,opacity:1}],{duration:360,delay:160+i*90+j*28,easing:"cubic-bezier(.5,0,.6,1)",fill:"both"});if(!A){e.remove();continue;}A.onfinish=()=>e.remove();}
-    setTimeout(()=>{if(!n.isConnected)return;n.classList.add("skflash");setTimeout(()=>n.classList.remove("skflash"),700);mcAnim(n.querySelector(".skplus"),[{transform:"scale(0)"},{transform:"scale(1.4)",offset:.6},{transform:"scale(1)"}],{duration:300,easing:"steps(9)"});AU.sfx("whrise"+(6+i));},540+i*90);});
-  return r;};}
-
 /* ---------- 7 how she stands ---------- */
 const spMood=f=>!f||f.injury||f.camp!=="player"?"":(f.fatigue||0)>=60?"tired":(G.bookings||[]).some(b=>b.a===f.id&&b.week===G.week)?"ready":"";
 /* the row to show and how much she is stretched, for a fighter's picture that has no pose of its own */
@@ -28583,18 +28520,29 @@ const spRow=U=>{const P=U&&U.sp;return P?`<div class="rspn" data-rd="620">${P.n?
 /* ================= v1.91.561 (Man, 27 Dec 2026): "take the daily / time gift out of the top right and let it float on the camp page: take it and it is gone, and when it is time it bounces back" =================
    A box falls into the yard of the camp picture whenever something is waiting (the day's check-in, or a playing-time present). One tap opens it and takes everything at once.
    The seven-day calendar is still there, under Settings. The rewards themselves are daily.js, unchanged. */
-const CG={t0:0,fx:null};
+const CG={t:{},fx:null};
+/* (Man, 27 Dec, evening): "the daily box and the time box could be different colours, fall down, and blink by how good the reward is"
+   red with gold = the day's check-in · blue with white and a clock = playing time. One step for stardust, two for a card or a treat, three for a rare card or the last hour */
+PIC_G.g_giftbox2=PIC_G.g_giftbox.map(r=>r.replace(/[RrdGgo]/g,c=>({R:"B",r:"b",d:"n",G:"w",g:"W",o:"p"})[c]));
+PIC_G.s_clock=["...kkkkk","..kwwwwwk",".kwwwkwwwk","kwwwwkwwwwk","kwwwwkwwwwk","kwwwwkkkwwk","kwwwwwwwwwk","kwwwwwwwwwk",".kwwwwwwwk","..kwwwwwk","...kkkkk"];
+const CG_PIC={day:"g_giftbox",play:"g_giftbox2"},CG_NM={day:"今日のギフトを開ける",play:"プレイ時間のギフトを開ける"};
+const cgKinds=()=>cgReady()?["day","play"].filter(k=>k==="day"?!dailyState(G).claimed:playReady(G)>0):[];
+function cgTier(k){if(k==="day"){const r=DAY_REW[dailyState(G).day-1]||{};return (dailyRun(G).run+1)%RUN_SR===0||r.card==="R"||r.card==="SR"?3:r.card||r.dust>=30?2:1;}
+  const got=playGot(G),sec=playGet().sec,L=PLAY_TIERS.filter((T,i)=>!got.includes(i)&&sec>=T.min*60);return L.some(T=>T.min>=60)?3:L.some(T=>T.treat||T.min>=40)?2:1;}
 const cgOn=()=>!!(typeof G!=="undefined"&&G&&G.F&&!G.casual&&!(typeof casualOn==="function"&&casualOn(G))&&(typeof featOn!=="function"||featOn("dgift")));
 const cgReady=()=>cgOn()&&giftBadge()>0;
 const cgBusy=()=>!!(UI.modal||UI.scene||UI.fight||UI.montage||UI.title);
 FXN.cgland=(D,t)=>{SV.o(D,t,"sine",150,.6,.002,.14,62);SV.n(D,t,"lowpass",700,.7,.3,.06);SV.wood(D,t+.17,.12,0);SV.wood(D,t+.29,.07,1);};
+FXN.cgland3=(D,t)=>{FXN.cgland(D,t);[79,84,88,91].forEach((m,i)=>SV.bell(D,t+.2+i*.07,m,.045));SV.ching(D,t+.22,.08);};
+FXN.cgopen3=(D,t)=>{FXN.cgopen(D,t);SV.ching(D,t+.34,.18);SV.tum(D,t+.34,.36);SV.tum(D,t+.46,.22);[84,88,91,96].forEach((m,i)=>SV.mal(D,t+.62+i*.07,m,.15));SV.bell(D,t+.9,100,.05);SC.duck(.4,1.1);};
 FXN.cgopen=(D,t)=>{for(let i=0;i<3;i++)SV.wood(D,t+i*.085,.1,i%2);SV.n(D,t+.3,"bandpass",1400,.8,.4,.09,4800);[72,76,79,84,88].forEach((m,i)=>SV.mal(D,t+.34+i*.055,m,.15));SV.bell(D,t+.62,96,.05);};
-function cgHTML(){if(!cgReady()){CG.t0=0;return "";}if(!CG.t0){if(cgBusy())return "";CG.t0=performance.now();if(document.visibilityState==="visible")setTimeout(()=>{if(document.querySelector(".cgift"))AU.sfx("cgland");},JUICE_RM()?0:330);}
-  const el=Math.min(60000,performance.now()-CG.t0);
-  return `<div class="cgclip"><button class="cgift" data-act="cgift" aria-label="毎日のプレゼントボックスを開ける"><span class="cgd" style="animation-delay:-${Math.round(el)}ms"><span class="cgh">${PIC("g_giftbox")}</span></span></button></div>`;}
+function cgHTML(){const K=cgKinds();for(const k of ["day","play"])if(!K.includes(k))delete CG.t[k];if(!K.length)return "";let n=0;
+  for(const k of K)if(!CG.t[k]){if(cgBusy())continue;const d=n++*230;CG.t[k]=performance.now()+d;if(document.visibilityState==="visible")setTimeout(()=>{if(document.querySelector(".cgift."+k))AU.sfx(cgTier(k)>2?"cgland3":"cgland");},(JUICE_RM()?0:330)+d);}
+  const S=K.filter(k=>CG.t[k]);if(!S.length)return "";
+  return `<div class="cgclip">${S.map(k=>{const el=Math.min(60000,performance.now()-CG.t[k]),t=cgTier(k);return `<button class="cgift ${k} t${t}" data-act="cgift" data-v="${k}" aria-label="${CG_NM[k]}">${t>2?'<i class="cgrays" aria-hidden="true"></i>':""}<span class="cgd" style="animation-delay:${-Math.round(el)}ms"><span class="cgh">${PIC(CG_PIC[k])}${k==="play"?`<i class="cgck">${PIC("s_clock")}</i>`:""}</span></span>${t>1?'<i class="cgtw a" aria-hidden="true"></i><i class="cgtw b" aria-hidden="true"></i>':""}${t>2?'<i class="cgtw c" aria-hidden="true"></i><i class="cgtw d" aria-hidden="true"></i>':""}</button>`;}).join("")}</div>`;}
 /* the page is not drawn again just because five minutes went by: the box is let into the picture that is already there */
 function cgSync(){if(typeof G==="undefined"||!G||UI.fight||UI.scene||UI.title)return;const box=document.querySelector(".cgclip"),pic=document.querySelector(".camp-wrap .cvbox");
-  if(!cgReady()){if(box)box.remove();CG.t0=0;}else if(UI.tab==="home"&&pic&&!box&&!UI.modal){const h=cgHTML();if(h)pic.insertAdjacentHTML("beforeend",h);}
+  const K=cgKinds();if(!K.length){if(box)box.remove();CG.t={};}else if(UI.tab==="home"&&pic&&!UI.modal&&(!box||K.join()!==[...box.querySelectorAll(".cgift")].map(e=>e.dataset.v).join())){const h=cgHTML();if(h){if(box)box.remove();pic.insertAdjacentHTML("beforeend",h);}}
   cgTab();}
 function cgTab(){const b=document.querySelector('.tabs [data-act="tab"][data-v="home"]');if(!b)return;const on=UI.tab!=="home"&&cgReady(),m=b.querySelector(".cgt");if(on&&!m)b.insertAdjacentHTML("beforeend",`<i class="cgt" aria-hidden="true">${PIC("g_giftbox")}</i>`);else if(!on&&m)m.remove();}
 if(typeof homeHTML==="function"){const o=homeHTML;window.homeHTML=homeHTML=function(){const h=o.apply(this,arguments);try{const b=cgHTML();return b?h.replace('<button class="campcam"',()=>b+'<button class="campcam"'):h;}catch(e){return h;}};}
@@ -28604,18 +28552,18 @@ function cgPanel(D,P,dust){const C=[D&&D.card,D&&D.sr].filter(Boolean),row=x=>`<
   for(const c of C){const K=CARDS[c.id];L.push(row(`<span class="rch r${K.r}">${K.r}</span><b>${esc(K.t)}</b>${c.isNew?`<em>初</em>`:""}`));}
   if(P.some(T=>T.treat))L.push(row(`${PIC("heart")}<b>女の子たちからの差し入れ</b>`));
   return `<div class="cgp" role="status"><small>${D?(D.sr?`連続${RUN_SR}日！`:`ログイン${D.day}日目`):`プレイ ${P[P.length-1].min}分`}</small>${D?`<ol class="cg7" aria-hidden="true">${DAY_REW.map((r,i)=>`<li class="${i+1<D.day?"on":i+1===D.day?"on now":""}"></li>`).join("")}</ol>`:""}<ul>${L.join("")}</ul></div>`;}
-function cgOpen(el,D,P,dust,done){const rm=JUICE_RM(),q=el&&el.getBoundingClientRect(),pic=document.querySelector(".camp-wrap .cvbox"),big=!!(D&&(D.card||D.sr)),ms=big?3400:2600;if(CG.fx)CG.fx.remove();
-  if(!q||!pic){done();return;}const p0=pic.getBoundingClientRect(),dx=q.left-p0.left,dy=q.top-p0.top,b=PIC("g_giftbox");
-  const F=CG.fx=document.createElement("div");F.className="cgfx"+(rm?" rm":"");F.style.cssText=`width:${q.width}px;height:${q.height}px`;let sp="";
-  if(!rm)for(let i=0;i<14;i++){const a=-Math.PI/2+(i-6.5)*.2+(Math.random()-.5)*.16,r=44+Math.random()*46;sp+=`<i class="cgs c${i%4}" style="--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r).toFixed(0)}px;--t:${(300+Math.random()*90).toFixed(0)}ms"></i>`;}
-  F.innerHTML=`<span class="cgray"></span><span class="cgo"><span class="cgbody">${b}</span><span class="cglid">${b}</span></span>${sp}${cgPanel(D,P,dust)}`;document.body.appendChild(F);const ph=F.querySelector(".cgp").offsetHeight;if(q.top-ph-4<Math.max(4,(document.querySelector(".hud")||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom)&&innerWidth>innerHeight)F.classList.add("side");if(el.closest(".cgclip"))el.closest(".cgclip").remove();AU.sfx("cgopen");if(typeof buzz==="function")buzz(12);
+function cgOpen(el,D,P,dust,done,kind,tier){const rm=JUICE_RM(),q=el&&el.getBoundingClientRect(),pic=document.querySelector(".camp-wrap .cvbox"),big=!!(D&&(D.card||D.sr)),ms=big?3400:2600;if(CG.fx)CG.fx.remove();
+  if(!q||!pic){done();return;}const p0=pic.getBoundingClientRect(),dx=q.left-p0.left,dy=q.top-p0.top,b=PIC(CG_PIC[kind]||"g_giftbox");
+  const F=CG.fx=document.createElement("div");F.className="cgfx t"+(tier||1)+(rm?" rm":"");F.style.cssText=`width:${q.width}px;height:${q.height}px`;let sp="";
+  if(!rm)for(let i=0,N=tier>2?30:tier>1?20:14;i<N;i++){const a=-Math.PI/2+(i-(N-1)/2)*(2.8/N)+(Math.random()-.5)*.16,r=(44+Math.random()*46)*(tier>2?1.5:1);sp+=`<i class="cgs c${i%4}" style="--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r).toFixed(0)}px;--t:${(300+Math.random()*90).toFixed(0)}ms"></i>`;}
+  F.innerHTML=`<span class="cgray"></span><span class="cgo"><span class="cgbody">${b}</span><span class="cglid">${b}</span></span>${sp}${cgPanel(D,P,dust)}`;document.body.appendChild(F);const ph=F.querySelector(".cgp").offsetHeight;if(q.top-ph-4<Math.max(4,(document.querySelector(".hud")||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom)&&innerWidth>innerHeight)F.classList.add("side");el.remove();AU.sfx(tier>2?"cgopen3":"cgopen");if(typeof buzz==="function")buzz(12);
   let end=0;const t0=performance.now(),stop=()=>{if(end)return;end=1;F.classList.add("out");setTimeout(()=>{F.remove();if(CG.fx===F)CG.fx=null;done();},rm?0:220);};
   const tick=()=>{if(!F.isConnected)return;const c=document.querySelector(".camp-wrap .cvbox");if(!c||cgBusy()){F.remove();if(CG.fx===F)CG.fx=null;if(!end){end=1;done();}return;}const r=c.getBoundingClientRect();F.style.transform=`translate(${r.left+dx}px,${r.top+dy}px)`;if(performance.now()-t0>ms)stop();requestAnimationFrame(tick);};tick();
   setTimeout(()=>F.addEventListener("pointerdown",stop),500);}
-ACT.cgift=()=>{if(!cgReady())return;const el=document.querySelector(".cgift"),D=dgTakeDay(G),P=[];PLAY_TIERS.forEach((T,i)=>{const r=dgTakePlay(G,i);if(r)P.push(r);});if(!D&&!P.length)return;
-  const dust=(D?D.dust:0)+P.reduce((n,T)=>n+(T.dust||0),0),tr=P.some(T=>T.treat)?giveTreat(G):null;if(typeof featSeen==="function"&&typeof featNew==="function"&&featNew("dgift"))featSeen("dgift");CG.t0=0;save();
+ACT.cgift=d=>{const K=cgKinds();if(!K.length)return;const k=d&&K.includes(d.v)?d.v:K[0],el=document.querySelector(".cgift."+k),tier=cgTier(k),D=k==="day"?dgTakeDay(G):null,P=[];if(k==="play")PLAY_TIERS.forEach((T,i)=>{const r=dgTakePlay(G,i);if(r)P.push(r);});if(!D&&!P.length)return;
+  const dust=(D?D.dust:0)+P.reduce((n,T)=>n+(T.dust||0),0),tr=P.some(T=>T.treat)?giveTreat(G):null;if(typeof featSeen==="function"&&typeof featNew==="function"&&featNew("dgift"))featSeen("dgift");delete CG.t[k];save();
   try{window.MTM_STATS&&MTM_STATS.track("daily_gift",{day:D?D.day:0,dust,cards:D?(D.card?1:0)+(D.sr?1:0):0,play:P.map(T=>T.min).join(",")});}catch(e){}
-  cgOpen(el,D,P,dust,()=>{cgTab();if(tr&&!cgBusy())playScene([{n:tr.id,f:"happy",l:"casual",t:tr.t},{n:"nar",t:"🎁 女の子たちからの差し入れ：ジム全員の疲労 −8 · 士気 +3"}],()=>render(),{bg:"camp",look:"casual"});});};
+  cgOpen(el,D,P,dust,()=>{cgTab();if(tr&&!cgBusy())playScene([{n:tr.id,f:"happy",l:"casual",t:tr.t},{n:"nar",t:"🎁 女の子たちからの差し入れ：ジム全員の疲労 −8 · 士気 +3"}],()=>render(),{bg:"camp",look:"casual"});},k,tier);};
 
 /* ================= v1.91.561 (Man, 27 Dec 2026): "when I poke somebody on the camp page, a pixel hand should do the poking; press and hold to pick her up, and each one reacts in her own way" =================
    Tap: the glove pokes, she hops and says a word (micro.js). Hold a third of a second: the glove takes her by the hair ribbon, she dangles and swings, and she lands wherever she is let go —
@@ -28906,16 +28854,16 @@ const skLum=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.substr(i,2),16)/255;r
 const skSchool=L=>{const S=SCHOOLS[(L.find(s=>s.school&&s.school!=="build")||{}).school]||{name:"",color:"#e23b4e"};let c=S.color;if(/^#[0-9a-f]{6}$/i.test(c)){const k=[1,.94,.88,.82,.76,.7].find(k=>skInk(skDim(c,k))==="#fff");c=skDim(c,k||.95);}return {name:S.name,color:c};};
 /* ---------- the two families (Man: "if it is too tight show one at a time, the whole width, and give these two tabs icons") ----------
    two big tabs, the open one runs into its three branches and the tree under them */
-function skFamHTML(f,mine,L,M){const N=(SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["สาย 1","สาย 2","สาย 3"]).concat(SK_SHARED),sc=skSchool(L),up=li=>mine&&L.some(s=>s.line===li&&skState(f,s,mine).st==="can"),A={a:[0,1,2],b:[3,4,5]},pl='<em class="q-plus">+</em>',
+function skFamHTML(f,mine,L,M){const N=(SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["系統1","系統2","系統3"]).concat(SK_SHARED),sc=skSchool(L),up=li=>mine&&L.some(s=>s.line===li&&skState(f,s,mine).st==="can"),A={a:[0,1,2],b:[3,4,5]},pl='<em class="q-plus">+</em>',
   fam=(k,ic,n,t,c)=>`<button data-act="skfam" data-id="${f.id}" data-v="${k}" aria-pressed="${M.fam===k}" style="--qc:${c};--qi:${skInk(c)}"><i class="q-ic">${PIC(ic)}</i><span><b>${n}</b><small>${t}</small></span>${M.fam!==k&&A[k].some(up)?pl:""}</button>`;
-  return `<div class="q-fam" style="--qc:${M.fam==="b"?SK_BC:sc.color}"><div class="q-f2" role="group" aria-label="เลือกสาย">${fam("a","v_gate","สายสำนัก",`วิชา${sc.name}`,sc.color)}${fam("b","v_glove","สายปั้น","ทุกคนฝึกได้",SK_BC)}</div>
-   <div class="q-tabs" role="group" aria-label="${M.fam==="b"?"สายปั้น":"สายสำนัก"}">${A[M.fam].map(i=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${M[M.fam]===i}"><b>${skShort(N[i])}</b>${M[M.fam]!==i&&up(i)?pl:""}</button>`).join("")}</div></div>`;}
+  return `<div class="q-fam" style="--qc:${M.fam==="b"?SK_BC:sc.color}"><div class="q-f2" role="group" aria-label="系統を選ぶ">${fam("a","v_gate","流派",` ${sc.name}`,sc.color)}${fam("b","v_glove","自由育成","誰でも習える",SK_BC)}</div>
+   <div class="q-tabs" role="group" aria-label="${M.fam==="b"?"自由育成":"流派"}">${A[M.fam].map(i=>`<button data-act="skline" data-id="${f.id}" data-v="${i}" aria-pressed="${M[M.fam]===i}"><b>${skShort(N[i])}</b>${M[M.fam]!==i&&up(i)?pl:""}</button>`).join("")}</div></div>`;}
 const SK_BC="#e9d9b2";
 
 /* ---------- one tree ---------- */
 const QX=[50,20,80],QRH=94,QTL=30;
 /* c l r l r c, then the two roots side by side all the way down */
-function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line===li),eq=equipped(f),T=L.filter(s=>s.br==null).sort((a,b)=>a.row-b.row),six=T.length>4,rr=six?4:3,lang=window.LANG||"th",rh=QRH+(lang==="en"?6:0),pos={};
+function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line===li),eq=equipped(f),T=L.filter(s=>s.br==null).sort((a,b)=>a.row-b.row),six=T.length>4,rr=six?4:3,lang=window.LANG||"th",rh=QRH+(lang==="en"?15:0),pos={};
   T.forEach((s,i)=>pos[s.id]=six?[[0,0],[1,1],[2,1],[1,2],[2,2],[0,3]][i]:[[0,0],[1,1],[2,1],[1,2]][i]);let end=rr;
   for(const s of L)if(s.br!=null){pos[s.id]=[s.br?2:1,rr+s.nd-1];end=Math.max(end,rr+s.nd);}
   const Y=r=>14+r*rh+(r>=rr?QTL:0),rk=s=>(f.skills&&f.skills[s.id])||0,by=Object.fromEntries(L.map(s=>[s.id,s]));
@@ -28923,64 +28871,64 @@ function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line=
   let w="";for(const s of L){const p=by[s.pre];if(!p)continue;const [x1,r1]=pos[p.id],[x2,r2]=pos[s.id],y1=Y(r1)+25,y2=Y(r2)+25,c=rk(p)?"on":"",e=`data-e="${s.id}"`,ym=Y(r2)-10-(r2===rr?QTL:0);
     w+=x1===x2?V(x1,y1,y2,c,e):r1===r2?H(x1,x2,y1-2,c,e):V(x1,y1,ym,c,e)+H(x1,x2,ym-2,c,e)+V(x2,ym,y2,c,e);}
   let n=0;const nd=L.map(s=>{const t=skState(f,s,mine),[x,r]=pos[s.id],lv=t.st==="lock"&&t.B&&t.B.find(b=>b.t==="lv"),has=t.r>0,can=t.st==="can",on=eq.includes(s.id)&&mine,pk=s===sel;
-    return `<button class="q-nd ${has?"has":can?"can":"lock"}${s.passive?" pas":""}${s.nd===5?" leg":""}${on?" eq":""}${pk?" pk":""}" style="left:${QX[x]}%;top:${Y(r)}px" data-act="sksel" data-id="${f.id}" data-v="${s.id}" aria-pressed="${pk}" aria-label="${s.name} ขั้น ${t.r}/3">
+    return `<button class="q-nd ${has?"has":can?"can":"lock"}${s.passive?" pas":""}${s.nd===5?" leg":""}${on?" eq":""}${pk?" pk":""}" style="left:${QX[x]}%;top:${Y(r)}px" data-act="sksel" data-id="${f.id}" data-v="${s.id}" aria-pressed="${pk}" aria-label="${s.name} 段階 ${t.r}/3">
       <span class="q-o"><span class="q-cr"><span>${skPic(s,pk?"go":can?"wk":"")}</span></span>${has||can?skPips(t.r,can):lv?`<em class="q-lv">Lv.${lv.v}</em>`:""}</span><b class="q-nn">${s.name}</b></button>`;}).join("");
   const R=skRoot(f,{line:li,br:0}),R1=skRoot(f,{line:li,br:1}),lab=R&&R1&&L.some(s=>s.br!=null)?`<span class="q-rt a" style="top:${Y(rr)-QTL}px">${R.n}</span><span class="q-rt b" style="top:${Y(rr)-QTL}px">${R1.n}</span>`:"";
   return `<div class="q-col ${k}"><div class="q-tr" style="height:${Y(end)-6}px">${w}${lab}${nd}</div></div>`;}
 
 /* ---------- the move you tapped: takes the place of the two rows above, so the tree never shrinks or jumps ---------- */
 function skBarHTML(f,mine,s){const t=skState(f,s,mine),on=equipped(f).includes(s.id),R=skRoot(f,s),c=SK_COST[skillKind(s).k]||SK_COST.atk,cost=c[Math.max(0,t.r-1)],tale=skTale(s);
-  const why=t.st==="lock"&&t.B?t.B.map(b=>b.t==="pre"?`ต้องมี "${skillDef(f.id,b.id).name}" ก่อน`:b.t==="lv"?`ต้อง Lv.${b.v}`:b.t==="stat"?`${SK_AN[b.k]} ${fmtA(b.have)}/${fmtA(b.v)}`:"").filter(Boolean).join(" · "):t.st==="nosp"?"แต้มหมด · ได้เพิ่มตอนเลเวลอัป":"";
+  const why=t.st==="lock"&&t.B?t.B.map(b=>b.t==="pre"?`必要：「${skillDef(f.id,b.id).name}」が先`:b.t==="lv"?`必要 Lv.${b.v}`:b.t==="stat"?`${SK_AN[b.k]} ${fmtA(b.have)}/${fmtA(b.v)}`:"").filter(Boolean).join(" · "):t.st==="nosp"?"ポイント不足 · レベルアップで獲得":"";
   const eqb=mine&&t.r&&!s.passive;
-  return `<div class="q-det${s.passive?" pas":""}" role="region" aria-label="${s.name}"><button class="q-cl" data-act="skoff" aria-label="ปิดรายละเอียด">✕</button><span class="q-big">${skPic(s,"go")}</span><div class="q-tx"><div class="q-nm"><b>${s.name}</b>${skPips(t.r,t.st==="can")}</div>
-    <small class="q-kd">${s.passive?"ติดตัว ทำงานเอง":cost?`กดใช้ตอนชก · ใช้แรง ${cost}`:"กดใช้ตอนชก · ไม่ใช้แรง"}${R?` · ${s.nd===5?"ขั้นตำนาน":R.n}`:""}</small><div class="q-fx">${skNumsHTML(s,t.r,mine&&t.r<3)}</div>${tale?`<small class="q-tale">${tale}</small>`:""}</div>
-   ${mine?`<div class="q-bt">${eqb?`<button class="btn q-eqb${on?" on":""}" data-act="equip" data-id="${f.id}" data-v="${s.id}">${on?"ถอดออก":"ใส่ขึ้นเวที"}</button>`:""}${t.st==="can"?`<button class="btn gold q-go" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="อัป ${s.name} เป็นขั้น ${t.r+1}">${t.r?`อัปเป็นขั้น ${t.r+1}`:"เรียนท่านี้"}<i>${PIC("star")}1</i></button>`:t.st==="max"?'<span class="q-full">เต็มขั้นแล้ว</span>':`<span class="q-why">${why||"ยังอัปไม่ได้"}</span>`}</div>`:""}</div>`;}
+  return `<div class="q-det${s.passive?" pas":""}" role="region" aria-label="${s.name}"><button class="q-cl" data-act="skoff" aria-label="詳細を閉じる">✕</button><span class="q-big">${skPic(s,"go")}</span><div class="q-tx"><div class="q-nm"><b>${s.name}</b>${skPips(t.r,t.st==="can")}</div>
+    <small class="q-kd">${s.passive?"常時発動":cost?`試合中に使う · 体力${cost}`:"試合中に使う · 体力0"}${R?` · ${s.nd===5?"伝説の技":R.n}`:""}</small><div class="q-fx">${skNumsHTML(s,t.r,mine&&t.r<3)}</div>${tale?`<small class="q-tale">${tale}</small>`:""}</div>
+   ${mine?`<div class="q-bt">${eqb?`<button class="btn q-eqb${on?" on":""}" data-act="equip" data-id="${f.id}" data-v="${s.id}">${on?"外す":"セットする"}</button>`:""}${t.st==="can"?`<button class="btn gold q-go" data-act="learn" data-id="${f.id}" data-v="${s.id}" aria-label="強化：${s.name} / 段階 ${t.r+1}">${t.r?`強化 → ${t.r+1}`:"覚える"}<i>${PIC("star")}1</i></button>`:t.st==="max"?"<span class=\"q-full\">極めた</span>":`<span class="q-why">${why||"まだ強化できません"}</span>`}</div>`:""}</div>`;}
 
 /* ---------- what she carries into the ring, and the points (Man, 27 Dec: "I like this part, mix it in" · "and find a place for the finisher, the wai khru and the rest") ----------
    three big slots with a picture and a name, one row for the three things that are not on a tree, then the points with one button */
-const skSheet=(k,f,t,h)=>`<div class="skpop-ov" data-act="skshbg"><div class="px skpop q-sheet sh-${k}" role="dialog" aria-modal="true" aria-label="${t}"><div class="skdet-h trqh"><div><b>${t}</b></div><button class="skx" data-act="skshx" aria-label="ปิดรายละเอียด">✕</button></div>${h}</div></div>`;
+const skSheet=(k,f,t,h)=>`<div class="skpop-ov" data-act="skshbg"><div class="px skpop q-sheet sh-${k}" role="dialog" aria-modal="true" aria-label="${t}"><div class="skdet-h trqh"><div><b>${t}</b></div><button class="skx" data-act="skshx" aria-label="詳細を閉じる">✕</button></div>${h}</div></div>`;
 function skPowerHTML(f,mine){const L=TRAITS[f.id];if(!L||!traitOf(f))return "";const cur=traitOf(f),me=f.camp==="player",lv=traitLv(f),up=mine&&me&&lv<TR_MAX,b=traitBlock(f),T=L.find(t=>t.id===cur);
-  const extra=t=>t.id==="grit"&&f.grit?` <b class="goldt">สะสมแล้ว +${Math.round(f.grit*100)}%</b>`:"";
-  return `<div class="q-cap n${L.length}" role="group" aria-label="เลือกพลังแฝง">${(mine?L:[T]).map(t=>{const on=cur===t.id,h=`<b>${t.name}</b>`;return mine?`<button data-act="trait" data-id="${f.id}" data-v="${t.id}" aria-pressed="${on}">${h}</button>`:`<span aria-pressed="true">${h}</span>`;}).join("")}</div><div class="q-capb">
+  const extra=t=>t.id==="grit"&&f.grit?` <b class="goldt">蓄積 +${Math.round(f.grit*100)}%</b>`:"";
+  return `<div class="q-cap n${L.length}" role="group" aria-label="潜在能力を選ぶ">${(mine?L:[T]).map(t=>{const on=cur===t.id,h=`<b>${t.name}</b>`;return mine?`<button data-act="trait" data-id="${f.id}" data-v="${t.id}" aria-pressed="${on}">${h}</button>`:`<span aria-pressed="true">${h}</span>`;}).join("")}</div><div class="q-capb">
    ${me?`<div class="q-lvr"><b>Lv.${lv}</b><span class="q-tp" role="img" aria-label="Lv.${lv}/${TR_MAX}">${Array.from({length:TR_MAX},(_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span></div>`:""}
    <p class="skc-d">${T.desc}${extra(T)}</p>${me?`<p class="meta">${trStrength(lv,Math.round(traitK(f)*100))}</p>`:""}
-   ${up?`<button class="btn gold" data-act="trup" data-id="${f.id}" ${b?"disabled":""}>+ อัปพลังแฝง · ${TR_COST} แต้ม</button>`:""}</div>`;}
+   ${up?`<button class="btn gold" data-act="trup" data-id="${f.id}" ${b?"disabled":""}>+ 潜在能力を強化 · ${TR_COST}pt</button>`:""}</div>`;}
 /* fighters without a tree keep it as a box on the page */
-const traitHTML=(f,mine)=>{const h=skPowerHTML(f,mine);return h?`<div class="q-flat"><b>พลังแฝง</b>${h}</div>`:"";};
+const traitHTML=(f,mine)=>{const h=skPowerHTML(f,mine);return h?`<div class="q-flat"><b>潜在能力</b>${h}</div>`:"";};
 const skPerk=f=>typeof REGION!=="undefined"&&REGION.perkCard?REGION.perkCard(f):"";
 /* (Man, 27 Dec, drawing over the page: "no edges, buttons don't look like buttons · some things belong together, like the style and the raise button · the hidden power should be raised and switched right there")
    Three framed groups. Anything that can be pressed is one of the game's raised keys; anything that cannot is flat. */
 const skGrp=(t,h,c)=>`<section class="q-g ${c||""}"><b class="q-gl">${t}</b>${h}</section>`;
 function skPowRow(f,mine){const L=TRAITS[f.id],cur=traitOf(f);if(!L||!cur)return "";const me=f.camp==="player",lv=traitLv(f),b=traitBlock(f),T=L.find(t=>t.id===cur),up=mine&&me&&lv<TR_MAX;
-  return skGrp(`พลังแฝง${me?` <i>Lv.${lv}</i>`:""}`,`<div class="q-pr"><div class="q-cap n${L.length}" role="group" aria-label="เลือกพลังแฝง">${(mine?L:[T]).map(t=>mine?`<button data-act="${cur===t.id?"sksh":"trait"}" data-id="${f.id}" data-v="${cur===t.id?"pow":t.id}" aria-pressed="${cur===t.id}"><b>${t.name}</b></button>`:`<span aria-pressed="true"><b>${t.name}</b></span>`).join("")}</div>
-    ${up?`<button class="btn gold q-pu" data-act="trup" data-id="${f.id}" ${b?"disabled":""} aria-label="อัปพลังแฝง ใช้ ${TR_COST} แต้ม">อัป<i>${PIC("star")}${TR_COST}</i></button>`:me&&mine?'<span class="q-full">เต็มขั้น</span>':""}<button class="q-hlp" data-act="sksh" data-v="pow" data-id="${f.id}" aria-label="พลังแฝงทำอะไร">?</button></div>`,"q-pow");}
+  return skGrp(`潜在能力${me?` <i>Lv.${lv}</i>`:""}`,`<div class="q-pr"><div class="q-cap n${L.length}" role="group" aria-label="潜在能力を選ぶ">${(mine?L:[T]).map(t=>mine?`<button data-act="${cur===t.id?"sksh":"trait"}" data-id="${f.id}" data-v="${cur===t.id?"pow":t.id}" aria-pressed="${cur===t.id}"><b>${t.name}</b></button>`:`<span aria-pressed="true"><b>${t.name}</b></span>`).join("")}</div>
+    ${up?`<button class="btn gold q-pu" data-act="trup" data-id="${f.id}" ${b?"disabled":""} aria-label="潜在能力を強化 ${TR_COST}ポイント使用">強化<i>${PIC("star")}${TR_COST}</i></button>`:me&&mine?"<span class=\"q-full\">MAX</span>":""}<button class="q-hlp" data-act="sksh" data-v="pow" data-id="${f.id}" aria-label="潜在能力の説明">?</button></div>`,"q-pow");}
 function skTopHTML(f,mine,sel){const eq=equipped(f),nw=Object.keys(G.ramNew||{}).length,sg=SIGNATURE[f.id],own=sg&&hasSignature(f),pk=skPerk(f);
   const x=(k,l,v,c,d)=>`<button class="q-x ${c||""}" data-act="sksh" data-v="${k}" data-id="${f.id}"><small>${l}</small><b>${v}</b>${d||""}</button>`;
-  const X=[sg||pk?x("sig","ท่าไม้ตาย",sg?own?sg.name:`♥ ${Math.round(f.bond||0)}/60`:"ท่าประจำตัว",sg&&!own?"no":"gold"):"",
-    mine?x("ram","ไหว้ครู",`${ramEquip(f).length}/3 ท่า`,"",nw?'<i class="tdot2"></i>':""):""].filter(Boolean),xs=X.length?`<div class="q-xs n${X.length}">${X.join("")}</div>`:"";
-  const slots=`<div class="q-sl" role="group" aria-label="พกขึ้นเวที">${[0,1,2].map(i=>{const s=eq[i]&&skillDef(f.id,eq[i]);return s?`<button class="q-s${sel&&sel.id===s.id?" on":""}" data-act="sksel" data-id="${f.id}" data-v="${s.id}">${skPic(s)}<b>${s.name}</b></button>`:`<button class="q-s no" data-act="skput" data-id="${f.id}"><i>+</i><span>ใส่ท่าที่ ${i+1}</span></button>`;}).join("")}</div>`;
-  return `${mine||xs?skGrp(mine?"พกขึ้นเวที":"ท่าไม้ตาย",`${mine?slots:""}${xs}`):""}${skPowRow(f,mine)}`;}
+  const X=[sg||pk?x("sig","必殺技",sg?own?sg.name:`♥ ${Math.round(f.bond||0)}/60`:"固有技",sg&&!own?"no":"gold"):"",
+    mine?x("ram","ワイクルー",`${ramEquip(f).length}/3`,"",nw?'<i class="tdot2"></i>':""):""].filter(Boolean),xs=X.length?`<div class="q-xs n${X.length}">${X.join("")}</div>`:"";
+  const slots=`<div class="q-sl" role="group" aria-label="リングに持っていく技">${[0,1,2].map(i=>{const s=eq[i]&&skillDef(f.id,eq[i]);return s?`<button class="q-s${sel&&sel.id===s.id?" on":""}" data-act="sksel" data-id="${f.id}" data-v="${s.id}">${skPic(s)}<b>${s.name}</b></button>`:`<button class="q-s no" data-act="skput" data-id="${f.id}"><i>+</i><span>技を入れる ${i+1}</span></button>`;}).join("")}</div>`;
+  return `${mine||xs?skGrp(mine?"リングに持っていく技":"必殺技",`${mine?slots:""}${xs}`):""}${skPowRow(f,mine)}`;}
 /* (Man: "let me set which kind of boxer the automatic button builds, then it follows that" · "and don't forget reset") f.skAim = the school line to build, kept on the fighter; unset = the style she has now */
 const skAimOf=f=>styleLines(f)?(f.skAim!=null?f.skAim:heroLine(f)):-1;
 function skPointsHTML(f,rdy){const li=skAimOf(f),x=li<0?null:styleLines(f)[li];
-  return `<div class="q-pt${rdy?" rdy":""}"><span class="q-star">${PIC("star")}<b class="num">${f.sp}</b><small>แต้ม</small></span>${x?`<button class="q-way st-${x.st}" data-act="sksh" data-v="way" data-id="${f.id}"><small>แนวมวย</small><b>${FSTYLE[x.st]} ▾</b></button>`:""}
-    ${rdy?`<button class="btn gold q-auto" data-act="skauto" data-id="${f.id}">อัปให้เลย</button>`:`<small class="q-none">${f.sp>0?"ฝึกค่าพลังเพิ่ม แล้วจะอัปท่าต่อได้":"ได้แต้มเพิ่มตอนเลเวลอัป"}</small>`}${skPointsSpent(f)?`<button class="q-rst" data-act="skresetask" data-id="${f.id}" aria-label="รีเซ็ตสกิล"><small>รีเซ็ต</small></button>`:""}</div>`;}
+  return `<div class="q-pt${rdy?" rdy":""}"><span class="q-star">${PIC("star")}<b class="num">${f.sp}</b><small>pt</small></span>${x?`<button class="q-way st-${x.st}" data-act="sksh" data-v="way" data-id="${f.id}"><small>スタイル</small><b>${FSTYLE[x.st]} ▾</b></button>`:""}
+    ${rdy?`<button class="btn gold q-auto" data-act="skauto" data-id="${f.id}">おまかせ</button>`:`<small class="q-none">${f.sp>0?"能力を鍛えると、もっと強化できます":"レベルアップでポイント獲得"}</small>`}${skPointsSpent(f)?`<button class="q-rst" data-act="skresetask" data-id="${f.id}" aria-label="スキルをリセット"><small>戻す</small></button>`:""}</div>`;}
 function skWayHTML(f){const L=styleLines(f),li=skAimOf(f),x=L[li],s=x.cur?null:flStySim(f,li),ic=SK_LI[f.id]||SK_LI[REQ_ALIAS[f.id]]||SK_LI.kati,rdy=skReady(f);
-  return `<div class="q-ways" role="radiogroup" aria-label="อยากให้เป็นมวยแบบไหน">${L.map(w=>`<button role="radio" aria-checked="${w.i===li}" data-act="skway" data-id="${f.id}" data-v="${w.i}"><i class="q-ic">${PIC(ic[w.i])}</i><span><b>${FSTYLE[w.st]}</b><small>ลงแต้มที่สาย${esc(w.name)}</small></span><em>${w.cur?"ตอนนี้":`อีก ${w.need} แต้ม`}</em></button>`).join("")}</div>
-   <div class="shw"><span>ชนะทาง</span><i>${(FSTYLE_BEATS[x.st]||[]).map(flBd).join("")}</i><span>แพ้ทาง</span><i>${Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(x.st)).map(flBd).join("")}</i></div>
-   <p class="meta">ปุ่ม "อัปให้เลย" จะลงแต้มตามแนวนี้ทุกครั้ง</p>
-   ${rdy?`<button class="btn gold" data-act="skauto" data-id="${f.id}">อัปแนวนี้เลย · มี ${f.sp} แต้ม</button>`:""}
-   ${s&&s.mode==="reset"?`<button class="btn" data-act="flsty" data-id="${f.id}" data-v="${li}">รีเซ็ตแล้วเปลี่ยนแนวทันที · ${s.cost?fmt(s.cost):"ครั้งแรกฟรี"}</button>`:""}`;}
-function skSheetHTML(f,mine){const k=UI.skSh;if(!k)return "";if(k==="pow"){const L=TRAITS[f.id]||[],me=f.camp==="player",cur=traitOf(f);return skSheet(k,f,"พลังแฝง",`${L.map(t=>`<div class="q-pwx${t.id===cur?" on":""}"><b>${t.name}${t.id===cur?" <i>ใช้อยู่</i>":""}</b><p class="skc-d">${t.desc}${t.id==="grit"&&f.grit?` <b class="goldt">สะสมแล้ว +${Math.round(f.grit*100)}%</b>`:""}</p></div>`).join("")}${me?`<p class="meta">Lv.${traitLv(f)}/${TR_MAX} · ${trStrength(traitLv(f),Math.round(traitK(f)*100))}</p>`:""}`);}
-  if(k==="way"&&mine&&skAimOf(f)>=0)return skSheet(k,f,"อยากให้เป็นมวยแบบไหน",skWayHTML(f));
-  if(k==="ram"&&mine)return skSheet(k,f,"ท่ารำไหว้ครู",ramCardHTML(f));
-  if(k==="sig"){const s=SIGNATURE[f.id],on=s&&hasSignature(f);return skSheet(k,f,"ท่าไม้ตาย",`${s?`<div class="q-sg${on?" on":""}"><span class="q-big">${PIC("s_fin")}</span><div><b>${s.name}</b><p class="skc-d">${s.desc}</p></div></div>${on?'<p class="meta">ออกเองตอนชก ไม่ใช้ช่องท่า</p>':`<div class="q-lvr"><b>♥ ${Math.round(f.bond||0)}/60</b><span class="q-hb"><i style="width:${Math.min(100,(f.bond||0)/60*100)}%"></i></span></div><p class="meta">สนิทกันครบ 60 แล้วจะใช้ได้</p>`}`:""}${skPerk(f)}`);}
+  return `<div class="q-ways" role="radiogroup" aria-label="どんな選手に育てる？">${L.map(w=>`<button role="radio" aria-checked="${w.i===li}" data-act="skway" data-id="${f.id}" data-v="${w.i}"><i class="q-ic">${PIC(ic[w.i])}</i><span><b>${FSTYLE[w.st]}</b><small>振り先：${esc(w.name)}</small></span><em>${w.cur?"いま":`あと${w.need}pt`}</em></button>`).join("")}</div>
+   <div class="shw"><span>得意</span><i>${(FSTYLE_BEATS[x.st]||[]).map(flBd).join("")}</i><span>不利</span><i>${Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(x.st)).map(flBd).join("")}</i></div>
+   <p class="meta">「おまかせ」はいつもこのスタイルに振ります</p>
+   ${rdy?`<button class="btn gold" data-act="skauto" data-id="${f.id}">このスタイルで強化 · ${f.sp}pt</button>`:""}
+   ${s&&s.mode==="reset"?`<button class="btn" data-act="flsty" data-id="${f.id}" data-v="${li}">リセットして今すぐ変更 · ${s.cost?fmt(s.cost):"初回は無料"}</button>`:""}`;}
+function skSheetHTML(f,mine){const k=UI.skSh;if(!k)return "";if(k==="pow"){const L=TRAITS[f.id]||[],me=f.camp==="player",cur=traitOf(f);return skSheet(k,f,"潜在能力",`${L.map(t=>`<div class="q-pwx${t.id===cur?" on":""}"><b>${t.name}${t.id===cur?" <i>使用中</i>":""}</b><p class="skc-d">${t.desc}${t.id==="grit"&&f.grit?` <b class="goldt">蓄積 +${Math.round(f.grit*100)}%</b>`:""}</p></div>`).join("")}${me?`<p class="meta">Lv.${traitLv(f)}/${TR_MAX} · ${trStrength(traitLv(f),Math.round(traitK(f)*100))}</p>`:""}`);}
+  if(k==="way"&&mine&&skAimOf(f)>=0)return skSheet(k,f,"どんな選手に育てる？",skWayHTML(f));
+  if(k==="ram"&&mine)return skSheet(k,f,"ワイクルーの舞",ramCardHTML(f));
+  if(k==="sig"){const s=SIGNATURE[f.id],on=s&&hasSignature(f);return skSheet(k,f,"必殺技",`${s?`<div class="q-sg${on?" on":""}"><span class="q-big">${PIC("s_fin")}</span><div><b>${s.name}</b><p class="skc-d">${s.desc}</p></div></div>${on?"<p class=\"meta\">試合中に自動で発動。スロットは使いません</p>":`<div class="q-lvr"><b>♥ ${Math.round(f.bond||0)}/60</b><span class="q-hb"><i style="width:${Math.min(100,(f.bond||0)/60*100)}%"></i></span></div><p class="meta">親密度60で使えるようになります</p>`}`:""}${skPerk(f)}`);}
   return "";}
 
 /* top = what she takes into the ring; middle = one family, its branch and its tree; bottom = the points, or the move you tapped with its button, right under the thumb */
 function skPageHTML(f,mine){const L=skillList(f.id),M=skOpen(f,mine),s=skPicked(f,M),k=M.fam,c=k==="b"?SK_BC:skSchool(L).color;
   return `<div class="q-scrl" data-sk="skpage"><div class="q-top">${skTopHTML(f,mine,s)}</div><div class="q-side">${skFamHTML(f,mine,L,M)}<div class="q-scr${s?" dt":""}" data-sk="sktree" style="--qc:${c}">${skTreeCol(f,M[k],mine,s,k)}</div></div></div>
-   <div class="q-dock">${mine?skGrp("อัปสกิล",skPointsHTML(f,skReady(f))):""}${s?skBarHTML(f,mine,s):""}</div>
+   <div class="q-dock">${mine?skGrp("スキル強化",skPointsHTML(f,skReady(f))):""}${s?skBarHTML(f,mine,s):""}</div>
    ${skSheetHTML(f,mine)}`;}
 /* on a short phone the whole page scrolls: choosing a branch brings the two tabs to the top, and a tapped move is kept clear of the panel under it */
 function skKeep(v){const P=document.querySelector(".q-scrl"),F=document.querySelector(".q-fam"),S=document.querySelector(".q-scr");if(!P||!F||!S)return;const page=getComputedStyle(P).display!=="contents"&&P.scrollHeight>P.clientHeight+4&&getComputedStyle(P).overflowY==="auto";
@@ -28995,7 +28943,7 @@ Object.assign(ACT,{
   skshbg:(d,e)=>{if(e.target.classList.contains("skpop-ov")){UI.skSh=null;render();}},
   /* an empty slot: put in the move you are looking at, else the first one she knows and does not carry */
   skput:d=>{const f=G.F[d.id];if(!f)return;const eq=equipped(f),ok=s=>s&&!s.passive&&f.skills[s.id]>0&&!eq.includes(s.id),k=UI.skSel&&UI.skSel.startsWith(d.id+":")?skillDef(d.id,UI.skSel.slice(d.id.length+1)):null,s=ok(k)?k:skillList(d.id).find(ok);
-    if(!s){popToast("อัปท่าก่อน แล้วค่อยใส่ขึ้นชก");return;}skAim(d.id,s.id,1);ACT.equip({id:d.id,v:s.id});}
+    if(!s){popToast("先に技を覚えてからセットしよう");return;}skAim(d.id,s.id,1);ACT.equip({id:d.id,v:s.id});}
 });
 {const _f=ACT.fighter;ACT.fighter=function(d){if(!(UI.modal&&UI.modal.type==="fighter"&&UI.modal.id===d.id)){UI.skTwo=null;UI.skSel=null;}UI.skSh=null;return _f.apply(this,arguments);};
  const _y=ACT.flsty;ACT.flsty=function(){UI.skSh=null;return _y.apply(this,arguments);};
@@ -29087,10 +29035,10 @@ function skShow(id,P){const f=G.F[id];if(!f)return;skStop();const L=skillList(id
   SKF.n=now-SKF.at<1700?Math.min(7,SKF.n+1):0;SKF.at=now;const quick=SKF.n>0,h=quick?120:230,many=up.length>1||(up[0]&&f.skills[up[0].id]-(P.sk[up[0].id]||0)>1),steps=up.reduce((n,s)=>n+f.skills[s.id]-(P.sk[s.id]||0),0);
   const s=up.slice().sort((a,b)=>(b.row||0)+(b.nd||0)*2-(a.row||0)-(a.nd||0)*2)[0],r=s?f.skills[s.id]:0,k=pow?"pow":many?"auto":skKind(s),max=!pow&&r>=3&&!many,col=pow?SK_COL.pow:SK_COL[k];
   const nodeOf=v=>document.querySelector(`.q-nd[data-v="${CSS.escape(v)}"]`),open=pow?[]:[...skCan(f)].filter(v=>!P.can.has(v)&&!(f.skills[v]>0)&&!up.some(q=>q.id===v)&&nodeOf(v)),live=document.getElementById("live");
-  if(live)live.textContent=pow?`พลังแฝง Lv.${traitLv(f)}`:many?`อัปสกิลให้ ${steps} ขั้น`:`${s.name} ขั้น ${r}`;
+  if(live)live.textContent=pow?`潜在能力 Lv.${traitLv(f)}`:many?`技を習得：${steps} 回アップグレード`:`${s.name} 段階 ${r}`;
   SKF.snd={w:k,r:many?2:pow?2:r,n:SKF.n,h:h/1000,open:Math.min(3,open.length),od:.32,many:many?Math.min(9,steps):0};AU.sfx("skup");
   try{window.MTM_STATS&&MTM_STATS.track("skill_up",{who:id,k:pow?"power":many?"auto":skillKind(s).k,r:pow?traitLv(f):many?steps:r,way:many?(typeof fightStyle==="function"?fightStyle(f):""):""});}catch(e){}
-  if(JUICE_RM()){popToast(pow?`พลังแฝง Lv.${traitLv(f)}`:many?`อัปสกิลให้ ${steps} ขั้น`:`${s.name} ขั้น ${r}`,"ok");return;}
+  if(JUICE_RM()){popToast(pow?`潜在能力 Lv.${traitLv(f)}`:many?`技を習得：${steps} 回アップグレード`:`${s.name} 段階 ${r}`,"ok");return;}
   buzz(max?[20,60,40]:18);
   /* the counter drops, a point flies to the picture */
   const star=document.querySelector(".q-star")||document.querySelector(".q-go"),N=pow?document.querySelector('.q-pow .q-cap [aria-pressed="true"]'):null,vis=up.map(q=>[q,nodeOf(q.id)]).filter(q=>q[1]);
@@ -29105,8 +29053,8 @@ function skShow(id,P){const f=G.F[id];if(!f)return;skStop();const L=skillList(id
   const S=!pow&&!many&&(SPECIALS[id]||[]).find(m=>!m.dodge&&(m.sk===s.id||(max&&m.w===k))),sheet=S?img(spriteFile(loyImg(id,S.img,f))):null,T=(TRAITS[id]||[]).find(t=>t.id===traitOf(f)),ny=!pow&&vis[0]?skMid(vis[0][1])[1]:null,nm=s&&!many?skNums(s,r-1||0,true):null;
   if(document.querySelector(".q-sheet")){return;}
   skCut(f,{k,col:max?"#ffb52e":col,max,hit:h,len:max?1750:many?1500:quick?1000:1250,quick,y:many?null:ny,th:s&&!many&&!pow?SX_ID[s.id]:"",sheet,hi:S?(SP_HIT[S.img]!=null?SP_HIT[S.img]:5):5,
-    tag:pow?`พลังแฝง Lv.${P.lv} ▸ ${traitLv(f)}`:many?`แนว${FSTYLE[fightStyle(f)]}`:max?"เต็มขั้น!":r===1?"ท่าใหม่!":`ขั้น ${r-1} ▸ ${r}`,name:pow?(T?T.name:"พลังแฝง"):many?`อัปให้แล้ว ${steps} ขั้น`:s.name,
-    fx:pow?[["ทำงาน",Math.round(P.k*100)+"%",Math.round(traitK(f)*100)+"%"]]:many?up.slice(0,2).map(q=>[q.name,"",""]).filter(q=>0):nm.slice(0,3).filter(q=>q[2]).map(([l,a,b])=>[l.trim(),r>1?a:"",b])});}
+    tag:pow?`潜在能力 Lv.${P.lv} ▸ ${traitLv(f)}`:many?`スタイル：${FSTYLE[fightStyle(f)]}`:max?"極めた！":r===1?"新しい技！":`ランク${r-1} ▸ ${r}`,name:pow?(T?T.name:"潜在能力"):many?`強化完了 ${steps} 回アップグレード`:s.name,
+    fx:pow?[["効果",Math.round(P.k*100)+"%",Math.round(traitK(f)*100)+"%"]]:many?up.slice(0,2).map(q=>[q.name,"",""]).filter(q=>0):nm.slice(0,3).filter(q=>q[2]).map(([l,a,b])=>[l.trim(),r>1?a:"",b])});}
 /* put on: the picture jumps from the panel into its slot */
 {const _e=ACT.equip;ACT.equip=function(d){const f=G.F[d.id],a=f?equipped(f).includes(d.v):true,big=document.querySelector(".q-det .q-big"),from=big&&skMid(big),r=_e.apply(this,arguments);if(!f||a||!equipped(f).includes(d.v)||!hasTree(d.id))return r;
   AU.sfx("skeq");const i=equipped(f).indexOf(d.v),slot=document.querySelectorAll(".q-sl .q-s")[i];if(!slot||JUICE_RM())return r;const s=skillDef(d.id,d.v),[x1,y1]=skMid(slot),[x0,y0]=from||[x1,y1+60],e=skEl("skput",0,0,PIC(skMotif(s)));slot.classList.add("q-hide");
@@ -29150,7 +29098,7 @@ function fsShadow(x,s,t,foot,h,flip){const out=flip?1:-1;let cx=s.x,rw=h*.23,rh=
    then: "no icons, just the word, quick and fun, never cluttered; the guard must not look like a magic barrier, keep it ordinary; the dodge splits too much, a hint is enough;
    effects should climb a scale: basics light but readable, the high ones big" =================
    Basics: one word, one tiny pixel sign of what happened, gone in under half a second. Critical and counter-critical: bigger letters, a burst of pixels, the ring holds its breath. */
-const RF={dodge:{t:"หลบ!",c:"#bfe3ff"},slip:{t:"เบี่ยง!",c:"#bfe3ff"},back:{t:"ถอย!",c:"#bfe3ff"},guard:{t:"การ์ด!",c:"#ffffff"},check:{t:"บล็อก!",c:"#ffffff"},ctr:{t:"สวนกลับ!",c:"#ffe36b"},crit:{t:"คริติคอล!",c:"#ffd34a",b:1},cctr:{t:"สวนคริ!!",c:"#ff9ae6",b:1},cut:{t:"แตก!",c:"#ff8a97"}};
+const RF={dodge:{t:"回避！",c:"#bfe3ff"},slip:{t:"かわした！",c:"#bfe3ff"},back:{t:"バック！",c:"#bfe3ff"},guard:{t:"ガード！",c:"#ffffff"},check:{t:"ブロック！",c:"#ffffff"},ctr:{t:"カウンター！",c:"#ffe36b"},crit:{t:"会心！",c:"#ffd34a",b:1},cctr:{t:"会心カウンター!!",c:"#ff9ae6",b:1},cut:{t:"カット！",c:"#ff8a97"}};
 PIC_G.s_cut=["","..........r","..........r",".........rRr",".........rRr","........rRrrr","........rRrrr",".......rRrrrrr",".......rwrrrrr","......rRwrrrrrr","......rRrrrrrrd","......rRrrrrrrd","......rrrrrrrdd","......rrrrrrrdd",".......rrrrrdd","........dddddd"].map(r=>r);
 const rfGl=t=>typeof Intl!=="undefined"&&Intl.Segmenter?[...new Intl.Segmenter("th",{granularity:"grapheme"}).segment(t)].map(q=>q.segment):[...t];
 /* the small signs, painted on the quarter-size sheet: squares only */
@@ -29250,7 +29198,7 @@ const rcClean=(U,e)=>e.ev==="ko"&&(e.s==="x"||/โบกมือ/.test(e.t||"")
 const rcOn=(U,e)=>(e.ev==="kd"||e.ev==="ko")&&e.s!=="x"&&rcBout(U)&&!rcClean(U,e);
 /* how far apart the numbers are: each one takes longer to come (ms at x1) */
 const RC_GAP=[0,440,440,460,490,530,590,690,820,980];
-const RC_DN="ล้มแล้ว! กรรมการเข้ามานับ!",RC_UP=(n,r)=>`${n}ลุกไหว! กรรมการนับถึง ${r}`;
+const RC_DN="ダウン！ レフェリーがカウント開始！",RC_UP=(n,r)=>`${n}立った！ カウント${r}`;
 function rcStart(U,e,sd,now){if(!rcOn(U,e))return e.ev==="ko"&&rcBout(U)?koStart(U,e,sd,now,1250/(spdK()/1.35)):0;const S=FS,v=1.35/spdK(),ko=e.ev==="ko",def=sd==="A"?S.B:S.A,atk=sd==="A"?S.A:S.B,W=S.cv.width;rcStop();
   const hp=100*Math.max(0,(sd==="A"?e.hb:e.ha)??50)/((sd==="A"?U.F.B:U.F.A).hp0||100),r=ko?10:hp>=22?8:9,up=ko?0:hp>=48?5:hp>=22?6:8;
   const P=atk.anim==="special"&&atk.sp?atk.sp:null,pre=P?Math.min(1300,(P.hi||5)*(P.fr||90)+40):atk.anim==="suplex"||def.gnd?700:60,C={U,e,ko,def,atk,out:def.side==="A"?-1:1,sd,r,up,v,t0:now,hit:now+pre,slow:980*v,i:0,at:[],x0:0,cap:U.caption,base:atk.base,n:0,nT:0};
@@ -29310,7 +29258,7 @@ function koFront(x,K,t,W,H){const T=(t-K.t0)/K.v;if(T<0)return;const u=W/960,bea
   rcCrowd(x,W,H,Math.min(1,T/200,Math.max(0,K.len/K.v-T)/500),beat,t,.95);rcFlash(x,W,H,t+35,.4,.62,.9);
   /* paper thrown from the upper seats: flat squares that turn over as they fall */
   if(!HIT_CALM())for(let i=0;i<130;i++){const s=sxR(i*3+2),e=T-60-s*3000;if(e<0)continue;const y=-20+e*(.13+.1*sxR(i+7))*u*1.7;if(y>H)continue;const X=W*sxR(i*11+5)+Math.sin(e/260+i)*26,f=Math.abs(Math.sin(e/110+i)),z=8+(i%4)*4;x.fillStyle=KO_COL[i%5];x.fillRect(Math.round(X/4)*4,Math.round(y/4)*4,z,Math.max(4,Math.round(z*f/4)*4));}
-  if(T>150&&T<1750){const q=Math.min(1,(1750-T)/160);pxT(x,"ชนะน็อก!",W/2,H*.2-Math.abs(Math.sin(T/190))*5*u,92*u,"#ffd34a",{z:pxPop(T-150),st:"#ff2a3a",a:q});}}
+  if(T>150&&T<1750){const q=Math.min(1,(1750-T)/160);pxT(x,"KO勝ち！",W/2,H*.2-Math.abs(Math.sin(T/190))*5*u,92*u,"#ffd34a",{z:pxPop(T-150),st:"#ff2a3a",a:q});}}
 
 FS.mid=function(x,t){const C=FS.cnt,K=FS.kw,W=FS.cv.width,H=FS.cv.height,tt=FS._now||t;
   /* the lights go down on everything but the people in the ring */
@@ -29350,10 +29298,10 @@ if(typeof document!=="undefined")document.addEventListener("pointerdown",ev=>{co
 
 /* the numbers, in the lettering of the K.O. stamp */
 function rcNum(x,C,t,W,H){const v=C.v,u=W/960,X=W/2-C.out*W*.27,Y=H*.17; /* over the one still standing: nothing there moves */
-  if(C.landed&&!C.fin)pxT(x,"แตะข้าม ▸",W/2+C.out*W*.4,H*.06,30*u,"#ffffff",{a:.8});
+  if(C.landed&&!C.fin)pxT(x,"タップで飛ばす ▸",W/2+C.out*W*.4,H*.06,30*u,"#ffffff",{a:.8});
   if(C.n&&!C.fin){const e=(t-C.nT)/v,n=C.n,s=n>7&&e<340?(Math.floor(t/33)%2?4:-4)*u:0;pxT(x,n,X+s,Y,(n>8?168:n>7?156:138)*u,n>7?"#ff5a62":n>4?"#ffd34a":"#ffffff",{z:pxPop(e),r:n%2?-.05:.04,st:n>7?"#7a0014":n>4?"#c8451a":"#6a5a9c"});}
-  if(C.stood&&!C.fin){const e=(t-(C.sT||(C.sT=t)))/v;if(e<800)pxT(x,"ลุกไหว!",W/2-C.out*W*.04,H*.5,52*u,"#7dffae",{z:pxPop(e),a:Math.min(1,(800-e)/150)});}
-  if(C.fin){const e=(t-C.fT)/v;if(e<700)pxT(x,"ชก!",W/2,H*.15,112*u,"#ffd34a",{z:pxPop(e),r:-.08,st:"#ff2a3a",a:Math.min(1,(700-e)/150)});}}
+  if(C.stood&&!C.fin){const e=(t-(C.sT||(C.sT=t)))/v;if(e<800)pxT(x,"立った！",W/2-C.out*W*.04,H*.5,52*u,"#7dffae",{z:pxPop(e),a:Math.min(1,(800-e)/150)});}
+  if(C.fin){const e=(t-C.fT)/v;if(e<700)pxT(x,"ファイト！",W/2,H*.15,112*u,"#ffd34a",{z:pxPop(e),r:-.08,st:"#ff2a3a",a:Math.min(1,(700-e)/150)});}}
 
 /* ---------- sounds ----------
    (Man: "I don't like the counting voices, they are spooky — no voices at all") drums, a heart, a bell and the stand's own noise; the tension is in how the drums close in */
@@ -29485,7 +29433,7 @@ function abFx(x,k,t,W,H,ac,cx,cy){const u=Math.min(W,H),P=(X,Y,s,c)=>{x.fillStyl
   x.globalAlpha=1;if(k==="flash"){const b=t%2300;if(b<150){x.globalAlpha=.6*(1-b/150);x.fillStyle="#fff";x.fillRect(0,0,W,H);}for(let i=0;i<3;i++){const b2=(t+i*770)%2300;if(b2<200){x.globalAlpha=1-b2/200;const s=u*.05,X=W*(.12+i*.36),Y=H*.14;x.fillStyle="#fff";x.fillRect(X-s*2,Y-s*.2,s*4,s*.4);x.fillRect(X-s*.2,Y-s*2,s*.4,s*4);}}x.globalAlpha=1;}}
 
 /* the scene shown while it happens uses the same painting, wide */
-const AB_CAP={drum:"กลองแขกขึ้นจังหวะ ทุกคนเตะตามกลอง",run:"เข้าที่… ระวัง… ไป!",somtam:"ตำไปคุยไป คิวยาวถึงหน้าถนน",live:"เปิดกล้องแล้ว ของค่ายเราหมดไวมาก",mask:"แจกหน้ากากทีละบ้าน ชาวบ้านยิ้มทั้งซอย",ramfuk:"ฝึกรำไหว้ครูใต้ต้นไม้ใหญ่",bootcamp:"สองวันเต็ม ตื่นก่อนพระอาทิตย์ทุกเช้า",coachclinic:"ครูแดงสอนครูมวยรุ่นใหม่",charity:"คืนนี้ชกเพื่อโรงเรียนในอำเภอ",spa:"ประคบสมุนไพรริมบึงบัว",gh_bigmerit:"เลี้ยงพระที่ค่าย ช่วยกันทั้งวัน",gh_phapa:"ขบวนผ้าป่าเข้าวัด",gh_kathin:"งานกฐินของค่ายเรา",gh_ordain:"ส่งเณรเข้าโบสถ์ยามเย็น",gh_offer:"วางของไหว้เงียบ ๆ ใต้ต้นไม้ใหญ่",gh_shrine:"ตั้งศาลใหม่ข้างกอกล้วย",gh_wood:"ไม้สักจากแพร่มาถึงแล้ว",gh_morphi:"พิธีเริ่มตอนพระอาทิตย์ตก",xm_tani_gift:"วางของขวัญไว้ที่กอกล้วย"};
+const AB_CAP={drum:"太鼓が鳴れば、みんなで拍子に合わせて蹴る",run:"位置について…よーい…ドン！",somtam:"おしゃべりしながら搗いて、行列は道路まで",live:"配信スタート、グッズがすぐ完売",mask:"一軒ずつマスクを配って、路地中が笑顔",ramfuk:"大木の下でワイクルーの稽古",bootcamp:"まる二日、毎朝太陽より早起き",coachclinic:"デーン先生、次の世代の先生を育てる",charity:"今夜は地元の学校のために戦う",spa:"蓮池のほとりでハーブボール",gh_bigmerit:"お坊さんを招いて、みんなで一日お手伝い",gh_phapa:"お布施の行列がお寺へ",gh_kathin:"うちのジムのカティン祭",gh_ordain:"夕暮れ、見習い僧を本堂へ",gh_offer:"大木の下へ、静かにお供え",gh_shrine:"バナナの木のそばに新しい祠を",gh_wood:"プレーからチーク材が届いた",gh_morphi:"儀式は日没とともに",xm_tani_gift:"バナナの木の下に贈り物をそっと"};
 for(const k in AB_CAP)if(!CFX[k])CFX[k]={bg:"gym",cap:AB_CAP[k]};
 {const _d=drawCampFx;drawCampFx=function(x,k,t){if(!AB[k])return _d(x,k,t);const c=x.canvas,W=c._lw||c.width,H=c._lh||c.height;if(c._ls)x.setTransform(c._ls,0,0,c._ls,0,0);abScene(x,k,t,W,H,1);};}
 
@@ -29543,21 +29491,21 @@ FXN.abplay=(D,t)=>{SV.n(D,t,"bandpass",700,1,.12,.16,3400,.03);[72,79,84,91].for
 PIC_G.s_disc=["...kkkkkk...",".kkqqppqqkk.",".kqpkkkkqqk.","kqpkqqqqkkqk","kqkqkrrkqkqk","kpkqrwwrqkpk","kpkqrwwrqkpk","kqkqkrrkqkqk","kqkkqqqqkpqk",".kqqkkkkpqk.",".kkqqppqqkk.","...kkkkkk..."];
 PIC_G.s_grid=["............",".kkkkk.kkkkk",".kgggk.kpppk",".kgggk.kpppk",".kkkkk.kkkkk","............",".kkkkk.kkkkk",".kbbbk.krrrk",".kbbbk.krrrk",".kkkkk.kkkkk","............"];
 const abView=()=>SETTINGS.actView==="grid"?"grid":"disc";
-const abTog=()=>{const v=abView();return `<span class="abtg" role="group" aria-label="รูปแบบการแสดง">${[["disc","s_disc","ปกอัลบั้ม"],["grid","s_grid","ตาราง"]].map(([k,i,n])=>`<button data-act="abview" data-v="${k}" aria-pressed="${v===k}" aria-label="${n}">${PIC(i)}</button>`).join("")}</span>`;};
+const abTog=()=>{const v=abView();return `<span class="abtg" role="group" aria-label="表示形式">${[["disc","s_disc","ジャケット"],["grid","s_grid","一覧"]].map(([k,i,n])=>`<button data-act="abview" data-v="${k}" aria-pressed="${v===k}" aria-label="${n}">${PIC(i)}</button>`).join("")}</span>`;};
 const abName=k=>{const a=CAMP_ACTIONS[k];return a?(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name):"";};
 /* what it gives and costs, one chip each */
 const abIc=p=>/฿|เงิน|ขาย/.test(p)?"coin":/ชื่อเสียง/.test(p)?"star":/กำลังใจ|เชื่อใจ/.test(p)?"heart":/ล้า/.test(p)?(/ล้า [+]/.test(p)?"sweat":"s_breath"):/EXP|ท่า|เทป/.test(p)?"s_book":/เจ็บ/.test(p)?"s_band":/สวย/.test(p)?"s_school":/เตะ/.test(p)?"kick":/หมัด/.test(p)?"punch":/ความเร็ว/.test(p)?"s_fly":/ความอึด/.test(p)?"s_iron":"s_bolt";
-function abGain(k){const a=CAMP_ACTIONS[k],T=ACT_TIERS[k],tr=T?actTier(G,k):0,g=!tr&&typeof ACT_GIVE!=="undefined"&&ACT_GIVE[k],L=g?g.flatMap(q=>q.match(/(?:EXP ทุกคน|[^\s]+)(?:\s[+−~]฿?[\d,.]+)?/g)||[]):String(T&&T.d&&T.d[tr]||a.desc||"").split(" · ").filter(p=>!/^มินิเกม/.test(p));return L.slice(0,4).map(p=>{const bad=/ล้า \+/.test(p);return `<li class="${bad?"bad":""}">${PIC(abIc(p))}<span>${esc(p.replace(/^ได้ (?=[฿~])/,"เงิน +"))}</span></li>`;}).join("");}
+function abGain(k){const a=CAMP_ACTIONS[k],T=ACT_TIERS[k],tr=T?actTier(G,k):0,g=!tr&&typeof ACT_GIVE!=="undefined"&&ACT_GIVE[k],L=g?g.flatMap(q=>q.match(/(?:EXP ทุกคน|[^\s]+)(?:\s[+−~]฿?[\d,.]+)?/g)||[]):String(T&&T.d&&T.d[tr]||a.desc||"").split(" · ").filter(p=>!/^มินิเกม/.test(p));return L.slice(0,4).map(p=>{const bad=/ล้า \+/.test(p);return `<li class="${bad?"bad":""}">${PIC(abIc(p))}<span>${esc(p.replace(/^ได้ (?=[฿~])/,"お金 +"))}</span></li>`;}).join("");}
 function abInfo(k,i,n){const a=CAMP_ACTIONS[k];if(!a)return "";const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost,used=G.campUsed;
   return `<div class="abnm"><b>${esc(abName(k))}</b>${actStars(G,k)}</div><ul class="abch">${lock?`<li class="lk">${PIC("s_school")}<span>${esc(String(lock))}</span></li>`:abGain(k)}</ul>
-   <div class="abct"><button class="abar" data-act="abgo" data-v="-1" aria-label="ก่อนหน้า" ${i?"":"disabled"}>◂</button>
-    ${lock?`<button class="btn abpl" disabled>ยังไม่เปิด</button>`:used?`<button class="btn abpl" disabled>${used===k?"ทำไปแล้วสัปดาห์นี้":"สัปดาห์นี้ทำกิจกรรมแล้ว"}</button>`:`<button class="btn gold abpl" data-act="${a.mg?"abmg":"abdo"}" data-v="${k}" ${poor?"disabled":""}><i>▶</i>${a.mg?"เล่นเอง":"ทำเลย"}${a.cost?`<em>${fmt(a.cost)}</em>`:""}</button>`}
-    <button class="abar" data-act="abgo" data-v="1" aria-label="ถัดไป" ${i<n-1?"":"disabled"}>▸</button></div>
-   <p class="abft">${poor&&!lock&&!used?`<span class="no">ขาดอีก ${fmt(a.cost-G.cash)}</span>`:a.mg&&!lock&&!used?`<button class="abskip" data-act="abdo" data-v="${k}">ข้ามเกม · ${esc(a.skip||"")}</button>`:`<span>${i+1} / ${n}</span>`}</p>`;}
+   <div class="abct"><button class="abar" data-act="abgo" data-v="-1" aria-label="前へ" ${i?"":"disabled"}>◂</button>
+    ${lock?`<button class="btn abpl" disabled>未開放</button>`:used?`<button class="btn abpl" disabled>${used===k?"今週は完了":"今週は活動済み"}</button>`:`<button class="btn gold abpl" data-act="${a.mg?"abmg":"abdo"}" data-v="${k}" ${poor?"disabled":""}><i>▶</i>${a.mg?"プレイ":"やる"}${a.cost?`<em>${fmt(a.cost)}</em>`:""}</button>`}
+    <button class="abar" data-act="abgo" data-v="1" aria-label="次へ" ${i<n-1?"":"disabled"}>▸</button></div>
+   <p class="abft">${poor&&!lock&&!used?`<span class="no">あと${fmt(a.cost-G.cash)}</span>`:a.mg&&!lock&&!used?`<button class="abskip" data-act="abdo" data-v="${k}">ゲームを飛ばす · ${esc(a.skip||"")}</button>`:`<span>${i+1} / ${n}</span>`}</p>`;}
 {const _h=campActsHTML;campActsHTML=function(){const h=_h.apply(this,arguments),M=UI.modal;if(!M||M.pick||typeof G==="undefined"||!G)return h;const i0=h.indexOf('<div class="acts">');if(i0<0)return h;const head=h.slice(0,i0).replace("</h2>",`</h2>${abTog()}`),K=[...h.slice(i0).matchAll(/data-act="campick" data-v="(\w+)"/g)].map(m=>m[1]).filter(k=>CAMP_ACTIONS[k]);
   if(abView()==="grid"||K.length<2)return `<div class="abhead">${head}</div>${h.slice(i0)}`;
   M.K=K;if(!M.at||!K.includes(M.at)){const w=abTour();M.at=w&&K.includes(w)?w:G.campUsed&&K.includes(G.campUsed)?G.campUsed:K[0];}const i=K.indexOf(M.at);
-  return `<div class="abhead">${head}</div><div class="abx" style="--ac:${abOf(M.at).ac}"><div class="abv" tabindex="0" role="listbox" aria-label="เลือกกิจกรรม">${K.map((k,j)=>{const lk=campActLocked(G,CAMP_ACTIONS[k]);return `<div class="abit${lk?" lk":""}" data-i="${j}"><span class="abdk" aria-hidden="true"><i></i></span><button class="abcv" data-act="campick" data-v="${k}" role="option" aria-selected="${j===i}" aria-label="${esc(abName(k))}" ${lk?"disabled":""} style="--ac:${abOf(k).ac}"><canvas data-ab="${k}"></canvas>${CAMP_ACTIONS[k].mg&&!lk?`<span class="abmg">${JOY_PX}MINIGAME</span>`:""}${G.campUsed===k?`<span class="abok">✓ ทำแล้ว</span>`:""}${lk?`<span class="ablk">${PIC("s_school")}</span>`:""}</button></div>`;}).join("")}</div>
+  return `<div class="abhead">${head}</div><div class="abx" style="--ac:${abOf(M.at).ac}"><div class="abv" tabindex="0" role="listbox" aria-label="活動を選ぶ">${K.map((k,j)=>{const lk=campActLocked(G,CAMP_ACTIONS[k]);return `<div class="abit${lk?" lk":""}" data-i="${j}"><span class="abdk" aria-hidden="true"><i></i></span><button class="abcv" data-act="campick" data-v="${k}" role="option" aria-selected="${j===i}" aria-label="${esc(abName(k))}" ${lk?"disabled":""} style="--ac:${abOf(k).ac}"><canvas data-ab="${k}"></canvas>${CAMP_ACTIONS[k].mg&&!lk?`<span class="abmg">${JOY_PX}MINIGAME</span>`:""}${G.campUsed===k?`<span class="abok">✓ 済み</span>`:""}${lk?`<span class="ablk">${PIC("s_school")}</span>`:""}</button></div>`;}).join("")}</div>
    <div class="abinf">${abInfo(M.at,i,K.length)}</div></div>`;};}
 /* the guide may be asking for one activity by name: start on it */
 function abTour(){try{const s=gtStep&&gtStep();const m=s&&s.sel&&String(s.sel[0]).match(/campick"\]\[data-v="(\w+)"/);return m?m[1]:null;}catch(e){return null;}}
@@ -29682,7 +29630,7 @@ const FM_MEL=[AU.MEL,AU.MEL,[76,0,74,76,79,0,76,74,71,0,74,0,76,74,71,0,69,0,71,
 /* ================= v1.91.561 (Man, 27 Dec 2026): "you can add a lot more lines for when I give a present, so they don't repeat" =================
    Around the line about the present itself: sometimes a word as you walk up (o), and nearly always one more after it — by how close you are (1 = heart level 1–4, 2 = 5–10, 3 = 11 and up)
    or by what she is going through right now: just won (w), just lost (l), a bout in the next days (b), hurt (h), worn out (t). A line does not come back until all the others have been heard. */
-const GTK={"kati":{"o":["เดี๋ยวก่อนค่ะ… ผู้จัดการซ่อนอะไรไว้ข้างหลังคะ","หนูได้ยินเสียงกระดาษห่อของขวัญ หูหนูไวนะคะเรื่องนี้","ให้หนูหลับตาก่อนไหมคะ …หลับแล้วค่ะ แอบดูนิดเดียว"],"1":["หนูไม่ค่อยได้ของขวัญนอกวันเกิดเลยค่ะ ต้องทำหน้ายังไงดีคะ","ขอแกะตรงนี้เลยได้ไหมคะ …แกะแล้วค่ะ ถามช้าไป","เดี๋ยวหนูซ้อมเพิ่มให้อีกสามยกเลยค่ะ ถือว่าหายกันนะคะ","เทปติดนิ้วหนูหมดแล้วค่ะ ผู้จัดการห่อแน่นไปไหมคะเนี่ย","ขอบคุณค่ะ! วันนี้หนูจะต่อยกระสอบให้เสียงดังกว่าเดิมเลย"],"2":["ผู้จัดการรู้ไหมคะ ช่วงนี้หนูตื่นก่อนนาฬิกาปลุกทุกวันเลย","หนูลองหัดผิวปากมาสามวันแล้วค่ะ ฟังนะคะ …ไม่ออก","ของที่ผู้จัดการเลือกไม่เหมือนที่คนอื่นเลือกเลยค่ะ เหมือนคิดมาแล้ว","ตอนเด็กหนูไม่กล้าขอบคุณใครเสียงดังค่ะ ตอนนี้ขอบคุณค่ะ!! ดังพอไหมคะ","หนูมีเพื่อนชื่อนุ่น เดี๋ยวโทรไปอวดค่ะ เขาต้องหมั่นไส้แน่","วันนี้ผู้จัดการยิ้มเก่งกว่าหนูอีกนะคะ ใครให้ของใครกันแน่"],"3":["หนูอยากให้คืนบ้างค่ะ แต่คิดไม่ออกว่าคุณขาดอะไร …บอกหน่อยได้ไหมคะ","เมื่อก่อนหนูชอบอยู่คนเดียวเงียบ ๆ นะคะ ตอนนี้เงียบแล้วคิดถึงเสียงคุณบ่นค่ะ","ถ้าวันไหนหนูดื้อ คุณหยิบเรื่องของขวัญมาขู่ได้เลยนะคะ ได้ผลแน่","เดินกลับด้วยกันไหมคะ หนูจะเดินช้า ๆ ของขวัญจะได้ถึงห้องช้าหน่อย","หนูจำได้หมดนะคะว่าชิ้นไหนได้วันไหน ถามได้เลย …ถามสิคะ","เวลาคุณให้ของ หนูดีใจตรงที่คุณนึกถึงหนูตอนเดินผ่านร้านค่ะ"],"w":["เพิ่งชนะมาแล้วยังได้ของอีก วันนี้หนูโชคดีเกินไปแล้วค่ะ","ถ้าชนะแล้วได้แบบนี้ทุกครั้ง หนูจะชนะไปเรื่อย ๆ เลยนะคะ"],"l":["แพ้มาแท้ ๆ ยังได้ของขวัญ… หนูจะร้องไห้หรือหัวเราะดีคะ","ขอบคุณที่ไม่พูดเรื่องไฟต์นะคะ …ไฟต์หน้าหนูจะเป็นคนพูดเอง"],"b":["อีกไม่กี่วันก็ขึ้นชกแล้ว หนูจะเอาไว้ข้างหมอนเป็นตัวนำโชคค่ะ","ก่อนไฟต์หนูกินไม่ค่อยลง แต่ตอนนี้ยิ้มออกแล้วค่ะ"],"h":["เจ็บอยู่ก็ยังแกะของขวัญได้ค่ะ มือยังดี ใจยังดีมาก","หมอให้นอนเฉย ๆ …มีของมาให้นอนมองแบบนี้ก็พอไหวค่ะ"],"t":["ขาหนูสั่นอยู่เลยค่ะ ขอนั่งรับของขวัญนะคะ","เหนื่อยจนลืมชื่อท่าไปแล้ว แต่ไม่ลืมขอบคุณนะคะ"]},"mali":{"o":["เอ๊ะ~ วันนี้ผู้จัดการเดินมาแบบมีพิรุธนะคะ","มะลิทายนะ~ ของกินหรือของใช้ …อย่าเพิ่งบอก!","คุณคะ~ ถุงนั้นมีชื่อมะลิเขียนอยู่ใช่ไหมคะ"],"1":["ร้านนี้ลดราคาอยู่ใช่ไหมคะ …มะลิดูออกนะ แต่ดีใจเหมือนเดิม~","ขอถ่ายรูปส่งให้แม่ก่อนนะคะ แม่ชอบถามว่าที่นี่ใจดีไหม","มะลิห่อของเก่งนะคะ ปีใหม่นี้จ้างมะลิห่อได้ ชิ้นละสิบบาท~","ขอบคุณค่า~ วันนี้มะลิจะล้างจานแทนทุกคนเลย …ยกเว้นหม้อแกง","เก็บริบบิ้นไว้นะคะ มะลิจะเอาไปผูกผมพรุ่งนี้"],"2":["เมื่อคืนพระเอกละครเพิ่งให้ของขวัญนางเอกเลยค่ะ ผู้จัดการแอบดูเหรอคะ~","มะลิคิดในใจแล้วว่าราคาเท่าไหร่ …แล้วก็ลืมไปแล้วค่ะ ไม่อยากคิด","ลองขนมครกสูตรใหม่ไหมคะ แลกกัน~ สูตรนี้ไม่ใส่แกงไตปลาแล้วค่ะ","วันนี้มีคนมาแซวมะลิที่ตลาดค่ะ มะลิเลยบอกว่ามีคนให้ของขวัญแล้ว~","เวลามะลิเงียบ แปลว่าดีใจมากนะคะ …นี่กำลังเงียบอยู่","ถ้าฟ้ามาแย่งกินนะคะ มะลิจะดุ! ดุจริง ๆ ด้วย"],"3":["ต่อหน้าคนอื่นมะลิยิ้มเก่งค่ะ แต่ตอนนี้ไม่ได้ฝืนเลยนะ","วันนี้มะลิหงุดหงิดทั้งเช้าเลยค่ะ …บอกคุณคนเดียวนะ พอเห็นหน้าก็หาย","มะลิเก็บเงินได้เท่าไหร่แล้วรู้ไหมคะ วันเปิดร้านคุณต้องนั่งโต๊ะแรกนะ","เวลาอยู่กับคุณ มะลิไม่ต้องคิดเลขเลยค่ะ สบายหัวดี","พวงมาลัยวันนี้มะลิร้อยเผื่อไว้พวงหนึ่ง …ก็เผื่อคุณนั่นแหละ","ถ้าวันหนึ่งมะลิไม่น่ารักแล้ว ก็ห้ามเลิกให้นะคะ …สัญญานะ"],"w":["ชนะแล้วได้ของ มะลิจดเป็นรายรับนะคะ ฮิ ๆ","แม่ดูไฟต์มะลิด้วยนะคะ บอกว่าเตะสวย …แล้วก็บอกให้กินข้าวเยอะ ๆ"],"l":["มะลิร้องไห้เสร็จแล้วค่ะ …เมื่อกี้พอดีเลย คุณมาถูกเวลา","แพ้ก็คือแพ้ค่ะ แต่พรุ่งนี้มะลิเอาคืนแน่ …นี่มะลิดุนะ"],"b":["ใกล้วันชกแล้ว มะลิเอาไว้ในกระเป๋าใบเดียวกับนวมนะคะ","ถ้าชนะไฟต์นี้ มะลิเลี้ยงขนมครกทั้งค่ายเลยค่ะ~ …ครึ่งค่ายก็ได้"],"h":["เจ็บนิดเดียวเองค่ะ …โอเค เจ็บมากก็ได้ แต่ตอนนี้ดีขึ้นแล้ว","พักอยู่ว่าง ๆ มะลินับกระเบื้องเพดานได้ 214 แผ่นแล้วค่ะ"],"t":["ง่วงจนนับเงินทอนผิดเลยค่ะวันนี้ …ไม่เคยผิดมาก่อนเลยนะ","ขอพิงกำแพงหน่อยนะคะ ดีใจอยู่ แค่ขาไม่ดีใจด้วย"]},"rin":{"o":["คุณเดินผ่านหน้าห้องฉันสามรอบแล้วค่ะ มีอะไรหรือเปล่าคะ","ขนาดกล่องแบบนี้… ฉันมีสมมติฐานอยู่สองข้อค่ะ","วันนี้ไม่ใช่วันเกิดใครนะคะ ฉันเช็กแล้ว"],"1":["ฉันต้องเซ็นรับไหมคะ …ล้อเล่นค่ะ ฉันกำลังหัดอยู่","ขอบคุณค่ะ ฉันจะบันทึกไว้ในช่อง \"เรื่องที่ไม่ได้คาดไว้\"","คุณแกะราคาออกไม่หมดค่ะ มุมซ้ายล่าง …ฉันจะทำเป็นไม่เห็นนะคะ","เด็กในคลาสวันเสาร์สอนฉันว่า ได้ของแล้วต้องยิ้ม …แบบนี้ถูกไหมคะ","ฉันไม่เก่งเรื่องแบบนี้ค่ะ แต่รับไว้ด้วยความยินดีจริง ๆ"],"2":["กาแฟเช้านี้ฉันชงเผื่อไว้หนึ่งแก้วค่ะ บังเอิญว่าเป็นแก้วของคุณ","ฉันลองไม่วัดน้ำตอนชงดูค่ะ ฟ้าบอกให้ฟังเสียงแทน …ผลออกมาแปลกแต่ดี","ปกติฉันทำรายการข้อดีข้อเสียก่อนดีใจค่ะ รอบนี้ข้ามขั้นตอนนั้นไป","ห้องฉันมีของไม่จำเป็นอยู่เจ็ดชิ้น …ทั้งเจ็ดชิ้นมาจากคุณค่ะ","ถ้าฉันพูดตะกุกตะกักวันนี้ ไม่ใช่เพราะไม่สบายนะคะ","ฉันอ่านวิธีใช้ครบทุกหน้าแล้วจะรายงานผลค่ะ …ไม่มีวิธีใช้เหรอคะ"],"3":["ฉันเลิกนับแล้วค่ะว่าคุณให้มากี่ชิ้น …เลิกนับครั้งแรกในชีวิตเลย","วันที่ 9 กันยายน ถ้าคุณว่าง… ไม่ได้มีอะไรค่ะ แค่แจ้งวันที่ไว้","เวลาคุณมาเคาะประตู ฉันรู้ก่อนสามวินาทีค่ะ จำเสียงเดินได้","เมื่อก่อนฉันคิดว่าความรู้สึกคือข้อมูลที่ยังไม่ได้จัดระเบียบ ตอนนี้ไม่อยากจัดแล้วค่ะ","อยู่ต่ออีกสิบนาทีได้ไหมคะ ไม่มีวาระประชุม แค่อยากให้อยู่","ฉันเคยเขียนสัญญาให้ทุกเรื่อง เรื่องนี้ฉันเชื่อใจโดยไม่ต้องเขียนค่ะ"],"w":["ชนะตามแผนค่ะ แต่ส่วนนี้ไม่อยู่ในแผน …ดีกว่าแผนอีก","หัวใจฉันยังเต้นเร็วกว่าปกติสิบสองครั้งต่อนาที น่าจะเพราะไฟต์ค่ะ น่าจะนะคะ"],"l":["ฉันดูเทปที่แพ้ไปสี่รอบแล้วค่ะ …ขอหยุดดูตอนคุณอยู่นะคะ","สาเหตุที่แพ้มีสามข้อค่ะ ส่วนสาเหตุที่ยิ้มตอนนี้มีข้อเดียว"],"b":["ฉันอ่านคู่ชกจบแล้วค่ะ เหลือแค่อ่านไม่ออกว่าทำไมคุณใจดีขนาดนี้","ก่อนวันชกฉันจะไม่เปลี่ยนกิจวัตรอะไรเลย …ยกเว้นข้อนี้ค่ะ"],"h":["หมอบอกพักหกวัน ฉันต่อรองเหลือสี่ค่ะ …คุณให้ของมา งั้นห้าก็ได้","ความเจ็บลดลงประมาณสองระดับค่ะ …วัดเองนะคะ อาจลำเอียง"],"t":["ฉันควรนอนตั้งแต่ 47 นาทีที่แล้วค่ะ แต่ดีใจที่ยังไม่นอน","วันนี้ฉันใส่ถุงเท้าคนละข้างค่ะ เพิ่งรู้ตัว …อย่าบอกใครนะคะ"]},"ploy":{"o":["มีอะไรหรือเปล่า …อ้อ ของขวัญเหรอ","ยืนทำอะไรตรงนั้น เข้ามาสิ ลมเย็นดี","เดี๋ยวนะ ขอล้างมือก่อน เพิ่งพรวนดินมา"],"1":["ไม่ต้องลำบากขนาดนี้ก็ได้ …แต่ขอบใจนะ","ห่อสวยดีนะ เสียดายไม่อยากแกะเลย","เมื่อก่อนได้แต่เข็มขัดกับช่อดอกไม้ แบบนี้แปลกใหม่ดี","นั่งก่อนสิ ชาเพิ่งชงเสร็จ แก้วที่สองพอดี","รับไว้แล้วนะ คราวหน้ามาตัวเปล่าก็ได้ ยินดีต้อนรับเหมือนกัน"],"2":["พริกต้นแรกออกลูกแล้วนะ เอาไปสิ เผ็ดหน่อย ระวังด้วย","เมื่อกี้ได้ยินใครฮัมเพลงหรือเปล่า …ไม่มีใครหรอก หูฝาด","นิตยสารเล่มนั้นอย่าเปิดนะ …มวยทั้งเล่มเลย ไม่มีอย่างอื่น","เด็ก ๆ ถามว่าทำไมวันนี้อารมณ์ดี ต้องตอบว่าอะไรดีล่ะ","คุณเลือกของเก่งขึ้นนะ หรือไม่ก็รู้จักกันมากขึ้น","ไว้วันไหนว่าง มาช่วยรดน้ำต้นไม้หน่อยสิ ไม่ต้องคุยอะไรก็ได้"],"3":["พี่ไม่ค่อยขออะไรใคร …แต่พรุ่งนี้มาดื่มชาด้วยกันอีกได้ไหม","เวลาอยู่กับคุณ พี่ไม่ต้องเป็นกัปตันของใครเลย","พี่เคยคิดว่าคนเก่งต้องอยู่คนเดียวเป็น …คิดผิดมาหลายปีเลย","เสียงที่คุณหัวเราะเมื่อกี้ พี่ชอบนะ …ทำเป็นไม่ได้ยินก็ได้","พี่อ่านนิยายมาเยอะ แต่ไม่มีเล่มไหนสอนว่าตอนนี้ต้องพูดอะไร","ของขวัญจากคุณ พี่วางไว้ตรงที่ตื่นมาแล้วเห็นเป็นอย่างแรก"],"w":["ชนะมาหลายครั้งแล้ว แต่มีคนมายืนรอแบบนี้ ไม่ค่อยมีหรอก","เข็มขัดหนักกว่านี้เยอะ แต่อันนี้น่าถือกว่า"],"l":["แพ้ก็ต้องกินข้าว ดื่มชา แล้วค่อยเริ่มใหม่ …นั่งเป็นเพื่อนหน่อยนะ","ไม่เป็นไรหรอก แค่วันนี้ขอไม่เข้มแข็งสักสิบนาที"],"b":["ก่อนขึ้นชกมักจะเงียบ แต่ไม่ได้ไล่นะ อยู่ตรงนี้แหละ","ไฟต์นี้จะเอาความรู้สึกตอนนี้ขึ้นเวทีไปด้วย"],"h":["เข่าเจ้ากรรมนี่ …ไม่ต้องทำหน้าแบบนั้น ดูต้นไม้โตไปพลาง ๆ ก็ได้","ต้นไม้ไม่เคยถามว่าเมื่อไหร่จะหาย คุณก็ไม่ถาม ขอบใจนะ"],"t":["ขอพิงเสานี้สักครู่ …เล่าอะไรก็ได้ ฟังอยู่","วันนี้ซ้อมหนักไปหน่อย แต่ก็ยังอยากเดินมารับเองนะ"]},"fah":{"o":["นายทำหน้ามีเลศนัยนะ พูดมา!","ในมือน่ะอะไร …ไม่ได้อยากรู้นะ แค่ถาม","อย่าบอกนะว่ามาทวงค่าน้ำมันรถ"],"1":["ฟ้าไม่ได้ขอนะ …แต่ก็ไม่ได้บอกว่าไม่เอา","ให้แล้วห้ามเอาคืนนะ ฟ้าเขียนชื่อแล้ว ดูสิ!","นายให้ทุกคนแบบนี้หรือเปล่า …ช่างเถอะ ไม่ต้องตอบ","ก็ได้ เดี๋ยวฟ้าไม่แกล้งนายหนึ่งวัน …ครึ่งวันก็แล้วกัน","ฟ้าไม่รู้จะพูดอะไร ปกติพูดเก่งนะ นายทำฟ้าเสียมวยหมด"],"2":["มอเตอร์ไซค์ฟ้าเพิ่งล้างมา นายอยากซ้อนท้ายก็พูดมา","เมื่อคืนฟ้าไม่ได้ร้องไห้กับละครนะ หอมมันเข้าตา …ไม่มีหอมเหรอ","ยายฟ้าถามว่าใครให้ของบ่อย ๆ ฟ้าบอกว่าไปรษณีย์","นายรู้ไหม ฟ้าฟังเสียงเครื่องก็รู้ว่ารถเป็นอะไร …ส่วนนาย ฟ้าฟังไม่ออก","ถ้ามะลิถาม บอกว่าฟ้าซื้อเองนะ เดี๋ยวโดนแซวไม่เลิก","ฟ้ายิ้มเหรอ? เปล่า นี่หน้าปกติ …หน้าปกติก็ดูดีไง"],"3":["นาย… อย่าหายไปไหนนะ …หมายถึงวันนี้! วันนี้น่ะ!","เมื่อก่อนฟ้าได้อะไรมาก็ต้องรีบกินรีบเก็บ เดี๋ยวหาย …ตอนนี้ไม่ต้องรีบแล้ว","ผ้าห่มลายเสือฟ้าแบ่งได้ครึ่งหนึ่งนะ ถ้าหนาวน่ะ …ถ้าหนาวเท่านั้น!","ฟ้าพูดไม่เก่งเรื่องแบบนี้ …นายก็รู้อยู่แล้วใช่ไหม ดี งั้นไม่ต้องพูด","ใครแกล้งนาย บอกฟ้านะ ฟ้าแกล้งนายได้คนเดียว","ฟ้าชอบตอนนายเดินมาหา มากกว่าของในมืออีก …ลืมที่พูดไปเลยนะ!"],"w":["ชนะแล้วได้ของ! นายเห็นลูกนั้นไหม ปั้ง! แบบนี้เลย!","วันนี้ฟ้ายอมให้นายชมได้ห้านาที เริ่ม!"],"l":["ไม่ต้องมาปลอบนะ …แต่ก็ไม่ต้องกลับ","ฟ้าแพ้ครั้งเดียว ไม่ได้แปลว่าฟ้าจะแพ้ตลอด จำไว้!"],"b":["เดี๋ยวฟ้าน็อกให้ดูเป็นของตอบแทน นายจองที่นั่งดี ๆ ไว้เลย","ใครบอกว่าฟ้าตื่นเต้น มือสั่นเพราะ… ลมแอร์ต่างหาก"],"h":["แค่นี้ไม่ตายหรอก! …โอ๊ย อย่าจับตรงนั้น","นอนเฉย ๆ น่าเบื่อจะตาย นายมาเล่นไพ่กับฟ้าไหม"],"t":["ฟ้าไม่ได้หลับนะ แค่พักตานาน ๆ …หืม ของขวัญ?!","ขาฟ้าหมดแล้ว แต่ปากยังไหว ขอบใจเว้ย!"]},"prod_B":{"2":["ฉันไม่ค่อยได้ของที่ไม่มีเงื่อนไข …ขอเวลาชินหน่อยนะคะ","ถ้าฉันเงียบไปนาน แปลว่ากำลังคิดคำขอบคุณอยู่ค่ะ","ไม่มีเสียงนกหวีดแล้ว ฉันเลยได้ยินเสียงกระดาษห่อชัดดีค่ะ"],"3":["ฉันเก็บของไว้ในที่ที่หยิบได้เร็วที่สุด …เผื่อต้องย้ายไปไหน แต่ช่วงนี้ไม่อยากย้ายแล้วค่ะ","คุณให้โดยไม่ถามว่าฉันจะตอบแทนอะไร ฉันเลยอยากตอบแทนเองค่ะ","เมื่อกี้ฉันหัวเราะเหรอคะ …งั้นจำไว้ให้ฉันด้วยนะ"]},"pailin":{"2":["ฉันเป็นคนให้ของคนอื่นมาตลอด พอได้รับเองแล้ววางมือไม่ถูกเลย","พลอยแอบเล่าหรือเปล่าว่าฉันชอบอะไร …ยัยน้องคนนี้","ปิดแท็บเล็ตก่อนนะ เรื่องนี้ไม่อยากทำไปพร้อมงาน"],"3":["ฉันทำงานกับตัวเลขมาสิบปี ไม่มีตัวเลขไหนทำให้ยิ้มได้แบบนี้","คุณทำให้ฉันกลับบ้านเร็วขึ้นนะ รู้ตัวหรือเปล่า","ครั้งหน้าไม่ต้องหาข้ออ้างเป็นของขวัญก็ได้ มาเฉย ๆ ก็พอ"]}};
+const GTK={"kati":{"o":["ちょっと待ってください…マネージャー、背中に何隠してるんですか？","包み紙の音がしました。こういうのには耳がいいんですよ、私。","目をつぶったほうがいいですか？…つぶりました。ちょっとだけ薄目です。"],"1":["誕生日以外にプレゼントってあんまりもらわなくて…どんな顔すればいいんですか？","ここで開けていいですか？…もう開けました。聞くのが遅かったです。","お返しに三ラウンド多く練習します。これでおあいこですね！","テープが指にくっつきました。マネージャー、包み方が頑丈すぎません？","ありがとうございます！今日はサンドバッグ、いつもより大きい音で鳴らしますね。"],"2":["知ってました？最近、目覚ましより先に起きちゃうんです。","三日前から口笛を練習してるんです。聞いてください…鳴りませんでした。","マネージャーが選ぶものって、ほかの人とちょっと違うんです。ちゃんと考えてくれた感じ。","小さい頃は大きい声でお礼が言えなくて。今は…ありがとうございます！！聞こえました？","ヌンって友達がいるんです。電話で自慢しちゃお。絶対うらやましがります。","今日はマネージャーのほうがニコニコしてますよ。どっちがもらったんでしたっけ？"],"3":["私も何かお返ししたいのに、あなたに足りないものが思いつかなくて…教えてくれますか？","昔は一人で静かなのが好きでした。今は静かだと、あなたのぼやきが恋しくなります。","私がわがまま言ったら、プレゼントの話で脅してください。効きますから。","一緒に帰りませんか？ゆっくり歩きますね。プレゼントが部屋に着くのが遅くなるように。","どれをいつもらったか、全部覚えてますよ。聞いてみてください…聞いてくださいってば。","嬉しいのは、お店の前で私のことを思い出してくれたってことなんです。"],"w":["勝ったばかりなのにプレゼントまで。今日は運がよすぎます。","勝つたびにこれなら、私ずっと勝ち続けますよ。"],"l":["負けたのにプレゼントなんて…泣けばいいのか笑えばいいのか。","試合の話をしないでくれて、ありがとうございます。次は私から話します。"],"b":["もうすぐ試合だから、お守りに枕元へ置きます。","試合前はあんまり食べられないんですけど、今は笑えました。"],"h":["ケガしてても包みは開けられます。手は元気、気持ちはもっと元気です。","先生には安静にって言われてて…これを眺めてればなんとか我慢できそうです。"],"t":["まだ足が震えてるので、座って受け取ってもいいですか？","疲れて技の名前も忘れましたけど、お礼は忘れてませんよ。"]},"mali":{"o":["あれ~？マネージャー、今日の歩き方あやしいですよ。","マリが当てますね~。食べ物？それとも使うもの？…まだ言わないで！","あの~、その袋、マリの名前が書いてありますよね？"],"1":["あのお店、セール中でしたよね？…マリにはわかります。でも嬉しさは同じです~","先にお母さんへ写真送りますね。ここの人は優しい？っていつも聞かれるんです。","マリ、ラッピング得意なんですよ。お正月は雇ってください、一個十バーツ~","ありがとうございます~。今日はみんなの分のお皿も洗います…カレー鍋以外。","リボンは取っておきますね。明日、髪に結ぶんです。"],"2":["昨日のドラマで主人公がヒロインにプレゼントしてたんですよ。マネージャーも見てます~？","値段、頭の中で計算しちゃって…もう忘れました。これは数えたくないので。","交換に新作のカノムクロックどうですか~？今度は魚の内臓カレー入れてません。","今日市場でからかわれたから、プレゼントくれる人ならもういますって言っちゃいました~","マリが静かなときは、すごく嬉しいときなんです…今、静かにしてます。","ファーが横取りしにきたら叱ります！今度は本気ですよ。"],"3":["人前で笑うのは得意なんです。でも今のは、頑張ってないやつです。","今日は朝からずっとイライラしてて…あなたにだけ言いますね。顔見たら治りました。","いくら貯まったと思います？お店を開いたら、一番テーブルはあなたの席ですよ。","あなたといると、計算しなくていいんです。頭が楽。","今日は花飾りを一つ多く作ったんです…あなたの分に決まってるじゃないですか。","いつかマリがかわいくなくなっても、やめちゃダメですよ…約束ですからね。"],"w":["勝ってプレゼントまで。収入の欄に書いておきますね、ふふ。","お母さんも試合見てくれたんです。きれいなキックだったって…あと、ご飯いっぱい食べなさいって。"],"l":["もう泣き終わりました…ついさっき。ちょうどいいタイミングです。","負けは負けです。でも明日取り返します…今のは怖い顔です。"],"b":["試合が近いから、グローブと同じカバンに入れておきますね。","この試合に勝ったら、ジム全員にカノムクロックごちそうします~…半分にしようかな。"],"h":["ちょっとしか痛くないです…うそ、けっこう痛いです。でも今よくなりました。","安静にしてて暇だから、天井のタイル数えちゃいました。214枚です。"],"t":["今日は眠すぎておつりを間違えました…初めてですよ、こんなの。","壁に寄りかからせてください。嬉しいんですけど、足が嬉しくないみたいで。"]},"rin":{"o":["私の部屋の前を三回通りましたね。何かご用ですか？","その箱の大きさだと…仮説が二つあります。","今日は誰の誕生日でもありません。確認しました。"],"1":["受け取りのサインは必要ですか？…冗談です。練習中なので。","ありがとうございます。「想定外だったこと」の欄に記録しておきます。","値札が残っています。左下に…見なかったことにしますね。","土曜クラスの子に、もらったら笑うんだよと教わりました…これで合っていますか？","こういうのは得意ではありませんが、本当に嬉しくいただきます。"],"2":["今朝、コーヒーを一杯多く淹れました。たまたまあなたのカップです。","量らずに淹れてみました。ファーが音を聞けと言うので…妙ですが、おいしかったです。","普段は喜ぶ前に長所と短所を書き出すんです。今回は省略しました。","私の部屋には不要なものが七つあります…七つとも、あなたからです。","今日は言葉がつかえるかもしれませんが、体調のせいではありません。","説明書を全部読んでから報告しますね…ないんですか？"],"3":["いくつもらったか、数えるのをやめました…人生で初めて、数えるのをやめました。","九月九日、もし空いていたら…いえ、何でもありません。日付をお伝えしただけです。","あなたがノックする三秒前にはわかります。足音を覚えたので。","感情は未整理のデータだと思っていました。今は、整理したくありません。","あと十分、いてもらえますか。議題はありません。いてほしいだけです。","何でも契約書にしていました。でもこれは、書かなくても信じられます。"],"w":["勝利は計画どおりです。でもこれは計画になかった…計画よりいいですね。","心拍がまだ平常より十二多いです。試合のせいでしょう。たぶん。"],"l":["負けた試合の映像を四回見ました…あなたがいる間は止めますね。","負けた理由は三つ。今笑っている理由は、一つだけです。"],"b":["対戦相手はもう読み切りました。読めないのは、あなたがなぜこんなに優しいのかです。","試合前は習慣を一切変えません…これだけは例外です。"],"h":["医者は六日休めと。四日に交渉しましたが…これをいただいたので、五日にします。","痛みが二段階ほど下がりました…自己申告なので、偏りがあるかもしれません。"],"t":["47分前には寝ているはずでした。起きていてよかったです。","今日は靴下が左右違います。今気づきました…誰にも言わないでください。"]},"ploy":{"o":["どうかした？…ああ、プレゼント？","そんなところで何してるの。入って、風が気持ちいいよ。","待ってね、手を洗うから。土いじりしてたの。"],"1":["そこまでしなくてもよかったのに…でも、ありがとう。","きれいな包みね。開けるのがもったいない。","昔はベルトと花束ばかりだったから、こういうのは新鮮だわ。","座って。お茶を淹れたところなの、ちょうど二杯目もあるし。","いただくね。次は手ぶらでいいよ、同じように歓迎するから。"],"2":["最初の唐辛子に実がついたの。持っていって。辛いから気をつけてね。","今、誰か鼻歌うたってた？…誰もいないよ。空耳。","その雑誌は開かないで…全部ボクシングよ。ほかには何もないから。","後輩たちに、今日は機嫌いいねって言われたの。なんて答えればいい？","選ぶのが上手くなったね。それとも、わかってきたのかな。","暇な日に、水やり手伝ってくれる？何も話さなくていいから。"],"3":["私、人に頼みごとってあまりしないの…でも、明日もお茶に来てくれる？","あなたといると、誰のキャプテンでもなくていいの。","強い人は一人でも平気なものだと思ってた…何年も間違えてたわ。","さっきのあなたの笑い声、好き…聞こえなかったことにしていいよ。","小説はたくさん読んだけど、今なんて言えばいいか教えてくれる本はなかったな。","あなたからのものは、目が覚めて最初に見える場所に置いてるの。"],"w":["何度も勝ってきたけど、こうして待っててくれる人はあまりいなかった。","ベルトのほうがずっと重いけど、こっちのほうが持っていたい。"],"l":["負けてもご飯を食べて、お茶を飲んで、また始めればいい…少し、付き合って。","大丈夫。ただ、十分だけ強くなくてもいい？"],"b":["試合前は口数が減るの。でも帰れって意味じゃないから、ここにいて。","今のこの気持ち、そのままリングに持っていくね。"],"h":["まったく、この膝は…そんな顔しないで。植物が育つのを眺めてるから。","植物はいつ治るのって聞かない。あなたも聞かないね。ありがとう。"],"t":["ちょっとこの柱に寄りかからせて…何か話して。聞いてるから。","今日はちょっと練習しすぎたけど、自分で受け取りに来たかったの。"]},"fah":{"o":["その顔、なんか隠してるでしょ。言いなさい！","手に持ってるの何？…別に気になってないし。聞いただけ。","まさかガソリン代の取り立てじゃないよね？"],"1":["別に頼んでないけど…いらないとも言ってないからね。","返せって言っても無理だから。もう名前書いた、ほら！","これ、みんなにもやってんの？…やっぱいい、答えなくて。","しょうがない、一日はいたずらしないであげる…半日にしとく。","何て言えばいいかわかんない。いつもはしゃべれるのに！調子狂うじゃん。"],"2":["バイク洗ったばっかなんだよね。後ろ乗りたいなら言えば？","昨日のドラマで泣いてないから。玉ねぎがしみただけ…玉ねぎなかったっけ？","ばあちゃんに誰がくれるのって聞かれたから、郵便屋さんって言っといた。","エンジンは音聞けばどこが悪いかわかるんだけどさ…あんたは聞いてもわかんない。","マリに聞かれたら、自分で買ったって言っといて。ずっとからかわれるから。","笑ってる？ない、これ普通の顔…普通の顔がかわいいだけ。"],"3":["ねえ…いなくならないでよね…今日の話！今日の！","昔は何かもらったら、なくなる前に急いでしまってた…今は、急がなくていいんだよね。","虎柄の毛布、半分なら貸してあげる。寒いならね…寒いときだけだから！","こういうの、うまく言えないんだよね…わかってるんでしょ？よし、じゃあ言わない。","誰かにいじめられたら言いな。あんたをいじっていいのは私だけ。","手の中のものより、あんたが歩いてくるときのほうが好き…今の忘れて！"],"w":["勝ってプレゼント！あの一発見た？バンッて！こう！","今日は五分間ほめさせてあげる。はい、スタート！"],"l":["なぐさめなくていいから…でも、帰らなくてもいい。","一回負けただけ。ずっと負けるって意味じゃないからね、覚えといて！"],"b":["お返しにKO見せてあげる。いい席取っときな。","緊張してるって誰が言った？手が震えてるのは…エアコンのせいだし。"],"h":["こんなんじゃ死なないって！…いてっ、そこ触んな！","寝てるだけとか退屈すぎ。トランプする？"],"t":["寝てないよ。ちょっと長めに目を休めてただけ…ん、プレゼント！？","足はもうダメだけど、口はまだ動く。サンキュ！"]},"prod_B":{"2":["条件のない贈り物に慣れていなくて…少し時間をください。","しばらく黙っていたら、お礼の言葉を探しているところです。","もう笛の音がしないから、包み紙の音がよく聞こえます。"],"3":["いつでも出ていけるように、すぐ取れる場所に置くんです…でも最近は、出ていきたくなくて。","見返りを聞かないんですね。だから私、自分から返したくなります。","今、私笑いました？…じゃあ、代わりに覚えておいてください。"]},"pailin":{"2":["いつも贈る側だったから、もらうと手のやり場に困るわね。","プロイがこっそり教えたの？…まったく、あの子は。","先にタブレットを切るわ。これは仕事の片手間にしたくないの。"],"3":["十年数字と向き合ってきたけど、こんなふうに笑わせてくれる数字はなかったわ。","あなたのせいで、早く帰るようになったのよ。気づいてた？","次はプレゼントを口実にしなくていいわ。ただ来てくれれば。"]}};
 function gtkNow(f){const C=[],abs=gameWeek(G);if(f.injury>0)C.push("h");else if((f.fatigue||0)>=70)C.push("t");const w=f.form&&f.form[0];if(f.lastFightAbs!=null&&abs-f.lastFightAbs<=1&&(w==="W"||w==="L"))C.push(w==="W"?"w":"l");if((G.bookings||[]).some(b=>b.a===f.id&&b.week>=G.week&&b.week-G.week<=1))C.push("b");return C;}
 /* the next line of a group she has not said yet */
 function gtkPick(id,ks){const A=GTK[id],U=(G.gtk=G.gtk||{})[id]=(G.gtk[id]||[]);const all=ks.flatMap(k=>(A[k]||[]).map((t,i)=>[k+i,t]));if(!all.length)return null;let L=all.filter(x=>!U.includes(x[0]));if(!L.length){G.gtk[id]=U.filter(k=>!all.some(x=>x[0]===k));L=all;}const x=L[Math.floor(Math.random()*L.length)];G.gtk[id].push(x[0]);return x[1];}

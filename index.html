@@ -6469,8 +6469,8 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 /* the open tab and its page are one frame, on every tab of the fighter's window */
 .modal.fpm .fp-body{outline:2px solid #6b1424;outline-offset:5px}.modal.fpm .ptabs button[aria-pressed="true"]{position:relative}.modal.fpm .ptabs button[aria-pressed="true"]::after{content:"";position:absolute;left:2px;right:2px;top:calc(100% - 2px);height:7px;background:linear-gradient(90deg,#6b1424 2px,#d63a4e 2px calc(100% - 2px),#6b1424 calc(100% - 2px))}
 /* one look for everything that can be pressed here: the game's raised key */
-.q-page .q-s,.q-page .q-x,.q-page .q-way,.q-page .q-rst,.q-page .q-cap button,.q-page .q-tabs button,.q-page .q-f2 button,.q-page .q-hlp,.q-page .q-cl,.q-page .q-eqb,.q-ways button{--o:#6a5aa6;--h:#5d4f92;--d:#1f1838;--c:#3a2f66;border:0;border-radius:0;background:linear-gradient(var(--o),var(--o)) left 2px top 2px/2px 2px no-repeat,linear-gradient(var(--o),var(--o)) right 2px top 2px/2px 2px no-repeat,linear-gradient(var(--o),var(--o)) left 2px bottom 2px/2px 2px no-repeat,linear-gradient(var(--o),var(--o)) right 2px bottom 2px/2px 2px no-repeat,linear-gradient(var(--o),var(--o)) center top/calc(100% - 4px) 2px no-repeat,linear-gradient(var(--o),var(--o)) center bottom/calc(100% - 4px) 2px no-repeat,linear-gradient(var(--o),var(--o)) left center/2px calc(100% - 4px) no-repeat,linear-gradient(var(--o),var(--o)) right center/2px calc(100% - 4px) no-repeat,linear-gradient(var(--h),var(--h)) center top 2px/calc(100% - 4px) 2px no-repeat,linear-gradient(var(--d),var(--d)) center bottom 2px/calc(100% - 4px) 4px no-repeat,linear-gradient(var(--h),var(--h)) left 2px center/2px calc(100% - 4px) no-repeat,linear-gradient(var(--c),var(--c)) center/calc(100% - 4px) calc(100% - 4px) no-repeat}
-.q-page .q-s:active,.q-page .q-x:active,.q-page .q-way:active,.q-page .q-rst:active,.q-page .q-cap button:active,.q-page .q-hlp:active,.q-page .q-cl:active,.q-page .q-eqb:active,.q-ways button:active{transform:translateY(2px);--d:var(--c);--h:#2a2250}
+.q-page .q-s,.q-page .q-x,.q-page .q-way,.q-page .q-rst,:is(.q-page,.q-flat) .q-cap button,.q-page .q-tabs button,.q-page .q-f2 button,.q-page .q-hlp,.q-page .q-cl,.q-page .q-eqb,.q-ways button{--o:#6a5aa6;--h:#5d4f92;--d:#1f1838;--c:#3a2f66;border:0;border-radius:0;background:linear-gradient(var(--o),var(--o)) left 2px top 2px/2px 2px no-repeat,linear-gradient(var(--o),var(--o)) right 2px top 2px/2px 2px no-repeat,linear-gradient(var(--o),var(--o)) left 2px bottom 2px/2px 2px no-repeat,linear-gradient(var(--o),var(--o)) right 2px bottom 2px/2px 2px no-repeat,linear-gradient(var(--o),var(--o)) center top/calc(100% - 4px) 2px no-repeat,linear-gradient(var(--o),var(--o)) center bottom/calc(100% - 4px) 2px no-repeat,linear-gradient(var(--o),var(--o)) left center/2px calc(100% - 4px) no-repeat,linear-gradient(var(--o),var(--o)) right center/2px calc(100% - 4px) no-repeat,linear-gradient(var(--h),var(--h)) center top 2px/calc(100% - 4px) 2px no-repeat,linear-gradient(var(--d),var(--d)) center bottom 2px/calc(100% - 4px) 4px no-repeat,linear-gradient(var(--h),var(--h)) left 2px center/2px calc(100% - 4px) no-repeat,linear-gradient(var(--c),var(--c)) center/calc(100% - 4px) calc(100% - 4px) no-repeat}
+.q-page .q-s:active,.q-page .q-x:active,.q-page .q-way:active,.q-page .q-rst:active,:is(.q-page,.q-flat) .q-cap button:active,.q-page .q-hlp:active,.q-page .q-cl:active,.q-page .q-eqb:active,.q-ways button:active{transform:translateY(2px);--d:var(--c);--h:#2a2250}
 /* a group: a flat frame with its name sitting on the line */
 .q-g{position:relative;display:grid;gap:6px;padding:13px 7px 7px;border:2px solid #40366a;background:#1a1430}.q-gl{position:absolute;left:8px;top:-9px;padding:0 6px;background:#241d3c;font-size:13.5px;line-height:17px;font-weight:700;color:#d9cff2}.q-gl i{font-style:normal;color:var(--gold)}
 .modal.fpm.t-skill:has(.q-page) .fp-head{grid-template-columns:48px minmax(0,1fr);gap:10px;padding-right:52px}
@@ -6483,14 +6483,14 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 /* what she carries + points */
 .q-top{display:grid;gap:13px;padding-top:9px}.q-dock>.q-g{margin-top:9px}
 .q-sl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.q-s{display:grid;grid-template-rows:auto 1fr;justify-items:center;align-items:center;gap:2px;min-width:0;height:66px;padding:6px 4px 7px;font-size:13px;line-height:1.12;text-align:center}.q-page .q-s:not(.no){--o:#a77b1c;--h:#6d5a8f}.q-page .q-s.on{--o:#fff}
+.q-s{display:grid;grid-template-rows:auto 1fr;justify-items:center;align-items:center;gap:2px;min-width:0;min-height:66px;padding:6px 4px 7px;font-size:13px;line-height:1.12;text-align:center}.q-page .q-s:not(.no){--o:#a77b1c;--h:#6d5a8f}.q-page .q-s.on{--o:#fff}
 .q-page .q-s b{font-weight:700;font-size:12.5px;overflow-wrap:anywhere}.q-s .q-ic{width:32px;height:32px}
 .q-page .q-s.no{--o:#5d4f92;--h:#352c58;--d:#17122a;--c:#241d3c;color:#cfc4ea;font-size:12.5px}.q-s.no i{font:700 24px/1 var(--f-display);font-style:normal;color:var(--green)}
 .q-xs{display:grid;gap:6px}.q-xs.n2{grid-template-columns:1fr 1fr}
 .q-x{position:relative;display:flex;align-items:center;gap:6px;min-width:0;height:42px;padding:0 8px 3px 10px;text-align:left}.q-x::after{content:"▸";margin-left:auto;font-size:13px;color:#a99fca}
 .q-x small{font-size:12.5px;color:#cfc4ea;white-space:nowrap}.q-x b{min-width:0;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q-x.gold b{color:var(--gold)}.q-x.no b{display:flex;align-items:center;gap:4px;color:#ff8fab}.q-x.no b svg,.q-x.no b .pic{flex:none;width:16px;height:16px}
-.q-plus{position:absolute;top:0;right:0;width:15px;height:15px;display:grid;place-items:center;background:var(--green);color:#0f2a1c;font:700 14px/1 var(--f-display);font-style:normal;z-index:2}.q-x .tdot2{position:absolute;top:-3px;right:-3px;margin:0}
+.q-plus{position:absolute;top:0;right:0;width:15px;height:15px;display:grid;place-items:center;background:var(--green);color:#0f2a1c;font:700 14px/1 var(--f-display);font-style:normal;z-index:2}.q-tabs .q-plus{top:-5px;right:-2px}.q-x .tdot2{position:absolute;top:-3px;right:-3px;margin:0}
 .q-pt{display:flex;align-items:center;gap:6px;min-height:42px;padding-left:3px}
 .q-star{display:flex;align-items:center;gap:6px;flex:none}.q-star .pic{width:22px;height:22px}.q-star b{font:400 25px/1 var(--f-dot);color:var(--gold)}.q-star small{font-size:13.5px}
 .q-page .q-auto{flex:1;min-width:0;min-height:44px;padding:4px 6px;font-size:16px;font-weight:700}.q-none{flex:1;min-width:0;font-size:12.5px;line-height:1.2;color:var(--muted)}
@@ -6537,7 +6537,7 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 .q-sheet{gap:10px;padding:14px}.q-sheet .ramcard{margin:0;box-shadow:none;padding:0;background:none}.q-sheet .ramh>b{display:none}.q-sheet .btn{min-height:44px}
 .q-lvr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;font-size:15px}.q-tp{display:flex;gap:3px}.q-tp i{flex:1;height:12px;background:#4a3f72}.q-tp i.on{background:var(--gold)}.q-hb{height:12px;background:#4a3f72}.q-hb i{display:block;height:100%;background:#ff6f91}
 .q-sg{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}.q-sg .q-big{width:48px;height:48px}.q-sg:not(.on) .q-big{filter:grayscale(1) brightness(.7)}.q-sg b{font-size:17px}
-.q-flat{display:grid;gap:8px;margin-bottom:10px}
+.q-flat{display:grid;gap:8px;margin-bottom:10px}.q-flat button{appearance:none;font:inherit}.q-capb{display:grid;gap:7px}.q-capb p{margin:0}
 /* the pictures move: the one you tapped all the time, one that can be raised now and then */
 .q-ic.go .pic{animation:qv-beat 1s steps(6) infinite;transform-origin:50% 60%}.q-ic.wk .pic{animation:qv-beat 3.4s steps(24) infinite}
 .mv-kick.go .pic,.mv-kick.wk .pic{animation-name:qv-kick;transform-origin:18% 88%}.mv-low.go .pic,.mv-low.wk .pic{animation-name:qv-low;transform-origin:10% 30%}.mv-spin.go .pic,.mv-spin.wk .pic{animation-name:qv-spin}
@@ -6558,6 +6558,8 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 @keyframes qv-beat{0%,34%,100%{transform:none}8%{transform:scale(1.2)}16%{transform:scale(.95)}23%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.q-ic.go .pic,.q-ic.wk .pic{animation:none}}
 .q-fx i{font-style:normal;white-space:nowrap}
+/* longer words in English and Japanese */
+:lang(en) .q-f2 b{font-size:15.5px}:lang(en) .q-page .q-tabs button{font-size:13px}:lang(en) .q-page .q-cap button{font-size:13px;padding-inline:3px}:lang(en) .q-cap b,:lang(en) .q-s b{overflow-wrap:break-word}.q-page .q-auto{white-space:nowrap}:lang(en) .q-page .q-auto{font-size:15px;padding-inline:4px}.modal.fpm.t-skill:has(.q-page) .xp{flex-wrap:nowrap;white-space:nowrap}.modal.fpm.t-skill:has(.q-page) .xp .bar{min-width:14px}
 .q-page .q-way.st-power{--o:#6b1424;--h:#ff8794;--d:#7d1b29;--c:#b8323f}.q-page .q-way.st-pressure{--o:#6e360c;--h:#ffb47a;--d:#8f4410;--c:#c05e18}.q-page .q-way.st-counter{--o:#12444d;--h:#86d8e4;--d:#1b5763;--c:#2a7885}.q-page .q-way.st-footwork{--o:#1c4a25;--h:#93dc9c;--d:#28632f;--c:#388243}.q-page .q-way.st-inside{--o:#3f2263;--h:#c9a2f2;--d:#54307f;--c:#7a4cb0}
 /* raising a move */
 .skfx{position:fixed;left:0;top:0;z-index:70;pointer-events:none;display:block}.skpt{width:18px;height:18px}.skpt .pic,.skput .pic{display:block;width:100%;height:100%}.skput{width:40px;height:40px}
@@ -6571,23 +6573,23 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 @keyframes skpop{0%{transform:scale(1.5)}60%{transform:scale(.94)}100%{transform:none}}.skct small,.skct b{transform-origin:0 50%}
 /* short screens: the page scrolls as one, the family tabs stop at its top edge, the points and the detail stay at the foot */
 @media (max-height:760px){.q-side{grid-template-rows:auto auto;min-height:auto}.q-side .q-scr{min-height:auto}.q-scrl{overflow-y:auto;grid-template-rows:auto auto;overscroll-behavior:contain;scrollbar-width:none}.q-scrl::-webkit-scrollbar{display:none}.q-fam{position:sticky;top:0;z-index:4}.q-scr{overflow:visible}
- .q-s{grid-template-rows:none;grid-template-columns:28px minmax(0,1fr);gap:6px;height:48px;padding:3px 6px 6px;text-align:left}.q-s .q-ic{width:28px;height:28px}.q-s.no{grid-template-columns:auto auto;justify-content:center}
+ .q-s{grid-template-rows:none;grid-template-columns:28px minmax(0,1fr);gap:6px;min-height:48px;padding:3px 6px 6px;text-align:left}.q-s .q-ic{width:28px;height:28px}.q-s.no{grid-template-columns:auto auto;justify-content:center}
  .modal.fpm.t-skill:has(.q-page) .fp-head,.modal.fpm.t-skill:has(.q-page) .fp-head .face{min-height:0}.modal.fpm.t-skill:has(.q-page) .fp-head{grid-template-columns:42px minmax(0,1fr)}.modal.fpm.t-skill:has(.q-page) .fp-head .face{width:42px;height:42px}}
 /* wherever there is width (a phone on its side, a tablet, a desktop): what she carries and the tapped move on the left, the tree on the right, full height */
 @media (min-width:760px),(max-height:520px) and (min-width:560px){.modal.fpm.t-skill .fp-body.q-page{grid-template-columns:minmax(300px,43%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:12px;row-gap:13px}
  .q-scrl{display:contents}.q-top{grid-column:1;grid-row:1;align-content:start}.q-dock{grid-column:1;grid-row:2;align-self:start}.q-det{bottom:auto;top:0}.q-side{grid-column:2;grid-row:1/3;grid-template-rows:auto minmax(0,1fr)}
  .q-side,.q-side .q-scr{min-height:0}.q-scr{overflow-y:auto}.q-scr.dt .q-col{padding-bottom:6px}.q-fam{position:static}.q-star small{display:none}.q-page .q-auto{white-space:nowrap}}
-@media (min-width:760px) and (min-height:521px){.q-x{padding-right:6px;gap:5px}.q-x::after{display:none}.q-page .q-hlp{width:34px}.q-page .q-pu{min-width:58px;padding-inline:5px}.q-s,.q-s.no{grid-template-columns:none;grid-template-rows:auto 1fr;justify-items:center;height:82px;padding:7px 4px 8px;text-align:center}.q-s .q-ic{width:32px;height:32px}}
+@media (min-width:760px) and (min-height:521px){.q-x{padding-right:6px;gap:5px}.q-x::after{display:none}.q-page .q-hlp{width:34px}.q-page .q-pu{min-width:58px;padding-inline:5px}.q-s,.q-s.no{grid-template-columns:none;grid-template-rows:auto 1fr;justify-items:center;min-height:82px;padding:7px 4px 8px;text-align:center}.q-s .q-ic{width:32px;height:32px}}
 @media (max-height:520px) and (min-width:560px){.modal.fpm.t-skill:has(.q-page){grid-template-columns:minmax(300px,41%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:12px}
  .modal.fpm.t-skill:has(.q-page) .fp-head{grid-column:1;grid-row:1;padding-right:0}.modal.fpm.t-skill:has(.q-page) .ptabs{grid-column:2;grid-row:1;padding-right:52px;align-self:center;flex-wrap:nowrap}.modal.fpm.t-skill:has(.q-page) .ptabs button{padding-inline:3px;min-width:0}
  .modal.fpm.t-skill .fp-body.q-page{grid-column:1/-1;grid-row:2;grid-template-columns:minmax(300px,41%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;row-gap:7px}
- .q-top{gap:11px;padding-top:8px}.q-g{gap:4px;padding:10px 6px 5px}.q-dock>.q-g{margin-top:8px}.q-det{top:auto;bottom:0}.q-s{grid-template-columns:20px minmax(0,1fr);gap:4px;height:42px;padding:2px 4px 5px}.q-s .q-ic{width:20px;height:20px}.q-page .q-s b,.q-page .q-s.no{font-size:12px}.q-x{height:33px}.q-page .q-cap button,.q-page .q-pu,.q-page .q-hlp{min-height:38px;height:38px}
+ .q-top{gap:11px;padding-top:8px}.q-g{gap:4px;padding:10px 6px 5px}.q-dock>.q-g{margin-top:8px}.q-det{top:auto;bottom:0}.q-s{grid-template-columns:20px minmax(0,1fr);gap:4px;min-height:42px;padding:2px 4px 5px}.q-s .q-ic{width:20px;height:20px}.q-page .q-s b,.q-page .q-s.no{font-size:12px}.q-x{height:33px}:is(.q-page,.q-flat) .q-cap button,.q-page .q-pu,.q-page .q-hlp{min-height:38px;height:38px}
  .q-page .q-f2 button{grid-template-columns:26px minmax(0,1fr);height:40px;margin-bottom:5px}.q-page .q-f2 button[aria-pressed="true"]{height:45px}.q-f2 .q-ic{width:26px;height:26px}.q-f2 small{display:none}.q-page .q-tabs button{min-height:36px}
  .q-star small{display:none}.q-page .q-auto{white-space:nowrap;padding-inline:4px;font-size:15px}}
 /* hidden power: switch it and raise it on the spot; what it does is one line under it */
 .q-pr{display:flex;gap:6px;align-items:stretch}.q-cap{flex:1;min-width:0;display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:4px}.q-cap.n1{--n:1}.q-cap.n3{--n:3}
-.q-page .q-cap button,.q-cap span{display:grid;place-items:center;min-width:0;min-height:42px;padding:2px 5px 5px;font-size:14px;line-height:1.12;text-align:center;color:#d9cff2;cursor:pointer}.q-cap b{font-weight:600;overflow-wrap:anywhere}
-.q-page .q-cap button[aria-pressed="true"]{--o:#6b1424;--h:#8f1e30;--d:#d63a4e;--c:#d63a4e;color:#fff}.q-cap [aria-pressed="true"] b{font-weight:700}.q-cap span{place-items:center start;cursor:auto}
+:is(.q-page,.q-flat) .q-cap button,.q-cap span{display:grid;place-items:center;min-width:0;min-height:42px;padding:2px 5px 5px;font-size:14px;line-height:1.12;text-align:center;color:#d9cff2;cursor:pointer}.q-cap b{font-weight:600;overflow-wrap:anywhere}
+:is(.q-page,.q-flat) .q-cap button[aria-pressed="true"]{--o:#6b1424;--h:#8f1e30;--d:#d63a4e;--c:#d63a4e;color:#fff}.q-cap [aria-pressed="true"] b{font-weight:700}.q-cap span{place-items:center start;cursor:auto}
 .q-page .q-pu{flex:none;min-width:66px;min-height:42px;padding:2px 8px 4px;gap:5px;font-size:16px;white-space:nowrap}.q-pu i{display:inline-flex;align-items:center;gap:1px;font-style:normal;font-size:14px}.q-pu i .pic{width:14px;height:14px}
 .q-pwx{display:grid;gap:3px;padding:10px 12px;border:2px solid #40366a;background:#1a1430}.q-pwx.on{border-color:var(--gold)}.q-pwx b{font-size:16px}.q-pwx b i{font-style:normal;font-size:13px;color:var(--gold)}.q-pwx p{margin:0}
 /* v1.91.561 (Man, 27 Dec): rare presents on the wheel stand out, and the rarest gets a show */
@@ -35689,7 +35691,7 @@ const SK_BC="#e9d9b2";
 /* ---------- one tree ---------- */
 const QX=[50,20,80],QRH=94,QTL=30;
 /* c l r l r c, then the two roots side by side all the way down */
-function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line===li),eq=equipped(f),T=L.filter(s=>s.br==null).sort((a,b)=>a.row-b.row),six=T.length>4,rr=six?4:3,lang=window.LANG||"th",rh=QRH+(lang==="en"?6:0),pos={};
+function skTreeCol(f,li,mine,sel,k,qc){const L=skillList(f.id).filter(s=>s.line===li),eq=equipped(f),T=L.filter(s=>s.br==null).sort((a,b)=>a.row-b.row),six=T.length>4,rr=six?4:3,lang=window.LANG||"th",rh=QRH+(lang==="en"?15:0),pos={};
   T.forEach((s,i)=>pos[s.id]=six?[[0,0],[1,1],[2,1],[1,2],[2,2],[0,3]][i]:[[0,0],[1,1],[2,1],[1,2]][i]);let end=rr;
   for(const s of L)if(s.br!=null){pos[s.id]=[s.br?2:1,rr+s.nd-1];end=Math.max(end,rr+s.nd);}
   const Y=r=>14+r*rh+(r>=rr?QTL:0),rk=s=>(f.skills&&f.skills[s.id])||0,by=Object.fromEntries(L.map(s=>[s.id,s]));
@@ -36503,7 +36505,7 @@ const trWay=(sel,a,b)=>{const L=[...document.querySelectorAll(sel)].map(e=>e.dat
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="29d2a09512";
+var B="5ef2db1623";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";

@@ -1,11 +1,7 @@
 /* v1.91.531 (Man): small feedback for the management side — money going out, a fight signed, a skill raised.
    Everything here is under 1.5 s, never takes a tap (pointer-events:none) and drops to a plain toast or nothing under "reduce motion". */
-/* money out: the number rolls down and a small "-฿" drops off it (money in keeps its flying coins) */
-function cashSpent(el,prev){const loss=prev-G.cash;if(loss<50)return;const r=el.getBoundingClientRect();if(!r.width)return;toastLow();
-  const tok=UI.cashTok=(UI.cashTok||0)+1,rm=JUICE_RM();setTimeout(()=>{if(Date.now()-(AU.lastFx||0)>1200)AU.sfx("paid");},40);if(rm)return;
-  const p=document.createElement("i");p.className="cashout";p.textContent="-"+fmt(loss);p.style.left=Math.round(r.left)+"px";p.style.top=Math.round(r.bottom+2)+"px";document.body.appendChild(p);setTimeout(()=>p.remove(),1000);
-  const put=(e,v)=>{if(e.firstChild&&e.firstChild.nodeType===3)e.firstChild.nodeValue=fmt(v);else e.textContent=fmt(v);};
-  put(el,prev);const t0=performance.now(),to=G.cash;const step=t=>{const e=document.querySelector(".cashbtn b.num");if(!e||UI.cashTok!==tok)return;const k=Math.max(0,Math.min(1,(t-t0)/550));put(e,Math.round(prev-(prev-to)*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+/* money out lives in payfx.js */
+function cashSpent(el,prev){}
 /* the message steps below the header while the cash readout is telling something, so it never covers the number */
 function toastLow(){if(!UI.toast)return;UI.toast.low=1;const e=document.querySelector(".toast");if(e)e.classList.add("low");}
 /* not enough money: the cash readout shakes red */

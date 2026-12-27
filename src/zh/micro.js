@@ -65,13 +65,6 @@ FXN.paper=(D,t)=>{const R=Math.random;SV.n(D,t,"bandpass",2600,.7,.42,.09,5200,.
     const a=mcAnim(e,[{transform:`translate(${x}px,${y+60}px) scale(.5)`,opacity:0},{transform:`translate(${x}px,${y-8}px) scale(1.15,1.05)`,opacity:1,offset:.28},{transform:`translate(${x}px,${y}px) scale(1.05,.92)`,opacity:1,offset:.42},{transform:`translate(${x}px,${y}px) scale(1)`,opacity:1,offset:.72},{transform:`translate(${x}px,${y+70}px) scale(.9)`,opacity:0}],{duration:290,easing:"steps(14)",fill:"both"});if(a)a.onfinish=()=>e.remove();else e.remove();}
   return r;};}
 
-/* ---------- 6 the skill tree ---------- */
-{const _l=ACT.learn;ACT.learn=function(d){const S=()=>new Set([...document.querySelectorAll(".skn2 .skplus")].map(b=>b.dataset.v)),a=S(),r=_l.apply(this,arguments);if(mcRM())return r;const from=[...document.querySelectorAll(".skn2 .skopen")].find(b=>b.dataset.v===d.v);if(!from)return r;
-  const T=[...document.querySelectorAll(".skn2")].filter(n=>{const b=n.querySelector(".skplus");return b&&!a.has(b.dataset.v)&&b.dataset.v!==d.v;}).slice(0,3),q=from.getBoundingClientRect();
-  T.forEach((n,i)=>{const p=n.getBoundingClientRect();for(let j=0;j<5;j++){const e=document.createElement("i");e.className="skspk";document.body.appendChild(e);const x0=q.left+34,y0=q.top+q.height/2,x1=p.left+34,y1=p.top+p.height/2;const A=mcAnim(e,[{transform:`translate(${x0}px,${y0}px) scale(${1-j*.14})`,opacity:0},{transform:`translate(${x0}px,${y0+8}px) scale(${1-j*.14})`,opacity:1,offset:.12},{transform:`translate(${x1}px,${y1}px) scale(${1-j*.14})`,opacity:1}],{duration:360,delay:160+i*90+j*28,easing:"cubic-bezier(.5,0,.6,1)",fill:"both"});if(!A){e.remove();continue;}A.onfinish=()=>e.remove();}
-    setTimeout(()=>{if(!n.isConnected)return;n.classList.add("skflash");setTimeout(()=>n.classList.remove("skflash"),700);mcAnim(n.querySelector(".skplus"),[{transform:"scale(0)"},{transform:"scale(1.4)",offset:.6},{transform:"scale(1)"}],{duration:300,easing:"steps(9)"});AU.sfx("whrise"+(6+i));},540+i*90);});
-  return r;};}
-
 /* ---------- 7 how she stands ---------- */
 const spMood=f=>!f||f.injury||f.camp!=="player"?"":(f.fatigue||0)>=60?"tired":(G.bookings||[]).some(b=>b.a===f.id&&b.week===G.week)?"ready":"";
 /* the row to show and how much she is stretched, for a fighter's picture that has no pose of its own */
