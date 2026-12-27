@@ -15,15 +15,17 @@ const CT_SAY={kati:["加油！","来啦！","喝！"],mali:["在呢～","我饿�
 function ctWord(id){const f=G.F[id];if(f){if(f.injury)return "哎哟…";if((f.fatigue||0)>=60)return "呼…呼…";if(!CT.n&&(G.bookings||[]).some(b=>b.a===id&&b.week===G.week))return "随时能打！";}const L=CT_SAY[id]||CT_SAY.x;return L[CT.n++%L.length];}
 const ctOn=t=>CT.id&&t-CT.t0<1300&&t>=CT.t0;
 /* how high she is off the ground right now: two hops */
-const ctHop=(id,t)=>{if(CT.id!==id||!ctOn(t))return 0;const k=(t-CT.t0)/620;return k<1?Math.abs(Math.sin(k*Math.PI*2))*(k<.5?9:5):0;};
-function ctDraw(ctx,t,S,P,POS){if(!ctOn(t))return false;const at=POS[CT.id];if(!at)return false;const k=t-CT.t0,x0=at[0],y0=at[1]-ctHop(CT.id,t);ctx.save();ctx.font=`700 ${10.5*S}px "Chakra Petch","IBM Plex Sans Thai",sans-serif`;const w=ctx.measureText(CT.tx).width/S+10,z=k<90?.7:k<150?1.12:1,h=16*z,bx=Math.max(2,Math.min(318-w,x0-w*z/2)),by=Math.max(2,y0-h-3);
-  P(bx,by+1,w*z,h-2,"#1b1230");P(bx+1,by,w*z-2,h,"#1b1230");P(bx+1,by+1,w*z-2,h-2,"#fff6e6");P(x0-1.5,by+h,3,1.5,"#1b1230");if(z===1||k>150){ctx.fillStyle="#1b1230";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(CT.tx,(bx+w/2)*S,(by+h/2+.8)*S);}ctx.restore();
+const ctHop=(id,t)=>{if(CT.id!==id||!ctOn(t)||CT.nh)return 0;const k=(t-CT.t0)/620;return k<1?Math.abs(Math.sin(k*Math.PI*2))*(k<.5?9:5):0;};
+function ctDraw(ctx,t,S,P,POS){if(!ctOn(t))return false;const at=POS[CT.id];if(!at)return false;const k=t-CT.t0,x0=at[0],y0=at[1]-ctHop(CT.id,t)-(typeof HD!=="undefined"&&HD.mode==="pat"&&HD.id===CT.id?15:0);ctx.save();ctx.font=`700 ${10.5*S}px "Chakra Petch","IBM Plex Sans Thai",sans-serif`;const w=ctx.measureText(CT.tx).width/S+10,z=k<90?.7:k<150?1.12:1,h=16*z,sd=at[2]||0,bx=sd?x0+(sd>0?18:-18-w*z):Math.max(2,Math.min(318-w,x0-w*z/2)),by=sd?Math.max(27,y0):Math.max(2,y0-h-3); /* held up high there is no room over her head, so the words go beside her */
+  P(bx,by+1,w*z,h-2,"#1b1230");P(bx+1,by,w*z-2,h,"#1b1230");P(bx+1,by+1,w*z-2,h-2,"#fff6e6");if(sd)P(sd>0?bx-1.5:bx+w*z,by+h/2-1.5,1.5,3,"#1b1230");else P(x0-1.5,by+h,3,1.5,"#1b1230");if(z===1||k>150){ctx.fillStyle="#1b1230";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(CT.tx,(bx+w/2)*S,(by+h/2+.8)*S);}ctx.restore();
   const f=G.F[CT.id];if(f&&typeof heartLv==="function"&&heartLv(f).lv>=3)for(let i=0;i<2;i++){const u=(k-120-i*160)/800;if(u>0&&u<1){const hx=x0+(i?7:-9)+Math.sin(u*6+i)*2,hy=y0-h-8-u*16;for(const [a,b,c] of [[0,0,2],[3,0,2],[0,1,5],[1,2,3],[2,3,1]])P(hx+a,hy+b,c,1,u>.8?"#ff9db0":"#ff4d6d");}}
   return true;}
+function ctFind(x,y){let best=null,bd=1e9;
+  for(const id in CT.pos){const p=CT.pos[id],sm=["d","cat","rooster","turtle","otter"].includes(id);if(!(G.F[id]||id==="c"||sm)||!Array.isArray(p)||typeof p[0]!=="number")continue;const cy=p[1]+(sm?5:21),dx=Math.abs(x-p[0])/(sm?12:15),dy=Math.abs(y-cy)/(sm?11:25);if(dx<=1&&dy<=1){const q=dx+dy*.5;if(q<bd){bd=q;best=id;}}}return best;}
 document.addEventListener("click",e=>{const cv=e.target&&e.target.closest&&e.target.closest('canvas.campcv[data-act="campmenu"]');if(!cv||!CT.pos||typeof G==="undefined"||!G||UI.modal||UI.scene)return;
-  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320,y=(e.clientY-r.top)/r.height*180;let best=null,bd=1e9;
-  for(const id in CT.pos){const p=CT.pos[id];if(!(G.F[id]||id==="c"||id==="d"||id==="cat")||!Array.isArray(p)||typeof p[0]!=="number")continue;const sm=id==="d"||id==="cat",cy=p[1]+(sm?5:21),dx=Math.abs(x-p[0])/(sm?12:15),dy=Math.abs(y-cy)/(sm?11:25);if(dx<=1&&dy<=1){const q=dx+dy*.5;if(q<bd){bd=q;best=id;}}}
-  if(!best)return;e.stopPropagation();e.preventDefault();if(CT.id!==best)CT.n=0;CT.id=best;CT.tx=ctWord(best);CT.t0=performance.now();AU.resume();AU.sfx(best==="d"?"dog":best==="cat"?"cat":"whrise"+(3+CT.n%4));buzz(10);
+  if(typeof HD!=="undefined"&&(HD.mode||performance.now()<HD.sup)){e.stopPropagation();e.preventDefault();return;} /* the end of a hold is not a tap */
+  const r=cv.getBoundingClientRect(),best=ctFind((e.clientX-r.left)/r.width*320,(e.clientY-r.top)/r.height*180);
+  if(!best)return;e.stopPropagation();e.preventDefault();CT.nh=0;if(CT.id!==best)CT.n=0;CT.id=best;CT.tx=ctWord(best);CT.t0=performance.now()+(mcRM()?0:70);if(typeof HD!=="undefined"&&!mcRM()){HD.pk={id:best,t0:performance.now()};if(G.flags&&!G.flags.hdTip&&++HD.tp>1){G.flags.hdTip=1;toast("长按角色可以把她拎起来");}}AU.resume();AU.sfx(best==="d"?"dog":best==="cat"?"cat":"whrise"+(3+CT.n%4));buzz(10);
   if(mcRM()&&typeof startLoops==="function"){startLoops();setTimeout(startLoops,1320);}},true);
 
 /* ---------- 2 hearts ---------- */
@@ -54,12 +56,13 @@ function ftCheck(){if(FT.G!==G){FT.G=G;FT.w=null;FT.b={};}const w=gameWeek(G),ro
     setTimeout(()=>{AU.sfx("tick");if(!n)mcAnim(c.querySelector(".vsx"),[{transform:"scale(1.7)"},{transform:"scale(1)"}],{duration:260,easing:"steps(7)"});},600);}}
 
 /* ---------- 5 letters ---------- */
-FXN.paper=(D,t)=>{FN.swish(D,t,.11,.12);FN.swish(D,t+.12,.08,.1);};
+/* paper: the flap tears free, the sheet crackles as it unfolds, then one soft pat when it lies flat */
+FXN.paper=(D,t)=>{const R=Math.random;SV.n(D,t,"bandpass",2600,.7,.42,.09,5200,.012);for(let i=0;i<15;i++){const u=t+.05+i*.019+R()*.012;SV.n(D,u,i%3?"highpass":"bandpass",2600+R()*3600,.9,.2+R()*.26,.012+R()*.022);}SV.n(D,t+.1,"bandpass",1500,.8,.3,.2,3400,.05);SV.n(D,t+.33,"lowpass",900,.8,.24,.05);};
 {const _o=ACT.mopen;ACT.mopen=function(d){const m=(G.mail||[]).find(x=>x.id===d.v),fresh=m&&!m.read,r=_o.apply(this,arguments);if(mcRM())return r;const L=document.querySelector(".m-letter .letter");if(!L)return r;document.querySelectorAll(".envfx").forEach(x=>x.remove());
-  const q=L.getBoundingClientRect(),d0=fresh?430:0;mcAnim(L,[{clipPath:"inset(0 0 100% 0)",transform:"translateY(26px)"},{clipPath:"inset(0 0 50% 0)",transform:"translateY(8px)",offset:.45},{clipPath:"inset(0 0 46% 0)",transform:"translateY(6px)",offset:.55},{clipPath:"inset(0 0 0 0)",transform:"none"}],{duration:380,delay:d0,easing:"steps(14)",fill:"backwards"});setTimeout(()=>AU.sfx("paper"),d0+40);
-  const f=document.querySelector(".m-letter .mfoot");mcAnim(f,[{opacity:0},{opacity:1}],{duration:160,delay:d0+320,fill:"backwards"});
-  if(fresh){const e=document.createElement("i");e.className="envfx";e.innerHTML=PIC("env");document.body.appendChild(e);const x=q.left+q.width/2-44,y=q.top+Math.min(q.height,220)/2-44;setTimeout(()=>{e.innerHTML=PIC("envo");AU.sfx("ui");},250);
-    const a=mcAnim(e,[{transform:`translate(${x}px,${y+60}px) scale(.5)`,opacity:0},{transform:`translate(${x}px,${y-8}px) scale(1.15,1.05)`,opacity:1,offset:.28},{transform:`translate(${x}px,${y}px) scale(1.05,.92)`,opacity:1,offset:.42},{transform:`translate(${x}px,${y}px) scale(1)`,opacity:1,offset:.72},{transform:`translate(${x}px,${y+70}px) scale(.9)`,opacity:0}],{duration:620,easing:"steps(26)",fill:"both"});if(a)a.onfinish=()=>e.remove();else e.remove();}
+  const q=L.getBoundingClientRect(),d0=fresh?170:0;mcAnim(L,[{clipPath:"inset(0 0 100% 0)",transform:"translateY(26px)"},{clipPath:"inset(0 0 50% 0)",transform:"translateY(8px)",offset:.45},{clipPath:"inset(0 0 46% 0)",transform:"translateY(6px)",offset:.55},{clipPath:"inset(0 0 0 0)",transform:"none"}],{duration:210,delay:d0,easing:"steps(10)",fill:"backwards"});setTimeout(()=>AU.sfx("paper"),Math.max(0,d0-70));
+  const f=document.querySelector(".m-letter .mfoot");mcAnim(f,[{opacity:0},{opacity:1}],{duration:100,delay:d0+170,fill:"backwards"});
+  if(fresh){const e=document.createElement("i");e.className="envfx";e.innerHTML=PIC("env");document.body.appendChild(e);const x=q.left+q.width/2-44,y=q.top+Math.min(q.height,220)/2-44;setTimeout(()=>{e.innerHTML=PIC("envo");},90);
+    const a=mcAnim(e,[{transform:`translate(${x}px,${y+60}px) scale(.5)`,opacity:0},{transform:`translate(${x}px,${y-8}px) scale(1.15,1.05)`,opacity:1,offset:.28},{transform:`translate(${x}px,${y}px) scale(1.05,.92)`,opacity:1,offset:.42},{transform:`translate(${x}px,${y}px) scale(1)`,opacity:1,offset:.72},{transform:`translate(${x}px,${y+70}px) scale(.9)`,opacity:0}],{duration:290,easing:"steps(14)",fill:"both"});if(a)a.onfinish=()=>e.remove();else e.remove();}
   return r;};}
 
 /* ---------- 6 the skill tree ---------- */

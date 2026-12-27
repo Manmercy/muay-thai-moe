@@ -908,7 +908,7 @@ function fightEx(F){const rng=F.rng,log=[],ex=F.ex,mA=F.mA,mB=F.mB;
       if(wpn==="punch")at.combo=(at.combo||0)+1;df.combo=0; /* combo = punches landed since she last missed or got hit */
       if(at.trait==="tt_calc"&&wpn==="kick")at.calcN=(at.calcN||0)+1;if(df.trait==="bb_bua"&&(crit||dmg>6))df.buaN=Math.min(5,(df.buaN||0)+1);
       log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:at===F.A?"A":"B",t:`${at.name} ${tx}${crit?" — クリーンヒット！":""}${wpn==="punch"&&at.combo>=3?` 連打 ${at.combo}発連続！`:""}${df.gasp?` ${df.name}の息が上がった！`:""}`,k:crit?"big":"hit",ev:"hit",w:wpn,cl:clinch,crit,combo:wpn==="punch"?at.combo:0,an:at.name,dn:df.name,sc:scp});df.gasp=0;
-      if(wpn==="elbow"&&rng()<(crit?WID.cutCrit:q>1.15?WID.cutHard:WID.cutSoft)){df.cuts++;log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:"x",t:`${df.name} はヒジで切れて、眉から出血`,k:"warn",ev:"cut",an:at.name,dn:df.name});
+      if(wpn==="elbow"&&rng()<(crit?WID.cutCrit:q>1.15?WID.cutHard:WID.cutSoft)){df.cuts++;log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:"x",t:`${df.name} はヒジで切れて、眉から出血`,k:"warn",ev:"cut",an:at.name,dn:df.name,cs:df===F.A?"A":"B"});
         if(df.cuts>=2&&df.crewCut&&!df.crewSaid){df.crewSaid=1;log.push({ha:F.A.hp,hb:F.B.hp,sa:F.A.sta,sb:F.B.sta,s:"x",t:`カットマンが急いで傷を押さえる${df.name} ドクターが上がる前に血が止まった`,k:"rec",an:at.name,dn:df.name});}
         if(df.cuts>=2&&rng()<(df.cuts>=3?WID.docStop3:WID.docStop)*(1-(df.crewCut||0))){F.over=true;F.result={win:at===F.A?"A":"B",type:"TKO（ドクターストップ）",round:F.round};}}
       if(!F.over&&df.hp<=0){at.flash=0;F.over=true;F.result={win:at===F.A?"A":"B",type:rng()<.5?"KO":"TKO",round:F.round};

@@ -483,7 +483,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
    ${G&&UI.slot&&bakInfo(UI.slot)?`<div class="set"><span><b>更新前的存档</b><small>游戏更新时保留的 · v${esc(String(bakInfo(UI.slot).ver))} 第${bakInfo(UI.slot).week}周</small></span><button class="btn sm" data-act="bakrestore">恢复</button></div>`:""}
    <div class="set"><span><b>把存档备份成文件</b><small>文件自己保管，换手机或浏览器时可以导入</small></span><span class="obtns"><button class="btn sm" data-act="exportsave">导出</button><label class="btn sm">导入<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></span></div>`:`<div class="set"><span><b>从文件导入存档</b><small>导出过的文件会放进栏位1</small></span><label class="btn sm">导入<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></div>`}
    <div class="set"><span><b>转移存档码</b><small>在 Facebook 和 Safari 之间搬存档</small></span><a class="btn sm" href="./rescue-save.html">转移存档码</a></div>`;
-  return `<h2>设置</h2><div class="sets setguidewrap">${guide}</div><div class="sets">${sound+screen}</div><!--diff-->${fold("play","游玩",play)}${look?fold("look","角色和拳馆",look):""}${fold("comm","兑换码和社区",comm)}${fold("save","存档",saves)}${fold("etc","其他",t("analytics","发送游玩数据（匿名）","帮团队了解大家玩到哪里、哪里好玩 · 不收集姓名、存档或个人资料"))}
+  return `<h2>设置</h2><div class="sets setguidewrap">${guide}</div><div class="sets">${sound+screen}${typeof cgOn==="function"&&cgOn()?`<div class="set"><span><b>每日礼物</b><small>看每天能拿到什么</small></span><button class="btn sm" data-act="dgift">查看</button></div>`:""}</div><!--diff-->${fold("play","游玩",play)}${look?fold("look","角色和拳馆",look):""}${fold("comm","兑换码和社区",comm)}${fold("save","存档",saves)}${fold("etc","其他",t("analytics","发送游玩数据（匿名）","帮团队了解大家玩到哪里、哪里好玩 · 不收集姓名、存档或个人资料"))}
    <p class="meta">Muay Thai Moe v${VERSION}</p>`;}
 const GLOSS=[["状态","比赛当天的身体状况。越高越能全力发挥，疲劳和受伤会让它下降"],["疲劳","训练会累积，超过70容易受伤。休息、恢复室和厨房能减轻"],
  ["士气","越高打得越准。赢比赛、约会、做功德会上升，输了或练得太狠会下降"],["亲密度","你和她的感情。会解锁特别场景，到60解锁决胜技，也更容易进入爆气模式"],
@@ -654,7 +654,7 @@ function hubHTML(){
     <div class="brand">MUAY THAI <b>MOE</b></div>
     <div class="wk"><strong class="num">第${Math.min(G.week,52)}周<small> / ${typeof seasonWord==="function"?seasonWord():"赛季"} ${G.season||1}</small></strong><span>${stageLabel()}</span></div>
     <div class="stats"><button class="stat cashbtn" data-act="cashflow"><span>现金 ▸</span><b class="num ${G.cash<0||weeksLeft()<=4?"neg":""}">${fmt(G.cash)}${weeksLeft()<=6?`<i class="cashwarn" title="钱大约会在 ${weeksLeft()} 周后花光">⚠</i>`:""}</b></button>${G.casual?`<button class="stat repbtn" data-act="repgraph" title="${repTier(G).n}"><span>名望 ▸</span><b class="num">${G.rep.toFixed(1)}</b></button>`:""/* v1.91.550 (Man): in the story the reputation sits under the camp picture (homeRepHTML) */}</div>
-    <div class="hbtns">${typeof giftBadge==="function"&&!(typeof casualOn==="function"&&casualOn(G))/* v1.91.418: no Story gift box in Quick Mode */&&(typeof featOn!=="function"||featOn("dgift"))?`<button class="iconbtn giftbtn ${giftBadge()&&!((G.season||1)===1&&G.week<=3&&mailBadge())?"has":""}" data-act="dgift" aria-label="每日礼物">${GIFT_PX}${typeof featTag==="function"?featTag("dgift"):""}${giftBadge()?`<i class="mbadge">!</i>`:""}</button>`:""}<button class="iconbtn mailbtn ${mailBadge()?"has":""}${G.casual?" qhide":""}" data-act="mail" aria-label="信箱${mailBadge()?` 有 ${mailBadge()} 封新信`:""}">${MAILBOX_PX}${mailBadge()?`<i class="mbadge">${mailBadge()}</i>`:""}</button>${flMuteHTML()}<button class="iconbtn" data-act="settings" aria-label="设置">${icon("gear")}</button></div>
+    <div class="hbtns"><button class="iconbtn mailbtn ${mailBadge()?"has":""}${G.casual?" qhide":""}" data-act="mail" aria-label="信箱${mailBadge()?` 有 ${mailBadge()} 封新信`:""}">${MAILBOX_PX}${mailBadge()?`<i class="mbadge">${mailBadge()}</i>`:""}</button>${flMuteHTML()}<button class="iconbtn" data-act="settings" aria-label="设置">${icon("gear")}</button></div>
     ${endBtnHTML()}
   </div>
   <nav class="tabs${G.casual?" qtabs":""}" aria-label="菜单">${(G.casual?QTABS:TABS).map(([k,t])=>tlk(k)?`<button class="tlk" data-act="tablock" data-v="${k}" aria-label="${t} · 尚未开放">${icon(k)}<span>${t}</span><i class="tlki" aria-hidden="true">${typeof TLOCK_PX!=="undefined"?TLOCK_PX:""}</i></button>`:`<button data-act="tab" data-v="${k}" ${UI.tab===k?'aria-current="page"':""}>${icon(k)}<span>${t}</span><kbd aria-hidden="true">${(G.casual?QTABS:TABS).findIndex(x=>x[0]===k)+1}</kbd>${dots[k]?'<i class="dot" aria-hidden="true"></i>':""}</button>`).join("")}</nav>${typeof bustBannerHTML==="function"?bustBannerHTML():""}</header>
@@ -669,43 +669,44 @@ const COACH_TEACH=["“韧性”就是耐力加抗打。越高，越能撑到最
  "打过一次的对手，哪里强我大概都记得。可人是会进步的，别大意",
  "潜能练到Lv.3就有说明里写的强度，再往上每级只多一点。多出来的点数，放到泰拳招式上也不错",
  "拳和腿越高越打得中，但威力低，打中了也不疼。想KO，威力也得练"];
+/* s: the few words the home page has room for (Man, 27 Dec: "Kru Daeng talks a lot and takes too much space"); a tip without them stays off the home page, because the bar at the bottom already says it */
 function coachTips(force){const T=[],R=roster(G);if(!coachOn()&&!force)return T;
   for(const f of R){const b=G.bookings.find(x=>x.a===f.id);
-    if(f.injury)T.push({p:9,t:`${f.name}受伤，还要 ${f.injury} 周。身体会自动休养，先别接比赛`});
-    else if(f.fatigue>=52&&f.plan.preset!=="rest"&&!handLocked(f))T.push({p:9,t:`${f.name} 疲劳 ${Math.round(f.fatigue)}。这周让她恢复吧`,act:{k:"setrest",id:f.id,label:"去训练"}});
-    if(b&&b.week-G.week<=1&&f.plan.preset!=="prep"&&!f.injury&&!trLocked(f))T.push({p:7,t:`${f.name}的比赛在第${b.week}周，对手是${G.F[b.b].name}。要不要改成备战？`,act:{k:"setprep",id:f.id,label:"去训练"}});
-    if(b&&scouted(b.b)){const cp=counterPreset(G.F[b.b]);if(cp&&f.plan.preset!==cp&&b.week-G.week>1&&!trLocked(f))T.push({p:4,t:`对手擅长（${f.name}${COUNTER_WHY[cp]}。练“${PRESETS[cp].name}”能克制，比赛当天有加成`,act:{k:"setprep",id:f.id,label:"安排训练"}});}
-    if(b&&!scouted(b.b)&&G.cash>=scoutCost(b.b))T.push({p:5,t:`还没看录像：${G.F[b.b].name}的对手${f.name}。先看了才知道怎么破`,act:{k:"tab",v:"fights",label:"看录像"}});
-    if(b&&!b.planSet)T.push({p:5,t:`还没定比赛计划：${f.name}（第${b.week}周)`,act:{k:"tab",v:"train",label:"定计划"}});
-    if(skReady(f)&&!flOk())T.push({p:6,t:`${f.name}有技能点 ${f.sp} 点，可以去选技能了`,act:{k:"fighter",id:f.id,v:"skill",label:"选技能"}});
-    if(f.plan.preset==="rest"&&f.fatigue<20&&!f.injury&&!trLocked(f))T.push({p:7,t:`${f.name}已经恢复了（疲劳 ${Math.round(f.fatigue)}），却还排着恢复训练。再歇下去就白白浪费一周`,act:{k:"tab",v:"train",label:"安排训练"}});
-    if(f.plan.intensity==="heavy"&&f.fatigue>50)T.push({p:5,t:`${f.name}一直在高强度训练，小心受伤`});}
+    if(f.injury)T.push({p:9,s:`${f.name}受伤 还要 ${f.injury} 周，先别接比赛`,t:`${f.name}受伤，还要 ${f.injury} 周。身体会自动休养，先别接比赛`});
+    else if(f.fatigue>=52&&f.plan.preset!=="rest"&&!handLocked(f))T.push({p:9,s:`${f.name} 疲劳 ${Math.round(f.fatigue)}了，先让她休息`,t:`${f.name} 疲劳 ${Math.round(f.fatigue)}。这周让她恢复吧`,act:{k:"setrest",id:f.id,label:"去训练"}});
+    if(b&&b.week-G.week<=1&&f.plan.preset!=="prep"&&!f.injury&&!trLocked(f))T.push({p:7,s:`${f.name}快比赛了，换成备战训练吧？`,t:`${f.name}的比赛在第${b.week}周，对手是${G.F[b.b].name}。要不要改成备战？`,act:{k:"setprep",id:f.id,label:"去训练"}});
+    if(b&&scouted(b.b)){const cp=counterPreset(G.F[b.b]);if(cp&&f.plan.preset!==cp&&b.week-G.week>1&&!trLocked(f))T.push({p:4,s:`练“${PRESETS[cp].name}”克制对手：${f.name}`,t:`对手擅长（${f.name}${COUNTER_WHY[cp]}。练“${PRESETS[cp].name}”能克制，比赛当天有加成`,act:{k:"setprep",id:f.id,label:"安排训练"}});}
+    if(b&&!scouted(b.b)&&G.cash>=scoutCost(b.b))T.push({p:5,s:`还没看对手录像：${f.name}`,t:`还没看录像：${G.F[b.b].name}的对手${f.name}。先看了才知道怎么破`,act:{k:"tab",v:"fights",label:"看录像"}});
+    if(b&&!b.planSet)T.push({p:5,s:`还没定比赛计划：${f.name}`,t:`还没定比赛计划：${f.name}（第${b.week}周)`,act:{k:"tab",v:"train",label:"定计划"}});
+    if(skReady(f)&&!flOk())T.push({p:6,s:`${f.name}有技能点 ${f.sp} 点`,t:`${f.name}有技能点 ${f.sp} 点，可以去选技能了`,act:{k:"fighter",id:f.id,v:"skill",label:"选技能"}});
+    if(f.plan.preset==="rest"&&f.fatigue<20&&!f.injury&&!trLocked(f))T.push({p:7,s:`${f.name}不累了，可以不用休息了`,t:`${f.name}已经恢复了（疲劳 ${Math.round(f.fatigue)}），却还排着恢复训练。再歇下去就白白浪费一周`,act:{k:"tab",v:"train",label:"安排训练"}});
+    if(f.plan.intensity==="heavy"&&f.fatigue>50)T.push({p:5,s:`${f.name}一直高强度训练，小心受伤`,t:`${f.name}一直在高强度训练，小心受伤`});}
   if(!G.bookings.some(b=>G.F[b.a].camp==="player")&&G.offers.length)T.push({p:5,t:"还没有比赛。报价我看过了，颜色能看出哪个好打、哪个危险",act:{k:"tab",v:"fights",label:"看报价"}});
-  if(G.loan>0)T.push({p:G.cash>=G.loan?8:4,t:`还欠着金盔帮的债 ${fmt(G.loan)}，利息每4周涨 ${Math.round(loanRate(G)*100)}%，他们也会更常在市场附近晃悠${G.cash>=G.loan?" 现在手上的钱够还了":""}`,act:{k:"tab",v:"camp",label:"去财务"}});
-  if(loanOk(G))T.push({p:11,t:"钱快不够付了。实在不行还有应急借款，可我最讨厌这个，利息高，那帮戴头盔的还会来闹事",act:{k:"loan",label:"看应急借款"}});
-  if(weeksLeft()<=6){if(true)T.push({p:10,t:`⚠ 照现在的收入，钱大约会在 ${weeksLeft()} 周后花光！接比赛、开特别课，或者少付点工资吧`,act:{k:"tab",v:"fights",label:"看比赛"}});}
-  else if(weeksLeft()<=10)T.push({p:7,t:`先提醒一句：照现在的收入，钱大约会在 ${weeksLeft()} 周后花光。多接几场比赛，或看看信箱里有没有等着领的钱`,act:{k:"tab",v:"fights",label:"看报价"}});
-  else if(weeklyNet(G)<0&&!((G.season||1)===1&&G.week<5)){ /* v1.91.325 (Man): no money advice in a new camp's first four weeks — the week-2 report already says costs beat income for now */const full=studentDemand(G)>studentCap(G);T.push({p:6,t:full&&capWayText(G)?`支出比收入多 ${fmt(-weeklyNet(G))}/周。想来学的人多到收不下。${capWayText(G)}可以增加收入`:`支出比收入多 ${fmt(-weeklyNet(G))}/周。试试开特别课，或多接比赛`,act:full?{k:"tab",v:"camp",sub:"staff",label:"请助理教练"}:{k:"campacts",label:"选拳馆活动"}});}
+  if(G.loan>0)T.push({p:G.cash>=G.loan?8:4,s:G.cash>=G.loan?"钱够还贷款了":`贷款还欠 ${fmt(G.loan)}`,t:`还欠着金盔帮的债 ${fmt(G.loan)}，利息每4周涨 ${Math.round(loanRate(G)*100)}%，他们也会更常在市场附近晃悠${G.cash>=G.loan?" 现在手上的钱够还了":""}`,act:{k:"tab",v:"camp",label:"去财务"}});
+  if(loanOk(G))T.push({p:11,s:"钱不够付了。可以急借，但利息高",t:"钱快不够付了。实在不行还有应急借款，可我最讨厌这个，利息高，那帮戴头盔的还会来闹事",act:{k:"loan",label:"看应急借款"}});
+  if(weeksLeft()<=6){if(true)T.push({p:10,s:`钱大约还能撑 ${weeksLeft()} 周`,t:`⚠ 照现在的收入，钱大约会在 ${weeksLeft()} 周后花光！接比赛、开特别课，或者少付点工资吧`,act:{k:"tab",v:"fights",label:"看比赛"}});}
+  else if(weeksLeft()<=10)T.push({p:7,s:`钱大约还能撑 ${weeksLeft()} 周`,t:`先提醒一句：照现在的收入，钱大约会在 ${weeksLeft()} 周后花光。多接几场比赛，或看看信箱里有没有等着领的钱`,act:{k:"tab",v:"fights",label:"看报价"}});
+  else if(weeklyNet(G)<0&&!((G.season||1)===1&&G.week<5)){ /* v1.91.325 (Man): no money advice in a new camp's first four weeks — the week-2 report already says costs beat income for now */const full=studentDemand(G)>studentCap(G);T.push({p:6,s:`支出比收入多 ${fmt(-weeklyNet(G))} /周`,t:full&&capWayText(G)?`支出比收入多 ${fmt(-weeklyNet(G))}/周。想来学的人多到收不下。${capWayText(G)}可以增加收入`:`支出比收入多 ${fmt(-weeklyNet(G))}/周。试试开特别课，或多接比赛`,act:full?{k:"tab",v:"camp",sub:"staff",label:"请助理教练"}:{k:"campacts",label:"选拳馆活动"}});}
   /* v1.91.271 (playtest): a new player whose class is full may not know building is the way to grow — say so once it's affordable */
-  {const dem=studentDemand(G),cap=studentCap(G),lv=G.fac.classroom||0,c=FACILITIES.classroom.cost[lv];if(dem>cap&&c!=null&&G.cash>=c+15000&&!facLocked(G,"classroom"))T.push({p:6,t:`想来学的有 ${dem} 人，但只收得下 ${cap} 人。扩建教学场（${fmt(c)}）能再收3人，学费几周就能回本`,act:{k:"tab",v:"camp",sub:"fac",label:"去扩建"}});}
-  if(G.debt>0&&G.cash>=G.debt+60000)T.push({p:4,t:`现在的钱够还清猜爷爷的债了（剩 ${fmt(G.debt)}）· 这笔债没有利息，不用急，但还清能得到名望和特别场景 · 在拳馆管理页还`}); /* v1.91.227 (Man): tell players what clearing the debt buys them */
-if(G.cash<0)T.push({p:10,t:G.diff==="easy"?`已经连续亏空 ${G.negWeeks} 周。再这样下去，丹师傅会去求人宽限，亏空的钱会并进拳馆的债`:`已经连续亏空 ${G.negWeeks} 周。如果连续亏空4周、超过 ฿10,000，拳馆就会破产`});
-  if(studentDemand(G)>studentCap(G)+2&&capWays(G).length){const w=capWays(G),cr=w[0]==="扩建教学场";T.push({p:5,t:`学员已经满了，还有人想学： ${studentDemand(G)-studentCap(G)} 人。${cr?"强化教学场，每次能多收3人":capWayText(G)+"就能再多收"}`,act:{k:"tab",v:"camp",sub:cr?"fac":"staff",label:cr?"去强化教学场":"去看看"}});}
-  {const un=(G.losses||[]).filter(l=>!l.watched&&G.F[l.b]&&G.F[l.b].camp!=="quest"&&l.absWeek!=null&&gameWeek(G)-l.absWeek<=6);if(un.length)T.push({p:4,t:`还没看这场比赛的录像：${G.F[un[un.length-1].a].name}输的那场。和队伍一起看能得EXP，还能摸清那个对手`,act:{k:"lossrev",label:"回顾比赛"}});}
-  if(dustSeason(G)&&ytKey(G)!=="pm25"&&!(G.fac.airgym||G.fac.purifier))T.push({p:6,t:`每年的粉尘季（第38–46周）训练效果 -10%。空气净化器 ${fmt(FACILITIES.purifier.cost[0])} 年年都管用，但粉尘季要付电费和滤芯钱`});
-  if(heatOn(G)&&!coolRoom(G))T.push({p:8,t:`厄尔尼诺年酷热，训练效果 -20%，每周疲劳还会增加。给训练场装空调 ${fmt(FACILITIES.aircon.cost[0])} 就能缓解`});
-  else if(heatSeason(G)&&!coolRoom(G))T.push({p:5,t:`每年的热季（第44–50周）训练效果 -5%。给训练场装空调 ${fmt(FACILITIES.aircon.cost[0])} 就能缓解，但热季电费高`});
-  if(G.trouble&&gameWeek(G)<G.trouble.untilAbs)T.push({p:8,t:`${G.trouble.name} 训练效果稍微下降。还有 ${G.trouble.untilAbs-gameWeek(G)} 周`});
-  if(G.disaster&&gameWeek(G)<G.disaster.untilAbs)T.push({p:9,t:`${G.disaster.name}还没退去，来上课的学员${G.disaster.inc?"只有一半":"一个都没有"}。还有 ${G.disaster.untilAbs-gameWeek(G)} 周。先接比赛撑住现金吧`,act:{k:"tab",v:"fights",label:"看报价"}});
-  if(dmOfferOn(G))T.push({p:8,t:"经纪人邀你参加8人无差别级死斗赛，本周一口气打完，冠军 ฿40,000！",act:{k:"dmletter",v:"",label:"打开信"}});
+  {const dem=studentDemand(G),cap=studentCap(G),lv=G.fac.classroom||0,c=FACILITIES.classroom.cost[lv];if(dem>cap&&c!=null&&G.cash>=c+15000&&!facLocked(G,"classroom"))T.push({p:6,s:`想学的人太多，可以扩建教学场了`,t:`想来学的有 ${dem} 人，但只收得下 ${cap} 人。扩建教学场（${fmt(c)}）能再收3人，学费几周就能回本`,act:{k:"tab",v:"camp",sub:"fac",label:"去扩建"}});}
+  if(G.debt>0&&G.cash>=G.debt+60000)T.push({p:4,s:"钱够还清猜爷爷的债了",t:`现在的钱够还清猜爷爷的债了（剩 ${fmt(G.debt)}）· 这笔债没有利息，不用急，但还清能得到名望和特别场景 · 在拳馆管理页还`}); /* v1.91.227 (Man): tell players what clearing the debt buys them */
+if(G.cash<0)T.push({p:10,s:`已经连续亏空 ${G.negWeeks} 周了`,t:G.diff==="easy"?`已经连续亏空 ${G.negWeeks} 周。再这样下去，丹师傅会去求人宽限，亏空的钱会并进拳馆的债`:`已经连续亏空 ${G.negWeeks} 周。如果连续亏空4周、超过 ฿10,000，拳馆就会破产`});
+  if(studentDemand(G)>studentCap(G)+2&&capWays(G).length){const w=capWays(G),cr=w[0]==="扩建教学场";T.push({p:5,s:"学员满了，还有人等着学",t:`学员已经满了，还有人想学： ${studentDemand(G)-studentCap(G)} 人。${cr?"强化教学场，每次能多收3人":capWayText(G)+"就能再多收"}`,act:{k:"tab",v:"camp",sub:cr?"fac":"staff",label:cr?"去强化教学场":"去看看"}});}
+  {const un=(G.losses||[]).filter(l=>!l.watched&&G.F[l.b]&&G.F[l.b].camp!=="quest"&&l.absWeek!=null&&gameWeek(G)-l.absWeek<=6);if(un.length)T.push({p:4,s:`还没看这场比赛的录像：${G.F[un[un.length-1].a].name}负`,t:`还没看这场比赛的录像：${G.F[un[un.length-1].a].name}输的那场。和队伍一起看能得EXP，还能摸清那个对手`,act:{k:"lossrev",label:"回顾比赛"}});}
+  if(dustSeason(G)&&ytKey(G)!=="pm25"&&!(G.fac.airgym||G.fac.purifier))T.push({p:6,s:"雾霾季，训练效果减10%",t:`每年的粉尘季（第38–46周）训练效果 -10%。空气净化器 ${fmt(FACILITIES.purifier.cost[0])} 年年都管用，但粉尘季要付电费和滤芯钱`});
+  if(heatOn(G)&&!coolRoom(G))T.push({p:8,s:"酷热，训练效果减20%",t:`厄尔尼诺年酷热，训练效果 -20%，每周疲劳还会增加。给训练场装空调 ${fmt(FACILITIES.aircon.cost[0])} 就能缓解`});
+  else if(heatSeason(G)&&!coolRoom(G))T.push({p:5,s:"热季，训练效果减5%",t:`每年的热季（第44–50周）训练效果 -5%。给训练场装空调 ${fmt(FACILITIES.aircon.cost[0])} 就能缓解，但热季电费高`});
+  if(G.trouble&&gameWeek(G)<G.trouble.untilAbs)T.push({p:8,s:`${G.trouble.name}。还有 ${G.trouble.untilAbs-gameWeek(G)} 周`,t:`${G.trouble.name} 训练效果稍微下降。还有 ${G.trouble.untilAbs-gameWeek(G)} 周`});
+  if(G.disaster&&gameWeek(G)<G.disaster.untilAbs)T.push({p:9,s:`${G.disaster.name}。还有 ${G.disaster.untilAbs-gameWeek(G)} 周`,t:`${G.disaster.name}还没退去，来上课的学员${G.disaster.inc?"只有一半":"一个都没有"}。还有 ${G.disaster.untilAbs-gameWeek(G)} 周。先接比赛撑住现金吧`,act:{k:"tab",v:"fights",label:"看报价"}});
+  if(dmOfferOn(G))T.push({p:8,s:"死斗赛：冠军得฿40,000",t:"经纪人邀你参加8人无差别级死斗赛，本周一口气打完，冠军 ฿40,000！",act:{k:"dmletter",v:"",label:"打开信"}});
   if(!G.campUsed)T.push({p:3,t:"这周还没选拳馆活动",act:{k:"campacts",label:"选活动"}});
   if(!G.freeUsed)T.push({p:2,t:"别忘了花时间陪陪选手，亲密度会影响士气",act:{k:"tab",v:"people",label:"去找她们"}});
   /* v1.91.225 (Man): a player sitting on cash gets nudged to grow the camp — sign who is waiting, then upgrade */
   {const buf=Math.max(0,-weeklyNet(G))*8+10000;
    for(const id of ["mali","rin"])if(G.flags[id+"Recruit"]&&G.F[id]&&G.F[id].camp==="free"){const f=G.F[id],ok=G.cash>=(f.fee||0)+buf;
-     T.push({p:ok?8:6,t:ok?`钱够签下${f.name}了（签约费 ${fmt(f.fee||0)} · 工资 ${fmt(f.wage||0)}/周）。多一位选手＝多比赛、多出场费、多故事`:`${f.name}可以签约了。先攒签约费吧： ${fmt(f.fee||0)}`,act:{k:"tab",v:"camp",sub:"staff",label:"去签约"}});}
+     T.push({p:ok?8:6,s:ok?`钱够签下${f.name} `:`${f.name}等着签约，要存到 ${fmt(f.fee||0)}`,t:ok?`钱够签下${f.name}了（签约费 ${fmt(f.fee||0)} · 工资 ${fmt(f.wage||0)}/周）。多一位选手＝多比赛、多出场费、多故事`:`${f.name}可以签约了。先攒签约费吧： ${fmt(f.fee||0)}`,act:{k:"tab",v:"camp",sub:"staff",label:"去签约"}});}
    const ups=Object.keys(FACILITIES).filter(k=>k!=="shop"&&(G.fac[k]||0)<facMax(G,k)&&!facLocked(G,k)&&FACILITIES[k].cost[G.fac[k]||0]<=G.cash-buf).sort((a,b)=>FACILITIES[a].cost[G.fac[a]||0]-FACILITIES[b].cost[G.fac[b]||0]);
-   if(ups.length&&G.cash>=30000&&facTotal(G)<6&&!T.some(x=>x.act&&x.act.sub==="fac")){const k=ups[0];T.push({p:5,t:`手上还有 ${fmt(G.cash)}。要不要强化拳馆？比如 ${FACILITIES[k].name} (${fmt(FACILITIES[k].cost[G.fac[k]||0])}）。强化得越多，拳馆等级越高`,act:{k:"tab",v:"camp",sub:"fac",label:"去强化"}});}}
+   if(ups.length&&G.cash>=30000&&facTotal(G)<6&&!T.some(x=>x.act&&x.act.sub==="fac")){const k=ups[0];T.push({p:5,s:`钱够升级：${FACILITIES[k].name}`,t:`手上还有 ${fmt(G.cash)}。要不要强化拳馆？比如 ${FACILITIES[k].name} (${fmt(FACILITIES[k].cost[G.fac[k]||0])}）。强化得越多，拳馆等级越高`,act:{k:"tab",v:"camp",sub:"fac",label:"去强化"}});}}
   if(R.some(f=>!f.injury&&!trLocked(f)))T.push({p:4,t:"还有选手没确定本周的训练",act:{k:"tab",v:"train",label:"去训练"}});
   // v1.21: once everything is handled, say so instead of repeating old advice
   if(!T.length&&!weekTodo().length)T.push({p:1,t:pickDone(),act:{k:"endweek",label:"结束本周"}});
@@ -794,17 +795,14 @@ function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week!==(typeof lean2==="fun
     <button class="xbtn" data-act="obseen" aria-label="关闭">✕</button></section>`;}
 function homeHTML(){const R=roster(G);
   let guide="";const nb=coachOn()&&G.guideHidden!==G.week&&typeof nbStep==="function"?nbStep():null;
-  if(coachOn()&&G.guideHidden!==G.week&&G.week<=2&&!(G.season>1)&&!(G.gt&&!G.gtOff)&&!nb){
-    guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="丹师傅"><div class="gtxt"><b>丹师傅</b><p>每周做三件事：排训练、选拳馆活动、接比赛，然后按结束本周</p></div><button class="xbtn" data-act="hideguide" aria-label="关闭本周建议">✕</button></section>`;}
-  else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips(),urgent=T.find(x=>x.p>=9);const i=UI.tipIdx%T.length;const t=nb&&!urgent?nb:T[i]; /* v1.91.516: a new camp sees its next step, unless something urgent (injury, money) comes first */
-    guide=`<section class="px guide"><img class="gface" src="${faceSrc("coach")}" alt="丹师傅"><div class="gtxt"><b>丹师傅</b><p>${esc(t.t)}</p>
-      <div class="gact">${t.act?`<button class="btn sm gold" data-act="tipact" data-k="${t.act.k}" data-id="${t.act.id||""}" data-v="${t.act.v||""}" data-sub="${t.act.sub||""}">${t.act.label}</button>`:""}</div></div>
-      <button class="xbtn" data-act="hideguide" aria-label="关闭本周建议">✕</button></section>`;}
+  /* v1.91.561 (Man, 27 Dec): one slim row — his face, a few words, where it leads. The whole row is the button; without a page to go to, a tap opens the long version */
+  const gRow=(who,alt,x,act,full)=>`<section class="px guide gs"><button class="gsb" ${act?`data-act="tipact" data-k="${act.k}" data-id="${act.id||""}" data-v="${act.v||""}" data-sub="${act.sub||""}"`:`data-act="tipmore" aria-expanded="${!!UI.tipOpen}"`}><img class="gface" src="${who}" alt="${alt}"><span>${esc(!act&&UI.tipOpen&&full?full:x)}</span>${act?`<b>${act.label} ▸</b>`:""}</button><button class="xbtn" data-act="hideguide" aria-label="关闭本周建议">✕</button></section>`;
+  if(coachOn()&&G.guideHidden!==G.week&&G.week<=2&&!(G.season>1)&&!(G.gt&&!G.gtOff)&&!nb)guide=gRow(faceSrc("coach"),"丹师傅","训练、选活动、接比赛，然后结束本周");
+  else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips().filter(x=>x.s),urgent=T.find(x=>x.p>=9),t=nb&&!urgent?nb:T[0]; /* v1.91.516: a new camp sees its next step, unless something urgent (injury, money) comes first */
+    if(t)guide=gRow(faceSrc("coach"),"丹师傅",t.s||t.t,t.act,t.t);}
   // v1.39: while Kru Daeng is on leave, Kati "runs" the camp and it shows
-  if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&G.guideHidden!==G.week&&rinIn()){const T=coachTips(true).filter(t=>t.p>=4);const t=T.length?T[G.week%Math.min(2,T.length)]:null;
-    guide=`<section class="px guide away"><img class="gface" src="${faceSrc("rin","happy")}" alt="琳"><div class="gtxt"><b>琳的观察 · 丹师傅回来的时间：第${((G.coachAwayAbs-1)%52)+1}周</b><p>${t?esc("根据我收集的数据："+t.t):"本周数据正常，没有需要担心的地方"}</p><p class="meta">师傅不在，没人帮你拿主意，琳只能告诉你她观察到的</p></div><button class="xbtn" data-act="hideguide" aria-label="关闭">✕</button></section>`;}
-  else if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&G.guideHidden!==G.week){const KS=["丹师傅不在，我就让大家多跑了三圈。……我也跟着跑了","我学丹师傅吹哨子，结果吹出了鸭子叫","丹师傅打电话来问大家吃饭了没有。今天已经是第四通了","茉莉偷偷把训练场的音乐换成了乡村歌。我没拦……因为挺带劲的","丹师傅的训练表贴在墙上，可是字我一个都看不懂"];
-    guide=`<section class="px guide away"><img class="gface" src="${faceSrc("kati","happy")}" alt="卡蒂"><div class="gtxt"><b>卡蒂（代班师傅 · 丹师傅回来的时间：第${((G.coachAwayAbs-1)%52)+1}周)</b><p>${esc(KS[G.week%KS.length])}</p><p class="meta">这段时间没有师傅的建议，全都要自己决定</p></div><button class="xbtn" data-act="hideguide" aria-label="关闭">✕</button></section>`;}
+  if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&G.guideHidden!==G.week&&rinIn()){const T=coachTips(true).filter(t=>t.p>=4&&t.s),t=T.length?T[G.week%Math.min(2,T.length)]:null;guide=t?gRow(faceSrc("rin","happy"),"琳",t.s,null,"根据我收集的数据："+t.t):"";}
+  else if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&G.guideHidden!==G.week){const KS=["丹师傅不在，我就让大家多跑了三圈。……我也跟着跑了","我学丹师傅吹哨子，结果吹出了鸭子叫","丹师傅打电话来问大家吃饭了没有。今天已经是第四通了","茉莉偷偷把训练场的音乐换成了乡村歌。我没拦……因为挺带劲的","丹师傅的训练表贴在墙上，可是字我一个都看不懂"];guide=gRow(faceSrc("kati","happy"),"卡蒂",KS[G.week%KS.length]);}
   const lv=campLevel(G);
   return `${obCardHTML()}<div class="homegrid">${(()=>{const r=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free").concat(G.region&&G.region.offers?G.region.offers.filter(id=>G.F[id]).map(id=>[id,1]):[]); /* v1.91.30: regional champions asking to join */
      return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join("和")} 想加入拳馆</b><small>点击查看合约</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="诗里猜拳馆全景 · 点击打开拳馆菜单"></canvas><button class="campcam" data-act="showcase" aria-label="拳馆炫耀卡">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 拳馆炫耀卡</button><button class="btn sm" data-act="merchopen">📦 仓库</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 奖杯室</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 布置拳馆</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="出发参加四地区冠军赛"><span class="triptag">出发</span></button>`:""}
@@ -816,7 +814,7 @@ function homeHTML(){const R=roster(G);
 function homeWeekHTML(){const campOk=!!G.campUsed;
   return `<section class="hweek slim"><button class="hstep hs-camp${campOk?" ok":" next"}" data-act="campacts"><small>拳馆活动</small><b>${campOk&&CAMP_ACTIONS[G.campUsed]?"✓ 已选":"选择 ▸"}</b></button></section>`;}
 /* v1.91.517 (Man): a thin caption joined to the camp picture — just which level the camp is; the rest is one tap away */
-function homeLvHTML(lv){return `<button class="hlv" data-act="camplv" aria-label="拳馆等级 Lv.${lv} ${CAMP_LV_NAME[lv]}"><span class="hlv-t"><small>拳馆 Lv.${lv}</small><b>${CAMP_LV_NAME[lv]}</b></span><span class="chev">▸</span></button>`;}
+function homeLvHTML(lv){return `<button class="hlv" data-act="camplv" aria-label="拳馆等级 Lv.${lv} ${CAMP_LV_NAME[lv]}"><span class="hlv-t"><small>拳馆 Lv.${lv}</small><b>${CAMP_LV_NAME[lv]}</b><i class="hlm">Lv.${lv}</i></span><span class="chev">▸</span></button>`;}
 /* v1.91.550 (Man, 25 Dec): reputation on the same line as the camp level, with how much is missing for the next step; tap for what each step gives */
 function homeRepHTML(){const r=G.rep||0,ix=repTierIx(r),nx=REP_TIERS[ix+1],left=nx?(Math.ceil((nx.min-r)*10-1e-6)/10).toFixed(1):"",show=nx?Math.min(r,nx.min-.1):r; /* 39.96 reads 39.9, never "40.0, 0.1 to go" */
   return `<button class="hrep" data-act="repgraph"><span class="hlv-t"><small>名望 <i class="num">${show.toFixed(1)}</i></small><b>${nx?`还差 ${left} 升下一级`:"已达最高级"}</b></span></button>`;}
@@ -3328,7 +3326,7 @@ function tick(){const U=UI.fight;if(!U||U.stage!=="playing")return;
     if(e.ev==="kd"){AU.sfx("kd");wait=2300;F.musicKd=performance.now();}
     if(e.ev)fightMusic(F);
     if(e.ev==="ko"){AU.sfx("kd");AU.cheer(1);wait=3100;FS.slowmo&&FS.slowmo(now,1100);if(navigator.vibrate&&SETTINGS.sfx!==false)try{navigator.vibrate([40,60,120])}catch(_){}}
-    if(e.ev==="cut")wait=1700;
+    if(e.ev==="cut"){wait=1700;if(typeof spCut==="function"&&spCut(U))wait=2300;} /* v1.91.561: the ringside sponsor pays by the stitch (spon.js) */
     if(e.ev==="wake"){AU.sfx("kd");AU.cheer(.9);wait=2200;}
     if(e.ev==="skill"&&e.skrow>=4&&SPECIALS[e.rid]){/* v1.88: a Lv.14/Lv.22 move pressed (or used by the AI) plays the heroine's special sheet */
       const mv=e.skk==="atk"?spSheet(e.rid,e.w):e.skk==="def"?spSheet(e.rid,null,"def"):null;FS.special({side:sd,mv,w:e.w,kind:e.skk,name:e.skn},F.round||1,now);
@@ -3542,7 +3540,7 @@ const ACT={
   consider:d=>{UI.modal={type:"consider",id:d.v};render();},
   accept:d=>{const o=G.offers.find(x=>x.id===d.v),result=acceptOffer(G,d.v);UI.modal=null;save();if(!result.ok){toast(result.reason);render();return;}if(typeof signJuice==="function"&&signJuice(o)){render();return;}AU.sfx("sign");toast(`已接比赛：${G.F[o.a].name} vs ${G.F[o.b].name} 第${o.week}周`);render();},
   fsub:d=>{UI.fsub=d.v;if(d.v==="rank"&&G&&!(G.flags&&G.flags.rankGuide)){G.flags.rankGuide=1;UI.modal={type:"rankhelp"};save();}render();},cgroup:d=>{const g=CAMP_GROUPS.find(x=>x[0]===d.v);if(!g)return;const L=g[3].filter(([k])=>campSubOn(k));const last=(UI.cgLast||{})[d.v];UI.csub=L.some(([k])=>k===last)?last:(L[0]||[])[0]||"money";if(UI.csub==="merch")merchHelpMaybe();render();},csub:d=>{UI.csub=d.v;(UI.cgLast=UI.cgLast||{})[(CAMP_GROUPS.find(x=>x[3].some(([k])=>k===d.v))||[])[0]]=d.v;if(d.v==="merch")merchHelpMaybe();render();decorSnap();},rview:d=>{UI.rview=d.v;AU.sfx&&AU.sfx("ui");render();},rdiv:d=>{UI.rdiv=d.v;render();},
-  tipnext:()=>{UI.tipIdx++;render();},hideguide:()=>{G.guideHidden=G.week;save();render();},
+  tipnext:()=>{UI.tipIdx++;render();},tipmore:()=>{UI.tipOpen=!UI.tipOpen;render();},hideguide:()=>{G.guideHidden=G.week;save();render();},
   tipact:d=>{if(d.k==="setrest"||d.k==="setprep"){ACT.tab({v:"train"});if(!handLocked(G.F[d.id])){UI.modal={type:"tpick",id:d.id};render();}}
     else if(d.k==="tab"&&d.sub){UI.csub=d.sub;ACT.tab({v:d.v});}
     else if(d.k==="fighter")ACT.fighter({id:d.id,v:d.v});else if(d.k==="tab")ACT.tab({v:d.v});else if(d.k==="campacts")ACT.campacts();else if(d.k==="loan")ACT.loan();else if(d.k==="lossrev")ACT.lossrev();else if(d.k==="endweek")ACT.endweek();else if(d.k==="dmletter")ACT.dmletter();},

@@ -27,7 +27,7 @@ const featTag=k=>featNew(k)?"<i class=\"ftnew\">NEW</i>":"";
 const FEAT_TEACH={
  gift:[["coach","The kids train hard all week. A little something goes a long way."],["coach","The Characters page has a \"Gift\" button now, once per person per week. Give what she likes and you will grow closer faster than with any old present."]],
  staff:[["coach","The camp is getting a name. Kids around here are asking about lessons."],["coach","Under Camp there is a \"Team\" tab for students and hiring coaches, and an \"Upgrade\" tab to fix the camp one thing at a time. No need to do it all at once."]],
- dgift:[["coach","From this week there is a gift box at the top right. You can claim it once a day."],["coach","Some days it is cash, some days an item. Grab it whenever you open the game."]],
+ dgift:[["coach","From this week a gift box drops into the camp yard every day. Tap it and it is yours"],["coach","There is stardust or a card inside. Keep playing for a while and another box will drop"]],
  cards:[["coach","I like keeping photos of the camp's big moments. They've turned into cards now."],["coach","Cards can be equipped on fighters to make training pay off more. Check each fighter's training card and the card album on the Characters page."]],
  merch:[["coach","People around the district are asking for Sirichai camp shirts now, you know."],["coach","The \"Merch\" tab under Camp lets us make things to sell for extra income. Start small."]],
  decor:[["coach","Grandpa's camp looks a bit run-down. Want to make it nicer?"],["coach","The \"Decor\" tab lets you change the trees, ring and running track. A nicer camp brings in more students."]],
@@ -52,10 +52,10 @@ const NB_N=3;
 const NEXT_OPEN={2:"Camp activities",3:"Chat with your fighters",4:"Days out",5:"Gift",6:"Camp",7:"Daily gift box",8:"Guard",9:"Camp goods",10:"Decorate the camp",11:"Trophy Room"};
 function nbStep(){if(!lean2()||(G.season||1)>1||G.week>12)return null;const D=G.lean.did||{},R=roster(G),f=R.find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x));
   const learn=k=>(D[k]||0)<NB_N;
-  if(f&&learn("train"))return {t:`${f.name} hasn't trained this week. Training raises her stats.`,act:{k:"tab",v:"train",label:"Go to training"}};
-  if(G.week>1&&!G.campUsed&&learn("act"))return {t:"Pick one camp activity. It gives cash or raises stats.",act:{k:"campacts",label:"Choose activity"}};
-  if(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")&&learn("fight"))return {t:"You have fight offers. Take a green-tag opponent first: easier to beat, and it pays cash and fame.",act:{k:"tab",v:"fights",label:"See opponents"}};
-  if(!weekTodo().length&&(learn("train")||learn("act")||learn("fight"))){const n=NEXT_OPEN[G.week+1];return {t:`All done. You can end the week.${n?` Opens next week: ${n}`:""}`,act:{k:"endweek",label:"End week"}};}
+  if(f&&learn("train"))return {s:`${f.name} hasn't trained yet. Training makes her stronger`,t:`${f.name} hasn't trained this week. Training raises her stats.`,act:{k:"tab",v:"train",label:"Go to training"}};
+  if(G.week>1&&!G.campUsed&&learn("act"))return {s:"Pick a camp activity for cash or stats",t:"Pick one camp activity. It gives cash or raises stats.",act:{k:"campacts",label:"Choose activity"}};
+  if(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")&&learn("fight"))return {s:"A fight offer is in. Green ones are easier to win",t:"You have fight offers. Take a green-tag opponent first: easier to beat, and it pays cash and fame.",act:{k:"tab",v:"fights",label:"See opponents"}};
+  if(!weekTodo().length&&(learn("train")||learn("act")||learn("fight"))){const n=NEXT_OPEN[G.week+1];return {s:"All done. You can end the week.",t:`All done. You can end the week.${n?` Opens next week: ${n}`:""}`,act:{k:"endweek",label:"End week"}};}
   return null;}
 /* counted when the week closes, from what the player really did */
 {const _wf=weekFinish;weekFinish=function(G){try{if(G&&G.lean&&G.lean.v>=2&&!G.casual&&(G.season||1)===1){const D=G.lean.did=G.lean.did||{},R=roster(G);

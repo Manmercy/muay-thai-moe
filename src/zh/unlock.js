@@ -27,7 +27,7 @@ const featTag=k=>featNew(k)?"<i class=\"ftnew\">NEW</i>":"";
 const FEAT_TEACH={
  gift:[["coach","孩子们练得辛苦了整整一周，送点小东西，心情也会好起来"],["coach","角色页面多了“礼物”按钮，每人每周可以送1次。送她喜欢的，亲密度会比普通东西涨得多"]],
  staff:[["coach","拳馆的名字传开了，附近的孩子都来问能不能学泰拳"],["coach","拳馆管理页面多了“团队”分页，可以看学员、雇教练。“强化”分页可以一样一样修拳馆，不用一次全做"]],
- dgift:[["coach","从这周起右上角会出现礼物箱，每天可以领1次"],["coach","有的日子是钱，有的日子是道具。打开游戏就先领吧"]],
+ dgift:[["coach","从这周起，每天都会有礼物箱掉到拳馆院子里。点一下就能领"],["coach","里面有星尘或卡片。再玩一会儿，还会掉下新的箱子"]],
  cards:[["coach","我喜欢把拳馆的重要时刻拍下来，现在都变成卡片了"],["coach","卡片可以装备给选手，训练效果会提高。在各人的训练卡和角色页面的卡册都看得到"]],
  merch:[["coach","区里的人开始问有没有诗里猜拳馆的T恤了，你知道吗"],["coach","拳馆管理页面的“周边”分页可以做些赚外快的东西，先从小的试试"]],
  decor:[["coach","老爷子的拳馆有点破旧了，弄得舒服一点吧"],["coach","“装饰”分页可以换树、拳台、跑道，拳馆漂亮了，想来学的人也会变多"]],
@@ -52,10 +52,10 @@ const NB_N=3;
 const NEXT_OPEN={2:"拳馆活动",3:"和选手聊天",4:"外出",5:"礼物",6:"拳馆页面",7:"每日礼物箱",8:"防守",9:"拳馆周边",10:"拳馆装饰",11:"奖杯室"};
 function nbStep(){if(!lean2()||(G.season||1)>1||G.week>12)return null;const D=G.lean.did||{},R=roster(G),f=R.find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x));
   const learn=k=>(D[k]||0)<NB_N;
-  if(f&&learn("train"))return {t:`${f.name}本周还没训练，训练后能力会上升`,act:{k:"tab",v:"train",label:"去训练"}};
-  if(G.week>1&&!G.campUsed&&learn("act"))return {t:"选一项拳馆活动吧，钱或能力会增加",act:{k:"campacts",label:"选活动"}};
-  if(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")&&learn("fight"))return {t:"有比赛邀约了，先从绿色标签的对手开始，比较好赢，能拿到钱和名望",act:{k:"tab",v:"fights",label:"查看对手"}};
-  if(!weekTodo().length&&(learn("train")||learn("act")||learn("fight"))){const n=NEXT_OPEN[G.week+1];return {t:`都做完了，可以按结束本周了${n?` 下周开放：${n}`:""}`,act:{k:"endweek",label:"结束本周"}};}
+  if(f&&learn("train"))return {s:`${f.name}还没训练，练了会变强`,t:`${f.name}本周还没训练，训练后能力会上升`,act:{k:"tab",v:"train",label:"去训练"}};
+  if(G.week>1&&!G.campUsed&&learn("act"))return {s:"选拳馆活动，能得钱或属性",t:"选一项拳馆活动吧，钱或能力会增加",act:{k:"campacts",label:"选活动"}};
+  if(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")&&learn("fight"))return {s:"有人约战。绿牌的更容易赢",t:"有比赛邀约了，先从绿色标签的对手开始，比较好赢，能拿到钱和名望",act:{k:"tab",v:"fights",label:"查看对手"}};
+  if(!weekTodo().length&&(learn("train")||learn("act")||learn("fight"))){const n=NEXT_OPEN[G.week+1];return {s:"都做完了，可以按结束本周了",t:`都做完了，可以按结束本周了${n?` 下周开放：${n}`:""}`,act:{k:"endweek",label:"结束本周"}};}
   return null;}
 /* counted when the week closes, from what the player really did */
 {const _wf=weekFinish;weekFinish=function(G){try{if(G&&G.lean&&G.lean.v>=2&&!G.casual&&(G.season||1)===1){const D=G.lean.did=G.lean.did||{},R=roster(G);

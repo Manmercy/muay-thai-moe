@@ -27,7 +27,7 @@ const featTag=k=>featNew(k)?"<i class=\"ftnew\">NEW</i>":"";
 const FEAT_TEACH={
  gift:[["coach","一週間ずっと子どもたちはハードな練習だった。ちょっとしたものでも、気持ちは明るくなるぞ"],["coach","キャラクター画面に「プレゼント」ボタンができた。1人につき週1回渡せる。好きなものを渡すと、普通のものより親密度がぐんと上がる"]],
  staff:[["coach","ジムの名前が知られてきた。このあたりの子どもたちがムエタイを習いたいと聞きに来ているぞ"],["coach","ジム管理画面に「チーム」タブができた。練習生を見たり、トレーナーを雇ったりできる。「アップグレード」タブではジムを1つずつ直せる。一度に全部やらなくていい"]],
- dgift:[["coach","今週から右上にプレゼントボックスが出る。1日1回受け取れる"],["coach","お金の日もあれば、アイテムの日もある。ゲームを開いたら、まず受け取っておけ"]],
+ dgift:[["coach","今週から毎日、ジムの庭にプレゼントの箱が落ちてくる。タップすれば受け取れるぞ"],["coach","中身は星のかけらかカードだ。しばらく遊んでいると、また新しい箱が落ちてくる"]],
  cards:[["coach","ワシはジムの大事な瞬間を写真に残すのが好きでな。それが今ではカードになった"],["coach","カードは選手に装備できて、練習の効果が上がる。それぞれの練習カードと、キャラクター画面のカードアルバムで見られる"]],
  merch:[["coach","地区の連中がシリチャイジムのTシャツはないかと聞いてくるようになったぞ、知ってたか"],["coach","ジム管理画面の「グッズ」タブで、副収入になる品物を作れる。まずは小さいものから試してみろ"]],
  decor:[["coach","じいさんのジムは少しボロいな。もう少し居心地よくしてみるか"],["coach","「デコレーション」タブで木、リング、ランニングコースを変えられる。ジムがきれいになれば、習いたい人も増える"]],
@@ -52,10 +52,10 @@ const NB_N=3;
 const NEXT_OPEN={2:"ジム活動",3:"選手とのチャット",4:"おでかけ",5:"プレゼント",6:"ジムのページ",7:"毎日のプレゼントボックス",8:"ガード",9:"ジムグッズ",10:"ジムの飾りつけ",11:"トロフィールーム"};
 function nbStep(){if(!lean2()||(G.season||1)>1||G.week>12)return null;const D=G.lean.did||{},R=roster(G),f=R.find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x));
   const learn=k=>(D[k]||0)<NB_N;
-  if(f&&learn("train"))return {t:`${f.name}は今週まだ練習していない。練習すると能力が上がる。`,act:{k:"tab",v:"train",label:"練習へ"}};
-  if(G.week>1&&!G.campUsed&&learn("act"))return {t:"ジムの活動を1つ選べる。お金か能力が増えるぞ。",act:{k:"campacts",label:"活動を選ぶ"}};
-  if(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")&&learn("fight"))return {t:"試合の申し込みが来ている。まずは緑の札の相手からだ。勝ちやすくて、お金と名声が入る。",act:{k:"tab",v:"fights",label:"相手を見る"}};
-  if(!weekTodo().length&&(learn("train")||learn("act")||learn("fight"))){const n=NEXT_OPEN[G.week+1];return {t:`全部終わった。「週を終える」を押していいぞ。${n?` 来週開くもの: ${n}`:""}`,act:{k:"endweek",label:"週を終える"}};}
+  if(f&&learn("train"))return {s:`${f.name}はまだ練習していない。練習すれば強くなる`,t:`${f.name}は今週まだ練習していない。練習すると能力が上がる。`,act:{k:"tab",v:"train",label:"練習へ"}};
+  if(G.week>1&&!G.campUsed&&learn("act"))return {s:"ジム活動を選べ。お金か能力が増える",t:"ジムの活動を1つ選べる。お金か能力が増えるぞ。",act:{k:"campacts",label:"活動を選ぶ"}};
+  if(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")&&learn("fight"))return {s:"試合の申し込みだ。緑の札のほうが勝ちやすい",t:"試合の申し込みが来ている。まずは緑の札の相手からだ。勝ちやすくて、お金と名声が入る。",act:{k:"tab",v:"fights",label:"相手を見る"}};
+  if(!weekTodo().length&&(learn("train")||learn("act")||learn("fight"))){const n=NEXT_OPEN[G.week+1];return {s:"全部終わった。「週を終える」を押していいぞ。",t:`全部終わった。「週を終える」を押していいぞ。${n?` 来週開くもの: ${n}`:""}`,act:{k:"endweek",label:"週を終える"}};}
   return null;}
 /* counted when the week closes, from what the player really did */
 {const _wf=weekFinish;weekFinish=function(G){try{if(G&&G.lean&&G.lean.v>=2&&!G.casual&&(G.season||1)===1){const D=G.lean.did=G.lean.did||{},R=roster(G);

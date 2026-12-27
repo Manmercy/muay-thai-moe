@@ -98,6 +98,7 @@ function resCard(F,U){const r=F.result,win=r.win==="A",draw=r.win==="D",C=F.card
    <div class="rsh"><div class="rsw">${resSign(win?"勝利！":draw?"引き分け":"負け",win?"win":draw?"draw":"lose")}</div>
     <div class="rsi"><p class="rsl"><b class="rss" data-rd="260">${pts?`<i class="ptA num">${sum(0)}</i><s>–</s><i class="ptB num">${sum(1)}</i>`:ko?`<i class="ko">${ko}</i>`:""}</b><small>${how}</small></p>
      ${pay?`<div class="rsm" data-rd="420">${PIC("coin")}<b class="num">+${fmt(pay)}</b>${[0,1,2,3,4,5,6].map(i=>`<i style="--k:${i};--x:${[-46,-28,-12,6,24,40,58][i]}px;--y:${[-20,-34,-26,-40,-28,-36,-18][i]}px">${PIC("coin")}</i>`).join("")}</div>`:""}</div></div>
+   ${typeof spRow==="function"?spRow(U):""}
    ${L.length?`<div class="rsy"><h4><b>${win?"勝った理由":draw?"勝てなかった理由":"負けた理由"}</b>${win?"":"<span>対策</span>"}</h4><ol>${L.map(([,t,x,ic],i)=>`<li style="--i:${i}"><i>${PIC(ic)||PIC("target")}<b>${i+1}</b></i><span>${esc(t)}</span>${x?`<em>${esc(x)}</em>`:""}</li>`).join("")}</ol></div>`:""}
    <div class="rsdt" data-rd="1000"><div class="rsg">${D.map(bar).join("")}</div>${resRounds(C)}${say}</div>
    <div class="ctrl frgo rsb"><button class="btn" data-act="frev">振り返り</button><button class="btn primary" data-act="fdone">次へ ▸</button></div></div>`;}

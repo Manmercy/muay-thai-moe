@@ -33,7 +33,7 @@ let playLastAct=Date.now(),playLastReady=-1,playTickAt=Date.now();
 ["pointerdown","keydown","wheel","touchstart"].forEach(ev=>{try{addEventListener(ev,()=>{playLastAct=Date.now();},{passive:true});}catch(e){}});
 setInterval(()=>{try{if(typeof G==="undefined"||!G||!G.F||!UI.slot)return;if(document.visibilityState!=="visible"||Date.now()-playLastAct>PLAY_IDLE)return;
   const P=playGet();if(P.sec>=PLAY_MAX)return;P.sec=Math.min(PLAY_MAX,P.sec+5);playPut(P);playTickAt=Date.now();
-  const r=playReady(G);if(r!==playLastReady){playLastReady=r;const b=document.querySelector(".giftbtn");if(b){b.classList.toggle("has",giftBadge()>0);const i=b.querySelector(".mbadge");if(giftBadge()>0&&!i)b.insertAdjacentHTML("beforeend",`<i class="mbadge">!</i>`);if(!giftBadge()&&i)i.remove();}}}catch(e){}},5000);
+  const r=playReady(G);if(r!==playLastReady){playLastReady=r;if(typeof cgSync==="function")cgSync();}}catch(e){}},5000);
 /* the 20-minute treat: someone in the camp brings something small — the whole camp rests a little */
 const TREATS={kati:"ห่อข้าวเหนียวไก่ทอดมาให้ทุกคนค่ะ! กินแล้วไปซ้อมต่อนะคะ",mali:"มะลิทำขนมครกมาฝากค่ะ ยังร้อน ๆ อยู่เลย",rin:"ฉันจดท่ายืดเหยียดคลายกล้ามเนื้อไว้ให้ ทำตามนี้สิบนาทีพอ",ploy:"น้ำมันมวยสูตรแม่ ทาก่อนนอนแล้วพรุ่งนี้จะหายล้า",fah:"น้ำแข็งใสใส่ทุกอย่าง!! ฟ้าเลี้ยงเองทั้งค่าย!!"};
 function giveTreat(G){const ids=Object.keys(TREATS).filter(id=>G.F[id]&&G.F[id].camp==="player"),id=ids.length?ids[Math.floor(Math.random()*ids.length)]:"kati";
@@ -71,17 +71,18 @@ setInterval(()=>{try{if(!UI.modal||UI.modal.type!=="dgift")return;const m=dgToMi
   document.querySelectorAll('[data-cd="played"]').forEach(e=>{e.textContent=Math.floor(P.sec/60);});
   if(m>86395)render();}catch(e){}},1000);
 function giftCardMsg(res){if(!res)return "";const C=CARDS[res.id];return `ได้การ์ด <b>${esc(C.t)}</b> <span class="rch r${C.r}">${C.r}</span>${res.isNew?" ใบใหม่!":" (ใบซ้ำ เก็บไว้อัปเลเวลการ์ดได้)"}`;}
+function dgTakeDay(G){const S=dailyState(G);if(S.claimed)return null;const r=DAY_REW[S.day-1],run=dailyRun(G).run+1,R={day:S.day,run,dust:r.dust||0,card:null,sr:null};
+  if(r.dust)G.dust=(G.dust||0)+r.dust;if(r.card)R.card=dailyCard(G,r.card);if(run%RUN_SR===0)R.sr=dailyCard(G,"SR");G.daily={n:S.day,last:dToday(),run};return R;}
+function dgTakePlay(G,i){const T=PLAY_TIERS[i],got=playGot(G);if(!T||got.includes(i)||playGet().sec<T.min*60)return null;got.push(i);if(T.dust)G.dust=(G.dust||0)+T.dust;return T;}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
   dgift:()=>{UI.giftMsg=null;UI.dgTab=null;UI.modal={type:"dgift"};render();},
   dgtab:d=>{UI.dgTab=d.v;UI.giftMsg=null;render();},
   dgiftclose:()=>{UI.giftMsg=null;UI.modal=null;render();},
-  dgiftday:()=>{const S=dailyState(G);if(S.claimed)return;const r=DAY_REW[S.day-1];let msg="";
-    if(r.dust){G.dust=(G.dust||0)+r.dust;msg=`ได้เศษดาว <b>${r.dust}</b> · ตอนนี้มี ${G.dust}`;}
-    if(r.card)msg=giftCardMsg(dailyCard(G,r.card))+(r.dust?` · เศษดาว +${r.dust}`:"");
-    const run=dailyRun(G).run+1;let bonus="";if(run%RUN_SR===0)bonus=`<br>🌟 ต่อเนื่องครบ ${RUN_SR} วัน! ${giftCardMsg(dailyCard(G,"SR"))}`;
-    G.daily={n:S.day,last:dToday(),run};UI.giftMsg=`🎁 วันที่ ${S.day}: ${msg}${bonus}`;save();render();},
-  dgiftplay:d=>{const i=+d.v,T=PLAY_TIERS[i],got=playGot(G);if(!T||got.includes(i)||playGet().sec<T.min*60)return;got.push(i);let msg="";
-    if(T.dust){G.dust=(G.dust||0)+T.dust;msg=`ได้เศษดาว <b>${T.dust}</b> · ตอนนี้มี ${G.dust}`;}
+  dgiftday:()=>{const R=dgTakeDay(G);if(!R)return;
+    let msg=R.dust?`ได้เศษดาว <b>${R.dust}</b> · ตอนนี้มี ${G.dust}`:"";if(R.card)msg=giftCardMsg(R.card)+(R.dust?` · เศษดาว +${R.dust}`:"");
+    const bonus=R.sr?`<br>🌟 ต่อเนื่องครบ ${RUN_SR} วัน! ${giftCardMsg(R.sr)}`:"";UI.giftMsg=`🎁 วันที่ ${R.day}: ${msg}${bonus}`;save();render();},
+  dgiftplay:d=>{const T=dgTakePlay(G,+d.v);if(!T)return;let msg="";
+    if(T.dust){msg=`ได้เศษดาว <b>${T.dust}</b> · ตอนนี้มี ${G.dust}`;}
     if(T.treat){const t=giveTreat(G);save();UI.giftMsg=null;UI.modal=null;
       /* a short scene: she hands it over, then the effect is spelled out, then back to the gift box */
       playScene([{n:t.id,f:"happy",l:"casual",t:t.t},{n:"nar",t:"🎁 ของฝากจากสาว ๆ: ทั้งค่ายหายล้า −8 · กำลังใจ +3"}],()=>{UI.giftMsg=`⏱ ${T.min} นาที: ได้รับของฝากแล้ว ทั้งค่ายหายล้า −8 · กำลังใจ +3`;UI.modal={type:"dgift"};render();},{bg:"camp",look:"casual"});return;}
