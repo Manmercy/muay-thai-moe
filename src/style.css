@@ -6423,6 +6423,15 @@ r-w{display:inline}r-n{display:inline;white-space:nowrap}r-l{display:inline-bloc
 .cg7{display:flex;gap:4px}.cg7 li{width:14px;height:7px;background:#453a6b}.cg7 li.on{background:var(--gold)}.cg7 li.now{animation:cg7 .4s .8s both}
 @keyframes cgp{0%{opacity:0;transform:translateY(26px) scale(.3)}60%{opacity:1;transform:translateY(-5px) scale(1.05)}100%{opacity:1;transform:none}}@keyframes cg7{0%{background:#453a6b}50%{background:#fff;transform:scaleY(1.9)}100%{background:var(--gold)}}
 .cgfx.out{opacity:0;transition:opacity .2s}.cgfx.rm *,.cgfx.rm *::before{animation:none!important}.cgfx.rm .cglid,.cgfx.rm .cgray{display:none}
+/* two boxes: red = the day, blue with a clock = playing time; the better the inside, the faster and brighter they blink */
+.cgift{--gc:#fff3c4;--gt:1.7s}.cgift.play{right:18%;--gc:#cfe6ff}.cgift.t2{--gc:#d9a8ff;--gt:.86s}.cgift.t3{--gc:#ffd34a;--gt:.44s}
+.cgift .cgh{position:relative}.cgift .cgh>.pic{animation:cgblk var(--gt) 1.1s steps(2,jump-none) infinite}.cgck{position:absolute;left:-7%;bottom:-4%;width:42%}.cgck .pic{display:block;width:100%;filter:none!important}
+@keyframes cgblk{0%,49%{filter:drop-shadow(0 0 3px var(--gc))}50%,100%{filter:brightness(1.34) saturate(1.15) drop-shadow(0 0 0 var(--gc)) drop-shadow(0 0 7px var(--gc))}}
+.cgtw{position:absolute;width:9px;height:9px;pointer-events:none;background:linear-gradient(#fff,#fff) 50% 50%/3px 100% no-repeat,linear-gradient(#fff,#fff) 50% 50%/100% 3px no-repeat;filter:drop-shadow(0 0 2px var(--gc));opacity:0;animation:cgtw calc(var(--gt)*2.6) 1.2s steps(5) infinite}.cgtw.a{left:4%;top:14%}.cgtw.b{right:2%;top:34%;animation-delay:1.7s}.cgtw.c{left:-4%;top:58%;animation-delay:1.45s}.cgtw.d{right:12%;top:0;animation-delay:2s}
+@keyframes cgtw{0%,100%{opacity:0;transform:scale(.3)}30%,60%{opacity:1;transform:scale(1.15)}}
+.cgrays{opacity:0;position:absolute;left:50%;top:44%;width:190%;aspect-ratio:1;margin:-95% 0 0 -95%;pointer-events:none;background:repeating-conic-gradient(rgba(255,224,122,.5) 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(circle,#000 12%,transparent 62%);mask:radial-gradient(circle,#000 12%,transparent 62%);animation:cgspin 9s 1s steps(90) infinite,cgon .3s .9s both}@keyframes cgspin{to{transform:rotate(1turn)}}
+.cgfx.t2 .cgray{filter:hue-rotate(215deg)}.cgfx.t3 .cgray{width:340%;margin-left:-170%}.cgfx.t3 .cgp{box-shadow:inset 0 0 0 3px #ffe07a,0 0 0 3px #7a4a08}
+@media (prefers-reduced-motion:reduce){.cgift .cgh>.pic,.cgtw,.cgrays{animation:none}.cgtw{opacity:1}}
 .tabs .cgt{position:absolute;top:2px;right:calc(50% - 25px);width:17px;height:17px;pointer-events:none}.tabs .cgt .pic{display:block;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){.cgift::before,.cgd,.cgh{animation:none}}
 @media (max-width:979px){.hud .hbtns.hbtns{gap:7px}.hud .hbtns.hbtns .iconbtn{width:44px;height:44px}.hud .hbtns.hbtns .iconbtn .pxi,.hud .hbtns.hbtns .iconbtn svg{width:28px;height:28px}}
