@@ -55,7 +55,7 @@ function rlHTML(){const M=UI.montage,now=performance.now();if(!M.t0){M.t0=now;rl
   return `<div class="montage rlm${n>5?" many":""}${n>6?" lots":""}${M.fast?" fast":""}" role="dialog" aria-label="This week's training" data-act="rlfast" style="--el: ${el.toFixed(2)}s"><div class="mt-bg" style="background-image:url(${ASSET}${gymBg()})"></div>
    <h2 class="mt-h">Training · week ${M.week}</h2><div class="rlrow pxscroll">${rows}</div>
    ${pw-p0>=.05?`<p class="rlpw" style="--at:${(rlEnd(n)+.1).toFixed(2)} s"><span>Camp power</span> ${f1(p0)}<i>▸</i><b>${f1(pw)}</b></p>`:""}
-   <button class="btn primary mt-go" data-act="montageDone">${M.fights?"To the fight ▸":"Continue ▸"}</button></div>`;}
+   <button class="btn primary mt-go" data-act="montageDone">${M.fights?(M.queue||[]).length&&M.queue.every(b=>b.region&&b.region.dest)?"All aboard ▸":"To the fight ▸":"Continue ▸"}</button></div>`;}
 function rlSound(M){if(JUICE_RM())return;M.T=[];const at=(s,fn)=>M.T.push(setTimeout(()=>{if(UI.montage===M&&!M.fast)try{fn();}catch(e){}},s*1000));
   M.items.forEach((g,i)=>{if(g.roll==null)return;for(let r=0;r<3;r++)at(.55+i*.2+r*.2,()=>AU.sfx("tick"));at(.6+i*.2+.4,()=>{if(g.roll===2){AU.sfx("whup");buzz(30);}else if(g.roll===1)AU.sfx("whrise"+Math.min(8,i+2));});});}
 {const _m=montageHTML;montageHTML=function(){return G&&!G.casual&&UI.montage&&UI.montage.rl?rlHTML():_m.apply(this,arguments);};

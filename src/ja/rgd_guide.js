@@ -51,7 +51,7 @@ function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
   return null;}
 /* on the travel map: a champion's own story waiting in a province, then the next region opening */
 function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
-  if(rhNew("re_due")&&document.querySelector(".rm-pin.due")&&!UI.rgSel)return {k:"re_due",mode:"info",sel:[".rm-pin.due"],t:"手紙の印は<b>地方王者の物語</b>。その県へ行くと話が進む"};
+  if(rhNew("re_due")&&document.querySelector(".rm-pin.due")&&!UI.rgSel)return {k:"re_due",mode:"info",sel:[".rm-pin.due"],t:"<b>!</b>の付いた王者の顔は<b>彼女の物語</b>の印。その県へ行くと続きが見られる"};
   if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
     return {k:"rn_next",mode:"info",sel:[`.rm-pin[data-r="${f===RG_ORDER[1]?RG_ORDER[0]:RG_ORDER[1]}"]`],t:"<b>残り3つの地方が開いた</b>。どこへ行ってもいいし、この地方を先に終わらせてもいい"};}
   return null;}

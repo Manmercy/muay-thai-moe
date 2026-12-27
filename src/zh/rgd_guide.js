@@ -51,7 +51,7 @@ function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
   return null;}
 /* on the travel map: a champion's own story waiting in a province, then the next region opening */
 function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
-  if(rhNew("re_due")&&document.querySelector(".rm-pin.due")&&!UI.rgSel)return {k:"re_due",mode:"info",sel:[".rm-pin.due"],t:"信封表示<b>地区冠军的故事</b>，去那个府，故事就会继续"};
+  if(rhNew("re_due")&&document.querySelector(".rm-pin.due")&&!UI.rgSel)return {k:"re_due",mode:"info",sel:[".rm-pin.due"],t:"带<b>!</b>的冠军头像代表<b>她的故事</b>，去那个府就能继续"};
   if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
     return {k:"rn_next",mode:"info",sel:[`.rm-pin[data-r="${f===RG_ORDER[1]?RG_ORDER[0]:RG_ORDER[1]}"]`],t:"<b>其余3个地区已开放</b>，想去哪里都行，也可以先完成这个地区"};}
   return null;}

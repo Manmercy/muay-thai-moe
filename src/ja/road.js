@@ -155,6 +155,7 @@ function roadDraw(ctx,S,t){const F=decorPainter(ctx,RS),dim=ROAD_DIM[S.wet?"wet"
   // welcome sign rolls in for the last line
   if(S.signAt!=null){const sx=RW+10-(t-S.signAt)*v/1000;if(sx>-110){P(sx+6,100,2.5,34,"#6a6a72");P(sx+91,100,2.5,34,"#6a6a72");F.box(sx,74,100,28,dk("#2c5fb3"),"#120c1c",dk("#5a8ae0"));F(sx+2,76,96,.5,dk("#f2f2f2"));F(sx+2,99.5,96,.5,dk("#f2f2f2"));
     F.text("ようこそ",sx+50,82.5,6,dk("#ffffff"));F.text(S.plan.D.name,sx+50,93,S.plan.D.name.length>9?6:7.5,dk("#ffe9a0"));}}
+  if(S.road&&typeof rtPass==="function"&&!RMK.calm())rtPass(ctx,S,t); // v1.91.567: other people on the road, behind our car
   // the camp's own car (or the public bus)
   roadCar(F,S,t,dk);
   // puffs behind the car
@@ -214,7 +215,7 @@ const ROAD={st:null,
   open(destKey,opts={}){if(!ROAD_DEST[destKey])return;const riders=roadRiders(G).map(f=>f.id);
     this.st={phase:"sheet",dest:destKey,car:roadCarKey(G),front:riders.find(id=>CANON_IDS.includes(id))||null,riders,opts,demo:false};this.el();
     /* v1.91.566 (Man 28 Dec: "…choose who comes, then go"): the bill was settled on the party page, so a paid trip rolls at once — no second sheet. The seat by the driver goes round: whoever has sat there least */
-    if(opts.paid&&!opts.sponsor){const N=G.region?(G.region.frontN=G.region.frontN||{}):{},L=riders.filter(id=>ROAD_SHOTGUN[id]).sort((a,b)=>(N[a]||0)-(N[b]||0)||(G.F[b].bond||0)-(G.F[a].bond||0));if(L.length&&this.st.car!=="none"){this.st.front=L[0];N[L[0]]=(N[L[0]]||0)+1;}this.act("go");return;}this.draw();},
+    if(opts.paid){const N=G.region?(G.region.frontN=G.region.frontN||{}):{},L=riders.filter(id=>ROAD_SHOTGUN[id]).sort((a,b)=>(N[a]||0)-(N[b]||0)||(G.F[b].bond||0)-(G.F[a].bond||0));if(L.length&&this.st.car!=="none"){this.st.front=L[0];N[L[0]]=(N[L[0]]||0)+1;}this.act("go");return;}this.draw();},
   /* free preview of any region, time, weather and car */
   demo(){const riders=G?roadRiders(G).map(f=>f.id).filter(id=>ROAD_TALK[id]):CANON_IDS.slice();
     this.st={phase:"demo",region:"north",time:"day",wet:false,car:G?roadCarKey(G):"minibus",front:riders[0]||null,riders,demo:true,opts:{}};this.el();this.draw();},

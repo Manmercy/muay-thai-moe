@@ -2111,7 +2111,7 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
     if(!riders.length){fin(false);return;}
     let pick=null;
     playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`Off-schedule fight, bout ${i+1}/${N} · who steps in?`,choice:[
-      ...riders.slice(0,4).map(f=>({t:`Send ${f.name} (fatigue ${Math.round(f.fatigue||0)})`,fx:()=>{pick=f.id;}})),
+      ...riders.slice(0,4).map(f=>({t:`Send ${f.name} (fatigue ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
       {t:"Back off for now, come back another time",then:[{n:"nar",t:"The camp backs off to the van, the thugs' laughter following them out."}]}]}],()=>{
       if(!pick){fin(false);return;}
       (T.sideFought=T.sideFought||[]).push(pick);const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`side_${r}_${T.abs}_${i}`);
@@ -2156,8 +2156,8 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
       if(key){const X=RG_TRIPX[key];tx[key]=1;delete dfr[key];rgTouch(G,RG_CID[r]);playScene(X.steps(G,T),()=>this.night(T,P,n,done),{bg:X.bg,look:"casual"});return;}}
     if(n>nights){if(nights===0&&n===1&&!T.extra&&!T.series){const rooms=Math.ceil((P.people||roadRiders(G).length)/2),cost=rooms*ROAD_ROOM;
         playScene([{n:"nar",t:`The bout in ${D.name} is over. Everyone waits by the car.`,choice:[
-          {t:"Head back to camp",then:[{n:"nar",t:"The car pulls out of town, and everyone is asleep before you even leave the province."}]},
-          {t:`Stay one more night (rooms ${fmt(cost)})`,fx:G2=>{if(G2.cash<cost){T.extraNo=1;return;}G2.cash-=cost;T.extra=1;}}]}],
+          {t:"Head back to camp",pic:"ic_wheel",then:[{n:"nar",t:"The car pulls out of town, and everyone is asleep before you even leave the province."}]},
+          {t:`Stay one more night (rooms ${fmt(cost)})`,pic:"ic_bed",fx:G2=>{if(G2.cash<cost){T.extraNo=1;return;}G2.cash-=cost;T.extra=1;}}]}],
           ()=>{if(T.extra)this.night(T,{...P,nights:1},1,done);else{if(T.extraNo)toast("Not enough money for the rooms, so back to camp for now");this.home(T,done);}},{bg:this.hotelBg[r],look:"casual"});return;}
       return this.home(T,done);}
     /* v1.91.122 (Man): a quiet moment with the camp's own girls — at most one a trip, each moment once */
@@ -2173,22 +2173,22 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
       if(T.goShop){T.goShop=0;this.shop(T,()=>{T.backShop=1;this.night(T,P,n,done);},1,1);return;}
       if(T.menuBack){T.menuBack=0;T.backShop=1;this.night(T,P,n,done);return;}this.night(T,P,n+1,done);},{bg:this.hotelBg[r],look:"casual"});},
   /* v1.91.82 (Man): the hotel menu in layers — go out ▸ pick who · go out with the champion · rest at the hotel · souvenirs · (before the bout) straight to the ring */
-  hotelMenu(T,D,girls,n,pre){const r=D.r,cid=this.champId[r],C=RG[r],top=girls[0],back={t:"◂ Back",fx:()=>{T.menuBack=1;}};
-    const outs=[...girls.map(g=>({t:`Out with ${g.name}`,fx:G2=>{add(G2,g.id,"bond",2);g.morale=Math.min(100,(g.morale||0)+4);},then:[{n:g.id,f:"happy",l:"casual",t:this.girlLine(g.id,D.name)}]})),
-      ...(RG_OUT[T.dest]&&girls.length?[{t:`The whole team: ${RG_OUT[T.dest].t}`,fx:G2=>{for(const f of roadRiders(G2))f.morale=Math.min(100,(f.morale||0)+3);add(G2,girls[0].id,"bond",1);},then:[{n:"nar",t:RG_OUT[T.dest].l.replace(/\{g\}/g,girls[n%girls.length].name)+" · morale +3"}]}]:[]),back];
+  hotelMenu(T,D,girls,n,pre){const r=D.r,cid=this.champId[r],C=RG[r],top=girls[0],back={t:"◂ Back",fx:()=>{T.menuBack=1;}},ram="ic_wai";
+    const outs=[...girls.map(g=>({t:`Out with ${g.name}`,fc:g.id,fl:"casual",fx:G2=>{add(G2,g.id,"bond",2);g.morale=Math.min(100,(g.morale||0)+4);},then:[{n:g.id,f:"happy",l:"casual",t:this.girlLine(g.id,D.name)}]})),
+      ...(RG_OUT[T.dest]&&girls.length?[{t:`The whole team: ${RG_OUT[T.dest].t}`,pic:"ic_team",wd:1,fx:G2=>{for(const f of roadRiders(G2))f.morale=Math.min(100,(f.morale||0)+3);add(G2,girls[0].id,"bond",1);},then:[{n:"nar",t:RG_OUT[T.dest].l.replace(/\{g\}/g,girls[n%girls.length].name)+" · morale +3"}]}]:[]),back];
     /* v1.91.343 (Man): ask the local kru for a wai khru posture — once a trip, only after the camp has won here */
     const ramO=!pre&&!T.ramDone&&typeof ramLocalOffer==="function"?ramLocalOffer(G,T.dest):null;
-    const ramOpt=ramO?[T.won?{t:`Ask to learn a wai khru posture from ${ramO.kru}`,fx:()=>{T.ramDone=1;},then:ramLocalSteps(G,T.dest,ramO,girls)}
-      :{t:`Ask to learn a wai khru posture from ${ramO.kru} (win a bout here first)`,then:[{n:"npc",who:ramO.kru,t:"Never heard of your camp, never seen you fight… win in this town's ring first, then we'll talk."},{n:"nar",t:"You must win a bout in "+((ROAD_DEST[T.dest]||{}).name||"this province")+" first before the kru will teach"}],fx:()=>{T.menuBack=1;}}]:[];
+    const ramOpt=ramO?[T.won?{t:`Ask to learn a wai khru posture from ${ramO.kru}`,pic:ram,wd:1,fx:()=>{T.ramDone=1;},then:ramLocalSteps(G,T.dest,ramO,girls)}
+      :{t:`Ask to learn a wai khru posture from ${ramO.kru} (win a bout here first)`,pic:ram,wd:1,then:[{n:"npc",who:ramO.kru,t:"Never heard of your camp, never seen you fight… win in this town's ring first, then we'll talk."},{n:"nar",t:"You must win a bout in "+((ROAD_DEST[T.dest]||{}).name||"this province")+" first before the kru will teach"}],fx:()=>{T.menuBack=1;}}]:[];
     return [
       ...ramOpt,
-      ...(outs.length>1?[{t:`Go out around ${D.name} ▸`,then:[{n:"nar",t:"Who do you ask out?",choice:outs}]}]:[]),
-      {t:`Go out with ${C.champ} (champion of ${C.name})`,fx:G2=>{rgMeet(G2,cid,3);this.dateMark(G2,cid,T.dest);},
+      ...(outs.length>1?[{t:`Go out around ${D.name} ▸`,pic:"ic_team",then:[{n:"nar",t:"Who do you ask out?",choice:outs}]}]:[]),
+      {t:`Go out with ${C.champ} (champion of ${C.name})`,pim:rgFace(G,r),fx:G2=>{rgMeet(G2,cid,3);this.dateMark(G2,cid,T.dest);},
         then:[...this.dateLines(cid,D,T.dest),...rgJealStep(G,C.champ,3)]},
-      {t:"Rest at the hotel (fatigue −10)",fx:G2=>{for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:pre?"Everyone rests in the room until it's time to go to the ring · fatigue −10":"Everyone turns in early and wakes up fresh · fatigue −10"}]},
-      ...(pre?[]:[{t:"Light training in the hotel parking lot",fx:G2=>{for(const f of roadRiders(G2)){f.exp=(f.exp||0)+6;f.fatigue=Math.min(100,(f.fatigue||0)+2);}},then:[{n:"nar",t:"Pad work under the parking-lot lights until the hotel guard comes to watch · EXP +6"}]}]),
-      {t:`🛍 Buy souvenirs from ${D.name} (takes no time)`,fx:()=>{T.goShop=1;}},
-      ...(pre?[{t:"Straight to the ring ▸",fx:()=>{T.goRing=1;}}]:[])];},
+      {t:"Rest at the hotel (fatigue −10)",pic:"ic_bed",fx:G2=>{for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:pre?"Everyone rests in the room until it's time to go to the ring · fatigue −10":"Everyone turns in early and wakes up fresh · fatigue −10"}]},
+      ...(pre?[]:[{t:"Light training in the hotel parking lot",pic:"ic_glove",fx:G2=>{for(const f of roadRiders(G2)){f.exp=(f.exp||0)+6;f.fatigue=Math.min(100,(f.fatigue||0)+2);}},then:[{n:"nar",t:"Pad work under the parking-lot lights until the hotel guard comes to watch · EXP +6"}]}]),
+      {t:`Buy souvenirs ${D.name} (takes no time)`,pic:"ic_bag",fx:()=>{T.goShop=1;}},
+      ...(pre?[{t:"Straight to the ring ▸",pic:"ic_ring",wd:girls.length?0:1,fx:()=>{T.goRing=1;}}]:[])];},
   home(T,done){window.__rgHotelR=null;const R=G.region;R.shopSeen=R.shopSeen||{};if(!T.shopDone){T.shopDone=1;if(!R.shopSeen[T.dest]){R.shopSeen[T.dest]=1;this.shop(T,()=>this.home(T,done),1);return;}} /* v1.91.166 (Man): the roadside shop stop only the first time per province — the hotel shop stays open every trip */G.log=G.log||[];G.log.push(`Back at camp from ${ROAD_DEST[T.dest].name}`);save();done();},
   /* v1.89.23: the souvenir shop on the way out of town — the only place regional souvenirs are sold; keep buying until you get back on the bus */
   shopIntro:{north:"On the way home the bus stops at a roadside souvenir shop. Paper umbrellas hang in rows; fine handwoven cloth lies folded on a wooden table.",
@@ -2197,7 +2197,7 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
     south:"On the way out of town the bus stops at a seaside souvenir shop. Shadow puppets glow in the shopfront; pearls sit in a glass case."},
   shop(T,next,first,hotel){const r=ROAD_DEST[T.dest].r,L=SOUV_IDS.filter(k=>GIFTS[k].souv===r&&(!GIFTS[k].pv||GIFTS[k].pv===T.dest)).sort((a,b)=>(GIFTS[b].pv?1:0)-(GIFTS[a].pv?1:0));if(!L.length){next();return;}
     G.souv=G.souv||{};const st={};
-    const choice=[...L.map(k=>({t:`Buy ${GIFTS[k].name} (${fmt(GIFTS[k].price)}${G.souv[k]?` · own ${G.souv[k]}`:""})`,
+    const choice=[...L.map(k=>({t:`${GIFTS[k].name} (${fmt(GIFTS[k].price)}${G.souv[k]?` · own ${G.souv[k]}`:""})`,pic:RTi["sv_"+k]?"sv_"+k:"ic_bag",
         fx:G2=>{if(G2.cash<GIFTS[k].price){st.no=1;return;}G2.cash-=GIFTS[k].price;G2.souv=G2.souv||{};G2.souv[k]=(G2.souv[k]||0)+1;st.got=k;}})),
       {t:hotel?"Enough, back to the room":first?"Nothing today, back on the bus":"That's enough, back on the bus",fx:()=>{st.end=1;}}];
     const pv=L.find(k=>GIFTS[k].pv),head=hotel&&first?[{n:"nar",t:`The souvenir shop next to the hotel still has its lights on.${pv?` ${GIFTS[pv].name} famous in ${ROAD_DEST[T.dest].name} is lined up out front`:""}`}]:first?[{n:"nar",t:this.shopIntro[r]},{n:"nar",t:"Souvenirs aren't cheap, but the girls will love them · buy now, give later (shops like this only on trips)"}]:[];

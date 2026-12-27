@@ -51,7 +51,7 @@ function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
   return null;}
 /* on the travel map: a champion's own story waiting in a province, then the next region opening */
 function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
-  if(rhNew("re_due")&&document.querySelector(".rm-pin.due")&&!UI.rgSel)return {k:"re_due",mode:"info",sel:[".rm-pin.due"],t:"ซองจดหมายคือ<b>เรื่องของแชมป์ภาค</b> ไปจังหวัดนี้ เรื่องจะเดินต่อ"};
+  if(rhNew("re_due")&&document.querySelector(".rm-pin.due")&&!UI.rgSel)return {k:"re_due",mode:"info",sel:[".rm-pin.due"],t:"หน้าแชมป์ที่ติด <b>!</b> คือ<b>เรื่องของเธอ</b> ไปจังหวัดนี้ เรื่องจะเดินต่อ"};
   if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
     return {k:"rn_next",mode:"info",sel:[`.rm-pin[data-r="${f===RG_ORDER[1]?RG_ORDER[0]:RG_ORDER[1]}"]`],t:"<b>อีก 3 ภาคเปิดแล้ว</b> ไปไหนต่อก็ได้ หรือเก็บภาคนี้ให้ครบก่อน"};}
   return null;}

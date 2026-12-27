@@ -4,17 +4,20 @@
    · tabs inside a page: only what is under the tabs slides
    · another fighter: her picture and page come in from the side she stands on
    · a branch of the skill tree: the moves pop up row by row
-   · one window replacing another, and coming back from the ring */
+   · one window replacing another, and coming back from the ring
+   · a story that moves to another place */
 const TR_B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-function trWipe(r,dx,dy,col,ms){if(JUICE_RM()||document.hidden||!r||r.width<40||r.height<40)return;const S=10,w=Math.ceil(r.width/S),h=Math.ceil(r.height/S),c=document.createElement("canvas");c.width=w;c.height=h;c.className="trw";c.style.cssText=`left:${r.left}px;top:${r.top}px;width:${w*S}px;height:${h*S}px;clip-path:inset(0 ${w*S-r.width}px ${h*S-r.height}px 0)`;
+function trWipe(r,dx,dy,col,ms){if(JUICE_RM()||document.hidden||!r||r.width<40||r.height<40)return;const S=10,w=Math.ceil(r.width/S),h=Math.ceil(r.height/S),c=document.createElement("canvas");c.width=w;c.height=h;const fs=r.width>=innerWidth&&r.height>=innerHeight;if(fs)document.querySelectorAll(".trw.fs").forEach(e=>e.remove());c.className=fs?"trw fs":"trw";c.style.cssText=`left:${r.left}px;top:${r.top}px;width:${w*S}px;height:${h*S}px;clip-path:inset(0 ${w*S-r.width}px ${h*S-r.height}px 0)`;
   const x=c.getContext("2d");x.fillStyle=col||"#171128";x.fillRect(0,0,w,h);document.body.appendChild(c);const t0=performance.now(),T=ms||220;
   const step=now=>{const p=Math.min(1,(now-t0)/T);if(p>=1){c.remove();return;}x.clearRect(0,0,w,h);const e=p*1.5;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const a=dx?(dx>0?w-1-i:i)/w:dy?(dy>0?h-1-j:j)/h:Math.hypot(i/w-.5,j/h-.5)*1.3;if(e-a*.95<(TR_B[(j&3)*4+(i&3)]+.5)/16*.5)x.fillRect(i,j,1,1);}requestAnimationFrame(step);};requestAnimationFrame(step);setTimeout(()=>c.remove(),T+400);}
 const trSlide=(L,dx,ms,dy)=>{if(JUICE_RM())return;for(const e of L)if(e&&e.getClientRects&&e.getClientRects().length)mcAnim(e,[{transform:`translate(${dx}px,${dy||0}px)`,opacity:.25},{transform:"none",opacity:1}],{duration:ms||170,easing:"steps(6)"});};
 /* which way: the order of the buttons decides */
 const trWay=(sel,a,b)=>{const L=[...document.querySelectorAll(sel)].map(e=>e.dataset.v||e.dataset.id);const i=L.indexOf(String(a)),j=L.indexOf(String(b));return i<0||j<0||j>=i?1:-1;};
-{let P=null;const now=()=>{const M=UI.modal;return {g:G,tab:UI.tab,fs:UI.fsub,cs:UI.csub,m:M?M.type:"",id:M&&M.type==="fighter"?M.id:"",pt:UI.ptab||"over",f:!!UI.fight,s:!!UI.scene,mo:!!UI.montage};};
+{let P=null;const now=()=>{const M=UI.modal;return {g:G,tab:UI.tab,fs:UI.fsub,cs:UI.csub,m:M?M.type:"",id:M&&M.type==="fighter"?M.id:"",pt:UI.ptab||"over",f:!!UI.fight,s:!!UI.scene,bg:UI.scene?UI.scene.bg||"":"",mo:!!UI.montage};};
  const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(typeof G==="undefined"||!G){P=null;return r;}const a=P,b=P=now();if(!a||a.g!==b.g||JUICE_RM())return r;
    if(a.f&&!b.f&&!b.s){trWipe({left:0,top:0,width:innerWidth,height:innerHeight},0,0,"#0f0a1e",260);return r;}
+   /* another place in a story, or a story opening over a page: the picture dissolves into the next one */
+   if(b.s&&!b.f&&!a.f&&(!a.s||a.bg!==b.bg)){trWipe({left:0,top:0,width:innerWidth,height:innerHeight},0,0,"#0f0a1e",a.s?300:240);return r;}
    if(b.f||b.s||b.mo||UI.spot!=null&&UI.spot!==undefined&&a.tab===b.tab&&a.m===b.m)return r;
    const main=document.querySelector("main.pxscroll");
    if(!b.m){if(a.tab!==b.tab&&main&&!a.m){const w=trWay("nav.tabs [data-act=\"tab\"]",a.tab,b.tab);trSlide([...main.children],18*w,190);trWipe(main.getBoundingClientRect(),w,0,"#171128",210);}

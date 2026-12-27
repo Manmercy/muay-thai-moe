@@ -2111,7 +2111,7 @@ const REGION={
     if(!riders.length){fin(false);return;}
     let pick=null;
     playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`予定外の試合 第${i+1}試合/${N} · 誰を出す？`,choice:[
-      ...riders.slice(0,4).map(f=>({t:`派遣：${f.name} （疲労 ${Math.round(f.fatigue||0)})`,fx:()=>{pick=f.id;}})),
+      ...riders.slice(0,4).map(f=>({t:`派遣：${f.name} （疲労 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
       {t:"いったん引いて、また来る",then:[{n:"nar",t:"ジムのみんなは車へ引き上げた。ならず者たちの笑い声が、後ろから追いかけてくる"}]}]}],()=>{
       if(!pick){fin(false);return;}
       (T.sideFought=T.sideFought||[]).push(pick);const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`side_${r}_${T.abs}_${i}`);
@@ -2156,8 +2156,8 @@ const REGION={
       if(key){const X=RG_TRIPX[key];tx[key]=1;delete dfr[key];rgTouch(G,RG_CID[r]);playScene(X.steps(G,T),()=>this.night(T,P,n,done),{bg:X.bg,look:"casual"});return;}}
     if(n>nights){if(nights===0&&n===1&&!T.extra&&!T.series){const rooms=Math.ceil((P.people||roadRiders(G).length)/2),cost=rooms*ROAD_ROOM;
         playScene([{n:"nar",t:`ここ、${D.name}での試合が終わった。みんな車の横に立って待っている`,choice:[
-          {t:"そのままジムへ帰る",then:[{n:"nar",t:"車は町を出た。県境を越える前に、もう全員眠っていた"}]},
-          {t:`もう一泊遊んでいく（宿泊費 ${fmt(cost)})`,fx:G2=>{if(G2.cash<cost){T.extraNo=1;return;}G2.cash-=cost;T.extra=1;}}]}],
+          {t:"そのままジムへ帰る",pic:"ic_wheel",then:[{n:"nar",t:"車は町を出た。県境を越える前に、もう全員眠っていた"}]},
+          {t:`もう一泊遊んでいく（宿泊費 ${fmt(cost)})`,pic:"ic_bed",fx:G2=>{if(G2.cash<cost){T.extraNo=1;return;}G2.cash-=cost;T.extra=1;}}]}],
           ()=>{if(T.extra)this.night(T,{...P,nights:1},1,done);else{if(T.extraNo)toast("宿泊費が足りない。先にジムへ帰ろう");this.home(T,done);}},{bg:this.hotelBg[r],look:"casual"});return;}
       return this.home(T,done);}
     /* v1.91.122 (Man): a quiet moment with the camp's own girls — at most one a trip, each moment once */
@@ -2173,22 +2173,22 @@ const REGION={
       if(T.goShop){T.goShop=0;this.shop(T,()=>{T.backShop=1;this.night(T,P,n,done);},1,1);return;}
       if(T.menuBack){T.menuBack=0;T.backShop=1;this.night(T,P,n,done);return;}this.night(T,P,n+1,done);},{bg:this.hotelBg[r],look:"casual"});},
   /* v1.91.82 (Man): the hotel menu in layers — go out ▸ pick who · go out with the champion · rest at the hotel · souvenirs · (before the bout) straight to the ring */
-  hotelMenu(T,D,girls,n,pre){const r=D.r,cid=this.champId[r],C=RG[r],top=girls[0],back={t:"◂ 戻る",fx:()=>{T.menuBack=1;}};
-    const outs=[...girls.map(g=>({t:`一緒に行く：${g.name}`,fx:G2=>{add(G2,g.id,"bond",2);g.morale=Math.min(100,(g.morale||0)+4);},then:[{n:g.id,f:"happy",l:"casual",t:this.girlLine(g.id,D.name)}]})),
-      ...(RG_OUT[T.dest]&&girls.length?[{t:`みんなで行く：${RG_OUT[T.dest].t}`,fx:G2=>{for(const f of roadRiders(G2))f.morale=Math.min(100,(f.morale||0)+3);add(G2,girls[0].id,"bond",1);},then:[{n:"nar",t:RG_OUT[T.dest].l.replace(/\{g\}/g,girls[n%girls.length].name)+" · 士気 +3"}]}]:[]),back];
+  hotelMenu(T,D,girls,n,pre){const r=D.r,cid=this.champId[r],C=RG[r],top=girls[0],back={t:"◂ 戻る",fx:()=>{T.menuBack=1;}},ram="ic_wai";
+    const outs=[...girls.map(g=>({t:`一緒に行く：${g.name}`,fc:g.id,fl:"casual",fx:G2=>{add(G2,g.id,"bond",2);g.morale=Math.min(100,(g.morale||0)+4);},then:[{n:g.id,f:"happy",l:"casual",t:this.girlLine(g.id,D.name)}]})),
+      ...(RG_OUT[T.dest]&&girls.length?[{t:`みんなで行く：${RG_OUT[T.dest].t}`,pic:"ic_team",wd:1,fx:G2=>{for(const f of roadRiders(G2))f.morale=Math.min(100,(f.morale||0)+3);add(G2,girls[0].id,"bond",1);},then:[{n:"nar",t:RG_OUT[T.dest].l.replace(/\{g\}/g,girls[n%girls.length].name)+" · 士気 +3"}]}]:[]),back];
     /* v1.91.343 (Man): ask the local kru for a wai khru posture — once a trip, only after the camp has won here */
     const ramO=!pre&&!T.ramDone&&typeof ramLocalOffer==="function"?ramLocalOffer(G,T.dest):null;
-    const ramOpt=ramO?[T.won?{t:`ワイクルーの型を習いに行く：${ramO.kru}`,fx:()=>{T.ramDone=1;},then:ramLocalSteps(G,T.dest,ramO,girls)}
-      :{t:`ワイクルーの型を習いに行く：${ramO.kru}（先にここの試合に勝つこと）`,then:[{n:"npc",who:ramO.kru,t:"どこのジムだか知らんが、まだ腕前も見とらん… この町のリングで勝ってから、話しに来い"},{n:"nar",t:"先に"+((ROAD_DEST[T.dest]||{}).name||"この県")+"の試合に勝たないと、先生は教えてくれない"}],fx:()=>{T.menuBack=1;}}]:[];
+    const ramOpt=ramO?[T.won?{t:`ワイクルーの型を習いに行く：${ramO.kru}`,pic:ram,wd:1,fx:()=>{T.ramDone=1;},then:ramLocalSteps(G,T.dest,ramO,girls)}
+      :{t:`ワイクルーの型を習いに行く：${ramO.kru}（先にここの試合に勝つこと）`,pic:ram,wd:1,then:[{n:"npc",who:ramO.kru,t:"どこのジムだか知らんが、まだ腕前も見とらん… この町のリングで勝ってから、話しに来い"},{n:"nar",t:"先に"+((ROAD_DEST[T.dest]||{}).name||"この県")+"の試合に勝たないと、先生は教えてくれない"}],fx:()=>{T.menuBack=1;}}]:[];
     return [
       ...ramOpt,
-      ...(outs.length>1?[{t:`遊びに行く：${D.name} ▸`,then:[{n:"nar",t:"誰を誘う？",choice:outs}]}]:[]),
-      {t:`一緒に出かける：${C.champ}（王者：${C.name})`,fx:G2=>{rgMeet(G2,cid,3);this.dateMark(G2,cid,T.dest);},
+      ...(outs.length>1?[{t:`遊びに行く：${D.name} ▸`,pic:"ic_team",then:[{n:"nar",t:"誰を誘う？",choice:outs}]}]:[]),
+      {t:`一緒に出かける：${C.champ}（王者：${C.name})`,pim:rgFace(G,r),fx:G2=>{rgMeet(G2,cid,3);this.dateMark(G2,cid,T.dest);},
         then:[...this.dateLines(cid,D,T.dest),...rgJealStep(G,C.champ,3)]},
-      {t:"ホテルで休む（疲労 −10）",fx:G2=>{for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:pre?"会場へ行く時間まで、みんな部屋で休んだ · 疲労 −10":"みんな早くに寝て、朝にはすっきりした · 疲労 −10"}]},
-      ...(pre?[]:[{t:"ホテルの駐車場で軽く練習する",fx:G2=>{for(const f of roadRiders(G2)){f.exp=(f.exp||0)+6;f.fatigue=Math.min(100,(f.fatigue||0)+2);}},then:[{n:"nar",t:"駐車場の灯りの下でミットを蹴っていたら、ホテルの守衛さんが見に来た · 経験 +6"}]}]),
-      {t:`🛍 お土産を買う${D.name}（時間はかからない）`,fx:()=>{T.goShop=1;}},
-      ...(pre?[{t:"そのまま会場へ ▸",fx:()=>{T.goRing=1;}}]:[])];},
+      {t:"ホテルで休む（疲労 −10）",pic:"ic_bed",fx:G2=>{for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:pre?"会場へ行く時間まで、みんな部屋で休んだ · 疲労 −10":"みんな早くに寝て、朝にはすっきりした · 疲労 −10"}]},
+      ...(pre?[]:[{t:"ホテルの駐車場で軽く練習する",pic:"ic_glove",fx:G2=>{for(const f of roadRiders(G2)){f.exp=(f.exp||0)+6;f.fatigue=Math.min(100,(f.fatigue||0)+2);}},then:[{n:"nar",t:"駐車場の灯りの下でミットを蹴っていたら、ホテルの守衛さんが見に来た · 経験 +6"}]}]),
+      {t:`お土産を買う${D.name}（時間はかからない）`,pic:"ic_bag",fx:()=>{T.goShop=1;}},
+      ...(pre?[{t:"そのまま会場へ ▸",pic:"ic_ring",wd:girls.length?0:1,fx:()=>{T.goRing=1;}}]:[])];},
   home(T,done){window.__rgHotelR=null;const R=G.region;R.shopSeen=R.shopSeen||{};if(!T.shopDone){T.shopDone=1;if(!R.shopSeen[T.dest]){R.shopSeen[T.dest]=1;this.shop(T,()=>this.home(T,done),1);return;}} /* v1.91.166 (Man): the roadside shop stop only the first time per province — the hotel shop stays open every trip */G.log=G.log||[];G.log.push(`ジムに帰着。旅先：${ROAD_DEST[T.dest].name}`);save();done();},
   /* v1.89.23: the souvenir shop on the way out of town — the only place regional souvenirs are sold; keep buying until you get back on the bus */
   shopIntro:{north:"帰り道、車は道ばたのお土産屋に寄った。サー紙の傘が列になって吊られ、美しい織物が木の机にたたんで置いてある",
@@ -2197,7 +2197,7 @@ const REGION={
     south:"町を出る前、車は海辺のお土産屋に寄った。店先に影絵人形が透けて吊られ、ガラスの棚には真珠が置いてある"},
   shop(T,next,first,hotel){const r=ROAD_DEST[T.dest].r,L=SOUV_IDS.filter(k=>GIFTS[k].souv===r&&(!GIFTS[k].pv||GIFTS[k].pv===T.dest)).sort((a,b)=>(GIFTS[b].pv?1:0)-(GIFTS[a].pv?1:0));if(!L.length){next();return;}
     G.souv=G.souv||{};const st={};
-    const choice=[...L.map(k=>({t:`買う：${GIFTS[k].name} (${fmt(GIFTS[k].price)}${G.souv[k]?` · 所持 ${G.souv[k]}`:""})`,
+    const choice=[...L.map(k=>({t:`${GIFTS[k].name} (${fmt(GIFTS[k].price)}${G.souv[k]?` · 所持 ${G.souv[k]}`:""})`,pic:RTi["sv_"+k]?"sv_"+k:"ic_bag",
         fx:G2=>{if(G2.cash<GIFTS[k].price){st.no=1;return;}G2.cash-=GIFTS[k].price;G2.souv=G2.souv||{};G2.souv[k]=(G2.souv[k]||0)+1;st.got=k;}})),
       {t:hotel?"もういい、部屋に戻る":first?"買わずに、車でジムへ帰る":"もういい、車でジムへ帰る",fx:()=>{st.end=1;}}];
     const pv=L.find(k=>GIFTS[k].pv),head=hotel&&first?[{n:"nar",t:`ホテルの隣のお土産屋は、まだ灯りがついている${pv?` ${GIFTS[pv].name}の名物${ROAD_DEST[T.dest].name}が、店先に並んでいる`:""}`}]:first?[{n:"nar",t:this.shopIntro[r]},{n:"nar",t:"お土産は少し高いが、女の子たちの心をぐっとつかめる · 買っておいて、あとで渡してもいい（こういう店は旅先だけ）"}]:[];
