@@ -28156,10 +28156,17 @@ const ACT_SND={
   coachclinic(D,t){[.05,.13,.2].forEach(d=>SV.n(D,t+d,"bandpass",3600,1.4,.05,.05));FN.slap(D,t+.7,.2);FN.slap(D,t+1.05,.2);FN.bag(D,t+1.4,.24);[1.75,1.83,1.92,2].forEach(d=>SV.n(D,t+d,"bandpass",3600,1.4,.045,.05));SV.mal(D,t+2.4,79,.1);},
   charity(D,t){FN.crowd(D,t,.09,2.8);SV.bell(D,t+.1,79,.07);[.7,.85,1.2,1.32,1.7,1.95].forEach((d,i)=>{SV.o(D,t+d,"sine",2637+i*160,.05,.001,.05);SV.o(D,t+d+.04,"sine",3520+i*160,.04,.001,.14);});FN.run(D,t+2.05,[76,79,84],.1,.12);},
   spa(D,t){FN.water(D,t,.09,2.9);FN.run(D,t+.25,[72,76,79,84,88,84],.33,.09,SV.plk);SV.n(D,t+.6,"bandpass",1300,.6,.03,1.4,800,.5);},
+  somtam(D,t){[.05,.3,.55,.8,1.05,1.18,1.43,1.68,1.93,2.18].forEach((d,i)=>{SV.o(D,t+d,"sine",i%3===2?210:165,.2,.001,.09,110);SV.wood(D,t+d,.12,i%2);if(i%4===3)SV.n(D,t+d+.1,"bandpass",1900,.9,.05,.08);});SV.mal(D,t+2.45,84,.1);SV.mal(D,t+2.56,88,.09);},
+  drum(D,t){[0,.3,.45,.75,.9,1.2,1.5,1.65,1.95,2.1,2.25].forEach((d,i)=>{SV.tum(D,t+.05+d,i%3?.17:.27);if(i%2)SV.ting(D,t+.05+d,.09,i%3===2);});[.05,1.25,2.45].forEach(d=>SV.ching(D,t+d,.12));},
+  run(D,t){for(let i=0;i<15;i++)FN.step(D,t+.05+i*.175,.22);[.5,1.4,2.2].forEach(d=>SV.n(D,t+d,"bandpass",1500,.7,.03,.22,900,.06));SV.mal(D,t+2.5,79,.09);SV.mal(D,t+2.6,84,.09);},
+  live(D,t){FN.blip(D,t+.05,.05,84);FN.crowd(D,t+.2,.045,2.6);[.4,.62,.8,1.05,1.12,1.4,1.62,1.7,1.95,2.2,2.28].forEach((d,i)=>SV.o(D,t+d,"sine",1500+(i*337)%900,.035,.002,.07,2300+(i*211)%700));SV.bell(D,t+2.5,88,.05);},
+  gh_morphi(D,t){SV.bell(D,t+.05,57,.12);FN.chant(D,t+.2,.045,2.6);[.9,1.5,2.1].forEach((d,i)=>SV.bell(D,t+d,[81,84,88][i],.04));},
+  xm_tani_gift(D,t){for(let i=0;i<10;i++)SV.bell(D,t+.05+i*.24,[88,91,88,84,88,91,96,91,88,84][i],.045);SV.n(D,t+1.2,"bandpass",900,.6,.04,.9,1600,.3);},
+  pet_mudlek(D,t){[.1,.45,1.2,1.5].forEach((d,i)=>SV.o(D,t+d,"triangle",i%2?620:520,.07,.02,.12,i%2?820:700));[.7,.85,1,1.8,1.95,2.1].forEach(d=>FN.step(D,t+d,.14));FN.run(D,t+2.2,[79,84,88],.1,.1);},
   master(D,t){SV.ching(D,t+.03,.12);SV.reed(D,t+.25,69,.06,.6);FN.swish(D,t+.95,.09);FN.slap(D,t+1.08,.28);FN.swish(D,t+1.5,.09);FN.bag(D,t+1.62,.28);SV.reed(D,t+1.9,72,.06,.7);},
   mask(D,t){SV.n(D,t+.1,"bandpass",500,.5,.05,1.8,900,.7);[.5,1,1.5].forEach(d=>{SV.n(D,t+d,"bandpass",3000,1.2,.05,.07);SV.mal(D,t+d+.08,76,.08);});SV.mal(D,t+2,79,.1);SV.mal(D,t+2.12,84,.1);}
 };
-Object.assign(ACT_SND,{ramfuk:ACT_SND.waikhru,hostshow:ACT_SND.fightnight,gh_bigmerit:ACT_SND.merit,gh_phapa:ACT_SND.merit,gh_kathin:ACT_SND.merit,gh_ordain:ACT_SND.merit,gh_offer:ACT_SND.merit,gh_shrine:ACT_SND.waikhru,gh_wood:ACT_SND.repair});
+Object.assign(ACT_SND,{pet_mudlek2:ACT_SND.pet_mudlek,ramfuk:ACT_SND.waikhru,hostshow:ACT_SND.fightnight,gh_bigmerit:ACT_SND.merit,gh_phapa:ACT_SND.merit,gh_kathin:ACT_SND.merit,gh_ordain:ACT_SND.merit,gh_offer:ACT_SND.merit,gh_shrine:ACT_SND.waikhru,gh_wood:ACT_SND.repair});
 /* the scene's sound runs on its own fader, so skipping the picture stops it too; then the result comes in with a small chord */
 function actSound(k){if(!fxOk())return;FX.stopAct&&FX.stopAct();const c=AU.ctx,g=c.createGain();g.gain.value=1;g.connect(fxOut());SC.duck(.35,2.6);const t=c.currentTime+.05;(ACT_SND[k]||((D,t)=>FN.run(D,t,[72,76,79,81,84,81,79,84],.24,.11)))(g,t);
   FX.stopAct=()=>{try{g.gain.setTargetAtTime(0,c.currentTime,.05);setTimeout(()=>g.disconnect(),600);}catch(e){}FX.stopAct=null;};}
