@@ -14095,7 +14095,7 @@ function radarSVG(f,size=220,prev){
   const poly=vals.map((v,i)=>pt(i,v).join(",")).join(" ");
   const pot=RADAR_AX.map((_,i)=>pt(i,clamp(f.potential/cap,0,1)).join(",")).join(" ");
   const labels=RADAR_AX.map(([n,fn],i)=>{const [x,y]=pt(i,1.24);const v=(vals[i]*cap).toFixed(1);const dl=prev?fn(f.a)-fn(prev):0;
-    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" class="rl">${n}</text><text x="${x}" y="${y+13}" text-anchor="middle" class="rv">${v}${dl>=.05?`<tspan class="rup"> +${dl.toFixed(1)}</tspan>`:""}</text>`;}).join("");
+    return `<text x="${x}" y="${y-5}" text-anchor="middle" dominant-baseline="middle" class="rl">${n}</text><text x="${x}" y="${y+15}" text-anchor="middle" class="rv">${v}${dl>=.05?`<tspan class="rup"> +${dl.toFixed(1)}</tspan>`:""}</text>`;}).join("");
   const id="rg"+Math.random().toString(36).slice(2,7);
   return `<svg class="radar" viewBox="0 0 ${size} ${size+10}" role="img" aria-label="กราฟหกเหลี่ยมค่าสถานะของ${f.name}">
    <defs><radialGradient id="${id}"><stop offset="0%" stop-color="${col}" stop-opacity=".25"/><stop offset="100%" stop-color="${col}" stop-opacity=".75"/></radialGradient></defs>
@@ -36384,7 +36384,7 @@ FXN.gnend=(D,t)=>{[72,76,79,84].forEach(m=>SV.ep(D,t,m,.08,1.1));SV.ching(D,t,.2
 const FMU={u:null,k:"sarama",n:0,g:null,c:null};
 /* who is in the other corner decides the band */
 function fmKit(U){const b=U.b||{},o=(U.F&&U.F.B&&U.F.B.f)||(typeof G!=="undefined"&&G&&G.F[b.b])||{},sp=String(o.sprite||o.id||""),g=o.grp;
-  if(g==="gang"||b.tier==="raid")return "gang";if(g==="rooster")return "rooster";if(g==="bull"||b.tier==="beast")return "bull";
+  if(g==="gang"||b.tier==="raid")return "gang";if(g==="rooster")return "rooster";if(g==="ghost")return "sneak";if(g==="bull"||b.tier==="beast")return "bull";
   if(b.tier==="evloy")return "sneak";if(b.tier==="evxmas"||b.xev)return "xmas";if((b.dm||b.tier==="dm")&&!(G.dm&&G.dm.belt))return "metal";/* a belt bracket runs on the same code but is a title night */
   if(sp.startsWith("nl_")||(/naka/.test(b.bg||"")&&!b.lad))return "naka";if(o.lab||b.tier==="lab"||/vector_lab/.test(b.bg||""))return "lab";
   if(g==="pvp"||b.tier==="mpduel"||b.lad)return "funk";
@@ -36505,7 +36505,7 @@ const trWay=(sel,a,b)=>{const L=[...document.querySelectorAll(sel)].map(e=>e.dat
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="5ef2db1623";
+var B="969e6a96d0";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
