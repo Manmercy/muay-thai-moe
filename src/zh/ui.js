@@ -1953,7 +1953,7 @@ const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jp
  ["cam","可以拍照留念","比赛或小游戏结束后点相机，分享或保存"],
  ["s_book","训练和技能更简单","全拳馆一次训练，点哪个招式就在哪里升级"],
  ["moon","你的拳馆到 Lv.3 了吗？","深夜里，仔细听听看……"],
- ["p_flag","日本語 · 中文","全游戏都能玩了，在设置里切换语言"]],
+ ["p_mic","日本語 · 中文","全游戏都能玩了，在设置里切换语言"]],
  foot:"哪里不对劲，就从设置告诉我吧"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}

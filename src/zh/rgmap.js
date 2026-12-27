@@ -80,7 +80,7 @@ if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo
   /* the car pulls away from the pump, then the next page opens */
   rgmok:d=>{const go=()=>{UI.rgPump=null;UI.rgFid=null;UI.rgBill=false;UI.modal={type:"rgplan",dest:d.v};render();},P=UI.rgPump;if(P&&P.out)return;AU.sfx&&AU.sfx("sign");if(!P||JUICE_RM()||!document.getElementById("rmpump")){go();return;}P.out=performance.now();AU.sfx&&AU.sfx("whlaunch");setTimeout(()=>{if(UI.rgPump===P)go();},430);},
   rgcr:d=>rmCrit(d.v),
-  rgboss:()=>{const R=G.region,F=R.final,n=(R.cups||[]).length;if(F&&(F.won||gameWeek(G)>=F.abs)){UI.modal={type:"rgfline"};ACT.rgfline?ACT.rgfline({}):render();return;}toast(F?`空堤港仓库开放还有 ${F.abs-gameWeek(G)} 周`:`有人在仓库里等着 · 先拿齐4个地区奖杯（${n}/4)`);},
+  rgboss:()=>{const R=G.region,F=R.final,n=(R.cups||[]).length;if(F&&(F.won||gameWeek(G)>=F.abs)){UI.modal={type:"rgfline"};ACT.rgfline?ACT.rgfline({}):render();return;}toast(F?`空堤港仓库开放还有 ${F.abs-gameWeek(G)} 周`:((G.region.cups||[]).length>=4?"他已经知道我们拿齐了4个奖杯，等黑色卡片吧":`有人在仓库里等着 · 先拿齐4个地区奖杯（${n}/4)`));},
   rgbook:d=>{UI.rgBk=(d&&d.v)||UI.rgBk||"north";UI.modal={type:"rgbook"};render();},
   rgmfin:d=>{const r=d.v,c=(G.region.champ||{})[r]||{},C=RG[r];if(!REGION.regOpen(G,r)&&!rmFree(G)){toast(REGION.regNeed(r));return;}if(c.state==="won"){toast(`已征服${C.champ} `);return;}
     const n=REGION.beltCount(G,r);if(n<4||c.state==="locked"){toast(`${C.champ}（${C.name} · 先集齐4条腰带 (${n}/4)`);return;}UI.modal={type:"rgfin",r};render();},
