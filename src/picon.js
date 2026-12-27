@@ -26,3 +26,32 @@ function PIC(k){if(PIC_S[k])return PIC_S[k];const g=PIC_G[k];if(!g)return "";con
   return PIC_S[k]=`<svg class="pic" viewBox="0 0 ${W} ${g.length}" shape-rendering="crispEdges" aria-hidden="true">${Object.keys(by).map(c=>`<path fill="${PIC_C[c]}" d="${by[c]}"/>`).join("")}</svg>`;}
 /* the same pictures wherever a programme is picked (training sheet, Quick Mode) */
 for(const L of [QH_L,QH_R])for(const x of L)if(PIC_G[x[0]])x[2]=PIC(x[0]);
+/* Nang Tani's table and the 3 a.m. market (src/ghost.js, Phase 7): 12×12, one look for all */
+Object.assign(PIC_G,{
+ gn_shell:["....kkkk....","..kkSwwSkk..",".kSwwwwwwSk.",".kwwkkkkwwk.","kSwkSrrSkwSk","kwwkkrrkkwwk","kwwkSrrSkwwk","kSwkkrrkkwSk",".kwwkrrkwwk.",".kMwwkkwwMk.","..kkMMMMkk..","....kkkk...."],
+ gn_tom:["............","...kk..kk...","..kwwkkwwk..",".kwWwwwwWwk.",".kwwwkkwwwk.","kwwkkwwkkwwk","kWwkwwwwkwWk","kwwwwWwwwwwk",".kkwwwwwwkk.","kBkkkkkkkkBk",".kbbbbbbbbk.","..kkkkkkkk.."],
+ gn_red:[".......kk...","......kwk...",".kkkkkwkkk..",".kWWWkwWWk..",".kwrrwrrrk..",".kwrrrrrrk..",".kRwrrrwrk..",".kRrrwrrrk..","..kRrrrrk...","..kRrwrrk...","..kRrrrdk...","...kkkkk...."],
+ gn_jas:["...kkkkkk...","..kwwEwwEk..",".kwkkkkkkwk.","kwEk....kEwk","kwwk....kwwk","kEwk....kwEk",".kwwkkkkwwk.","..kwEwwEwk..","...kkrrkk...","....krrk....","....kwwk....",".....kk....."],
+ gn_silk:["..kkkkkkkk..",".krrkggkeek.",".krrkggkeek.","..krkgkek...","...kkkkk....","..krkgkeek..",".krrkgkkeek.",".krrkggkeek.","krrkkggkkeek","krrk.kggkkek","kkk..kggk.kk","......kk...."],
+ gn_boba:["......kkk...",".....krk....",".kkkkkrkkk..",".kwwwwrwwk..","..kMMMrMk...","..kMMMrMk...","..kmMMMmk...","..kmMMMmk...","..kkhkhkk...","..khkhkhk...","...kkhkk....","....kkk....."],
+ gn_fry:["............","...kkk.kkk..","..kGgokGgok.",".kGggokGggk.",".kGgokkGggok","kGggkGkkggok","kGgokGgkkok.",".kokkGgokk..","..kkGggok...","...kGggok...","....kook....",".....kk....."],
+ gn_dew:[".....kk.....","....kBBk....","....kBBk....","...kwBbbk...","...kwBbbk...","..kwBBbbbk..","..kwBbbbbk..",".kBBbbbbbnk.",".kBwbbbbbnk.",".kBBbbbbnnk.","..kbbbbnnk..","...kkkkkk..."],
+ gn_lotus:["......k.....",".....kPk....","....kPwPk...","..k.kPwPk.k.",".kPkkwwPkkPk",".kwPkPwPkPwk",".kPwPPwPPwPk","..kPwPwPwPk.","..kpPwwwPpk.","...kppppppk.","..kkeeeeeekk",".kffffffffk."],
+ gn_moon:["....kkkk....","....kmmk....","....kkkk....","...kWwwWk...","..kwbbbbwk..",".kwbbGGbbwk.",".kwbGGGgbwk.",".kwbGGggbwk.",".kwbbggbbwk.",".kWbbbbbbWk.","..kWwwwwWk..","...kkkkkk..."],
+ gn_fire:[".....k......","....kPk.....","....kPPk....","...kPPPk.k..","..kPPPPkkPk.",".kPPwPPPPPk.",".kPwwwPPpPk.","kPPwwwwPPpk.","kpPwGGwPPpk.","kppPGGPPppk.",".kkpppppkk..","...kkkkk...."],
+ gn_pest:["........kkk.",".......kMMmk","......kMMmmk","......kMmmk.",".....kMmk...","....kMmk....","....kmk.....","...kmk......","..kMmk......",".kMMmk......","kMMmmk......",".kkkk......."],
+ gn_shoe:["..kkk..kkk..",".kWwpkkpwWk.",".kwpk..kpwk.","kWwk....kwWk","kwpk....kpwk","kwpk....kpwk","kWwk....kwWk",".kwpk..kpwk.",".kWwpkkpwWk.","..kWwwwwWk..","...kkwwkk...",".....kk....."],
+ gn_herb:["......kk....",".....kEek.kk",".kk.kEek.kEk","kEekkeekkeek",".keekekkeek.","..kkeekeek..","...kkeekk...","..kkmmmmkk..",".kMMGMMGMmk.",".kMGMMMMGmk.","..kmmmmmmk..","...kkkkkk..."],
+ gn_seed:[".....kk.....","....kEEk....","...kEekfk...","....kekk....",".....kf.....","...kkkkkk...","..kmhhhhmk..",".kmhMMMhhmk.",".khhMGMhhhk.",".khhhhhhhhk.","..khhhhhhk..","...kkkkkk..."],
+ gn_sleep:["kkkkkkkkkkkk","kGGGGGGGGGgk","kGrGrrrrGrgk","kGGrGGGGrGgk","kGrGrGGrGrgk","kGrGGrrGGrgk","kGrGGrrGGrgk","kGrGrGGrGrgk","kGGrGGGGrGgk","kGrGrrrrGrgk","kggggggggggk","kkkkkkkkkkkk"],
+ gn_dream:["............","...kkkkkk...","..kRRRRRRk..",".kRwRRRRRrk.",".kRRRwRRRrk.","kkkkkkkkkkkk","kGGgGGgGGgok",".kGgGGgGGgk.",".kGgGGgGGgk.","..kGgGgGgk..","..kogogogk..","...kkkkkk..."],
+ gn_k1:["....kkkk....","..kkrrrrkk..",".kr.kkkk.rk.",".kk.kSSk.kk.","...kSwwSk...","..kSwkkwSk..","..kwkSrkwk..","..kwkkrkwk..","..kwkSrkwk..","..kSwkkwSk..","...kMwwMk...","....kkkk...."],
+ gn_k2:["k..........k","kk.kkkkkk.kk",".kkrrrrrrkk.","..kGGGGGGk..",".kwwkwwkwwk.",".kwkRkkRkwk.",".kwwkwwkwwk.",".kwwwkkwwwk.",".kwkkwwkkwk.","..kwkrrkwk..","..kwwkkwwk..","...kkkkkk..."],
+ gn_k3:["............","kkkkkkkkkkkk","kWkwwwwwwkWk","kWkwkkwkwkWk","kWkwwwwwwkWk","kWkwkwkkwkWk","kWkwwwwwwkWk","kWkwkkkwwkWk","kkkkkkkkkkkk","...krk......","..krk.......","..kk........"],
+ gn_k4:["..kkkkkkkk..",".krkgkekbk..",".krkgkekbkk.","..krgkebkPk.","..krgkebkPk.",".kRkGkEkBkPk",".krkgkekbkpk","krkgk.kekbkp","krkgk.kekbkk","krk.k..kk.bk","kk.......kk.","............"],
+ gn_k6:["....kkkk....","..kkMMMMkk..",".kMmMmMmMMk.",".kmMmMmMmmk.","kMmMmMmMmMMk","kmMmMmMmMmmk","kMmMmMmMmMMk","kmMmMmMmMmmk",".kMmMmMmMMk.",".kmMmMmMmmk.","..kkmmmmkk..","....kkkk...."],
+ gn_r1:[".....kk.....","....kggk....","...kGggok...","..kGgggook..","..kGgggook..","..kGgggook..",".kGggggggok.",".kGggggggok.","kGgggggggook","kkkkkkkkkkkk","....kook....",".....kk....."],
+ gn_r2:[".....kk.....","....kGGk....","....kwGk....","...kGwgk....","....kook....","...kWwwWk...","...kwwwwk...","...kwRwwk...","...kwwwwk...","..kwwwwwwk..",".kwWwwwwWwk.",".kkkkkkkkkk."],
+ gn_r3:[".....kk.....","....kWWk....","...kWwpWk...","..kWwppWWk..",".kWwpggpWWk.",".kWwgppgWk..",".kWwpggpk...","..kWwpWk....","..kWwWk.....","..kWWpWk....",".kWWWppWk...",".kkkkkkkk..."],
+ gn_r4:["....kkkk....","...kRRRRk...","..kRwRRRrk..","..kRwRRRrk..",".kRwRRRRRrk.",".kRRRRRRRrk.",".kRRRGGRRrk.","..kRGwGGrk..","..krGwGGdk..","...krGGdk...","....kkkk....","............"]});
+Object.assign(PIC_G,{gn_k5:PIC_G.gn_fire,gn_k7:PIC_G.gn_shoe,gn_k8:PIC_G.gn_moon});
