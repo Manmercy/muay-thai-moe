@@ -6258,7 +6258,7 @@ p.center{display:block;text-align:center}
 .rsy li>span{overflow-wrap:anywhere}
 .rsx-c{position:sticky;bottom:-16px}
 @media (max-height:779px){.rsx .rsr,.rsx .hersay{display:none}}
-@media (min-height:780px){.fight.isdone .result.rsx.rsx{gap:10px;padding:14px 14px 12px}.rsw{font-size:40px}.rss{font-size:54px}.rsy li{min-height:40px;font-size:16px}.rsy li>em{font-size:15px}.rsg{gap:7px}.rsd i{height:12px}.rsb .btn{min-height:56px}}
+@media (min-height:780px){.fight.isdone .result.rsx.rsx{gap:10px;padding:14px 14px 12px}.rsw{font-size:36px}.rss{font-size:48px}.rsy li{min-height:40px;font-size:16px}.rsy li>em{font-size:15px}.rsg{gap:7px}.rsd i{height:12px}.rsb .btn{min-height:56px}}
 @media (max-height:645px) and (max-width:560px){.fight.isdone .result.rsx.rsx{gap:5px;padding:6px 10px 7px}.rsw{font-size:28px}.rss{font-size:36px}.rsy h4{display:none}.rsy li{min-height:27px;font-size:14px;padding-block:1px}.rsy li>em{font-size:13px}.rsg{gap:2px}.rsd:nth-child(3){display:none}.fight.isdone .rsb .btn.btn{min-height:44px}.rst small{font-size:12px;line-height:1.15}.rst{gap:0}}
 @media (orientation:landscape) and (max-height:500px) and (min-width:560px),(min-width:900px) and (min-height:501px) and (max-height:1700px) and (min-aspect-ratio:1/1){
 .fight.isdone:not(:has(.brawlres)) .fight-in{max-width:none;height:100dvh;display:grid;gap:6px 10px;padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px));grid-template-columns:minmax(0,calc((100dvh - 92px)*1.7778)) minmax(236px,1fr);grid-template-rows:69px minmax(0,1fr);align-content:start;justify-content:center}
@@ -34370,7 +34370,7 @@ const SONGS={
      if(h&&s%4===2)SV.plk(D,t,c.v[(s>>2)%c.v.length]+12,.035,.7);
      if(n){const al=p%2===1&&S==="A";al?SV.plk(D,t,n[0],.13,.55+n[1]*.12):SV.mal(D,t,n[0],.2);if(h&&n[1]>1)SV.mal(D,t+q,n[0]+12,.05);}}},
   /* the camp in the afternoon (and, slower, at night): a small waltz, khim then khlui */
-  camp2:{bpm:100,nbpm:78,bar:12,gr:6,sw:0,lv:1.05,form:["I","A","B","A","O"],parts:{
+  camp2:{bpm:100,nbpm:78,bar:12,gr:6,sw:0,lv:.95,form:["I","A","B","A","O"],parts:{
     I:{ch:"C G",ld:". . . . . . | . . . . . ."},
     A:{ch:"C G Am Em F C Dm G",ld:"e5 - - d5 c5 . | d5 - - . g4 . | c5 - - a4 c5 . | g4 - - - - . | a4 - c5 - d5 - | e5 - - d5 e5 . | d5 - - c5 a4 . | g4 - - - . ."},
     B:{ch:"F G Em Am F C G C",ld:"a5 - - g5 e5 . | g5 - - e5 d5 . | e5 - g5 - d5 - | c5 - - - e5 . | a4 - c5 - d5 - | e5 - - c5 . . | d5 - - e5 d5 . | c5 - - - - ."},
@@ -34380,7 +34380,7 @@ const SONGS={
      if(last&&s===0)[72,76,79,84].forEach((m,i)=>SV.bell(D,t+i*q*1.2,m,.03));
      if(n){const f=S==="B"||nt||p%2===1;f?SV.flu(D,t,n[0],.115,Math.max(.25,n[1]*q*2*.94)):SV.plk(D,t,n[0],.17,.7+n[1]*.12);if(!f&&n[1]>2)SV.plk(D,t+q*2,n[0]+12,.04,.5);}}},
   /* training: klong khaek, ching on the beat, a running ranat riff */
-  train:{bpm:118,nbpm:104,bar:16,gr:16,sw:0,lv:.98,form:["I","A","B","K","A","O"],parts:{
+  train:{bpm:118,nbpm:104,bar:16,gr:16,sw:0,lv:.88,form:["I","A","B","K","A","O"],parts:{
     I:{ch:"Am Am",ld:". . . . . . . . . . . . . . . . | . . . . . . . . . . . . a4 . c5 d5"},
     A:{ch:"Am Am F G Am Am F Am",ld:"a4 . c5 . d5 . e5 . . e5 d5 . c5 . a4 . | c5 . d5 . e5 . g5 . . e5 . . d5 . c5 . | a4 . c5 . d5 . e5 . . g5 e5 . d5 . c5 . | d5 . . d5 . . e5 . d5 - - . . . g4 . | a4 . c5 . d5 . e5 . . e5 d5 . c5 . a4 . | c5 . d5 . e5 . g5 . . e5 . . d5 . c5 . | c5 . d5 . e5 . g5 . a5 . g5 . e5 . d5 . | e5 . d5 . c5 . d5 . a4 - - . . . . ."},
     B:{ch:"C G Am F C G F Am",ld:"e5 . . e5 . . g5 . e5 . d5 . c5 . . . | d5 . . d5 . . e5 . d5 . c5 . g4 . . . | c5 . . c5 . . d5 . e5 . g5 . a5 . . . | g5 . e5 . d5 . c5 . d5 - - . . . . . | e5 . . e5 . . g5 . e5 . d5 . c5 . . . | d5 . . d5 . . e5 . d5 . c5 . g4 . . . | a5 . g5 . e5 . g5 . e5 . d5 . c5 . d5 . | e5 . . d5 . . c5 . a4 - - . . . . ."},
@@ -34414,7 +34414,7 @@ const SONGS={
      if(s===0&&b%2===0&&S!=="I")SV.ching(D,t,.028);if(S==="A"&&b%4===3&&s===8)SV.plk(D,t,79,.05,1);if(S==="A"&&b%4===3&&s===10)SV.plk(D,t,84,.04,1.1);
      if(n){const l=Math.max(.3,n[1]*q*2*.96);S==="M"?SV.plk(D,t,n[0]-(p%2?12:0),.12,.8+n[1]*.12):SV.flu(D,t,n[0],.105,l);}}},
   /* running the camp: plucked bass, wood block, a cheeky ranat */
-  manage:{bpm:104,nbpm:92,bar:16,gr:8,sw:.3,lv:1.06,form:["I","A","B","A","O"],parts:{
+  manage:{bpm:104,nbpm:92,bar:16,gr:8,sw:.3,lv:1.15,form:["I","A","B","A","O"],parts:{
     I:{ch:"C G",ld:". . . . . . . . | . . . . . . g4 a4"},
     A:{ch:"C Am Dm G C Am Dm C",ld:"c5 . e5 . g5 . e5 . | a5 . g5 e5 . c5 . . | d5 . e5 . a5 . g5 . | e5 d5 . c5 d5 . . . | c5 . e5 . g5 . c6 . | a5 . g5 e5 . g5 . . | a5 g5 e5 d5 . e5 . d5 | c5 . . c5 . . . ."},
     B:{ch:"F C Dm G F Em Dm G",ld:"a5 . . a5 g5 . e5 . | g5 . . e5 . . . . | d5 . . d5 e5 . g5 . | a5 . g5 . . . . . | c6 . . a5 g5 . a5 . | g5 . e5 . . . g4 a4 | d5 . e5 . g5 . a5 . | g5 . . . g5 . . ."},
@@ -34691,7 +34691,7 @@ if(typeof ACT!=="undefined"){const _tl=ACT.tlock;ACT.tlock=function(d){const r=_
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="2e41426591";
+var B="d8934ffa7a";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";

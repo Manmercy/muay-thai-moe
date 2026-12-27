@@ -6252,7 +6252,7 @@ p.center{display:block;text-align:center}
 .rsy li>span{overflow-wrap:anywhere}
 .rsx-c{position:sticky;bottom:-16px}
 @media (max-height:779px){.rsx .rsr,.rsx .hersay{display:none}}
-@media (min-height:780px){.fight.isdone .result.rsx.rsx{gap:10px;padding:14px 14px 12px}.rsw{font-size:40px}.rss{font-size:54px}.rsy li{min-height:40px;font-size:16px}.rsy li>em{font-size:15px}.rsg{gap:7px}.rsd i{height:12px}.rsb .btn{min-height:56px}}
+@media (min-height:780px){.fight.isdone .result.rsx.rsx{gap:10px;padding:14px 14px 12px}.rsw{font-size:36px}.rss{font-size:48px}.rsy li{min-height:40px;font-size:16px}.rsy li>em{font-size:15px}.rsg{gap:7px}.rsd i{height:12px}.rsb .btn{min-height:56px}}
 @media (max-height:645px) and (max-width:560px){.fight.isdone .result.rsx.rsx{gap:5px;padding:6px 10px 7px}.rsw{font-size:28px}.rss{font-size:36px}.rsy h4{display:none}.rsy li{min-height:27px;font-size:14px;padding-block:1px}.rsy li>em{font-size:13px}.rsg{gap:2px}.rsd:nth-child(3){display:none}.fight.isdone .rsb .btn.btn{min-height:44px}.rst small{font-size:12px;line-height:1.15}.rst{gap:0}}
 @media (orientation:landscape) and (max-height:500px) and (min-width:560px),(min-width:900px) and (min-height:501px) and (max-height:1700px) and (min-aspect-ratio:1/1){
 .fight.isdone:not(:has(.brawlres)) .fight-in{max-width:none;height:100dvh;display:grid;gap:6px 10px;padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px));grid-template-columns:minmax(0,calc((100dvh - 92px)*1.7778)) minmax(236px,1fr);grid-template-rows:69px minmax(0,1fr);align-content:start;justify-content:center}
