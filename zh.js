@@ -28006,7 +28006,7 @@ const SC={on:false,cur:null,want:null,wantAt:0,dk:null,deck:null,night:false,nig
    How much the win rate moves is that thing's weight, so the first reason on the page is the one that mattered most. Two bouts at a time, nothing the fight uses is touched. */
 const WI_N=60;
 function wiTasks(U){const b=U.b,A=G.F[b.a],B=G.F[b.b],cp=(f,o)=>({...f,a:{...f.a},...o});if(!A||!B||!A.a||!B.a)return null;const T=[{k:"base",a:cp(A),b:cp(B)}],pl=U.plan||"balanced";
-  if(styleEdge(fightStyle(A),fightStyle(B))!==0)T.push({k:"style",a:cp(A),b:cp(B),flat:1});
+  if(styleEdge(U.F&&U.F.A&&U.F.A.fst||fightStyle(A),U.F&&U.F.B&&U.F.B.fst||fightStyle(B))!==0)T.push({k:"style",a:cp(A),b:cp(B),flat:1});
   const av=(f,ks)=>ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length;
   for(const [n,ks] of ATTR_GROUPS){const d=av(B,ks)-av(A,ks);if(Math.abs(d)<.8)continue;const me=cp(A);for(const k of ks)me.a[k]=Math.max(1,(me.a[k]||0)+d);T.push({k:(d>0?"up:":"dn:")+n,a:me,b:cp(B)});}
   if(Math.abs((B.vet||0)-(A.vet||0))>=.4)T.push({k:"vet",a:cp(A),b:cp(B,{vet:A.vet||0})});
@@ -28031,13 +28031,14 @@ const wiW=(F,k,d,sg)=>{const v=F&&F.wi&&F.wi[k];return v==null?d:v*10*(sg||1);};
 /* v1.91.561 round 5 (Man: "the reasons must really be the reasons"): two kinds only — what the measuring says was worth something, and what happened in front of everyone (a knockdown, the weapon that scored, the round that turned it).
    Nothing that only repeats the score. [weight, what, number or advice, icon, graph row, key] */
 const WPN={punch:"拳",kick:"腿",knee:"膝",elbow:"肘"},WPN_TOP={punch:"拳击得分最多",kick:"踢击得分最多",knee:"膝击得分最多",elbow:"肘击得分最多"},WPN_HIT={punch:"挨得最多的是拳击",kick:"挨得最多的是踢击",knee:"挨得最多的是膝击",elbow:"挨得最多的是肘击"},WPN_FIX={punch:"防住拳击",kick:"防住踢击",knee:"防住膝击",elbow:"防住肘击"},GRP_IC={"武器":"punch","技巧":"defense","体能":"w_heavy","心理":"prep"};
+const nTimes=n=>n===1?"1次":`${n} 次`;
 const topW=S=>Object.entries(S.wl||{}).sort((a,b)=>b[1]-a[1])[0]||["",0];
 /* the round after which the lead never changed hands, in a bout decided by a point or two */
 function turnRound(F,s){const C=F.cards||[];let d=0,t=0;for(let i=0;i<C.length;i++){const p=d;d+=(C[i][0]-C[i][1])*s;if(d>0&&p<=0)t=i+1;if(d<=0)t=0;}return d>0&&d<=2&&t>=2?t:0;}
 const resTie=F=>{const C=F.cards||[];return !!C.length&&C.reduce((n,c)=>n+c[0]-c[1],0)===0&&F.result.win!=="D";};
 function winWhy(F,U){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],ko=/KO/.test(F.result.type),MIN=.4,put=(w,...r)=>{if(w>=MIN)W.push([w,...r]);};
   if(A.fst&&B.fst&&styleEdge(A.fst,B.fst)>0)put(wiW(F,"style",2.6,-1),`${FSTYLE[A.fst]}能克制的对手${FSTYLE[B.fst]}`,"","balanced");
-  if(B.kd)put(1.3*B.kd+(ko?3:0),ko?"打得她起不来":"把她打倒",`${B.kd} 次`,"dizzy","kd");
+  if(B.kd)put(1.3*B.kd+(ko?3:0),ko?"打得她起不来":"把她打倒",nTimes(B.kd),"dizzy","kd");
   const av=(f,ks)=>ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length;for(const [n,ks] of ATTR_GROUPS){const d=av(me,ks)-av(op,ks);if(d>=.8)put(wiW(F,"dn:"+n,d/3,-1),`${n}更强`,`+${Math.round(d*10)/10}`,GRP_IC[n],"g:"+n);}
   if((me.vet||0)-(op.vet||0)>=.4)put(wiW(F,"vet",1,-1),"擂台经验更多",`+${Math.round((me.vet-(op.vet||0))*10)/10}`,"star","ovr");
   if(A.counterPrep)put(wiW(F,"scout",1.4,-1),"事先做了针对训练","","tape","hit");
@@ -28045,13 +28046,13 @@ function winWhy(F,U){try{const A=F.A,B=F.B,me=A.f,op=B.f,W=[],ko=/KO/.test(F.res
   if(A.peak)put(1.2,"以最佳状态上场","","star");
   if(B.sta<30&&A.sta-B.sta>=15)put(1+(30-B.sta)/30*1.2,"对手先没体力",`${Math.round(A.sta)}% : ${Math.round(B.sta)}%`,"cond","sta");
   if(A.rageUsed)put(1.5,"靠爆气模式翻盘","","star");
-  const [w,n]=topW(A);if(n>=3&&A.landed>B.landed)put(.5+1.6*n/Math.max(1,A.landed)*(A.landed-B.landed)/A.landed*2,WPN_TOP[w],`${n} 次`,w,"w:"+w);
+  const [w,n]=topW(A);if(n>=3&&A.landed>B.landed)put(.5+1.6*n/Math.max(1,A.landed)*(A.landed-B.landed)/A.landed*2,WPN_TOP[w],nTimes(n),w,"w:"+w);
   const T=turnRound(F,1);if(T)put(1.7,"反超后守住了领先",`回合${T}`,"bell");
   if(resTie(F))put(1.6,"分数相同，我们打得更清楚",`${Math.round(A.pts)} : ${Math.round(B.pts)}`,"target","pts");
-  if(U.careOK>=2)put(.35*U.careOK,"场边照顾得当",`${U.careOK} 次`,"rest");
+  if(U.careOK>=2)put(.35*U.careOK,"场边照顾得当",nTimes(U.careOK),"rest");
   /* fewer than three that mattered: what the numbers of the bout itself show, only where they are on our side */
   if(W.length<3){const pa=A.thrown?A.landed/A.thrown:0,pb=B.thrown?B.landed/B.thrown:0,C=F.cards||[],wn=C.filter(c=>c[0]>c[1]).length;if(pa-pb>=.05)W.push([.35,"出招更准",`${Math.round(pa*100)}% : ${Math.round(pb*100)}%`,"target","acc"]);if(A.landed>B.landed)W.push([.33,"命中更多",`${A.landed} : ${B.landed}`,"target","hit"]);else if(A.pts-B.pts>=1)W.push([.33,"打中的招式得分更高",`${Math.round(A.pts)} : ${Math.round(B.pts)}`,"star","pts"]);
-    if(n>=2&&n>((B.wl||{})[w]||0))W.push([.3,WPN_TOP[w],`${n} 次`,w,"w:"+w]);if(C.length>1&&wn*2>C.length&&!ko)W.push([.2,"赢下的回合更多",`${wn}/${C.length}`,"bell"]);}
+    if(n>=2&&n>((B.wl||{})[w]||0))W.push([.3,WPN_TOP[w],nTimes(n),w,"w:"+w]);if(C.length>1&&wn*2>C.length&&!ko)W.push([.2,"赢下的回合更多",`${wn}/${C.length}`,"bell"]);}
   const seen={};return W.sort((a,b)=>b[0]-a[0]).filter(x=>!seen[x[1]]&&(seen[x[1]]=1)).slice(0,3);}catch(e){return [];}}
 const WHY_IC={style:"balanced",kd:"dizzy",hit:"defense",sta:"cond",lvl:"star",vet:"star",tape:"tape",ctr:"tape",fat:"rest",acc:"target",less:"target",close:"bell",rds:"bell",wpt:"star",round:"bell",tie:"target",plan:"prep"},WHY_G={kd:"kd",hit:"hit",sta:"sta",lvl:"lvl",vet:"ovr",tape:"hit",ctr:"hit",fat:"sta",acc:"acc",less:"hit",wpt:"pts",tie:"pts"};
 const lossRows=F=>lossWhy(F).map(x=>{const D=x[4]||{};return [0,x[3]||x[0],whyFix(x,F),D.k==="stat"?GRP_IC[D.g]:D.k==="wpn"?D.w:WHY_IC[D.k]||"bell",D.k==="stat"?"g:"+D.g:D.k==="wpn"?"w:"+D.w:WHY_G[D.k]||""];});
@@ -28062,7 +28063,7 @@ function whyFix(x,F){const D=x[4]||{};return D.k==="style"?`试试：${FSTYLE[fi
   :D.s?`训练${ATTR_LABEL[D.s]}`:D.k==="sta"?`训练${ATTR_LABEL.stamina}`:D.k==="stat"?`训练${D.g}`:D.k==="lvl"?"先升级":D.k==="vet"?"选实力相近的":D.k==="tape"?"看录像再针对":D.k==="ctr"?"针对训练":D.k==="fat"?"赛前休息":D.k==="acc"?"下令等机会":D.k==="less"?"练拿手招式":D.k==="wpn"?WPN_FIX[D.w]:D.k==="round"||D.k==="rds"?"最后一回合进攻":D.k==="wpt"?"多用踢和膝":D.k==="tie"?"拉开分差":D.k==="plan"?"换个战术":"可以再战";}
 /* ---------- the graph: first the rows the reasons speak of, then the widest gaps ---------- */
 function resGaps(F,win,R){const A=F.A,B=F.B,me=A.f,op=B.f,s=win?1:-1,r1=x=>Math.round(x*10)/10,pc=S=>S.thrown?Math.round(S.landed/S.thrown*100):0,av=(f,ks)=>r1(ks.reduce((t,k)=>t+(f.a[k]||0),0)/ks.length),
-   M={kd:["打倒",A.kd,B.kd,""],hit:["命中",A.landed,B.landed,""],acc:["命中率",pc(A),pc(B),"%"],sta:["体力",Math.round(A.sta),Math.round(B.sta),"%"],ovr:["总实力",r1(effOvr(G,me)),r1(effOvr(G,op)),""],lvl:["等级",me.lvl||1,lvSeen(op),""],pts:["得分",Math.round(A.pts),Math.round(B.pts),""]};
+   M={kd:["击倒",A.kd,B.kd,""],hit:["命中",A.landed,B.landed,""],acc:["命中率",pc(A),pc(B),"%"],sta:["体力",Math.round(A.sta),Math.round(B.sta),"%"],ovr:["总实力",r1(effOvr(G,me)),r1(effOvr(G,op)),""],lvl:["等级",me.lvl||1,lvSeen(op),""],pts:["得分",Math.round(A.pts),Math.round(B.pts),""]};
   for(const [n,ks] of ATTR_GROUPS)M["g:"+n]=[n,av(me,ks),av(op,ks),""];for(const w in WPN)M["w:"+w]=[WPN[w],(A.wl||{})[w]||0,(B.wl||{})[w]||0,""];
   const out=[],use={},add=k=>{if(k&&M[k]&&!use[k]&&out.length<3){use[k]=1;out.push(M[k]);}};R.forEach(x=>add(x[4]));
   const gap=k=>{const [,a,b]=M[k];return (a-b)*s/Math.max(a,b,1);};["hit","acc","sta","ovr"].sort((a,b)=>gap(b)-gap(a)).forEach(add);return out;}
@@ -28070,8 +28071,8 @@ const resRounds=C=>C.length?`<p class="rsr">${C.map((c,i)=>`<span class="${c[0]>
 /* ---------- the page ---------- */
 const resType=r=>String(r.type).replace(/^ชนะ/,"").replace("\u52dd\u3061","").replace("Decision win","Decision");
 /* v1.91.561 round 5 (Man): the verdict is a thing you can see — a red rubber stamp for a loss, a gold plate for a win. The word is drawn dot by dot from the page's own font, so it works in every language */
-const RS_C={};
-function resSign(txt,k){const id=k+txt;if(RS_C[id])return RS_C[id];try{
+const RSGN_IMG={};
+function resSign(txt,k){const id=k+txt;if(RSGN_IMG[id])return RSGN_IMG[id];try{
   const S=22,c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true}),ff=getComputedStyle(document.documentElement).getPropertyValue("--f-display")||"sans-serif",f=`700 ${S}px ${ff}`;x.font=f;
   const w=Math.ceil(x.measureText(txt).width),PX=Math.max(k==="win"?17:11,Math.ceil(((k==="win"?76:66)-w)/2)),W=w+PX*2,H=36;c.width=W;c.height=H;x.font=f;x.textBaseline="alphabetic";x.fillStyle="#fff";x.fillText(txt,PX,28);
   const A=x.getImageData(0,0,W,H).data,on=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&A[(j*W+i)*4+3]>112,near=(i,j,r)=>{for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)if(on(i+a,j+b))return 1;return 0;};
@@ -28084,7 +28085,7 @@ function resSign(txt,k){const id=k+txt;if(RS_C[id])return RS_C[id];try{
     for(const [i,j] of [[9,6],[W-10,6],[9,H-7],[W-10,H-7]]){P(i-1,j,"#8a4a12",3);P(i,j-1,"#8a4a12",1,3);P(i,j,"#fff6cf");}
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){if(on(i,j))P(i,j,j<17?"#ffffff":"#fff0c4");else if(near(i,j,1)||on(i,j-2))P(i,j,"#5a1c0c");}
   }else{R(0,1,W,H-2,"#120e20");R(1,2,W-2,H-4,"#a9b6e6");R(3,4,W-6,H-8,"#3a4478");for(let j=0;j<H;j++)for(let i=0;i<W;i++){if(on(i,j))P(i,j,"#f0f3ff");else if(near(i,j,1))P(i,j,"#1a2044");}}
-  return RS_C[id]=`<img src="${c.toDataURL()}" alt="${esc(txt)}" width="${W}" height="${H}" style="--r:${(W/H).toFixed(3)}">`;}catch(e){return `<b>${esc(txt)}</b>`;}}
+  return RSGN_IMG[id]=`<img src="${c.toDataURL()}" alt="${esc(txt)}" width="${W}" height="${H}" style="--r:${(W/H).toFixed(3)}">`;}catch(e){return `<b>${esc(txt)}</b>`;}}
 /* tighter one notch at a time: first her line goes, then the sizes */
 const resNotch=n=>[""," h1"," h1 m1"," h1 t1"," h1 t2"," h1 t3"][n||0]||"";
 function resCard(F,U){const r=F.result,win=r.win==="A",draw=r.win==="D",C=F.cards||[],ko=/KO/.test(r.type)&&(/TKO/.test(r.type)?"TKO":"KO"),dt=(/\((.+)\)/.exec(r.type)||[])[1],sum=i=>C.reduce((n,c)=>n+c[i],0),pts=C.length&&r.score&&!r.street;
