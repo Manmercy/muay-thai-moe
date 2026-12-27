@@ -6059,7 +6059,10 @@ p.center{display:block;text-align:center}
 .fc-band{position:relative;width:100%;height:clamp(150px,27vh,260px);overflow:hidden;background:linear-gradient(90deg,#0b0613,var(--c) 45%,#0b0613);box-shadow:0 0 0 5px #000,0 0 0 8px #ffd65a;transform:skewY(-6deg);animation:fcband var(--t,1.5s) cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d,0ms)}
 .fincut.B .fc-band{transform:skewY(6deg);animation-name:fcbandB}
 .fc-band i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 26px,transparent 26px 84px,rgba(255,255,255,.12) 84px 92px,transparent 92px 170px);animation:fclines .35s linear infinite}
-.fc-face{position:absolute;left:0;right:0;height:100%}.fc-band img{position:absolute;left:50%;height:900%;top:-62%;transform:translateX(-50%) skewY(6deg);filter:contrast(1.1) saturate(1.15) drop-shadow(0 0 0 #000)}.fincut.B .fc-band img{transform:translateX(-50%) skewY(-6deg)}
+.fc-face{position:absolute;inset:0}.fc-p{--ph:calc(var(--src)*var(--dprc,1)*1px);position:absolute;left:50%;height:var(--ph);width:auto;max-width:none;top:calc(41% - var(--eye)*var(--ph));transform-origin:calc(var(--cx)*-1) 50%;transform:translateX(var(--cx)) skewY(6deg);filter:contrast(1.06) saturate(1.12)}.fc-band .cut-spr{height:185%;top:-14%;background-position:33.333% 20%;transform:translateX(-50%) skewY(6deg)}
+.fincut.B .fc-p{transform:translateX(var(--cx)) skewY(-6deg)}.fincut.B .fc-band .cut-spr{transform:translateX(-50%) skewY(-6deg)}
+@media (min-resolution:1.5dppx){.fincut{--dprc:.875}}
+@media (min-resolution:2.5dppx){.fincut{--dprc:.583}}
 .fc-tx{position:relative;z-index:2;display:grid;justify-items:center;gap:2px;margin-top:-14px;padding:0 12px;text-align:center;animation:fcname var(--t,1.5s) cubic-bezier(.2,1.3,.3,1) both;animation-delay:var(--d,0ms)}
 .fc-tx small{font:700 15px/1.2 var(--f-display,sans-serif);color:#2a1302;background:#ffd65a;padding:3px 12px}.fc-tx b{font:700 clamp(30px,9vw,60px)/1.1 var(--f-display,sans-serif);color:#fff;text-shadow:4px 4px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,0 0 26px var(--c)}.fc-tx span{font:700 15px/1.2 var(--f-display,sans-serif);color:#ffe9a0;text-shadow:2px 2px 0 #000}
 @keyframes fcfade{0%{opacity:0}6%{opacity:1}88%{opacity:1}100%{opacity:0}}
@@ -15867,7 +15870,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.564";
+const VERSION="1.91.565";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -33742,7 +33745,7 @@ if(typeof window!=="undefined"){const _r=render;render=function(){const r=_r.app
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="b56e12ab1a";
+var B="e5db090c58";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
