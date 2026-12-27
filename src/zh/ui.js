@@ -2397,11 +2397,15 @@ const evSeen=e=>e.id==="coach_talk"?G.coachTalkWk===gameWeek(G):e.rep?((G.seenAb
 function pendingEvents(){return EVENTS.filter(e=>{try{if(G&&G.casual&&!e.casual)return false; /* v1.91.361: Quick Mode plays only its own scenes (casual.js) */return e.when&&!evSeen(e)&&e.when(G);}catch(err){console.error("event when",e.id,err);return false;}});}
 // v1.41: at most two optional story scenes a week — the rest wait for next week (main story / finals always play)
 const EV_MUST=/^(champ_parade|lv_val|lv_harem|lv_back|prologue|daeng_leave|pre_qual|qual_result|final_result|semi_result|night_final|lover_final|ploy_prefinal|fah_prefinal|first_win|first_loss)/,EV_CAP=2;
-function runEvents(done){const list=pendingEvents().sort((a,b)=>(b.pri||0)-(a.pri||0));let played=0,opt=0;/* time-limited scenes go first */
+/* v1.91.561 (Man, 27 Dec: "split the long scenes after the first win"): in the first weeks of a new camp one story scene opens a week, so it is never minutes of reading before the next thing to do.
+   Win party → Ploy and Fah at the market → the cat → why Kati fights; whatever is left waits its turn from week 6, nothing is lost */
+const evEarly=G=>typeof lean2==="function"&&lean2()&&(G.season||1)===1&&G.week<=5,EV_FIRST=["rival_meet","pet_cat","kati_why"];
+const evPri=e=>{const i=evEarly(G)?EV_FIRST.indexOf(e.id):-1;return i<0?e.pri||0:60-i;};
+function runEvents(done){const list=pendingEvents().sort((a,b)=>evPri(b)-evPri(a));let played=0,opt=0;/* time-limited scenes go first */
   const step=()=>{const e=list.shift();if(!e||G.ended){done&&done(played);return;}if(evSeen(e)||!(()=>{try{return e.when(G);}catch(x){return false;}})()){step();return;}
     if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&!EV_MUST.test(e.id)&&!/daeng|coach/.test(e.id)&&e.steps.some(x=>x.n==="coach")){step();return;}/* v1.60: scenes where Kru Daeng talks wait until he is back */
     if(!EV_MUST.test(e.id)&&!/^lv_/.test(e.id)&&awaySpeaks(G,e.steps)){step();return;}/* v1.89.11: scenes with a girl who left camp wait until she is back */
-    if(!EV_MUST.test(e.id)){if(opt>=((G.season||1)>=2&&(G.week===44||G.week===49)?0:EV_CAP)){step();return;}opt++;}
+    if(!EV_MUST.test(e.id)&&!(evEarly(G)&&/^feat_/.test(e.id))){if(opt>=((G.season||1)>=2&&(G.week===44||G.week===49)?0:evEarly(G)?1:EV_CAP)){step();return;}opt++;}
     if(e.id==="coach_talk")G.coachTalkWk=gameWeek(G);else if(e.rep){}else if(e.annual){G.seenY=G.seenY||{};G.seenY[e.id]=G.season||1;}else G.seen[e.id]=true;G.seenWk=G.seenWk||{};G.seenWk[e.id]=G.week;G.seenAbs=G.seenAbs||{};G.seenAbs[e.id]=gameWeek(G);played++;UI.evThen=null;playScene(e.steps,()=>{const t=UI.evThen;UI.evThen=null;if(t)t(step);else step();},{evId:e.id,bg:EV_BG[e.id]||e.bg,look:e.look,parade:!!e.parade,coachOK:/daeng|coach/.test(e.id)});};step();}
 function weeklyExtra(done){if(G&&G.casual){done();return;} /* v1.91.375 Quick Mode: Sirichai camp chatter, happenings and dilemmas stay in Story Mode */const rng=mulberry32(G.seed+G.week*313);if(typeof questExtra==="function"&&questExtra(done,mulberry32(G.seed+G.week*59)))return;
   const dil=(typeof DILEMMAS!=="undefined"?DILEMMAS:[]).filter(d=>!G.seen[d.id]&&G.week>=d.from&&G.week<=d.to&&d.need(G)&&!awaySpeaks(G,d.steps));
@@ -2783,6 +2787,12 @@ function waiKhruScene(b){const me=G.F[b.a],first=!(G.flags&&G.flags.waiSeen);con
   const ask={n:me.id,f:"happy",l:"fight",t:WAI_ASK[me.id]?vary("ask_"+me.id,WAI_ASK[me.id]):"可以跟我说点什么吗？"};
   const cheer=cheerFor(me,b).map(([t,rep,best])=>({t,fx:()=>{me.morale=Math.min(100,me.morale+(best?8:3));b.cheer=best?2:1;},then:[{n:me.id,f:best?"flustered":"happy",l:"fight",t:rep}]}));
   if(reFoe(b))return [{n:me.id,f:"happy",l:"fight",t:own,choice:ram(false)},{...ask,choice:cheer}];
+  /* v1.91.561 (Man, 27 Dec: "shorten the wai khru before the first fight"): a new camp's very first bout keeps the ritual in three lines and one choice — what to say to her.
+     The dance is the first one she carries, with its usual effect; choosing dances comes with the next full wai khru */
+  if(b.first&&first&&!away){const k=(ramChoices(me)[0])||"";if(k)ram(false)[0].fx();
+    return [{n:"nar",t:`ปี่ชวาดังขึ้น ${me.name}สวมมงคล ก้มกราบสามครั้ง แล้วรำไหว้ครูกลางเวที`},
+      {n:"coach",t:"ไหว้ครู คือขอบคุณครูกับพ่อแม่ก่อนชก"},
+      {n:me.id,f:"happy",l:"fight",t:own,choice:cheer}];}
   return [{n:"nar",t:vary("wai1",WAI_W1)},
     ...(first&&!away?[{n:"coach",t:"拜师舞是追念师傅、父母和神圣之物的仪式。选手先绕台一圈“封台”，然后起舞"}]:[]),
     {n:"nar",t:vary("wai2_"+me.id,WAI_W2[me.id]||[`${me.name}头戴蒙空，上臂系好护臂带，在拳台中央叩拜三次`,...WAI_W2G])},

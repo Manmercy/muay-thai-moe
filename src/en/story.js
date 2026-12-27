@@ -203,7 +203,7 @@ const EVENTS=[
   {choice:[
    {t:"Then I'll buy another carton tomorrow",fx:G=>{add(G,"ploy","bond",2);},then:[{n:"ploy",f:"happy",l:"casual",bg:"train",t:"…Make it two. Another kid's been getting thin."}]},
    {t:"You really look out for everyone",fx:G=>{add(G,"ploy","trust",2);},then:[{n:"ploy",f:"flustered",l:"casual",bg:"train",t:"From a distance. Any closer, I'm not good at it."}]}]}]},
- {id:"rival_meet",look:"casual",pri:3,when:G=>G.week>=2,bg:"fair",steps:[ /* v1.91.322 (Man): new players met only Kati for four weeks — Ploy and Fah now show up right after week 1 (nobody joins earlier) */
+ {id:"rival_meet",look:"casual",pri:3,when:G=>G.week>=(typeof lean2==="function"&&lean2()&&(G.season||1)===1?3:2),bg:"fair",steps:[ /* v1.91.322 (Man): new players met only Kati for four weeks — Ploy and Fah now show up right after week 1 (nobody joins earlier) */
   {n:"nar",t:"Saturday night market. You and Kati came out to buy hand-wrap tape, but run into people you'd rather not see"},
   {n:"fah",f:"happy",t:"Oh, Kati, your camp's not closed yet? Heard you got a rookie manager"},
   {n:"fah",f:"happy",t:G=>`So this is Uncle Chai's grandkid… hope you know fights aren't fought in Excel sheets`},

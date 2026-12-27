@@ -1489,7 +1489,9 @@ function genOffers(G,opt){
     if(f.injury>0||(typeof isAway==="function"&&isAway(G,f.id)))continue;
     const ranked=(st==="local"||st==="district")&&eligible(G,f);
     const myB=G.bookings.filter(b=>b.a===f.id).map(b=>b.week);
-    const weeks=[];for(let wk=G.week+2;wk<=Math.min(48,G.week+5);wk++)if(!myB.some(x=>Math.abs(x-wk)<=1))weeks.push(wk);
+    /* v1.91.561 (Man, 27 Dec: "the second fight right the next week"): a new camp's second bout is one week away, not two; from then on as before */
+    const soon=!G.casual&&(G.season||1)===1&&(G.week===2||G.week===3)&&!myB.length&&(G.cal||[]).filter(x=>x.a===f.id).length<=1;
+    const weeks=[];for(let wk=G.week+(soon?1:2);wk<=Math.min(48,G.week+5);wk++)if(!myB.some(x=>Math.abs(x-wk)<=1))weeks.push(wk);
     if(!weeks.length)continue;
     const n=myB.length?1:nOff;const used=new Set(G.bookings.filter(b=>b.a===f.id).map(b=>b.b));
     for(let i=0;i<n;i++){
@@ -3311,7 +3313,7 @@ const EVENTS=[
   {choice:[
    {t:"Then I'll buy another carton tomorrow",fx:G=>{add(G,"ploy","bond",2);},then:[{n:"ploy",f:"happy",l:"casual",bg:"train",t:"…Make it two. Another kid's been getting thin."}]},
    {t:"You really look out for everyone",fx:G=>{add(G,"ploy","trust",2);},then:[{n:"ploy",f:"flustered",l:"casual",bg:"train",t:"From a distance. Any closer, I'm not good at it."}]}]}]},
- {id:"rival_meet",look:"casual",pri:3,when:G=>G.week>=2,bg:"fair",steps:[ /* v1.91.322 (Man): new players met only Kati for four weeks — Ploy and Fah now show up right after week 1 (nobody joins earlier) */
+ {id:"rival_meet",look:"casual",pri:3,when:G=>G.week>=(typeof lean2==="function"&&lean2()&&(G.season||1)===1?3:2),bg:"fair",steps:[ /* v1.91.322 (Man): new players met only Kati for four weeks — Ploy and Fah now show up right after week 1 (nobody joins earlier) */
   {n:"nar",t:"Saturday night market. You and Kati came out to buy hand-wrap tape, but run into people you'd rather not see"},
   {n:"fah",f:"happy",t:"Oh, Kati, your camp's not closed yet? Heard you got a rookie manager"},
   {n:"fah",f:"happy",t:G=>`So this is Uncle Chai's grandkid… hope you know fights aren't fought in Excel sheets`},
@@ -11976,11 +11978,15 @@ const evSeen=e=>e.id==="coach_talk"?G.coachTalkWk===gameWeek(G):e.rep?((G.seenAb
 function pendingEvents(){return EVENTS.filter(e=>{try{if(G&&G.casual&&!e.casual)return false; /* v1.91.361: Quick Mode plays only its own scenes (casual.js) */return e.when&&!evSeen(e)&&e.when(G);}catch(err){console.error("event when",e.id,err);return false;}});}
 // v1.41: at most two optional story scenes a week — the rest wait for next week (main story / finals always play)
 const EV_MUST=/^(champ_parade|lv_val|lv_harem|lv_back|prologue|daeng_leave|pre_qual|qual_result|final_result|semi_result|night_final|lover_final|ploy_prefinal|fah_prefinal|first_win|first_loss)/,EV_CAP=2;
-function runEvents(done){const list=pendingEvents().sort((a,b)=>(b.pri||0)-(a.pri||0));let played=0,opt=0;/* time-limited scenes go first */
+/* v1.91.561 (Man, 27 Dec: "split the long scenes after the first win"): in the first weeks of a new camp one story scene opens a week, so it is never minutes of reading before the next thing to do.
+   Win party → Ploy and Fah at the market → the cat → why Kati fights; whatever is left waits its turn from week 6, nothing is lost */
+const evEarly=G=>typeof lean2==="function"&&lean2()&&(G.season||1)===1&&G.week<=5,EV_FIRST=["rival_meet","pet_cat","kati_why"];
+const evPri=e=>{const i=evEarly(G)?EV_FIRST.indexOf(e.id):-1;return i<0?e.pri||0:60-i;};
+function runEvents(done){const list=pendingEvents().sort((a,b)=>evPri(b)-evPri(a));let played=0,opt=0;/* time-limited scenes go first */
   const step=()=>{const e=list.shift();if(!e||G.ended){done&&done(played);return;}if(evSeen(e)||!(()=>{try{return e.when(G);}catch(x){return false;}})()){step();return;}
     if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&!EV_MUST.test(e.id)&&!/daeng|coach/.test(e.id)&&e.steps.some(x=>x.n==="coach")){step();return;}/* v1.60: scenes where Kru Daeng talks wait until he is back */
     if(!EV_MUST.test(e.id)&&!/^lv_/.test(e.id)&&awaySpeaks(G,e.steps)){step();return;}/* v1.89.11: scenes with a girl who left camp wait until she is back */
-    if(!EV_MUST.test(e.id)){if(opt>=((G.season||1)>=2&&(G.week===44||G.week===49)?0:EV_CAP)){step();return;}opt++;}
+    if(!EV_MUST.test(e.id)&&!(evEarly(G)&&/^feat_/.test(e.id))){if(opt>=((G.season||1)>=2&&(G.week===44||G.week===49)?0:evEarly(G)?1:EV_CAP)){step();return;}opt++;}
     if(e.id==="coach_talk")G.coachTalkWk=gameWeek(G);else if(e.rep){}else if(e.annual){G.seenY=G.seenY||{};G.seenY[e.id]=G.season||1;}else G.seen[e.id]=true;G.seenWk=G.seenWk||{};G.seenWk[e.id]=G.week;G.seenAbs=G.seenAbs||{};G.seenAbs[e.id]=gameWeek(G);played++;UI.evThen=null;playScene(e.steps,()=>{const t=UI.evThen;UI.evThen=null;if(t)t(step);else step();},{evId:e.id,bg:EV_BG[e.id]||e.bg,look:e.look,parade:!!e.parade,coachOK:/daeng|coach/.test(e.id)});};step();}
 function weeklyExtra(done){if(G&&G.casual){done();return;} /* v1.91.375 Quick Mode: Sirichai camp chatter, happenings and dilemmas stay in Story Mode */const rng=mulberry32(G.seed+G.week*313);if(typeof questExtra==="function"&&questExtra(done,mulberry32(G.seed+G.week*59)))return;
   const dil=(typeof DILEMMAS!=="undefined"?DILEMMAS:[]).filter(d=>!G.seen[d.id]&&G.week>=d.from&&G.week<=d.to&&d.need(G)&&!awaySpeaks(G,d.steps));
@@ -12362,6 +12368,12 @@ function waiKhruScene(b){const me=G.F[b.a],first=!(G.flags&&G.flags.waiSeen);con
   const ask={n:me.id,f:"happy",l:"fight",t:WAI_ASK[me.id]?vary("ask_"+me.id,WAI_ASK[me.id]):"Say something, please"};
   const cheer=cheerFor(me,b).map(([t,rep,best])=>({t,fx:()=>{me.morale=Math.min(100,me.morale+(best?8:3));b.cheer=best?2:1;},then:[{n:me.id,f:best?"flustered":"happy",l:"fight",t:rep}]}));
   if(reFoe(b))return [{n:me.id,f:"happy",l:"fight",t:own,choice:ram(false)},{...ask,choice:cheer}];
+  /* v1.91.561 (Man, 27 Dec: "shorten the wai khru before the first fight"): a new camp's very first bout keeps the ritual in three lines and one choice — what to say to her.
+     The dance is the first one she carries, with its usual effect; choosing dances comes with the next full wai khru */
+  if(b.first&&first&&!away){const k=(ramChoices(me)[0])||"";if(k)ram(false)[0].fx();
+    return [{n:"nar",t:`ปี่ชวาดังขึ้น ${me.name}สวมมงคล ก้มกราบสามครั้ง แล้วรำไหว้ครูกลางเวที`},
+      {n:"coach",t:"ไหว้ครู คือขอบคุณครูกับพ่อแม่ก่อนชก"},
+      {n:me.id,f:"happy",l:"fight",t:own,choice:cheer}];}
   return [{n:"nar",t:vary("wai1",WAI_W1)},
     ...(first&&!away?[{n:"coach",t:"Wai khru honors one's teachers, parents and the sacred. The fighter first walks around the ring to \"seal the ring\", then dances"}]:[]),
     {n:"nar",t:vary("wai2_"+me.id,WAI_W2[me.id]||[`${me.name} The mongkhon on her head, the prajiad on her arm, she bows three times at center ring`,...WAI_W2G])},
@@ -24338,11 +24350,12 @@ function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week!==2|
     return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"Tap the <b>training plan</b>"};}
   const o=loopOffer();
   if(o){if(UI.tab!=="fights")return {k:"l_fights",mode:"tap",sel:[tab("fights")],t:"Someone wants to <b>fight</b> us"};
-    return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"You can beat her. A win pays. Tap <b>Accept</b>"};}
+    return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:o.hard?"คู่นี้แกร่งกว่านิด ซ้อมก่อนชกก็สู้ได้ กด<b>รับไฟต์</b>":"You can beat her. A win pays. Tap <b>Accept</b>"};}
   return {k:"l_end",mode:"tap",sel:[".endweek"],t:"All done. Do the same every week"};}
-/* the easiest offer on the table; none is ringed when a fight is booked or every opponent is clearly stronger */
-function loopOffer(){if(G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))return null;let best=null,r=.4;
-  for(const o of G.offers||[]){if(o.status==="conflict"||!G.F[o.a]||!G.F[o.b]||G.F[o.a].injury)continue;let x=0;try{x=adviseCached(o.a,o.b,o.rounds||3).bestRate;}catch(e){}if(x>=r){r=x;best=o;}}return best;}
+/* the easiest offer on the table; none is ringed when a fight is booked. v1.91.561: she is tired from her first bout in week 2, so today's odds could fall under 40% and the lesson
+   skipped the fight altogether (about one new camp in five) — it is still ringed, with an honest line; a week of training brings her odds up */
+function loopOffer(){if(G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))return null;let best=null,r=-1;
+  for(const o of G.offers||[]){if(o.status==="conflict"||!G.F[o.a]||!G.F[o.b]||G.F[o.a].injury)continue;let x=0;try{x=adviseCached(o.a,o.b,o.rounds||3).bestRate;}catch(e){}if(x>r){r=x;best=o;}}return best&&r>=.15?{id:best.id,hard:r<.4}:null;}
 {const _s=gtStep;gtStep=function(){return _s()||loopStep();};}
 {const _p=ACT.preset;if(_p)ACT.preset=function(d){if(gtOn()&&d&&d.v==="kick")gtMark("l_kick");return _p.apply(this,arguments);};}
 
@@ -26154,7 +26167,7 @@ const FEAT_NAME={gift:"Gift",staff:"Team",fac:"Upgraded ",dgift:"Daily gift box"
 function featOn(k){if(typeof G==="undefined"||!G||G.casual||!G.lean)return true;const w=(lean2()?FEAT_WK2:FEAT_WK)[k];if(w==null)return true;
   if((k==="staff"||k==="fac")&&G.lean.op&&G.lean.op.camp)return true;
   if(k==="hall"&&Object.values(G.champ||{}).length)return true; /* the trophy room opens early with the first belt */
-  if(k==="hall"&&G.ms&&G.ms.ach&&Object.values(G.ms.ach).some(Boolean))return true; /* v1.91.488: …or with the first achievement badge */
+  if(k==="hall"&&G.ms&&G.ms.ach&&Object.values(G.ms.ach).some(Boolean)&&(!lean2()||gameWeek(G)>=4))return true; /* v1.91.488: …or with the first achievement badge · v1.91.561: not before week 4 of a new camp */
   return gameWeek(G)>=w;}
 /* "ใหม่" tag on a freshly opened button, cleared the first time it is used */
 function featNew(k){return !!(G&&G.lean&&G.lean.nb&&G.lean.nb[k]);}

@@ -17,7 +17,7 @@ const FEAT_NAME={gift:"プレゼント",staff:"チーム",fac:"強化：",dgift:
 function featOn(k){if(typeof G==="undefined"||!G||G.casual||!G.lean)return true;const w=(lean2()?FEAT_WK2:FEAT_WK)[k];if(w==null)return true;
   if((k==="staff"||k==="fac")&&G.lean.op&&G.lean.op.camp)return true;
   if(k==="hall"&&Object.values(G.champ||{}).length)return true; /* the trophy room opens early with the first belt */
-  if(k==="hall"&&G.ms&&G.ms.ach&&Object.values(G.ms.ach).some(Boolean))return true; /* v1.91.488: …or with the first achievement badge */
+  if(k==="hall"&&G.ms&&G.ms.ach&&Object.values(G.ms.ach).some(Boolean)&&(!lean2()||gameWeek(G)>=4))return true; /* v1.91.488: …or with the first achievement badge · v1.91.561: not before week 4 of a new camp */
   return gameWeek(G)>=w;}
 /* "ใหม่" tag on a freshly opened button, cleared the first time it is used */
 function featNew(k){return !!(G&&G.lean&&G.lean.nb&&G.lean.nb[k]);}

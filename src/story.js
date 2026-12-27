@@ -203,7 +203,7 @@ const EVENTS=[
   {choice:[
    {t:"งั้นพรุ่งนี้ฉันซื้อเพิ่มอีกกล่อง",fx:G=>{add(G,"ploy","bond",2);},then:[{n:"ploy",f:"happy",l:"casual",bg:"train",t:"…สองกล่องเลย เด็กอีกคนก็ผอมลง"}]},
    {t:"เธอใส่ใจทุกคนจริง ๆ",fx:G=>{add(G,"ploy","trust",2);},then:[{n:"ploy",f:"flustered",l:"casual",bg:"train",t:"ใส่ใจห่าง ๆ น่ะ ใกล้กว่านี้ฉันไม่ถนัด"}]}]}]},
- {id:"rival_meet",look:"casual",pri:3,when:G=>G.week>=2,bg:"fair",steps:[ /* v1.91.322 (Man): new players met only Kati for four weeks — Ploy and Fah now show up right after week 1 (nobody joins earlier) */
+ {id:"rival_meet",look:"casual",pri:3,when:G=>G.week>=(typeof lean2==="function"&&lean2()&&(G.season||1)===1?3:2),bg:"fair",steps:[ /* v1.91.322 (Man): new players met only Kati for four weeks — Ploy and Fah now show up right after week 1 (nobody joins earlier) */
   {n:"nar",t:"ตลาดนัดคืนวันเสาร์ คุณกับกะทิออกมาซื้อเทปพันมือ แต่กลับเจอคนที่ไม่อยากเจอ"},
   {n:"fah",f:"happy",t:"อ้าว กะทิ ยังไม่ปิดค่ายอีกเหรอ ได้ยินว่าได้ผู้จัดการมือใหม่มาแล้วนี่"},
   {n:"fah",f:"happy",t:G=>`นี่เหรอ หลานลุงชัย… หวังว่าจะรู้นะว่ามวยเขาไม่ได้ชกกันในตารางเอ็กเซล`},

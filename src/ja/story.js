@@ -203,7 +203,7 @@ const EVENTS=[
   {choice:[
    {t:"じゃあ明日はもう一パック買っておくよ",fx:G=>{add(G,"ploy","bond",2);},then:[{n:"ploy",f:"happy",l:"casual",bg:"train",t:"…二パックにして。もうひとりの子も痩せてきてる"}]},
    {t:"本当にみんなのことを気にかけてるんだね",fx:G=>{add(G,"ploy","trust",2);},then:[{n:"ploy",f:"flustered",l:"casual",bg:"train",t:"遠くから気にかけてるだけ。それ以上近いのは苦手なんだ"}]}]}]},
- {id:"rival_meet",look:"casual",pri:3,when:G=>G.week>=2,bg:"fair",steps:[ /* v1.91.322 (Man): new players met only Kati for four weeks — Ploy and Fah now show up right after week 1 (nobody joins earlier) */
+ {id:"rival_meet",look:"casual",pri:3,when:G=>G.week>=(typeof lean2==="function"&&lean2()&&(G.season||1)===1?3:2),bg:"fair",steps:[ /* v1.91.322 (Man): new players met only Kati for four weeks — Ploy and Fah now show up right after week 1 (nobody joins earlier) */
   {n:"nar",t:"土曜の夜のナイトマーケット。カティとバンテージを買いに来たのに、会いたくない相手に出くわした"},
   {n:"fah",f:"happy",t:"あれ、カティ。まだジム畳んでないんだ？新人マネージャーが来たって聞いたけど"},
   {n:"fah",f:"happy",t:G=>`これがチャイおじさんの孫？…ムエタイはエクセルの表の中でやるもんじゃないって、わかってるといいけど`},

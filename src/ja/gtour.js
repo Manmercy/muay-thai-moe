@@ -184,10 +184,11 @@ function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week!==2|
     return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"<b>練習メニュー</b>をタップ"};}
   const o=loopOffer();
   if(o){if(UI.tab!=="fights")return {k:"l_fights",mode:"tap",sel:[tab("fights")],t:"<b>試合</b>の申し込みだ"};
-    return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"勝てる相手だ。勝てばお金が入る。<b>試合を受ける</b>をタップ"};}
+    return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:o.hard?"คู่นี้แกร่งกว่านิด ซ้อมก่อนชกก็สู้ได้ กด<b>รับไฟต์</b>":"勝てる相手だ。勝てばお金が入る。<b>試合を受ける</b>をタップ"};}
   return {k:"l_end",mode:"tap",sel:[".endweek"],t:"全部OK。毎週この繰り返しだ"};}
-/* the easiest offer on the table; none is ringed when a fight is booked or every opponent is clearly stronger */
-function loopOffer(){if(G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))return null;let best=null,r=.4;
-  for(const o of G.offers||[]){if(o.status==="conflict"||!G.F[o.a]||!G.F[o.b]||G.F[o.a].injury)continue;let x=0;try{x=adviseCached(o.a,o.b,o.rounds||3).bestRate;}catch(e){}if(x>=r){r=x;best=o;}}return best;}
+/* the easiest offer on the table; none is ringed when a fight is booked. v1.91.561: she is tired from her first bout in week 2, so today's odds could fall under 40% and the lesson
+   skipped the fight altogether (about one new camp in five) — it is still ringed, with an honest line; a week of training brings her odds up */
+function loopOffer(){if(G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))return null;let best=null,r=-1;
+  for(const o of G.offers||[]){if(o.status==="conflict"||!G.F[o.a]||!G.F[o.b]||G.F[o.a].injury)continue;let x=0;try{x=adviseCached(o.a,o.b,o.rounds||3).bestRate;}catch(e){}if(x>r){r=x;best=o;}}return best&&r>=.15?{id:best.id,hard:r<.4}:null;}
 {const _s=gtStep;gtStep=function(){return _s()||loopStep();};}
 {const _p=ACT.preset;if(_p)ACT.preset=function(d){if(gtOn()&&d&&d.v==="kick")gtMark("l_kick");return _p.apply(this,arguments);};}

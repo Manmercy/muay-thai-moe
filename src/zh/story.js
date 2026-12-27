@@ -203,7 +203,7 @@ const EVENTS=[
   {choice:[
    {t:"那我明天多买一盒",fx:G=>{add(G,"ploy","bond",2);},then:[{n:"ploy",f:"happy",l:"casual",bg:"train",t:"……买两盒吧。另一个孩子也瘦了"}]},
    {t:"你真的很关心大家呢",fx:G=>{add(G,"ploy","trust",2);},then:[{n:"ploy",f:"flustered",l:"casual",bg:"train",t:"只是远远地关心。再近一点，我不擅长"}]}]}]},
- {id:"rival_meet",look:"casual",pri:3,when:G=>G.week>=2,bg:"fair",steps:[ /* v1.91.322 (Man): new players met only Kati for four weeks — Ploy and Fah now show up right after week 1 (nobody joins earlier) */
+ {id:"rival_meet",look:"casual",pri:3,when:G=>G.week>=(typeof lean2==="function"&&lean2()&&(G.season||1)===1?3:2),bg:"fair",steps:[ /* v1.91.322 (Man): new players met only Kati for four weeks — Ploy and Fah now show up right after week 1 (nobody joins earlier) */
   {n:"nar",t:"星期六的夜市，跟卡蒂一起来买缠手带，却碰上了不想碰到的人"},
   {n:"fah",f:"happy",t:"哎呀，卡蒂。拳馆还没倒吗？听说来了个新经理"},
   {n:"fah",f:"happy",t:G=>`这就是猜叔的孙辈？……希望你知道，泰拳可不是在Excel表格里打的`},

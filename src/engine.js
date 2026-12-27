@@ -1479,7 +1479,9 @@ function genOffers(G,opt){
     if(f.injury>0||(typeof isAway==="function"&&isAway(G,f.id)))continue;
     const ranked=(st==="local"||st==="district")&&eligible(G,f);
     const myB=G.bookings.filter(b=>b.a===f.id).map(b=>b.week);
-    const weeks=[];for(let wk=G.week+2;wk<=Math.min(48,G.week+5);wk++)if(!myB.some(x=>Math.abs(x-wk)<=1))weeks.push(wk);
+    /* v1.91.561 (Man, 27 Dec: "the second fight right the next week"): a new camp's second bout is one week away, not two; from then on as before */
+    const soon=!G.casual&&(G.season||1)===1&&(G.week===2||G.week===3)&&!myB.length&&(G.cal||[]).filter(x=>x.a===f.id).length<=1;
+    const weeks=[];for(let wk=G.week+(soon?1:2);wk<=Math.min(48,G.week+5);wk++)if(!myB.some(x=>Math.abs(x-wk)<=1))weeks.push(wk);
     if(!weeks.length)continue;
     const n=myB.length?1:nOff;const used=new Set(G.bookings.filter(b=>b.a===f.id).map(b=>b.b));
     for(let i=0;i<n;i++){
