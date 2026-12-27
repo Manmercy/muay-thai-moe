@@ -52,7 +52,7 @@ if(typeof ACT!=="undefined"){Object.assign(ACT,{
   pdsel:d=>{UI.pdSel=d.v;render();},
   pdno:()=>{const m=pdMail(G);if(m){m.done=true;m.declined=true;}UI.modal=null;save();render();},
   pdgo:()=>{const id=pdSel(G),wk=id&&pdBook(G,id);UI.modal=null;save();if(wk){AU.sfx("sign");toast(`${G.F[id].name} 与珀洛伊决斗 · 周 ${wk}`);}render();}});
-  const go=ACT.arcgo;ACT.arcgo=d=>{if(d&&d.v==="pduel"){const m=pdMail(G);if(m&&pdReady(G)){ACT.mopen({v:m.id});return;}return go.call(ACT,{v:pdBk(G)?"fights":"home"});}return go.apply(ACT,arguments);};}
+  /* a plain function, not an arrow: "arguments" does not exist in an arrow, and the button did nothing since v1.91.556 */const go=ACT.arcgo;ACT.arcgo=function(d){if(d&&d.v==="pduel"){const m=pdMail(G);if(m&&pdReady(G)){ACT.mopen({v:m.id});return;}return go.call(ACT,{v:pdBk(G)?"fights":"home"});}return go.apply(ACT,arguments);};}
 /* the first letter gets a short scene; the later ones just arrive */
 if(typeof EVENTS!=="undefined")EVENTS.push({id:"pd_first",pri:3,look:"casual",bg:"camp",when:G=>pdOn(G)&&!!pdMail(G)&&pdReady(G),steps:[
   {n:"nar",t:"拳馆的栅栏上插着一封信，字迹工整得不像附近的人写的"},

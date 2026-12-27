@@ -9587,7 +9587,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.560";
+const VERSION="1.91.562";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -14264,7 +14264,7 @@ function mountQSprites(){document.querySelectorAll("canvas[data-qsprite]").forEa
 const NEWS_REAL=["2月6日は「ムエタイの日」。スア王（プラチャオ・スア）が即位した日です",
  "ラジャダムナン・スタジアムの初興行は1945年12月23日",
  "ルンピニー・スタジアムの正式オープンは1956年12月8日",
- "ラジャダムナンで女子の試合が初めて行われたのは2022年7月22日",
+ "ラジャダムナンで女子の試合が初めて行われたのは2022年8月5日",
  "国際オリンピック委員会は2021年にムエタイを正式承認しました",
  "ムエタイは2017年、ポーランド大会でワールドゲームズに初登場",
  "ユネスコ無形文化遺産に、仮面舞踊コーンは2018年、タイ古式マッサージは2019年に登録",
@@ -17922,7 +17922,7 @@ const QS_Q=[
 ["国際ムエタイ協会連盟（IFMA）が、国際オリンピック委員会から正式に承認されたのは何年？",["2021年","1950年","1988年","まだ承認されていない"],0,"オリンピックへの道の大きな一歩"],
 ["タイで最初に、国際式のロープを張ったリングが作られたのはどこ？",["スアンクラープ学校のグラウンド","チェンマイのターペー","サナームルアン（王宮前広場）","暁の寺の前"],0,"1921年のこと"],
 ["ワイクルーの舞で、選手が四つの方角すべてに拝む動きを何という？",["四面梵天","四方の石臼征服","交差点回り","ぐるりと挨拶"],0,""],
-["虎王のタラート・クルアットの伝説で、「ナーイ・レック」という選手のあだ名は？",["テッケン","黄金の拳","カーワイ（速い足）","ダイヤモンドのヒジ"],0,"あとの二人は、重い拳のナーイ・グラーンと、確かな拳のナーイ・ヤイ"],
+["虎王のタラート・クルアットの伝説で、「ナーイ・レック」という選手のあだ名は？",["「重い拳」","「黄金の拳」","「速い足」","「ダイヤモンドのヒジ」"],0,"あとの二人は、死の拳のナーイ・グラーンと、鉄の拳のナーイ・ヤイ"],
 ["十人に勝ったあと、ナーイ・カノムトムがマンラ王に願ったものは？",["シャムの捕虜を故郷に帰すこと","ビルマ人の妻","天秤一杯の金","将軍の位"],0,"捕虜たちは生まれた国に帰ることができた"],
 ["ムエタイで麻ひもの代わりにグローブが使われるようになった、主な理由は？",["選手の安全のため","グローブのほうがひもより安いから","ひもが品切れになったから","写真映えするから"],0,""],
 ["メーマイの「ハック・グアン・アイヤラー（象の鼻折り）」は、何に対する技？",["相手のキックを受けて脚に反撃する","肩を組んで歌う","鼻にストレートを打つ","ロープをくぐって逃げる"],0,""],
@@ -25297,7 +25297,7 @@ if(typeof ACT!=="undefined"){Object.assign(ACT,{
   pdsel:d=>{UI.pdSel=d.v;render();},
   pdno:()=>{const m=pdMail(G);if(m){m.done=true;m.declined=true;}UI.modal=null;save();render();},
   pdgo:()=>{const id=pdSel(G),wk=id&&pdBook(G,id);UI.modal=null;save();if(wk){AU.sfx("sign");toast(`${G.F[id].name}がプロイと決闘 · 第${wk}週`);}render();}});
-  const go=ACT.arcgo;ACT.arcgo=d=>{if(d&&d.v==="pduel"){const m=pdMail(G);if(m&&pdReady(G)){ACT.mopen({v:m.id});return;}return go.call(ACT,{v:pdBk(G)?"fights":"home"});}return go.apply(ACT,arguments);};}
+  /* a plain function, not an arrow: "arguments" does not exist in an arrow, and the button did nothing since v1.91.556 */const go=ACT.arcgo;ACT.arcgo=function(d){if(d&&d.v==="pduel"){const m=pdMail(G);if(m&&pdReady(G)){ACT.mopen({v:m.id});return;}return go.call(ACT,{v:pdBk(G)?"fights":"home"});}return go.apply(ACT,arguments);};}
 /* the first letter gets a short scene; the later ones just arrive */
 if(typeof EVENTS!=="undefined")EVENTS.push({id:"pd_first",pri:3,look:"casual",bg:"camp",when:G=>pdOn(G)&&!!pdMail(G)&&pdReady(G),steps:[
   {n:"nar",t:"ジムの柵に手紙が挟まっている。この辺りの人にしては字がきれいすぎる"},

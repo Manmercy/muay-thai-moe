@@ -9587,7 +9587,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.560";
+const VERSION="1.91.562";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -14264,7 +14264,7 @@ function mountQSprites(){document.querySelectorAll("canvas[data-qsprite]").forEa
 const NEWS_REAL=["2月6日是“泰拳日”，是虎王（帕昭素）登基的日子",
  "拉差达慕恩体育馆首场赛事于1945年12月23日举行",
  "伦披尼体育馆于1956年12月8日正式启用",
- "拉差达慕恩首次举办女子比赛，是在2022年7月22日",
+ "拉差达慕恩首次举办女子比赛，是在2022年8月5日",
  "国际奥委会于2021年正式承认泰拳",
  "泰拳于2017年波兰世界运动会首次登场",
  "孔剧面具舞于2018年、泰式古法按摩于2019年列入联合国教科文组织非物质文化遗产",
@@ -17922,7 +17922,7 @@ const QS_Q=[
 ["国际泰拳协会联盟（IFMA）是在哪一年获得国际奥委会正式承认？",["2021年","1950年","1988年","还没有被承认"],0,"是迈向奥运的一大步"],
 ["泰国最早架设国际式围绳拳台的地方是？",["玫瑰园学校的操场","清迈的塔佩","皇家田广场","黎明寺前面"],0,"是1921年的事"],
 ["拜师舞中，选手向四个方向都跪拜的动作叫什么？",["四面梵天","征服四方石臼","绕十字路口","转一圈打招呼"],0,""],
-["在虎王与达拉固村的传说中，名叫“乃列”的拳手，外号是什么？",["铁拳","黄金拳","Kha wai（快腿）","钻石肘"],0,"另外两位，是重拳乃格朗，和铁拳乃亚"],
+["在虎王与达拉固村的传说中，名叫“乃列”的拳手，外号是什么？",["“重拳”","“黄金拳”","“快腿”","“钻石肘”"],0,"另外两位，是死拳乃格朗，和铁拳乃亚"],
 ["打败十个人之后，乃克侬东向孟驳王请求的是什么？",["让暹罗的俘虏回到故乡","缅甸的妻子","满满一秤的黄金","将军的地位"],0,"俘虏们得以回到出生的国家"],
 ["泰拳改用拳套代替麻绳，主要的理由是什么？",["为了选手的安全","因为拳套比麻绳便宜","因为麻绳卖完了","因为拍照好看"],0,""],
 ["母招中的“断象鼻”，是用来对付什么的招式？",["接住对手的踢腿，反击他的腿","勾肩搭背一起唱歌","用直拳打鼻子","钻过围绳逃走"],0,""],
@@ -25297,7 +25297,7 @@ if(typeof ACT!=="undefined"){Object.assign(ACT,{
   pdsel:d=>{UI.pdSel=d.v;render();},
   pdno:()=>{const m=pdMail(G);if(m){m.done=true;m.declined=true;}UI.modal=null;save();render();},
   pdgo:()=>{const id=pdSel(G),wk=id&&pdBook(G,id);UI.modal=null;save();if(wk){AU.sfx("sign");toast(`${G.F[id].name} 与珀洛伊决斗 · 周 ${wk}`);}render();}});
-  const go=ACT.arcgo;ACT.arcgo=d=>{if(d&&d.v==="pduel"){const m=pdMail(G);if(m&&pdReady(G)){ACT.mopen({v:m.id});return;}return go.call(ACT,{v:pdBk(G)?"fights":"home"});}return go.apply(ACT,arguments);};}
+  /* a plain function, not an arrow: "arguments" does not exist in an arrow, and the button did nothing since v1.91.556 */const go=ACT.arcgo;ACT.arcgo=function(d){if(d&&d.v==="pduel"){const m=pdMail(G);if(m&&pdReady(G)){ACT.mopen({v:m.id});return;}return go.call(ACT,{v:pdBk(G)?"fights":"home"});}return go.apply(ACT,arguments);};}
 /* the first letter gets a short scene; the later ones just arrive */
 if(typeof EVENTS!=="undefined")EVENTS.push({id:"pd_first",pri:3,look:"casual",bg:"camp",when:G=>pdOn(G)&&!!pdMail(G)&&pdReady(G),steps:[
   {n:"nar",t:"拳馆的栅栏上插着一封信，字迹工整得不像附近的人写的"},
