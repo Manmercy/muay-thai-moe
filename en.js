@@ -28431,7 +28431,7 @@ function grWheel(f,W,ang){return `<div class="grwh"><svg class="grrim" viewBox="
    <span class="grbs" aria-hidden="true">${Array.from({length:24},(_,i)=>`<i style="transform:rotate(${i*15+7.5}deg)"></i>`).join("")}</span>
    ${[240,0,120].map((a,i)=>`<span class="grpt" style="transform:rotate(${a}deg);--pc:${GR_P[i]}" aria-hidden="true"><b></b></span>`).join("")}
    <span class="grhub" style="--fc:${f.color||"#f283ae"}"><img src="${faceSrc(f.id,"happy","casual")}" alt=""></span></div>`;}
-{const _g=giftHTML;giftHTML=function(id){const f=G.F[id],M=UI.modal||{};if(!f||!GIFT_PREF[id]||M.all)return _g(id).replace(/<p class="meta glegend">/,`<p class="grback"><button class="btn sm" data-act="grback">◂ Back to the reels</button></p><p class="meta glegend">`);
+{const _g=giftHTML;giftHTML=function(id){const f=G.F[id],M=UI.modal||{};if(!UI.modal)return _g(id); /* asked for outside its window: the plain list */if(!f||!GIFT_PREF[id]||M.all)return _g(id).replace(/<p class="meta glegend">/,`<p class="grback"><button class="btn sm" data-act="grback">◂ Back to the reels</button></p><p class="meta glegend">`);
   const had=f.giftRoll&&f.giftRoll.w===gameWeek(G),g=grRoll(G,id);if(!g.length)return _g(id);if(!had)save();
   if(!M.W){M.W=grSlots(G,id,g);M.from=Math.round(grSeed(G,id,5)()*300)+30;M.ang=0;M.st="still";if(!had&&!JUICE_RM()){M.st="spin";M.ang=M.from;setTimeout(()=>grSpin(M),260);}}
   const lv=heartLv(f).lv,sv=typeof souvCount==="function"?souvCount():0,wait=M.st==="spin"||M.st==="fly";
