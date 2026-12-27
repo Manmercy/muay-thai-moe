@@ -181,7 +181,7 @@ if(typeof fightEx==="function"){const o=fightEx;window.fightEx=fightEx=function(
 /* ---------- the button and the cut-in ---------- */
 const FIN_PX=typeof pxIcon==="function"?pxIcon(["....kk....","...kyyk...","...kyyk...","kkkkyykkkk","kyyyywyyyk",".kyywwyyk.","..kyyyyk..",".kyykkyyk.","kyyk..kyyk","kkk....kkk"],{k:"#5a2306",y:"#ffc93a",w:"#fff6c8"}):"";
 function finBtn(){const U=UI.fight,F=U&&U.F;if(!F||!F.A.fin||U.tape||U.brawl||(U.b&&U.b.watch))return "";const X=F.A.fin,used=F.A.finUsed,lock=!used&&F.round<Math.min(FIN_RD,F.rounds);
-  return `<button class="finbtn${used?" used":lock?" wait":" rdy"}" data-act="ffin" ${used||lock||F.over?"disabled":""}>${FIN_PX}<b>${esc(X.n)}</b><small>${used?"Used":lock?"From round 2":"Finisher"}</small></button>`;}
+  return `<button class="finbtn${used?" used":lock?" wait":" rdy"}" data-act="ffin" ${used||lock||F.over?"disabled":""}>${finArt(F.A.f.id,+String(X.id).slice(-1)-1)}<b>${esc(X.n)}</b><small>${used?"Used":lock?"From round 2":"Finisher"}</small></button>`;}
 if(typeof skillBarHTML==="function"){const o=skillBarHTML;window.skillBarHTML=skillBarHTML=function(){return o.apply(this,arguments)+finBtn();};}
 if(typeof ACT!=="undefined"){
   ACT.ffin=()=>{const U=UI.fight;if(!U||U.stage!=="playing"||U.tape||U.brawl)return;const F=U.F,p0=ptNow(F),L=useFin(F,F.A);if(!L)return;ptMark(F,L,p0);F.rlog&&F.rlog.push(...L);U.pending.unshift(...L);clearTimeout(U.timer);tick();};
@@ -214,14 +214,16 @@ if(typeof lossWhy==="function"){const o=lossWhy;window.lossWhy=lossWhy=function(
 const finWord=()=>{const F=typeof UI!=="undefined"&&UI.fight&&UI.fight.F;return F&&(F.A.fin||F.B.fin)?1:0;};
 
 /* ---------- the skill tab ---------- */
-function finCard(f,mine){if(!sk4Run(G)||!FINM[f.id]||f.camp!=="player")return "";finTrial(G);const cur=finCarried(G,f),got=finList(G,f.id).length;
-  const row=X=>{const on=(G.fins||{})[X.id],c=cur&&cur.id===X.id;
+/* v1.91.566: in the new skill page (sktree.js) — each finisher has its own picture like every other move, a raised key carries it, the first one also shows what it gives in every bout */
+const FIN_ART={kati:["eback.star","mid.echo","heart.fire"],mali:["high.petal","edown.wind","lungs.wind"],rin:["eye.target","hook.ring","over.spark"],ploy:["body.shield","upper.crack","two.sun"],fah:["two.bolt","lowk.dust","eye.fire"],prod_B:["high.moon","cross.echo","elbow.star"],pailin:["lean.lines","jab.lines","two.star"],baibua:["eback.petal","stance.wind","etwo.beat"],tabtim:["jump.fire","knee.fire","heart.sun"],alicia:["upper.star","stance.sun","two.petal"],chaba:["hook.wave","elbow.wave","clinch.mood"]};
+const finArt=(id,i)=>{const f=G.F[id]||{},a=(FIN_ART[id]||[])[i];return a&&typeof skaSVG==="function"?skaSVG(...a.split("."),f.color||"#e23b4e",{hair:SKA_HAIR[id]}):FIN_PX;};
+function finCard(f,mine){if(!sk4Run(G)||!FINM[f.id]||f.camp!=="player")return "";finTrial(G);const cur=finCarried(G,f),sg=SIGNATURE[f.id],own=sg&&hasSignature(f),same=sg&&sg.name===FINM[f.id][0].n;
+  const row=X=>{const on=(G.fins||{})[X.id],c=cur&&cur.id===X.id,ps=X.i===0&&same?`<small class="${own?"ev":"ev no"}">${esc(sg.desc)}</small>`:"";
     if(!on){const how=X.i===0?`Closeness ♥ Lv.7 · now Lv.${heartLv(f).lv}`:X.i===1?(X.ok===finOurs?X.how:`${X.how} · ${FIN_HOW10}`):X.hint;
-      return `<div class="finr lock"><span class="fi">${TLOCK_PX}</span><div><b>${X.i===2?"???":esc(X.n)}</b><small>${esc(how)}</small></div></div>`;}
-    return `<div class="finr${c?" on":""}"><span class="fi">${FIN_PX}</span><div><b>${esc(X.n)}</b><small>${esc(finText(X))}</small></div>${mine?`<button class="btn sm${c?" gold":""}" data-act="finput" data-id="${f.id}" data-v="${X.id}" aria-pressed="${c}">${c?"Carried":"Carry"}</button>`:""}</div>`;};
-  /* one line until she is asked about it: the skill tree below keeps its place on a phone */
-  const op=UI.finOp===f.id,lb="Finisher",no="none yet",use="For the Four Regions bouts · carry 1 · one press a fight";
-  return `<div class="finbox${op?" op":""}"><button class="finh" data-act="fintog" data-id="${f.id}" aria-expanded="${op}"><span class="fi">${FIN_PX}</span><b>${lb}</b><span class="fcn">${cur?esc(cur.n):no}</span><span class="num">${got}/3</span><i aria-hidden="true">${op?"▴":"▾"}</i></button>${op?`${FINM[f.id].map(row).join("")}<p class="meta">${use}</p>`:""}</div>`;}
+      return `<div class="q-fn lock"><i class="q-ic">${finArt(f.id,X.i)}</i><div><b>${X.i===2?"???":esc(X.n)}</b><small>${esc(how)}</small></div></div>`;}
+    return `<div class="q-fn${c?" on":""}"><i class="q-ic">${finArt(f.id,X.i)}</i><div><b>${esc(X.n)}${mine&&c?" <em>Carried</em>":""}</b><small>${esc(finText(X))}</small>${ps}</div>${mine&&!c?`<button class="q-eqb" data-act="finput" data-id="${f.id}" data-v="${X.id}">Carry</button>`:""}</div>`;};
+  const use="For the Four Regions bouts · carry 1 · one press a fight";
+  return `<div class="q-fns"><p class="meta">${use}</p>${FINM[f.id].map(row).join("")}</div>`;}
 
 /* ---------- how they arrive: short scenes in the weekly queue ---------- */
 const finName=(G,id)=>(G.F[id]||{}).name||"";

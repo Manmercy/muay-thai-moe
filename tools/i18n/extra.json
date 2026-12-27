@@ -51241,5 +51241,7 @@
  "ท่าจากสี่ภาค": "From four regions",
  "\" role=\"group\" aria-label=\"เลือกสาย\">": "\" role=\"group\" aria-label=\"Choose a path\">",
  "อัปสกิลอัตโนมัติ": "Auto learn skills",
- "</i></div>\n   <p class=\"meta\">\"อัปอัตโนมัติ\" จะลงแต้มตามแนวนี้ทุกครั้ง</p>\n   ": "</i></div>\n   <p class=\"meta\">\"Auto learn\" always spends points this way</p>\n   "
+ "</i></div>\n   <p class=\"meta\">\"อัปอัตโนมัติ\" จะลงแต้มตามแนวนี้ทุกครั้ง</p>\n   ": "</i></div>\n   <p class=\"meta\">\"Auto learn\" always spends points this way</p>\n   ",
+ "\">พก</button>": "\">Carry</button>",
+ " <em>พกอยู่</em>": " <em>Carried</em>"
 }
