@@ -1684,7 +1684,7 @@ function giftHTML(id){const f=G.F[id];
   return `<h2>送礼物给${esc(f.name)}</h2><p class="meta">买了马上送出 · 每人每周1件 · 越亲近，能送的越多${E.hidden?` （还藏着 ${E.hidden} 件）`:""} · 现金 ${fmt(G.cash)}</p>${souvHTML(id)}<div class="gifts">${E.map(([k,g])=>{const kn=f.know["gift_"+k],lk=(g.bond||0)>(f.bond||0);
    if(lk)return `<div class="giftbtn lockg"><b>???</b><small>解锁：♥ Lv.${1+Math.floor(Math.min(100,g.bond)/10)}</small></div>`;
    const lw=f.giftL&&f.giftL[k],cd=lw&&gameWeek(G)-lw<6&&(f.giftN||{})[k]?6-(gameWeek(G)-lw):0;
-   return `<button class="giftbtn" data-act="give" data-id="${id}" data-v="${k}" ${G.cash<g.price?"disabled":""}><b>${g.name}</b><small>${fmt(g.price)}${cd?` · 最近送过`:""}</small></button>`;}).join("")}</div>
+   return `<button class="giftbtn gic" data-act="give" data-id="${id}" data-v="${k}" ${G.cash<g.price?"disabled":""}>${typeof PIC==="function"?PIC("g_"+k):""}<b>${g.name}</b><small>${fmt(g.price)}${cd?` · 最近送过`:""}</small></button>`;}).join("")}</div>
    <p class="meta glegend">留意她收到时的反应，也可以在经历里看以前送过什么</p>`;}
 /* v1.91.78 (Man): the souvenir bag in the camp page — pick a souvenir, pick who gets it, then her reaction scene */
 const souvCount=()=>Object.values(G.souv||{}).reduce((a,b)=>a+(b>0?b:0),0);
@@ -2120,7 +2120,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="campres"){foot=false;const a=CAMP_ACTIONS[m.k]||{name:m.title,cost:m.cost};const C=CFX[m.k];body=`<div class="campres ${m.skip||!C?"skip":""}">${C?`<div class="cfxwrap" data-act="cfxskip" role="button" aria-label="跳过场景"><canvas width="320" height="180" data-campfx="${m.k}"></canvas><span class="cfxcap">${esc(m.cap||C.cap)}</span><i class="cfxbar"></i></div>`:""}
    <div class="cr-res"><h2>${esc(a.name)}</h2>${m.d&&m.d.length?campDiffHTML(m.d):""}${m.d&&m.d.length&&!CNOTE_KEEP.has(m.k)?"":`<p class="cr-note">${esc(m.d&&m.d.length?cnoteRest(m.note,m.d):m.note)}</p>`}${a.cost&&!(m.d&&m.d.length)?`<p class="meta">花费 ${fmt(a.cost)}</p>`:""}<div class="mfoot"><button class="btn primary" data-act="${m.back||"closeModal"}">太好了！</button></div></div></div>`;} /* v1.91.212 (Man): a pet play returns to the pet list (m.back) */
   if(m.type==="ybonus"){foot=false;body=ybonusHTML();}
-  if(m.type==="endwarn"){foot=false;body=`<h2>要结束本周吗？</h2><ul class="mlist ewgo">${m.todo.map(t=>{const g=TODO_GO[t];return `<li><span>${t}</span>${g?`<button class="btn sm" data-act="ewgo" data-v="${g[0]}">${g[1]} ▸</button>`:""}</li>`;}).join("")}</ul><p class="meta">可以跳过，没有惩罚，但可能错过本周的机会</p><label class="endwarn-opt"><input type="checkbox" data-act="noaskend"> 不再询问（可在设置里重新打开）</label><div class="mfoot"><button class="btn ghost" data-act="closeModal">回去继续</button><button class="btn primary" data-act="endgo">结束本周</button></div>`;}
+  if(m.type==="endwarn"){foot=false;body=`<h2>要结束本周吗？</h2><ul class="mlist ewgo">${m.todo.map(t=>{const g=TODO_GO[t];return `<li><span>${t}</span>${g?`<button class="btn sm" data-act="ewgo" data-v="${g[0]}">${g[1]} ▸</button>`:""}</li>`;}).join("")}</ul><p class="meta">${m.todo.some(t=>/ฝึก/.test(t))?"还没训练的人会按原来的项目自动训练":"可以跳过，没有惩罚，但可能错过本周的机会"}</p><label class="endwarn-opt"><input type="checkbox" data-act="noaskend"> 不再询问（可在设置里重新打开）</label><div class="mfoot"><button class="btn ghost" data-act="closeModal">回去继续</button><button class="btn primary" data-act="endgo">结束本周</button></div>`;}
   if(m.type==="signwarn"){const f=G.F[m.id],net=weeklyNet(G)-f.wage;foot=false;
     body=`<h2>签约：${esc(f.name)}?</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>丹师傅提醒：</b> ${net<0?`现在签的话，拳馆每周会亏 ${fmt(-net)}，得靠比赛出场费撑着。连续亏空4周、超过 ฿10,000，拳馆就会破产`:`签约费 ${fmt(f.fee)} 付掉后，现金只剩 ${fmt(G.cash-f.fee)}，留点应急的钱吧`}</span></div>
      <div class="kv-row"><span>签约费</span><b class="num">${fmt(f.fee)}</b></div><div class="kv-row"><span>工资</span><b class="num">${fmt(f.wage)}/周</b></div><div class="kv-row"><span>签约后每周净收支</span><b class="num ${net<0?"neg":"pos"}">${fmt(net)}</b></div>
@@ -2790,8 +2790,8 @@ function waiKhruScene(b){const me=G.F[b.a],first=!(G.flags&&G.flags.waiSeen);con
   /* v1.91.561 (Man, 27 Dec: "shorten the wai khru before the first fight"): a new camp's very first bout keeps the ritual in three lines and one choice — what to say to her.
      The dance is the first one she carries, with its usual effect; choosing dances comes with the next full wai khru */
   if(b.first&&first&&!away){const k=(ramChoices(me)[0])||"";if(k)ram(false)[0].fx();
-    return [{n:"nar",t:`ปี่ชวาดังขึ้น ${me.name}สวมมงคล ก้มกราบสามครั้ง แล้วรำไหว้ครูกลางเวที`},
-      {n:"coach",t:"ไหว้ครู คือขอบคุณครูกับพ่อแม่ก่อนชก"},
+    return [{n:"nar",t:`爪哇笛响起，${me.name}戴上蒙空，三次跪拜，在擂台中央跳起拜师舞`},
+      {n:"coach",t:"拜师舞，是比赛前感谢师父和父母的仪式"},
       {n:me.id,f:"happy",l:"fight",t:own,choice:cheer}];}
   return [{n:"nar",t:vary("wai1",WAI_W1)},
     ...(first&&!away?[{n:"coach",t:"拜师舞是追念师傅、父母和神圣之物的仪式。选手先绕台一圈“封台”，然后起舞"}]:[]),

@@ -1684,7 +1684,7 @@ function giftHTML(id){const f=G.F[id];
   return `<h2>プレゼント：${esc(f.name)}</h2><p class="meta">買ったらすぐ渡す · 1人につき週1個 · 親しくなるほど選べる品が増える${E.hidden?`（あと ${E.hidden}個は隠れている）`:""} · 所持金 ${fmt(G.cash)}</p>${souvHTML(id)}<div class="gifts">${E.map(([k,g])=>{const kn=f.know["gift_"+k],lk=(g.bond||0)>(f.bond||0);
    if(lk)return `<div class="giftbtn lockg"><b>???</b><small>解放 ♥ Lv.${1+Math.floor(Math.min(100,g.bond)/10)}</small></div>`;
    const lw=f.giftL&&f.giftL[k],cd=lw&&gameWeek(G)-lw<6&&(f.giftN||{})[k]?6-(gameWeek(G)-lw):0;
-   return `<button class="giftbtn" data-act="give" data-id="${id}" data-v="${k}" ${G.cash<g.price?"disabled":""}><b>${g.name}</b><small>${fmt(g.price)}${cd?` · 最近渡した`:""}</small></button>`;}).join("")}</div>
+   return `<button class="giftbtn gic" data-act="give" data-id="${id}" data-v="${k}" ${G.cash<g.price?"disabled":""}>${typeof PIC==="function"?PIC("g_"+k):""}<b>${g.name}</b><small>${fmt(g.price)}${cd?` · 最近渡した`:""}</small></button>`;}).join("")}</div>
    <p class="meta glegend">渡したときの反応を見るか、プロフィールで過去に渡したものを確認しよう</p>`;}
 /* v1.91.78 (Man): the souvenir bag in the camp page — pick a souvenir, pick who gets it, then her reaction scene */
 const souvCount=()=>Object.values(G.souv||{}).reduce((a,b)=>a+(b>0?b:0),0);
@@ -2120,7 +2120,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="campres"){foot=false;const a=CAMP_ACTIONS[m.k]||{name:m.title,cost:m.cost};const C=CFX[m.k];body=`<div class="campres ${m.skip||!C?"skip":""}">${C?`<div class="cfxwrap" data-act="cfxskip" role="button" aria-label="シーンをスキップ"><canvas width="320" height="180" data-campfx="${m.k}"></canvas><span class="cfxcap">${esc(m.cap||C.cap)}</span><i class="cfxbar"></i></div>`:""}
    <div class="cr-res"><h2>${esc(a.name)}</h2>${m.d&&m.d.length?campDiffHTML(m.d):""}${m.d&&m.d.length&&!CNOTE_KEEP.has(m.k)?"":`<p class="cr-note">${esc(m.d&&m.d.length?cnoteRest(m.note,m.d):m.note)}</p>`}${a.cost&&!(m.d&&m.d.length)?`<p class="meta">費用 ${fmt(a.cost)}</p>`:""}<div class="mfoot"><button class="btn primary" data-act="${m.back||"closeModal"}">すばらしい！</button></div></div></div>`;} /* v1.91.212 (Man): a pet play returns to the pet list (m.back) */
   if(m.type==="ybonus"){foot=false;body=ybonusHTML();}
-  if(m.type==="endwarn"){foot=false;body=`<h2>週を終えていい？</h2><ul class="mlist ewgo">${m.todo.map(t=>{const g=TODO_GO[t];return `<li><span>${t}</span>${g?`<button class="btn sm" data-act="ewgo" data-v="${g[0]}">${g[1]} ▸</button>`:""}</li>`;}).join("")}</ul><p class="meta">スキップしても罰はないが、今週のチャンスを逃すかも</p><label class="endwarn-opt"><input type="checkbox" data-act="noaskend"> 次から聞かない（設定で戻せる）</label><div class="mfoot"><button class="btn ghost" data-act="closeModal">戻って続ける</button><button class="btn primary" data-act="endgo">週を終える</button></div>`;}
+  if(m.type==="endwarn"){foot=false;body=`<h2>週を終えていい？</h2><ul class="mlist ewgo">${m.todo.map(t=>{const g=TODO_GO[t];return `<li><span>${t}</span>${g?`<button class="btn sm" data-act="ewgo" data-v="${g[0]}">${g[1]} ▸</button>`:""}</li>`;}).join("")}</ul><p class="meta">${m.todo.some(t=>/ฝึก/.test(t))?"まだ練習していない選手は、いつものメニューで自動的に練習します":"スキップしても罰はないが、今週のチャンスを逃すかも"}</p><label class="endwarn-opt"><input type="checkbox" data-act="noaskend"> 次から聞かない（設定で戻せる）</label><div class="mfoot"><button class="btn ghost" data-act="closeModal">戻って続ける</button><button class="btn primary" data-act="endgo">週を終える</button></div>`;}
   if(m.type==="signwarn"){const f=G.F[m.id],net=weeklyNet(G)-f.wage;foot=false;
     body=`<h2>契約：${esc(f.name)}?</h2><div class="ctip big"><img src="${faceSrc("coach")}" alt=""><span><b>クルー・デーンの注意：</b> ${net<0?`いま契約すると、ジムは毎週 ${fmt(-net)}の赤字。試合のファイトマネー頼みになる。4週連続の赤字で฿10,000を超えるとジムは破産する`:`契約金 ${fmt(f.fee)}で所持金は ${fmt(G.cash-f.fee)}しか残らない。もしものためのお金も残しておけ`}</span></div>
      <div class="kv-row"><span>契約金</span><b class="num">${fmt(f.fee)}</b></div><div class="kv-row"><span>給料</span><b class="num">${fmt(f.wage)}/週</b></div><div class="kv-row"><span>契約後の週の差し引き</span><b class="num ${net<0?"neg":"pos"}">${fmt(net)}</b></div>
@@ -2790,8 +2790,8 @@ function waiKhruScene(b){const me=G.F[b.a],first=!(G.flags&&G.flags.waiSeen);con
   /* v1.91.561 (Man, 27 Dec: "shorten the wai khru before the first fight"): a new camp's very first bout keeps the ritual in three lines and one choice — what to say to her.
      The dance is the first one she carries, with its usual effect; choosing dances comes with the next full wai khru */
   if(b.first&&first&&!away){const k=(ramChoices(me)[0])||"";if(k)ram(false)[0].fx();
-    return [{n:"nar",t:`ปี่ชวาดังขึ้น ${me.name}สวมมงคล ก้มกราบสามครั้ง แล้วรำไหว้ครูกลางเวที`},
-      {n:"coach",t:"ไหว้ครู คือขอบคุณครูกับพ่อแม่ก่อนชก"},
+    return [{n:"nar",t:`ピー・チャワーが鳴り響く。${me.name}はモンコンを頭に着け、三度ひれ伏し、リング中央でワイクルーを舞う`},
+      {n:"coach",t:"ワイクルーは、試合の前に師匠と両親へ感謝を伝えるものだ"},
       {n:me.id,f:"happy",l:"fight",t:own,choice:cheer}];}
   return [{n:"nar",t:vary("wai1",WAI_W1)},
     ...(first&&!away?[{n:"coach",t:"ワイクルーは、師や父母、神聖なものを思う儀式。選手はまずリングを回って「リングを閉じ」、それから舞う"}]:[]),

@@ -184,7 +184,7 @@ function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week!==2|
     return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"Tap the <b>training plan</b>"};}
   const o=loopOffer();
   if(o){if(UI.tab!=="fights")return {k:"l_fights",mode:"tap",sel:[tab("fights")],t:"Someone wants to <b>fight</b> us"};
-    return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:o.hard?"คู่นี้แกร่งกว่านิด ซ้อมก่อนชกก็สู้ได้ กด<b>รับไฟต์</b>":"You can beat her. A win pays. Tap <b>Accept</b>"};}
+    return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:o.hard?"She is a bit stronger. Train first and you can take her. Tap <b>Accept</b>":"You can beat her. A win pays. Tap <b>Accept</b>"};}
   return {k:"l_end",mode:"tap",sel:[".endweek"],t:"All done. Do the same every week"};}
 /* the easiest offer on the table; none is ringed when a fight is booked. v1.91.561: she is tired from her first bout in week 2, so today's odds could fall under 40% and the lesson
    skipped the fight altogether (about one new camp in five) — it is still ringed, with an honest line; a week of training brings her odds up */

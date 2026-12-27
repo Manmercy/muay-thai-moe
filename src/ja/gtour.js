@@ -184,7 +184,7 @@ function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week!==2|
     return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"<b>練習メニュー</b>をタップ"};}
   const o=loopOffer();
   if(o){if(UI.tab!=="fights")return {k:"l_fights",mode:"tap",sel:[tab("fights")],t:"<b>試合</b>の申し込みだ"};
-    return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:o.hard?"คู่นี้แกร่งกว่านิด ซ้อมก่อนชกก็สู้ได้ กด<b>รับไฟต์</b>":"勝てる相手だ。勝てばお金が入る。<b>試合を受ける</b>をタップ"};}
+    return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:o.hard?"相手は少し格上。練習すれば勝負になる。<b>試合を受ける</b>をタップ":"勝てる相手だ。勝てばお金が入る。<b>試合を受ける</b>をタップ"};}
   return {k:"l_end",mode:"tap",sel:[".endweek"],t:"全部OK。毎週この繰り返しだ"};}
 /* the easiest offer on the table; none is ringed when a fight is booked. v1.91.561: she is tired from her first bout in week 2, so today's odds could fall under 40% and the lesson
    skipped the fight altogether (about one new camp in five) — it is still ringed, with an honest line; a week of training brings her odds up */
