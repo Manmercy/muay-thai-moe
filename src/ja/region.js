@@ -429,8 +429,31 @@ function rgWarn5(G,n,now){const me=G.player&&G.player.name||"マネージャー"
   {n:"coach",t:`${me} 今度の四地方の戦いは、最後にナーガの五対五の試合があると聞いた`},
   {n:"coach",t:`今、うちのジムの選手は${n}人だけだ。そこまで行くなら、先に選手を増やしておいたほうがいい`},
   {n:"coach",t:"昔のライバルや、うちと仲のいい地方王者。気持ちが通じれば、移ってきたいと思ってくれるかもしれんぞ"}];}
+/* v1.91.566 (Man 28 Dec: "at the opening I should be able to go round and talk to everyone") — a board of faces: whoever has been greeted gets a tick, and it comes back
+   until everyone is done or the manager moves on. The first champion greeted still gets the small bonus, the others none (as before). HS = one evening's memory */
+const RG_WHO={baibua:["バイブア","北部"],tabtim:["タプティム","イサーン"],alicia:["アリシア","中部"],chaba:["チャバー","南部"],krerk:["クルーク氏","主催者"],pailin:["パイリン","ベクタージム"]};
+function rgHall(G,ids,S,bye){const left=ids.filter(id=>!S.met[id]),any=!!bye||Object.keys(S.met).length>0;if(!left.length)return [];
+  const o=id=>({t:RG_WHO[id][0],face:id==="krerk"?"npc_krerk":id+"_casual",at:ids.indexOf(id),sub:RG_WHO[id][1],ok:!!S.met[id],fx:G2=>{if(!S.first&&RG_CID0&&Object.values(RG_CID0).includes(id)){S.first=id;rgMeet(G2,id,1);}S.met[id]=1;},then:[...rgHallTalk(G,id),{inject:()=>rgHall(G,ids,S,bye)}]});
+  const t=S.n++?`あと${left.length}人にまだ挨拶していない`:S.t||"開会式が終わると、四人の王者は舞台を下り、まっすぐシリチャイジムのテーブルへやって来た";
+  return [{n:"nar",show:[],t,choice:[...left.map(o),...(any?[{t:bye?"このくらいで、ジムへ帰る ▸":"このくらいで、次へ ▸"}]:[]),...ids.filter(id=>S.met[id]).map(o)]}];}
+function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
+  if(id==="baibua")return [C("baibua","flustered","本物のシリチャイジムのマネージャーさんですね… 父のジムみたいに小さいのに、ここまで来られて。どうやったのか、ずっと知りたかったんです"),
+    ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"カティさんですよね。同じターサオ流の… お名前、ずっと前から聞いてました"},C("kati","flustered","わ、私もバイブアさんのお名前、聞いてます！噂の、あの蓮咲きのバックヒジ…")])];
+  if(id==="tabtim")return [C("tabtim","happy","マネージャーさん！顔、覚えてるよ。ジムの配信、すっごくおもしろいんだもん"),
+    ...rgIf(rgIn(G,"ploy"),[{n:"tabtim",with:"ploy",f:"happy",l:"casual",t:"あ！あなたがコラートパンチのプロイだね。うちの地元の子で、チェンマイのジムで有名になった。あたし、一発もらってみたいな"},C("ploy","happy","…もらいたいなら、リングに上がっておいで")])];
+  if(id==="alicia")return [C("alicia","happy","Oh、みんなが話してるジムですね。実物は動画より普通です …褒めてるんですよ"),
+    ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"契約書を十四ページ読んでからサインした人、あなたですよね？あの動画、私の試合の動画より再生されてましたよ"},C("rin","happy","読むのは当然です。契約書の最後の小さい字は、たいてい、いちばん高くつくところですから")])];
+  if(id==="chaba")return [C("chaba","happy","…チャバー"),{n:"nar",t:"チャバーは一度だけうなずいた。でも、必要以上に長くそこに立っていた"},
+    ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"チャバーお姉ちゃん！！チャバーお姉ちゃんですよね！マリです、チャイヤーのちっちゃいマリです！"},C("chaba","happy","…人違い"),{n:"nar",t:"チャバーは背を向けて歩き出した。でもマリは、彼女の耳が首まで赤くなっているのを見た"},C("mali","sad","…人違いじゃない。マリ、覚えてますもん")])];
+  if(id==="krerk")return [{n:"npc",who:"クルーク氏",t:"シリチャイジムですね。歴史を読みましたよ。閉めることを拒んだ小さなジム。そういう話が好きでね。",choice:[
+      {t:"こんな大きな大会を開いてくれてありがとう",then:[{n:"npc",who:"クルーク氏",t:"お礼はまだ早いですよ。カップを一つ取ったら、ゆっくり話しましょう。"}]},
+      {t:"なぜ四地方すべてを？",then:[{n:"npc",who:"クルーク氏",t:"いいものは一か所だけにあるわけじゃありません。それが同じリングに並ぶところを見たいだけです。"}]}]}];
+  if(id==="pailin")return [C("pailin","happy","あなたのジムが最初のカップを取る確率は三十一パーセントです。…切り上げておきました。",{choice:[
+      {t:"残りの六十九は？",then:[C("pailin","happy","そこをあなたがどうするのか、見てみたいんです。")]},
+      {t:"タブレットだって間違えるよ",then:[C("pailin","pout","ええ。今年は二回外れました。…二回とも、あなたのジムです。")]}]})];
+  return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
-function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),R=G.region,meet=(id,v)=>G2=>rgMeet(G2,id,v);return [
+function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),HS={met:{},n:0};return [
  {tr:1,n:"nar",bg:"gala",t:"ジムの車が、バンコクの真ん中のホテルの前に止まった。ナーガ・エナジードリンクの看板は三階建ての高さ。中央で緑と金のナーガがとぐろを巻き、首をもたげている"},
  {n:"nar",t:"等身大のナーガの着ぐるみが入口で手を振っている。客が通るたびに、シャドーを二発見せてくれる"},
  {n:"coach",t:"前にスーツを着たのは、孫の出家のときだ… 襟が苦しくてかなわん"},
@@ -458,16 +481,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {tr:1,n:"npc",who:"司会者",show:[{id:"chaba",l:"casual"}],t:"そして南部王者、塵舞う南のパンチ… チャバー！"},
  {tr:1,n:"chaba",f:"happy",l:"casual",t:"…戦いに来た。しゃべりに来たんじゃない"},
  {n:"nar",t:"会場は三秒静まり、司会者が慌ててみんなに拍手を促した"},
- {tr:1,n:"nar",t:"開会式が終わると、四人の王者は舞台を下り、まっすぐシリチャイジムのテーブルへやって来た",choice:[
-   {t:"先にバイブアに声をかける",fx:meet("baibua",1),then:[{n:"baibua",f:"flustered",l:"casual",t:"本物のシリチャイジムのマネージャーさんですね… 父のジムみたいに小さいのに、ここまで来られて。どうやったのか、ずっと知りたかったんです"}]},
-   {t:"先にタプティムに声をかける",fx:meet("tabtim",1),then:[{n:"tabtim",f:"happy",l:"casual",t:"マネージャーさん！顔、覚えてるよ。ジムの配信、すっごくおもしろいんだもん"}]},
-   {t:"先にアリシアに声をかける",fx:meet("alicia",1),then:[{n:"alicia",f:"happy",l:"casual",t:"Oh、みんなが話してるジムですね。実物は動画より普通です …褒めてるんですよ"}]},
-   {t:"先にチャバーに声をかける",fx:meet("chaba",1),then:[{n:"chaba",f:"happy",l:"casual",t:"…チャバー"},{n:"nar",t:"チャバーは一度だけうなずいた。でも、必要以上に長くそこに立っていた"}]}]},
- ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"カティさんですよね。同じターサオ流の… お名前、ずっと前から聞いてました"},{n:"kati",f:"flustered",l:"casual",t:"わ、私もバイブアさんのお名前、聞いてます！噂の、あの蓮咲きのバックヒジ…"}]),
- ...rgIf(ploy,[{n:"tabtim",with:"ploy",f:"happy",l:"casual",t:"あ！あなたがコラートパンチのプロイだね。うちの地元の子で、チェンマイのジムで有名になった。あたし、一発もらってみたいな"},{n:"ploy",f:"happy",l:"casual",t:"…もらいたいなら、リングに上がっておいで"}]),
- ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"契約書を十四ページ読んでからサインした人、あなたですよね？あの動画、私の試合の動画より再生されてましたよ"},{n:"rin",f:"happy",l:"casual",t:"読むのは当然です。契約書の最後の小さい字は、たいてい、いちばん高くつくところですから"}]),
- ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"チャバーお姉ちゃん！！チャバーお姉ちゃんですよね！マリです、チャイヤーのちっちゃいマリです！"},{n:"chaba",f:"happy",l:"casual",t:"…人違い"},
-   {n:"nar",t:"チャバーは背を向けて歩き出した。でもマリは、彼女の耳が首まで赤くなっているのを見た"},{n:"mali",f:"sad",l:"casual",t:"…人違いじゃない。マリ、覚えてますもん"}]),
+ {tr:1,inject:()=>rgHall(G,G.trial?[...RG_ORDER.map(r=>RG_CID0[r]),"krerk"]:RG_ORDER.map(r=>RG_CID0[r]),HS)},
  {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:krit"}],t:"四人の王者が席に戻る前、ベージュのスーツの男がアリシアに近づいて耳打ちし、スマホの画面を見せた"},
  {n:"alicia",f:"pout",l:"casual",t:"…失礼しますね"},
  {n:"nar",show:[],t:"アリシアは一瞬だけマネージャーを見た。さっきより冷たい目だった。それから、その男と一緒に会場を出ていった"},
@@ -479,6 +493,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"pailin",f:"happy",t:"この会場のすべてのジムのデータは、もう私のタブレットに入っています …楽しい旅になりますように"},
  {n:"nar",show:[{id:"pailin"},{id:"npc:krerk"}],t:"クルーク氏がパイリンに歩み寄って握手し、肩を軽く二回叩いた。会場の誰が知るよりも、ずっと長い付き合いのように見えた"},
  {n:"nar",show:[],t:"カメラマンが全ジムを呼び、ナーガの看板の前で集合写真を撮った"},
+ {inject:()=>{HS.met.alicia=1;HS.t="記念撮影が終わり、客が少しずつ帰りはじめた。まだ何人かに挨拶する時間はある。";HS.n=0;return rgHall(G,[...RG_ORDER.map(r=>RG_CID0[r]).filter(id=>!HS.met[id]),"krerk",...(G.F.pailin&&G.F.pailin.camp==="player"?[]:["pailin"])],HS,1);}},
  {tr:1,fx:G2=>{for(const r of RG_ORDER)rgTouch(G2,RG_CID[r]);}},{tr:1,n:"coach",t:"さあ、帰って練習だ。ベルト十六本は、いいスーツを着たからって手に入らんぞ"}];}
 /* the week after the first cup: the green-gold contract */
 const RG_C1_CALL={
@@ -2114,7 +2129,7 @@ const REGION={
     const intro=again?[]:[{n:"nar",t:`ホテルにチェックイン · ${D.name}。みんなが荷物を置いた。${me.name}は、ベッドの端で黙ってバンテージを巻いている`},
       T.local?{n:"nar",t:`この旅は遊びに来た。でも今夜は、地元のリングで大会がある。場所は${D.name}。地元の選手八人の勝ち抜き戦で、三連勝した人が今夜の王者。${me.name}は、もう申し込んである`}:
       roadCoachIn(G)?{n:"coach",t:`今夜の相手は${op.name}、県王者だ。地元の客の前で戦う。歓声に浮き足立つなよ`}:{n:"nar",t:`今夜の相手は${op.name}、県王者だ。地元の客の前で戦う。クルー・デーンから電話で一言。「歓声に浮き足立つなよ」`}];
-    playScene([...intro,{n:"nar",t:"試合までまだ時間がある。何をする？",choice:menu}],()=>{save();
+    playScene([...intro,{n:"nar",show:[],t:"試合までまだ時間がある。何をする？",choice:menu}],()=>{save();
       if(T.goShop){T.goShop=0;this.shop(T,()=>this.hotel(b,T,go,1),1,1);return;}
       if(T.menuBack){T.menuBack=0;this.hotel(b,T,go,1);return;}
       T.goRing=0;playScene([{n:"nar",t:RG_TO_RING[(G.region.ringN=(G.region.ringN||0)+1)%RG_TO_RING.length]}],()=>go(),{bg:"hotel_room",look:"casual"});},{bg:"hotel_room",look:"casual"});},
@@ -2478,7 +2493,7 @@ ${RG[r].champ}（${RG[r].name}王者）が地方王座への挑戦を再び受�
       const st=c.state==="won"?`${typeof rsMini==="function"?rsMini(r):rgPx("cup")}王者撃破`:c.state==="series"?`${rgPx("vs")}王座戦 対 ${esc(C.champ)} ${c.w||0}-${c.l||0}`:c.state==="letter"?`${rgPx("mail")}挑戦できる：${esc(C.champ)}`:c.state==="lost"?"新たな挑戦状を待つ":`ベルト ${n}/4`;
       const pips=[0,1,2,3].map(i=>`<i class="${i<n||c.state==="won"?"on":""}"></i>`).join("");
       return `<div class="rgp-row" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><em>${pips}</em><span>${st}</span></div>${typeof epLine==="function"?epLine(G,r):""}</div>`;}).join("");
-    return `<section class="px card rg-path"><h3>四地方の道</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">物語マップ</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>${pick?"最初の地方を選ぶ ▸":"出発 ▸"}</button></div></section>`;},
+    return `<section class="px card rg-path"><h3>四地方の道</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">物語マップ</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>出発する ▸</button></div></section>`;},
   travelHTML(G){const R=G.region,wk=this.tripWeek(G),now=wk===G.week;
     if(R.trip){const T=R.trip,D=ROAD_DEST[T.dest];return `<h2>🚐 遠征 · 四地方王座戦</h2><p>予定の行き先：<b>${esc(D?D.name:"")}</b> 第${T.wk}週 · 出場：${esc(G.F[T.fid]?G.F[T.fid].name:"")}</p><p class="meta">その週になったら、週を終えて出発する</p><div class="mfoot"><button class="btn" data-act="rgcancel">遠征をやめる（返金）</button><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
     if(this.regPick(G))return this.regPickHTML(G);

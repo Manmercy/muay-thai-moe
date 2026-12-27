@@ -33,30 +33,27 @@ function rhStep(){if(typeof G==="undefined"||!G||!G.region||G.casual||!regionOn(
   const R=G.region,M=UI.modal,mt=M&&M.type;return rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhPlanner(R,mt)||rhRookie(M)||rhBranch(M,mt)||rhCoach(M);}
 /* the way to the travel map from wherever the player is: the button on the regional tab, or the signpost on the camp picture */
 function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,mode:"tap",sel:['.rg-path [data-act="rgtravel"]:not([disabled])'],t};
-  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripspot"],t};}
+  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripvan",".tripspot"],t};}
 function rhTravel(R,M,mt){if(!REGION.travelOk(G)||!gtDone("rg_how")||rhOff("rg")||gtDone("rg_go"))return null;
   if(rhBeen(R)){RH_KEYS.rg.forEach(gtMark);return null;}
-  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","Let's go win belts. Tap <b>Travel</b>"):null;
-  if(mt==="rgtravel"){gtMark("rg_sign");if(REGION.regPick(G))return rhNew("rg_first")?{k:"rg_first",mode:"area",sel:[".rgf-list"],t:"Pick your <b>first region</b> by the champion you want to meet"}:null;gtMark("rg_first");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"Pick a <b>province</b>. Farther means pricier and more tiring"}:null;}
-  if(mt==="rgplan"){gtMark("rg_sign");gtMark("rg_prov");
-    if((UI.rgStep||1)===1)return rhNew("rg_who")?{k:"rg_who",mode:"info",sel:['.modal .rg-pick:has([data-act="rgparty"])'],t:"Tap a face to choose <b>who comes along</b>. The rest train at camp"}:null;
-    if(rhNew("rg_fid"))return {k:"rg_fid",mode:"info",sel:[".modal .rg-pick"],t:"Pick <b>one fighter</b>. The travel cost is below"};
-    return {k:"rg_go",mode:"info",sel:[".modal .mfoot"],t:document.querySelector('[data-act="rggonow"]')?"Leaving <b>ends this week at once</b>. Set everyone's training first":"You can book ahead. When that week comes, press <b>End week</b> to set off"};}
+  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","Time to win some belts. Tap the <b>camp truck</b>"):null;
+  /* v1.91.566: the map and the party page speak for themselves (one question a screen, the button says what happens) — the guide only leads to the truck */
+  if(mt==="rgtravel"||mt==="rgplan"){RH_KEYS.rg.forEach(k=>{if(k!=="rg_go"||mt==="rgplan")gtMark(k);});return null;}
   return null;}
 /* four belts in: the first time a regional champion can be challenged */
 function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
   if(RG_ORDER.some(r=>{const c=R.champ[r]||{};return c.state==="series"||c.state==="won"||c.tries;})){RH_KEYS.rs.forEach(gtMark);return null;}
   if(!RG_ORDER.some(r=>(R.champ[r]||{}).state==="letter")||R.trip)return null;
   if(!M)return rhNew("rs_sign")?rhToMap("rs_sign","Four belts! You can now fight for the <b>regional title</b>"):null;
-  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rg-finbtn.hot"],t:"Tap <b>Title match</b>"}:null;}
+  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rm-pin.fin.hot"],t:"Tap the <b>champion</b> that is flashing"}:null;}
   if(mt==="rgfin"){gtMark("rs_fin");return {k:"rs_open",mode:"tap",sel:['.modal [data-act="rgser"]'],t:"Tap <b>pick your title fighter</b>"};}
   if(mt==="rgser")return {k:"rs_ser",mode:"info",sel:[".modal .rg-pick"],t:"<b>The same fighter for all 3 bouts</b>, no changes. Pick whoever is most ready"};
   return null;}
 /* on the travel map: a champion's own story waiting in a province, then the next region opening */
 function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
-  if(rhNew("re_due")&&document.querySelector(".rgt-pv .ep-due"))return {k:"re_due",mode:"info",sel:[".rgt-pv button:has(.ep-due)",".rgt-pv .ep-due"],t:"📜 marks a <b>regional champion's story</b>. Go to this province to continue it"};
+  if(rhNew("re_due")&&document.querySelector(".rm-pin.due")&&!UI.rgSel)return {k:"re_due",mode:"info",sel:[".rm-pin.due"],t:"A letter means <b>a regional champion's story</b>. Go to that province and it moves on."};
   if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
-    return {k:"rn_next",mode:"info",sel:[`.rgt-reg:nth-child(${f===RG_ORDER[1]?1:2})`],t:"<b>The other 3 regions are open</b>. Go anywhere, or finish this one first"};}
+    return {k:"rn_next",mode:"info",sel:[`.rm-pin[data-r="${f===RG_ORDER[1]?RG_ORDER[0]:RG_ORDER[1]}"]`],t:"<b>The other 3 regions are open</b>. Go anywhere, or finish this one first"};}
   return null;}
 /* the way to a page inside the camp tab */
 function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);

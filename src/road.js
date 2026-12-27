@@ -212,7 +212,9 @@ const ROAD={st:null,
     return el;},
   /* real trip: charge:true takes the money; onArrive(plan) runs after the drive */
   open(destKey,opts={}){if(!ROAD_DEST[destKey])return;const riders=roadRiders(G).map(f=>f.id);
-    this.st={phase:"sheet",dest:destKey,car:roadCarKey(G),front:riders.find(id=>CANON_IDS.includes(id))||null,riders,opts,demo:false};this.el();this.draw();},
+    this.st={phase:"sheet",dest:destKey,car:roadCarKey(G),front:riders.find(id=>CANON_IDS.includes(id))||null,riders,opts,demo:false};this.el();
+    /* v1.91.566 (Man 28 Dec: "…choose who comes, then go"): the bill was settled on the party page, so a paid trip rolls at once — no second sheet. The seat by the driver goes round: whoever has sat there least */
+    if(opts.paid&&!opts.sponsor){const N=G.region?(G.region.frontN=G.region.frontN||{}):{},L=riders.filter(id=>ROAD_SHOTGUN[id]).sort((a,b)=>(N[a]||0)-(N[b]||0)||(G.F[b].bond||0)-(G.F[a].bond||0));if(L.length&&this.st.car!=="none"){this.st.front=L[0];N[L[0]]=(N[L[0]]||0)+1;}this.act("go");return;}this.draw();},
   /* free preview of any region, time, weather and car */
   demo(){const riders=G?roadRiders(G).map(f=>f.id).filter(id=>ROAD_TALK[id]):CANON_IDS.slice();
     this.st={phase:"demo",region:"north",time:"day",wet:false,car:G?roadCarKey(G):"minibus",front:riders[0]||null,riders,demo:true,opts:{}};this.el();this.draw();},

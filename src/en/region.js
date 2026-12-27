@@ -429,8 +429,31 @@ function rgWarn5(G,n,now){const me=G.player&&G.player.name||"Manager";return now
   {n:"coach",t:`${me}, word is this Four Regions tournament ends with a five-on-five night run by Naka.`},
   {n:"coach",t:`Right now the camp only has ${n} fighters. If we mean to get that far, better find more before then.`},
   {n:"coach",t:"An old rival, or a regional champion who's close to the camp — if hearts line up, she might want to move in with us."}];}
+/* v1.91.566 (Man 28 Dec: "at the opening I should be able to go round and talk to everyone") — a board of faces: whoever has been greeted gets a tick, and it comes back
+   until everyone is done or the manager moves on. The first champion greeted still gets the small bonus, the others none (as before). HS = one evening's memory */
+const RG_WHO={baibua:["Baibua","the North"],tabtim:["Tabtim","Isan"],alicia:["Alicia","the Central Plains"],chaba:["Chaba","the South"],krerk:["Khun Krerk","Organiser"],pailin:["Pailin","Vector Gym"]};
+function rgHall(G,ids,S,bye){const left=ids.filter(id=>!S.met[id]),any=!!bye||Object.keys(S.met).length>0;if(!left.length)return [];
+  const o=id=>({t:RG_WHO[id][0],face:id==="krerk"?"npc_krerk":id+"_casual",at:ids.indexOf(id),sub:RG_WHO[id][1],ok:!!S.met[id],fx:G2=>{if(!S.first&&RG_CID0&&Object.values(RG_CID0).includes(id)){S.first=id;rgMeet(G2,id,1);}S.met[id]=1;},then:[...rgHallTalk(G,id),{inject:()=>rgHall(G,ids,S,bye)}]});
+  const t=S.n++?`${left.length} left to greet`:S.t||"Once the opening is over, the four champions step down from the stage and head straight for Sirichai's table.";
+  return [{n:"nar",show:[],t,choice:[...left.map(o),...(any?[{t:bye?"That's enough, back to camp ▸":"That's enough, move on ▸"}]:[]),...ids.filter(id=>S.met[id]).map(o)]}];}
+function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
+  if(id==="baibua")return [C("baibua","flustered","The real Sirichai manager… a small camp like my father's, and you made it here. I've wanted to know for ages how you did it, jao."),
+    ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"You're Kati, aren't you? Tha Sao, same as me… I've heard your name for a long time."},C("kati","flustered","I-I've heard of you too, Baibua! That reverse spinning elbow everyone talks about…")])];
+  if(id==="tabtim")return [C("tabtim","happy","Manager! Tabtim recognises you! Your camp's lives are so much fun!"),
+    ...rgIf(rgIn(G,"ploy"),[{n:"tabtim",with:"ploy",f:"happy",l:"casual",t:"Oh! So this is Ploy of the Korat punch — one of our own who made her name at a Chiang Mai camp. Tabtim wants to take one of those punches!"},C("ploy","happy","…If you want to try, get in the ring.")])];
+  if(id==="alicia")return [C("alicia","happy","Oh, the camp everyone talks about. You look more ordinary than in the clips. …That's a compliment."),
+    ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"You're the one who read a fourteen-page contract before signing, right? That clip got more views than my fight clips."},C("rin","happy","Of course I read it. The small print at the end of a contract is usually the most expensive part.")])];
+  if(id==="chaba")return [C("chaba","happy","…Chaba."),{n:"nar",t:"Chaba nods once, then stays standing there longer than she needs to."},
+    ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"Big sis Chaba!! It's you, isn't it! It's Mali! Little Mali from Chaiya!"},C("chaba","happy","…Wrong person."),{n:"nar",t:"Chaba turns and walks off, but Mali catches her ears turning red all the way down her neck."},C("mali","sad","…It's not the wrong person. Mali remembers.")])];
+  if(id==="krerk")return [{n:"npc",who:"Khun Krerk",t:"Sirichai Gym, isn't it? I've read your camp's history. A small gym that refused to close. I like stories like that.",choice:[
+      {t:"Thank you for putting on something this big",then:[{n:"npc",who:"Khun Krerk",t:"Don't thank me yet. Win one of the cups, then we'll have a proper talk."}]},
+      {t:"Why all four regions?",then:[{n:"npc",who:"Khun Krerk",t:"Good things don't all live in one place. I just want to see them stand on the same stage."}]}]}];
+  if(id==="pailin")return [C("pailin","happy","Your gym has a thirty-one percent chance at the first cup. …I rounded up for you.",{choice:[
+      {t:"And the other sixty-nine?",then:[C("pailin","happy","That is the part I want to watch you work out.")]},
+      {t:"Tablets can be wrong, you know",then:[C("pailin","pout","It can. It has been wrong twice this year… and both times it was your gym.")]}]})];
+  return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
-function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),R=G.region,meet=(id,v)=>G2=>rgMeet(G2,id,v);return [
+function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),HS={met:{},n:0};return [
  {tr:1,n:"nar",bg:"gala",t:"The camp's van pulls up in front of a hotel in the middle of Bangkok. A Naga Energy Drink banner three storeys high hangs above, a green-gold naga coiled at the centre, head raised high."},
  {n:"nar",t:"A life-size naga mascot waves at the door. Every time a guest walks past, it throws two punches at the air."},
  {n:"coach",t:"The last time I wore a suit was my nephew's ordination… This collar's strangling me."},
@@ -458,16 +481,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {tr:1,n:"npc",who:"MC",show:[{id:"chaba",l:"casual"}],t:"And the champion of the South, the Typhoon Fist… Chaba!"},
  {tr:1,n:"chaba",f:"happy",l:"casual",t:"…I came to fight, not to talk."},
  {n:"nar",t:"The room goes silent for three seconds, then the MC hurriedly calls for applause."},
- {tr:1,n:"nar",t:"Once the opening is over, the four champions step down from the stage and head straight for Sirichai's table.",choice:[
-   {t:"Greet Baibua first",fx:meet("baibua",1),then:[{n:"baibua",f:"flustered",l:"casual",t:"The real Sirichai manager… a small camp like my father's, and you made it here. I've wanted to know for ages how you did it, jao."}]},
-   {t:"Greet Tabtim first",fx:meet("tabtim",1),then:[{n:"tabtim",f:"happy",l:"casual",t:"Manager! Tabtim recognises you! Your camp's lives are so much fun!"}]},
-   {t:"Greet Alicia first",fx:meet("alicia",1),then:[{n:"alicia",f:"happy",l:"casual",t:"Oh, the camp everyone talks about. You look more ordinary than in the clips. …That's a compliment."}]},
-   {t:"Greet Chaba first",fx:meet("chaba",1),then:[{n:"chaba",f:"happy",l:"casual",t:"…Chaba."},{n:"nar",t:"Chaba nods once, then stays standing there longer than she needs to."}]}]},
- ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"You're Kati, aren't you? Tha Sao, same as me… I've heard your name for a long time."},{n:"kati",f:"flustered",l:"casual",t:"I-I've heard of you too, Baibua! That reverse spinning elbow everyone talks about…"}]),
- ...rgIf(ploy,[{n:"tabtim",with:"ploy",f:"happy",l:"casual",t:"Oh! So this is Ploy of the Korat punch — one of our own who made her name at a Chiang Mai camp. Tabtim wants to take one of those punches!"},{n:"ploy",f:"happy",l:"casual",t:"…If you want to try, get in the ring."}]),
- ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"You're the one who read a fourteen-page contract before signing, right? That clip got more views than my fight clips."},{n:"rin",f:"happy",l:"casual",t:"Of course I read it. The small print at the end of a contract is usually the most expensive part."}]),
- ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"Big sis Chaba!! It's you, isn't it! It's Mali! Little Mali from Chaiya!"},{n:"chaba",f:"happy",l:"casual",t:"…Wrong person."},
-   {n:"nar",t:"Chaba turns and walks off, but Mali catches her ears turning red all the way down her neck."},{n:"mali",f:"sad",l:"casual",t:"…It's not the wrong person. Mali remembers."}]),
+ {tr:1,inject:()=>rgHall(G,G.trial?[...RG_ORDER.map(r=>RG_CID0[r]),"krerk"]:RG_ORDER.map(r=>RG_CID0[r]),HS)},
  {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:krit"}],t:"Before the four champions head back to their tables, a man in a beige suit leans in to whisper in Alicia's ear and holds out his phone."},
  {n:"alicia",f:"pout",l:"casual",t:"…Excuse me."},
  {n:"nar",show:[],t:"Alicia glances at the manager once, her eyes colder than a moment ago, and leaves the room with the man."},
@@ -479,6 +493,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"pailin",f:"happy",t:"Every camp in this room is already on my tablet. …Enjoy the trip."},
  {n:"nar",show:[{id:"pailin"},{id:"npc:krerk"}],t:"Khun Krerk walks over and shakes Pailin's hand, patting her shoulder twice, like two people who have known each other far longer than anyone here knows."},
  {n:"nar",show:[],t:"The photographer calls every camp up for a group photo in front of the naga banner."},
+ {inject:()=>{HS.met.alicia=1;HS.t="The photo is done and guests start to leave. There is still time to talk to a few more people.";HS.n=0;return rgHall(G,[...RG_ORDER.map(r=>RG_CID0[r]).filter(id=>!HS.met[id]),"krerk",...(G.F.pailin&&G.F.pailin.camp==="player"?[]:["pailin"])],HS,1);}},
  {tr:1,fx:G2=>{for(const r of RG_ORDER)rgTouch(G2,RG_CID[r]);}},{tr:1,n:"coach",t:"Right, back to training. Sixteen belts don't come from looking sharp in a suit."}];}
 /* the week after the first cup: the green-gold contract */
 const RG_C1_CALL={
@@ -2114,7 +2129,7 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
     const intro=again?[]:[{n:"nar",t:`Checked into a hotel in ${D.name}. Everyone drops their bags. ${me.name} sits at the end of the bed, quietly wrapping her hands`},
       T.local?{n:"nar",t:`This trip is a holiday, but tonight the local ring of ${D.name} runs a knockout of eight locals — win three in a row and you're champion of the night. ${me.name} is already signed up`}:
       roadCoachIn(G)?{n:"coach",t:`Tonight ${op.name}, the province champion, fights in front of her home crowd tonight. Don't let the cheering rattle you.`}:{n:"nar",t:`Tonight ${op.name}, the province champion, fights in front of her home crowd tonight. Kru Daeng calls briefly: don't let the cheering rattle you.`}];
-    playScene([...intro,{n:"nar",t:"There's still time before the bout. What now?",choice:menu}],()=>{save();
+    playScene([...intro,{n:"nar",show:[],t:"There's still time before the bout. What now?",choice:menu}],()=>{save();
       if(T.goShop){T.goShop=0;this.shop(T,()=>this.hotel(b,T,go,1),1,1);return;}
       if(T.menuBack){T.menuBack=0;this.hotel(b,T,go,1);return;}
       T.goRing=0;playScene([{n:"nar",t:RG_TO_RING[(G.region.ringN=(G.region.ringN||0)+1)%RG_TO_RING.length]}],()=>go(),{bg:"hotel_room",look:"casual"});},{bg:"hotel_room",look:"casual"});},
@@ -2478,7 +2493,7 @@ ${RG[r].champ}, the new champion of ${RG[r].name} is open to a title challenge a
       const st=c.state==="won"?`${typeof rsMini==="function"?rsMini(r):rgPx("cup")} Champion beaten`:c.state==="series"?`${rgPx("vs")} Title series vs ${esc(C.champ)} ${c.w||0}-${c.l||0}`:c.state==="letter"?`${rgPx("mail")} Ready to challenge ${esc(C.champ)}`:c.state==="lost"?"Waiting for a new challenge":`Belts ${n}/4`;
       const pips=[0,1,2,3].map(i=>`<i class="${i<n||c.state==="won"?"on":""}"></i>`).join("");
       return `<div class="rgp-row" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><em>${pips}</em><span>${st}</span></div>${typeof epLine==="function"?epLine(G,r):""}</div>`;}).join("");
-    return `<section class="px card rg-path"><h3>The road through four regions</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">Story map</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>${pick?"Pick your first region ▸":"Travel ▸"}</button></div></section>`;},
+    return `<section class="px card rg-path"><h3>The road through four regions</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">Story map</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>Hit the road ▸</button></div></section>`;},
   travelHTML(G){const R=G.region,wk=this.tripWeek(G),now=wk===G.week;
     if(R.trip){const T=R.trip,D=ROAD_DEST[T.dest];return `<h2>🚐 Travel · Four Regions Championship</h2><p>Trip booked to <b>${esc(D?D.name:"")}</b> week ${T.wk} booked · ${esc(G.F[T.fid]?G.F[T.fid].name:"")} fights</p><p class="meta">When that week comes, end the week to set off</p><div class="mfoot"><button class="btn" data-act="rgcancel">Cancel trip (refund)</button><button class="btn primary" data-act="closeModal">Close</button></div>`;}
     if(this.regPick(G))return this.regPickHTML(G);

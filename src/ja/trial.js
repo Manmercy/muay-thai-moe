@@ -12,8 +12,10 @@ function trialEnter(){UI.slot=TRIAL_SLOT;UI.modal=null;UI.title=null;UI.creator=
 function trialNew(){if(UI.trBusy)return;UI.trBusy=1;UI.modal=null;toast("ジムを開いています…");
   Promise.all([fetch(`saves/trial4.json?v=${window.MTM_BUILD||Date.now()}`).then(r=>{if(!r.ok)throw 0;return r.json();}),regionLoad()]).then(([s])=>{UI.trBusy=0;if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);
     s=safeFix(s);if(!s)throw 0;const sv=loadSave();G=s;G.trial=1;G.lb={off:1};G.gid="trial"+Date.now().toString(36);G.newsSeen=PATCH.id;G.seed=Math.floor(Math.random()*1e9);if(sv&&sv.player){G.player={name:sv.player.name,gender:sv.player.gender};if(sv.avatar)G.avatar=sv.avatar;}
+    /* v1.91.566: a truck stands in the yard and the first trip can leave this very week — tap it, pick a place, go */
+    G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks.vehicle=[...new Set([...(G.decorUnlocks.vehicle||["none"]),"songthaew"])];G.decor={...(G.decor||{}),vehicle:"songthaew"};G.region.nextTripAbs=Math.min(G.region.nextTripAbs||0,((G.season||1)-1)*52+G.week);
     trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{});}catch(e){}
-    playScene(trialIntro(),()=>{playScene(rgGala(G).filter(s=>s.tr),()=>{G.region.gala=1;G.region.galaDone=1;UI.tab="fights";UI.fsub="region";save();AU.startMusic("hub");render();},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
+    playScene(trialIntro(),()=>{playScene(rgGala(G).filter(s=>s.tr),()=>{G.region.gala=1;G.region.galaDone=1;UI.tab="home";save();AU.startMusic("hub");render();},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
   }).catch(e=>{UI.trBusy=0;console.error(e);if(G&&G.trial){G=null;UI.title="menu";}render();toast("お試しモードを開けませんでした。もう一度お試しください");});}
 /* v1.91.553 (Man 26 Dec): a new player waited through 59 lines before the first tap of their own — now about 20; the full gala stays in Story Mode */
 const trialIntro=()=>[
@@ -23,7 +25,7 @@ const trialIntro=()=>[
  {n:"rin",f:"happy",l:"train",t:"リンです。対戦相手の映像は全員分見て、全部黒いノートに書いています"},
  {n:"ploy",f:"happy",l:"train",t:"プロイ。ここではいちばん年上。何でも聞いて"},
  {n:"fah",f:"happy",l:"train",t:"ファー！ジムでいちばん強いの。名前、覚えときなさい！"},
- {n:"coach",t:"県を選んで、戦う選手を選んで、週を終える。それだけで車は出る。残りは道の上で覚えろ"}];
+ {n:"coach",t:"ジム前の車をタップ。地図で県を選び、同行メンバーを決めたら、すぐ出発できます。"}];
 if(typeof ACT!=="undefined")Object.assign(ACT,{trialnew:()=>trialNew(),
  trialcont:()=>{const s0=trialSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("このセーブは、このバージョンでは開けません");return;}G=s;G.trial=1;trialEnter();withArt(()=>{AU.startMusic("hub");if(G.ended)UI.ending=endingScene(G);render();});}});
 /* the way out: a row at the top of Settings, only in the trial camp (the game stays saved) */

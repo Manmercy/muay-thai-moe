@@ -429,8 +429,31 @@ function rgWarn5(G,n,now){const me=G.player&&G.player.name||"经理";return now?
   {n:"coach",t:`${me} 我听说这次四地区之战，最后会以那伽的五对五收尾`},
   {n:"coach",t:`现在我们拳馆的拳手只有 ${n} 人，如果要走到那一步，最好先多找些人`},
   {n:"coach",t:"老对手，或是跟我们拳馆要好的地区冠军，要是心意相通，说不定他们会想搬过来"}];}
+/* v1.91.566 (Man 28 Dec: "at the opening I should be able to go round and talk to everyone") — a board of faces: whoever has been greeted gets a tick, and it comes back
+   until everyone is done or the manager moves on. The first champion greeted still gets the small bonus, the others none (as before). HS = one evening's memory */
+const RG_WHO={baibua:["拜布","北部"],tabtim:["塔婷","东北部（伊森）"],alicia:["艾丽西亚","中部"],chaba:["查芭","南部"],krerk:["格立先生","主办人"],pailin:["派琳","维克特拳馆"]};
+function rgHall(G,ids,S,bye){const left=ids.filter(id=>!S.met[id]),any=!!bye||Object.keys(S.met).length>0;if(!left.length)return [];
+  const o=id=>({t:RG_WHO[id][0],face:id==="krerk"?"npc_krerk":id+"_casual",at:ids.indexOf(id),sub:RG_WHO[id][1],ok:!!S.met[id],fx:G2=>{if(!S.first&&RG_CID0&&Object.values(RG_CID0).includes(id)){S.first=id;rgMeet(G2,id,1);}S.met[id]=1;},then:[...rgHallTalk(G,id),{inject:()=>rgHall(G,ids,S,bye)}]});
+  const t=S.n++?`还有${left.length}人没打招呼`:S.t||"开幕式结束后，四位冠军走下台，直直走向诗里猜拳馆的桌子";
+  return [{n:"nar",show:[],t,choice:[...left.map(o),...(any?[{t:bye?"就到这里，回拳馆 ▸":"就到这里，继续 ▸"}]:[]),...ids.filter(id=>S.met[id]).map(o)]}];}
+function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
+  if(id==="baibua")return [C("baibua","flustered","是诗里猜拳馆的经理本人耶……拳馆跟我爸爸的一样小，却能来到这里，我一直很想知道是怎么做到的"),
+    ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"你是卡蒂对吧，也是他绍派……我早就听过你的名字了"},C("kati","flustered","我、我也听过拜布的名字！传说中的那招莲开反肘……")])];
+  if(id==="tabtim")return [C("tabtim","happy","经理！塔婷认得你的脸，你们拳馆的直播超好玩的"),
+    ...rgIf(rgIn(G,"ploy"),[{n:"tabtim",with:"ploy",f:"happy",l:"casual",t:"啊！你就是呵叻重拳的珀洛伊，我们家乡的孩子，在清迈的拳馆出了名，塔婷想挨一拳看看"},C("ploy","happy","……想试就上擂台来啊")])];
+  if(id==="alicia")return [C("alicia","happy","Oh，大家都在讲的那间拳馆，本人看起来比影片普通呢……我是在称赞哦"),
+    ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"你就是那个签约前先读完十四页合约的人吧，那支影片的点阅比我的比赛影片还高"},C("rin","happy","当然要读啊，合约最后面的小字，通常是最贵的部分")])];
+  if(id==="chaba")return [C("chaba","happy","……查芭"),{n:"nar",t:"查芭只点了一下头，却在那里站得比需要的还久"},
+    ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"查芭姐！！你是查芭姐对吧！我是茉莉啊，猜也的小茉莉！"},C("chaba","happy","……认错人了"),{n:"nar",t:"查芭转身走开，可是茉莉看到她的耳朵一路红到脖子"},C("mali","sad","……没有认错，茉莉记得")])];
+  if(id==="krerk")return [{n:"npc",who:"格立先生",t:"是诗里猜拳馆吧？你们的历史我读过了。一家不肯关门的小拳馆，我喜欢这样的故事。",choice:[
+      {t:"谢谢您办这么大的赛事",then:[{n:"npc",who:"格立先生",t:"先别谢。等你拿到一座奖杯，我们再好好聊。"}]},
+      {t:"为什么要四个地区都办？",then:[{n:"npc",who:"格立先生",t:"好东西不会只在一个地方。我只是想看它们站上同一个擂台。"}]}]}];
+  if(id==="pailin")return [C("pailin","happy","你们拳馆拿下第一座奖杯的概率是百分之三十一。……我已经往上取整了。",{choice:[
+      {t:"那剩下的六十九呢？",then:[C("pailin","happy","那部分，我想看看你会怎么做。")]},
+      {t:"平板也会算错的",then:[C("pailin","pout","会啊。今年错过两次……两次都是你们拳馆。")]}]})];
+  return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
-function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),R=G.region,meet=(id,v)=>G2=>rgMeet(G2,id,v);return [
+function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),HS={met:{},n:0};return [
  {tr:1,n:"nar",bg:"gala",t:"拳馆的车停在曼谷市中心的饭店前，那伽能量饮料的看板有三层楼高，绿金色的那伽盘着身子昂首立在正中央"},
  {n:"nar",t:"跟真人一样大的那伽吉祥物站在门口挥手，每有客人经过，就打两下空拳给人看"},
  {n:"coach",t:"我上次穿西装是孙子剃度的时候……领口勒得要命"},
@@ -458,16 +481,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {tr:1,n:"npc",who:"主持人",show:[{id:"chaba",l:"casual"}],t:"还有南部冠军，南方扬尘拳……查芭！"},
  {tr:1,n:"chaba",f:"happy",l:"casual",t:"……来打拳，不是来说话"},
  {n:"nar",t:"全场安静了三秒，主持人赶紧请大家鼓掌"},
- {tr:1,n:"nar",t:"开幕式结束后，四位冠军走下台，直直走向诗里猜拳馆的桌子",choice:[
-   {t:"先跟拜布打招呼",fx:meet("baibua",1),then:[{n:"baibua",f:"flustered",l:"casual",t:"是诗里猜拳馆的经理本人耶……拳馆跟我爸爸的一样小，却能来到这里，我一直很想知道是怎么做到的"}]},
-   {t:"先跟塔婷打招呼",fx:meet("tabtim",1),then:[{n:"tabtim",f:"happy",l:"casual",t:"经理！塔婷认得你的脸，你们拳馆的直播超好玩的"}]},
-   {t:"先跟艾丽西亚打招呼",fx:meet("alicia",1),then:[{n:"alicia",f:"happy",l:"casual",t:"Oh，大家都在讲的那间拳馆，本人看起来比影片普通呢……我是在称赞哦"}]},
-   {t:"先跟查芭打招呼",fx:meet("chaba",1),then:[{n:"chaba",f:"happy",l:"casual",t:"……查芭"},{n:"nar",t:"查芭只点了一下头，却在那里站得比需要的还久"}]}]},
- ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"你是卡蒂对吧，也是他绍派……我早就听过你的名字了"},{n:"kati",f:"flustered",l:"casual",t:"我、我也听过拜布的名字！传说中的那招莲开反肘……"}]),
- ...rgIf(ploy,[{n:"tabtim",with:"ploy",f:"happy",l:"casual",t:"啊！你就是呵叻重拳的珀洛伊，我们家乡的孩子，在清迈的拳馆出了名，塔婷想挨一拳看看"},{n:"ploy",f:"happy",l:"casual",t:"……想试就上擂台来啊"}]),
- ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"你就是那个签约前先读完十四页合约的人吧，那支影片的点阅比我的比赛影片还高"},{n:"rin",f:"happy",l:"casual",t:"当然要读啊，合约最后面的小字，通常是最贵的部分"}]),
- ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"查芭姐！！你是查芭姐对吧！我是茉莉啊，猜也的小茉莉！"},{n:"chaba",f:"happy",l:"casual",t:"……认错人了"},
-   {n:"nar",t:"查芭转身走开，可是茉莉看到她的耳朵一路红到脖子"},{n:"mali",f:"sad",l:"casual",t:"……没有认错，茉莉记得"}]),
+ {tr:1,inject:()=>rgHall(G,G.trial?[...RG_ORDER.map(r=>RG_CID0[r]),"krerk"]:RG_ORDER.map(r=>RG_CID0[r]),HS)},
  {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:krit"}],t:"四位冠军回座位之前，一个穿米色西装的男人走过来，在艾丽西亚耳边低语，然后把手机给她看"},
  {n:"alicia",f:"pout",l:"casual",t:"……我先失陪了"},
  {n:"nar",show:[],t:"艾丽西亚看了经理一眼，眼神比刚才冷，然后跟那个男人走出会场"},
@@ -479,6 +493,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"pailin",f:"happy",t:"在场每间拳馆的资料，都已经在我的平板里了……祝各位旅途愉快"},
  {n:"nar",show:[{id:"pailin"},{id:"npc:krerk"}],t:"格立先生走过去跟派琳握手，轻轻拍了她肩膀两下，看起来他们认识的时间，比在场任何人知道的都久"},
  {n:"nar",show:[],t:"摄影师叫各拳馆上台，在那伽看板前拍大合照"},
+ {inject:()=>{HS.met.alicia=1;HS.t="合影结束，客人陆续离场。还有时间再跟几个人打招呼。";HS.n=0;return rgHall(G,[...RG_ORDER.map(r=>RG_CID0[r]).filter(id=>!HS.met[id]),"krerk",...(G.F.pailin&&G.F.pailin.camp==="player"?[]:["pailin"])],HS,1);}},
  {tr:1,fx:G2=>{for(const r of RG_ORDER)rgTouch(G2,RG_CID[r]);}},{tr:1,n:"coach",t:"好了，回去练习吧，十六条腰带可不是穿帅气西装就会来的"}];}
 /* the week after the first cup: the green-gold contract */
 const RG_C1_CALL={
@@ -2114,7 +2129,7 @@ const REGION={
     const intro=again?[]:[{n:"nar",t:`入住饭店 · ${D.name}，大家放下行李，${me.name}坐在床尾静静缠着手带`},
       T.local?{n:"nar",t:`这趟是来玩的，不过今晚当地擂台有比赛，地点在${D.name}，当地八人淘汰赛，连赢三场就是当晚冠军，${me.name}已经报名了`}:
       roadCoachIn(G)?{n:"coach",t:`今晚的对手是${op.name}，府冠军，在她家乡的人面前打，别被欢呼声吓到`}:{n:"nar",t:`今晚的对手是${op.name}，府冠军，在她家乡的人面前打，丹师傅打电话来简短地说：别被欢呼声吓到`}];
-    playScene([...intro,{n:"nar",t:"上场前还有时间，做什么好？",choice:menu}],()=>{save();
+    playScene([...intro,{n:"nar",show:[],t:"上场前还有时间，做什么好？",choice:menu}],()=>{save();
       if(T.goShop){T.goShop=0;this.shop(T,()=>this.hotel(b,T,go,1),1,1);return;}
       if(T.menuBack){T.menuBack=0;this.hotel(b,T,go,1);return;}
       T.goRing=0;playScene([{n:"nar",t:RG_TO_RING[(G.region.ringN=(G.region.ringN||0)+1)%RG_TO_RING.length]}],()=>go(),{bg:"hotel_room",look:"casual"});},{bg:"hotel_room",look:"casual"});},
@@ -2478,7 +2493,7 @@ ${RG[r].champ}（${RG[r].name}冠军）再次接受地区冠军挑战 · 重赛�
       const st=c.state==="won"?`${typeof rsMini==="function"?rsMini(r):rgPx("cup")}已击败冠军`:c.state==="series"?`${rgPx("vs")}冠军赛 对 ${esc(C.champ)} ${c.w||0}-${c.l||0}`:c.state==="letter"?`${rgPx("mail")}可以挑战${esc(C.champ)}`:c.state==="lost"?"等待新的挑战书":`腰带 ${n}/4`;
       const pips=[0,1,2,3].map(i=>`<i class="${i<n||c.state==="won"?"on":""}"></i>`).join("");
       return `<div class="rgp-row" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><em>${pips}</em><span>${st}</span></div>${typeof epLine==="function"?epLine(G,r):""}</div>`;}).join("");
-    return `<section class="px card rg-path"><h3>四地区之路</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">剧情地图</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>${pick?"选择第一个地区 ▸":"出发 ▸"}</button></div></section>`;},
+    return `<section class="px card rg-path"><h3>四地区之路</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">剧情地图</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>出发 ▸</button></div></section>`;},
   travelHTML(G){const R=G.region,wk=this.tripWeek(G),now=wk===G.week;
     if(R.trip){const T=R.trip,D=ROAD_DEST[T.dest];return `<h2>🚐 出行 · 四地区冠军赛</h2><p>已约好前往<b>${esc(D?D.name:"")}</b> 第${T.wk}周 · 出赛：${esc(G.F[T.fid]?G.F[T.fid].name:"")}</p><p class="meta">到了那一周，结束本周后就会出发</p><div class="mfoot"><button class="btn" data-act="rgcancel">取消行程（退款）</button><button class="btn primary" data-act="closeModal">关闭</button></div>`;}
     if(this.regPick(G))return this.regPickHTML(G);

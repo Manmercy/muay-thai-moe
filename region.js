@@ -212,7 +212,9 @@ const ROAD={st:null,
     return el;},
   /* real trip: charge:true takes the money; onArrive(plan) runs after the drive */
   open(destKey,opts={}){if(!ROAD_DEST[destKey])return;const riders=roadRiders(G).map(f=>f.id);
-    this.st={phase:"sheet",dest:destKey,car:roadCarKey(G),front:riders.find(id=>CANON_IDS.includes(id))||null,riders,opts,demo:false};this.el();this.draw();},
+    this.st={phase:"sheet",dest:destKey,car:roadCarKey(G),front:riders.find(id=>CANON_IDS.includes(id))||null,riders,opts,demo:false};this.el();
+    /* v1.91.566 (Man 28 Dec: "…choose who comes, then go"): the bill was settled on the party page, so a paid trip rolls at once — no second sheet. The seat by the driver goes round: whoever has sat there least */
+    if(opts.paid&&!opts.sponsor){const N=G.region?(G.region.frontN=G.region.frontN||{}):{},L=riders.filter(id=>ROAD_SHOTGUN[id]).sort((a,b)=>(N[a]||0)-(N[b]||0)||(G.F[b].bond||0)-(G.F[a].bond||0));if(L.length&&this.st.car!=="none"){this.st.front=L[0];N[L[0]]=(N[L[0]]||0)+1;}this.act("go");return;}this.draw();},
   /* free preview of any region, time, weather and car */
   demo(){const riders=G?roadRiders(G).map(f=>f.id).filter(id=>ROAD_TALK[id]):CANON_IDS.slice();
     this.st={phase:"demo",region:"north",time:"day",wet:false,car:G?roadCarKey(G):"minibus",front:riders[0]||null,riders,demo:true,opts:{}};this.el();this.draw();},
@@ -710,8 +712,31 @@ function rgWarn5(G,n,now){const me=G.player&&G.player.name||"ผู้จัด�
   {n:"coach",t:`${me} ครูได้ข่าวมาว่าศึกสี่ภาคครั้งนี้จะปิดท้ายด้วยไฟต์ห้าต่อห้าของนาคา`},
   {n:"coach",t:`ตอนนี้ค่ายเรามีนักมวยแค่ ${n} คน ถ้าจะไปถึงตรงนั้น หาคนมาเพิ่มไว้ก่อนดีกว่า`},
   {n:"coach",t:"คู่แข่งเก่า หรือแชมป์ภาคที่สนิทกับค่ายเรา ถ้าใจตรงกัน เขาอาจอยากย้ายมาอยู่ด้วยนะ"}];}
+/* v1.91.566 (Man 28 Dec: "at the opening I should be able to go round and talk to everyone") — a board of faces: whoever has been greeted gets a tick, and it comes back
+   until everyone is done or the manager moves on. The first champion greeted still gets the small bonus, the others none (as before). HS = one evening's memory */
+const RG_WHO={baibua:["ใบบัว","ภาคเหนือ"],tabtim:["ทับทิม","ภาคอีสาน"],alicia:["อลิเซีย","ภาคกลาง"],chaba:["ชบา","ภาคใต้"],krerk:["คุณเกริก","ผู้จัดงาน"],pailin:["ไพลิน","ค่ายเวกเตอร์"]};
+function rgHall(G,ids,S,bye){const left=ids.filter(id=>!S.met[id]),any=!!bye||Object.keys(S.met).length>0;if(!left.length)return [];
+  const o=id=>({t:RG_WHO[id][0],face:id==="krerk"?"npc_krerk":id+"_casual",at:ids.indexOf(id),sub:RG_WHO[id][1],ok:!!S.met[id],fx:G2=>{if(!S.first&&RG_CID0&&Object.values(RG_CID0).includes(id)){S.first=id;rgMeet(G2,id,1);}S.met[id]=1;},then:[...rgHallTalk(G,id),{inject:()=>rgHall(G,ids,S,bye)}]});
+  const t=S.n++?`ยังมีอีก ${left.length} คนที่ยังไม่ได้ทัก`:S.t||"พอพิธีเปิดจบ แชมป์ทั้งสี่เดินลงจากเวที แล้วตรงมาที่โต๊ะของค่ายศิริชัย";
+  return [{n:"nar",show:[],t,choice:[...left.map(o),...(any?[{t:bye?"พอแค่นี้ กลับค่าย ▸":"พอแค่นี้ ไปต่อ ▸"}]:[]),...ids.filter(id=>S.met[id]).map(o)]}];}
+function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
+  if(id==="baibua")return [C("baibua","flustered","ผู้จัดการค่ายศิริชัยตัวจริงเลย… ค่ายเล็กเหมือนค่ายพ่อหนู แต่มาถึงงานนี้ได้ หนูอยากรู้มานานแล้วเจ้าว่าทำได้จะได"),
+    ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"กะทิใช่ไหม ท่าเสาเหมือนกัน… หนูได้ยินชื่อมาตั้งนานแล้ว"},C("kati","flustered","ห-หนูก็ได้ยินชื่อใบบัวค่ะ! ศอกบัวบานกลับหลังที่ลือกันนั่น…")])];
+  if(id==="tabtim")return [C("tabtim","happy","พี่ผู้จัดการ! ทับทิมจำหน้าได้ ไลฟ์ค่ายพี่สนุกมากเลย"),
+    ...rgIf(rgIn(G,"ploy"),[{n:"tabtim",with:"ploy",f:"happy",l:"casual",t:"อ้อ! นี่เองพลอยหมัดโคราช ลูกหลานบ้านเราที่ไปดังค่ายเชียงใหม่ ทับทิมอยากลองโดนสักหมัด"},C("ploy","happy","…อยากลองก็ขึ้นเวทีมาสิ")])];
+  if(id==="alicia")return [C("alicia","happy","Oh ค่ายที่ใคร ๆ ก็พูดถึง ตัวจริงดูธรรมดากว่าในคลิปนะคะ …ฉันชมนะ"),
+    ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"เธอคือคนที่อ่านสัญญาสิบสี่หน้าก่อนเซ็นใช่ไหม? คลิปนั้นยอดวิวเยอะกว่าคลิปไฟต์ฉันอีกนะ"},C("rin","happy","ก็ต้องอ่านสิคะ ตัวหนังสือเล็ก ๆ ท้ายสัญญามักเป็นส่วนที่แพงที่สุด")])];
+  if(id==="chaba")return [C("chaba","happy","…ชบา"),{n:"nar",t:"ชบาพยักหน้าครั้งเดียว แต่ยืนอยู่ตรงนั้นนานกว่าที่จำเป็น"},
+    ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"พี่ชบา!! พี่ชบาใช่ไหมคะ! มะลิเองไง มะลิตัวเล็กที่ไชยา!"},C("chaba","happy","…จำผิดคนแล้ว"),{n:"nar",t:"ชบาหันหลังเดินไป แต่มะลิทันเห็นว่าหูของเธอแดงไปถึงต้นคอ"},C("mali","sad","…ไม่ผิดคนหรอก มะลิจำได้")])];
+  if(id==="krerk")return [{n:"npc",who:"คุณเกริก",t:"ค่ายศิริชัยใช่ไหมครับ ผมอ่านประวัติค่ายคุณแล้ว ค่ายเล็กที่ไม่ยอมปิด ผมชอบเรื่องแบบนี้",choice:[
+      {t:"ขอบคุณที่จัดงานใหญ่ขนาดนี้",then:[{n:"npc",who:"คุณเกริก",t:"อย่าเพิ่งขอบคุณครับ ได้ถ้วยสักใบแล้วเราค่อยคุยกันยาว ๆ"}]},
+      {t:"ทำไมต้องไปถึงสี่ภาค",then:[{n:"npc",who:"คุณเกริก",t:"ของดีไม่ได้อยู่ที่เดียวครับ ผมแค่อยากเห็นมันมายืนอยู่บนเวทีเดียวกัน"}]}]}];
+  if(id==="pailin")return [C("pailin","happy","ค่ายคุณมีโอกาสได้ถ้วยใบแรกสามสิบเอ็ดเปอร์เซ็นต์ค่ะ …ฉันปัดขึ้นให้แล้ว",{choice:[
+      {t:"แล้วอีกหกสิบเก้าล่ะ",then:[C("pailin","happy","คือส่วนที่ฉันอยากเห็นว่าคุณจะทำยังไงค่ะ")]},
+      {t:"แท็บเล็ตก็คิดผิดได้นะ",then:[C("pailin","pout","ได้ค่ะ ปีนี้ผิดไปสองครั้ง …ทั้งสองครั้งเป็นค่ายคุณ")]}]})];
+  return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
-function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),R=G.region,meet=(id,v)=>G2=>rgMeet(G2,id,v);return [
+function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),HS={met:{},n:0};return [
  {tr:1,n:"nar",bg:"gala",t:"รถของค่ายจอดหน้าโรงแรมกลางกรุงเทพฯ ป้ายนาคาเอเนอร์จี้ดริงค์สูงเท่าตึกสามชั้น พญานาคสีเขียวทองขดตัวชูคออยู่กลางป้าย"},
  {n:"nar",t:"มาสคอตพญานาคตัวเท่าคนยืนโบกมืออยู่หน้าประตู ทุกครั้งที่มีแขกเดินผ่าน มันจะชกลมให้ดูสองที"},
  {n:"coach",t:"ครูใส่สูทครั้งล่าสุดตอนงานบวชหลานชาย… คอเสื้อมันรัดชะมัด"},
@@ -739,16 +764,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {tr:1,n:"npc",who:"พิธีกร",show:[{id:"chaba",l:"casual"}],t:"และแชมป์ภาคใต้ หมัดใต้ฝุ่น… ชบา!"},
  {tr:1,n:"chaba",f:"happy",l:"casual",t:"…มาชก ไม่ได้มาแหลง"},
  {n:"nar",t:"ห้องเงียบไปสามวินาที แล้วพิธีกรก็รีบชวนทุกคนปรบมือ"},
- {tr:1,n:"nar",t:"พอพิธีเปิดจบ แชมป์ทั้งสี่เดินลงจากเวที แล้วตรงมาที่โต๊ะของค่ายศิริชัย",choice:[
-   {t:"ทักใบบัวก่อน",fx:meet("baibua",1),then:[{n:"baibua",f:"flustered",l:"casual",t:"ผู้จัดการค่ายศิริชัยตัวจริงเลย… ค่ายเล็กเหมือนค่ายพ่อหนู แต่มาถึงงานนี้ได้ หนูอยากรู้มานานแล้วเจ้าว่าทำได้จะได"}]},
-   {t:"ทักทับทิมก่อน",fx:meet("tabtim",1),then:[{n:"tabtim",f:"happy",l:"casual",t:"พี่ผู้จัดการ! ทับทิมจำหน้าได้ ไลฟ์ค่ายพี่สนุกมากเลย"}]},
-   {t:"ทักอลิเซียก่อน",fx:meet("alicia",1),then:[{n:"alicia",f:"happy",l:"casual",t:"Oh ค่ายที่ใคร ๆ ก็พูดถึง ตัวจริงดูธรรมดากว่าในคลิปนะคะ …ฉันชมนะ"}]},
-   {t:"ทักชบาก่อน",fx:meet("chaba",1),then:[{n:"chaba",f:"happy",l:"casual",t:"…ชบา"},{n:"nar",t:"ชบาพยักหน้าครั้งเดียว แต่ยืนอยู่ตรงนั้นนานกว่าที่จำเป็น"}]}]},
- ...rgIf(rgIn(G,"kati"),[{n:"baibua",with:"kati",f:"happy",l:"casual",t:"กะทิใช่ไหม ท่าเสาเหมือนกัน… หนูได้ยินชื่อมาตั้งนานแล้ว"},{n:"kati",f:"flustered",l:"casual",t:"ห-หนูก็ได้ยินชื่อใบบัวค่ะ! ศอกบัวบานกลับหลังที่ลือกันนั่น…"}]),
- ...rgIf(ploy,[{n:"tabtim",with:"ploy",f:"happy",l:"casual",t:"อ้อ! นี่เองพลอยหมัดโคราช ลูกหลานบ้านเราที่ไปดังค่ายเชียงใหม่ ทับทิมอยากลองโดนสักหมัด"},{n:"ploy",f:"happy",l:"casual",t:"…อยากลองก็ขึ้นเวทีมาสิ"}]),
- ...rgIf(rgIn(G,"rin"),[{n:"alicia",with:"rin",f:"happy",l:"casual",t:"เธอคือคนที่อ่านสัญญาสิบสี่หน้าก่อนเซ็นใช่ไหม? คลิปนั้นยอดวิวเยอะกว่าคลิปไฟต์ฉันอีกนะ"},{n:"rin",f:"happy",l:"casual",t:"ก็ต้องอ่านสิคะ ตัวหนังสือเล็ก ๆ ท้ายสัญญามักเป็นส่วนที่แพงที่สุด"}]),
- ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"พี่ชบา!! พี่ชบาใช่ไหมคะ! มะลิเองไง มะลิตัวเล็กที่ไชยา!"},{n:"chaba",f:"happy",l:"casual",t:"…จำผิดคนแล้ว"},
-   {n:"nar",t:"ชบาหันหลังเดินไป แต่มะลิทันเห็นว่าหูของเธอแดงไปถึงต้นคอ"},{n:"mali",f:"sad",l:"casual",t:"…ไม่ผิดคนหรอก มะลิจำได้"}]),
+ {tr:1,inject:()=>rgHall(G,G.trial?[...RG_ORDER.map(r=>RG_CID0[r]),"krerk"]:RG_ORDER.map(r=>RG_CID0[r]),HS)},
  {n:"nar",show:[{id:"alicia",l:"casual"},{id:"npc:krit"}],t:"ก่อนแชมป์ทั้งสี่จะเดินกลับโต๊ะ ผู้ชายในสูทสีเบจเดินเข้ามากระซิบข้างหูอลิเซีย แล้วยื่นมือถือให้ดู"},
  {n:"alicia",f:"pout",l:"casual",t:"…ขอตัวก่อนนะคะ"},
  {n:"nar",show:[],t:"อลิเซียมองมาที่ผู้จัดการแวบเดียว สายตาเย็นลงกว่าเมื่อครู่ แล้วเดินออกจากห้องไปกับผู้ชายคนนั้น"},
@@ -760,6 +776,7 @@ function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const
  {n:"pailin",f:"happy",t:"ข้อมูลของทุกค่ายในห้องนี้อยู่ในแท็บเล็ตของฉันหมดแล้วค่ะ …ขอให้สนุกกับการเดินทางนะคะ"},
  {n:"nar",show:[{id:"pailin"},{id:"npc:krerk"}],t:"คุณเกริกเดินเข้าไปจับมือไพลิน ตบไหล่เบา ๆ สองที ท่าทางเหมือนคนที่รู้จักกันมานานกว่าที่ใครในห้องรู้"},
  {n:"nar",show:[],t:"ช่างภาพเรียกทุกค่ายขึ้นถ่ายรูปหมู่หน้าป้ายพญานาค"},
+ {inject:()=>{HS.met.alicia=1;HS.t="ถ่ายรูปเสร็จ แขกเริ่มทยอยกลับ ยังพอมีเวลาทักคนอีก";HS.n=0;return rgHall(G,[...RG_ORDER.map(r=>RG_CID0[r]).filter(id=>!HS.met[id]),"krerk",...(G.F.pailin&&G.F.pailin.camp==="player"?[]:["pailin"])],HS,1);}},
  {tr:1,fx:G2=>{for(const r of RG_ORDER)rgTouch(G2,RG_CID[r]);}},{tr:1,n:"coach",t:"เอาล่ะ กลับไปซ้อมกัน เข็มขัดสิบหกเส้นไม่ได้มาเพราะใส่สูทหล่อหรอก"}];}
 /* the week after the first cup: the green-gold contract */
 const RG_C1_CALL={
@@ -2391,7 +2408,7 @@ const REGION={
     const intro=again?[]:[{n:"nar",t:`เช็กอินโรงแรมใน${D.name} ทุกคนวางกระเป๋า ${me.name}นั่งพันมืออยู่ปลายเตียงเงียบ ๆ`},
       T.local?{n:"nar",t:`ทริปนี้มาเที่ยว แต่คืนนี้เวทีท้องถิ่น${D.name}จัดศึกน็อกเอาต์ คนท้องถิ่นแปดคน ใครชนะสามไฟต์รวดคือแชมป์ประจำคืน ${me.name}ลงชื่อไว้แล้ว`}:
       roadCoachIn(G)?{n:"coach",t:`คืนนี้${op.name} แชมป์ประจำจังหวัด ชกต่อหน้าคนบ้านเขา อย่าตื่นเสียงเชียร์`}:{n:"nar",t:`คืนนี้${op.name} แชมป์ประจำจังหวัด ชกต่อหน้าคนบ้านเขา ครูแดงโทรมาสั้น ๆ ว่าอย่าตื่นเสียงเชียร์`}];
-    playScene([...intro,{n:"nar",t:"ยังมีเวลาก่อนขึ้นชก ทำอะไรดี?",choice:menu}],()=>{save();
+    playScene([...intro,{n:"nar",show:[],t:"ยังมีเวลาก่อนขึ้นชก ทำอะไรดี?",choice:menu}],()=>{save();
       if(T.goShop){T.goShop=0;this.shop(T,()=>this.hotel(b,T,go,1),1,1);return;}
       if(T.menuBack){T.menuBack=0;this.hotel(b,T,go,1);return;}
       T.goRing=0;playScene([{n:"nar",t:RG_TO_RING[(G.region.ringN=(G.region.ringN||0)+1)%RG_TO_RING.length]}],()=>go(),{bg:"hotel_room",look:"casual"});},{bg:"hotel_room",look:"casual"});},
@@ -2751,7 +2768,7 @@ const REGION={
       const st=c.state==="won"?`${typeof rsMini==="function"?rsMini(r):rgPx("cup")}พิชิตแชมป์แล้ว`:c.state==="series"?`${rgPx("vs")}ชิงแชมป์กับ${esc(C.champ)} ${c.w||0}-${c.l||0}`:c.state==="letter"?`${rgPx("mail")}พร้อมท้าชิง${esc(C.champ)}`:c.state==="lost"?"รอคำท้าครั้งใหม่":`เข็มขัด ${n}/4`;
       const pips=[0,1,2,3].map(i=>`<i class="${i<n||c.state==="won"?"on":""}"></i>`).join("");
       return `<div class="rgp-row" style="--rc:${C.col}"><div class="rgp-h"><b>${esc(C.name)}</b><em>${pips}</em><span>${st}</span></div>${typeof epLine==="function"?epLine(G,r):""}</div>`;}).join("");
-    return `<section class="px card rg-path"><h3>เส้นทางสี่ภาค</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">แผนที่เนื้อเรื่อง</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>${pick?"เลือกภาคแรก ▸":"ออกเดินทาง ▸"}</button></div></section>`;},
+    return `<section class="px card rg-path"><h3>เส้นทางสี่ภาค</h3>${rows}<div class="mfoot"><button class="btn" data-act="arcmap" data-v="4">แผนที่เนื้อเรื่อง</button><button class="btn primary" data-act="rgtravel" ${ok?"":"disabled"}>ออกเดินทาง ▸</button></div></section>`;},
   travelHTML(G){const R=G.region,wk=this.tripWeek(G),now=wk===G.week;
     if(R.trip){const T=R.trip,D=ROAD_DEST[T.dest];return `<h2>🚐 เดินทาง · ศึกชิงเจ้าสี่ภาค</h2><p>นัดเดินทางไป<b>${esc(D?D.name:"")}</b> สัปดาห์ ${T.wk} แล้ว · ${esc(G.F[T.fid]?G.F[T.fid].name:"")}ขึ้นชก</p><p class="meta">ถึงสัปดาห์นั้น กดจบสัปดาห์แล้วออกเดินทาง</p><div class="mfoot"><button class="btn" data-act="rgcancel">ยกเลิกทริป (คืนเงิน)</button><button class="btn primary" data-act="closeModal">ปิด</button></div>`;}
     if(this.regPick(G))return this.regPickHTML(G);
@@ -7741,6 +7758,147 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
 
 if(typeof REGION!=="undefined"&&!REGION.__rk){REGION.__rk=1;const w0=REGION.weekly;REGION.weekly=function(G){w0.call(this,G);try{rkWeekly(G);}catch(e){console.error(e);}};}
 
+/* v1.91.566 (Man 28 Dec: "tap the truck → a pixel map of Thailand with the places to choose → confirm the fuel → choose who comes, a better layout → go"):
+   the way out of the gate in four screens. The map is painted from public-domain province borders (Natural Earth); a/rmap.webp is 195×333 drawn at whole
+   pixels, a/rmap_lk_* darkens a region that is still closed, a/rmap_ol_* lights the one being looked at.
+   Screens keep the old modal names (rgtravel = map + confirm, rgplan = who comes), so the guide, the stats and the back button still know where they are.
+   Nothing about cost, seats, booking or opponents changes here. */
+const RM_PIN={ /* x,y on the 195×333 map (nudged apart so a thumb can hit each one) · side the name sits on */
+ chiangrai:[64,21,"l"],nan:[85,45,"r"],lampang:[61,62,"r"],uttaradit:[74,83,"r"],
+ udon:[126,73,"r"],khonkaen:[122,98,"r"],buriram:[133,131,"b"],ubon:[167,119,"b"],
+ lopburi:[86,121,"l"],suphan:[61,138,"l"],phetchaburi:[62,168,"l"],chanthaburi:[112,177,"r"],
+ chumphon:[50,221,"r"],surat:[55,246,"r"],nakhonsi:[67,268,"r"],songkhla:[82,294,"r"]};
+const RM_CAMP=[44,42],RM_FIN={north:[35,66,"b"],isan:[107,128,"t"],central:[85,146,"b"],south:[29,279,"b"]};
+const RM_VAN=[["....kkkkkkkkk...",".kkggggggggggkk.","kggwwgwwgwwgbbk.","kggwwgwwgwwgbbbk","kggggggggggggggk","kyggggggggggggyk","kkkddkkkkkkddkkk","..kdwk....kdwk..","...kk......kk..."],{k:"#1c1230",g:"#2f8a4f",w:"#dff3ff",b:"#8fd3ff",y:"#ffd65a",d:"#3a3550"}];
+let RM_VANU=null;const rmVan=()=>RM_VANU=RM_VANU||pxIcon(RM_VAN[0],RM_VAN[1]);
+const rmFuelBand={cheap:"ถูก",mid:"ปกติ",high:"แพง"};
+/* before the first belt every region can still be the first one, even when one was picked on the old page */
+function rmFree(G){const R=G.region;return REGION.regPick(G)||(!!R.first&&rgEd(G)===1&&!REGION.beltTotal(G)&&!Object.keys(R.arrived||{}).length&&!R.trip);}
+/* who comes by default: the girl with a story there first, then the closest, as many as the car seats */
+function rmParty(G,dest){const max=roadSeats(G),cand=roster(G).filter(f=>!f.injury||f.injury<3);
+  if(!UI.rgParty){const pr=REGION.pairDue(G,dest);UI.rgParty=[...cand].sort((a,b)=>(b.id===pr)-(a.id===pr)||(b.bond||0)-(a.bond||0)).map(f=>f.id).slice(0,max);}
+  UI.rgParty=UI.rgParty.filter(id=>cand.some(f=>f.id===id)).slice(0,max);return cand;}
+function rmLeg(a,b){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,k=Math.min(16,L*.16);return `M${a[0]} ${a[1]} Q${(mx+dy/L*k).toFixed(1)} ${(my-dx/L*k).toFixed(1)} ${b[0]} ${b[1]}`;}
+let RM_LAST="";
+Object.assign(REGION,{
+  travelHTML(G){this.css();const R=G.region,T=R.trip,wk=this.tripWeek(G),free=rmFree(G);
+    if(UI.rgSel&&!RM_PIN[UI.rgSel])UI.rgSel=null;const sel=T?T.dest:UI.rgSel,sr=sel?ROAD_DEST[sel].r:null,key="m:"+(sel||""),fresh=RM_LAST!==key;RM_LAST=key;
+    const open=r=>free||this.regOpen(G,r),at=(x,y)=>`left:${(x/195*100).toFixed(2)}%;top:${(y/333*100).toFixed(2)}%`;
+    const pins=RG_ORDER.map(r=>{const C=RG[r],B=(R.belts||{})[r]||{},op=open(r);return C.prov.map(p=>{const D=ROAD_DEST[p],P=RM_PIN[p];if(!D||!P)return "";const got=!!B[p],ep=op&&typeof epDueAt==="function"?epDueAt(G,p):null;
+      return `<button class="rm-pin s-${P[2]}${got?" got":""}${op?"":" lock"}${sel===p?" on":""}${ep?" due":""}" style="${at(P[0],P[1])};--rc:${C.col}" data-act="rgmpin" data-v="${p}" data-r="${r}" aria-label="${esc(D.name)}${got?" ได้เข็มขัดแล้ว":""}"><i>${rgPx(!op?"lock":got?"belt":"vs")}</i><span>${esc(p==="ubon"?"อุบลฯ":D.name)}</span>${ep?`<em>${rgPx("mail")}</em>`:""}</button>`;}).join("")
+      +(()=>{const F=RM_FIN[r],c=(R.champ||{})[r]||{},hot=op&&this.beltCount(G,r)>=4&&c.state!=="won"&&c.state!=="locked",blink=c.state==="letter"||(c.state==="series"&&c.visit==="due"),won=c.state==="won",cid=this.champId[r]||RG_CID0[r],im=G.F[cid]&&REGIONAL_IDS.includes(cid)?faceSrc(cid,"happy"):`${ASSET}${RG_CID0[r]}_happy_face.webp`;
+        return `<button class="rm-pin fin s-${F[2]}${hot?" ready":""}${hot&&blink?" hot":""}${won?" won":""}${op?"":" lock"}" style="${at(F[0],F[1])};--rc:${C.col}" data-act="rgmfin" data-v="${r}" data-r="${r}" aria-label="แชมป์${esc(C.name)}"><i><img src="${im}" alt=""></i><span>${esc(C.champ)}</span></button>`;})();}).join("");
+    const shades=RG_ORDER.filter(r=>!open(r)).map(r=>`<img class="rm-ly" src="${ASSET}rmap_lk_${r}.webp" alt="">`).join("")+(sr?`<img class="rm-ly rm-ol" src="${ASSET}rmap_ol_${sr}.webp" alt="">`:"");
+    const sp=sel?RM_PIN[sel]:null,route=sp?`<svg class="rm-rt" viewBox="0 0 195 333" aria-hidden="true"><path class="b" d="${rmLeg(RM_CAMP,sp)}"/><path class="f" d="${rmLeg(RM_CAMP,sp)}"/></svg>`:"";
+    const car=roadCarKey(G),ft=roadFuelOf(car),fp=roadFuel(G,gameWeek(G),ft),fb=roadFuelBand(fp,ft),belts=this.beltTotal(G);
+    const say=T?"นัดทริปไว้แล้ว":!wk?"ปีนี้ไม่มีสัปดาห์ว่างแล้ว":free?"แตะจังหวัดแรกที่อยากไป":this.regAll(G)?"แตะจังหวัดที่อยากไป":`ได้ 2 เข็มขัดแล้วเปิดอีก 3 ภาค`;
+    return `<div class="rm${sel?" has":""}"><div class="rm-view"><div class="rm-map" style="--sh:${sp?Math.max(0,(sp[1]-92)/333*100).toFixed(1):0}%"><img class="rm-base" alt="แผนที่ประเทศไทย" src="${ASSET}rmap.webp">${shades}${route}
+        <div class="rm-camp" style="${at(RM_CAMP[0],RM_CAMP[1])}"><i>${rmVan()}</i><span>ค่ายเรา</span></div>${pins}
+        <div class="rm-top"><h2>ไปไหนดี</h2><p>${say}</p><b>${rgPx("belt")}${belts}/16</b></div>
+        <div class="rm-info">${car==="none"?`<span>${esc(roadCarName(car))}</span><small>ซื้อตั๋วรายหัว</small>`:`<small>${esc(ROAD_FUELS[ft].n)}</small><b class="${fb}">฿${fp.toFixed(2)} <u>${rmFuelBand[fb]}</u></b>`}<small>เงินค่าย</small><b>${fmt(G.cash)}</b></div></div></div>
+      ${T?this.rmBooked(G,T):sel?this.rmConfirm(G,sel,wk,free,fresh):""}${G.devTravel&&!sel?`<div class="rm-dev">${this.travelDevHTML(G)}</div>`:""}</div>`;},
+  rmHead(dest){const D=ROAD_DEST[dest],C=RG[D.r],bg=dest==="chanthaburi"?"bg_region_east":`bg_ring_${dest}`;return `<div class="rm-ph" style="--rc:${C.col};background-image:url(${ASSET}${bg}.webp)"><small>${esc(C.name)}</small><h3>${esc(D.name)}</h3></div>`;},
+  rmBooked(G,T){const f=G.F[T.fid],o=G.F[T.opp];return `<section class="rm-sheet" style="--rc:${RG[ROAD_DEST[T.dest].r].col}">${this.rmHead(T.dest)}<div class="rm-bd"><p class="rm-l"><b>สัปดาห์ ${T.wk}</b> · ${f?esc(f.name):""} พบ ${o?esc(o.name):""}</p><p class="meta">ถึงสัปดาห์นั้น กดจบสัปดาห์ รถก็ออก</p></div>
+      <div class="rm-ft"><button class="btn" data-act="rgcancel">ยกเลิก คืนเงิน</button><button class="btn primary" data-act="closeModal">ปิด</button></div></section>`;},
+  /* screen 3: one province, one bill, yes or no */
+  rmConfirm(G,dest,wk,free,fresh){const D=ROAD_DEST[dest],C=RG[D.r],R=G.region,got=!!((R.belts||{})[D.r]||{})[dest],ep=typeof epDueAt==="function"?epDueAt(G,dest):null;rmParty(G,dest);
+    /* who would like to come along for this chapter (was on the old list, v1.91.543) */
+    const way=ep&&typeof EP_WAYS!=="undefined"?(EP_WAYS[ep.id]||[]).find(x=>x.need&&x.need!==epCid(D.r)&&rgIn(G,x.need)):null,nm=way?(G.F[way.need]?G.F[way.need].name:EP_HINT[way.need]||""):"";
+    const abs=this.base(G)+(wk||G.week),P=roadPlan(G,dest,null,abs),bus=P.car==="none",W=RG_PSP[dest],n=this.beltTotal(G),poor=G.cash<Math.max(0,P.fuel+P.toll);
+    const facts=[[`${D.km}`,"กม."],[P.nights||"วันเดียว",P.nights?"คืนที่พัก":"ไปกลับ"],[`+${P.fat}`,"ความล้า"]];
+    return `<section class="rm-sheet${fresh?" in":""}" style="--rc:${C.col}">${this.rmHead(dest)}<div class="rm-bd">
+      <div class="rm-op"><i style="background-image:url(${ASSET}rgp_${dest}_sheet.webp)"></i><span>${got?`<b>ศึกเวทีท้องถิ่น</b><small>ได้เข็มขัดแล้ว · มาเที่ยว ชก 3 ไฟต์รวด</small>`:`<b>${esc(this.oppName(G,dest))}</b><small>แชมป์จังหวัด Lv.${rgBeltLv(G,n)}${W?` · ถนัด${WNAME[W[1]]}`:""}</small>`}${ep?`<small class="rm-ep">${rgPx("mail")}มีเรื่องของ${esc(C.champ)}รออยู่</small>`:""}${nm?`<small>${esc(nm)+"น่าจะอยากไปด้วย"}</small>`:""}</span></div>
+      <div class="rm-fa">${facts.map(x=>`<span><b>${x[0]}</b><small>${x[1]}</small></span>`).join("")}</div>
+      <div class="rm-oil"><span>${bus?"ค่าตั๋วรถทัวร์ ไป-กลับ":P.ft==="ev"?"ค่าชาร์จไฟ ไป-กลับ":"ค่าน้ำมัน ไป-กลับ"}<small>${bus?"ต่อคน":`${Math.round(P.litres)} ${P.unit||"ลิตร"} × ฿${P.price.toFixed(2)}${P.toll?` · ทางด่วน ${fmt(P.toll)}`:""}`}</small></span><b>${fmt(bus?Math.round(P.bus/Math.max(1,P.onBus)):P.fuel)}</b></div>
+      <p class="meta">${free?`เริ่มที่${esc(C.name)} · ได้ 2 เข็มขัดแล้วเปิดอีก 3 ภาค`:"ค่ากินค่าที่พักคิดตามจำนวนคนในหน้าถัดไป"}</p></div>
+      <div class="rm-ft"><button class="btn" data-act="rgmback">◂ เลือกใหม่</button><button class="btn primary" data-act="rgmok" data-v="${dest}" ${wk&&!poor?"":"disabled"}>${!wk?"ไม่มีสัปดาห์ว่าง":poor?"เงินไม่พอ":"ตกลง ไปที่นี่ ▸"}</button></div></section>`;},
+  /* screen 4: everyone on one page — tap a card to bring her along, the glove picks who fights */
+  planHTML(dest){this.css();const D=ROAD_DEST[dest],C=RG[D.r],R=G.region,wk=this.tripWeek(G);if(!wk)return `<div class="rm-pl"><h2>${esc(D.name)}</h2><p>ปีนี้ไม่มีสัปดาห์ว่างให้เดินทางแล้ว</p></div>`;
+    const cand=rmParty(G,dest),max=roadSeats(G),RD=this.riders(G,wk),got=!!((R.belts||{})[D.r]||{})[dest],pr=this.pairDue(G,dest),coach=roadCoachAvail(G),cin=roadCoachIn(G),bus=roadCarKey(G)==="none";
+    const go=RD.filter(f=>UI.rgParty.includes(f.id));if(!UI.rgFid||!go.some(f=>f.id===UI.rgFid)){const b=[...go].sort((a,b)=>(b.lvl||1)-(a.lvl||1)||(a.fatigue||0)-(b.fatigue||0))[0];UI.rgFid=b?b.id:null;}
+    const me=UI.rgFid&&G.F[UI.rgFid],now=wk===G.week,abs=this.base(G)+wk,P=roadPlan(G,dest,null,abs),poor=G.cash<P.total,W=RG_PSP[dest],lv=rgBeltLv(G,this.beltTotal(G));
+    const line=(k,v)=>v?`<div class="kv-row"><span>${k}</span><b class="num">${fmt(v)}</b></div>`:"";
+    const card=f=>{const on=UI.rgParty.includes(f.id),full=!on&&UI.rgParty.length>=max,fit=RD.some(x=>x.id===f.id),ft=f.id===UI.rgFid,fg=Math.round(f.fatigue||0);
+      return `<div class="rmc${on?" on":""}${ft?" ft":""}${full?" full":""}" style="--fc:${f.color||"#d9a21b"}"><button class="rmc-m" data-act="rgparty" data-v="${f.id}" aria-pressed="${on}" ${full?"disabled":""}>${faceImg(f)}<b>${esc(f.name)}</b><small>${fit?`Lv.${f.lvl||1} · <u class="${fg>=60?"bad":fg>=35?"mid":""}">ล้า ${fg}</u>`:f.injury?`เจ็บอีก ${f.injury} สัปดาห์`:"ชกไม่ได้"}</small>${pr===f.id?`<em>${rgPx("chat")}มีเรื่องกับ${esc(C.champ)}</em>`:""}</button>
+        <button class="rmc-f" data-act="rgfid" data-v="${f.id}" aria-pressed="${ft}" ${fit&&(!full||on)?"":"disabled"}>${ft?"ขึ้นชก":fit?"ให้ขึ้นชก":"ไปเชียร์"}</button></div>`;};
+    const cc=coach?`<div class="rmc coach${cin?" on":""}" style="--fc:#d98a4a"><button class="rmc-m" data-act="rgcoach" aria-pressed="${cin}"><img class="face" src="${faceSrc("coach","happy")}" alt=""><b>ครูแดง</b><small>${cin?"แนะนำมุมเวที":"อยู่เฝ้าค่าย"}</small></button><span class="rmc-f">${cin?"ไปด้วย":"ไม่ไป"}</span></div>`:"";
+    const net=typeof weeklyNet==="function"?weeklyNet(G):0,left=G.cash-P.total,thin=!poor&&net<0&&left<-net*4;
+    return `<div class="rm-pl" style="--rc:${C.col}"><header><button class="btn sm" data-act="rgmmap" aria-label="กลับไปแผนที่">◂</button><h2>ใครไป${esc(D.name)}</h2><span class="rm-seat">${bus?UI.rgParty.length:`${UI.rgParty.length}/${max}`} ที่นั่ง</span></header>
+      <div class="rm-vs" style="background-image:url(${ASSET}${dest==="chanthaburi"?"bg_region_east":`bg_ring_${dest}`}.webp)"><div class="a">${me?`<img src="${stand(me.id,"fight","happy")}" alt="" style="--cx:${((STANDFIT[`${me.id}_fight_happy`]||[0,0,.5])[2]*100).toFixed(1)}%">`:""}<span><b>${me?esc(me.name):"ยังไม่เลือก"}</b><small>${me?`Lv.${me.lvl||1}`:"แตะ “ให้ขึ้นชก”"}</small></span></div><i class="vs">VS</i>
+        <div class="b"><i style="background-image:url(${ASSET}rgp_${dest}_sheet.webp)"></i><span><b>${got?"เวทีท้องถิ่น":esc(this.oppName(G,dest))}</b><small>${got?"3 ไฟต์รวด":`Lv.${lv}${W?` · ${WNAME[W[1]]}`:""}`}</small></span></div></div>
+      <div class="rm-grid pxscroll">${cand.map(card).join("")}${cc}</div>
+      <footer>${this.lvWarn(G,me)}<details class="rm-bill"${UI.rgBill?" open":""}><summary data-act="rgmbill"><span>ค่าเดินทางรวม <b class="${poor?"redt":"goldt"}">${fmt(P.total)}</b></span><small class="${poor||thin?"redt":""}">เหลือ ${fmt(left)}</small></summary>
+        <div>${line(`${P.ft==="ev"?"ไฟฟ้า":"น้ำมัน"} ${Math.round(P.litres)} ${P.unit||"ลิตร"}`,P.fuel)}${line("ทางด่วน",P.toll)}${line(`ตั๋วรถทัวร์ × ${P.onBus}`,P.bus)}${line(`ที่พัก ${P.nights} คืน`,P.lodge)}${line(`ค่ากิน × ${P.people} คน (รวมผู้จัดการ${cin?"และครูแดง":""})`,P.food)}${P.help?`<div class="kv-row"><span>ผู้จัดช่วยออก</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}</div></details>
+        ${thin?`<p class="redt">เงินที่เหลือจ่ายค่าค่ายได้อีกราว ${Math.max(0,Math.floor(left/-net))} สัปดาห์</p>`:""}
+        ${this.canQuick(G,dest)?`<label class="rg-quick"><input type="checkbox" data-act="rgquick" ${R.quickPref?"checked":""}> ไปแบบรวบรัด <small class="meta">ข้ามฉากขับรถและโรงแรม</small></label>`:""}
+        <button class="btn primary rm-go" data-act="${now?"rggonow":"rggo"}" data-v="${dest}" ${me&&!poor?"":"disabled"}>${poor?"เงินไม่พอ":!me?"เลือกคนขึ้นชกก่อน":now?`<b>ออกเดินทาง ▸</b><small>จบสัปดาห์นี้แล้วไปเลย</small>`:`<b>จองสัปดาห์ ${wk} ▸</b><small>ถึงเวลากดจบสัปดาห์ รถก็ออก</small>`}</button></footer></div>`;}
+});
+if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo,_fid=ACT.rgfid,_pt=ACT.rgparty;Object.assign(ACT,{
+  rgtravel:function(d){if(!(UI.modal&&UI.modal.type==="rgtravel")){UI.rgSel=null;RM_LAST="";}return _tr.call(ACT,d);},
+  rgmpin:d=>{const D=ROAD_DEST[d.v];if(!D||!G.region||G.region.trip)return;if(!rmFree(G)&&!REGION.regOpen(G,D.r)){toast(REGION.regNeed(D.r));return;}AU.sfx&&AU.sfx("ui");UI.rgParty=null;UI.rgFid=null;UI.rgSel=UI.rgSel===d.v?null:d.v;render();},
+  rgmback:()=>{UI.rgSel=null;render();},
+  rgmmap:()=>{const k=UI.modal&&UI.modal.dest;UI.rgSel=k||null;RM_LAST="m:"+(k||"");UI.modal={type:"rgtravel"};render();},
+  rgmok:d=>{UI.rgFid=null;UI.rgBill=false;AU.sfx&&AU.sfx("sign");UI.modal={type:"rgplan",dest:d.v};render();},
+  rgmfin:d=>{const r=d.v,c=(G.region.champ||{})[r]||{},C=RG[r];if(!REGION.regOpen(G,r)&&!rmFree(G)){toast(REGION.regNeed(r));return;}if(c.state==="won"){toast(`พิชิต${C.champ}แล้ว`);return;}
+    const n=REGION.beltCount(G,r);if(n<4||c.state==="locked"){toast(`${C.champ} แชมป์${C.name} · เก็บเข็มขัดให้ครบ 4 เส้นก่อน (${n}/4)`);return;}UI.modal={type:"rgfin",r};render();},
+  rgmbill:()=>{UI.rgBill=!UI.rgBill;render();},
+  /* picking who fights brings her along; the last seat makes room for her */
+  rgfid:function(d){if(UI.modal&&UI.modal.type==="rgplan"){const P=UI.rgParty=UI.rgParty||[];if(!P.includes(d.v)){if(P.length>=roadSeats(G))P.pop();P.push(d.v);}}return _fid.call(ACT,d);},
+  rgparty:function(d){if(UI.rgFid===d.v&&(UI.rgParty||[]).includes(d.v))UI.rgFid=null;return _pt.call(ACT,d);},
+  rggonow:function(d){if(rmFree(G))G.region.first=null;UI.rgSel=null;return _go.call(ACT,d);},
+  rggo:function(d){if(rmFree(G))G.region.first=null;UI.rgSel=null;return _bk.call(ACT,d);}});}
+{const c0=REGION.css;REGION.css=function(){c0.call(this);if(typeof document==="undefined"||document.getElementById("rm-css"))return;const st=document.createElement("style");st.id="rm-css";st.textContent=`
+.overlay:has(>.m-rgtravel),.overlay:has(>.m-rgplan){padding:0;overflow:hidden;background:#151026}
+.modal.m-rgtravel,.modal.m-rgplan{width:100%;height:100dvh;max-height:none;margin:0;padding:0;border:0;box-shadow:none;clip-path:none;background:none;display:block;overflow:hidden}
+.m-rgtravel>.xbtn,.m-rgplan>.xbtn{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:12}
+.rm{position:absolute;inset:0;background:linear-gradient(#433f5f 0 12%,#2a4a78 55%,#1a4a78);overflow:hidden}
+.rm-view{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start}
+.rm-map{position:relative;flex:none;width:min(100vw,calc(100dvh*.5856));aspect-ratio:195/333;transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+.rm.has .rm-map{transform:translateY(calc(var(--sh)*-1))}
+.rm-base,.rm-ly{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;display:block}.rm-ol{animation:rmol 1.2s steps(2) infinite}@keyframes rmol{50%{opacity:.55}}
+.rm-rt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;overflow:visible}.rm-rt path{stroke-width:2;shape-rendering:crispEdges}.rm-rt .b{stroke:#1c1230;stroke-width:4;stroke-dasharray:4 3}.rm-rt .f{stroke:#ffe27a;stroke-dasharray:4 3}.rm-rt path{animation:rmrt .7s linear infinite}@keyframes rmrt{to{stroke-dashoffset:-7}}
+.rm-pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;font:inherit;color:#fff;z-index:3;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rm-pin i{display:grid;place-items:center;width:28px;height:28px;background:var(--rc);box-shadow:0 0 0 2px #fff3b0,0 0 0 4px #1c1230,0 6px 0 2px rgba(20,10,34,.45);font-style:normal}.rm-pin .rgpx{margin:0;box-shadow:none;background:none;width:auto;height:auto;padding:0}.rm-pin .rgpx svg,.rm-pin .rgpx img{width:20px;height:20px;display:block}
+.rm-pin span,.rm-camp span{position:absolute;white-space:nowrap;font:700 13px/1.1 "IBM Plex Sans Thai",system-ui,sans-serif;color:#fff;text-shadow:0 0 3px #150c26,1.5px 0 0 #150c26,-1.5px 0 0 #150c26,0 1.5px 0 #150c26,0 -1.5px 0 #150c26,1px 1px 0 #150c26,-1px -1px 0 #150c26,1px -1px 0 #150c26,-1px 1px 0 #150c26;pointer-events:none}
+.s-r span{left:41px;top:15px}.s-l span{right:41px;top:15px}.s-b span{top:42px;left:50%;transform:translateX(-50%)}.s-t span{bottom:42px;left:50%;transform:translateX(-50%)}
+.rm-pin:not(.lock):not(.got):not(.fin) i{animation:rmpin 1.4s steps(2) infinite}@keyframes rmpin{50%{transform:translateY(-3px)}}
+.rm-pin.got i{background:#3a3350;box-shadow:0 0 0 2px #f7d24a,0 0 0 4px #1c1230}.rm-pin.lock i{background:#3b3754;box-shadow:0 0 0 2px #6d6690,0 0 0 4px #1c1230}.rm-pin.lock span{color:#b9b2d2}
+.rm-pin.on{z-index:6}.rm-pin.on i{box-shadow:0 0 0 3px #fff,0 0 0 6px #e23b4e,0 0 18px 6px rgba(255,214,90,.75);animation:none;transform:scale(1.15)}
+.rm-pin em{position:absolute;left:28px;top:-3px;font-style:normal;background:#ffd65a;padding:2px;box-shadow:0 0 0 2px #1c1230}.rm-pin em .rgpx svg,.rm-pin em .rgpx img{width:13px;height:13px}
+.rm-pin.fin i{border-radius:50%;overflow:hidden;width:30px;height:30px;background:#1c1230;box-shadow:0 0 0 2px var(--rc),0 0 0 4px #1c1230}.rm-pin.fin img{width:100%;height:100%;object-fit:cover;display:block}.rm-pin.fin span{font-size:11px;color:#ffe9b0}.rm-pin.fin:not(.ready):not(.won) img{filter:brightness(.72) saturate(.75)}.rm-pin.fin.won i,.rm-pin.fin.ready i{box-shadow:0 0 0 3px #ffd65a,0 0 0 5px #1c1230}.rm-pin.fin.hot i{animation:rmhot .8s steps(2) infinite}@keyframes rmhot{50%{box-shadow:0 0 0 4px #fff,0 0 0 7px #e23b4e}}
+.rm-camp{position:absolute;z-index:4;width:44px;height:26px;margin:-15px 0 0 -22px;pointer-events:none}.rm-camp i{display:block}.rm-camp i svg,.rm-camp i img{width:42px;height:auto;display:block;filter:drop-shadow(0 2px 0 rgba(20,10,34,.5))}.rm-camp span{right:46px;top:4px;left:auto;color:#ffe27a}
+.rm-top{position:absolute;right:3%;top:calc(2% + 46px + env(safe-area-inset-top,0px));left:54%;text-align:right;display:grid;justify-items:end;gap:2px;pointer-events:none;z-index:2}.rm-top h2{margin:0;font-size:22px;color:#ffd65a;text-shadow:2px 2px 0 #150c26;position:absolute;right:52px;top:-42px;white-space:nowrap}.rm-top p{margin:0;font-size:13px;line-height:1.35;text-shadow:1px 1px 0 #150c26;color:#fff}.rm-top b{display:flex;gap:4px;align-items:center;font-size:15px;color:#ffe9b0;text-shadow:1px 1px 0 #150c26}
+.rm-info{position:absolute;right:3%;bottom:calc(3% + env(safe-area-inset-bottom,0px));display:grid;justify-items:end;gap:0;text-align:right;color:#fff;text-shadow:1px 1px 0 #0c2440;z-index:2;pointer-events:none}.rm-info span{font-weight:700;font-size:14px}.rm-info small{font-size:12px;color:#cfe6f4}.rm-info b{font-size:17px;margin-bottom:4px}.rm-info b u{text-decoration:none;font-size:12px}.rm-info .cheap{color:#9dffb0}.rm-info .high{color:#ffb0a8}
+.rm-sheet{position:absolute;left:0;right:0;bottom:0;z-index:10;background:#1b1430;box-shadow:0 -4px 0 var(--rc),0 -8px 0 #0d0818;padding-bottom:env(safe-area-inset-bottom,0px);display:grid}.rm-sheet.in{animation:rmin .24s cubic-bezier(.2,.9,.3,1)}@keyframes rmin{from{transform:translateY(100%)}}
+.rm-ph{height:74px;background-size:cover;background-position:center 42%;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 12px}.rm-ph::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,12,36,.86),rgba(20,12,36,.25) 70%,transparent)}.rm-ph>*{position:relative}.rm-ph h3{margin:0;font-size:24px;line-height:1.15;color:#fff;text-shadow:2px 2px 0 #150c26}.rm-ph small{align-self:flex-start;background:var(--rc);color:#fff;font-weight:700;font-size:12px;padding:1px 8px}
+.rm-bd{display:grid;gap:8px;padding:10px 12px 4px}.rm-bd p{margin:0}.rm-l{font-size:16px}
+.rm-op{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center}.rm-op>i{width:52px;height:52px;background-color:#2b2146;background-size:400% 600%;background-position:33.333% 20.6%;image-rendering:pixelated;box-shadow:inset 0 0 0 2px var(--rc)}.rm-op span{display:grid;gap:1px;min-width:0}.rm-op b{font-size:16px;line-height:1.25}.rm-op small{color:var(--muted);font-size:13px}.rm-op .rm-ep{color:#ffd65a;display:flex;gap:4px;align-items:center}
+.rm-fa{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.rm-fa span{display:grid;justify-items:center;background:rgba(0,0,0,.28);padding:5px 4px}.rm-fa b{font-size:16px;line-height:1.2}.rm-fa small{font-size:12px;color:var(--muted)}
+.rm-oil{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0f3d2e;box-shadow:inset 0 0 0 2px #d9a21b;padding:8px 12px}.rm-oil span{display:grid;font-weight:700;font-size:15px}.rm-oil small{font-weight:400;font-size:12px;color:#bfe3cf}.rm-oil>b{font-size:24px;color:#ffd65a;white-space:nowrap}
+.rm-ft{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:8px 12px 12px}.rm-ft .btn{min-height:48px;justify-content:center}.rm-ft .primary{font-size:17px}
+.rm-dev{position:absolute;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:rgba(20,12,36,.92);z-index:9;padding:6px}
+.rm-pl{position:absolute;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:#171028;padding-top:env(safe-area-inset-top,0px)}
+.rm-pl header{display:flex;align-items:center;gap:8px;padding:8px 58px 8px 10px;min-height:56px}.rm-pl header .btn{min-width:42px;min-height:40px;justify-content:center}.rm-pl header h2{margin:0;font-size:18px;line-height:1.2;flex:1;min-width:0}.rm-seat{font-weight:700;font-size:14px;color:#ffd65a;white-space:nowrap}
+.rm-vs{position:relative;height:clamp(104px,18dvh,150px);background-size:cover;background-position:center 46%;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;box-shadow:0 3px 0 var(--rc),0 -3px 0 var(--rc)}.rm-vs::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(24,12,40,.72),rgba(24,12,40,.2) 50%,rgba(24,12,40,.72))}
+.rm-vs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:52px;background:linear-gradient(transparent,rgba(14,8,26,.88));z-index:1}.rm-vs>div{position:relative;overflow:hidden}.rm-vs .a img{position:absolute;height:calc(100%*4.1);left:34%;top:-6%;transform:translateX(calc(var(--cx)*-1));max-width:none;max-height:calc(1448px*var(--dprc,1))}.rm-vs .b i{position:absolute;right:14%;bottom:-20%;height:128%;aspect-ratio:1;background-size:400% 600%;background-position:33.333% 20%;image-rendering:pixelated;transform:scaleX(-1)}
+.rm-vs span{position:absolute;bottom:6px;display:grid;line-height:1.2;text-shadow:1px 1px 0 #000,0 0 6px #000;z-index:2}.rm-vs .a span{right:26px;text-align:right}.rm-vs .b span{left:26px;right:4px}.rm-vs .b span b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rm-vs b{font-size:15px}.rm-vs small{font-size:12px;color:#ffe9b0}
+.rm-vs .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-95%) rotate(-6deg);font:700 26px/1 "MTM Num","Pixelify Sans",sans-serif;color:#ffd65a;text-shadow:3px 3px 0 #7a1020,0 0 0 #000;font-style:normal;z-index:3}
+.rm-grid{overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;align-content:start;-webkit-overflow-scrolling:touch}
+.rmc{display:grid;background:#241b3d;box-shadow:inset 0 0 0 2px #4a3f6b;position:relative}.rmc-m{display:grid;justify-items:center;gap:1px;padding:8px 4px 6px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-width:0;position:relative}.rmc .face{width:58px;height:58px;object-fit:cover;filter:grayscale(.75) brightness(.6);border:0;box-shadow:0 0 0 2px #4a3f6b}.rmc b{font-size:15px;line-height:1.25}.rmc small{font-size:12px;color:var(--muted);white-space:nowrap}.rmc small u{text-decoration:none}.rmc u.mid{color:#ffd65a}.rmc u.bad{color:#ff8f8f}.rmc em{font-style:normal;font-size:11px;line-height:1.2;color:#ffd65a;display:flex;gap:3px;align-items:center;text-align:center}
+.rmc.on{box-shadow:inset 0 0 0 2px var(--fc),0 0 0 1px var(--fc)}.rmc.on .face{filter:none;box-shadow:0 0 0 2px var(--fc)}.rmc.on .rmc-m::after{content:"";position:absolute;right:6px;top:6px;width:18px;height:18px;background:#3fbf6a;clip-path:polygon(12% 48%,28% 32%,42% 48%,74% 14%,90% 30%,42% 82%);filter:drop-shadow(0 0 0 #000)}
+.rmc-f{display:grid;place-items:center;border:0;min-height:34px;font-family:inherit;font-weight:700;font-size:14px;line-height:1;color:#cfc6ea;background:#33285a;cursor:pointer}.rmc-f:disabled,span.rmc-f{color:#8f86a8;background:#1e1734;cursor:default}.rmc.ft{box-shadow:inset 0 0 0 3px #ffd65a,0 0 0 2px #e23b4e}.rmc.ft .rmc-f{background:#e23b4e;color:#fff}.rmc.full{opacity:.55}.rmc.coach.on span.rmc-f{color:#ffe9b0}
+.rm-pl footer{display:grid;gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#120c22;box-shadow:0 -3px 0 #2c2248}.rm-pl footer p{margin:0;font-size:13px}.rm-bill{position:relative}.rm-bill>div{position:absolute;left:-10px;right:-10px;bottom:100%;background:#1b1430;box-shadow:0 -3px 0 #d9a21b;padding:8px 12px;z-index:5}.rm-bill summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;min-height:30px;font-size:15px;list-style:none}.rm-bill summary::-webkit-details-marker{display:none}.rm-bill summary span::after{content:" ▴";color:var(--muted)}.rm-bill[open] summary span::after{content:" ▾"}.rm-bill small{color:var(--muted)}.rm-bill .kv-row{font-size:13px}.rm-bill .num{white-space:nowrap}
+.rm-go{min-height:54px;display:grid;justify-items:center;align-content:center;gap:0;width:100%}.rm-go b{font-size:18px;line-height:1.2}.rm-go small{font-size:12px;opacity:.9;font-weight:400}
+.tripvan{position:absolute;right:1.5%;bottom:0;width:25%;height:24%;z-index:5;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.tripvan:focus-visible{outline:2px dashed #ffcf4a}.tripvan:active{background:rgba(255,226,122,.18)}
+@media (min-resolution:1.5dppx){.rm-pl{--dprc:.875}}@media (min-resolution:2.5dppx){.rm-pl{--dprc:.583}}
+@media (max-height:600px) and (max-width:760px){.rm-ph{height:58px}.rm-vs{height:92px}.rmc .face{width:48px;height:48px}.rm-bd{gap:6px}}
+@media (max-width:379px){.rm-top h2{font-size:18px;top:-38px}}
+@media (min-width:761px){.rm-view{right:400px}.rm-map{width:min(100%,calc(100dvh*.5856))}.rm.has .rm-map{transform:none}.rm-sheet{left:auto;right:24px;bottom:auto;top:50%;width:360px;transform:translateY(-50%);box-shadow:0 0 0 4px var(--rc),0 0 0 8px #0d0818}.rm-sheet.in{animation:rmind .2s}@keyframes rmind{from{opacity:0;transform:translateY(-46%)}}.rm-ph{height:130px}.rm-pin span,.rm-camp span{font-size:14px}
+ .rm-pl{inset:auto;left:50%;top:50%;width:min(980px,100%);max-height:100dvh;transform:translate(-50%,-50%);grid-template-rows:auto auto minmax(0,auto) auto;box-shadow:0 0 0 4px var(--rc),0 0 0 8px #0d0818}.rm-vs{height:clamp(120px,26dvh,230px)}.rm-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));padding:16px}.rmc .face{width:84px;height:84px}.rm-pl footer{grid-template-columns:minmax(0,1fr) 300px;align-items:center}.rm-pl footer>*{grid-column:1}.rm-pl footer .rm-go{grid-column:2;grid-row:1/span 4}}
+@media (min-width:761px) and (max-height:560px){.rm-view{overflow-y:auto;align-items:flex-start}.rm-map{width:min(100%,360px)}.rm-top{top:52px}.rm-sheet{max-height:100dvh;overflow:auto;right:8px}.rm-ph{height:56px}.rm-vs{height:88px}.rm-grid{align-content:start}.rmc .face{width:48px;height:48px}}
+@media (prefers-reduced-motion:reduce){.rm-map{transition:none}.rm-pin i,.rm-ol,.rm-rt path,.rm-sheet.in{animation:none!important}}
+`;document.head.appendChild(st);};}
+
 /* v1.91.543 (Man 25 Dec: "after the opening gala, is the travel button open, does anyone teach how to travel and what wins the tournament?
    when do the other systems open, and are they taught?") — Kru Daeng's lessons for the regional chapter, on the same ring-the-button engine as gtour.js.
    One short line a step · each lesson once, when its system opens · "ข้ามการสอน" turns off that lesson only.
@@ -7776,30 +7934,27 @@ function rhStep(){if(typeof G==="undefined"||!G||!G.region||G.casual||!regionOn(
   const R=G.region,M=UI.modal,mt=M&&M.type;return rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhPlanner(R,mt)||rhRookie(M)||rhBranch(M,mt)||rhCoach(M);}
 /* the way to the travel map from wherever the player is: the button on the regional tab, or the signpost on the camp picture */
 function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,mode:"tap",sel:['.rg-path [data-act="rgtravel"]:not([disabled])'],t};
-  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripspot"],t};}
+  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripvan",".tripspot"],t};}
 function rhTravel(R,M,mt){if(!REGION.travelOk(G)||!gtDone("rg_how")||rhOff("rg")||gtDone("rg_go"))return null;
   if(rhBeen(R)){RH_KEYS.rg.forEach(gtMark);return null;}
-  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","ไปชิงเข็มขัดกัน แตะ<b>เดินทาง</b>"):null;
-  if(mt==="rgtravel"){gtMark("rg_sign");if(REGION.regPick(G))return rhNew("rg_first")?{k:"rg_first",mode:"area",sel:[".rgf-list"],t:"เลือก<b>ภาคแรก</b> จากแชมป์ที่อยากเจอ"}:null;gtMark("rg_first");return rhNew("rg_prov")?{k:"rg_prov",mode:"area",sel:[".rgt-reg:not(.rgt-lock) .rgt-pv"],t:"เลือก<b>จังหวัด</b> ยิ่งไกล ยิ่งแพงและเหนื่อย"}:null;}
-  if(mt==="rgplan"){gtMark("rg_sign");gtMark("rg_prov");
-    if((UI.rgStep||1)===1)return rhNew("rg_who")?{k:"rg_who",mode:"info",sel:['.modal .rg-pick:has([data-act="rgparty"])'],t:"แตะหน้าเลือก<b>คนไปด้วย</b> คนที่เหลือซ้อมอยู่ค่าย"}:null;
-    if(rhNew("rg_fid"))return {k:"rg_fid",mode:"info",sel:[".modal .rg-pick"],t:"เลือก<b>คนขึ้นชก</b> 1 คน ค่าเดินทางดูด้านล่าง"};
-    return {k:"rg_go",mode:"info",sel:[".modal .mfoot"],t:document.querySelector('[data-act="rggonow"]')?"ออกเดินทางแล้ว<b>สัปดาห์นี้จบทันที</b> สั่งซ้อมให้ครบก่อนนะ":"จองไว้ก่อนได้ ถึงสัปดาห์นั้นกด<b>จบสัปดาห์</b> รถก็ออก"};}
+  if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","ไปชิงเข็มขัดกัน แตะ<b>รถค่าย</b>"):null;
+  /* v1.91.566: the map and the party page speak for themselves (one question a screen, the button says what happens) — the guide only leads to the truck */
+  if(mt==="rgtravel"||mt==="rgplan"){RH_KEYS.rg.forEach(k=>{if(k!=="rg_go"||mt==="rgplan")gtMark(k);});return null;}
   return null;}
 /* four belts in: the first time a regional champion can be challenged */
 function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
   if(RG_ORDER.some(r=>{const c=R.champ[r]||{};return c.state==="series"||c.state==="won"||c.tries;})){RH_KEYS.rs.forEach(gtMark);return null;}
   if(!RG_ORDER.some(r=>(R.champ[r]||{}).state==="letter")||R.trip)return null;
   if(!M)return rhNew("rs_sign")?rhToMap("rs_sign","ครบ 4 เข็มขัด ไป<b>ชิงแชมป์ภาค</b>ได้แล้ว"):null;
-  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rg-finbtn.hot"],t:"แตะ<b>นัดชิงแชมป์</b>"}:null;}
+  if(mt==="rgtravel"){gtMark("rs_sign");return rhNew("rs_fin")?{k:"rs_fin0",mode:"tap",sel:[".rm-pin.fin.hot"],t:"แตะ<b>แชมป์ภาค</b>ที่กระพริบ"}:null;}
   if(mt==="rgfin"){gtMark("rs_fin");return {k:"rs_open",mode:"tap",sel:['.modal [data-act="rgser"]'],t:"แตะ<b>เลือกนักมวย</b>"};}
   if(mt==="rgser")return {k:"rs_ser",mode:"info",sel:[".modal .rg-pick"],t:"ใช้<b>คนเดิมทั้ง 3 นัด</b> เปลี่ยนไม่ได้ เลือกคนที่พร้อมที่สุด"};
   return null;}
 /* on the travel map: a champion's own story waiting in a province, then the next region opening */
 function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
-  if(rhNew("re_due")&&document.querySelector(".rgt-pv .ep-due"))return {k:"re_due",mode:"info",sel:[".rgt-pv button:has(.ep-due)",".rgt-pv .ep-due"],t:"📜 คือ<b>เรื่องของแชมป์ภาค</b> ไปจังหวัดนี้ เรื่องจะเดินต่อ"};
+  if(rhNew("re_due")&&document.querySelector(".rm-pin.due")&&!UI.rgSel)return {k:"re_due",mode:"info",sel:[".rm-pin.due"],t:"ซองจดหมายคือ<b>เรื่องของแชมป์ภาค</b> ไปจังหวัดนี้ เรื่องจะเดินต่อ"};
   if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
-    return {k:"rn_next",mode:"info",sel:[`.rgt-reg:nth-child(${f===RG_ORDER[1]?1:2})`],t:"<b>อีก 3 ภาคเปิดแล้ว</b> ไปไหนต่อก็ได้ หรือเก็บภาคนี้ให้ครบก่อน"};}
+    return {k:"rn_next",mode:"info",sel:[`.rm-pin[data-r="${f===RG_ORDER[1]?RG_ORDER[0]:RG_ORDER[1]}"]`],t:"<b>อีก 3 ภาคเปิดแล้ว</b> ไปไหนต่อก็ได้ หรือเก็บภาคนี้ให้ครบก่อน"};}
   return null;}
 /* the way to a page inside the camp tab */
 function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);

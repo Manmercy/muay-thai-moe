@@ -8,7 +8,7 @@ const {chromium}=require('playwright');let ok=0,bad=0;const T=(n,c,x)=>{if(c)ok+
   R.alClip=2;const X=RG_SIDE.central.arrive(G),i=X.findIndex(x=>x&&x.mk==='came');o.came=i>=0?X.map(x=>x.t).join('|').length:0;R.alClip=3;o.came3=RG_SIDE.central.arrive(G).map(x=>x.t).join('|').length;
   R.alClip=2;o.krit2=rgKritSteps(G).length;R.alClip=3;o.krit3=rgKritSteps(G).length;R.alClip=9;o.krit9=rgKritSteps(G).length;o.nil=RG_SIDE.isan.arrive(G).length;
   o.inv={};for(const r of RG_ORDER){R.final=null;const a=EPIC[r].invite(G).filter(Boolean).map(x=>x.t);R.final={won:true};const z=EPIC[r].invite(G).filter(Boolean).map(x=>x.t);R.final=null;o.inv[r]=a.length===z.length&&a.filter((t,k)=>t!==z[k]).length;}
-  const ed=epDueAt;epDueAt=(G,p)=>p==='nan'||p==='lampang'?EPIC.north.eps[0]:null;R.belts.north={nan:1};const h=REGION.travelHTML(G);epDueAt=ed;o.tags=(h.match(/ep-due/g)||[]).length;o.tagt=(h.match(/ep-due">[^<]*/g)||[]);
+  const ed=epDueAt;epDueAt=(G,p)=>p==='nan'||p==='lampang'?EPIC.north.eps[0]:null;R.belts.north={nan:1};const h=REGION.travelHTML(G);epDueAt=ed;o.tags=(h.match(/rm-pin[^"]* due"/g)||[]).length;o.tagt=(h.match(/rm-pin[^"]* due"/g)||[]);
   /* a belt bout, a local ring and a Naka bout keep a real result; a street fight still reads as one */
   const me=G.F.kati,res=(op,n)=>{const c={pts:0,score:0,street:0,ko:0};for(let s=0;s<n;s++){const F=quickFight(me,op,900+s*31,3),q=F.result;if(q.street)c.street++;if(q.score)c.score++;if(q.street&&q.score)c.bad=1;}return c;};
   const op=G.F[REGION.makeOpp(G,'chiangrai',me,gameWeek(G))];o.belt=res(op,60);o.local=res(G.F[REGION.localOpp(G,'nan',me,gameWeek(G),1)],60);o.naka=res(nlFighter(G,'nia',me),60);o.street=res(G.F[makeQ(G,RG_SIDE.isan.foes[0].qk,'kati','t1')],60);
