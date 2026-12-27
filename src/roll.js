@@ -5,7 +5,7 @@
 const RL={sc:{},gs:[],raf:0,quiet:0};
 const RL_SEL="header,.topbar,.hud,main,.overlay .modal,.fight,.mont";
 /* left alone: clocks and countdowns, the minigames, the money in the top bar and the weekly report (they already count), long text, keys */
-const rlSkip=".noroll,[data-count],.cashbtn,.cashout,kbd,.sr,.mgame,.dgauge,.vn,.rclock,.rcbar,.cdown,#minibag,.flslam,.careq,.ptpop,.dres,.obub,.hersay,.gt-ov,p,h1,.flog,.logd,select,option,textarea,.pet3,.mbadge";
+const rlSkip=".noroll,[data-count],.cashbtn,.cashout,kbd,.sr,.mgame,.dgauge,.vn,.rclock,.rcbar,.cdown,#minibag,.flslam,.careq,.ptpop,.dres,.obub,.hersay,.gt-ov,p:not(.rsl):not(.rsr),h1,.flog,.logd,select,option,textarea,.pet3,.mbadge";
 const RL_T=/^[\p{L}\p{M}\p{N}\p{Z}\s฿+\-−–—,.:\/%()<>=×·▸★✦#!?…&]*$/u;
 /* what page this is: another page = everything plays, the same page = only the changes */
 function rlCtx(root){const h=e=>{const x=e&&e.querySelector("h1,h2,.fn b");return x?x.textContent.replace(/[\d.,%]+/g,"").trim().slice(0,30):"";};
