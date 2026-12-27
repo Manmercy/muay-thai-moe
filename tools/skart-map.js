@@ -1,0 +1,6 @@
+/* node tools/skart-map.js — prints id=pose.effect for every move (server on 127.0.0.1:8770, Thai). Paste between the back quotes of SKA_OF in src/skart.js */
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME_PATH}),p=await b.newPage();await p.route(u=>u.hostname!=='127.0.0.1',r=>r.abort());
+await p.addInitScript(()=>{try{localStorage.setItem('mtm_sk4dev','1');}catch(e){}});await p.goto('http://127.0.0.1:8770/index.html#lang=th');await p.waitForFunction(()=>typeof newGame==='function');await p.waitForTimeout(1200);
+await p.addScriptTag({url:'region.js'});await p.waitForTimeout(1500);await p.evaluate(()=>{G=newGame({seed:5});try{sk4Init();}catch(e){}});
+await p.addScriptTag({content:fs.readFileSync(__dirname+'/skart-rules.js','utf8').replace(/skaOf/g,'skaRuleOf')+';window.__m={};window.__n={};for(const id in SKILLS)for(const s of skillList(id)){if(__m[s.id])continue;const o=skaRuleOf(id,s);__m[s.id]=o.p+"."+o.f+(o.m||o.g?"."+(o.m?"m":"")+(o.g?"g":""):"");__n[s.id]=[s.shared?"*":id,s.name,s.line,s.passive?1:0];}'});
+const r=await p.evaluate(()=>[__m,__n]);fs.writeFileSync('/tmp/fl/ska_map.json',JSON.stringify(r));console.log(Object.keys(r[0]).map(k=>k+'='+r[0][k]).join(' '));await b.close();})();

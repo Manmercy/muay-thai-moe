@@ -51239,5 +51239,7 @@
  "เข้าที่… ระวัง… ไป!": "Ready… set… go!",
  "กลองแขกขึ้นจังหวะ ทุกคนเตะตามกลอง": "The klong khaek starts and everyone kicks to the beat",
  "ท่าจากสี่ภาค": "From four regions",
- "\" role=\"group\" aria-label=\"เลือกสาย\">": "\" role=\"group\" aria-label=\"Choose a path\">"
+ "\" role=\"group\" aria-label=\"เลือกสาย\">": "\" role=\"group\" aria-label=\"Choose a path\">",
+ "อัปสกิลอัตโนมัติ": "Auto learn skills",
+ "</i></div>\n   <p class=\"meta\">\"อัปอัตโนมัติ\" จะลงแต้มตามแนวนี้ทุกครั้ง</p>\n   ": "</i></div>\n   <p class=\"meta\">\"Auto learn\" always spends points this way</p>\n   "
 }
