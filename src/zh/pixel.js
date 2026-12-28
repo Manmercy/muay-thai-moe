@@ -487,7 +487,7 @@ function campYard(ctx,G,t,S,P,L){
       else{if(ph<at)continue;if(ph<at+.26){const u=(ph-at)/.26;x=GATE[0]+(x-GATE[0])*u;y=GATE[1]+(y-GATE[1])*u;flip=false;dy=Math.floor(t/120)%2;}}}
     chib(look2,"s"+i,x,y,.72,flip,dy);POS.s.push([x+9,y-2]);if(i===who)bubble.push([x+9,y-2]);}
   // coach paces in front of the class, assistants help out
-  const hl=typeof hdLag==="function"&&ctx.canvas.dataset&&ctx.canvas.dataset.act==="campmenu"?k=>hdLag(k,t):()=>0,cl=typeof hdCoach==="function"?hdCoach(t):[0,0],cw=wander(77,t-hl("c"),L.coach,4200),csh=img(typeof xmasOn==="function"&&xmasOn()?"coach_daeng_xmas_sheet.webp":"coach_daeng_sheet.webp"); /* v1.91.355 (Man): Santa Kru Daeng during the festival */ /* v1.92 (Man): Kru Daeng's own sprite sheet (idle, guard, walk, point, kick, cheer); the chibi stays until it loads */
+  const hl=typeof hdLag==="function"&&ctx.canvas.dataset&&ctx.canvas.dataset.act==="campmenu"?k=>hdLag(k,t):()=>0,cl=typeof hdCoach==="function"?hdCoach(t):[0,0],cw=wander(77,t-hl("c"),L.coach,4200),csh=img(typeof santaOn==="function"&&santaOn()?"coach_daeng_xmas_sheet.webp":"coach_daeng_sheet.webp"); /* v1.91.355 (Man): Santa Kru Daeng during the festival */ /* v1.92 (Man): Kru Daeng's own sprite sheet (idle, guard, walk, point, kick, cheer); the chibi stays until it loads */
   POS.c=[cw.x+10,cw.y-12];
   if(G.noCoach){}/* a branch camp: Kru Daeng stays home */
   else if(csh.complete&&csh.naturalWidth){const row=L.lineup?5:cw.moving?2:[0,1,3,1,4][Math.floor((t+700)/2600)%5],fr=Math.floor(t/(row===0||row===5?260:160))%4,fy=cw.y+27;
@@ -790,7 +790,7 @@ function talkPick(G,POS,mood,L){
   const pools=[];
   if(POS.t)pools.push(CTALK_TANI,CTALK_TANI,CTALK_TANI);
   if(L.shelter)pools.push(CTALK_RAIN);
-  if(typeof xmasOn==="function"&&xmasOn())pools.push(CTALK_XMAS);
+  if(typeof santaOn==="function"&&santaOn())pools.push(CTALK_XMAS);
   if((typeof loyFest==="function"&&loyFest())||(wk>=25&&wk<=27))pools.push(CTALK_LOY);
   if(wk>=31&&wk<=33)pools.push(CTALK_NY);if(wk>=46&&wk<=48)pools.push(CTALK_SK);
   if(typeof ytIn==="function"&&ytIn(G,"flood"))pools.push(CTALK_FLOOD);

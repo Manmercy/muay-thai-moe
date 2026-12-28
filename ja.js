@@ -3259,21 +3259,34 @@ const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null
 
 const EVENTS=[
  {id:"prologue",look:"train",bg:"bus",steps:[
-  /* v1.91.482 (Man, usability test: 37 taps before the first control) — trimmed from 21 beats to 12; each background (bus, letter, dusk camp) keeps its own line */
-  {n:"nar",t:"雨が上がったばかりだ。あなたは子どもの頃に暮らした小さな町に着いた。手にはおじいさんの最後の手紙がある"},
-  {n:"nar",bg:"letter",t:"「シリチャイジムはもうお前のものだ。残っている選手はカティという子ひとりだけ。どうか面倒を見てやってくれ — チャイじいさん」"},
-  {n:"nar",bg:"gymdusk",t:"シリチャイジムの看板は色あせて、ほとんど読めない。それでも中からはサンドバッグを打つ音が聞こえる"},
+  /* v1.91.573 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
+     (v1.91.482 had trimmed them), and the evening ends on the temple fair's loudspeakers across the fields: the reason for the first week — train, take the fight, go up. Camera, rain and sound live in opening.js */
+  {n:"nar",t:"雨が上がったばかりだ。バンコクからバスに揺られて丸一日、あなたは子どもの頃に暮らした小さな町に着いた"},
+  {n:"nar",bg:"letter",t:"隣の席に、おじいさんの手紙がある。震えてはいるけれど、きちんと整った字だ"},
+  {n:"nar",lt:1,t:"「かわいい孫へ。この手紙が届いたなら、じいちゃんはもう安らかに旅立ったということだ」"},
+  {n:"nar",lt:1,t:"「じいちゃんが一生をかけて作ったジムを、お前に託したい」"},
+  {n:"nar",lt:1,t:"「残っている選手はひとりだけ、カティという子だ。あの子には闘う心がある。どうか面倒を見てやってくれ — チャイじいさん」"},
+  {n:"nar",bg:"gymdusk",t:"シリチャイジムの看板は色あせて、ほとんど読めない。それでも中からはサンドバッグを打つ音がする。誰かがまだ練習している"},
   {vid:"kati_meet"}, /* v1.91.374 (Man): an anime clip of Kati at the heavy bag, turning to see you */
-  {n:"kati",f:"surprised",t:"だれっ！？…チャイおじいちゃんのお孫さんですよね！カティです！顔は覚えてるんですけど、お名前、何でしたっけ？"},
+  {n:"kati",f:"surprised",t:"だれっ！？あっ、ごめんなさい！扉の音がして、びっくりしちゃって"},
   /* v1.91.358 (Man): the manager creator is skipped on a first visit, so Kati asks the name here — one box, the default is already filled in */
+  {n:"kati",f:"flustered",t:"待って…チャイおじいちゃんのお孫さんですよね！カティです！顔は覚えてるんですけど、お名前、何でしたっけ？"},
   {ask:"name"},
-  {n:"kati",f:"happy",t:"ちょうどよかったです！パンチ三発、タイミングを見てもらえますか？"},
+  {n:"kati",f:"happy",t:G=>`${G.player.name}！そうそう、おじいちゃんもそう呼んでました！ちょうどよかった、パンチ三発、タイミングを見てもらえますか？`},
   {play:"pbag"}, /* v1.91.567: the bicycle in the ditch is told between the punches */
-  {choice:[
+  {n:"kati",f:"sad",t:"今、このジムの選手はわたしひとりなんです。ほかのみんなは黄金虎に移っちゃって"},
+  {n:"kati",f:"flustered",t:"それで…本当に、ここにいてくれるんですか？",choice:[
    {t:"そう。じいちゃんにこのジムを任された",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"おじいちゃん、あなたのことをよく話してたんですよ！いつか必ず帰ってくるって"}]},
    {t:"このジムがまだやっていけるのか知りたい",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",t:"やっていけますよ！このジムを信じてくれる人があとひとりいれば、わたしが証明してみせます"}]}]},
-  {n:"coach",t:"わしはクルー・デーン。おまえのじいさんの一番弟子だ。はっきり言う。ジムの借金は120,000バーツ、毎月5,000ずつ返してる"},
-  {n:"kati",f:"happy",t:"あなたが残ってくれるなら、わたしも戦い続けます。よろしくお願いします、マネージャー！"}]},
+  {n:"nar",t:"白髪まじりの老人がジムの裏から出てきた。肩にタオルをかけ、腕は今も練習をやめたことのない人のように引き締まっている"},
+  {n:"coach",t:"わしはクルー・デーン。おまえのじいさんの一番弟子だ。このジムにはもう三十年いる"},
+  {n:"coach",t:"はっきり言う。ジムの借金は120,000バーツ、毎月5,000ずつ返してる"},
+  {n:"nar",t:"しばらく誰も口を開かなかった。カティはバンテージをぎゅっと握りしめた。それでも目はそらさない"},
+  {n:"kati",f:"happy",t:"あなたが残ってくれるなら、わたしも戦い続けます。よろしくお願いします、マネージャー！"},
+  {n:"nar",bg:"camp_night",show:[],t:"日が暮れた。縁日のスピーカーの声が、田んぼの向こうから流れてくる"},
+  {n:"kati",f:"happy",t:"マネージャー、わたし、あのリングに上がりたいです！"},
+  {n:"coach",t:"闘いたいなら、まず練習だ。明日の朝から始めるぞ"},
+  {card:"arc1"}]},
 
  {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[
   {n:"nar",t:"夜の九時。ジムの明かりはひとつだけ点いている。カティがガムテープで補修したサンドバッグを蹴っている"},
@@ -7628,7 +7641,7 @@ function campYard(ctx,G,t,S,P,L){
       else{if(ph<at)continue;if(ph<at+.26){const u=(ph-at)/.26;x=GATE[0]+(x-GATE[0])*u;y=GATE[1]+(y-GATE[1])*u;flip=false;dy=Math.floor(t/120)%2;}}}
     chib(look2,"s"+i,x,y,.72,flip,dy);POS.s.push([x+9,y-2]);if(i===who)bubble.push([x+9,y-2]);}
   // coach paces in front of the class, assistants help out
-  const hl=typeof hdLag==="function"&&ctx.canvas.dataset&&ctx.canvas.dataset.act==="campmenu"?k=>hdLag(k,t):()=>0,cl=typeof hdCoach==="function"?hdCoach(t):[0,0],cw=wander(77,t-hl("c"),L.coach,4200),csh=img(typeof xmasOn==="function"&&xmasOn()?"coach_daeng_xmas_sheet.webp":"coach_daeng_sheet.webp"); /* v1.91.355 (Man): Santa Kru Daeng during the festival */ /* v1.92 (Man): Kru Daeng's own sprite sheet (idle, guard, walk, point, kick, cheer); the chibi stays until it loads */
+  const hl=typeof hdLag==="function"&&ctx.canvas.dataset&&ctx.canvas.dataset.act==="campmenu"?k=>hdLag(k,t):()=>0,cl=typeof hdCoach==="function"?hdCoach(t):[0,0],cw=wander(77,t-hl("c"),L.coach,4200),csh=img(typeof santaOn==="function"&&santaOn()?"coach_daeng_xmas_sheet.webp":"coach_daeng_sheet.webp"); /* v1.91.355 (Man): Santa Kru Daeng during the festival */ /* v1.92 (Man): Kru Daeng's own sprite sheet (idle, guard, walk, point, kick, cheer); the chibi stays until it loads */
   POS.c=[cw.x+10,cw.y-12];
   if(G.noCoach){}/* a branch camp: Kru Daeng stays home */
   else if(csh.complete&&csh.naturalWidth){const row=L.lineup?5:cw.moving?2:[0,1,3,1,4][Math.floor((t+700)/2600)%5],fr=Math.floor(t/(row===0||row===5?260:160))%4,fy=cw.y+27;
@@ -7931,7 +7944,7 @@ function talkPick(G,POS,mood,L){
   const pools=[];
   if(POS.t)pools.push(CTALK_TANI,CTALK_TANI,CTALK_TANI);
   if(L.shelter)pools.push(CTALK_RAIN);
-  if(typeof xmasOn==="function"&&xmasOn())pools.push(CTALK_XMAS);
+  if(typeof santaOn==="function"&&santaOn())pools.push(CTALK_XMAS);
   if((typeof loyFest==="function"&&loyFest())||(wk>=25&&wk<=27))pools.push(CTALK_LOY);
   if(wk>=31&&wk<=33)pools.push(CTALK_NY);if(wk>=46&&wk<=48)pools.push(CTALK_SK);
   if(typeof ytIn==="function"&&ytIn(G,"flood"))pools.push(CTALK_FLOOD);
@@ -8907,7 +8920,7 @@ const MGA={
   const shd=(X,w)=>{x.fillStyle="rgba(10,6,20,.38)";x.beginPath();x.ellipse(X,fy-1,w,w*.15,0,0,7);x.fill();},ch=180*z*.92,fx=cx-(tam?(W>520?46:34):40)*z;
   /* who is watching: the champion in a duel, Kru Daeng by the bag, the queue at the stall */
   if(S.duel&&S.duel.opp){const X=Math.max(38*z,fx-(W>520?150:104)*z);shd(X,26*z);drawFrame(x,img(spriteFile(S.duel.opp+"_sheet")),S.mode==="bag"?(beat%2?ROW.knee:ROW.guard):(beat%2?ROW.punch:ROW.guard),beat%2?(bph<.45?2:3):beat%4,X,fy,112*z,false);}
-  if(!tam&&!S.duel&&W>300){const X=Math.min(W-26*z,cx+(W>520?150:128)*z),up=hot||S.cpop&&t-S.cpop.t<1.2;shd(X,24*z);drawFrame(x,img("coach_daeng_"+(typeof xmasOn==="function"&&xmasOn()?"xmas_":"")+"sheet.webp"),up?ROW.win:ROW.idle,up?(beat%2?3:2):Math.floor(now/320)%4,X,fy-(up&&!calm?pul*6:0),(W>520?106:92)*z,true);}
+  if(!tam&&!S.duel&&W>300){const X=Math.min(W-26*z,cx+(W>520?150:128)*z),up=hot||S.cpop&&t-S.cpop.t<1.2;shd(X,24*z);drawFrame(x,img("coach_daeng_"+(typeof santaOn==="function"&&santaOn()?"xmas_":"")+"sheet.webp"),up?ROW.win:ROW.idle,up?(beat%2?3:2):Math.floor(now/320)%4,X,fy-(up&&!calm?pul*6:0),(W>520?106:92)*z,true);}
   if(tam)this.tam(B,x,W,SH,t,z,cx,fy,hit,dt,shd,ch,fx,now,calm);
   else{const sw=hit?Math.sin(dt/85)*Math.max(0,1-dt/450)*(S.hitK==="L"?.2:.13):Math.sin(now/800)*.018,bx=cx+44*z,sc=1.5*z,b=this.bag(),top=Math.max(-14*z,fy-(112*sc+30*z));const by=Math.max(2*z,top-8*z),arm=36*z;/* a wooden training frame that stands on the ground, wherever we are */
    for(const d of [-1,1]){const X=bx+d*arm;x.strokeStyle="#2c1a10";x.lineWidth=8*z;x.lineCap="butt";x.beginPath();x.moveTo(X,by);x.lineTo(X+d*7*z,fy);x.stroke();x.strokeStyle="#7a4e2a";x.lineWidth=5.5*z;x.beginPath();x.moveTo(X,by);x.lineTo(X+d*7*z,fy);x.stroke();x.strokeStyle="#a8703e";x.lineWidth=1.6*z;x.beginPath();x.moveTo(X-1.6*z,by);x.lineTo(X-1.6*z+d*7*z,fy-2*z);x.stroke();x.fillStyle="#2c1a10";x.fillRect(X+d*7*z-9*z,fy-4*z,18*z,6*z);x.fillStyle="#6a4428";x.fillRect(X+d*7*z-8*z,fy-3*z,16*z,3.5*z);}
@@ -9666,7 +9679,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.572";
+const VERSION="1.91.577";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9701,7 +9714,7 @@ const FMOOD=m=>m==="surprised"?"flustered":m==="pout"?"sad":["happy","sad","angr
 /* v1.91.412 (Man): in Quick Mode the coach is Chomphu, a friend who pulls you in as manager (Kru Daeng's daughter, never said outright). Story Mode keeps Kru Daeng. */
 const QCOACH_NAME="チョムプー",qCoachOn=()=>typeof casualOn==="function"&&typeof G!=="undefined"&&casualOn(G),coachNm=()=>qCoachOn()?QCOACH_NAME:"クルー・デーン";
 const qCoachArt=mood=>"qcoach"+(["happy","flustered","playful"].includes(mood)?"_happy":["angry","sad","pout","serious"].includes(mood)?"_angry":mood==="surprised"?"_surprised":"");
-const stand=(id,look,mood)=>{if(id==="coach"&&qCoachOn())return `${ASSET}${qCoachArt(mood)}.webp`;if(id==="coach"&&typeof xmasOn==="function"&&xmasOn())look="xmas"; /* v1.91.355 (Man): Kru Daeng is Santa all through the festival */if(look==="xmas"&&typeof xmasArt==="function"){const k=xmasArt(id,mood);if(k)return `${ASSET}${k}.webp`;}if(look==="xfun"&&typeof xfunArt==="function"){const k=xfunArt(id);if(k)return `${ASSET}${k}.webp`;} /* v1.91.288 Christmas event outfits */
+const stand=(id,look,mood)=>{if(id==="coach"&&qCoachOn())return `${ASSET}${qCoachArt(mood)}.webp`;if(id==="coach"&&typeof santaOn==="function"&&santaOn()&&!opNight())look="xmas"; /* v1.91.355 (Man): Kru Daeng is Santa all through the festival */if(look==="xmas"&&typeof xmasArt==="function"){const k=xmasArt(id,mood);if(k)return `${ASSET}${k}.webp`;}if(look==="xfun"&&typeof xfunArt==="function"){const k=xfunArt(id);if(k)return `${ASSET}${k}.webp`;} /* v1.91.288 Christmas event outfits */
   if(id==="coach")return `${ASSET}coach.png`;
   // v1.81: Loy Krathong Thai dress — happy + flustered art only; gold-tier players can dress the girls in it off-stage
   /* v1.91.97 (Man): the Thai dress is for the Loy Krathong event only — no more swapping casual for it in other scenes */
@@ -9724,7 +9737,7 @@ const stand=(id,look,mood)=>{if(id==="coach"&&qCoachOn())return `${ASSET}${qCoac
 const THAI_IDS=["kati","mali","rin","ploy","fah"];
 // v1.91.48: sad + pout Thai-dress art — with THAI_XP on, every mood has its own picture and the casual-clothes guard is off
 const THAI_XP=true;const thaiSuf=m=>THAI_XP&&m==="sad"?"_sad":THAI_XP&&["pout","angry"].includes(m)?"_pout":["flustered","surprised","pout","sad","angry"].includes(m)?"_fl":"";
-const faceSrc=(id,mood,look)=>look==="xfun"&&typeof xfunArt==="function"&&xfunArt(id)?`${ASSET}${xfunArt(id)}_face.webp`:id==="coach"&&qCoachOn()?`${ASSET}${qCoachArt(mood)}_face.webp`:(id==="coach"&&typeof xmasOn==="function"&&xmasOn()?look="xmas":0,look==="xmas")&&typeof xmasArt==="function"&&xmasArt(id,mood)?`${ASSET}${xmasArt(id,mood)}_face.webp`:id==="prod_B"&&look==="train"&&typeof byFree==="function"&&byFree(G)?`${ASSET}npc_baiyok_train_face.webp`:id==="prod_B"?stand(id,look==="casual"||!look?"casual":look,mood).replace(/\.(png|webp)$/,"_face.webp"):look==="thai"&&THAI_IDS.includes(id)?`${ASSET}${id}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"webp":"webp"}`:id==="coach"?`${ASSET}coach_face.webp`:id==="pailin"?`${ASSET}${look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":mood==="sad"?"_sad":["angry","pout"].includes(mood)?"_pout":""}_face`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}_face`}.webp`:look&&look!=="fight"&&look!=="thai"?`${ASSET}${id}_${look}_face.${REGIONAL_IDS.includes(id)||id==="fah"&&look.startsWith("casual")||id==="kati"&&look==="casual_flustered"?"webp":"webp"}`:`${ASSET}${id}_${["happy","sad","flustered"].includes(mood)||REGIONAL_IDS.includes(id)&&["angry","surprised"].includes(mood)?mood:"happy"}_face.${REGIONAL_IDS.includes(id)?"webp":"webp"}`;
+const faceSrc=(id,mood,look)=>look==="xfun"&&typeof xfunArt==="function"&&xfunArt(id)?`${ASSET}${xfunArt(id)}_face.webp`:id==="coach"&&qCoachOn()?`${ASSET}${qCoachArt(mood)}_face.webp`:(id==="coach"&&typeof santaOn==="function"&&santaOn()?look="xmas":0,look==="xmas")&&typeof xmasArt==="function"&&xmasArt(id,mood)?`${ASSET}${xmasArt(id,mood)}_face.webp`:id==="prod_B"&&look==="train"&&typeof byFree==="function"&&byFree(G)?`${ASSET}npc_baiyok_train_face.webp`:id==="prod_B"?stand(id,look==="casual"||!look?"casual":look,mood).replace(/\.(png|webp)$/,"_face.webp"):look==="thai"&&THAI_IDS.includes(id)?`${ASSET}${id}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"webp":"webp"}`:id==="coach"?`${ASSET}coach_face.webp`:id==="pailin"?`${ASSET}${look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":mood==="sad"?"_sad":["angry","pout"].includes(mood)?"_pout":""}_face`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}_face`}.webp`:look&&look!=="fight"&&look!=="thai"?`${ASSET}${id}_${look}_face.${REGIONAL_IDS.includes(id)||id==="fah"&&look.startsWith("casual")||id==="kati"&&look==="casual_flustered"?"webp":"webp"}`:`${ASSET}${id}_${["happy","sad","flustered"].includes(mood)||REGIONAL_IDS.includes(id)&&["angry","surprised"].includes(mood)?mood:"happy"}_face.${REGIONAL_IDS.includes(id)?"webp":"webp"}`;
 const BGIMG={dm:"bg_dm.webp",boat:"bg_boat.webp",temple_dusk:"bg_temple_dusk.webp",amphawa_night:"bg_amphawa_night.webp",sea_day:"bg_sea_day.webp",gym_night:"bg_gym_night.webp",sunflower_stage:"bg_sunflower_stage.webp",reservoir:"bg_reservoir.webp",river_bike:"bg_river_bike.webp",rooftop_nan:"bg_rooftop_nan.webp",khaosoi:"bg_khaosoi.webp",river_dawn:"bg_river_dawn.webp",gang_hq:"bg_gang_hq.webp",gang_hideout:"bg_gang_hideout.webp",loy_ring:"bg_loy_ring.webp",market_morning:"bg_market_morning.webp",camp:"bg_camp.webp",night:"bg_camp_night.webp",bus:"bg_bus_rain.webp",letter:"bg_grandpa_letter.webp",fair:"bg_fair.webp",fair_ring:"bg_fair_fest.webp",fair_fest:"bg_fair_fest.webp",night_north:"bg_night_north.webp",grandma_home:"bg_grandma_home.webp",lecture_hall:"bg_lecture_hall.webp",conv_night:"bg_conv_night.webp",river_night:"bg_river_night.webp",backstage:"bg_backstage.webp",rooftop:"bg_rooftop.webp",nangtalung:"bg_nangtalung.webp",camp_day:"bg_camp_day.webp",home_baibua:"bg_home_baibua.webp",home_tabtim:"bg_home_tabtim.webp",home_chaba:"bg_home_chaba.webp",home_alicia:"bg_home_alicia.webp",phuket_beach:"bg_phuket_beach.webp",local:"bg_local.webp",district:"bg_district.webp",ring:"bg_local.webp",final:"bg_final.webp",hall:"bg_hall.webp",gym:null,gymdusk:"gym1.webp",food:"bg_food.webp",temple:"bg_temple.webp",cafe:"bg_cafe.webp",river:"bg_river.webp",market:"bg_market.webp",rooster:"bg_rooster.webp",farm:"bg_farm.webp",sea:"bg_sea.webp",mountain:"bg_mountain.webp",ayutthaya:"bg_ayutthaya.webp",amphawa:"bg_amphawa.webp",
   /* v1.89.7: new scenes, ready to use */camp_night:"bg_camp_night.webp",camp_rain:"bg_camp_rain.webp",songkran:"bg_songkran.webp",newyear:"bg_newyear.webp",kitchen:"bg_kitchen.webp",hill:"bg_hill.webp",tvstudio:"bg_tvstudio.webp",live_corner:"bg_live_corner.webp",hospital:"bg_hospital.webp",vector_lab:"bg_vector_lab.webp",loy_night:"bg_loy_night.webp",xmas_school:"bg_xmas_school.webp",xmas_gate:"bg_xmas_gate.webp",xmas_lights:"bg_xmas_lights.webp",sportsday:"bg_sportsday.webp",dorm_room:"bg_dorm_room.webp"};
 /* v1.91.26 (Man): every SSR card has its own illustration — shown full-screen at its moment in the card story, viewable in the card's
@@ -10027,7 +10040,7 @@ function pxBars(){document.querySelectorAll(".pxbar").forEach(b=>b.remove());if(
     upd(false);el.addEventListener("scroll",()=>upd(true),{passive:true});});}
 addEventListener("resize",()=>pxBars());
 /* v1.91.195 (Man): a minigame's own music must not have the scene music come back on top — the watchdog leaves the music alone while a minigame is open (closing it restarts the hub track) */
-setInterval(()=>{try{AU.watch();AU.nightSync();if(G&&SETTINGS.music&&!AU.playing&&!UI.fight&&!document.getElementById("minibag"))AU.startMusic(UI.scene&&UI.scene.music||"hub");}catch(e){}},2000);
+setInterval(()=>{try{AU.watch();AU.nightSync();if(G&&SETTINGS.music&&!AU.playing&&!UI.fight&&!(UI.scene&&UI.scene.quiet)&&!document.getElementById("minibag"))AU.startMusic(UI.scene&&UI.scene.music||"hub");}catch(e){}},2000);
 
 // ---------- title ----------
 /* v1.91.321 (Man, 4 Dec): a third of visitors left the title screen without tapping — most came through the Facebook in-app browser (slow, and its save is separate from Chrome/Safari). Offer to open the game in the real browser; LINE and Android can do it with one tap, iPhone gets the steps */
@@ -10055,13 +10068,16 @@ function titleHTML(){const sv=loadSave();
    TAP TO START stays on screen the whole time; a tap or Enter/Space starts the game from either phase.
    Reduced motion, automated browsers and a video that will not autoplay all fall back to the plain poster (#intro forces it for checks). */
 const ATTRACT={el:null,vid:null,T:0,hold:10000,snd:null,on:false};
+/* v1.91.574 (Man): every visit opens with the Four Regions clip (a/intro4_*, no words in it); a tap (or its end) shows the poster for a moment, then the camp flyover (a/intro_*)
+   plays, then straight back to the Four Regions, round and round — on the tap screen and behind the menu alike. The second clip is only fetched when its turn is near. */
+const TA_CLIPS=["intro4","intro"],TA_POSTER=2600;
 const TA_SND=on=>`<svg viewBox="0 0 16 14" width="30" height="26" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M1 5h3v4H1zM4 4h1v6H4zM5 3h1v8H5zM6 2h1v10H6zM7 1h1v12H7z"/>${on?'<path fill="#ffd45a" d="M9 5h1v4H9zM11 3h1v2h-1zM12 5h1v4h-1zM11 9h1v2h-1zM13 1h1v2h-1zM14 3h1v8h-1zM13 11h1v2h-1z"/>':'<path fill="#ff6b6b" d="M9 4h2v2H9zM11 6h2v2h-2zM13 4h2v2h-2zM9 8h2v2H9zM13 8h2v2h-2z"/>'}</svg>`;
 
 function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")return;
   const force=/intro/.test(location.hash||"");if(!force){if(RM&&RM.matches)return;if(navigator.webdriver)return;}
-  if(ATTRACT.el)return;const land=matchMedia("(orientation:landscape)").matches,src=`${ASSET}intro_${land?"d":"m"}.mp4`;
+  if(ATTRACT.el)return;const land=matchMedia("(orientation:landscape)").matches,clip=(i,x)=>`${ASSET}${TA_CLIPS[i]}_${land?"d":"m"}${x}`;
   const el=document.createElement("div");el.className="tattract";el.setAttribute("aria-hidden","true");
-  el.innerHTML=`<video muted playsinline preload="auto" disablepictureinpicture poster="${ASSET}intro_${land?"d":"m"}_0.webp" src="${src}"></video><div class="ta-front"><span class="tapstart ta-tap">TAP TO START</span><p class="tsub">タップしてスタート</p></div>`;
+  el.innerHTML=`<video muted playsinline preload="auto" disablepictureinpicture></video><video muted playsinline preload="auto" disablepictureinpicture poster="${clip(0,"_0.webp")}" src="${clip(0,".mp4")}"></video><div class="ta-front"><span class="tapstart ta-tap">TAP TO START</span><p class="tsub">タップしてスタート</p></div>`;
   document.body.appendChild(el);ATTRACT.el=el;
   /* v1.91.360 (Man): pixel speaker button — browsers allow no sound before the first tap, so this one turns the title music on without starting the game */
   const sb=document.createElement("button");sb.className="ta-snd px";sb.type="button";sb.setAttribute("aria-label","BGMオン");sb.innerHTML=TA_SND(false);document.body.appendChild(sb);ATTRACT.snd=sb;
@@ -10072,22 +10088,33 @@ function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")re
   /* try the music at once — most browsers refuse sound before the first tap (then the button stays off); a browser that allows it (Chrome for a returning visitor) plays it straight away */
   const setOn=()=>{ATTRACT.on=true;sb.innerHTML=TA_SND(true);sb.setAttribute("aria-label","BGMオフ");sb.classList.add("on");};
   try{const pol=navigator.getAutoplayPolicy&&navigator.getAutoplayPolicy("audiocontext");
-    if(SETTINGS.music&&pol!=="disallowed"&&AU.init()){AU.trkFetch("title");AU.resume();setTimeout(()=>{if(ATTRACT.snd===sb&&!ATTRACT.on&&AU.ctx&&AU.ctx.state==="running"){AU.startMusic("title");setOn();}},400);}}catch(e){}const v=ATTRACT.vid=el.querySelector("video");v.muted=true;
-  const gone=()=>G||UI.title!=="tap"||!document.querySelector(".title");
-  const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}
-    if(ATTRACT.el){const e0=ATTRACT.el;ATTRACT.el=ATTRACT.vid=null;ATTRACT.stop=null;if(e0.classList.contains("ta-bg")){e0.classList.add("ta-fade");document.body.classList.remove("ta-vbg");setTimeout(()=>e0.remove(),650);}else e0.remove();}document.body.classList.remove("ta-vbg");};
+    if(SETTINGS.music&&pol!=="disallowed"&&AU.init()){AU.trkFetch("title");AU.resume();setTimeout(()=>{if(ATTRACT.snd===sb&&!ATTRACT.on&&AU.ctx&&AU.ctx.state==="running"){AU.startMusic("title");setOn();}},400);}}catch(e){}const V=[...el.querySelectorAll("video")].reverse(),bad=[0,0];let ci=0;V.forEach(v=>{v.muted=true;});ATTRACT.vid=V[0];
+  const gone=()=>G||(UI.title!=="tap"&&UI.title!=="menu")||!document.querySelector(".title")||ATTRACT.el!==el;
+  const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd===sb){sb.remove();ATTRACT.snd=null;}
+    if(ATTRACT.el===el){ATTRACT.el=ATTRACT.vid=ATTRACT.stop=ATTRACT.menu=null;if(el.classList.contains("ta-bg")){el.classList.add("ta-fade");setTimeout(()=>el.remove(),650);}else el.remove();}document.body.classList.remove("ta-vbg");};
   ATTRACT.stop=stop;
-  const toPoster=()=>{if(el.classList.contains("ta-bg")||gone())return stop();el.classList.remove("ta-on");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
-    clearTimeout(ATTRACT.T);ATTRACT.T=setTimeout(play,ATTRACT.hold);};
+  const other=()=>bad[1-ci]?ci:1-ci,ready=i=>{const v=V[i];if(!v.getAttribute("src")){v.poster=clip(i,"_0.webp");v.src=clip(i,".mp4");v.load();}};
   const align=()=>{const r=document.querySelector(".title .tapstart"),f=el.querySelector(".ta-front");if(r&&f){const b=r.getBoundingClientRect();if(b.height)f.style.cssText=`top:${b.top}px;bottom:auto`;}}; /* TAP TO START sits exactly where the poster's does */
-  const play=()=>{if(gone())return stop();align();try{v.currentTime=0;}catch(e){}const pr=v.play();
-    if(pr&&pr.then)pr.then(()=>el.classList.add("ta-on")).catch(()=>toPoster());else el.classList.add("ta-on");};
+  /* the poster for a moment, then clip i */
+  const poster=(i,ms)=>{if(gone())return stop();const was=el.classList.contains("ta-on");el.classList.remove("ta-on");document.body.classList.remove("ta-vbg");
+    const t=document.querySelector(".title");if(t&&was&&UI.title==="tap"){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
+    clearTimeout(ATTRACT.T);if(bad[0]&&bad[1])return;ready(i);ATTRACT.T=setTimeout(()=>play(i),ms);};
+  const play=i=>{if(gone())return stop();clearTimeout(ATTRACT.T);align();const v=V[i];ready(i);try{if(v.currentTime)v.currentTime=0;}catch(e){}
+    const on=()=>{if(gone())return stop();ci=i;ATTRACT.vid=v;V.forEach(x=>{x.classList.toggle("on",x===v);if(x!==v)setTimeout(()=>{if(ATTRACT.vid!==x)x.pause();},500);});el.classList.add("ta-on");if(UI.title==="menu")document.body.classList.add("ta-vbg");};
+    const pr=v.play();if(pr&&pr.then)pr.then(on).catch(()=>{if(!gone()&&!bad[i])poster(i,ATTRACT.hold);});else on();}; /* a phone that refuses autoplay keeps the poster and tries again later */
+  const next=()=>{if(ci===0)poster(other(),TA_POSTER);else play(other());};
+  V.forEach((v,i)=>{let hop=0;
+    v.addEventListener("play",()=>{hop=0;});
+    v.addEventListener("timeupdate",()=>{if(ci!==i||!v.duration)return;const left=v.duration-v.currentTime;if(left<5)ready(other());if(i===1&&left<.5&&!hop&&!bad[0]){hop=1;next();}}); /* the flyover ends on a white flash: cross over just before it */
+    v.addEventListener("ended",()=>{if(ci===i&&!hop&&ATTRACT.vid===v){hop=1;next();}});
+    v.addEventListener("error",()=>{if(!v.getAttribute("src")||bad[i])return;bad[i]=1;if(!gone()&&!(ci!==i&&el.classList.contains("ta-on")))poster(1-i,TA_POSTER);});});
+  /* a tap opens the menu: the poster shows for a moment behind the buttons and the next clip follows */
+  ATTRACT.menu=()=>{const on=el.classList.contains("ta-on"),i=on?other():(V[1].getAttribute("src")?other():ci);el.classList.add("ta-bg");if(ATTRACT.snd===sb){sb.remove();ATTRACT.snd=null;}setTimeout(()=>poster(i,TA_POSTER),0);el.classList.remove("ta-on");V.forEach(v=>v.pause());};
   const start=e=>{if(e){e.preventDefault();e.stopPropagation();}if(el.classList.contains("ta-bg"))return;if(!G&&UI.title==="tap")ACT.tapstart();else stop();};
   const key=e=>{if(!ATTRACT.el||!el.classList.contains("ta-on")||el.classList.contains("ta-bg"))return;if(e.key===" "||e.key==="Enter"){start(e);}};
-  v.addEventListener("ended",toPoster);v.addEventListener("error",toPoster);
   el.addEventListener("pointerdown",start);document.addEventListener("keydown",key,true);
-  play();}
-/* v1.91.377: the flyover kept behind the title menu goes away as soon as the title does */
+  play(0);}
+/* v1.91.377: the clip kept behind the title menu goes away as soon as the title does */
 {const _rt=render;render=function(){const r=_rt.apply(this,arguments);try{if(ATTRACT.el&&ATTRACT.stop&&(G||!document.querySelector(".title")||(UI.title!=="menu"&&UI.title!=="tap")))ATTRACT.stop();}catch(e){}return r;};}
 const INTRO_MATCH={kati:"fah",fah:"kati",mali:"ploy",ploy:"mali",rin:"fah"};
 function titleIntro(){if(typeof document==="undefined"||typeof FS==="undefined"||G||UI.title!=="tap")return;
@@ -11803,12 +11830,13 @@ function sceneNext(){const S=UI.scene;if(!S)return;
     if(st.choice||st.choiceFn){S.cur={choice:(st.choice||st.choiceFn(G))};render();return;}
     if(st.play){S.i++;if(!S.skp&&st.play==="pbag"&&typeof PBAG!=="undefined"){try{if(PBAG.open(sceneNext))return;}catch(e){console.warn("pbag",e);}}continue;}
     if(st.vid){S.i++;if(sceneVid(st.vid,sceneNext))return;continue;}
+    if(st.card){S.i++;if(!S.skp&&typeof opCard==="function"&&opCard(st.card,sceneNext))return;continue;}
     if(st.ask==="name"){if(!(S.cur&&S.cur.ask))UI.vnameVal=null;S.cur={choice:[],ask:"name",n:"kati",f:"flustered"};render();return;} /* v1.91.358: type the manager's name inside the prologue */
     const rawN=val(st.n),npcF=G&&G.F[rawN]&&G.F[rawN].prodigy?G.F[rawN]:null,n=npcF?"npc":rawN,speakerWho=val(st.who)||(npcF&&npcF.name)||st.who;S.lookOf=S.lookOf||{};
     // v1.8: each character keeps one outfit for the whole scene
     const look=castId(n)?(S.lookOf[n]=(st.relook&&st.l)||S.lookOf[n]||(st.l==="train"?"fight":st.l)||S.look):(st.l||S.look); /* v1.91.483: relook — she changes clothes mid-scene (the Christmas costume reveal) */
     if(n==="me"&&st.mf){S.mgr=true;S.mf=st.mf;}
-    S.cur={n,f:ybGrin(n,val(st.f)||"happy",val(st.t),st.l||S.look),t:nameCall(n,val(st.t)),look,who:speakerWho,mf:st.mf||null,cg:st.cg||null,tel:n==="coach"&&!S.coachOK&&!!(G&&((G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)||(G.region&&G.region.trip&&G.region.trip.noCoach&&G.region.trip.abs===gameWeek(G))))}; /* v1.91.87: left at camp on a trip → he phones in */
+    S.cur={lt:st.lt||0,n,f:ybGrin(n,val(st.f)||"happy",val(st.t),st.l||S.look),t:nameCall(n,val(st.t)),look,who:speakerWho,mf:st.mf||null,cg:st.cg||null,tel:n==="coach"&&!S.coachOK&&!!(G&&((G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)||(G.region&&G.region.trip&&G.region.trip.noCoach&&G.region.trip.abs===gameWeek(G))))}; /* v1.91.87: left at camp on a trip → he phones in */
     if(st.show)S.cast=st.show.map(x=>({id:x.id,f:x.f||"happy",look:S.lookOf[x.id]||x.l||look,back:!!x.back}));
     if(n==="npc"){const im=npcImg({...st,who:speakerWho});if(im)S.cast=[{id:"npc:"+im,f:"happy",look}];}
     if(n==="coach"){S.cast=[{id:"coach",f:"happy",look}];}           // the coach always stands alone
@@ -11889,7 +11917,7 @@ function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?(qCoach
   const who=c.n==="me"?esc(G.player.name):c.n==="nar"?"":esc(sp.name||"");
   const spk=c.n||S.lastN;if(c.n)S.lastN=c.n;
   /* v1.91.490 (Man, 15 Dec): the camp at night wears its Christmas lights during the event (same switch as the Christmas buildings) */
-  const bgKey=(S.bg==="gym"||S.bg==="camp")?gymBg():S.bg==="camp_night"&&typeof xmasOn==="function"&&xmasOn()&&SETTINGS.xcamp!==false?"bg_camp_night_xmas.webp":BGIMG[S.bg];
+  const bgKey=(S.bg==="gym"||S.bg==="camp")?gymBg():S.bg==="camp_night"&&typeof xmasOn==="function"&&xmasOn()&&!opNight()&&SETTINGS.xcamp!==false?"bg_camp_night_xmas.webp":BGIMG[S.bg];
   /* v1.91.68 (Man): the manager stands on stage at the girls' scale once he has a face line (left, the girl moves right) */
   /* v1.91.68 (Man): players can hide him (Settings) — the "try in a scene" preview always shows him */
   const mOn=S.mgr&&(S.mlook||SETTINGS.mgrShow!==false);
@@ -12518,7 +12546,7 @@ function vnType(){const el=document.querySelector(".vn .vbox .txt");const S=UI.s
   if(UI.twKey===S.cur&&UI.twDone){return;}
   if(UI.twKey!==S.cur){UI.twKey=S.cur;UI.twDone=JUICE_RM()||!full;UI.twT0=performance.now();}
   if(UI.twDone)return;const seg=typeof Intl!=="undefined"&&Intl.Segmenter?[...new Intl.Segmenter("th",{granularity:"grapheme"}).segment(full)].map(x=>x.segment):[...full];
-  const cps=SETTINGS.textSpeed==="fast"?120:70; /* v1.91.482: 45 → 70 a second, so one tap per line is enough more often */el.style.minHeight=el.offsetHeight+"px";
+  const cps=(SETTINGS.textSpeed==="fast"?120:70)*(S.cur.lt?.5:1); /* v1.91.482: 45 → 70 a second, so one tap per line is enough more often */el.style.minHeight=el.offsetHeight+"px";
   const nx=document.querySelector(".vn .nextc");if(nx)nx.style.visibility="hidden";
   let last=-1;const step=t=>{if(UI.twKey!==S.cur||!el.isConnected)return;const n=Math.min(seg.length,Math.floor((t-UI.twT0)/1000*cps));
     if(n!==last){el.textContent=seg.slice(0,n).join("");if(n%3===0&&n>last&&n<seg.length&&AU.tick)AU.tick();last=n;}
@@ -12618,7 +12646,8 @@ function oilPoured(C){C.phase="rub";C.t0=performance.now();AU.sfx("plan");render
     const k=document.querySelector(".oilknob");if(k)k.style.left=`calc(${(x*100).toFixed(1)}% - ${(x*56).toFixed(1)}px + 6px)`;if(x>=.95){drag=null;oilPoured(C);}});
   const up=()=>{if(!drag)return;drag=null;const k=document.querySelector(".oilknob");if(k){k.style.transition="left .2s";k.style.left="6px";setTimeout(()=>{if(k)k.style.transition="";},220);}};
   document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);})();
-/* v1.91.516 (Man: "too much to read"): a new camp picks from three orders in its first weeks (attack, defend, and Kru Daeng's own pick or the counter); all six open in week 6 */
+/* v1.91.516 (Man: "too much to read"): a new camp picks from three orders in its first weeks (attack, defend, and Kru Daeng's own pick or the counter); all six open in week 6.
+   v1.91.573 (Man, 28 Dec): kept — "hide them first, open them bit by bit, that is good"; the third button now fills its row instead of leaving a hole (style.css .opts.n3) */
 function nbCorner(U,F,rec){if(typeof nbq!=="function"||!nbq()||(U.b&&U.b.dream))return Object.keys(CORNER);const M=U.o3=U.o3||{};
   return M[F.round]=M[F.round]||["push","defend",["push","defend","none"].includes(rec)?"counter":rec];}
 function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.length-1]||[10,10];const rec=aiCorner(F,A,B);
@@ -12635,7 +12664,7 @@ function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.l
    ${C.mode==="off"?"":C.auto===2?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>AUTOがケア済み · ${autoGain(C)}</span></div></div>`:C.auto?`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span>${coachNm()}手当て済み · ${careSum(C)}</span></div></div>`:C.mode==="card"?careCardHTML(A,C):C.mode==="oil"?careOilHTML(A,C):`<div class="care"><div class="need"><img class="face sm" src="${faceSrc(A.f.id,"happy")}" alt=""><span class="ctxt">${C.done?(C.q>=1?"すっかりリフレッシュ！":C.q>0?"少し良くなった":"あまり良くならない"):"この順番で"}</span><div class="cslots">${slots}</div></div>
     <div class="carebtns">${Object.entries(CARE).map(([k,v])=>{const o=C.got.indexOf(k);return `<button data-act="care" data-v="${k}" ${C.done||o>=0?"disabled":""} class="${o>=0?"picked":""}">${o>=0?`<i class="ord">${o+1}</i>`:""}${PIX[k]}<small>${v.name}</small></button>`;}).join("")}</div></div>`}
    <div class="ohead"><b>次のラウンドの指示</b>${note?`<span class="onow">${note}</span>`:""}${coachOn()?`<button class="btn sm" data-act="chint">クルーの助言</button>`:""}</div>
-   <div class="opts ${!U.pick&&U.flashOpts&&Date.now()-U.flashOpts<1800?"flash":""}">${Object.entries(CORNER).filter(([k])=>nbCorner(U,F,rec).includes(k)).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}"><span class="cpn">${o.name}<small><em class="agv">${o.give}</em>${o.cost?` <em class="acs">${o.cost}</em>`:""}</small></span></button>`).join("")}</div>
+   <div class="opts ${nbCorner(U,F,rec).length===3?"n3 ":""}${!U.pick&&U.flashOpts&&Date.now()-U.flashOpts<1800?"flash":""}">${Object.entries(CORNER).filter(([k])=>nbCorner(U,F,rec).includes(k)).map(([k,o])=>`<button data-act="cpick" data-v="${k}" aria-pressed="${U.pick===k}"><span class="cpn">${o.name}<small><em class="agv">${o.give}</em>${o.cost?` <em class="acs">${o.cost}</em>`:""}</small></span></button>`).join("")}</div>
    <div class="cfoot"><button class="towel sm" data-act="towel" aria-label="タオルを投げる" title="タオルを投げる">${PIX.flag}</button>${autoBtn(U)}<button class="btn primary ${U.pick?"":"needpick"}" data-act="cgo">${autoBar(U)}${U.pick?`開始 第${F.round+1}ラウンド ▸`:"指示を選ぶ ↑"}</button></div>
 </div>`;}
 // v1.13: the coach reads the actual fight (cards, stamina, what landed) before giving a hint
@@ -13051,9 +13080,8 @@ const ACT={
   goaltog:()=>{const h=!goalHidden();UI.goalHide=h;try{localStorage.setItem("mtm-goalhide",h?"1":"0")}catch(e){}render();},
   spotnext:()=>{UI.spot++;if(UI.spot>=SPOT.length){UI.spot=null;G.seen.spot=true;save();}render();},
   spotskip:()=>{UI.spot=null;G.seen.spot=true;save();render();},
-  tapstart:()=>{ /* v1.91.377 (Man): a tap while the camp flyover plays opens the menu right over it — the clip keeps playing behind the buttons and fades to the poster when it ends; no jump to the poster first */
-    const keepVid=!!(ATTRACT.el&&ATTRACT.el.classList.contains("ta-on")&&loadSave());
-    if(keepVid){ATTRACT.el.classList.add("ta-bg");document.body.classList.add("ta-vbg");clearTimeout(ATTRACT.T);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}}
+  tapstart:()=>{ /* v1.91.574 (Man): a tap opens the menu over the poster, and the clips carry on behind the buttons after a moment (v1.91.377 kept the playing clip there) */
+    if(ATTRACT.menu&&loadSave())ATTRACT.menu();
     else if(ATTRACT.stop)ATTRACT.stop();else{if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;clearTimeout(ATTRACT.T);}if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}}AU.resume();AU.sfx("level");AU.startMusic("title");UI.title="menu";if(!loadSave()){ACT.beginNew(1);ACT.startGame();return;} /* v1.91.357 (Man): first visit skips the manager creator — a random look and the default name; name and look can be changed later in Settings → แก้ไขตัวละคร */render();},iaclose:()=>{UI.iaClosed=1;render();},
   newgame:()=>{UI.delSlot=null;UI.owSlot=null;UI.modal={type:"slots",mode:"new"};render();},
   pickslot:d=>{const i=+d.v;if(loadSlot(i)){UI.owSlot=i;render();return;}ACT.beginNew(i);},
@@ -13117,7 +13145,7 @@ const ACT={
   ctab:d=>{if(!UI.creator)return;UI.creator.name=(document.getElementById("pname")||{}).value||UI.creator.name;crSeed();UI.creator.tab=d.v;render();},
   startGame:()=>{const c=UI.creator;c.name=((document.getElementById("pname")||{}).value||"").trim()||(c.gender==="m"?"トン":"ダーオ");
     crSeed();const {name,diff,seed,...look}=c;G=newGame({name,gender:c.gender,diff:diff||"normal",avatar:look,seed:seedFrom(seed)});if(seed&&!/^\d{1,10}$/.test(seed))G.seedText=seed;G.newsSeen=PATCH.id;genOffers(G);UI.creator=null;UI.tab="home";G.seen.prologue=true;AU.resume();AU.startMusic("date");
-    G.gt=1;G.ob=1;G.seen.spot=true; /* v1.91.324: new camps learn by doing (gtour.js) instead of the spotlight tour */vidWarm("kati_meet");playScene(EVENTS[0].steps,()=>{save();UI.tab="home";UI.spot=G.gt?null:0;AU.startMusic("hub");render();},{bg:"bus",look:"train"});},
+    G.gt=1;G.ob=1;G.seen.spot=true; /* v1.91.324: new camps learn by doing (gtour.js) instead of the spotlight tour */vidWarm("kati_meet");opStart(()=>{save();UI.tab="home";UI.spot=G.gt?null:0;AU.startMusic("hub");render();});},
   continue:()=>{let si=0;for(let i=1;i<=SLOTS;i++)if(loadSlot(i)){si=i;break;}if(!si)return;backupSlot(si);const s=safeFix(loadSlot(si));if(!s){toast("このセーブはこのバージョンでは開けない。データは全部残っていて、消えていない");return;}G=s;UI.slot=si;tabClaim(si);UI.tab="home";UI.modal=null;withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
   exportsave:()=>exportSave(),
   bakslot:d=>{const i=+d.v,b=bakInfo(i);if(!b||loadSlot(i))return;UI.modal={type:"confirm",title:"このスロットの古いセーブを復元する？",text:`このセーブはゲームのアップデート時に保存されたもの（第${b.week}週 · v${b.ver}週）。復元するとそこから続きを遊ぶ`,yes:"bakslotyes"};UI.bakSlot=i;render();},
@@ -21902,6 +21930,8 @@ const XMAS_FEST={get from(){return xmasYr()+"-12-04";},get to(){return (xmasYr()
 /* Man (3 Dec 2026): the event opens at noon on 4 Dec, together with Coach Daeng's announcement */
 const xmasBeforeNoon=()=>todayStr()===XMAS_FEST.from&&new Date().getHours()<12;
 function xmasOn(){if(liveEvOff())return false;const t=todayStr();return evTest()||(t>=XMAS_FEST.from&&t<=XMAS_FEST.to&&!xmasBeforeNoon());}
+/* v1.91.573 (Man, 28 Dec): "Christmas has passed, take the Santa hat off" — Kru Daeng wears it from the opening day to 25 Dec each year; the event itself still runs to 4 Jan */
+function santaOn(){return xmasOn()&&todayStr()<=xmasYr()+"-12-25";}
 function xmasSoon(){return !liveEvOff()&&!evTest()&&(todayStr()<XMAS_FEST.from||xmasBeforeNoon());}
 const xmasOf=G=>G&&G.ev&&G.ev.xmas;
 const XMAS_GIRLS=["kati","mali","rin","ploy","fah"];
@@ -24591,23 +24621,21 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
   if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="lvgo"]'))
     return {k:"lv",mode:"tap",sel:['.modal [data-act="lvgo"]'],t:"<b>スキルポイント</b>を獲得！<b>スキルを習得</b>をタップ"};
   /* v1.91.526 (Man: "too many steps before the first fight — teach it short"): week 1 is only Fights tab → accept → ขึ้นชก.
-     Kati's week-1 training is set for her (balanced, gtW1Auto); how to train is taught in week 2, after she has fought. */
-  if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player")return null;
+     (v1.91.573: training is back in front of it, see below) */
+  if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player"||UI.flq)return null; /* UI.flq: already on the way to the ring — "ขึ้นชก" used to flash up again between the wai khru and the bell */
     if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"そのまま<b>週を終えよう</b>"};
+    /* v1.91.573 (Man, 28 Dec: "meet Kati, then the camp page: teach training, press accept, end the week and go up — so the player understands the process"): training comes first again, by hand */
+    if(UI.modal&&UI.modal.type==="drill")return gtTrain(); /* the programme counts as set the moment the gauge opens */
+    if(!gtDone("t2")&&!k.injury){if(trLocked(k)){if(gtDone("t1"))gtMark("t2");}else{const T=gtTrain();if(T){gtMark("t1");return T;}if(UI.modal)return null;}}
     if(UI.modal)return null;
     const o=(G.offers||[]).find(x=>x.first);
     if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"今夜、お寺の祭りでカティが<b>試合</b>だ"};
       return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"負けても順位は下がらない。<b>試合を受ける</b>をタップ"};}
-    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:typeof fightsNow==="function"&&fightsNow()?"<b>試合へ！</b>をタップ、行こう！":"<b>週を終える</b>をタップ"};}
+    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:typeof fightsNow==="function"&&fightsNow()?"練習も試合の承諾も完了。<b>試合へ！</b>をタップして週を終えよう":"<b>週を終える</b>をタップ"};}
   /* v1.91.526: week 2 — now that she has fought, set her training (short: Train tab → programme → confirm) */
   if(G.week===2&&!gtDone("t2")){const k=G.F.kati;
     if(!k||k.camp!=="player"||k.injury||trLocked(k)){gtMark("t2");} /* v1.91.560: knocked out and hurt on the first night — nothing to train, the lesson moves on instead of pointing at a button that is not there */
-    
-    else{if(UI.modal&&UI.modal.type==="drill")return {k:"t2_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"針が<b>金色のゾーン</b>に入ったら<b>パンチ！</b>":"<b>次へ</b>をタップ"};
-      if(UI.modal&&UI.modal.type==="tpick")return {k:"t2_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"<b>手動で練習</b>をタップ。ゲージで決めるとボーナスが多い"};
-      if(UI.modal)return null;
-      if(UI.tab!=="train")return {k:"t2_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"次の試合に勝ちたいなら<b>練習</b>で強くなろう"};
-      return {k:"t2_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"<b>練習メニュー</b>をタップ"};}}
+    else return gtTrain();}
   if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"<b>確定</b>をタップ"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"<b>特別クラス</b>なら、すぐお金が入る"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
     if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"<b>ホーム</b>に新しいものがある"};
     return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"<b>ジム活動</b>は週に1つ"};}}
@@ -24635,6 +24663,12 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
   if(typeof upFirstDue==="function"&&upFirstDue()&&!UI.modal&&UI.tab!=="camp")
     return {k:"cp_tab",mode:"tap",sel:['.tabs [data-act="tab"][data-v="camp"]'],t:"<b>ジム</b>ページが開いた。強化しよう"};
   return null;}
+/* Train tab → programme → do it yourself → the gauge */
+function gtTrain(){if(UI.modal&&UI.modal.type==="drill")return {k:"t2_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"針が<b>金色のゾーン</b>に入ったら<b>パンチ！</b>":"<b>次へ</b>をタップ"};
+  if(UI.modal&&UI.modal.type==="tpick")return {k:"t2_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"<b>手動で練習</b>をタップ。ゲージで決めるとボーナスが多い"};
+  if(UI.modal)return null;
+  if(UI.tab!=="train")return {k:"t2_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"次の試合に勝ちたいなら<b>練習</b>で強くなろう"};
+  return {k:"t2_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"<b>練習メニュー</b>をタップ"};}
 let gtCur=null;
 function gtRelSeed(){try{if(gtOn()&&G.week>=3&&G.week<=6&&gtDone("w2")&&!gtDone("r_chat")&&!gtDone("w2r")){const k=G.F.kati;if(k&&k.camp==="player"&&k.met){G.chatIn=G.chatIn||{};if(!G.chatIn.kati)G.chatIn.kati=G.week;}}}catch(e){}}
 function gtFind(st){for(const s of st.sel)for(const e of document.querySelectorAll(s)){const r=e.getBoundingClientRect();if(r.width>0&&r.height>0)return e;}return null;}
@@ -24673,8 +24707,6 @@ Object.assign(ACT,{gtnext:d=>{gtMark(d.v);try{save();}catch(e){}render();},
 {const _ln=ACT.learn;if(_ln)ACT.learn=function(){if(gtOn())gtMark("lv");return _ln.apply(this,arguments);};}
 {const _cg=ACT.cgo;ACT.cgo=function(){if(gtOn()&&UI.fight&&UI.fight.b&&UI.fight.b.id===GT_BOUT&&UI.fight.pick)gtMark("f_corner");return _cg.apply(this,arguments);};}
 {const _t=tick;tick=function(){const U=UI.fight;if(U&&U.stage==="playing"&&gtHold()){clearTimeout(U.timer);U.timer=setTimeout(tick,250);return;}return _t.apply(this,arguments);};}
-/* v1.91.526: in week 1 of a guided camp Kati's training is set for her (her current programme, confirmed), so the first fight comes first */
-function gtW1Auto(){try{if(!gtOn()||G.week!==1)return;const k=G.F.kati;if(!k||k.camp!=="player"||trLocked(k)||k.injury)return;k.lockWeek=gameWeek(G);k.drillBonus=0;}catch(e){}}
 /* v1.91.526 (Man: "teach it roughly — if the player looks stuck, a finger pops up and points"): a pixel finger taps at the ringed button
    after a few seconds without a press; for new camps it also points at "ขึ้นชก" when a fight is waiting and nothing happens for a while */
 const GT_FINGER=`<svg viewBox="0 0 10 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1b1222" d="M3 0h2v1h1v3h3v1h1v5H9v1H8v1H3v-1H2V9H1V8H0V6h2v1h1V1h0z"/><path fill="#fff" d="M4 1h1v5h1V5h1v1h1V5h1v5H8v1H4v-1H3V9H2V8H1V7h1v1h1V1h1z"/><path fill="#f2c14e" d="M4 1h1v1H4z"/></svg>`;
@@ -24689,7 +24721,7 @@ function gtIdleArm(){ /* re-renders keep the same countdown; only a new step or 
   if(key===gtIdleK)return;gtIdleK=key;clearTimeout(gtIdleT);document.querySelectorAll(".gt-finger").forEach(e=>e.remove());if(!key)return;
   gtIdleT=setTimeout(()=>{if(gtIdleK!==key)return;const t=key[0]==="t"?(gtCur&&gtFind(gtCur)):document.querySelector(".endweek");if(t)gtFinger(t);},key[0]==="t"?3500:9000);}
 if(typeof window!=="undefined")["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{document.querySelectorAll(".gt-finger").forEach(e=>e.remove());gtIdleK=null;setTimeout(()=>{try{gtIdleArm();}catch(e){}},50);},true));
-{const _r=render;render=function(){gtW1Auto();const r=_r.apply(this,arguments);try{gtPaint();gtIdleArm();}catch(e){}return r;};}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{gtPaint();gtIdleArm();}catch(e){}return r;};}
 if(typeof window!=="undefined"){addEventListener("resize",()=>{if(gtCur)gtPaint();});addEventListener("scroll",()=>{if(gtCur&&!gtPaint.again){gtPaint.again=2;requestAnimationFrame(()=>{gtPaint();gtPaint.again=0;});}},true);
   /* keys can't jump past a ringed button: only Enter on a "ต่อไป" step goes through */
   document.addEventListener("keydown",e=>{if(!gtCur)return;if(e.key==="Enter"&&gtCur.mode==="info"){e.preventDefault();e.stopImmediatePropagation();ACT.gtnext({v:gtCur.k});return;}if(e.key!=="Tab"){e.preventDefault();e.stopImmediatePropagation();}},true);}
@@ -30601,7 +30633,7 @@ const PBAG={st:null,el:()=>document.getElementById("pbag"),
  end(skip){const S=this.st,el=this.el();if(!S)return;const n=S.q.filter(q=>q===2).length;RMK.back(S);this.st=null;document.removeEventListener("keydown",this.kf,true);if(el)el.remove();G.flags=G.flags||{};if(!skip&&S.q.length>=3){G.flags.pbag=n;add(G,"kati","bond",n===3?2:1);}try{window.MTM_STATS&&MTM_STATS.track("pbag_done",{n,skip:skip?1:0});}catch(e){}S.done();},
  paint(x,W,H,now){const S=this.st;if(S.S&&UI.scene!==S.S||S.S&&S.S.i!==S.i0){setTimeout(()=>{if(this.st===S){RMK.back(S);this.st=null;const e=this.el();if(e)e.remove();document.removeEventListener("keydown",this.kf,true);}},0);return;} /* the scene was skipped from outside */
   const z=this.z(W,H),gy=this.gy(H),cx=W/2,calm=RMK.calm(),fin=S.ph==="fin",hit=S.ph==="hit",bx=cx+44*z,sc=1.5*z,by=gy-168*z;
-  if(!RMK.cover(x,"gym1.webp",0,0,W,H,.5,1,1.02))RMK.grad(x,0,0,W,H,"#3a2418","#6a4428");RMK.grad(x,0,0,W,H,"rgba(20,10,30,.1)","rgba(20,10,30,.1)","rgba(20,10,30,.62)");
+  if(!RMK.cover(x,"gym1.webp",0,0,W,H,.5,1,1.02))RMK.grad(x,0,0,W,H,"#3a2418","#6a4428");RMK.grad(x,0,0,W,H,"rgba(20,10,30,.1)","rgba(20,10,30,.1)","rgba(20,10,30,.62)");if(S.S&&S.S.op){x.save();x.globalCompositeOperation="multiply";RMK.grad(x,0,0,W,H,"#8a62a0","#e89a68","#7a5078");x.restore();} /* dusk, as in the scene around it */
   if(fin&&!calm){x.fillStyle=`rgba(10,6,24,${Math.min(.55,S.h*1.6)})`;x.fillRect(0,0,W,H);x.save();x.translate(cx,gy-90*z);for(let i=0;i<14;i++){x.rotate(6.283/14);x.fillStyle=`rgba(255,211,77,${.1+.08*Math.sin(now/90+i)})`;x.beginPath();x.moveTo(0,0);x.lineTo(W*1.2,-14*z);x.lineTo(W*1.2,14*z);x.fill();}x.restore();}
   const h=hit?S.h:fin?Math.max(0,S.h-.62):9,pw=hit?[.1,.2,.34][S.hq]:fin&&S.boom?.72:0,sw=pw*Math.sin(h*9)*Math.exp(-h*2.6)+(calm?0:Math.sin(now/900)*.012);
   /* the wooden frame, the bag mended with tape */
@@ -31169,4 +31201,40 @@ if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval((
  W("grpick",d=>T("gift_wheel",{pick:d.v||d.i||null,how:"wheel"}));W("grall",()=>T("gift_wheel",{how:"choose_myself"}));W("svgive",d=>T("gift_souvenir",{id:d.v,girl:d.id}));
  W("fauto",()=>T("auto_toggle",{on:!(UI.fight&&UI.fight.auto),tier:UI.fight&&UI.fight.b&&UI.fight.b.tier||null}));
  if(typeof fanWin==="function"){const o=fanWin;fanWin=function(G2,d){const n=students(G2),r=o.apply(this,arguments);T("belt_fans",{dest:d,students:students(G2)-n,belts:fanBelts(G2)+1});return r;};}}
+
+/* ================= v1.91.573 (Man, 28 Dec 2026): "I want the opening to be 10/10 — it was cut so short it lost the game's atmosphere" =================
+   Only the first scene of a new camp uses this (UI.scene.op):
+   1. the look and sound of the evening: a slow camera move over each picture, drops on the bus window, the letter on paper, rain and crickets under it, the music only once Kati turns round
+   2. "ข้ามฉาก" leaves the whole scene in one tap (it used to stop at the name box and again at the choice)
+   After it comes the camp page, where Kru Daeng walks the player through the week: train → take the fight → end the week and go up (gtour.js). */
+const OP={amb:null,key:null,T:[]};
+/* this one scene keeps its own mood: no Santa hat on Kru Daeng, no lights on the camp. From the camp page on he is dressed for the festival as usual */
+function opNight(){return !!(typeof UI!=="undefined"&&UI.scene&&UI.scene.op);}
+const opOn=()=>!!(typeof UI!=="undefined"&&UI.scene&&UI.scene.op);
+function opStart(done){try{warm(ASSET+"bg_camp_night.webp");}catch(e){}
+  try{AU.stopMusic();}catch(e){}
+  const end=()=>{opQuiet();try{G.flags=G.flags||{};if(!G.flags.stPro){G.flags.stPro=1;window.MTM_STATS&&MTM_STATS.track("prologue_done",{skip:OP.skip?1:0,s:OP.t0?Math.round((Date.now()-OP.t0)/1000):null});}}catch(e){}done();};OP.skip=0;
+  vidWarm("kati_meet");playScene(EVENTS[0].steps,end,{bg:"bus",look:"train"});if(UI.scene){UI.scene.op=1;UI.scene.quiet=1;}opTick();}
+{const _s=ACT.vskip;ACT.vskip=function(){const S=UI.scene;if(!opOn())return _s.apply(this,arguments);try{window.MTM_STATS&&MTM_STATS.track("scene_skip",{id:"prologue",at:S.i+"/"+S.steps.length});}catch(e){}
+  const n=document.getElementById("vname");if(n&&n.value.trim())G.player.name=n.value.trim();document.querySelectorAll(".opcard").forEach(e=>e.remove());OP.skip=1;UI.scene=null;save();S.done();};}
+/* the chapter card that closes the evening */
+function opCard(k,next){if(typeof document==="undefined"||navigator.webdriver&&!window.__opCard)return false;const el=document.createElement("div");el.className="opcard";el.innerHTML=`<div><small>${"第1章"}</small><b>${"県チャンピオンへの第一歩"}</b><i></i></div>`;document.body.appendChild(el);let go=false;
+  try{AU.sfx("champ");}catch(e){}const end=()=>{if(go)return;go=true;clearTimeout(t);el.classList.add("out");setTimeout(()=>el.remove(),420);next();};const t=setTimeout(end,JUICE_RM()?1500:2600);el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();end();});return true;}
+/* sound under the picture: loops made from the engine's own noise, so nothing to download */
+function opNoise(f,type,q,g){const c=AU.ctx,s=c.createBufferSource();s.buffer=AU.noise;s.loop=true;const b=c.createBiquadFilter(),v=c.createGain();b.type=type;b.frequency.value=f;b.Q.value=q;v.gain.value=0;v.gain.setTargetAtTime(g,c.currentTime,.6);s.connect(b);b.connect(v);v.connect(AU.sfxBus);s.start(0,Math.random());return {s,v};}
+function opQuiet(){OP.T.forEach(clearInterval);OP.T=[];OP.key=null;(OP.amb||[]).forEach(n=>{try{n.v.gain.setTargetAtTime(0,AU.ctx.currentTime,.25);n.s.stop(AU.ctx.currentTime+1.4);}catch(e){}});OP.amb=null;document.body.classList.remove("opn","opn-letter");}
+const opEvery=(ms,fn)=>OP.T.push(setInterval(()=>{if(opOn()&&!document.hidden)try{fn();}catch(e){}},ms));
+function opSound(bg){(OP.amb||[]).forEach(n=>{try{n.v.gain.setTargetAtTime(0,AU.ctx.currentTime,.4);n.s.stop(AU.ctx.currentTime+2);}catch(e){}});OP.amb=null;OP.T.forEach(clearInterval);OP.T=[];
+  if(!SETTINGS.sfx||AU.muted||!AU.init())return;const c=AU.ctx,drip=()=>AU.tone(c.currentTime+.01,{f:1500+Math.random()*900,to:700,dur:.05,peak:.05}),
+   cric=()=>{for(let i=0;i<4;i++)AU.tone(c.currentTime+.01+i*.055,{f:4300+Math.random()*120,dur:.03,peak:.035});};
+  if(bg==="bus"||bg==="letter"){OP.amb=[opNoise(2600,"bandpass",.4,bg==="bus"?.05:.028),opNoise(95,"lowpass",.8,bg==="bus"?.3:.14)];opEvery(640,()=>{if(Math.random()<.6)drip();});}
+  else if(bg==="gymdusk"){OP.amb=[opNoise(5200,"bandpass",2,.008)];opEvery(1500,cric);}
+  else if(bg==="camp_night"){OP.amb=[opNoise(5200,"bandpass",2,.012),opNoise(620,"bandpass",1.4,.05)];opEvery(1150,cric);}}
+function opTick(){try{if(!opOn()){if(OP.key)opQuiet();return;}const S=UI.scene;if(OP.S!==S){OP.S=S;OP.t0=Date.now();OP.mus=0;}
+  document.body.classList.add("opn");document.body.classList.toggle("opn-letter",S.bg==="letter");
+  if(S.bg!==OP.key){OP.key=S.bg;opSound(S.bg);
+   if(S.bg==="gymdusk")[500,1300,2100,2450].forEach(ms=>setTimeout(()=>{if(opOn()&&UI.scene.bg==="gymdusk"&&!OP.mus)try{AU.sfx("rgpunch");}catch(e){}},ms)); /* the bag, heard before she is seen */
+   if(S.bg==="camp_night"){S.quiet=1;try{AU.stopMusic();}catch(e){}}}
+  if(!OP.mus&&S.cur&&S.cur.n==="kati"){OP.mus=1;S.quiet=0;try{AU.startMusic("date");}catch(e){}}}catch(e){console.warn("opening",e);}}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);opTick();return r;};}
 
