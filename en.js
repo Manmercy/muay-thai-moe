@@ -978,7 +978,8 @@ const TIER={local:{name:"Subdistrict",win:4000,lose:2000,rep:1.5},district:{name
 const REGION_LIVE=false;
 TIER.region={name:"Four Regions Championship",win:12000,lose:5000,rep:2.5,off:1};
 function regionOn(){if(REGION_LIVE)return true;try{if(typeof location!=="undefined"&&/regiondev/.test(location.hash||""))localStorage.setItem("mtm_regiondev","1");return localStorage.getItem("mtm_regiondev")==="1";}catch(e){return false;}}
-const regionReady=G=>{const v=G.vec&&!G.vec.legacy?!!G.vec.end2&&absWeek(G)>=(G.vec.end2Abs||0)+2:!!(G.seen&&G.seen.y5_vector_resolve);return v||arcDone(G,"vector")&&(G.honors||[]).filter(h=>h.kind==="province").length>=2;}; /* v1.91.553 (Man 26 Dec): finishing Pailin's chapter is enough, won or lost, no titles asked; a very old save that never saw that ending still gets in on its third year with two titles · */ /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
+const regionReady=G=>{const V=G.vec;if(V&&!V.legacy&&V.end2&&absWeek(G)>=(V.end2Abs||0)+2)return true;
+  return arcDone(G,"vector")&&(!V||!!V.legacy||(G.honors||[]).filter(h=>h.kind==="province").length>=2);}; /* v1.91.567 (Man 28 Dec: "every old save past Arc 3 must get the letter"): the old two-year Vector story counts once it is over, seen to the end or run out — it still asked for two titles when its last scene had been missed */ /* v1.91.553 (Man 26 Dec): finishing Pailin's chapter is enough, won or lost, no titles asked; a very old save that never saw that ending still gets in on its third year with two titles · */ /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
 const regionBlock=(G,wk)=>{const R=G.region;if(!R)return false;const s=G.season||1;if(R.trip&&R.trip.season===s&&R.trip.wk===wk)return true; /* the whole camp is on the road that week */
   return Object.values(R.champ||{}).some(c=>c&&c.next&&c.next.season===s&&c.next.wk===wk);}; /* …or at a regional championship bout */
 let REGION_P=null;
@@ -11546,20 +11547,20 @@ const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jp
  ["🗾","日本語 β","The game can now be played in Japanese (Settings ▸ Language)"],
  ["🛠️","Smoother play","The ring stays fully visible in the corner break · festival letters leave the mailbox when the event ends · phone screens no longer overflow"]],
  foot:"Spot anything odd? Tell Rin from the settings page!"};
-/* v3.1 (Man 28 Dec: "sum up everything since the last popup in the game and get a new popup ready"): everything between v1.91.514 and v1.91.567 on one page. Short teasers only — players find the rest themselves; the regional chapter stays out while it is closed */
-const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,title:"A gym you can touch",lead:"Try tapping everything. There is a lot hidden in there!",items:[
- ["heart","Press and hold one of the girls","In the gym picture. Each one reacts differently"],
- ["g_giftbox","The gift wheel","Spin, then pick 1 of 3. Closer girls, more favourites"],
- ["v_glove","Bouts are easier to follow","AUTO button, new music, and why you won or lost"],
- ["cam","Take a picture to keep","Tap the camera after a bout or a mini-game"],
- ["s_book","Training and skills made easy","Train everyone at once. Tap a move to level it"],
- ["envo","Someone climbs the fence","One day a letter asks you to take somebody in. Will you?"],
- ["moon","Is your gym Lv.3 yet?","Listen closely at midnight…"]],
- foot:"日本語 · 中文: the whole game, in Settings. Spot anything odd? Tell Rin there"};
+/* v3.1 (Man 28 Dec): everything since the last popup, as the New Year patch — his own list: new gifts, new look, AUTO, training and skills in one go, camp activities, bouts, something strange at night */
+const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,fest:"bg_newyear",title:"The New Year patch",lead:"Happy New Year! Easier and more fun",items:[
+ ["g_giftbox","A new way to give gifts","Spin the wheel, then pick 1 of 3"],
+ ["s_grid","New look, easier to use","Clear buttons, and girls you can tap"],
+ ["v_glove","AUTO button for bouts","Let her fight while you cheer"],
+ ["s_book","Training and skills in one go","One button for the whole camp"],
+ ["p_drum","New camp activities page","Swipe the covers, a song for each"],
+ ["target","Fairer bout rules","Lost to Ploy? Ask for a rematch"],
+ ["moon","Mysteries at the camp","Someone on the fence, sounds at midnight…"]],
+ foot:"日本語 · 中文: the whole game is ready, switch in Settings"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
-function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"Update"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"Next ▸":"Into camp ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
+function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h${P.fest?" ny":""}"${P.fest?` style="background-image:url(${ASSET}${P.fest}.webp)"`:""}><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"Update"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0||typeof rgSoonDue==="function"&&rgSoonDue(1)?"Next ▸":"Into camp ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
   <div class="wnlist">${P.items.map(([ic,t,b])=>`<details class="wnitem"><summary><span class="wnic">${ic}</span><b>${esc(t)}</b><i>▸</i></summary><p>${esc(b)}</p></details>`).join("")}</div><p class="meta wnhint">Tap a topic to read more</p>
   <p class="meta center">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"Next ▸":"Into camp ▸"}</button></div>`;}
 function modalHTML(){const m=UI.modal;let body="",foot=true;
@@ -25144,7 +25145,7 @@ const saArc1Won=G=>!G||!G.F||(saArcPloyW(G)&&(saArcProvT(G)||(G.season||1)>=2))|
 /* Arc 2 is won (Man 16 Dec): beat Golden Tiger in the showdown and Baiyok has walked out of their camp. Old saves already in Arc 3+ count as won. */
 const saArc2Won=G=>!G||!G.F||(saArcTg(G).tgEnd==="won"&&typeof byFree==="function"&&byFree(G))||!!G.vec||!!G.region;
 const saArcTgN=G=>{const F=saArcTg(G);return F.tgEnd?4:Math.min(4,(F.tgW||0)+(F.tgL||0));};
-const saArcVecEnd=G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")));
+const saArcVecEnd=G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&(saArcSeenK(G,"vec_after")||typeof arcDone==="function"&&arcDone(G,"vector")))); /* v1.91.567: the old Vector story never plays vec_after, so its Arc 3 stayed unfinished on the map */
 const saArcVecN=G=>saArcVecEnd(G)?2:Math.min(2,((G.vec&&G.vec.done)||[]).length);
 const saArcBelts=(G,r)=>{const b=G.region&&G.region.belts&&G.region.belts[r];return b?Object.values(b).filter(Boolean).length:0;};
 /* v1.91.532: Arc 4's side roads on the map — each champion's own story, the top rope, the move-ins, the branches */
@@ -25198,7 +25199,7 @@ const STORY_ARCS=[
    {k:"s",t:"Baiyok leaves Golden Tiger",bg:"night",ev:"by_leave",done:G=>(typeof byFree==="function"&&byFree(G))||!!G.vec,hint:"Comes on its own after beating Golden Tiger"}],
   next:"A silver van parks outside the camp… someone's big sister is here"},
  {n:3,title:"The Older Sister's Invasion",sub:"Pailin comes to take Ploy to Vector — meaning well",bg:"bg_vector_lab",art:["pailin_fight_happy","ploy_fight_angry"],col:"#2f62c8",
-  open:G=>!!G.vec||saArcOpen(G,4),done:G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")))||saArcOpen(G,4),
+  open:G=>!!G.vec||saArcOpen(G,4),done:G=>saArcVecEnd(G)||saArcOpen(G,4),
   nodes:[
    {k:"s",opt:1,t:"Baiyok joins the camp (if close enough)",bg:"gym",done:G=>saArcIn(G,"prod_B"),hint:"Visit Baiyok often after she leaves Golden Tiger"},
    {k:"s",t:"Pailin arrives",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G)},
@@ -25774,7 +25775,7 @@ function smMapHTML(m){const cur=saCurArc(G),n=m.n||cur,A=STORY_ARCS[n-1],pc=v=>M
     return `<button class="smtab${B.n===n?" on":""}${open?"":" lock"}${done?" done":""}" data-act="arcmap" data-v="${B.n}" style="--arc:${B.col}" aria-pressed="${B.n===n}"><small>ARC ${B.n}</small><b>${open?(done?"✓":p+"%"):"🔒"}</b></button>`;}).join("");
   const tot=pc(saStoryProg(G));
   let body="";
-  if(!A||A.soon||!A.open(G)){const prev=STORY_ARCS[n-2];const q=A&&!A.soon?saArcReq(G,n):null;body=`<div class="smlocked"><span class="smlk">🔒</span><b>ARC ${n} · ${esc(A?A.title:"")}</b>${A&&A.soon?`<p>${esc(A.sub)}</p>`:q&&q.soon?`<p>Coming soon · being prepared</p>`:`<p>Unlocks when</p><ul class="smreq">${q.rows.map(r=>`<li class="${r.ok?"ok":""}">${r.ok?"✓":"○"} ${esc(r.t)}</li>`).join("")}</ul>`}${prev&&prev.next&&!A.soon&&saArcDone(G,n-1)?`<p class="smtz">${esc(prev.next)}</p>`:""}</div>`;}
+  if(!A||A.soon||!A.open(G)){const prev=STORY_ARCS[n-2];const q=A&&!A.soon?saArcReq(G,n):null;body=`<div class="smlocked"><span class="smlk">🔒</span><b>ARC ${n} · ${esc(A?A.title:"")}</b>${A&&A.soon?`<p>${esc(A.sub)}</p>`:q&&q.soon?(typeof rgSoonCard==="function"?rgSoonCard():`<p>Coming soon · being prepared</p>`):`<p>Unlocks when</p><ul class="smreq">${q.rows.map(r=>`<li class="${r.ok?"ok":""}">${r.ok?"✓":"○"} ${esc(r.t)}</li>`).join("")}</ul>`}${prev&&prev.next&&!A.soon&&saArcDone(G,n-1)?`<p class="smtz">${esc(prev.next)}</p>`:""}</div>`;}
   else{const FK0=!!A.fork,st=saArcSt(G,n),nx=saArcPinI(st),sel=m.sel!=null?m.sel:(nx>=0?nx:FK0?st.map(o=>!o.x.opt).lastIndexOf(true):st.length-1);
     /* phones: a vertical road climbing from the bottom; wider screens: left to right */
     const vert=typeof window!=="undefined"&&window.innerWidth<700,W=SM_W,pad=60,FK=A.fork?smFork(st,vert,nx):null,len=pad*2+W*(st.length-1),RW=FK?FK.w:300,H=FK?FK.h:vert?len:168;
@@ -30543,4 +30544,77 @@ const RTFX={
 /* the horn: only for fun. Every third press is the coach's tune, and whoever is passing toots back */
 function rtHorn(){const S=ROAD.st;if(!S||S.phase!=="drive"||S.hold||S.card)return;const t=performance.now()-S.t0;if(S.hk&&t-S.hk<260)return;S.hk=t;S.hkn=(S.hkn||0)+1;const tune=S.hkn%3===0;RMK.sfx(tune?"rghorn3":"rghorn");buzz&&buzz(12);const c=document.querySelector("#roadtrip .rtscn");if(c&&!RMK.calm())mcAnim(c,[{translate:"0 0"},{translate:"0 -3px",offset:.3},{translate:"0 1px",offset:.7},{translate:"0 0"}],{duration:190,easing:"steps(4)"});
  const q=S.ps;if(q&&t>q.t0&&t<q.end)setTimeout(()=>{if(ROAD.st===S)RMK.sfx("rghornb");},tune?1200:520);}
+
+/* v1.91.567 (Man 28 Dec: "one more popup for the four-region chapter: coming soon, a countdown, and what it takes to get in").
+   Same family as the update popup (.wn2). Before the chapter opens it counts down and shows both ways in, with this camp's own progress;
+   the day REGION_LIVE turns true the same window says "open now" once more and offers the try-it camp. It never opens the chapter by itself.
+   Shows once per save, after the update popup; the locked Arc 4 card on the story map brings it back any time. */
+const RG_AT=Date.UTC(2026,11,30,11,0); /* 18:00 in Thailand — change it together with RG_WHEN */
+const RG_WHEN="Opens 30 Dec 2026, 18:00 (Thai time)";
+const rsLeft=()=>Math.max(0,RG_AT-Date.now());
+const rsCd=()=>{const s=Math.floor(rsLeft()/1000),p=n=>String(n).padStart(2,"0");return [String(Math.floor(s/86400)),p(Math.floor(s/3600)%24),p(Math.floor(s/60)%60),p(s%60)];};
+/* chained = straight after the update popup; on its own it waits until a new camp is past its first weeks */
+function rgSoonDue(chained){if(!G||G.ended||G.trial||G.region)return false;if((G.rgTz||0)>=(REGION_LIVE?2:1))return false;
+  if(!REGION_LIVE&&!rsLeft())return false;return !!chained||(G.season||1)>1||(G.week||1)>=4;}
+function rgSoonCdHTML(){if(!rsLeft())return `<p class="rgs-w">It is time. Opening the arena, just a moment!</p>`;const v=rsCd(),L=["days","hours","min","sec"];
+  return `<div class="rgs-cd noroll" data-rgcd role="timer">${v.map((x,i)=>`<span><b>${x}</b><small>${L[i]}</small></span>`).join("")}</div><p class="rgs-w">${RG_WHEN}</p>`;}
+/* the camp's road to the letter: three chapters, how far each one is */
+function rgSoonRoad(){if(G.casual||typeof upgOn!=="function"||!upgOn())return "";
+  return `<span class="rgs-r noroll">${[1,2,3].map(n=>{const d=saArcDone(G,n),p=d?100:saArcOpen(G,n)?Math.round(saArcProg(G,n)*100):0;return `<span class="${d?"ok":""}"><em>Arc ${n}${d?" ✓":""}</em><u style="--p:${p}%"></u></span>`;}).join("")}</span>`;}
+function rgSoonHTML(m){const live=REGION_LIVE,q=typeof saArcReq==="function"&&!G.casual&&typeof upgOn==="function"&&upgOn(),V=G.vec,done=q&&saArcDone(G,3),loan=done&&V&&!V.legacy&&V.end==="loan"&&!V.end2;
+  const li=(ic,t,b,x="")=>`<li><i>${PIC(ic)}</i><span><b>${t}</b><small>${b}</small>${x}</span></li>`;
+  return `<div class="wnew wn2 rgs"><div class="rgs-a"><div class="rgs-h"><span>${live?"OPEN TODAY":[..."COMING SOON"].map((c,i)=>c===" "?" ":`<i style="--i:${i}">${c}</i>`).join("")}</span><h2>Four Regions Championship</h2></div>
+    <figure><div class="rgs-four" role="img" aria-label="Baibua, Tabtim, Alicia, Chaba">${[0,1,2,3].map(i=>`<i style="--i:${i};background-image:url(${ASSET}rg_four.webp);background-position:${(i*100/3).toFixed(3)}% 0"></i>`).join("")}</div><figcaption>${[["North","Baibua"],["Isan","Tabtim"],["Central","Alicia"],["South","Chaba"]].map(([r,n],i)=>`<span class="c${i}"><b>${n}</b><small>${r}</small></span>`).join("")}</figcaption></figure>
+    ${live?"":rgSoonCdHTML()}</div>
+    <div class="rgs-b"><h3>${live?"Two ways in":"On opening day, two ways in"}</h3>
+    <ul>${li("envo","Finish Arc 3 in your camp",loan?"Done. Once Ploy is back at the camp, the invitation comes":done?"You did it. The invitation will come to your camp":"Win or lose, the invitation comes",done?"":rgSoonRoad())}
+    ${li("v_glove","Not there yet? Try the demo","Tap \"Try the Four Regions\" on the title screen. Its save is separate from your camp")}</ul>
+    <p class="wn2f">Kru Daeng says: a Lv.18 fighter is enough to start</p></div></div>
+    <div class="mfoot">${live?`<button class="btn ghost" data-act="rgsoonok">Later</button><button class="btn primary" data-act="rgsoontry">Try it now ▸</button>`:`<button class="btn primary" data-act="rgsoonok">${m&&m.back?"Back":"Back to training ▸"}</button>`}</div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.rgsoon=rgSoonHTML;
+/* the locked Arc 4 card on the story map */
+const rgSoonCard=()=>`${rgSoonCdHTML()}<button class="btn gold" data-act="rgsoonopen">See how to get in</button>`;
+{const _w=maybeWhatsNew;maybeWhatsNew=function(){_w.apply(this,arguments);if(G&&!UI.modal&&!UI.scene&&rgSoonDue())UI.modal={type:"rgsoon"};};
+ const seen=()=>{if(!G)return;G.rgTz=Math.max(G.rgTz||0,REGION_LIVE?2:1);};
+ const _n=ACT.newsok;ACT.newsok=function(){const r=_n.apply(this,arguments);if(!UI.modal&&rgSoonDue(1)){UI.modal={type:"rgsoon"};render();}return r;};
+ const _c=ACT.closeModal;ACT.closeModal=function(){if(UI.modal&&UI.modal.type==="rgsoon"){ACT.rgsoonok();return;}return _c.apply(this,arguments);};
+ const _b=ACT.closeModalBg;ACT.closeModalBg=function(d,e){if(UI.modal&&UI.modal.type==="rgsoon"&&e&&e.target.classList.contains("overlay")){ACT.rgsoonok();return;}return _b.apply(this,arguments);};
+ Object.assign(ACT,{rgsoonopen:()=>{UI.modal={type:"rgsoon",back:UI.modal&&UI.modal.type==="arcmap"?UI.modal:null};render();},
+  rgsoonok:()=>{const b=UI.modal&&UI.modal.back;seen();UI.modal=b||null;save();render();},
+  rgsoontry:()=>{seen();save();UI.modal=null;if(typeof twGo==="function")twGo("trial");}});}
+/* the clock: only the numbers on screen change, nothing is drawn again until it reaches zero */
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined"){const calm=()=>{try{return matchMedia("(prefers-reduced-motion:reduce)").matches;}catch(e){return true;}};
+  setInterval(()=>{try{const L=document.querySelectorAll("[data-rgcd]");if(!L.length)return;if(!rsLeft()){render();return;}const v=rsCd();
+    L.forEach(d=>d.querySelectorAll("b").forEach((b,i)=>{if(b.textContent===v[i])return;b.textContent=v[i];if(b.animate&&!calm())b.animate([{transform:"translateY(-5px)"},{transform:"translateY(2px)"},{transform:"none"}],{duration:180,easing:"ease-out"});}));}catch(e){}},1000);}
+
+/* v1.91.567 (Man 28 Dec: "a popup that takes feedback, so people can send it from inside the game"). Same post box as the one in Settings (ONL.send → our private Discord room);
+   here it takes two taps: a face, what it is about, and words only if she feels like it. Asks by itself once per patch and device, a few weeks into the new version, on a quiet camp page.
+   Any time else: "ส่งความเห็น" in the camp menu. */
+const FB_MOOD=[["heart","Love it"],["s_smile","Good"],["sweat","So-so"],["dizzy","Stuck"]],FB_TAG=["Fights","Training","Story","People","Screens","Bugs"];
+const FB_AFTER=3,fbSeen=v=>{try{if(v)localStorage.setItem("mtm_fbpop",v);return localStorage.getItem("mtm_fbpop")||"";}catch(e){return v||"x";}};
+const fbNew=()=>({m:-1,t:[],x:"",st:""});
+function fbPopHTML(){const f=UI.fbp=UI.fbp||fbNew();
+  if(f.st==="ok")return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"Sent"}</span><h2>Thank you!</h2></div></div><p class="wn2l">Rin wrote it down. The team reads every message</p></div><div class="mfoot"><button class="btn primary" data-act="fbpclose">Keep playing ▸</button></div>`;
+  return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"Rin's feedback notebook"}</span><h2>How is it so far?</h2></div></div>
+    <div class="fbp-m" role="group" aria-label="Feeling">${FB_MOOD.map(([ic,n],i)=>`<button data-act="fbpm" data-v="${i}" aria-pressed="${f.m===i}">${PIC(ic)}<b>${n}</b></button>`).join("")}</div>
+    <h3>About what? (pick any)</h3><div class="fbp-t">${FB_TAG.map((n,i)=>`<button data-act="fbpt" data-v="${i}" aria-pressed="${f.t.includes(i)}">${n}</button>`).join("")}</div>
+    <textarea id="fbptext" maxlength="420" rows="3" placeholder="What should we add or fix? (optional)" aria-label="Message to the team">${esc(f.x)}</textarea>
+    <p class="wn2f">We only get your words, version, week, language and device type. No name</p></div>
+    <div class="mfoot"><button class="btn ghost" data-act="fbpclose">Later</button><button class="btn primary" data-act="fbpsend" ${f.m<0&&!f.x.trim()||f.st==="go"?"disabled":""}>${f.st==="go"?"Sending…":"Send to Rin"}</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.fbpop=fbPopHTML;
+const fbOpen=()=>{UI.fbp=fbNew();UI.modal={type:"fbpop"};render();};
+if(typeof ACT!=="undefined"){Object.assign(ACT,{fbpopen:()=>fbOpen(),
+  fbpm:d=>{const f=UI.fbp;if(!f)return;f.m=f.m===+d.v?-1:+d.v;render();},
+  fbpt:d=>{const f=UI.fbp,i=+d.v;if(!f)return;f.t=f.t.includes(i)?f.t.filter(x=>x!==i):[...f.t,i];render();},
+  fbpclose:()=>{UI.fbp=null;UI.modal=null;render();},
+  fbpsend:async()=>{const f=UI.fbp;if(!f||f.st)return;const x=f.x.trim();if(f.m<0&&!x)return;f.st="go";render();
+    const r=await ONL.send(`${f.m>=0?`[${FB_MOOD[f.m][1]}] `:""}${f.t.map(i=>"#"+FB_TAG[i]).join(" ")}${x?`\n${x}`:""}`.trim());
+    if(UI.fbp!==f)return;f.st=r==="ok"?"ok":"";if(r==="ok"){try{AU.sfx&&AU.sfx("level");}catch(e){}}else toast(r==="slow"?"A little too fast. Please wait a moment and send again":"Not sent. Your words are still here, please try again");render();}});}
+if(typeof document!=="undefined"){document.addEventListener("input",e=>{const f=UI.fbp;if(!f||!e.target||e.target.id!=="fbptext")return;f.x=e.target.value;const b=document.querySelector('[data-act="fbpsend"]');if(b)b.disabled=f.m<0&&!f.x.trim();});}
+/* once per patch: three weeks after this camp first woke up in it */
+function fbTick(){if(typeof G==="undefined"||!G||G.ended||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home")return;
+  if(fbSeen()===PATCH.id)return;const w=gameWeek(G);if(!G.fbw||G.fbw[0]!==PATCH.id){G.fbw=[PATCH.id,w];return;}
+  if(w<G.fbw[1]+FB_AFTER||w<6||(G.newsSeen&&G.newsSeen!==PATCH.id))return;fbSeen(PATCH.id);fbOpen();}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")fbTick();}catch(e){}},5000);
+if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=function(){return _h.apply(this,arguments).replace(/(<div class="cmenu" role="menu">)/,m=>m+`<button class="btn sm" data-act="fbpopen">${PIC("envo")} Send feedback</button>`);};}
 

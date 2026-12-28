@@ -978,7 +978,8 @@ const TIER={local:{name:"区级",win:4000,lose:2000,rep:1.5},district:{name:"县
 const REGION_LIVE=false;
 TIER.region={name:"四地区冠军赛",win:12000,lose:5000,rep:2.5,off:1};
 function regionOn(){if(REGION_LIVE)return true;try{if(typeof location!=="undefined"&&/regiondev/.test(location.hash||""))localStorage.setItem("mtm_regiondev","1");return localStorage.getItem("mtm_regiondev")==="1";}catch(e){return false;}}
-const regionReady=G=>{const v=G.vec&&!G.vec.legacy?!!G.vec.end2&&absWeek(G)>=(G.vec.end2Abs||0)+2:!!(G.seen&&G.seen.y5_vector_resolve);return v||arcDone(G,"vector")&&(G.honors||[]).filter(h=>h.kind==="province").length>=2;}; /* v1.91.553 (Man 26 Dec): finishing Pailin's chapter is enough, won or lost, no titles asked; a very old save that never saw that ending still gets in on its third year with two titles · */ /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
+const regionReady=G=>{const V=G.vec;if(V&&!V.legacy&&V.end2&&absWeek(G)>=(V.end2Abs||0)+2)return true;
+  return arcDone(G,"vector")&&(!V||!!V.legacy||(G.honors||[]).filter(h=>h.kind==="province").length>=2);}; /* v1.91.567 (Man 28 Dec: "every old save past Arc 3 must get the letter"): the old two-year Vector story counts once it is over, seen to the end or run out — it still asked for two titles when its last scene had been missed */ /* v1.91.553 (Man 26 Dec): finishing Pailin's chapter is enough, won or lost, no titles asked; a very old save that never saw that ending still gets in on its third year with two titles · */ /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
 const regionBlock=(G,wk)=>{const R=G.region;if(!R)return false;const s=G.season||1;if(R.trip&&R.trip.season===s&&R.trip.wk===wk)return true; /* the whole camp is on the road that week */
   return Object.values(R.champ||{}).some(c=>c&&c.next&&c.next.season===s&&c.next.wk===wk);}; /* …or at a regional championship bout */
 let REGION_P=null;
@@ -11546,20 +11547,20 @@ const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jp
  ["🗾","日本語 β","可以用日语玩了（设置 ▸ 语言）"],
  ["🛠️","玩起来更顺手","回合之间也看得到整个拳台 · 节日的信过期会自动消失 · 修正手机画面超出边界的问题"]],
  foot:"哪里不对劲，就从设置告诉我吧"};
-/* v3.1 (Man 28 Dec: "sum up everything since the last popup in the game and get a new popup ready"): everything between v1.91.514 and v1.91.567 on one page. Short teasers only — players find the rest themselves; the regional chapter stays out while it is closed */
-const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,title:"能摸能玩的拳馆",lead:"这次请到处点点看，藏了好多东西哦",items:[
- ["heart","长按试试姑娘们","在拳馆画面里，每个人反应都不一样"],
- ["g_giftbox","礼物转盘","转一转，三选一。关系越好，越常出她喜欢的"],
- ["v_glove","比赛更好看，也更看得懂","有AUTO按钮，音乐随对手变化，赛后告诉你输赢的原因"],
- ["cam","可以拍照留念","比赛或小游戏结束后点相机，分享或保存"],
- ["s_book","训练和技能更简单","全拳馆一次训练，点哪个招式就在哪里升级"],
- ["envo","有人翻墙进来","某天会来一封托付女儿的信，收不收由你"],
- ["moon","你的拳馆到 Lv.3 了吗？","深夜里，仔细听听看……"]],
- foot:"日本語 · 中文 在设置里切换。哪里不对劲也在那里告诉琳吧"};
+/* v3.1 (Man 28 Dec): everything since the last popup, as the New Year patch — his own list: new gifts, new look, AUTO, training and skills in one go, camp activities, bouts, something strange at night */
+const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,fest:"bg_newyear",title:"新年更新",lead:"新年快乐！更好上手，更好玩",items:[
+ ["g_giftbox","全新送礼方式","转动轮盘，三选一"],
+ ["s_grid","全新界面，好看又好用","按钮更清楚，还能点点女孩们"],
+ ["v_glove","AUTO自动战斗","让她自己打，你来加油"],
+ ["s_book","训练和升级技能一次搞定","全队训练和技能，一键完成"],
+ ["p_drum","全新拳馆活动页","滑动封面，每个都有歌"],
+ ["target","调整比赛条件","输给珀洛伊可以再战"],
+ ["moon","拳馆里的神秘事件","有人翻墙，半夜有怪声…"]],
+ foot:"日本語 · 中文 全游戏已支持，可在设置中切换"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
-function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"更新"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"下一步 ▸":"去拳馆 ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">更新 · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
+function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h${P.fest?" ny":""}"${P.fest?` style="background-image:url(${ASSET}${P.fest}.webp)"`:""}><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"更新"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0||typeof rgSoonDue==="function"&&rgSoonDue(1)?"下一步 ▸":"去拳馆 ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">更新 · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
   <div class="wnlist">${P.items.map(([ic,t,b])=>`<details class="wnitem"><summary><span class="wnic">${ic}</span><b>${esc(t)}</b><i>▸</i></summary><p>${esc(b)}</p></details>`).join("")}</div><p class="meta wnhint">点标题看详情</p>
   <p class="meta center">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"下一步 ▸":"去拳馆 ▸"}</button></div>`;}
 function modalHTML(){const m=UI.modal;let body="",foot=true;
@@ -25144,7 +25145,7 @@ const saArc1Won=G=>!G||!G.F||(saArcPloyW(G)&&(saArcProvT(G)||(G.season||1)>=2))|
 /* Arc 2 is won (Man 16 Dec): beat Golden Tiger in the showdown and Baiyok has walked out of their camp. Old saves already in Arc 3+ count as won. */
 const saArc2Won=G=>!G||!G.F||(saArcTg(G).tgEnd==="won"&&typeof byFree==="function"&&byFree(G))||!!G.vec||!!G.region;
 const saArcTgN=G=>{const F=saArcTg(G);return F.tgEnd?4:Math.min(4,(F.tgW||0)+(F.tgL||0));};
-const saArcVecEnd=G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")));
+const saArcVecEnd=G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&(saArcSeenK(G,"vec_after")||typeof arcDone==="function"&&arcDone(G,"vector")))); /* v1.91.567: the old Vector story never plays vec_after, so its Arc 3 stayed unfinished on the map */
 const saArcVecN=G=>saArcVecEnd(G)?2:Math.min(2,((G.vec&&G.vec.done)||[]).length);
 const saArcBelts=(G,r)=>{const b=G.region&&G.region.belts&&G.region.belts[r];return b?Object.values(b).filter(Boolean).length:0;};
 /* v1.91.532: Arc 4's side roads on the map — each champion's own story, the top rope, the move-ins, the branches */
@@ -25198,7 +25199,7 @@ const STORY_ARCS=[
    {k:"s",t:"白钰离开黄金虎",bg:"night",ev:"by_leave",done:G=>(typeof byFree==="function"&&byFree(G))||!!G.vec,hint:"击败黄金虎后会自然发生"}],
   next:"一辆银色面包车停在拳馆门口……有个人的姐姐来了"},
  {n:3,title:"姐姐来袭",sub:"派琳想把珀洛伊带去维克特 — 出于好意",bg:"bg_vector_lab",art:["pailin_fight_happy","ploy_fight_angry"],col:"#2f62c8",
-  open:G=>!!G.vec||saArcOpen(G,4),done:G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")))||saArcOpen(G,4),
+  open:G=>!!G.vec||saArcOpen(G,4),done:G=>saArcVecEnd(G)||saArcOpen(G,4),
   nodes:[
    {k:"s",opt:1,t:"白钰加入拳馆（足够亲近的话）",bg:"gym",done:G=>saArcIn(G,"prod_B"),hint:"常去看离开黄金虎的白钰"},
    {k:"s",t:"派琳到来",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G)},
@@ -25774,7 +25775,7 @@ function smMapHTML(m){const cur=saCurArc(G),n=m.n||cur,A=STORY_ARCS[n-1],pc=v=>M
     return `<button class="smtab${B.n===n?" on":""}${open?"":" lock"}${done?" done":""}" data-act="arcmap" data-v="${B.n}" style="--arc:${B.col}" aria-pressed="${B.n===n}"><small>ARC ${B.n}</small><b>${open?(done?"✓":p+"%"):"🔒"}</b></button>`;}).join("");
   const tot=pc(saStoryProg(G));
   let body="";
-  if(!A||A.soon||!A.open(G)){const prev=STORY_ARCS[n-2];const q=A&&!A.soon?saArcReq(G,n):null;body=`<div class="smlocked"><span class="smlk">🔒</span><b>ARC ${n} · ${esc(A?A.title:"")}</b>${A&&A.soon?`<p>${esc(A.sub)}</p>`:q&&q.soon?`<p>即将开放 · 准备中</p>`:`<p>解锁条件</p><ul class="smreq">${q.rows.map(r=>`<li class="${r.ok?"ok":""}">${r.ok?"✓":"○"} ${esc(r.t)}</li>`).join("")}</ul>`}${prev&&prev.next&&!A.soon&&saArcDone(G,n-1)?`<p class="smtz">${esc(prev.next)}</p>`:""}</div>`;}
+  if(!A||A.soon||!A.open(G)){const prev=STORY_ARCS[n-2];const q=A&&!A.soon?saArcReq(G,n):null;body=`<div class="smlocked"><span class="smlk">🔒</span><b>ARC ${n} · ${esc(A?A.title:"")}</b>${A&&A.soon?`<p>${esc(A.sub)}</p>`:q&&q.soon?(typeof rgSoonCard==="function"?rgSoonCard():`<p>即将开放 · 准备中</p>`):`<p>解锁条件</p><ul class="smreq">${q.rows.map(r=>`<li class="${r.ok?"ok":""}">${r.ok?"✓":"○"} ${esc(r.t)}</li>`).join("")}</ul>`}${prev&&prev.next&&!A.soon&&saArcDone(G,n-1)?`<p class="smtz">${esc(prev.next)}</p>`:""}</div>`;}
   else{const FK0=!!A.fork,st=saArcSt(G,n),nx=saArcPinI(st),sel=m.sel!=null?m.sel:(nx>=0?nx:FK0?st.map(o=>!o.x.opt).lastIndexOf(true):st.length-1);
     /* phones: a vertical road climbing from the bottom; wider screens: left to right */
     const vert=typeof window!=="undefined"&&window.innerWidth<700,W=SM_W,pad=60,FK=A.fork?smFork(st,vert,nx):null,len=pad*2+W*(st.length-1),RW=FK?FK.w:300,H=FK?FK.h:vert?len:168;
@@ -30543,4 +30544,77 @@ const RTFX={
 /* the horn: only for fun. Every third press is the coach's tune, and whoever is passing toots back */
 function rtHorn(){const S=ROAD.st;if(!S||S.phase!=="drive"||S.hold||S.card)return;const t=performance.now()-S.t0;if(S.hk&&t-S.hk<260)return;S.hk=t;S.hkn=(S.hkn||0)+1;const tune=S.hkn%3===0;RMK.sfx(tune?"rghorn3":"rghorn");buzz&&buzz(12);const c=document.querySelector("#roadtrip .rtscn");if(c&&!RMK.calm())mcAnim(c,[{translate:"0 0"},{translate:"0 -3px",offset:.3},{translate:"0 1px",offset:.7},{translate:"0 0"}],{duration:190,easing:"steps(4)"});
  const q=S.ps;if(q&&t>q.t0&&t<q.end)setTimeout(()=>{if(ROAD.st===S)RMK.sfx("rghornb");},tune?1200:520);}
+
+/* v1.91.567 (Man 28 Dec: "one more popup for the four-region chapter: coming soon, a countdown, and what it takes to get in").
+   Same family as the update popup (.wn2). Before the chapter opens it counts down and shows both ways in, with this camp's own progress;
+   the day REGION_LIVE turns true the same window says "open now" once more and offers the try-it camp. It never opens the chapter by itself.
+   Shows once per save, after the update popup; the locked Arc 4 card on the story map brings it back any time. */
+const RG_AT=Date.UTC(2026,11,30,11,0); /* 18:00 in Thailand — change it together with RG_WHEN */
+const RG_WHEN="2026年12月30日 18:00 开放（泰国时间）";
+const rsLeft=()=>Math.max(0,RG_AT-Date.now());
+const rsCd=()=>{const s=Math.floor(rsLeft()/1000),p=n=>String(n).padStart(2,"0");return [String(Math.floor(s/86400)),p(Math.floor(s/3600)%24),p(Math.floor(s/60)%60),p(s%60)];};
+/* chained = straight after the update popup; on its own it waits until a new camp is past its first weeks */
+function rgSoonDue(chained){if(!G||G.ended||G.trial||G.region)return false;if((G.rgTz||0)>=(REGION_LIVE?2:1))return false;
+  if(!REGION_LIVE&&!rsLeft())return false;return !!chained||(G.season||1)>1||(G.week||1)>=4;}
+function rgSoonCdHTML(){if(!rsLeft())return `<p class="rgs-w">时间到了，正在开放场馆，请稍等</p>`;const v=rsCd(),L=["天","小时","分","秒"];
+  return `<div class="rgs-cd noroll" data-rgcd role="timer">${v.map((x,i)=>`<span><b>${x}</b><small>${L[i]}</small></span>`).join("")}</div><p class="rgs-w">${RG_WHEN}</p>`;}
+/* the camp's road to the letter: three chapters, how far each one is */
+function rgSoonRoad(){if(G.casual||typeof upgOn!=="function"||!upgOn())return "";
+  return `<span class="rgs-r noroll">${[1,2,3].map(n=>{const d=saArcDone(G,n),p=d?100:saArcOpen(G,n)?Math.round(saArcProg(G,n)*100):0;return `<span class="${d?"ok":""}"><em>Arc ${n}${d?" ✓":""}</em><u style="--p:${p}%"></u></span>`;}).join("")}</span>`;}
+function rgSoonHTML(m){const live=REGION_LIVE,q=typeof saArcReq==="function"&&!G.casual&&typeof upgOn==="function"&&upgOn(),V=G.vec,done=q&&saArcDone(G,3),loan=done&&V&&!V.legacy&&V.end==="loan"&&!V.end2;
+  const li=(ic,t,b,x="")=>`<li><i>${PIC(ic)}</i><span><b>${t}</b><small>${b}</small>${x}</span></li>`;
+  return `<div class="wnew wn2 rgs"><div class="rgs-a"><div class="rgs-h"><span>${live?"今日开放":[..."COMING SOON"].map((c,i)=>c===" "?" ":`<i style="--i:${i}">${c}</i>`).join("")}</span><h2>四地区冠军赛</h2></div>
+    <figure><div class="rgs-four" role="img" aria-label="拜布、塔婷、艾丽西亚、查芭">${[0,1,2,3].map(i=>`<i style="--i:${i};background-image:url(${ASSET}rg_four.webp);background-position:${(i*100/3).toFixed(3)}% 0"></i>`).join("")}</div><figcaption>${[["北部","拜布"],["伊森","塔婷"],["中部","艾丽西亚"],["南部","查芭"]].map(([r,n],i)=>`<span class="c${i}"><b>${n}</b><small>${r}</small></span>`).join("")}</figcaption></figure>
+    ${live?"":rgSoonCdHTML()}</div>
+    <div class="rgs-b"><h3>${live?"两种进入方式":"开放后有两种进入方式"}</h3>
+    <ul>${li("envo","在你的拳馆通关 Arc 3",loan?"已通关，等珀洛伊回到拳馆，邀请函就会送来":done?"你已通关，邀请函会送到拳馆":"无论输赢，邀请函都会自己送来",done?"":rgSoonRoad())}
+    ${li("v_glove","还没到？先玩试玩版","在标题画面点“试玩四地区之战”，独立存档，不影响你的拳馆")}</ul>
+    <p class="wn2f">红教练提醒：有一名Lv.18以上的拳手就能开始</p></div></div>
+    <div class="mfoot">${live?`<button class="btn ghost" data-act="rgsoonok">以后再说</button><button class="btn primary" data-act="rgsoontry">现在试玩 ▸</button>`:`<button class="btn primary" data-act="rgsoonok">${m&&m.back?"返回":"先去训练等着 ▸"}</button>`}</div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.rgsoon=rgSoonHTML;
+/* the locked Arc 4 card on the story map */
+const rgSoonCard=()=>`${rgSoonCdHTML()}<button class="btn gold" data-act="rgsoonopen">查看开放条件</button>`;
+{const _w=maybeWhatsNew;maybeWhatsNew=function(){_w.apply(this,arguments);if(G&&!UI.modal&&!UI.scene&&rgSoonDue())UI.modal={type:"rgsoon"};};
+ const seen=()=>{if(!G)return;G.rgTz=Math.max(G.rgTz||0,REGION_LIVE?2:1);};
+ const _n=ACT.newsok;ACT.newsok=function(){const r=_n.apply(this,arguments);if(!UI.modal&&rgSoonDue(1)){UI.modal={type:"rgsoon"};render();}return r;};
+ const _c=ACT.closeModal;ACT.closeModal=function(){if(UI.modal&&UI.modal.type==="rgsoon"){ACT.rgsoonok();return;}return _c.apply(this,arguments);};
+ const _b=ACT.closeModalBg;ACT.closeModalBg=function(d,e){if(UI.modal&&UI.modal.type==="rgsoon"&&e&&e.target.classList.contains("overlay")){ACT.rgsoonok();return;}return _b.apply(this,arguments);};
+ Object.assign(ACT,{rgsoonopen:()=>{UI.modal={type:"rgsoon",back:UI.modal&&UI.modal.type==="arcmap"?UI.modal:null};render();},
+  rgsoonok:()=>{const b=UI.modal&&UI.modal.back;seen();UI.modal=b||null;save();render();},
+  rgsoontry:()=>{seen();save();UI.modal=null;if(typeof twGo==="function")twGo("trial");}});}
+/* the clock: only the numbers on screen change, nothing is drawn again until it reaches zero */
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined"){const calm=()=>{try{return matchMedia("(prefers-reduced-motion:reduce)").matches;}catch(e){return true;}};
+  setInterval(()=>{try{const L=document.querySelectorAll("[data-rgcd]");if(!L.length)return;if(!rsLeft()){render();return;}const v=rsCd();
+    L.forEach(d=>d.querySelectorAll("b").forEach((b,i)=>{if(b.textContent===v[i])return;b.textContent=v[i];if(b.animate&&!calm())b.animate([{transform:"translateY(-5px)"},{transform:"translateY(2px)"},{transform:"none"}],{duration:180,easing:"ease-out"});}));}catch(e){}},1000);}
+
+/* v1.91.567 (Man 28 Dec: "a popup that takes feedback, so people can send it from inside the game"). Same post box as the one in Settings (ONL.send → our private Discord room);
+   here it takes two taps: a face, what it is about, and words only if she feels like it. Asks by itself once per patch and device, a few weeks into the new version, on a quiet camp page.
+   Any time else: "ส่งความเห็น" in the camp menu. */
+const FB_MOOD=[["heart","超好玩"],["s_smile","不错"],["sweat","一般"],["dizzy","有问题"]],FB_TAG=["比赛","训练","剧情","人物","界面","漏洞"];
+const FB_AFTER=3,fbSeen=v=>{try{if(v)localStorage.setItem("mtm_fbpop",v);return localStorage.getItem("mtm_fbpop")||"";}catch(e){return v||"x";}};
+const fbNew=()=>({m:-1,t:[],x:"",st:""});
+function fbPopHTML(){const f=UI.fbp=UI.fbp||fbNew();
+  if(f.st==="ok")return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"已发送"}</span><h2>非常感谢</h2></div></div><p class="wn2l">琳已经记下来了，团队会看每一条</p></div><div class="mfoot"><button class="btn primary" data-act="fbpclose">继续玩 ▸</button></div>`;
+  return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"琳的反馈本"}</span><h2>玩得怎么样？</h2></div></div>
+    <div class="fbp-m" role="group" aria-label="感受">${FB_MOOD.map(([ic,n],i)=>`<button data-act="fbpm" data-v="${i}" aria-pressed="${f.m===i}">${PIC(ic)}<b>${n}</b></button>`).join("")}</div>
+    <h3>关于什么？（可多选）</h3><div class="fbp-t">${FB_TAG.map((n,i)=>`<button data-act="fbpt" data-v="${i}" aria-pressed="${f.t.includes(i)}">${n}</button>`).join("")}</div>
+    <textarea id="fbptext" maxlength="420" rows="3" placeholder="想增加或修改什么？（可不填）" aria-label="给团队的留言">${esc(f.x)}</textarea>
+    <p class="wn2f">只发送内容、版本、周数、语言和设备类型，不含名字</p></div>
+    <div class="mfoot"><button class="btn ghost" data-act="fbpclose">以后再说</button><button class="btn primary" data-act="fbpsend" ${f.m<0&&!f.x.trim()||f.st==="go"?"disabled":""}>${f.st==="go"?"寄送中……":"发给琳"}</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.fbpop=fbPopHTML;
+const fbOpen=()=>{UI.fbp=fbNew();UI.modal={type:"fbpop"};render();};
+if(typeof ACT!=="undefined"){Object.assign(ACT,{fbpopen:()=>fbOpen(),
+  fbpm:d=>{const f=UI.fbp;if(!f)return;f.m=f.m===+d.v?-1:+d.v;render();},
+  fbpt:d=>{const f=UI.fbp,i=+d.v;if(!f)return;f.t=f.t.includes(i)?f.t.filter(x=>x!==i):[...f.t,i];render();},
+  fbpclose:()=>{UI.fbp=null;UI.modal=null;render();},
+  fbpsend:async()=>{const f=UI.fbp;if(!f||f.st)return;const x=f.x.trim();if(f.m<0&&!x)return;f.st="go";render();
+    const r=await ONL.send(`${f.m>=0?`[${FB_MOOD[f.m][1]}] `:""}${f.t.map(i=>"#"+FB_TAG[i]).join(" ")}${x?`\n${x}`:""}`.trim());
+    if(UI.fbp!==f)return;f.st=r==="ok"?"ok":"";if(r==="ok"){try{AU.sfx&&AU.sfx("level");}catch(e){}}else toast(r==="slow"?"发送太频繁，请稍等再试":"发送失败，内容还在，请再试一次");render();}});}
+if(typeof document!=="undefined"){document.addEventListener("input",e=>{const f=UI.fbp;if(!f||!e.target||e.target.id!=="fbptext")return;f.x=e.target.value;const b=document.querySelector('[data-act="fbpsend"]');if(b)b.disabled=f.m<0&&!f.x.trim();});}
+/* once per patch: three weeks after this camp first woke up in it */
+function fbTick(){if(typeof G==="undefined"||!G||G.ended||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home")return;
+  if(fbSeen()===PATCH.id)return;const w=gameWeek(G);if(!G.fbw||G.fbw[0]!==PATCH.id){G.fbw=[PATCH.id,w];return;}
+  if(w<G.fbw[1]+FB_AFTER||w<6||(G.newsSeen&&G.newsSeen!==PATCH.id))return;fbSeen(PATCH.id);fbOpen();}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")fbTick();}catch(e){}},5000);
+if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=function(){return _h.apply(this,arguments).replace(/(<div class="cmenu" role="menu">)/,m=>m+`<button class="btn sm" data-act="fbpopen">${PIC("envo")} 发送反馈</button>`);};}
 

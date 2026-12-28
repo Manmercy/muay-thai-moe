@@ -27,7 +27,7 @@ const saArc1Won=G=>!G||!G.F||(saArcPloyW(G)&&(saArcProvT(G)||(G.season||1)>=2))|
 /* Arc 2 is won (Man 16 Dec): beat Golden Tiger in the showdown and Baiyok has walked out of their camp. Old saves already in Arc 3+ count as won. */
 const saArc2Won=G=>!G||!G.F||(saArcTg(G).tgEnd==="won"&&typeof byFree==="function"&&byFree(G))||!!G.vec||!!G.region;
 const saArcTgN=G=>{const F=saArcTg(G);return F.tgEnd?4:Math.min(4,(F.tgW||0)+(F.tgL||0));};
-const saArcVecEnd=G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")));
+const saArcVecEnd=G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&(saArcSeenK(G,"vec_after")||typeof arcDone==="function"&&arcDone(G,"vector")))); /* v1.91.567: the old Vector story never plays vec_after, so its Arc 3 stayed unfinished on the map */
 const saArcVecN=G=>saArcVecEnd(G)?2:Math.min(2,((G.vec&&G.vec.done)||[]).length);
 const saArcBelts=(G,r)=>{const b=G.region&&G.region.belts&&G.region.belts[r];return b?Object.values(b).filter(Boolean).length:0;};
 /* v1.91.532: Arc 4's side roads on the map — each champion's own story, the top rope, the move-ins, the branches */
@@ -81,7 +81,7 @@ const STORY_ARCS=[
    {k:"s",t:"バイヨク、黄金虎を去る",bg:"night",ev:"by_leave",done:G=>(typeof byFree==="function"&&byFree(G))||!!G.vec,hint:"黄金虎に勝つと自然に起きる"}],
   next:"銀色のバンがジムの前に… 誰かの姉がやって来た"},
  {n:3,title:"姉の襲来",sub:"パイリンがプロイをベクターへ連れて行こうとする — 善意で",bg:"bg_vector_lab",art:["pailin_fight_happy","ploy_fight_angry"],col:"#2f62c8",
-  open:G=>!!G.vec||saArcOpen(G,4),done:G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")))||saArcOpen(G,4),
+  open:G=>!!G.vec||saArcOpen(G,4),done:G=>saArcVecEnd(G)||saArcOpen(G,4),
   nodes:[
    {k:"s",opt:1,t:"バイヨク、ジムに加入（十分に親しければ）",bg:"gym",done:G=>saArcIn(G,"prod_B"),hint:"黄金虎を去ったバイヨクをよく訪ねる"},
    {k:"s",t:"パイリン到着",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G)},

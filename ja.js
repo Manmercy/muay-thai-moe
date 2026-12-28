@@ -978,7 +978,8 @@ const TIER={local:{name:"地区レベル",win:4000,lose:2000,rep:1.5},district:{
 const REGION_LIVE=false;
 TIER.region={name:"四地方王座戦",win:12000,lose:5000,rep:2.5,off:1};
 function regionOn(){if(REGION_LIVE)return true;try{if(typeof location!=="undefined"&&/regiondev/.test(location.hash||""))localStorage.setItem("mtm_regiondev","1");return localStorage.getItem("mtm_regiondev")==="1";}catch(e){return false;}}
-const regionReady=G=>{const v=G.vec&&!G.vec.legacy?!!G.vec.end2&&absWeek(G)>=(G.vec.end2Abs||0)+2:!!(G.seen&&G.seen.y5_vector_resolve);return v||arcDone(G,"vector")&&(G.honors||[]).filter(h=>h.kind==="province").length>=2;}; /* v1.91.553 (Man 26 Dec): finishing Pailin's chapter is enough, won or lost, no titles asked; a very old save that never saw that ending still gets in on its third year with two titles · */ /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
+const regionReady=G=>{const V=G.vec;if(V&&!V.legacy&&V.end2&&absWeek(G)>=(V.end2Abs||0)+2)return true;
+  return arcDone(G,"vector")&&(!V||!!V.legacy||(G.honors||[]).filter(h=>h.kind==="province").length>=2);}; /* v1.91.567 (Man 28 Dec: "every old save past Arc 3 must get the letter"): the old two-year Vector story counts once it is over, seen to the end or run out — it still asked for two titles when its last scene had been missed */ /* v1.91.553 (Man 26 Dec): finishing Pailin's chapter is enough, won or lost, no titles asked; a very old save that never saw that ending still gets in on its third year with two titles · */ /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
 const regionBlock=(G,wk)=>{const R=G.region;if(!R)return false;const s=G.season||1;if(R.trip&&R.trip.season===s&&R.trip.wk===wk)return true; /* the whole camp is on the road that week */
   return Object.values(R.champ||{}).some(c=>c&&c.next&&c.next.season===s&&c.next.wk===wk);}; /* …or at a regional championship bout */
 let REGION_P=null;
@@ -11546,20 +11547,20 @@ const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jp
  ["🗾","日本語 β","日本語で遊べるようになりました（設定 ▸ 言語）"],
  ["🛠️","もっと遊びやすく","インターバル中もリングが全部見える · お祭りの手紙は期間が終わると自動で消える · スマホで画面がはみ出す問題を修正"]],
  foot:"何か変なところがあったら、設定画面から私に教えてくださいね"};
-/* v3.1 (Man 28 Dec: "sum up everything since the last popup in the game and get a new popup ready"): everything between v1.91.514 and v1.91.567 on one page. Short teasers only — players find the rest themselves; the regional chapter stays out while it is closed */
-const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,title:"さわれるジム",lead:"いろんな所をタップしてみて。たくさん隠れていますよ",items:[
- ["heart","女の子を長押ししてみて","ジムの画面で。反応は人それぞれ"],
- ["g_giftbox","プレゼントルーレット","3つから1つ。仲良しほど好物が出る"],
- ["v_glove","試合が分かりやすく","AUTOボタン、新しい音楽、勝敗の理由"],
- ["cam","記念写真が撮れる","試合やミニゲームのあとカメラをタップ"],
- ["s_book","練習とスキルが簡単に","全員まとめて練習。技はその場で強化"],
- ["envo","柵を乗り越えてくる子","ある日、娘を頼む手紙が届きます。受け入れますか？"],
- ["moon","ジムはもうLv.3？","真夜中、耳をすませて…"]],
- foot:"日本語 · 中文 は設定から。変なところも設定画面で教えてくださいね"};
+/* v3.1 (Man 28 Dec): everything since the last popup, as the New Year patch — his own list: new gifts, new look, AUTO, training and skills in one go, camp activities, bouts, something strange at night */
+const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,fest:"bg_newyear",title:"新年アップデート",lead:"あけましておめでとう！もっと楽しく",items:[
+ ["g_giftbox","プレゼントが新しく","ルーレットを回して3つから1つ選ぶ"],
+ ["s_grid","新デザインで使いやすく","見やすいボタン。ジムの子にも触れる"],
+ ["v_glove","AUTOボタンで自動試合","彼女に任せて応援しよう"],
+ ["s_book","練習も技の強化も一度に","全員の練習も技もボタン一つ"],
+ ["p_drum","ジム活動が新しく","表紙で選ぶ。曲もそれぞれ"],
+ ["target","試合の条件を調整","プロイに負けても再戦できる"],
+ ["moon","ジムの不思議なできごと","柵を越える誰か、夜中の変な音…"]],
+ foot:"日本語・中文 全編対応。設定で切り替えできます"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
-function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"アップデート"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"次へ ▸":"ジムへ ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">アップデート · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
+function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h${P.fest?" ny":""}"${P.fest?` style="background-image:url(${ASSET}${P.fest}.webp)"`:""}><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"アップデート"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0||typeof rgSoonDue==="function"&&rgSoonDue(1)?"次へ ▸":"ジムへ ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">アップデート · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
   <div class="wnlist">${P.items.map(([ic,t,b])=>`<details class="wnitem"><summary><span class="wnic">${ic}</span><b>${esc(t)}</b><i>▸</i></summary><p>${esc(b)}</p></details>`).join("")}</div><p class="meta wnhint">見出しをタップで詳細</p>
   <p class="meta center">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"次へ ▸":"ジムへ ▸"}</button></div>`;}
 function modalHTML(){const m=UI.modal;let body="",foot=true;
@@ -25144,7 +25145,7 @@ const saArc1Won=G=>!G||!G.F||(saArcPloyW(G)&&(saArcProvT(G)||(G.season||1)>=2))|
 /* Arc 2 is won (Man 16 Dec): beat Golden Tiger in the showdown and Baiyok has walked out of their camp. Old saves already in Arc 3+ count as won. */
 const saArc2Won=G=>!G||!G.F||(saArcTg(G).tgEnd==="won"&&typeof byFree==="function"&&byFree(G))||!!G.vec||!!G.region;
 const saArcTgN=G=>{const F=saArcTg(G);return F.tgEnd?4:Math.min(4,(F.tgW||0)+(F.tgL||0));};
-const saArcVecEnd=G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")));
+const saArcVecEnd=G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&(saArcSeenK(G,"vec_after")||typeof arcDone==="function"&&arcDone(G,"vector")))); /* v1.91.567: the old Vector story never plays vec_after, so its Arc 3 stayed unfinished on the map */
 const saArcVecN=G=>saArcVecEnd(G)?2:Math.min(2,((G.vec&&G.vec.done)||[]).length);
 const saArcBelts=(G,r)=>{const b=G.region&&G.region.belts&&G.region.belts[r];return b?Object.values(b).filter(Boolean).length:0;};
 /* v1.91.532: Arc 4's side roads on the map — each champion's own story, the top rope, the move-ins, the branches */
@@ -25198,7 +25199,7 @@ const STORY_ARCS=[
    {k:"s",t:"バイヨク、黄金虎を去る",bg:"night",ev:"by_leave",done:G=>(typeof byFree==="function"&&byFree(G))||!!G.vec,hint:"黄金虎に勝つと自然に起きる"}],
   next:"銀色のバンがジムの前に… 誰かの姉がやって来た"},
  {n:3,title:"姉の襲来",sub:"パイリンがプロイをベクターへ連れて行こうとする — 善意で",bg:"bg_vector_lab",art:["pailin_fight_happy","ploy_fight_angry"],col:"#2f62c8",
-  open:G=>!!G.vec||saArcOpen(G,4),done:G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")))||saArcOpen(G,4),
+  open:G=>!!G.vec||saArcOpen(G,4),done:G=>saArcVecEnd(G)||saArcOpen(G,4),
   nodes:[
    {k:"s",opt:1,t:"バイヨク、ジムに加入（十分に親しければ）",bg:"gym",done:G=>saArcIn(G,"prod_B"),hint:"黄金虎を去ったバイヨクをよく訪ねる"},
    {k:"s",t:"パイリン到着",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G)},
@@ -25774,7 +25775,7 @@ function smMapHTML(m){const cur=saCurArc(G),n=m.n||cur,A=STORY_ARCS[n-1],pc=v=>M
     return `<button class="smtab${B.n===n?" on":""}${open?"":" lock"}${done?" done":""}" data-act="arcmap" data-v="${B.n}" style="--arc:${B.col}" aria-pressed="${B.n===n}"><small>ARC ${B.n}</small><b>${open?(done?"✓":p+"%"):"🔒"}</b></button>`;}).join("");
   const tot=pc(saStoryProg(G));
   let body="";
-  if(!A||A.soon||!A.open(G)){const prev=STORY_ARCS[n-2];const q=A&&!A.soon?saArcReq(G,n):null;body=`<div class="smlocked"><span class="smlk">🔒</span><b>ARC ${n} · ${esc(A?A.title:"")}</b>${A&&A.soon?`<p>${esc(A.sub)}</p>`:q&&q.soon?`<p>近日公開 · 準備中</p>`:`<p>解放条件</p><ul class="smreq">${q.rows.map(r=>`<li class="${r.ok?"ok":""}">${r.ok?"✓":"○"} ${esc(r.t)}</li>`).join("")}</ul>`}${prev&&prev.next&&!A.soon&&saArcDone(G,n-1)?`<p class="smtz">${esc(prev.next)}</p>`:""}</div>`;}
+  if(!A||A.soon||!A.open(G)){const prev=STORY_ARCS[n-2];const q=A&&!A.soon?saArcReq(G,n):null;body=`<div class="smlocked"><span class="smlk">🔒</span><b>ARC ${n} · ${esc(A?A.title:"")}</b>${A&&A.soon?`<p>${esc(A.sub)}</p>`:q&&q.soon?(typeof rgSoonCard==="function"?rgSoonCard():`<p>近日公開 · 準備中</p>`):`<p>解放条件</p><ul class="smreq">${q.rows.map(r=>`<li class="${r.ok?"ok":""}">${r.ok?"✓":"○"} ${esc(r.t)}</li>`).join("")}</ul>`}${prev&&prev.next&&!A.soon&&saArcDone(G,n-1)?`<p class="smtz">${esc(prev.next)}</p>`:""}</div>`;}
   else{const FK0=!!A.fork,st=saArcSt(G,n),nx=saArcPinI(st),sel=m.sel!=null?m.sel:(nx>=0?nx:FK0?st.map(o=>!o.x.opt).lastIndexOf(true):st.length-1);
     /* phones: a vertical road climbing from the bottom; wider screens: left to right */
     const vert=typeof window!=="undefined"&&window.innerWidth<700,W=SM_W,pad=60,FK=A.fork?smFork(st,vert,nx):null,len=pad*2+W*(st.length-1),RW=FK?FK.w:300,H=FK?FK.h:vert?len:168;
@@ -30543,4 +30544,77 @@ const RTFX={
 /* the horn: only for fun. Every third press is the coach's tune, and whoever is passing toots back */
 function rtHorn(){const S=ROAD.st;if(!S||S.phase!=="drive"||S.hold||S.card)return;const t=performance.now()-S.t0;if(S.hk&&t-S.hk<260)return;S.hk=t;S.hkn=(S.hkn||0)+1;const tune=S.hkn%3===0;RMK.sfx(tune?"rghorn3":"rghorn");buzz&&buzz(12);const c=document.querySelector("#roadtrip .rtscn");if(c&&!RMK.calm())mcAnim(c,[{translate:"0 0"},{translate:"0 -3px",offset:.3},{translate:"0 1px",offset:.7},{translate:"0 0"}],{duration:190,easing:"steps(4)"});
  const q=S.ps;if(q&&t>q.t0&&t<q.end)setTimeout(()=>{if(ROAD.st===S)RMK.sfx("rghornb");},tune?1200:520);}
+
+/* v1.91.567 (Man 28 Dec: "one more popup for the four-region chapter: coming soon, a countdown, and what it takes to get in").
+   Same family as the update popup (.wn2). Before the chapter opens it counts down and shows both ways in, with this camp's own progress;
+   the day REGION_LIVE turns true the same window says "open now" once more and offers the try-it camp. It never opens the chapter by itself.
+   Shows once per save, after the update popup; the locked Arc 4 card on the story map brings it back any time. */
+const RG_AT=Date.UTC(2026,11,30,11,0); /* 18:00 in Thailand — change it together with RG_WHEN */
+const RG_WHEN="2026年12月30日 18:00 開幕（タイ時間）";
+const rsLeft=()=>Math.max(0,RG_AT-Date.now());
+const rsCd=()=>{const s=Math.floor(rsLeft()/1000),p=n=>String(n).padStart(2,"0");return [String(Math.floor(s/86400)),p(Math.floor(s/3600)%24),p(Math.floor(s/60)%60),p(s%60)];};
+/* chained = straight after the update popup; on its own it waits until a new camp is past its first weeks */
+function rgSoonDue(chained){if(!G||G.ended||G.trial||G.region)return false;if((G.rgTz||0)>=(REGION_LIVE?2:1))return false;
+  if(!REGION_LIVE&&!rsLeft())return false;return !!chained||(G.season||1)>1||(G.week||1)>=4;}
+function rgSoonCdHTML(){if(!rsLeft())return `<p class="rgs-w">時間です。会場を開けています、もう少しお待ちください</p>`;const v=rsCd(),L=["日","時間","分","秒"];
+  return `<div class="rgs-cd noroll" data-rgcd role="timer">${v.map((x,i)=>`<span><b>${x}</b><small>${L[i]}</small></span>`).join("")}</div><p class="rgs-w">${RG_WHEN}</p>`;}
+/* the camp's road to the letter: three chapters, how far each one is */
+function rgSoonRoad(){if(G.casual||typeof upgOn!=="function"||!upgOn())return "";
+  return `<span class="rgs-r noroll">${[1,2,3].map(n=>{const d=saArcDone(G,n),p=d?100:saArcOpen(G,n)?Math.round(saArcProg(G,n)*100):0;return `<span class="${d?"ok":""}"><em>Arc ${n}${d?" ✓":""}</em><u style="--p:${p}%"></u></span>`;}).join("")}</span>`;}
+function rgSoonHTML(m){const live=REGION_LIVE,q=typeof saArcReq==="function"&&!G.casual&&typeof upgOn==="function"&&upgOn(),V=G.vec,done=q&&saArcDone(G,3),loan=done&&V&&!V.legacy&&V.end==="loan"&&!V.end2;
+  const li=(ic,t,b,x="")=>`<li><i>${PIC(ic)}</i><span><b>${t}</b><small>${b}</small>${x}</span></li>`;
+  return `<div class="wnew wn2 rgs"><div class="rgs-a"><div class="rgs-h"><span>${live?"本日開幕":[..."COMING SOON"].map((c,i)=>c===" "?" ":`<i style="--i:${i}">${c}</i>`).join("")}</span><h2>四地方王座戦</h2></div>
+    <figure><div class="rgs-four" role="img" aria-label="バイブア、タプティム、アリシア、チャバー">${[0,1,2,3].map(i=>`<i style="--i:${i};background-image:url(${ASSET}rg_four.webp);background-position:${(i*100/3).toFixed(3)}% 0"></i>`).join("")}</div><figcaption>${[["北部","バイブア"],["イサーン","タプティム"],["中部","アリシア"],["南部","チャバー"]].map(([r,n],i)=>`<span class="c${i}"><b>${n}</b><small>${r}</small></span>`).join("")}</figcaption></figure>
+    ${live?"":rgSoonCdHTML()}</div>
+    <div class="rgs-b"><h3>${live?"遊び方は2通り":"開幕後の遊び方は2通り"}</h3>
+    <ul>${li("envo","自分のジムで Arc 3 をクリア",loan?"クリア済み。プロイがジムに戻れば招待状が届きます":done?"クリア済み。招待状がジムに届きます":"勝っても負けても、招待状が届きます",done?"":rgSoonRoad())}
+    ${li("v_glove","まだなら体験版から","タイトル画面の「四地方の戦いを試す」から。別セーブなので自分のジムには影響なし")}</ul>
+    <p class="wn2f">クルー・デーンより：Lv.18以上の選手が一人いれば始められます</p></div></div>
+    <div class="mfoot">${live?`<button class="btn ghost" data-act="rgsoonok">あとで</button><button class="btn primary" data-act="rgsoontry">今すぐ試す ▸</button>`:`<button class="btn primary" data-act="rgsoonok">${m&&m.back?"戻る":"練習しながら待つ ▸"}</button>`}</div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.rgsoon=rgSoonHTML;
+/* the locked Arc 4 card on the story map */
+const rgSoonCard=()=>`${rgSoonCdHTML()}<button class="btn gold" data-act="rgsoonopen">参加条件を見る</button>`;
+{const _w=maybeWhatsNew;maybeWhatsNew=function(){_w.apply(this,arguments);if(G&&!UI.modal&&!UI.scene&&rgSoonDue())UI.modal={type:"rgsoon"};};
+ const seen=()=>{if(!G)return;G.rgTz=Math.max(G.rgTz||0,REGION_LIVE?2:1);};
+ const _n=ACT.newsok;ACT.newsok=function(){const r=_n.apply(this,arguments);if(!UI.modal&&rgSoonDue(1)){UI.modal={type:"rgsoon"};render();}return r;};
+ const _c=ACT.closeModal;ACT.closeModal=function(){if(UI.modal&&UI.modal.type==="rgsoon"){ACT.rgsoonok();return;}return _c.apply(this,arguments);};
+ const _b=ACT.closeModalBg;ACT.closeModalBg=function(d,e){if(UI.modal&&UI.modal.type==="rgsoon"&&e&&e.target.classList.contains("overlay")){ACT.rgsoonok();return;}return _b.apply(this,arguments);};
+ Object.assign(ACT,{rgsoonopen:()=>{UI.modal={type:"rgsoon",back:UI.modal&&UI.modal.type==="arcmap"?UI.modal:null};render();},
+  rgsoonok:()=>{const b=UI.modal&&UI.modal.back;seen();UI.modal=b||null;save();render();},
+  rgsoontry:()=>{seen();save();UI.modal=null;if(typeof twGo==="function")twGo("trial");}});}
+/* the clock: only the numbers on screen change, nothing is drawn again until it reaches zero */
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined"){const calm=()=>{try{return matchMedia("(prefers-reduced-motion:reduce)").matches;}catch(e){return true;}};
+  setInterval(()=>{try{const L=document.querySelectorAll("[data-rgcd]");if(!L.length)return;if(!rsLeft()){render();return;}const v=rsCd();
+    L.forEach(d=>d.querySelectorAll("b").forEach((b,i)=>{if(b.textContent===v[i])return;b.textContent=v[i];if(b.animate&&!calm())b.animate([{transform:"translateY(-5px)"},{transform:"translateY(2px)"},{transform:"none"}],{duration:180,easing:"ease-out"});}));}catch(e){}},1000);}
+
+/* v1.91.567 (Man 28 Dec: "a popup that takes feedback, so people can send it from inside the game"). Same post box as the one in Settings (ONL.send → our private Discord room);
+   here it takes two taps: a face, what it is about, and words only if she feels like it. Asks by itself once per patch and device, a few weeks into the new version, on a quiet camp page.
+   Any time else: "ส่งความเห็น" in the camp menu. */
+const FB_MOOD=[["heart","最高"],["s_smile","いい感じ"],["sweat","ふつう"],["dizzy","困った"]],FB_TAG=["試合","練習","ストーリー","人物","画面","バグ"];
+const FB_AFTER=3,fbSeen=v=>{try{if(v)localStorage.setItem("mtm_fbpop",v);return localStorage.getItem("mtm_fbpop")||"";}catch(e){return v||"x";}};
+const fbNew=()=>({m:-1,t:[],x:"",st:""});
+function fbPopHTML(){const f=UI.fbp=UI.fbp||fbNew();
+  if(f.st==="ok")return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"送信しました"}</span><h2>ありがとうございます</h2></div></div><p class="wn2l">リンがノートに書きました。すべて読んでいます</p></div><div class="mfoot"><button class="btn primary" data-act="fbpclose">続ける ▸</button></div>`;
+  return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"リンの感想ノート"}</span><h2>遊んでみてどうですか？</h2></div></div>
+    <div class="fbp-m" role="group" aria-label="気持ち">${FB_MOOD.map(([ic,n],i)=>`<button data-act="fbpm" data-v="${i}" aria-pressed="${f.m===i}">${PIC(ic)}<b>${n}</b></button>`).join("")}</div>
+    <h3>何について？（複数可）</h3><div class="fbp-t">${FB_TAG.map((n,i)=>`<button data-act="fbpt" data-v="${i}" aria-pressed="${f.t.includes(i)}">${n}</button>`).join("")}</div>
+    <textarea id="fbptext" maxlength="420" rows="3" placeholder="追加・修正してほしいこと（任意）" aria-label="開発チームへのメッセージ">${esc(f.x)}</textarea>
+    <p class="wn2f">送られるのは文章・バージョン・週・言語・端末の種類だけ。名前は送りません</p></div>
+    <div class="mfoot"><button class="btn ghost" data-act="fbpclose">あとで</button><button class="btn primary" data-act="fbpsend" ${f.m<0&&!f.x.trim()||f.st==="go"?"disabled":""}>${f.st==="go"?"送信中…":"リンに送る"}</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.fbpop=fbPopHTML;
+const fbOpen=()=>{UI.fbp=fbNew();UI.modal={type:"fbpop"};render();};
+if(typeof ACT!=="undefined"){Object.assign(ACT,{fbpopen:()=>fbOpen(),
+  fbpm:d=>{const f=UI.fbp;if(!f)return;f.m=f.m===+d.v?-1:+d.v;render();},
+  fbpt:d=>{const f=UI.fbp,i=+d.v;if(!f)return;f.t=f.t.includes(i)?f.t.filter(x=>x!==i):[...f.t,i];render();},
+  fbpclose:()=>{UI.fbp=null;UI.modal=null;render();},
+  fbpsend:async()=>{const f=UI.fbp;if(!f||f.st)return;const x=f.x.trim();if(f.m<0&&!x)return;f.st="go";render();
+    const r=await ONL.send(`${f.m>=0?`[${FB_MOOD[f.m][1]}] `:""}${f.t.map(i=>"#"+FB_TAG[i]).join(" ")}${x?`\n${x}`:""}`.trim());
+    if(UI.fbp!==f)return;f.st=r==="ok"?"ok":"";if(r==="ok"){try{AU.sfx&&AU.sfx("level");}catch(e){}}else toast(r==="slow"?"少し待ってからもう一度送ってください":"送信できませんでした。文章は残っています、もう一度お試しください");render();}});}
+if(typeof document!=="undefined"){document.addEventListener("input",e=>{const f=UI.fbp;if(!f||!e.target||e.target.id!=="fbptext")return;f.x=e.target.value;const b=document.querySelector('[data-act="fbpsend"]');if(b)b.disabled=f.m<0&&!f.x.trim();});}
+/* once per patch: three weeks after this camp first woke up in it */
+function fbTick(){if(typeof G==="undefined"||!G||G.ended||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home")return;
+  if(fbSeen()===PATCH.id)return;const w=gameWeek(G);if(!G.fbw||G.fbw[0]!==PATCH.id){G.fbw=[PATCH.id,w];return;}
+  if(w<G.fbw[1]+FB_AFTER||w<6||(G.newsSeen&&G.newsSeen!==PATCH.id))return;fbSeen(PATCH.id);fbOpen();}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")fbTick();}catch(e){}},5000);
+if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=function(){return _h.apply(this,arguments).replace(/(<div class="cmenu" role="menu">)/,m=>m+`<button class="btn sm" data-act="fbpopen">${PIC("envo")} 感想を送る</button>`);};}
 

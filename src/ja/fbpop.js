@@ -1,0 +1,30 @@
+/* v1.91.567 (Man 28 Dec: "a popup that takes feedback, so people can send it from inside the game"). Same post box as the one in Settings (ONL.send → our private Discord room);
+   here it takes two taps: a face, what it is about, and words only if she feels like it. Asks by itself once per patch and device, a few weeks into the new version, on a quiet camp page.
+   Any time else: "ส่งความเห็น" in the camp menu. */
+const FB_MOOD=[["heart","最高"],["s_smile","いい感じ"],["sweat","ふつう"],["dizzy","困った"]],FB_TAG=["試合","練習","ストーリー","人物","画面","バグ"];
+const FB_AFTER=3,fbSeen=v=>{try{if(v)localStorage.setItem("mtm_fbpop",v);return localStorage.getItem("mtm_fbpop")||"";}catch(e){return v||"x";}};
+const fbNew=()=>({m:-1,t:[],x:"",st:""});
+function fbPopHTML(){const f=UI.fbp=UI.fbp||fbNew();
+  if(f.st==="ok")return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"送信しました"}</span><h2>ありがとうございます</h2></div></div><p class="wn2l">リンがノートに書きました。すべて読んでいます</p></div><div class="mfoot"><button class="btn primary" data-act="fbpclose">続ける ▸</button></div>`;
+  return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"リンの感想ノート"}</span><h2>遊んでみてどうですか？</h2></div></div>
+    <div class="fbp-m" role="group" aria-label="気持ち">${FB_MOOD.map(([ic,n],i)=>`<button data-act="fbpm" data-v="${i}" aria-pressed="${f.m===i}">${PIC(ic)}<b>${n}</b></button>`).join("")}</div>
+    <h3>何について？（複数可）</h3><div class="fbp-t">${FB_TAG.map((n,i)=>`<button data-act="fbpt" data-v="${i}" aria-pressed="${f.t.includes(i)}">${n}</button>`).join("")}</div>
+    <textarea id="fbptext" maxlength="420" rows="3" placeholder="追加・修正してほしいこと（任意）" aria-label="開発チームへのメッセージ">${esc(f.x)}</textarea>
+    <p class="wn2f">送られるのは文章・バージョン・週・言語・端末の種類だけ。名前は送りません</p></div>
+    <div class="mfoot"><button class="btn ghost" data-act="fbpclose">あとで</button><button class="btn primary" data-act="fbpsend" ${f.m<0&&!f.x.trim()||f.st==="go"?"disabled":""}>${f.st==="go"?"送信中…":"リンに送る"}</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.fbpop=fbPopHTML;
+const fbOpen=()=>{UI.fbp=fbNew();UI.modal={type:"fbpop"};render();};
+if(typeof ACT!=="undefined"){Object.assign(ACT,{fbpopen:()=>fbOpen(),
+  fbpm:d=>{const f=UI.fbp;if(!f)return;f.m=f.m===+d.v?-1:+d.v;render();},
+  fbpt:d=>{const f=UI.fbp,i=+d.v;if(!f)return;f.t=f.t.includes(i)?f.t.filter(x=>x!==i):[...f.t,i];render();},
+  fbpclose:()=>{UI.fbp=null;UI.modal=null;render();},
+  fbpsend:async()=>{const f=UI.fbp;if(!f||f.st)return;const x=f.x.trim();if(f.m<0&&!x)return;f.st="go";render();
+    const r=await ONL.send(`${f.m>=0?`[${FB_MOOD[f.m][1]}] `:""}${f.t.map(i=>"#"+FB_TAG[i]).join(" ")}${x?`\n${x}`:""}`.trim());
+    if(UI.fbp!==f)return;f.st=r==="ok"?"ok":"";if(r==="ok"){try{AU.sfx&&AU.sfx("level");}catch(e){}}else toast(r==="slow"?"少し待ってからもう一度送ってください":"送信できませんでした。文章は残っています、もう一度お試しください");render();}});}
+if(typeof document!=="undefined"){document.addEventListener("input",e=>{const f=UI.fbp;if(!f||!e.target||e.target.id!=="fbptext")return;f.x=e.target.value;const b=document.querySelector('[data-act="fbpsend"]');if(b)b.disabled=f.m<0&&!f.x.trim();});}
+/* once per patch: three weeks after this camp first woke up in it */
+function fbTick(){if(typeof G==="undefined"||!G||G.ended||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home")return;
+  if(fbSeen()===PATCH.id)return;const w=gameWeek(G);if(!G.fbw||G.fbw[0]!==PATCH.id){G.fbw=[PATCH.id,w];return;}
+  if(w<G.fbw[1]+FB_AFTER||w<6||(G.newsSeen&&G.newsSeen!==PATCH.id))return;fbSeen(PATCH.id);fbOpen();}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")fbTick();}catch(e){}},5000);
+if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=function(){return _h.apply(this,arguments).replace(/(<div class="cmenu" role="menu">)/,m=>m+`<button class="btn sm" data-act="fbpopen">${PIC("envo")} 感想を送る</button>`);};}

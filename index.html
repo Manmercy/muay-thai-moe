@@ -6750,6 +6750,26 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 /* v3.1: the update page in the new style — pixel icons, one line each, everything on one phone screen */
 .wn2h{display:flex;gap:12px;align-items:center;padding-right:44px}.wn2h div{min-width:0}.wn2h img{width:64px;height:64px;object-fit:cover;flex:none;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #4fb06a}.wn2h span{font-size:13px;font-weight:700;color:#ffd34d}.wnew.wn2 h2{margin:2px 0 0;font-size:23px;line-height:1.2}.wn2l{margin:12px 0 10px;font-size:16px;line-height:1.45}.wn2 ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.wn2 li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:11px;align-items:center;padding:7px 10px;background:rgba(0,0,0,.26);box-shadow:inset 4px 0 0 #7a66b8}.wn2 li i{display:grid;place-items:center}.wn2 li .pic{width:38px;height:38px}.wn2 li b{display:block;font-size:16px;line-height:1.3}.wn2 li small{display:block;font-size:14px;line-height:1.4;color:#cfc2ea}.wn2f{margin:10px 0 0;font-size:13px;text-align:center;color:var(--muted)}
 @media (max-width:379px),(max-height:700px){.modal:has(.wn2){padding:10px 12px}.wn2f{display:none}.wn2h img{width:48px;height:48px}.wnew.wn2 h2{font-size:20px}.wn2l{margin:8px 0 7px;font-size:15px}.wn2 ul{gap:5px}.wn2 li{padding:4px 8px}.wn2 li .pic{width:30px;height:30px}.wn2 li b{font-size:15px}.wn2 li small{font-size:13px}}
+@media (max-width:760px){.wnew.wn2 .wn2h h2{font-size:20px}}
+/* New Year header, two columns on a phone held sideways */
+.wn2h.ny{margin:-8px -8px 0;padding:8px 52px 10px 8px;background-color:#101a3c;background-size:cover;background-position:50% 9%;box-shadow:inset 0 0 0 100px rgba(12,8,34,.42),inset 0 -4px 0 #0d0818}.wn2h.ny h2,.wn2h.ny span{text-shadow:0 2px 0 #0d0818,0 0 8px #0d0818}
+@media (min-width:761px){.wn2h.ny{margin:-12px -14px 0;padding:12px 58px 12px 14px}}
+/* v1.91.567 fbpop.js: feedback from inside the game — keys stand up, the chosen ones are pressed and lit */
+.m-fbpop{max-width:340px;width:calc(100% - 32px);margin-left:auto;margin-right:auto;padding:14px 14px 12px}@media (min-width:761px){.m-fbpop{max-width:480px;padding:18px 20px 14px}}
+.fbp h3{margin:12px 0 7px;font-size:15px}.fbp-m{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}.fbp-m button,.fbp-t button{border:0;color:#fff;font:inherit;cursor:pointer;background:#33285a;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #7a66b8,inset 0 -4px 0 #1e1738}.fbp-m button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:74px;padding:8px 2px 9px}.fbp-m .pic{width:32px;height:32px}.fbp-m b{font-size:14px;line-height:1.25}.fbp-t{display:flex;flex-wrap:wrap;gap:8px}.fbp-t button{min-height:44px;padding:4px 14px 6px;font-size:15px;font-weight:600}
+.fbp-m button[aria-pressed=true],.fbp-t button[aria-pressed=true]{background:#f2c14e;color:#241536;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #a87a1c;transform:translateY(2px)}.fbp textarea{display:block;width:100%;margin-top:12px;resize:none;background:#120c24;color:#fff;border:0;box-shadow:inset 0 0 0 2px #4a3d6e;padding:9px 11px;font:inherit;font-size:16px;line-height:1.4}.fbp textarea:focus{outline:none;box-shadow:inset 0 0 0 2px #f2c14e}.fbp textarea::placeholder{color:#a99cc9}.m-fbpop .mfoot .btn{min-height:46px;font-size:16px}.m-fbpop .wn2f{display:block}
+@media (max-height:480px) and (min-width:640px){.m-fbpop{max-width:640px;padding-bottom:8px}.fbp-m button{min-height:56px;grid-auto-flow:column;gap:8px}.fbp-m .pic{width:24px;height:24px}.fbp-m{margin-top:8px}.fbp h3{margin:8px 0 5px}.fbp textarea{margin-top:8px}.m-fbpop .wn2f{display:none}}
+/* v1.91.567 rgsoon.js: the four-region chapter, coming soon */
+.rgs-h{padding-right:48px}.rgs-h span{display:block;font-size:15px;font-weight:700;line-height:1.2;font-family:"Pixelify Sans","IBM Plex Sans Thai",sans-serif;color:#ffd34d;letter-spacing:.04em}.rgs figure{margin:10px 0 0}.rgs-four{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;overflow:hidden;background:#0d0818;box-shadow:0 0 0 2px #0d0818}.rgs-four i{display:block;aspect-ratio:2/3;background-size:400% 100%;background-repeat:no-repeat;transform-origin:50% 100%;animation:rgsUp .42s cubic-bezier(.2,1.5,.4,1) calc(var(--i)*.09s) both,rgsHop 7.2s ease-in-out calc(1.4s + var(--i)*1.8s) infinite}
+.rgs-four:after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:16%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent);transform:skewX(-14deg);animation:rgsShine 5.4s linear 1s infinite;pointer-events:none}.rgs-h span i{display:inline-block;font-style:normal;animation:rgsLet 4.8s ease-in-out calc(.6s + var(--i)*.07s) infinite}
+@keyframes rgsUp{from{transform:translateY(38%);opacity:0}}@keyframes rgsHop{0%,9%,100%{transform:none}3%{transform:scale(1.05,1.06)}6%{transform:scale(1.02,.985)}}@keyframes rgsShine{0%{left:-30%}26%,100%{left:120%}}@keyframes rgsLet{0%,12%,100%{transform:none}5%{transform:translateY(-4px)}8%{transform:translateY(1px)}}
+@media (prefers-reduced-motion:reduce){.rgs-four i,.rgs-four:after,.rgs-h span i{animation:none}.rgs-four:after{display:none}}.rgs figcaption{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:2px}.rgs figcaption span{display:grid;justify-items:center;padding:3px 0 4px;color:#fff;background:#a8396f}.rgs figcaption .c1{background:#a3202f}.rgs figcaption .c2{background:#2553a8}.rgs figcaption .c3{background:#157257}.rgs figcaption b{font-size:14px;line-height:1.3}.rgs figcaption small{font-size:12px;line-height:1.2}
+.rgs-cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0}.rgs-cd span{display:grid;justify-items:center;padding:5px 0 6px;background:#120c24;box-shadow:inset 0 0 0 2px #f2c14e}.rgs-cd b{font:700 30px/1 "Pixelify Sans",monospace;color:#ffe08a;font-variant-numeric:tabular-nums}.rgs-cd small{font-size:12px;color:#cfc2ea}.rgs-w{margin:7px 0 0;font-size:14px;text-align:center;color:#ffd97a}.rgs h3{margin:12px 0 7px;font-size:16px}
+.rgs-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:5px}.rgs-r em{display:block;font-style:normal;font-size:12px;font-weight:700;line-height:1.3;color:#cfc2ea}.rgs-r u{display:block;width:100%;height:7px;text-decoration:none;background:linear-gradient(#f2c14e,#f2c14e) 0/var(--p,0%) 100% no-repeat #0d0818;box-shadow:0 0 0 1px #4a3d78}.rgs-r .ok em{color:#8ff0b0}.rgs-r .ok u{background:#4fae74}
+.m-rgsoon{max-width:340px;width:calc(100% - 32px);margin-left:auto;margin-right:auto;padding:14px 14px 12px}.smlocked .rgs-cd{max-width:300px;margin:12px auto 0}.smlocked .rgs-cd b{display:block;margin:0;font-size:30px}.smlocked .rgs-w{color:#ffd97a;font-size:14px}.smlocked .btn{margin-top:12px}
+@media (min-width:761px){.m-rgsoon{max-width:480px;padding:18px 20px 14px}}
+@media (max-height:700px){.rgs-h span{font-size:13px}.rgs figure{margin-top:6px}.rgs figcaption span{padding:1px 0 2px}.rgs figcaption b{font-size:13px;line-height:1.2}.rgs-cd{margin-top:7px}.rgs-cd span{padding:4px 0}.rgs-cd b{font-size:24px}.rgs-w{margin-top:4px;font-size:13px}.rgs h3{margin:7px 0 5px;font-size:15px}.rgs .wn2f{display:block;margin-top:6px}.wn2h.ny{padding-top:6px;padding-bottom:7px}.m-whatsnew .wn2 ul{gap:4px}.m-whatsnew .wn2 li{padding:3px 8px}.m-whatsnew .wn2l{margin:6px 0 5px}.m-whatsnew .mfoot{margin-top:5px}}
+@media (max-height:480px) and (min-width:640px){.m-whatsnew:has(.wn2),.m-rgsoon{max-width:760px}.wn2:not(.rgs) ul{grid-template-columns:1fr 1fr}.wn2h.ny{padding-top:6px;padding-bottom:6px}.m-whatsnew .wn2l{margin:6px 0}.m-whatsnew:has(.wn2),.m-rgsoon{padding-bottom:8px}.rgs{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}.rgs .rgs-b h3{margin:2px 48px 6px 0}.rgs h2{font-size:18px}.m-rgsoon .mfoot{margin:0}}
 /* v1.91.567 bigteam.js: seven fighters or more — one board of faces instead of two screens of rows */
 .btrep{display:grid;gap:10px}.bttwo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btk{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;align-items:center;padding:8px;background:rgba(0,0,0,.24);box-shadow:inset 0 0 0 2px #f2c14e}.btk .face{width:46px;height:46px}.btk .pic{width:38px;height:38px;margin:auto}.btk span{display:grid;min-width:0}.btk small{font-size:12px;font-weight:700;color:#ffd97a}.btk b{font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btk em{font-style:normal;font-size:14px;font-weight:600;color:#8ff0b0}.btk.care{box-shadow:inset 0 0 0 2px #ff7a86}.btk.care small,.btk.care em{color:#ffb0b8}.btk.ok{box-shadow:inset 0 0 0 2px #4fae74}.btk.ok small{color:#8ff0b0}
 .btg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 8px}.btc{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-areas:"f n" "f s";column-gap:7px;align-items:center;min-height:56px;padding:5px 5px 9px 6px;border:0;background:#33285a;color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #7a66b8,inset 0 -5px 0 #1e1738}.btc .face{grid-area:f;width:42px;height:42px}.btc b{grid-area:n;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btc span{grid-area:s;display:flex;gap:5px;align-items:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.btc i{font-style:normal;color:#b9add6}.btc .g,.btc .rW{color:#8ff0b0}.btc .d,.btc .rL{color:#ff9aa4}.btc .pic{width:14px;height:14px}.btc u{position:absolute;right:-3px;top:-5px;width:19px;height:19px;display:grid;place-items:center;background:#e0394f;color:#fff;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 0 0 2px #0d0818}.btc.on{background:#5a4796;box-shadow:0 0 0 2px #ffd34d,inset 0 3px 0 #b9a5f2,inset 0 -5px 0 #32265c}.btc:active{transform:translateY(2px)}
@@ -7956,7 +7976,8 @@ const TIER={local:{name:"ระดับตำบล",win:4000,lose:2000,rep:1.5
 const REGION_LIVE=false;
 TIER.region={name:"ศึกชิงเจ้าสี่ภาค",win:12000,lose:5000,rep:2.5,off:1};
 function regionOn(){if(REGION_LIVE)return true;try{if(typeof location!=="undefined"&&/regiondev/.test(location.hash||""))localStorage.setItem("mtm_regiondev","1");return localStorage.getItem("mtm_regiondev")==="1";}catch(e){return false;}}
-const regionReady=G=>{const v=G.vec&&!G.vec.legacy?!!G.vec.end2&&absWeek(G)>=(G.vec.end2Abs||0)+2:!!(G.seen&&G.seen.y5_vector_resolve);return v||arcDone(G,"vector")&&(G.honors||[]).filter(h=>h.kind==="province").length>=2;}; /* v1.91.553 (Man 26 Dec): finishing Pailin's chapter is enough, won or lost, no titles asked; a very old save that never saw that ending still gets in on its third year with two titles · */ /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
+const regionReady=G=>{const V=G.vec;if(V&&!V.legacy&&V.end2&&absWeek(G)>=(V.end2Abs||0)+2)return true;
+  return arcDone(G,"vector")&&(!V||!!V.legacy||(G.honors||[]).filter(h=>h.kind==="province").length>=2);}; /* v1.91.567 (Man 28 Dec: "every old save past Arc 3 must get the letter"): the old two-year Vector story counts once it is over, seen to the end or run out — it still asked for two titles when its last scene had been missed */ /* v1.91.553 (Man 26 Dec): finishing Pailin's chapter is enough, won or lost, no titles asked; a very old save that never saw that ending still gets in on its third year with two titles · */ /* v1.91.248 (Man): arc 4 — once the Vector arc is over + two provincial titles */
 const regionBlock=(G,wk)=>{const R=G.region;if(!R)return false;const s=G.season||1;if(R.trip&&R.trip.season===s&&R.trip.wk===wk)return true; /* the whole camp is on the road that week */
   return Object.values(R.champ||{}).some(c=>c&&c.next&&c.next.season===s&&c.next.wk===wk);}; /* …or at a regional championship bout */
 let REGION_P=null;
@@ -18515,20 +18536,20 @@ const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jp
  ["🗾","日本語 β","เล่นเป็นภาษาญี่ปุ่นได้แล้ว (ตั้งค่า ▸ ภาษา)"],
  ["🛠️","เล่นสบายขึ้น","พักยกเห็นเวทีเต็มเสมอ · จดหมายเทศกาลหายเองเมื่อหมดช่วง · แก้หน้าจอล้นบนมือถือ"]],
  foot:"เจออะไรแปลก ๆ บอกรินได้ที่หน้าตั้งค่านะคะ"};
-/* v3.1 (Man 28 Dec: "sum up everything since the last popup in the game and get a new popup ready"): everything between v1.91.514 and v1.91.567 on one page. Short teasers only — players find the rest themselves; the regional chapter stays out while it is closed */
-const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,title:"ค่ายที่หยิบจับได้",lead:"รอบนี้ลองแตะทุกอย่างดูนะคะ มีอะไรซ่อนอยู่เยอะเลย",items:[
- ["heart","ลองกดค้างที่สาว ๆ","ในภาพหน้าค่าย แต่ละคนไม่เหมือนกันเลยค่ะ"],
- ["g_giftbox","วงล้อของขวัญ","หมุนแล้วเลือก 1 จาก 3 ยิ่งสนิท ของโปรดยิ่งออกบ่อย"],
- ["v_glove","ไฟต์สนุกขึ้น ดูรู้เรื่องขึ้น","มีปุ่ม AUTO เพลงเปลี่ยนตามคู่ชก จบแล้วรู้ว่าแพ้ชนะเพราะอะไร"],
- ["cam","ถ่ายรูปเก็บไว้ได้","จบไฟต์หรือมินิเกม แตะรูปกล้อง แล้วแชร์หรือเก็บไว้"],
- ["s_book","ฝึกกับสกิลง่ายขึ้น","ฝึกทั้งค่ายในครั้งเดียว แตะท่าไหนก็อัปได้ตรงนั้น"],
- ["envo","มีคนปีนรั้วเข้ามา","เช้าวันหนึ่งจะมีจดหมายฝากคนมาให้เลือกว่ารับไหม"],
- ["moon","ค่ายโตถึง Lv.3 แล้วหรือยัง","กลางดึกลองเงี่ยหูฟังดูนะคะ…"]],
- foot:"日本語 · 中文 เล่นได้ทั้งเกมแล้ว เปลี่ยนที่ตั้งค่า เจออะไรแปลก ๆ บอกรินตรงนั้นได้เลยค่ะ"};
+/* v3.1 (Man 28 Dec): everything since the last popup, as the New Year patch — his own list: new gifts, new look, AUTO, training and skills in one go, camp activities, bouts, something strange at night */
+const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,fest:"bg_newyear",title:"แพตช์ต้อนรับปีใหม่",lead:"สวัสดีปีใหม่ค่ะ! เล่นง่ายขึ้น สนุกขึ้น",items:[
+ ["g_giftbox","ให้ของขวัญแบบใหม่","หมุนวงล้อแล้วเลือก 1 จาก 3"],
+ ["s_grid","หน้าตาใหม่ ใช้ง่ายและสวยขึ้น","ปุ่มชัดขึ้น แตะสาว ๆ ในค่ายเล่นได้"],
+ ["v_glove","ปุ่ม AUTO สู้อัตโนมัติ","ปล่อยเธอชกเอง เรานั่งเชียร์"],
+ ["s_book","ฝึกและอัปสกิลทีเดียวจบ","ตารางทั้งค่ายกับสกิล กดปุ่มเดียว"],
+ ["p_drum","กิจกรรมค่ายแบบใหม่","ปัดเลือกปก มีเพลงทุกกิจกรรม"],
+ ["target","ปรับเงื่อนไขไฟต์","แพ้พลอยแล้วขอแก้มือได้"],
+ ["moon","เรื่องลึกลับในค่าย","มีคนปีนรั้ว กลางดึกมีเสียงแปลก ๆ…"]],
+ foot:"日本語 · 中文 เล่นได้ทั้งเกมแล้ว เปลี่ยนที่หน้าตั้งค่า"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
-function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"อัปเดต"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"ถัดไป ▸":"เข้าค่ายเลย ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
+function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h${P.fest?" ny":""}"${P.fest?` style="background-image:url(${ASSET}${P.fest}.webp)"`:""}><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"อัปเดต"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0||typeof rgSoonDue==="function"&&rgSoonDue(1)?"ถัดไป ▸":"เข้าค่ายเลย ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
   <div class="wnlist">${P.items.map(([ic,t,b])=>`<details class="wnitem"><summary><span class="wnic">${ic}</span><b>${esc(t)}</b><i>▸</i></summary><p>${esc(b)}</p></details>`).join("")}</div><p class="meta wnhint">แตะหัวข้อเพื่ออ่านรายละเอียด</p>
   <p class="meta center">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"ถัดไป ▸":"เข้าค่ายเลย ▸"}</button></div>`;}
 function modalHTML(){const m=UI.modal;let body="",foot=true;
@@ -32112,7 +32133,7 @@ const saArc1Won=G=>!G||!G.F||(saArcPloyW(G)&&(saArcProvT(G)||(G.season||1)>=2))|
 /* Arc 2 is won (Man 16 Dec): beat Golden Tiger in the showdown and Baiyok has walked out of their camp. Old saves already in Arc 3+ count as won. */
 const saArc2Won=G=>!G||!G.F||(saArcTg(G).tgEnd==="won"&&typeof byFree==="function"&&byFree(G))||!!G.vec||!!G.region;
 const saArcTgN=G=>{const F=saArcTg(G);return F.tgEnd?4:Math.min(4,(F.tgW||0)+(F.tgL||0));};
-const saArcVecEnd=G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")));
+const saArcVecEnd=G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&(saArcSeenK(G,"vec_after")||typeof arcDone==="function"&&arcDone(G,"vector")))); /* v1.91.567: the old Vector story never plays vec_after, so its Arc 3 stayed unfinished on the map */
 const saArcVecN=G=>saArcVecEnd(G)?2:Math.min(2,((G.vec&&G.vec.done)||[]).length);
 const saArcBelts=(G,r)=>{const b=G.region&&G.region.belts&&G.region.belts[r];return b?Object.values(b).filter(Boolean).length:0;};
 /* v1.91.532: Arc 4's side roads on the map — each champion's own story, the top rope, the move-ins, the branches */
@@ -32166,7 +32187,7 @@ const STORY_ARCS=[
    {k:"s",t:"ใบหยกออกจากค่ายพยัคฆ์ทอง",bg:"night",ev:"by_leave",done:G=>(typeof byFree==="function"&&byFree(G))||!!G.vec,hint:"เรื่องจะมาเองหลังชนะพยัคฆ์ทอง"}],
   next:"รถตู้สีเงินจอดหน้าค่าย… พี่สาวของใครบางคนมาถึงแล้ว"},
  {n:3,title:"การรุกรานจากพี่สาว",sub:"ไพลินมาพาพลอยไปเวกเตอร์ — ด้วยความหวังดี",bg:"bg_vector_lab",art:["pailin_fight_happy","ploy_fight_angry"],col:"#2f62c8",
-  open:G=>!!G.vec||saArcOpen(G,4),done:G=>!!(G.vec&&(G.vec.end||G.vec.legacy&&saArcSeenK(G,"vec_after")))||saArcOpen(G,4),
+  open:G=>!!G.vec||saArcOpen(G,4),done:G=>saArcVecEnd(G)||saArcOpen(G,4),
   nodes:[
    {k:"s",opt:1,t:"ใบหยกมาร่วมค่าย (ถ้าสนิทพอ)",bg:"gym",done:G=>saArcIn(G,"prod_B"),hint:"ไปหาใบหยกบ่อย ๆ หลังเธอออกจากพยัคฆ์ทอง"},
    {k:"s",t:"ไพลินมาถึง",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G)},
@@ -32742,7 +32763,7 @@ function smMapHTML(m){const cur=saCurArc(G),n=m.n||cur,A=STORY_ARCS[n-1],pc=v=>M
     return `<button class="smtab${B.n===n?" on":""}${open?"":" lock"}${done?" done":""}" data-act="arcmap" data-v="${B.n}" style="--arc:${B.col}" aria-pressed="${B.n===n}"><small>ARC ${B.n}</small><b>${open?(done?"✓":p+"%"):"🔒"}</b></button>`;}).join("");
   const tot=pc(saStoryProg(G));
   let body="";
-  if(!A||A.soon||!A.open(G)){const prev=STORY_ARCS[n-2];const q=A&&!A.soon?saArcReq(G,n):null;body=`<div class="smlocked"><span class="smlk">🔒</span><b>ARC ${n} · ${esc(A?A.title:"")}</b>${A&&A.soon?`<p>${esc(A.sub)}</p>`:q&&q.soon?`<p>เร็ว ๆ นี้ · กำลังเตรียมเปิด</p>`:`<p>ปลดเมื่อ</p><ul class="smreq">${q.rows.map(r=>`<li class="${r.ok?"ok":""}">${r.ok?"✓":"○"} ${esc(r.t)}</li>`).join("")}</ul>`}${prev&&prev.next&&!A.soon&&saArcDone(G,n-1)?`<p class="smtz">${esc(prev.next)}</p>`:""}</div>`;}
+  if(!A||A.soon||!A.open(G)){const prev=STORY_ARCS[n-2];const q=A&&!A.soon?saArcReq(G,n):null;body=`<div class="smlocked"><span class="smlk">🔒</span><b>ARC ${n} · ${esc(A?A.title:"")}</b>${A&&A.soon?`<p>${esc(A.sub)}</p>`:q&&q.soon?(typeof rgSoonCard==="function"?rgSoonCard():`<p>เร็ว ๆ นี้ · กำลังเตรียมเปิด</p>`):`<p>ปลดเมื่อ</p><ul class="smreq">${q.rows.map(r=>`<li class="${r.ok?"ok":""}">${r.ok?"✓":"○"} ${esc(r.t)}</li>`).join("")}</ul>`}${prev&&prev.next&&!A.soon&&saArcDone(G,n-1)?`<p class="smtz">${esc(prev.next)}</p>`:""}</div>`;}
   else{const FK0=!!A.fork,st=saArcSt(G,n),nx=saArcPinI(st),sel=m.sel!=null?m.sel:(nx>=0?nx:FK0?st.map(o=>!o.x.opt).lastIndexOf(true):st.length-1);
     /* phones: a vertical road climbing from the bottom; wider screens: left to right */
     const vert=typeof window!=="undefined"&&window.innerWidth<700,W=SM_W,pad=60,FK=A.fork?smFork(st,vert,nx):null,len=pad*2+W*(st.length-1),RW=FK?FK.w:300,H=FK?FK.h:vert?len:168;
@@ -37512,11 +37533,84 @@ const RTFX={
 function rtHorn(){const S=ROAD.st;if(!S||S.phase!=="drive"||S.hold||S.card)return;const t=performance.now()-S.t0;if(S.hk&&t-S.hk<260)return;S.hk=t;S.hkn=(S.hkn||0)+1;const tune=S.hkn%3===0;RMK.sfx(tune?"rghorn3":"rghorn");buzz&&buzz(12);const c=document.querySelector("#roadtrip .rtscn");if(c&&!RMK.calm())mcAnim(c,[{translate:"0 0"},{translate:"0 -3px",offset:.3},{translate:"0 1px",offset:.7},{translate:"0 0"}],{duration:190,easing:"steps(4)"});
  const q=S.ps;if(q&&t>q.t0&&t<q.end)setTimeout(()=>{if(ROAD.st===S)RMK.sfx("rghornb");},tune?1200:520);}
 
+/* v1.91.567 (Man 28 Dec: "one more popup for the four-region chapter: coming soon, a countdown, and what it takes to get in").
+   Same family as the update popup (.wn2). Before the chapter opens it counts down and shows both ways in, with this camp's own progress;
+   the day REGION_LIVE turns true the same window says "open now" once more and offers the try-it camp. It never opens the chapter by itself.
+   Shows once per save, after the update popup; the locked Arc 4 card on the story map brings it back any time. */
+const RG_AT=Date.UTC(2026,11,30,11,0); /* 18:00 in Thailand — change it together with RG_WHEN */
+const RG_WHEN="เปิด 30 ธ.ค. 2026 เวลา 18:00 น. (เวลาไทย)";
+const rsLeft=()=>Math.max(0,RG_AT-Date.now());
+const rsCd=()=>{const s=Math.floor(rsLeft()/1000),p=n=>String(n).padStart(2,"0");return [String(Math.floor(s/86400)),p(Math.floor(s/3600)%24),p(Math.floor(s/60)%60),p(s%60)];};
+/* chained = straight after the update popup; on its own it waits until a new camp is past its first weeks */
+function rgSoonDue(chained){if(!G||G.ended||G.trial||G.region)return false;if((G.rgTz||0)>=(REGION_LIVE?2:1))return false;
+  if(!REGION_LIVE&&!rsLeft())return false;return !!chained||(G.season||1)>1||(G.week||1)>=4;}
+function rgSoonCdHTML(){if(!rsLeft())return `<p class="rgs-w">ถึงเวลาแล้ว กำลังเปิดสนาม รออีกนิดนะคะ</p>`;const v=rsCd(),L=["วัน","ชั่วโมง","นาที","วินาที"];
+  return `<div class="rgs-cd noroll" data-rgcd role="timer">${v.map((x,i)=>`<span><b>${x}</b><small>${L[i]}</small></span>`).join("")}</div><p class="rgs-w">${RG_WHEN}</p>`;}
+/* the camp's road to the letter: three chapters, how far each one is */
+function rgSoonRoad(){if(G.casual||typeof upgOn!=="function"||!upgOn())return "";
+  return `<span class="rgs-r noroll">${[1,2,3].map(n=>{const d=saArcDone(G,n),p=d?100:saArcOpen(G,n)?Math.round(saArcProg(G,n)*100):0;return `<span class="${d?"ok":""}"><em>Arc ${n}${d?" ✓":""}</em><u style="--p:${p}%"></u></span>`;}).join("")}</span>`;}
+function rgSoonHTML(m){const live=REGION_LIVE,q=typeof saArcReq==="function"&&!G.casual&&typeof upgOn==="function"&&upgOn(),V=G.vec,done=q&&saArcDone(G,3),loan=done&&V&&!V.legacy&&V.end==="loan"&&!V.end2;
+  const li=(ic,t,b,x="")=>`<li><i>${PIC(ic)}</i><span><b>${t}</b><small>${b}</small>${x}</span></li>`;
+  return `<div class="wnew wn2 rgs"><div class="rgs-a"><div class="rgs-h"><span>${live?"เปิดแล้ววันนี้":[..."COMING SOON"].map((c,i)=>c===" "?" ":`<i style="--i:${i}">${c}</i>`).join("")}</span><h2>ศึกชิงเจ้าสี่ภาค</h2></div>
+    <figure><div class="rgs-four" role="img" aria-label="ใบบัว ทับทิม อลิเซีย ชบา">${[0,1,2,3].map(i=>`<i style="--i:${i};background-image:url(${ASSET}rg_four.webp);background-position:${(i*100/3).toFixed(3)}% 0"></i>`).join("")}</div><figcaption>${[["เหนือ","ใบบัว"],["อีสาน","ทับทิม"],["กลาง","อลิเซีย"],["ใต้","ชบา"]].map(([r,n],i)=>`<span class="c${i}"><b>${n}</b><small>${r}</small></span>`).join("")}</figcaption></figure>
+    ${live?"":rgSoonCdHTML()}</div>
+    <div class="rgs-b"><h3>${live?"เข้าเล่นได้ 2 ทาง":"วันเปิด เข้าเล่นได้ 2 ทาง"}</h3>
+    <ul>${li("envo","จบ Arc 3 ในค่ายของคุณ",loan?"จบแล้ว เหลือรอพลอยกลับมาที่ค่าย แล้วจดหมายเชิญจะมาเอง":done?"คุณจบแล้ว จดหมายเชิญจะมาถึงค่ายเอง":"แพ้หรือชนะก็ได้ จดหมายเชิญจะมาเอง",done?"":rgSoonRoad())}
+    ${li("v_glove","ยังไม่ถึง ลองเดโมก่อนได้","กด \"ลองเล่นศึกสี่ภาค\" ที่หน้าแรก เป็นเซฟแยก ไม่ปนกับค่ายคุณ")}</ul>
+    <p class="wn2f">ครูแดงฝากบอก: มีคน Lv.18 ขึ้นไป ก็เริ่มชกได้</p></div></div>
+    <div class="mfoot">${live?`<button class="btn ghost" data-act="rgsoonok">ไว้ก่อน</button><button class="btn primary" data-act="rgsoontry">ลองเล่นเลย ▸</button>`:`<button class="btn primary" data-act="rgsoonok">${m&&m.back?"กลับ":"กลับไปซ้อมรอ ▸"}</button>`}</div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.rgsoon=rgSoonHTML;
+/* the locked Arc 4 card on the story map */
+const rgSoonCard=()=>`${rgSoonCdHTML()}<button class="btn gold" data-act="rgsoonopen">ดูเงื่อนไขเข้าเล่น</button>`;
+{const _w=maybeWhatsNew;maybeWhatsNew=function(){_w.apply(this,arguments);if(G&&!UI.modal&&!UI.scene&&rgSoonDue())UI.modal={type:"rgsoon"};};
+ const seen=()=>{if(!G)return;G.rgTz=Math.max(G.rgTz||0,REGION_LIVE?2:1);};
+ const _n=ACT.newsok;ACT.newsok=function(){const r=_n.apply(this,arguments);if(!UI.modal&&rgSoonDue(1)){UI.modal={type:"rgsoon"};render();}return r;};
+ const _c=ACT.closeModal;ACT.closeModal=function(){if(UI.modal&&UI.modal.type==="rgsoon"){ACT.rgsoonok();return;}return _c.apply(this,arguments);};
+ const _b=ACT.closeModalBg;ACT.closeModalBg=function(d,e){if(UI.modal&&UI.modal.type==="rgsoon"&&e&&e.target.classList.contains("overlay")){ACT.rgsoonok();return;}return _b.apply(this,arguments);};
+ Object.assign(ACT,{rgsoonopen:()=>{UI.modal={type:"rgsoon",back:UI.modal&&UI.modal.type==="arcmap"?UI.modal:null};render();},
+  rgsoonok:()=>{const b=UI.modal&&UI.modal.back;seen();UI.modal=b||null;save();render();},
+  rgsoontry:()=>{seen();save();UI.modal=null;if(typeof twGo==="function")twGo("trial");}});}
+/* the clock: only the numbers on screen change, nothing is drawn again until it reaches zero */
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined"){const calm=()=>{try{return matchMedia("(prefers-reduced-motion:reduce)").matches;}catch(e){return true;}};
+  setInterval(()=>{try{const L=document.querySelectorAll("[data-rgcd]");if(!L.length)return;if(!rsLeft()){render();return;}const v=rsCd();
+    L.forEach(d=>d.querySelectorAll("b").forEach((b,i)=>{if(b.textContent===v[i])return;b.textContent=v[i];if(b.animate&&!calm())b.animate([{transform:"translateY(-5px)"},{transform:"translateY(2px)"},{transform:"none"}],{duration:180,easing:"ease-out"});}));}catch(e){}},1000);}
+
+/* v1.91.567 (Man 28 Dec: "a popup that takes feedback, so people can send it from inside the game"). Same post box as the one in Settings (ONL.send → our private Discord room);
+   here it takes two taps: a face, what it is about, and words only if she feels like it. Asks by itself once per patch and device, a few weeks into the new version, on a quiet camp page.
+   Any time else: "ส่งความเห็น" in the camp menu. */
+const FB_MOOD=[["heart","สนุกมาก"],["s_smile","โอเคเลย"],["sweat","ยังเฉย ๆ"],["dizzy","ติดปัญหา"]],FB_TAG=["ไฟต์","การฝึก","เนื้อเรื่อง","ตัวละคร","หน้าจอ","บั๊ก"];
+const FB_AFTER=3,fbSeen=v=>{try{if(v)localStorage.setItem("mtm_fbpop",v);return localStorage.getItem("mtm_fbpop")||"";}catch(e){return v||"x";}};
+const fbNew=()=>({m:-1,t:[],x:"",st:""});
+function fbPopHTML(){const f=UI.fbp=UI.fbp||fbNew();
+  if(f.st==="ok")return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"ส่งแล้ว"}</span><h2>ขอบคุณมากค่ะ</h2></div></div><p class="wn2l">รินจดลงสมุดแล้ว ทีมงานอ่านทุกข้อความเลยนะคะ</p></div><div class="mfoot"><button class="btn primary" data-act="fbpclose">เล่นต่อ ▸</button></div>`;
+  return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"สมุดความเห็นของริน"}</span><h2>เล่นแล้วเป็นไงบ้างคะ</h2></div></div>
+    <div class="fbp-m" role="group" aria-label="ความรู้สึก">${FB_MOOD.map(([ic,n],i)=>`<button data-act="fbpm" data-v="${i}" aria-pressed="${f.m===i}">${PIC(ic)}<b>${n}</b></button>`).join("")}</div>
+    <h3>เรื่องไหน (เลือกได้หลายอย่าง)</h3><div class="fbp-t">${FB_TAG.map((n,i)=>`<button data-act="fbpt" data-v="${i}" aria-pressed="${f.t.includes(i)}">${n}</button>`).join("")}</div>
+    <textarea id="fbptext" maxlength="420" rows="3" placeholder="อยากให้เพิ่มหรือแก้อะไร (ไม่พิมพ์ก็ได้)" aria-label="ความเห็นถึงทีมงาน">${esc(f.x)}</textarea>
+    <p class="wn2f">ส่งแค่ข้อความ เวอร์ชัน สัปดาห์ ภาษา และชนิดเครื่อง ไม่มีชื่อผู้เล่น</p></div>
+    <div class="mfoot"><button class="btn ghost" data-act="fbpclose">ไว้ก่อน</button><button class="btn primary" data-act="fbpsend" ${f.m<0&&!f.x.trim()||f.st==="go"?"disabled":""}>${f.st==="go"?"กำลังส่ง…":"ส่งให้ริน"}</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.fbpop=fbPopHTML;
+const fbOpen=()=>{UI.fbp=fbNew();UI.modal={type:"fbpop"};render();};
+if(typeof ACT!=="undefined"){Object.assign(ACT,{fbpopen:()=>fbOpen(),
+  fbpm:d=>{const f=UI.fbp;if(!f)return;f.m=f.m===+d.v?-1:+d.v;render();},
+  fbpt:d=>{const f=UI.fbp,i=+d.v;if(!f)return;f.t=f.t.includes(i)?f.t.filter(x=>x!==i):[...f.t,i];render();},
+  fbpclose:()=>{UI.fbp=null;UI.modal=null;render();},
+  fbpsend:async()=>{const f=UI.fbp;if(!f||f.st)return;const x=f.x.trim();if(f.m<0&&!x)return;f.st="go";render();
+    const r=await ONL.send(`${f.m>=0?`[${FB_MOOD[f.m][1]}] `:""}${f.t.map(i=>"#"+FB_TAG[i]).join(" ")}${x?`\n${x}`:""}`.trim());
+    if(UI.fbp!==f)return;f.st=r==="ok"?"ok":"";if(r==="ok"){try{AU.sfx&&AU.sfx("level");}catch(e){}}else toast(r==="slow"?"ส่งถี่ไปหน่อย รอสักครู่แล้วค่อยส่งอีกครั้งนะคะ":"ส่งไม่สำเร็จ ข้อความยังอยู่ ลองกดส่งอีกครั้งนะคะ");render();}});}
+if(typeof document!=="undefined"){document.addEventListener("input",e=>{const f=UI.fbp;if(!f||!e.target||e.target.id!=="fbptext")return;f.x=e.target.value;const b=document.querySelector('[data-act="fbpsend"]');if(b)b.disabled=f.m<0&&!f.x.trim();});}
+/* once per patch: three weeks after this camp first woke up in it */
+function fbTick(){if(typeof G==="undefined"||!G||G.ended||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home")return;
+  if(fbSeen()===PATCH.id)return;const w=gameWeek(G);if(!G.fbw||G.fbw[0]!==PATCH.id){G.fbw=[PATCH.id,w];return;}
+  if(w<G.fbw[1]+FB_AFTER||w<6||(G.newsSeen&&G.newsSeen!==PATCH.id))return;fbSeen(PATCH.id);fbOpen();}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")fbTick();}catch(e){}},5000);
+if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=function(){return _h.apply(this,arguments).replace(/(<div class="cmenu" role="menu">)/,m=>m+`<button class="btn sm" data-act="fbpopen">${PIC("envo")} ส่งความเห็น</button>`);};}
+
 </script>
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="567bffe845";
+var B="10f3486576";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
