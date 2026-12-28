@@ -478,10 +478,10 @@ function campYard(ctx,G,t,S,P,L){
   /* v1.91.380 (Man: "don't the students go home at night?"): they file out through the gate at sunset, two wait by the gate for a lift at night,
      and they walk back in at dawn. Fighters, the coach and the pets stay. */
   const mood=L.mood||"day",ph=L.phase||0,POS={s:[]},GATE=[-14,158],late=Math.min(2,n);
-  for(let i=0;i<n;i++){const look2=CHIBI.random(srng);
+  for(let i=0;i<n;i++){const look2=CHIBI.random(srng);if(L.two){if(mood==="night"||L.shelter){if(L.area)continue;}else if((n>=5&&i%4===3)!==!!L.area)continue;}
     if(mood==="night"){if(i<n-late)continue;const j=i-(n-late),x=10+j*13,y=140+j*2;chib(look2,"s"+i,x,y,.72,false,Math.floor(t/700+j)%2);POS.s.push([x+9,y-2]);continue;}
     let x,y,flip=false,dy;
-    if(i%3===0){const jab=Math.floor(t/220+i)%4;x=L.drill[0]+(i/3)*L.drill[1]+(jab===1?2:0);y=L.drill[2];dy=jab%2;}
+    if(i%3===0&&!L.area){const jab=Math.floor(t/220+i)%4;x=L.drill[0]+(i/3)*L.drill[1]+(jab===1?2:0);y=L.drill[2];dy=jab%2;}
     else{const w=wander(900+i,t+i*700,L.stu,3600+i*260);x=w.x;y=w.y;flip=w.flip;dy=w.moving?Math.floor(t/120)%2:Math.floor(t/500+i)%2;}
     if((mood==="sunset"||mood==="dawn")&&!L.shelter&&!(mood==="sunset"&&i>=n-late)){const at=(i+.5)/n*.72;
       if(mood==="sunset"){if(ph>at+.26)continue;if(ph>at){const u=(ph-at)/.26;x+=(GATE[0]-x)*u;y+=(GATE[1]-y)*u;flip=true;dy=Math.floor(t/120)%2;}}
@@ -489,27 +489,28 @@ function campYard(ctx,G,t,S,P,L){
     chib(look2,"s"+i,x,y,.72,flip,dy);POS.s.push([x+9,y-2]);if(i===who)bubble.push([x+9,y-2]);}
   // coach paces in front of the class, assistants help out
   const hl=typeof hdLag==="function"&&ctx.canvas.dataset&&ctx.canvas.dataset.act==="campmenu"?k=>hdLag(k,t):()=>0,cl=typeof hdCoach==="function"?hdCoach(t):[0,0],cw=wander(77,t-hl("c"),L.coach,4200),csh=img(typeof santaOn==="function"&&santaOn()?"coach_daeng_xmas_sheet.webp":"coach_daeng_sheet.webp"); /* v1.91.355 (Man): Santa Kru Daeng during the festival */ /* v1.92 (Man): Kru Daeng's own sprite sheet (idle, guard, walk, point, kick, cheer); the chibi stays until it loads */
-  POS.c=[cw.x+10,cw.y-12];
-  if(G.noCoach){}/* a branch camp: Kru Daeng stays home */
+  const cst=L.two?cbStay(L,2,t-hl("c")):[1,null];if(cst&&cst[0]<1){cw.x=cbX(L,cw.x,cst[0]);cw.flip=cst[1];cw.moving=true;}
+  if(cst)POS.c=[cw.x+10,cw.y-12];
+  if(G.noCoach||!cst){}/* a branch camp: Kru Daeng stays home */
   else if(csh.complete&&csh.naturalWidth){const row=L.lineup?5:cw.moving?2:[0,1,3,1,4][Math.floor((t+700)/2600)%5],fr=Math.floor(t/(row===0||row===5?260:160))%4,fy=cw.y+27;
     D.push({y:fy,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,csh,row,fr,(cw.x+10+cl[0])*S,(fy-cl[1])*S,44*S,cw.flip);}});}
   else chib(COACH_LOOK,"coach",cw.x,cw.y,.85,cw.flip,cw.moving?Math.floor(t/140)%2:Math.floor(t/500)%2);
   // v1.23: hired trainers walk the yard with their own pixel sprites
-  (G.staff||[]).forEach((k,i)=>{const a=wander(500+i,t+i*1300,L.staff,3900+i*300);const sf={id:"staff_"+k,canon:false};const ph=hashStr(sf.id)%2000;
+  (G.staff||[]).forEach((k,i)=>{const a=wander(500+i,t+i*1300,L.staff,3900+i*300);if(L.two){const q=cbStay(L,5+i*3,t);if(!q)return;if(q[0]<1){a.x=cbX(L,a.x,q[0]);a.flip=q[1];a.moving=true;}}const sf={id:"staff_"+k,canon:false};const ph=hashStr(sf.id)%2000;
     const row=a.moving?"walk":Math.floor((t+ph)/2600)%3===2?"guard":"idle";const fr=Math.floor(t/(row==="idle"?260:150))%4;
     D.push({y:a.y+24,f:()=>{ctx.imageSmoothingEnabled=true;const own=STAFF_ART.includes(k)?img("staff_"+k+"_sheet.webp"):null;drawFrame(ctx,own&&own.complete&&own.naturalWidth?own:sheetFor(sf),ROW[row],fr,(a.x+10)*S,(a.y+24)*S,30*S,a.flip);}});});
   if(G.avatar){const pw=wander(31,t,L.player,5200);POS.me=[pw.x+10,pw.y-2];POS.meFoot=[pw.x+10,pw.y+27];chib(G.avatar,"player",pw.x,pw.y,.85,pw.flip,pw.moving?Math.floor(t/130)%2:Math.floor(t/420)%2);}
   // v1.51: adopted pets roam the yard (the stray soi dog stays until a dog is adopted)
-  (G.pets||[]).forEach((p,i)=>{const w=wander(600+i*13,t+i*900-hl(p.k==="dog"?"d":p.k),(L.pet&&L.pet(p.k))||PET_BOX[p.k]||[20,150,300,170],PET_SPD[p.k]||3000);const px=w.x,py=w.y,fl=w.flip?-1:1,wd=p.k==="dog"?15:11,Z=2;
+  (G.pets||[]).forEach((p,i)=>{const w=wander(600+i*13,t+i*900-hl(p.k==="dog"?"d":p.k),(L.pet&&L.pet(p.k))||PET_BOX[p.k]||[20,150,300,170],PET_SPD[p.k]||3000);if(L.two){const q=cbStay(L,4+i*5,t-hl(p.k==="dog"?"d":p.k));if(!q)return;if(q[0]<1){w.x=cbX(L,w.x,q[0]);w.flip=q[1];w.moving=true;}}const px=w.x,py=w.y,fl=w.flip?-1:1,wd=p.k==="dog"?15:11,Z=2;
     if(p.k==="dog")POS.d=[px+wd,py-2];else POS[p.k]=[px+wd,py-2];
     D.push({y:py+14,f:()=>{if(typeof petHub==="function"&&petHub(ctx,p.k,(px+wd*Z/2)*S,(py+9*Z)*S,fl,t+i*333,w.moving,S))return;/* v1.91.144: pets with sprite art draw themselves (src/pets.js) */const Q=(x,y,ww,h,c)=>P(fl>0?px+x*Z:px+(wd-x-ww)*Z,py+y*Z,ww*Z,h*Z,c);drawPetQ(Q,p.k,t+i*333,w.moving);}});});
-  if(!(G.pets||[]).some(p=>p.k==="dog")){const dw=wander(5,t-hl("d"),L.dog,2600);const dx=dw.x,dy=dw.y+8,fl=dw.flip?-1:1,leg=dw.moving&&Math.floor(t/90)%2;POS.d=[dx+5,dy-3];
+  if(!(G.pets||[]).some(p=>p.k==="dog")){const dw=wander(5,t-hl("d"),L.dog,2600),dst=L.two?cbStay(L,1,t-hl("d")):[1,null];if(dst){if(dst[0]<1){dw.x=cbX(L,dw.x,dst[0]);dw.flip=dst[1];dw.moving=true;}const dx=dw.x,dy=dw.y+8,fl=dw.flip?-1:1,leg=dw.moving&&Math.floor(t/90)%2;POS.d=[dx+5,dy-3];
    D.push({y:dy+6,f:()=>{const Q=(x,y,w,h,c)=>P(fl>0?dx+x:dx+10-x-w,dy+y,w,h,c);Q(1,1,8,4,"#c99a5e");Q(8,-1,3,3,"#c99a5e");Q(10,0,1,1,"#2b2530");Q(0,Math.floor(t/150)%2?0:1,2,1,"#c99a5e");
-     Q(1+(leg?1:0),5,1,2,"#a87a44");Q(7-(leg?1:0),5,1,2,"#a87a44");}});}
+     Q(1+(leg?1:0),5,1,2,"#a87a44");Q(7-(leg?1:0),5,1,2,"#a87a44");}});}}
   for(let k=0;k<2;k++){const cx=L.hens[0]+k*22+Math.sin(t/1700+k)*6,cy=L.hens[1]+k*4,peck=Math.floor(t/300+k*2)%5===0;
     D.push({y:cy+4,f:()=>{P(cx,cy,4,3,"#f2f2f2");P(cx+3,cy-2+(peck?2:0),2,2,"#f2f2f2");P(cx+5,cy-1+(peck?2:0),1,1,"#e8a23a");P(cx+3,cy-3+(peck?2:0),1,1,"#d23246");}});}
   // fighters: activity rotates every few seconds so the camp never freezes
-  const PPL=campPeople(G);PPL.forEach((p,pi)=>{p.pi=pi;});
+  const PALL=campPeople(G);PALL.forEach((p,pi)=>{p.pi=pi;});const PPL=L.two&&!L.lineup?PALL.filter(p=>cbArea(p,t,L,PALL)===(L.area?1:0)):PALL; /* v1.91.578: two yards, each draws who is there */
   const GP=ghostPass(G,t,mood,L,PPL);
   for(const p of PPL){if(typeof hdYard==="function"&&hdYard(ctx,p.f,t,S,P,L,POS,D))continue; /* v1.91.561: she is in the player's hand (yardhand.js) */
     let row=p.row,x,y,flip=false,fr=Math.floor(t/150+p.k*2)%4;
@@ -553,9 +554,10 @@ function fbChoose(G,p,t,L,POS,PPL,st,mood){const FB=fbStore(L);const id=p.f.id,R
   const hurt=p.f.injury||p.f.plan.preset==="rest";const pref=p.spot;
   const W=hurt?{rest:3,pet:pets.length?2:0,chat:1,mgr:POS.me?1:0}
     :{ring:2+(pref==="ring"?3:0),bag:1.5+(pref==="bag"?3:0),run:.8+(pref==="run"?3:0),chat:2,pet:pets.length?1.2:0,teach:(POS.s||[]).length&&mood!=="night"?1.5:0,mgr:POS.me?1:0,shadow:1};
+  if(L.area)delete W.ring;
   /* v1.91.380 (Man: "I like the sparring — keep it longer"): the ring always takes a pair, stays busy most of the time, 25-35 s a pair */
   const freeMates=PPL.filter(q=>q.f.id!==id&&!q.f.injury&&q.f.plan.preset!=="rest"&&!(FB[q.f.id]&&["ring","mgr"].includes(FB[q.f.id].act)&&t<FB[q.f.id].end));
-  if(W.ring!=null){if(busy("ring",id).length||!freeMates.length||t<fbRingNext)W.ring=0;else W.ring+=5;}if(busy("bag",id).length>=2)W.bag=0;if(busy("mgr",id).length>=1)W.mgr=0;
+  if(W.ring!=null){if(busy("ring",id).length||!freeMates.length||t<fbRingNext)W.ring=0;else W.ring+=5;}if(L.doors&&L.doors.length)W.door=1.8;if(busy("bag",id).length>=(L.area?1:2))W.bag=0;if(busy("mgr",id).length>=1)W.mgr=0;
   const mates=PPL.filter(q=>q.f.id!==id&&!(FB[q.f.id]&&["ring","mgr"].includes(FB[q.f.id].act)&&t<FB[q.f.id].end));if(!mates.length)W.chat=0;
   if(st.act&&W[st.act])W[st.act]*=.35; /* don't do the same thing twice running */
   let tot=0;for(const k in W)tot+=W[k];let r=R()*tot,act="shadow";for(const k in W){r-=W[k];if(r<=0){act=k;break;}}
@@ -566,6 +568,7 @@ function fbChoose(G,p,t,L,POS,PPL,st,mood){const FB=fbStore(L);const id=p.f.id,R
   else if(act==="pet"){st.pet=pets[Math.floor(R()*pets.length)];st.side=busy("pet",id).some(([,v])=>v.pet===st.pet&&v.side>0)?-15:13;}
   else if(act==="teach")st.tx=R();
   else if(act==="rest")st.at=[30+R()*90,158+R()*12];
+  else if(act==="door"){const d=L.doors[Math.floor(R()*L.doors.length)];st.at=[d[0]-16+R()*32,d[1]+R()*5];}
   else if(act==="shadow")st.at=[50+R()*230,140+R()*30];
   else if(act==="chat"){const b=mates[Math.floor(R()*mates.length)],bid=b.f.id,m=[80+R()*190,142+R()*26];
     st.at=[m[0]-13,m[1]];st.with=bid;const bs=FB[bid]||(FB[bid]={pos:null});Object.assign(bs,{act:"chat",end:st.end,at:[m[0]+13,m[1]],with:id,onTrack:false,here:false});}}
@@ -585,6 +588,7 @@ function campMove(G,p,t,L,POS,PPL,mood){const FB=fbStore(L),id=p.f.id,st=FB[id]|
   /* v1.91.383 (Man: "some of them jitter badly"): once there, only start walking again if the spot drifts well away (pets and the manager keep moving),
      and keep facing the same way unless really moving sideways */
   const tg=fbTarget(st,L,POS),dx=tg[0]-st.pos[0],dy=tg[1]-st.pos[1],d=Math.hypot(dx,dy);
+  if(st.act==="go"&&d<=3){cbGone(st,t);return {x:tg[0],y:tg[1],flip:!!st.wf,row:"walk",fr:0};}
   if(d>(st.here?12:2.5)){const k=Math.min(1,.042*dt/d);st.pos[0]+=dx*k;st.pos[1]+=dy*k;st.here=false;if(Math.abs(dx)>1.5)st.wf=dx<0;return {x:st.pos[0],y:st.pos[1],flip:!!st.wf,row:"walk",fr:Math.floor(t/150)%4};}
   if(st.act==="run"){st.onTrack=true;st.t0=t;}
   st.here=true;const ph=hashStr(id)%997,cyc=(rows,ms)=>rows[Math.floor((t+ph)/ms)%rows.length];

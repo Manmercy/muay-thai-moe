@@ -13,6 +13,16 @@ const CA_BACK=["airgym","hall","clinic","video","kitchen","recovery","classroom"
    a = beside the dorm, b = behind the ring, c = terrace, d = hilltop; the best buildings take the places seen best */
 const CA_TOP=[286,81,.62],CA_TER=[2,91,.62];
 const CA_SPOT={3:["a","b"],4:["a","c","b"],5:["a","d","c","b"]};
+/* v1.91.578 (Man, 29 Dec: "a yard behind the camp — more room for them to walk, one continuous place, nothing hiding anything, a button to go and look"):
+   the camp is now two pictures wide. In front: the hall, the dorm, the ring and the trophy corner on the hilltop, nothing half hidden behind the ring. Behind the hill: everything else, each on a plot of its own
+   that is staked out until it is built. Mountains, grass, clouds and the running track carry on across the seam, the hill path goes up on one side and down on the other. */
+const CA_FRONT=["hall"],CB_LOT={classroom:[98,79,.95],video:[157,79,.95],recovery:[221,79,.95],airgym:[86,121,1.15],clinic:[145,121,1.15],kitchen:[226,121,1.15]},CB_K=Object.keys(CB_LOT);
+const CB={cam:0,from:0,t0:-1e9,to:0};
+const cbOn=G=>!!(G&&G.fac&&!G.noCoach&&!caFailed&&!(typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp)&&(campLevel(G)>=2||CB_K.some(k=>(G.fac[k]||0)>0)));
+const cbSum=G=>CB_K.reduce((a,k)=>a+((G.fac&&G.fac[k])||0),0);
+function cbCam(ctx,G,t,ready){const d=ctx.canvas.dataset;if(!d||d.act!=="campmenu")return 0;const to=UI.campBack&&cbOn(G)&&(ready||CB.cam>0)?320:0;if(to!==CB.to){CB.from=CB.cam;CB.to=to;CB.t0=t;}
+  const u=typeof JUICE_RM==="function"&&JUICE_RM()?1:Math.max(0,Math.min(1,(t-CB.t0)/620)),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;return CB.cam=u>=1?to:Math.round((CB.from+(to-CB.from)*e)*2)/2;}
+function cbFiles(p,mood){const L=["mountains_far","mountains_near","ground_grass","ground_dirt","track_"+p.track,"tree_"+(p.tree==="none"?"plain":p.tree),"leaf_"+(p.tree==="none"?"plain":p.tree),"bag_"+p.bags,"tree_plain"];CB_K.forEach(k=>{if(p.F[k]>0)L.push("fac_"+k);});if(p.hill)L.push(p.hill>=2?"trail":"fac_hill");if(p.lights)L.push("pole");return L;}
 const CA_RING_YARD={xsanta:"xsanta",xever:"xever",xcandy:"xcandy",xstar:"xstar",plain:"plain",red:"red",blue:"blue",sponsor:"sponsor",gold:"gold",green:"green",purple:"purple",black:"black",pink:"pink",orange:"orange",yellow:"yellow"};
 /* Man (3 Dec 2026): during the Christmas event the camp's buildings wear their Christmas versions (Settings → ค่ายชุดคริสต์มาส turns it off) */
 /* v1.91.578 (Man, 29 Dec: "it only gets more golden teak — read it as modern too"): from Lv.4 the camp is Thai-modern — royal blue and gold roofs, cream walls, glass lit in gold, sandstone; teak stays as the accent (a first grey-steel version felt cold to him) */
@@ -39,8 +49,8 @@ function campPhase(){if(typeof window!=="undefined"&&window.__campPhase!=null)re
 /* everything the current camp needs */
 function campArtPlan(G){const lv=Math.max(1,Math.min(3,campLevel(G))),dl=Math.max(0,Math.min(5,(G.fac&&G.fac.dorm)||0)),F=G.fac||{};
   const tree=decorChoice(G,"tree"),gate=decorChoice(G,"gate"),ring=decorChoice(G,"ring"),track=decorChoice(G,"track"),car=decorChoice(G,"vehicle"),bags=decorChoice(G,"bags");
-  const top=campLevel(G),at=CA_SPOT[Math.max(3,Math.min(5,top))],lay=typeof window!=="undefined"&&window.__campLay===2,back=CA_BACK.filter(k=>(F[k]||0)>0).slice(0,lay?7:at.length);
-  return {lv,lay,top,gl:Math.min(5,top),at,dl,F,tree,gate,ring,track,car,bags,back,yard:CA_RING_YARD[ring]||"plain",hill:F.hill||0,shrine:F.shrine>0,tani:!!(G.gh&&G.gh.shrine),sauna:F.sauna>0,lights:F.lights||0,brand:F.brand||0};}
+  const top=campLevel(G),at=CA_SPOT[Math.max(3,Math.min(5,top))],back=G.noCoach?CA_BACK.filter(k=>(F[k]||0)>0).slice(0,at.length):CA_FRONT.filter(k=>(F[k]||0)>0);
+  return {lv,top,gl:Math.min(5,top),at,dl,F,tree,gate,ring,track,car,bags,back,yard:CA_RING_YARD[ring]||"plain",hill:F.hill||0,shrine:F.shrine>0,tani:!!(G.gh&&G.gh.shrine),sauna:F.sauna>0,lights:F.lights||0,brand:F.brand||0};}
 function campArtFiles(p,mood){const L=["gym_"+(p.gl-1),"dorm_"+p.dl,"beam","bag_"+p.bags,"ring_"+p.ring,"yard_"+p.yard,"track_"+p.track,"mountains_far","mountains_near","ground_grass","ground_dirt"];
   if(mood!=="night")L.push("sky_"+(mood==="day"?"clear_day":mood),mood==="rain"?"clouds_storm":"clouds_white");
   if(p.tree!=="none")L.push("tree_"+p.tree,"leaf_"+p.tree);if(p.gate!=="none")L.push("gate_"+p.gate);if(p.car!=="none")L.push("car_"+p.car);
@@ -64,7 +74,7 @@ function campArt(ctx,G,t){
   const dimOf=(n,sc)=>{const i=caImg(n);return [i.naturalWidth/CA_PX*(sc||1),i.naturalHeight/CA_PX*(sc||1)];};
   const spr=(c,n,x,bot,sc,dy)=>{const i=caImg(n),[w,h]=dimOf(n,sc);c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(i,Math.round(x*S),Math.round((bot-h+(dy||0))*S),Math.round(w*S),Math.round(h*S));return w;};
   const disc=(c,cx,cy,r,col)=>{c.fillStyle=col;for(let y=-r;y<=r;y+=.5){const hw=Math.round(Math.sqrt(Math.max(0,r*r-y*y))*2)/2;c.fillRect(Math.round((cx-hw)*S),Math.round((cy+y)*S),Math.max(1,Math.round(hw*2*S)),Math.max(1,Math.round(.5*S)));}};
-  const LIGHTS=[];
+  let LIGHTS=[];
   // --- sky
   ctx.drawImage(caLayer(ctx,"sky_"+mood,c=>{
     if(NIGHT){["#0b0a22","#100e2e","#16133a","#1b1846","#211d50","#28235c","#2e2864"].forEach((col,i)=>{c.fillStyle=col;c.fillRect(0,i*16*S,320*S,16*S);});
@@ -92,6 +102,11 @@ function campArt(ctx,G,t){
       P(sx,sy,10,3,"#c8283c");P(sx-1.2,sy-1.4,2,2.2,"#c8283c");P(sx,sy+.6,10,.4,"#ffd34a");P(sx-.6,sy+3.6,11,.6,"#ffd34a");P(sx+10.2,sy+2.6,.7,1.2,"#ffd34a");P(sx+1.5,sy+3,.5,.7,"#ffd34a");P(sx+8,sy+3,.5,.7,"#ffd34a");}}
   else{const cl=RAIN?"clouds_storm":"clouds_white",ci=caImg(cl),cw=360,ch=ci.naturalHeight*cw/ci.naturalWidth,ox=(t/(RAIN?120:400))%cw;
     ctx.save();ctx.globalAlpha=RAIN?.95:mood==="sunset"||mood==="dawn"?.55:.9;ctx.imageSmoothingEnabled=true;for(let x=-ox;x<320;x+=cw-.5)ctx.drawImage(ci,x*S,((RAIN?70:58)-ch)*S,cw*S,ch*S);ctx.restore();}
+  const bkOK=cbOn(G)&&isReady(cbFiles(p,mood))===1,cam=cbCam(ctx,G,t,bkOK),SKYL=LIGHTS.slice();let EX=[];
+  const put=(n,x,bot,sc,sortY,after)=>{const [w,h]=dimOf(n,sc);if(sortY==null){spr(ctx,n,x,bot,sc);if(after)after(w,h);}else EX.push({y:sortY,f:()=>{caShadow(ctx,S,x,bot,w);spr(ctx,n,x,bot,sc);if(after)after(w,h);}});return [w,h];};
+  const puffs=(px,py,col,big)=>{for(let q=0;q<4;q++){const ph=((t/(big>1?900:1400))+q/4)%1;ctx.globalAlpha=(big>1?.6:.45)*(1-ph);ctx.fillStyle=col;const r=(big>1?1.5:.8)+ph*(big>1?3:1.5);
+    ctx.fillRect(Math.round((px+Math.sin(t/400+q*2)*1.5*ph*big)*S),Math.round((py-ph*(big>1?16:12))*S),Math.max(1,Math.round(r*S)),Math.max(1,Math.round(r*S)));}ctx.globalAlpha=1;};
+  const front=()=>{
   // --- hills + ground (cached; tinted with source-atop so it works on every browser)
   ctx.drawImage(caLayer(ctx,"land_"+mood+"_"+(p.gl>=4?"m":p.lv),c=>{c.imageSmoothingEnabled=true;
     const band=(n,wu,bot)=>{const i=caImg(n),h=i.naturalHeight*wu/i.naturalWidth;for(let x=0;x<320;x+=wu-.5)c.drawImage(i,x*S,(bot-h)*S,wu*S,h*S);};
@@ -106,52 +121,32 @@ function campArt(ctx,G,t){
     const tint={night:"rgba(10,12,40,.55)",rain:"rgba(40,50,70,.3)",sunset:"rgba(120,60,90,.18)",dawn:"rgba(140,90,120,.15)"}[mood];
     if(tint){c.globalCompositeOperation="source-atop";c.fillStyle=tint;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalCompositeOperation="source-over";}}),0,0);
   // --- the camp, back to front
-  const EX=[],put=(n,x,bot,sc,sortY,after)=>{const [w,h]=dimOf(n,sc);if(sortY==null){spr(ctx,n,x,bot,sc);if(after)after(w,h);}else EX.push({y:sortY,f:()=>{caShadow(ctx,S,x,bot,w);spr(ctx,n,x,bot,sc);if(after)after(w,h);}});return [w,h];};
-  const puffs=(px,py,col,big)=>{for(let q=0;q<4;q++){const ph=((t/(big>1?900:1400))+q/4)%1;ctx.globalAlpha=(big>1?.6:.45)*(1-ph);ctx.fillStyle=col;const r=(big>1?1.5:.8)+ph*(big>1?3:1.5);
-    ctx.fillRect(Math.round((px+Math.sin(t/400+q*2)*1.5*ph*big)*S),Math.round((py-ph*(big>1?16:12))*S),Math.max(1,Math.round(r*S)),Math.max(1,Math.round(r*S)));}ctx.globalAlpha=1;};
-  // back row: up to two buildings between the dorm and the ring
   // tree (8-frame sprite + code sway; harder in the rain)
-  /* trial: the back yard — a second picture where every building stands at full size */
-  if(typeof window!=="undefined"&&window.__campLay===3){
-    const [fw,fh,cb]=CA_TREE[p.tree]||CA_TREE.plain,tr=(x,bot,sc)=>{const w=fw/CA_PX*sc,h=fh/CA_PX*sc,fr=Math.floor(t/125)%8,top=bot-cb/CA_PX*sc;ctx.imageSmoothingEnabled=true;for(const n of ["tree_","leaf_"])ctx.drawImage(caImg(n+(p.tree==="none"?"plain":p.tree)),fr*fw,0,fw,fh,x*S,top*S,w*S,h*S);};
-    tr(238,102,.62);tr(-14,104,.55);
-    const own=k=>(p.F[k]||0)>0,bd=(k,x,y,sc)=>{if(!own(k))return;const [w,h]=put("fac_"+k,x,y,sc,y);LIGHTS.push([x+w/2,y-h*.4,18,.8]);if(k==="kitchen"&&p.F.kitchen>=2)EX.push({y:y+.1,f:()=>puffs(x+w*.4,y-h*.7,"#f4f4f4",2)});};
-    P(0,119,320,1.4,NIGHT?"#5a5140":"#fff3d8");P(0,120.4,320,7,NIGHT?"#4a4436":"#e4cca6");P(0,127.4,320,.8,NIGHT?"#3a3428":"#c2a47a");
-    bd("hall",18,117,1.05);bd("airgym",72,117,1.05);bd("clinic",128,117,1.05);bd("video",192,117,1.0);bd("sauna",266,117,1.0);
-    bd("classroom",6,160,1.05);bd("kitchen",196,160,1.05);bd("recovery",262,160,1.0);
-    const YL3={drill:[84,24,152],stu:[80,150,176,156],coach:[70,142,180,148],staff:[120,134,240,140],player:[70,140,180,150],dog:[10,166,300,172],hens:[150,140],ring:[-400,80],bag:[-400,133],extra:EX,pet:()=>[70,140,190,156],mood,phase:campPhase(),fbKey:"art3"};
-    YL3.post=()=>{caLight(ctx,S,t,mood,LIGHTS,p);if(NIGHT)caFireflies(ctx,S,t,G);};campYard(ctx,G,t,S,P,YL3);return true;}
-  /* trial layout: the hall and the dorm a little smaller, every building that was bought stands on the terraces of the hill behind */
-  const HS=p.lay?.84:1,DS=p.lay?.86:1,DX=p.lay?84:98,dW=dimOf("dorm_"+p.dl)[0]*DS;
-  const one=(k,x,y,sc)=>{const [w,h]=put("fac_"+k,x,y,sc);LIGHTS.push([x+w/2,y-h*.4,14*sc/.72,.7]);if(k==="kitchen"&&(p.F.kitchen||0)>=2)puffs(x+w*.4,y-h*.7,"#f4f4f4",2);return w;};
-  const L2={};if(p.lay){const B=Math.max(140,DX+dW-3);["r1a","top","r2a","r2b","r1b","r3a","r3b"].forEach((q,i)=>{if(p.back[i])L2[q]=p.back[i];});
-    const row=(y,x0,x1,c1,c2)=>{P(x0,y-1.2,x1-x0,2.4,c1);P(x0,y+1.2,x1-x0,1.4,c2);};
-    if(L2.r3a)row(76,B-2,212,NIGHT?"#2c4a2a":"#6aa83c",NIGHT?"#5a5140":"#cdb78c");let x=B+4;for(const q of ["r3a","r3b"])if(L2[q])x+=one(L2[q],x,76,.48)+1;
-    if(L2.r2a)row(95,B-2,216,NIGHT?"#2f5030":"#72b83e",NIGHT?"#5a5140":"#d6c094");x=B+1;for(const q of ["r2a","r2b"])if(L2[q])x+=one(L2[q],x,95,.56)+1;}
   if(p.tree!=="none"&&CA_TREE[p.tree]){const [fw,fh,cb]=CA_TREE[p.tree],w=fw/CA_PX,h=fh/CA_PX,x=204,bot=104,fr=Math.floor(t/125)%8,wind=RAIN?2.2:1,sk=Math.sin(t/(RAIN?520:1100))*.035*wind+Math.sin(t/370)*.008*wind,top=bot-cb/CA_PX;
     ctx.save();ctx.imageSmoothingEnabled=true;ctx.translate(0,bot*S);ctx.transform(1,0,-sk,1,0,0);ctx.translate(0,-bot*S);
     for(const n of ["tree_","leaf_"])ctx.drawImage(caImg(n+p.tree),fr*fw,0,fw,fh,x*S,top*S,w*S,h*S);ctx.restore();}
   if(p.hill){const n=p.hill>=2?"trail":"fac_hill",sc=p.hill>=2?1:42/36,[w]=dimOf(n,sc);put(n,322-w,116,sc);} /* flush with the right edge so the path runs out of frame */
-  put("dorm_"+p.dl,DX,112,DS,null,(w,h)=>{const fl=p.dl>=3?3:p.dl>=2?2:1;for(let f=0;f<fl;f++)for(const fx of [.25,.75])LIGHTS.push([DX+w*fx,112-h*(.22+f*.28),11,.9]);});
+  put("dorm_"+p.dl,98,112,1,null,(w,h)=>{const fl=p.dl>=3?3:p.dl>=2?2:1;for(let f=0;f<fl;f++)for(const fx of [.25,.75])LIGHTS.push([98+w*fx,112-h*(.22+f*.28),11,.9]);});
   // back row: up to two buildings beside the dorm, clear of the bag beam (v1.92, Man: they were hidden)
-  if(p.lay){let x=Math.max(140,DX+dW-3);for(const q of ["r1a","r1b"])if(L2[q])x+=one(L2[q],x,114,.66)-1;if(L2.top)one(L2.top,CA_TOP[0],CA_TOP[1],CA_TOP[2]);}
-  else{let bxx=Math.max(150,98+dimOf("dorm_"+p.dl)[0]-10);const at={};p.back.forEach((k,i)=>at[p.at[i]]=k);
+  {let bxx=Math.max(150,98+dimOf("dorm_"+p.dl)[0]-10);const at={},one=(k,x,y,sc)=>{const [w,h]=put("fac_"+k,x,y,sc);LIGHTS.push([x+w/2,y-h*.4,14*sc/.72,.7]);if(k==="kitchen"&&(p.F.kitchen||0)>=2)puffs(x+w*.4,y-h*.7,"#f4f4f4",2);return w;};
+    if(G.noCoach){p.back.forEach((k,i)=>at[p.at[i]]=k);
     if(at.d)one(at.d,CA_TOP[0],CA_TOP[1],CA_TOP[2]);if(at.c)one(at.c,bxx+CA_TER[0],CA_TER[1],CA_TER[2]);
     if(at.a)bxx+=one(at.a,bxx,114,26/36)-6;if(at.b)one(at.b,bxx,113,26/36);}
-  put("gym_"+(p.gl-1),-4,116,HS,null,(w,h)=>LIGHTS.push([-4+w*.5,116-h*.3,30,1],[-4+w*.2,116-h*.2,16,.9],[-4+w*.8,116-h*.2,16,.9],[-4+w*.5,122,22,.7],...(p.gl>=5?[[-4+w*.5,116-h*.66,26,1.1],[-4+w*.5,116-h*.44,20,.9]]:p.gl>=4?[[-4+w*.5,116-h*.6,20,.9],[-4+w*.2,116-h*.46,12,.8],[-4+w*.8,116-h*.46,12,.8]]:[])));
+    else{if(p.F.hall>0)one("hall",CA_TOP[0],CA_TOP[1],CA_TOP[2]);}}
+  put("gym_"+(p.gl-1),-4,116,1,null,(w,h)=>LIGHTS.push([-4+w*.5,116-h*.3,30,1],[-4+w*.2,116-h*.2,16,.9],[-4+w*.8,116-h*.2,16,.9],[-4+w*.5,122,22,.7],...(p.gl>=5?[[-4+w*.5,116-h*.66,26,1.1],[-4+w*.5,116-h*.44,20,.9]]:p.gl>=4?[[-4+w*.5,116-h*.6,20,.9],[-4+w*.2,116-h*.46,12,.8],[-4+w*.8,116-h*.46,12,.8]]:[])));
   const PB=101;
   /* Man (3 Dec 2026): the floodlights stand at the back corners of the ring instead of out in the yard */
   if(p.lights)for(const px of [190,272])put("pole",px,PB,.85,null,(w,h)=>{LIGHTS.push([px+w/2,PB-h+4,14,p.lights>=2?1.5:1.3],[px+w/2,PB,16,.8]);
     const on=(Math.floor(t/90)+px)%23===0?.12:.3,g=ctx.createRadialGradient((px+w/2)*S,(PB-h+5)*S,1,(px+w/2)*S,(PB-h+5)*S,12*S);g.addColorStop(0,`rgba(255,240,190,${on})`);g.addColorStop(1,"rgba(255,240,190,0)");ctx.fillStyle=g;ctx.fillRect((px+w/2-12)*S,(PB-h-7)*S,24*S,24*S);});
   if(p.tani)put("shrine_tanee",290,138,32/36,136,(w,h)=>{puffs(290+w*.62,138-h*.35,"#e8e2d8",1);LIGHTS.push([290+w/2,138-h*.4,12,.9]);});
   if(typeof gnAltar==="function"&&typeof G!=="undefined"&&G&&G.gh)gnAltar(ctx,S,t);
-  if(p.shrine)put("shrine_por_kae",p.lay?85:98,124,30/36,122,(w,h)=>{puffs(98+w*.5,124-h*.42,"#e8e2d8",1);LIGHTS.push([98+w/2,124-h*.4,12,.9]);});
+  if(p.shrine)put("shrine_por_kae",98,124,30/36,122,(w,h)=>{puffs(98+w*.5,124-h*.42,"#e8e2d8",1);LIGHTS.push([98+w/2,124-h*.4,12,.9]);});
   if(p.sauna)put("fac_sauna",284,164,34/36,152,(w,h)=>{puffs(284+w*.25,164-h*.92,"#f4f4f4",2);LIGHTS.push([284+w/2,164-h*.4,14,.7]);});
   if(p.brand)put("fac_brand",138,177,34/36,175);
   put("yard_"+p.yard,34,162,1,121);
   put("ring_"+p.ring,196,138,1,104);
   // bags on the beam: one per training-gear level; the first swings away from whoever is punching it
-  const [bw,bh]=dimOf("beam"),bx0=112,bbot=136,nb=Math.min(3,1+(p.F.gym||0)),bagX=j=>bx0+bw*(.5+(j-(nb-1)/2)*.22),hitter=Object.values(typeof CAMP_FB!=="undefined"?CAMP_FB:{}).some(q=>q.act==="bag"&&q.here&&q.slot===0);
+  const [bw,bh]=dimOf("beam"),bx0=112,bbot=136,nb=Math.min(3,1+(p.F.gym||0)),bagX=j=>bx0+bw*(.5+(j-(nb-1)/2)*.22),hitter=Object.values(typeof CAMP_FB!=="undefined"?CAMP_FB:{}).some(q=>q.act==="bag"&&q.here&&q.slot===0&&!q.ar);
   EX.push({y:133,f:()=>{caShadow(ctx,S,bx0,bbot,bw);spr(ctx,"beam",bx0,bbot);}});
   for(let j=0;j<nb;j++){const bx=bagX(j)-4,by=bbot-bh*.8;EX.push({y:133.5,f:()=>{let a=Math.sin(t/350+j)*(RAIN?.05:.024);if(j===0&&hitter&&!RAIN){const dt=(((t/150-2)%4)+4)%4*150;a+=-.26*Math.exp(-dt/260)*Math.sin(dt/70);}
     ctx.save();ctx.translate((bx+4)*S,by*S);ctx.rotate(a);ctx.translate(-(bx+4)*S,-by*S);spr(ctx,"bag_"+p.bags,bx,by+24,24/24);ctx.restore();}});}
@@ -169,11 +164,60 @@ function campArt(ctx,G,t){
   // --- people (rain: everyone under the camp house roof)
   const YL={drill:[52,19,118],stu:[56,120,140,124],coach:[60,108,140,112],staff:[150,128,180,150],player:[150,132,300,152],dog:[10,162,300,170],hens:[164,126],ring:[178,80],bag:[bagX(0)-9,bbot+1],extra:EX,
     pet:k=>({cat:[60,120,140,128],dog:[150,140,200,150],rooster:[120,140,160,150],turtle:[60,150,130,154],otter:[150,150,250,156]})[k]};
-  YL.mood=mood;YL.phase=campPhase();YL.fbKey="art";if(p.tani)YL.taniAt=[296,146]; /* v1.91.380 */
+  YL.mood=mood;YL.phase=campPhase();YL.fbKey="art";YL.two=cbOn(G)&&tkHome(ctx);YL.area=0;if(p.tani)YL.taniAt=[296,146]; /* v1.91.380 */
   if(typeof window!=="undefined"&&window.__campLineup)YL.lineup=1;
   if(RAIN)Object.assign(YL,{drill:[8,13,93],stu:[6,92,84,96],coach:[14,92,80,95],staff:[10,94,80,98],player:[20,94,84,98],shelter:[10,112,80,119],says:["ฝนตก~","เปียกหมด!","รอฝนหยุด"]});
   YL.post=()=>{caLight(ctx,S,t,mood,LIGHTS,p);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);};
-  campYard(ctx,G,t,S,P,YL);
+  campYard(ctx,G,t,S,P,YL);};
+  /* --- behind the hill --- */
+  function cbDraw(){const X0=-320,own=k=>(p.F[k]||0)>0,rich=p.gl>=4,crest=x=>71+Math.sin(x/19)*1.3+Math.sin(x/7+1)*.7+(x>268?Math.pow((x-268)/52,1.4)*36:0);
+    ctx.drawImage(caLayer(ctx,"back_"+mood+"_"+(rich?"m":p.lv)+(p.hill?"h":"")+CB_K.map(k=>own(k)?1:0).join(""),c=>{c.imageSmoothingEnabled=true;const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x*S),Math.round(y*S),Math.max(1,Math.round(w*S)),Math.max(1,Math.round(h*S)));},rr=mulberry32(97);
+      const band=(n,wu,bot)=>{const i=caImg(n),h=i.naturalHeight*wu/i.naturalWidth;for(let x=X0;x<320;x+=wu-.5)c.drawImage(i,x*S,(bot-h)*S,wu*S,h*S);};band("mountains_far",520,104);band("mountains_near",360,114);
+      const tile=(n,x0,y0,x1,y1,ox)=>{const i=caImg(n),w=i.naturalWidth/2,h=i.naturalHeight/2;for(let y=y0;y<y1;y+=h-.5)for(let x=ox;x<x1;x+=w-.5)c.drawImage(i,x*S,y*S,w*S,h*S);};
+      /* the hill: a grass terrace held by a stone wall */
+      c.save();c.beginPath();c.moveTo(0,112*S);for(let x=0;x<=320;x+=1)c.lineTo(x*S,Math.round(crest(x)*S));c.lineTo(320*S,112*S);c.closePath();c.clip();tile(p.lv>=2?"ground_grass":"ground_dirt",0,66,320,112,-40);if(p.lv<2){c.fillStyle="rgba(70,120,40,.45)";c.fillRect(0,60*S,320*S,52*S);}c.fillStyle="rgba(20,60,40,.16)";c.fillRect(0,60*S,320*S,52*S);c.restore();
+      for(const [x,sc] of [[62,.44],[128,.36],[190,.4],[252,.5]]){const i=caImg("tree_plain"),[fw,fh,cb]=CA_TREE.plain,w=fw/CA_PX*sc,h=fh/CA_PX*sc;c.globalCompositeOperation="destination-over";c.globalCompositeOperation="source-over";c.save();c.beginPath();c.rect(0,0,320*S,(crest(x)+1.5)*S);c.clip();c.drawImage(i,0,0,fw,fh,(x-w/2)*S,(crest(x)+2-h)*S,w*S,h*S);c.restore();}
+      for(let x=1;x<314;){const w=5+rr()*9,h=2+rr()*2.6,y=crest(x+w/2)+1.2;for(let j=0;j<h;j+=.5){const hw=w/2*Math.sqrt(Math.max(0,1-Math.pow(j/h,2)));R(x+w/2-hw,y-j,hw*2,.5,j>h*.62?"#8ccf42":j>h*.3?"#62a834":"#468a2c");}if(rr()<.3)R(x+w*.4,y-h*.6,1,1,rr()<.5?"#ffd34d":"#ff8fb0");x+=w*(.75+rr()*1.3);}
+      const WT=x=>Math.max(85,crest(x)+13),ST=rich?["#e2c69a","#d3b385","#eed7b0","#c6a274"]:["#a99c8a","#978a79","#bcb09d","#877a6b"],J=rich?"#8d6c46":"#574c42";
+      for(let y=107;y>84;y-=4.5){for(let x=-6-((y*2)%7);x<300;){const w=7+rr()*6;const top=WT(x+w/2);if(y>top+1){R(x,y-4.5,w,4.5,J);const k=ST[Math.floor(rr()*4)];R(x+.5,y-4,w-1,3.5,k);R(x+.5,y-4,w-1,.5,rich?"#fbeccb":"#d2c8b8");R(x+.5,y-1,w-1,.5,rich?"#b18e60":"#74685a");}x+=w;}}
+      for(let x=0;x<300;x+=4){const y=WT(x+2);if(y<104){R(x,y-2,4.2,2.5,rich?"#fff0cf":"#cdc3b2");R(x,y+.5,4.2,.5,J);if(rr()<.45){const h=2+rr()*6;R(x+rr()*3,y-1.5,1.5,h,"#3f8a34");R(x+rr()*3,y-1,1,h*.6,"#62b545");}}}
+      /* the yard */
+      tile(p.lv>=2?"ground_grass":"ground_dirt",0,107,320,180,X0);for(let x=0;x<320;x+=2){const q=rr();if(p.lv>=2)R(x,106.5-(q<.5?1:0),1.5,1.5+(q<.5?1:0),q<.4?"#8fd046":"#5ea432");}
+      /* steps down from the terrace, and the path along the houses */
+      const pv=["#e4cca6","#dcc29a","#ebd6b4"],dt=["#b97a4e","#ad6f45","#c58658"],PV=rich?pv:dt,PE=rich?"#fff3d8":"#d79b6c",PD=rich?"#b8976a":"#8a5433";
+      for(let i=0;i<13;i++){const y=79+i*3.1,w=13+i*.35,x=186-w/2;R(x-1.4,y,1.4,3.3,rich?"#c6a274":"#6b4a2e");R(x+w,y,1.4,3.3,rich?"#c6a274":"#6b4a2e");R(x,y,w,1.5,rich?"#fff0cf":"#d8b083");R(x,y+1.5,w,1.7,rich?"#cfae7e":"#94643c");}
+      R(28,79,200,1,PE);R(28,80,200,2.6,PV[0]);R(28,82.6,200,.6,PD);for(let x=30;x<226;x+=6)R(x+rr()*3,80.4,2,.6,PV[1]);
+      if(!rich){c.save();c.beginPath();c.ellipse(30*S,124*S,9*S,4*S,0,0,7);c.rect(30*S,120*S,290*S,8*S);c.clip();tile("ground_dirt",0,120,320,128,X0);c.restore();}else R(20,119.2,1,9.4,PE);R(rich?20:29,119.2,300,.8,PE);if(rich)for(let y=120,q=0;y<128;y+=4,q++)for(let x=21+(q%2?0:-4);x<320;x+=8){const xx=Math.max(21,x);R(xx,y,8-(xx-x),4,PV[Math.floor(rr()*3)]);R(x+7.6,y,.4,4,PD);R(x,y+3.6,8,.4,PD);}R(rich?20:29,128,300,.8,PD);
+      /* the round training floor */
+      const el=(cx,cy,rx,ry,col)=>{c.fillStyle=col;for(let y=-ry;y<=ry;y+=.5){const hw=rx*Math.sqrt(Math.max(0,1-y*y/ry/ry));c.fillRect(Math.round((cx-hw)*S),Math.round((cy+y)*S),Math.round(hw*2*S),Math.max(1,Math.round(.5*S)));}};
+      if(rich)R(138,127,14,9,PV[0]);el(145,151,74,16.5,PD);el(145,150.4,74,16.4,PE);el(145,150.6,72,15.2,PV[0]);
+      if(rich){el(145,150.6,54,11,PV[1]);el(145,150.6,52,10.4,PV[2]);el(145,150.6,24,5,"#b5342f");el(145,150.6,22.4,4.5,"#f2c25a");el(145,150.6,21,4.1,"#b5342f");}else{c.save();c.beginPath();c.ellipse(145*S,150.6*S,71.5*S,15*S,0,0,7);c.rect(139*S,127*S,12*S,12*S);c.clip();tile("ground_dirt",0,126,320,168,X0);c.restore();}
+      /* plots waiting for a house: turned earth, four stakes and a string */
+      for(const k of CB_K)if(!own(k)){const [cx,bot,sc]=CB_LOT[k],w=44*sc,x=cx-w/2,h=8*sc,y=bot-h+1;R(x,y,w,h,"#8d5b38");R(x+1,y+.8,w-2,h-1.8,"#a86f46");for(let i=0;i<9;i++)R(x+3+rr()*(w-8),y+1.5+rr()*(h-3.5),2.5,.7,rr()<.5?"#c58a5c":"#7d4f30");
+        for(const [a,b] of [[x-.6,y-4],[x+w-1,y-4],[x-.6,y+h-6],[x+w-1,y+h-6]]){R(a,b,1.6,6.5,"#5a3a20");R(a,b,.6,6.5,"#c89a62");R(a,b,1.6,1,"#e23b4e");}R(x,y+h-4.4,w,.5,"#f4ead2");R(x,y-2.4,w,.5,"#d9ccb0");}
+      const tint={night:"rgba(10,12,40,.55)",rain:"rgba(40,50,70,.3)",sunset:"rgba(120,60,90,.18)",dawn:"rgba(140,90,120,.15)"}[mood];
+      if(tint){c.globalCompositeOperation="source-atop";c.fillStyle=tint;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalCompositeOperation="source-over";}}),0,0);
+    /* the hill path comes down on this side */
+    if(p.hill){const n=p.hill>=2?"trail":"fac_hill",sc=p.hill>=2?1:42/36,[w]=dimOf(n,sc);ctx.save();ctx.translate((w-2)*S,0);ctx.scale(-1,1);spr(ctx,n,0,116,sc);ctx.restore();}
+    for(const k of CB_K)if(own(k)){const [cx,bot,sc]=CB_LOT[k],[w,h]=dimOf("fac_"+k,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put("fac_"+k,cx-w/2,bot,sc);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);}
+    LIGHTS.push([186,100,20,.6],[282,112,30,.8]);
+    if(p.lights)for(const px of [44])put("pole",px,125,.85,null,(w,h)=>LIGHTS.push([px+w/2,125-h+4,14,1.4],[px+w/2,134,40,1]));
+    /* the shade tree with a bag on its branch */
+    const tr=p.tree==="none"?"plain":p.tree,[fw,fh,cb]=CA_TREE[tr]||CA_TREE.plain,ts=.9,tw=fw/CA_PX*ts,th=fh/CA_PX*ts,tb=122,tx=296-tw/2,wind=RAIN?2.2:1,sk=Math.sin(t/(RAIN?520:1100)+1)*.03*wind,fr=(Math.floor(t/125)+3)%8,hit=Object.values(typeof CAMP_FB!=="undefined"?CAMP_FB:{}).some(q=>q.act==="bag"&&q.here&&q.ar===1);
+    EX.push({y:129,f:()=>{caShadow(ctx,S,296-12,132,24);ctx.save();ctx.imageSmoothingEnabled=true;ctx.translate(0,tb*S);ctx.transform(1,0,-sk,1,0,0);ctx.translate(0,-tb*S);for(const n of ["tree_","leaf_"])ctx.drawImage(caImg(n+tr),fr*fw,0,fw,fh,tx*S,(tb-cb/CA_PX*ts)*S,tw*S,th*S);ctx.restore();}});
+    EX.push({y:132,f:()=>{let a=Math.sin(t/380)*(RAIN?.06:.025);if(hit&&!RAIN){const dt=(((t/150-2)%4)+4)%4*150;a+=-.24*Math.exp(-dt/260)*Math.sin(dt/70);}ctx.save();ctx.translate(273*S,84*S);ctx.rotate(a);ctx.translate(-273*S,-84*S);P(272.6,84,.8,17,"#4a3524");spr(ctx,"bag_"+p.bags,269,124,1);ctx.restore();}});
+    /* hand wraps drying on a line */
+    EX.push({y:146,f:()=>{for(const x of [9,49]){P(x,124,1.8,22,"#3a2414");P(x,124,.7,22,"#a9764a");P(x-.6,123.4,3,1.2,"#3a2414");}for(let i=0;i<20;i++)P(10.5+i*2,126+Math.sin(i/19*Math.PI)*2.2,2.1,.5,"#f0e6d0");
+      ["#e23b4e","#f7efe0","#3a78d8","#ffc93d","#e23b4e","#58b868"].forEach((col,i)=>{const x=13.5+i*6,y0=126.5+Math.sin((x-10)/39*Math.PI)*2.2,h=9+(i*5)%4;for(let j=0;j<h;j++){const sw=Math.sin(t/420+i*.9+j*.35)*(j/h)*(RAIN?1.8:1.1);P(x+sw,y0+j,3.2,1.1,col);P(x+sw,y0+j,.6,1.1,"rgba(255,255,255,.35)");if(j===h-1)P(x+sw,y0+j,3.2,.6,"rgba(0,0,0,.25)");}});}});
+    {const n="track_"+p.track,i=caImg(n),[w,h]=dimOf(n),sx=i.naturalWidth*.12,sw=i.naturalWidth*.76,tw2=w*.76;ctx.imageSmoothingEnabled=true;for(let x=X0-2;x<320;x+=tw2-1)if(x>-tw2)ctx.drawImage(i,sx,0,sw,i.naturalHeight,Math.round(x*S),Math.round((180-h)*S),Math.round(tw2*S)+1,Math.round(h*S));}
+    EX.push({y:131,f:()=>{P(280,100,.6,5,"#3a2414");P(278.4,105,3.8,5,"#8a2230");P(278.9,105.6,2.8,3.8,NIGHT?"#ffd98a":"#e23b4e");P(278.4,104.4,3.8,.8,"#ffd34d");P(279.8,110,1,2.4,"#ffd34d");}});/* a paper lantern in the tree */
+    const low=["airgym","clinic","kitchen"].filter(own),BL={area:1,two:true,drill:[96,16,124],stu:[70,126,232,146],coach:[84,118,214,128],staff:[64,124,240,142],player:[86,128,214,142],dog:[30,156,290,166],hens:[232,150],ring:[-400,80],bag:[262,135],doors:low.map(k=>[CB_LOT[k][0],136]),extra:EX,
+      pet:k=>({cat:[80,124,200,130],dog:[70,140,220,152],rooster:[190,136,240,150],turtle:[60,150,130,156],otter:[150,146,240,154]})[k],mood,phase:campPhase(),fbKey:"art"};
+    if(RAIN){const xs=low.map(k=>CB_LOT[k][0]),a=low.length?[Math.min(...xs)-22,120,Math.max(...xs)+22,125]:[276,122,312,128];Object.assign(BL,{shelter:a,says:["ฝนตก~","เปียกหมด!","รอฝนหยุด"],coach:[a[0]-10,94,a[2]-10,97],staff:[a[0]-10,96,a[2]-10,99],player:[a[0]-10,96,a[2]-10,99]});}
+    p.bk=1;BL.post=()=>{caLight(ctx,S,t,mood,LIGHTS,p);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);p.bk=0;};
+    campYard(ctx,G,t,S,P,BL);}
+  if(cam<=0)front();else if(cam>=320)cbDraw();
+  else{const v=(dx,f)=>{ctx.save();ctx.translate(Math.round(dx*S),0);ctx.beginPath();ctx.rect(0,0,320*S,180*S);ctx.clip();LIGHTS=SKYL.slice();EX=[];f();ctx.restore();};v(-cam,front);v(320-cam,cbDraw);}
   /* a soft dip when the day cycle moves on to the next mood */
   if(cv.__caFade!=null){const a=1-(t-cv.__caFade)/1400;if(a>0){ctx.fillStyle=`rgba(24,16,44,${(.5*a).toFixed(3)})`;ctx.fillRect(0,0,cv.width,cv.height);}else cv.__caFade=null;}
   return true;}
@@ -195,8 +239,8 @@ function caLight(ctx,S,t,mood,LIGHTS,p){const NIGHT=mood==="night",RAIN=mood==="
     const sp=mulberry32(9);for(let i=0;i<26;i++){const x=sp()*320,y=110+sp()*68,ph=((t/300)+sp())%1;if(ph<.35){ctx.fillStyle=`rgba(220,230,250,${.7-ph*2})`;ctx.fillRect(Math.round((x-ph*4)*S),Math.round(y*S),S,S);ctx.fillRect(Math.round((x+ph*4)*S),Math.round(y*S),S,S);}}}
   if(mood==="day"){ctx.save();ctx.globalCompositeOperation="soft-light";ctx.fillStyle="rgba(255,250,235,.25)";ctx.fillRect(0,0,320*S,180*S);ctx.restore();}
   if(!NIGHT&&!RAIN)return;
-  const cv=ctx.canvas,c=cv.__ca||(cv.__ca={}),key=mood+"|"+Math.floor(t/120);
-  if(c.lightKey!==key){c.lightKey=key;if(p.lights)LIGHTS.push([242,110,58,1.15]);
+  const cv=ctx.canvas,c0=cv.__ca||(cv.__ca={}),c=p.bk?c0.bk||(c0.bk={}):c0,key=mood+"|"+Math.floor(t/120);
+  if(c.lightKey!==key){c.lightKey=key;if(p.lights&&!p.bk)LIGHTS.push([242,110,58,1.15]);
     const W=320,H=180,L=new Float32Array(W*H);
     for(const [lx,ly,r,s] of LIGHTS){const R=r*(1+.04*Math.sin(t/90+lx*3)),x0=Math.max(0,Math.floor(lx-R)),x1=Math.min(W-1,Math.ceil(lx+R)),y0=Math.max(0,Math.floor(ly-R)),y1=Math.min(H-1,Math.ceil(ly+R));
       for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const d=Math.hypot(x+.5-lx,(y+.5-ly)*1.15);if(d<R)L[y*W+x]+=(1-d/R)*s;}}
@@ -209,3 +253,20 @@ function caLight(ctx,S,t,mood,LIGHTS,p){const NIGHT=mood==="night",RAIN=mood==="
     dx.putImageData(di,0,0);wx.putImageData(wi,0,0);}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c.dark,0,0,320*S,180*S);ctx.globalCompositeOperation="lighter";ctx.drawImage(c.warm,0,0,320*S,180*S);ctx.restore();}
 
+/* the button on the picture, and which yard everybody is in */
+function cbBtn(G){if(!cbOn(G))return "";const b=!!UI.campBack,nw=!b&&cbSum(G)>((G.flags&&G.flags.cbSeen)||0);return `<button class="cbgo${b?" b":""}${nw?" nw":""}" data-act="campback" aria-label="${b?"กลับไปหน้าค่าย":"ไปดูหลังค่าย"}"><i aria-hidden="true"></i><span>${b?"หน้าค่าย":"หลังค่าย"}</span></button>`;}
+/* a walker who has no story of her own (the coach, trainers, pets) spends part of the time on each side: [how far in from the edge 0..1, facing left] or null when away */
+function cbStay(L,k,t){if(!L.two)return [1,null];const P=104000,s=(t+k*17011)%P,a=P*.6,W=4200;if(!L.area){if(s>=a)return null;return s<W?[Math.max(.001,s/W),true]:a-s<W?[(a-s)/W,false]:[1,null];}if(s<a)return null;return s-a<W?[Math.max(.001,(s-a)/W),false]:P-s<W?[(P-s)/W,true]:[1,null];}
+const cbX=(L,x,u)=>{const E=L.area?-22:338;return E+(x-E)*u;};
+/* fighters choose for themselves: after a minute or so one walks off the edge of one picture and comes in on the other */
+function cbArea(p,t,L,PPL){const FB=fbStore(L),id=p.f.id,st=FB[id]||(FB[id]={}),A=L.area?1:0;
+  if(st.ar==null){st.ar=PPL.length>2&&p.pi%5%2===1?1:0;st.arE=t+30000+(hashStr(id)%50)*1000;}
+  if(L.shelter||t<st.arE||st.act==="ring"&&t<st.end||typeof HD!=="undefined"&&HD.id===id)return st.ar;
+  const to=1-st.ar,n=PPL.filter(q=>FB[q.f.id]&&(FB[q.f.id].ar||0)===to).length;if(st.act!=="go"&&n>=Math.max(1,Math.ceil(PPL.length*(to?.5:.7)))){st.arE=t+15000;return st.ar;}
+  if(st.ar!==A){st.ar=A;st.pos=[A?-14:334,146+hashStr(id+Math.floor(t))%24];st.act=null;st.with=null;st.arE=t+45000+Math.random()*50000;return A;}
+  if(st.act!=="go")Object.assign(st,{act:"go",end:Infinity,with:null,here:false,onTrack:false,at:[A?-18:338,150+hashStr(id)%22]});return st.ar;}
+function cbGone(st,t){st.ar=1-(st.ar||0);st.act=null;st.end=0;st.pos=[st.ar?-14:334,st.pos[1]];st.arE=t+45000+Math.random()*50000;}
+function cbGo(b){UI.campBack=!!b;if(b&&G&&G.flags)G.flags.cbSeen=cbSum(G);const e=document.querySelector(".cvbox>.cbgo");if(e)e.outerHTML=cbBtn(G);if(typeof startLoops==="function"&&JUICE_RM())startLoops();}
+/* a sideways swipe on the picture does the same as the button */
+if(typeof document!=="undefined"){let q=null;document.addEventListener("touchstart",e=>{const c=e.target&&e.target.closest&&e.target.closest('canvas.campcv[data-act="campmenu"]');q=c&&e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
+  document.addEventListener("touchend",e=>{const t=e.changedTouches[0],o=q;q=null;if(!o||!t||typeof HD!=="undefined"&&(HD.mode||HD.own)||!cbOn(G)||UI.modal||UI.scene)return;const dx=t.clientX-o[0],dy=t.clientY-o[1];if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*2||(dx<0)===!!UI.campBack)return;cbGo(dx<0);AU.sfx("whup");buzz(8);},{passive:true});}
