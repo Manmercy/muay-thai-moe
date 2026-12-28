@@ -28,7 +28,11 @@ jobs:
           node-version: 20
       - name: Previous ui.js
         if: github.event_name == 'push'
-        run: git show ${{ github.event.before }}:src/ui.js > /tmp/prev_ui.js 2>/dev/null || git show HEAD~1:src/ui.js > /tmp/prev_ui.js || true
+        # The checkout is shallow: fetch what main was BEFORE this push. HEAD~1 is wrong when one push brings several commits
+        # (28 Dec 2026: popup 3.1 was in an earlier commit of the same push, so Rin thought it was already announced).
+        run: |
+          git fetch -q --depth=1 origin ${{ github.event.before }} || true
+          git show ${{ github.event.before }}:src/ui.js > /tmp/prev_ui.js || rm -f /tmp/prev_ui.js
       - name: Send
         env:
           ID: ${{ inputs.id }}
@@ -36,7 +40,7 @@ jobs:
           DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
         run: |
           if [ "${{ github.event_name }}" = "push" ]; then
-            node tools/discord-patch.js --send --prev /tmp/prev_ui.js
+            node tools/discord-patch.js --send --once --prev /tmp/prev_ui.js
           elif [ "${{ inputs.mode }}" = "edit" ]; then
             node tools/discord-patch.js --send --edit ${ID:+--id $ID}
           else
