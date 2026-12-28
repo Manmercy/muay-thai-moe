@@ -1,11 +1,11 @@
-/* ================= v1.91.572 (Man, 28 Dec 2026): "I want the opening to be 10/10 — it was cut so short it lost the game's atmosphere" =================
+/* ================= v1.91.573 (Man, 28 Dec 2026): "I want the opening to be 10/10 — it was cut so short it lost the game's atmosphere" =================
    Only the first scene of a new camp uses this (UI.scene.op):
    1. the look and sound of the evening: a slow camera move over each picture, drops on the bus window, the letter on paper, rain and crickets under it, the music only once Kati turns round
    2. "ข้ามฉาก" leaves the whole scene in one tap (it used to stop at the name box and again at the choice)
    After it comes the camp page, where Kru Daeng walks the player through the week: train → take the fight → end the week and go up (gtour.js). */
 const OP={amb:null,key:null,T:[]};
-/* the first night of a camp keeps its own mood: no Santa hat on Kru Daeng, no lights on the camp — the festival look starts in week 2 */
-function opNight(){return !!(typeof G!=="undefined"&&G&&G.player&&G.gt&&G.week===1&&(G.season||1)===1);}
+/* this one scene keeps its own mood: no Santa hat on Kru Daeng, no lights on the camp. From the camp page on he is dressed for the festival as usual */
+function opNight(){return !!(typeof UI!=="undefined"&&UI.scene&&UI.scene.op);}
 const opOn=()=>!!(typeof UI!=="undefined"&&UI.scene&&UI.scene.op);
 function opStart(done){try{warm(ASSET+"bg_camp_night.webp");}catch(e){}
   try{AU.stopMusic();}catch(e){}

@@ -6830,7 +6830,7 @@ div.sxn{cursor:default;background:rgba(0,0,0,.22);box-shadow:none;min-height:40p
 .cust,.cup{min-width:0;max-width:100%}.cust>*,.cup>*{min-width:0}@media (max-width:380px){.cu-tabs button{font-size:13px}}
 @media (max-height:480px) and (min-width:640px){.m-cuup,.m-cuopen,.m-cuhire{max-width:640px}.cuo{grid-template-columns:230px minmax(0,1fr);text-align:left;align-items:center;gap:0 14px}.cuo .cu-st{grid-row:1/span 5;height:170px;margin-top:0!important}.cu-say{margin-top:0;order:9}.cu-say:before{display:none}}
 
-/* ================= v1.91.572 the opening: a slow camera, drops on the glass, the letter on paper (opening.js) ================= */
+/* ================= v1.91.573 the opening: a slow camera, drops on the glass, the letter on paper (opening.js) ================= */
 body.opn .vn{background:#0c0814}
 body.opn .vn .vbg{animation:opzoom 15s cubic-bezier(.2,.5,.3,1) both;will-change:transform}
 body.opn .vn .vbg.bg-letter{animation-name:opletter}
@@ -10280,7 +10280,7 @@ const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null
 
 const EVENTS=[
  {id:"prologue",look:"train",bg:"bus",steps:[
-  /* v1.91.572 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
+  /* v1.91.573 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
      (v1.91.482 had trimmed them), and the evening ends on the temple fair's loudspeakers across the fields: the reason for the first week — train, take the fight, go up. Camera, rain and sound live in opening.js */
   {n:"nar",t:"ฝนเพิ่งหยุด หลังนั่งรถบัสจากกรุงเทพฯ มาทั้งวัน คุณก็มาถึงตำบลเล็ก ๆ ที่เคยอยู่ตอนเด็ก"},
   {n:"nar",bg:"letter",t:"บนเบาะข้าง ๆ มีจดหมายของปู่ ลายมือสั่นเครือ แต่ยังเป็นระเบียบ"},
@@ -16677,7 +16677,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.572";
+const VERSION="1.91.573";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -17066,13 +17066,17 @@ function titleHTML(){const sv=loadSave();
    TAP TO START stays on screen the whole time; a tap or Enter/Space starts the game from either phase.
    Reduced motion, automated browsers and a video that will not autoplay all fall back to the plain poster (#intro forces it for checks). */
 const ATTRACT={el:null,vid:null,T:0,hold:10000,snd:null,on:false};
+/* v1.91.572 (Man): the title opens with the Four Regions clip (a/intro4_*, the four champions, no words in it) and takes turns with the camp flyover (a/intro_*):
+   the other clip follows after the poster's hold, and the next visit starts with the other one. Only the clip about to play is loaded. */
+const TA_CLIPS=["intro4","intro"];
+const taFirst=()=>{let n=0;try{n=+localStorage.getItem("mtm_taclip")||0;localStorage.setItem("mtm_taclip",String((n+1)%TA_CLIPS.length));}catch(e){}return n%TA_CLIPS.length;};
 const TA_SND=on=>`<svg viewBox="0 0 16 14" width="30" height="26" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M1 5h3v4H1zM4 4h1v6H4zM5 3h1v8H5zM6 2h1v10H6zM7 1h1v12H7z"/>${on?'<path fill="#ffd45a" d="M9 5h1v4H9zM11 3h1v2h-1zM12 5h1v4h-1zM11 9h1v2h-1zM13 1h1v2h-1zM14 3h1v8h-1zM13 11h1v2h-1z"/>':'<path fill="#ff6b6b" d="M9 4h2v2H9zM11 6h2v2h-2zM13 4h2v2h-2zM9 8h2v2H9zM13 8h2v2h-2z"/>'}</svg>`;
 
 function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")return;
   const force=/intro/.test(location.hash||"");if(!force){if(RM&&RM.matches)return;if(navigator.webdriver)return;}
-  if(ATTRACT.el)return;const land=matchMedia("(orientation:landscape)").matches,src=`${ASSET}intro_${land?"d":"m"}.mp4`;
+  if(ATTRACT.el)return;const land=matchMedia("(orientation:landscape)").matches;let ci=taFirst();const clip=(x)=>`${ASSET}${TA_CLIPS[ci]}_${land?"d":"m"}${x}`;
   const el=document.createElement("div");el.className="tattract";el.setAttribute("aria-hidden","true");
-  el.innerHTML=`<video muted playsinline preload="auto" disablepictureinpicture poster="${ASSET}intro_${land?"d":"m"}_0.webp" src="${src}"></video><div class="ta-front"><span class="tapstart ta-tap">TAP TO START</span><p class="tsub">แตะเพื่อเริ่มเล่น</p></div>`;
+  el.innerHTML=`<video muted playsinline preload="auto" disablepictureinpicture poster="${clip("_0.webp")}" src="${clip(".mp4")}"></video><div class="ta-front"><span class="tapstart ta-tap">TAP TO START</span><p class="tsub">แตะเพื่อเริ่มเล่น</p></div>`;
   document.body.appendChild(el);ATTRACT.el=el;
   /* v1.91.360 (Man): pixel speaker button — browsers allow no sound before the first tap, so this one turns the title music on without starting the game */
   const sb=document.createElement("button");sb.className="ta-snd px";sb.type="button";sb.setAttribute("aria-label","เปิดเพลง");sb.innerHTML=TA_SND(false);document.body.appendChild(sb);ATTRACT.snd=sb;
@@ -17088,8 +17092,9 @@ function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")re
   const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}
     if(ATTRACT.el){const e0=ATTRACT.el;ATTRACT.el=ATTRACT.vid=null;ATTRACT.stop=null;if(e0.classList.contains("ta-bg")){e0.classList.add("ta-fade");document.body.classList.remove("ta-vbg");setTimeout(()=>e0.remove(),650);}else e0.remove();}document.body.classList.remove("ta-vbg");};
   ATTRACT.stop=stop;
-  const toPoster=()=>{if(el.classList.contains("ta-bg")||gone())return stop();el.classList.remove("ta-on");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
-    clearTimeout(ATTRACT.T);ATTRACT.T=setTimeout(play,ATTRACT.hold);};
+  let bad=0;const toPoster=e=>{if(el.classList.contains("ta-bg")||gone())return stop();el.classList.remove("ta-on");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
+    clearTimeout(ATTRACT.T);ATTRACT.T=setTimeout(play,ATTRACT.hold);
+    if(e&&(e.type==="ended"||(e.type==="error"&&!bad++)))setTimeout(()=>{if(gone()||ATTRACT.vid!==v)return;ci=(ci+1)%TA_CLIPS.length;v.poster=clip("_0.webp");v.src=clip(".mp4");v.load();},700);}; /* the other clip loads behind the poster once this one has played to its end (a phone that refuses autoplay keeps the poster and loads nothing more) */
   const align=()=>{const r=document.querySelector(".title .tapstart"),f=el.querySelector(".ta-front");if(r&&f){const b=r.getBoundingClientRect();if(b.height)f.style.cssText=`top:${b.top}px;bottom:auto`;}}; /* TAP TO START sits exactly where the poster's does */
   const play=()=>{if(gone())return stop();align();try{v.currentTime=0;}catch(e){}const pr=v.play();
     if(pr&&pr.then)pr.then(()=>el.classList.add("ta-on")).catch(()=>toPoster());else el.classList.add("ta-on");};
@@ -19626,7 +19631,7 @@ function oilPoured(C){C.phase="rub";C.t0=performance.now();AU.sfx("plan");render
   const up=()=>{if(!drag)return;drag=null;const k=document.querySelector(".oilknob");if(k){k.style.transition="left .2s";k.style.left="6px";setTimeout(()=>{if(k)k.style.transition="";},220);}};
   document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);})();
 /* v1.91.516 (Man: "too much to read"): a new camp picks from three orders in its first weeks (attack, defend, and Kru Daeng's own pick or the counter); all six open in week 6.
-   v1.91.572 (Man, 28 Dec): kept — "hide them first, open them bit by bit, that is good"; the third button now fills its row instead of leaving a hole (style.css .opts.n3) */
+   v1.91.573 (Man, 28 Dec): kept — "hide them first, open them bit by bit, that is good"; the third button now fills its row instead of leaving a hole (style.css .opts.n3) */
 function nbCorner(U,F,rec){if(typeof nbq!=="function"||!nbq()||(U.b&&U.b.dream))return Object.keys(CORNER);const M=U.o3=U.o3||{};
   return M[F.round]=M[F.round]||["push","defend",["push","defend","none"].includes(rec)?"counter":rec];}
 function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.length-1]||[10,10];const rec=aiCorner(F,A,B);
@@ -31444,10 +31449,10 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
   if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="lvgo"]'))
     return {k:"lv",mode:"tap",sel:['.modal [data-act="lvgo"]'],t:"ได้<b>แต้มสกิล</b>! กด<b>อัปสกิล</b>"};
   /* v1.91.526 (Man: "too many steps before the first fight — teach it short"): week 1 is only Fights tab → accept → ขึ้นชก.
-     (v1.91.572: training is back in front of it, see below) */
+     (v1.91.573: training is back in front of it, see below) */
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player"||UI.flq)return null; /* UI.flq: already on the way to the ring — "ขึ้นชก" used to flash up again between the wai khru and the bell */
     if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"กด<b>จบสัปดาห์เลย</b>"};
-    /* v1.91.572 (Man, 28 Dec: "meet Kati, then the camp page: teach training, press accept, end the week and go up — so the player understands the process"): training comes first again, by hand */
+    /* v1.91.573 (Man, 28 Dec: "meet Kati, then the camp page: teach training, press accept, end the week and go up — so the player understands the process"): training comes first again, by hand */
     if(UI.modal&&UI.modal.type==="drill")return gtTrain(); /* the programme counts as set the moment the gauge opens */
     if(!gtDone("t2")&&!k.injury){if(trLocked(k)){if(gtDone("t1"))gtMark("t2");}else{const T=gtTrain();if(T){gtMark("t1");return T;}if(UI.modal)return null;}}
     if(UI.modal)return null;
@@ -37891,14 +37896,14 @@ if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval((
  W("fauto",()=>T("auto_toggle",{on:!(UI.fight&&UI.fight.auto),tier:UI.fight&&UI.fight.b&&UI.fight.b.tier||null}));
  if(typeof fanWin==="function"){const o=fanWin;fanWin=function(G2,d){const n=students(G2),r=o.apply(this,arguments);T("belt_fans",{dest:d,students:students(G2)-n,belts:fanBelts(G2)+1});return r;};}}
 
-/* ================= v1.91.572 (Man, 28 Dec 2026): "I want the opening to be 10/10 — it was cut so short it lost the game's atmosphere" =================
+/* ================= v1.91.573 (Man, 28 Dec 2026): "I want the opening to be 10/10 — it was cut so short it lost the game's atmosphere" =================
    Only the first scene of a new camp uses this (UI.scene.op):
    1. the look and sound of the evening: a slow camera move over each picture, drops on the bus window, the letter on paper, rain and crickets under it, the music only once Kati turns round
    2. "ข้ามฉาก" leaves the whole scene in one tap (it used to stop at the name box and again at the choice)
    After it comes the camp page, where Kru Daeng walks the player through the week: train → take the fight → end the week and go up (gtour.js). */
 const OP={amb:null,key:null,T:[]};
-/* the first night of a camp keeps its own mood: no Santa hat on Kru Daeng, no lights on the camp — the festival look starts in week 2 */
-function opNight(){return !!(typeof G!=="undefined"&&G&&G.player&&G.gt&&G.week===1&&(G.season||1)===1);}
+/* this one scene keeps its own mood: no Santa hat on Kru Daeng, no lights on the camp. From the camp page on he is dressed for the festival as usual */
+function opNight(){return !!(typeof UI!=="undefined"&&UI.scene&&UI.scene.op);}
 const opOn=()=>!!(typeof UI!=="undefined"&&UI.scene&&UI.scene.op);
 function opStart(done){try{warm(ASSET+"bg_camp_night.webp");}catch(e){}
   try{AU.stopMusic();}catch(e){}
@@ -37931,7 +37936,7 @@ function opTick(){try{if(!opOn()){if(OP.key)opQuiet();return;}const S=UI.scene;i
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="152b55a757";
+var B="b298bd508f";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
