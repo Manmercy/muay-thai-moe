@@ -6764,6 +6764,12 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 @media (prefers-reduced-motion:reduce){.svgb::after{display:none}}
 /* pbag.js: Kati's bag in the opening */
 #pbag .pbs{position:absolute;left:12px;right:12px;top:12px;margin:0 auto;max-width:460px;padding:10px 14px;background:#fff8e6;color:#2a1626;font-size:17px;font-weight:600;line-height:1.4;text-align:center;box-shadow:0 0 0 3px #2a1626,0 5px 0 rgba(20,8,24,.5);pointer-events:none}#pbag .pbp{display:flex;gap:5px}#pbag .pbp i{width:16px;height:16px;background:#2a2047;box-shadow:0 0 0 2px #0d0818}#pbag .pbp i.q0{background:#b9add6}#pbag .pbp i.q1{background:#7dd89a}#pbag .pbp i.q2{background:#ffd34d}#pbag .rmst{cursor:pointer}#pbag .rmctl:empty{min-height:64px}#pbag .rmhud .btn{margin:0;min-height:40px}
+/* staffx.js: what a coach gives, and what the next grade gives */
+.staff.sx{grid-template-columns:64px minmax(0,1fr) auto;align-items:start;gap:8px 10px;padding:10px}.staff.sx>.btn,.staff.sx>.pill{align-self:start}.staff.sx .sinfo b{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center;font-size:16px}.sxp{display:inline-flex;gap:4px}.sxp i{width:11px;height:11px;background:#2a2047;box-shadow:0 0 0 2px #0d0818}.sxp i.on{background:#ffd34d}
+.sxt{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:34px}.sxt small{font-size:13px;color:#b9add6}.sxt .face{width:34px;height:34px}
+.sxn{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 14px;min-height:56px;padding:8px 12px 12px;border:0;background:#33285a;color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #7a66b8,inset 0 -5px 0 #1e1738}.sxn>span{display:grid;gap:1px}.sxn b{font-size:15.5px}.sxn small{font-size:13px;color:#cfc2ea}.sxn .sxg{grid-template-columns:auto auto;gap:1px 10px;align-items:baseline}.sxn .sxg b{font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#e6dcff}.sxn .sxg b.g{color:#8ff0b0}.sxn i{font-style:normal;margin:0 5px;color:#b9add6;font-size:12px}.sxn:active:not(:disabled):not(div){transform:translateY(2px)}.sxn:disabled{opacity:.6}
+div.sxn{cursor:default;background:rgba(0,0,0,.22);box-shadow:none;min-height:40px;padding:8px 12px}div.sxn.go b,div.sxn.top b{color:#ffd97a}
+.sxb{position:relative;display:grid;justify-items:center;gap:8px;padding:4px 0 10px;overflow:hidden}.sxb>*{position:relative}.sxb>.sxr{position:absolute;left:50%;top:110px;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(rgba(255,211,77,.12) 0 9deg,transparent 9deg 18deg);animation:grsun 40s linear infinite}@keyframes grsun{to{transform:rotate(360deg)}}.sxb h2{color:#ffd34d}.sxb canvas{width:150px;height:150px;image-rendering:pixelated}.sxnm{font-size:20px}.sxb .sxp i{width:20px;height:20px}.sxrow{display:grid;gap:6px;width:100%}.sxrow p{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:baseline;margin:0;padding:9px 12px;background:rgba(0,0,0,.28);font-variant-numeric:tabular-nums}.sxrow s{text-decoration:none;color:#b9add6}.sxrow i{font-style:normal;font-size:12px;color:#b9add6}.sxrow b{font-size:20px;color:#fff}.sxrow .g b{color:#8ff0b0}.sxb .sxt{justify-content:center}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -8142,9 +8148,9 @@ const kidsActive=G=>(G.kids||[]).filter(k=>KIDS[k]&&!staffAway(G,k));
 const staffFameMul=G=>{let top=0;for(const f of roster(G))top=Math.max(top,ratingOf(f));return 1+clamp((top-1300)/500,0,1)*.6;};
 const staffPrice=(G,k)=>{const S=anyStaff(k);return S&&S.tier?staffFameMul(G):1;};
 const staffFee=(G,k)=>{const S=anyStaff(k);return S?Math.round(S.fee*staffPrice(G,k)/1000)*1000:0;};
-const staffWage=(G,k)=>{const S=anyStaff(k);return S?Math.round(S.wage*staffPrice(G,k)*STAFF_LVW[staffLv(G,k)]*((G.staffRaise&&G.staffRaise[k])||1)/100)*100:0;};
+const staffWage=(G,k)=>{const S=anyStaff(k);return S?Math.round(S.wage*staffPrice(G,k)*(STAFF[k]&&!S.pre?1:STAFF_LVW[staffLv(G,k)])*((G.staffRaise&&G.staffRaise[k])||1)/100)*100:0;};
 const staffSp=(G,k)=>(STAFF[k].sp||.1)+((STAFF_COURSE[staffLv(G,k)]||{}).b||0);
-function courseFor(G,k){const d=deptOf(k),nx=staffLv(G,k)+1;if(!d||nx>DEPT_MAX[d])return null;const C=STAFF_COURSE[nx];return {to:nx,c:Math.round(C.c*DEPT_COST[d]/1000)*1000,w:d==="coach"?C.w:Math.max(1,C.w-1)};}
+function courseFor(G,k){const d=deptOf(k),nx=staffLv(G,k)+1;if(!d||nx>DEPT_MAX[d]||STAFF[k]&&!STAFF[k].pre)return null;/* v1.91.567: Aunt Jan and Ajarn Wit have no drill bonus a course could raise — it only doubled their wage */const C=STAFF_COURSE[nx];return {to:nx,c:Math.round(C.c*DEPT_COST[d]/1000)*1000,w:d==="coach"?C.w:Math.max(1,C.w-1)};}
 function staffCourseGo(G,k){const d=deptOf(k),C=courseFor(G,k);if(!C||!deptList(G,d).includes(k)||staffAway(G,k)||G.cash<C.c)return false;G.cash-=C.c;G.staffCourse=G.staffCourse||{};G.staffCourse[k]={to:C.to,until:gameWeek(G)+C.w};G.log.push(`${anyStaff(k).name} ไปอบรมเลื่อนขั้น ${C.to} · กลับมาในอีก ${C.w} สัปดาห์`);return true;}
 function staffCourseWeek(G){const C=G.staffCourse;if(!C)return;for(const k of Object.keys(C)){if(gameWeek(G)>=C[k].until){G.staffLv=G.staffLv||{};G.staffLv[k]=C[k].to;(G.staffBackQ=G.staffBackQ||[]).push(k);delete C[k];if(anyStaff(k)){G.log.push(`${anyStaff(k).name} กลับจากอบรม เลื่อนเป็นขั้น ${G.staffLv[k]} แล้ว`);(G.staffBack=G.staffBack||[]).push(k);}}}}
 const kidSeats=G=>kidsActive(G).reduce((n,k)=>n+KIDS[k].seats+(staffLv(G,k)-1)*2,0);
@@ -37174,11 +37180,51 @@ const PBAG={st:null,el:()=>document.getElementById("pbag"),
   if(S.ph==="go"||hit){/* the gauge: a dark rail, a green place, a gold place, one white needle */const gw=Math.min(W*.84,420),gx=(W-gw)/2,yy=H-Math.max(34,H*.085),gh=22,X=v=>gx+gw*v,p=hit?S.pp:(S.pp=this.pos());P(gx-5,yy-5,gw+10,gh+10,"#0d0818");P(gx-3,yy-3,gw+6,gh+6,"#7a66b8");P(gx,yy,gw,gh,"#1a1230");P(X(.27),yy,gw*.46,gh,"#3f9a5a");P(X(.27),yy,gw*.46,5,"#7dd89a");const gl=.5+.5*Math.sin(now/160);P(X(.4),yy,gw*.2,gh,gl>.5&&!calm?"#ffe07a":"#ffcf3d");P(X(.4),yy,gw*.2,5,"#fff3b8");
    const nx=X(p);P(nx-6,yy-11,12,gh+22,"#0d0818");P(nx-4,yy-9,8,gh+18,hit?["#c9bfe6","#a8e67a","#ffd34d"][S.hq]:"#fff");}}};
 
+/* ================= v1.91.567 (Man, 28 Dec 2026): "look at the staff too — does anybody upgrade them, what do they get for it? make it fun and interesting" =================
+   Since 11 Dec 19 devices hired a coach and 5 ever sent one on a course: the price and the empty chair were plain to see, the gain was not. So:
+   · a hired coach shows her grade as five pips, who she is teaching this week, and in one line what the next grade changes — from what to what
+   · back from the course: a short scene with the girl she teaches, then a card that counts the old numbers up to the new ones
+   No bonus, price or wage of a course is changed. Two coaches had no number a course could raise (Aunt Jan's massage, Ajarn Wit's tapes): it cost 440,000 and a doubled wage for nothing.
+   They no longer go, and anyone who already paid gets the old wage back. */
+const sxCan=k=>!!(KIDS[k]||(STAFF[k]&&STAFF[k].pre));
+const sxAt=(G,k,lv,fn)=>{const o=G.staffLv;try{G.staffLv={...(o||{}),[k]:lv};return fn();}finally{if(o)G.staffLv=o;else delete G.staffLv;}};
+const sxPct=v=>`+${Math.round(v*100)}%`;
+const SX_ST={punch:"หมัด",kick:"เตะ",knee:"เข่า",elbow:"ศอก",defense:"ป้องกัน-สวน",cond:"ฟิต",prep:"เตรียมไฟต์"};
+const sxStyle=k=>{const S=STAFF[k];return S&&S.pre?[S.pre,S.pre2].filter(Boolean).map(p=>SX_ST[p]||p).join("-"):"";};
+/* what one grade gives: [label, before, after, better?] */
+function sxRows(G,k,a,b){const at=(lv,fn)=>sxAt(G,k,lv,fn),R=[];if(KIDS[k])R.push(["ที่นั่งเด็ก",KIDS[k].seats+(a-1)*2,KIDS[k].seats+(b-1)*2,1]);else R.push([`ผลฝึก${sxStyle(k)}`,sxPct(at(a,()=>staffSp(G,k))),sxPct(at(b,()=>staffSp(G,k))),1]);
+  R.push(["ค่าจ้างต่อสัปดาห์",fmt(at(a,()=>staffWage(G,k))),fmt(at(b,()=>staffWage(G,k))),0]);return R;}
+/* the fighters whose drill this week is hers */
+const sxKids=(G,k)=>{const S=STAFF[k];return S&&S.pre?roster(G).filter(f=>f.plan&&(f.plan.preset===S.pre||f.plan.preset===S.pre2)&&!isAway(G,f.id)):[];};
+const sxPips=(lv,mx)=>`<span class="sxp" aria-label="${"ขั้น"} ${lv}/${mx}">${Array.from({length:mx},(_,i)=>`<i${i<lv?' class="on"':""}></i>`).join("")}</span>`;
+staffCard=function(k,S,h,lk,btn){const lv=staffLv(G,k),aw=staffAway(G,k),C=h&&!aw?courseFor(G,k):null,cr=G.staffCourse&&G.staffCourse[k],mx=DEPT_MAX[deptOf(k)]||0,T=h&&!aw?sxKids(G,k):[],R=C?sxRows(G,k,lv,C.to):null,poor=C&&G.cash<C.c;
+  return `<div class="staff sx ${h?"on":""} ${lk?"locked":""} ${S.tier?"t-"+S.tier:""}"><canvas width="84" height="84" data-staff="${k}" aria-label="${S.name}"></canvas>
+   <div class="sinfo"><b>${S.name}${h&&sxCan(k)?sxPips(lv,mx):""}</b><span class="role">${S.role}</span><span class="meta">${h&&S.pre?S.desc.replace("+"+Math.round((S.sp||.1)*100)+"%",sxPct(staffSp(G,k))):S.desc}</span><span class="meta">${"ค่าจ้าง"} ${fmt(h?staffWage(G,k):Math.round(S.wage*staffPrice(G,k)/100)*100)}/${"สัปดาห์"}${S.fight?` · ${"ต่อไฟต์"} ${fmt(S.fight)}`:""}${h?"":` · ${"ค่าเซ็น"} ${fmt(staffFee(G,k))}`}${staffPrice(G,k)>1.01?` <small class="goldt" title="นักมวยในค่ายยิ่งดัง ครูระดับสูงยิ่งเรียกค่าตัวแพง">×${staffPrice(G,k).toFixed(2)} ตามชื่อเสียงค่าย</small>`:""}</span></div>${btn}
+   ${h&&STAFF[k]&&S.pre&&!aw?`<div class="sxt">${T.length?`<small>${"สัปดาห์นี้สอน"}</small>${T.slice(0,6).map(f=>faceImg(f,"sm")).join("")}${T.length>6?`<small>+${T.length-6}</small>`:""}`:`<small>${"สัปดาห์นี้ยังไม่มีใครฝึก"}${sxStyle(k)}</small>`}</div>`:""}
+   ${aw?`<div class="sxn go"><b>${"กำลังอบรมขั้น"} ${cr.to}</b><small>${"กลับในอีก"} ${cr.until-gameWeek(G)} ${"สัปดาห์"}</small></div>`
+    :C?`<button class="sxn" data-act="staffcourse" data-v="${k}" ${poor?"disabled":""}><span><b>${"ส่งอบรมขั้น"} ${C.to}</b><small>${fmt(C.c)} · ${"ไม่อยู่"} ${C.w} ${"สัปดาห์"}</small></span><span class="sxg">${R.map(([l,a,b,g])=>`<small>${l}</small><b class="${g?"g":""}">${a}<i>▸</i>${b}</b>`).join("")}</span></button>`
+    :h&&sxCan(k)&&lv>=mx?`<div class="sxn top"><b>${"ขั้นสูงสุดแล้ว"}</b></div>`:""}</div>`;};
+/* ---------- back from the course ---------- */
+const SX_SAY={kati:"{n}กลับมาแล้ว! หนูซ้อมท่าเดิมรอทุกเช้าเลยค่ะ มีอะไรใหม่สอนหนูบ้างคะ?",mali:"{n}~! มะลิเก็บขนมไว้ให้ครึ่งนึง …อีกครึ่งมะลิเผลอกินไปแล้วค่ะ",rin:"ใบประกาศหมายเลขเท่าไหร่คะ ฉันขอถ่ายสำเนาหน้าเทคนิคใหม่ทั้งหมดค่ะ",ploy:"ตอนครูไม่อยู่ ไม่มีใครกล้าแก้ท่าฉันเลย …กลับมาก็ดีแล้ว",fah:"{n}! ฟ้าคิดท่าใหม่ได้ระหว่างรอ! …ครูแดงบอกว่าห้ามใช้ ครูว่าไง?"};
+staffBackScene=function(done){if(G&&G.casual){done();return;}const Q=(G.staffBackQ||[]).filter(k=>anyStaff(k));G.staffBackQ=[];if(!Q.length){done();return;}const L=Q.slice(0,2),st=[];
+  for(const k of L){const S=anyStaff(k),lv=staffLv(G,k),T=sxKids(G,k).filter(f=>SX_SAY[f.id]),who=T[0]||roster(G).find(f=>SX_SAY[f.id]&&!isAway(G,f.id));
+    st.push({n:"nar",t:`${S.name}กลับจากอบรม ถือใบประกาศขั้น ${lv} มาด้วย`});if(who)st.push({n:who.id,f:"happy",l:"train",t:SX_SAY[who.id].replace("{n}",S.name)});
+    st.push({n:"coach",t:lv>=5?`ใบประกาศครูมวยมาตรฐาน! ค่ายเราไม่เคยมีมาก่อนเลย คืนนี้ข้าเลี้ยงเอง`:lv>=3?`เรียนมาเยอะขนาดนี้ พรุ่งนี้สอนเด็ก ๆ ให้ดูหน่อยสิ`:`ยินดีต้อนรับกลับมา ค่ายเงียบไปเลยตอนไม่อยู่`});}
+  save();playScene(st,()=>{UI.sxNext=done;UI.modal={type:"stback",ks:L,i:0};render();sxShow();},{bg:"gym",look:"train"});};
+XMODAL.stback=M=>{const k=M.ks[M.i],S=anyStaff(k);if(!S)return {body:"",foot:true};const lv=staffLv(G,k),mx=DEPT_MAX[deptOf(k)],R=sxRows(G,k,lv-1,lv),T=sxKids(G,k);
+  return {foot:false,body:`<div class="sxb"><i class="sxr" aria-hidden="true"></i><h2>${"เลื่อนเป็นขั้น"} ${lv}!</h2><canvas width="150" height="150" data-staff="${k}"></canvas><b class="sxnm">${S.name}</b>${sxPips(lv,mx)}<div class="sxrow">${R.map(([l,a,b,g])=>`<p class="${g?"g":""}"><span>${l}</span><s>${a}</s><i>▸</i><b>${b}</b></p>`).join("")}</div>
+   ${T.length?`<div class="sxt"><small>${"ได้ผลทันทีกับ"}</small>${T.slice(0,6).map(f=>faceImg(f,"sm")).join("")}</div>`:STAFF[k]?`<p class="meta">${"ตั้งโปรแกรมฝึก"}${sxStyle(k)} ${"ให้ใครสักคน ถึงจะเห็นผล"}</p>`:""}</div><div class="mfoot"><button class="btn primary big" data-act="stbackgo">${"เยี่ยมเลย"}</button></div>`};};
+function sxShow(){const e=document.querySelector(".sxb");if(!e)return;AU.sfx("champ");buzz([20,40,60]);if(JUICE_RM()||typeof mcAnim!=="function")return;const c=e.querySelector("canvas"),q=[...e.querySelectorAll(".sxp i.on")].pop();mcAnim(c,[{translate:"0 40px",scale:".6"},{translate:"0 -16px",scale:"1.12",offset:.6},{translate:"0 0",scale:"1"}],{duration:480,easing:"ease-out"});
+  if(q)mcAnim(q,[{scale:"0"},{scale:"0",offset:.5},{scale:"2.2",offset:.8},{scale:"1"}],{duration:900});[...e.querySelectorAll(".sxrow b")].forEach((b,i)=>mcAnim(b,[{opacity:0,scale:".4"},{opacity:0,scale:".4",offset:.6},{opacity:1,scale:"1.3",offset:.85},{opacity:1,scale:"1"}],{duration:800+i*220}));
+  const r=c.getBoundingClientRect();setTimeout(()=>{if(e.isConnected&&typeof grConf==="function")grConf(r.left+r.width/2,r.top+r.height*.4,26);},280);}
+ACT.stbackgo=()=>{const M=UI.modal;if(M&&M.type==="stback"&&M.i+1<M.ks.length){M.i++;render();sxShow();return;}UI.modal=null;const d=UI.sxNext;UI.sxNext=null;AU.sfx("ui");if(d)d();else render();};
+{const _c=ACT.closeModal;ACT.closeModal=function(){if(UI.modal&&UI.modal.type==="stback"){ACT.stbackgo();return;}return _c.apply(this,arguments);};}
+
 </script>
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="8ea4a926b5";
+var B="f7a2243a8a";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
