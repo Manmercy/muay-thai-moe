@@ -33,7 +33,10 @@ if(pi>=0&&args[pi+1]&&fs.existsSync(args[pi+1])){
   const old=patchesOf(fs.readFileSync(args[pi+1],'utf8')),O=old[old.length-1];
   if(O&&O.id===P.id){console.log('popup '+P.id+' was already announced — nothing to send');process.exit(0);}
 }
-const body=[P.lead,'',...P.items.map(([ic,t,b])=>`${ic} **${t}**\n${b}`)].join('\n\n').replace(/\n{3,}/g,'\n\n');
+/* popups draw pixel icons by name since v3.1; Discord gets an emoji instead of the name */
+const EMO={heart:'💗',g_giftbox:'🎁',s_grid:'✨',v_glove:'🥊',s_book:'📖',stall:'🏪',p_drum:'🥁',target:'🎯',cam:'📷',moon:'👻'};
+const icon=k=>EMO[k]||(/^[\w-]+$/.test(k||'')?'🔸':k);
+const body=[P.lead,'',...P.items.map(([ic,t,b])=>`${icon(ic)} **${t}**\n${b}`)].join('\n\n').replace(/\n{3,}/g,'\n\n');
 const payload={
   username:'ริน · ค่ายศิริชัย',avatar_url:SITE+'discord/img/avatar_rin.png',
   content:'ผู้จัดการคะ อัปเดตใหม่มาแล้วค่ะ รินสรุปไว้ให้แล้ว 📒',
