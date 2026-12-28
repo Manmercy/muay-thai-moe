@@ -67,7 +67,7 @@ function hdYard(ctx,f,t,S,P,L,POS,D){const cv=ctx.canvas;if(L.lineup||!cv.datase
   if(HD.mode==="land"){const z=(t-HD.tl)/130;if(z<1){sx=1.22-.22*z;sy=.76+.24*z;}row=HD.m==="limp"||HD.m==="hurt"?"idle":HD.m==="rin"?"idle":"win";fr=Math.floor(t/150)%4;if(t-HD.tl>720){HD.mode="";HD.id=null;}}
   const x=HD.x,y=HD.y,gr=y-38,held=HD.mode==="hold",g=held?hdGround(x,y,L):HD.g,fl=(HD.vx<-12);POS[f.id]=held?gr<60?[x,gr+2,x>160?-1:1]:[x,gr-13]:[x,y-40];
   if(HD.mode!=="land")D.push({y:g.y-.5,f:()=>{const h=clamp(1-(g.y-y)/130,.35,1);ctx.fillStyle="rgba(20,10,24,.34)";ctx.beginPath();ctx.ellipse(x*S,(g.y-1)*S,11*h*S,3*h*S,0,0,7);ctx.fill();}});
-  D.push({y:HD.mode==="land"?y:1200,f:()=>{ctx.save();ctx.imageSmoothingEnabled=true;const mid=HD.mode==="fall"&&HD.flip&&!HD.b;ctx.translate(x*S,(mid?y-20:HD.mode==="hold"?gr:y)*S);ctx.rotate(HD.ang);ctx.scale(sx,sy);drawFrame(ctx,sheetFor(f),ROW[row],fr,0,(mid?20:HD.mode==="hold"?38:0)*S,46*S*ringK(f),fl);ctx.restore();if(held)hdHand(P,"hc",x-14.5,gr-10,1.45);}});
+  D.push({y:HD.mode==="land"?y:1200,f:()=>{ctx.save();ctx.imageSmoothingEnabled=true;const mid=HD.mode==="fall"&&HD.flip&&!HD.b;ctx.translate(x*S,(mid?y-20:HD.mode==="hold"?gr:y)*S);ctx.rotate(HD.ang);ctx.scale(sx,sy);const sh=sheetFor(f),fo=(mid?20:HD.mode==="hold"?38:0)*S;drawFrame(ctx,sh,ROW[row],fr,0,fo,46*S*ringK(f),fl);if(typeof dsOn==="function"&&dsOn(G))dsMask(ctx,sh,ROW[row],fr,0,fo,46*S*ringK(f),fl);ctx.restore();if(held)hdHand(P,"hc",x-14.5,gr-10,1.45);}});
   return true;}
 /* Kru Daeng: up a hair, shaking, then the glove slips */
 function hdCoach(t){if(HD.id!=="c"||HD.mode!=="heavy")return [0,0];const e=t-HD.t0;if(!HD.slip&&e>950){HD.slip=t;AU.sfx("hdslip");buzz(30);hdLine("c",hdPick(HD_DN.c,HD.n));hdDust(CT.pos.c[0],CT.pos.c[1]+40,8);}
