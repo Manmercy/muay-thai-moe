@@ -1,33 +1,38 @@
 /* v1.91.533 (Man 24 Dec): "ลองเล่นศึกสี่ภาค" — a camp that is ready to fight, so someone new can play the four-region chapter at once.
    Its own save slot ("t"): never touches slots 1–3, the shared card vault, the rewind copies or the online board (G.trial).
-   Shows on the title only once the chapter is open (or with #regiondev). saves/trial4.json is made by tools/mk-trial.js. */
+   Shows on the title only once the chapter is open (or with #regiondev). saves/trial4.json is made by tools/mk-trial.js.
+   v1.91.567 (Man 28 Dec: "isn't this unfair to people with a real save? make it a demo, simpler than their own camp"): it was the whole chapter with five girls and ฿2.5M.
+   Now a demo (G.demo): one region of the player's choice, three girls on loan, two belts already on the wall, small money, no camp building — it ends with the first title series. */
 const TRIAL_SLOT="t";
 const trialOn=()=>{try{return regionOn()&&(REGION_LIVE||/regiondev/.test(location.hash||""));}catch(e){return false;}};
 const trialSave=()=>{try{return loadSlot(TRIAL_SLOT);}catch(e){return null;}};
-{const _t=twItems;twItems=function(sv){const it=_t(sv);if(trialOn()){const s=trialSave(),q=it.findIndex(x=>x.k==="quick"),x={k:"trial",t:"四地方の戦いを試す",s:s?`途中のデータ · 年目：${s.season||1} 第${s.week||1}週`:"ジムの準備は万全。すぐに始められる",nw:!s};it.splice(q<0?it.length:q,0,x);}return it;};
+{const _t=twItems;twItems=function(sv){const it=_t(sv);if(trialOn()){const s=trialSave(),q=it.findIndex(x=>x.k==="quick"),x={k:"trial",t:"四地方の戦いを試す",s:s?`途中のデータ · 年目：${s.season||1} 第${s.week||1}週`:"1地方のデモ · チーム準備済み",nw:!s};it.splice(q<0?it.length:q,0,x);}return it;};
  const _g=twGo;twGo=function(k){if(k!=="trial"){_g(k);return;}if(!trialOn())return;
   if(trialSave())UI.modal={type:"confirm",title:"四地方の戦いを試す",text:"途中のゲームがあります。続けますか、最初から始めますか？（メインのセーブとは関係ありません）",ok:"続きから",yes:"trialcont",no:"最初から",noAct:"trialnew"};
-  else{trialNew();return;}render();};}
+  else UI.modal={type:"demopick"};render();};}
 function trialEnter(){UI.slot=TRIAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};try{AU.resume();}catch(e){}}
-function trialNew(){if(UI.trBusy)return;UI.trBusy=1;UI.modal=null;toast("ジムを開いています…");
+function trialNew(r){r=["north","isan","central","south"].includes(r)?r:"north";if(UI.trBusy)return;UI.trBusy=1;UI.modal=null;toast("ジムを開いています…");
   Promise.all([fetch(`saves/trial4.json?v=${window.MTM_BUILD||Date.now()}`).then(r=>{if(!r.ok)throw 0;return r.json();}),regionLoad()]).then(([s])=>{UI.trBusy=0;if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);
     s=safeFix(s);if(!s)throw 0;const sv=loadSave();G=s;G.trial=1;G.lb={off:1};G.gid="trial"+Date.now().toString(36);G.newsSeen=PATCH.id;G.seed=Math.floor(Math.random()*1e9);if(sv&&sv.player){G.player={name:sv.player.name,gender:sv.player.gender};if(sv.avatar)G.avatar=sv.avatar;}
     /* v1.91.566: a truck stands in the yard and the first trip can leave this very week — tap it, pick a place, go */
     G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks.vehicle=[...new Set([...(G.decorUnlocks.vehicle||["none"]),"songthaew"])];G.decor={...(G.decor||{}),vehicle:"songthaew"};G.region.nextTripAbs=Math.min(G.region.nextTripAbs||0,((G.season||1)-1)*52+G.week);
-    trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{});}catch(e){}
-    playScene(trialIntro(),()=>{playScene(rgGala(G).filter(s=>s.tr),()=>{G.region.gala=1;G.region.galaDone=1;UI.tab="home";save();AU.startMusic("hub");render();},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
+    demoSet(r);trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{region:r});}catch(e){}
+    playScene(trialIntro(),()=>{playScene(rgGala(G).filter(s=>s.tr),()=>{G.region.gala=1;G.region.galaDone=1;demoBelts();playScene(demoAfter(),()=>{UI.tab="home";save();AU.startMusic("hub");render();},{bg:"camp",look:"train"});},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
   }).catch(e=>{UI.trBusy=0;console.error(e);if(G&&G.trial){G=null;UI.title="menu";}render();toast("お試しモードを開けませんでした。もう一度お試しください");});}
 /* v1.91.553 (Man 26 Dec): a new player waited through 59 lines before the first tap of their own — now about 20; the full gala stays in Story Mode */
-const trialIntro=()=>[
- {n:"coach",t:"ようこそ、マネージャー。うちのジムは県王者になったばかりだ。今度は大きな戦いに招かれた。全国四つの地方を回って戦うぞ"},
+const trialIntro=()=>{const D=DEMO_RG[(G.demo||{}).r]||DEMO_RG.north;return [
+ {n:"coach",t:`ようこそ、マネージャー。四地方の大会に招待されたぞ。まずは${D.n}から行こう`},
  {n:"kati",f:"happy",l:"train",t:"カティです！ジムを作ったチャイじいちゃんの孫です。準備できてます！"},
  {n:"mali",f:"happy",l:"train",t:"マリです～。ジムでいちばん笑顔が得意です。キックも得意ですよ"},
- {n:"rin",f:"happy",l:"train",t:"リンです。対戦相手の映像は全員分見て、全部黒いノートに書いています"},
- {n:"ploy",f:"happy",l:"train",t:"プロイ。ここではいちばん年上。何でも聞いて"},
- {n:"fah",f:"happy",l:"train",t:"ファー！ジムでいちばん強いの。名前、覚えときなさい！"},
- {n:"coach",t:"ジム前の車をタップ。地図で県を選び、同行メンバーを決めたら、すぐ出発できます。"}];
-if(typeof ACT!=="undefined")Object.assign(ACT,{trialnew:()=>trialNew(),
+ {n:"rin",f:"happy",l:"train",t:"リンです。対戦相手の映像は全員分見て、全部黒いノートに書いています"}];};
+/* the tournament opens at the gala; two months on the road happen off screen */
+const demoAfter=()=>{const D=DEMO_RG[(G.demo||{}).r]||DEMO_RG.north;return [
+ {n:"nar",bg:"camp",t:"二か月後"},
+ {n:"coach",t:`ベルトはもう二本。あと二県で、優勝杯を懸けた相手は${D.c}`},
+ {n:"kati",f:"happy",l:"train",t:"荷物はもう車に積みました！今日行きますか？"},
+ {n:"coach",t:"ジム前の車をタップ。地図で県を選び、同行メンバーを決めたら、すぐ出発できます。"}];};
+if(typeof ACT!=="undefined")Object.assign(ACT,{trialnew:()=>{UI.modal={type:"demopick"};render();},demogo:d=>trialNew(d.v),
  trialcont:()=>{const s0=trialSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("このセーブは、このバージョンでは開けません");return;}G=s;G.trial=1;trialEnter();withArt(()=>{AU.startMusic("hub");if(G.ended)UI.ending=endingScene(G);render();});}});
 /* the way out: a row at the top of Settings, only in the trial camp (the game stays saved) */
-{const _s=settingsHTML;settingsHTML=function(){const h=_s(),r=typeof G!=="undefined"&&G&&G.trial?`<div class="set"><span><b>四地方の戦いをお試し中</b><small>メインのセーブとは別に保存。続きからまた遊べる</small></span><button class="btn sm" data-act="trialexit">最初の画面へ</button></div>`:"";return r?h.replace('<button class="set setguide"',m=>r+m):h;};}
+{const _s=settingsHTML;settingsHTML=function(){const h=_s(),r=typeof G!=="undefined"&&G&&G.trial?`<div class="set"><span><b>四地方デモをプレイ中</b><small>本編とは別のセーブ。いつでも続きから遊べる</small></span><button class="btn sm" data-act="trialexit">タイトルへ</button></div>`:"";return r?h.replace('<button class="set setguide"',m=>r+m):h;};}
 if(typeof ACT!=="undefined")ACT.trialexit=()=>{save();UI.modal=null;UI.slot=null;ACT.restart();};

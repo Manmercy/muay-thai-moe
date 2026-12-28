@@ -21,7 +21,7 @@ function rgSoonHTML(m){const live=REGION_LIVE,q=typeof saArcReq==="function"&&!G
     ${live?"":rgSoonCdHTML()}</div>
     <div class="rgs-b"><h3>${live?"Two ways in":"On opening day, two ways in"}</h3>
     <ul>${li("envo","Finish Arc 3 in your camp",loan?"Done. Once Ploy is back at the camp, the invitation comes":done?"You did it. The invitation will come to your camp":"Win or lose, the invitation comes",done?"":rgSoonRoad())}
-    ${li("v_glove","Not there yet? Try the demo","Tap \"Try the Four Regions\" on the title screen. Its save is separate from your camp")}</ul>
+    ${li("v_glove","Not there yet? Try the demo","Tap \"Try the Four Regions\" on the title screen: 1 region, apart from your camp")}</ul>
     <p class="wn2f">Kru Daeng says: a Lv.18 fighter is enough to start</p></div></div>
     <div class="mfoot">${live?`<button class="btn ghost" data-act="rgsoonok">Later</button><button class="btn primary" data-act="rgsoontry">Try it now ▸</button>`:`<button class="btn primary" data-act="rgsoonok">${m&&m.back?"Back":"Back to training ▸"}</button>`}</div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.rgsoon=rgSoonHTML;

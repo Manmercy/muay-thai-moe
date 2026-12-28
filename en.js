@@ -9024,9 +9024,10 @@ function campArt(ctx,G,t){
   const look=campLook(G);if(look>=6){EX.push({y:60,f:()=>{for(let i=0;i<30;i++){const u=i/29;P(84+u*186,70+Math.sin(u*Math.PI)*10,1.5,1.5,["#ffd36b","#ff7b8a","#8ad7ff"][(Math.floor(t/400)+i)%3]);}}});for(let i=0;i<30;i+=3){const u=i/29;LIGHTS.push([84+u*186,70+Math.sin(u*Math.PI)*10,7,.6]);}}
   // vehicle: idling (a little shake, exhaust); long ones are kept to the slot
   if(p.car!=="none"){const [w0,h0]=dimOf("car_"+p.car),sc=Math.min(1,96/w0),w=w0*sc,x=300-w;
-    EX.push({y:179,f:()=>{caShadow(ctx,S,x,180,w);spr(ctx,"car_"+p.car,x,180,sc,(Math.floor(t/70)%3===0)?-.5:0);
+    EX.push({y:179,f:()=>{caShadow(ctx,S,x,180,w);const dy=(Math.floor(t/70)%3===0)?-.5:0;tkBack(ctx,S,G,t,caImg("car_"+p.car),x,180,w,h0*sc,dy);spr(ctx,"car_"+p.car,x,180,sc,dy);
       for(let q=0;q<3;q++){const ph=((t/700)+q/3)%1;ctx.globalAlpha=.55*(1-ph);ctx.fillStyle="#d8d4cc";const r=1+ph*2.5;ctx.fillRect(Math.round((x+2-ph*12)*S),Math.round((174-ph*5)*S),Math.round(r*S),Math.round(r*S));}ctx.globalAlpha=1;}});
-    LIGHTS.push([x+w+6,180-h0*sc*.4,18,1]);}
+    LIGHTS.push([x+w+6,180-h0*sc*.4,18,1]);EX.push({y:998,f:()=>tkFront(ctx,S,G,t,x+w*.45,180-h0*sc)});}
+  else EX.push({y:998,f:()=>tkBare(ctx,S,G,t)}); /* v1.91.567 truck.js */
   if(p.gate!=="none")EX.push({y:999,f:()=>spr(ctx,"gate_"+p.gate,0,178)});
   // track along the front edge
   {const n="track_"+p.track,i=caImg(n),[w,h]=dimOf(n),sx=i.naturalWidth*.12,sw=i.naturalWidth*.76,tw=w*.76;ctx.imageSmoothingEnabled=true;for(let x=-2;x<320;x+=tw-1)ctx.drawImage(i,sx,0,sw,i.naturalHeight,Math.round(x*S),Math.round((180-h)*S),Math.round(tw*S)+1,Math.round(h*S));}
@@ -9900,7 +9901,7 @@ function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();
   if(!G)h=UI.creator?creatorHTML():titleHTML();
   else if(UI.ending)h=endingHTML();
   else h=`<div class="shell">${hubHTML()}</div>`;
-  if(G&&G.pops&&G.pops.length&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&typeof popHTML==="function")UI.modal={type:"pop"}; /* v1.91.457 */
+  if(G&&G.pops&&G.pops.length&&!UI.scGap&&!document.getElementById("roadtrip")&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&typeof popHTML==="function")UI.modal={type:"pop"}; /* v1.91.457 */
   if(G&&UI.petName!=null&&!UI.scene&&!UI.fight){if(UI.modal&&UI.modal.type!=="petname")UI.modalQ=UI.modal;UI.modal={type:"petname",i:UI.petName};UI.petName=null;} /* v1.80: naming comes first, whatever else is waiting */
   if(G&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&typeof lottoPending==="function"){const L=lottoPending(G);if(L)UI.modal=L;} /* v1.88 lottery */
   if(G&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!G.ended&&typeof posterDue==="function"&&!(typeof casualOn==="function"&&casualOn(G))){const pb=posterDue(G);if(pb){pb.pst=1;UI.modal={type:"poster",bid:pb.id};try{window.MTM_STATS&&MTM_STATS.track("poster_show",{tier:pb.tier});}catch(e){}}} /* v1.91.512 fight posters */
@@ -10407,7 +10408,7 @@ function homeHTML(){const R=roster(G);
   else if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&G.guideHidden!==G.week){const KS=["Coach Daeng's away, so I made everyone run three extra laps …I ran too!","I tried blowing the whistle like Coach Daeng. It came out like a duck","Coach Daeng called to ask if everyone's eaten. Four times today","Mali secretly switched the gym music to luk thung. I didn't stop her… because it's actually great","Coach Daeng's training schedule is on the wall, but I can't read his handwriting at all"];guide=gRow(faceSrc("kati","happy"),"Kati",KS[G.week%KS.length]);}
   const lv=campLevel(G);
   return `${obCardHTML()}<div class="homegrid">${(()=>{const r=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free").concat(G.region&&G.region.offers?G.region.offers.filter(id=>G.F[id]).map(id=>[id,1]):[]); /* v1.91.30: regional champions asking to join */
-     return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join(" and ")} wants to join</b><small>Tap to see the contract</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="Sirichai camp overview · tap for the camp menu"></canvas><button class="campcam" data-act="showcase" aria-label="Camp card">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 Camp card</button><button class="btn sm" data-act="merchopen">📦 Stockroom</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 Trophy room</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 Decorate camp</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="Travel to fight for the Four Regions title"><span class="triptag">Travel</span></button>${decorChoice(G,"vehicle")!=="none"?`<button class="tripvan" data-act="rgtravel" aria-label="Travel to the Four Regions Championship"></button>`:""}`:""}
+     return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join(" and ")} wants to join</b><small>Tap to see the contract</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="Sirichai camp overview · tap for the camp menu"></canvas><button class="campcam" data-act="showcase" aria-label="Camp card">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 Camp card</button><button class="btn sm" data-act="merchopen">📦 Stockroom</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 Trophy room</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 Decorate camp</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripvan${decorChoice(G,"vehicle")==="none"?" np":""}" data-act="rgtravel" aria-label="Travel to the Four Regions tournament"></button>`:""}
     </div>
     <div class="hlvrow">${homeLvHTML(lv)}${homeRepHTML()}${ytChipHTML()}</div>${homeWeekHTML()}${rinNoteHTML()}${petsRowHTML()}</section>
    <div class="side">${ofHTML()}${flBanHTML()}${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
@@ -11554,15 +11555,16 @@ const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jp
  ["s_grid","New look, easier to use","Clear buttons, shorter pages"],
  ["v_glove","AUTO button for bouts","Let her fight while you cheer"],
  ["s_book","Training and skills in one go","One button for the whole camp"],
+ ["stall","Offline shop","Sells while you're away. Upgradable"],
  ["p_drum","New camp activities page","Swipe the covers, a song for each"],
  ["target","Fairer bout rules","Lost to Ploy? Ask for a rematch"],
  ["cam","Take a picture to keep","Tap the camera after a bout"],
- ["moon","Mysteries at the camp","Someone on the fence, sounds at midnight…"]],
+ ["moon","New ghosts, new ghost bouts","From camp Lv.3. Nang Tani boxes for you"]],
  foot:"日本語 · 中文: the whole game is ready, switch in Settings"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
-function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h${P.fest?" ny":""}"${P.fest?` style="background-image:url(${ASSET}${P.fest}.webp)"`:""}><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"Update"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0||typeof rgSoonDue==="function"&&rgSoonDue(1)?"Next ▸":"Into camp ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
+function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h${P.fest?" ny":""}"${P.fest?` style="background-image:url(${ASSET}${P.fest}.webp)"`:""}><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"Update"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${ic==="stall"&&typeof ofStall==="function"?ofStall():PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0||typeof rgSoonDue==="function"&&rgSoonDue(1)?"Next ▸":"Into camp ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">Update · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
   <div class="wnlist">${P.items.map(([ic,t,b])=>`<details class="wnitem"><summary><span class="wnic">${ic}</span><b>${esc(t)}</b><i>▸</i></summary><p>${esc(b)}</p></details>`).join("")}</div><p class="meta wnhint">Tap a topic to read more</p>
   <p class="meta center">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"Next ▸":"Into camp ▸"}</button></div>`;}
 function modalHTML(){const m=UI.modal;let body="",foot=true;
@@ -11751,7 +11753,8 @@ function sceneNext(){const S=UI.scene;if(!S)return;
       if(keepSide){S.cast=S.cast.map(c=>c.id===n?{...c,f:S.cur.f,look}:c);}
       else{cast.push({id:n,f:S.cur.f,look});S.cast=cast.slice(-2);}}
     S.i++;render();return;}
-  const d=S.done;UI.scene=null;save();render();if(d)d();}
+  /* v1.91.567: a small camp popup used to slip in between two scenes of one chain (a trip's night) and lie hidden under the next one; it waits until the chain is over */
+  const d=S.done;UI.scene=null;save();UI.scGap=1;try{render();}finally{UI.scGap=0;}if(d)d();if(G&&G.pops&&G.pops.length&&!UI.modal&&!UI.scene&&!UI.fight)render();}
 // v1.35: once she is close she calls you by name, not by title
 function nameCall(n,t){if(typeof t!=="string"||!G||!G.F[n]||!G.F[n].canon||(G.F[n].bond||0)<25)return t;const nm=G.player.name;return t.replace(/^ผู้จัดการ(?=คะ|ครับ|!|…| )/,""+nm).replace(/^Manager(?=[,!…. ])/,nm);}
 function sceneChoose(k){const S=UI.scene,c=S.cur.choice[k];if(!c||c.dn)return;AU.sfx("ui");if(typeof chxBefore==="function")chxBefore();if(c.fx)c.fx(G);S.steps.splice(S.i+1,0,...(c.then||[]));S.i++;sceneNext();if(typeof chxAfter==="function")chxAfter(S,c);}
@@ -11963,14 +11966,17 @@ const EV_MUST=/^(champ_parade|lv_val|lv_harem|lv_back|prologue|daeng_leave|pre_q
    Win party → Ploy and Fah at the market → the cat → why Kati fights; whatever is left waits its turn from week 6, nothing is lost */
 const evEarly=G=>typeof lean2==="function"&&lean2()&&(G.season||1)===1&&G.week<=5,EV_FIRST=["rival_meet","pet_cat","kati_why"];
 const evPri=(G,e)=>{const i=evEarly(G)?EV_FIRST.indexOf(e.id):-1;return i<0?evRank(G,e):90-i;};
-function runEvents(done){const list=pendingEvents(),now=gameWeek(G),fin=(G.season||1)>=2&&(G.week===44||G.week===49);{const W={};for(const e of list)W[e.id]=(G.evW||{})[e.id]??now;G.evW=W;}/* since when each scene has been waiting */
+/* v1.91.567 (Man 28 Dec, "fix it"): a trip week was three times the reading of an ordinary one. The road, the bout and the champion's story are that week's scenes — optional camp scenes wait for the next one.
+   Festivals and dated scenes, birthdays, finals and the main story still come */
+const evOnRoad=G=>!!(G&&G.region&&G.region.trip&&G.region.trip.abs===gameWeek(G)),evStays=e=>EV_MUST.test(e.id)||EV_DUE.test(e.id)||(e.pri||0)>=4||e.annual||/^bday_/.test(e.id);
+function runEvents(done){let list=pendingEvents();const now=gameWeek(G),fin=(G.season||1)>=2&&(G.week===44||G.week===49);{const W={};for(const e of list)W[e.id]=(G.evW||{})[e.id]??now;G.evW=W;}/* since when each scene has been waiting */if(evOnRoad(G))list=list.filter(evStays);
   list.sort((a,b)=>evPri(G,b)-evPri(G,a));let played=0,opt=0,fill=0;const girls=!G.casual&&list.some(e=>!EV_FILL.test(e.id)&&!EV_DUE.test(e.id)&&!EV_MUST.test(e.id)&&!/^(feat|bday)_/.test(e.id));
   const step=()=>{const e=list.shift();if(!e||G.ended){done&&done(played);return;}if(evSeen(e)||!(()=>{try{return e.when(G);}catch(x){return false;}})()){step();return;}
     if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&!EV_MUST.test(e.id)&&!/daeng|coach/.test(e.id)&&e.steps.some(x=>x.n==="coach")){step();return;}/* v1.60: scenes where Kru Daeng talks wait until he is back */
     if(!EV_MUST.test(e.id)&&!/^lv_/.test(e.id)&&awaySpeaks(G,e.steps)){step();return;}/* v1.89.11: scenes with a girl who left camp wait until she is back */
     if(!EV_MUST.test(e.id)&&!(/^bday_/.test(e.id)&&!fin)&&!(evEarly(G)&&/^feat_/.test(e.id))){/* a birthday comes once a year and takes no slot; in a finals week it waits for the next one */const fl=EV_FILL.test(e.id)&&(e.pri||0)<4;if(opt>=(fin?0:evEarly(G)?1:EV_CAP)||(girls&&fl&&fill)){step();return;}opt++;if(fl)fill++;}
     if(e.id==="coach_talk")G.coachTalkWk=gameWeek(G);else if(e.rep){}else if(e.annual){G.seenY=G.seenY||{};G.seenY[e.id]=G.season||1;}else G.seen[e.id]=true;G.seenWk=G.seenWk||{};G.seenWk[e.id]=G.week;G.seenAbs=G.seenAbs||{};G.seenAbs[e.id]=gameWeek(G);played++;UI.evThen=null;playScene(e.steps,()=>{const t=UI.evThen;UI.evThen=null;if(t)t(step);else step();},{evId:e.id,bg:EV_BG[e.id]||e.bg,look:e.look,parade:!!e.parade,coachOK:/daeng|coach/.test(e.id)});};step();}
-function weeklyExtra(done){if(G&&G.casual){done();return;} /* v1.91.375 Quick Mode: Sirichai camp chatter, happenings and dilemmas stay in Story Mode */const rng=mulberry32(G.seed+G.week*313);if(typeof questExtra==="function"&&questExtra(done,mulberry32(G.seed+G.week*59)))return;
+function weeklyExtra(done){if(G&&G.casual){done();return;} /* v1.91.375 Quick Mode: Sirichai camp chatter, happenings and dilemmas stay in Story Mode */const rng=mulberry32(G.seed+G.week*313);if(typeof questExtra==="function"&&questExtra(done,mulberry32(G.seed+G.week*59)))return;if(evOnRoad(G)){done();return;}
   const dil=(typeof DILEMMAS!=="undefined"?DILEMMAS:[]).filter(d=>!G.seen[d.id]&&G.week>=d.from&&G.week<=d.to&&d.need(G)&&!awaySpeaks(G,d.steps));
   const sinceD=gameWeek(G)-(G.lastDilemma||0);
   // v1.21: something happens most weeks — a decision every couple of weeks, chatter or a happening in between
@@ -24962,36 +24968,41 @@ if(typeof document!=="undefined")document.addEventListener("keydown",e=>{if(e.ke
 
 /* v1.91.533 (Man 24 Dec): "ลองเล่นศึกสี่ภาค" — a camp that is ready to fight, so someone new can play the four-region chapter at once.
    Its own save slot ("t"): never touches slots 1–3, the shared card vault, the rewind copies or the online board (G.trial).
-   Shows on the title only once the chapter is open (or with #regiondev). saves/trial4.json is made by tools/mk-trial.js. */
+   Shows on the title only once the chapter is open (or with #regiondev). saves/trial4.json is made by tools/mk-trial.js.
+   v1.91.567 (Man 28 Dec: "isn't this unfair to people with a real save? make it a demo, simpler than their own camp"): it was the whole chapter with five girls and ฿2.5M.
+   Now a demo (G.demo): one region of the player's choice, three girls on loan, two belts already on the wall, small money, no camp building — it ends with the first title series. */
 const TRIAL_SLOT="t";
 const trialOn=()=>{try{return regionOn()&&(REGION_LIVE||/regiondev/.test(location.hash||""));}catch(e){return false;}};
 const trialSave=()=>{try{return loadSlot(TRIAL_SLOT);}catch(e){return null;}};
-{const _t=twItems;twItems=function(sv){const it=_t(sv);if(trialOn()){const s=trialSave(),q=it.findIndex(x=>x.k==="quick"),x={k:"trial",t:"Try the Four Regions",s:s?`In progress · Year ${s.season||1} week ${s.week||1}`:"Camp ready to fight, start right away",nw:!s};it.splice(q<0?it.length:q,0,x);}return it;};
+{const _t=twItems;twItems=function(sv){const it=_t(sv);if(trialOn()){const s=trialSave(),q=it.findIndex(x=>x.k==="quick"),x={k:"trial",t:"Try the Four Regions",s:s?`In progress · Year ${s.season||1} week ${s.week||1}`:"1-region demo · team ready to fight",nw:!s};it.splice(q<0?it.length:q,0,x);}return it;};
  const _g=twGo;twGo=function(k){if(k!=="trial"){_g(k);return;}if(!trialOn())return;
   if(trialSave())UI.modal={type:"confirm",title:"Try the Four Regions",text:"You have a game in progress. Continue it, or start over? (Your main saves are not affected.)",ok:"Continue",yes:"trialcont",no:"Start over",noAct:"trialnew"};
-  else{trialNew();return;}render();};}
+  else UI.modal={type:"demopick"};render();};}
 function trialEnter(){UI.slot=TRIAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};try{AU.resume();}catch(e){}}
-function trialNew(){if(UI.trBusy)return;UI.trBusy=1;UI.modal=null;toast("Opening the camp…");
+function trialNew(r){r=["north","isan","central","south"].includes(r)?r:"north";if(UI.trBusy)return;UI.trBusy=1;UI.modal=null;toast("Opening the camp…");
   Promise.all([fetch(`saves/trial4.json?v=${window.MTM_BUILD||Date.now()}`).then(r=>{if(!r.ok)throw 0;return r.json();}),regionLoad()]).then(([s])=>{UI.trBusy=0;if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);
     s=safeFix(s);if(!s)throw 0;const sv=loadSave();G=s;G.trial=1;G.lb={off:1};G.gid="trial"+Date.now().toString(36);G.newsSeen=PATCH.id;G.seed=Math.floor(Math.random()*1e9);if(sv&&sv.player){G.player={name:sv.player.name,gender:sv.player.gender};if(sv.avatar)G.avatar=sv.avatar;}
     /* v1.91.566: a truck stands in the yard and the first trip can leave this very week — tap it, pick a place, go */
     G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks.vehicle=[...new Set([...(G.decorUnlocks.vehicle||["none"]),"songthaew"])];G.decor={...(G.decor||{}),vehicle:"songthaew"};G.region.nextTripAbs=Math.min(G.region.nextTripAbs||0,((G.season||1)-1)*52+G.week);
-    trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{});}catch(e){}
-    playScene(trialIntro(),()=>{playScene(rgGala(G).filter(s=>s.tr),()=>{G.region.gala=1;G.region.galaDone=1;UI.tab="home";save();AU.startMusic("hub");render();},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
+    demoSet(r);trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{region:r});}catch(e){}
+    playScene(trialIntro(),()=>{playScene(rgGala(G).filter(s=>s.tr),()=>{G.region.gala=1;G.region.galaDone=1;demoBelts();playScene(demoAfter(),()=>{UI.tab="home";save();AU.startMusic("hub");render();},{bg:"camp",look:"train"});},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
   }).catch(e=>{UI.trBusy=0;console.error(e);if(G&&G.trial){G=null;UI.title="menu";}render();toast("Could not open the trial. Please try again.");});}
 /* v1.91.553 (Man 26 Dec): a new player waited through 59 lines before the first tap of their own — now about 20; the full gala stays in Story Mode */
-const trialIntro=()=>[
- {n:"coach",t:"Welcome, Manager. We just won the province title, and now we are invited to the big one: fighting our way around all four regions of Thailand."},
+const trialIntro=()=>{const D=DEMO_RG[(G.demo||{}).r]||DEMO_RG.north;return [
+ {n:"coach",t:`Welcome, Manager. We've just been invited to the Four Regions. Today, let's try ${D.n} first.`},
  {n:"kati",f:"happy",l:"train",t:"I'm Kati! Grandpa Chai's granddaughter. This is his camp. I'm ready!"},
  {n:"mali",f:"happy",l:"train",t:"I'm Mali~ Best smile in the camp. Good kicks, too!"},
- {n:"rin",f:"happy",l:"train",t:"Rin. I watch every opponent's tape and write it all in my black notebook."},
- {n:"ploy",f:"happy",l:"train",t:"Ploy. The oldest one here. Ask me anything."},
- {n:"fah",f:"happy",l:"train",t:"Fah! The best in this camp. Remember the name!"},
- {n:"coach",t:"Tap the truck in front of the camp, pick a province on the map, choose who comes along, and off you go."}];
-if(typeof ACT!=="undefined")Object.assign(ACT,{trialnew:()=>trialNew(),
+ {n:"rin",f:"happy",l:"train",t:"Rin. I watch every opponent's tape and write it all in my black notebook."}];};
+/* the tournament opens at the gala; two months on the road happen off screen */
+const demoAfter=()=>{const D=DEMO_RG[(G.demo||{}).r]||DEMO_RG.north;return [
+ {n:"nar",bg:"camp",t:"Two months later"},
+ {n:"coach",t:`We already have two belts. Two provinces to go, then the cup against ${D.c}`},
+ {n:"kati",f:"happy",l:"train",t:"My bag's already in the truck! Can we go today?"},
+ {n:"coach",t:"Tap the truck in front of the camp, pick a province on the map, choose who comes along, and off you go."}];};
+if(typeof ACT!=="undefined")Object.assign(ACT,{trialnew:()=>{UI.modal={type:"demopick"};render();},demogo:d=>trialNew(d.v),
  trialcont:()=>{const s0=trialSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("This save cannot be opened in this version");return;}G=s;G.trial=1;trialEnter();withArt(()=>{AU.startMusic("hub");if(G.ended)UI.ending=endingScene(G);render();});}});
 /* the way out: a row at the top of Settings, only in the trial camp (the game stays saved) */
-{const _s=settingsHTML;settingsHTML=function(){const h=_s(),r=typeof G!=="undefined"&&G&&G.trial?`<div class="set"><span><b>Trying the Four Regions</b><small>Saved apart from your main game. Come back any time.</small></span><button class="btn sm" data-act="trialexit">Back to title</button></div>`:"";return r?h.replace('<button class="set setguide"',m=>r+m):h;};}
+{const _s=settingsHTML;settingsHTML=function(){const h=_s(),r=typeof G!=="undefined"&&G&&G.trial?`<div class="set"><span><b>Playing the Four Regions demo</b><small>Saved apart from your main save. You can come back to it</small></span><button class="btn sm" data-act="trialexit">Title screen</button></div>`:"";return r?h.replace('<button class="set setguide"',m=>r+m):h;};}
 if(typeof ACT!=="undefined")ACT.trialexit=()=>{save();UI.modal=null;UI.slot=null;ACT.restart();};
 
 /* v1.91.468 (Man, 15 Dec: "invite codes are interesting" → outfits with an effect, no new art):
@@ -27906,7 +27917,7 @@ const ofLv=G=>Math.min(3,(G.fac&&G.fac.shop)||0);
 const ofKinds=G=>{const M=merchOf(G);return LIVE_ITEMS.filter(it=>it.open(G)&&(M.st[it.k]||0)>0).sort((a,b)=>(M.st[b.k]||0)-(M.st[a.k]||0)).slice(0,Math.max(2,SHOP_KINDS[ofLv(G)]||0));};
 const ofStock=G=>ofKinds(G).reduce((n,it)=>n+(merchOf(G).st[it.k]||0),0);
 function ofSale(G){const S=flS(G),now=Date.now(),lv=ofLv(G);if(!S.shopAt)S.shopAt=now-OF_CAP;if(S.shopAt>now)S.shopAt=now; /* first time: a full counter; a clock set back starts again */
-  const el=Math.min(OF_CAP,now-S.shopAt),K=ofKinds(G),st={...merchOf(G).st},cut={};let n=Math.min(ofStock(G),Math.floor(OF_RATE[lv]*el/OF_CAP+1e-6)),got=0,rev=0;
+  const el=Math.min(OF_CAP,now-S.shopAt),K=ofKinds(G),st={...merchOf(G).st},cut={};let n=Math.min(ofStock(G),Math.floor(OF_RATE[lv]*(typeof fanMul==="function"?fanMul(G):1)*el/OF_CAP+1e-6)),got=0,rev=0;
   while(got<n){let any=0;for(const it of K){if(got>=n)break;if(st[it.k]>0){st[it.k]--;cut[it.k]=(cut[it.k]||0)+1;got++;rev+=it.price;any=1;}}if(!any)break;}
   return {n:got,rev,cut,dust:got>=3?Math.min(4,1+Math.floor(got/8)):0,full:el>=OF_CAP,h:el/3600e3,lv};}
 /* (Man: "let the shop wriggle a little, cute") a tiny living stall: a ginger cat minds the counter, blinks and beckons, the hem flutters, the shirts hop, a coin jumps out now and then. One svg, css steps only */
@@ -28855,7 +28866,8 @@ FXN.hdup=(D,t)=>{SV.o(D,t,"triangle",300,.2,.003,.16,860);SV.wood(D,t,.1,1);};
 FXN.hddn=(D,t)=>{SV.o(D,t,"sine",170,.5,.002,.13,64);SV.n(D,t,"lowpass",900,.7,.26,.06);};
 FXN.hdslip=(D,t)=>{for(let i=0;i<4;i++)SV.n(D,t+i*.05,"bandpass",2200-i*260,4,.16,.03);SV.o(D,t+.2,"sine",120,.55,.002,.16,50);SV.n(D,t+.2,"lowpass",700,.7,.3,.08);};
 FXN.hdpat=(D,t)=>{SV.n(D,t,"lowpass",1400,.6,.12,.05);};
-const hdCv=e=>e.target&&e.target.closest&&e.target.closest('canvas.campcv[data-act="campmenu"]'),hdXY=(cv,e)=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*320,(e.clientY-r.top)/r.height*180];};
+const hdCv=e=>{const q=e.target&&e.target.closest?e.target:null,v=q&&q.closest(".tripvan"),c='canvas.campcv[data-act="campmenu"]';return q&&(v?v.parentElement.querySelector(c):q.closest(c));}, /* v1.91.567: the truck's button lies over the picture */
+ hdXY=(cv,e)=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*320,(e.clientY-r.top)/r.height*180];};
 document.addEventListener("pointerdown",e=>{const cv=hdCv(e);if(!cv||!e.isPrimary||e.button>0||HD.mode&&HD.mode!=="land"||!CT.pos||typeof G==="undefined"||!G||UI.modal||UI.scene||mcRM())return;
   const q=hdXY(cv,e),id=ctFind(q[0],q[1]);clearTimeout(HD.tm);HD.want=null;if(!id)return;Object.assign(HD,{want:id,cv,mouse:e.pointerType==="mouse",sx:e.clientX,sy:e.clientY,px:q[0],py:q[1]});HD.tm=setTimeout(()=>hdGrab(id),280);},{passive:true,capture:true});
 document.addEventListener("pointermove",e=>{if(!e.isPrimary||(!HD.want&&!HD.mode))return;if(HD.want){if(Math.hypot(e.clientX-HD.sx,e.clientY-HD.sy)>9){clearTimeout(HD.tm);const id=HD.want;HD.want=null;if(HD.mouse&&hdCv(e))hdGrab(id);}}
@@ -28885,6 +28897,7 @@ function hdHand(P,k,x,y,u,fl){const R=HD_PX[k];R.forEach((r,j)=>{for(let i=0;i<r
 function hdYard(ctx,f,t,S,P,L,POS,D){const cv=ctx.canvas;if(L.lineup||!cv.dataset||cv.dataset.act!=="campmenu")return false;HD.L=L;
   if(!HD.ff){HD.ff=1;setTimeout(()=>{try{document.fonts.load('700 21px "Chakra Petch","IBM Plex Sans Thai",sans-serif',JSON.stringify([CT_SAY,HD_UP,HD_DN,HD_PET]));}catch(e){}},1200);} /* the letters are fetched before the first poke, or the first bubble is blank */
   if(!cv._hd){cv._hd=1;cv.addEventListener("touchmove",e=>{if(HD.mode&&e.cancelable)e.preventDefault();},{passive:false});cv.addEventListener("contextmenu",e=>{if(HD.mode||HD.want||performance.now()<HD.sup)e.preventDefault();});}
+  {const v=cv.parentElement&&cv.parentElement.querySelector(".tripvan");if(v&&!v._hd){v._hd=1;v.addEventListener("touchmove",e=>{if(HD.mode&&e.cancelable)e.preventDefault();},{passive:false});v.addEventListener("contextmenu",e=>{if(HD.mode||HD.want||performance.now()<HD.sup)e.preventDefault();});}}
   if(HD.hey&&t>HD.hey[1]){if(POS[HD.hey[0]]&&!HD.mode)hdLine(HD.hey[0],HD_DN.hey[0]);HD.hey=null;}
   if(HD.id!==f.id||!["hold","fall","land"].includes(HD.mode))return false;if(!G.F[HD.id]||L.shelter){hdEnd();return false;}
   const dt=clamp((t-HD.lt)/1000,.001,.05);HD.lt=t;const T=HD_T[HD.m==="hurt"?"limp":HD.m]||HD_T.x;let sx=1,sy=1,row=T[0],fr=T[1]?Math.floor(t/T[1])%4:0;
@@ -30570,7 +30583,7 @@ function rgSoonHTML(m){const live=REGION_LIVE,q=typeof saArcReq==="function"&&!G
     ${live?"":rgSoonCdHTML()}</div>
     <div class="rgs-b"><h3>${live?"Two ways in":"On opening day, two ways in"}</h3>
     <ul>${li("envo","Finish Arc 3 in your camp",loan?"Done. Once Ploy is back at the camp, the invitation comes":done?"You did it. The invitation will come to your camp":"Win or lose, the invitation comes",done?"":rgSoonRoad())}
-    ${li("v_glove","Not there yet? Try the demo","Tap \"Try the Four Regions\" on the title screen. Its save is separate from your camp")}</ul>
+    ${li("v_glove","Not there yet? Try the demo","Tap \"Try the Four Regions\" on the title screen: 1 region, apart from your camp")}</ul>
     <p class="wn2f">Kru Daeng says: a Lv.18 fighter is enough to start</p></div></div>
     <div class="mfoot">${live?`<button class="btn ghost" data-act="rgsoonok">Later</button><button class="btn primary" data-act="rgsoontry">Try it now ▸</button>`:`<button class="btn primary" data-act="rgsoonok">${m&&m.back?"Back":"Back to training ▸"}</button>`}</div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.rgsoon=rgSoonHTML;
@@ -30611,12 +30624,91 @@ if(typeof ACT!=="undefined"){Object.assign(ACT,{fbpopen:()=>fbOpen(),
   fbpclose:()=>{UI.fbp=null;UI.modal=null;render();},
   fbpsend:async()=>{const f=UI.fbp;if(!f||f.st)return;const x=f.x.trim();if(f.m<0&&!x)return;f.st="go";render();
     const r=await ONL.send(`${f.m>=0?`[${FB_MOOD[f.m][1]}] `:""}${f.t.map(i=>"#"+FB_TAG[i]).join(" ")}${x?`\n${x}`:""}`.trim());
-    if(UI.fbp!==f)return;f.st=r==="ok"?"ok":"";if(r==="ok"){try{AU.sfx&&AU.sfx("level");}catch(e){}}else toast(r==="slow"?"A little too fast. Please wait a moment and send again":"Not sent. Your words are still here, please try again");render();}});}
+    if(UI.fbp!==f)return;f.st=r==="ok"?"ok":"";if(r==="ok"){try{window.MTM_STATS&&MTM_STATS.track("feedback_sent",{mood:f.m,topics:f.t.join(","),text:!!x});AU.sfx&&AU.sfx("level");}catch(e){}}else toast(r==="slow"?"A little too fast. Please wait a moment and send again":"Not sent. Your words are still here, please try again");render();}});}
 if(typeof document!=="undefined"){document.addEventListener("input",e=>{const f=UI.fbp;if(!f||!e.target||e.target.id!=="fbptext")return;f.x=e.target.value;const b=document.querySelector('[data-act="fbpsend"]');if(b)b.disabled=f.m<0&&!f.x.trim();});}
 /* once per patch: three weeks after this camp first woke up in it */
-function fbTick(){if(typeof G==="undefined"||!G||G.ended||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home")return;
+function fbTick(){if(typeof G==="undefined"||!G||G.ended||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home"||typeof onStage==="function"&&onStage())return;
   if(fbSeen()===PATCH.id)return;const w=gameWeek(G);if(!G.fbw||G.fbw[0]!==PATCH.id){G.fbw=[PATCH.id,w];return;}
   if(w<G.fbw[1]+FB_AFTER||w<6||(G.newsSeen&&G.newsSeen!==PATCH.id))return;fbSeen(PATCH.id);fbOpen();}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")fbTick();}catch(e){}},5000);
 if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=function(){return _h.apply(this,arguments).replace(/(<div class="cmenu" role="menu">)/,m=>m+`<button class="btn sm" data-act="fbpopen">${PIC("envo")} Send feedback</button>`);};}
+
+/* v1.91.567: the demo of the four-region chapter (Man 28 Dec) — started by trial.js; loads after arcs.js because it registers modals.
+   One region, three girls on loan, two belts already won, ฿80,000, no camp building; a goodbye card after the first title series. */
+/* ---------- the demo ---------- */
+const DEMO_RG={north:{n:"the North",c:"Baibua"},isan:{n:"Isan",c:"Tabtim"},central:{n:"the Central Plains",c:"Alicia"},south:{n:"the South",c:"Chaba"}},DEMO_CASH=80000;
+const demoFace=(i,x="")=>`<i class="dm4" style="background-image:url(${ASSET}rg_four.webp);background-position:${(i*100/3).toFixed(3)}% 0${x}"></i>`;
+function demoSet(r){G.demo={r};G.cash=DEMO_CASH;G.region.first=r;for(const id in G.F){const f=G.F[id];if(f.camp==="player"&&!["kati","mali","rin"].includes(id)){f.camp="demo";G.bookings=(G.bookings||[]).filter(b=>b.a!==id&&b.b!==id);G.offers=(G.offers||[]).filter(o=>o.a!==id&&o.b!==id);}}}
+/* two provinces were won before the player arrived; the "first belt" ceremony belongs to a camp's very first one */
+function demoBelts(){const R=G.region,r=G.demo.r;R.belts[r]=R.belts[r]||{};for(const p of RG[r].prov.slice(0,2))R.belts[r][p]=1;(R.ms=R.ms||{}).belt1=1;(R.arrived=R.arrived||{})[r]=R.arrived[r]||gameWeek(G);}
+if(typeof UPG_MODAL!=="undefined"){
+ UPG_MODAL.demopick=()=>`<div class="wnew wn2 rgs dmo"><div class="rgs-h"><span>DEMO</span><h2>Which region?</h2></div><p class="wn2l">Kati, Mali and Rin are ready. Two belts won, two to go, then the cup</p>
+  <div class="dmo-r">${Object.entries(DEMO_RG).map(([k,D],i)=>`<button class="c${i}" data-act="demogo" data-v="${k}">${demoFace(i)}<b>${D.c}</b><small>${D.n}</small></button>`).join("")}</div>
+  <p class="wn2f">Separate save. Your own camp is safe</p></div>`;
+ UPG_MODAL.demoend=()=>{const r=G.demo.r,D=DEMO_RG[r],i=Object.keys(DEMO_RG).indexOf(r),won=G.demo.end==="won",sv=loadSave();
+  return `<div class="wnew wn2 rgs dmo"><div class="rgs-h"><span>${won?"End of demo":"End of demo · so close"}</span><h2>${won?"The cup is ours!":`${D.c} is still waiting for you`}</h2></div><div class="dmo-e">${demoFace(i)}<p>${won?"Three more regions await, and a camp you build yourself from day one":"Build your own team from day one, then come back for this cup"}</p></div></div>
+   <div class="mfoot dmo-f"><button class="btn primary" data-act="demoout">${sv?"Back to your camp ▸":"Start your own camp ▸"}</button><button class="btn" data-act="demoagain">Try another region</button>${won?"":`<button class="btn" data-act="demoretry">Rematch</button>`}<button class="btn ghost" data-act="fbpopen">Send feedback</button></div>`;};}
+/* the drive or a minigame lies over the page: nothing else may open now */
+const onStage=()=>!!document.querySelector("#roadtrip,.mgame,#minibag,.vn");
+/* the series is over and its scenes have played: say goodbye on the camp page */
+function demoTick(){if(typeof G==="undefined"||!G||!G.demo||G.demo.end||UI.modal||UI.scene||UI.fight||UI.montage||UI.chat||UI.title||UI.ending||UI.replay||onStage())return;const R=G.region,c=R&&R.champ&&R.champ[G.demo.r];
+  if(!c||!(c.state==="won"||c.state==="lost")||R.just||(R.msQ||[]).length)return;G.demo.end=c.state;save();try{window.MTM_STATS&&MTM_STATS.track("trial_end",{region:G.demo.r,won:c.state==="won"});}catch(e){}UI.modal={type:"demoend"};render();try{AU.sfx&&AU.sfx("level");}catch(e){}}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{demoTick();}catch(e){}},2500);
+if(typeof ACT!=="undefined"){const lock=k=>{const o=ACT[k];if(typeof o!=="function")return;ACT[k]=function(){if(typeof G!=="undefined"&&G&&G.demo){toast("No camp upgrades in this demo. Start your own camp from the title screen");return;}return o.apply(this,arguments);};};
+ for(const k of ["buyfac","hirestaff","hiredept","hiremaster","crewhire","decorbuy","keephire","brhire"])lock(k);
+ Object.assign(ACT,{demoagain:()=>{save();UI.modal={type:"demopick"};render();},demoretry:()=>{G.demo.end=0;const c=G.region.champ[G.demo.r];if(c.state==="lost"){c.letterAbs=gameWeek(G);c.state="letter";c.fid=null;c.w=c.l=c.n=0;}UI.modal=null;save();render();},
+  demoout:()=>{save();UI.modal=null;UI.slot=null;ACT.restart();}});}
+
+/* v1.91.567 (Man 28 Dec: "put the travel button on the truck, or drop it and give the truck a glow or a pin, so it stops covering things"):
+   the hanging "travel" tag is gone. The truck itself is the button: when a trip can be booked it gets a gold pixel rim and a red pin hops over its roof.
+   A camp without a vehicle keeps the pin alone, standing where the vehicle would park. */
+const TK={t:-1e9,s:0,c:{}};
+/* 0 = the map is closed, 1 = the map opens but nothing to book, 2 = ready to go */
+function tkState(G){const n=performance.now();if(n-TK.t<400&&TK.g===G)return TK.s;TK.t=n;TK.g=G;let s=0;
+  try{if(G&&G.region&&typeof REGION!=="undefined"&&REGION.travelOk&&REGION.travelOk(G)){s=1;if(!G.region.trip&&REGION.tripWeek(G)!=null)s=2;}}catch(e){}return TK.s=s;}
+const TK_PIN=["..kkkkk..",".krrrrrk.","krRrrrrrk","krrwwwrrk","krrwwwrrk","krrwwwrrk","krrrrrrdk",".krrrrdk.","..krrdk..","...krk...","....k...."],TK_C={k:"#1b1230",r:"#e23b4e",R:"#ff97a1",d:"#a8222c",w:"#ffffff"};
+function tkPin(ctx,S,x,y,t,hop){const u=1.5*S,k=hop&&!JUICE_RM()?[0,-1,-2,-3,-3,-2,-1,0,0,0][Math.floor(t/90)%10]:0,X=Math.round(x*S-4.5*u),Y=Math.round(y*S-11*u+k*S);
+  TK_PIN.forEach((r,j)=>{for(let i=0;i<9;i++){const c=TK_C[r[i]];if(c){ctx.fillStyle=c;ctx.fillRect(X+Math.round(i*u),Y+Math.round(j*u),Math.ceil(u),Math.ceil(u));}}});}
+/* the rim: the vehicle's own outline in flat gold, drawn behind it a little to every side */
+function tkRim(img,w,h){const k=img.src+w;if(TK.c.k===k)return TK.c.v;const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(img,0,0,w,h);x.globalCompositeOperation="source-in";x.fillStyle="#ffd65a";x.fillRect(0,0,w,h);TK.c={k,v:c};return c;}
+const tkHome=ctx=>{const d=ctx.canvas.dataset;return !!(d&&d.act==="campmenu");};
+function tkBack(ctx,S,G,t,img,x,bot,w,h,dy){if(!tkHome(ctx)||tkState(G)!==2||!img||!img.naturalWidth)return;const W=Math.round(w*S),H=Math.round(h*S),r=tkRim(img,W,H),X=Math.round(x*S),Y=Math.round((bot-h+dy)*S),a=JUICE_RM()?.9:[1,1,.8,.55,.35,.55,.8,1][Math.floor(t/170)%8],D=Math.round(1.6*S),d=Math.round(1.1*S);
+  ctx.save();ctx.globalAlpha=a;for(const [i,j] of [[-D,0],[D,0],[0,-D],[0,D],[-d,-d],[d,-d],[-d,d],[d,d]])ctx.drawImage(r,X+i,Y+j);ctx.restore();}
+function tkFront(ctx,S,G,t,x,top){if(tkHome(ctx)&&tkState(G)===2)tkPin(ctx,S,x,top-1,t,1);}
+function tkBare(ctx,S,G,t){if(!tkHome(ctx))return;const s=tkState(G);if(s)tkPin(ctx,S,268,172,t,s===2);}
+/* a girl standing in front of the truck can still be poked and picked up */
+if(typeof document!=="undefined")document.addEventListener("click",e=>{const v=e.target&&e.target.closest&&e.target.closest(".tripvan");if(!v||e.detail===0||typeof hdXY!=="function")return;const cv=v.parentElement.querySelector("canvas.campcv");if(!cv)return;
+  if(performance.now()<HD.sup){e.stopPropagation();e.preventDefault();return;}
+  const q=hdXY(cv,e),id=CT.pos?ctFind(q[0],q[1]):null;if(id&&(id==="c"||G.F[id])){e.stopPropagation();e.preventDefault();cv.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}));}},true);
+
+/* v1.91.567 (Man 28 Dec, "fix it": the four regions gave the camp itself nothing): a province belt brings its people to the camp.
+   Two of them sign up as students if there is room, and more stop by the shop out front — it sells 4 % faster for every province won (16 belts = 64 %).
+   Nothing here touches a bout, a stat or a price; the shop still sells only what is in the stockroom. */
+const FAN_PCT=4,fanBelts=G=>{const B=G&&G.region&&G.region.belts;if(!B)return 0;let n=0;for(const r in B)for(const p in B[r])if(B[r][p])n++;return Math.min(16,n);};
+const fanMul=G=>1+fanBelts(G)*FAN_PCT/100;
+/* called when the belt is written down (region.js flush) */
+function fanWin(G,dest){const R=G.region;if(!R)return;const n=students(G),add=Math.max(0,Math.min(2,studentCap(G)-n));if(add)G.stu=n+add;(R.fanQ=R.fanQ||[]).push([dest,add]);}
+function fanTick(){if(typeof G==="undefined"||!G||!G.region||!(G.region.fanQ||[]).length||UI.tab!=="home"||UI.modal||UI.scene||UI.fight||UI.montage||UI.title||UI.ending||onStage())return;
+  const [d,n]=G.region.fanQ.shift(),D=typeof ROAD_DEST!=="undefined"&&ROAD_DEST[d];if(!D)return;save();render();toast(n?`From ${D.name}: fans came to the camp · students +${n} · the shop sells faster`:`From ${D.name}: fans came to the camp · the shop sells faster`);AU.sfx("gift");}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{fanTick();}catch(e){}},1800);
+
+/* v1.91.567 (Man 28 Dec: "put PostHog on every new spot, in detail"): what the New Year patch added. No names, no typed text — only which button, which place, how long. Loads last, so every action exists by now */
+{const T=(n,o)=>{try{window.MTM_STATS&&MTM_STATS.track(n,o||{});}catch(e){}},W=(k,f)=>{if(typeof ACT==="undefined"||typeof ACT[k]!=="function")return;const o=ACT[k];ACT[k]=function(d,e){try{f(d||{},e);}catch(x){}return o.apply(this,arguments);};},g=()=>typeof G!=="undefined"&&G&&G.player?G:null;
+ /* the popups: how long they were read, and which way out */
+ let pop=null;const mt=()=>UI.modal&&UI.modal.type;setInterval(()=>{try{const m=mt();if(["whatsnew","rgsoon","fbpop","demopick","demoend"].includes(m)){if(!pop||pop.m!==m)pop={m,t:Date.now(),id:UI.modal.id||null};}else if(pop){T("popup_read",{type:pop.m,id:pop.id,s:Math.round((Date.now()-pop.t)/1000)});pop=null;}}catch(e){}},500);
+ W("newsok",()=>T("popup_ok",{type:"whatsnew",id:UI.modal&&UI.modal.id||null}));W("rgsoonok",()=>T("popup_ok",{type:"rgsoon"}));W("rgsoontry",()=>T("popup_ok",{type:"rgsoon_try"}));W("rgsoonopen",()=>T("rgsoon_open",{from:mt()||"page"}));
+ W("fbpopen",()=>T("feedback_open",{from:mt()||UI.tab}));
+ /* the truck and the map */
+ W("rgtravel",(d,e)=>T("travel_open",{from:e&&e.target&&e.target.closest&&e.target.closest(".tripvan")?"truck":mt()||UI.tab,ready:typeof tkState==="function"?tkState(G):null,belts:typeof fanBelts==="function"?fanBelts(G):null}));
+ /* the demo */
+ W("demogo",d=>T("demo_pick",{region:d.v}));for(const k of ["demoout","demoagain","demoretry"])W(k,()=>T("demo_exit",{how:k.slice(4),region:G&&G.demo&&G.demo.r,end:G&&G.demo&&G.demo.end||null,weeks:g()?gameWeek(G):null}));
+ for(const k of ["buyfac","hirestaff","hiredept","hiremaster","crewhire","decorbuy","keephire","brhire"])W(k,d=>{if(g()&&G.demo)T("demo_locked",{what:k,id:d.v||d.id||null});});
+ /* camp activities: covers turned, how it was started, what was picked */
+ let flips=0,at0=0;W("campacts",()=>{flips=0;at0=Date.now();});W("abgo",()=>flips++);W("abview",d=>T("activity_view",{v:d.v}));
+ for(const [k,h] of [["abdo","auto"],["abmg","play"]])W(k,d=>T("activity_start",{id:d.v,how:h,flips,s:at0?Math.round((Date.now()-at0)/1000):null,view:SETTINGS.actView||"album"}));
+ /* the shop in front of the camp, gifts, AUTO */
+ W("merchopen",()=>T("shop_order_open",{from:document.querySelector(".oflow")?"low_strip":mt()||UI.tab,lv:g()&&G.fac&&G.fac.shop||0}));W("buyfac",d=>{if(d.v==="shop"&&g()&&!G.demo)T("shop_upgrade",{from:G.fac.shop||0});});
+ W("grpick",d=>T("gift_wheel",{pick:d.v||d.i||null,how:"wheel"}));W("grall",()=>T("gift_wheel",{how:"choose_myself"}));W("svgive",d=>T("gift_souvenir",{id:d.v,girl:d.id}));
+ W("fauto",()=>T("auto_toggle",{on:!(UI.fight&&UI.fight.auto),tier:UI.fight&&UI.fight.b&&UI.fight.b.tier||null}));
+ if(typeof fanWin==="function"){const o=fanWin;fanWin=function(G2,d){const n=students(G2),r=o.apply(this,arguments);T("belt_fans",{dest:d,students:students(G2)-n,belts:fanBelts(G2)+1});return r;};}}
 

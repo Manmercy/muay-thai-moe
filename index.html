@@ -2363,11 +2363,9 @@ div.mdelask{margin:2px 0 8px;padding:8px;box-shadow:inset 0 0 0 2px var(--line);
 .cast .stand.st-low{height:calc(var(--sh) * .5);bottom:calc(var(--sh) * -.1)}
 .cast.grp .stand.off{filter:brightness(.8) saturate(.85)}
 /* v1.91.82 (Man): the travel button no longer covers the van — the van itself is the button, with a small tag above its roof */
-.tripspot{position:absolute;left:56.4%;bottom:4.5%;width:11.6%;aspect-ratio:34/20;z-index:5;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:linear-gradient(#ffe27a 0 76%,#d9a21b 76%);border:2px solid #1b1230;border-radius:0;box-shadow:0 2px 0 #1b1230,inset 0 2px 0 #fff2b8;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;animation:tripb 1.6s steps(2) infinite;image-rendering:pixelated} /* v1.92 (Man): a pixel square left of the camp vehicle */
-.tripspot::before{content:"";width:17%;aspect-ratio:1;margin-bottom:5%;background:#c8283c;box-shadow:inset 0 0 0 2px #c8283c,inset 0 0 0 4px #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);flex:none}
-.tripspot:hover,.tripspot:focus-visible{outline:2px dashed #ffcf4a;outline-offset:2px}.tripspot:active{transform:translateY(2px);box-shadow:0 0 0 #1b1230}
-.triptag{color:#1b1230;font-weight:700;font-size:clamp(.46rem,1.95vw,.7rem);line-height:1;margin-bottom:12%;white-space:nowrap;pointer-events:none}
-@keyframes tripb{50%{transform:translateY(-2px)}}@media (prefers-reduced-motion:reduce){.tripspot{animation:none}}
+/* v1.91.567 truck.js: the truck is the travel button — no tag on the picture. The gift boxes step aside so they do not cover it */
+.tripvan{position:absolute;right:5%;bottom:0;width:32%;height:27%;z-index:5;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.tripvan.np{right:7%;width:18%;height:22%}.tripvan:focus-visible{outline:2px dashed #ffcf4a}
+.cvbox:has(.tripvan) .cgift{right:38%}.cvbox:has(.tripvan) .cgift.play{right:53%}
 /* v1.91.78 trophy room by level + popup */
 .tshelf .tlbl small{opacity:.65;font-weight:400;margin-left:.3rem}.tshelf>.btn{margin:.2rem 0 0 auto;display:block}
 .tshelf.lv-region .tlbl{color:#ffd36a}.tshelf.lv-province .tlbl{color:#ffb4c0}
@@ -6759,6 +6757,12 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 .fbp h3{margin:12px 0 7px;font-size:15px}.fbp-m{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}.fbp-m button,.fbp-t button{border:0;color:#fff;font:inherit;cursor:pointer;background:#33285a;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #7a66b8,inset 0 -4px 0 #1e1738}.fbp-m button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:74px;padding:8px 2px 9px}.fbp-m .pic{width:32px;height:32px}.fbp-m b{font-size:14px;line-height:1.25}.fbp-t{display:flex;flex-wrap:wrap;gap:8px}.fbp-t button{min-height:44px;padding:4px 14px 6px;font-size:15px;font-weight:600}
 .fbp-m button[aria-pressed=true],.fbp-t button[aria-pressed=true]{background:#f2c14e;color:#241536;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #a87a1c;transform:translateY(2px)}.fbp textarea{display:block;width:100%;margin-top:12px;resize:none;background:#120c24;color:#fff;border:0;box-shadow:inset 0 0 0 2px #4a3d6e;padding:9px 11px;font:inherit;font-size:16px;line-height:1.4}.fbp textarea:focus{outline:none;box-shadow:inset 0 0 0 2px #f2c14e}.fbp textarea::placeholder{color:#a99cc9}.m-fbpop .mfoot .btn{min-height:46px;font-size:16px}.m-fbpop .wn2f{display:block}
 @media (max-height:480px) and (min-width:640px){.m-fbpop{max-width:640px;padding-bottom:8px}.fbp-m button{min-height:56px;grid-auto-flow:column;gap:8px}.fbp-m .pic{width:24px;height:24px}.fbp-m{margin-top:8px}.fbp h3{margin:8px 0 5px}.fbp textarea{margin-top:8px}.m-fbpop .wn2f{display:none}}
+/* v1.91.567: ten lines in the New Year popup — still one screen */
+.wn2 li .ofst{width:44px;height:34px;animation:none}.m-whatsnew .wn2 li{padding-top:5px;padding-bottom:5px}.m-whatsnew .wn2 ul{gap:6px}
+/* v1.91.567 trial.js: the demo — pick a region, and the goodbye */
+.m-demopick,.m-demoend{max-width:340px;width:calc(100% - 32px);margin-left:auto;margin-right:auto;padding:14px 14px 12px}@media (min-width:761px){.m-demopick,.m-demoend{max-width:480px;padding:18px 20px 14px}}
+.dm4{display:block;aspect-ratio:2/3;background-size:400% 100%;background-repeat:no-repeat}.dmo-r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.dmo-r button{display:grid;justify-items:center;align-content:start;border:0;padding:4px 4px 9px;color:#fff;font:inherit;cursor:pointer;background:#a8396f;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.35)}.dmo-r button:active{transform:translateY(3px)}.dmo-r .dm4{width:100%}.dmo-r b{margin-top:5px;font-size:15px;line-height:1.3}.dmo-r small{font-size:12px;line-height:1.3}.dmo-r .c1{background:#a3202f}.dmo-r .c2{background:#2553a8}.dmo-r .c3{background:#157257}
+.dmo .wn2f{display:block}.dmo-e{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:center;margin-top:12px}.dmo-e .dm4{box-shadow:0 0 0 2px #0d0818}.dmo-e p{margin:0;font-size:16px;line-height:1.5;text-wrap:balance}.dmo-f{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.dmo-f .btn{justify-content:center;min-height:46px;font-size:15px}.dmo-f .primary,.dmo-f .btn:nth-child(4){grid-column:1/-1}
 /* v1.91.567 rgsoon.js: the four-region chapter, coming soon */
 .rgs-h{padding-right:48px}.rgs-h span{display:block;font-size:15px;font-weight:700;line-height:1.2;font-family:"Pixelify Sans","IBM Plex Sans Thai",sans-serif;color:#ffd34d;letter-spacing:.04em}.rgs figure{margin:10px 0 0}.rgs-four{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;overflow:hidden;background:#0d0818;box-shadow:0 0 0 2px #0d0818}.rgs-four i{display:block;aspect-ratio:2/3;background-size:400% 100%;background-repeat:no-repeat;transform-origin:50% 100%;animation:rgsUp .42s cubic-bezier(.2,1.5,.4,1) calc(var(--i)*.09s) both,rgsHop 7.2s ease-in-out calc(1.4s + var(--i)*1.8s) infinite}
 .rgs-four:after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:16%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent);transform:skewX(-14deg);animation:rgsShine 5.4s linear 1s infinite;pointer-events:none}.rgs-h span i{display:inline-block;font-style:normal;animation:rgsLet 4.8s ease-in-out calc(.6s + var(--i)*.07s) infinite}
@@ -6769,6 +6773,7 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 .m-rgsoon{max-width:340px;width:calc(100% - 32px);margin-left:auto;margin-right:auto;padding:14px 14px 12px}.smlocked .rgs-cd{max-width:300px;margin:12px auto 0}.smlocked .rgs-cd b{display:block;margin:0;font-size:30px}.smlocked .rgs-w{color:#ffd97a;font-size:14px}.smlocked .btn{margin-top:12px}
 @media (min-width:761px){.m-rgsoon{max-width:480px;padding:18px 20px 14px}}
 @media (max-height:700px){.rgs-h span{font-size:13px}.rgs figure{margin-top:6px}.rgs figcaption span{padding:1px 0 2px}.rgs figcaption b{font-size:13px;line-height:1.2}.rgs-cd{margin-top:7px}.rgs-cd span{padding:4px 0}.rgs-cd b{font-size:24px}.rgs-w{margin-top:4px;font-size:13px}.rgs h3{margin:7px 0 5px;font-size:15px}.rgs .wn2f{display:block;margin-top:6px}.wn2h.ny{padding-top:6px;padding-bottom:7px}.m-whatsnew .wn2 ul{gap:4px}.m-whatsnew .wn2 li{padding:3px 8px}.m-whatsnew .wn2l{margin:6px 0 5px}.m-whatsnew .mfoot{margin-top:5px}}
+@media (max-height:700px){.wn2 li .ofst{width:34px;height:26px}.m-whatsnew .wn2 li{padding:2px 8px}.m-whatsnew .wn2 ul{gap:4px}}@media (max-height:650px){.m-whatsnew .wn2 li{padding:1px 8px}.m-whatsnew .wn2 ul{gap:3px}}@media (min-width:761px) and (max-height:900px){.m-whatsnew:has(.wn2){max-width:740px}.m-whatsnew .wn2:not(.rgs) ul{grid-template-columns:1fr 1fr;gap:8px}}
 @media (max-height:480px) and (min-width:640px){.m-whatsnew:has(.wn2),.m-rgsoon{max-width:760px}.wn2:not(.rgs) ul{grid-template-columns:1fr 1fr}.wn2h.ny{padding-top:6px;padding-bottom:6px}.m-whatsnew .wn2l{margin:4px 0}.m-whatsnew .wn2 li{padding:1px 8px}.m-whatsnew:has(.wn2),.m-rgsoon{padding-bottom:8px}.rgs{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}.rgs .rgs-b h3{margin:2px 48px 6px 0}.rgs h2{font-size:18px}.m-rgsoon .mfoot{margin:0}}
 /* v1.91.567 bigteam.js: seven fighters or more — one board of faces instead of two screens of rows */
 .btrep{display:grid;gap:10px}.bttwo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btk{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;align-items:center;padding:8px;background:rgba(0,0,0,.24);box-shadow:inset 0 0 0 2px #f2c14e}.btk .face{width:46px;height:46px}.btk .pic{width:38px;height:38px;margin:auto}.btk span{display:grid;min-width:0}.btk small{font-size:12px;font-weight:700;color:#ffd97a}.btk b{font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btk em{font-style:normal;font-size:14px;font-weight:600;color:#8ff0b0}.btk.care{box-shadow:inset 0 0 0 2px #ff7a86}.btk.care small,.btk.care em{color:#ffb0b8}.btk.ok{box-shadow:inset 0 0 0 2px #4fae74}.btk.ok small{color:#8ff0b0}
@@ -16013,9 +16018,10 @@ function campArt(ctx,G,t){
   const look=campLook(G);if(look>=6){EX.push({y:60,f:()=>{for(let i=0;i<30;i++){const u=i/29;P(84+u*186,70+Math.sin(u*Math.PI)*10,1.5,1.5,["#ffd36b","#ff7b8a","#8ad7ff"][(Math.floor(t/400)+i)%3]);}}});for(let i=0;i<30;i+=3){const u=i/29;LIGHTS.push([84+u*186,70+Math.sin(u*Math.PI)*10,7,.6]);}}
   // vehicle: idling (a little shake, exhaust); long ones are kept to the slot
   if(p.car!=="none"){const [w0,h0]=dimOf("car_"+p.car),sc=Math.min(1,96/w0),w=w0*sc,x=300-w;
-    EX.push({y:179,f:()=>{caShadow(ctx,S,x,180,w);spr(ctx,"car_"+p.car,x,180,sc,(Math.floor(t/70)%3===0)?-.5:0);
+    EX.push({y:179,f:()=>{caShadow(ctx,S,x,180,w);const dy=(Math.floor(t/70)%3===0)?-.5:0;tkBack(ctx,S,G,t,caImg("car_"+p.car),x,180,w,h0*sc,dy);spr(ctx,"car_"+p.car,x,180,sc,dy);
       for(let q=0;q<3;q++){const ph=((t/700)+q/3)%1;ctx.globalAlpha=.55*(1-ph);ctx.fillStyle="#d8d4cc";const r=1+ph*2.5;ctx.fillRect(Math.round((x+2-ph*12)*S),Math.round((174-ph*5)*S),Math.round(r*S),Math.round(r*S));}ctx.globalAlpha=1;}});
-    LIGHTS.push([x+w+6,180-h0*sc*.4,18,1]);}
+    LIGHTS.push([x+w+6,180-h0*sc*.4,18,1]);EX.push({y:998,f:()=>tkFront(ctx,S,G,t,x+w*.45,180-h0*sc)});}
+  else EX.push({y:998,f:()=>tkBare(ctx,S,G,t)}); /* v1.91.567 truck.js */
   if(p.gate!=="none")EX.push({y:999,f:()=>spr(ctx,"gate_"+p.gate,0,178)});
   // track along the front edge
   {const n="track_"+p.track,i=caImg(n),[w,h]=dimOf(n),sx=i.naturalWidth*.12,sw=i.naturalWidth*.76,tw=w*.76;ctx.imageSmoothingEnabled=true;for(let x=-2;x<320;x+=tw-1)ctx.drawImage(i,sx,0,sw,i.naturalHeight,Math.round(x*S),Math.round((180-h)*S),Math.round(tw*S)+1,Math.round(h*S));}
@@ -16889,7 +16895,7 @@ function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();
   if(!G)h=UI.creator?creatorHTML():titleHTML();
   else if(UI.ending)h=endingHTML();
   else h=`<div class="shell">${hubHTML()}</div>`;
-  if(G&&G.pops&&G.pops.length&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&typeof popHTML==="function")UI.modal={type:"pop"}; /* v1.91.457 */
+  if(G&&G.pops&&G.pops.length&&!UI.scGap&&!document.getElementById("roadtrip")&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&typeof popHTML==="function")UI.modal={type:"pop"}; /* v1.91.457 */
   if(G&&UI.petName!=null&&!UI.scene&&!UI.fight){if(UI.modal&&UI.modal.type!=="petname")UI.modalQ=UI.modal;UI.modal={type:"petname",i:UI.petName};UI.petName=null;} /* v1.80: naming comes first, whatever else is waiting */
   if(G&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&typeof lottoPending==="function"){const L=lottoPending(G);if(L)UI.modal=L;} /* v1.88 lottery */
   if(G&&!UI.ending&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!G.ended&&typeof posterDue==="function"&&!(typeof casualOn==="function"&&casualOn(G))){const pb=posterDue(G);if(pb){pb.pst=1;UI.modal={type:"poster",bid:pb.id};try{window.MTM_STATS&&MTM_STATS.track("poster_show",{tier:pb.tier});}catch(e){}}} /* v1.91.512 fight posters */
@@ -17396,7 +17402,7 @@ function homeHTML(){const R=roster(G);
   else if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&G.guideHidden!==G.week){const KS=["ครูแดงไม่อยู่ หนูให้ทุกคนวิ่งเพิ่มคนละสามรอบค่ะ …หนูก็วิ่งด้วยนะ","หนูลองเป่านกหวีดแบบครูแดงแล้ว เสียงออกมาเหมือนเป็ดเลยค่ะ","ครูแดงโทรมาถามว่าทุกคนกินข้าวหรือยัง วันละสี่รอบแล้วค่ะ","มะลิแอบเปลี่ยนเพลงในห้องซ้อมเป็นเพลงลูกทุ่ง หนูไม่ได้ห้าม… เพราะมันมันส์ดี","ตารางซ้อมของครูแดงติดอยู่ที่ผนัง แต่ลายมือครูอ่านไม่ออกเลยค่ะ"];guide=gRow(faceSrc("kati","happy"),"กะทิ",KS[G.week%KS.length]);}
   const lv=campLevel(G);
   return `${obCardHTML()}<div class="homegrid">${(()=>{const r=[["mali",G.flags.maliRecruit],["rin",G.flags.rinRecruit]].filter(([id,ok])=>ok&&G.F[id].camp==="free").concat(G.region&&G.region.offers?G.region.offers.filter(id=>G.F[id]).map(id=>[id,1]):[]); /* v1.91.30: regional champions asking to join */
-     return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join(" และ ")} อยากเข้าค่าย</b><small>แตะเพื่อดูสัญญา</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="ภาพรวมค่ายมวยศิริชัย · แตะเพื่อเปิดเมนูค่าย"></canvas><button class="campcam" data-act="showcase" aria-label="การ์ดอวดค่าย">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 การ์ดอวดค่าย</button><button class="btn sm" data-act="merchopen">📦 คลังสินค้า</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 ห้องถ้วยรางวัล</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 ตกแต่งค่าย</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripspot" data-act="rgtravel" aria-label="เดินทางไปชกศึกชิงเจ้าสี่ภาค"><span class="triptag">เดินทาง</span></button>${decorChoice(G,"vehicle")!=="none"?`<button class="tripvan" data-act="rgtravel" aria-label="เดินทางไปชกศึกชิงเจ้าสี่ภาค"></button>`:""}`:""}
+     return r.length?`<button class="px newfighter" data-act="tab" data-v="camp" data-sub="staff"><span class="newb">NEW!</span>${r.map(([id])=>`<img src="${faceSrc(id,"happy")}" alt="">`).join("")}<span><b>${r.map(([id])=>esc(G.F[id].name)).join(" และ ")} อยากเข้าค่าย</b><small>แตะเพื่อดูสัญญา</small></span><span class="chev">▸</span></button>`:"";})()}${typeof REGION!=="undefined"&&REGION.visitBanner&&G.region?REGION.visitBanner(G):""}<section class="px camp-wrap"><div class="cvbox"><canvas class="campcv" width="640" height="360" data-camp="1" data-act="campmenu" role="button" aria-label="ภาพรวมค่ายมวยศิริชัย · แตะเพื่อเปิดเมนูค่าย"></canvas><button class="campcam" data-act="showcase" aria-label="การ์ดอวดค่าย">📸</button>${UI.campMenu?`<div class="cmenu" role="menu"><button class="btn sm gold" data-act="showcase">📸 การ์ดอวดค่าย</button><button class="btn sm" data-act="merchopen">📦 คลังสินค้า</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="hall">🏆 ห้องถ้วยรางวัล</button><button class="btn sm" data-act="tab" data-v="camp" data-sub="decor">🎨 ตกแต่งค่าย</button></div>`:""}${typeof REGION!=="undefined"&&G.region&&REGION.travelOk&&REGION.travelOk(G)?`<button class="tripvan${decorChoice(G,"vehicle")==="none"?" np":""}" data-act="rgtravel" aria-label="เดินทางไปชกศึกชิงเจ้าสี่ภาค"></button>`:""}
     </div>
     <div class="hlvrow">${homeLvHTML(lv)}${homeRepHTML()}${ytChipHTML()}</div>${homeWeekHTML()}${rinNoteHTML()}${petsRowHTML()}</section>
    <div class="side">${ofHTML()}${flBanHTML()}${guide}${fightTimelineHTML()}<div class="fgrid">${R.map(fighterChip).join("")}</div></div></div>`;}
@@ -18543,15 +18549,16 @@ const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jp
  ["s_grid","หน้าตาใหม่ ใช้ง่ายและสวยขึ้น","ปุ่มชัดขึ้น หน้าสั้นลง"],
  ["v_glove","ปุ่ม AUTO สู้อัตโนมัติ","ปล่อยเธอชกเอง เรานั่งเชียร์"],
  ["s_book","ฝึกและอัปสกิลทีเดียวจบ","ตารางทั้งค่ายกับสกิล กดปุ่มเดียว"],
+ ["stall","ร้านค้าออฟไลน์","ปิดเกมก็ขายได้ อัปเกรดให้ขายไวขึ้น"],
  ["p_drum","กิจกรรมค่ายแบบใหม่","ปัดเลือกปก มีเพลงทุกกิจกรรม"],
  ["target","ปรับเงื่อนไขไฟต์","แพ้พลอยแล้วขอแก้มือได้"],
  ["cam","ถ่ายรูปเก็บไว้ได้","จบไฟต์แล้วแตะรูปกล้อง"],
- ["moon","เรื่องลึกลับในค่าย","มีคนปีนรั้ว กลางดึกมีเสียงแปลก ๆ…"]],
+ ["moon","ผีตัวใหม่ + ไฟต์ผีแบบใหม่","ค่าย Lv.3 ก็เจอได้ นางตานีชกแทนเรา"]],
  foot:"日本語 · 中文 เล่นได้ทั้งเกมแล้ว เปลี่ยนที่หน้าตั้งค่า"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
-function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h${P.fest?" ny":""}"${P.fest?` style="background-image:url(${ASSET}${P.fest}.webp)"`:""}><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"อัปเดต"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0||typeof rgSoonDue==="function"&&rgSoonDue(1)?"ถัดไป ▸":"เข้าค่ายเลย ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
+function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h${P.fest?" ny":""}"${P.fest?` style="background-image:url(${ASSET}${P.fest}.webp)"`:""}><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"อัปเดต"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${ic==="stall"&&typeof ofStall==="function"?ofStall():PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0||typeof rgSoonDue==="function"&&rgSoonDue(1)?"ถัดไป ▸":"เข้าค่ายเลย ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
   <div class="wnlist">${P.items.map(([ic,t,b])=>`<details class="wnitem"><summary><span class="wnic">${ic}</span><b>${esc(t)}</b><i>▸</i></summary><p>${esc(b)}</p></details>`).join("")}</div><p class="meta wnhint">แตะหัวข้อเพื่ออ่านรายละเอียด</p>
   <p class="meta center">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"ถัดไป ▸":"เข้าค่ายเลย ▸"}</button></div>`;}
 function modalHTML(){const m=UI.modal;let body="",foot=true;
@@ -18740,7 +18747,8 @@ function sceneNext(){const S=UI.scene;if(!S)return;
       if(keepSide){S.cast=S.cast.map(c=>c.id===n?{...c,f:S.cur.f,look}:c);}
       else{cast.push({id:n,f:S.cur.f,look});S.cast=cast.slice(-2);}}
     S.i++;render();return;}
-  const d=S.done;UI.scene=null;save();render();if(d)d();}
+  /* v1.91.567: a small camp popup used to slip in between two scenes of one chain (a trip's night) and lie hidden under the next one; it waits until the chain is over */
+  const d=S.done;UI.scene=null;save();UI.scGap=1;try{render();}finally{UI.scGap=0;}if(d)d();if(G&&G.pops&&G.pops.length&&!UI.modal&&!UI.scene&&!UI.fight)render();}
 // v1.35: once she is close she calls you by name, not by title
 function nameCall(n,t){if(typeof t!=="string"||!G||!G.F[n]||!G.F[n].canon||(G.F[n].bond||0)<25)return t;const nm=G.player.name;return t.replace(/^ผู้จัดการ(?=คะ|ครับ|!|…| )/,"คุณ"+nm).replace(/^Manager(?=[,!…. ])/,nm);}
 function sceneChoose(k){const S=UI.scene,c=S.cur.choice[k];if(!c||c.dn)return;AU.sfx("ui");if(typeof chxBefore==="function")chxBefore();if(c.fx)c.fx(G);S.steps.splice(S.i+1,0,...(c.then||[]));S.i++;sceneNext();if(typeof chxAfter==="function")chxAfter(S,c);}
@@ -18952,14 +18960,17 @@ const EV_MUST=/^(champ_parade|lv_val|lv_harem|lv_back|prologue|daeng_leave|pre_q
    Win party → Ploy and Fah at the market → the cat → why Kati fights; whatever is left waits its turn from week 6, nothing is lost */
 const evEarly=G=>typeof lean2==="function"&&lean2()&&(G.season||1)===1&&G.week<=5,EV_FIRST=["rival_meet","pet_cat","kati_why"];
 const evPri=(G,e)=>{const i=evEarly(G)?EV_FIRST.indexOf(e.id):-1;return i<0?evRank(G,e):90-i;};
-function runEvents(done){const list=pendingEvents(),now=gameWeek(G),fin=(G.season||1)>=2&&(G.week===44||G.week===49);{const W={};for(const e of list)W[e.id]=(G.evW||{})[e.id]??now;G.evW=W;}/* since when each scene has been waiting */
+/* v1.91.567 (Man 28 Dec, "fix it"): a trip week was three times the reading of an ordinary one. The road, the bout and the champion's story are that week's scenes — optional camp scenes wait for the next one.
+   Festivals and dated scenes, birthdays, finals and the main story still come */
+const evOnRoad=G=>!!(G&&G.region&&G.region.trip&&G.region.trip.abs===gameWeek(G)),evStays=e=>EV_MUST.test(e.id)||EV_DUE.test(e.id)||(e.pri||0)>=4||e.annual||/^bday_/.test(e.id);
+function runEvents(done){let list=pendingEvents();const now=gameWeek(G),fin=(G.season||1)>=2&&(G.week===44||G.week===49);{const W={};for(const e of list)W[e.id]=(G.evW||{})[e.id]??now;G.evW=W;}/* since when each scene has been waiting */if(evOnRoad(G))list=list.filter(evStays);
   list.sort((a,b)=>evPri(G,b)-evPri(G,a));let played=0,opt=0,fill=0;const girls=!G.casual&&list.some(e=>!EV_FILL.test(e.id)&&!EV_DUE.test(e.id)&&!EV_MUST.test(e.id)&&!/^(feat|bday)_/.test(e.id));
   const step=()=>{const e=list.shift();if(!e||G.ended){done&&done(played);return;}if(evSeen(e)||!(()=>{try{return e.when(G);}catch(x){return false;}})()){step();return;}
     if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&!EV_MUST.test(e.id)&&!/daeng|coach/.test(e.id)&&e.steps.some(x=>x.n==="coach")){step();return;}/* v1.60: scenes where Kru Daeng talks wait until he is back */
     if(!EV_MUST.test(e.id)&&!/^lv_/.test(e.id)&&awaySpeaks(G,e.steps)){step();return;}/* v1.89.11: scenes with a girl who left camp wait until she is back */
     if(!EV_MUST.test(e.id)&&!(/^bday_/.test(e.id)&&!fin)&&!(evEarly(G)&&/^feat_/.test(e.id))){/* a birthday comes once a year and takes no slot; in a finals week it waits for the next one */const fl=EV_FILL.test(e.id)&&(e.pri||0)<4;if(opt>=(fin?0:evEarly(G)?1:EV_CAP)||(girls&&fl&&fill)){step();return;}opt++;if(fl)fill++;}
     if(e.id==="coach_talk")G.coachTalkWk=gameWeek(G);else if(e.rep){}else if(e.annual){G.seenY=G.seenY||{};G.seenY[e.id]=G.season||1;}else G.seen[e.id]=true;G.seenWk=G.seenWk||{};G.seenWk[e.id]=G.week;G.seenAbs=G.seenAbs||{};G.seenAbs[e.id]=gameWeek(G);played++;UI.evThen=null;playScene(e.steps,()=>{const t=UI.evThen;UI.evThen=null;if(t)t(step);else step();},{evId:e.id,bg:EV_BG[e.id]||e.bg,look:e.look,parade:!!e.parade,coachOK:/daeng|coach/.test(e.id)});};step();}
-function weeklyExtra(done){if(G&&G.casual){done();return;} /* v1.91.375 Quick Mode: Sirichai camp chatter, happenings and dilemmas stay in Story Mode */const rng=mulberry32(G.seed+G.week*313);if(typeof questExtra==="function"&&questExtra(done,mulberry32(G.seed+G.week*59)))return;
+function weeklyExtra(done){if(G&&G.casual){done();return;} /* v1.91.375 Quick Mode: Sirichai camp chatter, happenings and dilemmas stay in Story Mode */const rng=mulberry32(G.seed+G.week*313);if(typeof questExtra==="function"&&questExtra(done,mulberry32(G.seed+G.week*59)))return;if(evOnRoad(G)){done();return;}
   const dil=(typeof DILEMMAS!=="undefined"?DILEMMAS:[]).filter(d=>!G.seen[d.id]&&G.week>=d.from&&G.week<=d.to&&d.need(G)&&!awaySpeaks(G,d.steps));
   const sinceD=gameWeek(G)-(G.lastDilemma||0);
   // v1.21: something happens most weeks — a decision every couple of weeks, chatter or a happening in between
@@ -31950,36 +31961,41 @@ if(typeof document!=="undefined")document.addEventListener("keydown",e=>{if(e.ke
 
 /* v1.91.533 (Man 24 Dec): "ลองเล่นศึกสี่ภาค" — a camp that is ready to fight, so someone new can play the four-region chapter at once.
    Its own save slot ("t"): never touches slots 1–3, the shared card vault, the rewind copies or the online board (G.trial).
-   Shows on the title only once the chapter is open (or with #regiondev). saves/trial4.json is made by tools/mk-trial.js. */
+   Shows on the title only once the chapter is open (or with #regiondev). saves/trial4.json is made by tools/mk-trial.js.
+   v1.91.567 (Man 28 Dec: "isn't this unfair to people with a real save? make it a demo, simpler than their own camp"): it was the whole chapter with five girls and ฿2.5M.
+   Now a demo (G.demo): one region of the player's choice, three girls on loan, two belts already on the wall, small money, no camp building — it ends with the first title series. */
 const TRIAL_SLOT="t";
 const trialOn=()=>{try{return regionOn()&&(REGION_LIVE||/regiondev/.test(location.hash||""));}catch(e){return false;}};
 const trialSave=()=>{try{return loadSlot(TRIAL_SLOT);}catch(e){return null;}};
-{const _t=twItems;twItems=function(sv){const it=_t(sv);if(trialOn()){const s=trialSave(),q=it.findIndex(x=>x.k==="quick"),x={k:"trial",t:"ลองเล่นศึกสี่ภาค",s:s?`เล่นค้างไว้ · ปีที่ ${s.season||1} สัปดาห์ ${s.week||1}`:"ค่ายพร้อมชก เริ่มได้ทันที",nw:!s};it.splice(q<0?it.length:q,0,x);}return it;};
+{const _t=twItems;twItems=function(sv){const it=_t(sv);if(trialOn()){const s=trialSave(),q=it.findIndex(x=>x.k==="quick"),x={k:"trial",t:"ลองเล่นศึกสี่ภาค",s:s?`เล่นค้างไว้ · ปีที่ ${s.season||1} สัปดาห์ ${s.week||1}`:"เดโม 1 ภาค · ทีมพร้อมชก",nw:!s};it.splice(q<0?it.length:q,0,x);}return it;};
  const _g=twGo;twGo=function(k){if(k!=="trial"){_g(k);return;}if(!trialOn())return;
   if(trialSave())UI.modal={type:"confirm",title:"ลองเล่นศึกสี่ภาค",text:"มีเกมที่เล่นค้างไว้ จะเล่นต่อหรือเริ่มใหม่? (ไม่เกี่ยวกับเซฟหลักของคุณ)",ok:"เล่นต่อ",yes:"trialcont",no:"เริ่มใหม่",noAct:"trialnew"};
-  else{trialNew();return;}render();};}
+  else UI.modal={type:"demopick"};render();};}
 function trialEnter(){UI.slot=TRIAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};try{AU.resume();}catch(e){}}
-function trialNew(){if(UI.trBusy)return;UI.trBusy=1;UI.modal=null;toast("กำลังเปิดค่าย…");
+function trialNew(r){r=["north","isan","central","south"].includes(r)?r:"north";if(UI.trBusy)return;UI.trBusy=1;UI.modal=null;toast("กำลังเปิดค่าย…");
   Promise.all([fetch(`saves/trial4.json?v=${window.MTM_BUILD||Date.now()}`).then(r=>{if(!r.ok)throw 0;return r.json();}),regionLoad()]).then(([s])=>{UI.trBusy=0;if(!s||!s.F||!s.week)throw 0;if(typeof I18N_FIX==="function")s=I18N_FIX(s);
     s=safeFix(s);if(!s)throw 0;const sv=loadSave();G=s;G.trial=1;G.lb={off:1};G.gid="trial"+Date.now().toString(36);G.newsSeen=PATCH.id;G.seed=Math.floor(Math.random()*1e9);if(sv&&sv.player){G.player={name:sv.player.name,gender:sv.player.gender};if(sv.avatar)G.avatar=sv.avatar;}
     /* v1.91.566: a truck stands in the yard and the first trip can leave this very week — tap it, pick a place, go */
     G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks.vehicle=[...new Set([...(G.decorUnlocks.vehicle||["none"]),"songthaew"])];G.decor={...(G.decor||{}),vehicle:"songthaew"};G.region.nextTripAbs=Math.min(G.region.nextTripAbs||0,((G.season||1)-1)*52+G.week);
-    trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{});}catch(e){}
-    playScene(trialIntro(),()=>{playScene(rgGala(G).filter(s=>s.tr),()=>{G.region.gala=1;G.region.galaDone=1;UI.tab="home";save();AU.startMusic("hub");render();},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
+    demoSet(r);trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{region:r});}catch(e){}
+    playScene(trialIntro(),()=>{playScene(rgGala(G).filter(s=>s.tr),()=>{G.region.gala=1;G.region.galaDone=1;demoBelts();playScene(demoAfter(),()=>{UI.tab="home";save();AU.startMusic("hub");render();},{bg:"camp",look:"train"});},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
   }).catch(e=>{UI.trBusy=0;console.error(e);if(G&&G.trial){G=null;UI.title="menu";}render();toast("เปิดโหมดลองเล่นไม่ได้ ลองใหม่อีกครั้ง");});}
 /* v1.91.553 (Man 26 Dec): a new player waited through 59 lines before the first tap of their own — now about 20; the full gala stays in Story Mode */
-const trialIntro=()=>[
- {n:"coach",t:"ยินดีต้อนรับ ผู้จัดการ ค่ายเราเพิ่งได้แชมป์จังหวัด ตอนนี้ได้รับเชิญไปศึกใหญ่ ตระเวนชกสี่ภาคทั่วประเทศ"},
+const trialIntro=()=>{const D=DEMO_RG[(G.demo||{}).r]||DEMO_RG.north;return [
+ {n:"coach",t:`ยินดีต้อนรับ ผู้จัดการ ค่ายเราเพิ่งได้รับเชิญไปศึกใหญ่สี่ภาค วันนี้ลองลุย${D.n}กันก่อน`},
  {n:"kati",f:"happy",l:"train",t:"กะทิค่ะ! หลานปู่ชัยเจ้าของค่าย หนูพร้อมแล้วค่ะ"},
  {n:"mali",f:"happy",l:"train",t:"มะลิค่ะ~ ยิ้มเก่งที่สุดในค่าย เตะเก่งด้วยนะคะ"},
- {n:"rin",f:"happy",l:"train",t:"รินค่ะ ดูเทปคู่ชกทุกคน จดทุกอย่างลงสมุดดำ"},
- {n:"ploy",f:"happy",l:"train",t:"พลอย พี่คนโตของที่นี่ มีอะไรถามได้"},
- {n:"fah",f:"happy",l:"train",t:"ฟ้า! เก่งที่สุดในค่าย จำชื่อไว้!"},
- {n:"coach",t:"แตะรถหน้าค่าย เลือกจังหวัดบนแผนที่ เลือกคนไปด้วย แล้วออกเดินทางได้เลย"}];
-if(typeof ACT!=="undefined")Object.assign(ACT,{trialnew:()=>trialNew(),
+ {n:"rin",f:"happy",l:"train",t:"รินค่ะ ดูเทปคู่ชกทุกคน จดทุกอย่างลงสมุดดำ"}];};
+/* the tournament opens at the gala; two months on the road happen off screen */
+const demoAfter=()=>{const D=DEMO_RG[(G.demo||{}).r]||DEMO_RG.north;return [
+ {n:"nar",bg:"camp",t:"สองเดือนต่อมา"},
+ {n:"coach",t:`เราเก็บเข็มขัดมาแล้วสองเส้น เหลืออีกสองจังหวัด แล้วไปชิงถ้วยกับ${D.c}`},
+ {n:"kati",f:"happy",l:"train",t:"หนูเก็บกระเป๋าไว้บนรถแล้วค่ะ ไปวันนี้เลยไหมคะ"},
+ {n:"coach",t:"แตะรถหน้าค่าย เลือกจังหวัดบนแผนที่ เลือกคนไปด้วย แล้วออกเดินทางได้เลย"}];};
+if(typeof ACT!=="undefined")Object.assign(ACT,{trialnew:()=>{UI.modal={type:"demopick"};render();},demogo:d=>trialNew(d.v),
  trialcont:()=>{const s0=trialSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("เซฟนี้เปิดกับเวอร์ชันนี้ไม่ได้");return;}G=s;G.trial=1;trialEnter();withArt(()=>{AU.startMusic("hub");if(G.ended)UI.ending=endingScene(G);render();});}});
 /* the way out: a row at the top of Settings, only in the trial camp (the game stays saved) */
-{const _s=settingsHTML;settingsHTML=function(){const h=_s(),r=typeof G!=="undefined"&&G&&G.trial?`<div class="set"><span><b>กำลังลองเล่นศึกสี่ภาค</b><small>บันทึกแยกจากเซฟหลัก กลับมาเล่นต่อได้</small></span><button class="btn sm" data-act="trialexit">กลับหน้าแรก</button></div>`:"";return r?h.replace('<button class="set setguide"',m=>r+m):h;};}
+{const _s=settingsHTML;settingsHTML=function(){const h=_s(),r=typeof G!=="undefined"&&G&&G.trial?`<div class="set"><span><b>กำลังเล่นเดโมศึกสี่ภาค</b><small>บันทึกแยกจากเซฟหลัก กลับมาเล่นต่อได้</small></span><button class="btn sm" data-act="trialexit">กลับหน้าแรก</button></div>`:"";return r?h.replace('<button class="set setguide"',m=>r+m):h;};}
 if(typeof ACT!=="undefined")ACT.trialexit=()=>{save();UI.modal=null;UI.slot=null;ACT.restart();};
 
 /* v1.91.468 (Man, 15 Dec: "invite codes are interesting" → outfits with an effect, no new art):
@@ -34894,7 +34910,7 @@ const ofLv=G=>Math.min(3,(G.fac&&G.fac.shop)||0);
 const ofKinds=G=>{const M=merchOf(G);return LIVE_ITEMS.filter(it=>it.open(G)&&(M.st[it.k]||0)>0).sort((a,b)=>(M.st[b.k]||0)-(M.st[a.k]||0)).slice(0,Math.max(2,SHOP_KINDS[ofLv(G)]||0));};
 const ofStock=G=>ofKinds(G).reduce((n,it)=>n+(merchOf(G).st[it.k]||0),0);
 function ofSale(G){const S=flS(G),now=Date.now(),lv=ofLv(G);if(!S.shopAt)S.shopAt=now-OF_CAP;if(S.shopAt>now)S.shopAt=now; /* first time: a full counter; a clock set back starts again */
-  const el=Math.min(OF_CAP,now-S.shopAt),K=ofKinds(G),st={...merchOf(G).st},cut={};let n=Math.min(ofStock(G),Math.floor(OF_RATE[lv]*el/OF_CAP+1e-6)),got=0,rev=0;
+  const el=Math.min(OF_CAP,now-S.shopAt),K=ofKinds(G),st={...merchOf(G).st},cut={};let n=Math.min(ofStock(G),Math.floor(OF_RATE[lv]*(typeof fanMul==="function"?fanMul(G):1)*el/OF_CAP+1e-6)),got=0,rev=0;
   while(got<n){let any=0;for(const it of K){if(got>=n)break;if(st[it.k]>0){st[it.k]--;cut[it.k]=(cut[it.k]||0)+1;got++;rev+=it.price;any=1;}}if(!any)break;}
   return {n:got,rev,cut,dust:got>=3?Math.min(4,1+Math.floor(got/8)):0,full:el>=OF_CAP,h:el/3600e3,lv};}
 /* (Man: "let the shop wriggle a little, cute") a tiny living stall: a ginger cat minds the counter, blinks and beckons, the hem flutters, the shirts hop, a coin jumps out now and then. One svg, css steps only */
@@ -35843,7 +35859,8 @@ FXN.hdup=(D,t)=>{SV.o(D,t,"triangle",300,.2,.003,.16,860);SV.wood(D,t,.1,1);};
 FXN.hddn=(D,t)=>{SV.o(D,t,"sine",170,.5,.002,.13,64);SV.n(D,t,"lowpass",900,.7,.26,.06);};
 FXN.hdslip=(D,t)=>{for(let i=0;i<4;i++)SV.n(D,t+i*.05,"bandpass",2200-i*260,4,.16,.03);SV.o(D,t+.2,"sine",120,.55,.002,.16,50);SV.n(D,t+.2,"lowpass",700,.7,.3,.08);};
 FXN.hdpat=(D,t)=>{SV.n(D,t,"lowpass",1400,.6,.12,.05);};
-const hdCv=e=>e.target&&e.target.closest&&e.target.closest('canvas.campcv[data-act="campmenu"]'),hdXY=(cv,e)=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*320,(e.clientY-r.top)/r.height*180];};
+const hdCv=e=>{const q=e.target&&e.target.closest?e.target:null,v=q&&q.closest(".tripvan"),c='canvas.campcv[data-act="campmenu"]';return q&&(v?v.parentElement.querySelector(c):q.closest(c));}, /* v1.91.567: the truck's button lies over the picture */
+ hdXY=(cv,e)=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*320,(e.clientY-r.top)/r.height*180];};
 document.addEventListener("pointerdown",e=>{const cv=hdCv(e);if(!cv||!e.isPrimary||e.button>0||HD.mode&&HD.mode!=="land"||!CT.pos||typeof G==="undefined"||!G||UI.modal||UI.scene||mcRM())return;
   const q=hdXY(cv,e),id=ctFind(q[0],q[1]);clearTimeout(HD.tm);HD.want=null;if(!id)return;Object.assign(HD,{want:id,cv,mouse:e.pointerType==="mouse",sx:e.clientX,sy:e.clientY,px:q[0],py:q[1]});HD.tm=setTimeout(()=>hdGrab(id),280);},{passive:true,capture:true});
 document.addEventListener("pointermove",e=>{if(!e.isPrimary||(!HD.want&&!HD.mode))return;if(HD.want){if(Math.hypot(e.clientX-HD.sx,e.clientY-HD.sy)>9){clearTimeout(HD.tm);const id=HD.want;HD.want=null;if(HD.mouse&&hdCv(e))hdGrab(id);}}
@@ -35873,6 +35890,7 @@ function hdHand(P,k,x,y,u,fl){const R=HD_PX[k];R.forEach((r,j)=>{for(let i=0;i<r
 function hdYard(ctx,f,t,S,P,L,POS,D){const cv=ctx.canvas;if(L.lineup||!cv.dataset||cv.dataset.act!=="campmenu")return false;HD.L=L;
   if(!HD.ff){HD.ff=1;setTimeout(()=>{try{document.fonts.load('700 21px "Chakra Petch","IBM Plex Sans Thai",sans-serif',JSON.stringify([CT_SAY,HD_UP,HD_DN,HD_PET]));}catch(e){}},1200);} /* the letters are fetched before the first poke, or the first bubble is blank */
   if(!cv._hd){cv._hd=1;cv.addEventListener("touchmove",e=>{if(HD.mode&&e.cancelable)e.preventDefault();},{passive:false});cv.addEventListener("contextmenu",e=>{if(HD.mode||HD.want||performance.now()<HD.sup)e.preventDefault();});}
+  {const v=cv.parentElement&&cv.parentElement.querySelector(".tripvan");if(v&&!v._hd){v._hd=1;v.addEventListener("touchmove",e=>{if(HD.mode&&e.cancelable)e.preventDefault();},{passive:false});v.addEventListener("contextmenu",e=>{if(HD.mode||HD.want||performance.now()<HD.sup)e.preventDefault();});}}
   if(HD.hey&&t>HD.hey[1]){if(POS[HD.hey[0]]&&!HD.mode)hdLine(HD.hey[0],HD_DN.hey[0]);HD.hey=null;}
   if(HD.id!==f.id||!["hold","fall","land"].includes(HD.mode))return false;if(!G.F[HD.id]||L.shelter){hdEnd();return false;}
   const dt=clamp((t-HD.lt)/1000,.001,.05);HD.lt=t;const T=HD_T[HD.m==="hurt"?"limp":HD.m]||HD_T.x;let sx=1,sy=1,row=T[0],fr=T[1]?Math.floor(t/T[1])%4:0;
@@ -37558,7 +37576,7 @@ function rgSoonHTML(m){const live=REGION_LIVE,q=typeof saArcReq==="function"&&!G
     ${live?"":rgSoonCdHTML()}</div>
     <div class="rgs-b"><h3>${live?"เข้าเล่นได้ 2 ทาง":"วันเปิด เข้าเล่นได้ 2 ทาง"}</h3>
     <ul>${li("envo","จบ Arc 3 ในค่ายของคุณ",loan?"จบแล้ว เหลือรอพลอยกลับมาที่ค่าย แล้วจดหมายเชิญจะมาเอง":done?"คุณจบแล้ว จดหมายเชิญจะมาถึงค่ายเอง":"แพ้หรือชนะก็ได้ จดหมายเชิญจะมาเอง",done?"":rgSoonRoad())}
-    ${li("v_glove","ยังไม่ถึง ลองเดโมก่อนได้","กด \"ลองเล่นศึกสี่ภาค\" ที่หน้าแรก เป็นเซฟแยก ไม่ปนกับค่ายคุณ")}</ul>
+    ${li("v_glove","ยังไม่ถึง ลองเดโมก่อนได้","กด \"ลองเล่นศึกสี่ภาค\" ที่หน้าแรก เล่นได้ 1 ภาค ไม่ปนกับค่ายคุณ")}</ul>
     <p class="wn2f">ครูแดงฝากบอก: มีคน Lv.18 ขึ้นไป ก็เริ่มชกได้</p></div></div>
     <div class="mfoot">${live?`<button class="btn ghost" data-act="rgsoonok">ไว้ก่อน</button><button class="btn primary" data-act="rgsoontry">ลองเล่นเลย ▸</button>`:`<button class="btn primary" data-act="rgsoonok">${m&&m.back?"กลับ":"กลับไปซ้อมรอ ▸"}</button>`}</div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.rgsoon=rgSoonHTML;
@@ -37599,20 +37617,99 @@ if(typeof ACT!=="undefined"){Object.assign(ACT,{fbpopen:()=>fbOpen(),
   fbpclose:()=>{UI.fbp=null;UI.modal=null;render();},
   fbpsend:async()=>{const f=UI.fbp;if(!f||f.st)return;const x=f.x.trim();if(f.m<0&&!x)return;f.st="go";render();
     const r=await ONL.send(`${f.m>=0?`[${FB_MOOD[f.m][1]}] `:""}${f.t.map(i=>"#"+FB_TAG[i]).join(" ")}${x?`\n${x}`:""}`.trim());
-    if(UI.fbp!==f)return;f.st=r==="ok"?"ok":"";if(r==="ok"){try{AU.sfx&&AU.sfx("level");}catch(e){}}else toast(r==="slow"?"ส่งถี่ไปหน่อย รอสักครู่แล้วค่อยส่งอีกครั้งนะคะ":"ส่งไม่สำเร็จ ข้อความยังอยู่ ลองกดส่งอีกครั้งนะคะ");render();}});}
+    if(UI.fbp!==f)return;f.st=r==="ok"?"ok":"";if(r==="ok"){try{window.MTM_STATS&&MTM_STATS.track("feedback_sent",{mood:f.m,topics:f.t.join(","),text:!!x});AU.sfx&&AU.sfx("level");}catch(e){}}else toast(r==="slow"?"ส่งถี่ไปหน่อย รอสักครู่แล้วค่อยส่งอีกครั้งนะคะ":"ส่งไม่สำเร็จ ข้อความยังอยู่ ลองกดส่งอีกครั้งนะคะ");render();}});}
 if(typeof document!=="undefined"){document.addEventListener("input",e=>{const f=UI.fbp;if(!f||!e.target||e.target.id!=="fbptext")return;f.x=e.target.value;const b=document.querySelector('[data-act="fbpsend"]');if(b)b.disabled=f.m<0&&!f.x.trim();});}
 /* once per patch: three weeks after this camp first woke up in it */
-function fbTick(){if(typeof G==="undefined"||!G||G.ended||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home")return;
+function fbTick(){if(typeof G==="undefined"||!G||G.ended||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home"||typeof onStage==="function"&&onStage())return;
   if(fbSeen()===PATCH.id)return;const w=gameWeek(G);if(!G.fbw||G.fbw[0]!==PATCH.id){G.fbw=[PATCH.id,w];return;}
   if(w<G.fbw[1]+FB_AFTER||w<6||(G.newsSeen&&G.newsSeen!==PATCH.id))return;fbSeen(PATCH.id);fbOpen();}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")fbTick();}catch(e){}},5000);
 if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=function(){return _h.apply(this,arguments).replace(/(<div class="cmenu" role="menu">)/,m=>m+`<button class="btn sm" data-act="fbpopen">${PIC("envo")} ส่งความเห็น</button>`);};}
 
+/* v1.91.567: the demo of the four-region chapter (Man 28 Dec) — started by trial.js; loads after arcs.js because it registers modals.
+   One region, three girls on loan, two belts already won, ฿80,000, no camp building; a goodbye card after the first title series. */
+/* ---------- the demo ---------- */
+const DEMO_RG={north:{n:"ภาคเหนือ",c:"ใบบัว"},isan:{n:"ภาคอีสาน",c:"ทับทิม"},central:{n:"ภาคกลาง",c:"อลิเซีย"},south:{n:"ภาคใต้",c:"ชบา"}},DEMO_CASH=80000;
+const demoFace=(i,x="")=>`<i class="dm4" style="background-image:url(${ASSET}rg_four.webp);background-position:${(i*100/3).toFixed(3)}% 0${x}"></i>`;
+function demoSet(r){G.demo={r};G.cash=DEMO_CASH;G.region.first=r;for(const id in G.F){const f=G.F[id];if(f.camp==="player"&&!["kati","mali","rin"].includes(id)){f.camp="demo";G.bookings=(G.bookings||[]).filter(b=>b.a!==id&&b.b!==id);G.offers=(G.offers||[]).filter(o=>o.a!==id&&o.b!==id);}}}
+/* two provinces were won before the player arrived; the "first belt" ceremony belongs to a camp's very first one */
+function demoBelts(){const R=G.region,r=G.demo.r;R.belts[r]=R.belts[r]||{};for(const p of RG[r].prov.slice(0,2))R.belts[r][p]=1;(R.ms=R.ms||{}).belt1=1;(R.arrived=R.arrived||{})[r]=R.arrived[r]||gameWeek(G);}
+if(typeof UPG_MODAL!=="undefined"){
+ UPG_MODAL.demopick=()=>`<div class="wnew wn2 rgs dmo"><div class="rgs-h"><span>DEMO</span><h2>อยากลองภาคไหน</h2></div><p class="wn2l">กะทิ มะลิ ริน พร้อมแล้ว เก็บมาให้ 2 เข็มขัด เหลืออีก 2 แล้วไปชิงถ้วย</p>
+  <div class="dmo-r">${Object.entries(DEMO_RG).map(([k,D],i)=>`<button class="c${i}" data-act="demogo" data-v="${k}">${demoFace(i)}<b>${D.c}</b><small>${D.n}</small></button>`).join("")}</div>
+  <p class="wn2f">เซฟแยก ไม่ปนกับค่ายของคุณ</p></div>`;
+ UPG_MODAL.demoend=()=>{const r=G.demo.r,D=DEMO_RG[r],i=Object.keys(DEMO_RG).indexOf(r),won=G.demo.end==="won",sv=loadSave();
+  return `<div class="wnew wn2 rgs dmo"><div class="rgs-h"><span>${won?"จบเดโม":"จบเดโม · เกือบแล้ว"}</span><h2>${won?"ได้ถ้วยมาแล้ว!":`${D.c}ยังรอคุณอยู่`}</h2></div><div class="dmo-e">${demoFace(i)}<p>${won?"ยังเหลืออีก 3 ภาค และค่ายที่คุณได้สร้างเองตั้งแต่วันแรก":"ปั้นทีมของคุณเองตั้งแต่วันแรก แล้วกลับมาเอาถ้วยใบนี้"}</p></div></div>
+   <div class="mfoot dmo-f"><button class="btn primary" data-act="demoout">${sv?"กลับไปค่ายของคุณ ▸":"เริ่มค่ายของตัวเอง ▸"}</button><button class="btn" data-act="demoagain">ลองอีกภาค</button>${won?"":`<button class="btn" data-act="demoretry">ขอแก้มือ</button>`}<button class="btn ghost" data-act="fbpopen">ส่งความเห็น</button></div>`;};}
+/* the drive or a minigame lies over the page: nothing else may open now */
+const onStage=()=>!!document.querySelector("#roadtrip,.mgame,#minibag,.vn");
+/* the series is over and its scenes have played: say goodbye on the camp page */
+function demoTick(){if(typeof G==="undefined"||!G||!G.demo||G.demo.end||UI.modal||UI.scene||UI.fight||UI.montage||UI.chat||UI.title||UI.ending||UI.replay||onStage())return;const R=G.region,c=R&&R.champ&&R.champ[G.demo.r];
+  if(!c||!(c.state==="won"||c.state==="lost")||R.just||(R.msQ||[]).length)return;G.demo.end=c.state;save();try{window.MTM_STATS&&MTM_STATS.track("trial_end",{region:G.demo.r,won:c.state==="won"});}catch(e){}UI.modal={type:"demoend"};render();try{AU.sfx&&AU.sfx("level");}catch(e){}}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{demoTick();}catch(e){}},2500);
+if(typeof ACT!=="undefined"){const lock=k=>{const o=ACT[k];if(typeof o!=="function")return;ACT[k]=function(){if(typeof G!=="undefined"&&G&&G.demo){toast("เดโมนี้ยังอัปเกรดค่ายไม่ได้ เริ่มค่ายของคุณเองที่หน้าแรกได้เลย");return;}return o.apply(this,arguments);};};
+ for(const k of ["buyfac","hirestaff","hiredept","hiremaster","crewhire","decorbuy","keephire","brhire"])lock(k);
+ Object.assign(ACT,{demoagain:()=>{save();UI.modal={type:"demopick"};render();},demoretry:()=>{G.demo.end=0;const c=G.region.champ[G.demo.r];if(c.state==="lost"){c.letterAbs=gameWeek(G);c.state="letter";c.fid=null;c.w=c.l=c.n=0;}UI.modal=null;save();render();},
+  demoout:()=>{save();UI.modal=null;UI.slot=null;ACT.restart();}});}
+
+/* v1.91.567 (Man 28 Dec: "put the travel button on the truck, or drop it and give the truck a glow or a pin, so it stops covering things"):
+   the hanging "travel" tag is gone. The truck itself is the button: when a trip can be booked it gets a gold pixel rim and a red pin hops over its roof.
+   A camp without a vehicle keeps the pin alone, standing where the vehicle would park. */
+const TK={t:-1e9,s:0,c:{}};
+/* 0 = the map is closed, 1 = the map opens but nothing to book, 2 = ready to go */
+function tkState(G){const n=performance.now();if(n-TK.t<400&&TK.g===G)return TK.s;TK.t=n;TK.g=G;let s=0;
+  try{if(G&&G.region&&typeof REGION!=="undefined"&&REGION.travelOk&&REGION.travelOk(G)){s=1;if(!G.region.trip&&REGION.tripWeek(G)!=null)s=2;}}catch(e){}return TK.s=s;}
+const TK_PIN=["..kkkkk..",".krrrrrk.","krRrrrrrk","krrwwwrrk","krrwwwrrk","krrwwwrrk","krrrrrrdk",".krrrrdk.","..krrdk..","...krk...","....k...."],TK_C={k:"#1b1230",r:"#e23b4e",R:"#ff97a1",d:"#a8222c",w:"#ffffff"};
+function tkPin(ctx,S,x,y,t,hop){const u=1.5*S,k=hop&&!JUICE_RM()?[0,-1,-2,-3,-3,-2,-1,0,0,0][Math.floor(t/90)%10]:0,X=Math.round(x*S-4.5*u),Y=Math.round(y*S-11*u+k*S);
+  TK_PIN.forEach((r,j)=>{for(let i=0;i<9;i++){const c=TK_C[r[i]];if(c){ctx.fillStyle=c;ctx.fillRect(X+Math.round(i*u),Y+Math.round(j*u),Math.ceil(u),Math.ceil(u));}}});}
+/* the rim: the vehicle's own outline in flat gold, drawn behind it a little to every side */
+function tkRim(img,w,h){const k=img.src+w;if(TK.c.k===k)return TK.c.v;const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(img,0,0,w,h);x.globalCompositeOperation="source-in";x.fillStyle="#ffd65a";x.fillRect(0,0,w,h);TK.c={k,v:c};return c;}
+const tkHome=ctx=>{const d=ctx.canvas.dataset;return !!(d&&d.act==="campmenu");};
+function tkBack(ctx,S,G,t,img,x,bot,w,h,dy){if(!tkHome(ctx)||tkState(G)!==2||!img||!img.naturalWidth)return;const W=Math.round(w*S),H=Math.round(h*S),r=tkRim(img,W,H),X=Math.round(x*S),Y=Math.round((bot-h+dy)*S),a=JUICE_RM()?.9:[1,1,.8,.55,.35,.55,.8,1][Math.floor(t/170)%8],D=Math.round(1.6*S),d=Math.round(1.1*S);
+  ctx.save();ctx.globalAlpha=a;for(const [i,j] of [[-D,0],[D,0],[0,-D],[0,D],[-d,-d],[d,-d],[-d,d],[d,d]])ctx.drawImage(r,X+i,Y+j);ctx.restore();}
+function tkFront(ctx,S,G,t,x,top){if(tkHome(ctx)&&tkState(G)===2)tkPin(ctx,S,x,top-1,t,1);}
+function tkBare(ctx,S,G,t){if(!tkHome(ctx))return;const s=tkState(G);if(s)tkPin(ctx,S,268,172,t,s===2);}
+/* a girl standing in front of the truck can still be poked and picked up */
+if(typeof document!=="undefined")document.addEventListener("click",e=>{const v=e.target&&e.target.closest&&e.target.closest(".tripvan");if(!v||e.detail===0||typeof hdXY!=="function")return;const cv=v.parentElement.querySelector("canvas.campcv");if(!cv)return;
+  if(performance.now()<HD.sup){e.stopPropagation();e.preventDefault();return;}
+  const q=hdXY(cv,e),id=CT.pos?ctFind(q[0],q[1]):null;if(id&&(id==="c"||G.F[id])){e.stopPropagation();e.preventDefault();cv.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}));}},true);
+
+/* v1.91.567 (Man 28 Dec, "fix it": the four regions gave the camp itself nothing): a province belt brings its people to the camp.
+   Two of them sign up as students if there is room, and more stop by the shop out front — it sells 4 % faster for every province won (16 belts = 64 %).
+   Nothing here touches a bout, a stat or a price; the shop still sells only what is in the stockroom. */
+const FAN_PCT=4,fanBelts=G=>{const B=G&&G.region&&G.region.belts;if(!B)return 0;let n=0;for(const r in B)for(const p in B[r])if(B[r][p])n++;return Math.min(16,n);};
+const fanMul=G=>1+fanBelts(G)*FAN_PCT/100;
+/* called when the belt is written down (region.js flush) */
+function fanWin(G,dest){const R=G.region;if(!R)return;const n=students(G),add=Math.max(0,Math.min(2,studentCap(G)-n));if(add)G.stu=n+add;(R.fanQ=R.fanQ||[]).push([dest,add]);}
+function fanTick(){if(typeof G==="undefined"||!G||!G.region||!(G.region.fanQ||[]).length||UI.tab!=="home"||UI.modal||UI.scene||UI.fight||UI.montage||UI.title||UI.ending||onStage())return;
+  const [d,n]=G.region.fanQ.shift(),D=typeof ROAD_DEST!=="undefined"&&ROAD_DEST[d];if(!D)return;save();render();toast(n?`แฟนมวย${D.name}ตามมาถึงค่าย · นักเรียน +${n} · ร้านขายไวขึ้น`:`แฟนมวย${D.name}ตามมาถึงค่าย · ร้านขายไวขึ้น`);AU.sfx("gift");}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{fanTick();}catch(e){}},1800);
+
+/* v1.91.567 (Man 28 Dec: "put PostHog on every new spot, in detail"): what the New Year patch added. No names, no typed text — only which button, which place, how long. Loads last, so every action exists by now */
+{const T=(n,o)=>{try{window.MTM_STATS&&MTM_STATS.track(n,o||{});}catch(e){}},W=(k,f)=>{if(typeof ACT==="undefined"||typeof ACT[k]!=="function")return;const o=ACT[k];ACT[k]=function(d,e){try{f(d||{},e);}catch(x){}return o.apply(this,arguments);};},g=()=>typeof G!=="undefined"&&G&&G.player?G:null;
+ /* the popups: how long they were read, and which way out */
+ let pop=null;const mt=()=>UI.modal&&UI.modal.type;setInterval(()=>{try{const m=mt();if(["whatsnew","rgsoon","fbpop","demopick","demoend"].includes(m)){if(!pop||pop.m!==m)pop={m,t:Date.now(),id:UI.modal.id||null};}else if(pop){T("popup_read",{type:pop.m,id:pop.id,s:Math.round((Date.now()-pop.t)/1000)});pop=null;}}catch(e){}},500);
+ W("newsok",()=>T("popup_ok",{type:"whatsnew",id:UI.modal&&UI.modal.id||null}));W("rgsoonok",()=>T("popup_ok",{type:"rgsoon"}));W("rgsoontry",()=>T("popup_ok",{type:"rgsoon_try"}));W("rgsoonopen",()=>T("rgsoon_open",{from:mt()||"page"}));
+ W("fbpopen",()=>T("feedback_open",{from:mt()||UI.tab}));
+ /* the truck and the map */
+ W("rgtravel",(d,e)=>T("travel_open",{from:e&&e.target&&e.target.closest&&e.target.closest(".tripvan")?"truck":mt()||UI.tab,ready:typeof tkState==="function"?tkState(G):null,belts:typeof fanBelts==="function"?fanBelts(G):null}));
+ /* the demo */
+ W("demogo",d=>T("demo_pick",{region:d.v}));for(const k of ["demoout","demoagain","demoretry"])W(k,()=>T("demo_exit",{how:k.slice(4),region:G&&G.demo&&G.demo.r,end:G&&G.demo&&G.demo.end||null,weeks:g()?gameWeek(G):null}));
+ for(const k of ["buyfac","hirestaff","hiredept","hiremaster","crewhire","decorbuy","keephire","brhire"])W(k,d=>{if(g()&&G.demo)T("demo_locked",{what:k,id:d.v||d.id||null});});
+ /* camp activities: covers turned, how it was started, what was picked */
+ let flips=0,at0=0;W("campacts",()=>{flips=0;at0=Date.now();});W("abgo",()=>flips++);W("abview",d=>T("activity_view",{v:d.v}));
+ for(const [k,h] of [["abdo","auto"],["abmg","play"]])W(k,d=>T("activity_start",{id:d.v,how:h,flips,s:at0?Math.round((Date.now()-at0)/1000):null,view:SETTINGS.actView||"album"}));
+ /* the shop in front of the camp, gifts, AUTO */
+ W("merchopen",()=>T("shop_order_open",{from:document.querySelector(".oflow")?"low_strip":mt()||UI.tab,lv:g()&&G.fac&&G.fac.shop||0}));W("buyfac",d=>{if(d.v==="shop"&&g()&&!G.demo)T("shop_upgrade",{from:G.fac.shop||0});});
+ W("grpick",d=>T("gift_wheel",{pick:d.v||d.i||null,how:"wheel"}));W("grall",()=>T("gift_wheel",{how:"choose_myself"}));W("svgive",d=>T("gift_souvenir",{id:d.v,girl:d.id}));
+ W("fauto",()=>T("auto_toggle",{on:!(UI.fight&&UI.fight.auto),tier:UI.fight&&UI.fight.b&&UI.fight.b.tier||null}));
+ if(typeof fanWin==="function"){const o=fanWin;fanWin=function(G2,d){const n=students(G2),r=o.apply(this,arguments);T("belt_fans",{dest:d,students:students(G2)-n,belts:fanBelts(G2)+1});return r;};}}
+
 </script>
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="d540ecd8b2";
+var B="e940cda3b7";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";

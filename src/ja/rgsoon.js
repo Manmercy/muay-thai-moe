@@ -21,7 +21,7 @@ function rgSoonHTML(m){const live=REGION_LIVE,q=typeof saArcReq==="function"&&!G
     ${live?"":rgSoonCdHTML()}</div>
     <div class="rgs-b"><h3>${live?"遊び方は2通り":"開幕後の遊び方は2通り"}</h3>
     <ul>${li("envo","自分のジムで Arc 3 をクリア",loan?"クリア済み。プロイがジムに戻れば招待状が届きます":done?"クリア済み。招待状がジムに届きます":"勝っても負けても、招待状が届きます",done?"":rgSoonRoad())}
-    ${li("v_glove","まだなら体験版から","タイトル画面の「四地方の戦いを試す」から。別セーブなので自分のジムには影響なし")}</ul>
+    ${li("v_glove","まだなら体験版から","タイトルの「四地方を試す」で1地方だけ遊べる。自分のジムとは別")}</ul>
     <p class="wn2f">クルー・デーンより：Lv.18以上の選手が一人いれば始められます</p></div></div>
     <div class="mfoot">${live?`<button class="btn ghost" data-act="rgsoonok">あとで</button><button class="btn primary" data-act="rgsoontry">今すぐ試す ▸</button>`:`<button class="btn primary" data-act="rgsoonok">${m&&m.back?"戻る":"練習しながら待つ ▸"}</button>`}</div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.rgsoon=rgSoonHTML;

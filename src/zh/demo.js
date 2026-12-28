@@ -1,0 +1,25 @@
+/* v1.91.567: the demo of the four-region chapter (Man 28 Dec) — started by trial.js; loads after arcs.js because it registers modals.
+   One region, three girls on loan, two belts already won, ฿80,000, no camp building; a goodbye card after the first title series. */
+/* ---------- the demo ---------- */
+const DEMO_RG={north:{n:"北部",c:"拜布"},isan:{n:"东北部（伊森）",c:"塔婷"},central:{n:"中部",c:"艾丽西亚"},south:{n:"南部",c:"查芭"}},DEMO_CASH=80000;
+const demoFace=(i,x="")=>`<i class="dm4" style="background-image:url(${ASSET}rg_four.webp);background-position:${(i*100/3).toFixed(3)}% 0${x}"></i>`;
+function demoSet(r){G.demo={r};G.cash=DEMO_CASH;G.region.first=r;for(const id in G.F){const f=G.F[id];if(f.camp==="player"&&!["kati","mali","rin"].includes(id)){f.camp="demo";G.bookings=(G.bookings||[]).filter(b=>b.a!==id&&b.b!==id);G.offers=(G.offers||[]).filter(o=>o.a!==id&&o.b!==id);}}}
+/* two provinces were won before the player arrived; the "first belt" ceremony belongs to a camp's very first one */
+function demoBelts(){const R=G.region,r=G.demo.r;R.belts[r]=R.belts[r]||{};for(const p of RG[r].prov.slice(0,2))R.belts[r][p]=1;(R.ms=R.ms||{}).belt1=1;(R.arrived=R.arrived||{})[r]=R.arrived[r]||gameWeek(G);}
+if(typeof UPG_MODAL!=="undefined"){
+ UPG_MODAL.demopick=()=>`<div class="wnew wn2 rgs dmo"><div class="rgs-h"><span>DEMO</span><h2>想试哪个地区？</h2></div><p class="wn2l">卡蒂、茉莉、琳已就绪。已有2条腰带，再拿2条就去争夺奖杯</p>
+  <div class="dmo-r">${Object.entries(DEMO_RG).map(([k,D],i)=>`<button class="c${i}" data-act="demogo" data-v="${k}">${demoFace(i)}<b>${D.c}</b><small>${D.n}</small></button>`).join("")}</div>
+  <p class="wn2f">独立存档，不影响你的拳馆</p></div>`;
+ UPG_MODAL.demoend=()=>{const r=G.demo.r,D=DEMO_RG[r],i=Object.keys(DEMO_RG).indexOf(r),won=G.demo.end==="won",sv=loadSave();
+  return `<div class="wnew wn2 rgs dmo"><div class="rgs-h"><span>${won?"试玩结束":"试玩结束 · 差一点"}</span><h2>${won?"奖杯到手了！":`${D.c}还在等你`}</h2></div><div class="dmo-e">${demoFace(i)}<p>${won?"还有三个地区，以及一家由你从第一天亲手建起的拳馆":"从第一天开始培养自己的队伍，再回来拿这座奖杯"}</p></div></div>
+   <div class="mfoot dmo-f"><button class="btn primary" data-act="demoout">${sv?"回到你的拳馆 ▸":"开一家自己的拳馆 ▸"}</button><button class="btn" data-act="demoagain">试试别的地区</button>${won?"":`<button class="btn" data-act="demoretry">再打一次</button>`}<button class="btn ghost" data-act="fbpopen">发送反馈</button></div>`;};}
+/* the drive or a minigame lies over the page: nothing else may open now */
+const onStage=()=>!!document.querySelector("#roadtrip,.mgame,#minibag,.vn");
+/* the series is over and its scenes have played: say goodbye on the camp page */
+function demoTick(){if(typeof G==="undefined"||!G||!G.demo||G.demo.end||UI.modal||UI.scene||UI.fight||UI.montage||UI.chat||UI.title||UI.ending||UI.replay||onStage())return;const R=G.region,c=R&&R.champ&&R.champ[G.demo.r];
+  if(!c||!(c.state==="won"||c.state==="lost")||R.just||(R.msQ||[]).length)return;G.demo.end=c.state;save();try{window.MTM_STATS&&MTM_STATS.track("trial_end",{region:G.demo.r,won:c.state==="won"});}catch(e){}UI.modal={type:"demoend"};render();try{AU.sfx&&AU.sfx("level");}catch(e){}}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{demoTick();}catch(e){}},2500);
+if(typeof ACT!=="undefined"){const lock=k=>{const o=ACT[k];if(typeof o!=="function")return;ACT[k]=function(){if(typeof G!=="undefined"&&G&&G.demo){toast("试玩版不能升级拳馆，回标题页开一家自己的吧");return;}return o.apply(this,arguments);};};
+ for(const k of ["buyfac","hirestaff","hiredept","hiremaster","crewhire","decorbuy","keephire","brhire"])lock(k);
+ Object.assign(ACT,{demoagain:()=>{save();UI.modal={type:"demopick"};render();},demoretry:()=>{G.demo.end=0;const c=G.region.champ[G.demo.r];if(c.state==="lost"){c.letterAbs=gameWeek(G);c.state="letter";c.fid=null;c.w=c.l=c.n=0;}UI.modal=null;save();render();},
+  demoout:()=>{save();UI.modal=null;UI.slot=null;ACT.restart();}});}

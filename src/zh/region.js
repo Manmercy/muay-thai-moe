@@ -83,11 +83,12 @@ const RG_LV={belt:n=>29+Math.round(8*Math.min(15,n||0)/15),champ:cups=>39+2*Math
    province champions. The first seven belts now climb from there and meet the old line at the eighth; regional champions and the Naka League are as they were.
    First edition only — later editions and the try-it camp (its team is tuned to win) keep the old line. [strength, level shown] */
 const RG_EARLY=[[20,18],[20.4,20],[20.9,22],[21.4,25],[22,28],[22.6,30],[23,31]];
-const rgEarly=(G,n)=>rgEd(G)===1&&!G.trial?RG_EARLY[n]||null:null;
+const rgEarly=(G,n)=>rgEd(G)===1&&(!G.trial||G.demo)?RG_EARLY[n]||null:null;
 const rgBeltT=(G,n)=>(rgEarly(G,n)||[RG_FIX.belt(n)])[0],rgBeltLv=(G,n)=>(rgEarly(G,n)||[0,RG_LV.belt(n)])[1];
+/* v1.91.567: the demo (demo.js) meets the same first belts and first champion as a real camp does */
 /* v1.91.559 (Man 26 Dec): the first regional champion, whichever region comes first, stands at Lv.30 (was 39): a Lv.23 team wins her series about half the time (13% before),
    a Lv.28 team 73% (25%), a camp that has just arrived 9%. Champions two to four, later editions and the try-it camp are unchanged. */
-const RG_CH1={lv:30,t:-1.4},rgCh1=(G,r)=>rgEd(G)===1&&!G.trial&&!((G.region.cups||[]).length)&&!(G.region.nc&&G.region.nc[r]);
+const RG_CH1={lv:30,t:-1.4},rgCh1=(G,r)=>rgEd(G)===1&&(!G.trial||G.demo)&&!((G.region.cups||[]).length)&&!(G.region.nc&&G.region.nc[r]);
 const RG_LADDER={belt:n=>RG_LADDER.b0+n*RG_LADDER.bs,champ:(cups,tries)=>RG_LADDER.c0+cups*RG_LADDER.cs-Math.min(RG_RETRY.sMax,tries||0)*.15,b0:24.9,bs:.027,c0:24.8,cs:.15};
 const RG_OPP={chiangrai:"高甘·梅赛馆",nan:"南蓬·难城之子",uttaradit:"通迪·断刀门",lampang:"铁马·马车之子",
  udon:"红莲·农汉",khonkaen:"迈考·春那博之子",buriram:"赛法·帕侬蓝",ubon:"天通·湄公河畔",
@@ -2048,7 +2049,7 @@ const REGION={
       if(rg.local){const T=R.trip,abs=T&&T.abs!=null?T.abs:gameWeek(G);R.trip=null;R.nextTripAbs=Math.max(R.nextTripAbs||0,abs+RG_TRIP_GAP);(R.gc=R.gc||[]).push(p.b);continue;} /* v1.91.93: the local ring pays a purse, no belt */
       this.lbAdd(G,p.a,"pc:"+dest,p.res,p.stop);
       rgTouch(G,RG_CID[r]);const T=R.trip,abs=T&&T.bid===p.bid?T.abs:gameWeek(G);
-      if(p.res==="W"){R.belts[r]=R.belts[r]||{};R.belts[r][dest]=1;if(rgTierOn()){const of=G.F[p.b],tk=(of&&of.rgTier)||rgTierK(G),TD=RG_TIER[tk];if(TD.dust){G.dust=(G.dust||0)+TD.dust;G.log=G.log||[];G.log.push(`✦ 难度：${TD.n} · 星屑 +${TD.dust}`);}if(tk==="hard")(R.hardB=R.hardB||{})[dest]=1;}G.log=G.log||[];G.log.push(`${G.F[p.a]?G.F[p.a].name:""}夺得府冠军腰带：${D.name}!`);if(G.F[p.a])recordHonor(G,"rgbelt",p.a,G.F[p.a].div,G.week,dest,G.F[p.b]?G.F[p.b].name:this.oppName(G,dest),p.b);rgMsQ(G,{k:"belt1",id:p.a,dest}); /* v1.91.14 (Man): a province belt gets the same ceremony as the main game */
+      if(p.res==="W"){R.belts[r]=R.belts[r]||{};if(!R.belts[r][dest]&&typeof fanWin==="function")fanWin(G,dest);R.belts[r][dest]=1;if(rgTierOn()){const of=G.F[p.b],tk=(of&&of.rgTier)||rgTierK(G),TD=RG_TIER[tk];if(TD.dust){G.dust=(G.dust||0)+TD.dust;G.log=G.log||[];G.log.push(`✦ 难度：${TD.n} · 星屑 +${TD.dust}`);}if(tk==="hard")(R.hardB=R.hardB||{})[dest]=1;}G.log=G.log||[];G.log.push(`${G.F[p.a]?G.F[p.a].name:""}夺得府冠军腰带：${D.name}!`);if(G.F[p.a])recordHonor(G,"rgbelt",p.a,G.F[p.a].div,G.week,dest,G.F[p.b]?G.F[p.b].name:this.oppName(G,dest),p.b);rgMsQ(G,{k:"belt1",id:p.a,dest}); /* v1.91.14 (Man): a province belt gets the same ceremony as the main game */
         if(this.beltCount(G,r)===4&&R.champ[r].state==="locked"){rgMsQ(G,{k:"ticket",r});R.champ[r].state="letter";this.champFighter(G,r);
           rgOrg(G,r,`${RG_TITLE[r]}：四条腰带已集齐`,`诗里猜拳馆经理 您好
 
@@ -2476,9 +2477,9 @@ ${RG[r].champ}（${RG[r].name}冠军）再次接受地区冠军挑战 · 重赛�
     if(been.length)return been.includes(R.first)?R.first:been.sort((a,b)=>this.beltCount(G,b)-this.beltCount(G,a))[0];
     if(R.first)return R.first;const D=R.trip&&ROAD_DEST[R.trip.dest];return D?D.r:null;},
   regPick(G){const R=G.region;return !!R&&rgEd(G)===1&&R.close==null&&!this.regFirst(G);},
-  regAll(G){const R=G.region;return !!R&&(rgEd(G)>1||R.close!=null||RG_ORDER.some(r=>this.beltCount(G,r)>=2||(R.cups||[]).includes(r)));},
+  regAll(G){const R=G.region;return !!R&&!G.demo&&(rgEd(G)>1||R.close!=null||RG_ORDER.some(r=>this.beltCount(G,r)>=2||(R.cups||[]).includes(r)));},
   regOpen(G,r){const R=G.region;if(!R)return false;return this.regAll(G)||!!this.beltCount(G,r)||!!(R.arrived||{})[r]||this.regFirst(G)===r;},
-  regNeed(){const f=this.regFirst(G);return f?`先在${RG[f].name}拿下 2 条腰带`:"请先选择第一个地区";},
+  regNeed(){if(G.demo)return "完整版可玩";const f=this.regFirst(G);return f?`先在${RG[f].name}拿下 2 条腰带`:"请先选择第一个地区";},
   /* v1.91.560: what one trip to a region costs with the whole team aboard, nearest to farthest province, rounded to ฿100 */
   regCost(G,r){const keep=UI.rgParty,ids=roster(G).filter(f=>!f.injury||f.injury<3).map(f=>f.id);UI.rgParty=null;UI.rgParty=ids.slice(0,Math.max(1,roadSeats(G)));
     const abs=this.base(G)+(this.tripWeek(G)||G.week),L=RG[r].prov.map(p=>Math.round(roadPlan(G,p,null,abs).total/100)*100),n=UI.rgParty.length;UI.rgParty=keep;return {lo:Math.min(...L),hi:Math.max(...L),n};},

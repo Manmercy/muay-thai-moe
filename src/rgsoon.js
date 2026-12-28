@@ -21,7 +21,7 @@ function rgSoonHTML(m){const live=REGION_LIVE,q=typeof saArcReq==="function"&&!G
     ${live?"":rgSoonCdHTML()}</div>
     <div class="rgs-b"><h3>${live?"เข้าเล่นได้ 2 ทาง":"วันเปิด เข้าเล่นได้ 2 ทาง"}</h3>
     <ul>${li("envo","จบ Arc 3 ในค่ายของคุณ",loan?"จบแล้ว เหลือรอพลอยกลับมาที่ค่าย แล้วจดหมายเชิญจะมาเอง":done?"คุณจบแล้ว จดหมายเชิญจะมาถึงค่ายเอง":"แพ้หรือชนะก็ได้ จดหมายเชิญจะมาเอง",done?"":rgSoonRoad())}
-    ${li("v_glove","ยังไม่ถึง ลองเดโมก่อนได้","กด \"ลองเล่นศึกสี่ภาค\" ที่หน้าแรก เป็นเซฟแยก ไม่ปนกับค่ายคุณ")}</ul>
+    ${li("v_glove","ยังไม่ถึง ลองเดโมก่อนได้","กด \"ลองเล่นศึกสี่ภาค\" ที่หน้าแรก เล่นได้ 1 ภาค ไม่ปนกับค่ายคุณ")}</ul>
     <p class="wn2f">ครูแดงฝากบอก: มีคน Lv.18 ขึ้นไป ก็เริ่มชกได้</p></div></div>
     <div class="mfoot">${live?`<button class="btn ghost" data-act="rgsoonok">ไว้ก่อน</button><button class="btn primary" data-act="rgsoontry">ลองเล่นเลย ▸</button>`:`<button class="btn primary" data-act="rgsoonok">${m&&m.back?"กลับ":"กลับไปซ้อมรอ ▸"}</button>`}</div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.rgsoon=rgSoonHTML;

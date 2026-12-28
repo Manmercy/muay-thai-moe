@@ -21,7 +21,7 @@ function rgSoonHTML(m){const live=REGION_LIVE,q=typeof saArcReq==="function"&&!G
     ${live?"":rgSoonCdHTML()}</div>
     <div class="rgs-b"><h3>${live?"两种进入方式":"开放后有两种进入方式"}</h3>
     <ul>${li("envo","在你的拳馆通关 Arc 3",loan?"已通关，等珀洛伊回到拳馆，邀请函就会送来":done?"你已通关，邀请函会送到拳馆":"无论输赢，邀请函都会自己送来",done?"":rgSoonRoad())}
-    ${li("v_glove","还没到？先玩试玩版","在标题画面点“试玩四地区之战”，独立存档，不影响你的拳馆")}</ul>
+    ${li("v_glove","还没到？先玩试玩版","在标题页点“试玩四区争霸”，可玩一个地区，与你的拳馆分开")}</ul>
     <p class="wn2f">红教练提醒：有一名Lv.18以上的拳手就能开始</p></div></div>
     <div class="mfoot">${live?`<button class="btn ghost" data-act="rgsoonok">以后再说</button><button class="btn primary" data-act="rgsoontry">现在试玩 ▸</button>`:`<button class="btn primary" data-act="rgsoonok">${m&&m.back?"返回":"先去训练等着 ▸"}</button>`}</div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.rgsoon=rgSoonHTML;

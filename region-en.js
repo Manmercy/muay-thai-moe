@@ -367,11 +367,12 @@ const RG_LV={belt:n=>29+Math.round(8*Math.min(15,n||0)/15),champ:cups=>39+2*Math
    province champions. The first seven belts now climb from there and meet the old line at the eighth; regional champions and the Naka League are as they were.
    First edition only — later editions and the try-it camp (its team is tuned to win) keep the old line. [strength, level shown] */
 const RG_EARLY=[[20,18],[20.4,20],[20.9,22],[21.4,25],[22,28],[22.6,30],[23,31]];
-const rgEarly=(G,n)=>rgEd(G)===1&&!G.trial?RG_EARLY[n]||null:null;
+const rgEarly=(G,n)=>rgEd(G)===1&&(!G.trial||G.demo)?RG_EARLY[n]||null:null;
 const rgBeltT=(G,n)=>(rgEarly(G,n)||[RG_FIX.belt(n)])[0],rgBeltLv=(G,n)=>(rgEarly(G,n)||[0,RG_LV.belt(n)])[1];
+/* v1.91.567: the demo (demo.js) meets the same first belts and first champion as a real camp does */
 /* v1.91.559 (Man 26 Dec): the first regional champion, whichever region comes first, stands at Lv.30 (was 39): a Lv.23 team wins her series about half the time (13% before),
    a Lv.28 team 73% (25%), a camp that has just arrived 9%. Champions two to four, later editions and the try-it camp are unchanged. */
-const RG_CH1={lv:30,t:-1.4},rgCh1=(G,r)=>rgEd(G)===1&&!G.trial&&!((G.region.cups||[]).length)&&!(G.region.nc&&G.region.nc[r]);
+const RG_CH1={lv:30,t:-1.4},rgCh1=(G,r)=>rgEd(G)===1&&(!G.trial||G.demo)&&!((G.region.cups||[]).length)&&!(G.region.nc&&G.region.nc[r]);
 const RG_LADDER={belt:n=>RG_LADDER.b0+n*RG_LADDER.bs,champ:(cups,tries)=>RG_LADDER.c0+cups*RG_LADDER.cs-Math.min(RG_RETRY.sMax,tries||0)*.15,b0:24.9,bs:.027,c0:24.8,cs:.15};
 const RG_OPP={chiangrai:"Kaewkan Sor Mae Sai",nan:"Namphueng Luk Muang Nan",uttaradit:"Thongdee Sit Dap Hak",lampang:"Ma Lek Luk Rot Ma",
  udon:"Buadaeng Nong Han",khonkaen:"Maikaew Luk Chonnabot",buriram:"Saifah Phanom Rung",ubon:"Thianthong Rim Khong",
@@ -2332,7 +2333,7 @@ const REGION={
       if(rg.local){const T=R.trip,abs=T&&T.abs!=null?T.abs:gameWeek(G);R.trip=null;R.nextTripAbs=Math.max(R.nextTripAbs||0,abs+RG_TRIP_GAP);(R.gc=R.gc||[]).push(p.b);continue;} /* v1.91.93: the local ring pays a purse, no belt */
       this.lbAdd(G,p.a,"pc:"+dest,p.res,p.stop);
       rgTouch(G,RG_CID[r]);const T=R.trip,abs=T&&T.bid===p.bid?T.abs:gameWeek(G);
-      if(p.res==="W"){R.belts[r]=R.belts[r]||{};R.belts[r][dest]=1;if(rgTierOn()){const of=G.F[p.b],tk=(of&&of.rgTier)||rgTierK(G),TD=RG_TIER[tk];if(TD.dust){G.dust=(G.dust||0)+TD.dust;G.log=G.log||[];G.log.push(`✦ ${TD.n} · stardust +${TD.dust}`);}if(tk==="hard")(R.hardB=R.hardB||{})[dest]=1;}G.log=G.log||[];G.log.push(`${G.F[p.a]?G.F[p.a].name:""} wins the provincial belt of ${D.name}!`);if(G.F[p.a])recordHonor(G,"rgbelt",p.a,G.F[p.a].div,G.week,dest,G.F[p.b]?G.F[p.b].name:this.oppName(G,dest),p.b);rgMsQ(G,{k:"belt1",id:p.a,dest}); /* v1.91.14 (Man): a province belt gets the same ceremony as the main game */
+      if(p.res==="W"){R.belts[r]=R.belts[r]||{};if(!R.belts[r][dest]&&typeof fanWin==="function")fanWin(G,dest);R.belts[r][dest]=1;if(rgTierOn()){const of=G.F[p.b],tk=(of&&of.rgTier)||rgTierK(G),TD=RG_TIER[tk];if(TD.dust){G.dust=(G.dust||0)+TD.dust;G.log=G.log||[];G.log.push(`✦ ${TD.n} · stardust +${TD.dust}`);}if(tk==="hard")(R.hardB=R.hardB||{})[dest]=1;}G.log=G.log||[];G.log.push(`${G.F[p.a]?G.F[p.a].name:""} wins the provincial belt of ${D.name}!`);if(G.F[p.a])recordHonor(G,"rgbelt",p.a,G.F[p.a].div,G.week,dest,G.F[p.b]?G.F[p.b].name:this.oppName(G,dest),p.b);rgMsQ(G,{k:"belt1",id:p.a,dest}); /* v1.91.14 (Man): a province belt gets the same ceremony as the main game */
         if(this.beltCount(G,r)===4&&R.champ[r].state==="locked"){rgMsQ(G,{k:"ticket",r});R.champ[r].state="letter";this.champFighter(G,r);
           rgOrg(G,r,`${RG_TITLE[r]}: all four belts won`,`Dear Manager of Sirichai Camp,
 
@@ -2760,9 +2761,9 @@ ${RG[r].champ}, the new champion of ${RG[r].name} is open to a title challenge a
     if(been.length)return been.includes(R.first)?R.first:been.sort((a,b)=>this.beltCount(G,b)-this.beltCount(G,a))[0];
     if(R.first)return R.first;const D=R.trip&&ROAD_DEST[R.trip.dest];return D?D.r:null;},
   regPick(G){const R=G.region;return !!R&&rgEd(G)===1&&R.close==null&&!this.regFirst(G);},
-  regAll(G){const R=G.region;return !!R&&(rgEd(G)>1||R.close!=null||RG_ORDER.some(r=>this.beltCount(G,r)>=2||(R.cups||[]).includes(r)));},
+  regAll(G){const R=G.region;return !!R&&!G.demo&&(rgEd(G)>1||R.close!=null||RG_ORDER.some(r=>this.beltCount(G,r)>=2||(R.cups||[]).includes(r)));},
   regOpen(G,r){const R=G.region;if(!R)return false;return this.regAll(G)||!!this.beltCount(G,r)||!!(R.arrived||{})[r]||this.regFirst(G)===r;},
-  regNeed(){const f=this.regFirst(G);return f?`Win 2 belts in ${RG[f].name} first`:"Pick your first region first";},
+  regNeed(){if(G.demo)return "In the full game";const f=this.regFirst(G);return f?`Win 2 belts in ${RG[f].name} first`:"Pick your first region first";},
   /* v1.91.560: what one trip to a region costs with the whole team aboard, nearest to farthest province, rounded to ฿100 */
   regCost(G,r){const keep=UI.rgParty,ids=roster(G).filter(f=>!f.injury||f.injury<3).map(f=>f.id);UI.rgParty=null;UI.rgParty=ids.slice(0,Math.max(1,roadSeats(G)));
     const abs=this.base(G)+(this.tripWeek(G)||G.week),L=RG[r].prov.map(p=>Math.round(roadPlan(G,p,null,abs).total/100)*100),n=UI.rgParty.length;UI.rgParty=keep;return {lo:Math.min(...L),hi:Math.max(...L),n};},
@@ -7985,7 +7986,8 @@ Object.assign(REGION,{
     const shades=RG_ORDER.filter(r=>!open(r)).map(r=>`<img class="rm-ly" src="${ASSET}rmap_lk_${r}.webp" alt="">`).join("")+(sr?`<img class="rm-ly rm-ol" src="${ASSET}rmap_ol_${sr}.webp" alt="">`:"");
     const sp=sel?RM_PIN[sel]:null,route=sp?rmRoute(sel):"";
     const car=roadCarKey(G),ft=roadFuelOf(car),fp=roadFuel(G,gameWeek(G),ft),fb=roadFuelBand(fp,ft),belts=this.beltTotal(G);
-    const say=T?"Trip already booked":!wk?"No free week left this year":free?"Tap your first province":this.regAll(G)?"Tap where you want to go":`2 belts open the other 3 regions`;
+    const dm=G.demo?4-Object.values((G.region.belts||{})[G.demo.r]||{}).filter(Boolean).length:0; /* v1.91.567: the demo counts down to its title series */
+    const say=T?"Trip already booked":!wk?"No free week left this year":G.demo?dm>0?`Belts still to win: ${dm}`:"Waiting for the title bout":free?"Tap your first province":this.regAll(G)?"Tap where you want to go":`2 belts open the other 3 regions`;
     return `<div class="rmp${sel?" has":""}"><div class="rm-view">${rmSide(G,car,ft,fp,fb,belts)}<div class="rm-map" style="--sh:${sp?Math.max(0,(sp[1]-92)/333*100).toFixed(1):0}%"><img class="rm-base" alt="Map of Thailand" src="${ASSET}rmap.webp">${shades}${route}
         ${rmLife(G,at)}<div class="rm-camp" style="${at(RM_CAMP[0],RM_CAMP[1])}"><i>${rmVan()}</i><span>Our camp</span></div>${pins}${rmBoss(G,at)}
         <div class="rm-top"><h2>Where to?</h2><p>${say}</p><span class="rtchip" id="rmcash">${PIC("coin")}<b class="num">${fmt(G.cash)}</b></span></div>
@@ -8105,7 +8107,6 @@ if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo
 .rmc-f{display:grid;place-items:center;border:0;min-height:40px;padding:0 2px 4px;margin:0 3px 3px;font-family:inherit;font-weight:700;font-size:14px;line-height:1;color:#fff;background:#4b3d80;box-shadow:0 0 0 2px #120c22,inset 0 3px 0 #8a78cc,inset 0 -5px 0 #2b2150;cursor:pointer}.rmc-f:active{transform:translateY(2px);box-shadow:0 0 0 2px #120c22,inset 0 3px 0 #2b2150}.rmc-f:disabled,span.rmc-f{color:#8f86a8;background:#1e1734;box-shadow:none;transform:none;cursor:default}.rmc.ft{box-shadow:inset 0 0 0 3px #ffd65a,0 0 0 2px #e23b4e}.rmc.ft .rmc-f{background:#e23b4e;color:#fff;box-shadow:0 0 0 2px #120c22,inset 0 3px 0 #ff97a1,inset 0 -5px 0 #8a1c30}.rmc.full{opacity:.55}.rmc.coach.on span.rmc-f{color:#ffe9b0}
 .rm-pl footer{display:grid;gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#120c22;box-shadow:0 -3px 0 #2c2248}.rm-pl footer p{margin:0;font-size:13px}.rm-bill{position:relative}.rm-bill>div{position:absolute;left:-10px;right:-10px;bottom:100%;background:#1b1430;box-shadow:0 -3px 0 #d9a21b;padding:8px 12px;z-index:5}.rm-bill summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;min-height:30px;font-size:15px;list-style:none}.rm-bill summary::-webkit-details-marker{display:none}.rm-bill summary span::after{content:" ▴";color:var(--muted)}.rm-bill[open] summary span::after{content:" ▾"}.rm-bill small{color:var(--muted)}.rm-bill .kv-row{font-size:13px}.rm-bill .num{white-space:nowrap}
 .rm-go{min-height:54px;display:grid;justify-items:center;align-content:center;gap:0;width:100%}.rm-go b{font-size:18px;line-height:1.2}.rm-go small{font-size:12px;opacity:.9;font-weight:400}
-.tripvan{position:absolute;right:1.5%;bottom:0;width:25%;height:24%;z-index:5;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.tripvan:focus-visible{outline:2px dashed #ffcf4a}.tripvan:active{background:rgba(255,226,122,.18)}
 @media (min-resolution:1.5dppx){.rm-pl{--dprc:.875}}@media (min-resolution:2.5dppx){.rm-pl{--dprc:.583}}
 @media (max-height:600px) and (max-width:760px){.rm-ph{height:58px}.rm-vs{height:92px}.rmc .face{width:48px;height:48px}.rm-bd{gap:6px}}
 @media (max-width:379px){.rm-top h2{font-size:18px;top:-38px}.rm-side{width:136px}.rm-book{font-size:13px;gap:6px;padding-left:6px;white-space:nowrap}}@media (max-width:760px) and (max-height:760px){.rm-side{gap:9px}.rm-tot p:nth-of-type(n+2){display:none}.rm-ph{height:56px}.rm-pump canvas{height:92px}}
@@ -8442,7 +8443,7 @@ function rhStep(){if(typeof G==="undefined"||!G||!G.region||G.casual||!regionOn(
   const R=G.region,M=UI.modal,mt=M&&M.type;return rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhPlanner(R,mt)||rhRookie(M)||rhBranch(M,mt)||rhCoach(M);}
 /* the way to the travel map from wherever the player is: the button on the regional tab, or the signpost on the camp picture */
 function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,mode:"tap",sel:['.rg-path [data-act="rgtravel"]:not([disabled])'],t};
-  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripvan",".tripspot"],t};}
+  if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[".tripvan"],t};}
 function rhTravel(R,M,mt){if(!REGION.travelOk(G)||!gtDone("rg_how")||rhOff("rg")||gtDone("rg_go"))return null;
   if(rhBeen(R)){RH_KEYS.rg.forEach(gtMark);return null;}
   if(!M)return rhNew("rg_sign")&&REGION.tripWeek(G)?rhToMap("rg_sign","Time to win some belts. Tap the <b>camp truck</b>"):null;

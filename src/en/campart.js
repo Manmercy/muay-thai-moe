@@ -127,9 +127,10 @@ function campArt(ctx,G,t){
   const look=campLook(G);if(look>=6){EX.push({y:60,f:()=>{for(let i=0;i<30;i++){const u=i/29;P(84+u*186,70+Math.sin(u*Math.PI)*10,1.5,1.5,["#ffd36b","#ff7b8a","#8ad7ff"][(Math.floor(t/400)+i)%3]);}}});for(let i=0;i<30;i+=3){const u=i/29;LIGHTS.push([84+u*186,70+Math.sin(u*Math.PI)*10,7,.6]);}}
   // vehicle: idling (a little shake, exhaust); long ones are kept to the slot
   if(p.car!=="none"){const [w0,h0]=dimOf("car_"+p.car),sc=Math.min(1,96/w0),w=w0*sc,x=300-w;
-    EX.push({y:179,f:()=>{caShadow(ctx,S,x,180,w);spr(ctx,"car_"+p.car,x,180,sc,(Math.floor(t/70)%3===0)?-.5:0);
+    EX.push({y:179,f:()=>{caShadow(ctx,S,x,180,w);const dy=(Math.floor(t/70)%3===0)?-.5:0;tkBack(ctx,S,G,t,caImg("car_"+p.car),x,180,w,h0*sc,dy);spr(ctx,"car_"+p.car,x,180,sc,dy);
       for(let q=0;q<3;q++){const ph=((t/700)+q/3)%1;ctx.globalAlpha=.55*(1-ph);ctx.fillStyle="#d8d4cc";const r=1+ph*2.5;ctx.fillRect(Math.round((x+2-ph*12)*S),Math.round((174-ph*5)*S),Math.round(r*S),Math.round(r*S));}ctx.globalAlpha=1;}});
-    LIGHTS.push([x+w+6,180-h0*sc*.4,18,1]);}
+    LIGHTS.push([x+w+6,180-h0*sc*.4,18,1]);EX.push({y:998,f:()=>tkFront(ctx,S,G,t,x+w*.45,180-h0*sc)});}
+  else EX.push({y:998,f:()=>tkBare(ctx,S,G,t)}); /* v1.91.567 truck.js */
   if(p.gate!=="none")EX.push({y:999,f:()=>spr(ctx,"gate_"+p.gate,0,178)});
   // track along the front edge
   {const n="track_"+p.track,i=caImg(n),[w,h]=dimOf(n),sx=i.naturalWidth*.12,sw=i.naturalWidth*.76,tw=w*.76;ctx.imageSmoothingEnabled=true;for(let x=-2;x<320;x+=tw-1)ctx.drawImage(i,sx,0,sw,i.naturalHeight,Math.round(x*S),Math.round((180-h)*S),Math.round(tw*S)+1,Math.round(h*S));}
