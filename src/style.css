@@ -6904,5 +6904,3 @@ canvas.campcv{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-co
 @media (max-height:700px){.fight.incorner .fight-in>.corner.ghc,.corner.ghc{gap:7px;padding:9px 11px}.ghc-l{gap:7px}.ghc-l button{min-height:60px}}
 @media (max-height:480px){.ghc p{display:none}.ghc-l{grid-template-columns:1fr;gap:5px}.ghc-l button{min-height:54px;text-wrap:wrap}}
 .garc{font-style:normal;font-weight:700;color:var(--gold,#f2c14e);line-height:1.25}
-.vn.vsoft .vbg{filter:saturate(.86) contrast(.8) brightness(1.06) blur(max(1.5px,.14vw));transform:scale(1.025)}
-.vn.vsoft .vbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,232,196,.2),rgba(120,70,40,.16))}

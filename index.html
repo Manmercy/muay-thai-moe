@@ -6910,8 +6910,6 @@ canvas.campcv{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-co
 @media (max-height:700px){.fight.incorner .fight-in>.corner.ghc,.corner.ghc{gap:7px;padding:9px 11px}.ghc-l{gap:7px}.ghc-l button{min-height:60px}}
 @media (max-height:480px){.ghc p{display:none}.ghc-l{grid-template-columns:1fr;gap:5px}.ghc-l button{min-height:54px;text-wrap:wrap}}
 .garc{font-style:normal;font-weight:700;color:var(--gold,#f2c14e);line-height:1.25}
-.vn.vsoft .vbg{filter:saturate(.86) contrast(.8) brightness(1.06) blur(max(1.5px,.14vw));transform:scale(1.025)}
-.vn.vsoft .vbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,232,196,.2),rgba(120,70,40,.16))}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -19075,9 +19073,7 @@ function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?(qCoach
     const sty=center||native||nOn>2?` style="${center}${native}${nOn>2?`left:${Math.round((i+.5)/nOn*100)}%;z-index:${active?3:1}`:""}"`:"";
     return `<img class="stand ${pos} ${active&&!m.back?"on":"off"}${m.back?" back":""}"${sty} src="${src}" alt="">`;}).join("");
   const tag="";
-  /* v1.91.578 (Man, 29 Dec: "the richer the hall gets, the busier it is behind the talk"): from Lv.3 the training hall goes soft while somebody stands in front of it; narration alone keeps it sharp */
-  const vsoft=cast&&!c.cg&&/^gym[345]m?\.webp$/.test(String(bgKey||""))?" vsoft":"";
-  return `<div class="vn${vsoft}" role="dialog" aria-label="ฉากเนื้อเรื่อง"><div class="vbg bg-${S.bg==="camp"?"gym":S.bg}" ${bgKey?`style="background-image:url(${ASSET}${bgKey})"`:""}></div>
+  return `<div class="vn" role="dialog" aria-label="ฉากเนื้อเรื่อง"><div class="vbg bg-${S.bg==="camp"?"gym":S.bg}" ${bgKey?`style="background-image:url(${ASSET}${bgKey})"`:""}></div>
    ${c.cg?`<div class="vcg" style="--cg:url(${ASSET}${cardArtFile(c.cg)})"><img src="${ASSET}${cardArtFile(c.cg)}" alt=""></div>`:`<div class="cast ${nOn>2?"grp":nOn>1?"duo":""}">${cast||(S.fig?`<i class="vfig${S.fig.win?" win":""}" style="background-image:url(${S.fig.sheet.startsWith("data:")?"":ASSET}${S.fig.sheet})"></i>`:"")}</div>`}
    ${S.parade?`<div class="paradefx" aria-hidden="true">${Array.from({length:22},(_,i)=>`<i style="--i:${i}"></i>`).join("")}</div>`:""}${S.award&&(!S.awLate||S.awOn)?`<div class="awardfx${S.award.kind==="rgbelt"?" pv":/^rg(_|nat)/.test(S.award.kind)?" cup":""}"${typeof rcVars==="function"?rcVars(S.award):""} aria-hidden="true">${Array.from({length:24},(_,i)=>`<i style="--i:${i}"></i>`).join("")}${[["14%","22%","0s","#ffd45a"],["90%","20%","-.8s","#ff6b6b"],["73%","8%","-1.6s","#8fd3ff"],["27%","11%","-1.2s","#c785e6"],["5%","46%","-.4s","#9dffb0"]].map(([x,y,d,c])=>`<span class="fw" style="--x:${x};--y:${y};--d:${d};--c:${c}">${Array.from({length:12},(_,a)=>`<b style="--a:${a}"></b>`).join("")}</span>`).join("")}<div class="awardbelt${(Date.now()-(S.awT0||(S.awT0=Date.now())))>1500?" settled":""}"><span class="strap"></span><span class="seal">${typeof rcSeal==="function"?rcSeal(S.award)||"★":"★"}</span><span class="strap"></span></div><div class="awardname${(Date.now()-(S.awT0||Date.now()))>1500?" settled":""}">${esc(S.award.lb||honorLabel(S.award.kind,S.award.venue))}</div></div>`:""}
    ${c.choice?"":`<button class="vtap" data-act="vnext" aria-label="ไปต่อ"></button>`}
@@ -38456,7 +38452,7 @@ function opTick(){try{if(!opOn()){if(OP.key)opQuiet();return;}const S=UI.scene;i
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="6bb7e1a077";
+var B="ad23155615";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
