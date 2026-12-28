@@ -8,11 +8,19 @@
    Everything is in camp units (320x180); sprites are stored at CA_PX canvas pixels per unit so they share one pixel size. */
 const CA_PX=2.5,CA_DIR="camp/";
 const CA_TREE={xfir:[148,233,227],xbells:[221,241,235],xholly:[221,241,235],xblossom:[203,241,235],blossom:[191,261,235],champion:[194,257,232],flame:[227,292,246],golden:[200,256,231],lilawadee:[234,292,246],plain:[199,255,231],rachaphruek:[201,271,229],sakura:[206,259,234],sritrang:[200,264,223],thongkwao:[208,267,226]}; // frame w,h, canopy bottom (px)
-const CA_BACK=["airgym","hall","clinic","video","kitchen","recovery","classroom"]; // back-row buildings, the grandest first (2 slots)
+const CA_BACK=["airgym","hall","clinic","video","kitchen","recovery","classroom"]; // back-row buildings, the grandest first
+/* v1.91.578 (Man, 29 Dec: "a level needs buildings too"): the camp grows outside as well — Lv.4 fills the terrace behind the yard, Lv.5 the hilltop at the end of the path.
+   a = beside the dorm, b = behind the ring, c = terrace, d = hilltop; the best buildings take the places seen best */
+const CA_TOP=[286,81,.62],CA_TER=[2,91,.62];
+const CA_SPOT={3:["a","b"],4:["a","c","b"],5:["a","d","c","b"]};
 const CA_RING_YARD={xsanta:"xsanta",xever:"xever",xcandy:"xcandy",xstar:"xstar",plain:"plain",red:"red",blue:"blue",sponsor:"sponsor",gold:"gold",green:"green",purple:"purple",black:"black",pink:"pink",orange:"orange",yellow:"yellow"};
 /* Man (3 Dec 2026): during the Christmas event the camp's buildings wear their Christmas versions (Settings → ค่ายชุดคริสต์มาส turns it off) */
-const CA_XB=new Set(["gym_0","gym_1","gym_2","dorm_0","dorm_1","dorm_2","dorm_3","dorm_4","dorm_5","fac_airgym","fac_brand","fac_classroom","fac_clinic","fac_hall","fac_hill","fac_kitchen","fac_recovery","fac_sauna","fac_video","shrine_por_kae","shrine_tanee","pole"]);
-const caX=n=>CA_XB.has(n)&&typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false)?n+"_x":n;
+/* v1.91.578 (Man, 29 Dec: "it only gets more golden teak — read it as modern too"): from Lv.4 the camp is Thai-modern — charcoal metal roofs, white walls, glass and steel; teak stays as the accent */
+const CA_MOD=new Set(["dorm_3","dorm_4","dorm_5","fac_hall","fac_recovery","fac_classroom","fac_sauna","fac_brand"]);
+let caMod=false;
+const caName=n=>typeof G!=="undefined"&&G&&!G.casual&&CA_MOD.has(n)&&campLevel(G)>=4?n+"_m":n;
+const CA_XB=new Set(["gym_0","gym_1","gym_2","gym_3","gym_4","dorm_0","dorm_1","dorm_2","dorm_3","dorm_4","dorm_5","fac_airgym","fac_brand","fac_classroom","fac_clinic","fac_hall","fac_hill","fac_kitchen","fac_recovery","fac_sauna","fac_video","shrine_por_kae","shrine_tanee","pole"]);
+const caX=n=>CA_XB.has(n)&&typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false)?(caMod&&CA_MOD.has(n)?n+"_m_x":n+"_x"):caMod&&CA_MOD.has(n)?n+"_m":n;
 const caImg=n=>img(CA_DIR+caX(n)+".webp");
 const caOK=n=>{const i=caImg(n);return i.complete&&i.naturalWidth>0;};
 let caFailed=false;
@@ -31,9 +39,9 @@ function campPhase(){if(typeof window!=="undefined"&&window.__campPhase!=null)re
 /* everything the current camp needs */
 function campArtPlan(G){const lv=Math.max(1,Math.min(3,campLevel(G))),dl=Math.max(0,Math.min(5,(G.fac&&G.fac.dorm)||0)),F=G.fac||{};
   const tree=decorChoice(G,"tree"),gate=decorChoice(G,"gate"),ring=decorChoice(G,"ring"),track=decorChoice(G,"track"),car=decorChoice(G,"vehicle"),bags=decorChoice(G,"bags");
-  const back=CA_BACK.filter(k=>(F[k]||0)>0).slice(0,2);
-  return {lv,dl,F,tree,gate,ring,track,car,bags,back,yard:CA_RING_YARD[ring]||"plain",hill:F.hill||0,shrine:F.shrine>0,tani:!!(G.gh&&G.gh.shrine),sauna:F.sauna>0,lights:F.lights||0,brand:F.brand||0};}
-function campArtFiles(p,mood){const L=["gym_"+(p.lv-1),"dorm_"+p.dl,"beam","bag_"+p.bags,"ring_"+p.ring,"yard_"+p.yard,"track_"+p.track,"mountains_far","mountains_near","ground_grass","ground_dirt"];
+  const top=campLevel(G),at=CA_SPOT[Math.max(3,Math.min(5,top))],back=CA_BACK.filter(k=>(F[k]||0)>0).slice(0,at.length);
+  return {lv,top,gl:Math.min(5,top),at,dl,F,tree,gate,ring,track,car,bags,back,yard:CA_RING_YARD[ring]||"plain",hill:F.hill||0,shrine:F.shrine>0,tani:!!(G.gh&&G.gh.shrine),sauna:F.sauna>0,lights:F.lights||0,brand:F.brand||0};}
+function campArtFiles(p,mood){const L=["gym_"+(p.gl-1),"dorm_"+p.dl,"beam","bag_"+p.bags,"ring_"+p.ring,"yard_"+p.yard,"track_"+p.track,"mountains_far","mountains_near","ground_grass","ground_dirt"];
   if(mood!=="night")L.push("sky_"+(mood==="day"?"clear_day":mood),mood==="rain"?"clouds_storm":"clouds_white");
   if(p.tree!=="none")L.push("tree_"+p.tree,"leaf_"+p.tree);if(p.gate!=="none")L.push("gate_"+p.gate);if(p.car!=="none")L.push("car_"+p.car);
   p.back.forEach(k=>L.push("fac_"+k));if(p.hill)L.push(p.hill>=2?"trail":"fac_hill");if(p.shrine)L.push("shrine_por_kae");if(p.tani)L.push("shrine_tanee");
@@ -43,7 +51,7 @@ function caLayer(ctx,key,draw){const cv=ctx.canvas,c=cv.__ca||(cv.__ca={});if(c[
 let caSkyWarm=0;
 function campArt(ctx,G,t){
   if(caFailed||!G||!G.fac||(typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp))return false; /* v1.92 (Man): players can keep the classic hand-drawn camp */
-  const p=campArtPlan(G),cv=ctx.canvas;let mood=campMood(G),files=campArtFiles(p,mood);
+  const p=campArtPlan(G),cv=ctx.canvas;caMod=p.top>=4;let mood=campMood(G),files=campArtFiles(p,mood);
   /* the day cycle switches moods while the camp is open: warm every mood's sky, and if the next one isn't loaded yet keep the last one */
   if(!caSkyWarm){caSkyWarm=1;for(const n of ["sky_clear_day","sky_sunset","sky_dawn","sky_rain","clouds_white","clouds_storm"])caImg(n);}
   const isReady=L=>{for(const n of L){const i=caImg(n);if(i.complete&&i.naturalWidth===0&&i.src)return -1;if(!(i.complete&&i.naturalWidth))return 0;}return 1;};
@@ -85,12 +93,16 @@ function campArt(ctx,G,t){
   else{const cl=RAIN?"clouds_storm":"clouds_white",ci=caImg(cl),cw=360,ch=ci.naturalHeight*cw/ci.naturalWidth,ox=(t/(RAIN?120:400))%cw;
     ctx.save();ctx.globalAlpha=RAIN?.95:mood==="sunset"||mood==="dawn"?.55:.9;ctx.imageSmoothingEnabled=true;for(let x=-ox;x<320;x+=cw-.5)ctx.drawImage(ci,x*S,((RAIN?70:58)-ch)*S,cw*S,ch*S);ctx.restore();}
   // --- hills + ground (cached; tinted with source-atop so it works on every browser)
-  ctx.drawImage(caLayer(ctx,"land_"+mood+"_"+(p.lv),c=>{c.imageSmoothingEnabled=true;
+  ctx.drawImage(caLayer(ctx,"land_"+mood+"_"+(p.gl>=4?"m":p.lv),c=>{c.imageSmoothingEnabled=true;
     const band=(n,wu,bot)=>{const i=caImg(n),h=i.naturalHeight*wu/i.naturalWidth;for(let x=0;x<320;x+=wu-.5)c.drawImage(i,x*S,(bot-h)*S,wu*S,h*S);};
     band("mountains_far",520,104);band("mountains_near",360,114);
     const tile=(n,x0,y0,x1,y1)=>{const i=caImg(n),w=i.naturalWidth/2,h=i.naturalHeight/2;c.save();c.beginPath();c.rect(x0*S,y0*S,(x1-x0)*S,(y1-y0)*S);c.clip();for(let y=y0;y<y1;y+=h-.5)for(let x=x0;x<x1;x+=w-.5)c.drawImage(i,x*S,y*S,w*S,h*S);c.restore();};
     tile(p.lv>=2?"ground_grass":"ground_dirt",0,108,320,180);
-    if(p.lv>=2){c.save();c.beginPath();c.moveTo(0,118*S);for(let x=0;x<=160;x+=4)c.lineTo(x*S,(117+((x*7)%5))*S);for(let y=118;y<=156;y+=4)c.lineTo((156+((y*5)%6))*S,y*S);for(let x=160;x>=0;x-=4)c.lineTo(x*S,(154+((x*3)%4))*S);c.closePath();c.clip();tile("ground_dirt",0,112,170,162);c.restore();}
+    if(p.gl>=4){ /* v1.91.578: pale pavers with a kerb instead of bare earth */
+      const r=mulberry32(41);c.save();c.beginPath();c.rect(0,118*S,157*S,38*S);c.clip();
+      for(let y=118,q=0;y<156;y+=5,q++)for(let x=-10+(q%2)*5;x<160;x+=10){const v=r();c.fillStyle=v<.33?"#aab2bf":v<.7?"#b1b9c5":"#b8c0cb";c.fillRect(x*S,y*S,10*S,5*S);c.fillStyle="#98a1b0";c.fillRect(x*S,(y+4.6)*S,10*S,.4*S);c.fillRect((x+9.6)*S,y*S,.4*S,5*S);}
+      c.restore();c.fillStyle="#dfe4ea";c.fillRect(0,117*S,158.5*S,1.4*S);c.fillRect(157*S,117*S,1.6*S,40*S);c.fillRect(0,155.4*S,158.5*S,1.6*S);c.fillStyle="#6f7888";c.fillRect(0,118.4*S,157*S,.5*S);c.fillRect(0,157*S,158.6*S,.6*S);c.fillRect(158.6*S,117*S,.5*S,40.6*S);}
+    else if(p.lv>=2){c.save();c.beginPath();c.moveTo(0,118*S);for(let x=0;x<=160;x+=4)c.lineTo(x*S,(117+((x*7)%5))*S);for(let y=118;y<=156;y+=4)c.lineTo((156+((y*5)%6))*S,y*S);for(let x=160;x>=0;x-=4)c.lineTo(x*S,(154+((x*3)%4))*S);c.closePath();c.clip();tile("ground_dirt",0,112,170,162);c.restore();}
     const tint={night:"rgba(10,12,40,.55)",rain:"rgba(40,50,70,.3)",sunset:"rgba(120,60,90,.18)",dawn:"rgba(140,90,120,.15)"}[mood];
     if(tint){c.globalCompositeOperation="source-atop";c.fillStyle=tint;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalCompositeOperation="source-over";}}),0,0);
   // --- the camp, back to front
@@ -105,8 +117,11 @@ function campArt(ctx,G,t){
   if(p.hill){const n=p.hill>=2?"trail":"fac_hill",sc=p.hill>=2?1:42/36,[w]=dimOf(n,sc);put(n,322-w,116,sc);} /* flush with the right edge so the path runs out of frame */
   put("dorm_"+p.dl,98,112,1,null,(w,h)=>{const fl=p.dl>=3?3:p.dl>=2?2:1;for(let f=0;f<fl;f++)for(const fx of [.25,.75])LIGHTS.push([98+w*fx,112-h*(.22+f*.28),11,.9]);});
   // back row: up to two buildings beside the dorm, clear of the bag beam (v1.92, Man: they were hidden)
-  {let bxx=Math.max(150,98+dimOf("dorm_"+p.dl)[0]-10);p.back.forEach((k,i)=>{const [w,h]=put("fac_"+k,bxx,114-i,26/36);LIGHTS.push([bxx+w/2,114-i-h*.4,14,.7]);if(k==="kitchen"&&(p.F.kitchen||0)>=2)puffs(bxx+w*.4,114-i-h*.7,"#f4f4f4",2);bxx+=w-6;});}
-  put("gym_"+(p.lv-1),-4,116,1,null,(w,h)=>LIGHTS.push([-4+w*.5,116-h*.3,30,1],[-4+w*.2,116-h*.2,16,.9],[-4+w*.8,116-h*.2,16,.9],[-4+w*.5,122,22,.7]));
+  {let bxx=Math.max(150,98+dimOf("dorm_"+p.dl)[0]-10);const at={};p.back.forEach((k,i)=>at[p.at[i]]=k);
+    const one=(k,x,y,sc)=>{const [w,h]=put("fac_"+k,x,y,sc);LIGHTS.push([x+w/2,y-h*.4,14*sc/.72,.7]);if(k==="kitchen"&&(p.F.kitchen||0)>=2)puffs(x+w*.4,y-h*.7,"#f4f4f4",2);return w;};
+    if(at.d)one(at.d,CA_TOP[0],CA_TOP[1],CA_TOP[2]);if(at.c)one(at.c,bxx+CA_TER[0],CA_TER[1],CA_TER[2]);
+    if(at.a)bxx+=one(at.a,bxx,114,26/36)-6;if(at.b)one(at.b,bxx,113,26/36);}
+  put("gym_"+(p.gl-1),-4,116,1,null,(w,h)=>LIGHTS.push([-4+w*.5,116-h*.3,30,1],[-4+w*.2,116-h*.2,16,.9],[-4+w*.8,116-h*.2,16,.9],[-4+w*.5,122,22,.7],...(p.gl>=5?[[-4+w*.5,116-h*.66,26,1.1],[-4+w*.5,116-h*.44,20,.9]]:p.gl>=4?[[-4+w*.5,116-h*.6,20,.9],[-4+w*.2,116-h*.46,12,.8],[-4+w*.8,116-h*.46,12,.8]]:[])));
   const PB=101;
   /* Man (3 Dec 2026): the floodlights stand at the back corners of the ring instead of out in the yard */
   if(p.lights)for(const px of [190,272])put("pole",px,PB,.85,null,(w,h)=>{LIGHTS.push([px+w/2,PB-h+4,14,p.lights>=2?1.5:1.3],[px+w/2,PB,16,.8]);

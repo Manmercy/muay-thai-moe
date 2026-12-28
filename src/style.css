@@ -6903,3 +6903,4 @@ canvas.campcv{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-co
 .crw b{font-size:17px;line-height:1.25}.crw b small{font-size:14px;font-weight:600;color:#c9bfe6}.crw p{margin:1px 0 0;font-size:14.5px;line-height:1.35}.crw p em{font-style:normal;font-weight:700;color:var(--green,#7fe0a0)}.crw p i{font-style:normal;color:#b9b0cf;white-space:nowrap}.crw .w{color:#b9b0cf;font-size:13.5px;font-variant-numeric:tabular-nums}.crb{display:grid;justify-items:center;gap:6px;min-width:84px}.crb .linkbtn{min-height:30px}
 @media (max-height:700px){.fight.incorner .fight-in>.corner.ghc,.corner.ghc{gap:7px;padding:9px 11px}.ghc-l{gap:7px}.ghc-l button{min-height:60px}}
 @media (max-height:480px){.ghc p{display:none}.ghc-l{grid-template-columns:1fr;gap:5px}.ghc-l button{min-height:54px;text-wrap:wrap}}
+.garc{font-style:normal;font-weight:700;color:var(--gold,#f2c14e);line-height:1.25}
