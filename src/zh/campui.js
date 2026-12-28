@@ -8,7 +8,7 @@
 const CU_ART={gym:"bag_red",recovery:"fac_recovery",classroom:"fac_classroom",brand:"fac_brand",kitchen:"fac_kitchen",hill:"fac_hill",video:"fac_video",ring:"ring_red",clinic:"fac_clinic",shrine:"shrine_por_kae",van:"car_songthaew",sauna:"fac_sauna",lights:"pole",hall:"fac_hall",airgym:"fac_airgym"};
 const cuArt=(k,l)=>k==="shop"&&typeof ofStall==="function"?ofStall("cusv"):k==="dorm"||CU_ART[k]?`<img src="${ASSET}camp/${k==="dorm"?"dorm_"+Math.max(0,Math.min(5,l)):CU_ART[k]}.webp" alt="" draggable="false">`:`<span class="cu-ic">${(FAC_UI[k]||["🏠"])[0]}</span>`;
 const cuPips=(n,m)=>m>1?`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`:"";
-const cuFx=(k,l)=>{const U=FAC_UI[k]||[0,0,null];return l?(U[2]?U[2](l):facMax(G,k)>1?`等级 ${l}`:"已建造"):"";};
+const cuFx=(k,l)=>{const U=FAC_UI[k]||[0,0,null];return l?(U[2]?U[2](l):FACILITIES[k].desc.split(" · ")[0]):"";};
 const CU_TAB=[["train","训练"],["rest","恢复"],["biz","销售额"],["home","住宿"],["prot","防护"]];
 const cuGrp=k=>(FAC_UI[k]||[0,"home"])[1],cuList=g=>Object.keys(FACILITIES).filter(k=>cuGrp(k)===g);
 const cuCan=k=>{const l=G.fac[k]||0;return l<facMax(G,k)&&!facLocked(G,k)&&G.cash>=FACILITIES[k].cost[l];};
