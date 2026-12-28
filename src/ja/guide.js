@@ -13,7 +13,7 @@ const STY_WHY={
 const styChip=(a,b)=>{const e=styleEdge(a,b);return e>0?"<i class=\"stye up\">有利</i>":e<0?"<i class=\"stye dn\">不利</i>":"<i class=\"stye eq\">互角</i>";};
 function styTableHTML(){const H=STY_ORDER.map(k=>`<th>${FSTYLE[k]}</th>`).join("");
   return `<div class="stytbl-w"><table class="stytbl"><tr><th>自分 ↓ · 相手 →</th>${H}</tr>${STY_ORDER.map(a=>`<tr><th>${FSTYLE[a]}</th>${STY_ORDER.map(b=>{const e=a===b?0:styleEdge(a,b);return `<td class="${a===b?"same":e>0?"w":"l"}">${a===b?"–":e>0?"勝ち":"負け"}</td>`;}).join("")}</tr>`).join("")}</table></div>`;}
-function styHeroLinesA(){return CANON_IDS.filter(id=>HOME_STYLE[id]&&G&&G.F[id]).map(id=>`<b>${esc(G.F[id].name)}</b><small>${styleLines(G.F[id]).map(x=>`${esc(x.name)} → ${FSTYLE[x.st]}${x.own?"（本来の型）":""}`).join(" · ")}</small>`);}
+function styHeroLinesA(){return CANON_IDS.filter(id=>HOME_STYLE[id]&&G&&G.F[id]).map(id=>`<b>${esc(G.F[id].name)}</b><small>${styleLines(G.F[id]).map(x=>`${esc(x.name)} → ${FSTYLE[x.st]}${x.own?"（本来の型）":""}`).join(" · ")}${OWN_FX[id]?`<br>${OWN_FX[id].n}: ${OWN_FX[id].d}`:""}</small>`);}
 const gp=t=>`<p>${t}</p>`,gh=t=>`<h3>${t}</h3>`,gl=a=>`<ul class="glist">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`,gtip=t=>`<p class="gtip">💡 ${t}</p>`,
   glink=(id,t)=>`<button class="btn sm glink" data-act="guide" data-v="${id}">${t} ›</button>`;
 const GUIDE=[
@@ -63,7 +63,7 @@ const GUIDE=[
   gp("まず相手の<b>映像を研究</b>すると、試合情報に <i class=\"stye up\">有利</i> <i class=\"stye dn\">不利</i> <i class=\"stye eq\">互角</i> の札が出る。不利なら、ジムの誰がその相手に有利かも教えてくれる")+
   gh("スタイルは変えられる？")+
   gp("できる。メインの選手は全員<b>5つの型すべて</b>に育てられる。スキル画面の<b>スタイル</b>ボタンで選び、その系統にポイントを十分入れよう")+
-  gp("一人ひとりに<b>本来の型</b>が1つある。その型で戦うと秘めた力が強くなる")+
+  gp("それぞれに<b>本来の型</b>が一つある。その型で戦うと秘めた力が強まり、彼女だけの戦い方が出る")+
   gl([...styHeroLinesA(),"ほかの選手は一番得意な武器でスタイルが決まる"])+
   `<details class="gmore"><summary>${"なぜ相性負けなのか見る"}</summary><div class="stywhy">${STY_ORDER.map(k=>{const W=STY_WHY[k];return `<div class="px"><b>${FSTYLE[k]}</b>${Object.keys(W.w).map(o=>`<small class="w">${"勝てる相手"} ${FSTYLE[o]} · ${W.w[o]}</small>`).join("")}${Object.keys(W.l).map(o=>`<small class="l">${"負ける相手"} ${FSTYLE[o]} · ${W.l[o]}</small>`).join("")}</div>`;}).join("")}</div></details>`+
   gh("混同しないで")+

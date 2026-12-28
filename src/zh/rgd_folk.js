@@ -153,7 +153,7 @@ Object.assign(FXN,{fktum:(D,t)=>{SV.tum(D,t,.3);SV.ting(D,t+.01,.06,1);},fkbig:(
 /* v1.91.576 (Man, 28 Dec: "music, effects, sound, scenes — varied? do they fit?"): each bout has its own tune on the road-music engine, its own hit and its own miss.
    north a festival drum and a pi nae · isan the four beats of the bout ARE the song (the game reads the song's clock) · central next to nothing while you listen, a ranat when it lands · south in six, rocking like the log */
 Object.assign(RMS,{
- fknorth:{bpm:108,sw:.1,v:1.55,sc:"c",vo:"plk",ch:"C C Am Am F G Am C",
+ fknorth:{bpm:126,sw:.1,v:1.55,sc:"c",vo:"plk",ch:"C C Am Am F G Am C",
   ld:"g5 . e5 . d5 e5 g5 . | a5 - g5 e5 d5 - - . | c5 . d5 e5 g5 . e5 d5 | c5 - a4 . c5 - - . | a5 . c6 a5 g5 . e5 . | g5 a5 g5 e5 d5 - - . | e5 . d5 c5 a4 . c5 d5 | c5 - - . c5 . . .",
   f({e,b,t,h,H,D,c,m}){if([0,3,6].includes(e))SV.tum(D,t,e?.2:.4);if(e===0)SV.kick(D,t,.4);if(e===4)SV.ching(D,t,.1);if([2,5,7].includes(e))SV.chap(D,t,.05);if(e===0||e===4)SV.bas(D,t,c[0]+(e?7:0),.24,h*2.6);if(e%2)SV.plk(D,t,c[1+e%3],.06,.4);
    if(H>0){SV.shk(D,t,.04);if(e===2||e===6)SV.clap(D,t,.1);}if(H>1&&b%2&&e>4)SV.tum(D,t+h/2,.2);if(m){SV.reed(D,t,m[0],.13,Math.max(.18,m[1]*h*.95));if(H>1)SV.plk(D,t,m[0]+12,.08,.3);}}},
@@ -161,11 +161,11 @@ Object.assign(RMS,{
   ld:"a4 . c5 . d5 . e5 . | g5 . e5 . d5 . a4 . | c5 . d5 . e5 . g5 . | e5 . d5 . c5 . g4 . | a5 . g5 . e5 . a5 . | g5 . e5 . d5 . e5 . | d5 . e5 . g5 . d5 . | c5 . g4 . c5 . a4 .",
   f({e,b,t,h,H,D,c,m}){const S=RF_GAME.st;if(S&&S.phase==="play"&&S.c0!=null&&t<S.c0-.03){SV.wood(D,t,e%2?.05:.11,e%2===0);return;}/* counting in: no drum before the first step */if(e===0||e===2||e===4){SV.tum(D,t,.4);SV.ting(D,t+.01,.09,e===4);}if(e===6){SV.tum(D,t,.62);SV.kick(D,t,.5);SV.ching(D,t,.18);}if(e%2)SV.shk(D,t,.04);if(e===0)SV.bas(D,t,c[0],.3,h*5);if(e===6)SV.bas(D,t,c[0]+12,.26,h*1.4);
    if(e%2)c.slice(1).forEach(k=>SV.o(D,t,"square",scHz(k+12),.013,.012,h*.8));if(m){SV.plk(D,t,m[0],.24,.5);if(H>0)SV.plk(D,t+h,m[0],.1,.25);if(H>1)SV.plk(D,t,m[0]+12,.1,.3);}}},
- fkcentral:{bpm:84,sw:0,v:1.4,sc:"c",vo:"mal",ch:"C Am F G C Am G C",
+ fkcentral:{bpm:100,sw:0,v:1.4,sc:"c",vo:"mal",ch:"C Am F G C Am G C",
   ld:"g5 a5 c6 a5 g5 e5 d5 e5 | g5 - e5 . g5 - - . | a5 g5 e5 g5 a5 c6 d6 c6 | a5 - g5 . d5 - - . | e5 g5 a5 g5 e5 d5 c5 d5 | e5 - c5 . a4 - - . | d5 e5 g5 e5 d5 c5 a4 g4 | c5 - - . c5 . . .",
   f({e,b,t,h,H,D,c,m}){if(e===0||e===1)SV.o(D,t,"sine",e?64:72,H<0?.34:.2,.012,.2,44);/* a heart in the dark */if(H<0){if(b%2&&e===5)[4100,4300].forEach((f,i)=>SV.o(D,t+i*.05,"sine",f,.007,.004,.06));return;}
    if(e===0)SV.ching(D,t,.1);if(e===4)SV.chap(D,t,.08);if(e===0||e===4)SV.bas(D,t,c[0]+(e?7:0),.26,h*2.4);if([2,5,6].includes(e))SV.tum(D,t,.2);if(e%4===2)SV.ting(D,t,.1);if(m){SV.mal(D,t,m[0],.22);SV.mal(D,t+h/2,m[0]-12,.09);if(H>1)SV.mal(D,t,m[0]+12,.1);}}},
- fksouth:{bpm:118,bar:6,sw:0,v:1.75,sc:"d",vo:"mal",ch:"Dm C Dm Am Dm F C Dm",
+ fksouth:{bpm:132,bar:6,sw:0,v:1.75,sc:"d",vo:"mal",ch:"Dm C Dm Am Dm F C Dm",
   ld:"d5 - f5 e5 - d5 | c5 - d5 e5 - . | f5 - a5 g5 - f5 | e5 - - a4 - . | a5 - a5 g5 - f5 | a5 - f5 c5 - f5 | g5 f5 e5 d5 e5 c5 | d5 - - d5 - .",
   f({n,e,b,t,h,H,D,c,m}){if(e===0){SV.bas(D,t,c[0],.34,h*2.4);SV.tum(D,t,.32);}if(e===3){SV.bas(D,t,c[0]+7,.22,h*2.2);SV.tum(D,t,.18);}if(e===2||e===5)SV.ting(D,t,.12,e===5);if(e===1||e===4)c.slice(1).forEach(k=>SV.ep(D,t,k,.045,h));if(e===0&&b%2===0)SV.n(D,t,"bandpass",520,.6,.07,1.5,1300,.5);/* a wave */
    if(H>0){SV.shk(D,t,.05);if(e===3)SV.clap(D,t,.12);if(e===0||e===3)SV.kick(D,t,.34);}if(m){SV.reed(D,t,m[0],.15,Math.max(.18,m[1]*h*.96));if(H>0)SV.mal(D,t,m[0]+12,.09);}}}});
@@ -202,11 +202,11 @@ const RF_GAME={st:null,el(){return document.getElementById("rgfolk");},
    RMK.ctl(this,S.r==="north"?B([["0","上"],["1","中间"],["2","下"]]):S.r==="isan"?`<button class="btn primary" data-fk="0" id="fkb">跟着鼓点</button>`:S.r==="central"?B([["0","◀ 左"],["1","中间"],["2","右 ▶"]]):B([["-1","◀","向左倾"],["p","出拳"],["1","▶","向右倾"]]));}},
  /* ---------- one exchange ---------- */
  turn(){const S=this.st;if(!S)return;const first=S.phase!=="play"&&S.phase!=="show";S.n++;RMU.H=S.r==="central"?-1:S.r==="south"?0:Math.min(2,Math.max(S.a,S.b));S.phase="play";S.t=0;S.act=null;S.fresh=null;S.mood="happy";const n=S.n;
-  if(S.r==="north"){const z=[0,1,2].filter(q=>q!==S.z);S.z=z[Math.floor(Math.random()*2)];S.open=0;S.wait=.55+Math.random()*.5;S.lim=Math.max(1.15,1.75-.1*(n-1));S.feint=n>=3&&Math.random()<.6;if(first)this.say("看她哪里露出空当…");}
-  if(S.r==="isan"){S.beat=Math.max(.54,.66-.02*(n-1));S.t=-S.beat*1.4;S.c0=null;if(RMU.on()&&AU.ctx.state==="running"){/* the song starts a bar where the first step falls */RMS.fkisan.bpm=AU.tempo=60/S.beat;if(RMU.m===AU.mode){RMU.n=Math.ceil(RMU.n/8)*8+5;S.c0=AU.next+S.beat*1.5;}else S.c0=AU.next+S.beat*4;S.t=AU.ctx.currentTime-S.c0;}S.good=0;S.hit=[0,0,0,0];S.k=-1;if(first)this.say("迈步…迈步…迈步…出拳！");}
-  if(S.r==="central"){const L=Math.min(4,2+Math.floor(n/2));S.seq=[];for(let i=0;i<L;i++){let q;do q=Math.floor(Math.random()*3);while(q===S.seq[i-1]);S.seq.push(q);}S.gap=Math.max(.56,.8-.04*(n-1));S.i=-1;S.t=-.45;S.guess=0;S.rip=[];S.crisp=n>=3&&Math.random()<.6?[0,1,2].filter(q=>q!==S.seq[L-1])[Math.floor(Math.random()*2)]:-1;this.say("听椰叶的声音……");}
-  if(S.r==="south"){if(first){S.th=0;S.v=0;S.oth=0;this.say("先保持平衡…");}S.nx=1.3+Math.random()*1.1;S.hot=0;}
-  if(first)this.draw();else{this.hud();this.lock(false);}},
+  if(S.r==="north"){const z=[0,1,2].filter(q=>q!==S.z);S.z=z[Math.floor(Math.random()*2)];S.open=0;S.wait=.28+Math.random()*.42;S.lim=Math.max(.9,1.3-.08*(n-1));S.feint=n>=2&&Math.random()<.55;if(first)this.say("看她哪里露出空当…");}
+  if(S.r==="isan"){S.beat=Math.max(.44,.54-.025*(n-1));S.t=-S.beat*1.4;S.c0=null;if(RMU.on()&&AU.ctx.state==="running"){/* the song starts a bar where the first step falls */RMS.fkisan.bpm=AU.tempo=60/S.beat;if(RMU.m===AU.mode){RMU.n=Math.ceil(RMU.n/8)*8+5;S.c0=AU.next+S.beat*1.5;}else S.c0=AU.next+S.beat*4;S.t=AU.ctx.currentTime-S.c0;}S.good=0;S.hit=[0,0,0,0];S.k=-1;if(first)this.say("迈步…迈步…迈步…出拳！");}
+  if(S.r==="central"){const L=Math.min(4,2+Math.floor(n/2));S.seq=[];for(let i=0;i<L;i++){let q;do q=Math.floor(Math.random()*3);while(q===S.seq[i-1]);S.seq.push(q);}S.gap=Math.max(.42,.6-.04*(n-1));S.i=-1;S.t=-.25;S.guess=0;S.rip=[];S.crisp=n>=3&&Math.random()<.6?[0,1,2].filter(q=>q!==S.seq[L-1])[Math.floor(Math.random()*2)]:-1;this.say("听椰叶的声音……");}
+  if(S.r==="south"){if(first){S.th=0;S.v=0;S.oth=0;this.say("先保持平衡…");}S.nx=.7+Math.random()*.8;S.hot=0;}
+  if(first){this.draw();RMK.go(this,"开打！");}else{this.hud();this.lock(false);}},
  lock(v){const e=RMK.q(this,".rmctl");if(e&&this.st.r!=="south")e.querySelectorAll("button").forEach(b=>b.disabled=v);},
  touch(X,Y){const S=this.st;if(S.r==="isan")this.key("0");else if(S.r==="north"&&S.zp){let b=0,d=1e9;S.zp.forEach((p,i)=>{const q=Math.abs(p[1]-Y);if(q<d){d=q;b=i;}});this.key(String(b));}else if(S.r==="central")this.key(String(X<S.W*.36?0:X>S.W*.64?2:1));else if(S.r==="south")this.key(S.hot>0&&X>S.W*.5?"p":X<S.W*.5?"-1":"1");},
  key(k){const S=this.st;if(!S||S.phase!=="play")return;
@@ -217,27 +217,27 @@ const RF_GAME={st:null,el(){return document.getElementById("rgfolk");},
   else if(S.r==="central"){if(!S.guess)return;S.pick=+k;this.grade(+k===S.seq[S.seq.length-1]);}
   else{if(k==="p"){if(S.hot>0){S.hot=0;this.grade(true);}else{S.v+=(S.th>=0?1:-1)*.75;S.jab=performance.now();RMK.sfx("miss");RMK.pop(this,S.W*.5,S.ly-90,"还没到时机","m");}}else{S.dir=+k;}}},
  grade(ok){const S=this.st;if(!S||S.phase!=="play")return;S.phase="show";S.act={ok,t:performance.now()};if(ok)S.a++;else S.b++;S.fresh=ok?"a":"b";S.mood=ok?"happy":"surprised";S.cheer=ok?1:.45;
-  const L=ok?S.X.hit:S.X.miss;this.say(L[((ok?S.a:S.b)-1)%L.length]);this.hud();this.lock(true);RMK.sfx(ok?FK_HIT[S.r]:FK_MISS[S.r]);RMK.sfx(ok?"rgcrowd":"fkoh");if(S.r!=="isan")RMU.H=S.r==="central"?1:Math.max(S.a,S.b);try{buzz(ok?18:8);}catch(e){}
-  S.to=setTimeout(()=>{if(this.st!==S)return;if(S.a>=3||S.b>=3)this.finish();else this.turn();},S.r==="central"?1650:1300);},
+  const L=ok?S.X.hit:S.X.miss;this.say(L[((ok?S.a:S.b)-1)%L.length]);this.hud();this.lock(true);if(ok){RMK.punch(this,1.1);RMK.stop(this,60);}else RMK.jolt(this);RMK.sfx(ok?FK_HIT[S.r]:FK_MISS[S.r]);RMK.sfx(ok?"rgcrowd":"fkoh");if(S.r!=="isan")RMU.H=S.r==="central"?1:Math.max(S.a,S.b);try{buzz(ok?18:8);}catch(e){}
+  S.to=setTimeout(()=>{if(this.st!==S)return;if(S.a>=3||S.b>=3)this.finish();else this.turn();},S.r==="central"?(ok?1050:1250):ok?760:900);},
  finish(){const S=this.st,win=S.a>=3;S.phase="out";RMU.H=2;S.fin=0;S.dir=0;S.cheer=1;this.lock(true);RMK.ctl(this,"");RMK.q(this,".rmctl").innerHTML=`<button class="btn" disabled>…</button>`;if(S.X.sea)RMK.sfx("fkcreak");else RMK.sfx(win?"win":"lose");},
  skip(){},
  step(dt,now){const S=this.st;S.dt=dt;S.cheer=Math.max(0,(S.cheer||0)-dt*.8);
-  if(S.phase==="out"){const f0=S.fin;S.fin+=dt;if(S.X.sea&&f0<.62&&S.fin>=.62){const x=S.a>=3?S.bx:S.ax;RMK.sfx("rgsplash");RMK.sfx("kd");RMK.burst(S,x,S.wy,46,["#e8f7ff","#9be0ff","#5fb4e0"],420,620,1.1,9);RMK.pop(this,x,S.wy-60,"扑通！","p big");}if(S.fin>1.7){S.phase="end";this.draw();RMK.sfx(S.a>=3?"level":"ui");}return;}
+  if(S.phase==="out"){const f0=S.fin;S.fin+=dt;if(S.X.sea&&f0<.62&&S.fin>=.62){const x=S.a>=3?S.bx:S.ax;RMK.sfx("rgsplash");RMK.sfx("kd");RMK.burst(S,x,S.wy,46,["#e8f7ff","#9be0ff","#5fb4e0"],420,620,1.1,9);RMK.pop(this,x,S.wy-60,"扑通！","p big");}if(S.fin>1.35){S.phase="end";this.draw();RMK.sfx(S.a>=3?"level":"ui");}return;}
   if(S.r==="south"&&(S.phase==="play"||S.phase==="show"))this.sea(dt,now);
   if(S.phase!=="play")return;const t0=S.t;S.t+=dt;if(S.r==="isan"&&S.c0!=null){if(RMU.on()&&AU.ctx.state==="running")S.t=AU.ctx.currentTime-S.c0;else S.c0=null;}
-  if(S.r==="north"){if(!S.open){if(S.t>=S.wait){S.open=1;S.t=0;RMK.sfx("tick");this.say("空当来了！");}}else{if(S.feint&&S.t>.5){S.feint=false;S.z=[0,1,2].filter(q=>q!==S.z)[Math.floor(Math.random()*2)];S.t=0;RMK.sfx("tick");this.say("是假动作！空当换了！");}if(S.t>S.lim){S.pick=-1;this.grade(false);}}}
+  if(S.r==="north"){if(!S.open){if(S.t>=S.wait){S.open=1;S.t=0;RMK.sfx("tick");this.say("空当来了！");}}else{if(S.feint&&S.t>.36){S.feint=false;S.z=[0,1,2].filter(q=>q!==S.z)[Math.floor(Math.random()*2)];S.t=0;RMK.sfx("tick");this.say("是假动作！空当换了！");}if(S.t>S.lim){S.pick=-1;this.grade(false);}}}
   else if(S.r==="isan"){const k=Math.floor(S.t/S.beat);if(S.t>=0&&k>S.k&&k<=3){S.k=k;S.bt=now;if(!RMU.on())RMK.sfx(k===3?"fkbig":"fktum");}const b=document.getElementById("fkb"),h=S.t>S.beat*2.45;if(b&&h!==S.hb){S.hb=h;b.classList.toggle("hot",h);b.textContent=h?"出拳！":"跟着鼓点";}if(S.t>S.beat*3+.3)this.grade(false);}
   else if(S.r==="central"){const L=S.seq.length;if(S.i<L-1&&S.t>=S.gap*(S.i+1)){S.i++;const q=S.sp[S.seq[S.i]];S.rip.push({q:S.seq[S.i],t:now});RMK.sfx("fkleaf");RMK.pop(this,q[0],q[1]-46,"沙沙","p");RMK.burst(S,q[0],q[1],9,["#c9b25a","#a8944a","#7d6c34"],130,320,.7,6);}
    else if(S.i===L-1&&S.crisp>=0&&S.t>=S.gap*L-.12){const q=S.sp[S.crisp];S.crisp=-1;RMK.sfx("fkcrisp");RMK.pop(this,q[0],S.H-70,"咔嚓咔嚓（观众在吃炸猪皮）","m");}
    if(S.i===L-1&&!S.guess&&S.t>=S.gap*L-.2){S.guess=1;S.g0=S.t;this.say("在哪边！快出拳！");}
-   if(S.guess&&S.t-S.g0>2.9){S.pick=-1;this.grade(false);}}},
+   if(S.guess&&S.t-S.g0>1.9){S.pick=-1;this.grade(false);}}},
  /* the log: she tips by herself, a held button brings her back; the wobble grows a little with every exchange */
  sea(dt,now){const S=this.st,t=now/1000,k=.8+Math.min(5,S.n)*.09;S.v+=(S.th*1.15+(Math.sin(t*1.25)*.62+Math.sin(t*2.6+1)*.34)*k+S.dir*2.5)*dt;S.v*=1-1.5*dt;S.th+=S.v*dt;
   const e=RMK.q(this,".rmctl");if(e)for(const b of e.querySelectorAll("[data-fk]"))b.classList.toggle("on",+b.dataset.fk===S.dir&&S.dir!==0);
   if(S.phase==="show"){S.th*=1-2.2*dt;S.v*=1-3*dt;return;}
   if(Math.abs(S.th)>1){S.th=Math.sign(S.th)*.9;S.v=0;RMK.sfx("fkcreak");RMK.pop(this,S.ax,S.ly-120,"差点掉下去！","m");this.grade(false);return;}
-  if(S.hot>0){S.hot-=dt;if(S.hot<=0){S.nx=S.t+1.2+Math.random()*1.1;S.v+=(Math.random()<.5?-1:1)*.55;S.oj=now;RMK.sfx("miss");RMK.pop(this,S.ax,S.ly-130,"她反击了！稳住","m");}}
-  else if(S.t>=S.nx){S.hot=Math.max(.85,1.2-.06*S.n);RMU.H=1;RMK.sfx("tick");this.say("萨米拉歪了，出拳！");}
+  if(S.hot>0){S.hot-=dt;if(S.hot<=0){S.nx=S.t+.7+Math.random()*.8;S.v+=(Math.random()<.5?-1:1)*.55;S.oj=now;RMK.sfx("miss");RMK.pop(this,S.ax,S.ly-130,"她反击了！稳住","m");}}
+  else if(S.t>=S.nx){S.hot=Math.max(.75,1.05-.06*S.n);RMU.H=1;RMK.sfx("tick");this.say("萨米拉歪了，出拳！");}
   const b=e&&e.querySelector('[data-fk="p"]');if(b){const h=S.hot>0;if(b.classList.contains("hot")!==h)b.classList.toggle("hot",h);}},
  /* ---------- pictures ---------- */
  rope(){return RMK.pix("fkrope",22,20,x=>{x.fillStyle="#e9d9b0";x.beginPath();x.roundRect(2,2,18,16,6);x.fill();x.fillStyle="#fff6dc";x.fillRect(5,4,11,3);x.fillStyle="#c2a469";for(let i=0;i<4;i++)RMK.poly(x,"#c2a469",3+i*5,17,5+i*5,17,9+i*5,3,7+i*5,3);x.fillStyle="#a8844a";x.fillRect(3,15,16,2);x.fillStyle="#fff6dc";for(let i=0;i<3;i++)x.fillRect(15,4+i*4,3,2);});},

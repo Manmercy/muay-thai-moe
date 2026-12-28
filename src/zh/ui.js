@@ -2790,7 +2790,7 @@ function hotStreakLine(f){if(!f||f.camp!=="player")return "";const w=f.wst||0;if
    Points = skill ranks in that line + 1 for each of its skills carried into the ring (same count fightStyle uses); a tie keeps the home line. */
 function styleLines(f){if(!HOME_STYLE[f.id])return null;const sc=lineScores(f),h=HOME_LINE[f.id],L=heroLine(f),nm=SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["流派1","流派2","流派3"];
   return [0,1,2,3,4,5].filter(i=>sc[i]>=0).map(i=>{const x=i>2,need=i===L?0:x?Math.max(sc[i]?0:1,Math.max(sc[0],sc[1],sc[2])-sc[i]):Math.max(0,...[0,1,2].filter(j=>j!==i).map(j=>sc[j]+(j===h||(i!==h&&j<i)?1:0)-sc[i]));
-    return {i,name:skShort(x?SK_SHARED[i-3]:nm[i]),pts:sc[i],st:lineStyle(f,i),cur:i===L,home:i===h,own:lineStyle(f,i)===HOME_STYLE[f.id],need,x};});}
+    return {i,name:skShort(x?SK_SHARED[i-3]:nm[i]),pts:sc[i],st:lineStyle(f,i),cur:i===L,home:i===h,own:lineStyle(f,i)===ownOf(f.id),need,x};});}
 const styNeed=x=>x.cur?"使用中":x.need?`还差 ${x.need} 点`:"可以直接切换";
 const styAt=(f,li)=>(styleLines(f)||[]).find(x=>x.i===li);
 function styleBadge(f,q){const st=fightStyle(f);return `<span class="stybadge st-${st}" title="比赛风格">${FSTYLE[st]}</span>${q?`<button class="gq" data-act="stylehelp" data-id="${f.id}" aria-label="怎么改变风格">?</button>`:""}`;}
@@ -2799,7 +2799,8 @@ function styleLinesHTML(f){const L=styleLines(f);if(!L)return "";const mx=Math.m
 /* v1.91.517 (Man: "? should open a small pop-up: where the style comes from, what it does, who it beats and loses to, and a button to the full guide") */
 function styleHelpHTML(id){const f=G.F[id];if(!f)return "";const st=fightStyle(f),L=styleLines(f),bd=k=>`<span class="stybadge sm st-${k}">${FSTYLE[k]}</span>`,win=FSTYLE_BEATS[st]||[],lose=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(st));
   return `<h2>${styleBadge(f)} ${esc(f.name)}</h2>
-   <p>${L?`五种风格都能培养，由你加点的技能线决定<br>本色 ${bd(HOME_STYLE[f.id])} 潜在力量 +${Math.round((STY_OWN-1)*100)}%`:f.camp==="player"?"风格由<b>最强的武器</b>决定":"固有风格，不会改变"}</p>
+   <p>${L?`五种风格都能培养，由加点的技能线决定`:f.camp==="player"?"风格由<b>最强的武器</b>决定":"固有风格，不会改变"}</p>
+   ${L?`<div class="ownb"><b><i class="q-own">本色</i> ${bd(ownOf(f.id))}${OWN_FX[f.id]?` ${OWN_FX[f.id].n}`:""}</b><small>${OWN_FX[f.id]?`${OWN_FX[f.id].d} · `:""}潜在力量 +${Math.round((STY_OWN-1)*100)}%</small></div>`:""}
    <div class="shw"><span>克制</span><i>${win.map(bd).join("")}</i><small>更容易打中</small><span>被克</span><i>${lose.map(bd).join("")}</i><small>更容易被打中</small></div>
    ${L?`<div class="shl"><b>想改变风格</b>${L.filter(x=>!x.cur).map(x=>`<span>${esc(x.name)} ${styNeed(x)} ${bd(x.st)}</span>`).join("")}</div>`:""}
    <button class="btn shg" data-act="guide" data-v="style">看完整指南</button>`;}

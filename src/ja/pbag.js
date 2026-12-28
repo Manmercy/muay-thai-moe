@@ -2,8 +2,8 @@
    Three taps on a slow gauge, about ten seconds. It cannot be lost: a tap off the mark is a soft punch and she smiles about it. Three on the mark and she shows the elbow her camp is named for.
    It takes the place of lines that were only read before, so the opening is no longer than it was. A step in a scene: {play:"pbag"}. */
 const PBAG={st:null,el:()=>document.getElementById("pbag"),
- say:["針が金色に入ったらタップしてください！","あの夏、二人で自転車ごと用水路に落ちましたよね。覚えてますか？","最後の一発、本気でいきます！"],SP:[1.55,1.3,1.1],
- open(done){const S=UI.scene,i0=S&&S.i,el=RMK.shell("pbag");this.st={k:0,p:0,t:0,q:[],ph:"go",done:()=>{if(UI.scene===S&&S&&S.i===i0)done();},S,i0};["kati_sheet.webp","kati_special.webp","gym1.webp"].forEach(n=>img(n));
+ say:["針が金色に入ったらタップしてください！","あの夏、二人で自転車ごと用水路に落ちましたよね。覚えてますか？","最後の一発、本気でいきます！"],SP:[1.2,1,.85],
+ open(done){const S=UI.scene,i0=S&&S.i,el=RMK.shell("pbag");this.st={autoH:1,k:0,p:0,t:0,q:[],ph:"go",done:()=>{if(UI.scene===S&&S&&S.i===i0)done();},S,i0};["kati_sheet.webp","kati_special.webp","gym1.webp"].forEach(n=>img(n));
   RMK.hud(this,`<img src="${faceSrc("kati","happy")}" alt=""><span class="sp">カティのサンドバッグ</span><span class="pbp">${[0,1,2].map(()=>"<i></i>").join("")}</span><button class="btn sm" data-p="skip">スキップ</button>`);
   RMK.ctl(this,`<button class="btn primary big" data-p="hit">パンチ！</button>`);el._at=0;
   const f=RMK.q(this,".rmst"),b=document.createElement("p");b.className="pbs";f.appendChild(b);this.talk(0);
@@ -13,12 +13,12 @@ const PBAG={st:null,el:()=>document.getElementById("pbag"),
   RMU.H=0;RMK.music(this.st,"rm_bag");RMK.loop(this);try{window.MTM_STATS&&MTM_STATS.track("pbag_open",{});}catch(e){}return true;},
  talk(i){const b=RMK.q(this,".pbs");if(!b)return;b.textContent=this.say[i];if(typeof mcAnim==="function"&&!RMK.calm())mcAnim(b,[{scale:".8",opacity:0},{scale:"1.05",opacity:1,offset:.6},{scale:"1"}],{duration:240});},
  pos(){const S=this.st,q=(S.p/this.SP[S.k])%2;return q<1?q:2-q;}, /* there and back, at an even pace: easy to read */
- hit(){const S=this.st;if(!S||S.ph!=="go")return;const d=Math.abs(this.pos()-.5),q=d<.1?2:d<.23?1:0;S.q.push(q);S.ph="hit";S.h=0;S.hq=q;S.fz=q===2&&!RMK.calm()?.09:0;const W=S.W||360,H=S.H||500,z=this.z(W,H);
+ hit(){const S=this.st;if(!S||S.ph!=="go")return;const d=Math.abs(this.pos()-.5),q=d<.1?2:d<.23?1:0;S.q.push(q);S.ph="hit";S.h=0;S.hq=q;S.fz=q===2&&!RMK.calm()?.07:0;const W=S.W||360,H=S.H||500,z=this.z(W,H);
   RMK.pop(this,W*.66,H*.4,["ちょっと声が小さいかな","いいぞ！","パーフェクト！"][q],["m","g","p big"][q]);RMK.sfx(q===2?"rgpunch2":"rgpunch");if(q===2)RMK.sfx("whrise"+(3+S.k*2));buzz(q===2?[30,20,20]:14);
   RMK.burst(S,W/2+34*z,this.gy(H)-86*z,q===2?20:8,["#ffd34d","#fff3c0","#ff8a5a","#e8d4b0"],q===2?260:140,360,.7,q===2?7:5);
   const D=[...this.el().querySelectorAll(".pbp i")][S.k];if(D)D.className="q"+q;},
  z:(W,H)=>Math.max(1,Math.min(W/216,H/290,2.4)),gy:H=>H*.78,
- step(dt){const S=this.st;if(S.fz>0){S.fz-=dt;return;}S.t+=dt;if(S.ph==="go")S.p+=dt;else if(S.ph==="hit"){S.h+=dt;if(S.h>.85){S.k++;if(S.k<3){S.p=0;S.ph="go";this.talk(S.k);}else if(S.q.every(q=>q===2)){S.ph="fin";S.h=0;const b=RMK.q(this,".pbs");if(b)b.textContent="見ててください！";RMK.sfx("whsweep");}else this.res();}}
+ step(dt){const S=this.st;if(S.fz>0){S.fz-=dt;return;}S.t+=dt;if(S.ph==="go")S.p+=dt;else if(S.ph==="hit"){S.h+=dt;if(S.h>.52){S.k++;if(S.k<3){S.p=0;S.ph="go";this.talk(S.k);}else if(S.q.every(q=>q===2)){S.ph="fin";S.h=0;const b=RMK.q(this,".pbs");if(b)b.textContent="見ててください！";RMK.sfx("whsweep");}else this.res();}}
   else if(S.ph==="fin"){S.h+=dt;if(!S.boom&&S.h>.62){S.boom=1;S.fz=RMK.calm()?0:.14;const z=this.z(S.W,S.H);RMK.sfx("hitHeavy");RMK.sfx("champ");buzz([60,40,120]);RMK.burst(S,S.W/2+34*z,this.gy(S.H)-90*z,46,["#ffd34d","#fff3c0","#ff5a8c","#6cbcff","#7dffa8"],420,420,1.2,8);RMK.pop(this,S.W/2,S.H*.32,"バックエルボー!!","p big");if(typeof grConf==="function"){const r=this.el().querySelector("canvas").getBoundingClientRect();grConf(r.left+r.width/2,r.top+r.height*.4,34);}}if(S.h>1.9)this.res();}},
  res(){const S=this.st;if(S.ph==="pan")return;S.ph="pan";const n=S.q.filter(q=>q===2).length,b=RMK.q(this,".pbs");if(b)b.remove();const L=n===3?"おじいちゃんと同じリズムです！…この技、もうずっと誰にも見せてなかったんですよ":n?"タイミングを見るの、上手ですね。あと少しで全部でした！":"わたしの人生最初のパンチも、こんなふうに弱かったんです。大丈夫です！";
   RMK.pan(this,`<h3>${n===3?"三発とも命中！":"三発おわり！"}</h3>${RMK.stars(Math.max(1,n))}${RMK.who("kati",n===3?"flustered":"happy",L)}<button class="btn primary" data-p="go">次へ ▸</button>`);RMK.ctl(this,"");RMK.sfx(n===3?"level":"gift");},
@@ -31,7 +31,7 @@ const PBAG={st:null,el:()=>document.getElementById("pbag"),
   /* the wooden frame, the bag mended with tape */
   const arm=36*z,P=(a,b,w,q,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(q));};for(const d of [-1,1]){const X=bx+d*arm;P(X-4*z,by,8*z,gy-by,"#2c1a10");P(X-2.8*z,by,5.600*z,gy-by,"#7a4e2a");P(X-2.8*z,by,1.7*z,gy-by,"#a8703e");P(X-9*z,gy-4*z,18*z,6*z,"#2c1a10");}P(bx-arm-7*z,by-2*z,arm*2+14*z,10*z,"#2c1a10");P(bx-arm-6*z,by-1*z,arm*2+12*z,8*z,"#7a4e2a");P(bx-arm-6*z,by-1*z,arm*2+12*z,2.4*z,"#a8703e");
   const sh=(X,w)=>{x.fillStyle="rgba(10,6,20,.38)";x.beginPath();x.ellipse(X,gy,w,w*.15,0,0,7);x.fill();};sh(bx,24*z);x.save();x.translate(bx,by+6*z);x.rotate(-sw);const sq=h<.09?.9:1;x.drawImage(MGA.bag(),-20*sc*sq,0,40*sc*sq,104*sc);P(-15*sc,40*sc,30*sc,3*sc,"#cfd4dc");P(-15*sc,41*sc,30*sc,sc,"#eef2f6");x.restore();
-  const ch=166*z,fx=cx-38*z;sh(fx,38*z);let row=ROW.guard,fr=Math.floor(now/240)%4,dx=0;if(hit){row=S.k===1?ROW.knee:ROW.punch;fr=Math.min(3,Math.floor(S.h/.1));if(S.h>.55){row=ROW.guard;fr=0;}dx=S.h<.4?6*z*Math.sin(Math.min(1,S.h/.2)*Math.PI/2):0;}
+  const ch=166*z,fx=cx-38*z;sh(fx,38*z);let row=ROW.guard,fr=Math.floor(now/240)%4,dx=0;if(hit){row=S.k===1?ROW.knee:ROW.punch;fr=Math.min(3,Math.floor(S.h/.1));if(S.h>.42){row=ROW.guard;fr=0;}dx=S.h<.4?6*z*Math.sin(Math.min(1,S.h/.2)*Math.PI/2):0;}
   if(fin){const f=Math.min(7,Math.floor(S.h/.11));drawFrame(x,img("kati_special.webp"),f>>2,f&3,fx+8*z,gy,ch,false);}else if(S.ph==="pan")drawFrame(x,img("kati_sheet.webp"),ROW.win,2+Math.floor(now/260)%2,fx,gy-(calm?0:Math.abs(Math.sin(now/260))*5*z),ch,false);else drawFrame(x,img("kati_sheet.webp"),row,fr,fx+dx,gy,ch,false);
   RMK.parts(S,x,calm?.03:.016);
   if(S.ph==="go"||hit){/* the gauge: a dark rail, a green place, a gold place, one white needle */const gw=Math.min(W*.84,420),gx=(W-gw)/2,yy=H-Math.max(34,H*.085),gh=22,X=v=>gx+gw*v,p=hit?S.pp:(S.pp=this.pos());P(gx-5,yy-5,gw+10,gh+10,"#0d0818");P(gx-3,yy-3,gw+6,gh+6,"#7a66b8");P(gx,yy,gw,gh,"#1a1230");P(X(.27),yy,gw*.46,gh,"#3f9a5a");P(X(.27),yy,gw*.46,5,"#7dd89a");const gl=.5+.5*Math.sin(now/160);P(X(.4),yy,gw*.2,gh,gl>.5&&!calm?"#ffe07a":"#ffcf3d");P(X(.4),yy,gw*.2,5,"#fff3b8");
