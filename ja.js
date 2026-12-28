@@ -8766,7 +8766,7 @@ const PFX={
  "collect-burst":{w:112,h:108,n:42,fps:30,ax:56,ay:54},
  "wisp":{w:128,h:104,n:48,fps:15,ax:64,ay:96,loop:1},
  "shadow-flames":{w:104,h:112,n:36,fps:15,ax:52,ay:102,loop:1}};
-const PFX_GHOST=["tani","tani_xmas","krasue","phiphong"];
+const PFX_GHOST=["tani","tani_xmas","krasue","phiphong","boss_krasue","boss_phiphong","boss_krahang","boss_mabong"];
 const pfxCalm=()=>{try{return (typeof HIT_CALM==="function"&&HIT_CALM())||(typeof G!=="undefined"&&G&&G.opt&&G.opt.calmFx);}catch(e){return false;}};
 const pfxImg=k=>typeof img==="function"?img("fx/pfx_"+k+".webp"):null;
 /* draw one frame; returns false once a one-shot has finished */
@@ -9618,7 +9618,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.569";
+const VERSION="1.91.570";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -11974,7 +11974,7 @@ const EV_LIVE={mali_day1:evNear("mali",8),fah_settle:evNear("fah",8),ploy_back:e
  kati_ourcamp:G=>(G.season||1)===1,hf_coach_letter:G=>absWeek(G)<=78,me_grave:G=>absWeek(G)<=104,buyout:G=>(G.flags||{}).tgEnd!=="won"};
 function pendingEvents(){return EVENTS.filter(e=>{try{if(G&&G.casual&&!e.casual)return false; /* v1.91.361: Quick Mode plays only its own scenes (casual.js) */return e.when&&!evSeen(e)&&e.when(G)&&(!EV_LIVE[e.id]||EV_LIVE[e.id](G));}catch(err){console.error("event when",e.id,err);return false;}});}
 const EV_DUE=/^(dis_|fest_|songkran$|loykrathong$|year_open$|early_ad$|yt_|up_)/,EV_FILL=/^(fun_|drain_|camp_|petx?_|fame|poach|lotto|mg_call|coach_|nai_)/;
-function evRank(G,e){const p=e.pri||0;if(G.casual||p>=4)return p*10;if(e.id==="mali_meet"||e.id==="mali_come")return 38.5; /* v1.91.569: the second girl of the story does not stand in the queue */if(EV_DUE.test(e.id))return 39;const w=evWait(G,e.id);
+function evRank(G,e){const p=e.pri||0;if(G.casual||p>=4)return p*10;if(/^mali_(meet|come|day1)$/.test(e.id))return 38.5; /* v1.91.569: the second girl of the story does not stand in the queue (her first day came up to five weeks after she had moved in) */if(EV_DUE.test(e.id))return 39;const w=evWait(G,e.id);
   return EV_FILL.test(e.id)?p*10+Math.min(9,w/6):Math.min(38,Math.max(p*10,15)+Math.min(14,w/2)+(EV_LIVE[e.id]?6:0)+(e.id==="rin_meet"?w*3:0));}/* Rin's arrival is not held back: a third fighter matters for the camp's money */
 // v1.41: at most two optional story scenes a week — the rest wait for next week (main story / finals always play)
 const EV_MUST=/^(champ_parade|lv_val|lv_harem|lv_back|prologue|daeng_leave|pre_qual|qual_result|final_result|semi_result|night_final|lover_final|ploy_prefinal|fah_prefinal|first_win|first_loss)/,EV_CAP=2;
@@ -18982,7 +18982,7 @@ function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b
   const intro=[N(I[0]),TN(I[1],"angry_smile"),N(`👻 幽霊襲来 ${n}人${lent?"（雨安居の間）":""}: ${kinds.map(k=>GH_NAME[k]).join(" → ")} · ナーン・ターニーの連戦。次の相手までに体力とスタミナは全回復しない`),
    ...(ghSlv(G)?[N(`🏮 祠 Lv.${ghSlv(G)}：インターバルで儀式ができる回数 ${ghSlv(G)+ghTk(G).ch}回（1人につき）`)]:[]),
    {choice:[{t:"ナーン・ターニーの隣に立ち、コーナーで儀式をする（夢の中の試合）",fx:()=>{W.live=1;}},{t:"ナーン・ターニーに任せる（結果だけ見る）",fx:()=>{W.live=0;},then:[N("祠の前で線香をあげながら、遠い夢の中のドタバタという音を聞いていた…")]}]}];
-  const foe=k=>{const qid=ghFoe(G,kinds[k],ref),o=G.F[qid],d=.15*k+(lent?.2:0)+Math.min(.6,(wv-1)*.05)+(k===n-1?.2:0);for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+d,3,19.8);o.name=(k===n-1?"親玉 · ":"")+GH_NAME[kinds[k]];o.gn={k:kinds[k],kn:1};return qid;};
+  const foe=k=>{const qid=ghFoe(G,kinds[k],ref),o=G.F[qid],d=.15*k+(lent?.2:0)+Math.min(.6,(wv-1)*.05)+(k===n-1?.2:0);for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+d,3,19.8);o.name=(k===n-1?"親玉 · ":"")+GH_NAME[kinds[k]];o.gn={k:kinds[k],kn:1};if(k===n-1)o.sprite="boss_"+kinds[k];return qid;};
   const end=()=>{const S2=ghSt(G),all=W.beat===n,boost=ghSlv(G)>=5?1.5:1,cash=Math.round((W.beat*1500+(all?3000:0))*boost);G.cash+=cash;S2.tb=clamp((S2.tb||0)+W.beat*2+(all?3:0),0,ghCap(G));S2.merit=clamp(S2.merit+W.beat*2-(all?0:3),0,GH_MAX);if(all)S2.wvWin=(S2.wvWin||0)+1;
     S2.sh=(S2.sh||0)+W.beat*3+(all?4:0);S2.pl=[];S2.lastAny=gameWeek(G);
     save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 追い払った幽霊 ${W.beat}/${n}人 · ฿${cash.toLocaleString()} · 💚 親密度 +${W.beat*2+(all?3:0)}${all?"":" · 🪷 ジムの功徳 −3"}`),GMOFF(),MORNING(),
@@ -19094,7 +19094,7 @@ const GN_IN=["隣の犬が三匹そろって遠吠えし、ぴたりと止んだ
 const GN_GO=["また一匹来た。おまえはわたしのセコンドだ","このジムにはもう主がいる。誰の許しで入った？","ちょうど腹が減った。さっさと片づけて市へ行こう"];
 const GN_W=["失せろ！仲間にも言っておけ、ここには番がいるとな","ひひっ、また強くなった。見たか？","なかなかいい指示だったぞ"],GN_L=["思ったより強かった。次は先に食べ物を供えておくれ","滑っただけだ！…誰にも言うなよ","あいつの小細工を覚えておけ。次は返してやる"];
 /* one bout of hers: live with the player in the corner, or decided while he sleeps on */
-function gnBout(o,cb){const ref=gnRef(G),m0=ghSt(G).merit,qid=ghFoe(G,o.k,ref),q=G.F[qid],a=ghAlly(G,ref);for(const [x] of ATTRS)q.a[x]=clamp(q.a[x]+(o.adj||0)+Math.min(1.2,(gnLv(G)[0]-1)*.055),3,19.9);q.name=q.full=o.name||GH_NAME[o.k];q.hpX=o.hp||0;q.gn={k:o.k,k2:o.k2,kn:o.kn?1:0};
+function gnBout(o,cb){const ref=gnRef(G),m0=ghSt(G).merit,qid=ghFoe(G,o.k,ref),q=G.F[qid],a=ghAlly(G,ref);for(const [x] of ATTRS)q.a[x]=clamp(q.a[x]+(o.adj||0)+Math.min(1.2,(gnLv(G)[0]-1)*.055),3,19.9);q.name=q.full=o.name||GH_NAME[o.k];q.hpX=o.hp||0;q.gn={k:o.k,k2:o.k2,kn:o.kn?1:0};if(o.k2)q.sprite="boss_"+o.k; /* the big ones have their own look: a/boss_<id>_sheet.webp (code-made stand-ins until Codex's art arrives, same file names) */
   const end=F=>{delete G.F[qid];delete G.F[a];cb(dmWinFrom(F)==="A",F);};
   if(!o.live){end(quickFight(G.F[a],q,(G.seed^0x71e3)+gameWeek(G)*29,GH_ROUNDS));return;}
   const bk={id:"bgn"+gameWeek(G),a,b:qid,week:G.week,tier:"gnight",rounds:GH_ROUNDS,ev:1,dream:1,ctrl:true,waiDone:true,bg:o.bg};
