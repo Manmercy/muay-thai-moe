@@ -120,8 +120,8 @@ const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null
 
 const EVENTS=[
  {id:"prologue",look:"train",bg:"bus",steps:[
-  /* v1.91.571 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
-     (v1.91.482 had trimmed them), and the evening now runs straight on: the temple fair's loudspeakers across the fields → the stalls → the ring. Camera, rain and sound live in opening.js */
+  /* v1.91.572 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
+     (v1.91.482 had trimmed them), and the evening ends on the temple fair's loudspeakers across the fields: the reason for the first week — train, take the fight, go up. Camera, rain and sound live in opening.js */
   {n:"nar",t:"雨が上がったばかりだ。バンコクからバスに揺られて丸一日、あなたは子どもの頃に暮らした小さな町に着いた"},
   {n:"nar",bg:"letter",t:"隣の席に、おじいさんの手紙がある。震えてはいるけれど、きちんと整った字だ"},
   {n:"nar",lt:1,t:"「かわいい孫へ。この手紙が届いたなら、じいちゃんはもう安らかに旅立ったということだ」"},
@@ -144,10 +144,9 @@ const EVENTS=[
   {n:"coach",t:"はっきり言う。ジムの借金は120,000バーツ、毎月5,000ずつ返してる"},
   {n:"nar",t:"しばらく誰も口を開かなかった。カティはバンテージをぎゅっと握りしめた。それでも目はそらさない"},
   {n:"kati",f:"happy",t:"あなたが残ってくれるなら、わたしも戦い続けます。よろしくお願いします、マネージャー！"},
-  {n:"nar",bg:"camp_night",show:[],t:"日が暮れた。縁日のスピーカーの声が田んぼの向こうから流れてくる。今夜のリングは、選手がひとり足りないらしい"},
-  {n:"kati",f:"surprised",t:"クルー！わたしに闘わせてください！"},
-  {n:"coach",t:"…よし。じゃあジム全員で行くか"},
-  {n:"nar",bg:"fair",show:[],t:"縁日の灯り、焼き豚串の匂い、リングから響く笛の音。ジム全員といっても三人だけ。それでも、誰も足をゆるめない"},
+  {n:"nar",bg:"camp_night",show:[],t:"日が暮れた。縁日のスピーカーの声が、田んぼの向こうから流れてくる"},
+  {n:"kati",f:"happy",t:"マネージャー、わたし、あのリングに上がりたいです！"},
+  {n:"coach",t:"闘いたいなら、まず練習だ。明日の朝から始めるぞ"},
   {card:"arc1"}]},
 
  {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[

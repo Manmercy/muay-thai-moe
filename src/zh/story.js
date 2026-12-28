@@ -120,8 +120,8 @@ const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null
 
 const EVENTS=[
  {id:"prologue",look:"train",bg:"bus",steps:[
-  /* v1.91.571 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
-     (v1.91.482 had trimmed them), and the evening now runs straight on: the temple fair's loudspeakers across the fields → the stalls → the ring. Camera, rain and sound live in opening.js */
+  /* v1.91.572 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
+     (v1.91.482 had trimmed them), and the evening ends on the temple fair's loudspeakers across the fields: the reason for the first week — train, take the fight, go up. Camera, rain and sound live in opening.js */
   {n:"nar",t:"雨刚停。从曼谷坐了一整天的大巴，你终于回到了小时候住过的小镇"},
   {n:"nar",bg:"letter",t:"旁边的座位上放着爷爷的信。笔迹有些颤抖，却依然工整"},
   {n:"nar",lt:1,t:"“亲爱的孩子，如果你收到这封信，说明爷爷已经安心地走了。”"},
@@ -144,10 +144,9 @@ const EVENTS=[
   {n:"coach",t:"直说吧，拳馆欠着120,000泰铢，每月还5,000"},
   {n:"nar",t:"好一会儿没有人说话。卡蒂把手上的缠手带攥得更紧，却没有移开目光"},
   {n:"kati",f:"happy",t:"你要是肯留下来，我也会继续打下去。请多指教，经理！"},
-  {n:"nar",bg:"camp_night",show:[],t:"天黑了。庙会的喇叭声飘过田野，说今晚的擂台还缺一名选手"},
-  {n:"kati",f:"surprised",t:"师傅！让我去打吧！"},
-  {n:"coach",t:"…行，那就全拳馆一起去"},
-  {n:"nar",bg:"fair",show:[],t:"庙会的灯火，烤猪肉串的香味，擂台那边传来笛声。整个拳馆只有三个人，却没有一个人放慢脚步"},
+  {n:"nar",bg:"camp_night",show:[],t:"天黑了。庙会的喇叭声从田野那边飘过来"},
+  {n:"kati",f:"happy",t:"经理，我想登上那个擂台！"},
+  {n:"coach",t:"想上场，就得先训练。明天一早就开始"},
   {card:"arc1"}]},
 
  {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[

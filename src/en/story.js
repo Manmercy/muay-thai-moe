@@ -120,8 +120,8 @@ const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null
 
 const EVENTS=[
  {id:"prologue",look:"train",bg:"bus",steps:[
-  /* v1.91.571 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
-     (v1.91.482 had trimmed them), and the evening now runs straight on: the temple fair's loudspeakers across the fields → the stalls → the ring. Camera, rain and sound live in opening.js */
+  /* v1.91.572 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
+     (v1.91.482 had trimmed them), and the evening ends on the temple fair's loudspeakers across the fields: the reason for the first week — train, take the fight, go up. Camera, rain and sound live in opening.js */
   {n:"nar",t:"The rain has just stopped. After a whole day on the bus from Bangkok, you're back in the little town you lived in as a child."},
   {n:"nar",bg:"letter",t:"Grandpa's letter lies on the seat beside you. The handwriting shakes, but every line is still straight."},
   {n:"nar",lt:1,t:"“My dear grandchild, if this letter has reached you, then I have gone to my rest.”"},
@@ -144,10 +144,9 @@ const EVENTS=[
   {n:"coach",t:"I'll be straight with you. The camp owes 120,000 baht, paid back 5,000 a month."},
   {n:"nar",t:"For a long moment nobody says anything. Kati grips her hand wraps tighter, but she doesn't look away."},
   {n:"kati",f:"happy",t:"If you stay, I will keep fighting. I am in your hands, Manager!"},
-  {n:"nar",bg:"camp_night",show:[],t:"Night has fallen. The temple fair's loudspeakers drift across the fields: the ring is one fighter short tonight."},
-  {n:"kati",f:"surprised",t:"Kru! Let me fight!"},
-  {n:"coach",t:"…All right. Then the whole camp's going."},
-  {n:"nar",bg:"fair",show:[],t:"Fairground lights, the smell of grilled pork, the pi horn calling from the ring. The whole camp is only three people, but none of them slows down."},
+  {n:"nar",bg:"camp_night",show:[],t:"Night has fallen. The temple fair's loudspeakers drift across the fields."},
+  {n:"kati",f:"happy",t:"Manager, I want to get up in that ring!"},
+  {n:"coach",t:"If you want to fight, you train first. We start tomorrow morning."},
   {card:"arc1"}]},
 
  {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[

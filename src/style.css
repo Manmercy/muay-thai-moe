@@ -6824,7 +6824,7 @@ div.sxn{cursor:default;background:rgba(0,0,0,.22);box-shadow:none;min-height:40p
 .cust,.cup{min-width:0;max-width:100%}.cust>*,.cup>*{min-width:0}@media (max-width:380px){.cu-tabs button{font-size:13px}}
 @media (max-height:480px) and (min-width:640px){.m-cuup,.m-cuopen,.m-cuhire{max-width:640px}.cuo{grid-template-columns:230px minmax(0,1fr);text-align:left;align-items:center;gap:0 14px}.cuo .cu-st{grid-row:1/span 5;height:170px;margin-top:0!important}.cu-say{margin-top:0;order:9}.cu-say:before{display:none}}
 
-/* ================= v1.91.571 the opening: a slow camera, drops on the glass, the letter on paper (opening.js) ================= */
+/* ================= v1.91.572 the opening: a slow camera, drops on the glass, the letter on paper (opening.js) ================= */
 body.opn .vn{background:#0c0814}
 body.opn .vn .vbg{animation:opzoom 15s cubic-bezier(.2,.5,.3,1) both;will-change:transform}
 body.opn .vn .vbg.bg-letter{animation-name:opletter}
@@ -6836,10 +6836,9 @@ body.opn .vn .vbg.bg-bus::before{background:repeating-linear-gradient(90deg,tran
 @keyframes opletter{from{transform:scale(1.02)}to{transform:scale(1.1)}}
 @keyframes opdrip{to{-webkit-mask-position:0 190px;mask-position:0 190px}}
 @media (orientation:portrait){body.opn .vn .vbg.bg-bus{animation:opbus 13s cubic-bezier(.3,.1,.3,1) both}
- body.opn .vn .vbg.bg-camp_night{animation:opcamp 11s cubic-bezier(.3,.1,.3,1) both}body.opn .vn .vbg.bg-fair{animation:opfair 11s cubic-bezier(.3,.1,.3,1) both}}
+ body.opn .vn .vbg.bg-camp_night{animation:opcamp 11s cubic-bezier(.3,.1,.3,1) both}}
 @keyframes opbus{from{background-position:14% 60%}to{background-position:62% 60%}}
 @keyframes opcamp{from{background-position:84% 60%}to{background-position:26% 60%}}
-@keyframes opfair{from{background-position:12% 60%}to{background-position:70% 60%}}
 body.opn-letter .vn .vbox.px{background:#f0dfb8;box-shadow:inset 0 0 0 3px #a9794a,inset 6px 6px 0 rgba(255,255,255,.35),inset -6px -6px 0 rgba(120,70,30,.14)}
 body.opn-letter .vn .vbox .txt,body.opn-letter .vn .vbox .txt.nar{color:#4a2a16;font-style:normal}
 body.opn-letter .vn .vbox .nextc{color:#8a5f38}

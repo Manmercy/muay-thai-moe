@@ -120,8 +120,8 @@ const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null
 
 const EVENTS=[
  {id:"prologue",look:"train",bg:"bus",steps:[
-  /* v1.91.571 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
-     (v1.91.482 had trimmed them), and the evening now runs straight on: the temple fair's loudspeakers across the fields → the stalls → the ring. Camera, rain and sound live in opening.js */
+  /* v1.91.572 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
+     (v1.91.482 had trimmed them), and the evening ends on the temple fair's loudspeakers across the fields: the reason for the first week — train, take the fight, go up. Camera, rain and sound live in opening.js */
   {n:"nar",t:"ฝนเพิ่งหยุด หลังนั่งรถบัสจากกรุงเทพฯ มาทั้งวัน คุณก็มาถึงตำบลเล็ก ๆ ที่เคยอยู่ตอนเด็ก"},
   {n:"nar",bg:"letter",t:"บนเบาะข้าง ๆ มีจดหมายของปู่ ลายมือสั่นเครือ แต่ยังเป็นระเบียบ"},
   {n:"nar",lt:1,t:"“ถึงหลานรัก ถ้าจดหมายนี้ถึงมือหลาน แปลว่าปู่ไปสบายแล้ว”"},
@@ -144,10 +144,9 @@ const EVENTS=[
   {n:"coach",t:"พูดกันตรง ๆ ค่ายติดหนี้อยู่ 120,000 บาท ผ่อนเดือนละ 5,000"},
   {n:"nar",t:"ไม่มีใครพูดอะไรอยู่พักใหญ่ กะทิกำผ้าพันมือแน่นขึ้น แต่ไม่หลบตา"},
   {n:"kati",f:"happy",t:"ถ้าคุณอยู่ หนูก็จะสู้ต่อค่ะ ฝากตัวด้วยนะคะ ผู้จัดการ!"},
-  {n:"nar",bg:"camp_night",show:[],t:"ฟ้ามืดแล้ว เสียงลำโพงงานวัดลอยข้ามทุ่งมา คืนนี้เวทีมวยขาดนักชกอยู่หนึ่งคน"},
-  {n:"kati",f:"surprised",t:"ครูคะ! หนูขอชกเองค่ะ!"},
-  {n:"coach",t:"…เออ งั้นไปกันทั้งค่ายนี่แหละ"},
-  {n:"nar",bg:"fair",show:[],t:"ไฟงานวัด กลิ่นหมูปิ้ง เสียงปี่ดังมาจากเวที ทั้งค่ายมีกันอยู่สามคน แต่ไม่มีใครเดินช้าลงเลย"},
+  {n:"nar",bg:"camp_night",show:[],t:"ฟ้ามืดแล้ว เสียงลำโพงงานวัดลอยข้ามทุ่งมา"},
+  {n:"kati",f:"happy",t:"ผู้จัดการคะ หนูอยากขึ้นเวทีนั้นค่ะ!"},
+  {n:"coach",t:"อยากขึ้นชก ก็ต้องซ้อมก่อน พรุ่งนี้เช้าเริ่มกันเลย"},
   {card:"arc1"}]},
 
  {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[
