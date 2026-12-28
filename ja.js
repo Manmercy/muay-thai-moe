@@ -8752,7 +8752,7 @@ const PFX={
  "collect-burst":{w:112,h:108,n:42,fps:30,ax:56,ay:54},
  "wisp":{w:128,h:104,n:48,fps:15,ax:64,ay:96,loop:1},
  "shadow-flames":{w:104,h:112,n:36,fps:15,ax:52,ay:102,loop:1}};
-const PFX_GHOST=["tani","tani_xmas","krasue","phiphong"];
+const PFX_GHOST=["tani","tani_xmas","krasue","phiphong","boss_krasue","boss_phiphong","boss_krahang","boss_mabong"];
 const pfxCalm=()=>{try{return (typeof HIT_CALM==="function"&&HIT_CALM())||(typeof G!=="undefined"&&G&&G.opt&&G.opt.calmFx);}catch(e){return false;}};
 const pfxImg=k=>typeof img==="function"?img("fx/pfx_"+k+".webp"):null;
 /* draw one frame; returns false once a one-shot has finished */
