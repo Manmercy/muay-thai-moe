@@ -7630,7 +7630,7 @@ function campYard(ctx,G,t,S,P,L){
     let row=p.row,x,y,flip=false,fr=Math.floor(t/150+p.k*2)%4;
     if(row==="cycle")row=["guard","punch","knee","walk"][Math.floor(t/2200+p.k)%4];
     if(L.lineup){const n=PPL.length,span=Math.min(220,n*34);x=160-span/2+(p.pi+.5)*span/n;y=158+(p.pi%2)*4;row="win";fr=Math.floor(t/180+p.pi)%4;} /* v1.92: camp card — everyone lines up and cheers */
-    else if(L.shelter){const w=wander(60+p.k,t,L.shelter,5200);x=w.x;y=w.y;flip=w.flip;row=w.moving?"walk":"idle";}
+    else if(L.shelter){const w=wander(60+p.k,t,L.shelter,5200);x=w.x;y=w.y;flip=w.flip;row=w.moving?"walk":"idle";const hb=typeof hdBack==="function"?hdBack(p.f.id,t,x,y):null;if(hb){[x,y,flip]=hb;row="walk";fr=Math.floor(t/80)%4;}}
     else if(GP&&GP.down(p.f.id)){const st=fbStore(L)[p.f.id];x=st.pos[0];y=st.pos[1];const k=GP.fz.indexOf(p.f.id);POS["F"+k]=[x,y-40];
       if(GP.lying(p.f.id)){const f=p.f,dir=k%2?-1:1;POS["F"+k]=[x,y-22];
         D.push({y,f:()=>{ctx.save();ctx.translate(x*S,(y-7)*S);ctx.rotate(dir*Math.PI/2);ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor(f),ROW.idle,0,0,0+15*S,46*S,dir<0);ctx.restore();
@@ -10690,12 +10690,14 @@ function planAdvice(b){const f=G.F[b.a],op=G.F[b.b];if(op&&op.a&&scouted(op.id))
   const a=f.a,av=Object.values(a).reduce((x,y)=>x+y,0)/Math.max(1,Object.keys(a).length),S=[["counter",(a.counter+a.iq)/2,"body","反击"],["outside",(a.kick+a.foot)/2,"legs","踢和距离"],["clinch",(a.knee+a.clinch)/2,"body","膝和箍抱"],["pressure",(a.punch+a.elbow+a.stamina)/3,"head","拳和肘"]].sort((x,y)=>y[1]-x[1])[0];
   return S[1]-av<.4?{pl:"balanced",tg:"body",why:"还不清楚对手的路数，先用平衡计划"}:{pl:S[0],tg:S[2],why:`还没看录像，所以照${f.name}擅长的来选：${S[3]}`};}
 function fplanHTML(bid){const b=fpBooking(bid);if(!b)return "";const q=b===UI.qb;const f=G.F[b.a],op=G.F[b.b];if(!f||!op||!op.a)return `<h2>比赛计划</h2><p class="meta">这场没有对手资料，没法定计划。先用平衡计划吧</p>`; /* v1.91.126: a bout whose opponent record is missing no longer breaks the plan sheet */const pl=UI.fpDraft.plan,tg=UI.fpDraft.target;const cp=scouted(op.id)?counterPreset(op):null;
+  /* v1.91.572 (Man, 28 Dec: "after watching the tape it should recommend down there too"): the advice follows the tape, and both rows of buttons carry its star */
+  const adv=coachOn()&&(UI.fpDraft.adv||scouted(op.id))?planAdvice(b):null,st=on=>on?"★ ":"";
   return `<h2>比赛计划 · ${esc(f.name)} vs ${esc(op.name)}</h2>
    <div class="fp-h">${scouted(op.id)?`<span class="pill">${styName(op)}</span>${(()=>{const I=oppIntel(op);return `<span class="meta">擅长 ${I.top}</span>`;})()}`:`<button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>看录像 ${fmt(scoutCost(op.id))}</button><span class="meta">看了录像才知道弱点</span>`}</div>${styMatchHTML(f,op)}
-   ${coachOn()?(UI.fpDraft.adv?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>师傅建议：${PLANS[UI.fpDraft.adv.pl].name} · ${TGT[UI.fpDraft.adv.tg]}</b><br>${esc(UI.fpDraft.adv.why)}</span></div>`:`<button class="btn fpadv" data-act="fpbest" data-id="${b.id}">师傅建议</button>`):""}
+   ${coachOn()?(adv?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>师傅建议：${PLANS[adv.pl].name} · ${TGT[adv.tg]}</b><br>${esc(adv.why)}</span></div>`:`<button class="btn fpadv" data-act="fpbest" data-id="${b.id}">师傅建议</button>`):""}
    ${flavorHTML(b)}
-   <h3>计划</h3><div class="tgrid three">${Object.entries(PLANS).map(([k,p])=>{const rec=scouted(op.id)&&adviseCached(f.id,op.id,b.rounds||3).best===k;return `<button data-act="fpd" data-k="plan" data-v="${k}" aria-pressed="${pl===k}">${rec?"★ ":""}${p.name}</button>`;}).join("")}</div><p class="meta tdesc">${esc(PLANS[pl].desc)}</p>
-   <h3>目标</h3><div class="tgrid three">${Object.entries(TGT).map(([k,t])=>`<button data-act="fpd" data-k="target" data-v="${k}" aria-pressed="${tg===k}">${t}</button>`).join("")}</div>
+   <h3>计划</h3><div class="tgrid three">${Object.entries(PLANS).map(([k,p])=>{return `<button data-act="fpd" data-k="plan" data-v="${k}" aria-pressed="${pl===k}">${st(adv&&adv.pl===k)}${p.name}</button>`;}).join("")}</div><p class="meta tdesc">${esc(PLANS[pl].desc)}</p>
+   <h3>目标</h3><div class="tgrid three">${Object.entries(TGT).map(([k,t])=>`<button data-act="fpd" data-k="target" data-v="${k}" aria-pressed="${tg===k}">${st(adv&&adv.tg===k)}${t}</button>`).join("")}</div>
    ${typeof crewPlanHTML==="function"?crewPlanHTML(b):""}
    ${cp&&!q&&!trLocked(f)?`<button class="cprep ${f.plan.preset===cp?"on":""}" data-act="preset" data-f="${f.id}" data-v="${cp}">${f.plan.preset===cp?"✓ 本周正在做克制训练":"💡 克制训练："+PRESETS[cp].name}<small>${op.name}${COUNTER_WHY[cp]}</small></button>`:""}
    ${q?`<p class="meta center">${b.dm?"连战锦标赛。定好计划就马上登台":"信里来的比赛马上就开打。定好计划就走吧"}</p>`:""}
@@ -10902,7 +10904,7 @@ function peopleHTML(){const rgP=typeof REGION!=="undefined"&&REGION.peopleIds&&G
   return `<div class="card-h">${hg?`<p class="meta">每周只能陪1个人 · 亲近以后，她们有时会主动来聊天</p>`:""}${typeof featOn!=="function"||featOn("cards")?`<button class="btn sm gold albbtn" data-act="album">🃏 卡册 ${Object.keys(G.cards||{}).length}/${Object.keys(CARDS).filter(k=>!CARDS[k].xl||xlShow(G,CARDS[k].c)).length}${Object.entries(G.cards||{}).some(([k,c])=>cardFresh(k,c)||cardCanUp(k,c))?'<i class="ndot"></i>':""}${typeof featTag==="function"?featTag("cards"):""}</button>`:""}${!hg?"":G.freeUsed?"<span class=\"pill\">空闲时间：已用掉</span>":"<span class=\"pill gold\">空闲时间：剩1次</span>"}</div>
    <div class="plist">${met.map(f=>`<section class="px pcard"><button class="pthumb" data-act="fighter" data-id="${f.id}" data-v="${G.newLook&&G.newLook[f.id]&&f.camp==="player"&&f.canon&&KIT_MASK[f.id]?"look":"rel"}" aria-label="查看资料：${esc(f.name)}"><img src="${pCardSrc(f)}" alt="" loading="lazy">${G.newLook&&G.newLook[f.id]?"<i class=\"tdot2 nlk\" aria-label=\"有新衣服\"></i>":""}${typeof rsBadge==="function"?rsBadge(G,f.id):""}</button>
      <div class="pbody"><div class="pnm"><b class="nm">${esc(f.name)}</b><span class="meta">${xl(f)?xlCamp(G,f):f.camp==="player"?(G&&G.casual&&G.casual.camp||"诗里猜拳馆"):out(f)?esc(REGION.campOf(f.id)):f.camp==="rival"&&!f.indie?"黄金虎":"自由"}${relTag(G,f)}</span></div>${hearts(f.bond,f)}${joinMeterHTML(f)}
-      <div class="pbtns">${typeof featOn==="function"&&!featOn("hang")?"":`<button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"去她的地区就能见到":isAway(G,f.id)?"不在":"一起度过"}</button>`}${typeof featOn!=="function"||featOn("gift")?`<button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"送过了":"礼物"}</span>${typeof featTag==="function"?featTag("gift"):""}</button>`:""}<button class="btn sm chatb" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"新消息":isAway(G,f.id)?"没有回复":canChatLov(f)||canChatTell(f)?"聊天":(f.bond||0)<CHAT_BOND?"还不够熟":"没有消息"}</span>${nw?'<i class="dot"></i><span class="twk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">提分手</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">提分手</button>`:""}</div></div></section>`).join("")}</div>`;}
+      <div class="pbtns">${typeof featOn==="function"&&!featOn("hang")?"":`<button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"去她的地区就能见到":isAway(G,f.id)?"不在":"一起度过"}</button>`}${typeof featOn!=="function"||featOn("gift")?`<button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"送过了":"礼物"}</span>${typeof featTag==="function"?featTag("gift"):""}</button>`:""}<button class="btn sm chatb${(rgc(f)?G.chatIn&&G.chatIn[f.id]:canChat(f))||canChatTell(f)?"":" dim"}" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"新消息":"聊天"}</span>${nw?'<i class="dot"></i><span class="twk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">提分手</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">提分手</button>`:""}</div></div></section>`).join("")}</div>`;}
 function hangHTML(id){const f=G.F[id],hlv=heartLv(f).lv;const pref=k=>f.know["act_"+k]==="like"?"<i class=\"likeb\">喜欢</i>":f.know["act_"+k]==="dislike"?"<i class=\"disb\">不喜欢</i>":"";
   return `<h2>陪伴：${esc(f.name)}</h2><p class="meta">选一个想一起去的地方</p><div class="acts">${typeof hospDue==="function"&&hospDue(G,f.id)?`<button class="actbtn hspot" data-act="hosp" data-id="${f.id}" ${G.freeUsed?"disabled":""}><b>去医院探望</b><small>伤还要 ${f.injury} 周 · 免费</small></button>`:""}${Object.entries(ACTIVITIES).filter(([k,a])=>(!a.campOnly||f.camp==="player")&&(!a.heart||hlv>=10)).map(([k,a])=>{const lock=a.heart&&hlv<a.heart;return `<button class="actbtn${lock?" lockd":a.heart?" hspot":""}" data-act="date" data-id="${f.id}" data-v="${k}" ${lock||G.freeUsed||(a.cost>0&&G.cash<a.cost)?"disabled":""}><b>${a.heart?"♥ ":""}${a.name}${lock?"":pref(k)}</b><small>${lock?`🔒 解锁：♥Lv.${a.heart}`:a.cost?fmt(a.cost):"免费"}</small></button>`;}).join("")}</div>`;}
 // v1.33: what each camp level brings, so upgrades feel like a goal
@@ -13257,13 +13259,13 @@ const ACT={
     render();if(D.taps<D.need){if(!UI.drillRAF)UI.drillRAF=requestAnimationFrame(drillLoop);}},
   dskip:()=>{const D=UI.drill;if(D&&!D.done&&D.taps<D.need){try{window.MTM_STATS&&MTM_STATS.track("drill",{skip:1,taps:D.taps,int:G.F[D.id]&&G.F[D.id].plan.intensity,quick:!!G.casual});}catch(e){}}UI.drill=null;UI.trSay=null;UI.modal=null;render();},
   fplan:d=>{const b=G.bookings.find(x=>x.id===d.id);if(!b)return;UI.fpDraft={plan:b.plan||"balanced",target:(b.tac&&b.tac.target)||"body"};UI.modal={type:"fplan",id:d.id};render();},
-  fpd:d=>{UI.fpDraft[d.k]=d.v;render();},
+  fpd:d=>{UI.fpDraft[d.k]=d.v;UI.fpDraft.hand=1;render();},
   fpok:d=>{const b=fpBooking(d.id);if(b){b.plan=UI.fpDraft.plan;b.tac={...(b.tac||{}),target:UI.fpDraft.target};b.planSet=true;if(b!==UI.qb)save();}const m=UI.modal;UI.modal=null;render();if(m&&m.after)m.after();},
   fpbest:d=>{const b=fpBooking(d.id);if(!b)return;const A=planAdvice(b);UI.fpDraft.plan=A.pl;UI.fpDraft.target=A.tg;UI.fpDraft.adv=A;AU.sfx&&AU.sfx("ui");render();},
   bplanb:d=>{const b=G.bookings.find(x=>x.id===d.id);if(!b)return;b.plan=d.v;save();render();},
   btgt:d=>{const b=G.bookings.find(x=>x.id===d.id);if(!b)return;b.tac={...(b.tac||{}),target:d.v};save();render();},ctac:d=>{UI.fight.F.A.tac[d.k]=d.v;render();},
   /* v1.91.80 (Man): send Rin to the other gym — free, a tape's worth of intel plus what she is drilling right now; Rin skips this week's training. Every 3 weeks. */
-  scout:d=>{const c=scoutCost(d.v),q=c?tapeQuip(d.v):"";if(!G.F[d.v]||G.cash<c||scouted(d.v))return;const free=rinFree()&&!staffHas(G,"tape");G.cash-=c;if(free)G.rinTapeAbs=gameWeek(G);G.scoutAbs=G.scoutAbs||{};G.scoutAbs[d.v]=gameWeek(G);save();toast(q?`看过录像了 · 卖录像的：“${q}"`:"看了对手的录像，师傅帮忙记下了弱点");render();},
+  scout:d=>{const c=scoutCost(d.v),q=c?tapeQuip(d.v):"";if(!G.F[d.v]||G.cash<c||scouted(d.v))return;const free=rinFree()&&!staffHas(G,"tape");G.cash-=c;if(free)G.rinTapeAbs=gameWeek(G);G.scoutAbs=G.scoutAbs||{};G.scoutAbs[d.v]=gameWeek(G);save();if(UI.modal&&UI.modal.type==="fplan"&&UI.fpDraft&&!UI.fpDraft.hand){/* nothing chosen by hand yet: what the tape says is set */const b=fpBooking(UI.modal.id),A=b&&b.b===d.v?planAdvice(b):null;if(A){UI.fpDraft.plan=A.pl;UI.fpDraft.target=A.tg;}}toast(q?`看过录像了 · 卖录像的：“${q}"`:"看了对手的录像，师傅帮忙记下了弱点");render();},
   corner:d=>{AU.sfx("ui");UI.fight.F.A.instr=d.v;playRound();},
   chint:()=>{UI.fight.hint=!UI.fight.hint;render();},
   repinfo:()=>{UI.modal={type:"repinfo"};render();},
@@ -16430,12 +16432,17 @@ CHAT.fah.push({id:"f_home_corner",when:G=>inCamp(G,"fah"),x:[
  ["珐躲开踢腿，台边的阿姨就“喔喔”叫了一声，珐都还没还手耶",[["因为躲得很漂亮，观众也看得出来",2,"对吧！下次珐要躲开再还击，让阿姨叫两声"],["阿姨吓了一跳吧",1,"吓了一跳，也很高兴，珐听到了"]]],
  ["食堂的大叔问，打得这么好，怎么不要求加出场费。珐说，先加个荷包蛋再说",[["出场费可以商量，荷包蛋不能让步",2,"答对了！两份珐都会赚到"],["荷包蛋拿到了吗？",1,"拿到两个，比奖金划算一点点"]]] ]});
 // v1.91.348: is there anything she hasn't told you yet? (a fresh everyday topic, or a story beat that's due)
-function chatFresh(G,id){const L=CHAT[id]||[],seen=(G.chatSeen||{})[id]||[],W=G.chatWkAbs||{};return L.some(t=>(!t.when||t.when(G))&&(t.need?t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep)):!seen.includes(t.id)));}
+/* v1.91.572 (Man, 28 Dec: "do hearts rise too fast, do chats come too often? they will repeat and it gets too easy" — then "go"): one girl a week at most and the same story not again for two years. A chat is worth about 1.5 hearts-points after BOND_MUL, so half as many chats is half the points; what a line pays is not touched */
+const CHAT_BACK=104,CHAT_GAP=6;
+function chatDue(G,id,t){if(t.when&&!t.when(G))return false;if(t.need&&!t.need(G))return false;if(!((G.chatSeen||{})[id]||[]).includes(t.id))return true;const W=G.chatWkAbs=G.chatWkAbs||{},k=id+":"+t.id;if(W[k]==null)W[k]=gameWeek(G);return gameWeek(G)-W[k]>=Math.max(t.rep||0,CHAT_BACK);}
+function chatFresh(G,id){return (CHAT[id]||[]).some(t=>chatDue(G,id,t));}
+/* news that cannot wait: a bout, a flood, a festival, a story of the region. The weather and a tired day can */
+const CHAT_NEWS=/_(lost|won|final|beaten|dm|flood|loan|loy|loyw|mgr|naka|vector|lv1|join|prom)$/,chatHot=(G,id)=>(CHAT[id]||[]).some(t=>t.need&&CHAT_NEWS.test(t.id)&&chatDue(G,id,t));
 // v1.91.348: when an old story comes round again, she knows she has told it before
 const CHAT_AGAIN={kati:"这件事以前说过吧……不过，我想再说一次",mali:"这件事，茉莉是不是说过了～ 算了，再听一次嘛",rin:"数据重复，我有自觉。……只是，想跟你说话",ploy:"是跟以前一样的话。……不过，我想说",fah:"这个，珐是不是说过了……？才没有忘记哦！只是想再说一次！",prod_B:"这件事我说过了吧。……让我再说一次",pailin:"这件事，是第二次了。算了，再听一次吧"};
 function chatTopic(G,id){const L=CHAT[id]||[];G.chatSeen=G.chatSeen||{};const seen=G.chatSeen[id]||[],ok=t=>!t.when||t.when(G);
-  const hot=t=>/_(lost|won|final|beaten)$/.test(t.id)?0:1;const W=G.chatWkAbs||{};const ctx=L.filter(t=>ok(t)&&t.need&&t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep))).sort((p,q)=>hot(p)-hot(q));if(ctx.length)return ctx[0];
-  const gen=L.filter(t=>ok(t)&&!t.need&&!seen.includes(t.id));if(gen.length)return gen[(G.week+G.seed)%gen.length];
+  const hot=t=>/_(lost|won|final|beaten)$/.test(t.id)?0:1;const nw=t=>seen.includes(t.id)?1:0,ctx=L.filter(t=>t.need&&chatDue(G,id,t)).sort((p,q)=>nw(p)-nw(q)||hot(p)-hot(q));if(ctx.length&&!nw(ctx[0]))return ctx[0];
+  const gen=L.filter(t=>ok(t)&&!t.need&&!seen.includes(t.id));if(gen.length)return gen[(G.week+G.seed)%gen.length];if(ctx.length)return ctx[0];
   const all=L.filter(t=>ok(t)&&!t.need).sort((a,b)=>seen.indexOf(a.id)-seen.indexOf(b.id));return all[0]||L.find(ok);}
 // v1.27: she texts first, now and then, once you're close enough; an unread chat waits for you
 const CHAT_BOND=15;
@@ -16443,14 +16450,18 @@ const CHAT_BOND=15;
 const REL_FLOOR=[0,20,40,75];
 const missGap=(G,id)=>{const f=G.F[id];if(!f||f.lastTouch==null)return 0;return absWeek(G)-f.lastTouch;};
 function bondFade(G){G.relT=G.relT||{};for(const id of CANON_IDS){const f=G.F[id];if(!f||!f.met)continue;if(f.lastTouch==null){f.lastTouch=absWeek(G);continue;}
-  const gap=absWeek(G)-f.lastTouch;if(gap<4)continue;const mine=f.camp==="player",rate=mine?.5:.25,floor=REL_FLOOR[G.relT[id]||0]||0;
+  const gap=absWeek(G)-f.lastTouch;if(gap<8)continue;/* v1.91.572: she writes less often now, so a quiet spell lasts longer before it costs anything */const mine=f.camp==="player",rate=mine?.5:.25,floor=REL_FLOOR[G.relT[id]||0]||0;
   if((f.bondX||0)>0)continue;/* v1.86: past the first 100 the bond no longer fades */if(f.bond>floor)f.bond=Math.max(floor,Math.round((f.bond-rate)*100)/100);}}
-function chatWeekly(G){bondFade(G);G.chatIn=G.chatIn||{};G.chatLast=G.chatLast||{};const rng=mulberry32(G.seed*31+G.week*7+3);
+function chatDeal(G){G.chatIn=G.chatIn||{};G.chatLast=G.chatLast||{};const rng=mulberry32(G.seed*31+G.week*7+3);
   for(const id of CANON_IDS){const f=G.F[id];if(!f||!f.met||G.chatIn[id]||isAway(G,id))continue;
-    {const L=CHAT[id]||[],seen=(G.chatSeen||{})[id]||[],W=G.chatWkAbs||{};if((f.bond||0)>=8&&gameWeek(G)-(G.chatLastAbs?.[id]??-999)>=1&&L.some(t=>(!t.when||t.when(G))&&t.need&&/_(lost|won|dm|flood|loan|miss|loy|loyw)$/.test(t.id)&&t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep)))){G.chatIn[id]=G.week;continue;}}
-    if((f.bond||0)<CHAT_BOND)continue;
-    if(gameWeek(G)-(G.chatLastAbs?.[id]??-999)<(chatFresh(G,id)?3:6))continue; /* v1.91.348: nothing new to say → she texts half as often */if(rng()<.3+((f.bond||0)>=50?.1:0))G.chatIn[id]=G.week;}
+    if((f.bond||0)>=8&&(CHAT[id]||[]).some(t=>t.need&&/_(lost|won|dm|flood|loan|miss|loy|loyw)$/.test(t.id)&&chatDue(G,id,t))){G.chatIn[id]=G.week;continue;}
+    if((f.bond||0)>=CHAT_BOND&&rng()<.3+((f.bond||0)>=50?.1:0))G.chatIn[id]=G.week;}
   if(typeof xlWeekly==="function")xlWeekly(G);}
+/* everyone who would like to write puts a name down (the five, the two late arrivals, the regional champions); one of them gets the week: whoever has something to tell first, then whoever has been quiet longest */
+function chatWeekly(G){bondFade(G);const had={...(G.chatIn||{})};chatDeal(G);const now=gameWeek(G),last=id=>now-((G.chatLastAbs||{})[id]??-999),N=[...new Set([...Object.keys(G.chatIn).filter(id=>had[id]==null),...(G.chatCand||[]).filter(id=>had[id]==null)])];delete G.chatCand;for(const id of N)delete G.chatIn[id];
+  const gap=id=>chatHot(G,id)?2:(!CANON_IDS.includes(id)||isPartner(G,id))?4:CHAT_GAP,C=N.filter(id=>G.F[id]&&chatFresh(G,id)&&last(id)>=gap(id)).sort((a,b)=>(chatHot(G,b)?1:0)-(chatHot(G,a)?1:0)||last(b)-last(a));
+  /* spread out: the week after a chat is quiet unless somebody has news */
+  if(C.length&&(chatHot(G,C[0])||now-(G.chatDealt??-9)>=2)){G.chatIn[C[0]]=G.week;G.chatDealt=now;}}
 const chatLen=f=>3+((f.bond||0)>=40?1:0)+((f.bond||0)>=70?1:0);
 const canChat=f=>!!(f&&f.met&&G.chatIn&&G.chatIn[f.id]&&!isAway(G,f.id));
 /* v1.91.75 (Man): champions have phones — what used to come as their personal letters arrives as chat messages (shown first next time the chat opens) */
@@ -17183,6 +17194,142 @@ CHAT.fah.push({id:"f_s_tired",need:G=>inCamp(G,"fah")&&!G.F.fah.injury&&(G.F.fah
 CHAT.fah.push({id:"f_s_hurt",need:G=>inCamp(G,"fah")&&(G.F.fah.injury||0)>0,rep:16,x:[["眉毛割到一点点，缝了五针，不痛，小意思", [["五针不是一点点，伤口合起来之前要休息", 2, "……好啦好啦，你跟奶奶一样啰唆"], ["好帅", 1, "对吧！珐也这么觉得"], ["小心点", 0, "又不是故意被打到的！"]]], ["坐着不动好烦躁，珐去修奶奶的机车", [["可以去，不过脸不要靠近引擎，机油会跑进伤口", 2, "……你想得很周到嘛。好，珐戴帽子"], ["先休息吧", 1, "在休息了啦，这不是坐在这里吗"], ["你会修机车啊？", 0, "你看不起珐吗！"]]], ["珐受伤的时候，卡蒂每餐都送饭来……不准跟卡蒂说珐很高兴哦", [["不会说，不过你可以自己说", 2, "……不知道怎么说啦，珐改请她喝奶茶"], ["卡蒂真的很温柔", 1, "嗯……也是啦"], ["已经说了", 0, "你你你——！！"]]]]});
 CHAT.fah.push({id:"f_s_streak",need:G=>inCamp(G,"fah")&&(G.F.fah.wst||0)>=3,rep:20,x:[["又连胜了！珐就说珐很强吧，不信的放马过来", [["很强，而且一场比一场强", 2, "……很会说话嘛。珐会变得更强，你等着看"], ["冷静点", 1, "冷静是不可能的！"], ["总有一天会输的", 0, "你这家伙！"]]], ["网络上有人叫珐“拳台上的小太妹”，该生气吗？", [["不用生气，下一场用比赛回答", 2, "用比赛回答……不错，珐喜欢这种的"], ["很帅啊", 1, "说不定真的很帅"], ["是事实吧", 0, "你想被踢吗！"]]], ["想骑机车去吃烤肉火锅庆祝，去吗？", [["去，不过我来骑，你还很累", 2, "……好啦，只有今天，珐坐你后面"], ["走吧", 1, "好耶！不准迟到"], ["不去了", 0, "那珐自己去！……切"]]]]});
 CHAT.fah.push({id:"f_s_pre",need:G=>{if(!inCamp(G,"fah")||G.F.fah.injury)return false;const b=(G.bookings||[]).filter(x=>x.a==="fah").sort((p,q)=>p.week-q.week)[0];return !!b&&b.week-G.week>=0&&b.week-G.week<=1;},rep:16,x:[["再过几天就比赛，珐才没有紧张，只是跳绳跳了一千下", [["一千下就够了，力气留到拳台上吧", 2, "……好，留着用来狠狠地打"], ["紧张也没关系", 1, "就说没有紧张了啊！"], ["再跳一千下", 0, "你想杀了珐吗！"]]], ["对手是会挑衅的类型，珐要笑得比她更嚣张", [["可以笑，不过别忘了防守。边笑边吃一肘，就不帅了", 2, "……啊哈哈，也对，边笑边防守"], ["别理她", 1, "很难，不过珐试试"], ["呛回去", 0, "会被罚钱啦！"]]], ["珐赢了的话，要让珐帮你取新的绰号", [["好啊，不过不准是狗的名字", 2, "……又被看穿了，那珐重想"], ["什么名字？", 1, "秘密！赢了再告诉你"], ["不需要", 0, "胆小鬼！"]]]]});
+
+/* ---------- v1.91.572 (Man, 28 Dec: "if chats repeat in the later years, write more of them, and spread them out"): forty more small stories, opened year by year; about the girls themselves, not their families' troubles ---------- */
+const CHAT_Y=G=>(G.season||1);
+const CHAT_LATER={
+ kati:[
+  {id:"k_y_sign",when:G=>CHAT_Y(G)>=2,x:[
+   ["刚才有个小朋友找我签名。我签完，她问：\"这是画的鸡吗？\"",[["鸡就鸡吧，冠军鸡",2,"那我再给它画个鸡冠！"],["要不要练练签名？",1,"练过了，现在像一只更有自信的鸡"]]],
+   ["她还想合照，我整个人僵住，像在拍身份证",[["下次拍的时候想想好吃的",2,"试过了，照片里口水快流下来了，但笑得挺好看"],["慢慢就习惯了",1,"嗯……不过不习惯也挺好，心会怦怦跳"]]]]},
+  {id:"k_y_chili",when:G=>CHAT_Y(G)>=2,x:[
+   ["我在窗边种了辣椒，取名叫\"猛将\"，已经结了一颗",[["只有一颗，但很猛吧？",2,"一点都不辣！我好伤心，它太善良了"],["要浇多少水？",1,"一天三次……会不会太多？"]]],
+   ["我把它改名叫\"小甜\"了，看起来自在多了",[["不凶也可以是好辣椒",2,"……这句话我也要留给自己用"],["那要拿来做什么菜？",1,"下不了手啊！它有名字了！"]]]]},
+  {id:"k_y_swim",when:G=>CHAT_Y(G)>=2,x:[
+   ["我不会游泳，今天去县里的泳池，跟奶奶班一起学",[["哪位奶奶最严格？",2,"七十二岁那位。她超过我，回头说：\"孩子，你只会踢呀？\""],["会漂起来了吗？",1,"能漂三秒，然后就下去跟池底打招呼"]]],
+   ["好奇怪，在水里不能绷着，越用力越往下沉",[["有些事就让水带着走",2,"……傍晚我再试一次，这次不使劲"],["先套个游泳圈吧",1,"套了，小鸭图案的，奶奶帮我挑的"]]]]},
+  {id:"k_y_sleep",when:G=>CHAT_Y(G)>=3,x:[
+   ["茉莉录了我睡觉的声音。我数到\"九十八、九十九\"，然后又从一开始",[["怎么就是到不了一百？",2,"我也纳闷！梦里丹师傅站在那儿说：\"这下不算\""],["说明睡得很沉",1,"茉莉说我每晚都把被子踢到地上"]]],
+   ["现在全屋的人都求我改数羊",[["羊会不会挨踢？",2,"昨晚第十只躲开了，我为它骄傲"],["喝点热牛奶试试",1,"喝了，结果改成数杯子"]]]]},
+  {id:"k_y_letter",when:G=>CHAT_Y(G)>=3,x:[
+   ["今天我给五年后的自己写信，只写出一行",[["哪一行？",2,"\"你还早起吗？如果没有，也没关系哦\""],["慢慢写就好",1,"嗯，还有整整五年呢"]]],
+   ["我还想问经理是不是还在，写了又擦掉了",[["写上去吧，答案是\"在\"",2,"……那我用钢笔写，擦不掉了哦"],["让未来的你自己回答",1,"那我给她留点空白"]]]]},
+  {id:"k_y_rice",when:G=>CHAT_Y(G)>=3,x:[
+   ["今天轮到我煮全馆的饭，我忘了按开关",[["那大家吃了什么？",2,"只吃菜。珐说这是她第一次吃青菜吃饱"],["明天可以扳回来",1,"我在锅上贴了纸条：\"要按!!\""]]],
+   ["第二次按了，但水放太多，做出四十碗粥",[["热粥谁会抱怨",2,"没人抱怨。珀洛伊姐添了两次，别说出去哦"],["你还是更适合打拳",1,"电饭锅第二回合KO了我，我认输"]]]]},
+  {id:"k_y_ribbon",when:G=>CHAT_Y(G)>=4,x:[
+   ["今早上课，一整排小朋友都绑着红丝带，我还以为在照镜子",[["你已经是他们的榜样了",2,"……我得小心了。昨天我脸上沾了饭粒，今天他们一排都沾着"],["真是好朋友",1,"是啊，还有三个男生，绑得比我还好看"]]],
+   ["有个孩子问，要绑多久才会变厉害",[["绑到忘了自己绑着",2,"……我早就忘了，今天才发觉"],["那你怎么回答？",1,"我说不知道，然后我们接着练"]]]]},
+  {id:"k_y_quiet",when:G=>CHAT_Y(G)>=4,x:[
+   ["今天凌晨五点，我一个人坐在擂台中央，没练，就坐着",[["在想什么吗？",2,"什么都没想，很安静，还听见木板响，像擂台也刚睡醒"],["冷吗？",1,"有一点，橘猫刚好过来坐在我脚上"]]],
+   ["我才发现，什么都不做也可以喜欢这里",[["明天让我也去坐坐",2,"可以，但不许说话哦……说一点点也行"],["别忘了吃早饭",1,"好，猫已经比我先吃了"]]]]},
+ ],
+ mali:[
+  {id:"m_y_bird",when:G=>CHAT_Y(G)>=2&&inCamp(G,"mali"),x:[
+   ["每天早上都有鸟在我窗前叫～我回了它一声，它就不出声了",[["它是被你的歌声惊呆了",2,"对吧！今天它带了三个朋友来听～"],["也许它还在翻译",1,"我说的是\"吃饭了吗\"，什么语言都该听得懂呀"]]],
+   ["今早我睡过头，它敲窗户把我叫醒",[["你有个长翅膀的闹钟了",2,"工钱是一勺米饭～比手机便宜"],["取名字了吗？",1,"叫\"六点半\""]]]]},
+  {id:"m_y_scarf",when:G=>CHAT_Y(G)>=2&&inCamp(G,"mali"),x:[
+   ["清迈好冷，我在学织围巾。现在三米长了，我不会收针",[["那就全馆一起围吧",2,"傍晚试过了，能围六个人，像蜈蚣一样走去吃饭～"],["去问问阿黛姨",1,"她说毛线用完就停了"]]],
+   ["中间还有个洞，那时候我睡着了",[["那个洞是用来透气的",2,"哇，听起来像故意的～我要借去跟别人说"],["下一条再努力",1,"下次织袜子，短一点，来不及睡着"]]]]},
+  {id:"m_y_curry",when:G=>CHAT_Y(G)>=2&&inCamp(G,"mali"),x:[
+   ["今天我给全馆做了南部鱼内脏咖喱～现在大家都不说话了",[["好吃到说不出话",2,"珀洛伊姐满头大汗还说\"不辣\"～眼睛都红了"],["是不是太辣了？",1,"我已经减了一半辣椒啦！……从五十颗"]]],
+   ["明天卡蒂想学配方，说早上拿来提神",[["菜名就叫\"第一回合的钟声\"",2,"好呀～小份叫\"休息时间\"，大份叫\"KO\""],["记得准备牛奶",1,"买好了，两箱"]]]]},
+  {id:"m_y_sticker",when:G=>CHAT_Y(G)>=3&&inCamp(G,"mali"),x:[
+   ["我在收集水果上的小贴纸，手机背面已经贴满了",[["哪张最稀有？",2,"带袋鼠的香蕉贴纸！我跑了七个市场"],["水果也有吃吗？",1,"吃呀，这个月维生素C超高，丹师傅都纳闷"]]],
+   ["丹师傅默默给了我一个苹果，上面是我没有的贴纸",[["师傅记得你缺哪张",2,"……所以我把那张贴在正中间～"],["说不定是刚好",1,"丹师傅不吃苹果的，他牙不好～"]]]]},
+  {id:"m_y_van",when:G=>CHAT_Y(G)>=3&&inCamp(G,"mali"),x:[
+   ["巷子里的双条车要用我的声音报站！我录了十二站",[["说来听听",2,"\"下一站，寺庙门口～肚子饿的在这站下，面很好吃\""],["你出名啦",1,"是呀～司机大叔说下错站的人变多了"]]],
+   ["昨天我坐那辆车，听到自己的声音，不小心应了一声\"哎～\"",[["全车的人肯定都喜欢上你了",2,"他们还鼓掌了～于是我在寺庙站下车吃面了"],["有工钱吗？",1,"终身免费坐，我觉得很划算"]]]]},
+  {id:"m_y_dream",when:G=>CHAT_Y(G)>=3&&inCamp(G,"mali"),x:[
+   ["昨晚我梦见跟一条鲈鱼打比赛，它的防守超好",[["谁赢了？",2,"平手。裁判是颗青柠，它没法偏袒鱼"],["睡前肚子饿吧？",1,"你怎么知道！"]]],
+   ["醒来我直接去市场，看到一条长得一模一样",[["买回来再战了吗？",2,"我先向它鞠躬～然后请阿黛姨做成柠檬蒸鱼"],["放了它吧",1,"它已经躺在冰上了……我就默哀了一分钟"]]]]},
+  {id:"m_y_home",when:G=>CHAT_Y(G)>=4&&inCamp(G,"mali"),x:[
+   ["我刚发现，已经好几个月没有想家想到哭了",[["说明这里也是家了",2,"……刚才我跟外婆说\"我先回家啦\"，指的是拳馆"],["你长大了",1,"是呀～不过我还带着家里的小毯子，别告诉珐"]]],
+   ["外婆笑了，说有两个家的人要吃两顿饭",[["这点你早就做到了",2,"哎呀！我提前做好几年了～"],["下次带外婆来这里",1,"她说要来，还要带石臼，十公斤重"]]]]},
+  {id:"m_y_plant",when:G=>CHAT_Y(G)>=4&&inCamp(G,"mali"),x:[
+   ["有学生问我，怎么能一直笑",[["真正的答案呢？",2,"……我没有一直笑啦，撑不住的时候我会去水缸后面坐着"],["因为你是茉莉呀",1,"嘻嘻，这种答案学生不会记下来的～"]]],
+   ["所以我带她去看水缸后面，说这个地方可以一起用",[["你真善良",2,"今天有人在那儿放了坐垫，不知道是谁……虎纹的，应该是珐～"],["小心蚊子",1,"已经有蚊香了，那个位置越来越豪华"]]]]},
+ ],
+ rin:[
+  {id:"r_y_ants",when:G=>CHAT_Y(G)>=2&&inCamp(G,"rin"),x:[
+   ["今天我看蚂蚁在桌上排队走了两个小时，把工作都忘了",[["得出什么结论了吗？",2,"第十七只很懒，绕一圈空手回去，我喜欢它"],["偶尔休息也不错",1,"是的，我记录为\"外出会议\""]]],
+   ["我放了一粒糖，第二天它们比珐还准时",[["你有新弟子了",2,"整队加起来不到一克，还没有适合的级别"],["小心爬进笔记本电脑",1,"已经爬进去了，有一只住在Q键下面"]]]]},
+  {id:"r_y_laugh",when:G=>CHAT_Y(G)>=2&&inCamp(G,"rin"),x:[
+   ["我数了一周拳馆里的笑声，平均每天四十一次",[["你自己几次？",2,"……两次，两次都是你撞到柱子的时候"],["谁笑得最多？",1,"茉莉。不过珐最大声，测出来跟摩托车一样"]]],
+   ["我来之前，大家应该感觉得到，只是没人记下来",[["谢谢你把好事记下来",2,"……我加了新的一栏，叫\"今天很好\""],["那接下来拿来做什么？",1,"什么都不做，这是我第一次只为留着而收集数据"]]]]},
+  {id:"r_y_fringe",when:G=>CHAT_Y(G)>=2&&inCamp(G,"rin"),x:[
+   ["我用尺子自己剪了刘海，误差两毫米",[["没人看得出来的",2,"茉莉一秒就看出来了，还说\"可爱\"……我没有这个词的计量单位"],["给我看照片",1,"发了，我还加了网格线"]]],
+   ["今天有三个人提起，我准备好了解释，他们却夸完就走了",[["夸奖不用解释，收下就好",2,"……\"谢谢\"，我试着说了，只要0.8秒"],["下次去理发店也行",1,"理发师会聊天，那是无法评估的风险"]]]]},
+  {id:"r_y_wrong",when:G=>CHAT_Y(G)>=3&&inCamp(G,"rin"),x:[
+   ["今天我预测错了，两个月来第一次",[["难过吗？",2,"正相反，我很高兴，说明还有我不知道的事"],["是什么事？",1,"我预测你会忘记吃午饭，结果你吃了两盘"]]],
+   ["所以我试着不预测明天，那一格是空的",[["那明天我们不带统计见面",2,"……收到。我只带一支笔……笔也不带了"],["空着也挺轻松",1,"那个空格我已经看了七次，正在练习"]]]]},
+  {id:"r_y_mask",when:G=>CHAT_Y(G)>=3&&inCamp(G,"rin"),x:[
+   ["昨晚我试了面膜，去洗手间的路上正好碰到珐",[["珐怎么样？",2,"她对我双手合十，发誓再也不偷吃冰箱里的零食"],["那你的脸呢？",1,"水润度提高了百分之十二，拳馆的安静程度提高得更多"]]],
+   ["我还没告诉珐那是我，冰箱零食已经五天没少了",[["这个秘密就我们俩知道",2,"……我从来没有过这种秘密，挺有趣的"],["告诉她吧，怪可怜的",1,"再两天，我想要完整一周的数据"]]]]},
+  {id:"r_y_handstand",when:G=>CHAT_Y(G)>=3&&inCamp(G,"rin"),x:[
+   ["我会倒立了，四秒",[["倒过来的世界怎么样？",2,"看到擂台底下了，珐藏了七颗糖"],["小心脖子",1,"我铺了三层垫子，请卡蒂看着，结果卡蒂在旁边也倒立"]]],
+   ["我没有练它的理由，对比赛没帮助，就是想做",[["那就是最好的理由",2,"……记下了，标题是\"不需要理由的理由\""],["下一个目标几秒？",1,"五秒，我不贪心"]]]]},
+  {id:"r_y_joke",when:G=>CHAT_Y(G)>=4&&inCamp(G,"rin"),x:[
+   ["我在练习讲笑话，讲了十个，有一个让人笑了",[["哪个成功了？",2,"\"我开玩笑的\"……那句我其实是认真说的"],["百分之十已经不错了",1,"经理的平均是百分之六，我领先"]]],
+   ["请让我对你试一个……为什么统计学家不怕鬼？",[["为什么？",2,"因为只见过一次，还不能下结论……你笑了，我看到了"],["因为鬼没有数据？",1,"……你的更好，我可以记下来吗"]]]]},
+  {id:"r_y_page",when:G=>CHAT_Y(G)>=4&&inCamp(G,"rin"),x:[
+   ["第三十本笔记写完了，新的一本我把第一页空着",[["为什么空着？",2,"留给不知道该归到哪个标题的事，最近越来越多"],["买了什么图案的本子？",1,"橘猫图案，理由：打折……还有可爱"]]],
+   ["今天第一页有了一个词",[["能告诉我是什么词吗？",2,"\"足够\"……不是够了别再来，是什么都不缺了的意思"],["保密也可以",1,"好。不过如果你走过来看，我不会合上本子"]]]]},
+ ],
+ ploy:[
+  {id:"p_y_cookie",when:G=>CHAT_Y(G)>=2&&inCamp(G,"ploy"),x:[
+   ["今天我试着烤饼干，太硬了，卡蒂拿去当护腿",[["给我尝一块",2,"……先泡牛奶十分钟，我可不想对你的牙负责"],["火是不是太大？",1,"是我太用力了，揉了四十分钟"]]],
+   ["第二批软了，茉莉在旁边监督，不许我碰面团超过五分钟",[["你学会手轻一点了",2,"……对面团是，对人还在练"],["也给我留一点",1,"我留了六块，珐给你剩了两块"]]]]},
+  {id:"p_y_kite",when:G=>CHAT_Y(G)>=2&&inCamp(G,"ploy"),x:[
+   ["今天茉莉约我放风筝，我说不玩……现在我的风筝比她高",[["你赢了嘛",2,"还没，茉莉根本没在比，她只是在尾巴上绑了铃铛"],["风好吗？",1,"很好，我都忘了风也可以拿来玩"]]],
+   ["线断了，我的风筝飞走了。奇怪……我没有生气",[["它大概想去别处看看",2,"……嗯，我还跟它挥手了，别告诉别人"],["要买新的吗？",1,"茉莉已经买来了，章鱼图案，我没有选择权"]]]]},
+  {id:"p_y_sunday",when:G=>CHAT_Y(G)>=2&&inCamp(G,"ploy"),x:[
+   ["今天我八点才起床，九年来第一次",[["是什么感觉？",2,"先是吓一跳，然后翻身又睡了十分钟……太棒了"],["不舒服吗？",1,"丹师傅也这么问，还伸手摸我额头"]]],
+   ["晚一点的阳光照进房间很美，我住了这么久，第一次看到",[["下周日也睡晚一点吧",2,"……我写进日程了：\"周日：什么都不做\""],["其他人起来了吗？",1,"珐还没，她是这方面的专业人士"]]]]},
+  {id:"p_y_market",when:G=>CHAT_Y(G)>=3&&inCamp(G,"ploy"),x:[
+   ["我跟珐去市场，她砍到半价，我付了全价还不小心给了小费",[["老板一定很爱你",2,"是啊，阿姨送了三个芒果，珐说我不知不觉就赢了"],["试着砍一次价吧",1,"试过了，我说\"四十行不行\"，东西卖三十"]]],
+   ["阿姨问我做什么工作，我说打拳，她笑得好大声",[["因为你看起来太温柔了",2,"……从来没人这样说过我，我要再去买芒果"],["请她来看比赛吧",1,"给了票，她砍成半张"]]]]},
+  {id:"p_y_smile",when:G=>CHAT_Y(G)>=3&&inCamp(G,"ploy"),x:[
+   ["摄影师叫我笑，我笑了，他说：\"可以开始了\"",[["你的笑要多看一会儿",2,"……你说得像在看画，我当作夸奖了"],["想点好笑的事",1,"我想起珐卡在窗栏里的时候，笑到照片都糊了"]]],
+   ["他选了那张糊的，说那张最像我",[["我也会选那张",2,"……那给你一张，不许贴在拳馆门口"],["没笑的也很好看",1,"我知道……开玩笑的，珐教我这样回答"]]]]},
+  {id:"p_y_shy",when:G=>CHAT_Y(G)>=3&&inCamp(G,"ploy"),x:[
+   ["有个学生不肯打靶，我就坐在她旁边",[["然后呢？",2,"二十分钟后，她问我鞋带怎么系，我们整堂课都在聊鞋带"],["要有耐心",1,"嗯，以前的我早就罚俯卧撑了"]]],
+   ["今天她打了一下靶，很轻，我告诉她我听到了",[["你是个好老师呢",2,"……我只是做了当年希望有人为我做的事"],["很快就会变强",1,"不变强也行，只要她明天还来"]]]]},
+  {id:"p_y_braid",when:G=>CHAT_Y(G)>=4&&inCamp(G,"ploy"),x:[
+   ["我把辫子剪短了两厘米，一整天没人发现",[["我觉得看起来轻盈了",2,"……你看出来了？那怎么不说，我从你面前走过七次"],["两厘米谁看得出来",1,"琳看出来了，她说是2.1"]]],
+   ["这头发从我开始打拳就留着，一直不敢剪。今天剪了，也没怎么样",[["你厉害又不是因为头发",2,"……嗯，明年也许剪三厘米，我性子急"],["会剪短吗？",1,"等我五十岁再问"]]]]},
+  {id:"p_y_list",when:G=>CHAT_Y(G)>=4&&inCamp(G,"ploy"),x:[
+   ["我找到以前的清单，\"三十岁前要做的事\"，二十条，全是拳",[["要不要重写一份？",2,"写了，第一条\"早饭吃慢一点\"，今早做到了"],["完成几条了？",1,"十九条，最后一条是\"学会休息\"……拖了好几年"]]],
+   ["第二条我写的是\"去海边，但不在沙滩上跑步\"",[["我去当证人",2,"说定了，如果我跑起来你要拉住我……如果你追得上的话"],["这条很难哦",1,"比争冠军还难"]]]]},
+ ],
+ fah:[
+  {id:"f_y_drive",when:G=>CHAT_Y(G)>=2&&inCamp(G,"fah"),x:[
+   ["我去考驾照了！倒车入库没过，撞倒三个路锥",[["路锥没事吧？",2,"中间那个自己又站起来了！超有斗志，我想邀它来拳馆"],["下次一定过",1,"当然！我把路锥的名字都问好了，好好道歉用"]]],
+   ["过了!!这次一个都没碰到！……撞了垃圾桶，但不在考试范围",[["第一趟去哪儿？",2,"……当然是去接你啊，记得戴安全帽，以防万一"],["开慢点",1,"我开超慢的！被两辆奶奶的自行车超过了"]]]]},
+  {id:"f_y_zen",when:G=>CHAT_Y(G)>=2&&inCamp(G,"fah"),x:[
+   ["珀洛伊教我打坐，我坚持了四十八秒！",[["第四十九秒在想什么？",2,"香肠……它自己飘过来的！我没请它！"],["比我想的久",1,"哈！你以为几秒！……十秒？看不起人！"]]],
+   ["今天两分钟了！珀洛伊说我睡着了",[["睡着也算平静",2,"对吧！我悟道了……就打了一点点呼噜"],["明天睁着眼试试",1,"试过了！跟壁虎对视三分钟，它赢了"]]]]},
+  {id:"f_y_coin",when:G=>CHAT_Y(G)>=2&&inCamp(G,"fah"),x:[
+   ["看！我会变硬币消失了！……真的消失了，找不到",[["比魔术师还厉害",2,"当然！……但那是十铢硬币，好可惜"],["看看袖子里",1,"找到了!!你跟魔术师是一伙的吗！"]]],
+   ["我表演给班上小朋友看，他们求我把作业也变没",[["那你变了吗？",2,"我说那个魔术叫\"做完它\"，然后它自己就会消失……帅吧！"],["孩子们很喜欢你",1,"因为我能从丹师傅耳朵里变出糖！师傅自己都纳闷"]]]]},
+  {id:"f_y_guitar",when:G=>CHAT_Y(G)>=3&&inCamp(G,"fah"),x:[
+   ["我学会三个吉他和弦了！隔壁的狗还跟着唱",[["组个乐队吧",2,"组好了！叫\"三和弦一狗\"，鼓手是敲桌子的派琳"],["它是在唱还是求你停？",1,"……哈！它有摇尾巴的！……在我停下来的时候"]]],
+   ["昨晚我弹给全馆听，弹完很安静……然后大家要求再来一遍",[["因为真的好听",2,"……别说得这么直接啦！我都准备好反驳了！"],["因为你只会这一首",1,"喂！……也对，第四个和弦快来了！"]]]]},
+  {id:"f_y_bet",when:G=>CHAT_Y(G)>=3&&inCamp(G,"fah"),x:[
+   ["我跟卡蒂打赌一周不吃香肠。今天第二天，云都像香肠",[["我相信你做得到",2,"……你这样说我就不能输了！你好狠！……谢啦"],["输了要怎样？",1,"要叫卡蒂\"姐姐\"一整天……绝对不行！"]]],
+   ["第七天！我赢了！卡蒂带来一袋香肠，说一直在等我",[["真是好朋友",2,"……嗯，所以我叫了一声\"姐姐\"，就一声！不许说出去！"],["吃了几根？",1,"按袋问比较好"]]]]},
+  {id:"f_y_dawn",when:G=>CHAT_Y(G)>=3&&inCamp(G,"fah"),x:[
+   ["今晚我不睡了，要在拳馆屋顶看日出！",[["带条毯子去",2,"带了两条！……万一有人想上来嘛，没有特指谁哦！"],["明天要训练哦",1,"知道啦！我还年轻！"]]],
+   ["……五点五十分睡着了，七点醒来，太阳已经照在脸上",[["是太阳来看你了",2,"……哇，这句好！我要照这样讲给别人听，帅多了！"],["下次再来",1,"下次我从下午开始睡！计划好了！"]]]]},
+  {id:"f_y_auntie",when:G=>CHAT_Y(G)>=4&&inCamp(G,"fah"),x:[
+   ["今天市场的小孩叫我\"阿姨\"!!你听到没！阿姨!!",[["市场里最帅的阿姨",2,"不要阿姨！……帅这个字我收下了"],["小孩几岁？",1,"四岁！……那谁在他眼里都老，好吧，原谅他"]]],
+   ["那个小孩来报名了，跟妈妈说要跟\"白头发阿姨\"学",[["他指名选你哦",2,"……就……是啊，所以我只给他一个人当阿姨，只有他！"],["好好教他",1,"第一招已经教了：帅气地站着，这很重要"]]]]},
+  {id:"f_y_note",when:G=>CHAT_Y(G)>=4&&inCamp(G,"fah"),x:[
+   ["我写了张纸条谢谢卡蒂陪我练……然后藏在她鞋里",[["怎么不直接说？",2,"我说了啊！写在纸条里！……嘴巴就是动不了"],["卡蒂找到了吗？",1,"找到了，她一瘸一拐走了两天，以为鞋里有石子"]]],
+   ["今天我鞋里也有张纸条，写着\"不客气，脚好痛\"",[["好好保管哦",2,"……已经放手机壳里了！只是刚好有空位而已！"],["回她一张啊",1,"回了，放另一只鞋里，要平衡嘛！"]]]]},
+ ],
+};
+for(const id in CHAT_LATER)CHAT[id].push(...CHAT_LATER[id]);
 
 /* v1.91.122 (Man): Baiyok and Pailin become characters you can grow close to — chat, gifts, time together, heart scenes and love —
    once the camp has fought her often and beaten her more often than not (6 bouts, 4 wins, any of our fighters).
@@ -23152,8 +23299,8 @@ function actRec(){if(typeof G==="undefined"||!G||G.casual)return null;const R=ro
 const actFront=()=>{const r=actRec(),l=actLast();return [...new Set([r&&r.k,l].filter(Boolean))];};
 const actTop=()=>{const H=G.actHist||[],C=G.actN||{};return [...new Set([...Object.keys(C),...H])].filter(k=>{const a=CAMP_ACTIONS[k];return a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt))&&!campActLocked(G,a);}).sort((x,y)=>(C[y]||1)-(C[x]||1)||(H.indexOf(x)<0?99:H.indexOf(x))-(H.indexOf(y)<0?99:H.indexOf(y))).slice(0,4);};
 {const _cah=campActsHTML;campActsHTML=function(){if(UI.modal&&UI.modal.pick)return _cah.apply(this,arguments);
-  const all=Object.entries(CAMP_ACTIONS).filter(([k,a])=>a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt))),FR=actFront(),RC=actRec(),T=[...FR,...actTop().filter(k=>!FR.includes(k))];
-  const card=([k,a])=>{const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost;return `<button class="actbtn ${lock?"lockd":""} ${a.mg&&!lock?"mg":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||poor?"disabled":""}>${RC&&RC.k===k&&!G.campUsed?`<span class="recotag">推荐 · ${RC.why}</span>`:""}${a.mg&&!lock?`<span class="mgtag">${JOY_PX}MINIGAME</span>`:""}<b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:(typeof actGive==="function"&&actGive(k))||actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small>${T.includes(k)?CLOCK_PX:""}</button>`;};
+  const all=Object.entries(CAMP_ACTIONS).filter(([k,a])=>a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt))),FR=actFront(),RC=actRec(),TP=actTop(),T=[...FR,...TP.filter(k=>!FR.includes(k))];
+  const card=([k,a])=>{const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost;return `<button class="actbtn ${lock?"lockd":""} ${a.mg&&!lock?"mg":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||poor?"disabled":""}>${RC&&RC.k===k&&!G.campUsed?`<span class="recotag">推荐 · ${RC.why}</span>`:""}${a.mg&&!lock?`<span class="mgtag">${JOY_PX}MINIGAME</span>`:""}<b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:(typeof actGive==="function"&&actGive(k))||actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small>${TP.includes(k)?CLOCK_PX:""}</button>`;};
   const op=all.filter(([k,a])=>!campActLocked(G,a)&&!T.includes(k)).sort((x,y)=>(y[1].mg?1:0)-(x[1].mg?1:0)),lk=all.filter(([k,a])=>campActLocked(G,a)).sort((x,y)=>(w1Of(G,x[1])||0)-(w1Of(G,y[1])||0)||actNear(x[1])-actNear(y[1]));
   return `<h2>拳馆活动</h2><p class="meta">每周可选1项</p><div class="acts">${[...T.map(k=>[k,CAMP_ACTIONS[k]]),...op,...lk.slice(0,1)].map(card).join("")}</div>`;};}
 {const _da=doCampAction;doCampAction=function(G,k){const n=_da.apply(this,arguments);if(n!=null&&G&&k){G.actHist=[k,...(G.actHist||[]).filter(x=>x!==k)].slice(0,8);G.actN=G.actN||{};G.actN[k]=(G.actN[k]||0)+1;}return n;};}
@@ -25804,7 +25951,7 @@ function smReplay(n,i){const A=STORY_ARCS[n-1],x=A&&A.nodes&&A.nodes[i];if(!x||U
   const finish=()=>{G=real;UI.replay=null;UI.scene=null;UI.fight=null;UI.modal=back;try{render();}catch(e){}};
   try{playScene([head,...steps],finish,{bg:(typeof EV_BG!=="undefined"&&EV_BG[x.ev])||(e&&e.bg)||x.bg||"camp",look:(e&&e.look)||"casual",evId:x.ev});}catch(er){console.error("replay",er);finish();}}
 /* ---- the map ---- */
-function smImg(bg){if(!bg)return "";const f=typeof BGIMG!=="undefined"&&BGIMG[bg]?BGIMG[bg]:/\.webp$/.test(bg)?bg:"bg_"+bg+".webp";return (typeof ASSET!=="undefined"?ASSET:"")+f;}
+function smImg(bg){if(!bg)return "";/* the training hall has no picture of its own name: it is whichever hall the camp has now */const f=bg==="gym"&&typeof gymBg==="function"?gymBg():typeof BGIMG!=="undefined"&&BGIMG[bg]?BGIMG[bg]:/\.webp$/.test(bg)?bg:"bg_"+bg+".webp";return (typeof ASSET!=="undefined"?ASSET:"")+f;}
 function smArcBg(A){return smImg(A.bg&&A.bg.replace(/^bg_/,""))||smImg(A.bg);}
 /* v1.91.557 (Man 26 Dec): an arc that branches (Arc 4): one road in, four regions side by side, one road out.
    Cells are [row, 0–1 across]; phones climb from the bottom, wider screens run left to right. A lane = belts → her own story (extra) → the title. */
@@ -27931,7 +28078,11 @@ const OF_CAP=8*3600e3,OF_RATE=[3,6,14,26];
 const ofLv=G=>Math.min(3,(G.fac&&G.fac.shop)||0);
 const ofKinds=G=>{const M=merchOf(G);return LIVE_ITEMS.filter(it=>it.open(G)&&(M.st[it.k]||0)>0).sort((a,b)=>(M.st[b.k]||0)-(M.st[a.k]||0)).slice(0,Math.max(2,SHOP_KINDS[ofLv(G)]||0));};
 const ofStock=G=>ofKinds(G).reduce((n,it)=>n+(merchOf(G).st[it.k]||0),0);
-function ofSale(G){const S=flS(G),now=Date.now(),lv=ofLv(G);if(!S.shopAt)S.shopAt=now-OF_CAP;if(S.shopAt>now)S.shopAt=now; /* first time: a full counter; a clock set back starts again */
+/* v1.91.572 (Man, 28 Dec: "at the start there should be no real shop yet, or one that earns very little: a wooden shack selling old shirts from Grandpa Chai's days" — then "go"): until the goods page opens, two old shirts a day at 60 baht, no star shards, and the real stock is not touched */
+const OF_OLD={n:2,p:60},ofOld=()=>typeof featOn==="function"&&!featOn("merch");
+const OF_OLDSAY=["客人说，猜爷爷那年代的衣服，布料比现在的好","买的人说要穿去插秧，还说这是荣幸","这件衣服从卡蒂出生前就叠在那儿了"];
+function ofSale(G){if(ofOld()){const S=flS(G),now=Date.now();if(!S.shopAt)S.shopAt=now-OF_CAP;if(S.shopAt>now)S.shopAt=now;const el=Math.min(OF_CAP,now-S.shopAt),n=Math.floor(OF_OLD.n*el/OF_CAP+1e-6);return {n,rev:n*OF_OLD.p,cut:{},dust:0,full:el>=OF_CAP,h:el/3600e3,lv:0,old:1};}
+  const S=flS(G),now=Date.now(),lv=ofLv(G);if(!S.shopAt)S.shopAt=now-OF_CAP;if(S.shopAt>now)S.shopAt=now; /* first time: a full counter; a clock set back starts again */
   const el=Math.min(OF_CAP,now-S.shopAt),K=ofKinds(G),st={...merchOf(G).st},cut={};let n=Math.min(ofStock(G),Math.floor(OF_RATE[lv]*(typeof fanMul==="function"?fanMul(G):1)*el/OF_CAP+1e-6)),got=0,rev=0;
   while(got<n){let any=0;for(const it of K){if(got>=n)break;if(st[it.k]>0){st[it.k]--;cut[it.k]=(cut[it.k]||0)+1;got++;rev+=it.price;any=1;}}if(!any)break;}
   return {n:got,rev,cut,dust:got>=3?Math.min(4,1+Math.floor(got/8)):0,full:el>=OF_CAP,h:el/3600e3,lv};}
@@ -27939,15 +28090,17 @@ function ofSale(G){const S=flS(G),now=Date.now(),lv=ofLv(G);if(!S.shopAt)S.shopA
 const OF_C={r:"#d8343a",R:"#a8222c",w:"#f7efe0",W:"#d8cbb2",k:"#2a1a10",y:"#ffe07a",Y:"#d99a2b",b:"#7ab8ff",B:"#3a6fc0",n:"#a86a35",N:"#7d4a22",d:"#4b2a1e",o:"#f7a850",O:"#cf7426",c:"#fff3e0",p:"#ff8fa0",e:"#2a1a10",g:"#ffd65a",G:"#c98a1a",h:"#fff6c8",v:"#ff5a7a"};
 const ofG=(rows,x,y,c)=>`<g class="${c}">${rows.map((r,j)=>r.replace(/([^.])\1*/g,(m,q,i)=>`<path fill="${OF_C[q]}" d="M${x+i} ${y+j}h${m.length}v1h-${m.length}z"/>`).match(/<path[^>]*>/g)||[]).map(q=>q.join("")).join("")}</g>`;
 const ofStall=c=>`<svg class="ofst ${c||""}" viewBox="0 0 22 17" shape-rendering="crispEdges" aria-hidden="true">${ofG(["dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd"],4,5,"o0")}${ofG([["kk"],["kk"],["kk"],["kk"],["kk"],["kk"]].map(q=>q[0]+"............"+q[0]),3,5,"o0")}<g class="ofcat">${ofG(["o.....o","oo...oo","ooOoOoo","ooooooo","ooooooo","coopooc",".ccccc."],7,5,"o1")}${ofG(["e...e","e...e"],8,8,"ofeye")}${ofG(["O...O"],8,9,"ofwink")}${ofG(["oc","oo","oo","oo"],14,7,"ofpaw")}</g>${ofG(["yy.yy","yyyyy",".YYY."],2,9,"ofi1")}${ofG(["bb.bb","bbbbb",".BBB."],15,9,"ofi2")}${ofG(["kkkkkkkkkkkkkkkkkkkk","knnnnnnnnnnnnnnnnnnk","kNnnNnnNnnNnnNnnNnNk","knnnnnnnnnnnnnnnnnnk","kkkkkkkkkkkkkkkkkkkk"],1,12,"o0")}${ofG(["..rrrwwwrrrwwwrrr..",".rrrrwwwrrrwwwrrrr.","rrrrwwwwrrrwwwwrrrr","RRRRWWWWRRRWWWWRRRR"],1.5,0,"o0")}${ofG(["rrrr.www.rrr.www.rrr"],1,4,"ofhem")}${ofG([".gg.","ghgG","ghgG",".GG."],9,8,"ofpop")}</svg>`;
+/* Grandpa's shack: crooked posts, a patched roof, two faded shirts on a line, the same cat, asleep on the plank */
+const ofShack=c=>`<svg class="ofst ofold ${c||""}" viewBox="0 0 22 17" shape-rendering="crispEdges" aria-hidden="true">${ofG(["dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd"],4,5,"o0")}${ofG(["NN............nn","NN............nn","NN............nn",".NN..........nn.",".NN..........nn.",".NN..........nn.",".NN..........nn.",".NN..........nn."],3,4,"o0")}${ofG(["kkkkkkkkkkkk"],5,6,"o0")}${ofG(["WW.WW","WWWWW",".WWW.",".WRW."],5,7,"ofi1")}${ofG(["BB.BB","BBBBB",".BBB.",".BWB."],12,7,"ofi2")}<g class="ofcat">${ofG(["o.o......","ooo.ooooo","oooooOoOo","coooooooo"],7,9,"o1")}${ofG(["e.e"],7,11,"ofzz")}</g>${ofG(["kkkkkkkkkkkkkkkkkkk","NNNnNNNNNNnNNNNNnNN","kkkkkkkkkkkkkkkkkkk"],1.5,13,"o0")}${ofG(["..nnnnNnnnnnNnnnn...",".nNnnnnnkkknnnnNnnn.","nnnnNnnnkWknnnnnnnnn","NkNNkNNNkkkNNkNNNkNN"],1,1,"o0")}</svg>`;
 const OF_COIN=`<svg class="ofcoin" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#7a4d08" d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z"/><path fill="#ffd65a" d="M2 1h4v1h1v4H6v1H2V6H1V2h1z"/><path fill="#fff3b8" d="M2 2h1v3H2zM3 1h2v1H3z"/><path fill="#c98a1a" d="M4 3h1v2H4z"/></svg>`;
 function ofHTML(){if(!flOk()||typeof merchOf!=="function"||!G.F)return "";let s;try{s=ofSale(G);}catch(e){return "";}
-  const need=Math.max(2,Math.ceil(OF_RATE[s.lv]*.25)),show=s.n>=need,left=ofStock(G)-(show?s.n:0),coming=(merchOf(G).inc||[]).length,low=left<Math.max(3,OF_RATE[s.lv]*.6)&&!coming;if(!show&&!low)return "";
-  return `<div class="ofbox">${show?`<button class="ofb${s.full?" full":""}" data-act="ofclaim" aria-label="领取拳馆小店收入 ${fmt(s.rev)}">${ofStall()}<span><small>拳馆小店卖出 ${s.n} 件</small><b>${OF_COIN}${fmt(s.rev)}${s.dust?`<i>✦ ${s.dust}</i>`:""}</b></span><em>点击领取</em></button>`:""}${low?`<button class="oflow" data-act="merchopen"><span>${left?`店里还剩 ${left} 件`:"店里卖光了"}</span><b>去补货 ▸</b></button>`:""}</div>`;}
+  const need=Math.max(2,Math.ceil(OF_RATE[s.lv]*.25)),show=s.n>=need,left=ofStock(G)-(show?s.n:0),coming=(merchOf(G).inc||[]).length,low=!s.old&&left<Math.max(3,OF_RATE[s.lv]*.6)&&!coming;if(!show&&!low)return "";
+  return `<div class="ofbox">${show?`<button class="ofb${s.full?" full":""}" data-act="ofclaim" aria-label="领取拳馆小店收入 ${fmt(s.rev)}">${s.old?ofShack():ofStall()}<span><small>${s.old?`爷爷的旧棚子卖出衣服：${s.n} 只玩`:`门口小店卖出：${s.n} 件`}</small><b>${OF_COIN}${fmt(s.rev)}${s.dust?`<i>✦ ${s.dust}</i>`:""}</b></span><em>点击领取</em></button>`:""}${low?`<button class="oflow" data-act="merchopen"><span>${left?`店里还剩 ${left} 件`:"店里卖光了"}</span><b>去补货 ▸</b></button>`:""}</div>`;}
 ACT.ofclaim=()=>{const e=document.querySelector(".ofb"),s=ofSale(G);if(!s.n)return;const r=e?e.getBoundingClientRect():null,M=merchOf(G),d0=G.dust||0;
   for(const k in s.cut)M.st[k]-=s.cut[k];M.wk=M.wk||{rev:0,cost:0,shop:0};M.wk.rev+=s.rev;M.wk.shop=(M.wk.shop||0)+s.rev;G.cash+=s.rev;G.dust=d0+s.dust;flS(G).shopAt=Date.now();save();
   try{window.MTM_STATS&&MTM_STATS.track("shop_claim",{n:s.n,rev:s.rev,lv:s.lv,h:Math.round(s.h*10)/10});}catch(x){}
   const st=e&&e.querySelector(".ofst");if(st&&!JUICE_RM()){const q=st.getBoundingClientRect(),c=st.cloneNode(true);c.classList.add("ofbye");c.style.left=q.left+"px";c.style.top=q.top+"px";document.body.appendChild(c);setTimeout(()=>c.remove(),900);AU.sfx("ofmew");}
-  UI.cashFrom=r?{x:r.left+r.width*.5,y:r.top+r.height*.5,n:Math.min(18,8+Math.round(s.n/2))}:null;AU.sfx("gift");buzz(12);if(s.dust)ofDust(r,d0,s.dust);render();};
+  UI.cashFrom=r?{x:r.left+r.width*.5,y:r.top+r.height*.5,n:Math.min(18,8+Math.round(s.n/2))}:null;AU.sfx("gift");buzz(12);if(s.dust)ofDust(r,d0,s.dust);if(s.old)toast(OF_OLDSAY[gameWeek(G)%OF_OLDSAY.length]);render();};
 /* star shards have no counter on this page, so one drops in under the cash, counts up and leaves */
 function ofDust(r,from,n){if(typeof document==="undefined"||JUICE_RM())return;document.querySelectorAll(".ofdust").forEach(x=>x.remove());const c=document.querySelector(".cashbtn");if(!c)return;const q=c.getBoundingClientRect(),el=document.createElement("div");el.className="ofdust";el.innerHTML=`<i>✦</i><b>${from}</b>`;el.style.left=Math.round(q.left)+"px";el.style.top=Math.round(q.bottom+4)+"px";document.body.appendChild(el);
   for(let i=0;i<n;i++){const p=document.createElement("i");p.className="ofstar";p.textContent="✦";document.body.appendChild(p);const sx=(r?r.left+90:innerWidth/2)+i*14,sy=r?r.top+30:innerHeight/2;const a=p.animate([{transform:`translate(${sx}px,${sy}px) scale(.5)`,opacity:0},{transform:`translate(${sx+(i-n/2)*30}px,${sy-70}px) scale(1.3)`,opacity:1,offset:.4},{transform:`translate(${q.left+14}px,${q.bottom+14}px) scale(.7)`,opacity:1}],{duration:820,delay:320+i*110,easing:"cubic-bezier(.45,0,.7,.3)",fill:"both"});
@@ -28868,14 +29021,14 @@ ACT.cgift=d=>{const K=cgKinds();if(!K.length)return;const k=d&&K.includes(d.v)?d
 /* ================= v1.91.561 (Man, 27 Dec 2026): "when I poke somebody on the camp page, a pixel hand should do the poking; press and hold to pick her up, and each one reacts in her own way" =================
    Tap: the glove pokes, she hops and says a word (micro.js). Hold a third of a second: the glove takes her by the hair ribbon, she dangles and swings, and she lands wherever she is let go —
    in the ring she boxes, by the bag she hits it, next to somebody they talk. Kru Daeng is too heavy; the pets are stroked instead.
-   A toy and nothing else: no stats, no reward, nothing to do every day. Off for people who asked their phone for less motion, and in the rain. */
+   A toy and nothing else: no stats, no reward, nothing to do every day. Off for people who asked their phone for less motion. */
 const HD={id:null,mode:"",t0:0,x:0,y:0,px:0,py:0,ang:0,w:0,vx:0,vy:0,lt:0,lag:{},pk:null,du:[],hr:[],sup:0,n:0,tp:0,L:null};
 const HD_PX={"hp":["........kkkkk",".......kwwwwwkkkk",".kkkkkkkwwwwwwrrgk","kwwwwwwwwwwwwwrrgrk","kwwwwwwwwwwwwwrrgrk",".kkkkkkkwwwwwwrrgrk","......kwwkwwwwrrgrk","......kWWkwwwwrrgrk",".......kwwkwwWrrgrk",".......kWWkwWWrrgk","........kkWWWkkkk","..........kkk"],"ho":[".......krrggrrk",".......krrggrrk","......kkrrggrrkk",".....kwwwwwwwwwwk","....kwwwwwwwwwwwwk",".kkkwwwwwwwwwwwwwWk","kwwwwwwwwwwwwwwwwWk","kwwwwwwwkwwwkwwwkwWk",".kwwkkwwkwwwkwwwkwWk",".kwwkkwwkkwwkkwwkkWk","..kk.kwwk.kwwkkwwkk",".....kWWk.kWWk.kWWk","......kk...kk...kk"],"hc":["......krrggrrk","......krrggrrk",".....kkrrggrrkk","....kwwwwwwwwwwk","...kwwwwwwwwwwwwk","...kwwwwwwwwwwwWk","..kwwkwwkwwkwwkWk","..kwwkwwkwwkwwkWk","..kwWkwWkwWkwWkWk","...kkwkkwkkwkkWk","....kkkkkkkkkkk"]};
 const HD_C={k:"#1a1026",w:"#fff6e6",W:"#d9cfe6",r:"#e23b4e",g:"#f2c14e"};
 /* how each one hangs: which frames, how fast, how much she swings */
 const HD_T={kati:["knee",85,1],mali:["win",170,1.25],rin:["guard",0,.35],ploy:["punch",105,.8],fah:["win",110,1.7],x:["walk",80,1],limp:["idle",420,1.15]};
 const HD_UP={kati:["哇！我浮起来了！","脚够不着地！","先让我踢一脚！"],mali:["哇～好高","还要还要！","能看到厨房～"],rin:["…请放我下来","日程表上没有这个","高度两米"],ploy:["喂！我很重的","别逗我了","…大家在看呢"],fah:["飞起来啦——！","才、才不好玩呢！","再高点！快！"],x:["呀！","放开我！","我飘起来了！"],limp:["呼…抱我去睡吧","谢谢你抱我"],hurt:["哎哟…轻一点"]};
-const HD_DN={kati:["落地漂亮！","继续训练！"],mali:["可以再来一次吗～","咚！嘻嘻"],rin:["记下了","下次请先说一声"],ploy:["头发都乱了","一次就够了啊"],fah:["再来一次！快！","哼！小意思！"],x:["喝！","吓我一跳！"],limp:["呼…呼…"],hurt:["哎哟…"],ring:["上擂台了！"],hey:["咦，你怎么来的！"],c:["我可是八十公斤！","去抱沙袋吧！","小心闪了腰！"]};
+const HD_DN={kati:["落地漂亮！","继续训练！"],mali:["可以再来一次吗～","咚！嘻嘻"],rin:["记下了","下次请先说一声"],ploy:["头发都乱了","一次就够了啊"],fah:["再来一次！快！","哼！小意思！"],x:["喝！","吓我一跳！"],limp:["呼…呼…"],hurt:["哎哟…"],ring:["上擂台了！"],hey:["咦，你怎么来的！"],rain:["湿透啦！","先跑回去！","还在下雨呢！"],c:["我可是八十公斤！","去抱沙袋吧！","小心闪了腰！"]};
 const HD_PET={d:"呜～",cat:"咕噜咕噜",rooster:"咯咯",turtle:"…",otter:"吱吱！"};
 Object.assign(CT_SAY,{rooster:["喔喔喔！"],turtle:["…"],otter:["吱！"]});
 const hdPick=(L,n)=>L[n%L.length],hdMoodOf=f=>f.injury?"hurt":(f.fatigue||0)>=60?"limp":HD_UP[f.id]?f.id:"x",hdLine=(id,s)=>{CT.nh=1;CT.id=id;CT.tx=s;CT.t0=performance.now();};
@@ -28894,7 +29047,7 @@ function hdEnd(){const t=performance.now();if(HD.mode==="pat"||HD.mode==="heavy"
 /* the walkers that follow a fixed path stand still while a hand is on them, and carry on from the same spot */
 const hdLag=(k,t)=>(HD.lag[k]||0)+(HD.id===k&&(HD.mode==="pat"||HD.mode==="heavy")?t-HD.t0:0);
 function hdGrab(id){HD.want=null;if(HD.mode==="land"){HD.mode="";HD.id=null;}if(HD.mode||UI.modal||UI.scene||UI.tab!=="home"||!HD.L)return;const now=performance.now(),L=HD.L,f=G.F[id];
-  if(f){if(L.shelter||typeof GPASS!=="undefined"&&GPASS.t0>=0&&GPASS.fz.includes(id))return;const FB=fbStore(L),st=FB[id];if(!st||!st.pos)return;st.with=null;Object.assign(HD,{id,mode:"hold",t0:now,lt:now,x:st.pos[0],y:st.pos[1],ang:0,w:0,vx:0,vy:0,n:HD.n+1,m:hdMoodOf(f),say:now+2300});hdLine(id,hdPick(HD_UP[HD.m],HD.n));}
+  if(f){if(!L.shelter&&typeof GPASS!=="undefined"&&GPASS.t0>=0&&GPASS.fz.includes(id))return;const FB=fbStore(L),cp=CT.pos&&CT.pos[id],st=L.shelter?{pos:cp&&[cp[0],cp[1]+40]}:FB[id];if(!st||!st.pos)return;st.with=null;HD.bk=null;Object.assign(HD,{id,mode:"hold",t0:now,lt:now,x:st.pos[0],y:st.pos[1],ang:0,w:0,vx:0,vy:0,n:HD.n+1,m:hdMoodOf(f),say:now+2300});hdLine(id,hdPick(HD_UP[HD.m],HD.n));}
   else if(id==="c")Object.assign(HD,{id,mode:"heavy",t0:now,slip:0,n:HD.n+1});
   else{Object.assign(HD,{id,mode:"pat",t0:now,hn:0});if(HD_PET[id])hdLine(id,HD_PET[id]);}
   HD.sup=now+1e6;AU.resume();AU.sfx(id==="d"?"dog":id==="cat"?"cat":"hdup");buzz(18);if(G.flags)G.flags.hdTip=1;try{if(!HD.tr){HD.tr=1;window.MTM_STATS&&MTM_STATS.track("yard_pick",{who:f?(f.canon?id:"other"):id});}}catch(e){}}
@@ -28903,12 +29056,13 @@ function hdGround(x,y,L){const [rx,ry]=L.ring;if(x>rx+14&&x<rx+110&&y>ry-46&&y<r
 function hdLetGo(){const L=HD.L,g=hdGround(HD.x,HD.y,L);HD.sup=performance.now()+400;const d=Math.max(0,g.y-HD.y);HD.vy=clamp(HD.vy,-190,160);HD.vx=clamp(HD.vx,-210,210);if(g.k==="ring")HD.vx*=.25;
   const T=(-HD.vy+Math.sqrt(HD.vy*HD.vy+2*820*d))/820;Object.assign(HD,{mode:"fall",g,T:Math.max(.06,T),tf:performance.now(),a0:HD.ang,b:0,flip:Math.abs(HD.vx)>105&&T>.24?Math.sign(HD.vx):0});AU.sfx("tick");}
 function hdDust(x,y,n){for(let i=0;i<n;i++)HD.du.push({x,y,s:(i%2?1:-1)*(6+Math.random()*16),h:2+Math.random()*5,t:performance.now()});}
-function hdLand(f,t,L){const FB=fbStore(L),st=FB[f.id]||(FB[f.id]={}),x=HD.x,y=HD.g.y;let line=hdPick(HD_DN[HD.m],HD.n);Object.assign(st,{pos:[x,y],at:[x,y],act:"rest",end:t+3400,with:null,here:true,onTrack:false,lt:t});
+function hdLand(f,t,L){const FB=fbStore(L),st=FB[f.id]||(FB[f.id]={}),x=HD.x,y=HD.g.y;let line=hdPick(HD_DN[HD.m],HD.n);/* v1.91.572 (Man, 28 Dec: "I can't pick anybody up on the phone" — he was in the rainy months, where the hand was switched off): she can be lifted out from under the roof too, and runs back when she lands */if(L.shelter){HD.bk={id:f.id,x,y,t:t+720};hdLine(f.id,hdPick(HD_DN.rain,HD.n));HD.mode="land";HD.tl=t;return;}Object.assign(st,{pos:[x,y],at:[x,y],act:"rest",end:t+3400,with:null,here:true,onTrack:false,lt:t});
   if(!f.injury&&HD.m!=="limp"){let near=null;for(const k in FB){const o=FB[k];if(k!==f.id&&o.pos&&CT.pos[k]&&["rest","shadow","chat"].includes(o.act)&&Math.abs(o.pos[0]-x)<24&&Math.abs(o.pos[1]-y)<15){near=[k,o];break;}}
     if(HD.g.k==="ring"){st.act="shadow";st.end=t+9000;line=HD_DN.ring[0];}
     else if(Math.abs(x-L.bag[0])<20&&Math.abs(y-L.bag[1])<22){st.act="bag";st.slot=0;st.end=t+9000;}
     else if(near){const [k,o]=near,s=x<o.pos[0]?-1:1;Object.assign(st,{act:"chat",with:k,end:t+7000,at:[clamp(o.pos[0]+s*26,14,306),o.pos[1]]});Object.assign(o,{act:"chat",with:f.id,end:t+7000,at:[...o.pos],onTrack:false});HD.hey=[k,t+1250];}}
   hdLine(f.id,line);HD.mode="land";HD.tl=t;}
+function hdBack(id,t,x,y){const b=HD.bk;if(!b||b.id!==id)return null;const u=(t-b.t)/1100;if(u>=1){HD.bk=null;return null;}const q=Math.max(0,u);return [b.x+(x-b.x)*q,b.y+(y-b.y)*q,x<b.x];}
 function hdHand(P,k,x,y,u,fl){const R=HD_PX[k];R.forEach((r,j)=>{for(let i=0;i<r.length;){const c=r[i];let n=1;while(r[i+n]===c)n++;if(c!==".")P(fl?x+(20-i-n)*u:x+i*u,y+j*u,n*u+.12,u+.12,HD_C[c]);i+=n;}});}
 /* called for every fighter in the yard: true = she is in our hand (or on her way down) and has been drawn here */
 function hdYard(ctx,f,t,S,P,L,POS,D){const cv=ctx.canvas;if(L.lineup||!cv.dataset||cv.dataset.act!=="campmenu")return false;HD.L=L;
@@ -28916,7 +29070,7 @@ function hdYard(ctx,f,t,S,P,L,POS,D){const cv=ctx.canvas;if(L.lineup||!cv.datase
   if(!cv._hd){cv._hd=1;cv.addEventListener("touchmove",e=>{if(HD.mode&&e.cancelable)e.preventDefault();},{passive:false});cv.addEventListener("contextmenu",e=>{if(HD.mode||HD.want||performance.now()<HD.sup)e.preventDefault();});}
   {const v=cv.parentElement&&cv.parentElement.querySelector(".tripvan");if(v&&!v._hd){v._hd=1;v.addEventListener("touchmove",e=>{if(HD.mode&&e.cancelable)e.preventDefault();},{passive:false});v.addEventListener("contextmenu",e=>{if(HD.mode||HD.want||performance.now()<HD.sup)e.preventDefault();});}}
   if(HD.hey&&t>HD.hey[1]){if(POS[HD.hey[0]]&&!HD.mode)hdLine(HD.hey[0],HD_DN.hey[0]);HD.hey=null;}
-  if(HD.id!==f.id||!["hold","fall","land"].includes(HD.mode))return false;if(!G.F[HD.id]||L.shelter){hdEnd();return false;}
+  if(HD.id!==f.id||!["hold","fall","land"].includes(HD.mode))return false;if(!G.F[HD.id]){hdEnd();return false;}
   const dt=clamp((t-HD.lt)/1000,.001,.05);HD.lt=t;const T=HD_T[HD.m==="hurt"?"limp":HD.m]||HD_T.x;let sx=1,sy=1,row=T[0],fr=T[1]?Math.floor(t/T[1])%4:0;
   if(HD.mode==="hold"){const tx=clamp(HD.px,12,308),ty=clamp(HD.py+(HD.mouse?35:-13),50,176),k=1-Math.exp(-dt*17),ox=HD.x,oy=HD.y;HD.x+=(tx-HD.x)*k;HD.y+=(ty-HD.y)*k;const q=1-Math.exp(-dt*14);HD.vx+=((HD.x-ox)/dt-HD.vx)*q;HD.vy+=((HD.y-oy)/dt-HD.vy)*q;
     const tg=clamp(-HD.vx*.0052*T[2],-1.15,1.15)+Math.sin(t/420)*.05*T[2];HD.w+=((tg-HD.ang)*88-HD.w*6.2)*dt;HD.ang+=HD.w*dt;if(t>HD.say){HD.n++;HD.say=t+2400;hdLine(f.id,hdPick(HD_UP[HD.m],HD.n));AU.sfx("whrise"+(2+HD.n%4));}}

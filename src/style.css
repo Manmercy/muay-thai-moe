@@ -3153,7 +3153,7 @@ i.stye.up{background:#1f6b3a;color:#e6ffe9}i.stye.dn{background:#8a2333;color:#f
 @media (max-width:600px){.hud .endweek{min-height:40px;padding-top:5px;padding-bottom:5px}.tabs>button{padding-top:3px;padding-bottom:4px}}
 /* 5. small polish */
 .greent,.goldt,.redt{white-space:nowrap}
-.chatb:disabled{grid-column:1/-1}.chatb:disabled span{white-space:nowrap}
+.chatb:disabled span{white-space:nowrap}
 .camphead .meta{color:#ddd6f0;text-shadow:0 1px 2px rgba(0,0,0,.9)}
 .goal.ov,.goal.ov *{font-size:12px!important}.goal.ov{flex-wrap:nowrap}
 
@@ -4563,7 +4563,7 @@ img.face,canvas.face{box-sizing:border-box;border:2px solid var(--c,var(--line))
 .wh-delta small{flex-basis:100%;font-size:12px;opacity:.7}
 
 /* v1.91.480 clean-up pass (Man: "easiest to understand") */
-.pbtns .chatb[disabled]{display:none}
+/* v1.91.572 (Man, 28 Dec: "when there is no new chat the button should look dull"): it stays in its place, flat and grey */.btn.btn.btn.chatb.dim{background:#1c1532;border-color:#2c2346;border-image:none;box-shadow:none;color:#7f759d;text-shadow:none;opacity:1;filter:none;transform:none}.btn.btn.btn.chatb.dim .pxi{filter:grayscale(1);opacity:.4}
 .fv.fw{font-weight:700;font-size:13px;white-space:nowrap}
 .fcst{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tpadv{display:block;margin:-4px 0 8px;font-size:14px}
@@ -5831,9 +5831,9 @@ html[lang=ja] .fchip .nm .stybadge{font-size:11px;padding:1px 5px}html[lang=ja] 
 .pbtns.pbtns{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pbtns:not(.qpbtns) .btn.btn{min-height:38px;padding-block:0 3px;white-space:nowrap}
 .pbtns .giftb.giftb,.pbtns .chatb.chatb{position:relative;padding-inline:4px;gap:5px}
-.pbtns:not(:has(.chatb:not([disabled]))) .giftb,.pbtns:not(:has(.giftb)) .chatb,.pbtns [data-act="rgbreak"],.pbtns [data-act="xbreak"]{grid-column:1/-1}
+.pbtns:not(:has(.giftb)) .chatb,.pbtns [data-act="rgbreak"],.pbtns [data-act="xbreak"]{grid-column:1/-1}
 .pbtns .giftb .ftnew{position:absolute;top:-3px;right:-3px;width:9px;height:9px;margin:0;padding:0;border-radius:0;font-size:0;box-shadow:0 0 0 2px #000}
-:lang(ja) .pbtns:has(.giftb):has(.chatb:not([disabled])) :is(.giftb,.chatb) .pxi{display:none}
+:lang(ja) .pbtns:has(.giftb) :is(.giftb,.chatb) .pxi{display:none}
 /* short notices sit over the header, clear of buttons, speech boxes, the ring and close buttons */
 .toast.toast.toast.toast,.shell:has(>.hud .endweek)~.toast.toast,body:has(.hud .endweek) .toast.toast{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;max-width:min(280px,calc(100vw - 128px));text-align:center}
 /* desktop home: picture, Kru Daeng and the fixture list on the left, the fighters on the right — no empty half under the camp */

@@ -215,12 +215,17 @@ CHAT.fah.push({id:"f_home_corner",when:G=>inCamp(G,"fah"),x:[
  ["The auntie ringside yelled 'oh' when Fah slipped the kick, and Fah hadn't even countered yet.",[["That was a nice slip. The crowd saw it.",2,"True! Fah will slip and counter the whole way next time, so Auntie shouts twice."],["Auntie must have been startled.",1,"Shocked and happy. Fah heard it."]]],
  ["The rice shop boss asked why Fah fights so pretty and doesn't ask for a higher fee. Fah said she'd ask for an extra fried egg first.",[["The fee is negotiable, but the fried egg is not.",2,"Exactly! Fah will fight to earn both."],["Did you get fried eggs?",1,"Two of them. Worth a bit more than a bonus."]]] ]});
 // v1.91.348: is there anything she hasn't told you yet? (a fresh everyday topic, or a story beat that's due)
-function chatFresh(G,id){const L=CHAT[id]||[],seen=(G.chatSeen||{})[id]||[],W=G.chatWkAbs||{};return L.some(t=>(!t.when||t.when(G))&&(t.need?t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep)):!seen.includes(t.id)));}
+/* v1.91.572 (Man, 28 Dec: "do hearts rise too fast, do chats come too often? they will repeat and it gets too easy" — then "go"): one girl a week at most and the same story not again for two years. A chat is worth about 1.5 hearts-points after BOND_MUL, so half as many chats is half the points; what a line pays is not touched */
+const CHAT_BACK=104,CHAT_GAP=6;
+function chatDue(G,id,t){if(t.when&&!t.when(G))return false;if(t.need&&!t.need(G))return false;if(!((G.chatSeen||{})[id]||[]).includes(t.id))return true;const W=G.chatWkAbs=G.chatWkAbs||{},k=id+":"+t.id;if(W[k]==null)W[k]=gameWeek(G);return gameWeek(G)-W[k]>=Math.max(t.rep||0,CHAT_BACK);}
+function chatFresh(G,id){return (CHAT[id]||[]).some(t=>chatDue(G,id,t));}
+/* news that cannot wait: a bout, a flood, a festival, a story of the region. The weather and a tired day can */
+const CHAT_NEWS=/_(lost|won|final|beaten|dm|flood|loan|loy|loyw|mgr|naka|vector|lv1|join|prom)$/,chatHot=(G,id)=>(CHAT[id]||[]).some(t=>t.need&&CHAT_NEWS.test(t.id)&&chatDue(G,id,t));
 // v1.91.348: when an old story comes round again, she knows she has told it before
 const CHAT_AGAIN={kati:"I've told you this one before, haven't I… I just want to tell it again.",mali:"Did I already tell you this~? Oh well, hear it again!",rin:"Duplicate data. I'm aware. …But I wanted to talk to you.",ploy:"Same story as before. …Still want to talk.",fah:"Fah told you already?… Fah didn't forget! Fah just wants to tell it again!",prod_B:"I've told you this before, haven't I? …Let me tell it once more.",pailin:"I'm repeating myself, aren't I. Never mind. Hear it again."};
 function chatTopic(G,id){const L=CHAT[id]||[];G.chatSeen=G.chatSeen||{};const seen=G.chatSeen[id]||[],ok=t=>!t.when||t.when(G);
-  const hot=t=>/_(lost|won|final|beaten)$/.test(t.id)?0:1;const W=G.chatWkAbs||{};const ctx=L.filter(t=>ok(t)&&t.need&&t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep))).sort((p,q)=>hot(p)-hot(q));if(ctx.length)return ctx[0];
-  const gen=L.filter(t=>ok(t)&&!t.need&&!seen.includes(t.id));if(gen.length)return gen[(G.week+G.seed)%gen.length];
+  const hot=t=>/_(lost|won|final|beaten)$/.test(t.id)?0:1;const nw=t=>seen.includes(t.id)?1:0,ctx=L.filter(t=>t.need&&chatDue(G,id,t)).sort((p,q)=>nw(p)-nw(q)||hot(p)-hot(q));if(ctx.length&&!nw(ctx[0]))return ctx[0];
+  const gen=L.filter(t=>ok(t)&&!t.need&&!seen.includes(t.id));if(gen.length)return gen[(G.week+G.seed)%gen.length];if(ctx.length)return ctx[0];
   const all=L.filter(t=>ok(t)&&!t.need).sort((a,b)=>seen.indexOf(a.id)-seen.indexOf(b.id));return all[0]||L.find(ok);}
 // v1.27: she texts first, now and then, once you're close enough; an unread chat waits for you
 const CHAT_BOND=15;
@@ -228,14 +233,18 @@ const CHAT_BOND=15;
 const REL_FLOOR=[0,20,40,75];
 const missGap=(G,id)=>{const f=G.F[id];if(!f||f.lastTouch==null)return 0;return absWeek(G)-f.lastTouch;};
 function bondFade(G){G.relT=G.relT||{};for(const id of CANON_IDS){const f=G.F[id];if(!f||!f.met)continue;if(f.lastTouch==null){f.lastTouch=absWeek(G);continue;}
-  const gap=absWeek(G)-f.lastTouch;if(gap<4)continue;const mine=f.camp==="player",rate=mine?.5:.25,floor=REL_FLOOR[G.relT[id]||0]||0;
+  const gap=absWeek(G)-f.lastTouch;if(gap<8)continue;/* v1.91.572: she writes less often now, so a quiet spell lasts longer before it costs anything */const mine=f.camp==="player",rate=mine?.5:.25,floor=REL_FLOOR[G.relT[id]||0]||0;
   if((f.bondX||0)>0)continue;/* v1.86: past the first 100 the bond no longer fades */if(f.bond>floor)f.bond=Math.max(floor,Math.round((f.bond-rate)*100)/100);}}
-function chatWeekly(G){bondFade(G);G.chatIn=G.chatIn||{};G.chatLast=G.chatLast||{};const rng=mulberry32(G.seed*31+G.week*7+3);
+function chatDeal(G){G.chatIn=G.chatIn||{};G.chatLast=G.chatLast||{};const rng=mulberry32(G.seed*31+G.week*7+3);
   for(const id of CANON_IDS){const f=G.F[id];if(!f||!f.met||G.chatIn[id]||isAway(G,id))continue;
-    {const L=CHAT[id]||[],seen=(G.chatSeen||{})[id]||[],W=G.chatWkAbs||{};if((f.bond||0)>=8&&gameWeek(G)-(G.chatLastAbs?.[id]??-999)>=1&&L.some(t=>(!t.when||t.when(G))&&t.need&&/_(lost|won|dm|flood|loan|miss|loy|loyw)$/.test(t.id)&&t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep)))){G.chatIn[id]=G.week;continue;}}
-    if((f.bond||0)<CHAT_BOND)continue;
-    if(gameWeek(G)-(G.chatLastAbs?.[id]??-999)<(chatFresh(G,id)?3:6))continue; /* v1.91.348: nothing new to say → she texts half as often */if(rng()<.3+((f.bond||0)>=50?.1:0))G.chatIn[id]=G.week;}
+    if((f.bond||0)>=8&&(CHAT[id]||[]).some(t=>t.need&&/_(lost|won|dm|flood|loan|miss|loy|loyw)$/.test(t.id)&&chatDue(G,id,t))){G.chatIn[id]=G.week;continue;}
+    if((f.bond||0)>=CHAT_BOND&&rng()<.3+((f.bond||0)>=50?.1:0))G.chatIn[id]=G.week;}
   if(typeof xlWeekly==="function")xlWeekly(G);}
+/* everyone who would like to write puts a name down (the five, the two late arrivals, the regional champions); one of them gets the week: whoever has something to tell first, then whoever has been quiet longest */
+function chatWeekly(G){bondFade(G);const had={...(G.chatIn||{})};chatDeal(G);const now=gameWeek(G),last=id=>now-((G.chatLastAbs||{})[id]??-999),N=[...new Set([...Object.keys(G.chatIn).filter(id=>had[id]==null),...(G.chatCand||[]).filter(id=>had[id]==null)])];delete G.chatCand;for(const id of N)delete G.chatIn[id];
+  const gap=id=>chatHot(G,id)?2:(!CANON_IDS.includes(id)||isPartner(G,id))?4:CHAT_GAP,C=N.filter(id=>G.F[id]&&chatFresh(G,id)&&last(id)>=gap(id)).sort((a,b)=>(chatHot(G,b)?1:0)-(chatHot(G,a)?1:0)||last(b)-last(a));
+  /* spread out: the week after a chat is quiet unless somebody has news */
+  if(C.length&&(chatHot(G,C[0])||now-(G.chatDealt??-9)>=2)){G.chatIn[C[0]]=G.week;G.chatDealt=now;}}
 const chatLen=f=>3+((f.bond||0)>=40?1:0)+((f.bond||0)>=70?1:0);
 const canChat=f=>!!(f&&f.met&&G.chatIn&&G.chatIn[f.id]&&!isAway(G,f.id));
 /* v1.91.75 (Man): champions have phones — what used to come as their personal letters arrives as chat messages (shown first next time the chat opens) */
@@ -968,3 +977,139 @@ CHAT.fah.push({id:"f_s_tired",need:G=>inCamp(G,"fah")&&!G.F.fah.injury&&(G.F.fah
 CHAT.fah.push({id:"f_s_hurt",need:G=>inCamp(G,"fah")&&(G.F.fah.injury||0)>0,rep:16,x:[["Cut my eyebrow a bit. Five stitches. Doesn't hurt. Totally fine.", [["Five stitches isn't 'a bit'. Rest till it closes.", 2, "...Fine, fine. You fuss like Grandma."], ["That's cool.", 1, "Right?! I think so too."], ["Be more careful.", 0, "I didn't get hit on purpose!"]]], ["Sitting around makes me cranky. I'll go fix Grandma's motorbike.", [["Go, but keep your face away from the engine. Oil in the cut.", 2, "...Thought it through, huh. Okay, I'll wear a cap."], ["Rest first.", 1, "I am resting. I'm sitting right here."], ["You can fix bikes?", 0, "Are you looking down on me?!"]]], ["When I got hurt, Kati brought me food every meal... Don't tell Kati I was happy.", [["I won't. But you can tell her yourself.", 2, "...I don't know how. I'll buy her milk tea instead."], ["Kati's really kind.", 1, "Well... yeah."], ["Already told her", 0, "Youuuu!!"]]]]});
 CHAT.fah.push({id:"f_s_streak",need:G=>inCamp(G,"fah")&&(G.F.fah.wst||0)>=3,rep:20,x:[["Another winning streak! Told you I'm good. Anyone who doubts it, come at me.", [["Good, and getting better every fight.", 2, "...Nice thing to say. I'll get even better, watch."], ["Calm down.", 1, "I don't do calm!"], ["You'll lose soon.", 0, "Youuu!"]]], ["Someone online called me 'ring thug'. Should I be mad?", [["Don't be mad. Let your next fight answer.", 2, "Let the fight answer... yeah. I like that."], ["Sounds cool.", 1, "It does sound cool."], ["Isn't it true?", 0, "Want a kick?!"]]], ["To celebrate, I want to ride the bike out for Thai barbecue. You coming?", [["Yes, but I'm driving. You're still worn out.", 2, "...Fine. Just this once I'll ride on the back."], ["Let's go", 1, "Great! Don't be late."], ["I'll pass.", 0, "Then I'm going alone! ...Tch."]]]]});
 CHAT.fah.push({id:"f_s_pre",need:G=>{if(!inCamp(G,"fah")||G.F.fah.injury)return false;const b=(G.bookings||[]).filter(x=>x.a==="fah").sort((p,q)=>p.week-q.week)[0];return !!b&&b.week-G.week>=0&&b.week-G.week<=1;},rep:16,x:[["Fight's in a few days. I'm not nervous. I just skipped rope a thousand times, that's all.", [["A thousand is plenty. Save it for the ring.", 2, "...Fine. Saving it to hit hard."], ["It's okay to be nervous.", 1, "I said I'm not nervous!"], ["Another thousand.", 0, "Are you trying to kill me?!"]]], ["My opponent loves mind games. I'll smirk back harder.", [["Smirk all you want, but keep your guard. Smirking into an elbow isn't cool.", 2, "...Haha, true. Smirk and keep the guard up."], ["Ignore her.", 1, "Hard, but I'll try."], ["Trash-talk her back.", 0, "I'll get fined!"]]], ["If I win, you have to let me give you a new nickname.", [["Deal. But no dog names.", 2, "...You saw through me again. I'll think of another."], ["What name?", 1, "Secret! Win first, then I'll tell you."], ["No way.", 0, "Chicken!"]]]]});
+
+/* ---------- v1.91.572 (Man, 28 Dec: "if chats repeat in the later years, write more of them, and spread them out"): forty more small stories, opened year by year; about the girls themselves, not their families' troubles ---------- */
+const CHAT_Y=G=>(G.season||1);
+const CHAT_LATER={
+ kati:[
+  {id:"k_y_sign",when:G=>CHAT_Y(G)>=2,x:[
+   ["A kid just asked for my autograph. I signed it and she said, \"Is that a chicken?\"",[["A chicken's fine. A champion chicken",2,"Then I'm giving it a comb too!"],["Want to practise signing?",1,"I have been. Now it looks like a more confident chicken"]]],
+   ["She wanted a photo too. I went stiff, like I was posing for an ID card",[["Next time, think of food when they take it",2,"I tried. I look like I'm about to drool, but it's a nice smile"],["You'll get used to it",1,"I guess… though not being used to it is nice too. My heart races"]]]]},
+  {id:"k_y_chili",when:G=>CHAT_Y(G)>=2,x:[
+   ["I'm growing a chili plant on the windowsill. Its name is \"Fierce\". It has made one chili",[["Only one, but a fierce one?",2,"It's not hot at all! I'm heartbroken. It's too kind"],["How often do you water it?",1,"Three times a day. …Is that too much?"]]],
+   ["I renamed it \"Sweetie\". It looks more relaxed now",[["You can be a good chili without being fierce",2,"…I'm going to keep that line for myself too"],["So what will you cook with it?",1,"I can't pound it! It has a name!"]]]]},
+  {id:"k_y_swim",when:G=>CHAT_Y(G)>=2,x:[
+   ["I can't swim, so today I joined the grannies' class at the district pool",[["Which granny was the toughest?",2,"The seventy-two-year-old. She swam past me and said, \"Kicking's all you can do, dear?\""],["Can you float yet?",1,"For three seconds. Then I go down and say hello to the bottom"]]],
+   ["It's strange. In the water I can't tense up. The more I fight it, the more I sink",[["Some things you let the water carry",2,"…I'll try again this evening. Without fighting"],["Wear a float ring for now",1,"I am. It has ducks on it. The granny picked it"]]]]},
+  {id:"k_y_sleep",when:G=>CHAT_Y(G)>=3,x:[
+   ["Mali recorded me sleeping. I count \"ninety-eight, ninety-nine\" and then start again from one",[["Why never a hundred?",2,"I wonder too! In the dream Kru Daeng says, \"That one doesn't count\""],["Means you're sleeping deeply",1,"Mali says my blanket gets kicked to the floor every single night"]]],
+   ["Now everyone in the room wants me to count sheep instead",[["Will the sheep get kicked?",2,"Sheep number ten dodged it last night. I was proud of it"],["Try some warm milk",1,"I did. Now I count glasses"]]]]},
+  {id:"k_y_letter",when:G=>CHAT_Y(G)>=3,x:[
+   ["I wrote a letter to myself five years from now. I managed one line",[["What did the line say?",2,"\"Do you still get up early? If not, that's all right\""],["You can take your time",1,"True. I've got five whole years"]]],
+   ["I also wanted to ask if you're still there. I wrote it, then rubbed it out",[["Write it down. The answer is yes",2,"…Then I'm writing it in pen. No rubbing it out now"],["Let the future you answer",1,"Then I'll leave her some space"]]]]},
+  {id:"k_y_rice",when:G=>CHAT_Y(G)>=3,x:[
+   ["It was my turn to cook rice for the whole camp. I forgot to press the button",[["So what did everyone eat?",2,"Just the side dishes. Fah says it's the first time she's been full of vegetables"],["You can redeem yourself tomorrow",1,"I've stuck a note on the pot. \"PRESS IT!!\""]]],
+   ["Second try, I pressed it. Too much water, though. Forty bowls of porridge",[["Who'd complain about hot porridge?",2,"Nobody did. Ploy had two refills, but don't tell anyone"],["Boxing might suit you better",1,"The rice cooker won by knockout in round two. I admit it"]]]]},
+  {id:"k_y_ribbon",when:G=>CHAT_Y(G)>=4,x:[
+   ["The whole row of kids came to morning class with red ribbons. I thought I was looking in a mirror",[["You're someone they look up to now",2,"…I have to be careful. Yesterday I had rice on my cheek. Today they all do"],["Cute",1,"It is. Three of them are boys, and they tie it better than me"]]],
+   ["One of them asked how long you have to wear it before you get good",[["Until you forget you're wearing it",2,"…I forgot a long time ago. I only noticed today"],["What did you say?",1,"I said I didn't know. Then we went on training"]]]]},
+  {id:"k_y_quiet",when:G=>CHAT_Y(G)>=4,x:[
+   ["At five this morning I sat alone in the middle of the ring. Not training, just sitting",[["Something on your mind?",2,"Nothing at all. It was quiet. The boards creaked, as if the ring was waking up too"],["Is it cold?",1,"A little. The ginger cat came and sat on my feet"]]],
+   ["I just found out I can like it here without doing anything",[["Let me come and sit with you tomorrow",2,"You can, but no talking. …A little talking is fine"],["Don't forget breakfast",1,"I won't. The cat has already had hers"]]]]},
+ ],
+ mali:[
+  {id:"m_y_bird",when:G=>CHAT_Y(G)>=2&&inCamp(G,"mali"),x:[
+   ["A bird sings at my window every morning~ I sang back and it went silent",[["It was stunned by how well you sing",2,"Right? Today it brought three friends to listen~"],["Maybe it's still translating",1,"I asked \"have you eaten yet?\" Everyone understands that"]]],
+   ["I overslept today, and it tapped on the window to wake me",[["You've got an alarm clock with wings",2,"It works for a spoonful of rice~ Cheaper than a phone"],["Has it got a name?",1,"\"Half Past Six\""]]]]},
+  {id:"m_y_scarf",when:G=>CHAT_Y(G)>=2&&inCamp(G,"mali"),x:[
+   ["Chiang Mai is so cold that I'm learning to knit a scarf. It's three metres long. I don't know how to stop",[["Then wrap the whole camp in it",2,"We tried it this evening. Six of us fit. We walked to dinner like a centipede~"],["Ask Auntie Taew",1,"She says you stop when the yarn runs out"]]],
+   ["There's a hole in the middle, too. That's where I fell asleep",[["That hole lets it breathe",2,"Ooh, now it sounds like I meant it~ I'm borrowing that"],["You'll do better on the next one",1,"Next is socks. Shorter. No time to fall asleep"]]]]},
+  {id:"m_y_curry",when:G=>CHAT_Y(G)>=2&&inCamp(G,"mali"),x:[
+   ["I made southern fish curry for the whole camp today~ Everyone has gone quiet",[["Too good for words",2,"Ploy is sweating drops but says \"it isn't hot\"~ Her eyes are all red"],["Too spicy, maybe?",1,"I halved the chilies! …From fifty"]]],
+   ["Kati wants the recipe tomorrow. She says it'll wake her up in the morning",[["Call it the First Bell",2,"Yes~ The small plate is a Corner Break, the big one's a Knockout"],["Have some milk ready",1,"I've bought it already. Two crates"]]]]},
+  {id:"m_y_sticker",when:G=>CHAT_Y(G)>=3&&inCamp(G,"mali"),x:[
+   ["I collect the little stickers from fruit. The back of my phone is full",[["Which one's the rarest?",2,"A banana one with a kangaroo! I went through seven markets"],["Do you eat the fruit too?",1,"I do. I'm so full of vitamin C this month that Kru Daeng is puzzled"]]],
+   ["Kru Daeng gave me an apple without a word. It had a sticker I didn't have",[["He remembers which ones you're missing",2,"…So I stuck that one right in the middle~"],["Could be a coincidence.",1,"He doesn't eat apples, though. Bad teeth~"]]]]},
+  {id:"m_y_van",when:G=>CHAT_Y(G)>=3&&inCamp(G,"mali"),x:[
+   ["The songthaew in our lane is using my voice to call the stops! I've recorded twelve",[["Let me hear one",2,"\"Next stop, the temple~ If you're hungry get off here, the noodles are good\""],["You're famous now",1,"Yes~ The driver says a lot more people get off at the wrong stop now"]]],
+   ["I rode it yesterday, heard my own voice and answered \"yes!\"",[["The whole car must have loved it",2,"They clapped~ So I got off at the temple and had noodles"],["Did they pay you?",1,"Free rides for life. Worth it, I think"]]]]},
+  {id:"m_y_dream",when:G=>CHAT_Y(G)>=3&&inCamp(G,"mali"),x:[
+   ["I dreamed I was fighting a sea bass. It had a really good guard",[["Who won?",2,"A draw. The referee was a lime, and it couldn't bring itself to pick the fish"],["You went to bed hungry, didn't you?",1,"How did you know?"]]],
+   ["I went straight to the market when I woke up, and saw one with the very same face",[["Did you buy it for a rematch?",2,"I bowed to it first~ Then Auntie Taew steamed it with lime"],["Let it go",1,"It was already on ice… so I held a minute's silence"]]]]},
+  {id:"m_y_home",when:G=>CHAT_Y(G)>=4&&inCamp(G,"mali"),x:[
+   ["I just realised I haven't cried from homesickness in months",[["Then this is home too",2,"…I told Grandma \"I'm heading home now\", and I meant the camp"],["You've grown up",1,"Yes~ But I still have my blanket from home. Don't tell Fah"]]],
+   ["Grandma laughed. She says people with two homes have to eat twice",[["You already do that",2,"Oh! I've been doing it in advance for years~"],["Bring her here next time",1,"She says she's coming, with her mortar. It weighs ten kilos"]]]]},
+  {id:"m_y_plant",when:G=>CHAT_Y(G)>=4&&inCamp(G,"mali"),x:[
+   ["A student asked me how I manage to smile all the time",[["What's the true answer?",2,"…I don't. When it's too much, I go and sit behind the water jar"],["Because you're Mali",1,"Hehe, she won't write that one down~"]]],
+   ["So I showed her the spot behind the jar and said we could share it",[["That was kind of you",2,"Someone put a cushion there today. Don't know who. …Tiger print, so it must be Fah~"],["Watch out for mosquitoes",1,"We have a coil now. It's getting fancy back there"]]]]},
+ ],
+ rin:[
+  {id:"r_y_ants",when:G=>CHAT_Y(G)>=2&&inCamp(G,"rin"),x:[
+   ["I watched ants march across my desk for two hours today. I forgot my work",[["Any conclusions?",2,"Number seventeen is lazy. It walks in a circle and goes home with nothing. I like it"],["It's good to rest sometimes.",1,"Yes. I logged it as an \"off-site meeting\""]]],
+   ["I left one grain of sugar. Next day they were more punctual than Fah",[["You've got new recruits",2,"The whole line weighs under a gram. There's no weight class for them yet"],["Mind they don't get in your laptop",1,"They have. One of them lives under the Q key"]]]]},
+  {id:"r_y_laugh",when:G=>CHAT_Y(G)>=2&&inCamp(G,"rin"),x:[
+   ["I've counted the laughs in camp for a week. The average is forty-one a day",[["How many were yours?",2,"…Two. Both when you walked into a post"],["Who laughs most?",1,"Mali. But Fah is the loudest. She measures the same as a motorbike"]]],
+   ["Before I came, people must have felt it, but nobody wrote it down",[["Thank you for writing down the good things",2,"…I've added a new column. It's called \"good today\""],["What will you do with it?",1,"Nothing. It's the first data I've kept just to have"]]]]},
+  {id:"r_y_fringe",when:G=>CHAT_Y(G)>=2&&inCamp(G,"rin"),x:[
+   ["I cut my own fringe with a ruler. The error is two millimetres",[["Nobody will notice",2,"Mali did. Within a second. She said \"cute\". …I have no unit for that"],["Send a pic",1,"Sent. I added grid lines for you"]]],
+   ["Three people mentioned it. I'd prepared an explanation, but they just said it was nice and walked on",[["Compliments don't need explaining. Just take them",2,"…\"Thank you.\" I tried it. It only takes 0.8 seconds"],["You could go to a salon next time",1,"Hairdressers make conversation. That's a risk I can't assess"]]]]},
+  {id:"r_y_wrong",when:G=>CHAT_Y(G)>=3&&inCamp(G,"rin"),x:[
+   ["Today I got a prediction wrong for the first time in two months",[["Are you sad?",2,"The opposite. I'm glad. It means there are still things I don't know"],["What was it about?",1,"I predicted you'd forget lunch. You had two plates"]]],
+   ["So I've tried not predicting tomorrow. The box is empty",[["Then let's meet tomorrow, no statistics",2,"…Understood. I'll bring only a pen. …No, not even the pen"],["An empty box is restful",1,"I've looked at that empty box seven times. I'm practising"]]]]},
+  {id:"r_y_mask",when:G=>CHAT_Y(G)>=3&&inCamp(G,"rin"),x:[
+   ["I tried a face mask last night. On the way to the bathroom I ran into Fah",[["How did she take it?",2,"She put her hands together and swore never to raid the fridge again"],["And your skin?",1,"Moisture went up twelve percent. Quiet in the camp went up more"]]],
+   ["I haven't told Fah it was me. The snacks have been safe for five days",[["Let's keep it between us",2,"…I've never had a secret like this. It's fun"],["Tell her, poor thing",1,"Two more days. I want a full week of data"]]]]},
+  {id:"r_y_handstand",when:G=>CHAT_Y(G)>=3&&inCamp(G,"rin"),x:[
+   ["I can do a handstand now. Four seconds",[["How's the world upside down?",2,"I could see under the ring. Fah has seven sweets hidden there"],["Mind your neck",1,"I had three mats and Kati on guard. Kati was doing a handstand next to me"]]],
+   ["I have no reason to practise it. It doesn't help me fight. I just wanted to",[["That's the best reason there is",2,"…Noted, under \"reasons that need no reason\""],["What's the next target?",1,"Five. I'm not greedy"]]]]},
+  {id:"r_y_joke",when:G=>CHAT_Y(G)>=4&&inCamp(G,"rin"),x:[
+   ["I'm practising jokes. I told ten. People laughed at one",[["Which one worked?",2,"\"I was joking.\" …I said it quite seriously"],["Ten percent is good",1,"Your average is six percent. I'm ahead"]]],
+   ["May I try one on you? …Why don't statisticians fear ghosts?",[["Why not?",2,"Because one sighting isn't conclusive. …You smiled. I saw"],["Because ghosts have no data?",1,"…Yours is better. May I write it down?"]]]]},
+  {id:"r_y_page",when:G=>CHAT_Y(G)>=4&&inCamp(G,"rin"),x:[
+   ["Notebook number thirty is full. In the new one I left the first page blank",[["What for?",2,"For things I don't know how to label. There have been more of them lately"],["What's on the cover?",1,"A ginger cat. Reason: it was on sale. …And it's cute"]]],
+   ["The first page has one word on it now",[["Can you tell me what it is?",2,"\"Enough.\" …Not as in stop. As in nothing is missing"],["You can keep it secret",1,"I will. But if you come and look, I won't close the book"]]]]},
+ ],
+ ploy:[
+  {id:"p_y_cookie",when:G=>CHAT_Y(G)>=2&&inCamp(G,"ploy"),x:[
+   ["I tried baking cookies today. They're so hard that Kati is using them as shin guards",[["Let me try one",2,"…Soak it in milk for ten minutes first. I won't be responsible for your teeth"],["Was the oven too hot?",1,"My effort was too strong. I kneaded for forty minutes"]]],
+   ["The second batch is soft. Mali stood guard and allowed me five minutes with the dough",[["So you can be gentle",2,"…With dough. With people, I'm still learning"],["Save some for me",1,"I saved six. Fah left you two"]]]]},
+  {id:"p_y_kite",when:G=>CHAT_Y(G)>=2&&inCamp(G,"ploy"),x:[
+   ["Mali asked me to fly kites. I said no. …Mine is higher than hers now",[["So you're winning",2,"Not yet. Mali isn't even competing. She just tied a bell to the tail"],["Good wind?",1,"It is. I'd forgotten wind was something you could play with"]]],
+   ["The string broke and my kite flew off. Funny. …I wasn't annoyed",[["Maybe it wanted to see somewhere else",2,"…Yes. I even waved to it. Don't tell anyone"],["Buy new ones?",1,"Mali already did. An octopus. I wasn't consulted"]]]]},
+  {id:"p_y_sunday",when:G=>CHAT_Y(G)>=2&&inCamp(G,"ploy"),x:[
+   ["I got up at eight today. For the first time in nine years",[["How does it feel?",2,"Panic, first. Then I rolled over for ten more minutes. …Wonderful"],["Are you ill?",1,"Kru Daeng asked the same, and put his hand on my forehead"]]],
+   ["The late-morning sun in my room is lovely. I've lived here so long and never seen it",[["Sleep in again next Sunday",2,"…It's on my schedule. \"Sunday: nothing\""],["Was anyone else up?",1,"Fah wasn't. She's a professional at this"]]]]},
+  {id:"p_y_market",when:G=>CHAT_Y(G)>=3&&inCamp(G,"ploy"),x:[
+   ["I went to the market with Fah. She got half off. I paid full price and somehow left a tip",[["The seller must adore you",2,"She does. She threw in three mangoes. Fah says I won without knowing it"],["Try haggling once",1,"I did. I said \"How about forty?\" It cost thirty"]]],
+   ["She asked what I do. I said I box. She laughed and laughed",[["You look too kind for it",2,"…No one has ever said that to me. I'm going back for more mangoes"],["Invite her to a fight",1,"I gave her a ticket. She haggled it down to half"]]]]},
+  {id:"p_y_smile",when:G=>CHAT_Y(G)>=3&&inCamp(G,"ploy"),x:[
+   ["The photographer asked me to smile. I did. He said, \"Whenever you're ready\"",[["Yours takes a moment to see",2,"…You make it sound like a painting. I'll take that as a compliment"],["Think of something funny",1,"I thought of Fah stuck in the window bars. I laughed so hard the photo blurred"]]],
+   ["He picked the blurred one. He said it was the most like me",[["I'd have picked that one too",2,"…Then you can have a copy. Don't put it up at the gate"],["The still ones are lovely too",1,"I know. …That was a joke. Fah taught me to say that"]]]]},
+  {id:"p_y_shy",when:G=>CHAT_Y(G)>=3&&inCamp(G,"ploy"),x:[
+   ["One student won't hit the pads. So I just sat beside her",[["Then what?",2,"Twenty minutes later she asked how I tie my laces. We talked about laces for the whole class"],["You have to be patient",1,"Yes. The old me would have ordered push-ups by then"]]],
+   ["Today she hit the pad once. Very softly. I told her I heard it",[["You're a good teacher",2,"…I just did what I wish someone had done for me"],["She'll get good",1,"She doesn't have to. I just hope she comes back tomorrow"]]]]},
+  {id:"p_y_braid",when:G=>CHAT_Y(G)>=4&&inCamp(G,"ploy"),x:[
+   ["I cut two centimetres off my braid. Nobody said a word all day",[["I thought it looked lighter",2,"…You noticed? Why didn't you say so? I walked past you seven times"],["Who'd notice two centimetres?",1,"Rin did. She said it was 2.1"]]],
+   ["I've had this braid since I started fighting. I never dared cut it. Today I did, and nothing happened",[["Your hair was never what made you good",2,"…True. Next year I might cut three. I'm reckless like that"],["Will you go short?",1,"Ask me again when I'm fifty"]]]]},
+  {id:"p_y_list",when:G=>CHAT_Y(G)>=4&&inCamp(G,"ploy"),x:[
+   ["I found an old list of mine. \"Things to do before thirty\". Twenty items, all about boxing",[["Want to write a new one?",2,"I have. Number one: \"Eat breakfast more slowly\". I did it this morning"],["How many have you done?",1,"Nineteen. The last is \"learn to rest\". …It's been there for years"]]],
+   ["Number two is \"Go to the sea without running on the beach\"",[["I'll come along as a witness",2,"Deal. If I start running, pull me back. …If you can catch me"],["That's a hard one",1,"Harder than a title fight"]]]]},
+ ],
+ fah:[
+  {id:"f_y_drive",when:G=>CHAT_Y(G)>=2&&inCamp(G,"fah"),x:[
+   ["I took my car licence test! Failed at parking. I hit three cones",[["Were the cones hurt?",2,"The middle one stood back up by itself! What a fighter. I want it in our camp"],["You'll pass next time",1,"Of course! I got all their names, so I can apologise properly"]]],
+   ["I passed!! Didn't touch a single cone! …I hit a bin, but it wasn't part of the test",[["Where to first?",2,"…To pick you up, of course. Bring a helmet, just in case"],["Drive slowly",1,"I drive really slowly! Two grannies on bicycles overtook me"]]]]},
+  {id:"f_y_zen",when:G=>CHAT_Y(G)>=2&&inCamp(G,"fah"),x:[
+   ["Ploy taught me to meditate. I lasted forty-eight seconds!",[["What did you think of at second forty-nine?",2,"Sausages. …They floated in by themselves! I didn't invite them!"],["Longer than I'd have guessed",1,"What! How long did you think? …Ten?! Rude!"]]],
+   ["Two minutes today! Ploy says I was asleep",[["Asleep counts as calm",2,"See?! I've reached enlightenment. …With a little snoring"],["Try it with your eyes open tomorrow",1,"I did! Stared at a gecko for three minutes. It won"]]]]},
+  {id:"f_y_coin",when:G=>CHAT_Y(G)>=2&&inCamp(G,"fah"),x:[
+   ["Look! I learned to make a coin vanish! …It really vanished. I can't find it",[["Better than a real magician",2,"Of course! …But it was a ten-baht coin. I miss it"],["Check your sleeve",1,"Found it!! Are you working with the magicians?!"]]],
+   ["I showed the kids in class. They want me to make their homework vanish",[["Did you?",2,"I told them that trick is called \"finishing it\", and then it disappears by itself. …Cool, right?!"],["The kids like you",1,"Because I can pull sweets out of Kru Daeng's ear! He's puzzled too"]]]]},
+  {id:"f_y_guitar",when:G=>CHAT_Y(G)>=3&&inCamp(G,"fah"),x:[
+   ["I know three guitar chords now! The dog next door sings along",[["Start a band",2,"Done! \"Three Chords, One Dog\". Pailin's on drums, tapping the table"],["Is it singing or asking you to stop?",1,"…H-hey! It wags its tail! …When I stop"]]],
+   ["I played for the whole camp last night. It went quiet after… then they asked for the same song again",[["Because it was really good",2,"…Don't be so direct! I had a comeback ready!"],["Because it's the only one you know",1,"Hey! …Fine, true. Chord four is on its way!"]]]]},
+  {id:"f_y_bet",when:G=>CHAT_Y(G)>=3&&inCamp(G,"fah"),x:[
+   ["I bet Kati I can go a week without sausages. It's day two. The clouds look like sausages",[["I believe you can do it",2,"…Now I can't lose! You're cruel! …Thanks"],["What happens if you lose?",1,"I have to call Kati \"big sister\" all day. …Never!"]]],
+   ["Day seven! I won! Kati walked in with a whole bag of sausages. She'd been waiting for me",[["That's a good friend",2,"…Yeah. So I called her \"big sister\". Once! Don't tell anyone!"],["How many did you eat?",1,"Ask me in bags"]]]]},
+  {id:"f_y_dawn",when:G=>CHAT_Y(G)>=3&&inCamp(G,"fah"),x:[
+   ["I'm staying up tonight to watch the sunrise from the camp roof!",[["Take a blanket",2,"I brought two! …In case someone wants to come up. No one in particular!"],["Training tomorrow, remember",1,"I know! I'm still young!"]]],
+   ["…I fell asleep at five fifty. Woke at seven with the sun right in my face",[["The sun came to watch you instead",2,"…Whoa, good line! I'm telling it that way. Much cooler!"],["Try again another night",1,"Next time I'm going to bed in the afternoon! It's all planned!"]]]]},
+  {id:"f_y_auntie",when:G=>CHAT_Y(G)>=4&&inCamp(G,"fah"),x:[
+   ["A kid at the market called me \"auntie\"!! Did you hear that? AUNTIE!!",[["The coolest auntie in the market",2,"No auntie! …I'll keep the \"coolest\" part"],["How old was the kid?",1,"Four! …So everyone's old to him. Fine, forgiven"]]],
+   ["That kid has joined the class. He told his mum he wants \"the white-haired auntie\"",[["He picked you, you know",2,"…Well… yeah. So I'm auntie to him. Only him!"],["Teach him well",1,"I've taught him the first move. Standing cool. Very important"]]]]},
+  {id:"f_y_note",when:G=>CHAT_Y(G)>=4&&inCamp(G,"fah"),x:[
+   ["I wrote Kati a thank-you note for helping me train. …Then hid it in her shoe",[["Why not just tell her?",2,"I did say it! In the note! …My mouth wouldn't move"],["Has she found it?",1,"She has. She limped for two days thinking it was a stone"]]],
+   ["Today I found one in my shoe. \"You're welcome. My foot hurts a lot\"",[["Guard it well",2,"…It's in my phone case! Only because there was room!"],["Write back",1,"Already did. In the other shoe. For balance!"]]]]},
+ ],
+};
+for(const id in CHAT_LATER)CHAT[id].push(...CHAT_LATER[id]);

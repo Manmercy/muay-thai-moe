@@ -2345,7 +2345,7 @@ const REGION={
   letters(G){const R=G.region,now=gameWeek(G);R.postDone=R.postDone||{};
     for(const r of RG_ORDER){if(R.post&&R.post[r]!=null&&now>=R.post[r]&&!R.postDone[r]&&RG_POST[r]){R.postDone[r]=1;rgSay(G,r,`来信 · ${RG[r].champ}`,typeof RG_POST[r]==="function"?RG_POST[r](G):RG_POST[r]);}
       const cid=RG_CID0[r],c=R.champ[r]||{},open=RG_CHAT[cid]&&G.F[cid]&&((R.joined&&R.joined[cid])||c.visit==="done"||c.state==="won"||rgEd(G)>=2);G.chatIn=G.chatIn||{};
-      if(open&&!G.chatIn[cid]&&now-((G.chatLastAbs||{})[cid]??-999)>=2&&mulberry32((G.seed||1)+now*31+cid.length)()<.45)G.chatIn[cid]=G.week;}},
+      if(open&&!G.chatIn[cid]&&now-((G.chatLastAbs||{})[cid]??-999)>=2&&mulberry32((G.seed||1)+now*31+cid.length)()<.45)(G.chatCand=G.chatCand||[]).push(cid);}},
   fade(G){const R=G.region,now=gameWeek(G),m=R.meet||{};R.meetT=R.meetT||{};R.miss=R.miss||{};
     for(const r of RG_ORDER){const cid=RG_CID0[r];if(!(m[cid]>0))continue;if(R.meetT[cid]==null){R.meetT[cid]=now;continue;}if(R.joined&&R.joined[cid])continue;
       const gap=now-R.meetT[cid];
@@ -6313,7 +6313,7 @@ for(const r in RW_ODD)RG_ODD[r].push(...RW_ODD[r]);
 /* v1.91.533 (Man 24 Dec: "go, but not so many systems it gets confusing · more variety in the win/lose popups for the province champions · more chats"):
    1) RF_CH: the 16 province champions get a habit each — a short entrance before the bout, her own line on the result card, a short scene after.
    2) RF_FOLK: one folk bout per region — boxing with corded hands, the old boxing of Sakon Nakhon, blindfold boxing on nipa leaves, sea boxing on a greased log.
-      All four share ONE timing gauge (one tap a turn, first to three). No new menu, stat or currency. Once won, it is done.
+      First to three. No new menu, stat or currency. Once won, it is done.
    3) four more chats for each regional champion.
    First edition only for the champions' lines (later editions have other names). Ships with region.js. */
 const rfN=(t,x)=>Object.assign({n:"nar",t},x||{}),rfS=(id,f,t)=>({n:id,f,l:"casual",t});
@@ -6401,33 +6401,33 @@ if(typeof postBubble==="function"&&!window.__rfRes){window.__rfRes=1;const _p=po
     if(!U.rfSay)U.rfSay=pickR(r.win==="A"?C.w:C.l,G,(r.win==="A"?"rfw_":"rfl_")+d);return U.rfSay;}catch(e){return t;}};
   postBubble=wrap;try{window.postBubble=wrap;}catch(e){}}
 
-/* ---------- 2) four folk bouts, one gauge ---------- */
+/* ---------- 2) four folk bouts ---------- */
 const RF_FOLK={
  north:{dest:"uttaradit",cid:"baibua",bg:"bg_fair.webp",sc:"fair",name:"缠绳泰拳",ev:" 泰北庙会",
   ask:["拜布跑来敲房门，手里拿着一大捆棉绳","baibua:happy:今晚有庙会哦！是古式缠绳拳，用绳子缠手，不戴拳套……不过只是表演，轻轻打而已，不会真的打哦"],
   arr:["一位大叔坐着一圈一圈替你缠绳，又慢又紧，他说以前要缠上一个小时，观众可以吃完两盘饭等着","baibua:happy:通迪已经在等了哦，她左手的绳子还是断了半条"],
-  tip:"箭头会来回移动，在金色区域点一下，先打中三次就赢",hit:["命中！绳子啪地一声","缠绳的大叔点了点头","拜布替你向通迪道歉"],miss:["落空！绳子松掉一圈","通迪露出白牙笑了","大叔叹了口气，重新替你缠好"],
+  tip:"她只能护住两处。在圆环合上之前，点那个空着的金色位置哦",hit:["命中！绳子啪地一声","缠绳的大叔点了点头","拜布替你向通迪道歉"],miss:["落空！绳子松掉一圈","通迪露出白牙笑了","大叔叹了口气，重新替你缠好"],
   prize:"超大包炸猪皮，有腰那么高",
   win:{kati:"爷爷以前在我小时候，也这样缠绳给我看……最后那个结，我还记得哦",mali:"茉莉的手好像木乃伊～！冠军木乃伊！",rin:"缠绳花了二十三分钟，打两分钟，值得",ploy:"没有拳套，每一拳都要先想过再出……这样也不错",fah:"帅不帅！拍照了没！重拍，刚才闭眼了！"},
   lose:{kati:"绳子松了……我自己缠了一边，想试试看",mali:"会输都是因为茉莉一直在看炸猪皮啦～",rin:"我解不开绳子……请给我剪刀",ploy:"通迪一辈子都在做这个，输了也不丢脸",fah:"是绳子太滑！……这不是借口哦！"}},
  isan:{dest:"ubon",cid:"tabtim",bg:"bg_night_isan.webp",sc:"fair",name:"古式拳 “猛虎拖尾”",ev:"功德会",
   ask:["寺庙广场传来芦笙和鼓声，塔婷拿着一支麦克风出现","tabtim:happy:今晚有功德会！有沙功那空的古式拳哦，边跳舞边跟着音乐打，还有猛虎拖尾的招式……塔婷来当播报员！"],
   arr:["两位拳手绕着广场跳舞，随着芦笙慢慢踏着三宫步，老人家也起身排成一列跟着跳","tabtim:happy:哎哟喂～！那一角是湄公河畔的美人天通，跳舞慢得像乌龟，可是出拳从来不轻哦，乡亲们！"],
-  tip:"箭头会随着芦笙忽快忽慢，在金色区域点一下",hit:["哎哟喂～！结结实实！前排阿嬷的槟榔都飞出去了！","猛虎拖尾好漂亮！吹芦笙的都吹走音了！","跳得美，打得也准！村长说想娶回家当媳妇！"],miss:["哎哟喂～！打到空气！连空气都喊痛了，乡亲们！","明明是第一拍，却跳到第三拍去了！","天通动了！……在动……还在动……终于被打中了！"],
+  tip:"跟着鼓点点三步，第四拍出拳哟",hit:["哎哟喂～！结结实实！前排阿嬷的槟榔都飞出去了！","猛虎拖尾好漂亮！吹芦笙的都吹走音了！","跳得美，打得也准！村长说想娶回家当媳妇！"],miss:["哎哟喂～！打到空气！连空气都喊痛了，乡亲们！","明明是第一拍，却跳到第三拍去了！","天通动了！……在动……还在动……终于被打中了！"],
   prize:"一大瓮发酵鱼，盖子封了两层",
   win:{kati:"边跳边打，比拜师舞还难耶，不过好好玩！",mali:"茉莉会跳了～！是阿嬷刚教的，阿嬷比茉莉厉害多了",rin:"芦笙的拍子我数得出来……我承认脚是自己动的，我没有下令",ploy:"猛虎拖尾，要压低，然后等……膝盖有点抱怨，不过值得",fah:"珐才不会跳舞！……刚刚只是跌得很漂亮！"},
   lose:{kati:"我一直在听塔婷播报……笑到打不出去",mali:"天通太慢了，茉莉等到都睡着了～",rin:"她太慢，慢到我算错了整整两秒",ploy:"输给比我沉得住气的人……应该的",fah:"会输是因为歌太好听了啦！"}},
  central:{dest:"chanthaburi",cid:"alicia",bg:"bg_fair_fest.webp",sc:"fair",name:"水椰叶拳",ev:"庙会",blind:1,
   ask:["艾丽西亚走进房间，额头上还绑着蒙眼布","alicia:happy:庙会有水椰叶拳哦！两个人都蒙住眼睛，地上铺满干椰叶，靠听叶子的声音找对方在哪里，听说在春武里那边超红的"],
   arr:["擂台地上铺满干椰叶，踩一下就喀嚓响，全场观众都帮忙报方向，没有一个报对","alicia:happy:曼库也蒙好眼睛了……她正在敲擂台柱，说这根柱子熟了"],
-  tip:"蒙上眼睛后，箭头靠近金色区域会消失，听“喀嚓”声，抓好时机点下去",hit:["打中了！……还真的是打中曼库","喀嚓……啪！观众大声欢呼","耳朵好灵啊！艾丽西亚拍手"],miss:["打到擂台柱，柱子什么错都没有","打到裁判，裁判说已经习惯了","曼库和我们擦肩而过，各自走到不同的角落"],
+  tip:"蒙着眼什么也看不见。听\"沙沙\"声，打最后响的那一边",hit:["打中了！……还真的是打中曼库","喀嚓……啪！观众大声欢呼","耳朵好灵啊！艾丽西亚拍手"],miss:["打到擂台柱，柱子什么错都没有","打到裁判，裁判说已经习惯了","曼库和我们擦肩而过，各自走到不同的角落"],
   prize:"一颗大榴莲，上面写着“明天吃”",
   win:{kati:"闭上眼睛真的听得更清楚，还听到经理在加油",mali:"茉莉抱了裁判两次，还以为是对手～",rin:"椰叶一步大约响半秒……我喜欢这项运动",ploy:"看不见也好，不用担心谁在看我们",fah:"珐第一拳就打中了！……打完柱子之后的第一拳！"},
   lose:{kati:"我直接走出擂台了，还找到一摊丸子",mali:"茉莉整回合都背对着曼库吗～",rin:"我已经跟擂台柱道过歉了",ploy:"谁在擂台边吃零食……整回合的喀嚓声都是从那边来的",fah:"谁叫我往左的！谁的左啦！"}},
  south:{dest:"songkhla",cid:"chaba",bg:"bg_pier_south.webp",sc:"pier",name:"海上拳",ev:"海滩庆典",sea:1,
   ask:["查芭静静站在房门口，手里拿着一瓶植物油","chaba:happy:……海上拳。跨坐在水中央的木杆上，先掉下去的输……这瓶用来涂木杆，让它滑"],
   arr:["一根木杆横在水面上，查芭涂油涂得非常认真，认真过头了","chaba:happy:……萨米拉在对面，她戴了三层浴帽护头发"],
-  tip:"木杆摇来摇去，箭头落在木杆中央的金色区域时点一下，区域会越来越窄",hit:["萨米拉歪了！不过她先伸手按住浴帽","木杆下面的鱼都游走了","查芭点了一次头，意思是非常好"],miss:["木杆好滑，谁涂的油啊……查芭把头转向别处","歪了四十五度，还没掉下去！","刚好来了一个浪，不是谁的错"],
+  tip:"…按住 ◀ ▶ 保持平衡。萨米拉一歪，就按出拳",hit:["萨米拉歪了！不过她先伸手按住浴帽","木杆下面的鱼都游走了","查芭点了一次头，意思是非常好"],miss:["木杆好滑，谁涂的油啊……查芭把头转向别处","歪了四十五度，还没掉下去！","刚好来了一个浪，不是谁的错"],
   prize:"一串两米长的鱿鱼干",
   win:{kati:"我没掉下去！……可是要怎么从木杆上下来，经理帮帮我",mali:"萨米拉掉进水里头发还是那么美～犯规！",rin:"因为重心低才能保持平衡……矮也是有好处的",ploy:"腿夹木杆夹到麻……明天谁来扶我下一下楼梯",fah:"珐没掉！珐没掉—（扑通）……铃响之后的，不算！"},
   lose:{kati:"水温刚刚好耶……让我在这里再待一下下",mali:"茉莉掉得很漂亮对吧～",rin:"我的笔记本湿了，我忘了它在裤子口袋里",ploy:"掉进水里反而好畅快……好久没这样玩了",fah:"有鱼咬珐的脚！真的啦！为什么没有人信！"}}};
@@ -6443,60 +6443,152 @@ function rfRun(T,Q,done){const {r,X}=Q,S=rfSt(G);T.folkSeen=1;S.tried[r]=T.abs;c
     playScene(rfT(X.arr),()=>RF_GAME.open(r,pick,won=>rfAfter(T,r,X,pick,won,done)),{bg:X.sc==="pier"?"pier_south":"fair",look:"casual"});},{bg:REGION.hotelBg[r],look:"casual"});}
 function rfAfter(T,r,X,id,won,done){const S=rfSt(G),f=G.F[id];if(won)S.won[r]=1;for(const x of roadRiders(G))x.morale=Math.min(100,(x.morale||0)+(won?5:3));rgMeet(G,X.cid,won?2:1);add(G,id,"bond",won?2:1);save();
   playScene([rfN(won?`${f.name} 赢了！奖品是${X.prize}`:`${f.name} 输了，不过观众给的掌声比赢的那边还响`),rfS(id,won?"happy":"flustered",(won?X.win:X.lose)[id]),rfN(` 全团一路笑回饭店 · 士气 +${won?5:3}`)],()=>done(),{bg:X.sc==="pier"?"pier_south":"fair",look:"casual"});}
-/* one gauge for all four: a pointer sweeps the bar, one tap a turn, first to three */
-const RF_GAME={st:null,
-  css(){if(document.getElementById("rgfolk-css"))return;const s=document.createElement("style");s.id="rgfolk-css";s.textContent=`
-#rgfolk{background:#120c22}#rgfolk .mbox{gap:10px}#rgfolk canvas{display:block;width:100%;aspect-ratio:16/10;border:3px solid #6b4a32;background:#120c22;image-rendering:pixelated}
-#rgfolk .fhud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-weight:700}#rgfolk .fhud span:last-child{text-align:right}#rgfolk .fpip{display:inline-flex;gap:3px;vertical-align:middle;margin:0 4px}#rgfolk .fpip i{width:12px;height:12px;background:#3a2f55;box-shadow:inset 0 0 0 2px #0c0818}#rgfolk .fpip i.on{background:#ffd34d}#rgfolk .fpip.b i.on{background:#ff6b6b}
-#rgfolk .fbar{position:relative;height:34px;background:#2a1d3a;border:3px solid #6b4a32;overflow:hidden}#rgfolk .fbar u{position:absolute;top:0;bottom:0;background:#d99a1c;box-shadow:inset 0 0 0 3px #ffe08a;text-decoration:none}
-#rgfolk .fbar b{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:#fff;box-shadow:0 0 0 2px #120c22}#rgfolk .ftxt{min-height:3em;margin:0;text-align:center;display:grid;place-items:center}@media (min-width:900px) and (min-height:620px){#rgfolk .mbox{width:min(980px,94vw,calc((100dvh - 300px)*1.6))}}#rgfolk .fbig{width:100%;min-height:60px;font-size:20px;touch-action:manipulation}`;document.head.appendChild(s);},
-  el(){return document.getElementById("rgfolk");},
-  open(r,id,done){this.css();let el=this.el();if(!el){el=document.createElement("div");el.id="rgfolk";el.className="mgame";document.body.appendChild(el);}
-    this.st={r,id,done,X:RF_FOLK[r],a:0,b:0,n:0,phase:"intro",txt:"",act:null};this.draw();
-    el.onclick=e=>{const b=e.target.closest("[data-rf]");if(!b)return;const a=b.dataset.rf;if(a==="go")this.turn();else if(a==="again"){Object.assign(this.st,{a:0,b:0,n:0});this.turn();}else if(a==="end")this.close();};
-    el.onpointerdown=e=>{if(e.target.closest("[data-hit]")){e.preventDefault();this.hit();}};},
-  pips(n,c){return `<em class="fpip ${c}">${[0,1,2].map(i=>`<i class="${i<n?"on":""}"></i>`).join("")}</em>`;},
-  zw(n){const S=this.st;return S.X.sea?Math.max(.17,.27-.025*n):S.X.blind?.25:Math.max(.2,.26-.015*n);},
-  draw(){const S=this.st,el=this.el();if(!S||!el)return;const f=G.F[S.id],op=rfWho(G,S.X.dest).split(" ")[0];
-    el.innerHTML=`<div class="mbox px"><h2>${esc(S.X.name)}</h2><div class="fhud"><span>${esc(f.name)}${this.pips(S.a,"a")}</span><small>先中 3 次获胜</small><span>${this.pips(S.b,"b")}${esc(op)}</span></div>
-      <canvas id="rfcv" width="640" height="400" aria-label="${esc(S.X.name)}"></canvas>
-      <div class="fbar" id="rfbar"><u id="rfz"></u><b id="rfm" style="left:0"></b></div>
-      <p class="ftxt" id="rftxt" aria-live="polite">${esc(S.phase==="intro"?S.X.tip:S.txt)}</p>
-      ${S.phase==="intro"?`<button class="btn primary fbig" data-rf="go">开始 ▸</button>`:S.phase==="end"?(S.a>=3?`<button class="btn primary fbig" data-rf="end">去领奖品 ▸</button>`:`<button class="btn primary fbig" data-rf="again">再来一次</button><button class="btn" data-rf="end">到此为止</button>`):`<button class="btn primary fbig" data-hit="1">出拳！</button>`}</div>`;
-    this.zone();this.loop();},
-  zone(){const S=this.st,z=document.getElementById("rfz");if(!z)return;const w=this.zw(S.n);if(S.z==null)S.z=.5-w/2;z.style.left=S.z*100+"%";z.style.width=w*100+"%";},
-  /* where the pointer is: isan walks unevenly like the khaen, the sea rocks like a swing */
-  pos(t){const S=this.st,per=(S.X.blind?2100:S.X.sea?1900:1750)-S.n*70,u=(t/per)%2,v=u<1?u:2-u;
-    if(S.r==="isan")return Math.max(0,Math.min(1,v+.09*Math.sin(v*Math.PI*4)));if(S.X.sea)return .5-.5*Math.cos(u*Math.PI);return v;},
-  turn(){const S=this.st;if(!S)return;S.phase="play";const w=this.zw(S.n);S.z=S.X.sea?.5-w/2:.18+Math.random()*(.64-w);S.t0=performance.now();S.act=null;S.txt=S.X.blind?"听椰叶的声音……":"等时机……";S.sweep=0;this.draw();},
-  loop(){const S=this.st,k=S.lk=(S.lk||0)+1;const tk=()=>{if(this.st!==S||S.lk!==k)return;const now=performance.now();
-      if(S.phase==="play"){const t=now-S.t0;S.m=this.pos(t);const m=document.getElementById("rfm");if(m){m.style.left=S.m*100+"%";const w=this.zw(S.n),near=S.X.blind&&S.m>S.z-.1&&S.m<S.z+w+.1;m.style.opacity=near?0:1;if(near!==S.near){S.near=near;const tx=document.getElementById("rftxt");if(tx&&S.X.blind){tx.textContent=near?"喀嚓……喀嚓……":"听椰叶的声音……";if(near&&AU.sfx)AU.sfx("ui");}}}
-        if(t>9000){this.grade(false);return;}}
-      this.paint(now);requestAnimationFrame(tk);};tk();},
-  hit(){const S=this.st;if(!S||S.phase!=="play"||performance.now()-S.t0<180)return;const w=this.zw(S.n);this.grade(S.m>=S.z-.012&&S.m<=S.z+w+.012);},
-  grade(ok){const S=this.st;S.n++;if(ok)S.a++;else S.b++;S.phase="show";S.act={ok,t:performance.now()};const L=ok?S.X.hit:S.X.miss;S.txt=L[((ok?S.a:S.b)-1)%L.length];AU.sfx&&AU.sfx(ok?"level":"miss");
-    const m=document.getElementById("rfm");if(m)m.style.opacity=1;const t=document.getElementById("rftxt");if(t)t.textContent=S.txt;this.el().querySelectorAll(".fpip").forEach((p,i)=>[...p.children].forEach((c,j)=>c.classList.toggle("on",j<(i?S.b:S.a))));
-    const b=this.el().querySelector("[data-hit]");if(b)b.disabled=true;
-    S.to=setTimeout(()=>{if(this.st!==S)return;if(S.a>=3||S.b>=3){S.phase="end";S.txt=S.a>=3?(S.X.sea?"扑通！萨米拉掉进水里了！":"赢了！"):(S.X.sea?"扑通！我们先掉下去了！":"这次输了，不过观众要求再来一次");this.draw();}else this.turn();},1350);},
-  paint(now){const S=this.st,cv=document.getElementById("rfcv");if(!cv)return;const x=cv.getContext("2d"),W=640,H=400,X=S.X;x.imageSmoothingEnabled=false;const bg=img(X.bg);
-    if(bg.complete&&bg.naturalWidth){const r=Math.max(W/bg.naturalWidth,H/bg.naturalHeight),w=bg.naturalWidth*r,h=bg.naturalHeight*r;x.drawImage(bg,(W-w)/2,(H-h)/2,w,h);}else{x.fillStyle="#120c22";x.fillRect(0,0,W,H);}
-    const me=sheetFor(G.F[S.id]),op=img(`rgp_${X.dest}_sheet.webp`),A=S.act,e=A?now-A.t:9999,fr=Math.floor(now/260)%4,end=S.phase==="end",win=S.a>=3;
-    if(X.blind){for(let i=0;i<46;i++){const a=(i*83)%W,b=318+(i*37)%78;x.fillStyle=["#8a7a3a","#a8944a","#6f6230"][i%3];x.fillRect(a,b,44,6);x.fillStyle="#574d26";x.fillRect(a+6,b+6,30,2);}}
-    let foot=372,h=250,ax=W*.36,bx=W*.64;
-    if(X.sea){for(let y=300;y<H;y+=6){x.fillStyle=(y/6)%2?"#2f6fa8":"#3a82bd";x.fillRect(0,y,W,6);}for(let i=0;i<14;i++){x.fillStyle="#bfe6ff";x.fillRect((i*97+now/40)%W,312+(i*29)%80,26,3);}foot=338;ax=W*.33;bx=W*.67;}
-    const rock=X.sea?Math.sin(now/420)*.03:0;let ra=ROW.guard,ca=fr,rb=ROW.guard,cb=fr,da=0,db=0,ta=0,tb=0,ya=0,yb=0;
-    if(A&&e<1100&&!end){if(A.ok){ra=ROW.punch;ca=e<140?1:e<700?2:3;db=e>140?Math.min(26,(e-140)/6):0;tb=X.sea&&e>140?.35*Math.sin(Math.min(1,(e-140)/500)*Math.PI):0;}else{rb=ROW.punch;cb=e<140?1:e<700?2:3;da=e>140?-Math.min(26,(e-140)/6):0;ta=X.sea&&e>140?-.35*Math.sin(Math.min(1,(e-140)/500)*Math.PI):0;}}
-    if(end){if(win){ra=ROW.win;rb=ROW.idle;}else{rb=ROW.win;ra=ROW.idle;}if(X.sea){if(win)yb=400;else ya=400;}}
-    if(rfDance(S)&&!A){da+=Math.sin(now/500)*10;db-=Math.sin(now/500+1)*10;}
-    const who=(sh,row,col,cx,flip,tilt,dy,bob)=>{x.save();x.translate(cx,foot+dy);x.rotate(tilt+rock);drawFrame(x,sh,row,col,0,0,h,flip);if(X.blind&&!end&&row!==ROW.win){const s=h/128,k=flip?-1:1;x.fillStyle="#c8283c";x.fillRect(k>0?-20*s:-24*s,-(120.3-42)*s,44*s,11*s);x.fillStyle="#8a1a2a";x.fillRect(k>0?-20*s:-24*s,-(120.3-51)*s,44*s,2*s);}x.restore();};
-    if(X.sea){x.save();x.translate(W/2,foot-30);x.rotate(rock);x.fillStyle="#3a2412";x.fillRect(-W*.46,-13,W*.92,26);x.restore();}
-    who(me,ra,ca,ax+da,false,ta,ya);who(op,rb,cb,bx+db,true,tb,yb);
-    if(X.sea){x.save();x.translate(W/2,foot-30);x.rotate(rock);x.fillStyle="#8a5a30";x.fillRect(-W*.46,-9,W*.92,18);x.fillStyle="#c48a50";x.fillRect(-W*.46,-9,W*.92,5);x.fillStyle="#5e3a1c";for(let i=0;i<9;i++)x.fillRect(-W*.44+i*66,3,30,3);x.restore();
-      if(end){const cx=win?bx:ax,q=Math.min(1,(now-(A?A.t:now)-1350)/500);x.fillStyle="#e8f7ff";for(let i=0;i<14;i++){const a=i/14*Math.PI;x.fillRect(cx+Math.cos(a)*90*Math.max(.3,q)-5,350-Math.sin(a)*70*Math.max(.3,q),10,10);}}}
-    if(A&&!end&&e>120)pfxDraw(x,"crit-hit",A.ok?bx+db-40:ax+da+40,foot-h*.5,e-120,1.5,!A.ok);
-    if(A&&!end&&e>120&&e<420){const cx=(A.ok?bx+db-40:ax+da+40);x.fillStyle="#fff3b0";for(let i=0;i<8;i++){const a=i/8*Math.PI*2,q=18+(e-120)/7;x.fillRect(cx+Math.cos(a)*q-5,foot-h*.5+Math.sin(a)*q-5,10,10);}}},
-  close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){clearTimeout(S.to);S.done&&S.done(S.a>=3);}}};
-const rfDance=S=>S.r==="isan";
+/* v1.91.573 (Man, 28 Dec: "the folk bouts, raise the pictures a little"): each region plays its own way now, on the full-height stage the other road games use. First to three, one calm tap at a time, nothing to mash
+   north   corded hands: she can only cover two of three places, tap the open one
+   isan    the old dance: three steps with the drum, then strike on the fourth beat
+   central blindfolds on nipa leaves: tap the side that rustled last
+   south   astride a greased log: hold left or right to stay up, punch when she leans */
+const RF_ROPE={kati:{10:[[67.5,74],[92.5,69.5]],11:[[68,65],[96,60]],12:[[69.5,66.5],[96,60]],13:[[68.5,74],[93.5,71]],30:[[68,75],[90,71]],31:[[75,75],[100.5,70.5]],32:[[111.5,66.5]],33:[[64.5,75],[85,71]]},
+ mali:{10:[[63.5,72],[86.5,70]],11:[[62,65.5],[89.5,61]],12:[[63.5,66],[88.5,61]],13:[[63.5,72.5],[86.5,71]],30:[[61.5,73],[85.5,71]],31:[[71.5,74],[97.5,69]],32:[[108,66]],33:[[61,74],[85,71]]},
+ rin:{10:[[70,77],[95.5,70.5]],11:[[68.5,73],[97.5,67.5]],12:[[70,75.5],[98,70.5]],13:[[71.5,73],[98,68.5]],30:[[74,78.5],[91.5,76.5]],31:[[74,77],[102.5,69.5]],32:[[113,67]],33:[[73,80],[92,76]]},
+ ploy:{10:[[65,74.5],[92.5,68.5]],11:[[67.5,66.5],[95,61.5]],12:[[67.5,65.5],[94,59]],13:[[68.5,75.5],[93,69]],30:[[67.5,75.5],[90,72.5]],31:[[74.5,74.5],[99.5,70]],32:[[112,68]],33:[[65.5,76],[88,73.5]]},
+ fah:{10:[[65,74.5],[89,69]],11:[[65.5,68.5],[92,62]],12:[[65,68],[92,62.5]],13:[[69,75],[91.5,69]],30:[[65,74.5],[87,73.5]],31:[[70,75],[96,67.5]],32:[[55.5,75],[105,63]],33:[[65.5,75.5],[86.5,71.5]]},
+ op:{10:[[62,70],[90,71]],11:[[60,67],[90,64]],12:[[64,70],[90,67]],13:[[64,70],[91.5,68.5]],30:[[58,77],[83,76]],31:[[63,72],[97,68]],32:[[60,70],[106,64]],33:[[64,76],[89,75]]}};
+Object.assign(FXN,{fktum:(D,t)=>{SV.tum(D,t,.3);SV.ting(D,t+.01,.06,1);},fkbig:(D,t)=>{SV.tum(D,t,.42);SV.ching(D,t,.12);},
+ fkleaf:(D,t)=>{for(let i=0;i<5;i++)SV.n(D,t+i*.045,"bandpass",2600+i*260,1.6,.13-.015*i,.04);},fkcrisp:(D,t)=>{for(let i=0;i<3;i++)SV.n(D,t+i*.1,"highpass",5200,.7,.05,.03);},
+ fkrope:(D,t)=>{SV.n(D,t,"bandpass",900,.9,.4,.07);SV.wood(D,t,.24,0);SV.tum(D,t+.02,.26);},fkcreak:(D,t)=>{SV.o(D,t,"sawtooth",150,.03,.03,.22,110);SV.wood(D,t+.1,.05,0);}});
+const RF_GAME={st:null,el(){return document.getElementById("rgfolk");},
+ css(){if(document.getElementById("rgfolk-css"))return;const s=document.createElement("style");s.id="rgfolk-css";s.textContent=`
+#rgfolk .rmhud img{object-fit:cover;object-position:50% 12%}#rgfolk .rmhud .sp{display:grid;gap:3px;line-height:1.1}#rgfolk .rmhud .r{text-align:right;justify-items:end}#rgfolk .rmhud .sp b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#rgfolk .fpip{display:inline-flex;gap:4px}#rgfolk .fpip i{width:15px;height:9px;background:#3a2f55;box-shadow:0 0 0 2px #0c0818}#rgfolk .fpip i.on{background:#ffd34d}#rgfolk .fpip.b i.on{background:#ff6b6b}#rgfolk .fpip i.new{animation:rmst .4s steps(6) both}
+#rgfolk .fkcom{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:9px;align-items:center;max-width:560px;margin:0 auto;padding:6px 10px 6px 6px;background:rgba(18,11,34,.86);box-shadow:0 0 0 2px #0c0818,0 0 0 4px #6b5a9a;pointer-events:none}#rgfolk .fkcom[hidden]{display:none}#rgfolk .fkcom img{width:42px;height:42px;flex:none;object-fit:cover}#rgfolk .fkcom p{margin:0;font-size:15px;line-height:1.35;min-height:2.7em;display:grid;align-items:center}
+#rgfolk .rmctl .btn{touch-action:none;user-select:none;-webkit-user-select:none}#rgfolk .rmctl .btn.on{filter:brightness(1.35)}@media (max-height:560px){#rgfolk .fkcom p{min-height:0;font-size:14px}#rgfolk .fkcom img{width:32px;height:32px}}`;document.head.appendChild(s);},
+ open(r,id,done){this.css();const el=RMK.shell("rgfolk"),X=RF_FOLK[r],c=document.createElement("div");c.className="fkcom";c.innerHTML=`<img src="${faceSrc(X.cid,"happy","casual")}" alt=""><p aria-live="polite"></p>`;el.querySelector(".rmst").appendChild(c);
+  this.st={r,id,done,X,a:0,b:0,n:0,phase:"intro",txt:X.tip,dir:0,P:[],me:r==="north"?img(spriteFile(id+"_sheet")):sheetFor(G.F[id]),op:img(`rgp_${X.dest}_sheet.webp`)};img(X.bg);
+  el.onclick=e=>{const b=e.target.closest("[data-rf]");if(!b||!this.st)return;const a=b.dataset.rf;if(a==="go")this.turn();else if(a==="again"){Object.assign(this.st,{a:0,b:0,n:0,z:null});this.turn();}else if(a==="end")this.close();};
+  el.onpointerdown=e=>{const S=this.st,k=e.target.closest("[data-fk]");if(!S||S.phase!=="play")return;if(k){e.preventDefault();this.key(k.dataset.fk);}else if(e.target.closest(".rmst")){e.preventDefault();const q=RMK.q(this,".rmst").getBoundingClientRect();this.touch(e.clientX-q.left,e.clientY-q.top);}};
+  el.onpointerup=el.onpointercancel=()=>{if(this.st)this.st.dir=0;};el.oncontextmenu=e=>e.preventDefault();
+  if(!this.kd){this.kd=e=>{const S=this.st;if(!S||S.phase!=="play")return;const k=e.key,m=S.r==="south"?{ArrowLeft:"-1",ArrowRight:"1"," ":"p"}:S.r==="isan"?{" ":"0",Enter:"0"}:S.r==="north"?{ArrowUp:"0",ArrowRight:"1",ArrowDown:"2",1:"0",2:"1",3:"2"}:{ArrowLeft:"0",ArrowUp:"1",ArrowDown:"1",ArrowRight:"2",1:"0",2:"1",3:"2"};if(m[k]==null)return;e.preventDefault();if(!e.repeat)this.key(m[k]);};
+   this.ku=e=>{if(this.st&&/^Arrow/.test(e.key))this.st.dir=0;};document.addEventListener("keydown",this.kd);document.addEventListener("keyup",this.ku);}
+  RMK.music(this.st,r==="south"?"epic":null);this.draw();RMK.loop(this);},
+ pips(n,c){const S=this.st;return `<em class="fpip ${c}" aria-label="${n}/3">${[0,1,2].map(i=>`<i class="${i<n?"on":""}${i===n-1&&S.fresh===c?" new":""}"></i>`).join("")}</em>`;},
+ say(t){const S=this.st,p=RMK.q(this,".fkcom p");S.txt=t;if(p)p.textContent=t;},
+ hud(){const S=this.st;RMK.hud(this,`<img src="${faceSrc(S.id,S.mood||"happy")}" alt=""><span class="sp"><b>${esc(G.F[S.id].name)}</b>${this.pips(S.a,"a")}</span><span class="sp r"><b>${esc(rfWho(G,S.X.dest).split(" ")[0])}</b>${this.pips(S.b,"b")}</span><img src="${ASSET}rgc_${S.X.dest}.webp" alt="">`);},
+ draw(){const S=this.st;if(!S)return;const X=S.X,c=RMK.q(this,".fkcom");this.hud();c.hidden=S.phase==="intro"||S.phase==="end";
+  if(S.phase==="intro"){RMK.pan(this,`<h3>${esc(X.name)}</h3>`+RMK.who(X.cid,"happy",X.tip)+`<p class="center meta">先得3分者胜</p>`);RMK.ctl(this,`<button class="btn primary" data-rf="go">开始 ▸</button>`);}
+  else if(S.phase==="end"){const win=S.a>=3;RMK.pan(this,`<h3>${win?(X.sea?"扑通！萨米拉掉进水里了！":"赢了！"):(X.sea?"扑通！我们先掉下去了！":"这次输了，不过观众要求再来一次")}</h3>${RMK.stars(win?3-S.b:0)}<div class="res"><span>${S.a} : ${S.b}</span></div>`);
+   RMK.ctl(this,win?`<button class="btn primary" data-rf="end">去领奖 ▸</button>`:`<button class="btn" data-rf="end">到此为止</button><button class="btn primary" data-rf="again">再来一次</button>`);}
+  else{RMK.pan(this,"");const B=(L)=>L.map(([k,t,l])=>`<button class="btn" data-fk="${k}"${l?` aria-label="${l}"`:""}>${t}</button>`).join("");
+   RMK.ctl(this,S.r==="north"?B([["0","上"],["1","中部"],["2","下"]]):S.r==="isan"?`<button class="btn primary" data-fk="0" id="fkb">跟着鼓点</button>`:S.r==="central"?B([["0","◀ 左"],["1","中部"],["2","右 ▶"]]):B([["-1","◀","向左倾"],["p","出拳"],["1","▶","向右倾"]]));}},
+ /* ---------- one exchange ---------- */
+ turn(){const S=this.st;if(!S)return;const first=S.phase!=="play"&&S.phase!=="show";S.n++;S.phase="play";S.t=0;S.act=null;S.fresh=null;S.mood="happy";const n=S.n;
+  if(S.r==="north"){const z=[0,1,2].filter(q=>q!==S.z);S.z=z[Math.floor(Math.random()*2)];S.open=0;S.wait=.55+Math.random()*.5;S.lim=Math.max(1.15,1.75-.1*(n-1));S.feint=n>=3&&Math.random()<.6;if(first)this.say("看她哪里露出空当…");}
+  if(S.r==="isan"){S.beat=Math.max(.54,.66-.02*(n-1));S.t=-S.beat*1.4;S.good=0;S.hit=[0,0,0,0];S.k=-1;if(first)this.say("迈步…迈步…迈步…出拳！");}
+  if(S.r==="central"){const L=Math.min(4,2+Math.floor(n/2));S.seq=[];for(let i=0;i<L;i++){let q;do q=Math.floor(Math.random()*3);while(q===S.seq[i-1]);S.seq.push(q);}S.gap=Math.max(.56,.8-.04*(n-1));S.i=-1;S.t=-.45;S.guess=0;S.rip=[];S.crisp=n>=3&&Math.random()<.6?[0,1,2].filter(q=>q!==S.seq[L-1])[Math.floor(Math.random()*2)]:-1;this.say("听椰叶的声音……");}
+  if(S.r==="south"){if(first){S.th=0;S.v=0;S.oth=0;this.say("先保持平衡…");}S.nx=1.3+Math.random()*1.1;S.hot=0;}
+  if(first)this.draw();else{this.hud();this.lock(false);}},
+ lock(v){const e=RMK.q(this,".rmctl");if(e&&this.st.r!=="south")e.querySelectorAll("button").forEach(b=>b.disabled=v);},
+ touch(X,Y){const S=this.st;if(S.r==="isan")this.key("0");else if(S.r==="north"&&S.zp){let b=0,d=1e9;S.zp.forEach((p,i)=>{const q=Math.abs(p[1]-Y);if(q<d){d=q;b=i;}});this.key(String(b));}else if(S.r==="central")this.key(String(X<S.W*.36?0:X>S.W*.64?2:1));else if(S.r==="south")this.key(S.hot>0&&X>S.W*.5?"p":X<S.W*.5?"-1":"1");},
+ key(k){const S=this.st;if(!S||S.phase!=="play")return;
+  if(S.r==="north"){if(!S.open)return;/* a tap before anything is open costs nothing */S.pick=+k;this.grade(+k===S.z);}
+  else if(S.r==="isan"){let i=Math.round(S.t/S.beat);if(i<0||i>3||S.hit[i])return;const d=S.t-i*S.beat,a=Math.abs(d);if(a>.27)return;S.hit[i]=1;
+   if(i<3){const g=a<.15;if(g)S.good++;RMK.pop(this,S.fx[i][0],S.fx[i][1]-34,g?"漂亮！":d>0?"慢了一点":"快了一点",g?"p":"m");RMK.sfx(g?"whrise"+i:"ui");if(g)RMK.burst(S,S.fx[i][0],S.fx[i][1],8,["#ffd34d","#ff9a3a","#fff3b0"],120,220,.6,5);}
+   else this.grade(a<=.16+.03*S.good);}
+  else if(S.r==="central"){if(!S.guess)return;S.pick=+k;this.grade(+k===S.seq[S.seq.length-1]);}
+  else{if(k==="p"){if(S.hot>0){S.hot=0;this.grade(true);}else{S.v+=(S.th>=0?1:-1)*.75;S.jab=performance.now();RMK.sfx("miss");RMK.pop(this,S.W*.5,S.ly-90,"还没到时机","m");}}else{S.dir=+k;}}},
+ grade(ok){const S=this.st;if(!S||S.phase!=="play")return;S.phase="show";S.act={ok,t:performance.now()};if(ok)S.a++;else S.b++;S.fresh=ok?"a":"b";S.mood=ok?"happy":"surprised";S.cheer=ok?1:.45;
+  const L=ok?S.X.hit:S.X.miss;this.say(L[((ok?S.a:S.b)-1)%L.length]);this.hud();this.lock(true);RMK.sfx(ok?(S.r==="north"?"fkrope":"kd"):"miss");try{buzz(ok?18:8);}catch(e){}
+  S.to=setTimeout(()=>{if(this.st!==S)return;if(S.a>=3||S.b>=3)this.finish();else this.turn();},S.r==="central"?1650:1300);},
+ finish(){const S=this.st,win=S.a>=3;S.phase="out";S.fin=0;S.dir=0;S.cheer=1;this.lock(true);RMK.ctl(this,"");RMK.q(this,".rmctl").innerHTML=`<button class="btn" disabled>…</button>`;if(S.X.sea)RMK.sfx("fkcreak");else RMK.sfx(win?"win":"lose");},
+ skip(){},
+ step(dt,now){const S=this.st;S.dt=dt;S.cheer=Math.max(0,(S.cheer||0)-dt*.8);
+  if(S.phase==="out"){const f0=S.fin;S.fin+=dt;if(S.X.sea&&f0<.62&&S.fin>=.62){const x=S.a>=3?S.bx:S.ax;RMK.sfx("rgsplash");RMK.sfx("kd");RMK.burst(S,x,S.wy,46,["#e8f7ff","#9be0ff","#5fb4e0"],420,620,1.1,9);RMK.pop(this,x,S.wy-60,"扑通！","p big");}if(S.fin>1.7){S.phase="end";this.draw();RMK.sfx(S.a>=3?"level":"ui");}return;}
+  if(S.r==="south"&&(S.phase==="play"||S.phase==="show"))this.sea(dt,now);
+  if(S.phase!=="play")return;const t0=S.t;S.t+=dt;
+  if(S.r==="north"){if(!S.open){if(S.t>=S.wait){S.open=1;S.t=0;RMK.sfx("tick");this.say("空当来了！");}}else{if(S.feint&&S.t>.5){S.feint=false;S.z=[0,1,2].filter(q=>q!==S.z)[Math.floor(Math.random()*2)];S.t=0;RMK.sfx("tick");this.say("是假动作！空当换了！");}if(S.t>S.lim){S.pick=-1;this.grade(false);}}}
+  else if(S.r==="isan"){const k=Math.floor(S.t/S.beat);if(S.t>=0&&k>S.k&&k<=3){S.k=k;S.bt=now;RMK.sfx(k===3?"fkbig":"fktum");}const b=document.getElementById("fkb"),h=S.t>S.beat*2.45;if(b&&h!==S.hb){S.hb=h;b.classList.toggle("hot",h);b.textContent=h?"出拳！":"跟着鼓点";}if(S.t>S.beat*3+.3)this.grade(false);}
+  else if(S.r==="central"){const L=S.seq.length;if(S.i<L-1&&S.t>=S.gap*(S.i+1)){S.i++;const q=S.sp[S.seq[S.i]];S.rip.push({q:S.seq[S.i],t:now});RMK.sfx("fkleaf");RMK.pop(this,q[0],q[1]-46,"沙沙","p");RMK.burst(S,q[0],q[1],9,["#c9b25a","#a8944a","#7d6c34"],130,320,.7,6);}
+   else if(S.i===L-1&&S.crisp>=0&&S.t>=S.gap*L-.12){const q=S.sp[S.crisp];S.crisp=-1;RMK.sfx("fkcrisp");RMK.pop(this,q[0],S.H-70,"咔嚓咔嚓（观众在吃炸猪皮）","m");}
+   if(S.i===L-1&&!S.guess&&S.t>=S.gap*L-.2){S.guess=1;S.g0=S.t;this.say("在哪边！快出拳！");}
+   if(S.guess&&S.t-S.g0>2.9){S.pick=-1;this.grade(false);}}},
+ /* the log: she tips by herself, a held button brings her back; the wobble grows a little with every exchange */
+ sea(dt,now){const S=this.st,t=now/1000,k=.8+Math.min(5,S.n)*.09;S.v+=(S.th*1.15+(Math.sin(t*1.25)*.62+Math.sin(t*2.6+1)*.34)*k+S.dir*2.5)*dt;S.v*=1-1.5*dt;S.th+=S.v*dt;
+  const e=RMK.q(this,".rmctl");if(e)for(const b of e.querySelectorAll("[data-fk]"))b.classList.toggle("on",+b.dataset.fk===S.dir&&S.dir!==0);
+  if(S.phase==="show"){S.th*=1-2.2*dt;S.v*=1-3*dt;return;}
+  if(Math.abs(S.th)>1){S.th=Math.sign(S.th)*.9;S.v=0;RMK.sfx("fkcreak");RMK.pop(this,S.ax,S.ly-120,"差点掉下去！","m");this.grade(false);return;}
+  if(S.hot>0){S.hot-=dt;if(S.hot<=0){S.nx=S.t+1.2+Math.random()*1.1;S.v+=(Math.random()<.5?-1:1)*.55;S.oj=now;RMK.sfx("miss");RMK.pop(this,S.ax,S.ly-130,"她反击了！稳住","m");}}
+  else if(S.t>=S.nx){S.hot=Math.max(.85,1.2-.06*S.n);RMK.sfx("tick");this.say("萨米拉歪了，出拳！");}
+  const b=e&&e.querySelector('[data-fk="p"]');if(b){const h=S.hot>0;if(b.classList.contains("hot")!==h)b.classList.toggle("hot",h);}},
+ /* ---------- pictures ---------- */
+ rope(){return RMK.pix("fkrope",22,20,x=>{x.fillStyle="#e9d9b0";x.beginPath();x.roundRect(2,2,18,16,6);x.fill();x.fillStyle="#fff6dc";x.fillRect(5,4,11,3);x.fillStyle="#c2a469";for(let i=0;i<4;i++)RMK.poly(x,"#c2a469",3+i*5,17,5+i*5,17,9+i*5,3,7+i*5,3);x.fillStyle="#a8844a";x.fillRect(3,15,16,2);x.fillStyle="#fff6dc";for(let i=0;i<3;i++)x.fillRect(15,4+i*4,3,2);});},
+ shield(){return RMK.pix("fkshield",26,28,x=>{RMK.poly(x,"#6d6390",3,3,23,3,23,16,13,26,3,16);RMK.poly(x,"#8f84b8",5,5,13,5,13,23,5,15);x.fillStyle="#e9d9b0";RMK.poly(x,"#e9d9b0",7,8,10,8,20,18,17,19);RMK.poly(x,"#e9d9b0",19,8,16,8,6,18,9,19);});},
+ foot(on){return RMK.pix("fkfoot"+(on?1:0),14,22,x=>{x.fillStyle=on?"#ffd34d":"#e8dcff";x.beginPath();x.ellipse(7,8,5,6,0,0,7);x.fill();x.beginPath();x.ellipse(7,17,3.6,4,0,0,7);x.fill();x.fillRect(5,10,5,6);for(let i=0;i<4;i++)x.fillRect(2+i*3,0,2,3);});},
+ leaf(i){return RMK.pix("fkleaf"+i,30,8,x=>{const c=[["#a8944a","#cdb867"],["#8a7a3a","#ab984e"],["#93723a","#b8924e"]][i];RMK.poly(x,c[0],1,4,8,1,24,1,29,4,24,7,8,7);x.fillStyle=c[1];x.fillRect(5,3,21,1);});},
+ head(i){return RMK.pix("fkhead"+i,34,40,x=>{const c="#170e28";x.fillStyle=c;x.beginPath();x.ellipse(17,17,10,11,0,0,7);x.fill();x.beginPath();x.ellipse(17,38,16,11,0,0,7);x.fill();if(i===1){x.beginPath();x.arc(17,4,5,0,7);x.fill();}if(i===2)RMK.poly(x,c,1,14,33,14,24,3,10,3);if(i===3){x.fillRect(5,9,24,4);x.beginPath();x.ellipse(17,9,10,6,0,0,7);x.fill();}if(i===4){x.beginPath();x.ellipse(5,22,4,9,.3,0,7);x.fill();}},[64,40,78]);},
+ crowd(x,W,H,now){const S=this.st,k=Math.max(1,Math.min(1.7,W/360)),n=Math.ceil(W/(30*k))+1,calm=RMK.calm();for(let r=0;r<2;r++)for(let i=0;i<n;i++){const q=(i*7+r*3)%5,j=calm?0:Math.round(Math.abs(Math.sin(now/(S.cheer>0?110:430)+i*1.7+r))*(S.cheer>0?7:2)),X=(i+(r?.5:0))*30*k,Y=H+10*k-(r?0:12*k)-j;
+   if(S.cheer>.25&&(i+r)%3===0){x.fillStyle="#170e28";x.fillRect(X-13*k,Y-48*k,5*k,26*k);x.fillRect(X+8*k,Y-52*k,5*k,28*k);}RMK.put(x,this.head(q),X,Y,k,{ay:1});}},
+ blind(x,s,k,now){/* a pha khao ma over the eyes, its tails in the wind */const c=(X,Y,w,h,q)=>{x.fillStyle=q;x.fillRect(Math.round(X*s),Math.round(Y*s),Math.ceil(w*s),Math.ceil(h*s));},y=-79,L=k>0?-20:-22;
+  for(let i=0;i<11;i++)for(let j=0;j<3;j++)c(L+i*4,y+j*4,4,4,(i+j)%2?"#d8343a":j===1?"#fff1dc":"#8f1c2a");c(L,y-1,44,1,"#2a0f16");c(L,y+12,44,1,"#2a0f16");const w=Math.round(Math.sin(now/260)*2);for(let i=0;i<4;i++){c(k*-20-(k>0?4*(i+1):-4*i),y+4+i*3+w*(i/3),4,5,i%2?"#d8343a":"#fff1dc");c(k*-20-(k>0?4*(i+1):-4*i),y+8+i*4+w*(i/2),4,4,i%2?"#8f1c2a":"#d8343a");}},
+ /* one fighter: o.w who the rope table is for, o.blind the cloth, o.tilt round (cx, py), o.leg 1 only the front leg */
+ fig(x,sh,row,col,cx,fy,h,flip,o={}){const s=h/128,k=flip?-1:1;x.save();x.translate(cx,o.py!=null?o.py:fy);if(o.tilt)x.rotate(o.tilt);if(o.py!=null)x.translate(0,fy-o.py);if(o.a!=null)x.globalAlpha=o.a;
+  if(o.leg){x.beginPath();x.rect(k>0?1*s:-44*s,-37*s,43*s,46*s);x.clip();}
+  drawFrame(x,sh,row,col,0,0,h,flip,o.a);const R=o.w&&RF_ROPE[o.w][`${row}${col}`];if(R)for(const [gx,gy] of R)RMK.put(x,this.rope(),(gx-64)*s*k,(gy-120.3)*s,s*.98,{f:flip});if(o.blind)this.blind(x,s,k,now0(o));x.restore();},
+ ring(x,X,Y,r,c,w=4){const n=28;x.fillStyle="#120c22";for(let q=0;q<2;q++){for(let i=0;i<n;i++){const a=i/n*6.283,z=q?w:w+4;x.fillRect(Math.round(X+Math.cos(a)*r-z/2),Math.round(Y+Math.sin(a)*r-z/2),z,z);}x.fillStyle=c;}},
+ paint(x,W,H,now){const S=this.st,X=S.X,sea=S.r==="south",dark=S.r==="central",calm=RMK.calm(),wide=W>620,A=S.act,e=A?now-A.t:9999,out=S.phase==="out"||S.phase==="end",win=S.a>=3,fr=Math.floor(now/(calm?420:240))%4;
+  const h=Math.min(H*.47,W*.72,400),s=h/128,fy=Math.round(H*(dark?.84:sea?.62:.76)),P={north:{g:.82,x:.45},isan:{g:.84,x:.5},central:{g:.86,x:.5},south:{g:.6,x:.55}}[S.r],bi=img(X.bg);
+  x.save();if(A&&e<260&&!calm&&!out)x.translate(Math.round(Math.sin(e/18)*4*(1-e/260)),0);
+  if(bi.complete&&bi.naturalWidth){const iw=bi.naturalWidth,ih=bi.naturalHeight,gy=sea?H*.7:dark?H*.8:fy,r=Math.max(W/iw,gy/(P.g*ih),dark?(H-gy)/((1-P.g)*ih):0),bw=iw*r;x.imageSmoothingEnabled=true;x.drawImage(bi,(W-bw)*P.x,gy-P.g*ih*r,bw,ih*r);x.imageSmoothingEnabled=false;if(!dark&&!sea){const by=gy+(1-P.g)*ih*r;if(by<H)RMK.grad(x,0,by-2,W,H-by+2,"#5a3a22","#2a1a1c");}}else RMK.grad(x,0,0,W,H,"#2a1d4a","#4a2f5a");
+  RMK.grad(x,0,0,W,H,"rgba(16,10,30,.30)","rgba(16,10,30,.04)","rgba(16,10,30,.30)");
+  if(sea)this.pSea(x,W,H,now,h,s,e,out,win,fr);else if(dark)this.pDark(x,W,H,now,h,s,fy,e,out,win,fr);else this.pYard(x,W,H,now,h,s,fy,e,out,win,fr,wide);
+  RMK.parts(S,x,S.dt||.016);x.restore();},
+ shade(x,X,Y,w){x.fillStyle="rgba(18,10,28,.42)";for(let i=0;i<3;i++)x.fillRect(Math.round(X-w/2+i*w*.08),Math.round(Y-3+i*3),Math.round(w-i*w*.16),3);},
+ hitFx(x,X,Y,e,flip){if(e>110&&e<700){try{pfxDraw(x,"crit-hit",X,Y,e-110,1.7,flip);}catch(q){}}if(e>110&&e<330){x.fillStyle="#fff3b0";for(let i=0;i<8;i++){const a=i/8*6.283,q=16+(e-110)/6;x.fillRect(Math.round(X+Math.cos(a)*q-5),Math.round(Y+Math.sin(a)*q-5),10,10);}}},
+ pYard(x,W,H,now,h,s,fy,e,out,win,fr,wide){const S=this.st,A=S.act,north=S.r==="north",sp=Math.min(W*.215,h*.52),cx=W/2;let ax=cx-sp,bx=cx+sp,ra=ROW.guard,rb=ROW.guard,ca=fr,cb=(fr+1)%4,ta=0,tb=0,ya=0,yb=0;
+  x.save();x.translate(cx,fy);x.scale(1,.2);const g=x.createRadialGradient(0,0,10,0,0,W*.6);g.addColorStop(0,"rgba(255,214,140,.42)");g.addColorStop(1,"rgba(255,190,110,0)");x.fillStyle=g;x.fillRect(-W,-W,W*2,W*2);x.restore();
+  if(!north){/* the old dance: sway, and a hop on every beat */const w=Math.sin(now/520);bx+=w*9;if(S.phase==="play"){const q=S.k>=0&&S.bt?Math.min(1,(now-S.bt)/220):1;ax+=(S.k>=0?[-6,6,0,10][Math.min(3,S.k)]:0)*s;ya=-Math.sin(q*Math.PI)*9;ra=ROW.walk;ca=Math.max(0,S.k)%4;}
+   const F=S.fx=[[cx-sp*.2,fy+20],[cx+sp*.34,fy+34],[cx-sp*.36,fy+48]];x.fillStyle="rgba(255,226,150,.34)";for(const [p,q] of [[0,1],[1,2],[2,0]])for(let i=1;i<9;i++)x.fillRect(F[p][0]+(F[q][0]-F[p][0])*i/9-2,F[p][1]+(F[q][1]-F[p][1])*i/9-2,4,4);
+   F.forEach((p,i)=>RMK.put(x,this.foot(S.hit&&S.hit[i]),p[0],p[1],s*.62,{r:[-.2,.2,0][i],a:S.phase==="play"&&S.t/S.beat>i-1.2?1:.6}));}
+  if(A&&!out&&e<1050){if(A.ok){ra=north?ROW.punch:ROW.knee;ca=e<110?1:e<620?2:3;ax+=Math.min(1,e/110)*(north?14:24)*s*(e<620?1:Math.max(0,1-(e-620)/300));if(e>110){bx+=Math.min(20,(e-110)/8);tb=.16*Math.sin(Math.min(1,(e-110)/420)*Math.PI);}}
+   else{rb=ROW.punch;cb=e<140?1:e<620?2:3;bx-=Math.min(1,e/140)*12*s*(e<620?1:Math.max(0,1-(e-620)/300));if(e>140){ax-=Math.min(18,(e-140)/8);ta=-.14*Math.sin(Math.min(1,(e-140)/420)*Math.PI);}}}
+  if(out){const f=S.fin>9?1:Math.min(1,(S.fin||0)/.5);if(win){ra=ROW.win;ca=2+fr%2;tb=f*1.42;yb=f*8;rb=ROW.idle;cb=0;}else{rb=ROW.win;cb=2+fr%2;ta=-f*1.42;ya=f*8;ra=ROW.idle;ca=0;}}
+  this.shade(x,ax,fy+2,h*.5);this.shade(x,bx,fy+2,h*.5);
+  if(!north&&A&&A.ok&&!out&&e<620){/* the tiger drags its tail: a low striped sweep behind the strike */const q=Math.min(1,e/300);for(let i=0;i<22;i++){const u=i/22;if(u>q)break;const X0=ax-h*.42+(bx-ax+h*.1)*u,Y0=fy-6-Math.sin(u*Math.PI)*-10-u*u*h*.34,z=Math.round(6+u*12);x.globalAlpha=Math.max(0,1-(e-300)/320)*(e<300?1:1);x.fillStyle=i%3===2?"#2a1626":i%3?"#ff9a3a":"#ffd34d";x.fillRect(Math.round(X0),Math.round(Y0),z,z);}x.globalAlpha=1;}
+  this.fig(x,S.op,rb,cb,bx,fy+yb,h,true,{w:north?"op":0,tilt:tb});this.fig(x,S.me,ra,ca,ax,fy+ya,h,false,{w:north?S.id:0,tilt:ta});
+  if(north){/* three places, two of them covered */const zx=bx-h*.27,Z=S.zp=[[zx+h*.06,fy-h*.66],[zx,fy-h*.4],[zx+h*.04,fy-h*.15]];if(S.phase==="play"||(A&&!out&&e<500))Z.forEach((p,i)=>{const op=S.open&&i===S.z;if(op){const k=S.phase==="play"?1-S.t/S.lim:0;x.fillStyle="#ffd34d";x.fillRect(p[0]-7,p[1]-7,14,14);x.fillStyle="#fff6c8";x.fillRect(p[0]-4,p[1]-4,8,8);this.ring(x,p[0],p[1],15+18*Math.max(0,k),"#ffd34d",5);}else RMK.put(x,this.shield(),p[0],p[1]+Math.round(Math.sin(now/200+i)*1.5),s*.86,{a:S.open||A?1:.75});});
+   if(A&&!out&&S.pick>=0)this.hitFx(x,A.ok?Z[S.pick][0]+12:ax+h*.16,A.ok?Z[S.pick][1]:fy-h*.5,e,!A.ok);else if(A&&!out)this.hitFx(x,ax+h*.16,fy-h*.5,e,true);}
+  else{if(S.phase==="play"){const i=Math.max(0,Math.min(3,Math.ceil(S.t/S.beat-.35))),p=i<3?S.fx[i]:[bx-h*.1,fy-h*.42],u=(i*S.beat-S.t)/S.beat,R=(i<3?16:26);if(!S.hit[i]){this.ring(x,p[0],p[1],R,"#fff6c8",4);this.ring(x,p[0],p[1],R+Math.max(0,u)*(i<3?44:70),i<3?"#ffd34d":"#ff7a3a",5);}
+     const y0=fy+Math.min(78,(H-fy)*.52),w=30;for(let q=0;q<4;q++){const X0=cx+(q-1.5)*(w+10),on=S.k>=q;x.fillStyle="#120c22";x.fillRect(X0-w/2-3,y0-10,w+6,16);x.fillStyle=on?(q===3?"#ff7a3a":"#ffd34d"):"#4a3f6b";x.fillRect(X0-w/2,y0-7,w,10);}}
+   if(A&&!out)this.hitFx(x,A.ok?bx-h*.1:ax+h*.16,fy-h*.44,e,!A.ok);}
+  this.crowd(x,W,H,now);},
+ pDark(x,W,H,now,h,s,fy,e,out,win,fr){const S=this.st,A=S.act,cx=W/2,gy=Math.round(H*.66),oh=h*.84,SP=S.sp=[[cx-Math.min(W*.31,260),gy],[cx,gy-H*.05],[cx+Math.min(W*.31,260),gy]],lit=out?1:A?Math.min(1,e/160)*(e>1350?Math.max(0,1-(e-1350)/250):1):S.phase==="intro"?.55:0,tr=S.seq?S.seq[S.seq.length-1]:1;
+  for(let i=0;i<64;i++){const u=(i*37%100)/100,v=(i*61%100)/100,Y=gy-H*.07+v*(H*.27);RMK.put(x,this.leaf(i%3),u*W,Y,s*(.5+v*.4),{r:((i*53)%60-30)/60,f:i%2});}
+  /* what a blindfold leaves: almost nothing, and the sound */x.fillStyle=`rgba(10,6,24,${(.84*(1-lit)).toFixed(3)})`;x.fillRect(-10,0,W+20,H);
+  SP.forEach((p,i)=>{for(let j=0;j<5;j++)RMK.put(x,this.leaf((i+j)%3),p[0]+(j-2)*13*s*.5,p[1]+((j*7)%5)*2,s*.62,{r:(j-2)*.16,a:.35+.65*lit});});
+  if(S.rip)for(const r of S.rip){const q=(now-r.t)/900;if(q>1)continue;const p=SP[r.q];for(let j=0;j<2;j++){const R=(q*70+j*20)*Math.max(1,s*.55),n=22;x.globalAlpha=(1-q)*.9;x.fillStyle=j?"#c9b25a":"#ffe07a";for(let i=0;i<n;i++){const a=i/n*6.283;x.fillRect(Math.round(p[0]+Math.cos(a)*R-3),Math.round(p[1]+Math.sin(a)*R*.34-3),6,5);}x.globalAlpha=1;}}
+  let bx=SP[tr][0],by=SP[tr][1],rb=ROW.guard,cb=fr,yb=0,tb=0,fl=bx>=cx;if(lit>.02){if(A&&!out){if(A.ok&&e>130){yb=0;tb=(fl?1:-1)*.2*Math.sin(Math.min(1,(e-130)/500)*Math.PI);}else if(!A.ok){rb=ROW.win;cb=2+fr%2;}}if(out){const f=Math.min(1,(S.fin||0)/.5);if(win){rb=ROW.idle;cb=0;tb=(fl?1:-1)*f*1.42;yb=f*6;}else{rb=ROW.win;cb=2+fr%2;}}
+   this.shade(x,bx,by+2,oh*.5);this.fig(x,S.op,rb,cb,bx,by+yb,oh,fl,{blind:!(out&&!win),now,tilt:tb,a:lit});}
+  const pk=A&&S.pick>=0?S.pick:-1,mf=pk===0;let mx=cx,ra=ROW.guard,ca=fr,my=fy;if(A&&!out&&pk>=0&&e<1100){ra=ROW.punch;ca=e<110?1:e<700?2:3;const q=Math.min(1,e/130)*(e<700?1:Math.max(0,1-(e-700)/300));mx+=(SP[pk][0]+(pk===0?1:-1)*oh*.42-cx)*q;my+=(SP[pk][1]+8-fy)*q;}if(out){ra=win?ROW.win:ROW.idle;ca=win?2+fr%2:0;}
+  this.shade(x,mx,my+2,h*.5);this.fig(x,S.me,ra,ca,mx,my,h*.92,mf,{blind:!(out&&win),now,a:Math.max(.62,lit)});
+  if(A&&!out&&A.ok)this.hitFx(x,bx+(mf?1:-1)*oh*.1,by-oh*.45,e,mf);if(A&&!out&&!A.ok&&pk>=0&&e>110&&e<800)MGA.txt(x,"落空！",SP[pk][0],SP[pk][1]-oh*.55,24,"#c9bfe6");
+  if(S.phase==="play"&&S.guess&&!calmQ())SP.forEach((p,i)=>{const b=Math.round(Math.sin(now/130+i)*3);x.fillStyle="#120c22";x.fillRect(p[0]-11,p[1]-52+b,22,12);x.fillRect(p[0]-7,p[1]-40+b,14,6);x.fillStyle="#ffd34d";x.fillRect(p[0]-8,p[1]-49+b,16,6);x.fillRect(p[0]-4,p[1]-43+b,8,6);});
+  this.crowd(x,W,H,now);},
+ pSea(x,W,H,now,h,s,e,out,win,fr){const S=this.st,A=S.act,t=now/1000,calm=RMK.calm(),ly=S.ly=Math.round(H*.6),wy=S.wy=Math.round(H*.76),sp=Math.min(W*.2,h*.5),ax=S.ax=W/2-sp,bx=S.bx=W/2+sp,F=ly+31*s,rock=calm?0:Math.sin(t*1.1)*.012;
+  const band=(Y,c)=>{x.fillStyle=c;x.fillRect(-10,Math.round(Y),W+20,H);};band(H*.69,"#3f86b8");band(H*.73,"#2f6fa8");band(H*.82,"#255a92");band(H*.92,"#1c4577");
+  for(let i=0;i<34;i++){const v=(i*41%100)/100,Y=H*.7+v*H*.29,w=10+v*30,X=((i*83+t*(14+v*26)*(i%2?1:-1))%(W+80)+W+80)%(W+80)-40;x.fillStyle=i%4?"rgba(190,230,255,.55)":"rgba(255,206,150,.6)";x.fillRect(Math.round(X),Math.round(Y),Math.round(w),v>.5?4:3);}
+  /* two posts hold the log over the water */for(const q of [.045,.955]){const X=Math.round(W*q);x.fillStyle="#3a2412";x.fillRect(X-10,ly-14,20,H*.32);x.fillStyle="#6b4526";x.fillRect(X-7,ly-14,14,H*.32);x.fillStyle="#8a5a30";x.fillRect(X-7,ly-14,4,H*.32);x.fillStyle="#e9d9b0";x.fillRect(X-10,ly+12,20,5);x.fillRect(X-10,ly+20,20,3);}
+  let ra=ROW.guard,rb=ROW.guard,ca=fr,cb=(fr+2)%4,ta=(S.th||0)*.5,tb=calm?0:Math.sin(t*1.7+1)*.09,ya=0,yb=0,za=0,zb=0;if(S.hot>0&&S.phase==="play")tb=.3+Math.sin(t*22)*.02;if(S.jab&&now-S.jab<380){ra=ROW.punch;ca=2;}if(S.oj&&now-S.oj<420){rb=ROW.punch;cb=2;tb=-.12;}
+  if(A&&!out&&e<1050){if(A.ok){ra=ROW.punch;ca=e<100?1:e<560?2:3;tb=.3+.35*Math.sin(Math.min(1,e/700)*Math.PI);}else{ta=(S.th||0)*.5+Math.sin(e/60)*.09*(1-e/1050);ra=ROW.idle;}}
+  if(out){const q=Math.min(1,(S.fin||0)/.62),fall=q*q;if(win){ra=ROW.win;ca=2+fr%2;ta=0;tb=.3+fall*1.7;yb=fall*(H*.36);if(S.fin>.62)zb=1;}else{rb=ROW.win;cb=2+fr%2;tb=0;ta=-(.3+fall*1.7);ya=fall*(H*.36);if(S.fin>.62)za=1;}}
+  const lg=(front)=>{x.save();x.translate(W/2,ly);x.rotate(rock);const w=W*.98,k=Math.max(9,Math.round(9*s*.62));if(!front){x.fillStyle="#2a180c";x.fillRect(-w/2,-k-3,w,k*2+6);x.fillStyle="#8a5a30";x.fillRect(-w/2,-k,w,k*2);x.fillStyle="#c48a50";x.fillRect(-w/2,-k,w,Math.round(k*.55));x.fillStyle="#e8b77a";x.fillRect(-w/2,-k,w,3);x.fillStyle="#5e3a1c";x.fillRect(-w/2,Math.round(k*.6),w,Math.round(k*.4));for(let i=0;i<Math.ceil(w/58);i++){x.fillRect(-w/2+i*58+8,-1,26,3);x.fillRect(-w/2+i*58+34,-Math.round(k*.35),14,2);}/* oil */x.fillStyle="rgba(255,248,214,.75)";for(let i=0;i<6;i++){const X=((i*97+t*20)%w)-w/2;x.fillRect(X,-k+4,16,3);x.fillRect(X+20,-k+4,5,3);}}x.restore();};
+  const one=(sh,row,col,X,flip,tilt,dy,gone)=>{if(gone)return;this.fig(x,sh,row,col,X,F+dy,h,flip,{py:ly+dy,tilt:tilt+rock});};const leg=(sh,row,col,X,flip,tilt,dy,gone)=>{if(gone)return;this.fig(x,sh,row,col,X,F+dy,h,flip,{py:ly+dy,tilt:tilt*.45+rock,leg:1});};
+  if(!za)this.shade(x,ax,wy+6,h*.4);if(!zb)this.shade(x,bx,wy+6,h*.4);
+  one(S.op,rb,cb,bx,true,tb,yb,zb);one(S.me,ra,ca,ax,false,ta,ya,za);lg();if(!(out&&win))leg(S.op,rb,cb,bx,true,tb,yb,zb);if(!(out&&!win))leg(S.me,ra,ca,ax,false,ta,ya,za);
+  if(out&&(za||zb)){const X=zb?bx:ax,q=Math.min(1,(S.fin-.62)/.9);x.fillStyle="#e8f7ff";for(let i=0;i<16;i++){const a=i/15*Math.PI;x.fillRect(Math.round(X+Math.cos(a)*(30+q*70)-5),Math.round(wy+8-Math.sin(a)*Math.sin(q*Math.PI)*60-4),10,8);}/* she comes up again, only the head */if(q>.75){x.save();x.beginPath();x.rect(X-h*.4,wy-h*.5,h*.8,h*.5+6);x.clip();this.fig(x,zb?S.op:S.me,ROW.idle,0,X,wy+h*.62,h,!!zb);x.restore();x.fillStyle="#bfe6ff";x.fillRect(X-h*.2,wy+4,h*.4,5);}}
+  if(S.hot>0&&S.phase==="play"){this.ring(x,bx-h*.06,ly-h*.42,22+Math.round(Math.abs(Math.sin(t*9))*6),"#ffd34d",5);}
+  if(A&&!out)if(A.ok)this.hitFx(x,bx-h*.1,ly-h*.4,e,false);
+  if(S.phase==="play"||S.phase==="show"){/* how far she leans */const w=Math.min(220,W*.52),y=Math.round(H*.905),X0=W/2,th=Math.max(-1,Math.min(1,S.th||0)),bad=Math.abs(th)>.62;x.fillStyle="#0c0818";x.fillRect(X0-w/2-4,y-4,w+8,20);x.fillStyle="#c8283c";x.fillRect(X0-w/2,y,w,12);x.fillStyle="#d99a1c";x.fillRect(X0-w*.36,y,w*.72,12);x.fillStyle="#3f9a5a";x.fillRect(X0-w*.2,y,w*.4,12);x.fillStyle="#0c0818";x.fillRect(X0+th*w/2-7,y-8,14,28);x.fillStyle=bad?"#ff6b6b":"#fff";x.fillRect(X0+th*w/2-4,y-5,8,22);}},
+ close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){clearTimeout(S.to);RMK.back(S);S.done&&S.done(S.a>=3);}}};
+const now0=o=>o.now||performance.now(),calmQ=()=>RMK.calm();
 
 /* ---------- 3) four more chats each: the folk bouts, the province champions' group chat, small things ---------- */
 const RF_CHATS={
