@@ -69,7 +69,7 @@ const pvpOut = async (camp, r) => ({ c: await pvpTicket(camp, r.camp), name: r.n
 const fromGame = (req, env) => !!env.DEV || req.headers.get("Origin") === ORIGINS[0];
 const GAME_ONLY = ["/hof", "/lb", "/qlb", "/pvp/team", "/pvp/result", "/mg"];
 // v1.91.577 mini-game stages: one board per game, a camp's best score only. The number is the highest score the game can give (a bit above a perfect level 5).
-const MG = { mas: 16000, rkt: 4500, sail: 6000, storm: 7000, sing: 3200, fk_north: 9000, fk_isan: 9000, fk_central: 9000, fk_south: 9000, dl1: 6000, dl2: 5000, dl3: 6000, dl5: 9000 };
+const MG = { mas: 16000, rkt: 4500, sail: 8000, storm: 9000, sing: 3200, fk_north: 9000, fk_isan: 9000, fk_central: 9000, fk_south: 9000, dl1: 6000, dl2: 5000, dl3: 6000, dl5: 9000 };
 
 export default {
   async fetch(req, env, ctx) {
