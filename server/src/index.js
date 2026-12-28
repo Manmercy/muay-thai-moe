@@ -60,6 +60,11 @@ function pvpMember(m) {
 }
 const pvpOut = r => ({ c: r.camp, name: r.name, team: JSON.parse(r.team), pw: r.pw, r: r.r });
 
+// v1.91.577 mini-game stages: one board per game, a camp's best score only. The number is the highest score the game can give (a bit above a perfect level 5).
+const MG = { mas: 16000, rkt: 4500, sail: 8000, storm: 9000, sing: 3200, fk_north: 9000, fk_isan: 9000, fk_central: 9000, fk_south: 9000, dl1: 6000, dl2: 5000, dl3: 6000, dl5: 9000 };
+// this board is written by the live game only (env.DEV opens it for wrangler dev)
+const mgFromGame = (req, env) => !!env.DEV || req.headers.get("Origin") === ORIGINS[0];
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), p = url.pathname;
@@ -144,6 +149,30 @@ export default {
         const star = BAD.test(String(b.star || "")) ? "?" : (nameOk(b.star) || "?");
         await env.DB.prepare("INSERT INTO lb (camp, name, fights, wins, weeks, lv, star, honors, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (camp) DO UPDATE SET name = excluded.name, fights = excluded.fights, wins = excluded.wins, weeks = excluded.weeks, lv = excluded.lv, star = excluded.star, honors = excluded.honors")
           .bind(camp, name, fights, wins, weeks, lv, star, honors, Date.now()).run();
+        return json(req, { ok: true });
+      }
+      if (p === "/mg" && req.method === "GET") {
+        const g = String(url.searchParams.get("g") || ""), me = String(url.searchParams.get("me") || "");
+        if (!Object.hasOwn(MG, g)) return json(req, { ok: false, error: "game" }, 400);
+        const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM mg WHERE g = ?").bind(g).first()).n;
+        const top = (await env.DB.prepare("SELECT camp, name, sc, lv FROM mg WHERE g = ? ORDER BY sc DESC, t LIMIT 10").bind(g).all()).results.map(r => ({ c: r.camp.slice(0, 8), name: r.name, sc: r.sc, lv: r.lv }));
+        let mine = null;
+        if (/^[a-z0-9]{12,40}$/.test(me)) {
+          const r = await env.DB.prepare("SELECT * FROM mg WHERE camp = ? AND g = ?").bind(me, g).first();
+          if (r) mine = { sc: r.sc, lv: r.lv, rank: 1 + (await env.DB.prepare("SELECT COUNT(*) AS n FROM mg WHERE g = ? AND (sc > ? OR (sc = ? AND t < ?))").bind(g, r.sc, r.sc, r.t).first()).n };
+        }
+        return json(req, { ok: true, n, top, me: mine }, 200, { "Cache-Control": me ? "no-store" : "public, max-age=30" });
+      }
+      if (p === "/mg" && req.method === "POST") {
+        if (!mgFromGame(req, env)) return json(req, { ok: false, error: "origin" }, 403);
+        const b = await body(req, 600), id = await who(req), camp = String(b.camp || ""), g = String(b.g || "");
+        if (!/^[a-z0-9]{12,40}$/.test(camp)) return json(req, { ok: false, error: "bad camp" }, 400);
+        if (!(await allow(env, "mg:" + id, 3600, 90))) return json(req, { ok: false, error: "slow down" }, 429);
+        if (b.remove) { await env.DB.prepare("DELETE FROM mg WHERE camp = ?").bind(camp).run(); return json(req, { ok: true, removed: true }); }
+        const name = nameOk(b.name), sc = Math.floor(+b.sc || 0), lv = int(b.lv, 1, 5);
+        if (!name || BAD.test(name)) return json(req, { ok: false, error: "name" }, 400);
+        if (!Object.hasOwn(MG, g) || sc < 1 || sc > MG[g]) return json(req, { ok: false, error: "score" }, 400);
+        await env.DB.prepare("INSERT INTO mg (camp, g, name, sc, lv, t) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (camp, g) DO UPDATE SET name = excluded.name, lv = CASE WHEN excluded.sc > sc THEN excluded.lv ELSE lv END, t = CASE WHEN excluded.sc > sc THEN excluded.t ELSE t END, sc = MAX(sc, excluded.sc)").bind(camp, g, name, sc, lv, Date.now()).run();
         return json(req, { ok: true });
       }
       if (p === "/qlb" && req.method === "GET") {

@@ -26,3 +26,6 @@ CREATE TABLE IF NOT EXISTS pvp (camp TEXT PRIMARY KEY, name TEXT NOT NULL, team 
 CREATE INDEX IF NOT EXISTS pvp_r ON pvp (r, t);
 -- opponents served to a camp today: a result only counts against an opponent the server offered, once
 CREATE TABLE IF NOT EXISTS pvpq (camp TEXT NOT NULL, opp TEXT NOT NULL, day INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (camp, opp, day));
+-- v1.91.577 (Man, 28 Dec: "a leaderboard in each mini-game"): one row per camp and game, its best score only.
+CREATE TABLE IF NOT EXISTS mg (camp TEXT NOT NULL, g TEXT NOT NULL, name TEXT NOT NULL, sc INTEGER NOT NULL, lv INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (camp, g));
+CREATE INDEX IF NOT EXISTS mg_rank ON mg (g, sc DESC, t);
