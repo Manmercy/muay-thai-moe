@@ -120,21 +120,35 @@ const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null
 
 const EVENTS=[
  {id:"prologue",look:"train",bg:"bus",steps:[
-  /* v1.91.482 (Man, usability test: 37 taps before the first control) — trimmed from 21 beats to 12; each background (bus, letter, dusk camp) keeps its own line */
-  {n:"nar",t:"ฝนเพิ่งหยุด คุณมาถึงตำบลเล็ก ๆ ที่เคยอยู่ตอนเด็ก ในมือมีจดหมายฉบับสุดท้ายของปู่"},
-  {n:"nar",bg:"letter",t:"“ค่ายศิริชัยเป็นของหลานแล้ว เหลือนักมวยคนเดียวชื่อกะทิ ช่วยดูแลเธอด้วยนะ — ปู่ชัย”"},
-  {n:"nar",bg:"gymdusk",t:"ป้ายค่ายศิริชัยสีซีดจนแทบอ่านไม่ออก ข้างในยังมีเสียงหมัดกระทบกระสอบ"},
+  /* v1.91.571 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
+     (v1.91.482 had trimmed them), and the evening now runs straight on: the temple fair's loudspeakers across the fields → the stalls → the ring. Camera, rain and sound live in opening.js */
+  {n:"nar",t:"ฝนเพิ่งหยุด หลังนั่งรถบัสจากกรุงเทพฯ มาทั้งวัน คุณก็มาถึงตำบลเล็ก ๆ ที่เคยอยู่ตอนเด็ก"},
+  {n:"nar",bg:"letter",t:"บนเบาะข้าง ๆ มีจดหมายของปู่ ลายมือสั่นเครือ แต่ยังเป็นระเบียบ"},
+  {n:"nar",lt:1,t:"“ถึงหลานรัก ถ้าจดหมายนี้ถึงมือหลาน แปลว่าปู่ไปสบายแล้ว”"},
+  {n:"nar",lt:1,t:"“ค่ายมวยที่ปู่สร้างมาทั้งชีวิต ปู่ขอฝากไว้กับหลาน”"},
+  {n:"nar",lt:1,t:"“ตอนนี้เหลือนักมวยคนเดียว ชื่อกะทิ เด็กคนนี้มีหัวใจนักสู้ ช่วยดูแลเธอด้วยนะ — ปู่ชัย”"},
+  {n:"nar",bg:"gymdusk",t:"ป้ายค่ายศิริชัยสีซีดจนแทบอ่านไม่ออก แต่ข้างในยังมีเสียงหมัดกระทบกระสอบ ใครบางคนยังซ้อมอยู่"},
   {vid:"kati_meet"}, /* v1.91.374 (Man): an anime clip of Kati at the heavy bag, turning to see you */
-  {n:"kati",f:"surprised",t:"ใครน่ะ! …หลานปู่ชัยใช่ไหมคะ! หนูกะทิไงคะ จำได้แต่หน้า ชื่ออะไรนะคะ?"},
+  {n:"kati",f:"surprised",t:"ใครน่ะ! อ๊ะ ขอโทษค่ะ ได้ยินเสียงประตูแล้วตกใจ"},
   /* v1.91.358 (Man): the manager creator is skipped on a first visit, so Kati asks the name here — one box, the default is already filled in */
+  {n:"kati",f:"flustered",t:"เดี๋ยวนะ… หลานปู่ชัยใช่ไหมคะ! หนูกะทิไงคะ หนูจำได้แต่หน้า ชื่ออะไรนะคะ?"},
   {ask:"name"},
-  {n:"kati",f:"happy",t:"มาพอดีเลยค่ะ ช่วยดูจังหวะให้หนูสามหมัดนะคะ!"},
+  {n:"kati",f:"happy",t:G=>`${G.player.name}! ใช่ ๆ ปู่เรียกแบบนี้เลยค่ะ มาพอดีเลย ช่วยดูจังหวะให้หนูสามหมัดนะคะ!`},
   {play:"pbag"}, /* v1.91.567: the bicycle in the ditch is told between the punches */
-  {choice:[
+  {n:"kati",f:"sad",t:"ตอนนี้หนูเป็นนักมวยคนเดียวของค่ายค่ะ คนอื่นย้ายไปพยัคฆ์ทองกันหมดแล้ว"},
+  {n:"kati",f:"flustered",t:"แล้ว… คุณจะมาอยู่ที่นี่จริง ๆ เหรอคะ",choice:[
    {t:"ใช่ ปู่ฝากค่ายนี้ไว้ให้ดูแล",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"คุณปู่พูดถึงคุณบ่อยมากเลยค่ะ! ท่านบอกว่าสักวันคุณจะกลับมา"}]},
    {t:"อยากรู้ว่าค่ายนี้ยังไปต่อไหวไหม",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",t:"ไปไหวสิคะ! ขอแค่มีคนเชื่อในค่ายนี้อีกสักคน หนูจะพิสูจน์ให้ดูเอง"}]}]},
-  {n:"coach",t:"ฉันครูแดง ศิษย์รุ่นแรกของปู่เธอ พูดกันตรง ๆ ค่ายติดหนี้อยู่ 120,000 บาท ผ่อนเดือนละ 5,000"},
-  {n:"kati",f:"happy",t:"ถ้าคุณอยู่ หนูก็จะสู้ต่อค่ะ ฝากตัวด้วยนะคะ ผู้จัดการ!"}]},
+  {n:"nar",t:"ชายสูงวัยผมสีดอกเลาเดินออกมาจากหลังค่าย ผ้าขนหนูพาดบ่า แขนยังมีกล้ามแน่นเหมือนคนที่ไม่เคยหยุดซ้อม"},
+  {n:"coach",t:"ฉันครูแดง ศิษย์รุ่นแรกของปู่เธอ อยู่ค่ายนี้มาสามสิบปีแล้ว"},
+  {n:"coach",t:"พูดกันตรง ๆ ค่ายติดหนี้อยู่ 120,000 บาท ผ่อนเดือนละ 5,000"},
+  {n:"nar",t:"ไม่มีใครพูดอะไรอยู่พักใหญ่ กะทิกำผ้าพันมือแน่นขึ้น แต่ไม่หลบตา"},
+  {n:"kati",f:"happy",t:"ถ้าคุณอยู่ หนูก็จะสู้ต่อค่ะ ฝากตัวด้วยนะคะ ผู้จัดการ!"},
+  {n:"nar",bg:"camp_night",show:[],t:"ฟ้ามืดแล้ว เสียงลำโพงงานวัดลอยข้ามทุ่งมา คืนนี้เวทีมวยขาดนักชกอยู่หนึ่งคน"},
+  {n:"kati",f:"surprised",t:"ครูคะ! หนูขอชกเองค่ะ!"},
+  {n:"coach",t:"…เออ งั้นไปกันทั้งค่ายนี่แหละ"},
+  {n:"nar",bg:"fair",show:[],t:"ไฟงานวัด กลิ่นหมูปิ้ง เสียงปี่ดังมาจากเวที ทั้งค่ายมีกันอยู่สามคน แต่ไม่มีใครเดินช้าลงเลย"},
+  {card:"arc1"}]},
 
  {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[
   {n:"nar",t:"สามทุ่มแล้ว ไฟในค่ายยังเปิดอยู่ดวงเดียว กะทิกำลังเตะกระสอบที่ปะด้วยเทปกาว"},

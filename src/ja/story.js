@@ -120,21 +120,35 @@ const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null
 
 const EVENTS=[
  {id:"prologue",look:"train",bg:"bus",steps:[
-  /* v1.91.482 (Man, usability test: 37 taps before the first control) — trimmed from 21 beats to 12; each background (bus, letter, dusk camp) keeps its own line */
-  {n:"nar",t:"雨が上がったばかりだ。あなたは子どもの頃に暮らした小さな町に着いた。手にはおじいさんの最後の手紙がある"},
-  {n:"nar",bg:"letter",t:"「シリチャイジムはもうお前のものだ。残っている選手はカティという子ひとりだけ。どうか面倒を見てやってくれ — チャイじいさん」"},
-  {n:"nar",bg:"gymdusk",t:"シリチャイジムの看板は色あせて、ほとんど読めない。それでも中からはサンドバッグを打つ音が聞こえる"},
+  /* v1.91.571 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
+     (v1.91.482 had trimmed them), and the evening now runs straight on: the temple fair's loudspeakers across the fields → the stalls → the ring. Camera, rain and sound live in opening.js */
+  {n:"nar",t:"雨が上がったばかりだ。バンコクからバスに揺られて丸一日、あなたは子どもの頃に暮らした小さな町に着いた"},
+  {n:"nar",bg:"letter",t:"隣の席に、おじいさんの手紙がある。震えてはいるけれど、きちんと整った字だ"},
+  {n:"nar",lt:1,t:"「かわいい孫へ。この手紙が届いたなら、じいちゃんはもう安らかに旅立ったということだ」"},
+  {n:"nar",lt:1,t:"「じいちゃんが一生をかけて作ったジムを、お前に託したい」"},
+  {n:"nar",lt:1,t:"「残っている選手はひとりだけ、カティという子だ。あの子には闘う心がある。どうか面倒を見てやってくれ — チャイじいさん」"},
+  {n:"nar",bg:"gymdusk",t:"シリチャイジムの看板は色あせて、ほとんど読めない。それでも中からはサンドバッグを打つ音がする。誰かがまだ練習している"},
   {vid:"kati_meet"}, /* v1.91.374 (Man): an anime clip of Kati at the heavy bag, turning to see you */
-  {n:"kati",f:"surprised",t:"だれっ！？…チャイおじいちゃんのお孫さんですよね！カティです！顔は覚えてるんですけど、お名前、何でしたっけ？"},
+  {n:"kati",f:"surprised",t:"だれっ！？あっ、ごめんなさい！扉の音がして、びっくりしちゃって"},
   /* v1.91.358 (Man): the manager creator is skipped on a first visit, so Kati asks the name here — one box, the default is already filled in */
+  {n:"kati",f:"flustered",t:"待って…チャイおじいちゃんのお孫さんですよね！カティです！顔は覚えてるんですけど、お名前、何でしたっけ？"},
   {ask:"name"},
-  {n:"kati",f:"happy",t:"ちょうどよかったです！パンチ三発、タイミングを見てもらえますか？"},
+  {n:"kati",f:"happy",t:G=>`${G.player.name}！そうそう、おじいちゃんもそう呼んでました！ちょうどよかった、パンチ三発、タイミングを見てもらえますか？`},
   {play:"pbag"}, /* v1.91.567: the bicycle in the ditch is told between the punches */
-  {choice:[
+  {n:"kati",f:"sad",t:"今、このジムの選手はわたしひとりなんです。ほかのみんなは黄金虎に移っちゃって"},
+  {n:"kati",f:"flustered",t:"それで…本当に、ここにいてくれるんですか？",choice:[
    {t:"そう。じいちゃんにこのジムを任された",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"おじいちゃん、あなたのことをよく話してたんですよ！いつか必ず帰ってくるって"}]},
    {t:"このジムがまだやっていけるのか知りたい",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",t:"やっていけますよ！このジムを信じてくれる人があとひとりいれば、わたしが証明してみせます"}]}]},
-  {n:"coach",t:"わしはクルー・デーン。おまえのじいさんの一番弟子だ。はっきり言う。ジムの借金は120,000バーツ、毎月5,000ずつ返してる"},
-  {n:"kati",f:"happy",t:"あなたが残ってくれるなら、わたしも戦い続けます。よろしくお願いします、マネージャー！"}]},
+  {n:"nar",t:"白髪まじりの老人がジムの裏から出てきた。肩にタオルをかけ、腕は今も練習をやめたことのない人のように引き締まっている"},
+  {n:"coach",t:"わしはクルー・デーン。おまえのじいさんの一番弟子だ。このジムにはもう三十年いる"},
+  {n:"coach",t:"はっきり言う。ジムの借金は120,000バーツ、毎月5,000ずつ返してる"},
+  {n:"nar",t:"しばらく誰も口を開かなかった。カティはバンテージをぎゅっと握りしめた。それでも目はそらさない"},
+  {n:"kati",f:"happy",t:"あなたが残ってくれるなら、わたしも戦い続けます。よろしくお願いします、マネージャー！"},
+  {n:"nar",bg:"camp_night",show:[],t:"日が暮れた。縁日のスピーカーの声が田んぼの向こうから流れてくる。今夜のリングは、選手がひとり足りないらしい"},
+  {n:"kati",f:"surprised",t:"クルー！わたしに闘わせてください！"},
+  {n:"coach",t:"…よし。じゃあジム全員で行くか"},
+  {n:"nar",bg:"fair",show:[],t:"縁日の灯り、焼き豚串の匂い、リングから響く笛の音。ジム全員といっても三人だけ。それでも、誰も足をゆるめない"},
+  {card:"arc1"}]},
 
  {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[
   {n:"nar",t:"夜の九時。ジムの明かりはひとつだけ点いている。カティがガムテープで補修したサンドバッグを蹴っている"},

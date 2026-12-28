@@ -120,21 +120,35 @@ const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null
 
 const EVENTS=[
  {id:"prologue",look:"train",bg:"bus",steps:[
-  /* v1.91.482 (Man, usability test: 37 taps before the first control) — trimmed from 21 beats to 12; each background (bus, letter, dusk camp) keeps its own line */
-  {n:"nar",t:"雨刚停。你来到小时候住过的小镇，手里拿着爷爷的最后一封信"},
-  {n:"nar",bg:"letter",t:"“诗里猜拳馆已经是你的了。剩下的选手只有一个叫卡蒂的孩子，请替我照顾她 — 猜爷爷”"},
-  {n:"nar",bg:"gymdusk",t:"诗里猜拳馆的招牌已经褪色，几乎认不出字。可是里面传来打沙袋的声音"},
+  /* v1.91.571 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
+     (v1.91.482 had trimmed them), and the evening now runs straight on: the temple fair's loudspeakers across the fields → the stalls → the ring. Camera, rain and sound live in opening.js */
+  {n:"nar",t:"雨刚停。从曼谷坐了一整天的大巴，你终于回到了小时候住过的小镇"},
+  {n:"nar",bg:"letter",t:"旁边的座位上放着爷爷的信。笔迹有些颤抖，却依然工整"},
+  {n:"nar",lt:1,t:"“亲爱的孩子，如果你收到这封信，说明爷爷已经安心地走了。”"},
+  {n:"nar",lt:1,t:"“爷爷用一辈子建起来的拳馆，就托付给你了。”"},
+  {n:"nar",lt:1,t:"“现在只剩一个选手，名叫卡蒂。这孩子有一颗战士的心，请替我照顾她 — 猜爷爷”"},
+  {n:"nar",bg:"gymdusk",t:"诗里猜拳馆的招牌已经褪色，几乎认不出字。可是里面还传来打沙袋的声音，有人还在训练"},
   {vid:"kati_meet"}, /* v1.91.374 (Man): an anime clip of Kati at the heavy bag, turning to see you */
-  {n:"kati",f:"surprised",t:"谁呀！…你是差爷爷的孙辈吧！我是卡蒂呀！脸我记得，名字叫什么来着？"},
+  {n:"kati",f:"surprised",t:"谁呀！啊，对不起！听到开门声吓了我一跳"},
   /* v1.91.358 (Man): the manager creator is skipped on a first visit, so Kati asks the name here — one box, the default is already filled in */
+  {n:"kati",f:"flustered",t:"等等…你是猜爷爷的孙辈吧！我是卡蒂呀！脸我记得，名字叫什么来着？"},
   {ask:"name"},
-  {n:"kati",f:"happy",t:"来得正好！帮我看三拳的节奏，好吗？"},
+  {n:"kati",f:"happy",t:G=>`${G.player.name}！对对，爷爷就是这么叫你的！来得正好，帮我看三拳的节奏，好吗？`},
   {play:"pbag"}, /* v1.91.567: the bicycle in the ditch is told between the punches */
-  {choice:[
+  {n:"kati",f:"sad",t:"现在拳馆里只剩我一个选手了，其他人都转去黄金虎了"},
+  {n:"kati",f:"flustered",t:"那…你真的要留在这里吗？",choice:[
    {t:"嗯，爷爷把这间拳馆托付给我了",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"爷爷老是提起你哦！他说你总有一天一定会回来"}]},
    {t:"我想知道这间拳馆还撑不撑得下去",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",t:"撑得下去！只要再有一个人相信这间拳馆，我就证明给大家看"}]}]},
-  {n:"coach",t:"我是丹师傅，你爷爷的第一个徒弟。直说吧，拳馆欠着120,000泰铢，每月还5,000"},
-  {n:"kati",f:"happy",t:"你要是肯留下来，我也会继续打下去。请多指教，经理！"}]},
+  {n:"nar",t:"一位头发花白的老人从拳馆后面走出来，肩上搭着毛巾，手臂依然结实，像是从没停过训练"},
+  {n:"coach",t:"我是丹师傅，你爷爷的第一个徒弟，在这间拳馆待了三十年了"},
+  {n:"coach",t:"直说吧，拳馆欠着120,000泰铢，每月还5,000"},
+  {n:"nar",t:"好一会儿没有人说话。卡蒂把手上的缠手带攥得更紧，却没有移开目光"},
+  {n:"kati",f:"happy",t:"你要是肯留下来，我也会继续打下去。请多指教，经理！"},
+  {n:"nar",bg:"camp_night",show:[],t:"天黑了。庙会的喇叭声飘过田野，说今晚的擂台还缺一名选手"},
+  {n:"kati",f:"surprised",t:"师傅！让我去打吧！"},
+  {n:"coach",t:"…行，那就全拳馆一起去"},
+  {n:"nar",bg:"fair",show:[],t:"庙会的灯火，烤猪肉串的香味，擂台那边传来笛声。整个拳馆只有三个人，却没有一个人放慢脚步"},
+  {card:"arc1"}]},
 
  {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[
   {n:"nar",t:"晚上九点，拳馆只亮着一盏灯，卡蒂正在踢那个用胶带补过的沙袋"},

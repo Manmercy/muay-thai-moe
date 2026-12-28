@@ -120,21 +120,35 @@ const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null
 
 const EVENTS=[
  {id:"prologue",look:"train",bg:"bus",steps:[
-  /* v1.91.482 (Man, usability test: 37 taps before the first control) — trimmed from 21 beats to 12; each background (bus, letter, dusk camp) keeps its own line */
-  {n:"nar",t:"The rain has just stopped. You arrive in the little town you lived in as a child, Grandpa's last letter in your hand."},
-  {n:"nar",bg:"letter",t:"“Sirichai Camp is yours now. There's one fighter left, Kati. Please look after her. — Grandpa Chai”"},
-  {n:"nar",bg:"gymdusk",t:"The Sirichai Camp sign has faded until you can barely read it. Inside, someone is still hitting the bag."},
+  /* v1.91.571 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
+     (v1.91.482 had trimmed them), and the evening now runs straight on: the temple fair's loudspeakers across the fields → the stalls → the ring. Camera, rain and sound live in opening.js */
+  {n:"nar",t:"The rain has just stopped. After a whole day on the bus from Bangkok, you're back in the little town you lived in as a child."},
+  {n:"nar",bg:"letter",t:"Grandpa's letter lies on the seat beside you. The handwriting shakes, but every line is still straight."},
+  {n:"nar",lt:1,t:"“My dear grandchild, if this letter has reached you, then I have gone to my rest.”"},
+  {n:"nar",lt:1,t:"“The camp I spent my whole life building, I leave in your hands.”"},
+  {n:"nar",lt:1,t:"“Only one fighter is left. Her name is Kati, and she has a fighter's heart. Please look after her. — Grandpa Chai”"},
+  {n:"nar",bg:"gymdusk",t:"The Sirichai Camp sign has faded until you can barely read it. But inside, fists are still hitting a bag. Someone is still training."},
   {vid:"kati_meet"}, /* v1.91.374 (Man): an anime clip of Kati at the heavy bag, turning to see you */
-  {n:"kati",f:"surprised",t:"Who's there?! …You're Grandpa Chai's grandkid, aren't you! It's me, Kati! I remember your face, but what was your name again?"},
+  {n:"kati",f:"surprised",t:"Who's there?! Ah, sorry! I heard the door and it made me jump."},
   /* v1.91.358 (Man): the manager creator is skipped on a first visit, so Kati asks the name here — one box, the default is already filled in */
+  {n:"kati",f:"flustered",t:"Wait… you're Grandpa Chai's grandkid, aren't you! It's me, Kati! I remember your face, but what was your name again?"},
   {ask:"name"},
-  {n:"kati",f:"happy",t:"Perfect timing! Watch my rhythm for three punches, okay?"},
+  {n:"kati",f:"happy",t:G=>`${G.player.name}! Yes, that's what Grandpa called you! Perfect timing. Watch my rhythm for three punches, okay?`},
   {play:"pbag"}, /* v1.91.567: the bicycle in the ditch is told between the punches */
-  {choice:[
+  {n:"kati",f:"sad",t:"I'm the only fighter left here now. Everyone else moved over to Golden Tiger."},
+  {n:"kati",f:"flustered",t:"So… are you really going to stay here?",choice:[
    {t:"Yes. Grandpa asked me to take care of the camp",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"Grandpa talked about you all the time! He said you would come back someday."}]},
    {t:"I want to know if the camp can keep going",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",t:"It can! If just one more person believes in this place, I will prove it."}]}]},
-  {n:"coach",t:"I'm Kru Daeng, your grandfather's first student. I'll be straight with you: the camp owes 120,000 baht, paid back 5,000 a month"},
-  {n:"kati",f:"happy",t:"If you stay, I will keep fighting. I am in your hands, Manager!"}]},
+  {n:"nar",t:"A grey-haired man steps out from behind the camp with a towel over his shoulder. His arms are still strong, like someone who never stopped training."},
+  {n:"coach",t:"I'm Kru Daeng, your grandfather's first student. Thirty years I've been in this camp."},
+  {n:"coach",t:"I'll be straight with you. The camp owes 120,000 baht, paid back 5,000 a month."},
+  {n:"nar",t:"For a long moment nobody says anything. Kati grips her hand wraps tighter, but she doesn't look away."},
+  {n:"kati",f:"happy",t:"If you stay, I will keep fighting. I am in your hands, Manager!"},
+  {n:"nar",bg:"camp_night",show:[],t:"Night has fallen. The temple fair's loudspeakers drift across the fields: the ring is one fighter short tonight."},
+  {n:"kati",f:"surprised",t:"Kru! Let me fight!"},
+  {n:"coach",t:"…All right. Then the whole camp's going."},
+  {n:"nar",bg:"fair",show:[],t:"Fairground lights, the smell of grilled pork, the pi horn calling from the ring. The whole camp is only three people, but none of them slows down."},
+  {card:"arc1"}]},
 
  {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[
   {n:"nar",t:"Nine at night. One light is still on in camp; Kati is kicking a heavy bag patched with duct tape"},

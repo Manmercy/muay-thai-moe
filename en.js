@@ -3234,21 +3234,35 @@ const heartTier=(lv,id)=>{const st=typeof G!=="undefined"&&G?relState(G,id):null
 
 const EVENTS=[
  {id:"prologue",look:"train",bg:"bus",steps:[
-  /* v1.91.482 (Man, usability test: 37 taps before the first control) — trimmed from 21 beats to 12; each background (bus, letter, dusk camp) keeps its own line */
-  {n:"nar",t:"The rain has just stopped. You arrive in the little town you lived in as a child, Grandpa's last letter in your hand."},
-  {n:"nar",bg:"letter",t:"“Sirichai Camp is yours now. There's one fighter left, Kati. Please look after her. — Grandpa Chai”"},
-  {n:"nar",bg:"gymdusk",t:"The Sirichai Camp sign has faded until you can barely read it. Inside, someone is still hitting the bag."},
+  /* v1.91.571 (Man, 28 Dec: "the opening was cut so short it lost the game's atmosphere — I want 10/10"): the grandfather's letter, the faded sign, Kru Daeng walking out and the silence after the debt are back
+     (v1.91.482 had trimmed them), and the evening now runs straight on: the temple fair's loudspeakers across the fields → the stalls → the ring. Camera, rain and sound live in opening.js */
+  {n:"nar",t:"The rain has just stopped. After a whole day on the bus from Bangkok, you're back in the little town you lived in as a child."},
+  {n:"nar",bg:"letter",t:"Grandpa's letter lies on the seat beside you. The handwriting shakes, but every line is still straight."},
+  {n:"nar",lt:1,t:"“My dear grandchild, if this letter has reached you, then I have gone to my rest.”"},
+  {n:"nar",lt:1,t:"“The camp I spent my whole life building, I leave in your hands.”"},
+  {n:"nar",lt:1,t:"“Only one fighter is left. Her name is Kati, and she has a fighter's heart. Please look after her. — Grandpa Chai”"},
+  {n:"nar",bg:"gymdusk",t:"The Sirichai Camp sign has faded until you can barely read it. But inside, fists are still hitting a bag. Someone is still training."},
   {vid:"kati_meet"}, /* v1.91.374 (Man): an anime clip of Kati at the heavy bag, turning to see you */
-  {n:"kati",f:"surprised",t:"Who's there?! …You're Grandpa Chai's grandkid, aren't you! It's me, Kati! I remember your face, but what was your name again?"},
+  {n:"kati",f:"surprised",t:"Who's there?! Ah, sorry! I heard the door and it made me jump."},
   /* v1.91.358 (Man): the manager creator is skipped on a first visit, so Kati asks the name here — one box, the default is already filled in */
+  {n:"kati",f:"flustered",t:"Wait… you're Grandpa Chai's grandkid, aren't you! It's me, Kati! I remember your face, but what was your name again?"},
   {ask:"name"},
-  {n:"kati",f:"happy",t:"Perfect timing! Watch my rhythm for three punches, okay?"},
+  {n:"kati",f:"happy",t:G=>`${G.player.name}! Yes, that's what Grandpa called you! Perfect timing. Watch my rhythm for three punches, okay?`},
   {play:"pbag"}, /* v1.91.567: the bicycle in the ditch is told between the punches */
-  {choice:[
+  {n:"kati",f:"sad",t:"I'm the only fighter left here now. Everyone else moved over to Golden Tiger."},
+  {n:"kati",f:"flustered",t:"So… are you really going to stay here?",choice:[
    {t:"Yes. Grandpa asked me to take care of the camp",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"Grandpa talked about you all the time! He said you would come back someday."}]},
    {t:"I want to know if the camp can keep going",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",t:"It can! If just one more person believes in this place, I will prove it."}]}]},
-  {n:"coach",t:"I'm Kru Daeng, your grandfather's first student. I'll be straight with you: the camp owes 120,000 baht, paid back 5,000 a month"},
-  {n:"kati",f:"happy",t:"If you stay, I will keep fighting. I am in your hands, Manager!"}]},
+  {n:"nar",t:"A grey-haired man steps out from behind the camp with a towel over his shoulder. His arms are still strong, like someone who never stopped training."},
+  {n:"coach",t:"I'm Kru Daeng, your grandfather's first student. Thirty years I've been in this camp."},
+  {n:"coach",t:"I'll be straight with you. The camp owes 120,000 baht, paid back 5,000 a month."},
+  {n:"nar",t:"For a long moment nobody says anything. Kati grips her hand wraps tighter, but she doesn't look away."},
+  {n:"kati",f:"happy",t:"If you stay, I will keep fighting. I am in your hands, Manager!"},
+  {n:"nar",bg:"camp_night",show:[],t:"Night has fallen. The temple fair's loudspeakers drift across the fields: the ring is one fighter short tonight."},
+  {n:"kati",f:"surprised",t:"Kru! Let me fight!"},
+  {n:"coach",t:"…All right. Then the whole camp's going."},
+  {n:"nar",bg:"fair",show:[],t:"Fairground lights, the smell of grilled pork, the pi horn calling from the ring. The whole camp is only three people, but none of them slows down."},
+  {card:"arc1"}]},
 
  {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[
   {n:"nar",t:"Nine at night. One light is still on in camp; Kati is kicking a heavy bag patched with duct tape"},
@@ -9618,7 +9632,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.570";
+const VERSION="1.91.571";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -9653,7 +9667,7 @@ const FMOOD=m=>m==="surprised"?"flustered":m==="pout"?"sad":["happy","sad","angr
 /* v1.91.412 (Man): in Quick Mode the coach is Chomphu, a friend who pulls you in as manager (Kru Daeng's daughter, never said outright). Story Mode keeps Kru Daeng. */
 const QCOACH_NAME="Chomphu",qCoachOn=()=>typeof casualOn==="function"&&typeof G!=="undefined"&&casualOn(G),coachNm=()=>qCoachOn()?QCOACH_NAME:"Kru Daeng";
 const qCoachArt=mood=>"qcoach"+(["happy","flustered","playful"].includes(mood)?"_happy":["angry","sad","pout","serious"].includes(mood)?"_angry":mood==="surprised"?"_surprised":"");
-const stand=(id,look,mood)=>{if(id==="coach"&&qCoachOn())return `${ASSET}${qCoachArt(mood)}.webp`;if(id==="coach"&&typeof xmasOn==="function"&&xmasOn())look="xmas"; /* v1.91.355 (Man): Kru Daeng is Santa all through the festival */if(look==="xmas"&&typeof xmasArt==="function"){const k=xmasArt(id,mood);if(k)return `${ASSET}${k}.webp`;}if(look==="xfun"&&typeof xfunArt==="function"){const k=xfunArt(id);if(k)return `${ASSET}${k}.webp`;} /* v1.91.288 Christmas event outfits */
+const stand=(id,look,mood)=>{if(id==="coach"&&qCoachOn())return `${ASSET}${qCoachArt(mood)}.webp`;if(id==="coach"&&typeof xmasOn==="function"&&xmasOn()&&!opNight())look="xmas"; /* v1.91.355 (Man): Kru Daeng is Santa all through the festival */if(look==="xmas"&&typeof xmasArt==="function"){const k=xmasArt(id,mood);if(k)return `${ASSET}${k}.webp`;}if(look==="xfun"&&typeof xfunArt==="function"){const k=xfunArt(id);if(k)return `${ASSET}${k}.webp`;} /* v1.91.288 Christmas event outfits */
   if(id==="coach")return `${ASSET}coach.png`;
   // v1.81: Loy Krathong Thai dress — happy + flustered art only; gold-tier players can dress the girls in it off-stage
   /* v1.91.97 (Man): the Thai dress is for the Loy Krathong event only — no more swapping casual for it in other scenes */
@@ -11751,12 +11765,13 @@ function sceneNext(){const S=UI.scene;if(!S)return;
     if(st.choice||st.choiceFn){S.cur={choice:(st.choice||st.choiceFn(G))};render();return;}
     if(st.play){S.i++;if(!S.skp&&st.play==="pbag"&&typeof PBAG!=="undefined"){try{if(PBAG.open(sceneNext))return;}catch(e){console.warn("pbag",e);}}continue;}
     if(st.vid){S.i++;if(sceneVid(st.vid,sceneNext))return;continue;}
+    if(st.card){S.i++;if(!S.skp&&typeof opCard==="function"&&opCard(st.card,sceneNext))return;continue;}
     if(st.ask==="name"){if(!(S.cur&&S.cur.ask))UI.vnameVal=null;S.cur={choice:[],ask:"name",n:"kati",f:"flustered"};render();return;} /* v1.91.358: type the manager's name inside the prologue */
     const rawN=val(st.n),npcF=G&&G.F[rawN]&&G.F[rawN].prodigy?G.F[rawN]:null,n=npcF?"npc":rawN,speakerWho=val(st.who)||(npcF&&npcF.name)||st.who;S.lookOf=S.lookOf||{};
     // v1.8: each character keeps one outfit for the whole scene
     const look=castId(n)?(S.lookOf[n]=(st.relook&&st.l)||S.lookOf[n]||(st.l==="train"?"fight":st.l)||S.look):(st.l||S.look); /* v1.91.483: relook — she changes clothes mid-scene (the Christmas costume reveal) */
     if(n==="me"&&st.mf){S.mgr=true;S.mf=st.mf;}
-    S.cur={n,f:ybGrin(n,val(st.f)||"happy",val(st.t),st.l||S.look),t:nameCall(n,val(st.t)),look,who:speakerWho,mf:st.mf||null,cg:st.cg||null,tel:n==="coach"&&!S.coachOK&&!!(G&&((G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)||(G.region&&G.region.trip&&G.region.trip.noCoach&&G.region.trip.abs===gameWeek(G))))}; /* v1.91.87: left at camp on a trip → he phones in */
+    S.cur={lt:st.lt||0,n,f:ybGrin(n,val(st.f)||"happy",val(st.t),st.l||S.look),t:nameCall(n,val(st.t)),look,who:speakerWho,mf:st.mf||null,cg:st.cg||null,tel:n==="coach"&&!S.coachOK&&!!(G&&((G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)||(G.region&&G.region.trip&&G.region.trip.noCoach&&G.region.trip.abs===gameWeek(G))))}; /* v1.91.87: left at camp on a trip → he phones in */
     if(st.show)S.cast=st.show.map(x=>({id:x.id,f:x.f||"happy",look:S.lookOf[x.id]||x.l||look,back:!!x.back}));
     if(n==="npc"){const im=npcImg({...st,who:speakerWho});if(im)S.cast=[{id:"npc:"+im,f:"happy",look}];}
     if(n==="coach"){S.cast=[{id:"coach",f:"happy",look}];}           // the coach always stands alone
@@ -11837,7 +11852,7 @@ function sceneHTML(){const S=UI.scene,c=S.cur||{};const sp=c.n==="coach"?(qCoach
   const who=c.n==="me"?esc(G.player.name):c.n==="nar"?"":esc(sp.name||"");
   const spk=c.n||S.lastN;if(c.n)S.lastN=c.n;
   /* v1.91.490 (Man, 15 Dec): the camp at night wears its Christmas lights during the event (same switch as the Christmas buildings) */
-  const bgKey=(S.bg==="gym"||S.bg==="camp")?gymBg():S.bg==="camp_night"&&typeof xmasOn==="function"&&xmasOn()&&SETTINGS.xcamp!==false?"bg_camp_night_xmas.webp":BGIMG[S.bg];
+  const bgKey=(S.bg==="gym"||S.bg==="camp")?gymBg():S.bg==="camp_night"&&typeof xmasOn==="function"&&xmasOn()&&!opNight()&&SETTINGS.xcamp!==false?"bg_camp_night_xmas.webp":BGIMG[S.bg];
   /* v1.91.68 (Man): the manager stands on stage at the girls' scale once he has a face line (left, the girl moves right) */
   /* v1.91.68 (Man): players can hide him (Settings) — the "try in a scene" preview always shows him */
   const mOn=S.mgr&&(S.mlook||SETTINGS.mgrShow!==false);
@@ -12465,7 +12480,7 @@ function vnType(){const el=document.querySelector(".vn .vbox .txt");const S=UI.s
   if(UI.twKey===S.cur&&UI.twDone){return;}
   if(UI.twKey!==S.cur){UI.twKey=S.cur;UI.twDone=JUICE_RM()||!full;UI.twT0=performance.now();}
   if(UI.twDone)return;const seg=typeof Intl!=="undefined"&&Intl.Segmenter?[...new Intl.Segmenter("th",{granularity:"grapheme"}).segment(full)].map(x=>x.segment):[...full];
-  const cps=SETTINGS.textSpeed==="fast"?120:70; /* v1.91.482: 45 → 70 a second, so one tap per line is enough more often */el.style.minHeight=el.offsetHeight+"px";
+  const cps=(SETTINGS.textSpeed==="fast"?120:70)*(S.cur.lt?.5:1); /* v1.91.482: 45 → 70 a second, so one tap per line is enough more often */el.style.minHeight=el.offsetHeight+"px";
   const nx=document.querySelector(".vn .nextc");if(nx)nx.style.visibility="hidden";
   let last=-1;const step=t=>{if(UI.twKey!==S.cur||!el.isConnected)return;const n=Math.min(seg.length,Math.floor((t-UI.twT0)/1000*cps));
     if(n!==last){el.textContent=seg.slice(0,n).join("");if(n%3===0&&n>last&&n<seg.length&&AU.tick)AU.tick();last=n;}
@@ -12565,9 +12580,8 @@ function oilPoured(C){C.phase="rub";C.t0=performance.now();AU.sfx("plan");render
     const k=document.querySelector(".oilknob");if(k)k.style.left=`calc(${(x*100).toFixed(1)}% - ${(x*56).toFixed(1)}px + 6px)`;if(x>=.95){drag=null;oilPoured(C);}});
   const up=()=>{if(!drag)return;drag=null;const k=document.querySelector(".oilknob");if(k){k.style.transition="left .2s";k.style.left="6px";setTimeout(()=>{if(k)k.style.transition="";},220);}};
   document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);})();
-/* v1.91.516 (Man: "too much to read"): a new camp picks from three orders in its first weeks (attack, defend, and Kru Daeng's own pick or the counter); all six open in week 6 */
-function nbCorner(U,F,rec){if(typeof nbq!=="function"||!nbq()||(U.b&&U.b.dream))return Object.keys(CORNER);const M=U.o3=U.o3||{};
-  return M[F.round]=M[F.round]||["push","defend",["push","defend","none"].includes(rec)?"counter":rec];}
+/* v1.91.571 (Man, 28 Dec: "why are there only this few tactics left?"): all six orders from the very first fight — v1.91.516 had cut a new camp's first weeks to three, but the orders are the game, not reading */
+function nbCorner(){return Object.keys(CORNER);}
 function cornerHTML(F){const U=UI.fight,C=U.care,A=F.A,B=F.B,c=F.cards[F.cards.length-1]||[10,10];const rec=aiCorner(F,A,B);
   const note=B.sta<40?"Opponent is fading":A.sta<40?"We're low on energy":A.rlanded<B.rlanded-2?"We took a lot this round":B.legs>20?"Opponent's legs getting heavy":A.rage?"Still in blood-boil!":"";
   const slots=(C.need||[]).map((k,i)=>{const g=C.got[i];return `<span class="cslot ${g==null?"":g===k?"ok":"bad"}" title="${CARE[k].name}" aria-label="${i+1}. ${CARE[k].name}"><i class="cn">${i+1}</i>${PIX[k]}</span>`;}).join('<i class="arr">›</i>');
@@ -13064,7 +13078,7 @@ const ACT={
   ctab:d=>{if(!UI.creator)return;UI.creator.name=(document.getElementById("pname")||{}).value||UI.creator.name;crSeed();UI.creator.tab=d.v;render();},
   startGame:()=>{const c=UI.creator;c.name=((document.getElementById("pname")||{}).value||"").trim()||(c.gender==="m"?"Ton":"Dao");
     crSeed();const {name,diff,seed,...look}=c;G=newGame({name,gender:c.gender,diff:diff||"normal",avatar:look,seed:seedFrom(seed)});if(seed&&!/^\d{1,10}$/.test(seed))G.seedText=seed;G.newsSeen=PATCH.id;genOffers(G);UI.creator=null;UI.tab="home";G.seen.prologue=true;AU.resume();AU.startMusic("date");
-    G.gt=1;G.ob=1;G.seen.spot=true; /* v1.91.324: new camps learn by doing (gtour.js) instead of the spotlight tour */vidWarm("kati_meet");playScene(EVENTS[0].steps,()=>{save();UI.tab="home";UI.spot=G.gt?null:0;AU.startMusic("hub");render();},{bg:"bus",look:"train"});},
+    G.gt=1;G.ob=1;G.seen.spot=true; /* v1.91.324: new camps learn by doing (gtour.js) instead of the spotlight tour */vidWarm("kati_meet");opStart(()=>{save();UI.tab="home";UI.spot=G.gt?null:0;AU.startMusic("hub");render();});},
   continue:()=>{let si=0;for(let i=1;i<=SLOTS;i++)if(loadSlot(i)){si=i;break;}if(!si)return;backupSlot(si);const s=safeFix(loadSlot(si));if(!s){toast("This save can't be opened in this version. Nothing was deleted");return;}G=s;UI.slot=si;tabClaim(si);UI.tab="home";UI.modal=null;withArt(()=>{AU.startMusic("hub");if(G.ended){UI.ending=endingScene(G);}maybeWhatsNew();render();});},
   exportsave:()=>exportSave(),
   bakslot:d=>{const i=+d.v,b=bakInfo(i);if(!b||loadSlot(i))return;UI.modal={type:"confirm",title:"Restore the old save in this slot?",text:`This save was kept when the game updated (week ${b.week} · v${b.ver}) You'll continue from there.`,yes:"bakslotyes"};UI.bakSlot=i;render();},
@@ -30254,7 +30268,7 @@ const PBAG={st:null,el:()=>document.getElementById("pbag"),
  end(skip){const S=this.st,el=this.el();if(!S)return;const n=S.q.filter(q=>q===2).length;RMK.back(S);this.st=null;document.removeEventListener("keydown",this.kf,true);if(el)el.remove();G.flags=G.flags||{};if(!skip&&S.q.length>=3){G.flags.pbag=n;add(G,"kati","bond",n===3?2:1);}try{window.MTM_STATS&&MTM_STATS.track("pbag_done",{n,skip:skip?1:0});}catch(e){}S.done();},
  paint(x,W,H,now){const S=this.st;if(S.S&&UI.scene!==S.S||S.S&&S.S.i!==S.i0){setTimeout(()=>{if(this.st===S){RMK.back(S);this.st=null;const e=this.el();if(e)e.remove();document.removeEventListener("keydown",this.kf,true);}},0);return;} /* the scene was skipped from outside */
   const z=this.z(W,H),gy=this.gy(H),cx=W/2,calm=RMK.calm(),fin=S.ph==="fin",hit=S.ph==="hit",bx=cx+44*z,sc=1.5*z,by=gy-168*z;
-  if(!RMK.cover(x,"gym1.webp",0,0,W,H,.5,1,1.02))RMK.grad(x,0,0,W,H,"#3a2418","#6a4428");RMK.grad(x,0,0,W,H,"rgba(20,10,30,.1)","rgba(20,10,30,.1)","rgba(20,10,30,.62)");
+  if(!RMK.cover(x,"gym1.webp",0,0,W,H,.5,1,1.02))RMK.grad(x,0,0,W,H,"#3a2418","#6a4428");RMK.grad(x,0,0,W,H,"rgba(20,10,30,.1)","rgba(20,10,30,.1)","rgba(20,10,30,.62)");if(S.S&&S.S.op){x.save();x.globalCompositeOperation="multiply";RMK.grad(x,0,0,W,H,"#8a62a0","#e89a68","#7a5078");x.restore();} /* dusk, as in the scene around it */
   if(fin&&!calm){x.fillStyle=`rgba(10,6,24,${Math.min(.55,S.h*1.6)})`;x.fillRect(0,0,W,H);x.save();x.translate(cx,gy-90*z);for(let i=0;i<14;i++){x.rotate(6.283/14);x.fillStyle=`rgba(255,211,77,${.1+.08*Math.sin(now/90+i)})`;x.beginPath();x.moveTo(0,0);x.lineTo(W*1.2,-14*z);x.lineTo(W*1.2,14*z);x.fill();}x.restore();}
   const h=hit?S.h:fin?Math.max(0,S.h-.62):9,pw=hit?[.1,.2,.34][S.hq]:fin&&S.boom?.72:0,sw=pw*Math.sin(h*9)*Math.exp(-h*2.6)+(calm?0:Math.sin(now/900)*.012);
   /* the wooden frame, the bag mended with tape */
@@ -30820,4 +30834,48 @@ if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval((
  W("grpick",d=>T("gift_wheel",{pick:d.v||d.i||null,how:"wheel"}));W("grall",()=>T("gift_wheel",{how:"choose_myself"}));W("svgive",d=>T("gift_souvenir",{id:d.v,girl:d.id}));
  W("fauto",()=>T("auto_toggle",{on:!(UI.fight&&UI.fight.auto),tier:UI.fight&&UI.fight.b&&UI.fight.b.tier||null}));
  if(typeof fanWin==="function"){const o=fanWin;fanWin=function(G2,d){const n=students(G2),r=o.apply(this,arguments);T("belt_fans",{dest:d,students:students(G2)-n,belts:fanBelts(G2)+1});return r;};}}
+
+/* ================= v1.91.571 (Man, 28 Dec 2026): "I want the opening to be 10/10 — it was cut so short it lost the game's atmosphere" =================
+   Only the first scene of a new camp uses this (UI.scene.op). Three jobs:
+   1. the look and sound of the evening: a slow camera move over each picture, drops on the bus window, the letter on paper, rain / crickets / the fair's crowd under it, the music only once Kati turns round
+   2. from the last line the evening walks straight to the temple fair: the show bout is accepted and the bell rings, no menu page in between
+   3. "ข้ามฉาก" goes to that same ring in one tap (it used to stop at the name box and the choice, then drop the player on the camp page — most of those players left there) */
+const OP={amb:null,key:null,T:[]};
+/* the first night of a camp keeps its own mood: no Santa hat on Kru Daeng, no lights on the camp — the festival look starts in week 2 */
+function opNight(){return !!(typeof G!=="undefined"&&G&&G.player&&G.gt&&G.week===1&&(G.season||1)===1);}
+const opOn=()=>!!(typeof UI!=="undefined"&&UI.scene&&UI.scene.op);
+function opStart(done){["bg_fair_fest.webp","bg_camp_night.webp","bg_fair.webp"].forEach(f=>{try{warm(ASSET+f);}catch(e){}});
+  try{AU.stopMusic();}catch(e){}
+  vidWarm("kati_meet");playScene(EVENTS[0].steps,()=>opGo(done,0),{bg:"bus",look:"train"});if(UI.scene){UI.scene.op=1;UI.scene.opDone=done;}opTick();}
+/* 2 — to the ring */
+function opGo(done,skip){opQuiet();save();
+  try{G.flags=G.flags||{};if(!G.flags.stPro){G.flags.stPro=1;window.MTM_STATS&&MTM_STATS.track("prologue_done",{skip:skip?1:0,s:OP.t0?Math.round((Date.now()-OP.t0)/1000):null});}}catch(e){}
+  const o=(G.offers||[]).find(x=>x.first);let ok=false;
+  try{if(o&&G.week===1&&(G.season||1)===1&&typeof acceptOffer==="function"){if(typeof gtW1Auto==="function")gtW1Auto();ok=!!acceptOffer(G,o.id).ok;}}catch(e){console.warn("opening",e);}
+  if(!ok){done();return;}
+  UI.tab="home";const q=SETTINGS.quick;SETTINGS.quick=true;try{endWeek();}finally{SETTINGS.quick=q;} /* the week's training is counted as usual, its summary page is not shown this once */
+  const U=UI.fight;if(U&&U.stage==="pre"&&U.b){if(skip)U.b.waiDone=true;beginFight(false);}else if(!U){done();}}
+/* 3 — skip */
+{const _s=ACT.vskip;ACT.vskip=function(){const S=UI.scene;if(!opOn())return _s.apply(this,arguments);const d=S.opDone;try{window.MTM_STATS&&MTM_STATS.track("scene_skip",{id:"prologue",at:S.i+"/"+S.steps.length});}catch(e){}S.skp=1;const n=document.getElementById("vname");if(n&&n.value.trim())G.player.name=n.value.trim();document.querySelectorAll(".svid,.opcard").forEach(e=>{const v=e.querySelector("video");if(v)try{v.pause();}catch(x){}e.remove();});UI.scene=null;opGo(d,1);};}
+/* the chapter card between the fair and the ring */
+function opCard(k,next){if(typeof document==="undefined"||navigator.webdriver&&!window.__opCard)return false;const el=document.createElement("div");el.className="opcard";el.innerHTML=`<div><small>${"Chapter 1"}</small><b>${"First Steps to Province Champion"}</b><i></i></div>`;document.body.appendChild(el);let go=false;
+  try{AU.sfx("champ");}catch(e){}const end=()=>{if(go)return;go=true;clearTimeout(t);el.classList.add("out");setTimeout(()=>el.remove(),420);next();};const t=setTimeout(end,JUICE_RM()?1500:2600);el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();end();});return true;}
+/* 1 — sound under the picture: loops made from the engine's own noise, so nothing to download */
+function opNoise(f,type,q,g){const c=AU.ctx,s=c.createBufferSource();s.buffer=AU.noise;s.loop=true;const b=c.createBiquadFilter(),v=c.createGain();b.type=type;b.frequency.value=f;b.Q.value=q;v.gain.value=0;v.gain.setTargetAtTime(g,c.currentTime,.6);s.connect(b);b.connect(v);v.connect(AU.sfxBus);s.start(0,Math.random());return {s,v};}
+function opQuiet(){OP.T.forEach(clearInterval);OP.T=[];OP.key=null;(OP.amb||[]).forEach(n=>{try{n.v.gain.setTargetAtTime(0,AU.ctx.currentTime,.25);n.s.stop(AU.ctx.currentTime+1.4);}catch(e){}});OP.amb=null;document.body.classList.remove("opn","opn-letter");}
+const opEvery=(ms,fn)=>OP.T.push(setInterval(()=>{if(opOn()&&!document.hidden)try{fn();}catch(e){}},ms));
+function opSound(bg){(OP.amb||[]).forEach(n=>{try{n.v.gain.setTargetAtTime(0,AU.ctx.currentTime,.4);n.s.stop(AU.ctx.currentTime+2);}catch(e){}});OP.amb=null;OP.T.forEach(clearInterval);OP.T=[];
+  if(!SETTINGS.sfx||AU.muted||!AU.init())return;const c=AU.ctx,drip=()=>AU.tone(c.currentTime+.01,{f:1500+Math.random()*900,to:700,dur:.05,peak:.05}),
+   cric=()=>{for(let i=0;i<4;i++)AU.tone(c.currentTime+.01+i*.055,{f:4300+Math.random()*120,dur:.03,peak:.035});};
+  if(bg==="bus"||bg==="letter"){OP.amb=[opNoise(2600,"bandpass",.4,bg==="bus"?.05:.028),opNoise(95,"lowpass",.8,bg==="bus"?.3:.14)];opEvery(640,()=>{if(Math.random()<.6)drip();});}
+  else if(bg==="gymdusk"){OP.amb=[opNoise(5200,"bandpass",2,.008)];opEvery(1500,cric);}
+  else if(bg==="camp_night"){OP.amb=[opNoise(5200,"bandpass",2,.012),opNoise(620,"bandpass",1.4,.05)];opEvery(1150,cric);}
+  else if(bg==="fair"){OP.amb=[opNoise(900,"bandpass",.6,.16),opNoise(240,"lowpass",.7,.1)];}}
+function opTick(){try{if(!opOn()){if(OP.key)opQuiet();return;}const S=UI.scene;if(!OP.t0||OP.S!==S){OP.S=S;OP.t0=Date.now();OP.mus=0;}
+  document.body.classList.add("opn");document.body.classList.toggle("opn-letter",S.bg==="letter");
+  if(S.bg!==OP.key){OP.key=S.bg;opSound(S.bg);
+   if(S.bg==="gymdusk")[500,1300,2100,2450].forEach(ms=>setTimeout(()=>{if(opOn()&&UI.scene.bg==="gymdusk"&&!OP.mus)try{AU.sfx("rgpunch");}catch(e){}},ms)); /* the bag, heard before she is seen */
+   if(S.bg==="camp_night"){try{AU.stopMusic();}catch(e){}}}
+  if(!OP.mus&&S.cur&&S.cur.n==="kati"){OP.mus=1;try{AU.startMusic("date");}catch(e){}}}catch(e){console.warn("opening",e);}}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);opTick();return r;};}
 
