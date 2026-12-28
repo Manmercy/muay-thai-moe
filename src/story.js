@@ -250,9 +250,17 @@ const EVENTS=[
   {n:"mali",f:"happy",t:G=>`อ้าว คุณมาจากค่ายศิริชัยเหรอคะ? หนูชื่อมะลิค่ะ มาจากต่างจังหวัด ตระเวนชกงานวัดหาเงินส่งที่บ้าน`},
   {n:"mali",f:"sad",t:"ไม่มีค่ายไหนรับหนูหรอกค่ะ เขาว่าตัวเล็กเกินไป ชกเวทีใหญ่ไม่ไหว"},
   {choice:[
-   {t:"ค่ายเราเล็ก แต่ฉันจะให้เธอได้ชกจริงจัง",fx:G=>{add(G,"mali","trust",8);add(G,"mali","bond",4);MEM(G,"mali_promise");},then:[{n:"mali",f:"flustered",t:"จริงเหรอคะ… งั้นหนูจะไปดูค่ายนะคะ!"},{n:"nar",t:"รับมะลิเข้าค่ายได้ที่แท็บ ค่าย & การเงิน"}]},
+   {t:"ค่ายเราเล็ก แต่ฉันจะให้เธอได้ชกจริงจัง",fx:G=>{add(G,"mali","trust",8);add(G,"mali","bond",4);MEM(G,"mali_promise");},then:[{inject:G=>maliEarly(G)?[{n:"mali",f:"flustered",t:"จริงเหรอคะ… งั้นขอหนูชกงานวัดที่รับปากไว้ให้ครบก่อน แล้วหนูจะไปหาถึงค่ายเลยค่ะ!"},{n:"nar",t:"มะลิจดชื่อค่ายศิริชัยไว้หลังใบปิดมวย แล้วขีดเส้นใต้สองเส้น"}]:[{n:"mali",f:"flustered",t:"จริงเหรอคะ… งั้นหนูจะไปดูค่ายนะคะ!"},{n:"nar",t:"รับมะลิเข้าค่ายได้ที่แท็บ ค่าย & การเงิน"}]}]},
    {t:"เตะสวยมาก ไว้เจอกันใหม่",fx:G=>add(G,"mali","bond",3),then:[{n:"mali",f:"happy",t:"แล้วเจอกันนะคะ ถ้าเปลี่ยนใจอยากได้นักมวยตัวจิ๋ว มาหาหนูที่งานวัดได้เลย!"}]}]},
-  {fx:G=>{G.F.mali.met=true;G.flags.maliRecruit=true;}}]},
+  {fx:G=>{G.F.mali.met=true;if(maliEarly(G))G.flags.maliSoon=1;else G.flags.maliRecruit=true;}}]},
+ /* v1.91.569 (Man, 28 Dec): she waited in the queue until week 15 and a player saw nobody but Kati for three months. Now she is met around week 6 and comes to the gate herself when a second wage has always been affordable */
+ {id:"mali_come",look:"casual",when:G=>!!(G.flags||{}).maliSoon&&(G.week>=14||(G.season||1)>1)&&G.F.mali.camp==="free",bg:"camp_day",steps:[
+  {n:"nar",t:"เช้าวันเสาร์ มีคนตัวเล็กยืนเขย่งอ่านป้ายค่ายอยู่หน้าประตู ผมมัดจุก ติดดอกลั่นทมดอกเดิม"},
+  {inject:G=>HAS(G,"mali_promise")?[{n:"mali",f:"happy",l:"casual",t:"มาตามสัญญาแล้วค่ะ~ ชกครบทุกงานวัดแล้ว ชนะหกไฟต์ ได้ไก่ย่างแถมมาสองตัวด้วยนะคะ!"}]:[{n:"mali",f:"happy",l:"casual",t:"หนูผ่านมาแถวนี้พอดีค่ะ~ …ผ่านมาตั้งสองอำเภอ ชนะหกไฟต์ ได้ไก่ย่างแถมมาสองตัวด้วยนะคะ!"}]},
+  {n:"kati",f:"surprised",l:"train",t:"ตัวแค่นี้ชนะหกไฟต์เลยเหรอคะ! …แล้วไก่อีกตัวอยู่ไหน"},
+  {n:"mali",f:"flustered",l:"casual",t:"อีกตัว… หายไประหว่างทางค่ะ"},
+  {n:"nar",t:"มุมปากของมะลิยังมันอยู่นิดหนึ่ง · รับมะลิเข้าค่ายได้ที่แท็บ ค่าย & การเงิน"},
+  {fx:G=>{G.flags.maliRecruit=true;G.flags.maliSoon=0;}}]},
 
  {id:"rin_meet",look:"casual",when:G=>G.week>=14,bg:"camp",steps:[
   {n:"nar",t:"ผู้หญิงใส่แว่นคนหนึ่งยืนอยู่หน้าค่าย ในมือถือแท็บเล็ตที่เปิดคลิปไฟต์ล่าสุดของค่ายคุณ"},
@@ -1966,14 +1974,16 @@ function y1Close(G,key){if(key==="bankrupt")return [];const S=[{n:"nar",bg:"gymd
     {n:"kati",f:"flustered",l:"casual",t:"…ปู่นะปู่ ทำไมไม่บอกหนูตั้งแต่แรก"});
   return S;}
 function y1Tease(G,key){return key==="bankrupt"?[]:[{n:"nar",bg:"night",t:"อีกฟากของอำเภอ ไฟในห้องทำงานค่ายพยัคฆ์ทองยังเปิดอยู่ เถ้าแก่เสือยืนตัวตรงคุยโทรศัพท์"},{n:"npc",who:"เถ้าแก่เสือ",t:"…ครับ ค่ายนั้นยังไม่ปิดครับ ขอเวลาผมอีกปีเดียว"}];}
+/* v1.91.569: before week 14 of the first year Mali is only met; she comes to the gate herself later (mali_come) */
+const maliEarly=G=>(G.season||1)===1&&G.week<14;
 function season2Hooks(G,key){if(key==="bankrupt")return [];const S=[];
   const beatPloy=G.champ.A==="kati"&&G.finalists.A.includes("ploy"),beatFah=G.champ.B==="mali"&&G.finalists.B.includes("fah");
   if(beatPloy||G.F.ploy.bond>=50){S.push({n:"nar",bg:"camp",t:"สามวันหลังไฟนอล มีคนมายืนหน้าประตูค่ายตั้งแต่ตีห้า ในกางเกงมวยสีม่วงที่ทุกคนจำได้ ราวกับพร้อมจะซ้อมได้ทันที",show:[{id:"ploy",back:true}]},
-    ...(beatPloy?[{n:"ploy",f:"sad",l:"casual",t:"ฉันแพ้เป็นครั้งแรกในรอบสามปี… แล้วก็เพิ่งรู้ว่าตลอดเวลาที่ผ่านมา ฉันไม่เคยพยายามจริง ๆ เลย"},
-      {n:"ploy",f:"flustered",l:"casual",t:"เถ้าแก่ปลดฉันจากกัปตันแล้ว ค่ายศิริชัย… ยังรับคนที่อยากเริ่มนับหนึ่งใหม่ไหม"}]:
-     [{n:"ploy",f:"flustered",l:"casual",t:"ได้ยินว่าค่ายศิริชัยรับสมัครนักมวยปีหน้า… ฉันขอคุยเรื่องสัญญาได้ไหม"}]),
+    ...(beatPloy?[{n:"ploy",f:"sad",l:"casual",t:"ฉันแพ้เป็นครั้งแรกในรอบสามปี… แปลกดี คืนนั้นใจเต้นแรงกว่าทุกครั้งที่ชนะเลย"},
+      {n:"ploy",f:"flustered",l:"casual",t:"สัญญาฉันกับพยัคฆ์ทองเหลืออีกปี ฉันยังเป็นกัปตันที่นั่น… แต่ตอนตีห้า ฉันเป็นของตัวเอง ค่ายนี้รับคนมาวิ่งด้วยไหม"}]:
+     [{n:"ploy",f:"flustered",l:"casual",t:"สัญญาฉันกับพยัคฆ์ทองเหลืออีกปี… ระหว่างนี้ ตอนเช้าฉันขอมาวิ่งกับที่นี่ได้ไหม"}]),
     {choice:[{t:"ประตูค่ายนี้เปิดรอเธออยู่แล้ว",fx:G=>{add(G,"ploy","bond",6);G.s2=Object.assign(G.s2||{},{ploy:"yes"});},then:[{n:"ploy",f:"happy",l:"casual",t:"…ขอบคุณ งั้นพรุ่งนี้ตีห้า ฉันจะมาวิ่งกับกะทิ"}]},
-     {t:"คิดให้ดีก่อน ปีหน้าค่อยคุยกันอีกที",fx:G=>{G.s2=Object.assign(G.s2||{},{ploy:"later"});},then:[{n:"ploy",f:"happy",l:"casual",t:"ยุติธรรมดี… ฉันจะกลับมาใหม่"}]}]});}
+     {t:"คิดให้ดีก่อนนะ เธอยังเป็นกัปตันของฝั่งโน้น",fx:G=>{G.s2=Object.assign(G.s2||{},{ploy:"later"});},then:[{n:"ploy",f:"happy",l:"casual",t:"ยุติธรรมดี… ฉันจะกลับมาใหม่"}]}]});}
   if(beatFah||G.F.fah.bond>=50)S.push({n:"fah",f:beatFah?"angry":"happy",l:"casual",t:beatFah?"เด็กไชยานั่นเตะฟ้าจนหูอื้อเลยนะ! …ปีหน้าฟ้าขอมาซ้อมที่นี่ ไม่งั้นแก้มือไม่ได้สักที":"เฮ้ ปีหน้าฟ้าขอย้ายมาค่ายนายได้ไหม! ที่พยัคฆ์ทองมันน่าเบื่อแล้ว"});
   if(!S.length&&inCamp(G,"kati")&&!inCamp(G,"ploy")&&G.F.ploy.met)S.push({n:"nar",bg:"river_dawn",t:"ตีห้าของวันรุ่งขึ้น กะทิออกไปวิ่งเหมือนทุกวัน มีคนวิ่งสวนมาในชุดวอร์มสีม่วง แล้วคราวนี้ไม่ได้วิ่งผ่านไป"},
     {n:"ploy",f:"flustered",l:"casual",t:"กะทิ …ปีหน้า ขอวิ่งด้วยได้ไหม"},{n:"kati",f:"happy",l:"casual",with:"ploy",t:"ตีห้าตรงนะคะพี่พลอย ห้ามสาย!"}); /* v1.91.526: nobody closes year one without a door to year two */
@@ -2613,6 +2623,9 @@ EVENTS.push(
   {n:"coach",t:G=>fahRival(G)?"ส่วนฟ้า ปากแข็งแต่ใจไม่ได้แข็ง ถ้าสนิทกันพอ วันหนึ่งเธออาจอยากย้ายมาเอง":"ฟ้าอยู่กับเราแล้ว คนนั้นไม่ต้องห่วง"},
   {n:"coach",t:"ครูไม่ได้บอกให้ไปแย่งใครนะ แค่อย่าปิดประตูค่ายไว้ก็พอ"}]},
  {id:"fah_join",pri:4,look:"casual",bg:"camp",when:G=>(G.season||1)>=2&&G.week>=10&&(G.seen.fah_trainer||(G.season||1)>=3)&&fahRival(G)&&((G.F.fah.bond||0)>=40||(G.season||1)>=3)&&absWeek(G)>=((G.flags||{}).fahRetry||0)&&(typeof cupLetJoin!=="function"||cupLetJoin(G)),/* v1.91.256: waits for the District Cup final; from year 3 she comes whatever the closeness */steps:[
+  {inject:G=>(G.flags||{}).fahAsk?[{n:"nar",t:"ฟ้ากลับมาที่หน้าประตูค่าย คราวนี้ไม่ได้หิ้วกระเป๋ามา แต่ถือไส้กรอกอีสานมาสองไม้"},
+   {n:"fah",f:"flustered",l:"casual",t:(G.cup&&G.cup.fahFree)||G.flags.fahFree?"พยัคฆ์ทองฉีกสัญญาฟ้าทิ้งแล้ว! …ทีนี้ไม่ต้องไถ่ตัวสักบาท นายจะว่าไง":G.flags.fahAsk==="cash"?"ฟ้าแค่ผ่านมานะ! …แล้วค่าไถ่ตัวฟ้าน่ะ เก็บได้ครบหรือยัง":"ครบเดือนแล้วนะ! …ฟ้าไม่ได้นับวันหรอก ยายนับให้"},
+   {n:"fah",f:"pout",l:"casual",t:"ไม้นี้ของนาย ไม่ต้องคิดมาก ฟ้าซื้อเกินมา"}]:[
   {n:"nar",t:"เช้าวันจันทร์ ฝนเพิ่งหยุด มีกระเป๋าผ้าใบใหญ่วางอยู่หน้าประตูค่าย เจ้าของนั่งยอง ๆ อยู่ข้าง ๆ ทำเป็นมองฟ้า"},
   {n:"fah",f:"flustered",l:"casual",t:"ฟ้าไม่ได้หนีซ้อมนะ… วันนี้ฟ้าตื่นตั้งแต่ตีห้า วิ่งจนฝนหยุดแล้ว ถึงกล้าเดินมาที่นี่"},
   {n:"nar",t:"ฟ้าวางซองสัญญาที่เปียกตรงมุมลงบนโต๊ะ มือที่เคยยกนวมท้าคนทั้งสนามกลับกำสายกระเป๋าแน่น"},
@@ -2621,12 +2634,12 @@ EVENTS.push(
   {n:"fah",f:"sad",l:"casual",t:"ฟ้ายังอยากเป็นนักมวยนะคะครู ยังอยากเตะให้เสียงโอ้ดังทั้งสนาม… แค่อยากกลับค่ายแล้วมีคนถามว่ากินข้าวหรือยังบ้าง"},
   {n:"nar",t:"เสียงกระสอบทรายหลังค่ายหยุดลง ฟ้าหันไปมองครู่หนึ่ง ก่อนสูดลมหายใจแล้วมองผู้จัดการตรง ๆ"},
   {n:"fah",f:"flustered",l:"casual",t:"ถ้าที่นี่มีที่ว่าง ฟ้าขอเริ่มใหม่ได้ไหมคะ? ซ้อมหนักได้ ตื่นเช้าได้ ล้างจานก็ได้… ขออย่างเดียว อย่าให้ฟ้าต้องทำเป็นไม่เจ็บตลอดเวลา"},
-  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"พี่ฟ้า!? เอากระเป๋ามาด้วย… จะมาอยู่กับพวกเราเหรอ?"},...((G.cal||[]).some(c=>(c.a==="mali"&&c.b==="fah")||(c.a==="fah"&&c.b==="mali"))?[{n:"mali",f:"pout",l:"casual",t:"แต่พี่ฟ้าเคยเตะมะลิร่วงกลางเวทีเลยนะคะ มะลิยังจำได้อยู่เลย"},{n:"fah",f:"happy",l:"casual",t:"แล้วเธอก็ลุกขึ้นมาต่อยฟ้าคืนจนตาเขียวไง! ถือว่าเจ๊ากัน!"}]:[{n:"fah",f:"happy",l:"casual",t:"ก็ใช่ไง! ต่อไปนี้ไม่ต้องรอวันชกแล้ว เธอได้ซ้อมกับฟ้าทุกวันเลย!"}])]:[]},
+  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"พี่ฟ้า!? เอากระเป๋ามาด้วย… จะมาอยู่กับพวกเราเหรอ?"},...((G.cal||[]).some(c=>(c.a==="mali"&&c.b==="fah")||(c.a==="fah"&&c.b==="mali"))?[{n:"mali",f:"pout",l:"casual",t:"แต่พี่ฟ้าเคยเตะมะลิร่วงกลางเวทีเลยนะคะ มะลิยังจำได้อยู่เลย"},{n:"fah",f:"happy",l:"casual",t:"แล้วเธอก็ลุกขึ้นมาต่อยฟ้าคืนจนตาเขียวไง! ถือว่าเจ๊ากัน!"}]:[{n:"fah",f:"happy",l:"casual",t:"ก็ใช่ไง! ต่อไปนี้ไม่ต้องรอวันชกแล้ว เธอได้ซ้อมกับฟ้าทุกวันเลย!"}])]:[]}]},
   {choice:[
-   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"ยินดีต้อนรับ (พยัคฆ์ทองยกเลิกสัญญาแล้ว · ค่าจ้าง ฿1,800/สัปดาห์)":"ยินดีต้อนรับ (ค่าไถ่สัญญา ฿60,000 · ค่าจ้าง ฿1,800/สัปดาห์)",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");if(typeof cupMend==="function")cupMend(G);add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
+   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"ยินดีต้อนรับ (พยัคฆ์ทองยกเลิกสัญญาแล้ว · ค่าจ้าง ฿1,800/สัปดาห์)":"ยินดีต้อนรับ (ค่าไถ่สัญญา ฿60,000 · ค่าจ้าง ฿1,800/สัปดาห์)",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");if(typeof cupMend==="function")cupMend(G);add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.flags.fahAsk="cash";G.seen.fah_join=false;}},
     then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"จริงนะ!? …ห้ามเปลี่ยนใจแล้วนะ! ฟ้าจะเป็นฟ้าแบบเดิมที่นี่ ยิ้มบนเวทีได้ เต้นตอนชนะได้!"},{n:"fah",f:"flustered",l:"casual",t:"แล้วขอผนังห้องสักด้านนะ ฟ้าจะแปะลายเสือที่วาดไว้ ห้าสิบกว่าตัวแล้ว …วันหนึ่งฟ้าจะเปิดร้านสักลายไทยของตัวเอง"},{n:"nar",t:"(ฟ้าเข้าค่ายศิริชัยแล้ว)"}]
       :[{n:"nar",t:"ค่าไถ่สัญญาฟ้าแพงถึง ฿60,000 ค่ายพยัคฆ์ทองไม่ยอมปล่อยดาวง่าย ๆ เงินในค่ายยังไม่พอ ฟ้าบอกว่าจะรอ แล้วจะกลับมาถามใหม่"},{n:"fah",f:"pout",l:"casual",t:"ไม่เป็นไร ฟ้ารอได้ แต่อย่านานนะ!"}]}]},
-   {t:"ขอเวลาเตรียมค่ายก่อน",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"ก็ได้! ฟ้าไม่ได้รีบสักหน่อย! …อีกเดือนนึงฟ้ามาถามใหม่นะ"}]}]}]},
+   {t:"ขอเวลาเตรียมค่ายก่อน",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.flags.fahAsk="wait";G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"ก็ได้! ฟ้าไม่ได้รีบสักหน่อย! …อีกเดือนนึงฟ้ามาถามใหม่นะ"}]}]}]},
  {id:"prodigy_intro",look:"fight",bg:"ring",when:G=>!!(G.prodigy&&G.prodigy.B)&&G.flags.fahJoinedAbs!=null&&absWeek(G)>G.flags.fahJoinedAbs,steps:[
   {n:"nar",t:"เวทีมวยอำเภอ ค่ายพยัคฆ์ทองเปิดตัวนักมวยใหม่ ผมสีเงินมัดสูงแบบเดียวกับที่ฟ้าเคยทำ ชุดดำขลิบทอง หน้านิ่งไม่มีอารมณ์ เตะกระสอบโชว์จนโซ่สั่น"},
   {n:"npc",who:"โค้ชเกรียงไกร",t:"ใบหยก ศิษย์พยัคฆ์ทอง ซ้อมวันละสิบชั่วโมง ไม่ยิ้ม ไม่โชว์ ไม่แพ้ …คนที่ทิ้งค่ายไป จะได้รู้ว่าเสียอะไรไป"},
@@ -2659,7 +2672,7 @@ EVENTS.push(
   {n:"nar",t:"ข่าวลือไปทั่วตลาด พลอยเอ็นเข่าฉีกระหว่างซ้อมสปาร์ริ่งที่โค้ชเกรียงไกรสั่งให้ซ้อมต่อทั้งที่เจ็บ หมอสั่งพักยาว"},
   {n:"nar",t:"ค่ายพยัคฆ์ทองประกาศดันนักมวยใหม่ 'เพชรา' ขึ้นแทนทันทีในวันรุ่งขึ้น"},
   {n:"nar",t:"โรงพยาบาลอำเภอ ทางเดินยาวเงียบ พลอยนั่งรถเข็นอยู่คนเดียวหน้าห้องกายภาพ"},
-  {n:"ploy",f:"sad",l:"casual",t:"…มาทำไม มาดูคู่ปรับตัวเองหมดสภาพเหรอ"},
+  {inject:G=>(G.s2||{}).ploy==="yes"?[{n:"ploy",f:"sad",l:"casual",t:"…พรุ่งนี้ตีห้า ฉันคงไปวิ่งไม่ได้แล้วนะ"}]:[{n:"ploy",f:"sad",l:"casual",t:"…มาทำไม มาดูคู่ปรับตัวเองหมดสภาพเหรอ"}]}, /* v1.91.569: what the player answered at the end of year one is remembered here, at the cup and when she joins */
   {choice:[{t:"(ยื่นชาร้อนที่เธอชอบให้ ไม่พูดอะไร)",fx:G=>{add(G,"ploy","bond",4);add(G,"ploy","trust",4);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…จำได้ด้วยเหรอว่าฉันกินชาอะไร"}]},
    {t:"มาเพราะเธอเป็นคู่ปรับที่ฉันเคารพที่สุด",fx:G=>{add(G,"ploy","trust",6);},then:[{n:"ploy",f:"sad",l:"casual",t:"เคารพ… ที่ค่ายฉันไม่มีใครใช้คำนี้กับคนเจ็บหรอก"}]}]},
   {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);if(typeof cupMend==="function")cupMend(G);}},
@@ -2679,11 +2692,12 @@ EVENTS.push(
   {n:"nar",t:"พลอยยืนดูจนเย็น ติไปสิบกว่าจุด กะทิจดตามได้ทุกข้อ"}]},
  {id:"ploy_join",look:"casual",bg:"camp",when:G=>pv(G)===3&&ployRival(G)&&absWeek(G)>=Math.max(G.flags.ployW+2,(G.flags||{}).ployRetry||0),steps:[
   {n:"nar",t:"พลอยมาหาคุณที่ห้องผู้จัดการ เดินได้โดยไม่ต้องใช้ไม้ค้ำแล้ว แต่ยังกะเผลกนิด ๆ"},
+  {inject:G=>(G.flags||{}).ployAsk?[{n:"ploy",f:"flustered",l:"casual",t:"คุยกับทุกคนหรือยัง …คำตอบจะเป็นอะไรก็ได้ ฉันรับได้"}]:(G.s2||{}).ploy==="yes"?[{n:"ploy",f:"flustered",l:"casual",t:"ปีก่อนคุณบอกว่าประตูค่ายนี้เปิดรออยู่… ยังเปิดอยู่ไหม"}]:(G.s2||{}).ploy==="later"?[{n:"ploy",f:"flustered",l:"casual",t:"ปีก่อนคุณให้ฉันคิดให้ดี …คิดมาทั้งปีแล้ว"}]:[]},
   {n:"ploy",f:"flustered",l:"casual",t:"ฉันขอมาฟื้นตัวที่นี่ได้ไหม …ไม่ใช่เพราะอ่อนแอ แต่เพราะที่นี่เป็นที่เดียวที่ไม่มีใครมองฉันเป็นแค่สถิติ"},
   {n:"ploy",f:"angry",l:"casual",t:"และถ้ากลับมาชกได้ ฉันจะชกในนามค่ายศิริชัย …อย่าให้ฉันเสียใจที่เลือก"},
   {choice:[
    {t:"ยินดีต้อนรับ (ไม่มีค่าไถ่สัญญา · ค่าจ้าง ฿2,200/สัปดาห์)",fx:G=>{joinCamp(G,"ploy",2200);add(G,"ploy","trust",10);G.flags.ployJoinedAbs=absWeek(G);},then:[{n:"ploy",f:"happy",l:"casual",t:"…ขอบใจ ผู้จัดการ"},{n:"ploy",f:"flustered",l:"casual",t:"ขอหลังค่ายสักมุมได้ไหม ช่วงพักเข่าฉันอยากปลูกผักบุ้งกับพริก …ต้นไม้ง่ายกว่าคน"},{n:"nar",t:"(พลอยเข้าค่ายศิริชัยแล้ว · ยังพักรักษาเข่าอยู่)"}]},
-   {t:"ขอคุยกับทุกคนในค่ายก่อน",fx:G=>{G.flags.ployRetry=absWeek(G)+4;G.seen.ploy_join=false;},then:[{n:"ploy",f:"sad",l:"casual",t:"…เข้าใจ ฉันเคยเป็นศัตรูของทุกคนที่นี่ ไม่แปลกหรอก"}]}]}]},
+   {t:"ขอคุยกับทุกคนในค่ายก่อน",fx:G=>{G.flags.ployRetry=absWeek(G)+4;G.flags.ployAsk=1;G.seen.ploy_join=false;},then:[{n:"ploy",f:"sad",l:"casual",t:"…เข้าใจ ฉันเคยเป็นศัตรูของทุกคนที่นี่ ไม่แปลกหรอก"}]}]}]},
  {id:"ploy_back",look:"fight",bg:"gym",when:G=>inCamp(G,"ploy")&&G.flags.ployJoinedAbs!=null&&!(G.F.ploy.injury>0),steps:[
   {n:"nar",t:"เช้าวันหนึ่ง เสียงเข่ากระแทกกระสอบดังสนั่นค่าย ทุกคนวิ่งออกมาดู"},
   {n:"ploy",f:"happy",l:"fight",t:"…มันกลับมาแล้ว เข่าพี่กลับมาแล้ว!"},

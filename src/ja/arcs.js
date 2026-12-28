@@ -53,7 +53,7 @@ const STORY_ARCS=[
    {k:"s",t:"カティの夢",bg:"gymdusk",ev:"kati_why",done:G=>saArcSeenK(G,"kati_why"),hint:"しばらくカティとジムで過ごす"},
    {k:"f",t:"初勝利",bg:"ring",ev:"first_win",done:G=>saArcWins(G)>=1,hint:"「試合」画面で試合を探す",go:"fights"},
    {k:"s",t:"ライバル登場：ファー",bg:"market_morning",ev:"rival_meet",done:G=>saArcSeenK(G,"rival_meet")||saArcIn(G,"fah"),hint:"シーズン中に自然に起きる"},
-   {k:"s",t:"マリ、ジムに加入",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet"),hint:"ジムの名声が足りたら、ジム管理画面から誘う",go:"camp"},
+   {k:"s",t:"マリ、ジムに加入",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet")&&!(G.flags||{}).maliSoon,hint:"ジムの名声が足りたら、ジム管理画面から誘う",go:"camp"},
    {k:"s",t:"リン、ジムに加入",bg:"cafe",ev:"rin_meet",done:G=>saArcIn(G,"rin")||saArcSeenK(G,"rin_meet"),hint:"ジムの名声が足りたら、ジム管理画面から誘う",go:"camp"},
    {k:"f",t:"予選突破",bg:"local",ev:"qual_result",done:G=>saArcSeenK(G,"qual_result"),hint:"地区大会の締め切り前に上位に入る",go:"fights"},
    {k:"s",t:"川辺の少女",bg:"river",ev:"ploy_river",sp:1,done:G=>saArcSeenK(G,"ploy_river")||saArcIn(G,"ploy")},

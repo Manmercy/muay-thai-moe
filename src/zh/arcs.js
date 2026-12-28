@@ -53,7 +53,7 @@ const STORY_ARCS=[
    {k:"s",t:"卡蒂的梦想",bg:"gymdusk",ev:"kati_why",done:G=>saArcSeenK(G,"kati_why"),hint:"和卡蒂在拳馆度过一段时间"},
    {k:"f",t:"第一场胜利",bg:"ring",ev:"first_win",done:G=>saArcWins(G)>=1,hint:"在“比赛”页面找比赛",go:"fights"},
    {k:"s",t:"对手登场：珐",bg:"market_morning",ev:"rival_meet",done:G=>saArcSeenK(G,"rival_meet")||saArcIn(G,"fah"),hint:"赛季中会自然发生"},
-   {k:"s",t:"茉莉加入拳馆",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet"),hint:"拳馆名望足够后，从拳馆管理页面邀请",go:"camp"},
+   {k:"s",t:"茉莉加入拳馆",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet")&&!(G.flags||{}).maliSoon,hint:"拳馆名望足够后，从拳馆管理页面邀请",go:"camp"},
    {k:"s",t:"琳加入拳馆",bg:"cafe",ev:"rin_meet",done:G=>saArcIn(G,"rin")||saArcSeenK(G,"rin_meet"),hint:"拳馆名望足够后，从拳馆管理页面邀请",go:"camp"},
    {k:"f",t:"通过预赛",bg:"local",ev:"qual_result",done:G=>saArcSeenK(G,"qual_result"),hint:"在区大赛截止前挤进前几名",go:"fights"},
    {k:"s",t:"河边的少女",bg:"river",ev:"ploy_river",sp:1,done:G=>saArcSeenK(G,"ploy_river")||saArcIn(G,"ploy")},

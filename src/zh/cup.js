@@ -73,12 +73,12 @@ EVENTS.push(
 
 const cupBoss=t=>({n:"npc",who:"虎老板",t}),cupPetS=t=>({n:"npc",who:"佩查拉",t}),cupFahS=(f,t)=>({n:"fah",f,l:"casual",t}),cupPloyS=(f,t)=>({n:"ploy",f,l:"casual",t});
 /* who climbs out of the gold pickup */
-function cupGuests(G){const ask={n:"ploy",f:"happy",t:"诗里猜拳馆现在有几个选手了？一队要三个人哦，可不是把丹师傅算进去凑三个"},wait={n:"fah",f:"happy",t:"珐在决赛等你们！来不了的话，我会把奖杯照片传给你们看！"};
+function cupGuests(G){const run=(G.s2||{}).ploy==="yes"?[{n:"nar",t:"擦肩而过时，珀洛伊压低声音，只让我们这边听见。"},{n:"ploy",f:"flustered",t:"明天凌晨五点，老样子。……不过上了擂台，我可不会留手"}]:[],ask={n:"ploy",f:"happy",t:"诗里猜拳馆现在有几个选手了？一队要三个人哦，可不是把丹师傅算进去凑三个"},wait={n:"fah",f:"happy",t:"珐在决赛等你们！来不了的话，我会把奖杯照片传给你们看！"};
   if(cupPloyRv(G)&&!cupFah(G))return [{n:"nar",t:"一辆金色皮卡在横幅前长长地按了声喇叭，虎老板带着两位穿黑底金边衣服的选手下了车"},
-    cupBoss("这座杯子是黄金虎的了！队长珀洛伊，加上希望新星珐，剩下一个随便谁来都赢定了"),ask,wait];
+    cupBoss("这座杯子是黄金虎的了！队长珀洛伊，加上希望新星珐，剩下一个随便谁来都赢定了"),ask,wait,...run];
   if(cupPloyRv(G))return [{n:"nar",t:"一辆金色皮卡在横幅前长长地按了声喇叭，虎老板带着穿黑底金边衣服的珀洛伊下了车，她旁边的座位是空的"},
     cupBoss("这座杯子是黄金虎的了！想走的就走吧，我的队长还在这里，剩下的随便谁来都赢定了"),ask,
-    cupFahS("happy","把珐也算进去！这次珐在这边了，珀洛伊姐你准备好吧！")];
+    cupFahS("happy","把珐也算进去！这次珐在这边了，珀洛伊姐你准备好吧！"),...run];
   return [{n:"nar",t:"一辆金色皮卡在横幅前长长地按了声喇叭，虎老板一个人下了车"},
     cupBoss("这座杯子是黄金虎的了！走掉的人，我一天就能找到新的"),
     ...(cupPloy(G)?[cupPloyS("happy","……我在那间拳馆待了十年，他们真的一天就找到人顶替我。也是那天，我才知道自己该去哪里")]:[]),

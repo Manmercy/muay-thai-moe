@@ -250,9 +250,17 @@ const EVENTS=[
   {n:"mali",f:"happy",t:G=>`咦，你是诗里猜拳馆的人吗？我叫茉莉，从乡下来的，到处打庙会比赛，寄钱回家`},
   {n:"mali",f:"sad",t:"没有拳馆肯收茉莉啦，都说我个子太小，上不了大拳台"},
   {choice:[
-   {t:"我们拳馆虽小，但会让你打真正的比赛",fx:G=>{add(G,"mali","trust",8);add(G,"mali","bond",4);MEM(G,"mali_promise");},then:[{n:"mali",f:"flustered",t:"真的吗……那茉莉去看看你们拳馆哦！"},{n:"nar",t:"可以在“拳馆和钱”分页邀请茉莉加入拳馆"}]},
+   {t:"我们拳馆虽小，但会让你打真正的比赛",fx:G=>{add(G,"mali","trust",8);add(G,"mali","bond",4);MEM(G,"mali_promise");},then:[{inject:G=>maliEarly(G)?[{n:"mali",f:"flustered",t:"真的吗……那等我把答应好的庙会都打完，就直接去拳馆找你！"},{n:"nar",t:"茉莉在比赛海报背面写下“诗里猜”，还画了两道线。"}]:[{n:"mali",f:"flustered",t:"真的吗……那茉莉去看看你们拳馆哦！"},{n:"nar",t:"可以在“拳馆和钱”分页邀请茉莉加入拳馆"}]}]},
    {t:"踢得非常漂亮，下次再见",fx:G=>add(G,"mali","bond",3),then:[{n:"mali",f:"happy",t:"下次再见哦！想要小只选手的时候，就来庙会找茉莉！"}]}]},
-  {fx:G=>{G.F.mali.met=true;G.flags.maliRecruit=true;}}]},
+  {fx:G=>{G.F.mali.met=true;if(maliEarly(G))G.flags.maliSoon=1;else G.flags.maliRecruit=true;}}]},
+ /* v1.91.569 (Man, 28 Dec): she waited in the queue until week 15 and a player saw nobody but Kati for three months. Now she is met around week 6 and comes to the gate herself when a second wage has always been affordable */
+ {id:"mali_come",look:"casual",when:G=>!!(G.flags||{}).maliSoon&&(G.week>=14||(G.season||1)>1)&&G.F.mali.camp==="free",bg:"camp_day",steps:[
+  {n:"nar",t:"周六早晨，门口有个小个子踮着脚看拳馆的招牌。头上扎着小发髻，还是那朵鸡蛋花。"},
+  {inject:G=>HAS(G,"mali_promise")?[{n:"mali",f:"happy",l:"casual",t:"我按约定来啦～庙会全打完了，赢了六场，还送了我两只烤鸡呢！"}]:[{n:"mali",f:"happy",l:"casual",t:"我刚好路过这里～……从两个县外路过。赢了六场，还送了我两只烤鸡呢！"}]},
+  {n:"kati",f:"surprised",l:"train",t:"这么小的个子赢了六场！？……那另一只鸡呢？"},
+  {n:"mali",f:"flustered",l:"casual",t:"另一只……在路上不见了"},
+  {n:"nar",t:"茉莉的嘴角还有点油亮。· 可以在“拳馆和钱”分页邀请茉莉加入拳馆"},
+  {fx:G=>{G.flags.maliRecruit=true;G.flags.maliSoon=0;}}]},
 
  {id:"rin_meet",look:"casual",when:G=>G.week>=14,bg:"camp",steps:[
   {n:"nar",t:"一位戴眼镜的女子站在拳馆门口，手上的平板正播着你们拳馆最近的比赛影片"},
@@ -1966,14 +1974,16 @@ function y1Close(G,key){if(key==="bankrupt")return [];const S=[{n:"nar",bg:"gymd
     {n:"kati",f:"flustered",l:"casual",t:"……真是的，爷爷。为什么一开始不告诉我嘛"});
   return S;}
 function y1Tease(G,key){return key==="bankrupt"?[]:[{n:"nar",bg:"night",t:"县的另一头，黄金虎拳馆的办公室还亮着灯，虎老板挺直背脊讲着电话"},{n:"npc",who:"虎老板",t:"……是。那间拳馆还没倒。请再给我一年时间"}];}
+/* v1.91.569: before week 14 of the first year Mali is only met; she comes to the gate herself later (mali_come) */
+const maliEarly=G=>(G.season||1)===1&&G.week<14;
 function season2Hooks(G,key){if(key==="bankrupt")return [];const S=[];
   const beatPloy=G.champ.A==="kati"&&G.finalists.A.includes("ploy"),beatFah=G.champ.B==="mali"&&G.finalists.B.includes("fah");
   if(beatPloy||G.F.ploy.bond>=50){S.push({n:"nar",bg:"camp",t:"决赛三天后，早上五点就有人站在拳馆门口，穿着大家都认得的紫色泰拳短裤，一副马上就能开始训练的样子",show:[{id:"ploy",back:true}]},
-    ...(beatPloy?[{n:"ploy",f:"sad",l:"casual",t:"三年来第一次输……我才第一次发现，自己从来没有认真努力过"},
-      {n:"ploy",f:"flustered",l:"casual",t:"老板把我的队长换掉了。诗里猜拳馆……还愿意收想重新开始的人吗？"}]:
-     [{n:"ploy",f:"flustered",l:"casual",t:"听说诗里猜拳馆在招明年的选手……可以谈谈合约吗？"}]),
+    ...(beatPloy?[{n:"ploy",f:"sad",l:"casual",t:"三年来第一次输……真奇怪，那晚的心跳比每次赢的时候都快"},
+      {n:"ploy",f:"flustered",l:"casual",t:"我和金虎的合约还有一年，我还是那边的队长……但凌晨五点是我自己的。这家拳馆，收一起跑步的人吗？"}]:
+     [{n:"ploy",f:"flustered",l:"casual",t:"我和金虎的合约还有一年……这段时间，早上可以来跟你们一起跑步吗？"}]),
     {choice:[{t:"这间拳馆的门，已经为你打开了",fx:G=>{add(G,"ploy","bond",6);G.s2=Object.assign(G.s2||{},{ploy:"yes"});},then:[{n:"ploy",f:"happy",l:"casual",t:"……谢谢。那我明天早上五点，来跟卡蒂一起跑步"}]},
-     {t:"好好考虑，明年再谈",fx:G=>{G.s2=Object.assign(G.s2||{},{ploy:"later"});},then:[{n:"ploy",f:"happy",l:"casual",t:"很公平……我会再来的"}]}]});}
+     {t:"先想清楚吧，你还是那边的队长",fx:G=>{G.s2=Object.assign(G.s2||{},{ploy:"later"});},then:[{n:"ploy",f:"happy",l:"casual",t:"很公平……我会再来的"}]}]});}
   if(beatFah||G.F.fah.bond>=50)S.push({n:"fah",f:beatFah?"angry":"happy",l:"casual",t:beatFah?"那个猜也小妹，踢得珐耳朵嗡嗡响！……明年让我在这里练，不然没办法报仇":"喂，明年珐可以转来你们拳馆吗！？黄金虎已经好无聊了"});
   if(!S.length&&inCamp(G,"kati")&&!inCamp(G,"ploy")&&G.F.ploy.met)S.push({n:"nar",bg:"river_dawn",t:"隔天早上5点，卡蒂照常出去跑步。对面跑来一个穿紫色运动服的人，这一次，她没有擦身而过"},
     {n:"ploy",f:"flustered",l:"casual",t:"卡蒂……明年，可以一起跑吗？"},{n:"kati",f:"happy",l:"casual",with:"ploy",t:"早上5点整哦，珀洛伊姐，不准迟到！"}); /* v1.91.526: nobody closes year one without a door to year two */
@@ -2613,6 +2623,9 @@ EVENTS.push(
   {n:"coach",t:G=>fahRival(G)?"珐嘴巴坏，心却不硬。够亲近的话，说不定哪天她自己会说想转过来":"珐已经是我们的人了，那孩子不用担心"},
   {n:"coach",t:"我不是叫你去抢谁，只要别把拳馆的门关上就好"}]},
  {id:"fah_join",pri:4,look:"casual",bg:"camp",when:G=>(G.season||1)>=2&&G.week>=10&&(G.seen.fah_trainer||(G.season||1)>=3)&&fahRival(G)&&((G.F.fah.bond||0)>=40||(G.season||1)>=3)&&absWeek(G)>=((G.flags||{}).fahRetry||0)&&(typeof cupLetJoin!=="function"||cupLetJoin(G)),/* v1.91.256: waits for the District Cup final; from year 3 she comes whatever the closeness */steps:[
+  {inject:G=>(G.flags||{}).fahAsk?[{n:"nar",t:"珐又来到拳馆门口。这次没带行李，手里拿着两串东北香肠。"},
+   {n:"fah",f:"flustered",l:"casual",t:(G.cup&&G.cup.fahFree)||G.flags.fahFree?"金虎把珐的合约撕了！……现在一铢赎金都不用，你怎么说？":G.flags.fahAsk==="cash"?"珐只是路过！……那个，珐的赎金攒够了没有？":"满一个月了！……珐才没有数日子，是外婆帮忙数的"},
+   {n:"fah",f:"pout",l:"casual",t:"这串是你的。别多想，珐买多了而已"}]:[
   {n:"nar",t:"星期一早上，雨刚停，拳馆门口放着一个大帆布包，包的主人蹲在旁边，假装在看天空"},
   {n:"fah",f:"flustered",l:"casual",t:"珐不是逃训练才来的……今天五点就起床，跑到雨停，才终于有勇气过来"},
   {n:"nar",t:"珐把边角湿掉的合约信封放在桌上。那双曾经对着全场高举拳套挑衅的手，现在紧紧抓着包包的带子"},
@@ -2621,12 +2634,12 @@ EVENTS.push(
   {n:"fah",f:"sad",l:"casual",t:"珐还想当拳手，师傅。想踢出让全场惊呼的一脚……只是希望回到拳馆的时候，有人会问一声：吃饭了没"},
   {n:"nar",t:"拳馆后面的沙袋声停了，珐回头看了一眼，然后深吸一口气，直直看着经理"},
   {n:"fah",f:"flustered",l:"casual",t:"如果这里有空位，可以让珐重新开始吗？珐可以练得很苦、可以早起，连碗都可以洗……只有一个请求，希望不用一直假装没事"},
-  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"珐姐！？你带包包来……是要跟我们一起住吗？"},...((G.cal||[]).some(c=>(c.a==="mali"&&c.b==="fah")||(c.a==="fah"&&c.b==="mali"))?[{n:"mali",f:"pout",l:"casual",t:"可是珐姐，你在拳台中间把茉莉踢倒过耶，茉莉到现在都还记得哦"},{n:"fah",f:"happy",l:"casual",t:"然后你不是爬起来，把珐的眼睛也打青了吗！算扯平啦！"}]:[{n:"fah",f:"happy",l:"casual",t:"对啊！以后不用等比赛那天了，你每天都能跟珐一起练！"}])]:[]},
+  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"珐姐！？你带包包来……是要跟我们一起住吗？"},...((G.cal||[]).some(c=>(c.a==="mali"&&c.b==="fah")||(c.a==="fah"&&c.b==="mali"))?[{n:"mali",f:"pout",l:"casual",t:"可是珐姐，你在拳台中间把茉莉踢倒过耶，茉莉到现在都还记得哦"},{n:"fah",f:"happy",l:"casual",t:"然后你不是爬起来，把珐的眼睛也打青了吗！算扯平啦！"}]:[{n:"fah",f:"happy",l:"casual",t:"对啊！以后不用等比赛那天了，你每天都能跟珐一起练！"}])]:[]}]},
   {choice:[
-   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"欢迎（黄金虎已解约 · 薪水 ฿1,800/周）":"欢迎（买断合约 ฿60,000 · 薪水 ฿1,800/周）",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");if(typeof cupMend==="function")cupMend(G);add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
+   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"欢迎（黄金虎已解约 · 薪水 ฿1,800/周）":"欢迎（买断合约 ฿60,000 · 薪水 ฿1,800/周）",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");if(typeof cupMend==="function")cupMend(G);add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.flags.fahAsk="cash";G.seen.fah_join=false;}},
     then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"真的！？……不准再反悔了哦！珐在这里也会是原来的珐，在拳台上会笑，赢了会跳舞！"},{n:"fah",f:"flustered",l:"casual",t:"还有，房间的一面墙给珐，要贴画好的老虎，已经超过五十只了……总有一天，珐要开一家自己的泰式图腾刺青店"},{n:"nar",t:"（珐加入了诗里猜拳馆）"}]
       :[{n:"nar",t:"珐的合约买断金要 ฿60,000，黄金虎不会轻易放走明星。拳馆的资金还不够，珐说她会等，答应之后再来问"},{n:"fah",f:"pout",l:"casual",t:"没关系，珐可以等。不过别让珐等太久哦！"}]}]},
-   {t:"需要时间让拳馆做准备",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"可以啊！又不急！……过一个月珐再来问哦"}]}]}]},
+   {t:"需要时间让拳馆做准备",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.flags.fahAsk="wait";G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"可以啊！又不急！……过一个月珐再来问哦"}]}]}]},
  {id:"prodigy_intro",look:"fight",bg:"ring",when:G=>!!(G.prodigy&&G.prodigy.B)&&G.flags.fahJoinedAbs!=null&&absWeek(G)>G.flags.fahJoinedAbs,steps:[
   {n:"nar",t:"县里的拳台，黄金虎推出了新人选手，跟珐以前一样高高束起的银发，金边黑衣，面无表情，一脚踢得沙袋的铁链都在震动"},
   {n:"npc",who:"格莱教练",t:"白钰，黄金虎门生。一天练十个小时，不笑、不炫耀、不输……我会让丢下拳馆的人知道，她失去了什么"},
@@ -2659,7 +2672,7 @@ EVENTS.push(
   {n:"nar",t:"消息传遍了市场，说珀洛伊在对练中膝盖韧带断裂，是格莱教练要她带伤继续练的缘故，医生命令她长期休养"},
   {n:"nar",t:"隔天黄金虎马上宣布，改推新人“佩查拉”上场"},
   {n:"nar",t:"县医院，长长的安静走廊上，珀洛伊一个人坐着轮椅，待在复健室门口"},
-  {n:"ploy",f:"sad",l:"casual",t:"……你来干什么？来看对手变得破破烂烂的样子？"},
+  {inject:G=>(G.s2||{}).ploy==="yes"?[{n:"ploy",f:"sad",l:"casual",t:"……明天凌晨五点，我大概没办法去跑步了"}]:[{n:"ploy",f:"sad",l:"casual",t:"……你来干什么？来看对手变得破破烂烂的样子？"}]}, /* v1.91.569: what the player answered at the end of year one is remembered here, at the cup and when she joins */
   {choice:[{t:"（什么都不说，递上她喜欢的热茶）",fx:G=>{add(G,"ploy","bond",4);add(G,"ploy","trust",4);},then:[{n:"ploy",f:"flustered",l:"casual",t:"……你还记得我喝什么茶"}]},
    {t:"因为你是我最尊敬的对手，所以我来了",fx:G=>{add(G,"ploy","trust",6);},then:[{n:"ploy",f:"sad",l:"casual",t:"尊敬……在我们拳馆，没有人会对受伤的人用这个词"}]}]},
   {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);if(typeof cupMend==="function")cupMend(G);}},
@@ -2679,11 +2692,12 @@ EVENTS.push(
   {n:"nar",t:"珀洛伊一直看到傍晚，挑出十几处毛病，卡蒂一个不漏地全记了下来"}]},
  {id:"ploy_join",look:"casual",bg:"camp",when:G=>pv(G)===3&&ployRival(G)&&absWeek(G)>=Math.max(G.flags.ployW+2,(G.flags||{}).ployRetry||0),steps:[
   {n:"nar",t:"珀洛伊来到经理室，已经不用拐杖也能走了，不过脚还有点跛"},
+  {inject:G=>(G.flags||{}).ployAsk?[{n:"ploy",f:"flustered",l:"casual",t:"跟大家谈过了吗？……不管答案是什么，我都能接受"}]:(G.s2||{}).ploy==="yes"?[{n:"ploy",f:"flustered",l:"casual",t:"去年你说这家拳馆的门为我开着……现在还开着吗？"}]:(G.s2||{}).ploy==="later"?[{n:"ploy",f:"flustered",l:"casual",t:"去年你让我想清楚……我想了整整一年"}]:[]},
   {n:"ploy",f:"flustered",l:"casual",t:"能不能让我在这里复原……不是因为软弱，而是因为这里是唯一不把我当成统计数字的地方"},
   {n:"ploy",f:"angry",l:"casual",t:"然后，等我又能打了，我会以诗里猜拳馆的名义上场……别让我后悔这个选择"},
   {choice:[
    {t:"欢迎（无须买断合约 · 薪水 ฿2,200/周）",fx:G=>{joinCamp(G,"ploy",2200);add(G,"ploy","trust",10);G.flags.ployJoinedAbs=absWeek(G);},then:[{n:"ploy",f:"happy",l:"casual",t:"……谢谢，经理"},{n:"ploy",f:"flustered",l:"casual",t:"拳馆后面的一角可以给我吗？膝盖休养的时候，我想种空心菜和辣椒……植物比人简单"},{n:"nar",t:"（珀洛伊加入了诗里猜拳馆 · 膝盖仍在休养）"}]},
-   {t:"想先跟全馆的人谈谈",fx:G=>{G.flags.ployRetry=absWeek(G)+4;G.seen.ploy_join=false;},then:[{n:"ploy",f:"sad",l:"casual",t:"……我懂。我以前是这里所有人的敌人，理所当然"}]}]}]},
+   {t:"想先跟全馆的人谈谈",fx:G=>{G.flags.ployRetry=absWeek(G)+4;G.flags.ployAsk=1;G.seen.ploy_join=false;},then:[{n:"ploy",f:"sad",l:"casual",t:"……我懂。我以前是这里所有人的敌人，理所当然"}]}]}]},
  {id:"ploy_back",look:"fight",bg:"gym",when:G=>inCamp(G,"ploy")&&G.flags.ployJoinedAbs!=null&&!(G.F.ploy.injury>0),steps:[
   {n:"nar",t:"某天早上，膝盖重击沙袋的声音响遍拳馆，大家都冲了出来"},
   {n:"ploy",f:"happy",l:"fight",t:"……回来了。我的膝盖回来了！"},

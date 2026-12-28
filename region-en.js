@@ -8319,7 +8319,7 @@ const RT_TALK=[
 {i:"phone",L:[["kati","My phone's at two percent."],["fah","How many sky photos did you take?"],["kati","Only a hundred."]]},
 {i:"fear",L:[["mali","Does everyone get scared before a fight?"],["ploy","Every time."],["mali","You, Ploy?!"],["ploy","I just walk up there scared."]]},
 {i:"tattoo",L:[["kati","Fah, did that tattoo hurt?"],["fah","Not one bit!"],["fah","…I cried twice."]]},
-{i:"cook",L:[["fah","If you weren't boxers, what would you be?"],["rin","A detective."],["mali","A florist~"],["fah","Then I'll be a regular at both."]]},
+{i:"cook",L:[["fah","If you weren't boxers, what would you be?"],["rin","A detective."],["mali","A khanom khrok shop~"],["fah","Then I'll be a regular at both."]]},
 {i:"sleepy",L:[["rin","Manager, your blinking is forty percent slower."],["mali","Mali will tell you a joke~"],["mali","…I forgot the ending."]]},
 {i:"hum",L:[["coach","Quiet down. I'm taking a nap."],["kati","Kru, you snore louder than the engine."]]},
 {i:"rank",L:[["fah","Let's rank the camp's biggest eaters."],["kati","Fah's number one."],["ploy","Fah's number one."],["fah","Why isn't anyone arguing?!"]]},

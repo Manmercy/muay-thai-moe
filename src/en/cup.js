@@ -73,12 +73,12 @@ EVENTS.push(
 
 const cupBoss=t=>({n:"npc",who:"Boss Suea",t}),cupPetS=t=>({n:"npc",who:"Petchara",t}),cupFahS=(f,t)=>({n:"fah",f,l:"casual",t}),cupPloyS=(f,t)=>({n:"ploy",f,l:"casual",t});
 /* who climbs out of the gold pickup */
-function cupGuests(G){const ask={n:"ploy",f:"happy",t:"How many fighters does Sirichai have now? A team needs three. Three not counting Kru Daeng."},wait={n:"fah",f:"happy",t:"I'll be waiting in the final! If you don't make it, I'll send you a photo of the cup!"};
+function cupGuests(G){const run=(G.s2||{}).ploy==="yes"?[{n:"nar",t:"As we pass each other, Ploy speaks low enough that only our side hears."},{n:"ploy",f:"flustered",t:"Five tomorrow, same as always. …But in the ring, I won't go easy on you."}]:[],ask={n:"ploy",f:"happy",t:"How many fighters does Sirichai have now? A team needs three. Three not counting Kru Daeng."},wait={n:"fah",f:"happy",t:"I'll be waiting in the final! If you don't make it, I'll send you a photo of the cup!"};
   if(cupPloyRv(G)&&!cupFah(G))return [{n:"nar",t:"A gold pickup gives a long blast of its horn by the poster. Boss Suea climbs out with two fighters in black trimmed with gold."},
-    cupBoss("This cup's already booked for Golden Tiger! Captain Ploy and rising star Fah. Whoever the third is, we win anyway."),ask,wait];
+    cupBoss("This cup's already booked for Golden Tiger! Captain Ploy and rising star Fah. Whoever the third is, we win anyway."),ask,wait,...run];
   if(cupPloyRv(G))return [{n:"nar",t:"A gold pickup gives a long blast of its horn by the poster. Boss Suea climbs out with Ploy, in black trimmed with gold. The seat beside hers is empty."},
     cupBoss("This cup's already booked for Golden Tiger! Let whoever wants to leave, leave. My captain's right here. Whoever the rest are, we win anyway."),ask,
-    cupFahS("happy","Count me in! I'm on this side now. You'd better get ready, Ploy!")];
+    cupFahS("happy","Count me in! I'm on this side now. You'd better get ready, Ploy!"),...run];
   return [{n:"nar",t:"A gold pickup gives a long blast of its horn by the poster. Boss Suea climbs out alone."},
     cupBoss("This cup's already booked for Golden Tiger! Anyone who walks out, I can replace in a day."),
     ...(cupPloy(G)?[cupPloyS("happy","…I gave that camp ten years, and they really did replace me in a day. That was the day I knew where I should be.")]:[]),
