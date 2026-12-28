@@ -5,7 +5,8 @@
  W("newsok",()=>T("popup_ok",{type:"whatsnew",id:UI.modal&&UI.modal.id||null}));W("rgsoonok",()=>T("popup_ok",{type:"rgsoon"}));W("rgsoontry",()=>T("popup_ok",{type:"rgsoon_try"}));W("rgsoonopen",()=>T("rgsoon_open",{from:mt()||"page"}));
  W("fbpopen",()=>T("feedback_open",{from:mt()||UI.tab}));
  /* the truck and the map */
- W("rgtravel",(d,e)=>T("travel_open",{from:e&&e.target&&e.target.closest&&e.target.closest(".tripvan")?"truck":mt()||UI.tab,ready:typeof tkState==="function"?tkState(G):null,belts:typeof fanBelts==="function"?fanBelts(G):null}));
+ /* the chapter's own file arrives later, so its buttons are wrapped when they exist */
+ const late=setInterval(()=>{if(typeof ACT==="undefined"||typeof ACT.rgtravel!=="function")return;clearInterval(late);W("rgtravel",(d,e)=>T("travel_open",{from:e&&e.target&&e.target.closest&&e.target.closest(".tripvan")?"truck":mt()||UI.tab,ready:typeof tkState==="function"?tkState(G):null,belts:typeof fanBelts==="function"?fanBelts(G):null}));},2500);
  /* the demo */
  W("demogo",d=>T("demo_pick",{region:d.v}));for(const k of ["demoout","demoagain","demoretry"])W(k,()=>T("demo_exit",{how:k.slice(4),region:G&&G.demo&&G.demo.r,end:G&&G.demo&&G.demo.end||null,weeks:g()?gameWeek(G):null}));
  for(const k of ["buyfac","hirestaff","hiredept","hiremaster","crewhire","decorbuy","keephire","brhire"])W(k,d=>{if(g()&&G.demo)T("demo_locked",{what:k,id:d.v||d.id||null});});
