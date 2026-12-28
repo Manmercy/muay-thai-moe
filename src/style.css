@@ -5496,7 +5496,7 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .skpop .skdet-h.trqh{grid-template-columns:minmax(0,1fr) 40px}
 .m-fplan .tdesc{min-height:0;margin:2px 0}.m-fplan{gap:6px}
 .m-fplan h3{margin:4px 0 0;line-height:1.3}.m-fplan .tgrid{margin-top:0}
-.m-fplan .stym{margin:0}.m-fplan .stym small{display:none}.m-fplan .fpadv{width:100%;min-height:44px;font-size:15px}.m-fplan .ctip{margin:0;padding:4px 8px;line-height:1.35}.m-fplan .cprep{margin:0;padding:6px 10px;min-height:40px;line-height:1.35}
+.fp-i{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;font-size:13px;line-height:1.4}.fp-i .stym{text-align:left;margin:0}.fp-i .stym small{display:none}.fp-i>p.meta{margin:0}.fp-b{display:flex;gap:6px}.fp-b .btn{flex:1;min-height:44px;font-size:14px}.m-fplan .ctip{margin:0;padding:4px 8px;line-height:1.35}.m-fplan .cprep{margin:0;padding:6px 10px;min-height:40px;line-height:1.35}
 /* v1.91.517 (Man): delete popup, compact pixel settings */
 .mdelp{text-align:center;width:min(320px,100%)}.mdelp h3{margin:0;font-size:19px}.mdelp p{margin:0;font-size:14px;color:var(--muted)}.mdelb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mdelb .btn{min-height:48px}
 .m-letter .letter{margin-top:0;margin-right:0}.modal.m-letter:has(>.letter){width:min(420px,calc(100vw - 32px));margin:auto}.m-letter:has(>.letter){padding-top:52px}

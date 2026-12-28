@@ -5502,7 +5502,7 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 .skpop .skdet-h.trqh{grid-template-columns:minmax(0,1fr) 40px}
 .m-fplan .tdesc{min-height:0;margin:2px 0}.m-fplan{gap:6px}
 .m-fplan h3{margin:4px 0 0;line-height:1.3}.m-fplan .tgrid{margin-top:0}
-.m-fplan .stym{margin:0}.m-fplan .stym small{display:none}.m-fplan .fpadv{width:100%;min-height:44px;font-size:15px}.m-fplan .ctip{margin:0;padding:4px 8px;line-height:1.35}.m-fplan .cprep{margin:0;padding:6px 10px;min-height:40px;line-height:1.35}
+.fp-i{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;font-size:13px;line-height:1.4}.fp-i .stym{text-align:left;margin:0}.fp-i .stym small{display:none}.fp-i>p.meta{margin:0}.fp-b{display:flex;gap:6px}.fp-b .btn{flex:1;min-height:44px;font-size:14px}.m-fplan .ctip{margin:0;padding:4px 8px;line-height:1.35}.m-fplan .cprep{margin:0;padding:6px 10px;min-height:40px;line-height:1.35}
 /* v1.91.517 (Man): delete popup, compact pixel settings */
 .mdelp{text-align:center;width:min(320px,100%)}.mdelp h3{margin:0;font-size:19px}.mdelp p{margin:0;font-size:14px;color:var(--muted)}.mdelb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mdelb .btn{min-height:48px}
 .m-letter .letter{margin-top:0;margin-right:0}.modal.m-letter:has(>.letter){width:min(420px,calc(100vw - 32px));margin:auto}.m-letter:has(>.letter){padding-top:52px}
@@ -17973,8 +17973,8 @@ function fplanHTML(bid){const b=fpBooking(bid);if(!b)return "";const q=b===UI.qb
   /* v1.91.572 (Man, 28 Dec: "after watching the tape it should recommend down there too"): the advice follows the tape, and both rows of buttons carry its star */
   const adv=coachOn()&&(UI.fpDraft.adv||scouted(op.id))?planAdvice(b):null,st=on=>on?`<i class="fps" role="img" aria-label="ครูแนะนำ">★</i>`:"";
   return `<h2>แผนไฟต์ · ${esc(f.name)} vs ${esc(op.name)}</h2>
-   ${/* v1.91.578 (Man, 29 Dec: "it is pretty, but put the buttons where they were, or players will be lost"): the order and places of before v1.91.577 — tape, style, Kru Daeng's button on its own line, plans three to a row with the words under them */""}<div class="fp-h">${scouted(op.id)?`<span class="pill">${styName(op)}</span><span class="meta">ถนัด ${oppIntel(op).top}</span>`:`<button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>ดูเทป ${fmt(scoutCost(op.id))}</button><span class="meta">ดูเทปก่อนจะรู้จุดอ่อน</span>`}</div>${styMatchHTML(f,op)}
-   ${coachOn()&&!adv?`<button class="btn fpadv" data-act="fpbest" data-id="${b.id}">ครูแนะนำ</button>`:""}
+   ${/* v1.91.578 (Man, 29 Dec): the top as in v1.91.577 — style in one line, tape and Kru Daeng side by side; the plans below as players know them, three to a row with the words under them */""}<div class="fp-i">${styMatchHTML(f,op)}${scouted(op.id)?`<p class="meta">ถนัด ${oppIntel(op).top}</p>`:""}</div>
+   ${scouted(op.id)&&(adv||!coachOn())?"":`<div class="fp-b">${scouted(op.id)?"":`<button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>ดูเทป ${fmt(scoutCost(op.id))}</button>`}${coachOn()&&!adv?`<button class="btn sm fpadv" data-act="fpbest" data-id="${b.id}">ครูแนะนำ</button>`:""}</div>`}
    ${adv?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>ครูแนะนำ: ${PLANS[adv.pl].name} · ${TGT[adv.tg]}</b><br>${esc(adv.why)}</span></div>`:""}
    ${flavorHTML(b)}
    <h3>แผน</h3><div class="tgrid five">${Object.entries(PLANS).map(([k,p])=>{return `<button data-act="fpd" data-k="plan" data-v="${k}" aria-pressed="${pl===k}">${st(adv&&adv.pl===k)}${p.name}</button>`;}).join("")}</div><p class="meta tdesc">${esc(PLANS[pl].desc)}</p>
@@ -38525,7 +38525,7 @@ function opTick(){try{if(!opOn()){if(OP.key)opQuiet();return;}const S=UI.scene;i
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="85f8172164";
+var B="f1294243e9";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
