@@ -6851,3 +6851,5 @@ body.opn-letter .vn .vbox .nextc{color:#8a5f38}
 @keyframes opup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes opline{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){body.opn .vn .vbg,body.opn .vn .vbg::before,.opcard small,.opcard b,.opcard i{animation:none!important}}
+/* three corner orders (a new camp's first weeks): the last one takes the whole row */
+.corner .opts.n3>button:last-child,.opts.n3>button:last-child{grid-column:1/-1}
