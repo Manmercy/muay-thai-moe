@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.574";
+const VERSION="1.91.575";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -388,17 +388,16 @@ function titleHTML(){const sv=loadSave();
    TAP TO START stays on screen the whole time; a tap or Enter/Space starts the game from either phase.
    Reduced motion, automated browsers and a video that will not autoplay all fall back to the plain poster (#intro forces it for checks). */
 const ATTRACT={el:null,vid:null,T:0,hold:10000,snd:null,on:false};
-/* v1.91.572 (Man): the title opens with the Four Regions clip (a/intro4_*, the four champions, no words in it) and takes turns with the camp flyover (a/intro_*):
-   the other clip follows after the poster's hold, and the next visit starts with the other one. Only the clip about to play is loaded. */
-const TA_CLIPS=["intro4","intro"];
-const taFirst=()=>{let n=0;try{n=+localStorage.getItem("mtm_taclip")||0;localStorage.setItem("mtm_taclip",String((n+1)%TA_CLIPS.length));}catch(e){}return n%TA_CLIPS.length;};
+/* v1.91.574 (Man): every visit opens with the Four Regions clip (a/intro4_*, no words in it); a tap (or its end) shows the poster for a moment, then the camp flyover (a/intro_*)
+   plays, then straight back to the Four Regions, round and round — on the tap screen and behind the menu alike. The second clip is only fetched when its turn is near. */
+const TA_CLIPS=["intro4","intro"],TA_POSTER=2600;
 const TA_SND=on=>`<svg viewBox="0 0 16 14" width="30" height="26" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M1 5h3v4H1zM4 4h1v6H4zM5 3h1v8H5zM6 2h1v10H6zM7 1h1v12H7z"/>${on?'<path fill="#ffd45a" d="M9 5h1v4H9zM11 3h1v2h-1zM12 5h1v4h-1zM11 9h1v2h-1zM13 1h1v2h-1zM14 3h1v8h-1zM13 11h1v2h-1z"/>':'<path fill="#ff6b6b" d="M9 4h2v2H9zM11 6h2v2h-2zM13 4h2v2h-2zM9 8h2v2H9zM13 8h2v2h-2z"/>'}</svg>`;
 
 function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")return;
   const force=/intro/.test(location.hash||"");if(!force){if(RM&&RM.matches)return;if(navigator.webdriver)return;}
-  if(ATTRACT.el)return;const land=matchMedia("(orientation:landscape)").matches;let ci=taFirst();const clip=(x)=>`${ASSET}${TA_CLIPS[ci]}_${land?"d":"m"}${x}`;
+  if(ATTRACT.el)return;const land=matchMedia("(orientation:landscape)").matches,clip=(i,x)=>`${ASSET}${TA_CLIPS[i]}_${land?"d":"m"}${x}`;
   const el=document.createElement("div");el.className="tattract";el.setAttribute("aria-hidden","true");
-  el.innerHTML=`<video muted playsinline preload="auto" disablepictureinpicture poster="${clip("_0.webp")}" src="${clip(".mp4")}"></video><div class="ta-front"><span class="tapstart ta-tap">TAP TO START</span><p class="tsub">タップしてスタート</p></div>`;
+  el.innerHTML=`<video muted playsinline preload="auto" disablepictureinpicture></video><video muted playsinline preload="auto" disablepictureinpicture poster="${clip(0,"_0.webp")}" src="${clip(0,".mp4")}"></video><div class="ta-front"><span class="tapstart ta-tap">TAP TO START</span><p class="tsub">タップしてスタート</p></div>`;
   document.body.appendChild(el);ATTRACT.el=el;
   /* v1.91.360 (Man): pixel speaker button — browsers allow no sound before the first tap, so this one turns the title music on without starting the game */
   const sb=document.createElement("button");sb.className="ta-snd px";sb.type="button";sb.setAttribute("aria-label","BGMオン");sb.innerHTML=TA_SND(false);document.body.appendChild(sb);ATTRACT.snd=sb;
@@ -409,23 +408,33 @@ function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")re
   /* try the music at once — most browsers refuse sound before the first tap (then the button stays off); a browser that allows it (Chrome for a returning visitor) plays it straight away */
   const setOn=()=>{ATTRACT.on=true;sb.innerHTML=TA_SND(true);sb.setAttribute("aria-label","BGMオフ");sb.classList.add("on");};
   try{const pol=navigator.getAutoplayPolicy&&navigator.getAutoplayPolicy("audiocontext");
-    if(SETTINGS.music&&pol!=="disallowed"&&AU.init()){AU.trkFetch("title");AU.resume();setTimeout(()=>{if(ATTRACT.snd===sb&&!ATTRACT.on&&AU.ctx&&AU.ctx.state==="running"){AU.startMusic("title");setOn();}},400);}}catch(e){}const v=ATTRACT.vid=el.querySelector("video");v.muted=true;
-  const gone=()=>G||UI.title!=="tap"||!document.querySelector(".title");
-  const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}
-    if(ATTRACT.el){const e0=ATTRACT.el;ATTRACT.el=ATTRACT.vid=null;ATTRACT.stop=null;if(e0.classList.contains("ta-bg")){e0.classList.add("ta-fade");document.body.classList.remove("ta-vbg");setTimeout(()=>e0.remove(),650);}else e0.remove();}document.body.classList.remove("ta-vbg");};
+    if(SETTINGS.music&&pol!=="disallowed"&&AU.init()){AU.trkFetch("title");AU.resume();setTimeout(()=>{if(ATTRACT.snd===sb&&!ATTRACT.on&&AU.ctx&&AU.ctx.state==="running"){AU.startMusic("title");setOn();}},400);}}catch(e){}const V=[...el.querySelectorAll("video")].reverse(),bad=[0,0];let ci=0;V.forEach(v=>{v.muted=true;});ATTRACT.vid=V[0];
+  const gone=()=>G||(UI.title!=="tap"&&UI.title!=="menu")||!document.querySelector(".title")||ATTRACT.el!==el;
+  const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd===sb){sb.remove();ATTRACT.snd=null;}
+    if(ATTRACT.el===el){ATTRACT.el=ATTRACT.vid=ATTRACT.stop=ATTRACT.menu=null;if(el.classList.contains("ta-bg")){el.classList.add("ta-fade");setTimeout(()=>el.remove(),650);}else el.remove();}document.body.classList.remove("ta-vbg");};
   ATTRACT.stop=stop;
-  let bad=0;const toPoster=e=>{if(el.classList.contains("ta-bg")||gone())return stop();el.classList.remove("ta-on");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
-    clearTimeout(ATTRACT.T);ATTRACT.T=setTimeout(play,ATTRACT.hold);
-    if(e&&(e.type==="ended"||(e.type==="error"&&!bad++)))setTimeout(()=>{if(gone()||ATTRACT.vid!==v)return;ci=(ci+1)%TA_CLIPS.length;v.poster=clip("_0.webp");v.src=clip(".mp4");v.load();},700);}; /* the other clip loads behind the poster once this one has played to its end (a phone that refuses autoplay keeps the poster and loads nothing more) */
+  const other=()=>bad[1-ci]?ci:1-ci,ready=i=>{const v=V[i];if(!v.getAttribute("src")){v.poster=clip(i,"_0.webp");v.src=clip(i,".mp4");v.load();}};
   const align=()=>{const r=document.querySelector(".title .tapstart"),f=el.querySelector(".ta-front");if(r&&f){const b=r.getBoundingClientRect();if(b.height)f.style.cssText=`top:${b.top}px;bottom:auto`;}}; /* TAP TO START sits exactly where the poster's does */
-  const play=()=>{if(gone())return stop();align();try{v.currentTime=0;}catch(e){}const pr=v.play();
-    if(pr&&pr.then)pr.then(()=>el.classList.add("ta-on")).catch(()=>toPoster());else el.classList.add("ta-on");};
+  /* the poster for a moment, then clip i */
+  const poster=(i,ms)=>{if(gone())return stop();const was=el.classList.contains("ta-on");el.classList.remove("ta-on");document.body.classList.remove("ta-vbg");
+    const t=document.querySelector(".title");if(t&&was&&UI.title==="tap"){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
+    clearTimeout(ATTRACT.T);if(bad[0]&&bad[1])return;ready(i);ATTRACT.T=setTimeout(()=>play(i),ms);};
+  const play=i=>{if(gone())return stop();clearTimeout(ATTRACT.T);align();const v=V[i];ready(i);try{if(v.currentTime)v.currentTime=0;}catch(e){}
+    const on=()=>{if(gone())return stop();ci=i;ATTRACT.vid=v;V.forEach(x=>{x.classList.toggle("on",x===v);if(x!==v)setTimeout(()=>{if(ATTRACT.vid!==x)x.pause();},500);});el.classList.add("ta-on");if(UI.title==="menu")document.body.classList.add("ta-vbg");};
+    const pr=v.play();if(pr&&pr.then)pr.then(on).catch(()=>{if(!gone()&&!bad[i])poster(i,ATTRACT.hold);});else on();}; /* a phone that refuses autoplay keeps the poster and tries again later */
+  const next=()=>{if(ci===0)poster(other(),TA_POSTER);else play(other());};
+  V.forEach((v,i)=>{let hop=0;
+    v.addEventListener("play",()=>{hop=0;});
+    v.addEventListener("timeupdate",()=>{if(ci!==i||!v.duration)return;const left=v.duration-v.currentTime;if(left<5)ready(other());if(i===1&&left<.5&&!hop&&!bad[0]){hop=1;next();}}); /* the flyover ends on a white flash: cross over just before it */
+    v.addEventListener("ended",()=>{if(ci===i&&!hop&&ATTRACT.vid===v){hop=1;next();}});
+    v.addEventListener("error",()=>{if(!v.getAttribute("src")||bad[i])return;bad[i]=1;if(!gone()&&!(ci!==i&&el.classList.contains("ta-on")))poster(1-i,TA_POSTER);});});
+  /* a tap opens the menu: the poster shows for a moment behind the buttons and the next clip follows */
+  ATTRACT.menu=()=>{const on=el.classList.contains("ta-on"),i=on?other():(V[1].getAttribute("src")?other():ci);el.classList.add("ta-bg");if(ATTRACT.snd===sb){sb.remove();ATTRACT.snd=null;}setTimeout(()=>poster(i,TA_POSTER),0);el.classList.remove("ta-on");V.forEach(v=>v.pause());};
   const start=e=>{if(e){e.preventDefault();e.stopPropagation();}if(el.classList.contains("ta-bg"))return;if(!G&&UI.title==="tap")ACT.tapstart();else stop();};
   const key=e=>{if(!ATTRACT.el||!el.classList.contains("ta-on")||el.classList.contains("ta-bg"))return;if(e.key===" "||e.key==="Enter"){start(e);}};
-  v.addEventListener("ended",toPoster);v.addEventListener("error",toPoster);
   el.addEventListener("pointerdown",start);document.addEventListener("keydown",key,true);
-  play();}
-/* v1.91.377: the flyover kept behind the title menu goes away as soon as the title does */
+  play(0);}
+/* v1.91.377: the clip kept behind the title menu goes away as soon as the title does */
 {const _rt=render;render=function(){const r=_rt.apply(this,arguments);try{if(ATTRACT.el&&ATTRACT.stop&&(G||!document.querySelector(".title")||(UI.title!=="menu"&&UI.title!=="tap")))ATTRACT.stop();}catch(e){}return r;};}
 const INTRO_MATCH={kati:"fah",fah:"kati",mali:"ploy",ploy:"mali",rin:"fah"};
 function titleIntro(){if(typeof document==="undefined"||typeof FS==="undefined"||G||UI.title!=="tap")return;
@@ -2793,20 +2802,20 @@ function hotStreakLine(f){if(!f||f.camp!=="player")return "";const w=f.wst||0;if
 /* v1.91.514 (Man: "show the style clearly, with a ? saying it changes with how the player levels skills"): a coloured style badge, a help sheet,
    and for the main heroines each school line's points → the style it gives, and how many more points switch to it.
    Points = skill ranks in that line + 1 for each of its skills carried into the ring (same count fightStyle uses); a tie keeps the home line. */
-function styleLines(f){if(!HOME_STYLE[f.id])return null;const sc=[0,0,0],eq=f.skills?equipped(f):[],SL=skillList(f.id);
-  for(const s of SL){const r=(f.skills&&f.skills[s.id])||0;if(!r||!s.school||s.school==="build"||s.line>2)continue;sc[s.line]+=r+(eq.includes(s.id)?1:0);}
-  const sch=(SL.find(s=>s.school&&s.school!=="build")||{}).school,h=HOME_LINE[f.id],L=heroLine(f),nm=SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["系統1","系統2","系統3"];
-  return [0,1,2].map(i=>{const need=Math.max(0,...[0,1,2].filter(j=>j!==i).map(j=>sc[j]+(j===h||(i!==h&&j<i)?1:0)-sc[i]));
-    return {i,name:typeof skShort==="function"?skShort(nm[i]):nm[i],pts:sc[i],st:(LINE_STYLE[sch]||[])[i]||HOME_STYLE[f.id],cur:i===L,home:i===h,need};});}
+function styleLines(f){if(!HOME_STYLE[f.id])return null;const sc=lineScores(f),h=HOME_LINE[f.id],L=heroLine(f),nm=SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["系統1","系統2","系統3"];
+  return [0,1,2,3,4,5].filter(i=>sc[i]>=0).map(i=>{const x=i>2,need=i===L?0:x?Math.max(sc[i]?0:1,Math.max(sc[0],sc[1],sc[2])-sc[i]):Math.max(0,...[0,1,2].filter(j=>j!==i).map(j=>sc[j]+(j===h||(i!==h&&j<i)?1:0)-sc[i]));
+    return {i,name:skShort(x?SK_SHARED[i-3]:nm[i]),pts:sc[i],st:lineStyle(f,i),cur:i===L,home:i===h,own:lineStyle(f,i)===HOME_STYLE[f.id],need,x};});}
+const styNeed=x=>x.cur?"使用中":x.need?`あと${x.need}pt`:"すぐ変更できる";
+const styAt=(f,li)=>(styleLines(f)||[]).find(x=>x.i===li);
 function styleBadge(f,q){const st=fightStyle(f);return `<span class="stybadge st-${st}" title="ファイトスタイル">${FSTYLE[st]}</span>${q?`<button class="gq" data-act="stylehelp" data-id="${f.id}" aria-label="スタイルはどう変わる？">?</button>`:""}`;}
 function styleLinesHTML(f){const L=styleLines(f);if(!L)return "";const mx=Math.max(1,...L.map(x=>x.pts));
-  return `<div class="stylines">${L.map(x=>`<div class="styl${x.cur?" cur":""}"><span class="styln">${esc(x.name)}${x.home?" <small>（地元）</small>":""}</span><span class="stylb"><i style="width:${Math.round(x.pts/mx*100)}%"></i><b>${x.pts}</b></span><span class="stybadge sm st-${x.st}">${FSTYLE[x.st]}</span><small class="styln2">${x.cur?"使用中":`あと${x.need}pt`}</small></div>`).join("")}</div>`;}
+  return `<div class="stylines">${L.map(x=>`<div class="styl${x.cur?" cur":""}"><span class="styln">${esc(x.name)}${x.own?" <small>（本来の型）</small>":""}</span><span class="stylb"><i style="width:${Math.round(x.pts/mx*100)}%"></i><b>${x.pts}</b></span><span class="stybadge sm st-${x.st}">${FSTYLE[x.st]}</span><small class="styln2">${styNeed(x)}</small></div>`).join("")}</div>`;}
 /* v1.91.517 (Man: "? should open a small pop-up: where the style comes from, what it does, who it beats and loses to, and a button to the full guide") */
 function styleHelpHTML(id){const f=G.F[id];if(!f)return "";const st=fightStyle(f),L=styleLines(f),bd=k=>`<span class="stybadge sm st-${k}">${FSTYLE[k]}</span>`,win=FSTYLE_BEATS[st]||[],lose=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(st));
   return `<h2>${styleBadge(f)} ${esc(f.name)}</h2>
-   <p>${L?"スタイルは<b>一番伸ばしたスキル系統</b>で決まります":f.camp==="player"?"スタイルは<b>一番強い武器</b>で決まります":"固有のスタイル。変わりません"}</p>
+   <p>${L?`5つの型すべてに育てられる。伸ばしたスキルの系統で決まる<br>本来の型 ${bd(HOME_STYLE[f.id])} 秘めた力 +${Math.round((STY_OWN-1)*100)}%`:f.camp==="player"?"スタイルは<b>一番強い武器</b>で決まります":"固有のスタイル。変わりません"}</p>
    <div class="shw"><span>得意</span><i>${win.map(bd).join("")}</i><small>攻撃が当たりやすい</small><span>苦手</span><i>${lose.map(bd).join("")}</i><small>攻撃を受けやすい</small></div>
-   ${L?`<div class="shl"><b>スタイルを変えるには</b>${L.filter(x=>!x.cur).map(x=>`<span>系統アップ：${esc(x.name)}あと${x.need}ポイント ${bd(x.st)}</span>`).join("")}</div>`:""}
+   ${L?`<div class="shl"><b>スタイルを変えるには</b>${L.filter(x=>!x.cur).map(x=>`<span>${esc(x.name)} ${styNeed(x)} ${bd(x.st)}</span>`).join("")}</div>`:""}
    <button class="btn shg" data-act="guide" data-v="style">ガイドを全部読む</button>`;}
 /* v1.91.514 (Man: "mostly just the style badge; details only in the ? sheet, and the ? only on the profile") */
 function styleCardHTML(f){return `<div class="stycard"><span class="meta">ファイトスタイル</span> ${styleBadge(f)}</div>`;}
@@ -3388,9 +3397,8 @@ const ACT={
   goaltog:()=>{const h=!goalHidden();UI.goalHide=h;try{localStorage.setItem("mtm-goalhide",h?"1":"0")}catch(e){}render();},
   spotnext:()=>{UI.spot++;if(UI.spot>=SPOT.length){UI.spot=null;G.seen.spot=true;save();}render();},
   spotskip:()=>{UI.spot=null;G.seen.spot=true;save();render();},
-  tapstart:()=>{ /* v1.91.377 (Man): a tap while the camp flyover plays opens the menu right over it — the clip keeps playing behind the buttons and fades to the poster when it ends; no jump to the poster first */
-    const keepVid=!!(ATTRACT.el&&ATTRACT.el.classList.contains("ta-on")&&loadSave());
-    if(keepVid){ATTRACT.el.classList.add("ta-bg");document.body.classList.add("ta-vbg");clearTimeout(ATTRACT.T);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}}
+  tapstart:()=>{ /* v1.91.574 (Man): a tap opens the menu over the poster, and the clips carry on behind the buttons after a moment (v1.91.377 kept the playing clip there) */
+    if(ATTRACT.menu&&loadSave())ATTRACT.menu();
     else if(ATTRACT.stop)ATTRACT.stop();else{if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;clearTimeout(ATTRACT.T);}if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}}AU.resume();AU.sfx("level");AU.startMusic("title");UI.title="menu";if(!loadSave()){ACT.beginNew(1);ACT.startGame();return;} /* v1.91.357 (Man): first visit skips the manager creator — a random look and the default name; name and look can be changed later in Settings → แก้ไขตัวละคร */render();},iaclose:()=>{UI.iaClosed=1;render();},
   newgame:()=>{UI.delSlot=null;UI.owSlot=null;UI.modal={type:"slots",mode:"new"};render();},
   pickslot:d=>{const i=+d.v;if(loadSlot(i)){UI.owSlot=i;render();return;}ACT.beginNew(i);},

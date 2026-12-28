@@ -400,7 +400,7 @@ const traitOf=f=>{const L=f&&TRAITS[f.id];if(!L)return null;if(CH_TRAIT_IDS.incl
 /* v1.91.45 (Man): hidden power has 10 levels, 5 skill points each — Lv.3 = the old full strength, then a little more each level (Lv.10 = 135%). Old saves start at Lv.1. Rivals (not in our camp) fight at the old strength */
 const TR_MAX=10,TR_COST=5,TR_K=[.6,.8,1,1.1,1.2,1.3,1.4,1.5,1.6,1.7]; /* v1.91.80 (Man): past Lv.3 each level adds 10% (was 5%) — Lv.10 = 170% — so points there are worth about as much as on moves */
 const traitLv=f=>clamp(Math.round((f&&f.trLv)||1),1,TR_MAX);
-const traitK=f=>!f||f.camp!=="player"?1:TR_K[traitLv(f)-1];
+const traitK=f=>!f||f.camp!=="player"?1:TR_K[traitLv(f)-1]*(ownStyle(f)?STY_OWN:1);
 const trm=(m,S)=>1+(m-1)*(S&&S.trk!=null?S.trk:1);
 const isLvPerk=f=>!!(f&&f.pfx&&f.camp==="player"&&!TRAITS[f.id]&&hasTree(f.id)); /* a joined regional champion's signature perk levels like a hidden power */
 function traitBlock(f){if(!f||!TRAITS[f.id]||f.camp!=="player")return "none";if(traitLv(f)>=TR_MAX)return "max";if((f.sp||0)<TR_COST)return "sp";return "";}
@@ -639,10 +639,22 @@ const STAT_STYLE={punch:"power",kick:"footwork",knee:"inside",elbow:"pressure",d
    HERO_K: heroine kit offset on landing (player camp) · HERO_D: Ploy hits harder rather than more often, so a counter-puncher can still read her */
 let STY_POW=0,STY_K=.11,MDEF={ev:.015,ctr:.025,cd:.1},MWPN={hit:.05,dmg:.2},HERO_K={},HERO_D={ploy:.11}; /* v1.91.2 (Man): all five level — the build, training, level and bonuses decide */
 /* the school line a main heroine has built most (skill ranks + skills carried into the ring); -1 = none yet → her home line */
-function heroLine(f){if(!HOME_STYLE[f.id])return -1;const sc=[0,0,0],eq=f.skills?equipped(f):[];for(const s of skillList(f.id)){const r=(f.skills&&f.skills[s.id])||0;if(!r||!s.school||s.school==="build"||s.line>2)continue;sc[s.line]+=r+(eq.includes(s.id)?1:0);}
-  const h=HOME_LINE[f.id];let best=h,bv=sc[h];for(let i=0;i<3;i++)if(sc[i]>bv){best=i;bv=sc[i];}return best;}
+/* v1.91.575 (Man, 28 Dec: "I want to build Kati as a heavy hitter and can't — every style should be open to everyone, with one that fits her hidden power and who she is"):
+   her school gives three styles, the manager's own lines (สายปั้น) give the two that are missing. Such a line counts only while the player has picked it (f.skAim) and holds at least
+   as many points as her best school line, so no old save changes style by itself. Her home style is her own: fighting in it, her hidden power is STY_OWN stronger.
+   BUILD_K: what a pure build of that line adds on landing to stand level with her school builds; it shrinks as school points are mixed in, so mixing never beats a pure build */
+const BUILD_STYLE={thasao:{3:"power",5:"pressure"},chaiya:{3:"power",5:"inside"},lopburi:{3:"power",5:"pressure"},korat:{4:"counter",5:"pressure"},modern:{4:"footwork",5:"counter"}};
+let STY_OWN=1.2,BUILD_K={thasao:{3:.173,5:.098},chaiya:{3:.22,5:.093},lopburi:{3:.289,5:.2},korat:{4:.183,5:.049},modern:{4:.184,5:.12}};
+const schoolOf=id=>(skillList(id).find(s=>s.school&&s.school!=="build")||{}).school;
+function lineScores(f){const X=BUILD_STYLE[schoolOf(f.id)]||{},sc=[0,0,0,-1,-1,-1],eq=f.skills?equipped(f):[];for(const k in X)sc[k]=0;for(const s of skillList(f.id)){const r=(f.skills&&f.skills[s.id])||0;if(!r||!s.school||(s.school==="build")!==(s.line>2)||sc[s.line]<0)continue;sc[s.line]+=r+(eq.includes(s.id)?1:0);}return sc;}
+function schoolLine(f,sc){sc=sc||lineScores(f);const h=HOME_LINE[f.id];let best=h,bv=sc[h];for(let i=0;i<3;i++)if(sc[i]>bv){best=i;bv=sc[i];}return best;}
+function heroLine(f){if(!HOME_STYLE[f.id])return -1;const sc=lineScores(f),L=schoolLine(f,sc),x=f.skAim;return x>2&&sc[x]>0&&sc[x]>=sc[L]?x:L;}
+const lineStyle=(f,L)=>{const sch=schoolOf(f.id);return (L>2?(BUILD_STYLE[sch]||{})[L]:(LINE_STYLE[sch]||[])[L])||HOME_STYLE[f.id];};
+const ownStyle=f=>!!f&&!!HOME_STYLE[f.id]&&f.camp==="player"&&fightStyle(f)===HOME_STYLE[f.id];
+function lineK(f){const K=LINE_K[f.id];if(!K)return 0;const H=heroLine(f),sc=H>2?lineScores(f):null,L=sc?schoolLine(f,sc):H,k=(K[L]||0)+(LINE_KR[f.id]?(LINE_KR[f.id][L]||0)*clamp(((f.lvl||1)-25)/7,0,1):0);
+  if(!sc)return k;const pure=(K[0]+K[1]+K[2])/3+((BUILD_K[schoolOf(f.id)]||{})[H]||0);return pure+(k-pure)*clamp(sc[L]/sc[H],0,1);}
 function fightStyle(f){if(!f)return "power";if(f.fstyle)return f.fstyle;if(f.rgSty&&f.camp!=="player")return f.rgSty; /* v1.91.9: regional opponents fight in a style their story sets */const home=HOME_STYLE[f.id];
-  if(home){const L=heroLine(f),sch=(skillList(f.id).find(s=>s.school&&s.school!=="build")||{}).school;return (LINE_STYLE[sch]||[])[L]||home;}
+  if(home)return lineStyle(f,heroLine(f));
   const statStyle=STAT_STYLE[Object.keys(STYLE_ATTRS).sort((x,y)=>styleVal(f,y)-styleVal(f,x))[0]]||"power";
   if(f.camp==="player")return statStyle; /* your own non-heroine fighters follow their training */
   /* v1.91.7 (Man): every other fighter keeps one style for life, set the first time she is seen — her best weapon counts double, so the field spreads
@@ -687,7 +699,7 @@ const hurtW=s=>s&&s.f.hurt?clamp(1-s.hp/(s.hp0||100),0,1):0;
 function fightSide(f,plan,rng){const sk=skillMods(f);if(typeof scFightMods==="function")scFightMods(f,sk); /* v1.91.177 support cards */{const m=mastery(f)*MK,s=mainStyle(f);if(m){if(s==="defense"){sk.evade+=MDEF.ev*m;sk.ctr+=MDEF.ctr*m;sk.ctrDmg+=MDEF.cd*m;}else{const w=s;sk.hit[w]=(sk.hit[w]||0)+MWPN.hit*m;sk.dmg[w]=(sk.dmg[w]||0)+MWPN.dmg*m;sk.pts[w]=(sk.pts[w]||0)+.1*m;}}}if(f.aura)sk.evade+=f.aura*.5;if(f.vet>0){const v=f.vet;for(const w of ["punch","kick","knee","elbow"]){sk.hit[w]=(sk.hit[w]||0)+VET_FX.hit*v;sk.dmg[w]=(sk.dmg[w]||0)+VET_FX.dmg*v;}sk.evade+=VET_FX.ev*v;}const gr=f.id==="kati"&&traitOf(f)!=="grit"?0:(f.grit||0)*(f.id==="kati"?traitK(f):1);if(gr)sk.evade+=gr*.4;
   const hp0=100-(f.injury?15:0)+Math.round(gr*30)+(f.hpX||0),tl=f.trainLog||[];const brk=STA.brk+f.a.stamina*STA.brkK+(tl[tl.length-1]==="prep"?STA.prep:0)+(tl.slice(-2).includes("cond")?STA.cond:0)+(f.id==="fah"?STA.fah:0)+(f.camp==="player"&&typeof lovePerk==="function"?lovePerk(f).brk:0)+(f.camp==="player"&&typeof friendPerk==="function"?friendPerk(f).brk:0); /* Fah: hot-blooded and tireless, gets her breath back faster */
   return {f,id:f.id,name:f.name,plan,instr:"none",hp:hp0,hp0,brk,staMax:STA_TANK(f),sta:clamp(100-f.fatigue*.4+(peakForm(f)?PEAK.sta:0),40,100),peak:peakForm(f),pts:0,rpts:0,kd:0,cuts:0,
-    thrown:0,landed:0,dmgDealt:0,legs:0,tac:{focus:"auto",pace:"steady",target:"head"},sk,prep:(f.camp==="player"?(HERO_K[f.id]||0)+(LINE_K[f.id]?(LINE_K[f.id][heroLine(f)]||0)+(LINE_KR[f.id]?(LINE_KR[f.id][heroLine(f)]||0)*clamp(((f.lvl||1)-25)/7,0,1):0):0):0)+(f.prepBonus?.04:0)+(peakForm(f)?PEAK.prep:0)+(f.counterPrep?.05:0)+sk.prep+(f.aura||0)+gr+(f.labPrep||0)+(f.camp==="player"?(f.facPrep||0):0)+(f.camp==="player"&&typeof lovePerk==="function"?lovePerk(f).prep:0),counterPrep:!!f.counterPrep,trait:traitOf(f),trk:traitK(f),mor:(f.morale-60)/400+sk.mor,wl:{punch:0,kick:0,knee:0,elbow:0}};
+    thrown:0,landed:0,dmgDealt:0,legs:0,tac:{focus:"auto",pace:"steady",target:"head"},sk,prep:(f.camp==="player"?(HERO_K[f.id]||0)+lineK(f):0)+(f.prepBonus?.04:0)+(peakForm(f)?PEAK.prep:0)+(f.counterPrep?.05:0)+sk.prep+(f.aura||0)+gr+(f.labPrep||0)+(f.camp==="player"?(f.facPrep||0):0)+(f.camp==="player"&&typeof lovePerk==="function"?lovePerk(f).prep:0),counterPrep:!!f.counterPrep,trait:traitOf(f),trk:traitK(f),mor:(f.morale-60)/400+sk.mor,wl:{punch:0,kick:0,knee:0,elbow:0}};
 }
 function aiPlan(f,opp,rng){
   const a=f.a;const opts=[["balanced",1],["pressure",(a.punch+a.elbow+a.power)/30],["counter",(a.counter+a.iq)/22],["outside",(a.kick+a.foot)/22],["clinch",(a.knee+a.clinch)/22]];
@@ -9636,7 +9648,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.574";
+const VERSION="1.91.575";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10025,17 +10037,16 @@ function titleHTML(){const sv=loadSave();
    TAP TO START stays on screen the whole time; a tap or Enter/Space starts the game from either phase.
    Reduced motion, automated browsers and a video that will not autoplay all fall back to the plain poster (#intro forces it for checks). */
 const ATTRACT={el:null,vid:null,T:0,hold:10000,snd:null,on:false};
-/* v1.91.572 (Man): the title opens with the Four Regions clip (a/intro4_*, the four champions, no words in it) and takes turns with the camp flyover (a/intro_*):
-   the other clip follows after the poster's hold, and the next visit starts with the other one. Only the clip about to play is loaded. */
-const TA_CLIPS=["intro4","intro"];
-const taFirst=()=>{let n=0;try{n=+localStorage.getItem("mtm_taclip")||0;localStorage.setItem("mtm_taclip",String((n+1)%TA_CLIPS.length));}catch(e){}return n%TA_CLIPS.length;};
+/* v1.91.574 (Man): every visit opens with the Four Regions clip (a/intro4_*, no words in it); a tap (or its end) shows the poster for a moment, then the camp flyover (a/intro_*)
+   plays, then straight back to the Four Regions, round and round — on the tap screen and behind the menu alike. The second clip is only fetched when its turn is near. */
+const TA_CLIPS=["intro4","intro"],TA_POSTER=2600;
 const TA_SND=on=>`<svg viewBox="0 0 16 14" width="30" height="26" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M1 5h3v4H1zM4 4h1v6H4zM5 3h1v8H5zM6 2h1v10H6zM7 1h1v12H7z"/>${on?'<path fill="#ffd45a" d="M9 5h1v4H9zM11 3h1v2h-1zM12 5h1v4h-1zM11 9h1v2h-1zM13 1h1v2h-1zM14 3h1v8h-1zM13 11h1v2h-1z"/>':'<path fill="#ff6b6b" d="M9 4h2v2H9zM11 6h2v2h-2zM13 4h2v2h-2zM9 8h2v2H9zM13 8h2v2h-2z"/>'}</svg>`;
 
 function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")return;
   const force=/intro/.test(location.hash||"");if(!force){if(RM&&RM.matches)return;if(navigator.webdriver)return;}
-  if(ATTRACT.el)return;const land=matchMedia("(orientation:landscape)").matches;let ci=taFirst();const clip=(x)=>`${ASSET}${TA_CLIPS[ci]}_${land?"d":"m"}${x}`;
+  if(ATTRACT.el)return;const land=matchMedia("(orientation:landscape)").matches,clip=(i,x)=>`${ASSET}${TA_CLIPS[i]}_${land?"d":"m"}${x}`;
   const el=document.createElement("div");el.className="tattract";el.setAttribute("aria-hidden","true");
-  el.innerHTML=`<video muted playsinline preload="auto" disablepictureinpicture poster="${clip("_0.webp")}" src="${clip(".mp4")}"></video><div class="ta-front"><span class="tapstart ta-tap">TAP TO START</span><p class="tsub">Tap to start</p></div>`;
+  el.innerHTML=`<video muted playsinline preload="auto" disablepictureinpicture></video><video muted playsinline preload="auto" disablepictureinpicture poster="${clip(0,"_0.webp")}" src="${clip(0,".mp4")}"></video><div class="ta-front"><span class="tapstart ta-tap">TAP TO START</span><p class="tsub">Tap to start</p></div>`;
   document.body.appendChild(el);ATTRACT.el=el;
   /* v1.91.360 (Man): pixel speaker button — browsers allow no sound before the first tap, so this one turns the title music on without starting the game */
   const sb=document.createElement("button");sb.className="ta-snd px";sb.type="button";sb.setAttribute("aria-label","Music on");sb.innerHTML=TA_SND(false);document.body.appendChild(sb);ATTRACT.snd=sb;
@@ -10046,23 +10057,33 @@ function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")re
   /* try the music at once — most browsers refuse sound before the first tap (then the button stays off); a browser that allows it (Chrome for a returning visitor) plays it straight away */
   const setOn=()=>{ATTRACT.on=true;sb.innerHTML=TA_SND(true);sb.setAttribute("aria-label","Music off");sb.classList.add("on");};
   try{const pol=navigator.getAutoplayPolicy&&navigator.getAutoplayPolicy("audiocontext");
-    if(SETTINGS.music&&pol!=="disallowed"&&AU.init()){AU.trkFetch("title");AU.resume();setTimeout(()=>{if(ATTRACT.snd===sb&&!ATTRACT.on&&AU.ctx&&AU.ctx.state==="running"){AU.startMusic("title");setOn();}},400);}}catch(e){}const v=ATTRACT.vid=el.querySelector("video");v.muted=true;
-  const gone=()=>G||UI.title!=="tap"||!document.querySelector(".title");
-  const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}
-    if(ATTRACT.el){const e0=ATTRACT.el;ATTRACT.el=ATTRACT.vid=null;ATTRACT.stop=null;if(e0.classList.contains("ta-bg")){e0.classList.add("ta-fade");document.body.classList.remove("ta-vbg");setTimeout(()=>e0.remove(),650);}else e0.remove();}document.body.classList.remove("ta-vbg");};
+    if(SETTINGS.music&&pol!=="disallowed"&&AU.init()){AU.trkFetch("title");AU.resume();setTimeout(()=>{if(ATTRACT.snd===sb&&!ATTRACT.on&&AU.ctx&&AU.ctx.state==="running"){AU.startMusic("title");setOn();}},400);}}catch(e){}const V=[...el.querySelectorAll("video")].reverse(),bad=[0,0];let ci=0;V.forEach(v=>{v.muted=true;});ATTRACT.vid=V[0];
+  const gone=()=>G||(UI.title!=="tap"&&UI.title!=="menu")||!document.querySelector(".title")||ATTRACT.el!==el;
+  const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd===sb){sb.remove();ATTRACT.snd=null;}
+    if(ATTRACT.el===el){ATTRACT.el=ATTRACT.vid=ATTRACT.stop=ATTRACT.menu=null;if(el.classList.contains("ta-bg")){el.classList.add("ta-fade");setTimeout(()=>el.remove(),650);}else el.remove();}document.body.classList.remove("ta-vbg");};
   ATTRACT.stop=stop;
-  let bad=0;const toPoster=e=>{if(el.classList.contains("ta-bg")||gone())return stop();el.classList.remove("ta-on");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
-    clearTimeout(ATTRACT.T);ATTRACT.T=setTimeout(play,ATTRACT.hold);
-    if(e&&(e.type==="ended"||(e.type==="error"&&!bad++)))setTimeout(()=>{if(gone()||ATTRACT.vid!==v)return;ci=(ci+1)%TA_CLIPS.length;v.poster=clip("_0.webp");v.src=clip(".mp4");v.load();},700);}; /* the other clip loads behind the poster once this one has played to its end (a phone that refuses autoplay keeps the poster and loads nothing more) */
+  const other=()=>bad[1-ci]?ci:1-ci,ready=i=>{const v=V[i];if(!v.getAttribute("src")){v.poster=clip(i,"_0.webp");v.src=clip(i,".mp4");v.load();}};
   const align=()=>{const r=document.querySelector(".title .tapstart"),f=el.querySelector(".ta-front");if(r&&f){const b=r.getBoundingClientRect();if(b.height)f.style.cssText=`top:${b.top}px;bottom:auto`;}}; /* TAP TO START sits exactly where the poster's does */
-  const play=()=>{if(gone())return stop();align();try{v.currentTime=0;}catch(e){}const pr=v.play();
-    if(pr&&pr.then)pr.then(()=>el.classList.add("ta-on")).catch(()=>toPoster());else el.classList.add("ta-on");};
+  /* the poster for a moment, then clip i */
+  const poster=(i,ms)=>{if(gone())return stop();const was=el.classList.contains("ta-on");el.classList.remove("ta-on");document.body.classList.remove("ta-vbg");
+    const t=document.querySelector(".title");if(t&&was&&UI.title==="tap"){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
+    clearTimeout(ATTRACT.T);if(bad[0]&&bad[1])return;ready(i);ATTRACT.T=setTimeout(()=>play(i),ms);};
+  const play=i=>{if(gone())return stop();clearTimeout(ATTRACT.T);align();const v=V[i];ready(i);try{if(v.currentTime)v.currentTime=0;}catch(e){}
+    const on=()=>{if(gone())return stop();ci=i;ATTRACT.vid=v;V.forEach(x=>{x.classList.toggle("on",x===v);if(x!==v)setTimeout(()=>{if(ATTRACT.vid!==x)x.pause();},500);});el.classList.add("ta-on");if(UI.title==="menu")document.body.classList.add("ta-vbg");};
+    const pr=v.play();if(pr&&pr.then)pr.then(on).catch(()=>{if(!gone()&&!bad[i])poster(i,ATTRACT.hold);});else on();}; /* a phone that refuses autoplay keeps the poster and tries again later */
+  const next=()=>{if(ci===0)poster(other(),TA_POSTER);else play(other());};
+  V.forEach((v,i)=>{let hop=0;
+    v.addEventListener("play",()=>{hop=0;});
+    v.addEventListener("timeupdate",()=>{if(ci!==i||!v.duration)return;const left=v.duration-v.currentTime;if(left<5)ready(other());if(i===1&&left<.5&&!hop&&!bad[0]){hop=1;next();}}); /* the flyover ends on a white flash: cross over just before it */
+    v.addEventListener("ended",()=>{if(ci===i&&!hop&&ATTRACT.vid===v){hop=1;next();}});
+    v.addEventListener("error",()=>{if(!v.getAttribute("src")||bad[i])return;bad[i]=1;if(!gone()&&!(ci!==i&&el.classList.contains("ta-on")))poster(1-i,TA_POSTER);});});
+  /* a tap opens the menu: the poster shows for a moment behind the buttons and the next clip follows */
+  ATTRACT.menu=()=>{const on=el.classList.contains("ta-on"),i=on?other():(V[1].getAttribute("src")?other():ci);el.classList.add("ta-bg");if(ATTRACT.snd===sb){sb.remove();ATTRACT.snd=null;}setTimeout(()=>poster(i,TA_POSTER),0);el.classList.remove("ta-on");V.forEach(v=>v.pause());};
   const start=e=>{if(e){e.preventDefault();e.stopPropagation();}if(el.classList.contains("ta-bg"))return;if(!G&&UI.title==="tap")ACT.tapstart();else stop();};
   const key=e=>{if(!ATTRACT.el||!el.classList.contains("ta-on")||el.classList.contains("ta-bg"))return;if(e.key===" "||e.key==="Enter"){start(e);}};
-  v.addEventListener("ended",toPoster);v.addEventListener("error",toPoster);
   el.addEventListener("pointerdown",start);document.addEventListener("keydown",key,true);
-  play();}
-/* v1.91.377: the flyover kept behind the title menu goes away as soon as the title does */
+  play(0);}
+/* v1.91.377: the clip kept behind the title menu goes away as soon as the title does */
 {const _rt=render;render=function(){const r=_rt.apply(this,arguments);try{if(ATTRACT.el&&ATTRACT.stop&&(G||!document.querySelector(".title")||(UI.title!=="menu"&&UI.title!=="tap")))ATTRACT.stop();}catch(e){}return r;};}
 const INTRO_MATCH={kati:"fah",fah:"kati",mali:"ploy",ploy:"mali",rin:"fah"};
 function titleIntro(){if(typeof document==="undefined"||typeof FS==="undefined"||G||UI.title!=="tap")return;
@@ -12430,20 +12451,20 @@ function hotStreakLine(f){if(!f||f.camp!=="player")return "";const w=f.wst||0;if
 /* v1.91.514 (Man: "show the style clearly, with a ? saying it changes with how the player levels skills"): a coloured style badge, a help sheet,
    and for the main heroines each school line's points → the style it gives, and how many more points switch to it.
    Points = skill ranks in that line + 1 for each of its skills carried into the ring (same count fightStyle uses); a tie keeps the home line. */
-function styleLines(f){if(!HOME_STYLE[f.id])return null;const sc=[0,0,0],eq=f.skills?equipped(f):[],SL=skillList(f.id);
-  for(const s of SL){const r=(f.skills&&f.skills[s.id])||0;if(!r||!s.school||s.school==="build"||s.line>2)continue;sc[s.line]+=r+(eq.includes(s.id)?1:0);}
-  const sch=(SL.find(s=>s.school&&s.school!=="build")||{}).school,h=HOME_LINE[f.id],L=heroLine(f),nm=SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["Line 1","Line 2","Line 3"];
-  return [0,1,2].map(i=>{const need=Math.max(0,...[0,1,2].filter(j=>j!==i).map(j=>sc[j]+(j===h||(i!==h&&j<i)?1:0)-sc[i]));
-    return {i,name:typeof skShort==="function"?skShort(nm[i]):nm[i],pts:sc[i],st:(LINE_STYLE[sch]||[])[i]||HOME_STYLE[f.id],cur:i===L,home:i===h,need};});}
+function styleLines(f){if(!HOME_STYLE[f.id])return null;const sc=lineScores(f),h=HOME_LINE[f.id],L=heroLine(f),nm=SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["Line 1","Line 2","Line 3"];
+  return [0,1,2,3,4,5].filter(i=>sc[i]>=0).map(i=>{const x=i>2,need=i===L?0:x?Math.max(sc[i]?0:1,Math.max(sc[0],sc[1],sc[2])-sc[i]):Math.max(0,...[0,1,2].filter(j=>j!==i).map(j=>sc[j]+(j===h||(i!==h&&j<i)?1:0)-sc[i]));
+    return {i,name:skShort(x?SK_SHARED[i-3]:nm[i]),pts:sc[i],st:lineStyle(f,i),cur:i===L,home:i===h,own:lineStyle(f,i)===HOME_STYLE[f.id],need,x};});}
+const styNeed=x=>x.cur?"In use":x.need?`${x.need} pts`:"Ready to switch";
+const styAt=(f,li)=>(styleLines(f)||[]).find(x=>x.i===li);
 function styleBadge(f,q){const st=fightStyle(f);return `<span class="stybadge st-${st}" title="Fight style">${FSTYLE[st]}</span>${q?`<button class="gq" data-act="stylehelp" data-id="${f.id}" aria-label="How does style change">?</button>`:""}`;}
 function styleLinesHTML(f){const L=styleLines(f);if(!L)return "";const mx=Math.max(1,...L.map(x=>x.pts));
-  return `<div class="stylines">${L.map(x=>`<div class="styl${x.cur?" cur":""}"><span class="styln">${esc(x.name)}${x.home?" <small>(home)</small>":""}</span><span class="stylb"><i style="width:${Math.round(x.pts/mx*100)}%"></i><b>${x.pts}</b></span><span class="stybadge sm st-${x.st}">${FSTYLE[x.st]}</span><small class="styln2">${x.cur?"In use":`${x.need} pts`}</small></div>`).join("")}</div>`;}
+  return `<div class="stylines">${L.map(x=>`<div class="styl${x.cur?" cur":""}"><span class="styln">${esc(x.name)}${x.own?" <small>(true self)</small>":""}</span><span class="stylb"><i style="width:${Math.round(x.pts/mx*100)}%"></i><b>${x.pts}</b></span><span class="stybadge sm st-${x.st}">${FSTYLE[x.st]}</span><small class="styln2">${styNeed(x)}</small></div>`).join("")}</div>`;}
 /* v1.91.517 (Man: "? should open a small pop-up: where the style comes from, what it does, who it beats and loses to, and a button to the full guide") */
 function styleHelpHTML(id){const f=G.F[id];if(!f)return "";const st=fightStyle(f),L=styleLines(f),bd=k=>`<span class="stybadge sm st-${k}">${FSTYLE[k]}</span>`,win=FSTYLE_BEATS[st]||[],lose=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(st));
   return `<h2>${styleBadge(f)} ${esc(f.name)}</h2>
-   <p>${L?"Style comes from <b>the skill line you raise the most</b>":f.camp==="player"?"Style comes from <b>her strongest weapon</b>":"A personal style that doesn't change"}</p>
+   <p>${L?`All 5 styles are open. The line you raise decides.<br>True self ${bd(HOME_STYLE[f.id])} Hidden power +${Math.round((STY_OWN-1)*100)}%`:f.camp==="player"?"Style comes from <b>her strongest weapon</b>":"A personal style that doesn't change"}</p>
    <div class="shw"><span>Beats</span><i>${win.map(bd).join("")}</i><small>lands more easily</small><span>Loses to</span><i>${lose.map(bd).join("")}</i><small>gets hit more easily</small></div>
-   ${L?`<div class="shl"><b>To change style</b>${L.filter(x=>!x.cur).map(x=>`<span>Raise ${esc(x.name)}${x.need} points ${bd(x.st)}</span>`).join("")}</div>`:""}
+   ${L?`<div class="shl"><b>To change style</b>${L.filter(x=>!x.cur).map(x=>`<span>${esc(x.name)} ${styNeed(x)} ${bd(x.st)}</span>`).join("")}</div>`:""}
    <button class="btn shg" data-act="guide" data-v="style">Read the full guide</button>`;}
 /* v1.91.514 (Man: "mostly just the style badge; details only in the ? sheet, and the ? only on the profile") */
 function styleCardHTML(f){return `<div class="stycard"><span class="meta">Fight style</span> ${styleBadge(f)}</div>`;}
@@ -13025,9 +13046,8 @@ const ACT={
   goaltog:()=>{const h=!goalHidden();UI.goalHide=h;try{localStorage.setItem("mtm-goalhide",h?"1":"0")}catch(e){}render();},
   spotnext:()=>{UI.spot++;if(UI.spot>=SPOT.length){UI.spot=null;G.seen.spot=true;save();}render();},
   spotskip:()=>{UI.spot=null;G.seen.spot=true;save();render();},
-  tapstart:()=>{ /* v1.91.377 (Man): a tap while the camp flyover plays opens the menu right over it — the clip keeps playing behind the buttons and fades to the poster when it ends; no jump to the poster first */
-    const keepVid=!!(ATTRACT.el&&ATTRACT.el.classList.contains("ta-on")&&loadSave());
-    if(keepVid){ATTRACT.el.classList.add("ta-bg");document.body.classList.add("ta-vbg");clearTimeout(ATTRACT.T);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}}
+  tapstart:()=>{ /* v1.91.574 (Man): a tap opens the menu over the poster, and the clips carry on behind the buttons after a moment (v1.91.377 kept the playing clip there) */
+    if(ATTRACT.menu&&loadSave())ATTRACT.menu();
     else if(ATTRACT.stop)ATTRACT.stop();else{if(ATTRACT.el){ATTRACT.el.remove();ATTRACT.el=ATTRACT.vid=null;clearTimeout(ATTRACT.T);}if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}}AU.resume();AU.sfx("level");AU.startMusic("title");UI.title="menu";if(!loadSave()){ACT.beginNew(1);ACT.startGame();return;} /* v1.91.357 (Man): first visit skips the manager creator — a random look and the default name; name and look can be changed later in Settings → แก้ไขตัวละคร */render();},iaclose:()=>{UI.iaClosed=1;render();},
   newgame:()=>{UI.delSlot=null;UI.owSlot=null;UI.modal={type:"slots",mode:"new"};render();},
   pickslot:d=>{const i=+d.v;if(loadSlot(i)){UI.owSlot=i;render();return;}ACT.beginNew(i);},
@@ -21585,8 +21605,7 @@ const STY_WHY={
 const styChip=(a,b)=>{const e=styleEdge(a,b);return e>0?"<i class=\"stye up\">Edge</i>":e<0?"<i class=\"stye dn\">Outmatched</i>":"<i class=\"stye eq\">Even</i>";};
 function styTableHTML(){const H=STY_ORDER.map(k=>`<th>${FSTYLE[k]}</th>`).join("");
   return `<div class="stytbl-w"><table class="stytbl"><tr><th>You ↓ · Opponent →</th>${H}</tr>${STY_ORDER.map(a=>`<tr><th>${FSTYLE[a]}</th>${STY_ORDER.map(b=>{const e=a===b?0:styleEdge(a,b);return `<td class="${a===b?"same":e>0?"w":"l"}">${a===b?"–":e>0?"Win":"Loss"}</td>`;}).join("")}</tr>`).join("")}</table></div>`;}
-function styHeroLinesA(){return CANON_IDS.filter(id=>HOME_STYLE[id]&&G&&G.F[id]).map(id=>{const sch=(skillList(id).find(s=>s.school&&s.school!=="build")||{}).school,L=LINE_STYLE[sch]||[],N=SK_LINES[id]||[];
-  return `<b>${esc(G.F[id].name)}</b><small>${L.map((s,i)=>`${N[i]||""} → ${FSTYLE[s]}`).join(" · ")}</small>`;});}
+function styHeroLinesA(){return CANON_IDS.filter(id=>HOME_STYLE[id]&&G&&G.F[id]).map(id=>`<b>${esc(G.F[id].name)}</b><small>${styleLines(G.F[id]).map(x=>`${esc(x.name)} → ${FSTYLE[x.st]}${x.own?" (true self)":""}`).join(" · ")}</small>`);}
 const gp=t=>`<p>${t}</p>`,gh=t=>`<h3>${t}</h3>`,gl=a=>`<ul class="glist">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`,gtip=t=>`<p class="gtip">💡 ${t}</p>`,
   glink=(id,t)=>`<button class="btn sm glink" data-act="guide" data-v="${id}">${t} ›</button>`;
 const GUIDE=[
@@ -21635,7 +21654,8 @@ const GUIDE=[
   gh("How to see the opponent's style")+
   gp("<b>Scout</b> the opponent first, then the fight info shows <i class=\"stye up\">Edge</i> <i class=\"stye dn\">Outmatched</i> or <i class=\"stye eq\">Even</i> If you're outmatched, the game tells you who in the camp has the edge on this opponent")+
   gh("Can a style change?")+
-  gp("Yes. A main fighter's fight style follows <b>the skill line she has put the most points into</b>")+
+  gp("Yes. Every main fighter can be built into <b>all 5 styles</b>. Pick one with the <b>Style</b> button on the Skills page, then put enough points in that line.")+
+  gp("Each of them has one style that is her <b>true self</b>. Fighting in it makes her hidden power stronger.")+
   gl([...styHeroLinesA(),"Other fighters take the style of their best weapon"])+
   `<details class="gmore"><summary>${"See why each style loses"}</summary><div class="stywhy">${STY_ORDER.map(k=>{const W=STY_WHY[k];return `<div class="px"><b>${FSTYLE[k]}</b>${Object.keys(W.w).map(o=>`<small class="w">${"Beats"} ${FSTYLE[o]} · ${W.w[o]}</small>`).join("")}${Object.keys(W.l).map(o=>`<small class="l">${"Loses to"} ${FSTYLE[o]} · ${W.l[o]}</small>`).join("")}</div>`;}).join("")}</div></details>`+
   gh("Don't mix it up with")+
@@ -27961,28 +27981,29 @@ const tsNext=id=>{const L=roster(G),i=L.findIndex(f=>f.id===id);return L.slice(i
 
 /* ---------- 1 change her style ---------- */
 /* spend every point the new line can take, then what is left on moves that belong to no other line; points nothing can take stay in hand */
-function flSpend(G2,f,li,rest,keep){let n=0,guard=0;const own=s=>s.line===li&&s.school&&s.school!=="build",free=s=>!s.school||s.school==="build"||s.line>2;
+function flSpend(G2,f,li,rest,keep){let n=0,guard=0;const own=s=>s.line===li&&s.school&&(li>2)===(s.school==="build"),free=s=>!s.school||s.school==="build"||s.line>2;
   for(const pass of rest?[own,free]:[own])while(f.sp>0&&guard++<400){const ok=skillList(f.id).filter(s=>pass(s)&&!skillBlock(f,s.id).length);if(!ok.length)break;
       const v=s=>(s.row||0)*3-((f.skills||{})[s.id]||0)+(s.passive?.5:0);const p=ok.sort((a,b)=>v(b)-v(a))[0];if(!learnSkill(G2,f.id,p.id))break;n++;if(!rest&&heroLine(f)===li)return n;}
   if(rest&&!keep){const act=skillList(f.id).filter(s=>!s.passive&&(f.skills[s.id]||0)>0).sort((a,b)=>(own(b)-own(a))||(b.row||0)-(a.row||0)||(f.skills[b.id]-f.skills[a.id]));f.equip=act.slice(0,MAX_EQUIP).map(s=>s.id);}
   return n;}
 /* what switching would take: points already in hand, a reset, or more training first. Worked out on a copy */
-function flStySim(f,li){const mk=()=>{const c=JSON.parse(JSON.stringify(f));return [{...G,F:{...G.F,[f.id]:c}},c];};
+function flStySim(f,li){const mk=()=>{const c=JSON.parse(JSON.stringify(f));c.skAim=li;return [{...G,F:{...G.F,[f.id]:c}},c];};
+  {const [,c]=mk();if(heroLine(c)===li)return {mode:"add",c,n:0};}
   if((f.sp||0)>0){const [g,c]=mk(),n=flSpend(g,c,li,false);if(heroLine(c)===li)return {mode:"add",c,n};}
   const spent=skPointsSpent(f);if(spent||(f.sp||0)>0){const [g,c]=mk();flReset(g,c,li);if(heroLine(c)===li)return {mode:"reset",c,back:spent,cost:skResetCost(f)};}
-  const s0=skillList(f.id).filter(s=>s.line===li&&s.school&&s.school!=="build"&&!s.pre).sort((a,b)=>(a.row||0)-(b.row||0))[0];
+  const s0=skillList(f.id).filter(s=>s.line===li&&s.school&&(li>2)===(s.school==="build")&&!s.pre).sort((a,b)=>(a.row||0)-(b.row||0))[0];
   const B=s0?skillReqs(f.id,s0.id,1).filter(q=>f.a[q.k]+1e-6<q.v):[];return {mode:"no",need:B[0]||null};}
 /* her hidden power is not part of a style, so its level is bought back first */
 function flReset(g,f,li){const tr=f.trLv||1,base=f.trBase||1;resetAllSkills(g,f.id);const c=Math.max(0,tr-base)*TR_COST;if(c&&f.sp>=c){f.trLv=tr;f.sp-=c;}flSpend(g,f,li,true);}
 const flBd=k=>`<span class="stybadge sm st-${k}">${FSTYLE[k]}</span>`;
 function flStyRows(f){const L=styleLines(f);if(!L||f.camp!=="player")return "";
-  return `<div class="flsty"><b>Change style</b>${L.filter(x=>!x.cur).map(x=>{const s=flStySim(f,x.i),t=s.mode==="add"?`Uses ${s.n} of your points`:s.mode==="reset"?(s.cost?fmt(s.cost):"Free"):"Not yet earned";
-    return `<button class="flso${s.mode==="no"?" no":""}" data-act="flsty" data-id="${f.id}" data-v="${x.i}">${flBd(x.st)}<span>${esc(x.name)}</span><em>${t}</em><i aria-hidden="true">▸</i></button>`;}).join("")}</div>`;}
+  return `<div class="flsty"><b>Change style</b>${L.filter(x=>!x.cur).map(x=>{const s=flStySim(f,x.i),t=s.mode==="add"?(s.n?`Uses ${s.n} of your points`:"Ready to switch"):s.mode==="reset"?(s.cost?fmt(s.cost):"Free"):"Not yet earned";
+    return `<button class="flso${s.mode==="no"?" no":""}" data-act="flsty" data-id="${f.id}" data-v="${x.i}">${flBd(x.st)}<span>${esc(x.name)}${x.own?" <u class=\"q-own\">True self</u>":""}</span><em>${t}</em><i aria-hidden="true">▸</i></button>`;}).join("")}</div>`;}
 {const _h=styleHelpHTML;styleHelpHTML=function(id){const h=_h(id),f=G.F[id],r=f?flStyRows(f):"";return r?h.replace(/<div class="shl">[\s\S]*?<\/div>/,()=>r):h;};}
-XMODAL.flsty=m=>{const f=G.F[m.id],x=(styleLines(f)||[])[m.li];if(!f||!x)return {body:"",foot:true};const s=flStySim(f,m.li),st=x.st,win=FSTYLE_BEATS[st]||[],lose=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(st));
+XMODAL.flsty=m=>{const f=G.F[m.id],x=styAt(f,m.li);if(!f||!x)return {body:"",foot:true};const s=flStySim(f,m.li),st=x.st,win=FSTYLE_BEATS[st]||[],lose=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(st));
   const poor=s.mode==="reset"&&s.cost>G.cash,wn=s.mode==="no";
   const L=wn?[s.need?`Train ${ATTR_LABEL[s.need.k]} to ${fmtA(s.need.v)} first (now ${fmtA(f.a[s.need.k])})`:"Not enough skill points yet. Wait for a level up"]
-   :s.mode==="add"?[`Uses skill points you have: ${s.n} pts`,"Current skills stay, no reset"]
+   :s.mode==="add"?[s.n?`Uses skill points you have: ${s.n} pts`:"She already has enough points in this line","Current skills stay, no reset"]
    :[`Current skills are reset, you get back ${s.back} pts`,`Points go back in for you: ${esc(x.name)}`,s.c.sp>0?`${s.c.sp} points for you to spend`:""].filter(Boolean);
   return {foot:false,body:`<h2>Change style: ${esc(f.name)}</h2><p class="flto">${styleBadge(f)}<i aria-hidden="true">▸</i><span class="stybadge st-${st}">${FSTYLE[st]}</span></p>
    <ul class="fll">${L.map(t=>`<li>${t}</li>`).join("")}</ul>
@@ -28000,7 +28021,7 @@ function flUp(g,f,li){if(li<0||!hasTree(f.id))return autoSkills(g,f);return flSp
 XMODAL.flskill=m=>{const f=G.F[m.id];if(!f)return {body:"",foot:true};const L=f.camp==="player"?styleLines(f):null,cur=L?heroLine(f):-1,sel=m.li==null?(cur>=0&&f.skAim!=null?f.skAim:cur):m.li,c=JSON.parse(JSON.stringify(f));flUp({...G,F:{...G.F,[f.id]:c}},c,sel);
   const got=skillList(f.id).map(k=>[k.name,(f.skills||{})[k.id]||0,(c.skills||{})[k.id]||0]).filter(x=>x[2]>x[1]);
   return {foot:false,body:`<h2>Skills: ${esc(f.name)}</h2><p class="flsp">You have <b class="goldt">${f.sp}</b> points ${L?" · Which style should she grow into?":""}</p>
-   ${L?`<div class="flaim" role="group" aria-label="Fighting style">${L.map(x=>{const s=x.i===cur?null:flStySim(f,x.i);return `<button class="flso${x.i===sel?" on":""}${s&&s.mode==="no"?" no":""}" data-act="flaim" data-id="${f.id}" data-v="${x.i}" aria-pressed="${x.i===sel}">${flBd(x.st)}<span>${esc(x.name)}</span><em>${!s?"Now":s.mode==="add"?"Can switch":s.mode==="reset"?(s.cost?fmt(s.cost):"Free"):"Not yet earned"}</em></button>`;}).join("")}</div>`:""}
+   ${L?`<div class="flaim" role="group" aria-label="Fighting style">${L.map(x=>{const s=x.i===cur?null:flStySim(f,x.i);return `<button class="flso${x.i===sel?" on":""}${s&&s.mode==="no"?" no":""}" data-act="flaim" data-id="${f.id}" data-v="${x.i}" aria-pressed="${x.i===sel}">${flBd(x.st)}<span>${esc(x.name)}${x.own?" <u class=\"q-own\">True self</u>":""}</span><em>${!s?"Now":s.mode==="add"?"Can switch":s.mode==="reset"?(s.cost?fmt(s.cost):"Free"):"Not yet earned"}</em></button>`;}).join("")}</div>`:""}
    ${got.length?`<ul class="flgot">${got.slice(0,4).map(([n,a,b])=>`<li><b>${esc(n)}</b><span>${a?`Rank ${a} ▸ ${b}`:`New · rank ${b}`}</span></li>`).join("")}${got.length>4?`<li><b>and ${got.length-4} more</b></li>`:""}</ul>`:`<p class="meta">These points can't go into this line yet. Train the stats first</p>`}
    <div class="mfoot"><button class="btn ghost" data-act="fighter" data-id="${f.id}" data-v="skill">Pick myself</button><button class="btn primary big" data-act="flupgo" data-id="${f.id}" data-v="${sel}" ${got.length?"":"disabled"}>Pick this style</button></div>`};};
 
@@ -29432,11 +29453,11 @@ function skTopHTML(f,mine,sel){const fc=typeof sk4Run==="function"&&sk4Run(G)&&F
   return `${mine||xs?skGrp(mine?"Carried into the ring":"Finisher",`${mine?slots:""}${xs}`):""}${skPowRow(f,mine)}`;}
 /* (Man: "let me set which kind of boxer the automatic button builds, then it follows that" · "and don't forget reset") f.skAim = the school line to build, kept on the fighter; unset = the style she has now */
 const skAimOf=f=>styleLines(f)?(f.skAim!=null?f.skAim:heroLine(f)):-1;
-function skPointsHTML(f,rdy){const li=skAimOf(f),x=li<0?null:styleLines(f)[li];
+function skPointsHTML(f,rdy){const li=skAimOf(f),x=li<0?null:styAt(f,li);
   return `<div class="q-pt${rdy?" rdy":""}"><span class="q-star">${PIC("star")}<b class="num">${f.sp}</b><small>pts</small></span>${x?`<button class="q-way st-${x.st}" data-act="sksh" data-v="way" data-id="${f.id}"><small>Style</small><b>${FSTYLE[x.st]} ▾</b></button>`:""}
     ${rdy?`<button class="btn gold q-auto" data-act="skauto" data-id="${f.id}">Auto learn</button>`:`<small class="q-none">${f.sp>0?"Train more stats to raise more moves":"Level up to earn more points"}</small>`}${skPointsSpent(f)?`<button class="q-rst" data-act="skresetask" data-id="${f.id}" aria-label="Reset skills"><small>Reset</small></button>`:""}</div>`;}
-function skWayHTML(f){const L=styleLines(f),li=skAimOf(f),x=L[li],s=x.cur?null:flStySim(f,li),ic=SK_LI[f.id]||SK_LI[REQ_ALIAS[f.id]]||SK_LI.kati,rdy=skReady(f);
-  return `<div class="q-ways" role="radiogroup" aria-label="What kind of boxer should she be?">${L.map(w=>`<button role="radio" aria-checked="${w.i===li}" data-act="skway" data-id="${f.id}" data-v="${w.i}"><i class="q-ic">${skaSVG(...String(ic[w.i]||"jab.star").split("."),f.color||"#e23b4e",{hair:SKA_HAIR[f.id]})}</i><span><b>${FSTYLE[w.st]}</b><small>Points go into: ${esc(w.name)}</small></span><em>${w.cur?"Now":`${w.need} pts`}</em></button>`).join("")}</div>
+function skWayHTML(f){const L=styleLines(f),li=skAimOf(f),x=styAt(f,li)||L[0],s=x.cur?null:flStySim(f,li),ic=[...(SK_LI[f.id]||SK_LI[REQ_ALIAS[f.id]]||SK_LI.kati),"hook.crack","head.target","body.fire"],rdy=skReady(f);
+  return `<div class="q-ways" role="radiogroup" aria-label="What kind of boxer should she be?">${L.map(w=>`<button role="radio" aria-checked="${w.i===li}" data-act="skway" data-id="${f.id}" data-v="${w.i}"><i class="q-ic">${skaSVG(...String(ic[w.i]||"jab.star").split("."),f.color||"#e23b4e",{hair:SKA_HAIR[f.id]})}</i><span><b>${FSTYLE[w.st]}${w.own?"<i class=\"q-own\">True self</i>":""}</b><small>${w.own?`Hidden power +${Math.round((STY_OWN-1)*100)}%`:`Points go to: ${esc(w.name)}`}</small></span><em>${styNeed(w)}</em></button>`).join("")}</div>
    <div class="shw"><span>Strong vs</span><i>${(FSTYLE_BEATS[x.st]||[]).map(flBd).join("")}</i><span>Loses to</span><i>${Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(x.st)).map(flBd).join("")}</i></div>
    <p class="meta">"Auto learn" always spends points this way</p>
    ${rdy?`<button class="btn gold" data-act="skauto" data-id="${f.id}">Raise this style now · ${f.sp} pts</button>`:""}

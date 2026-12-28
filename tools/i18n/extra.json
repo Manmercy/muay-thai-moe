@@ -52912,5 +52912,18 @@
  "เพิงเก่าของปู่ ขายเสื้อได้ ": "Shirts sold at Grandpa's old shack: ",
  "เปียกแล้ววว!": "I'm soaked!",
  "วิ่งกลับก่อน!": "Running back!",
- "ฝนตกอยู่นะคะ!": "It's raining, you know!"
+ "ฝนตกอยู่นะคะ!": "It's raining, you know!",
+ "<span>สาย": "<span>",
+ " พลังแฝงแรงขึ้น ": " Hidden power +",
+ "พลังแฝงแรงขึ้น ": "Hidden power +",
+ "ปั้นได้ครบทั้ง 5 แบบ ตามสายสกิลที่อัป<br>ตัวตน ": "All 5 styles are open. The line you raise decides.<br>True self ",
+ " <small>(ตัวตน)</small>": " <small>(true self)</small>",
+ "เปลี่ยนได้เลย": "Ready to switch",
+ "แต่ละคนมีหนึ่งสไตล์ที่เป็น<b>ตัวตน</b> ชกสไตล์นั้นแล้วพลังแฝงแรงขึ้น": "Each of them has one style that is her <b>true self</b>. Fighting in it makes her hidden power stronger.",
+ "ได้ นักมวยหลักทุกคนปั้นได้<b>ครบทั้ง 5 สไตล์</b> เลือกที่หน้าสกิล ปุ่ม<b>แนวมวย</b> แล้วลงแต้มสายนั้นให้มากพอ": "Yes. Every main fighter can be built into <b>all 5 styles</b>. Pick one with the <b>Style</b> button on the Skills page, then put enough points in that line.",
+ " (ตัวตน)": " (true self)",
+ "แต้มที่ลงไว้ถึงแล้ว": "She already has enough points in this line",
+ "ลงแต้มที่สาย": "Points go to: ",
+ "<i class=\"q-own\">ตัวตน</i>": "<i class=\"q-own\">True self</i>",
+ " <u class=\"q-own\">ตัวตน</u>": " <u class=\"q-own\">True self</u>"
 }

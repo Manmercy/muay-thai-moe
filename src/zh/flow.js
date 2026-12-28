@@ -53,28 +53,29 @@ const tsNext=id=>{const L=roster(G),i=L.findIndex(f=>f.id===id);return L.slice(i
 
 /* ---------- 1 change her style ---------- */
 /* spend every point the new line can take, then what is left on moves that belong to no other line; points nothing can take stay in hand */
-function flSpend(G2,f,li,rest,keep){let n=0,guard=0;const own=s=>s.line===li&&s.school&&s.school!=="build",free=s=>!s.school||s.school==="build"||s.line>2;
+function flSpend(G2,f,li,rest,keep){let n=0,guard=0;const own=s=>s.line===li&&s.school&&(li>2)===(s.school==="build"),free=s=>!s.school||s.school==="build"||s.line>2;
   for(const pass of rest?[own,free]:[own])while(f.sp>0&&guard++<400){const ok=skillList(f.id).filter(s=>pass(s)&&!skillBlock(f,s.id).length);if(!ok.length)break;
       const v=s=>(s.row||0)*3-((f.skills||{})[s.id]||0)+(s.passive?.5:0);const p=ok.sort((a,b)=>v(b)-v(a))[0];if(!learnSkill(G2,f.id,p.id))break;n++;if(!rest&&heroLine(f)===li)return n;}
   if(rest&&!keep){const act=skillList(f.id).filter(s=>!s.passive&&(f.skills[s.id]||0)>0).sort((a,b)=>(own(b)-own(a))||(b.row||0)-(a.row||0)||(f.skills[b.id]-f.skills[a.id]));f.equip=act.slice(0,MAX_EQUIP).map(s=>s.id);}
   return n;}
 /* what switching would take: points already in hand, a reset, or more training first. Worked out on a copy */
-function flStySim(f,li){const mk=()=>{const c=JSON.parse(JSON.stringify(f));return [{...G,F:{...G.F,[f.id]:c}},c];};
+function flStySim(f,li){const mk=()=>{const c=JSON.parse(JSON.stringify(f));c.skAim=li;return [{...G,F:{...G.F,[f.id]:c}},c];};
+  {const [,c]=mk();if(heroLine(c)===li)return {mode:"add",c,n:0};}
   if((f.sp||0)>0){const [g,c]=mk(),n=flSpend(g,c,li,false);if(heroLine(c)===li)return {mode:"add",c,n};}
   const spent=skPointsSpent(f);if(spent||(f.sp||0)>0){const [g,c]=mk();flReset(g,c,li);if(heroLine(c)===li)return {mode:"reset",c,back:spent,cost:skResetCost(f)};}
-  const s0=skillList(f.id).filter(s=>s.line===li&&s.school&&s.school!=="build"&&!s.pre).sort((a,b)=>(a.row||0)-(b.row||0))[0];
+  const s0=skillList(f.id).filter(s=>s.line===li&&s.school&&(li>2)===(s.school==="build")&&!s.pre).sort((a,b)=>(a.row||0)-(b.row||0))[0];
   const B=s0?skillReqs(f.id,s0.id,1).filter(q=>f.a[q.k]+1e-6<q.v):[];return {mode:"no",need:B[0]||null};}
 /* her hidden power is not part of a style, so its level is bought back first */
 function flReset(g,f,li){const tr=f.trLv||1,base=f.trBase||1;resetAllSkills(g,f.id);const c=Math.max(0,tr-base)*TR_COST;if(c&&f.sp>=c){f.trLv=tr;f.sp-=c;}flSpend(g,f,li,true);}
 const flBd=k=>`<span class="stybadge sm st-${k}">${FSTYLE[k]}</span>`;
 function flStyRows(f){const L=styleLines(f);if(!L||f.camp!=="player")return "";
-  return `<div class="flsty"><b>更换风格</b>${L.filter(x=>!x.cur).map(x=>{const s=flStySim(f,x.i),t=s.mode==="add"?`用 ${s.n} 点即可`:s.mode==="reset"?(s.cost?fmt(s.cost):"免费"):"尚未拥有";
-    return `<button class="flso${s.mode==="no"?" no":""}" data-act="flsty" data-id="${f.id}" data-v="${x.i}">${flBd(x.st)}<span>${esc(x.name)}</span><em>${t}</em><i aria-hidden="true">▸</i></button>`;}).join("")}</div>`;}
+  return `<div class="flsty"><b>更换风格</b>${L.filter(x=>!x.cur).map(x=>{const s=flStySim(f,x.i),t=s.mode==="add"?(s.n?`用 ${s.n} 点即可`:"可以直接切换"):s.mode==="reset"?(s.cost?fmt(s.cost):"免费"):"尚未拥有";
+    return `<button class="flso${s.mode==="no"?" no":""}" data-act="flsty" data-id="${f.id}" data-v="${x.i}">${flBd(x.st)}<span>${esc(x.name)}${x.own?" <u class=\"q-own\">本色</u>":""}</span><em>${t}</em><i aria-hidden="true">▸</i></button>`;}).join("")}</div>`;}
 {const _h=styleHelpHTML;styleHelpHTML=function(id){const h=_h(id),f=G.F[id],r=f?flStyRows(f):"";return r?h.replace(/<div class="shl">[\s\S]*?<\/div>/,()=>r):h;};}
-XMODAL.flsty=m=>{const f=G.F[m.id],x=(styleLines(f)||[])[m.li];if(!f||!x)return {body:"",foot:true};const s=flStySim(f,m.li),st=x.st,win=FSTYLE_BEATS[st]||[],lose=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(st));
+XMODAL.flsty=m=>{const f=G.F[m.id],x=styAt(f,m.li);if(!f||!x)return {body:"",foot:true};const s=flStySim(f,m.li),st=x.st,win=FSTYLE_BEATS[st]||[],lose=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(st));
   const poor=s.mode==="reset"&&s.cost>G.cash,wn=s.mode==="no";
   const L=wn?[s.need?`需要先把${ATTR_LABEL[s.need.k]}练到 ${fmtA(s.need.v)} （现在 ${fmtA(f.a[s.need.k])})`:"技能点还不够，等升级后再来"]
-   :s.mode==="add"?[`使用现有技能点 ${s.n} 点`,"现有技能保留，无需重置"]
+   :s.mode==="add"?[s.n?`使用现有技能点 ${s.n} 点`:"这条线的点数已经够了","现有技能保留，无需重置"]
    :[`现有技能清空，返还 ${s.back} 点`,`自动重新加点：${esc(x.name)}`,s.c.sp>0?`还剩 ${s.c.sp} 点由你自己加`:""].filter(Boolean);
   return {foot:false,body:`<h2>更换风格：${esc(f.name)}</h2><p class="flto">${styleBadge(f)}<i aria-hidden="true">▸</i><span class="stybadge st-${st}">${FSTYLE[st]}</span></p>
    <ul class="fll">${L.map(t=>`<li>${t}</li>`).join("")}</ul>
@@ -92,7 +93,7 @@ function flUp(g,f,li){if(li<0||!hasTree(f.id))return autoSkills(g,f);return flSp
 XMODAL.flskill=m=>{const f=G.F[m.id];if(!f)return {body:"",foot:true};const L=f.camp==="player"?styleLines(f):null,cur=L?heroLine(f):-1,sel=m.li==null?(cur>=0&&f.skAim!=null?f.skAim:cur):m.li,c=JSON.parse(JSON.stringify(f));flUp({...G,F:{...G.F,[f.id]:c}},c,sel);
   const got=skillList(f.id).map(k=>[k.name,(f.skills||{})[k.id]||0,(c.skills||{})[k.id]||0]).filter(x=>x[2]>x[1]);
   return {foot:false,body:`<h2>提升技能：${esc(f.name)}</h2><p class="flsp">有 <b class="goldt">${f.sp}</b> 点${L?" · 想让她走哪种风格？":""}</p>
-   ${L?`<div class="flaim" role="group" aria-label="风格">${L.map(x=>{const s=x.i===cur?null:flStySim(f,x.i);return `<button class="flso${x.i===sel?" on":""}${s&&s.mode==="no"?" no":""}" data-act="flaim" data-id="${f.id}" data-v="${x.i}" aria-pressed="${x.i===sel}">${flBd(x.st)}<span>${esc(x.name)}</span><em>${!s?"现在是":s.mode==="add"?"可切换":s.mode==="reset"?(s.cost?fmt(s.cost):"免费"):"尚未拥有"}</em></button>`;}).join("")}</div>`:""}
+   ${L?`<div class="flaim" role="group" aria-label="风格">${L.map(x=>{const s=x.i===cur?null:flStySim(f,x.i);return `<button class="flso${x.i===sel?" on":""}${s&&s.mode==="no"?" no":""}" data-act="flaim" data-id="${f.id}" data-v="${x.i}" aria-pressed="${x.i===sel}">${flBd(x.st)}<span>${esc(x.name)}${x.own?" <u class=\"q-own\">本色</u>":""}</span><em>${!s?"现在是":s.mode==="add"?"可切换":s.mode==="reset"?(s.cost?fmt(s.cost):"免费"):"尚未拥有"}</em></button>`;}).join("")}</div>`:""}
    ${got.length?`<ul class="flgot">${got.slice(0,4).map(([n,a,b])=>`<li><b>${esc(n)}</b><span>${a?`等级 ${a} ▸ ${b}`:`新 · 等级 ${b}`}</span></li>`).join("")}${got.length>4?`<li><b>还有 ${got.length-4} 招</b></li>`:""}</ul>`:`<p class="meta">这条路线还不能加点，先提升能力值</p>`}
    <div class="mfoot"><button class="btn ghost" data-act="fighter" data-id="${f.id}" data-v="skill">自己选</button><button class="btn primary big" data-act="flupgo" data-id="${f.id}" data-v="${sel}" ${got.length?"":"disabled"}>选这个风格</button></div>`};};
 
