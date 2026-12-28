@@ -6,8 +6,8 @@ const G4_READY=[];
 {const N=t=>({n:"nar",t}),G5=(n,f,t)=>({n,f,l:"casual",t});
 const HINT={north:"the Four Regions machine (after beating the northern champion)",isan:"the Four Regions machine (after beating the Isan champion)",central:"the Four Regions machine (after beating the central champion)",south:"the Four Regions machine (after beating the southern champion)"};
 const D={
- g4_bb_ssr:{c:"baibua",r:"SSR",zone:"north",t:"Ten Golden Nails",q:"The nail dance needs patience, jao. …So does an elbow.",bg:"phrathat",at:3,steps:[
-  N("A temple courtyard just after dark. Eleven dancers stand in two rows, long brass nails on every finger. One dancer is missing."),
+ g4_bb_ssr:{c:"baibua",r:"SSR",zone:"north",t:"Eight Golden Nails",q:"The nail dance needs patience, jao. …So does an elbow.",bg:"phrathat",at:3,steps:[
+  N("A temple courtyard just after dark. Eleven dancers stand in two rows, long brass nails on all eight fingers. One dancer is missing."),
   G5("baibua","flustered","Auntie number twelve has a bad stomach, jao… They all looked at me, and I was too slow to say no."),
   N("Five minutes later Baibua stands at the end of the row in a pink tin jok skirt, an orchid behind her ear."),
   N("Slow drum, slow gong. Twelve pairs of hands sweep out together, and the steadiest pair is Baibua's: the hands of someone who knows where her arms are at every instant."),

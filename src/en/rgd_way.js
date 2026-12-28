@@ -273,7 +273,7 @@ const RW_EV=[
    {t:"Stand quietly beside Baibua",fx:rwB(["baibua"],4),then:[rwS("baibua","sad","When I was fifteen, I wish someone had taught me this… Today I got to be that person")]}]})]},
  {id:"rw_bb_nail",bg:"fair_fest",c:["baibua"],wk:9,s:[
   rwN("At the temple fair Baibua has promised the lady next door a fingernail dance at six, and the temple committee a boxing show at half past"),
-  rwN("At 6:29 she runs up to you in full traditional dress, all ten six-inch golden nails still on her fingers"),
+  rwN("At 6:29 she runs up to you in full traditional dress, all eight six-inch golden nails still on her fingers"),
   rwS("baibua","flustered","Manager! The gloves won't go on!"),
   rwN("You pull three nails off. The fourth is glued tight, and the announcer is calling her name",{choice:[
    {t:"\"Then use your elbows\"",fx:rwAll(rwB(["baibua"],3),rwRep(.1)),then:[rwN("Baibua steps up with her nails on, dances one verse, and puts one elbow through a pad. The whole temple goes silent. Then the saw singer makes up a verse on the spot"),rwP("Saw singer","Fair maid of the golden nails, so gentle and so sweet~ bother her and mind the elbow~"),rwN("Reputation +0.1")]},
