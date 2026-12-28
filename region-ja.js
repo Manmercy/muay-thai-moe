@@ -5144,7 +5144,7 @@ add2(c,{
    camp machine. Ships with region.js; pictures are switched on one by one in G4_READY when their files land in a/ (ssr_g4_x, ssr_g4_x_2, sr_g4_x). */
 const G4_READY=[];
 {const N=t=>({n:"nar",t}),G5=(n,f,t)=>({n,f,l:"casual",t});
-const HINT={north:"四地方ガチャから（北部の王者に勝った後）",isan:"四地方ガチャから（イサーンの王者に勝った後）",central:"四地方ガチャから（中部の王者に勝った後）",south:"四地方ガチャから（南部の王者に勝った後）"};
+const HINT={north:"四地方ガチャ（北部の王者に勝った後）",isan:"四地方ガチャ（イサーンの王者に勝った後）",central:"四地方ガチャ（中部の王者に勝った後）",south:"四地方ガチャ（南部の王者に勝った後）"};
 const D={
  g4_bb_ssr:{c:"baibua",r:"SSR",zone:"north",t:"十本の金の爪",q:"爪の舞いは、落ち着きが大事なんです …ひじも、同じですよ",bg:"phrathat",at:3,steps:[
   N("日が暮れたばかりのお寺の境内。真鍮の長い爪を十本の指につけた踊り手が、二列に並んでいる。その数、十一人。一人足りない"),
@@ -5430,7 +5430,7 @@ const D={
   N("サミラーがジムに遊びに来た。練習リングで髪をとかして十分、門の前には三十二人の行列ができていた"),
   {n:"npc",who:RG_OPP.songkhla,t:"呼んだわけじゃないんですよ。どこへ行っても、列のほうから来るんです"},
   {n:"coach",t:"一人二十バーツだ！…今の、声に出てたか"}]}};
-for(const k in D){const C=D[k],m=/^g4_([a-z]+)_(ssr|sr)$/.exec(k);CARDS[k]=Object.assign({rg:1,g4:1,need:()=>false,hint:HINT[C.zone]||"四地方ガチャから"},C);
+for(const k in D){const C=D[k],m=/^g4_([a-z]+)_(ssr|sr)$/.exec(k);CARDS[k]=Object.assign({rg:1,g4:1,need:()=>false,hint:HINT[C.zone]||"四地方ガチャ"},C);
   if(m&&G4_READY.includes(k)){const f=m[2]+"_g4_"+m[1];CARD_ART[k]=m[2]==="ssr"?{f,f2:f+"_2",at:C.at}:{f,at:C.at};}}}
 /* ---------- the machine ---------- */
 /* regions won stay won: the list is kept on the save, so a new edition (cups start over) never empties the machine */

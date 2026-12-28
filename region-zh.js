@@ -5144,7 +5144,7 @@ add2(c,{
    camp machine. Ships with region.js; pictures are switched on one by one in G4_READY when their files land in a/ (ssr_g4_x, ssr_g4_x_2, sr_g4_x). */
 const G4_READY=[];
 {const N=t=>({n:"nar",t}),G5=(n,f,t)=>({n,f,l:"casual",t});
-const HINT={north:"来自四地区扭蛋机（打败北部冠军后）",isan:"来自四地区扭蛋机（打败东北部冠军后）",central:"来自四地区扭蛋机（打败中部冠军后）",south:"来自四地区扭蛋机（打败南部冠军后）"};
+const HINT={north:"四地区扭蛋机（打败北部冠军后）",isan:"四地区扭蛋机（打败东北部冠军后）",central:"四地区扭蛋机（打败中部冠军后）",south:"四地区扭蛋机（打败南部冠军后）"};
 const D={
  g4_bb_ssr:{c:"baibua",r:"SSR",zone:"north",t:"十根金指甲",q:"指甲舞要沉住气……手肘也一样哦",bg:"phrathat",at:3,steps:[
   N("天刚黑的寺院广场，十一位舞者站成两排，十根手指都戴着长长的黄铜指甲，还差一个人"),
@@ -5430,7 +5430,7 @@ const D={
   N("萨米拉来拳馆玩，在练习擂台上梳头梳了十分钟，门口就排了三十二个人"),
   {n:"npc",who:RG_OPP.songkhla,t:"不是我叫来的哦，走到哪里队伍都会自己来"},
   {n:"coach",t:"一个人收二十！……我刚刚说出声了吗"}]}};
-for(const k in D){const C=D[k],m=/^g4_([a-z]+)_(ssr|sr)$/.exec(k);CARDS[k]=Object.assign({rg:1,g4:1,need:()=>false,hint:HINT[C.zone]||"来自四地区扭蛋机"},C);
+for(const k in D){const C=D[k],m=/^g4_([a-z]+)_(ssr|sr)$/.exec(k);CARDS[k]=Object.assign({rg:1,g4:1,need:()=>false,hint:HINT[C.zone]||"四地区扭蛋机"},C);
   if(m&&G4_READY.includes(k)){const f=m[2]+"_g4_"+m[1];CARD_ART[k]=m[2]==="ssr"?{f,f2:f+"_2",at:C.at}:{f,at:C.at};}}}
 /* ---------- the machine ---------- */
 /* regions won stay won: the list is kept on the save, so a new edition (cups start over) never empties the machine */

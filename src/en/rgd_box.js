@@ -4,7 +4,7 @@
    camp machine. Ships with region.js; pictures are switched on one by one in G4_READY when their files land in a/ (ssr_g4_x, ssr_g4_x_2, sr_g4_x). */
 const G4_READY=[];
 {const N=t=>({n:"nar",t}),G5=(n,f,t)=>({n,f,l:"casual",t});
-const HINT={north:"From the Four Regions machine (after beating the northern champion)",isan:"From the Four Regions machine (after beating the Isan champion)",central:"From the Four Regions machine (after beating the central champion)",south:"From the Four Regions machine (after beating the southern champion)"};
+const HINT={north:"the Four Regions machine (after beating the northern champion)",isan:"the Four Regions machine (after beating the Isan champion)",central:"the Four Regions machine (after beating the central champion)",south:"the Four Regions machine (after beating the southern champion)"};
 const D={
  g4_bb_ssr:{c:"baibua",r:"SSR",zone:"north",t:"Ten Golden Nails",q:"The nail dance needs patience, jao. …So does an elbow.",bg:"phrathat",at:3,steps:[
   N("A temple courtyard just after dark. Eleven dancers stand in two rows, long brass nails on every finger. One dancer is missing."),
@@ -290,7 +290,7 @@ const D={
   N("Samila visits the camp. She has combed her hair in the practice ring for ten minutes when thirty-two people are queuing at the gate."),
   {n:"npc",who:RG_OPP.songkhla,t:"I didn't call them. The queue just comes, wherever I go."},
   {n:"coach",t:"Twenty baht each! …Did I say that out loud?"}]}};
-for(const k in D){const C=D[k],m=/^g4_([a-z]+)_(ssr|sr)$/.exec(k);CARDS[k]=Object.assign({rg:1,g4:1,need:()=>false,hint:HINT[C.zone]||"From the Four Regions machine"},C);
+for(const k in D){const C=D[k],m=/^g4_([a-z]+)_(ssr|sr)$/.exec(k);CARDS[k]=Object.assign({rg:1,g4:1,need:()=>false,hint:HINT[C.zone]||"the Four Regions machine"},C);
   if(m&&G4_READY.includes(k)){const f=m[2]+"_g4_"+m[1];CARD_ART[k]=m[2]==="ssr"?{f,f2:f+"_2",at:C.at}:{f,at:C.at};}}}
 /* ---------- the machine ---------- */
 /* regions won stay won: the list is kept on the save, so a new edition (cups start over) never empties the machine */
