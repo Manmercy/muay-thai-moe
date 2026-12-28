@@ -232,22 +232,14 @@ function brMonthly(G){const L=brList(G);if(!L.length)return;const parts=[];let t
   for(const r of L){const B=G.branch[r],M=B.mon,net=M.inc-M.out,prev=(B.hist||[]).slice(-1)[0];tot+=net;
     const repNow=Math.round(B.rep),dRep=prev?repNow-prev.rep:0;
     B.hist=(B.hist||[]).concat([{w:now,inc:M.inc,out:M.out,stu:B.stu,rep:repNow}]).slice(-12);
-    const F=(B.fighters||[]).map(f=>({f,x:G.F[f.id]})).filter(o=>o.x),best=F.slice().sort((a,b)=>ovr(b.x.a)-ovr(a.x.a))[0],hurt=F.filter(o=>o.f.inj>0);
-    const st=k=>{const s2=brStaff(B,k);return s2?`${brName(s2,r)} ${"★".repeat(s2.sk)}`:"空";},Lc=brLoc(B);
-    const news=(B.log||[]).filter(l=>l.w>now-4&&l.tone).slice(0,2).map(l=>`  • ${l.t}`);
-    parts.push([`━━ 分馆：${RG[r].name} · ${Lc.n} ━━`,
-      `金钱：收入 ${fmt(M.inc)} · 支付 ${fmt(M.out)} · ${net>=0?"盈利":"亏损"} ${fmt(Math.abs(net))}${prev?`（上个月 ${fmt(prev.inc-prev.out)})`:""}`,
-      `学员 ${B.stu}/${brCap(B)} · 名望 ${repNow}${dRep?` (${dRep>0?"+":""}${dRep})`:""} · 士气 ${Math.round(B.mood)}`,
-      `选手 ${F.length}/${brDorm(B)} · 本月胜场 ${M.w} 负 ${M.l}${best?` · 亮眼：${best.x.name} Lv.${best.x.lvl} (${best.x.rec.w}-${best.x.rec.l})`:""}${hurt.length?` · 受伤：${hurt.map(o=>o.x.name).join(", ")}`:""}`,
-      `团队：经理 ${st("mgr")} · 教练 ${st("coach")} · 课程老师 ${st("teacher")}`,
-      `建筑：${Object.entries(BR_FAC).map(([k,Fx])=>`${Fx.n} ${B.fac[k]||0}/${Lc.cap[k]}`).join(" · ")}`,
-      `方针：${(B.ord||[]).filter(Boolean).map(o=>BR_ORD[o.k].n).join(", ")||"尚未设定"}`,
-      ...(news.length?["本月大事：",...news]:[]),
-      `建议：${brTip(G,B)}`].join("\n"));
+    const news=(B.log||[]).filter(l=>l.w>now-4&&l.tone).slice(0,1).map(l=>l.t); /* 28 Dec: three lines a branch — staff, buildings and orders are one tap away on the branch itself */
+    parts.push([`分馆：${RG[r].name} · ${net>=0?"盈利":"亏损"} ${fmt(Math.abs(net))}${prev?`（上个月 ${fmt(prev.inc-prev.out)})`:""}`,
+      `学员 ${B.stu}/${brCap(B)} · 名望 ${repNow}${dRep?` (${dRep>0?"+":""}${dRep})`:""} · 选手胜 ${M.w} 负 ${M.l}`,
+      ...news,`建议：${brTip(G,B)}`].join("\n"));
     B.mon={inc:0,out:0,w:0,l:0};}
   addMail(G,{kind:"letter",from:"诗里猜拳馆 · 分馆部",title:`分馆月报 · ${tot>=0?"盈利":"亏损"} ${fmt(Math.abs(tot))}`,body:parts.join("\n\n")+`
 
-本月所有分馆合计 ${tot>=0?"盈利":"亏损"} ${fmt(Math.abs(tot))} · 可在 拳馆 ▸ 业务 ▸ 分馆 查看`,brRep:1});}
+在 拳馆 ▸ 生意 ▸ 分馆 查看`,brRep:1});}
 
 /* ---------- scenes: the land tour and the visits ---------- */
 const brGuide=r=>RG_CID0[r];

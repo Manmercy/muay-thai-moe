@@ -77,4 +77,4 @@ UPG_MODAL.cuhire=m=>{const S=m.sl?SELLERS[m.k]:anyStaff(m.k);return `<div class=
   slhire:d=>{const S=SELLERS[d.v];if(!S||G.cash<S.fee||G.seller===d.v)return;const s=ofSale(G);if(s.n>0&&ACT.ofclaim)try{ACT.ofclaim();}catch(e){}G.cash-=S.fee;G.seller=d.v;flS(G).shopAt=Date.now();G.log=G.log||[];G.log.push(`${S.name}มาเป็นคนขายหน้าร้าน (${S.role})`);try{window.MTM_STATS&&MTM_STATS.track("seller_hire",{who:d.v,kind:S.role,shop:G.fac.shop||0});}catch(e){}hi(d.v,1);},
   slfire:()=>{const S=slOf(G);if(!S)return;const s=ofSale(G);if(s.n>0&&ACT.ofclaim)try{ACT.ofclaim();}catch(e){}G.seller=null;save();toast(`${S.name}ลากลับบ้านแล้ว`);render();}});}
 /* the head of the camp page shrinks on these two pages, so the pictures start on the first screen */
-{const o=campHTML;campHTML=function(){const c=UI.csub==="keeper"?"staff":UI.csub||"money",h=o.apply(this,arguments);return c==="fac"||c==="staff"?h.replace('card camphead"','card camphead mini"'):h;};}
+{const o=campHTML;campHTML=function(){const c=UI.csub==="keeper"?"staff":UI.csub||"money",h=o.apply(this,arguments);return c==="fac"||c==="staff"||c==="branch"?h.replace('card camphead"','card camphead mini"'):h;};}

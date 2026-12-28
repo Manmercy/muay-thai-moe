@@ -7591,13 +7591,14 @@ function campYard(ctx,G,t,S,P,L){
   // coach paces in front of the class, assistants help out
   const hl=typeof hdLag==="function"&&ctx.canvas.dataset&&ctx.canvas.dataset.act==="campmenu"?k=>hdLag(k,t):()=>0,cl=typeof hdCoach==="function"?hdCoach(t):[0,0],cw=wander(77,t-hl("c"),L.coach,4200),csh=img(typeof xmasOn==="function"&&xmasOn()?"coach_daeng_xmas_sheet.webp":"coach_daeng_sheet.webp"); /* v1.91.355 (Man): Santa Kru Daeng during the festival */ /* v1.92 (Man): Kru Daeng's own sprite sheet (idle, guard, walk, point, kick, cheer); the chibi stays until it loads */
   POS.c=[cw.x+10,cw.y-12];
-  if(csh.complete&&csh.naturalWidth){const row=L.lineup?5:cw.moving?2:[0,1,3,1,4][Math.floor((t+700)/2600)%5],fr=Math.floor(t/(row===0||row===5?260:160))%4,fy=cw.y+27;
+  if(G.noCoach){}/* a branch camp: Kru Daeng stays home */
+  else if(csh.complete&&csh.naturalWidth){const row=L.lineup?5:cw.moving?2:[0,1,3,1,4][Math.floor((t+700)/2600)%5],fr=Math.floor(t/(row===0||row===5?260:160))%4,fy=cw.y+27;
     D.push({y:fy,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,csh,row,fr,(cw.x+10+cl[0])*S,(fy-cl[1])*S,44*S,cw.flip);}});}
   else chib(COACH_LOOK,"coach",cw.x,cw.y,.85,cw.flip,cw.moving?Math.floor(t/140)%2:Math.floor(t/500)%2);
   // v1.23: hired trainers walk the yard with their own pixel sprites
   (G.staff||[]).forEach((k,i)=>{const a=wander(500+i,t+i*1300,L.staff,3900+i*300);const sf={id:"staff_"+k,canon:false};const ph=hashStr(sf.id)%2000;
     const row=a.moving?"walk":Math.floor((t+ph)/2600)%3===2?"guard":"idle";const fr=Math.floor(t/(row==="idle"?260:150))%4;
-    D.push({y:a.y+24,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor(sf),ROW[row],fr,(a.x+10)*S,(a.y+24)*S,30*S,a.flip);}});});
+    D.push({y:a.y+24,f:()=>{ctx.imageSmoothingEnabled=true;const own=STAFF_ART.includes(k)?img("staff_"+k+"_sheet.webp"):null;drawFrame(ctx,own&&own.complete&&own.naturalWidth?own:sheetFor(sf),ROW[row],fr,(a.x+10)*S,(a.y+24)*S,30*S,a.flip);}});});
   if(G.avatar){const pw=wander(31,t,L.player,5200);POS.me=[pw.x+10,pw.y-2];POS.meFoot=[pw.x+10,pw.y+27];chib(G.avatar,"player",pw.x,pw.y,.85,pw.flip,pw.moving?Math.floor(t/130)%2:Math.floor(t/420)%2);}
   // v1.51: adopted pets roam the yard (the stray soi dog stays until a dog is adopted)
   (G.pets||[]).forEach((p,i)=>{const w=wander(600+i*13,t+i*900-hl(p.k==="dog"?"d":p.k),(L.pet&&L.pet(p.k))||PET_BOX[p.k]||[20,150,300,170],PET_SPD[p.k]||3000);const px=w.x,py=w.y,fl=w.flip?-1:1,wd=p.k==="dog"?15:11,Z=2;
@@ -9604,7 +9605,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.568";
+const VERSION="1.91.569";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10984,7 +10985,7 @@ function campNavHTML(cs){const gs=CAMP_GROUPS.map(([g,ic,n,subs])=>[g,ic,n,subs.
   const cur=gs.find(x=>x[3].some(([k])=>k===cs))||gs[0];
   const tag=k=>typeof featTag==="function"?featTag(k):"";
   return `<div class="seg subtabs csubs cgroups">${gs.map(([g,ic,n,subs])=>`<button data-act="cgroup" data-v="${g}" aria-pressed="${cur===gs.find(x=>x[0]===g)}"><i class="cico">${ic}</i>${n}${subs.some(([k])=>campSubDot(k))?'<i class="tdot2"></i>':""}${subs.map(([k])=>tag(k)).join("")}</button>`).join("")}</div>
-   ${cur[3].length>1?`<div class="seg sm csubchips">${cur[3].map(([k,n])=>`<button data-act="csub" data-v="${k}" aria-pressed="${cs===k}">${n}${campSubDot(k)?'<i class="tdot2"></i>':""}${k==="souv"&&souvCount()?` <b class="souvn">${souvCount()}</b>`:""}</button>`).join("")}</div>`:""}`;}
+   ${cur[3].length>1?`<div class="seg sm csubchips">${cur[3].map(([k,n])=>`<button data-act="csub" data-v="${k}" aria-pressed="${cs===k}">${n.replace(/[\s:：·]+$/,"")}${campSubDot(k)?'<i class="tdot2"></i>':""}${k==="souv"&&souvCount()?` <b class="souvn">${souvCount()}</b>`:""}</button>`).join("")}</div>`:""}`;}
 /* the upgrade page: one card per facility — what it does now, what the next level adds, the price */
 const FAC_UI={gym:["💪","train",l=>`训练效果 +${l*10}%`],recovery:["🌊","rest",l=>`疲劳恢复 +${l*5}/周`],classroom:["🏫","biz",l=>`多收学员 ${l*3} 人`],
  brand:["📣","biz",l=>`想来学的人 +${l*3} · 名望 +${l*.5}`],dorm:["🏠","home",l=>`主力选手房 ${5+l} 间 · 士气 +${l*1.5}/周`],shop:["🛍","biz",null],
@@ -18968,7 +18969,7 @@ function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b
   const intro=[N(I[0]),TN(I[1],"angry_smile"),N(`👻 鬼来袭 ${n} 只${lent?"（守夏节期间）":""}: ${kinds.map(k=>GH_NAME[k]).join(" → ")} · 芭蕉娘娘会连续对战，中间体力和耐力不会全部恢复`),
    ...(ghSlv(G)?[N(`🏮 神龛 Lv.${ghSlv(G)}：回合休息可做仪式，每只 ${ghSlv(G)+ghTk(G).ch} 次`)]:[]),
    {choice:[{t:"站在芭蕉娘娘旁边，在角落做仪式（梦中的比赛）",fx:()=>{W.live=1;}},{t:"交给芭蕉娘娘（只看结果）",fx:()=>{W.live=0;},then:[N("你在神龛前上着香，听着遥远梦里乒乒乓乓的声音……")]}]}];
-  const foe=k=>{const qid=ghFoe(G,kinds[k],ref),o=G.F[qid],d=.15*k+(lent?.2:0)+Math.min(.6,(wv-1)*.05)+(k===n-1?.2:0);for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+d,3,19.8);o.name=(k===n-1?"头目 · ":"")+GH_NAME[kinds[k]];o.gn={k:kinds[k],kn:1};return qid;};
+  const foe=k=>{const qid=ghFoe(G,kinds[k],ref),o=G.F[qid],d=.15*k+(lent?.2:0)+Math.min(.6,(wv-1)*.05)+(k===n-1?.2:0);for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+d,3,19.8);o.name=(k===n-1?"头目 · ":"")+GH_NAME[kinds[k]];o.gn={k:kinds[k],kn:1};if(k===n-1)o.sprite="boss_"+kinds[k];return qid;};
   const end=()=>{const S2=ghSt(G),all=W.beat===n,boost=ghSlv(G)>=5?1.5:1,cash=Math.round((W.beat*1500+(all?3000:0))*boost);G.cash+=cash;S2.tb=clamp((S2.tb||0)+W.beat*2+(all?3:0),0,ghCap(G));S2.merit=clamp(S2.merit+W.beat*2-(all?0:3),0,GH_MAX);if(all)S2.wvWin=(S2.wvWin||0)+1;
     S2.sh=(S2.sh||0)+W.beat*3+(all?4:0);S2.pl=[];S2.lastAny=gameWeek(G);
     save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 击退了鬼 ${W.beat}/${n} 只 · ฿${cash.toLocaleString()} · 💚 亲密度 +${W.beat*2+(all?3:0)}${all?"":" · 🪷 拳馆功德 −3"}`),GMOFF(),MORNING(),
@@ -19080,7 +19081,7 @@ const GN_IN=["隔壁三条狗一齐嚎叫，随即鸦雀无声。梦里，大榕
 const GN_GO=["又来一个，你来当我的场边","这拳馆已经有主了，谁准你进来的？","我正好饿了，赶紧解决，然后去逛鬼市"];
 const GN_W=["走开！告诉你的同伙，这里有人守着","嘻嘻，我又变强了，看见没？","你在角落指挥得不错嘛"],GN_L=["今晚这家伙比我想的强，下次先给我供点吃的","我只是滑了一下！……别跟别人说","记住它的把戏，下次讨回来"];
 /* one bout of hers: live with the player in the corner, or decided while he sleeps on */
-function gnBout(o,cb){const ref=gnRef(G),m0=ghSt(G).merit,qid=ghFoe(G,o.k,ref),q=G.F[qid],a=ghAlly(G,ref);for(const [x] of ATTRS)q.a[x]=clamp(q.a[x]+(o.adj||0)+Math.min(1.2,(gnLv(G)[0]-1)*.055),3,19.9);q.name=q.full=o.name||GH_NAME[o.k];q.hpX=o.hp||0;q.gn={k:o.k,k2:o.k2,kn:o.kn?1:0};
+function gnBout(o,cb){const ref=gnRef(G),m0=ghSt(G).merit,qid=ghFoe(G,o.k,ref),q=G.F[qid],a=ghAlly(G,ref);for(const [x] of ATTRS)q.a[x]=clamp(q.a[x]+(o.adj||0)+Math.min(1.2,(gnLv(G)[0]-1)*.055),3,19.9);q.name=q.full=o.name||GH_NAME[o.k];q.hpX=o.hp||0;q.gn={k:o.k,k2:o.k2,kn:o.kn?1:0};if(o.k2)q.sprite="boss_"+o.k; /* the big ones have their own look: a/boss_<id>_sheet.webp (code-made stand-ins until Codex's art arrives, same file names) */
   const end=F=>{delete G.F[qid];delete G.F[a];cb(dmWinFrom(F)==="A",F);};
   if(!o.live){end(quickFight(G.F[a],q,(G.seed^0x71e3)+gameWeek(G)*29,GH_ROUNDS));return;}
   const bk={id:"bgn"+gameWeek(G),a,b:qid,week:G.week,tier:"gnight",rounds:GH_ROUNDS,ev:1,dream:1,ctrl:true,waiDone:true,bg:o.bg};
@@ -30725,7 +30726,7 @@ UPG_MODAL.cuhire=m=>{const S=m.sl?SELLERS[m.k]:anyStaff(m.k);return `<div class=
   slhire:d=>{const S=SELLERS[d.v];if(!S||G.cash<S.fee||G.seller===d.v)return;const s=ofSale(G);if(s.n>0&&ACT.ofclaim)try{ACT.ofclaim();}catch(e){}G.cash-=S.fee;G.seller=d.v;flS(G).shopAt=Date.now();G.log=G.log||[];G.log.push(`${S.name}来当店员了 (${S.role})`);try{window.MTM_STATS&&MTM_STATS.track("seller_hire",{who:d.v,kind:S.role,shop:G.fac.shop||0});}catch(e){}hi(d.v,1);},
   slfire:()=>{const S=slOf(G);if(!S)return;const s=ofSale(G);if(s.n>0&&ACT.ofclaim)try{ACT.ofclaim();}catch(e){}G.seller=null;save();toast(`${S.name} 辞职回家了`);render();}});}
 /* the head of the camp page shrinks on these two pages, so the pictures start on the first screen */
-{const o=campHTML;campHTML=function(){const c=UI.csub==="keeper"?"staff":UI.csub||"money",h=o.apply(this,arguments);return c==="fac"||c==="staff"?h.replace('card camphead"','card camphead mini"'):h;};}
+{const o=campHTML;campHTML=function(){const c=UI.csub==="keeper"?"staff":UI.csub||"money",h=o.apply(this,arguments);return c==="fac"||c==="staff"||c==="branch"?h.replace('card camphead"','card camphead mini"'):h;};}
 
 /* v1.91.567: the demo of the four-region chapter (Man 28 Dec) — started by trial.js; loads after arcs.js because it registers modals.
    One region, three girls on loan, two belts already won, ฿80,000, no camp building; a goodbye card after the first title series. */

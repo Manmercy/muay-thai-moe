@@ -72,9 +72,10 @@ function rhBranch(M,mt){if(rhOff("br")||gtDone("br_mail")||typeof brList!=="func
     return {k:"br_tour",mode:"tap",sel:[".brcard.new"],t:"先点这里去<b>看地</b>，还不用花钱"};}
   if(L.length>1||L.some(r=>gameWeek(G)-(G.branch[r].open||0)>8)){["br_go","br_land","br_in","br_staff","br_ord","br_mail"].forEach(gtMark);return null;}
   if(mt==="branch"){gtMark("br_in");const tab=UI.brTab||"fac";
-    if(!gtDone("br_ord")&&tab!=="staff")return {k:"br_tab",mode:"tap",sel:['[data-act="brtab"][data-v="staff"]'],t:"分馆能自己运转，但要先<b>雇人</b>"};
-    if(rhNew("br_staff"))return {k:"br_staff",mode:"info",sel:['[data-brs="staff"] .item'],t:"<b>老师</b>招学员，<b>教练</b>练拳手，<b>经理</b>管钱"};
-    if(rhNew("br_ord"))return {k:"br_ord",mode:"info",sel:['[data-brs="ord"] .brords'],t:"<b>指示</b>下一次，分馆每周自己执行"};
+    if(rhNew("br_staff")&&tab!=="staff")return {k:"br_tab",mode:"tap",sel:['[data-act="brtab"][data-v="staff"]'],t:"分馆能自己运转，但要先<b>雇人</b>"};
+    if(rhNew("br_staff"))return {k:"br_staff",mode:"info",sel:['[data-brs="staff"]'],t:"<b>老师</b>招学员，<b>教练</b>练拳手，<b>经理</b>管钱"};
+    if(rhNew("br_ord")&&tab!=="ord")return {k:"br_otab",mode:"tap",sel:['[data-act="brtab"][data-v="ord"]'],t:"接下来告诉分馆<b>专注什么</b>"};
+    if(rhNew("br_ord"))return {k:"br_ord",mode:"info",sel:['[data-brs="ord"] .brords'],t:"设定一次<b>方针</b>，分馆每周自行执行"};
     return {k:"br_mail",mode:"info",sel:[".brstats"],t:"<b>每月一次报告</b>会寄到信箱，不用每周来看"};}
   if(!M&&on&&rhNew("br_in"))return {k:"br_in0",mode:"tap",sel:[".brcard:not(.new)"],t:"分馆开张了！点进去看看"};
   return null;}

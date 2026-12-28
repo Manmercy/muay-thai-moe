@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.568";
+const VERSION="1.91.569";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1379,7 +1379,7 @@ function campNavHTML(cs){const gs=CAMP_GROUPS.map(([g,ic,n,subs])=>[g,ic,n,subs.
   const cur=gs.find(x=>x[3].some(([k])=>k===cs))||gs[0];
   const tag=k=>typeof featTag==="function"?featTag(k):"";
   return `<div class="seg subtabs csubs cgroups">${gs.map(([g,ic,n,subs])=>`<button data-act="cgroup" data-v="${g}" aria-pressed="${cur===gs.find(x=>x[0]===g)}"><i class="cico">${ic}</i>${n}${subs.some(([k])=>campSubDot(k))?'<i class="tdot2"></i>':""}${subs.map(([k])=>tag(k)).join("")}</button>`).join("")}</div>
-   ${cur[3].length>1?`<div class="seg sm csubchips">${cur[3].map(([k,n])=>`<button data-act="csub" data-v="${k}" aria-pressed="${cs===k}">${n}${campSubDot(k)?'<i class="tdot2"></i>':""}${k==="souv"&&souvCount()?` <b class="souvn">${souvCount()}</b>`:""}</button>`).join("")}</div>`:""}`;}
+   ${cur[3].length>1?`<div class="seg sm csubchips">${cur[3].map(([k,n])=>`<button data-act="csub" data-v="${k}" aria-pressed="${cs===k}">${n.replace(/[\s:：·]+$/,"")}${campSubDot(k)?'<i class="tdot2"></i>':""}${k==="souv"&&souvCount()?` <b class="souvn">${souvCount()}</b>`:""}</button>`).join("")}</div>`:""}`;}
 /* the upgrade page: one card per facility — what it does now, what the next level adds, the price */
 const FAC_UI={gym:["💪","train",l=>`練習効果 +${l*10}%`],recovery:["🌊","rest",l=>`疲労回復 +${l*5}/週`],classroom:["🏫","biz",l=>`生徒の受け入れ +${l*3}人`],
  brand:["📣","biz",l=>`入門希望 +${l*3} · 名声 +${l*.5}`],dorm:["🏠","home",l=>`メイン選手の部屋 ${5+l}部屋 · 士気 +${l*1.5}/週`],shop:["🛍","biz",null],

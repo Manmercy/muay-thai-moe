@@ -756,7 +756,7 @@ function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b
   const intro=[N(I[0]),TN(I[1],"angry_smile"),N(`👻 幽霊襲来 ${n}人${lent?"（雨安居の間）":""}: ${kinds.map(k=>GH_NAME[k]).join(" → ")} · ナーン・ターニーの連戦。次の相手までに体力とスタミナは全回復しない`),
    ...(ghSlv(G)?[N(`🏮 祠 Lv.${ghSlv(G)}：インターバルで儀式ができる回数 ${ghSlv(G)+ghTk(G).ch}回（1人につき）`)]:[]),
    {choice:[{t:"ナーン・ターニーの隣に立ち、コーナーで儀式をする（夢の中の試合）",fx:()=>{W.live=1;}},{t:"ナーン・ターニーに任せる（結果だけ見る）",fx:()=>{W.live=0;},then:[N("祠の前で線香をあげながら、遠い夢の中のドタバタという音を聞いていた…")]}]}];
-  const foe=k=>{const qid=ghFoe(G,kinds[k],ref),o=G.F[qid],d=.15*k+(lent?.2:0)+Math.min(.6,(wv-1)*.05)+(k===n-1?.2:0);for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+d,3,19.8);o.name=(k===n-1?"親玉 · ":"")+GH_NAME[kinds[k]];o.gn={k:kinds[k],kn:1};return qid;};
+  const foe=k=>{const qid=ghFoe(G,kinds[k],ref),o=G.F[qid],d=.15*k+(lent?.2:0)+Math.min(.6,(wv-1)*.05)+(k===n-1?.2:0);for(const [x] of ATTRS)o.a[x]=clamp(o.a[x]+d,3,19.8);o.name=(k===n-1?"親玉 · ":"")+GH_NAME[kinds[k]];o.gn={k:kinds[k],kn:1};if(k===n-1)o.sprite="boss_"+kinds[k];return qid;};
   const end=()=>{const S2=ghSt(G),all=W.beat===n,boost=ghSlv(G)>=5?1.5:1,cash=Math.round((W.beat*1500+(all?3000:0))*boost);G.cash+=cash;S2.tb=clamp((S2.tb||0)+W.beat*2+(all?3:0),0,ghCap(G));S2.merit=clamp(S2.merit+W.beat*2-(all?0:3),0,GH_MAX);if(all)S2.wvWin=(S2.wvWin||0)+1;
     S2.sh=(S2.sh||0)+W.beat*3+(all?4:0);S2.pl=[];S2.lastAny=gameWeek(G);
     save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 追い払った幽霊 ${W.beat}/${n}人 · ฿${cash.toLocaleString()} · 💚 親密度 +${W.beat*2+(all?3:0)}${all?"":" · 🪷 ジムの功徳 −3"}`),GMOFF(),MORNING(),
@@ -868,7 +868,7 @@ const GN_IN=["隣の犬が三匹そろって遠吠えし、ぴたりと止んだ
 const GN_GO=["また一匹来た。おまえはわたしのセコンドだ","このジムにはもう主がいる。誰の許しで入った？","ちょうど腹が減った。さっさと片づけて市へ行こう"];
 const GN_W=["失せろ！仲間にも言っておけ、ここには番がいるとな","ひひっ、また強くなった。見たか？","なかなかいい指示だったぞ"],GN_L=["思ったより強かった。次は先に食べ物を供えておくれ","滑っただけだ！…誰にも言うなよ","あいつの小細工を覚えておけ。次は返してやる"];
 /* one bout of hers: live with the player in the corner, or decided while he sleeps on */
-function gnBout(o,cb){const ref=gnRef(G),m0=ghSt(G).merit,qid=ghFoe(G,o.k,ref),q=G.F[qid],a=ghAlly(G,ref);for(const [x] of ATTRS)q.a[x]=clamp(q.a[x]+(o.adj||0)+Math.min(1.2,(gnLv(G)[0]-1)*.055),3,19.9);q.name=q.full=o.name||GH_NAME[o.k];q.hpX=o.hp||0;q.gn={k:o.k,k2:o.k2,kn:o.kn?1:0};
+function gnBout(o,cb){const ref=gnRef(G),m0=ghSt(G).merit,qid=ghFoe(G,o.k,ref),q=G.F[qid],a=ghAlly(G,ref);for(const [x] of ATTRS)q.a[x]=clamp(q.a[x]+(o.adj||0)+Math.min(1.2,(gnLv(G)[0]-1)*.055),3,19.9);q.name=q.full=o.name||GH_NAME[o.k];q.hpX=o.hp||0;q.gn={k:o.k,k2:o.k2,kn:o.kn?1:0};if(o.k2)q.sprite="boss_"+o.k; /* the big ones have their own look: a/boss_<id>_sheet.webp (code-made stand-ins until Codex's art arrives, same file names) */
   const end=F=>{delete G.F[qid];delete G.F[a];cb(dmWinFrom(F)==="A",F);};
   if(!o.live){end(quickFight(G.F[a],q,(G.seed^0x71e3)+gameWeek(G)*29,GH_ROUNDS));return;}
   const bk={id:"bgn"+gameWeek(G),a,b:qid,week:G.week,tier:"gnight",rounds:GH_ROUNDS,ev:1,dream:1,ctrl:true,waiDone:true,bg:o.bg};

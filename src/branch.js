@@ -228,20 +228,12 @@ function brMonthly(G){const L=brList(G);if(!L.length)return;const parts=[];let t
   for(const r of L){const B=G.branch[r],M=B.mon,net=M.inc-M.out,prev=(B.hist||[]).slice(-1)[0];tot+=net;
     const repNow=Math.round(B.rep),dRep=prev?repNow-prev.rep:0;
     B.hist=(B.hist||[]).concat([{w:now,inc:M.inc,out:M.out,stu:B.stu,rep:repNow}]).slice(-12);
-    const F=(B.fighters||[]).map(f=>({f,x:G.F[f.id]})).filter(o=>o.x),best=F.slice().sort((a,b)=>ovr(b.x.a)-ovr(a.x.a))[0],hurt=F.filter(o=>o.f.inj>0);
-    const st=k=>{const s2=brStaff(B,k);return s2?`${brName(s2,r)} ${"★".repeat(s2.sk)}`:"ว่าง";},Lc=brLoc(B);
-    const news=(B.log||[]).filter(l=>l.w>now-4&&l.tone).slice(0,2).map(l=>`  • ${l.t}`);
-    parts.push([`━━ สาขา${RG[r].name} · ${Lc.n} ━━`,
-      `เงิน: รับ ${fmt(M.inc)} · จ่าย ${fmt(M.out)} · ${net>=0?"กำไร":"ขาดทุน"} ${fmt(Math.abs(net))}${prev?` (เดือนก่อน ${fmt(prev.inc-prev.out)})`:""}`,
-      `นักเรียน ${B.stu}/${brCap(B)} · ชื่อเสียง ${repNow}${dRep?` (${dRep>0?"+":""}${dRep})`:""} · ขวัญกำลังใจ ${Math.round(B.mood)}`,
-      `นักมวย ${F.length}/${brDorm(B)} · เดือนนี้ชนะ ${M.w} แพ้ ${M.l}${best?` · เด่น: ${best.x.name} Lv.${best.x.lvl} (${best.x.rec.w}-${best.x.rec.l})`:""}${hurt.length?` · เจ็บ: ${hurt.map(o=>o.x.name).join(", ")}`:""}`,
-      `ทีมงาน: ผู้จัดการ ${st("mgr")} · ครูฝึก ${st("coach")} · ครูสอนคอร์ส ${st("teacher")}`,
-      `อาคาร: ${Object.entries(BR_FAC).map(([k,Fx])=>`${Fx.n} ${B.fac[k]||0}/${Lc.cap[k]}`).join(" · ")}`,
-      `คำสั่ง: ${(B.ord||[]).filter(Boolean).map(o=>BR_ORD[o.k].n).join(", ")||"ยังไม่ได้ตั้ง"}`,
-      ...(news.length?["เรื่องเด่นเดือนนี้:",...news]:[]),
-      `แนะนำ: ${brTip(G,B)}`].join("\n"));
+    const news=(B.log||[]).filter(l=>l.w>now-4&&l.tone).slice(0,1).map(l=>l.t); /* 28 Dec: three lines a branch — staff, buildings and orders are one tap away on the branch itself */
+    parts.push([`สาขา${RG[r].name} · ${net>=0?"กำไร":"ขาดทุน"} ${fmt(Math.abs(net))}${prev?` (เดือนก่อน ${fmt(prev.inc-prev.out)})`:""}`,
+      `มีนักเรียน ${B.stu}/${brCap(B)} · ชื่อเสียง ${repNow}${dRep?` (${dRep>0?"+":""}${dRep})`:""} · นักมวยชนะ ${M.w} แพ้ ${M.l}`,
+      ...news,`แนะนำ: ${brTip(G,B)}`].join("\n"));
     B.mon={inc:0,out:0,w:0,l:0};}
-  addMail(G,{kind:"letter",from:"ค่ายศิริชัย · ฝ่ายสาขา",title:`รายงานสาขาประจำเดือน · ${tot>=0?"กำไร":"ขาดทุน"} ${fmt(Math.abs(tot))}`,body:parts.join("\n\n")+`\n\nรวมทุกสาขาเดือนนี้ ${tot>=0?"กำไร":"ขาดทุน"} ${fmt(Math.abs(tot))} · เปิดดูสาขาได้ที่ ค่าย ▸ ธุรกิจ ▸ สาขา`,brRep:1});}
+  addMail(G,{kind:"letter",from:"ค่ายศิริชัย · ฝ่ายสาขา",title:`รายงานสาขาประจำเดือน · ${tot>=0?"กำไร":"ขาดทุน"} ${fmt(Math.abs(tot))}`,body:parts.join("\n\n")+`\n\nเปิดดูสาขาได้ที่ ค่าย ▸ ธุรกิจ ▸ สาขา`,brRep:1});}
 
 /* ---------- scenes: the land tour and the visits ---------- */
 const brGuide=r=>RG_CID0[r];

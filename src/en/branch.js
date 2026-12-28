@@ -232,22 +232,14 @@ function brMonthly(G){const L=brList(G);if(!L.length)return;const parts=[];let t
   for(const r of L){const B=G.branch[r],M=B.mon,net=M.inc-M.out,prev=(B.hist||[]).slice(-1)[0];tot+=net;
     const repNow=Math.round(B.rep),dRep=prev?repNow-prev.rep:0;
     B.hist=(B.hist||[]).concat([{w:now,inc:M.inc,out:M.out,stu:B.stu,rep:repNow}]).slice(-12);
-    const F=(B.fighters||[]).map(f=>({f,x:G.F[f.id]})).filter(o=>o.x),best=F.slice().sort((a,b)=>ovr(b.x.a)-ovr(a.x.a))[0],hurt=F.filter(o=>o.f.inj>0);
-    const st=k=>{const s2=brStaff(B,k);return s2?`${brName(s2,r)} ${"★".repeat(s2.sk)}`:"Empty";},Lc=brLoc(B);
-    const news=(B.log||[]).filter(l=>l.w>now-4&&l.tone).slice(0,2).map(l=>`  • ${l.t}`);
-    parts.push([`━━ Branch: ${RG[r].name} · ${Lc.n} ━━`,
-      `Money: in ${fmt(M.inc)} · paid ${fmt(M.out)} · ${net>=0?"profit":"loss"} ${fmt(Math.abs(net))}${prev?` (last month ${fmt(prev.inc-prev.out)})`:""}`,
-      `Tuition: ${B.stu}/${brCap(B)} · fame ${repNow}${dRep?` (${dRep>0?"+":""}${dRep})`:""} · morale ${Math.round(B.mood)}`,
-      `Fighters: ${F.length}/${brDorm(B)} · this month won ${M.w} lost ${M.l}${best?` · best: ${best.x.name} Lv.${best.x.lvl} (${best.x.rec.w}-${best.x.rec.l})`:""}${hurt.length?` · hurt: ${hurt.map(o=>o.x.name).join(", ")}`:""}`,
-      `Staff: manager ${st("mgr")} · coach ${st("coach")} · class teacher ${st("teacher")}`,
-      `Buildings: ${Object.entries(BR_FAC).map(([k,Fx])=>`${Fx.n} ${B.fac[k]||0}/${Lc.cap[k]}`).join(" · ")}`,
-      `Orders: ${(B.ord||[]).filter(Boolean).map(o=>BR_ORD[o.k].n).join(", ")||"Not set"}`,
-      ...(news.length?["This month's news:",...news]:[]),
-      `Tip: ${brTip(G,B)}`].join("\n"));
+    const news=(B.log||[]).filter(l=>l.w>now-4&&l.tone).slice(0,1).map(l=>l.t); /* 28 Dec: three lines a branch — staff, buildings and orders are one tap away on the branch itself */
+    parts.push([`Branch: ${RG[r].name} · ${net>=0?"profit":"loss"} ${fmt(Math.abs(net))}${prev?` (last month ${fmt(prev.inc-prev.out)})`:""}`,
+      `Students ${B.stu}/${brCap(B)} · fame ${repNow}${dRep?` (${dRep>0?"+":""}${dRep})`:""} · fighters won ${M.w} lost ${M.l}`,
+      ...news,`Tip: ${brTip(G,B)}`].join("\n"));
     B.mon={inc:0,out:0,w:0,l:0};}
   addMail(G,{kind:"letter",from:"Sirichai · Branch office",title:`Monthly branch report · ${tot>=0?"profit":"loss"} ${fmt(Math.abs(tot))}`,body:parts.join("\n\n")+`
 
-All branches this month: ${tot>=0?"profit":"loss"} ${fmt(Math.abs(tot))} · open a branch in Camp ▸ Business ▸ Branches`,brRep:1});}
+See your branches at Camp ▸ Business ▸ Branches`,brRep:1});}
 
 /* ---------- scenes: the land tour and the visits ---------- */
 const brGuide=r=>RG_CID0[r];

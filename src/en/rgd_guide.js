@@ -72,9 +72,10 @@ function rhBranch(M,mt){if(rhOff("br")||gtDone("br_mail")||typeof brList!=="func
     return {k:"br_tour",mode:"tap",sel:[".brcard.new"],t:"Tap to <b>see the land</b>. It costs nothing yet"};}
   if(L.length>1||L.some(r=>gameWeek(G)-(G.branch[r].open||0)>8)){["br_go","br_land","br_in","br_staff","br_ord","br_mail"].forEach(gtMark);return null;}
   if(mt==="branch"){gtMark("br_in");const tab=UI.brTab||"fac";
-    if(!gtDone("br_ord")&&tab!=="staff")return {k:"br_tab",mode:"tap",sel:['[data-act="brtab"][data-v="staff"]'],t:"A branch runs itself, but <b>hire people</b> first"};
-    if(rhNew("br_staff"))return {k:"br_staff",mode:"info",sel:['[data-brs="staff"] .item'],t:"<b>Teachers</b> bring students, <b>trainers</b> build fighters, the <b>manager</b> watches the money"};
-    if(rhNew("br_ord"))return {k:"br_ord",mode:"info",sel:['[data-brs="ord"] .brords'],t:"Set <b>orders</b> once and the branch follows them every week"};
+    if(rhNew("br_staff")&&tab!=="staff")return {k:"br_tab",mode:"tap",sel:['[data-act="brtab"][data-v="staff"]'],t:"A branch runs itself, but <b>hire people</b> first"};
+    if(rhNew("br_staff"))return {k:"br_staff",mode:"info",sel:['[data-brs="staff"]'],t:"<b>Teachers</b> bring students, <b>trainers</b> build fighters, the <b>manager</b> watches the money"};
+    if(rhNew("br_ord")&&tab!=="ord")return {k:"br_otab",mode:"tap",sel:['[data-act="brtab"][data-v="ord"]'],t:"Now tell the branch <b>what to focus on</b>"};
+    if(rhNew("br_ord"))return {k:"br_ord",mode:"info",sel:['[data-brs="ord"] .brords'],t:"Set a <b>focus</b> once and the branch follows it every week"};
     return {k:"br_mail",mode:"info",sel:[".brstats"],t:"A <b>monthly report</b> comes to your mailbox. No need to check every week"};}
   if(!M&&on&&rhNew("br_in"))return {k:"br_in0",mode:"tap",sel:[".brcard:not(.new)"],t:"The branch is open! Tap to look inside"};
   return null;}

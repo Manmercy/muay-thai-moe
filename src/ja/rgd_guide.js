@@ -72,9 +72,10 @@ function rhBranch(M,mt){if(rhOff("br")||gtDone("br_mail")||typeof brList!=="func
     return {k:"br_tour",mode:"tap",sel:[".brcard.new"],t:"まずタップして<b>土地を見に行け</b>。まだ金はかからん"};}
   if(L.length>1||L.some(r=>gameWeek(G)-(G.branch[r].open||0)>8)){["br_go","br_land","br_in","br_staff","br_ord","br_mail"].forEach(gtMark);return null;}
   if(mt==="branch"){gtMark("br_in");const tab=UI.brTab||"fac";
-    if(!gtDone("br_ord")&&tab!=="staff")return {k:"br_tab",mode:"tap",sel:['[data-act="brtab"][data-v="staff"]'],t:"支部は勝手に回るが、先に<b>人を雇え</b>"};
-    if(rhNew("br_staff"))return {k:"br_staff",mode:"info",sel:['[data-brs="staff"] .item'],t:"<b>講師</b>は生徒を集め、<b>トレーナー</b>は選手を育て、<b>マネージャー</b>は金を見る"};
-    if(rhNew("br_ord"))return {k:"br_ord",mode:"info",sel:['[data-brs="ord"] .brords'],t:"<b>指示</b>は一度出せば、支部が毎週やってくれる"};
+    if(rhNew("br_staff")&&tab!=="staff")return {k:"br_tab",mode:"tap",sel:['[data-act="brtab"][data-v="staff"]'],t:"支部は勝手に回るが、先に<b>人を雇え</b>"};
+    if(rhNew("br_staff"))return {k:"br_staff",mode:"info",sel:['[data-brs="staff"]'],t:"<b>講師</b>は生徒を集め、<b>トレーナー</b>は選手を育て、<b>マネージャー</b>は金を見る"};
+    if(rhNew("br_ord")&&tab!=="ord")return {k:"br_otab",mode:"tap",sel:['[data-act="brtab"][data-v="ord"]'],t:"次は支部の<b>方針</b>を決めよう"};
+    if(rhNew("br_ord"))return {k:"br_ord",mode:"info",sel:['[data-brs="ord"] .brords'],t:"<b>方針</b>は一度決めれば、支部が毎週続ける"};
     return {k:"br_mail",mode:"info",sel:[".brstats"],t:"<b>月に一度の報告</b>が郵便受けに届く。毎週見に来なくていい"};}
   if(!M&&on&&rhNew("br_in"))return {k:"br_in0",mode:"tap",sel:[".brcard:not(.new)"],t:"支部ができたぞ！タップして見てみろ"};
   return null;}

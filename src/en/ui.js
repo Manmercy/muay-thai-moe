@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.568";
+const VERSION="1.91.569";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1379,7 +1379,7 @@ function campNavHTML(cs){const gs=CAMP_GROUPS.map(([g,ic,n,subs])=>[g,ic,n,subs.
   const cur=gs.find(x=>x[3].some(([k])=>k===cs))||gs[0];
   const tag=k=>typeof featTag==="function"?featTag(k):"";
   return `<div class="seg subtabs csubs cgroups">${gs.map(([g,ic,n,subs])=>`<button data-act="cgroup" data-v="${g}" aria-pressed="${cur===gs.find(x=>x[0]===g)}"><i class="cico">${ic}</i>${n}${subs.some(([k])=>campSubDot(k))?'<i class="tdot2"></i>':""}${subs.map(([k])=>tag(k)).join("")}</button>`).join("")}</div>
-   ${cur[3].length>1?`<div class="seg sm csubchips">${cur[3].map(([k,n])=>`<button data-act="csub" data-v="${k}" aria-pressed="${cs===k}">${n}${campSubDot(k)?'<i class="tdot2"></i>':""}${k==="souv"&&souvCount()?` <b class="souvn">${souvCount()}</b>`:""}</button>`).join("")}</div>`:""}`;}
+   ${cur[3].length>1?`<div class="seg sm csubchips">${cur[3].map(([k,n])=>`<button data-act="csub" data-v="${k}" aria-pressed="${cs===k}">${n.replace(/[\s:：·]+$/,"")}${campSubDot(k)?'<i class="tdot2"></i>':""}${k==="souv"&&souvCount()?` <b class="souvn">${souvCount()}</b>`:""}</button>`).join("")}</div>`:""}`;}
 /* the upgrade page: one card per facility — what it does now, what the next level adds, the price */
 const FAC_UI={gym:["💪","train",l=>`Training +${l*10}%`],recovery:["🌊","rest",l=>`Fatigue recovery +${l*5}/wk`],classroom:["🏫","biz",l=>`Extra students ${l*3} fighters in camp`],
  brand:["📣","biz",l=>`Students wanting to join +${l*3} · Reputation +${l*.5}`],dorm:["🏠","home",l=>`Main fighter rooms ${5+l} rooms · morale +${l*1.5}/wk`],shop:["🛍","biz",null],

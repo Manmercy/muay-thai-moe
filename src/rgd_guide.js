@@ -72,9 +72,10 @@ function rhBranch(M,mt){if(rhOff("br")||gtDone("br_mail")||typeof brList!=="func
     return {k:"br_tour",mode:"tap",sel:[".brcard.new"],t:"แตะไป<b>ดูที่ดิน</b>ก่อน ยังไม่เสียเงิน"};}
   if(L.length>1||L.some(r=>gameWeek(G)-(G.branch[r].open||0)>8)){["br_go","br_land","br_in","br_staff","br_ord","br_mail"].forEach(gtMark);return null;}
   if(mt==="branch"){gtMark("br_in");const tab=UI.brTab||"fac";
-    if(!gtDone("br_ord")&&tab!=="staff")return {k:"br_tab",mode:"tap",sel:['[data-act="brtab"][data-v="staff"]'],t:"สาขาเดินเองได้ แต่ต้อง<b>จ้างคน</b>ก่อน"};
-    if(rhNew("br_staff"))return {k:"br_staff",mode:"info",sel:['[data-brs="staff"] .item'],t:"<b>ครูสอน</b>ดึงนักเรียน <b>ครูฝึก</b>ปั้นนักมวย <b>ผู้จัดการ</b>คุมเงิน"};
-    if(rhNew("br_ord"))return {k:"br_ord",mode:"info",sel:['[data-brs="ord"] .brords'],t:"ตั้ง<b>คำสั่ง</b>ครั้งเดียว สาขาทำเองทุกสัปดาห์"};
+    if(rhNew("br_staff")&&tab!=="staff")return {k:"br_tab",mode:"tap",sel:['[data-act="brtab"][data-v="staff"]'],t:"สาขาเดินเองได้ แต่ต้อง<b>จ้างคน</b>ก่อน"};
+    if(rhNew("br_staff"))return {k:"br_staff",mode:"info",sel:['[data-brs="staff"]'],t:"<b>ครูสอน</b>ดึงนักเรียน <b>ครูฝึก</b>ปั้นนักมวย <b>ผู้จัดการ</b>คุมเงิน"};
+    if(rhNew("br_ord")&&tab!=="ord")return {k:"br_otab",mode:"tap",sel:['[data-act="brtab"][data-v="ord"]'],t:"ต่อไปบอกสาขาว่าให้<b>เน้นอะไร</b>"};
+    if(rhNew("br_ord"))return {k:"br_ord",mode:"info",sel:['[data-brs="ord"] .brords'],t:"ตั้ง<b>แนวทาง</b>ครั้งเดียว สาขาทำเองทุกสัปดาห์"};
     return {k:"br_mail",mode:"info",sel:[".brstats"],t:"มี<b>รายงานเดือนละครั้ง</b>ในตู้จดหมาย ไม่ต้องเข้ามาดูทุกสัปดาห์"};}
   if(!M&&on&&rhNew("br_in"))return {k:"br_in0",mode:"tap",sel:[".brcard:not(.new)"],t:"เปิดสาขาแล้ว! แตะเข้าไปดู"};
   return null;}

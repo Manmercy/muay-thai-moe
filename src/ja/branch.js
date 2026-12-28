@@ -232,22 +232,14 @@ function brMonthly(G){const L=brList(G);if(!L.length)return;const parts=[];let t
   for(const r of L){const B=G.branch[r],M=B.mon,net=M.inc-M.out,prev=(B.hist||[]).slice(-1)[0];tot+=net;
     const repNow=Math.round(B.rep),dRep=prev?repNow-prev.rep:0;
     B.hist=(B.hist||[]).concat([{w:now,inc:M.inc,out:M.out,stu:B.stu,rep:repNow}]).slice(-12);
-    const F=(B.fighters||[]).map(f=>({f,x:G.F[f.id]})).filter(o=>o.x),best=F.slice().sort((a,b)=>ovr(b.x.a)-ovr(a.x.a))[0],hurt=F.filter(o=>o.f.inj>0);
-    const st=k=>{const s2=brStaff(B,k);return s2?`${brName(s2,r)} ${"★".repeat(s2.sk)}`:"空き";},Lc=brLoc(B);
-    const news=(B.log||[]).filter(l=>l.w>now-4&&l.tone).slice(0,2).map(l=>`  • ${l.t}`);
-    parts.push([`━━ 支部：${RG[r].name} · ${Lc.n} ━━`,
-      `お金：収入 ${fmt(M.inc)} · 支払い ${fmt(M.out)} · ${net>=0?"黒字":"赤字"} ${fmt(Math.abs(net))}${prev?`（先月 ${fmt(prev.inc-prev.out)})`:""}`,
-      `生徒 ${B.stu}/${brCap(B)} · 名声 ${repNow}${dRep?` (${dRep>0?"+":""}${dRep})`:""} · 士気 ${Math.round(B.mood)}`,
-      `選手 ${F.length}/${brDorm(B)} · 今月の勝ち ${M.w} 負け ${M.l}${best?` · 注目：${best.x.name} Lv.${best.x.lvl} (${best.x.rec.w}-${best.x.rec.l})`:""}${hurt.length?` · けが：${hurt.map(o=>o.x.name).join(", ")}`:""}`,
-      `スタッフ：マネージャー ${st("mgr")} · トレーナー ${st("coach")} · コース講師 ${st("teacher")}`,
-      `建物：${Object.entries(BR_FAC).map(([k,Fx])=>`${Fx.n} ${B.fac[k]||0}/${Lc.cap[k]}`).join(" · ")}`,
-      `方針：${(B.ord||[]).filter(Boolean).map(o=>BR_ORD[o.k].n).join(", ")||"未設定"}`,
-      ...(news.length?["今月の出来事：",...news]:[]),
-      `おすすめ：${brTip(G,B)}`].join("\n"));
+    const news=(B.log||[]).filter(l=>l.w>now-4&&l.tone).slice(0,1).map(l=>l.t); /* 28 Dec: three lines a branch — staff, buildings and orders are one tap away on the branch itself */
+    parts.push([`支部：${RG[r].name} · ${net>=0?"黒字":"赤字"} ${fmt(Math.abs(net))}${prev?`（先月 ${fmt(prev.inc-prev.out)})`:""}`,
+      `生徒 ${B.stu}/${brCap(B)} · 名声 ${repNow}${dRep?` (${dRep>0?"+":""}${dRep})`:""} · 選手の勝ち ${M.w} 負け ${M.l}`,
+      ...news,`おすすめ：${brTip(G,B)}`].join("\n"));
     B.mon={inc:0,out:0,w:0,l:0};}
   addMail(G,{kind:"letter",from:"シリチャイジム · 支部担当",title:`支部の月間報告 · ${tot>=0?"黒字":"赤字"} ${fmt(Math.abs(tot))}`,body:parts.join("\n\n")+`
 
-今月の全支部合計 ${tot>=0?"黒字":"赤字"} ${fmt(Math.abs(tot))} · 支部は ジム ▸ 事業 ▸ 支部 で見られる`,brRep:1});}
+支部は ジム ▸ ビジネス ▸ 支部 で確認`,brRep:1});}
 
 /* ---------- scenes: the land tour and the visits ---------- */
 const brGuide=r=>RG_CID0[r];
