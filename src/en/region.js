@@ -1602,10 +1602,10 @@ const RG_SIDE={
    {n:"coach",t:"Next time we're up north, we take it back."}],
   /* v1.91.126 (Man): the massage minigame, then Krerk's offer — she turns it down */
   after:(G,T,cb)=>{const ids=[...new Set(T.sideFought||[])];
-   playScene([{n:"baibua",f:"sad",l:"casual",t:"Everyone's bruised all over... come into the spa first. I'll give you a massage."},
-    {n:"baibua",f:"flustered",l:"casual",t:"Manager, help me, please. I'll teach you to find the sen lines. So many are hurt, my two hands can't keep up."}],()=>RG_MAS.open(ids,q=>playScene([
-    {n:"baibua",f:q!=null&&q>=.6?"happy":"flustered",l:"casual",t:q!=null&&q>=.6?"You find the sen lines like you've done massage before... Mum would hire you for sure.":"A bit heavy-handed, but everyone's sleeping soundly now. Not bad."},
-    {n:"nar",t:"Before the massage is even finished, a long black car pulls up outside the spa, its headlights cutting through the bamboo blinds."},
+   playScene([{n:"baibua",f:"sad",l:"casual",t:"You're all black and blue, jao… Come into the spa first. I'll set your bones straight."},
+    {n:"baibua",f:"flustered",l:"casual",t:"Manager, please call the timing for me, jao. My elbow is faster than my eyes. If it lands on the wrong joint, I'll knock out our own team."}],()=>RG_MAS.open(ids,q=>playScene([
+    {n:"baibua",f:q!=null&&q>=.6?"happy":"flustered",l:"casual",t:q!=null&&q>=.6?"Your timing is as sharp as a victory drum, jao… Mum would hire you on the spot.":"The timing was a little off, jao, but everyone can walk again. Good enough!"},
+    {n:"nar",t:"Before the last crack fades, a long black car pulls up in front of the spa. Its headlights cut through the bamboo blinds."},
     {n:"nar",show:[{id:"npc:krerk"}],t:"Krerk Naka steps out of the back seat, his dark suit without a single crease."},
     {n:"npc",who:"Khun Krerk",t:"Forgive me for coming so late. I've known about the Jin Long resort since last month."},
     {n:"npc",who:"Khun Krerk",t:"Miss Baibua, if you sign with the Naka League, one phone call from me and tomorrow no one will dare touch this land again. The camp, the spa, your mother's lotus pond, all safe."},

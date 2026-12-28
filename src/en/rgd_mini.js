@@ -1,14 +1,18 @@
 /* the drawing kit (RMK) lives in src/mgart.js, shared with the camp's own mini-games */
 /* v1.91.536 (Man, 24 Dec: "check every regional mini-game, lift the graphics and the play so they're pretty and more fun").
    The four champion mini-games, rebuilt on one full-height stage with the game's own pixel backgrounds and sprites. One verb each, no button mashing:
-   RG_MAS hold and let go · RG_RKT stop the needle, then feed the rocket in the air · RG_SAIL steer through the karsts · RG_SING tap on the beat of a real tune.
+   RG_MAS crack the joints on time · RG_RKT stop the needle, then feed the rocket in the air · RG_SAIL steer through the karsts · RG_SING tap on the beat of a real tune.
    Same doors as before: RG_MAS.open(ids,done(q)) · RG_RKT.open(done(best),{title,who,mark}) · RG_SAIL.open(done(won),{storm}) · RG_SING.open(done(q),{bg}). */
 /* ---------- 1) Baibua — traditional massage: a ring closes on the pressure point, tap as they meet (the same tap as v1.91.126; the hold-and-release of v536 was too different) ---------- */
+/* 28 Dec (Man: "the massage may be a little erotic, the spots are parts of the character's body"): nobody lies down any more. She sits upright at the spa counter with a towel round her neck,
+   and Baibua cracks her joints with the elbow she is famous for: nape, shoulders, upper arms and nothing else. The manager only calls the moment and touches nobody. Same ring, same timing, same rewards. */
 const RG_MAS={st:null,N:6,DUR:.88,el(){return document.getElementById("rgmas");},
- say:{p:{kati:"I'm falling asleep…",mali:"I'm as soft as roti~",rin:"Tension down twelve percent",ploy:"…Not bad",fah:"Whoa, the ache's gone!"},
-  s:{kati:"Ow! Manager!",mali:"Mali's going flat~!",rin:"That exceeds the standard pressure!",ploy:"…Is this a massage or a knockout?",fah:"Hey! Easy!"},
-  w:{kati:"That tickles, haha",mali:"Like a cat walking over me~",rin:"You haven't reached the line yet",ploy:"…Have you started?",fah:"You can go a bit harder"}},
- line(k){const f=this.f();return this.say[k][f.id]||{p:"That feels so good",s:"Ow! Too hard",w:"A little too light"}[k];},
+ /* where the elbow lands, in the sprite's own 128 units, and from which side */
+ AT:[[63,64,0],[55,70,0],[88,69,1],[53,79,0],[92,77,1],[63,64,0]],
+ say:{p:{kati:"Whoa! I feel light as air!",mali:"It sounds like prawn crackers~!",rin:"The angle is straight again.",ploy:"…They heard that at the camp gate.",fah:"One crack and I'm wide awake!"},
+  s:{kati:"Ow! Is that an elbow or a hammer?!",mali:"Mali can see stars~!",rin:"That exceeds the standard pressure!",ploy:"…Is this bone setting or a knockout?",fah:"Hey! Easy!"},
+  w:{kati:"Huh, it didn't crack yet.",mali:"Mali's bones are still asleep~",rin:"Off by two centimetres.",ploy:"…Did you hit yet?",fah:"Come on, give it some weight!"}},
+ line(k){const f=this.f();return this.say[k][f.id]||{p:"That feels so much better!",s:"Ow! Too hard",w:"It didn't crack yet."}[k];},
  f(){const S=this.st;return G.F[S.ids[Math.min(S.i,S.ids.length-1)]];},
  open(ids,done){const L=ids.filter(id=>G.F[id]);if(!L.length){done&&done(null);return;}const el=RMK.shell("rgmas");this.st={ids:L,i:0,k:0,hit:{p:0,g:0,m:0},per:[],done,phase:"intro",combo:0,mood:"happy",autoH:1};
   el.onclick=e=>{const b=e.target.closest("[data-ms]");if(!b)return;if(b.dataset.ms==="go")this.start();else if(b.dataset.ms==="end")this.close();};
@@ -17,53 +21,58 @@ const RG_MAS={st:null,N:6,DUR:.88,el(){return document.getElementById("rgmas");}
   RMU.H=0;RMK.music(this.st,"rm_spa");this.draw();RMK.loop(this);},
  draw(){const S=this.st;if(!S)return;const f=this.f();
   RMK.hud(this,S.phase==="end"?`<span class="sp"></span><b>Bua Tha Sao Spa</b><span class="sp"></span>`:`<img id="msface" src="${faceSrc(f.id,S.mood)}" alt=""><span class="sp"><b>${esc(f.name)}</b><small id="mssay">Fatigue ${Math.round(f.fatigue||0)}</small></span><span>Patient <b>${Math.min(S.i+1,S.ids.length)}</b>/${S.ids.length}</span>`);
-  if(S.phase==="intro"){RMK.pan(this,`<h3>Traditional massage</h3>`+RMK.who("baibua","happy","The ring closes in on the point on the line. Tap right when it covers the point."));RMK.ctl(this,`<button class="btn primary" data-ms="go">Start ▸</button>`);}
-  if(S.phase==="play"){RMK.pan(this,"");RMK.ctl(this,`<button class="btn primary" data-mstap>Press the point!</button>`);}
-  if(S.phase==="end"){const R=S.res;RMK.pan(this,`<h3>${R.q>=.8?"Just the right pressure!":R.q>=.5?"Not bad. Almost there.":"It's all right. Practise slowly."}</h3>${RMK.stars(R.q>=.8?3:R.q>=.5?2:1)}<div class="res"><span>On the line ${S.hit.p}</span><span>Close ${S.hit.g}</span><span>Missed ${S.hit.m}</span></div><p class="center">${R.lines.join("<br>")}</p>`);RMK.ctl(this,`<button class="btn primary" data-ms="end">Done ▸</button>`);}},
- start(){const S=this.st;S.phase="play";S.k=0;S.wait=0;S.got={p:0,g:0,m:0};S.mood="happy";S.pts=[.9,.82,.74,.66,.58,.5].map(u=>({u,st:""}));S.t0=performance.now()+380;this.draw();if(!S.i)RMK.go(this);},
+  if(S.phase==="intro"){RMK.pan(this,`<h3>Bone Setting: Crack!</h3>`+RMK.who("baibua","happy","Tap when the ring closes right on the spot, jao. I'll drop my elbow and make it crack!"));RMK.ctl(this,`<button class="btn primary" data-ms="go">Start ▸</button>`);}
+  if(S.phase==="play"){RMK.pan(this,"");RMK.ctl(this,`<button class="btn primary" data-mstap>Elbow!</button>`);}
+  if(S.phase==="end"){const R=S.res;RMK.pan(this,`<h3>${R.q>=.8?"Your timing is so sharp, jao!":R.q>=.5?"Not bad. Almost there.":"It's all right. Practise slowly."}</h3>${RMK.stars(R.q>=.8?3:R.q>=.5?2:1)}<div class="res"><span>Crack ${S.hit.p}</span><span>Clunk ${S.hit.g}</span><span>Missed ${S.hit.m}</span></div><p class="center">${R.lines.join("<br>")}</p>`);RMK.ctl(this,`<button class="btn primary" data-ms="end">Done ▸</button>`);}},
+ start(){const S=this.st;S.phase="play";S.k=0;S.wait=0;S.got={p:0,g:0,m:0};S.mood="happy";S.act=null;S.pts=this.AT.map(a=>({a,st:""}));S.t0=performance.now()+380;this.draw();if(!S.i)RMK.go(this);},
  dur(){return this.DUR-Math.min(2,this.st.i)*.05-this.st.k*.03;}/* every point comes a little sooner than the last */,
  /* 0 when the ring appears, 1 when it sits on the point */
  u(now){const S=this.st;return (now-S.t0)/1000/this.dur();},
- tap(){const S=this.st;if(!S||S.phase!=="play"||S.wait)return;const now=performance.now(),u=this.u(now);if(u<.42)return;/* a stray early tap costs nothing */S.prs=now;const d=(u-1)*this.dur();this.grade(Math.abs(d)<.12?"p":Math.abs(d)<.27?"g":"m",d>0);},
- grade(g,hard){const S=this.st,p=S.pts[S.k];p.st=g;S.got[g]++;S.hit[g]++;S.combo=g==="m"?0:S.combo+1;S.wait=1;S.act={g,t:performance.now(),x:S.kx,y:S.ky};if(g==="p")RMK.stop(this,34);
-  RMK.pop(this,S.kx,S.ky-52,g==="p"?(S.combo>2?`On the line ×${S.combo}`:"On the sen!"):g==="g"?"Close":hard?"A little late":"A bit early",g);RMK.sfx(g==="p"?"whrise"+Math.min(8,S.combo):g==="g"?"ui":"miss");
-  if(g!=="m")RMK.burst(S,S.kx,S.ky,g==="p"?22:10,g==="p"?["#ffd34d","#ff8ac0","#fff3b0"]:["#a8e67a","#e8ffd0"],150,180,.8,6);
+ tap(){const S=this.st;if(!S||S.phase!=="play"||S.wait)return;const now=performance.now(),u=this.u(now);if(u<.42)return;/* a stray early tap costs nothing */const d=(u-1)*this.dur();this.grade(Math.abs(d)<.12?"p":Math.abs(d)<.27?"g":"m",d>0);},
+ grade(g,hard){const S=this.st,p=S.pts[S.k],last=S.k===this.N-1;p.st=g;S.got[g]++;S.hit[g]++;S.combo=g==="m"?0:S.combo+1;S.wait=1;S.act={g,t:performance.now(),x:S.kx,y:S.ky,f:p.a[2],last};if(g==="p")RMK.stop(this,last?80:46);
+  RMK.pop(this,(S.W||380)*.52,Math.max(70,(S.hy||S.ky)-18),g==="p"?(last?"CRAAACK!":S.combo>2?`Crack! ×${S.combo}`:"Crack!"):g==="g"?"Clunk":hard?"A little late":"A bit early",g==="p"?"p big":g);RMK.sfx(g==="p"?"rgcrack":g==="g"?"rgknock":"rgbump");if(g==="p")RMK.sfx("whrise"+Math.min(8,S.combo));
+  if(g!=="m")RMK.burst(S,S.kx,S.ky,g==="p"?24:10,g==="p"?["#ffd34d","#fff","#fff3b0"]:["#a8e67a","#e8ffd0"],g==="p"?260:150,300,.7,7);
   S.mood=g==="m"?(hard?"surprised":"flustered"):"happy";const F=document.getElementById("msface"),T=document.getElementById("mssay");if(F)F.src=faceSrc(this.f().id,S.mood);if(T)T.textContent=this.line(g==="m"?(hard?"s":"w"):"p");
-  S.to=setTimeout(()=>{if(this.st!==S)return;S.wait=0;S.k++;S.t0=performance.now();if(S.k>=this.N)this.patientDone();},g==="m"?340:190);},
+  S.to=setTimeout(()=>{if(this.st!==S)return;S.wait=0;S.k++;S.t0=performance.now();if(S.k>=this.N)this.patientDone();},g==="m"?340:last?420:210);},
  patientDone(){const S=this.st;if(!S||S.phase!=="play")return;S.per.push({id:S.ids[S.i],q:(S.got.p+.6*S.got.g)/this.N});S.i++;if(S.i<S.ids.length){this.start();return;}this.finish();},
  finish(){const S=this.st,tot=S.per.length*this.N,q=(S.hit.p+.6*S.hit.g)/tot,lines=[];
-  for(const P of S.per){const f=G.F[P.id];if(!f)continue;const fa=Math.round(8+16*P.q),mo=Math.round(2+4*P.q);f.fatigue=Math.max(0,(f.fatigue||0)-fa);f.morale=Math.min(100,(f.morale||0)+mo);lines.push(`${esc(f.name)} fatigue −${fa} · morale +${mo}`);}
+  for(const P of S.per){const f=G.F[P.id];if(!f)continue;if(MGR.on)continue;const fa=Math.round(8+16*P.q),mo=Math.round(2+4*P.q);f.fatigue=Math.max(0,(f.fatigue||0)-fa);f.morale=Math.min(100,(f.morale||0)+mo);lines.push(`${esc(f.name)} fatigue −${fa} · morale +${mo}`);}
   rgMeet(G,"baibua",2+Math.round(3*q));G.region.masBest=Math.max(G.region.masBest||0,q);save();S.res={q,lines};S.phase="end";this.draw();RMK.sfx(q>=.8?"level":"ui");},
- skip(dt){const S=this.st;if(S.t0)S.t0+=dt*1000;},
+ skip(dt){const S=this.st;if(S.t0)S.t0+=dt*1000;if(S.act)S.act.t+=dt*1000;},
  step(dt,now){const S=this.st;S.dt=dt;if(S.phase==="play"&&!S.wait&&S.k<this.N&&(now-S.t0)/1000>this.dur()+.27)this.grade("m",true);},
- paint(x,W,H,now){const S=this.st,t=now/1000,fy=Math.round(H*.5),wide=W>620;
-  if(!RMK.cover(x,"bg_camp_buatasao.webp",0,0,W,fy+30,.86,.35,wide?1:1.05))RMK.grad(x,0,0,W,H,"#3a2458","#1a1030");RMK.grad(x,0,0,W,fy+30,"rgba(30,14,60,.55)","rgba(60,24,50,.18)");
-  /* spa deck: planks, posts, silk, lanterns */
-  RMK.grad(x,0,fy,W,H-fy,"#8a5632","#4a2a1c");const rows=Math.ceil((H-fy)/26);for(let i=0;i<rows;i++){const y=fy+i*26;x.fillStyle=i%2?"rgba(40,18,10,.18)":"rgba(255,190,120,.06)";x.fillRect(0,y,W,26);x.fillStyle="#3a1e12";x.fillRect(0,y,W,2);for(let k=0;k<W/150+1;k++)x.fillRect(((i*67)%150)+k*150,y,2,26);}
-  x.fillStyle="#c98a4e";x.fillRect(0,fy-6,W,4);x.fillStyle="#6a3a20";x.fillRect(0,fy-2,W,6);
-  for(const s of [0,1]){const px=s?W-20:0;x.fillStyle="#5a3018";x.fillRect(px,0,20,fy);x.fillStyle="#8a5230";x.fillRect(px+4,0,5,fy);for(let i=0;i<6;i++){const w=(56-i*7)*(wide?1.6:1),sw=Math.sin(t*.9+i*.5+s*2)*4;x.fillStyle=i%2?"rgba(255,214,232,.72)":"rgba(255,238,246,.72)";x.fillRect(s?W-20-w+sw:20,i*(fy*.62/6),w-(s?sw:-sw),fy*.62/6+1);}}
+ paint(x,W,H,now){const S=this.st,t=now/1000,calm=RMK.calm(),wide=W>620,end=S.phase==="end",R=(X,Y,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(X),Math.round(Y),Math.ceil(w),Math.ceil(h));};
+  /* one unit = one pixel of the sprites; ty = the counter top, high enough for the text box below it before and after */
+  const pan=S.phase!=="play",ty=Math.round(H*(pan?.56:.74)),z=Math.min(W/160,(ty-H*.13)/78,4.4),cx=Math.round(W*.52),foot=ty+30*z;
+  if(!RMK.cover(x,"bg_camp_buatasao.webp",0,0,W,ty+20,.86,.45,1.05))RMK.grad(x,0,0,W,H,"#3a2458","#1a1030");RMK.grad(x,0,0,W,ty+20,"rgba(30,14,60,.5)","rgba(60,24,50,.12)");
+  for(const s of [0,1]){const px=s?W-20:0;R(px,0,20,ty,"#5a3018");R(px+4,0,5,ty,"#8a5230");for(let i=0;i<6;i++){const w=(56-i*7)*(wide?1.6:1),sw=Math.sin(t*.9+i*.5+s*2)*4,h=ty*.5/6;R(s?W-20-w+sw:20,i*h,w-(s?sw:-sw),h+1,i%2?"rgba(255,214,232,.72)":"rgba(255,238,246,.72)");}}
   const lan=RMK.pix("lan",16,24,c=>{c.fillStyle="#7a4420";c.fillRect(6,1,4,3);c.fillStyle="#ffb347";c.fillRect(2,4,12,14);c.fillStyle="#ffe9a0";c.fillRect(5,6,6,10);c.fillStyle="#c8602a";c.fillRect(2,4,2,14);c.fillRect(12,4,2,14);c.fillRect(2,18,12,2);c.fillRect(7,20,2,3);});
-  for(let i=0;i<(wide?5:3);i++){const lx=W*(i+1)/((wide?5:3)+1),ly=26+(i%2)*12,g=x.createRadialGradient(lx,ly+20,4,lx,ly+20,80);g.addColorStop(0,"rgba(255,190,90,.38)");g.addColorStop(1,"rgba(255,190,90,0)");x.fillStyle=g;x.fillRect(lx-80,ly-60,160,160);x.fillStyle="#3a1e12";x.fillRect(lx-1,0,2,ly);RMK.put(x,lan,lx,ly,2,{ay:0,r:Math.sin(t*1.3+i)*.06});}
-  /* the mat */
-  const L=Math.min(W*.94,560,(H-fy)*(wide?1.5:9)),mx=W/2,my=fy+(H-fy)*(S.phase==="play"?(wide?.38:.46):.2),mh=L*.4;x.fillStyle="rgba(20,8,10,.4)";x.fillRect(mx-L/2+6,my-mh*.3+8,L,mh);x.fillStyle="#7a1f3a";x.fillRect(mx-L/2,my-mh*.3,L,mh);x.fillStyle="#e8b23a";x.fillRect(mx-L/2+6,my-mh*.3+6,L-12,mh-12);x.fillStyle="#d9c08a";x.fillRect(mx-L/2+10,my-mh*.3+10,L-20,mh-20);
-  x.fillStyle="#c2a56c";for(let i=0;i<(L-20)/14;i++)x.fillRect(mx-L/2+10+i*14+(i%2?0:3),my-mh*.3+10,3,mh-20);
-  const f=G.F[S.ids[Math.min(S.i,S.ids.length-1)]],br=Math.sin(t*2)*.5+.5,pl=L*.9,sh=sheetFor(f),hd=mx-pl*.5,by=my+mh*.3;
-  /* Baibua kneels behind the mat, over the spot she is teaching */
-  const kp=S.phase==="play"&&S.pts[S.k]||null,ku=kp?kp.u:.7,tx=Math.min(hd+pl*ku,W-L*.33);S.bx=S.bx==null?tx:S.bx+(tx-S.bx)*Math.min(1,S.dt*7||0);const bh=L*.52,pr=now-(S.prs||0)<200?5:0;
-  drawFrame(x,img("baibua_sheet.png"),S.phase==="end"?ROW.win:now-(S.prs||0)<260?ROW.punch:ROW.idle,S.phase==="end"?Math.floor(t*3)%4:now-(S.prs||0)<260?1:Math.floor(t*2)%4,S.bx-(S.bx>mx?-1:1)*bh*.24,my-mh*.02+pr,bh,S.bx>mx);
-  /* the patient sleeps on her back, pillow and blanket */
-  x.fillStyle="#5a1830";x.fillRect(hd-2,by-mh*.5,pl*.38,mh*.62);x.fillStyle="#f2e6ff";x.fillRect(hd,by-mh*.48,pl*.37,mh*.56);x.fillStyle="#cdb6ea";x.fillRect(hd,by,pl*.37,mh*.08);x.fillStyle="#ffb0cc";x.fillRect(hd+6,by-mh*.44,pl*.37-12,3);
-  x.save();const sk=S.act&&S.act.g==="m"&&now-S.act.t<260&&!RMK.calm()?Math.sin(now/18)*4:0;x.translate(hd+pl*.98+sk,by-mh*.18);x.rotate(-Math.PI/2);drawFrame(x,sh,ROW.win,0,0,0,pl*1.2,false);x.restore();
-  {const a=hd+pl*.45,b=hd+pl*1.01,n=Math.round((b-a)/6),top=by-mh*.36-br*3;for(let i=0;i<n;i++){const u=i/n,lift=Math.sin(Math.min(1,u*1.15)*Math.PI)*mh*.1+(u>.86?mh*.06:0),y=top-lift+(i<2?5-i*2:0);x.fillStyle=["#c8386a","#c8386a","#e25a88","#c8386a","#f0c24a","#a02650"][i%6];x.fillRect(a+i*6,y,6.5,by+mh*.12-y);x.fillStyle="#ffb0cc";x.fillRect(a+i*6,y,6.5,3);}x.fillStyle="#7a1f3a";x.fillRect(a,by+mh*.1,b-a,4);}
-  /* bowls and herbal compresses in front */
+  for(let i=0;i<(wide?5:3);i++){const lx=W*(i+1)/((wide?5:3)+1),ly=26+(i%2)*12,g=x.createRadialGradient(lx,ly+20,4,lx,ly+20,80);g.addColorStop(0,"rgba(255,190,90,.38)");g.addColorStop(1,"rgba(255,190,90,0)");x.fillStyle=g;x.fillRect(lx-80,ly-60,160,160);R(lx-1,0,2,ly,"#3a1e12");RMK.put(x,lan,lx,ly,2,{ay:0,r:Math.sin(t*1.3+i)*.06});}
+  S.hy=foot-108*z;const f=G.F[S.ids[Math.min(S.i,S.ids.length-1)]],A=S.act,e=A?(now-A.t)/1000:9,hot=e<.34,good=A&&A.g!=="m",p=S.phase==="play"&&S.pts[S.k]||null;
+  /* the chair: a high wooden back, so she plainly sits */
+  R(cx-29*z,foot-62*z,58*z,64*z,"#3a1e12");R(cx-27*z,foot-60*z,54*z,60*z,"#8a5230");for(let i=0;i<5;i++)R(cx-(24-i*11)*z,foot-56*z,2*z,56*z,"#6a3a20");R(cx-27*z,foot-60*z,54*z,3*z,"#c98a4e");
+  /* Baibua waits behind her, on the side of the next point, and jumps in with the elbow */
+  const side=hot?A.f:p?p.a[2]:0,dir=side?-1:1,sp=img("baibua_special.png"),tip=[37,-61.300]/* the point of the elbow in frame 5, from her feet */,home=cx-dir*(p||hot?50:54)*z;
+  let bx=home,by=foot-6*z,strike=0;if(hot){const u=e<.05?e/.05:e<.2?1:Math.max(0,1-(e-.2)/.14);strike=e<.24;bx=home+(A.x-dir*tip[0]*z-home)*u;by=foot-6*z+(A.y-tip[1]*z-(foot-6*z))*u;}
+  S.bx=S.bx==null?bx:hot?bx:S.bx+(bx-S.bx)*Math.min(1,(S.dt||0)*16);const bh=128*z,wind=p&&!S.wait&&this.u(now)>.55;
+  const baibua=()=>{if(strike)drawFrame(x,sp,1,1,S.bx,by,bh,side===1);else if(end)drawFrame(x,img("baibua_sheet.png"),ROW.win,Math.floor(t*4)%4,S.bx,by,bh,false);else drawFrame(x,wind?sp:img("baibua_sheet.png"),wind?0:ROW.idle,wind?1:Math.floor(t*3)%4,S.bx,by-(wind?3*z:0),bh,side===1);};
+  if(!strike)baibua();
+  /* the patient: upright, hands on the counter; every crack goes through her like a spring */
+  const kick=A&&e<.4?(1-e/.4)*(A.f?-1:1):0,sq=A&&e<.16&&good?(1-e/.16)*.07:0,br=Math.sin(t*2)*.5,sh=sheetFor(f);x.save();x.translate(cx+(A&&!good&&hot&&!calm?Math.sin(now/16)*4:0),foot);x.rotate(kick*(good?.09:.05));x.scale(1+sq,1-sq);
+  drawFrame(x,sh,end||A&&good&&e<.6?ROW.win:A&&!good&&e<.5?ROW.guard:ROW.idle,A&&!good&&e<.5?1:0,0,br,bh,false);
+  /* a small towel round her neck, its two ends hanging */
+  for(const d of [0,1]){const T=(q,c)=>{x.fillStyle=c;x.beginPath();q.forEach((v,i)=>x[i?"lineTo":"moveTo"](Math.round(v[0]*z),Math.round(v[1]*z+br)));x.fill();},X=d?13:-9,k=d?1.6:-1.6;T([[X-1,-61],[X+8,-60],[X+8+k,-41],[X-1+k,-41]],"#4a2436");T([[X,-60],[X+7,-59],[X+7+k,-42],[X+k,-42]],"#ffeef4");T([[X+5,-59],[X+7,-59],[X+7+k,-42],[X+5+k,-42]],"#e9c6d4");for(const Y of [-49,-46])T([[X+k*.7,Y],[X+7+k*.7,Y],[X+7+k*.75,Y+1.500],[X+k*.75,Y+1.500]],"#ff7ab0");}
+  x.restore();if(strike)baibua();
+  /* the counter hides everything below the ribs */
+  R(0,ty-3,W,H-ty+3,"#3a1e12");R(0,ty,W,9*z,"#c98a4e");R(0,ty,W,2*z,"#e8b478");R(0,ty+9*z,W,3*z,"#6a3a20");RMK.grad(x,0,ty+12*z,W,H-ty,"#8a5632","#3e2216");
+  const cw=Math.min(W*.8,150*z),c0=W/2-cw/2;R(c0,ty,cw,H-ty,"#a02650");for(let i=0;i<cw/(10*z);i++)R(c0+i*10*z,ty,Math.min(5*z,cw-i*10*z),H-ty,i%2?"#c8386a":"#e25a88");R(c0,ty,cw,2*z,"#ffb0cc");R(c0,ty+14*z,cw,3*z,"#f0c24a");R(c0-2,ty,3,H-ty,"#5a1830");R(c0+cw-1,ty,3,H-ty,"#5a1830");
   const ball=RMK.pix("ball",22,24,c=>{c.fillStyle="#efe3c4";c.beginPath();c.arc(11,15,8,0,7);c.fill();c.fillStyle="#d2bf92";c.fillRect(5,18,12,3);c.fillStyle="#8a5a2a";c.fillRect(8,7,6,2);c.fillStyle="#efe3c4";c.fillRect(9,1,4,6);c.fillStyle="#7ab85a";c.fillRect(8,13,3,3);c.fillRect(13,16,2,2);});
   const lot=RMK.pix("lotus",30,20,c=>{RMK.poly(c,"#5a7a9a",3,11,27,11,23,19,7,19);RMK.poly(c,"#ff8ac0",15,1,20,10,10,10);RMK.poly(c,"#ffb3d6",7,4,14,11,4,11);RMK.poly(c,"#ffb3d6",23,4,26,11,16,11);c.fillStyle="#ffe08a";c.fillRect(13,9,4,2);});
-  if(S.phase!=="end"&&H-fy>190){const fyb=H-28;if(S.phase==="play"){RMK.put(x,ball,W*.16,fyb,2.4,{ay:1});RMK.put(x,ball,W*.27,fyb+6,2.2,{ay:1,f:1});RMK.put(x,lot,W*.82,fyb+2,2.6,{ay:1});}}
-  if(S.phase==="play"){S.pts.forEach((p,i)=>{const X=hd+pl*p.u,Y=by-mh*(p.u>.44?.3:.12)-br*2;if(i===S.k){S.kx=X;S.ky=Y;}
-    if(p.st==="p"||p.st==="g"){RMK.put(x,RMK.pix("flw",15,15,c=>{c.fillStyle="#fff";[[6,1],[11,6],[6,11],[1,6]].forEach(q=>c.fillRect(q[0]-1,q[1]-1,5,5));c.fillStyle="#ffd34d";c.fillRect(5,5,5,5);}),X,Y,2);return;}
-    if(p.st==="m"){x.fillStyle="#6a5a7a";x.fillRect(X-6,Y-6,12,12);return;}
-    const act=i===S.k,s=(act?10:7)+Math.sin(t*6)*(act?1.5:0);x.fillStyle="#2a0c14";x.fillRect(X-s-2,Y-s-2,s*2+4,s*2+4);x.fillStyle="#e8443a";x.fillRect(X-s,Y-s,s*2,s*2);x.fillStyle="#ff8a70";x.fillRect(X-s,Y-s,s*2,4);});
-   const p=S.pts[S.k];if(p&&!S.wait){const u=this.u(now),n=30,r0=26;if(u>0){const R=r0+Math.max(-6,(1-u)*92),ok=Math.abs(u-1)*this.dur()<.12;x.fillStyle="rgba(18,8,28,.35)";x.beginPath();x.arc(S.kx,S.ky,r0+9,0,7);x.fill();for(let i=0;i<n;i++){const a=i/n*6.283;x.fillStyle="#ffd34d";x.fillRect(Math.round(S.kx+Math.cos(a)*r0-3),Math.round(S.ky+Math.sin(a)*r0-3),6,6);x.fillStyle=ok?"#ffffff":"#ff8ac0";x.fillRect(Math.round(S.kx+Math.cos(a)*R-4),Math.round(S.ky+Math.sin(a)*R-4),8,8);}x.fillStyle="#e8443a";x.fillRect(S.kx-9,S.ky-9,18,18);x.fillStyle="#ff8a70";x.fillRect(S.kx-9,S.ky-9,18,4);}}}
+  const hop=hot&&!calm?Math.sin(Math.min(1,e/.3)*Math.PI)*6*z*(good?1:.5):0;RMK.put(x,ball,W*.1,ty+5*z-hop,z*.95,{ay:1});RMK.put(x,lot,W*.89,ty+6*z-hop*.8,z*.95,{ay:1});
+  if(S.phase!=="play"){RMK.parts(S,x,S.dt||.016);return;}
+  S.pts.forEach((q,i)=>{const X=cx+(q.a[0]-64)*z,Y=foot+(q.a[1]-120.3)*z+br;if(i===S.k){S.kx=X;S.ky=Y;}});
+  /* the crack: white bolts from the joint, square and gone in a fifth of a second */
+  if(A&&good&&e<.24){const n=A.g==="p"?7:4,L=(A.g==="p"?A.last?44:32:18)*z,g0=e/.24;for(let i=0;i<n;i++){let a=i/n*6.283+.4,X=A.x,Y=A.y;for(let k=0;k<6;k++){const l=L/6*(.6+g0*.7);a+=k%2?.7:-.7;X+=Math.cos(a)*l;Y+=Math.sin(a)*l;const w=(6-k)*z*.62*(1-g0*.5);R(X-w/2-2,Y-w/2-2,w+4,w+4,"#2a0c14");}a=i/n*6.283+.4;X=A.x;Y=A.y;for(let k=0;k<6;k++){const l=L/6*(.6+g0*.7);a+=k%2?.7:-.7;X+=Math.cos(a)*l;Y+=Math.sin(a)*l;const w=(6-k)*z*.62*(1-g0*.5);R(X-w/2,Y-w/2,w,w,k<3?"#fff":"#ffd34d");}}}
+  if(p&&!S.wait){const u=this.u(now),n=30,r0=24;if(u>0){const Q=r0+Math.max(-6,(1-u)*92),ok=Math.abs(u-1)*this.dur()<.12;for(let i=0;i<n;i++){const a=i/n*6.283,X=Math.cos(a),Y=Math.sin(a);R(S.kx+X*r0-4,S.ky+Y*r0-4,8,8,"#2a0c14");}for(let i=0;i<n;i++){const a=i/n*6.283,X=Math.cos(a),Y=Math.sin(a);R(S.kx+X*r0-3,S.ky+Y*r0-3,6,6,"#ffd34d");R(S.kx+X*Q-5,S.ky+Y*Q-5,10,10,"#2a0c14");R(S.kx+X*Q-4,S.ky+Y*Q-4,8,8,ok?"#fff":"#ff8ac0");}R(S.kx-8,S.ky-8,16,16,"#2a0c14");R(S.kx-6,S.ky-6,12,12,ok?"#fff":"#ffd34d");}}
   RMK.parts(S,x,S.dt||.016);},
  close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){clearTimeout(S.to);RMK.back(S);S.done&&S.done(S.res?S.res.q:null);}}};
 

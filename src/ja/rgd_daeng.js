@@ -39,7 +39,7 @@ const DL_STOP={
  nan:{bg:"hill",game:"DL1",in:L=>[dlN("หน้าไปรษณีย์มีคนยืนรออยู่ก่อนแล้ว แดดเช้าสะท้อนหัวเธอจนต้องหรี่ตา"),dlS("ใส","ค่ายศิริชัยใช่ไหมคะ หนูชื่อใส ค่าย ส.รอนาน ครูทองใบสั่งให้มาเอาจดหมาย แล้วสั่งว่าห้ามบอกใครว่าครูสั่ง"),dlS("ใส","…"),dlS("ใส","หนูพูดไปแล้วใช่ไหมคะ"),...dlSay("a",L),
    dlS("เจ้าหน้าที่ไปรษณีย์","ซองนี้มาถึงก่อนผมเกิดอีกครับ หน้าซองเขียนตัวโตว่า \"จากกันนาน\" คนรุ่นก่อนอ่านว่าน่าน ก็ส่งมาน่าน ไม่ผิดนะครับ"),dlS("ใส","งั้นแข่งกันค่ะ ใครหาบน้ำขึ้นเนินถึงก่อนได้จดหมาย ที่ค่ายหนูตัดสินทุกเรื่องแบบนี้ เรื่องใครล้างจานก็แบบนี้")],
   win:[dlS("ใส","ชนะแล้วน้ำยังเต็มถังด้วย …ครูทองใบต้องชอบพี่แน่เลยค่ะ ห้ามบอกครูนะว่าหนูพูด")],lose:[dlS("ใส","หนูให้ก็ได้ค่ะ หนูอยากให้พี่ได้ เดี๋ยวหนูต้องถือกลับเอง หนูทำของหายเก่ง")],out:L=>dlSay("b",L)},
- suphan:{bg:"temple",game:"DL2",in:L=>[dlN("ลานวัดยามบ่าย มีหัวโล้นห้าหัวยืนเรียงแถวหันหลังให้ มองจากไกล ๆ เหมือนแผงขายไข่"),dlS("วาว","ครูทองใบไม่ได้สั่งให้มาค่ะ"),dlN("ไม่มีใครถาม"),dlN("คุณถามว่าคนนี้คือใสหรือเปล่า"),dlS("วาว","วาวค่ะ ใสหัวแหลมกว่า"),
+ suphan:{bg:"temple",game:"DL2",in:L=>[dlN("ลานวัดยามบ่าย มีหัวโล้นห้าหัวยืนเรียงแถวอยู่ มองจากไกล ๆ เหมือนแผงขายไข่"),dlS("วาว","ครูทองใบไม่ได้สั่งให้มาค่ะ"),dlN("ไม่มีใครถาม"),dlN("คุณถามว่าคนนี้คือใสหรือเปล่า"),dlS("วาว","วาวค่ะ ใสหัวแหลมกว่า"),
    ...(L.includes("rin")?[{n:"rin",f:"happy",l:"casual",t:"ฉันวัดด้วยสายตาแล้ว ต่างกันสองมิลลิเมตรค่ะ"}]:[]),dlS("วาว","ซองอยู่กับพวกเราคนหนึ่ง ดูให้ดีนะคะว่าใคร")],
   win:[dlS("วาว","ขนาดแม่หนูมารับที่โรงเรียนยังหยิบผิดคนเลยค่ะ")],lose:[dlS("วาว","ให้ก็ได้ค่ะ แตงโมก็ยืนนิ่งแล้ว ยังเลือกไม่ถูกอีก")],
   out:()=>[dlN("ในซองมีแค่แผ่นเดียว คุณถามว่าแล้วแผ่นสองอยู่ไหน"),dlS("วาว","…หนูไม่รู้ค่ะ ไม่รู้เลย ไม่รู้ด้วยว่าครูทองใบพับเก็บไว้ในกล่องนวม"),dlS("วาว","หนูไปก่อนนะคะ")]},
@@ -58,7 +58,7 @@ function dlRun(T,done){const p=T.dest,X=DL_STOP[p],L=dlRide(T),o={bg:X.bg,look:"
 /* Kliang, number one of the camp: a real bout over three rounds, as strong as a local fighter of that week. Lose and climb in again, or leave the letter for the next visit */
 function dlBout(T,X,o,won,done){const P=T.party||null,riders=roster(G).filter(f=>(!P||P.includes(f.id))&&!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));if(!riders.length){playScene([dlN("วันนี้ไม่มีใครขึ้นชกไหว เกลี้ยงโบกมือให้ บอกว่าจะรออยู่ตรงนี้")],done,o);return;}
  let pick=null;playScene([dlN("ไฟต์สามยก ไม่นับสถิติ ไม่เสียเงิน · ส่งใครขึ้นชก?",{choice:[...riders.slice(0,4).map(f=>({t:`派遣：${f.name} （疲労 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),{t:"ไว้คราวหน้า",then:[dlS("เกลี้ยง","ฉันไม่ไปไหนหรอก ค่ายฉันชื่อ ส.รอนาน")]}]})],()=>{if(!pick){save();done();return;}
-  const me=G.F[pick],inj=me.injury||0,R=G.region,n=R.dlBn=(R.dlBn||0)+1,opp=REGION.localOpp(G,"buriram",me,`dl${T.abs}_${n}`,1),f=G.F[opp];f.name="เกลี้ยง";f.full="เกลี้ยง ส.รอนาน";f.sprite="bald";(R.gc=R.gc||[]).push(opp);
+  const me=G.F[pick],inj=me.injury||0,R=G.region,n=R.dlBn=(R.dlBn||0)+1,opp=REGION.localOpp(G,"buriram",me,`dl${T.abs}_${n}`,1),f=G.F[opp];f.name="เกลี้ยง";f.full="เกลี้ยง ส.รอนาน";f.sprite="rgp_lampang"/* until bald_sheet comes */;(R.gc=R.gc||[]).push(opp);
   const b={id:`rgdl${T.abs}_${n}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r:"isan",side:1},bg:"bg_ring_buriram.webp",title:"เกลี้ยง เบอร์หนึ่งของค่าย ส.รอนาน"};
   openFight(b,()=>{me.injury=inj;const l=R.lastRes,res=l&&l.bid===b.id?l.res:null;save();if(res==="W")won();else playScene(X.lose,()=>dlBout(T,X,o,won,done),o);});},o);}
 

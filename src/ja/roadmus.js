@@ -117,6 +117,8 @@ Object.assign(FXN,{
  rgshut(D,t){FN.shut(D,t,.26);SV.wood(D,t,.08,0);},rgwind(D,t){for(let i=0;i<9;i++)SV.n(D,t+i*.036,"bandpass",2400+i*120,3,.07,.014);},
  /* rocket, sail, rope */
  rgwhee(D,t){SV.n(D,t,"bandpass",700,.7,.34,1.5,3000,.08);SV.o(D,t+.05,"sine",330,.07,.2,2.2,1750);for(let i=0;i<10;i++)SV.n(D,t+i*.06,"lowpass",700,.8,.2-.015*i,.05);},
+ rgcrack(D,t){[0,.021,.05,.064,.1].forEach((d,i)=>{SV.n(D,t+d,"bandpass",2600-i*320,2.2,.5-i*.07,.022);SV.o(D,t+d,"square",980-i*120,.09,.001,.018,320);});SV.o(D,t,"sine",170,.4,.002,.12,70);},
+ rgknock(D,t){SV.o(D,t,"triangle",420,.24,.002,.06,210);SV.n(D,t,"bandpass",1500,1.4,.2,.03);},
  rgcrowd(D,t){FN.crowd(D,t,.16,1.8);[0,.24,.48].forEach((d,i)=>SV.o(D,t+d,"triangle",420+i*70,.03,.05,.2,560+i*90));},
  rgwind2(D,t){SV.n(D,t,"bandpass",500,.6,.26,.7,2100,.2);SV.n(D,t+.12,"lowpass",300,1,.3,.09);},
  rgheave(D,t){SV.tum(D,t,.5);SV.tum(D,t+.1,.3);SV.o(D,t,"sine",110,.4,.002,.16,52);[196,247,294].forEach(f=>SV.n(D,t+.02,"bandpass",f*3,3,.1,.16));SV.clap(D,t+.02,.16);},

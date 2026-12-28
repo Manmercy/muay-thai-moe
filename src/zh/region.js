@@ -1602,10 +1602,10 @@ const RG_SIDE={
    {n:"coach",t:"下次来北部，我们再讨回来"}],
   /* v1.91.126 (Man): the massage minigame, then Krerk's offer — she turns it down */
   after:(G,T,cb)=>{const ids=[...new Set(T.sideFought||[])];
-   playScene([{n:"baibua",f:"sad",l:"casual",t:"大家全身都瘀青了……先进水疗馆来，我帮你们按摩"},
-    {n:"baibua",f:"flustered",l:"casual",t:"经理也来帮我哦，我教你抓筋络，受伤的人太多了，我两只手忙不过来"}],()=>RG_MAS.open(ids,q=>playScene([
-    {n:"baibua",f:q!=null&&q>=.6?"happy":"flustered",l:"casual",t:q!=null&&q>=.6?"经理的手抓得好准，像以前就按过的人……妈妈一定要录用你":"手有点重，不过大家都睡得很舒服了，合格"},
-    {n:"nar",t:"按摩还没做完，一辆长长的黑色轿车停在水疗馆门口，车灯穿过竹帘照进来"},
+   playScene([{n:"baibua",f:"sad",l:"casual",t:"大家都青一块紫一块的了…先进水疗馆吧，我帮你们正骨"},
+    {n:"baibua",f:"flustered",l:"casual",t:"经理帮我数节拍好不好～我的手肘比眼睛还快，要是打错了关节，就要把自己人KO了"}],()=>RG_MAS.open(ids,q=>playScene([
+    {n:"baibua",f:q!=null&&q>=.6?"happy":"flustered",l:"casual",t:q!=null&&q>=.6?"经理的节奏像胜利鼓一样准呢…我妈妈一定会录用你的":"节奏有点飘，不过大家都能走路了，合格啦～"},
+    {n:"nar",t:"最后一声咔嚓还没散去，一辆长长的黑色轿车就停在了水疗馆门口，车灯穿过竹帘照了进来"},
     {n:"nar",show:[{id:"npc:krerk"}],t:"格立·那伽从后座下车，深色西装没有一丝皱褶"},
     {n:"npc",who:"格立先生",t:"抱歉这么晚打扰，金龙度假村的事，我上个月就听说了"},
     {n:"npc",who:"格立先生",t:"拜布小姐，只要你签给那伽联赛，我打一通电话，明天起就没有人敢再碰这块地，拳馆、水疗馆、你妈妈的莲花池，全都平安"},
