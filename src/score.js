@@ -174,7 +174,9 @@ const SC={on:false,cur:null,want:null,wantAt:0,dk:null,deck:null,night:false,nig
   note(i){const p=this.on&&this.c?this.c.p:[72,76,79];return p[(i==null?(this.ni=(this.ni||0)+1):i)%p.length];}};
 
 /* ---------- into the old engine: only the story camp's own music changes hands ---------- */
-{const _sm=AU.startMusic;AU.startMusic=function(mode){const hub=mode==="hub"&&SC.story()&&SETTINGS.music;if(!hub)SC.stop(.7);else if(this.init()){this.resume();SC.start();}const r=_sm.apply(this,arguments);if(hub&&this.music)this.music.gain.setTargetAtTime(0,this.ctx.currentTime,.1);return r;};
+{const _sm=AU.startMusic;AU.startMusic=function(mode){const hub=mode==="hub"&&SC.story()&&SETTINGS.music;if(!hub)SC.stop(.7);else if(this.init()){this.resume();SC.start();}const r=_sm.apply(this,arguments);if(hub&&this.music)this.music.gain.setTargetAtTime(0,this.ctx.currentTime,.1);
+  /* v1.91.57x (Man, 28 Dec: "the title song never stops"): a recorded song belongs to one place. The camp's own player took over without ever stopping the title (or victory) recording, and a song still loading left the old one running */
+  if(this.trk&&this.trkMode!==this.mode)this.trkStop(.8);return r;};
  const _tp=AU.stopMusic;AU.stopMusic=function(){SC.stop(.4);return _tp.apply(this,arguments);};
  const _ts=AU.trkStart;AU.trkStart=function(mode){if(mode==="hub"&&SC.on&&!SC.rec)return;return _ts.apply(this,arguments);};
  const _ns=AU.nightSync;AU.nightSync=function(){if(SC.on)return;if(this.playing&&this.mode==="hub"&&SC.story()&&SETTINGS.music){this.startMusic("hub");return;}return _ns.apply(this,arguments);};
