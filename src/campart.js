@@ -147,10 +147,10 @@ function campArt(ctx,G,t){
   put("yard_"+p.yard,34,162,1,121);
   put("ring_"+p.ring,196,138,1,104);
   // bags on the beam: one per training-gear level; the first swings away from whoever is punching it
-  const [bw,bh]=dimOf("beam"),bx0=112,bbot=136,nb=Math.min(3,1+(p.F.gym||0)),bagX=j=>bx0+bw*(.5+(j-(nb-1)/2)*.22),hitter=Object.values(typeof CAMP_FB!=="undefined"?CAMP_FB:{}).some(q=>q.act==="bag"&&q.here&&q.slot===0&&!q.ar);
+  const [bw,bh]=dimOf("beam"),bx0=112,bbot=136,nb=Math.min(3,1+(p.F.gym||0)),bagX=j=>bx0+bw*(.5+(j-(nb-1)/2)*.22),hitL=caBagHit(t,0,0),hitR=nb>1?caBagHit(t,1,0):null; /* v1.91.578: she stands a fist away from the bag (she used to stand right in front of it, hiding it), the second one works the last bag from the other side */
   EX.push({y:133,f:()=>{caShadow(ctx,S,bx0,bbot,bw);spr(ctx,"beam",bx0,bbot);}});
-  for(let j=0;j<nb;j++){const bx=bagX(j)-4,by=bbot-bh*.8;EX.push({y:133.5,f:()=>{let a=Math.sin(t/350+j)*(RAIN?.05:.024);if(j===0&&hitter&&!RAIN){const dt=(((t/150-2)%4)+4)%4*150;a+=-.26*Math.exp(-dt/260)*Math.sin(dt/70);}
-    ctx.save();ctx.translate((bx+4)*S,by*S);ctx.rotate(a);ctx.translate(-(bx+4)*S,-by*S);spr(ctx,"bag_"+p.bags,bx,by+24,24/24);ctx.restore();}});}
+  for(let j=0;j<nb;j++){const bx=bagX(j)-4,by=bbot-bh*.8;EX.push({y:133.5,f:()=>{let a=Math.sin(t/350+j)*(RAIN?.05:.024);if(!RAIN){if(hitL!=null)a-=caBagSwing(hitL-j*70)*[1,.45,.25][j];if(hitR!=null)a+=caBagSwing(hitR-(nb-1-j)*70)*[1,.45,.25][nb-1-j];}
+    ctx.save();ctx.translate((bx+4)*S,by*S);ctx.rotate(a);ctx.translate(-(bx+4)*S,-by*S);spr(ctx,"bag_"+p.bags,bx,by+24,24/24);ctx.restore();if(!RAIN){if(j===0&&hitL!=null)caBagStar(P,bx-.5,by+13,hitL,1);if(j===nb-1&&hitR!=null)caBagStar(P,bx+8.5,by+13,hitR,-1);}}});}
   // string lights from the camp house to the ring (once the camp looks cared for)
   const look=campLook(G);if(look>=6){EX.push({y:60,f:()=>{for(let i=0;i<30;i++){const u=i/29;P(84+u*186,70+Math.sin(u*Math.PI)*10,1.5,1.5,["#ffd36b","#ff7b8a","#8ad7ff"][(Math.floor(t/400)+i)%3]);}}});for(let i=0;i<30;i+=3){const u=i/29;LIGHTS.push([84+u*186,70+Math.sin(u*Math.PI)*10,7,.6]);}}
   // vehicle: idling (a little shake, exhaust); long ones are kept to the slot
@@ -163,7 +163,7 @@ function campArt(ctx,G,t){
   // track along the front edge
   {const n="track_"+p.track,i=caImg(n),[w,h]=dimOf(n),sx=i.naturalWidth*.12,sw=i.naturalWidth*.76,tw=w*.76;ctx.imageSmoothingEnabled=true;for(let x=-2;x<320;x+=tw-1)ctx.drawImage(i,sx,0,sw,i.naturalHeight,Math.round(x*S),Math.round((180-h)*S),Math.round(tw*S)+1,Math.round(h*S));}
   // --- people (rain: everyone under the camp house roof)
-  const YL={drill:[52,19,118],stu:[56,120,140,124],coach:[60,108,140,112],staff:[150,128,180,150],player:[150,132,300,152],dog:[10,162,300,170],hens:[164,126],ring:[178,80],bag:[bagX(0)-9,bbot+1],extra:EX,
+  const YL={drill:[52,19,118],stu:[56,120,140,124],coach:[60,108,140,112],staff:[150,128,180,150],player:[150,132,300,152],dog:[10,162,300,170],hens:[164,126],ring:[178,80],bag:[bagX(0)-19,bbot+1],bags:nb>1?[[bagX(0)-19,bbot+1],[bagX(nb-1)+19,bbot+2,1]]:[[bagX(0)-19,bbot+1]],extra:EX,
     pet:k=>({cat:[60,120,140,128],dog:[150,140,200,150],rooster:[120,140,160,150],turtle:[60,150,130,154],otter:[150,150,250,156]})[k]};
   YL.mood=mood;YL.phase=campPhase();YL.fbKey="art";YL.two=cbOn(G)&&tkHome(ctx);YL.area=0;if(p.tani)YL.taniAt=[296,146]; /* v1.91.380 */
   if(typeof window!=="undefined"&&window.__campLineup)YL.lineup=1;
@@ -204,15 +204,15 @@ function campArt(ctx,G,t){
     LIGHTS.push([186,100,20,.6],[282,112,30,.8]);
     if(p.lights)for(const px of [44])put("pole",px,125,.85,null,(w,h)=>LIGHTS.push([px+w/2,125-h+4,14,1.4],[px+w/2,134,40,1]));
     /* the shade tree with a bag on its branch */
-    const tr=p.tree==="none"?"plain":p.tree,[fw,fh,cb]=CA_TREE[tr]||CA_TREE.plain,ts=.9,tw=fw/CA_PX*ts,th=fh/CA_PX*ts,tb=122,tx=296-tw/2,wind=RAIN?2.2:1,sk=Math.sin(t/(RAIN?520:1100)+1)*.03*wind,fr=(Math.floor(t/125)+3)%8,hit=Object.values(typeof CAMP_FB!=="undefined"?CAMP_FB:{}).some(q=>q.act==="bag"&&q.here&&q.ar===1);
+    const tr=p.tree==="none"?"plain":p.tree,[fw,fh,cb]=CA_TREE[tr]||CA_TREE.plain,ts=.9,tw=fw/CA_PX*ts,th=fh/CA_PX*ts,tb=122,tx=296-tw/2,wind=RAIN?2.2:1,sk=Math.sin(t/(RAIN?520:1100)+1)*.03*wind,fr=(Math.floor(t/125)+3)%8,hit=caBagHit(t,0,1);
     EX.push({y:129,f:()=>{caShadow(ctx,S,296-12,132,24);ctx.save();ctx.imageSmoothingEnabled=true;ctx.translate(0,tb*S);ctx.transform(1,0,-sk,1,0,0);ctx.translate(0,-tb*S);for(const n of ["tree_","leaf_"])ctx.drawImage(caImg(n+tr),fr*fw,0,fw,fh,tx*S,(tb-cb/CA_PX*ts)*S,tw*S,th*S);ctx.restore();}});
-    EX.push({y:132,f:()=>{let a=Math.sin(t/380)*(RAIN?.06:.025);if(hit&&!RAIN){const dt=(((t/150-2)%4)+4)%4*150;a+=-.24*Math.exp(-dt/260)*Math.sin(dt/70);}ctx.save();ctx.translate(273*S,84*S);ctx.rotate(a);ctx.translate(-273*S,-84*S);P(272.6,84,.8,17,"#4a3524");spr(ctx,"bag_"+p.bags,269,124,1);ctx.restore();}});
+    EX.push({y:132,f:()=>{let a=Math.sin(t/380)*(RAIN?.06:.025);if(hit!=null&&!RAIN)a-=caBagSwing(hit)*.8;ctx.save();ctx.translate(273*S,84*S);ctx.rotate(a);ctx.translate(-273*S,-84*S);P(272.6,84,.8,17,"#4a3524");spr(ctx,"bag_"+p.bags,269,124,1);ctx.restore();if(hit!=null&&!RAIN)caBagStar(P,268.5,113,hit,1);}});
     /* hand wraps drying on a line */
     EX.push({y:146,f:()=>{for(const x of [9,49]){P(x,124,1.8,22,"#3a2414");P(x,124,.7,22,"#a9764a");P(x-.6,123.4,3,1.2,"#3a2414");}for(let i=0;i<20;i++)P(10.5+i*2,126+Math.sin(i/19*Math.PI)*2.2,2.1,.5,"#f0e6d0");
       ["#e23b4e","#f7efe0","#3a78d8","#ffc93d","#e23b4e","#58b868"].forEach((col,i)=>{const x=13.5+i*6,y0=126.5+Math.sin((x-10)/39*Math.PI)*2.2,h=9+(i*5)%4;for(let j=0;j<h;j++){const sw=Math.sin(t/420+i*.9+j*.35)*(j/h)*(RAIN?1.8:1.1);P(x+sw,y0+j,3.2,1.1,col);P(x+sw,y0+j,.6,1.1,"rgba(255,255,255,.35)");if(j===h-1)P(x+sw,y0+j,3.2,.6,"rgba(0,0,0,.25)");}});}});
     {const n="track_"+p.track,i=caImg(n),[w,h]=dimOf(n),sx=i.naturalWidth*.12,sw=i.naturalWidth*.76,tw2=w*.76;ctx.imageSmoothingEnabled=true;for(let x=X0-2;x<320;x+=tw2-1)if(x>-tw2)ctx.drawImage(i,sx,0,sw,i.naturalHeight,Math.round(x*S),Math.round((180-h)*S),Math.round(tw2*S)+1,Math.round(h*S));}
     EX.push({y:131,f:()=>{P(280,100,.6,5,"#3a2414");P(278.4,105,3.8,5,"#8a2230");P(278.9,105.6,2.8,3.8,NIGHT?"#ffd98a":"#e23b4e");P(278.4,104.4,3.8,.8,"#ffd34d");P(279.8,110,1,2.4,"#ffd34d");}});/* a paper lantern in the tree */
-    const low=["airgym","clinic","kitchen"].filter(own),BL={area:1,two:true,drill:[96,16,124],stu:[70,126,232,146],coach:[84,118,214,128],staff:[64,124,240,142],player:[86,128,214,142],dog:[30,156,290,166],hens:[232,150],ring:[-400,80],bag:[262,135],doors:low.map(k=>[CB_LOT[k][0],136]),extra:EX,
+    const low=["airgym","clinic","kitchen"].filter(own),BL={area:1,two:true,drill:[96,16,124],stu:[70,126,232,146],coach:[84,118,214,128],staff:[64,124,240,142],player:[86,128,214,142],dog:[30,156,290,166],hens:[232,150],ring:[-400,80],bag:[254,136],bags:[[254,136]],doors:low.map(k=>[CB_LOT[k][0],136]),extra:EX,
       pet:k=>({cat:[80,124,200,130],dog:[70,140,220,152],rooster:[190,136,240,150],turtle:[60,150,130,156],otter:[150,146,240,154]})[k],mood,phase:campPhase(),fbKey:"art"};
     if(RAIN){const xs=low.map(k=>CB_LOT[k][0]),a=low.length?[Math.min(...xs)-22,120,Math.max(...xs)+22,125]:[276,122,312,128];Object.assign(BL,{shelter:a,says:["ฝนตก~","เปียกหมด!","รอฝนหยุด"],coach:[a[0]-10,94,a[2]-10,97],staff:[a[0]-10,96,a[2]-10,99],player:[a[0]-10,96,a[2]-10,99]});}
     p.bk=1;BL.post=()=>{caLight(ctx,S,t,mood,LIGHTS,p);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);p.bk=0;};
@@ -222,6 +222,11 @@ function campArt(ctx,G,t){
   /* a soft dip when the day cycle moves on to the next mood */
   if(cv.__caFade!=null){const a=1-(t-cv.__caFade)/1400;if(a>0){ctx.fillStyle=`rgba(24,16,44,${(.5*a).toFixed(3)})`;ctx.fillRect(0,0,cv.width,cv.height);}else cv.__caFade=null;}
   return true;}
+/* the bags answer the blow that lands: ms since the last fist or knee of whoever works this bag, null when nobody does */
+function caBagHit(t,slot,area){if(typeof CAMP_FB==="undefined")return null;for(const id in CAMP_FB){const q=CAMP_FB[id];if(q.act!=="bag"||!q.here||q.slot!==slot||(q.ar||0)!==area||!(G&&G.F[id]))continue;
+    const ph=hashStr(id)%997,d=(((t/150-2)%4)+4)%4*150;for(let k=0;k<4;k++){const c=t-d-k*600;if(Math.floor((c+ph)/1200)%4!==3)return d+k*600;}}return null;}
+const caBagSwing=d=>d<0?0:.42*Math.exp(-d/330)*Math.sin(d/82);
+function caBagStar(P,x,y,d,s){if(d<0||d>150)return;const r=d<60?2.6:3.6,c=d<60?"#ffffff":"#ffe36b";P(x-.6,y-r,1.2,r*2,c);P(x-r,y-.6,r*2,1.2,c);if(d>50){P(x-s*4,y-4,1,1,"#ffb03a");P(x-s*4.6,y+3,1,1,"#ffb03a");}}
 function caShadow(ctx,S,x,bot,w){ctx.fillStyle="rgba(20,14,30,.28)";ctx.beginPath();ctx.ellipse((x+w/2)*S,(bot-1)*S,w/2*S*.9,2.2*S,0,0,7);ctx.fill();}
 /* fireflies (Man 17 Dec: "มาบางคืนก็ได้ ไม่ต้องทุกคืน"): about one week in three, at night only — a dozen pixel lights drifting over the
    grass and the trees, each blinking on its own slow beat; off when the player has asked for calm effects */

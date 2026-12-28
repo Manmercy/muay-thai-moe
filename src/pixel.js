@@ -557,7 +557,7 @@ function fbChoose(G,p,t,L,POS,PPL,st,mood){const FB=fbStore(L);const id=p.f.id,R
   if(L.area)delete W.ring;
   /* v1.91.380 (Man: "I like the sparring — keep it longer"): the ring always takes a pair, stays busy most of the time, 25-35 s a pair */
   const freeMates=PPL.filter(q=>q.f.id!==id&&!q.f.injury&&q.f.plan.preset!=="rest"&&!(FB[q.f.id]&&["ring","mgr"].includes(FB[q.f.id].act)&&t<FB[q.f.id].end));
-  if(W.ring!=null){if(busy("ring",id).length||!freeMates.length||t<fbRingNext)W.ring=0;else W.ring+=5;}if(L.doors&&L.doors.length)W.door=1.8;if(busy("bag",id).length>=(L.area?1:2))W.bag=0;if(busy("mgr",id).length>=1)W.mgr=0;
+  if(W.ring!=null){if(busy("ring",id).length||!freeMates.length||t<fbRingNext)W.ring=0;else W.ring+=5;}if(L.doors&&L.doors.length)W.door=1.8;if(busy("bag",id).length>=(L.bags?L.bags.length:2))W.bag=0;if(busy("mgr",id).length>=1)W.mgr=0;
   const mates=PPL.filter(q=>q.f.id!==id&&!(FB[q.f.id]&&["ring","mgr"].includes(FB[q.f.id].act)&&t<FB[q.f.id].end));if(!mates.length)W.chat=0;
   if(st.act&&W[st.act])W[st.act]*=.35; /* don't do the same thing twice running */
   let tot=0;for(const k in W)tot+=W[k];let r=R()*tot,act="shadow";for(const k in W){r-=W[k];if(r<=0){act=k;break;}}
@@ -574,7 +574,7 @@ function fbChoose(G,p,t,L,POS,PPL,st,mood){const FB=fbStore(L);const id=p.f.id,R
     st.at=[m[0]-13,m[1]];st.with=bid;const bs=FB[bid]||(FB[bid]={pos:null});Object.assign(bs,{act:"chat",end:st.end,at:[m[0]+13,m[1]],with:id,onTrack:false,here:false});}}
 function fbTarget(st,L,POS){const a=st.act;
   if(a==="ring")return [L.ring[0]+40+st.slot*44,L.ring[1]+30];
-  if(a==="bag")return [L.bag[0]-st.slot*14,L.bag[1]];
+  if(a==="bag"){const b=L.bags&&L.bags[st.slot];return b?[b[0],b[1]]:[L.bag[0]-st.slot*14,L.bag[1]];}
   if(a==="run")return [40,172];
   if(a==="pet"){const q=POS[st.pet];return q?[q[0]+(st.side||13),Math.min(176,q[1]+18+(st.side<0?3:0))]:st.pos;} /* two at one pet stand either side */
   if(a==="mgr"){const q=POS.meFoot;return q?[q[0]+17,q[1]]:st.pos;}
@@ -598,7 +598,7 @@ function campMove(G,p,t,L,POS,PPL,mood){const FB=fbStore(L),id=p.f.id,st=FB[id]|
     const k=Math.floor((t%1700)/425);row=att?["guard","punch","knee","punch"][k]:"guard";flip=st.slot===1;
     const sh=Math.sin(t/2300)*8,x=st.pos[0]+sh+(st.slot===0?-gap:gap)+lean;POS["R"+st.slot]=[x,st.pos[1]-40];
     return {x,y:st.pos[1],flip,row,fr:att?Math.floor(t/120)%4:Math.floor(t/260)%4};}
-  if(st.act==="bag")row=cyc(["punch","knee","punch","guard"],1200);
+  if(st.act==="bag"){row=cyc(["punch","knee","punch","guard"],1200);flip=!!(L.bags&&L.bags[st.slot]&&L.bags[st.slot][2]);}
   else if(st.act==="teach"){row=cyc(["guard","punch","guard","guard"],1100);flip=true;}
   else if(st.act==="shadow")row=cyc(["guard","punch","knee","guard"],1500);
   else if(st.act==="chat"){const o=FB[st.with];flip=o&&o.pos?o.pos[0]<st.pos[0]:false;}
