@@ -1064,14 +1064,14 @@ function planAdvice(b){const f=G.F[b.a],op=G.F[b.b];if(op&&op.a&&scouted(op.id))
   return S[1]-av<.4?{pl:"balanced",tg:"body",why:"We don't know their style yet, so stay balanced"}:{pl:S[0],tg:S[2],why:`No tape yet, so this plays to ${f.name}'s strength: ${S[3]}`};}
 function fplanHTML(bid){const b=fpBooking(bid);if(!b)return "";const q=b===UI.qb;const f=G.F[b.a],op=G.F[b.b];if(!f||!op||!op.a)return `<h2>Fight plan</h2><p class="meta">This bout has no opponent record to plan against — it will use the balanced plan</p>`; /* v1.91.126: a bout whose opponent record is missing no longer breaks the plan sheet */const pl=UI.fpDraft.plan,tg=UI.fpDraft.target;const cp=scouted(op.id)?counterPreset(op):null;
   /* v1.91.572 (Man, 28 Dec: "after watching the tape it should recommend down there too"): the advice follows the tape, and both rows of buttons carry its star */
-  const adv=coachOn()&&(UI.fpDraft.adv||scouted(op.id))?planAdvice(b):null,st=on=>on?`<i class="fps" role="img" aria-label="ครูแนะนำ">★</i>`:"";
+  const adv=coachOn()&&(UI.fpDraft.adv||scouted(op.id))?planAdvice(b):null,st=on=>on?`<i class="fps" role="img" aria-label="Coach's pick">★</i>`:"";
   return `<h2>Fight plan · ${esc(f.name)} vs ${esc(op.name)}</h2>
-   <div class="fp-i">${styMatchHTML(f,op)}${scouted(op.id)?`<p class="meta">ถนัด ${oppIntel(op).top}</p>`:""}</div>
+   <div class="fp-i">${styMatchHTML(f,op)}${scouted(op.id)?`<p class="meta">Best at ${oppIntel(op).top}</p>`:""}</div>
    ${/* v1.91.577 (Man, 28 Dec: "the page was tighter before, make the layout compact"): what is known in one block, the two helpers side by side, five plans in one row, the plan's words beside its heading */scouted(op.id)&&(adv||!coachOn())?"":`<div class="fp-b">${scouted(op.id)?"":`<button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>Scout ${fmt(scoutCost(op.id))}</button>`}${coachOn()&&!adv?`<button class="btn sm fpadv" data-act="fpbest" data-id="${b.id}">Kru tip</button>`:""}</div>`}
    ${adv?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>Kru suggests: ${PLANS[adv.pl].name} · ${TGT[adv.tg]}</b><br>${esc(adv.why)}</span></div>`:""}
    ${flavorHTML(b)}
-   <h3>แผน<small>${esc(PLANS[pl].desc)}</small></h3><div class="tgrid five">${Object.entries(PLANS).map(([k,p])=>{return `<button data-act="fpd" data-k="plan" data-v="${k}" aria-pressed="${pl===k}">${st(adv&&adv.pl===k)}${p.name}</button>`;}).join("")}</div>
-   <h3>เป้าหมาย</h3><div class="tgrid three">${Object.entries(TGT).map(([k,t])=>`<button data-act="fpd" data-k="target" data-v="${k}" aria-pressed="${tg===k}">${st(adv&&adv.tg===k)}${t}</button>`).join("")}</div>
+   <h3>Plan<small>${esc(PLANS[pl].desc)}</small></h3><div class="tgrid five">${Object.entries(PLANS).map(([k,p])=>{return `<button data-act="fpd" data-k="plan" data-v="${k}" aria-pressed="${pl===k}">${st(adv&&adv.pl===k)}${p.name}</button>`;}).join("")}</div>
+   <h3>Target</h3><div class="tgrid three">${Object.entries(TGT).map(([k,t])=>`<button data-act="fpd" data-k="target" data-v="${k}" aria-pressed="${tg===k}">${st(adv&&adv.tg===k)}${t}</button>`).join("")}</div>
    ${typeof crewPlanHTML==="function"?crewPlanHTML(b):""}
    ${cp&&!q&&!trLocked(f)?`<button class="cprep ${f.plan.preset===cp?"on":""}" data-act="preset" data-f="${f.id}" data-v="${cp}">${f.plan.preset===cp?"✓ Counter-training this week":"💡 Counter-train: "+PRESETS[cp].name}</button>`:""}
    ${q?`<p class="meta center">${b.dm?"Tournament bouts run back to back. Set a plan and step in":"Letter fights start right away. Set a plan and go"}</p>`:""}

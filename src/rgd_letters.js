@@ -9,7 +9,7 @@
 const DL_ART=["bald_sheet.webp",.076,.16,.56],DL_EX="bald_extra_sheet.webp",DL_THONG="thong_sheet.webp",DL_THEX="thong_extra_sheet.webp",DL_IT="letters_items.webp";
 /* one prop: col, row on the 4x4 sheet, drawn w wide with its middle (or its foot, ay 1) at X,Y */
 const dlItem=(x,c,r,X,Y,w,o={})=>{const im=img(DL_IT);if(!im.complete||!im.naturalWidth)return false;const q=im.naturalWidth/4;x.save();x.translate(X,Y);if(o.r)x.rotate(o.r);if(o.f)x.scale(-1,1);if(o.a!=null)x.globalAlpha=o.a;x.imageSmoothingEnabled=true;x.drawImage(im,c*q,r*q,q,q,-w/2,-w*(o.ay==null?.5:o.ay),w,w);x.restore();return true;};
-const DLW={sai:{n:"ใส",h:.135,c:"#ffcf4a"},wao:{n:"วาว",h:.37,c:"#6fe08a"},ngao:{n:"เงา",h:.57,c:"#6ab8ff"},kliang:{n:"เกลี้ยง",h:.99,c:"#ff6a5a"}};
+const DLW={sai:{n:"ใส",h:.135,c:"#ffcf4a"},wao:{n:"วาว",h:.37,c:"#6fe08a"},ngao:{n:"เงา\u200b",h:.57,c:"#6ab8ff"},kliang:{n:"เกลี้ยง",h:.99,c:"#ff6a5a"}};
 const DL_SH={};
 function dlSheet(k,ex){const im=img(ex?DL_EX:DL_ART[0]),K=k+(ex?"_x":"");if(DL_SH[K])return DL_SH[K];if(!im.complete||!im.naturalWidth)return im;const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
  try{const D=x.getImageData(0,0,c.width,c.height),d=D.data,H=DLW[k].h;for(let i=0;i<d.length;i+=4){if(d[i+3]<30)continue;const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx?(mx-mn)/mx:0;if(s<DL_ART[3]||mx<.12)continue;const h=((mx===r?(g-b)/(mx-mn):mx===g?2+(b-r)/(mx-mn):4+(r-g)/(mx-mn))/6+1)%1;if(h<DL_ART[1]||h>DL_ART[2])continue;

@@ -9,7 +9,7 @@
    artGate(list,go,label): every picture in the list is fetched and unpacked before go() runs. Nothing is shown when they are already there or arrive at once;
    a picture that fails is asked for once more; after ten seconds the game starts anyway, a bad connection is never a dead end. */
 const artGate=(list,go,label)=>{const L=[...new Set((list||[]).filter(Boolean))].map(n=>typeof n==="string"?{n,i:img(n)}:{i:n}).filter(o=>o.i&&o.i.tagName==="IMG"),ok=i=>i.complete&&i.naturalWidth>0;let W=L.filter(o=>!ok(o.i));if(!W.length){go();return;}
- let el=null,left=W.length,fin=false;const total=W.length,show=setTimeout(()=>{if(fin)return;el=document.createElement("div");el.id="artgate";el.innerHTML=`<div class="ldbox"><h2>${esc(label||"กำลังเตรียมฉาก…")}</h2><div class="ldbar"><i style="width:${Math.round((total-left)/total*100)}%"></i></div><p class="ldtip">${esc(LOAD_TIPS[Math.floor(Math.random()*LOAD_TIPS.length)])}</p></div>`;document.body.appendChild(el);},140);
+ let el=null,left=W.length,fin=false;const total=W.length,show=setTimeout(()=>{if(fin)return;el=document.createElement("div");el.id="artgate";el.innerHTML=`<div class="ldbox"><h2>${esc(label||"準備中…")}</h2><div class="ldbar"><i style="width:${Math.round((total-left)/total*100)}%"></i></div><p class="ldtip">${esc(LOAD_TIPS[Math.floor(Math.random()*LOAD_TIPS.length)])}</p></div>`;document.body.appendChild(el);},140);
  const end=()=>{if(fin)return;fin=true;clearTimeout(show);clearTimeout(cap);if(el){const e=el;e.classList.add("out");setTimeout(()=>e.remove(),220);}go();},cap=setTimeout(end,10000);
  const one=()=>{left--;const b=el&&el.querySelector(".ldbar i");if(b)b.style.width=Math.round((total-left)/total*100)+"%";if(left<=0)setTimeout(end,el?160:0);};
  W.forEach(o=>{const wait=(i,again)=>{const good=()=>{(i.decode?i.decode().catch(()=>0):Promise.resolve()).then(one);},bad=()=>{if(again||!o.n){one();return;}delete IMGS[o.n];setTimeout(()=>wait(img(o.n),1),500);};if(ok(i))good();else if(i.complete)bad();else{i.addEventListener("load",good,{once:true});i.addEventListener("error",bad,{once:true});}};wait(o.i,0);});};
@@ -30,10 +30,10 @@ const MGR={on:null,lv:1,snap:null,NLV:5,
   fk_isan:{rg:1,lv:1,c:"tabtim",n:"尾を引く虎",bg:"bg_night_isan",par:780,go:()=>RF_GAME.open("isan",MGR.some(1)[0],()=>0)},
   fk_central:{rg:1,lv:1,c:"alicia",n:"ニッパヤシのムエタイ",bg:"bg_fair_fest",par:780,go:()=>RF_GAME.open("central",MGR.some(1)[0],()=>0)},
   fk_south:{rg:1,lv:1,c:"chaba",n:"海のムエタイ",bg:"bg_pier_south",par:760,go:()=>RF_GAME.open("south",MGR.some(1)[0],()=>0)},
-  dl1:{rg:1,lv:1,q:1,c:"baibua",n:"ถังน้ำสองใบ",bg:"bg_nan_steps",par:760,go:()=>DL1.open(()=>0)},
-  dl2:{rg:1,lv:1,q:1,c:"alicia",n:"หัวไหนถือซอง",bg:"bg_suphan_yard",par:800,go:()=>DL2.open(()=>0)},
-  dl3:{rg:1,lv:1,q:1,c:"chaba",n:"ประภาคารจำเป็น",bg:"bg_surat_pier",par:640,go:()=>DL3.open(()=>0)},
-  dl5:{rg:1,lv:1,q:1,c:"tabtim",n:"ด่านหัวโล้น",bg:"bg_buriram_rail",par:1500,go:()=>DL5.open(()=>0)},
+  dl1:{rg:1,lv:1,q:1,c:"baibua",n:"水おけ二つ",bg:"bg_nan_steps",par:760,go:()=>DL1.open(()=>0)},
+  dl2:{rg:1,lv:1,q:1,c:"alicia",n:"どの頭が持ってる？",bg:"bg_suphan_yard",par:800,go:()=>DL2.open(()=>0)},
+  dl3:{rg:1,lv:1,q:1,c:"chaba",n:"にわか灯台",bg:"bg_surat_pier",par:640,go:()=>DL3.open(()=>0)},
+  dl5:{rg:1,lv:1,q:1,c:"tabtim",n:"つるつる門番",bg:"bg_buriram_rail",par:1500,go:()=>DL5.open(()=>0)},
   du_north:{rg:1,c:"baibua",n:"バイブアとサンドバッグ対決",bg:"bg_camp_buatasao",par:0,go:()=>DUEL.open("north",true,r=>MGR.duel(r))},
   du_isan:{rg:1,c:"tabtim",n:"タプティムとソムタム対決",bg:"bg_somtam_stall",par:0,go:()=>DUEL.open("isan",true,r=>MGR.duel(r))},
   du_central:{rg:1,c:"alicia",n:"アリシアとライブ対決",bg:"bg_live_corner",par:0,go:()=>DUEL.open("central",true,r=>MGR.duel(r))}},

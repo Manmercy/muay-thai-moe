@@ -6938,7 +6938,7 @@ const RG_SING={st:null,get BPM(){return 128+mgK()*9;},LEAD:1.95,el(){return docu
 const DL_ART=["bald_sheet.webp",.076,.16,.56],DL_EX="bald_extra_sheet.webp",DL_THONG="thong_sheet.webp",DL_THEX="thong_extra_sheet.webp",DL_IT="letters_items.webp";
 /* one prop: col, row on the 4x4 sheet, drawn w wide with its middle (or its foot, ay 1) at X,Y */
 const dlItem=(x,c,r,X,Y,w,o={})=>{const im=img(DL_IT);if(!im.complete||!im.naturalWidth)return false;const q=im.naturalWidth/4;x.save();x.translate(X,Y);if(o.r)x.rotate(o.r);if(o.f)x.scale(-1,1);if(o.a!=null)x.globalAlpha=o.a;x.imageSmoothingEnabled=true;x.drawImage(im,c*q,r*q,q,q,-w/2,-w*(o.ay==null?.5:o.ay),w,w);x.restore();return true;};
-const DLW={sai:{n:"ใส",h:.135,c:"#ffcf4a"},wao:{n:"วาว",h:.37,c:"#6fe08a"},ngao:{n:"เงา",h:.57,c:"#6ab8ff"},kliang:{n:"เกลี้ยง",h:.99,c:"#ff6a5a"}};
+const DLW={sai:{n:"ใส",h:.135,c:"#ffcf4a"},wao:{n:"วาว",h:.37,c:"#6fe08a"},ngao:{n:"เงา\u200b",h:.57,c:"#6ab8ff"},kliang:{n:"เกลี้ยง",h:.99,c:"#ff6a5a"}};
 const DL_SH={};
 function dlSheet(k,ex){const im=img(ex?DL_EX:DL_ART[0]),K=k+(ex?"_x":"");if(DL_SH[K])return DL_SH[K];if(!im.complete||!im.naturalWidth)return im;const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
  try{const D=x.getImageData(0,0,c.width,c.height),d=D.data,H=DLW[k].h;for(let i=0;i<d.length;i+=4){if(d[i+3]<30)continue;const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx?(mx-mn)/mx:0;if(s<DL_ART[3]||mx<.12)continue;const h=((mx===r?(g-b)/(mx-mn):mx===g?2+(b-r)/(mx-mn):4+(r-g)/(mx-mn))/6+1)%1;if(h<DL_ART[1]||h>DL_ART[2])continue;
@@ -7218,10 +7218,10 @@ const DL_STOP={
    ...(L.includes("rin")?[{n:"rin",f:"happy",l:"casual",t:"ฉันวัดด้วยสายตาแล้ว ต่างกันสองมิลลิเมตรค่ะ"}]:[]),dlS("วาว","ซองอยู่กับพวกเราคนหนึ่ง ดูให้ดีนะคะว่าใคร")],
   win:[dlS("วาว","ขนาดแม่หนูมารับที่โรงเรียนยังหยิบผิดคนเลยค่ะ")],lose:[dlS("วาว","ให้ก็ได้ค่ะ แตงโมก็ยืนนิ่งแล้ว ยังเลือกไม่ถูกอีก")],
   out:()=>[dlN("ในซองมีแค่แผ่นเดียว คุณถามว่าแล้วแผ่นสองอยู่ไหน"),dlS("วาว","…หนูไม่รู้ค่ะ ไม่รู้เลย ไม่รู้ด้วยว่าครูทองใบพับเก็บไว้ในกล่องนวม"),dlS("วาว","หนูไปก่อนนะคะ")]},
- surat:{bg:"surat_pier",game:"DL3",in:L=>[dlN("ห้าโมงเย็น ท่าเรือไฟเสีย เรือลำหนึ่งลอยวนอยู่ไกล ๆ คนบนเรือโบกซองจดหมาย"),dlS("เงา","ซองโดนฝน อ่านได้แค่ \"สุรา\" บุรุษไปรษณีย์เลยเอาไปส่งร้านของชำบนเกาะค่ะ ลุงเขาแปะไว้ข้างตู้น้ำแข็งสี่สิบปี เพราะเกรงใจไม่กล้าทิ้ง"),...dlSay("c",L),dlS("เงา","เดี๋ยวนะคะ"),
-   dlN("เงาหันหัวไปทางแดด แสงสีส้มเด้งจากหัวเธอไปโดนเสาไฟ โดนถังปลา แล้วโดนหน้าคุณ"),dlS("เงา","…เคยมีคนบอกว่าหัวพวกหนูไม่มีประโยชน์ค่ะ")],
+ surat:{bg:"surat_pier",game:"DL3",in:L=>[dlN("ห้าโมงเย็น ท่าเรือไฟเสีย เรือลำหนึ่งลอยวนอยู่ไกล ๆ คนบนเรือโบกซองจดหมาย"),dlS("เงา\u200b","ซองโดนฝน อ่านได้แค่ \"สุรา\" บุรุษไปรษณีย์เลยเอาไปส่งร้านของชำบนเกาะค่ะ ลุงเขาแปะไว้ข้างตู้น้ำแข็งสี่สิบปี เพราะเกรงใจไม่กล้าทิ้ง"),...dlSay("c",L),dlS("เงา\u200b","เดี๋ยวนะคะ"),
+   dlN("เงาหันหัวไปทางแดด แสงสีส้มเด้งจากหัวเธอไปโดนเสาไฟ โดนถังปลา แล้วโดนหน้าคุณ"),dlS("เงา\u200b","…เคยมีคนบอกว่าหัวพวกหนูไม่มีประโยชน์ค่ะ")],
   win:[dlS("ลุงเจ้าของร้าน","นึกว่าประภาคารใหม่ …สี่ดวงเลยเหรอ อบต. เขาทำดีนะ")],lose:[dlS("ลุงเจ้าของร้าน","มืดแล้วเพิ่งเห็นท่า! ลุงวนจนน้ำมันจะหมดอยู่แล้ว")],
-  mid:L=>[dlS("เงา","ครูทองใบไม่ได้ร้องไห้นะคะ ตอนรู้ว่าเจอจดหมาย ครูบอกว่าหอม"),...dlSay("d",L),dlS("เงา","หัวหอมค่ะ ครูไม่ได้ปอกหัวหอมอยู่ด้วย")],out:()=>[dlN("คราวนี้ไม่มีใครหัวเราะตอนอ่านจบ")]},
+  mid:L=>[dlS("เงา\u200b","ครูทองใบไม่ได้ร้องไห้นะคะ ตอนรู้ว่าเจอจดหมาย ครูบอกว่าหอม"),...dlSay("d",L),dlS("เงา\u200b","หัวหอมค่ะ ครูไม่ได้ปอกหัวหอมอยู่ด้วย")],out:()=>[dlN("คราวนี้ไม่มีใครหัวเราะตอนอ่านจบ")]},
  buriram:{bg:"buriram_rail",bout:1,in:L=>[dlN("หลังสถานีรถไฟ มีเวทีเล็ก ๆ ตั้งอยู่ เกลี้ยงนั่งรออยู่บนเชือกเส้นบน ซองจดหมายเหน็บอยู่ที่มงคล"),dlS("เกลี้ยง","ใส วาว เงา ใจดีเกินไป"),dlS("เกลี้ยง","ฉันเบอร์หนึ่งของค่าย ใครอยากได้ฉบับนี้ ต้องขึ้นมาเอาเอง"),...dlSay("e",L),
    dlS("เกลี้ยง","ฉบับสุดท้าย ถุงไปรษณีย์ตกจากรถไฟก่อนถึงบ้านแค่สถานีเดียว …ฉันอ่านไม่ออก แต่ครูทองใบเคยพูดในฝันว่า \"ตีห้า\"")],
   win:[dlS("เกลี้ยง","เอาไป …แล้วอย่าให้ครูทองใบอ่านคนเดียวนะ")],lose:[dlS("เกลี้ยง","ยังไม่ให้ กินข้าวก่อน แล้วขึ้นมาใหม่")],out:()=>[dlN("เสียงรถไฟผ่านหลังเวที คุณรอจนมันผ่านไปทั้งขบวน แล้วค่อยพับจดหมาย")]}};
