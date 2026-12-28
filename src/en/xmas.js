@@ -7,6 +7,8 @@ const XMAS_FEST={get from(){return xmasYr()+"-12-04";},get to(){return (xmasYr()
 /* Man (3 Dec 2026): the event opens at noon on 4 Dec, together with Coach Daeng's announcement */
 const xmasBeforeNoon=()=>todayStr()===XMAS_FEST.from&&new Date().getHours()<12;
 function xmasOn(){if(liveEvOff())return false;const t=todayStr();return evTest()||(t>=XMAS_FEST.from&&t<=XMAS_FEST.to&&!xmasBeforeNoon());}
+/* v1.91.573 (Man, 28 Dec): "Christmas has passed, take the Santa hat off" — Kru Daeng wears it from the opening day to 25 Dec each year; the event itself still runs to 4 Jan */
+function santaOn(){return xmasOn()&&todayStr()<=xmasYr()+"-12-25";}
 function xmasSoon(){return !liveEvOff()&&!evTest()&&(todayStr()<XMAS_FEST.from||xmasBeforeNoon());}
 const xmasOf=G=>G&&G.ev&&G.ev.xmas;
 const XMAS_GIRLS=["kati","mali","rin","ploy","fah"];
