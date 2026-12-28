@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.571";
+const VERSION="1.91.572";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -2062,7 +2062,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="souvgive"){body=souvGiveHTML(m.k);foot=false;}
   if(typeof XMODAL!=="undefined"&&XMODAL[m.type]){const r=XMODAL[m.type](m);body=r.body;foot=r.foot;}
   return `<div class="overlay" data-act="closeModalBg" data-sk="ov-${m.type}"><div class="px modal pxscroll m-${m.type}${m.type==="fighter"?" fpm t-"+(UI.ptab||"over"):""}" data-sk="modal-${m.type}" role="dialog" aria-modal="true"><button class="xbtn" data-act="closeModal" aria-label="ปิด">✕</button>${m.type==="fighter"?fswitchHTML(m.id):""}${body}
-    ${foot?`<div class="mfoot${m.type==="report"?" sticky":""}"><button class="btn ${m.type==="campacts"||m.type==="report"&&flOk()?"ghost":"primary"}" data-act="closeModal">${m.type==="report"&&flOk()?"เข้าค่าย":m.type==="report"||m.type==="levelup"?"ไปต่อ ▸":m.type==="campacts"?"ไว้ทีหลัง":"ปิด"}</button>${m.type==="report"&&flOk()?`<button class="btn primary flnx" data-act="flnext">สัปดาห์ต่อไป ▸</button>`:""}</div>`:""}</div></div>`;}
+    ${foot?`<div class="mfoot${m.type==="report"?" sticky":""}"><button class="btn ${m.type==="campacts"?"ghost":"primary"}" data-act="closeModal">${m.type==="report"||m.type==="levelup"?"ไปต่อ ▸":m.type==="campacts"?"ไว้ทีหลัง":"ปิด"}</button></div>`:""}</div></div>`;}
 
 // ---------- montage ----------
 function montageHTML(){const M=UI.montage;

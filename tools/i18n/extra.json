@@ -52874,5 +52874,12 @@
  "สุ่มจากตู้ศึกสี่ภาค (หลังชนะแชมป์ภาคกลาง)": "the Four Regions machine (after beating the central champion)",
  "สุ่มจากตู้ศึกสี่ภาค (หลังชนะแชมป์ภาคใต้)": "the Four Regions machine (after beating the southern champion)",
  "สุ่มจากตู้ศึกสี่ภาค": "the Four Regions machine",
- "<b>ชนะแชมป์ภาคไหน การ์ดของภาคนั้นเข้าตู้เพิ่ม ภาคละ 10 ใบ</b><br>": "<b>Beat a regional champion and 10 cards from her region join the machine</b><br>"
+ "<b>ชนะแชมป์ภาคไหน การ์ดของภาคนั้นเข้าตู้เพิ่ม ภาคละ 10 ใบ</b><br>": "<b>Beat a regional champion and 10 cards from her region join the machine</b><br>",
+ "ทีมล้ามาก": "the team is tired",
+ "เงินค่ายยังน้อย": "camp money is low",
+ "กำลังใจทีมตก": "team spirit is low",
+ "ใกล้วันชก": "fight night is close",
+ "<span class=\"recotag\">แนะนำ · ": "<span class=\"recotag\">Suggested · ",
+ "<span class=\"abrec\">แนะนำ · ": "<span class=\"abrec\">Suggested · ",
+ "<span class=\"abrec last\">ทำล่าสุด</span>": "<span class=\"abrec last\">Last done</span>"
 }

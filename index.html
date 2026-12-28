@@ -6095,11 +6095,11 @@ p.center{display:block;text-align:center}
 .flsty{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding-top:10px;border-top:1px dashed var(--line)}.flsty>b{font-size:15px}
 .flso{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 10px;border:0;background:#241d3c;box-shadow:inset 0 0 0 2px #3a3060;color:#f0eaff;font:inherit;font-size:14.5px;cursor:pointer;text-align:left}
 .flso>span:nth-of-type(2){flex:1;min-width:0;line-height:1.25}.flso em{flex:0 1 auto;font-style:normal;font-weight:700;line-height:1.2;color:var(--gold);text-align:right;max-width:46%}.flso i{font-style:normal;color:var(--gold)}.flso.no em,.flso.no i{color:var(--muted)}.flso.on{background:#4a3a1e;box-shadow:inset 0 0 0 3px var(--gold)}.flso:active{transform:translateY(2px)}
-.modal.m-flsty,.modal.m-flskill,.modal.m-flweek{width:min(400px,calc(100vw - 24px));margin:auto;gap:12px}.m-flsty h2,.m-flskill h2,.m-flweek h2{margin:0;font-size:20px;padding-right:48px}
+.modal.m-flsty,.modal.m-flskill{width:min(400px,calc(100vw - 24px));margin:auto;gap:12px}.m-flsty h2,.m-flskill h2{margin:0;font-size:20px;padding-right:48px}
 .flto{display:flex;align-items:center;gap:12px;margin:0}.flto i{font-style:normal;color:var(--gold)}.flto .stybadge{font-size:15px;padding:4px 12px}
 .fll{display:grid;gap:5px;margin:0;padding:0 0 0 18px;font-size:15px;line-height:1.45}
 .flcost{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding-top:10px;border-top:1px dashed var(--line);font-size:15px}.flcost b{font-size:18px}
-.m-flsty .mfoot .btn,.m-flskill .mfoot .btn,.m-flweek .mfoot .btn{flex:1;min-height:52px}.m-flsty .mfoot .primary,.m-flskill .mfoot .primary,.m-flweek .mfoot .primary{flex:1.7;font-size:17px}
+.m-flsty .mfoot .btn,.m-flskill .mfoot .btn{flex:1;min-height:52px}.m-flsty .mfoot .primary,.m-flskill .mfoot .primary{flex:1.7;font-size:17px}
 /* skill points */
 .flban{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:stretch;margin:0 0 8px}
 .flban.flban.flban{--o:#6e4a0c;--h:#ffe9a6;--d:#b9811f;--c:#f5c34f}
@@ -6109,9 +6109,6 @@ p.center{display:block;text-align:center}
 .flsp{margin:0;font-size:15px}.flaim{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
 .flgot{display:grid;gap:0;margin:0;padding:0;list-style:none}.flgot li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}.flgot li span{color:#8fe0a6;font-weight:700;white-space:nowrap}
 /* week sheet */
-.flweek{display:grid}.flw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.flw:first-child{border-top:0;padding-top:0}
-.flw small{grid-column:1;font-size:13.5px;color:var(--muted)}.flw b{grid-column:1;font-size:16px;line-height:1.4}.flw>.btn,.flw>.flok{grid-column:2;grid-row:1/3}.flw>.btn{min-height:44px;font-size:14.5px}.flok{font-style:normal;color:#5bd17a;font-size:20px;padding-right:4px}
-.flw.two>span{grid-column:1/-1;display:flex;gap:7px;margin-top:7px}.flw.two>span .btn{flex:1;min-height:44px;font-size:14.5px;min-width:0}
 /* the bill: drop, bang, split */
 .flslam{position:fixed;inset:0;z-index:9997;display:grid;place-items:center;overflow:hidden;background:rgba(8,5,16,.92);cursor:pointer;touch-action:manipulation}
 .flslam .poster.big{width:min(88vw,400px,calc(74dvh * .8));margin:0;pointer-events:none}
@@ -6129,10 +6126,9 @@ p.center{display:block;text-align:center}
 /* the speaker, and the loss line */
 .flmute .flspk{width:24px;height:24px;image-rendering:pixelated}.flmute[aria-pressed=true]{--o:#7a3444!important;--c:#2a1c33!important}
 /* phones on their side: the sheets use the width */
-@media (max-height:560px){.modal.m-tpick,.modal.m-flsty,.modal.m-flskill,.modal.m-flweek,.modal.m-stylehelp{width:min(720px,calc(100vw - 20px))!important;max-height:calc(100dvh - 12px);margin:auto;gap:8px;overflow-y:auto}
-  .flaim{grid-template-columns:repeat(3,minmax(0,1fr))}.flsty{grid-template-columns:repeat(2,minmax(0,1fr))}.flsty>b{grid-column:1/-1}.flso{flex-wrap:wrap;gap:4px 8px;padding:6px 8px;font-size:13.5px}.flgot{grid-template-columns:1fr 1fr;gap:0 16px}
-  .flweek{grid-template-columns:1fr 1fr;gap:0 18px}.flw:nth-child(2){border-top:0;padding-top:0}}
-.ewnext b::first-letter,.flw .btn::first-letter{text-transform:uppercase}
+@media (max-height:560px){.modal.m-tpick,.modal.m-flsty,.modal.m-flskill,.modal.m-stylehelp{width:min(720px,calc(100vw - 20px))!important;max-height:calc(100dvh - 12px);margin:auto;gap:8px;overflow-y:auto}
+  .flaim{grid-template-columns:repeat(3,minmax(0,1fr))}.flsty{grid-template-columns:repeat(2,minmax(0,1fr))}.flsty>b{grid-column:1/-1}.flso{flex-wrap:wrap;gap:4px 8px;padding:6px 8px;font-size:13.5px}.flgot{grid-template-columns:1fr 1fr;gap:0 16px}}
+.ewnext b::first-letter{text-transform:uppercase}
 /* the bill in the slam: long names take a second line instead of running off the paper */
 .flslam .ppbot{left:0;right:0;min-width:0}.flslam .ppnames{min-width:0;max-width:100%}.flslam .ppn{overflow:visible;white-space:normal;text-overflow:clip;line-height:1.2;font-size:clamp(22px,7vw,32px)}.flslam .ppn.a{flex:0 0 auto;max-width:48%}.flslam .ppn.b{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
 .flping{animation:flping .4s ease-in-out 3}@keyframes flping{50%{filter:brightness(1.5);transform:scale(1.03)}}
@@ -6638,7 +6634,7 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 /* the disc slides out of the sleeve and turns while its song plays */
 .abdk{position:absolute;right:0;top:6%;width:88%;height:88%;border-radius:50%;opacity:0;transition:transform .34s steps(9),opacity .1s}.abdk i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#120d1f 0 4%,#fff6e6 4.500% 8%,var(--ac) 8.500% 30%,#120d1f 31%,#2a2140 33% 36%,#120d1f 37% 44%,#2a2140 45% 48%,#120d1f 49% 58%,#2a2140 59% 62%,#120d1f 63%);box-shadow:0 0 0 3px #120d1f}.abdk i::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 8%,rgba(255,255,255,.28) 12%,transparent 17% 57%,rgba(255,255,255,.2) 62%,transparent 67%)}
 .abit.c .abdk{opacity:1}.abx.on .abit.c .abdk{transform:translateX(27%)}.abx.on .abit.c .abdk i{animation:abspin 2.4s steps(36) infinite}@keyframes abspin{to{transform:rotate(1turn)}}
-.abmg,.abok{position:absolute;z-index:2;left:7px;top:7px;display:flex;align-items:center;gap:4px;padding:3px 7px;font:700 12px/1.2 var(--f-body);color:#1b1026;background:#ffd34a;box-shadow:0 0 0 2px #120d1f}.abmg .pxi{width:16px;height:auto}.abok{left:auto;right:7px;background:#7dffa8}.ablk{position:absolute;z-index:2;inset:0;display:grid;place-items:center;background:rgba(12,7,24,.62)}.ablk .pic{width:30%;filter:grayscale(1) brightness(.8)}.abit.lk canvas{filter:grayscale(.9)}
+.abmg,.abok{position:absolute;z-index:2;left:7px;top:7px;display:flex;align-items:center;gap:4px;padding:3px 7px;font:700 12px/1.2 var(--f-body);color:#1b1026;background:#ffd34a;box-shadow:0 0 0 2px #120d1f}.abmg .pxi{width:16px;height:auto}.abok{left:auto;right:7px;background:#7dffa8}.abrec{position:absolute;z-index:2;left:7px;right:7px;bottom:7px;width:fit-content;max-width:calc(100% - 14px);padding:4px 8px;font:700 13px/1.25 var(--f-body);color:#1b1026;background:#ffd34a;box-shadow:0 0 0 2px #120d1f}.abrec.last{background:#cfc4ff}.ablk{position:absolute;z-index:2;inset:0;display:grid;place-items:center;background:rgba(12,7,24,.62)}.ablk .pic{width:30%;filter:grayscale(1) brightness(.8)}.abit.lk canvas{filter:grayscale(.9)}
 .abinf{display:grid;gap:9px;min-height:172px;align-content:start;text-align:center}.abnm{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;min-height:30px}.abnm b{font:700 19px/1.3 var(--f-display);text-wrap:balance}
 .abch{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0;padding:0;list-style:none;min-height:34px}.abch li{display:flex;align-items:center;gap:6px;padding:4px 10px 5px 7px;font-size:14.500px;font-weight:600;line-height:1.3;color:#eafff0;background:#1d4a33;box-shadow:inset 0 0 0 2px #2f7a4c}.abch .pic{width:18px;height:18px;flex:none}.abch li.bad{color:#ffe1c4;background:#4a2f1a;box-shadow:inset 0 0 0 2px #8a5a2a}.abch li.lk{color:#cfc4ea;background:#2a2248;box-shadow:inset 0 0 0 2px #4d4279}
 .abct{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px;align-items:center}.abar{height:50px;border:0;font-size:19px;color:#fff;background:#43386d;box-shadow:inset 0 2px 0 #7466ab,0 4px 0 #1d1636;cursor:pointer}.abar:active{transform:translateY(3px);box-shadow:inset 0 3px 0 rgba(0,0,0,.3)}.abar:disabled{opacity:.3}
@@ -16636,19 +16632,24 @@ function petSynth(c,out,t,kind){
   const noise=(a,{dur,f,q=1,type="bandpass",peak=.3})=>{const n=Math.floor(c.sampleRate*(dur+.05)),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
     const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();env(g,a,[[.005,peak],[dur,0]]);s.connect(fl);fl.connect(g);g.connect(out);s.start(a);s.stop(a+dur+.05);};
   const r=(x,y)=>x+Math.random()*(y-x);
-  if(kind==="cat"){const p=r(.95,1.1);/* "mee-ow": rises, opens, falls */
-    voice(t,{pitch:[[0,420*p],[.18,720*p],[.42,600*p],[.62,380*p]],amp:[[.05,.5],[.45,.42],[.62,0]],vib:9,vibHz:7,
-      formants:[[[700,1500,900],5,1.6],[[1800,2600,2000],6,1],[3200,8,.4]]});}
-  if(kind==="dog"){const p=r(.9,1.1);/* two short barks */
-    [0,.26].forEach((d,i)=>{const a=t+d,k=i?.92:1;voice(a,{pitch:[[0,330*p*k],[.03,420*p*k],[.13,210*p*k]],amp:[[.01,.75],[.08,.5],[.14,0]],formants:[[900,3,1.4],[2100,4,.7]],lp:3000});noise(a,{dur:.09,f:1300,q:.8,peak:.22});});}
-  if(kind==="rooster"){const p=r(.95,1.05);/* "ek-i-ek-ek-ek" — four quick notes, the last one long and falling */
-    const notes=[[0,.12,560,700],[.16,.12,680,820],[.32,.14,760,880],[.5,.62,900,560]];
-    notes.forEach(([d,dur,f0,f1])=>voice(t+d,{type:"sawtooth",pitch:[[0,f0*p],[dur*.4,f1*p],[dur,(d>.4?f1*.62:f0)*p]],amp:[[.02,.45],[dur*.8,.38],[dur,0]],vib:d>.4?14:0,vibHz:11,formants:[[1100,4,1.3],[2400,6,.6]],lp:4200}));}
-  if(kind==="turtle"){/* turtles are quiet: a slow munch and a bubble */
-    [0,.22,.44].forEach(d=>noise(t+d,{dur:.08,f:r(500,800),q:2,peak:.18}));
-    voice(t+.7,{type:"sine",pitch:[[0,260],[.18,520]],amp:[[.02,.35],[.18,0]]});voice(t+.86,{type:"sine",pitch:[[0,340],[.14,700]],amp:[[.02,.25],[.14,0]]});}
-  if(kind==="otter"){const p=r(.95,1.1);/* squeaky chirps */
-    [0,.13,.26,.5].forEach((d,i)=>voice(t+d,{type:"triangle",pitch:[[0,(1600+i*120)*p],[.05,(2500+i*150)*p],[.09,(1900+i*80)*p]],amp:[[.01,.35],[.07,.25],[.09,0]],formants:[[2400,2,1.4]]}));}
+  /* v1.91.572 (Man, 28 Dec: "the pets' sounds are not very cute, tune them a little"): young animals instead of grown ones — higher, shorter, softer at the edges, the last note asks for more.
+     Every call is a voiced throat with a round sine under it, so nothing buzzes */
+  const body=(a,pitch,amp)=>voice(a,{type:"sine",pitch,amp});
+  const cry=(a,pitch,amp,o)=>{voice(a,{pitch,amp,...o});body(a,pitch,amp.map(([d,v])=>[d,v*(o.b||.5)]));};
+  if(kind==="cat"){const p=r(.95,1.08),mew=(a,k,d,v)=>cry(a,[[0,600*k],[d*.3,960*k],[d*.65,900*k],[d,660*k]],[[d*.14,v],[d*.7,v*.8],[d,0]],{vib:12,vibHz:8,lp:5200,b:.55,formants:[[[650,1350,850],3.5,1.1],[[2300,3100,2500],5,.4]]});
+    /* a kitten: "miu~", then a small "mi?" */
+    mew(t,p,.34,.36);voice(t+.44,{type:"triangle",pitch:[[0,780*p],[.05,980*p],[.12,1240*p]],amp:[[.02,.24],[.08,.2],[.12,0]],lp:4200});}
+  if(kind==="dog"){const p=r(.95,1.08);/* a puppy: "yap yap", then a happy little whine that goes up */
+    [0,.17].forEach((d,i)=>{const a=t+d,k=p*(i?1.1:1);cry(a,[[0,480*k],[.022,800*k],[.1,430*k]],[[.008,.5],[.05,.36],[.1,0]],{lp:3600,b:.6,formants:[[1150,2.2,1],[2600,4,.35]]});noise(a,{dur:.035,f:1700,q:.7,peak:.07});});
+    voice(t+.42,{type:"triangle",pitch:[[0,640*p],[.07,720*p],[.18,1120*p]],amp:[[.03,.2],[.12,.18],[.18,0]],vib:10,vibHz:13,lp:3000});}
+  if(kind==="rooster"){const p=r(.97,1.05);/* a bantam: "kok kok, ku-kuu~", nothing shouted */
+    [[0,.06,560,700,.18],[.11,.06,560,700,.17],[.27,.1,740,900,.2],[.4,.36,1020,820,.2]].forEach(([d,u,f0,f1,v])=>cry(t+d,[[0,f0*p],[u*.35,f1*p],[u,(d>.35?f1*.86:f0)*p]],[[.015,v],[u*.7,v*.8],[u,0]],{vib:d>.35?10:0,vibHz:9,lp:3200,b:.7,formants:[[1000,2.4,1],[2100,4,.35]]}));}
+  if(kind==="turtle"){/* two quiet nibbles, three bubbles up a scale, a drop of light */
+    [0,.12].forEach(d=>noise(t+d,{dur:.05,f:r(700,900),q:2.4,peak:.08}));
+    [[.28,294,587],[.41,392,784],[.54,494,988]].forEach(([d,a,b],i)=>body(t+d,[[0,a],[.1,b]],[[.012,.3-i*.03],[.1,0]]));body(t+.7,[[0,1319],[.3,1319]],[[.006,.1],[.3,0]]);}
+  if(kind==="otter"){const p=r(.96,1.06);/* "kyu kyu… kyuu~?" — lower and rounder than before, so it squeaks without piercing */
+    [0,.13].forEach((d,i)=>voice(t+d,{type:"triangle",pitch:[[0,(1080+i*90)*p],[.03,(1560+i*110)*p],[.08,(1240+i*90)*p]],amp:[[.01,.28],[.055,.22],[.08,0]],lp:4200}));
+    voice(t+.32,{type:"triangle",pitch:[[0,1100*p],[.08,1480*p],[.17,1360*p],[.28,1860*p]],amp:[[.025,.27],[.2,.22],[.28,0]],vib:26,vibHz:15,lp:4400});}
 }
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
@@ -16656,7 +16657,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.571";
+const VERSION="1.91.572";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -18719,7 +18720,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="souvgive"){body=souvGiveHTML(m.k);foot=false;}
   if(typeof XMODAL!=="undefined"&&XMODAL[m.type]){const r=XMODAL[m.type](m);body=r.body;foot=r.foot;}
   return `<div class="overlay" data-act="closeModalBg" data-sk="ov-${m.type}"><div class="px modal pxscroll m-${m.type}${m.type==="fighter"?" fpm t-"+(UI.ptab||"over"):""}" data-sk="modal-${m.type}" role="dialog" aria-modal="true"><button class="xbtn" data-act="closeModal" aria-label="ปิด">✕</button>${m.type==="fighter"?fswitchHTML(m.id):""}${body}
-    ${foot?`<div class="mfoot${m.type==="report"?" sticky":""}"><button class="btn ${m.type==="campacts"||m.type==="report"&&flOk()?"ghost":"primary"}" data-act="closeModal">${m.type==="report"&&flOk()?"เข้าค่าย":m.type==="report"||m.type==="levelup"?"ไปต่อ ▸":m.type==="campacts"?"ไว้ทีหลัง":"ปิด"}</button>${m.type==="report"&&flOk()?`<button class="btn primary flnx" data-act="flnext">สัปดาห์ต่อไป ▸</button>`:""}</div>`:""}</div></div>`;}
+    ${foot?`<div class="mfoot${m.type==="report"?" sticky":""}"><button class="btn ${m.type==="campacts"?"ghost":"primary"}" data-act="closeModal">${m.type==="report"||m.type==="levelup"?"ไปต่อ ▸":m.type==="campacts"?"ไว้ทีหลัง":"ปิด"}</button></div>`:""}</div></div>`;}
 
 // ---------- montage ----------
 function montageHTML(){const M=UI.montage;
@@ -30171,10 +30172,18 @@ const actStars=(G,k)=>{const T=ACT_TIERS[k];if(!T)return "";const t=actTier(G,k)
 /* v1.91.517 (Man: "too small to read, odd empty space, no progress bar, no categories — back to the plain two columns; just put the 4 I press most on top with a pixel clock"):
    one list — the 4 most used first (clock at the bottom right), then minigames together, the rest, and the next one to open */
 const CLOCK_PX=pxIcon(["...kkkkk...","..kwwwwwk..",".kwwwrwwwk.","kwwwwrwwwwk","kwwwwrwwwwk","kwwwwrrrwwk","kwwwwwwwwwk",".kwwwwwwwk.","..kwwwwwk..","...kkkkk..."],{k:"#e8b84a",w:"#fff4d6",r:"#c8283c"}).replace('class="pxi"','class="pxi clockpx"');
+/* v1.91.572 (Man, 28 Dec: "put the latest activity in front, or one that suits the camp"): when the camp has a real need the activity that answers it comes first with the reason on it, then the last one done; with no need the last one done is first */
+const ACT_FIX={money:{fightnight:4000,coachclinic:5000,tourist:3500,ladies:2500,kids:1800,stall:1200,class:1000},rest:{spa:20,clinicday:15,massage:12,rest:4},mood:{waikhru:8,merit:5,massage:3,repair:3,drum:3},tape:{tape:1}};
+const actCan=k=>{const a=CAMP_ACTIONS[k];return !!a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt))&&!campActLocked(G,a)&&!(a.cost>0&&G.cash<a.cost);};
+function actLast(){const k=(G.actHist||[])[0];return k&&actCan(k)?k:null;}
+function actRec(){if(typeof G==="undefined"||!G||G.casual)return null;const R=roster(G).filter(f=>!isAway(G,f.id));if(!R.length)return null;const av=q=>R.reduce((n,f)=>n+(f[q]||0),0)/R.length,best=(t,why)=>{const M=ACT_FIX[t],k=Object.keys(M).filter(actCan).sort((a,b)=>M[b]-M[a])[0];return k?{k,why}:null;};
+  const out=Math.max(1,upkeep(G)+wages(G)),fat=av("fatigue"),soon=(G.bookings||[]).filter(b=>G.F[b.a]&&G.F[b.a].camp==="player"&&b.week-G.week<=1);
+  return (fat>=50?best("rest","ทีมล้ามาก"):null)||(G.cash<out*4||(weeklyNet(G)<0&&G.cash<out*10)||((G.season||1)===1&&G.week<=3)?best("money","เงินค่ายยังน้อย"):null)||(av("morale")<45?best("mood","กำลังใจทีมตก"):null)||(soon.some(b=>!(G.scoutAbs&&G.scoutAbs[b.b]!=null))?best("tape","ใกล้วันชก"):null);}
+const actFront=()=>{const r=actRec(),l=actLast();return [...new Set([r&&r.k,l].filter(Boolean))];};
 const actTop=()=>{const H=G.actHist||[],C=G.actN||{};return [...new Set([...Object.keys(C),...H])].filter(k=>{const a=CAMP_ACTIONS[k];return a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt))&&!campActLocked(G,a);}).sort((x,y)=>(C[y]||1)-(C[x]||1)||(H.indexOf(x)<0?99:H.indexOf(x))-(H.indexOf(y)<0?99:H.indexOf(y))).slice(0,4);};
 {const _cah=campActsHTML;campActsHTML=function(){if(UI.modal&&UI.modal.pick)return _cah.apply(this,arguments);
-  const all=Object.entries(CAMP_ACTIONS).filter(([k,a])=>a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt))),T=actTop();
-  const card=([k,a])=>{const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost;return `<button class="actbtn ${lock?"lockd":""} ${a.mg&&!lock?"mg":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||poor?"disabled":""}>${a.mg&&!lock?`<span class="mgtag">${JOY_PX}MINIGAME</span>`:""}<b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:(typeof actGive==="function"&&actGive(k))||actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small>${T.includes(k)?CLOCK_PX:""}</button>`;};
+  const all=Object.entries(CAMP_ACTIONS).filter(([k,a])=>a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt))),FR=actFront(),RC=actRec(),TP=actTop(),T=[...FR,...TP.filter(k=>!FR.includes(k))];
+  const card=([k,a])=>{const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost;return `<button class="actbtn ${lock?"lockd":""} ${a.mg&&!lock?"mg":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||poor?"disabled":""}>${RC&&RC.k===k&&!G.campUsed?`<span class="recotag">แนะนำ · ${RC.why}</span>`:""}${a.mg&&!lock?`<span class="mgtag">${JOY_PX}MINIGAME</span>`:""}<b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:(typeof actGive==="function"&&actGive(k))||actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small>${TP.includes(k)?CLOCK_PX:""}</button>`;};
   const op=all.filter(([k,a])=>!campActLocked(G,a)&&!T.includes(k)).sort((x,y)=>(y[1].mg?1:0)-(x[1].mg?1:0)),lk=all.filter(([k,a])=>campActLocked(G,a)).sort((x,y)=>(w1Of(G,x[1])||0)-(w1Of(G,y[1])||0)||actNear(x[1])-actNear(y[1]));
   return `<h2>กิจกรรมค่าย</h2><p class="meta">เลือกได้ 1 อย่างต่อสัปดาห์</p><div class="acts">${[...T.map(k=>[k,CAMP_ACTIONS[k]]),...op,...lk.slice(0,1)].map(card).join("")}</div>`;};}
 {const _da=doCampAction;doCampAction=function(G,k){const n=_da.apply(this,arguments);if(n!=null&&G&&k){G.actHist=[k,...(G.actHist||[]).filter(x=>x!==k)].slice(0,8);G.actN=G.actN||{};G.actN[k]=(G.actN[k]||0)+1;}return n;};}
@@ -30375,7 +30384,7 @@ const holdable=m=>m&&(m.kind==="quiz"||m.kind==="job"||(m.kind==="quest"&&m.repe
 /* v1.91.502 (Man): the Christmas event no longer needs the Discord code — every story save gets Kru Nuch's letter once, at a week's end
    (quietly in the mailbox, never on the camp view). Discord players already had it first; the code still works the same. */
 {const _mw2=mailWeekly;mailWeekly=function(G){const r=_mw2.apply(this,arguments);
-  try{if(G&&!G.casual&&typeof xmasOn==="function"&&xmasOn()&&!xmasOf(G)&&!(G.flags&&G.flags.xnuch)&&((G.season||1)>1||G.week>=3)){
+  try{if(G&&!G.casual&&typeof xmasOn==="function"&&xmasOn()&&!xmasOf(G)&&!(G.flags&&G.flags.xnuch)&&evOpen(G)){
     G.flags=G.flags||{};G.flags.xnuch=1;window.__xsrc="letter";xmasRedeem();}}catch(e){}return r;};}
 
 /* v1.91.360 (Man, 8 Dec): women's Muay Thai, the real story behind the game — and a proper celebration when the camp wins the province.
@@ -34858,24 +34867,7 @@ XMODAL.flskill=m=>{const f=G.F[m.id];if(!f)return {body:"",foot:true};const L=f.
    ${got.length?`<ul class="flgot">${got.slice(0,4).map(([n,a,b])=>`<li><b>${esc(n)}</b><span>${a?`ขั้น ${a} ▸ ${b}`:`ใหม่ ขั้น ${b}`}</span></li>`).join("")}${got.length>4?`<li><b>และอีก ${got.length-4} ท่า</b></li>`:""}</ul>`:`<p class="meta">แต้มนี้ยังอัปสายนี้ไม่ได้ ฝึกค่าพลังเพิ่มก่อน</p>`}
    <div class="mfoot"><button class="btn ghost" data-act="fighter" data-id="${f.id}" data-v="skill">เลือกเอง</button><button class="btn primary big" data-act="flupgo" data-id="${f.id}" data-v="${sel}" ${got.length?"":"disabled"}>เลือกแนวนี้</button></div>`};};
 
-/* ---------- 4 the week sheet ---------- */
-/* nothing is dropped: letters, scenes and choices stay where they were, this only lines up the doors */
-const flIdle=()=>!!(G&&!G.ended&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&!UI.creator&&!UI._iris&&!document.getElementById("minibag")&&!document.getElementById("xmg"));
-let FL_T=0;
-function flWait(){clearTimeout(FL_T);if(!UI.flNext)return;let n=0;const go=()=>{if(!UI.flNext||!G)return;if(!flIdle()){n=0;FL_T=setTimeout(go,300);return;}if(++n<2){FL_T=setTimeout(go,220);return;}UI.flNext=0;UI.tab="home";UI.modal={type:"flweek"};render();};FL_T=setTimeout(go,200);}
-function flWeekHTML(){flApply();const R=roster(G),row=(t,b,btn,ok)=>`<div class="flw${ok?" ok":""}"><small>${t}</small><b>${b}</b>${btn||(ok?'<i class="flok" aria-label="เรียบร้อย">✓</i>':"")}</div>`,bt=(a,t,x="")=>`<button class="btn sm" data-act="${a}" ${x}>${t}</button>`;
-  const todo=R.filter(f=>flMine(f)&&!trLocked(f)),L=[];
-  L.push(row("ฝึก",todo.length?`${todo.length} คนยังไม่ได้ตั้ง`:flTr()?"จัดให้อัตโนมัติแล้ว":"ตั้งครบแล้ว",todo.length?bt("tlockall","ฝึกเหมือนเดิม"):"",!todo.length));
-  const mine=(G.bookings||[]).filter(b=>G.F[b.a]&&G.F[b.a].camp==="player").sort((a,b)=>a.week-b.week),now=mine.filter(b=>b.week===G.week),nx=mine[0],un=now.filter(b=>!b.planSet);
-  const vs=b=>`${esc(G.F[b.a].name)} ชก ${esc(G.F[b.b].name.split(" ")[0])}`;
-  if(now.length)L.push(row("ไฟต์คืนนี้",now.map(vs).join("<br>"),un.length?bt("flplan","ตั้งแผนให้"):"",!un.length));
-  else if(nx)L.push(row("ไฟต์ถัดไป",`${vs(nx)} · อีก ${nx.week-G.week} สัปดาห์`,"",true));
-  else L.push(row("ไฟต์",G.offers&&G.offers.length?`${G.offers.length} คู่รอคำตอบ`:"สัปดาห์นี้ไม่มีคู่",G.offers&&G.offers.length?bt("tab","ไปเลือก",'data-v="fights"'):"",!(G.offers&&G.offers.length)));
-  const used=G.campUsed&&CAMP_ACTIONS[G.campUsed],k=(G.actHist||[])[0],a=k&&CAMP_ACTIONS[k],can=a&&!a.hidden&&!a.mg&&!(a.yt&&!ytIn(G,a.yt))&&!campActLocked(G,a)&&!(a.cost>0&&G.cash<a.cost);
-  L.push(used?row("กิจกรรมค่าย",esc(used.name),"",true):`<div class="flw two"><small>กิจกรรมค่าย</small><b>ยังไม่ได้เลือก</b><span>${can?bt("flact",`${esc(a.name)}อีกครั้ง${a.cost>0?` ${fmt(a.cost)}`:""}`,`data-v="${k}"`):""}${bt("flacts",can?"เลือกอย่างอื่น":"เลือก")}</span></div>`);
-  const m=mailBadge();if(m)L.push(row("จดหมายใหม่",`${m} ฉบับ`,bt("flmail","เปิดอ่าน")));
-  const n=fightsNow();return `<h2>สัปดาห์ที่ ${Math.min(G.week,52)}</h2><div class="flweek">${L.join("")}</div><div class="mfoot"><button class="btn ghost" data-act="closeModal">เข้าค่าย</button><button class="btn primary big" data-act="endgo">${n?`ขึ้นชก${n>1?` (${n} ไฟต์)`:""} ▸`:"จบสัปดาห์ ▸"}</button></div>`;}
-XMODAL.flweek=()=>({body:flWeekHTML(),foot:false});
+/* v1.91.572 (Man, 28 Dec: "this summary page is very confusing, take it out"): the week sheet after the report is gone; the camp page already says what comes next */
 
 /* ---------- 4b "is everyone set?" before the week ends ---------- */
 /* v1.91.561 (Man, 27 Dec: "when they press to go and fight, pop up once with everyone's training set automatically, they confirm, then the training results, then the fight"):
@@ -34903,7 +34895,6 @@ Object.assign(ACT,{
 {const bk=(n,when)=>{const o=ACT[n];if(!o)return;ACT[n]=function(){const M=UI.modal,go=UI.tgBack&&(!when||when(M)),r=o.apply(this,arguments);if(go&&!UI.modal&&G&&!UI.montage&&!UI.fight){UI.modal={type:"trgo"};render();}return r;};};
  bk("closeModal",M=>M&&(M.type==="tpick"||M.type==="drill"||M.type==="advice"));bk("dskip");bk("tlock");
  const _w=ACT.endweek;ACT.endweek=function(){if(G&&!G.casual&&!UI.skipWarn&&!(G.dm&&!G.dm.done&&G.dm.wk===G.week)&&tgNeed()){UI.tgP=null;UI.tgBack=0;UI.tgKeep=false;UI.modal={type:"trgo"};AU.sfx("ui");render();return;}return _w.apply(this,arguments);};
- const _g=ACT.endgo;ACT.endgo=function(){if(UI.modal&&UI.modal.type==="flweek"&&tgNeed()){UI.skipWarn=false;return ACT.endweek();}return _g.apply(this,arguments);};
  const _t=ACT.tab;ACT.tab=function(){UI.tgBack=0;return _t.apply(this,arguments);};}
 
 /* ---------- 5 fights ---------- */
@@ -34938,20 +34929,14 @@ Object.assign(ACT,{
  flskill:d=>{UI.modal={type:"flskill",id:d.id};AU.sfx("ui");render();},
  flbanx:()=>{flS(G).skOff=gameWeek(G);save();render();},
  flaim:d=>{const f=G.F[d.id],li=+d.v,m=UI.modal;if(!f||!m)return;AU.sfx("ui");if(li!==heroLine(f)&&flStySim(f,li).mode!=="add"){UI.modal={type:"flsty",id:d.id,li,back:{type:"flskill",id:d.id}};render();return;}UI.modal={type:"flskill",id:d.id,li};render();},
- flnext:()=>{UI.flNext=1;ACT.closeModal();flWait();},
- flplan:()=>{for(const b of G.bookings||[]){const f=G.F[b.a];if(!f||f.camp!=="player"||b.planSet||b.week!==G.week)continue;let A=null;try{A=planAdvice(b);}catch(e){}if(A&&PLANS[A.pl]){b.plan=A.pl;b.tac={...(b.tac||{}),target:A.tg||"body"};b.planSet=true;}}AU.sfx("plan");save();render();},
- flact:d=>{UI.flNext=1;UI.modal=null;ACT.campact({v:d.v});flWait();},
- flacts:()=>{UI.flNext=1;ACT.campacts({});flWait();},
- flmail:()=>{UI.flNext=1;ACT.mail({});flWait();},
  flend:()=>flFinish()});
 /* "next" pressed on the page it points to goes one step further: the next fighter's sheet, the first offer */
 {const _g=ACT.ewgo;ACT.ewgo=function(d){const at=UI.tab,r=_g.apply(this,arguments);if(at!==UI.tab||UI.modal)return r;
    if(at==="train"){const f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x));if(f){UI.tview="cards";ACT.tpick({id:f.id});}}
    else if(at==="fights"&&typeof document!=="undefined"){UI.fsub="offers";render();const e=document.querySelector('main [data-act="accept"],main [data-act="consider"]');if(e){e.scrollIntoView({block:"center",behavior:"smooth"});e.classList.add("flping");setTimeout(()=>e.classList.remove("flping"),1200);}}
    return r;};}
-{const _t=ACT.tab;ACT.tab=function(){if(UI.modal&&UI.modal.type==="flweek")UI.modal=null;UI.flNext=0;return _t.apply(this,arguments);};
- const _s=ACT.fspeed;ACT.fspeed=function(){const r=_s.apply(this,arguments);SETTINGS.fspd=UI.speed;saveSettings();return r;};
- const _e=endWeek;endWeek=function(){flApply();UI.flNext=0;try{for(const b of G.bookings||[])if(b.week===G.week&&G.F[b.a]&&G.F[b.b]){sheetFor(G.F[b.a]);sheetFor(G.F[b.b]);}}catch(e){} /* tonight's sprites load while the week plays */return _e.apply(this,arguments);};
+{const _s=ACT.fspeed;ACT.fspeed=function(){const r=_s.apply(this,arguments);SETTINGS.fspd=UI.speed;saveSettings();return r;};
+ const _e=endWeek;endWeek=function(){flApply();try{for(const b of G.bookings||[])if(b.week===G.week&&G.F[b.a]&&G.F[b.b]){sheetFor(G.F[b.a]);sheetFor(G.F[b.b]);}}catch(e){} /* tonight's sprites load while the week plays */return _e.apply(this,arguments);};
  const _r=render;render=function(){if(typeof G!=="undefined"&&G&&(G.flow&&(G.flow.tr||G.flow.fp))&&!UI.fight&&!UI.scene&&!UI.montage)flApply();return _r.apply(this,arguments);};}
 UI.speed=[1,2,3].includes(SETTINGS.fspd)?SETTINGS.fspd:1;
 
@@ -36898,8 +36883,8 @@ function abInfo(k,i,n){const a=CAMP_ACTIONS[k];if(!a)return "";const lock=campAc
    <p class="abft">${poor&&!lock&&!used?`<span class="no">ขาดอีก ${fmt(a.cost-G.cash)}</span>`:a.mg&&!lock&&!used?`<button class="abskip" data-act="abdo" data-v="${k}">ข้ามเกม · ${esc(a.skip||"")}</button>`:`<span>${i+1} / ${n}</span>`}</p>`;}
 {const _h=campActsHTML;campActsHTML=function(){const h=_h.apply(this,arguments),M=UI.modal;if(!M||M.pick||typeof G==="undefined"||!G)return h;const i0=h.indexOf('<div class="acts">');if(i0<0)return h;const head=h.slice(0,i0).replace("</h2>",`</h2>${abTog()}`),K=[...h.slice(i0).matchAll(/data-act="campick" data-v="(\w+)"/g)].map(m=>m[1]).filter(k=>CAMP_ACTIONS[k]);
   if(abView()==="grid"||K.length<2)return `<div class="abhead">${head}</div>${h.slice(i0)}`;
-  M.K=K;if(!M.at||!K.includes(M.at)){const w=abTour();M.at=w&&K.includes(w)?w:G.campUsed&&K.includes(G.campUsed)?G.campUsed:K[0];}const i=K.indexOf(M.at);
-  return `<div class="abhead">${head}</div><div class="abx" style="--ac:${abOf(M.at).ac}"><div class="abv" tabindex="0" role="listbox" aria-label="เลือกกิจกรรม">${K.map((k,j)=>{const lk=campActLocked(G,CAMP_ACTIONS[k]);return `<div class="abit${lk?" lk":""}" data-i="${j}"><span class="abdk" aria-hidden="true"><i></i></span><button class="abcv" data-act="campick" data-v="${k}" role="option" aria-selected="${j===i}" aria-label="${esc(abName(k))}" ${lk?"disabled":""} style="--ac:${abOf(k).ac}"><canvas data-ab="${k}"></canvas>${CAMP_ACTIONS[k].mg&&!lk?`<span class="abmg">${JOY_PX}MINIGAME</span>`:""}${G.campUsed===k?`<span class="abok">✓ ทำแล้ว</span>`:""}${lk?`<span class="ablk">${PIC("s_school")}</span>`:""}</button></div>`;}).join("")}</div>
+  const RC=G.campUsed?null:actRec(),LS=G.campUsed?null:actLast();M.K=K;if(!M.at||!K.includes(M.at)){const w=abTour();M.at=w&&K.includes(w)?w:G.campUsed&&K.includes(G.campUsed)?G.campUsed:K[0];}const i=K.indexOf(M.at);
+  return `<div class="abhead">${head}</div><div class="abx" style="--ac:${abOf(M.at).ac}"><div class="abv" tabindex="0" role="listbox" aria-label="เลือกกิจกรรม">${K.map((k,j)=>{const lk=campActLocked(G,CAMP_ACTIONS[k]);return `<div class="abit${lk?" lk":""}" data-i="${j}"><span class="abdk" aria-hidden="true"><i></i></span><button class="abcv" data-act="campick" data-v="${k}" role="option" aria-selected="${j===i}" aria-label="${esc(abName(k))}" ${lk?"disabled":""} style="--ac:${abOf(k).ac}"><canvas data-ab="${k}"></canvas>${CAMP_ACTIONS[k].mg&&!lk?`<span class="abmg">${JOY_PX}MINIGAME</span>`:""}${G.campUsed===k?`<span class="abok">✓ ทำแล้ว</span>`:""}${RC&&RC.k===k?`<span class="abrec">แนะนำ · ${RC.why}</span>`:LS===k?`<span class="abrec last">ทำล่าสุด</span>`:""}${lk?`<span class="ablk">${PIC("s_school")}</span>`:""}</button></div>`;}).join("")}</div>
    <div class="abinf">${abInfo(M.at,i,K.length)}</div></div>`;};}
 /* the guide may be asking for one activity by name: start on it */
 function abTour(){try{const s=gtStep&&gtStep();const m=s&&s.sel&&String(s.sel[0]).match(/campick"\]\[data-v="(\w+)"/);return m?m[1]:null;}catch(e){return null;}}
@@ -37871,7 +37856,7 @@ if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval((
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="2d8784ef45";
+var B="ce0e012a74";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
