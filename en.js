@@ -975,7 +975,9 @@ const TIER={local:{name:"Subdistrict",win:4000,lose:2000,rep:1.5},district:{name
   quest:{name:"Off-the-books fight",win:0,lose:0,rep:.4,off:1},dm:{name:"Death Match",win:0,lose:0,rep:.5,off:1},beast:{name:"Wild bout",win:7000,lose:2500,rep:1,off:1},lab:{name:"Vector Gym Challenge",win:18000,lose:8000,rep:3}};
 // v1.90 (hidden): ศึกชิงเจ้าสี่ภาค — the regional chapter lives in region.js (+ road.js) and loads only once the chapter opens.
 // Off for players until the whole chapter ships; #regiondev turns it on for testing on this device.
-const REGION_LIVE=false;
+/* v1.91.568 (Man 28 Dec: "open it by itself when the countdown ends"): 30 Dec 2026, 18:00 in Thailand. rgsoon.js turns it on for a page that is already open */
+const RG_AT=Date.UTC(2026,11,30,11,0);
+let REGION_LIVE=Date.now()>=RG_AT;
 TIER.region={name:"Four Regions Championship",win:12000,lose:5000,rep:2.5,off:1};
 function regionOn(){if(REGION_LIVE)return true;try{if(typeof location!=="undefined"&&/regiondev/.test(location.hash||""))localStorage.setItem("mtm_regiondev","1");return localStorage.getItem("mtm_regiondev")==="1";}catch(e){return false;}}
 const regionReady=G=>{const V=G.vec;if(V&&!V.legacy&&V.end2&&absWeek(G)>=(V.end2Abs||0)+2)return true;
@@ -9602,7 +9604,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.567";
+const VERSION="1.91.568";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -30563,30 +30565,33 @@ function rtHorn(){const S=ROAD.st;if(!S||S.phase!=="drive"||S.hold||S.card)retur
 
 /* v1.91.567 (Man 28 Dec: "one more popup for the four-region chapter: coming soon, a countdown, and what it takes to get in").
    Same family as the update popup (.wn2). Before the chapter opens it counts down and shows both ways in, with this camp's own progress;
-   the day REGION_LIVE turns true the same window says "open now" once more and offers the try-it camp. It never opens the chapter by itself.
+   at zero (RG_AT in engine.js) the chapter opens by itself and the same window comes back once, saying "open now":
+   a camp past Arc 3 gets its invitation there and then and one tap opens the letter; anyone else is taken to the story map, to the step they are on.
    Shows once per save, after the update popup; the locked Arc 4 card on the story map brings it back any time. */
-const RG_AT=Date.UTC(2026,11,30,11,0); /* 18:00 in Thailand — change it together with RG_WHEN */
+/* RG_AT is in engine.js — change it together with RG_WHEN */
 const RG_WHEN="Opens 30 Dec 2026, 18:00 (Thai time)";
 const rsLeft=()=>Math.max(0,RG_AT-Date.now());
 const rsCd=()=>{const s=Math.floor(rsLeft()/1000),p=n=>String(n).padStart(2,"0");return [String(Math.floor(s/86400)),p(Math.floor(s/3600)%24),p(Math.floor(s/60)%60),p(s%60)];};
 /* chained = straight after the update popup; on its own it waits until a new camp is past its first weeks */
-function rgSoonDue(chained){if(!G||G.ended||G.trial||G.region)return false;if((G.rgTz||0)>=(REGION_LIVE?2:1))return false;
+function rgSoonDue(chained){if(!G||G.ended||G.trial||G.region&&(!REGION_LIVE||G.region.gala))return false;if((G.rgTz||0)>=(REGION_LIVE?2:1))return false;
   if(!REGION_LIVE&&!rsLeft())return false;return !!chained||(G.season||1)>1||(G.week||1)>=4;}
 function rgSoonCdHTML(){if(!rsLeft())return `<p class="rgs-w">It is time. Opening the arena, just a moment!</p>`;const v=rsCd(),L=["days","hours","min","sec"];
   return `<div class="rgs-cd noroll" data-rgcd role="timer">${v.map((x,i)=>`<span><b>${x}</b><small>${L[i]}</small></span>`).join("")}</div><p class="rgs-w">${RG_WHEN}</p>`;}
 /* the camp's road to the letter: three chapters, how far each one is */
 function rgSoonRoad(){if(G.casual||typeof upgOn!=="function"||!upgOn())return "";
   return `<span class="rgs-r noroll">${[1,2,3].map(n=>{const d=saArcDone(G,n),p=d?100:saArcOpen(G,n)?Math.round(saArcProg(G,n)*100):0;return `<span class="${d?"ok":""}"><em>Arc ${n}${d?" ✓":""}</em><u style="--p:${p}%"></u></span>`;}).join("")}</span>`;}
+/* past Arc 3: nothing left to wait for (a camp that lent Ploy out waits for her to come home) */
+const rgInvited=()=>!!(G&&!G.casual&&(G.region||regionReady(G)||G.vec&&!G.vec.legacy&&G.vec.end2));
 function rgSoonHTML(m){const live=REGION_LIVE,q=typeof saArcReq==="function"&&!G.casual&&typeof upgOn==="function"&&upgOn(),V=G.vec,done=q&&saArcDone(G,3),loan=done&&V&&!V.legacy&&V.end==="loan"&&!V.end2;
   const li=(ic,t,b,x="")=>`<li><i>${PIC(ic)}</i><span><b>${t}</b><small>${b}</small>${x}</span></li>`;
   return `<div class="wnew wn2 rgs"><div class="rgs-a"><div class="rgs-h"><span>${live?"OPEN TODAY":[..."COMING SOON"].map((c,i)=>c===" "?" ":`<i style="--i:${i}">${c}</i>`).join("")}</span><h2>Four Regions Championship</h2></div>
     <figure><div class="rgs-four" role="img" aria-label="Baibua, Tabtim, Alicia, Chaba">${[0,1,2,3].map(i=>`<i style="--i:${i};background-image:url(${ASSET}rg_four.webp);background-position:${(i*100/3).toFixed(3)}% 0"></i>`).join("")}</div><figcaption>${[["North","Baibua"],["Isan","Tabtim"],["Central","Alicia"],["South","Chaba"]].map(([r,n],i)=>`<span class="c${i}"><b>${n}</b><small>${r}</small></span>`).join("")}</figcaption></figure>
     ${live?"":rgSoonCdHTML()}</div>
     <div class="rgs-b"><h3>${live?"Two ways in":"On opening day, two ways in"}</h3>
-    <ul>${li("envo","Finish Arc 3 in your camp",loan?"Done. Once Ploy is back at the camp, the invitation comes":done?"You did it. The invitation will come to your camp":"Win or lose, the invitation comes",done?"":rgSoonRoad())}
+    <ul>${li("envo","Finish Arc 3 in your camp",live&&rgInvited()?"คุณจบแล้ว จดหมายเชิญมาถึงค่ายแล้ว":loan?"Done. Once Ploy is back at the camp, the invitation comes":done?"You did it. The invitation will come to your camp":"Win or lose, the invitation comes",done||live&&rgInvited()?"":rgSoonRoad())}
     ${li("v_glove","Not there yet? Try the demo","Tap \"Try the Four Regions\" on the title screen: 1 region, apart from your camp")}</ul>
     <p class="wn2f">Kru Daeng says: a Lv.18 fighter is enough to start</p></div></div>
-    <div class="mfoot">${live?`<button class="btn ghost" data-act="rgsoonok">Later</button><button class="btn primary" data-act="rgsoontry">Try it now ▸</button>`:`<button class="btn primary" data-act="rgsoonok">${m&&m.back?"Back":"Back to training ▸"}</button>`}</div>`;}
+    <div class="mfoot">${live?rgInvited()?`<button class="btn primary rgs-go" data-act="rgsoonmail">${PIC("envo")}เปิดจดหมายเชิญ ▸</button>`:`<button class="btn" data-act="rgsoontry">ลองเดโม</button>${G.casual?"":`<button class="btn primary rgs-go" data-act="rgsoonway">ดูทางไปต่อ ▸</button>`}`:`<button class="btn primary" data-act="rgsoonok">${m&&m.back?"Back":"Back to training ▸"}</button>`}</div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.rgsoon=rgSoonHTML;
 /* the locked Arc 4 card on the story map */
 const rgSoonCard=()=>`${rgSoonCdHTML()}<button class="btn gold" data-act="rgsoonopen">See how to get in</button>`;
@@ -30597,11 +30602,18 @@ const rgSoonCard=()=>`${rgSoonCdHTML()}<button class="btn gold" data-act="rgsoon
  const _b=ACT.closeModalBg;ACT.closeModalBg=function(d,e){if(UI.modal&&UI.modal.type==="rgsoon"&&e&&e.target.classList.contains("overlay")){ACT.rgsoonok();return;}return _b.apply(this,arguments);};
  Object.assign(ACT,{rgsoonopen:()=>{UI.modal={type:"rgsoon",back:UI.modal&&UI.modal.type==="arcmap"?UI.modal:null};render();},
   rgsoonok:()=>{const b=UI.modal&&UI.modal.back;seen();UI.modal=b||null;save();render();},
+  /* the invitation, now: it is written on the spot if this week's post has not brought it yet */
+  rgsoonmail:()=>{seen();if(!G.region)regionStart(G);try{regionLoad().catch(()=>{});}catch(e){}const m=[...(G.mail||[])].filter(x=>x.kind==="letter"&&x.tone==="naka").sort((a,b)=>(b.season||1)*60+b.wk-(a.season||1)*60-a.wk)[0];save();AU.sfx&&AU.sfx("gift");if(m)ACT.mopen({v:m.id});else ACT.mail({});},
+  /* the way there: the story map on the step this camp is at, with a line saying where it leads */
+  rgsoonway:()=>{seen();save();ACT.arcmap({v:saCurArc(G),src:"rgsoon"});},
   rgsoontry:()=>{seen();save();UI.modal=null;if(typeof twGo==="function")twGo("trial");}});}
 /* the clock: only the numbers on screen change, nothing is drawn again until it reaches zero */
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined"){const calm=()=>{try{return matchMedia("(prefers-reduced-motion:reduce)").matches;}catch(e){return true;}};
-  setInterval(()=>{try{const L=document.querySelectorAll("[data-rgcd]");if(!L.length)return;if(!rsLeft()){render();return;}const v=rsCd();
+  setInterval(()=>{try{const L=document.querySelectorAll("[data-rgcd]");if(!L.length)return;if(!rsLeft()){if(!REGION_LIVE)REGION_LIVE=true;render();return;}const v=rsCd();
     L.forEach(d=>d.querySelectorAll("b").forEach((b,i)=>{if(b.textContent===v[i])return;b.textContent=v[i];if(b.animate&&!calm())b.animate([{transform:"translateY(-5px)"},{transform:"translateY(2px)"},{transform:"none"}],{duration:180,easing:"ease-out"});}));}catch(e){}},1000);}
+/* a page that is open when the clock runs out: the chapter opens under the player, and the window comes up at the next quiet moment on the camp page */
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined"&&!REGION_LIVE)var RG_FLIP=setInterval(()=>{if(!REGION_LIVE&&rsLeft())return;REGION_LIVE=true;if(typeof G!=="undefined"&&G){if(UI.modal||UI.scene||UI.fight||UI.montage||UI.tab!=="home"||typeof onStage==="function"&&onStage())return;clearInterval(RG_FLIP);if(rgSoonDue()){UI.modal={type:"rgsoon"};try{AU.sfx("level");}catch(e){}}}else clearInterval(RG_FLIP);render();},2000);
+if(typeof UPG_MODAL!=="undefined"){const o=UPG_MODAL.arcmap;if(o)UPG_MODAL.arcmap=function(){const h=o.apply(this,arguments);return UI.arcFrom==="rgsoon"&&G&&!G.region?`<div class="rgway"><img src="${faceSrc("coach")}" alt=""><p>${G.vec&&G.vec.end==="loan"&&!G.vec.end2?"รอพลอยกลับมาที่ค่ายก่อน แล้วจดหมายเชิญจะมา":"ทำด่านที่มีหมุดต่อไปจนจบ Arc 3 แล้วจดหมายเชิญศึกสี่ภาคจะมาเอง"}</p></div>${h}`:h;};}
 
 /* v1.91.567 (Man 28 Dec: "a popup that takes feedback, so people can send it from inside the game"). Same post box as the one in Settings (ONL.send → our private Discord room);
    here it takes two taps: a face, what it is about, and words only if she feels like it. Asks by itself once per patch and device, a few weeks into the new version, on a quiet camp page.
@@ -30697,7 +30709,7 @@ if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval((
 {const T=(n,o)=>{try{window.MTM_STATS&&MTM_STATS.track(n,o||{});}catch(e){}},W=(k,f)=>{if(typeof ACT==="undefined"||typeof ACT[k]!=="function")return;const o=ACT[k];ACT[k]=function(d,e){try{f(d||{},e);}catch(x){}return o.apply(this,arguments);};},g=()=>typeof G!=="undefined"&&G&&G.player?G:null;
  /* the popups: how long they were read, and which way out */
  let pop=null;const mt=()=>UI.modal&&UI.modal.type;setInterval(()=>{try{const m=mt();if(["whatsnew","rgsoon","fbpop","demopick","demoend"].includes(m)){if(!pop||pop.m!==m)pop={m,t:Date.now(),id:UI.modal.id||null};}else if(pop){T("popup_read",{type:pop.m,id:pop.id,s:Math.round((Date.now()-pop.t)/1000)});pop=null;}}catch(e){}},500);
- W("newsok",()=>T("popup_ok",{type:"whatsnew",id:UI.modal&&UI.modal.id||null}));W("rgsoonok",()=>T("popup_ok",{type:"rgsoon"}));W("rgsoontry",()=>T("popup_ok",{type:"rgsoon_try"}));W("rgsoonopen",()=>T("rgsoon_open",{from:mt()||"page"}));
+ W("newsok",()=>T("popup_ok",{type:"whatsnew",id:UI.modal&&UI.modal.id||null}));W("rgsoonok",()=>T("popup_ok",{type:"rgsoon"}));for(const k of ["rgsoonmail","rgsoonway"])W(k,()=>T("popup_ok",{type:k,arc:g()&&typeof saCurArc==="function"?saCurArc(G):null}));W("rgsoontry",()=>T("popup_ok",{type:"rgsoon_try"}));W("rgsoonopen",()=>T("rgsoon_open",{from:mt()||"page"}));
  W("fbpopen",()=>T("feedback_open",{from:mt()||UI.tab}));
  /* the truck and the map */
  /* the chapter's own file arrives later, so its buttons are wrapped when they exist */

@@ -974,7 +974,9 @@ const TIER={local:{name:"区级",win:4000,lose:2000,rep:1.5},district:{name:"县
   quest:{name:"非正式比赛",win:0,lose:0,rep:.4,off:1},dm:{name:"死斗赛",win:0,lose:0,rep:.5,off:1},beast:{name:"奇葩比赛",win:7000,lose:2500,rep:1,off:1},lab:{name:"挑战维克特拳馆",win:18000,lose:8000,rep:3}};
 // v1.90 (hidden): ศึกชิงเจ้าสี่ภาค — the regional chapter lives in region.js (+ road.js) and loads only once the chapter opens.
 // Off for players until the whole chapter ships; #regiondev turns it on for testing on this device.
-const REGION_LIVE=false;
+/* v1.91.568 (Man 28 Dec: "open it by itself when the countdown ends"): 30 Dec 2026, 18:00 in Thailand. rgsoon.js turns it on for a page that is already open */
+const RG_AT=Date.UTC(2026,11,30,11,0);
+let REGION_LIVE=Date.now()>=RG_AT;
 TIER.region={name:"四地区冠军赛",win:12000,lose:5000,rep:2.5,off:1};
 function regionOn(){if(REGION_LIVE)return true;try{if(typeof location!=="undefined"&&/regiondev/.test(location.hash||""))localStorage.setItem("mtm_regiondev","1");return localStorage.getItem("mtm_regiondev")==="1";}catch(e){return false;}}
 const regionReady=G=>{const V=G.vec;if(V&&!V.legacy&&V.end2&&absWeek(G)>=(V.end2Abs||0)+2)return true;
