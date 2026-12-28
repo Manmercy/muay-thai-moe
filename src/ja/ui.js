@@ -784,14 +784,14 @@ function sgoalHTML(){if((G.season||1)<2||G.casual)return "";const g=sgOf(G);
   return `<div class="sgline${g.done?" ok":""}" style="--p:${pct}%"><b>🎯 ${S.n}</b><span>${now}</span></div>`;}
 /* v1.91.357 (Man: weeks 1–3 felt crowded) — a new camp sees only what it needs; the rest opens in week 4 with a card saying what's new.
    Only camps started from this version (G.ob); older saves keep everything as it was. */
-const OB_OPEN={tips:4,news:4,yt:4,xpop:4};
+const OB_OPEN={tips:4,news:4,yt:4,xpop:12};
 /* v1.91.516: camps on the one-thing-a-week timetable get news, the year event and the Christmas poster at week 7, and Kru Daeng's advice from the start */
-const OB_OPEN2={tips:1,news:7,yt:7,xpop:7};
+const OB_OPEN2={tips:1,news:7,yt:7,xpop:12}; /* v1.91.571: the festival poster waits for week 12, like the festival letters */
 function obOpen(k){try{return !(G&&G.ob&&(G.season||1)===1&&(G.week||1)<((typeof lean2==="function"&&lean2()?OB_OPEN2:OB_OPEN)[k]||1));}catch(e){return true;}}
 /* v1.91.522: one week only — it used to stay four weeks until closed */
 function obCardHTML(){if(!G.ob||(G.season||1)!==1||G.week!==(typeof lean2==="function"&&lean2()?7:4)||(G.flags&&G.flags.obSeen))return "";
   return `<section class="px guide obnew"><img class="gface" src="${faceSrc("coach")}" alt="クルー・デーン"><div class="gtxt"><b>🔓 ジムが落ち着いてきた。新しい要素が解放</b>
-    <ul>${typeof lean2==="function"&&lean2()?"":"<li><b>クルー・デーンのアドバイス</b>が毎週ホームに出ます</li>"}<li><b>ムエタイニュース</b>が画面上に流れ、ジムの周りの動きを伝えます</li>${typeof xmasOn==="function"&&xmasOn()?`<li><b>クリスマスイベント</b>が始まった</li>`:""}<li>マネージャーの名前と服装は <b>設定 → キャラを編集</b> で変えられる</li></ul></div>
+    <ul>${typeof lean2==="function"&&lean2()?"":"<li><b>クルー・デーンのアドバイス</b>が毎週ホームに出ます</li>"}<li><b>ムエタイニュース</b>が画面上に流れ、ジムの周りの動きを伝えます</li>${typeof xmasOn==="function"&&xmasOn()&&evOpen(G)?`<li><b>クリスマスイベント</b>が始まった</li>`:""}<li>マネージャーの名前と服装は <b>設定 → キャラを編集</b> で変えられる</li></ul></div>
     <button class="xbtn" data-act="obseen" aria-label="閉じる">✕</button></section>`;}
 function homeHTML(){const R=roster(G);
   let guide="";const nb=coachOn()&&G.guideHidden!==G.week&&typeof nbStep==="function"?nbStep():null;
