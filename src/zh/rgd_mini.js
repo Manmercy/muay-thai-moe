@@ -14,7 +14,7 @@ const RG_MAS={st:null,N:6,DUR:1.15,el(){return document.getElementById("rgmas");
   el.onclick=e=>{const b=e.target.closest("[data-ms]");if(!b)return;if(b.dataset.ms==="go")this.start();else if(b.dataset.ms==="end")this.close();};
   el.onpointerdown=e=>{if(!e.target.closest(".rmst,[data-mstap]"))return;const S=this.st;if(S&&S.phase==="play"){e.preventDefault();this.tap();}};el.oncontextmenu=e=>e.preventDefault();
   if(!this.kd){this.kd=e=>{const S=this.st;if(S&&S.phase==="play"&&(e.key===" "||e.key==="Enter")){e.preventDefault();if(!e.repeat)this.tap();}};document.addEventListener("keydown",this.kd);}
-  RMK.music(this.st,"date");this.draw();RMK.loop(this);},
+  RMU.H=0;RMK.music(this.st,"rm_spa");this.draw();RMK.loop(this);},
  draw(){const S=this.st;if(!S)return;const f=this.f();
   RMK.hud(this,S.phase==="end"?`<span class="sp"></span><b>莲花他绍水疗</b><span class="sp"></span>`:`<img id="msface" src="${faceSrc(f.id,S.mood)}" alt=""><span class="sp"><b>${esc(f.name)}</b><small id="mssay">疲劳 ${Math.round(f.fatigue||0)}</small></span><span>客人 <b>${Math.min(S.i+1,S.ids.length)}</b>/${S.ids.length}</span>`);
   if(S.phase==="intro"){RMK.pan(this,`<h3>古法按摩</h3>`+RMK.who("baibua","happy","圆圈会往筋上的点缩小，刚好重叠的时候点下去哦"));RMK.ctl(this,`<button class="btn primary" data-ms="go">开始按摩 ▸</button>`);}
@@ -73,7 +73,7 @@ const RG_RKT={st:null,MARK:240,PX:5,mk(){return this.st&&this.st.mark||this.MARK
   el.onclick=e=>{const b=e.target.closest("[data-rk]");if(!b)return;const a=b.dataset.rk;if(a==="go"||a==="next")this.next();else if(a==="end")this.close();};
   el.onpointerdown=e=>{if(e.target.closest("[data-rkhit],.rmst")){e.preventDefault();this.hit();}};
   if(!this.kd){this.kd=e=>{if(this.st&&(e.key===" "||e.key==="Enter")&&["aim","pow","fly"].includes(this.st.phase)){e.preventDefault();if(!e.repeat)this.hit();}};document.addEventListener("keydown",this.kd);}
-  RMK.music(this.st,"mini");this.draw();RMK.loop(this);},
+  RMU.H=0;RMK.music(this.st,"rm_rocket");this.draw();RMK.loop(this);},
  who(){return this.st.who||"碧哥";},
  draw(){const S=this.st;if(!S)return;RMK.hud(this,`<span>火箭 <b>${Math.min(3,S.n+(S.phase==="show"||S.phase==="end"?0:1))||1}</b>/3</span><span class="sp center"><span>${S.phase==="fly"?"上升":"最高"} <b id="rkalt">${S.phase==="fly"?0:S.best}</b> 米</span></span><span>目标 <b>${this.mk()}</b> 米</span>`);
   const B=t=>`<button class="btn primary" data-rkhit>${t}</button>`;
@@ -85,10 +85,10 @@ const RG_RKT={st:null,MARK:240,PX:5,mk(){return this.st&&this.st.mark||this.MARK
  aim(){const S=this.st;Object.assign(S,{phase:"aim",t0:performance.now(),fly:null,alt:0,dx:0,P:[]});this.draw();},
  hit(){const S=this.st,now=performance.now();if(!S||now-(S.last||0)<140)return;S.last=now;
   if(S.phase==="aim"){S.lockAng=S.ang;S.phase="pow";S.t0=now;RMK.pop(this,S.W/2,S.H*.42,Math.abs(S.ang)<5?"笔直！":Math.abs(S.ang)<13?"差点就直了":"歪了哦",Math.abs(S.ang)<5?"p":Math.abs(S.ang)<13?"g":"m");RMK.sfx("choose");this.draw();}
-  else if(S.phase==="pow"){const a=Math.abs(S.lockAng),p=S.pow,boom=p>95,pf=p<78?p/78*.8:p<=92?1:1-(p-92)/20;S.phase="fly";S.fly={t:0,boom,tgt:Math.round(330*Math.cos(a*Math.PI/180)**6*pf),ang:S.lockAng,B:[{t:1.35},{t:2.55}]};RMK.sfx("whlaunch");this.draw();}
+  else if(S.phase==="pow"){const a=Math.abs(S.lockAng),p=S.pow,boom=p>95,pf=p<78?p/78*.8:p<=92?1:1-(p-92)/20;S.phase="fly";S.fly={t:0,boom,tgt:Math.round(330*Math.cos(a*Math.PI/180)**6*pf),ang:S.lockAng,B:[{t:1.35},{t:2.55}]};RMU.H=2;RMK.sfx("rgwhee");this.draw();}
   else if(S.phase==="fly"){const F=S.fly,b=F.B.find(b=>!b.g&&F.t>b.t-.55&&F.t<b.t+.3);if(!b||F.boom||F.done)return;const d=Math.abs(F.t-b.t);b.g=d<.12?"p":d<.26?"g":"m";const up=b.g==="p"?15:b.g==="g"?8:0;F.tgt+=up;F.kick=up?F.t:F.kick;RMK.pop(this,S.W/2+70,S.ry,up?`+${up} 米`:"没按到",b.g);RMK.sfx(up?"whflame":"miss");if(up)RMK.burst(S,S.rx,S.ry+40,26,["#ffd34d","#ff8a3a","#fff3b0"],220,120,.7,7);}},
  land(){const S=this.st,F=S.fly,h=F.boom?0:F.tgt,ok=h>=this.mk();const line=F.boom?"风把黑烟吹满整个广场，观众哄堂大笑":ok?"整个庙会的人都仰头看到脖子快断了":h>=180?"飞得漂亮，不过还没冲到天顶":Math.abs(F.ang)>20?"歪向稻田，村民乱成一团四处闪躲":"才飞一点点就没力了";
-  S.shots.push({ang:F.ang,h,boom:F.boom,line});S.best=Math.max(S.best,h);S.n++;S.phase="show";this.draw();},
+  S.shots.push({ang:F.ang,h,boom:F.boom,line});S.best=Math.max(S.best,h);S.n++;S.phase="show";RMU.H=0;if(ok)RMK.sfx("rgcrowd");this.draw();},
  step(dt,now){const S=this.st;S.dt=dt;const e=(now-(S.t0||now))/1000;
   if(S.phase==="aim")S.ang=Math.sin(e*(1.6+S.n*.35)*Math.PI)*38;
   if(S.phase==="pow")S.pow=(1-Math.cos(e*(1.1+S.n*.25)*Math.PI))/2*100;
@@ -164,7 +164,7 @@ const RG_SAIL={st:null,T:30,tt(){return this.st&&this.st.storm?36:this.T;},el(){
    for(const s of [-1,1])if(Math.random()<.8)S.rocks.push({X:s*(1.6+Math.random()*2.6),d:28,r:.3+Math.random()*.25,k:Math.floor(Math.random()*3)});S.nr=t+Math.max(.55,1.05-t*.014)*(S.storm?.9:1);}
   if(t>=S.ns&&t<this.tt()-3){for(let i=0;i<3;i++)S.shells.push({X:S.path,d:27+i*2.4});S.ns=t+2.1;}
   if(t>=S.ng&&!S.gust&&t<this.tt()-3){S.gust={X:0,d:27,L:9};S.ng=t+4.4+Math.random()*1.2;}
-  const bd=this.C/this.F0;for(const r of S.rocks){const p=r.d;r.d-=v*dt;if(r.in&&!r.hit&&p>bd-.35&&r.d<=bd+.25){const q=Math.abs(r.X-S.X);if(q<r.r+.13){r.hit=1;r.near=1;S.hits++;S.gap-=11;S.shake=.35;S.vx=(S.X>=r.X?1:-1)*1.6;RMK.sfx("whthud");RMK.pop(this,this.sx(S.X),S.by-90,"撞礁了！","m");RMK.burst(S,this.sx(S.X),S.by,28,["#e8f7ff","#9be0ff","#c9bfa8"],300,520,.8,7);}
+  const bd=this.C/this.F0;for(const r of S.rocks){const p=r.d;r.d-=v*dt;if(r.in&&!r.hit&&p>bd-.35&&r.d<=bd+.25){const q=Math.abs(r.X-S.X);if(q<r.r+.13){r.hit=1;r.near=1;S.hits++;S.gap-=11;S.shake=.35;S.vx=(S.X>=r.X?1:-1)*1.6;RMK.sfx("rgbump");RMK.sfx("rgsplash");RMK.pop(this,this.sx(S.X),S.by-90,"撞礁了！","m");RMK.burst(S,this.sx(S.X),S.by,28,["#e8f7ff","#9be0ff","#c9bfa8"],300,520,.8,7);}
      else if(r.d<bd-.2&&!r.near&&q<r.r+.27){r.near=1;S.near++;S.gap=Math.min(100,S.gap+2);RMK.pop(this,this.sx(S.X)+50,S.by-70,"好险！","g");RMK.sfx("tick");}}}
   S.rocks=S.rocks.filter(r=>r.d>1.05);
   for(const s of S.shells){s.d-=v*dt;if(!s.got&&s.d<bd+.4&&s.d>bd-.5&&Math.abs(s.X-S.X)<.24){s.got=1;S.sh++;S.gap=Math.min(100,S.gap+2.5);try{AU.coin&&AU.coin(S.sh%8);}catch(e){}RMK.burst(S,this.sx(s.X),S.by-20,10,["#ffd34d","#ffc2dc","#fff"],170,200,.6,6);}}S.shells=S.shells.filter(s=>s.d>1.1&&!s.got);
@@ -172,7 +172,7 @@ const RG_SAIL={st:null,T:30,tt(){return this.st&&this.st.storm?36:this.T;},el(){
   S.gap=Math.min(100,S.gap+(S.boost>0?7:-(S.storm?2.6:2.7))*dt);const g=document.getElementById("slgap"),B=document.getElementById("slbar"),T=document.getElementById("slt");if(g)g.style.width=Math.max(0,S.gap)+"%";if(B)B.classList.toggle("low",S.gap<30);if(T)T.textContent=Math.max(0,Math.ceil(this.tt()-t));
   if(S.storm&&t>(S.nl||4)){S.nl=t+5+Math.random()*4;S.fl=.3;RMK.sfx("whthud");}S.fl=Math.max(0,(S.fl||0)-dt);
   if(S.gap<=0||t>=this.tt())this.finish(S.gap>0);},
- sail(){const S=this.st;if(!S||S.phase!=="play")return;if(!S.hot||!S.gust){RMK.sfx("miss");return;}S.gust=null;S.hot=false;S.boost=1.9;S.gusts++;S.gap=Math.min(100,S.gap+9);const b=document.getElementById("slsail");if(b){b.classList.remove("hot");b.textContent="张帆";}RMK.sfx("whlaunch");RMK.pop(this,this.sx(S.X),S.by-130,"满帆！","p");},
+ sail(){const S=this.st;if(!S||S.phase!=="play")return;if(!S.hot||!S.gust){RMK.sfx("miss");return;}S.gust=null;S.hot=false;S.boost=1.9;S.gusts++;S.gap=Math.min(100,S.gap+9);const b=document.getElementById("slsail");if(b){b.classList.remove("hot");b.textContent="张帆";}RMK.sfx("rgwind2");RMK.pop(this,this.sx(S.X),S.by-130,"满帆！","p");},
  finish(win){const S=this.st;if(S.phase!=="play")return;S.win=win;S.phase="out";S.fin=0;S.bang=0;S.shells=[];S.gust=null;S.boost=0;S.side=S.X>0?-1:1;RMK.ctl(this,"");if(!win){S.gap=0;RMK.sfx("miss");}},
  sx(X){const S=this.st;return (S.W||340)/2+(X-(S.cam||0))*this.hw();},
  rock(k){return RMK.pix("karst"+k,56,64,x=>{const S=[[6,60,9,30,16,12,24,4,33,8,40,20,47,34,51,60],[4,60,7,40,14,26,20,30,26,8,36,3,44,16,48,44,52,60],[3,60,8,44,18,36,28,24,38,28,46,42,53,60]][k];RMK.poly(x,"#8d86a8",...S);const T=[[24,4,33,8,40,20,47,34,51,60,34,60,30,34,26,18],[36,3,44,16,48,44,52,60,38,60,34,36,32,16],[28,24,38,28,46,42,53,60,34,60,30,42]][k];RMK.poly(x,"#5b5480",...T);

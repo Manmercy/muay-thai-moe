@@ -2095,7 +2095,7 @@ const REGION={
     /* v1.91.50 (playtest): a quick trip to a region you know — no drive, no hotel menu, no shop; the nights are rest */
     const fight=(cb)=>T.local?this.localRun(b,T,cb):typeof rfBout==="function"?rfBout(b,T,cb):openFight(b,cb); /* v1.91.533: the province champion walks in with her own habit */
     if(T.quick&&this.canQuick(G,dest)){this.arrive(G,T,P,null);fight(()=>{const n=P.nights||0;if(n){for(const f of roadRiders(G))f.fatigue=Math.max(0,(f.fatigue||0)-10*n);}
-      G.log=G.log||[];G.log.push(`回到拳馆，行程：${ROAD_DEST[dest].name}${n?` · 住饭店 ${n} 晚 疲劳 −${10*n}`:""}`);save();done();});return;}
+      try{if(RMU.T(AU.mode))AU.startMusic("hub");}catch(e){}G.log=G.log||[];G.log.push(`回到拳馆，行程：${ROAD_DEST[dest].name}${n?` · 住饭店 ${n} 晚 疲劳 −${10*n}`:""}`);save();done();});return;}
     ROAD.open(dest,{paid:true,plan:P,onArrive:(P2,front)=>{this.arrive(G,T,P2||P,front);window.__rgHotelR=ROAD_DEST[dest].r;const go=()=>this.hotel(b,T,()=>fight(()=>this.night(T,P2||P,1,done))),A=this.firstArrive(G,ROAD_DEST[dest].r,dest),Bp=this.provArrive(G,dest,!!A);T.fa=A?1:0;
       const goB=()=>Bp?playScene(Bp,go,{bg:RG_RBG[ROAD_DEST[dest].r],look:"casual"}):go();
       if(A){playScene(A,goB,{bg:"gas_station",look:"casual"});}else goB();}});},
@@ -2169,7 +2169,7 @@ const REGION={
     const oddL=RG_ODD[r]||[],oddOn=!back&&oddL.length&&girls.length&&Math.random()<.4,odd=oddOn?oddL[Math.floor(Math.random()*oddL.length)]:null,og=girls.length?girls[Math.floor(Math.random()*girls.length)]:null,
       oddStep=odd&&og?[{inject:G2=>{const X=RG_ODD_FX[odd.fx]||RG_ODD_FX.none;X[1](G2);return [{n:"nar",t:odd.t.replace(/\{g\}/g,og.name)+(X[0]?` · ${X[0]}`:"")}];}}]:[];
     
-    playScene([...(back?[]:[{n:"nar",t:nights>1?`第 ${n} 晚 · ${D.name}`:`今晚全馆住在${D.name}`}]),...oddStep,{n:"nar",t:!back?"今晚做什么好？":T.didN<3?"还不晚，接下来做什么？":"夜深了，困了吗？",choice}],()=>{
+    playScene([...(back?[]:[{n:"nar",t:nights>1?`第 ${n} 晚 · ${D.name}`:`今晚全馆住在${D.name}`}]),...(back||typeof svKept!=="function"?[]:svKept(G,T)),...oddStep,{n:"nar",t:!back?"今晚做什么好？":T.didN<3?"还不晚，接下来做什么？":"夜深了，困了吗？",choice}],()=>{
       /* v1.91.78 (Man): the hotel souvenir shop — buy as many as you like, the night is still yours */
       if(T.goShop){T.goShop=0;this.shop(T,()=>{T.backShop=1;this.night(T,P,n,done);},1,1);return;}
       if(!T.sleep){T.menuBack=0;T.backShop=1;this.night(T,P,n,done);return;}T.sleep=0;this.night(T,P,n+1,done);},{bg:this.hotelBg[r],look:"casual"});},
@@ -2191,20 +2191,20 @@ const REGION={
       {t:`买伴手礼${D.name}（不花时间）`,pic:"ic_bag",fx:()=>{T.goShop=1;}},
       ...(pre?[{t:"直接前往拳场 ▸",pic:"ic_ring",wd:1,hot:1,fx:()=>{T.goRing=1;}}]
         :[{t:"睡觉 ▸ (疲劳 −10)",pic:"ic_bed",wd:1,hot:1,fx:G2=>{T.sleep=1;for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:"大家都睡了，早上醒来神清气爽 · 疲劳 −10"}]}])];},
-  home(T,done){window.__rgHotelR=null;const R=G.region;R.shopSeen=R.shopSeen||{};if(!T.shopDone){T.shopDone=1;if(!R.shopSeen[T.dest]){R.shopSeen[T.dest]=1;this.shop(T,()=>this.home(T,done),1);return;}} /* v1.91.166 (Man): the roadside shop stop only the first time per province — the hotel shop stays open every trip */G.log=G.log||[];G.log.push(`回到拳馆，行程：${ROAD_DEST[T.dest].name}`);save();done();},
+  home(T,done){window.__rgHotelR=null;const R=G.region;try{svTrip(G,T);}catch(e){}R.shopSeen=R.shopSeen||{};if(!T.shopDone){T.shopDone=1;if(!R.shopSeen[T.dest]){R.shopSeen[T.dest]=1;this.shop(T,()=>this.home(T,done),1);return;}} /* v1.91.166 (Man): the roadside shop stop only the first time per province — the hotel shop stays open every trip */try{if(RMU.T(AU.mode))AU.startMusic("hub");}catch(e){}G.log=G.log||[];G.log.push(`回到拳馆，行程：${ROAD_DEST[T.dest].name}`);save();done();},
   /* v1.89.23: the souvenir shop on the way out of town — the only place regional souvenirs are sold; keep buying until you get back on the bus */
   shopIntro:{north:"回程时车子停在路边的伴手礼店，桑皮纸伞挂成一排，漂亮的织布折好放在木桌上",
     isan:"离开城市前，车子停在府立丝绸中心，三角枕堆得像山，帕瓦丝绸挂在玻璃柜里",
     central:"回去之前，车子停在路边的泰式工艺店，孔剧面具从墙上瞪下来，五彩瓷碗排在架上",
     south:"离开城市前，车子停在海边的伴手礼店，皮影人偶透光挂在店门口，玻璃柜里摆着珍珠"},
   shop(T,next,first,hotel){const r=ROAD_DEST[T.dest].r,L=SOUV_IDS.filter(k=>GIFTS[k].souv===r&&(!GIFTS[k].pv||GIFTS[k].pv===T.dest)).sort((a,b)=>(GIFTS[b].pv?1:0)-(GIFTS[a].pv?1:0));if(!L.length){next();return;}
-    G.souv=G.souv||{};const st={};
-    const choice=[...L.map(k=>({t:`${GIFTS[k].name} (${fmt(GIFTS[k].price)}${G.souv[k]?` · 持有 ${G.souv[k]}`:""})`,pic:RTi["sv_"+k]?"sv_"+k:"ic_bag",
-        fx:G2=>{if(G2.cash<GIFTS[k].price){st.no=1;return;}G2.cash-=GIFTS[k].price;G2.souv=G2.souv||{};G2.souv[k]=(G2.souv[k]||0)+1;st.got=k;}})),
-      {t:hotel?"够了，回房间":first?"不买，上车回拳馆":"够了，上车回拳馆",fx:()=>{st.end=1;}}];
-    const pv=L.find(k=>GIFTS[k].pv),head=hotel&&first?[{n:"nar",t:`饭店旁的伴手礼店还亮着灯${pv?` ${GIFTS[pv].name}特产：${ROAD_DEST[T.dest].name}，摆在店门口`:""}`}]:first?[{n:"nar",t:this.shopIntro[r]},{n:"nar",t:"伴手礼贵一点，不过很能讨女孩们欢心 · 可以先买来放着，之后再送（这种店只有旅途中才有）"}]:[];
+    G.souv=G.souv||{};const st={},sold=T.sold=T.sold||{};
+    const choice=[...L.map(k=>({t:sold[k]?`${GIFTS[k].name} (${"已买"})`:`${GIFTS[k].name} (${fmt(GIFTS[k].price)}${G.souv[k]?` · 持有 ${G.souv[k]}`:""})`,dn:sold[k]?1:0,pic:RTi["sv_"+k]?"sv_"+k:"ic_bag",
+        fx:G2=>{if(G2.cash<GIFTS[k].price){st.no=1;return;}G2.cash-=GIFTS[k].price;G2.souv=G2.souv||{};G2.souv[k]=(G2.souv[k]||0)+1;sold[k]=1;st.got=k;}})),
+      {t:hotel?"够了，回房间":first?"不买，上车回拳馆":"够了，上车回拳馆",hot:1,wd:1,pic:hotel?"ic_bed":"ic_ring",fx:()=>{st.end=1;}}];
+    const pv=L.find(k=>GIFTS[k].pv),head=hotel&&first?[{n:"nar",t:`饭店旁的伴手礼店还亮着灯${pv?` ${GIFTS[pv].name}特产：${ROAD_DEST[T.dest].name}，摆在店门口`:""}`}]:first?[{n:"nar",t:this.shopIntro[r]},{n:"nar",t:"贵一点，但很讨她们喜欢 · 每趟每样一件，可以留着以后再送"}]:[];
     playScene([...head,{n:"nar",t:first?"要买什么带回去吗？":"还要再买什么吗？",choice}],()=>{
-      if(st.end){next();return;}if(st.no)toast("钱不够");if(st.got)toast(`已购买：${GIFTS[st.got].name} · 可在“拳馆管理 › 礼物”赠送`);this.shop(T,next,0,hotel);},{bg:this.hotelBg[r],look:"casual"});},
+      if(st.end){next();return;}if(st.no)toast("钱不够");if(st.got)toast(`已购买：${GIFTS[st.got].name} · 可在礼物转盘页面送出`);this.shop(T,next,0,hotel);},{bg:this.hotelBg[r],look:"casual"});},
   /* v1.91.114 (Man): her own night the first time in each province, then her usual nights in turn */
   dateMark(G,cid,dest){const R=G.region;R.dated=R.dated||{};if(RG_DATE[dest]&&!R.dated[dest]){R.dated[dest]=1;return;}R.dateN=R.dateN||{};R.dateN[cid]=(R.dateN[cid]||0)+1;},
   dateLines(cid,D,dest){const R=G.region;if(dest&&RG_DATE[dest]&&!(R.dated||{})[dest])return RG_DATE[dest](G);const P=RG_DATEP[cid];if(P&&P.length)return P[((R.dateN||{})[cid]||0)%P.length](G);

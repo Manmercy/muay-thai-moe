@@ -1521,23 +1521,23 @@ const TUG={st:null,
   start(cb){const R=roster(G),pw=R.length?R.reduce((s,f)=>s+(f.a.power||10)+(f.a.stamina||10),0)/R.length/20:1;
     this.st={p:0,t0:0,prev:0,cb,vis:0,pw:Math.max(.85,Math.min(1.6,pw)),mk:0,dir:1,done:false,ready:false,opp:Math.min(.05,.034+.003*(G.season||1)),heaves:0};this.draw();},
   stop(){cancelAnimationFrame(this.raf);clearTimeout(this.to);clearInterval(this.cd);this.st=null;},
-  go(){const S=this.st;if(!S||S.ready)return;S.ready=true;this.draw();let n=3;const c=document.getElementById("tgcd");
+  go(){const S=this.st;if(!S||S.ready)return;S.ready=true;RMU.H=0;RMK.music(S,"rm_tug");this.draw();let n=3;const c=document.getElementById("tgcd");
     this.cd=setInterval(()=>{n--;const c2=document.getElementById("tgcd");if(n>0){if(c2)c2.textContent=n;AU.sfx&&AU.sfx("ui");return;}
       clearInterval(this.cd);if(c2)c2.remove();if(!this.st)return;S.t0=performance.now();this.say("引けー！！");AU.sfx&&AU.sfx("hit");this.loop();},700);if(c)c.textContent=n;},
   /* v1.91.538 (Man: rapid tapping hurts the hands; the games must be relaxed): one well-timed tap a swing is now enough to win. The first tap in the green band is the
      whole team's heave; tapping outside it still pulls a little, and more taps inside the same swing add no second heave */
   tap(){const S=this.st;if(!S||S.done||!S.t0)return;const inn=S.mk>.36&&S.mk<.64,ok=inn&&!S.used;S.p+=(ok?.095:.011)*S.pw;
-    if(ok){S.used=1;S.heaves++;S.hv=performance.now();this.say("それっ！！ 一緒に引け");AU.sfx&&AU.sfx("whthud");}else AU.sfx&&AU.sfx("tick");this.bump("tgL",ok);},
+    if(ok){S.used=1;S.heaves++;S.hv=performance.now();this.say("それっ！！ 一緒に引け");AU.sfx&&AU.sfx("rgheave");AU.sfx&&AU.sfx("whrise"+Math.min(8,S.heaves));}else AU.sfx&&AU.sfx("tick");this.bump("tgL",ok);},
   heave(){this.tap();},
   bump(id,ok){const b=document.getElementById(id);if(b){b.classList.remove("hit","big");void b.offsetWidth;b.classList.add("hit");if(ok)b.classList.add("big");}},
   say(t){const m=document.getElementById("tgmsg");if(m)m.textContent=t;},
   loop(){const step=()=>{const S=this.st;if(!S||S.done)return;const now=performance.now(),dt=Math.min(.05,S.prev?(now-S.prev)/1000:.016),el=(now-S.t0)/1000;S.prev=now;
       S.mk+=S.dir*dt*.9;if(S.mk>1){S.mk=1;S.dir=-1;}if(S.mk<0){S.mk=0;S.dir=1;}if(S.mk<.34||S.mk>.66)S.used=0;MGA.tug(S,now);
-      if(el>.6)S.p-=S.opp*dt*(1+.3*Math.sin(el*1.7));
+      if(el>.6)S.p-=S.opp*dt*(1+.3*Math.sin(el*1.7));if(el>15||Math.abs(S.p)>.7)RMU.last();RMU.H=S.p>.35?1:0;
       const f=document.getElementById("tgflag"),k=document.getElementById("tgmk"),t=document.getElementById("tgt"),z=document.querySelector(".tug-meter");if(f)f.style.left=(50-Math.max(-1,Math.min(1,S.p))*42)+"%";if(k)k.style.left=(S.mk*100)+"%";if(t)t.textContent=Math.max(0,20-el).toFixed(1);
       if(z)z.classList.toggle("on",S.mk>.36&&S.mk<.64&&!S.used);
       if(S.p>=1||S.p<=-1||el>=20){this.end(S.p>0);return;}this.raf=requestAnimationFrame(step);};this.raf=requestAnimationFrame(step);},
-  end(win){const S=this.st;S.done=true;this.say(win?"赤組の勝ち！":"黄組の勝ち…");AU.sfx&&AU.sfx(win?"level":"ui");const cb=S.cb,p=S.p;const cel=()=>{if(this.st!==S)return;MGA.tug(S,performance.now());this.raf=requestAnimationFrame(cel);};this.raf=requestAnimationFrame(cel);this.to=setTimeout(()=>{cancelAnimationFrame(this.raf);this.st=null;cb({win,p});},1700);},
+  end(win){const S=this.st;S.done=true;this.say(win?"赤組の勝ち！":"黄組の勝ち…");AU.sfx&&AU.sfx(win?"level":"ui");if(win)AU.sfx&&AU.sfx("rgcrowd");RMK.back(S);const cb=S.cb,p=S.p;const cel=()=>{if(this.st!==S)return;MGA.tug(S,performance.now());this.raf=requestAnimationFrame(cel);};this.raf=requestAnimationFrame(cel);this.to=setTimeout(()=>{cancelAnimationFrame(this.raf);this.st=null;cb({win,p});},1700);},
   draw(){const el=document.getElementById("minibag");const S=this.st;if(!el||!S)return;
     if(!S.ready){el.innerHTML=`<div class="mbox px tughow"><h2>🪢 綱引き · 遊び方</h2>
       <ol><li>黄色い目印が左右に揺れます。<b>緑の枠に入ったら「引け！」を押す</b> と、全員で一気に引きます</li><li>枠の外でも引けますが、力はずっと弱め。<b>連打はいりません</b></li><li>黄色より先に、旗を<b class="redt">赤</b>の線まで引けば勝ち · 20秒たったら、旗がある側の勝ち</li></ol>

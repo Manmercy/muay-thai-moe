@@ -125,15 +125,15 @@ const EVENTS=[
   {n:"nar",bg:"letter",t:"“诗里猜拳馆已经是你的了。剩下的选手只有一个叫卡蒂的孩子，请替我照顾她 — 猜爷爷”"},
   {n:"nar",bg:"gymdusk",t:"诗里猜拳馆的招牌已经褪色，几乎认不出字。可是里面传来打沙袋的声音"},
   {vid:"kati_meet"}, /* v1.91.374 (Man): an anime clip of Kati at the heavy bag, turning to see you */
-  {n:"kati",f:"surprised",t:"谁！？……等等，你是猜爷爷的孙辈？我是卡蒂啊！那年夏天，我们一起骑车掉进水沟，你还记得吗？"},
+  {n:"kati",f:"surprised",t:"谁呀！…你是差爷爷的孙辈吧！我是卡蒂呀！脸我记得，名字叫什么来着？"},
   /* v1.91.358 (Man): the manager creator is skipped on a first visit, so Kati asks the name here — one box, the default is already filled in */
-  {n:"kati",f:"flustered",t:"……对不起，我只记得脸。你叫什么名字来着？"},
   {ask:"name"},
+  {n:"kati",f:"happy",t:"来得正好！帮我看三拳的节奏，好吗？"},
+  {play:"pbag"}, /* v1.91.567: the bicycle in the ditch is told between the punches */
   {choice:[
    {t:"嗯，爷爷把这间拳馆托付给我了",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"爷爷老是提起你哦！他说你总有一天一定会回来"}]},
    {t:"我想知道这间拳馆还撑不撑得下去",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",t:"撑得下去！只要再有一个人相信这间拳馆，我就证明给大家看"}]}]},
-  {n:"coach",t:"我叫阿丹，孩子们都叫我丹师傅。我是猜师傅的第一个徒弟，在这拳馆待了三十年了"},
-  {n:"coach",t:"我直说，现在这拳馆欠着120,000铢，每个月得还5,000"},
+  {n:"coach",t:"我是丹师傅，你爷爷的第一个徒弟。直说吧，拳馆欠着120,000泰铢，每月还5,000"},
   {n:"kati",f:"happy",t:"你要是肯留下来，我也会继续打下去。请多指教，经理！"}]},
 
  {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[
