@@ -2395,7 +2395,7 @@ div.mdelask{margin:2px 0 8px;padding:8px;box-shadow:inset 0 0 0 2px var(--line);
 @media(prefers-reduced-motion:reduce){.wp-l,.wp-name{animation:none;opacity:1}}
 
 /* v1.91.86: scene portraits centre on the face (--cx = face centre across the picture) */
-.cast .stand{transform:translateX(calc(var(--cx,.5) * -100%))}.cast .stand.off{transform:translateX(calc(var(--cx,.5) * -100%)) scale(.96)}
+.cast .stand{transform:translateX(calc(var(--cx,.5) * -100%));transform-origin:50% 0/* v1.91.577: only the listening one had it, so every change of speaker made a 14 px hop */}.cast .stand.off{transform:translateX(calc(var(--cx,.5) * -100%)) scale(.96)}
 /* v1.91.127: radio game show "แฟนพันแท้มวยเด็ดเจ็ดครก" */
 .qshow{background:radial-gradient(ellipse at 50% 0,#3a2468 0,#160e2c 55%,#0a0616 100%);padding:8px}
 .qs-wrap{margin:auto;width:min(760px,100%);display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:start}
@@ -5493,7 +5493,9 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 /* the hot-streak tag no longer runs under the bout's name */
 .fside{min-width:0}.fside .fn>*{min-width:0}.vsmid{max-width:32vw}
 .skpop .skdet-h.trqh{grid-template-columns:minmax(0,1fr) 40px}
-.m-fplan .fpadv{width:100%;min-height:46px;font-size:15px}.m-fplan .tdesc{min-height:0;margin:2px 0}.m-fplan{gap:8px}
+.m-fplan .tdesc{min-height:0;margin:2px 0}.m-fplan{gap:6px}
+.m-fplan h3{margin:4px 0 0;display:flex;gap:8px;align-items:baseline;line-height:1.3}.m-fplan h3 small{font-size:13px;font-weight:400;color:var(--dim,#b6abd2);line-height:1.3}.m-fplan .tgrid{margin-top:0}.m-fplan .tgrid.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.fp-i{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;font-size:13px;line-height:1.4}.fp-i .stym{text-align:left;margin:0}.fp-i .stym small{display:none}.fp-i>p.meta{margin:0}.fp-b{display:flex;gap:6px}.fp-b .btn{flex:1;min-height:44px;font-size:14px}.m-fplan .ctip{margin:0;padding:4px 8px;line-height:1.35}.m-fplan .cprep{margin:0;padding:6px 10px;min-height:40px;line-height:1.35}
 /* v1.91.517 (Man): delete popup, compact pixel settings */
 .mdelp{text-align:center;width:min(320px,100%)}.mdelp h3{margin:0;font-size:19px}.mdelp p{margin:0;font-size:14px;color:var(--muted)}.mdelb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mdelb .btn{min-height:48px}
 .m-letter .letter{margin-top:0;margin-right:0}.modal.m-letter:has(>.letter){width:min(420px,calc(100vw - 32px));margin:auto}.m-letter:has(>.letter){padding-top:52px}

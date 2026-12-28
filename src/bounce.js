@@ -1,6 +1,6 @@
 /* ================= v1.91.567 (Man, 28 Dec 2026): "lots of bouncy animation, cute effects, but still smooth" =================
    · every key gives when it is pressed and springs back   · the ones that matter throw a little handful of pixel stars or hearts
-   · whoever starts to talk hops, and her mood shows for a moment beside her head   · answers, windows, map pins and cards pop into place one after the other
+   · a strong mood shows for a moment beside the head of whoever talks   · answers, windows, map pins and cards pop into place one after the other
    Only `scale`, `translate`, `rotate` and opacity move (nothing on the page is laid out again), the handful is one small canvas that sleeps when it is empty,
    nothing takes a tap, and people who asked for less motion get none of it. The ring stays as it was. */
 const BN_S="cubic-bezier(.34,1.56,.64,1)",bnCalm=()=>JUICE_RM()||pfxCalm();
@@ -28,17 +28,14 @@ const bnTwin=e=>{if(e.isConnected)return e;const D=e.dataset;if(!D||!D.act)retur
   if(big&&!UI.fight)bnPuff(X,Y,love?["heart","spark"]:k.matches(".rm-pin,.rm-book")?["spark","star"]:["star","dot","spark"],k.matches(".primary,.rm-go,.hot")?9:6);
   setTimeout(()=>{if(k.isConnected)return;const q=bnTwin(k);if(q)bnSpring(q,.8);},16);},true);}
 /* ---------- somebody talks ---------- */
-const BN_M={happy:{k:["spark","star"],n:5,hop:1},flustered:{k:["heart"],n:4,up:1,sway:1},surprised:{b:"bang",jump:1},angry:{b:"mad",shake:1},sad:{b:"drop",sink:1},cry:{b:"drop",sink:1},pout:{k:["puff"],n:3,squash:1}};
-function bnTalk(S,c){const im=document.querySelector(".vn .cast .stand.on:not(.back)");if(!im)return;const key=c.n+"|"+(c.who||""),f=c.f||"",same=BN.who===key,mood=!same||BN.f!==f;BN.who=key;BN.f=f;if(same&&!mood)return;const M=BN_M[f]||{},T=(k,d,e)=>mcAnim(im,k,{duration:d,easing:e||"ease-out"});
-  if(M.sink)T([{translate:"0 0"},{translate:"0 5px",offset:.4},{translate:"0 3px",offset:.8},{translate:"0 0"}],900,"ease-in-out");
-  else if(M.shake)T([{translate:"0 0"},{translate:"-6px 0"},{translate:"6px 0"},{translate:"-4px 0"},{translate:"3px 0"},{translate:"0 0"}],340);
-  else if(M.jump)T([{translate:"0 0"},{translate:"0 -20px",offset:.32},{translate:"0 3px",offset:.62},{translate:"0 -4px",offset:.8},{translate:"0 0"}],440);
-  else if(M.sway)T([{rotate:"0deg"},{rotate:"-1.1deg",offset:.25},{rotate:"1.1deg",offset:.6},{rotate:"0deg"}],720,"ease-in-out");
-  else if(M.squash)T([{scale:"1 1"},{scale:"1.02 .975",offset:.35},{scale:"1 1"}],320,BN_S);
-  else if(M.hop&&!same)T([{translate:"0 0"},{translate:"0 -12px",offset:.24},{translate:"0 2px",offset:.46},{translate:"0 -6px",offset:.66},{translate:"0 0"}],460);
-  else if(!same)T([{translate:"0 0"},{translate:"0 -7px",offset:.35},{translate:"0 1px",offset:.7},{translate:"0 0"}],300);
+/* v1.91.577 (Man, 28 Dec: "the dialogue characters bounce a lot, not every picture has to, or it makes you dizzy"): she stands still when she talks.
+   Only a real shock or real anger moves her, a little; the sign beside her head comes once for each mood of each person in a scene, never two lines running */
+const BN_M={flustered:{k:["heart"],n:3,up:1},surprised:{b:"bang",jump:1},angry:{b:"mad",shake:1},sad:{b:"drop",sink:1},cry:{b:"drop",sink:1}};
+function bnTalk(S,c){const im=document.querySelector(".vn .cast .stand.on:not(.back)");if(!im)return;if(BN.S!==S){BN.S=S;BN.seen={};BN.wait=0;}if(BN.wait>0)BN.wait--;const f=c.f||"",M=BN_M[f],key=c.n+"|"+(c.who||"")+"|"+f;if(!M||BN.wait||BN.seen[key])return;BN.seen[key]=1;BN.wait=3;
+  if(M.shake)mcAnim(im,[{translate:"0 0"},{translate:"-3px 0"},{translate:"3px 0"},{translate:"-2px 0"},{translate:"0 0"}],{duration:260,easing:"ease-out"});
+  else if(M.jump)mcAnim(im,[{translate:"0 0"},{translate:"0 -7px",offset:.4},{translate:"0 0"}],{duration:260,easing:"ease-out"});
   /* the little sign beside her head: past her hair, never over her face */
-  if(!M.k&&!M.b)return;const r=im.getBoundingClientRect(),cx=r.left+r.width*(parseFloat(im.style.getPropertyValue("--cx"))||.5),q=Math.min(r.height*.15,innerWidth*.24),left=im.classList.contains("r"),X=Math.max(24,Math.min(innerWidth-24,cx+(left?-q:q))),Y=Math.max(64,innerHeight*(innerWidth<=760?.255:.215));
+  const r=im.getBoundingClientRect(),cx=r.left+r.width*(parseFloat(im.style.getPropertyValue("--cx"))||.5),q=Math.min(r.height*.15,innerWidth*.24),left=im.classList.contains("r"),X=Math.max(24,Math.min(innerWidth-24,cx+(left?-q:q))),Y=Math.max(64,innerHeight*(innerWidth<=760?.255:.215));
   if(M.k)bnPuff(X,Y,M.k,M.n,M.up?{up:1,g:-30,v:26,T:.95,st:.08}:{v:54,T:.6,st:.02});
   if(M.b){document.querySelectorAll(".bnem").forEach(e=>e.remove());const e=document.createElement("i"),c=bnSp(M.b);e.className="bnem";e.setAttribute("aria-hidden","true");const k=document.createElement("canvas");k.width=c.width;k.height=c.height;k.getContext("2d").drawImage(c,0,0);e.appendChild(k);e.style.cssText=`left:${X}px;top:${Y}px;--w:${c.width*5}px`;document.body.appendChild(e);
     const a=mcAnim(e,M.sink?[{translate:"0 -8px",opacity:0},{translate:"0 0",opacity:1,offset:.25},{translate:"0 26px",opacity:1,offset:.75},{translate:"0 38px",opacity:0}]:[{scale:".2",opacity:0},{scale:"1.35",opacity:1,offset:.22},{scale:"1",offset:.36},{scale:"1.08",offset:.6},{scale:"1",opacity:1,offset:.84},{scale:".7",opacity:0}],{duration:M.sink?1000:820,easing:"ease-out"});if(a)a.onfinish=()=>e.remove();else e.remove();}}
@@ -46,7 +43,6 @@ function bnTalk(S,c){const im=document.querySelector(".vn .cast .stand.on:not(.b
 const bnRow=(L,o={})=>[...L].slice(0,24).forEach((e,i)=>mcAnim(e,[{scale:o.s||".8",translate:o.y===0?"0 0":`0 ${o.y||12}px`,opacity:0},{scale:"1",translate:"0 0",opacity:1}],{duration:o.d||300,delay:(o.w||0)+(o.at?o.at(e,i):i*(o.st||38)),easing:BN_S,fill:"backwards"}));
 {let P={};const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(bnCalm()||typeof G==="undefined")return r;const S=UI.scene,c=S&&S.cur,M=UI.modal,m=M?M.type:"",sel=UI.rgSel||"";
    if(S&&c&&c!==P.c&&!UI.fight){if(c.choice){const L=document.querySelectorAll(".vn .choices>button");if(L.length){bnRow(L,{st:46,y:14});L.forEach((e,i)=>{const q=e.querySelector(".rti,.cpim,img");mcAnim(q,[{rotate:"0deg",scale:"1"},{rotate:"-9deg",scale:"1.12"},{rotate:"7deg",scale:"1.06"},{rotate:"0deg",scale:"1"}],{duration:300,delay:300+i*46,easing:"ease-out"});});}}else if(!c.cg&&c.t)bnTalk(S,c);}
-   if(!S){BN.who=BN.f=null;}
    if(m&&m!==P.m){if(m==="rgtravel"&&!sel){const C=typeof RM_CAMP!=="undefined"?RM_CAMP:[0,0];bnRow(document.querySelectorAll(".rm-pin"),{s:".2",y:0,d:340,w:120,at:e=>Math.hypot((parseFloat(e.style.left)||0)-C[0]/1.95,(parseFloat(e.style.top)||0)-C[1]/3.33)*7});bnRow(document.querySelectorAll(".rm-side>*"),{s:".9",y:30,w:260,st:70});mcAnim(document.querySelector(".rm-camp i"),[{translate:"0 0"},{translate:"0 -9px"},{translate:"0 0"},{translate:"0 -4px"},{translate:"0 0"}],{duration:520,delay:80,easing:"ease-out"});}
      else if(m==="rgplan"){bnRow(document.querySelectorAll(".rmc"),{st:40});}
      else if(m==="rgbook"){bnRow(document.querySelectorAll(".rb-tab"),{st:34,y:-10});bnRow(document.querySelectorAll(".rb-st span,.rb-cups span,.rb-phs figure,.rb-ep li"),{st:26,w:120,s:".7"});}

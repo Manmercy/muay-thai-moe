@@ -5,15 +5,16 @@
    dlGame(id, X)  the frame all of them share: intro → play → out → end, tall keys, tap on the picture, keyboard
    DL1 two buckets up the hill (race) · DL2 which head has the envelope (shell game) · DL3 the emergency lighthouse (send the sun from head to head) · DL5 the bald gate (strike when the shine is gone, three bouts)
    DL6 shouting to stop Kru Thongbai · DL7 reading his handwriting. The fourth letter is a real bout and needs no game of its own.
-   Pictures: until Man's art arrives the students are our own close-cropped fighter (Man, 28 Dec: "use the one we already have, do not paint it over"), the Surat sheet with its teal cloth turned to each girl's colour, and Kru Thongbai is her Lopburi sister in mustard, Kliang in the ring the Lampang one in orange.
-   When bald_sheet and thong_sheet come: DL_ART = ["bald_sheet.webp",.092,.15,.55], DL_THONG = "thong_sheet.webp". */
-const DL_ART=["rgp_surat_sheet.webp",.36,.56,.28],DL_THONG="rgp_lopburi_sheet.webp";
+   Pictures (Man and Codex, 28 Dec): bald_sheet and bald_extra_sheet are the four students, one drawing for all of them, the mustard shirt turned to each girl's colour; thong_sheet and thong_extra_sheet are Kru Thongbai; letters_items holds the props, 4x4. */
+const DL_ART=["bald_sheet.webp",.076,.16,.56],DL_EX="bald_extra_sheet.webp",DL_THONG="thong_sheet.webp",DL_THEX="thong_extra_sheet.webp",DL_IT="letters_items.webp";
+/* one prop: col, row on the 4x4 sheet, drawn w wide with its middle (or its foot, ay 1) at X,Y */
+const dlItem=(x,c,r,X,Y,w,o={})=>{const im=img(DL_IT);if(!im.complete||!im.naturalWidth)return false;const q=im.naturalWidth/4;x.save();x.translate(X,Y);if(o.r)x.rotate(o.r);if(o.f)x.scale(-1,1);if(o.a!=null)x.globalAlpha=o.a;x.imageSmoothingEnabled=true;x.drawImage(im,c*q,r*q,q,q,-w/2,-w*(o.ay==null?.5:o.ay),w,w);x.restore();return true;};
 const DLW={sai:{n:"ใส",h:.135,c:"#ffcf4a"},wao:{n:"วาว",h:.37,c:"#6fe08a"},ngao:{n:"シャドウ",h:.57,c:"#6ab8ff"},kliang:{n:"เกลี้ยง",h:.99,c:"#ff6a5a"}};
 const DL_SH={};
-function dlSheet(k){const im=img(DL_ART[0]);if(DL_SH[k])return DL_SH[k];if(!im.complete||!im.naturalWidth)return im;const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
+function dlSheet(k,ex){const im=img(ex?DL_EX:DL_ART[0]),K=k+(ex?"_x":"");if(DL_SH[K])return DL_SH[K];if(!im.complete||!im.naturalWidth)return im;const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
  try{const D=x.getImageData(0,0,c.width,c.height),d=D.data,H=DLW[k].h;for(let i=0;i<d.length;i+=4){if(d[i+3]<30)continue;const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx?(mx-mn)/mx:0;if(s<DL_ART[3]||mx<.12)continue;const h=((mx===r?(g-b)/(mx-mn):mx===g?2+(b-r)/(mx-mn):4+(r-g)/(mx-mn))/6+1)%1;if(h<DL_ART[1]||h>DL_ART[2])continue;
    const q=H*6,f=q-Math.floor(q),S=Math.min(1,s*.96),V=Math.min(1,mx*(k==="sai"?1.18:1.04)),p=V*(1-S),a=V*(1-S*f),t=V*(1-S*(1-f)),o=[[V,t,p],[a,V,p],[p,V,t],[p,a,V],[t,p,V],[V,p,a]][Math.floor(q)%6];d[i]=o[0]*255;d[i+1]=o[1]*255;d[i+2]=o[2]*255;}x.putImageData(D,0,0);}catch(e){return im;}
- return DL_SH[k]=c;}
+ return DL_SH[K]=c;}
 /* who goes: the girl on the trip who is asked first, or Kati */
 const dlMe=()=>{const L=typeof roster==="function"?roster(G).filter(f=>f.canon&&!f.injury):[];return (L.find(f=>f.id==="kati")||L[0]||G.F.kati).id;};
 const dlTx=(x,t,X,Y,sz,c,al)=>MGA.txt(x,t,X,Y,sz,c||"#fff","#120c22",Math.max(4,sz*.2),al||"center");
@@ -24,7 +25,7 @@ function dlRail(x,W,H,p,g,o,hot){const gw=Math.min(W*.84,420),gx=(W-gw)/2,yy=H-M
 /* like Object.assign, but keeps "get x(){}" alive: some rules depend on the level being played */
 const dlAdd=(o,q)=>Object.defineProperties(o,Object.getOwnPropertyDescriptors(q));
 function dlGame(id,X){const M={st:null,X,el:()=>document.getElementById(id),
- open(done,opt){const el=RMK.shell(id);this.st={phase:"intro",done,opt:opt||{},me:opt&&opt.me||dlMe(),t:0,autoH:1,P:[],star:0};(X.img||[]).concat(DL_ART[0]).forEach(n=>img(n));
+ open(done,opt){const el=RMK.shell(id);this.st={phase:"intro",done,opt:opt||{},me:opt&&opt.me||dlMe(),t:0,autoH:1,P:[],star:0};(X.img||[]).concat(DL_ART[0],DL_IT).forEach(n=>img(n));
   el.onclick=e=>{const b=e.target.closest("[data-dl]");if(!b||!this.st)return;const a=b.dataset.dl;if(a==="go"||a==="again")this.begin();else if(a==="end")this.close();};
   el.onpointerdown=e=>{const S=this.st;if(!S||S.phase!=="play")return;const k=e.target.closest("[data-kd]");if(k){e.preventDefault();if(!k.disabled)this.key(k.dataset.kd);}else if(this.touch&&e.target.closest(".rmst")){e.preventDefault();const q=RMK.q(this,".rmst").getBoundingClientRect();this.touch(e.clientX-q.left,e.clientY-q.top);}};el.oncontextmenu=e=>e.preventDefault();
   this.kd=e=>{const S=this.st;if(!S||e.repeat)return;if(S.phase!=="play"){if((e.key===" "||e.key==="Enter")&&S.phase!=="out"&&document.activeElement===document.body){const b=RMK.q(this,"[data-dl].primary");if(b){e.preventDefault();b.click();}}return;}const m=this.keyOf(e.key);if(m!=null){e.preventDefault();this.key(m);}};document.addEventListener("keydown",this.kd);
@@ -54,7 +55,7 @@ function dlFaces(el,n=0){let wait=0;el.querySelectorAll("canvas[data-dlf]:not([d
 /* ---------- 1) Nan — two buckets up the hill against Sai. Step when the pole is level ----------
    28 Dec (Man: "the buckets are very hard, there is no way to win"): the level moment is twice as long, a good step goes further, a bad one costs less, and Sai runs at half pace while she leads and stops for her head again near the top.
    So it stays a close race to the end. Played with simulated fingers that are 0.07 s late: a normal player won 28%, now 99%; a careless one 7%, now 87%. */
-const DL1=dlGame("rgdl1",{name:"ถังน้ำสองใบ",song:"rm_fknorth",img:["bg_hill.webp"],go:"หาบ!",win:"ถึงก่อน น้ำยังอยู่!",lose:"ใสถึงก่อนนิดเดียว!"});
+const DL1=dlGame("rgdl1",{name:"ถังน้ำสองใบ",song:"rm_fknorth",img:["bg_hill.webp",DL_EX],go:"หาบ!",win:"ถึงก่อน น้ำยังอยู่!",lose:"ใสถึงก่อนนิดเดียว!"});
 dlAdd(DL1,{get TOT(){return 80+mgK()*20;},sc(S){return (S.win?300:0)+(S.w||0)*3+Math.max(0,S.a-S.b)*8+S.a;},
  tip:()=>dlWho("sai","แตะตอนไม้คาน<b>ได้ระดับ</b> ก้าวได้ไกล น้ำไม่หก แตะตอนเอียง ก้าวสั้นแถมกระฉอก ถึงยอดเนินก่อนหนูได้จดหมายเลยค่ะ"),
  hud(){const S=this.st;RMK.hud(this,`<img src="${faceSrc(S.me,"happy")}" alt=""><span class="sp dlrace"><i style="--c:#ff7a5a"><b id="dlA"></b></i><i style="--c:#ffcf4a"><b id="dlB"></b></i></span><span>น้ำ <b id="dlW">${Math.round(S.w==null?100:S.w)}</b>%</span>`);},
@@ -79,7 +80,7 @@ dlAdd(DL1,{get TOT(){return 80+mgK()*20;},sc(S){return (S.win?300:0)+(S.w||0)*3+
   if(!RMK.cover(x,"bg_hill.webp",0,0,W,H*.86,.35+av/this.TOT*.5,.2,1.15))RMK.grad(x,0,0,W,H,"#ffb08a","#7a5a9a");RMK.grad(x,0,H*.4,W,H*.6,"rgba(40,20,50,0)","rgba(40,20,50,.5)");
   const stair=(dx,dy,c,off,k)=>{const i0=Math.floor(av)-Math.ceil(W/sw),i1=Math.floor(av)+Math.ceil(W/sw)+2;for(let i=i0;i<=i1;i++){if(i>this.TOT+30)break;const j=Math.min(i,this.TOT),X=X0+dx+(i-av)*sw,Y=Y0+dy-(j-av)*sh;if(X<-sw||X>W+sw)continue;dlR(x,X,Y,sw+1,H-Y+2,c[1]);dlR(x,X,Y,sw+1,5*z,c[0]);dlR(x,X,Y+5*z,sw+1,3*z,c[2]);for(let r=1;r<9;r++){const q=Y+8*z+r*17*z;if(q>H)break;dlR(x,X,q,sw+1,2*z,c[2]);if((i+r)%2===0)dlR(x,X+sw*.45,q-15*z,2*z,15*z,c[2]);}if((i*11)%7===0)dlR(x,X+2*z,Y-3*z,7*z,4*z,"#5fae5a");if(i===this.TOT){dlR(x,X+14*z,Y-54*z,5*z,54*z,"#3a2418");dlR(x,X+6*z,Y-72*z,22*z,30*z,"#7a1420");dlR(x,X+7*z,Y-71*z,20*z,27*z,"#e2343a");dlR(x,X+10*z,Y-62*z,14*z,4*z,"#2a0c10");dlR(x,X+7*z,Y-71*z,20*z,4*z,"#ff8a80");}}};
   /* Sai's stairs behind, ours in front */
-  stair(20*z,-46*z,["#b7a6c4","#6d5c86","#4e4066"]);{const o=(S.b||0)-av,X=X0+20*z+o*sw+sw/2,Y=Y0-46*z-o*sh;if(X>-60&&X<W+60)this.carry(x,dlSheet("sai"),S.phase==="out"&&!S.win?ROW.win:S.wipe>0?ROW.guard:run?ROW.walk:ROW.idle,S.wipe>0?0:Math.floor(now/110)%4,X,Y,104*z,S.wipe>0?0:Math.sin(now/300)*.3,1);
+  stair(20*z,-46*z,["#b7a6c4","#6d5c86","#4e4066"]);{const o=(S.b||0)-av,X=X0+20*z+o*sw+sw/2,Y=Y0-46*z-o*sh;if(X>-60&&X<W+60){const won=S.phase==="out"&&!S.win,wp=S.wipe>0&&!won;dlShade(x,X,Y,52*z);drawFrame(x,dlSheet("sai",1),won||wp?2:1,won?3:wp?Math.floor(now/170)%2:run?Math.floor(now/110)%4:0,X,Y,112*z);}
     else if(S.phase==="play"){const l=X>0;dlTx(x,l?"ใส ▶":"◀ ใส",l?W-40:40,H*.36,17,"#ffcf4a");}
     if(S.wipe>0){const q=Math.sin(now/60)*9*z;dlR(x,X-13*z+q,Y-108*z,24*z,8*z,"#fff");dlR(x,X-13*z+q,Y-102*z,24*z,3*z,"#cfd8ea");}}
   stair(0,0,["#f0dcae","#a9825a","#7d5c3e"]);
@@ -88,7 +89,7 @@ dlAdd(DL1,{get TOT(){return 80+mgK()*20;},sc(S){return (S.win?300:0)+(S.w||0)*3+
   if(S.phase==="play")dlRail(x,W,H,.5+(S.lv||0)*.44,.36,.185,Math.abs(S.lv)<.42?"#ffd34d":"#fff");RMK.parts(S,x,S.dt||.016);}});
 
 /* ---------- 2) Suphan — which head has the envelope ---------- */
-const DL2=dlGame("rgdl2",{name:"หัวไหนถือซอง",song:"rm_pump",img:["bg_temple.webp"],go:"จับตา!",win:"ตาไวมาก!",lose:"หัวเหมือนกันเกินไป!"});
+const DL2=dlGame("rgdl2",{name:"หัวไหนถือซอง",song:"rm_pump",img:["bg_suphan_yard.webp",DL_EX],go:"จับตา!",win:"ตาไวมาก!",lose:"หัวเหมือนกันเกินไป!"});
 dlAdd(DL2,{RDS:[[3,5,.4],[4,7,.32],[5,9,.27],[5,10,.25],[5,11,.23]],get RD(){const k=mgK();return this.RDS.slice(0,3+Math.ceil(k/2)).map(([n,s,d])=>({n,s:s+k,d:Math.max(.17,d-.02*k)}));},
  tip:()=>dlWho("wao","封筒は私たちの誰かの腰にあります。これから場所を入れ替わりますから、誰だったか覚えて<b>その頭をタップ</b>してください。間違えられるのは一回だけですよ"),
  hud(){const S=this.st;RMK.hud(this,`<img src="${faceSrc(S.me,"happy")}" alt=""><span class="sp"><b>รอบ ${Math.min(this.RD.length,(S.r||0)+1)}/${this.RD.length}</b></span><span class="dlpp">${this.RD.map((_,i)=>i).map(i=>`<i class="${S.R&&S.R[i]!=null?(S.R[i]?"w":"l"):""}"></i>`).join("")}</span>`);},
@@ -111,11 +112,11 @@ dlAdd(DL2,{RDS:[[3,5,.4],[4,7,.32],[5,9,.27],[5,10,.25],[5,11,.23]],get RD(){con
   if(S.m==="rev"&&S.mt>1.05){S.r++;const w=S.R.filter(Boolean).length,l=S.R.length-w;const N=this.RD.length;if(S.r>=N||l>=2){this.over(l<2,l?2:3);return;}this.round();}},
  env(){return RMK.pix("dlenv",22,15,x=>{x.fillStyle="#fff6e0";x.fillRect(1,1,20,13);for(let i=0;i<5;i++){x.fillStyle=i%2?"#d8343a":"#3a6ac8";x.fillRect(1+i*4,1,4,2);x.fillRect(1+i*4,12,4,2);}x.fillStyle="#c9b48a";RMK.poly(x,"#e6d3a4",3,3,19,3,11,9);x.fillStyle="#d8343a";x.fillRect(10,7,3,3);});},
  wm(){return RMK.pix("dlwm",40,36,x=>{x.fillStyle="#2f7a34";x.beginPath();x.ellipse(20,18,18,16,0,0,7);x.fill();x.fillStyle="#7ad06a";for(const a of [8,16,24,31])RMK.poly(x,"#7ad06a",a,4,a+3,3,a+1,12,a+4,20,a,30,a-3,22,a+1,12);x.fillStyle="#d8ffc8";x.fillRect(9,8,6,3);x.fillStyle="#4a3420";x.fillRect(19,0,3,4);});},
- paint(x,W,H,now){const S=this.st,calm=RMK.calm();if(!RMK.cover(x,"bg_temple.webp",0,0,W,H,.62,.6))RMK.grad(x,0,0,W,H,"#ffd9a0","#7a8a5a");RMK.grad(x,0,0,W,H,"rgba(40,16,40,.34)","rgba(40,16,40,.05)","rgba(40,16,40,.5)");
+ paint(x,W,H,now){const S=this.st,calm=RMK.calm();if(!RMK.cover(x,"bg_suphan_yard.webp",0,0,W,H,.62,.6))RMK.grad(x,0,0,W,H,"#ffd9a0","#7a8a5a");RMK.grad(x,0,0,W,H,"rgba(40,16,40,.34)","rgba(40,16,40,.05)","rgba(40,16,40,.5)");
   const N=S.N||[0,1,2].map(i=>({i,p:i})),n=N.length,gy=H*.76,g=Math.min(W/(n+.15),120),z=Math.min(g/46,H*.46/74,3.4),xy=p=>W/2+(p-(n-1)/2)*g,A=S.a,L=N.map(q=>{let X=xy(q.p),Y=gy,d=0,sc=1;if(A&&(A.a===q||A.b===q)){const u=Math.min(1,A.t),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,f=A.a===q,p0=f?A.pa:A.pb,p1=f?A.pb:A.pa;X=xy(p0)+(xy(p1)-xy(p0))*e;d=Math.sin(u*Math.PI)*(f?1:-1);Y=gy+d*H*.055;sc=1+d*.12;}return {q,X,Y,d,sc};}).sort((a,b)=>a.d-b.d);
-  for(const {q,X,Y,sc} of L){const bob=calm||A?0:Math.abs(Math.sin(now/220+q.i*1.3))*4,zz=z*sc;dlShade(x,X,Y,40*zz);if(q.w){const m=Math.min(1,S.melon?1:0);RMK.put(x,this.wm(),X,Y+2,zz*1.05,{ay:1,r:A?Math.sin(now/90)*.5:0,a:m});continue;}
-   const me=S.m==="rev"&&(S.ans===q||q.i===S.k);if(me){const ok=q.i===S.k,jump=Math.abs(Math.sin(S.mt*9))*14;drawFrame(x,dlSheet("wao"),ok?ROW.win:ROW.guard,ok?2+Math.floor(now/130)%2:0,X,Y-(ok?jump:0),74*zz*1.36,false);if(ok)RMK.put(x,this.env(),X,Y-74*zz*1.42-jump,zz*.95);}
-   else{const mv=A&&(A.a===q||A.b===q),hh=74*zz*1.36;drawFrame(x,dlSheet("wao"),mv?ROW.walk:ROW.idle,Math.floor(now/(mv?70:240)+q.i)%4,X,Y-bob,hh,false);if(q.i===S.k&&(S.m==="show"||S.phase==="intro")){const p=1+.12*Math.sin(now/70),ex=X+hh*.02,ey=Y-hh*.2-bob;RMK.put(x,this.env(),ex,ey,zz*.95*p,{r:.1});if(S.m==="show"){x.strokeStyle="#ffd34d";x.lineWidth=5;x.strokeRect(Math.round(ex-15*zz),Math.round(ey-12*zz),Math.round(30*zz),Math.round(24*zz));}}
+  for(const {q,X,Y,sc} of L){const bob=calm||A?0:Math.abs(Math.sin(now/220+q.i*1.3))*4,zz=z*sc;dlShade(x,X,Y,40*zz);if(q.w){const m=Math.min(1,S.melon?1:0);x.globalAlpha=m;drawFrame(x,img(DL_EX),4,A?Math.floor(now/80)%4:0,X,Y+10*zz,74*zz*1.36);x.globalAlpha=1;continue;}
+   const me=S.m==="rev"&&(S.ans===q||q.i===S.k);if(me){const ok=q.i===S.k,jump=Math.abs(Math.sin(S.mt*9))*14;drawFrame(x,img(DL_EX),5,ok?3:1+Math.floor(now/160)%2,X,Y-(ok?jump:0),74*zz*1.36,false);if(ok)dlItem(x,0,1,X,Y-74*zz*1.4-jump,40*zz);}
+   else{const mv=A&&(A.a===q||A.b===q),hh=74*zz*1.36;const key=q.i===S.k&&(S.m==="show"||S.phase==="intro");drawFrame(x,img(DL_EX),0,key?3:mv?1+Math.floor(now/90)%2:0,X,Y-bob,hh,false);if(key){const ex=X,ey=Y-hh*.36-bob;if(S.m==="show"){x.strokeStyle="#ffd34d";x.lineWidth=5;x.strokeRect(Math.round(ex-15*zz),Math.round(ey-12*zz),Math.round(30*zz),Math.round(24*zz));}}
     }
    if(S.m==="pick")dlTx(x,String(q.p+1),X,Y-92*zz-bob,Math.min(30,16*zz*.7),"#ffd34d");}
   if(S.fl>0){/* one flash of sun off a head: only a star, never the whole screen */const u=1-S.fl/.3,X=W*.5,Y=H*.4,R=(W*.42)*Math.sin(u*Math.PI);for(let i=0;i<8;i++){const a=i*.785;for(let k=0;k<9;k++)dlR(x,X+Math.cos(a)*R*k/9-(9-k)*1.6,Y+Math.sin(a)*R*k/9-(9-k)*1.6,(9-k)*3.2,(9-k)*3.2,k<4?"#fff":"#fff0a8");}}
@@ -123,7 +124,7 @@ dlAdd(DL2,{RDS:[[3,5,.4],[4,7,.32],[5,9,.27],[5,10,.25],[5,11,.23]],get RD(){con
   if(S.say&&S.m!=="rev"&&S.m!=="mix"&&S.r===2&&S.melon&&S.N.every(q=>!q.w))dlTx(x,`${G.F[S.me].name}: ${S.say}`,W/2,H*.2,Math.min(19,W/20),"#fff");RMK.parts(S,x,S.dt||.016);}});
 
 /* ---------- 3) Surat — the emergency lighthouse: turn the heads so the sun reaches the boat ---------- */
-const DL3=dlGame("rgdl3",{name:"ประภาคารจำเป็น",song:"rm_photo",img:["bg_pier_south.webp"],go:"ส่องไฟ!",win:"เรือเห็นแสงแล้ว!",lose:"แดดหมดก่อน!"});
+const DL3=dlGame("rgdl3",{name:"ประภาคารจำเป็น",song:"rm_photo",img:["bg_surat_pier.webp",DL_EX],go:"ส่องไฟ!",win:"เรือเห็นแสงแล้ว!",lose:"แดดหมดก่อน!"});
 dlAdd(DL3,{get T(){return 11-mgK()*1.1;},NL(){return 3+Math.min(3,mgK());},
  /* a head: x, y, and what it can look at, in the order it turns: h0-h3 another head, B the boat, g the gull, s the sky, p the fish bucket. Starting positions never solve it */
  LV:[{b:.8,h:[[.24,.74,["s","p","h1"]],[.66,.8,["g","B","p"]]]},{b:.2,h:[[.2,.78,["p","h2","s"]],[.5,.68,["s","B","g"]],[.8,.8,["g","p","h1"]]]},{b:.84,h:[[.16,.8,["s","h2","p"]],[.4,.68,["g","p","h3"]],[.64,.82,["p","s","h1"]],[.86,.7,["g","s","B"]]]}],
@@ -148,7 +149,7 @@ dlAdd(DL3,{get T(){return 11-mgK()*1.1;},NL(){return 3+Math.min(3,mgK());},
  boat(){return RMK.pix("dlboat",46,30,x=>{RMK.poly(x,"#2f7a8a",3,17,43,17,37,28,9,28);RMK.poly(x,"#5fb8c8",3,17,43,17,41,20,5,20);x.fillStyle="#f4ead2";x.fillRect(16,8,16,9);x.fillStyle="#3a5a6a";x.fillRect(18,10,4,4);x.fillRect(25,10,4,4);x.fillStyle="#d8343a";x.fillRect(14,6,20,3);x.fillStyle="#6a4428";x.fillRect(8,3,2,14);x.fillStyle="#ffd34d";x.fillRect(10,3,7,4);});},
  gull(f){return RMK.pix("dlgull"+f,26,14,x=>{x.fillStyle="#fff";if(f)RMK.poly(x,"#fff",1,2,12,7,24,2,14,10,11,10);else RMK.poly(x,"#fff",1,10,12,5,24,10,14,9,11,9);x.fillRect(9,6,8,4);x.fillStyle="#9aa8c0";x.fillRect(2,f?2:9,5,2);x.fillRect(19,f?2:9,5,2);x.fillStyle="#ffb43a";x.fillRect(17,7,3,2);});},
  beam(x,a,b,w,on,now){const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(2,Math.round(d/7)),pu=RMK.calm()?1:.85+.15*Math.sin(now/60);x.save();x.globalCompositeOperation="lighter";for(let q=0;q<3;q++){const s=(q===0?w*2.6:q===1?w*1.5:w*.6)*pu;x.fillStyle=q===0?"rgba(255,150,50,.16)":q===1?"rgba(255,200,90,.34)":on?"#fffbe0":"rgba(255,240,180,.8)";for(let i=0;i<=n;i++){const u=i/n;x.fillRect(Math.round(a[0]+(b[0]-a[0])*u-s/2),Math.round(a[1]+(b[1]-a[1])*u-s/2),Math.ceil(s),Math.ceil(s));}}x.restore();},
- paint(x,W,H,now){const S=this.st;if(!RMK.cover(x,"bg_pier_south.webp",0,0,W,H,W>620?.5:.8,.55))RMK.grad(x,0,0,W,H,"#ff9a7a","#4a3a7a");const low=S.phase==="play"?1-Math.max(0,S.lt/this.T):.2;RMK.grad(x,0,0,W,H,`rgba(40,14,60,${.1+low*.3})`,`rgba(40,14,60,${low*.2})`,`rgba(30,10,40,${.25+low*.25})`);
+ paint(x,W,H,now){const S=this.st;if(!RMK.cover(x,"bg_surat_pier.webp",0,0,W,H,W>620?.5:.8,.55))RMK.grad(x,0,0,W,H,"#ff9a7a","#4a3a7a");const low=S.phase==="play"?1-Math.max(0,S.lt/this.T):.2;RMK.grad(x,0,0,W,H,`rgba(40,14,60,${.1+low*.3})`,`rgba(40,14,60,${low*.2})`,`rgba(30,10,40,${.25+low*.25})`);
   const z=this.z();if(!S.h){S.h=this.LV[1].h.map(([x,y,a])=>({x,y,a,k:0,d:0,q:0}));S.bx=.2;S.l=S.l||0;}
   /* the boat goes round in circles until it sees the light */
   const ok=S.ok>0||S.phase==="out"&&S.win||S.phase==="end"&&S.win,bx=S.bx*W+(ok?0:Math.sin(S.t*2)*16),by=H*.47+Math.sin(S.t*3.1)*3;RMK.put(x,this.boat(),bx,by,2.1*z,{ay:1,f:!ok&&Math.cos(S.t*2)<0,r:Math.sin(S.t*2.4)*.05});if(!ok&&Math.floor(now/400)%2)dlTx(x,"?",bx,by-64*z,26*z,"#fff");
@@ -165,7 +166,7 @@ dlAdd(DL3,{get T(){return 11-mgK()*1.1;},NL(){return 3+Math.min(3,mgK());},
 
 /* 28 Dec (Man: "too short, longer and a little more fun"): four hits a bout, all three bouts are fought, and a clean hit can open a second one at once ("ซ้ำ!") */
 /* ---------- 5) Surin — the bald gate: three of ours against Sai, Wao and Ngao. The shine blinds you; strike the moment it goes ---------- */
-const DL5=dlGame("rgdl5",{name:"ด่านหัวโล้น",song:"rm_fksouth",img:["bg_farm.webp"],go:"ファイト！",win:"ผ่านด่านแล้ว!",lose:"หัวแข็งกว่าที่คิด!",loseGo:1});
+const DL5=dlGame("rgdl5",{name:"ด่านหัวโล้น",song:"rm_fksouth",img:["bg_thong_camp.webp"],go:"ファイト！",win:"ผ่านด่านแล้ว!",lose:"หัวแข็งกว่าที่คิด!",loseGo:1});
 dlAdd(DL5,{OP:["sai","wao","ngao"],get HP(){return 4+Math.floor(mgK()/2);},
  tip:()=>dlWho("sai","หัวพวกหนูแสบตานะคะ <b>รอให้แสงดับ แล้วแตะทันที</b> ใครได้สี่หมัดก่อนชนะคู่นั้น ชนะสองในสามคู่ เข้าบ้านได้เลย"),
  team(){const S=this.st,L=roster(G).filter(f=>f.canon&&!f.injury).map(f=>f.id);const o=[S.me,...L.filter(i=>i!==S.me)].slice(0,3);while(o.length<3)o.push(o[o.length%Math.max(1,o.length)]||S.me);return o;},
@@ -181,7 +182,7 @@ dlAdd(DL5,{OP:["sai","wao","ngao"],get HP(){return 4+Math.floor(mgK()/2);},
   if(S.m==="wait"){const k=S.fk&&Math.abs(S.mt-S.fk)<.11;S.gl+=((k?.45:1)-S.gl)*Math.min(1,dt*22);if(S.mt>=S.w){S.m="open";S.mt=0;S.gl=0;RMK.sfx("tick");const b=document.getElementById("dl5b");if(b)b.classList.add("hot");}}
   else if(S.m==="open"){if(S.mt>S.win0&&S.more){this.next();}else if(S.mt>S.win0){this.blow(0);RMK.pop(this,S.W/2,S.H*.36,"ช้าไป!","m");}}
   else if(S.m==="hit"){const b=document.getElementById("dl5b"),fin=S.a>=this.HP||S.o>=this.HP;if(S.dbl&&S.act===1&&!fin&&S.mt>.2){S.dbl=0;S.m="open";S.mt=0;S.more=1;S.gl=0;S.act=null;S.win0=.6;RMK.sfx("tick");if(b)b.classList.add("hot");return;}if(b)b.classList.remove("hot");if(S.mt>(fin?.95:.42)){if(fin){S.R.push(S.a>=this.HP);const w=S.R.filter(Boolean).length,l=S.R.length-w;S.b++;if(S.b>=3||l>=2){S.b--;this.over(w>=2,w>=2&&!l?3:2);return;}RMK.pop(this,S.W/2,S.H*.25,"คู่ต่อไป!","g");this.bout();}else this.next();}}},
- paint(x,W,H,now){const S=this.st,calm=RMK.calm();if(!RMK.cover(x,"bg_farm.webp",0,0,W,H,.5,.7,1.05))RMK.grad(x,0,0,W,H,"#8fd0ff","#7a5a3a");RMK.grad(x,0,0,W,H,"rgba(20,10,40,.28)","rgba(20,10,40,0)","rgba(20,10,40,.42)");
+ paint(x,W,H,now){const S=this.st,calm=RMK.calm();if(!RMK.cover(x,"bg_thong_camp.webp",0,0,W,H,.5,.7,1.05))RMK.grad(x,0,0,W,H,"#8fd0ff","#7a5a3a");RMK.grad(x,0,0,W,H,"rgba(20,10,40,.28)","rgba(20,10,40,0)","rgba(20,10,40,.42)");
   const h=Math.min(H*.5,W*.62,420),fy=H*.8,b=Math.min(2,S.b||0),op=this.OP[b],id=S.tm?S.tm[b]:S.me,hit=S.m==="hit",e=hit?S.mt:9,me=hit&&S.act===1,ot=hit&&S.act===0,big=me&&S.a>=this.HP||ot&&S.o>=this.HP,ax=W/2-h*.42+(me&&e<.3?h*.16:0)-(ot?Math.max(0,.3-e)*h*.5:0),bx=W/2+h*.42-(ot&&e<.3?h*.16:0)+(me?Math.max(0,.3-e)*h*.7:0);
   dlShade(x,ax,fy,h*.5);dlShade(x,bx,fy,h*.5);const out=S.phase==="out"||S.phase==="end";
   x.save();x.translate(ax,fy);if(ot)x.rotate(-Math.max(0,.3-e)*.6);drawFrame(x,sheetFor(G.F[id]),out?(S.win?ROW.win:ROW.guard):me&&e<.34?ROW.punch:ot&&big?ROW.guard:ROW.guard,out?2+Math.floor(now/160)%2:me&&e<.34?2:Math.floor(now/220)%4,0,0,h,false);x.restore();
@@ -194,7 +195,7 @@ dlAdd(DL5,{OP:["sai","wao","ngao"],get HP(){return 4+Math.floor(mgK()/2);},
 
 /* ---------- 6) Surin — stop Kru Thongbai: he will not raise his hands, so you have to shout ----------
    28 Dec (Man: "confusing, make it easier"): one plain question, two answers, one of them has nothing to do with it; more time, and after three seconds the right key starts to glow. A wrong shout shows the right one */
-const DL6=dlGame("rgdl6",{name:"ห้ามครูทองใบ",song:"rm_tug",img:["bg_camp.webp",DL_THONG,"coach_daeng_sheet.webp"],go:"ห้ามเร็ว!",win:"หมัดหยุดกลางอากาศ!",lose:"ครูแดงลงไปนั่งแล้ว!",loseGo:1,outT:1.7});
+const DL6=dlGame("rgdl6",{name:"ห้ามครูทองใบ",song:"rm_tug",img:["bg_camp.webp",DL_THONG,DL_THEX,"coach_daeng_sheet.webp"],go:"ห้ามเร็ว!",win:"หมัดหยุดกลางอากาศ!",lose:"ครูแดงลงไปนั่งแล้ว!",loseGo:1,outT:1.7});
 Object.assign(DL6,{T:9,
  Q:[["หายไปสามปี! ทำไมไม่เขียนจดหมาย!",["เขาเขียนทุกเดือน!","ข้าวซอยอร่อย!"]],["แล้วเขียนถึงใคร! ฉันไม่เคยได้!",["เขียนถึงครู! จดหมายหลงทาง!","ใจเย็นก่อน!"]],["แล้วนวลน่ะใคร! นอนกอดกันทุกคืน!",["นวลเป็นหมา!","นวลตัวอุ่นมาก!"]]],
  tip:()=>`<p>ครูแดงยืนกอดอกให้ต่อย ไม่สวนสักหมัด <b>อ่านคำถามของครูทองใบ แล้วเลือกคำตอบที่ตอบคำถามนั้น</b> ตอบถูก หมัดจะหยุด</p>`,
@@ -213,7 +214,7 @@ Object.assign(DL6,{T:9,
  paint(x,W,H,now){const S=this.st,calm=RMK.calm(),r=Math.min(2,S.r||0);if(!RMK.cover(x,"bg_camp.webp",0,0,W,H,.5,.4,1))RMK.grad(x,0,0,W,H,"#4a2a6a","#a85a8a");RMK.grad(x,0,0,W,H,"rgba(24,8,40,.45)","rgba(24,8,40,.08)","rgba(24,8,40,.5)");
   const h=Math.min(H*.46,W*.62,400),fy=H*.8,frz=S.m==="sh"&&S.q===0&&S.phase==="play"||S.phase==="out"&&S.win||S.phase==="end"&&S.win,down=(S.phase==="out"||S.phase==="end")&&!S.win,ax=W/2-h*.36,bx=W/2+h*.3,hitk=S.pu>0&&!frz;
   dlShade(x,ax,fy,h*.5);dlShade(x,bx,fy,h*.5);
-  drawFrame(x,img(DL_THONG),frz?ROW.punch:hitk?(Math.floor(S.t*2)%2?ROW.punch:ROW.knee):ROW.guard,frz?2:hitk?2:Math.floor(now/160)%4,ax+(hitk?h*.1:0),fy,h,false);
+  {const last=frz&&S.phase!=="play",ft=last?S.out+1:S.mt;if(frz)drawFrame(x,img(DL_THEX),last&&ft>2?2:1,last&&ft>2?Math.floor(now/260)%4:Math.min(3,Math.floor(ft/(last?.45:.3))),ax+h*.02,fy,h,false);else drawFrame(x,hitk?img(DL_THEX):img(DL_THONG),hitk?0:ROW.guard,hitk?2+Math.floor(S.t*2)%2:Math.floor(now/160)%4,ax+(hitk?h*.1:0),fy,h,false);}
   x.save();x.translate(bx+(hitk?h*.05:0),fy+(down?h*.1:0));if(down)x.rotate(.18);else if(hitk&&!calm)x.rotate(.09);if(down)x.scale(1.04,.8);drawFrame(x,img("coach_daeng_sheet.webp"),ROW.idle,down?0:Math.floor(now/500)%2,0,0,h*1.02,true);x.restore();if(hitk)pfxDraw(x,"crit-hit",bx-h*.12,fy-h*.55,(.2-S.pu)*1000,h/190);
   /* what she says, over her head, in a box that shakes with every punch */
   if(S.phase==="play"||S.phase==="intro"){const t=this.Q[r][0],fs=Math.min(21,W/18.5),mw=Math.min(W-28,460);x.font=`800 ${fs}px ${MGA.F}`;const L=[];let c="";for(const w of (/[ก-๙]/.test(t)||/[\u3040-\u9fff]/.test(t)?t.split(/(?<=[ !])/):t.split(/(?<= )/))){if(x.measureText(c+w).width>mw-30&&c){L.push(c);c=w;}else c+=w;}L.push(c);const bh=L.length*fs*1.4+18,by=H*.055,sk=hitk&&!calm?Math.sin(now/20)*3:0;dlR(x,W/2-mw/2-4+sk,by-4,mw+8,bh+8,"#2a0c14");dlR(x,W/2-mw/2+sk,by,mw,bh,frz?"#c9bfe6":"#fff3dc");RMK.poly(x,frz?"#c9bfe6":"#fff3dc",ax-10,by+bh,ax+14,by+bh,ax+4,by+bh+18);x.fillStyle="#7a1420";x.textAlign="center";L.forEach((l,i)=>x.fillText(l.trim(),W/2+sk,by+13+fs*(.72+i*1.4)));

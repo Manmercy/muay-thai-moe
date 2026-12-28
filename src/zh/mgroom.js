@@ -4,6 +4,16 @@
    Camp games are reached from the camp-activity page, regional ones from the map (src/rgd_room.js puts them there).
    A stage never touches the camp: G is copied before it starts and put back when it ends, saving is off in between. Only the record stays:
    G.mgs = {key:{n times played, s:[best stars of level 1-5], b best score, l highest open level}}. No money, no stat, no star dust: rewards are Man's to decide. */
+/* ---------- pictures first ----------
+   Man, 28 Dec: "look at when the pictures load: going into the map or a mini-game may cut to a loading page first, so nothing goes wrong inside the game".
+   artGate(list,go,label): every picture in the list is fetched and unpacked before go() runs. Nothing is shown when they are already there or arrive at once;
+   a picture that fails is asked for once more; after ten seconds the game starts anyway, a bad connection is never a dead end. */
+const artGate=(list,go,label)=>{const L=[...new Set((list||[]).filter(Boolean))].map(n=>typeof n==="string"?{n,i:img(n)}:{i:n}).filter(o=>o.i&&o.i.tagName==="IMG"),ok=i=>i.complete&&i.naturalWidth>0;let W=L.filter(o=>!ok(o.i));if(!W.length){go();return;}
+ let el=null,left=W.length,fin=false;const total=W.length,show=setTimeout(()=>{if(fin)return;el=document.createElement("div");el.id="artgate";el.innerHTML=`<div class="ldbox"><h2>${esc(label||"กำลังเตรียมฉาก…")}</h2><div class="ldbar"><i style="width:${Math.round((total-left)/total*100)}%"></i></div><p class="ldtip">${esc(LOAD_TIPS[Math.floor(Math.random()*LOAD_TIPS.length)])}</p></div>`;document.body.appendChild(el);},140);
+ const end=()=>{if(fin)return;fin=true;clearTimeout(show);clearTimeout(cap);if(el){const e=el;e.classList.add("out");setTimeout(()=>e.remove(),220);}go();},cap=setTimeout(end,10000);
+ const one=()=>{left--;const b=el&&el.querySelector(".ldbar i");if(b)b.style.width=Math.round((total-left)/total*100)+"%";if(left<=0)setTimeout(end,el?160:0);};
+ W.forEach(o=>{const wait=(i,again)=>{const good=()=>{(i.decode?i.decode().catch(()=>0):Promise.resolve()).then(one);},bad=()=>{if(again||!o.n){one();return;}delete IMGS[o.n];setTimeout(()=>wait(img(o.n),1),500);};if(ok(i))good();else if(i.complete)bad();else{i.addEventListener("load",good,{once:true});i.addEventListener("error",bad,{once:true});}};wait(o.i,0);});};
+const artGirls=ids=>(ids||[]).flatMap(id=>{const f=G&&G.F[id];if(!f)return [];try{return [sheetFor(f),`${id}_happy_face.webp`].filter(x=>x&&(typeof x==="string"||x.tagName==="IMG"));}catch(e){return [];}});
 const MGR={on:null,lv:1,snap:null,NLV:5,
  L:{
   bag:{n:"跟鼓踢沙袋",bg:"bg_camp_day",par:0,go:()=>MGR.bag("bag"),ok:G=>MG_MODES.bag.open(G)},
@@ -20,10 +30,10 @@ const MGR={on:null,lv:1,snap:null,NLV:5,
   fk_isan:{rg:1,lv:1,c:"tabtim",n:"猛虎拖尾",bg:"bg_night_isan",par:780,go:()=>RF_GAME.open("isan",MGR.some(1)[0],()=>0)},
   fk_central:{rg:1,lv:1,c:"alicia",n:"水椰叶拳",bg:"bg_fair_fest",par:780,go:()=>RF_GAME.open("central",MGR.some(1)[0],()=>0)},
   fk_south:{rg:1,lv:1,c:"chaba",n:"海上拳",bg:"bg_pier_south",par:760,go:()=>RF_GAME.open("south",MGR.some(1)[0],()=>0)},
-  dl1:{rg:1,lv:1,q:1,c:"baibua",n:"ถังน้ำสองใบ",bg:"bg_hill",par:760,go:()=>DL1.open(()=>0)},
-  dl2:{rg:1,lv:1,q:1,c:"alicia",n:"หัวไหนถือซอง",bg:"bg_temple",par:800,go:()=>DL2.open(()=>0)},
-  dl3:{rg:1,lv:1,q:1,c:"chaba",n:"ประภาคารจำเป็น",bg:"bg_pier_south",par:640,go:()=>DL3.open(()=>0)},
-  dl5:{rg:1,lv:1,q:1,c:"tabtim",n:"ด่านหัวโล้น",bg:"bg_farm",par:1500,go:()=>DL5.open(()=>0)},
+  dl1:{rg:1,lv:1,q:1,c:"baibua",n:"ถังน้ำสองใบ",bg:"bg_nan_steps",par:760,go:()=>DL1.open(()=>0)},
+  dl2:{rg:1,lv:1,q:1,c:"alicia",n:"หัวไหนถือซอง",bg:"bg_suphan_yard",par:800,go:()=>DL2.open(()=>0)},
+  dl3:{rg:1,lv:1,q:1,c:"chaba",n:"ประภาคารจำเป็น",bg:"bg_surat_pier",par:640,go:()=>DL3.open(()=>0)},
+  dl5:{rg:1,lv:1,q:1,c:"tabtim",n:"ด่านหัวโล้น",bg:"bg_buriram_rail",par:1500,go:()=>DL5.open(()=>0)},
   du_north:{rg:1,c:"baibua",n:"和拜布踢沙袋对决",bg:"bg_camp_buatasao",par:0,go:()=>DUEL.open("north",true,r=>MGR.duel(r))},
   du_isan:{rg:1,c:"tabtim",n:"和塔婷舂木瓜对决",bg:"bg_somtam_stall",par:0,go:()=>DUEL.open("isan",true,r=>MGR.duel(r))},
   du_central:{rg:1,c:"alicia",n:"和艾丽西亚直播对决",bg:"bg_live_corner",par:0,go:()=>DUEL.open("central",true,r=>MGR.duel(r))}},
@@ -39,9 +49,12 @@ const MGR={on:null,lv:1,snap:null,NLV:5,
  bag(m){BAG.openMode(m,null,null);if(!BAG.st){this.end(null);return;}BAG.st.practice=true;if(m==="live"&&LIVE.st)LIVE.st.practice=true;if(m==="run"&&RUN.st)RUN.st.practice=true;BAG.draw();},
  play(k,lv,at){const X=this.L[k];if(!X||this.on||!this.open(G,k))return;lv=X.lv?Math.max(1,Math.min(this.rec(G,k).l,+lv||1)):1;
   if(X.rg&&typeof RG_MAS==="undefined"){if(this.busy)return;this.busy=k;render();regionLoad().then(()=>{this.busy=null;this.play(k,lv,at);}).catch(()=>{this.busy=null;toast("小游戏加载失败，请再试一次");render();});return;}
+  if(this.wait)return;this.wait=k;artGate([X.bg+".webp",...artGirls(roster(G).filter(f=>f.canon).map(f=>f.id)),...(typeof mgArt==="function"&&X.rg?mgArt(k):[])],()=>{this.wait=null;this.go(k,lv,at);},X.n);},
+ go(k,lv,at){const X=this.L[k];if(this.on)return;
   this.snap=JSON.stringify(G);this.on=k;this.lv=lv;this.at=at||null;this.res=null;UI.modal=null;render();try{X.go();}catch(e){console.warn("mgroom",k,e);this.end(null);return;}
   clearInterval(this.iv);let n=0;this.iv=setInterval(()=>{if(!this.on){clearInterval(this.iv);return;}if(document.querySelector(".mgame"))n=0;else if(++n>2)this.end(this.res?this.res.s:null,this.res?this.res.sc:0);},150);},
  end(s,sc){const k=this.on,lv=this.lv,at=this.at;if(!k)return;clearInterval(this.iv);this.on=null;this.lv=1;try{G=JSON.parse(this.snap);}catch(e){}this.snap=null;let R=null;if(s!=null){R={s,sc:sc||0,lv,...this.put(k,lv,s,sc||0)};try{window.MTM_STATS&&MTM_STATS.track("mg_stage",{g:k,lv,star:s,score:R.sc,n:this.rec(G,k).n});}catch(e){}}
+  if(R&&typeof cardCheck==="function"&&typeof mgLetter==="function")try{for(const id of cardCheck(G))if(!CARDS[id].let)(G.cardPend=G.cardPend||[]).push(id);}catch(e){}/* a letter is shown on the stage itself */
   UI.scene=null;UI.mgLv=R&&R.up?R.up:lv;UI.modal={type:"mgstage",k,at,res:R};save();if(R&&R.nb)MGB.send(k,R.sc,lv);render();try{AU.startMusic("hub");if(R&&(R.nb||R.up))AU.sfx("level");}catch(e){}}};
 const mgK=()=>MGR.on?MGR.lv-1:0;
 /* ---------- the board of one game ----------
@@ -62,7 +75,7 @@ function mgStageHTML(m){const k=m.k,X=MGR.L[k],o=MGR.rec(G,k),R=m.res;MGB.load(k
  return `<div class="mgr mgs"><div class="mgsh" style="background-image:url(${ASSET}${X.bg}.webp)"><small>${esc(place)}</small><h2>${X.n}</h2></div>
   ${R?`<div class="mgrl">${mgrStars(R.s,"xl")}${R.sc?`<b class="num">${R.sc.toLocaleString("en-US")}</b>`:""}${R.nb&&!R.first?`<em>新纪录！</em>`:""}${R.up?`<em>等级 ${R.up} 已解锁！</em>`:!R.s?`<em>差一点，再来一次！</em>`:""}</div>`:""}
   ${X.lv?`<div class="mgl" role="group" aria-label="选择等级">${o.s.map((s,i)=>{const n=i+1,op=n<=o.l;return `<button data-act="mglv" data-v="${n}" class="${n===lv?"on":""}" ${op?"":"disabled"} aria-pressed="${n===lv}"><small>等级</small><b>${n}</b>${op?mgrStars(s):`<span class="mglk">${typeof rgPx==="function"?rgPx("lock"):""}</span>`}</button>`;}).join("")}</div>`:o.n?`<p class="center">${mgrStars(Math.max(...o.s),"xl")}</p>`:""}
-  ${MGB.html(k)}
+  ${typeof mgLetter==="function"?mgLetter(G,k):""}${MGB.html(k)}
   <div class="mfoot"><button class="btn" data-act="${m.at?"mghome":"mgroom"}">${m.at?"回拳馆":"◂ 其他游戏"}</button><button class="btn primary" data-act="mgrplay" data-v="${k}" data-l="${lv}" ${busy?"disabled":""}>${busy?"读取中……":X.lv?`开始等级 ${lv} ▸`:"开始 ▸"}</button></div></div>`;}
 /* the camp's own games */
 function mgRoomHTML(){const K=MGR.keys(G),rg=!!G.region&&typeof regionOn==="function"&&regionOn();
@@ -73,11 +86,12 @@ Object.assign(ACT,{mgroom:()=>{UI.modal={type:"mgroom"};render();},mgstage:d=>{U
  mgrplay:d=>{try{AU.init&&AU.init();}catch(e){}const m=UI.modal;MGR.play(d.v,d.l,m&&m.at);}});
 /* a camp that takes its name off the boards comes off these too */
 if(typeof ACT.lboff==="function"){const o=ACT.lboff;ACT.lboff=async function(){const r=await o.apply(this,arguments);if(!MGB.off&&G&&lbLive())try{await netFetch(LB_URL+"/mg",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),remove:true})},6000);}catch(e){}MGB.D={};return r;};}
+{const o=BAG.openMode;BAG.openMode=function(m,...a){const X=MGR.L[m];if(MGR.on||!X||!G)return o.call(this,m,...a);artGate([X.bg+".webp",...artGirls(roster(G).filter(f=>f.canon).map(f=>f.id))],()=>o.call(this,m,...a),X.n);};}
 /* the camp's own games report their grade when the result card appears */
 {const G3={S:3,A:2,B:1,C:0};for(const [O,k] of [[BAG,()=>BAG.st&&BAG.st.mode],[LIVE,()=>"live"],[RUN,()=>"run"]]){const d=O.draw;O.draw=function(){const r=d.apply(this,arguments);try{const S=this.st,g=S&&S.res&&(S.res.grade||(S.res.place===1||S.res.win?"S":S.res.place===2?"A":S.res.place?"B":""));if(g&&S.res!==this._mgr&&!(typeof DUEL!=="undefined"&&DUEL.st)&&!(typeof SPORTS!=="undefined"&&SPORTS.st)){this._mgr=S.res;MGR.mark(k(),G3[g]||0,S.res.score||0);}}catch(e){}return r;};}}
 /* the door: one line on the activity page, also when this week's activity is done */
 {const _h=campActsHTML;campActsHTML=function(){const h=_h.apply(this,arguments),M=UI.modal;if(!M||M.pick||!G||G.casual||MGR.keys(G).length<2)return h;const i=h.search(/<div class="(abx|acts)"/);if(i<0)return h;return `${h.slice(0,i)}<button class="btn mgrgo" data-act="mgroom">小游戏室<small>随时重玩</small></button>${h.slice(i)}`;};}
-(()=>{const s=document.createElement("style");s.textContent=`.mgrgo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:6px 0 10px;min-height:46px}.mgrgo small{opacity:.8;font-weight:500}
+(()=>{const s=document.createElement("style");s.textContent=`#artgate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:#171029;transition:opacity .2s}#artgate.out{opacity:0;pointer-events:none}#artgate .ldbox{width:min(100%,360px);text-align:center}#artgate h2{margin:0 0 14px;color:#ffd65a;font-size:22px}.mgrgo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:6px 0 10px;min-height:46px}.mgrgo small{opacity:.8;font-weight:500}
 .mgr h2{margin:0 0 2px;text-align:center}.mgr h3{margin:14px 0 8px;font-size:16px;color:#ffe9b0}.mgr h3 small{font-weight:500;color:#cfc4ee}.mgrg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}@media(min-width:700px){.mgrg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mgrc{border:0;border-radius:0;padding:0 0 11px;font:inherit;color:#fff;text-align:left;cursor:pointer;touch-action:manipulation;background:#3a3064;box-shadow:0 0 0 2px #0c0818,inset 0 -5px 0 #221b42;display:grid;gap:3px;align-content:start}.mgrc:active,.mgl button:active{translate:0 3px;filter:brightness(1.2)}
 .mgrp{display:block;height:72px;background-size:cover;background-position:50% 60%;image-rendering:pixelated;box-shadow:inset 0 -3px 0 #0c0818}.mgrc b{padding:4px 9px 0;font-size:15px;line-height:1.25}.mgrc small{padding:0 9px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:13px;color:#cfc4ee}.mgrc em{font-style:normal}

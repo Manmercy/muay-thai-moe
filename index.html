@@ -2401,7 +2401,7 @@ div.mdelask{margin:2px 0 8px;padding:8px;box-shadow:inset 0 0 0 2px var(--line);
 @media(prefers-reduced-motion:reduce){.wp-l,.wp-name{animation:none;opacity:1}}
 
 /* v1.91.86: scene portraits centre on the face (--cx = face centre across the picture) */
-.cast .stand{transform:translateX(calc(var(--cx,.5) * -100%))}.cast .stand.off{transform:translateX(calc(var(--cx,.5) * -100%)) scale(.96)}
+.cast .stand{transform:translateX(calc(var(--cx,.5) * -100%));transform-origin:50% 0/* v1.91.577: only the listening one had it, so every change of speaker made a 14 px hop */}.cast .stand.off{transform:translateX(calc(var(--cx,.5) * -100%)) scale(.96)}
 /* v1.91.127: radio game show "แฟนพันแท้มวยเด็ดเจ็ดครก" */
 .qshow{background:radial-gradient(ellipse at 50% 0,#3a2468 0,#160e2c 55%,#0a0616 100%);padding:8px}
 .qs-wrap{margin:auto;width:min(760px,100%);display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:start}
@@ -5499,7 +5499,9 @@ html.nbq .pbody .jmeter,html.nbq .card-h>p.meta{display:none}
 /* the hot-streak tag no longer runs under the bout's name */
 .fside{min-width:0}.fside .fn>*{min-width:0}.vsmid{max-width:32vw}
 .skpop .skdet-h.trqh{grid-template-columns:minmax(0,1fr) 40px}
-.m-fplan .fpadv{width:100%;min-height:46px;font-size:15px}.m-fplan .tdesc{min-height:0;margin:2px 0}.m-fplan{gap:8px}
+.m-fplan .tdesc{min-height:0;margin:2px 0}.m-fplan{gap:6px}
+.m-fplan h3{margin:4px 0 0;display:flex;gap:8px;align-items:baseline;line-height:1.3}.m-fplan h3 small{font-size:13px;font-weight:400;color:var(--dim,#b6abd2);line-height:1.3}.m-fplan .tgrid{margin-top:0}.m-fplan .tgrid.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.fp-i{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;font-size:13px;line-height:1.4}.fp-i .stym{text-align:left;margin:0}.fp-i .stym small{display:none}.fp-i>p.meta{margin:0}.fp-b{display:flex;gap:6px}.fp-b .btn{flex:1;min-height:44px;font-size:14px}.m-fplan .ctip{margin:0;padding:4px 8px;line-height:1.35}.m-fplan .cprep{margin:0;padding:6px 10px;min-height:40px;line-height:1.35}
 /* v1.91.517 (Man): delete popup, compact pixel settings */
 .mdelp{text-align:center;width:min(320px,100%)}.mdelp h3{margin:0;font-size:19px}.mdelp p{margin:0;font-size:14px;color:var(--muted)}.mdelb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mdelb .btn{min-height:48px}
 .m-letter .letter{margin-top:0;margin-right:0}.modal.m-letter:has(>.letter){width:min(420px,calc(100vw - 32px));margin:auto}.m-letter:has(>.letter){padding-top:52px}
@@ -17772,15 +17774,16 @@ function planAdvice(b){const f=G.F[b.a],op=G.F[b.b];if(op&&op.a&&scouted(op.id))
   return S[1]-av<.4?{pl:"balanced",tg:"body",why:"ยังไม่รู้ทางเขา เล่นกลาง ๆ ไว้ก่อน"}:{pl:S[0],tg:S[2],why:`ยังไม่ได้ดูเทป เลยเลือกตามที่${f.name}ถนัด คือ${S[3]}`};}
 function fplanHTML(bid){const b=fpBooking(bid);if(!b)return "";const q=b===UI.qb;const f=G.F[b.a],op=G.F[b.b];if(!f||!op||!op.a)return `<h2>แผนไฟต์</h2><p class="meta">ไฟต์นี้ไม่มีข้อมูลคู่ชกให้ตั้งแผน ใช้แผนสมดุลไปก่อน</p>`; /* v1.91.126: a bout whose opponent record is missing no longer breaks the plan sheet */const pl=UI.fpDraft.plan,tg=UI.fpDraft.target;const cp=scouted(op.id)?counterPreset(op):null;
   /* v1.91.572 (Man, 28 Dec: "after watching the tape it should recommend down there too"): the advice follows the tape, and both rows of buttons carry its star */
-  const adv=coachOn()&&(UI.fpDraft.adv||scouted(op.id))?planAdvice(b):null,st=on=>on?"★ ":"";
+  const adv=coachOn()&&(UI.fpDraft.adv||scouted(op.id))?planAdvice(b):null,st=on=>on?`<i class="fps" role="img" aria-label="ครูแนะนำ">★</i>`:"";
   return `<h2>แผนไฟต์ · ${esc(f.name)} vs ${esc(op.name)}</h2>
-   <div class="fp-h">${scouted(op.id)?`<span class="pill">${styName(op)}</span>${(()=>{const I=oppIntel(op);return `<span class="meta">ถนัด ${I.top}</span>`;})()}`:`<button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>ดูเทป ${fmt(scoutCost(op.id))}</button><span class="meta">ดูเทปก่อนจะรู้จุดอ่อน</span>`}</div>${styMatchHTML(f,op)}
-   ${coachOn()?(adv?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>ครูแนะนำ: ${PLANS[adv.pl].name} · ${TGT[adv.tg]}</b><br>${esc(adv.why)}</span></div>`:`<button class="btn fpadv" data-act="fpbest" data-id="${b.id}">ครูแนะนำ</button>`):""}
+   <div class="fp-i">${styMatchHTML(f,op)}${scouted(op.id)?`<p class="meta">ถนัด ${oppIntel(op).top}</p>`:""}</div>
+   ${/* v1.91.577 (Man, 28 Dec: "the page was tighter before, make the layout compact"): what is known in one block, the two helpers side by side, five plans in one row, the plan's words beside its heading */scouted(op.id)&&(adv||!coachOn())?"":`<div class="fp-b">${scouted(op.id)?"":`<button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>ดูเทป ${fmt(scoutCost(op.id))}</button>`}${coachOn()&&!adv?`<button class="btn sm fpadv" data-act="fpbest" data-id="${b.id}">ครูแนะนำ</button>`:""}</div>`}
+   ${adv?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>ครูแนะนำ: ${PLANS[adv.pl].name} · ${TGT[adv.tg]}</b><br>${esc(adv.why)}</span></div>`:""}
    ${flavorHTML(b)}
-   <h3>แผน</h3><div class="tgrid three">${Object.entries(PLANS).map(([k,p])=>{return `<button data-act="fpd" data-k="plan" data-v="${k}" aria-pressed="${pl===k}">${st(adv&&adv.pl===k)}${p.name}</button>`;}).join("")}</div><p class="meta tdesc">${esc(PLANS[pl].desc)}</p>
+   <h3>แผน<small>${esc(PLANS[pl].desc)}</small></h3><div class="tgrid five">${Object.entries(PLANS).map(([k,p])=>{return `<button data-act="fpd" data-k="plan" data-v="${k}" aria-pressed="${pl===k}">${st(adv&&adv.pl===k)}${p.name}</button>`;}).join("")}</div>
    <h3>เป้าหมาย</h3><div class="tgrid three">${Object.entries(TGT).map(([k,t])=>`<button data-act="fpd" data-k="target" data-v="${k}" aria-pressed="${tg===k}">${st(adv&&adv.tg===k)}${t}</button>`).join("")}</div>
    ${typeof crewPlanHTML==="function"?crewPlanHTML(b):""}
-   ${cp&&!q&&!trLocked(f)?`<button class="cprep ${f.plan.preset===cp?"on":""}" data-act="preset" data-f="${f.id}" data-v="${cp}">${f.plan.preset===cp?"✓ สัปดาห์นี้ฝึกแก้ทางอยู่":"💡 ฝึกแก้ทาง: "+PRESETS[cp].name}<small>${op.name}${COUNTER_WHY[cp]}</small></button>`:""}
+   ${cp&&!q&&!trLocked(f)?`<button class="cprep ${f.plan.preset===cp?"on":""}" data-act="preset" data-f="${f.id}" data-v="${cp}">${f.plan.preset===cp?"✓ สัปดาห์นี้ฝึกแก้ทางอยู่":"💡 ฝึกแก้ทาง: "+PRESETS[cp].name}</button>`:""}
    ${q?`<p class="meta center">${b.dm?"ทัวร์นาเมนต์ชกต่อเนื่อง ตั้งแผนแล้วขึ้นชกได้เลย":"ไฟต์จากจดหมายขึ้นชกทันที ตั้งแผนแล้วไปต่อได้เลย"}</p>`:""}
    <div class="mfoot">${q?"":`<button class="btn ghost" data-act="closeModal">ยกเลิก</button>`}<button class="btn primary" data-act="fpok" data-id="${b.id}">${q?"ยืนยันแผน · ขึ้นชก":"ยืนยันแผน"}</button></div>`;}
 /* v1.91.474 (Man: "I like Quick Mode's goal dots — use them on the fights page"): the season as four stops, the one that matters now in plain words */
@@ -18888,8 +18891,8 @@ function vnPatch(old,html){try{const t=document.createElement("template");t.inne
   if(oc&&nc){const pool=[...oc.querySelectorAll("img")],nis=[...nc.querySelectorAll("img")],cur=e=>e.dataset.want||e.getAttribute("src"),pos=e=>e.className.replace(/\b(on|off)\b/g,"").trim(),got=new Map();
     for(const ni of nis){const o=pool.find(e=>cur(e)===ni.getAttribute("src")&&![...got.values()].includes(e));if(o)got.set(ni,o);}
     for(const ni of nis){if(got.has(ni))continue;const src=ni.getAttribute("src"),o=pool.find(e=>![...got.values()].includes(e)&&pos(e)===pos(ni));
-      if(o){got.set(ni,o);o.dataset.want=src;const im=new Image();im.src=src;(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(o.dataset.want===src){o.setAttribute("src",src);delete o.dataset.want;}});}}
-    const keep=nis.map(ni=>{const o=got.get(ni)||ni.cloneNode(true);o.className=ni.className;if(ni.hasAttribute("style"))o.setAttribute("style",ni.getAttribute("style"));else o.removeAttribute("style");return o;});
+      if(o){got.set(ni,o);o.dataset.want=src;const im=new Image();im.src=src;(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(o.dataset.want===src){/* v1.91.577 (Man: "the characters bounce a lot, sometimes off the screen"): place, size and picture change in the same frame, without sliding */o.style.transition="none";o.setAttribute("src",src);if(o._sty!=null){if(o._sty)o.setAttribute("style",o._sty+"transition:none;");else o.setAttribute("style","transition:none;");o._sty=null;}delete o.dataset.want;o.getBoundingClientRect();requestAnimationFrame(()=>requestAnimationFrame(()=>{o.style.transition="";}));}});}}
+    const keep=nis.map(ni=>{const o=got.get(ni)||ni.cloneNode(true);o.className=ni.className;const sy=ni.getAttribute("style");if(o.dataset.want)o._sty=sy||"";else{o._sty=null;if(sy)o.setAttribute("style",sy);else o.removeAttribute("style");}return o;});
     if(oc.className!==nc.className)oc.className=nc.className;
     /* v1.91.330 (Man): portraits still blinked on a tap (iPhone) — replaceChildren pulled every portrait out and put it back each line. Only move what is out of place */
     keep.forEach((e,i)=>{if(oc.children[i]!==e)oc.insertBefore(e,oc.children[i]||null);});const nf=nc.querySelector(".vfig"),of=oc.querySelector(".vfig");[...oc.children].forEach(e=>{if(!keep.includes(e)&&!(nf&&e===of))e.remove();});if(nf){if(!of)oc.appendChild(nf.cloneNode(true));else if(of.outerHTML!==nf.outerHTML)of.replaceWith(nf.cloneNode(true));}/* v1.91.533 */}
@@ -37238,6 +37241,55 @@ if(typeof ACT.lboff==="function"){const o=ACT.lboff;ACT.lboff=async function(){c
 .mgb{list-style:none;margin:0;padding:0;display:grid;gap:3px}.mgb li{display:grid;grid-template-columns:26px auto minmax(0,1fr) auto;gap:8px;align-items:center;min-height:36px;padding:2px 10px 2px 8px;background:rgba(0,0,0,.26)}.mgb li>b{color:#cfc4ee;text-align:center}.mgb li:nth-child(1)>b{color:#ffd34d}.mgb img{width:30px;height:30px;object-fit:cover}.mgb span{grid-column:3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mgb span small{margin-left:6px;color:#cfc4ee}.mgb em{font-style:normal;font-weight:700}.mgb li.me{background:#5a3a1c;box-shadow:inset 4px 0 0 #ffd34d}
 .mgrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;margin:0 0 12px;padding:10px;background:#2a1626;box-shadow:0 0 0 2px #0c0818,0 0 0 4px #ffd34d}.mgrl b{font-size:24px}.mgrl em{font-style:normal;font-weight:700;color:#ffd34d}.mgs .mfoot{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:14px}.mgs .mfoot .btn{margin:0}`;document.head.appendChild(s);})();
 
+/* ================= v1.91.577 (Man, 28 Dec 2026): "look at the page where a fight is set, could it have a little more animation, beauty and effects, in the new direction? not a big change, just add to it" =================
+   The page keeps its rows, words and buttons. On top there is now a small ring: the two of them face each other at the place of the bout, and she acts out the plan
+   that is chosen, on the part of the body that is chosen. Every plan and target has its own pixel sign; "ready" lands as a stamp when it is confirmed. No numbers change. */
+const FPX={raf:0,key:"",t0:0,S:{P:[]}};
+const FPX_IC=(()=>{const C={k:"#160e26",w:"#fff6e0",r:"#ff4d5e",y:"#ffd34d",b:"#7fb8ff",s:"#f0b98a",g:"#6fdc8a",m:"#8c80b8"},m=g=>pxIcon(g,C);return {
+ balanced:m(["....kk....","....yk....",".kkkykkkk.",".kykykykk.","kkkkykkkkk","kwwkykwwk.",".kk.yk.kk.","....yk....","..kkykk...","..kyyyk..."]),
+ pressure:m(["..........","kk..kk....","kyk.kyk...","kyykkyyk..",".kyykkyyk.",".kyykkyyk.","kyykkyyk..","kyk.kyk...","kk..kk....",".........."]),
+ counter:m(["..kkkkkk..",".kbbbbbbk.","kbbwwwwbbk","kbbwbbwbbk","kbbwbbwbbk",".kbbwwbbk.",".kbbwwbbk.","..kbbbbk..","...kbbk...","....kk...."]),
+ outside:m(["......kkk.",".....kssk.","....kssk..","...kssk...","..kssk....",".kssssk...",".kssssskk.",".kkkssssk.","...kkrrrk.",".....kkk.."]),
+ clinch:m(["kkk....kkk","krrk..kbbk","krrrkkbbbk",".krrrbbbk.","..krrbbk..","..kbbrrk..",".kbbbrrrk.","kbbbkkrrrk","kbbk..krrk","kkk....kkk"]),
+ head:m(["...kkkk...","..kyyyyk..","..kyyyyk..","..kyyyyk..","...kkkk...","..kmmmmk..","..kmmmmk..","..kmmmmk..","..kmkkmk..","..kk..kk.."]),
+ body:m(["...kkkk...","..kmmmmk..","..kmmmmk..","...kkkk...","..kyyyyk..","..kyyyyk..","..kyyyyk..","..kkkkkk..","..kmkkmk..","..kk..kk.."]),
+ legs:m(["...kkkk...","..kmmmmk..","...kkkk...","..kmmmmk..","..kmmmmk..","..kkkkkk..","..kykkyk..","..kykkyk..","..kykkyk..","..kk..kk.."])};})();
+/* one round of a plan, in seconds: where she stands (0 far, 1 close), what each of them does, and when it lands */
+const FPX_ACT={
+ balanced:{T:2.1,f:t=>t<.35?[.1,1]:t<.6?[.45,3,2,.5]:t<1?[.2,1]:t<1.3?[.45,4,2,1.12]:[.1,1]},
+ pressure:{T:2,f:t=>t<.4?[t/.4*.85,2]:t<.6?[.85,3,2,.48]:t<.75?[.85,3,1]:t<.95?[.9,3,2,.8]:t<1.4?[.9-(t-.95)/.45*.85,2]:[.05,1]},
+ counter:{T:2.2,f:t=>t<.45?[.12,1,0,0,t/.45*.6,2]:t<.75?[0,1,0,0,.62,3]:t<1.05?[.35,3,2,.82,.5,1]:t<1.45?[.12,1,0,0,.5-(t-1.05)/.4*.5,2]:[.12,1]},
+ outside:{T:2,f:t=>t<.35?[.1,1]:t<.65?[.34,4,2,.45]:t<1?[-.12,2]:t<1.25?[.05,1]:t<1.5?[.34,4,2,1.32]:[.02,1]},
+ clinch:{T:2.2,f:t=>t<.45?[t/.45,2]:t<.7?[1,4,2,.55]:t<.85?[1,4,1]:t<1.1?[1,4,2,.95]:t<1.6?[1-(t-1.1)/.5,2]:[0,1]}};
+function fpxDraw(now){const c=document.getElementById("fpxcv");if(!c||!UI.fpDraft){FPX.raf=0;return;}FPX.raf=requestAnimationFrame(fpxDraw);if(document.hidden)return;const b=fpBooking(c.dataset.b);if(!b||!G.F[b.a]||!G.F[b.b])return;
+ const W=c.clientWidth,H=c.clientHeight,d=Math.min(3,devicePixelRatio||1);if(!W||!H)return;if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d);}
+ const x=c.getContext("2d"),D=UI.fpDraft,key=D.plan+D.target,calm=RMK.calm(),S=FPX.S,dt=Math.min(.05,(now-(FPX.last||now))/1000);FPX.last=now;if(FPX.key!==key){FPX.key=key;FPX.t0=now;FPX.hit=-1;}
+ x.setTransform(d,0,0,d,0,0);x.imageSmoothingEnabled=false;x.clearRect(0,0,W,H);if(!RMK.cover(x,b.bg||(typeof TIER_BG!=="undefined"&&TIER_BG[b.tier])||"bg_local.webp",0,0,W,H,.5,.8))RMK.grad(x,0,0,W,H,"#3a2458","#7a3a5a");RMK.grad(x,0,0,W,H,"rgba(20,10,36,.62)","rgba(20,10,36,.12)","rgba(20,10,36,.5)");
+ const A=FPX_ACT[D.plan]||FPX_ACT.balanced,e=(now-FPX.t0)/1000,n=Math.floor(e/A.T),t=calm?.52:e%A.T,Q=A.f(t),h=Math.min(H*.88,150),fy=H*.94,gap=Math.min(W*.2,h*.74),mid=W/2-(W<520?W*.035:0),L=mid-gap,R0=mid+gap,reach=Math.max(0,R0-L-h*.52),step=Math.floor(now/110)%4;
+ const mx=L+Q[0]*reach,ox=R0-(Q[4]||0)*reach,ty=fy-h*({head:.66,body:.36,legs:.15}[D.target]||.36);
+ if(!calm&&Q[3]&&t>=Q[3]&&FPX.hit!==n+Q[3]){FPX.hit=n+Q[3];FPX.fl=now;RMK.burst(S,ox-h*.16,ty,12,["#fff","#ffd34d","#ff8a3a"],190,260,.42,5);}
+ const hurt=now-(FPX.fl||-1e9)<190,sh=(X,w)=>{x.fillStyle="rgba(12,6,22,.45)";x.fillRect(Math.round(X-w/2),Math.round(fy-2),Math.round(w),5);};sh(mx,h*.46);sh(ox,h*.46);
+ const op=G.F[b.b],me=G.F[b.a];drawFrame(x,sheetFor(op),Q[5]!=null?Q[5]:1,Q[5]===2?step:Q[5]===3?2:Math.floor(now/210)%4,ox+(hurt?h*.05:0),fy,h,true);drawFrame(x,sheetFor(me),Q[1],Q[1]===2?step:Q[2]||Math.floor(now/200)%4,mx,fy,h,false);
+ /* the place she aims at: four corners that breathe */
+ const r=h*.13+(calm?0:Math.sin(now/150)*1.6),k=Math.max(2,Math.round(h/60)),l=Math.round(r*.6);for(const [a,q] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const X=Math.round(ox+a*r),Y=Math.round(ty+q*r);for(const [o,col] of [[1,"#160e26"],[0,hurt?"#fff":"#ff4d5e"]]){x.fillStyle=col;x.fillRect(X-(a>0?l:0)-o,Y-(q>0?k:0)-o,l+o*2,k+o*2);x.fillRect(X-(a>0?k:0)-o,Y-(q>0?l:0)-o,k+o*2,l+o*2);}}
+ RMK.parts(S,x,dt);}
+{const _f=fplanHTML;fplanHTML=function(id){let h=_f.apply(this,arguments);const b=fpBooking(id);if(!b||!UI.fpDraft)return h;const f=G.F[b.a],o=G.F[b.b];if(!f||!o||!o.a)return h;
+  const fresh=FPX.m!==UI.modal;FPX.m=UI.modal;/* the names fly in once, not at every tap */
+  h=h.replace(/^<h2>([\s\S]*?)<\/h2>/,(_,t)=>`<div class="fpx${fresh?" in":""}"><canvas id="fpxcv" data-b="${esc(String(b.id))}" role="img" aria-label="${t.replace(/"/g,"")}"></canvas><h2 class="fpx-h">${t}</h2><p class="fpx-n l"><b>${esc(f.name)}</b><small>Lv.${f.lvl}</small></p><i class="fpx-v" aria-hidden="true">VS</i><p class="fpx-n r"><b>${esc(o.name)}</b>${o.lvl?`<small>Lv.${o.lvl}</small>`:""}</p></div>`);
+  h=h.replace(/(<button data-act="fpd" data-k="(?:plan|target)" data-v="(\w+)" aria-pressed="(?:true|false)">)([\s\S]*?)<\/button>/g,(m,a,v,t)=>FPX_IC[v]?`${a}<span class="fpi">${FPX_IC[v]}</span><span>${t}</span></button>`:m);
+  if(!FPX.raf){FPX.key="";FPX.S={P:[]};FPX.raf=requestAnimationFrame(fpxDraw);}return h;};
+ /* the sign of the button just chosen gives a little nod; "ready" lands as a stamp and lets every tap through */
+ const d0=ACT.fpd;ACT.fpd=function(d){const r=d0.apply(this,arguments);try{if(!RMK.calm())mcAnim(document.querySelector(`[data-act=fpd][data-k="${d.k}"][data-v="${d.v}"] .fpi`),[{scale:"1",rotate:"0deg"},{scale:"1.35",rotate:"-10deg",offset:.4},{scale:"1",rotate:"0deg"}],{duration:260,easing:"ease-out"});}catch(e){}try{if(!RMK.calm())fpxPop(document.querySelector(`[data-act=fpd][data-k="${d.k}"][data-v="${d.v}"]`));}catch(e){}return r;};
+ const fpxPop=b=>{if(!b)return;mcAnim(b,[{scale:"1"},{scale:".93 .88",offset:.2},{scale:"1.05 1.08",offset:.55},{scale:"1"}],{duration:280,easing:"ease-out"});for(let i=0;i<8;i++){const e=document.createElement("i");e.className="fpx-p";e.style.background=["#ffd34d","#fff","#ff8a3a"][i%3];b.appendChild(e);const a=i/8*6.283+.3,q=26+i%3*9;e.animate([{transform:"translate(0,0)",opacity:1},{transform:`translate(${Math.round(Math.cos(a)*q)}px,${Math.round(Math.sin(a)*q*.8)}px)`,opacity:1,offset:.7},{transform:`translate(${Math.round(Math.cos(a)*q*1.1)}px,${Math.round(Math.sin(a)*q*.8+8)}px)`,opacity:0}],{duration:380,easing:"cubic-bezier(.2,.8,.4,1)"}).onfinish=()=>e.remove();}};
+ const k0=ACT.fpok;ACT.fpok=function(d){const was=fpBooking(d.id),r=k0.apply(this,arguments);try{if(was&&!RMK.calm()&&!UI.fight){document.querySelectorAll(".fpx-ok").forEach(e=>e.remove());const e=document.createElement("div");e.className="fpx-ok";e.setAttribute("aria-hidden","true");e.innerHTML=`<b>แผนพร้อม!</b>`;document.body.appendChild(e);setTimeout(()=>e.remove(),900);}}catch(e){}return r;};}
+(()=>{const s=document.createElement("style");s.textContent=`.fpx{position:relative;height:clamp(92px,13.5dvh,120px);margin:0 0 2px;box-shadow:0 0 0 2px #0c0818,0 0 0 4px #7a66b8;overflow:hidden;background:#241a3c}.fpx canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.fpx-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.fpx-n{position:absolute;bottom:7px;margin:0;max-width:calc(50% - 58px);padding:2px 8px 3px;color:#fff;display:grid;box-shadow:0 0 0 2px #0c0818}.fpx.in .fpx-n{animation:fpxl .3s cubic-bezier(.2,.9,.3,1) both}.fpx-n b{font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fpx-n small{font-size:12.5px;line-height:1.2;opacity:.9;white-space:nowrap}.fpx-n.l{left:8px;background:#b3283a}.fpx-n.r{right:8px;text-align:right;background:#2b57a8}.fpx.in .fpx-n.r{animation-name:fpxr}
+.fpx-v{position:absolute;left:50%;top:50%;translate:-50% -60%;font:italic 900 30px/1 "Chakra Petch",sans-serif;color:#ffd34d;text-shadow:3px 0 0 #160e26,-3px 0 0 #160e26,0 3px 0 #160e26,0 -3px 0 #160e26,3px 3px 0 #160e26;opacity:0;pointer-events:none}.fpx.in .fpx-v{animation:fpxv 1.15s .12s both}
+@keyframes fpxl{from{transform:translateX(-60px);opacity:0}}@keyframes fpxr{from{transform:translateX(60px);opacity:0}}@keyframes fpxv{0%{transform:scale(2.6);opacity:0}22%{transform:scale(.92);opacity:1}32%{transform:scale(1)}72%{transform:scale(1);opacity:1}100%{transform:scale(1.15);opacity:0}}
+.m-fplan .tgrid button{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;line-height:1.2}.m-fplan .tgrid.five button{flex-direction:column;gap:3px;min-height:56px;padding:5px 1px 6px}.fps{position:absolute;right:3px;top:3px;font-style:normal;font-size:13px;line-height:1;color:#ffd34d}.fpi{flex:none;display:block;width:22px;height:22px}.fpi svg,.fpi img{width:100%;height:100%;display:block}.m-fplan .tgrid button[aria-pressed="true"]{box-shadow:0 0 0 2px #0c0818,0 0 0 4px #ffd34d,inset 0 -4px 0 rgba(0,0,0,.28)}
+.fpx-p{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2px;pointer-events:none;z-index:3}.fpx-ok{position:fixed;inset:0;z-index:140;display:grid;place-items:center;pointer-events:none}.fpx-ok b{padding:8px 22px 10px;font-size:30px;color:#ffd34d;background:#b3283a;box-shadow:0 0 0 3px #160e26,0 0 0 6px #ffd34d;text-shadow:2px 2px 0 #160e26;animation:fpxok .85s cubic-bezier(.3,1.4,.5,1) both}@keyframes fpxok{0%{transform:scale(2.2) rotate(-9deg);opacity:0}26%{transform:scale(1) rotate(-4deg);opacity:1}74%{transform:scale(1) rotate(-4deg);opacity:1}100%{transform:scale(1.04) rotate(-4deg);opacity:0}}
+@media(max-height:760px){.fpx{height:88px}.m-fplan .mfoot{position:sticky;bottom:-14px;z-index:4;margin:0 -10px -14px;padding:9px 10px 14px;background:#231a3b;box-shadow:0 -3px 0 #0c0818}}@media(prefers-reduced-motion:reduce){.fpx.in .fpx-n,.fpx.in .fpx-v{animation:none}}`;document.head.appendChild(s);})();
+
 /* ================= v1.91.561 (Man, 27 Dec 2026): "look at the music during bouts too — bouts outside the normal calendar could be another genre: the helmet gang one style, roosters and bulls another; it should feel varied and fun" =================
    The calendar keeps its sarama (pi java, klong khaek, ching), now with four verses instead of one that went round. Everything else gets a band of its own, all played by code:
    helmet gang = sam-cha with a motorbike · roosters = a hopping farmyard reel · bulls = the gongs and pi of the southern bull ring · underground = dark machine beat · Vector's lab = cold arpeggio ·
@@ -37368,7 +37420,7 @@ const trWay=(sel,a,b)=>{const L=[...document.querySelectorAll(sel)].map(e=>e.dat
 
 /* ================= v1.91.567 (Man, 28 Dec 2026): "lots of bouncy animation, cute effects, but still smooth" =================
    · every key gives when it is pressed and springs back   · the ones that matter throw a little handful of pixel stars or hearts
-   · whoever starts to talk hops, and her mood shows for a moment beside her head   · answers, windows, map pins and cards pop into place one after the other
+   · a strong mood shows for a moment beside the head of whoever talks   · answers, windows, map pins and cards pop into place one after the other
    Only `scale`, `translate`, `rotate` and opacity move (nothing on the page is laid out again), the handful is one small canvas that sleeps when it is empty,
    nothing takes a tap, and people who asked for less motion get none of it. The ring stays as it was. */
 const BN_S="cubic-bezier(.34,1.56,.64,1)",bnCalm=()=>JUICE_RM()||pfxCalm();
@@ -37396,17 +37448,14 @@ const bnTwin=e=>{if(e.isConnected)return e;const D=e.dataset;if(!D||!D.act)retur
   if(big&&!UI.fight)bnPuff(X,Y,love?["heart","spark"]:k.matches(".rm-pin,.rm-book")?["spark","star"]:["star","dot","spark"],k.matches(".primary,.rm-go,.hot")?9:6);
   setTimeout(()=>{if(k.isConnected)return;const q=bnTwin(k);if(q)bnSpring(q,.8);},16);},true);}
 /* ---------- somebody talks ---------- */
-const BN_M={happy:{k:["spark","star"],n:5,hop:1},flustered:{k:["heart"],n:4,up:1,sway:1},surprised:{b:"bang",jump:1},angry:{b:"mad",shake:1},sad:{b:"drop",sink:1},cry:{b:"drop",sink:1},pout:{k:["puff"],n:3,squash:1}};
-function bnTalk(S,c){const im=document.querySelector(".vn .cast .stand.on:not(.back)");if(!im)return;const key=c.n+"|"+(c.who||""),f=c.f||"",same=BN.who===key,mood=!same||BN.f!==f;BN.who=key;BN.f=f;if(same&&!mood)return;const M=BN_M[f]||{},T=(k,d,e)=>mcAnim(im,k,{duration:d,easing:e||"ease-out"});
-  if(M.sink)T([{translate:"0 0"},{translate:"0 5px",offset:.4},{translate:"0 3px",offset:.8},{translate:"0 0"}],900,"ease-in-out");
-  else if(M.shake)T([{translate:"0 0"},{translate:"-6px 0"},{translate:"6px 0"},{translate:"-4px 0"},{translate:"3px 0"},{translate:"0 0"}],340);
-  else if(M.jump)T([{translate:"0 0"},{translate:"0 -20px",offset:.32},{translate:"0 3px",offset:.62},{translate:"0 -4px",offset:.8},{translate:"0 0"}],440);
-  else if(M.sway)T([{rotate:"0deg"},{rotate:"-1.1deg",offset:.25},{rotate:"1.1deg",offset:.6},{rotate:"0deg"}],720,"ease-in-out");
-  else if(M.squash)T([{scale:"1 1"},{scale:"1.02 .975",offset:.35},{scale:"1 1"}],320,BN_S);
-  else if(M.hop&&!same)T([{translate:"0 0"},{translate:"0 -12px",offset:.24},{translate:"0 2px",offset:.46},{translate:"0 -6px",offset:.66},{translate:"0 0"}],460);
-  else if(!same)T([{translate:"0 0"},{translate:"0 -7px",offset:.35},{translate:"0 1px",offset:.7},{translate:"0 0"}],300);
+/* v1.91.577 (Man, 28 Dec: "the dialogue characters bounce a lot, not every picture has to, or it makes you dizzy"): she stands still when she talks.
+   Only a real shock or real anger moves her, a little; the sign beside her head comes once for each mood of each person in a scene, never two lines running */
+const BN_M={flustered:{k:["heart"],n:3,up:1},surprised:{b:"bang",jump:1},angry:{b:"mad",shake:1},sad:{b:"drop",sink:1},cry:{b:"drop",sink:1}};
+function bnTalk(S,c){const im=document.querySelector(".vn .cast .stand.on:not(.back)");if(!im)return;if(BN.S!==S){BN.S=S;BN.seen={};BN.wait=0;}if(BN.wait>0)BN.wait--;const f=c.f||"",M=BN_M[f],key=c.n+"|"+(c.who||"")+"|"+f;if(!M||BN.wait||BN.seen[key])return;BN.seen[key]=1;BN.wait=3;
+  if(M.shake)mcAnim(im,[{translate:"0 0"},{translate:"-3px 0"},{translate:"3px 0"},{translate:"-2px 0"},{translate:"0 0"}],{duration:260,easing:"ease-out"});
+  else if(M.jump)mcAnim(im,[{translate:"0 0"},{translate:"0 -7px",offset:.4},{translate:"0 0"}],{duration:260,easing:"ease-out"});
   /* the little sign beside her head: past her hair, never over her face */
-  if(!M.k&&!M.b)return;const r=im.getBoundingClientRect(),cx=r.left+r.width*(parseFloat(im.style.getPropertyValue("--cx"))||.5),q=Math.min(r.height*.15,innerWidth*.24),left=im.classList.contains("r"),X=Math.max(24,Math.min(innerWidth-24,cx+(left?-q:q))),Y=Math.max(64,innerHeight*(innerWidth<=760?.255:.215));
+  const r=im.getBoundingClientRect(),cx=r.left+r.width*(parseFloat(im.style.getPropertyValue("--cx"))||.5),q=Math.min(r.height*.15,innerWidth*.24),left=im.classList.contains("r"),X=Math.max(24,Math.min(innerWidth-24,cx+(left?-q:q))),Y=Math.max(64,innerHeight*(innerWidth<=760?.255:.215));
   if(M.k)bnPuff(X,Y,M.k,M.n,M.up?{up:1,g:-30,v:26,T:.95,st:.08}:{v:54,T:.6,st:.02});
   if(M.b){document.querySelectorAll(".bnem").forEach(e=>e.remove());const e=document.createElement("i"),c=bnSp(M.b);e.className="bnem";e.setAttribute("aria-hidden","true");const k=document.createElement("canvas");k.width=c.width;k.height=c.height;k.getContext("2d").drawImage(c,0,0);e.appendChild(k);e.style.cssText=`left:${X}px;top:${Y}px;--w:${c.width*5}px`;document.body.appendChild(e);
     const a=mcAnim(e,M.sink?[{translate:"0 -8px",opacity:0},{translate:"0 0",opacity:1,offset:.25},{translate:"0 26px",opacity:1,offset:.75},{translate:"0 38px",opacity:0}]:[{scale:".2",opacity:0},{scale:"1.35",opacity:1,offset:.22},{scale:"1",offset:.36},{scale:"1.08",offset:.6},{scale:"1",opacity:1,offset:.84},{scale:".7",opacity:0}],{duration:M.sink?1000:820,easing:"ease-out"});if(a)a.onfinish=()=>e.remove();else e.remove();}}
@@ -37414,7 +37463,6 @@ function bnTalk(S,c){const im=document.querySelector(".vn .cast .stand.on:not(.b
 const bnRow=(L,o={})=>[...L].slice(0,24).forEach((e,i)=>mcAnim(e,[{scale:o.s||".8",translate:o.y===0?"0 0":`0 ${o.y||12}px`,opacity:0},{scale:"1",translate:"0 0",opacity:1}],{duration:o.d||300,delay:(o.w||0)+(o.at?o.at(e,i):i*(o.st||38)),easing:BN_S,fill:"backwards"}));
 {let P={};const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(bnCalm()||typeof G==="undefined")return r;const S=UI.scene,c=S&&S.cur,M=UI.modal,m=M?M.type:"",sel=UI.rgSel||"";
    if(S&&c&&c!==P.c&&!UI.fight){if(c.choice){const L=document.querySelectorAll(".vn .choices>button");if(L.length){bnRow(L,{st:46,y:14});L.forEach((e,i)=>{const q=e.querySelector(".rti,.cpim,img");mcAnim(q,[{rotate:"0deg",scale:"1"},{rotate:"-9deg",scale:"1.12"},{rotate:"7deg",scale:"1.06"},{rotate:"0deg",scale:"1"}],{duration:300,delay:300+i*46,easing:"ease-out"});});}}else if(!c.cg&&c.t)bnTalk(S,c);}
-   if(!S){BN.who=BN.f=null;}
    if(m&&m!==P.m){if(m==="rgtravel"&&!sel){const C=typeof RM_CAMP!=="undefined"?RM_CAMP:[0,0];bnRow(document.querySelectorAll(".rm-pin"),{s:".2",y:0,d:340,w:120,at:e=>Math.hypot((parseFloat(e.style.left)||0)-C[0]/1.95,(parseFloat(e.style.top)||0)-C[1]/3.33)*7});bnRow(document.querySelectorAll(".rm-side>*"),{s:".9",y:30,w:260,st:70});mcAnim(document.querySelector(".rm-camp i"),[{translate:"0 0"},{translate:"0 -9px"},{translate:"0 0"},{translate:"0 -4px"},{translate:"0 0"}],{duration:520,delay:80,easing:"ease-out"});}
      else if(m==="rgplan"){bnRow(document.querySelectorAll(".rmc"),{st:40});}
      else if(m==="rgbook"){bnRow(document.querySelectorAll(".rb-tab"),{st:34,y:-10});bnRow(document.querySelectorAll(".rb-st span,.rb-cups span,.rb-phs figure,.rb-ep li"),{st:26,w:120,s:".7"});}
@@ -38168,7 +38216,7 @@ if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval((
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="960074606c";
+var B="34fa550494";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
