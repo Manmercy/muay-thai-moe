@@ -400,7 +400,7 @@ const traitOf=f=>{const L=f&&TRAITS[f.id];if(!L)return null;if(CH_TRAIT_IDS.incl
 /* v1.91.45 (Man): hidden power has 10 levels, 5 skill points each — Lv.3 = the old full strength, then a little more each level (Lv.10 = 135%). Old saves start at Lv.1. Rivals (not in our camp) fight at the old strength */
 const TR_MAX=10,TR_COST=5,TR_K=[.6,.8,1,1.1,1.2,1.3,1.4,1.5,1.6,1.7]; /* v1.91.80 (Man): past Lv.3 each level adds 10% (was 5%) — Lv.10 = 170% — so points there are worth about as much as on moves */
 const traitLv=f=>clamp(Math.round((f&&f.trLv)||1),1,TR_MAX);
-const traitK=f=>!f||f.camp!=="player"?1:TR_K[traitLv(f)-1];
+const traitK=f=>!f||f.camp!=="player"?1:TR_K[traitLv(f)-1]*(ownStyle(f)?STY_OWN:1);
 const trm=(m,S)=>1+(m-1)*(S&&S.trk!=null?S.trk:1);
 const isLvPerk=f=>!!(f&&f.pfx&&f.camp==="player"&&!TRAITS[f.id]&&hasTree(f.id)); /* a joined regional champion's signature perk levels like a hidden power */
 function traitBlock(f){if(!f||!TRAITS[f.id]||f.camp!=="player")return "none";if(traitLv(f)>=TR_MAX)return "max";if((f.sp||0)<TR_COST)return "sp";return "";}
@@ -639,10 +639,22 @@ const STAT_STYLE={punch:"power",kick:"footwork",knee:"inside",elbow:"pressure",d
    HERO_K: heroine kit offset on landing (player camp) · HERO_D: Ploy hits harder rather than more often, so a counter-puncher can still read her */
 let STY_POW=0,STY_K=.11,MDEF={ev:.015,ctr:.025,cd:.1},MWPN={hit:.05,dmg:.2},HERO_K={},HERO_D={ploy:.11}; /* v1.91.2 (Man): all five level — the build, training, level and bonuses decide */
 /* the school line a main heroine has built most (skill ranks + skills carried into the ring); -1 = none yet → her home line */
-function heroLine(f){if(!HOME_STYLE[f.id])return -1;const sc=[0,0,0],eq=f.skills?equipped(f):[];for(const s of skillList(f.id)){const r=(f.skills&&f.skills[s.id])||0;if(!r||!s.school||s.school==="build"||s.line>2)continue;sc[s.line]+=r+(eq.includes(s.id)?1:0);}
-  const h=HOME_LINE[f.id];let best=h,bv=sc[h];for(let i=0;i<3;i++)if(sc[i]>bv){best=i;bv=sc[i];}return best;}
+/* v1.91.575 (Man, 28 Dec: "I want to build Kati as a heavy hitter and can't — every style should be open to everyone, with one that fits her hidden power and who she is"):
+   her school gives three styles, the manager's own lines (สายปั้น) give the two that are missing. Such a line counts only while the player has picked it (f.skAim) and holds at least
+   as many points as her best school line, so no old save changes style by itself. Her home style is her own: fighting in it, her hidden power is STY_OWN stronger.
+   BUILD_K: what a pure build of that line adds on landing to stand level with her school builds; it shrinks as school points are mixed in, so mixing never beats a pure build */
+const BUILD_STYLE={thasao:{3:"power",5:"pressure"},chaiya:{3:"power",5:"inside"},lopburi:{3:"power",5:"pressure"},korat:{4:"counter",5:"pressure"},modern:{4:"footwork",5:"counter"}};
+let STY_OWN=1.2,BUILD_K={thasao:{3:.173,5:.098},chaiya:{3:.22,5:.093},lopburi:{3:.289,5:.2},korat:{4:.183,5:.049},modern:{4:.184,5:.12}};
+const schoolOf=id=>(skillList(id).find(s=>s.school&&s.school!=="build")||{}).school;
+function lineScores(f){const X=BUILD_STYLE[schoolOf(f.id)]||{},sc=[0,0,0,-1,-1,-1],eq=f.skills?equipped(f):[];for(const k in X)sc[k]=0;for(const s of skillList(f.id)){const r=(f.skills&&f.skills[s.id])||0;if(!r||!s.school||(s.school==="build")!==(s.line>2)||sc[s.line]<0)continue;sc[s.line]+=r+(eq.includes(s.id)?1:0);}return sc;}
+function schoolLine(f,sc){sc=sc||lineScores(f);const h=HOME_LINE[f.id];let best=h,bv=sc[h];for(let i=0;i<3;i++)if(sc[i]>bv){best=i;bv=sc[i];}return best;}
+function heroLine(f){if(!HOME_STYLE[f.id])return -1;const sc=lineScores(f),L=schoolLine(f,sc),x=f.skAim;return x>2&&sc[x]>0&&sc[x]>=sc[L]?x:L;}
+const lineStyle=(f,L)=>{const sch=schoolOf(f.id);return (L>2?(BUILD_STYLE[sch]||{})[L]:(LINE_STYLE[sch]||[])[L])||HOME_STYLE[f.id];};
+const ownStyle=f=>!!f&&!!HOME_STYLE[f.id]&&f.camp==="player"&&fightStyle(f)===HOME_STYLE[f.id];
+function lineK(f){const K=LINE_K[f.id];if(!K)return 0;const H=heroLine(f),sc=H>2?lineScores(f):null,L=sc?schoolLine(f,sc):H,k=(K[L]||0)+(LINE_KR[f.id]?(LINE_KR[f.id][L]||0)*clamp(((f.lvl||1)-25)/7,0,1):0);
+  if(!sc)return k;const pure=(K[0]+K[1]+K[2])/3+((BUILD_K[schoolOf(f.id)]||{})[H]||0);return pure+(k-pure)*clamp(sc[L]/sc[H],0,1);}
 function fightStyle(f){if(!f)return "power";if(f.fstyle)return f.fstyle;if(f.rgSty&&f.camp!=="player")return f.rgSty; /* v1.91.9: regional opponents fight in a style their story sets */const home=HOME_STYLE[f.id];
-  if(home){const L=heroLine(f),sch=(skillList(f.id).find(s=>s.school&&s.school!=="build")||{}).school;return (LINE_STYLE[sch]||[])[L]||home;}
+  if(home)return lineStyle(f,heroLine(f));
   const statStyle=STAT_STYLE[Object.keys(STYLE_ATTRS).sort((x,y)=>styleVal(f,y)-styleVal(f,x))[0]]||"power";
   if(f.camp==="player")return statStyle; /* your own non-heroine fighters follow their training */
   /* v1.91.7 (Man): every other fighter keeps one style for life, set the first time she is seen — her best weapon counts double, so the field spreads
@@ -687,7 +699,7 @@ const hurtW=s=>s&&s.f.hurt?clamp(1-s.hp/(s.hp0||100),0,1):0;
 function fightSide(f,plan,rng){const sk=skillMods(f);if(typeof scFightMods==="function")scFightMods(f,sk); /* v1.91.177 support cards */{const m=mastery(f)*MK,s=mainStyle(f);if(m){if(s==="defense"){sk.evade+=MDEF.ev*m;sk.ctr+=MDEF.ctr*m;sk.ctrDmg+=MDEF.cd*m;}else{const w=s;sk.hit[w]=(sk.hit[w]||0)+MWPN.hit*m;sk.dmg[w]=(sk.dmg[w]||0)+MWPN.dmg*m;sk.pts[w]=(sk.pts[w]||0)+.1*m;}}}if(f.aura)sk.evade+=f.aura*.5;if(f.vet>0){const v=f.vet;for(const w of ["punch","kick","knee","elbow"]){sk.hit[w]=(sk.hit[w]||0)+VET_FX.hit*v;sk.dmg[w]=(sk.dmg[w]||0)+VET_FX.dmg*v;}sk.evade+=VET_FX.ev*v;}const gr=f.id==="kati"&&traitOf(f)!=="grit"?0:(f.grit||0)*(f.id==="kati"?traitK(f):1);if(gr)sk.evade+=gr*.4;
   const hp0=100-(f.injury?15:0)+Math.round(gr*30)+(f.hpX||0),tl=f.trainLog||[];const brk=STA.brk+f.a.stamina*STA.brkK+(tl[tl.length-1]==="prep"?STA.prep:0)+(tl.slice(-2).includes("cond")?STA.cond:0)+(f.id==="fah"?STA.fah:0)+(f.camp==="player"&&typeof lovePerk==="function"?lovePerk(f).brk:0)+(f.camp==="player"&&typeof friendPerk==="function"?friendPerk(f).brk:0); /* Fah: hot-blooded and tireless, gets her breath back faster */
   return {f,id:f.id,name:f.name,plan,instr:"none",hp:hp0,hp0,brk,staMax:STA_TANK(f),sta:clamp(100-f.fatigue*.4+(peakForm(f)?PEAK.sta:0),40,100),peak:peakForm(f),pts:0,rpts:0,kd:0,cuts:0,
-    thrown:0,landed:0,dmgDealt:0,legs:0,tac:{focus:"auto",pace:"steady",target:"head"},sk,prep:(f.camp==="player"?(HERO_K[f.id]||0)+(LINE_K[f.id]?(LINE_K[f.id][heroLine(f)]||0)+(LINE_KR[f.id]?(LINE_KR[f.id][heroLine(f)]||0)*clamp(((f.lvl||1)-25)/7,0,1):0):0):0)+(f.prepBonus?.04:0)+(peakForm(f)?PEAK.prep:0)+(f.counterPrep?.05:0)+sk.prep+(f.aura||0)+gr+(f.labPrep||0)+(f.camp==="player"?(f.facPrep||0):0)+(f.camp==="player"&&typeof lovePerk==="function"?lovePerk(f).prep:0),counterPrep:!!f.counterPrep,trait:traitOf(f),trk:traitK(f),mor:(f.morale-60)/400+sk.mor,wl:{punch:0,kick:0,knee:0,elbow:0}};
+    thrown:0,landed:0,dmgDealt:0,legs:0,tac:{focus:"auto",pace:"steady",target:"head"},sk,prep:(f.camp==="player"?(HERO_K[f.id]||0)+lineK(f):0)+(f.prepBonus?.04:0)+(peakForm(f)?PEAK.prep:0)+(f.counterPrep?.05:0)+sk.prep+(f.aura||0)+gr+(f.labPrep||0)+(f.camp==="player"?(f.facPrep||0):0)+(f.camp==="player"&&typeof lovePerk==="function"?lovePerk(f).prep:0),counterPrep:!!f.counterPrep,trait:traitOf(f),trk:traitK(f),mor:(f.morale-60)/400+sk.mor,wl:{punch:0,kick:0,knee:0,elbow:0}};
 }
 function aiPlan(f,opp,rng){
   const a=f.a;const opts=[["balanced",1],["pressure",(a.punch+a.elbow+a.power)/30],["counter",(a.counter+a.iq)/22],["outside",(a.kick+a.foot)/22],["clinch",(a.knee+a.clinch)/22]];
@@ -12415,20 +12427,20 @@ function hotStreakLine(f){if(!f||f.camp!=="player")return "";const w=f.wst||0;if
 /* v1.91.514 (Man: "show the style clearly, with a ? saying it changes with how the player levels skills"): a coloured style badge, a help sheet,
    and for the main heroines each school line's points → the style it gives, and how many more points switch to it.
    Points = skill ranks in that line + 1 for each of its skills carried into the ring (same count fightStyle uses); a tie keeps the home line. */
-function styleLines(f){if(!HOME_STYLE[f.id])return null;const sc=[0,0,0],eq=f.skills?equipped(f):[],SL=skillList(f.id);
-  for(const s of SL){const r=(f.skills&&f.skills[s.id])||0;if(!r||!s.school||s.school==="build"||s.line>2)continue;sc[s.line]+=r+(eq.includes(s.id)?1:0);}
-  const sch=(SL.find(s=>s.school&&s.school!=="build")||{}).school,h=HOME_LINE[f.id],L=heroLine(f),nm=SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["系統1","系統2","系統3"];
-  return [0,1,2].map(i=>{const need=Math.max(0,...[0,1,2].filter(j=>j!==i).map(j=>sc[j]+(j===h||(i!==h&&j<i)?1:0)-sc[i]));
-    return {i,name:typeof skShort==="function"?skShort(nm[i]):nm[i],pts:sc[i],st:(LINE_STYLE[sch]||[])[i]||HOME_STYLE[f.id],cur:i===L,home:i===h,need};});}
+function styleLines(f){if(!HOME_STYLE[f.id])return null;const sc=lineScores(f),h=HOME_LINE[f.id],L=heroLine(f),nm=SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["系統1","系統2","系統3"];
+  return [0,1,2,3,4,5].filter(i=>sc[i]>=0).map(i=>{const x=i>2,need=i===L?0:x?Math.max(sc[i]?0:1,Math.max(sc[0],sc[1],sc[2])-sc[i]):Math.max(0,...[0,1,2].filter(j=>j!==i).map(j=>sc[j]+(j===h||(i!==h&&j<i)?1:0)-sc[i]));
+    return {i,name:skShort(x?SK_SHARED[i-3]:nm[i]),pts:sc[i],st:lineStyle(f,i),cur:i===L,home:i===h,own:lineStyle(f,i)===HOME_STYLE[f.id],need,x};});}
+const styNeed=x=>x.cur?"使用中":x.need?`あと${x.need}pt`:"すぐ変更できる";
+const styAt=(f,li)=>(styleLines(f)||[]).find(x=>x.i===li);
 function styleBadge(f,q){const st=fightStyle(f);return `<span class="stybadge st-${st}" title="ファイトスタイル">${FSTYLE[st]}</span>${q?`<button class="gq" data-act="stylehelp" data-id="${f.id}" aria-label="スタイルはどう変わる？">?</button>`:""}`;}
 function styleLinesHTML(f){const L=styleLines(f);if(!L)return "";const mx=Math.max(1,...L.map(x=>x.pts));
-  return `<div class="stylines">${L.map(x=>`<div class="styl${x.cur?" cur":""}"><span class="styln">${esc(x.name)}${x.home?" <small>（地元）</small>":""}</span><span class="stylb"><i style="width:${Math.round(x.pts/mx*100)}%"></i><b>${x.pts}</b></span><span class="stybadge sm st-${x.st}">${FSTYLE[x.st]}</span><small class="styln2">${x.cur?"使用中":`あと${x.need}pt`}</small></div>`).join("")}</div>`;}
+  return `<div class="stylines">${L.map(x=>`<div class="styl${x.cur?" cur":""}"><span class="styln">${esc(x.name)}${x.own?" <small>（本来の型）</small>":""}</span><span class="stylb"><i style="width:${Math.round(x.pts/mx*100)}%"></i><b>${x.pts}</b></span><span class="stybadge sm st-${x.st}">${FSTYLE[x.st]}</span><small class="styln2">${styNeed(x)}</small></div>`).join("")}</div>`;}
 /* v1.91.517 (Man: "? should open a small pop-up: where the style comes from, what it does, who it beats and loses to, and a button to the full guide") */
 function styleHelpHTML(id){const f=G.F[id];if(!f)return "";const st=fightStyle(f),L=styleLines(f),bd=k=>`<span class="stybadge sm st-${k}">${FSTYLE[k]}</span>`,win=FSTYLE_BEATS[st]||[],lose=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(st));
   return `<h2>${styleBadge(f)} ${esc(f.name)}</h2>
-   <p>${L?"スタイルは<b>一番伸ばしたスキル系統</b>で決まります":f.camp==="player"?"スタイルは<b>一番強い武器</b>で決まります":"固有のスタイル。変わりません"}</p>
+   <p>${L?`5つの型すべてに育てられる。伸ばしたスキルの系統で決まる<br>本来の型 ${bd(HOME_STYLE[f.id])} 秘めた力 +${Math.round((STY_OWN-1)*100)}%`:f.camp==="player"?"スタイルは<b>一番強い武器</b>で決まります":"固有のスタイル。変わりません"}</p>
    <div class="shw"><span>得意</span><i>${win.map(bd).join("")}</i><small>攻撃が当たりやすい</small><span>苦手</span><i>${lose.map(bd).join("")}</i><small>攻撃を受けやすい</small></div>
-   ${L?`<div class="shl"><b>スタイルを変えるには</b>${L.filter(x=>!x.cur).map(x=>`<span>系統アップ：${esc(x.name)}あと${x.need}ポイント ${bd(x.st)}</span>`).join("")}</div>`:""}
+   ${L?`<div class="shl"><b>スタイルを変えるには</b>${L.filter(x=>!x.cur).map(x=>`<span>${esc(x.name)} ${styNeed(x)} ${bd(x.st)}</span>`).join("")}</div>`:""}
    <button class="btn shg" data-act="guide" data-v="style">ガイドを全部読む</button>`;}
 /* v1.91.514 (Man: "mostly just the style badge; details only in the ? sheet, and the ? only on the profile") */
 function styleCardHTML(f){return `<div class="stycard"><span class="meta">ファイトスタイル</span> ${styleBadge(f)}</div>`;}
@@ -21569,8 +21581,7 @@ const STY_WHY={
 const styChip=(a,b)=>{const e=styleEdge(a,b);return e>0?"<i class=\"stye up\">有利</i>":e<0?"<i class=\"stye dn\">不利</i>":"<i class=\"stye eq\">互角</i>";};
 function styTableHTML(){const H=STY_ORDER.map(k=>`<th>${FSTYLE[k]}</th>`).join("");
   return `<div class="stytbl-w"><table class="stytbl"><tr><th>自分 ↓ · 相手 →</th>${H}</tr>${STY_ORDER.map(a=>`<tr><th>${FSTYLE[a]}</th>${STY_ORDER.map(b=>{const e=a===b?0:styleEdge(a,b);return `<td class="${a===b?"same":e>0?"w":"l"}">${a===b?"–":e>0?"勝ち":"負け"}</td>`;}).join("")}</tr>`).join("")}</table></div>`;}
-function styHeroLinesA(){return CANON_IDS.filter(id=>HOME_STYLE[id]&&G&&G.F[id]).map(id=>{const sch=(skillList(id).find(s=>s.school&&s.school!=="build")||{}).school,L=LINE_STYLE[sch]||[],N=SK_LINES[id]||[];
-  return `<b>${esc(G.F[id].name)}</b><small>${L.map((s,i)=>`${N[i]||""} → ${FSTYLE[s]}`).join(" · ")}</small>`;});}
+function styHeroLinesA(){return CANON_IDS.filter(id=>HOME_STYLE[id]&&G&&G.F[id]).map(id=>`<b>${esc(G.F[id].name)}</b><small>${styleLines(G.F[id]).map(x=>`${esc(x.name)} → ${FSTYLE[x.st]}${x.own?"（本来の型）":""}`).join(" · ")}</small>`);}
 const gp=t=>`<p>${t}</p>`,gh=t=>`<h3>${t}</h3>`,gl=a=>`<ul class="glist">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`,gtip=t=>`<p class="gtip">💡 ${t}</p>`,
   glink=(id,t)=>`<button class="btn sm glink" data-act="guide" data-v="${id}">${t} ›</button>`;
 const GUIDE=[
@@ -21619,7 +21630,8 @@ const GUIDE=[
   gh("相手のスタイルを知るには")+
   gp("まず相手の<b>映像を研究</b>すると、試合情報に <i class=\"stye up\">有利</i> <i class=\"stye dn\">不利</i> <i class=\"stye eq\">互角</i> の札が出る。不利なら、ジムの誰がその相手に有利かも教えてくれる")+
   gh("スタイルは変えられる？")+
-  gp("変えられる。メイン選手の試合スタイルは<b>一番多く上げたスキル系統</b>に合わせて決まる")+
+  gp("できる。メインの選手は全員<b>5つの型すべて</b>に育てられる。スキル画面の<b>スタイル</b>ボタンで選び、その系統にポイントを十分入れよう")+
+  gp("一人ひとりに<b>本来の型</b>が1つある。その型で戦うと秘めた力が強くなる")+
   gl([...styHeroLinesA(),"ほかの選手は一番得意な武器でスタイルが決まる"])+
   `<details class="gmore"><summary>${"なぜ相性負けなのか見る"}</summary><div class="stywhy">${STY_ORDER.map(k=>{const W=STY_WHY[k];return `<div class="px"><b>${FSTYLE[k]}</b>${Object.keys(W.w).map(o=>`<small class="w">${"勝てる相手"} ${FSTYLE[o]} · ${W.w[o]}</small>`).join("")}${Object.keys(W.l).map(o=>`<small class="l">${"負ける相手"} ${FSTYLE[o]} · ${W.l[o]}</small>`).join("")}</div>`;}).join("")}</div></details>`+
   gh("混同しないで")+
@@ -27941,28 +27953,29 @@ const tsNext=id=>{const L=roster(G),i=L.findIndex(f=>f.id===id);return L.slice(i
 
 /* ---------- 1 change her style ---------- */
 /* spend every point the new line can take, then what is left on moves that belong to no other line; points nothing can take stay in hand */
-function flSpend(G2,f,li,rest,keep){let n=0,guard=0;const own=s=>s.line===li&&s.school&&s.school!=="build",free=s=>!s.school||s.school==="build"||s.line>2;
+function flSpend(G2,f,li,rest,keep){let n=0,guard=0;const own=s=>s.line===li&&s.school&&(li>2)===(s.school==="build"),free=s=>!s.school||s.school==="build"||s.line>2;
   for(const pass of rest?[own,free]:[own])while(f.sp>0&&guard++<400){const ok=skillList(f.id).filter(s=>pass(s)&&!skillBlock(f,s.id).length);if(!ok.length)break;
       const v=s=>(s.row||0)*3-((f.skills||{})[s.id]||0)+(s.passive?.5:0);const p=ok.sort((a,b)=>v(b)-v(a))[0];if(!learnSkill(G2,f.id,p.id))break;n++;if(!rest&&heroLine(f)===li)return n;}
   if(rest&&!keep){const act=skillList(f.id).filter(s=>!s.passive&&(f.skills[s.id]||0)>0).sort((a,b)=>(own(b)-own(a))||(b.row||0)-(a.row||0)||(f.skills[b.id]-f.skills[a.id]));f.equip=act.slice(0,MAX_EQUIP).map(s=>s.id);}
   return n;}
 /* what switching would take: points already in hand, a reset, or more training first. Worked out on a copy */
-function flStySim(f,li){const mk=()=>{const c=JSON.parse(JSON.stringify(f));return [{...G,F:{...G.F,[f.id]:c}},c];};
+function flStySim(f,li){const mk=()=>{const c=JSON.parse(JSON.stringify(f));c.skAim=li;return [{...G,F:{...G.F,[f.id]:c}},c];};
+  {const [,c]=mk();if(heroLine(c)===li)return {mode:"add",c,n:0};}
   if((f.sp||0)>0){const [g,c]=mk(),n=flSpend(g,c,li,false);if(heroLine(c)===li)return {mode:"add",c,n};}
   const spent=skPointsSpent(f);if(spent||(f.sp||0)>0){const [g,c]=mk();flReset(g,c,li);if(heroLine(c)===li)return {mode:"reset",c,back:spent,cost:skResetCost(f)};}
-  const s0=skillList(f.id).filter(s=>s.line===li&&s.school&&s.school!=="build"&&!s.pre).sort((a,b)=>(a.row||0)-(b.row||0))[0];
+  const s0=skillList(f.id).filter(s=>s.line===li&&s.school&&(li>2)===(s.school==="build")&&!s.pre).sort((a,b)=>(a.row||0)-(b.row||0))[0];
   const B=s0?skillReqs(f.id,s0.id,1).filter(q=>f.a[q.k]+1e-6<q.v):[];return {mode:"no",need:B[0]||null};}
 /* her hidden power is not part of a style, so its level is bought back first */
 function flReset(g,f,li){const tr=f.trLv||1,base=f.trBase||1;resetAllSkills(g,f.id);const c=Math.max(0,tr-base)*TR_COST;if(c&&f.sp>=c){f.trLv=tr;f.sp-=c;}flSpend(g,f,li,true);}
 const flBd=k=>`<span class="stybadge sm st-${k}">${FSTYLE[k]}</span>`;
 function flStyRows(f){const L=styleLines(f);if(!L||f.camp!=="player")return "";
-  return `<div class="flsty"><b>スタイル変更</b>${L.filter(x=>!x.cur).map(x=>{const s=flStySim(f,x.i),t=s.mode==="add"?`手持ち${s.n}ポイントで`:s.mode==="reset"?(s.cost?fmt(s.cost):"無料"):"まだ持っていない";
-    return `<button class="flso${s.mode==="no"?" no":""}" data-act="flsty" data-id="${f.id}" data-v="${x.i}">${flBd(x.st)}<span>${esc(x.name)}</span><em>${t}</em><i aria-hidden="true">▸</i></button>`;}).join("")}</div>`;}
+  return `<div class="flsty"><b>スタイル変更</b>${L.filter(x=>!x.cur).map(x=>{const s=flStySim(f,x.i),t=s.mode==="add"?(s.n?`手持ち${s.n}ポイントで`:"すぐ変更できる"):s.mode==="reset"?(s.cost?fmt(s.cost):"無料"):"まだ持っていない";
+    return `<button class="flso${s.mode==="no"?" no":""}" data-act="flsty" data-id="${f.id}" data-v="${x.i}">${flBd(x.st)}<span>${esc(x.name)}${x.own?" <u class=\"q-own\">本来の型</u>":""}</span><em>${t}</em><i aria-hidden="true">▸</i></button>`;}).join("")}</div>`;}
 {const _h=styleHelpHTML;styleHelpHTML=function(id){const h=_h(id),f=G.F[id],r=f?flStyRows(f):"";return r?h.replace(/<div class="shl">[\s\S]*?<\/div>/,()=>r):h;};}
-XMODAL.flsty=m=>{const f=G.F[m.id],x=(styleLines(f)||[])[m.li];if(!f||!x)return {body:"",foot:true};const s=flStySim(f,m.li),st=x.st,win=FSTYLE_BEATS[st]||[],lose=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(st));
+XMODAL.flsty=m=>{const f=G.F[m.id],x=styAt(f,m.li);if(!f||!x)return {body:"",foot:true};const s=flStySim(f,m.li),st=x.st,win=FSTYLE_BEATS[st]||[],lose=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(st));
   const poor=s.mode==="reset"&&s.cost>G.cash,wn=s.mode==="no";
   const L=wn?[s.need?`先に${ATTR_LABEL[s.need.k]}を${fmtA(s.need.v)}まで上げよう（今 ${fmtA(f.a[s.need.k])})`:"スキルポイントが足りない。レベルアップを待とう"]
-   :s.mode==="add"?[`手持ちのスキルポイントを使う：${s.n}pt`,"今のスキルはそのまま、リセット不要"]
+   :s.mode==="add"?[s.n?`手持ちのスキルポイントを使う：${s.n}pt`:"この系統のポイントはもう足りている","今のスキルはそのまま、リセット不要"]
    :[`今のスキルはリセット、返却 ${s.back}pt`,`ポイントを自動で振り直し：${esc(x.name)}`,s.c.sp>0?`残り ${s.c.sp}ポイントは自分で使える`:""].filter(Boolean);
   return {foot:false,body:`<h2>スタイル変更：${esc(f.name)}</h2><p class="flto">${styleBadge(f)}<i aria-hidden="true">▸</i><span class="stybadge st-${st}">${FSTYLE[st]}</span></p>
    <ul class="fll">${L.map(t=>`<li>${t}</li>`).join("")}</ul>
@@ -27980,7 +27993,7 @@ function flUp(g,f,li){if(li<0||!hasTree(f.id))return autoSkills(g,f);return flSp
 XMODAL.flskill=m=>{const f=G.F[m.id];if(!f)return {body:"",foot:true};const L=f.camp==="player"?styleLines(f):null,cur=L?heroLine(f):-1,sel=m.li==null?(cur>=0&&f.skAim!=null?f.skAim:cur):m.li,c=JSON.parse(JSON.stringify(f));flUp({...G,F:{...G.F,[f.id]:c}},c,sel);
   const got=skillList(f.id).map(k=>[k.name,(f.skills||{})[k.id]||0,(c.skills||{})[k.id]||0]).filter(x=>x[2]>x[1]);
   return {foot:false,body:`<h2>スキル強化：${esc(f.name)}</h2><p class="flsp">残り<b class="goldt">${f.sp}</b>ポイント${L?" · どのスタイルに育てる？":""}</p>
-   ${L?`<div class="flaim" role="group" aria-label="スタイル">${L.map(x=>{const s=x.i===cur?null:flStySim(f,x.i);return `<button class="flso${x.i===sel?" on":""}${s&&s.mode==="no"?" no":""}" data-act="flaim" data-id="${f.id}" data-v="${x.i}" aria-pressed="${x.i===sel}">${flBd(x.st)}<span>${esc(x.name)}</span><em>${!s?"いま":s.mode==="add"?"変更できる":s.mode==="reset"?(s.cost?fmt(s.cost):"無料"):"まだ持っていない"}</em></button>`;}).join("")}</div>`:""}
+   ${L?`<div class="flaim" role="group" aria-label="スタイル">${L.map(x=>{const s=x.i===cur?null:flStySim(f,x.i);return `<button class="flso${x.i===sel?" on":""}${s&&s.mode==="no"?" no":""}" data-act="flaim" data-id="${f.id}" data-v="${x.i}" aria-pressed="${x.i===sel}">${flBd(x.st)}<span>${esc(x.name)}${x.own?" <u class=\"q-own\">本来の型</u>":""}</span><em>${!s?"いま":s.mode==="add"?"変更できる":s.mode==="reset"?(s.cost?fmt(s.cost):"無料"):"まだ持っていない"}</em></button>`;}).join("")}</div>`:""}
    ${got.length?`<ul class="flgot">${got.slice(0,4).map(([n,a,b])=>`<li><b>${esc(n)}</b><span>${a?`ランク${a} ▸ ${b}`:`新・ランク${b}`}</span></li>`).join("")}${got.length>4?`<li><b>ほか${got.length-4}つ</b></li>`:""}</ul>`:`<p class="meta">このスタイルにはまだ使えない。先に能力を鍛えよう</p>`}
    <div class="mfoot"><button class="btn ghost" data-act="fighter" data-id="${f.id}" data-v="skill">自分で選ぶ</button><button class="btn primary big" data-act="flupgo" data-id="${f.id}" data-v="${sel}" ${got.length?"":"disabled"}>このスタイルにする</button></div>`};};
 
@@ -29412,11 +29425,11 @@ function skTopHTML(f,mine,sel){const fc=typeof sk4Run==="function"&&sk4Run(G)&&F
   return `${mine||xs?skGrp(mine?"リングに持っていく技":"必殺技",`${mine?slots:""}${xs}`):""}${skPowRow(f,mine)}`;}
 /* (Man: "let me set which kind of boxer the automatic button builds, then it follows that" · "and don't forget reset") f.skAim = the school line to build, kept on the fighter; unset = the style she has now */
 const skAimOf=f=>styleLines(f)?(f.skAim!=null?f.skAim:heroLine(f)):-1;
-function skPointsHTML(f,rdy){const li=skAimOf(f),x=li<0?null:styleLines(f)[li];
+function skPointsHTML(f,rdy){const li=skAimOf(f),x=li<0?null:styAt(f,li);
   return `<div class="q-pt${rdy?" rdy":""}"><span class="q-star">${PIC("star")}<b class="num">${f.sp}</b><small>pt</small></span>${x?`<button class="q-way st-${x.st}" data-act="sksh" data-v="way" data-id="${f.id}"><small>スタイル</small><b>${FSTYLE[x.st]} ▾</b></button>`:""}
     ${rdy?`<button class="btn gold q-auto" data-act="skauto" data-id="${f.id}">自動で習得</button>`:`<small class="q-none">${f.sp>0?"能力を鍛えると、もっと強化できます":"レベルアップでポイント獲得"}</small>`}${skPointsSpent(f)?`<button class="q-rst" data-act="skresetask" data-id="${f.id}" aria-label="スキルをリセット"><small>戻す</small></button>`:""}</div>`;}
-function skWayHTML(f){const L=styleLines(f),li=skAimOf(f),x=L[li],s=x.cur?null:flStySim(f,li),ic=SK_LI[f.id]||SK_LI[REQ_ALIAS[f.id]]||SK_LI.kati,rdy=skReady(f);
-  return `<div class="q-ways" role="radiogroup" aria-label="どんな選手に育てる？">${L.map(w=>`<button role="radio" aria-checked="${w.i===li}" data-act="skway" data-id="${f.id}" data-v="${w.i}"><i class="q-ic">${skaSVG(...String(ic[w.i]||"jab.star").split("."),f.color||"#e23b4e",{hair:SKA_HAIR[f.id]})}</i><span><b>${FSTYLE[w.st]}</b><small>振り先：${esc(w.name)}</small></span><em>${w.cur?"いま":`あと${w.need}pt`}</em></button>`).join("")}</div>
+function skWayHTML(f){const L=styleLines(f),li=skAimOf(f),x=styAt(f,li)||L[0],s=x.cur?null:flStySim(f,li),ic=[...(SK_LI[f.id]||SK_LI[REQ_ALIAS[f.id]]||SK_LI.kati),"hook.crack","head.target","body.fire"],rdy=skReady(f);
+  return `<div class="q-ways" role="radiogroup" aria-label="どんな選手に育てる？">${L.map(w=>`<button role="radio" aria-checked="${w.i===li}" data-act="skway" data-id="${f.id}" data-v="${w.i}"><i class="q-ic">${skaSVG(...String(ic[w.i]||"jab.star").split("."),f.color||"#e23b4e",{hair:SKA_HAIR[f.id]})}</i><span><b>${FSTYLE[w.st]}${w.own?"<i class=\"q-own\">本来の型</i>":""}</b><small>${w.own?`秘めた力 +${Math.round((STY_OWN-1)*100)}%`:`ポイントの行き先：${esc(w.name)}`}</small></span><em>${styNeed(w)}</em></button>`).join("")}</div>
    <div class="shw"><span>得意</span><i>${(FSTYLE_BEATS[x.st]||[]).map(flBd).join("")}</i><span>不利</span><i>${Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(x.st)).map(flBd).join("")}</i></div>
    <p class="meta">「自動で習得」はいつもこのスタイルに振ります</p>
    ${rdy?`<button class="btn gold" data-act="skauto" data-id="${f.id}">このスタイルで強化 · ${f.sp}pt</button>`:""}

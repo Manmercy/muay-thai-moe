@@ -6837,3 +6837,7 @@ div.sxn{cursor:default;background:rgba(0,0,0,.22);box-shadow:none;min-height:40p
 .ccard .card-art.body img[src*="/rgc_"]{position:absolute;left:0;right:0;top:0;bottom:auto;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center top;transform:translateY(-14%);image-rendering:pixelated}
 .gbteam img[src*="/rgc_"]{image-rendering:pixelated}
 .gbmi[style*="rgc_"],.gbf span[style*="rgc_"]{image-rendering:pixelated;background-color:#3a2f6e}
+
+/* v1.91.575: the style that is her own */
+.q-ways b .q-own,.flso .q-own{display:inline-block;margin-left:7px;text-decoration:none;font-weight:800;padding:1px 7px;font-style:normal;font-size:12px;line-height:1.35;vertical-align:2px;color:#2a1a05;background:#f2c14e;box-shadow:inset 0 -2px 0 #b9851f}
+.q-ways button:has(.q-own) small{color:#ffe3a0}

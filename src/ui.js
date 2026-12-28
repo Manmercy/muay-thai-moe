@@ -2788,20 +2788,20 @@ function hotStreakLine(f){if(!f||f.camp!=="player")return "";const w=f.wst||0;if
 /* v1.91.514 (Man: "show the style clearly, with a ? saying it changes with how the player levels skills"): a coloured style badge, a help sheet,
    and for the main heroines each school line's points → the style it gives, and how many more points switch to it.
    Points = skill ranks in that line + 1 for each of its skills carried into the ring (same count fightStyle uses); a tie keeps the home line. */
-function styleLines(f){if(!HOME_STYLE[f.id])return null;const sc=[0,0,0],eq=f.skills?equipped(f):[],SL=skillList(f.id);
-  for(const s of SL){const r=(f.skills&&f.skills[s.id])||0;if(!r||!s.school||s.school==="build"||s.line>2)continue;sc[s.line]+=r+(eq.includes(s.id)?1:0);}
-  const sch=(SL.find(s=>s.school&&s.school!=="build")||{}).school,h=HOME_LINE[f.id],L=heroLine(f),nm=SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["สาย 1","สาย 2","สาย 3"];
-  return [0,1,2].map(i=>{const need=Math.max(0,...[0,1,2].filter(j=>j!==i).map(j=>sc[j]+(j===h||(i!==h&&j<i)?1:0)-sc[i]));
-    return {i,name:typeof skShort==="function"?skShort(nm[i]):nm[i],pts:sc[i],st:(LINE_STYLE[sch]||[])[i]||HOME_STYLE[f.id],cur:i===L,home:i===h,need};});}
+function styleLines(f){if(!HOME_STYLE[f.id])return null;const sc=lineScores(f),h=HOME_LINE[f.id],L=heroLine(f),nm=SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["สาย 1","สาย 2","สาย 3"];
+  return [0,1,2,3,4,5].filter(i=>sc[i]>=0).map(i=>{const x=i>2,need=i===L?0:x?Math.max(sc[i]?0:1,Math.max(sc[0],sc[1],sc[2])-sc[i]):Math.max(0,...[0,1,2].filter(j=>j!==i).map(j=>sc[j]+(j===h||(i!==h&&j<i)?1:0)-sc[i]));
+    return {i,name:skShort(x?SK_SHARED[i-3]:nm[i]),pts:sc[i],st:lineStyle(f,i),cur:i===L,home:i===h,own:lineStyle(f,i)===HOME_STYLE[f.id],need,x};});}
+const styNeed=x=>x.cur?"ใช้อยู่":x.need?`อีก ${x.need} แต้ม`:"เปลี่ยนได้เลย";
+const styAt=(f,li)=>(styleLines(f)||[]).find(x=>x.i===li);
 function styleBadge(f,q){const st=fightStyle(f);return `<span class="stybadge st-${st}" title="สไตล์ในไฟต์">${FSTYLE[st]}</span>${q?`<button class="gq" data-act="stylehelp" data-id="${f.id}" aria-label="สไตล์เปลี่ยนยังไง">?</button>`:""}`;}
 function styleLinesHTML(f){const L=styleLines(f);if(!L)return "";const mx=Math.max(1,...L.map(x=>x.pts));
-  return `<div class="stylines">${L.map(x=>`<div class="styl${x.cur?" cur":""}"><span class="styln">${esc(x.name)}${x.home?' <small>(บ้านเกิด)</small>':""}</span><span class="stylb"><i style="width:${Math.round(x.pts/mx*100)}%"></i><b>${x.pts}</b></span><span class="stybadge sm st-${x.st}">${FSTYLE[x.st]}</span><small class="styln2">${x.cur?"ใช้อยู่":`อีก ${x.need} แต้ม`}</small></div>`).join("")}</div>`;}
+  return `<div class="stylines">${L.map(x=>`<div class="styl${x.cur?" cur":""}"><span class="styln">${esc(x.name)}${x.own?' <small>(ตัวตน)</small>':""}</span><span class="stylb"><i style="width:${Math.round(x.pts/mx*100)}%"></i><b>${x.pts}</b></span><span class="stybadge sm st-${x.st}">${FSTYLE[x.st]}</span><small class="styln2">${styNeed(x)}</small></div>`).join("")}</div>`;}
 /* v1.91.517 (Man: "? should open a small pop-up: where the style comes from, what it does, who it beats and loses to, and a button to the full guide") */
 function styleHelpHTML(id){const f=G.F[id];if(!f)return "";const st=fightStyle(f),L=styleLines(f),bd=k=>`<span class="stybadge sm st-${k}">${FSTYLE[k]}</span>`,win=FSTYLE_BEATS[st]||[],lose=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(st));
   return `<h2>${styleBadge(f)} ${esc(f.name)}</h2>
-   <p>${L?"สไตล์มาจาก<b>สายสกิลที่คุณอัปมากที่สุด</b>":f.camp==="player"?"สไตล์มาจาก<b>อาวุธที่ค่าสูงที่สุด</b>":"สไตล์ประจำตัว ไม่เปลี่ยน"}</p>
+   <p>${L?`ปั้นได้ครบทั้ง 5 แบบ ตามสายสกิลที่อัป<br>ตัวตน ${bd(HOME_STYLE[f.id])} พลังแฝงแรงขึ้น ${Math.round((STY_OWN-1)*100)}%`:f.camp==="player"?"สไตล์มาจาก<b>อาวุธที่ค่าสูงที่สุด</b>":"สไตล์ประจำตัว ไม่เปลี่ยน"}</p>
    <div class="shw"><span>ชนะทาง</span><i>${win.map(bd).join("")}</i><small>ชกเข้าเป้าง่ายขึ้น</small><span>แพ้ทาง</span><i>${lose.map(bd).join("")}</i><small>โดนชกง่ายขึ้น</small></div>
-   ${L?`<div class="shl"><b>อยากเปลี่ยนสไตล์</b>${L.filter(x=>!x.cur).map(x=>`<span>อัปสาย${esc(x.name)}อีก ${x.need} แต้ม ${bd(x.st)}</span>`).join("")}</div>`:""}
+   ${L?`<div class="shl"><b>อยากเปลี่ยนสไตล์</b>${L.filter(x=>!x.cur).map(x=>`<span>สาย${esc(x.name)} ${styNeed(x)} ${bd(x.st)}</span>`).join("")}</div>`:""}
    <button class="btn shg" data-act="guide" data-v="style">อ่านคู่มือเต็ม</button>`;}
 /* v1.91.514 (Man: "mostly just the style badge; details only in the ? sheet, and the ? only on the profile") */
 function styleCardHTML(f){return `<div class="stycard"><span class="meta">สไตล์ในไฟต์</span> ${styleBadge(f)}</div>`;}

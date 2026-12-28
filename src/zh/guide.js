@@ -13,8 +13,7 @@ const STY_WHY={
 const styChip=(a,b)=>{const e=styleEdge(a,b);return e>0?"<i class=\"stye up\">克制</i>":e<0?"<i class=\"stye dn\">被克</i>":"<i class=\"stye eq\">平手</i>";};
 function styTableHTML(){const H=STY_ORDER.map(k=>`<th>${FSTYLE[k]}</th>`).join("");
   return `<div class="stytbl-w"><table class="stytbl"><tr><th>我方 ↓ · 对手 →</th>${H}</tr>${STY_ORDER.map(a=>`<tr><th>${FSTYLE[a]}</th>${STY_ORDER.map(b=>{const e=a===b?0:styleEdge(a,b);return `<td class="${a===b?"same":e>0?"w":"l"}">${a===b?"–":e>0?"胜":"负"}</td>`;}).join("")}</tr>`).join("")}</table></div>`;}
-function styHeroLinesA(){return CANON_IDS.filter(id=>HOME_STYLE[id]&&G&&G.F[id]).map(id=>{const sch=(skillList(id).find(s=>s.school&&s.school!=="build")||{}).school,L=LINE_STYLE[sch]||[],N=SK_LINES[id]||[];
-  return `<b>${esc(G.F[id].name)}</b><small>${L.map((s,i)=>`${N[i]||""} → ${FSTYLE[s]}`).join(" · ")}</small>`;});}
+function styHeroLinesA(){return CANON_IDS.filter(id=>HOME_STYLE[id]&&G&&G.F[id]).map(id=>`<b>${esc(G.F[id].name)}</b><small>${styleLines(G.F[id]).map(x=>`${esc(x.name)} → ${FSTYLE[x.st]}${x.own?"（本色）":""}`).join(" · ")}</small>`);}
 const gp=t=>`<p>${t}</p>`,gh=t=>`<h3>${t}</h3>`,gl=a=>`<ul class="glist">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`,gtip=t=>`<p class="gtip">💡 ${t}</p>`,
   glink=(id,t)=>`<button class="btn sm glink" data-act="guide" data-v="${id}">${t} ›</button>`;
 const GUIDE=[
@@ -63,7 +62,8 @@ const GUIDE=[
   gh("想知道对手的拳风")+
   gp("先<b>研究</b>对手的录像，比赛资料上就会出现 <i class=\"stye up\">克制</i> <i class=\"stye dn\">被克</i> <i class=\"stye eq\">平手</i> 的标签。如果被克，还会告诉你拳馆里谁能克制她")+
   gh("拳风能改吗？")+
-  gp("可以。主力选手的拳风取决于<b>加点最多的技能系统</b>")+
+  gp("可以。每位主力选手都能培养成<b>全部五种风格</b>。在技能页用<b>风格</b>按钮选择，再给那条线加够点数")+
+  gp("每个人都有一种<b>本色</b>风格，用它比赛时潜在力量会更强")+
   gl([...styHeroLinesA(),"其他选手的拳风由最拿手的武器决定"])+
   `<details class="gmore"><summary>${"看看为什么被克"}</summary><div class="stywhy">${STY_ORDER.map(k=>{const W=STY_WHY[k];return `<div class="px"><b>${FSTYLE[k]}</b>${Object.keys(W.w).map(o=>`<small class="w">${"能克制的对手"} ${FSTYLE[o]} · ${W.w[o]}</small>`).join("")}${Object.keys(W.l).map(o=>`<small class="l">${"被克制的对手"} ${FSTYLE[o]} · ${W.l[o]}</small>`).join("")}</div>`;}).join("")}</div></details>`+
   gh("别搞混")+

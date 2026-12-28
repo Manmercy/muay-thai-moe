@@ -220,7 +220,7 @@ const RF_GAME={st:null,el(){return document.getElementById("rgfolk");},
  /* one fighter: o.w who the rope table is for, o.blind the cloth, o.tilt round (cx, py), o.leg 1 only the front leg */
  fig(x,sh,row,col,cx,fy,h,flip,o={}){const s=h/128,k=flip?-1:1;x.save();x.translate(cx,o.py!=null?o.py:fy);if(o.tilt)x.rotate(o.tilt);if(o.py!=null)x.translate(0,fy-o.py);if(o.a!=null)x.globalAlpha=o.a;
   if(o.leg){x.beginPath();x.rect(k>0?1*s:-44*s,-37*s,43*s,46*s);x.clip();}
-  drawFrame(x,sh,row,col,0,0,h,flip,o.a);const R=o.w&&RF_ROPE[o.w][`${row}${col}`];if(R)for(const [gx,gy] of R)RMK.put(x,this.rope(),(gx-64)*s*k,(gy-120.3)*s,s*.98,{f:flip});if(o.blind)this.blind(x,s,k,now0(o));x.restore();},
+  drawFrame(x,sh,row,col,0,0,h,flip,o.a);const R=o.w&&RF_ROPE[o.w][`${row}${col}`];if(R)for(const [gx,gy] of R)RMK.put(x,this.rope(),(gx-64)*s*k,(gy-120.3)*s,s*.98,{f:flip});if(o.blind)this.blind(x,s,k,fkNow(o));x.restore();},
  ring(x,X,Y,r,c,w=4){const n=28;x.fillStyle="#120c22";for(let q=0;q<2;q++){for(let i=0;i<n;i++){const a=i/n*6.283,z=q?w:w+4;x.fillRect(Math.round(X+Math.cos(a)*r-z/2),Math.round(Y+Math.sin(a)*r-z/2),z,z);}x.fillStyle=c;}},
  paint(x,W,H,now){const S=this.st,X=S.X,sea=S.r==="south",dark=S.r==="central",calm=RMK.calm(),wide=W>620,A=S.act,e=A?now-A.t:9999,out=S.phase==="out"||S.phase==="end",win=S.a>=3,fr=Math.floor(now/(calm?420:240))%4;
   const h=Math.min(H*.47,W*.72,400),s=h/128,fy=Math.round(H*(dark?.84:sea?.62:.76)),P={north:{g:.82,x:.45},isan:{g:.84,x:.5},central:{g:.86,x:.5},south:{g:.6,x:.55}}[S.r],bi=img(X.bg);
@@ -276,7 +276,7 @@ const RF_GAME={st:null,el(){return document.getElementById("rgfolk");},
   if(A&&!out)if(A.ok)this.hitFx(x,bx-h*.1,ly-h*.4,e,false);
   if(S.phase==="play"||S.phase==="show"){/* how far she leans */const w=Math.min(220,W*.52),y=Math.round(H*.905),X0=W/2,th=Math.max(-1,Math.min(1,S.th||0)),bad=Math.abs(th)>.62;x.fillStyle="#0c0818";x.fillRect(X0-w/2-4,y-4,w+8,20);x.fillStyle="#c8283c";x.fillRect(X0-w/2,y,w,12);x.fillStyle="#d99a1c";x.fillRect(X0-w*.36,y,w*.72,12);x.fillStyle="#3f9a5a";x.fillRect(X0-w*.2,y,w*.4,12);x.fillStyle="#0c0818";x.fillRect(X0+th*w/2-7,y-8,14,28);x.fillStyle=bad?"#ff6b6b":"#fff";x.fillRect(X0+th*w/2-4,y-5,8,22);}},
  close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){clearTimeout(S.to);RMK.back(S);S.done&&S.done(S.a>=3);}}};
-const now0=o=>o.now||performance.now(),calmQ=()=>RMK.calm();
+const fkNow=o=>o.now||performance.now(),calmQ=()=>RMK.calm();
 
 /* ---------- 3) four more chats each: the folk bouts, the province champions' group chat, small things ---------- */
 const RF_CHATS={
