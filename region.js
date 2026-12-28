@@ -5105,7 +5105,7 @@ add2(c,{
    one region)". 44 cards on a machine of their own (GB.box "four"): Fah and Kru Daeng from the first day, then ten more for every regional cup —
    the champion, the camp girl from that part of the country, and the four province champions as pixel cards. Same price, odds and guarantee as the
    camp machine. Ships with region.js; pictures are switched on one by one in G4_READY when their files land in a/ (ssr_g4_x, ssr_g4_x_2, sr_g4_x). */
-const G4_READY=[];
+const G4_READY=["g4_bb_ssr","g4_bb_sr","g4_kati_ssr","g4_kati_sr","g4_tt_ssr","g4_tt_sr","g4_ploy_ssr","g4_ploy_sr","g4_al_ssr","g4_al_sr","g4_rin_ssr","g4_rin_sr","g4_cb_ssr","g4_cb_sr","g4_mali_ssr","g4_mali_sr","g4_fah_ssr","g4_fah_sr"];
 {const N=t=>({n:"nar",t}),G5=(n,f,t)=>({n,f,l:"casual",t});
 const HINT={north:"สุ่มจากตู้ศึกสี่ภาค (หลังชนะแชมป์ภาคเหนือ)",isan:"สุ่มจากตู้ศึกสี่ภาค (หลังชนะแชมป์ภาคอีสาน)",central:"สุ่มจากตู้ศึกสี่ภาค (หลังชนะแชมป์ภาคกลาง)",south:"สุ่มจากตู้ศึกสี่ภาค (หลังชนะแชมป์ภาคใต้)"};
 const D={
@@ -6950,6 +6950,8 @@ const dlR=(x,a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),M
 const dlShade=(x,X,Y,w)=>{x.fillStyle="rgba(18,10,28,.4)";for(let i=0;i<3;i++)x.fillRect(Math.round(X-w/2+i*w*.08),Math.round(Y-3+i*3),Math.round(w-i*w*.16),3);};
 /* a dark rail with a green and a gold place and one white needle: the same gauge as Kati's bag */
 function dlRail(x,W,H,p,g,o,hot){const gw=Math.min(W*.84,420),gx=(W-gw)/2,yy=H-Math.max(32,H*.075),X=v=>gx+gw*v;dlR(x,gx-5,yy-5,gw+10,32,"#0d0818");dlR(x,gx-3,yy-3,gw+6,28,"#7a66b8");dlR(x,gx,yy,gw,22,"#1a1230");dlR(x,X(.5-g),yy,gw*g*2,22,"#3f9a5a");dlR(x,X(.5-g),yy,gw*g*2,5,"#7dd89a");dlR(x,X(.5-o),yy,gw*o*2,22,"#ffcf3d");dlR(x,X(.5-o),yy,gw*o*2,5,"#fff3b8");const nx=X(Math.max(0,Math.min(1,p)));dlR(x,nx-6,yy-11,12,44,"#0d0818");dlR(x,nx-4,yy-9,8,40,hot||"#fff");}
+/* like Object.assign, but keeps "get x(){}" alive: some rules depend on the level being played */
+const dlAdd=(o,q)=>Object.defineProperties(o,Object.getOwnPropertyDescriptors(q));
 function dlGame(id,X){const M={st:null,X,el:()=>document.getElementById(id),
  open(done,opt){const el=RMK.shell(id);this.st={phase:"intro",done,opt:opt||{},me:opt&&opt.me||dlMe(),t:0,autoH:1,P:[],star:0};(X.img||[]).concat(DL_ART[0]).forEach(n=>img(n));
   el.onclick=e=>{const b=e.target.closest("[data-dl]");if(!b||!this.st)return;const a=b.dataset.dl;if(a==="go"||a==="again")this.begin();else if(a==="end")this.close();};
@@ -6965,7 +6967,7 @@ function dlGame(id,X){const M={st:null,X,el:()=>document.getElementById(id),
   else if(S.phase==="play"){RMK.pan(this,"");this.keys();}
   else if(S.phase==="end"){RMK.pan(this,`<h3>${S.win?this.X.win:this.X.lose}</h3>${RMK.stars(S.star)}${this.res?this.res():""}`);RMK.ctl(this,S.win?`<button class="btn primary" data-dl="end">ไปต่อ ▸</button>`:this.X.loseGo?`<button class="btn" data-dl="again">อีกรอบ</button><button class="btn primary" data-dl="end">ไปต่อ ▸</button>`:S.fails>1?`<button class="btn" data-dl="end">ขอเลยได้ไหม</button><button class="btn primary" data-dl="again">อีกรอบ! ▸</button>`:`<button class="btn primary" data-dl="again">อีกรอบ! ▸</button>`);}},
  skip(dt){},
- close(){const S=this.st,el=this.el();document.removeEventListener("keydown",this.kd);this.st=null;if(el)el.remove();if(S){RMK.back(S);try{window.MTM_STATS&&MTM_STATS.track("dl_done",{g:id,win:S.win?1:0,star:S.star||0});}catch(e){}S.done&&S.done({win:!!S.win,star:S.star||0,first:S.first||null,good:S.good||0,sc:Math.max(0,Math.round(this.sc?this.sc():S.sc||0))});}}};return M;}
+ close(){const S=this.st,el=this.el();document.removeEventListener("keydown",this.kd);this.st=null;if(el)el.remove();if(S){RMK.back(S);try{window.MTM_STATS&&MTM_STATS.track("dl_done",{g:id,win:S.win?1:0,star:S.star||0});}catch(e){}S.done&&S.done({win:!!S.win,star:S.star||0,first:S.first||null,good:S.good||0,sc:Math.max(0,Math.round(this.sc?this.sc(S):S.sc||0)||0)});}}};return M;}
 /* what the students say in a game: the pixel girl herself, no portrait needed */
 const dlWho=(k,t)=>`<div class="who"><canvas class="dlf" width="64" height="64" data-dlf="${k}"></canvas><p>${t}</p></div>`;
 function dlFaces(el,n=0){let wait=0;el.querySelectorAll("canvas[data-dlf]:not([data-ok])").forEach(c=>{const k=c.dataset.dlf,s=k==="thong"?img(DL_THONG):dlSheet(k);if(!s||s.complete===false){wait=1;return;}c.dataset.ok=1;const x=c.getContext("2d"),q=(s.naturalWidth||s.width)/4;x.imageSmoothingEnabled=false;x.fillStyle="#2a2047";x.fillRect(0,0,64,64);x.drawImage(s,q*.22,q*1.08,q*.5,q*.5,0,0,64,64);});if(wait&&n<60)setTimeout(()=>dlFaces(el,n+1),150);}
@@ -6982,7 +6984,7 @@ function dlFaces(el,n=0){let wait=0;el.querySelectorAll("canvas[data-dlf]:not([d
    28 Dec (Man: "the buckets are very hard, there is no way to win"): the level moment is twice as long, a good step goes further, a bad one costs less, and Sai runs at half pace while she leads and stops for her head again near the top.
    So it stays a close race to the end. Played with simulated fingers that are 0.07 s late: a normal player won 28%, now 99%; a careless one 7%, now 87%. */
 const DL1=dlGame("rgdl1",{name:"ถังน้ำสองใบ",song:"rm_fknorth",img:["bg_hill.webp"],go:"หาบ!",win:"ถึงก่อน น้ำยังอยู่!",lose:"ใสถึงก่อนนิดเดียว!"});
-Object.assign(DL1,{get TOT(){return 80+mgK()*20;},sc(){const S=this.st;return (S.win?300:0)+(S.w||0)*3+Math.max(0,S.a-S.b)*8+S.a;},
+dlAdd(DL1,{get TOT(){return 80+mgK()*20;},sc(S){return (S.win?300:0)+(S.w||0)*3+Math.max(0,S.a-S.b)*8+S.a;},
  tip:()=>dlWho("sai","แตะตอนไม้คาน<b>ได้ระดับ</b> ก้าวได้ไกล น้ำไม่หก แตะตอนเอียง ก้าวสั้นแถมกระฉอก ถึงยอดเนินก่อนหนูได้จดหมายเลยค่ะ"),
  hud(){const S=this.st;RMK.hud(this,`<img src="${faceSrc(S.me,"happy")}" alt=""><span class="sp dlrace"><i style="--c:#ff7a5a"><b id="dlA"></b></i><i style="--c:#ffcf4a"><b id="dlB"></b></i></span><span>น้ำ <b id="dlW">${Math.round(S.w==null?100:S.w)}</b>%</span>`);},
  keys(){RMK.ctl(this,`<button class="btn primary" data-kd="0">ก้าว!</button>`);},
@@ -7016,8 +7018,8 @@ Object.assign(DL1,{get TOT(){return 80+mgK()*20;},sc(){const S=this.st;return (S
 
 /* ---------- 2) Suphan — which head has the envelope ---------- */
 const DL2=dlGame("rgdl2",{name:"หัวไหนถือซอง",song:"rm_pump",img:["bg_temple.webp"],go:"จับตา!",win:"ตาไวมาก!",lose:"หัวเหมือนกันเกินไป!"});
-Object.assign(DL2,{RDS:[[3,5,.4],[4,7,.32],[5,9,.27],[5,10,.25],[5,11,.23]],get RD(){const k=mgK();return this.RDS.slice(0,3+Math.ceil(k/2)).map(([n,s,d])=>({n,s:s+k,d:Math.max(.17,d-.02*k)}));},
- tip:()=>dlWho("wao","ซองเหน็บอยู่ที่เอวของพวกหนูคนหนึ่งค่ะ เดี๋ยวจะสลับที่กัน จำให้ได้ว่าใคร แล้ว<b>แตะหัวนั้น</b> ถูกสองในสามรอบก็พอ"),
+dlAdd(DL2,{RDS:[[3,5,.4],[4,7,.32],[5,9,.27],[5,10,.25],[5,11,.23]],get RD(){const k=mgK();return this.RDS.slice(0,3+Math.ceil(k/2)).map(([n,s,d])=>({n,s:s+k,d:Math.max(.17,d-.02*k)}));},
+ tip:()=>dlWho("wao","ซองเหน็บอยู่ที่เอวของพวกหนูคนหนึ่งค่ะ เดี๋ยวจะสลับที่กัน จำให้ได้ว่าใคร แล้ว<b>แตะหัวนั้น</b> พลาดได้แค่ครั้งเดียว"),
  hud(){const S=this.st;RMK.hud(this,`<img src="${faceSrc(S.me,"happy")}" alt=""><span class="sp"><b>รอบ ${Math.min(this.RD.length,(S.r||0)+1)}/${this.RD.length}</b></span><span class="dlpp">${this.RD.map((_,i)=>i).map(i=>`<i class="${S.R&&S.R[i]!=null?(S.R[i]?"w":"l"):""}"></i>`).join("")}</span>`);},
  keys(){const S=this.st,n=S.N?S.N.length:3;RMK.ctl(this,Array.from({length:n},(_,i)=>`<button class="btn" data-kd="${i}" ${S.m==="pick"?"":"disabled"}>${i+1}</button>`).join(""));const c=RMK.q(this,".rmctl");c.classList.add("play");c.classList.toggle("dl5",n>4);},
  start(){Object.assign(this.st,{r:0,R:[],sc:0});this.round();},
@@ -7051,7 +7053,7 @@ Object.assign(DL2,{RDS:[[3,5,.4],[4,7,.32],[5,9,.27],[5,10,.25],[5,11,.23]],get 
 
 /* ---------- 3) Surat — the emergency lighthouse: turn the heads so the sun reaches the boat ---------- */
 const DL3=dlGame("rgdl3",{name:"ประภาคารจำเป็น",song:"rm_photo",img:["bg_pier_south.webp"],go:"ส่องไฟ!",win:"เรือเห็นแสงแล้ว!",lose:"แดดหมดก่อน!"});
-Object.assign(DL3,{get T(){return 11-mgK()*1.1;},NL(){return 3+Math.min(3,mgK());},
+dlAdd(DL3,{get T(){return 11-mgK()*1.1;},NL(){return 3+Math.min(3,mgK());},
  /* a head: x, y, and what it can look at, in the order it turns: h0-h3 another head, B the boat, g the gull, s the sky, p the fish bucket. Starting positions never solve it */
  LV:[{b:.8,h:[[.24,.74,["s","p","h1"]],[.66,.8,["g","B","p"]]]},{b:.2,h:[[.2,.78,["p","h2","s"]],[.5,.68,["s","B","g"]],[.8,.8,["g","p","h1"]]]},{b:.84,h:[[.16,.8,["s","h2","p"]],[.4,.68,["g","p","h3"]],[.64,.82,["p","s","h1"]],[.86,.7,["g","s","B"]]]}],
  K:["ngao","wao","sai","kliang"],
@@ -7093,7 +7095,7 @@ Object.assign(DL3,{get T(){return 11-mgK()*1.1;},NL(){return 3+Math.min(3,mgK())
 /* 28 Dec (Man: "too short, longer and a little more fun"): four hits a bout, all three bouts are fought, and a clean hit can open a second one at once ("ซ้ำ!") */
 /* ---------- 5) Surin — the bald gate: three of ours against Sai, Wao and Ngao. The shine blinds you; strike the moment it goes ---------- */
 const DL5=dlGame("rgdl5",{name:"ด่านหัวโล้น",song:"rm_fksouth",img:["bg_farm.webp"],go:"ชก!",win:"ผ่านด่านแล้ว!",lose:"หัวแข็งกว่าที่คิด!",loseGo:1});
-Object.assign(DL5,{OP:["sai","wao","ngao"],get HP(){return 4+Math.floor(mgK()/2);},
+dlAdd(DL5,{OP:["sai","wao","ngao"],get HP(){return 4+Math.floor(mgK()/2);},
  tip:()=>dlWho("sai","หัวพวกหนูแสบตานะคะ <b>รอให้แสงดับ แล้วแตะทันที</b> ใครได้สี่หมัดก่อนชนะคู่นั้น ชนะสองในสามคู่ เข้าบ้านได้เลย"),
  team(){const S=this.st,L=roster(G).filter(f=>f.canon&&!f.injury).map(f=>f.id);const o=[S.me,...L.filter(i=>i!==S.me)].slice(0,3);while(o.length<3)o.push(o[o.length%Math.max(1,o.length)]||S.me);return o;},
  hud(){const S=this.st,b=S.b||0,id=S.tm?S.tm[Math.min(2,b)]:S.me,P=(n,c)=>`<span class="dlpp">${Array.from({length:this.HP},(_,i)=>i).map(i=>`<i class="${i<n?c:""}"></i>`).join("")}</span>`;RMK.hud(this,`<img src="${faceSrc(id,"happy")}" alt="">${P(S.a||0,"w")}<span class="sp center"><b>คู่ที่ ${Math.min(3,b+1)}</b></span>${P(S.o||0,"l")}<b style="color:${DLW[this.OP[Math.min(2,b)]].c}">${DLW[this.OP[Math.min(2,b)]].n}</b>`);},
@@ -10036,12 +10038,12 @@ function mgStageOpen(G,k){const R=G.region;if(!R)return false;if((G.mgs||{})[k])
 /* the points on the map and the way there */
 const RG_JOY=pxIcon(["....kkk.....","...krrwk....","...krrrk....","....kkk.....",".....k......",".....k......","..kkkkkkkk..",".kppppppppk.","kpppppppyypk","kppppppppppk","kddddddddddk",".kkkkkkkkkk."],{k:"#1c1230",r:"#e23b4e",w:"#fff",p:"#7a66d8",y:"#ffd65a",d:"#4a3a9a"});
 const mgFuel=(G,p)=>{const P=roadPlan(G,p);return {P,c:P.car==="none"?P.bus:P.fuel+P.toll};};
-{const t0=REGION.travelHTML;REGION.travelHTML=function(G){let h=t0.call(this,G);if(G.demo)return h;for(const p in RG_STG){if(!mgStageOpen(G,RG_STG[p]))continue;const P=RM_PIN[p],n=MGR.stars(G,RG_STG[p]),a=`<button class="rm-stg" style="left:${((P[0]+(P[2]==="l"?9:-9))/195*100).toFixed(2)}%;top:${((P[1]-9)/333*100).toFixed(2)}%" data-act="rgmpin" data-v="${p}" data-r="${ROAD_DEST[p].r}" aria-label="มินิเกมที่${esc(ROAD_DEST[p].name)}" tabindex="-1"><i>${RG_JOY}</i>${n?`<b>${n}</b>`:""}</button>`;h=h.replace('<div class="rm-camp"',a+'<div class="rm-camp"');}return h;};
+{const t0=REGION.travelHTML;REGION.travelHTML=function(G){let h=t0.call(this,G);if(G.demo)return h;for(const p in RG_STG){if(!mgStageOpen(G,RG_STG[p]))continue;const P=RM_PIN[p],n=MGR.stars(G,RG_STG[p]),a=`<button class="rm-stg" style="left:${((P[0]+(P[2]==="l"?10:-10))/195*100).toFixed(2)}%;top:${((P[1]-10)/333*100).toFixed(2)}%" data-act="rgmpin" data-v="${p}" data-r="${ROAD_DEST[p].r}" aria-label="มินิเกมที่${esc(ROAD_DEST[p].name)}" tabindex="-1"><i>${RG_JOY}</i>${n?`<b>${n}</b>`:""}</button>`;h=h.replace('<div class="rm-camp"',a+'<div class="rm-camp"');}return h;};
  const c0=REGION.rmConfirm;REGION.rmConfirm=function(G,dest){const h=c0.apply(this,arguments),k=RG_STG[dest];if(!k||G.demo)return h;const X=MGR.L[k],op=mgStageOpen(G,k),o=MGR.rec(G,k),F=mgFuel(G,dest),poor=G.cash<F.c;
-  const box=`<div class="rm-mg${op?"":" lock"}"><i>${RG_JOY}</i><span><small>มินิเกมของที่นี่</small><b>${op?X.n:"???"}</b>${op?X.lv?`<small>ระดับ ${o.l}/${MGR.NLV} · ดาว ${MGR.stars(G,k)}/15</small>`:`<small>${o.n?`เล่นแล้ว ${o.n}`:"ยังไม่เคยเล่น"}</small>`:`<small>${X.q?"เปิดเมื่อเจอจดหมายที่นี่":"เปิดเมื่อได้เข็มขัดที่นี่"}</small>`}</span>${op?`<button class="btn gold" data-act="mgdrive" data-v="${dest}" ${poor?"disabled":""}>${poor?"เงินไม่พอ":`ขับไปเล่น ▸<small>${fmt(F.c)}</small>`}</button>`:""}</div>`;
+  const box=`<div class="rm-mg${op?"":" lock"}"><i>${RG_JOY}</i><span><small>มินิเกมของที่นี่</small><b>${op?X.n:"???"}</b>${op?X.lv?`<small>ระดับ ${o.l}/${MGR.NLV} · ดาว ${MGR.stars(G,k)}/15</small>`:`<small>${o.n?`เล่นแล้ว ${o.n}`:"ยังไม่เคยเล่น"}</small>`:`<small>${X.q?"เปิดเมื่อเจอจดหมายที่นี่":"เปิดเมื่อได้เข็มขัดที่นี่"}</small>`}</span>${op?`<button class="btn gold" data-act="mgdrive" data-v="${dest}" ${poor?"disabled":""}>${poor?"เงินไม่พอ":`${F.P.car==="none"?"นั่งรถไปเล่น":"ขับไปเล่น"} ▸<small>${fmt(F.c)}</small>`}</button>`:""}</div>`;
   const i=h.indexOf('<div class="rm-ft">');return i<0?h:h.slice(0,i)+box+h.slice(i);};}
 Object.assign(ACT,{mgdrive:d=>{const p=d.v,k=RG_STG[p];if(!k||!G.region||G.region.trip||!mgStageOpen(G,k))return;const F=mgFuel(G,p);if(G.cash<F.c){toast("เงินไม่พอค่าน้ำมัน");return;}G.cash-=F.c;save();UI.rgPump=null;UI.modal=null;UI.mgLv=null;render();AU.sfx&&AU.sfx("whlaunch");
  const go=()=>{UI.modal={type:"mgstage",k,at:p};render();try{AU.startMusic("hub");}catch(e){}};try{ROAD.open(p,{paid:true,plan:F.P,onArrive:go});}catch(e){console.warn("mgdrive",e);go();}}});
-(()=>{const s=document.createElement("style");s.textContent=`.rm-stg{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;padding:0;border:0;background:none;z-index:5;cursor:pointer;touch-action:manipulation}.rm-stg i{display:block;animation:rmpin 1.1s steps(2) infinite}.rm-stg svg,.rm-stg img{width:24px;height:24px;display:block;margin:auto;filter:drop-shadow(0 2px 0 rgba(20,10,34,.6))}.rm-stg b{position:absolute;right:-5px;top:-5px;min-width:15px;padding:0 2px;background:#ffd34d;color:#1c1230;font-size:12px;line-height:15px;text-align:center;box-shadow:0 0 0 2px #1c1230}
+(()=>{const s=document.createElement("style");s.textContent=`.rm-stg{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;padding:0;border:0;background:none;z-index:5;cursor:pointer;touch-action:manipulation}.rm-stg i{display:block;animation:rmpin 1.1s steps(2) infinite}.rm-stg svg,.rm-stg img{width:20px;height:20px;display:block;margin:auto;filter:drop-shadow(0 2px 0 rgba(20,10,34,.6))}.rm-stg b{position:absolute;right:-5px;top:-5px;min-width:15px;padding:0 2px;background:#ffd34d;color:#1c1230;font-size:12px;line-height:15px;text-align:center;box-shadow:0 0 0 2px #1c1230}
 .rm-mg{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;margin:6px 12px 4px;padding:8px 10px;background:#2c2350;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #7a66d8}.rm-mg>i svg,.rm-mg>i img{width:34px;height:34px;display:block}.rm-mg span{display:grid;line-height:1.25}.rm-mg small{color:#cfc4ee;font-size:13px}.rm-mg .btn{margin:0;min-height:50px;display:grid;line-height:1.15;padding:6px 14px 10px}.rm-mg .btn small{color:inherit;opacity:.85}.rm-mg.lock{opacity:.7}.rm-mg.lock>i{filter:grayscale(1) brightness(.7)}`;document.head.appendChild(s);})();
 

@@ -2,7 +2,7 @@
    one region)". 44 cards on a machine of their own (GB.box "four"): Fah and Kru Daeng from the first day, then ten more for every regional cup —
    the champion, the camp girl from that part of the country, and the four province champions as pixel cards. Same price, odds and guarantee as the
    camp machine. Ships with region.js; pictures are switched on one by one in G4_READY when their files land in a/ (ssr_g4_x, ssr_g4_x_2, sr_g4_x). */
-const G4_READY=[];
+const G4_READY=["g4_bb_ssr","g4_bb_sr","g4_kati_ssr","g4_kati_sr","g4_tt_ssr","g4_tt_sr","g4_ploy_ssr","g4_ploy_sr","g4_al_ssr","g4_al_sr","g4_rin_ssr","g4_rin_sr","g4_cb_ssr","g4_cb_sr","g4_mali_ssr","g4_mali_sr","g4_fah_ssr","g4_fah_sr"];
 {const N=t=>({n:"nar",t}),G5=(n,f,t)=>({n,f,l:"casual",t});
 const HINT={north:"四地区扭蛋机（打败北部冠军后）",isan:"四地区扭蛋机（打败东北部冠军后）",central:"四地区扭蛋机（打败中部冠军后）",south:"四地区扭蛋机（打败南部冠军后）"};
 const D={

@@ -6,7 +6,7 @@
 /* ---------- 1) Baibua — traditional massage: a ring closes on the pressure point, tap as they meet (the same tap as v1.91.126; the hold-and-release of v536 was too different) ---------- */
 /* 28 Dec (Man: "the massage may be a little erotic, the spots are parts of the character's body"): nobody lies down any more. She sits upright at the spa counter with a towel round her neck,
    and Baibua cracks her joints with the elbow she is famous for: nape, shoulders, upper arms and nothing else. The manager only calls the moment and touches nobody. Same ring, same timing, same rewards. */
-const RG_MAS={st:null,N:6,DUR:.88,el(){return document.getElementById("rgmas");},
+const RG_MAS={st:null,N:6,get DUR(){return .88*(1-.07*mgK());},el(){return document.getElementById("rgmas");},
  /* where the elbow lands, in the sprite's own 128 units, and from which side */
  AT:[[63,64,0],[55,70,0],[88,69,1],[53,79,0],[92,77,1],[63,64,0]],
  say:{p:{kati:"哇！整个人都轻了！",mali:"像虾片一样脆～！",rin:"角度恢复正常了",ploy:"…营地门口都听见了",fah:"一声就清醒了！"},
@@ -29,7 +29,7 @@ const RG_MAS={st:null,N:6,DUR:.88,el(){return document.getElementById("rgmas");}
  /* 0 when the ring appears, 1 when it sits on the point */
  u(now){const S=this.st;return (now-S.t0)/1000/this.dur();},
  tap(){const S=this.st;if(!S||S.phase!=="play"||S.wait)return;const now=performance.now(),u=this.u(now);if(u<.42)return;/* a stray early tap costs nothing */const d=(u-1)*this.dur();this.grade(Math.abs(d)<.12?"p":Math.abs(d)<.27?"g":"m",d>0);},
- grade(g,hard){const S=this.st,p=S.pts[S.k],last=S.k===this.N-1;p.st=g;S.got[g]++;S.hit[g]++;S.combo=g==="m"?0:S.combo+1;S.wait=1;S.act={g,t:performance.now(),x:S.kx,y:S.ky,f:p.a[2],last};if(g==="p")RMK.stop(this,last?80:46);
+ grade(g,hard){const S=this.st,p=S.pts[S.k],last=S.k===this.N-1;p.st=g;S.got[g]++;S.hit[g]++;S.combo=g==="m"?0:S.combo+1;S.sc=(S.sc||0)+(g==="p"?100+Math.min(5,S.combo-1)*20:g==="g"?50:0);S.wait=1;S.act={g,t:performance.now(),x:S.kx,y:S.ky,f:p.a[2],last};if(g==="p")RMK.stop(this,last?80:46);
   RMK.pop(this,(S.W||380)*.52,Math.max(70,(S.hy||S.ky)-18),g==="p"?(last?"咔嚓嚓！":S.combo>2?`咔嚓！×${S.combo}`:"咔嚓！"):g==="g"?"咯噔":hard?"慢了一点":"快了一点",g==="p"?"p big":g);RMK.sfx(g==="p"?"rgcrack":g==="g"?"rgknock":"rgbump");if(g==="p")RMK.sfx("whrise"+Math.min(8,S.combo));
   if(g!=="m")RMK.burst(S,S.kx,S.ky,g==="p"?24:10,g==="p"?["#ffd34d","#fff","#fff3b0"]:["#a8e67a","#e8ffd0"],g==="p"?260:150,300,.7,7);
   S.mood=g==="m"?(hard?"surprised":"flustered"):"happy";const F=document.getElementById("msface"),T=document.getElementById("mssay");if(F)F.src=faceSrc(this.f().id,S.mood);if(T)T.textContent=this.line(g==="m"?(hard?"s":"w"):"p");
@@ -74,33 +74,33 @@ const RG_MAS={st:null,N:6,DUR:.88,el(){return document.getElementById("rgmas");}
   if(A&&good&&e<.24){const n=A.g==="p"?7:4,L=(A.g==="p"?A.last?44:32:18)*z,g0=e/.24;for(let i=0;i<n;i++){let a=i/n*6.283+.4,X=A.x,Y=A.y;for(let k=0;k<6;k++){const l=L/6*(.6+g0*.7);a+=k%2?.7:-.7;X+=Math.cos(a)*l;Y+=Math.sin(a)*l;const w=(6-k)*z*.62*(1-g0*.5);R(X-w/2-2,Y-w/2-2,w+4,w+4,"#2a0c14");}a=i/n*6.283+.4;X=A.x;Y=A.y;for(let k=0;k<6;k++){const l=L/6*(.6+g0*.7);a+=k%2?.7:-.7;X+=Math.cos(a)*l;Y+=Math.sin(a)*l;const w=(6-k)*z*.62*(1-g0*.5);R(X-w/2,Y-w/2,w,w,k<3?"#fff":"#ffd34d");}}}
   if(p&&!S.wait){const u=this.u(now),n=30,r0=24;if(u>0){const Q=r0+Math.max(-6,(1-u)*92),ok=Math.abs(u-1)*this.dur()<.12;for(let i=0;i<n;i++){const a=i/n*6.283,X=Math.cos(a),Y=Math.sin(a);R(S.kx+X*r0-4,S.ky+Y*r0-4,8,8,"#2a0c14");}for(let i=0;i<n;i++){const a=i/n*6.283,X=Math.cos(a),Y=Math.sin(a);R(S.kx+X*r0-3,S.ky+Y*r0-3,6,6,"#ffd34d");R(S.kx+X*Q-5,S.ky+Y*Q-5,10,10,"#2a0c14");R(S.kx+X*Q-4,S.ky+Y*Q-4,8,8,ok?"#fff":"#ff8ac0");}R(S.kx-8,S.ky-8,16,16,"#2a0c14");R(S.kx-6,S.ky-6,12,12,ok?"#fff":"#ffd34d");}}
   RMK.parts(S,x,S.dt||.016);},
- close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){clearTimeout(S.to);RMK.back(S);S.done&&S.done(S.res?S.res.q:null);}}};
+ close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){clearTimeout(S.to);RMK.back(S);S.done&&S.done(S.res?S.res.q:null,{sc:S.sc||0});}}};
 
 /* ---------- 2) Tabtim — her father's bang fai: angle, powder, then two feeds in the air ---------- */
-const RG_RKT={st:null,MARK:240,PX:5,mk(){return this.st&&this.st.mark||this.MARK;},el(){return document.getElementById("rgrkt");},
+const RG_RKT={st:null,MARK:240,NS(){return 3+Math.floor(mgK()/2);},PX:5,mk(){return this.st&&this.st.mark||this.MARK+22*mgK();},el(){return document.getElementById("rgrkt");},
  open(done,opt){const el=RMK.shell("rgrkt");this.st={n:0,best:0,shots:[],done,phase:"intro",title:opt&&opt.title,who:opt&&opt.who,mark:opt&&opt.mark,cat:!!(opt&&opt.mark),ang:0,alt:0,cam:0};
   el.onclick=e=>{const b=e.target.closest("[data-rk]");if(!b)return;const a=b.dataset.rk;if(a==="go"||a==="next")this.next();else if(a==="end")this.close();};
   el.onpointerdown=e=>{if(e.target.closest("[data-rkhit],.rmst")){e.preventDefault();this.hit();}};
   if(!this.kd){this.kd=e=>{if(this.st&&(e.key===" "||e.key==="Enter")&&["aim","pow","fly"].includes(this.st.phase)){e.preventDefault();if(!e.repeat)this.hit();}};document.addEventListener("keydown",this.kd);}
   RMU.H=0;RMK.music(this.st,"rm_rocket");this.draw();RMK.loop(this);},
  who(){return this.st.who||"碧哥";},
- draw(){const S=this.st;if(!S)return;RMK.hud(this,`<span>火箭 <b>${Math.min(3,S.n+(S.phase==="show"||S.phase==="end"?0:1))||1}</b>/3</span><span class="sp center"><span>${S.phase==="fly"?"上升":"最高"} <b id="rkalt">${S.phase==="fly"?0:S.best}</b> 米</span></span><span>目标 <b>${this.mk()}</b> 米</span>`);
+ draw(){const S=this.st;if(!S)return;RMK.hud(this,`<span>火箭 <b>${Math.min(this.NS(),S.n+(S.phase==="show"||S.phase==="end"?0:1))||1}</b>/${this.NS()}</span><span class="sp center"><span>${S.phase==="fly"?"上升":"最高"} <b id="rkalt">${S.phase==="fly"?0:S.best}</b> 米</span></span><span>目标 <b>${this.mk()}</b> 米</span>`);
   const B=t=>`<button class="btn primary" data-rkhit>${t}</button>`;
   if(S.phase==="intro"){RMK.pan(this,`<h3>${esc(S.title||"点燃爸爸的火箭")}</h3>`+RMK.who("tabtim","happy","火箭竖直的时候点一下，火药到金色格时再点一下！飞上天以后，对准圆环点，还能再多飞一点"));RMK.ctl(this,`<button class="btn primary" data-rk="go">开始 ▸</button>`);}
   else if(S.phase==="aim"){RMK.pan(this,"");RMK.ctl(this,B("锁定角度！"));}else if(S.phase==="pow")RMK.ctl(this,B("点火！"));else if(S.phase==="fly")RMK.ctl(this,B("加火药！"));
-  else if(S.phase==="show"){const s=S.shots[S.shots.length-1];RMK.pan(this,`<h3>${s.boom?"火药塞太紧，火箭半路炸开了！":`${s.h} 米`}</h3>`+RMK.who("tabtim",s.boom?"flustered":s.h>=this.mk()?"happy":"surprised",s.line));RMK.ctl(this,`<button class="btn primary" data-rk="next">${S.n>=3?"看结果 ▸":"下一支 ▸"}</button>`);}
+  else if(S.phase==="show"){const s=S.shots[S.shots.length-1];RMK.pan(this,`<h3>${s.boom?"火药塞太紧，火箭半路炸开了！":`${s.h} 米`}</h3>`+RMK.who("tabtim",s.boom?"flustered":s.h>=this.mk()?"happy":"surprised",s.line));RMK.ctl(this,`<button class="btn primary" data-rk="next">${S.n>=this.NS()?"看结果 ▸":"下一支 ▸"}</button>`);}
   else if(S.phase==="end"){const ok=S.best>=this.mk();RMK.pan(this,`<h3>${ok?(S.who?"达到目标！":"比碧哥的还高！"):(S.who?"还没到目标":"还没到碧哥的高度")}</h3>${RMK.stars(S.best>=this.mk()+50?3:ok?2:S.best>=this.mk()-70?1:0)}<div class="res">${S.shots.map((s,i)=>`<span>火箭 ${i+1}: ${s.boom?"炸开":s.h+" 米"}</span>`).join("")}</div>`);RMK.ctl(this,`<button class="btn primary" data-rk="end">回到庙会 ▸</button>`);}},
- next(){const S=this.st;if(S.n>=3){S.phase="end";S.alt=0;S.fly=null;this.draw();RMK.sfx(S.best>=this.mk()?"level":"ui");return;}this.aim();},
+ next(){const S=this.st;if(S.n>=this.NS()){S.phase="end";S.alt=0;S.fly=null;this.draw();RMK.sfx(S.best>=this.mk()?"level":"ui");return;}this.aim();},
  aim(){const S=this.st;Object.assign(S,{phase:"aim",t0:performance.now(),fly:null,alt:0,dx:0,P:[]});this.draw();},
  hit(){const S=this.st,now=performance.now();if(!S||now-(S.last||0)<140)return;S.last=now;
   if(S.phase==="aim"){S.lockAng=S.ang;S.phase="pow";S.t0=now;RMK.pop(this,S.W/2,S.H*.42,Math.abs(S.ang)<5?"笔直！":Math.abs(S.ang)<13?"差点就直了":"歪了哦",Math.abs(S.ang)<5?"p":Math.abs(S.ang)<13?"g":"m");RMK.sfx("choose");this.draw();}
   else if(S.phase==="pow"){const a=Math.abs(S.lockAng),p=S.pow,boom=p>95,pf=p<78?p/78*.8:p<=92?1:1-(p-92)/20;S.phase="fly";S.fly={t:0,boom,tgt:Math.round(330*Math.cos(a*Math.PI/180)**6*pf),ang:S.lockAng,B:[{t:.95},{t:1.6},{t:2.25}]};RMU.H=2;RMK.sfx("rgwhee");this.draw();}
   else if(S.phase==="fly"){const F=S.fly,b=F.B.find(b=>!b.g&&F.t>b.t-.4&&F.t<b.t+.28);if(!b||F.boom||F.done)return;const d=Math.abs(F.t-b.t);b.g=d<.12?"p":d<.26?"g":"m";const up=b.g==="p"?12:b.g==="g"?6:0;F.tgt+=up;F.kick=up?F.t:F.kick;RMK.pop(this,S.W/2+70,S.ry,up?`+${up} 米`:"没按到",b.g);RMK.sfx(up?"whflame":"miss");if(up)RMK.burst(S,S.rx,S.ry+40,26,["#ffd34d","#ff8a3a","#fff3b0"],220,120,.7,7);}},
  land(){const S=this.st,F=S.fly,h=F.boom?0:F.tgt,ok=h>=this.mk();const line=F.boom?"风把黑烟吹满整个广场，观众哄堂大笑":ok?"整个庙会的人都仰头看到脖子快断了":h>=180?"飞得漂亮，不过还没冲到天顶":Math.abs(F.ang)>20?"歪向稻田，村民乱成一团四处闪躲":"才飞一点点就没力了";
-  S.shots.push({ang:F.ang,h,boom:F.boom,line});S.best=Math.max(S.best,h);S.n++;S.phase="show";RMU.H=0;if(ok)RMK.sfx("rgcrowd");this.draw();const n=S.n;if(n<3)S.to=setTimeout(()=>{if(this.st===S&&S.phase==="show"&&S.n===n)this.next();},2100);}/* the next one goes on the frame by itself; the button is only for the impatient */,
+  S.shots.push({ang:F.ang,h,boom:F.boom,line});S.best=Math.max(S.best,h);S.n++;S.phase="show";RMU.H=0;if(ok)RMK.sfx("rgcrowd");this.draw();const n=S.n;if(n<this.NS())S.to=setTimeout(()=>{if(this.st===S&&S.phase==="show"&&S.n===n)this.next();},2100);}/* the next one goes on the frame by itself; the button is only for the impatient */,
  step(dt,now){const S=this.st;S.dt=dt;const e=(now-(S.t0||now))/1000;
-  if(S.phase==="aim")S.ang=Math.sin(e*(1.75+S.n*.3)*Math.PI)*38;
-  if(S.phase==="pow")S.pow=(1-Math.cos(e*(1.2+S.n*.2)*Math.PI))/2*100;
+  if(S.phase==="aim")S.ang=Math.sin(e*(1.75+S.n*.3+mgK()*.16)*Math.PI)*38;
+  if(S.phase==="pow")S.pow=(1-Math.cos(e*(1.2+S.n*.2+mgK()*.1)*Math.PI))/2*100;
   if(S.phase==="fly"){const F=S.fly;F.t+=dt;if(!F.lift&&F.t>.28){F.lift=1;RMK.punch(this,1.3,"#ff9a3a");RMK.sfx("whthud");}if(F.t>.28){if(F.boom){S.alt+=75*dt;if(F.t>.9&&!F.done){F.done=F.t;RMK.sfx("kd");RMK.burst(S,S.rx,S.ry,60,["#ff8a3a","#ffd34d","#5a4a5a","#2a2030"],340,200,1.1,9);RMK.pop(this,S.rx,S.ry,"轰！","p big");}}
      else{S.alt+=(F.tgt-S.alt)*(1-Math.exp(-dt*(F.t>2.3?3.4:1.7)));for(const b of F.B)if(!b.g&&F.t>b.t+.28)b.g="m";
       if(!F.pass&&S.alt>=this.mk()){F.pass=1;RMK.sfx("win");RMK.pop(this,S.W/2,S.H*.3,this.st.who?"达到目标！":"超过碧哥啦！","p big");}
@@ -141,10 +141,10 @@ const RG_RKT={st:null,MARK:240,PX:5,mk(){return this.st&&this.st.mark||this.MARK
  CAT:["o...........o","oo.........oo","opo.......opo","ooooooooooooo","ooooooooooooo","ookkoooookkoo","ookkoooookkoo","oooooopoooooo","wooowwwwwooow",".ooowwwwwooo.","..ooooooooo.."],
  catBurst(x,cx,cy,e){const q=Math.min(1,e/.5),z=1-Math.pow(1-q,3),fall=Math.max(0,e-1.6),C={o:"#ff9a3a",k:"#3a1a10",w:"#fff3dc",p:"#ff7aa8"};this.CAT.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==="."||e>3)return;if(e>1.7&&(i*7+j*13)%10<(e-1.7)*10)return;const s=9;x.fillStyle=C[c];x.fillRect(Math.round(cx+(i-6)*14*z-s/2),Math.round(cy+(j-5)*14*z+fall*fall*50-s/2),s,s);}));},
  skip(dt){const S=this.st;if(S.t0)S.t0+=dt*1000;},
- close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){RMK.back(S);S.done&&S.done(S.best);}}};
+ close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){RMK.back(S);S.done&&S.done(S.best,{sc:S.shots.reduce((a,s)=>a+s.h,0),star:S.best>=this.MARK+22*mgK()+30?3:S.best>=this.MARK+22*mgK()?2:S.best>=this.MARK+22*mgK()-50?1:0});}}};
 
 /* ---------- 3) Chaba — the sail through the karsts, seen from behind the boat ---------- */
-const RG_SAIL={st:null,T:22,tt(){return this.st&&this.st.storm?27:this.T;},el(){return document.getElementById("rgsail");},
+const RG_SAIL={st:null,T:22,tt(){return (this.st&&this.st.storm?27:this.T)+mgK()*5;},el(){return document.getElementById("rgsail");},
  open(done,opt){const el=RMK.shell("rgsail");this.st={phase:"intro",done,storm:!!(opt&&opt.storm),X:0,vx:0,dir:0,scroll:0,rocks:[],shells:[],gap:60,boost:0};
   el.onclick=e=>{const b=e.target.closest("[data-sl]");if(!b)return;const a=b.dataset.sl;if(a==="go"||a==="again")this.start();else if(a==="end")this.close();};
   const drag=e=>{const S=this.st;if(!S||S.phase!=="play")return;const r=RMK.q(this,".rmst").getBoundingClientRect();S.goal=Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/this.hw()));};
@@ -167,7 +167,7 @@ const RG_SAIL={st:null,T:22,tt(){return this.st&&this.st.storm?27:this.T;},el(){
   if(S.phase==="out"){S.fin+=dt;S.scroll+=dt*(S.win?9:4);for(const r of S.rocks)r.d-=9*dt;S.rocks=S.rocks.filter(r=>r.d>1.05);/* v1.91.538: rocks that had gone past the camera came back as ghosts in the sky */if(S.win&&S.fin>1.05&&!S.bang){S.bang=1;S.shake=.5;RMK.sfx("kd");RMK.burst(S,S.gx,S.gy,70,["#ffd34d","#ff8a3a","#e8f7ff","#8a7a6a","#3a2a3a"],420,420,1.3,10);RMK.pop(this,S.gx,S.gy-50,"轰隆！","p big");}
    if(S.fin>(S.win?2.1:1.3)){S.phase="end";this.draw();RMK.sfx(S.win?"win":"lose");}return;}
   if(S.phase!=="play"){S.scroll+=dt*4;return;}
-  S.t+=dt;const t=S.t,v=(14+t*.27)*(S.boost>0?1.35:1);S.scroll+=v*dt;S.boost=Math.max(0,S.boost-dt);
+  S.t+=dt;const t=S.t,v=(14+mgK()*1.3+t*.27)*(S.boost>0?1.35:1);S.scroll+=v*dt;S.boost=Math.max(0,S.boost-dt);
   let w=S.dir;if(S.goal!=null){const q=S.goal-S.X;w=Math.max(-1,Math.min(1,q*7));}S.vx+=(w*2.1-S.vx)*Math.min(1,dt*11);S.X=Math.max(-1.05,Math.min(1.05,S.X+S.vx*dt));
   if(t>=S.nr&&t<this.tt()-2){S.path=Math.max(-.8,Math.min(.8,S.path+(Math.random()-.5)*1.1));const n=S.storm&&Math.random()<.2?2:1;for(let i=0;i<n;i++){let X=0,k=0;do{X=Math.random()*2.3-1.15;}while(Math.abs(X-S.path)<.42&&k++<12);S.rocks.push({X,d:27,r:.15+Math.random()*.1,k:Math.floor(Math.random()*3),in:1});}
    for(const s of [-1,1])if(Math.random()<.8)S.rocks.push({X:s*(1.6+Math.random()*2.6),d:28,r:.3+Math.random()*.25,k:Math.floor(Math.random()*3)});S.nr=t+Math.max(.42,.79-t*.014)*(S.storm?.9:1);}
@@ -222,10 +222,10 @@ const RG_SAIL={st:null,T:22,tt(){return this.st&&this.st.storm?27:this.T;},el(){
   if(S.phase==="out"&&!S.win||S.phase==="end"&&!S.win){const q=Math.floor(t*5)%2;x.fillStyle=q?"rgba(60,110,255,.4)":"rgba(255,60,60,.35)";x.fillRect(W*.1,h0-14,W*.24,26);x.fillStyle="#fff";x.fillRect(W*.2,h0-6,26,8);x.fillStyle=q?"#4a8aff":"#ff4a4a";x.fillRect(W*.2+9,h0-13,8,7);}
   if(st){x.fillStyle="rgba(190,214,255,.5)";for(let i=0;i<70;i++){const q=(i*97.3+t*(620+i%5*60))%(H+40);x.fillRect((i*53.7+q*-.25+W*2)%W,q-20,2,16);}}
   x.restore();RMK.parts(S,x,dt);},
- close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){RMK.back(S);S.done&&S.done(!!S.win);}}};
+ close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){RMK.back(S);S.done&&S.done(!!S.win,{sc:S.t?Math.max(0,Math.round((S.win?500:0)+(S.t||0)*10+(S.sh||0)*20+(S.near||0)*25-(S.hits||0)*20)):0,star:S.win?(S.hits<=1&&S.sh>=18?3:S.hits<=3?2:1):0});}}};
 
 /* ---------- 4) Alicia — Sportygal live: the notes are the tune. Hit one and she sings it, miss and the line goes quiet ---------- */
-const RG_SING={st:null,BPM:128,LEAD:1.95,el(){return document.getElementById("rgsing");},
+const RG_SING={st:null,get BPM(){return 128+mgK()*9;},LEAD:1.95,el(){return document.getElementById("rgsing");},
  /* our own little idol tune, 13 bars of eighths; 0 = rest. Chord per bar below */
  MEL:[76,0,79,0,81,0,79,0, 74,0,0,0,76,0,79,0, 76,0,72,0,74,0,76,0, 72,0,0,0,69,0,72,0, 76,0,79,0,81,0,84,0, 83,0,79,0,0,0,81,0, 81,0,79,0,76,0,74,0, 77,0,76,0,74,0,0,0,
   84,0,84,83,0,0,81,0, 79,0,0,0,79,0,81,0, 81,0,81,79,0,0,76,0, 74,0,76,0,77,0,79,0, 84,0,0,0,0,0,0,0],
@@ -281,4 +281,4 @@ const RG_SING={st:null,BPM:128,LEAD:1.95,el(){return document.getElementById("rg
   RMK.parts(S,x,S.dt||.016);},
  finish(){const S=this.st;if(!S||S.phase!=="play")return;S.q=(S.p+.6*S.g)/S.notes.length;S.phase="end";RMK.sfx(S.q>=.8?"win":S.q>=.5?"level":"ui");const f=RMK.q(this,".rmfx");if(f)f.innerHTML="";this.draw();},
  skip(dt){const S=this.st;if(S.phase==="play")S.t0+=dt*1000;},
- close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){try{S.bus&&S.bus.disconnect();}catch(e){}RMK.back(S);S.done&&S.done(S.q||0);}}};
+ close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){try{S.bus&&S.bus.disconnect();}catch(e){}RMK.back(S);S.done&&S.done(S.q||0,{sc:(S.p||0)*20+(S.g||0)*10+(S.best||0)*8,star:S.q>=.8?3:S.q>=.6?2:S.q>=.35?1:0});}}};

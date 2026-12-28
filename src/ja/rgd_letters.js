@@ -21,6 +21,8 @@ const dlR=(x,a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),M
 const dlShade=(x,X,Y,w)=>{x.fillStyle="rgba(18,10,28,.4)";for(let i=0;i<3;i++)x.fillRect(Math.round(X-w/2+i*w*.08),Math.round(Y-3+i*3),Math.round(w-i*w*.16),3);};
 /* a dark rail with a green and a gold place and one white needle: the same gauge as Kati's bag */
 function dlRail(x,W,H,p,g,o,hot){const gw=Math.min(W*.84,420),gx=(W-gw)/2,yy=H-Math.max(32,H*.075),X=v=>gx+gw*v;dlR(x,gx-5,yy-5,gw+10,32,"#0d0818");dlR(x,gx-3,yy-3,gw+6,28,"#7a66b8");dlR(x,gx,yy,gw,22,"#1a1230");dlR(x,X(.5-g),yy,gw*g*2,22,"#3f9a5a");dlR(x,X(.5-g),yy,gw*g*2,5,"#7dd89a");dlR(x,X(.5-o),yy,gw*o*2,22,"#ffcf3d");dlR(x,X(.5-o),yy,gw*o*2,5,"#fff3b8");const nx=X(Math.max(0,Math.min(1,p)));dlR(x,nx-6,yy-11,12,44,"#0d0818");dlR(x,nx-4,yy-9,8,40,hot||"#fff");}
+/* like Object.assign, but keeps "get x(){}" alive: some rules depend on the level being played */
+const dlAdd=(o,q)=>Object.defineProperties(o,Object.getOwnPropertyDescriptors(q));
 function dlGame(id,X){const M={st:null,X,el:()=>document.getElementById(id),
  open(done,opt){const el=RMK.shell(id);this.st={phase:"intro",done,opt:opt||{},me:opt&&opt.me||dlMe(),t:0,autoH:1,P:[],star:0};(X.img||[]).concat(DL_ART[0]).forEach(n=>img(n));
   el.onclick=e=>{const b=e.target.closest("[data-dl]");if(!b||!this.st)return;const a=b.dataset.dl;if(a==="go"||a==="again")this.begin();else if(a==="end")this.close();};
@@ -29,20 +31,20 @@ function dlGame(id,X){const M={st:null,X,el:()=>document.getElementById(id),
   RMU.H=0;RMK.music(this.st,X.song);this.draw();RMK.loop(this);try{window.MTM_STATS&&MTM_STATS.track("dl_open",{g:id});}catch(e){}return true;},
  keyOf:k=>k===" "||k==="Enter"?"0":/^[1-6]$/.test(k)?String(+k-1):null,
  begin(){const S=this.st;Object.assign(S,{phase:"play",t:0,P:[],heat:0,star:0,win:null,out:0});this.start();this.draw();RMK.go(this,X.go);},
- over(win,star){const S=this.st;if(!S||S.phase!=="play")return;S.phase="out";S.out=0;S.win=win;S.star=win?Math.max(1,star):0;S.heat=0;if(!win)S.fails=(S.fails||0)+1;/* after a second loss she can simply be asked for it: never a dead end */const c=RMK.q(this,".rmctl");if(c)c.querySelectorAll("button").forEach(b=>b.disabled=true);if(win){RMK.punch(this,1.4);RMK.sfx("rgcrowd");}RMK.sfx(win?"win":"lose");},
+ over(win,star){const S=this.st;if(!S||S.phase!=="play")return;S.phase="out";S.out=0;S.win=win;S.tt=S.t;S.star=win?Math.max(1,star):0;S.heat=0;if(!win)S.fails=(S.fails||0)+1;/* after a second loss she can simply be asked for it: never a dead end */const c=RMK.q(this,".rmctl");if(c)c.querySelectorAll("button").forEach(b=>b.disabled=true);if(win){RMK.punch(this,1.4);RMK.sfx("rgcrowd");}RMK.sfx(win?"win":"lose");},
  frame(dt,now){const S=this.st;S.dt=dt;S.t+=dt;if(S.phase==="out"){S.out+=dt;if(S.out>(X.outT||1.25)){S.phase="end";this.draw();RMK.sfx(S.win?"level":"ui");}}},
  draw(){const S=this.st;if(!S)return;this.hud();
   if(S.phase==="intro"){RMK.pan(this,`<h3>${X.name}</h3>${this.tip()}`);RMK.ctl(this,`<button class="btn primary" data-dl="go">เริ่ม ▸</button>`);dlFaces(this.el());}
   else if(S.phase==="play"){RMK.pan(this,"");this.keys();}
   else if(S.phase==="end"){RMK.pan(this,`<h3>${S.win?this.X.win:this.X.lose}</h3>${RMK.stars(S.star)}${this.res?this.res():""}`);RMK.ctl(this,S.win?`<button class="btn primary" data-dl="end">ไปต่อ ▸</button>`:this.X.loseGo?`<button class="btn" data-dl="again">อีกรอบ</button><button class="btn primary" data-dl="end">ไปต่อ ▸</button>`:S.fails>1?`<button class="btn" data-dl="end">ขอเลยได้ไหม</button><button class="btn primary" data-dl="again">อีกรอบ! ▸</button>`:`<button class="btn primary" data-dl="again">อีกรอบ! ▸</button>`);}},
  skip(dt){},
- close(){const S=this.st,el=this.el();document.removeEventListener("keydown",this.kd);this.st=null;if(el)el.remove();if(S){RMK.back(S);try{window.MTM_STATS&&MTM_STATS.track("dl_done",{g:id,win:S.win?1:0,star:S.star||0});}catch(e){}S.done&&S.done({win:!!S.win,star:S.star||0,first:S.first||null,good:S.good||0});}}};return M;}
+ close(){const S=this.st,el=this.el();document.removeEventListener("keydown",this.kd);this.st=null;if(el)el.remove();if(S){RMK.back(S);try{window.MTM_STATS&&MTM_STATS.track("dl_done",{g:id,win:S.win?1:0,star:S.star||0});}catch(e){}S.done&&S.done({win:!!S.win,star:S.star||0,first:S.first||null,good:S.good||0,sc:Math.max(0,Math.round(this.sc?this.sc(S):S.sc||0)||0)});}}};return M;}
 /* what the students say in a game: the pixel girl herself, no portrait needed */
 const dlWho=(k,t)=>`<div class="who"><canvas class="dlf" width="64" height="64" data-dlf="${k}"></canvas><p>${t}</p></div>`;
 function dlFaces(el,n=0){let wait=0;el.querySelectorAll("canvas[data-dlf]:not([data-ok])").forEach(c=>{const k=c.dataset.dlf,s=k==="thong"?img(DL_THONG):dlSheet(k);if(!s||s.complete===false){wait=1;return;}c.dataset.ok=1;const x=c.getContext("2d"),q=(s.naturalWidth||s.width)/4;x.imageSmoothingEnabled=false;x.fillStyle="#2a2047";x.fillRect(0,0,64,64);x.drawImage(s,q*.22,q*1.08,q*.5,q*.5,0,0,64,64);});if(wait&&n<60)setTimeout(()=>dlFaces(el,n+1),150);}
 (()=>{const s=document.createElement("style");s.textContent=`.rmpan .who canvas.dlf{position:static;width:64px;height:64px;flex:none;image-rendering:pixelated;box-shadow:0 0 0 2px #0c0818,0 0 0 4px #6b5a9a}
 .dlrace{flex:1;display:grid;gap:5px}.dlrace i{position:relative;height:9px;background:#1a1230;box-shadow:0 0 0 2px #0c0818}.dlrace i b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--c)}
-.dlpp{display:inline-flex;gap:5px;align-items:center}.dlpp i{width:15px;height:15px;background:#3a2f55;box-shadow:0 0 0 2px #0c0818}.dlpp i.w{background:#ffd34d}.dlpp i.l{background:#ff6b6b}
+.dlpp{display:inline-flex;gap:5px;align-items:center}.dlpp i{width:min(15px,3.2vw);height:15px;background:#3a2f55;box-shadow:0 0 0 2px #0c0818}.dlpp i.w{background:#ffd34d}.dlpp i.l{background:#ff6b6b}
 .rmctl.play .btn.dlk{border-top:8px solid var(--c)}
 @media (max-width:760px) and (min-height:600px){.rmctl.dl5 .btn{font-size:19px;padding-inline:2px}.rmctl.dlv{grid-auto-flow:row}.rmctl.dlv .btn{min-height:clamp(64px,10.5dvh,92px);padding:8px 14px 14px;font-size:21px;text-align:center}}
 .rmctl.dlv .btn{white-space:normal;line-height:1.25}
@@ -53,7 +55,7 @@ function dlFaces(el,n=0){let wait=0;el.querySelectorAll("canvas[data-dlf]:not([d
    28 Dec (Man: "the buckets are very hard, there is no way to win"): the level moment is twice as long, a good step goes further, a bad one costs less, and Sai runs at half pace while she leads and stops for her head again near the top.
    So it stays a close race to the end. Played with simulated fingers that are 0.07 s late: a normal player won 28%, now 99%; a careless one 7%, now 87%. */
 const DL1=dlGame("rgdl1",{name:"ถังน้ำสองใบ",song:"rm_fknorth",img:["bg_hill.webp"],go:"หาบ!",win:"ถึงก่อน น้ำยังอยู่!",lose:"ใสถึงก่อนนิดเดียว!"});
-Object.assign(DL1,{TOT:80,
+dlAdd(DL1,{get TOT(){return 80+mgK()*20;},sc(S){return (S.win?300:0)+(S.w||0)*3+Math.max(0,S.a-S.b)*8+S.a;},
  tip:()=>dlWho("sai","แตะตอนไม้คาน<b>ได้ระดับ</b> ก้าวได้ไกล น้ำไม่หก แตะตอนเอียง ก้าวสั้นแถมกระฉอก ถึงยอดเนินก่อนหนูได้จดหมายเลยค่ะ"),
  hud(){const S=this.st;RMK.hud(this,`<img src="${faceSrc(S.me,"happy")}" alt=""><span class="sp dlrace"><i style="--c:#ff7a5a"><b id="dlA"></b></i><i style="--c:#ffcf4a"><b id="dlB"></b></i></span><span>น้ำ <b id="dlW">${Math.round(S.w==null?100:S.w)}</b>%</span>`);},
  keys(){RMK.ctl(this,`<button class="btn primary" data-kd="0">ก้าว!</button>`);},
@@ -64,8 +66,8 @@ Object.assign(DL1,{TOT:80,
   else{S.c=0;const sp=g==="g"?3:7;S.w=Math.max(0,S.w-sp);S.a+=g==="g"?3.6:2;RMK.pop(this,W*.4,H*.3,g==="g"?"まあまあ":"กระฉอก!",g);RMK.sfx(g==="g"?"ui":"rgsplash");RMK.burst(S,W*.4+(S.lv>0?1:-1)*W*.17,H*.52,g==="g"?8:26,["#9be0ff","#e8f7ff","#5fb4e0"],g==="g"?120:230,560,.8,6);}
   S.a=Math.min(this.TOT,S.a);const w=document.getElementById("dlW");if(w)w.textContent=Math.round(S.w);},
  step(dt,now){const S=this.st;this.frame(dt,now);S.cd=Math.max(0,(S.cd||0)-dt);S.row=Math.max(0,(S.row||0)-dt);if(S.a==null){S.a=0;S.av=0;S.b=0;S.w=100;S.ph=0;S.lv=0;return;}
-  const f=S.a/this.TOT;S.ph+=dt*(4.3+f*.9);S.wnd=f>.72?Math.sin(S.t*2.3)*.15:0;S.lv=S.phase==="play"?Math.max(-1.15,Math.min(1.15,Math.sin(S.ph)+S.wnd)):Math.sin(S.ph)*.25;S.av+=(S.a-S.av)*Math.min(1,dt*13);
-  if(S.phase!=="play")return;if(!S.wiped&&S.b>this.TOT*.55||!S.wip2&&S.b>this.TOT*.86&&S.b>S.a){if(S.wiped)S.wip2=1;S.wiped=1;S.wipe=S.wip2?1.7:1.35;RMK.pop(this,S.W*.68,S.H*.24,"ใสหยุดเช็ดหัว!","g");RMK.sfx("rgwhee");}if(S.wipe>0)S.wipe-=dt;else S.b=Math.min(this.TOT,S.b+dt*this.TOT/18.5*Math.pow(.82,Math.min(2,S.fails||0))*(S.b-S.a>6?.5:S.b-S.a<-14?1.15:1));
+  const f=S.a/this.TOT;S.ph+=dt*(4.3+f*.9+mgK()*.4);S.wnd=f>.72?Math.sin(S.t*2.3)*.15:0;S.lv=S.phase==="play"?Math.max(-1.15,Math.min(1.15,Math.sin(S.ph)+S.wnd)):Math.sin(S.ph)*.25;S.av+=(S.a-S.av)*Math.min(1,dt*13);
+  if(S.phase!=="play")return;if(!S.wiped&&S.b>this.TOT*.55||!S.wip2&&S.b>this.TOT*.86&&S.b>S.a){if(S.wiped)S.wip2=1;S.wiped=1;S.wipe=S.wip2?1.7:1.35;RMK.pop(this,S.W*.68,S.H*.24,"ใสหยุดเช็ดหัว!","g");RMK.sfx("rgwhee");}if(S.wipe>0)S.wipe-=dt;else S.b=Math.min(this.TOT,S.b+dt*(80/18.5)*(1+.1*mgK())*Math.pow(.82,Math.min(2,S.fails||0))*(S.b-S.a>6?.5:S.b-S.a<-14?1.15:1));
   if(f>.72&&!S.wd){S.wd=1;RMK.pop(this,S.W/2,S.H*.2,"風が来た！","p");RMK.sfx("rgwind2");}
   const A=document.getElementById("dlA"),B=document.getElementById("dlB");if(A)A.style.width=f*100+"%";if(B)B.style.width=S.b/this.TOT*100+"%";
   if(S.a>=this.TOT){S.wd=0;this.over(true,S.w>=80?3:S.w>=50?2:1);}else if(S.b>=this.TOT){S.wd=0;this.over(false);}},
@@ -87,17 +89,17 @@ Object.assign(DL1,{TOT:80,
 
 /* ---------- 2) Suphan — which head has the envelope ---------- */
 const DL2=dlGame("rgdl2",{name:"หัวไหนถือซอง",song:"rm_pump",img:["bg_temple.webp"],go:"จับตา!",win:"ตาไวมาก!",lose:"หัวเหมือนกันเกินไป!"});
-Object.assign(DL2,{RD:[{n:3,s:5,d:.4},{n:4,s:7,d:.32},{n:5,s:9,d:.27}],
- tip:()=>dlWho("wao","ซองเหน็บอยู่ที่เอวของพวกหนูคนหนึ่งค่ะ เดี๋ยวจะสลับที่กัน จำให้ได้ว่าใคร แล้ว<b>แตะหัวนั้น</b> ถูกสองในสามรอบก็พอ"),
- hud(){const S=this.st;RMK.hud(this,`<img src="${faceSrc(S.me,"happy")}" alt=""><span class="sp"><b>รอบ ${Math.min(3,(S.r||0)+1)}/3</b></span><span class="dlpp">${[0,1,2].map(i=>`<i class="${S.R&&S.R[i]!=null?(S.R[i]?"w":"l"):""}"></i>`).join("")}</span>`);},
+dlAdd(DL2,{RDS:[[3,5,.4],[4,7,.32],[5,9,.27],[5,10,.25],[5,11,.23]],get RD(){const k=mgK();return this.RDS.slice(0,3+Math.ceil(k/2)).map(([n,s,d])=>({n,s:s+k,d:Math.max(.17,d-.02*k)}));},
+ tip:()=>dlWho("wao","封筒は私たちの誰かの腰にあります。これから場所を入れ替わりますから、誰だったか覚えて<b>その頭をタップ</b>してください。間違えられるのは一回だけですよ"),
+ hud(){const S=this.st;RMK.hud(this,`<img src="${faceSrc(S.me,"happy")}" alt=""><span class="sp"><b>รอบ ${Math.min(this.RD.length,(S.r||0)+1)}/${this.RD.length}</b></span><span class="dlpp">${this.RD.map((_,i)=>i).map(i=>`<i class="${S.R&&S.R[i]!=null?(S.R[i]?"w":"l"):""}"></i>`).join("")}</span>`);},
  keys(){const S=this.st,n=S.N?S.N.length:3;RMK.ctl(this,Array.from({length:n},(_,i)=>`<button class="btn" data-kd="${i}" ${S.m==="pick"?"":"disabled"}>${i+1}</button>`).join(""));const c=RMK.q(this,".rmctl");c.classList.add("play");c.classList.toggle("dl5",n>4);},
- start(){Object.assign(this.st,{r:0,R:[]});this.round();},
+ start(){Object.assign(this.st,{r:0,R:[],sc:0});this.round();},
  round(){const S=this.st,D=this.RD[S.r];S.N=Array.from({length:D.n},(_,i)=>({i,p:i,x:i,y:0,w:0}));S.k=Math.floor(Math.random()*D.n);S.m="show";S.mt=0;S.sw=0;S.a=null;S.ans=null;S.melon=0;this.hud();this.keys();},
  xy(p){const S=this.st,n=S.N.length,g=Math.min(S.W/(n+.15),120);return S.W/2+(p-(n-1)/2)*g;},
  touch(X,Y){const S=this.st;if(S.m!=="pick")return;let b=0,d=1e9;for(const q of S.N){const e=Math.abs(this.xy(q.p)-X);if(e<d){d=e;b=q.p;}}this.key(String(b));},
  key(k){const S=this.st;if(S.phase!=="play"||S.m!=="pick")return;const q=S.N.find(o=>o.p===+k);if(!q)return;const X=this.xy(q.p),Y=S.H*.42;
   if(q.w){S.m="show2";S.mt=.35;RMK.pop(this,X,Y,"แตงโม!","m");RMK.sfx("rgbump");RMK.burst(S,X,S.H*.55,20,["#e8434a","#4aa84a","#2a1a14"],240,500,.8,7);S.say="อันนั้นไม่มีหูค่ะ";S.N=S.N.filter(o=>o!==q);S.N.forEach(o=>{if(o.p>q.p)o.p--;});setTimeout(()=>{if(this.st===S&&S.phase==="play"){S.m="pick";S.mt=0;this.keys();}},420);return;}
-  const ok=q.i===S.k;S.ans=q;S.R[S.r]=ok;S.m="rev";S.mt=0;if(ok){RMK.pop(this,X,Y,"เจอแล้ว!","p big");RMK.sfx("whrise"+(3+S.r*2));RMK.sfx("rgcrowd");RMK.stop(this,60);RMK.burst(S,X,S.H*.55,26,["#ffd34d","#fff","#ff8ac0"],280,420,.9,7);}else{RMK.pop(this,X,Y,"ไม่ใช่!","m");RMK.sfx("miss");}this.hud();this.keys();},
+  const ok=q.i===S.k;S.ans=q;S.R[S.r]=ok;if(ok)S.sc=(S.sc||0)+200+Math.round(Math.max(0,4.5-S.mt)*40);S.m="rev";S.mt=0;if(ok){RMK.pop(this,X,Y,"เจอแล้ว!","p big");RMK.sfx("whrise"+(3+S.r*2));RMK.sfx("rgcrowd");RMK.stop(this,60);RMK.burst(S,X,S.H*.55,26,["#ffd34d","#fff","#ff8ac0"],280,420,.9,7);}else{RMK.pop(this,X,Y,"ไม่ใช่!","m");RMK.sfx("miss");}this.hud();this.keys();},
  step(dt,now){const S=this.st;this.frame(dt,now);if(S.phase!=="play")return;S.mt+=dt;const D=this.RD[S.r];
   if(S.m==="show"&&S.mt>(S.r?.85:1.1)){S.m="mix";S.mt=0;S.sw=0;S.a=null;RMK.sfx("whsweep");}
   if(S.m==="mix"){if(!S.a){if(S.sw>=D.s){S.m="pick";S.mt=0;S.fl=0;this.keys();RMK.pop(this,S.W/2,S.H*.24,"คนไหน!","g");RMK.sfx("tick");return;}
@@ -106,7 +108,7 @@ Object.assign(DL2,{RD:[{n:3,s:5,d:.4},{n:4,s:7,d:.32},{n:5,s:9,d:.27}],
    S.a.t+=dt/D.d;if(S.a.t>=1){S.a.a.p=S.a.pb;S.a.b.p=S.a.pa;S.a=null;S.sw++;}}
   S.fl=Math.max(0,(S.fl||0)-dt);
   if(S.m==="pick"&&S.mt>4.5){S.R[S.r]=false;S.m="rev";S.mt=0;S.ans=null;RMK.pop(this,S.W/2,S.H*.3,"ช้าไป!","m");RMK.sfx("miss");this.hud();this.keys();}
-  if(S.m==="rev"&&S.mt>1.05){S.r++;const w=S.R.filter(Boolean).length,l=S.R.length-w;if(S.r>=3||l>=2){this.over(w>=2,w===3?3:2);return;}this.round();}},
+  if(S.m==="rev"&&S.mt>1.05){S.r++;const w=S.R.filter(Boolean).length,l=S.R.length-w;const N=this.RD.length;if(S.r>=N||l>=2){this.over(l<2,l?2:3);return;}this.round();}},
  env(){return RMK.pix("dlenv",22,15,x=>{x.fillStyle="#fff6e0";x.fillRect(1,1,20,13);for(let i=0;i<5;i++){x.fillStyle=i%2?"#d8343a":"#3a6ac8";x.fillRect(1+i*4,1,4,2);x.fillRect(1+i*4,12,4,2);}x.fillStyle="#c9b48a";RMK.poly(x,"#e6d3a4",3,3,19,3,11,9);x.fillStyle="#d8343a";x.fillRect(10,7,3,3);});},
  wm(){return RMK.pix("dlwm",40,36,x=>{x.fillStyle="#2f7a34";x.beginPath();x.ellipse(20,18,18,16,0,0,7);x.fill();x.fillStyle="#7ad06a";for(const a of [8,16,24,31])RMK.poly(x,"#7ad06a",a,4,a+3,3,a+1,12,a+4,20,a,30,a-3,22,a+1,12);x.fillStyle="#d8ffc8";x.fillRect(9,8,6,3);x.fillStyle="#4a3420";x.fillRect(19,0,3,4);});},
  paint(x,W,H,now){const S=this.st,calm=RMK.calm();if(!RMK.cover(x,"bg_temple.webp",0,0,W,H,.62,.6))RMK.grad(x,0,0,W,H,"#ffd9a0","#7a8a5a");RMK.grad(x,0,0,W,H,"rgba(40,16,40,.34)","rgba(40,16,40,.05)","rgba(40,16,40,.5)");
@@ -122,25 +124,25 @@ Object.assign(DL2,{RD:[{n:3,s:5,d:.4},{n:4,s:7,d:.32},{n:5,s:9,d:.27}],
 
 /* ---------- 3) Surat — the emergency lighthouse: turn the heads so the sun reaches the boat ---------- */
 const DL3=dlGame("rgdl3",{name:"ประภาคารจำเป็น",song:"rm_photo",img:["bg_pier_south.webp"],go:"ส่องไฟ!",win:"เรือเห็นแสงแล้ว!",lose:"แดดหมดก่อน!"});
-Object.assign(DL3,{T:11,
+dlAdd(DL3,{get T(){return 11-mgK()*1.1;},NL(){return 3+Math.min(3,mgK());},
  /* a head: x, y, and what it can look at, in the order it turns: h0-h3 another head, B the boat, g the gull, s the sky, p the fish bucket. Starting positions never solve it */
  LV:[{b:.8,h:[[.24,.74,["s","p","h1"]],[.66,.8,["g","B","p"]]]},{b:.2,h:[[.2,.78,["p","h2","s"]],[.5,.68,["s","B","g"]],[.8,.8,["g","p","h1"]]]},{b:.84,h:[[.16,.8,["s","h2","p"]],[.4,.68,["g","p","h3"]],[.64,.82,["p","s","h1"]],[.86,.7,["g","s","B"]]]}],
  K:["ngao","wao","sai","kliang"],
  tip:()=>dlWho("ngao","แตะหัวให้<b>หันไปทางใหม่</b> ส่งแสงแดดต่อกันจากหัวหนึ่งไปอีกหัว จนถึงเรือ เร็วหน่อยนะคะ แดดจะหมดแล้ว"),
- hud(){const S=this.st;RMK.hud(this,`<span>แดด</span><div class="rmbar" id="dlsun"><b style="width:100%;background:#ffb43a"></b></div><span>ด่าน <b>${Math.min(3,(S.l||0)+1)}</b>/3</span>`);},
+ hud(){const S=this.st;RMK.hud(this,`<span>แดด</span><div class="rmbar" id="dlsun"><b style="width:100%;background:#ffb43a"></b></div><span>ด่าน <b>${Math.min(this.NL(),(S.l||0)+1)}</b>/${this.NL()}</span>`);},
  keys(){const S=this.st,n=S.h?S.h.length:2;RMK.ctl(this,Array.from({length:n},(_,i)=>`<button class="btn dlk" style="--c:${DLW[this.K[i]].c}" data-kd="${i}">${DLW[this.K[i]].n}</button>`).join(""));},
- start(){Object.assign(this.st,{l:0,lost:0,taps:0});this.level();},
- level(){const S=this.st,D=this.LV[S.l];S.h=D.h.map(([x,y,a])=>({x,y,a,k:0,d:0,q:0}));S.bx=D.b;S.lt=this.T;S.ok=0;this.hud();this.keys();},
+ start(){Object.assign(this.st,{l:0,lost:0,taps:0,sc:0});this.level();},
+ level(){const S=this.st,D=this.LV[S.l%3],m=S.l>=3;/* later stages are the same ones seen in a mirror */S.h=D.h.map(([x,y,a])=>({x:m?1-x:x,y,a,k:0,d:0,q:0}));S.bx=m?1-D.b:D.b;S.lt=this.T;S.ok=0;this.hud();this.keys();},
  pos(k){const S=this.st,W=S.W,H=S.H;if(k[0]==="h"){const h=S.h[+k[1]];return [h.x*W,h.y*H-this.z()*92];}return k==="B"?[S.bx*W,H*.47]:k==="g"?[W*.5+Math.sin(S.t*1.3)*W*.16,H*.3]:k==="s"?[W*(S.bx>.5?.12:.9),H*.06]:[W*.92,H*.93];},
  z(){const S=this.st;return Math.min(1.25,Math.max(.6,Math.min((S.W||380)/430,(S.H||600)/620)));},
  trace(){const S=this.st,P=[];let i=0,seen={};for(;;){const h=S.h[i];if(h.d||seen[i])return {P,e:"x"};seen[i]=1;const a=h.a[h.k];P.push([i,a]);if(a[0]!=="h")return {P,e:a};i=+a[1];}},
  touch(X,Y){const S=this.st;let b=-1,d=80*80;S.h.forEach((h,i)=>{const q=(h.x*S.W-X)**2+(h.y*S.H-60*this.z()-Y)**2;if(q<d){d=q;b=i;}});if(b>=0)this.key(String(b));},
  key(k){const S=this.st,h=S.h&&S.h[+k];if(S.phase!=="play"||!h||S.ok)return;h.q=.18;S.taps++;const X=h.x*S.W,Y=h.y*S.H-92*this.z();if(h.d){h.d=0;RMK.pop(this,X,Y-30,"เช็ดแล้ว!","g");RMK.sfx("hdpat");RMK.burst(S,X,Y,10,["#fff","#cfe8ff"],140,240,.5,5);return;}
   h.k=(h.k+1)%h.a.length;RMK.sfx("whrise"+Math.min(8,1+S.taps%8));RMK.burst(S,X,Y,7,["#fff3b0","#ffd34d"],150,120,.4,5);const T=this.trace();
-  if(T.e==="B"){S.ok=.01;RMK.pop(this,S.bx*S.W,S.H*.36,"แว้บ!","p big");RMK.sfx("champ");RMK.stop(this,60);RMK.burst(S,S.bx*S.W,S.H*.47,34,["#fff3b0","#ffd34d","#fff"],320,160,.9,7);}
+  if(T.e==="B"){S.ok=.01;S.sc=(S.sc||0)+100+Math.round(S.lt*20);RMK.pop(this,S.bx*S.W,S.H*.36,"แว้บ!","p big");RMK.sfx("champ");RMK.stop(this,60);RMK.burst(S,S.bx*S.W,S.H*.47,34,["#fff3b0","#ffd34d","#fff"],320,160,.9,7);}
   else if(T.e==="g"&&T.P.length){const L=S.h[S.h.length-1];if(!S.poo||S.t-S.poo>2.4){S.poo=S.t;L.d=1;const p=this.pos("g");RMK.pop(this,p[0],p[1]-20,"นกตกใจ!","m");RMK.sfx("fkoh");}}},
  step(dt,now){const S=this.st;this.frame(dt,now);for(const h of S.h||[])h.q=Math.max(0,h.q-dt);if(S.phase!=="play")return;
-  if(S.ok){S.ok+=dt;if(S.ok>.95){S.l++;if(S.l>=3){this.over(true,S.lost?S.lost>1?1:2:3);return;}this.level();}return;}
+  if(S.ok){S.ok+=dt;if(S.ok>.95){S.l++;if(S.l>=this.NL()){this.over(true,S.lost?S.lost>1?1:2:3);return;}this.level();}return;}
   S.lt-=dt;const b=RMK.q(this,"#dlsun b");if(b){b.style.width=Math.max(0,S.lt/this.T*100)+"%";b.style.background=S.lt<3.5?"#ff5a3a":"#ffb43a";}if(S.lt<3.5&&Math.ceil(S.lt)!==S.tk){S.tk=Math.ceil(S.lt);RMK.sfx("tick");}
   if(S.lt<=0){S.lost++;if(S.lost>=3){this.over(false);return;}RMK.pop(this,S.W/2,S.H*.2,"เมฆบัง! เอาใหม่","m");RMK.sfx("miss");this.level();}},
  boat(){return RMK.pix("dlboat",46,30,x=>{RMK.poly(x,"#2f7a8a",3,17,43,17,37,28,9,28);RMK.poly(x,"#5fb8c8",3,17,43,17,41,20,5,20);x.fillStyle="#f4ead2";x.fillRect(16,8,16,9);x.fillStyle="#3a5a6a";x.fillRect(18,10,4,4);x.fillRect(25,10,4,4);x.fillStyle="#d8343a";x.fillRect(14,6,20,3);x.fillStyle="#6a4428";x.fillRect(8,3,2,14);x.fillStyle="#ffd34d";x.fillRect(10,3,7,4);});},
@@ -164,23 +166,23 @@ Object.assign(DL3,{T:11,
 /* 28 Dec (Man: "too short, longer and a little more fun"): four hits a bout, all three bouts are fought, and a clean hit can open a second one at once ("ซ้ำ!") */
 /* ---------- 5) Surin — the bald gate: three of ours against Sai, Wao and Ngao. The shine blinds you; strike the moment it goes ---------- */
 const DL5=dlGame("rgdl5",{name:"ด่านหัวโล้น",song:"rm_fksouth",img:["bg_farm.webp"],go:"ファイト！",win:"ผ่านด่านแล้ว!",lose:"หัวแข็งกว่าที่คิด!",loseGo:1});
-Object.assign(DL5,{OP:["sai","wao","ngao"],
+dlAdd(DL5,{OP:["sai","wao","ngao"],get HP(){return 4+Math.floor(mgK()/2);},
  tip:()=>dlWho("sai","หัวพวกหนูแสบตานะคะ <b>รอให้แสงดับ แล้วแตะทันที</b> ใครได้สี่หมัดก่อนชนะคู่นั้น ชนะสองในสามคู่ เข้าบ้านได้เลย"),
  team(){const S=this.st,L=roster(G).filter(f=>f.canon&&!f.injury).map(f=>f.id);const o=[S.me,...L.filter(i=>i!==S.me)].slice(0,3);while(o.length<3)o.push(o[o.length%Math.max(1,o.length)]||S.me);return o;},
- hud(){const S=this.st,b=S.b||0,id=S.tm?S.tm[Math.min(2,b)]:S.me,P=(n,c)=>`<span class="dlpp">${[0,1,2,3].map(i=>`<i class="${i<n?c:""}"></i>`).join("")}</span>`;RMK.hud(this,`<img src="${faceSrc(id,"happy")}" alt="">${P(S.a||0,"w")}<span class="sp center"><b>คู่ที่ ${Math.min(3,b+1)}</b></span>${P(S.o||0,"l")}<b style="color:${DLW[this.OP[Math.min(2,b)]].c}">${DLW[this.OP[Math.min(2,b)]].n}</b>`);},
+ hud(){const S=this.st,b=S.b||0,id=S.tm?S.tm[Math.min(2,b)]:S.me,P=(n,c)=>`<span class="dlpp">${Array.from({length:this.HP},(_,i)=>i).map(i=>`<i class="${i<n?c:""}"></i>`).join("")}</span>`;RMK.hud(this,`<img src="${faceSrc(id,"happy")}" alt="">${P(S.a||0,"w")}<span class="sp center"><b>คู่ที่ ${Math.min(3,b+1)}</b></span>${P(S.o||0,"l")}<b style="color:${DLW[this.OP[Math.min(2,b)]].c}">${DLW[this.OP[Math.min(2,b)]].n}</b>`);},
  keys(){RMK.ctl(this,`<button class="btn primary" data-kd="0" id="dl5b">ต่อย!</button>`);},
- start(){Object.assign(this.st,{b:0,R:[],tm:this.team()});this.bout();},
+ start(){Object.assign(this.st,{b:0,R:[],sc:0,tm:this.team()});this.bout();},
  bout(){const S=this.st;S.a=0;S.o=0;S.x=0;this.hud();this.next(.55);},
- next(d){const S=this.st;S.m="wait";S.mt=0;S.x++;S.gl=1;S.act=null;S.more=0;S.w=(d||.2)+.25+Math.random()*(.75-.1*S.b);S.fk=S.b>0&&Math.random()<.45?S.w*(.4+Math.random()*.25):0;S.win0=Math.max(.42,.62-.05*S.b-.02*S.x);},
+ next(d){const S=this.st;S.m="wait";S.mt=0;S.x++;S.gl=1;S.act=null;S.more=0;S.w=(d||.2)+.25+Math.random()*(.75-.1*S.b);S.fk=S.b>0&&Math.random()<.45?S.w*(.4+Math.random()*.25):0;S.win0=Math.max(.42-.03*mgK(),.62-.05*S.b-.02*S.x-.03*mgK());},
  touch(){this.key("0");},
- key(){const S=this.st;if(S.phase!=="play")return;const X=S.W/2,Y=S.H*.36;if(S.m==="open"){const mo=S.more;this.blow(1);RMK.pop(this,X,Y,mo?"もう一発！":S.mt<.22?"ไวมาก!":"เข้า!","p big");if(!mo&&S.a<4&&Math.random()<.3+.15*S.b)S.dbl=1;}else if(S.m==="wait"&&S.mt>.2){this.blow(0);RMK.pop(this,X,Y,"แสบตา!","m");}},
- blow(me){const S=this.st;S.m="hit";S.mt=0;S.act=me;if(me){S.a++;S.gl=0;RMK.sfx(S.a>=4?"hitHeavy":"rgpunch2");RMK.sfx("whrise"+(1+S.a*2));RMK.stop(this,S.a>=4?110:65);RMK.burst(S,S.W*.6,S.H*.5,S.a>=4?34:18,["#ffd34d","#fff","#ff8a5a"],340,420,.8,8);}else{S.o++;S.gl=.4;RMK.sfx("rgpunch");RMK.burst(S,S.W*.38,S.H*.52,12,["#fff","#c9bfe6"],240,420,.6,6);}this.hud();try{buzz(me?[24,16,24]:14);}catch(e){}},
+ key(){const S=this.st;if(S.phase!=="play")return;const X=S.W/2,Y=S.H*.36;if(S.m==="open"){const mo=S.more;this.blow(1);RMK.pop(this,X,Y,mo?"もう一発！":S.mt<.22?"ไวมาก!":"เข้า!","p big");if(!mo&&S.a<this.HP&&Math.random()<.3+.15*S.b)S.dbl=1;}else if(S.m==="wait"&&S.mt>.2){this.blow(0);RMK.pop(this,X,Y,"แสบตา!","m");}},
+ blow(me){const S=this.st;S.mt0=S.mt;S.m="hit";S.mt=0;S.act=me;if(me){S.a++;S.sc=(S.sc||0)+100+Math.round(Math.max(0,.6-S.mt0)*200);S.gl=0;RMK.sfx(S.a>=this.HP?"hitHeavy":"rgpunch2");RMK.sfx("whrise"+(1+S.a*2));RMK.stop(this,S.a>=this.HP?110:65);RMK.burst(S,S.W*.6,S.H*.5,S.a>=this.HP?34:18,["#ffd34d","#fff","#ff8a5a"],340,420,.8,8);}else{S.o++;S.gl=.4;RMK.sfx("rgpunch");RMK.burst(S,S.W*.38,S.H*.52,12,["#fff","#c9bfe6"],240,420,.6,6);}this.hud();try{buzz(me?[24,16,24]:14);}catch(e){}},
  step(dt,now){const S=this.st;this.frame(dt,now);if(S.phase!=="play")return;S.mt+=dt;
   if(S.m==="wait"){const k=S.fk&&Math.abs(S.mt-S.fk)<.11;S.gl+=((k?.45:1)-S.gl)*Math.min(1,dt*22);if(S.mt>=S.w){S.m="open";S.mt=0;S.gl=0;RMK.sfx("tick");const b=document.getElementById("dl5b");if(b)b.classList.add("hot");}}
   else if(S.m==="open"){if(S.mt>S.win0&&S.more){this.next();}else if(S.mt>S.win0){this.blow(0);RMK.pop(this,S.W/2,S.H*.36,"ช้าไป!","m");}}
-  else if(S.m==="hit"){const b=document.getElementById("dl5b"),fin=S.a>=4||S.o>=4;if(S.dbl&&S.act===1&&!fin&&S.mt>.2){S.dbl=0;S.m="open";S.mt=0;S.more=1;S.gl=0;S.act=null;S.win0=.6;RMK.sfx("tick");if(b)b.classList.add("hot");return;}if(b)b.classList.remove("hot");if(S.mt>(fin?.95:.42)){if(fin){S.R.push(S.a>=4);const w=S.R.filter(Boolean).length,l=S.R.length-w;S.b++;if(S.b>=3||l>=2){S.b--;this.over(w>=2,w>=2&&!l?3:2);return;}RMK.pop(this,S.W/2,S.H*.25,"คู่ต่อไป!","g");this.bout();}else this.next();}}},
+  else if(S.m==="hit"){const b=document.getElementById("dl5b"),fin=S.a>=this.HP||S.o>=this.HP;if(S.dbl&&S.act===1&&!fin&&S.mt>.2){S.dbl=0;S.m="open";S.mt=0;S.more=1;S.gl=0;S.act=null;S.win0=.6;RMK.sfx("tick");if(b)b.classList.add("hot");return;}if(b)b.classList.remove("hot");if(S.mt>(fin?.95:.42)){if(fin){S.R.push(S.a>=this.HP);const w=S.R.filter(Boolean).length,l=S.R.length-w;S.b++;if(S.b>=3||l>=2){S.b--;this.over(w>=2,w>=2&&!l?3:2);return;}RMK.pop(this,S.W/2,S.H*.25,"คู่ต่อไป!","g");this.bout();}else this.next();}}},
  paint(x,W,H,now){const S=this.st,calm=RMK.calm();if(!RMK.cover(x,"bg_farm.webp",0,0,W,H,.5,.7,1.05))RMK.grad(x,0,0,W,H,"#8fd0ff","#7a5a3a");RMK.grad(x,0,0,W,H,"rgba(20,10,40,.28)","rgba(20,10,40,0)","rgba(20,10,40,.42)");
-  const h=Math.min(H*.5,W*.62,420),fy=H*.8,b=Math.min(2,S.b||0),op=this.OP[b],id=S.tm?S.tm[b]:S.me,hit=S.m==="hit",e=hit?S.mt:9,me=hit&&S.act===1,ot=hit&&S.act===0,big=me&&S.a>=4||ot&&S.o>=4,ax=W/2-h*.42+(me&&e<.3?h*.16:0)-(ot?Math.max(0,.3-e)*h*.5:0),bx=W/2+h*.42-(ot&&e<.3?h*.16:0)+(me?Math.max(0,.3-e)*h*.7:0);
+  const h=Math.min(H*.5,W*.62,420),fy=H*.8,b=Math.min(2,S.b||0),op=this.OP[b],id=S.tm?S.tm[b]:S.me,hit=S.m==="hit",e=hit?S.mt:9,me=hit&&S.act===1,ot=hit&&S.act===0,big=me&&S.a>=this.HP||ot&&S.o>=this.HP,ax=W/2-h*.42+(me&&e<.3?h*.16:0)-(ot?Math.max(0,.3-e)*h*.5:0),bx=W/2+h*.42-(ot&&e<.3?h*.16:0)+(me?Math.max(0,.3-e)*h*.7:0);
   dlShade(x,ax,fy,h*.5);dlShade(x,bx,fy,h*.5);const out=S.phase==="out"||S.phase==="end";
   x.save();x.translate(ax,fy);if(ot)x.rotate(-Math.max(0,.3-e)*.6);drawFrame(x,sheetFor(G.F[id]),out?(S.win?ROW.win:ROW.guard):me&&e<.34?ROW.punch:ot&&big?ROW.guard:ROW.guard,out?2+Math.floor(now/160)%2:me&&e<.34?2:Math.floor(now/220)%4,0,0,h,false);x.restore();
   x.save();x.translate(bx,fy);if(me)x.rotate(Math.max(0,(big?.8:.3)-e)*(big?1.1:.6));drawFrame(x,dlSheet(op),out?(S.win?ROW.guard:ROW.win):ot&&e<.34?ROW.punch:ROW.guard,out?2+Math.floor(now/160)%2:ot&&e<.34?2:Math.floor(now/220+1)%4,0,0,h,true);x.restore();
