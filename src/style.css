@@ -6834,3 +6834,10 @@ div.sxn{cursor:default;background:rgba(0,0,0,.22);box-shadow:none;min-height:40p
 .bu-list .brcards{gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:12px}.bu-list .brcard{position:relative;min-height:132px;border:0;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #3f3370;color:#fff}.bu-list .brcard.new{align-items:flex-start;justify-content:flex-end;text-align:left;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #f2c14e}.bu-list .brcard.new b{color:#ffd65a}.brcard em{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);padding:3px 8px;font-style:normal;font-size:13px;color:#241536;background:#f2c14e}.brcard .meta{font-size:13px;color:#efe8ff}.bu-sh{display:grid;place-items:center;min-height:52px;padding:8px;text-align:center;font-size:14px;color:#b9add8;background:#181130}
 .brpick:has(.bu-l){border:0;margin:0;padding:0}.bu-l{display:grid;gap:7px;padding:11px;margin-top:12px;background:#241b40;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #3f3370}.bu-l.sp{box-shadow:0 0 0 2px #0d0818,0 0 0 4px #f2c14e}.bu-l>b{font-size:16px}.bu-l p{margin:0;font-size:14px;line-height:1.4;color:#d9cff2}.bu-l p small{color:#f2b233}.bu-ms{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.bu-m{display:grid;gap:3px}.bu-m small{font-size:12px;color:#d9cff2}.bu-ms em{font-style:normal;font-size:12px;padding:2px 8px;color:#0d2a17;background:#7ff0a4}.bu-l .btn{justify-content:center;min-height:44px}
 @media (max-height:480px) and (min-width:640px){.m-buup,.m-buhire{max-width:640px}.bu .brcv{height:130px}}
+
+/* v1.91.569 (Man): the Four Regions card machine */
+.gbtile.four{box-shadow:inset 0 0 0 2px #f3c04a}.gbtile.four:not(.soon) i{background:#f3c04a}
+.gbstage.four{background-image:url(a/bg_temple_dusk.webp)}
+.ccard .card-art.body img[src*="/rgc_"]{position:absolute;left:0;right:0;top:0;bottom:auto;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center top;transform:translateY(-14%);image-rendering:pixelated}
+.gbteam img[src*="/rgc_"]{image-rendering:pixelated}
+.gbmi[style*="rgc_"],.gbf span[style*="rgc_"]{image-rendering:pixelated;background-color:#3a2f6e}

@@ -71,10 +71,10 @@ const cardArtFile=f=>/\.(?:png|jpe?g|webp)$/i.test(f)?f:`${f}.webp`;
 function cardArtOf(id){const A=CARD_ART[id];return A&&CARDS[id]?A:null;}
 /* the hidden art: box cards open it at card Lv.3 (spare copies) · story cards can't be duplicated, so theirs opens a year after you got the card */
 const ART2_WK=52;
-function art2Open(id,o){const A=cardArtOf(id),C=CARDS[id];if(!A||!A.f2||!o||!o.rd)return false;if(C.g||C.lg)return (o.lv||1)>=3;return absWeek(G)-(o.wk??-999)>=ART2_WK;}
+function art2Open(id,o){const A=cardArtOf(id),C=CARDS[id];if(!A||!A.f2||!o||!o.rd)return false;if(C.g||C.lg||C.g4)return (o.lv||1)>=3;return absWeek(G)-(o.wk??-999)>=ART2_WK;}
 /* v1.91.41 (Man): a card's picture unlocks once you've read its story to the end (it shows up mid-story first) */
 function art1Open(id,o){return !!(o&&CARDS[id]&&o.rd);}
-function art2Hint(id,o){const C=CARDS[id];if(C.g||C.lg)return "อัปการ์ดถึง Lv.3";const left=ART2_WK-(absWeek(G)-(o.wk??0));return `อีก ${Math.max(1,left)} สัปดาห์`;}
+function art2Hint(id,o){const C=CARDS[id];if(C.g||C.lg||C.g4)return "อัปการ์ดถึง Lv.3";const left=ART2_WK-(absWeek(G)-(o.wk??0));return `อีก ${Math.max(1,left)} สัปดาห์`;}
 function cardArtSteps(id,steps){const A=cardArtOf(id);if(!A)return steps;const out=steps.map(x=>x),k=A.at,x=out[k];/* at = index of the story step it shows on */
   if(!x||!("t" in x)||x.choice)return steps;out[k]={...x,cg:A.f};const nx=out[k+1];if(nx&&("t" in nx)&&!nx.choice)out[k+1]={...nx,cg:A.f};return out;}
 function cardArtInit(){const n=Object.keys(CARDS).length;if(cardArtInit.n===n)return;cardArtInit.n=n; /* v1.91.305: run again once region.js adds the champions' cards */for(const k in CARD_ART)if(CARDS[k])CARDS[k]._art={id:k,f:CARD_ART[k].f,f2:CARD_ART[k].f2||null};}
@@ -1203,8 +1203,9 @@ function albBoxesHTML(){const P=f=>{const A=Object.keys(CARDS).filter(k=>f(CARDS
   else if(typeof xmasSoon==="function"&&xmasSoon())T.push(tile("xmas","bg_xmas_lights.webp","🎄 ตู้คริสต์มาส","เปิด 4 ธ.ค.","🔒",1));
   if(typeof loyFest==="function"&&loyFest()){const [o,a]=P(C=>C.lg);T.push(tile("loy","bg_river.webp","🏮 ตู้ลอยกระทง",`ถึง ${dayTxt(LOY_FEST.to)} · ${o}/${a} ใบ`,`${LG_COST}✦`));}
   else if(typeof loySoon==="function"&&loySoon())T.push(tile("loy","bg_river.webp","🏮 ตู้ลอยกระทง",`เปิด ${dayTxt(LOY_FEST.from)}`,"🔒",1));
-  {const [o,a]=P(C=>!C.lg&&!C.xg);T.push(tile("n","bg_fair.webp","🎰 ตู้กาชา",`การ์ดปกติ · ${o}/${a} ใบ`,`${GACHA_COST}✦`));}
-  const has=f=>Object.keys(CARDS).some(k=>f(CARDS[k])&&cardOpen(G,k)&&((G.cards||{})[k]||UI.albAll)),F=[["all","ทั้งหมด"],["n","ปกติ"]].concat(has(C=>C.lg)?[["loy","ลอยกระทง"]]:[]).concat(has(C=>C.xg)?[["xmas","คริสต์มาส"]]:[]),AF=UI.albF||"all";
+  if(G.region&&typeof g4On==="function"){if(g4On(G)){const L=g4Pool(G);T.push(tile("four","rg_four.webp","ตู้ศึกสี่ภาค",`${L.filter(k=>(G.cards||{})[k]).length}/${L.length} ใบ`,`${GACHA_COST}✦`));}else T.push(tile("four","rg_four.webp","ตู้ศึกสี่ภาค","ชนะแชมป์ภาคแรกเพื่อเปิด","🔒",1));} /* v1.91.569 (Man): opens with the first regional cup */
+  {const [o,a]=P(C=>!C.lg&&!C.xg&&!C.g4);T.push(tile("n","bg_fair.webp","🎰 ตู้กาชา",`การ์ดปกติ · ${o}/${a} ใบ`,`${GACHA_COST}✦`));}
+  const has=f=>Object.keys(CARDS).some(k=>f(CARDS[k])&&cardOpen(G,k)&&((G.cards||{})[k]||UI.albAll)),F=[["all","ทั้งหมด"],["n","ปกติ"]].concat(has(C=>C.lg)?[["loy","ลอยกระทง"]]:[]).concat(has(C=>C.xg)?[["xmas","คริสต์มาส"]]:[]).concat(G.region&&has(C=>C.g4)?[["four","สี่ภาค"]]:[]),AF=UI.albF||"all";
   return `<div class="gbtiles">${T.join("")}</div>${F.length>2?`<div class="albf" role="tablist">${F.map(([k,n])=>`<button class="${AF===k?"on":""}" role="tab" aria-selected="${AF===k}" data-act="albf" data-v="${k}">${n}</button>`).join("")}</div>`:""}`;}
 function albKeep(){try{const o=document.querySelector(".overlay");if(UI.modal&&UI.modal.type==="album"&&o)UI.albY=o.scrollTop;}catch(e){}}
 function albRestore(){const y=UI.albY||0;if(!y)return;const go=()=>{const o=document.querySelector(".overlay");if(o)o.scrollTop=y;};go();requestAnimationFrame(go);}
@@ -1215,8 +1216,8 @@ function cardArtPanel(id){const A=cardArtOf(id);if(!A)return "";const o=(G.cards
     ${A.f2?(open2?`<button class="cdartimg s2" data-act="cardart2" data-v="${id}" aria-label="ดูภาพลับ"><img src="${ASSET}${cardArtFile(A.f2)}" alt="" loading="lazy"><span>✦ ภาพลับ</span></button>`:`<div class="cdartimg lock"><b>🔒</b><span>ภาพลับ · ${art2Hint(id,o)}</span></div>`):""}</div>
     <button class="btn sm ${w?"gold":""}" data-act="cardface" data-v="${id}">หน้าการ์ด: ${lab} ⟳</button></div>`;}
 /* v1.91.249: Kru Daeng has cards too but is not a fighter */
-const cardWho=c=>c==="coach"?coachNm():c==="tani"?"นางตานี":G.F[c]?G.F[c].name:"";
-function cardInfoHTML(id){const C=CARDS[id];if(!C)return "";const o=(G.cards||{})[id],R=CARD_R[C.r],who=cardWho(C.c),src=C.lg?"ตู้ลอยกระทง (ช่วงเทศกาล)":C.xg?"ตู้คริสต์มาส (ช่วงเทศกาล)":C.g?"ตู้สุ่มการ์ด":`${C.hint||"ติดตามเนื้อเรื่องไปเรื่อย ๆ"}`;
+const cardWho=c=>c==="coach"?coachNm():c==="prov"?"แชมป์จังหวัด":c==="tani"?"นางตานี":G.F[c]?G.F[c].name:"";
+function cardInfoHTML(id){const C=CARDS[id];if(!C)return "";const o=(G.cards||{})[id],R=CARD_R[C.r],who=C.who||cardWho(C.c),src=C.lg?"ตู้ลอยกระทง (ช่วงเทศกาล)":C.xg?"ตู้คริสต์มาส (ช่วงเทศกาล)":C.g?"ตู้สุ่มการ์ด":`${C.hint||"ติดตามเนื้อเรื่องไปเรื่อย ๆ"}`;
   if(!o)return `<h2>การ์ดที่ยังไม่ได้</h2><div class="cdet" style="--rc:#77747d"><div class="ccard big lock" data-rarity="${C.r}">${cardArtHTML(C,true)}<span class="tstar">${"★".repeat(R.s)}</span><b>???</b><small>${C.r}</small></div>
     <div class="cdinfo"><div class="cdtop"><span class="pill">${C.r} ${"★".repeat(R.s)}</span><span class="meta">${esc(who)}</span></div><p class="meta"><b>วิธีได้:</b> ${esc(src)}</p></div></div>
     <div class="mfoot roadbtns"><button class="btn primary" data-act="album">‹ กลับอัลบั้ม</button></div>`;
@@ -1706,15 +1707,15 @@ function reportFull(r,{hi,coachEarly,hu,tu,ann,cut,early}){return `${typeof bust
 // v1.81.1: "what's new" popup — shows once per save after loading, for players who started before this update
 /* v1.87: gacha machine popup */
 /* v1.91.544: the draw itself reads this table too (gbRoll), so the odds on screen can never differ from the real ones */
-const GB_RATES={n:[["SSR",3],["SR",22],["R",25],["N",50]],xmas:[["SSR",4],["SR",22],["R",34],["N",40]],loy:[["SSR",4],["SR",23],["R",38],["N",35]]};
+const GB_RATES={n:[["SSR",3],["SR",22],["R",25],["N",50]],xmas:[["SSR",4],["SR",22],["R",34],["N",40]],loy:[["SSR",4],["SR",23],["R",38],["N",35]],four:[["SSR",3],["SR",22],["R",25],["N",50]]};
 const gbRoll=(box,x)=>{let c=0;for(const [r,p] of GB_RATES[box]){c+=p;if(x<c/100)return r;}return "N";};
 /* v1.91.541: Baiyok and Kru Daeng have no "<id>_casual" file — their SSR reveal asked for one that does not exist */
 const CARD_FIG={prod_B:"npc_baiyok_casual",coach:"coach",tani:"npc_tani_smile"};
 const cardFig=C=>`${ASSET}${C.ci||(C.xg&&typeof xmasArt==="function"&&xmasArt(C.c))||CARD_FIG[C.c]||C.c+"_casual"}.webp`;
-function gbPreload(){if(GB.pre&&GB.pre[GB.box])return;GB.pre=GB.pre||{};GB.pre[GB.box]=1;const L=Object.keys(CARDS).filter(k=>CARDS[k].r==="SSR"&&(GB.box==="loy"?CARDS[k].lg:GB.box==="xmas"?CARDS[k].xg:CARDS[k].g));
+function gbPreload(){if(GB.pre&&GB.pre[GB.box])return;GB.pre=GB.pre||{};GB.pre[GB.box]=1;const L=Object.keys(CARDS).filter(k=>CARDS[k].r==="SSR"&&(GB.box==="loy"?CARDS[k].lg:GB.box==="xmas"?CARDS[k].xg:GB.box==="four"?CARDS[k].g4:CARDS[k].g));
   L.forEach(k=>{const C=CARDS[k];const srcs=/team/.test(k)?["mali","rin","kati","ploy","fah"].map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[cardFig(C)];srcs.forEach(u=>{const im=new Image();im.src=u;});});}
 function gbCost(){return GB.box==="loy"?LG_COST:GB.box==="xmas"?((G.xmasFree||0)>0?0:XG_COST):GACHA_COST;}
-function gbPityLeft(){return GB.box==="loy"?Math.max(1,LG_PITY-(G.lgPity||0)):GB.box==="xmas"?Math.max(1,XG_PITY-(G.xgPity||0)):Math.max(1,GACHA_PITY-(G.pity||0));}
+function gbPityLeft(){return GB.box==="loy"?Math.max(1,LG_PITY-(G.lgPity||0)):GB.box==="xmas"?Math.max(1,XG_PITY-(G.xgPity||0)):Math.max(1,GACHA_PITY-((GB.box==="four"?(G.g4||{}).pity:G.pity)||0));}
 function gbCutHTML(s){const C=CARDS[s.id];const team=/team/.test(s.id)?["mali","rin","kati","ploy","fah"]:null;
   const ims=team?team.map(c=>`${ASSET}${c}_${C.lg?"thai":C.xg?"xmas":"casual"}.webp`):[cardFig(C)];const n=ims.length;
   return `<div class="gbglow"></div><div class="gbrays"></div><div class="gbteam">${ims.map((src,i)=>{const off=i-(n-1)/2,h=n>1?74-Math.abs(off)*6:92;
@@ -1725,17 +1726,17 @@ function gbMultiHTML(s){const RO={N:0,R:1,SR:2,SSR:3},L=s.multi,nw=L.filter(r=>r
     return `<button class="gbm" data-act="cardinfo" data-v="${r.id}" data-rarity="${C.r}" style="--rc:${RR.c};animation-delay:${.06*i}s"><span class="gbmi" style="background-image:url(${src})"></span><b>${C.r}</b>${r.isNew?'<i class="gbmn">NEW</i>':""}<small>${esc(C.t)}</small></button>`;}).join("")}</div>
    <p class="gbmsum">ได้การ์ดใหม่ ${nw} ใบ · ใบซ้ำ ${L.length-nw} ใบ (ใช้อัปขั้นหรือย่อยเป็นเศษดาว)</p>
    <div class="gbacts" style="animation-delay:.7s"><button class="btn gold" data-act="gok">ตกลง</button></div>`;}
-function gbRevealHTML(s){if(s.multi)return gbMultiHTML(s);const C=CARDS[s.id],RR=CARD_R[C.r],res=s.res,o=(G.cards||{})[s.id]||{},d0=.45+RR.s*.14,who=cardWho(C.c);
+function gbRevealHTML(s){if(s.multi)return gbMultiHTML(s);const C=CARDS[s.id],RR=CARD_R[C.r],res=s.res,o=(G.cards||{})[s.id]||{},d0=.45+RR.s*.14,who=C.who||cardWho(C.c);
   const q=(C.r==="SR"||C.r==="SSR")?(C.q||cardBlurb(C)):"";
   return `<div class="ccard big gbcard" data-rarity="${C.r}" style="--rc:${RR.c}">${cardArtHTML(C)}<span class="tstar">${Array.from({length:RR.s},(_,i)=>`<i style="animation-delay:${.45+i*.14}s">★</i>`).join("")}</span><b>${esc(C.t)}</b><small>${C.r} · ${esc(who)}</small></div>
     <span class="gbtag ${res.isNew?"new":"dup"}" style="animation-delay:${d0}s">${res.isNew?"การ์ดใหม่!":res.canUp?"ได้ใบซ้ำ! อัปขั้นได้แล้ว":"ได้ใบซ้ำ! เก็บไว้ย่อยเป็นเศษดาว"}</span>
     ${q?`<p class="gbq" style="animation-delay:${d0+.25}s">“${esc(q)}” <em>— ${esc(who)}</em></p>`:""}
     <div class="gbacts" style="animation-delay:${d0+.4}s">${res.isNew?`<button class="btn" data-act="cardplay" data-v="${s.id}">ดูเรื่องราว</button>`:`<button class="btn" data-act="cardinfo" data-v="${s.id}">${res.canUp?"⬆ ไปอัปขั้น":"หน้าการ์ด"}</button>`}<button class="btn gold" data-act="gok">ตกลง</button></div>`;}
-function gboxHTML(){const loy=GB.box==="loy",xm=GB.box==="xmas",s=GB.st,cost=gbCost(),ok=(G.dust||0)>=cost;
+function gboxHTML(){const loy=GB.box==="loy",xm=GB.box==="xmas",four=GB.box==="four",s=GB.st,cost=gbCost(),ok=(G.dust||0)>=cost;
   const rates=GB_RATES[GB.box].map(([r,p])=>`<span class="rr" style="color:${CARD_R[r].c}">${r}</span><span class="bar" style="color:${CARD_R[r].c}"><i style="width:${p}%"></i></span><span class="pc">${p}%</span>`).join("");
   const pity=loy?LG_PITY:xm?XG_PITY:GACHA_PITY,left=gbPityLeft();
-  return `<div class="gbhead"><h2>${loy?"ตู้ลอยกระทง":xm?"ตู้คริสต์มาส":"ตู้กาชาค่ายศิริชัย"}</h2><span class="gbdust">✦ ${G.dust||0}</span><button class="gbq-btn" data-act="gboxq" aria-label="อัตราออกและการันตี">?</button></div>
-  <div class="gbstage ${loy?"loy":xm?"loy xmas":""}" data-act="gskip">
+  return `<div class="gbhead"><h2>${loy?"ตู้ลอยกระทง":xm?"ตู้คริสต์มาส":four?"ตู้ศึกสี่ภาค":"ตู้กาชาค่ายศิริชัย"}</h2><span class="gbdust">✦ ${G.dust||0}</span><button class="gbq-btn" data-act="gboxq" aria-label="อัตราออกและการันตี">?</button></div>
+  <div class="gbstage ${loy?"loy":xm?"loy xmas":four?"four":""}" data-act="gskip">
    <canvas width="180" height="240" data-gbox="1"></canvas>
    ${s?"":`<button class="gbhit" data-act="gpull" aria-label="หมุนตู้ ใช้ ${cost} เศษดาว"></button>`}
    <div class="gbcut ${s&&s.fired.cut&&!s.shown?"on":""}">${s&&s.fired.cut&&!s.shown?gbCutHTML(s):""}</div>
@@ -1744,11 +1745,11 @@ function gboxHTML(){const loy=GB.box==="loy",xm=GB.box==="xmas",s=GB.st,cost=gbC
    <div class="gbhint ${s||ok?"blink":""}" ${s&&s.shown?'style="display:none"':""}>${s?"แตะเพื่อข้าม":ok?`แตะตู้เพื่อหมุน · ${cost?cost+"✦":"ฟรี!"}`:`เศษดาวไม่พอ · ต้องใช้ ${cost}✦`}</div>
    ${UI.gq?`<div class="gbsheet"><div class="gbsbox"><h3>อัตราออกการ์ด</h3><div class="gbrt">${rates}</div>
      <div class="gbpity">การันตี SSR ทุก ${pity} ครั้ง · ได้ใบที่ยังไม่มี<br>อีก <b>${left}</b> ครั้ง ได้ SSR แน่นอน<div class="gbmeter"><i style="width:${Math.min(100,(pity-left)/pity*100)}%"></i></div></div>
-     <p>${loy?"ตู้นี้เปิดเฉพาะช่วงเทศกาลลอยกระทง ":xm?"ตู้นี้เปิดเฉพาะช่วงคริสต์มาส-ปีใหม่ ":""}ได้การ์ดที่มีแล้วจะเก็บเป็นใบซ้ำ ใช้อัปขั้นการ์ด หรือย่อยเป็นเศษดาวได้ที่หน้าการ์ด</p>
+     <p>${loy?"ตู้นี้เปิดเฉพาะช่วงเทศกาลลอยกระทง ":xm?"ตู้นี้เปิดเฉพาะช่วงคริสต์มาส-ปีใหม่ ":""}${four&&(G.g4||{z:[]}).z.length<4?`<b>ชนะแชมป์ภาคไหน การ์ดของภาคนั้นเข้าตู้เพิ่ม ภาคละ 10 ใบ</b><br>`:""}ได้การ์ดที่มีแล้วจะเก็บเป็นใบซ้ำ ใช้อัปขั้นการ์ด หรือย่อยเป็นเศษดาวได้ที่หน้าการ์ด</p>
      <button class="btn" data-act="gboxq">ปิด</button></div></div>`:""}
   </div>
   ${s?"":gbFootHTML()}`;}
-const gbPool=()=>Object.keys(CARDS).filter(k=>{const C=CARDS[k];return GB.box==="loy"?C.lg:GB.box==="xmas"?(C.xg&&cardOpen(G,k)):(C.g&&!C.lg&&!C.xg);});
+const gbPool=()=>Object.keys(CARDS).filter(k=>{const C=CARDS[k];return GB.box==="loy"?C.lg:GB.box==="xmas"?(C.xg&&cardOpen(G,k)):GB.box==="four"?(C.g4&&(!C.zone||(G.g4||{z:[]}).z.includes(C.zone))):(C.g&&!C.lg&&!C.xg);});
 function gbFootHTML(){const P=gbPool(),own=P.filter(k=>(G.cards||{})[k]).length,RO={SSR:0,SR:1,R:2,N:3};
   const feat=P.filter(k=>CARDS[k].r==="SSR"||CARDS[k].r==="SR").sort((a,b)=>RO[CARDS[a].r]-RO[CARDS[b].r]||(!!(G.cards||{})[a])-(!!(G.cards||{})[b])).slice(0,3);
   const img=k=>{const C=CARDS[k],a=CARD_ART[k];return a&&a.f?`${ASSET}${a.f}${/\./.test(a.f)?"":".webp"}`:cardFig(C);};
@@ -2019,10 +2020,10 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="achinfo"){body=achInfoHTML(m.k);}
   if(m.type==="qname"){const sv=typeof loadSave==="function"?loadSave():null,pre=String(m.ren&&typeof qlbName==="function"?qlbName():(sv&&sv.player&&sv.player.name)||"").slice(0,16); /* v1.91.500 */
     body=`<h2>${m.ren?"เปลี่ยนชื่อบนกระดาน":"ตั้งชื่อผู้จัดการ"}</h2><p class="meta">ชื่อนี้ใช้ใน Quick Mode และขึ้นหอเกียรติยศออนไลน์เมื่อปั้นจบรอบ</p><div class="qnm"><input id="qnamein" maxlength="16" value="${esc(pre)}" placeholder="ชื่อผู้จัดการ" aria-label="ชื่อผู้จัดการ" autocomplete="off" enterkeyhint="go" onkeydown="if(event.key==='Enter')ACT.qnameok()"><button class="btn primary" data-act="qnameok">${m.ren?"บันทึก":"เริ่มเลย"}</button></div>${m.ren?"":`<p class="meta small">เปลี่ยนชื่อหรือออกจากกระดานได้ทีหลังที่หอเกียรติยศ</p>`}`;}
-  if(m.type==="album"){const byC={},AF=UI.albF||"all",inSet=id=>{const C=CARDS[id];return AF==="all"||(AF==="loy"?!!C.lg:AF==="xmas"?!!C.xg:!C.lg&&!C.xg);};for(const id in CARDS)if(cardOpen(G,id)&&inSet(id))(byC[CARDS[id].c]=byC[CARDS[id].c]||[]).push(id);const own=G.cards||{};
+  if(m.type==="album"){const byC={},AF=UI.albF||"all",inSet=id=>{const C=CARDS[id];return AF==="all"||(AF==="loy"?!!C.lg:AF==="xmas"?!!C.xg:AF==="four"?!!C.g4:!C.lg&&!C.xg&&!C.g4);};for(const id in CARDS)if(cardOpen(G,id)&&inSet(id))(byC[CARDS[id].c]=byC[CARDS[id].c]||[]).push(id);const own=G.cards||{};
     body=`<h2>อัลบั้มการ์ด</h2><p class="meta albtop"><span class="goldt">✦ ${G.dust||0}</span> เศษดาว · เก็บได้ ${Object.keys(own).filter(k=>CARDS[k]).length}/${Object.keys(CARDS).filter(k=>cardOpen(G,k)&&(!CARDS[k].rg||G.region)&&(!CARDS[k].xl||xlShow(G,CARDS[k].c))).length} ใบ · แตะการ์ดเพื่อดูรายละเอียด</p>
      ${albBoxesHTML()}
-     ${[...CANON_IDS,...(G.region?CHAMP_IDS:[]),...(typeof XL_IDS!=="undefined"?XL_IDS.filter(c=>xlShow(G,c)):[])].concat(["coach","tani"]).filter(c=>(G.F[c]||c==="coach"||c==="tani")&&byC[c]&&(UI.albAll||byC[c].some(id=>own[id]))).map(c=>`<h4 class="albh">${esc(cardWho(c))}${typeof rsAlb==="function"?rsAlb(G,c):""} <small>${byC[c].filter(id=>own[id]).length}/${byC[c].length}</small></h4><div class="albg">${byC[c].filter(id=>UI.albAll||own[id]).map(id=>{const C=CARDS[id],o=own[id],R=CARD_R[C.r];
+     ${[...CANON_IDS,...(G.region?CHAMP_IDS:[]),...(typeof XL_IDS!=="undefined"?XL_IDS.filter(c=>xlShow(G,c)):[])].concat(["coach","tani"]).concat(G.region?["prov"]:[]).filter(c=>(G.F[c]||c==="coach"||c==="tani"||c==="prov")&&byC[c]&&(UI.albAll||byC[c].some(id=>own[id]))).map(c=>`<h4 class="albh">${esc(cardWho(c))}${typeof rsAlb==="function"?rsAlb(G,c):""} <small>${byC[c].filter(id=>own[id]).length}/${byC[c].length}</small></h4><div class="albg">${byC[c].filter(id=>UI.albAll||own[id]).map(id=>{const C=CARDS[id],o=own[id],R=CARD_R[C.r];
        return o?`<button class="ccard pxc" data-rarity="${C.r}" style="--rc:${R.c}" data-act="cardinfo" data-v="${id}" title="${esc(C.t)}">${!o.seen?'<i class="ndot"></i>':cardFresh(id,o)?'<i class="cnew">✦ใหม่</i>':""}${o.spare?`<i class="cdup">${cardCanUp(id,o)?"⬆ ":""}×${o.spare}</i>`:""}${cardArtHTML(C,true)}<i class="rr">${C.r}${(o.lv||1)>1?`<u>${o.lv}</u>`:""}</i>${typeof scHolder==="function"&&scOn()&&scHolder(G,id)?`<i class="ceq">${esc(scHolder(G,id).name)}</i>`:""}<span class="tstar">${"★".repeat(R.s)}</span><b>${esc(C.t)}</b></button>`
          :`<button class="ccard pxc lock" data-rarity="${C.r}" style="--rc:#77747d" data-act="cardinfo" data-v="${id}" aria-label="การ์ดที่ยังไม่ได้">${cardArtHTML(C,true)}<i class="rr">${C.r}</i><span class="tstar">${"★".repeat(R.s)}</span><b>???</b></button>`;}).join("")}</div>`).join("")}<div class="center"><button class="btn sm" data-act="albtog">${UI.albAll?"ซ่อนการ์ดที่ยังไม่ได้":"แสดงการ์ดที่ยังไม่ได้ (ดูคำใบ้)"}</button></div>`;}
   if(m.type==="cardnew"&&G.casual){G.cardPend=[];UI.modal=null;return "";}
@@ -3422,7 +3423,7 @@ const ACT={
   cardface:d=>{const A=cardArtOf(d.v),o=(G.cards||{})[d.v];if(!A||!o||!art1Open(d.v,o))return;G.cardArt=G.cardArt||{};const max=art2Open(d.v,o)?2:1,n=((G.cardArt[d.v]||0)+1)%(max+1);if(n)G.cardArt[d.v]=n;else delete G.cardArt[d.v];save();UI.modal={type:"card",id:d.v,back:UI.modal&&UI.modal.back};render();},
   cardart2:d=>{const A=cardArtOf(d.v),o=(G.cards||{})[d.v];if(!art2Open(d.v,o))return;UI.modal={type:"cardart",id:d.v,w:2,back:UI.modal&&UI.modal.back};render();},
   cardplay:d=>{const C=CARDS[d.v],o=(G.cards||{})[d.v];if(!C||!o)return;const bk=UI.modal&&(UI.modal.back||(UI.modal.type==="album"?"album":null));o.seen=true;o.rev=C.rev||0;const ep=(o.lv||1)>=2&&C.lv2;if(ep)o.lvSeen=Math.max(o.lvSeen||1,2);G.cardPend=(G.cardPend||[]).filter(x=>x!==d.v);save();UI.modal=null;const nw=d.from==="new";
-    playScene(ep?cardArtSteps(d.v,C.steps).concat([{n:"nar",t:"✦ บทส่งท้าย · Lv.2"}],C.lv2):cardArtSteps(d.v,C.steps),()=>{const o2=(G.cards||{})[d.v];if(o2&&!o2.rd){o2.rd=1;save();}UI.modal=nw?((G.cardPend||[]).length?{type:"cardnew"}:null):{type:"card",id:d.v,back:bk};render();},{bg:C.bg,look:"casual"});},
+    playScene(ep?cardArtSteps(d.v,C.steps).concat([{n:"nar",t:"✦ บทส่งท้าย · Lv.2"}],C.lv2):cardArtSteps(d.v,C.steps),()=>{const o2=(G.cards||{})[d.v];if(o2&&!o2.rd){o2.rd=1;save();}UI.modal=nw?((G.cardPend||[]).length?{type:"cardnew"}:null):{type:"card",id:d.v,back:bk};render();},{bg:C.bg,look:"casual",...(C.pv?{fig:{sheet:`rgp_${C.pv}_sheet.webp`,win:true}}:{})});},
   cardspecial:d=>{const C=CARDS[d.v],o=(G.cards||{})[d.v];if(!C||!o||!C.lv3||(o.lv||1)<3)return;const bk=UI.modal&&UI.modal.back;o.lvSeen=3;save();UI.modal=null;playScene([{n:"nar",t:`✦ ฉากพิเศษ · ${C.lv3t||""}`}].concat(C.lv3),()=>{UI.modal={type:"card",id:d.v,back:bk};render();},{bg:C.bg,look:"casual"});},
   cardmg:d=>{const C=CARDS[d.v],o=(G.cards||{})[d.v];if(!C||!o||!C.mg||(o.lv||1)<3)return;BAG.openCard(C.mg,d.v);},
   cardlater:()=>{(G.cardPend||[]).shift();save();UI.modal=(G.cardPend||[]).length?{type:"cardnew"}:null;render();},
@@ -3491,13 +3492,13 @@ const ACT={
   closeModal:()=>{const m=UI.modal;if(m&&m.type==="stylehelp"&&m.back){UI.modal=m.back;render();return;} /* the style help sheet goes back to where it was opened */if(m&&/^xmas(gang|tum)$/.test(m.type)&&typeof xopenHub==="function"&&xmasOf(G)&&(G.mail||[]).some(x=>x.ev==="xmas")){xopenHub();return;} /* v1.91.379 (Man): ✕ on the Santa siege / fake-reindeer page goes back to the Christmas event page, not the camp */if(m&&m.type==="letter"&&m.box){ACT.mail();return;} /* v1.91.517 (Man): ✕ on any letter opened from the mailbox goes back to the mailbox */if(m&&m.type==="letter"&&G){const x=(G.mail||[]).find(y=>y.id===m.id);if(x&&x.kind==="event"){ACT.mail();return;}} /* v1.91.304 (Man): ✕ on an event page goes back to the mailbox */if(m&&m.type==="winpop"){ACT.winpopgo();return;}if(m&&m.type==="cardnew"){ACT.cardlater();return;} /* v1.91.357: ✕ on "new card" = keep it for later (it used to pop up again every week) */ /* v1.91.282: closing the trophy pop-up any other way still carries on the week (it used to strand the week, and ending it again replayed the bout) */if(m&&m.type==="whatsnew"){if(G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();return;} /* v1.91.192 (Man): closing the update note just closes it — no queue of older notes after */if(m&&m.type==="avedit")UI.creator=null;if(m&&m.type==="loywish"){ACT.lwclose();return;}if(m&&m.type==="waikhru"){if(m.ph==="pick")runWaiKhru(G,"s");ACT.waidone();return;}if(m&&m.type==="lotto"&&typeof ACT.lottoskip==="function"){ACT.lottoskip();return;} /* closing the ticket sheet skips the draw */if(m&&m.back==="album"&&G){ACT.album();return;}if(m&&m.type==="contest"){ACT.contestdone();return;}if(m&&m.type==="whatsnew"&&G){G.newsSeen=PATCH.id;save();}UI.modal=null;render();if(m&&m.after)m.after();},
   trup:d=>{const f=G.F[d.id];if(!f)return;const P=skSnap(d.id);if(!traitUp(G,d.id))return;save();render();skShow(d.id,P);},
   trait:d=>{const f=G.F[d.id],L=TRAITS[d.id];if(!f||!L||f.camp!=="player")return;const t=L.find(x=>x.id===d.v);if(!t||traitOf(f)===t.id)return;f.trait=t.id;save();render();toast(`${f.name}ใช้พลังแฝง "${t.name}"`);},
-  gopen:d=>{GB.box=d.v==="loy"?"loy":d.v==="xmas"?"xmas":"n";if(GB.box==="xmas"&&!xmasOn()){toast(xmasSoon()?"ตู้คริสต์มาสเปิด 4 ธ.ค. เที่ยงตรง":"ตู้คริสต์มาสปิดแล้ว ไว้เจอกันปีหน้า");return;}if(GB.box==="loy"&&!loyFest()){toast(loySoon()?`ตู้ลอยกระทงเปิด ${dayTxt(LOY_FEST.from)}`:"ตู้ลอยกระทงปิดแล้ว ไว้เจอกันเทศกาลหน้า");return;}const fromAlb=UI.modal&&UI.modal.type==="album";if(fromAlb)albKeep();GB.st=null;GB.ps=[];UI.gq=false;UI.modal={type:"gbox",back:fromAlb?"album":null};render();gbPreload();},
+  gopen:d=>{GB.box=d.v==="loy"?"loy":d.v==="xmas"?"xmas":d.v==="four"?"four":"n";if(GB.box==="four"&&!(typeof g4On==="function"&&g4On(G))){toast("ตู้ศึกสี่ภาค เปิดเมื่อชนะแชมป์ภาคแรก");return;}if(GB.box==="xmas"&&!xmasOn()){toast(xmasSoon()?"ตู้คริสต์มาสเปิด 4 ธ.ค. เที่ยงตรง":"ตู้คริสต์มาสปิดแล้ว ไว้เจอกันปีหน้า");return;}if(GB.box==="loy"&&!loyFest()){toast(loySoon()?`ตู้ลอยกระทงเปิด ${dayTxt(LOY_FEST.from)}`:"ตู้ลอยกระทงปิดแล้ว ไว้เจอกันเทศกาลหน้า");return;}const fromAlb=UI.modal&&UI.modal.type==="album";if(fromAlb)albKeep();GB.st=null;GB.ps=[];UI.gq=false;UI.modal={type:"gbox",back:fromAlb?"album":null};render();gbPreload();},
   gpull:()=>{if(GB.st)return;const cost=gbCost();if((G.dust||0)<cost){AU.sfx("ui");toast(`เศษดาวไม่พอ ต้องใช้ ${cost}✦ · ได้จากชนะไฟต์ การ์ดใหม่ และย่อยใบซ้ำ`);return;}
-    const r=GB.box==="loy"?loyPull(G):GB.box==="xmas"?xmasPull(G):gachaPull(G);if(!r)return;save();const rr=CARDS[r.id].r;
+    const r=GB.box==="loy"?loyPull(G):GB.box==="xmas"?xmasPull(G):GB.box==="four"?g4Pull(G):gachaPull(G);if(!r)return;save();const rr=CARDS[r.id].r;
     GB.st={res:r,id:r.id,r:rr,T:gbTimeline(rr),t0:performance.now(),fired:{},upg:rr==="SSR"&&Math.random()<.5};GB.ps=[];UI.gq=false;
     if(RM&&RM.matches)GB.st.t0-=GB.st.T.card;render();},
   gpull10:()=>{if(GB.st)return;const base=GB.box==="loy"?LG_COST:GB.box==="xmas"?XG_COST:GACHA_COST,free=GB.box==="xmas"?(G.xmasFree||0):0,need=base*Math.max(0,10-Math.min(free,10));
-    if((G.dust||0)<need){AU.sfx("ui");toast(`เศษดาวไม่พอ ต้องใช้ ${need}✦`);return;}const fn=GB.box==="loy"?loyPull:GB.box==="xmas"?xmasPull:gachaPull,L=[];
+    if((G.dust||0)<need){AU.sfx("ui");toast(`เศษดาวไม่พอ ต้องใช้ ${need}✦`);return;}const fn=GB.box==="loy"?loyPull:GB.box==="xmas"?xmasPull:GB.box==="four"?g4Pull:gachaPull,L=[];
     for(let i=0;i<10;i++){const r=fn(G);if(!r)break;L.push(r);}if(!L.length)return;save();const RO={N:0,R:1,SR:2,SSR:3};const best=L.reduce((a,b)=>RO[CARDS[b.id].r]>RO[CARDS[a.id].r]?b:a);const rr=CARDS[best.id].r;
     const T0=gbTimeline(rr),T={};for(const k in T0)T[k]=Math.round(T0[k]*.5); /* usability: a 10-pull plays at double speed */
     GB.st={res:best,id:best.id,r:rr,T,t0:performance.now(),fired:{},upg:false,multi:L};GB.ps=[];UI.gq=false;if(RM&&RM.matches)GB.st.t0-=GB.st.T.card;render();},

@@ -37,7 +37,7 @@ if(typeof scTabHTML==="function"){const o=scTabHTML;window.scTabHTML=scTabHTML=f
 if(typeof gachaPull==="function"){const o=gachaPull;window.gachaPull=gachaPull=function(G){const r=o.apply(this,arguments);if(r&&cuOn())G.spark=(G.spark||0)+1;return r;};}
 const cuSparkPool=()=>Object.keys(CARDS).filter(k=>{const C=CARDS[k];return C.g&&!C.lg&&!C.xg&&C.r==="SSR"&&(typeof cardOpen!=="function"||cardOpen(G,k));});
 /* v1.91.517 (Man: "take the star points out, nobody knows what they are, it's clutter") — still counted quietly, nothing is lost: once there are enough, a button to pick an SSR takes the card-count's place */
-if(typeof gbFootHTML==="function"){const o=gbFootHTML;window.gbFootHTML=gbFootHTML=function(){const h=o.apply(this,arguments);try{if(!cuOn()||(typeof GB!=="undefined"&&(GB.box==="loy"||GB.box==="xmas"))||(G.spark||0)<CU_SPARK_COST)return h;
+if(typeof gbFootHTML==="function"){const o=gbFootHTML;window.gbFootHTML=gbFootHTML=function(){const h=o.apply(this,arguments);try{if(!cuOn()||(typeof GB!=="undefined"&&(GB.box==="loy"||GB.box==="xmas"||GB.box==="four"))||(G.spark||0)<CU_SPARK_COST)return h;
   return h.replace(/<span class="gbown">[^]*?<\/span>/,`<button class="btn sm gold gbpick" data-act="sparkopen">Pick a free SSR</button>`);}catch(e){return h;}};}
 function cuSparkHTML(){const P=cuSparkPool(),n=G.spark||0;
   return `<div class="cuspk"><h2>Pick a free SSR card</h2><p class="meta">${CU_SPARK_COST} pulls done, pick 1 card · a card you own is kept for upgrades</p>

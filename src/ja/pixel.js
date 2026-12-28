@@ -1513,6 +1513,7 @@ function mountContest(){document.querySelectorAll("canvas[data-contest]").forEac
 const GB={box:"n",st:null,ps:[]};
 const GB_RC={N:{c:"#9aa3b5",cap:["#e8ecf4","#9aa3b5"],pw:.35},R:{c:"#4a9be0",cap:["#7cc0ff","#2f6fc0"],pw:.6},SR:{c:"#c46be0",cap:["#e39bff","#8a3bb0"],pw:.85},SSR:{c:"#f2c94c",cap:["#ffe27a","#c98a12"],pw:1}};
 const GB_SKIN={n:{body:"#c8323c",dark:"#a8263a",hi:"#e65564",base:"#5a2030",base2:"#7a3040",sign:"#c8323c",sign2:"#9e1f2c",lant:["#ff6b7a","#ffe27a","#8fe3a8","#7cc0ff","#e39bff"],pile:["#ff6b7a","#7cc0ff","#e39bff","#ffe27a","#8fe3a8","#e8ecf4","#ffa95a"]},
+  four:{body:"#3a3f8f",dark:"#2a2d6b",hi:"#6a72d8",base:"#241d4a",base2:"#3a2f6e",sign:"#f3c04a",sign2:"#a8741a",lant:["#ff7fb0","#ff6a4a","#6aa8ff","#4fd6a0","#ffd36a"],pile:["#ff7fb0","#ff6a4a","#6aa8ff","#4fd6a0","#ffe27a","#e8ecf4","#e39bff"]}, /* v1.91.569: the four regions — one flag colour each */
   xmas:{body:"#c8323c",dark:"#9e1f2c",hi:"#e65564",base:"#1d4a30",base2:"#2b6342",sign:"#2f9e5b",sign2:"#1d6b3d",lant:["#ff4d5e","#4ade80","#ffd36a","#ff4d5e","#7cc0ff","#4ade80"],pile:["#ff4d5e","#4ade80","#ffd36a","#e8ecf4","#ff4d5e","#2f9e5b","#ffe27a"]},
   loy:{body:"#2f9e5b",dark:"#217a45",hi:"#55c47e",base:"#1d4a30",base2:"#2b6342",sign:"#e8669a",sign2:"#b8406e",lant:["#ffd36a","#ffb347","#ffe9a0","#ffd36a","#ffc46b"],pile:["#ffe27a","#e39bff","#8fe3a8","#ffb3cf","#e8ecf4","#7cc0ff"]}};
 function gbTimeline(r){const wob={N:450,R:650,SR:1000,SSR:1500}[r],T={crank:900,drop:1550,zoom:1850};T.open=T.zoom+wob;T.cut=r==="SSR"?T.open+200:0;T.card=r==="SSR"?T.open+2500:T.open+260;return T;}
@@ -1533,6 +1534,7 @@ function gbDraw(X){
     R(cx-12,47,24,9,K.sign2);R(cx-11,48,22,7,K.sign);
     if(GB.box==="xmas"){/* a wreath with a red bow on the sign, snow on the roof */disc(cx,51,4,"#1d6b3d");disc(cx,51,2,K.sign);R(cx-1,48,1,1,"#ff4d5e");R(cx+2,52,1,1,"#ff4d5e");R(cx-3,53,1,1,"#ffd36a");R(cx-2,55,5,2,"#ff4d5e");
       for(let i=0;i<22;i+=1){const w=6+i*1.75;if(i%3===0||i<3)R(cx-w,40+i-1,w*2,1,"#f4f8ff");}R(cx-46,61,92,2,"#f4f8ff");for(let x=-44;x<44;x+=7)R(cx+x,63,2,1+((x+44)%3),"#f4f8ff");}
+    else if(GB.box==="four"){/* four flags on the sign, one per region */["#e86fa0","#d23246","#2f62c8","#1f9a7a"].forEach((c,i)=>{const x=cx-9+i*5;R(x,49,1,6,"#5a3a10");R(x+1,49,3,3,c);});}
     else     if(GB.box==="loy"){/* lotus kratong on the sign */R(cx-5,51,10,3,"#2f9e5b");R(cx-4,49,2,3,"#ffb3cf");R(cx-1,48,2,4,"#ffd0e2");R(cx+2,49,2,3,"#ffb3cf");R(cx,46,1,2,"#ffe27a");}
     else{R(cx-7,50,2,2,"#ffe08a");R(cx-1,50,2,2,"#ffe08a");R(cx+5,50,2,2,"#ffe08a");}
     const dy=96;disc(cx,dy,31,"#140c22");disc(cx,dy,30,"rgba(170,215,255,.20)");
