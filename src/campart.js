@@ -39,8 +39,8 @@ function campPhase(){if(typeof window!=="undefined"&&window.__campPhase!=null)re
 /* everything the current camp needs */
 function campArtPlan(G){const lv=Math.max(1,Math.min(3,campLevel(G))),dl=Math.max(0,Math.min(5,(G.fac&&G.fac.dorm)||0)),F=G.fac||{};
   const tree=decorChoice(G,"tree"),gate=decorChoice(G,"gate"),ring=decorChoice(G,"ring"),track=decorChoice(G,"track"),car=decorChoice(G,"vehicle"),bags=decorChoice(G,"bags");
-  const top=campLevel(G),at=CA_SPOT[Math.max(3,Math.min(5,top))],back=CA_BACK.filter(k=>(F[k]||0)>0).slice(0,at.length);
-  return {lv,top,gl:Math.min(5,top),at,dl,F,tree,gate,ring,track,car,bags,back,yard:CA_RING_YARD[ring]||"plain",hill:F.hill||0,shrine:F.shrine>0,tani:!!(G.gh&&G.gh.shrine),sauna:F.sauna>0,lights:F.lights||0,brand:F.brand||0};}
+  const top=campLevel(G),at=CA_SPOT[Math.max(3,Math.min(5,top))],lay=typeof window!=="undefined"&&window.__campLay===2,back=CA_BACK.filter(k=>(F[k]||0)>0).slice(0,lay?7:at.length);
+  return {lv,lay,top,gl:Math.min(5,top),at,dl,F,tree,gate,ring,track,car,bags,back,yard:CA_RING_YARD[ring]||"plain",hill:F.hill||0,shrine:F.shrine>0,tani:!!(G.gh&&G.gh.shrine),sauna:F.sauna>0,lights:F.lights||0,brand:F.brand||0};}
 function campArtFiles(p,mood){const L=["gym_"+(p.gl-1),"dorm_"+p.dl,"beam","bag_"+p.bags,"ring_"+p.ring,"yard_"+p.yard,"track_"+p.track,"mountains_far","mountains_near","ground_grass","ground_dirt"];
   if(mood!=="night")L.push("sky_"+(mood==="day"?"clear_day":mood),mood==="rain"?"clouds_storm":"clouds_white");
   if(p.tree!=="none")L.push("tree_"+p.tree,"leaf_"+p.tree);if(p.gate!=="none")L.push("gate_"+p.gate);if(p.car!=="none")L.push("car_"+p.car);
@@ -111,24 +111,41 @@ function campArt(ctx,G,t){
     ctx.fillRect(Math.round((px+Math.sin(t/400+q*2)*1.5*ph*big)*S),Math.round((py-ph*(big>1?16:12))*S),Math.max(1,Math.round(r*S)),Math.max(1,Math.round(r*S)));}ctx.globalAlpha=1;};
   // back row: up to two buildings between the dorm and the ring
   // tree (8-frame sprite + code sway; harder in the rain)
+  /* trial: the back yard — a second picture where every building stands at full size */
+  if(typeof window!=="undefined"&&window.__campLay===3){
+    const [fw,fh,cb]=CA_TREE[p.tree]||CA_TREE.plain,tr=(x,bot,sc)=>{const w=fw/CA_PX*sc,h=fh/CA_PX*sc,fr=Math.floor(t/125)%8,top=bot-cb/CA_PX*sc;ctx.imageSmoothingEnabled=true;for(const n of ["tree_","leaf_"])ctx.drawImage(caImg(n+(p.tree==="none"?"plain":p.tree)),fr*fw,0,fw,fh,x*S,top*S,w*S,h*S);};
+    tr(238,102,.62);tr(-14,104,.55);
+    const own=k=>(p.F[k]||0)>0,bd=(k,x,y,sc)=>{if(!own(k))return;const [w,h]=put("fac_"+k,x,y,sc,y);LIGHTS.push([x+w/2,y-h*.4,18,.8]);if(k==="kitchen"&&p.F.kitchen>=2)EX.push({y:y+.1,f:()=>puffs(x+w*.4,y-h*.7,"#f4f4f4",2)});};
+    P(0,119,320,1.4,NIGHT?"#5a5140":"#fff3d8");P(0,120.4,320,7,NIGHT?"#4a4436":"#e4cca6");P(0,127.4,320,.8,NIGHT?"#3a3428":"#c2a47a");
+    bd("hall",18,117,1.05);bd("airgym",72,117,1.05);bd("clinic",128,117,1.05);bd("video",192,117,1.0);bd("sauna",266,117,1.0);
+    bd("classroom",6,160,1.05);bd("kitchen",196,160,1.05);bd("recovery",262,160,1.0);
+    const YL3={drill:[84,24,152],stu:[80,150,176,156],coach:[70,142,180,148],staff:[120,134,240,140],player:[70,140,180,150],dog:[10,166,300,172],hens:[150,140],ring:[-400,80],bag:[-400,133],extra:EX,pet:()=>[70,140,190,156],mood,phase:campPhase(),fbKey:"art3"};
+    YL3.post=()=>{caLight(ctx,S,t,mood,LIGHTS,p);if(NIGHT)caFireflies(ctx,S,t,G);};campYard(ctx,G,t,S,P,YL3);return true;}
+  /* trial layout: the hall and the dorm a little smaller, every building that was bought stands on the terraces of the hill behind */
+  const HS=p.lay?.84:1,DS=p.lay?.86:1,DX=p.lay?84:98,dW=dimOf("dorm_"+p.dl)[0]*DS;
+  const one=(k,x,y,sc)=>{const [w,h]=put("fac_"+k,x,y,sc);LIGHTS.push([x+w/2,y-h*.4,14*sc/.72,.7]);if(k==="kitchen"&&(p.F.kitchen||0)>=2)puffs(x+w*.4,y-h*.7,"#f4f4f4",2);return w;};
+  const L2={};if(p.lay){const B=Math.max(140,DX+dW-3);["r1a","top","r2a","r2b","r1b","r3a","r3b"].forEach((q,i)=>{if(p.back[i])L2[q]=p.back[i];});
+    const row=(y,x0,x1,c1,c2)=>{P(x0,y-1.2,x1-x0,2.4,c1);P(x0,y+1.2,x1-x0,1.4,c2);};
+    if(L2.r3a)row(76,B-2,212,NIGHT?"#2c4a2a":"#6aa83c",NIGHT?"#5a5140":"#cdb78c");let x=B+4;for(const q of ["r3a","r3b"])if(L2[q])x+=one(L2[q],x,76,.48)+1;
+    if(L2.r2a)row(95,B-2,216,NIGHT?"#2f5030":"#72b83e",NIGHT?"#5a5140":"#d6c094");x=B+1;for(const q of ["r2a","r2b"])if(L2[q])x+=one(L2[q],x,95,.56)+1;}
   if(p.tree!=="none"&&CA_TREE[p.tree]){const [fw,fh,cb]=CA_TREE[p.tree],w=fw/CA_PX,h=fh/CA_PX,x=204,bot=104,fr=Math.floor(t/125)%8,wind=RAIN?2.2:1,sk=Math.sin(t/(RAIN?520:1100))*.035*wind+Math.sin(t/370)*.008*wind,top=bot-cb/CA_PX;
     ctx.save();ctx.imageSmoothingEnabled=true;ctx.translate(0,bot*S);ctx.transform(1,0,-sk,1,0,0);ctx.translate(0,-bot*S);
     for(const n of ["tree_","leaf_"])ctx.drawImage(caImg(n+p.tree),fr*fw,0,fw,fh,x*S,top*S,w*S,h*S);ctx.restore();}
   if(p.hill){const n=p.hill>=2?"trail":"fac_hill",sc=p.hill>=2?1:42/36,[w]=dimOf(n,sc);put(n,322-w,116,sc);} /* flush with the right edge so the path runs out of frame */
-  put("dorm_"+p.dl,98,112,1,null,(w,h)=>{const fl=p.dl>=3?3:p.dl>=2?2:1;for(let f=0;f<fl;f++)for(const fx of [.25,.75])LIGHTS.push([98+w*fx,112-h*(.22+f*.28),11,.9]);});
+  put("dorm_"+p.dl,DX,112,DS,null,(w,h)=>{const fl=p.dl>=3?3:p.dl>=2?2:1;for(let f=0;f<fl;f++)for(const fx of [.25,.75])LIGHTS.push([DX+w*fx,112-h*(.22+f*.28),11,.9]);});
   // back row: up to two buildings beside the dorm, clear of the bag beam (v1.92, Man: they were hidden)
-  {let bxx=Math.max(150,98+dimOf("dorm_"+p.dl)[0]-10);const at={};p.back.forEach((k,i)=>at[p.at[i]]=k);
-    const one=(k,x,y,sc)=>{const [w,h]=put("fac_"+k,x,y,sc);LIGHTS.push([x+w/2,y-h*.4,14*sc/.72,.7]);if(k==="kitchen"&&(p.F.kitchen||0)>=2)puffs(x+w*.4,y-h*.7,"#f4f4f4",2);return w;};
+  if(p.lay){let x=Math.max(140,DX+dW-3);for(const q of ["r1a","r1b"])if(L2[q])x+=one(L2[q],x,114,.66)-1;if(L2.top)one(L2.top,CA_TOP[0],CA_TOP[1],CA_TOP[2]);}
+  else{let bxx=Math.max(150,98+dimOf("dorm_"+p.dl)[0]-10);const at={};p.back.forEach((k,i)=>at[p.at[i]]=k);
     if(at.d)one(at.d,CA_TOP[0],CA_TOP[1],CA_TOP[2]);if(at.c)one(at.c,bxx+CA_TER[0],CA_TER[1],CA_TER[2]);
     if(at.a)bxx+=one(at.a,bxx,114,26/36)-6;if(at.b)one(at.b,bxx,113,26/36);}
-  put("gym_"+(p.gl-1),-4,116,1,null,(w,h)=>LIGHTS.push([-4+w*.5,116-h*.3,30,1],[-4+w*.2,116-h*.2,16,.9],[-4+w*.8,116-h*.2,16,.9],[-4+w*.5,122,22,.7],...(p.gl>=5?[[-4+w*.5,116-h*.66,26,1.1],[-4+w*.5,116-h*.44,20,.9]]:p.gl>=4?[[-4+w*.5,116-h*.6,20,.9],[-4+w*.2,116-h*.46,12,.8],[-4+w*.8,116-h*.46,12,.8]]:[])));
+  put("gym_"+(p.gl-1),-4,116,HS,null,(w,h)=>LIGHTS.push([-4+w*.5,116-h*.3,30,1],[-4+w*.2,116-h*.2,16,.9],[-4+w*.8,116-h*.2,16,.9],[-4+w*.5,122,22,.7],...(p.gl>=5?[[-4+w*.5,116-h*.66,26,1.1],[-4+w*.5,116-h*.44,20,.9]]:p.gl>=4?[[-4+w*.5,116-h*.6,20,.9],[-4+w*.2,116-h*.46,12,.8],[-4+w*.8,116-h*.46,12,.8]]:[])));
   const PB=101;
   /* Man (3 Dec 2026): the floodlights stand at the back corners of the ring instead of out in the yard */
   if(p.lights)for(const px of [190,272])put("pole",px,PB,.85,null,(w,h)=>{LIGHTS.push([px+w/2,PB-h+4,14,p.lights>=2?1.5:1.3],[px+w/2,PB,16,.8]);
     const on=(Math.floor(t/90)+px)%23===0?.12:.3,g=ctx.createRadialGradient((px+w/2)*S,(PB-h+5)*S,1,(px+w/2)*S,(PB-h+5)*S,12*S);g.addColorStop(0,`rgba(255,240,190,${on})`);g.addColorStop(1,"rgba(255,240,190,0)");ctx.fillStyle=g;ctx.fillRect((px+w/2-12)*S,(PB-h-7)*S,24*S,24*S);});
   if(p.tani)put("shrine_tanee",290,138,32/36,136,(w,h)=>{puffs(290+w*.62,138-h*.35,"#e8e2d8",1);LIGHTS.push([290+w/2,138-h*.4,12,.9]);});
   if(typeof gnAltar==="function"&&typeof G!=="undefined"&&G&&G.gh)gnAltar(ctx,S,t);
-  if(p.shrine)put("shrine_por_kae",98,124,30/36,122,(w,h)=>{puffs(98+w*.5,124-h*.42,"#e8e2d8",1);LIGHTS.push([98+w/2,124-h*.4,12,.9]);});
+  if(p.shrine)put("shrine_por_kae",p.lay?85:98,124,30/36,122,(w,h)=>{puffs(98+w*.5,124-h*.42,"#e8e2d8",1);LIGHTS.push([98+w/2,124-h*.4,12,.9]);});
   if(p.sauna)put("fac_sauna",284,164,34/36,152,(w,h)=>{puffs(284+w*.25,164-h*.92,"#f4f4f4",2);LIGHTS.push([284+w/2,164-h*.4,14,.7]);});
   if(p.brand)put("fac_brand",138,177,34/36,175);
   put("yard_"+p.yard,34,162,1,121);
