@@ -45,21 +45,21 @@ const RMS={
   ld:"e5 - g5 - c6 - | b5 - g5 - - . | a5 - g5 - e5 - | d5 - - - - . | e5 - g5 - c6 - | d6 - c6 - a5 - | g5 - e5 - d5 - | c5 - - - - .",
   f({e,b,t,h,H,D,c,m}){if(e===0){SV.bas(D,t,c[0],.26,h*5);SV.pad(D,t,c.slice(1),.014,h*6);}if(e===2||e===4)c.slice(1).forEach((k,i)=>SV.ep(D,t+i*.006,k,.045,h*1.8));if(e===0&&b%2===0)SV.ching(D,t,.04);if(e%2)SV.shk(D,t,.018);if(m){SV.bell(D,t,m[0],.06);SV.mal(D,t,m[0],.12);SV.plk(D,t+h,m[0]-12,.04,.5);}}},
  /* the spa: water, khim, somebody's khlui in the next room */
- spa:{bpm:68,sw:0,v:1,sc:"c",vo:"plk",ch:"C Am F G Am F G C",
+ spa:{bpm:102,sw:0,v:1,sc:"c",vo:"plk",ch:"C Am F G Am F G C",
   ld:"e5 - - g5 a5 - g5 - | e5 - d5 - c5 - - . | d5 - - e5 g5 - e5 - | d5 - - - . . . . | c5 - - d5 e5 - g5 - | a5 - g5 - e5 - - . | g5 - e5 - d5 - c5 - | c5 - - - . . . .",
   f({e,b,t,h,H,D,c,m}){if(e===0){SV.bas(D,t,c[0],.22,h*6);SV.pad(D,t,c.slice(1),.02,h*8);}SV.plk(D,t,c[[1,2,3,2,3,2,1,2][e]]+12,.05,.7);if(e===0&&b%4===0)SV.bell(D,t,79,.03);if(e===5&&b%2)SV.o(D,t,"sine",1500,.03,.002,.05,900);if(m)SV.flu(D,t,m[0],.12,Math.max(.3,m[1]*h*.95));}},
  /* bang fai: the drums walk towards the launching tower, and run once it is in the air (H 2) */
- rocket:{bpm:130,sw:0,v:1.36,sc:"a",vo:"plk",ch:"Am F C G Am Em C Am",
+ rocket:{bpm:138,sw:0,v:1.36,sc:"a",vo:"plk",ch:"Am F C G Am Em C Am",
   ld:"e5 e5 . e5 g5 . e5 d5 | c5 c5 . c5 d5 . c5 a4 | c5 d5 e5 . g5 . a5 . | g5 . e5 . d5 . e5 . | a5 a5 . a5 c6 . a5 g5 | e5 e5 . e5 g5 . e5 d5 | c5 . d5 . e5 . g5 . | a5 - - . a5 - . .",
   f({e,b,t,h,H,D,c,m}){if([0,3,4,6].includes(e))SV.bas(D,t,c[0]+(e===6?12:0),e?.2:.32,h*1.2);if([0,3,6].includes(e))SV.tum(D,t,e?.2:.34);if([2,5,7].includes(e))SV.ting(D,t,.15,e===7);if(e%4===2)SV.clap(D,t,.12);SV.shk(D,t,e%2?.05:.03);if(b%2===0&&e===0)SV.ching(D,t,.14);
    if(H>1){SV.kick(D,t,e%2?.18:.36);SV.ting(D,t+h/2,.1+(e*.01),1);c.slice(1).forEach(k=>e%2===0&&SV.o(D,t,"square",scHz(k+12),.018,.01,h*.9));}else if(e===0||e===4)SV.kick(D,t,.34);if(m){SV.plk(D,t,m[0],.24,.32);if(H>1)SV.reed(D,t,m[0],.12,Math.max(.14,m[1]*h));}}},
  /* tug of war: a whole school beating on anything that is hollow */
- tug:{bpm:116,sw:0,v:1.32,sc:"a",vo:"mal",ch:"Am Am C G Am Am G Am",
+ tug:{bpm:132,sw:0,v:1.32,sc:"a",vo:"mal",ch:"Am Am C G Am Am G Am",
   ld:"a4 . . a4 c5 . d5 . | e5 . . . e5 . d5 . | c5 . . c5 d5 . c5 . | d5 . . . g4 . . . | a4 . . a4 c5 . d5 . | e5 . . . g5 . e5 . | d5 . c5 . d5 . g4 . | a4 - - . a4 - . .",
   f({e,b,t,h,H,D,c,m}){if([0,2,3,6].includes(e))SV.tum(D,t,e?.22:.4);if([4,5,7].includes(e))SV.ting(D,t,.17,e===7);if(e===0||e===4)SV.kick(D,t,.44);if(e===2||e===6)SV.clap(D,t,.17);if(H>0){SV.clap(D,t+h/2,.05);SV.shk(D,t,.05);}if(e===0)SV.bas(D,t,c[0],.36,h*2.4);if(e===4)SV.bas(D,t,c[0]+7,.24,h*2);if(b%4===3&&e>3)SV.tum(D,t+h/2,.18);
    if(m){SV.reed(D,t,m[0],.15,Math.max(.16,m[1]*h*.9));SV.mal(D,t,m[0],.12);}}},
  /* the first punch of the story: Kati's bag, an easy walk */
- bag:{bpm:94,sw:.18,v:1.4,sc:"a",vo:"mal",ch:"Am F C G Am F G Am",
+ bag:{bpm:116,sw:.18,v:1.4,sc:"a",vo:"mal",ch:"Am F C G Am F G Am",
   ld:"a4 . c5 . . d5 . e5 | . . d5 . c5 . a4 . | g4 . c5 . . d5 . e5 | d5 - - . . . . . | a4 . c5 . . d5 . e5 | g5 . e5 . d5 . c5 . | d5 . . c5 . . g4 . | a4 - - . . . . .",
   f({e,b,t,h,H,D,c,m}){if(e===0||e===3)SV.bas(D,t,c[0]+(e?12:0),e?.16:.32,h*1.8);if(e===0||e===5)SV.kick(D,t,.4);if(e===2||e===6)SV.clap(D,t,.1);if(e%2)SV.shk(D,t,.045);if([1,4,7].includes(e))SV.ting(D,t,.08,e===7);if(e===4)c.slice(1).forEach(k=>SV.ep(D,t,k,.045,h*2));if(m)SV.mal(D,t,m[0],.2);}}
 };

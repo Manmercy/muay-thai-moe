@@ -13,7 +13,7 @@ const STY_WHY={
 const styChip=(a,b)=>{const e=styleEdge(a,b);return e>0?"<i class=\"stye up\">Edge</i>":e<0?"<i class=\"stye dn\">Outmatched</i>":"<i class=\"stye eq\">Even</i>";};
 function styTableHTML(){const H=STY_ORDER.map(k=>`<th>${FSTYLE[k]}</th>`).join("");
   return `<div class="stytbl-w"><table class="stytbl"><tr><th>You ↓ · Opponent →</th>${H}</tr>${STY_ORDER.map(a=>`<tr><th>${FSTYLE[a]}</th>${STY_ORDER.map(b=>{const e=a===b?0:styleEdge(a,b);return `<td class="${a===b?"same":e>0?"w":"l"}">${a===b?"–":e>0?"Win":"Loss"}</td>`;}).join("")}</tr>`).join("")}</table></div>`;}
-function styHeroLinesA(){return CANON_IDS.filter(id=>HOME_STYLE[id]&&G&&G.F[id]).map(id=>`<b>${esc(G.F[id].name)}</b><small>${styleLines(G.F[id]).map(x=>`${esc(x.name)} → ${FSTYLE[x.st]}${x.own?" (true self)":""}`).join(" · ")}</small>`);}
+function styHeroLinesA(){return CANON_IDS.filter(id=>HOME_STYLE[id]&&G&&G.F[id]).map(id=>`<b>${esc(G.F[id].name)}</b><small>${styleLines(G.F[id]).map(x=>`${esc(x.name)} → ${FSTYLE[x.st]}${x.own?" (true self)":""}`).join(" · ")}${OWN_FX[id]?`<br>${OWN_FX[id].n}: ${OWN_FX[id].d}`:""}</small>`);}
 const gp=t=>`<p>${t}</p>`,gh=t=>`<h3>${t}</h3>`,gl=a=>`<ul class="glist">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`,gtip=t=>`<p class="gtip">💡 ${t}</p>`,
   glink=(id,t)=>`<button class="btn sm glink" data-act="guide" data-v="${id}">${t} ›</button>`;
 const GUIDE=[
@@ -63,7 +63,7 @@ const GUIDE=[
   gp("<b>Scout</b> the opponent first, then the fight info shows <i class=\"stye up\">Edge</i> <i class=\"stye dn\">Outmatched</i> or <i class=\"stye eq\">Even</i> If you're outmatched, the game tells you who in the camp has the edge on this opponent")+
   gh("Can a style change?")+
   gp("Yes. Every main fighter can be built into <b>all 5 styles</b>. Pick one with the <b>Style</b> button on the Skills page, then put enough points in that line.")+
-  gp("Each of them has one style that is her <b>true self</b>. Fighting in it makes her hidden power stronger.")+
+  gp("Each of them has one style that is her <b>true self</b>. In that style her hidden power is stronger, and she shows something only she can do in a fight")+
   gl([...styHeroLinesA(),"Other fighters take the style of their best weapon"])+
   `<details class="gmore"><summary>${"See why each style loses"}</summary><div class="stywhy">${STY_ORDER.map(k=>{const W=STY_WHY[k];return `<div class="px"><b>${FSTYLE[k]}</b>${Object.keys(W.w).map(o=>`<small class="w">${"Beats"} ${FSTYLE[o]} · ${W.w[o]}</small>`).join("")}${Object.keys(W.l).map(o=>`<small class="l">${"Loses to"} ${FSTYLE[o]} · ${W.l[o]}</small>`).join("")}</div>`;}).join("")}</div></details>`+
   gh("Don't mix it up with")+

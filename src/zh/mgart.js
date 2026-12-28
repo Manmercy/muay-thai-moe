@@ -16,6 +16,9 @@ const RMK={
 .rmctl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.rmctl .btn{min-height:64px;margin:0;font-size:19px;touch-action:manipulation}.rmctl .btn.hot{background:#e8b23a;color:#1a1208;animation:rmhot .5s steps(2) infinite}@keyframes rmhot{50%{filter:brightness(1.25)}}.rmctl .btn:disabled{opacity:.45}
 .rmbar{flex:1;height:16px;background:#1a1230;box-shadow:0 0 0 2px #0c0818,0 0 0 4px #6b5a9a;position:relative}.rmbar b{position:absolute;left:0;top:0;bottom:0;background:#4ec3e0}.rmbar.low b{background:#ff6b6b}
 .rmfeed{position:absolute;left:8px;right:8px;display:grid;gap:3px;font-size:13px;pointer-events:none}.rmfeed p{margin:0;padding:2px 8px;width:max-content;max-width:100%;background:rgba(12,8,24,.78);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rmfeed p.h{color:#ff9d9d}.rmfeed p.c{color:#9be0ff}.rmfeed p.m{color:#ffd34d}
+/* v1.91.576 (Man, 28 Dec: "some buttons sit too low"): on a phone held upright the playing keys are twice as tall. The bottom edge stays, the top comes up to where the thumb is, and the word sits in the upper half */
+@media (max-width:760px) and (min-height:600px){.rmctl.play .btn{min-height:clamp(118px,18.5dvh,164px);font-size:24px;padding-bottom:calc(26px + env(safe-area-inset-bottom))}.rmctl.play .btn:nth-child(3),.rmctl.play .btn:has(~.btn:nth-child(3)){font-size:21px;padding-inline:4px;white-space:nowrap}}
+.rmctl.play .btn:active:not(:disabled){translate:0 4px;filter:brightness(1.3)}
 @media (min-width:900px) and (min-height:560px){.mgame.rm .rmbox{width:min(1080px,94vw);max-height:none;padding:12px}.rmpan{bottom:24px;padding:16px}.rmctl{max-width:640px;width:100%;margin:0 auto}}
 @media (max-height:600px){.rmctl .btn{min-height:52px}.rmpan .who img{width:44px;height:44px}.rmstar i{width:28px;height:28px}}
 @media (prefers-reduced-motion:reduce){.rmpop,.rmstar i.on,.rmctl .btn.hot{animation-duration:.01s;animation-iteration-count:1}.rmpop{animation:none}}`;document.head.appendChild(s);},
@@ -25,19 +28,31 @@ const RMK={
  stage(cv,bw,bh){const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(2,window.devicePixelRatio||1);if(!w||!h)return null;const k=Math.min(w/bw,h/bh);if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r);}
   const x=cv.getContext("2d");x.setTransform(k*r,0,0,k*r,0,0);x.imageSmoothingEnabled=false;return {x,W:w/k,H:h/k};},
  q:(M,c)=>{const e=M.el();return e&&e.querySelector(c);},
- hud(M,h){const e=RMK.q(M,".rmhud");if(e)e.innerHTML=h;},ctl(M,h){const e=RMK.q(M,".rmctl");if(e){e.innerHTML=h;M.el()._at=performance.now();}},
+ hud(M,h){const e=RMK.q(M,".rmhud");if(e)e.innerHTML=h;},ctl(M,h){const e=RMK.q(M,".rmctl");if(e){e.innerHTML=h;e.classList.toggle("play",/data-(mstap|rkhit|sd|slsail|ln|fk|kd|p="hit)/.test(h));M.el()._at=performance.now();}},
  pan(M,h){const e=RMK.q(M,".rmpan");if(e){e.hidden=!h;e.innerHTML=h||"";}},
  who:(id,m,t)=>`<div class="who"><img src="${faceSrc(id,m)}" alt=""><p>${esc(t)}</p></div>`,
  stars:n=>`<div class="rmstar" aria-label="${n}/3">${[0,1,2].map(i=>`<i class="${i<n?"on":""}" style="--i:${i}"></i>`).join("")}</div>`,
- pop(M,x,y,t,c){const f=RMK.q(M,".rmfx");if(!f)return;while(f.children.length>5)f.firstChild.remove();const e=document.createElement("span");e.className="rmpop "+(c||"");e.textContent=t;f.appendChild(e);const w=e.offsetWidth/2+6;e.style.left=Math.max(w,Math.min(f.clientWidth-w,x))+"px";e.style.top=Math.max(34,y)+"px";setTimeout(()=>e.remove(),820);},
+ pop(M,x,y,t,c){c=c||"";if(c==="m")RMK.jolt(M);else if(c)RMK.punch(M,/big/.test(c)?1.2:c[0]==="p"?.75:.4);const f=RMK.q(M,".rmfx");if(!f)return;while(f.children.length>5)f.firstChild.remove();const e=document.createElement("span");e.className="rmpop "+(c||"");e.textContent=t;f.appendChild(e);const w=e.offsetWidth/2+6;e.style.left=Math.max(w,Math.min(f.clientWidth-w,x))+"px";e.style.top=Math.max(34,y)+"px";setTimeout(()=>e.remove(),820);},
  sfx(k){try{AU.sfx&&AU.sfx(k);}catch(e){}},
  calm:()=>{try{return matchMedia("(prefers-reduced-motion:reduce)").matches||pfxCalm();}catch(e){return false;}},
  music(S,m){try{S.pm=AU.playing?AU.mode:null;if(m)AU.startMusic(m);else AU.stopMusic();}catch(e){}},
  back(S){try{AU.startMusic(S.pm||"hub");}catch(e){}},
- /* one rAF per open game; time lost in a hidden tab is handed to M.skip so nothing is missed while away */
- loop(M){const S=M.st;let last=performance.now();const tk=()=>{const el=M.el();if(M.st!==S||!el)return;const now=performance.now();let dt=(now-last)/1000;last=now;if(dt>.4){M.skip&&M.skip(dt);dt=.016;}dt=Math.min(.05,dt);
+ /* v1.91.576 (Man: "it drags; it should be full of energy, tight, quick, exciting") — one set of muscles for every game. A good hit pushes the camera in and throws pixel rays from the edges,
+     a miss knocks it sideways, good hits in a row heat the frame up until its edges burn, and a heavy hit holds the picture for a blink. Calm mode turns all of it off */
+  punch(M,p,c){const S=M.st;if(!S)return;S.pz={t:performance.now(),p,c,s:Math.random()*6};S.heat=Math.min(1,(S.heat||0)+p*.17);},
+  jolt(M){const S=M.st;if(!S)return;S.jz=performance.now();S.heat=(S.heat||0)*.4;},
+  stop(M,ms){const S=M.st;if(S&&!RMK.calm())S.fzu=performance.now()+ms;},
+  go(M,t){const e=RMK.q(M,".rmst");if(!e)return;RMK.pop(M,e.clientWidth/2,e.clientHeight*.4,t||"上！","p big");RMK.sfx("whthud");},
+  cam(S,x,W,H,now){if(RMK.calm())return;const z=S.pz,e=z?now-z.t:999,j=S.jz?now-S.jz:999;if(e<240){const k=1+z.p*.055*Math.pow(1-e/240,2);x.translate(W/2,H*.55);x.scale(k,k);x.translate(-W/2,-H*.55);}if(j<220)x.translate(Math.round(Math.sin(j/12)*8*(1-j/220)),0);},
+  over(S,x,W,H,now,dt){if(RMK.calm())return;const z=S.pz,e=z?now-z.t:999,h=S.heat=Math.max(0,(S.heat||0)-(dt||.016)*.05),q=Math.max(.7,Math.min(1.6,W/380));
+   if(e<230&&z.p>=.6){const u=e/230,n=Math.round(12+z.p*12);for(let i=0;i<n;i++){const a=i/n*6.283+z.s+(i*37%10)*.03,r0=.74+.16*u+(i*53%17)/110,L=.34*(1-u),m=Math.ceil(L*30);for(let k=0;k<m;k++){const r=r0+L*k/m,w=(4+8*k/m)*(1-u*.6)*q;x.fillStyle=i%3?z.c||"#ffd34d":"#fff8dc";x.fillRect(Math.round(W/2+Math.cos(a)*r*W*.62-w/2),Math.round(H/2+Math.sin(a)*r*H*.6-w/2),Math.ceil(w),Math.ceil(w));}}}
+   if(h>.34){const g=(h-.34)/.66,st=Math.round(12*q);for(let s=0;s<2;s++)for(let i=0;i<H/st;i++){const w=Math.round((3+(Math.sin(now/85+i*1.9+s*2)+1)*4+(i*31%5))*g*q);if(w<2)continue;x.fillStyle=i%3?"#ff7a2a":"#ffd34d";x.fillRect(s?W-w:0,i*st,w,st);if(w>7){x.fillStyle="#fff0b0";x.fillRect(s?W-w+3:0,i*st+3,w-3>>1,st-6);}}
+    for(let i=0;i<Math.round(10*g);i++){const v=(now/1100+i*.37)%1,s=(i%3?4:6)*q;x.globalAlpha=1-v;x.fillStyle=i%2?"#ffd34d":"#ff9a4a";x.fillRect((i%2?W-14-(i*29%46):8+(i*31%46))+Math.sin(v*7+i)*7,H*(1-v*.8),s,s);}x.globalAlpha=1;}
+   if(S.autoH)RMU.H=h>.66?2:h>.3?1:0;},
+  /* one rAF per open game; time lost in a hidden tab is handed to M.skip so nothing is missed while away */
+ loop(M){const S=M.st;let last=performance.now();const tk=()=>{const el=M.el();if(M.st!==S||!el)return;const now=performance.now();let dt=(now-last)/1000;last=now;if(dt>.4){M.skip&&M.skip(dt);dt=.016;}if(S.fzu&&now<S.fzu){M.skip&&M.skip(dt);requestAnimationFrame(tk);return;}dt=Math.min(.05,dt);
    const cv=el.querySelector("canvas"),W=cv.clientWidth,H=cv.clientHeight,r=Math.min(2,window.devicePixelRatio||1);if(W&&H){if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r);}
-    S.W=W;S.H=H;M.step&&M.step(dt,now);if(M.st!==S)return;const x=cv.getContext("2d");x.setTransform(r,0,0,r,0,0);x.imageSmoothingEnabled=false;M.paint(x,W,H,now);}requestAnimationFrame(tk);};requestAnimationFrame(tk);},
+    S.W=W;S.H=H;M.step&&M.step(dt,now);if(M.st!==S)return;const x=cv.getContext("2d");x.setTransform(r,0,0,r,0,0);x.imageSmoothingEnabled=false;x.save();RMK.cam(S,x,W,H,now);M.paint(x,W,H,now);x.restore();if(M.st===S)RMK.over(S,x,W,H,now,dt);}requestAnimationFrame(tk);};requestAnimationFrame(tk);},
  /* small shapes drawn at art-pixel size, snapped to hard edges and outlined, so they sit with the sprites */
  C:{},
  pix(k,w,h,fn,line){if(this.C[k])return this.C[k];const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});fn(x);const D=x.getImageData(0,0,w,h),d=D.data,A=new Uint8Array(w*h);
@@ -111,7 +126,7 @@ const MGA={
  note(L){return RMK.pix("mgnote"+(L?1:0),L?42:34,L?42:34,x=>{const r=L?20:16,c=L?21:17;x.fillStyle="#2a120e";x.beginPath();x.arc(c,c,r-.5,0,7);x.fill();x.fillStyle=L?"#fbe9c8":"#eaf4ff";x.beginPath();x.arc(c,c,r-2,0,7);x.fill();x.fillStyle=L?"#e2443c":"#3c8be2";x.beginPath();x.arc(c,c,r-4.5,0,7);x.fill();x.fillStyle=L?"#ff8a78":"#8ac4ff";x.beginPath();x.arc(c-r*.28,c-r*.34,r*.26,0,7);x.fill();x.fillStyle=L?"#a82a26":"#2563ad";x.beginPath();x.arc(c,c+1,r-5,.35,2.8);x.lineTo(c,c+r*.45);x.fill();},[12,8,22]);},
 
  /* ---------- tug of war ---------- */
- tug(S,now){const cv=document.getElementById("tgcv"),st=cv&&RMK.stage(cv,360,200);if(!st)return;const {x,W,H}=st,dt=Math.min(.05,S.pn?(now-S.pn)/1000:.016),t=now/1000,calm=RMK.calm();S.pn=now;
+ tug(S,now){const cv=document.getElementById("tgcv"),st=cv&&RMK.stage(cv,360,200);if(!st)return;const {x,W,H}=st,dt=Math.min(.05,S.pn?(now-S.pn)/1000:.016),t=now/1000,calm=RMK.calm();S.pn=now;x.save();RMK.cam(S,x,W,H,now);
   if(!S.tm)S.tm=["me","tiger"].map(k=>{try{return spSquad(k).slice(0,4);}catch(e){return [];}});
   const im=img("bg_sportsday.webp"),gy=H*.5;if(im.complete&&im.naturalWidth){const r=Math.max(W/1280,(H*1.02)/720),w=W/r,h=H/r;x.save();x.imageSmoothingEnabled=true;x.drawImage(im,(1280-w)*.45,Math.max(0,(720-h)*.55),w,h,0,0,W,H);x.restore();}else RMK.grad(x,0,0,W,H,"#8fc8f0","#6aa84a");
   RMK.grad(x,0,gy,W,H-gy,"rgba(20,40,10,0)","rgba(20,40,10,.28)");
@@ -126,4 +141,4 @@ const MGA={
     if(win)man(f,X,!mine,0,ROW.win,2+Math.floor(t*4+i)%2,-Math.abs(Math.sin(t*6+i))*5);else if(lose)man(f,X-s*sh*.12,!mine,-s*.32,ROW.guard,0,0);else man(f,X,!mine,s*(.13+pull*.16)+(calm?0:Math.sin(t*3+i)*.015),ROW.guard,Math.floor(t*5+i)%4,0);
     if(mine&&hv>.3&&!calm){x.fillStyle=`rgba(240,226,190,${hv*.7})`;const q=(1-hv)*18;x.fillRect(X+q,fy-4-q*.4,6,5);x.fillRect(X+8+q*1.3,fy-2-q*.2,4,4);}}};
   side(1,1);side(0,-1);rope();
-  if(hv>0&&!won)this.txt(x,"嘿哟！！",cx+off-gap*1.6,ry-sh*.62-(1-hv)*10,26+hv*8,"#ffd34a","#5a1408",6);}};
+  if(hv>0&&!won)this.txt(x,"嘿哟！！",cx+off-gap*1.6,ry-sh*.62-(1-hv)*10,26+hv*8,"#ffd34a","#5a1408",6);x.restore();RMK.over(S,x,W,H,now,dt);}};

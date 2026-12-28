@@ -6870,3 +6870,9 @@ body.opn-letter .vn .vbox .nextc{color:#8a5f38}
 /* v1.91.575: the style that is her own */
 .q-ways b .q-own,.flso .q-own{display:inline-block;margin-left:7px;text-decoration:none;font-weight:800;padding:1px 7px;font-style:normal;font-size:12px;line-height:1.35;vertical-align:2px;color:#2a1a05;background:#f2c14e;box-shadow:inset 0 -2px 0 #b9851f}
 .q-ways button:has(.q-own) small{color:#ffe3a0}
+.q-own{display:inline-block;padding:1px 7px;font-style:normal;font-size:12px;line-height:1.35;font-weight:800;color:#2a1a05;background:#f2c14e;box-shadow:inset 0 -2px 0 #b9851f}
+.ownb{display:grid;gap:4px;padding:9px 11px;background:#33270f;box-shadow:inset 0 0 0 2px #7a5c22}.ownb b{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:#ffe3a0;font-size:15.5px}.ownb small{font-size:14px;line-height:1.4;color:#f3ead2}
+/* v1.91.576 (Man, 28 Dec: "some buttons sit too low"): the same tall keys for the older games, and real buttons for the live answers */
+@media (max-width:760px) and (min-height:600px){.mplay .mbtn,.mplay .mbtn.L.run,.mplay .mbtn.tugbig{height:clamp(118px,18.5dvh,164px);padding-bottom:calc(24px + env(safe-area-inset-bottom))}.mplay .mbtn.run{padding-bottom:calc(38px + env(safe-area-inset-bottom))}.mbtn .rng{bottom:calc(16px + env(safe-area-inset-bottom))}.lvans .btn{min-height:clamp(46px,7.4dvh,62px);font-size:17px;padding:8px 14px 12px}.lv .lvphone{height:clamp(270px,47dvh,430px)}}
+/* a phone on its side: the song's name and the caller give their room to the picture, so the two keys are never cut off */
+@media (max-height:480px) and (orientation:landscape){.mplay.mbx{gap:5px;height:calc(100dvh - 16px)}.mplay.mbx .mbsong,.mplay.mbx .rncom{display:none}.mplay.mbx canvas{min-height:110px}.mplay.mbx .mbtn{height:66px}.mplay.rn .rncom,.mplay.tug .tug-field{display:none}.mplay.rn canvas,.mplay.tug canvas{min-height:110px}.mplay .mbtn.L.run,.mplay .mbtn.tugbig{height:72px}}

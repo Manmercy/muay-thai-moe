@@ -13,7 +13,7 @@ const STY_WHY={
 const styChip=(a,b)=>{const e=styleEdge(a,b);return e>0?'<i class="stye up">ได้ทาง</i>':e<0?'<i class="stye dn">เสียทาง</i>':'<i class="stye eq">สูสี</i>';};
 function styTableHTML(){const H=STY_ORDER.map(k=>`<th>${FSTYLE[k]}</th>`).join("");
   return `<div class="stytbl-w"><table class="stytbl"><tr><th>เรา ↓ · คู่ชก →</th>${H}</tr>${STY_ORDER.map(a=>`<tr><th>${FSTYLE[a]}</th>${STY_ORDER.map(b=>{const e=a===b?0:styleEdge(a,b);return `<td class="${a===b?"same":e>0?"w":"l"}">${a===b?"–":e>0?"ชนะ":"แพ้"}</td>`;}).join("")}</tr>`).join("")}</table></div>`;}
-function styHeroLinesA(){return CANON_IDS.filter(id=>HOME_STYLE[id]&&G&&G.F[id]).map(id=>`<b>${esc(G.F[id].name)}</b><small>${styleLines(G.F[id]).map(x=>`${esc(x.name)} → ${FSTYLE[x.st]}${x.own?" (ตัวตน)":""}`).join(" · ")}</small>`);}
+function styHeroLinesA(){return CANON_IDS.filter(id=>HOME_STYLE[id]&&G&&G.F[id]).map(id=>`<b>${esc(G.F[id].name)}</b><small>${styleLines(G.F[id]).map(x=>`${esc(x.name)} → ${FSTYLE[x.st]}${x.own?" (ตัวตน)":""}`).join(" · ")}${OWN_FX[id]?`<br>${OWN_FX[id].n}: ${OWN_FX[id].d}`:""}</small>`);}
 const gp=t=>`<p>${t}</p>`,gh=t=>`<h3>${t}</h3>`,gl=a=>`<ul class="glist">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`,gtip=t=>`<p class="gtip">💡 ${t}</p>`,
   glink=(id,t)=>`<button class="btn sm glink" data-act="guide" data-v="${id}">${t} ›</button>`;
 const GUIDE=[
@@ -63,7 +63,7 @@ const GUIDE=[
   gp("<b>ดูเทป</b>คู่ชกก่อน แล้วหน้าข้อมูลไฟต์จะขึ้นป้าย <i class=\"stye up\">ได้ทาง</i> <i class=\"stye dn\">เสียทาง</i> หรือ <i class=\"stye eq\">สูสี</i> ถ้าเสียทาง เกมจะบอกว่าใครในค่ายได้ทางคู่ชกคนนี้")+
   gh("เปลี่ยนสไตล์ได้ไหม")+
   gp("ได้ นักมวยหลักทุกคนปั้นได้<b>ครบทั้ง 5 สไตล์</b> เลือกที่หน้าสกิล ปุ่ม<b>แนวมวย</b> แล้วลงแต้มสายนั้นให้มากพอ")+
-  gp("แต่ละคนมีหนึ่งสไตล์ที่เป็น<b>ตัวตน</b> ชกสไตล์นั้นแล้วพลังแฝงแรงขึ้น")+
+  gp("แต่ละคนมีหนึ่งสไตล์ที่เป็น<b>ตัวตน</b> ชกสไตล์นั้นแล้วพลังแฝงแรงขึ้น และได้ท่าทีเฉพาะตัวในไฟต์")+
   gl([...styHeroLinesA(),"นักมวยคนอื่นใช้สไตล์ตามอาวุธที่เก่งที่สุด"])+
   `<details class="gmore"><summary>${"ดูเหตุผลว่าทำไมถึงแพ้ทาง"}</summary><div class="stywhy">${STY_ORDER.map(k=>{const W=STY_WHY[k];return `<div class="px"><b>${FSTYLE[k]}</b>${Object.keys(W.w).map(o=>`<small class="w">${"ชนะทาง"} ${FSTYLE[o]} · ${W.w[o]}</small>`).join("")}${Object.keys(W.l).map(o=>`<small class="l">${"แพ้ทาง"} ${FSTYLE[o]} · ${W.l[o]}</small>`).join("")}</div>`;}).join("")}</div></details>`+
   gh("อย่าสับสนกับ")+

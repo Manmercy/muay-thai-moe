@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.575";
+const VERSION="1.91.576";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -2804,7 +2804,7 @@ function hotStreakLine(f){if(!f||f.camp!=="player")return "";const w=f.wst||0;if
    Points = skill ranks in that line + 1 for each of its skills carried into the ring (same count fightStyle uses); a tie keeps the home line. */
 function styleLines(f){if(!HOME_STYLE[f.id])return null;const sc=lineScores(f),h=HOME_LINE[f.id],L=heroLine(f),nm=SK_LINES[f.id]||SK_LINES[REQ_ALIAS[f.id]]||["Line 1","Line 2","Line 3"];
   return [0,1,2,3,4,5].filter(i=>sc[i]>=0).map(i=>{const x=i>2,need=i===L?0:x?Math.max(sc[i]?0:1,Math.max(sc[0],sc[1],sc[2])-sc[i]):Math.max(0,...[0,1,2].filter(j=>j!==i).map(j=>sc[j]+(j===h||(i!==h&&j<i)?1:0)-sc[i]));
-    return {i,name:skShort(x?SK_SHARED[i-3]:nm[i]),pts:sc[i],st:lineStyle(f,i),cur:i===L,home:i===h,own:lineStyle(f,i)===HOME_STYLE[f.id],need,x};});}
+    return {i,name:skShort(x?SK_SHARED[i-3]:nm[i]),pts:sc[i],st:lineStyle(f,i),cur:i===L,home:i===h,own:lineStyle(f,i)===ownOf(f.id),need,x};});}
 const styNeed=x=>x.cur?"In use":x.need?`${x.need} pts`:"Ready to switch";
 const styAt=(f,li)=>(styleLines(f)||[]).find(x=>x.i===li);
 function styleBadge(f,q){const st=fightStyle(f);return `<span class="stybadge st-${st}" title="Fight style">${FSTYLE[st]}</span>${q?`<button class="gq" data-act="stylehelp" data-id="${f.id}" aria-label="How does style change">?</button>`:""}`;}
@@ -2813,7 +2813,8 @@ function styleLinesHTML(f){const L=styleLines(f);if(!L)return "";const mx=Math.m
 /* v1.91.517 (Man: "? should open a small pop-up: where the style comes from, what it does, who it beats and loses to, and a button to the full guide") */
 function styleHelpHTML(id){const f=G.F[id];if(!f)return "";const st=fightStyle(f),L=styleLines(f),bd=k=>`<span class="stybadge sm st-${k}">${FSTYLE[k]}</span>`,win=FSTYLE_BEATS[st]||[],lose=Object.keys(FSTYLE_BEATS).filter(k=>FSTYLE_BEATS[k].includes(st));
   return `<h2>${styleBadge(f)} ${esc(f.name)}</h2>
-   <p>${L?`All 5 styles are open. The line you raise decides.<br>True self ${bd(HOME_STYLE[f.id])} Hidden power +${Math.round((STY_OWN-1)*100)}%`:f.camp==="player"?"Style comes from <b>her strongest weapon</b>":"A personal style that doesn't change"}</p>
+   <p>${L?`All 5 styles are open to her. Points in a skill line decide which one`:f.camp==="player"?"Style comes from <b>her strongest weapon</b>":"A personal style that doesn't change"}</p>
+   ${L?`<div class="ownb"><b><i class="q-own">True self</i> ${bd(ownOf(f.id))}${OWN_FX[f.id]?` ${OWN_FX[f.id].n}`:""}</b><small>${OWN_FX[f.id]?`${OWN_FX[f.id].d} · `:""} Hidden power +${Math.round((STY_OWN-1)*100)}%</small></div>`:""}
    <div class="shw"><span>Beats</span><i>${win.map(bd).join("")}</i><small>lands more easily</small><span>Loses to</span><i>${lose.map(bd).join("")}</i><small>gets hit more easily</small></div>
    ${L?`<div class="shl"><b>To change style</b>${L.filter(x=>!x.cur).map(x=>`<span>${esc(x.name)} ${styNeed(x)} ${bd(x.st)}</span>`).join("")}</div>`:""}
    <button class="btn shg" data-act="guide" data-v="style">Read the full guide</button>`;}
