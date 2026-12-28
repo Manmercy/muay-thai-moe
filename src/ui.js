@@ -3588,6 +3588,7 @@ const ACT={
   showcase:()=>{UI.campMenu=false;ccSnapTake();UI.modal={type:"showcase"};render();},
   /* v1.91.211 (Man: couldn't find the camp card) — tapping the camp scene opens a small camp menu; a 📸 chip sits on the scene too */
   campmenu:()=>{UI.campMenu=!UI.campMenu;render();},
+  merchfill:d=>{const [k]=String(d.v).split(":");if(merchBuy(G,d.v)){UI.msel=k;AU.sfx("coin");toast(`สั่ง${merchItem(k).name}แล้ว ของมาถึงสัปดาห์หน้า`);}render();},
   merchopen:()=>{UI.campMenu=false;UI.modal=null;UI.csub="merch";merchHelpMaybe();ACT.tab({v:"camp"});},
   merchhelp:()=>{UI.modal={type:"merchhelp"};render();},
   msel:d=>{UI.msel=d.v;render();},
