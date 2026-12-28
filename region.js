@@ -2449,7 +2449,7 @@ const REGION={
     const oddL=RG_ODD[r]||[],oddOn=!back&&oddL.length&&girls.length&&Math.random()<.4,odd=oddOn?oddL[Math.floor(Math.random()*oddL.length)]:null,og=girls.length?girls[Math.floor(Math.random()*girls.length)]:null,
       oddStep=odd&&og?[{inject:G2=>{const X=RG_ODD_FX[odd.fx]||RG_ODD_FX.none;X[1](G2);return [{n:"nar",t:odd.t.replace(/\{g\}/g,og.name)+(X[0]?` · ${X[0]}`:"")}];}}]:[];
     
-    playScene([...(back?[]:[{n:"nar",t:nights>1?`คืนที่ ${n} ที่${D.name}`:`คืนนี้ทั้งค่ายพักที่${D.name}`}]),...oddStep,{n:"nar",t:!back?"คืนนี้ทำอะไรดี?":T.didN<3?"ยังไม่ดึก ทำอะไรต่อดี?":"ดึกแล้ว ง่วงกันหรือยัง?",choice}],()=>{
+    playScene([...(back?[]:[{n:"nar",t:nights>1?`คืนที่ ${n} ที่${D.name}`:`คืนนี้ทั้งค่ายพักที่${D.name}`}]),...(back||typeof svKept!=="function"?[]:svKept(G,T)),...oddStep,{n:"nar",t:!back?"คืนนี้ทำอะไรดี?":T.didN<3?"ยังไม่ดึก ทำอะไรต่อดี?":"ดึกแล้ว ง่วงกันหรือยัง?",choice}],()=>{
       /* v1.91.78 (Man): the hotel souvenir shop — buy as many as you like, the night is still yours */
       if(T.goShop){T.goShop=0;this.shop(T,()=>{T.backShop=1;this.night(T,P,n,done);},1,1);return;}
       if(!T.sleep){T.menuBack=0;T.backShop=1;this.night(T,P,n,done);return;}T.sleep=0;this.night(T,P,n+1,done);},{bg:this.hotelBg[r],look:"casual"});},
@@ -2471,20 +2471,20 @@ const REGION={
       {t:`ซื้อของฝาก${D.name} (ไม่เสียเวลา)`,pic:"ic_bag",fx:()=>{T.goShop=1;}},
       ...(pre?[{t:"มุ่งสู่เวทีเลย ▸",pic:"ic_ring",wd:1,hot:1,fx:()=>{T.goRing=1;}}]
         :[{t:"เข้านอน ▸ (ความล้า −10)",pic:"ic_bed",wd:1,hot:1,fx:G2=>{T.sleep=1;for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:"ทุกคนเข้านอน เช้ามาร่างกายสดชื่นขึ้น · ความล้า −10"}]}])];},
-  home(T,done){window.__rgHotelR=null;const R=G.region;R.shopSeen=R.shopSeen||{};if(!T.shopDone){T.shopDone=1;if(!R.shopSeen[T.dest]){R.shopSeen[T.dest]=1;this.shop(T,()=>this.home(T,done),1);return;}} /* v1.91.166 (Man): the roadside shop stop only the first time per province — the hotel shop stays open every trip */G.log=G.log||[];G.log.push(`กลับถึงค่ายจาก${ROAD_DEST[T.dest].name}`);save();done();},
+  home(T,done){window.__rgHotelR=null;const R=G.region;try{svTrip(G,T);}catch(e){}R.shopSeen=R.shopSeen||{};if(!T.shopDone){T.shopDone=1;if(!R.shopSeen[T.dest]){R.shopSeen[T.dest]=1;this.shop(T,()=>this.home(T,done),1);return;}} /* v1.91.166 (Man): the roadside shop stop only the first time per province — the hotel shop stays open every trip */G.log=G.log||[];G.log.push(`กลับถึงค่ายจาก${ROAD_DEST[T.dest].name}`);save();done();},
   /* v1.89.23: the souvenir shop on the way out of town — the only place regional souvenirs are sold; keep buying until you get back on the bus */
   shopIntro:{north:"ขากลับ รถแวะร้านของฝากริมถนน ร่มกระดาษสาแขวนเรียงเป็นแถว ผ้าทอผืนงามพับวางอยู่บนโต๊ะไม้",
     isan:"ก่อนออกจากเมือง รถแวะศูนย์ผ้าไหมประจำจังหวัด หมอนขวานกองสูงเป็นภูเขา ผ้าไหมแพรวาแขวนอยู่ในตู้กระจก",
     central:"ก่อนกลับ รถแวะร้านงานช่างไทยริมทาง หัวโขนจ้องลงมาจากผนัง ถ้วยเบญจรงค์เรียงอยู่บนชั้น",
     south:"ก่อนออกจากเมือง รถแวะร้านของฝากริมทะเล รูปหนังตะลุงแขวนโปร่งแสงอยู่หน้าร้าน ไข่มุกวางอยู่ในตู้กระจก"},
   shop(T,next,first,hotel){const r=ROAD_DEST[T.dest].r,L=SOUV_IDS.filter(k=>GIFTS[k].souv===r&&(!GIFTS[k].pv||GIFTS[k].pv===T.dest)).sort((a,b)=>(GIFTS[b].pv?1:0)-(GIFTS[a].pv?1:0));if(!L.length){next();return;}
-    G.souv=G.souv||{};const st={};
-    const choice=[...L.map(k=>({t:`${GIFTS[k].name} (${fmt(GIFTS[k].price)}${G.souv[k]?` · มีอยู่ ${G.souv[k]}`:""})`,pic:RTi["sv_"+k]?"sv_"+k:"ic_bag",
-        fx:G2=>{if(G2.cash<GIFTS[k].price){st.no=1;return;}G2.cash-=GIFTS[k].price;G2.souv=G2.souv||{};G2.souv[k]=(G2.souv[k]||0)+1;st.got=k;}})),
-      {t:hotel?"พอแล้ว กลับห้อง":first?"ไม่ซื้อ ขึ้นรถกลับค่าย":"พอแล้ว ขึ้นรถกลับค่าย",fx:()=>{st.end=1;}}];
-    const pv=L.find(k=>GIFTS[k].pv),head=hotel&&first?[{n:"nar",t:`ร้านของฝากข้างโรงแรมยังเปิดไฟอยู่${pv?` ${GIFTS[pv].name}ของขึ้นชื่อ${ROAD_DEST[T.dest].name}วางเรียงอยู่หน้าร้าน`:""}`}]:first?[{n:"nar",t:this.shopIntro[r]},{n:"nar",t:"ของฝากแพงหน่อย แต่ได้ใจสาว ๆ มาก · ซื้อเก็บไว้แล้วค่อยให้ทีหลังได้ (ร้านแบบนี้มีแค่ตอนมาทริป)"}]:[];
+    G.souv=G.souv||{};const st={},sold=T.sold=T.sold||{};
+    const choice=[...L.map(k=>({t:sold[k]?`${GIFTS[k].name} (${"ซื้อแล้ว"})`:`${GIFTS[k].name} (${fmt(GIFTS[k].price)}${G.souv[k]?` · มีอยู่ ${G.souv[k]}`:""})`,dn:sold[k]?1:0,pic:RTi["sv_"+k]?"sv_"+k:"ic_bag",
+        fx:G2=>{if(G2.cash<GIFTS[k].price){st.no=1;return;}G2.cash-=GIFTS[k].price;G2.souv=G2.souv||{};G2.souv[k]=(G2.souv[k]||0)+1;sold[k]=1;st.got=k;}})),
+      {t:hotel?"พอแล้ว กลับห้อง":first?"ไม่ซื้อ ขึ้นรถกลับค่าย":"พอแล้ว ขึ้นรถกลับค่าย",hot:1,wd:1,pic:hotel?"ic_bed":"ic_ring",fx:()=>{st.end=1;}}];
+    const pv=L.find(k=>GIFTS[k].pv),head=hotel&&first?[{n:"nar",t:`ร้านของฝากข้างโรงแรมยังเปิดไฟอยู่${pv?` ${GIFTS[pv].name}ของขึ้นชื่อ${ROAD_DEST[T.dest].name}วางเรียงอยู่หน้าร้าน`:""}`}]:first?[{n:"nar",t:this.shopIntro[r]},{n:"nar",t:"ของฝากแพงหน่อย แต่ได้ใจสาว ๆ มาก · ซื้อได้ทริปละชิ้น เก็บไว้ค่อยให้ทีหลังได้"}]:[];
     playScene([...head,{n:"nar",t:first?"จะซื้ออะไรติดมือกลับไปไหม?":"ซื้ออะไรเพิ่มไหม?",choice}],()=>{
-      if(st.end){next();return;}if(st.no)toast("เงินไม่พอ");if(st.got)toast(`ซื้อแล้ว: ${GIFTS[st.got].name} · มอบได้ที่จัดการค่าย › ของฝาก`);this.shop(T,next,0,hotel);},{bg:this.hotelBg[r],look:"casual"});},
+      if(st.end){next();return;}if(st.no)toast("เงินไม่พอ");if(st.got)toast(`ซื้อแล้ว: ${GIFTS[st.got].name} · ให้ได้ที่หน้าวงล้อของขวัญ`);this.shop(T,next,0,hotel);},{bg:this.hotelBg[r],look:"casual"});},
   /* v1.91.114 (Man): her own night the first time in each province, then her usual nights in turn */
   dateMark(G,cid,dest){const R=G.region;R.dated=R.dated||{};if(RG_DATE[dest]&&!R.dated[dest]){R.dated[dest]=1;return;}R.dateN=R.dateN||{};R.dateN[cid]=(R.dateN[cid]||0)+1;},
   dateLines(cid,D,dest){const R=G.region;if(dest&&RG_DATE[dest]&&!(R.dated||{})[dest])return RG_DATE[dest](G);const P=RG_DATEP[cid];if(P&&P.length)return P[((R.dateN||{})[cid]||0)%P.length](G);
@@ -8353,7 +8353,7 @@ function rgBookHTML(){const R=G.region,t=UI.rgBk||"north",tabs=RG_ORDER.map(r=>`
   const C=RG[t],B=(R.belts||{})[t]||{},c=(R.champ||{})[t]||{},cup=(R.cups||[]).includes(t),E=typeof EPIC!=="undefined"?EPIC[t]:null,S=E?epS(G,t):null,on=E&&epStarted(G,t),op=E?epOpen(G,t):[],ph=C.prov.concat(C.fin).filter(p=>(R.photos||{})[p]);
   return head+`<div class="rb-pg" style="--rc:${C.col}"><h3>${"เควสหลัก"} · ${"ชิงเจ้า"}${esc(C.name)}</h3><div class="rb-st">${C.prov.map(p=>`<span class="${B[p]?"on":""}">${rtImg("st_"+p,2)}<small>${esc(p==="ubon"?"อุบลฯ":ROAD_DEST[p].name)}</small></span>`).join("")}<span class="cup${cup?" on":""}">${rtImg("st_final",2)}<small>${esc(C.champ)}</small></span></div>
    ${E?`<h3 class="s">${"เควสรอง"} · ${esc(E.title)}</h3><div class="rb-ep"><img src="${rgFace(G,t)}" alt=""><ol>${E.eps.map(e=>{const dn=S.done[e.id],o=op.includes(e);return `<li class="${dn?"dn":o?"op":""}"><b>${dn||o?esc(e.name||""):"???"}</b><small>${dn?(e.clue?`${"ได้"} ${esc(e.clue)}`:"ผ่านแล้ว"):o?`${"รออยู่ที่"} ${esc(ROAD_DEST[e.dest].name)}`:""}</small></li>`;}).join("")}<li class="${S.fin?"dn":""} big"><b>${S.fin||epAllDone(G,t)?esc((E.fin&&E.fin.name)||"ศึกใหญ่"):"ศึกใหญ่ปิดภาค"}</b></li></ol></div>${on||S.fin?"":`<p class="meta">${esc(C.champ)}${"ยังไม่ได้เล่าให้ฟัง ไปหาเธออีกสักทริป"}</p>`}`:""}
-   ${ph.length?`<h3 class="s">${"รูปจากทริป"}</h3><div class="rb-phs">${ph.map(p=>`<figure><canvas class="rb-ph" data-p="${p}" width="280" height="196"></canvas><figcaption>${esc(ROAD_DEST[p].name)}</figcaption></figure>`).join("")}</div>`:""}</div>`+rbAnimals();}
+   ${typeof svShelf==="function"?svShelf(t):""}${ph.length?`<h3 class="s">${"รูปจากทริป"}</h3><div class="rb-phs">${ph.map(p=>`<figure><canvas class="rb-ph" data-p="${p}" width="280" height="196"></canvas><figcaption>${esc(ROAD_DEST[p].name)}</figcaption></figure>`).join("")}</div>`:""}</div>`+rbAnimals();}
 const rbAnimals=()=>{const f=G.region.crit||{};return `<h3 class="s">${"สัตว์บนแผนที่"} ${rmCrN(G)}/12</h3><div class="rb-an">${Object.keys(RM_CRIT).map(k=>`<button data-act="rgcrs" data-v="${k}" class="${f[k]?"on":""}" ${f[k]?"":"disabled"} aria-label="${f[k]?esc(RM_CRIT[k][2]):"???"}">${rtImg("cr_"+k,1.5)}</button>`).join("")}</div>`;};
 function rbPaint(){document.querySelectorAll("canvas.rb-ph").forEach(c=>{const q=(G.region.photos||{})[c.dataset.p];if(!q)return;const x=c.getContext("2d");let n=0;const go=()=>{if(!c.isConnected)return;x.setTransform(1,0,0,1,0,0);rtGroup(x,c.width,c.height,{r:q.r,b:q.b,P:q.P.map(p=>({id:p[0],ok:!!p[1],m:p[2]}))},0);if(n++<4)setTimeout(go,280);};go();});}
 if(typeof XMODAL!=="undefined"){XMODAL.rgbook=()=>{setTimeout(rbPaint,0);return {body:rgBookHTML()+`<div class="mfoot"><button class="btn primary" data-act="rgtravel">${"กลับไปแผนที่"}</button></div>`,foot:false};};}
