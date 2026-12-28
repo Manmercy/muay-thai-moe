@@ -16092,7 +16092,7 @@ const CA_TOP=[286,81,.62],CA_TER=[2,91,.62];
 const CA_SPOT={3:["a","b"],4:["a","c","b"],5:["a","d","c","b"]};
 const CA_RING_YARD={xsanta:"xsanta",xever:"xever",xcandy:"xcandy",xstar:"xstar",plain:"plain",red:"red",blue:"blue",sponsor:"sponsor",gold:"gold",green:"green",purple:"purple",black:"black",pink:"pink",orange:"orange",yellow:"yellow"};
 /* Man (3 Dec 2026): during the Christmas event the camp's buildings wear their Christmas versions (Settings → ค่ายชุดคริสต์มาส turns it off) */
-/* v1.91.578 (Man, 29 Dec: "it only gets more golden teak — read it as modern too"): from Lv.4 the camp is Thai-modern — charcoal metal roofs, white walls, glass and steel; teak stays as the accent */
+/* v1.91.578 (Man, 29 Dec: "it only gets more golden teak — read it as modern too"): from Lv.4 the camp is Thai-modern — royal blue and gold roofs, cream walls, glass lit in gold, sandstone; teak stays as the accent (a first grey-steel version felt cold to him) */
 const CA_MOD=new Set(["dorm_3","dorm_4","dorm_5","fac_hall","fac_recovery","fac_classroom","fac_sauna","fac_brand"]);
 let caMod=false;
 const caName=n=>typeof G!=="undefined"&&G&&!G.casual&&CA_MOD.has(n)&&campLevel(G)>=4?n+"_m":n;
@@ -16177,8 +16177,8 @@ function campArt(ctx,G,t){
     tile(p.lv>=2?"ground_grass":"ground_dirt",0,108,320,180);
     if(p.gl>=4){ /* v1.91.578: pale pavers with a kerb instead of bare earth */
       const r=mulberry32(41);c.save();c.beginPath();c.rect(0,118*S,157*S,38*S);c.clip();
-      for(let y=118,q=0;y<156;y+=5,q++)for(let x=-10+(q%2)*5;x<160;x+=10){const v=r();c.fillStyle=v<.33?"#aab2bf":v<.7?"#b1b9c5":"#b8c0cb";c.fillRect(x*S,y*S,10*S,5*S);c.fillStyle="#98a1b0";c.fillRect(x*S,(y+4.6)*S,10*S,.4*S);c.fillRect((x+9.6)*S,y*S,.4*S,5*S);}
-      c.restore();c.fillStyle="#dfe4ea";c.fillRect(0,117*S,158.5*S,1.4*S);c.fillRect(157*S,117*S,1.6*S,40*S);c.fillRect(0,155.4*S,158.5*S,1.6*S);c.fillStyle="#6f7888";c.fillRect(0,118.4*S,157*S,.5*S);c.fillRect(0,157*S,158.6*S,.6*S);c.fillRect(158.6*S,117*S,.5*S,40.6*S);}
+      for(let y=118,q=0;y<156;y+=5,q++)for(let x=-10+(q%2)*5;x<160;x+=10){const v=r();c.fillStyle=v<.33?"#dcc29a":v<.7?"#e4cca6":"#ebd6b4";c.fillRect(x*S,y*S,10*S,5*S);c.fillStyle="#c2a47a";c.fillRect(x*S,(y+4.6)*S,10*S,.4*S);c.fillRect((x+9.6)*S,y*S,.4*S,5*S);}
+      c.restore();c.fillStyle="#fff3d8";c.fillRect(0,117*S,158.5*S,1.4*S);c.fillRect(157*S,117*S,1.6*S,40*S);c.fillRect(0,155.4*S,158.5*S,1.6*S);c.fillStyle="#9a7a52";c.fillRect(0,118.4*S,157*S,.5*S);c.fillRect(0,157*S,158.6*S,.6*S);c.fillRect(158.6*S,117*S,.5*S,40.6*S);}
     else if(p.lv>=2){c.save();c.beginPath();c.moveTo(0,118*S);for(let x=0;x<=160;x+=4)c.lineTo(x*S,(117+((x*7)%5))*S);for(let y=118;y<=156;y+=4)c.lineTo((156+((y*5)%6))*S,y*S);for(let x=160;x>=0;x-=4)c.lineTo(x*S,(154+((x*3)%4))*S);c.closePath();c.clip();tile("ground_dirt",0,112,170,162);c.restore();}
     const tint={night:"rgba(10,12,40,.55)",rain:"rgba(40,50,70,.3)",sunset:"rgba(120,60,90,.18)",dawn:"rgba(140,90,120,.15)"}[mood];
     if(tint){c.globalCompositeOperation="source-atop";c.fillStyle=tint;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalCompositeOperation="source-over";}}),0,0);
@@ -38435,7 +38435,7 @@ function opTick(){try{if(!opOn()){if(OP.key)opQuiet();return;}const S=UI.scene;i
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="64540f38a3";
+var B="4fde21849d";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
