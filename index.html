@@ -6851,6 +6851,8 @@ div.sxn{cursor:default;background:rgba(0,0,0,.22);box-shadow:none;min-height:40p
 .ownb{display:grid;gap:4px;padding:9px 11px;background:#33270f;box-shadow:inset 0 0 0 2px #7a5c22}.ownb b{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:#ffe3a0;font-size:15.5px}.ownb small{font-size:14px;line-height:1.4;color:#f3ead2}
 /* v1.91.576 (Man, 28 Dec: "some buttons sit too low"): the same tall keys for the older games, and real buttons for the live answers */
 @media (max-width:760px) and (min-height:600px){.mplay .mbtn,.mplay .mbtn.L.run,.mplay .mbtn.tugbig{height:clamp(118px,18.5dvh,164px);padding-bottom:calc(24px + env(safe-area-inset-bottom))}.mplay .mbtn.run{padding-bottom:calc(38px + env(safe-area-inset-bottom))}.mbtn .rng{bottom:calc(16px + env(safe-area-inset-bottom))}.lvans .btn{min-height:clamp(46px,7.4dvh,62px);font-size:17px;padding:8px 14px 12px}.lv .lvphone{height:clamp(270px,47dvh,430px)}}
+/* a phone on its side: the song's name and the caller give their room to the picture, so the two keys are never cut off */
+@media (max-height:480px) and (orientation:landscape){.mplay.mbx{gap:5px;height:calc(100dvh - 16px)}.mplay.mbx .mbsong,.mplay.mbx .rncom{display:none}.mplay.mbx canvas{min-height:110px}.mplay.mbx .mbtn{height:66px}.mplay.rn .rncom,.mplay.tug .tug-field{display:none}.mplay.rn canvas,.mplay.tug canvas{min-height:110px}.mplay .mbtn.L.run,.mplay .mbtn.tugbig{height:72px}}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -38061,7 +38063,7 @@ if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval((
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="aa1d89896d";
+var B="0dd8970abf";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";

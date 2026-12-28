@@ -2283,6 +2283,7 @@ const REGION={
     if(this.closeDue(G)&&!R.c2){R.c2="later";playScene(rgCup2(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}
     if(this.closeDue(G)&&!R.c3){R.c3="seen";playScene(rgCup3(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}
     if(this.closeDue(G)){this.openFinal(G);this.playClose(()=>{this.blackCard(G);save();done();});return;} /* v1.91.20 round 11 */
+    if(typeof dlWeek==="function"&&dlWeek(G,done))return; /* v1.91.577 (Man): Kru Daeng's lost letters */
     done();},
   /* ---------- state helpers ---------- */
   base(G){return ((G.season||1)-1)*52;},
@@ -2433,6 +2434,7 @@ const REGION={
     if(n===1&&!T.sideSeen){const X=rgSideDue(G,T);if(X){T.sideSeen=1;this.sideRun(T,X,()=>this.night(T,P,n,done));return;}}
     /* v1.91.533 (Man): one folk bout per region, the first night after two belts there */
     if(n===1&&typeof rfDue==="function"){const Q=rfDue(G,T);if(Q){rfRun(T,Q,()=>this.night(T,P,n,done));return;}}
+    if(n===1&&!T.dlSeen&&!T.series&&typeof dlAt==="function"&&dlAt(G,T.dest)){T.dlSeen=1;dlRun(T,()=>this.night(T,P,n,done));return;}
     {const tx=G.region.tx=G.region.tx||{},dfr=G.region.txDefer=G.region.txDefer||{};
       /* v1.91.78 (Man): a province's pair scene waits until her girl rides along — on this trip or a later one in the same region */
       const ready=d=>RG_TRIPX[d]&&!tx[d]&&(!RG_PAIR[d]||rgInT(G,RG_PAIR[d])||!rgIn(G,RG_PAIR[d]));
@@ -2717,7 +2719,7 @@ ${RG[r].champ}（${RG[r].name}冠军）再次接受地区冠军挑战 · 重赛�
   /* v1.91.50 (playtest): a champion coming to visit shows on the home screen too — it was easy to miss on the regional tab */
   visitBanner(G){const R=G.region;if(!R||!R.champ)return "";const r=RG_ORDER.find(x=>R.champ[x]&&R.champ[x].visit==="due");if(!r)return "";const cid=this.champId[r];
     return `<button class="px newfighter" data-act="rgvisit" data-v="${r}"><span class="newb">NEW!</span>${G.F[cid]?`<img src="${faceSrc(cid,"happy")}" alt="">`:""}<span><b>${esc(RG[r].champ)}来拳馆拜访</b><small>点击接待 · 只能待到第 2 场之前</small></span><span class="chev">▸</span></button>`;},
-  canQuick(G,dest){const R=G.region,D=ROAD_DEST[dest];if(!R||!D)return false;return !!((R.arrived||{})[D.r])&&!(RG_TRIPX[dest]&&!((R.tx||{})[dest]))&&!(RG_PROV[dest]&&!((R.provMet||{})[dest]))&&!(RG_SIDE[D.r]&&!((R.side||{})[D.r]||{}).won&&!(R.joined&&R.joined[RG_SIDE[D.r].cid]));},
+  canQuick(G,dest){const R=G.region,D=ROAD_DEST[dest];if(!R||!D)return false;return !(typeof dlAt==="function"&&dlAt(G,dest))&&!!((R.arrived||{})[D.r])&&!(RG_TRIPX[dest]&&!((R.tx||{})[dest]))&&!(RG_PROV[dest]&&!((R.provMet||{})[dest]))&&!(RG_SIDE[D.r]&&!((R.side||{})[D.r]||{}).won&&!(R.joined&&R.joined[RG_SIDE[D.r].cid]));},
   /* v1.91.82 (Man): two popups — first who comes along (seats), then who fights (from those on board) with the bill */
   planHTML(dest){const D=ROAD_DEST[dest],C=RG[D.r],wk=this.tripWeek(G);if(!wk)return `<h2>${esc(D.name)}</h2><p>今年已经没有空档的周可以出发了</p>`;
     const RD=this.riders(G,wk),max=roadSeats(G),cand=roster(G).filter(f=>!f.injury||f.injury<3);
@@ -6956,7 +6958,7 @@ const RG_SING={st:null,BPM:128,LEAD:1.95,el(){return document.getElementById("rg
    DL1 two buckets up the hill (race) · DL2 which head has the envelope (shell game) · DL3 the emergency lighthouse (send the sun from head to head) · DL5 the bald gate (strike when the shine is gone, three bouts)
    DL6 shouting to stop Kru Thongbai · DL7 reading his handwriting. The fourth letter is a real bout and needs no game of its own.
    Pictures bald_sheet and thong_sheet are stand-ins made from our own fighters until Man's art arrives under the same names. */
-const DLW={sai:{n:"ใส",h:.125,c:"#ffcf4a"},wao:{n:"วาว",h:.37,c:"#6fe08a"},ngao:{n:"เงา",h:.57,c:"#6ab8ff"},kliang:{n:"เกลี้ยง",h:.99,c:"#ff6a5a"}};
+const DLW={sai:{n:"ใส",h:.125,c:"#ffcf4a"},wao:{n:"วาว",h:.37,c:"#6fe08a"},ngao:{n:"影子",h:.57,c:"#6ab8ff"},kliang:{n:"เกลี้ยง",h:.99,c:"#ff6a5a"}};
 const DL_SH={};
 function dlSheet(k){const im=img("bald_sheet.webp");if(DL_SH[k])return DL_SH[k];if(!im.complete||!im.naturalWidth)return im;const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
  try{const D=x.getImageData(0,0,c.width,c.height),d=D.data,H=DLW[k].h;for(let i=0;i<d.length;i+=4){if(d[i+3]<30)continue;const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx?(mx-mn)/mx:0;if(s<.55||mx!==r)continue;const h=(g-b)/(mx-mn)/6;if(h<.092||h>.15)continue;
@@ -7007,12 +7009,12 @@ Object.assign(DL1,{TOT:80,
  touch(){this.key("0");},
  key(){const S=this.st;if(S.phase!=="play"||S.cd>0)return;const q=Math.abs(S.lv),W=S.W,H=S.H,g=q<.3?"p":q<.62?"g":"m";S.cd=.17;S.row=.3;
   if(g==="p"){S.c++;S.a+=S.c>=5?5:4;RMK.pop(this,W*.4,H*.3,S.c>=3?`ได้ระดับ ×${S.c}`:"ได้ระดับ!","p");RMK.sfx("whrise"+Math.min(8,S.c));RMK.sfx("whthud");RMK.burst(S,W*.36,H*.68,9,["#e8d0a0","#c9a870","#fff3d0"],170,420,.5,6);}
-  else{S.c=0;const sp=g==="g"?4:11;S.w=Math.max(0,S.w-sp);S.a+=g==="g"?3:1.5;RMK.pop(this,W*.4,H*.3,g==="g"?"พอได้":"กระฉอก!",g);RMK.sfx(g==="g"?"ui":"rgsplash");RMK.burst(S,W*.4+(S.lv>0?1:-1)*W*.17,H*.52,g==="g"?8:26,["#9be0ff","#e8f7ff","#5fb4e0"],g==="g"?120:230,560,.8,6);}
+  else{S.c=0;const sp=g==="g"?4:11;S.w=Math.max(0,S.w-sp);S.a+=g==="g"?3:1.5;RMK.pop(this,W*.4,H*.3,g==="g"?"还行":"กระฉอก!",g);RMK.sfx(g==="g"?"ui":"rgsplash");RMK.burst(S,W*.4+(S.lv>0?1:-1)*W*.17,H*.52,g==="g"?8:26,["#9be0ff","#e8f7ff","#5fb4e0"],g==="g"?120:230,560,.8,6);}
   S.a=Math.min(this.TOT,S.a);const w=document.getElementById("dlW");if(w)w.textContent=Math.round(S.w);},
  step(dt,now){const S=this.st;this.frame(dt,now);S.cd=Math.max(0,(S.cd||0)-dt);S.row=Math.max(0,(S.row||0)-dt);if(S.a==null){S.a=0;S.av=0;S.b=0;S.w=100;S.ph=0;S.lv=0;return;}
   const f=S.a/this.TOT;S.ph+=dt*(5.7+f*1.9);S.wnd=f>.72?Math.sin(S.t*2.3)*.34:0;S.lv=S.phase==="play"?Math.max(-1.15,Math.min(1.15,Math.sin(S.ph)+S.wnd)):Math.sin(S.ph)*.25;S.av+=(S.a-S.av)*Math.min(1,dt*13);
   if(S.phase!=="play")return;if(!S.wiped&&S.b>this.TOT*.55){S.wiped=1;S.wipe=1.35;RMK.pop(this,S.W*.68,S.H*.24,"ใสหยุดเช็ดหัว!","g");RMK.sfx("rgwhee");}if(S.wipe>0)S.wipe-=dt;else S.b=Math.min(this.TOT,S.b+dt*this.TOT/16.4);
-  if(f>.72&&!S.wd){S.wd=1;RMK.pop(this,S.W/2,S.H*.2,"ลมมา!","p");RMK.sfx("rgwind2");}
+  if(f>.72&&!S.wd){S.wd=1;RMK.pop(this,S.W/2,S.H*.2,"风来了！","p");RMK.sfx("rgwind2");}
   const A=document.getElementById("dlA"),B=document.getElementById("dlB");if(A)A.style.width=f*100+"%";if(B)B.style.width=S.b/this.TOT*100+"%";
   if(S.a>=this.TOT){S.wd=0;this.over(true,S.w>=80?3:S.w>=50?2:1);}else if(S.b>=this.TOT){S.wd=0;this.over(false);}},
  res(){const S=this.st;return `<div class="res"><span>น้ำเหลือ ${Math.round(S.w)}%</span></div>`;},
@@ -7109,10 +7111,10 @@ Object.assign(DL3,{T:11,
   if(S.phase!=="intro"&&S.phase!=="end"){for(let i=0;i<P.length-1;i++)this.beam(x,P[i],P[i+1],10*z,ok,now);if(E&&E!=="x"&&!S.h[0].d){const L=P[P.length-1],e=this.pos(E);this.beam(x,L,E==="B"?[bx,by-24*z]:e,(ok?18:10)*z,ok,now);}
    for(let i=1;i<P.length;i++){if(S.h[T.P[i-1][0]].d)continue;const [X,Y]=P[i],R=(18+(RMK.calm()?0:Math.sin(now/70+i)*5))*z;for(let a=0;a<4;a++)for(let k=0;k<5;k++){const q=a*1.571+(k%2)*.02;dlR(x,X+Math.cos(q)*R*k/3-(5-k)*1.7,Y+Math.sin(q)*R*k/3-(5-k)*1.7,(5-k)*3.4,(5-k)*3.4,k<2?"#fff":"#fff0a8");}}}
   RMK.parts(S,x,S.dt||.016);},
- res(){const S=this.st;return `<div class="res"><span>แตะ ${S.taps} ครั้ง</span></div>`;}});
+ res(){const S=this.st;return `<div class="res"><span>แตะ ${S.taps} 次</span></div>`;}});
 
 /* ---------- 5) Surin — the bald gate: three of ours against Sai, Wao and Ngao. The shine blinds you; strike the moment it goes ---------- */
-const DL5=dlGame("rgdl5",{name:"ด่านหัวโล้น",song:"rm_fksouth",img:["bg_farm.webp"],go:"ชก!",win:"ผ่านด่านแล้ว!",lose:"หัวแข็งกว่าที่คิด!",loseGo:1});
+const DL5=dlGame("rgdl5",{name:"ด่านหัวโล้น",song:"rm_fksouth",img:["bg_farm.webp"],go:"开打！",win:"ผ่านด่านแล้ว!",lose:"หัวแข็งกว่าที่คิด!",loseGo:1});
 Object.assign(DL5,{OP:["sai","wao","ngao"],
  tip:()=>dlWho("sai","หัวพวกหนูแสบตานะคะ <b>รอให้แสงดับ แล้วแตะทันที</b> ใครได้สามหมัดก่อนชนะคู่นั้น ชนะสองในสามคู่ เข้าบ้านได้เลย"),
  team(){const S=this.st,L=roster(G).filter(f=>f.canon&&!f.injury).map(f=>f.id);const o=[S.me,...L.filter(i=>i!==S.me)].slice(0,3);while(o.length<3)o.push(o[o.length%Math.max(1,o.length)]||S.me);return o;},
@@ -7137,7 +7139,7 @@ Object.assign(DL5,{OP:["sai","wao","ngao"],
   if(S.phase==="play"&&S.gl>.02){const X=bx-h*.03,Y=fy-h*.8,R=h*.5*S.gl*(calm?1:.94+.06*Math.sin(now/45));x.save();x.globalCompositeOperation="lighter";const g=x.createRadialGradient(X,Y,2,X,Y,R*1.25);g.addColorStop(0,`rgba(255,250,210,${.9*S.gl})`);g.addColorStop(.35,`rgba(255,226,130,${.5*S.gl})`);g.addColorStop(1,"rgba(255,200,80,0)");x.fillStyle=g;x.fillRect(X-R*1.3,Y-R*1.3,R*2.6,R*2.6);x.restore();for(let a=0;a<8;a++){const l=a%2?.62:1.12,q=a*.785+(calm?0:now/2600);for(let k=0;k<9;k++){const s=(9-k)*h/92;dlR(x,X+Math.cos(q)*R*l*k/9-s/2,Y+Math.sin(q)*R*l*k/9-s/2,s,s,k<4?"#fff":"#ffe98a");}}}
   if(S.m==="open"&&S.phase==="play"){const u=S.mt/S.win0,X=bx-h*.05,Y=fy-h*.72;RF_GAME.ring(x,X,Y,h*(.42-.2*u),"#ffd34d",6);dlTx(x,"ตอนนี้!",X,Y-h*.36,Math.min(34,h*.12),"#ffd34d");}
   if(me&&e<.3){pfxDraw(x,"crit-hit",bx-h*.12,fy-h*.56,e*1000,h/150);}if(ot&&e<.3)pfxDraw(x,"crit-hit",ax+h*.12,fy-h*.56,e*1000,h/190,true);RMK.parts(S,x,S.dt||.016);},
- res(){const S=this.st;return `<div class="res">${S.R.map((r,i)=>`<span>${DLW[this.OP[i]].n}: ${r?"ชนะ":"แพ้"}</span>`).join("")}</div>`;}});
+ res(){const S=this.st;return `<div class="res">${S.R.map((r,i)=>`<span>${DLW[this.OP[i]].n}: ${r?"胜":"负"}</span>`).join("")}</div>`;}});
 
 /* ---------- 6) Surin — stop Kru Thongbai: he will not raise his hands, so you have to shout ---------- */
 const DL6=dlGame("rgdl6",{name:"ห้ามครูทองใบ",song:"rm_tug",img:["bg_camp.webp","thong_sheet.webp","coach_daeng_sheet.webp"],go:"ห้ามเร็ว!",win:"หมัดหยุดกลางอากาศ!",lose:"ครูแดงลงไปนั่งแล้ว!",loseGo:1,outT:1.7});
@@ -7169,10 +7171,10 @@ Object.assign(DL6,{T:6.5,
 
 /* ---------- 7) reading his handwriting: three words nobody can read, one of three each ---------- */
 /* a line may hold one [n]: the blank whose choices are W[n]; the first of the three is what he really wrote */
-const DL_LET={nan:{h:"ฉบับที่ 3",L:["ถึงทอง","ที่นี่หนาวกว่าที่จ่าบอก ผ้าห่มมีผืนเดียว นอนกันสองคน ไอ้คนข้าง ๆ กรนดังกว่า [0]","ทุกเช้าเขาให้วิ่งสิบโล พี่เข้าที่หนึ่งทุกวัน เพราะคิดว่า [1] วิ่งอยู่ข้างหน้า","เมษานี้ได้ลา [2] พี่นะ"],W:[["ระฆัง","กะละมัง","ละมั่ง"],["เธอ","เสือ","เจ้าหนี้"],["รอ","รำ","ลอก"]]},
- suphan:{h:"ฉบับที่ 11 · แผ่นที่หนึ่ง",L:["ถึงทอง","เมษาไม่ได้ลา เขาให้อยู่ต่อ พี่เถียงแล้ว แพ้คะแนน","ที่ฐานมี [0] มาใหม่หนึ่งตัว ขนน้ำตาล หูตก ชื่อนวล","นวลฉลาดมาก [1] เตือนก่อนจ่าตื่นทุกเช้า","เธอชกงานวัดบ้านเราชนะไหม พี่ฝันว่าเธอ [2] เขายกสอง พี่ตื่นมาตบมืออยู่คนเดียวทั้งโรงนอน","ตอนกลางคืนที่นี่ (ต่อแผ่นสอง)"],W:[["หมา","หมอ","แม่ค้า"],["เห่า","เข่า","เป่าปี่"],["น็อก","นอน","หนอน"]],nos:1},
- surat:{h:"ฉบับที่ 24",L:["ถึงทอง","เธอไม่ตอบมาเลย จ่าบอกว่าเธอคงโกรธ พี่บอกว่าเธอคงซ้อม [0]","พี่จะเขียนต่อนะ ไม่ต้องอ่านก็ได้ เอาไว้ [1] ขาโต๊ะก็ยังดี โต๊ะบ้านเรามันโยก","วันนี้กระดาษเปียกนิดหน่อย ฝนตก ไม่ใช่ [2]"],W:[["หนัก","หมัก","หมึก"],["รอง","ร้อง","ดอง"],["น้ำตา","น้ำปลา","น้ำพริก"]]},
- buriram:{h:"ฉบับที่ 36",L:["ถึงทอง","พรุ่งนี้พี่ปลดแล้ว รถไฟถึงสุรินทร์ [0]","ไม่ต้องมารับนะ มันเช้า เธอจะได้ [1]","…แต่ถ้ามา พี่จะ [2] มาก"],W:[["ตีห้า","ตีป้า","ตีหม้อ"],["นอน","หนอน","ถอนฟัน"],["ดีใจ","ดีดไห","ดีไซน์"]]}};
+const DL_LET={nan:{h:"ฉบับที่ 3",L:["ถึงทอง","ที่นี่หนาวกว่าที่จ่าบอก ผ้าห่มมีผืนเดียว นอนกันสองคน ไอ้คนข้าง ๆ กรนดังกว่า [0]","ทุกเช้าเขาให้วิ่งสิบโล พี่เข้าที่หนึ่งทุกวัน เพราะคิดว่า [1] วิ่งอยู่ข้างหน้า","เมษานี้ได้ลา [2] พี่นะ"],W:[["ระฆัง","กะละมัง","ละมั่ง"],["เธอ","เสือ","เจ้าหนี้"],["我等你","รำ","ลอก"]]},
+ suphan:{h:"ฉบับที่ 11 · แผ่นที่หนึ่ง",L:["ถึงทอง","เมษาไม่ได้ลา เขาให้อยู่ต่อ พี่เถียงแล้ว แพ้คะแนน","ที่ฐานมี [0] มาใหม่หนึ่งตัว ขนน้ำตาล หูตก ชื่อนวล","นวลฉลาดมาก [1] เตือนก่อนจ่าตื่นทุกเช้า","เธอชกงานวัดบ้านเราชนะไหม พี่ฝันว่าเธอ [2] เขายกสอง พี่ตื่นมาตบมืออยู่คนเดียวทั้งโรงนอน","ตอนกลางคืนที่นี่ (ต่อแผ่นสอง)"],W:[["หมา","หมอ","แม่ค้า"],["เห่า","膝","เป่าปี่"],["KO","นอน","หนอน"]],nos:1},
+ surat:{h:"ฉบับที่ 24",L:["ถึงทอง","เธอไม่ตอบมาเลย จ่าบอกว่าเธอคงโกรธ พี่บอกว่าเธอคงซ้อม [0]","พี่จะเขียนต่อนะ ไม่ต้องอ่านก็ได้ เอาไว้ [1] ขาโต๊ะก็ยังดี โต๊ะบ้านเรามันโยก","วันนี้กระดาษเปียกนิดหน่อย ฝนตก ไม่ใช่ [2]"],W:[["高强度","หมัก","หมึก"],["รอง","ร้อง","ดอง"],["น้ำตา","น้ำปลา","น้ำพริก"]]},
+ buriram:{h:"ฉบับที่ 36",L:["ถึงทอง","พรุ่งนี้พี่ปลดแล้ว รถไฟถึงสุรินทร์ [0]","ไม่ต้องมารับนะ มันเช้า เธอจะได้ [1]","…แต่ถ้ามา พี่จะ [2] มาก"],W:[["ตีห้า","ตีป้า","ตีหม้อ"],["นอน","หนอน","ถอนฟัน"],["我好高兴","ดีดไห","ดีไซน์"]]}};
 const DL7={st:null,el:()=>document.getElementById("rgdl7"),
  open(k,done){const el=RMK.shell("rgdl7");this.st={k,done,i:0,first:null,ord:[],P:[],lock:0,phase:"play"};const D=DL_LET[k],p=document.createElement("div");p.className="dlpaper";p.innerHTML=`<h4>${esc(D.h)}</h4>`+D.L.map(l=>`<p>${esc(l).replace(/\[(\d)\]/g,(_,n)=>`<span class="dlb" data-b="${n}">${esc(D.W[n][0])}<canvas width="72" height="22"></canvas></span>`)}</p>`).join("")+(D.nos?"":`<p class="sg">— แดง</p>`);el.querySelector(".rmst").insertBefore(p,el.querySelector(".rmfx"));
   p.querySelectorAll(".dlb canvas").forEach((c,i)=>this.scrawl(c,i+k.length*7));
@@ -7212,7 +7214,7 @@ const DL_FC={a:"surprised",b:"flustered",d:"surprised",g:"surprised",h:"surprise
 /* a different one of them each time, in the order they are closest */
 function dlSay(k,L){const q=dlQ(G)||{};const id=L.length?L[(q.v=(q.v||0)+1)%L.length]:"_",v=DL_SAY[k][id]||DL_SAY[k]._;return (Array.isArray(v)?v:[v]).map(t=>t[0]==="*"?dlN(t.slice(1)):t.startsWith("coach:")?dlC(t.slice(6)):id==="_"?dlN(t):{n:id,f:DL_FC[k]||"happy",l:"casual",t});}
 const dlRide=T=>(T?rfRide(G,T):roster(G).filter(f=>CANON_IDS.includes(f.id)&&!isAway(G,f.id))).map(f=>f.id);
-const dlDust=(n,t)=>{G.dust=(G.dust||0)+n;save();toast(`${t} · เศษดาว +${n}`);};
+const dlDust=(n,t)=>{G.dust=(G.dust||0)+n;save();toast(`${t} · 星屑 +${n}`);};
 
 /* ---------- d0: a strange number ---------- */
 const dlCall=()=>[dlN("สี่ทุ่มครึ่ง โทรศัพท์ค่ายดัง เบอร์ไม่คุ้น"),dlS("แสด","ผู้จัดการค่ายศิริชัยใช่ไหม พูดเบา ๆ นะ พ่อฉันอยู่แถวนั้นหรือเปล่า"),dlPick(["พ่อใคร"],["โทรผิดหรือเปล่า"]),dlS("แสด","พ่อฉัน! ครูแดงไง!"),
@@ -7231,10 +7233,10 @@ const DL_STOP={
    ...(L.includes("rin")?[{n:"rin",f:"happy",l:"casual",t:"ฉันวัดด้วยสายตาแล้ว ต่างกันสองมิลลิเมตรค่ะ"}]:[]),dlS("วาว","ซองอยู่กับพวกเราคนหนึ่ง ดูให้ดีนะคะว่าใคร")],
   win:[dlS("วาว","ขนาดแม่หนูมารับที่โรงเรียนยังหยิบผิดคนเลยค่ะ")],lose:[dlS("วาว","ให้ก็ได้ค่ะ แตงโมก็ยืนนิ่งแล้ว ยังเลือกไม่ถูกอีก")],
   out:()=>[dlN("ในซองมีแค่แผ่นเดียว คุณถามว่าแล้วแผ่นสองอยู่ไหน"),dlS("วาว","…หนูไม่รู้ค่ะ ไม่รู้เลย ไม่รู้ด้วยว่าครูทองใบพับเก็บไว้ในกล่องนวม"),dlS("วาว","หนูไปก่อนนะคะ")]},
- surat:{bg:"pier_south",game:"DL3",in:L=>[dlN("ห้าโมงเย็น ท่าเรือไฟเสีย เรือลำหนึ่งลอยวนอยู่ไกล ๆ คนบนเรือโบกซองจดหมาย"),dlS("เงา","ซองโดนฝน อ่านได้แค่ \"สุรา\" บุรุษไปรษณีย์เลยเอาไปส่งร้านของชำบนเกาะค่ะ ลุงเขาแปะไว้ข้างตู้น้ำแข็งสี่สิบปี เพราะเกรงใจไม่กล้าทิ้ง"),...dlSay("c",L),dlS("เงา","เดี๋ยวนะคะ"),
-   dlN("เงาหันหัวไปทางแดด แสงสีส้มเด้งจากหัวเธอไปโดนเสาไฟ โดนถังปลา แล้วโดนหน้าคุณ"),dlS("เงา","…เคยมีคนบอกว่าหัวพวกหนูไม่มีประโยชน์ค่ะ")],
+ surat:{bg:"pier_south",game:"DL3",in:L=>[dlN("ห้าโมงเย็น ท่าเรือไฟเสีย เรือลำหนึ่งลอยวนอยู่ไกล ๆ คนบนเรือโบกซองจดหมาย"),dlS("影子","ซองโดนฝน อ่านได้แค่ \"สุรา\" บุรุษไปรษณีย์เลยเอาไปส่งร้านของชำบนเกาะค่ะ ลุงเขาแปะไว้ข้างตู้น้ำแข็งสี่สิบปี เพราะเกรงใจไม่กล้าทิ้ง"),...dlSay("c",L),dlS("影子","เดี๋ยวนะคะ"),
+   dlN("เงาหันหัวไปทางแดด แสงสีส้มเด้งจากหัวเธอไปโดนเสาไฟ โดนถังปลา แล้วโดนหน้าคุณ"),dlS("影子","…เคยมีคนบอกว่าหัวพวกหนูไม่มีประโยชน์ค่ะ")],
   win:[dlS("ลุงเจ้าของร้าน","นึกว่าประภาคารใหม่ …สี่ดวงเลยเหรอ อบต. เขาทำดีนะ")],lose:[dlS("ลุงเจ้าของร้าน","มืดแล้วเพิ่งเห็นท่า! ลุงวนจนน้ำมันจะหมดอยู่แล้ว")],
-  mid:L=>[dlS("เงา","ครูทองใบไม่ได้ร้องไห้นะคะ ตอนรู้ว่าเจอจดหมาย ครูบอกว่าหอม"),...dlSay("d",L),dlS("เงา","หัวหอมค่ะ ครูไม่ได้ปอกหัวหอมอยู่ด้วย")],out:()=>[dlN("คราวนี้ไม่มีใครหัวเราะตอนอ่านจบ")]},
+  mid:L=>[dlS("影子","ครูทองใบไม่ได้ร้องไห้นะคะ ตอนรู้ว่าเจอจดหมาย ครูบอกว่าหอม"),...dlSay("d",L),dlS("影子","หัวหอมค่ะ ครูไม่ได้ปอกหัวหอมอยู่ด้วย")],out:()=>[dlN("คราวนี้ไม่มีใครหัวเราะตอนอ่านจบ")]},
  buriram:{bg:"ring_buriram",bout:1,in:L=>[dlN("หลังสถานีรถไฟ มีเวทีเล็ก ๆ ตั้งอยู่ เกลี้ยงนั่งรออยู่บนเชือกเส้นบน ซองจดหมายเหน็บอยู่ที่มงคล"),dlS("เกลี้ยง","ใส วาว เงา ใจดีเกินไป"),dlS("เกลี้ยง","ฉันเบอร์หนึ่งของค่าย ใครอยากได้ฉบับนี้ ต้องขึ้นมาเอาเอง"),...dlSay("e",L),
    dlS("เกลี้ยง","ฉบับสุดท้าย ถุงไปรษณีย์ตกจากรถไฟก่อนถึงบ้านแค่สถานีเดียว …ฉันอ่านไม่ออก แต่ครูทองใบเคยพูดในฝันว่า \"ตีห้า\"")],
   win:[dlS("เกลี้ยง","เอาไป …แล้วอย่าให้ครูทองใบอ่านคนเดียวนะ")],lose:[dlS("เกลี้ยง","ยังไม่ให้ กินข้าวก่อน แล้วขึ้นมาใหม่")],out:()=>[dlN("เสียงรถไฟผ่านหลังเวที คุณรอจนมันผ่านไปทั้งขบวน แล้วค่อยพับจดหมาย")]}};
@@ -7245,7 +7247,7 @@ function dlRun(T,done){const p=T.dest,X=DL_STOP[p],L=dlRide(T),o={bg:X.bg,look:"
  playScene(X.in(L),()=>DL_GM()[X.game].open(r=>playScene(r.win?X.win:X.lose,()=>read(r.star),o),{me:L[0]||dlMe()}),o);}
 /* Kliang, number one of the camp: a real bout over three rounds, as strong as a local fighter of that week. Lose and climb in again, or leave the letter for the next visit */
 function dlBout(T,X,o,won,done){const P=T.party||null,riders=roster(G).filter(f=>(!P||P.includes(f.id))&&!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));if(!riders.length){playScene([dlN("วันนี้ไม่มีใครขึ้นชกไหว เกลี้ยงโบกมือให้ บอกว่าจะรออยู่ตรงนี้")],done,o);return;}
- let pick=null;playScene([dlN("ไฟต์สามยก ไม่นับสถิติ ไม่เสียเงิน · ส่งใครขึ้นชก?",{choice:[...riders.slice(0,4).map(f=>({t:`ส่ง${f.name} (ล้า ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),{t:"ไว้คราวหน้า",then:[dlS("เกลี้ยง","ฉันไม่ไปไหนหรอก ค่ายฉันชื่อ ส.รอนาน")]}]})],()=>{if(!pick){save();done();return;}
+ let pick=null;playScene([dlN("ไฟต์สามยก ไม่นับสถิติ ไม่เสียเงิน · ส่งใครขึ้นชก?",{choice:[...riders.slice(0,4).map(f=>({t:`派 ${f.name} （疲劳 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),{t:"ไว้คราวหน้า",then:[dlS("เกลี้ยง","ฉันไม่ไปไหนหรอก ค่ายฉันชื่อ ส.รอนาน")]}]})],()=>{if(!pick){save();done();return;}
   const me=G.F[pick],inj=me.injury||0,R=G.region,n=R.dlBn=(R.dlBn||0)+1,opp=REGION.localOpp(G,"buriram",me,`dl${T.abs}_${n}`,1),f=G.F[opp];f.name="เกลี้ยง";f.full="เกลี้ยง ส.รอนาน";f.sprite="bald";(R.gc=R.gc||[]).push(opp);
   const b={id:`rgdl${T.abs}_${n}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r:"isan",side:1},bg:"bg_ring_buriram.webp",title:"เกลี้ยง เบอร์หนึ่งของค่าย ส.รอนาน"};
   openFight(b,()=>{me.injury=inj;const l=R.lastRes,res=l&&l.bid===b.id?l.res:null;save();if(res==="W")won();else playScene(X.lose,()=>dlBout(T,X,o,won,done),o);});},o);}
@@ -7259,7 +7261,7 @@ function dlSurin(done){const L=dlRide(null),q=dlQ(G),yard={bg:"farm",look:"casua
  const d6=[dlN("ประตูไม้เปิดออก หัวโล้นสี่หัวเรียงแถวจนแสบตา ตรงกลางมีอีกหัวหนึ่ง หัวนี้ไม่ยิ้ม"),dlS("ครูทองใบ","ใครมา"),dlS("แสด","แม่ก็เห็นอยู่ว่าใคร"),...(G.seen&&G.seen.daeng_leave?[dlS("ครูทองใบ","ฉันเห็นแต่คนที่มางานแต่งหลานคราวก่อน นั่งหลบหลังเสาทั้งงาน แล้วไปบอกคนอื่นว่ารำมวยจนเอวเคล็ด"),dlC("…เอวเคล็ดจริง"),dlS("ครูทองใบ","เคล็ดตอนวิ่งหนีฉัน")]:[dlS("ครูทองใบ","ฉันเห็นแต่คนที่บอกว่าจะมาสงกรานต์ แต่ไม่ได้บอกว่าปีไหน"),dlC("…รถมันเสีย"),dlS("ครูทองใบ","รถเสีย แต่ขาดี วิ่งหนีฉันออกหลังบ้านไปเลย")]),...dlSay("g",L),
   dlS("ครูทองใบ","อยากเข้าบ้านฉัน ผ่านเด็กฉันก่อน"),dlS("แสด","แม่ทำกับข้าวรอไว้ตั้งแต่ตีสี่"),dlS("ครูทองใบ","แสด!")];
  const d7=[dlN("กับข้าวเต็มโต๊ะ ไม่มีใครกล้าตัก คุณวางจดหมายสี่ฉบับลงข้างหม้อข้าว"),dlN("ครูทองใบมองอยู่นาน แล้วลุกไปเปิดกล่องนวมเก่า หยิบกระดาษพับแผ่นหนึ่งออกมา"),dlS("ครูทองใบ","สามปี ฉันได้แผ่นนี้แผ่นเดียว"),
-  dlN("แผ่นที่สอง: \"…หนาวมาก แต่นวลนอนกอดพี่ทุกคืน ตัวอุ่นดี ถ้าไม่มีนวล พี่คงอยู่ไม่ได้ อย่าโกรธนะที่พี่แบ่งข้าวให้นวลก่อนกินเอง — แดง\""),...dlSay("h",L),dlS("ครูทองใบ","ฉันยังพูดไม่จบ!"),dlS("วาว","แต่ครูคะ แผ่นหนึ่งเขียนว่า—"),dlS("ครูทองใบ","วาว!"),dlS("วาว","ค่ะ!"),dlS("ครูทองใบ","แดง ขึ้นเวที"),dlC("กินข้าวก่อนไหม"),dlS("ครูทองใบ","ขึ้น"),
+  dlN("แผ่นที่สอง: \"…หนาวมาก แต่นวลนอนกอดพี่ทุกคืน ตัวอุ่นดี ถ้าไม่มีนวล พี่คงอยู่ไม่ได้ อย่าโกรธนะที่พี่แบ่งข้าวให้นวลก่อนกินเอง — แดง\""),...dlSay("h",L),dlS("ครูทองใบ","ฉันยังพูดไม่จบ!"),dlS("วาว","แต่ครูคะ แผ่นหนึ่งเขียนว่า—"),dlS("ครูทองใบ","วาว!"),dlS("วาว","好！"),dlS("ครูทองใบ","แดง ขึ้นเวที"),dlC("กินข้าวก่อนไหม"),dlS("ครูทองใบ","ขึ้น"),
   dlN("เธอสวมนวม เขาไม่สวม ครูแดงเดินไปยืนกลางเวที กอดอก แล้วไม่ขยับอีกเลย",{bg:"camp"}),...dlSay("i",L),dlC("ไม่ต้อง อันนี้ครูติดเขาไว้นานแล้ว"),dlS("แสด","ผู้จัดการ ห้ามที ฉันห้ามมาสามสิบปีแล้ว เสียงหมด")];
  const d7e=w=>[...(w?[dlN("หมัดหยุดกลางอากาศ ห่างจากจมูกครูแดงหนึ่งนิ้ว")]:[dlN("ครูแดงลงไปนั่งก้นจ้ำเบ้า มองขึ้นมาจากพื้น"),dlC("…นวลมันเป็นหมานะ ทอง"),dlN("หมัดที่กำลังจะตามลงมา หยุดกลางอากาศ")]),dlN("สี่สิบปีก่อน หนุ่มทหารคนหนึ่งนอนตัวงออยู่บนเตียงผ้าใบ มีหมาหูตกนอนทับอยู่ทั้งตัว"),dlN("ทั้งค่ายเงียบ หัวของครูทองใบค่อย ๆ แดงขึ้น ตั้งแต่คางไปจนถึงกลางกระหม่อม"),dlS("ครูทองใบ","…รู้แล้ว!"),dlN("นวมข้างนั้นไม่มีที่ลง เลยเปลี่ยนเป็นปัดฝุ่นที่ไหล่เสื้อครูแดงให้"),
   ...(w?[]:[dlN("แล้วเธอก็เดินลงเวที เดินกลับมาพร้อมยาหม่องหมัดนุ่ม"),dlS("ครูทองใบ","อยู่นิ่ง ๆ"),dlC("ก็นิ่งมาตั้งแต่ต้นแล้ว")])];
@@ -8871,7 +8873,7 @@ Object.assign(REGION,{
     if(UI.rgSel&&!RM_PIN[UI.rgSel])UI.rgSel=null;const sel=T?T.dest:UI.rgSel,sr=sel?ROAD_DEST[sel].r:null,key="m:"+(sel||""),fresh=RM_LAST!==key;RM_LAST=key;
     const open=r=>free||this.regOpen(G,r),at=(x,y)=>`left:${(x/195*100).toFixed(2)}%;top:${(y/333*100).toFixed(2)}%`;
     const pins=RG_ORDER.map(r=>{const C=RG[r],B=(R.belts||{})[r]||{},op=open(r);return C.prov.map(p=>{const D=ROAD_DEST[p],P=RM_PIN[p];if(!D||!P)return "";const got=!!B[p],ep=op&&typeof epDueAt==="function"?epDueAt(G,p):null;
-      const nw=got&&!(R.stSeen=R.stSeen||{})[p];if(nw)rmStamp(p);return `<button class="rm-pin s-${P[2]}${got?" got":""}${nw?" new":""}${op?"":" lock"}${sel===p?" on":""}${ep?" due":""}" style="${at(P[0],P[1])};--rc:${C.col}" data-act="rgmpin" data-v="${p}" data-r="${r}" aria-label="${esc(D.name)}${got?" 已拿腰带":""}"><i>${got?rtImg("st_"+p,2):rgPx(!op?"lock":"vs")}</i><span>${esc(p==="ubon"?"乌汶":D.name)}</span>${ep?`<em class="rm-q"><img src="${rgFace(G,r)}" alt=""><b>!</b></em>`:""}</button>`;}).join("")
+      const nw=got&&!(R.stSeen=R.stSeen||{})[p];if(nw)rmStamp(p);return `<button class="rm-pin s-${P[2]}${got?" got":""}${nw?" new":""}${op?"":" lock"}${sel===p?" on":""}${ep?" due":""}" style="${at(P[0],P[1])};--rc:${C.col}" data-act="rgmpin" data-v="${p}" data-r="${r}" aria-label="${esc(D.name)}${got?" 已拿腰带":""}"><i>${got?rtImg("st_"+p,2):rgPx(!op?"lock":"vs")}</i><span>${esc(p==="ubon"?"乌汶":D.name)}</span>${ep?`<em class="rm-q"><img src="${rgFace(G,r)}" alt=""><b>!</b></em>`:""}${!ep&&op&&typeof dlAt==="function"&&dlAt(G,p)?`<em class="rm-q dl" aria-label="มีจดหมาย">${dlPin()}</em>`:""}</button>`;}).join("")
       +(()=>{const F=RM_FIN[r],c=(R.champ||{})[r]||{},hot=op&&this.beltCount(G,r)>=4&&c.state!=="won"&&c.state!=="locked",blink=c.state==="letter"||(c.state==="series"&&c.visit==="due"),won=c.state==="won",cid=this.champId[r]||RG_CID0[r],im=rgFace(G,r);
         return `<button class="rm-pin fin s-${F[2]}${hot?" ready":""}${hot&&blink?" hot":""}${won?" won":""}${op?"":" lock"}" style="${at(F[0],F[1])};--rc:${C.col}" data-act="rgmfin" data-v="${r}" data-r="${r}" aria-label="冠军 ${esc(C.name)}"><i><img src="${im}" alt=""></i><span>${esc(C.champ)}</span></button>`;})();}).join("");
     const shades=RG_ORDER.filter(r=>!open(r)).map(r=>`<img class="rm-ly" src="${ASSET}rmap_lk_${r}.webp" alt="">`).join("")+(sr?`<img class="rm-ly rm-ol" src="${ASSET}rmap_ol_${sr}.webp" alt="">`:"");
