@@ -7629,7 +7629,7 @@ function campYard(ctx,G,t,S,P,L){
     let row=p.row,x,y,flip=false,fr=Math.floor(t/150+p.k*2)%4;
     if(row==="cycle")row=["guard","punch","knee","walk"][Math.floor(t/2200+p.k)%4];
     if(L.lineup){const n=PPL.length,span=Math.min(220,n*34);x=160-span/2+(p.pi+.5)*span/n;y=158+(p.pi%2)*4;row="win";fr=Math.floor(t/180+p.pi)%4;} /* v1.92: camp card — everyone lines up and cheers */
-    else if(L.shelter){const w=wander(60+p.k,t,L.shelter,5200);x=w.x;y=w.y;flip=w.flip;row=w.moving?"walk":"idle";}
+    else if(L.shelter){const w=wander(60+p.k,t,L.shelter,5200);x=w.x;y=w.y;flip=w.flip;row=w.moving?"walk":"idle";const hb=typeof hdBack==="function"?hdBack(p.f.id,t,x,y):null;if(hb){[x,y,flip]=hb;row="walk";fr=Math.floor(t/80)%4;}}
     else if(GP&&GP.down(p.f.id)){const st=fbStore(L)[p.f.id];x=st.pos[0];y=st.pos[1];const k=GP.fz.indexOf(p.f.id);POS["F"+k]=[x,y-40];
       if(GP.lying(p.f.id)){const f=p.f,dir=k%2?-1:1;POS["F"+k]=[x,y-22];
         D.push({y,f:()=>{ctx.save();ctx.translate(x*S,(y-7)*S);ctx.rotate(dir*Math.PI/2);ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor(f),ROW.idle,0,0,0+15*S,46*S,dir<0);ctx.restore();
@@ -9598,19 +9598,24 @@ function petSynth(c,out,t,kind){
   const noise=(a,{dur,f,q=1,type="bandpass",peak=.3})=>{const n=Math.floor(c.sampleRate*(dur+.05)),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
     const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();env(g,a,[[.005,peak],[dur,0]]);s.connect(fl);fl.connect(g);g.connect(out);s.start(a);s.stop(a+dur+.05);};
   const r=(x,y)=>x+Math.random()*(y-x);
-  if(kind==="cat"){const p=r(.95,1.1);/* "mee-ow": rises, opens, falls */
-    voice(t,{pitch:[[0,420*p],[.18,720*p],[.42,600*p],[.62,380*p]],amp:[[.05,.5],[.45,.42],[.62,0]],vib:9,vibHz:7,
-      formants:[[[700,1500,900],5,1.6],[[1800,2600,2000],6,1],[3200,8,.4]]});}
-  if(kind==="dog"){const p=r(.9,1.1);/* two short barks */
-    [0,.26].forEach((d,i)=>{const a=t+d,k=i?.92:1;voice(a,{pitch:[[0,330*p*k],[.03,420*p*k],[.13,210*p*k]],amp:[[.01,.75],[.08,.5],[.14,0]],formants:[[900,3,1.4],[2100,4,.7]],lp:3000});noise(a,{dur:.09,f:1300,q:.8,peak:.22});});}
-  if(kind==="rooster"){const p=r(.95,1.05);/* "ek-i-ek-ek-ek" — four quick notes, the last one long and falling */
-    const notes=[[0,.12,560,700],[.16,.12,680,820],[.32,.14,760,880],[.5,.62,900,560]];
-    notes.forEach(([d,dur,f0,f1])=>voice(t+d,{type:"sawtooth",pitch:[[0,f0*p],[dur*.4,f1*p],[dur,(d>.4?f1*.62:f0)*p]],amp:[[.02,.45],[dur*.8,.38],[dur,0]],vib:d>.4?14:0,vibHz:11,formants:[[1100,4,1.3],[2400,6,.6]],lp:4200}));}
-  if(kind==="turtle"){/* turtles are quiet: a slow munch and a bubble */
-    [0,.22,.44].forEach(d=>noise(t+d,{dur:.08,f:r(500,800),q:2,peak:.18}));
-    voice(t+.7,{type:"sine",pitch:[[0,260],[.18,520]],amp:[[.02,.35],[.18,0]]});voice(t+.86,{type:"sine",pitch:[[0,340],[.14,700]],amp:[[.02,.25],[.14,0]]});}
-  if(kind==="otter"){const p=r(.95,1.1);/* squeaky chirps */
-    [0,.13,.26,.5].forEach((d,i)=>voice(t+d,{type:"triangle",pitch:[[0,(1600+i*120)*p],[.05,(2500+i*150)*p],[.09,(1900+i*80)*p]],amp:[[.01,.35],[.07,.25],[.09,0]],formants:[[2400,2,1.4]]}));}
+  /* v1.91.572 (Man, 28 Dec: "the pets' sounds are not very cute, tune them a little"): young animals instead of grown ones — higher, shorter, softer at the edges, the last note asks for more.
+     Every call is a voiced throat with a round sine under it, so nothing buzzes */
+  const body=(a,pitch,amp)=>voice(a,{type:"sine",pitch,amp});
+  const cry=(a,pitch,amp,o)=>{voice(a,{pitch,amp,...o});body(a,pitch,amp.map(([d,v])=>[d,v*(o.b||.5)]));};
+  if(kind==="cat"){const p=r(.95,1.08),mew=(a,k,d,v)=>cry(a,[[0,600*k],[d*.3,960*k],[d*.65,900*k],[d,660*k]],[[d*.14,v],[d*.7,v*.8],[d,0]],{vib:12,vibHz:8,lp:5200,b:.55,formants:[[[650,1350,850],3.5,1.1],[[2300,3100,2500],5,.4]]});
+    /* a kitten: "miu~", then a small "mi?" */
+    mew(t,p,.34,.36);voice(t+.44,{type:"triangle",pitch:[[0,780*p],[.05,980*p],[.12,1240*p]],amp:[[.02,.24],[.08,.2],[.12,0]],lp:4200});}
+  if(kind==="dog"){const p=r(.95,1.08);/* a puppy: "yap yap", then a happy little whine that goes up */
+    [0,.17].forEach((d,i)=>{const a=t+d,k=p*(i?1.1:1);cry(a,[[0,480*k],[.022,800*k],[.1,430*k]],[[.008,.5],[.05,.36],[.1,0]],{lp:3600,b:.6,formants:[[1150,2.2,1],[2600,4,.35]]});noise(a,{dur:.035,f:1700,q:.7,peak:.07});});
+    voice(t+.42,{type:"triangle",pitch:[[0,640*p],[.07,720*p],[.18,1120*p]],amp:[[.03,.2],[.12,.18],[.18,0]],vib:10,vibHz:13,lp:3000});}
+  if(kind==="rooster"){const p=r(.97,1.05);/* a bantam: "kok kok, ku-kuu~", nothing shouted */
+    [[0,.06,560,700,.18],[.11,.06,560,700,.17],[.27,.1,740,900,.2],[.4,.36,1020,820,.2]].forEach(([d,u,f0,f1,v])=>cry(t+d,[[0,f0*p],[u*.35,f1*p],[u,(d>.35?f1*.86:f0)*p]],[[.015,v],[u*.7,v*.8],[u,0]],{vib:d>.35?10:0,vibHz:9,lp:3200,b:.7,formants:[[1000,2.4,1],[2100,4,.35]]}));}
+  if(kind==="turtle"){/* two quiet nibbles, three bubbles up a scale, a drop of light */
+    [0,.12].forEach(d=>noise(t+d,{dur:.05,f:r(700,900),q:2.4,peak:.08}));
+    [[.28,294,587],[.41,392,784],[.54,494,988]].forEach(([d,a,b],i)=>body(t+d,[[0,a],[.1,b]],[[.012,.3-i*.03],[.1,0]]));body(t+.7,[[0,1319],[.3,1319]],[[.006,.1],[.3,0]]);}
+  if(kind==="otter"){const p=r(.96,1.06);/* "kyu kyu… kyuu~?" — lower and rounder than before, so it squeaks without piercing */
+    [0,.13].forEach((d,i)=>voice(t+d,{type:"triangle",pitch:[[0,(1080+i*90)*p],[.03,(1560+i*110)*p],[.08,(1240+i*90)*p]],amp:[[.01,.28],[.055,.22],[.08,0]],lp:4200}));
+    voice(t+.32,{type:"triangle",pitch:[[0,1100*p],[.08,1480*p],[.17,1360*p],[.28,1860*p]],amp:[[.025,.27],[.2,.22],[.28,0]],vib:26,vibHz:15,lp:4400});}
 }
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
@@ -9618,7 +9623,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.571";
+const VERSION="1.91.572";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10682,12 +10687,14 @@ function planAdvice(b){const f=G.F[b.a],op=G.F[b.b];if(op&&op.a&&scouted(op.id))
   const a=f.a,av=Object.values(a).reduce((x,y)=>x+y,0)/Math.max(1,Object.keys(a).length),S=[["counter",(a.counter+a.iq)/2,"body","カウンター"],["outside",(a.kick+a.foot)/2,"legs","蹴りと間合い"],["clinch",(a.knee+a.clinch)/2,"body","ヒザと組み"],["pressure",(a.punch+a.elbow+a.stamina)/3,"head","パンチとヒジ"]].sort((x,y)=>y[1]-x[1])[0];
   return S[1]-av<.4?{pl:"balanced",tg:"body",why:"相手の型がまだ分からないので、まずはバランス重視で"}:{pl:S[0],tg:S[2],why:`まだ映像を見ていないので、${f.name}の得意を活かします：${S[3]}`};}
 function fplanHTML(bid){const b=fpBooking(bid);if(!b)return "";const q=b===UI.qb;const f=G.F[b.a],op=G.F[b.b];if(!f||!op||!op.a)return `<h2>試合プラン</h2><p class="meta">この試合は相手のデータがないのでプランを立てられない。ひとまずバランス作戦で</p>`; /* v1.91.126: a bout whose opponent record is missing no longer breaks the plan sheet */const pl=UI.fpDraft.plan,tg=UI.fpDraft.target;const cp=scouted(op.id)?counterPreset(op):null;
+  /* v1.91.572 (Man, 28 Dec: "after watching the tape it should recommend down there too"): the advice follows the tape, and both rows of buttons carry its star */
+  const adv=coachOn()&&(UI.fpDraft.adv||scouted(op.id))?planAdvice(b):null,st=on=>on?"★ ":"";
   return `<h2>試合プラン · ${esc(f.name)} vs ${esc(op.name)}</h2>
    <div class="fp-h">${scouted(op.id)?`<span class="pill">${styName(op)}</span>${(()=>{const I=oppIntel(op);return `<span class="meta">得意 ${I.top}</span>`;})()}`:`<button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>映像を見る ${fmt(scoutCost(op.id))}</button><span class="meta">先に映像を見れば弱点が分かる</span>`}</div>${styMatchHTML(f,op)}
-   ${coachOn()?(UI.fpDraft.adv?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>クルーの助言：${PLANS[UI.fpDraft.adv.pl].name} · ${TGT[UI.fpDraft.adv.tg]}</b><br>${esc(UI.fpDraft.adv.why)}</span></div>`:`<button class="btn fpadv" data-act="fpbest" data-id="${b.id}">先生の助言</button>`):""}
+   ${coachOn()?(adv?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>クルーの助言：${PLANS[adv.pl].name} · ${TGT[adv.tg]}</b><br>${esc(adv.why)}</span></div>`:`<button class="btn fpadv" data-act="fpbest" data-id="${b.id}">先生の助言</button>`):""}
    ${flavorHTML(b)}
-   <h3>作戦</h3><div class="tgrid three">${Object.entries(PLANS).map(([k,p])=>{const rec=scouted(op.id)&&adviseCached(f.id,op.id,b.rounds||3).best===k;return `<button data-act="fpd" data-k="plan" data-v="${k}" aria-pressed="${pl===k}">${rec?"★ ":""}${p.name}</button>`;}).join("")}</div><p class="meta tdesc">${esc(PLANS[pl].desc)}</p>
-   <h3>狙い</h3><div class="tgrid three">${Object.entries(TGT).map(([k,t])=>`<button data-act="fpd" data-k="target" data-v="${k}" aria-pressed="${tg===k}">${t}</button>`).join("")}</div>
+   <h3>作戦</h3><div class="tgrid three">${Object.entries(PLANS).map(([k,p])=>{return `<button data-act="fpd" data-k="plan" data-v="${k}" aria-pressed="${pl===k}">${st(adv&&adv.pl===k)}${p.name}</button>`;}).join("")}</div><p class="meta tdesc">${esc(PLANS[pl].desc)}</p>
+   <h3>狙い</h3><div class="tgrid three">${Object.entries(TGT).map(([k,t])=>`<button data-act="fpd" data-k="target" data-v="${k}" aria-pressed="${tg===k}">${st(adv&&adv.tg===k)}${t}</button>`).join("")}</div>
    ${typeof crewPlanHTML==="function"?crewPlanHTML(b):""}
    ${cp&&!q&&!trLocked(f)?`<button class="cprep ${f.plan.preset===cp?"on":""}" data-act="preset" data-f="${f.id}" data-v="${cp}">${f.plan.preset===cp?"✓ 今週は対策練習中":"💡 対策練習："+PRESETS[cp].name}<small>${op.name}${COUNTER_WHY[cp]}</small></button>`:""}
    ${q?`<p class="meta center">${b.dm?"連戦トーナメント。プランを立てたらすぐリングへ":"手紙からの試合はすぐに始まる。プランを立てたら進もう"}</p>`:""}
@@ -10893,7 +10900,7 @@ function peopleHTML(){const rgP=typeof REGION!=="undefined"&&REGION.peopleIds&&G
   return `<div class="card-h">${hg?`<p class="meta">一緒に過ごせるのは週に1人 · 仲良くなると、ときどき向こうからチャットが来る</p>`:""}${typeof featOn!=="function"||featOn("cards")?`<button class="btn sm gold albbtn" data-act="album">🃏 カードアルバム ${Object.keys(G.cards||{}).length}/${Object.keys(CARDS).filter(k=>!CARDS[k].xl||xlShow(G,CARDS[k].c)).length}${Object.entries(G.cards||{}).some(([k,c])=>cardFresh(k,c)||cardCanUp(k,c))?'<i class="ndot"></i>':""}${typeof featTag==="function"?featTag("cards"):""}</button>`:""}${!hg?"":G.freeUsed?"<span class=\"pill\">自由時間：使用済み</span>":"<span class=\"pill gold\">自由時間：残り1</span>"}</div>
    <div class="plist">${met.map(f=>`<section class="px pcard"><button class="pthumb" data-act="fighter" data-id="${f.id}" data-v="${G.newLook&&G.newLook[f.id]&&f.camp==="player"&&f.canon&&KIT_MASK[f.id]?"look":"rel"}" aria-label="プロフィールを見る：${esc(f.name)}"><img src="${pCardSrc(f)}" alt="" loading="lazy">${G.newLook&&G.newLook[f.id]?"<i class=\"tdot2 nlk\" aria-label=\"新しい服あり\"></i>":""}${typeof rsBadge==="function"?rsBadge(G,f.id):""}</button>
      <div class="pbody"><div class="pnm"><b class="nm">${esc(f.name)}</b><span class="meta">${xl(f)?xlCamp(G,f):f.camp==="player"?(G&&G.casual&&G.casual.camp||"シリチャイジム"):out(f)?esc(REGION.campOf(f.id)):f.camp==="rival"&&!f.indie?"黄金虎":"フリー"}${relTag(G,f)}</span></div>${hearts(f.bond,f)}${joinMeterHTML(f)}
-      <div class="pbtns">${typeof featOn==="function"&&!featOn("hang")?"":`<button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"彼女の地方に行くと会える":isAway(G,f.id)?"不在":"一緒に過ごす"}</button>`}${typeof featOn!=="function"||featOn("gift")?`<button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"渡した":"プレゼント"}</span>${typeof featTag==="function"?featTag("gift"):""}</button>`:""}<button class="btn sm chatb" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"新着チャット":isAway(G,f.id)?"返事がない":canChatLov(f)||canChatTell(f)?"チャット":(f.bond||0)<CHAT_BOND?"まだ親しくない":"メッセージなし"}</span>${nw?'<i class="dot"></i><span class="twk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">別れる</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">別れる</button>`:""}</div></div></section>`).join("")}</div>`;}
+      <div class="pbtns">${typeof featOn==="function"&&!featOn("hang")?"":`<button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"彼女の地方に行くと会える":isAway(G,f.id)?"不在":"一緒に過ごす"}</button>`}${typeof featOn!=="function"||featOn("gift")?`<button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"渡した":"プレゼント"}</span>${typeof featTag==="function"?featTag("gift"):""}</button>`:""}<button class="btn sm chatb${(rgc(f)?G.chatIn&&G.chatIn[f.id]:canChat(f))||canChatTell(f)?"":" dim"}" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"新着チャット":"チャット"}</span>${nw?'<i class="dot"></i><span class="twk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">別れる</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">別れる</button>`:""}</div></div></section>`).join("")}</div>`;}
 function hangHTML(id){const f=G.F[id],hlv=heartLv(f).lv;const pref=k=>f.know["act_"+k]==="like"?"<i class=\"likeb\">好き</i>":f.know["act_"+k]==="dislike"?"<i class=\"disb\">苦手</i>":"";
   return `<h2>一緒に過ごす：${esc(f.name)}</h2><p class="meta">一緒に行きたい場所を選ぼう</p><div class="acts">${typeof hospDue==="function"&&hospDue(G,f.id)?`<button class="actbtn hspot" data-act="hosp" data-id="${f.id}" ${G.freeUsed?"disabled":""}><b>病院にお見舞い</b><small>ケガはあと ${f.injury}週 · 無料</small></button>`:""}${Object.entries(ACTIVITIES).filter(([k,a])=>(!a.campOnly||f.camp==="player")&&(!a.heart||hlv>=10)).map(([k,a])=>{const lock=a.heart&&hlv<a.heart;return `<button class="actbtn${lock?" lockd":a.heart?" hspot":""}" data-act="date" data-id="${f.id}" data-v="${k}" ${lock||G.freeUsed||(a.cost>0&&G.cash<a.cost)?"disabled":""}><b>${a.heart?"♥ ":""}${a.name}${lock?"":pref(k)}</b><small>${lock?`🔒 ♥Lv.${a.heart}`:a.cost?fmt(a.cost):"無料"}</small></button>`;}).join("")}</div>`;}
 // v1.33: what each camp level brings, so upgrades feel like a goal
@@ -11680,7 +11687,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="souvgive"){body=souvGiveHTML(m.k);foot=false;}
   if(typeof XMODAL!=="undefined"&&XMODAL[m.type]){const r=XMODAL[m.type](m);body=r.body;foot=r.foot;}
   return `<div class="overlay" data-act="closeModalBg" data-sk="ov-${m.type}"><div class="px modal pxscroll m-${m.type}${m.type==="fighter"?" fpm t-"+(UI.ptab||"over"):""}" data-sk="modal-${m.type}" role="dialog" aria-modal="true"><button class="xbtn" data-act="closeModal" aria-label="閉じる">✕</button>${m.type==="fighter"?fswitchHTML(m.id):""}${body}
-    ${foot?`<div class="mfoot${m.type==="report"?" sticky":""}"><button class="btn ${m.type==="campacts"||m.type==="report"&&flOk()?"ghost":"primary"}" data-act="closeModal">${m.type==="report"&&flOk()?"ジムへ":m.type==="report"||m.type==="levelup"?"進む ▸":m.type==="campacts"?"あとで":"閉じる"}</button>${m.type==="report"&&flOk()?`<button class="btn primary flnx" data-act="flnext">次の週へ ▸</button>`:""}</div>`:""}</div></div>`;}
+    ${foot?`<div class="mfoot${m.type==="report"?" sticky":""}"><button class="btn ${m.type==="campacts"?"ghost":"primary"}" data-act="closeModal">${m.type==="report"||m.type==="levelup"?"進む ▸":m.type==="campacts"?"あとで":"閉じる"}</button></div>`:""}</div></div>`;}
 
 // ---------- montage ----------
 function montageHTML(){const M=UI.montage;
@@ -13248,13 +13255,13 @@ const ACT={
     render();if(D.taps<D.need){if(!UI.drillRAF)UI.drillRAF=requestAnimationFrame(drillLoop);}},
   dskip:()=>{const D=UI.drill;if(D&&!D.done&&D.taps<D.need){try{window.MTM_STATS&&MTM_STATS.track("drill",{skip:1,taps:D.taps,int:G.F[D.id]&&G.F[D.id].plan.intensity,quick:!!G.casual});}catch(e){}}UI.drill=null;UI.trSay=null;UI.modal=null;render();},
   fplan:d=>{const b=G.bookings.find(x=>x.id===d.id);if(!b)return;UI.fpDraft={plan:b.plan||"balanced",target:(b.tac&&b.tac.target)||"body"};UI.modal={type:"fplan",id:d.id};render();},
-  fpd:d=>{UI.fpDraft[d.k]=d.v;render();},
+  fpd:d=>{UI.fpDraft[d.k]=d.v;UI.fpDraft.hand=1;render();},
   fpok:d=>{const b=fpBooking(d.id);if(b){b.plan=UI.fpDraft.plan;b.tac={...(b.tac||{}),target:UI.fpDraft.target};b.planSet=true;if(b!==UI.qb)save();}const m=UI.modal;UI.modal=null;render();if(m&&m.after)m.after();},
   fpbest:d=>{const b=fpBooking(d.id);if(!b)return;const A=planAdvice(b);UI.fpDraft.plan=A.pl;UI.fpDraft.target=A.tg;UI.fpDraft.adv=A;AU.sfx&&AU.sfx("ui");render();},
   bplanb:d=>{const b=G.bookings.find(x=>x.id===d.id);if(!b)return;b.plan=d.v;save();render();},
   btgt:d=>{const b=G.bookings.find(x=>x.id===d.id);if(!b)return;b.tac={...(b.tac||{}),target:d.v};save();render();},ctac:d=>{UI.fight.F.A.tac[d.k]=d.v;render();},
   /* v1.91.80 (Man): send Rin to the other gym — free, a tape's worth of intel plus what she is drilling right now; Rin skips this week's training. Every 3 weeks. */
-  scout:d=>{const c=scoutCost(d.v),q=c?tapeQuip(d.v):"";if(!G.F[d.v]||G.cash<c||scouted(d.v))return;const free=rinFree()&&!staffHas(G,"tape");G.cash-=c;if(free)G.rinTapeAbs=gameWeek(G);G.scoutAbs=G.scoutAbs||{};G.scoutAbs[d.v]=gameWeek(G);save();toast(q?`映像を見た · テープ屋：「${q}"`:"相手の映像を見た。クルーが弱点をメモしてくれた");render();},
+  scout:d=>{const c=scoutCost(d.v),q=c?tapeQuip(d.v):"";if(!G.F[d.v]||G.cash<c||scouted(d.v))return;const free=rinFree()&&!staffHas(G,"tape");G.cash-=c;if(free)G.rinTapeAbs=gameWeek(G);G.scoutAbs=G.scoutAbs||{};G.scoutAbs[d.v]=gameWeek(G);save();if(UI.modal&&UI.modal.type==="fplan"&&UI.fpDraft&&!UI.fpDraft.hand){/* nothing chosen by hand yet: what the tape says is set */const b=fpBooking(UI.modal.id),A=b&&b.b===d.v?planAdvice(b):null;if(A){UI.fpDraft.plan=A.pl;UI.fpDraft.target=A.tg;}}toast(q?`映像を見た · テープ屋：「${q}"`:"相手の映像を見た。クルーが弱点をメモしてくれた");render();},
   corner:d=>{AU.sfx("ui");UI.fight.F.A.instr=d.v;playRound();},
   chint:()=>{UI.fight.hint=!UI.fight.hint;render();},
   repinfo:()=>{UI.modal={type:"repinfo"};render();},
@@ -16421,12 +16428,17 @@ CHAT.fah.push({id:"f_home_corner",when:G=>inCamp(G,"fah"),x:[
  ["ファーがキックを避けたら、リングサイドのおばさんが「おおっ」て叫んだの。まだ反撃もしてないのに",[["きれいな避け方だったから、お客さんにも見えたんだよ",2,"でしょ！次は避けて反撃まで決める。おばさんに二回叫ばせるから"],["おばさん、びっくりしたんだね",1,"びっくりして、喜んでた。ファー、聞こえたもん"]]],
  ["食堂の親父さんが、いい試合したのになんでファイトマネーを上げてもらわないんだって。先に目玉焼きを追加してって言っといた",[["ファイトマネーは相談できるけど、目玉焼きは譲れないね",2,"正解！ファーはどっちの分も働いてみせる"],["目玉焼き、もらえた？",1,"二つももらった。ボーナスよりちょっとだけお得"]]] ]});
 // v1.91.348: is there anything she hasn't told you yet? (a fresh everyday topic, or a story beat that's due)
-function chatFresh(G,id){const L=CHAT[id]||[],seen=(G.chatSeen||{})[id]||[],W=G.chatWkAbs||{};return L.some(t=>(!t.when||t.when(G))&&(t.need?t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep)):!seen.includes(t.id)));}
+/* v1.91.572 (Man, 28 Dec: "do hearts rise too fast, do chats come too often? they will repeat and it gets too easy" — then "go"): one girl a week at most and the same story not again for two years. A chat is worth about 1.5 hearts-points after BOND_MUL, so half as many chats is half the points; what a line pays is not touched */
+const CHAT_BACK=104,CHAT_GAP=6;
+function chatDue(G,id,t){if(t.when&&!t.when(G))return false;if(t.need&&!t.need(G))return false;if(!((G.chatSeen||{})[id]||[]).includes(t.id))return true;const W=G.chatWkAbs=G.chatWkAbs||{},k=id+":"+t.id;if(W[k]==null)W[k]=gameWeek(G);return gameWeek(G)-W[k]>=Math.max(t.rep||0,CHAT_BACK);}
+function chatFresh(G,id){return (CHAT[id]||[]).some(t=>chatDue(G,id,t));}
+/* news that cannot wait: a bout, a flood, a festival, a story of the region. The weather and a tired day can */
+const CHAT_NEWS=/_(lost|won|final|beaten|dm|flood|loan|loy|loyw|mgr|naka|vector|lv1|join|prom)$/,chatHot=(G,id)=>(CHAT[id]||[]).some(t=>t.need&&CHAT_NEWS.test(t.id)&&chatDue(G,id,t));
 // v1.91.348: when an old story comes round again, she knows she has told it before
 const CHAT_AGAIN={kati:"このお話、前にもしましたよね…でも、もう一回話したいです",mali:"このお話、マリもうしましたっけ～。まあいいや、もう一回聞いてください",rin:"データが重複しています。自覚はあります。…ただ、あなたと話したいんです",ploy:"前と同じ話ね。…でも話したいの",fah:"これ、ファーもう話した…？忘れてないから！もう一回話したいだけ！",prod_B:"この話、前にもしたわよね。…もう一度話させて",pailin:"この話、二回目ね。まあいい、もう一度聞いて"};
 function chatTopic(G,id){const L=CHAT[id]||[];G.chatSeen=G.chatSeen||{};const seen=G.chatSeen[id]||[],ok=t=>!t.when||t.when(G);
-  const hot=t=>/_(lost|won|final|beaten)$/.test(t.id)?0:1;const W=G.chatWkAbs||{};const ctx=L.filter(t=>ok(t)&&t.need&&t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep))).sort((p,q)=>hot(p)-hot(q));if(ctx.length)return ctx[0];
-  const gen=L.filter(t=>ok(t)&&!t.need&&!seen.includes(t.id));if(gen.length)return gen[(G.week+G.seed)%gen.length];
+  const hot=t=>/_(lost|won|final|beaten)$/.test(t.id)?0:1;const nw=t=>seen.includes(t.id)?1:0,ctx=L.filter(t=>t.need&&chatDue(G,id,t)).sort((p,q)=>nw(p)-nw(q)||hot(p)-hot(q));if(ctx.length&&!nw(ctx[0]))return ctx[0];
+  const gen=L.filter(t=>ok(t)&&!t.need&&!seen.includes(t.id));if(gen.length)return gen[(G.week+G.seed)%gen.length];if(ctx.length)return ctx[0];
   const all=L.filter(t=>ok(t)&&!t.need).sort((a,b)=>seen.indexOf(a.id)-seen.indexOf(b.id));return all[0]||L.find(ok);}
 // v1.27: she texts first, now and then, once you're close enough; an unread chat waits for you
 const CHAT_BOND=15;
@@ -16434,14 +16446,18 @@ const CHAT_BOND=15;
 const REL_FLOOR=[0,20,40,75];
 const missGap=(G,id)=>{const f=G.F[id];if(!f||f.lastTouch==null)return 0;return absWeek(G)-f.lastTouch;};
 function bondFade(G){G.relT=G.relT||{};for(const id of CANON_IDS){const f=G.F[id];if(!f||!f.met)continue;if(f.lastTouch==null){f.lastTouch=absWeek(G);continue;}
-  const gap=absWeek(G)-f.lastTouch;if(gap<4)continue;const mine=f.camp==="player",rate=mine?.5:.25,floor=REL_FLOOR[G.relT[id]||0]||0;
+  const gap=absWeek(G)-f.lastTouch;if(gap<8)continue;/* v1.91.572: she writes less often now, so a quiet spell lasts longer before it costs anything */const mine=f.camp==="player",rate=mine?.5:.25,floor=REL_FLOOR[G.relT[id]||0]||0;
   if((f.bondX||0)>0)continue;/* v1.86: past the first 100 the bond no longer fades */if(f.bond>floor)f.bond=Math.max(floor,Math.round((f.bond-rate)*100)/100);}}
-function chatWeekly(G){bondFade(G);G.chatIn=G.chatIn||{};G.chatLast=G.chatLast||{};const rng=mulberry32(G.seed*31+G.week*7+3);
+function chatDeal(G){G.chatIn=G.chatIn||{};G.chatLast=G.chatLast||{};const rng=mulberry32(G.seed*31+G.week*7+3);
   for(const id of CANON_IDS){const f=G.F[id];if(!f||!f.met||G.chatIn[id]||isAway(G,id))continue;
-    {const L=CHAT[id]||[],seen=(G.chatSeen||{})[id]||[],W=G.chatWkAbs||{};if((f.bond||0)>=8&&gameWeek(G)-(G.chatLastAbs?.[id]??-999)>=1&&L.some(t=>(!t.when||t.when(G))&&t.need&&/_(lost|won|dm|flood|loan|miss|loy|loyw)$/.test(t.id)&&t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep)))){G.chatIn[id]=G.week;continue;}}
-    if((f.bond||0)<CHAT_BOND)continue;
-    if(gameWeek(G)-(G.chatLastAbs?.[id]??-999)<(chatFresh(G,id)?3:6))continue; /* v1.91.348: nothing new to say → she texts half as often */if(rng()<.3+((f.bond||0)>=50?.1:0))G.chatIn[id]=G.week;}
+    if((f.bond||0)>=8&&(CHAT[id]||[]).some(t=>t.need&&/_(lost|won|dm|flood|loan|miss|loy|loyw)$/.test(t.id)&&chatDue(G,id,t))){G.chatIn[id]=G.week;continue;}
+    if((f.bond||0)>=CHAT_BOND&&rng()<.3+((f.bond||0)>=50?.1:0))G.chatIn[id]=G.week;}
   if(typeof xlWeekly==="function")xlWeekly(G);}
+/* everyone who would like to write puts a name down (the five, the two late arrivals, the regional champions); one of them gets the week: whoever has something to tell first, then whoever has been quiet longest */
+function chatWeekly(G){bondFade(G);const had={...(G.chatIn||{})};chatDeal(G);const now=gameWeek(G),last=id=>now-((G.chatLastAbs||{})[id]??-999),N=[...new Set([...Object.keys(G.chatIn).filter(id=>had[id]==null),...(G.chatCand||[]).filter(id=>had[id]==null)])];delete G.chatCand;for(const id of N)delete G.chatIn[id];
+  const gap=id=>chatHot(G,id)?2:(!CANON_IDS.includes(id)||isPartner(G,id))?4:CHAT_GAP,C=N.filter(id=>G.F[id]&&chatFresh(G,id)&&last(id)>=gap(id)).sort((a,b)=>(chatHot(G,b)?1:0)-(chatHot(G,a)?1:0)||last(b)-last(a));
+  /* spread out: the week after a chat is quiet unless somebody has news */
+  if(C.length&&(chatHot(G,C[0])||now-(G.chatDealt??-9)>=2)){G.chatIn[C[0]]=G.week;G.chatDealt=now;}}
 const chatLen=f=>3+((f.bond||0)>=40?1:0)+((f.bond||0)>=70?1:0);
 const canChat=f=>!!(f&&f.met&&G.chatIn&&G.chatIn[f.id]&&!isAway(G,f.id));
 /* v1.91.75 (Man): champions have phones — what used to come as their personal letters arrives as chat messages (shown first next time the chat opens) */
@@ -17174,6 +17190,142 @@ CHAT.fah.push({id:"f_s_tired",need:G=>inCamp(G,"fah")&&!G.F.fah.injury&&(G.F.fah
 CHAT.fah.push({id:"f_s_hurt",need:G=>inCamp(G,"fah")&&(G.F.fah.injury||0)>0,rep:16,x:[["眉がちょっと切れた。五針縫った。痛くない、余裕", [["五針はちょっとじゃない。傷がふさがるまで休んで", 2, "…わかったわかった。お前、ばあちゃんみたいに口うるさいな"], ["かっこいいね", 1, "だろ！ファーもそう思う"], ["気をつけなよ", 0, "わざと当たったんじゃねえよ！"]]], ["じっとしてるとイライラする。ばあちゃんのバイク直してくる", [["行っていい。でもエンジンに顔を近づけないで。傷に油が入る", 2, "…よく考えてるじゃん。わかった、帽子かぶる"], ["まず休んで", 1, "休んでるって。ここに座ってるだろ"], ["バイク直せるの？", 0, "バカにしてんのか！"]]], ["ファーがケガしたとき、カティが毎食ご飯持ってきてくれた…ファーが喜んでたってカティに言うなよ", [["言わない。でも自分で言えばいい", 2, "…言い方がわかんねえよ。代わりにミルクティーおごる"], ["カティは本当に優しいね", 1, "まあ…な"], ["もう言っちゃった", 0, "おまええええ！！"]]]]});
 CHAT.fah.push({id:"f_s_streak",need:G=>inCamp(G,"fah")&&(G.F.fah.wst||0)>=3,rep:20,x:[["また連勝だ！ファーは強いって言っただろ。信じない奴はかかってこい", [["強い。しかも試合ごとに強くなってる", 2, "…いいこと言うじゃん。もっと強くなってやるから見てろ"], ["落ち着いて", 1, "落ち着くとか無理！"], ["そのうち負けるよ", 0, "おまえええ！"]]], ["ネットで「リングのヤンキー」って呼ばれた。怒るべき？", [["怒らなくていい。次の試合で答えよう", 2, "試合で答える…いいね。そういうの好きだ"], ["かっこいいじゃん", 1, "確かにかっこいいかも"], ["本当のことでしょ", 0, "蹴られたいのか！"]]], ["お祝いに、バイクでムーガタ食べに行きたい。行く？", [["行く。でも運転はこっち。君はまだ疲れてる", 2, "…わかったよ。今日だけ後ろに乗ってやる"], ["行こう", 1, "いいね！遅れるなよ"], ["やめとく", 0, "じゃあ一人で行く！…ちっ"]]]]});
 CHAT.fah.push({id:"f_s_pre",need:G=>{if(!inCamp(G,"fah")||G.F.fah.injury)return false;const b=(G.bookings||[]).filter(x=>x.a==="fah").sort((p,q)=>p.week-q.week)[0];return !!b&&b.week-G.week>=0&&b.week-G.week<=1;},rep:16,x:[["試合まであと数日。緊張してないからな。縄跳び千回しただけ", [["千回で十分。力はリングまで取っておこう", 2, "…わかった。思いっきりぶちかますために取っとく"], ["緊張してもいいんだよ", 1, "緊張してないって言ってるだろ！"], ["あと千回", 0, "ファーを殺す気か！"]]], ["相手は揺さぶってくるタイプ。こっちはもっとニヤついてやる", [["ニヤついていい。でもガードは忘れずに。ニヤついて肘をもらったらかっこ悪い", 2, "…あはは、確かに。ニヤつきながらガードもする"], ["相手にしないで", 1, "難しいけど、やってみる"], ["言い返してやれ", 0, "罰金取られるだろ！"]]], ["ファーが勝ったら、新しいあだ名をつけさせろよ", [["いいよ。でも犬の名前はなし", 2, "…また見抜かれた。じゃあ考え直す"], ["どんな名前？", 1, "秘密！勝ってから教える"], ["いらない", 0, "弱虫！"]]]]});
+
+/* ---------- v1.91.572 (Man, 28 Dec: "if chats repeat in the later years, write more of them, and spread them out"): forty more small stories, opened year by year; about the girls themselves, not their families' troubles ---------- */
+const CHAT_Y=G=>(G.season||1);
+const CHAT_LATER={
+ kati:[
+  {id:"k_y_sign",when:G=>CHAT_Y(G)>=2,x:[
+   ["さっき子どもにサインを頼まれたんです。書いたら「ニワトリ？」って聞かれました",[["ニワトリでいいじゃない。優勝ニワトリだよ",2,"じゃあ、とさかも付けちゃいます！"],["サインの練習、してみる？",1,"練習しました。今は、少し自信のついたニワトリです"]]],
+   ["写真も頼まれて、証明写真みたいに固まっちゃいました",[["次は食べ物のことを考えてみて",2,"やってみました。よだれが出そうな顔ですけど、いい笑顔です"],["そのうち慣れるよ",1,"はい…でも、慣れないのもいいですね。どきどきするから"]]]]},
+  {id:"k_y_chili",when:G=>CHAT_Y(G)>=2,x:[
+   ["窓辺で唐辛子を育ててるんです。名前は「猛者」。実がひとつ付きました",[["一個だけど、強いんでしょ？",2,"ぜんぜん辛くないんです！ショックです。優しすぎます"],["水はどのくらいあげるの？",1,"一日三回です。…多すぎますか？"]]],
+   ["名前を「あまえんぼう」に変えました。なんだか楽そうです",[["強くなくても、いい唐辛子になれるよ",2,"…その言葉、自分にも使わせてもらいます"],["それで、何に使うの？",1,"つぶせません！名前があるんですよ！"]]]]},
+  {id:"k_y_swim",when:G=>CHAT_Y(G)>=2,x:[
+   ["私、泳げないんです。だから今日、町のプールのおばあちゃんクラスに入りました",[["どのおばあちゃんが一番厳しかった？",2,"七十二歳の方です。追い抜きざまに「蹴るだけかい、お嬢ちゃん」って"],["もう浮ける？",1,"三秒だけです。そのあと、プールの底にごあいさつします"]]],
+   ["不思議ですね。水の中では力を抜かないと。がんばるほど沈むんです",[["水に任せた方がいいこともあるよ",2,"…夕方もう一回やってみます。がんばらない方で"],["とりあえず浮き輪だね",1,"してます。アヒル柄です。おばあちゃんが選んでくれました"]]]]},
+  {id:"k_y_sleep",when:G=>CHAT_Y(G)>=3,x:[
+   ["マリに寝言を録音されました。「九十八、九十九」まで数えて、また一に戻るんです",[["なんで百まで行かないの？",2,"私も不思議で！夢の中でクルー・デーンが「今のはナシ」って言うんです"],["ぐっすり眠れてる証拠だね",1,"マリいわく、毎晩かならず布団を蹴り落としてるそうです"]]],
+   ["今は部屋のみんなに、羊を数えてって頼まれてます",[["羊、蹴られない？",2,"昨日の夜、十匹目はよけたんですよ。えらいです"],["温かい牛乳を飲んでみて",1,"飲みました。今度はコップを数えてました"]]]]},
+  {id:"k_y_letter",when:G=>CHAT_Y(G)>=3,x:[
+   ["今日、五年後の自分に手紙を書きました。一行だけです",[["何て一行？",2,"「まだ早起きしてる？ してなくても、大丈夫だよ」"],["ゆっくり書けばいいよ",1,"はい。あと五年もありますし"]]],
+   ["マネージャーはまだいるかも聞きたかったんです。でも書いて消しました",[["書いていいよ。答えは「いる」だから",2,"…じゃあペンで書きます。もう消せませんからね"],["未来の自分に答えてもらおう",1,"じゃあ、答える場所を空けておきます"]]]]},
+  {id:"k_y_rice",when:G=>CHAT_Y(G)>=3,x:[
+   ["今日はジム全員のごはん当番でした。スイッチを押し忘れました",[["それで、みんな何を食べたの？",2,"おかずだけです。ファーが、野菜で満腹になったの初めてって"],["明日取り返せるよ",1,"釜にメモを貼りました。「押す!!」って"]]],
+   ["二回目は押しました。でも水が多すぎて、おかゆが四十杯できました",[["熱いおかゆに文句言う人いる？",2,"誰も言いませんでした。プロイさん、二回おかわりしたんです。内緒ですよ"],["料理よりムエタイ向きだね",1,"炊飯器の二ラウンドKO勝ちです。認めます"]]]]},
+  {id:"k_y_ribbon",when:G=>CHAT_Y(G)>=4,x:[
+   ["朝のクラス、子どもたちが全員赤いリボンで並んでたんです。鏡かと思いました",[["もう、みんなのお手本なんだね",2,"…気をつけないと。昨日ほっぺにごはん粒を付けてたら、今日は全員付いてます"],["いい友だちだね",1,"はい。男の子も三人いて、私より結ぶのが上手なんです"]]],
+   ["ひとりに聞かれました。どれくらい結んでたら強くなれるの、って",[["結んでるのを忘れるまで、かな",2,"…ずっと前から忘れてました。今日やっと気づきました"],["それで何て答えたの？",1,"分からないって言いました。それから、また練習しました"]]]]},
+  {id:"k_y_quiet",when:G=>CHAT_Y(G)>=4,x:[
+   ["今朝五時、リングの真ん中にひとりで座ってました。練習じゃなくて、ただ座ってただけです",[["何か考えごと？",2,"何も。静かでよかったです。板がきしんで、リングも起きたところみたいでした"],["寒い？",1,"少しだけ。茶トラ猫が足の上に座ってくれました"]]],
+   ["何もしなくても、ここが好きなんだって気づきました",[["明日、一緒に座ってもいい？",2,"いいですよ。でもおしゃべり禁止です。…ちょっとならいいです"],["朝ごはん、忘れないでね",1,"はい。猫はもう先に食べました"]]]]},
+ ],
+ mali:[
+  {id:"m_y_bird",when:G=>CHAT_Y(G)>=2&&inCamp(G,"mali"),x:[
+   ["毎朝、窓の前で鳥が鳴くんです～ マリが鳴き返したら、黙っちゃいました",[["きれいな声で固まったんだよ",2,"ですよね！今日は友達を三羽連れて聴きに来ました～"],["今ごろ訳してるのかも",1,"「ごはん食べた？」って言ったんですよ。何語でも通じるはずです"]]],
+   ["今朝寝坊したら、窓をつついて起こしてくれたんです",[["羽の生えた目覚まし時計だね",2,"お給料はごはんひとさじです～ スマホより安い"],["名前はもうつけたの？",1,"「六時半」です"]]]]},
+  {id:"m_y_scarf",when:G=>CHAT_Y(G)>=2&&inCamp(G,"mali"),x:[
+   ["チェンマイが寒いので、マフラーを編んでます。もう三メートル。止め方が分からないんです",[["じゃあ、ジムのみんなで巻こうよ",2,"夕方やってみました。六人入りました。ムカデみたいに食堂まで歩きました～"],["テーウおばさんに聞いてみたら？",1,"「毛糸がなくなったら終わり」だそうです"]]],
+   ["真ん中に穴もあるんです。そこ、マリが寝ちゃったところです",[["息をするための穴だよ",2,"わあ、わざと作ったみたい～ ほかの人にもそう言います"],["次のでまたがんばろう",1,"次は靴下です。短いから、寝る前に終わります"]]]]},
+  {id:"m_y_curry",when:G=>CHAT_Y(G)>=2&&inCamp(G,"mali"),x:[
+   ["今日、南部の魚カレーをみんなに作りました～ 今、しーんとしてます",[["おいしくて言葉が出ないんだよ",2,"プロイさん、汗だらだらなのに「辛くない」って～ 目が真っ赤です"],["辛すぎたんじゃない？",1,"唐辛子、半分に減らしたんですよ！…五十本から"]]],
+   ["明日、カティがレシピを習いたいって。朝の目覚ましにするそうです",[["「一ラウンドのゴング」って名前にしよう",2,"いいですね～ 小盛りは「インターバル」、大盛りは「ノックアウト」です"],["牛乳も用意しておいてね",1,"もう買いました。二ケース"]]]]},
+  {id:"m_y_sticker",when:G=>CHAT_Y(G)>=3&&inCamp(G,"mali"),x:[
+   ["果物に貼ってあるシールを集めてるんです。スマホの裏がいっぱいになりました",[["一番レアなのは？",2,"カンガルー柄のバナナです！市場を七つ回りました"],["果物もちゃんと食べてる？",1,"食べてます。今月はビタミンCだらけで、クルー・デーンが不思議がってます"]]],
+   ["クルー・デーンが無言でリンゴをくれたんです。持ってないシールが付いてました",[["どれが足りないか、覚えてたんだね",2,"…だから、それは真ん中に貼りました～"],["たまたまかもよ",1,"クルー・デーン、リンゴ食べませんよ。歯が弱いから～"]]]]},
+  {id:"m_y_van",when:G=>CHAT_Y(G)>=3&&inCamp(G,"mali"),x:[
+   ["近所のソンテウが、停留所の案内にマリの声を使うんです！十二か所も録りました",[["ちょっと聞かせて",2,"「次はお寺の前でーす～ おなかがすいた方はここで。麺がおいしいですよ」"],["有名人だね",1,"はい～ 運転手さんが、降りる所を間違える人が増えたって"]]],
+   ["昨日そのソンテウに乗ったら、自分の声に「はーい」って返事しちゃいました",[["車内のみんな、絶対好きになったね",2,"拍手してくれました～ なのでお寺の前で降りて、麺を食べました"],["お給料はもらえた？",1,"一生タダで乗れます。お得です"]]]]},
+  {id:"m_y_dream",when:G=>CHAT_Y(G)>=3&&inCamp(G,"mali"),x:[
+   ["昨日の夜、スズキと試合する夢を見ました。ガードがすごく堅いんです",[["どっちが勝った？",2,"引き分けです。審判がライムだったので、魚の味方はできなかったみたい"],["おなかすいたまま寝たでしょ？",1,"なんで分かったんですか！"]]],
+   ["起きてすぐ市場に行ったら、そっくりな顔の子がいたんです",[["再戦のために買った？",2,"まずお辞儀しました～ それからテーウおばさんにライム蒸しにしてもらいました"],["逃がしてあげなよ",1,"もう氷の上でした…だから一分間の黙祷をしました"]]]]},
+  {id:"m_y_home",when:G=>CHAT_Y(G)>=4&&inCamp(G,"mali"),x:[
+   ["気づいたんです。もう何か月も、おうちが恋しくて泣いてないなって",[["ここも、もう家なんだよ",2,"…さっきおばあちゃんに「もう家に帰るね」って言ったんです。ジムのことでした"],["強くなったね",1,"はい～ でもおうちの毛布はまだ持ってます。ファーには内緒です"]]],
+   ["おばあちゃんに笑われました。家がふたつある人は、ごはんも二回だって",[["それはもう、やってるよね",2,"あっ！何年も前から先取りしてました～"],["今度はおばあちゃんを連れておいで",1,"来るそうです。石臼も持って。十キロあるんですけど"]]]]},
+  {id:"m_y_plant",when:G=>CHAT_Y(G)>=4&&inCamp(G,"mali"),x:[
+   ["生徒さんに聞かれたんです。どうしていつも笑っていられるの、って",[["本当のところは？",2,"…いつもじゃないです。しんどいときは、水がめの後ろに座りに行きます"],["マリだからだよ",1,"ふふ、それじゃメモしてくれませんよ～"]]],
+   ["だから、その子を水がめの後ろに連れて行きました。ここ、一緒に使っていいよって",[["優しいね",2,"今日、誰かがクッションを置いてくれてました。誰だろう…トラ柄だから、ファーですね～"],["蚊に気をつけてね",1,"蚊取り線香も置きました。だんだん豪華になってます"]]]]},
+ ],
+ rin:[
+  {id:"r_y_ants",when:G=>CHAT_Y(G)>=2&&inCamp(G,"rin"),x:[
+   ["今日、机の上のアリの行列を二時間見ていました。仕事を忘れました",[["何か結論は出た？",2,"十七番目は怠け者です。一周して手ぶらで帰ります。私は好きです"],["たまには休むのもいいよ",1,"はい。記録には「社外会議」と書きました"]]],
+   ["砂糖をひと粒置きました。翌日、ファーより時間に正確でした",[["新しい門下生ができたね",2,"全員合わせても一グラム未満です。まだ階級がありません"],["パソコンに入られないようにね",1,"もう入りました。一匹、Qキーの下に住んでいます"]]]]},
+  {id:"r_y_laugh",when:G=>CHAT_Y(G)>=2&&inCamp(G,"rin"),x:[
+   ["一週間、ジムの笑い声を数えました。平均一日四十一回です",[["リンは何回？",2,"…二回です。どちらもあなたが柱にぶつかったときです"],["一番多いのは誰？",1,"マリです。でも音量はファーが一番です。バイクと同じ数値でした"]]],
+   ["私が来る前は、みんな感じていても、誰も書かなかったのでしょう",[["いいことを書き留めてくれて、ありがとう",2,"…新しい列を足しました。名前は「今日はよかった」です"],["それで、どうするの？",1,"何もしません。ただ持っておくためのデータは初めてです"]]]]},
+  {id:"r_y_fringe",when:G=>CHAT_Y(G)>=2&&inCamp(G,"rin"),x:[
+   ["定規を使って前髪を自分で切りました。誤差は二ミリです",[["誰も気づかないよ",2,"マリは一秒で気づきました。そして「かわいい」と。…その単位は持っていません"],["写真見せて",1,"送りました。グリッド線も入れておきました"]]],
+   ["今日、三人に声をかけられました。説明を用意していたのに、褒めて行ってしまいました",[["褒め言葉に説明はいらないよ。受け取るだけ",2,"…「ありがとうございます」。言ってみました。0.8秒で済みます"],["次は美容院でもいいんじゃない",1,"美容師さんは話しかけてきます。評価不能なリスクです"]]]]},
+  {id:"r_y_wrong",when:G=>CHAT_Y(G)>=3&&inCamp(G,"rin"),x:[
+   ["今日、二か月ぶりに予測を外しました",[["悲しい？",2,"逆です。うれしいんです。まだ知らないことが残っているという意味ですから"],["何を外したの？",1,"あなたがお昼を忘れると予測しました。二皿食べていましたね"]]],
+   ["なので、明日の予測はやめてみました。その欄は空白です",[["じゃあ明日は、統計なしで会おう",2,"…了解です。ペンだけ持っていきます。…ペンも置いていきます"],["空白も気が楽でしょ",1,"その空欄をもう七回見ました。練習中です"]]]]},
+  {id:"r_y_mask",when:G=>CHAT_Y(G)>=3&&inCamp(G,"rin"),x:[
+   ["昨夜、フェイスパックを試しました。お手洗いに行く途中でファーに会いました",[["ファーはどうだった？",2,"私を拝みました。そして、もう冷蔵庫のお菓子を盗み食いしないと誓いました"],["それで、肌は？",1,"潤いは十二パーセント上がりました。ジムの静けさは、それ以上です"]]],
+   ["まだファーには私だと言っていません。お菓子が五日間そろっています",[["ふたりだけの秘密にしよう",2,"…こういう秘密は初めてです。楽しいですね"],["かわいそうだから教えてあげて",1,"あと二日です。一週間分のデータが欲しいので"]]]]},
+  {id:"r_y_handstand",when:G=>CHAT_Y(G)>=3&&inCamp(G,"rin"),x:[
+   ["逆立ちができるようになりました。四秒です",[["逆さまの世界はどう？",2,"リングの下が見えました。ファーの飴が七つ隠してありました"],["首に気をつけて",1,"マットを三枚敷いて、カティに見張ってもらいました。カティは隣で逆立ちしていました"]]],
+   ["練習する理由はありません。試合の役にも立ちません。ただ、やりたかったんです",[["それが一番いい理由だよ",2,"…メモしました。見出しは「理由のいらない理由」です"],["次の目標は何秒？",1,"五秒です。欲張りません"]]]]},
+  {id:"r_y_joke",when:G=>CHAT_Y(G)>=4&&inCamp(G,"rin"),x:[
+   ["冗談の練習をしています。十個言って、笑ってもらえたのは一個です",[["どれがウケたの？",2,"「冗談です」です。…本気で言ったのですが"],["一割なら上出来だよ",1,"マネージャーの平均は六パーセントです。私がリードしています"]]],
+   ["ひとつ試させてください。…統計学者はなぜ幽霊を怖がらないのでしょう",[["どうして？",2,"一回見ただけでは、結論を出せないからです。…笑いましたね。見ました"],["幽霊にはデータがないから？",1,"…そちらの方がいいですね。メモします"]]]]},
+  {id:"r_y_page",when:G=>CHAT_Y(G)>=4&&inCamp(G,"rin"),x:[
+   ["三十冊目のノートが終わりました。新しいノートは、最初のページを白いままにしています",[["どうして空けたの？",2,"どの見出しにも入らないことのためです。最近、増えてきました"],["表紙はどんな柄？",1,"茶トラ猫です。理由は、割引。…と、かわいいから"]]],
+   ["今日、最初のページに言葉がひとつ入りました",[["なんて書いたか、聞いてもいい？",2,"「足りている」です。…今のままで、何も欠けていないという意味で"],["秘密のままでもいいよ",1,"はい。でも、見に来たら、ノートは閉じません"]]]]},
+ ],
+ ploy:[
+  {id:"p_y_cookie",when:G=>CHAT_Y(G)>=2&&inCamp(G,"ploy"),x:[
+   ["今日クッキーを焼いてみたの。硬すぎて、カティがすね当てにしてる",[["ひとつ食べさせて",2,"…先に牛乳に十分つけて。あなたの歯の責任は取れないから"],["火が強すぎた？",1,"気合いが強すぎたの。四十分こねた"]]],
+   ["二回目は柔らかくできたわ。マリが見張りで、生地に触るのは五分までって",[["力、抜けるようになったね",2,"…生地にはね。人には、まだ練習中"],["私の分も取っておいて",1,"六枚取っておいたの。ファーが二枚残してくれたわ"]]]]},
+  {id:"p_y_kite",when:G=>CHAT_Y(G)>=2&&inCamp(G,"ploy"),x:[
+   ["今日、マリに凧あげに誘われたの。断ったんだけど…今は私の凧の方が高い",[["勝ってるね",2,"まだ。マリはそもそも競ってないのよ。尻尾に鈴を付けただけ"],["いい風？",1,"ええ。風って、遊べるものだったのね。忘れてた"]]],
+   ["糸が切れて、凧が飛んでいったの。不思議ね…腹が立たなかった",[["ほかの場所も見たかったんだよ",2,"…ええ。手まで振ったの。誰にも言わないで"],["新しいのを買おうか？",1,"もうマリが買ってきたわ。タコの柄。私に選ぶ権利はなし"]]]]},
+  {id:"p_y_sunday",when:G=>CHAT_Y(G)>=2&&inCamp(G,"ploy"),x:[
+   ["今日、八時に起きたの。九年ぶりよ",[["どんな気分？",2,"まず焦った。それから寝返りを打って、あと十分寝たわ。…最高だった"],["具合悪いの？",1,"クルー・デーンにも聞かれて、おでこに手を当てられたわ"]]],
+   ["遅い朝の日差し、部屋にきれいに入るのね。ずっと住んでたのに、初めて見た",[["来週もまた寝坊してね",2,"…予定に入れたわ。「日曜：何もなし」"],["ほかのみんなは起きてた？",1,"ファーはまだ。あの子はこの道のプロだから"]]]]},
+  {id:"p_y_market",when:G=>CHAT_Y(G)>=3&&inCamp(G,"ploy"),x:[
+   ["ファーと市場に行ったの。ファーは半額まで値切った。私は定価で払って、なぜかチップまで置いてきた",[["お店の人、喜んだだろうね",2,"ええ。マンゴーを三つおまけしてくれた。ファーが、知らないうちに勝ってるって"],["一回値切ってみたら？",1,"やってみたわ。「四十でどう？」って。三十の品だったけど"]]],
+   ["仕事を聞かれて、ムエタイって答えたら、大笑いされたの",[["優しそうに見えるからだよ",2,"…そんなこと言われたの、初めて。またマンゴーを買いに行くわ"],["試合に招待したら？",1,"チケットを渡したの。半額に値切られたわ"]]]]},
+  {id:"p_y_smile",when:G=>CHAT_Y(G)>=3&&inCamp(G,"ploy"),x:[
+   ["カメラマンに笑ってと言われたの。笑ったのに「いつでもどうぞ」って",[["プロイの笑顔は、よく見ないとね",2,"…絵画みたいに言うのね。褒め言葉として受け取るわ"],["面白いことを考えてみて",1,"ファーが窓の格子にはまったときのことを思い出したの。笑いすぎてブレたわ"]]],
+   ["選ばれたのは、そのブレた写真。一番私らしいって",[["私もそれを選ぶよ",2,"…じゃあ、一枚あげる。ジムの入口には貼らないでね"],["動いてないのもきれいだよ",1,"知ってる。…冗談よ。ファーにそう答えろって教わったの"]]]]},
+  {id:"p_y_shy",when:G=>CHAT_Y(G)>=3&&inCamp(G,"ploy"),x:[
+   ["ミットを打とうとしない生徒がいてね。だから、隣にただ座ってた",[["それで、どうなった？",2,"二十分後に、靴ひもの結び方を聞かれたの。授業中ずっと、ひもの話をしたわ"],["気長にね",1,"ええ。昔の私なら、もう腕立てをさせてた"]]],
+   ["今日、一回だけミットを打ったの。とても軽く。聞こえたよって言ったわ",[["いい先生だね",2,"…あの頃の私が、してほしかったことをしてるだけ"],["すぐ上手くなるよ",1,"上手くならなくてもいいの。明日も来てくれれば"]]]]},
+  {id:"p_y_braid",when:G=>CHAT_Y(G)>=4&&inCamp(G,"ploy"),x:[
+   ["三つ編みを二センチ切ったの。一日中、誰も気づかなかった",[["軽くなった感じがしたよ",2,"…気づいてたの？ なら言ってよ。あなたの前を七回も通ったのに"],["二センチは分からないよ",1,"リンは気づいたわ。2.1センチだって"]]],
+   ["この髪、試合を始めた頃からなの。切る勇気がなかった。切ってみたら、何も起きなかったわ",[["強いのは、髪のおかげじゃないからね",2,"…そうね。来年は三センチ切るかも。私、せっかちだから"],["短くするの？",1,"五十歳になったら、また聞いて"]]]]},
+  {id:"p_y_list",when:G=>CHAT_Y(G)>=4&&inCamp(G,"ploy"),x:[
+   ["昔のリストを見つけたの。「三十歳までにすること」。二十項目、全部ムエタイのこと",[["新しく書いてみる？",2,"書いたわ。その一「朝ごはんをゆっくり食べる」。今朝できた"],["いくつ達成した？",1,"十九。最後は「休めるようになる」…何年も残ってる"]]],
+   ["その二は「海に行って、砂浜を走らない」",[["証人として一緒に行くよ",2,"決まりね。走り出したら止めて。…追いつければ、だけど"],["それは難しいね",1,"タイトルマッチより難しいわ"]]]]},
+ ],
+ fah:[
+  {id:"f_y_drive",when:G=>CHAT_Y(G)>=2&&inCamp(G,"fah"),x:[
+   ["車の免許試験受けた！駐車で落ちた。コーンを三つ倒した",[["コーンは無事？",2,"真ん中のは自分で起き上がったんだよ！根性ある。ジムに誘いたい"],["次は受かるよ",1,"当然！コーンの名前は全部聞いといた。ちゃんと謝れるように"]]],
+   ["受かった!! 今度は一個も当ててない！…ゴミ箱には当てたけど、試験の範囲外",[["最初はどこに行く？",2,"…迎えに行くに決まってるじゃん。ヘルメット持ってきて、念のため"],["ゆっくり運転してね",1,"すっごくゆっくりだよ！自転車のおばあちゃんに二回抜かれた"]]]]},
+  {id:"f_y_zen",when:G=>CHAT_Y(G)>=2&&inCamp(G,"fah"),x:[
+   ["プロイに瞑想を教わった。四十八秒できた！",[["四十九秒目に何を考えたの？",2,"ソーセージ。…勝手に浮かんできたの！呼んでない！"],["思ったより長いね",1,"はあ！？何秒だと思ってたの！…十秒！？失礼！"]]],
+   ["今日は二分できた！プロイは寝てただけって言うけど",[["寝てても、落ち着いてるってことだよ",2,"でしょ！悟ったんだよ。…ちょっといびきかいただけ"],["明日は目を開けてやってみて",1,"やった！三分間ヤモリとにらめっこ。負けた"]]]]},
+  {id:"f_y_coin",when:G=>CHAT_Y(G)>=2&&inCamp(G,"fah"),x:[
+   ["見て！コインを消すマジックができた！…本当に消えた。見つからない",[["本物のマジシャンよりすごい",2,"当然！…でも十バーツだよ。もったいない"],["袖の中は？",1,"あった!! マジシャンの仲間なの！？"]]],
+   ["クラスの子に見せたら、宿題も消してって頼まれた",[["それで、やったの？",2,"そのマジックは「終わらせる」って名前で、そしたら勝手に消えるって言った。…かっこよくない！？"],["子どもたちに好かれてるね",1,"クルー・デーンの耳から飴を出せるから！本人も不思議がってる"]]]]},
+  {id:"f_y_guitar",when:G=>CHAT_Y(G)>=3&&inCamp(G,"fah"),x:[
+   ["ギター、三つコード弾けるようになった！隣の犬も一緒に歌ってる",[["バンド組みなよ",2,"もう組んだ！「三コードと一匹」。ドラムは机をたたくパイリン"],["歌ってるの？ やめてって言ってるの？",1,"…は、はあ！？しっぽ振ってるもん！…弾き終わったときに"]]],
+   ["昨日の夜、みんなの前で弾いた。終わったらしーん…そのあと、もう一回って言われた",[["本当によかったからだよ",2,"…そんなストレートに言わないでよ！言い返す準備してたのに！"],["それしか弾けないからでしょ",1,"こら！…まあそう。四つ目は今練習中！"]]]]},
+  {id:"f_y_bet",when:G=>CHAT_Y(G)>=3&&inCamp(G,"fah"),x:[
+   ["カティと賭けた。一週間ソーセージ禁止。二日目。雲がソーセージに見える",[["できるって信じてる",2,"…そう言われたら負けられないじゃん！ひどい！…ありがと"],["負けたらどうなるの？",1,"一日中カティを「お姉ちゃん」って呼ぶ。…絶対イヤ！"]]],
+   ["七日目！勝った！カティがソーセージを一袋持ってきた。待ってたんだって",[["いい友達だね",2,"…うん。だから一回だけ「お姉ちゃん」って呼んだ。一回だけ！内緒！"],["何本食べた？",1,"袋の数で聞いて"]]]]},
+  {id:"f_y_dawn",when:G=>CHAT_Y(G)>=3&&inCamp(G,"fah"),x:[
+   ["今夜は寝ない！ジムの屋根で日の出を見る！",[["毛布持っていきなよ",2,"二枚持ってきた！…誰か来るかもだし。別に誰ってわけじゃないけど！"],["明日練習だよ",1,"分かってるって！若いから平気！"]]],
+   ["…五時五十分に寝た。起きたら七時、太陽が顔の真ん前",[["太陽の方が見に来てくれたんだよ",2,"…おっ、そのセリフいい！そうやって話す。そっちの方が断然かっこいい！"],["また今度だね",1,"次は昼から寝る！作戦は完璧！"]]]]},
+  {id:"f_y_auntie",when:G=>CHAT_Y(G)>=4&&inCamp(G,"fah"),x:[
+   ["今日、市場の子に「おばちゃん」って呼ばれた!! 聞いてる！？ おばちゃん!!",[["市場で一番かっこいいおばちゃんだね",2,"おばちゃんはなし！…かっこいい、だけもらっとく"],["その子、いくつ？",1,"四歳！…じゃあ誰でも年寄りか。よし、許す"]]],
+   ["その子、クラスに入ってきた。「白い髪のおばちゃんに習う」ってママに言ったんだって",[["ファーを選んだんだよ",2,"…まあ…ね。だからその子にだけ、おばちゃんを許す。その子だけ！"],["ちゃんと教えてあげてね",1,"最初の技はもう教えた。かっこよく立つ。すごく大事"]]]]},
+  {id:"f_y_note",when:G=>CHAT_Y(G)>=4&&inCamp(G,"fah"),x:[
+   ["練習を手伝ってくれたお礼を、カティにメモで書いた。…で、靴の中に隠した",[["直接言えばいいのに",2,"言ったよ！メモで！…口が動かなかったんだもん"],["カティは見つけた？",1,"見つけた。二日間、小石だと思って足を引きずってた"]]],
+   ["今日、自分の靴にもメモが入ってた。「どういたしまして。足がすごく痛いです」",[["大事に取っておいて",2,"…スマホケースに入れた！たまたま空いてただけ！"],["返事書きなよ",1,"書いた。もう片方の靴に。バランスってやつ！"]]]]},
+ ],
+};
+for(const id in CHAT_LATER)CHAT[id].push(...CHAT_LATER[id]);
 
 /* v1.91.122 (Man): Baiyok and Pailin become characters you can grow close to — chat, gifts, time together, heart scenes and love —
    once the camp has fought her often and beaten her more often than not (6 bouts, 4 wins, any of our fighters).
@@ -23133,10 +23285,18 @@ const actStars=(G,k)=>{const T=ACT_TIERS[k];if(!T)return "";const t=actTier(G,k)
 /* v1.91.517 (Man: "too small to read, odd empty space, no progress bar, no categories — back to the plain two columns; just put the 4 I press most on top with a pixel clock"):
    one list — the 4 most used first (clock at the bottom right), then minigames together, the rest, and the next one to open */
 const CLOCK_PX=pxIcon(["...kkkkk...","..kwwwwwk..",".kwwwrwwwk.","kwwwwrwwwwk","kwwwwrwwwwk","kwwwwrrrwwk","kwwwwwwwwwk",".kwwwwwwwk.","..kwwwwwk..","...kkkkk..."],{k:"#e8b84a",w:"#fff4d6",r:"#c8283c"}).replace('class="pxi"','class="pxi clockpx"');
+/* v1.91.572 (Man, 28 Dec: "put the latest activity in front, or one that suits the camp"): when the camp has a real need the activity that answers it comes first with the reason on it, then the last one done; with no need the last one done is first */
+const ACT_FIX={money:{fightnight:4000,coachclinic:5000,tourist:3500,ladies:2500,kids:1800,stall:1200,class:1000},rest:{spa:20,clinicday:15,massage:12,rest:4},mood:{waikhru:8,merit:5,massage:3,repair:3,drum:3},tape:{tape:1}};
+const actCan=k=>{const a=CAMP_ACTIONS[k];return !!a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt))&&!campActLocked(G,a)&&!(a.cost>0&&G.cash<a.cost);};
+function actLast(){const k=(G.actHist||[])[0];return k&&actCan(k)?k:null;}
+function actRec(){if(typeof G==="undefined"||!G||G.casual)return null;const R=roster(G).filter(f=>!isAway(G,f.id));if(!R.length)return null;const av=q=>R.reduce((n,f)=>n+(f[q]||0),0)/R.length,best=(t,why)=>{const M=ACT_FIX[t],k=Object.keys(M).filter(actCan).sort((a,b)=>M[b]-M[a])[0];return k?{k,why}:null;};
+  const out=Math.max(1,upkeep(G)+wages(G)),fat=av("fatigue"),soon=(G.bookings||[]).filter(b=>G.F[b.a]&&G.F[b.a].camp==="player"&&b.week-G.week<=1);
+  return (fat>=50?best("rest","チームが疲れている"):null)||(G.cash<out*4||(weeklyNet(G)<0&&G.cash<out*10)||((G.season||1)===1&&G.week<=3)?best("money","ジムの資金が少ない"):null)||(av("morale")<45?best("mood","チームの士気が低い"):null)||(soon.some(b=>!(G.scoutAbs&&G.scoutAbs[b.b]!=null))?best("tape","試合が近い"):null);}
+const actFront=()=>{const r=actRec(),l=actLast();return [...new Set([r&&r.k,l].filter(Boolean))];};
 const actTop=()=>{const H=G.actHist||[],C=G.actN||{};return [...new Set([...Object.keys(C),...H])].filter(k=>{const a=CAMP_ACTIONS[k];return a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt))&&!campActLocked(G,a);}).sort((x,y)=>(C[y]||1)-(C[x]||1)||(H.indexOf(x)<0?99:H.indexOf(x))-(H.indexOf(y)<0?99:H.indexOf(y))).slice(0,4);};
 {const _cah=campActsHTML;campActsHTML=function(){if(UI.modal&&UI.modal.pick)return _cah.apply(this,arguments);
-  const all=Object.entries(CAMP_ACTIONS).filter(([k,a])=>a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt))),T=actTop();
-  const card=([k,a])=>{const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost;return `<button class="actbtn ${lock?"lockd":""} ${a.mg&&!lock?"mg":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||poor?"disabled":""}>${a.mg&&!lock?`<span class="mgtag">${JOY_PX}MINIGAME</span>`:""}<b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:(typeof actGive==="function"&&actGive(k))||actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small>${T.includes(k)?CLOCK_PX:""}</button>`;};
+  const all=Object.entries(CAMP_ACTIONS).filter(([k,a])=>a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt))),FR=actFront(),RC=actRec(),TP=actTop(),T=[...FR,...TP.filter(k=>!FR.includes(k))];
+  const card=([k,a])=>{const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost;return `<button class="actbtn ${lock?"lockd":""} ${a.mg&&!lock?"mg":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||poor?"disabled":""}>${RC&&RC.k===k&&!G.campUsed?`<span class="recotag">おすすめ · ${RC.why}</span>`:""}${a.mg&&!lock?`<span class="mgtag">${JOY_PX}MINIGAME</span>`:""}<b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:(typeof actGive==="function"&&actGive(k))||actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small>${TP.includes(k)?CLOCK_PX:""}</button>`;};
   const op=all.filter(([k,a])=>!campActLocked(G,a)&&!T.includes(k)).sort((x,y)=>(y[1].mg?1:0)-(x[1].mg?1:0)),lk=all.filter(([k,a])=>campActLocked(G,a)).sort((x,y)=>(w1Of(G,x[1])||0)-(w1Of(G,y[1])||0)||actNear(x[1])-actNear(y[1]));
   return `<h2>ジムの活動</h2><p class="meta">週に1つ選べます</p><div class="acts">${[...T.map(k=>[k,CAMP_ACTIONS[k]]),...op,...lk.slice(0,1)].map(card).join("")}</div>`;};}
 {const _da=doCampAction;doCampAction=function(G,k){const n=_da.apply(this,arguments);if(n!=null&&G&&k){G.actHist=[k,...(G.actHist||[]).filter(x=>x!==k)].slice(0,8);G.actN=G.actN||{};G.actN[k]=(G.actN[k]||0)+1;}return n;};}
@@ -25787,7 +25947,7 @@ function smReplay(n,i){const A=STORY_ARCS[n-1],x=A&&A.nodes&&A.nodes[i];if(!x||U
   const finish=()=>{G=real;UI.replay=null;UI.scene=null;UI.fight=null;UI.modal=back;try{render();}catch(e){}};
   try{playScene([head,...steps],finish,{bg:(typeof EV_BG!=="undefined"&&EV_BG[x.ev])||(e&&e.bg)||x.bg||"camp",look:(e&&e.look)||"casual",evId:x.ev});}catch(er){console.error("replay",er);finish();}}
 /* ---- the map ---- */
-function smImg(bg){if(!bg)return "";const f=typeof BGIMG!=="undefined"&&BGIMG[bg]?BGIMG[bg]:/\.webp$/.test(bg)?bg:"bg_"+bg+".webp";return (typeof ASSET!=="undefined"?ASSET:"")+f;}
+function smImg(bg){if(!bg)return "";/* the training hall has no picture of its own name: it is whichever hall the camp has now */const f=bg==="gym"&&typeof gymBg==="function"?gymBg():typeof BGIMG!=="undefined"&&BGIMG[bg]?BGIMG[bg]:/\.webp$/.test(bg)?bg:"bg_"+bg+".webp";return (typeof ASSET!=="undefined"?ASSET:"")+f;}
 function smArcBg(A){return smImg(A.bg&&A.bg.replace(/^bg_/,""))||smImg(A.bg);}
 /* v1.91.557 (Man 26 Dec): an arc that branches (Arc 4): one road in, four regions side by side, one road out.
    Cells are [row, 0–1 across]; phones climb from the bottom, wider screens run left to right. A lane = belts → her own story (extra) → the title. */
@@ -27820,24 +27980,7 @@ XMODAL.flskill=m=>{const f=G.F[m.id];if(!f)return {body:"",foot:true};const L=f.
    ${got.length?`<ul class="flgot">${got.slice(0,4).map(([n,a,b])=>`<li><b>${esc(n)}</b><span>${a?`ランク${a} ▸ ${b}`:`新・ランク${b}`}</span></li>`).join("")}${got.length>4?`<li><b>ほか${got.length-4}つ</b></li>`:""}</ul>`:`<p class="meta">このスタイルにはまだ使えない。先に能力を鍛えよう</p>`}
    <div class="mfoot"><button class="btn ghost" data-act="fighter" data-id="${f.id}" data-v="skill">自分で選ぶ</button><button class="btn primary big" data-act="flupgo" data-id="${f.id}" data-v="${sel}" ${got.length?"":"disabled"}>このスタイルにする</button></div>`};};
 
-/* ---------- 4 the week sheet ---------- */
-/* nothing is dropped: letters, scenes and choices stay where they were, this only lines up the doors */
-const flIdle=()=>!!(G&&!G.ended&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&!UI.creator&&!UI._iris&&!document.getElementById("minibag")&&!document.getElementById("xmg"));
-let FL_T=0;
-function flWait(){clearTimeout(FL_T);if(!UI.flNext)return;let n=0;const go=()=>{if(!UI.flNext||!G)return;if(!flIdle()){n=0;FL_T=setTimeout(go,300);return;}if(++n<2){FL_T=setTimeout(go,220);return;}UI.flNext=0;UI.tab="home";UI.modal={type:"flweek"};render();};FL_T=setTimeout(go,200);}
-function flWeekHTML(){flApply();const R=roster(G),row=(t,b,btn,ok)=>`<div class="flw${ok?" ok":""}"><small>${t}</small><b>${b}</b>${btn||(ok?"<i class=\"flok\" aria-label=\"完了\">✓</i>":"")}</div>`,bt=(a,t,x="")=>`<button class="btn sm" data-act="${a}" ${x}>${t}</button>`;
-  const todo=R.filter(f=>flMine(f)&&!trLocked(f)),L=[];
-  L.push(row("練習",todo.length?`${todo.length}人が未設定`:flTr()?"自動で設定済み":"設定済み",todo.length?bt("tlockall","前と同じ"):"",!todo.length));
-  const mine=(G.bookings||[]).filter(b=>G.F[b.a]&&G.F[b.a].camp==="player").sort((a,b)=>a.week-b.week),now=mine.filter(b=>b.week===G.week),nx=mine[0],un=now.filter(b=>!b.planSet);
-  const vs=b=>`${esc(G.F[b.a].name)} vs ${esc(G.F[b.b].name.split(" ")[0])}`;
-  if(now.length)L.push(row("今夜の試合",now.map(vs).join("<br>"),un.length?bt("flplan","おまかせ"):"",!un.length));
-  else if(nx)L.push(row("次の試合",`${vs(nx)}・あと ${nx.week-G.week}週`,"",true));
-  else L.push(row("試合",G.offers&&G.offers.length?`${G.offers.length}件の申し込みあり`:"今週は試合なし",G.offers&&G.offers.length?bt("tab","選ぶ",'data-v="fights"'):"",!(G.offers&&G.offers.length)));
-  const used=G.campUsed&&CAMP_ACTIONS[G.campUsed],k=(G.actHist||[])[0],a=k&&CAMP_ACTIONS[k],can=a&&!a.hidden&&!a.mg&&!(a.yt&&!ytIn(G,a.yt))&&!campActLocked(G,a)&&!(a.cost>0&&G.cash<a.cost);
-  L.push(used?row("ジム活動",esc(used.name),"",true):`<div class="flw two"><small>ジム活動</small><b>まだ選んでいない</b><span>${can?bt("flact",`${esc(a.name)}をもう一度${a.cost>0?` ${fmt(a.cost)}`:""}`,`data-v="${k}"`):""}${bt("flacts",can?"ほかを選ぶ":"選ぶ")}</span></div>`);
-  const m=mailBadge();if(m)L.push(row("新しい手紙",`${m}通`,bt("flmail","読む")));
-  const n=fightsNow();return `<h2>第${Math.min(G.week,52)}週</h2><div class="flweek">${L.join("")}</div><div class="mfoot"><button class="btn ghost" data-act="closeModal">ジムへ</button><button class="btn primary big" data-act="endgo">${n?`試合へ！${n>1?` (${n} 試合)`:""} ▸`:"今週を終える ▸"}</button></div>`;}
-XMODAL.flweek=()=>({body:flWeekHTML(),foot:false});
+/* v1.91.572 (Man, 28 Dec: "this summary page is very confusing, take it out"): the week sheet after the report is gone; the camp page already says what comes next */
 
 /* ---------- 4b "is everyone set?" before the week ends ---------- */
 /* v1.91.561 (Man, 27 Dec: "when they press to go and fight, pop up once with everyone's training set automatically, they confirm, then the training results, then the fight"):
@@ -27865,7 +28008,6 @@ Object.assign(ACT,{
 {const bk=(n,when)=>{const o=ACT[n];if(!o)return;ACT[n]=function(){const M=UI.modal,go=UI.tgBack&&(!when||when(M)),r=o.apply(this,arguments);if(go&&!UI.modal&&G&&!UI.montage&&!UI.fight){UI.modal={type:"trgo"};render();}return r;};};
  bk("closeModal",M=>M&&(M.type==="tpick"||M.type==="drill"||M.type==="advice"));bk("dskip");bk("tlock");
  const _w=ACT.endweek;ACT.endweek=function(){if(G&&!G.casual&&!UI.skipWarn&&!(G.dm&&!G.dm.done&&G.dm.wk===G.week)&&tgNeed()){UI.tgP=null;UI.tgBack=0;UI.tgKeep=false;UI.modal={type:"trgo"};AU.sfx("ui");render();return;}return _w.apply(this,arguments);};
- const _g=ACT.endgo;ACT.endgo=function(){if(UI.modal&&UI.modal.type==="flweek"&&tgNeed()){UI.skipWarn=false;return ACT.endweek();}return _g.apply(this,arguments);};
  const _t=ACT.tab;ACT.tab=function(){UI.tgBack=0;return _t.apply(this,arguments);};}
 
 /* ---------- 5 fights ---------- */
@@ -27900,20 +28042,14 @@ Object.assign(ACT,{
  flskill:d=>{UI.modal={type:"flskill",id:d.id};AU.sfx("ui");render();},
  flbanx:()=>{flS(G).skOff=gameWeek(G);save();render();},
  flaim:d=>{const f=G.F[d.id],li=+d.v,m=UI.modal;if(!f||!m)return;AU.sfx("ui");if(li!==heroLine(f)&&flStySim(f,li).mode!=="add"){UI.modal={type:"flsty",id:d.id,li,back:{type:"flskill",id:d.id}};render();return;}UI.modal={type:"flskill",id:d.id,li};render();},
- flnext:()=>{UI.flNext=1;ACT.closeModal();flWait();},
- flplan:()=>{for(const b of G.bookings||[]){const f=G.F[b.a];if(!f||f.camp!=="player"||b.planSet||b.week!==G.week)continue;let A=null;try{A=planAdvice(b);}catch(e){}if(A&&PLANS[A.pl]){b.plan=A.pl;b.tac={...(b.tac||{}),target:A.tg||"body"};b.planSet=true;}}AU.sfx("plan");save();render();},
- flact:d=>{UI.flNext=1;UI.modal=null;ACT.campact({v:d.v});flWait();},
- flacts:()=>{UI.flNext=1;ACT.campacts({});flWait();},
- flmail:()=>{UI.flNext=1;ACT.mail({});flWait();},
  flend:()=>flFinish()});
 /* "next" pressed on the page it points to goes one step further: the next fighter's sheet, the first offer */
 {const _g=ACT.ewgo;ACT.ewgo=function(d){const at=UI.tab,r=_g.apply(this,arguments);if(at!==UI.tab||UI.modal)return r;
    if(at==="train"){const f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x));if(f){UI.tview="cards";ACT.tpick({id:f.id});}}
    else if(at==="fights"&&typeof document!=="undefined"){UI.fsub="offers";render();const e=document.querySelector('main [data-act="accept"],main [data-act="consider"]');if(e){e.scrollIntoView({block:"center",behavior:"smooth"});e.classList.add("flping");setTimeout(()=>e.classList.remove("flping"),1200);}}
    return r;};}
-{const _t=ACT.tab;ACT.tab=function(){if(UI.modal&&UI.modal.type==="flweek")UI.modal=null;UI.flNext=0;return _t.apply(this,arguments);};
- const _s=ACT.fspeed;ACT.fspeed=function(){const r=_s.apply(this,arguments);SETTINGS.fspd=UI.speed;saveSettings();return r;};
- const _e=endWeek;endWeek=function(){flApply();UI.flNext=0;try{for(const b of G.bookings||[])if(b.week===G.week&&G.F[b.a]&&G.F[b.b]){sheetFor(G.F[b.a]);sheetFor(G.F[b.b]);}}catch(e){} /* tonight's sprites load while the week plays */return _e.apply(this,arguments);};
+{const _s=ACT.fspeed;ACT.fspeed=function(){const r=_s.apply(this,arguments);SETTINGS.fspd=UI.speed;saveSettings();return r;};
+ const _e=endWeek;endWeek=function(){flApply();try{for(const b of G.bookings||[])if(b.week===G.week&&G.F[b.a]&&G.F[b.b]){sheetFor(G.F[b.a]);sheetFor(G.F[b.b]);}}catch(e){} /* tonight's sprites load while the week plays */return _e.apply(this,arguments);};
  const _r=render;render=function(){if(typeof G!=="undefined"&&G&&(G.flow&&(G.flow.tr||G.flow.fp))&&!UI.fight&&!UI.scene&&!UI.montage)flApply();return _r.apply(this,arguments);};}
 UI.speed=[1,2,3].includes(SETTINGS.fspd)?SETTINGS.fspd:1;
 
@@ -27938,7 +28074,11 @@ const OF_CAP=8*3600e3,OF_RATE=[3,6,14,26];
 const ofLv=G=>Math.min(3,(G.fac&&G.fac.shop)||0);
 const ofKinds=G=>{const M=merchOf(G);return LIVE_ITEMS.filter(it=>it.open(G)&&(M.st[it.k]||0)>0).sort((a,b)=>(M.st[b.k]||0)-(M.st[a.k]||0)).slice(0,Math.max(2,SHOP_KINDS[ofLv(G)]||0));};
 const ofStock=G=>ofKinds(G).reduce((n,it)=>n+(merchOf(G).st[it.k]||0),0);
-function ofSale(G){const S=flS(G),now=Date.now(),lv=ofLv(G);if(!S.shopAt)S.shopAt=now-OF_CAP;if(S.shopAt>now)S.shopAt=now; /* first time: a full counter; a clock set back starts again */
+/* v1.91.572 (Man, 28 Dec: "at the start there should be no real shop yet, or one that earns very little: a wooden shack selling old shirts from Grandpa Chai's days" — then "go"): until the goods page opens, two old shirts a day at 60 baht, no star shards, and the real stock is not touched */
+const OF_OLD={n:2,p:60},ofOld=()=>typeof featOn==="function"&&!featOn("merch");
+const OF_OLDSAY=["お客さん「チャイじいさんの頃のシャツは、今のより生地がいい」","買った人は田植えに着ていくそうです。光栄だ、とのこと","このシャツは、カティが生まれる前から畳んであった"];
+function ofSale(G){if(ofOld()){const S=flS(G),now=Date.now();if(!S.shopAt)S.shopAt=now-OF_CAP;if(S.shopAt>now)S.shopAt=now;const el=Math.min(OF_CAP,now-S.shopAt),n=Math.floor(OF_OLD.n*el/OF_CAP+1e-6);return {n,rev:n*OF_OLD.p,cut:{},dust:0,full:el>=OF_CAP,h:el/3600e3,lv:0,old:1};}
+  const S=flS(G),now=Date.now(),lv=ofLv(G);if(!S.shopAt)S.shopAt=now-OF_CAP;if(S.shopAt>now)S.shopAt=now; /* first time: a full counter; a clock set back starts again */
   const el=Math.min(OF_CAP,now-S.shopAt),K=ofKinds(G),st={...merchOf(G).st},cut={};let n=Math.min(ofStock(G),Math.floor(OF_RATE[lv]*(typeof fanMul==="function"?fanMul(G):1)*el/OF_CAP+1e-6)),got=0,rev=0;
   while(got<n){let any=0;for(const it of K){if(got>=n)break;if(st[it.k]>0){st[it.k]--;cut[it.k]=(cut[it.k]||0)+1;got++;rev+=it.price;any=1;}}if(!any)break;}
   return {n:got,rev,cut,dust:got>=3?Math.min(4,1+Math.floor(got/8)):0,full:el>=OF_CAP,h:el/3600e3,lv};}
@@ -27946,15 +28086,17 @@ function ofSale(G){const S=flS(G),now=Date.now(),lv=ofLv(G);if(!S.shopAt)S.shopA
 const OF_C={r:"#d8343a",R:"#a8222c",w:"#f7efe0",W:"#d8cbb2",k:"#2a1a10",y:"#ffe07a",Y:"#d99a2b",b:"#7ab8ff",B:"#3a6fc0",n:"#a86a35",N:"#7d4a22",d:"#4b2a1e",o:"#f7a850",O:"#cf7426",c:"#fff3e0",p:"#ff8fa0",e:"#2a1a10",g:"#ffd65a",G:"#c98a1a",h:"#fff6c8",v:"#ff5a7a"};
 const ofG=(rows,x,y,c)=>`<g class="${c}">${rows.map((r,j)=>r.replace(/([^.])\1*/g,(m,q,i)=>`<path fill="${OF_C[q]}" d="M${x+i} ${y+j}h${m.length}v1h-${m.length}z"/>`).match(/<path[^>]*>/g)||[]).map(q=>q.join("")).join("")}</g>`;
 const ofStall=c=>`<svg class="ofst ${c||""}" viewBox="0 0 22 17" shape-rendering="crispEdges" aria-hidden="true">${ofG(["dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd"],4,5,"o0")}${ofG([["kk"],["kk"],["kk"],["kk"],["kk"],["kk"]].map(q=>q[0]+"............"+q[0]),3,5,"o0")}<g class="ofcat">${ofG(["o.....o","oo...oo","ooOoOoo","ooooooo","ooooooo","coopooc",".ccccc."],7,5,"o1")}${ofG(["e...e","e...e"],8,8,"ofeye")}${ofG(["O...O"],8,9,"ofwink")}${ofG(["oc","oo","oo","oo"],14,7,"ofpaw")}</g>${ofG(["yy.yy","yyyyy",".YYY."],2,9,"ofi1")}${ofG(["bb.bb","bbbbb",".BBB."],15,9,"ofi2")}${ofG(["kkkkkkkkkkkkkkkkkkkk","knnnnnnnnnnnnnnnnnnk","kNnnNnnNnnNnnNnnNnNk","knnnnnnnnnnnnnnnnnnk","kkkkkkkkkkkkkkkkkkkk"],1,12,"o0")}${ofG(["..rrrwwwrrrwwwrrr..",".rrrrwwwrrrwwwrrrr.","rrrrwwwwrrrwwwwrrrr","RRRRWWWWRRRWWWWRRRR"],1.5,0,"o0")}${ofG(["rrrr.www.rrr.www.rrr"],1,4,"ofhem")}${ofG([".gg.","ghgG","ghgG",".GG."],9,8,"ofpop")}</svg>`;
+/* Grandpa's shack: crooked posts, a patched roof, two faded shirts on a line, the same cat, asleep on the plank */
+const ofShack=c=>`<svg class="ofst ofold ${c||""}" viewBox="0 0 22 17" shape-rendering="crispEdges" aria-hidden="true">${ofG(["dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd"],4,5,"o0")}${ofG(["NN............nn","NN............nn","NN............nn",".NN..........nn.",".NN..........nn.",".NN..........nn.",".NN..........nn.",".NN..........nn."],3,4,"o0")}${ofG(["kkkkkkkkkkkk"],5,6,"o0")}${ofG(["WW.WW","WWWWW",".WWW.",".WRW."],5,7,"ofi1")}${ofG(["BB.BB","BBBBB",".BBB.",".BWB."],12,7,"ofi2")}<g class="ofcat">${ofG(["o.o......","ooo.ooooo","oooooOoOo","coooooooo"],7,9,"o1")}${ofG(["e.e"],7,11,"ofzz")}</g>${ofG(["kkkkkkkkkkkkkkkkkkk","NNNnNNNNNNnNNNNNnNN","kkkkkkkkkkkkkkkkkkk"],1.5,13,"o0")}${ofG(["..nnnnNnnnnnNnnnn...",".nNnnnnnkkknnnnNnnn.","nnnnNnnnkWknnnnnnnnn","NkNNkNNNkkkNNkNNNkNN"],1,1,"o0")}</svg>`;
 const OF_COIN=`<svg class="ofcoin" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#7a4d08" d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z"/><path fill="#ffd65a" d="M2 1h4v1h1v4H6v1H2V6H1V2h1z"/><path fill="#fff3b8" d="M2 2h1v3H2zM3 1h2v1H3z"/><path fill="#c98a1a" d="M4 3h1v2H4z"/></svg>`;
 function ofHTML(){if(!flOk()||typeof merchOf!=="function"||!G.F)return "";let s;try{s=ofSale(G);}catch(e){return "";}
-  const need=Math.max(2,Math.ceil(OF_RATE[s.lv]*.25)),show=s.n>=need,left=ofStock(G)-(show?s.n:0),coming=(merchOf(G).inc||[]).length,low=left<Math.max(3,OF_RATE[s.lv]*.6)&&!coming;if(!show&&!low)return "";
-  return `<div class="ofbox">${show?`<button class="ofb${s.full?" full":""}" data-act="ofclaim" aria-label="ジム前の店の売上を受け取る ${fmt(s.rev)}">${ofStall()}<span><small>ジム前の店 売上 ${s.n}個</small><b>${OF_COIN}${fmt(s.rev)}${s.dust?`<i>✦ ${s.dust}</i>`:""}</b></span><em>タップで受取</em></button>`:""}${low?`<button class="oflow" data-act="merchopen"><span>${left?`店の在庫 残り ${left} 個`:"店の在庫なし"}</span><b>追加注文 ▸</b></button>`:""}</div>`;}
+  const need=Math.max(2,Math.ceil(OF_RATE[s.lv]*.25)),show=s.n>=need,left=ofStock(G)-(show?s.n:0),coming=(merchOf(G).inc||[]).length,low=!s.old&&left<Math.max(3,OF_RATE[s.lv]*.6)&&!coming;if(!show&&!low)return "";
+  return `<div class="ofbox">${show?`<button class="ofb${s.full?" full":""}" data-act="ofclaim" aria-label="ジム前の店の売上を受け取る ${fmt(s.rev)}">${s.old?ofShack():ofStall()}<span><small>${s.old?`おじいちゃんの古い小屋で売れたシャツ：${s.n} 匹`:`ジム前の店の売上：${s.n} 個`}</small><b>${OF_COIN}${fmt(s.rev)}${s.dust?`<i>✦ ${s.dust}</i>`:""}</b></span><em>タップで受取</em></button>`:""}${low?`<button class="oflow" data-act="merchopen"><span>${left?`店の在庫 残り ${left} 個`:"店の在庫なし"}</span><b>追加注文 ▸</b></button>`:""}</div>`;}
 ACT.ofclaim=()=>{const e=document.querySelector(".ofb"),s=ofSale(G);if(!s.n)return;const r=e?e.getBoundingClientRect():null,M=merchOf(G),d0=G.dust||0;
   for(const k in s.cut)M.st[k]-=s.cut[k];M.wk=M.wk||{rev:0,cost:0,shop:0};M.wk.rev+=s.rev;M.wk.shop=(M.wk.shop||0)+s.rev;G.cash+=s.rev;G.dust=d0+s.dust;flS(G).shopAt=Date.now();save();
   try{window.MTM_STATS&&MTM_STATS.track("shop_claim",{n:s.n,rev:s.rev,lv:s.lv,h:Math.round(s.h*10)/10});}catch(x){}
   const st=e&&e.querySelector(".ofst");if(st&&!JUICE_RM()){const q=st.getBoundingClientRect(),c=st.cloneNode(true);c.classList.add("ofbye");c.style.left=q.left+"px";c.style.top=q.top+"px";document.body.appendChild(c);setTimeout(()=>c.remove(),900);AU.sfx("ofmew");}
-  UI.cashFrom=r?{x:r.left+r.width*.5,y:r.top+r.height*.5,n:Math.min(18,8+Math.round(s.n/2))}:null;AU.sfx("gift");buzz(12);if(s.dust)ofDust(r,d0,s.dust);render();};
+  UI.cashFrom=r?{x:r.left+r.width*.5,y:r.top+r.height*.5,n:Math.min(18,8+Math.round(s.n/2))}:null;AU.sfx("gift");buzz(12);if(s.dust)ofDust(r,d0,s.dust);if(s.old)toast(OF_OLDSAY[gameWeek(G)%OF_OLDSAY.length]);render();};
 /* star shards have no counter on this page, so one drops in under the cash, counts up and leaves */
 function ofDust(r,from,n){if(typeof document==="undefined"||JUICE_RM())return;document.querySelectorAll(".ofdust").forEach(x=>x.remove());const c=document.querySelector(".cashbtn");if(!c)return;const q=c.getBoundingClientRect(),el=document.createElement("div");el.className="ofdust";el.innerHTML=`<i>✦</i><b>${from}</b>`;el.style.left=Math.round(q.left)+"px";el.style.top=Math.round(q.bottom+4)+"px";document.body.appendChild(el);
   for(let i=0;i<n;i++){const p=document.createElement("i");p.className="ofstar";p.textContent="✦";document.body.appendChild(p);const sx=(r?r.left+90:innerWidth/2)+i*14,sy=r?r.top+30:innerHeight/2;const a=p.animate([{transform:`translate(${sx}px,${sy}px) scale(.5)`,opacity:0},{transform:`translate(${sx+(i-n/2)*30}px,${sy-70}px) scale(1.3)`,opacity:1,offset:.4},{transform:`translate(${q.left+14}px,${q.bottom+14}px) scale(.7)`,opacity:1}],{duration:820,delay:320+i*110,easing:"cubic-bezier(.45,0,.7,.3)",fill:"both"});
@@ -28875,14 +29017,14 @@ ACT.cgift=d=>{const K=cgKinds();if(!K.length)return;const k=d&&K.includes(d.v)?d
 /* ================= v1.91.561 (Man, 27 Dec 2026): "when I poke somebody on the camp page, a pixel hand should do the poking; press and hold to pick her up, and each one reacts in her own way" =================
    Tap: the glove pokes, she hops and says a word (micro.js). Hold a third of a second: the glove takes her by the hair ribbon, she dangles and swings, and she lands wherever she is let go —
    in the ring she boxes, by the bag she hits it, next to somebody they talk. Kru Daeng is too heavy; the pets are stroked instead.
-   A toy and nothing else: no stats, no reward, nothing to do every day. Off for people who asked their phone for less motion, and in the rain. */
+   A toy and nothing else: no stats, no reward, nothing to do every day. Off for people who asked their phone for less motion. */
 const HD={id:null,mode:"",t0:0,x:0,y:0,px:0,py:0,ang:0,w:0,vx:0,vy:0,lt:0,lag:{},pk:null,du:[],hr:[],sup:0,n:0,tp:0,L:null};
 const HD_PX={"hp":["........kkkkk",".......kwwwwwkkkk",".kkkkkkkwwwwwwrrgk","kwwwwwwwwwwwwwrrgrk","kwwwwwwwwwwwwwrrgrk",".kkkkkkkwwwwwwrrgrk","......kwwkwwwwrrgrk","......kWWkwwwwrrgrk",".......kwwkwwWrrgrk",".......kWWkwWWrrgk","........kkWWWkkkk","..........kkk"],"ho":[".......krrggrrk",".......krrggrrk","......kkrrggrrkk",".....kwwwwwwwwwwk","....kwwwwwwwwwwwwk",".kkkwwwwwwwwwwwwwWk","kwwwwwwwwwwwwwwwwWk","kwwwwwwwkwwwkwwwkwWk",".kwwkkwwkwwwkwwwkwWk",".kwwkkwwkkwwkkwwkkWk","..kk.kwwk.kwwkkwwkk",".....kWWk.kWWk.kWWk","......kk...kk...kk"],"hc":["......krrggrrk","......krrggrrk",".....kkrrggrrkk","....kwwwwwwwwwwk","...kwwwwwwwwwwwwk","...kwwwwwwwwwwwWk","..kwwkwwkwwkwwkWk","..kwwkwwkwwkwwkWk","..kwWkwWkwWkwWkWk","...kkwkkwkkwkkWk","....kkkkkkkkkkk"]};
 const HD_C={k:"#1a1026",w:"#fff6e6",W:"#d9cfe6",r:"#e23b4e",g:"#f2c14e"};
 /* how each one hangs: which frames, how fast, how much she swings */
 const HD_T={kati:["knee",85,1],mali:["win",170,1.25],rin:["guard",0,.35],ploy:["punch",105,.8],fah:["win",110,1.7],x:["walk",80,1],limp:["idle",420,1.15]};
 const HD_UP={kati:["わわっ！浮いてます！","足が届かない！","まず蹴らせて！"],mali:["わぁ〜高い","もっともっと！","台所が見える〜"],rin:["…下ろしてください","予定にありません","高さ2メートルです"],ploy:["ちょっと！重いよ？","からかわないの","…みんな見てるよ"],fah:["飛んでるー！","べ、別に楽しくない！","もっと高く！早く！"],x:["きゃっ！","はなしてください！","浮いてる！"],limp:["はぁ…寝床まで運んで","運んでくれてありがとう"],hurt:["いたた…そっとお願いします"]};
-const HD_DN={kati:["着地成功！","練習に戻ります！"],mali:["もう一回いい？〜","どすん！えへへ"],rin:["記録しました","次は先に言ってください"],ploy:["髪がぐしゃぐしゃだよ","一回だけにしてよね"],fah:["もう一回！早く！","ふん！余裕！"],x:["ふんっ！","びっくりした！"],limp:["はぁ…はぁ…"],hurt:["いたた…"],ring:["リングに上がった！"],hey:["あれ、どこから来たの！"],c:["わしは80キロだぞ！","サンドバッグでも抱いてろ！","腰を痛めるぞ！"]};
+const HD_DN={kati:["着地成功！","練習に戻ります！"],mali:["もう一回いい？〜","どすん！えへへ"],rin:["記録しました","次は先に言ってください"],ploy:["髪がぐしゃぐしゃだよ","一回だけにしてよね"],fah:["もう一回！早く！","ふん！余裕！"],x:["ふんっ！","びっくりした！"],limp:["はぁ…はぁ…"],hurt:["いたた…"],ring:["リングに上がった！"],hey:["あれ、どこから来たの！"],rain:["びしょぬれー！","戻りまーす！","雨、降ってますよ！"],c:["わしは80キロだぞ！","サンドバッグでも抱いてろ！","腰を痛めるぞ！"]};
 const HD_PET={d:"くぅ〜ん",cat:"ゴロゴロ",rooster:"コッコッ",turtle:"…",otter:"きゅっきゅっ！"};
 Object.assign(CT_SAY,{rooster:["コケコッコー！"],turtle:["…"],otter:["きゅっ！"]});
 const hdPick=(L,n)=>L[n%L.length],hdMoodOf=f=>f.injury?"hurt":(f.fatigue||0)>=60?"limp":HD_UP[f.id]?f.id:"x",hdLine=(id,s)=>{CT.nh=1;CT.id=id;CT.tx=s;CT.t0=performance.now();};
@@ -28901,7 +29043,7 @@ function hdEnd(){const t=performance.now();if(HD.mode==="pat"||HD.mode==="heavy"
 /* the walkers that follow a fixed path stand still while a hand is on them, and carry on from the same spot */
 const hdLag=(k,t)=>(HD.lag[k]||0)+(HD.id===k&&(HD.mode==="pat"||HD.mode==="heavy")?t-HD.t0:0);
 function hdGrab(id){HD.want=null;if(HD.mode==="land"){HD.mode="";HD.id=null;}if(HD.mode||UI.modal||UI.scene||UI.tab!=="home"||!HD.L)return;const now=performance.now(),L=HD.L,f=G.F[id];
-  if(f){if(L.shelter||typeof GPASS!=="undefined"&&GPASS.t0>=0&&GPASS.fz.includes(id))return;const FB=fbStore(L),st=FB[id];if(!st||!st.pos)return;st.with=null;Object.assign(HD,{id,mode:"hold",t0:now,lt:now,x:st.pos[0],y:st.pos[1],ang:0,w:0,vx:0,vy:0,n:HD.n+1,m:hdMoodOf(f),say:now+2300});hdLine(id,hdPick(HD_UP[HD.m],HD.n));}
+  if(f){if(!L.shelter&&typeof GPASS!=="undefined"&&GPASS.t0>=0&&GPASS.fz.includes(id))return;const FB=fbStore(L),cp=CT.pos&&CT.pos[id],st=L.shelter?{pos:cp&&[cp[0],cp[1]+40]}:FB[id];if(!st||!st.pos)return;st.with=null;HD.bk=null;Object.assign(HD,{id,mode:"hold",t0:now,lt:now,x:st.pos[0],y:st.pos[1],ang:0,w:0,vx:0,vy:0,n:HD.n+1,m:hdMoodOf(f),say:now+2300});hdLine(id,hdPick(HD_UP[HD.m],HD.n));}
   else if(id==="c")Object.assign(HD,{id,mode:"heavy",t0:now,slip:0,n:HD.n+1});
   else{Object.assign(HD,{id,mode:"pat",t0:now,hn:0});if(HD_PET[id])hdLine(id,HD_PET[id]);}
   HD.sup=now+1e6;AU.resume();AU.sfx(id==="d"?"dog":id==="cat"?"cat":"hdup");buzz(18);if(G.flags)G.flags.hdTip=1;try{if(!HD.tr){HD.tr=1;window.MTM_STATS&&MTM_STATS.track("yard_pick",{who:f?(f.canon?id:"other"):id});}}catch(e){}}
@@ -28910,12 +29052,13 @@ function hdGround(x,y,L){const [rx,ry]=L.ring;if(x>rx+14&&x<rx+110&&y>ry-46&&y<r
 function hdLetGo(){const L=HD.L,g=hdGround(HD.x,HD.y,L);HD.sup=performance.now()+400;const d=Math.max(0,g.y-HD.y);HD.vy=clamp(HD.vy,-190,160);HD.vx=clamp(HD.vx,-210,210);if(g.k==="ring")HD.vx*=.25;
   const T=(-HD.vy+Math.sqrt(HD.vy*HD.vy+2*820*d))/820;Object.assign(HD,{mode:"fall",g,T:Math.max(.06,T),tf:performance.now(),a0:HD.ang,b:0,flip:Math.abs(HD.vx)>105&&T>.24?Math.sign(HD.vx):0});AU.sfx("tick");}
 function hdDust(x,y,n){for(let i=0;i<n;i++)HD.du.push({x,y,s:(i%2?1:-1)*(6+Math.random()*16),h:2+Math.random()*5,t:performance.now()});}
-function hdLand(f,t,L){const FB=fbStore(L),st=FB[f.id]||(FB[f.id]={}),x=HD.x,y=HD.g.y;let line=hdPick(HD_DN[HD.m],HD.n);Object.assign(st,{pos:[x,y],at:[x,y],act:"rest",end:t+3400,with:null,here:true,onTrack:false,lt:t});
+function hdLand(f,t,L){const FB=fbStore(L),st=FB[f.id]||(FB[f.id]={}),x=HD.x,y=HD.g.y;let line=hdPick(HD_DN[HD.m],HD.n);/* v1.91.572 (Man, 28 Dec: "I can't pick anybody up on the phone" — he was in the rainy months, where the hand was switched off): she can be lifted out from under the roof too, and runs back when she lands */if(L.shelter){HD.bk={id:f.id,x,y,t:t+720};hdLine(f.id,hdPick(HD_DN.rain,HD.n));HD.mode="land";HD.tl=t;return;}Object.assign(st,{pos:[x,y],at:[x,y],act:"rest",end:t+3400,with:null,here:true,onTrack:false,lt:t});
   if(!f.injury&&HD.m!=="limp"){let near=null;for(const k in FB){const o=FB[k];if(k!==f.id&&o.pos&&CT.pos[k]&&["rest","shadow","chat"].includes(o.act)&&Math.abs(o.pos[0]-x)<24&&Math.abs(o.pos[1]-y)<15){near=[k,o];break;}}
     if(HD.g.k==="ring"){st.act="shadow";st.end=t+9000;line=HD_DN.ring[0];}
     else if(Math.abs(x-L.bag[0])<20&&Math.abs(y-L.bag[1])<22){st.act="bag";st.slot=0;st.end=t+9000;}
     else if(near){const [k,o]=near,s=x<o.pos[0]?-1:1;Object.assign(st,{act:"chat",with:k,end:t+7000,at:[clamp(o.pos[0]+s*26,14,306),o.pos[1]]});Object.assign(o,{act:"chat",with:f.id,end:t+7000,at:[...o.pos],onTrack:false});HD.hey=[k,t+1250];}}
   hdLine(f.id,line);HD.mode="land";HD.tl=t;}
+function hdBack(id,t,x,y){const b=HD.bk;if(!b||b.id!==id)return null;const u=(t-b.t)/1100;if(u>=1){HD.bk=null;return null;}const q=Math.max(0,u);return [b.x+(x-b.x)*q,b.y+(y-b.y)*q,x<b.x];}
 function hdHand(P,k,x,y,u,fl){const R=HD_PX[k];R.forEach((r,j)=>{for(let i=0;i<r.length;){const c=r[i];let n=1;while(r[i+n]===c)n++;if(c!==".")P(fl?x+(20-i-n)*u:x+i*u,y+j*u,n*u+.12,u+.12,HD_C[c]);i+=n;}});}
 /* called for every fighter in the yard: true = she is in our hand (or on her way down) and has been drawn here */
 function hdYard(ctx,f,t,S,P,L,POS,D){const cv=ctx.canvas;if(L.lineup||!cv.dataset||cv.dataset.act!=="campmenu")return false;HD.L=L;
@@ -28923,7 +29066,7 @@ function hdYard(ctx,f,t,S,P,L,POS,D){const cv=ctx.canvas;if(L.lineup||!cv.datase
   if(!cv._hd){cv._hd=1;cv.addEventListener("touchmove",e=>{if(HD.mode&&e.cancelable)e.preventDefault();},{passive:false});cv.addEventListener("contextmenu",e=>{if(HD.mode||HD.want||performance.now()<HD.sup)e.preventDefault();});}
   {const v=cv.parentElement&&cv.parentElement.querySelector(".tripvan");if(v&&!v._hd){v._hd=1;v.addEventListener("touchmove",e=>{if(HD.mode&&e.cancelable)e.preventDefault();},{passive:false});v.addEventListener("contextmenu",e=>{if(HD.mode||HD.want||performance.now()<HD.sup)e.preventDefault();});}}
   if(HD.hey&&t>HD.hey[1]){if(POS[HD.hey[0]]&&!HD.mode)hdLine(HD.hey[0],HD_DN.hey[0]);HD.hey=null;}
-  if(HD.id!==f.id||!["hold","fall","land"].includes(HD.mode))return false;if(!G.F[HD.id]||L.shelter){hdEnd();return false;}
+  if(HD.id!==f.id||!["hold","fall","land"].includes(HD.mode))return false;if(!G.F[HD.id]){hdEnd();return false;}
   const dt=clamp((t-HD.lt)/1000,.001,.05);HD.lt=t;const T=HD_T[HD.m==="hurt"?"limp":HD.m]||HD_T.x;let sx=1,sy=1,row=T[0],fr=T[1]?Math.floor(t/T[1])%4:0;
   if(HD.mode==="hold"){const tx=clamp(HD.px,12,308),ty=clamp(HD.py+(HD.mouse?35:-13),50,176),k=1-Math.exp(-dt*17),ox=HD.x,oy=HD.y;HD.x+=(tx-HD.x)*k;HD.y+=(ty-HD.y)*k;const q=1-Math.exp(-dt*14);HD.vx+=((HD.x-ox)/dt-HD.vx)*q;HD.vy+=((HD.y-oy)/dt-HD.vy)*q;
     const tg=clamp(-HD.vx*.0052*T[2],-1.15,1.15)+Math.sin(t/420)*.05*T[2];HD.w+=((tg-HD.ang)*88-HD.w*6.2)*dt;HD.ang+=HD.w*dt;if(t>HD.say){HD.n++;HD.say=t+2400;hdLine(f.id,hdPick(HD_UP[HD.m],HD.n));AU.sfx("whrise"+(2+HD.n%4));}}
@@ -29860,8 +30003,8 @@ function abInfo(k,i,n){const a=CAMP_ACTIONS[k];if(!a)return "";const lock=campAc
    <p class="abft">${poor&&!lock&&!used?`<span class="no">あと${fmt(a.cost-G.cash)}</span>`:a.mg&&!lock&&!used?`<button class="abskip" data-act="abdo" data-v="${k}">ゲームを飛ばす · ${esc(a.skip||"")}</button>`:`<span>${i+1} / ${n}</span>`}</p>`;}
 {const _h=campActsHTML;campActsHTML=function(){const h=_h.apply(this,arguments),M=UI.modal;if(!M||M.pick||typeof G==="undefined"||!G)return h;const i0=h.indexOf('<div class="acts">');if(i0<0)return h;const head=h.slice(0,i0).replace("</h2>",`</h2>${abTog()}`),K=[...h.slice(i0).matchAll(/data-act="campick" data-v="(\w+)"/g)].map(m=>m[1]).filter(k=>CAMP_ACTIONS[k]);
   if(abView()==="grid"||K.length<2)return `<div class="abhead">${head}</div>${h.slice(i0)}`;
-  M.K=K;if(!M.at||!K.includes(M.at)){const w=abTour();M.at=w&&K.includes(w)?w:G.campUsed&&K.includes(G.campUsed)?G.campUsed:K[0];}const i=K.indexOf(M.at);
-  return `<div class="abhead">${head}</div><div class="abx" style="--ac:${abOf(M.at).ac}"><div class="abv" tabindex="0" role="listbox" aria-label="活動を選ぶ">${K.map((k,j)=>{const lk=campActLocked(G,CAMP_ACTIONS[k]);return `<div class="abit${lk?" lk":""}" data-i="${j}"><span class="abdk" aria-hidden="true"><i></i></span><button class="abcv" data-act="campick" data-v="${k}" role="option" aria-selected="${j===i}" aria-label="${esc(abName(k))}" ${lk?"disabled":""} style="--ac:${abOf(k).ac}"><canvas data-ab="${k}"></canvas>${CAMP_ACTIONS[k].mg&&!lk?`<span class="abmg">${JOY_PX}MINIGAME</span>`:""}${G.campUsed===k?`<span class="abok">✓ 済み</span>`:""}${lk?`<span class="ablk">${PIC("s_school")}</span>`:""}</button></div>`;}).join("")}</div>
+  const RC=G.campUsed?null:actRec(),LS=G.campUsed?null:actLast();M.K=K;if(!M.at||!K.includes(M.at)){const w=abTour();M.at=w&&K.includes(w)?w:G.campUsed&&K.includes(G.campUsed)?G.campUsed:K[0];}const i=K.indexOf(M.at);
+  return `<div class="abhead">${head}</div><div class="abx" style="--ac:${abOf(M.at).ac}"><div class="abv" tabindex="0" role="listbox" aria-label="活動を選ぶ">${K.map((k,j)=>{const lk=campActLocked(G,CAMP_ACTIONS[k]);return `<div class="abit${lk?" lk":""}" data-i="${j}"><span class="abdk" aria-hidden="true"><i></i></span><button class="abcv" data-act="campick" data-v="${k}" role="option" aria-selected="${j===i}" aria-label="${esc(abName(k))}" ${lk?"disabled":""} style="--ac:${abOf(k).ac}"><canvas data-ab="${k}"></canvas>${CAMP_ACTIONS[k].mg&&!lk?`<span class="abmg">${JOY_PX}MINIGAME</span>`:""}${G.campUsed===k?`<span class="abok">✓ 済み</span>`:""}${RC&&RC.k===k?`<span class="abrec">おすすめ · ${RC.why}</span>`:LS===k?`<span class="abrec last">前回やった</span>`:""}${lk?`<span class="ablk">${PIC("s_school")}</span>`:""}</button></div>`;}).join("")}</div>
    <div class="abinf">${abInfo(M.at,i,K.length)}</div></div>`;};}
 /* the guide may be asking for one activity by name: start on it */
 function abTour(){try{const s=gtStep&&gtStep();const m=s&&s.sel&&String(s.sel[0]).match(/campick"\]\[data-v="(\w+)"/);return m?m[1]:null;}catch(e){return null;}}

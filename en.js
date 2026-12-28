@@ -7629,7 +7629,7 @@ function campYard(ctx,G,t,S,P,L){
     let row=p.row,x,y,flip=false,fr=Math.floor(t/150+p.k*2)%4;
     if(row==="cycle")row=["guard","punch","knee","walk"][Math.floor(t/2200+p.k)%4];
     if(L.lineup){const n=PPL.length,span=Math.min(220,n*34);x=160-span/2+(p.pi+.5)*span/n;y=158+(p.pi%2)*4;row="win";fr=Math.floor(t/180+p.pi)%4;} /* v1.92: camp card — everyone lines up and cheers */
-    else if(L.shelter){const w=wander(60+p.k,t,L.shelter,5200);x=w.x;y=w.y;flip=w.flip;row=w.moving?"walk":"idle";}
+    else if(L.shelter){const w=wander(60+p.k,t,L.shelter,5200);x=w.x;y=w.y;flip=w.flip;row=w.moving?"walk":"idle";const hb=typeof hdBack==="function"?hdBack(p.f.id,t,x,y):null;if(hb){[x,y,flip]=hb;row="walk";fr=Math.floor(t/80)%4;}}
     else if(GP&&GP.down(p.f.id)){const st=fbStore(L)[p.f.id];x=st.pos[0];y=st.pos[1];const k=GP.fz.indexOf(p.f.id);POS["F"+k]=[x,y-40];
       if(GP.lying(p.f.id)){const f=p.f,dir=k%2?-1:1;POS["F"+k]=[x,y-22];
         D.push({y,f:()=>{ctx.save();ctx.translate(x*S,(y-7)*S);ctx.rotate(dir*Math.PI/2);ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor(f),ROW.idle,0,0,0+15*S,46*S,dir<0);ctx.restore();
@@ -9598,19 +9598,24 @@ function petSynth(c,out,t,kind){
   const noise=(a,{dur,f,q=1,type="bandpass",peak=.3})=>{const n=Math.floor(c.sampleRate*(dur+.05)),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
     const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();env(g,a,[[.005,peak],[dur,0]]);s.connect(fl);fl.connect(g);g.connect(out);s.start(a);s.stop(a+dur+.05);};
   const r=(x,y)=>x+Math.random()*(y-x);
-  if(kind==="cat"){const p=r(.95,1.1);/* "mee-ow": rises, opens, falls */
-    voice(t,{pitch:[[0,420*p],[.18,720*p],[.42,600*p],[.62,380*p]],amp:[[.05,.5],[.45,.42],[.62,0]],vib:9,vibHz:7,
-      formants:[[[700,1500,900],5,1.6],[[1800,2600,2000],6,1],[3200,8,.4]]});}
-  if(kind==="dog"){const p=r(.9,1.1);/* two short barks */
-    [0,.26].forEach((d,i)=>{const a=t+d,k=i?.92:1;voice(a,{pitch:[[0,330*p*k],[.03,420*p*k],[.13,210*p*k]],amp:[[.01,.75],[.08,.5],[.14,0]],formants:[[900,3,1.4],[2100,4,.7]],lp:3000});noise(a,{dur:.09,f:1300,q:.8,peak:.22});});}
-  if(kind==="rooster"){const p=r(.95,1.05);/* "ek-i-ek-ek-ek" — four quick notes, the last one long and falling */
-    const notes=[[0,.12,560,700],[.16,.12,680,820],[.32,.14,760,880],[.5,.62,900,560]];
-    notes.forEach(([d,dur,f0,f1])=>voice(t+d,{type:"sawtooth",pitch:[[0,f0*p],[dur*.4,f1*p],[dur,(d>.4?f1*.62:f0)*p]],amp:[[.02,.45],[dur*.8,.38],[dur,0]],vib:d>.4?14:0,vibHz:11,formants:[[1100,4,1.3],[2400,6,.6]],lp:4200}));}
-  if(kind==="turtle"){/* turtles are quiet: a slow munch and a bubble */
-    [0,.22,.44].forEach(d=>noise(t+d,{dur:.08,f:r(500,800),q:2,peak:.18}));
-    voice(t+.7,{type:"sine",pitch:[[0,260],[.18,520]],amp:[[.02,.35],[.18,0]]});voice(t+.86,{type:"sine",pitch:[[0,340],[.14,700]],amp:[[.02,.25],[.14,0]]});}
-  if(kind==="otter"){const p=r(.95,1.1);/* squeaky chirps */
-    [0,.13,.26,.5].forEach((d,i)=>voice(t+d,{type:"triangle",pitch:[[0,(1600+i*120)*p],[.05,(2500+i*150)*p],[.09,(1900+i*80)*p]],amp:[[.01,.35],[.07,.25],[.09,0]],formants:[[2400,2,1.4]]}));}
+  /* v1.91.572 (Man, 28 Dec: "the pets' sounds are not very cute, tune them a little"): young animals instead of grown ones — higher, shorter, softer at the edges, the last note asks for more.
+     Every call is a voiced throat with a round sine under it, so nothing buzzes */
+  const body=(a,pitch,amp)=>voice(a,{type:"sine",pitch,amp});
+  const cry=(a,pitch,amp,o)=>{voice(a,{pitch,amp,...o});body(a,pitch,amp.map(([d,v])=>[d,v*(o.b||.5)]));};
+  if(kind==="cat"){const p=r(.95,1.08),mew=(a,k,d,v)=>cry(a,[[0,600*k],[d*.3,960*k],[d*.65,900*k],[d,660*k]],[[d*.14,v],[d*.7,v*.8],[d,0]],{vib:12,vibHz:8,lp:5200,b:.55,formants:[[[650,1350,850],3.5,1.1],[[2300,3100,2500],5,.4]]});
+    /* a kitten: "miu~", then a small "mi?" */
+    mew(t,p,.34,.36);voice(t+.44,{type:"triangle",pitch:[[0,780*p],[.05,980*p],[.12,1240*p]],amp:[[.02,.24],[.08,.2],[.12,0]],lp:4200});}
+  if(kind==="dog"){const p=r(.95,1.08);/* a puppy: "yap yap", then a happy little whine that goes up */
+    [0,.17].forEach((d,i)=>{const a=t+d,k=p*(i?1.1:1);cry(a,[[0,480*k],[.022,800*k],[.1,430*k]],[[.008,.5],[.05,.36],[.1,0]],{lp:3600,b:.6,formants:[[1150,2.2,1],[2600,4,.35]]});noise(a,{dur:.035,f:1700,q:.7,peak:.07});});
+    voice(t+.42,{type:"triangle",pitch:[[0,640*p],[.07,720*p],[.18,1120*p]],amp:[[.03,.2],[.12,.18],[.18,0]],vib:10,vibHz:13,lp:3000});}
+  if(kind==="rooster"){const p=r(.97,1.05);/* a bantam: "kok kok, ku-kuu~", nothing shouted */
+    [[0,.06,560,700,.18],[.11,.06,560,700,.17],[.27,.1,740,900,.2],[.4,.36,1020,820,.2]].forEach(([d,u,f0,f1,v])=>cry(t+d,[[0,f0*p],[u*.35,f1*p],[u,(d>.35?f1*.86:f0)*p]],[[.015,v],[u*.7,v*.8],[u,0]],{vib:d>.35?10:0,vibHz:9,lp:3200,b:.7,formants:[[1000,2.4,1],[2100,4,.35]]}));}
+  if(kind==="turtle"){/* two quiet nibbles, three bubbles up a scale, a drop of light */
+    [0,.12].forEach(d=>noise(t+d,{dur:.05,f:r(700,900),q:2.4,peak:.08}));
+    [[.28,294,587],[.41,392,784],[.54,494,988]].forEach(([d,a,b],i)=>body(t+d,[[0,a],[.1,b]],[[.012,.3-i*.03],[.1,0]]));body(t+.7,[[0,1319],[.3,1319]],[[.006,.1],[.3,0]]);}
+  if(kind==="otter"){const p=r(.96,1.06);/* "kyu kyu… kyuu~?" — lower and rounder than before, so it squeaks without piercing */
+    [0,.13].forEach((d,i)=>voice(t+d,{type:"triangle",pitch:[[0,(1080+i*90)*p],[.03,(1560+i*110)*p],[.08,(1240+i*90)*p]],amp:[[.01,.28],[.055,.22],[.08,0]],lp:4200}));
+    voice(t+.32,{type:"triangle",pitch:[[0,1100*p],[.08,1480*p],[.17,1360*p],[.28,1860*p]],amp:[[.025,.27],[.2,.22],[.28,0]],vib:26,vibHz:15,lp:4400});}
 }
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
@@ -9618,7 +9623,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.571";
+const VERSION="1.91.572";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10682,12 +10687,14 @@ function planAdvice(b){const f=G.F[b.a],op=G.F[b.b];if(op&&op.a&&scouted(op.id))
   const a=f.a,av=Object.values(a).reduce((x,y)=>x+y,0)/Math.max(1,Object.keys(a).length),S=[["counter",(a.counter+a.iq)/2,"body","counter timing"],["outside",(a.kick+a.foot)/2,"legs","kicks and range control"],["clinch",(a.knee+a.clinch)/2,"body","knees and the clinch"],["pressure",(a.punch+a.elbow+a.stamina)/3,"head","punches and elbows"]].sort((x,y)=>y[1]-x[1])[0];
   return S[1]-av<.4?{pl:"balanced",tg:"body",why:"We don't know their style yet, so stay balanced"}:{pl:S[0],tg:S[2],why:`No tape yet, so this plays to ${f.name}'s strength: ${S[3]}`};}
 function fplanHTML(bid){const b=fpBooking(bid);if(!b)return "";const q=b===UI.qb;const f=G.F[b.a],op=G.F[b.b];if(!f||!op||!op.a)return `<h2>Fight plan</h2><p class="meta">This bout has no opponent record to plan against — it will use the balanced plan</p>`; /* v1.91.126: a bout whose opponent record is missing no longer breaks the plan sheet */const pl=UI.fpDraft.plan,tg=UI.fpDraft.target;const cp=scouted(op.id)?counterPreset(op):null;
+  /* v1.91.572 (Man, 28 Dec: "after watching the tape it should recommend down there too"): the advice follows the tape, and both rows of buttons carry its star */
+  const adv=coachOn()&&(UI.fpDraft.adv||scouted(op.id))?planAdvice(b):null,st=on=>on?"★ ":"";
   return `<h2>Fight plan · ${esc(f.name)} vs ${esc(op.name)}</h2>
    <div class="fp-h">${scouted(op.id)?`<span class="pill">${styName(op)}</span>${(()=>{const I=oppIntel(op);return `<span class="meta">Favors ${I.top}</span>`;})()}`:`<button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>Scout ${fmt(scoutCost(op.id))}</button><span class="meta">Scout to learn the weak spot</span>`}</div>${styMatchHTML(f,op)}
-   ${coachOn()?(UI.fpDraft.adv?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>Kru suggests: ${PLANS[UI.fpDraft.adv.pl].name} · ${TGT[UI.fpDraft.adv.tg]}</b><br>${esc(UI.fpDraft.adv.why)}</span></div>`:`<button class="btn fpadv" data-act="fpbest" data-id="${b.id}">Kru tip</button>`):""}
+   ${coachOn()?(adv?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>Kru suggests: ${PLANS[adv.pl].name} · ${TGT[adv.tg]}</b><br>${esc(adv.why)}</span></div>`:`<button class="btn fpadv" data-act="fpbest" data-id="${b.id}">Kru tip</button>`):""}
    ${flavorHTML(b)}
-   <h3>Plan</h3><div class="tgrid three">${Object.entries(PLANS).map(([k,p])=>{const rec=scouted(op.id)&&adviseCached(f.id,op.id,b.rounds||3).best===k;return `<button data-act="fpd" data-k="plan" data-v="${k}" aria-pressed="${pl===k}">${rec?"★ ":""}${p.name}</button>`;}).join("")}</div><p class="meta tdesc">${esc(PLANS[pl].desc)}</p>
-   <h3>Target</h3><div class="tgrid three">${Object.entries(TGT).map(([k,t])=>`<button data-act="fpd" data-k="target" data-v="${k}" aria-pressed="${tg===k}">${t}</button>`).join("")}</div>
+   <h3>Plan</h3><div class="tgrid three">${Object.entries(PLANS).map(([k,p])=>{return `<button data-act="fpd" data-k="plan" data-v="${k}" aria-pressed="${pl===k}">${st(adv&&adv.pl===k)}${p.name}</button>`;}).join("")}</div><p class="meta tdesc">${esc(PLANS[pl].desc)}</p>
+   <h3>Target</h3><div class="tgrid three">${Object.entries(TGT).map(([k,t])=>`<button data-act="fpd" data-k="target" data-v="${k}" aria-pressed="${tg===k}">${st(adv&&adv.tg===k)}${t}</button>`).join("")}</div>
    ${typeof crewPlanHTML==="function"?crewPlanHTML(b):""}
    ${cp&&!q&&!trLocked(f)?`<button class="cprep ${f.plan.preset===cp?"on":""}" data-act="preset" data-f="${f.id}" data-v="${cp}">${f.plan.preset===cp?"✓ Counter-training this week":"💡 Counter-train: "+PRESETS[cp].name}<small>${op.name}${COUNTER_WHY[cp]}</small></button>`:""}
    ${q?`<p class="meta center">${b.dm?"Tournament bouts run back to back. Set a plan and step in":"Letter fights start right away. Set a plan and go"}</p>`:""}
@@ -10893,7 +10900,7 @@ function peopleHTML(){const rgP=typeof REGION!=="undefined"&&REGION.peopleIds&&G
   return `<div class="card-h">${hg?`<p class="meta">Spend time with one person per week · Once you are close, they will sometimes text you first</p>`:""}${typeof featOn!=="function"||featOn("cards")?`<button class="btn sm gold albbtn" data-act="album">🃏 Card album ${Object.keys(G.cards||{}).length}/${Object.keys(CARDS).filter(k=>!CARDS[k].xl||xlShow(G,CARDS[k].c)).length}${Object.entries(G.cards||{}).some(([k,c])=>cardFresh(k,c)||cardCanUp(k,c))?'<i class="ndot"></i>':""}${typeof featTag==="function"?featTag("cards"):""}</button>`:""}${!hg?"":G.freeUsed?"<span class=\"pill\">Free time: used</span>":"<span class=\"pill gold\">Free time: 1 left</span>"}</div>
    <div class="plist">${met.map(f=>`<section class="px pcard"><button class="pthumb" data-act="fighter" data-id="${f.id}" data-v="${G.newLook&&G.newLook[f.id]&&f.camp==="player"&&f.canon&&KIT_MASK[f.id]?"look":"rel"}" aria-label="View profile of ${esc(f.name)}"><img src="${pCardSrc(f)}" alt="" loading="lazy">${G.newLook&&G.newLook[f.id]?"<i class=\"tdot2 nlk\" aria-label=\"New outfit\"></i>":""}${typeof rsBadge==="function"?rsBadge(G,f.id):""}</button>
      <div class="pbody"><div class="pnm"><b class="nm">${esc(f.name)}</b><span class="meta">${xl(f)?xlCamp(G,f):f.camp==="player"?(G&&G.casual&&G.casual.camp||"Sirichai Camp"):out(f)?esc(REGION.campOf(f.id)):f.camp==="rival"&&!f.indie?"Golden Tiger":"Independent"}${relTag(G,f)}</span></div>${hearts(f.bond,f)}${joinMeterHTML(f)}
-      <div class="pbtns">${typeof featOn==="function"&&!featOn("hang")?"":`<button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"Meet her in her region":isAway(G,f.id)?"Away":"Hang out"}</button>`}${typeof featOn!=="function"||featOn("gift")?`<button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"Given":"Gift"}</span>${typeof featTag==="function"?featTag("gift"):""}</button>`:""}<button class="btn sm chatb" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"New chat":isAway(G,f.id)?"Not answering":canChatLov(f)||canChatTell(f)?"Chat":(f.bond||0)<CHAT_BOND?"Not close yet":"No messages"}</span>${nw?'<i class="dot"></i><span class="twk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">Break up</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">Break up</button>`:""}</div></div></section>`).join("")}</div>`;}
+      <div class="pbtns">${typeof featOn==="function"&&!featOn("hang")?"":`<button class="btn sm primary" data-act="${xl(f)?"xhang":rgc(f)?"rghang":"hang"}" data-id="${f.id}" data-v="${f.id}" ${out(f)||G.freeUsed||isAway(G,f.id)?"disabled":""}>${out(f)?"Meet her in her region":isAway(G,f.id)?"Away":"Hang out"}</button>`}${typeof featOn!=="function"||featOn("gift")?`<button class="btn sm gold giftb" data-act="giftpick" data-id="${f.id}" ${out(f)||f.giftWeek===gameWeek(G)||isAway(G,f.id)?"disabled":""}>${PIX.gift}<span>${f.giftWeek===gameWeek(G)?"Given":"Gift"}</span>${typeof featTag==="function"?featTag("gift"):""}</button>`:""}<button class="btn sm chatb${(rgc(f)?G.chatIn&&G.chatIn[f.id]:canChat(f))||canChatTell(f)?"":" dim"}" data-act="${rgc(f)?"rgchat":"chat"}" data-id="${f.id}" data-v="${f.id}" ${rgc(f)?(G.chatIn&&G.chatIn[f.id]||canChatTell(f)?"":"disabled"):canChat(f)||canChatLov(f)||canChatTell(f)?"":"disabled"}>${(nw=>`${CHAT_PX}<span>${nw?"New chat":"Chat"}</span>${nw?'<i class="dot"></i><span class="twk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>':""}`)(rgc(f)?!!(G.chatIn&&G.chatIn[f.id]):canChat(f))}</button>${rgc(f)&&REGION.isLovC&&REGION.isLovC(G,f.id)?`<button class="btn sm" data-act="rgbreak" data-v="${f.id}">Break up</button>`:""}${xl(f)&&xlLov(G,f.id)?`<button class="btn sm" data-act="xbreak" data-v="${f.id}">Break up</button>`:""}</div></div></section>`).join("")}</div>`;}
 function hangHTML(id){const f=G.F[id],hlv=heartLv(f).lv;const pref=k=>f.know["act_"+k]==="like"?"<i class=\"likeb\">Likes</i>":f.know["act_"+k]==="dislike"?"<i class=\"disb\">Dislikes</i>":"";
   return `<h2>Time with ${esc(f.name)}</h2><p class="meta">Choose where to go together</p><div class="acts">${typeof hospDue==="function"&&hospDue(G,f.id)?`<button class="actbtn hspot" data-act="hosp" data-id="${f.id}" ${G.freeUsed?"disabled":""}><b>Visit her at the hospital</b><small>Still hurt for ${f.injury} more weeks · free</small></button>`:""}${Object.entries(ACTIVITIES).filter(([k,a])=>(!a.campOnly||f.camp==="player")&&(!a.heart||hlv>=10)).map(([k,a])=>{const lock=a.heart&&hlv<a.heart;return `<button class="actbtn${lock?" lockd":a.heart?" hspot":""}" data-act="date" data-id="${f.id}" data-v="${k}" ${lock||G.freeUsed||(a.cost>0&&G.cash<a.cost)?"disabled":""}><b>${a.heart?"♥ ":""}${a.name}${lock?"":pref(k)}</b><small>${lock?`🔒 Unlocks at ♥Lv.${a.heart}`:a.cost?fmt(a.cost):"Free"}</small></button>`;}).join("")}</div>`;}
 // v1.33: what each camp level brings, so upgrades feel like a goal
@@ -11680,7 +11687,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="souvgive"){body=souvGiveHTML(m.k);foot=false;}
   if(typeof XMODAL!=="undefined"&&XMODAL[m.type]){const r=XMODAL[m.type](m);body=r.body;foot=r.foot;}
   return `<div class="overlay" data-act="closeModalBg" data-sk="ov-${m.type}"><div class="px modal pxscroll m-${m.type}${m.type==="fighter"?" fpm t-"+(UI.ptab||"over"):""}" data-sk="modal-${m.type}" role="dialog" aria-modal="true"><button class="xbtn" data-act="closeModal" aria-label="Close">✕</button>${m.type==="fighter"?fswitchHTML(m.id):""}${body}
-    ${foot?`<div class="mfoot${m.type==="report"?" sticky":""}"><button class="btn ${m.type==="campacts"||m.type==="report"&&flOk()?"ghost":"primary"}" data-act="closeModal">${m.type==="report"&&flOk()?"To camp":m.type==="report"||m.type==="levelup"?"Continue ▸":m.type==="campacts"?"Later":"Close"}</button>${m.type==="report"&&flOk()?`<button class="btn primary flnx" data-act="flnext">Next week ▸</button>`:""}</div>`:""}</div></div>`;}
+    ${foot?`<div class="mfoot${m.type==="report"?" sticky":""}"><button class="btn ${m.type==="campacts"?"ghost":"primary"}" data-act="closeModal">${m.type==="report"||m.type==="levelup"?"Continue ▸":m.type==="campacts"?"Later":"Close"}</button></div>`:""}</div></div>`;}
 
 // ---------- montage ----------
 function montageHTML(){const M=UI.montage;
@@ -13248,13 +13255,13 @@ const ACT={
     render();if(D.taps<D.need){if(!UI.drillRAF)UI.drillRAF=requestAnimationFrame(drillLoop);}},
   dskip:()=>{const D=UI.drill;if(D&&!D.done&&D.taps<D.need){try{window.MTM_STATS&&MTM_STATS.track("drill",{skip:1,taps:D.taps,int:G.F[D.id]&&G.F[D.id].plan.intensity,quick:!!G.casual});}catch(e){}}UI.drill=null;UI.trSay=null;UI.modal=null;render();},
   fplan:d=>{const b=G.bookings.find(x=>x.id===d.id);if(!b)return;UI.fpDraft={plan:b.plan||"balanced",target:(b.tac&&b.tac.target)||"body"};UI.modal={type:"fplan",id:d.id};render();},
-  fpd:d=>{UI.fpDraft[d.k]=d.v;render();},
+  fpd:d=>{UI.fpDraft[d.k]=d.v;UI.fpDraft.hand=1;render();},
   fpok:d=>{const b=fpBooking(d.id);if(b){b.plan=UI.fpDraft.plan;b.tac={...(b.tac||{}),target:UI.fpDraft.target};b.planSet=true;if(b!==UI.qb)save();}const m=UI.modal;UI.modal=null;render();if(m&&m.after)m.after();},
   fpbest:d=>{const b=fpBooking(d.id);if(!b)return;const A=planAdvice(b);UI.fpDraft.plan=A.pl;UI.fpDraft.target=A.tg;UI.fpDraft.adv=A;AU.sfx&&AU.sfx("ui");render();},
   bplanb:d=>{const b=G.bookings.find(x=>x.id===d.id);if(!b)return;b.plan=d.v;save();render();},
   btgt:d=>{const b=G.bookings.find(x=>x.id===d.id);if(!b)return;b.tac={...(b.tac||{}),target:d.v};save();render();},ctac:d=>{UI.fight.F.A.tac[d.k]=d.v;render();},
   /* v1.91.80 (Man): send Rin to the other gym — free, a tape's worth of intel plus what she is drilling right now; Rin skips this week's training. Every 3 weeks. */
-  scout:d=>{const c=scoutCost(d.v),q=c?tapeQuip(d.v):"";if(!G.F[d.v]||G.cash<c||scouted(d.v))return;const free=rinFree()&&!staffHas(G,"tape");G.cash-=c;if(free)G.rinTapeAbs=gameWeek(G);G.scoutAbs=G.scoutAbs||{};G.scoutAbs[d.v]=gameWeek(G);save();toast(q?`Tape watched · tape seller: "${q}"`:"Tape scouted, Coach has noted the weak spots");render();},
+  scout:d=>{const c=scoutCost(d.v),q=c?tapeQuip(d.v):"";if(!G.F[d.v]||G.cash<c||scouted(d.v))return;const free=rinFree()&&!staffHas(G,"tape");G.cash-=c;if(free)G.rinTapeAbs=gameWeek(G);G.scoutAbs=G.scoutAbs||{};G.scoutAbs[d.v]=gameWeek(G);save();if(UI.modal&&UI.modal.type==="fplan"&&UI.fpDraft&&!UI.fpDraft.hand){/* nothing chosen by hand yet: what the tape says is set */const b=fpBooking(UI.modal.id),A=b&&b.b===d.v?planAdvice(b):null;if(A){UI.fpDraft.plan=A.pl;UI.fpDraft.target=A.tg;}}toast(q?`Tape watched · tape seller: "${q}"`:"Tape scouted, Coach has noted the weak spots");render();},
   corner:d=>{AU.sfx("ui");UI.fight.F.A.instr=d.v;playRound();},
   chint:()=>{UI.fight.hint=!UI.fight.hint;render();},
   repinfo:()=>{UI.modal={type:"repinfo"};render();},
@@ -16421,12 +16428,17 @@ CHAT.fah.push({id:"f_home_corner",when:G=>inCamp(G,"fah"),x:[
  ["The auntie ringside yelled 'oh' when Fah slipped the kick, and Fah hadn't even countered yet.",[["That was a nice slip. The crowd saw it.",2,"True! Fah will slip and counter the whole way next time, so Auntie shouts twice."],["Auntie must have been startled.",1,"Shocked and happy. Fah heard it."]]],
  ["The rice shop boss asked why Fah fights so pretty and doesn't ask for a higher fee. Fah said she'd ask for an extra fried egg first.",[["The fee is negotiable, but the fried egg is not.",2,"Exactly! Fah will fight to earn both."],["Did you get fried eggs?",1,"Two of them. Worth a bit more than a bonus."]]] ]});
 // v1.91.348: is there anything she hasn't told you yet? (a fresh everyday topic, or a story beat that's due)
-function chatFresh(G,id){const L=CHAT[id]||[],seen=(G.chatSeen||{})[id]||[],W=G.chatWkAbs||{};return L.some(t=>(!t.when||t.when(G))&&(t.need?t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep)):!seen.includes(t.id)));}
+/* v1.91.572 (Man, 28 Dec: "do hearts rise too fast, do chats come too often? they will repeat and it gets too easy" — then "go"): one girl a week at most and the same story not again for two years. A chat is worth about 1.5 hearts-points after BOND_MUL, so half as many chats is half the points; what a line pays is not touched */
+const CHAT_BACK=104,CHAT_GAP=6;
+function chatDue(G,id,t){if(t.when&&!t.when(G))return false;if(t.need&&!t.need(G))return false;if(!((G.chatSeen||{})[id]||[]).includes(t.id))return true;const W=G.chatWkAbs=G.chatWkAbs||{},k=id+":"+t.id;if(W[k]==null)W[k]=gameWeek(G);return gameWeek(G)-W[k]>=Math.max(t.rep||0,CHAT_BACK);}
+function chatFresh(G,id){return (CHAT[id]||[]).some(t=>chatDue(G,id,t));}
+/* news that cannot wait: a bout, a flood, a festival, a story of the region. The weather and a tired day can */
+const CHAT_NEWS=/_(lost|won|final|beaten|dm|flood|loan|loy|loyw|mgr|naka|vector|lv1|join|prom)$/,chatHot=(G,id)=>(CHAT[id]||[]).some(t=>t.need&&CHAT_NEWS.test(t.id)&&chatDue(G,id,t));
 // v1.91.348: when an old story comes round again, she knows she has told it before
 const CHAT_AGAIN={kati:"I've told you this one before, haven't I… I just want to tell it again.",mali:"Did I already tell you this~? Oh well, hear it again!",rin:"Duplicate data. I'm aware. …But I wanted to talk to you.",ploy:"Same story as before. …Still want to talk.",fah:"Fah told you already?… Fah didn't forget! Fah just wants to tell it again!",prod_B:"I've told you this before, haven't I? …Let me tell it once more.",pailin:"I'm repeating myself, aren't I. Never mind. Hear it again."};
 function chatTopic(G,id){const L=CHAT[id]||[];G.chatSeen=G.chatSeen||{};const seen=G.chatSeen[id]||[],ok=t=>!t.when||t.when(G);
-  const hot=t=>/_(lost|won|final|beaten)$/.test(t.id)?0:1;const W=G.chatWkAbs||{};const ctx=L.filter(t=>ok(t)&&t.need&&t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep))).sort((p,q)=>hot(p)-hot(q));if(ctx.length)return ctx[0];
-  const gen=L.filter(t=>ok(t)&&!t.need&&!seen.includes(t.id));if(gen.length)return gen[(G.week+G.seed)%gen.length];
+  const hot=t=>/_(lost|won|final|beaten)$/.test(t.id)?0:1;const nw=t=>seen.includes(t.id)?1:0,ctx=L.filter(t=>t.need&&chatDue(G,id,t)).sort((p,q)=>nw(p)-nw(q)||hot(p)-hot(q));if(ctx.length&&!nw(ctx[0]))return ctx[0];
+  const gen=L.filter(t=>ok(t)&&!t.need&&!seen.includes(t.id));if(gen.length)return gen[(G.week+G.seed)%gen.length];if(ctx.length)return ctx[0];
   const all=L.filter(t=>ok(t)&&!t.need).sort((a,b)=>seen.indexOf(a.id)-seen.indexOf(b.id));return all[0]||L.find(ok);}
 // v1.27: she texts first, now and then, once you're close enough; an unread chat waits for you
 const CHAT_BOND=15;
@@ -16434,14 +16446,18 @@ const CHAT_BOND=15;
 const REL_FLOOR=[0,20,40,75];
 const missGap=(G,id)=>{const f=G.F[id];if(!f||f.lastTouch==null)return 0;return absWeek(G)-f.lastTouch;};
 function bondFade(G){G.relT=G.relT||{};for(const id of CANON_IDS){const f=G.F[id];if(!f||!f.met)continue;if(f.lastTouch==null){f.lastTouch=absWeek(G);continue;}
-  const gap=absWeek(G)-f.lastTouch;if(gap<4)continue;const mine=f.camp==="player",rate=mine?.5:.25,floor=REL_FLOOR[G.relT[id]||0]||0;
+  const gap=absWeek(G)-f.lastTouch;if(gap<8)continue;/* v1.91.572: she writes less often now, so a quiet spell lasts longer before it costs anything */const mine=f.camp==="player",rate=mine?.5:.25,floor=REL_FLOOR[G.relT[id]||0]||0;
   if((f.bondX||0)>0)continue;/* v1.86: past the first 100 the bond no longer fades */if(f.bond>floor)f.bond=Math.max(floor,Math.round((f.bond-rate)*100)/100);}}
-function chatWeekly(G){bondFade(G);G.chatIn=G.chatIn||{};G.chatLast=G.chatLast||{};const rng=mulberry32(G.seed*31+G.week*7+3);
+function chatDeal(G){G.chatIn=G.chatIn||{};G.chatLast=G.chatLast||{};const rng=mulberry32(G.seed*31+G.week*7+3);
   for(const id of CANON_IDS){const f=G.F[id];if(!f||!f.met||G.chatIn[id]||isAway(G,id))continue;
-    {const L=CHAT[id]||[],seen=(G.chatSeen||{})[id]||[],W=G.chatWkAbs||{};if((f.bond||0)>=8&&gameWeek(G)-(G.chatLastAbs?.[id]??-999)>=1&&L.some(t=>(!t.when||t.when(G))&&t.need&&/_(lost|won|dm|flood|loan|miss|loy|loyw)$/.test(t.id)&&t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep)))){G.chatIn[id]=G.week;continue;}}
-    if((f.bond||0)<CHAT_BOND)continue;
-    if(gameWeek(G)-(G.chatLastAbs?.[id]??-999)<(chatFresh(G,id)?3:6))continue; /* v1.91.348: nothing new to say → she texts half as often */if(rng()<.3+((f.bond||0)>=50?.1:0))G.chatIn[id]=G.week;}
+    if((f.bond||0)>=8&&(CHAT[id]||[]).some(t=>t.need&&/_(lost|won|dm|flood|loan|miss|loy|loyw)$/.test(t.id)&&chatDue(G,id,t))){G.chatIn[id]=G.week;continue;}
+    if((f.bond||0)>=CHAT_BOND&&rng()<.3+((f.bond||0)>=50?.1:0))G.chatIn[id]=G.week;}
   if(typeof xlWeekly==="function")xlWeekly(G);}
+/* everyone who would like to write puts a name down (the five, the two late arrivals, the regional champions); one of them gets the week: whoever has something to tell first, then whoever has been quiet longest */
+function chatWeekly(G){bondFade(G);const had={...(G.chatIn||{})};chatDeal(G);const now=gameWeek(G),last=id=>now-((G.chatLastAbs||{})[id]??-999),N=[...new Set([...Object.keys(G.chatIn).filter(id=>had[id]==null),...(G.chatCand||[]).filter(id=>had[id]==null)])];delete G.chatCand;for(const id of N)delete G.chatIn[id];
+  const gap=id=>chatHot(G,id)?2:(!CANON_IDS.includes(id)||isPartner(G,id))?4:CHAT_GAP,C=N.filter(id=>G.F[id]&&chatFresh(G,id)&&last(id)>=gap(id)).sort((a,b)=>(chatHot(G,b)?1:0)-(chatHot(G,a)?1:0)||last(b)-last(a));
+  /* spread out: the week after a chat is quiet unless somebody has news */
+  if(C.length&&(chatHot(G,C[0])||now-(G.chatDealt??-9)>=2)){G.chatIn[C[0]]=G.week;G.chatDealt=now;}}
 const chatLen=f=>3+((f.bond||0)>=40?1:0)+((f.bond||0)>=70?1:0);
 const canChat=f=>!!(f&&f.met&&G.chatIn&&G.chatIn[f.id]&&!isAway(G,f.id));
 /* v1.91.75 (Man): champions have phones — what used to come as their personal letters arrives as chat messages (shown first next time the chat opens) */
@@ -17174,6 +17190,142 @@ CHAT.fah.push({id:"f_s_tired",need:G=>inCamp(G,"fah")&&!G.F.fah.injury&&(G.F.fah
 CHAT.fah.push({id:"f_s_hurt",need:G=>inCamp(G,"fah")&&(G.F.fah.injury||0)>0,rep:16,x:[["Cut my eyebrow a bit. Five stitches. Doesn't hurt. Totally fine.", [["Five stitches isn't 'a bit'. Rest till it closes.", 2, "...Fine, fine. You fuss like Grandma."], ["That's cool.", 1, "Right?! I think so too."], ["Be more careful.", 0, "I didn't get hit on purpose!"]]], ["Sitting around makes me cranky. I'll go fix Grandma's motorbike.", [["Go, but keep your face away from the engine. Oil in the cut.", 2, "...Thought it through, huh. Okay, I'll wear a cap."], ["Rest first.", 1, "I am resting. I'm sitting right here."], ["You can fix bikes?", 0, "Are you looking down on me?!"]]], ["When I got hurt, Kati brought me food every meal... Don't tell Kati I was happy.", [["I won't. But you can tell her yourself.", 2, "...I don't know how. I'll buy her milk tea instead."], ["Kati's really kind.", 1, "Well... yeah."], ["Already told her", 0, "Youuuu!!"]]]]});
 CHAT.fah.push({id:"f_s_streak",need:G=>inCamp(G,"fah")&&(G.F.fah.wst||0)>=3,rep:20,x:[["Another winning streak! Told you I'm good. Anyone who doubts it, come at me.", [["Good, and getting better every fight.", 2, "...Nice thing to say. I'll get even better, watch."], ["Calm down.", 1, "I don't do calm!"], ["You'll lose soon.", 0, "Youuu!"]]], ["Someone online called me 'ring thug'. Should I be mad?", [["Don't be mad. Let your next fight answer.", 2, "Let the fight answer... yeah. I like that."], ["Sounds cool.", 1, "It does sound cool."], ["Isn't it true?", 0, "Want a kick?!"]]], ["To celebrate, I want to ride the bike out for Thai barbecue. You coming?", [["Yes, but I'm driving. You're still worn out.", 2, "...Fine. Just this once I'll ride on the back."], ["Let's go", 1, "Great! Don't be late."], ["I'll pass.", 0, "Then I'm going alone! ...Tch."]]]]});
 CHAT.fah.push({id:"f_s_pre",need:G=>{if(!inCamp(G,"fah")||G.F.fah.injury)return false;const b=(G.bookings||[]).filter(x=>x.a==="fah").sort((p,q)=>p.week-q.week)[0];return !!b&&b.week-G.week>=0&&b.week-G.week<=1;},rep:16,x:[["Fight's in a few days. I'm not nervous. I just skipped rope a thousand times, that's all.", [["A thousand is plenty. Save it for the ring.", 2, "...Fine. Saving it to hit hard."], ["It's okay to be nervous.", 1, "I said I'm not nervous!"], ["Another thousand.", 0, "Are you trying to kill me?!"]]], ["My opponent loves mind games. I'll smirk back harder.", [["Smirk all you want, but keep your guard. Smirking into an elbow isn't cool.", 2, "...Haha, true. Smirk and keep the guard up."], ["Ignore her.", 1, "Hard, but I'll try."], ["Trash-talk her back.", 0, "I'll get fined!"]]], ["If I win, you have to let me give you a new nickname.", [["Deal. But no dog names.", 2, "...You saw through me again. I'll think of another."], ["What name?", 1, "Secret! Win first, then I'll tell you."], ["No way.", 0, "Chicken!"]]]]});
+
+/* ---------- v1.91.572 (Man, 28 Dec: "if chats repeat in the later years, write more of them, and spread them out"): forty more small stories, opened year by year; about the girls themselves, not their families' troubles ---------- */
+const CHAT_Y=G=>(G.season||1);
+const CHAT_LATER={
+ kati:[
+  {id:"k_y_sign",when:G=>CHAT_Y(G)>=2,x:[
+   ["A kid just asked for my autograph. I signed it and she said, \"Is that a chicken?\"",[["A chicken's fine. A champion chicken",2,"Then I'm giving it a comb too!"],["Want to practise signing?",1,"I have been. Now it looks like a more confident chicken"]]],
+   ["She wanted a photo too. I went stiff, like I was posing for an ID card",[["Next time, think of food when they take it",2,"I tried. I look like I'm about to drool, but it's a nice smile"],["You'll get used to it",1,"I guess… though not being used to it is nice too. My heart races"]]]]},
+  {id:"k_y_chili",when:G=>CHAT_Y(G)>=2,x:[
+   ["I'm growing a chili plant on the windowsill. Its name is \"Fierce\". It has made one chili",[["Only one, but a fierce one?",2,"It's not hot at all! I'm heartbroken. It's too kind"],["How often do you water it?",1,"Three times a day. …Is that too much?"]]],
+   ["I renamed it \"Sweetie\". It looks more relaxed now",[["You can be a good chili without being fierce",2,"…I'm going to keep that line for myself too"],["So what will you cook with it?",1,"I can't pound it! It has a name!"]]]]},
+  {id:"k_y_swim",when:G=>CHAT_Y(G)>=2,x:[
+   ["I can't swim, so today I joined the grannies' class at the district pool",[["Which granny was the toughest?",2,"The seventy-two-year-old. She swam past me and said, \"Kicking's all you can do, dear?\""],["Can you float yet?",1,"For three seconds. Then I go down and say hello to the bottom"]]],
+   ["It's strange. In the water I can't tense up. The more I fight it, the more I sink",[["Some things you let the water carry",2,"…I'll try again this evening. Without fighting"],["Wear a float ring for now",1,"I am. It has ducks on it. The granny picked it"]]]]},
+  {id:"k_y_sleep",when:G=>CHAT_Y(G)>=3,x:[
+   ["Mali recorded me sleeping. I count \"ninety-eight, ninety-nine\" and then start again from one",[["Why never a hundred?",2,"I wonder too! In the dream Kru Daeng says, \"That one doesn't count\""],["Means you're sleeping deeply",1,"Mali says my blanket gets kicked to the floor every single night"]]],
+   ["Now everyone in the room wants me to count sheep instead",[["Will the sheep get kicked?",2,"Sheep number ten dodged it last night. I was proud of it"],["Try some warm milk",1,"I did. Now I count glasses"]]]]},
+  {id:"k_y_letter",when:G=>CHAT_Y(G)>=3,x:[
+   ["I wrote a letter to myself five years from now. I managed one line",[["What did the line say?",2,"\"Do you still get up early? If not, that's all right\""],["You can take your time",1,"True. I've got five whole years"]]],
+   ["I also wanted to ask if you're still there. I wrote it, then rubbed it out",[["Write it down. The answer is yes",2,"…Then I'm writing it in pen. No rubbing it out now"],["Let the future you answer",1,"Then I'll leave her some space"]]]]},
+  {id:"k_y_rice",when:G=>CHAT_Y(G)>=3,x:[
+   ["It was my turn to cook rice for the whole camp. I forgot to press the button",[["So what did everyone eat?",2,"Just the side dishes. Fah says it's the first time she's been full of vegetables"],["You can redeem yourself tomorrow",1,"I've stuck a note on the pot. \"PRESS IT!!\""]]],
+   ["Second try, I pressed it. Too much water, though. Forty bowls of porridge",[["Who'd complain about hot porridge?",2,"Nobody did. Ploy had two refills, but don't tell anyone"],["Boxing might suit you better",1,"The rice cooker won by knockout in round two. I admit it"]]]]},
+  {id:"k_y_ribbon",when:G=>CHAT_Y(G)>=4,x:[
+   ["The whole row of kids came to morning class with red ribbons. I thought I was looking in a mirror",[["You're someone they look up to now",2,"…I have to be careful. Yesterday I had rice on my cheek. Today they all do"],["Cute",1,"It is. Three of them are boys, and they tie it better than me"]]],
+   ["One of them asked how long you have to wear it before you get good",[["Until you forget you're wearing it",2,"…I forgot a long time ago. I only noticed today"],["What did you say?",1,"I said I didn't know. Then we went on training"]]]]},
+  {id:"k_y_quiet",when:G=>CHAT_Y(G)>=4,x:[
+   ["At five this morning I sat alone in the middle of the ring. Not training, just sitting",[["Something on your mind?",2,"Nothing at all. It was quiet. The boards creaked, as if the ring was waking up too"],["Is it cold?",1,"A little. The ginger cat came and sat on my feet"]]],
+   ["I just found out I can like it here without doing anything",[["Let me come and sit with you tomorrow",2,"You can, but no talking. …A little talking is fine"],["Don't forget breakfast",1,"I won't. The cat has already had hers"]]]]},
+ ],
+ mali:[
+  {id:"m_y_bird",when:G=>CHAT_Y(G)>=2&&inCamp(G,"mali"),x:[
+   ["A bird sings at my window every morning~ I sang back and it went silent",[["It was stunned by how well you sing",2,"Right? Today it brought three friends to listen~"],["Maybe it's still translating",1,"I asked \"have you eaten yet?\" Everyone understands that"]]],
+   ["I overslept today, and it tapped on the window to wake me",[["You've got an alarm clock with wings",2,"It works for a spoonful of rice~ Cheaper than a phone"],["Has it got a name?",1,"\"Half Past Six\""]]]]},
+  {id:"m_y_scarf",when:G=>CHAT_Y(G)>=2&&inCamp(G,"mali"),x:[
+   ["Chiang Mai is so cold that I'm learning to knit a scarf. It's three metres long. I don't know how to stop",[["Then wrap the whole camp in it",2,"We tried it this evening. Six of us fit. We walked to dinner like a centipede~"],["Ask Auntie Taew",1,"She says you stop when the yarn runs out"]]],
+   ["There's a hole in the middle, too. That's where I fell asleep",[["That hole lets it breathe",2,"Ooh, now it sounds like I meant it~ I'm borrowing that"],["You'll do better on the next one",1,"Next is socks. Shorter. No time to fall asleep"]]]]},
+  {id:"m_y_curry",when:G=>CHAT_Y(G)>=2&&inCamp(G,"mali"),x:[
+   ["I made southern fish curry for the whole camp today~ Everyone has gone quiet",[["Too good for words",2,"Ploy is sweating drops but says \"it isn't hot\"~ Her eyes are all red"],["Too spicy, maybe?",1,"I halved the chilies! …From fifty"]]],
+   ["Kati wants the recipe tomorrow. She says it'll wake her up in the morning",[["Call it the First Bell",2,"Yes~ The small plate is a Corner Break, the big one's a Knockout"],["Have some milk ready",1,"I've bought it already. Two crates"]]]]},
+  {id:"m_y_sticker",when:G=>CHAT_Y(G)>=3&&inCamp(G,"mali"),x:[
+   ["I collect the little stickers from fruit. The back of my phone is full",[["Which one's the rarest?",2,"A banana one with a kangaroo! I went through seven markets"],["Do you eat the fruit too?",1,"I do. I'm so full of vitamin C this month that Kru Daeng is puzzled"]]],
+   ["Kru Daeng gave me an apple without a word. It had a sticker I didn't have",[["He remembers which ones you're missing",2,"…So I stuck that one right in the middle~"],["Could be a coincidence.",1,"He doesn't eat apples, though. Bad teeth~"]]]]},
+  {id:"m_y_van",when:G=>CHAT_Y(G)>=3&&inCamp(G,"mali"),x:[
+   ["The songthaew in our lane is using my voice to call the stops! I've recorded twelve",[["Let me hear one",2,"\"Next stop, the temple~ If you're hungry get off here, the noodles are good\""],["You're famous now",1,"Yes~ The driver says a lot more people get off at the wrong stop now"]]],
+   ["I rode it yesterday, heard my own voice and answered \"yes!\"",[["The whole car must have loved it",2,"They clapped~ So I got off at the temple and had noodles"],["Did they pay you?",1,"Free rides for life. Worth it, I think"]]]]},
+  {id:"m_y_dream",when:G=>CHAT_Y(G)>=3&&inCamp(G,"mali"),x:[
+   ["I dreamed I was fighting a sea bass. It had a really good guard",[["Who won?",2,"A draw. The referee was a lime, and it couldn't bring itself to pick the fish"],["You went to bed hungry, didn't you?",1,"How did you know?"]]],
+   ["I went straight to the market when I woke up, and saw one with the very same face",[["Did you buy it for a rematch?",2,"I bowed to it first~ Then Auntie Taew steamed it with lime"],["Let it go",1,"It was already on ice… so I held a minute's silence"]]]]},
+  {id:"m_y_home",when:G=>CHAT_Y(G)>=4&&inCamp(G,"mali"),x:[
+   ["I just realised I haven't cried from homesickness in months",[["Then this is home too",2,"…I told Grandma \"I'm heading home now\", and I meant the camp"],["You've grown up",1,"Yes~ But I still have my blanket from home. Don't tell Fah"]]],
+   ["Grandma laughed. She says people with two homes have to eat twice",[["You already do that",2,"Oh! I've been doing it in advance for years~"],["Bring her here next time",1,"She says she's coming, with her mortar. It weighs ten kilos"]]]]},
+  {id:"m_y_plant",when:G=>CHAT_Y(G)>=4&&inCamp(G,"mali"),x:[
+   ["A student asked me how I manage to smile all the time",[["What's the true answer?",2,"…I don't. When it's too much, I go and sit behind the water jar"],["Because you're Mali",1,"Hehe, she won't write that one down~"]]],
+   ["So I showed her the spot behind the jar and said we could share it",[["That was kind of you",2,"Someone put a cushion there today. Don't know who. …Tiger print, so it must be Fah~"],["Watch out for mosquitoes",1,"We have a coil now. It's getting fancy back there"]]]]},
+ ],
+ rin:[
+  {id:"r_y_ants",when:G=>CHAT_Y(G)>=2&&inCamp(G,"rin"),x:[
+   ["I watched ants march across my desk for two hours today. I forgot my work",[["Any conclusions?",2,"Number seventeen is lazy. It walks in a circle and goes home with nothing. I like it"],["It's good to rest sometimes.",1,"Yes. I logged it as an \"off-site meeting\""]]],
+   ["I left one grain of sugar. Next day they were more punctual than Fah",[["You've got new recruits",2,"The whole line weighs under a gram. There's no weight class for them yet"],["Mind they don't get in your laptop",1,"They have. One of them lives under the Q key"]]]]},
+  {id:"r_y_laugh",when:G=>CHAT_Y(G)>=2&&inCamp(G,"rin"),x:[
+   ["I've counted the laughs in camp for a week. The average is forty-one a day",[["How many were yours?",2,"…Two. Both when you walked into a post"],["Who laughs most?",1,"Mali. But Fah is the loudest. She measures the same as a motorbike"]]],
+   ["Before I came, people must have felt it, but nobody wrote it down",[["Thank you for writing down the good things",2,"…I've added a new column. It's called \"good today\""],["What will you do with it?",1,"Nothing. It's the first data I've kept just to have"]]]]},
+  {id:"r_y_fringe",when:G=>CHAT_Y(G)>=2&&inCamp(G,"rin"),x:[
+   ["I cut my own fringe with a ruler. The error is two millimetres",[["Nobody will notice",2,"Mali did. Within a second. She said \"cute\". …I have no unit for that"],["Send a pic",1,"Sent. I added grid lines for you"]]],
+   ["Three people mentioned it. I'd prepared an explanation, but they just said it was nice and walked on",[["Compliments don't need explaining. Just take them",2,"…\"Thank you.\" I tried it. It only takes 0.8 seconds"],["You could go to a salon next time",1,"Hairdressers make conversation. That's a risk I can't assess"]]]]},
+  {id:"r_y_wrong",when:G=>CHAT_Y(G)>=3&&inCamp(G,"rin"),x:[
+   ["Today I got a prediction wrong for the first time in two months",[["Are you sad?",2,"The opposite. I'm glad. It means there are still things I don't know"],["What was it about?",1,"I predicted you'd forget lunch. You had two plates"]]],
+   ["So I've tried not predicting tomorrow. The box is empty",[["Then let's meet tomorrow, no statistics",2,"…Understood. I'll bring only a pen. …No, not even the pen"],["An empty box is restful",1,"I've looked at that empty box seven times. I'm practising"]]]]},
+  {id:"r_y_mask",when:G=>CHAT_Y(G)>=3&&inCamp(G,"rin"),x:[
+   ["I tried a face mask last night. On the way to the bathroom I ran into Fah",[["How did she take it?",2,"She put her hands together and swore never to raid the fridge again"],["And your skin?",1,"Moisture went up twelve percent. Quiet in the camp went up more"]]],
+   ["I haven't told Fah it was me. The snacks have been safe for five days",[["Let's keep it between us",2,"…I've never had a secret like this. It's fun"],["Tell her, poor thing",1,"Two more days. I want a full week of data"]]]]},
+  {id:"r_y_handstand",when:G=>CHAT_Y(G)>=3&&inCamp(G,"rin"),x:[
+   ["I can do a handstand now. Four seconds",[["How's the world upside down?",2,"I could see under the ring. Fah has seven sweets hidden there"],["Mind your neck",1,"I had three mats and Kati on guard. Kati was doing a handstand next to me"]]],
+   ["I have no reason to practise it. It doesn't help me fight. I just wanted to",[["That's the best reason there is",2,"…Noted, under \"reasons that need no reason\""],["What's the next target?",1,"Five. I'm not greedy"]]]]},
+  {id:"r_y_joke",when:G=>CHAT_Y(G)>=4&&inCamp(G,"rin"),x:[
+   ["I'm practising jokes. I told ten. People laughed at one",[["Which one worked?",2,"\"I was joking.\" …I said it quite seriously"],["Ten percent is good",1,"Your average is six percent. I'm ahead"]]],
+   ["May I try one on you? …Why don't statisticians fear ghosts?",[["Why not?",2,"Because one sighting isn't conclusive. …You smiled. I saw"],["Because ghosts have no data?",1,"…Yours is better. May I write it down?"]]]]},
+  {id:"r_y_page",when:G=>CHAT_Y(G)>=4&&inCamp(G,"rin"),x:[
+   ["Notebook number thirty is full. In the new one I left the first page blank",[["What for?",2,"For things I don't know how to label. There have been more of them lately"],["What's on the cover?",1,"A ginger cat. Reason: it was on sale. …And it's cute"]]],
+   ["The first page has one word on it now",[["Can you tell me what it is?",2,"\"Enough.\" …Not as in stop. As in nothing is missing"],["You can keep it secret",1,"I will. But if you come and look, I won't close the book"]]]]},
+ ],
+ ploy:[
+  {id:"p_y_cookie",when:G=>CHAT_Y(G)>=2&&inCamp(G,"ploy"),x:[
+   ["I tried baking cookies today. They're so hard that Kati is using them as shin guards",[["Let me try one",2,"…Soak it in milk for ten minutes first. I won't be responsible for your teeth"],["Was the oven too hot?",1,"My effort was too strong. I kneaded for forty minutes"]]],
+   ["The second batch is soft. Mali stood guard and allowed me five minutes with the dough",[["So you can be gentle",2,"…With dough. With people, I'm still learning"],["Save some for me",1,"I saved six. Fah left you two"]]]]},
+  {id:"p_y_kite",when:G=>CHAT_Y(G)>=2&&inCamp(G,"ploy"),x:[
+   ["Mali asked me to fly kites. I said no. …Mine is higher than hers now",[["So you're winning",2,"Not yet. Mali isn't even competing. She just tied a bell to the tail"],["Good wind?",1,"It is. I'd forgotten wind was something you could play with"]]],
+   ["The string broke and my kite flew off. Funny. …I wasn't annoyed",[["Maybe it wanted to see somewhere else",2,"…Yes. I even waved to it. Don't tell anyone"],["Buy new ones?",1,"Mali already did. An octopus. I wasn't consulted"]]]]},
+  {id:"p_y_sunday",when:G=>CHAT_Y(G)>=2&&inCamp(G,"ploy"),x:[
+   ["I got up at eight today. For the first time in nine years",[["How does it feel?",2,"Panic, first. Then I rolled over for ten more minutes. …Wonderful"],["Are you ill?",1,"Kru Daeng asked the same, and put his hand on my forehead"]]],
+   ["The late-morning sun in my room is lovely. I've lived here so long and never seen it",[["Sleep in again next Sunday",2,"…It's on my schedule. \"Sunday: nothing\""],["Was anyone else up?",1,"Fah wasn't. She's a professional at this"]]]]},
+  {id:"p_y_market",when:G=>CHAT_Y(G)>=3&&inCamp(G,"ploy"),x:[
+   ["I went to the market with Fah. She got half off. I paid full price and somehow left a tip",[["The seller must adore you",2,"She does. She threw in three mangoes. Fah says I won without knowing it"],["Try haggling once",1,"I did. I said \"How about forty?\" It cost thirty"]]],
+   ["She asked what I do. I said I box. She laughed and laughed",[["You look too kind for it",2,"…No one has ever said that to me. I'm going back for more mangoes"],["Invite her to a fight",1,"I gave her a ticket. She haggled it down to half"]]]]},
+  {id:"p_y_smile",when:G=>CHAT_Y(G)>=3&&inCamp(G,"ploy"),x:[
+   ["The photographer asked me to smile. I did. He said, \"Whenever you're ready\"",[["Yours takes a moment to see",2,"…You make it sound like a painting. I'll take that as a compliment"],["Think of something funny",1,"I thought of Fah stuck in the window bars. I laughed so hard the photo blurred"]]],
+   ["He picked the blurred one. He said it was the most like me",[["I'd have picked that one too",2,"…Then you can have a copy. Don't put it up at the gate"],["The still ones are lovely too",1,"I know. …That was a joke. Fah taught me to say that"]]]]},
+  {id:"p_y_shy",when:G=>CHAT_Y(G)>=3&&inCamp(G,"ploy"),x:[
+   ["One student won't hit the pads. So I just sat beside her",[["Then what?",2,"Twenty minutes later she asked how I tie my laces. We talked about laces for the whole class"],["You have to be patient",1,"Yes. The old me would have ordered push-ups by then"]]],
+   ["Today she hit the pad once. Very softly. I told her I heard it",[["You're a good teacher",2,"…I just did what I wish someone had done for me"],["She'll get good",1,"She doesn't have to. I just hope she comes back tomorrow"]]]]},
+  {id:"p_y_braid",when:G=>CHAT_Y(G)>=4&&inCamp(G,"ploy"),x:[
+   ["I cut two centimetres off my braid. Nobody said a word all day",[["I thought it looked lighter",2,"…You noticed? Why didn't you say so? I walked past you seven times"],["Who'd notice two centimetres?",1,"Rin did. She said it was 2.1"]]],
+   ["I've had this braid since I started fighting. I never dared cut it. Today I did, and nothing happened",[["Your hair was never what made you good",2,"…True. Next year I might cut three. I'm reckless like that"],["Will you go short?",1,"Ask me again when I'm fifty"]]]]},
+  {id:"p_y_list",when:G=>CHAT_Y(G)>=4&&inCamp(G,"ploy"),x:[
+   ["I found an old list of mine. \"Things to do before thirty\". Twenty items, all about boxing",[["Want to write a new one?",2,"I have. Number one: \"Eat breakfast more slowly\". I did it this morning"],["How many have you done?",1,"Nineteen. The last is \"learn to rest\". …It's been there for years"]]],
+   ["Number two is \"Go to the sea without running on the beach\"",[["I'll come along as a witness",2,"Deal. If I start running, pull me back. …If you can catch me"],["That's a hard one",1,"Harder than a title fight"]]]]},
+ ],
+ fah:[
+  {id:"f_y_drive",when:G=>CHAT_Y(G)>=2&&inCamp(G,"fah"),x:[
+   ["I took my car licence test! Failed at parking. I hit three cones",[["Were the cones hurt?",2,"The middle one stood back up by itself! What a fighter. I want it in our camp"],["You'll pass next time",1,"Of course! I got all their names, so I can apologise properly"]]],
+   ["I passed!! Didn't touch a single cone! …I hit a bin, but it wasn't part of the test",[["Where to first?",2,"…To pick you up, of course. Bring a helmet, just in case"],["Drive slowly",1,"I drive really slowly! Two grannies on bicycles overtook me"]]]]},
+  {id:"f_y_zen",when:G=>CHAT_Y(G)>=2&&inCamp(G,"fah"),x:[
+   ["Ploy taught me to meditate. I lasted forty-eight seconds!",[["What did you think of at second forty-nine?",2,"Sausages. …They floated in by themselves! I didn't invite them!"],["Longer than I'd have guessed",1,"What! How long did you think? …Ten?! Rude!"]]],
+   ["Two minutes today! Ploy says I was asleep",[["Asleep counts as calm",2,"See?! I've reached enlightenment. …With a little snoring"],["Try it with your eyes open tomorrow",1,"I did! Stared at a gecko for three minutes. It won"]]]]},
+  {id:"f_y_coin",when:G=>CHAT_Y(G)>=2&&inCamp(G,"fah"),x:[
+   ["Look! I learned to make a coin vanish! …It really vanished. I can't find it",[["Better than a real magician",2,"Of course! …But it was a ten-baht coin. I miss it"],["Check your sleeve",1,"Found it!! Are you working with the magicians?!"]]],
+   ["I showed the kids in class. They want me to make their homework vanish",[["Did you?",2,"I told them that trick is called \"finishing it\", and then it disappears by itself. …Cool, right?!"],["The kids like you",1,"Because I can pull sweets out of Kru Daeng's ear! He's puzzled too"]]]]},
+  {id:"f_y_guitar",when:G=>CHAT_Y(G)>=3&&inCamp(G,"fah"),x:[
+   ["I know three guitar chords now! The dog next door sings along",[["Start a band",2,"Done! \"Three Chords, One Dog\". Pailin's on drums, tapping the table"],["Is it singing or asking you to stop?",1,"…H-hey! It wags its tail! …When I stop"]]],
+   ["I played for the whole camp last night. It went quiet after… then they asked for the same song again",[["Because it was really good",2,"…Don't be so direct! I had a comeback ready!"],["Because it's the only one you know",1,"Hey! …Fine, true. Chord four is on its way!"]]]]},
+  {id:"f_y_bet",when:G=>CHAT_Y(G)>=3&&inCamp(G,"fah"),x:[
+   ["I bet Kati I can go a week without sausages. It's day two. The clouds look like sausages",[["I believe you can do it",2,"…Now I can't lose! You're cruel! …Thanks"],["What happens if you lose?",1,"I have to call Kati \"big sister\" all day. …Never!"]]],
+   ["Day seven! I won! Kati walked in with a whole bag of sausages. She'd been waiting for me",[["That's a good friend",2,"…Yeah. So I called her \"big sister\". Once! Don't tell anyone!"],["How many did you eat?",1,"Ask me in bags"]]]]},
+  {id:"f_y_dawn",when:G=>CHAT_Y(G)>=3&&inCamp(G,"fah"),x:[
+   ["I'm staying up tonight to watch the sunrise from the camp roof!",[["Take a blanket",2,"I brought two! …In case someone wants to come up. No one in particular!"],["Training tomorrow, remember",1,"I know! I'm still young!"]]],
+   ["…I fell asleep at five fifty. Woke at seven with the sun right in my face",[["The sun came to watch you instead",2,"…Whoa, good line! I'm telling it that way. Much cooler!"],["Try again another night",1,"Next time I'm going to bed in the afternoon! It's all planned!"]]]]},
+  {id:"f_y_auntie",when:G=>CHAT_Y(G)>=4&&inCamp(G,"fah"),x:[
+   ["A kid at the market called me \"auntie\"!! Did you hear that? AUNTIE!!",[["The coolest auntie in the market",2,"No auntie! …I'll keep the \"coolest\" part"],["How old was the kid?",1,"Four! …So everyone's old to him. Fine, forgiven"]]],
+   ["That kid has joined the class. He told his mum he wants \"the white-haired auntie\"",[["He picked you, you know",2,"…Well… yeah. So I'm auntie to him. Only him!"],["Teach him well",1,"I've taught him the first move. Standing cool. Very important"]]]]},
+  {id:"f_y_note",when:G=>CHAT_Y(G)>=4&&inCamp(G,"fah"),x:[
+   ["I wrote Kati a thank-you note for helping me train. …Then hid it in her shoe",[["Why not just tell her?",2,"I did say it! In the note! …My mouth wouldn't move"],["Has she found it?",1,"She has. She limped for two days thinking it was a stone"]]],
+   ["Today I found one in my shoe. \"You're welcome. My foot hurts a lot\"",[["Guard it well",2,"…It's in my phone case! Only because there was room!"],["Write back",1,"Already did. In the other shoe. For balance!"]]]]},
+ ],
+};
+for(const id in CHAT_LATER)CHAT[id].push(...CHAT_LATER[id]);
 
 /* v1.91.122 (Man): Baiyok and Pailin become characters you can grow close to — chat, gifts, time together, heart scenes and love —
    once the camp has fought her often and beaten her more often than not (6 bouts, 4 wins, any of our fighters).
@@ -23133,10 +23285,18 @@ const actStars=(G,k)=>{const T=ACT_TIERS[k];if(!T)return "";const t=actTier(G,k)
 /* v1.91.517 (Man: "too small to read, odd empty space, no progress bar, no categories — back to the plain two columns; just put the 4 I press most on top with a pixel clock"):
    one list — the 4 most used first (clock at the bottom right), then minigames together, the rest, and the next one to open */
 const CLOCK_PX=pxIcon(["...kkkkk...","..kwwwwwk..",".kwwwrwwwk.","kwwwwrwwwwk","kwwwwrwwwwk","kwwwwrrrwwk","kwwwwwwwwwk",".kwwwwwwwk.","..kwwwwwk..","...kkkkk..."],{k:"#e8b84a",w:"#fff4d6",r:"#c8283c"}).replace('class="pxi"','class="pxi clockpx"');
+/* v1.91.572 (Man, 28 Dec: "put the latest activity in front, or one that suits the camp"): when the camp has a real need the activity that answers it comes first with the reason on it, then the last one done; with no need the last one done is first */
+const ACT_FIX={money:{fightnight:4000,coachclinic:5000,tourist:3500,ladies:2500,kids:1800,stall:1200,class:1000},rest:{spa:20,clinicday:15,massage:12,rest:4},mood:{waikhru:8,merit:5,massage:3,repair:3,drum:3},tape:{tape:1}};
+const actCan=k=>{const a=CAMP_ACTIONS[k];return !!a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt))&&!campActLocked(G,a)&&!(a.cost>0&&G.cash<a.cost);};
+function actLast(){const k=(G.actHist||[])[0];return k&&actCan(k)?k:null;}
+function actRec(){if(typeof G==="undefined"||!G||G.casual)return null;const R=roster(G).filter(f=>!isAway(G,f.id));if(!R.length)return null;const av=q=>R.reduce((n,f)=>n+(f[q]||0),0)/R.length,best=(t,why)=>{const M=ACT_FIX[t],k=Object.keys(M).filter(actCan).sort((a,b)=>M[b]-M[a])[0];return k?{k,why}:null;};
+  const out=Math.max(1,upkeep(G)+wages(G)),fat=av("fatigue"),soon=(G.bookings||[]).filter(b=>G.F[b.a]&&G.F[b.a].camp==="player"&&b.week-G.week<=1);
+  return (fat>=50?best("rest","the team is tired"):null)||(G.cash<out*4||(weeklyNet(G)<0&&G.cash<out*10)||((G.season||1)===1&&G.week<=3)?best("money","camp money is low"):null)||(av("morale")<45?best("mood","team spirit is low"):null)||(soon.some(b=>!(G.scoutAbs&&G.scoutAbs[b.b]!=null))?best("tape","fight night is close"):null);}
+const actFront=()=>{const r=actRec(),l=actLast();return [...new Set([r&&r.k,l].filter(Boolean))];};
 const actTop=()=>{const H=G.actHist||[],C=G.actN||{};return [...new Set([...Object.keys(C),...H])].filter(k=>{const a=CAMP_ACTIONS[k];return a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt))&&!campActLocked(G,a);}).sort((x,y)=>(C[y]||1)-(C[x]||1)||(H.indexOf(x)<0?99:H.indexOf(x))-(H.indexOf(y)<0?99:H.indexOf(y))).slice(0,4);};
 {const _cah=campActsHTML;campActsHTML=function(){if(UI.modal&&UI.modal.pick)return _cah.apply(this,arguments);
-  const all=Object.entries(CAMP_ACTIONS).filter(([k,a])=>a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt))),T=actTop();
-  const card=([k,a])=>{const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost;return `<button class="actbtn ${lock?"lockd":""} ${a.mg&&!lock?"mg":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||poor?"disabled":""}>${a.mg&&!lock?`<span class="mgtag">${JOY_PX}MINIGAME</span>`:""}<b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:(typeof actGive==="function"&&actGive(k))||actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small>${T.includes(k)?CLOCK_PX:""}</button>`;};
+  const all=Object.entries(CAMP_ACTIONS).filter(([k,a])=>a&&!a.hidden&&!(a.yt&&!ytIn(G,a.yt))),FR=actFront(),RC=actRec(),TP=actTop(),T=[...FR,...TP.filter(k=>!FR.includes(k))];
+  const card=([k,a])=>{const lock=campActLocked(G,a),poor=a.cost>0&&G.cash<a.cost;return `<button class="actbtn ${lock?"lockd":""} ${a.mg&&!lock?"mg":""}" data-act="campick" data-v="${k}" ${lock||G.campUsed||poor?"disabled":""}>${RC&&RC.k===k&&!G.campUsed?`<span class="recotag">Suggested · ${RC.why}</span>`:""}${a.mg&&!lock?`<span class="mgtag">${JOY_PX}MINIGAME</span>`:""}<b>${(ACT_TIERS[k]?ACT_TIERS[k].n[actTier(G,k)]:a.name)} ${actStars(G,k)}</b><small>${lock?`🔒 ${lock}`:(typeof actGive==="function"&&actGive(k))||actShort(a)}${a.cost&&!lock?` · <span class="goldt">${fmt(a.cost)}</span>`:""}</small>${TP.includes(k)?CLOCK_PX:""}</button>`;};
   const op=all.filter(([k,a])=>!campActLocked(G,a)&&!T.includes(k)).sort((x,y)=>(y[1].mg?1:0)-(x[1].mg?1:0)),lk=all.filter(([k,a])=>campActLocked(G,a)).sort((x,y)=>(w1Of(G,x[1])||0)-(w1Of(G,y[1])||0)||actNear(x[1])-actNear(y[1]));
   return `<h2>Camp activities</h2><p class="meta">One a week</p><div class="acts">${[...T.map(k=>[k,CAMP_ACTIONS[k]]),...op,...lk.slice(0,1)].map(card).join("")}</div>`;};}
 {const _da=doCampAction;doCampAction=function(G,k){const n=_da.apply(this,arguments);if(n!=null&&G&&k){G.actHist=[k,...(G.actHist||[]).filter(x=>x!==k)].slice(0,8);G.actN=G.actN||{};G.actN[k]=(G.actN[k]||0)+1;}return n;};}
@@ -25787,7 +25947,7 @@ function smReplay(n,i){const A=STORY_ARCS[n-1],x=A&&A.nodes&&A.nodes[i];if(!x||U
   const finish=()=>{G=real;UI.replay=null;UI.scene=null;UI.fight=null;UI.modal=back;try{render();}catch(e){}};
   try{playScene([head,...steps],finish,{bg:(typeof EV_BG!=="undefined"&&EV_BG[x.ev])||(e&&e.bg)||x.bg||"camp",look:(e&&e.look)||"casual",evId:x.ev});}catch(er){console.error("replay",er);finish();}}
 /* ---- the map ---- */
-function smImg(bg){if(!bg)return "";const f=typeof BGIMG!=="undefined"&&BGIMG[bg]?BGIMG[bg]:/\.webp$/.test(bg)?bg:"bg_"+bg+".webp";return (typeof ASSET!=="undefined"?ASSET:"")+f;}
+function smImg(bg){if(!bg)return "";/* the training hall has no picture of its own name: it is whichever hall the camp has now */const f=bg==="gym"&&typeof gymBg==="function"?gymBg():typeof BGIMG!=="undefined"&&BGIMG[bg]?BGIMG[bg]:/\.webp$/.test(bg)?bg:"bg_"+bg+".webp";return (typeof ASSET!=="undefined"?ASSET:"")+f;}
 function smArcBg(A){return smImg(A.bg&&A.bg.replace(/^bg_/,""))||smImg(A.bg);}
 /* v1.91.557 (Man 26 Dec): an arc that branches (Arc 4): one road in, four regions side by side, one road out.
    Cells are [row, 0–1 across]; phones climb from the bottom, wider screens run left to right. A lane = belts → her own story (extra) → the title. */
@@ -27820,24 +27980,7 @@ XMODAL.flskill=m=>{const f=G.F[m.id];if(!f)return {body:"",foot:true};const L=f.
    ${got.length?`<ul class="flgot">${got.slice(0,4).map(([n,a,b])=>`<li><b>${esc(n)}</b><span>${a?`Rank ${a} ▸ ${b}`:`New · rank ${b}`}</span></li>`).join("")}${got.length>4?`<li><b>and ${got.length-4} more</b></li>`:""}</ul>`:`<p class="meta">These points can't go into this line yet. Train the stats first</p>`}
    <div class="mfoot"><button class="btn ghost" data-act="fighter" data-id="${f.id}" data-v="skill">Pick myself</button><button class="btn primary big" data-act="flupgo" data-id="${f.id}" data-v="${sel}" ${got.length?"":"disabled"}>Pick this style</button></div>`};};
 
-/* ---------- 4 the week sheet ---------- */
-/* nothing is dropped: letters, scenes and choices stay where they were, this only lines up the doors */
-const flIdle=()=>!!(G&&!G.ended&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&!UI.creator&&!UI._iris&&!document.getElementById("minibag")&&!document.getElementById("xmg"));
-let FL_T=0;
-function flWait(){clearTimeout(FL_T);if(!UI.flNext)return;let n=0;const go=()=>{if(!UI.flNext||!G)return;if(!flIdle()){n=0;FL_T=setTimeout(go,300);return;}if(++n<2){FL_T=setTimeout(go,220);return;}UI.flNext=0;UI.tab="home";UI.modal={type:"flweek"};render();};FL_T=setTimeout(go,200);}
-function flWeekHTML(){flApply();const R=roster(G),row=(t,b,btn,ok)=>`<div class="flw${ok?" ok":""}"><small>${t}</small><b>${b}</b>${btn||(ok?"<i class=\"flok\" aria-label=\"Done\">✓</i>":"")}</div>`,bt=(a,t,x="")=>`<button class="btn sm" data-act="${a}" ${x}>${t}</button>`;
-  const todo=R.filter(f=>flMine(f)&&!trLocked(f)),L=[];
-  L.push(row("Train",todo.length?`${todo.length} not set yet`:flTr()?"Set automatically":"All set",todo.length?bt("tlockall","Same as before"):"",!todo.length));
-  const mine=(G.bookings||[]).filter(b=>G.F[b.a]&&G.F[b.a].camp==="player").sort((a,b)=>a.week-b.week),now=mine.filter(b=>b.week===G.week),nx=mine[0],un=now.filter(b=>!b.planSet);
-  const vs=b=>`${esc(G.F[b.a].name)} vs ${esc(G.F[b.b].name.split(" ")[0])}`;
-  if(now.length)L.push(row("Tonight's bout",now.map(vs).join("<br>"),un.length?bt("flplan","Set it for me"):"",!un.length));
-  else if(nx)L.push(row("Next fight",`${vs(nx)} · ${nx.week-G.week} weeks`,"",true));
-  else L.push(row("Fights",G.offers&&G.offers.length?`${G.offers.length} offers waiting`:"No bout this week",G.offers&&G.offers.length?bt("tab","Choose",'data-v="fights"'):"",!(G.offers&&G.offers.length)));
-  const used=G.campUsed&&CAMP_ACTIONS[G.campUsed],k=(G.actHist||[])[0],a=k&&CAMP_ACTIONS[k],can=a&&!a.hidden&&!a.mg&&!(a.yt&&!ytIn(G,a.yt))&&!campActLocked(G,a)&&!(a.cost>0&&G.cash<a.cost);
-  L.push(used?row("Camp activities",esc(used.name),"",true):`<div class="flw two"><small>Camp activity</small><b>Not chosen yet</b><span>${can?bt("flact",`${esc(a.name)} again ${a.cost>0?` ${fmt(a.cost)}`:""}`,`data-v="${k}"`):""}${bt("flacts",can?"Something else":"Select")}</span></div>`);
-  const m=mailBadge();if(m)L.push(row("New letters",`${m} letters`,bt("flmail","Read")));
-  const n=fightsNow();return `<h2>Week ${Math.min(G.week,52)}</h2><div class="flweek">${L.join("")}</div><div class="mfoot"><button class="btn ghost" data-act="closeModal">To camp</button><button class="btn primary big" data-act="endgo">${n?`Fight!${n>1?` (${n} fights)`:""} ▸`:"End week ▸"}</button></div>`;}
-XMODAL.flweek=()=>({body:flWeekHTML(),foot:false});
+/* v1.91.572 (Man, 28 Dec: "this summary page is very confusing, take it out"): the week sheet after the report is gone; the camp page already says what comes next */
 
 /* ---------- 4b "is everyone set?" before the week ends ---------- */
 /* v1.91.561 (Man, 27 Dec: "when they press to go and fight, pop up once with everyone's training set automatically, they confirm, then the training results, then the fight"):
@@ -27865,7 +28008,6 @@ Object.assign(ACT,{
 {const bk=(n,when)=>{const o=ACT[n];if(!o)return;ACT[n]=function(){const M=UI.modal,go=UI.tgBack&&(!when||when(M)),r=o.apply(this,arguments);if(go&&!UI.modal&&G&&!UI.montage&&!UI.fight){UI.modal={type:"trgo"};render();}return r;};};
  bk("closeModal",M=>M&&(M.type==="tpick"||M.type==="drill"||M.type==="advice"));bk("dskip");bk("tlock");
  const _w=ACT.endweek;ACT.endweek=function(){if(G&&!G.casual&&!UI.skipWarn&&!(G.dm&&!G.dm.done&&G.dm.wk===G.week)&&tgNeed()){UI.tgP=null;UI.tgBack=0;UI.tgKeep=false;UI.modal={type:"trgo"};AU.sfx("ui");render();return;}return _w.apply(this,arguments);};
- const _g=ACT.endgo;ACT.endgo=function(){if(UI.modal&&UI.modal.type==="flweek"&&tgNeed()){UI.skipWarn=false;return ACT.endweek();}return _g.apply(this,arguments);};
  const _t=ACT.tab;ACT.tab=function(){UI.tgBack=0;return _t.apply(this,arguments);};}
 
 /* ---------- 5 fights ---------- */
@@ -27900,20 +28042,14 @@ Object.assign(ACT,{
  flskill:d=>{UI.modal={type:"flskill",id:d.id};AU.sfx("ui");render();},
  flbanx:()=>{flS(G).skOff=gameWeek(G);save();render();},
  flaim:d=>{const f=G.F[d.id],li=+d.v,m=UI.modal;if(!f||!m)return;AU.sfx("ui");if(li!==heroLine(f)&&flStySim(f,li).mode!=="add"){UI.modal={type:"flsty",id:d.id,li,back:{type:"flskill",id:d.id}};render();return;}UI.modal={type:"flskill",id:d.id,li};render();},
- flnext:()=>{UI.flNext=1;ACT.closeModal();flWait();},
- flplan:()=>{for(const b of G.bookings||[]){const f=G.F[b.a];if(!f||f.camp!=="player"||b.planSet||b.week!==G.week)continue;let A=null;try{A=planAdvice(b);}catch(e){}if(A&&PLANS[A.pl]){b.plan=A.pl;b.tac={...(b.tac||{}),target:A.tg||"body"};b.planSet=true;}}AU.sfx("plan");save();render();},
- flact:d=>{UI.flNext=1;UI.modal=null;ACT.campact({v:d.v});flWait();},
- flacts:()=>{UI.flNext=1;ACT.campacts({});flWait();},
- flmail:()=>{UI.flNext=1;ACT.mail({});flWait();},
  flend:()=>flFinish()});
 /* "next" pressed on the page it points to goes one step further: the next fighter's sheet, the first offer */
 {const _g=ACT.ewgo;ACT.ewgo=function(d){const at=UI.tab,r=_g.apply(this,arguments);if(at!==UI.tab||UI.modal)return r;
    if(at==="train"){const f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x));if(f){UI.tview="cards";ACT.tpick({id:f.id});}}
    else if(at==="fights"&&typeof document!=="undefined"){UI.fsub="offers";render();const e=document.querySelector('main [data-act="accept"],main [data-act="consider"]');if(e){e.scrollIntoView({block:"center",behavior:"smooth"});e.classList.add("flping");setTimeout(()=>e.classList.remove("flping"),1200);}}
    return r;};}
-{const _t=ACT.tab;ACT.tab=function(){if(UI.modal&&UI.modal.type==="flweek")UI.modal=null;UI.flNext=0;return _t.apply(this,arguments);};
- const _s=ACT.fspeed;ACT.fspeed=function(){const r=_s.apply(this,arguments);SETTINGS.fspd=UI.speed;saveSettings();return r;};
- const _e=endWeek;endWeek=function(){flApply();UI.flNext=0;try{for(const b of G.bookings||[])if(b.week===G.week&&G.F[b.a]&&G.F[b.b]){sheetFor(G.F[b.a]);sheetFor(G.F[b.b]);}}catch(e){} /* tonight's sprites load while the week plays */return _e.apply(this,arguments);};
+{const _s=ACT.fspeed;ACT.fspeed=function(){const r=_s.apply(this,arguments);SETTINGS.fspd=UI.speed;saveSettings();return r;};
+ const _e=endWeek;endWeek=function(){flApply();try{for(const b of G.bookings||[])if(b.week===G.week&&G.F[b.a]&&G.F[b.b]){sheetFor(G.F[b.a]);sheetFor(G.F[b.b]);}}catch(e){} /* tonight's sprites load while the week plays */return _e.apply(this,arguments);};
  const _r=render;render=function(){if(typeof G!=="undefined"&&G&&(G.flow&&(G.flow.tr||G.flow.fp))&&!UI.fight&&!UI.scene&&!UI.montage)flApply();return _r.apply(this,arguments);};}
 UI.speed=[1,2,3].includes(SETTINGS.fspd)?SETTINGS.fspd:1;
 
@@ -27938,7 +28074,11 @@ const OF_CAP=8*3600e3,OF_RATE=[3,6,14,26];
 const ofLv=G=>Math.min(3,(G.fac&&G.fac.shop)||0);
 const ofKinds=G=>{const M=merchOf(G);return LIVE_ITEMS.filter(it=>it.open(G)&&(M.st[it.k]||0)>0).sort((a,b)=>(M.st[b.k]||0)-(M.st[a.k]||0)).slice(0,Math.max(2,SHOP_KINDS[ofLv(G)]||0));};
 const ofStock=G=>ofKinds(G).reduce((n,it)=>n+(merchOf(G).st[it.k]||0),0);
-function ofSale(G){const S=flS(G),now=Date.now(),lv=ofLv(G);if(!S.shopAt)S.shopAt=now-OF_CAP;if(S.shopAt>now)S.shopAt=now; /* first time: a full counter; a clock set back starts again */
+/* v1.91.572 (Man, 28 Dec: "at the start there should be no real shop yet, or one that earns very little: a wooden shack selling old shirts from Grandpa Chai's days" — then "go"): until the goods page opens, two old shirts a day at 60 baht, no star shards, and the real stock is not touched */
+const OF_OLD={n:2,p:60},ofOld=()=>typeof featOn==="function"&&!featOn("merch");
+const OF_OLDSAY=["A customer says shirts from Grandpa Chai's days are better cloth than today's","The buyer will wear it to plant rice, and calls it an honour","This shirt was folded away before Kati was born"];
+function ofSale(G){if(ofOld()){const S=flS(G),now=Date.now();if(!S.shopAt)S.shopAt=now-OF_CAP;if(S.shopAt>now)S.shopAt=now;const el=Math.min(OF_CAP,now-S.shopAt),n=Math.floor(OF_OLD.n*el/OF_CAP+1e-6);return {n,rev:n*OF_OLD.p,cut:{},dust:0,full:el>=OF_CAP,h:el/3600e3,lv:0,old:1};}
+  const S=flS(G),now=Date.now(),lv=ofLv(G);if(!S.shopAt)S.shopAt=now-OF_CAP;if(S.shopAt>now)S.shopAt=now; /* first time: a full counter; a clock set back starts again */
   const el=Math.min(OF_CAP,now-S.shopAt),K=ofKinds(G),st={...merchOf(G).st},cut={};let n=Math.min(ofStock(G),Math.floor(OF_RATE[lv]*(typeof fanMul==="function"?fanMul(G):1)*el/OF_CAP+1e-6)),got=0,rev=0;
   while(got<n){let any=0;for(const it of K){if(got>=n)break;if(st[it.k]>0){st[it.k]--;cut[it.k]=(cut[it.k]||0)+1;got++;rev+=it.price;any=1;}}if(!any)break;}
   return {n:got,rev,cut,dust:got>=3?Math.min(4,1+Math.floor(got/8)):0,full:el>=OF_CAP,h:el/3600e3,lv};}
@@ -27946,15 +28086,17 @@ function ofSale(G){const S=flS(G),now=Date.now(),lv=ofLv(G);if(!S.shopAt)S.shopA
 const OF_C={r:"#d8343a",R:"#a8222c",w:"#f7efe0",W:"#d8cbb2",k:"#2a1a10",y:"#ffe07a",Y:"#d99a2b",b:"#7ab8ff",B:"#3a6fc0",n:"#a86a35",N:"#7d4a22",d:"#4b2a1e",o:"#f7a850",O:"#cf7426",c:"#fff3e0",p:"#ff8fa0",e:"#2a1a10",g:"#ffd65a",G:"#c98a1a",h:"#fff6c8",v:"#ff5a7a"};
 const ofG=(rows,x,y,c)=>`<g class="${c}">${rows.map((r,j)=>r.replace(/([^.])\1*/g,(m,q,i)=>`<path fill="${OF_C[q]}" d="M${x+i} ${y+j}h${m.length}v1h-${m.length}z"/>`).match(/<path[^>]*>/g)||[]).map(q=>q.join("")).join("")}</g>`;
 const ofStall=c=>`<svg class="ofst ${c||""}" viewBox="0 0 22 17" shape-rendering="crispEdges" aria-hidden="true">${ofG(["dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd"],4,5,"o0")}${ofG([["kk"],["kk"],["kk"],["kk"],["kk"],["kk"]].map(q=>q[0]+"............"+q[0]),3,5,"o0")}<g class="ofcat">${ofG(["o.....o","oo...oo","ooOoOoo","ooooooo","ooooooo","coopooc",".ccccc."],7,5,"o1")}${ofG(["e...e","e...e"],8,8,"ofeye")}${ofG(["O...O"],8,9,"ofwink")}${ofG(["oc","oo","oo","oo"],14,7,"ofpaw")}</g>${ofG(["yy.yy","yyyyy",".YYY."],2,9,"ofi1")}${ofG(["bb.bb","bbbbb",".BBB."],15,9,"ofi2")}${ofG(["kkkkkkkkkkkkkkkkkkkk","knnnnnnnnnnnnnnnnnnk","kNnnNnnNnnNnnNnnNnNk","knnnnnnnnnnnnnnnnnnk","kkkkkkkkkkkkkkkkkkkk"],1,12,"o0")}${ofG(["..rrrwwwrrrwwwrrr..",".rrrrwwwrrrwwwrrrr.","rrrrwwwwrrrwwwwrrrr","RRRRWWWWRRRWWWWRRRR"],1.5,0,"o0")}${ofG(["rrrr.www.rrr.www.rrr"],1,4,"ofhem")}${ofG([".gg.","ghgG","ghgG",".GG."],9,8,"ofpop")}</svg>`;
+/* Grandpa's shack: crooked posts, a patched roof, two faded shirts on a line, the same cat, asleep on the plank */
+const ofShack=c=>`<svg class="ofst ofold ${c||""}" viewBox="0 0 22 17" shape-rendering="crispEdges" aria-hidden="true">${ofG(["dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd","dddddddddddddd"],4,5,"o0")}${ofG(["NN............nn","NN............nn","NN............nn",".NN..........nn.",".NN..........nn.",".NN..........nn.",".NN..........nn.",".NN..........nn."],3,4,"o0")}${ofG(["kkkkkkkkkkkk"],5,6,"o0")}${ofG(["WW.WW","WWWWW",".WWW.",".WRW."],5,7,"ofi1")}${ofG(["BB.BB","BBBBB",".BBB.",".BWB."],12,7,"ofi2")}<g class="ofcat">${ofG(["o.o......","ooo.ooooo","oooooOoOo","coooooooo"],7,9,"o1")}${ofG(["e.e"],7,11,"ofzz")}</g>${ofG(["kkkkkkkkkkkkkkkkkkk","NNNnNNNNNNnNNNNNnNN","kkkkkkkkkkkkkkkkkkk"],1.5,13,"o0")}${ofG(["..nnnnNnnnnnNnnnn...",".nNnnnnnkkknnnnNnnn.","nnnnNnnnkWknnnnnnnnn","NkNNkNNNkkkNNkNNNkNN"],1,1,"o0")}</svg>`;
 const OF_COIN=`<svg class="ofcoin" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#7a4d08" d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z"/><path fill="#ffd65a" d="M2 1h4v1h1v4H6v1H2V6H1V2h1z"/><path fill="#fff3b8" d="M2 2h1v3H2zM3 1h2v1H3z"/><path fill="#c98a1a" d="M4 3h1v2H4z"/></svg>`;
 function ofHTML(){if(!flOk()||typeof merchOf!=="function"||!G.F)return "";let s;try{s=ofSale(G);}catch(e){return "";}
-  const need=Math.max(2,Math.ceil(OF_RATE[s.lv]*.25)),show=s.n>=need,left=ofStock(G)-(show?s.n:0),coming=(merchOf(G).inc||[]).length,low=left<Math.max(3,OF_RATE[s.lv]*.6)&&!coming;if(!show&&!low)return "";
-  return `<div class="ofbox">${show?`<button class="ofb${s.full?" full":""}" data-act="ofclaim" aria-label="Collect the camp shop money: ${fmt(s.rev)}">${ofStall()}<span><small>Camp shop: ${s.n} sold</small><b>${OF_COIN}${fmt(s.rev)}${s.dust?`<i>✦ ${s.dust}</i>`:""}</b></span><em>Tap to collect</em></button>`:""}${low?`<button class="oflow" data-act="merchopen"><span>${left?`Shop stock left: ${left} sold`:"The shop is sold out"}</span><b>Order more ▸</b></button>`:""}</div>`;}
+  const need=Math.max(2,Math.ceil(OF_RATE[s.lv]*.25)),show=s.n>=need,left=ofStock(G)-(show?s.n:0),coming=(merchOf(G).inc||[]).length,low=!s.old&&left<Math.max(3,OF_RATE[s.lv]*.6)&&!coming;if(!show&&!low)return "";
+  return `<div class="ofbox">${show?`<button class="ofb${s.full?" full":""}" data-act="ofclaim" aria-label="Collect the camp shop money: ${fmt(s.rev)}">${s.old?ofShack():ofStall()}<span><small>${s.old?`Shirts sold at Grandpa's old shack: ${s.n} more`:`The camp shop sold ${s.n} sold`}</small><b>${OF_COIN}${fmt(s.rev)}${s.dust?`<i>✦ ${s.dust}</i>`:""}</b></span><em>Tap to collect</em></button>`:""}${low?`<button class="oflow" data-act="merchopen"><span>${left?`Shop stock left: ${left} sold`:"The shop is sold out"}</span><b>Order more ▸</b></button>`:""}</div>`;}
 ACT.ofclaim=()=>{const e=document.querySelector(".ofb"),s=ofSale(G);if(!s.n)return;const r=e?e.getBoundingClientRect():null,M=merchOf(G),d0=G.dust||0;
   for(const k in s.cut)M.st[k]-=s.cut[k];M.wk=M.wk||{rev:0,cost:0,shop:0};M.wk.rev+=s.rev;M.wk.shop=(M.wk.shop||0)+s.rev;G.cash+=s.rev;G.dust=d0+s.dust;flS(G).shopAt=Date.now();save();
   try{window.MTM_STATS&&MTM_STATS.track("shop_claim",{n:s.n,rev:s.rev,lv:s.lv,h:Math.round(s.h*10)/10});}catch(x){}
   const st=e&&e.querySelector(".ofst");if(st&&!JUICE_RM()){const q=st.getBoundingClientRect(),c=st.cloneNode(true);c.classList.add("ofbye");c.style.left=q.left+"px";c.style.top=q.top+"px";document.body.appendChild(c);setTimeout(()=>c.remove(),900);AU.sfx("ofmew");}
-  UI.cashFrom=r?{x:r.left+r.width*.5,y:r.top+r.height*.5,n:Math.min(18,8+Math.round(s.n/2))}:null;AU.sfx("gift");buzz(12);if(s.dust)ofDust(r,d0,s.dust);render();};
+  UI.cashFrom=r?{x:r.left+r.width*.5,y:r.top+r.height*.5,n:Math.min(18,8+Math.round(s.n/2))}:null;AU.sfx("gift");buzz(12);if(s.dust)ofDust(r,d0,s.dust);if(s.old)toast(OF_OLDSAY[gameWeek(G)%OF_OLDSAY.length]);render();};
 /* star shards have no counter on this page, so one drops in under the cash, counts up and leaves */
 function ofDust(r,from,n){if(typeof document==="undefined"||JUICE_RM())return;document.querySelectorAll(".ofdust").forEach(x=>x.remove());const c=document.querySelector(".cashbtn");if(!c)return;const q=c.getBoundingClientRect(),el=document.createElement("div");el.className="ofdust";el.innerHTML=`<i>✦</i><b>${from}</b>`;el.style.left=Math.round(q.left)+"px";el.style.top=Math.round(q.bottom+4)+"px";document.body.appendChild(el);
   for(let i=0;i<n;i++){const p=document.createElement("i");p.className="ofstar";p.textContent="✦";document.body.appendChild(p);const sx=(r?r.left+90:innerWidth/2)+i*14,sy=r?r.top+30:innerHeight/2;const a=p.animate([{transform:`translate(${sx}px,${sy}px) scale(.5)`,opacity:0},{transform:`translate(${sx+(i-n/2)*30}px,${sy-70}px) scale(1.3)`,opacity:1,offset:.4},{transform:`translate(${q.left+14}px,${q.bottom+14}px) scale(.7)`,opacity:1}],{duration:820,delay:320+i*110,easing:"cubic-bezier(.45,0,.7,.3)",fill:"both"});
@@ -28875,14 +29017,14 @@ ACT.cgift=d=>{const K=cgKinds();if(!K.length)return;const k=d&&K.includes(d.v)?d
 /* ================= v1.91.561 (Man, 27 Dec 2026): "when I poke somebody on the camp page, a pixel hand should do the poking; press and hold to pick her up, and each one reacts in her own way" =================
    Tap: the glove pokes, she hops and says a word (micro.js). Hold a third of a second: the glove takes her by the hair ribbon, she dangles and swings, and she lands wherever she is let go —
    in the ring she boxes, by the bag she hits it, next to somebody they talk. Kru Daeng is too heavy; the pets are stroked instead.
-   A toy and nothing else: no stats, no reward, nothing to do every day. Off for people who asked their phone for less motion, and in the rain. */
+   A toy and nothing else: no stats, no reward, nothing to do every day. Off for people who asked their phone for less motion. */
 const HD={id:null,mode:"",t0:0,x:0,y:0,px:0,py:0,ang:0,w:0,vx:0,vy:0,lt:0,lag:{},pk:null,du:[],hr:[],sup:0,n:0,tp:0,L:null};
 const HD_PX={"hp":["........kkkkk",".......kwwwwwkkkk",".kkkkkkkwwwwwwrrgk","kwwwwwwwwwwwwwrrgrk","kwwwwwwwwwwwwwrrgrk",".kkkkkkkwwwwwwrrgrk","......kwwkwwwwrrgrk","......kWWkwwwwrrgrk",".......kwwkwwWrrgrk",".......kWWkwWWrrgk","........kkWWWkkkk","..........kkk"],"ho":[".......krrggrrk",".......krrggrrk","......kkrrggrrkk",".....kwwwwwwwwwwk","....kwwwwwwwwwwwwk",".kkkwwwwwwwwwwwwwWk","kwwwwwwwwwwwwwwwwWk","kwwwwwwwkwwwkwwwkwWk",".kwwkkwwkwwwkwwwkwWk",".kwwkkwwkkwwkkwwkkWk","..kk.kwwk.kwwkkwwkk",".....kWWk.kWWk.kWWk","......kk...kk...kk"],"hc":["......krrggrrk","......krrggrrk",".....kkrrggrrkk","....kwwwwwwwwwwk","...kwwwwwwwwwwwwk","...kwwwwwwwwwwwWk","..kwwkwwkwwkwwkWk","..kwwkwwkwwkwwkWk","..kwWkwWkwWkwWkWk","...kkwkkwkkwkkWk","....kkkkkkkkkkk"]};
 const HD_C={k:"#1a1026",w:"#fff6e6",W:"#d9cfe6",r:"#e23b4e",g:"#f2c14e"};
 /* how each one hangs: which frames, how fast, how much she swings */
 const HD_T={kati:["knee",85,1],mali:["win",170,1.25],rin:["guard",0,.35],ploy:["punch",105,.8],fah:["win",110,1.7],x:["walk",80,1],limp:["idle",420,1.15]};
 const HD_UP={kati:["Whoa! I'm in the air!","My feet can't reach!","Let me kick first!"],mali:["Wow~ so high","More, more!","I can see the kitchen~"],rin:["…Please put me down","This is not on the schedule","Two metres up"],ploy:["Hey! I'm heavy, you know","Don't tease me","…People are watching"],fah:["I'm flyyying!","I-I'm not having fun!","Higher! Hurry!"],x:["Eek!","Put me down!","I'm floating!"],limp:["Phew… carry me to bed","Thanks for carrying me"],hurt:["Ow… gently, please"]};
-const HD_DN={kati:["Nice landing!","Back to training!"],mali:["Can we go again~?","Thump! Hehe"],rin:["Noted.","Please tell me first next time"],ploy:["My hair is a mess now","Once is enough, okay?"],fah:["Again! Hurry!","Hmph! Easy!"],x:["Hup!","You scared me!"],limp:["Pant…"],hurt:["Ow…"],ring:["In the ring!"],hey:["Oh! Where did you come from?"],c:["I weigh eighty kilos!","Go hug the heavy bag!","You will hurt your back!"]};
+const HD_DN={kati:["Nice landing!","Back to training!"],mali:["Can we go again~?","Thump! Hehe"],rin:["Noted.","Please tell me first next time"],ploy:["My hair is a mess now","Once is enough, okay?"],fah:["Again! Hurry!","Hmph! Easy!"],x:["Hup!","You scared me!"],limp:["Pant…"],hurt:["Ow…"],ring:["In the ring!"],hey:["Oh! Where did you come from?"],rain:["I'm soaked!","Running back!","It's raining, you know!"],c:["I weigh eighty kilos!","Go hug the heavy bag!","You will hurt your back!"]};
 const HD_PET={d:"Awoo~",cat:"Purrr",rooster:"Cluck cluck",turtle:"…",otter:"Squeak squeak!"};
 Object.assign(CT_SAY,{rooster:["Cock-a-doodle!"],turtle:["…"],otter:["Squeak!"]});
 const hdPick=(L,n)=>L[n%L.length],hdMoodOf=f=>f.injury?"hurt":(f.fatigue||0)>=60?"limp":HD_UP[f.id]?f.id:"x",hdLine=(id,s)=>{CT.nh=1;CT.id=id;CT.tx=s;CT.t0=performance.now();};
@@ -28901,7 +29043,7 @@ function hdEnd(){const t=performance.now();if(HD.mode==="pat"||HD.mode==="heavy"
 /* the walkers that follow a fixed path stand still while a hand is on them, and carry on from the same spot */
 const hdLag=(k,t)=>(HD.lag[k]||0)+(HD.id===k&&(HD.mode==="pat"||HD.mode==="heavy")?t-HD.t0:0);
 function hdGrab(id){HD.want=null;if(HD.mode==="land"){HD.mode="";HD.id=null;}if(HD.mode||UI.modal||UI.scene||UI.tab!=="home"||!HD.L)return;const now=performance.now(),L=HD.L,f=G.F[id];
-  if(f){if(L.shelter||typeof GPASS!=="undefined"&&GPASS.t0>=0&&GPASS.fz.includes(id))return;const FB=fbStore(L),st=FB[id];if(!st||!st.pos)return;st.with=null;Object.assign(HD,{id,mode:"hold",t0:now,lt:now,x:st.pos[0],y:st.pos[1],ang:0,w:0,vx:0,vy:0,n:HD.n+1,m:hdMoodOf(f),say:now+2300});hdLine(id,hdPick(HD_UP[HD.m],HD.n));}
+  if(f){if(!L.shelter&&typeof GPASS!=="undefined"&&GPASS.t0>=0&&GPASS.fz.includes(id))return;const FB=fbStore(L),cp=CT.pos&&CT.pos[id],st=L.shelter?{pos:cp&&[cp[0],cp[1]+40]}:FB[id];if(!st||!st.pos)return;st.with=null;HD.bk=null;Object.assign(HD,{id,mode:"hold",t0:now,lt:now,x:st.pos[0],y:st.pos[1],ang:0,w:0,vx:0,vy:0,n:HD.n+1,m:hdMoodOf(f),say:now+2300});hdLine(id,hdPick(HD_UP[HD.m],HD.n));}
   else if(id==="c")Object.assign(HD,{id,mode:"heavy",t0:now,slip:0,n:HD.n+1});
   else{Object.assign(HD,{id,mode:"pat",t0:now,hn:0});if(HD_PET[id])hdLine(id,HD_PET[id]);}
   HD.sup=now+1e6;AU.resume();AU.sfx(id==="d"?"dog":id==="cat"?"cat":"hdup");buzz(18);if(G.flags)G.flags.hdTip=1;try{if(!HD.tr){HD.tr=1;window.MTM_STATS&&MTM_STATS.track("yard_pick",{who:f?(f.canon?id:"other"):id});}}catch(e){}}
@@ -28910,12 +29052,13 @@ function hdGround(x,y,L){const [rx,ry]=L.ring;if(x>rx+14&&x<rx+110&&y>ry-46&&y<r
 function hdLetGo(){const L=HD.L,g=hdGround(HD.x,HD.y,L);HD.sup=performance.now()+400;const d=Math.max(0,g.y-HD.y);HD.vy=clamp(HD.vy,-190,160);HD.vx=clamp(HD.vx,-210,210);if(g.k==="ring")HD.vx*=.25;
   const T=(-HD.vy+Math.sqrt(HD.vy*HD.vy+2*820*d))/820;Object.assign(HD,{mode:"fall",g,T:Math.max(.06,T),tf:performance.now(),a0:HD.ang,b:0,flip:Math.abs(HD.vx)>105&&T>.24?Math.sign(HD.vx):0});AU.sfx("tick");}
 function hdDust(x,y,n){for(let i=0;i<n;i++)HD.du.push({x,y,s:(i%2?1:-1)*(6+Math.random()*16),h:2+Math.random()*5,t:performance.now()});}
-function hdLand(f,t,L){const FB=fbStore(L),st=FB[f.id]||(FB[f.id]={}),x=HD.x,y=HD.g.y;let line=hdPick(HD_DN[HD.m],HD.n);Object.assign(st,{pos:[x,y],at:[x,y],act:"rest",end:t+3400,with:null,here:true,onTrack:false,lt:t});
+function hdLand(f,t,L){const FB=fbStore(L),st=FB[f.id]||(FB[f.id]={}),x=HD.x,y=HD.g.y;let line=hdPick(HD_DN[HD.m],HD.n);/* v1.91.572 (Man, 28 Dec: "I can't pick anybody up on the phone" — he was in the rainy months, where the hand was switched off): she can be lifted out from under the roof too, and runs back when she lands */if(L.shelter){HD.bk={id:f.id,x,y,t:t+720};hdLine(f.id,hdPick(HD_DN.rain,HD.n));HD.mode="land";HD.tl=t;return;}Object.assign(st,{pos:[x,y],at:[x,y],act:"rest",end:t+3400,with:null,here:true,onTrack:false,lt:t});
   if(!f.injury&&HD.m!=="limp"){let near=null;for(const k in FB){const o=FB[k];if(k!==f.id&&o.pos&&CT.pos[k]&&["rest","shadow","chat"].includes(o.act)&&Math.abs(o.pos[0]-x)<24&&Math.abs(o.pos[1]-y)<15){near=[k,o];break;}}
     if(HD.g.k==="ring"){st.act="shadow";st.end=t+9000;line=HD_DN.ring[0];}
     else if(Math.abs(x-L.bag[0])<20&&Math.abs(y-L.bag[1])<22){st.act="bag";st.slot=0;st.end=t+9000;}
     else if(near){const [k,o]=near,s=x<o.pos[0]?-1:1;Object.assign(st,{act:"chat",with:k,end:t+7000,at:[clamp(o.pos[0]+s*26,14,306),o.pos[1]]});Object.assign(o,{act:"chat",with:f.id,end:t+7000,at:[...o.pos],onTrack:false});HD.hey=[k,t+1250];}}
   hdLine(f.id,line);HD.mode="land";HD.tl=t;}
+function hdBack(id,t,x,y){const b=HD.bk;if(!b||b.id!==id)return null;const u=(t-b.t)/1100;if(u>=1){HD.bk=null;return null;}const q=Math.max(0,u);return [b.x+(x-b.x)*q,b.y+(y-b.y)*q,x<b.x];}
 function hdHand(P,k,x,y,u,fl){const R=HD_PX[k];R.forEach((r,j)=>{for(let i=0;i<r.length;){const c=r[i];let n=1;while(r[i+n]===c)n++;if(c!==".")P(fl?x+(20-i-n)*u:x+i*u,y+j*u,n*u+.12,u+.12,HD_C[c]);i+=n;}});}
 /* called for every fighter in the yard: true = she is in our hand (or on her way down) and has been drawn here */
 function hdYard(ctx,f,t,S,P,L,POS,D){const cv=ctx.canvas;if(L.lineup||!cv.dataset||cv.dataset.act!=="campmenu")return false;HD.L=L;
@@ -28923,7 +29066,7 @@ function hdYard(ctx,f,t,S,P,L,POS,D){const cv=ctx.canvas;if(L.lineup||!cv.datase
   if(!cv._hd){cv._hd=1;cv.addEventListener("touchmove",e=>{if(HD.mode&&e.cancelable)e.preventDefault();},{passive:false});cv.addEventListener("contextmenu",e=>{if(HD.mode||HD.want||performance.now()<HD.sup)e.preventDefault();});}
   {const v=cv.parentElement&&cv.parentElement.querySelector(".tripvan");if(v&&!v._hd){v._hd=1;v.addEventListener("touchmove",e=>{if(HD.mode&&e.cancelable)e.preventDefault();},{passive:false});v.addEventListener("contextmenu",e=>{if(HD.mode||HD.want||performance.now()<HD.sup)e.preventDefault();});}}
   if(HD.hey&&t>HD.hey[1]){if(POS[HD.hey[0]]&&!HD.mode)hdLine(HD.hey[0],HD_DN.hey[0]);HD.hey=null;}
-  if(HD.id!==f.id||!["hold","fall","land"].includes(HD.mode))return false;if(!G.F[HD.id]||L.shelter){hdEnd();return false;}
+  if(HD.id!==f.id||!["hold","fall","land"].includes(HD.mode))return false;if(!G.F[HD.id]){hdEnd();return false;}
   const dt=clamp((t-HD.lt)/1000,.001,.05);HD.lt=t;const T=HD_T[HD.m==="hurt"?"limp":HD.m]||HD_T.x;let sx=1,sy=1,row=T[0],fr=T[1]?Math.floor(t/T[1])%4:0;
   if(HD.mode==="hold"){const tx=clamp(HD.px,12,308),ty=clamp(HD.py+(HD.mouse?35:-13),50,176),k=1-Math.exp(-dt*17),ox=HD.x,oy=HD.y;HD.x+=(tx-HD.x)*k;HD.y+=(ty-HD.y)*k;const q=1-Math.exp(-dt*14);HD.vx+=((HD.x-ox)/dt-HD.vx)*q;HD.vy+=((HD.y-oy)/dt-HD.vy)*q;
     const tg=clamp(-HD.vx*.0052*T[2],-1.15,1.15)+Math.sin(t/420)*.05*T[2];HD.w+=((tg-HD.ang)*88-HD.w*6.2)*dt;HD.ang+=HD.w*dt;if(t>HD.say){HD.n++;HD.say=t+2400;hdLine(f.id,hdPick(HD_UP[HD.m],HD.n));AU.sfx("whrise"+(2+HD.n%4));}}
@@ -29860,8 +30003,8 @@ function abInfo(k,i,n){const a=CAMP_ACTIONS[k];if(!a)return "";const lock=campAc
    <p class="abft">${poor&&!lock&&!used?`<span class="no">Short by ${fmt(a.cost-G.cash)}</span>`:a.mg&&!lock&&!used?`<button class="abskip" data-act="abdo" data-v="${k}">Skip the game · ${esc(a.skip||"")}</button>`:`<span>${i+1} / ${n}</span>`}</p>`;}
 {const _h=campActsHTML;campActsHTML=function(){const h=_h.apply(this,arguments),M=UI.modal;if(!M||M.pick||typeof G==="undefined"||!G)return h;const i0=h.indexOf('<div class="acts">');if(i0<0)return h;const head=h.slice(0,i0).replace("</h2>",`</h2>${abTog()}`),K=[...h.slice(i0).matchAll(/data-act="campick" data-v="(\w+)"/g)].map(m=>m[1]).filter(k=>CAMP_ACTIONS[k]);
   if(abView()==="grid"||K.length<2)return `<div class="abhead">${head}</div>${h.slice(i0)}`;
-  M.K=K;if(!M.at||!K.includes(M.at)){const w=abTour();M.at=w&&K.includes(w)?w:G.campUsed&&K.includes(G.campUsed)?G.campUsed:K[0];}const i=K.indexOf(M.at);
-  return `<div class="abhead">${head}</div><div class="abx" style="--ac:${abOf(M.at).ac}"><div class="abv" tabindex="0" role="listbox" aria-label="Choose an activity">${K.map((k,j)=>{const lk=campActLocked(G,CAMP_ACTIONS[k]);return `<div class="abit${lk?" lk":""}" data-i="${j}"><span class="abdk" aria-hidden="true"><i></i></span><button class="abcv" data-act="campick" data-v="${k}" role="option" aria-selected="${j===i}" aria-label="${esc(abName(k))}" ${lk?"disabled":""} style="--ac:${abOf(k).ac}"><canvas data-ab="${k}"></canvas>${CAMP_ACTIONS[k].mg&&!lk?`<span class="abmg">${JOY_PX}MINIGAME</span>`:""}${G.campUsed===k?`<span class="abok">✓ Done</span>`:""}${lk?`<span class="ablk">${PIC("s_school")}</span>`:""}</button></div>`;}).join("")}</div>
+  const RC=G.campUsed?null:actRec(),LS=G.campUsed?null:actLast();M.K=K;if(!M.at||!K.includes(M.at)){const w=abTour();M.at=w&&K.includes(w)?w:G.campUsed&&K.includes(G.campUsed)?G.campUsed:K[0];}const i=K.indexOf(M.at);
+  return `<div class="abhead">${head}</div><div class="abx" style="--ac:${abOf(M.at).ac}"><div class="abv" tabindex="0" role="listbox" aria-label="Choose an activity">${K.map((k,j)=>{const lk=campActLocked(G,CAMP_ACTIONS[k]);return `<div class="abit${lk?" lk":""}" data-i="${j}"><span class="abdk" aria-hidden="true"><i></i></span><button class="abcv" data-act="campick" data-v="${k}" role="option" aria-selected="${j===i}" aria-label="${esc(abName(k))}" ${lk?"disabled":""} style="--ac:${abOf(k).ac}"><canvas data-ab="${k}"></canvas>${CAMP_ACTIONS[k].mg&&!lk?`<span class="abmg">${JOY_PX}MINIGAME</span>`:""}${G.campUsed===k?`<span class="abok">✓ Done</span>`:""}${RC&&RC.k===k?`<span class="abrec">Suggested · ${RC.why}</span>`:LS===k?`<span class="abrec last">Last done</span>`:""}${lk?`<span class="ablk">${PIC("s_school")}</span>`:""}</button></div>`;}).join("")}</div>
    <div class="abinf">${abInfo(M.at,i,K.length)}</div></div>`;};}
 /* the guide may be asking for one activity by name: start on it */
 function abTour(){try{const s=gtStep&&gtStep();const m=s&&s.sel&&String(s.sel[0]).match(/campick"\]\[data-v="(\w+)"/);return m?m[1]:null;}catch(e){return null;}}

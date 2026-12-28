@@ -300,18 +300,23 @@ function petSynth(c,out,t,kind){
   const noise=(a,{dur,f,q=1,type="bandpass",peak=.3})=>{const n=Math.floor(c.sampleRate*(dur+.05)),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
     const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();env(g,a,[[.005,peak],[dur,0]]);s.connect(fl);fl.connect(g);g.connect(out);s.start(a);s.stop(a+dur+.05);};
   const r=(x,y)=>x+Math.random()*(y-x);
-  if(kind==="cat"){const p=r(.95,1.1);/* "mee-ow": rises, opens, falls */
-    voice(t,{pitch:[[0,420*p],[.18,720*p],[.42,600*p],[.62,380*p]],amp:[[.05,.5],[.45,.42],[.62,0]],vib:9,vibHz:7,
-      formants:[[[700,1500,900],5,1.6],[[1800,2600,2000],6,1],[3200,8,.4]]});}
-  if(kind==="dog"){const p=r(.9,1.1);/* two short barks */
-    [0,.26].forEach((d,i)=>{const a=t+d,k=i?.92:1;voice(a,{pitch:[[0,330*p*k],[.03,420*p*k],[.13,210*p*k]],amp:[[.01,.75],[.08,.5],[.14,0]],formants:[[900,3,1.4],[2100,4,.7]],lp:3000});noise(a,{dur:.09,f:1300,q:.8,peak:.22});});}
-  if(kind==="rooster"){const p=r(.95,1.05);/* "ek-i-ek-ek-ek" — four quick notes, the last one long and falling */
-    const notes=[[0,.12,560,700],[.16,.12,680,820],[.32,.14,760,880],[.5,.62,900,560]];
-    notes.forEach(([d,dur,f0,f1])=>voice(t+d,{type:"sawtooth",pitch:[[0,f0*p],[dur*.4,f1*p],[dur,(d>.4?f1*.62:f0)*p]],amp:[[.02,.45],[dur*.8,.38],[dur,0]],vib:d>.4?14:0,vibHz:11,formants:[[1100,4,1.3],[2400,6,.6]],lp:4200}));}
-  if(kind==="turtle"){/* turtles are quiet: a slow munch and a bubble */
-    [0,.22,.44].forEach(d=>noise(t+d,{dur:.08,f:r(500,800),q:2,peak:.18}));
-    voice(t+.7,{type:"sine",pitch:[[0,260],[.18,520]],amp:[[.02,.35],[.18,0]]});voice(t+.86,{type:"sine",pitch:[[0,340],[.14,700]],amp:[[.02,.25],[.14,0]]});}
-  if(kind==="otter"){const p=r(.95,1.1);/* squeaky chirps */
-    [0,.13,.26,.5].forEach((d,i)=>voice(t+d,{type:"triangle",pitch:[[0,(1600+i*120)*p],[.05,(2500+i*150)*p],[.09,(1900+i*80)*p]],amp:[[.01,.35],[.07,.25],[.09,0]],formants:[[2400,2,1.4]]}));}
+  /* v1.91.572 (Man, 28 Dec: "the pets' sounds are not very cute, tune them a little"): young animals instead of grown ones — higher, shorter, softer at the edges, the last note asks for more.
+     Every call is a voiced throat with a round sine under it, so nothing buzzes */
+  const body=(a,pitch,amp)=>voice(a,{type:"sine",pitch,amp});
+  const cry=(a,pitch,amp,o)=>{voice(a,{pitch,amp,...o});body(a,pitch,amp.map(([d,v])=>[d,v*(o.b||.5)]));};
+  if(kind==="cat"){const p=r(.95,1.08),mew=(a,k,d,v)=>cry(a,[[0,600*k],[d*.3,960*k],[d*.65,900*k],[d,660*k]],[[d*.14,v],[d*.7,v*.8],[d,0]],{vib:12,vibHz:8,lp:5200,b:.55,formants:[[[650,1350,850],3.5,1.1],[[2300,3100,2500],5,.4]]});
+    /* a kitten: "miu~", then a small "mi?" */
+    mew(t,p,.34,.36);voice(t+.44,{type:"triangle",pitch:[[0,780*p],[.05,980*p],[.12,1240*p]],amp:[[.02,.24],[.08,.2],[.12,0]],lp:4200});}
+  if(kind==="dog"){const p=r(.95,1.08);/* a puppy: "yap yap", then a happy little whine that goes up */
+    [0,.17].forEach((d,i)=>{const a=t+d,k=p*(i?1.1:1);cry(a,[[0,480*k],[.022,800*k],[.1,430*k]],[[.008,.5],[.05,.36],[.1,0]],{lp:3600,b:.6,formants:[[1150,2.2,1],[2600,4,.35]]});noise(a,{dur:.035,f:1700,q:.7,peak:.07});});
+    voice(t+.42,{type:"triangle",pitch:[[0,640*p],[.07,720*p],[.18,1120*p]],amp:[[.03,.2],[.12,.18],[.18,0]],vib:10,vibHz:13,lp:3000});}
+  if(kind==="rooster"){const p=r(.97,1.05);/* a bantam: "kok kok, ku-kuu~", nothing shouted */
+    [[0,.06,560,700,.18],[.11,.06,560,700,.17],[.27,.1,740,900,.2],[.4,.36,1020,820,.2]].forEach(([d,u,f0,f1,v])=>cry(t+d,[[0,f0*p],[u*.35,f1*p],[u,(d>.35?f1*.86:f0)*p]],[[.015,v],[u*.7,v*.8],[u,0]],{vib:d>.35?10:0,vibHz:9,lp:3200,b:.7,formants:[[1000,2.4,1],[2100,4,.35]]}));}
+  if(kind==="turtle"){/* two quiet nibbles, three bubbles up a scale, a drop of light */
+    [0,.12].forEach(d=>noise(t+d,{dur:.05,f:r(700,900),q:2.4,peak:.08}));
+    [[.28,294,587],[.41,392,784],[.54,494,988]].forEach(([d,a,b],i)=>body(t+d,[[0,a],[.1,b]],[[.012,.3-i*.03],[.1,0]]));body(t+.7,[[0,1319],[.3,1319]],[[.006,.1],[.3,0]]);}
+  if(kind==="otter"){const p=r(.96,1.06);/* "kyu kyu… kyuu~?" — lower and rounder than before, so it squeaks without piercing */
+    [0,.13].forEach((d,i)=>voice(t+d,{type:"triangle",pitch:[[0,(1080+i*90)*p],[.03,(1560+i*110)*p],[.08,(1240+i*90)*p]],amp:[[.01,.28],[.055,.22],[.08,0]],lp:4200}));
+    voice(t+.32,{type:"triangle",pitch:[[0,1100*p],[.08,1480*p],[.17,1360*p],[.28,1860*p]],amp:[[.025,.27],[.2,.22],[.28,0]],vib:26,vibHz:15,lp:4400});}
 }
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};

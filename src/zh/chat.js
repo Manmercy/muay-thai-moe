@@ -215,12 +215,17 @@ CHAT.fah.push({id:"f_home_corner",when:G=>inCamp(G,"fah"),x:[
  ["珐躲开踢腿，台边的阿姨就“喔喔”叫了一声，珐都还没还手耶",[["因为躲得很漂亮，观众也看得出来",2,"对吧！下次珐要躲开再还击，让阿姨叫两声"],["阿姨吓了一跳吧",1,"吓了一跳，也很高兴，珐听到了"]]],
  ["食堂的大叔问，打得这么好，怎么不要求加出场费。珐说，先加个荷包蛋再说",[["出场费可以商量，荷包蛋不能让步",2,"答对了！两份珐都会赚到"],["荷包蛋拿到了吗？",1,"拿到两个，比奖金划算一点点"]]] ]});
 // v1.91.348: is there anything she hasn't told you yet? (a fresh everyday topic, or a story beat that's due)
-function chatFresh(G,id){const L=CHAT[id]||[],seen=(G.chatSeen||{})[id]||[],W=G.chatWkAbs||{};return L.some(t=>(!t.when||t.when(G))&&(t.need?t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep)):!seen.includes(t.id)));}
+/* v1.91.572 (Man, 28 Dec: "do hearts rise too fast, do chats come too often? they will repeat and it gets too easy" — then "go"): one girl a week at most and the same story not again for two years. A chat is worth about 1.5 hearts-points after BOND_MUL, so half as many chats is half the points; what a line pays is not touched */
+const CHAT_BACK=104,CHAT_GAP=6;
+function chatDue(G,id,t){if(t.when&&!t.when(G))return false;if(t.need&&!t.need(G))return false;if(!((G.chatSeen||{})[id]||[]).includes(t.id))return true;const W=G.chatWkAbs=G.chatWkAbs||{},k=id+":"+t.id;if(W[k]==null)W[k]=gameWeek(G);return gameWeek(G)-W[k]>=Math.max(t.rep||0,CHAT_BACK);}
+function chatFresh(G,id){return (CHAT[id]||[]).some(t=>chatDue(G,id,t));}
+/* news that cannot wait: a bout, a flood, a festival, a story of the region. The weather and a tired day can */
+const CHAT_NEWS=/_(lost|won|final|beaten|dm|flood|loan|loy|loyw|mgr|naka|vector|lv1|join|prom)$/,chatHot=(G,id)=>(CHAT[id]||[]).some(t=>t.need&&CHAT_NEWS.test(t.id)&&chatDue(G,id,t));
 // v1.91.348: when an old story comes round again, she knows she has told it before
 const CHAT_AGAIN={kati:"这件事以前说过吧……不过，我想再说一次",mali:"这件事，茉莉是不是说过了～ 算了，再听一次嘛",rin:"数据重复，我有自觉。……只是，想跟你说话",ploy:"是跟以前一样的话。……不过，我想说",fah:"这个，珐是不是说过了……？才没有忘记哦！只是想再说一次！",prod_B:"这件事我说过了吧。……让我再说一次",pailin:"这件事，是第二次了。算了，再听一次吧"};
 function chatTopic(G,id){const L=CHAT[id]||[];G.chatSeen=G.chatSeen||{};const seen=G.chatSeen[id]||[],ok=t=>!t.when||t.when(G);
-  const hot=t=>/_(lost|won|final|beaten)$/.test(t.id)?0:1;const W=G.chatWkAbs||{};const ctx=L.filter(t=>ok(t)&&t.need&&t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep))).sort((p,q)=>hot(p)-hot(q));if(ctx.length)return ctx[0];
-  const gen=L.filter(t=>ok(t)&&!t.need&&!seen.includes(t.id));if(gen.length)return gen[(G.week+G.seed)%gen.length];
+  const hot=t=>/_(lost|won|final|beaten)$/.test(t.id)?0:1;const nw=t=>seen.includes(t.id)?1:0,ctx=L.filter(t=>t.need&&chatDue(G,id,t)).sort((p,q)=>nw(p)-nw(q)||hot(p)-hot(q));if(ctx.length&&!nw(ctx[0]))return ctx[0];
+  const gen=L.filter(t=>ok(t)&&!t.need&&!seen.includes(t.id));if(gen.length)return gen[(G.week+G.seed)%gen.length];if(ctx.length)return ctx[0];
   const all=L.filter(t=>ok(t)&&!t.need).sort((a,b)=>seen.indexOf(a.id)-seen.indexOf(b.id));return all[0]||L.find(ok);}
 // v1.27: she texts first, now and then, once you're close enough; an unread chat waits for you
 const CHAT_BOND=15;
@@ -228,14 +233,18 @@ const CHAT_BOND=15;
 const REL_FLOOR=[0,20,40,75];
 const missGap=(G,id)=>{const f=G.F[id];if(!f||f.lastTouch==null)return 0;return absWeek(G)-f.lastTouch;};
 function bondFade(G){G.relT=G.relT||{};for(const id of CANON_IDS){const f=G.F[id];if(!f||!f.met)continue;if(f.lastTouch==null){f.lastTouch=absWeek(G);continue;}
-  const gap=absWeek(G)-f.lastTouch;if(gap<4)continue;const mine=f.camp==="player",rate=mine?.5:.25,floor=REL_FLOOR[G.relT[id]||0]||0;
+  const gap=absWeek(G)-f.lastTouch;if(gap<8)continue;/* v1.91.572: she writes less often now, so a quiet spell lasts longer before it costs anything */const mine=f.camp==="player",rate=mine?.5:.25,floor=REL_FLOOR[G.relT[id]||0]||0;
   if((f.bondX||0)>0)continue;/* v1.86: past the first 100 the bond no longer fades */if(f.bond>floor)f.bond=Math.max(floor,Math.round((f.bond-rate)*100)/100);}}
-function chatWeekly(G){bondFade(G);G.chatIn=G.chatIn||{};G.chatLast=G.chatLast||{};const rng=mulberry32(G.seed*31+G.week*7+3);
+function chatDeal(G){G.chatIn=G.chatIn||{};G.chatLast=G.chatLast||{};const rng=mulberry32(G.seed*31+G.week*7+3);
   for(const id of CANON_IDS){const f=G.F[id];if(!f||!f.met||G.chatIn[id]||isAway(G,id))continue;
-    {const L=CHAT[id]||[],seen=(G.chatSeen||{})[id]||[],W=G.chatWkAbs||{};if((f.bond||0)>=8&&gameWeek(G)-(G.chatLastAbs?.[id]??-999)>=1&&L.some(t=>(!t.when||t.when(G))&&t.need&&/_(lost|won|dm|flood|loan|miss|loy|loyw)$/.test(t.id)&&t.need(G)&&(!seen.includes(t.id)||(t.rep&&gameWeek(G)-(W[id+":"+t.id]??-999)>=t.rep)))){G.chatIn[id]=G.week;continue;}}
-    if((f.bond||0)<CHAT_BOND)continue;
-    if(gameWeek(G)-(G.chatLastAbs?.[id]??-999)<(chatFresh(G,id)?3:6))continue; /* v1.91.348: nothing new to say → she texts half as often */if(rng()<.3+((f.bond||0)>=50?.1:0))G.chatIn[id]=G.week;}
+    if((f.bond||0)>=8&&(CHAT[id]||[]).some(t=>t.need&&/_(lost|won|dm|flood|loan|miss|loy|loyw)$/.test(t.id)&&chatDue(G,id,t))){G.chatIn[id]=G.week;continue;}
+    if((f.bond||0)>=CHAT_BOND&&rng()<.3+((f.bond||0)>=50?.1:0))G.chatIn[id]=G.week;}
   if(typeof xlWeekly==="function")xlWeekly(G);}
+/* everyone who would like to write puts a name down (the five, the two late arrivals, the regional champions); one of them gets the week: whoever has something to tell first, then whoever has been quiet longest */
+function chatWeekly(G){bondFade(G);const had={...(G.chatIn||{})};chatDeal(G);const now=gameWeek(G),last=id=>now-((G.chatLastAbs||{})[id]??-999),N=[...new Set([...Object.keys(G.chatIn).filter(id=>had[id]==null),...(G.chatCand||[]).filter(id=>had[id]==null)])];delete G.chatCand;for(const id of N)delete G.chatIn[id];
+  const gap=id=>chatHot(G,id)?2:(!CANON_IDS.includes(id)||isPartner(G,id))?4:CHAT_GAP,C=N.filter(id=>G.F[id]&&chatFresh(G,id)&&last(id)>=gap(id)).sort((a,b)=>(chatHot(G,b)?1:0)-(chatHot(G,a)?1:0)||last(b)-last(a));
+  /* spread out: the week after a chat is quiet unless somebody has news */
+  if(C.length&&(chatHot(G,C[0])||now-(G.chatDealt??-9)>=2)){G.chatIn[C[0]]=G.week;G.chatDealt=now;}}
 const chatLen=f=>3+((f.bond||0)>=40?1:0)+((f.bond||0)>=70?1:0);
 const canChat=f=>!!(f&&f.met&&G.chatIn&&G.chatIn[f.id]&&!isAway(G,f.id));
 /* v1.91.75 (Man): champions have phones — what used to come as their personal letters arrives as chat messages (shown first next time the chat opens) */
@@ -968,3 +977,139 @@ CHAT.fah.push({id:"f_s_tired",need:G=>inCamp(G,"fah")&&!G.F.fah.injury&&(G.F.fah
 CHAT.fah.push({id:"f_s_hurt",need:G=>inCamp(G,"fah")&&(G.F.fah.injury||0)>0,rep:16,x:[["眉毛割到一点点，缝了五针，不痛，小意思", [["五针不是一点点，伤口合起来之前要休息", 2, "……好啦好啦，你跟奶奶一样啰唆"], ["好帅", 1, "对吧！珐也这么觉得"], ["小心点", 0, "又不是故意被打到的！"]]], ["坐着不动好烦躁，珐去修奶奶的机车", [["可以去，不过脸不要靠近引擎，机油会跑进伤口", 2, "……你想得很周到嘛。好，珐戴帽子"], ["先休息吧", 1, "在休息了啦，这不是坐在这里吗"], ["你会修机车啊？", 0, "你看不起珐吗！"]]], ["珐受伤的时候，卡蒂每餐都送饭来……不准跟卡蒂说珐很高兴哦", [["不会说，不过你可以自己说", 2, "……不知道怎么说啦，珐改请她喝奶茶"], ["卡蒂真的很温柔", 1, "嗯……也是啦"], ["已经说了", 0, "你你你——！！"]]]]});
 CHAT.fah.push({id:"f_s_streak",need:G=>inCamp(G,"fah")&&(G.F.fah.wst||0)>=3,rep:20,x:[["又连胜了！珐就说珐很强吧，不信的放马过来", [["很强，而且一场比一场强", 2, "……很会说话嘛。珐会变得更强，你等着看"], ["冷静点", 1, "冷静是不可能的！"], ["总有一天会输的", 0, "你这家伙！"]]], ["网络上有人叫珐“拳台上的小太妹”，该生气吗？", [["不用生气，下一场用比赛回答", 2, "用比赛回答……不错，珐喜欢这种的"], ["很帅啊", 1, "说不定真的很帅"], ["是事实吧", 0, "你想被踢吗！"]]], ["想骑机车去吃烤肉火锅庆祝，去吗？", [["去，不过我来骑，你还很累", 2, "……好啦，只有今天，珐坐你后面"], ["走吧", 1, "好耶！不准迟到"], ["不去了", 0, "那珐自己去！……切"]]]]});
 CHAT.fah.push({id:"f_s_pre",need:G=>{if(!inCamp(G,"fah")||G.F.fah.injury)return false;const b=(G.bookings||[]).filter(x=>x.a==="fah").sort((p,q)=>p.week-q.week)[0];return !!b&&b.week-G.week>=0&&b.week-G.week<=1;},rep:16,x:[["再过几天就比赛，珐才没有紧张，只是跳绳跳了一千下", [["一千下就够了，力气留到拳台上吧", 2, "……好，留着用来狠狠地打"], ["紧张也没关系", 1, "就说没有紧张了啊！"], ["再跳一千下", 0, "你想杀了珐吗！"]]], ["对手是会挑衅的类型，珐要笑得比她更嚣张", [["可以笑，不过别忘了防守。边笑边吃一肘，就不帅了", 2, "……啊哈哈，也对，边笑边防守"], ["别理她", 1, "很难，不过珐试试"], ["呛回去", 0, "会被罚钱啦！"]]], ["珐赢了的话，要让珐帮你取新的绰号", [["好啊，不过不准是狗的名字", 2, "……又被看穿了，那珐重想"], ["什么名字？", 1, "秘密！赢了再告诉你"], ["不需要", 0, "胆小鬼！"]]]]});
+
+/* ---------- v1.91.572 (Man, 28 Dec: "if chats repeat in the later years, write more of them, and spread them out"): forty more small stories, opened year by year; about the girls themselves, not their families' troubles ---------- */
+const CHAT_Y=G=>(G.season||1);
+const CHAT_LATER={
+ kati:[
+  {id:"k_y_sign",when:G=>CHAT_Y(G)>=2,x:[
+   ["刚才有个小朋友找我签名。我签完，她问：\"这是画的鸡吗？\"",[["鸡就鸡吧，冠军鸡",2,"那我再给它画个鸡冠！"],["要不要练练签名？",1,"练过了，现在像一只更有自信的鸡"]]],
+   ["她还想合照，我整个人僵住，像在拍身份证",[["下次拍的时候想想好吃的",2,"试过了，照片里口水快流下来了，但笑得挺好看"],["慢慢就习惯了",1,"嗯……不过不习惯也挺好，心会怦怦跳"]]]]},
+  {id:"k_y_chili",when:G=>CHAT_Y(G)>=2,x:[
+   ["我在窗边种了辣椒，取名叫\"猛将\"，已经结了一颗",[["只有一颗，但很猛吧？",2,"一点都不辣！我好伤心，它太善良了"],["要浇多少水？",1,"一天三次……会不会太多？"]]],
+   ["我把它改名叫\"小甜\"了，看起来自在多了",[["不凶也可以是好辣椒",2,"……这句话我也要留给自己用"],["那要拿来做什么菜？",1,"下不了手啊！它有名字了！"]]]]},
+  {id:"k_y_swim",when:G=>CHAT_Y(G)>=2,x:[
+   ["我不会游泳，今天去县里的泳池，跟奶奶班一起学",[["哪位奶奶最严格？",2,"七十二岁那位。她超过我，回头说：\"孩子，你只会踢呀？\""],["会漂起来了吗？",1,"能漂三秒，然后就下去跟池底打招呼"]]],
+   ["好奇怪，在水里不能绷着，越用力越往下沉",[["有些事就让水带着走",2,"……傍晚我再试一次，这次不使劲"],["先套个游泳圈吧",1,"套了，小鸭图案的，奶奶帮我挑的"]]]]},
+  {id:"k_y_sleep",when:G=>CHAT_Y(G)>=3,x:[
+   ["茉莉录了我睡觉的声音。我数到\"九十八、九十九\"，然后又从一开始",[["怎么就是到不了一百？",2,"我也纳闷！梦里丹师傅站在那儿说：\"这下不算\""],["说明睡得很沉",1,"茉莉说我每晚都把被子踢到地上"]]],
+   ["现在全屋的人都求我改数羊",[["羊会不会挨踢？",2,"昨晚第十只躲开了，我为它骄傲"],["喝点热牛奶试试",1,"喝了，结果改成数杯子"]]]]},
+  {id:"k_y_letter",when:G=>CHAT_Y(G)>=3,x:[
+   ["今天我给五年后的自己写信，只写出一行",[["哪一行？",2,"\"你还早起吗？如果没有，也没关系哦\""],["慢慢写就好",1,"嗯，还有整整五年呢"]]],
+   ["我还想问经理是不是还在，写了又擦掉了",[["写上去吧，答案是\"在\"",2,"……那我用钢笔写，擦不掉了哦"],["让未来的你自己回答",1,"那我给她留点空白"]]]]},
+  {id:"k_y_rice",when:G=>CHAT_Y(G)>=3,x:[
+   ["今天轮到我煮全馆的饭，我忘了按开关",[["那大家吃了什么？",2,"只吃菜。珐说这是她第一次吃青菜吃饱"],["明天可以扳回来",1,"我在锅上贴了纸条：\"要按!!\""]]],
+   ["第二次按了，但水放太多，做出四十碗粥",[["热粥谁会抱怨",2,"没人抱怨。珀洛伊姐添了两次，别说出去哦"],["你还是更适合打拳",1,"电饭锅第二回合KO了我，我认输"]]]]},
+  {id:"k_y_ribbon",when:G=>CHAT_Y(G)>=4,x:[
+   ["今早上课，一整排小朋友都绑着红丝带，我还以为在照镜子",[["你已经是他们的榜样了",2,"……我得小心了。昨天我脸上沾了饭粒，今天他们一排都沾着"],["真是好朋友",1,"是啊，还有三个男生，绑得比我还好看"]]],
+   ["有个孩子问，要绑多久才会变厉害",[["绑到忘了自己绑着",2,"……我早就忘了，今天才发觉"],["那你怎么回答？",1,"我说不知道，然后我们接着练"]]]]},
+  {id:"k_y_quiet",when:G=>CHAT_Y(G)>=4,x:[
+   ["今天凌晨五点，我一个人坐在擂台中央，没练，就坐着",[["在想什么吗？",2,"什么都没想，很安静，还听见木板响，像擂台也刚睡醒"],["冷吗？",1,"有一点，橘猫刚好过来坐在我脚上"]]],
+   ["我才发现，什么都不做也可以喜欢这里",[["明天让我也去坐坐",2,"可以，但不许说话哦……说一点点也行"],["别忘了吃早饭",1,"好，猫已经比我先吃了"]]]]},
+ ],
+ mali:[
+  {id:"m_y_bird",when:G=>CHAT_Y(G)>=2&&inCamp(G,"mali"),x:[
+   ["每天早上都有鸟在我窗前叫～我回了它一声，它就不出声了",[["它是被你的歌声惊呆了",2,"对吧！今天它带了三个朋友来听～"],["也许它还在翻译",1,"我说的是\"吃饭了吗\"，什么语言都该听得懂呀"]]],
+   ["今早我睡过头，它敲窗户把我叫醒",[["你有个长翅膀的闹钟了",2,"工钱是一勺米饭～比手机便宜"],["取名字了吗？",1,"叫\"六点半\""]]]]},
+  {id:"m_y_scarf",when:G=>CHAT_Y(G)>=2&&inCamp(G,"mali"),x:[
+   ["清迈好冷，我在学织围巾。现在三米长了，我不会收针",[["那就全馆一起围吧",2,"傍晚试过了，能围六个人，像蜈蚣一样走去吃饭～"],["去问问阿黛姨",1,"她说毛线用完就停了"]]],
+   ["中间还有个洞，那时候我睡着了",[["那个洞是用来透气的",2,"哇，听起来像故意的～我要借去跟别人说"],["下一条再努力",1,"下次织袜子，短一点，来不及睡着"]]]]},
+  {id:"m_y_curry",when:G=>CHAT_Y(G)>=2&&inCamp(G,"mali"),x:[
+   ["今天我给全馆做了南部鱼内脏咖喱～现在大家都不说话了",[["好吃到说不出话",2,"珀洛伊姐满头大汗还说\"不辣\"～眼睛都红了"],["是不是太辣了？",1,"我已经减了一半辣椒啦！……从五十颗"]]],
+   ["明天卡蒂想学配方，说早上拿来提神",[["菜名就叫\"第一回合的钟声\"",2,"好呀～小份叫\"休息时间\"，大份叫\"KO\""],["记得准备牛奶",1,"买好了，两箱"]]]]},
+  {id:"m_y_sticker",when:G=>CHAT_Y(G)>=3&&inCamp(G,"mali"),x:[
+   ["我在收集水果上的小贴纸，手机背面已经贴满了",[["哪张最稀有？",2,"带袋鼠的香蕉贴纸！我跑了七个市场"],["水果也有吃吗？",1,"吃呀，这个月维生素C超高，丹师傅都纳闷"]]],
+   ["丹师傅默默给了我一个苹果，上面是我没有的贴纸",[["师傅记得你缺哪张",2,"……所以我把那张贴在正中间～"],["说不定是刚好",1,"丹师傅不吃苹果的，他牙不好～"]]]]},
+  {id:"m_y_van",when:G=>CHAT_Y(G)>=3&&inCamp(G,"mali"),x:[
+   ["巷子里的双条车要用我的声音报站！我录了十二站",[["说来听听",2,"\"下一站，寺庙门口～肚子饿的在这站下，面很好吃\""],["你出名啦",1,"是呀～司机大叔说下错站的人变多了"]]],
+   ["昨天我坐那辆车，听到自己的声音，不小心应了一声\"哎～\"",[["全车的人肯定都喜欢上你了",2,"他们还鼓掌了～于是我在寺庙站下车吃面了"],["有工钱吗？",1,"终身免费坐，我觉得很划算"]]]]},
+  {id:"m_y_dream",when:G=>CHAT_Y(G)>=3&&inCamp(G,"mali"),x:[
+   ["昨晚我梦见跟一条鲈鱼打比赛，它的防守超好",[["谁赢了？",2,"平手。裁判是颗青柠，它没法偏袒鱼"],["睡前肚子饿吧？",1,"你怎么知道！"]]],
+   ["醒来我直接去市场，看到一条长得一模一样",[["买回来再战了吗？",2,"我先向它鞠躬～然后请阿黛姨做成柠檬蒸鱼"],["放了它吧",1,"它已经躺在冰上了……我就默哀了一分钟"]]]]},
+  {id:"m_y_home",when:G=>CHAT_Y(G)>=4&&inCamp(G,"mali"),x:[
+   ["我刚发现，已经好几个月没有想家想到哭了",[["说明这里也是家了",2,"……刚才我跟外婆说\"我先回家啦\"，指的是拳馆"],["你长大了",1,"是呀～不过我还带着家里的小毯子，别告诉珐"]]],
+   ["外婆笑了，说有两个家的人要吃两顿饭",[["这点你早就做到了",2,"哎呀！我提前做好几年了～"],["下次带外婆来这里",1,"她说要来，还要带石臼，十公斤重"]]]]},
+  {id:"m_y_plant",when:G=>CHAT_Y(G)>=4&&inCamp(G,"mali"),x:[
+   ["有学生问我，怎么能一直笑",[["真正的答案呢？",2,"……我没有一直笑啦，撑不住的时候我会去水缸后面坐着"],["因为你是茉莉呀",1,"嘻嘻，这种答案学生不会记下来的～"]]],
+   ["所以我带她去看水缸后面，说这个地方可以一起用",[["你真善良",2,"今天有人在那儿放了坐垫，不知道是谁……虎纹的，应该是珐～"],["小心蚊子",1,"已经有蚊香了，那个位置越来越豪华"]]]]},
+ ],
+ rin:[
+  {id:"r_y_ants",when:G=>CHAT_Y(G)>=2&&inCamp(G,"rin"),x:[
+   ["今天我看蚂蚁在桌上排队走了两个小时，把工作都忘了",[["得出什么结论了吗？",2,"第十七只很懒，绕一圈空手回去，我喜欢它"],["偶尔休息也不错",1,"是的，我记录为\"外出会议\""]]],
+   ["我放了一粒糖，第二天它们比珐还准时",[["你有新弟子了",2,"整队加起来不到一克，还没有适合的级别"],["小心爬进笔记本电脑",1,"已经爬进去了，有一只住在Q键下面"]]]]},
+  {id:"r_y_laugh",when:G=>CHAT_Y(G)>=2&&inCamp(G,"rin"),x:[
+   ["我数了一周拳馆里的笑声，平均每天四十一次",[["你自己几次？",2,"……两次，两次都是你撞到柱子的时候"],["谁笑得最多？",1,"茉莉。不过珐最大声，测出来跟摩托车一样"]]],
+   ["我来之前，大家应该感觉得到，只是没人记下来",[["谢谢你把好事记下来",2,"……我加了新的一栏，叫\"今天很好\""],["那接下来拿来做什么？",1,"什么都不做，这是我第一次只为留着而收集数据"]]]]},
+  {id:"r_y_fringe",when:G=>CHAT_Y(G)>=2&&inCamp(G,"rin"),x:[
+   ["我用尺子自己剪了刘海，误差两毫米",[["没人看得出来的",2,"茉莉一秒就看出来了，还说\"可爱\"……我没有这个词的计量单位"],["给我看照片",1,"发了，我还加了网格线"]]],
+   ["今天有三个人提起，我准备好了解释，他们却夸完就走了",[["夸奖不用解释，收下就好",2,"……\"谢谢\"，我试着说了，只要0.8秒"],["下次去理发店也行",1,"理发师会聊天，那是无法评估的风险"]]]]},
+  {id:"r_y_wrong",when:G=>CHAT_Y(G)>=3&&inCamp(G,"rin"),x:[
+   ["今天我预测错了，两个月来第一次",[["难过吗？",2,"正相反，我很高兴，说明还有我不知道的事"],["是什么事？",1,"我预测你会忘记吃午饭，结果你吃了两盘"]]],
+   ["所以我试着不预测明天，那一格是空的",[["那明天我们不带统计见面",2,"……收到。我只带一支笔……笔也不带了"],["空着也挺轻松",1,"那个空格我已经看了七次，正在练习"]]]]},
+  {id:"r_y_mask",when:G=>CHAT_Y(G)>=3&&inCamp(G,"rin"),x:[
+   ["昨晚我试了面膜，去洗手间的路上正好碰到珐",[["珐怎么样？",2,"她对我双手合十，发誓再也不偷吃冰箱里的零食"],["那你的脸呢？",1,"水润度提高了百分之十二，拳馆的安静程度提高得更多"]]],
+   ["我还没告诉珐那是我，冰箱零食已经五天没少了",[["这个秘密就我们俩知道",2,"……我从来没有过这种秘密，挺有趣的"],["告诉她吧，怪可怜的",1,"再两天，我想要完整一周的数据"]]]]},
+  {id:"r_y_handstand",when:G=>CHAT_Y(G)>=3&&inCamp(G,"rin"),x:[
+   ["我会倒立了，四秒",[["倒过来的世界怎么样？",2,"看到擂台底下了，珐藏了七颗糖"],["小心脖子",1,"我铺了三层垫子，请卡蒂看着，结果卡蒂在旁边也倒立"]]],
+   ["我没有练它的理由，对比赛没帮助，就是想做",[["那就是最好的理由",2,"……记下了，标题是\"不需要理由的理由\""],["下一个目标几秒？",1,"五秒，我不贪心"]]]]},
+  {id:"r_y_joke",when:G=>CHAT_Y(G)>=4&&inCamp(G,"rin"),x:[
+   ["我在练习讲笑话，讲了十个，有一个让人笑了",[["哪个成功了？",2,"\"我开玩笑的\"……那句我其实是认真说的"],["百分之十已经不错了",1,"经理的平均是百分之六，我领先"]]],
+   ["请让我对你试一个……为什么统计学家不怕鬼？",[["为什么？",2,"因为只见过一次，还不能下结论……你笑了，我看到了"],["因为鬼没有数据？",1,"……你的更好，我可以记下来吗"]]]]},
+  {id:"r_y_page",when:G=>CHAT_Y(G)>=4&&inCamp(G,"rin"),x:[
+   ["第三十本笔记写完了，新的一本我把第一页空着",[["为什么空着？",2,"留给不知道该归到哪个标题的事，最近越来越多"],["买了什么图案的本子？",1,"橘猫图案，理由：打折……还有可爱"]]],
+   ["今天第一页有了一个词",[["能告诉我是什么词吗？",2,"\"足够\"……不是够了别再来，是什么都不缺了的意思"],["保密也可以",1,"好。不过如果你走过来看，我不会合上本子"]]]]},
+ ],
+ ploy:[
+  {id:"p_y_cookie",when:G=>CHAT_Y(G)>=2&&inCamp(G,"ploy"),x:[
+   ["今天我试着烤饼干，太硬了，卡蒂拿去当护腿",[["给我尝一块",2,"……先泡牛奶十分钟，我可不想对你的牙负责"],["火是不是太大？",1,"是我太用力了，揉了四十分钟"]]],
+   ["第二批软了，茉莉在旁边监督，不许我碰面团超过五分钟",[["你学会手轻一点了",2,"……对面团是，对人还在练"],["也给我留一点",1,"我留了六块，珐给你剩了两块"]]]]},
+  {id:"p_y_kite",when:G=>CHAT_Y(G)>=2&&inCamp(G,"ploy"),x:[
+   ["今天茉莉约我放风筝，我说不玩……现在我的风筝比她高",[["你赢了嘛",2,"还没，茉莉根本没在比，她只是在尾巴上绑了铃铛"],["风好吗？",1,"很好，我都忘了风也可以拿来玩"]]],
+   ["线断了，我的风筝飞走了。奇怪……我没有生气",[["它大概想去别处看看",2,"……嗯，我还跟它挥手了，别告诉别人"],["要买新的吗？",1,"茉莉已经买来了，章鱼图案，我没有选择权"]]]]},
+  {id:"p_y_sunday",when:G=>CHAT_Y(G)>=2&&inCamp(G,"ploy"),x:[
+   ["今天我八点才起床，九年来第一次",[["是什么感觉？",2,"先是吓一跳，然后翻身又睡了十分钟……太棒了"],["不舒服吗？",1,"丹师傅也这么问，还伸手摸我额头"]]],
+   ["晚一点的阳光照进房间很美，我住了这么久，第一次看到",[["下周日也睡晚一点吧",2,"……我写进日程了：\"周日：什么都不做\""],["其他人起来了吗？",1,"珐还没，她是这方面的专业人士"]]]]},
+  {id:"p_y_market",when:G=>CHAT_Y(G)>=3&&inCamp(G,"ploy"),x:[
+   ["我跟珐去市场，她砍到半价，我付了全价还不小心给了小费",[["老板一定很爱你",2,"是啊，阿姨送了三个芒果，珐说我不知不觉就赢了"],["试着砍一次价吧",1,"试过了，我说\"四十行不行\"，东西卖三十"]]],
+   ["阿姨问我做什么工作，我说打拳，她笑得好大声",[["因为你看起来太温柔了",2,"……从来没人这样说过我，我要再去买芒果"],["请她来看比赛吧",1,"给了票，她砍成半张"]]]]},
+  {id:"p_y_smile",when:G=>CHAT_Y(G)>=3&&inCamp(G,"ploy"),x:[
+   ["摄影师叫我笑，我笑了，他说：\"可以开始了\"",[["你的笑要多看一会儿",2,"……你说得像在看画，我当作夸奖了"],["想点好笑的事",1,"我想起珐卡在窗栏里的时候，笑到照片都糊了"]]],
+   ["他选了那张糊的，说那张最像我",[["我也会选那张",2,"……那给你一张，不许贴在拳馆门口"],["没笑的也很好看",1,"我知道……开玩笑的，珐教我这样回答"]]]]},
+  {id:"p_y_shy",when:G=>CHAT_Y(G)>=3&&inCamp(G,"ploy"),x:[
+   ["有个学生不肯打靶，我就坐在她旁边",[["然后呢？",2,"二十分钟后，她问我鞋带怎么系，我们整堂课都在聊鞋带"],["要有耐心",1,"嗯，以前的我早就罚俯卧撑了"]]],
+   ["今天她打了一下靶，很轻，我告诉她我听到了",[["你是个好老师呢",2,"……我只是做了当年希望有人为我做的事"],["很快就会变强",1,"不变强也行，只要她明天还来"]]]]},
+  {id:"p_y_braid",when:G=>CHAT_Y(G)>=4&&inCamp(G,"ploy"),x:[
+   ["我把辫子剪短了两厘米，一整天没人发现",[["我觉得看起来轻盈了",2,"……你看出来了？那怎么不说，我从你面前走过七次"],["两厘米谁看得出来",1,"琳看出来了，她说是2.1"]]],
+   ["这头发从我开始打拳就留着，一直不敢剪。今天剪了，也没怎么样",[["你厉害又不是因为头发",2,"……嗯，明年也许剪三厘米，我性子急"],["会剪短吗？",1,"等我五十岁再问"]]]]},
+  {id:"p_y_list",when:G=>CHAT_Y(G)>=4&&inCamp(G,"ploy"),x:[
+   ["我找到以前的清单，\"三十岁前要做的事\"，二十条，全是拳",[["要不要重写一份？",2,"写了，第一条\"早饭吃慢一点\"，今早做到了"],["完成几条了？",1,"十九条，最后一条是\"学会休息\"……拖了好几年"]]],
+   ["第二条我写的是\"去海边，但不在沙滩上跑步\"",[["我去当证人",2,"说定了，如果我跑起来你要拉住我……如果你追得上的话"],["这条很难哦",1,"比争冠军还难"]]]]},
+ ],
+ fah:[
+  {id:"f_y_drive",when:G=>CHAT_Y(G)>=2&&inCamp(G,"fah"),x:[
+   ["我去考驾照了！倒车入库没过，撞倒三个路锥",[["路锥没事吧？",2,"中间那个自己又站起来了！超有斗志，我想邀它来拳馆"],["下次一定过",1,"当然！我把路锥的名字都问好了，好好道歉用"]]],
+   ["过了!!这次一个都没碰到！……撞了垃圾桶，但不在考试范围",[["第一趟去哪儿？",2,"……当然是去接你啊，记得戴安全帽，以防万一"],["开慢点",1,"我开超慢的！被两辆奶奶的自行车超过了"]]]]},
+  {id:"f_y_zen",when:G=>CHAT_Y(G)>=2&&inCamp(G,"fah"),x:[
+   ["珀洛伊教我打坐，我坚持了四十八秒！",[["第四十九秒在想什么？",2,"香肠……它自己飘过来的！我没请它！"],["比我想的久",1,"哈！你以为几秒！……十秒？看不起人！"]]],
+   ["今天两分钟了！珀洛伊说我睡着了",[["睡着也算平静",2,"对吧！我悟道了……就打了一点点呼噜"],["明天睁着眼试试",1,"试过了！跟壁虎对视三分钟，它赢了"]]]]},
+  {id:"f_y_coin",when:G=>CHAT_Y(G)>=2&&inCamp(G,"fah"),x:[
+   ["看！我会变硬币消失了！……真的消失了，找不到",[["比魔术师还厉害",2,"当然！……但那是十铢硬币，好可惜"],["看看袖子里",1,"找到了!!你跟魔术师是一伙的吗！"]]],
+   ["我表演给班上小朋友看，他们求我把作业也变没",[["那你变了吗？",2,"我说那个魔术叫\"做完它\"，然后它自己就会消失……帅吧！"],["孩子们很喜欢你",1,"因为我能从丹师傅耳朵里变出糖！师傅自己都纳闷"]]]]},
+  {id:"f_y_guitar",when:G=>CHAT_Y(G)>=3&&inCamp(G,"fah"),x:[
+   ["我学会三个吉他和弦了！隔壁的狗还跟着唱",[["组个乐队吧",2,"组好了！叫\"三和弦一狗\"，鼓手是敲桌子的派琳"],["它是在唱还是求你停？",1,"……哈！它有摇尾巴的！……在我停下来的时候"]]],
+   ["昨晚我弹给全馆听，弹完很安静……然后大家要求再来一遍",[["因为真的好听",2,"……别说得这么直接啦！我都准备好反驳了！"],["因为你只会这一首",1,"喂！……也对，第四个和弦快来了！"]]]]},
+  {id:"f_y_bet",when:G=>CHAT_Y(G)>=3&&inCamp(G,"fah"),x:[
+   ["我跟卡蒂打赌一周不吃香肠。今天第二天，云都像香肠",[["我相信你做得到",2,"……你这样说我就不能输了！你好狠！……谢啦"],["输了要怎样？",1,"要叫卡蒂\"姐姐\"一整天……绝对不行！"]]],
+   ["第七天！我赢了！卡蒂带来一袋香肠，说一直在等我",[["真是好朋友",2,"……嗯，所以我叫了一声\"姐姐\"，就一声！不许说出去！"],["吃了几根？",1,"按袋问比较好"]]]]},
+  {id:"f_y_dawn",when:G=>CHAT_Y(G)>=3&&inCamp(G,"fah"),x:[
+   ["今晚我不睡了，要在拳馆屋顶看日出！",[["带条毯子去",2,"带了两条！……万一有人想上来嘛，没有特指谁哦！"],["明天要训练哦",1,"知道啦！我还年轻！"]]],
+   ["……五点五十分睡着了，七点醒来，太阳已经照在脸上",[["是太阳来看你了",2,"……哇，这句好！我要照这样讲给别人听，帅多了！"],["下次再来",1,"下次我从下午开始睡！计划好了！"]]]]},
+  {id:"f_y_auntie",when:G=>CHAT_Y(G)>=4&&inCamp(G,"fah"),x:[
+   ["今天市场的小孩叫我\"阿姨\"!!你听到没！阿姨!!",[["市场里最帅的阿姨",2,"不要阿姨！……帅这个字我收下了"],["小孩几岁？",1,"四岁！……那谁在他眼里都老，好吧，原谅他"]]],
+   ["那个小孩来报名了，跟妈妈说要跟\"白头发阿姨\"学",[["他指名选你哦",2,"……就……是啊，所以我只给他一个人当阿姨，只有他！"],["好好教他",1,"第一招已经教了：帅气地站着，这很重要"]]]]},
+  {id:"f_y_note",when:G=>CHAT_Y(G)>=4&&inCamp(G,"fah"),x:[
+   ["我写了张纸条谢谢卡蒂陪我练……然后藏在她鞋里",[["怎么不直接说？",2,"我说了啊！写在纸条里！……嘴巴就是动不了"],["卡蒂找到了吗？",1,"找到了，她一瘸一拐走了两天，以为鞋里有石子"]]],
+   ["今天我鞋里也有张纸条，写着\"不客气，脚好痛\"",[["好好保管哦",2,"……已经放手机壳里了！只是刚好有空位而已！"],["回她一张啊",1,"回了，放另一只鞋里，要平衡嘛！"]]]]},
+ ],
+};
+for(const id in CHAT_LATER)CHAT[id].push(...CHAT_LATER[id]);
