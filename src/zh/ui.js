@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.571";
+const VERSION="1.91.572";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -388,13 +388,17 @@ function titleHTML(){const sv=loadSave();
    TAP TO START stays on screen the whole time; a tap or Enter/Space starts the game from either phase.
    Reduced motion, automated browsers and a video that will not autoplay all fall back to the plain poster (#intro forces it for checks). */
 const ATTRACT={el:null,vid:null,T:0,hold:10000,snd:null,on:false};
+/* v1.91.572 (Man): the title opens with the Four Regions clip (a/intro4_*, the four champions, no words in it) and takes turns with the camp flyover (a/intro_*):
+   the other clip follows after the poster's hold, and the next visit starts with the other one. Only the clip about to play is loaded. */
+const TA_CLIPS=["intro4","intro"];
+const taFirst=()=>{let n=0;try{n=+localStorage.getItem("mtm_taclip")||0;localStorage.setItem("mtm_taclip",String((n+1)%TA_CLIPS.length));}catch(e){}return n%TA_CLIPS.length;};
 const TA_SND=on=>`<svg viewBox="0 0 16 14" width="30" height="26" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M1 5h3v4H1zM4 4h1v6H4zM5 3h1v8H5zM6 2h1v10H6zM7 1h1v12H7z"/>${on?'<path fill="#ffd45a" d="M9 5h1v4H9zM11 3h1v2h-1zM12 5h1v4h-1zM11 9h1v2h-1zM13 1h1v2h-1zM14 3h1v8h-1zM13 11h1v2h-1z"/>':'<path fill="#ff6b6b" d="M9 4h2v2H9zM11 6h2v2h-2zM13 4h2v2h-2zM9 8h2v2H9zM13 8h2v2h-2z"/>'}</svg>`;
 
 function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")return;
   const force=/intro/.test(location.hash||"");if(!force){if(RM&&RM.matches)return;if(navigator.webdriver)return;}
-  if(ATTRACT.el)return;const land=matchMedia("(orientation:landscape)").matches,src=`${ASSET}intro_${land?"d":"m"}.mp4`;
+  if(ATTRACT.el)return;const land=matchMedia("(orientation:landscape)").matches;let ci=taFirst();const clip=(x)=>`${ASSET}${TA_CLIPS[ci]}_${land?"d":"m"}${x}`;
   const el=document.createElement("div");el.className="tattract";el.setAttribute("aria-hidden","true");
-  el.innerHTML=`<video muted playsinline preload="auto" disablepictureinpicture poster="${ASSET}intro_${land?"d":"m"}_0.webp" src="${src}"></video><div class="ta-front"><span class="tapstart ta-tap">TAP TO START</span><p class="tsub">点击开始游戏</p></div>`;
+  el.innerHTML=`<video muted playsinline preload="auto" disablepictureinpicture poster="${clip("_0.webp")}" src="${clip(".mp4")}"></video><div class="ta-front"><span class="tapstart ta-tap">TAP TO START</span><p class="tsub">点击开始游戏</p></div>`;
   document.body.appendChild(el);ATTRACT.el=el;
   /* v1.91.360 (Man): pixel speaker button — browsers allow no sound before the first tap, so this one turns the title music on without starting the game */
   const sb=document.createElement("button");sb.className="ta-snd px";sb.type="button";sb.setAttribute("aria-label","音乐：开");sb.innerHTML=TA_SND(false);document.body.appendChild(sb);ATTRACT.snd=sb;
@@ -410,8 +414,9 @@ function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")re
   const stop=()=>{clearTimeout(ATTRACT.T);document.removeEventListener("keydown",key,true);if(ATTRACT.snd){ATTRACT.snd.remove();ATTRACT.snd=null;}
     if(ATTRACT.el){const e0=ATTRACT.el;ATTRACT.el=ATTRACT.vid=null;ATTRACT.stop=null;if(e0.classList.contains("ta-bg")){e0.classList.add("ta-fade");document.body.classList.remove("ta-vbg");setTimeout(()=>e0.remove(),650);}else e0.remove();}document.body.classList.remove("ta-vbg");};
   ATTRACT.stop=stop;
-  const toPoster=()=>{if(el.classList.contains("ta-bg")||gone())return stop();el.classList.remove("ta-on");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
-    clearTimeout(ATTRACT.T);ATTRACT.T=setTimeout(play,ATTRACT.hold);};
+  let bad=0;const toPoster=e=>{if(el.classList.contains("ta-bg")||gone())return stop();el.classList.remove("ta-on");const t=document.querySelector(".title");if(t){t.classList.remove("t-slam");void t.offsetWidth;t.classList.add("t-slam");}
+    clearTimeout(ATTRACT.T);ATTRACT.T=setTimeout(play,ATTRACT.hold);
+    if(e&&(e.type==="ended"||(e.type==="error"&&!bad++)))setTimeout(()=>{if(gone()||ATTRACT.vid!==v)return;ci=(ci+1)%TA_CLIPS.length;v.poster=clip("_0.webp");v.src=clip(".mp4");v.load();},700);}; /* the other clip loads behind the poster once this one has played to its end (a phone that refuses autoplay keeps the poster and loads nothing more) */
   const align=()=>{const r=document.querySelector(".title .tapstart"),f=el.querySelector(".ta-front");if(r&&f){const b=r.getBoundingClientRect();if(b.height)f.style.cssText=`top:${b.top}px;bottom:auto`;}}; /* TAP TO START sits exactly where the poster's does */
   const play=()=>{if(gone())return stop();align();try{v.currentTime=0;}catch(e){}const pr=v.play();
     if(pr&&pr.then)pr.then(()=>el.classList.add("ta-on")).catch(()=>toPoster());else el.classList.add("ta-on");};
