@@ -16,7 +16,7 @@ const CA_SPOT={3:["a","b"],4:["a","c","b"],5:["a","d","c","b"]};
 /* v1.91.578 (Man, 29 Dec: "a yard behind the camp — more room for them to walk, one continuous place, nothing hiding anything, a button to go and look"):
    the camp is now two pictures wide. In front: the hall, the dorm, the ring and the trophy corner on the hilltop, nothing half hidden behind the ring. Behind the hill: everything else, each on a plot of its own
    that is staked out until it is built. Mountains, grass, clouds and the running track carry on across the seam, the hill path goes up on one side and down on the other. */
-const CA_FRONT=["hall"],CB_LOT={classroom:[98,79,.95],video:[157,79,.95],recovery:[221,79,.95],airgym:[86,121,1.15],clinic:[145,121,1.15],kitchen:[226,121,1.15]},CB_K=Object.keys(CB_LOT);
+const CA_FRONT=["hall"],CB_LOT={classroom:[86,79,.95],video:[141,79,.95],recovery:[195,79,.95],sauna:[240,79,.95],airgym:[82,121,1.2],clinic:[144,121,1.2],kitchen:[228,121,1.2]},CB_K=Object.keys(CB_LOT);
 const CB={cam:0,from:0,t0:-1e9,to:0};
 const cbOn=G=>!!(G&&G.fac&&!G.noCoach&&!caFailed&&!(typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp)&&(campLevel(G)>=2||CB_K.some(k=>(G.fac[k]||0)>0)));
 const cbSum=G=>CB_K.reduce((a,k)=>a+((G.fac&&G.fac[k])||0),0);
@@ -132,7 +132,7 @@ function campArt(ctx,G,t){
     if(G.noCoach){p.back.forEach((k,i)=>at[p.at[i]]=k);
     if(at.d)one(at.d,CA_TOP[0],CA_TOP[1],CA_TOP[2]);if(at.c)one(at.c,bxx+CA_TER[0],CA_TER[1],CA_TER[2]);
     if(at.a)bxx+=one(at.a,bxx,114,26/36)-6;if(at.b)one(at.b,bxx,113,26/36);}
-    else{if(p.F.hall>0)one("hall",CA_TOP[0],CA_TOP[1],CA_TOP[2]);}}
+    else{if(p.F.hall>0)one("hall",CA_TOP[0],CA_TOP[1],CA_TOP[2]);if(p.brand)one("brand",Math.min(bxx+3,164),114,.8);}}
   put("gym_"+(p.gl-1),-4,116,1,null,(w,h)=>LIGHTS.push([-4+w*.5,116-h*.3,30,1],[-4+w*.2,116-h*.2,16,.9],[-4+w*.8,116-h*.2,16,.9],[-4+w*.5,122,22,.7],...(p.gl>=5?[[-4+w*.5,116-h*.66,26,1.1],[-4+w*.5,116-h*.44,20,.9]]:p.gl>=4?[[-4+w*.5,116-h*.6,20,.9],[-4+w*.2,116-h*.46,12,.8],[-4+w*.8,116-h*.46,12,.8]]:[])));
   const PB=101;
   /* Man (3 Dec 2026): the floodlights stand at the back corners of the ring instead of out in the yard */
@@ -141,8 +141,9 @@ function campArt(ctx,G,t){
   if(p.tani)put("shrine_tanee",290,138,32/36,136,(w,h)=>{puffs(290+w*.62,138-h*.35,"#e8e2d8",1);LIGHTS.push([290+w/2,138-h*.4,12,.9]);});
   if(typeof gnAltar==="function"&&typeof G!=="undefined"&&G&&G.gh)gnAltar(ctx,S,t);
   if(p.shrine)put("shrine_por_kae",98,124,30/36,122,(w,h)=>{puffs(98+w*.5,124-h*.42,"#e8e2d8",1);LIGHTS.push([98+w/2,124-h*.4,12,.9]);});
-  if(p.sauna)put("fac_sauna",284,164,34/36,152,(w,h)=>{puffs(284+w*.25,164-h*.92,"#f4f4f4",2);LIGHTS.push([284+w/2,164-h*.4,14,.7]);});
-  if(p.brand)put("fac_brand",138,177,34/36,175);
+  /* v1.91.578 (Man, 29 Dec: "so small nobody could get in"): the herb sauna and the sign stall stood in front of everybody at half a person's height; the sauna is behind the camp now and the stall beside the dorm, where the distance fits (a branch camp has no yard behind and keeps them) */
+  if(p.sauna&&G.noCoach)put("fac_sauna",284,164,34/36,152,(w,h)=>{puffs(284+w*.25,164-h*.92,"#f4f4f4",2);LIGHTS.push([284+w/2,164-h*.4,14,.7]);});
+  if(p.brand&&G.noCoach)put("fac_brand",138,177,34/36,175);
   put("yard_"+p.yard,34,162,1,121);
   put("ring_"+p.ring,196,138,1,104);
   // bags on the beam: one per training-gear level; the first swings away from whoever is punching it
@@ -176,7 +177,7 @@ function campArt(ctx,G,t){
       const tile=(n,x0,y0,x1,y1,ox)=>{const i=caImg(n),w=i.naturalWidth/2,h=i.naturalHeight/2;for(let y=y0;y<y1;y+=h-.5)for(let x=ox;x<x1;x+=w-.5)c.drawImage(i,x*S,y*S,w*S,h*S);};
       /* the hill: a grass terrace held by a stone wall */
       c.save();c.beginPath();c.moveTo(0,112*S);for(let x=0;x<=320;x+=1)c.lineTo(x*S,Math.round(crest(x)*S));c.lineTo(320*S,112*S);c.closePath();c.clip();tile(p.lv>=2?"ground_grass":"ground_dirt",0,66,320,112,-40);if(p.lv<2){c.fillStyle="rgba(70,120,40,.45)";c.fillRect(0,60*S,320*S,52*S);}c.fillStyle="rgba(20,60,40,.16)";c.fillRect(0,60*S,320*S,52*S);c.restore();
-      for(const [x,sc] of [[62,.44],[128,.36],[190,.4],[252,.5]]){const i=caImg("tree_plain"),[fw,fh,cb]=CA_TREE.plain,w=fw/CA_PX*sc,h=fh/CA_PX*sc;c.globalCompositeOperation="destination-over";c.globalCompositeOperation="source-over";c.save();c.beginPath();c.rect(0,0,320*S,(crest(x)+1.5)*S);c.clip();c.drawImage(i,0,0,fw,fh,(x-w/2)*S,(crest(x)+2-h)*S,w*S,h*S);c.restore();}
+      for(const [x,sc] of [[54,.46],[114,.36],[168,.4],[218,.36],[262,.46]]){const i=caImg("tree_plain"),[fw,fh,cb]=CA_TREE.plain,w=fw/CA_PX*sc,h=fh/CA_PX*sc;c.globalCompositeOperation="destination-over";c.globalCompositeOperation="source-over";c.save();c.beginPath();c.rect(0,0,320*S,(crest(x)+1.5)*S);c.clip();c.drawImage(i,0,0,fw,fh,(x-w/2)*S,(crest(x)+2-h)*S,w*S,h*S);c.restore();}
       for(let x=1;x<314;){const w=5+rr()*9,h=2+rr()*2.6,y=crest(x+w/2)+1.2;for(let j=0;j<h;j+=.5){const hw=w/2*Math.sqrt(Math.max(0,1-Math.pow(j/h,2)));R(x+w/2-hw,y-j,hw*2,.5,j>h*.62?"#8ccf42":j>h*.3?"#62a834":"#468a2c");}if(rr()<.3)R(x+w*.4,y-h*.6,1,1,rr()<.5?"#ffd34d":"#ff8fb0");x+=w*(.75+rr()*1.3);}
       const WT=x=>Math.max(85,crest(x)+13),ST=rich?["#e2c69a","#d3b385","#eed7b0","#c6a274"]:["#a99c8a","#978a79","#bcb09d","#877a6b"],J=rich?"#8d6c46":"#574c42";
       for(let y=107;y>84;y-=4.5){for(let x=-6-((y*2)%7);x<300;){const w=7+rr()*6;const top=WT(x+w/2);if(y>top+1){R(x,y-4.5,w,4.5,J);const k=ST[Math.floor(rr()*4)];R(x+.5,y-4,w-1,3.5,k);R(x+.5,y-4,w-1,.5,rich?"#fbeccb":"#d2c8b8");R(x+.5,y-1,w-1,.5,rich?"#b18e60":"#74685a");}x+=w;}}
@@ -193,13 +194,13 @@ function campArt(ctx,G,t){
       if(rich)R(138,127,14,9,PV[0]);el(145,151,74,16.5,PD);el(145,150.4,74,16.4,PE);el(145,150.6,72,15.2,PV[0]);
       if(rich){el(145,150.6,54,11,PV[1]);el(145,150.6,52,10.4,PV[2]);el(145,150.6,24,5,"#b5342f");el(145,150.6,22.4,4.5,"#f2c25a");el(145,150.6,21,4.1,"#b5342f");}else{c.save();c.beginPath();c.ellipse(145*S,150.6*S,71.5*S,15*S,0,0,7);c.rect(139*S,127*S,12*S,12*S);c.clip();tile("ground_dirt",0,126,320,168,X0);c.restore();}
       /* plots waiting for a house: turned earth, four stakes and a string */
-      for(const k of CB_K)if(!own(k)){const [cx,bot,sc]=CB_LOT[k],w=44*sc,x=cx-w/2,h=8*sc,y=bot-h+1;R(x,y,w,h,"#8d5b38");R(x+1,y+.8,w-2,h-1.8,"#a86f46");for(let i=0;i<9;i++)R(x+3+rr()*(w-8),y+1.5+rr()*(h-3.5),2.5,.7,rr()<.5?"#c58a5c":"#7d4f30");
+      for(const k of CB_K)if(!own(k)){const [cx,bot,sc]=CB_LOT[k],w=(k==="sauna"?34:44)*sc,x=cx-w/2,h=8*sc,y=bot-h+1;R(x,y,w,h,"#8d5b38");R(x+1,y+.8,w-2,h-1.8,"#a86f46");for(let i=0;i<9;i++)R(x+3+rr()*(w-8),y+1.5+rr()*(h-3.5),2.5,.7,rr()<.5?"#c58a5c":"#7d4f30");
         for(const [a,b] of [[x-.6,y-4],[x+w-1,y-4],[x-.6,y+h-6],[x+w-1,y+h-6]]){R(a,b,1.6,6.5,"#5a3a20");R(a,b,.6,6.5,"#c89a62");R(a,b,1.6,1,"#e23b4e");}R(x,y+h-4.4,w,.5,"#f4ead2");R(x,y-2.4,w,.5,"#d9ccb0");}
       const tint={night:"rgba(10,12,40,.55)",rain:"rgba(40,50,70,.3)",sunset:"rgba(120,60,90,.18)",dawn:"rgba(140,90,120,.15)"}[mood];
       if(tint){c.globalCompositeOperation="source-atop";c.fillStyle=tint;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalCompositeOperation="source-over";}}),0,0);
     /* the hill path comes down on this side */
     if(p.hill){const n=p.hill>=2?"trail":"fac_hill",sc=p.hill>=2?1:42/36,[w]=dimOf(n,sc);ctx.save();ctx.translate((w-2)*S,0);ctx.scale(-1,1);spr(ctx,n,0,116,sc);ctx.restore();}
-    for(const k of CB_K)if(own(k)){const [cx,bot,sc]=CB_LOT[k],[w,h]=dimOf("fac_"+k,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put("fac_"+k,cx-w/2,bot,sc);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);}
+    for(const k of CB_K)if(own(k)){const [cx,bot,sc]=CB_LOT[k],[w,h]=dimOf("fac_"+k,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put("fac_"+k,cx-w/2,bot,sc);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);if(k==="sauna")puffs(cx-w*.25,bot-h*.92,"#f4f4f4",2);}
     LIGHTS.push([186,100,20,.6],[282,112,30,.8]);
     if(p.lights)for(const px of [44])put("pole",px,125,.85,null,(w,h)=>LIGHTS.push([px+w/2,125-h+4,14,1.4],[px+w/2,134,40,1]));
     /* the shade tree with a bag on its branch */
