@@ -7918,7 +7918,7 @@ const RT_TALK=[
 {i:"phone",L:[["kati","My phone's at two percent."],["fah","How many sky photos did you take?"],["kati","Only a hundred."]]},
 {i:"fear",L:[["mali","Does everyone get scared before a fight?"],["ploy","Every time."],["mali","You, Ploy?!"],["ploy","I just walk up there scared."]]},
 {i:"tattoo",L:[["kati","Fah, did that tattoo hurt?"],["fah","Not one bit!"],["fah","…I cried twice."]]},
-{i:"cook",L:[["fah","If you weren't boxers, what would you be?"],["rin","A detective."],["mali","A florist~"],["fah","Then I'll be a regular at both."]]},
+{i:"cook",L:[["fah","If you weren't boxers, what would you be?"],["rin","A detective."],["mali","A khanom khrok shop~"],["fah","Then I'll be a regular at both."]]},
 {i:"sleepy",L:[["rin","Manager, your blinking is forty percent slower."],["mali","Mali will tell you a joke~"],["mali","…I forgot the ending."]]},
 {i:"hum",L:[["coach","Quiet down. I'm taking a nap."],["kati","Kru, you snore louder than the engine."]]},
 {i:"rank",L:[["fah","Let's rank the camp's biggest eaters."],["kati","Fah's number one."],["ploy","Fah's number one."],["fah","Why isn't anyone arguing?!"]]},
@@ -8491,7 +8491,7 @@ function rhBranch(M,mt){if(rhOff("br")||gtDone("br_mail")||typeof brList!=="func
 /* foreign coaches open with the chapter: one line, only when the player is on the staff page */
 function rhCoach(M){if(M||!rhNew("fc_hire")||UI.tab!=="camp"||UI.csub!=="staff")return null;const K=Object.keys(STAFF).filter(k=>STAFF[k].tier==="intl");
   if(!K.length||K.every(k=>staffLocked(G,k)))return null;if((G.staff||[]).some(k=>K.includes(k))){gtMark("fc_hire");return null;}
-  return {k:"fc_hire",mode:"info",sel:[`.staff:has([data-act="hirestaff"][data-v="${K[0]}"])`],t:"You can hire <b>foreign coaches</b> now. Pricey, but the whole camp trains better"};}
+  return {k:"fc_hire",mode:"info",sel:[`.cu-c:has([data-act="hirestaff"][data-v="${K[0]}"])`,`.staff:has([data-act="hirestaff"][data-v="${K[0]}"])`],t:"You can hire <b>foreign coaches</b> now. Pricey, but the whole camp trains better"};}
 
 {const _s=gtStep;gtStep=function(){let r=_s();if(r)return r;try{r=rhStep();}catch(e){console.error(e);r=null;}return r;};}
 {const _k=ACT.gtskip;ACT.gtskip=function(){const g=gtCur&&String(gtCur.k).slice(0,2);if(g&&RH_KEYS[g]&&gtCur.k[2]==="_"){G.rhSkip=G.rhSkip||{};G.rhSkip[g]=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}

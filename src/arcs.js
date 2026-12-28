@@ -53,7 +53,7 @@ const STORY_ARCS=[
    {k:"s",t:"ความฝันของกะทิ",bg:"gymdusk",ev:"kati_why",done:G=>saArcSeenK(G,"kati_why"),hint:"อยู่กับกะทิในค่ายสักพัก"},
    {k:"f",t:"ชนะไฟต์แรก",bg:"ring",ev:"first_win",done:G=>saArcWins(G)>=1,hint:"หาไฟต์ในหน้า ไฟต์",go:"fights"},
    {k:"s",t:"พบคู่แข่ง: ฟ้า",bg:"market_morning",ev:"rival_meet",done:G=>saArcSeenK(G,"rival_meet")||saArcIn(G,"fah"),hint:"เรื่องจะเกิดเองระหว่างฤดูกาล"},
-   {k:"s",t:"มะลิมาร่วมค่าย",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet"),hint:"ชวนจากหน้าจัดการค่าย เมื่อชื่อเสียงค่ายพอ",go:"camp"},
+   {k:"s",t:"มะลิมาร่วมค่าย",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet")&&!(G.flags||{}).maliSoon,hint:"ชวนจากหน้าจัดการค่าย เมื่อชื่อเสียงค่ายพอ",go:"camp"},
    {k:"s",t:"รินมาร่วมค่าย",bg:"cafe",ev:"rin_meet",done:G=>saArcIn(G,"rin")||saArcSeenK(G,"rin_meet"),hint:"ชวนจากหน้าจัดการค่าย เมื่อชื่อเสียงค่ายพอ",go:"camp"},
    {k:"f",t:"ผ่านรอบคัดเลือก",bg:"local",ev:"qual_result",done:G=>saArcSeenK(G,"qual_result"),hint:"ติดอันดับในตำบลก่อนปิดรอบ",go:"fights"},
    {k:"s",t:"เด็กสาวริมแม่น้ำ",bg:"river",ev:"ploy_river",sp:1,done:G=>saArcSeenK(G,"ploy_river")||saArcIn(G,"ploy")},

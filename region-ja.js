@@ -7906,27 +7906,27 @@ const rtImg=(k,s,c)=>{const q=RTi[k];return q?`<img class="rti ${c||""}" src="${
    r = only on the way to that region, tm = time of day, wet = rain, lo = long roads, car = no camp car. The trip remembers what was said (R.rdSaid) and starts again only when the list has run out. */
 const RT_TALK=[
 {i:"song",L:[["mali","リクエストありますか～？ラジオ係はマリです"],["fah","ロック！大音量で！"],["mali","じゃあ、スローな曲かけますね～"]]},
-{i:"nap",L:[["kati","リン、寝ちゃった？"],["rin","寝てません。目を閉じて処理中です"],["kati","でも、よだれ出てるよ"],["rin","…データ漏れです"]]},
+{i:"nap",L:[["kati","リン先輩、寝ちゃいました？"],["rin","寝てません。目を閉じて処理中です"],["kati","でも、よだれ出てますよ"],["rin","…データ漏れです"]]},
 {i:"bet",L:[["fah","賭けよう。先に牛を見つけた方の勝ち"],["ploy","右側。三頭"],["fah","まだ始めてないってば！"]]},
 {i:"window",L:[["mali","風が気持ちいい～。手を出してみますね"],["coach","手を引っ込めろ！選手の手は高いんだぞ！"]]},
-{i:"snack",L:[["kati","この袋、半分食べたの誰？"],["ploy","風のしわざ"],["kati","プロイ、口に食べかすついてる"],["ploy","…風が強い"]]},
+{i:"snack",L:[["kati","この袋、半分食べたの誰？"],["ploy","風のしわざ"],["kati","プロイ先輩、口に食べかすついてますよ"],["ploy","…風が強い"]]},
 {i:"map",L:[["kati","地図見ますね！もう少しまっすぐ、そのあと曲がって"],["rin","逆さまに持ってます"]]},
 {i:"dream",L:[["fah","昨日の夜、鬼と戦う夢見た"],["mali","勝ちましたか～？"],["fah","鬼にサインねだられた！"]]},
 {i:"quiet",L:[["ploy","車の中の時間、好き"],["ploy","練習したかって誰も聞かないから"],["coach","練習はしたのか？"]]},
 {i:"shoe",L:[["mali","誰か靴脱ぎました…？"],["coach","わしじゃない"],["mali","マリ、まだ誰とも言ってませんよ～"]]},
-{i:"count",L:[["rin","これでコーヒー屋は十一軒目です"],["kati","なんで数えてるの？"],["rin","マネージャーが察するのを待ってます"]]},
+{i:"count",L:[["rin","これでコーヒー屋は十一軒目です"],["kati","なんで数えてるんですか？"],["rin","マネージャーが察するのを待ってます"]]},
 {i:"nick",L:[["fah","この車に名前つけよう。サンダータイガー！"],["mali","マリはずっと、まめちゃんって呼んでます～"],["fah","…まめタイガー"]]},
 {i:"phone",L:[["kati","スマホ、あと二パーセント"],["fah","空の写真、何枚撮ったの"],["kati","たった百枚だよ"]]},
-{i:"fear",L:[["mali","試合の前って、みんな怖いですか？"],["ploy","毎回怖い"],["mali","プロイが！？"],["ploy","怖いまま上がるだけ"]]},
+{i:"fear",L:[["mali","試合の前って、みんな怖いですか？"],["ploy","毎回怖い"],["mali","プロイ先輩がですか！？"],["ploy","怖いまま上がるだけ"]]},
 {i:"tattoo",L:[["kati","ファー、そのタトゥー痛かった？"],["fah","ぜんっぜん！"],["fah","…二回泣いた"]]},
-{i:"cook",L:[["fah","ボクサーじゃなかったら、みんな何してた？"],["rin","探偵です"],["mali","お花屋さんです～"],["fah","じゃあファーが両方の常連になる"]]},
+{i:"cook",L:[["fah","ボクサーじゃなかったら、みんな何してた？"],["rin","探偵です"],["mali","カノムクロック屋さんです～"],["fah","じゃあファーが両方の常連になる"]]},
 {i:"sleepy",L:[["rin","マネージャー、まばたきが四割遅くなってます"],["mali","マリが面白い話をしますね～"],["mali","…オチを忘れました"]]},
 {i:"hum",L:[["coach","静かに。わしは昼寝する"],["kati","クルー、エンジンよりいびきが大きいです"]]},
 {i:"rank",L:[["fah","ジムの大食いランキングを決めよう"],["kati","一位はファー"],["ploy","一位はファー"],["fah","なんで誰も反対しないの！"]]},
-{i:"glove",L:[["mali","プロイ、グローブいい匂い"],["ploy","中にパンダンの葉を入れてる"],["mali","かわいい～"],["ploy","…誰にも言わないで"]]},
+{i:"glove",L:[["mali","プロイ先輩、グローブいい匂いですね"],["ploy","中にパンダンの葉を入れてる"],["mali","かわいい～"],["ploy","…誰にも言わないで"]]},
 {i:"plan",L:[["rin","今日の相手は右利き。蹴ったあとガードが下がります"],["fah","顔を殴ればいいだけでしょ"],["rin","…簡潔なまとめです"]]},
 {i:"truck",L:[["kati","前のトラックに書いてある。ブレーキは踏んだ、恋は止まらない"],["mali","ロマンチック～"],["rin","ブレーキ不良ですね。車間を取ってください"]]},
-{i:"letter",L:[["ploy","今朝、ジムの前で子どもにサインを頼まれた"],["kati","嬉しい？"],["ploy","自分の名前を書き間違えた"]]},
+{i:"letter",L:[["ploy","今朝、ジムの前で子どもにサインを頼まれた"],["kati","嬉しかったですか？"],["ploy","自分の名前を書き間違えた"]]},
 {i:"weight",L:[["coach","もうすぐ計量だ。隠したお菓子を出せ"],["fah","ない！"],["kati","ありません"],["coach","じゃあ、さっきのガサガサは何だ"]]},
 {i:"n_curve",r:"north",L:[["mali","またカーブ…？マリは目をつぶります"],["fah","今の楽しい！もう一回！"],["rin","あと四十二回あります"]]},
 {i:"n_fog",r:"north",L:[["kati","霧がすごい。雲の中を走ってるみたい"],["ploy","口を開けて。味見して"],["kati","…味がない"]]},
@@ -7952,7 +7952,7 @@ const RT_TALK=[
 {i:"l_long",lo:1,L:[["kati","まだ着かない？"],["rin","それ八回目です。答えは同じ"],["kati","じゃあ十分後にまた聞く"]]},
 {i:"l_game",lo:1,L:[["mali","しりとりしましょう～。ムエタイ！"],["fah","イカ焼き！"],["ploy","きゅうけい"],["fah","休憩って、終わらせる気！？"]]},
 {i:"l_sit",lo:1,L:[["coach","少し体を伸ばせ。座りっぱなしだと腰が固まる"],["fah","立てないのはクルーでしょ"]]},
-{i:"bus",car:"none",L:[["kati","隣の人がプロイと写真撮りたいって"],["ploy","寝てるって言って"],["kati","今しゃべってるよ"]]},
+{i:"bus",car:"none",L:[["kati","隣の人がプロイ先輩と写真撮りたいそうです"],["ploy","寝てるって言って"],["kati","今しゃべってますよ"]]},
 ];
 
 /* v1.91.566 (Man 28 Dec: "tap the truck → a pixel map of Thailand with the places to choose → confirm the fuel → choose who comes, a better layout → go"):
@@ -8492,7 +8492,7 @@ function rhBranch(M,mt){if(rhOff("br")||gtDone("br_mail")||typeof brList!=="func
 /* foreign coaches open with the chapter: one line, only when the player is on the staff page */
 function rhCoach(M){if(M||!rhNew("fc_hire")||UI.tab!=="camp"||UI.csub!=="staff")return null;const K=Object.keys(STAFF).filter(k=>STAFF[k].tier==="intl");
   if(!K.length||K.every(k=>staffLocked(G,k)))return null;if((G.staff||[]).some(k=>K.includes(k))){gtMark("fc_hire");return null;}
-  return {k:"fc_hire",mode:"info",sel:[`.staff:has([data-act="hirestaff"][data-v="${K[0]}"])`],t:"<b>外国人コーチ</b>を雇えるようになった。高いが、ジム全体の練習効果が上がる"};}
+  return {k:"fc_hire",mode:"info",sel:[`.cu-c:has([data-act="hirestaff"][data-v="${K[0]}"])`,`.staff:has([data-act="hirestaff"][data-v="${K[0]}"])`],t:"<b>外国人コーチ</b>を雇えるようになった。高いが、ジム全体の練習効果が上がる"};}
 
 {const _s=gtStep;gtStep=function(){let r=_s();if(r)return r;try{r=rhStep();}catch(e){console.error(e);r=null;}return r;};}
 {const _k=ACT.gtskip;ACT.gtskip=function(){const g=gtCur&&String(gtCur.k).slice(0,2);if(g&&RH_KEYS[g]&&gtCur.k[2]==="_"){G.rhSkip=G.rhSkip||{};G.rhSkip[g]=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}

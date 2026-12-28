@@ -3364,9 +3364,17 @@ const EVENTS=[
   {n:"mali",f:"happy",t:G=>`あれ、シリチャイジムの方ですか？マリっていいます。田舎から出てきて、お寺の祭りを回って試合して、家に仕送りしてるんです`},
   {n:"mali",f:"sad",t:"マリを入れてくれるジムなんてないですよ。小さすぎるから大きいリングは無理だって"},
   {choice:[
-   {t:"うちのジムは小さいけど、本気の試合をさせてあげる",fx:G=>{add(G,"mali","trust",8);add(G,"mali","bond",4);MEM(G,"mali_promise");},then:[{n:"mali",f:"flustered",t:"本当ですか…じゃあ、マリ、ジムを見に行きますね！"},{n:"nar",t:"マリは「ジム＆お金」タブでジムに迎え入れられます"}]},
+   {t:"うちのジムは小さいけど、本気の試合をさせてあげる",fx:G=>{add(G,"mali","trust",8);add(G,"mali","bond",4);MEM(G,"mali_promise");},then:[{inject:G=>maliEarly(G)?[{n:"mali",f:"flustered",t:"本当ですか…じゃあ、約束してるお祭りの試合を全部終えたら、ジムまで会いに行きますね！"},{n:"nar",t:"マリは試合のポスターの裏に「シリチャイ」と書き、二重線を引いた。"}]:[{n:"mali",f:"flustered",t:"本当ですか…じゃあ、マリ、ジムを見に行きますね！"},{n:"nar",t:"マリは「ジム＆お金」タブでジムに迎え入れられます"}]}]},
    {t:"すごくきれいなキックだった。また会おう",fx:G=>add(G,"mali","bond",3),then:[{n:"mali",f:"happy",t:"また会いましょうね！ちっちゃい選手が欲しくなったら、お寺の祭りまで会いに来てください！"}]}]},
-  {fx:G=>{G.F.mali.met=true;G.flags.maliRecruit=true;}}]},
+  {fx:G=>{G.F.mali.met=true;if(maliEarly(G))G.flags.maliSoon=1;else G.flags.maliRecruit=true;}}]},
+ /* v1.91.569 (Man, 28 Dec): she waited in the queue until week 15 and a player saw nobody but Kati for three months. Now she is met around week 6 and comes to the gate herself when a second wage has always been affordable */
+ {id:"mali_come",look:"casual",when:G=>!!(G.flags||{}).maliSoon&&(G.week>=14||(G.season||1)>1)&&G.F.mali.camp==="free",bg:"camp_day",steps:[
+  {n:"nar",t:"土曜の朝。門の前で、小さな人影がつま先立ちでジムの看板を読んでいる。お団子髪に、あの日と同じプルメリア。"},
+  {inject:G=>HAS(G,"mali_promise")?[{n:"mali",f:"happy",l:"casual",t:"約束どおり来ました～ お祭りは全部終わって六勝です。おまけに焼き鳥を二羽もらっちゃいました！"}]:[{n:"mali",f:"happy",l:"casual",t:"ちょうど近くを通りかかったんです～…二つ隣の郡から。六勝して、おまけに焼き鳥を二羽もらっちゃいました！"}]},
+  {n:"kati",f:"surprised",l:"train",t:"この小ささで六勝！？…で、もう一羽はどこですか？"},
+  {n:"mali",f:"flustered",l:"casual",t:"もう一羽は…途中でいなくなりました"},
+  {n:"nar",t:"マリの口元はまだ少しテカっている。· マリは「ジム＆お金」タブでジムに迎え入れられます"},
+  {fx:G=>{G.flags.maliRecruit=true;G.flags.maliSoon=0;}}]},
 
  {id:"rin_meet",look:"casual",when:G=>G.week>=14,bg:"camp",steps:[
   {n:"nar",t:"眼鏡をかけた女性がジムの前に立っている。手のタブレットには、あなたのジムの最新試合の動画が映っている"},
@@ -5080,14 +5088,16 @@ function y1Close(G,key){if(key==="bankrupt")return [];const S=[{n:"nar",bg:"gymd
     {n:"kati",f:"flustered",l:"casual",t:"…もう、じいちゃんったら。どうして最初から言ってくれなかったの"});
   return S;}
 function y1Tease(G,key){return key==="bankrupt"?[]:[{n:"nar",bg:"night",t:"郡の反対側、黄金虎ジムの事務所にはまだ明かりがついている。タオケー・スアが背筋を伸ばして電話をしている"},{n:"npc",who:"タオケー・スア",t:"…はい。あのジムはまだ潰れておりません。あと一年だけ、お時間をください"}];}
+/* v1.91.569: before week 14 of the first year Mali is only met; she comes to the gate herself later (mali_come) */
+const maliEarly=G=>(G.season||1)===1&&G.week<14;
 function season2Hooks(G,key){if(key==="bankrupt")return [];const S=[];
   const beatPloy=G.champ.A==="kati"&&G.finalists.A.includes("ploy"),beatFah=G.champ.B==="mali"&&G.finalists.B.includes("fah");
   if(beatPloy||G.F.ploy.bond>=50){S.push({n:"nar",bg:"camp",t:"ファイナルから三日後、朝五時からジムの門の前に誰かが立っていた。みんなが知っている紫のムエタイパンツをはいて、今すぐにでも練習できそうな格好で",show:[{id:"ploy",back:true}]},
-    ...(beatPloy?[{n:"ploy",f:"sad",l:"casual",t:"三年ぶりに負けた…そして初めて気づいた。今まで一度も、本気で努力したことがなかったって"},
-      {n:"ploy",f:"flustered",l:"casual",t:"タオケーにキャプテンを外された。シリチャイジムは…一からやり直したい人を、まだ受け入れてくれる？"}]:
-     [{n:"ploy",f:"flustered",l:"casual",t:"シリチャイジムが来年の選手を募集してるって聞いた…契約の話、してもいい？"}]),
+    ...(beatPloy?[{n:"ploy",f:"sad",l:"casual",t:"三年ぶりに負けた…不思議だな。あの夜、どの勝ちよりも胸が高鳴ってた"},
+      {n:"ploy",f:"flustered",l:"casual",t:"契約はあと一年、私はまだ黄金の虎のキャプテン…でも朝五時は私の時間だ。このジム、一緒に走る人は受け入れてる？"}]:
+     [{n:"ploy",f:"flustered",l:"casual",t:"黄金の虎との契約はあと一年…それまで、朝だけここで一緒に走ってもいい？"}]),
     {choice:[{t:"このジムの門は、もう君のために開いてる",fx:G=>{add(G,"ploy","bond",6);G.s2=Object.assign(G.s2||{},{ploy:"yes"});},then:[{n:"ploy",f:"happy",l:"casual",t:"…ありがと。じゃあ明日の朝五時、カティと走りに来る"}]},
-     {t:"よく考えて。来年また話そう",fx:G=>{G.s2=Object.assign(G.s2||{},{ploy:"later"});},then:[{n:"ploy",f:"happy",l:"casual",t:"公平だね…また来るよ"}]}]});}
+     {t:"よく考えて。まだ向こうのキャプテンなんだから",fx:G=>{G.s2=Object.assign(G.s2||{},{ploy:"later"});},then:[{n:"ploy",f:"happy",l:"casual",t:"公平だね…また来るよ"}]}]});}
   if(beatFah||G.F.fah.bond>=50)S.push({n:"fah",f:beatFah?"angry":"happy",l:"casual",t:beatFah?"あのチャイヤーっ子、ファーの耳がキーンとなるほど蹴ってきたんだから！…来年はここで練習させて。じゃなきゃリベンジできない":"ねえ、来年ファー、あんたのジムに移ってもいい！？黄金虎はもう退屈なの"});
   if(!S.length&&inCamp(G,"kati")&&!inCamp(G,"ploy")&&G.F.ploy.met)S.push({n:"nar",bg:"river_dawn",t:"翌朝5時。カティはいつものように走りに出る。向こうから紫のジャージの人が走ってきて、今度は、通り過ぎなかった"},
     {n:"ploy",f:"flustered",l:"casual",t:"カティ…来年は、一緒に走ってもいい？"},{n:"kati",f:"happy",l:"casual",with:"ploy",t:"朝5時ちょうどですよ、プロイ先輩。遅刻は禁止です！"}); /* v1.91.526: nobody closes year one without a door to year two */
@@ -5727,6 +5737,9 @@ EVENTS.push(
   {n:"coach",t:G=>fahRival(G)?"ファーは口は悪いが、心は硬くない。十分親しくなれば、いつか自分から移りたいと言い出すかもしれん":"ファーはもううちにいる。あいつのことは心配いらん"},
   {n:"coach",t:"誰かを奪ってこいと言ってるんじゃない。ジムの門を閉ざさなければそれでいい"}]},
  {id:"fah_join",pri:4,look:"casual",bg:"camp",when:G=>(G.season||1)>=2&&G.week>=10&&(G.seen.fah_trainer||(G.season||1)>=3)&&fahRival(G)&&((G.F.fah.bond||0)>=40||(G.season||1)>=3)&&absWeek(G)>=((G.flags||{}).fahRetry||0)&&(typeof cupLetJoin!=="function"||cupLetJoin(G)),/* v1.91.256: waits for the District Cup final; from year 3 she comes whatever the closeness */steps:[
+  {inject:G=>(G.flags||{}).fahAsk?[{n:"nar",t:"ファーがまたジムの門の前に来た。今度はカバンではなく、イサーンソーセージを二本持っている。"},
+   {n:"fah",f:"flustered",l:"casual",t:(G.cup&&G.cup.fahFree)||G.flags.fahFree?"黄金の虎がファーの契約書を破ったよ！…これで一バーツもかからない。どうする？":G.flags.fahAsk==="cash"?"ファーは通りかかっただけ！…で、ファーの移籍金、もう貯まった？":"もう一か月たったよ！…ファーは数えてない。ばあちゃんが数えてたの"},
+   {n:"fah",f:"pout",l:"casual",t:"これは君の。深い意味はないよ、買いすぎただけ"}]:[
   {n:"nar",t:"月曜の朝、雨がやんだばかり。ジムの門の前に大きな帆布のかばんが置いてあり、その持ち主が横にしゃがんで、空を見ているふりをしていた"},
   {n:"fah",f:"flustered",l:"casual",t:"ファー、練習から逃げてきたんじゃないよ…今日は朝五時に起きて、雨がやむまで走って、それでやっとここに来る勇気が出たの"},
   {n:"nar",t:"ファーは角が濡れた契約書の封筒を机に置いた。会場じゅうにグローブを掲げて挑んでいたその手が、今はかばんのひもを固く握りしめている"},
@@ -5735,12 +5748,12 @@ EVENTS.push(
   {n:"fah",f:"sad",l:"casual",t:"ファー、まだボクサーでいたいんです、クルー。会場じゅうがどよめくような蹴りを打ちたい…ただ、ジムに帰ったら、ごはん食べたかって聞いてくれる人がいてほしいだけなんです"},
   {n:"nar",t:"ジムの裏のサンドバッグの音が止んだ。ファーは一瞬そちらを振り向き、それから息を吸いこんで、マネージャーをまっすぐ見た"},
   {n:"fah",f:"flustered",l:"casual",t:"ここに空きがあるなら、ファー、やり直させてもらえますか？厳しい練習もできるし、早起きもできるし、皿洗いだってやります…一つだけお願い。ずっと平気なふりをしなくていいようにしてほしいんです"},
-  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"ファー先輩！？かばん持ってきて…わたしたちと一緒に住むの？"},...((G.cal||[]).some(c=>(c.a==="mali"&&c.b==="fah")||(c.a==="fah"&&c.b==="mali"))?[{n:"mali",f:"pout",l:"casual",t:"でもファー先輩、リングの真ん中でマリを蹴り倒したことあるじゃないですか。マリ、まだ覚えてますよ"},{n:"fah",f:"happy",l:"casual",t:"で、あんたも起き上がって、ファーの目に青あざ作ってやり返したでしょ！おあいこってことで！"}]:[{n:"fah",f:"happy",l:"casual",t:"そうだよ！これからは試合の日を待たなくていいの。毎日ファーと練習できるんだからね！"}])]:[]},
+  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"ファー先輩！？かばん持ってきて…わたしたちと一緒に住むの？"},...((G.cal||[]).some(c=>(c.a==="mali"&&c.b==="fah")||(c.a==="fah"&&c.b==="mali"))?[{n:"mali",f:"pout",l:"casual",t:"でもファー先輩、リングの真ん中でマリを蹴り倒したことあるじゃないですか。マリ、まだ覚えてますよ"},{n:"fah",f:"happy",l:"casual",t:"で、あんたも起き上がって、ファーの目に青あざ作ってやり返したでしょ！おあいこってことで！"}]:[{n:"fah",f:"happy",l:"casual",t:"そうだよ！これからは試合の日を待たなくていいの。毎日ファーと練習できるんだからね！"}])]:[]}]},
   {choice:[
-   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"ようこそ（黄金虎は契約を解除済み・給料 ฿1,800/週）":"ようこそ（契約の買い取り ฿60,000・給料 ฿1,800/週）",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");if(typeof cupMend==="function")cupMend(G);add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
+   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"ようこそ（黄金虎は契約を解除済み・給料 ฿1,800/週）":"ようこそ（契約の買い取り ฿60,000・給料 ฿1,800/週）",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");if(typeof cupMend==="function")cupMend(G);add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.flags.fahAsk="cash";G.seen.fah_join=false;}},
     then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"本当！？…もう心変わり禁止だからね！ファーはここでもいつものファーでいる。リングで笑うし、勝ったら踊る！"},{n:"fah",f:"flustered",l:"casual",t:"それと部屋の壁を一面ちょうだい。描いた虎の絵を貼るの、もう五十匹以上いるんだから…いつかファー、自分のタイ柄タトゥーの店を開くんだ"},{n:"nar",t:"（ファーがシリチャイジムに入った）"}]
       :[{n:"nar",t:"ファーの契約の買い取り額は ฿60,000 もする。黄金虎はスターを簡単には手放さない。ジムの資金はまだ足りない。ファーは待つと言い、また聞きに来ると約束した"},{n:"fah",f:"pout",l:"casual",t:"大丈夫、ファー待てるから。でもあんまり長くは待たせないでよ！"}]}]},
-   {t:"ジムの準備をする時間がほしい",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"いいよ！別に急いでないし！…一か月したらまた聞きに来るからね"}]}]}]},
+   {t:"ジムの準備をする時間がほしい",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.flags.fahAsk="wait";G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"いいよ！別に急いでないし！…一か月したらまた聞きに来るからね"}]}]}]},
  {id:"prodigy_intro",look:"fight",bg:"ring",when:G=>!!(G.prodigy&&G.prodigy.B)&&G.flags.fahJoinedAbs!=null&&absWeek(G)>G.flags.fahJoinedAbs,steps:[
   {n:"nar",t:"郡のリング。黄金虎が新人選手をお披露目した。ファーがしていたのと同じ高い位置で結んだ銀髪、金縁の黒い衣装、感情のない無表情。サンドバッグを蹴って鎖を震わせてみせる"},
   {n:"npc",who:"クラインクライ・コーチ",t:"バイヨック、黄金虎の門下生。一日十時間練習し、笑わず、見せびらかさず、負けない…ジムを捨てた者に、何を失ったか思い知らせてやる"},
@@ -5773,7 +5786,7 @@ EVENTS.push(
   {n:"nar",t:"市場じゅうに噂が広まった。プロイがスパーリング中にひざの靭帯を断裂したという。クリアンクライコーチがケガを押して練習を続けさせたせいだ。医者は長期の休養を命じた"},
   {n:"nar",t:"黄金虎は翌日すぐに、新人「ペチャラー」を代わりに推し出すと発表した"},
   {n:"nar",t:"郡の病院。長く静かな廊下で、プロイが一人、リハビリ室の前で車いすに座っている"},
-  {n:"ploy",f:"sad",l:"casual",t:"…何しに来たの。ライバルがぼろぼろになったのを見に来た？"},
+  {inject:G=>(G.s2||{}).ploy==="yes"?[{n:"ploy",f:"sad",l:"casual",t:"…明日の朝五時、もう走りに行けそうにないな"}]:[{n:"ploy",f:"sad",l:"casual",t:"…何しに来たの。ライバルがぼろぼろになったのを見に来た？"}]}, /* v1.91.569: what the player answered at the end of year one is remembered here, at the cup and when she joins */
   {choice:[{t:"（彼女が好きな熱いお茶を、何も言わずに差し出す）",fx:G=>{add(G,"ploy","bond",4);add(G,"ploy","trust",4);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…私が何のお茶を飲むか、覚えてたの"}]},
    {t:"君が、僕が一番尊敬するライバルだから来たんだ",fx:G=>{add(G,"ploy","trust",6);},then:[{n:"ploy",f:"sad",l:"casual",t:"尊敬…うちのジムでは、ケガ人にその言葉を使う人はいないよ"}]}]},
   {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);if(typeof cupMend==="function")cupMend(G);}},
@@ -5793,11 +5806,12 @@ EVENTS.push(
   {n:"nar",t:"プロイは夕方まで見ていて、十か所以上ダメ出しをした。カティは一つ残らずメモした"}]},
  {id:"ploy_join",look:"casual",bg:"camp",when:G=>pv(G)===3&&ployRival(G)&&absWeek(G)>=Math.max(G.flags.ployW+2,(G.flags||{}).ployRetry||0),steps:[
   {n:"nar",t:"プロイがマネージャー室に来た。もう松葉杖なしで歩けるが、まだ少し足を引きずっている"},
+  {inject:G=>(G.flags||{}).ployAsk?[{n:"ploy",f:"flustered",l:"casual",t:"みんなと話した？…答えがどっちでも、受け止めるよ"}]:(G.s2||{}).ploy==="yes"?[{n:"ploy",f:"flustered",l:"casual",t:"去年、このジムの門は開いてるって言ってくれたよね…まだ開いてる？"}]:(G.s2||{}).ploy==="later"?[{n:"ploy",f:"flustered",l:"casual",t:"去年、よく考えろって言ったよね…一年ずっと考えた"}]:[]},
   {n:"ploy",f:"flustered",l:"casual",t:"ここで回復させてもらえないかな…弱いからじゃない。ここは私をただの統計として見ない、唯一の場所だから"},
   {n:"ploy",f:"angry",l:"casual",t:"それで、また戦えるようになったら、シリチャイジムの名前で戦う…選んだこと、後悔させないでね"},
   {choice:[
    {t:"ようこそ（契約の買い取りなし・給料 ฿2,200/週）",fx:G=>{joinCamp(G,"ploy",2200);add(G,"ploy","trust",10);G.flags.ployJoinedAbs=absWeek(G);},then:[{n:"ploy",f:"happy",l:"casual",t:"…ありがと、マネージャー"},{n:"ploy",f:"flustered",l:"casual",t:"ジムの裏の一角をもらえる？ひざを休めてるあいだ、空芯菜と唐辛子を育てたいの…植物のほうが人より簡単だから"},{n:"nar",t:"（プロイがシリチャイジムに入った・まだひざの療養中）"}]},
-   {t:"先にジムのみんなと話したい",fx:G=>{G.flags.ployRetry=absWeek(G)+4;G.seen.ploy_join=false;},then:[{n:"ploy",f:"sad",l:"casual",t:"…わかってる。私はここのみんなの敵だったんだから。当然だよ"}]}]}]},
+   {t:"先にジムのみんなと話したい",fx:G=>{G.flags.ployRetry=absWeek(G)+4;G.flags.ployAsk=1;G.seen.ploy_join=false;},then:[{n:"ploy",f:"sad",l:"casual",t:"…わかってる。私はここのみんなの敵だったんだから。当然だよ"}]}]}]},
  {id:"ploy_back",look:"fight",bg:"gym",when:G=>inCamp(G,"ploy")&&G.flags.ployJoinedAbs!=null&&!(G.F.ploy.injury>0),steps:[
   {n:"nar",t:"ある朝、ひざがサンドバッグを打つ大きな音がジムに響き、みんなが飛び出してきた"},
   {n:"ploy",f:"happy",l:"fight",t:"…戻ってきた。私のひざが戻ってきた！"},
@@ -9604,7 +9618,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.568";
+const VERSION="1.91.569";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -11960,7 +11974,7 @@ const EV_LIVE={mali_day1:evNear("mali",8),fah_settle:evNear("fah",8),ploy_back:e
  kati_ourcamp:G=>(G.season||1)===1,hf_coach_letter:G=>absWeek(G)<=78,me_grave:G=>absWeek(G)<=104,buyout:G=>(G.flags||{}).tgEnd!=="won"};
 function pendingEvents(){return EVENTS.filter(e=>{try{if(G&&G.casual&&!e.casual)return false; /* v1.91.361: Quick Mode plays only its own scenes (casual.js) */return e.when&&!evSeen(e)&&e.when(G)&&(!EV_LIVE[e.id]||EV_LIVE[e.id](G));}catch(err){console.error("event when",e.id,err);return false;}});}
 const EV_DUE=/^(dis_|fest_|songkran$|loykrathong$|year_open$|early_ad$|yt_|up_)/,EV_FILL=/^(fun_|drain_|camp_|petx?_|fame|poach|lotto|mg_call|coach_|nai_)/;
-function evRank(G,e){const p=e.pri||0;if(G.casual||p>=4)return p*10;if(EV_DUE.test(e.id))return 39;const w=evWait(G,e.id);
+function evRank(G,e){const p=e.pri||0;if(G.casual||p>=4)return p*10;if(e.id==="mali_meet"||e.id==="mali_come")return 38.5; /* v1.91.569: the second girl of the story does not stand in the queue */if(EV_DUE.test(e.id))return 39;const w=evWait(G,e.id);
   return EV_FILL.test(e.id)?p*10+Math.min(9,w/6):Math.min(38,Math.max(p*10,15)+Math.min(14,w/2)+(EV_LIVE[e.id]?6:0)+(e.id==="rin_meet"?w*3:0));}/* Rin's arrival is not held back: a third fighter matters for the camp's money */
 // v1.41: at most two optional story scenes a week — the rest wait for next week (main story / finals always play)
 const EV_MUST=/^(champ_parade|lv_val|lv_harem|lv_back|prologue|daeng_leave|pre_qual|qual_result|final_result|semi_result|night_final|lover_final|ploy_prefinal|fah_prefinal|first_win|first_loss)/,EV_CAP=2;
@@ -16546,8 +16560,8 @@ CHAT.kati.push(
    ["あの頃は、一晩中ラジオをつけっぱなしにしてました。人の声が聞こえるように",[["今はもう、ジムは静かじゃないよ",2,"はい！うるさすぎてクルー・デーンが毎日ぼやいてます。わたし、それが大好きです"],["どの局を聴いてたの？",1,"農業ニュースです。おかげでリュウガンの値段、全部の等級がわかります"],["一晩中つけたら電気代がかかるよ",0,"…はい。マネージャーらしい考え方ですね"]]],
    ["聞いてくれてありがとうございます。ずいぶん軽くなりました",[["静かになったら、いつでも連絡して",2,"夜中の三時でもですか？"],["どういたしまして",1,"です"],["カティにも怖いものがあるんだね",0,"わたしだって人間ですよ…"]]]]},
   {id:"k_h15",need:G=>hAt(G,"kati")>=15,x:[
-   ["マネージャー、知ってますか？わたしの誕生日、ちょうどソンクラーンなんです。4月13日",[["知ってるよ。ジムのカレンダーに書いてある",2,"ほんとですか！！小さい頃は誰も覚えててくれませんでした。みんな水かけに夢中で"],["毎年びしょぬれの誕生日だね",1,"そうなんです！ケーキもぬれるし、ろうそくも消えるし"],["知らなかった",0,"もう知りましたからね。忘れちゃだめですよ！"]]],
-   ["誕生日には毎年、母がビデオ通話でわたしに水をかけてくれるんです、画面越しに。銀の鉢をカメラに近づけて",[["今年は水をかけてお祝いしてもいい？",2,"…はい。でもそっとですよ。マリみたいにぶちまけないで"],["お母さん、カティのことが大好きなんだね",1,"はい…とっても"],["ソンクラーンはぶっかけるものでしょ",0,"マネージャーは母の世代のロマンがわかってないです！"]]],
+   ["マネージャー、知ってますか？わたしの誕生日、ちょうどソンクラーンなんです。4月13日",[["知ってるよ。ジムのカレンダーに書いてある",2,"本当ですか！！ 学校では誰も覚えててくれなかったんです。みんな水かけに夢中で"],["毎年びしょぬれの誕生日だね",1,"そうなんです！ケーキもぬれるし、ろうそくも消えるし"],["知らなかった",0,"もう知りましたからね。忘れちゃだめですよ！"]]],
+   ["小さい頃は、誕生日になるとお母さんが誰よりも先に手に水をかけてくれたんです。今はデーンおばさんが代わりにかけてくれます",[["今年は水をかけてお祝いしてもいい？",2,"…はい。でもそっとですよ。マリみたいにぶちまけないで"],["お母さん、カティのことが大好きなんだね",1,"はい…とっても"],["ソンクラーンはぶっかけるものでしょ",0,"マネージャーは母の世代のロマンがわかってないです！"]]],
    ["今年ほしいプレゼントは、一つだけです",[["何？言ってみて",2,"一日中、ジムで一緒にお祝いしてください。帳簿をつけに逃げるのは禁止です"],["新しいスタンプでしょ？",1,"それもほしいです！でも違います"],["予算内でお願い",0,"…マネージャー"]]]]},
   {id:"k_h16",need:G=>hAt(G,"kati")>=16,x:[
    ["マネージャー、まだ台所に入らないでくださいね！今カオソーイを作ってます",[["楽しみだな、待ってるよ",2,"あんまり楽しみにしないで…スープが緑色なんです"],["助手はいる？",1,"いりません！秘密なので…でもちょっとだけ火が上がりました"],["デーンおばさんの店で買うほうが早いよ",0,"だめです！自分で作らなきゃ意味が違うんです"]]],
@@ -16587,7 +16601,7 @@ CHAT.kati.push(
    ["明日わたしが寝坊しても、びっくりしないでくださいね",[["寝坊していいよ。クルー・デーンには言っておく",2,"マネージャーはヒーローです"],["目覚ましもかけておいて",1,"五つかけました。絶対全部止めます"],["七時より遅いのはだめだよ",0,"七時ってもう寝坊なんですか…"]]]]},
   {id:"k_c_hurt",need:G=>(G.F.kati.injury||0)>0,rep:6,x:[
    ["お医者さんが、もう少し休むようにって…みんなの練習を座って見てると、手がうずうずします",[["みんなの練習計画、一緒に作らない？",2,"やります！ジムでいちばん厳しいコーチになりますよ"],["もう少しの辛抱だよ",1,"はい…もう少し…ほんのちょっと…"],["こっそり練習しちゃだめだよ",0,"…誰がこっそりなんて言ったんですか"]]],
-   ["小さい頃、ケガしたまま練習を続けて、母をすごく怒らせました。電話してきたのに、三日も口をきいてくれなかったんです",[["怒らないけど、まる三日心配するよ",2,"…それ、怒られるよりつらいです。ちゃんと休みます"],["お母さん、とても心配したんだね",1,"はい。あの頃はわかってなかったんです"],["今も同じだよ",0,"わかってます…"]]],
+   ["子どもの頃、ケガしたのにこっそり練習を続けたら、クルー・デーンがすごく怒って三日も口をきいてくれませんでした",[["怒らないけど、まる三日心配するよ",2,"…それ、怒られるよりつらいです。ちゃんと休みます"],["先生は心配だったんだよ",1,"はい。あの頃はわかってなかったんです"],["今も同じだよ",0,"わかってます…"]]],
    ["マネージャー、ゆで落花生を買ってきてくれませんか？ケガ人はおいしいものが食べたいです",[["いいよ、二袋買ってくる",2,"やったー！ケガの治りが早くなりました"],["落花生で早く治るの？",1,"心に効くんです。心が先に治って、体がついてきます"],["自分で買いに行けないの？",0,"ケガ人ですよ！！"]]]]},
   {id:"k_sticker",x:[
    ["マネージャー！新しい会場のステッカーをもらいました。グローブ箱のふたがもういっぱいです",[["新しい箱を探さないとね",2,"はい！二つ目の箱は、県の会場から貼り始めます"],["もう何枚集めたの？",1,"三十七枚です。毎日数えてます"],["そんなに貼ったらごちゃごちゃしない？",0,"しません！これは歴史なんです！"]]],
@@ -19693,12 +19707,12 @@ EVENTS.push(
 
 const cupBoss=t=>({n:"npc",who:"タオケー・スア",t}),cupPetS=t=>({n:"npc",who:"ペッチャラー",t}),cupFahS=(f,t)=>({n:"fah",f,l:"casual",t}),cupPloyS=(f,t)=>({n:"ploy",f,l:"casual",t});
 /* who climbs out of the gold pickup */
-function cupGuests(G){const ask={n:"ploy",f:"happy",t:"シリチャイジムは選手が何人になったかね。チームは3人だぞ。クルー・デーンを入れて3人じゃないぞ"},wait={n:"fah",f:"happy",t:"ファーは決勝で待ってるからね！来られなかったら、カップの写真を送ってあげる！"};
+function cupGuests(G){const run=(G.s2||{}).ploy==="yes"?[{n:"nar",t:"すれ違いざま、プロイはこちらにだけ聞こえる声で言った。"},{n:"ploy",f:"flustered",t:"明日も五時、いつも通りね。…でもリングでは手加減しないよ"}]:[],ask={n:"ploy",f:"happy",t:"シリチャイジムは選手が何人になったかね。チームは3人だぞ。クルー・デーンを入れて3人じゃないぞ"},wait={n:"fah",f:"happy",t:"ファーは決勝で待ってるからね！来られなかったら、カップの写真を送ってあげる！"};
   if(cupPloyRv(G)&&!cupFah(G))return [{n:"nar",t:"金色のピックアップが横断幕の前で長くクラクションを鳴らした。虎のボスが、黒に金の縁取りの服を着た選手2人を連れて降りてくる"},
-    cupBoss("このカップは黄金虎がもらった！キャプテンのプロイに、期待の新星ファー。あと1人が誰だろうと勝ちは決まりだ"),ask,wait];
+    cupBoss("このカップは黄金虎がもらった！キャプテンのプロイに、期待の新星ファー。あと1人が誰だろうと勝ちは決まりだ"),ask,wait,...run];
   if(cupPloyRv(G))return [{n:"nar",t:"金色のピックアップが横断幕の前で長くクラクションを鳴らした。虎のボスが、黒に金の縁取りの服を着たプロイを連れて降りてくる。彼女の隣の席は空いていた"},
     cupBoss("このカップは黄金虎がもらった！出て行きたい奴は行けばいい。うちのキャプテンはここにいる。残りが誰だろうと勝ちは決まりだ"),ask,
-    cupFahS("happy","ファーも数えてよね！今回はこっち側なんだから。プロイ姉、覚悟しといて！")];
+    cupFahS("happy","ファーも数えてよね！今回はこっち側なんだから。プロイ姉、覚悟しといて！"),...run];
   return [{n:"nar",t:"金色のピックアップが横断幕の前で長くクラクションを鳴らした。虎のボスが一人で降りてくる"},
     cupBoss("このカップは黄金虎がもらった！出て行った奴の代わりなんぞ、一日で見つかる"),
     ...(cupPloy(G)?[cupPloyS("happy","…十年いたジムだけど、本当に一日で代わりを見つけられた。あの日にわかったの。自分がどこにいるべきか")]:[]),
@@ -25186,7 +25200,7 @@ const STORY_ARCS=[
    {k:"s",t:"カティの夢",bg:"gymdusk",ev:"kati_why",done:G=>saArcSeenK(G,"kati_why"),hint:"しばらくカティとジムで過ごす"},
    {k:"f",t:"初勝利",bg:"ring",ev:"first_win",done:G=>saArcWins(G)>=1,hint:"「試合」画面で試合を探す",go:"fights"},
    {k:"s",t:"ライバル登場：ファー",bg:"market_morning",ev:"rival_meet",done:G=>saArcSeenK(G,"rival_meet")||saArcIn(G,"fah"),hint:"シーズン中に自然に起きる"},
-   {k:"s",t:"マリ、ジムに加入",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet"),hint:"ジムの名声が足りたら、ジム管理画面から誘う",go:"camp"},
+   {k:"s",t:"マリ、ジムに加入",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet")&&!(G.flags||{}).maliSoon,hint:"ジムの名声が足りたら、ジム管理画面から誘う",go:"camp"},
    {k:"s",t:"リン、ジムに加入",bg:"cafe",ev:"rin_meet",done:G=>saArcIn(G,"rin")||saArcSeenK(G,"rin_meet"),hint:"ジムの名声が足りたら、ジム管理画面から誘う",go:"camp"},
    {k:"f",t:"予選突破",bg:"local",ev:"qual_result",done:G=>saArcSeenK(G,"qual_result"),hint:"地区大会の締め切り前に上位に入る",go:"fights"},
    {k:"s",t:"川辺の少女",bg:"river",ev:"ploy_river",sp:1,done:G=>saArcSeenK(G,"ploy_river")||saArcIn(G,"ploy")},
@@ -30170,7 +30184,7 @@ const SV_O={n_umbrella:"骨を一本ずつ開くと、油と紙の新しいに�
  c_khon:"手のひらサイズのコーン仮面。目の迫力は本物そのまま",c_bencharong:"五色の小さな器。軽くたたくと、一ラウンド目のゴングみたいに澄んだ音",s_talung:"明かりにかざすと、影絵の人形が壁で踊りだした",s_pearl:"ベルベットの箱に並んだ真珠。同じ色は一粒もない",
  p_chiangrai:"袋を開けたとたん、メーサローンのお茶の香りがリングまで届いた",p_nan:"流水模様が手の動きでゆれて、ナーン川が流れているみたい",p_uttaradit:"葉っぱつきのランサー一房。売り子さんいわく「種はかまないで」",p_lampang:"器ひとつに新聞紙が七重。中のニワトリは今日も胸を張っている",
  p_udon:"きちんとたたまれた紫の織り布。織った人の名前を書いた紙が添えてある",p_khonkaen:"バナナの葉に包まれたソーセージ。まだ温かい。クルー・デーンが通るのはこれで三回目",p_buriram:"火山の土で染めた布。雨上がりの土のリングみたいな赤茶色",p_ubon:"小さな安居祭のろうそく。彫りが細かすぎて、誰も火をつけられない",
- p_lopburi:"バナナを持ったサルのキーホルダー。運転手のメガネを奪ったあいつにそっくり",p_suphan:"指が沈むほどふわふわのサーリー。クルー・デーンは「端っこだけ味見」と言う",p_phetchaburi:"こんがり焼けたカスタード。揚げエシャロットの香りが部屋いっぱい",p_chanthaburi:"米粒ほどの小さな宝石。日が当たると、部屋じゅうが静かになった",
+ p_lopburi:"このサルのキーホルダーはバナナを持っている。観光客のメガネを奪ったあのサルにそっくり。",p_suphan:"指が沈むほどふわふわのサーリー。クルー・デーンは「端っこだけ味見」と言う",p_phetchaburi:"こんがり焼けたカスタード。揚げエシャロットの香りが部屋いっぱい",p_chanthaburi:"米粒ほどの小さな宝石。日が当たると、部屋じゅうが静かになった",
  p_chumphon:"ちっちゃな一房のモンキーバナナ。グローブの横だとおもちゃみたい",p_surat:"土に包まれたままのチャイヤーの塩たまご。みんなでしばらくコツコツ割った",p_nakhonsi:"つややかな黒のニエロ細工。銀の模様に自分の顔が映る",p_songkhla:"大袋の魚せんべい。開けて一分もしないうちに半分消えた"};
 /* w = she was there · n = she was not · y = he promises to take her · p = he shows her the pictures instead · k = the promise is kept */
 const SV_G={
@@ -30178,11 +30192,11 @@ const SV_G={
  mali:{g:"おみやげ〜！もう開けていいですか？マリ、待ちきれません",w:["{c}で値切ったら、おまけが二つついたの覚えてますか？おばさん、マリの番号まで聞いてきたんですよ〜","{c}の写真をお母さんに送ったら、太ったねって…お母さんひどい！"],n:["あの日は留守番で、大きなお鍋でカレーを作って待ってたのに、帰ってきたらみんな寝ちゃうんですもん","{c}に朝市はありますか〜？マリ、全部の県の市場を歩きたいんです"],y:"約束ですよ〜 カレーのレシピの横に書いておきます。絶対に忘れられません！",p:"もう、なんで食べ物ばっかり撮ってるんですか？マリ、お腹すいちゃった〜",k:"着いた〜！マネージャー、ほんとに忘れてなかったんですね！お菓子はマリのおごり、断るのはなしです！"},
  rin:{g:"あそこからご自分で運んできたんですか？…軽くはないですよね。ありがとうございます",w:["{c}で出発が十二分遅れたのは、これを選んでいたからですね…許します","{c}の旅は四ページにまとめました。最後のページはムエタイの話ではありません。読んではだめです"],n:["地図で皆さんを追っていました。{c}で三時間止まったので、食事と推測しました","{c}のデータはすべてあります。人口、気温、競技場…でも、行ったことはありません"],y:"記録しました。日付も時刻も、あなたの言葉も一言残らず",p:"十四枚中、九枚がぶれています。…でも、あなたの笑顔が一番はっきりしている一枚は、いただきますね",k:"約束どおりですね。忘れる確率を三割と見ていました…外れてうれしいです"},
  ploy:{g:"私に？…おみやげなんて、あまりもらったことない。ありがと",w:["{c}で子どもに写真を頼まれた時、あなたはずっと私の荷物を持って立ってた。文句ひとつ言わずに","{c}の夜はぐっすり眠れた。試合の前に眠れたことなんてないのに"],n:["昔、{c}には二回行った。見たのはホテルとリングだけ。町は見てない","あの日のジムは静かすぎた。慣れない"],y:"約束ってあまり信じない方だけど…あなたのは、試してみる",p:"全部かたむいてる…。もう一回。さっきの一枚",k:"本当に連れてきてくれた…。ゆっくり歩いて。この町を全部見たいから"},
- fah:{g:"おみやげ！べ、別にほしかったわけじゃないけど、もう買っちゃったなら！",w:["{c}は前の席だったよね、覚えてる！？運転手さんに、出発からずっと地図が逆さまって言われた","{c}のとき覚えてる？犬と競走して負けたやつ…誰にも言わないでよ！"],n:["{c}で楽しんで、あたしはクルー・デーンと留守番！？あの人いびきかくんだからね！","{c}か…。あたしも行きたかったよ。言わなかっただけ"],y:"言ったからね！取り消しなし！前の席、予約したから！",p:"みんな目つぶってる、あははは！あたしがいたらもっとカッコよかったのに！",k:"ほらね！約束、守ったじゃん！あたしは分かってた…最初から分かってたし！"},
+ fah:{g:"おみやげ！べ、別にほしかったわけじゃないけど、もう買っちゃったなら！",w:["{c}に行った日、ファーは一番前に座ってたの覚えてる！？ 地図が逆さまだって気づいた時には、もう着くところだった","{c}のとき覚えてる？犬と競走して負けたやつ…誰にも言わないでよ！"],n:["{c}で楽しんで、あたしはクルー・デーンと留守番！？あの人いびきかくんだからね！","{c}か…。あたしも行きたかったよ。言わなかっただけ"],y:"言ったからね！取り消しなし！前の席、予約したから！",p:"みんな目つぶってる、あははは！あたしがいたらもっとカッコよかったのに！",k:"ほらね！約束、守ったじゃん！あたしは分かってた…最初から分かってたし！"},
  baibua:{g:"ほんとにわたしの…？先に持たせてください。まだ開けられません",w:["{c}では一番うしろを歩いてました。マネージャー、何度も振り返ってくれて。数えてたんですよ","{c}で、誰と来たのって聞かれて、ジムのみんなとって答えました。…初めてでした"],n:["{c}には行ったことがないんです。母は遠いって言うけど、みんなで行けば遠くない気がします","あの日、みんなの植木に水をあげてました。マネージャーの、花が咲きましたよ"],y:"はい…待ってます。わたし、待つのは得意なんです",p:"写真、マネージャーの隣がちょうど空いてますね…。わたし、気づいてます",k:"着きましたね…。あの写真の空いてた場所、今度はわたしが立ちます",h:"わたしのふるさとの…。あんな遠くまで行って、わたしのこと思い出してくれたんですね"},
- tabtim:{g:"わあ、おみやげ！あたし、プレゼントよりおみやげの方が好き！",w:["{c}のとき、車でモーラムを歌ったら運転手さんがアンコールしたの、覚えてる！？","{c}じゃ一人で四皿食べたよね。払うマネージャーの顔、真っ青だったよ、あはは"],n:["{c}にラープある？なかったら、あたしが店を出す！","あの日は一人で蹴りの練習。さみしすぎて、ニワトリに話しかけちゃった"],y:"ほんとに！？先に父ちゃんに言ってくる、プラーラー持たせてくれるよ！",p:"わあ、きれい！でもあたしが写ってたら、もっときれいなのに！",k:"着いたー！マネージャー、口だけじゃないんだね、ほんとに！そういう人、好き！",h:"うちの地元のもの、本物だ！マネージャー、イサーンの人みたいに見る目ある！"},
+ tabtim:{g:"わあ、おみやげ！あたし、プレゼントよりおみやげの方が好き！",w:["{c}に行く時、声がかれるまで車でモーラム歌ったのに、マネージャーったらもう一曲って！ 覚えてる？","{c}じゃ一人で四皿食べたよね。払うマネージャーの顔、真っ青だったよ、あはは"],n:["{c}にラープある？なかったら、あたしが店を出す！","あの日は一人で蹴りの練習。さみしすぎて、ニワトリに話しかけちゃった"],y:"ほんとに！？先に父ちゃんに言ってくる、プラーラー持たせてくれるよ！",p:"わあ、きれい！でもあたしが写ってたら、もっときれいなのに！",k:"着いたー！マネージャー、口だけじゃないんだね、ほんとに！そういう人、好き！",h:"うちの地元のもの、本物だ！マネージャー、イサーンの人みたいに見る目ある！"},
  alicia:{g:"おみやげ？…たいていの人は花を贈ってくるの。こっちの方がずっといい",w:["{c}では誰にもサインを頼まれなかった… it was the best day.","{c}の夜、道ばたでみんなとご飯を食べた。私のマネージャーから電話が六回。出なかったわ"],n:["{c}には二時間だけ行ったことがあるの。広告を撮って終わり。本当の意味ではまだ行ってない","みんな{c}から帰ってきて、同じことで笑ってた。私には何のことか分からない"],y:"Promise? …誰にも予定表に入れさせない。これは私だけのもの",p:"誰もカメラを見ていない…。こういう写真、私は一枚も持っていないの",k:"覚えていてくれたのね…。誰も言ってないし、予定表にもないのに",h:"うちの近所のものなのに、買ってもらったことは一度もないの… thank you."},
- chaba:{g:"…私の？重い？自分で持つ",w:["{c}で…マネージャー、車で寝てた。起こさなかった","{c}は風が強かった。好き"],n:["{c}には行ってない。…文句じゃない。言っただけ","{c}に海はある？なくても…行ける"],y:"…うん、信じる",p:"…この写真、ほしい",k:"…本当に来た。うれしい。一回だけ言う",h:"私のふるさとの…。マネージャー、ずっと持ってきてくれたの"}};
+ chaba:{g:"…私の？重い？自分で持つ",w:["{c}からの帰り、みんな寝てた。…私は起きて、隣にいた","{c}は風が強かった。好き"],n:["{c}には行ってない。…文句じゃない。言っただけ","{c}に海はある？なくても…行ける"],y:"…うん、信じる",p:"…この写真、ほしい",k:"…本当に来た。うれしい。一回だけ言う",h:"私のふるさとの…。マネージャー、ずっと持ってきてくれたの"}};
 const svKeep={north:"ボーサーンの大きな傘",isan:"キット織り三角枕の縁台",central:"コーン仮面のアーチ",south:"影絵芝居のスクリーン"},SV_SETN=r=>SOUV_IDS.filter(k=>GIFTS[k].souv===r);
 const svGiver=(G,k)=>{const L=Object.values(G.F).filter(f=>f.giftC&&f.giftC[k]).sort((a,b)=>((a.giftL||{})[k]||0)-((b.giftL||{})[k]||0));return L.length?L[0].id:null;};
 const svHave=(G,r)=>SV_SETN(r).filter(k=>svGiver(G,k)).length;

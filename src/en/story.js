@@ -250,9 +250,17 @@ const EVENTS=[
   {n:"mali",f:"happy",t:G=>`Oh, you're from Sirichai Camp? I'm Mali, from up-country. I tour temple fairs fighting to send money home`},
   {n:"mali",f:"sad",t:"No camp will take me. They say I'm too small for the big stage"},
   {choice:[
-   {t:"Our camp is small, but I'll give you real fights",fx:G=>{add(G,"mali","trust",8);add(G,"mali","bond",4);MEM(G,"mali_promise");},then:[{n:"mali",f:"flustered",t:"Really…? Then I'll come and see the camp!"},{n:"nar",t:"You can sign Mali in the Camp & Finance tab."}]},
+   {t:"Our camp is small, but I'll give you real fights",fx:G=>{add(G,"mali","trust",8);add(G,"mali","bond",4);MEM(G,"mali_promise");},then:[{inject:G=>maliEarly(G)?[{n:"mali",f:"flustered",t:"Really…? Then let me finish the temple fairs I promised to fight at, and I'll come all the way to your camp!"},{n:"nar",t:"Mali writes the name Sirichai on the back of a fight poster and underlines it twice."}]:[{n:"mali",f:"flustered",t:"Really…? Then I'll come and see the camp!"},{n:"nar",t:"You can sign Mali in the Camp & Finance tab."}]}]},
    {t:"Beautiful kick. See you around",fx:G=>add(G,"mali","bond",3),then:[{n:"mali",f:"happy",t:"See you! If you change your mind and want a tiny fighter, find me at the temple fair!"}]}]},
-  {fx:G=>{G.F.mali.met=true;G.flags.maliRecruit=true;}}]},
+  {fx:G=>{G.F.mali.met=true;if(maliEarly(G))G.flags.maliSoon=1;else G.flags.maliRecruit=true;}}]},
+ /* v1.91.569 (Man, 28 Dec): she waited in the queue until week 15 and a player saw nobody but Kati for three months. Now she is met around week 6 and comes to the gate herself when a second wage has always been affordable */
+ {id:"mali_come",look:"casual",when:G=>!!(G.flags||{}).maliSoon&&(G.week>=14||(G.season||1)>1)&&G.F.mali.camp==="free",bg:"camp_day",steps:[
+  {n:"nar",t:"Saturday morning. Somebody small is standing on tiptoe at the gate to read the camp sign. Hair in buns, the same plumeria in it."},
+  {inject:G=>HAS(G,"mali_promise")?[{n:"mali",f:"happy",l:"casual",t:"I kept my promise~ Every temple fair is done. Six wins, and they gave me two grilled chickens on top!"}]:[{n:"mali",f:"happy",l:"casual",t:"I just happened to be passing by~ …From two districts away. I won six fights, and they gave me two grilled chickens on top!"}]},
+  {n:"kati",f:"surprised",l:"train",t:"Six wins, and you're this small?! …So where's the other chicken?"},
+  {n:"mali",f:"flustered",l:"casual",t:"The other one… got lost on the way."},
+  {n:"nar",t:"The corner of Mali's mouth is still a little shiny. · You can sign Mali in the Camp & Finance tab."},
+  {fx:G=>{G.flags.maliRecruit=true;G.flags.maliSoon=0;}}]},
 
  {id:"rin_meet",look:"casual",when:G=>G.week>=14,bg:"camp",steps:[
   {n:"nar",t:"A woman in glasses stands at the camp entrance, holding a tablet playing your camp's latest fight"},
@@ -1966,14 +1974,16 @@ function y1Close(G,key){if(key==="bankrupt")return [];const S=[{n:"nar",bg:"gymd
     {n:"kati",f:"flustered",l:"casual",t:"…Oh, Grandpa. Why didn't you just tell me?"});
   return S;}
 function y1Tease(G,key){return key==="bankrupt"?[]:[{n:"nar",bg:"night",t:"Across the district, the office light at Golden Tiger is still on. Boss Suea stands up straight, talking on the phone"},{n:"npc",who:"Boss Suea",t:"…Yes, sir. That camp still hasn't closed, sir. Give me one more year"}];}
+/* v1.91.569: before week 14 of the first year Mali is only met; she comes to the gate herself later (mali_come) */
+const maliEarly=G=>(G.season||1)===1&&G.week<14;
 function season2Hooks(G,key){if(key==="bankrupt")return [];const S=[];
   const beatPloy=G.champ.A==="kati"&&G.finalists.A.includes("ploy"),beatFah=G.champ.B==="mali"&&G.finalists.B.includes("fah");
   if(beatPloy||G.F.ploy.bond>=50){S.push({n:"nar",bg:"camp",t:"Three days after the final, someone stands at the camp gate from five a.m., in the purple shorts everyone recognizes, as if ready to train on the spot",show:[{id:"ploy",back:true}]},
-    ...(beatPloy?[{n:"ploy",f:"sad",l:"casual",t:"I lost for the first time in three years… and only then realized I'd never truly tried all this time"},
-      {n:"ploy",f:"flustered",l:"casual",t:"The boss stripped me of the captaincy. Sirichai… do you still take someone who wants to start again from one?"}]:
-     [{n:"ploy",f:"flustered",l:"casual",t:"I heard Sirichai is recruiting fighters for next year… may I talk about a contract?"}]),
+    ...(beatPloy?[{n:"ploy",f:"sad",l:"casual",t:"That was my first loss in three years… Strange. My heart beat harder that night than after any win."},
+      {n:"ploy",f:"flustered",l:"casual",t:"I have a year left on my contract, and I'm still Golden Tiger's captain… But five in the morning belongs to me. Does this camp take people who just want to run?"}]:
+     [{n:"ploy",f:"flustered",l:"casual",t:"I have a year left with Golden Tiger… Until then, could I come and run with you in the mornings?"}]),
     {choice:[{t:"This camp's gate has been open for you all along",fx:G=>{add(G,"ploy","bond",6);G.s2=Object.assign(G.s2||{},{ploy:"yes"});},then:[{n:"ploy",f:"happy",l:"casual",t:"…Thank you. Then five a.m. tomorrow, I'll come run with Kati"}]},
-     {t:"Think it over. Let's talk again next year",fx:G=>{G.s2=Object.assign(G.s2||{},{ploy:"later"});},then:[{n:"ploy",f:"happy",l:"casual",t:"Fair… I'll come back"}]}]});}
+     {t:"Think it over first. You're still the other side's captain.",fx:G=>{G.s2=Object.assign(G.s2||{},{ploy:"later"});},then:[{n:"ploy",f:"happy",l:"casual",t:"Fair… I'll come back"}]}]});}
   if(beatFah||G.F.fah.bond>=50)S.push({n:"fah",f:beatFah?"angry":"happy",l:"casual",t:beatFah?"That Chaiya kid kicked Fah till her ears rang! …Next year Fah's training here, or she'll never get her rematch":"Hey, can Fah move to your camp next year! Golden Tiger is boring now"});
   if(!S.length&&inCamp(G,"kati")&&!inCamp(G,"ploy")&&G.F.ploy.met)S.push({n:"nar",bg:"river_dawn",t:"Five the next morning. Kati heads out to run like every day. Someone in a purple tracksuit comes the other way, and this time she doesn't run past"},
     {n:"ploy",f:"flustered",l:"casual",t:"Kati… next year, can I run with you?"},{n:"kati",f:"happy",l:"casual",with:"ploy",t:"Five sharp, Ploy. Don't be late!"}); /* v1.91.526: nobody closes year one without a door to year two */
@@ -2613,6 +2623,9 @@ EVENTS.push(
   {n:"coach",t:G=>fahRival(G)?"As for Fah — tough talk, soft heart. If you two get close enough, one day she might want to move here herself.":"Fah's with us already. No need to worry about that one."},
   {n:"coach",t:"I'm not telling you to poach anyone. Just don't keep the camp gate shut."}]},
  {id:"fah_join",pri:4,look:"casual",bg:"camp",when:G=>(G.season||1)>=2&&G.week>=10&&(G.seen.fah_trainer||(G.season||1)>=3)&&fahRival(G)&&((G.F.fah.bond||0)>=40||(G.season||1)>=3)&&absWeek(G)>=((G.flags||{}).fahRetry||0)&&(typeof cupLetJoin!=="function"||cupLetJoin(G)),/* v1.91.256: waits for the District Cup final; from year 3 she comes whatever the closeness */steps:[
+  {inject:G=>(G.flags||{}).fahAsk?[{n:"nar",t:"Fah is back at the camp gate. No bag this time, just two sticks of Isan sausage."},
+   {n:"fah",f:"flustered",l:"casual",t:(G.cup&&G.cup.fahFree)||G.flags.fahFree?"Golden Tiger tore up my contract! …So I won't cost you a single baht now. What do you say?":G.flags.fahAsk==="cash"?"I was just passing by! …So, have you saved up enough to buy out my contract?":"It's been a month! …I wasn't counting the days. Grandma was."},
+   {n:"fah",f:"pout",l:"casual",t:"This one's yours. Don't read into it, I just bought too many."}]:[
   {n:"nar",t:"Monday morning, the rain has just stopped. A big canvas bag sits outside the gate, its owner crouched beside it, pretending to look at the sky."},
   {n:"fah",f:"flustered",l:"casual",t:"Fah didn't skip training… I woke up at five today and ran until the rain stopped. Only then did I dare walk here."},
   {n:"nar",t:"Fah sets a contract envelope, wet at one corner, on the table. The hands that once raised gloves to challenge a whole stadium now grip her bag strap tight."},
@@ -2621,12 +2634,12 @@ EVENTS.push(
   {n:"fah",f:"sad",l:"casual",t:"Fah still wants to be a fighter, Kru. I still want to kick so the whole stadium goes 'oh'… I just want to come back to camp and have someone ask if I've eaten."},
   {n:"nar",t:"The heavy bag behind the camp falls silent. Fah glances at it for a moment, then takes a breath and looks the manager straight in the eye."},
   {n:"fah",f:"flustered",l:"casual",t:"If there's room here, can Fah start over? I can train hard, wake up early, wash dishes… I only ask one thing: don't make Fah pretend it doesn't hurt all the time."},
-  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"Fah!? You brought your bag… are you coming to live with us?"},...((G.cal||[]).some(c=>(c.a==="mali"&&c.b==="fah")||(c.a==="fah"&&c.b==="mali"))?[{n:"mali",f:"pout",l:"casual",t:"But you once kicked Mali right down in the middle of the ring. Mali still remembers it, you know."},{n:"fah",f:"happy",l:"casual",t:"And then you got up and punched me back till my eye went purple! Call it even!"}]:[{n:"fah",f:"happy",l:"casual",t:"That's right! No more waiting for fight day. You get to spar with Fah every single day!"}])]:[]},
+  {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"surprised",l:"casual",t:"Fah!? You brought your bag… are you coming to live with us?"},...((G.cal||[]).some(c=>(c.a==="mali"&&c.b==="fah")||(c.a==="fah"&&c.b==="mali"))?[{n:"mali",f:"pout",l:"casual",t:"But you once kicked Mali right down in the middle of the ring. Mali still remembers it, you know."},{n:"fah",f:"happy",l:"casual",t:"And then you got up and punched me back till my eye went purple! Call it even!"}]:[{n:"fah",f:"happy",l:"casual",t:"That's right! No more waiting for fight day. You get to spar with Fah every single day!"}])]:[]}]},
   {choice:[
-   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"Welcome aboard (Golden Tiger has cancelled her contract · wage ฿1,800/week)":"Welcome aboard (contract buyout ฿60,000 · wage ฿1,800/week)",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");if(typeof cupMend==="function")cupMend(G);add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.seen.fah_join=false;}},
+   {t:G=>(G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree)?"Welcome aboard (Golden Tiger has cancelled her contract · wage ฿1,800/week)":"Welcome aboard (contract buyout ฿60,000 · wage ฿1,800/week)",fx:G=>{const free=!!((G.cup&&G.cup.fahFree)||(G.flags&&G.flags.fahFree));if(free||G.cash>=60000){if(!free)G.cash-=60000;joinCamp(G,"fah",1800);makeProdigy(G,"B","fah");if(typeof cupMend==="function")cupMend(G);add(G,"fah","trust",8);G.flags.fahJoinedAbs=absWeek(G);}else{G.flags.fahRetry=absWeek(G)+4;G.flags.fahAsk="cash";G.seen.fah_join=false;}},
     then:[{inject:G=>G.F.fah.camp==="player"?[{n:"fah",f:"happy",l:"casual",t:"Really!? …No take-backs! I get to be the old Fah here. Smile in the ring, dance when I win!"},{n:"fah",f:"flustered",l:"casual",t:"And Fah wants one wall of the room. Fah's putting up her tiger designs, more than fifty now… One day Fah's opening her own Thai tattoo shop."},{n:"nar",t:"(Fah has joined Sirichai Camp)"}]
       :[{n:"nar",t:"Fah's buyout is a steep ฿60,000. Golden Tiger won't let its star go cheap. The camp can't afford it yet. Fah says she'll wait and ask again."},{n:"fah",f:"pout",l:"casual",t:"It's okay. I can wait. Just not too long!"}]}]},
-   {t:"Give me time to get the camp ready first.",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"Fine! I'm not in a hurry anyway! …I'll ask again in a month."}]}]}]},
+   {t:"Give me time to get the camp ready first.",fx:G=>{G.flags.fahRetry=absWeek(G)+6;G.flags.fahAsk="wait";G.seen.fah_join=false;add(G,"fah","trust",2);},then:[{n:"fah",f:"pout",l:"casual",t:"Fine! I'm not in a hurry anyway! …I'll ask again in a month."}]}]}]},
  {id:"prodigy_intro",look:"fight",bg:"ring",when:G=>!!(G.prodigy&&G.prodigy.B)&&G.flags.fahJoinedAbs!=null&&absWeek(G)>G.flags.fahJoinedAbs,steps:[
   {n:"nar",t:"At the district stadium, Golden Tiger unveils a new fighter: a high silver ponytail just like Fah used to wear, black kit with gold trim, a face without expression. She kicks the bag so hard the chain rattles."},
   {n:"npc",who:"Coach Kraingkrai",t:"Baiyok, Golden Tiger disciple. Trains ten hours a day. Doesn't smile, doesn't show off, doesn't lose. …Those who left the camp will see what they gave up."},
@@ -2659,7 +2672,7 @@ EVENTS.push(
   {n:"nar",t:"Word spreads through the market: Ploy tore a knee ligament in sparring after Coach Kraingkrai made her keep going while hurt. The doctor ordered a long rest."},
   {n:"nar",t:"Golden Tiger announces their new fighter, 'Petchara', will take her place the very next day."},
   {n:"nar",t:"District hospital. A long, quiet corridor. Ploy sits alone in a wheelchair outside the physiotherapy room."},
-  {n:"ploy",f:"sad",l:"casual",t:"…Why are you here? To see your rival wrecked?"},
+  {inject:G=>(G.s2||{}).ploy==="yes"?[{n:"ploy",f:"sad",l:"casual",t:"…I don't think I can make our five o'clock run tomorrow."}]:[{n:"ploy",f:"sad",l:"casual",t:"…Why are you here? To see your rival wrecked?"}]}, /* v1.91.569: what the player answered at the end of year one is remembered here, at the cup and when she joins */
   {choice:[{t:"(Hand her the hot tea she likes, without a word)",fx:G=>{add(G,"ploy","bond",4);add(G,"ploy","trust",4);},then:[{n:"ploy",f:"flustered",l:"casual",t:"…You remember what tea I drink?"}]},
    {t:"I came because you're the rival I respect most.",fx:G=>{add(G,"ploy","trust",6);},then:[{n:"ploy",f:"sad",l:"casual",t:"Respect… Nobody at my camp uses that word for the injured."}]}]},
   {fx:G=>{const f=G.F.ploy;f.injury=Math.max(f.injury||0,12);G.bookings=G.bookings.filter(b=>b.a!=="ploy"&&b.b!=="ploy");makeProdigy(G,"A","ploy");G.flags.ployV=1;G.flags.ployW=absWeek(G);if(typeof cupMend==="function")cupMend(G);}},
@@ -2679,11 +2692,12 @@ EVENTS.push(
   {n:"nar",t:"Ploy watches until evening and points out more than ten things. Kati writes every one down."}]},
  {id:"ploy_join",look:"casual",bg:"camp",when:G=>pv(G)===3&&ployRival(G)&&absWeek(G)>=Math.max(G.flags.ployW+2,(G.flags||{}).ployRetry||0),steps:[
   {n:"nar",t:"Ploy comes to the manager's office. She can walk without crutches now, though she still limps a little."},
+  {inject:G=>(G.flags||{}).ployAsk?[{n:"ploy",f:"flustered",l:"casual",t:"Have you talked to everyone yet? …Whatever the answer is, I can take it."}]:(G.s2||{}).ploy==="yes"?[{n:"ploy",f:"flustered",l:"casual",t:"Last year you said this camp's gate was open for me… Is it still?"}]:(G.s2||{}).ploy==="later"?[{n:"ploy",f:"flustered",l:"casual",t:"Last year you told me to think it over… I've had a whole year to think."}]:[]},
   {n:"ploy",f:"flustered",l:"casual",t:"Can I recover here? …Not because I'm weak. Because this is the only place where nobody sees me as just a stat line."},
   {n:"ploy",f:"angry",l:"casual",t:"And if I can fight again, I'll fight under the Sirichai name. …Don't make me regret choosing this."},
   {choice:[
    {t:"Welcome aboard (no buyout · wage ฿2,200/week)",fx:G=>{joinCamp(G,"ploy",2200);add(G,"ploy","trust",10);G.flags.ployJoinedAbs=absWeek(G);},then:[{n:"ploy",f:"happy",l:"casual",t:"…Thanks, Manager."},{n:"ploy",f:"flustered",l:"casual",t:"Can I have a corner behind the camp? While my knee rests I'd like to grow morning glory and chillies… Plants are easier than people."},{n:"nar",t:"(Ploy has joined Sirichai Camp · still rehabbing her knee)"}]},
-   {t:"Let me talk with everyone in the camp first.",fx:G=>{G.flags.ployRetry=absWeek(G)+4;G.seen.ploy_join=false;},then:[{n:"ploy",f:"sad",l:"casual",t:"…I understand. I used to be everyone's enemy here. It's not strange."}]}]}]},
+   {t:"Let me talk with everyone in the camp first.",fx:G=>{G.flags.ployRetry=absWeek(G)+4;G.flags.ployAsk=1;G.seen.ploy_join=false;},then:[{n:"ploy",f:"sad",l:"casual",t:"…I understand. I used to be everyone's enemy here. It's not strange."}]}]}]},
  {id:"ploy_back",look:"fight",bg:"gym",when:G=>inCamp(G,"ploy")&&G.flags.ployJoinedAbs!=null&&!(G.F.ploy.injury>0),steps:[
   {n:"nar",t:"One morning, the boom of a knee slamming the heavy bag shakes the camp. Everyone runs out to look."},
   {n:"ploy",f:"happy",l:"fight",t:"…It's back. My knee is back!"},
