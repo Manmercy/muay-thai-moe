@@ -125,15 +125,15 @@ const EVENTS=[
   {n:"nar",bg:"letter",t:"“Sirichai Camp is yours now. There's one fighter left, Kati. Please look after her. — Grandpa Chai”"},
   {n:"nar",bg:"gymdusk",t:"The Sirichai Camp sign has faded until you can barely read it. Inside, someone is still hitting the bag."},
   {vid:"kati_meet"}, /* v1.91.374 (Man): an anime clip of Kati at the heavy bag, turning to see you */
-  {n:"kati",f:"surprised",t:"Who's there?! …Wait, you're Grandpa Chai's grandchild? It's me, Kati! That summer we rode a bike straight into the ditch together, remember?"},
+  {n:"kati",f:"surprised",t:"Who's there?! …You're Grandpa Chai's grandkid, aren't you! It's me, Kati! I remember your face, but what was your name again?"},
   /* v1.91.358 (Man): the manager creator is skipped on a first visit, so Kati asks the name here — one box, the default is already filled in */
-  {n:"kati",f:"flustered",t:"…Sorry, I only remember your face. What was your name again?"},
   {ask:"name"},
+  {n:"kati",f:"happy",t:"Perfect timing! Watch my rhythm for three punches, okay?"},
+  {play:"pbag"}, /* v1.91.567: the bicycle in the ditch is told between the punches */
   {choice:[
    {t:"Yes. Grandpa asked me to take care of the camp",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"Grandpa talked about you all the time! He said you would come back someday."}]},
    {t:"I want to know if the camp can keep going",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",t:"It can! If just one more person believes in this place, I will prove it."}]}]},
-  {n:"coach",t:"Name's Daeng. The kids call me Kru Daeng. Grandpa Chai's first student, thirty years in this camp."},
-  {n:"coach",t:"I will be straight with you. The camp owes 120,000 baht. We have to pay 5,000 every month."},
+  {n:"coach",t:"I'm Kru Daeng, your grandfather's first student. I'll be straight with you: the camp owes 120,000 baht, paid back 5,000 a month"},
   {n:"kati",f:"happy",t:"If you stay, I will keep fighting. I am in your hands, Manager!"}]},
 
  {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[

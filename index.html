@@ -37207,7 +37207,7 @@ const sxKids=(G,k)=>{const S=STAFF[k];return S&&S.pre?roster(G).filter(f=>f.plan
 const sxPips=(lv,mx)=>`<span class="sxp" aria-label="${"ขั้น"} ${lv}/${mx}">${Array.from({length:mx},(_,i)=>`<i${i<lv?' class="on"':""}></i>`).join("")}</span>`;
 staffCard=function(k,S,h,lk,btn){const lv=staffLv(G,k),aw=staffAway(G,k),C=h&&!aw?courseFor(G,k):null,cr=G.staffCourse&&G.staffCourse[k],mx=DEPT_MAX[deptOf(k)]||0,T=h&&!aw?sxKids(G,k):[],R=C?sxRows(G,k,lv,C.to):null,poor=C&&G.cash<C.c;
   return `<div class="staff sx ${h?"on":""} ${lk?"locked":""} ${S.tier?"t-"+S.tier:""}"><canvas width="84" height="84" data-staff="${k}" aria-label="${S.name}"></canvas>
-   <div class="sinfo"><b>${S.name}${h&&sxCan(k)?sxPips(lv,mx):""}</b><span class="role">${S.role}</span><span class="meta">${h&&S.pre?S.desc.replace("+"+Math.round((S.sp||.1)*100)+"%",sxPct(staffSp(G,k))):S.desc}</span><span class="meta">${"ค่าจ้าง"} ${fmt(h?staffWage(G,k):Math.round(S.wage*staffPrice(G,k)/100)*100)}/${"สัปดาห์"}${S.fight?` · ${"ต่อไฟต์"} ${fmt(S.fight)}`:""}${h?"":` · ${"ค่าเซ็น"} ${fmt(staffFee(G,k))}`}${staffPrice(G,k)>1.01?` <small class="goldt" title="นักมวยในค่ายยิ่งดัง ครูระดับสูงยิ่งเรียกค่าตัวแพง">×${staffPrice(G,k).toFixed(2)} ตามชื่อเสียงค่าย</small>`:""}</span></div>${btn}
+   <div class="sinfo"><b>${S.name}${h&&sxCan(k)?sxPips(lv,mx):""}</b><span class="role">${S.role}</span><span class="meta">${h&&S.pre?S.desc.replace("+"+Math.round((S.sp||.1)*100)+"%",sxPct(staffSp(G,k))):S.desc}</span><span class="meta">${"ค่าจ้าง"} ${fmt(h?staffWage(G,k):Math.round(S.wage*staffPrice(G,k)/100)*100)}${"/สัปดาห์"}${S.fight?` · ${"ต่อไฟต์"} ${fmt(S.fight)}`:""}${h?"":` · ${"ค่าเซ็น"} ${fmt(staffFee(G,k))}`}${staffPrice(G,k)>1.01?` <small class="goldt" title="นักมวยในค่ายยิ่งดัง ครูระดับสูงยิ่งเรียกค่าตัวแพง">×${staffPrice(G,k).toFixed(2)} ตามชื่อเสียงค่าย</small>`:""}</span></div>${btn}
    ${h&&STAFF[k]&&S.pre&&!aw?`<div class="sxt">${T.length?`<small>${"สัปดาห์นี้สอน"}</small>${T.slice(0,6).map(f=>faceImg(f,"sm")).join("")}${T.length>6?`<small>+${T.length-6}</small>`:""}`:`<small>${"สัปดาห์นี้ยังไม่มีใครฝึก"}${sxStyle(k)}</small>`}</div>`:""}
    ${aw?`<div class="sxn go"><b>${"กำลังอบรมขั้น"} ${cr.to}</b><small>${"กลับในอีก"} ${cr.until-gameWeek(G)} ${"สัปดาห์"}</small></div>`
     :C?`<button class="sxn" data-act="staffcourse" data-v="${k}" ${poor?"disabled":""}><span><b>${"ส่งอบรมขั้น"} ${C.to}</b><small>${fmt(C.c)} · ${"ไม่อยู่"} ${C.w} ${"สัปดาห์"}</small></span><span class="sxg">${R.map(([l,a,b,g])=>`<small>${l}</small><b class="${g?"g":""}">${a}<i>▸</i>${b}</b>`).join("")}</span></button>`
@@ -37503,7 +37503,7 @@ function rtHorn(){const S=ROAD.st;if(!S||S.phase!=="drive"||S.hold||S.card)retur
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="530351d66a";
+var B="2e1f767bad";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";

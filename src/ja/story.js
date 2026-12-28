@@ -125,15 +125,15 @@ const EVENTS=[
   {n:"nar",bg:"letter",t:"「シリチャイジムはもうお前のものだ。残っている選手はカティという子ひとりだけ。どうか面倒を見てやってくれ — チャイじいさん」"},
   {n:"nar",bg:"gymdusk",t:"シリチャイジムの看板は色あせて、ほとんど読めない。それでも中からはサンドバッグを打つ音が聞こえる"},
   {vid:"kati_meet"}, /* v1.91.374 (Man): an anime clip of Kati at the heavy bag, turning to see you */
-  {n:"kati",f:"surprised",t:"誰！？…待って、チャイおじいちゃんのお孫さん？わたし、カティですよ！あの夏、一緒に自転車で用水路に落ちたの、覚えてますか？"},
+  {n:"kati",f:"surprised",t:"だれっ！？…チャイおじいちゃんのお孫さんですよね！カティです！顔は覚えてるんですけど、お名前、何でしたっけ？"},
   /* v1.91.358 (Man): the manager creator is skipped on a first visit, so Kati asks the name here — one box, the default is already filled in */
-  {n:"kati",f:"flustered",t:"…ごめんなさい、顔しか覚えてなくて。お名前なんでしたっけ？"},
   {ask:"name"},
+  {n:"kati",f:"happy",t:"ちょうどよかったです！パンチ三発、タイミングを見てもらえますか？"},
+  {play:"pbag"}, /* v1.91.567: the bicycle in the ditch is told between the punches */
   {choice:[
    {t:"そう。じいちゃんにこのジムを任された",fx:G=>add(G,"kati","bond",4),then:[{n:"kati",f:"happy",t:"おじいちゃん、あなたのことをよく話してたんですよ！いつか必ず帰ってくるって"}]},
    {t:"このジムがまだやっていけるのか知りたい",fx:G=>add(G,"kati","trust",4),then:[{n:"kati",f:"flustered",t:"やっていけますよ！このジムを信じてくれる人があとひとりいれば、わたしが証明してみせます"}]}]},
-  {n:"coach",t:"名はデーン。子どもらはクルー・デーンと呼ぶ。チャイじいさんの最初の弟子で、このジムにもう三十年おる"},
-  {n:"coach",t:"はっきり言っておく。今このジムには120,000バーツの借金があって、毎月5,000ずつ返さにゃならん"},
+  {n:"coach",t:"わしはクルー・デーン。おまえのじいさんの一番弟子だ。はっきり言う。ジムの借金は120,000バーツ、毎月5,000ずつ返してる"},
   {n:"kati",f:"happy",t:"あなたが残ってくれるなら、わたしも戦い続けます。よろしくお願いします、マネージャー！"}]},
 
  {id:"kati_why",look:"train",when:G=>G.week>=3, /* v1.91.482: week 3, so week 2 opens with one scene (rival_meet) */bg:"night",steps:[
