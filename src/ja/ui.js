@@ -1947,12 +1947,14 @@ const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jp
  foot:"何か変なところがあったら、設定画面から私に教えてくださいね"};
 /* v3.1 (Man 28 Dec): everything since the last popup, as the New Year patch — his own list: new gifts, new look, AUTO, training and skills in one go, camp activities, bouts, something strange at night */
 const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,fest:"bg_newyear",title:"新年アップデート",lead:"あけましておめでとう！もっと楽しく",items:[
+ ["heart","女の子を長押ししてみて","持ち上げられる。反応もみんな違う"],
  ["g_giftbox","プレゼントが新しく","ルーレットを回して3つから1つ選ぶ"],
- ["s_grid","新デザインで使いやすく","見やすいボタン。ジムの子にも触れる"],
+ ["s_grid","新デザインで使いやすく","見やすいボタン、短い画面"],
  ["v_glove","AUTOボタンで自動試合","彼女に任せて応援しよう"],
  ["s_book","練習も技の強化も一度に","全員の練習も技もボタン一つ"],
  ["p_drum","ジム活動が新しく","表紙で選ぶ。曲もそれぞれ"],
  ["target","試合の条件を調整","プロイに負けても再戦できる"],
+ ["cam","写真を残せる","試合後にカメラをタップ"],
  ["moon","ジムの不思議なできごと","柵を越える誰か、夜中の変な音…"]],
  foot:"日本語・中文 全編対応。設定で切り替えできます"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];

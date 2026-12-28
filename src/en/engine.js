@@ -1005,7 +1005,7 @@ See the details and plan your trips under Fights › Four Regions.
 Respectfully,
 Kerk, Chairman of NAGA Energy Drink`});}
 /* weekly: send the invitation once the camp qualifies, tidy finished trips */
-function regionWeek(G){if(typeof cupWeekly==="function")cupWeekly(G);if(typeof vecWeekly==="function")vecWeekly(G);if(typeof pdWeekly==="function")pdWeekly(G);/* v1.91.254: Arc 3 starts four weeks after the Golden Tiger */if(!regionOn())return;if(!G.region){if(regionReady(G))regionStart(G);return;}
+function regionWeek(G){if(typeof cupWeekly==="function")cupWeekly(G);if(typeof vecWeekly==="function")vecWeekly(G);if(typeof pdWeekly==="function")pdWeekly(G);/* v1.91.254: Arc 3 starts four weeks after the Golden Tiger */if(!regionOn()||G.casual)return;/* v1.91.567: Quick Mode has no such chapter — it opened there without a letter */if(!G.region){if(regionReady(G))regionStart(G);return;}
   if(typeof REGION!=="undefined"&&REGION.weekly)REGION.weekly(G);}
 /* a regional bout just ended: queue it for region.js (it may still be loading) */
 function regionAfterFight(G,b,ret,F){if(!G.region)return;G.region.pend=G.region.pend||[];G.region.lastRes={bid:b.id,res:ret?ret.res:null}; /* v1.91.93: the local-ring knockout reads the result straight after the bout */const rt=(F&&F.result&&F.result.type)||"";G.region.pend.push({bid:b.id,a:b.a,b:b.b,region:b.region,res:ret?ret.res:null,kdA:F&&F.A?F.A.kd||0:0,stop:!!rt&&!!F.result&&F.result.win!=="D"&&!F.result.score&&!F.result.street/* v1.91.543: read from the result, not from its Thai wording */});

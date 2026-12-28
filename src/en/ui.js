@@ -1947,12 +1947,14 @@ const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jp
  foot:"Spot anything odd? Tell Rin from the settings page!"};
 /* v3.1 (Man 28 Dec): everything since the last popup, as the New Year patch — his own list: new gifts, new look, AUTO, training and skills in one go, camp activities, bouts, something strange at night */
 const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,fest:"bg_newyear",title:"The New Year patch",lead:"Happy New Year! Easier and more fun",items:[
+ ["heart","Press and hold one of the girls","Pick her up. Each one reacts differently"],
  ["g_giftbox","A new way to give gifts","Spin the wheel, then pick 1 of 3"],
- ["s_grid","New look, easier to use","Clear buttons, and girls you can tap"],
+ ["s_grid","New look, easier to use","Clear buttons, shorter pages"],
  ["v_glove","AUTO button for bouts","Let her fight while you cheer"],
  ["s_book","Training and skills in one go","One button for the whole camp"],
  ["p_drum","New camp activities page","Swipe the covers, a song for each"],
  ["target","Fairer bout rules","Lost to Ploy? Ask for a rematch"],
+ ["cam","Take a picture to keep","Tap the camera after a bout"],
  ["moon","Mysteries at the camp","Someone on the fence, sounds at midnight…"]],
  foot:"日本語 · 中文: the whole game is ready, switch in Settings"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];

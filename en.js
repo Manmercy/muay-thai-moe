@@ -1006,7 +1006,7 @@ See the details and plan your trips under Fights › Four Regions.
 Respectfully,
 Kerk, Chairman of NAGA Energy Drink`});}
 /* weekly: send the invitation once the camp qualifies, tidy finished trips */
-function regionWeek(G){if(typeof cupWeekly==="function")cupWeekly(G);if(typeof vecWeekly==="function")vecWeekly(G);if(typeof pdWeekly==="function")pdWeekly(G);/* v1.91.254: Arc 3 starts four weeks after the Golden Tiger */if(!regionOn())return;if(!G.region){if(regionReady(G))regionStart(G);return;}
+function regionWeek(G){if(typeof cupWeekly==="function")cupWeekly(G);if(typeof vecWeekly==="function")vecWeekly(G);if(typeof pdWeekly==="function")pdWeekly(G);/* v1.91.254: Arc 3 starts four weeks after the Golden Tiger */if(!regionOn()||G.casual)return;/* v1.91.567: Quick Mode has no such chapter — it opened there without a letter */if(!G.region){if(regionReady(G))regionStart(G);return;}
   if(typeof REGION!=="undefined"&&REGION.weekly)REGION.weekly(G);}
 /* a regional bout just ended: queue it for region.js (it may still be loading) */
 function regionAfterFight(G,b,ret,F){if(!G.region)return;G.region.pend=G.region.pend||[];G.region.lastRes={bid:b.id,res:ret?ret.res:null}; /* v1.91.93: the local-ring knockout reads the result straight after the bout */const rt=(F&&F.result&&F.result.type)||"";G.region.pend.push({bid:b.id,a:b.a,b:b.b,region:b.region,res:ret?ret.res:null,kdA:F&&F.A?F.A.kd||0:0,stop:!!rt&&!!F.result&&F.result.win!=="D"&&!F.result.score&&!F.result.street/* v1.91.543: read from the result, not from its Thai wording */});
@@ -11549,12 +11549,14 @@ const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jp
  foot:"Spot anything odd? Tell Rin from the settings page!"};
 /* v3.1 (Man 28 Dec): everything since the last popup, as the New Year patch — his own list: new gifts, new look, AUTO, training and skills in one go, camp activities, bouts, something strange at night */
 const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,fest:"bg_newyear",title:"The New Year patch",lead:"Happy New Year! Easier and more fun",items:[
+ ["heart","Press and hold one of the girls","Pick her up. Each one reacts differently"],
  ["g_giftbox","A new way to give gifts","Spin the wheel, then pick 1 of 3"],
- ["s_grid","New look, easier to use","Clear buttons, and girls you can tap"],
+ ["s_grid","New look, easier to use","Clear buttons, shorter pages"],
  ["v_glove","AUTO button for bouts","Let her fight while you cheer"],
  ["s_book","Training and skills in one go","One button for the whole camp"],
  ["p_drum","New camp activities page","Swipe the covers, a song for each"],
  ["target","Fairer bout rules","Lost to Ploy? Ask for a rematch"],
+ ["cam","Take a picture to keep","Tap the camera after a bout"],
  ["moon","Mysteries at the camp","Someone on the fence, sounds at midnight…"]],
  foot:"日本語 · 中文: the whole game is ready, switch in Settings"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];

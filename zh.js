@@ -1006,7 +1006,7 @@ function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isa
 敬祝 商祺
 那伽能量饮料会长 格立`});}
 /* weekly: send the invitation once the camp qualifies, tidy finished trips */
-function regionWeek(G){if(typeof cupWeekly==="function")cupWeekly(G);if(typeof vecWeekly==="function")vecWeekly(G);if(typeof pdWeekly==="function")pdWeekly(G);/* v1.91.254: Arc 3 starts four weeks after the Golden Tiger */if(!regionOn())return;if(!G.region){if(regionReady(G))regionStart(G);return;}
+function regionWeek(G){if(typeof cupWeekly==="function")cupWeekly(G);if(typeof vecWeekly==="function")vecWeekly(G);if(typeof pdWeekly==="function")pdWeekly(G);/* v1.91.254: Arc 3 starts four weeks after the Golden Tiger */if(!regionOn()||G.casual)return;/* v1.91.567: Quick Mode has no such chapter — it opened there without a letter */if(!G.region){if(regionReady(G))regionStart(G);return;}
   if(typeof REGION!=="undefined"&&REGION.weekly)REGION.weekly(G);}
 /* a regional bout just ended: queue it for region.js (it may still be loading) */
 function regionAfterFight(G,b,ret,F){if(!G.region)return;G.region.pend=G.region.pend||[];G.region.lastRes={bid:b.id,res:ret?ret.res:null}; /* v1.91.93: the local-ring knockout reads the result straight after the bout */const rt=(F&&F.result&&F.result.type)||"";G.region.pend.push({bid:b.id,a:b.a,b:b.b,region:b.region,res:ret?ret.res:null,kdA:F&&F.A?F.A.kd||0:0,stop:!!rt&&!!F.result&&F.result.win!=="D"&&!F.result.score&&!F.result.street/* v1.91.543: read from the result, not from its Thai wording */});
@@ -11549,12 +11549,14 @@ const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jp
  foot:"哪里不对劲，就从设置告诉我吧"};
 /* v3.1 (Man 28 Dec): everything since the last popup, as the New Year patch — his own list: new gifts, new look, AUTO, training and skills in one go, camp activities, bouts, something strange at night */
 const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,fest:"bg_newyear",title:"新年更新",lead:"新年快乐！更好上手，更好玩",items:[
+ ["heart","长按女孩们试试","可以拎起来，每个人反应都不同"],
  ["g_giftbox","全新送礼方式","转动轮盘，三选一"],
- ["s_grid","全新界面，好看又好用","按钮更清楚，还能点点女孩们"],
+ ["s_grid","全新界面，好看又好用","按钮更清楚，页面更短"],
  ["v_glove","AUTO自动战斗","让她自己打，你来加油"],
  ["s_book","训练和升级技能一次搞定","全队训练和技能，一键完成"],
  ["p_drum","全新拳馆活动页","滑动封面，每个都有歌"],
  ["target","调整比赛条件","输给珀洛伊可以再战"],
+ ["cam","可以拍照留念","比赛后点相机图标"],
  ["moon","拳馆里的神秘事件","有人翻墙，半夜有怪声…"]],
  foot:"日本語 · 中文 全游戏已支持，可在设置中切换"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];

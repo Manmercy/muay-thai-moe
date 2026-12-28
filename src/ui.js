@@ -1947,12 +1947,14 @@ const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jp
  foot:"เจออะไรแปลก ๆ บอกรินได้ที่หน้าตั้งค่านะคะ"};
 /* v3.1 (Man 28 Dec): everything since the last popup, as the New Year patch — his own list: new gifts, new look, AUTO, training and skills in one go, camp activities, bouts, something strange at night */
 const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jpg",flat:1,fest:"bg_newyear",title:"แพตช์ต้อนรับปีใหม่",lead:"สวัสดีปีใหม่ค่ะ! เล่นง่ายขึ้น สนุกขึ้น",items:[
+ ["heart","ลองกดค้างที่สาว ๆ","หยิบขึ้นมาได้ แต่ละคนไม่เหมือนกันเลย"],
  ["g_giftbox","ให้ของขวัญแบบใหม่","หมุนวงล้อแล้วเลือก 1 จาก 3"],
- ["s_grid","หน้าตาใหม่ ใช้ง่ายและสวยขึ้น","ปุ่มชัดขึ้น แตะสาว ๆ ในค่ายเล่นได้"],
+ ["s_grid","หน้าตาใหม่ ใช้ง่ายและสวยขึ้น","ปุ่มชัดขึ้น หน้าสั้นลง"],
  ["v_glove","ปุ่ม AUTO สู้อัตโนมัติ","ปล่อยเธอชกเอง เรานั่งเชียร์"],
  ["s_book","ฝึกและอัปสกิลทีเดียวจบ","ตารางทั้งค่ายกับสกิล กดปุ่มเดียว"],
  ["p_drum","กิจกรรมค่ายแบบใหม่","ปัดเลือกปก มีเพลงทุกกิจกรรม"],
  ["target","ปรับเงื่อนไขไฟต์","แพ้พลอยแล้วขอแก้มือได้"],
+ ["cam","ถ่ายรูปเก็บไว้ได้","จบไฟต์แล้วแตะรูปกล้อง"],
  ["moon","เรื่องลึกลับในค่าย","มีคนปีนรั้ว กลางดึกมีเสียงแปลก ๆ…"]],
  foot:"日本語 · 中文 เล่นได้ทั้งเกมแล้ว เปลี่ยนที่หน้าตั้งค่า"};
 const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];
