@@ -6749,12 +6749,14 @@ const RG_RKT={st:null,MARK:240,NS(){return 3+Math.floor(mgK()/2);},PX:5,mk(){ret
   if(!this.kd){this.kd=e=>{if(this.st&&(e.key===" "||e.key==="Enter")&&["aim","pow","fly"].includes(this.st.phase)){e.preventDefault();if(!e.repeat)this.hit();}};document.addEventListener("keydown",this.kd);}
   RMU.H=0;RMK.music(this.st,"rm_rocket");this.draw();RMK.loop(this);},
  who(){return this.st.who||"พี่เพชร";},
+ /* v1.91.591: one rule for the stars. The panel asked for 50 m over the mark (out of reach at level 5, the highest rocket is 366 m) while the stage page counted 30, so the panel said two stars and the page three */
+ star(){const d=this.st.best-this.mk();return d>=30?3:d>=0?2:d>=-50?1:0;},
  draw(){const S=this.st;if(!S)return;RMK.hud(this,`<span>ลูกที่ <b>${Math.min(this.NS(),S.n+(S.phase==="show"||S.phase==="end"?0:1))||1}</b>/${this.NS()}</span><span class="sp center"><span>${S.phase==="fly"?"ขึ้นไป":"สูงสุด"} <b id="rkalt">${S.phase==="fly"?0:S.best}</b> ม.</span></span><span>เป้า <b>${this.mk()}</b> ม.</span>`);
   const B=t=>`<button class="btn primary" data-rkhit>${t}</button>`;
   if(S.phase==="intro"){RMK.pan(this,`<h3>${esc(S.title||"จุดบั้งไฟของพ่อ")}</h3>`+RMK.who("tabtim","happy","แตะตอนบั้งไฟตั้งตรง แล้วแตะอีกทีตอนดินปืนถึงช่องทองเด้อ! ตอนอยู่บนฟ้า แตะให้ตรงวงแหวน ได้แถมอีกนิด"));RMK.ctl(this,`<button class="btn primary" data-rk="go">เริ่ม ▸</button>`);}
   else if(S.phase==="aim"){RMK.pan(this,"");RMK.ctl(this,B("ล็อกมุม!"));}else if(S.phase==="pow")RMK.ctl(this,B("จุดชนวน!"));else if(S.phase==="fly")RMK.ctl(this,B("ต่อดินปืน!"));
   else if(S.phase==="show"){const s=S.shots[S.shots.length-1];RMK.pan(this,`<h3>${s.boom?"ดินปืนแน่นเกินไป บั้งไฟแตกกลางทาง!":`${s.h} เมตร`}</h3>`+RMK.who("tabtim",s.boom?"flustered":s.h>=this.mk()?"happy":"surprised",s.line));RMK.ctl(this,`<button class="btn primary" data-rk="next">${S.n>=this.NS()?"ดูผล ▸":"ลูกต่อไป ▸"}</button>`);}
-  else if(S.phase==="end"){const ok=S.best>=this.mk();RMK.pan(this,`<h3>${ok?(S.who?"ถึงเป้าแล้ว!":"สูงกว่าของพี่เพชร!"):(S.who?"ยังไม่ถึงเป้า":"ยังไม่ถึงของพี่เพชร")}</h3>${RMK.stars(S.best>=this.mk()+50?3:ok?2:S.best>=this.mk()-70?1:0)}<div class="res">${S.shots.map((s,i)=>`<span>ลูก ${i+1}: ${s.boom?"แตก":s.h+" ม."}</span>`).join("")}</div>`);RMK.ctl(this,`<button class="btn primary" data-rk="end">กลับไปที่งานวัด ▸</button>`);}},
+  else if(S.phase==="end"){const ok=S.best>=this.mk();RMK.pan(this,`<h3>${ok?(S.who?"ถึงเป้าแล้ว!":"สูงกว่าของพี่เพชร!"):(S.who?"ยังไม่ถึงเป้า":"ยังไม่ถึงของพี่เพชร")}</h3>${RMK.stars(this.star())}<div class="res">${S.shots.map((s,i)=>`<span>ลูก ${i+1}: ${s.boom?"แตก":s.h+" ม."}</span>`).join("")}</div>`);RMK.ctl(this,`<button class="btn primary" data-rk="end">กลับไปที่งานวัด ▸</button>`);}},
  next(){const S=this.st;if(S.n>=this.NS()){S.phase="end";S.alt=0;S.fly=null;this.draw();RMK.sfx(S.best>=this.mk()?"level":"ui");return;}this.aim();},
  aim(){const S=this.st;Object.assign(S,{phase:"aim",t0:performance.now(),fly:null,alt:0,dx:0,P:[]});this.draw();},
  hit(){const S=this.st,now=performance.now();if(!S||now-(S.last||0)<140)return;S.last=now;
@@ -6806,7 +6808,7 @@ const RG_RKT={st:null,MARK:240,NS(){return 3+Math.floor(mgK()/2);},PX:5,mk(){ret
  CAT:["o...........o","oo.........oo","opo.......opo","ooooooooooooo","ooooooooooooo","ookkoooookkoo","ookkoooookkoo","oooooopoooooo","wooowwwwwooow",".ooowwwwwooo.","..ooooooooo.."],
  catBurst(x,cx,cy,e){const q=Math.min(1,e/.5),z=1-Math.pow(1-q,3),fall=Math.max(0,e-1.6),C={o:"#ff9a3a",k:"#3a1a10",w:"#fff3dc",p:"#ff7aa8"};this.CAT.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==="."||e>3)return;if(e>1.7&&(i*7+j*13)%10<(e-1.7)*10)return;const s=9;x.fillStyle=C[c];x.fillRect(Math.round(cx+(i-6)*14*z-s/2),Math.round(cy+(j-5)*14*z+fall*fall*50-s/2),s,s);}));},
  skip(dt){const S=this.st;if(S.t0)S.t0+=dt*1000;},
- close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){RMK.back(S);S.done&&S.done(S.best,{sc:S.shots.reduce((a,s)=>a+s.h,0),star:S.best>=this.MARK+22*mgK()+30?3:S.best>=this.MARK+22*mgK()?2:S.best>=this.MARK+22*mgK()-50?1:0});}}};
+ close(){const S=this.st,el=this.el(),sr=S?this.star():0;this.st=null;if(el)el.remove();if(S){RMK.back(S);S.done&&S.done(S.best,{sc:S.shots.reduce((a,s)=>a+s.h,0),star:sr});}}};
 
 /* ---------- 3) Chaba — the sail through the karsts, seen from behind the boat ---------- */
 const RG_SAIL={st:null,T:22,tt(){return (this.st&&this.st.storm?27:this.T)+mgK()*3;},get H3(){return 1+Math.round(mgK()*.5);},el(){return document.getElementById("rgsail");},
@@ -9477,7 +9479,7 @@ Object.assign(ROAD,{
  rtEvent(i){const S=this.st,m=S.marks[i],E=RT_EVS.find(e=>e.i===m.ev);if(!E||!document.querySelector("#roadtrip .rtw")){this.rtOn(i);return;}S.hold=1;S.f=m.i/S.road.N;S.fv=0;RMK.sfx("rgbrake");RAMB.low(.3);buzz&&buzz(24);
   S.ev={E,i,t0:performance.now(),q:[{n:E.w?"w":"nar",t:E.t}],k:0,ask:1,frz:performance.now()-S.t0};const c=document.querySelector("#roadtrip .rtscn");if(c&&!RMK.calm())mcAnim(c,[{translate:"0 0"},{translate:"9px 2px",offset:.2},{translate:"-5px -1px",offset:.5},{translate:"2px 0",offset:.8},{translate:"0 0"}],{duration:300,easing:"steps(6)"});
   /* v1.91.587: once the answer is given, a tap on the picture moves on too, not only on the text box */
-  if(c)c.onclick=e=>{const V=this.st&&this.st.ev;if(!V||V.ask||e.target.closest("[data-rd]"))return;e.stopPropagation();this.next();};
+  if(c)c.onclick=e=>{const V=this.st&&this.st.ev;if(!V||V.ask&&V.k===V.q.length-1/* v1.91.591: only while the question itself is up; "take it to the vet" has a line before the naming question and that line ignored the tap */||e.target.closest("[data-rd]"))return;e.stopPropagation();this.next();};
   document.getElementById("roadtrip").classList.add("rtevon");this.rtEvSay();},
  rtEvSay(){const S=this.st,V=S.ev,l=V.q[V.k],e=document.querySelector("#roadtrip .rtsay");if(!e||!l)return;const sp=l.n.startsWith("sp:"),npc=l.n==="w"||sp,who=l.n!=="nar"&&!npc,nm=npc?(sp?l.n.slice(3):V.E.w||""):who?rtNm(l.n):"",im=l.n==="coach"?faceSrc("coach","happy"):who?faceSrc(l.n,l.f||"happy","casual"):"";
   const last=V.k===V.q.length-1,O=last&&V.ask?V.opt||V.E.o.map(o=>o[0]):null;e.classList.toggle("nar",!who&&!npc);e.classList.toggle("npc",npc);e.classList.toggle("evq",!!O);
@@ -10743,6 +10745,8 @@ function chmTwoDue(G){const R=G.region;if(!R||!R.lov)return null;const now=gameW
 const RGF_PLOT=pxIcon(["..kkkkkkkk..",".kwwwwwwwwk.",".kwhhhhhhwk.",".kwhddddhwk.",".kwwwwwwwwk.","..kkkkkkkk..",".....kk.....",".....kk.....","..eeekkeee..",".eeeeeeeeee."],{k:"#4a2f1a",w:"#f4e6c4",h:"#d8a24a",d:"#7a4a1a",e:"#7fae5a"});
 {const t0=REGION.travelHTML;REGION.travelHTML=function(G){const h=t0.apply(this,arguments);if(G.demo||!G.region)return h;let a="";for(const r in RGF){const [k,n,[x,y]]=RGF[r],l=G.fac[k]||0;if(!l&&facLocked(G,k))continue;a+=`<button class="rm-bld${l?"":" plot"}${!l&&G.cash>=FACILITIES[k].cost[0]?" can":""}" data-act="rgbld" data-v="${k}" style="left:${(x/195*100).toFixed(2)}%;top:${(y/333*100).toFixed(2)}%" aria-label="${l?FACILITIES[k].name:`ที่ดินว่าง${n}`}">${l?`<img src="${ASSET}camp/fu_${k}_${Math.min(2,l)}.webp" alt="" draggable="false">`:RGF_PLOT}</button>`;}return a?h.replace('<div class="rm-camp"',a+'<div class="rm-camp"'):h;};
  const c0=UPG_MODAL.cuopen;UPG_MODAL.cuopen=m=>{const h=c0(m);return m.map?h.replace('data-act="closeModal"','data-act="rgtravel"'):h;};
- ACT.rgbld=d=>{UI.modal={type:"cuopen",k:d.v,map:1};AU.sfx("ui");render();};}
+ ACT.rgbld=d=>{UI.modal={type:"cuopen",k:d.v,map:1};AU.sfx("ui");render();};
+ /* v1.91.591: built from the map, so "done" goes back to the map where the new house stands; and the camp level bar is left out, these four never move it */
+ const u0=UPG_MODAL.cuup;UPG_MODAL.cuup=m=>{let h=u0(m);if(FACILITIES[m.k].rg)h=h.replace(/<div class="cu-lv st[\s\S]*?<\/span><\/div>/,"");return m.map?h.replace('data-act="closeModal"','data-act="rgtravel"'):h;};}
 (()=>{const s=document.createElement("style");s.textContent=`.rm-bld{position:absolute;width:12.6%;aspect-ratio:1;transform:translate(-50%,-62%);padding:0;border:0;background:none;z-index:6;touch-action:manipulation}.rm-bld img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;filter:drop-shadow(0 2px 0 rgba(20,10,34,.55))}.rm-bld.plot{width:10.5%}.rm-bld.plot svg{width:100%;height:100%;display:block;image-rendering:pixelated;filter:drop-shadow(0 2px 0 rgba(20,10,34,.5))}.rm-bld.plot.can{animation:rmbld 1.6s steps(8) infinite}.rm-bld::after{content:"";position:absolute;inset:-4px}.rm-bld:active{transform:translate(-50%,-58%)}@keyframes rmbld{0%,100%{margin-top:0}50%{margin-top:-4px}}@media (prefers-reduced-motion:reduce){.rm-bld.plot.can{animation:none}}`;document.head.appendChild(s);})();
 
