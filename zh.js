@@ -7293,7 +7293,7 @@ function sheetFor(f){
   if(f.canon&&LOY_SP.includes(f.id)&&loyLookNow())return img(f.id+"_loykrathong_sheet.webp");
   if(f.canon){if(f.outfit==="loy"&&f.camp==="player"&&LOY_SP.includes(f.id))return img(f.id+"_loykrathong_sheet.webp");if(f.outfit&&f.outfit!=="base"&&f.camp==="player"&&OUTFITS[f.outfit])return outfitSheet(f,f.outfit);return img(spriteFile(f.id+"_sheet"));}
   if(f.manLook)return manSheet(f.id,f.manLook);
-  if(f.sprite==="tani"&&typeof xmasOn==="function"&&xmasOn()&&typeof G!=="undefined"&&G&&G.gh&&G.gh.xg)return img("tani_xmas_sheet.webp"); /* v1.91.339 (Man): Nang Tani dresses for Christmas in the dream fights during the festival, once she has her present (v1.91.340) */
+  if(f.sprite==="tani"&&typeof taniFit==="function"&&taniFit()!=="base")return img(TANI_FITS[taniFit()].sheet); /* v1.91.339 (Man): Nang Tani dresses for Christmas in the dream fights during the festival, once she has her present (v1.91.340) */
   if(f.sprite)return f.tintHue!=null?spriteTint(f.sprite,f.tintHue):img(f.sprite+"_sheet.webp"); // v1.23: gang, roosters, bulls · v1.89.24: tintHue re-dyes the red kit (the krathong thief)
   if(TINTS[f.id])return TINTS[f.id];
   const nb=npcBase(f.id),base=nb.base,blonde=!!(f.prodigy||(f.id||"").startsWith("prod_")),lab=!!f.lab&&!blonde,hue=blonde?42:lab?276:nb.hue,dark=blonde?true:lab?false:nb.dark; /* v1.88: Vector camp fighters wear their black-purple kit */const src=img(base+"_sheet.webp"); /* v1.56: Golden Tiger prodigies: black-gold kit; v1.88: hair dyed silver like Fah */if(!src.complete||!src.naturalWidth)return src;
@@ -10317,7 +10317,7 @@ NPC_IMG.unshift([/ลูกน้องจินหลง|Jin Long thug/,"gang_g
 NPC_IMG.unshift([/^(?:リングアナウンサー|実況|行列の司会者)$/,"caster"],[/^(?:トムさん・地区役場職員|村長チャムノン（有線放送）|郡長)$/,"nai"],[/^(?:Auntie Taeo, the som tam stall|The veg auntie|カオマンガイ屋のおかみさん|カオマンガイ屋の主人|サーイおばさん|テーウおばさん|テーウおばさん・ジム前のソムタム屋|テーウおばさん・ソムタム屋|ムアイ姉さん・地主|八百屋のおばさん)$/,"vendor_red"],[/^(?:カノムクロック売り|シーおばさん・八百屋|爆竹屋のおばさん)$/,"vendor_green"],[/^(?:司会者)$/,"gala_mc"],[/^(?:Ploy's father|プロイの父)$/,"pailin_dad"],[/^(?:マーク（ツアーガイド）)$/,"mark_guide"],[/^(?:ミント)$/,"mint"],[/^(?:Fah's grandma|お寺の隣のペンおばあちゃん|ファーのおばあちゃん)$/,"grandma"],[/^(?:Uncle Gold Hat|赤ヘルの子分|金帽子のおじさん)$/,"gang_group"],[/^(?:金ヘルメットの手下)$/,"gang_goldblack"],[/^(?:ルアンポー)$/,"luangpho"],[/^(?:スア・タオケー・黄金虎|タオケー・スア|タオケー・スア・黄金虎ジム|虎のボス|黄金虎のタオケー)$/,"tiger_boss"],[/^(?:ペッチャラー)$/,"petchara"],[/^(?:メーサー|メーサー・ベクターのスカウト)$/,"vector_mesa"],[/^(?:ヴェガ|ヴェガ・Bクラス)$/,"vector_vega"],[/^(?:Boss Gold Cap|金ヘルメットのボス)$/,"gang_boss"],[/^(?:マリのお母さん)$/,"mali_mom"],[/^(?:プロイの母)$/,"ploy_mom"],[/^(?:Coach Kraingkrai|クラインクライ・コーチ)$/,"krerk"],[/^(?:Night|Night · Division A|ナイト|ナイト・Aクラス)$/,"vector_knight"],[/^(?:Tum the Reindeer|灯籠泥棒のトゥム)$/,"thief"],[/^(?:Tuy the Reindeer|赤い覆面のトゥイ)$/,"thief2"]);
 NPC_IMG.unshift([/^(ขิง|Khing|キン|小姜)$/,"khing"],[/^(น้องชายทับทิม|Tabtim's little brother|タプティムの弟|塔婷的弟弟)$/,"tabtim_bro"],[/^(หัวหน้าแฟนคลับซาแซง|Sasaeng fan club leader|サセンの頭|私生饭头头)$/,"sasaeng_boss"],[/^(ปู่ชัย|Grandpa Chai|チャイじいちゃん|猜爷爷)$/,"puchai"]); /* v1.91.587: Man's portraits of 28 Dec */
 const npcByName=w=>{const t=typeof NPC_TR!=="undefined"&&Object.prototype.hasOwnProperty.call(NPC_TR,w)?NPC_TR[w]:null;if(t&&t[0]!=="=")return t;const q=t?t.slice(1):w;return (NPC_IMG.find(([r])=>r.test(q))||[])[1];}; /* v1.91.546: EN/JA/ZH speaker names go through the made table first (tools/npc-names.js) — Chinese players saw almost no side characters */
-const npcImg=st=>{let v=st.img||(st.who&&npcByName(st.who))||null;if(typeof v==="function")v=v();return typeof v==="string"?v:null;}; /* v1.91.428: a non-string img (Minnie's line once passed {}) fell through to npcPortraitSrc and threw */
+const npcImg=st=>{let v=st.img||(st.who&&npcByName(st.who))||null;if(typeof v==="function")v=v();return typeof v==="string"?(typeof taniImg==="function"?taniImg(v):v):null;}; /* v1.91.428: a non-string img (Minnie's line once passed {}) fell through to npcPortraitSrc and threw */
 const npcPortraitSrc=(im,st={})=>{if(im.startsWith("vector_")||im==="petchara")return `${ASSET}npc_${im}.webp`;
   if(im==="baiyok"||im==="baiyok_black"){
     const f=st.f||"happy",look=st.l||st.look,casual=look==="casual";if(look==="xmas"&&typeof xmasArt==="function")return `${ASSET}${xmasArt("prod_B",f)}.webp`; /* v1.91.304 (Man): her Christmas outfit in the party/walk scenes (it showed the black Golden Tiger kit) */if(look==="train"&&im==="baiyok")return `${ASSET}npc_baiyok_train.webp`;
@@ -19235,7 +19235,7 @@ function ghFight(fid,live,done,kind,taniOn){kind=kind||"tani";const f=G.F[fid],q
   try{document.body.classList.add("dreamfx");}catch(e){}
   openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF;fin(!!(F&&F.result&&F.result.win==="A"));});}
 /* in a dream fight the manager can only shout — the corner becomes a row of (useless, loud) cheers */
-{const _c=cornerHTML;cornerHTML=function(F){const U=UI.fight;if(!U||!U.b||!U.b.dream)return _c(F);if(U.b.ctrl)return _c(F).replace(/src="[^"]*q_tani_ally[^"]*"/g,`src="${ASSET+"npc_tani_face.webp"}"`);
+{const _c=cornerHTML;cornerHTML=function(F){const U=UI.fight;if(!U||!U.b||!U.b.dream)return _c(F);if(U.b.ctrl)return _c(F).replace(/src="[^"]*q_tani_ally[^"]*"/g,`src="${taniFace()}"`);
   /* v1.91.578 (Man: "the ghost corner isn't pretty"): five speech buttons with a picture, short words, nothing stretched */
   return `<div class="corner px ghc"><div class="ghc-h"><b>回合休息 ${F.round}</b><em>命中 ${F.A.rlanded}–${F.B.rlanded}</em></div><p>梦里动不了，只能在台角大喊帮忙</p>
    <div class="ghc-l">${Object.entries(GH_SHOUT).map(([k,[ic,t]])=>`<button data-act="ghcheer" data-v="${k}">${PIC(ic)}<span>“${t}”</span></button>`).join("")}</div><p class="meta">拳馆功德到60或建了神龛，就能像醒着一样下指令</p></div>`;};}
@@ -19270,7 +19270,7 @@ function ghStory(done){const S=ghSt(G);if(!S.on)return false;
 
 /* ---------- the shrine whispers a lottery number ---------- */
 {const _p=lottoPickHTML;lottoPickHTML=function(i){const h=_p(i);const S=G&&G.gh;if(!S||!S.shrine)return h;const k=ghLottoK(G,i);
-  return h.replace('<div class="ltgrid">',`<p class="ghhint"><img src="${ASSET+"npc_tani_face.webp"}" alt="">丹师傅在神龛前上香时，芭蕉娘娘悄悄说：“第${k+1}张……妾身今早看到这个数字，浮在朝露里。”</p><div class="ltgrid">`).replace(`data-v="${k}"`,`data-v="${k}" style="outline:3px solid #6fcf7f;outline-offset:2px"`);};}
+  return h.replace('<div class="ltgrid">',`<p class="ghhint"><img src="${taniFace()}" alt="">丹师傅在神龛前上香时，芭蕉娘娘悄悄说：“第${k+1}张……妾身今早看到这个数字，浮在朝露里。”</p><div class="ltgrid">`).replace(`data-v="${k}"`,`data-v="${k}" style="outline:3px solid #6fcf7f;outline-offset:2px"`);};}
 const ghLottoK=(G,i)=>((G.seed||1)+(G.season||1)*7+i*3)%6;
 {const _b=lottoBuy;lottoBuy=function(G,i,k){const d=_b(G,i,k);try{if(d&&G.gh&&G.gh.shrine&&k===ghLottoK(G,i))d.tani=1;}catch(e){}return d;};}
 {const _r=lottoResult;lottoResult=function(G,d){const R=_r(G,d);if(d.tani&&R.out==="none"){const r=mulberry32((G.seed||1)*131+d.season*17+d.i);const x=r(),p=d.pick||"000000";
@@ -19465,16 +19465,16 @@ const TT_KB=[
 function ghTalk(back){const S=ghSt(G);if(!S.shrine||S.mindW===gameWeek(G))return;S.mindW=gameWeek(G);const end=()=>back?back():render();/* v1.91.578 (Man): a mind link, once a week, no longer in place of time with a fighter */S.tb=S.tb||0;S.th=S.th||0;S.tt=S.tt||[];
   const heart=TH.find((h,i)=>i>=S.th&&S.tb>=h.at);
   /* คู่บุญ route: its own counter (S.kh), opens once she is a best friend (3 hearts, the last on Loy Krathong night) */
-  if(!heart&&S.th>=3){const kh=TH_KB.find((h,i)=>i>=(S.kh||0)&&S.tb>=h.at);if(kh){S.kh=TH_KB.indexOf(kh)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("去芭蕉娘娘的神龛坐了坐"),...kh.steps()],end,{bg:"camp_night",look:"casual"});return;}}
-  if(heart){S.th=TH.indexOf(heart)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("去芭蕉娘娘的神龛坐了坐"),...heart.steps()],end,{bg:"camp_night",look:"casual"});return;}
+  if(!heart&&S.th>=3){const kh=TH_KB.find((h,i)=>i>=(S.kh||0)&&S.tb>=h.at);if(kh){S.kh=TH_KB.indexOf(kh)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("去芭蕉娘娘的神龛坐了坐"),...kh.steps()],end,{bg:"camp_night",look:"casual",tf:1});return;}}
+  if(heart){S.th=TH.indexOf(heart)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("去芭蕉娘娘的神龛坐了坐"),...heart.steps()],end,{bg:"camp_night",look:"casual",tf:1});return;}
   const TTx=S.kb?[...TT,...TT_KB]:TT;let pool=TTx.filter(t=>!S.tt.includes(t.k));if(!pool.length){S.tt=[];pool=TTx;}const T=pool[Math.floor(Math.random()*pool.length)];S.tt.push(T.k);save();
   playScene([N("去芭蕉娘娘的神龛坐下，上了一炷香，绿光慢慢降下来，坐到神龛的边缘"),...T.o,
    {choice:T.c.map(([t,v,r,img])=>({t,fx:()=>{S.tb=clamp((S.tb||0)+2+v,0,ghCap(G));save();},then:[TN(r,img)]}))},
-   {inject:()=>[N(`💚 与芭蕉娘娘的亲密度 ${S.tb}`)]}],end,{bg:"camp_night",look:"casual"});}
+   {inject:()=>[N(`💚 与芭蕉娘娘的亲密度 ${S.tb}`)]}],end,{bg:"camp_night",look:"casual",tf:1});}
 Object.assign(ACT,{ghtalk:()=>{UI.modal=null;ghTalk();}});
 /* she sits at the end of the people list once the shrine stands */
 {const _p=peopleHTML;peopleHTML=function(){const h=_p();const S=G&&G.gh;if(!S||!S.shrine)return h;const tb=S.tb||0;
-  return h+`<div class="pcard ghcard"><img class="face" src="${ASSET+"npc_tani_face.webp"}" alt=""><div><b>芭蕉娘娘</b><small>拳馆的守护神 · 亲密度 ${tb}/100${S.kb?" · 🪷 功德缘":S.th>=3?" · 好朋友":""}</small></div>
+  return h+`<div class="pcard ghcard"><img class="face" src="${taniFace()}" alt=""><div><b>芭蕉娘娘</b><small>拳馆的守护神 · 亲密度 ${tb}/100${S.kb?" · 🪷 功德缘":S.th>=3?" · 好朋友":""}</small></div>
    <button class="btn sm primary" data-act="ghtalk" ${S.mindW===gameWeek(G)?"disabled":""}>去神龛聊聊</button></div>`;};}
 
 
@@ -19779,7 +19779,7 @@ const ghRitLeft=F=>{const R=F.rit||{used:[]};return ghSlv(G)+ghTk(G).ch-R.used.l
   if(U.care&&!U.care.done){U.care.mode="off";U.care.done=true;U.care.q=0;}
   const R=F.rit||(F.rit={used:[],r:-1,now:null});if(R.r!==F.round)R.now=null;const h=_c(F),lv=ghSlv(G),left=ghRitLeft(F),cur=R.now&&GH_RIT.find(r=>r.k===R.now);
   const btns=GH_RIT.map(r=>{const lock=lv<r.lv,used=R.used.includes(r.k);return `<button data-act="ghrit" data-v="${r.k}" ${lock||used||left<=0||R.now?"disabled":""} class="${R.now===r.k?"picked":""}"><span>${r.ic}</span><small>${lock?`🔒 神龛 Lv.${r.lv}`:r.n}</small></button>`;}).join("");
-  const blk=`<div class="care ghrit"><div class="need"><img class="face sm" src="${ASSET}npc_tani_face.webp" alt=""><span>${cur?`${cur.n}完成 · ${cur.d}`:left>0?`神龛仪式，每回合1种 · 本场还剩 ${left} 次`:"本场的仪式已全部用完"}</span></div><div class="carebtns five">${btns}</div></div>`;
+  const blk=`<div class="care ghrit"><div class="need"><img class="face sm" src="${taniFace()}" alt=""><span>${cur?`${cur.n}完成 · ${cur.d}`:left>0?`神龛仪式，每回合1种 · 本场还剩 ${left} 次`:"本场的仪式已全部用完"}</span></div><div class="carebtns five">${btns}</div></div>`;
   return h.includes('<div class="ohead">')?h.replace('<div class="ohead">',blk+'<div class="ohead">'):h.replace('<div class="opts">',blk+'<div class="opts">');};}
 Object.assign(ACT,{ghrit:d=>{const U=UI.fight,F=U&&U.F;if(!F||!F.rit||F.rit.now||ghRitLeft(F)<=0)return;const r=GH_RIT.find(x=>x.k===d.v);if(!r||ghSlv(G)<r.lv||F.rit.used.includes(r.k))return;
   r.fx(F,r.lv===1?ghTk(G).rit:1);F.rit.used.push(r.k);F.rit.now=r.k;F.rit.r=F.round;U.caption={text:`${TANI}: “${r.t}”`,side:"A"};try{AU.sfx("skillup");}catch(e){}render();}});
@@ -19873,7 +19873,7 @@ const gnNext=F=>{const q=F.B.f.gn;return GN[q.k2&&(F.round+1)%2===0?q.k2:q.k];};
 /* between rounds she says what it is doing to her; an order that worked before carries a small mark */
 {const _c=cornerHTML;cornerHTML=function(F){const U=UI.fight,T=gnTrick(F);if(T&&U&&U.care&&!U.care.done&&!ghSlv(G)){U.care.mode="off";U.care.done=true;U.care.q=.5;try{applyCare(F,.5);}catch(e){}} /* before the shrine stands there is only one thing to think about here: the order */
   const h=_c(F);if(!T||!U||!U.b||!U.b.dream)return h;if(!F.gnOn)(F.gnSaid=F.gnSaid||{})[T.K.ans]=1;const N2=gnNext(F),kn=T.q.kn||F.gnSaid&&F.gnSaid[N2.ans],t=F.gnSafe?"你的露水起作用了！它的把戏对我没用":F.gnOn?T.K.say:"就是这样！它没招了";
-  const b=`<div class="gnh"><img class="face sm" src="${ASSET}npc_tani_face.webp" alt=""><span>“${t}”</span>${gnSt(G).pl.length?`<b class="gnhp">${gnSt(G).pl.map(k=>`<i class="gni">${PIC("gn_"+k)}</i>`).join("")}</b>`:""}</div>`;
+  const b=`<div class="gnh"><img class="face sm" src="${taniFace()}" alt=""><span>“${t}”</span>${gnSt(G).pl.length?`<b class="gnhp">${gnSt(G).pl.map(k=>`<i class="gni">${PIC("gn_"+k)}</i>`).join("")}</b>`:""}</div>`;
   let r=h.replace('<div class="ohead">',b+'<div class="ohead">');if(kn&&!F.gnSafe)r=r.replace(new RegExp(`(data-v="${N2.ans}"[^>]*>)`),"$1<em class=\"gnk\">破解</em>");return r;};}
 
 /* ---------- when ---------- */
@@ -19958,7 +19958,7 @@ function gnShop(done){UI.gnDone=done;UI.gnW=gameWeek(G);UI.gnSay=null;UI.modal={
 const GN_HI=["鬼市三点开张，鸡叫收摊，快挑吧","鬼贝白天花不出去，青木瓜沙拉摊不收","这儿没有收据，不过没人敢骗我"];
 XMODAL.ghmkt=()=>{const S=gnSt(G),L=gnStock(S),fr=GN_KS.filter(k=>S.fr[k]),row=k=>{const o=GN_OFF[k]||GN_SHOP[k],c=gnCost(S,k),h=S.it[k]||0;return `<button class="gnr" data-act="gnbuy" data-v="${k}" ${S.sh<c?"disabled":""}>${gnPic(k)}<span><b>${o.n}${h&&!o.col?` <em>持有 ${h}</em>`:""}</b><small>${o.d}</small></span>${gnSh(c)}</button>`;},
   sec=(t,A)=>A.length?`<h3>${t}</h3><div class="gnl">${A.map(row).join("")}</div>`:"";
-  return {foot:false,body:`<div class="gnm"><div class="gnmh"><h2>凌晨三点的鬼市</h2>${gnSh(S.sh)}</div><div class="gnh"><img class="face sm" src="${ASSET}npc_tani_face.webp" alt=""><span>“${UI.gnSay||GN_HI[(S.haunts||0)%GN_HI.length]}”</span></div>
+  return {foot:false,body:`<div class="gnm"><div class="gnmh"><h2>凌晨三点的鬼市</h2>${gnSh(S.sh)}</div><div class="gnh"><img class="face sm" src="${taniFace()}" alt=""><span>“${UI.gnSay||GN_HI[(S.haunts||0)%GN_HI.length]}”</span></div>
    ${fr.length?`<p class="meta">摆摊的：${fr.map(k=>GH_NAME[k]).join(" · ")}</p>`:""}${sec("给芭蕉娘娘的供品",L.filter(k=>GN_OFF[k]||k==="seed"))}${sec("给拳馆的",L.filter(k=>GN_SHOP[k]&&GN_SHOP[k].use))}${sec("收藏品",L.filter(k=>GN_SHOP[k]&&GN_SHOP[k].col))}
    <button class="btn primary gnbye" data-act="gnbye">鸡叫了，回去睡</button></div>`};};
 const gnBye=()=>{const d=UI.gnDone;UI.gnDone=null;UI.modal=null;try{AU.startMusic("hub");}catch(e){}save();if(d)d();else render();};
@@ -19991,7 +19991,7 @@ function gnMind(){const S=gnSt(G),w=gameWeek(G);if(!gnHas(G)||S.mindW===w||S.sul
   S.mindW=w;S.tt=S.tt||[];const first=!S.mind1;S.mind1=1;const ok=TT.filter(t=>["green","lotto","daeng","radio","girls","fear","moon","slang"].includes(t.k));let pool=TT0.filter(t=>!S.tt.includes(t.k));if(!pool.length)pool=ok.filter(t=>!S.tt.includes(t.k));if(!pool.length){S.tt=[];pool=TT0;}
   const T=pool[Math.floor(Math.random()*pool.length)];S.tt.push(T.k);save();
   playScene([...(first?[N("你把手放在木桌上，闭上眼，在心里呼唤。芭蕉丛旁的风停了"),TN("……喂，谁敲妾身的头","angry"),MY("是我，经理"),TN("人也会传心？……敲轻点，妾身也会吓到的","shy")]:[N("你把手放在木桌上，闭上眼在心里呼唤。绿光慢慢从芭蕉丛里飘出来")]),...T.o,
-   {choice:T.c.map(([t,v,r,img])=>({t,fx:()=>{S.tb=clamp((S.tb||0)+2+v,0,ghCap(G));save();},then:[TN(r,img)]}))},{inject:()=>[N(`与芭蕉娘娘的亲密度 ${S.tb}`)]}],back,{bg:"camp_night",look:"casual"});}
+   {choice:T.c.map(([t,v,r,img])=>({t,fx:()=>{S.tb=clamp((S.tb||0)+2+v,0,ghCap(G));save();},then:[TN(r,img)]}))},{inject:()=>[N(`与芭蕉娘娘的亲密度 ${S.tb}`)]}],back,{bg:"camp_night",look:"casual",tf:1});}
 Object.assign(ACT,{gnmind:()=>{AU.sfx("bell1");gnMind();}});
 const GN_THX=[
  {at:3,sh:3,s:()=>[N("今晚没有狗嚎。梦里有那张旧木桌，每个盘子都干干净净"),TN("妾身自己洗的。看，鬼也会洗盘子","smile"),TN("……谢谢你没有忘记妾身","shy")]},
@@ -20004,17 +20004,19 @@ const GN_THX2={sh:4,s:()=>[N("一阵凉风吹过床边，带着淡淡的茉莉�
 const gnVisit=G=>{const S=gnSt(G),w=gameWeek(G);if(!S.on||!gnHas(G)||S.sulk===1||w-(S.lastAny??-99)<2||w-(S.visAbs??-99)<3)return null;const i=S.thx||0,T=GN_THX[i];if(T?(S.gv||0)>=T.at:(S.gv||0)>=36+14*(i-GN_THX.length+1))return {k:"thx",T:T||GN_THX2};
   if(S.askN==null)S.askN=w+2;return !gnAsk(S)&&w>=S.askN?{k:"ask"}:null;};
 function gnVisitPlay(V,done){const S=gnSt(G),w=gameWeek(G);S.visAbs=w;S.lastAny=w;
-  if(V.k==="thx"){const T=V.T;S.thx=(S.thx||0)+1;S.sh=(S.sh||0)+T.sh;if(T.rest)for(const f of roster(G))f.fatigue=clamp(f.fatigue-T.rest,0,100);save();ghPlay([...T.s(),N(`获得鬼贝 ${T.sh} 枚${T.rest?` · 全馆疲劳 −${T.rest}`:""}`)],done,{bg:"dream_room",look:"casual"});return;}
-  const L=Object.keys(GN_WISH).filter(k=>k!==S.askL&&!S.pl.includes(k)),k=L[Math.floor(Math.random()*L.length)]||"tom";S.ask={k,w};S.askL=k;save();ghPlay([N("凌晨两点，床头传来轻轻的敲击声"),TN(GN_WISH[k][0],k==="jas"||k==="silk"?"shy":"neutral"),N(`芭蕉娘娘想要${GN_OFF[k].n}，可以供在${S.shrine?"神龛":"芭蕉丛边的小桌"}`)],done,{bg:"dream_room",look:"casual"});}
+  if(V.k==="thx"){const T=V.T;S.thx=(S.thx||0)+1;S.sh=(S.sh||0)+T.sh;if(T.rest)for(const f of roster(G))f.fatigue=clamp(f.fatigue-T.rest,0,100);save();ghPlay([...T.s(),N(`获得鬼贝 ${T.sh} 枚${T.rest?` · 全馆疲劳 −${T.rest}`:""}`)],done,{bg:"dream_room",look:"casual",tf:1});return;}
+  const L=Object.keys(GN_WISH).filter(k=>k!==S.askL&&!S.pl.includes(k)),k=L[Math.floor(Math.random()*L.length)]||"tom";S.ask={k,w};S.askL=k;save();ghPlay([N("凌晨两点，床头传来轻轻的敲击声"),TN(GN_WISH[k][0],k==="jas"||k==="silk"?"shy":"neutral"),N(`芭蕉娘娘想要${GN_OFF[k].n}，可以供在${S.shrine?"神龛":"芭蕉丛边的小桌"}`)],done,{bg:"dream_room",look:"casual",tf:1});}
 {const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended&&!G.casual){const V=gnVisit(G);if(V){gnVisitPlay(V,done);return true;}}}catch(e){console.error("tani visit",e);}return false;};}
+/* v1.91.587 (Man): the first thing she is given each week is what brings her closer; the rows say so until it has been given */
+const gnTb=k=>(GH_GIFTS.find(q=>q.k===k)||{tb:4}).tb;
 const GN_TABS=[["o","供奉"],["s","本领"],["b","鬼怪簿"]];
 function ghShrineHTML(){const S=gnSt(G),t=UI.gnTab||"o",[l,x,n]=gnLv(G),lv=ghSlv(G),a=gnStats(G)||{},wk=S.nw==null?null:Math.max(1,S.nw-gameWeek(G)),used=S.giftW===gameWeek(G);
   const bar=(k,v)=>`<div class="gnb"><span>${k}</span><i><b style="width:${Math.min(100,v*5)}%"></b></i><em class="num">${v.toFixed(1)}</em></div>`;
-  const head=`<h2>${lv?"芭蕉娘娘的神龛":"芭蕉丛边的小桌"}</h2><div class="gnt"><img class="face" src="${ASSET}npc_tani_face.webp" alt=""><div><b>${TANI} Lv.${l}</b><i class="gnx" role="img" aria-label="${x}/${n}"><b style="width:${l>=GN_LV?100:x/n*100}%"></b></i><small>亲密度 ${S.tb||0} · 功德 ${S.merit}</small></div>${gnSh(S.sh)}</div>
+  const head=`<h2>${lv?"芭蕉娘娘的神龛":"芭蕉丛边的小桌"}</h2><div class="gnt"><img class="face" src="${taniFace()}" alt=""><div><b>${TANI} Lv.${l}</b><i class="gnx" role="img" aria-label="${x}/${n}"><b style="width:${l>=GN_LV?100:x/n*100}%"></b></i><small>亲密度 ${S.tb||0} · 功德 ${S.merit}</small></div>${taniFitBtn(gnSh(S.sh))}</div>
    ${gnMindHTML(S)}<div class="seg gntabs" role="group">${GN_TABS.map(([k,v])=>`<button data-act="gntab" data-v="${k}" aria-pressed="${t===k}">${v}</button>`).join("")}</div>`;
   let b="";
   if(t==="o"){const pl=[0,1,2].map(i=>{const k=S.pl[i];return k?`<div class="gnp">${gnPic(k)}<small>${GN_OFF[k].n}</small></div>`:`<div class="gnp no"><small>空盘</small></div>`;}).join("");
-    const wn=gnAsk(S),row=k=>{const o=GN_OFF[k],h=S.it[k]||0,on=S.pl.includes(k),no=on||S.pl.length>=3&&wn!==k||(o.s?!h:G.cash<o.c);return `<button class="gnr${wn===k&&!on?" want":""}" data-act="gnoff" data-v="${k}" ${no?"disabled":""}>${gnPic(k)}<span><b>${o.n}</b><small>${o.d}</small></span><em>${on?"已摆上":o.s?`持有 ${h}`:fmt(o.c)}</em></button>`;};
+    const wn=gnAsk(S),row=k=>{const o=GN_OFF[k],h=S.it[k]||0,on=S.pl.includes(k),no=on||S.pl.length>=3&&wn!==k||(o.s?!h:G.cash<o.c);return `<button class="gnr${wn===k&&!on?" want":""}" data-act="gnoff" data-v="${k}" ${no?"disabled":""}>${gnPic(k)}<span><b>${o.n}</b><small>${o.d}</small></span><em>${on?"已摆上":o.s?`持有 ${h}`:fmt(o.c)}${hb&&!no&&gnTb(k)>0?` <i class="gnhh">♥+${gnTb(k)}</i>`:""}</em></button>`;},hb=!used&&S.sulk!==1&&(S.tb||0)<ghCap(G);
     b=`<p class="gnw">${S.sulk===1?"芭蕉娘娘在闹别扭，先把拳馆功德恢复到45":wk==null?"":`下一个鬼夜：${S.wd!=null?GH_WANDER[S.wd][1]:S.kn[S.nk]||S.om&&S.om[S.nk]?GH_NAME[S.nk]:"还不知道谁会来"} · 约 ${wk} 周`}</p><div class="gnpl">${pl}</div>
      <div class="gnl of">${Object.keys(GN_OFF).filter(k=>!GN_OFF[k].s||S.it[k]||S.pl.includes(k)).map(row).join("")}</div>`;}
   else if(t==="s"){const T=gnTk(G),nx=GH_SLV[lv+1];
@@ -20347,7 +20349,36 @@ Object.assign(ACT,{
   keepfire:()=>{if(!kOf(G))return;G.petKeeper=null;toast(`${KEEPER_NAME} 辞职回家了`);save();render();}});
 window.keeperHTML=keeperHTML; /* v1.91.491: the camp's staff tab shows the keeper too */
 {const orow=petsRowHTML;petsRowHTML=function(){try{if(typeof G!=="undefined"&&G)keeperWeek(G);}catch(e){}return orow.apply(this,arguments);};}
-try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX};}catch(e){}
+/* ================= v1.91.587 (Man, 29 Dec: "a pet that isn't happy makes trouble, right? and a happy one could bring a light bonus, by letter") =================
+   Happy pets (joy 80+) write to the manager every 6–8 weeks: one letter for all of them, something small inside. A pet left under 30 two weeks running does a small mischief (a few hundred baht,
+   never when the camp is short, one at a time, a month apart) and the letter's button goes straight to playing with it. */
+const PMAIL={
+ dog:{h:[["汪！我在集市捡到钱包，叼去还给了阿黛姨，她给了我奖励。路上买了根香肠，剩下的给经理。",{c:500}],["汪！昨晚我守着每一双鞋，所以大家都睡得香。不用谢，拿肉丸来就行。",{f:3}]],b:["在训练场中间挖了个坑，我正好一脚踩进去。填土的钱就这么多，我的脚踝不收费。",300]},
+ cat:{h:[["喵。在柜子底下找到亮晶晶的东西，玩腻了，给你。至于你枕头上的壁虎，那才是真心送的礼物。",{d:5}],["喵。今天准许每人摸肚子三秒，第四秒不保证安全。",{m:3}]],b:["把沙袋抓破了，棉絮飞得像下雪。孩子们高兴坏了，我只好拿去缝。",400]},
+ rooster:{h:[["喔喔！我给集市当了一星期闹钟，摊主们凑了钱给我，说是请我别再叫的酬劳。",{c:400}],["喔喔！今天叫得比哪天都高，全营起立鼓掌，有的人眼睛还闭着呢。",{m:3}]],b:["凌晨一点、两点、三点半各叫了一次。邻居扔来的鞋砸中我们的窗户，得换玻璃。鞋我们留下了一只。",400]},
+ turtle:{h:[["……我在池边找到亮晶晶的东西，上个月就出发给你送来，现在刚走到。",{d:5}],["……我教大家跟着我慢慢呼吸。睡着了三个，算是成功。",{f:3}]],b:["整晚横睡在浴室门口，有人绊倒把水盆摔碎了，得买新的。乌龟毫发无伤。",300]},
+ otter:{h:[["吱！我潜水找到一罐硬币，还洗干净了。里面有块漂亮石头，那个归我啦。",{c:500}],["吱！今天我表演抱着石头仰泳，码头上挤满了人，大家都笑着回营。",{m:3}]],b:["整晚玩水龙头，训练场变成了泳池，今早水费单就到了。",400]},
+ mudlek:{h:[["喵呜。整条巷子的猫都交了保护费，一袋亮晶晶的东西。分一点给训练营，剩下的归珐。",{d:5}],["喵呜。看了珐一星期的训练，合格。其他人嘛，还过得去。",{m:3}]],b:["去挑战隔壁的猫，大获全胜，可是人家的花盆碎了三个。",300]},
+ stray:{h:[["汪！我追着货车跑，车上掉下一箱货，我就守着等他们回来拿。他们给了我看守费。",{c:400}],["汪！今天我在每个人脚上各趴了十分钟，暖和吧？",{f:3}]],b:["把大家的跑鞋都叼去藏起来了，只找回左脚的，全营都得买新的。",500]},
+ piglet:{h:[["哼唧！我在厨房后面拱出一个小猪存钱罐，吓我一跳，还以为是亲戚。里面还有钱呢。",{c:300}],["哼唧！我和拳手赛跑，赢了。奖品是西瓜，每人分一口。",{m:3}]],b:["把这个月的收据全吃光了，我只好一家一家店去补开。",200]}};
+const PM_HAPPY=80,PM_SAD=30,pmPick=L=>L[Math.floor(Math.random()*L.length)];
+function petMailWeek(G){if(!G||G.casual||typeof addMail!=="function")return;const w=gameWeek(G),M=G.petM=G.petM||{n:w+2,bad:-9},P=pv(G).filter(p=>PMAIL[p.k]&&!away(G,p));
+  for(const p of P)p.sad=(p.joy??60)<PM_SAD?(p.sad||0)+1:0;
+  const S=P.filter(p=>p.sad>=2);
+  if(S.length&&w-M.bad>=4&&G.cash>=3000){const p=pmPick(S),[t,c]=PMAIL[p.k].b;M.bad=w;p.sad=0;G.cash-=c;
+    addMail(G,{kind:"camp",ev:"pet",bad:1,pk:p.k,pn:p.name,cost:c,from:"丹师傅",title:`${p.name}闯祸了`,body:`${p.name}${t}`});return;}
+  if(w<M.n)return;const H=P.filter(p=>p.joy>=PM_HAPPY);if(!H.length)return;
+  const p=pmPick(H),L=PMAIL[p.k].h.map((x,i)=>i).filter(i=>p.k+i!==M.last),i=pmPick(L),[t,g]=PMAIL[p.k].h[i],O=H.filter(x=>x!==p).slice(0,3).map(x=>x.name);M.last=p.k+i;M.n=w+6+Math.floor(Math.random()*3);
+  addMail(G,{kind:"camp",ev:"pet",pk:p.k,pn:p.name,gift:{...g,x:O.length*100},pals:O,from:p.name,title:`带脚印的信：${p.name}`,body:t});}
+{const _w=petsWeekly;petsWeekly=function(G){_w(G);try{petMailWeek(G);}catch(e){console.error("pet mail",e);}};}
+const pmGift=g=>[g.c?`+${fmt(g.c)}`:"",g.d?`星尘 ✦${g.d}`:"",g.m?`全员士气 +${g.m}`:"",g.f?`全员疲劳 −${g.f}`:"",g.x?`伙伴们也捎来 +${fmt(g.x)}`:""].filter(Boolean).join(" · ");
+{const _a=campMailAct;campMailAct=function(m){if(!m||m.ev!=="pet")return _a.apply(this,arguments);const i=pv(G).findIndex(p=>p.k===m.pk),p=pv(G)[i];
+  if(m.bad){m.done=true;return `<div class="ptm">${petThumb(m.pk,"big")}<p class="lamt pay">−${fmt(m.cost)}</p></div>${p?`<button class="btn primary" data-act="petgo2" data-v="${i}">去陪它玩：${esc(p.name)}</button>`:""}`;}
+  return `<div class="ptm">${petThumb(m.pk,"big")}<p><small>琳帮忙翻译</small>${m.done?"已收下":pmGift(m.gift)}</p></div>${m.done?"":`<button class="btn primary" data-act="petmail" data-v="${m.id}">收下</button>`}`;};}
+Object.assign(ACT,{petgo2:d=>{UI.modal={type:"pets",i:+d.v};render();petCall(+d.v);},
+  petmail:d=>{const m=(G.mail||[]).find(x=>x.id===d.v);if(!m||m.done||!m.gift)return;const g=m.gift;m.done=true;G.cash+=(g.c||0)+(g.x||0);if(g.d)G.dust=(G.dust||0)+g.d;
+    for(const f of roster(G)){if(g.m)f.morale=clamp((f.morale||0)+g.m,0,100);if(g.f)f.fatigue=clamp((f.fatigue||0)-g.f,0,100);}AU.sfx("gift");setTimeout(()=>AU.petVoice&&AU.petVoice(m.pk),200);toast(pmGift(g));save();render();}});
+try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX,petMailWeek};}catch(e){}
 })();
 
 function petCall(i){const p=(typeof G!=="undefined"&&G&&G.pets||[])[i];if(p&&AU.petVoice)AU.petVoice(p.k);}
@@ -32412,4 +32443,23 @@ Object.assign(ACT,{cwopen:d=>{if(!cwOK(d.v))return;UI.modal={type:"cwear",id:d.v
   if(cur[i]===id){f.scards=cur.filter(x=>x!==id);UI.scd=null;AU.sfx("ui");toast(`卸下卡片 · ${f.name}`);save();render();return;}
   if(cur.includes(id))return;const NL=cur.slice();NL[i]=id;const F2=NL.filter(Boolean).slice(0,scSlots(f)),df=scDiff(G,f,F2);if(G.cash<df.fee){toast(`钱不够，还差 ${fmt(df.fee-G.cash)}`);return;}
   G.cash-=df.fee;const h=scHolder(G,id);if(h&&h.id!==f.id)h.scards=h.scards.filter(x=>x!==id);f.scards=F2;UI.scd=null;AU.sfx("wear");buzz(12);toast(`装备${CARDS[id].t} · ${f.name}${df.fee?" · 支付 "+fmt(df.fee):""}`);save();cwCard(m);render();}});
+
+/* ================= v1.91.587 (Man, 29 Dec): Nang Tani changes clothes =================
+   Her Christmas dress used to put itself on for the festival and vanish after it. Every outfit she has been given now stays hers: "change" on her shrine page, one tap wears it,
+   everywhere — her face, the dream bouts, chasing ghosts off, and the talks at the shrine. Not chosen yet = as before (the Christmas dress during Christmas).
+   A new festival only adds a line here (n, own, pic, face, sheet, say) and its three pictures. */
+const TANI_FITS={
+ base:{n:"平常的衣服",own:()=>true,pic:"npc_tani_smile",face:"npc_tani_face",sheet:"tani_sheet.webp",say:"这身最舒服，还没通电的时候妾身就穿着了"},
+ xmas:{n:"圣诞",own:S=>!!S.xg,pic:"npc_tani_xmas",face:"npc_tani_xmas_face",sheet:"tani_xmas_sheet.webp",say:"这毛茸茸的弄得妾身脖子痒……不过挺暖和，妾身才不脱"}};
+const taniOwn=()=>{const S=typeof G!=="undefined"&&G&&G.gh;return S?Object.keys(TANI_FITS).filter(k=>TANI_FITS[k].own(S)):["base"];};
+function taniFit(){const S=typeof G!=="undefined"&&G&&G.gh;if(!S)return "base";if(S.fit&&TANI_FITS[S.fit]&&TANI_FITS[S.fit].own(S))return S.fit;return S.xg&&typeof xmasOn==="function"&&xmasOn()?"xmas":"base";}
+const taniFace=()=>`${ASSET}${TANI_FITS[taniFit()].face}.webp`;
+/* only in the talks marked tf (ghost.js): the story keeps the faces it was written with */
+let TANI_TF=0;const taniImg=v=>TANI_TF&&/^tani_(smile|neutral|shy|angry|angry_smile|scary)$/.test(v)&&taniFit()!=="base"?TANI_FITS[taniFit()].pic.slice(4):v;
+{const _p=playScene;window.playScene=playScene=function(steps,done,opts){TANI_TF=opts&&opts.tf?1:0;return _p.apply(this,arguments);};}
+const taniFitBtn=sh=>taniOwn().length<2?sh:`<div class="gnfb">${sh}<button class="btn sm" data-act="tfopen">换装</button></div>`;
+UPG_MODAL.tanifit=()=>{const k0=taniFit();return `<h2>芭蕉娘娘的服装</h2><div class="tfl">${taniOwn().map(k=>{const F=TANI_FITS[k],on=k===k0;return `<button class="tfc${on?" on":""}" data-act="tfwear" data-v="${k}" aria-pressed="${on}"><i class="tfp k-${k}"><img src="${ASSET}${F.pic}.webp" alt=""></i><b>${F.n}</b><small>${on?"穿着中":"点一下换上"}</small></button>`;}).join("")}</div><p class="tfs">“${TANI_FITS[k0].say}”</p>
+  <div class="mfoot"><button class="btn" data-act="ghshrine">返回</button></div>`;};
+Object.assign(ACT,{tfopen:()=>{UI.modal={type:"tanifit"};AU.sfx("ui");render();},
+ tfwear:d=>{const S=G&&G.gh;if(!S||!TANI_FITS[d.v]||!TANI_FITS[d.v].own(S)||taniFit()===d.v)return;S.fit=d.v;AU.sfx("gift");save();render();}});
 

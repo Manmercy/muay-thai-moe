@@ -182,7 +182,36 @@ Object.assign(ACT,{
   keepfire:()=>{if(!kOf(G))return;G.petKeeper=null;toast(`${KEEPER_NAME} 辞职回家了`);save();render();}});
 window.keeperHTML=keeperHTML; /* v1.91.491: the camp's staff tab shows the keeper too */
 {const orow=petsRowHTML;petsRowHTML=function(){try{if(typeof G!=="undefined"&&G)keeperWeek(G);}catch(e){}return orow.apply(this,arguments);};}
-try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX};}catch(e){}
+/* ================= v1.91.587 (Man, 29 Dec: "a pet that isn't happy makes trouble, right? and a happy one could bring a light bonus, by letter") =================
+   Happy pets (joy 80+) write to the manager every 6–8 weeks: one letter for all of them, something small inside. A pet left under 30 two weeks running does a small mischief (a few hundred baht,
+   never when the camp is short, one at a time, a month apart) and the letter's button goes straight to playing with it. */
+const PMAIL={
+ dog:{h:[["汪！我在集市捡到钱包，叼去还给了阿黛姨，她给了我奖励。路上买了根香肠，剩下的给经理。",{c:500}],["汪！昨晚我守着每一双鞋，所以大家都睡得香。不用谢，拿肉丸来就行。",{f:3}]],b:["在训练场中间挖了个坑，我正好一脚踩进去。填土的钱就这么多，我的脚踝不收费。",300]},
+ cat:{h:[["喵。在柜子底下找到亮晶晶的东西，玩腻了，给你。至于你枕头上的壁虎，那才是真心送的礼物。",{d:5}],["喵。今天准许每人摸肚子三秒，第四秒不保证安全。",{m:3}]],b:["把沙袋抓破了，棉絮飞得像下雪。孩子们高兴坏了，我只好拿去缝。",400]},
+ rooster:{h:[["喔喔！我给集市当了一星期闹钟，摊主们凑了钱给我，说是请我别再叫的酬劳。",{c:400}],["喔喔！今天叫得比哪天都高，全营起立鼓掌，有的人眼睛还闭着呢。",{m:3}]],b:["凌晨一点、两点、三点半各叫了一次。邻居扔来的鞋砸中我们的窗户，得换玻璃。鞋我们留下了一只。",400]},
+ turtle:{h:[["……我在池边找到亮晶晶的东西，上个月就出发给你送来，现在刚走到。",{d:5}],["……我教大家跟着我慢慢呼吸。睡着了三个，算是成功。",{f:3}]],b:["整晚横睡在浴室门口，有人绊倒把水盆摔碎了，得买新的。乌龟毫发无伤。",300]},
+ otter:{h:[["吱！我潜水找到一罐硬币，还洗干净了。里面有块漂亮石头，那个归我啦。",{c:500}],["吱！今天我表演抱着石头仰泳，码头上挤满了人，大家都笑着回营。",{m:3}]],b:["整晚玩水龙头，训练场变成了泳池，今早水费单就到了。",400]},
+ mudlek:{h:[["喵呜。整条巷子的猫都交了保护费，一袋亮晶晶的东西。分一点给训练营，剩下的归珐。",{d:5}],["喵呜。看了珐一星期的训练，合格。其他人嘛，还过得去。",{m:3}]],b:["去挑战隔壁的猫，大获全胜，可是人家的花盆碎了三个。",300]},
+ stray:{h:[["汪！我追着货车跑，车上掉下一箱货，我就守着等他们回来拿。他们给了我看守费。",{c:400}],["汪！今天我在每个人脚上各趴了十分钟，暖和吧？",{f:3}]],b:["把大家的跑鞋都叼去藏起来了，只找回左脚的，全营都得买新的。",500]},
+ piglet:{h:[["哼唧！我在厨房后面拱出一个小猪存钱罐，吓我一跳，还以为是亲戚。里面还有钱呢。",{c:300}],["哼唧！我和拳手赛跑，赢了。奖品是西瓜，每人分一口。",{m:3}]],b:["把这个月的收据全吃光了，我只好一家一家店去补开。",200]}};
+const PM_HAPPY=80,PM_SAD=30,pmPick=L=>L[Math.floor(Math.random()*L.length)];
+function petMailWeek(G){if(!G||G.casual||typeof addMail!=="function")return;const w=gameWeek(G),M=G.petM=G.petM||{n:w+2,bad:-9},P=pv(G).filter(p=>PMAIL[p.k]&&!away(G,p));
+  for(const p of P)p.sad=(p.joy??60)<PM_SAD?(p.sad||0)+1:0;
+  const S=P.filter(p=>p.sad>=2);
+  if(S.length&&w-M.bad>=4&&G.cash>=3000){const p=pmPick(S),[t,c]=PMAIL[p.k].b;M.bad=w;p.sad=0;G.cash-=c;
+    addMail(G,{kind:"camp",ev:"pet",bad:1,pk:p.k,pn:p.name,cost:c,from:"丹师傅",title:`${p.name}闯祸了`,body:`${p.name}${t}`});return;}
+  if(w<M.n)return;const H=P.filter(p=>p.joy>=PM_HAPPY);if(!H.length)return;
+  const p=pmPick(H),L=PMAIL[p.k].h.map((x,i)=>i).filter(i=>p.k+i!==M.last),i=pmPick(L),[t,g]=PMAIL[p.k].h[i],O=H.filter(x=>x!==p).slice(0,3).map(x=>x.name);M.last=p.k+i;M.n=w+6+Math.floor(Math.random()*3);
+  addMail(G,{kind:"camp",ev:"pet",pk:p.k,pn:p.name,gift:{...g,x:O.length*100},pals:O,from:p.name,title:`带脚印的信：${p.name}`,body:t});}
+{const _w=petsWeekly;petsWeekly=function(G){_w(G);try{petMailWeek(G);}catch(e){console.error("pet mail",e);}};}
+const pmGift=g=>[g.c?`+${fmt(g.c)}`:"",g.d?`星尘 ✦${g.d}`:"",g.m?`全员士气 +${g.m}`:"",g.f?`全员疲劳 −${g.f}`:"",g.x?`伙伴们也捎来 +${fmt(g.x)}`:""].filter(Boolean).join(" · ");
+{const _a=campMailAct;campMailAct=function(m){if(!m||m.ev!=="pet")return _a.apply(this,arguments);const i=pv(G).findIndex(p=>p.k===m.pk),p=pv(G)[i];
+  if(m.bad){m.done=true;return `<div class="ptm">${petThumb(m.pk,"big")}<p class="lamt pay">−${fmt(m.cost)}</p></div>${p?`<button class="btn primary" data-act="petgo2" data-v="${i}">去陪它玩：${esc(p.name)}</button>`:""}`;}
+  return `<div class="ptm">${petThumb(m.pk,"big")}<p><small>琳帮忙翻译</small>${m.done?"已收下":pmGift(m.gift)}</p></div>${m.done?"":`<button class="btn primary" data-act="petmail" data-v="${m.id}">收下</button>`}`;};}
+Object.assign(ACT,{petgo2:d=>{UI.modal={type:"pets",i:+d.v};render();petCall(+d.v);},
+  petmail:d=>{const m=(G.mail||[]).find(x=>x.id===d.v);if(!m||m.done||!m.gift)return;const g=m.gift;m.done=true;G.cash+=(g.c||0)+(g.x||0);if(g.d)G.dust=(G.dust||0)+g.d;
+    for(const f of roster(G)){if(g.m)f.morale=clamp((f.morale||0)+g.m,0,100);if(g.f)f.fatigue=clamp((f.fatigue||0)-g.f,0,100);}AU.sfx("gift");setTimeout(()=>AU.petVoice&&AU.petVoice(m.pk),200);toast(pmGift(g));save();render();}});
+try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX,petMailWeek};}catch(e){}
 })();
 
 function petCall(i){const p=(typeof G!=="undefined"&&G&&G.pets||[])[i];if(p&&AU.petVoice)AU.petVoice(p.k);}

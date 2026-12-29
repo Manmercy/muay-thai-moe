@@ -182,7 +182,36 @@ Object.assign(ACT,{
   keepfire:()=>{if(!kOf(G))return;G.petKeeper=null;toast(`${KEEPER_NAME}ลากลับบ้านแล้ว`);save();render();}});
 window.keeperHTML=keeperHTML; /* v1.91.491: the camp's staff tab shows the keeper too */
 {const orow=petsRowHTML;petsRowHTML=function(){try{if(typeof G!=="undefined"&&G)keeperWeek(G);}catch(e){}return orow.apply(this,arguments);};}
-try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX};}catch(e){}
+/* ================= v1.91.587 (Man, 29 Dec: "a pet that isn't happy makes trouble, right? and a happy one could bring a light bonus, by letter") =================
+   Happy pets (joy 80+) write to the manager every 6–8 weeks: one letter for all of them, something small inside. A pet left under 30 two weeks running does a small mischief (a few hundred baht,
+   never when the camp is short, one at a time, a month apart) and the letter's button goes straight to playing with it. */
+const PMAIL={
+ dog:{h:[["โฮ่ง! คาบกระเป๋าเงินที่ตลาดไปคืนป้าแต๋ว ป้าให้รางวัลมา เค้าแวะซื้อไส้กรอกไปหน่อย ที่เหลือให้ผู้จัดการ",{c:500}],["โฮ่ง! เมื่อคืนนอนเฝ้ารองเท้าทุกคู่ ทุกคนเลยหลับสนิท ไม่ต้องขอบใจ เอาลูกชิ้นมาก็พอ",{f:3}]],b:["ขุดหลุมกลางลานซ้อม ครูก้าวลงไปพอดี ค่าดินถมเท่านี้ ส่วนข้อเท้าครูไม่คิดเงิน",300]},
+ cat:{h:[["เหมียว เจอของวิบวับใต้ตู้ เล่นจนเบื่อแล้ว ยกให้ ส่วนจิ้งจกบนหมอนของคุณ อันนั้นตั้งใจให้จริง ๆ",{d:5}],["เหมียว วันนี้ยอมให้ลูบท้องคนละสามวินาที วินาทีที่สี่ไม่รับรองความปลอดภัย",{m:3}]],b:["ข่วนกระสอบจนนุ่นฟุ้งเหมือนหิมะตก เด็ก ๆ ดีใจกันใหญ่ แต่ครูต้องเอาไปเย็บ",400]},
+ rooster:{h:[["เอ้ก! ไปขันปลุกตลาดให้ทั้งสัปดาห์ แม่ค้ารวมเงินกันมาให้ เขาบอกว่าเป็นค่าจ้างให้หยุดขัน",{c:400}],["เอ้ก! วันนี้ขันได้สูงกว่าทุกวัน ทั้งค่ายลุกขึ้นปรบมือ บางคนยังหลับตาอยู่เลย",{m:3}]],b:["ขันตอนตีหนึ่ง ตีสอง และตีสามครึ่ง เพื่อนบ้านปารองเท้ามาโดนกระจกเรา ต้องเปลี่ยนกระจก รองเท้าเก็บไว้ได้ข้างหนึ่ง",400]},
+ turtle:{h:[["…เจอของวิบวับที่บ่อน้ำ ตั้งใจเอามาให้ตั้งแต่เดือนก่อน เพิ่งเดินถึง",{d:5}],["…สอนทุกคนหายใจช้า ๆ ตามข้า หลับไปสามคน ถือว่าสำเร็จ",{f:3}]],b:["นอนขวางประตูห้องน้ำทั้งคืน มีคนเดินสะดุดจนอ่างแตก ต้องซื้ออ่างใหม่ เต่าไม่เป็นอะไรเลย",300]},
+ otter:{h:[["จี๊ด! ดำน้ำเจอกระป๋องเหรียญ ล้างให้สะอาดแล้วด้วย มีหินสวยก้อนหนึ่ง ขอเก็บไว้เองนะ",{c:500}],["จี๊ด! วันนี้โชว์ลอยตัวกอดหิน คนดูเต็มท่าน้ำ ทุกคนยิ้มกลับค่ายเลย",{m:3}]],b:["เปิดก๊อกเล่นทั้งคืน ลานซ้อมกลายเป็นสระว่ายน้ำ บิลค่าน้ำมาถึงเช้านี้",400]},
+ mudlek:{h:[["แง้ว เก็บค่าคุ้มครองจากแมวทั้งซอย ได้ของวิบวับมาถุงหนึ่ง แบ่งให้ค่าย ที่เหลือของฟ้า",{d:5}],["แง้ว นั่งดูฟ้าซ้อมทั้งสัปดาห์ ผ่าน คนอื่นก็พอใช้ได้",{m:3}]],b:["ไปท้าต่อยแมวบ้านข้าง ๆ ชนะขาดลอย แต่กระถางต้นไม้เขาแตกสามใบ",300]},
+ stray:{h:[["บ๊อก! วิ่งตามรถขนของ เขาทำลังหล่น เลยนั่งเฝ้าให้จนเขากลับมาเอา เขาให้ค่าเฝ้ามา",{c:400}],["บ๊อก! วันนี้นอนทับเท้าทุกคนคนละสิบนาที อุ่นดีใช่ไหม",{f:3}]],b:["คาบรองเท้าวิ่งของทุกคนไปซ่อน หาเจอแต่ข้างซ้าย ต้องซื้อใหม่ยกค่าย",500]},
+ piglet:{h:[["อู๊ด! คุ้ยหลังครัวเจอกระปุกออมสินรูปหมู ตกใจหมด นึกว่าญาติ ข้างในมีเงินด้วยนะ",{c:300}],["อู๊ด! แข่งวิ่งกับนักมวยแล้วชนะ รางวัลเป็นแตงโม แบ่งให้ทุกคนคนละคำ",{m:3}]],b:["กินใบเสร็จของเดือนนี้หมดเกลี้ยง ครูต้องไปขอพิมพ์ใหม่ทุกร้าน",200]}};
+const PM_HAPPY=80,PM_SAD=30,pmPick=L=>L[Math.floor(Math.random()*L.length)];
+function petMailWeek(G){if(!G||G.casual||typeof addMail!=="function")return;const w=gameWeek(G),M=G.petM=G.petM||{n:w+2,bad:-9},P=pv(G).filter(p=>PMAIL[p.k]&&!away(G,p));
+  for(const p of P)p.sad=(p.joy??60)<PM_SAD?(p.sad||0)+1:0;
+  const S=P.filter(p=>p.sad>=2);
+  if(S.length&&w-M.bad>=4&&G.cash>=3000){const p=pmPick(S),[t,c]=PMAIL[p.k].b;M.bad=w;p.sad=0;G.cash-=c;
+    addMail(G,{kind:"camp",ev:"pet",bad:1,pk:p.k,pn:p.name,cost:c,from:"ครูแดง",title:`${p.name}ก่อเรื่อง`,body:`${p.name}${t}`});return;}
+  if(w<M.n)return;const H=P.filter(p=>p.joy>=PM_HAPPY);if(!H.length)return;
+  const p=pmPick(H),L=PMAIL[p.k].h.map((x,i)=>i).filter(i=>p.k+i!==M.last),i=pmPick(L),[t,g]=PMAIL[p.k].h[i],O=H.filter(x=>x!==p).slice(0,3).map(x=>x.name);M.last=p.k+i;M.n=w+6+Math.floor(Math.random()*3);
+  addMail(G,{kind:"camp",ev:"pet",pk:p.k,pn:p.name,gift:{...g,x:O.length*100},pals:O,from:p.name,title:`จดหมายมีรอยเท้าจาก${p.name}`,body:t});}
+{const _w=petsWeekly;petsWeekly=function(G){_w(G);try{petMailWeek(G);}catch(e){console.error("pet mail",e);}};}
+const pmGift=g=>[g.c?`+${fmt(g.c)}`:"",g.d?`เศษดาว ✦${g.d}`:"",g.m?`กำลังใจทุกคน +${g.m}`:"",g.f?`ทุกคนหายล้า ${g.f}`:"",g.x?`เพื่อน ๆ ฝากมา +${fmt(g.x)}`:""].filter(Boolean).join(" · ");
+{const _a=campMailAct;campMailAct=function(m){if(!m||m.ev!=="pet")return _a.apply(this,arguments);const i=pv(G).findIndex(p=>p.k===m.pk),p=pv(G)[i];
+  if(m.bad){m.done=true;return `<div class="ptm">${petThumb(m.pk,"big")}<p class="lamt pay">−${fmt(m.cost)}</p></div>${p?`<button class="btn primary" data-act="petgo2" data-v="${i}">ไปเล่นกับ${esc(p.name)}</button>`:""}`;}
+  return `<div class="ptm">${petThumb(m.pk,"big")}<p><small>รินแปลให้</small>${m.done?"รับแล้ว":pmGift(m.gift)}</p></div>${m.done?"":`<button class="btn primary" data-act="petmail" data-v="${m.id}">รับของ</button>`}`;};}
+Object.assign(ACT,{petgo2:d=>{UI.modal={type:"pets",i:+d.v};render();petCall(+d.v);},
+  petmail:d=>{const m=(G.mail||[]).find(x=>x.id===d.v);if(!m||m.done||!m.gift)return;const g=m.gift;m.done=true;G.cash+=(g.c||0)+(g.x||0);if(g.d)G.dust=(G.dust||0)+g.d;
+    for(const f of roster(G)){if(g.m)f.morale=clamp((f.morale||0)+g.m,0,100);if(g.f)f.fatigue=clamp((f.fatigue||0)-g.f,0,100);}AU.sfx("gift");setTimeout(()=>AU.petVoice&&AU.petVoice(m.pk),200);toast(pmGift(g));save();render();}});
+try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX,petMailWeek};}catch(e){}
 })();
 
 function petCall(i){const p=(typeof G!=="undefined"&&G&&G.pets||[])[i];if(p&&AU.petVoice)AU.petVoice(p.k);}

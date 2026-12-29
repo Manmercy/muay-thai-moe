@@ -182,7 +182,36 @@ Object.assign(ACT,{
   keepfire:()=>{if(!kOf(G))return;G.petKeeper=null;toast(`${KEEPER_NAME}は家に帰った`);save();render();}});
 window.keeperHTML=keeperHTML; /* v1.91.491: the camp's staff tab shows the keeper too */
 {const orow=petsRowHTML;petsRowHTML=function(){try{if(typeof G!=="undefined"&&G)keeperWeek(G);}catch(e){}return orow.apply(this,arguments);};}
-try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX};}catch(e){}
+/* ================= v1.91.587 (Man, 29 Dec: "a pet that isn't happy makes trouble, right? and a happy one could bring a light bonus, by letter") =================
+   Happy pets (joy 80+) write to the manager every 6–8 weeks: one letter for all of them, something small inside. A pet left under 30 two weeks running does a small mischief (a few hundred baht,
+   never when the camp is short, one at a time, a month apart) and the letter's button goes straight to playing with it. */
+const PMAIL={
+ dog:{h:[["ワン！市場で拾ったお財布をテーウおばさんに返したら、ごほうびをくれた。ちょっとソーセージを買ったけど、残りはマネージャーに。",{c:500}],["ワン！ゆうべはみんなの靴を見張ってた。だからぐっすり眠れたでしょ。お礼はいいよ、肉団子で。",{f:3}]],b:["が練習場の真ん中に穴を掘って、ワシがちょうど踏み抜いた。土代はこれだけ。ワシの足首はタダでいい。",300]},
+ cat:{h:[["ニャー。棚の下でキラキラを見つけた。もう飽きたからあげる。枕の上のヤモリは、本気の贈り物。",{d:5}],["ニャー。今日はお腹をなでるのを一人三秒まで許す。四秒目の安全は保証しない。",{m:3}]],b:["がサンドバッグを引っかいて、中綿が雪みたいに舞った。子どもたちは大喜び。ワシは縫いに出した。",400]},
+ rooster:{h:[["コケッ！一週間、市場を起こしてあげた。店のみんながお金を集めてくれた。鳴くのをやめる代金だって。",{c:400}],["コケッ！今日はいちばん高い声が出た。みんな立ち上がって拍手してくれた。まだ目を閉じてる人もいたけど。",{m:3}]],b:["が一時、二時、三時半に鳴いた。近所の人が投げた靴がうちの窓に当たり、ガラスを交換だ。靴は片方もらっておいた。",400]},
+ turtle:{h:[["…池でキラキラを見つけた。先月、届けようと歩き出した。いま着いた。",{d:5}],["…みんなにゆっくりした呼吸を教えた。三人寝た。成功とみなす。",{f:3}]],b:["が一晩中トイレの入口で寝ていた。誰かがつまずいて洗面台が割れ、買い直しだ。亀は無傷。",300]},
+ otter:{h:[["キュッ！もぐったら小銭の入った缶を見つけた。きれいに洗っておいたよ。きれいな石が一つあったけど、それはもらうね。",{c:500}],["キュッ！今日は石を抱いてぷかぷか浮くショーをしたよ。桟橋は満員。みんな笑顔で帰った。",{m:3}]],b:["が一晩中蛇口で遊んだ。練習場がプールになって、今朝水道代の請求が来た。",400]},
+ mudlek:{h:[["ニャウ。この通りの猫みんなから用心棒代をもらった。キラキラが一袋。少し分けてやる。残りはファーの。",{d:5}],["ニャウ。一週間ファーの練習を見てた。合格。ほかのやつらも、まあまあ。",{m:3}]],b:["が隣の猫に勝負を挑んで圧勝した。ただし、よその植木鉢が三つ割れた。",300]},
+ stray:{h:[["ワフッ！配達の車を追いかけたら箱が落ちたから、取りに戻るまで見張ってた。お礼をもらったよ。",{c:400}],["ワフッ！今日はみんなの足の上で十分ずつ寝てあげた。あったかいでしょ？",{f:3}]],b:["がみんなのランニングシューズを隠した。見つかったのは左足だけ。全員分買い直しだ。",500]},
+ piglet:{h:[["ブヒッ！台所の裏を掘ったらブタの貯金箱が出てきた。親戚かと思ってびっくりした。中にお金も入ってたよ。",{c:300}],["ブヒッ！選手とかけっこして勝ったよ。賞品はスイカ。みんなに一口ずつあげる。",{m:3}]],b:["が今月のレシートを全部食べた。ワシが店を一軒ずつ回って、出し直してもらったぞ。",200]}};
+const PM_HAPPY=80,PM_SAD=30,pmPick=L=>L[Math.floor(Math.random()*L.length)];
+function petMailWeek(G){if(!G||G.casual||typeof addMail!=="function")return;const w=gameWeek(G),M=G.petM=G.petM||{n:w+2,bad:-9},P=pv(G).filter(p=>PMAIL[p.k]&&!away(G,p));
+  for(const p of P)p.sad=(p.joy??60)<PM_SAD?(p.sad||0)+1:0;
+  const S=P.filter(p=>p.sad>=2);
+  if(S.length&&w-M.bad>=4&&G.cash>=3000){const p=pmPick(S),[t,c]=PMAIL[p.k].b;M.bad=w;p.sad=0;G.cash-=c;
+    addMail(G,{kind:"camp",ev:"pet",bad:1,pk:p.k,pn:p.name,cost:c,from:"クルー・デーン",title:`${p.name}がやらかした`,body:`${p.name}${t}`});return;}
+  if(w<M.n)return;const H=P.filter(p=>p.joy>=PM_HAPPY);if(!H.length)return;
+  const p=pmPick(H),L=PMAIL[p.k].h.map((x,i)=>i).filter(i=>p.k+i!==M.last),i=pmPick(L),[t,g]=PMAIL[p.k].h[i],O=H.filter(x=>x!==p).slice(0,3).map(x=>x.name);M.last=p.k+i;M.n=w+6+Math.floor(Math.random()*3);
+  addMail(G,{kind:"camp",ev:"pet",pk:p.k,pn:p.name,gift:{...g,x:O.length*100},pals:O,from:p.name,title:`足あとつきの手紙：${p.name}`,body:t});}
+{const _w=petsWeekly;petsWeekly=function(G){_w(G);try{petMailWeek(G);}catch(e){console.error("pet mail",e);}};}
+const pmGift=g=>[g.c?`+${fmt(g.c)}`:"",g.d?`スターダスト ✦${g.d}`:"",g.m?`全員の士気 +${g.m}`:"",g.f?`全員の疲労 −${g.f}`:"",g.x?`仲間からも +${fmt(g.x)}`:""].filter(Boolean).join(" · ");
+{const _a=campMailAct;campMailAct=function(m){if(!m||m.ev!=="pet")return _a.apply(this,arguments);const i=pv(G).findIndex(p=>p.k===m.pk),p=pv(G)[i];
+  if(m.bad){m.done=true;return `<div class="ptm">${petThumb(m.pk,"big")}<p class="lamt pay">−${fmt(m.cost)}</p></div>${p?`<button class="btn primary" data-act="petgo2" data-v="${i}">遊んであげる：${esc(p.name)}</button>`:""}`;}
+  return `<div class="ptm">${petThumb(m.pk,"big")}<p><small>リンの翻訳つき</small>${m.done?"受け取り済み":pmGift(m.gift)}</p></div>${m.done?"":`<button class="btn primary" data-act="petmail" data-v="${m.id}">受け取る</button>`}`;};}
+Object.assign(ACT,{petgo2:d=>{UI.modal={type:"pets",i:+d.v};render();petCall(+d.v);},
+  petmail:d=>{const m=(G.mail||[]).find(x=>x.id===d.v);if(!m||m.done||!m.gift)return;const g=m.gift;m.done=true;G.cash+=(g.c||0)+(g.x||0);if(g.d)G.dust=(G.dust||0)+g.d;
+    for(const f of roster(G)){if(g.m)f.morale=clamp((f.morale||0)+g.m,0,100);if(g.f)f.fatigue=clamp((f.fatigue||0)-g.f,0,100);}AU.sfx("gift");setTimeout(()=>AU.petVoice&&AU.petVoice(m.pk),200);toast(pmGift(g));save();render();}});
+try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX,petMailWeek};}catch(e){}
 })();
 
 function petCall(i){const p=(typeof G!=="undefined"&&G&&G.pets||[])[i];if(p&&AU.petVoice)AU.petVoice(p.k);}

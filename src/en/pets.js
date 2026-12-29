@@ -182,7 +182,36 @@ Object.assign(ACT,{
   keepfire:()=>{if(!kOf(G))return;G.petKeeper=null;toast(`${KEEPER_NAME} has gone home`);save();render();}});
 window.keeperHTML=keeperHTML; /* v1.91.491: the camp's staff tab shows the keeper too */
 {const orow=petsRowHTML;petsRowHTML=function(){try{if(typeof G!=="undefined"&&G)keeperWeek(G);}catch(e){}return orow.apply(this,arguments);};}
-try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX};}catch(e){}
+/* ================= v1.91.587 (Man, 29 Dec: "a pet that isn't happy makes trouble, right? and a happy one could bring a light bonus, by letter") =================
+   Happy pets (joy 80+) write to the manager every 6–8 weeks: one letter for all of them, something small inside. A pet left under 30 two weeks running does a small mischief (a few hundred baht,
+   never when the camp is short, one at a time, a month apart) and the letter's button goes straight to playing with it. */
+const PMAIL={
+ dog:{h:[["Woof! I found Auntie Taew's purse at the market and brought it back. She gave me a reward. I stopped for a sausage. The rest is for you.",{c:500}],["Woof! I guarded every shoe last night, so everyone slept well. No thanks needed. Meatballs will do.",{f:3}]],b:[" dug a hole in the middle of the yard and I stepped right in. This is what the soil cost. My ankle is free of charge.",300]},
+ cat:{h:[["Meow. Found something shiny under the cabinet. I am bored of it, so it is yours. The gecko on your pillow, though, that one is a real gift.",{d:5}],["Meow. Today everyone may rub my belly for three seconds. I promise nothing about the fourth.",{m:3}]],b:[" scratched the bag open and the stuffing came down like snow. The kids loved it. I had to get it sewn up.",400]},
+ rooster:{h:[["Cock-a-doodle! I woke the market every day this week. The sellers put money together for me. They said it is my fee to stop.",{c:400}],["Cock-a-doodle! I hit my highest note today. The whole camp stood and clapped. Some still had their eyes closed.",{m:3}]],b:[" crowed at one, two and half past three. A neighbor threw a shoe and hit our window, so we need new glass. We kept the shoe.",400]},
+ turtle:{h:[["…I found something shiny at the pond. I set off last month to bring it to you. I just got here.",{d:5}],["…I taught everyone to breathe slowly, like me. Three fell asleep. I call that a success.",{f:3}]],b:[" slept across the bathroom door all night. Someone tripped and broke the basin, so we need a new one. The turtle is perfectly fine.",300]},
+ otter:{h:[["Squeak! I dived and found a can of coins. I washed them too. There was one pretty stone. That one is mine.",{c:500}],["Squeak! I floated on my back hugging a rock today. The pier was packed. Everyone went home smiling.",{m:3}]],b:[" played with the tap all night. The training yard became a pool, and the water bill came this morning.",400]},
+ mudlek:{h:[["Mrow. Every cat on the street paid me for protection. One bag of shiny things. Some for the camp, the rest is Fah's.",{d:5}],["Mrow. Watched Fah train all week. She passes. The others will do.",{m:3}]],b:[" picked a fight with the cat next door and won easily. Three of their flower pots lost.",300]},
+ stray:{h:[["Woof! I chased a delivery truck and a crate fell off, so I guarded it until they came back. They paid me for it.",{c:400}],["Woof! I lay on everybody's feet today, ten minutes each. Warm, right?",{f:3}]],b:[" hid everyone's running shoes. We only found the left ones, so the whole camp needs new pairs.",500]},
+ piglet:{h:[["Oink! I dug behind the kitchen and found a piggy bank. Scared me, I thought it was family. There was money inside!",{c:300}],["Oink! I raced the fighters and won. The prize was a watermelon. Everyone gets one bite.",{m:3}]],b:[" ate every receipt from this month. I had to go to each shop and ask for new ones.",200]}};
+const PM_HAPPY=80,PM_SAD=30,pmPick=L=>L[Math.floor(Math.random()*L.length)];
+function petMailWeek(G){if(!G||G.casual||typeof addMail!=="function")return;const w=gameWeek(G),M=G.petM=G.petM||{n:w+2,bad:-9},P=pv(G).filter(p=>PMAIL[p.k]&&!away(G,p));
+  for(const p of P)p.sad=(p.joy??60)<PM_SAD?(p.sad||0)+1:0;
+  const S=P.filter(p=>p.sad>=2);
+  if(S.length&&w-M.bad>=4&&G.cash>=3000){const p=pmPick(S),[t,c]=PMAIL[p.k].b;M.bad=w;p.sad=0;G.cash-=c;
+    addMail(G,{kind:"camp",ev:"pet",bad:1,pk:p.k,pn:p.name,cost:c,from:"Kru Daeng",title:`${p.name} made a mess`,body:`${p.name}${t}`});return;}
+  if(w<M.n)return;const H=P.filter(p=>p.joy>=PM_HAPPY);if(!H.length)return;
+  const p=pmPick(H),L=PMAIL[p.k].h.map((x,i)=>i).filter(i=>p.k+i!==M.last),i=pmPick(L),[t,g]=PMAIL[p.k].h[i],O=H.filter(x=>x!==p).slice(0,3).map(x=>x.name);M.last=p.k+i;M.n=w+6+Math.floor(Math.random()*3);
+  addMail(G,{kind:"camp",ev:"pet",pk:p.k,pn:p.name,gift:{...g,x:O.length*100},pals:O,from:p.name,title:`A letter with paw prints from ${p.name}`,body:t});}
+{const _w=petsWeekly;petsWeekly=function(G){_w(G);try{petMailWeek(G);}catch(e){console.error("pet mail",e);}};}
+const pmGift=g=>[g.c?`+${fmt(g.c)}`:"",g.d?`Stardust ✦${g.d}`:"",g.m?`Morale for everyone +${g.m}`:"",g.f?`Everyone's fatigue −${g.f}`:"",g.x?`from its friends +${fmt(g.x)}`:""].filter(Boolean).join(" · ");
+{const _a=campMailAct;campMailAct=function(m){if(!m||m.ev!=="pet")return _a.apply(this,arguments);const i=pv(G).findIndex(p=>p.k===m.pk),p=pv(G)[i];
+  if(m.bad){m.done=true;return `<div class="ptm">${petThumb(m.pk,"big")}<p class="lamt pay">−${fmt(m.cost)}</p></div>${p?`<button class="btn primary" data-act="petgo2" data-v="${i}">Go play with ${esc(p.name)}</button>`:""}`;}
+  return `<div class="ptm">${petThumb(m.pk,"big")}<p><small>Translated by Rin</small>${m.done?"Claimed":pmGift(m.gift)}</p></div>${m.done?"":`<button class="btn primary" data-act="petmail" data-v="${m.id}">Take it</button>`}`;};}
+Object.assign(ACT,{petgo2:d=>{UI.modal={type:"pets",i:+d.v};render();petCall(+d.v);},
+  petmail:d=>{const m=(G.mail||[]).find(x=>x.id===d.v);if(!m||m.done||!m.gift)return;const g=m.gift;m.done=true;G.cash+=(g.c||0)+(g.x||0);if(g.d)G.dust=(G.dust||0)+g.d;
+    for(const f of roster(G)){if(g.m)f.morale=clamp((f.morale||0)+g.m,0,100);if(g.f)f.fatigue=clamp((f.fatigue||0)-g.f,0,100);}AU.sfx("gift");setTimeout(()=>AU.petVoice&&AU.petVoice(m.pk),200);toast(pmGift(g));save();render();}});
+try{window.PETX={petsWeekly,petPlayMode,pst,petXP,PX,petMailWeek};}catch(e){}
 })();
 
 function petCall(i){const p=(typeof G!=="undefined"&&G&&G.pets||[])[i];if(p&&AU.petVoice)AU.petVoice(p.k);}
