@@ -16,7 +16,7 @@ const CA_SPOT={3:["a","b"],4:["a","c","b"],5:["a","d","c","b"]};
 /* v1.91.578 (Man, 29 Dec: "a yard behind the camp — more room for them to walk, one continuous place, nothing hiding anything, a button to go and look"):
    the camp is now two pictures wide. In front: the hall, the dorm, the old hermit's shrine between them and the ring, the lesson yard clear of the gate. Behind: everything else, each on a plot of its own
    that is staked out until it is built, with the trophy corner among them and the one running path up the hill at the far end. Mountains, grass, clouds and the running track carry on across the seam. */
-const CB_LOT={hall:[74,79,.95],classroom:[125,79,.95],video:[180,79,.95],recovery:[234,79,.95],sauna:[29,121,1.15],airgym:[83,121,1.15],clinic:[143,121,1.15],kitchen:[226,121,1.15]},CB_K=Object.keys(CB_LOT);
+const CB_LOT={hall:[74,79,.95],classroom:[125,79,.95],video:[180,79,.95],recovery:[234,79,.95],sauna:[284,79,.95],shop:[33,121,1],airgym:[83,121,1.15],clinic:[143,121,1.15],kitchen:[226,121,1.15]},CB_K=Object.keys(CB_LOT); /* v1.91.584 (Man, 29 Dec: "the shop could stand behind the camp, too many pictures and the buttons hide the camp"): the shop has the first lot, the sauna moved up to the end of the hill path */
 const CB={cam:0,from:0,t0:-1e9,to:0},CB_MS=1350; /* v1.91.578 (Man, 29 Dec: "let it slide over slowly"): the hills go slower than the camp, leaves blow past on the way */
 const cbOn=G=>!!(G&&G.fac&&!G.noCoach&&!caFailed&&!(typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp)&&(campLevel(G)>=2||[...CB_K,"hill"].some(k=>(G.fac[k]||0)>0)));
 const cbSum=G=>[...CB_K,"hill"].reduce((a,k)=>a+((G.fac&&G.fac[k])||0),0);
@@ -29,10 +29,10 @@ const CA_RING_YARD={xsanta:"xsanta",xever:"xever",xcandy:"xcandy",xstar:"xstar",
 const CA_MOD=new Set(["dorm_3","dorm_4","dorm_5","fac_hall","fac_recovery","fac_classroom","fac_sauna","fac_brand"]);
 /* v1.91.580 (Man, 29 Dec: Codex drew every building again, one picture per level): a building looks different after every upgrade. FU = pictures per building, FU_PX = their pixels per camp unit
    (the picture of each level shares one frame, so it grows in place). The Christmas camp keeps its own drawings. */
-const FU={gym:3,recovery:3,classroom:4,brand:4,dorm:6,shop:3,kitchen:2,hill:2,video:2,ring:2,clinic:2,shrine:1,van:2,sauna:2,lights:2,hall:2,airgym:1,floodwall:2,purifier:1,aircon:1,retreat:1},FU_PX={hall:10.1,classroom:8.4,video:8.9,recovery:9.9,sauna:11.4,clinic:11.2,kitchen:8.9};
+const FU={gym:3,recovery:3,classroom:4,brand:4,dorm:6,shop:3,kitchen:2,hill:2,video:2,ring:2,clinic:2,shrine:1,van:2,sauna:2,lights:2,hall:2,airgym:1,floodwall:2,purifier:1,aircon:1,retreat:1},FU_PX={hall:10.1,classroom:8.4,video:8.9,recovery:9.9,sauna:11.4,clinic:11.2,kitchen:8.9,shop:7.7};
 ["fu_dorm_4","fu_dorm_5","fu_recovery_2","fu_recovery_3","fu_classroom_1","fu_classroom_2","fu_classroom_3","fu_classroom_4","fu_hall_1","fu_hall_2","fu_sauna_1","fu_sauna_2"].forEach(n=>CA_MOD.add(n));
 const fuLv=(k,l)=>k==="dorm"?Math.max(1,Math.min(6,l+1)):k==="classroom"?(l>=9?4:l>=6?3:l>=3?2:1):Math.max(1,Math.min(FU[k]||1,l)),fuName=(k,l)=>"fu_"+k+"_"+fuLv(k,l);
-const caXmas=()=>typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false),caB=(k,l)=>FU_PX[k]&&!caXmas()?fuName(k,l||1):"fac_"+k,caPx=n=>n.startsWith("fu_")&&FU_PX[n.split("_")[1]]||CA_PX;
+const caXmas=()=>typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false),caB=(k,l)=>FU_PX[k]&&(k==="shop"||!caXmas())?fuName(k,l||1):"fac_"+k,caPx=n=>n.startsWith("fu_")&&FU_PX[n.split("_")[1]]||CA_PX;
 let caMod=false;
 const caName=n=>typeof G!=="undefined"&&G&&!G.casual&&CA_MOD.has(n)&&campLevel(G)>=4?n+"_m":n;
 const CA_XB=new Set(["gym_0","gym_1","gym_2","gym_3","gym_4","dorm_0","dorm_1","dorm_2","dorm_3","dorm_4","dorm_5","fac_airgym","fac_brand","fac_classroom","fac_clinic","fac_hall","fac_hill","fac_kitchen","fac_recovery","fac_sauna","fac_video","shrine_por_kae","shrine_tanee","pole"]);
@@ -215,7 +215,7 @@ function campArt(ctx,G,t){
       /* steps down from the terrace, and the path along the houses */
       const pv=["#e4cca6","#dcc29a","#ebd6b4"],dt=["#b97a4e","#ad6f45","#c58658"],PV=rich?pv:dt,PE=rich?"#fff3d8":"#d79b6c",PD=rich?"#b8976a":"#8a5433";
       for(let i=0;i<13;i++){const y=79+i*3.1,w=13+i*.35,x=183.5-w/2;R(x-1.4,y,1.4,3.3,rich?"#c6a274":"#6b4a2e");R(x+w,y,1.4,3.3,rich?"#c6a274":"#6b4a2e");R(x,y,w,1.5,rich?"#fff0cf":"#d8b083");R(x,y+1.5,w,1.7,rich?"#cfae7e":"#94643c");}
-      R(60,79,202,1,PE);R(60,80,202,2.6,PV[0]);R(60,82.6,202,.6,PD);for(let x=62;x<258;x+=6)R(x+rr()*3,80.4,2,.6,PV[1]);
+      R(60,79,244,1,PE);R(60,80,244,2.6,PV[0]);R(60,82.6,244,.6,PD);for(let x=62;x<300;x+=6)R(x+rr()*3,80.4,2,.6,PV[1]);
       if(!rich){c.save();c.beginPath();c.ellipse(30*S,124*S,9*S,4*S,0,0,7);c.rect(30*S,120*S,290*S,8*S);c.clip();tile("ground_dirt",0,120,320,128,X0);c.restore();}else R(20,119.2,1,9.4,PE);R(rich?20:29,119.2,300,.8,PE);if(rich)for(let y=120,q=0;y<128;y+=4,q++)for(let x=21+(q%2?0:-4);x<320;x+=8){const xx=Math.max(21,x);R(xx,y,8-(xx-x),4,PV[Math.floor(rr()*3)]);R(x+7.6,y,.4,4,PD);R(x,y+3.6,8,.4,PD);}R(rich?20:29,128,300,.8,PD);
       /* the round training floor */
       const el=(cx,cy,rx,ry,col)=>{c.fillStyle=col;for(let y=-ry;y<=ry;y+=.5){const hw=rx*Math.sqrt(Math.max(0,1-y*y/ry/ry));c.fillRect(Math.round((cx-hw)*S),Math.round((cy+y)*S),Math.round(hw*2*S),Math.max(1,Math.round(.5*S)));}};
@@ -226,25 +226,25 @@ function campArt(ctx,G,t){
         for(const [a,b] of [[x-.6,y-4],[x+w-1,y-4],[x-.6,y+h-6],[x+w-1,y+h-6]]){R(a,b,1.6,6.5,"#5a3a20");R(a,b,.6,6.5,"#c89a62");R(a,b,1.6,1,"#e23b4e");}R(x,y+h-4.4,w,.5,"#f4ead2");R(x,y-2.4,w,.5,"#d9ccb0");}
       const tint={night:"rgba(10,12,40,.55)",rain:"rgba(40,50,70,.3)",sunset:"rgba(120,60,90,.18)",dawn:"rgba(140,90,120,.15)"}[mood];
       if(tint){c.globalCompositeOperation="source-atop";c.fillStyle=tint;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalCompositeOperation="source-over";}}));
-    /* the running path up the hill leaves the picture at the far end */
+    for(const k of CB_K)if(own(k)||up(k)){const [cx,bot,sc]=CB_LOT[k],n=caB(k,p.F[k]),[w,h]=dimOf(n,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put(n,cx-w/2,bot,sc);if(k==="shop"&&own(k)&&typeof stfDraw==="function")stfDraw({ctx,S,G,t,P,EX,cx,bot,w,h,lv:p.F.shop,rest:!(SH&&csIt(SH,"shop")),NIGHT,RAIN,LIGHTS});if(k==="clinic"&&n.startsWith("fu_")&&!(SH&&csIt(SH,"clinic"))){ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#1d7467";ctx.font=`700 ${5*S}px "Pixelify Sans","Chakra Petch",sans-serif`;ctx.fillText("CLINIC",cx*S,(bot-h*.672)*S);ctx.restore();}if(k==="airgym"&&own(k)&&typeof dsIn==="function")dsGlass(ctx,G,t,S,dsIn(G,campPeople(G),{two:true}),cx-w/2,bot-h,sc,caImg("fac_airgym"),NIGHT);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);if(k==="sauna")puffs(cx-w*.25,bot-h*.92,"#f4f4f4",2);}
+    /* the running path up the hill leaves the picture at the far end, in front of the sauna */
     if(p.hill||up("hill")){const n=p.hill>=2?"trail":"fac_hill",sc=p.hill>=2?1.1:46/36,[w]=dimOf(n,sc);put(n,323-w,121,sc);}
-    for(const k of CB_K)if(own(k)||up(k)){const [cx,bot,sc]=CB_LOT[k],n=caB(k,p.F[k]),[w,h]=dimOf(n,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put(n,cx-w/2,bot,sc);if(k==="airgym"&&own(k)&&typeof dsIn==="function")dsGlass(ctx,G,t,S,dsIn(G,campPeople(G),{two:true}),cx-w/2,bot-h,sc,caImg("fac_airgym"),NIGHT);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);if(k==="sauna")puffs(cx-w*.25,bot-h*.92,"#f4f4f4",2);}
     LIGHTS.push([183,100,20,.6],[264,132,34,.8],[296,100,22,.5]);
-    if(p.lights)for(const px of [46])put("pole",px,124,.85,null,(w,h)=>LIGHTS.push([px+w/2,125-h+4,14,1.4],[px+w/2,134,40,1]));
+    if(p.lights)for(const px of [own("shop")?107:46])put("pole",px,124,.85,null,(w,h)=>LIGHTS.push([px+w/2,125-h+4,14,1.4],[px+w/2,134,40,1]));
     /* a second beam with two bags */
     const [bw,bh]=dimOf("beam"),bx0=243,bbot=150,bagX=j=>bx0+bw*(.5+(j-.5)*.36),hL=caBagHit(t,0,1),hR=caBagHit(t,1,1);
     EX.push({y:146,f:()=>{caShadow(ctx,S,bx0,bbot,bw);spr(ctx,"beam",bx0,bbot);}});
     for(let j=0;j<2;j++){const bx=bagX(j)-4,by=bbot-bh*.8;EX.push({y:146.5,f:()=>{let a=Math.sin(t/350+j+2)*(RAIN?.05:.024);if(!RAIN){if(hL!=null)a-=caBagSwing(hL-j*70)*[1,.45][j];if(hR!=null)a+=caBagSwing(hR-(1-j)*70)*[1,.45][1-j];}
       ctx.save();ctx.translate((bx+4)*S,by*S);ctx.rotate(a);ctx.translate(-(bx+4)*S,-by*S);spr(ctx,"bag_"+p.bags,bx,by+24,1);ctx.restore();if(!RAIN){if(j===0&&hL!=null)caBagStar(P,bx-.5,by+13,hL,1);if(j===1&&hR!=null)caBagStar(P,bx+8.5,by+13,hR,-1);}}});}
     /* hand wraps drying on a line */
-    EX.push({y:146,f:()=>{for(const x of [9,49]){P(x,124,1.8,22,"#3a2414");P(x,124,.7,22,"#a9764a");P(x-.6,123.4,3,1.2,"#3a2414");}for(let i=0;i<20;i++)P(10.5+i*2,126+Math.sin(i/19*Math.PI)*2.2,2.1,.5,"#f0e6d0");
+    if(!own("shop"))EX.push({y:146,f:()=>{for(const x of [9,49]){P(x,124,1.8,22,"#3a2414");P(x,124,.7,22,"#a9764a");P(x-.6,123.4,3,1.2,"#3a2414");}for(let i=0;i<20;i++)P(10.5+i*2,126+Math.sin(i/19*Math.PI)*2.2,2.1,.5,"#f0e6d0");
       ["#e23b4e","#f7efe0","#3a78d8","#ffc93d","#e23b4e","#58b868"].forEach((col,i)=>{const x=13.5+i*6,y0=126.5+Math.sin((x-10)/39*Math.PI)*2.2,h=9+(i*5)%4;for(let j=0;j<h;j++){const sw=Math.sin(t/420+i*.9+j*.35)*(j/h)*(RAIN?1.8:1.1);P(x+sw,y0+j,3.2,1.1,col);P(x+sw,y0+j,.6,1.1,"rgba(255,255,255,.35)");if(j===h-1)P(x+sw,y0+j,3.2,.6,"rgba(0,0,0,.25)");}});}});
     {const n="track_"+p.track,i=caImg(n),[w,h]=dimOf(n),sx=i.naturalWidth*.12,sw=i.naturalWidth*.76,tw2=w*.76;ctx.imageSmoothingEnabled=true;for(let x=X0-2;x<320;x+=tw2-1)if(x>-tw2)ctx.drawImage(i,sx,0,sw,i.naturalHeight,Math.round(x*S),Math.round((180-h)*S),Math.round(tw2*S)+1,Math.round(h*S));}
-    const low=["sauna","airgym","clinic","kitchen"].filter(own),BL={area:1,two:true,drill:[96,16,124],stu:[70,126,232,146],coach:[84,118,214,128],staff:[64,124,240,142],player:[86,128,214,142],dog:[30,156,290,166],hens:[222,164],ring:[-400,80],bag:[bagX(0)-19,bbot+1],bags:[[bagX(0)-19,bbot+1],[bagX(1)+19,bbot+1,1]],doors:low.map(k=>[CB_LOT[k][0],136]),extra:EX,
+    const low=["airgym","clinic","kitchen"].filter(own),BL={area:1,two:true,drill:[96,16,124],stu:[70,126,232,146],coach:[84,118,214,128],staff:[64,124,240,142],player:[86,128,214,142],dog:[30,156,290,166],hens:[222,164],ring:[-400,80],bag:[bagX(0)-19,bbot+1],bags:[[bagX(0)-19,bbot+1],[bagX(1)+19,bbot+1,1]],doors:low.map(k=>[CB_LOT[k][0],136]),extra:EX,
       pet:k=>({cat:[80,124,200,130],dog:[70,140,220,152],rooster:[190,136,240,150],turtle:[60,150,130,156],otter:[150,146,240,154]})[k],mood,phase:campPhase(),fbKey:"art"};
     if(typeof dsOn==="function"&&dsOn(G))BL.says=["ฮึบ!","สู้ ๆ",...DS_SAY,"อีกลูก!"];
     if(RAIN){const xs=low.map(k=>CB_LOT[k][0]),a=low.length?[Math.min(...xs)-22,120,Math.max(...xs)+22,125]:[246,146,284,150];Object.assign(BL,{shelter:a,says:["ฝนตก~","เปียกหมด!","รอฝนหยุด"],coach:[a[0]-10,94,a[2]-10,97],staff:[a[0]-10,96,a[2]-10,99],player:[a[0]-10,96,a[2]-10,99]});}
-    if(SH&&(BL.cheer=csCheer(SH,1)))BL.says=CS_SAY;if(window.__campEmpty)BL.empty=1;cv.__caBk=1;p.bk=1;BL.post=()=>{for(const e of EXL)e.f();EXL.length=0;caLight(ctx,S,t,mood,LIGHTS,p,XF);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);p.bk=0;};
+    if(SH&&(BL.cheer=csCheer(SH,1)))BL.says=CS_SAY;if(window.__campEmpty)BL.empty=1;cv.__caBk=1;p.bk=1;BL.post=()=>{for(const e of EXL)e.f();EXL.length=0;caLight(ctx,S,t,mood,LIGHTS,p,XF);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);if(typeof stfSay==="function")stfSay(ctx,S,P,t);p.bk=0;};
     campYard(ctx,G,t,S,P,BL);}
   if(cam<=0&&pOld){/* the new camp left of the light, the old one right of it */const X=SH.t<SH.lt?-60:csEdge(SH),pn=p,side=(a,b,q)=>{p=q;caMod=q.top>=4;ctx.save();ctx.beginPath();ctx.moveTo((a+14.4)*S,0);ctx.lineTo((b+14.4)*S,0);ctx.lineTo((b-14.4)*S,180*S);ctx.lineTo((a-14.4)*S,180*S);ctx.closePath();ctx.clip();LIGHTS=SKYL.slice();EX=[];front();ctx.restore();};
     if(X<340)side(X,400,pOld);if(X>-20)side(-80,X,pn);p=pn;caMod=p.top>=4;csSweep(ctx,S,SH);}
@@ -291,7 +291,7 @@ function caLight(ctx,S,t,mood0,LIGHTS,p,XF){let mood=mood0;const RAIN=mood==="ra
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c.dark,0,0,320*S,180*S);ctx.globalCompositeOperation="lighter";ctx.drawImage(c.warm,0,0,320*S,180*S);ctx.restore();}
 
 /* the button on the picture, and which yard everybody is in */
-function cbBtn(G){if(!cbOn(G))return "";const b=!!UI.campBack,nw=!b&&cbSum(G)>((G.flags&&G.flags.cbSeen)||0);return `<button class="cbgo${b?" b":""}${nw?" nw":""}" data-act="campback" aria-label="${b?"กลับไปหน้าค่าย":"ไปดูหลังค่าย"}"><i aria-hidden="true"></i><span>${b?"หน้าค่าย":"หลังค่าย"}</span></button>`;}
+function cbBtn(G){if(!cbOn(G))return "";const b=!!UI.campBack,nw=!b&&cbSum(G)>((G.flags&&G.flags.cbSeen)||0),mini=!nw&&((G.flags&&G.flags.cbN)||0)>2;/* the word goes once the way is known, so the button hides less of the camp */return `<button class="cbgo${b?" b":""}${nw?" nw":""}${mini?" mini":""}" data-act="campback" aria-label="${b?"กลับไปหน้าค่าย":"ไปดูหลังค่าย"}"><i aria-hidden="true"></i><span>${b?"หน้าค่าย":"หลังค่าย"}</span></button>`;}
 /* a walker who has no story of her own (the coach, trainers, pets) spends part of the time on each side: [how far in from the edge 0..1, facing left] or null when away */
 function cbStay(L,k,t){if(!L.two)return [1,null];const P=104000,s=(t+k*17011)%P,a=P*.6,W=4200;if(!L.area){if(s>=a)return null;return s<W?[Math.max(.001,s/W),true]:a-s<W?[(a-s)/W,false]:[1,null];}if(s<a)return null;return s-a<W?[Math.max(.001,(s-a)/W),false]:P-s<W?[(P-s)/W,true]:[1,null];}
 const cbX=(L,x,u)=>{const E=L.area?-22:338;return E+(x-E)*u;};
@@ -303,7 +303,7 @@ function cbArea(p,t,L,PPL){const FB=fbStore(L),id=p.f.id,st=FB[id]||(FB[id]={}),
   if(st.ar!==A){st.ar=A;st.pos=[A?-14:334,146+hashStr(id+Math.floor(t))%24];st.act=null;st.with=null;st.arE=t+45000+Math.random()*50000;return A;}
   if(st.act!=="go")Object.assign(st,{act:"go",end:Infinity,with:null,here:false,onTrack:false,at:[A?-18:338,150+hashStr(id)%22]});return st.ar;}
 function cbGone(st,t){st.ar=1-(st.ar||0);st.act=null;st.end=0;st.pos=[st.ar?-14:334,st.pos[1]];st.arE=t+45000+Math.random()*50000;}
-function cbGo(b){UI.campBack=!!b;if(b&&G&&G.flags)G.flags.cbSeen=cbSum(G);const e=document.querySelector(".cvbox>.cbgo");if(e)e.outerHTML=cbBtn(G);if(typeof startLoops==="function"&&JUICE_RM())startLoops();}
+function cbGo(b){UI.campBack=!!b;if(b&&G&&G.flags){G.flags.cbSeen=cbSum(G);G.flags.cbN=Math.min(9,(G.flags.cbN||0)+1);}const e=document.querySelector(".cvbox>.cbgo");if(e)e.outerHTML=cbBtn(G);if(typeof startLoops==="function"&&JUICE_RM())startLoops();}
 /* a sideways swipe on the picture does the same as the button */
 if(typeof document!=="undefined"){let q=null;document.addEventListener("touchstart",e=>{const c=e.target&&e.target.closest&&e.target.closest(".camp-wrap .cvbox");q=c&&e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
   document.addEventListener("touchend",e=>{const t=e.changedTouches[0],o=q;q=null;if(!o||!t||typeof HD!=="undefined"&&(HD.mode||HD.own)||!cbOn(G)||UI.modal||UI.scene)return;const dx=t.clientX-o[0],dy=t.clientY-o[1];if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*2||(dx<0)===!!UI.campBack)return;cbGo(dx<0);AU.sfx("whup");buzz(8);},{passive:true});}

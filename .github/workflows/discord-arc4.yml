@@ -1,0 +1,43 @@
+name: Rin announces the four regions
+# Man (29 Dec 2026): Rin's post with the four champions in the announcement room when the chapter opens, 30 Dec 2026 18:00 Thailand time.
+# Scheduled runs arrive 4-10 h late, so several are asked for; the script waits for 18:00, posts once and does nothing on any other day.
+on:
+  schedule:
+    - cron: '13 21 29 12 *'
+    - cron: '37 23 29 12 *'
+    - cron: '19 1 30 12 *'
+    - cron: '43 2 30 12 *'
+    - cron: '11 4 30 12 *'
+    - cron: '39 5 30 12 *'
+    - cron: '17 7 30 12 *'
+    - cron: '47 8 30 12 *'
+    - cron: '23 10 30 12 *'
+    - cron: '9 11 30 12 *'
+    - cron: '41 12 30 12 *'
+    - cron: '53 13 30 12 *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = look at the room, send nothing · send = post (waits for 18:00 if it is earlier that day)'
+        default: check
+        type: choice
+        options: [check, send]
+permissions:
+  contents: read
+concurrency:
+  group: arc4-announce
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Post
+        env:
+          DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
+          MODE: ${{ inputs.mode || 'send' }}
+        run: node tools/discord-arc4.js --$MODE

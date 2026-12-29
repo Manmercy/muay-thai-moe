@@ -2107,6 +2107,7 @@ function weekFinish(G){staffCourseWeek(G);if(G.kids){const r=kidsActive(G).reduc
   if(G.loan>0&&G.week%4===0)G.loan=Math.round(G.loan*(1+loanRate(G))/100)*100; // v1.33: the helmet gang's quick cash grows 10% every 4 weeks
   for(const f of roster(G))if(G.cash>=0)f.trust=clamp(f.trust+.5,0,100);
   G.negWeeks=G.cash<0?G.negWeeks+1:0;
+  if(G.demo&&G.cash<0){G.cash=20000;G.negWeeks=0;G.log.push("主办方又给了฿20,000路费，试玩可以继续");}/* v1.91.583 (play-test): the demo could go bankrupt after a dozen idle weeks and end on "the camp has closed" */
   if(G.cash<0&&G.diff!=="easy"&&!G.casual&&!(G.flags.bustMail>=absWeek(G)-12)&&typeof addMail==="function"){G.flags.bustMail=absWeek(G);addMail(G,{kind:"letter",from:"丹师傅",title:"紧急！拳馆的钱变成负数了",body:"经理，拳馆的钱变成负数了。我直说，有两条规矩要记住。第一，负债超过4万铢，拳馆马上关门。第二，连续4周负数而且超过1万铢，也一样关门。拳馆一关，这个存档就会消失。最快弄到钱的办法，是接有奖金的比赛、借紧急贷款，或者在财务页面减少开支。画面上方的红条随时能看还剩几周 — 丹师傅"});} /* v1.91.495: one letter per spell in the red (again after 12 weeks) */
   const prog=(()=>{if(!G.snap){G.snap={week:gameWeek(G),a:Object.fromEntries(roster(G).map(f=>[f.id,{...f.a}]))};return null;}
     if(gameWeek(G)-G.snap.week<4)return null;const out=roster(G).filter(f=>G.snap.a[f.id]).map(f=>({id:f.id,before:G.snap.a[f.id]}));
@@ -7662,9 +7663,11 @@ function campYard(ctx,G,t,S,P,L){
     D.push({y:fy,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,csh,row,fr,(cw.x+10+cl[0])*S,(fy-cl[1])*S,44*S,cw.flip);mask(csh,row,fr,(cw.x+10+cl[0])*S,(fy-cl[1])*S,44*S,cw.flip);}});}
   else chib(COACH_LOOK,"coach",cw.x,cw.y,.85,cw.flip,cw.moving?Math.floor(t/140)%2:Math.floor(t/500)%2);
   // v1.23: hired trainers walk the yard with their own pixel sprites
-  (G.staff||[]).forEach((k,i)=>{const a=wander(500+i,t+i*1300,L.staff,3900+i*300);if(L.two){const q=cbStay(L,5+i*3,t);if(!q)return;if(q[0]<1){a.x=cbX(L,a.x,q[0]);a.flip=q[1];a.moving=true;}}const sf={id:"staff_"+k,canon:false};const ph=hashStr(sf.id)%2000;
+  /* v1.91.582 (Man: "do the people I hired walk around the camp?"): the teachers of the little ones stay with the class, Pook follows the pets; whoever is away on a course is not here */
+  const away=typeof staffAway==="function"?k=>staffAway(G,k):()=>0,p0=(G.pets||[])[0];
+  [...(G.staff||[]).map(k=>[k,L.staff]),...(G.kids||[]).map(k=>[k,L.stu]),...(G.petKeeper&&G.petKeeper.lv?[["spook",p0&&L.pet&&L.pet(p0.k)||L.dog||L.staff]]:[])].filter(q=>!away(q[0])).forEach(([k,bx],i)=>{const a=wander(500+i,t+i*1300,bx,3900+i*300);if(L.two){const q=cbStay(L,5+i*3,t);if(!q)return;if(q[0]<1){a.x=cbX(L,a.x,q[0]);a.flip=q[1];a.moving=true;}}const sf={id:"staff_"+k,canon:false};const ph=hashStr(sf.id)%2000;
     const row=a.moving?"walk":Math.floor((t+ph)/2600)%3===2?"guard":"idle";const fr=Math.floor(t/(row==="idle"?260:150))%4;
-    D.push({y:a.y+24,f:()=>{ctx.imageSmoothingEnabled=true;const own=STAFF_ART.includes(k)?img("staff_"+k+"_sheet.webp"):null;const ss=own&&own.complete&&own.naturalWidth?own:sheetFor(sf);drawFrame(ctx,ss,ROW[row],fr,(a.x+10)*S,(a.y+24)*S,30*S,a.flip);mask(ss,ROW[row],fr,(a.x+10)*S,(a.y+24)*S,30*S,a.flip);}});});
+    D.push({y:a.y+24,f:()=>{ctx.imageSmoothingEnabled=true;const own=STAFF_ART.includes(k)?img("staff_"+k+"_sheet.webp"):null;const ss=own&&own.complete&&own.naturalWidth?own:sheetFor(sf);const sz=L.fbKey==="art"?((ss.naturalWidth||ss.width||0)>=1024?42:37):30;drawFrame(ctx,ss,ROW[row],fr,(a.x+10)*S,(a.y+24)*S,sz*S,a.flip);mask(ss,ROW[row],fr,(a.x+10)*S,(a.y+24)*S,sz*S,a.flip);}});});
   if(G.avatar){const pw=wander(31,t,L.player,5200);POS.me=[pw.x+10,pw.y-2];POS.meFoot=[pw.x+10,pw.y+27];chib(G.avatar,"player",pw.x,pw.y,.85,pw.flip,pw.moving?Math.floor(t/130)%2:Math.floor(t/420)%2);}
   // v1.51: adopted pets roam the yard (the stray soi dog stays until a dog is adopted)
   (G.pets||[]).forEach((p,i)=>{const w=wander(600+i*13,t+i*900-hl(p.k==="dog"?"d":p.k),(L.pet&&L.pet(p.k))||PET_BOX[p.k]||[20,150,300,170],PET_SPD[p.k]||3000);if(L.two){const q=cbStay(L,4+i*5,t-hl(p.k==="dog"?"d":p.k));if(!q)return;if(q[0]<1){w.x=cbX(L,w.x,q[0]);w.flip=q[1];w.moving=true;}}const px=w.x,py=w.y,fl=w.flip?-1:1,wd=p.k==="dog"?15:11,Z=2;
@@ -8061,7 +8064,7 @@ function mountCanvases(){
       let sp=null;if(!mode&&typeof spPose==="function"){sp=spPose(f,row,t);row=sp.row;}const fr=Math.floor(t/(row==="idle"?260:150))%4;x.imageSmoothingEnabled=!cv.dataset.px;
       if(cv.dataset.half){const hh=cv.width*HALF_K;drawFrame(x,sheetFor(f),ROW[row],fr,cv.width*(cv.dataset.flip==="1"?.54:.46),cv.height*.2+.816*hh,hh,cv.dataset.flip==="1");return;} /* v1.91.512: poster — upper body fills the canvas */
       if(cv.dataset.floor){x.fillStyle="rgba(0,0,0,.25)";x.beginPath();x.ellipse(cv.width/2,cv.height*.93,cv.width*.28,cv.height*.035,0,0,7);x.fill();}
-      if(sp&&sp.m){x.save();x.translate(0,cv.height*.95*(1-sp.sy)-sp.dy*cv.height/150);x.scale(1,sp.sy);}drawFrame(x,sheetFor(f),ROW[row],cv.dataset.outfit?0:fr,cv.width/2,cv.height*.95,cv.height*.95,cv.dataset.flip==="1");if(sp&&sp.m){x.restore();if(sp.m==="tired")spSweat(x,cv.width,cv.height,t);}if(cv.dataset.sil){x.save();x.globalCompositeOperation="source-in";x.fillStyle="#0a0714";x.fillRect(0,0,cv.width,cv.height);x.restore();}});}); /* v1.91.571: a locked outfit is a solid shadow. Canvas filters do nothing on iPhones, so players there saw every locked outfit in full colour */
+      if(sp&&sp.m){x.save();x.translate(0,cv.height*.95*(1-sp.sy)-sp.dy*cv.height/150);x.scale(1,sp.sy);}drawFrame(x,sheetFor(f),ROW[row],cv.dataset.outfit&&!cv.dataset.live?0:fr,cv.width/2,cv.height*.95,cv.height*.95,cv.dataset.flip==="1");if(sp&&sp.m){x.restore();if(sp.m==="tired")spSweat(x,cv.width,cv.height,t);}if(cv.dataset.sil){x.save();x.globalCompositeOperation="source-in";x.fillStyle="#0a0714";x.fillRect(0,0,cv.width,cv.height);x.restore();}});}); /* v1.91.571: a locked outfit is a solid shadow. Canvas filters do nothing on iPhones, so players there saw every locked outfit in full colour */
   document.querySelectorAll("canvas[data-staff]").forEach(cv=>{const x=cv.getContext("2d");const pf={id:"staff_"+cv.dataset.staff,canon:false};const ph=hashStr(pf.id)%2000;
     LOOPS.add(t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);const row=Math.floor((t+ph)/2600)%3===2?"guard":"idle";const fr=Math.floor(t/(row==="idle"?260:150))%4;
       x.fillStyle="rgba(0,0,0,.25)";x.beginPath();x.ellipse(cv.width/2,cv.height*.93,cv.width*.26,cv.height*.035,0,0,7);x.fill();
@@ -9012,7 +9015,7 @@ const CA_SPOT={3:["a","b"],4:["a","c","b"],5:["a","d","c","b"]};
 /* v1.91.578 (Man, 29 Dec: "a yard behind the camp — more room for them to walk, one continuous place, nothing hiding anything, a button to go and look"):
    the camp is now two pictures wide. In front: the hall, the dorm, the old hermit's shrine between them and the ring, the lesson yard clear of the gate. Behind: everything else, each on a plot of its own
    that is staked out until it is built, with the trophy corner among them and the one running path up the hill at the far end. Mountains, grass, clouds and the running track carry on across the seam. */
-const CB_LOT={hall:[74,79,.95],classroom:[125,79,.95],video:[180,79,.95],recovery:[234,79,.95],sauna:[29,121,1.15],airgym:[83,121,1.15],clinic:[143,121,1.15],kitchen:[226,121,1.15]},CB_K=Object.keys(CB_LOT);
+const CB_LOT={hall:[74,79,.95],classroom:[125,79,.95],video:[180,79,.95],recovery:[234,79,.95],sauna:[284,79,.95],shop:[33,121,1],airgym:[83,121,1.15],clinic:[143,121,1.15],kitchen:[226,121,1.15]},CB_K=Object.keys(CB_LOT); /* v1.91.584 (Man, 29 Dec: "the shop could stand behind the camp, too many pictures and the buttons hide the camp"): the shop has the first lot, the sauna moved up to the end of the hill path */
 const CB={cam:0,from:0,t0:-1e9,to:0},CB_MS=1350; /* v1.91.578 (Man, 29 Dec: "let it slide over slowly"): the hills go slower than the camp, leaves blow past on the way */
 const cbOn=G=>!!(G&&G.fac&&!G.noCoach&&!caFailed&&!(typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp)&&(campLevel(G)>=2||[...CB_K,"hill"].some(k=>(G.fac[k]||0)>0)));
 const cbSum=G=>[...CB_K,"hill"].reduce((a,k)=>a+((G.fac&&G.fac[k])||0),0);
@@ -9025,10 +9028,10 @@ const CA_RING_YARD={xsanta:"xsanta",xever:"xever",xcandy:"xcandy",xstar:"xstar",
 const CA_MOD=new Set(["dorm_3","dorm_4","dorm_5","fac_hall","fac_recovery","fac_classroom","fac_sauna","fac_brand"]);
 /* v1.91.580 (Man, 29 Dec: Codex drew every building again, one picture per level): a building looks different after every upgrade. FU = pictures per building, FU_PX = their pixels per camp unit
    (the picture of each level shares one frame, so it grows in place). The Christmas camp keeps its own drawings. */
-const FU={gym:3,recovery:3,classroom:4,brand:4,dorm:6,shop:3,kitchen:2,hill:2,video:2,ring:2,clinic:2,shrine:1,van:2,sauna:2,lights:2,hall:2,airgym:1,floodwall:2,purifier:1,aircon:1,retreat:1},FU_PX={hall:10.1,classroom:8.4,video:8.9,recovery:9.9,sauna:11.4,clinic:11.2,kitchen:8.9};
+const FU={gym:3,recovery:3,classroom:4,brand:4,dorm:6,shop:3,kitchen:2,hill:2,video:2,ring:2,clinic:2,shrine:1,van:2,sauna:2,lights:2,hall:2,airgym:1,floodwall:2,purifier:1,aircon:1,retreat:1},FU_PX={hall:10.1,classroom:8.4,video:8.9,recovery:9.9,sauna:11.4,clinic:11.2,kitchen:8.9,shop:7.7};
 ["fu_dorm_4","fu_dorm_5","fu_recovery_2","fu_recovery_3","fu_classroom_1","fu_classroom_2","fu_classroom_3","fu_classroom_4","fu_hall_1","fu_hall_2","fu_sauna_1","fu_sauna_2"].forEach(n=>CA_MOD.add(n));
 const fuLv=(k,l)=>k==="dorm"?Math.max(1,Math.min(6,l+1)):k==="classroom"?(l>=9?4:l>=6?3:l>=3?2:1):Math.max(1,Math.min(FU[k]||1,l)),fuName=(k,l)=>"fu_"+k+"_"+fuLv(k,l);
-const caXmas=()=>typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false),caB=(k,l)=>FU_PX[k]&&!caXmas()?fuName(k,l||1):"fac_"+k,caPx=n=>n.startsWith("fu_")&&FU_PX[n.split("_")[1]]||CA_PX;
+const caXmas=()=>typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false),caB=(k,l)=>FU_PX[k]&&(k==="shop"||!caXmas())?fuName(k,l||1):"fac_"+k,caPx=n=>n.startsWith("fu_")&&FU_PX[n.split("_")[1]]||CA_PX;
 let caMod=false;
 const caName=n=>typeof G!=="undefined"&&G&&!G.casual&&CA_MOD.has(n)&&campLevel(G)>=4?n+"_m":n;
 const CA_XB=new Set(["gym_0","gym_1","gym_2","gym_3","gym_4","dorm_0","dorm_1","dorm_2","dorm_3","dorm_4","dorm_5","fac_airgym","fac_brand","fac_classroom","fac_clinic","fac_hall","fac_hill","fac_kitchen","fac_recovery","fac_sauna","fac_video","shrine_por_kae","shrine_tanee","pole"]);
@@ -9211,7 +9214,7 @@ function campArt(ctx,G,t){
       /* steps down from the terrace, and the path along the houses */
       const pv=["#e4cca6","#dcc29a","#ebd6b4"],dt=["#b97a4e","#ad6f45","#c58658"],PV=rich?pv:dt,PE=rich?"#fff3d8":"#d79b6c",PD=rich?"#b8976a":"#8a5433";
       for(let i=0;i<13;i++){const y=79+i*3.1,w=13+i*.35,x=183.5-w/2;R(x-1.4,y,1.4,3.3,rich?"#c6a274":"#6b4a2e");R(x+w,y,1.4,3.3,rich?"#c6a274":"#6b4a2e");R(x,y,w,1.5,rich?"#fff0cf":"#d8b083");R(x,y+1.5,w,1.7,rich?"#cfae7e":"#94643c");}
-      R(60,79,202,1,PE);R(60,80,202,2.6,PV[0]);R(60,82.6,202,.6,PD);for(let x=62;x<258;x+=6)R(x+rr()*3,80.4,2,.6,PV[1]);
+      R(60,79,244,1,PE);R(60,80,244,2.6,PV[0]);R(60,82.6,244,.6,PD);for(let x=62;x<300;x+=6)R(x+rr()*3,80.4,2,.6,PV[1]);
       if(!rich){c.save();c.beginPath();c.ellipse(30*S,124*S,9*S,4*S,0,0,7);c.rect(30*S,120*S,290*S,8*S);c.clip();tile("ground_dirt",0,120,320,128,X0);c.restore();}else R(20,119.2,1,9.4,PE);R(rich?20:29,119.2,300,.8,PE);if(rich)for(let y=120,q=0;y<128;y+=4,q++)for(let x=21+(q%2?0:-4);x<320;x+=8){const xx=Math.max(21,x);R(xx,y,8-(xx-x),4,PV[Math.floor(rr()*3)]);R(x+7.6,y,.4,4,PD);R(x,y+3.6,8,.4,PD);}R(rich?20:29,128,300,.8,PD);
       /* the round training floor */
       const el=(cx,cy,rx,ry,col)=>{c.fillStyle=col;for(let y=-ry;y<=ry;y+=.5){const hw=rx*Math.sqrt(Math.max(0,1-y*y/ry/ry));c.fillRect(Math.round((cx-hw)*S),Math.round((cy+y)*S),Math.round(hw*2*S),Math.max(1,Math.round(.5*S)));}};
@@ -9222,25 +9225,25 @@ function campArt(ctx,G,t){
         for(const [a,b] of [[x-.6,y-4],[x+w-1,y-4],[x-.6,y+h-6],[x+w-1,y+h-6]]){R(a,b,1.6,6.5,"#5a3a20");R(a,b,.6,6.5,"#c89a62");R(a,b,1.6,1,"#e23b4e");}R(x,y+h-4.4,w,.5,"#f4ead2");R(x,y-2.4,w,.5,"#d9ccb0");}
       const tint={night:"rgba(10,12,40,.55)",rain:"rgba(40,50,70,.3)",sunset:"rgba(120,60,90,.18)",dawn:"rgba(140,90,120,.15)"}[mood];
       if(tint){c.globalCompositeOperation="source-atop";c.fillStyle=tint;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalCompositeOperation="source-over";}}));
-    /* the running path up the hill leaves the picture at the far end */
+    for(const k of CB_K)if(own(k)||up(k)){const [cx,bot,sc]=CB_LOT[k],n=caB(k,p.F[k]),[w,h]=dimOf(n,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put(n,cx-w/2,bot,sc);if(k==="shop"&&own(k)&&typeof stfDraw==="function")stfDraw({ctx,S,G,t,P,EX,cx,bot,w,h,lv:p.F.shop,rest:!(SH&&csIt(SH,"shop")),NIGHT,RAIN,LIGHTS});if(k==="clinic"&&n.startsWith("fu_")&&!(SH&&csIt(SH,"clinic"))){ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#1d7467";ctx.font=`700 ${5*S}px "Pixelify Sans","Chakra Petch",sans-serif`;ctx.fillText("CLINIC",cx*S,(bot-h*.672)*S);ctx.restore();}if(k==="airgym"&&own(k)&&typeof dsIn==="function")dsGlass(ctx,G,t,S,dsIn(G,campPeople(G),{two:true}),cx-w/2,bot-h,sc,caImg("fac_airgym"),NIGHT);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);if(k==="sauna")puffs(cx-w*.25,bot-h*.92,"#f4f4f4",2);}
+    /* the running path up the hill leaves the picture at the far end, in front of the sauna */
     if(p.hill||up("hill")){const n=p.hill>=2?"trail":"fac_hill",sc=p.hill>=2?1.1:46/36,[w]=dimOf(n,sc);put(n,323-w,121,sc);}
-    for(const k of CB_K)if(own(k)||up(k)){const [cx,bot,sc]=CB_LOT[k],n=caB(k,p.F[k]),[w,h]=dimOf(n,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put(n,cx-w/2,bot,sc);if(k==="airgym"&&own(k)&&typeof dsIn==="function")dsGlass(ctx,G,t,S,dsIn(G,campPeople(G),{two:true}),cx-w/2,bot-h,sc,caImg("fac_airgym"),NIGHT);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);if(k==="sauna")puffs(cx-w*.25,bot-h*.92,"#f4f4f4",2);}
     LIGHTS.push([183,100,20,.6],[264,132,34,.8],[296,100,22,.5]);
-    if(p.lights)for(const px of [46])put("pole",px,124,.85,null,(w,h)=>LIGHTS.push([px+w/2,125-h+4,14,1.4],[px+w/2,134,40,1]));
+    if(p.lights)for(const px of [own("shop")?107:46])put("pole",px,124,.85,null,(w,h)=>LIGHTS.push([px+w/2,125-h+4,14,1.4],[px+w/2,134,40,1]));
     /* a second beam with two bags */
     const [bw,bh]=dimOf("beam"),bx0=243,bbot=150,bagX=j=>bx0+bw*(.5+(j-.5)*.36),hL=caBagHit(t,0,1),hR=caBagHit(t,1,1);
     EX.push({y:146,f:()=>{caShadow(ctx,S,bx0,bbot,bw);spr(ctx,"beam",bx0,bbot);}});
     for(let j=0;j<2;j++){const bx=bagX(j)-4,by=bbot-bh*.8;EX.push({y:146.5,f:()=>{let a=Math.sin(t/350+j+2)*(RAIN?.05:.024);if(!RAIN){if(hL!=null)a-=caBagSwing(hL-j*70)*[1,.45][j];if(hR!=null)a+=caBagSwing(hR-(1-j)*70)*[1,.45][1-j];}
       ctx.save();ctx.translate((bx+4)*S,by*S);ctx.rotate(a);ctx.translate(-(bx+4)*S,-by*S);spr(ctx,"bag_"+p.bags,bx,by+24,1);ctx.restore();if(!RAIN){if(j===0&&hL!=null)caBagStar(P,bx-.5,by+13,hL,1);if(j===1&&hR!=null)caBagStar(P,bx+8.5,by+13,hR,-1);}}});}
     /* hand wraps drying on a line */
-    EX.push({y:146,f:()=>{for(const x of [9,49]){P(x,124,1.8,22,"#3a2414");P(x,124,.7,22,"#a9764a");P(x-.6,123.4,3,1.2,"#3a2414");}for(let i=0;i<20;i++)P(10.5+i*2,126+Math.sin(i/19*Math.PI)*2.2,2.1,.5,"#f0e6d0");
+    if(!own("shop"))EX.push({y:146,f:()=>{for(const x of [9,49]){P(x,124,1.8,22,"#3a2414");P(x,124,.7,22,"#a9764a");P(x-.6,123.4,3,1.2,"#3a2414");}for(let i=0;i<20;i++)P(10.5+i*2,126+Math.sin(i/19*Math.PI)*2.2,2.1,.5,"#f0e6d0");
       ["#e23b4e","#f7efe0","#3a78d8","#ffc93d","#e23b4e","#58b868"].forEach((col,i)=>{const x=13.5+i*6,y0=126.5+Math.sin((x-10)/39*Math.PI)*2.2,h=9+(i*5)%4;for(let j=0;j<h;j++){const sw=Math.sin(t/420+i*.9+j*.35)*(j/h)*(RAIN?1.8:1.1);P(x+sw,y0+j,3.2,1.1,col);P(x+sw,y0+j,.6,1.1,"rgba(255,255,255,.35)");if(j===h-1)P(x+sw,y0+j,3.2,.6,"rgba(0,0,0,.25)");}});}});
     {const n="track_"+p.track,i=caImg(n),[w,h]=dimOf(n),sx=i.naturalWidth*.12,sw=i.naturalWidth*.76,tw2=w*.76;ctx.imageSmoothingEnabled=true;for(let x=X0-2;x<320;x+=tw2-1)if(x>-tw2)ctx.drawImage(i,sx,0,sw,i.naturalHeight,Math.round(x*S),Math.round((180-h)*S),Math.round(tw2*S)+1,Math.round(h*S));}
-    const low=["sauna","airgym","clinic","kitchen"].filter(own),BL={area:1,two:true,drill:[96,16,124],stu:[70,126,232,146],coach:[84,118,214,128],staff:[64,124,240,142],player:[86,128,214,142],dog:[30,156,290,166],hens:[222,164],ring:[-400,80],bag:[bagX(0)-19,bbot+1],bags:[[bagX(0)-19,bbot+1],[bagX(1)+19,bbot+1,1]],doors:low.map(k=>[CB_LOT[k][0],136]),extra:EX,
+    const low=["airgym","clinic","kitchen"].filter(own),BL={area:1,two:true,drill:[96,16,124],stu:[70,126,232,146],coach:[84,118,214,128],staff:[64,124,240,142],player:[86,128,214,142],dog:[30,156,290,166],hens:[222,164],ring:[-400,80],bag:[bagX(0)-19,bbot+1],bags:[[bagX(0)-19,bbot+1],[bagX(1)+19,bbot+1,1]],doors:low.map(k=>[CB_LOT[k][0],136]),extra:EX,
       pet:k=>({cat:[80,124,200,130],dog:[70,140,220,152],rooster:[190,136,240,150],turtle:[60,150,130,156],otter:[150,146,240,154]})[k],mood,phase:campPhase(),fbKey:"art"};
     if(typeof dsOn==="function"&&dsOn(G))BL.says=["喝！","加油！",...DS_SAY,"再来一下！"];
     if(RAIN){const xs=low.map(k=>CB_LOT[k][0]),a=low.length?[Math.min(...xs)-22,120,Math.max(...xs)+22,125]:[246,146,284,150];Object.assign(BL,{shelter:a,says:["下雨了～","全湿透了！","躲雨"],coach:[a[0]-10,94,a[2]-10,97],staff:[a[0]-10,96,a[2]-10,99],player:[a[0]-10,96,a[2]-10,99]});}
-    if(SH&&(BL.cheer=csCheer(SH,1)))BL.says=CS_SAY;if(window.__campEmpty)BL.empty=1;cv.__caBk=1;p.bk=1;BL.post=()=>{for(const e of EXL)e.f();EXL.length=0;caLight(ctx,S,t,mood,LIGHTS,p,XF);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);p.bk=0;};
+    if(SH&&(BL.cheer=csCheer(SH,1)))BL.says=CS_SAY;if(window.__campEmpty)BL.empty=1;cv.__caBk=1;p.bk=1;BL.post=()=>{for(const e of EXL)e.f();EXL.length=0;caLight(ctx,S,t,mood,LIGHTS,p,XF);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);if(typeof stfSay==="function")stfSay(ctx,S,P,t);p.bk=0;};
     campYard(ctx,G,t,S,P,BL);}
   if(cam<=0&&pOld){/* the new camp left of the light, the old one right of it */const X=SH.t<SH.lt?-60:csEdge(SH),pn=p,side=(a,b,q)=>{p=q;caMod=q.top>=4;ctx.save();ctx.beginPath();ctx.moveTo((a+14.4)*S,0);ctx.lineTo((b+14.4)*S,0);ctx.lineTo((b-14.4)*S,180*S);ctx.lineTo((a-14.4)*S,180*S);ctx.closePath();ctx.clip();LIGHTS=SKYL.slice();EX=[];front();ctx.restore();};
     if(X<340)side(X,400,pOld);if(X>-20)side(-80,X,pn);p=pn;caMod=p.top>=4;csSweep(ctx,S,SH);}
@@ -9287,7 +9290,7 @@ function caLight(ctx,S,t,mood0,LIGHTS,p,XF){let mood=mood0;const RAIN=mood==="ra
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c.dark,0,0,320*S,180*S);ctx.globalCompositeOperation="lighter";ctx.drawImage(c.warm,0,0,320*S,180*S);ctx.restore();}
 
 /* the button on the picture, and which yard everybody is in */
-function cbBtn(G){if(!cbOn(G))return "";const b=!!UI.campBack,nw=!b&&cbSum(G)>((G.flags&&G.flags.cbSeen)||0);return `<button class="cbgo${b?" b":""}${nw?" nw":""}" data-act="campback" aria-label="${b?"回到前院":"去看后院"}"><i aria-hidden="true"></i><span>${b?"拳馆页面":"拳馆后面"}</span></button>`;}
+function cbBtn(G){if(!cbOn(G))return "";const b=!!UI.campBack,nw=!b&&cbSum(G)>((G.flags&&G.flags.cbSeen)||0),mini=!nw&&((G.flags&&G.flags.cbN)||0)>2;/* the word goes once the way is known, so the button hides less of the camp */return `<button class="cbgo${b?" b":""}${nw?" nw":""}${mini?" mini":""}" data-act="campback" aria-label="${b?"回到前院":"去看后院"}"><i aria-hidden="true"></i><span>${b?"拳馆页面":"拳馆后面"}</span></button>`;}
 /* a walker who has no story of her own (the coach, trainers, pets) spends part of the time on each side: [how far in from the edge 0..1, facing left] or null when away */
 function cbStay(L,k,t){if(!L.two)return [1,null];const P=104000,s=(t+k*17011)%P,a=P*.6,W=4200;if(!L.area){if(s>=a)return null;return s<W?[Math.max(.001,s/W),true]:a-s<W?[(a-s)/W,false]:[1,null];}if(s<a)return null;return s-a<W?[Math.max(.001,(s-a)/W),false]:P-s<W?[(P-s)/W,true]:[1,null];}
 const cbX=(L,x,u)=>{const E=L.area?-22:338;return E+(x-E)*u;};
@@ -9299,7 +9302,7 @@ function cbArea(p,t,L,PPL){const FB=fbStore(L),id=p.f.id,st=FB[id]||(FB[id]={}),
   if(st.ar!==A){st.ar=A;st.pos=[A?-14:334,146+hashStr(id+Math.floor(t))%24];st.act=null;st.with=null;st.arE=t+45000+Math.random()*50000;return A;}
   if(st.act!=="go")Object.assign(st,{act:"go",end:Infinity,with:null,here:false,onTrack:false,at:[A?-18:338,150+hashStr(id)%22]});return st.ar;}
 function cbGone(st,t){st.ar=1-(st.ar||0);st.act=null;st.end=0;st.pos=[st.ar?-14:334,st.pos[1]];st.arE=t+45000+Math.random()*50000;}
-function cbGo(b){UI.campBack=!!b;if(b&&G&&G.flags)G.flags.cbSeen=cbSum(G);const e=document.querySelector(".cvbox>.cbgo");if(e)e.outerHTML=cbBtn(G);if(typeof startLoops==="function"&&JUICE_RM())startLoops();}
+function cbGo(b){UI.campBack=!!b;if(b&&G&&G.flags){G.flags.cbSeen=cbSum(G);G.flags.cbN=Math.min(9,(G.flags.cbN||0)+1);}const e=document.querySelector(".cvbox>.cbgo");if(e)e.outerHTML=cbBtn(G);if(typeof startLoops==="function"&&JUICE_RM())startLoops();}
 /* a sideways swipe on the picture does the same as the button */
 if(typeof document!=="undefined"){let q=null;document.addEventListener("touchstart",e=>{const c=e.target&&e.target.closest&&e.target.closest(".camp-wrap .cvbox");q=c&&e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
   document.addEventListener("touchend",e=>{const t=e.changedTouches[0],o=q;q=null;if(!o||!t||typeof HD!=="undefined"&&(HD.mode||HD.own)||!cbOn(G)||UI.modal||UI.scene)return;const dx=t.clientX-o[0],dy=t.clientY-o[1];if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*2||(dx<0)===!!UI.campBack)return;cbGo(dx<0);AU.sfx("whup");buzz(8);},{passive:true});}
@@ -9432,7 +9435,7 @@ const CSH={on:null,idle:0,cheer:null},CS_H=900,CS_GAP=460,CS_SW=1700;
 const csBusy=()=>typeof UI!=="undefined"&&(UI.modal||UI.scene)||typeof HD!=="undefined"&&(HD.mode||HD.own)||typeof document!=="undefined"&&document.hidden;
 const csOff=G=>G.noCoach||typeof JUICE_RM==="function"&&JUICE_RM()||typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp;
 /* what the picture has not shown yet */
-function csDiff(G,cv){const now=csSnap(G),it=[];for(const n of CS_KEYS()){const a=cv.k[n]||0,b=now.k[n];if(b>a&&!(n==="gym"&&a>=2)&&(CS_FRONT.includes(n)||cbOn(G)))it.push({k:n,a,b,area:CS_FRONT.includes(n)?0:1});}
+function csDiff(G,cv){const now=csSnap(G),it=[];for(const n of CS_KEYS()){const a=cv.k[n]||0,b=now.k[n];if(b>a&&!(n==="shop"&&!(typeof stfOn==="function"&&stfOn(G)))&&!(n==="gym"&&a>=2)&&(CS_FRONT.includes(n)||cbOn(G)))it.push({k:n,a,b,area:CS_FRONT.includes(n)?0:1});}
   const lv=now.lv>cv.lv?[cv.lv,now.lv]:null,hn=now.h>cv.h?(G.honors||[])[now.h-1]:null,win=hn&&hn.kind!=="defense"&&campPeople(G).some(p=>p.f.id===hn.id)?hn.id:null;return it.length||lv||win?{it,lv,win,now}:null;}
 /* once a frame, home picture only: null, or what is going on */
 function csTick(ctx,G,t){if(!tkHome(ctx)||typeof G==="undefined"||!G)return null;const f=G.flags||(G.flags={});
@@ -10202,7 +10205,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.583";
+const VERSION="1.91.586";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12011,7 +12014,7 @@ const PATCH_FIX={id:"1.91.111",ver:"Muay Thai Moe v1.91.111",title:"诗里猜拳
 const PATCH_TANI={id:"1.93",ver:"Muay Thai Moe v1.93",title:"芭蕉林里传来笑声",lead:"诗里猜拳馆多了些要你自己去发现的故事，只透露一点点",items:[
  ["🪷","拳馆功德","拳馆后面的芭蕉林里，有什么醒来了……偶尔做做功德吧，在拳馆活动里可以看到"],
  ["🐾","宠物有等级了","按主页的宠物按钮，每周陪它们玩。慢慢你就会知道它们对拳馆多有帮助"],
- ["📻","泰拳迷争霸战 · 七个石臼","多听听收音机，说不定哪天节目会邀请你"],
+ ["📻","泰拳问答 · 七个石臼","多听听收音机，说不定哪天节目会邀请你"],
  ["💖","白钰和派琳","那两个人，开始用不一样的眼光看我们拳馆了……"],
  ["🌳","新场景","新背景。每一场戏都发生在该发生的地方"],
  ["✨","细节打磨","像素图标、更鲜明的立绘，还有好多别的，找找看吧"]],
@@ -13616,7 +13619,7 @@ function goalHidden(){try{return localStorage.getItem("mtm-goalhide")==="1"}catc
 function beginFight(quick){if(!UI.fight||!UI.fight.b||UI.fight.stage!=="pre")return; /* v1.91.282: a second tap on Start while the wai khru scene holds the fight crashed; and a tap after the bout began (or ended) re-ran it and applied the result twice */const b=UI.fight.b,op=G.F[b.b],first=!(G.flags&&G.flags.waiSeen); /* v1.91.237: the iris plays right as the ring opens, after any wai khru / intro lines */
   if(!b.waiDone&&(first||b.tier==="semi"||b.tier==="final"||op.canon||op.camp==="rival"||waiBig(b))){b.waiDone=true;
     const sc=waiKhruScene(b);G.flags=G.flags||{};G.flags.waiSeen=true;(G.waiMet=G.waiMet||{})[foeKey(b)]=1;const keep=UI.fight;UI.fight=null;AU.startMusic("waikhru");
-    playScene(sc,()=>{UI.fight=keep;if(!quick)flSlam(b,()=>fightStart(quick));else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
+    playScene(sc,()=>{UI.fight=keep;if(!quick)flSlam(b,()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
   if(!quick){if(UI._iris)return;AU.resume();flSlam(b,()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});}else fightStart(quick);}
 const ACT={
   goalrank:()=>{UI.tab="fights";UI.fsub="rank";UI.rview="season";AU.sfx&&AU.sfx("ui");render();},
@@ -14537,7 +14540,9 @@ const evDelOK=m=>!!m&&m.kind==="event"&&!(["dress","kongka","xgrt"].includes(m.e
 function mailDel(ids,one){const S=new Set(ids);const n0=(G.mail||[]).length;G.mail=(G.mail||[]).filter(m=>!S.has(m.id)||(!(one&&evDelOK(m))&&mailKeep(m)));return n0-G.mail.length;}
 /* not interested = not sent again this time round: the krathong thieves for this year, Kru Nuch's reminder for this Christmas */
 function evDelNote(m){if(!evDelOK(m))return;const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G);if(L&&m.ev==="thief")L.noThief=G.season||1;if(L&&m.ev==="tuy")L.noTuy=todayStr().slice(0,4);if(X&&m.ev==="xrem")X.noRem=xmasYr();
-  if(typeof track==="function")try{track("event_mail_delete",{ev:m.ev,week:G.week,season:G.season||1});}catch(e){}}
+  evTrack("event_mail_delete",{ev:m.ev,week:G.week,season:G.season||1});}
+/* the counter lives in stats.js as MTM_STATS.track; a bare track() is not visible here, so v1.91.580 counted nothing */
+function evTrack(e,p){try{if(window.MTM_STATS)MTM_STATS.track(e,p);}catch(x){}}
 function mailDelRow(m){const ev=evDelOK(m),kp=ev?"":mailKeep(m),kept=ev&&EV_SHOWN.includes(m.ev)&&(loyOf(G)||(typeof xmasOf==="function"&&xmasOf(G)));
   return kp?`<small class="mlock">🔒 ${kp==="event"?"活动信件不能删除":"这封信的事处理完后就可以删除"}</small>`:`<button class="btn sm ghost" data-act="mdel" data-v="${m.id}">🗑 删除</button>${UI.mdelAsk===m.id?mdelPop("要删除这封信吗？",kept?"点开过的活动会保留在设置里":"",`<button class="btn primary" data-act="mdelok" data-v="${m.id}">删除</button>`):""}`;}
 /* v1.91.512 (Man): festival letters leave the mailbox by themselves once their time is up — Loy Krathong 8 game weeks after it arrived,
@@ -14715,7 +14720,7 @@ function mailWeekly(G){G.mail=G.mail||[];if(typeof thiefMail==="function"){thief
   const won=(G.cal||[]).some(c=>c.absWeek!=null&&c.absWeek>=gameWeek(G)-1&&c.res==="W"&&G.F[c.a]&&G.F[c.a].camp==="player"&&!(TIER[c.tier]&&TIER[c.tier].off));
   if(won&&G.week>=6&&G.week<=42&&rng()<.2){const B=WIN_BONUS[(G.week+G.seed)%WIN_BONUS.length];addMail(G,{kind:"take",from:B[0],title:B[1],body:B[2],amt:Math.round((300+G.week*10)/50)*50});}
   const gi=GIG_WEEKS.indexOf(G.week);if(gi>=0&&G.campUsed===["promo","kids","fightnight","clip","tourist","class"][gi]){const g=GIGS[gi%GIGS.length];addMail(G,{kind:"take",from:g[0],title:g[1],body:g[2],amt:Math.round((500+G.week*15)/50)*50});}
-  if(G.week%3===1&&G.week>=4&&G.week<=49){const q=QUIZ[(Math.floor(G.week/3)+G.seed)%QUIZ.length];addMail(G,{kind:"quiz",from:"地方广播“我们的泰拳”",title:"本周问答",body:"答对可获得节目赞助商奖金（只能回答1次）",q:q[0],opts:q[1],ans:q[2],amt:Math.round((800+Math.min(2200,G.week*45))/10)*10,exp:G.week+2});}
+  if(G.week%3===1&&G.week>=4&&G.week<=49){const q=typeof qbWeekly==="function"?qbWeekly(G):QUIZ[(Math.floor(G.week/3)+G.seed)%QUIZ.length];addMail(G,{kind:"quiz",qid:q[3],from:"地方广播“我们的泰拳”",title:"本周问答",body:"答对可获得节目赞助商奖金（只能回答1次）",q:q[0],opts:q[1],ans:q[2],amt:Math.round((800+Math.min(2200,G.week*45))/10)*10,exp:G.week+2});}
   // odd bills
   if(G.week>=5&&rng()<.22){const L=BILLS.filter(b=>!b[3]||b[3](G));const b=L[Math.floor(rng()*L.length)];addMail(G,{kind:"pay",from:b[0],title:"账单",body:typeof b[1]==="function"?b[1](G):b[1],amt:Math.round(b[2]*(1+G.week/60)/10)*10,exp:G.week+2});}
   // odd fights posted to the offers board (rare, pays well)
@@ -14954,11 +14959,11 @@ const NEWS_FUN=["斗鸡凌晨4点啼叫，全馆都出门跑步，丹师傅的�
  "被问到获胜秘诀，回答“晚上10点前睡觉”，记者会现场一片安静",
  "小学生作文“长大后我想当红角”，老师给了满分",
  "拳馆前的洗衣店推出缠手带整批洗服务，附晒衣夹100个"];
-const NEWS_LAB={camp:"泰拳快讯",real:"真实故事",thai:"村里传闻",fun:"趣味新闻"},NEWS_GAP=14000;
+const NEWS_LAB={radio:"泰拳电台",camp:"泰拳快讯",real:"真实故事",thai:"村里传闻",fun:"趣味新闻"},NEWS_GAP=14000;
 var NEWS={el:null,q:[],i:0,wk:0,at:0};
 function newsResults(){return (G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.wk<G.week&&c.wk>=G.week-2&&G.F[c.a]&&G.F[c.a].camp==="player"&&G.F[c.b]&&(c.res==="W"||c.res==="L")).slice(-3).map(c=>c.res==="W"?`比赛结果： ${G.F[c.a].name}胜${G.F[c.b].name}`:`比赛结果： ${G.F[c.a].name}负${G.F[c.b].name}`);}
 function newsFeed(){const w=gameWeek(G)*5+(G.seed||0)%17,rot=(L,n)=>L.map((_,i)=>L[(w*n+i)%L.length]),fun=[...NEWS_FUN,...FUNNY_NEWS];
-  const T=[["camp",[...new Set([...newsResults(),...newsItems()])].filter(t=>!FUNNY_NEWS.includes(t))],["real",rot(NEWS_REAL,1)],["fun",rot(fun,3)],["thai",rot(NEWS_THAI,1)]],o=[];
+  const T=[...(typeof qbRadio==="function"&&typeof evOpen==="function"&&evOpen(G)&&!G.casual?[["radio",qbRadio(G)]]:[]),["camp",[...new Set([...newsResults(),...newsItems()])].filter(t=>!FUNNY_NEWS.includes(t))],["real",rot(NEWS_REAL,1)],["fun",rot(fun,3)],["thai",rot(NEWS_THAI,1)]],o=[];
   for(let i=0;i<10;i++)for(const [k,L] of T)if(L[i])o.push([k,L[i]]);return o;}
 function newsDrop(quiet){const el=NEWS.el;NEWS.el=null;clearTimeout(NEWS.tm);document.body.classList.remove("hasnews");if(!el)return;if(quiet){el.remove();return;}el.classList.add("out");setTimeout(()=>el.remove(),400);}
 function newsSync(){if(!NEWS)return;const box=!!document.querySelector(".camp-wrap .cvbox");
@@ -14970,7 +14975,7 @@ function newsSync(){if(!NEWS)return;const box=!!document.querySelector(".camp-wr
   if(NEWS.wk!==gameWeek(G)){NEWS.wk=gameWeek(G);NEWS.q=newsFeed();NEWS.i=0;NEWS.at=0;}
   if(!NEWS.q.length||(!box&&NEWS.i>=3)){UI.newsWeek=G.week;return;} /* Quick Mode has no camp picture: three items, then quiet, so the page doesn't keep moving */
   const wait=NEWS.at-Date.now();if(wait>0){NEWS.nx=setTimeout(()=>newsSync(),wait+30);return;}
-  const [k,t]=NEWS.q[NEWS.i%NEWS.q.length],el=document.createElement("div");el.className="newsbar nk-"+k;el.setAttribute("role","status");el.style.top=top+"px";
+  const [k,t]=NEWS.q[NEWS.i%NEWS.q.length],el=document.createElement("div");if(k==="radio")qbHeard(G,t); /* v1.91.582: what the radio said may come up on the show */el.className="newsbar nk-"+k;el.setAttribute("role","status");el.style.top=top+"px";
   el.innerHTML=`<b class="nlab">${NEWS_LAB[k]}</b><div class="ntrack"><span class="ncr">${esc(t)}</span></div><button class="nclose" aria-label="关闭新闻">×</button>`;document.body.appendChild(el);NEWS.el=el;document.body.classList.add("hasnews");
   el.querySelector(".nclose").onclick=e=>{e.stopPropagation();UI.newsWeek=G.week;newsDrop();};
   const sp=el.querySelector(".ncr"),reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,dur=reduce?6:Math.min(16,Math.max(8,t.length/6));sp.style.animation=reduce?"none":`ncr ${dur}s linear 1 forwards`;
@@ -18641,7 +18646,7 @@ function ybgRun(next){const ids=ybgFoes(G),R={i:0,hp:100,sta:100,res:[]};const y
 // 20 questions up a money ladder to ฿100,000, a timer on each, safe points at Q5/Q10/Q15, walk away any time with what is banked.
 // Lifelines (once each): cut two wrong answers · ask the studio audience · phone someone close (Kru Daeng or a fighter you know).
 // Everything the show needs to resume lives on the mail itself (m.k, m.bank, m.cq, m.ord, m.used…), so a reload never loses a show.
-const QS_LAD=[500,1000,2000,3000,5000,7000,9000,12000,15000,20000,25000,30000,35000,40000,50000,55000,60000,70000,80000,100000];
+const QS_LAD=[200,400,700,1000,2000,2500,3000,4000,5000,7000,8000,9000,11000,13000,15000,18000,21000,25000,30000,40000]; /* v1.91.585 (Man, 29 Dec: "lower it"): 12 shows a year instead of 4, so a year still pays about what it did (top 480k, was 400k) */
 const QS_SAFE=[4,9,14];
 const QS_TIME=[35,40,45,50]; /* v1.91.497 (player feedback 12 Dec: "the timer runs out too fast") — +10 s on every tier, and the clock starts 1.5 s after the question appears */
 const QS_ABC=["A","B","C","D"];
@@ -18763,18 +18768,18 @@ const QS_Q=[
 
 /* ---------------- host lines (funny on purpose) ---------------- */
 const QSL={
- open:"天下的泰拳迷，大家好！地方电台“我们的泰拳”为您送上……泰拳迷争霸战！决胜技！七——个——石——臼——！",
+ open:"全国的拳迷朋友们大家好！社区电台“我们的泰拳”欢迎您来到……七个！七——个！石臼——！",
  intro:["我是大家熟悉的主持人皮亚老大，西装只有三套，轮流穿了十五年，今天这套是洗过的哦",
   "今天的挑战者是{n}！因为电台问答答对太多次，所以电台把这位拳馆老板请来了，不然放奖品的架子就要空了！",
   "本节目由“香气穿透拳套”的金石臼牌发酵鱼酱，和“抹了十秒内站起来”的倒地牌药膏赞助播出",
   "本节目的舞台前面，摆着七个石臼，请不要问为什么……我也不知道，从我来上班的时候就在了",
   "请大家给{n}热烈的掌声！……好大声啊，观众席明明只有十二个人，谢谢大家"],
- rule:"规则很简单，答对二十题就有十万铢！第5、10、15题是安全区，随时都可以拿钱走人。求助有三个，每个只能用一次，就跟师傅的情面一样，数量有限！",
+ rule:"规则很简单，答对二十题，四万铢就是你的！第 5、10、15 题是保底点，随时可以停下来拿钱走人。帮手有三个，每个只能用一次，就像拳师的好心，数量有限！",
  ask:[["第{k}题，很简单，简单到连石臼都会笑","第{k}题，挑战{a}！请仔——细听哦","先从热身开始，第{k}题","第{k}题！这题答错的话，我就去跟电台前面卖青木瓜沙拉的阿姨告状哦"],
   ["第{k}题，开始流汗了……是我的汗，不是您的","第{k}题，挑战{a}！观众席一片寂静……石臼也一片寂静","钱越来越大了哦，第{k}题，小心反击！","第{k}题，工作人员都站在玻璃后面看，没有人在吃饭"],
   ["第{k}题！各位，已经第三回合了，钱变重了，石臼也开始发抖了","第{k}题，挑战{a}！最前排的大叔坐直了","第{k}题，这题很多人答错，不是在吓您，只是告诉您一声"],
   ["第{k}题……已经是第五回合了，现在还站着的人，是真材实料哦","第{k}题，挑战{a}！！让我喘口气……嘶……好，请听","第{k}题！这题连我都偷看了两次答案卡"]],
- last:"终于到最后一题了！！十万铢！！传说中的第七个石臼，搬到舞台正中央了！",
+ last:"各位，最后一题了!! 四万铢!! 我们传说中的第七个石臼，已经搬到舞台正中央了！",
  lock:["{c}是吧……最终答案吗？锁定！锁得比第五回合的箍颈还紧！","{c}……让我看看{n}的表情……完全看不出来，比裁判还面无表情","答案是{c}……工作人员，请给鼓声……咚……咚……咚……","{c}啊……嗯……（皮亚老大盯着你的脸，盯得比需要的还久）","{c}……可以让我说一句话吗……没什么，只是想让您心跳加速"],
  right:["答——对了！大正解！比隔壁阿姨上次中的彩票还准！","答对了！！七个石臼一起庆祝，咚、咚、咚！","正确！{n}，这样就有{a}了！笑得比支持的选手KO获胜的粉丝还开心呢","没错！后排的观众站起来了……啊，是去厕所，不过他有鼓掌","答对了！我高兴到忘词了……工作人员，那个牌子写什么……啊，“继续”"],
  safe:"安全区到了！这{a}确定可以带回家，就算下一题回答“我不知道”！",
@@ -18784,10 +18789,10 @@ const QSL={
  quit:["不走险路，就不会受伤！好像五个回合只用前踢，靠判定赢的选手一样。{n}，{a}请收下！","聪明！师傅说过，知道退的人，才知道赢……刚刚才想到的，不过是句好话吧？","拿了钱，回家睡觉吧！有{a}的话，可以买全馆的人份的金石臼牌发酵鱼酱哦！"],
  quitReveal:"……顺便告诉您，如果继续的话，答案是{c}，嘻嘻嘻",
  nostart:"一铢都还没拿到，就要回去了吗？摄影棚的门我锁起来了，开玩笑的，不过，要不要至少答一题再走？",
- win:"十万——铢！！！{n}才是真正的泰拳迷，七个石臼的霸主！第七个石臼，没有人捣，自己响起来了！是奇迹啊！",
+ win:"四万铢——!!! {n}，你就是真正的七石臼泰拳大师！第七个石臼没人碰，自己就捣起来了！奇迹啊！",
  zero:"两手空空地回去……不过，送您一瓶倒地牌药膏，请抹在心上吧",
  home:"就算这样，{a}还是带回家！不错了哦，可以买一整年份的金石臼牌发酵鱼酱",
- bye:"{n}，还有各位泰拳迷，谢谢大家，我们下次再见……泰拳迷争霸战……七个……石——臼！",
+ bye:"感谢{n}，感谢各位拳迷朋友，我们下次再见……就在七个……七——个……石臼——！",
  cut:"工作人员，请删掉两个！……咔嚓！咔嚓！不好意思有点吵，我们的工作人员用的是割草剪",
  aud:"观众席的各位，拜托了！请按下按钮……（第二排的阿姨按了三次，不过工作人员没有阻止）",
  heck:["后排的大叔：“是{x}！老子从1987年就支持{x}了！”","最前排的小孩：“{x}！……猜的啦。”","粉丝阿姨：“哪个都好！我全部都爱——！”","摩托车司机大哥：“是{x}，我还在等客人回来，麻烦长话短说。”","路边摊阿姨：“{x}！答对的话，也来买我们家的青木瓜沙拉吧！”"],
@@ -18811,7 +18816,7 @@ QSL.timeout.push("时间到……{n}一动也不动，我还以为画面卡住�
 QSL.safeAt=["第一个安全区！{a}确定带回家，第一个石臼点了点头（是工作人员摇了桌子）","第二个安全区！{a}已经是您的了，第二个到第六个石臼开始动了……也可能只是桌子不稳","最后的安全区！{a}！只剩还没动过的第七个石臼……十五年来，都没有动过"];
 QSL.retWin="{n}又来了！上次奖金被拿走太多，电台只好卖掉一个石臼……开玩笑的，七个石臼都在";
 QSL.retZero="{n}来雪耻了！上次带回去的是药膏，已经用完了吗？今天也准备了一瓶";
-QSL.retChamp="十万铢的冠军回来了！电台差点倒闭，不过收听率很好，所以台长叫我再请一次";
+QSL.retChamp="四万铢冠军回来了！电台差点破产，但台长说收听率很好，所以又把你请来了";
 QSL.campCall=["开始之前有件事要通知。{g}打了三通电话来电台，说想为{n}点歌……小姐，这是问答节目，不接受点歌","{n}的拳馆有人来玻璃前面加油……{g}连发光的牌子都带来了，上面写着“加油”，字也没写错，真棒"];
 QSL.fast=["好快！我题目都还没念完呢","比裁判的哨子还快！是有把握呢，还是手滑了，到底是哪个？"];
 QSL.clutch=["剩{s}秒才回答！我的心脏差点停了","千钧一发！工作人员的手指，都已经放在时间到的按钮上了"];
@@ -18842,8 +18847,8 @@ const QS_FRIENDS={
 /* ---------------- invitation + counting ---------------- */
 function qsState(G){if(!G.qs){const r=(G.mail||[]).filter(m=>m.kind==="quiz"&&m.done&&m.ok).length;G.qs={right:r,used:0,yr:{},last:-99,seen:{},shows:0,best:0};}return G.qs;}
 function qsInvite(G){const S=qsState(G);S.last=gameWeek(G);const yk=G.season||1;S.yr[yk]=(S.yr[yk]||0)+1;
-  return addMail(G,{kind:"event",ev:"qshow",from:"地方电台“我们的泰拳”",title:"上节目的邀请！泰拳迷争霸战 · 七个石臼",
-    body:"因为您常常答对节目的问答，皮亚老大想见见您本人！要不要来“泰拳迷争霸战 · 七个石臼”上现场节目呢？答对20题最高 ฿100,000（请在2周内前来）",exp:G.week+2});}
+  return addMail(G,{kind:"event",ev:"qshow",from:"地方电台“我们的泰拳”",title:"上节目的邀请！七个石臼",
+    body:"你常常答对我们电台的题目，皮亚老大很想见见你本人！诚邀你参加《七个石臼》现场直播，答对 20 题最高可得 ฿40,000（请在 2 周内前来）",exp:G.week+2});}
 function qsWeekly(G){const S=qsState(G);if(G.week<5||G.week>50||!evOpen(G))return;if((G.mail||[]).some(m=>m.ev==="qshow"&&!m.done&&!m.expired))return;
   if(S.right-S.used>=3&&(S.yr[G.season||1]||0)<4&&gameWeek(G)-S.last>=6){S.used+=3;qsInvite(G);}}
 {const _w=xlWeekly;xlWeekly=function(G){_w(G);try{qsWeekly(G);}catch(e){console.error("qshow",e);}};}
@@ -18862,7 +18867,7 @@ const QS={st:null,tm:null,
   pick(a){return a[Math.floor(Math.random()*a.length)];},
   /* v1.91.144 (Man: "ลองเทสความฮา"): host lines never repeat inside one show, and prefer lines this player has not heard in recent shows */
   line(a,short){const S=this.st,Q=qsState(G);Q.heard=Q.heard||[];const U=S?(S.usedL=S.usedL||[]):[];let c=a.filter(x=>!U.includes(x));if(short&&(!c.length||Math.random()<.45))return this.pick(short);if(!c.length)c=a;const f=c.filter(x=>!Q.heard.includes(x));const r=this.pick(f.length?f:c);U.push(r);Q.heard.push(r);if(Q.heard.length>90)Q.heard.splice(0,Q.heard.length-90);return r;},
-  introLines(){const Q=qsState(G),L=[QSL.open];const ret=Q.shows>0;if(ret)L.push(Q.lastWin>=QS_LAD[19]?QSL.retChamp:Q.lastWin>0?QSL.retWin:QSL.retZero);
+  introLines(){const Q=qsState(G),L=[QSL.open];const ret=Q.shows>0;if(ret)L.push(Q.lastWin===100000||Q.lastWin===QS_LAD[19]?QSL.retChamp:Q.lastWin>0?QSL.retWin:QSL.retZero);
     const g=["kati","mali","rin","ploy","fah","prod_B"].filter(id=>G.F[id]&&inCamp(G,id));if(g.length&&Math.random()<.6)L.push(this.line(QSL.campCall).replace(/\{g\}/g,(SPK[this.pick(g)]||{}).name||""));
     while(L.length<3)L.push(this.line(QSL.intro));L.push(QSL.rule);return L;},
   open(m){if(!m.st){m.st=1;m.k=0;m.bank=0;m.used={};}this.st={mid:m.id,phase:m.cq?"q":"intro",step:0,host:"excited",say:QSL.open,me:"smile"};this.st.intro=this.introLines();
@@ -18945,7 +18950,7 @@ const QS={st:null,tm:null,
       if(S.phase==="phone")ctl=`<div class="qs-phone"><p class="meta center">要打给谁呢？（通话时时间会暂停）</p><div class="qs-fr">${this.friends().map(id=>`<button class="qs-f" data-qs="call" data-v="${id}"><img src="${faceSrc(id,"happy")}" alt=""><small>${esc((SPK[id]||{name:"丹师傅"}).name)}</small></button>`).join("")}</div><div class="qs-foot"><button class="btn ghost" data-qs="phoneBack">不打了</button></div></div>`;
       if(S.phase==="call"){const c=S.call,nm=(SPK[c.id]||{name:"丹师傅"}).name,last=S.callI>=c.lines.length-1;ctl=`<div class="qs-callbox"><img src="${faceSrc(c.id,S.callI===c.lines.length-2?"happy":"flustered")}" alt=""><div><small>📞 ${esc(nm)}</small><p>${esc(c.lines[S.callI])}</p></div></div><div class="qs-foot"><button class="btn primary" data-qs="callNext">${last?"挂断电话 ▸":"继续 ▸"}</button></div>`;}
       body=`${info}${timer}<div class="qs-q"><p>${esc(Q.q)}</p></div>${hint}${opts}${ctl}`;}
-    el.innerHTML=`<div class="qs-wrap"><div class="qs-main"><div class="qs-top"><span class="qs-air">● ON AIR</span><h2>泰拳迷争霸战<br><b>七个石臼</b></h2><span class="qs-fm">FM 99.7</span></div>${stage}${say}${body}</div>${lad}</div>`;
+    el.innerHTML=`<div class="qs-wrap"><div class="qs-main"><div class="qs-top"><span class="qs-air">● ON AIR</span><h2>电台问答节目<br><b>七个石臼</b></h2><span class="qs-fm">FM 99.7</span></div>${stage}${say}${body}</div>${lad}</div>`;
     S.shake=0;const on=el.querySelector('.qs-lad li.on');if(on&&getComputedStyle(el.querySelector('.qs-lad')).flexDirection==='row-reverse'){const L=on.parentElement;L.scrollLeft=on.offsetLeft-L.clientWidth/2+on.clientWidth/2;}}
 };
 const qsTier=k=>k<5?0:k<10?1:k<15?2:3;
@@ -18953,7 +18958,7 @@ const qsSafe=k=>{let s=0;for(const i of QS_SAFE)if(i<k)s=QS_LAD[i];return s;};
 
 /* v1.91.153 (Man): the contestant talks back — a sigh, a mutter, a jab at Pa Piak, under the host's line */
 const QS_ME={
- q:["（这题……在等选手上场的时候，好像在哪里读过）","（照丹师傅教的，深呼吸……吸……吐……）","（为什么摄影棚的灯，比拳台的灯还热啊）","（丹师傅一定在听电台，不能乱回答）","（冷静……这不是考试，只是十万铢而已）"],
+ q:["（这题……在等选手上场的时候，好像在哪里读过）","（照丹师傅教的，深呼吸……吸……吐……）","（为什么摄影棚的灯，比拳台的灯还热啊）","（丹师傅一定在听电台，不能乱回答）","（冷静……这不是考试，只是几万铢而已）"],
  qh:["等等等等，时钟是不是走得比平常快？老大！","老大，先别说话，让我想一下就好！","（脑袋一片空白，跟全新的缠手带一样）"],
  lock:["我已经决定了……不用把声音拖那么长啦，老大","（心跳比选手争腰带的时候还快）","老大……拜托，公布答案之前不要露出悲伤的表情","（要是答错，回去会被卡蒂笑一个月）"],
  right:["呼……又活过一题了","老大每次都先发出悲伤的声音，心脏会停的！","答对了！回去请全馆的人吃烤肉火锅吧！","（笑到牙龈都干了）","丹师傅！有在听吗！？又答对了！"],
@@ -18961,9 +18966,9 @@ const QS_ME={
  aud:["问观众吧……希望今天的观众，不是对手拳馆的应援团","（为什么最前排的人，笑得那么诡异）"],
  phone:["求救吧……拜托，接电话","（希望对方不是正在练习）"],
  quitask:["（是手上的钱……还是林子里的鸟……为什么现在问啊，老大）"],
- win:["这是真的吧……谁来捏我一下！","十万铢！全馆的沙袋都可以换新的了！"],
+ win:["这是真的吧……谁来捏我一下！","四万铢！全馆的沙袋都可以换新的了！"],
  lose:["（长长的叹气）会被丹师傅笑一整年吧","呼……算了，至少上过电台了","这题太难了吧，老大！是谁出的！"],
- quit:["今天就到这里，拳馆的电费也得付","（用赢家的步伐走出摄影棚……虽然没有拿到十万铢）"]};
+ quit:["今天就到这里，拳馆的电费也得付","（用赢家的步伐走出摄影棚……虽然没有拿到四万铢）"]};
 {const _d=QS.draw;QS.draw=function(){_d.call(this);try{const S=this.st,m=this.m();if(!S||!m)return;
   const used=m.used||{};const key=S.phase==="end"?(m.how||"lose"):S.phase==="q"?(S.hurried?"qh":used.c&&!S.myC?"cut":used.a&&!S.myA?"aud":"q"):S.phase;
   if(key==="cut")S.myC=1;if(key==="aud")S.myA=1;
@@ -29596,7 +29601,7 @@ function ctFind(x,y){let best=null,bd=1e9;
   for(const id in CT.pos){const p=CT.pos[id],sm=["d","cat","rooster","turtle","otter"].includes(id);if(!(G.F[id]||id==="c"||sm)||!Array.isArray(p)||typeof p[0]!=="number")continue;const cy=p[1]+(sm?5:21),dx=Math.abs(x-p[0])/(sm?12:15),dy=Math.abs(y-cy)/(sm?11:25);if(dx<=1&&dy<=1){const q=dx+dy*.5;if(q<bd){bd=q;best=id;}}}return best;}
 document.addEventListener("click",e=>{const cv=e.target&&e.target.closest&&e.target.closest('canvas.campcv[data-act="campmenu"]');if(!cv||!CT.pos||typeof G==="undefined"||!G||UI.modal||UI.scene)return;
   if(typeof HD!=="undefined"&&(HD.mode||performance.now()<HD.sup)){e.stopPropagation();e.preventDefault();return;} /* the end of a hold is not a tap */
-  const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*320,py=(e.clientY-r.top)/r.height*180;if(typeof gnTap==="function"&&gnTap(px,py)){e.stopPropagation();e.preventDefault();return;} /* Tani's table or shrine */
+  const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*320,py=(e.clientY-r.top)/r.height*180;if(typeof stfTap==="function"&&stfTap(px,py)||typeof gnTap==="function"&&gnTap(px,py)){e.stopPropagation();e.preventDefault();return;} /* Tani's table or shrine */
   const best=ctFind(px,py);
   if(!best)return;e.stopPropagation();e.preventDefault();CT.nh=0;if(CT.id!==best)CT.n=0;CT.id=best;CT.tx=ctWord(best);CT.t0=performance.now()+(mcRM()?0:70);if(typeof HD!=="undefined"&&!mcRM()){HD.pk={id:best,t0:performance.now()};if(G.flags&&!G.flags.hdTip&&++HD.tp>1){G.flags.hdTip=1;toast("长按角色可以把她拎起来");}}AU.resume();AU.sfx(best==="d"?"dog":best==="cat"?"cat":"whrise"+(3+CT.n%4));buzz(10);
   if(mcRM()&&typeof startLoops==="function"){startLoops();setTimeout(startLoops,1320);}},true);
@@ -31901,7 +31906,7 @@ function oevSend(G){if(!G||G.casual||G.trial||oevMail(G))return null;G.flags=G.f
     body:oevNY()?"经理，新年快乐！之前热闹的活动，阿姨都给你留着呢。想去的时候，点一下就行":"之前热闹的活动，阿姨都给你留着呢。想去的时候，点一下就行"});}
 /* a save that already has both plays them from Settings and needs no letter */
 function oevWeekly(G){if(!G||G.casual||G.trial||G.ended||oevMail(G)||(G.flags&&G.flags.oev)||gameWeek(G)<OEV_WK)return;
-  if(loyOf(G)&&xmasOf(G))return;if(oevSend(G)&&typeof track==="function")try{track("oldev_letter",{week:G.week,season:G.season||1});}catch(e){}}
+  if(loyOf(G)&&xmasOf(G))return;if(oevSend(G))evTrack("oldev_letter",{week:G.week,season:G.season||1});}
 {const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{oevWeekly(G);}catch(e){console.warn("oldev",e);}return r;};}
 {const _a=evMailAct;evMailAct=function(m){if(!m||m.ev!=="old")return _a.apply(this,arguments);
   return `<div class="oev">${OEV.map(E=>{const L=E.on(G);return `<button class="oevb" data-act="oevgo" data-v="${E.k}"><span class="oevi" style="background-image:url(${ASSET+E.img})"></span><b>${E.n}</b><small>${L&&L.runs?`最高分 ${L.best||0}`:E.s}</small></button>`;}).join("")}</div>`;};}
@@ -31912,9 +31917,397 @@ function oevOpenLoy(){let L=loyOf(G);if(!L){G.ev=G.ev||{};L=G.ev.loy={got:G.week
 function oevNewXmas(G){G.ev=G.ev||{};G.ev.xmas={best:0,tier:0,runs:0,day:"",intro:0,walk:{},dress:0,tani:0,yr:xmasOn()?xmasYr():xmasYr()-(xmasSoon()?1:0),old:1};save();return G.ev.xmas;}
 function oevOpenXmas(){const L=xmasOf(G)||oevNewXmas(G);if(L.runs){UI.modal={type:"xmhub"};render();}else{UI.modal=null;xmasRun();}}
 Object.assign(ACT,{
-  oevgo:d=>{const E=OEV.find(x=>x.k===d.v);if(!E||!G)return;try{track("oldev_open",{k:E.k,first:E.on(G)?0:1,week:G.week,season:G.season||1});}catch(e){}AU.sfx&&AU.sfx("gift");(E.k==="loy"?oevOpenLoy:oevOpenXmas)();},
+  oevgo:d=>{const E=OEV.find(x=>x.k===d.v);if(!E||!G)return;evTrack("oldev_open",{k:E.k,first:E.on(G)?0:1,week:G.week,season:G.season||1});AU.sfx&&AU.sfx("gift");(E.k==="loy"?oevOpenLoy:oevOpenXmas)();},
   /* free pulls won out of season open here, one card at a time — the machine itself is closed until December */
   oevcard:()=>{if(!G||!(G.xmasFree>0))return;const r=xmasPull(G);if(!r)return;save();AU.sfx&&AU.sfx(["SSR","SR"].includes(CARDS[r.id].r)?"level":"gift");UI.modal={type:"card",id:r.id};render();toast(`获得卡片“${CARDS[r.id].t}”`);}});
 /* the Christmas code typed out of season opens the same thing instead of a letter that is swept away at once */
 {const _r=xmasRedeem;xmasRedeem=function(){if(G&&!G.casual&&!xmasOn()&&!xmasSoon()&&!xmasOf(G)){oevNewXmas(G);oevSend(G);AU.sfx("level");toast("圣诞活动已开启，请看信箱里阿黛姨的信");return;}return _r.apply(this,arguments);};}
+
+/* ================= v1.91.584 (Man, 29 Dec 2026: "do the people I hired ever walk around the camp? is the seller selling, does anybody come to buy?" — "go"; then "shouldn't the shop be in the camp, behind it is fine: with too many pictures the buttons hide the camp") =================
+   The shop stands on the first lot behind the camp (CB_LOT.shop, campart.js). The seller who was hired works beside it; people of the town come in from the front, choose, pay and leave with a bag.
+   Sold out means a plate on the counter and they go home empty-handed. Nothing here earns or costs anything: the takings are still the ones of flow2.js. */
+const STF_WHO=["jan","som","oi","wilai","james","marco","kenji","pin","nok","tong","ying","noina","chaloem","wit","bunruean"];
+const stfLv=G=>Math.min(3,(G&&G.fac&&G.fac.shop)||0);
+const stfOn=G=>!!(stfLv(G)&&!G.noCoach&&!G.casual&&!caFailed&&!(typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp)&&!(typeof ofOld==="function"&&ofOld()));
+const STF={pos:[],say:null,n:0,says:[],box:null};
+const STF_SAY={lamai:["快来看一看！","拳馆正品！","先摸摸料子嘛"],kai:["最后一件了","您穿真好看","仅限今天哦"],fon:["还开着门哦~","我一点都不困","多晚来都行"],chit:["好东西得会看","这枚硬币有年头了","小子有眼光"]};
+const STF_ASK=["有大一号的吗","便宜点嘛~","就要这件！","料子真软","买给孙子的","我要带签名的"],STF_OUT=["已经没了啊…","又来晚了","下次再来吧"],STF_NO=["没人看店吗？","自己投钱也行"];
+/* who comes this week: people of the town who don't work for us */
+function stfTown(G){const own=new Set([...(G.staff||[]),...(G.kids||[])]),r=mulberry32((G.seed||1)*17+(typeof gameWeek==="function"?gameWeek(G):1)*31);return STF_WHO.filter(k=>!own.has(k)).map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>x[1]);}
+function stfDraw(C){const {ctx,S,t,P,EX,cx,bot,w,h,lv,rest,NIGHT,RAIN,LIGHTS}=C,G=C.G;STF.pos=[];STF.says=[];STF.box=[cx-w/2,bot-h,w,h];if(!rest)return;
+  const V=typeof SELLERS!=="undefined"&&G.seller&&SELLERS[G.seller]||null,on=stfOn(G);let sale=null;try{if(on)sale=ofSale(G);}catch(e){}
+  const out=on&&sale&&typeof ofStock==="function"&&ofStock(G)-sale.n<=0,top=bot-h;
+  if(lv>1){ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#6b3414";ctx.font=`700 ${(lv===2?7.4:6.2)*S}px "Pixelify Sans","Chakra Petch",sans-serif`;ctx.fillText("SHOP",(cx+(lv===3?.3:0))*S,(top+h*(lv===2?.272:.354))*S);ctx.restore();}
+  if(out){const y=bot-h*.2;P(cx-12,y-4.6,24,9.6,"#1b1230");P(cx-11,y-3.6,22,7.6,"#b32436");P(cx-11,y-3.6,22,.9,"#e2596a");ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff6e0";ctx.font=`700 ${5.4*S}px "Chakra Petch",sans-serif`;ctx.fillText("卖光了",cx*S,(y+.5)*S);ctx.restore();}
+  if(!on||window.__campEmpty)return;
+  /* customers: each place in the queue has its own beat, so nobody arrives together */
+  const town=stfTown(G),N=out||RAIN?1:NIGHT?(V&&G.seller==="fon"?2:1):Math.min(3,1+lv),SP=.026,door=lv===3,say=STF.says;let serve=0,paid=-1;
+  for(let j=0;j<N;j++){const T=17000+j*2900,ph=(t+j*7300)%T,k=Math.floor((t+j*7300)/T),who=town[(j+k*N)%town.length],from=-20,sx=out?cx-20:door?cx-3:cx-20+j*13,sy=door?125:133+(j%2)*5,wy=136+(j%2)*4,a=(sx-from)/SP,look=out?2400:3400,pay=out?0:door?1500:1300,b=a,cs=img("staff_"+who+"_sheet.webp");
+    let x,y=sy,row=0,flip=false,bag=false,hide=false,far=0;const u=ph-a;
+    if(ph<a){const e=ph/a,q=Math.max(0,(e-.7)/.3);x=from+(sx-from)*e;y=wy+(sy-wy)*q;far=door?q:0;row=2;}
+    else if(u<look){x=sx;far=door?1:0;if(door&&!out&&u>200)hide=true;if(!hide&&u>300&&u<2300&&j===k%N)say.push([x,Math.max(y-42,top+h*.42+13),out?STF_OUT[(k+j)%3]:V?STF_ASK[(k*2+j)%6]:STF_NO[(k+j)%2]]);if(!out)serve=1;}
+    else if(u<look+pay){x=sx;far=door?1:0;hide=door;row=5;paid=Math.max(paid,u-look);bag=true;if(!out)serve=2;}
+    else if(u<look+pay+b){const e=(u-look-pay)/b,q=Math.max(0,1-e/.3);x=sx+(from-sx)*e;y=wy+(sy-wy)*q;far=door?q:0;flip=true;row=2;bag=!out;}
+    else continue;
+    if(hide||!cs.complete||!cs.naturalWidth)continue;const H=(cs.naturalWidth>=1024?42:39)*(1-.26*far),fr=Math.floor((t+j*90)/(row===2?140:row===5?170:260))%4;STF.pos.push([x,y,"c",j,k]);
+    EX.push({y,f:()=>{caShadow(ctx,S,x-9,y+.8,18);ctx.imageSmoothingEnabled=true;drawFrame(ctx,cs,row,fr,x*S,y*S,H*S,flip);if(bag){const s=flip?-1:1,gx=x+s*8-3,gy=y-15+(row===2?fr%2:0);P(gx-.5,gy-.5,7,9,"#3a2414");P(gx,gy,6,8,"#f4dcae");P(gx,gy,6,1.4,"#fff3d6");P(gx,gy+3.4,6,2.2,"#d8343a");P(gx+1.4,gy-2.4,.7,2,"#3a2414");P(gx+3.9,gy-2.4,.7,2,"#3a2414");P(gx+1.4,gy-2.8,3.2,.7,"#3a2414");}}});}
+  /* the seller: calls out while it is quiet, shows the goods, counts the money, cheers */
+  if(V){const ss=img("staff_"+V.art+"_sheet.webp"),vx=cx+w/2-5,vy=130,cy=Math.floor(t/2600)%4,row=out?0:paid>=0?(paid<800?4:5):serve===1?3:cy===1?1:0,fr=Math.floor(t/(row===1?200:row===5?170:280))%4;STF.pos.push([vx,vy,"v"]);
+    EX.push({y:vy,f:()=>{caShadow(ctx,S,vx-10,vy+.8,20);if(ss.complete&&ss.naturalWidth){ctx.imageSmoothingEnabled=true;drawFrame(ctx,ss,row,fr,vx*S,vy*S,41*S,true);}}});
+    if(row===1)say.push([vx,vy-43,STF_SAY[G.seller][Math.floor(t/10400)%3],cx+19]);}
+  if(paid>=0)EX.push({y:400,f:()=>{for(let k=0;k<3;k++){const u=(paid-k*130)/900;if(u<0||u>1)continue;const x=cx+6+(k-1)*8,y=bot-20-Math.sin(Math.min(1,u*1.25)*Math.PI*.5)*22,s=[1,.7,.25,.7][Math.floor(paid/70+k)%4];ctx.globalAlpha=u>.75?(1-u)*4:1;P(x-3.2*s,y-3.2,6.4*s,6.4,"#7a4d08");P(x-2.5*s,y-2.5,5*s,5,"#ffd65a");P(x-1.8*s,y-2,1.3*s,3.2,"#fff3b8");ctx.globalAlpha=1;}}});}
+/* what they say, over everything else in the yard */
+function stfSay(ctx,S,P,t){let L=STF.says;STF.says=[];if(STF.say&&t-STF.say.t<1900)L=[[STF.say.x,STF.say.y,STF.say.s,STF.say.m]];else if(window.__campTalk===false)return;
+  for(const [x,y,s,m] of L.slice(0,1)){/* m: the bubble starts right of the shop's sign */ctx.save();ctx.font=`700 ${7.4*S}px "Chakra Petch",sans-serif`;const tw=ctx.measureText(s).width/S+8,bx=Math.max(m||3,Math.min(317-tw,x-tw/2));P(bx,y-11,tw,11,"#1b1230");P(bx+1,y-12,tw-2,13,"#1b1230");P(bx+1,y-11,tw-2,11,"#fff6e6");P(x-1.5,y+1,3,1.5,"#1b1230");P(x-.8,y-1,1.6,2,"#fff6e6");ctx.fillStyle="#1b1230";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(s,(bx+tw/2)*S,(y-5.2)*S);ctx.restore();}}
+/* tap the seller or a customer and they answer; tap the shop and the stockroom opens */
+window.stfTap=(x,y)=>{if(!UI.campBack||UI.modal||CB.cam<320||!stfOn(G))return false;for(const [a,b,k,j] of STF.pos)if(Math.abs(x-a)<10&&y>b-42&&y<b+4){STF.n++;const L=k==="v"?STF_SAY[G.seller]:STF_ASK;STF.say={x:a,y:b-43,m:k==="v"?CB_LOT.shop[0]+19:0,s:L[(STF.n+(j||0))%L.length],t:performance.now()};AU.resume();AU.sfx("whrise"+(3+STF.n%4));buzz(10);return true;}
+  const q=STF.box;if(q&&x>q[0]&&x<q[0]+q[2]&&y>q[1]&&y<q[1]+q[3]&&ACT.merchopen){AU.sfx("ui");ACT.merchopen({});return true;}return false;};
+
+/* ================= v1.91.582 (Man, 29 Dec 2026): "shouldn't the rewards have pictures? look at the side modes and bring them into the new style" =================
+   Shadow Battles, the tag-team boss, the league, their two shops and the list that opens them were rows of text with rounded corners.
+   Now they share the look of the building page: every reward is a picture, one window is one screen, a raised edge means it can be pressed,
+   and each mode shows the prize being saved for. No price, reward, number of tries or strength is changed. */
+Object.assign(PIC_G,{
+ "sp_ticket":["","","","",".kkkkkkkkkkkkkkkkkk.","kRRRRRRRRRRRkRRRRRRk","kRrrrrGrrrrrrkrrrrdk","kRrrrGGGrrrr.rrrrrdk",".kkGGGGGGGrrdrrrrkk.","..krGGGGGrrr.rrrrk..","..krGGGGGrrrdrrrrk..",".kkrGGrGGrrr.rrrrkk.","kRrrGrrrGrrrdrrrrrdk","kRrrrrrrrrrr.rrrrrdk","kddddddddddddddddddk",".kkkkkkkkkkkkkkkkkk.","","","",""],
+ "sp_dust":["","..........k.........",".........kGk........",".........kGk........","........kGGgk.......","........kGGgk...k...",".......kGGggk..kGk..","....kkkGGGgggkkkGgk.","..kkGGGGwwggggookgk.","...kkggggggggookk.k.","......kkgggookk.....",".......kggook.......","...k...kggok........","..kGk...kgok........",".kGwgk..kgok........","..kgk....kk...k.....","...k.........kGk....","............kGwgk...",".............kgk....","..............k....."],
+ "sp_xp":["","...kkkkkkkkkkkkkkk..","..kdRRRRRRRRRRRRRRk.","..kdrrrrrrrrrrrrrrk.","..kdrrrrGGGGrrrrrrk.","..kdrrrGGGGGGrrrrrk.","..kdrrGGggggGGrrrrk.","..kdrrGgggggggGrrrk.","..kdrrGgggggGggrrrk.","..kdrrggggggooorrrk.","..kdrrrgggggorrrrrk.","..kdrrrwwwwwrrrrrrk.","..kdrrrWWWWWrrrrrrk.","..kdrrrrrrrrrrrrrrk.","..kdrrrrrrrrrrrrrrk.","..kdwwwwwwwwwwwwwwk.","..kdWWWWWWWWWWWWWWk.","..kdddddddddddddddk.","...kkkkkkkkkkkkkkk..",""],
+ "sp_mark":["..kkkkk......kkkkk..","..kBbbnk....kBbbnk..","...kBbbnk..kBbbnk...","....kBbbnkkBbbnk....",".....kBbbnbbbnk.....","......kkkkkkkk......","....kkGGGGGGGGkk....","...kGGggggggggook...","..kGggggrrrrggggok..","..kGggrrRRrrrrggok..","..kGggrRrwwrrrggok..","..kGggrrwwwwrrggok..","..kGggrrwwwwrdggok..","..kGggrrrwwrddggok..","..kGggggrrddggggok..","...kGggggggggggok...","...kkooggggggookk...",".....kkoooooo"+"kk.....","......kkkkkkkk......",""],
+ "sp_coin":["","","......kkkkkkkk......","....kkGGGGGGGGkk....","...kGGgggggggggGk...","..kGgggggwwgggggok..",".kGggggggwwggggggok.",".kGgggggwwwwgggggok.","kGggwwwwwwwwwwwwggok","kGgggwwwwwwwwwwgggok","kGggggwwwwwwwwggggok","kGggggwwwwwwwwggggok","kGgggwwwwggwwwwgggok",".kGggwwwggggwwwggok.",".kGggwggggggggwggok.","..kGgggggggggggook..","...kooggggggggook...","....kkooooooookk....","......kkkkkkkk......",""],
+ "sp_chest":["","","","...kkkkkkkkkkkkkk...","..kMMMMMMMMMMMMMMk..",".kMmmgmmmmmmmmgmmhk.",".kMmmgmmmmmmmmgmmhk.",".kMmmgmmmmmmmmgmmhk.",".kGGGGGGGkkGGGGGGok.",".kooooookGgkoooooook".slice(0,19)+".",".kMmmgmmkggkmmgmmhk.",".kmmmgmmkkkkmmgmmhk.",".kmmmgmmmmmmmmgmmhk.",".kmmmgmmmmmmmmgmmhk.",".kmmmgmmmmmmmmgmmhk.",".khhhohhhhhhhhohhhk.","..kkkkkkkkkkkkkkkk..","","",""],
+ "sp_chestx":["....G....w....G.....",".G.......G.......w..","...kkkkkkkkkkkkkk...","..khhhhhhhhhhhhhhk..",".khmmommmmmmmmommhk.",".kkkkkkkkkkkkkkkkkk.",".kwGwGGwwGGwwGGwGwk.",".kGGwGGGwGGGGwGGGGk.",".kGGGGGGGkkGGGGGGok.",".kooooookGgkoooooook".slice(0,19)+".",".kMmmgmmkggkmmgmmhk.",".kmmmgmmkkkkmmgmmhk.",".kmmmgmmmmmmmmgmmhk.",".kmmmgmmmmmmmmgmmhk.",".kmmmgmmmmmmmmgmmhk.",".khhhohhhhhhhhohhhk.","..kkkkkkkkkkkkkkkk..","","",""]});
+const S2_CUR={tower:"sp_coin",pvp:"sp_mark"},S2_ART={out:"",title:"",spark:"sp_ticket",dust:"sp_dust",xp:"sp_xp"};
+const s2Pic=(k,c)=>`<i class="s2i${c?" "+c:""}">${PIC(k)}</i>`,s2N=n=>(+n||0).toLocaleString("en-US");
+const s2Kind=it=>it.id.split("_")[1];
+/* who tries the prize on: anybody of ours who has the five girls' kind of sheet */
+const s2Who=()=>{const L=Object.values(G.F).filter(f=>f&&f.canon&&f.camp==="player"&&!f.injury).map(f=>f.id);if(!L.length)L.push("kati");return L.includes(UI.s2w)?UI.s2w:L[0];};
+const s2Wear=(k,px,live)=>`<canvas width="${px*2}" height="${px*2}" style="width:${px}px;height:${px}px" data-sprite="${s2Who()}" data-outfit="${k}" data-mode="${live?"cycle":"guard"}"${live?' data-live="1"':""} aria-hidden="true"></canvas>`;
+const s2Plate=it=>`<span class="s2pl">${esc((/“(.+?)”/.exec(it.n)||[0,it.n])[1])}</span>`;
+/* the picture of a prize */
+const s2Prize=(it,px)=>{const k=s2Kind(it);return k==="out"?s2Wear(it.id,px||72):k==="title"?s2Plate(it):s2Pic(S2_ART[k],"big");};
+/* the prize being saved for: the outfit first, then the title, then the cheapest help of the month */
+function s2Goal(c){const L=SHOP_ITEMS[c]||[],b=shopBal(G,c),it=L.find(x=>x.once&&!shopOwn(G,x.id))||L.filter(x=>x.month&&shopUsed(G,x.id)<x.month).sort((a,q)=>a.cost-q.cost)[0];return it?{it,b,p:Math.min(100,Math.round(b/it.cost*100)),left:Math.max(0,it.cost-b)}:null;}
+function s2GoalHTML(c,back,from){const g=s2Goal(c),C=SHOP_CUR[c];if(!g)return `<button class="s2goal" data-act="shopopen" data-v="${c}${back?":"+back:""}">${s2Pic(S2_CUR[c],"mid")}<span><b>商店 ·${C.n}</b><small>${s2N(shopBal(G,c))}</small></span><i>›</i></button>`;
+  return `<button class="s2goal${g.left?"":" ok"}" data-act="shopopen" data-v="${c}${back?":"+back:""}"><span class="s2gp">${s2Prize(g.it,58)}</span><span><b>${esc(g.it.n)}</b><u class="s2bar"><s style="width:${g.p}%${from!=null?`;--a:${from}%`:""}"${from!=null?' class="go"':""}></s></u><small>${s2Pic(S2_CUR[c])}${g.left?`${s2N(g.b)}/${s2N(g.it.cost)} · 还差 ${s2N(g.left)}`:"可以兑换了！"}</small></span><i>›</i></button>`;}
+const s2Tries=(n,max,t)=>`<div class="s2try"><span class="pips">${Array.from({length:Math.max(max,n)},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span><b>剩余 ${n} 次</b><small>${t}</small></div>`;
+const s2Tabs=(L,on,act)=>`<div class="cu-tabs">${L.map(([k,t])=>`<button role="tab" aria-selected="${k===on}" data-act="${act}" data-v="${k}">${t}</button>`).join("")}</div>`;
+const s2Got=L=>`<div class="s2got">${L.filter(Boolean).map(([k,n,t])=>`<span>${s2Pic(k,"mid")}<b>+${n}</b>${t?`<small>${t}</small>`:""}</span>`).join("")}</div>`;
+
+/* ---------- the two shops ---------- */
+const S2_D={spark:()=>`满 40 任选 SSR · 现有 ${G.spark||0}`,dust:()=>"用于拳馆抽卡",xp:()=>"全员 EXP +150",title:()=>"拳馆称号"};
+UPG_MODAL.shop=function(m){const c=m.cur||"tower",C=SHOP_CUR[c],b=shopBal(G,c),L=SHOP_ITEMS[c]||[],big=L.find(x=>s2Kind(x)==="out"),rest=L.filter(x=>x!==big);
+  const btn=it=>{const why=shopCan(G,c,it),own=it.once&&shopOwn(G,it.id);return own?`<span class="cu-l ok">已拥有</span>`:it.month&&shopUsed(G,it.id)>=it.month?`<span class="cu-l">下个月再来</span>`:`<button class="btn sm gold" data-act="shopbuy" data-v="${c}:${it.id}" ${why?"disabled":""} aria-label="兑换 ${esc(it.n)} ${it.cost} ${C.n}">${s2Pic(S2_CUR[c])}${s2N(it.cost)}</button>`;};
+  const n=Object.values(G.F).filter(f=>f&&f.canon&&f.camp==="player"&&!f.injury).length;
+  return `<div class="s2 s2shop s2-${c}"><div class="s2h"><h2>商店 ·${C.n}</h2><b class="s2bal">${s2Pic(S2_CUR[c])}${s2N(b)}</b></div>
+    ${big?`<div class="s2big${shopOwn(G,big.id)?" own":""}"><button class="s2st" data-act="s2who" ${n>1?"":"disabled"} aria-label="让别人试穿">${s2Wear(big.id,150,1)}${n>1?`<em>点一下换人试穿</em>`:""}</button><div><b>${esc(big.n)}</b><small>全馆选手都能穿</small>${shopOwn(G,big.id)?"":`<u class="s2bar"><s style="width:${Math.min(100,Math.round(b/big.cost*100))}%"></s></u><small>${b>=big.cost?"可以兑换了！":`还差 ${s2N(big.cost-b)}`}</small>`}${btn(big)}</div></div>`:""}
+    <div class="cu-grid s2grid">${rest.map(it=>{const k=s2Kind(it);return `<div class="cut${it.once&&shopOwn(G,it.id)?" full":""}"><div class="s2p">${s2Prize(it)}${it.month?cuPips(it.month-shopUsed(G,it.id),it.month):""}</div><b>${k==="title"?"拳馆称号":esc(it.n)}</b><small>${k==="title"?"在特别赛场展示":S2_D[k]?S2_D[k]():esc(it.d)}</small>${btn(it)}</div>`;}).join("")}</div></div>
+    <div class="mfoot">${m.back?`<button class="btn" data-act="${m.back.act}" data-v="${m.back.v||""}">返回</button>`:`<button class="btn" data-act="closeModal">返回</button>`}</div>`;};
+/* a prize that was just bought gets its moment */
+UPG_MODAL.s2won=m=>{const it=(SHOP_ITEMS[m.c]||[]).find(x=>x.id===m.id);if(!it)return "";const k=s2Kind(it);return `<div class="s2 s2won"><div class="s2wp">${k==="out"?s2Wear(it.id,150,1):s2Prize(it)}</div><h2>获得${esc(it.n)}！</h2><p class="meta">${k==="out"?"在选手页的服装栏里可以换上":k==="title"?`我们拳馆现在是“${esc(G.ptitle||"")}”了`:S2_D[k]?S2_D[k]():""}</p></div><div class="mfoot"><button class="btn primary" data-act="shopopen" data-v="${m.c}">太棒了</button></div>`;};
+
+/* ---------- Shadow Battles ---------- */
+const s2Dark=n=>String(n||"").replace(/^เงา+/,"");
+const S2_SIL=["kati","mali","rin","ploy","fah","pailin"];
+const s2Face=(id,o,j)=>`<span class="s2f${o?" sh":""}${o&&!id?" sil":""}"><img src="${faceSrc(id||S2_SIL[(hashStr(o.name||"")+j*2)%S2_SIL.length],"angry")}" alt=""></span>`;
+const s2Cmp=(a,b)=>{const d=b-a;return d>1.2?["比我们强","hard"]:d<-1.2?["比我们弱","easy"]:["势均力敌","even"];};
+UPG_MODAL.pvp=function(m){const P=pvpS(G),T=pvpTeam(G),left=Math.max(0,(P.max||PVP_DAY)-P.used),tab=m.tab||"fight",mine=pvpPower(T);
+  const head=`<div class="s2h"><h2>影子对战</h2><b class="s2rt">${s2N(P.r|0)}<small>${P.w|0} 赢 ${P.l|0} 负</small></b></div>${s2Tabs([["fight","挑战"],["top","排名"]],tab,"pvptab")}`;
+  if(tab==="top"){const D=UI.pvpTop;return `<div class="s2 s2pv">${head}${!D?`<p class="meta center">正在读取排名……</p>`:D.err?`<p class="meta center">排名暂时加载不了，稍后再试</p>`:`<ol class="s2top">${D.top.map((x,i)=>`<li${i<3?` class="t${i+1}"`:""}><b>${i+1}</b><span>${esc(x.name)}</span><em>${s2N(x.r)}</em></li>`).join("")||`<li>还没有拳馆上榜</li>`}</ol>${D.me?`<p class="s2me">我们拳馆排名 <b>${D.me.rank}</b> / 共 ${D.n}</p>`:""}`}</div><div class="mfoot"><button class="btn" data-act="closeModal">返回</button></div>`;}
+  const O=P.opp||[],k=Math.min(UI.s2o||0,Math.max(0,O.length-1)),o=O[k],c=o&&s2Cmp(mine,+o.pw||0),ok=left&&o&&!UI.pvpBusy;
+  const vs=`<div class="s2vs"><div><span class="s2fs">${T.map(f=>s2Face(f.id)).join("")}</span><b>我们拳馆</b><small>战力 ${mine}</small></div><i>VS</i><div class="foe"><span class="s2fs">${o?o.team.map((x,j)=>s2Face(x.id,o,j)).join(""):`<i class="s2q">?</i><i class="s2q">?</i><i class="s2q">?</i>`}</span><b>${o?esc(o.name):UI.pvpBusy?"正在找对手…":"还没有对手"}</b><small>${o?`战力 ${o.pw}`:"&nbsp;"}</small></div></div>`;
+  const pick=O.length>1?`<div class="s2ops">${O.map((x,i)=>{const q=s2Cmp(mine,+x.pw||0);return `<button class="${i===k?"on":""}" data-act="s2opp" data-v="${i}" aria-pressed="${i===k}">${s2Face((x.team[0]||{}).id,x,0)}<b>${esc(x.name)}</b><small class="${q[1]}">${q[0]}</small></button>`;}).join("")}</div>`:o?`<p class="s2one ${c[1]}">${c[0]}</p>`:"";
+  return `<div class="s2 s2pv">${head}${vs}${pick}
+    ${s2Got([["sp_mark",PVP_WIN+(P.first?0:PVP_FIRST),P.first?"赢了得":"今日首胜"],["sp_mark",PVP_LOSS,"输了得"]])}
+    ${s2Tries(left,PVP_DAY,`每天 ${PVP_DAY} 次 · 最多攒 ${PVP_DAY*2}`)}${UI.pvpOff?`<p class="meta center">目前离线，先和电脑影子对战</p>`:""}
+    ${s2GoalHTML("pvp","pvpopen:fight")}</div>
+    <div class="mfoot s2ft"><button class="btn" data-act="pvpfind" ${left&&!UI.pvpBusy?"":"disabled"}>${o?"换对手":"找对手"}</button><button class="btn" data-act="pvpgo" data-v="${k}:sim" ${ok?"":"disabled"}>模拟结果</button><button class="btn gold" data-act="pvpgo" data-v="${k}:live" ${ok?"":"disabled"}>${left?"上场！":"明天再来"}</button></div>`;};
+{const o=pvpBot;pvpBot=function(){const B=o.apply(this,arguments);B.team.forEach(x=>{x.name=s2Dark(x.name);});return B;};
+ const f=pvpFoe;pvpFoe=function(G,op,i){const id=f.apply(this,arguments),x=G.F[id];if(x){x.name=x.name.replace(/^(เงา){2,}/,"影子");x.full=x.full.replace(/^(เงา){2,}/,"影子");}return id;};}
+UPG_MODAL.pvpres=function(m){const {o,res,got,d}=m,win=!!res.win,g=s2Goal("pvp"),before=g?Math.max(0,Math.min(100,Math.round((g.b-got)/g.it.cost*100))):null;
+  return `<div class="s2 s2res ${win?"win":"lose"}"><small>影子对战 · ${esc(o.name)}</small><h2>${win?"赢了影子！":"输给影子"}</h2><div class="s2log">${(res.log||[]).map(r=>`<span class="${r.w==="A"?"w":r.w==="B"?"l":"d"}"><img src="${faceSrc(r.a,r.w==="A"?"happy":r.w==="B"?"sad":"angry")}" alt=""><b>${r.w==="A"?(r.ko?"KO":"胜"):r.w==="B"?"负":"平"}</b></span>`).join("")}</div>
+    ${s2Got([["sp_mark",got,"战章"]])}<p class="s2rr">${m.wait?"正在上传结果…":m.off?`积分不变 ${s2N(pvpS(G).r|0)}`:`积分 ${s2N(pvpS(G).r|0)} <b class="${d>=0?"up":"dn"}">${d>=0?"+":""}${d}</b>`}</p>${s2GoalHTML("pvp","pvpopen:fight",before)}</div>
+    <div class="mfoot"><button class="btn" data-act="closeModal">回拳馆</button><button class="btn gold" data-act="pvpopen">下一场</button></div>`;};
+
+/* ---------- the tag-team boss: the board before the fight ---------- */
+{const o=UPG_MODAL.raid;UPG_MODAL.raid=function(m){const S=UI.raid&&UI.raid.boss?UI.raid:null,R=rdS(G),B=rdBossOf(G);let h=o.apply(this,arguments);
+  if(S){if(S.done)h=h.replace(/<p>🌟 \+[\s\S]*?<\/p>/,()=>`${s2Got([["sp_coin",S.coins,"星币"],S.dust&&["sp_dust",S.dust,"星屑"]])}<p class="meta">连锁反应 ${S.react} 次 · ${S.round} 回合内取胜</p>`).replace(/(<div class="rdparty">)/,x=>s2GoalHTML("tower","raidopen")+x);return h.replace('class="rdw"','class="rdw s2 s2rd"');}
+  const left=Math.max(0,rdMax(R)-R.tries),paid=R.paid&&R.paid[B.id];
+  return h.replace('class="rdw"','class="rdw s2 s2rd"').replace(/<p class="meta">เลือกทีม[\s\S]*?<\/p>/,()=>`${s2Got([["sp_coin",paid?"55–85":"95–125",paid?"击败可得":"本周首胜"],paid?null:["sp_dust",20,""]])}<p class="cu-n">选 4 人，在 ${RD_ROUNDS} 回合内取胜</p>`)
+   .replace(/<details class="ladguide">/,x=>`${s2Tries(left,RD_TRIES,`每周 ${RD_TRIES} 次 · 最多攒 ${RD_TRIES*2}`)}${s2GoalHTML("tower","raidopen")}${x}`).replace(/เริ่มศึก \(เหลือ \d+ รอบ\)/,left?"开战！":"下周再来").replace(/<button class="btn primary" data-act="closeModal">ปิด<\/button>/,`<button class="btn" data-act="closeModal">返回</button>`);};}
+
+/* ---------- the league: chests on the way ---------- */
+const S2_CH=[[12,30],[24,60],[36,90]];
+{const o=UPG_MODAL.ladder;UPG_MODAL.ladder=function(m){let h=o.apply(this,arguments);if((m.tab||"tower")!=="month")return h;const M=ladMS(G),n=ladStars(M);
+  const bar=`<div class="s2h"><h2>高手联赛</h2><b class="s2bal">${n}<small>/36 星</small></b></div><div class="s2ch"><u class="s2bar"><s style="width:${Math.round(n/36*100)}%"></s></u>${S2_CH.map(([q,d])=>`<span class="${M.chest&&M.chest[q]?"got":n>=q?"on":""}" style="left:${q/36*100}%">${s2Pic(M.chest&&M.chest[q]?"sp_chestx":"sp_chest","mid")}<small>${q} 星</small><b>${s2Pic("sp_dust")}${d}</b></span>`).join("")}</div>`;
+  return h.replace(/<div class="ladhead">[\s\S]*?<\/small><\/div>/,()=>bar).replace(/<button class="btn sm gold ladshop"[\s\S]*?<\/button>/,"").replace('class="ladder"','class="ladder s2 s2lg"').replace(/<\/div>\s*<div class="mfoot">/,x=>s2GoalHTML("tower","ladopen:month")+x).replace(/<button class="btn primary" data-act="closeModal">ปิด<\/button>/,`<button class="btn" data-act="closeModal">返回</button>`);};
+ const r=UPG_MODAL.ladres;UPG_MODAL.ladres=function(m){return r.apply(this,arguments).replace(/<div class="ladgot">([\s\S]*?)<\/div>/,(x,a)=>{const G2=[...a.matchAll(/<span>🎁 (🌟|✦)? ?\+?(\d+)? ?([^<]*)<\/span>/g)].map(q=>q[2]?[q[1]==="✦"?"sp_dust":"sp_coin",q[2],q[3].replace(/^(เหรียญดาว|เศษดาว) ?/,"").replace(/[()]/g,"")]:null);return G2.every(Boolean)?s2Got(G2):x;});};}
+
+/* ---------- the list of side modes ---------- */
+spHubHTML=function(){const o=arenaOpen(G),P=pvpS(G),pl=Math.max(0,(P.max||PVP_DAY)-P.used),R=o.raid&&rdS(G),B=o.raid&&rdBossOf(G),rl=R?Math.max(0,rdMax(R)-R.tries):0,lg=leagueOn(G),M=lg&&ladMS(G),dream=typeof drS==="function"&&typeof dreamOn==="function"&&dreamOn();
+  const T=(ok,act,v,art,t,s,n)=>`<${ok?"button":"div"} class="s2m${ok?"":" lock"}"${ok?` data-act="${act}" data-v="${v}"`:""}><span class="s2mp">${art}${n?`<em>${n}</em>`:""}</span><b>${t}</b><small>${s}</small></${ok?"button":"div"}>`;
+  const sh=["kati","ploy","fah"].map((id,j)=>s2Face("",{name:"a"},j)).join("");
+  return `<section class="px card sphub s2"><p class="cu-n">日程外的比赛，不耗周数，也不会疲劳</p><div class="s2ms">
+    ${T(o.pvp,"pvpopen","fight",`<span class="s2fs">${sh}</span>`,"影子对战",o.pvp?`积分 ${s2N(P.r|0)}`:"",o.pvp&&pl?`还剩 ${pl}`:"")}
+    ${T(o.raid,"raidopen","",`<img class="s2bo" src="${ASSET}${B?B.img:"npc_gang_silver.webp"}" alt="">`,"组队头目战",o.raid?esc(rdName(G,B)):"第1年赛季结束后解锁",rl?`还剩 ${rl}`:"")}
+    ${lg?T(1,"ladopen","month",s2Pic("sp_chest","big"),"高手联赛",`${ladStars(M)}/36 星 · 举办到第${LG_WEEKS[1]}周 `,""):o.league?T(0,"","",s2Pic("sp_chest","big"),"高手联赛",`开放：第${LG_WEEKS[0]}周 –${LG_WEEKS[1]}`,""):""}
+    ${dream&&o.lad?T(1,"dreamopen","",`<img class="s2bo" src="${faceSrc("coach")}" alt="">`,"猜爷爷的梦",esc(DR_LV[drS(G).lvl||1].n),""):""}</div>
+    ${o.pvp?s2GoalHTML("pvp"):""}${o.raid||lg||o.lad?s2GoalHTML("tower"):""}</section>`;};
+
+/* ---------- the first lesson of a mode: its picture instead of an icon ---------- */
+{const o=UPG_MODAL.sptut;UPG_MODAL.sptut=function(m){const k=m.k,B=k==="raid"&&rdBossOf(G);const pic=k==="raid"?`<img class="s2bo" src="${ASSET}${B.img}" alt="">`:k==="pvp"?`<span class="s2fs">${pvpTeam(G).map(f=>s2Face(f.id)).join("")}</span><i class="s2x">VS</i><span class="s2fs">${pvpTeam(G).map((f,j)=>s2Face("",{name:"a"},j)).join("")}</span>`:k==="league"?["sp_chest","sp_chest","sp_chestx"].map(x=>s2Pic(x,"big")).join(""):"";
+  const h=o.apply(this,arguments);return pic?h.replace(/<span class="sptic">[\s\S]*?<\/span>/,()=>`<div class="s2tp">${pic}</div>`).replace('class="sptut"','class="sptut s2"'):h;};}
+
+Object.assign(ACT,{s2opp:d=>{UI.s2o=+d.v;AU.sfx("ui");render();},
+ s2who:()=>{const L=Object.values(G.F).filter(f=>f&&f.canon&&f.camp==="player"&&!f.injury).map(f=>f.id),i=L.indexOf(s2Who());UI.s2w=L[(i+1)%L.length];AU.sfx("ui");render();}});
+{const po=ACT.pvpopen;ACT.pvpopen=d=>{po(d);const m=UI.modal;if(m&&m.type==="pvp"&&(m.tab||"fight")==="fight"){const P=pvpS(G);if(!(P.opp||[]).length&&P.used<(P.max||PVP_DAY)&&!UI.pvpBusy){UI.s2o=0;pvpFind(G);}}};
+ const pf=ACT.pvpfind;ACT.pvpfind=d=>{UI.s2o=0;pf(d);};
+ const sb=ACT.shopbuy;ACT.shopbuy=d=>{const [c,id]=String(d.v).split(":"),b=shopBal(G,c),bk=UI.modal&&UI.modal.back;sb(d);if(shopBal(G,c)<b){document.querySelectorAll(".toast").forEach(e=>e.remove());UI.modal={type:"s2won",c,id,back:bk};render();if(typeof grConf==="function"&&!JUICE_RM())setTimeout(()=>{const e=document.querySelector(".s2wp");if(e){const r=e.getBoundingClientRect();grConf(r.left+r.width/2,r.top+r.height/2,30);}},120);}};}
+
+/* ================= v1.91.582 (Man, 29 Dec 2026): "Pa Piak's show once a month … many different questions that never repeat, cheeky ones and lots about the world of Muay Thai (soft power)" =================
+   [question, [right answer, three others], fact, kind] — k cheeky · m Muay Thai · s Thai soft power. The first answer is always the right one here (the show shuffles them).
+   "r" = the community radio reads that fact out in the news bar on the camp page; whoever listened meets it again on the show. Facts checked against embassy / IOC / IFMA / Guinness / newspaper pages on 29 Dec 2026. */
+const QB_T=[[
+["猜谜：天天挨踢，却从不踢回来，是什么？",["沙袋","丹师傅","冰箱","抱枕"],"","k"],
+["猜谜：每场都上台，却从没赢过一场，是谁？",["裁判","卖水的","第三根围绳","电风扇"],"","k"],
+["什么样的拳手从来没输过？",["还没上过台的","带子系得紧的","关机跑路的","长得最好看的"],"","k"],
+["拳手为什么要戴两只拳套？",["因为有两只手","因为买一送一","因为只有一只会寂寞","因为裁判喜欢偶数"],"","k"],
+["乃克侬东和椰子饼（克侬科）是亲戚吗？",["完全没关系","是表兄弟","待过同一家拳馆","先打电话问问椰子饼"],"乃克侬东是大城时期的拳手，椰子饼在学校门口","k"],
+["半夜两点停电，踢到什么最痛？",["床脚","脚靶","沙袋","空气"],"","k"],
+["这个节目舞台前有几个石臼？",["七个","六个半","八个","还没洗"],"节目名里就写着呢","k"],
+["对手说“等一下，我系个鞋带”，你该怎么办？",["别上当，泰拳是光脚打的","蹲下帮他系","等他系双结","顺便系自己的"],"泰拳台上光脚比赛，最多只能戴护踝","k","r"],
+["拳师拿着“脚靶”做什么用？",["训练时接拳接腿","逗猫","当枕头","装午饭"],"","m"],
+["拳手戴拳套前为什么要缠手？",["保护手和手腕","防止手冷","写小抄","让拳套看起来胖胖的"],"","m"],
+["泰拳圈的“注射奖金”是什么？",["给表现好的拳手的额外奖金","沙袋打气费","拳馆灭蚊费","商店找的零钱"],"","m"],
+["“弱势方”指的是谁？",["大家觉得会输的一方","排队等号的人","丢了鞋的拳手","冠军的弟弟"],"","m"],
+["“打风”（空击）是什么训练？",["没有对手地出招","跟电风扇打","在天台上打","打到肚子胀气"],"","m"],
+["每回合开始和结束用什么声音作信号？",["大钟","冰淇淋车喇叭","公鸡打鸣","妈妈喊吃饭"],"","m"],
+["开赛前拳迷会给拳手戴上什么来加油？",["花环","水管","桌布","耳机"],"","m"],
+["游客在泰国到处穿的软布裤是什么图案？",["大象","海豹","石臼","皮亚老大的脸"],"","s"],
+["泰国人随身带着、头晕就拿出来吸一吸的小管子是什么？",["鼻通","牙套","爪哇唢呐","刨冰吸管"],"","s"],
+["打抛饭一定要放什么叶子？",["打抛叶","九层塔","收据","脸"],"九层塔也好吃，但请放到别的盘子里","s"],
+["芦笙“肯”是哪个地区的代表乐器？",["伊森","南部","东部","下午部"],"","s"]
+],[
+["拳台是方的，英语为什么叫 ring（圆圈）？",["从前观众站成一圈围着看","起名的人喝醉了","原本是戒指店的名字","从卫星上看是圆的"],"拳台叫 ring，是因为从前观众围成一圈看比赛","k","r"],
+["卡蒂要踢沙袋 200 下，已经踢了一半，还剩多少下？",["100","200","50","0，因为她溜了"],"","k"],
+["晨跑时茉莉超过了第二名，现在茉莉是第几名？",["第二","第一","第三","椰子饼摊"],"超过第二名，你就是第二名","k"],
+["赞助本节目的药膏是什么牌子？",["倒拳","起拳","裂石臼","帅老大"],"“倒拳”牌药膏，一抹就能站起来！","k"],
+["你思考这道题的时候，时钟在做什么？",["继续走","停下来等你","客气地倒着走","出去买咖啡"],"","k"],
+["猜谜：没人打算去，但对手倒地时必须去站的角落是？",["中立角","死角","咖啡角","新视角"],"对手倒地后要到中立角等着，裁判才会开始数秒","k","r"],
+["拳手天没亮就沿路跑步，行内叫什么？",["路跑训练","跑路躲债","外卖早班","公益慢跑"],"","m"],
+["哪一个是真正的泰拳“小招”名称？",["老僧扫院","大妈扫小巷","猫咪仰天睡","外卖员走错路"],"“老僧扫院”是扫踢对手腿的小招，不是寺里的值日表","m","r"],
+["开打之前必须取下哪一样？",["蒙空","护臂带","护裆","牙套"],"蒙空要在开打前取下，护臂带可以一直绑着打完","m","r"],
+["职业泰拳的级别用什么重量单位？",["邦","平方哇","桶","公斤猫"],"","m"],
+["泰拳行话“解招”是什么意思？",["针对对手的招数还击","解拳套带","输了找借口","换短裤"],"","m"],
+["哪部泰国电影让全世界认识了托尼·贾和古泰拳？",["《拳霸》","《小情人》","《铁娘子》","《凄厉人妻》"],"佛历 2546 年（2003）的电影《拳霸》让全世界都关注古泰拳","s","r"],
+["电影《冬荫功》里，主角远赴澳大利亚去找什么？",["大象","虾","冬阴功配方","女厨师"],"","s"],
+["《街头霸王》里戴眼罩的泰拳巨汉叫什么？",["Sagat","Ryu","Ken","Guile"],"","s"],
+["萨罗、梭、筝是哪个地区的乐器？",["北部","南部","伊森","中部"],"萨罗、梭、筝是北部的民间乐器","s","r"],
+["皮影戏“南达隆”是哪个地区的表演？",["南部","北部","伊森","中部"],"","s"],
+["外国人想长期来学泰拳，可以申请泰国的哪种签证？",["DTV","VHS","ATM","LED"],"DTV 签证允许外国人来学泰拳，每次可停留 180 天","s","r"]
+],[
+["5 回合，每回合 3 分钟，休息 2 分钟。从第一声钟到最后一声钟共多少分钟？",["23 分钟","15 分钟","25 分钟","5 分钟"],"打 15 分钟，加上 4 次休息共 8 分钟","k"],
+["8 人的淘汰赛，一共要打多少场才能决出冠军？",["7 场","8 场","4 场","16 场"],"冠军只有一个，其余 7 人各输一次","k"],
+["三位裁判打分：红 49-48、蓝 49-48、红 49-48。谁赢了？",["红方以分歧判定获胜","蓝方胜","平局","裁判自己下场打"],"","k"],
+["猜谜：越打越多，越输越强，哪里都买不到，是什么？",["经验","药膏","沙袋","会员积分"],"","k"],
+["皮亚老大今天说了多少次“哒”？",["太多次了","正好一次","从没说过","半次"],"哒哒哒哒哒…感谢您听得这么认真","k"],
+["古代泰拳曾算“九种武器”，比八种多出来的是什么？",["头","肩膀","屁股","嘴"],"古代泰拳曾把头算作第九种武器，如今用头撞人是犯规","m","r"],
+["哪一个是真正的拜师舞动作？",["少女扑粉","少女等车","小伙洗碗","奶奶找眼镜"],"“少女敷粉”是华富里流拜师舞的动作之一","m","r"],
+["小招“削丝瓜”用什么武器？",["肘","膝","脚","菜刀"],"“削丝瓜”是贴身近战，用肘攻击","m","r"],
+["小招“巴塔抚面”里，拿什么去抚对手的脸？",["脚掌","拳套","爽身粉","冰毛巾"],"“巴塔”是脚，“帕”是脸，所以“巴塔抚面”就是脚到脸上","m","r"],
+["身材高大的传奇迪塞诺·楚·塔纳素坎以什么武器闻名？",["膝","拳","肘","近视眼镜"],"身材高大的传奇迪塞诺·楚·塔纳素坎，用膝赢到几乎没人敢跟他打","m","r"],
+["考赛·加拉西的双胞胎兄弟也是世界冠军，他叫什么？",["考科","考艾","考乔","考丁"],"考赛与考科·加拉西是首对都成为世界拳王的双胞胎","m","r"],
+["颂叻·坎辛在哪座城市夺得奥运金牌？",["亚特兰大","悉尼","雅典","呵叻"],"颂叻·坎辛在佛历 2539 年（1996）亚特兰大奥运会夺得泰国首枚奥运金牌","m","r"],
+["断剑披耶披猜的雕像立在哪个府的府政府门前？",["程逸","披集","素可泰府","普吉"],"断剑披耶披猜既是拳手也是武将，他的雕像立在程逸府政府门前","m","r"],
+["佛历 2566 年（2023），3,660 人齐聚华欣创下世界纪录。他们一起做了什么？",["跳泰拳拜师舞","舂凉拌木瓜","吸鼻通","睡午觉"],"佛历 2566 年（2023）2 月 6 日，3,660 人在华欣同时跳拜师舞，创下吉尼斯世界纪录","s","r"],
+["第一个被联合国教科文组织列入名录的泰国表演是什么？",["孔剧","诺拉舞","利凯","现代莫兰"],"联合国教科文组织在佛历 2561 年（2018）将孔剧列入名录，比泰式按摩早一年","s","r"],
+["联合国教科文组织在佛历哪一年将冬阴功列入名录？",["2567","2557","2540","每天中午"],"联合国教科文组织在佛历 2567 年（2024）底将冬阴功列入名录","s","r"],
+["“泰国大象日”是几月几日？",["3 月 13 日","2月6日","4月1日","大象有空那天"],"泰国大象日是每年 3 月 13 日","s","r"]
+],[
+["64 人的淘汰赛，一共要打多少场才能决出冠军？",["63 场","64 场","32 场","128 场"],"每场淘汰一人，一共要淘汰 63 人","k"],
+["考赛·加拉西成功卫冕世界冠军多少次？",["19 次","9 次","29 次","5 次"],"考赛·加拉西连续 19 次卫冕 WBA 金腰带，然后带着腰带挂拳","m","r"],
+["第一位获得奥运奖牌的泰国运动员是谁？",["帕瑶·蓬塔拉","宋拉克·康星","彭·京披","考赛·加拉西"],"泰国首枚奥运奖牌是佛历 2519 年（1976）蒙特利尔奥运会上帕瑶·蓬塔拉的铜牌","m","r"],
+["森沙·芒素林在职业生涯第几场拳击赛夺得世界冠军？",["第 3 场","第一场","第 13 场","第 30 场"],"森沙·芒素林从泰拳转战拳击，第三场就成了世界冠军","m","r"],
+["被泰国拳迷称为“地狱风车”的拉蒙·德克斯来自哪个国家？",["荷兰","英国","法国","那空那育"],"荷兰的拉蒙·德克斯是首位获得泰拳年度最佳拳手的外国人","m","r"],
+["国际泰拳联合会（IFMA）成立于公元哪一年？",["1993","1945","2004","2021"],"国际泰拳联合会 IFMA 成立于 1993 年","m","r"],
+["泰拳在哪一届亚运会上是表演项目？",["曼谷 1998","多哈 2006","釜山 2002","东京 1958"],"泰拳曾是 1998 年曼谷亚运会的表演项目","m","r"],
+["泰拳首次进入“欧洲运动会”是哪一年？",["2023","2015","1999","2010"],"泰拳在 2023 年首次进入欧洲运动会","m","r"],
+["泰拳教本 15 式母招中的第一式叫什么？",["锯齿换步","鳄鱼摆尾","爱罗婆多折颈","打桩"],"教本里的第一式母招是“鱼牙交错”，向外侧闪开来拳","m","r"],
+["小招“哈奴曼献戒”使用什么武器？",["拳","膝","脚","钻戒"],"“哈奴曼献戒”用的是拳，不需要真戒指","m","r"],
+["拉玛五世时期的封号“门·木艾·密乔”，授予了哪个流派的拳手？",["猜也","呵叻","华富里","塔绍"],"拉玛五世时期，一位猜也拳手获封“门·木艾·密乔”","m","r"],
+["泰国《拳击运动法》在佛历哪一年颁布？",["2542","2488","2510","2566"],"泰国从佛历 2542 年（1999）起就有《拳击运动法》","m","r"],
+["伦披尼拳场在佛历哪一年正式开幕？",["2499","2488","2510","2535"],"伦披尼拳场于佛历 2499 年（1956）12 月 8 日正式开幕","m","r"],
+["联合国教科文组织在佛历哪一年将“泰式按摩”列入名录？",["2562","2561","2566","2550"],"联合国教科文组织在佛历 2562 年（2019）将泰式按摩列入名录","s","r"]
+]];
+const QB_AT=QS_Q.map(t=>t.length); /* where the new ones start in every pool: the numbers of the old ones must never move (saves keep them) */
+QB_T.forEach((L,t)=>L.forEach(q=>QS_Q[t].push([q[0],q[1],0,q[2],q[3],q[4]?1:0])));
+/* two that depend on where the player stands: numbers only, worked out when asked */
+QS_Q[1].push(["答对这题，你就通过了几题？",m=>[0,-1,1,2].map(d=>String((m.k||0)+1+d)),0,"","k",0]);
+QS_Q[2].push(["你现在手里有多少奖金？",m=>{const b=m.bank||0;return [b,b+1000,Math.max(500,b-2000),b*2].map(fmt);},0,"","k",0]);
+/* the kind of the older questions */
+const QB_S=/ยูเนสโก|สงกรานต์|ภาพยนตร์/,qbKind=Q=>Q[4]||(QB_S.test(Q[0])?"s":"m");
+/* ---------- the radio: facts in the news bar, and the weekly question ---------- */
+const qbAll=()=>{const o=[];QS_Q.forEach((L,t)=>L.forEach((Q,i)=>{if(Q[5])o.push([t+"."+i,Q]);}));return o;};
+const qbAir=G=>{const S=qsState(G);return S.air||(S.air={});};
+/* this week's three: the ones not heard yet first, the same three all week */
+function qbRadio(G){const A=qbAir(G),w=gameWeek(G),L=qbAll(),r=mulberry32((G.seed||1)*7+w*131);return L.map(([id,Q])=>[(A[id]&&A[id]!==w?1:0)+r()*.99,Q[3]]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1]);}
+function qbHeard(G,t){const h=qbAll().find(x=>x[1][3]===t);if(h){const A=qbAir(G);if(!A[h[0]]){A[h[0]]=gameWeek(G);save();}}}
+/* every third week the radio asks one of the show's own questions (three answers): right or wrong, that one has been heard */
+function qbWeekly(G){const S=qsState(G);S.asked=S.asked||[];let L=[];[0,1].forEach(t=>QS_Q[t].forEach((Q,i)=>{const id=t+"."+i;if(typeof Q[1]!=="function"&&qbKind(Q)!=="k"&&!S.asked.includes(id))L.push([id,Q]);}));if(!L.length){S.asked=[];return qbWeekly(G);}
+  const r=mulberry32((G.seed||1)*11+gameWeek(G)*97),[id,Q]=L[Math.floor(r()*L.length)];S.asked.push(id);const wr=Q[1].filter((_,i)=>i!==Q[2]).slice(0,2),at=Math.floor(r()*3),o=wr.slice();o.splice(at,0,Q[1][Q[2]]);return [Q[0],o,at,id];}
+{const _q=ACT.mquiz;ACT.mquiz=d=>{const m=G.mail.find(x=>x.id===d.v),was=m&&m.done;_q(d);if(m&&!was&&m.done&&m.qid){qbAir(G)[m.qid]=gameWeek(G);save();}};}
+/* ---------- once a month ---------- */
+const QB_GAP=4;
+qsWeekly=function(G){const S=qsState(G);if(G.week<5||G.week>50||!evOpen(G))return;if((G.mail||[]).some(m=>m.ev==="qshow"&&!m.done&&!m.expired))return;if(gameWeek(G)-S.last>=QB_GAP)qsInvite(G);};
+qsInvite=function(G){const S=qsState(G),yk=G.season||1;S.last=gameWeek(G);S.yr[yk]=(S.yr[yk]||0)+1;
+  return addMail(G,{kind:"event",ev:"qshow",from:"地方电台“我们的泰拳”",title:"皮亚老大召唤！本月节目",body:"《七个石臼》回来了！20 道题，最高 ฿40,000\n小提示：常听泰拳电台的人，有几题会觉得耳熟",exp:G.week+2});};
+/* v1.91.585: the show pays up to 40,000 now and is called มวยเด็ดเจ็ดครก; an invitation already in the mailbox says so too */
+{const _e=evSettle;evSettle=function(m){if(m&&m.ev==="qshow"&&!m.done&&/100,000/.test(m.body||"")){m.body=m.body.replace("100,000","40,000").replace(/\u0e41\u0e1f\u0e19\u0e1e\u0e31\u0e19\u0e41\u0e17\u0e49/g,"");m.title=String(m.title||"").replace(/\u0e41\u0e1f\u0e19\u0e1e\u0e31\u0e19\u0e41\u0e17\u0e49/g,"");}return _e(m);};}
+
+/* ================= v1.91.582 (Man, 29 Dec 2026): Pa Piak's show, staged again =================
+   "Bring its looks into the new style · no log giving the answer away before he says it (cut the log, nobody reads it) · fun, thrilling, beautiful effects, easy buttons, several tunes, see the steps ·
+    funny helpers, suspense, pressure" and "a slot decides who can be phoned, then the player chooses".
+   The rules, the money, the clock and the state on the letter (m.k, m.bank, m.cq, m.ord, m.used …) are those of quizshow.js; this file only replaces what is seen, heard and tapped. */
+Object.assign(PIC_G,{
+ qz_cut:["....................","...kk..........kk...","..kWwk........kwWk..","..kWwwk......kwwWk..","...kWwwk....kwwWk...","....kWwwk..kwwWk....",".....kWwwkkwwWk.....","......kWwwwwWk......",".......kWwwWk.......","........kggk........",".......kWwwWk.......","......kWwkkwWk......","...kkkRrk..krRkkk...","..kRRRrdk..kdrRRRk..",".kRrkkrrk..krrkkrRk.",".kRk..krk..krk..kRk.",".krk..krk..krk..krk.",".krrkkrdk..kdrkkrrk.","..kdrrdk....kdrrdk..","...kkkk......kkkk..."],
+ qz_aud:["","","..............kk....","............kkRrk...","..........kkRrrrk.g.",".kkkkkkkkkRrrrrrk..g","kwwwwkRRRRrrrrrrk...","kwWWWkRrrrrrrrrrkggg","kwWWWkrrrrrrrrrrk...","kwWWWkrrrrrrrrrrkggg","kWWWWkddddrrrrrrk...",".kkkkkkkkkddrrrrk..g","..kggk....kkddrrk.g.","..kggk......kkddk...","..kgook.......kk....","...kook.............","....kk..............","","",""],
+ qz_phone:["....................","....kkkkkkkkkkkk....","..kkRRRRRRRRRRRRkk..",".kRRrrrrrrrrrrrrRRk.","kRrrrrrrrrrrrrrrrrdk","kRrrrkkkkkkkkkkrrrdk","kRrrdk.kwwwwk.kRrrdk","kddddk.kwwwwk.kddddk",".kkkkkkkkkkkkkkkkkk.","...kRRRRRRRRRRRRk...","..kRrrrwwwwwwrrrdk..","..kRrrwWkwkwWwrrdk..",".kRrrwWwwwwwwWwrrdk.",".kRrrwwkwggwkwwrrdk.",".kRrrwWwwggwwWwrrdk.","kRrrrrwWkwkwWwrrrrdk","kRrrrrrwwwwwwrrrrrdk","kddddddddddddddddddk",".kkkkkkkkkkkkkkkkkk.","...................."],
+ qz_flag:["..kk................",".kggk...............",".kook.kkkkkkk.......",".kmkkkwwwwwwwkkkkk..",".kmkwwwwwwwwwwwwwwk.",".kmkwwwwwwwwwwwwwWk.",".kmkwwwwwwwwwwwwwWk.",".kmkwwwwwwwwwwwwWWk.",".kmkwwwwwwwwwwwwWWk.",".kmkwwwwwwwwwwwWWWk.",".kmkwWWWWwwwwwWWWk..",".kmkWkkkkWWWWWkkk...",".kmkk....kkkkk......",".kmk................",".kmk................",".kmk................",".kmk................",".kmk................",".khk................","..k................."],
+ qz_radio:["..............kk....","............kkgk....","..........kkWkk.....","........kkWkk.......","..kkkkkkWkkkkkkkkk..",".kMMMMMMMMMMMMMMMMk.","kMmmmmmmmmmmmmmmmmhk","kMmkkkkkkmkkkkkkkmhk","kMkwWwWwWkkBBBBBkmhk","kMkWkWkWkkkbbrbbkmhk","kMkwWwWwWkkkkkkkkmhk","kMkWkWkWkkmmmmmmmmhk","kMkwWwWwWkmkkmkkmmhk","kMkWkWkWkkkggkggkmhk","kMmkkkkkkmkookookmhk","kMmmmmmmmmmkkmkkmmhk","khhhhhhhhhhhhhhhhhhk",".kkkkkkkkkkkkkkkkkk.","",""],
+ qz_crown:["","",".........kk.........","........kGGk........","........kGgk........",".kk....kGggok....kk.","kGGk...kGggok...kGgk","kGgkk.kGgggGok.kkgok",".kkGGkkGggggokkGgkk.","..kGggGggrrggoGggk..","..kGgggggrrgggggok..","..kGggggggggggggok..","..kGgrrggbbggrrgok..","..kGgggggggggggook..","..kooooooooooooook..","..kGGGGGGGGGGGGGok..","..kooooooooooooook..","...kkkkkkkkkkkkkk...","",""]});
+
+/* ---------- the music: four rounds, the lock and the slot, all played by the game's own step sequencer ---------- */
+const QZM={
+ qz0:{bpm:118,g:.5,b:[36,0,43,0,36,0,43,45,41,0,48,0,41,0,43,0,43,0,50,0,43,0,50,47,36,0,43,0,36,43,40,38],l:[[72,0,76,79,0,76,0,74,72,0,69,0,72,74,0,0,74,0,79,81,0,79,0,76,74,0,72,0,0,67,69,71],[84,0,83,0,81,0,79,0,81,79,76,0,79,0,0,0,79,0,76,0,74,0,72,0,74,76,79,0,72,0,0,0]],k:"x...x...x...x...",s:"..x...x...x...xx",h:"x.x.x.x.x.x.x.x."},
+ qz1:{bpm:128,g:.5,b:[33,0,33,40,0,33,0,40,29,0,29,36,0,29,0,36,31,0,31,38,0,31,0,38,28,0,28,35,0,40,38,35],l:[[69,0,72,0,76,0,75,76,0,72,0,69,0,0,68,69,71,0,74,0,79,0,78,79,0,76,0,71,0,0,68,0],[81,0,0,79,76,0,79,0,77,0,0,76,72,0,76,0,74,0,0,72,71,0,74,0,76,0,75,76,0,68,71,0]],k:"x..x..x.x..x..x.",s:"....x.......x...",h:"xxx.xxx.xxx.xxxx"},
+ qz2:{bpm:142,g:.5,b:[38,38,50,38,38,38,50,41,34,34,46,34,34,34,46,38,36,36,48,36,36,36,48,40,33,33,45,33,33,33,37,40],l:[[0,0,74,0,77,0,81,0,0,0,74,0,77,0,82,0,0,0,76,0,79,0,84,0,0,0,73,0,76,0,81,0],[86,0,85,86,0,81,0,0,82,0,81,82,0,77,0,0,84,0,83,84,0,79,0,0,81,0,80,81,0,76,73,0]],k:"x.x.x.x.x.x.x.x.",s:"....x..x....x.xx",h:"xxxxxxxxxxxxxxxx"},
+ qz3:{bpm:112,g:.46,b:[33,0,0,0,33,0,0,0,34,0,0,0,34,0,0,0,35,0,0,0,35,0,0,0,36,0,36,0,37,0,37,0],l:[[0,0,0,0,76,0,0,0,0,0,0,0,77,0,0,0,0,0,0,0,78,0,0,0,79,0,0,79,0,80,0,81],[88,0,87,0,88,0,0,0,89,0,88,0,89,0,0,0,90,0,89,0,90,0,0,0,91,0,91,0,92,92,92,92]],heart:1},
+ qzl:{bpm:150,g:.6,roll:1},qzs:{bpm:176,g:.45,arp:[60,64,67,72,76,72,67,64,62,65,69,74,77,74,69,65,64,67,71,76,79,76,71,67,65,69,72,77,81,84,88,91]}};
+function qzStep(A,k,s,t,spb){const M=QZM[k],m=A.music,hz=n=>440*Math.pow(2,(n-69)/12),st=s%16;if(s===0)A.qzN=(A.qzN||0)+1;
+  if(M.roll){const n=A.qzR=(A.qzR||0)+1,v=Math.min(1,n/26);for(let i=0;i<3;i++)A.noiseHit(t+spb*i/3,{f:1500+v*900,type:"bandpass",q:.8,dur:.045,peak:.05+v*.2,bus:m});if(n%4===1)A.tone(t,{f:hz(33+Math.min(12,n>>2)),type:"sawtooth",dur:spb*3.8,peak:.05+v*.05,bus:m});if(n%8===1)A.tone(t,{f:78,to:44,dur:.2,peak:.5,bus:m});return;}
+  if(M.arp){const n=M.arp[s];A.tone(t,{f:hz(n),type:"square",dur:spb*.7,peak:.06,bus:m});if(s%2===0)A.noiseHit(t,{f:7000,type:"highpass",dur:.02,peak:.07,bus:m});if(s%4===0)A.tone(t,{f:120,to:60,dur:.09,peak:.35,bus:m});return;}
+  const b=M.b[s],L=M.l[(A.qzN||1)%4===3?1:0][s],hot=A.heat>=2;
+  if(b){A.tone(t,{f:hz(b),type:"triangle",dur:spb*(M.heart?3.6:.95),peak:.34,bus:m});A.tone(t,{f:hz(b),type:"square",dur:spb*(M.heart?3:.6),peak:M.heart?.03:.05,bus:m});}
+  if(M.heart){if(st%8===0)A.tone(t,{f:70,to:42,dur:.17,peak:.75,bus:m});if(st%8===2)A.tone(t,{f:62,to:38,dur:.2,peak:.5,bus:m});A.tone(t,{f:st%2?2300:2900,type:"square",dur:.016,peak:st%4===0?.06:.035,bus:m});if(st===0){const p=[45,46,47,48][s>>3];[p,p+7,p+13].forEach(n=>A.tone(t,{f:hz(n),type:"sawtooth",dur:spb*15,peak:.022,bus:m}));}}
+  else{if(M.k[st]==="x")A.tone(t,{f:118,to:48,dur:.13,peak:.5,bus:m});if(M.s[st]==="x"){A.noiseHit(t,{f:1900,type:"bandpass",q:.8,dur:.085,peak:.26,bus:m});}if(M.h[st]==="x")A.noiseHit(t,{f:8200,type:"highpass",dur:.025,peak:st%4===2?.1:.05,bus:m});
+    if(k==="qz0"&&(st===0||st===8))A.tone(t,{f:st?3100:2650,dur:st?.05:.4,peak:.05,bus:m});}
+  if(L){A.tone(t,{f:hz(L),type:M.heart?"triangle":"square",dur:spb*(M.heart?2.4:.8),peak:M.heart?.09:.06,bus:m});A.tone(t,{f:hz(L+(hot?12:0)),type:"triangle",dur:spb*.9,peak:.09,bus:m});}}
+{const o=AU.startMusic;AU.startMusic=function(k){if(!QZM[k]||this.mode!==k||!this.playing)this.qzR=0;o.apply(this,arguments);const M=QZM[k];if(M&&this.ctx&&SETTINGS.music){this.trkStop(.25);this.heat=0;this.tempo=M.bpm;this.step=0;this.qzN=0;this.music.gain.cancelScheduledValues(this.ctx.currentTime);this.music.gain.setTargetAtTime(M.g,this.ctx.currentTime,.05);}};
+ const p=AU.playStep;AU.playStep=function(s,t,spb){if(QZM[this.mode]){qzStep(this,this.mode,s,t,spb);return;}p.apply(this,arguments);};}
+AU.qz=function(k){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t=this.ctx.currentTime+.01,T=(d,o)=>this.tone(t+d,o),N=(d,o)=>this.noiseHit(t+d,o),h=n=>440*Math.pow(2,(n-69)/12);
+  if(k==="show")[0,1,2,3].forEach(i=>T(.16+i*.09,{f:h(67+i*4),type:"square",dur:.06,peak:.09}));
+  if(k==="lock"){T(0,{f:160,to:52,dur:.34,peak:.8});N(0,{f:900,dur:.12,peak:.4});T(.03,{f:h(57),type:"sawtooth",dur:.5,peak:.1});T(.03,{f:h(58),type:"sawtooth",dur:.5,peak:.08});}
+  if(k==="ta")for(let i=0;i<4;i++)N(i*.1,{f:1700,type:"bandpass",q:2,dur:.05,peak:.28});
+  if(k==="ok"){[60,64,67,72,76,79,84].forEach((n,i)=>T(i*.055,{f:h(n),type:"square",dur:.16,peak:.13}));[72,76,79].forEach(n=>T(.42,{f:h(n),type:"triangle",dur:.6,peak:.18}));N(.42,{f:6000,type:"highpass",dur:.4,peak:.16});}
+  if(k==="ng")[[58,.0],[57,.24],[56,.48],[55,.72]].forEach(([n,d],i)=>T(d,{f:h(n),to:h(n)*(i===3?.82:.97),type:"sawtooth",dur:i===3?.7:.2,peak:.17}));
+  if(k==="beat"){T(0,{f:74,to:42,dur:.16,peak:.9});T(.16,{f:64,to:38,dur:.18,peak:.6});}
+  if(k==="snip"){for(const d of [0,.19]){N(d,{f:5200,type:"highpass",dur:.035,peak:.5});N(d+.06,{f:3400,type:"bandpass",q:3,dur:.05,peak:.5});}T(.42,{f:300,to:70,dur:.35,peak:.25});}
+  if(k==="ring")for(const d of [0,.62])for(let i=0;i<8;i++)T(d+i*.045,{f:i%2?1320:1050,type:"square",dur:.04,peak:.09});
+  if(k==="stop"){T(0,{f:210,to:80,dur:.1,peak:.6});N(0,{f:2600,type:"bandpass",q:2,dur:.05,peak:.35});T(.03,{f:h(79),type:"triangle",dur:.22,peak:.2});}
+  if(k==="safe")[67,72,76,79,84,79,84].forEach((n,i)=>T(i*.1,{f:h(n),type:"square",dur:.14,peak:.12}));
+  if(k==="round"){N(0,{f:5000,type:"highpass",dur:.6,peak:.2});[0,.18].forEach(d=>[1180,1770,2360].forEach((f,i)=>T(d,{f,dur:.9/(i+1),peak:.2/(i+1)})));}};
+
+/* ---------- who can be phoned ---------- */
+const QZ_PPL={
+ coach:{tag:"懂得深，但话长"},kati:{tag:"先自信再说"},mali:{tag:"用心去猜"},rin:{tag:"手里有数据"},ploy:{tag:"懂，但爱端着"},fah:{tag:"瞎猜但很笃定"},prod_B:{tag:"机器人模式"},
+ q_taew:{nm:"阿黛姨",img:"npc_vendor_red",tag:"巷子里的事全知道",acc:[.8,.6,.45,.35],hi:["喂！阿姨正舂青木瓜沙拉，一手石臼一手电话，快说！"],sure:"哎哟！三号桌刚为这题吵过！是{x}呀！",unsure:"{x}吧…二号桌说不是，可二号桌还没付钱，阿姨不信",bye:"答对了来把阿姨这一臼包了！…糊了！鸡糊了！"},
+ q_nai:{nm:"县长",img:"npc_nai",tag:"公文式回答",acc:[.85,.7,.55,.45],hi:["尊敬的选手，请允许我先作简短致辞，大约十五分钟…"],sure:"根据我刚想起来的一份公文，答案是{x}",unsure:"此事须先成立委员会…但初步提议{x}",bye:"特此函告…也请别说是我讲的"},
+ q_tuy:{nm:"红面罩阿堆",fx:.33,img:"npc_thief2",tag:"从不接电话",acc:[.55,.45,.4,.4],hi:["…谁给你这号码的？我正躲在水缸里，小声点"],sure:"肯定是{x}，我在屋顶上偷听过丹师傅上课",unsure:"{x}…我猜的，不过我逃跑时猜得很准",bye:"答对了平分，答错了咱们不认识"},
+ q_mom:{nm:"茉莉的妈妈",img:"npc_mali_mom",tag:"人很好，老喊吃饭",acc:[.85,.65,.5,.4],hi:["哎呀孩子！吃饭了吗？上电台怎么不先说，妈妈好换件新衣服"],sure:"是{x}，孩子。茉莉每晚背给我听，我比她先记住",unsure:"妈妈觉得是{x}…要不先吃饭再答？",bye:"完事过来拿咖喱！妈妈煮了一大锅！"},
+ q_yai:{nm:"奶奶",img:"npc_grandma",tag:"耳朵不太好",acc:[.85,.75,.65,.5],hi:["啊？谁呀？来买鸡蛋？…哦，泰拳！大声点孩子"],sure:"奶奶年轻时谁不知道，{x}呀。奶奶还跟一个拳手好过呢",unsure:"奶奶没听清…就{x}吧，听着挺好吃",bye:"那要几个鸡蛋？"},
+ q_tani:{nm:"芭蕉娘娘",img:"npc_tani_smile",tag:"活了几百年",acc:[.8,.85,.9,.85],when:G=>!!(G.gh&&G.gh.shrine),hi:["（沙沙声…电话里飘来香蕉叶的味道）你在唤我吗…我没有号码呀，你怎么打通的"],sure:"我亲眼见过…{x} 那时候我的香蕉树才到膝盖高",unsure:"那会儿我睡了五十来年…我觉得是{x}",bye:"赢了给我带瓶红汽水…我会站在你身后哦"}};
+for(const k in QZ_PPL)if(QZ_PPL[k].nm)QS_FRIENDS[k]=QZ_PPL[k];
+const qzNm=id=>QZ_PPL[id]&&QZ_PPL[id].nm||(SPK[id]||{name:"丹师傅"}).name;
+/* a space is the first place a Thai line may break: phrases stay whole */
+const qzPh=t=>esc(t).split(" ").map(w=>`<span>${w}</span>`).join(" ");
+const qzFace=(id,f)=>{const P=QZ_PPL[id];return P&&P.img?`<img class="b" style="--fx:${P.fx||.5}" src="${ASSET}${P.img}.webp" alt="">`:`<img src="${faceSrc(id,f||"happy")}" alt="">`;};
+const qzBody=(id,f)=>{const P=QZ_PPL[id];return P&&P.img?ASSET+P.img+".webp":id==="coach"?ASSET+"coach.png":id==="prod_B"?ASSET+"npc_baiyok_white_"+(f==="surprised"?"surprised":f==="flustered"?"flustered":"happy")+".webp":ASSET+id+"_fight_happy.webp";};
+QS.friends=function(){const L=["coach","q_taew","q_nai","q_tuy","q_mom","q_yai"];for(const id of ["kati","mali","rin","ploy","fah","prod_B"]){const f=G.F[id];if(f&&(inCamp(G,id)||(f.bond||0)>=40))L.push(id);}if(QZ_PPL.q_tani.when(G))L.push("q_tani");return L;};
+const QZ_RING=["“您拨打的用户正在练踢腿，请稍候。”","“喂，鸡饭店…”…老大打错了，抱歉","（嘟…嘟…先传来沙袋声，然后才是人声）","“您的余额为…零泰铢”…电台先帮您垫上"];
+const QZ_CUT=[["工作人员拿来园艺剪了！咔嚓！咔嚓！"],["橘猫走过计分板…正好踩掉两个！"],["保洁阿姨扫舞台，顺手扫走两个答案！"],["电台的斗鸡跑出来了！啄走了两个答案！"]].map(x=>x[0]);
+const QZ_AUD=["全场十二位观众喊起来！快投票！","观众们！把睡着的叫醒，投票啦！","现场投票！第二排的阿姨，按一次就好哦"];
+const QZ_RD=["热身","开始升温","动真格了","最终回合"],QZ_RS=["简单题，石臼都还没热","从这题开始，已经有人冒汗了","现在答错，全村都会知道","四万泰铢就在眼前！"];
+const QZ_K={m:"泰拳",s:"软实力",k:"搞怪题"},QZ_PC="#qshow";
+
+/* ---------- the stage ---------- */
+QS.q=function(){const m=this.m();if(!m||!m.cq)return null;const [t,i]=m.cq.split(".").map(Number),Q=QS_Q[t]&&QS_Q[t][i];return Q?{q:Q[0],o:typeof Q[1]==="function"?Q[1](m):Q[1],a:Q[2],x:Q[3]||"",t,k:qbKind(Q),r:!!qbAir(G)[m.cq]}:null;};
+/* never the same question twice until a pool is empty; every round of five mixes Muay Thai, soft power and one cheeky one, and what the radio read out comes up sooner */
+QS.draw1=function(){const m=this.m(),t=qsTier(m.k),S=qsState(G),key="t"+t,A=qbAir(G);S.seen[key]=S.seen[key]||[];const all=QS_Q[t].map((_,i)=>i);let pool=all.filter(i=>!S.seen[key].includes(i));if(!pool.length){S.seen[key]=[];pool=all;}
+  const want=["m","k","s","m",""][(m.k||0)%5],rad=pool.filter(i=>A[t+"."+i]),k=want?pool.filter(i=>qbKind(QS_Q[t][i])===want):pool,L=rad.length&&Math.random()<.45?rad:k.length?k:pool,i=this.pick(L);
+  S.seen[key].push(i);m.cq=t+"."+i;m.ord=this.shuf([0,1,2,3]);m.cut=null;m.aud=null;m.hint=null;save();};
+Object.assign(QS,{
+ music(k){try{AU.startMusic(k);}catch(e){}},snd(k){try{AU.qz(k);}catch(e){}},
+ /* a pause the player may cut short by tapping the stage */
+ wait(ms,fn){clearTimeout(this.wt);this.wf=fn;this.w0=performance.now();this.wt=setTimeout(()=>this.hurryUp(1),JUICE_RM()?Math.min(ms,500):ms);},
+ hurryUp(force){const f=this.wf;if(!f||!force&&performance.now()-this.w0<350)return;clearTimeout(this.wt);this.wf=null;if(this.st)f();},
+ mount(){let el=document.getElementById("qshow");if(!el){el=document.createElement("div");el.id="qshow";document.body.appendChild(el);}el.className="mgame qz";
+  el.onclick=e=>{const b=e.target.closest("[data-qs]");if(!b){this.hurryUp();return;}if(b.disabled||performance.now()<(this.armAt||0))return;this.act(b.dataset.qs,b.dataset.v);};},
+ open(m){if(!m.st){m.st=1;m.k=0;m.bank=0;m.used={};}m.used=m.used||{};clearTimeout(this.wt);this.wf=null;this.lastQk=null;this.st={mid:m.id,phase:m.cq?"q":"intro",host:m.cq?"smile":"excited",cam:"host",me:"smile",say:""};const S=this.st,L=this.introLines();
+  S.say=m.cq?"回来啦！还是同一题，时钟继续走！":this.fill(L[Math.min(L.length-2,1)]);if(m.cq)S.left=QS_TIME[qsTier(m.k)]*1000;save();this.mount();this.draw();this.music("qz"+qsTier(m.k||0));try{AU.stPre();}catch(e){}if(m.cq){S.fresh=0;this.startTimer();}else this.snd("round");},
+ close(){this.stopTimer();clearTimeout(this.wt);clearTimeout(this.gr);this.wf=null;const el=document.getElementById("qshow");if(el)el.remove();this.st=null;save();this.music("hub");render();},
+ next(){const S=this.st,m=this.m(),k=m.k||0,t=qsTier(k);if([5,10,15].includes(k)&&S.up!==k){S.up=k;S.phase="tier";S.host="excited";S.cam="host";this.draw();this.snd("round");this.music("qz"+t);this.wait(1900,()=>this.next());return;}
+  this.draw1();Object.assign(S,{phase:"q",cam:"host",host:"smile",me:"normal",react:"",safe:"",heck:null,call:null,busy:0,sel:null,rightD:null,verdict:null,hurried:false,lastSec:null,fresh:1,end:null,step:0,left:QS_TIME[t]*1000,say:this.fill(k===19?QSL.last:k===15?QSL.legend:this.line(QSL.ask[t]))});
+  if(AU.mode!=="qz"+t)this.music("qz"+t);this.draw();S.fresh=0;this.snd("show");clearTimeout(this.gr);const k0=k;this.gr=setTimeout(()=>{if(this.st===S&&S.phase==="q"&&!S.busy&&(this.m()||{}).k===k0&&S.end==null&&!this.tm)this.startTimer();},1500);},
+ startTimer(){this.stopTimer();this.st.end=performance.now()+this.st.left;this.tm=setInterval(()=>this.tick(),100);},
+ tick(){const S=this.st;if(!S||S.phase!=="q"||S.busy){this.stopTimer();return;}const left=S.end-performance.now(),m=this.m(),tot=QS_TIME[qsTier(m.k)]*1000,el=document.getElementById("qshow"),b=el&&el.querySelector(".qz-fuse");
+  const sec=Math.max(0,Math.ceil(left/1000));if(b){b.style.setProperty("--p",Math.max(0,left/tot*100)+"%");const n=b.querySelector("b");if(n&&n.textContent!==String(sec))n.textContent=sec;}
+  if(sec!==S.lastSec&&left>0){S.lastSec=sec;if(sec<=10&&el&&!el.classList.contains("hot")){el.classList.add("hot");AU.heat=2;AU.tempo=Math.round((QZM[AU.mode]||{bpm:AU.tempo}).bpm*1.12);}if(sec<=5){this.snd("beat");buzz(sec<=3?24:12);if(!S.hurried){S.hurried=true;el.classList.add("last");S.host="suspense";const p=el.querySelector(".qz-say p"),im=el.querySelector(".qz-host img");S.say=this.fill(this.line(QSL.hurry));if(p)p.textContent=S.say;if(im)im.src=this.hostSrc();}}else if(sec<=10)AU.sfx("tick");}
+  if(left<=0){this.stopTimer();S.ansLeft=0;S.cam="host";this.music("qzl");S.phase="lock";S.sel=-1;S.host="suspense";S.say="时间到…";this.draw();this.wait(900,()=>this.reveal(-1));}},
+ hostSrc(){return `${ASSET}qhost_${this.st.host||"smile"}_half.webp`;},
+ pause(){this.stopTimer();clearTimeout(this.gr);},
+ resume(){const S=this.st;if(S&&S.phase==="q"&&!S.busy)this.startTimer();},
+ act(a,v){const S=this.st,m=this.m();if(!S||!m)return;
+  if(a==="start"){AU.sfx("choose");this.next();return;}
+  if(a==="ans"&&S.phase==="q"&&!S.busy){const d=+v;if(m.cut&&m.cut.includes(d))return;S.ansLeft=S.end!=null?S.end-performance.now():S.left;this.pause();const Q=this.q(),big=(m.k+1)%5===0||m.k>=15,ch=`${QS_ABC[d]}. ${Q.o[m.ord[d]]}`,go=(o,ms,f)=>{Object.assign(S,o);this.draw();this.wait(ms,f);};
+   AU.sfx("choose");this.snd("lock");buzz(30);this.music("qzl");const drag=()=>{this.snd("ta");go({cam:"host",host:"suspense",say:this.fill(QS_PICK(QS_DRAG))},big?2100:1350,()=>this.reveal(d));};
+   go({phase:"lock",sel:d,cam:"me",me:"serious",say:QS_PICK(QS_ME.lock)},big?1300:950,()=>{if(big)go({cam:"host",host:"smile",say:this.fill(QS_PICK(QS_TEASE).replace(/\{c\}/g,ch))},2200,()=>go({cam:"me",me:"flustered",say:QS_PICK(QS_ME_TEASE)},1100,drag));else drag();});return;}
+  if(a==="cut"&&S.phase==="q"&&!S.busy&&!m.used.c){m.used.c=1;this.pause();const Q=this.q(),ri=m.ord.indexOf(Q.a),wr=[0,1,2,3].filter(i=>i!==ri),c=this.shuf(wr).slice(0,2);S.busy=1;S.host="excited";S.cam="host";S.say=this.line(QZ_CUT);S.cutFx=c;this.draw();this.snd("snip");buzz([20,120,20]);
+   this.wait(1250,()=>{S.busy=0;S.cutFx=null;m.cut=c;if(m.aud)m.aud=this.audience();save();this.draw();this.resume();});return;}
+  if(a==="aud"&&S.phase==="q"&&!S.busy&&!m.used.a){m.used.a=1;this.pause();m.aud=this.audience();save();S.busy=1;S.audFx=1;S.host="excited";S.cam="host";S.say=this.line(QZ_AUD);this.draw();const E=[...document.querySelectorAll("#qshow .qz-a em")],t0=performance.now();AU.sfx("pop");
+   const jit=()=>{if(this.st!==S||!S.audFx)return;const u=(performance.now()-t0)/1700;E.forEach(e=>{const d=+e.dataset.d,x=u>=1?m.aud[d]:Math.max(2,Math.min(98,Math.round(m.aud[d]*u+(1-u)*Math.random()*70)));e.textContent=x+"%";e.previousElementSibling.style.width=x+"%";});if(u<1){AU.sfx("tick");setTimeout(jit,85);}};jit();
+   this.wait(1800,()=>{S.audFx=0;const top=m.aud.indexOf(Math.max(...m.aud)),h=this.fill(this.line(QSL.heck),{x:QS_ABC[Math.random()<.6?top:this.pick([0,1,2,3].filter(i=>!(m.cut||[]).includes(i)))]}),i=h.indexOf(": ");S.who=i>0?h.slice(0,i):"观众席";S.say=(i>0?h.slice(i+2):h).replace(/^“|”$/g,"");this.draw();this.snd("stop");this.wait(1700,()=>{S.busy=0;S.who=null;S.say=QS_PICK(QS_AUDC);this.draw();this.resume();});});return;}
+  if(a==="phone"&&S.phase==="q"&&!S.busy&&!m.used.p){m.used.p=1;this.pause();const all=this.shuf(this.friends()),L=all.slice(0,3);S.reel=L.map((id,r)=>[...Array.from({length:9+r*5},(_,i)=>all[(i*3+r)%all.length]),id]);S.pick3=L;S.spun=0;S.phase="slot";S.host="smile";S.cam="host";S.say="转动电话本！谁有空接电话呢…";save();this.draw();this.music("qzs");
+   [900,1500,2100].forEach((ms,i)=>setTimeout(()=>{if(this.st===S&&S.phase==="slot"&&!S.spun)this.snd("stop");},JUICE_RM()?0:ms));this.wait(2350,()=>{S.spun=1;S.say="出来三位！只能选一位哦";this.draw();this.music("qz"+qsTier(m.k));});return;}
+  if(a==="call"&&S.phase==="slot"&&S.spun){S.call=this.callLines(v);S.call.lines.unshift(null);S.callI=0;S.phase="call";S.cam="fr";if(Math.random()<.4)S.call.lines[0]=QS_PICK(QZ_RING);else{S.call.lines[0]="嘟…嘟…嘟…";}m.hint={id:S.call.id,x:S.call.x,p:S.call.p};save();this.draw();this.snd("ring");this.wait(1500,()=>this.act("callNext"));return;}
+  if(a==="callNext"&&S.phase==="call"){clearTimeout(this.wt);this.wf=null;S.callI++;if(S.callI>=S.call.lines.length){S.phase="q";S.cam="host";S.host="smile";S.say=this.fill(QSL.phoneBack);this.draw();this.resume();}else{this.draw();AU.sfx("pop");}return;}
+  if(a==="quit"&&S.phase==="q"&&!S.busy){this.pause();if(!m.k){S.say=this.fill(QSL.nostart);S.host="wrong";this.draw();this.resume();return;}Object.assign(S,{phase:"quitask",from:"q",cam:"host",host:"suspense",say:this.fill(QSL.quitAsk,{a:m.bank})});this.draw();return;}
+  if(a==="quit"&&S.phase==="right"){Object.assign(S,{phase:"quitask",from:"right",cam:"host",host:"suspense",say:this.fill(QSL.quitAsk,{a:m.bank})});this.draw();return;}
+  if(a==="quitNo"&&S.phase==="quitask"){if(S.from==="right"){this.next();return;}S.phase="q";S.host="excited";S.say="有胆量！这才是泰拳馆老板！继续冲吧！";this.draw();this.resume();return;}
+  if(a==="quitYes"&&S.phase==="quitask"){const Q=this.q();S.host="correct";S.me="smile";S.cam="host";S.say=this.fill(this.line(QSL.quit),{a:m.bank});S.fact="";S.post=Q&&S.from==="q"?this.fill(QSL.quitReveal,{c:`${QS_ABC[m.ord.indexOf(Q.a)]}. ${Q.o[Q.a]}`}):"";S.step=1;this.finish(m.bank,"quit");this.cheer();return;}
+  if(a==="go"&&S.phase==="right"){AU.sfx("choose");this.next();return;}
+  if(a==="res"&&S.phase==="end"){S.step=1;S.cam="host";S.say=this.fill(QSL.bye);this.draw();if(S.amt){this.snd("safe");this.count(0,S.amt);}return;}
+  if(a==="close"&&S.phase==="end")this.close();},
+ cheer(){this.music("victory");this.snd("safe");this.count(0,this.st.amt);const f=(x,y,n)=>{if(typeof grConf==="function"&&!JUICE_RM())grConf(x,y,n);};[0,350,800].forEach((d,i)=>setTimeout(()=>{if(this.st)f(innerWidth*[.5,.25,.75][i],innerHeight*.4,34);},d));},
+ count(a,b){const e=document.querySelector("#qshow .qz-cnt");if(!e)return;if(JUICE_RM()){e.textContent=fmt(b);return;}const t0=performance.now(),D=700;let n=0;const f=()=>{if(!e.isConnected)return;const u=Math.min(1,(performance.now()-t0)/D),x=1-Math.pow(1-u,3);e.textContent=fmt(Math.round((a+(b-a)*x)/50)*50);if(++n%5===0)try{AU.coin(Math.min(12,n/4|0));}catch(z){}if(u<1)requestAnimationFrame(f);else e.textContent=fmt(b);};f();},
+ /* the verdict: nothing on the screen gives it away before this moment */
+ reveal(d){const S=this.st,m=this.m(),Q=this.q();if(!Q)return;const ri=m.ord.indexOf(Q.a),ok=d===ri,was=m.bank||0;S.lastQ=Q;S.lastOrd=m.ord;S.lastCut=m.cut;S.sel=d;S.rightD=ri;S.cam="host";S.fact=Q.x;S.react=this.reactTo(d,ok);S.verdict=ok?"ok":d<0?"to":"ng";S.pop=1;AU.heat=0;
+  if(ok){m.k++;m.bank=Math.max(m.bank||0,QS_LAD[m.k-1]);/* a show begun on the old ladder never loses what is in hand */if(m.k>=20){S.host="excited";S.say=this.fill(QSL.win);S.step=1;this.finish(m.bank,"win");S.pop=0;AU.sfx("champ");this.cheer();return;}
+   S.phase="right";S.host="correct";S.say=S.react||this.fill(this.line(QSL.right,QSL.rightShort),{a:m.bank});S.safe=QS_SAFE.includes(m.k-1);if(S.safe)S.say=this.fill(QSL.safeAt[QS_SAFE.indexOf(m.k-1)],{a:m.bank});m.cq=null;save();this.draw();S.pop=0;this.snd("ok");if(S.safe)setTimeout(()=>this.snd("safe"),650);buzz([12,50,12]);this.music("qz"+qsTier(Math.min(19,m.k)));this.count(was,m.bank);
+   const e=document.querySelector("#qshow .qz-a.right");if(e&&typeof grConf==="function"&&!JUICE_RM()){const r=e.getBoundingClientRect();grConf(r.left+r.width/2,r.top,S.safe?40:18);}return;}
+  S.host="wrong";S.me="sad";const sf=qsSafe(m.k),cs=`${QS_ABC[ri]}. ${Q.o[Q.a]}`;S.say=this.fill(this.line(d<0?QSL.timeout:QSL.wrong),{c:cs});S.post=this.fill(sf?QSL.home:QSL.zero,{a:sf});S.step=0;this.finish(sf,"lose");S.pop=0;this.snd("ng");buzz([60,60,120]);try{AU.trkStop(.1);AU.playing&&(AU.mode="qzoff");}catch(e){}},
+ draw(){const S=this.st,el=document.getElementById("qshow"),m=this.m();if(!S||!el||!m)return;const k=m.k||0,ph=S.phase,at=Math.min(19,ph==="right"?k-1:k),t=qsTier(at),qk=ph+":"+k+":"+(S.step||0)+":"+(S.callI||0);if(qk!==this.lastQk){this.lastQk=qk;this.arm(ph==="q"?420:300);}
+  const tall=["intro","tier","slot","call"].includes(ph)||ph==="end"&&S.step||ph==="quitask"&&S.from==="right",shown=ph==="right"||ph==="end"&&!S.step,Q=shown?S.lastQ:this.q(),ord=shown?S.lastOrd:m.ord,cut=(shown?S.lastCut:m.cut)||[],live=ph==="q"&&!S.busy;
+  const steps=`<ol class="qz-st" aria-label="第 ${at+1} / 共 20 题">${QS_LAD.map((a,i)=>`<li class="${i<k?"ok":i===at?"on":""}${QS_SAFE.includes(i)?" sf":""}${i===19?" top":""}">${QS_SAFE.includes(i)?PIC("defense"):i===19?PIC("qz_crown"):""}</li>`).join("")}</ol>`;
+  const money=`<div class="qz-mo"><span>Q <b>${at+1}</b></span><span class="w"><small>${ph==="right"?"已获得":"争夺"}</small><b${ph==="right"?' class="qz-cnt"':""}>${fmt(QS_LAD[at])}</b></span><span>${qsSafe(k)?`<i>${PIC("defense")}</i>${fmt(qsSafe(k))}`:k?`手上 ${fmt(m.bank)}`:""}</span></div>`;
+  const cam=S.cam||"host",who=cam==="fr"?qzNm(S.call.id):cam==="me"?""+ME(G):S.who||QS_HOST,line=cam==="fr"?S.call.lines[S.callI]:S.say||"",me=cam==="me"?this.meImg(S.me||"normal"):"";
+  const stage=`<div class="qz-sg"><i class="bm a"></i><i class="bm b"></i><i class="bm c"></i>${cam==="host"?`<div class="qz-host"><img src="${this.hostSrc()}" alt=""></div>`:cam==="me"?`<div class="qz-me">${me?`<img src="${me}" alt="">`:""}</div>`:`<div class="qz-fr"><img style="--fx:${(QZ_PPL[S.call.id]||{}).fx||.5}" src="${qzBody(S.call.id,S.callI<2?"surprised":"happy")}" alt=""></div>`}
+    ${ph==="tier"?`<div class="qz-rd"><small>回合 ${t+1}</small><b>${QZ_RD[t]}</b><p>${QZ_RS[t]}</p></div>`:`<div class="qz-say${line.length>88?" sm":""}"><b>${esc(who)}</b><p>${esc(line)}</p></div>`}
+    <div class="qz-kr">${"<i></i>".repeat(7)}</div>${S.pop&&S.verdict?`<b class="qz-stamp ${S.verdict}">${S.verdict==="ok"?"答对！":S.verdict==="to"?"时间到！":"答错！"}</b>`:""}</div>`;
+  let body="";const ask=`<div class="qz-ft two"><button class="qz-b" data-qs="quitYes"><small>带回家</small>${fmt(m.bank)}</button><button class="qz-b go" data-qs="quitNo"><small>继续挑战</small>${fmt(QS_LAD[k])}</button></div>`;
+  if(ph==="intro")body=`<div class="qz-in"><div class="qz-tt"><small>电台问答节目</small><b>七个石臼</b></div><div class="qz-tr"><span>${PIC("qz_crown")}<b>${fmt(QS_LAD[19])}</b><small>答对 20 题</small></span><span>${PIC("defense")}<b>5 · 10 · 15</b><small>保底点</small></span><span>${PIC("qz_phone")}<b>3 个帮手</b><small>各能用一次</small></span></div><p class="qz-sp">赞助：金石臼牌鱼露、“倒拳”牌药膏</p></div><div class="qz-ft"><button class="qz-b go" data-qs="start">开始吧！</button></div>`;
+  else if(ph==="end"&&S.step)body=`<div class="qz-end ${S.amt?"":"zero"}"><small>${m.how==="win"?"真正的泰拳行家！":m.how==="quit"?"见好就收也很帅":S.amt?"带着保底奖金回家":"空手而归"}</small><b class="qz-cnt">${fmt(S.amt)}</b><p>答对 ${k} 题</p>${S.post?`<p class="po">${esc(S.post)}</p>`:""}</div><div class="qz-ft"><button class="qz-b go" data-qs="close">回拳馆</button></div>`;
+  else if(ph==="slot")body=`<div class="qz-sl${S.spun?" done":""}">${S.reel.map((R,r)=>`<div class="qz-re"><div class="qz-wn"><div class="qz-sr" style="--n:${R.length-1};--d:${(.9+r*.6).toFixed(1)}s">${R.map(id=>`<span>${qzFace(id)}</span>`).join("")}</div></div>${S.spun?`<b>${esc(qzNm(S.pick3[r]))}</b><small>${QZ_PPL[S.pick3[r]].tag}</small><button class="qz-b" data-qs="call" data-v="${S.pick3[r]}">拨打</button>`:`<b>…</b><small>&nbsp;</small>`}</div>`).join("")}</div>`;
+  else if(ph==="call")body=`${Q?`<div class="qz-q dim"><p>${qzPh(Q.q)}</p></div>`:""}<div class="qz-ft">${S.callI?`<button class="qz-b go" data-qs="callNext">${S.callI>=S.call.lines.length-1?"挂断":"继续听"}</button>`:`<p class="qz-w">正在拨号…</p>`}</div>`;
+  else if(ph==="tier")body="";
+  else if(ph==="quitask"&&S.from==="right")body=`<div class="qz-end"><small>现在手里有</small><b>${fmt(m.bank)}</b></div>${ask}`;/* the next question isn't drawn yet, so there is no Q here */
+  else if(Q){const tot=QS_TIME[t]*1000,lf=S.end!=null?S.end-performance.now():S.left||0,sec=Math.max(0,Math.ceil(lf/1000));
+   const ans=`<div class="qz-as">${ord.map((oi,d)=>{const x=cut.includes(d),c=[`c${d}`,x?"gone":"",(S.cutFx||[]).includes(d)?"slice":"",S.sel===d&&ph==="lock"?"lock":"",ph==="lock"&&S.sel!==d?"dim":"",shown&&d===S.rightD?"right":"",shown&&S.sel===d&&d!==S.rightD?"bad":"",shown&&d!==S.rightD&&S.sel!==d?"dim":""].filter(Boolean).join(" ");
+     return `<button class="qz-a ${c}" style="--i:${d}" data-qs="ans" data-v="${d}" ${live&&!x?"":"disabled"}><i>${QS_ABC[d]}</i><span>${x?"":esc(Q.o[oi])}</span>${m.aud&&!x&&!shown?`<u style="width:${S.audFx?0:m.aud[d]}%"></u><em data-d="${d}">${m.aud[d]}%</em>`:""}${m.hint&&m.hint.x===d&&!shown&&!x?`<s class="qz-hf" title="${esc(qzNm(m.hint.id))}">${qzFace(m.hint.id)}</s>`:""}</button>`;}).join("")}</div>`;
+   const life=[["cut","qz_cut","去掉两个",m.used.c],["aud","qz_aud","问观众",m.used.a],["phone","qz_phone","打给朋友",m.used.p]].map(([a,i,n,u])=>`<button class="qz-l${u?" used":""}" data-qs="${a}" ${u||!live?"disabled":""}>${PIC(i)}<small>${n}</small></button>`).join("");
+   const ctl=ph==="right"?`${S.fact?`<p class="qz-fa">${esc(S.fact)}</p>`:""}<div class="qz-ft two"><button class="qz-b" data-qs="quit"><small>到此为止</small>${fmt(m.bank)}</button><button class="qz-b go" data-qs="go"><small>下一题</small>${fmt(QS_LAD[k])}</button></div>`
+     :ph==="end"?`${S.fact?`<p class="qz-fa">${esc(S.fact)}</p>`:""}<div class="qz-ft"><button class="qz-b go" data-qs="res">看看拿到多少</button></div>`
+     :ph==="quitask"?ask
+     :`<div class="qz-li">${life}<button class="qz-l q" data-qs="quit" ${live?"":"disabled"}>${PIC("qz_flag")}<small>${k?"到此为止":"回家"}</small></button></div>`;
+   body=`${shown?"":`<div class="qz-fuse${ph==="q"&&!S.busy?"":" off"}" style="--p:${Math.max(0,lf/tot*100)}%"><i><s></s></i><b>${sec}</b></div>`}<div class="qz-q"><em class="k-${Q.k}">${QZ_K[Q.k]}</em>${Q.r?`<em class="ra">${PIC("qz_radio")}电台讲过</em>`:""}<p>${qzPh(Q.q)}</p></div>${ans}${ctl}`;}
+  el.className=`mgame qz t${t} p-${ph} cam-${cam}${S.fresh?" fresh":""}${ph==="q"&&S.hurried?" hot last":""}${S.pop&&S.verdict?" v-"+S.verdict:""}${tall?" tall":""}`;
+  el.innerHTML=`<div class="qz-wr"><div class="qz-hd"><div class="qz-top"><span class="qz-air">ON AIR</span><b>七个石臼</b><span class="qz-fm">FM 99.7</span></div>${ph==="intro"?"":steps+money}${stage}</div><div class="qz-bd">${body}</div></div>${S.pop&&S.verdict?`<i class="qz-fl"></i>`:""}`;}
+});
 

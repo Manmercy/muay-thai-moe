@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.583";
+const VERSION="1.91.586";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1808,7 +1808,7 @@ const PATCH_FIX={id:"1.91.111",ver:"Muay Thai Moe v1.91.111",title:"诗里猜拳
 const PATCH_TANI={id:"1.93",ver:"Muay Thai Moe v1.93",title:"芭蕉林里传来笑声",lead:"诗里猜拳馆多了些要你自己去发现的故事，只透露一点点",items:[
  ["🪷","拳馆功德","拳馆后面的芭蕉林里，有什么醒来了……偶尔做做功德吧，在拳馆活动里可以看到"],
  ["🐾","宠物有等级了","按主页的宠物按钮，每周陪它们玩。慢慢你就会知道它们对拳馆多有帮助"],
- ["📻","泰拳迷争霸战 · 七个石臼","多听听收音机，说不定哪天节目会邀请你"],
+ ["📻","泰拳问答 · 七个石臼","多听听收音机，说不定哪天节目会邀请你"],
  ["💖","白钰和派琳","那两个人，开始用不一样的眼光看我们拳馆了……"],
  ["🌳","新场景","新背景。每一场戏都发生在该发生的地方"],
  ["✨","细节打磨","像素图标、更鲜明的立绘，还有好多别的，找找看吧"]],
@@ -3413,7 +3413,7 @@ function goalHidden(){try{return localStorage.getItem("mtm-goalhide")==="1"}catc
 function beginFight(quick){if(!UI.fight||!UI.fight.b||UI.fight.stage!=="pre")return; /* v1.91.282: a second tap on Start while the wai khru scene holds the fight crashed; and a tap after the bout began (or ended) re-ran it and applied the result twice */const b=UI.fight.b,op=G.F[b.b],first=!(G.flags&&G.flags.waiSeen); /* v1.91.237: the iris plays right as the ring opens, after any wai khru / intro lines */
   if(!b.waiDone&&(first||b.tier==="semi"||b.tier==="final"||op.canon||op.camp==="rival"||waiBig(b))){b.waiDone=true;
     const sc=waiKhruScene(b);G.flags=G.flags||{};G.flags.waiSeen=true;(G.waiMet=G.waiMet||{})[foeKey(b)]=1;const keep=UI.fight;UI.fight=null;AU.startMusic("waikhru");
-    playScene(sc,()=>{UI.fight=keep;if(!quick)flSlam(b,()=>fightStart(quick));else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
+    playScene(sc,()=>{UI.fight=keep;if(!quick)flSlam(b,()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
   if(!quick){if(UI._iris)return;AU.resume();flSlam(b,()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});}else fightStart(quick);}
 const ACT={
   goalrank:()=>{UI.tab="fights";UI.fsub="rank";UI.rview="season";AU.sfx&&AU.sfx("ui");render();},

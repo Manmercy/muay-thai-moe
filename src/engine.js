@@ -2097,6 +2097,7 @@ function weekFinish(G){staffCourseWeek(G);if(G.kids){const r=kidsActive(G).reduc
   if(G.loan>0&&G.week%4===0)G.loan=Math.round(G.loan*(1+loanRate(G))/100)*100; // v1.33: the helmet gang's quick cash grows 10% every 4 weeks
   for(const f of roster(G))if(G.cash>=0)f.trust=clamp(f.trust+.5,0,100);
   G.negWeeks=G.cash<0?G.negWeeks+1:0;
+  if(G.demo&&G.cash<0){G.cash=20000;G.negWeeks=0;G.log.push("ผู้จัดงานออกค่าเดินทางให้อีก ฿20,000 เดโมไปต่อได้เลย");}/* v1.91.583 (play-test): the demo could go bankrupt after a dozen idle weeks and end on "the camp has closed" */
   if(G.cash<0&&G.diff!=="easy"&&!G.casual&&!(G.flags.bustMail>=absWeek(G)-12)&&typeof addMail==="function"){G.flags.bustMail=absWeek(G);addMail(G,{kind:"letter",from:"ครูแดง",title:"ด่วน! เงินค่ายติดลบแล้ว",body:"ผู้จัดการ เงินค่ายติดลบแล้วนะ ครูขอพูดตรง ๆ มีกติกาสองข้อที่ต้องจำ ข้อแรก ถ้าติดลบเกินสี่หมื่นบาทเมื่อไหร่ ค่ายปิดทันที ข้อสอง ถ้าติดลบติดกันสี่สัปดาห์และเกินหนึ่งหมื่นบาท ค่ายก็ปิดเหมือนกัน ค่ายปิดแล้วเซฟช่องนี้จะหายไป ทางหาเงินเร็วที่สุดคือรับไฟต์ที่มีเงินรางวัล กู้เงินด่วน หรือลดรายจ่ายในหน้าการเงิน ดูแถบแดงบนจอได้ตลอดว่าเหลือเวลาอีกเท่าไหร่ — ครูแดง"});} /* v1.91.495: one letter per spell in the red (again after 12 weeks) */
   const prog=(()=>{if(!G.snap){G.snap={week:gameWeek(G),a:Object.fromEntries(roster(G).map(f=>[f.id,{...f.a}]))};return null;}
     if(gameWeek(G)-G.snap.week<4)return null;const out=roster(G).filter(f=>G.snap.a[f.id]).map(f=>({id:f.id,before:G.snap.a[f.id]}));

@@ -6995,6 +6995,92 @@ body:has(#roadtrip) .gt-ov,body:has(.mgame) .gt-ov{display:none!important}
 .oevb b{font-family:var(--f-display);font-size:16px;color:#ffd65a}
 .oevb small{font-size:13px;line-height:1.35;color:var(--fg)}
 @media (prefers-reduced-motion:reduce){.oevb{transition:none}}
+/* ===== v1.91.582 side modes and their shops in the building-page look (src/spmode.js) ===== */
+.m-shop,.m-pvp,.m-pvpres,.m-raid,.m-ladder,.m-ladres,.m-s2won,.m-sptut{max-width:430px;width:calc(100% - 20px);margin-left:auto;margin-right:auto}
+.s2{display:grid;gap:11px;align-content:start}.s2>*{min-width:0}.s2h{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding-right:50px}.s2h h2{margin:0;font-size:22px;line-height:1.2}
+.s2 .cu-tabs{margin:0}.s2i{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:5px;font-style:normal}.s2i svg,.s2i .pic{display:block;width:100%;height:100%}.s2i.mid{width:34px;height:34px;margin:0}.s2i.big{width:60px;height:60px;margin:0;filter:drop-shadow(0 3px 0 rgba(8,4,20,.45))}
+.s2bal,.s2rt{font:700 21px "MTM Num","Pixelify Sans",monospace;color:#ffd34d;white-space:nowrap}.s2bal .s2i{width:24px;height:24px;vertical-align:-5px}.s2bal small{font-size:14px;color:#d9cff2}.s2rt{display:grid;justify-items:end;line-height:1.05}.s2rt small{font:400 12px var(--f-body,inherit);color:#d9cff2;margin-top:3px}
+.s2bar{display:block;height:10px;background:#120c22;box-shadow:0 0 0 2px #0d0818;text-decoration:none;overflow:hidden}.s2bar s{display:block;height:100%;text-decoration:none;background:linear-gradient(#ffe07a 0 50%,#e0a52c 50%)}.s2bar s.go{animation:s2bar .7s .35s steps(12) both}@keyframes s2bar{from{width:var(--a)}}
+/* shop */
+.s2big{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:#241b40;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #f2c14e}.s2big>div{display:grid;align-content:center;gap:7px;padding:12px}.s2big b{font-size:18px;line-height:1.25}.s2big small{font-size:13px;color:#d9cff2}.s2big .btn,.s2big .cu-l{margin:2px 0 0;min-height:44px;justify-content:center;font-size:17px}.s2big.own{box-shadow:0 0 0 2px #0d0818,0 0 0 4px #3f8a56}
+.s2st{position:relative;display:grid;place-items:end center;height:178px;padding:0;border:0;overflow:hidden;cursor:pointer;background:linear-gradient(rgba(18,8,32,.15),rgba(18,8,32,.5)),url(a/bg_naka_underground.webp) 50% 78%/cover;touch-action:manipulation}.s2-tower .s2st{background-image:linear-gradient(rgba(12,10,44,.1),rgba(12,10,44,.45)),url(a/bg_camp_night.webp)}.s2st[disabled]{cursor:default}.s2st em{position:absolute;left:6px;top:6px;font-style:normal;font-size:12px;color:#fff;background:rgba(18,12,34,.78);padding:2px 7px}.s2st canvas{margin-bottom:6px}.s2st:active canvas{transform:translateY(2px)}
+.s2p{position:relative;display:grid;place-items:center;height:84px;background:radial-gradient(circle at 50% 60%,#4a3a86 0,#2d2256 62%,#241b46 63%)}.s2p .pips{position:absolute;right:6px;top:6px;padding:3px 5px;background:rgba(18,12,34,.78)}.s2grid .cut>.btn{display:flex;align-items:center}
+.s2pl{display:grid;place-items:center;min-width:112px;padding:9px 12px;font:700 17px var(--f-display,inherit);color:#ffe9a0;background:#5a3f9c;box-shadow:0 0 0 2px #1a1026,0 0 0 5px #f2c14e,0 3px 0 5px #b57a22,0 0 0 7px #1a1026,inset 0 3px 0 #8e6fd0}.s2gp .s2pl{min-width:0;padding:5px 6px;font-size:11px;box-shadow:0 0 0 2px #1a1026,0 0 0 4px #f2c14e}
+.s2won{justify-items:center;text-align:center}.s2wp{display:grid;place-items:center;width:100%;height:178px;background:radial-gradient(circle at 50% 58%,#6d56bc 0,#35286a 58%,#241b46 59%);animation:s2pop .5s cubic-bezier(.3,1.7,.5,1)}.s2won h2{margin:0;font-size:21px}.s2won .meta{margin:0}.s2wp .s2i.big{width:110px;height:110px}@keyframes s2pop{0%{transform:scale(.7)}60%{transform:scale(1.05)}}
+/* the prize being saved for */
+.s2goal{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:11px;align-items:center;width:100%;min-height:70px;padding:5px 12px 8px 6px;border:0;color:#fff;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;background:#2f2558;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #6f5fb0,inset 0 -4px 0 #1b1438}.s2goal:active{transform:translateY(2px)}.s2goal>span:nth-child(2){display:grid;gap:5px;min-width:0}.s2goal b{font-size:15px;line-height:1.2}.s2goal small{font-size:13px;color:#d9cff2}.s2goal>i:last-child{font-style:normal;font-size:22px;color:#cfc4ee}.s2gp{display:grid;place-items:center;width:62px;height:58px;overflow:hidden}.s2goal.ok{background:#7a4d08;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #e0a52c,inset 0 -4px 0 #4a2d04}.s2goal.ok small{color:#ffe9a0}
+.s2 .s2got{display:flex;justify-content:center;gap:8px;margin:0}.s2got span{display:grid;grid-template-columns:34px auto;column-gap:8px;align-items:center;flex:1;min-width:0;padding:7px 10px;background:#181130}.s2got .s2i{grid-row:span 2}.s2got b{font:700 18px "MTM Num","Pixelify Sans",monospace;color:#ffd34d;line-height:1.1}.s2got small{font-size:12px;line-height:1.25;color:#d9cff2}.s2got b:last-child{grid-row:span 2}
+.s2try{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center}.s2try .pips i{width:13px;height:13px;box-shadow:0 0 0 2px #0d0818}.s2try .pips{gap:5px;padding:2px}.s2try b{font-size:15px}.s2try small{grid-column:1/-1;font-size:13px;color:#cfc4ee}
+/* faces: square, two pixels of edge */
+.s2f{display:block;width:46px;height:46px;overflow:hidden;background:#3a2d63;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #6f5fb0}.s2f img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 12%}.s2f.sh{background:#4a1420;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #b3262e}.s2f.sh img{filter:brightness(.62) saturate(.35)}.s2f.sil{background:linear-gradient(#a3283c,#5a1626)}.s2f.sil img{filter:brightness(0)}
+.s2fs{display:flex;justify-content:center;gap:9px}.s2vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;align-items:center;padding:13px 6px 9px;background:linear-gradient(rgba(16,8,30,.62),rgba(16,8,30,.8)),url(a/bg_naka_underground.webp) 50% 70%/cover;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #3f3370}.s2vs>div{display:grid;justify-items:center;gap:2px;min-width:0;text-align:center}.s2vs .s2f{width:42px;height:42px}.s2vs b{margin-top:7px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.s2vs small{font-size:13px;color:#e6dcff}.s2vs>i,.s2x{font:italic 700 20px var(--f-display,inherit);color:#ffd34d;text-shadow:0 2px 0 #1a1026}.s2q{display:grid;place-items:center;width:42px;height:42px;font-style:normal;font-weight:700;color:#8d3a48;background:#2a0f18;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #5a2030}
+.s2ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.s2ops button{display:grid;justify-items:center;gap:3px;min-width:0;padding:10px 4px 9px;border:0;color:#fff;font:inherit;cursor:pointer;touch-action:manipulation;background:#2f2558;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #6f5fb0,inset 0 -4px 0 #1b1438}.s2ops button.on{background:#4a2030;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #f2c14e,inset 0 3px 0 #a04a5c;transform:translateY(2px)}.s2ops b{margin-top:5px;max-width:100%;font-size:13px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.s2ops small,.s2one{font-size:12px;font-weight:700}.easy{color:#7ff0a4}.even{color:#ffe07a}.hard{color:#ff9a8a}.s2one{margin:0;text-align:center;font-size:14px}
+.s2ft{display:grid!important;grid-template-columns:auto auto minmax(0,1fr);gap:8px}.s2ft .btn{padding-left:10px;padding-right:10px;justify-content:center;white-space:nowrap;min-width:0}
+.s2top{list-style:none;margin:0;padding:0;display:grid;gap:5px;max-height:50vh;overflow:auto}.s2top li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:9px;align-items:center;min-height:40px;padding:4px 12px 4px 4px;background:#181130;font-size:15px}.s2top li>b{display:grid;place-items:center;height:32px;font:700 16px "MTM Num",monospace;background:#2f2558}.s2top li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.s2top em{font:700 17px "MTM Num",monospace;color:#ffd34d}.s2top .t1>b{background:#f2c14e;color:#241536}.s2top .t2>b{background:#c9ced8;color:#241536}.s2top .t3>b{background:#c67a5c;color:#241536}.s2me{margin:0;padding:9px;text-align:center;background:#2f2558}.s2me b{color:#ffd34d;font-size:18px}
+/* result */
+.s2res{text-align:center}.s2res>small{font-size:14px;color:#cfc4ee;padding:0 44px}.s2res h2{margin:0;font-size:28px;color:#d9cff2}.s2res.win h2{color:#ffd34d;animation:s2pop .5s cubic-bezier(.3,1.7,.5,1)}.s2log{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.s2log span{display:grid;justify-items:center;gap:6px}.s2log img{width:50px;height:50px;object-fit:cover;object-position:50% 12%;background:#3a2d63;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #6d7290}.s2log .w img{box-shadow:0 0 0 2px #0d0818,0 0 0 4px #4fc07a}.s2log .l img{box-shadow:0 0 0 2px #0d0818,0 0 0 4px #b3262e;filter:saturate(.5)}.s2log b{font-size:13px}.s2log .w b{color:#7ff0a4}.s2log .l b{color:#ff9a8a}.s2rr{margin:0;font-size:15px}.s2rr .up{color:#7ff0a4}.s2rr .dn{color:#ff9a8a}
+/* boss and league: same edges, no round corners */
+.s2rd .rdboss,.s2rd .rdpf,.s2rd .rdm,.s2rd .ladguide{border-radius:0}.s2rd .rdpf,.s2rd .rdm{background:#2f2558;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #6f5fb0,inset 0 -4px 0 #1b1438;border:0}.s2rd .rdpf.on,.s2rd .rdm.sel{background:#5a4210;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #f2c14e,inset 0 3px 0 #a87a1c}.s2rd .rdpf img,.s2rd .rdm img{border-radius:0}.s2rd .rdboss{box-shadow:0 0 0 2px #0d0818,0 0 0 4px var(--bc)}.s2rd .cu-n{margin:0}
+.s2ch{position:relative;height:98px;margin:4px 22px 0 6px}.s2ch .s2bar{position:absolute;left:0;right:0;top:16px}.s2ch span{position:absolute;top:0;display:grid;justify-items:center;transform:translateX(-50%);width:66px}.s2ch .s2i.mid{width:42px;height:42px}.s2ch small{font-size:12px;color:#cfc4ee;white-space:nowrap}.s2ch b{font:700 15px "MTM Num",monospace;color:#d9cff2}.s2ch span.got .s2i.mid,.s2ch span.on .s2i.mid{filter:drop-shadow(0 0 5px #ffd34d)}.s2ch span.got b{color:#7ff0a4}
+.s2lg .ladcell{min-height:44px;background:#2f2558;box-shadow:0 0 0 2px #0d0818,inset 0 2px 0 #6f5fb0,inset 0 -3px 0 #1b1438}.s2lg .ladcell.on{background:#5a4210;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #f2c14e,inset 0 2px 0 #a87a1c}.s2lg .ladcell.lock{background:#1b1436;box-shadow:0 0 0 2px #0d0818}.s2lg .ladgrid{gap:7px}.s2lg .ladf{background:#2f2558;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #6f5fb0,inset 0 -4px 0 #1b1438;min-height:52px}.s2lg .ladf.on{background:#5a4210;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #f2c14e,inset 0 3px 0 #a87a1c}.s2lg h3,.s2lg .ladslots{display:none}.s2lg .ladros{gap:9px}
+/* the list */
+.s2ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 11px;padding:4px}.s2m{display:grid;align-content:start;gap:2px;min-width:0;padding:0 0 10px;border:0;color:#fff;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;background:#2f2558;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #6f5fb0,0 4px 0 4px #1b1438}.s2m:active{transform:translateY(3px);box-shadow:0 0 0 2px #0d0818,0 0 0 4px #6f5fb0}.s2m.lock{background:#1b1436;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #2d2450;cursor:default}.s2m.lock .s2mp{filter:grayscale(1) brightness(.6)}.s2m>b{padding:7px 9px 0;font-size:16px;line-height:1.25}.s2m>small{padding:0 9px;font-size:13px;line-height:1.35;color:#d9cff2}
+.s2mp{position:relative;display:grid;place-items:center;height:92px;overflow:hidden;background:linear-gradient(rgba(16,8,30,.35),rgba(16,8,30,.6)),url(a/bg_naka_underground.webp) 50% 70%/cover}.s2mp em{position:absolute;right:6px;top:6px;padding:2px 7px;font-style:normal;font-size:12px;font-weight:700;color:#241536;background:#f2c14e}.s2mp .s2f{width:38px;height:38px}.s2mp .s2bo{position:absolute;left:50%;top:5px;height:185px;width:auto;max-width:none;transform:translateX(-50%)}.sphub.s2 .cu-n{margin:0}
+.s2tp{display:flex;align-items:center;justify-content:center;gap:10px;height:104px;margin:0 36px 8px;padding:0 4px;overflow:hidden}.s2tp .s2bo{height:200px;align-self:flex-start}.s2tp .s2f{width:30px;height:30px}.s2tp .s2fs{gap:7px}.s2got span:only-child{flex:0 1 auto;min-width:170px;justify-content:center}.sptut.s2{display:block}.m-sptut .sptut p{max-width:100%}.m-sptut{grid-template-columns:minmax(0,1fr)}.m-sptut .mfoot{justify-content:center}.m-sptut .sptut h2{padding:0 40px}
+@media (max-height:480px) and (min-width:640px){.m-shop,.m-pvp,.m-raid,.m-ladder{max-width:720px}.s2shop{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.s2shop .s2h{grid-column:1/-1}.s2pv{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.s2pv .s2h,.s2pv .cu-tabs,.s2pv .s2top,.s2pv .s2me{grid-column:1/-1}}
+@media (max-height:720px) and (max-width:639px){.s2{gap:8px}.s2st{height:132px}.s2st canvas{width:118px!important;height:118px!important}.s2p{height:66px}.s2p .s2i.big{width:48px;height:48px}.s2vs{padding:9px 6px 6px}.s2ops button{padding:7px 4px 6px}.s2ops .s2f{width:38px;height:38px}.s2pv .s2goal{min-height:58px;padding-top:2px;padding-bottom:4px}.s2pv .s2gp{height:50px}.s2h{min-height:38px}}
+@media (prefers-reduced-motion:reduce){.s2bar s.go,.s2wp,.s2res.win h2{animation:none}}
+/* the way out to the shop in front of the camp (src/campshop.js): on the gate, bottom left */
+.cbgo.mini{width:28px;padding:0 0 3px;justify-content:center}.cbgo.mini span{display:none}
+/* ===== v1.91.582 Pa Piak's show (src/quizstage.js) ===== */
+.mgame.qz{--hc:#8b6bff;--hd:#2a1a66;padding:0!important;background:#0c0618;overflow:hidden;display:block;--px:0 0 0 2px #0d0818}
+.qz.t1{--hc:#22c3d6;--hd:#0c3a56}.qz.t2{--hc:#ffa22e;--hd:#5c2a08}.qz.t3{--hc:#ff4358;--hd:#5a0c1c}
+.qz-wr{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:9px;width:min(560px,100%);height:100dvh;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));box-sizing:border-box}
+.qz-hd{display:flex;flex-direction:column;gap:7px;min-height:0;min-width:0}.qz-bd{display:grid;gap:9px;min-width:0}
+.qz-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}.qz-top>b{font:700 15px/1.2 var(--f-display,inherit);color:#ffe9a0;text-align:center;text-shadow:0 2px 0 #3a1a04}.qz-air,.qz-fm{font:700 12px/1 "MTM Num","Pixelify Sans",monospace;padding:5px 7px;white-space:nowrap}.qz-air{color:#fff;background:#c4243a;animation:qzair 1.1s steps(2) infinite}.qz-fm{color:#bfe0ff;background:#1b2c50}@keyframes qzair{50%{background:#5e1220}}
+.qz-st{list-style:none;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;margin:0;padding:0;align-items:center}.qz-st li{display:grid;place-items:center;height:12px;background:#2a2048;box-shadow:var(--px)}.qz-st li.ok{background:#4fc07a}.qz-st li.on{background:#ffd34d;height:20px;animation:qzon .8s steps(2) infinite}.qz-st li.sf,.qz-st li.top{height:22px;background:#3d3268}.qz-st li.sf.ok{background:#4fc07a}.qz-st li.sf.on,.qz-st li.top.on{background:#ffd34d}.qz-st svg{width:15px;height:15px;display:block}@keyframes qzon{50%{filter:brightness(1.35)}}
+.qz-mo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-size:14px;color:#d9cff2}.qz-mo>span:last-child{text-align:right;font-weight:700;color:#bdf5cf;display:flex;justify-content:flex-end;align-items:center;gap:4px}.qz-mo i svg{width:17px;height:17px;display:block}.qz-mo b{color:#fff;font-size:17px}.qz-mo .w{display:flex;align-items:baseline;gap:6px;padding:1px 12px 2px;background:#120a26;box-shadow:var(--px)}.qz-mo .w b{font:700 24px/1.15 "MTM Num","Pixelify Sans",monospace;color:#ffd34d}.qz-mo small{font-size:13px}
+/* the stage */
+.qz-sg{position:relative;flex:1 1 0;min-height:104px;overflow:hidden;isolation:isolate;background:linear-gradient(rgba(12,6,30,.1),rgba(12,6,30,.55)),url(a/bg_tvstudio.webp) 50% 45%/cover;box-shadow:0 0 0 2px #0d0818,0 0 0 5px var(--hc),0 0 0 7px #0d0818;margin:7px;cursor:pointer}.qz-sg::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--hd);mix-blend-mode:color;opacity:.75}
+.qz-sg::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:repeating-linear-gradient(90deg,#fff2b0 0 5px,transparent 5px 16px) 0 0/100% 4px no-repeat,repeating-linear-gradient(90deg,#fff2b0 0 5px,transparent 5px 16px) 0 100%/100% 4px no-repeat;animation:qzbulb .9s steps(2) infinite}@keyframes qzbulb{50%{background-position:8px 0,8px 100%}}
+.qz .bm{position:absolute;top:-12%;left:50%;width:34%;height:130%;transform-origin:50% 0;background:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,0) 82%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);mix-blend-mode:screen;animation:qzbm 4.6s ease-in-out infinite alternate;z-index:0}.qz .bm.a{left:4%;--r:-22deg}.qz .bm.b{left:62%;--r:24deg;animation-delay:-2s}.qz .bm.c{left:33%;--r:12deg;animation-delay:-3.2s;background:linear-gradient(var(--hc),transparent 82%);opacity:.8}@keyframes qzbm{from{transform:rotate(calc(var(--r)*-1))}to{transform:rotate(var(--r))}}
+.qz-host{position:absolute;right:-3%;bottom:0;height:min(98%,300px);aspect-ratio:547/560;z-index:2}.qz-host img{display:block;height:100%;width:100%;object-fit:contain;object-position:50% 100%;transform:scaleX(-1);filter:drop-shadow(0 0 0 #000)}
+.qz-me,.qz-fr{position:absolute;left:0;bottom:0;width:48%;height:100%;overflow:hidden;z-index:2}.qz-me img{position:absolute;left:50%;top:3%;height:165%;transform:translateX(-50%)}.qz-fr{left:14px;top:auto;bottom:18px;height:min(calc(100% - 34px),300px);width:46%;background:linear-gradient(var(--hc),var(--hd));box-shadow:0 0 0 2px #0d0818,0 0 0 5px #fff6e0,0 0 0 7px #0d0818;animation:qzring .5s steps(3) 3}.qz-fr img{position:absolute;left:calc(50% - 215%*var(--fx,.5));top:3%;width:215%;height:auto}@keyframes qzring{33%{transform:rotate(-1.6deg)}66%{transform:rotate(1.6deg)}}
+.qz-say{position:absolute;left:10px;top:12px;width:50%;z-index:5;padding:8px 10px 9px;color:#1c1430;background:#fff8ea;box-shadow:0 0 0 2px #0d0818,3px 4px 0 2px rgba(13,8,24,.55);animation:qzsay .22s steps(4)}.qz-say::after{content:"";position:absolute;right:-9px;bottom:22px;width:9px;height:12px;background:#fff8ea;clip-path:polygon(0 0,100% 50%,0 100%)}.cam-me .qz-say,.cam-fr .qz-say{left:auto;right:10px;width:48%}.cam-me .qz-say::after,.cam-fr .qz-say::after{right:auto;left:-9px;transform:scaleX(-1)}
+.qz-say b{display:block;font-size:12px;color:#8a3a10;margin-bottom:1px}.qz-say p{margin:0;font-size:14.5px;line-height:1.42;font-weight:600}.qz-say.sm p{font-size:12.6px;line-height:1.38}@keyframes qzsay{from{transform:scale(.86)}}
+.qz-kr{position:absolute;left:8px;bottom:5px;display:flex;gap:7px;z-index:4}.qz-kr i{width:19px;height:13px;background:linear-gradient(#a79c90 0 22%,#7d746a 22% 60%,#4a433c 60%);clip-path:polygon(0 0,100% 0,84% 78%,84% 100%,16% 100%,16% 78%)}.cam-me .qz-kr,.cam-fr .qz-kr{display:none}.v-ok .qz-kr i{animation:qzhop .5s steps(5) 2}.v-ok .qz-kr i:nth-child(2n){animation-delay:.09s}.v-ng .qz-kr i,.v-to .qz-kr i{animation:qzshk .1s steps(2) 7}@keyframes qzhop{40%{transform:translateY(-15px)}}@keyframes qzshk{50%{transform:translate(2px,-2px)}}
+.qz-rd{position:absolute;inset:0 0 min(300px,60%);z-index:5;display:grid;place-content:center;justify-items:center;text-align:center;gap:4px;padding:0 14px}.qz-rd::before{content:"";position:absolute;left:0;right:0;top:50%;height:172px;margin-top:-86px;background:rgba(10,5,26,.72);box-shadow:0 -4px 0 var(--hc),0 4px 0 var(--hc);z-index:-1}.qz-rd small{font-size:17px;color:#fff;font-weight:700}.qz-rd b{font:700 clamp(38px,15vw,72px)/1.1 var(--f-display,inherit);color:#ffe07a;text-shadow:0 3px 0 #5a2a04,0 0 0 #000;animation:qzbig .5s steps(6)}.qz-rd p{margin:4px 0 0;font-size:17px;color:#fff;text-shadow:0 1px 0 #000}@keyframes qzbig{from{transform:scale(2.4);opacity:0}}
+.qz-stamp{position:absolute;left:50%;top:50%;z-index:8;font:700 58px/1 var(--f-display,inherit);padding:10px 20px;white-space:nowrap;color:#fff;background:#1f8a4e;box-shadow:0 0 0 3px #0d0818,0 0 0 7px #bdf5cf,0 0 0 10px #0d0818;animation:qzst 1.5s cubic-bezier(.2,1.6,.4,1) forwards;pointer-events:none}.qz-stamp.ng,.qz-stamp.to{background:#b3202f;box-shadow:0 0 0 3px #0d0818,0 0 0 7px #ffc0c6,0 0 0 10px #0d0818}.qz-stamp.to{font-size:38px}@keyframes qzst{0%{transform:translate(-50%,-50%) rotate(-16deg) scale(3);opacity:0}18%,72%{transform:translate(-50%,-50%) rotate(-7deg) scale(1);opacity:1}100%{transform:translate(-50%,-50%) rotate(-7deg) scale(1.1);opacity:0;visibility:hidden}}
+.qz-fl{position:absolute;inset:0;z-index:20;pointer-events:none;background:#6dffa0;opacity:0;animation:qzfl .5s steps(5)}.v-ng .qz-fl,.v-to .qz-fl{background:#ff2a40}@keyframes qzfl{0%{opacity:.75}}.v-ng .qz-wr,.v-to .qz-wr{animation:qzquake .07s steps(2) 8}@keyframes qzquake{50%{transform:translate(5px,-3px)}}
+/* the clock is a burning fuse */
+.qz-fuse{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:8px;align-items:center;height:26px}.qz-fuse>i{position:relative;height:10px;background:#1a1130;box-shadow:var(--px)}.qz-fuse>i::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:repeating-linear-gradient(115deg,#f0cf90 0 5px,#c08a45 5px 9px)}.qz-fuse s{position:absolute;left:var(--p);top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;background:radial-gradient(circle,#fff 0 22%,#ffe36b 23% 42%,#ff8a2a 43% 62%,transparent 63%);clip-path:polygon(50% 0,60% 34%,96% 20%,70% 50%,98% 78%,60% 68%,50% 100%,40% 68%,2% 78%,30% 50%,4% 20%,40% 34%);animation:qzsp .28s steps(2) infinite}.qz-fuse b{font:700 25px/1 "MTM Num","Pixelify Sans",monospace;color:#fff;text-align:right}.qz-fuse.off s{animation:none;opacity:.35}.qz-fuse.off{opacity:.7}@keyframes qzsp{50%{transform:rotate(40deg) scale(1.3)}}
+.qz.hot .qz-fuse b{color:#ff6a78}.qz.hot .qz-fuse>i::before{background:repeating-linear-gradient(115deg,#ff9a6a 0 5px,#c4243a 5px 9px)}.qz.last .qz-fuse b{animation:qzbt 1s infinite}@keyframes qzbt{0%,24%{transform:scale(1.5)}12%,50%{transform:scale(1)}}.qz.last::after,.qz.p-lock::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:15;box-shadow:inset 0 0 60px 10px rgba(255,30,60,.55);animation:qzvg 1s steps(6) infinite}.qz.p-lock::after{box-shadow:inset 0 0 90px 30px rgba(6,2,16,.85);animation:none}@keyframes qzvg{0%{opacity:1}60%{opacity:.25}}
+/* question and answers */
+.qz-q{position:relative;padding:17px 12px 11px;background:linear-gradient(#2c1f60,#1a1140);box-shadow:0 0 0 2px #0d0818,0 0 0 4px #f2c14e,0 0 0 6px #0d0818;margin:8px 6px 2px}.qz-q p{margin:0;text-align:center;font-size:18.5px;line-height:1.38;font-weight:700;color:#fff;text-wrap:balance}.qz-q p span{display:inline-block}.qz-q em{position:absolute;top:-10px;left:10px;font-style:normal;font-size:12px;font-weight:700;line-height:1;padding:4px 8px;color:#fff;background:#c4243a;box-shadow:var(--px)}.qz-q em.k-s{background:#a86a08}.qz-q em.k-k{background:#a02f8c}.qz-q em.ra{left:auto;right:10px;background:#1d5f9c;display:flex;align-items:center;gap:4px}.qz-q em.ra svg{width:14px;height:14px}.qz-q.dim{opacity:.75}
+.qz-as{display:grid;gap:9px;padding:2px 4px}.qz-a{--c:#c4364a;--l:#f0808e;--d:#6e1424;position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:auto;align-items:center;gap:10px;min-height:50px;padding:0 10px 0 0;border:0;color:#fff;font:inherit;text-align:left;cursor:pointer;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:#33275f;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #6f5fb0,inset 0 -5px 0 #1a1238}.qz-a.c1{--c:#2a6fc4;--l:#7fb6f5;--d:#123560}.qz-a.c2{--c:#c98a12;--l:#ffd66b;--d:#6a4504}.qz-a.c3{--c:#2a8f55;--l:#7fe0a4;--d:#0f4a2a}.qz-a>i{align-self:stretch;display:grid;place-items:center;font:700 21px/1 var(--f-display,inherit);font-style:normal;background:var(--c);box-shadow:inset 0 3px 0 var(--l),inset 0 -5px 0 var(--d),2px 0 0 #0d0818}.qz-a>span{position:relative;z-index:2;font-size:17px;line-height:1.25;font-weight:600;padding:6px 0 8px}.qz-a:not(:disabled):active{transform:translateY(3px);box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #6f5fb0,inset 0 -2px 0 #1a1238}.qz-a:disabled{cursor:default}
+.qz-a u{position:absolute;left:40px;top:3px;bottom:5px;z-index:1;background:var(--c);opacity:.55;max-width:calc(100% - 40px)}.qz-a em{position:relative;z-index:2;font:700 18px/1 "MTM Num","Pixelify Sans",monospace;font-style:normal;color:#fff}.qz-hf{position:relative;z-index:3;width:38px;height:38px;overflow:hidden;box-shadow:0 0 0 2px #fff6e0;background:#3a2d63;text-decoration:none;display:block;animation:qzhop .6s steps(5) 2}
+.qz-hf img,.qz-sr img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 10%}.qz-hf img.b,.qz-sr img.b{height:auto;width:250%;max-width:none;margin:-6% 0 0 calc(50% - 250%*var(--fx,.5))}
+.qz.fresh .qz-q{animation:qzflip .32s steps(6)}@keyframes qzflip{from{transform:scaleY(.05);filter:brightness(2.4)}}.qz.fresh .qz-a{animation:qzin .24s steps(5) both;animation-delay:calc(.16s + var(--i)*.09s)}@keyframes qzin{from{transform:translateX(-110%)}}
+.qz-a.gone{opacity:.16;filter:saturate(0)}.qz-a.slice{animation:qzsl 1.1s steps(14) forwards;transform-origin:0 100%}@keyframes qzsl{0%,18%{transform:none;filter:brightness(1)}24%{filter:brightness(3)}30%{transform:rotate(3deg);filter:none}100%{transform:rotate(26deg) translateY(420px);opacity:0}}
+.qz-a.lock{background:#c98a12;box-shadow:0 0 0 2px #0d0818,0 0 0 5px #fff2b0,inset 0 3px 0 #ffe9a0,inset 0 -5px 0 #6a4504;animation:qzlk .36s steps(2) infinite;z-index:16}@keyframes qzlk{50%{filter:brightness(1.4)}}.qz-a.dim{opacity:.42}.qz-a.right{background:#1f8a4e;box-shadow:0 0 0 2px #0d0818,0 0 0 5px #bdf5cf,inset 0 3px 0 #7ff0a4,inset 0 -5px 0 #0c4a28}.v-ok .qz-a.right,.v-ng .qz-a.right,.v-to .qz-a.right{animation:qzok .5s steps(5) 2}@keyframes qzok{50%{transform:scale(1.035);filter:brightness(1.35)}}.qz-a.bad{background:#a01e2e;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #f0707e,inset 0 -5px 0 #500a14}
+/* helpers and the big buttons */
+.qz-li{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:2px 4px 4px}.qz-l{display:grid;justify-items:center;align-content:center;gap:3px;min-height:60px;padding:4px 2px 7px;border:0;color:#fff;font:inherit;cursor:pointer;touch-action:manipulation;background:#4a3a86;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #8e7ad0,inset 0 -5px 0 #241848}.qz-l svg{width:30px;height:30px}.qz-l small{font-size:12.5px;line-height:1.15;white-space:nowrap}.qz-l.q{background:#5c4a18;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #c9a13a,inset 0 -5px 0 #2c2208}.qz-l:active:not(:disabled){transform:translateY(3px)}.qz-l:disabled{cursor:default}.qz-l.used{opacity:.32;filter:saturate(0)}.qz-l.used::after{content:"";position:absolute}
+.qz-ft{display:grid;gap:10px;padding:4px}.qz-ft.two{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.qz-b{display:grid;place-content:center;justify-items:center;min-height:58px;padding:5px 10px 9px;border:0;color:#fff;font:700 21px/1.15 "MTM Num",var(--f-display,inherit);cursor:pointer;touch-action:manipulation;background:#4a3a86;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #8e7ad0,inset 0 -6px 0 #241848}.qz-b small{font:600 13px/1.2 var(--f-body,inherit);opacity:.95}.qz-b.go{color:#2a1602;background:#f7c33c;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #fff0b0,inset 0 -6px 0 #b57a18}.qz-b:active{transform:translateY(3px)}
+.qz-fa{margin:0 4px;padding:9px 12px;font-size:15px;line-height:1.45;color:#fff6e0;background:#1d1438;box-shadow:inset 4px 0 0 #f2c14e}.qz-w{margin:0;padding:18px;text-align:center;font-size:17px;color:#fff}
+/* opening and closing */
+.qz-in,.qz-end{display:grid;gap:9px;justify-items:center;text-align:center;padding:4px}.qz-tt small{display:block;font-size:20px;font-weight:700;color:#fff}.qz-tt b{display:block;font:700 clamp(30px,9.6vw,46px)/1.12 var(--f-display,inherit);color:#ffd34d;text-shadow:0 3px 0 #7a3a04,0 5px 0 #2a1002;animation:qzbig .5s steps(6)}.qz-tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}.qz-tr span{display:grid;justify-items:center;gap:2px;padding:9px 4px;background:#1d1438}.qz-tr svg{width:34px;height:34px}.qz-tr b{font-size:16px;color:#ffd34d;white-space:nowrap}.qz-tr small{font-size:12.5px;line-height:1.25;color:#d9cff2}.qz-sp{margin:0;font-size:13px;color:#cfc4ee}
+.qz-end small{font-size:17px;color:#fff}.qz-end b{font:700 clamp(44px,14vw,64px)/1.05 "MTM Num","Pixelify Sans",monospace;color:#ffd34d;text-shadow:0 4px 0 #7a3a04}.qz-end.zero b{color:#b9add8;text-shadow:none}.qz-end p{margin:0;font-size:17px;color:#fff}.qz-end .po{font-size:14px;color:#cfc4ee;line-height:1.45}
+/* the phone book slot */
+.qz-sl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px 8px;background:#7a1a2a;box-shadow:0 0 0 2px #0d0818,0 0 0 5px #f2c14e,0 0 0 7px #0d0818;margin:7px}.qz-re{display:grid;justify-items:center;gap:4px;text-align:center;align-content:start}.qz-wn{width:100%;aspect-ratio:1;overflow:hidden;background:#fff6e0;box-shadow:0 0 0 2px #0d0818,inset 0 0 0 3px #d9b05a}.qz-sr{display:grid;transform:translateY(calc(var(--n)*-100%/(var(--n) + 1)));animation:qzreel var(--d) cubic-bezier(.12,.6,.2,1.04)}.qz-sl.done .qz-sr{animation:none}.qz-sr span{display:block;width:100%;aspect-ratio:1;overflow:hidden;background:linear-gradient(#8fd0ff,#e8f6ff)}@keyframes qzreel{from{transform:translateY(0)}}.qz-re b{font-size:15px;color:#fff;line-height:1.2}.qz-re small{font-size:12.5px;line-height:1.25;color:#ffe3c0;min-height:2.5em}.qz-re .qz-b{width:100%;min-height:46px;font-size:18px;color:#2a1602;background:#f7c33c;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #fff0b0,inset 0 -5px 0 #b57a18}
+@media (max-height:720px) and (max-width:640px){.qz-wr{gap:5px}.qz-hd{gap:4px}.qz-bd{gap:6px}.qz-top{display:none}.p-intro .qz-top{display:flex}.qz-a{min-height:44px}.qz-as{gap:7px}.qz-a>span{font-size:16px;padding:4px 0 6px}.qz-q{padding:14px 10px 8px}.qz-q p{font-size:17px;line-height:1.32}.qz-l{min-height:52px}.qz-l svg{width:25px;height:25px}.qz-fuse{height:22px}.qz-b{min-height:52px}.qz-kr{display:none}.qz-say{top:8px;padding:6px 9px 7px}.qz-say p{font-size:13.5px;line-height:1.35}.qz-say.sm p{font-size:12px}.qz-fa{font-size:14px;padding:7px 10px}.qz-tr svg{width:26px;height:26px}}
+@media (min-width:700px){.qz-wr{width:min(760px,100%)}.qz-as{grid-template-columns:1fr 1fr}.qz-a{min-height:60px}.qz-say{width:44%;left:16px;top:18px}.qz-say p{font-size:17px}.qz-say.sm p{font-size:15.5px}.cam-me .qz-say,.cam-fr .qz-say{right:16px;width:44%}.qz-q p{font-size:22px}.qz-host{right:3%}.qz-me,.qz-fr{width:40%}.qz-me img{height:150%}.qz-fr{width:30%;left:7%}.qz.tall .qz-say{width:58%}.qz-sl{width:min(480px,94%);margin:7px auto}}
+@media (max-height:480px) and (min-width:640px){.qz-wr{width:100%;grid-template-rows:none;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);height:100dvh;gap:12px}.qz-top{display:none}.qz-bd{align-content:center;gap:6px}.qz-as{grid-template-columns:1fr 1fr;gap:7px}.qz-a{min-height:46px}.qz-a>span{font-size:15px;padding:3px 0 5px}.qz-q p{font-size:17px}.qz-l{min-height:46px}.qz-l svg{width:22px;height:22px}.qz-say{width:52%;left:9px;top:9px}.qz-say p{font-size:13.5px}.qz-say.sm p{font-size:12px}.qz-kr{display:none}.qz-sl{width:auto}.qz-wn{aspect-ratio:1.3}}
+@media (prefers-reduced-motion:reduce){.qz *,.qz::after{animation:none!important}.qz-stamp{transform:translate(-50%,-50%) rotate(-7deg)}.qz-fl{display:none}}
+.nk-radio .nlab{background:#1d5f9c}
+/* the tall stage (opening, a new round, the phone, the end): he stands in front and the words float above his head */
+.qz.tall .qz-say{width:auto;left:14px;right:14px;top:14px}.qz.tall .qz-say::after{right:34%;bottom:-11px;width:14px;height:11px;clip-path:polygon(0 0,100% 0,60% 100%)}.qz.tall .qz-say p{font-size:16px}.qz.tall .qz-say.sm p{font-size:14.5px}.qz.tall .qz-host{right:4%;height:min(calc(100% - 108px),300px)}.qz.tall.p-slot .qz-host,.qz.tall.p-end .qz-host{height:min(calc(98% - 84px),300px)}.qz.tall.p-intro .qz-host{height:min(calc(98% - 104px),300px)}
+.qz.tall.p-call .qz-say{left:auto;width:46%;right:12px;top:auto;bottom:110px}.qz.tall.p-call .qz-say::after{right:auto;left:-10px;bottom:30px;width:10px;height:14px;clip-path:polygon(0 50%,100% 0,100% 100%);transform:none}
+@media (max-height:480px) and (min-width:640px){.qz-rd{inset:0 45% 0 0}.qz-rd b{font-size:34px}.qz-rd p{font-size:13px}.qz.tall .qz-say p{font-size:13.5px}.qz.tall.p-call .qz-say{bottom:60px}}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -9290,6 +9376,7 @@ function weekFinish(G){staffCourseWeek(G);if(G.kids){const r=kidsActive(G).reduc
   if(G.loan>0&&G.week%4===0)G.loan=Math.round(G.loan*(1+loanRate(G))/100)*100; // v1.33: the helmet gang's quick cash grows 10% every 4 weeks
   for(const f of roster(G))if(G.cash>=0)f.trust=clamp(f.trust+.5,0,100);
   G.negWeeks=G.cash<0?G.negWeeks+1:0;
+  if(G.demo&&G.cash<0){G.cash=20000;G.negWeeks=0;G.log.push("ผู้จัดงานออกค่าเดินทางให้อีก ฿20,000 เดโมไปต่อได้เลย");}/* v1.91.583 (play-test): the demo could go bankrupt after a dozen idle weeks and end on "the camp has closed" */
   if(G.cash<0&&G.diff!=="easy"&&!G.casual&&!(G.flags.bustMail>=absWeek(G)-12)&&typeof addMail==="function"){G.flags.bustMail=absWeek(G);addMail(G,{kind:"letter",from:"ครูแดง",title:"ด่วน! เงินค่ายติดลบแล้ว",body:"ผู้จัดการ เงินค่ายติดลบแล้วนะ ครูขอพูดตรง ๆ มีกติกาสองข้อที่ต้องจำ ข้อแรก ถ้าติดลบเกินสี่หมื่นบาทเมื่อไหร่ ค่ายปิดทันที ข้อสอง ถ้าติดลบติดกันสี่สัปดาห์และเกินหนึ่งหมื่นบาท ค่ายก็ปิดเหมือนกัน ค่ายปิดแล้วเซฟช่องนี้จะหายไป ทางหาเงินเร็วที่สุดคือรับไฟต์ที่มีเงินรางวัล กู้เงินด่วน หรือลดรายจ่ายในหน้าการเงิน ดูแถบแดงบนจอได้ตลอดว่าเหลือเวลาอีกเท่าไหร่ — ครูแดง"});} /* v1.91.495: one letter per spell in the red (again after 12 weeks) */
   const prog=(()=>{if(!G.snap){G.snap={week:gameWeek(G),a:Object.fromEntries(roster(G).map(f=>[f.id,{...f.a}]))};return null;}
     if(gameWeek(G)-G.snap.week<4)return null;const out=roster(G).filter(f=>G.snap.a[f.id]).map(f=>({id:f.id,before:G.snap.a[f.id]}));
@@ -14845,9 +14932,11 @@ function campYard(ctx,G,t,S,P,L){
     D.push({y:fy,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,csh,row,fr,(cw.x+10+cl[0])*S,(fy-cl[1])*S,44*S,cw.flip);mask(csh,row,fr,(cw.x+10+cl[0])*S,(fy-cl[1])*S,44*S,cw.flip);}});}
   else chib(COACH_LOOK,"coach",cw.x,cw.y,.85,cw.flip,cw.moving?Math.floor(t/140)%2:Math.floor(t/500)%2);
   // v1.23: hired trainers walk the yard with their own pixel sprites
-  (G.staff||[]).forEach((k,i)=>{const a=wander(500+i,t+i*1300,L.staff,3900+i*300);if(L.two){const q=cbStay(L,5+i*3,t);if(!q)return;if(q[0]<1){a.x=cbX(L,a.x,q[0]);a.flip=q[1];a.moving=true;}}const sf={id:"staff_"+k,canon:false};const ph=hashStr(sf.id)%2000;
+  /* v1.91.582 (Man: "do the people I hired walk around the camp?"): the teachers of the little ones stay with the class, Pook follows the pets; whoever is away on a course is not here */
+  const away=typeof staffAway==="function"?k=>staffAway(G,k):()=>0,p0=(G.pets||[])[0];
+  [...(G.staff||[]).map(k=>[k,L.staff]),...(G.kids||[]).map(k=>[k,L.stu]),...(G.petKeeper&&G.petKeeper.lv?[["spook",p0&&L.pet&&L.pet(p0.k)||L.dog||L.staff]]:[])].filter(q=>!away(q[0])).forEach(([k,bx],i)=>{const a=wander(500+i,t+i*1300,bx,3900+i*300);if(L.two){const q=cbStay(L,5+i*3,t);if(!q)return;if(q[0]<1){a.x=cbX(L,a.x,q[0]);a.flip=q[1];a.moving=true;}}const sf={id:"staff_"+k,canon:false};const ph=hashStr(sf.id)%2000;
     const row=a.moving?"walk":Math.floor((t+ph)/2600)%3===2?"guard":"idle";const fr=Math.floor(t/(row==="idle"?260:150))%4;
-    D.push({y:a.y+24,f:()=>{ctx.imageSmoothingEnabled=true;const own=STAFF_ART.includes(k)?img("staff_"+k+"_sheet.webp"):null;const ss=own&&own.complete&&own.naturalWidth?own:sheetFor(sf);drawFrame(ctx,ss,ROW[row],fr,(a.x+10)*S,(a.y+24)*S,30*S,a.flip);mask(ss,ROW[row],fr,(a.x+10)*S,(a.y+24)*S,30*S,a.flip);}});});
+    D.push({y:a.y+24,f:()=>{ctx.imageSmoothingEnabled=true;const own=STAFF_ART.includes(k)?img("staff_"+k+"_sheet.webp"):null;const ss=own&&own.complete&&own.naturalWidth?own:sheetFor(sf);const sz=L.fbKey==="art"?((ss.naturalWidth||ss.width||0)>=1024?42:37):30;drawFrame(ctx,ss,ROW[row],fr,(a.x+10)*S,(a.y+24)*S,sz*S,a.flip);mask(ss,ROW[row],fr,(a.x+10)*S,(a.y+24)*S,sz*S,a.flip);}});});
   if(G.avatar){const pw=wander(31,t,L.player,5200);POS.me=[pw.x+10,pw.y-2];POS.meFoot=[pw.x+10,pw.y+27];chib(G.avatar,"player",pw.x,pw.y,.85,pw.flip,pw.moving?Math.floor(t/130)%2:Math.floor(t/420)%2);}
   // v1.51: adopted pets roam the yard (the stray soi dog stays until a dog is adopted)
   (G.pets||[]).forEach((p,i)=>{const w=wander(600+i*13,t+i*900-hl(p.k==="dog"?"d":p.k),(L.pet&&L.pet(p.k))||PET_BOX[p.k]||[20,150,300,170],PET_SPD[p.k]||3000);if(L.two){const q=cbStay(L,4+i*5,t-hl(p.k==="dog"?"d":p.k));if(!q)return;if(q[0]<1){w.x=cbX(L,w.x,q[0]);w.flip=q[1];w.moving=true;}}const px=w.x,py=w.y,fl=w.flip?-1:1,wd=p.k==="dog"?15:11,Z=2;
@@ -15244,7 +15333,7 @@ function mountCanvases(){
       let sp=null;if(!mode&&typeof spPose==="function"){sp=spPose(f,row,t);row=sp.row;}const fr=Math.floor(t/(row==="idle"?260:150))%4;x.imageSmoothingEnabled=!cv.dataset.px;
       if(cv.dataset.half){const hh=cv.width*HALF_K;drawFrame(x,sheetFor(f),ROW[row],fr,cv.width*(cv.dataset.flip==="1"?.54:.46),cv.height*.2+.816*hh,hh,cv.dataset.flip==="1");return;} /* v1.91.512: poster — upper body fills the canvas */
       if(cv.dataset.floor){x.fillStyle="rgba(0,0,0,.25)";x.beginPath();x.ellipse(cv.width/2,cv.height*.93,cv.width*.28,cv.height*.035,0,0,7);x.fill();}
-      if(sp&&sp.m){x.save();x.translate(0,cv.height*.95*(1-sp.sy)-sp.dy*cv.height/150);x.scale(1,sp.sy);}drawFrame(x,sheetFor(f),ROW[row],cv.dataset.outfit?0:fr,cv.width/2,cv.height*.95,cv.height*.95,cv.dataset.flip==="1");if(sp&&sp.m){x.restore();if(sp.m==="tired")spSweat(x,cv.width,cv.height,t);}if(cv.dataset.sil){x.save();x.globalCompositeOperation="source-in";x.fillStyle="#0a0714";x.fillRect(0,0,cv.width,cv.height);x.restore();}});}); /* v1.91.571: a locked outfit is a solid shadow. Canvas filters do nothing on iPhones, so players there saw every locked outfit in full colour */
+      if(sp&&sp.m){x.save();x.translate(0,cv.height*.95*(1-sp.sy)-sp.dy*cv.height/150);x.scale(1,sp.sy);}drawFrame(x,sheetFor(f),ROW[row],cv.dataset.outfit&&!cv.dataset.live?0:fr,cv.width/2,cv.height*.95,cv.height*.95,cv.dataset.flip==="1");if(sp&&sp.m){x.restore();if(sp.m==="tired")spSweat(x,cv.width,cv.height,t);}if(cv.dataset.sil){x.save();x.globalCompositeOperation="source-in";x.fillStyle="#0a0714";x.fillRect(0,0,cv.width,cv.height);x.restore();}});}); /* v1.91.571: a locked outfit is a solid shadow. Canvas filters do nothing on iPhones, so players there saw every locked outfit in full colour */
   document.querySelectorAll("canvas[data-staff]").forEach(cv=>{const x=cv.getContext("2d");const pf={id:"staff_"+cv.dataset.staff,canon:false};const ph=hashStr(pf.id)%2000;
     LOOPS.add(t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);const row=Math.floor((t+ph)/2600)%3===2?"guard":"idle";const fr=Math.floor(t/(row==="idle"?260:150))%4;
       x.fillStyle="rgba(0,0,0,.25)";x.beginPath();x.ellipse(cv.width/2,cv.height*.93,cv.width*.26,cv.height*.035,0,0,7);x.fill();
@@ -16195,7 +16284,7 @@ const CA_SPOT={3:["a","b"],4:["a","c","b"],5:["a","d","c","b"]};
 /* v1.91.578 (Man, 29 Dec: "a yard behind the camp — more room for them to walk, one continuous place, nothing hiding anything, a button to go and look"):
    the camp is now two pictures wide. In front: the hall, the dorm, the old hermit's shrine between them and the ring, the lesson yard clear of the gate. Behind: everything else, each on a plot of its own
    that is staked out until it is built, with the trophy corner among them and the one running path up the hill at the far end. Mountains, grass, clouds and the running track carry on across the seam. */
-const CB_LOT={hall:[74,79,.95],classroom:[125,79,.95],video:[180,79,.95],recovery:[234,79,.95],sauna:[29,121,1.15],airgym:[83,121,1.15],clinic:[143,121,1.15],kitchen:[226,121,1.15]},CB_K=Object.keys(CB_LOT);
+const CB_LOT={hall:[74,79,.95],classroom:[125,79,.95],video:[180,79,.95],recovery:[234,79,.95],sauna:[284,79,.95],shop:[33,121,1],airgym:[83,121,1.15],clinic:[143,121,1.15],kitchen:[226,121,1.15]},CB_K=Object.keys(CB_LOT); /* v1.91.584 (Man, 29 Dec: "the shop could stand behind the camp, too many pictures and the buttons hide the camp"): the shop has the first lot, the sauna moved up to the end of the hill path */
 const CB={cam:0,from:0,t0:-1e9,to:0},CB_MS=1350; /* v1.91.578 (Man, 29 Dec: "let it slide over slowly"): the hills go slower than the camp, leaves blow past on the way */
 const cbOn=G=>!!(G&&G.fac&&!G.noCoach&&!caFailed&&!(typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp)&&(campLevel(G)>=2||[...CB_K,"hill"].some(k=>(G.fac[k]||0)>0)));
 const cbSum=G=>[...CB_K,"hill"].reduce((a,k)=>a+((G.fac&&G.fac[k])||0),0);
@@ -16208,10 +16297,10 @@ const CA_RING_YARD={xsanta:"xsanta",xever:"xever",xcandy:"xcandy",xstar:"xstar",
 const CA_MOD=new Set(["dorm_3","dorm_4","dorm_5","fac_hall","fac_recovery","fac_classroom","fac_sauna","fac_brand"]);
 /* v1.91.580 (Man, 29 Dec: Codex drew every building again, one picture per level): a building looks different after every upgrade. FU = pictures per building, FU_PX = their pixels per camp unit
    (the picture of each level shares one frame, so it grows in place). The Christmas camp keeps its own drawings. */
-const FU={gym:3,recovery:3,classroom:4,brand:4,dorm:6,shop:3,kitchen:2,hill:2,video:2,ring:2,clinic:2,shrine:1,van:2,sauna:2,lights:2,hall:2,airgym:1,floodwall:2,purifier:1,aircon:1,retreat:1},FU_PX={hall:10.1,classroom:8.4,video:8.9,recovery:9.9,sauna:11.4,clinic:11.2,kitchen:8.9};
+const FU={gym:3,recovery:3,classroom:4,brand:4,dorm:6,shop:3,kitchen:2,hill:2,video:2,ring:2,clinic:2,shrine:1,van:2,sauna:2,lights:2,hall:2,airgym:1,floodwall:2,purifier:1,aircon:1,retreat:1},FU_PX={hall:10.1,classroom:8.4,video:8.9,recovery:9.9,sauna:11.4,clinic:11.2,kitchen:8.9,shop:7.7};
 ["fu_dorm_4","fu_dorm_5","fu_recovery_2","fu_recovery_3","fu_classroom_1","fu_classroom_2","fu_classroom_3","fu_classroom_4","fu_hall_1","fu_hall_2","fu_sauna_1","fu_sauna_2"].forEach(n=>CA_MOD.add(n));
 const fuLv=(k,l)=>k==="dorm"?Math.max(1,Math.min(6,l+1)):k==="classroom"?(l>=9?4:l>=6?3:l>=3?2:1):Math.max(1,Math.min(FU[k]||1,l)),fuName=(k,l)=>"fu_"+k+"_"+fuLv(k,l);
-const caXmas=()=>typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false),caB=(k,l)=>FU_PX[k]&&!caXmas()?fuName(k,l||1):"fac_"+k,caPx=n=>n.startsWith("fu_")&&FU_PX[n.split("_")[1]]||CA_PX;
+const caXmas=()=>typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false),caB=(k,l)=>FU_PX[k]&&(k==="shop"||!caXmas())?fuName(k,l||1):"fac_"+k,caPx=n=>n.startsWith("fu_")&&FU_PX[n.split("_")[1]]||CA_PX;
 let caMod=false;
 const caName=n=>typeof G!=="undefined"&&G&&!G.casual&&CA_MOD.has(n)&&campLevel(G)>=4?n+"_m":n;
 const CA_XB=new Set(["gym_0","gym_1","gym_2","gym_3","gym_4","dorm_0","dorm_1","dorm_2","dorm_3","dorm_4","dorm_5","fac_airgym","fac_brand","fac_classroom","fac_clinic","fac_hall","fac_hill","fac_kitchen","fac_recovery","fac_sauna","fac_video","shrine_por_kae","shrine_tanee","pole"]);
@@ -16394,7 +16483,7 @@ function campArt(ctx,G,t){
       /* steps down from the terrace, and the path along the houses */
       const pv=["#e4cca6","#dcc29a","#ebd6b4"],dt=["#b97a4e","#ad6f45","#c58658"],PV=rich?pv:dt,PE=rich?"#fff3d8":"#d79b6c",PD=rich?"#b8976a":"#8a5433";
       for(let i=0;i<13;i++){const y=79+i*3.1,w=13+i*.35,x=183.5-w/2;R(x-1.4,y,1.4,3.3,rich?"#c6a274":"#6b4a2e");R(x+w,y,1.4,3.3,rich?"#c6a274":"#6b4a2e");R(x,y,w,1.5,rich?"#fff0cf":"#d8b083");R(x,y+1.5,w,1.7,rich?"#cfae7e":"#94643c");}
-      R(60,79,202,1,PE);R(60,80,202,2.6,PV[0]);R(60,82.6,202,.6,PD);for(let x=62;x<258;x+=6)R(x+rr()*3,80.4,2,.6,PV[1]);
+      R(60,79,244,1,PE);R(60,80,244,2.6,PV[0]);R(60,82.6,244,.6,PD);for(let x=62;x<300;x+=6)R(x+rr()*3,80.4,2,.6,PV[1]);
       if(!rich){c.save();c.beginPath();c.ellipse(30*S,124*S,9*S,4*S,0,0,7);c.rect(30*S,120*S,290*S,8*S);c.clip();tile("ground_dirt",0,120,320,128,X0);c.restore();}else R(20,119.2,1,9.4,PE);R(rich?20:29,119.2,300,.8,PE);if(rich)for(let y=120,q=0;y<128;y+=4,q++)for(let x=21+(q%2?0:-4);x<320;x+=8){const xx=Math.max(21,x);R(xx,y,8-(xx-x),4,PV[Math.floor(rr()*3)]);R(x+7.6,y,.4,4,PD);R(x,y+3.6,8,.4,PD);}R(rich?20:29,128,300,.8,PD);
       /* the round training floor */
       const el=(cx,cy,rx,ry,col)=>{c.fillStyle=col;for(let y=-ry;y<=ry;y+=.5){const hw=rx*Math.sqrt(Math.max(0,1-y*y/ry/ry));c.fillRect(Math.round((cx-hw)*S),Math.round((cy+y)*S),Math.round(hw*2*S),Math.max(1,Math.round(.5*S)));}};
@@ -16405,25 +16494,25 @@ function campArt(ctx,G,t){
         for(const [a,b] of [[x-.6,y-4],[x+w-1,y-4],[x-.6,y+h-6],[x+w-1,y+h-6]]){R(a,b,1.6,6.5,"#5a3a20");R(a,b,.6,6.5,"#c89a62");R(a,b,1.6,1,"#e23b4e");}R(x,y+h-4.4,w,.5,"#f4ead2");R(x,y-2.4,w,.5,"#d9ccb0");}
       const tint={night:"rgba(10,12,40,.55)",rain:"rgba(40,50,70,.3)",sunset:"rgba(120,60,90,.18)",dawn:"rgba(140,90,120,.15)"}[mood];
       if(tint){c.globalCompositeOperation="source-atop";c.fillStyle=tint;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalCompositeOperation="source-over";}}));
-    /* the running path up the hill leaves the picture at the far end */
+    for(const k of CB_K)if(own(k)||up(k)){const [cx,bot,sc]=CB_LOT[k],n=caB(k,p.F[k]),[w,h]=dimOf(n,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put(n,cx-w/2,bot,sc);if(k==="shop"&&own(k)&&typeof stfDraw==="function")stfDraw({ctx,S,G,t,P,EX,cx,bot,w,h,lv:p.F.shop,rest:!(SH&&csIt(SH,"shop")),NIGHT,RAIN,LIGHTS});if(k==="clinic"&&n.startsWith("fu_")&&!(SH&&csIt(SH,"clinic"))){ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#1d7467";ctx.font=`700 ${5*S}px "Pixelify Sans","Chakra Petch",sans-serif`;ctx.fillText("CLINIC",cx*S,(bot-h*.672)*S);ctx.restore();}if(k==="airgym"&&own(k)&&typeof dsIn==="function")dsGlass(ctx,G,t,S,dsIn(G,campPeople(G),{two:true}),cx-w/2,bot-h,sc,caImg("fac_airgym"),NIGHT);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);if(k==="sauna")puffs(cx-w*.25,bot-h*.92,"#f4f4f4",2);}
+    /* the running path up the hill leaves the picture at the far end, in front of the sauna */
     if(p.hill||up("hill")){const n=p.hill>=2?"trail":"fac_hill",sc=p.hill>=2?1.1:46/36,[w]=dimOf(n,sc);put(n,323-w,121,sc);}
-    for(const k of CB_K)if(own(k)||up(k)){const [cx,bot,sc]=CB_LOT[k],n=caB(k,p.F[k]),[w,h]=dimOf(n,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put(n,cx-w/2,bot,sc);if(k==="airgym"&&own(k)&&typeof dsIn==="function")dsGlass(ctx,G,t,S,dsIn(G,campPeople(G),{two:true}),cx-w/2,bot-h,sc,caImg("fac_airgym"),NIGHT);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);if(k==="sauna")puffs(cx-w*.25,bot-h*.92,"#f4f4f4",2);}
     LIGHTS.push([183,100,20,.6],[264,132,34,.8],[296,100,22,.5]);
-    if(p.lights)for(const px of [46])put("pole",px,124,.85,null,(w,h)=>LIGHTS.push([px+w/2,125-h+4,14,1.4],[px+w/2,134,40,1]));
+    if(p.lights)for(const px of [own("shop")?107:46])put("pole",px,124,.85,null,(w,h)=>LIGHTS.push([px+w/2,125-h+4,14,1.4],[px+w/2,134,40,1]));
     /* a second beam with two bags */
     const [bw,bh]=dimOf("beam"),bx0=243,bbot=150,bagX=j=>bx0+bw*(.5+(j-.5)*.36),hL=caBagHit(t,0,1),hR=caBagHit(t,1,1);
     EX.push({y:146,f:()=>{caShadow(ctx,S,bx0,bbot,bw);spr(ctx,"beam",bx0,bbot);}});
     for(let j=0;j<2;j++){const bx=bagX(j)-4,by=bbot-bh*.8;EX.push({y:146.5,f:()=>{let a=Math.sin(t/350+j+2)*(RAIN?.05:.024);if(!RAIN){if(hL!=null)a-=caBagSwing(hL-j*70)*[1,.45][j];if(hR!=null)a+=caBagSwing(hR-(1-j)*70)*[1,.45][1-j];}
       ctx.save();ctx.translate((bx+4)*S,by*S);ctx.rotate(a);ctx.translate(-(bx+4)*S,-by*S);spr(ctx,"bag_"+p.bags,bx,by+24,1);ctx.restore();if(!RAIN){if(j===0&&hL!=null)caBagStar(P,bx-.5,by+13,hL,1);if(j===1&&hR!=null)caBagStar(P,bx+8.5,by+13,hR,-1);}}});}
     /* hand wraps drying on a line */
-    EX.push({y:146,f:()=>{for(const x of [9,49]){P(x,124,1.8,22,"#3a2414");P(x,124,.7,22,"#a9764a");P(x-.6,123.4,3,1.2,"#3a2414");}for(let i=0;i<20;i++)P(10.5+i*2,126+Math.sin(i/19*Math.PI)*2.2,2.1,.5,"#f0e6d0");
+    if(!own("shop"))EX.push({y:146,f:()=>{for(const x of [9,49]){P(x,124,1.8,22,"#3a2414");P(x,124,.7,22,"#a9764a");P(x-.6,123.4,3,1.2,"#3a2414");}for(let i=0;i<20;i++)P(10.5+i*2,126+Math.sin(i/19*Math.PI)*2.2,2.1,.5,"#f0e6d0");
       ["#e23b4e","#f7efe0","#3a78d8","#ffc93d","#e23b4e","#58b868"].forEach((col,i)=>{const x=13.5+i*6,y0=126.5+Math.sin((x-10)/39*Math.PI)*2.2,h=9+(i*5)%4;for(let j=0;j<h;j++){const sw=Math.sin(t/420+i*.9+j*.35)*(j/h)*(RAIN?1.8:1.1);P(x+sw,y0+j,3.2,1.1,col);P(x+sw,y0+j,.6,1.1,"rgba(255,255,255,.35)");if(j===h-1)P(x+sw,y0+j,3.2,.6,"rgba(0,0,0,.25)");}});}});
     {const n="track_"+p.track,i=caImg(n),[w,h]=dimOf(n),sx=i.naturalWidth*.12,sw=i.naturalWidth*.76,tw2=w*.76;ctx.imageSmoothingEnabled=true;for(let x=X0-2;x<320;x+=tw2-1)if(x>-tw2)ctx.drawImage(i,sx,0,sw,i.naturalHeight,Math.round(x*S),Math.round((180-h)*S),Math.round(tw2*S)+1,Math.round(h*S));}
-    const low=["sauna","airgym","clinic","kitchen"].filter(own),BL={area:1,two:true,drill:[96,16,124],stu:[70,126,232,146],coach:[84,118,214,128],staff:[64,124,240,142],player:[86,128,214,142],dog:[30,156,290,166],hens:[222,164],ring:[-400,80],bag:[bagX(0)-19,bbot+1],bags:[[bagX(0)-19,bbot+1],[bagX(1)+19,bbot+1,1]],doors:low.map(k=>[CB_LOT[k][0],136]),extra:EX,
+    const low=["airgym","clinic","kitchen"].filter(own),BL={area:1,two:true,drill:[96,16,124],stu:[70,126,232,146],coach:[84,118,214,128],staff:[64,124,240,142],player:[86,128,214,142],dog:[30,156,290,166],hens:[222,164],ring:[-400,80],bag:[bagX(0)-19,bbot+1],bags:[[bagX(0)-19,bbot+1],[bagX(1)+19,bbot+1,1]],doors:low.map(k=>[CB_LOT[k][0],136]),extra:EX,
       pet:k=>({cat:[80,124,200,130],dog:[70,140,220,152],rooster:[190,136,240,150],turtle:[60,150,130,156],otter:[150,146,240,154]})[k],mood,phase:campPhase(),fbKey:"art"};
     if(typeof dsOn==="function"&&dsOn(G))BL.says=["ฮึบ!","สู้ ๆ",...DS_SAY,"อีกลูก!"];
     if(RAIN){const xs=low.map(k=>CB_LOT[k][0]),a=low.length?[Math.min(...xs)-22,120,Math.max(...xs)+22,125]:[246,146,284,150];Object.assign(BL,{shelter:a,says:["ฝนตก~","เปียกหมด!","รอฝนหยุด"],coach:[a[0]-10,94,a[2]-10,97],staff:[a[0]-10,96,a[2]-10,99],player:[a[0]-10,96,a[2]-10,99]});}
-    if(SH&&(BL.cheer=csCheer(SH,1)))BL.says=CS_SAY;if(window.__campEmpty)BL.empty=1;cv.__caBk=1;p.bk=1;BL.post=()=>{for(const e of EXL)e.f();EXL.length=0;caLight(ctx,S,t,mood,LIGHTS,p,XF);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);p.bk=0;};
+    if(SH&&(BL.cheer=csCheer(SH,1)))BL.says=CS_SAY;if(window.__campEmpty)BL.empty=1;cv.__caBk=1;p.bk=1;BL.post=()=>{for(const e of EXL)e.f();EXL.length=0;caLight(ctx,S,t,mood,LIGHTS,p,XF);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);if(typeof stfSay==="function")stfSay(ctx,S,P,t);p.bk=0;};
     campYard(ctx,G,t,S,P,BL);}
   if(cam<=0&&pOld){/* the new camp left of the light, the old one right of it */const X=SH.t<SH.lt?-60:csEdge(SH),pn=p,side=(a,b,q)=>{p=q;caMod=q.top>=4;ctx.save();ctx.beginPath();ctx.moveTo((a+14.4)*S,0);ctx.lineTo((b+14.4)*S,0);ctx.lineTo((b-14.4)*S,180*S);ctx.lineTo((a-14.4)*S,180*S);ctx.closePath();ctx.clip();LIGHTS=SKYL.slice();EX=[];front();ctx.restore();};
     if(X<340)side(X,400,pOld);if(X>-20)side(-80,X,pn);p=pn;caMod=p.top>=4;csSweep(ctx,S,SH);}
@@ -16470,7 +16559,7 @@ function caLight(ctx,S,t,mood0,LIGHTS,p,XF){let mood=mood0;const RAIN=mood==="ra
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c.dark,0,0,320*S,180*S);ctx.globalCompositeOperation="lighter";ctx.drawImage(c.warm,0,0,320*S,180*S);ctx.restore();}
 
 /* the button on the picture, and which yard everybody is in */
-function cbBtn(G){if(!cbOn(G))return "";const b=!!UI.campBack,nw=!b&&cbSum(G)>((G.flags&&G.flags.cbSeen)||0);return `<button class="cbgo${b?" b":""}${nw?" nw":""}" data-act="campback" aria-label="${b?"กลับไปหน้าค่าย":"ไปดูหลังค่าย"}"><i aria-hidden="true"></i><span>${b?"หน้าค่าย":"หลังค่าย"}</span></button>`;}
+function cbBtn(G){if(!cbOn(G))return "";const b=!!UI.campBack,nw=!b&&cbSum(G)>((G.flags&&G.flags.cbSeen)||0),mini=!nw&&((G.flags&&G.flags.cbN)||0)>2;/* the word goes once the way is known, so the button hides less of the camp */return `<button class="cbgo${b?" b":""}${nw?" nw":""}${mini?" mini":""}" data-act="campback" aria-label="${b?"กลับไปหน้าค่าย":"ไปดูหลังค่าย"}"><i aria-hidden="true"></i><span>${b?"หน้าค่าย":"หลังค่าย"}</span></button>`;}
 /* a walker who has no story of her own (the coach, trainers, pets) spends part of the time on each side: [how far in from the edge 0..1, facing left] or null when away */
 function cbStay(L,k,t){if(!L.two)return [1,null];const P=104000,s=(t+k*17011)%P,a=P*.6,W=4200;if(!L.area){if(s>=a)return null;return s<W?[Math.max(.001,s/W),true]:a-s<W?[(a-s)/W,false]:[1,null];}if(s<a)return null;return s-a<W?[Math.max(.001,(s-a)/W),false]:P-s<W?[(P-s)/W,true]:[1,null];}
 const cbX=(L,x,u)=>{const E=L.area?-22:338;return E+(x-E)*u;};
@@ -16482,7 +16571,7 @@ function cbArea(p,t,L,PPL){const FB=fbStore(L),id=p.f.id,st=FB[id]||(FB[id]={}),
   if(st.ar!==A){st.ar=A;st.pos=[A?-14:334,146+hashStr(id+Math.floor(t))%24];st.act=null;st.with=null;st.arE=t+45000+Math.random()*50000;return A;}
   if(st.act!=="go")Object.assign(st,{act:"go",end:Infinity,with:null,here:false,onTrack:false,at:[A?-18:338,150+hashStr(id)%22]});return st.ar;}
 function cbGone(st,t){st.ar=1-(st.ar||0);st.act=null;st.end=0;st.pos=[st.ar?-14:334,st.pos[1]];st.arE=t+45000+Math.random()*50000;}
-function cbGo(b){UI.campBack=!!b;if(b&&G&&G.flags)G.flags.cbSeen=cbSum(G);const e=document.querySelector(".cvbox>.cbgo");if(e)e.outerHTML=cbBtn(G);if(typeof startLoops==="function"&&JUICE_RM())startLoops();}
+function cbGo(b){UI.campBack=!!b;if(b&&G&&G.flags){G.flags.cbSeen=cbSum(G);G.flags.cbN=Math.min(9,(G.flags.cbN||0)+1);}const e=document.querySelector(".cvbox>.cbgo");if(e)e.outerHTML=cbBtn(G);if(typeof startLoops==="function"&&JUICE_RM())startLoops();}
 /* a sideways swipe on the picture does the same as the button */
 if(typeof document!=="undefined"){let q=null;document.addEventListener("touchstart",e=>{const c=e.target&&e.target.closest&&e.target.closest(".camp-wrap .cvbox");q=c&&e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
   document.addEventListener("touchend",e=>{const t=e.changedTouches[0],o=q;q=null;if(!o||!t||typeof HD!=="undefined"&&(HD.mode||HD.own)||!cbOn(G)||UI.modal||UI.scene)return;const dx=t.clientX-o[0],dy=t.clientY-o[1];if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*2||(dx<0)===!!UI.campBack)return;cbGo(dx<0);AU.sfx("whup");buzz(8);},{passive:true});}
@@ -16615,7 +16704,7 @@ const CSH={on:null,idle:0,cheer:null},CS_H=900,CS_GAP=460,CS_SW=1700;
 const csBusy=()=>typeof UI!=="undefined"&&(UI.modal||UI.scene)||typeof HD!=="undefined"&&(HD.mode||HD.own)||typeof document!=="undefined"&&document.hidden;
 const csOff=G=>G.noCoach||typeof JUICE_RM==="function"&&JUICE_RM()||typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp;
 /* what the picture has not shown yet */
-function csDiff(G,cv){const now=csSnap(G),it=[];for(const n of CS_KEYS()){const a=cv.k[n]||0,b=now.k[n];if(b>a&&!(n==="gym"&&a>=2)&&(CS_FRONT.includes(n)||cbOn(G)))it.push({k:n,a,b,area:CS_FRONT.includes(n)?0:1});}
+function csDiff(G,cv){const now=csSnap(G),it=[];for(const n of CS_KEYS()){const a=cv.k[n]||0,b=now.k[n];if(b>a&&!(n==="shop"&&!(typeof stfOn==="function"&&stfOn(G)))&&!(n==="gym"&&a>=2)&&(CS_FRONT.includes(n)||cbOn(G)))it.push({k:n,a,b,area:CS_FRONT.includes(n)?0:1});}
   const lv=now.lv>cv.lv?[cv.lv,now.lv]:null,hn=now.h>cv.h?(G.honors||[])[now.h-1]:null,win=hn&&hn.kind!=="defense"&&campPeople(G).some(p=>p.f.id===hn.id)?hn.id:null;return it.length||lv||win?{it,lv,win,now}:null;}
 /* once a frame, home picture only: null, or what is going on */
 function csTick(ctx,G,t){if(!tkHome(ctx)||typeof G==="undefined"||!G)return null;const f=G.flags||(G.flags={});
@@ -17385,7 +17474,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.583";
+const VERSION="1.91.586";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -19194,7 +19283,7 @@ const PATCH_FIX={id:"1.91.111",ver:"Muay Thai Moe v1.91.111",title:"รายง
 const PATCH_TANI={id:"1.93",ver:"Muay Thai Moe v1.93",title:"เสียงหัวเราะจากกอกล้วย",lead:"ค่ายศิริชัยมีเรื่องใหม่ให้ค้นพบเอง ขอบอกแค่นิดเดียวพอ",items:[
  ["🪷","บุญค่าย","มีบางอย่างตื่นขึ้นที่กอกล้วยหลังค่าย… ทำบุญไว้บ้างนะ ดูได้ที่กิจกรรมค่าย"],
  ["🐾","สัตว์เลี้ยงมีเลเวล","กดปุ่มสัตว์เลี้ยงที่หน้าแรก เล่นด้วยทุกสัปดาห์ แล้วจะรู้ว่าพวกมันช่วยค่ายได้แค่ไหน"],
- ["📻","แฟนพันแท้มวยเด็ดเจ็ดครก","ฟังวิทยุไว้ให้ดี วันหนึ่งอาจได้รับเชิญไปออกรายการ"],
+ ["📻","มวยเด็ดเจ็ดครก","ฟังวิทยุไว้ให้ดี วันหนึ่งอาจได้รับเชิญไปออกรายการ"],
  ["💖","ใบหยกกับไพลิน","สองคนนี้เริ่มมองค่ายเราด้วยสายตาที่ต่างไป…"],
  ["🌳","ฉากใหม่","ฉากหลังใหม่ และทุกฉากอยู่ในที่ที่ควรอยู่"],
  ["✨","เก็บรายละเอียด","ไอคอนพิกเซล ภาพตัวละครสีสด และอีกหลายอย่างให้ลองหาเอง"]],
@@ -20799,7 +20888,7 @@ function goalHidden(){try{return localStorage.getItem("mtm-goalhide")==="1"}catc
 function beginFight(quick){if(!UI.fight||!UI.fight.b||UI.fight.stage!=="pre")return; /* v1.91.282: a second tap on Start while the wai khru scene holds the fight crashed; and a tap after the bout began (or ended) re-ran it and applied the result twice */const b=UI.fight.b,op=G.F[b.b],first=!(G.flags&&G.flags.waiSeen); /* v1.91.237: the iris plays right as the ring opens, after any wai khru / intro lines */
   if(!b.waiDone&&(first||b.tier==="semi"||b.tier==="final"||op.canon||op.camp==="rival"||waiBig(b))){b.waiDone=true;
     const sc=waiKhruScene(b);G.flags=G.flags||{};G.flags.waiSeen=true;(G.waiMet=G.waiMet||{})[foeKey(b)]=1;const keep=UI.fight;UI.fight=null;AU.startMusic("waikhru");
-    playScene(sc,()=>{UI.fight=keep;if(!quick)flSlam(b,()=>fightStart(quick));else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
+    playScene(sc,()=>{UI.fight=keep;if(!quick)flSlam(b,()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
   if(!quick){if(UI._iris)return;AU.resume();flSlam(b,()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});}else fightStart(quick);}
 const ACT={
   goalrank:()=>{UI.tab="fights";UI.fsub="rank";UI.rview="season";AU.sfx&&AU.sfx("ui");render();},
@@ -21719,7 +21808,9 @@ const evDelOK=m=>!!m&&m.kind==="event"&&!(["dress","kongka","xgrt"].includes(m.e
 function mailDel(ids,one){const S=new Set(ids);const n0=(G.mail||[]).length;G.mail=(G.mail||[]).filter(m=>!S.has(m.id)||(!(one&&evDelOK(m))&&mailKeep(m)));return n0-G.mail.length;}
 /* not interested = not sent again this time round: the krathong thieves for this year, Kru Nuch's reminder for this Christmas */
 function evDelNote(m){if(!evDelOK(m))return;const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G);if(L&&m.ev==="thief")L.noThief=G.season||1;if(L&&m.ev==="tuy")L.noTuy=todayStr().slice(0,4);if(X&&m.ev==="xrem")X.noRem=xmasYr();
-  if(typeof track==="function")try{track("event_mail_delete",{ev:m.ev,week:G.week,season:G.season||1});}catch(e){}}
+  evTrack("event_mail_delete",{ev:m.ev,week:G.week,season:G.season||1});}
+/* the counter lives in stats.js as MTM_STATS.track; a bare track() is not visible here, so v1.91.580 counted nothing */
+function evTrack(e,p){try{if(window.MTM_STATS)MTM_STATS.track(e,p);}catch(x){}}
 function mailDelRow(m){const ev=evDelOK(m),kp=ev?"":mailKeep(m),kept=ev&&EV_SHOWN.includes(m.ev)&&(loyOf(G)||(typeof xmasOf==="function"&&xmasOf(G)));
   return kp?`<small class="mlock">🔒 ${kp==="event"?"จดหมายอีเวนต์ ลบไม่ได้":"ลบได้หลังจัดการจดหมายนี้แล้ว"}</small>`:`<button class="btn sm ghost" data-act="mdel" data-v="${m.id}">🗑 ลบ</button>${UI.mdelAsk===m.id?mdelPop("ลบจดหมายฉบับนี้?",kept?"งานที่กดแล้วอยู่ในหน้าตั้งค่า":"",`<button class="btn primary" data-act="mdelok" data-v="${m.id}">ลบ</button>`):""}`;}
 /* v1.91.512 (Man): festival letters leave the mailbox by themselves once their time is up — Loy Krathong 8 game weeks after it arrived,
@@ -21897,7 +21988,7 @@ function mailWeekly(G){G.mail=G.mail||[];if(typeof thiefMail==="function"){thief
   const won=(G.cal||[]).some(c=>c.absWeek!=null&&c.absWeek>=gameWeek(G)-1&&c.res==="W"&&G.F[c.a]&&G.F[c.a].camp==="player"&&!(TIER[c.tier]&&TIER[c.tier].off));
   if(won&&G.week>=6&&G.week<=42&&rng()<.2){const B=WIN_BONUS[(G.week+G.seed)%WIN_BONUS.length];addMail(G,{kind:"take",from:B[0],title:B[1],body:B[2],amt:Math.round((300+G.week*10)/50)*50});}
   const gi=GIG_WEEKS.indexOf(G.week);if(gi>=0&&G.campUsed===["promo","kids","fightnight","clip","tourist","class"][gi]){const g=GIGS[gi%GIGS.length];addMail(G,{kind:"take",from:g[0],title:g[1],body:g[2],amt:Math.round((500+G.week*15)/50)*50});}
-  if(G.week%3===1&&G.week>=4&&G.week<=49){const q=QUIZ[(Math.floor(G.week/3)+G.seed)%QUIZ.length];addMail(G,{kind:"quiz",from:"วิทยุชุมชน 'มวยบ้านเรา'",title:"ชิงรางวัลประจำสัปดาห์",body:"ตอบถูกรับเงินรางวัลจากผู้สนับสนุนรายการ (ตอบได้ครั้งเดียว)",q:q[0],opts:q[1],ans:q[2],amt:Math.round((800+Math.min(2200,G.week*45))/10)*10,exp:G.week+2});}
+  if(G.week%3===1&&G.week>=4&&G.week<=49){const q=typeof qbWeekly==="function"?qbWeekly(G):QUIZ[(Math.floor(G.week/3)+G.seed)%QUIZ.length];addMail(G,{kind:"quiz",qid:q[3],from:"วิทยุชุมชน 'มวยบ้านเรา'",title:"ชิงรางวัลประจำสัปดาห์",body:"ตอบถูกรับเงินรางวัลจากผู้สนับสนุนรายการ (ตอบได้ครั้งเดียว)",q:q[0],opts:q[1],ans:q[2],amt:Math.round((800+Math.min(2200,G.week*45))/10)*10,exp:G.week+2});}
   // odd bills
   if(G.week>=5&&rng()<.22){const L=BILLS.filter(b=>!b[3]||b[3](G));const b=L[Math.floor(rng()*L.length)];addMail(G,{kind:"pay",from:b[0],title:"ใบแจ้งหนี้",body:typeof b[1]==="function"?b[1](G):b[1],amt:Math.round(b[2]*(1+G.week/60)/10)*10,exp:G.week+2});}
   // odd fights posted to the offers board (rare, pays well)
@@ -22136,11 +22227,11 @@ const NEWS_FUN=["ไก่ชนเจ้าดำหางแดงขันต
  "นักข่าวถามเคล็ดลับชัยชนะ นักมวยตอบ 'นอนก่อนสี่ทุ่ม' ห้องแถลงเงียบทั้งห้อง",
  "เด็กประถมส่งการบ้านเรียงความ 'โตขึ้นอยากเป็นมุมแดง' ครูให้เต็มสิบ",
  "ร้านซักผ้าหน้าค่ายเปิดราคาเหมาผ้าพันมือ แถมไม้หนีบให้ร้อยตัว"];
-const NEWS_LAB={camp:"ข่าวมวย",real:"เรื่องจริง",thai:"ข่าวชาวบ้าน",fun:"ข่าวขำ"},NEWS_GAP=14000;
+const NEWS_LAB={radio:"วิทยุมวย",camp:"ข่าวมวย",real:"เรื่องจริง",thai:"ข่าวชาวบ้าน",fun:"ข่าวขำ"},NEWS_GAP=14000;
 var NEWS={el:null,q:[],i:0,wk:0,at:0};
 function newsResults(){return (G.cal||[]).filter(c=>(c.season||1)===(G.season||1)&&c.wk<G.week&&c.wk>=G.week-2&&G.F[c.a]&&G.F[c.a].camp==="player"&&G.F[c.b]&&(c.res==="W"||c.res==="L")).slice(-3).map(c=>c.res==="W"?`ผลมวย: ${G.F[c.a].name}ชนะ${G.F[c.b].name}`:`ผลมวย: ${G.F[c.a].name}แพ้${G.F[c.b].name}`);}
 function newsFeed(){const w=gameWeek(G)*5+(G.seed||0)%17,rot=(L,n)=>L.map((_,i)=>L[(w*n+i)%L.length]),fun=[...NEWS_FUN,...FUNNY_NEWS];
-  const T=[["camp",[...new Set([...newsResults(),...newsItems()])].filter(t=>!FUNNY_NEWS.includes(t))],["real",rot(NEWS_REAL,1)],["fun",rot(fun,3)],["thai",rot(NEWS_THAI,1)]],o=[];
+  const T=[...(typeof qbRadio==="function"&&typeof evOpen==="function"&&evOpen(G)&&!G.casual?[["radio",qbRadio(G)]]:[]),["camp",[...new Set([...newsResults(),...newsItems()])].filter(t=>!FUNNY_NEWS.includes(t))],["real",rot(NEWS_REAL,1)],["fun",rot(fun,3)],["thai",rot(NEWS_THAI,1)]],o=[];
   for(let i=0;i<10;i++)for(const [k,L] of T)if(L[i])o.push([k,L[i]]);return o;}
 function newsDrop(quiet){const el=NEWS.el;NEWS.el=null;clearTimeout(NEWS.tm);document.body.classList.remove("hasnews");if(!el)return;if(quiet){el.remove();return;}el.classList.add("out");setTimeout(()=>el.remove(),400);}
 function newsSync(){if(!NEWS)return;const box=!!document.querySelector(".camp-wrap .cvbox");
@@ -22152,7 +22243,7 @@ function newsSync(){if(!NEWS)return;const box=!!document.querySelector(".camp-wr
   if(NEWS.wk!==gameWeek(G)){NEWS.wk=gameWeek(G);NEWS.q=newsFeed();NEWS.i=0;NEWS.at=0;}
   if(!NEWS.q.length||(!box&&NEWS.i>=3)){UI.newsWeek=G.week;return;} /* Quick Mode has no camp picture: three items, then quiet, so the page doesn't keep moving */
   const wait=NEWS.at-Date.now();if(wait>0){NEWS.nx=setTimeout(()=>newsSync(),wait+30);return;}
-  const [k,t]=NEWS.q[NEWS.i%NEWS.q.length],el=document.createElement("div");el.className="newsbar nk-"+k;el.setAttribute("role","status");el.style.top=top+"px";
+  const [k,t]=NEWS.q[NEWS.i%NEWS.q.length],el=document.createElement("div");if(k==="radio")qbHeard(G,t); /* v1.91.582: what the radio said may come up on the show */el.className="newsbar nk-"+k;el.setAttribute("role","status");el.style.top=top+"px";
   el.innerHTML=`<b class="nlab">${NEWS_LAB[k]}</b><div class="ntrack"><span class="ncr">${esc(t)}</span></div><button class="nclose" aria-label="ปิดข่าว">×</button>`;document.body.appendChild(el);NEWS.el=el;document.body.classList.add("hasnews");
   el.querySelector(".nclose").onclick=e=>{e.stopPropagation();UI.newsWeek=G.week;newsDrop();};
   const sp=el.querySelector(".ncr"),reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,dur=reduce?6:Math.min(16,Math.max(8,t.length/6));sp.style.animation=reduce?"none":`ncr ${dur}s linear 1 forwards`;
@@ -25823,7 +25914,7 @@ function ybgRun(next){const ids=ybgFoes(G),R={i:0,hp:100,sta:100,res:[]};const y
 // 20 questions up a money ladder to ฿100,000, a timer on each, safe points at Q5/Q10/Q15, walk away any time with what is banked.
 // Lifelines (once each): cut two wrong answers · ask the studio audience · phone someone close (Kru Daeng or a fighter you know).
 // Everything the show needs to resume lives on the mail itself (m.k, m.bank, m.cq, m.ord, m.used…), so a reload never loses a show.
-const QS_LAD=[500,1000,2000,3000,5000,7000,9000,12000,15000,20000,25000,30000,35000,40000,50000,55000,60000,70000,80000,100000];
+const QS_LAD=[200,400,700,1000,2000,2500,3000,4000,5000,7000,8000,9000,11000,13000,15000,18000,21000,25000,30000,40000]; /* v1.91.585 (Man, 29 Dec: "lower it"): 12 shows a year instead of 4, so a year still pays about what it did (top 480k, was 400k) */
 const QS_SAFE=[4,9,14];
 const QS_TIME=[35,40,45,50]; /* v1.91.497 (player feedback 12 Dec: "the timer runs out too fast") — +10 s on every tier, and the clock starts 1.5 s after the question appears */
 const QS_ABC=["ก","ข","ค","ง"];
@@ -25945,18 +26036,18 @@ const QS_Q=[
 
 /* ---------------- host lines (funny on purpose) ---------------- */
 const QSL={
- open:"สวัสดีครับพี่น้องแฟนมวยทั่วหล้า! วิทยุชุมชน “มวยบ้านเรา” ขอต้อนรับเข้าสู่… แฟนพันแท้! มวยเด็ด! เจ็ดดดด ครกกกก!",
+ open:"สวัสดีครับพี่น้องแฟนมวยทั่วหล้า! วิทยุชุมชน “มวยบ้านเรา” ขอต้อนรับเข้าสู่… มวยเด็ด! เจ็ดดดด ครกกกก!",
  intro:["ผมป๋าเปี๊ยก พิธีกรประจำรายการ สูทมีสามตัว ใส่หมุนเวียนมาสิบห้าปี วันนี้ใส่ตัวที่ซักแล้วนะครับ",
   "ผู้เข้าแข่งขันของเราวันนี้ คือคุณ{n} เจ้าของค่ายมวยที่ตอบคำถามวิทยุเราถูกบ่อยจนสถานีต้องเชิญมาเอง ไม่งั้นรางวัลหมดตู้!",
   "ขอบคุณผู้สนับสนุนรายการ น้ำปลาร้าตราครกทอง “หอมทะลุนวม” และยาหม่องตรามวยล้ม “ทาแล้วลุกได้ก่อนนับสิบ”",
   "รายการเรามีครกเจ็ดใบวางหน้าเวที ไม่ต้องถามว่ามีไว้ทำไม… ผมก็ไม่รู้ครับ มันอยู่ตรงนี้ตั้งแต่ผมมาทำงานแล้ว",
   "ขอเสียงปรบมือให้คุณ{n}หน่อยครับ! …เสียงดังมาก ทั้งที่คนดูในห้องส่งมีสิบสองคน ขอบคุณครับ"],
- rule:"กติกาง่ายมากครับ ตอบถูกยี่สิบข้อรับไปเลยแสนบาท! ข้อ 5, 10, 15 เป็นจุดปลอดภัย จะหยุดรับเงินเมื่อไหร่ก็ได้ ส่วนตัวช่วยมีสามอย่าง ใช้ได้อย่างละครั้ง เหมือนน้ำใจครูมวย มีจำกัด!",
+ rule:"กติกาง่ายมากครับ ตอบถูกยี่สิบข้อรับไปเลยสี่หมื่นบาท! ข้อ 5, 10, 15 เป็นจุดปลอดภัย จะหยุดรับเงินเมื่อไหร่ก็ได้ ส่วนตัวช่วยมีสามอย่าง ใช้ได้อย่างละครั้ง เหมือนน้ำใจครูมวย มีจำกัด!",
  ask:[["ข้อ {k} ครับ ข้อนี้ง่าย ง่ายจนครกยังหัวเราะ","ข้อ {k} ชิง {a}! ฟังดี ๆ นะครับ","อุ่นเครื่องกันก่อน ข้อ {k} ครับ","ข้อ {k}! ข้อนี้ถ้าตอบผิด ผมจะเล่าให้แม่ค้าส้มตำหน้าสถานีฟังนะครับ"],
   ["ข้อ {k} เริ่มมีเหงื่อ… ของผมนะครับ ไม่ใช่ของคุณ","ข้อ {k} ชิง {a}! คนดูเงียบ… ครกก็เงียบ","เงินเริ่มเยอะแล้วนะครับ ข้อ {k} ระวังหมัดสวน!","ข้อ {k} ครับ ทีมงานเริ่มยืนดูหลังกระจกแล้ว ไม่มีใครกินข้าวเลย"],
   ["ข้อ {k}! ยกสามแล้วครับพี่น้อง เงินเริ่มหนัก ครกเริ่มสั่น","ข้อ {k} ชิง {a}! ลุงแถวหน้าลุกขึ้นนั่งตัวตรงแล้วครับ","ข้อ {k} ครับ ข้อนี้คนตอบผิดมาเยอะ ผมไม่ได้ขู่นะ ผมแค่เล่า"],
   ["ข้อ {k}… ยกห้าแล้วครับ ใครยังยืนอยู่ตอนนี้คือของจริง","ข้อ {k} ชิง {a}!! ผมขอหายใจหนึ่งที… ฮืดดด… โอเค ฟังนะ","ข้อ {k}! ข้อนี้ผมเองยังต้องแอบดูการ์ดคำตอบสองรอบ"]],
- last:"ข้อสุดท้ายครับพี่น้อง!! แสนบาท!! ครกใบที่เจ็ดในตำนานของเรา ถูกยกมาวางกลางเวทีแล้ว!",
+ last:"ข้อสุดท้ายครับพี่น้อง!! สี่หมื่นบาท!! ครกใบที่เจ็ดในตำนานของเรา ถูกยกมาวางกลางเวทีแล้ว!",
  lock:["ข้อ {c} นะครับ… คำตอบสุดท้าย? ล็อก! ล็อกแน่นกว่าจับคอยกห้า!","{c}… ขอดูหน้าคุณ{n}หน่อย… ดูไม่ออกเลยครับ หน้านิ่งยิ่งกว่ากรรมการ","ตอบ {c}… ทีมงานครับ ขอเสียงกลองแขกหน่อย… ตึ่ง… ตึ่ง… ตึ่ง…","{c} หรือครับ… อืมมม… (ป๋าเปี๊ยกจ้องหน้าคุณนานเกินความจำเป็น)","ข้อ {c}… ผมขอพูดอะไรหน่อยนะครับ… …ไม่มีอะไรครับ แค่อยากให้ลุ้น"],
  right:["ถูกกกกก! ถูกต้องงงง! ถูกยิ่งกว่าหวยงวดที่แล้วของป้าข้างบ้าน!","ถูกครับ!! ครกทั้งเจ็ดตำเฉลิมฉลอง โป๊ก โป๊ก โป๊ก!","ถูกต้อง! คุณ{n} มี {a} แล้วครับ! ยิ้มกว้างกว่าแม่ยกตอนลูกรักชนะน็อก","ใช่เลยครับ! คนดูแถวหลังลุกขึ้นยืน… อ๋อ เขาจะไปเข้าห้องน้ำ แต่ก็ปรบมือนะครับ","ถูกครับ! ผมดีใจจนลืมบท… ทีมงานชูป้ายอะไรครับ… อ๋อ “ไปต่อ”"],
  safe:"จุดปลอดภัยครับ! {a} นี้เดินกลับบ้านได้แน่นอน ต่อให้ข้อหน้าตอบว่า “ไม่รู้” ก็ตาม!",
@@ -25966,10 +26057,10 @@ const QSL={
  quit:["ไม่เสี่ยงก็ไม่เจ็บ! เหมือนนักมวยที่ถีบจนครบห้ายก ชนะคะแนนเฉยเลย คุณ{n} รับไป {a} ครับ!","ฉลาดครับ! ครูมวยสอนว่า รู้จักถอยคือรู้จักชนะ… ผมเพิ่งแต่งเมื่อกี้ แต่ฟังดูดีใช่ไหมครับ","รับเงินแล้วกลับบ้านนอนครับ! {a} ซื้อน้ำปลาร้าตราครกทองได้ทั้งค่ายเลย!"],
  quitReveal:"…แต่ถ้าไปต่อนะครับ คำตอบข้อนั้นคือ {c} ครับ ฮี่ ๆ",
  nostart:"ยังไม่ทันได้เงินเลยครับ จะกลับแล้วเหรอ? ประตูสตูดิโอล็อกไว้นะครับ ล้อเล่น ๆ แต่ตอบสักข้อก่อนไหมครับ",
- win:"แสนบาทททท!!! คุณ{n} คือแฟนพันแท้มวยเด็ดเจ็ดครกตัวจริง! ครกใบที่เจ็ดตำเองโดยไม่มีใครตำ! ปาฏิหาริย์!",
+ win:"สี่หมื่นบาทททท!!! คุณ{n} คือเซียนมวยเด็ดเจ็ดครกตัวจริง! ครกใบที่เจ็ดตำเองโดยไม่มีใครตำ! ปาฏิหาริย์!",
  zero:"กลับบ้านมือเปล่าครับ… แต่ได้ยาหม่องตรามวยล้มไปหนึ่งขวด ทาใจนะครับ",
  home:"ยังได้ {a} กลับไปครับ! ไม่เลวเลย ซื้อน้ำปลาร้าตราครกทองได้ทั้งปี",
- bye:"ขอบคุณคุณ{n} และพี่น้องแฟนมวยทุกท่าน แล้วพบกันใหม่… ในแฟนพันแท้มวยเด็ด… เจ็ดดด… ครกกก!",
+ bye:"ขอบคุณคุณ{n} และพี่น้องแฟนมวยทุกท่าน แล้วพบกันใหม่… ในมวยเด็ด… เจ็ดดด… ครกกก!",
  cut:"ทีมงานครับ ตัดออกสองข้อ! …ฉับ! ฉับ! ขอโทษที่เสียงดังครับ ทีมงานเราใช้กรรไกรตัดหญ้า",
  aud:"ขอเสียงคนดูในห้องส่งครับ! กดโหวตได้เลย… (คุณป้าแถวสองกดไปสามรอบ ทีมงานไม่ห้าม)",
  heck:["ลุงแถวหลัง: “ข้อ {x} เลย! ลุงเชียร์ข้อ {x} มาตั้งแต่ปี 2530!”","เด็กแถวหน้า: “ข้อ {x}! …หนูเดานะ”","แม่ยกคนหนึ่ง: “ตอบข้อไหนก็ได้ลูก แม่รักหมดดด!”","พี่วินมอเตอร์ไซค์: “ข้อ {x} ครับ ผมรอรับคนดูกลับอยู่ อย่าลากยาว”","ป้าแม่ค้า: “ข้อ {x}! ถ้าถูกมาอุดหนุนส้มตำป้าด้วยนะ”"],
@@ -25993,7 +26084,7 @@ QSL.timeout.push("หมดเวลาครับ… คุณ{n}ยืนน�
 QSL.safeAt=["จุดปลอดภัยแรก! {a} กลับบ้านแน่นอน ครกใบแรกพยักหน้าแล้วครับ (ทีมงานเขย่าโต๊ะ)","จุดปลอดภัยที่สอง! {a} เป็นของคุณแล้ว ครกใบที่สองถึงหกเริ่มขยับ… หรือโต๊ะโยกก็ไม่รู้","จุดปลอดภัยสุดท้าย! {a}! ตอนนี้เหลือครกใบที่เจ็ดใบเดียวที่ยังนิ่ง… มันนิ่งมาสิบห้าปีแล้วครับ"];
 QSL.retWin="คุณ{n} กลับมาอีกแล้วครับ! ครั้งที่แล้วได้เงินไปเยอะจนสถานีต้องขายครกไปหนึ่งใบ… ล้อเล่นครับ ครกยังอยู่ครบเจ็ด";
 QSL.retZero="คุณ{n} กลับมาแก้มือครับ! ครั้งที่แล้วได้ยาหม่องกลับบ้าน ใช้หมดยังครับ วันนี้เตรียมไว้ให้อีกขวดแล้ว";
-QSL.retChamp="แชมป์แสนบาทกลับมาแล้วครับ! สถานีเกือบล้มละลาย แต่ผู้จัดการบอกว่าเรตติ้งดี เลยเชิญมาอีก";
+QSL.retChamp="แชมป์สี่หมื่นกลับมาแล้วครับ! สถานีเกือบล้มละลาย แต่ผู้จัดการบอกว่าเรตติ้งดี เลยเชิญมาอีก";
 QSL.campCall=["ก่อนเริ่ม แจ้งข่าวครับ {g}โทรเข้าสถานีมาสามรอบแล้ว ขอเพลงให้คุณ{n} …น้องครับ รายการเราเป็นเกมโชว์ ไม่มีขอเพลง","มีคนจากค่ายคุณ{n}มานั่งเชียร์หน้ากระจกครับ… {g}ถือป้ายไฟมาด้วย เขียนว่า “สู้ ๆ” สะกดถูกด้วย เก่งมาก"];
 QSL.fast=["ตอบเร็วมาก! ผมยังอ่านคำถามไม่จบเลยครับ","เร็วกว่ากรรมการเป่านกหวีดอีก! มั่นใจหรือมือลั่นครับเนี่ย"];
 QSL.clutch=["ตอบตอนเหลือ {s} วินาที! หัวใจผมจะวายครับ","เฉียดฉิว! ทีมงานเอานิ้วจ่อปุ่มหมดเวลาไว้แล้วนะครับ"];
@@ -26024,8 +26115,8 @@ const QS_FRIENDS={
 /* ---------------- invitation + counting ---------------- */
 function qsState(G){if(!G.qs){const r=(G.mail||[]).filter(m=>m.kind==="quiz"&&m.done&&m.ok).length;G.qs={right:r,used:0,yr:{},last:-99,seen:{},shows:0,best:0};}return G.qs;}
 function qsInvite(G){const S=qsState(G);S.last=gameWeek(G);const yk=G.season||1;S.yr[yk]=(S.yr[yk]||0)+1;
-  return addMail(G,{kind:"event",ev:"qshow",from:"สถานีวิทยุชุมชน “มวยบ้านเรา”",title:"เชิญออกอากาศ! แฟนพันแท้มวยเด็ดเจ็ดครก",
-    body:"คุณตอบคำถามรายการเราถูกบ่อยจนป๋าเปี๊ยกอยากเจอตัวจริง! ขอเชิญมาแข่งสดในรายการ “แฟนพันแท้มวยเด็ดเจ็ดครก” ตอบถูก 20 ข้อ รับสูงสุด ฿100,000 (มาได้ภายใน 2 สัปดาห์)",exp:G.week+2});}
+  return addMail(G,{kind:"event",ev:"qshow",from:"สถานีวิทยุชุมชน “มวยบ้านเรา”",title:"เชิญออกอากาศ! มวยเด็ดเจ็ดครก",
+    body:"คุณตอบคำถามรายการเราถูกบ่อยจนป๋าเปี๊ยกอยากเจอตัวจริง! ขอเชิญมาแข่งสดในรายการ “มวยเด็ดเจ็ดครก” ตอบถูก 20 ข้อ รับสูงสุด ฿40,000 (มาได้ภายใน 2 สัปดาห์)",exp:G.week+2});}
 function qsWeekly(G){const S=qsState(G);if(G.week<5||G.week>50||!evOpen(G))return;if((G.mail||[]).some(m=>m.ev==="qshow"&&!m.done&&!m.expired))return;
   if(S.right-S.used>=3&&(S.yr[G.season||1]||0)<4&&gameWeek(G)-S.last>=6){S.used+=3;qsInvite(G);}}
 {const _w=xlWeekly;xlWeekly=function(G){_w(G);try{qsWeekly(G);}catch(e){console.error("qshow",e);}};}
@@ -26044,7 +26135,7 @@ const QS={st:null,tm:null,
   pick(a){return a[Math.floor(Math.random()*a.length)];},
   /* v1.91.144 (Man: "ลองเทสความฮา"): host lines never repeat inside one show, and prefer lines this player has not heard in recent shows */
   line(a,short){const S=this.st,Q=qsState(G);Q.heard=Q.heard||[];const U=S?(S.usedL=S.usedL||[]):[];let c=a.filter(x=>!U.includes(x));if(short&&(!c.length||Math.random()<.45))return this.pick(short);if(!c.length)c=a;const f=c.filter(x=>!Q.heard.includes(x));const r=this.pick(f.length?f:c);U.push(r);Q.heard.push(r);if(Q.heard.length>90)Q.heard.splice(0,Q.heard.length-90);return r;},
-  introLines(){const Q=qsState(G),L=[QSL.open];const ret=Q.shows>0;if(ret)L.push(Q.lastWin>=QS_LAD[19]?QSL.retChamp:Q.lastWin>0?QSL.retWin:QSL.retZero);
+  introLines(){const Q=qsState(G),L=[QSL.open];const ret=Q.shows>0;if(ret)L.push(Q.lastWin===100000||Q.lastWin===QS_LAD[19]?QSL.retChamp:Q.lastWin>0?QSL.retWin:QSL.retZero);
     const g=["kati","mali","rin","ploy","fah","prod_B"].filter(id=>G.F[id]&&inCamp(G,id));if(g.length&&Math.random()<.6)L.push(this.line(QSL.campCall).replace(/\{g\}/g,(SPK[this.pick(g)]||{}).name||""));
     while(L.length<3)L.push(this.line(QSL.intro));L.push(QSL.rule);return L;},
   open(m){if(!m.st){m.st=1;m.k=0;m.bank=0;m.used={};}this.st={mid:m.id,phase:m.cq?"q":"intro",step:0,host:"excited",say:QSL.open,me:"smile"};this.st.intro=this.introLines();
@@ -26127,7 +26218,7 @@ const QS={st:null,tm:null,
       if(S.phase==="phone")ctl=`<div class="qs-phone"><p class="meta center">จะโทรหาใครดี? (เวลาหยุดเดินระหว่างคุย)</p><div class="qs-fr">${this.friends().map(id=>`<button class="qs-f" data-qs="call" data-v="${id}"><img src="${faceSrc(id,"happy")}" alt=""><small>${esc((SPK[id]||{name:"ครูแดง"}).name)}</small></button>`).join("")}</div><div class="qs-foot"><button class="btn ghost" data-qs="phoneBack">ไม่โทรแล้ว</button></div></div>`;
       if(S.phase==="call"){const c=S.call,nm=(SPK[c.id]||{name:"ครูแดง"}).name,last=S.callI>=c.lines.length-1;ctl=`<div class="qs-callbox"><img src="${faceSrc(c.id,S.callI===c.lines.length-2?"happy":"flustered")}" alt=""><div><small>📞 ${esc(nm)}</small><p>${esc(c.lines[S.callI])}</p></div></div><div class="qs-foot"><button class="btn primary" data-qs="callNext">${last?"วางสาย ▸":"ต่อ ▸"}</button></div>`;}
       body=`${info}${timer}<div class="qs-q"><p>${esc(Q.q)}</p></div>${hint}${opts}${ctl}`;}
-    el.innerHTML=`<div class="qs-wrap"><div class="qs-main"><div class="qs-top"><span class="qs-air">● ON AIR</span><h2>แฟนพันแท้<br><b>มวยเด็ดเจ็ดครก</b></h2><span class="qs-fm">FM 99.7</span></div>${stage}${say}${body}</div>${lad}</div>`;
+    el.innerHTML=`<div class="qs-wrap"><div class="qs-main"><div class="qs-top"><span class="qs-air">● ON AIR</span><h2>เกมโชว์วิทยุ<br><b>มวยเด็ดเจ็ดครก</b></h2><span class="qs-fm">FM 99.7</span></div>${stage}${say}${body}</div>${lad}</div>`;
     S.shake=0;const on=el.querySelector('.qs-lad li.on');if(on&&getComputedStyle(el.querySelector('.qs-lad')).flexDirection==='row-reverse'){const L=on.parentElement;L.scrollLeft=on.offsetLeft-L.clientWidth/2+on.clientWidth/2;}}
 };
 const qsTier=k=>k<5?0:k<10?1:k<15?2:3;
@@ -26135,7 +26226,7 @@ const qsSafe=k=>{let s=0;for(const i of QS_SAFE)if(i<k)s=QS_LAD[i];return s;};
 
 /* v1.91.153 (Man): the contestant talks back — a sigh, a mutter, a jab at Pa Piak, under the host's line */
 const QS_ME={
- q:["(ข้อนี้… เคยอ่านผ่านตาตอนนั่งรอลูกค่ายขึ้นชกนี่นา)","(หายใจเข้าลึก ๆ แบบที่ครูแดงสอน… เข้า… ออก…)","(ทำไมไฟสตูดิโอร้อนกว่าไฟเวทีอีก)","(ครูแดงต้องเปิดวิทยุฟังอยู่แน่ ๆ อย่าปล่อยไก่นะ)","(ตั้งสติ… นี่ไม่ใช่ข้อสอบ นี่แค่เงินหลักแสน)"],
+ q:["(ข้อนี้… เคยอ่านผ่านตาตอนนั่งรอลูกค่ายขึ้นชกนี่นา)","(หายใจเข้าลึก ๆ แบบที่ครูแดงสอน… เข้า… ออก…)","(ทำไมไฟสตูดิโอร้อนกว่าไฟเวทีอีก)","(ครูแดงต้องเปิดวิทยุฟังอยู่แน่ ๆ อย่าปล่อยไก่นะ)","(ตั้งสติ… นี่ไม่ใช่ข้อสอบ นี่แค่เงินหลักหมื่น)"],
  qh:["เดี๋ยว ๆ ๆ นาฬิกามันเดินเร็วกว่าปกติหรือเปล่าป๋า!","ป๋าอย่าเพิ่งพูด ขอคิดแป๊บเดียว!","(สมองขาวโพลนเหมือนผ้าพันมือใหม่)"],
  lock:["ล็อกแล้ว… ไม่ต้องลากเสียงยาวขนาดนั้นก็ได้ป๋า","(หัวใจเต้นแรงกว่าตอนลูกค่ายชิงเข็มขัดอีก)","ป๋า… ขอร้องล่ะ อย่าทำหน้าเศร้าก่อนเฉลย","(ถ้าผิด กลับค่ายไปคงโดนกะทิล้อทั้งเดือน)"],
  right:["เฮ้อ… รอดไปอีกข้อ","ป๋าแกล้งทำเสียงเศร้าก่อนทุกที ใจจะวาย!","ถูกแล้ว! กลับไปเลี้ยงหมูกระทะทั้งค่าย!","(ยิ้มกว้างจนเหงือกแห้ง)","ครูแดง! ได้ยินไหม! ถูกอีกแล้ว!"],
@@ -26143,9 +26234,9 @@ const QS_ME={
  aud:["ถามคนดูดีกว่า… หวังว่าคนดูวันนี้ไม่ใช่กองเชียร์ค่ายคู่แข่งนะ","(ทำไมคนดูแถวหน้ายิ้มเยาะแบบนั้น)"],
  phone:["ขอใช้ตัวช่วย… รับสายด้วยเถอะ","(ภาวนาให้อีกฝั่งไม่ได้กำลังซ้อมอยู่)"],
  quitask:["(เงินในมือ… หรือนกในป่า… ทำไมป๋าต้องถามตอนนี้ด้วย)"],
- win:["นี่เรื่องจริงใช่ไหม… ใครก็ได้หยิกที!","แสนบาท! ซื้อกระสอบทรายใหม่ทั้งค่ายเลย!"],
+ win:["นี่เรื่องจริงใช่ไหม… ใครก็ได้หยิกที!","สี่หมื่น! ซื้อกระสอบทรายใหม่ทั้งค่ายเลย!"],
  lose:["(ถอนหายใจยาว) ครูแดงต้องล้อไปอีกทั้งปีแน่","เฮ้อ… ไม่เป็นไร อย่างน้อยก็ได้ออกวิทยุ","ข้อนี้โหดเกินไปแล้วป๋า! ใครออกข้อสอบ!"],
- quit:["พอแค่นี้ก่อน ค่ายยังต้องจ่ายค่าไฟ","(เดินออกจากสตูดิโอแบบคนชนะ… ถึงจะไม่ได้แสนก็เถอะ)"]};
+ quit:["พอแค่นี้ก่อน ค่ายยังต้องจ่ายค่าไฟ","(เดินออกจากสตูดิโอแบบคนชนะ… ถึงจะไม่ได้สี่หมื่นก็เถอะ)"]};
 {const _d=QS.draw;QS.draw=function(){_d.call(this);try{const S=this.st,m=this.m();if(!S||!m)return;
   const used=m.used||{};const key=S.phase==="end"?(m.how||"lose"):S.phase==="q"?(S.hurried?"qh":used.c&&!S.myC?"cut":used.a&&!S.myA?"aud":"q"):S.phase;
   if(key==="cut")S.myC=1;if(key==="aud")S.myA=1;
@@ -36778,7 +36869,7 @@ function ctFind(x,y){let best=null,bd=1e9;
   for(const id in CT.pos){const p=CT.pos[id],sm=["d","cat","rooster","turtle","otter"].includes(id);if(!(G.F[id]||id==="c"||sm)||!Array.isArray(p)||typeof p[0]!=="number")continue;const cy=p[1]+(sm?5:21),dx=Math.abs(x-p[0])/(sm?12:15),dy=Math.abs(y-cy)/(sm?11:25);if(dx<=1&&dy<=1){const q=dx+dy*.5;if(q<bd){bd=q;best=id;}}}return best;}
 document.addEventListener("click",e=>{const cv=e.target&&e.target.closest&&e.target.closest('canvas.campcv[data-act="campmenu"]');if(!cv||!CT.pos||typeof G==="undefined"||!G||UI.modal||UI.scene)return;
   if(typeof HD!=="undefined"&&(HD.mode||performance.now()<HD.sup)){e.stopPropagation();e.preventDefault();return;} /* the end of a hold is not a tap */
-  const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*320,py=(e.clientY-r.top)/r.height*180;if(typeof gnTap==="function"&&gnTap(px,py)){e.stopPropagation();e.preventDefault();return;} /* Tani's table or shrine */
+  const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*320,py=(e.clientY-r.top)/r.height*180;if(typeof stfTap==="function"&&stfTap(px,py)||typeof gnTap==="function"&&gnTap(px,py)){e.stopPropagation();e.preventDefault();return;} /* Tani's table or shrine */
   const best=ctFind(px,py);
   if(!best)return;e.stopPropagation();e.preventDefault();CT.nh=0;if(CT.id!==best)CT.n=0;CT.id=best;CT.tx=ctWord(best);CT.t0=performance.now()+(mcRM()?0:70);if(typeof HD!=="undefined"&&!mcRM()){HD.pk={id:best,t0:performance.now()};if(G.flags&&!G.flags.hdTip&&++HD.tp>1){G.flags.hdTip=1;toast("กดค้างที่ตัวละคร จะหยิบขึ้นมาได้");}}AU.resume();AU.sfx(best==="d"?"dog":best==="cat"?"cat":"whrise"+(3+CT.n%4));buzz(10);
   if(mcRM()&&typeof startLoops==="function"){startLoops();setTimeout(startLoops,1320);}},true);
@@ -39083,7 +39174,7 @@ function oevSend(G){if(!G||G.casual||G.trial||oevMail(G))return null;G.flags=G.f
     body:oevNY()?"สวัสดีปีใหม่จ้ะผู้จัดการ! งานสนุกที่ผ่านมา ป้าเก็บไว้ให้ครบทุกงาน อยากไปเมื่อไหร่ก็กดเอานะ":"งานสนุกที่ผ่านมา ป้าเก็บไว้ให้ครบทุกงาน อยากไปเมื่อไหร่ก็กดเอานะ"});}
 /* a save that already has both plays them from Settings and needs no letter */
 function oevWeekly(G){if(!G||G.casual||G.trial||G.ended||oevMail(G)||(G.flags&&G.flags.oev)||gameWeek(G)<OEV_WK)return;
-  if(loyOf(G)&&xmasOf(G))return;if(oevSend(G)&&typeof track==="function")try{track("oldev_letter",{week:G.week,season:G.season||1});}catch(e){}}
+  if(loyOf(G)&&xmasOf(G))return;if(oevSend(G))evTrack("oldev_letter",{week:G.week,season:G.season||1});}
 {const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{oevWeekly(G);}catch(e){console.warn("oldev",e);}return r;};}
 {const _a=evMailAct;evMailAct=function(m){if(!m||m.ev!=="old")return _a.apply(this,arguments);
   return `<div class="oev">${OEV.map(E=>{const L=E.on(G);return `<button class="oevb" data-act="oevgo" data-v="${E.k}"><span class="oevi" style="background-image:url(${ASSET+E.img})"></span><b>${E.n}</b><small>${L&&L.runs?`คะแนนดีที่สุด ${L.best||0}`:E.s}</small></button>`;}).join("")}</div>`;};}
@@ -39094,17 +39185,405 @@ function oevOpenLoy(){let L=loyOf(G);if(!L){G.ev=G.ev||{};L=G.ev.loy={got:G.week
 function oevNewXmas(G){G.ev=G.ev||{};G.ev.xmas={best:0,tier:0,runs:0,day:"",intro:0,walk:{},dress:0,tani:0,yr:xmasOn()?xmasYr():xmasYr()-(xmasSoon()?1:0),old:1};save();return G.ev.xmas;}
 function oevOpenXmas(){const L=xmasOf(G)||oevNewXmas(G);if(L.runs){UI.modal={type:"xmhub"};render();}else{UI.modal=null;xmasRun();}}
 Object.assign(ACT,{
-  oevgo:d=>{const E=OEV.find(x=>x.k===d.v);if(!E||!G)return;try{track("oldev_open",{k:E.k,first:E.on(G)?0:1,week:G.week,season:G.season||1});}catch(e){}AU.sfx&&AU.sfx("gift");(E.k==="loy"?oevOpenLoy:oevOpenXmas)();},
+  oevgo:d=>{const E=OEV.find(x=>x.k===d.v);if(!E||!G)return;evTrack("oldev_open",{k:E.k,first:E.on(G)?0:1,week:G.week,season:G.season||1});AU.sfx&&AU.sfx("gift");(E.k==="loy"?oevOpenLoy:oevOpenXmas)();},
   /* free pulls won out of season open here, one card at a time — the machine itself is closed until December */
   oevcard:()=>{if(!G||!(G.xmasFree>0))return;const r=xmasPull(G);if(!r)return;save();AU.sfx&&AU.sfx(["SSR","SR"].includes(CARDS[r.id].r)?"level":"gift");UI.modal={type:"card",id:r.id};render();toast(`ได้การ์ด “${CARDS[r.id].t}”`);}});
 /* the Christmas code typed out of season opens the same thing instead of a letter that is swept away at once */
 {const _r=xmasRedeem;xmasRedeem=function(){if(G&&!G.casual&&!xmasOn()&&!xmasSoon()&&!xmasOf(G)){oevNewXmas(G);oevSend(G);AU.sfx("level");toast("เปิดงานคริสต์มาสแล้ว ดูจดหมายป้าแต๋วในกล่องจดหมาย");return;}return _r.apply(this,arguments);};}
 
+/* ================= v1.91.584 (Man, 29 Dec 2026: "do the people I hired ever walk around the camp? is the seller selling, does anybody come to buy?" — "go"; then "shouldn't the shop be in the camp, behind it is fine: with too many pictures the buttons hide the camp") =================
+   The shop stands on the first lot behind the camp (CB_LOT.shop, campart.js). The seller who was hired works beside it; people of the town come in from the front, choose, pay and leave with a bag.
+   Sold out means a plate on the counter and they go home empty-handed. Nothing here earns or costs anything: the takings are still the ones of flow2.js. */
+const STF_WHO=["jan","som","oi","wilai","james","marco","kenji","pin","nok","tong","ying","noina","chaloem","wit","bunruean"];
+const stfLv=G=>Math.min(3,(G&&G.fac&&G.fac.shop)||0);
+const stfOn=G=>!!(stfLv(G)&&!G.noCoach&&!G.casual&&!caFailed&&!(typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp)&&!(typeof ofOld==="function"&&ofOld()));
+const STF={pos:[],say:null,n:0,says:[],box:null};
+const STF_SAY={lamai:["เร่เข้ามาจ้า!","ของแท้จากค่าย!","ลองจับผ้าดูก่อนลูก"],kai:["เหลือตัวสุดท้ายครับ","ใส่แล้วดูดีมากครับ","ของวันนี้นะครับ"],fon:["ร้านยังเปิดค่ะ~","หนูไม่ง่วงเลยค่ะ","ดึกแค่ไหนก็มาได้"],chit:["ของดีต้องดูเป็น","เหรียญนี้ปีเก่านะ","ตาถึงนี่ไอ้หนู"]};
+const STF_ASK=["มีไซซ์ใหญ่ไหม","ลดได้ไหม~","เอาตัวนี้!","ผ้านุ่มดี","ซื้อฝากหลาน","ขอแบบมีลายเซ็น"],STF_OUT=["หมดแล้วเหรอ…","มาช้าไปอีกแล้ว","ไว้มาใหม่นะ"],STF_NO=["ไม่มีคนขายเหรอ","หยอดเงินเองก็ได้"];
+/* who comes this week: people of the town who don't work for us */
+function stfTown(G){const own=new Set([...(G.staff||[]),...(G.kids||[])]),r=mulberry32((G.seed||1)*17+(typeof gameWeek==="function"?gameWeek(G):1)*31);return STF_WHO.filter(k=>!own.has(k)).map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>x[1]);}
+function stfDraw(C){const {ctx,S,t,P,EX,cx,bot,w,h,lv,rest,NIGHT,RAIN,LIGHTS}=C,G=C.G;STF.pos=[];STF.says=[];STF.box=[cx-w/2,bot-h,w,h];if(!rest)return;
+  const V=typeof SELLERS!=="undefined"&&G.seller&&SELLERS[G.seller]||null,on=stfOn(G);let sale=null;try{if(on)sale=ofSale(G);}catch(e){}
+  const out=on&&sale&&typeof ofStock==="function"&&ofStock(G)-sale.n<=0,top=bot-h;
+  if(lv>1){ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#6b3414";ctx.font=`700 ${(lv===2?7.4:6.2)*S}px "Pixelify Sans","Chakra Petch",sans-serif`;ctx.fillText("SHOP",(cx+(lv===3?.3:0))*S,(top+h*(lv===2?.272:.354))*S);ctx.restore();}
+  if(out){const y=bot-h*.2;P(cx-12,y-4.6,24,9.6,"#1b1230");P(cx-11,y-3.6,22,7.6,"#b32436");P(cx-11,y-3.6,22,.9,"#e2596a");ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff6e0";ctx.font=`700 ${5.4*S}px "Chakra Petch",sans-serif`;ctx.fillText("ของหมด",cx*S,(y+.5)*S);ctx.restore();}
+  if(!on||window.__campEmpty)return;
+  /* customers: each place in the queue has its own beat, so nobody arrives together */
+  const town=stfTown(G),N=out||RAIN?1:NIGHT?(V&&G.seller==="fon"?2:1):Math.min(3,1+lv),SP=.026,door=lv===3,say=STF.says;let serve=0,paid=-1;
+  for(let j=0;j<N;j++){const T=17000+j*2900,ph=(t+j*7300)%T,k=Math.floor((t+j*7300)/T),who=town[(j+k*N)%town.length],from=-20,sx=out?cx-20:door?cx-3:cx-20+j*13,sy=door?125:133+(j%2)*5,wy=136+(j%2)*4,a=(sx-from)/SP,look=out?2400:3400,pay=out?0:door?1500:1300,b=a,cs=img("staff_"+who+"_sheet.webp");
+    let x,y=sy,row=0,flip=false,bag=false,hide=false,far=0;const u=ph-a;
+    if(ph<a){const e=ph/a,q=Math.max(0,(e-.7)/.3);x=from+(sx-from)*e;y=wy+(sy-wy)*q;far=door?q:0;row=2;}
+    else if(u<look){x=sx;far=door?1:0;if(door&&!out&&u>200)hide=true;if(!hide&&u>300&&u<2300&&j===k%N)say.push([x,Math.max(y-42,top+h*.42+13),out?STF_OUT[(k+j)%3]:V?STF_ASK[(k*2+j)%6]:STF_NO[(k+j)%2]]);if(!out)serve=1;}
+    else if(u<look+pay){x=sx;far=door?1:0;hide=door;row=5;paid=Math.max(paid,u-look);bag=true;if(!out)serve=2;}
+    else if(u<look+pay+b){const e=(u-look-pay)/b,q=Math.max(0,1-e/.3);x=sx+(from-sx)*e;y=wy+(sy-wy)*q;far=door?q:0;flip=true;row=2;bag=!out;}
+    else continue;
+    if(hide||!cs.complete||!cs.naturalWidth)continue;const H=(cs.naturalWidth>=1024?42:39)*(1-.26*far),fr=Math.floor((t+j*90)/(row===2?140:row===5?170:260))%4;STF.pos.push([x,y,"c",j,k]);
+    EX.push({y,f:()=>{caShadow(ctx,S,x-9,y+.8,18);ctx.imageSmoothingEnabled=true;drawFrame(ctx,cs,row,fr,x*S,y*S,H*S,flip);if(bag){const s=flip?-1:1,gx=x+s*8-3,gy=y-15+(row===2?fr%2:0);P(gx-.5,gy-.5,7,9,"#3a2414");P(gx,gy,6,8,"#f4dcae");P(gx,gy,6,1.4,"#fff3d6");P(gx,gy+3.4,6,2.2,"#d8343a");P(gx+1.4,gy-2.4,.7,2,"#3a2414");P(gx+3.9,gy-2.4,.7,2,"#3a2414");P(gx+1.4,gy-2.8,3.2,.7,"#3a2414");}}});}
+  /* the seller: calls out while it is quiet, shows the goods, counts the money, cheers */
+  if(V){const ss=img("staff_"+V.art+"_sheet.webp"),vx=cx+w/2-5,vy=130,cy=Math.floor(t/2600)%4,row=out?0:paid>=0?(paid<800?4:5):serve===1?3:cy===1?1:0,fr=Math.floor(t/(row===1?200:row===5?170:280))%4;STF.pos.push([vx,vy,"v"]);
+    EX.push({y:vy,f:()=>{caShadow(ctx,S,vx-10,vy+.8,20);if(ss.complete&&ss.naturalWidth){ctx.imageSmoothingEnabled=true;drawFrame(ctx,ss,row,fr,vx*S,vy*S,41*S,true);}}});
+    if(row===1)say.push([vx,vy-43,STF_SAY[G.seller][Math.floor(t/10400)%3],cx+19]);}
+  if(paid>=0)EX.push({y:400,f:()=>{for(let k=0;k<3;k++){const u=(paid-k*130)/900;if(u<0||u>1)continue;const x=cx+6+(k-1)*8,y=bot-20-Math.sin(Math.min(1,u*1.25)*Math.PI*.5)*22,s=[1,.7,.25,.7][Math.floor(paid/70+k)%4];ctx.globalAlpha=u>.75?(1-u)*4:1;P(x-3.2*s,y-3.2,6.4*s,6.4,"#7a4d08");P(x-2.5*s,y-2.5,5*s,5,"#ffd65a");P(x-1.8*s,y-2,1.3*s,3.2,"#fff3b8");ctx.globalAlpha=1;}}});}
+/* what they say, over everything else in the yard */
+function stfSay(ctx,S,P,t){let L=STF.says;STF.says=[];if(STF.say&&t-STF.say.t<1900)L=[[STF.say.x,STF.say.y,STF.say.s,STF.say.m]];else if(window.__campTalk===false)return;
+  for(const [x,y,s,m] of L.slice(0,1)){/* m: the bubble starts right of the shop's sign */ctx.save();ctx.font=`700 ${7.4*S}px "Chakra Petch",sans-serif`;const tw=ctx.measureText(s).width/S+8,bx=Math.max(m||3,Math.min(317-tw,x-tw/2));P(bx,y-11,tw,11,"#1b1230");P(bx+1,y-12,tw-2,13,"#1b1230");P(bx+1,y-11,tw-2,11,"#fff6e6");P(x-1.5,y+1,3,1.5,"#1b1230");P(x-.8,y-1,1.6,2,"#fff6e6");ctx.fillStyle="#1b1230";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(s,(bx+tw/2)*S,(y-5.2)*S);ctx.restore();}}
+/* tap the seller or a customer and they answer; tap the shop and the stockroom opens */
+window.stfTap=(x,y)=>{if(!UI.campBack||UI.modal||CB.cam<320||!stfOn(G))return false;for(const [a,b,k,j] of STF.pos)if(Math.abs(x-a)<10&&y>b-42&&y<b+4){STF.n++;const L=k==="v"?STF_SAY[G.seller]:STF_ASK;STF.say={x:a,y:b-43,m:k==="v"?CB_LOT.shop[0]+19:0,s:L[(STF.n+(j||0))%L.length],t:performance.now()};AU.resume();AU.sfx("whrise"+(3+STF.n%4));buzz(10);return true;}
+  const q=STF.box;if(q&&x>q[0]&&x<q[0]+q[2]&&y>q[1]&&y<q[1]+q[3]&&ACT.merchopen){AU.sfx("ui");ACT.merchopen({});return true;}return false;};
+
+/* ================= v1.91.582 (Man, 29 Dec 2026): "shouldn't the rewards have pictures? look at the side modes and bring them into the new style" =================
+   Shadow Battles, the tag-team boss, the league, their two shops and the list that opens them were rows of text with rounded corners.
+   Now they share the look of the building page: every reward is a picture, one window is one screen, a raised edge means it can be pressed,
+   and each mode shows the prize being saved for. No price, reward, number of tries or strength is changed. */
+Object.assign(PIC_G,{
+ "sp_ticket":["","","","",".kkkkkkkkkkkkkkkkkk.","kRRRRRRRRRRRkRRRRRRk","kRrrrrGrrrrrrkrrrrdk","kRrrrGGGrrrr.rrrrrdk",".kkGGGGGGGrrdrrrrkk.","..krGGGGGrrr.rrrrk..","..krGGGGGrrrdrrrrk..",".kkrGGrGGrrr.rrrrkk.","kRrrGrrrGrrrdrrrrrdk","kRrrrrrrrrrr.rrrrrdk","kddddddddddddddddddk",".kkkkkkkkkkkkkkkkkk.","","","",""],
+ "sp_dust":["","..........k.........",".........kGk........",".........kGk........","........kGGgk.......","........kGGgk...k...",".......kGGggk..kGk..","....kkkGGGgggkkkGgk.","..kkGGGGwwggggookgk.","...kkggggggggookk.k.","......kkgggookk.....",".......kggook.......","...k...kggok........","..kGk...kgok........",".kGwgk..kgok........","..kgk....kk...k.....","...k.........kGk....","............kGwgk...",".............kgk....","..............k....."],
+ "sp_xp":["","...kkkkkkkkkkkkkkk..","..kdRRRRRRRRRRRRRRk.","..kdrrrrrrrrrrrrrrk.","..kdrrrrGGGGrrrrrrk.","..kdrrrGGGGGGrrrrrk.","..kdrrGGggggGGrrrrk.","..kdrrGgggggggGrrrk.","..kdrrGgggggGggrrrk.","..kdrrggggggooorrrk.","..kdrrrgggggorrrrrk.","..kdrrrwwwwwrrrrrrk.","..kdrrrWWWWWrrrrrrk.","..kdrrrrrrrrrrrrrrk.","..kdrrrrrrrrrrrrrrk.","..kdwwwwwwwwwwwwwwk.","..kdWWWWWWWWWWWWWWk.","..kdddddddddddddddk.","...kkkkkkkkkkkkkkk..",""],
+ "sp_mark":["..kkkkk......kkkkk..","..kBbbnk....kBbbnk..","...kBbbnk..kBbbnk...","....kBbbnkkBbbnk....",".....kBbbnbbbnk.....","......kkkkkkkk......","....kkGGGGGGGGkk....","...kGGggggggggook...","..kGggggrrrrggggok..","..kGggrrRRrrrrggok..","..kGggrRrwwrrrggok..","..kGggrrwwwwrrggok..","..kGggrrwwwwrdggok..","..kGggrrrwwrddggok..","..kGggggrrddggggok..","...kGggggggggggok...","...kkooggggggookk...",".....kkoooooo"+"kk.....","......kkkkkkkk......",""],
+ "sp_coin":["","","......kkkkkkkk......","....kkGGGGGGGGkk....","...kGGgggggggggGk...","..kGgggggwwgggggok..",".kGggggggwwggggggok.",".kGgggggwwwwgggggok.","kGggwwwwwwwwwwwwggok","kGgggwwwwwwwwwwgggok","kGggggwwwwwwwwggggok","kGggggwwwwwwwwggggok","kGgggwwwwggwwwwgggok",".kGggwwwggggwwwggok.",".kGggwggggggggwggok.","..kGgggggggggggook..","...kooggggggggook...","....kkooooooookk....","......kkkkkkkk......",""],
+ "sp_chest":["","","","...kkkkkkkkkkkkkk...","..kMMMMMMMMMMMMMMk..",".kMmmgmmmmmmmmgmmhk.",".kMmmgmmmmmmmmgmmhk.",".kMmmgmmmmmmmmgmmhk.",".kGGGGGGGkkGGGGGGok.",".kooooookGgkoooooook".slice(0,19)+".",".kMmmgmmkggkmmgmmhk.",".kmmmgmmkkkkmmgmmhk.",".kmmmgmmmmmmmmgmmhk.",".kmmmgmmmmmmmmgmmhk.",".kmmmgmmmmmmmmgmmhk.",".khhhohhhhhhhhohhhk.","..kkkkkkkkkkkkkkkk..","","",""],
+ "sp_chestx":["....G....w....G.....",".G.......G.......w..","...kkkkkkkkkkkkkk...","..khhhhhhhhhhhhhhk..",".khmmommmmmmmmommhk.",".kkkkkkkkkkkkkkkkkk.",".kwGwGGwwGGwwGGwGwk.",".kGGwGGGwGGGGwGGGGk.",".kGGGGGGGkkGGGGGGok.",".kooooookGgkoooooook".slice(0,19)+".",".kMmmgmmkggkmmgmmhk.",".kmmmgmmkkkkmmgmmhk.",".kmmmgmmmmmmmmgmmhk.",".kmmmgmmmmmmmmgmmhk.",".kmmmgmmmmmmmmgmmhk.",".khhhohhhhhhhhohhhk.","..kkkkkkkkkkkkkkkk..","","",""]});
+const S2_CUR={tower:"sp_coin",pvp:"sp_mark"},S2_ART={out:"",title:"",spark:"sp_ticket",dust:"sp_dust",xp:"sp_xp"};
+const s2Pic=(k,c)=>`<i class="s2i${c?" "+c:""}">${PIC(k)}</i>`,s2N=n=>(+n||0).toLocaleString("en-US");
+const s2Kind=it=>it.id.split("_")[1];
+/* who tries the prize on: anybody of ours who has the five girls' kind of sheet */
+const s2Who=()=>{const L=Object.values(G.F).filter(f=>f&&f.canon&&f.camp==="player"&&!f.injury).map(f=>f.id);if(!L.length)L.push("kati");return L.includes(UI.s2w)?UI.s2w:L[0];};
+const s2Wear=(k,px,live)=>`<canvas width="${px*2}" height="${px*2}" style="width:${px}px;height:${px}px" data-sprite="${s2Who()}" data-outfit="${k}" data-mode="${live?"cycle":"guard"}"${live?' data-live="1"':""} aria-hidden="true"></canvas>`;
+const s2Plate=it=>`<span class="s2pl">${esc((/“(.+?)”/.exec(it.n)||[0,it.n])[1])}</span>`;
+/* the picture of a prize */
+const s2Prize=(it,px)=>{const k=s2Kind(it);return k==="out"?s2Wear(it.id,px||72):k==="title"?s2Plate(it):s2Pic(S2_ART[k],"big");};
+/* the prize being saved for: the outfit first, then the title, then the cheapest help of the month */
+function s2Goal(c){const L=SHOP_ITEMS[c]||[],b=shopBal(G,c),it=L.find(x=>x.once&&!shopOwn(G,x.id))||L.filter(x=>x.month&&shopUsed(G,x.id)<x.month).sort((a,q)=>a.cost-q.cost)[0];return it?{it,b,p:Math.min(100,Math.round(b/it.cost*100)),left:Math.max(0,it.cost-b)}:null;}
+function s2GoalHTML(c,back,from){const g=s2Goal(c),C=SHOP_CUR[c];if(!g)return `<button class="s2goal" data-act="shopopen" data-v="${c}${back?":"+back:""}">${s2Pic(S2_CUR[c],"mid")}<span><b>ร้าน${C.n}</b><small>${s2N(shopBal(G,c))}</small></span><i>›</i></button>`;
+  return `<button class="s2goal${g.left?"":" ok"}" data-act="shopopen" data-v="${c}${back?":"+back:""}"><span class="s2gp">${s2Prize(g.it,58)}</span><span><b>${esc(g.it.n)}</b><u class="s2bar"><s style="width:${g.p}%${from!=null?`;--a:${from}%`:""}"${from!=null?' class="go"':""}></s></u><small>${s2Pic(S2_CUR[c])}${g.left?`${s2N(g.b)}/${s2N(g.it.cost)} · อีก ${s2N(g.left)}`:"แลกได้แล้ว!"}</small></span><i>›</i></button>`;}
+const s2Tries=(n,max,t)=>`<div class="s2try"><span class="pips">${Array.from({length:Math.max(max,n)},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span><b>เหลือ ${n} ครั้ง</b><small>${t}</small></div>`;
+const s2Tabs=(L,on,act)=>`<div class="cu-tabs">${L.map(([k,t])=>`<button role="tab" aria-selected="${k===on}" data-act="${act}" data-v="${k}">${t}</button>`).join("")}</div>`;
+const s2Got=L=>`<div class="s2got">${L.filter(Boolean).map(([k,n,t])=>`<span>${s2Pic(k,"mid")}<b>+${n}</b>${t?`<small>${t}</small>`:""}</span>`).join("")}</div>`;
+
+/* ---------- the two shops ---------- */
+const S2_D={spark:()=>`ครบ 40 เลือก SSR ฟรี · มี ${G.spark||0}`,dust:()=>"ใช้สุ่มตู้ค่าย",xp:()=>"EXP +150 ทุกคน",title:()=>"ฉายาค่าย"};
+UPG_MODAL.shop=function(m){const c=m.cur||"tower",C=SHOP_CUR[c],b=shopBal(G,c),L=SHOP_ITEMS[c]||[],big=L.find(x=>s2Kind(x)==="out"),rest=L.filter(x=>x!==big);
+  const btn=it=>{const why=shopCan(G,c,it),own=it.once&&shopOwn(G,it.id);return own?`<span class="cu-l ok">มีแล้ว</span>`:it.month&&shopUsed(G,it.id)>=it.month?`<span class="cu-l">เดือนหน้ามาใหม่</span>`:`<button class="btn sm gold" data-act="shopbuy" data-v="${c}:${it.id}" ${why?"disabled":""} aria-label="แลก ${esc(it.n)} ${it.cost} ${C.n}">${s2Pic(S2_CUR[c])}${s2N(it.cost)}</button>`;};
+  const n=Object.values(G.F).filter(f=>f&&f.canon&&f.camp==="player"&&!f.injury).length;
+  return `<div class="s2 s2shop s2-${c}"><div class="s2h"><h2>ร้าน${C.n}</h2><b class="s2bal">${s2Pic(S2_CUR[c])}${s2N(b)}</b></div>
+    ${big?`<div class="s2big${shopOwn(G,big.id)?" own":""}"><button class="s2st" data-act="s2who" ${n>1?"":"disabled"} aria-label="ลองให้คนอื่นใส่">${s2Wear(big.id,150,1)}${n>1?`<em>แตะเปลี่ยนคน</em>`:""}</button><div><b>${esc(big.n)}</b><small>ใส่ได้ทุกคนในค่าย</small>${shopOwn(G,big.id)?"":`<u class="s2bar"><s style="width:${Math.min(100,Math.round(b/big.cost*100))}%"></s></u><small>${b>=big.cost?"แลกได้แล้ว!":`อีก ${s2N(big.cost-b)}`}</small>`}${btn(big)}</div></div>`:""}
+    <div class="cu-grid s2grid">${rest.map(it=>{const k=s2Kind(it);return `<div class="cut${it.once&&shopOwn(G,it.id)?" full":""}"><div class="s2p">${s2Prize(it)}${it.month?cuPips(it.month-shopUsed(G,it.id),it.month):""}</div><b>${k==="title"?"ฉายาค่าย":esc(it.n)}</b><small>${k==="title"?"โชว์ในสนามพิเศษ":S2_D[k]?S2_D[k]():esc(it.d)}</small>${btn(it)}</div>`;}).join("")}</div></div>
+    <div class="mfoot">${m.back?`<button class="btn" data-act="${m.back.act}" data-v="${m.back.v||""}">กลับ</button>`:`<button class="btn" data-act="closeModal">กลับ</button>`}</div>`;};
+/* a prize that was just bought gets its moment */
+UPG_MODAL.s2won=m=>{const it=(SHOP_ITEMS[m.c]||[]).find(x=>x.id===m.id);if(!it)return "";const k=s2Kind(it);return `<div class="s2 s2won"><div class="s2wp">${k==="out"?s2Wear(it.id,150,1):s2Prize(it)}</div><h2>ได้${esc(it.n)}แล้ว!</h2><p class="meta">${k==="out"?"ไปใส่ได้ที่หน้าตัวละคร แท็บชุด":k==="title"?`ค่ายเราคือ “${esc(G.ptitle||"")}” แล้ว`:S2_D[k]?S2_D[k]():""}</p></div><div class="mfoot"><button class="btn primary" data-act="shopopen" data-v="${m.c}">เยี่ยมเลย</button></div>`;};
+
+/* ---------- Shadow Battles ---------- */
+const s2Dark=n=>String(n||"").replace(/^เงา+/,"");
+const S2_SIL=["kati","mali","rin","ploy","fah","pailin"];
+const s2Face=(id,o,j)=>`<span class="s2f${o?" sh":""}${o&&!id?" sil":""}"><img src="${faceSrc(id||S2_SIL[(hashStr(o.name||"")+j*2)%S2_SIL.length],"angry")}" alt=""></span>`;
+const s2Cmp=(a,b)=>{const d=b-a;return d>1.2?["หนักกว่าเรา","hard"]:d<-1.2?["เบากว่าเรา","easy"]:["สูสี","even"];};
+UPG_MODAL.pvp=function(m){const P=pvpS(G),T=pvpTeam(G),left=Math.max(0,(P.max||PVP_DAY)-P.used),tab=m.tab||"fight",mine=pvpPower(T);
+  const head=`<div class="s2h"><h2>ศึกเงา</h2><b class="s2rt">${s2N(P.r|0)}<small>${P.w|0} ชนะ ${P.l|0} แพ้</small></b></div>${s2Tabs([["fight","ท้าชิง"],["top","อันดับ"]],tab,"pvptab")}`;
+  if(tab==="top"){const D=UI.pvpTop;return `<div class="s2 s2pv">${head}${!D?`<p class="meta center">กำลังโหลดอันดับ…</p>`:D.err?`<p class="meta center">ยังโหลดอันดับไม่ได้ ลองใหม่อีกที</p>`:`<ol class="s2top">${D.top.map((x,i)=>`<li${i<3?` class="t${i+1}"`:""}><b>${i+1}</b><span>${esc(x.name)}</span><em>${s2N(x.r)}</em></li>`).join("")||`<li>ยังไม่มีค่ายในอันดับ</li>`}</ol>${D.me?`<p class="s2me">ค่ายเราอันดับ <b>${D.me.rank}</b> จาก ${D.n}</p>`:""}`}</div><div class="mfoot"><button class="btn" data-act="closeModal">กลับ</button></div>`;}
+  const O=P.opp||[],k=Math.min(UI.s2o||0,Math.max(0,O.length-1)),o=O[k],c=o&&s2Cmp(mine,+o.pw||0),ok=left&&o&&!UI.pvpBusy;
+  const vs=`<div class="s2vs"><div><span class="s2fs">${T.map(f=>s2Face(f.id)).join("")}</span><b>ค่ายเรา</b><small>พลัง ${mine}</small></div><i>VS</i><div class="foe"><span class="s2fs">${o?o.team.map((x,j)=>s2Face(x.id,o,j)).join(""):`<i class="s2q">?</i><i class="s2q">?</i><i class="s2q">?</i>`}</span><b>${o?esc(o.name):UI.pvpBusy?"กำลังหาคู่…":"ยังไม่มีคู่"}</b><small>${o?`พลัง ${o.pw}`:"&nbsp;"}</small></div></div>`;
+  const pick=O.length>1?`<div class="s2ops">${O.map((x,i)=>{const q=s2Cmp(mine,+x.pw||0);return `<button class="${i===k?"on":""}" data-act="s2opp" data-v="${i}" aria-pressed="${i===k}">${s2Face((x.team[0]||{}).id,x,0)}<b>${esc(x.name)}</b><small class="${q[1]}">${q[0]}</small></button>`;}).join("")}</div>`:o?`<p class="s2one ${c[1]}">${c[0]}</p>`:"";
+  return `<div class="s2 s2pv">${head}${vs}${pick}
+    ${s2Got([["sp_mark",PVP_WIN+(P.first?0:PVP_FIRST),P.first?"ถ้าชนะ":"ชนะแรกของวัน"],["sp_mark",PVP_LOSS,"ถ้าแพ้"]])}
+    ${s2Tries(left,PVP_DAY,`ได้วันละ ${PVP_DAY} เก็บได้ไม่เกิน ${PVP_DAY*2}`)}${UI.pvpOff?`<p class="meta center">ออฟไลน์อยู่ สู้กับเงาบอทไปก่อน</p>`:""}
+    ${s2GoalHTML("pvp","pvpopen:fight")}</div>
+    <div class="mfoot s2ft"><button class="btn" data-act="pvpfind" ${left&&!UI.pvpBusy?"":"disabled"}>${o?"หาคู่ใหม่":"หาคู่"}</button><button class="btn" data-act="pvpgo" data-v="${k}:sim" ${ok?"":"disabled"}>จำลองผล</button><button class="btn gold" data-act="pvpgo" data-v="${k}:live" ${ok?"":"disabled"}>${left?"ขึ้นชก!":"พรุ่งนี้มาใหม่"}</button></div>`;};
+{const o=pvpBot;pvpBot=function(){const B=o.apply(this,arguments);B.team.forEach(x=>{x.name=s2Dark(x.name);});return B;};
+ const f=pvpFoe;pvpFoe=function(G,op,i){const id=f.apply(this,arguments),x=G.F[id];if(x){x.name=x.name.replace(/^(เงา){2,}/,"เงา");x.full=x.full.replace(/^(เงา){2,}/,"เงา");}return id;};}
+UPG_MODAL.pvpres=function(m){const {o,res,got,d}=m,win=!!res.win,g=s2Goal("pvp"),before=g?Math.max(0,Math.min(100,Math.round((g.b-got)/g.it.cost*100))):null;
+  return `<div class="s2 s2res ${win?"win":"lose"}"><small>ศึกเงา · ${esc(o.name)}</small><h2>${win?"ชนะเงา!":"แพ้เงา"}</h2><div class="s2log">${(res.log||[]).map(r=>`<span class="${r.w==="A"?"w":r.w==="B"?"l":"d"}"><img src="${faceSrc(r.a,r.w==="A"?"happy":r.w==="B"?"sad":"angry")}" alt=""><b>${r.w==="A"?(r.ko?"น็อก":"ชนะ"):r.w==="B"?"แพ้":"เสมอ"}</b></span>`).join("")}</div>
+    ${s2Got([["sp_mark",got,"ตราศึก"]])}<p class="s2rr">${m.wait?"กำลังส่งผล…":m.off?`เรตติ้งเท่าเดิม ${s2N(pvpS(G).r|0)}`:`เรตติ้ง ${s2N(pvpS(G).r|0)} <b class="${d>=0?"up":"dn"}">${d>=0?"+":""}${d}</b>`}</p>${s2GoalHTML("pvp","pvpopen:fight",before)}</div>
+    <div class="mfoot"><button class="btn" data-act="closeModal">กลับค่าย</button><button class="btn gold" data-act="pvpopen">คู่ต่อไป</button></div>`;};
+
+/* ---------- the tag-team boss: the board before the fight ---------- */
+{const o=UPG_MODAL.raid;UPG_MODAL.raid=function(m){const S=UI.raid&&UI.raid.boss?UI.raid:null,R=rdS(G),B=rdBossOf(G);let h=o.apply(this,arguments);
+  if(S){if(S.done)h=h.replace(/<p>🌟 \+[\s\S]*?<\/p>/,()=>`${s2Got([["sp_coin",S.coins,"เหรียญดาว"],S.dust&&["sp_dust",S.dust,"เศษดาว"]])}<p class="meta">ปฏิกิริยา ${S.react} ครั้ง · ${S.round} ยก</p>`).replace(/(<div class="rdparty">)/,x=>s2GoalHTML("tower","raidopen")+x);return h.replace('class="rdw"','class="rdw s2 s2rd"');}
+  const left=Math.max(0,rdMax(R)-R.tries),paid=R.paid&&R.paid[B.id];
+  return h.replace('class="rdw"','class="rdw s2 s2rd"').replace(/<p class="meta">เลือกทีม[\s\S]*?<\/p>/,()=>`${s2Got([["sp_coin",paid?"55–85":"95–125",paid?"ถ้าล้มได้":"ล้มครั้งแรกสัปดาห์นี้"],paid?null:["sp_dust",20,""]])}<p class="cu-n">เลือก 4 คน ล้มให้ได้ใน ${RD_ROUNDS} ยก</p>`)
+   .replace(/<details class="ladguide">/,x=>`${s2Tries(left,RD_TRIES,`ได้สัปดาห์ละ ${RD_TRIES} เก็บได้ไม่เกิน ${RD_TRIES*2}`)}${s2GoalHTML("tower","raidopen")}${x}`).replace(/เริ่มศึก \(เหลือ \d+ รอบ\)/,left?"เริ่มศึก!":"สัปดาห์หน้ามาใหม่").replace(/<button class="btn primary" data-act="closeModal">ปิด<\/button>/,`<button class="btn" data-act="closeModal">กลับ</button>`);};}
+
+/* ---------- the league: chests on the way ---------- */
+const S2_CH=[[12,30],[24,60],[36,90]];
+{const o=UPG_MODAL.ladder;UPG_MODAL.ladder=function(m){let h=o.apply(this,arguments);if((m.tab||"tower")!=="month")return h;const M=ladMS(G),n=ladStars(M);
+  const bar=`<div class="s2h"><h2>ลีกเซียน</h2><b class="s2bal">${n}<small>/36 ดาว</small></b></div><div class="s2ch"><u class="s2bar"><s style="width:${Math.round(n/36*100)}%"></s></u>${S2_CH.map(([q,d])=>`<span class="${M.chest&&M.chest[q]?"got":n>=q?"on":""}" style="left:${q/36*100}%">${s2Pic(M.chest&&M.chest[q]?"sp_chestx":"sp_chest","mid")}<small>${q} ดาว</small><b>${s2Pic("sp_dust")}${d}</b></span>`).join("")}</div>`;
+  return h.replace(/<div class="ladhead">[\s\S]*?<\/small><\/div>/,()=>bar).replace(/<button class="btn sm gold ladshop"[\s\S]*?<\/button>/,"").replace('class="ladder"','class="ladder s2 s2lg"').replace(/<\/div>\s*<div class="mfoot">/,x=>s2GoalHTML("tower","ladopen:month")+x).replace(/<button class="btn primary" data-act="closeModal">ปิด<\/button>/,`<button class="btn" data-act="closeModal">กลับ</button>`);};
+ const r=UPG_MODAL.ladres;UPG_MODAL.ladres=function(m){return r.apply(this,arguments).replace(/<div class="ladgot">([\s\S]*?)<\/div>/,(x,a)=>{const G2=[...a.matchAll(/<span>🎁 (🌟|✦)? ?\+?(\d+)? ?([^<]*)<\/span>/g)].map(q=>q[2]?[q[1]==="✦"?"sp_dust":"sp_coin",q[2],q[3].replace(/^(เหรียญดาว|เศษดาว) ?/,"").replace(/[()]/g,"")]:null);return G2.every(Boolean)?s2Got(G2):x;});};}
+
+/* ---------- the list of side modes ---------- */
+spHubHTML=function(){const o=arenaOpen(G),P=pvpS(G),pl=Math.max(0,(P.max||PVP_DAY)-P.used),R=o.raid&&rdS(G),B=o.raid&&rdBossOf(G),rl=R?Math.max(0,rdMax(R)-R.tries):0,lg=leagueOn(G),M=lg&&ladMS(G),dream=typeof drS==="function"&&typeof dreamOn==="function"&&dreamOn();
+  const T=(ok,act,v,art,t,s,n)=>`<${ok?"button":"div"} class="s2m${ok?"":" lock"}"${ok?` data-act="${act}" data-v="${v}"`:""}><span class="s2mp">${art}${n?`<em>${n}</em>`:""}</span><b>${t}</b><small>${s}</small></${ok?"button":"div"}>`;
+  const sh=["kati","ploy","fah"].map((id,j)=>s2Face("",{name:"a"},j)).join("");
+  return `<section class="px card sphub s2"><p class="cu-n">ชกเล่นนอกปฏิทิน ไม่เสียสัปดาห์ ไม่เหนื่อย</p><div class="s2ms">
+    ${T(o.pvp,"pvpopen","fight",`<span class="s2fs">${sh}</span>`,"ศึกเงา",o.pvp?`เรตติ้ง ${s2N(P.r|0)}`:"",o.pvp&&pl?`เหลือ ${pl}`:"")}
+    ${T(o.raid,"raidopen","",`<img class="s2bo" src="${ASSET}${B?B.img:"npc_gang_silver.webp"}" alt="">`,"แท็กทีมบอส",o.raid?esc(rdName(G,B)):"เปิดหลังจบฤดูกาลปีที่ 1",rl?`เหลือ ${rl}`:"")}
+    ${lg?T(1,"ladopen","month",s2Pic("sp_chest","big"),"ลีกเซียน",`${ladStars(M)}/36 ดาว · ถึงสัปดาห์ ${LG_WEEKS[1]}`,""):o.league?T(0,"","",s2Pic("sp_chest","big"),"ลีกเซียน",`เปิดสัปดาห์ ${LG_WEEKS[0]}–${LG_WEEKS[1]}`,""):""}
+    ${dream&&o.lad?T(1,"dreamopen","",`<img class="s2bo" src="${faceSrc("coach")}" alt="">`,"ฝันของปู่ชัย",esc(DR_LV[drS(G).lvl||1].n),""):""}</div>
+    ${o.pvp?s2GoalHTML("pvp"):""}${o.raid||lg||o.lad?s2GoalHTML("tower"):""}</section>`;};
+
+/* ---------- the first lesson of a mode: its picture instead of an icon ---------- */
+{const o=UPG_MODAL.sptut;UPG_MODAL.sptut=function(m){const k=m.k,B=k==="raid"&&rdBossOf(G);const pic=k==="raid"?`<img class="s2bo" src="${ASSET}${B.img}" alt="">`:k==="pvp"?`<span class="s2fs">${pvpTeam(G).map(f=>s2Face(f.id)).join("")}</span><i class="s2x">VS</i><span class="s2fs">${pvpTeam(G).map((f,j)=>s2Face("",{name:"a"},j)).join("")}</span>`:k==="league"?["sp_chest","sp_chest","sp_chestx"].map(x=>s2Pic(x,"big")).join(""):"";
+  const h=o.apply(this,arguments);return pic?h.replace(/<span class="sptic">[\s\S]*?<\/span>/,()=>`<div class="s2tp">${pic}</div>`).replace('class="sptut"','class="sptut s2"'):h;};}
+
+Object.assign(ACT,{s2opp:d=>{UI.s2o=+d.v;AU.sfx("ui");render();},
+ s2who:()=>{const L=Object.values(G.F).filter(f=>f&&f.canon&&f.camp==="player"&&!f.injury).map(f=>f.id),i=L.indexOf(s2Who());UI.s2w=L[(i+1)%L.length];AU.sfx("ui");render();}});
+{const po=ACT.pvpopen;ACT.pvpopen=d=>{po(d);const m=UI.modal;if(m&&m.type==="pvp"&&(m.tab||"fight")==="fight"){const P=pvpS(G);if(!(P.opp||[]).length&&P.used<(P.max||PVP_DAY)&&!UI.pvpBusy){UI.s2o=0;pvpFind(G);}}};
+ const pf=ACT.pvpfind;ACT.pvpfind=d=>{UI.s2o=0;pf(d);};
+ const sb=ACT.shopbuy;ACT.shopbuy=d=>{const [c,id]=String(d.v).split(":"),b=shopBal(G,c),bk=UI.modal&&UI.modal.back;sb(d);if(shopBal(G,c)<b){document.querySelectorAll(".toast").forEach(e=>e.remove());UI.modal={type:"s2won",c,id,back:bk};render();if(typeof grConf==="function"&&!JUICE_RM())setTimeout(()=>{const e=document.querySelector(".s2wp");if(e){const r=e.getBoundingClientRect();grConf(r.left+r.width/2,r.top+r.height/2,30);}},120);}};}
+
+/* ================= v1.91.582 (Man, 29 Dec 2026): "Pa Piak's show once a month … many different questions that never repeat, cheeky ones and lots about the world of Muay Thai (soft power)" =================
+   [question, [right answer, three others], fact, kind] — k cheeky · m Muay Thai · s Thai soft power. The first answer is always the right one here (the show shuffles them).
+   "r" = the community radio reads that fact out in the news bar on the camp page; whoever listened meets it again on the show. Facts checked against embassy / IOC / IFMA / Guinness / newspaper pages on 29 Dec 2026. */
+const QB_T=[[
+["อะไรเอ่ย โดนเตะทุกวัน แต่ไม่เคยเตะกลับ?",["กระสอบทราย","ครูแดง","ตู้เย็น","หมอนข้าง"],"","k"],
+["อะไรเอ่ย ขึ้นเวทีทุกคู่ แต่ไม่เคยชนะสักไฟต์?",["กรรมการ","คนขายน้ำ","เชือกเส้นที่สาม","พัดลม"],"","k"],
+["นักมวยแบบไหนไม่เคยแพ้เลย?",["คนที่ยังไม่เคยขึ้นชก","คนที่ผูกเชือกแน่น","คนที่ปิดมือถือหนี","คนที่หน้าตาดีที่สุด"],"","k"],
+["ทำไมนักมวยต้องใส่นวมสองข้าง?",["เพราะมีสองมือ","เพราะซื้อหนึ่งแถมหนึ่ง","เพราะข้างเดียวเหงา","เพราะกรรมการชอบเลขคู่"],"","k"],
+["นายขนมต้มเป็นญาติกับขนมครกไหม?",["ไม่เกี่ยวกันเลย","เป็นลูกพี่ลูกน้อง","เคยอยู่ค่ายเดียวกัน","ขอโทรถามขนมครกก่อน"],"นายขนมต้มเป็นนักมวยสมัยอยุธยา ส่วนขนมครกอยู่หน้าโรงเรียน","k"],
+["ตีสอง ไฟดับ เตะอะไรเจ็บที่สุด?",["ขาเตียง","เป้าล่อ","กระสอบทราย","ลม"],"","k"],
+["ครกหน้าเวทีรายการนี้มีกี่ใบ?",["เจ็ดใบ","หกใบครึ่ง","แปดใบ","ยังไม่ได้ล้าง"],"ชื่อรายการก็บอกอยู่ครับ","k"],
+["คู่ชกบอกว่า “เดี๋ยว ขอผูกเชือกรองเท้าก่อน” ควรทำอย่างไร?",["อย่าหลงกล มวยไทยชกเท้าเปล่า","ก้มลงช่วยผูก","รอให้ผูกสองชั้น","ผูกของตัวเองด้วย"],"บนเวทีมวยไทยชกเท้าเปล่า ใส่ได้แค่ปลอกรัดข้อเท้า","k","r"],
+["ครูมวยถือ “เป้าล่อ” ไว้ทำอะไร?",["รับหมัดรับเตะตอนซ้อม","ล่อแมว","หนุนนอน","ใส่ข้าวกลางวัน"],"","m"],
+["นักมวยพันมือก่อนใส่นวมเพื่ออะไร?",["ป้องกันมือและข้อมือ","กันมือหนาว","จดโพยคำตอบ","ให้นวมดูอ้วน"],"","m"],
+["“เงินอัดฉีด” ในวงการมวยคืออะไร?",["เงินพิเศษให้นักมวยที่ชกดี","ค่าสูบลมกระสอบ","ค่าฉีดยุงในค่าย","เงินทอนจากร้านค้า"],"","m"],
+["“มวยรอง” คือใคร?",["ฝ่ายที่คนมองว่าน่าจะแพ้","คนที่มานั่งรอคิว","นักมวยที่ทำรองเท้าหาย","น้องชายของแชมป์"],"","m"],
+["“ชกลม” คือการซ้อมแบบไหน?",["ออกอาวุธโดยไม่มีคู่","ชกกับพัดลม","ชกบนดาดฟ้า","ชกแล้วท้องอืด"],"","m"],
+["เริ่มยกและหมดยก ใช้เสียงอะไรเป็นสัญญาณ?",["ระฆัง","แตรรถไอติม","ไก่ขัน","เสียงแม่เรียกกินข้าว"],"","m"],
+["แฟนมวยคล้องอะไรให้นักมวยก่อนชก เพื่อให้กำลังใจ?",["พวงมาลัย","สายยาง","ผ้าปูโต๊ะ","หูฟัง"],"","m"],
+["กางเกงผ้านิ่มที่นักท่องเที่ยวใส่กันทั่วไทย คือลายอะไร?",["ช้าง","แมวน้ำ","ครก","หน้าป๋าเปี๊ยก"],"","s"],
+["หลอดเล็ก ๆ ที่คนไทยพกติดตัว เวียนหัวเมื่อไรก็หยิบขึ้นมาสูด คืออะไร?",["ยาดม","ฟันยาง","ปี่ชวา","หลอดน้ำแข็งไส"],"","s"],
+["ผัดกะเพราต้องใส่ใบอะไร?",["กะเพรา","โหระพา","ใบเสร็จ","ใบหน้า"],"โหระพาก็อร่อยครับ แต่ขอให้ไปอยู่จานอื่น","s"],
+["“แคน” เป็นเครื่องดนตรีคู่กับภาคไหน?",["อีสาน","ใต้","ตะวันออก","ภาคบ่าย"],"","s"]
+],[
+["เวทีมวยเป็นสี่เหลี่ยม ทำไมภาษาอังกฤษเรียก ring ที่แปลว่าวง?",["สมัยก่อนคนดูยืนล้อมเป็นวง","คนตั้งชื่อเมา","เดิมเป็นชื่อร้านแหวน","มองจากดาวเทียมแล้วกลม"],"เวทีมวยเรียกว่า ring เพราะสมัยก่อนคนดูยืนล้อมคู่ชกเป็นวงกลม","k","r"],
+["กะทิต้องเตะกระสอบ 200 ที เตะไปแล้วครึ่งหนึ่ง เหลืออีกกี่ที?",["100","200","50","0 เพราะแอบหนี"],"","k"],
+["ตอนวิ่งเช้า มะลิแซงคนที่สองไปได้ ตอนนี้มะลิอยู่ที่เท่าไร?",["ที่สอง","ที่หนึ่ง","ที่สาม","ที่ร้านขนมครก"],"แซงคนที่สอง ก็ได้ที่ของคนที่สองครับ","k"],
+["ยาหม่องที่สนับสนุนรายการนี้ ตราอะไร?",["มวยล้ม","มวยลุก","ครกร้าว","ป๋าหล่อ"],"ยาหม่องตรามวยล้ม ทาแล้วลุกได้!","k"],
+["ระหว่างที่คุณคิดข้อนี้อยู่ นาฬิกาทำอะไร?",["เดินต่อ","หยุดรอ","เดินถอยหลังอย่างเกรงใจ","ออกไปซื้อกาแฟ"],"","k"],
+["อะไรเอ่ย มุมที่ไม่มีใครตั้งใจไป แต่ต้องไปยืนตอนคู่ชกล้ม?",["มุมกลาง","มุมอับ","มุมกาแฟ","มุมมองใหม่"],"คู่ชกล้มเมื่อไร ต้องไปยืนรอที่มุมกลาง กรรมการถึงจะเริ่มนับ","k","r"],
+["นักมวยวิ่งตามถนนตอนเช้ามืด วงการเรียกว่าอะไร?",["โรดเวิร์ก","วิ่งหนีหนี้","ไรเดอร์รอบเช้า","จ็อกกิ้งการกุศล"],"","m"],
+["ข้อไหนเป็นชื่อท่า “ลูกไม้” ของมวยไทยจริง ๆ?",["เถรกวาดลาน","ป้ากวาดซอย","แมวนอนหงาย","ไรเดอร์เลี้ยวผิด"],"“เถรกวาดลาน” คือลูกไม้ที่เตะกวาดขาคู่ชก ไม่ใช่เวรทำความสะอาดวัด","m","r"],
+["ก่อนเริ่มชก ของชิ้นไหนต้องถอดออก?",["มงคล","ประเจียด","กระจับ","ฟันยาง"],"มงคลต้องถอดก่อนชก ส่วนประเจียดผูกแขนชกได้ทั้งไฟต์","m","r"],
+["มวยไทยอาชีพเรียกพิกัดน้ำหนักเป็นหน่วยอะไร?",["ปอนด์","ตารางวา","ถัง","กิโลแมว"],"","m"],
+["“แก้ลำ” ในภาษามวยแปลว่าอะไร?",["ตอบโต้ให้ถูกทางคู่ชก","แก้เชือกนวม","แก้ตัวหลังแพ้","เปลี่ยนกางเกง"],"","m"],
+["หนังไทยเรื่องไหนทำให้ทั้งโลกรู้จัก จา พนม กับมวยไทยโบราณ?",["องค์บาก","แฟนฉัน","สตรีเหล็ก","พี่มาก..พระโขนง"],"หนังเรื่ององค์บาก ปี 2546 ทำให้คนทั้งโลกหันมามองมวยไทยโบราณ","s","r"],
+["ในหนังเรื่องต้มยำกุ้ง พระเอกบุกไปถึงออสเตรเลียเพื่อตามหาอะไร?",["ช้าง","กุ้ง","สูตรต้มยำ","แม่ครัว"],"","s"],
+["ตัวละครมวยไทยร่างยักษ์ใส่ผ้าปิดตาในเกม Street Fighter ชื่ออะไร?",["Sagat","Ryu","Ken","Guile"],"","s"],
+["สะล้อ ซอ ซึง เป็นเครื่องดนตรีของภาคไหน?",["เหนือ","ใต้","อีสาน","กลาง"],"สะล้อ ซอ ซึง เป็นวงดนตรีพื้นเมืองของภาคเหนือ","s","r"],
+["“หนังตะลุง” เป็นการแสดงของภาคไหน?",["ใต้","เหนือ","อีสาน","กลาง"],"","s"],
+["ชาวต่างชาติจะมาเรียนมวยไทยยาว ๆ ขอวีซ่าแบบไหนของไทยได้?",["DTV","VHS","ATM","LED"],"วีซ่า DTV ให้ชาวต่างชาติมาเรียนมวยไทยได้ อยู่ได้ครั้งละ 180 วัน","s","r"]
+],[
+["มวยไทย 5 ยก ยกละ 3 นาที พักยกละ 2 นาที ตั้งแต่ระฆังแรกถึงระฆังสุดท้ายรวมกี่นาที?",["23 นาที","15 นาที","25 นาที","5 นาที"],"ชก 15 นาที พัก 4 ครั้งอีก 8 นาที","k"],
+["มวยแพ้คัดออก 8 คน ต้องชกทั้งหมดกี่คู่ถึงจะได้แชมป์?",["7 คู่","8 คู่","4 คู่","16 คู่"],"แชมป์มีคนเดียว อีก 7 คนต้องแพ้คนละครั้ง","k"],
+["กรรมการสามคนให้คะแนน แดง 49-48, น้ำเงิน 49-48, แดง 49-48 ใครชนะ?",["แดงชนะ ไม่เป็นเอกฉันท์","น้ำเงินชนะ","เสมอกัน","กรรมการลงไปชกกันเอง"],"","k"],
+["อะไรเอ่ย ยิ่งชกยิ่งได้ ยิ่งแพ้ยิ่งเก่ง แต่ซื้อที่ไหนไม่ได้?",["ประสบการณ์","ยาหม่อง","กระสอบทราย","แต้มบัตรสมาชิก"],"","k"],
+["วันนี้ป๋าเปี๊ยกพูดคำว่า “ถะ” ไปแล้วกี่ครั้ง?",["มากเกินไป","ครั้งเดียวพอดี","ไม่เคยพูดเลย","ครึ่งครั้ง"],"ถะถะถะถะถะ… ขอบคุณที่ตั้งใจฟังครับ","k"],
+["มวยโบราณเคยนับ “นวอาวุธ” เก้าอย่าง อาวุธที่เพิ่มจากแปดคืออะไร?",["ศีรษะ","ไหล่","ก้น","ปาก"],"มวยโบราณเคยนับศีรษะเป็นอาวุธที่เก้า ปัจจุบันโขกหัวถือว่าผิดกติกา","m","r"],
+["ข้อไหนเป็นท่ารำไหว้ครูมวยจริง ๆ?",["สาวน้อยประแป้ง","สาวน้อยรอรถ","หนุ่มน้อยล้างจาน","คุณยายหาแว่น"],"“สาวน้อยประแป้ง” เป็นหนึ่งในท่ารำไหว้ครูของมวยลพบุรี","m","r"],
+["ลูกไม้ “ฝานลูกบวบ” ใช้อาวุธอะไร?",["ศอก","เข่า","เท้า","มีดทำครัว"],"ลูกไม้ “ฝานลูกบวบ” คือก้าวเข้าวงในแล้วตีศอก","m","r"],
+["ลูกไม้ “บาทาลูบพักตร์” เอาอะไรไปลูบหน้าคู่ชก?",["ฝ่าเท้า","นวม","แป้งเด็ก","ผ้าเย็น"],"บาทาแปลว่าเท้า พักตร์แปลว่าหน้า “บาทาลูบพักตร์” จึงเป็นท่าเท้าถึงหน้า","m","r"],
+["ดีเซลน้อย ช.ธนะสุกาญจน์ ตำนานมวยร่างสูง ดังด้วยอาวุธอะไร?",["เข่า","หมัด","ศอก","สายตา"],"ดีเซลน้อย ช.ธนะสุกาญจน์ ตำนานมวยร่างสูง ชนะด้วยเข่าจนแทบไม่มีคู่ชก","m","r"],
+["ฝาแฝดของเขาทราย แกแล็คซี่ ที่ได้แชมป์โลกเหมือนกันชื่ออะไร?",["เขาค้อ","เขาใหญ่","เขาเขียว","เขาดิน"],"เขาทรายกับเขาค้อ แกแล็คซี่ เป็นฝาแฝดคู่แรกที่ได้แชมป์โลกมวยสากลทั้งคู่","m","r"],
+["สมรักษ์ คำสิงห์ คว้าเหรียญทองโอลิมปิกที่เมืองไหน?",["แอตแลนตา","ซิดนีย์","เอเธนส์","โคราช"],"สมรักษ์ คำสิงห์ คว้าเหรียญทองโอลิมปิกเหรียญแรกของไทยที่แอตแลนตา ปี 2539","m","r"],
+["อนุสาวรีย์พระยาพิชัยดาบหัก อยู่หน้าศาลากลางจังหวัดไหน?",["อุตรดิตถ์","พิจิตร","สุโขทัย","ภูเก็ต"],"อนุสาวรีย์พระยาพิชัยดาบหัก ยอดนักมวยและนักรบ อยู่หน้าศาลากลางอุตรดิตถ์","m","r"],
+["ปี 2566 คน 3,660 คนมารวมกันที่หัวหินจนได้สถิติโลก เขาทำอะไรพร้อมกัน?",["รำไหว้ครูมวยไทย","ตำส้มตำ","ดมยาดม","หลับกลางวัน"],"คน 3,660 คนรำไหว้ครูพร้อมกันที่หัวหิน เป็นสถิติโลกกินเนสส์เมื่อ 6 กุมภาพันธ์ 2566","s","r"],
+["การแสดงไทยอย่างแรกที่ยูเนสโกขึ้นทะเบียน คืออะไร?",["โขน","โนรา","ลิเก","หมอลำซิ่ง"],"ยูเนสโกขึ้นทะเบียนโขนของไทยปี 2561 ก่อนนวดไทยหนึ่งปี","s","r"],
+["ยูเนสโกขึ้นทะเบียนต้มยำกุ้งปี พ.ศ. ไหน?",["2567","2557","2540","ทุกวันตอนเที่ยง"],"ยูเนสโกขึ้นทะเบียนต้มยำกุ้งเมื่อปลายปี 2567","s","r"],
+["“วันช้างไทย” ตรงกับวันที่เท่าไร?",["13 มีนาคม","6 กุมภาพันธ์","1 เมษายน","วันที่ช้างว่าง"],"วันช้างไทยตรงกับวันที่ 13 มีนาคมของทุกปี","s","r"]
+],[
+["มวยแพ้คัดออก 64 คน ต้องชกทั้งหมดกี่คู่ถึงจะได้แชมป์?",["63 คู่","64 คู่","32 คู่","128 คู่"],"ตกรอบคู่ละคน ต้องตกรอบทั้งหมด 63 คน","k"],
+["เขาทราย แกแล็คซี่ ป้องกันแชมป์โลกได้กี่ครั้ง?",["19 ครั้ง","9 ครั้ง","29 ครั้ง","5 ครั้ง"],"เขาทราย แกแล็คซี่ ป้องกันแชมป์โลก WBA ได้ 19 ครั้งติดต่อกัน แล้วแขวนนวมทั้งเข็มขัด","m","r"],
+["นักกีฬาไทยคนแรกที่ได้เหรียญโอลิมปิกคือใคร?",["พเยาว์ พูนธรัตน์","สมรักษ์ คำสิงห์","โผน กิ่งเพชร","เขาทราย แกแล็คซี่"],"เหรียญโอลิมปิกเหรียญแรกของไทยเป็นเหรียญทองแดงของพเยาว์ พูนธรัตน์ ที่มอนทรีออล ปี 2519","m","r"],
+["แสนศักดิ์ เมืองสุรินทร์ ได้แชมป์โลกมวยสากลในการชกอาชีพครั้งที่เท่าไร?",["ครั้งที่ 3","ครั้งแรก","ครั้งที่ 13","ครั้งที่ 30"],"แสนศักดิ์ เมืองสุรินทร์ เปลี่ยนจากมวยไทยไปชกมวยสากลแค่ไฟต์ที่สาม ก็ได้แชมป์โลก","m","r"],
+["ราโมน เด็กเกอร์ส ที่แฟนมวยไทยเรียก “กังหันลมนรก” มาจากประเทศไหน?",["เนเธอร์แลนด์","อังกฤษ","ฝรั่งเศส","นครนายก"],"ราโมน เด็กเกอร์ส จากเนเธอร์แลนด์ เป็นต่างชาติคนแรกที่ได้รางวัลนักมวยไทยยอดเยี่ยมแห่งปี","m","r"],
+["สหพันธ์มวยไทยนานาชาติ (IFMA) ก่อตั้งปี ค.ศ. ไหน?",["1993","1945","2004","2021"],"สหพันธ์มวยไทยนานาชาติ IFMA ก่อตั้งปี 1993","m","r"],
+["มวยไทยเป็นกีฬาสาธิตในเอเชียนเกมส์ครั้งไหน?",["กรุงเทพฯ 1998","โดฮา 2006","ปูซาน 2002","โตเกียว 1958"],"มวยไทยเคยเป็นกีฬาสาธิตในเอเชียนเกมส์ที่กรุงเทพฯ ปี 1998","m","r"],
+["มวยไทยได้แข่งใน “ยูโรเปียนเกมส์” ครั้งแรกปีไหน?",["2023","2015","1999","2010"],"มวยไทยได้แข่งในยูโรเปียนเกมส์ครั้งแรกปี 2023","m","r"],
+["แม่ไม้มวยไทยท่าแรกในตำรา 15 ท่า ชื่ออะไร?",["สลับฟันปลา","จระเข้ฟาดหาง","หักคอเอราวัณ","ปักลูกทอย"],"แม่ไม้ท่าแรกในตำราคือ “สลับฟันปลา” ใช้หลบหมัดออกวงนอก","m","r"],
+["ลูกไม้ “หนุมานถวายแหวน” ใช้อาวุธอะไร?",["หมัด","เข่า","เท้า","แหวนเพชร"],"ลูกไม้ “หนุมานถวายแหวน” ใช้หมัด ไม่ต้องใช้แหวนจริง","m","r"],
+["“หมื่นมวยมีชื่อ” บรรดาศักดิ์สมัยรัชกาลที่ 5 เป็นของนักมวยสายไหน?",["ไชยา","โคราช","ลพบุรี","ท่าเสา"],"สมัยรัชกาลที่ 5 นักมวยจากไชยาได้บรรดาศักดิ์ “หมื่นมวยมีชื่อ”","m","r"],
+["พระราชบัญญัติกีฬามวยของไทยออกปี พ.ศ. ไหน?",["2542","2488","2510","2566"],"ไทยมีพระราชบัญญัติกีฬามวยตั้งแต่ปี 2542","m","r"],
+["เวทีลุมพินีเปิดอย่างเป็นทางการปี พ.ศ. ไหน?",["2499","2488","2510","2535"],"เวทีลุมพินีเปิดอย่างเป็นทางการเมื่อ 8 ธันวาคม 2499","m","r"],
+["ยูเนสโกขึ้นทะเบียน “นวดไทย” ปี พ.ศ. ไหน?",["2562","2561","2566","2550"],"ยูเนสโกขึ้นทะเบียนนวดไทยปี 2562","s","r"]
+]];
+const QB_AT=QS_Q.map(t=>t.length); /* where the new ones start in every pool: the numbers of the old ones must never move (saves keep them) */
+QB_T.forEach((L,t)=>L.forEach(q=>QS_Q[t].push([q[0],q[1],0,q[2],q[3],q[4]?1:0])));
+/* two that depend on where the player stands: numbers only, worked out when asked */
+QS_Q[1].push(["ถ้าตอบข้อนี้ถูก คุณจะผ่านไปแล้วกี่ข้อ?",m=>[0,-1,1,2].map(d=>String((m.k||0)+1+d)),0,"","k",0]);
+QS_Q[2].push(["ตอนนี้คุณมีเงินในมือเท่าไร?",m=>{const b=m.bank||0;return [b,b+1000,Math.max(500,b-2000),b*2].map(fmt);},0,"","k",0]);
+/* the kind of the older questions */
+const QB_S=/ยูเนสโก|สงกรานต์|ภาพยนตร์/,qbKind=Q=>Q[4]||(QB_S.test(Q[0])?"s":"m");
+/* ---------- the radio: facts in the news bar, and the weekly question ---------- */
+const qbAll=()=>{const o=[];QS_Q.forEach((L,t)=>L.forEach((Q,i)=>{if(Q[5])o.push([t+"."+i,Q]);}));return o;};
+const qbAir=G=>{const S=qsState(G);return S.air||(S.air={});};
+/* this week's three: the ones not heard yet first, the same three all week */
+function qbRadio(G){const A=qbAir(G),w=gameWeek(G),L=qbAll(),r=mulberry32((G.seed||1)*7+w*131);return L.map(([id,Q])=>[(A[id]&&A[id]!==w?1:0)+r()*.99,Q[3]]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1]);}
+function qbHeard(G,t){const h=qbAll().find(x=>x[1][3]===t);if(h){const A=qbAir(G);if(!A[h[0]]){A[h[0]]=gameWeek(G);save();}}}
+/* every third week the radio asks one of the show's own questions (three answers): right or wrong, that one has been heard */
+function qbWeekly(G){const S=qsState(G);S.asked=S.asked||[];let L=[];[0,1].forEach(t=>QS_Q[t].forEach((Q,i)=>{const id=t+"."+i;if(typeof Q[1]!=="function"&&qbKind(Q)!=="k"&&!S.asked.includes(id))L.push([id,Q]);}));if(!L.length){S.asked=[];return qbWeekly(G);}
+  const r=mulberry32((G.seed||1)*11+gameWeek(G)*97),[id,Q]=L[Math.floor(r()*L.length)];S.asked.push(id);const wr=Q[1].filter((_,i)=>i!==Q[2]).slice(0,2),at=Math.floor(r()*3),o=wr.slice();o.splice(at,0,Q[1][Q[2]]);return [Q[0],o,at,id];}
+{const _q=ACT.mquiz;ACT.mquiz=d=>{const m=G.mail.find(x=>x.id===d.v),was=m&&m.done;_q(d);if(m&&!was&&m.done&&m.qid){qbAir(G)[m.qid]=gameWeek(G);save();}};}
+/* ---------- once a month ---------- */
+const QB_GAP=4;
+qsWeekly=function(G){const S=qsState(G);if(G.week<5||G.week>50||!evOpen(G))return;if((G.mail||[]).some(m=>m.ev==="qshow"&&!m.done&&!m.expired))return;if(gameWeek(G)-S.last>=QB_GAP)qsInvite(G);};
+qsInvite=function(G){const S=qsState(G),yk=G.season||1;S.last=gameWeek(G);S.yr[yk]=(S.yr[yk]||0)+1;
+  return addMail(G,{kind:"event",ev:"qshow",from:"สถานีวิทยุชุมชน “มวยบ้านเรา”",title:"ป๋าเปี๊ยกเรียกตัว! รายการประจำเดือน",body:"มวยเด็ดเจ็ดครก กลับมาแล้ว! 20 ข้อ สูงสุด ฿40,000\nใบ้ให้หน่อย: ใครฟังข่าววิทยุมวยอยู่ บางข้อจะคุ้น ๆ",exp:G.week+2});};
+/* v1.91.585: the show pays up to 40,000 now and is called มวยเด็ดเจ็ดครก; an invitation already in the mailbox says so too */
+{const _e=evSettle;evSettle=function(m){if(m&&m.ev==="qshow"&&!m.done&&/100,000/.test(m.body||"")){m.body=m.body.replace("100,000","40,000").replace(/\u0e41\u0e1f\u0e19\u0e1e\u0e31\u0e19\u0e41\u0e17\u0e49/g,"");m.title=String(m.title||"").replace(/\u0e41\u0e1f\u0e19\u0e1e\u0e31\u0e19\u0e41\u0e17\u0e49/g,"");}return _e(m);};}
+
+/* ================= v1.91.582 (Man, 29 Dec 2026): Pa Piak's show, staged again =================
+   "Bring its looks into the new style · no log giving the answer away before he says it (cut the log, nobody reads it) · fun, thrilling, beautiful effects, easy buttons, several tunes, see the steps ·
+    funny helpers, suspense, pressure" and "a slot decides who can be phoned, then the player chooses".
+   The rules, the money, the clock and the state on the letter (m.k, m.bank, m.cq, m.ord, m.used …) are those of quizshow.js; this file only replaces what is seen, heard and tapped. */
+Object.assign(PIC_G,{
+ qz_cut:["....................","...kk..........kk...","..kWwk........kwWk..","..kWwwk......kwwWk..","...kWwwk....kwwWk...","....kWwwk..kwwWk....",".....kWwwkkwwWk.....","......kWwwwwWk......",".......kWwwWk.......","........kggk........",".......kWwwWk.......","......kWwkkwWk......","...kkkRrk..krRkkk...","..kRRRrdk..kdrRRRk..",".kRrkkrrk..krrkkrRk.",".kRk..krk..krk..kRk.",".krk..krk..krk..krk.",".krrkkrdk..kdrkkrrk.","..kdrrdk....kdrrdk..","...kkkk......kkkk..."],
+ qz_aud:["","","..............kk....","............kkRrk...","..........kkRrrrk.g.",".kkkkkkkkkRrrrrrk..g","kwwwwkRRRRrrrrrrk...","kwWWWkRrrrrrrrrrkggg","kwWWWkrrrrrrrrrrk...","kwWWWkrrrrrrrrrrkggg","kWWWWkddddrrrrrrk...",".kkkkkkkkkddrrrrk..g","..kggk....kkddrrk.g.","..kggk......kkddk...","..kgook.......kk....","...kook.............","....kk..............","","",""],
+ qz_phone:["....................","....kkkkkkkkkkkk....","..kkRRRRRRRRRRRRkk..",".kRRrrrrrrrrrrrrRRk.","kRrrrrrrrrrrrrrrrrdk","kRrrrkkkkkkkkkkrrrdk","kRrrdk.kwwwwk.kRrrdk","kddddk.kwwwwk.kddddk",".kkkkkkkkkkkkkkkkkk.","...kRRRRRRRRRRRRk...","..kRrrrwwwwwwrrrdk..","..kRrrwWkwkwWwrrdk..",".kRrrwWwwwwwwWwrrdk.",".kRrrwwkwggwkwwrrdk.",".kRrrwWwwggwwWwrrdk.","kRrrrrwWkwkwWwrrrrdk","kRrrrrrwwwwwwrrrrrdk","kddddddddddddddddddk",".kkkkkkkkkkkkkkkkkk.","...................."],
+ qz_flag:["..kk................",".kggk...............",".kook.kkkkkkk.......",".kmkkkwwwwwwwkkkkk..",".kmkwwwwwwwwwwwwwwk.",".kmkwwwwwwwwwwwwwWk.",".kmkwwwwwwwwwwwwwWk.",".kmkwwwwwwwwwwwwWWk.",".kmkwwwwwwwwwwwwWWk.",".kmkwwwwwwwwwwwWWWk.",".kmkwWWWWwwwwwWWWk..",".kmkWkkkkWWWWWkkk...",".kmkk....kkkkk......",".kmk................",".kmk................",".kmk................",".kmk................",".kmk................",".khk................","..k................."],
+ qz_radio:["..............kk....","............kkgk....","..........kkWkk.....","........kkWkk.......","..kkkkkkWkkkkkkkkk..",".kMMMMMMMMMMMMMMMMk.","kMmmmmmmmmmmmmmmmmhk","kMmkkkkkkmkkkkkkkmhk","kMkwWwWwWkkBBBBBkmhk","kMkWkWkWkkkbbrbbkmhk","kMkwWwWwWkkkkkkkkmhk","kMkWkWkWkkmmmmmmmmhk","kMkwWwWwWkmkkmkkmmhk","kMkWkWkWkkkggkggkmhk","kMmkkkkkkmkookookmhk","kMmmmmmmmmmkkmkkmmhk","khhhhhhhhhhhhhhhhhhk",".kkkkkkkkkkkkkkkkkk.","",""],
+ qz_crown:["","",".........kk.........","........kGGk........","........kGgk........",".kk....kGggok....kk.","kGGk...kGggok...kGgk","kGgkk.kGgggGok.kkgok",".kkGGkkGggggokkGgkk.","..kGggGggrrggoGggk..","..kGgggggrrgggggok..","..kGggggggggggggok..","..kGgrrggbbggrrgok..","..kGgggggggggggook..","..kooooooooooooook..","..kGGGGGGGGGGGGGok..","..kooooooooooooook..","...kkkkkkkkkkkkkk...","",""]});
+
+/* ---------- the music: four rounds, the lock and the slot, all played by the game's own step sequencer ---------- */
+const QZM={
+ qz0:{bpm:118,g:.5,b:[36,0,43,0,36,0,43,45,41,0,48,0,41,0,43,0,43,0,50,0,43,0,50,47,36,0,43,0,36,43,40,38],l:[[72,0,76,79,0,76,0,74,72,0,69,0,72,74,0,0,74,0,79,81,0,79,0,76,74,0,72,0,0,67,69,71],[84,0,83,0,81,0,79,0,81,79,76,0,79,0,0,0,79,0,76,0,74,0,72,0,74,76,79,0,72,0,0,0]],k:"x...x...x...x...",s:"..x...x...x...xx",h:"x.x.x.x.x.x.x.x."},
+ qz1:{bpm:128,g:.5,b:[33,0,33,40,0,33,0,40,29,0,29,36,0,29,0,36,31,0,31,38,0,31,0,38,28,0,28,35,0,40,38,35],l:[[69,0,72,0,76,0,75,76,0,72,0,69,0,0,68,69,71,0,74,0,79,0,78,79,0,76,0,71,0,0,68,0],[81,0,0,79,76,0,79,0,77,0,0,76,72,0,76,0,74,0,0,72,71,0,74,0,76,0,75,76,0,68,71,0]],k:"x..x..x.x..x..x.",s:"....x.......x...",h:"xxx.xxx.xxx.xxxx"},
+ qz2:{bpm:142,g:.5,b:[38,38,50,38,38,38,50,41,34,34,46,34,34,34,46,38,36,36,48,36,36,36,48,40,33,33,45,33,33,33,37,40],l:[[0,0,74,0,77,0,81,0,0,0,74,0,77,0,82,0,0,0,76,0,79,0,84,0,0,0,73,0,76,0,81,0],[86,0,85,86,0,81,0,0,82,0,81,82,0,77,0,0,84,0,83,84,0,79,0,0,81,0,80,81,0,76,73,0]],k:"x.x.x.x.x.x.x.x.",s:"....x..x....x.xx",h:"xxxxxxxxxxxxxxxx"},
+ qz3:{bpm:112,g:.46,b:[33,0,0,0,33,0,0,0,34,0,0,0,34,0,0,0,35,0,0,0,35,0,0,0,36,0,36,0,37,0,37,0],l:[[0,0,0,0,76,0,0,0,0,0,0,0,77,0,0,0,0,0,0,0,78,0,0,0,79,0,0,79,0,80,0,81],[88,0,87,0,88,0,0,0,89,0,88,0,89,0,0,0,90,0,89,0,90,0,0,0,91,0,91,0,92,92,92,92]],heart:1},
+ qzl:{bpm:150,g:.6,roll:1},qzs:{bpm:176,g:.45,arp:[60,64,67,72,76,72,67,64,62,65,69,74,77,74,69,65,64,67,71,76,79,76,71,67,65,69,72,77,81,84,88,91]}};
+function qzStep(A,k,s,t,spb){const M=QZM[k],m=A.music,hz=n=>440*Math.pow(2,(n-69)/12),st=s%16;if(s===0)A.qzN=(A.qzN||0)+1;
+  if(M.roll){const n=A.qzR=(A.qzR||0)+1,v=Math.min(1,n/26);for(let i=0;i<3;i++)A.noiseHit(t+spb*i/3,{f:1500+v*900,type:"bandpass",q:.8,dur:.045,peak:.05+v*.2,bus:m});if(n%4===1)A.tone(t,{f:hz(33+Math.min(12,n>>2)),type:"sawtooth",dur:spb*3.8,peak:.05+v*.05,bus:m});if(n%8===1)A.tone(t,{f:78,to:44,dur:.2,peak:.5,bus:m});return;}
+  if(M.arp){const n=M.arp[s];A.tone(t,{f:hz(n),type:"square",dur:spb*.7,peak:.06,bus:m});if(s%2===0)A.noiseHit(t,{f:7000,type:"highpass",dur:.02,peak:.07,bus:m});if(s%4===0)A.tone(t,{f:120,to:60,dur:.09,peak:.35,bus:m});return;}
+  const b=M.b[s],L=M.l[(A.qzN||1)%4===3?1:0][s],hot=A.heat>=2;
+  if(b){A.tone(t,{f:hz(b),type:"triangle",dur:spb*(M.heart?3.6:.95),peak:.34,bus:m});A.tone(t,{f:hz(b),type:"square",dur:spb*(M.heart?3:.6),peak:M.heart?.03:.05,bus:m});}
+  if(M.heart){if(st%8===0)A.tone(t,{f:70,to:42,dur:.17,peak:.75,bus:m});if(st%8===2)A.tone(t,{f:62,to:38,dur:.2,peak:.5,bus:m});A.tone(t,{f:st%2?2300:2900,type:"square",dur:.016,peak:st%4===0?.06:.035,bus:m});if(st===0){const p=[45,46,47,48][s>>3];[p,p+7,p+13].forEach(n=>A.tone(t,{f:hz(n),type:"sawtooth",dur:spb*15,peak:.022,bus:m}));}}
+  else{if(M.k[st]==="x")A.tone(t,{f:118,to:48,dur:.13,peak:.5,bus:m});if(M.s[st]==="x"){A.noiseHit(t,{f:1900,type:"bandpass",q:.8,dur:.085,peak:.26,bus:m});}if(M.h[st]==="x")A.noiseHit(t,{f:8200,type:"highpass",dur:.025,peak:st%4===2?.1:.05,bus:m});
+    if(k==="qz0"&&(st===0||st===8))A.tone(t,{f:st?3100:2650,dur:st?.05:.4,peak:.05,bus:m});}
+  if(L){A.tone(t,{f:hz(L),type:M.heart?"triangle":"square",dur:spb*(M.heart?2.4:.8),peak:M.heart?.09:.06,bus:m});A.tone(t,{f:hz(L+(hot?12:0)),type:"triangle",dur:spb*.9,peak:.09,bus:m});}}
+{const o=AU.startMusic;AU.startMusic=function(k){if(!QZM[k]||this.mode!==k||!this.playing)this.qzR=0;o.apply(this,arguments);const M=QZM[k];if(M&&this.ctx&&SETTINGS.music){this.trkStop(.25);this.heat=0;this.tempo=M.bpm;this.step=0;this.qzN=0;this.music.gain.cancelScheduledValues(this.ctx.currentTime);this.music.gain.setTargetAtTime(M.g,this.ctx.currentTime,.05);}};
+ const p=AU.playStep;AU.playStep=function(s,t,spb){if(QZM[this.mode]){qzStep(this,this.mode,s,t,spb);return;}p.apply(this,arguments);};}
+AU.qz=function(k){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t=this.ctx.currentTime+.01,T=(d,o)=>this.tone(t+d,o),N=(d,o)=>this.noiseHit(t+d,o),h=n=>440*Math.pow(2,(n-69)/12);
+  if(k==="show")[0,1,2,3].forEach(i=>T(.16+i*.09,{f:h(67+i*4),type:"square",dur:.06,peak:.09}));
+  if(k==="lock"){T(0,{f:160,to:52,dur:.34,peak:.8});N(0,{f:900,dur:.12,peak:.4});T(.03,{f:h(57),type:"sawtooth",dur:.5,peak:.1});T(.03,{f:h(58),type:"sawtooth",dur:.5,peak:.08});}
+  if(k==="ta")for(let i=0;i<4;i++)N(i*.1,{f:1700,type:"bandpass",q:2,dur:.05,peak:.28});
+  if(k==="ok"){[60,64,67,72,76,79,84].forEach((n,i)=>T(i*.055,{f:h(n),type:"square",dur:.16,peak:.13}));[72,76,79].forEach(n=>T(.42,{f:h(n),type:"triangle",dur:.6,peak:.18}));N(.42,{f:6000,type:"highpass",dur:.4,peak:.16});}
+  if(k==="ng")[[58,.0],[57,.24],[56,.48],[55,.72]].forEach(([n,d],i)=>T(d,{f:h(n),to:h(n)*(i===3?.82:.97),type:"sawtooth",dur:i===3?.7:.2,peak:.17}));
+  if(k==="beat"){T(0,{f:74,to:42,dur:.16,peak:.9});T(.16,{f:64,to:38,dur:.18,peak:.6});}
+  if(k==="snip"){for(const d of [0,.19]){N(d,{f:5200,type:"highpass",dur:.035,peak:.5});N(d+.06,{f:3400,type:"bandpass",q:3,dur:.05,peak:.5});}T(.42,{f:300,to:70,dur:.35,peak:.25});}
+  if(k==="ring")for(const d of [0,.62])for(let i=0;i<8;i++)T(d+i*.045,{f:i%2?1320:1050,type:"square",dur:.04,peak:.09});
+  if(k==="stop"){T(0,{f:210,to:80,dur:.1,peak:.6});N(0,{f:2600,type:"bandpass",q:2,dur:.05,peak:.35});T(.03,{f:h(79),type:"triangle",dur:.22,peak:.2});}
+  if(k==="safe")[67,72,76,79,84,79,84].forEach((n,i)=>T(i*.1,{f:h(n),type:"square",dur:.14,peak:.12}));
+  if(k==="round"){N(0,{f:5000,type:"highpass",dur:.6,peak:.2});[0,.18].forEach(d=>[1180,1770,2360].forEach((f,i)=>T(d,{f,dur:.9/(i+1),peak:.2/(i+1)})));}};
+
+/* ---------- who can be phoned ---------- */
+const QZ_PPL={
+ coach:{tag:"รู้ลึก แต่เล่ายาว"},kati:{tag:"มั่นใจไว้ก่อน"},mali:{tag:"เดาด้วยใจ"},rin:{tag:"มีข้อมูล"},ploy:{tag:"รู้แต่ฟอร์มจัด"},fah:{tag:"ฟันธงมั่ว ๆ"},prod_B:{tag:"โหมดหุ่นยนต์"},
+ q_taew:{nm:"ป้าแต๋ว",img:"npc_vendor_red",tag:"รู้ทุกเรื่องในซอย",acc:[.8,.6,.45,.35],hi:["ฮัลโหล! ป้าตำส้มตำอยู่ มือหนึ่งถือครก มือหนึ่งถือสาย พูดมาเลย!"],sure:"โอ๊ย! ข้อนี้ลูกค้าโต๊ะสามเพิ่งเถียงกันเมื่อกี้! {x} สิจ๊ะ!",unsure:"{x} มั้ง… โต๊ะสองบอกอีกอย่าง แต่โต๊ะสองยังไม่จ่ายเงิน ป้าไม่เชื่อ",bye:"ถ้าถูก มาเหมาครกป้านะ! …ไหม้แล้ว! ไก่ไหม้!"},
+ q_nai:{nm:"นายอำเภอ",img:"npc_nai",tag:"ตอบแบบราชการ",acc:[.85,.7,.55,.45],hi:["เรียนผู้เข้าแข่งขัน ที่เคารพ ผมขอกล่าวเปิดสายสั้น ๆ สักสิบห้านาที…"],sure:"ตามหนังสือเวียนที่ผมเพิ่งนึกออก คำตอบคือ {x} ครับ",unsure:"เรื่องนี้ต้องตั้งคณะกรรมการก่อน… แต่เบื้องต้นขอเสนอ {x}",bye:"จึงเรียนมาเพื่อโปรดทราบ …และโปรดอย่าบอกว่าผมเป็นคนบอก"},
+ q_tuy:{nm:"ไอ้ตุ๋ย",fx:.33,img:"npc_thief2",tag:"ไม่เคยรับสายใคร",acc:[.55,.45,.4,.4],hi:["…ใครให้เบอร์นี้มา ตอนนี้ฉันซ่อนอยู่ในโอ่ง พูดเบา ๆ"],sure:"{x} แน่ ฉันเคยแอบฟังครูแดงสอนจากบนหลังคา",unsure:"{x} …ฉันเดานะ แต่ฉันเดาถูกบ่อยเวลาหนี",bye:"ถ้าถูกแบ่งครึ่ง ถ้าผิดเราไม่เคยรู้จักกัน"},
+ q_mom:{nm:"แม่ของมะลิ",img:"npc_mali_mom",tag:"ใจดี แต่ชวนกินข้าว",acc:[.85,.65,.5,.4],hi:["อ้าวลูก! กินข้าวหรือยัง? ออกวิทยุแล้วทำไมไม่บอกแม่ก่อน แม่จะได้ใส่เสื้อใหม่"],sure:"{x} จ้ะลูก มะลิท่องให้แม่ฟังทุกคืน แม่จำได้ก่อนมันอีก",unsure:"แม่ว่า {x} นะ… แต่ลูกกินข้าวก่อนไหม ค่อยตอบ",bye:"เสร็จแล้วแวะมาเอาแกงนะ! แม่ทำไว้หม้อใหญ่!"},
+ q_yai:{nm:"คุณยาย",img:"npc_grandma",tag:"หูไม่ค่อยดี",acc:[.85,.75,.65,.5],hi:["หา? ใครนะ? จะมาซื้อไข่เหรอ? …อ๋อ มวย! พูดดัง ๆ ลูก"],sure:"สมัยยายสาว ๆ ใครก็รู้ {x} ไงลูก ยายเคยจีบกับนักมวยคนหนึ่ง",unsure:"ยายได้ยินไม่ชัด… เอา {x} ก็แล้วกัน มันฟังดูอร่อยดี",bye:"ตกลงเอาไข่กี่ฟอง?"},
+ q_tani:{nm:"นางตานี",img:"npc_tani_smile",tag:"อยู่มาหลายร้อยปี",acc:[.8,.85,.9,.85],when:G=>!!(G.gh&&G.gh.shrine),hi:["(สายซ่า… มีกลิ่นใบตองลอยมาจากโทรศัพท์) เจ้าเรียกข้าหรือ… ข้าไม่มีเบอร์นะ เจ้าโทรติดได้ยังไง"],sure:"เรื่องนี้ข้าเห็นกับตา… {x} ตอนนั้นต้นกล้วยข้ายังสูงแค่เข่า",unsure:"ช่วงนั้นข้าหลับไปสักห้าสิบปี… ข้าว่า {x}",bye:"ชนะแล้วซื้อน้ำแดงมาฝากข้าด้วย… ข้าจะยืนอยู่ข้างหลังเจ้านะ"}};
+for(const k in QZ_PPL)if(QZ_PPL[k].nm)QS_FRIENDS[k]=QZ_PPL[k];
+const qzNm=id=>QZ_PPL[id]&&QZ_PPL[id].nm||(SPK[id]||{name:"ครูแดง"}).name;
+/* a space is the first place a Thai line may break: phrases stay whole */
+const qzPh=t=>esc(t).split(" ").map(w=>`<span>${w}</span>`).join(" ");
+const qzFace=(id,f)=>{const P=QZ_PPL[id];return P&&P.img?`<img class="b" style="--fx:${P.fx||.5}" src="${ASSET}${P.img}.webp" alt="">`:`<img src="${faceSrc(id,f||"happy")}" alt="">`;};
+const qzBody=(id,f)=>{const P=QZ_PPL[id];return P&&P.img?ASSET+P.img+".webp":id==="coach"?ASSET+"coach.png":id==="prod_B"?ASSET+"npc_baiyok_white_"+(f==="surprised"?"surprised":f==="flustered"?"flustered":"happy")+".webp":ASSET+id+"_fight_happy.webp";};
+QS.friends=function(){const L=["coach","q_taew","q_nai","q_tuy","q_mom","q_yai"];for(const id of ["kati","mali","rin","ploy","fah","prod_B"]){const f=G.F[id];if(f&&(inCamp(G,id)||(f.bond||0)>=40))L.push(id);}if(QZ_PPL.q_tani.when(G))L.push("q_tani");return L;};
+const QZ_RING=["“หมายเลขที่ท่านเรียก กำลังซ้อมเตะอยู่ กรุณาถือสายสักครู่ค่ะ”","“ฮัลโหล ร้านข้าวมันไก่ค่ะ…” …ป๋าโทรผิดครับ ขอโทษครับ","(ตู๊ด… ตู๊ด… มีเสียงกระสอบทรายดังมาก่อนเสียงคน)","“ยอดเงินของท่านเหลือ… ศูนย์บาท” …สถานีจ่ายให้ก่อนก็ได้ครับ"];
+const QZ_CUT=[["ทีมงานเอากรรไกรตัดหญ้ามาแล้วครับ! ฉับ! ฉับ!"],["แมวส้มเดินผ่านบอร์ดคะแนน… เหยียบไปสองข้อพอดี!"],["ป้าแม่บ้านกวาดเวที กวาดติดไปสองข้อครับ!"],["ไก่ชนของสถานีหลุด! จิกหายไปสองข้อเลย!"]].map(x=>x[0]);
+const QZ_AUD=["ขอเสียงคนดูทั้งสิบสองคน! กดโหวตได้เลย!","คนดูครับ! ใครหลับอยู่ปลุกกันด้วย โหวตได้!","ห้องส่งโหวต! คุณป้าแถวสอง กดครั้งเดียวพอนะครับ"];
+const QZ_RD=["วอร์มอัพ","เริ่มร้อน","ของจริง","ยกสุดท้าย"],QZ_RS=["ข้อง่าย ๆ ครกยังไม่ทันอุ่น","ตั้งแต่ข้อนี้ มีคนเหงื่อออกแล้วครับ","พลาดตอนนี้ คนทั้งตำบลรู้","สี่หมื่นบาทอยู่ข้างหน้านี้เอง!"];
+const QZ_K={m:"มวยไทย",s:"ซอฟต์พาวเวอร์",k:"ข้อกวน"},QZ_PC="#qshow";
+
+/* ---------- the stage ---------- */
+QS.q=function(){const m=this.m();if(!m||!m.cq)return null;const [t,i]=m.cq.split(".").map(Number),Q=QS_Q[t]&&QS_Q[t][i];return Q?{q:Q[0],o:typeof Q[1]==="function"?Q[1](m):Q[1],a:Q[2],x:Q[3]||"",t,k:qbKind(Q),r:!!qbAir(G)[m.cq]}:null;};
+/* never the same question twice until a pool is empty; every round of five mixes Muay Thai, soft power and one cheeky one, and what the radio read out comes up sooner */
+QS.draw1=function(){const m=this.m(),t=qsTier(m.k),S=qsState(G),key="t"+t,A=qbAir(G);S.seen[key]=S.seen[key]||[];const all=QS_Q[t].map((_,i)=>i);let pool=all.filter(i=>!S.seen[key].includes(i));if(!pool.length){S.seen[key]=[];pool=all;}
+  const want=["m","k","s","m",""][(m.k||0)%5],rad=pool.filter(i=>A[t+"."+i]),k=want?pool.filter(i=>qbKind(QS_Q[t][i])===want):pool,L=rad.length&&Math.random()<.45?rad:k.length?k:pool,i=this.pick(L);
+  S.seen[key].push(i);m.cq=t+"."+i;m.ord=this.shuf([0,1,2,3]);m.cut=null;m.aud=null;m.hint=null;save();};
+Object.assign(QS,{
+ music(k){try{AU.startMusic(k);}catch(e){}},snd(k){try{AU.qz(k);}catch(e){}},
+ /* a pause the player may cut short by tapping the stage */
+ wait(ms,fn){clearTimeout(this.wt);this.wf=fn;this.w0=performance.now();this.wt=setTimeout(()=>this.hurryUp(1),JUICE_RM()?Math.min(ms,500):ms);},
+ hurryUp(force){const f=this.wf;if(!f||!force&&performance.now()-this.w0<350)return;clearTimeout(this.wt);this.wf=null;if(this.st)f();},
+ mount(){let el=document.getElementById("qshow");if(!el){el=document.createElement("div");el.id="qshow";document.body.appendChild(el);}el.className="mgame qz";
+  el.onclick=e=>{const b=e.target.closest("[data-qs]");if(!b){this.hurryUp();return;}if(b.disabled||performance.now()<(this.armAt||0))return;this.act(b.dataset.qs,b.dataset.v);};},
+ open(m){if(!m.st){m.st=1;m.k=0;m.bank=0;m.used={};}m.used=m.used||{};clearTimeout(this.wt);this.wf=null;this.lastQk=null;this.st={mid:m.id,phase:m.cq?"q":"intro",host:m.cq?"smile":"excited",cam:"host",me:"smile",say:""};const S=this.st,L=this.introLines();
+  S.say=m.cq?"กลับมาแล้ว! ข้อเดิมนะครับ นาฬิกาเดินต่อเลย!":this.fill(L[Math.min(L.length-2,1)]);if(m.cq)S.left=QS_TIME[qsTier(m.k)]*1000;save();this.mount();this.draw();this.music("qz"+qsTier(m.k||0));try{AU.stPre();}catch(e){}if(m.cq){S.fresh=0;this.startTimer();}else this.snd("round");},
+ close(){this.stopTimer();clearTimeout(this.wt);clearTimeout(this.gr);this.wf=null;const el=document.getElementById("qshow");if(el)el.remove();this.st=null;save();this.music("hub");render();},
+ next(){const S=this.st,m=this.m(),k=m.k||0,t=qsTier(k);if([5,10,15].includes(k)&&S.up!==k){S.up=k;S.phase="tier";S.host="excited";S.cam="host";this.draw();this.snd("round");this.music("qz"+t);this.wait(1900,()=>this.next());return;}
+  this.draw1();Object.assign(S,{phase:"q",cam:"host",host:"smile",me:"normal",react:"",safe:"",heck:null,call:null,busy:0,sel:null,rightD:null,verdict:null,hurried:false,lastSec:null,fresh:1,end:null,step:0,left:QS_TIME[t]*1000,say:this.fill(k===19?QSL.last:k===15?QSL.legend:this.line(QSL.ask[t]))});
+  if(AU.mode!=="qz"+t)this.music("qz"+t);this.draw();S.fresh=0;this.snd("show");clearTimeout(this.gr);const k0=k;this.gr=setTimeout(()=>{if(this.st===S&&S.phase==="q"&&!S.busy&&(this.m()||{}).k===k0&&S.end==null&&!this.tm)this.startTimer();},1500);},
+ startTimer(){this.stopTimer();this.st.end=performance.now()+this.st.left;this.tm=setInterval(()=>this.tick(),100);},
+ tick(){const S=this.st;if(!S||S.phase!=="q"||S.busy){this.stopTimer();return;}const left=S.end-performance.now(),m=this.m(),tot=QS_TIME[qsTier(m.k)]*1000,el=document.getElementById("qshow"),b=el&&el.querySelector(".qz-fuse");
+  const sec=Math.max(0,Math.ceil(left/1000));if(b){b.style.setProperty("--p",Math.max(0,left/tot*100)+"%");const n=b.querySelector("b");if(n&&n.textContent!==String(sec))n.textContent=sec;}
+  if(sec!==S.lastSec&&left>0){S.lastSec=sec;if(sec<=10&&el&&!el.classList.contains("hot")){el.classList.add("hot");AU.heat=2;AU.tempo=Math.round((QZM[AU.mode]||{bpm:AU.tempo}).bpm*1.12);}if(sec<=5){this.snd("beat");buzz(sec<=3?24:12);if(!S.hurried){S.hurried=true;el.classList.add("last");S.host="suspense";const p=el.querySelector(".qz-say p"),im=el.querySelector(".qz-host img");S.say=this.fill(this.line(QSL.hurry));if(p)p.textContent=S.say;if(im)im.src=this.hostSrc();}}else if(sec<=10)AU.sfx("tick");}
+  if(left<=0){this.stopTimer();S.ansLeft=0;S.cam="host";this.music("qzl");S.phase="lock";S.sel=-1;S.host="suspense";S.say="หมดเวลา…";this.draw();this.wait(900,()=>this.reveal(-1));}},
+ hostSrc(){return `${ASSET}qhost_${this.st.host||"smile"}_half.webp`;},
+ pause(){this.stopTimer();clearTimeout(this.gr);},
+ resume(){const S=this.st;if(S&&S.phase==="q"&&!S.busy)this.startTimer();},
+ act(a,v){const S=this.st,m=this.m();if(!S||!m)return;
+  if(a==="start"){AU.sfx("choose");this.next();return;}
+  if(a==="ans"&&S.phase==="q"&&!S.busy){const d=+v;if(m.cut&&m.cut.includes(d))return;S.ansLeft=S.end!=null?S.end-performance.now():S.left;this.pause();const Q=this.q(),big=(m.k+1)%5===0||m.k>=15,ch=`${QS_ABC[d]}. ${Q.o[m.ord[d]]}`,go=(o,ms,f)=>{Object.assign(S,o);this.draw();this.wait(ms,f);};
+   AU.sfx("choose");this.snd("lock");buzz(30);this.music("qzl");const drag=()=>{this.snd("ta");go({cam:"host",host:"suspense",say:this.fill(QS_PICK(QS_DRAG))},big?2100:1350,()=>this.reveal(d));};
+   go({phase:"lock",sel:d,cam:"me",me:"serious",say:QS_PICK(QS_ME.lock)},big?1300:950,()=>{if(big)go({cam:"host",host:"smile",say:this.fill(QS_PICK(QS_TEASE).replace(/\{c\}/g,ch))},2200,()=>go({cam:"me",me:"flustered",say:QS_PICK(QS_ME_TEASE)},1100,drag));else drag();});return;}
+  if(a==="cut"&&S.phase==="q"&&!S.busy&&!m.used.c){m.used.c=1;this.pause();const Q=this.q(),ri=m.ord.indexOf(Q.a),wr=[0,1,2,3].filter(i=>i!==ri),c=this.shuf(wr).slice(0,2);S.busy=1;S.host="excited";S.cam="host";S.say=this.line(QZ_CUT);S.cutFx=c;this.draw();this.snd("snip");buzz([20,120,20]);
+   this.wait(1250,()=>{S.busy=0;S.cutFx=null;m.cut=c;if(m.aud)m.aud=this.audience();save();this.draw();this.resume();});return;}
+  if(a==="aud"&&S.phase==="q"&&!S.busy&&!m.used.a){m.used.a=1;this.pause();m.aud=this.audience();save();S.busy=1;S.audFx=1;S.host="excited";S.cam="host";S.say=this.line(QZ_AUD);this.draw();const E=[...document.querySelectorAll("#qshow .qz-a em")],t0=performance.now();AU.sfx("pop");
+   const jit=()=>{if(this.st!==S||!S.audFx)return;const u=(performance.now()-t0)/1700;E.forEach(e=>{const d=+e.dataset.d,x=u>=1?m.aud[d]:Math.max(2,Math.min(98,Math.round(m.aud[d]*u+(1-u)*Math.random()*70)));e.textContent=x+"%";e.previousElementSibling.style.width=x+"%";});if(u<1){AU.sfx("tick");setTimeout(jit,85);}};jit();
+   this.wait(1800,()=>{S.audFx=0;const top=m.aud.indexOf(Math.max(...m.aud)),h=this.fill(this.line(QSL.heck),{x:QS_ABC[Math.random()<.6?top:this.pick([0,1,2,3].filter(i=>!(m.cut||[]).includes(i)))]}),i=h.indexOf(": ");S.who=i>0?h.slice(0,i):"คนดู";S.say=(i>0?h.slice(i+2):h).replace(/^“|”$/g,"");this.draw();this.snd("stop");this.wait(1700,()=>{S.busy=0;S.who=null;S.say=QS_PICK(QS_AUDC);this.draw();this.resume();});});return;}
+  if(a==="phone"&&S.phase==="q"&&!S.busy&&!m.used.p){m.used.p=1;this.pause();const all=this.shuf(this.friends()),L=all.slice(0,3);S.reel=L.map((id,r)=>[...Array.from({length:9+r*5},(_,i)=>all[(i*3+r)%all.length]),id]);S.pick3=L;S.spun=0;S.phase="slot";S.host="smile";S.cam="host";S.say="หมุนสมุดโทรศัพท์! ใครว่างรับสายบ้างน้า…";save();this.draw();this.music("qzs");
+   [900,1500,2100].forEach((ms,i)=>setTimeout(()=>{if(this.st===S&&S.phase==="slot"&&!S.spun)this.snd("stop");},JUICE_RM()?0:ms));this.wait(2350,()=>{S.spun=1;S.say="ได้มาสามคน! เลือกได้สายเดียวนะครับ";this.draw();this.music("qz"+qsTier(m.k));});return;}
+  if(a==="call"&&S.phase==="slot"&&S.spun){S.call=this.callLines(v);S.call.lines.unshift(null);S.callI=0;S.phase="call";S.cam="fr";if(Math.random()<.4)S.call.lines[0]=QS_PICK(QZ_RING);else{S.call.lines[0]="ตู๊ด… ตู๊ด… ตู๊ด…";}m.hint={id:S.call.id,x:S.call.x,p:S.call.p};save();this.draw();this.snd("ring");this.wait(1500,()=>this.act("callNext"));return;}
+  if(a==="callNext"&&S.phase==="call"){clearTimeout(this.wt);this.wf=null;S.callI++;if(S.callI>=S.call.lines.length){S.phase="q";S.cam="host";S.host="smile";S.say=this.fill(QSL.phoneBack);this.draw();this.resume();}else{this.draw();AU.sfx("pop");}return;}
+  if(a==="quit"&&S.phase==="q"&&!S.busy){this.pause();if(!m.k){S.say=this.fill(QSL.nostart);S.host="wrong";this.draw();this.resume();return;}Object.assign(S,{phase:"quitask",from:"q",cam:"host",host:"suspense",say:this.fill(QSL.quitAsk,{a:m.bank})});this.draw();return;}
+  if(a==="quit"&&S.phase==="right"){Object.assign(S,{phase:"quitask",from:"right",cam:"host",host:"suspense",say:this.fill(QSL.quitAsk,{a:m.bank})});this.draw();return;}
+  if(a==="quitNo"&&S.phase==="quitask"){if(S.from==="right"){this.next();return;}S.phase="q";S.host="excited";S.say="ใจถึง! นี่แหละเจ้าของค่ายมวย! ลุยต่อครับ!";this.draw();this.resume();return;}
+  if(a==="quitYes"&&S.phase==="quitask"){const Q=this.q();S.host="correct";S.me="smile";S.cam="host";S.say=this.fill(this.line(QSL.quit),{a:m.bank});S.fact="";S.post=Q&&S.from==="q"?this.fill(QSL.quitReveal,{c:`${QS_ABC[m.ord.indexOf(Q.a)]}. ${Q.o[Q.a]}`}):"";S.step=1;this.finish(m.bank,"quit");this.cheer();return;}
+  if(a==="go"&&S.phase==="right"){AU.sfx("choose");this.next();return;}
+  if(a==="res"&&S.phase==="end"){S.step=1;S.cam="host";S.say=this.fill(QSL.bye);this.draw();if(S.amt){this.snd("safe");this.count(0,S.amt);}return;}
+  if(a==="close"&&S.phase==="end")this.close();},
+ cheer(){this.music("victory");this.snd("safe");this.count(0,this.st.amt);const f=(x,y,n)=>{if(typeof grConf==="function"&&!JUICE_RM())grConf(x,y,n);};[0,350,800].forEach((d,i)=>setTimeout(()=>{if(this.st)f(innerWidth*[.5,.25,.75][i],innerHeight*.4,34);},d));},
+ count(a,b){const e=document.querySelector("#qshow .qz-cnt");if(!e)return;if(JUICE_RM()){e.textContent=fmt(b);return;}const t0=performance.now(),D=700;let n=0;const f=()=>{if(!e.isConnected)return;const u=Math.min(1,(performance.now()-t0)/D),x=1-Math.pow(1-u,3);e.textContent=fmt(Math.round((a+(b-a)*x)/50)*50);if(++n%5===0)try{AU.coin(Math.min(12,n/4|0));}catch(z){}if(u<1)requestAnimationFrame(f);else e.textContent=fmt(b);};f();},
+ /* the verdict: nothing on the screen gives it away before this moment */
+ reveal(d){const S=this.st,m=this.m(),Q=this.q();if(!Q)return;const ri=m.ord.indexOf(Q.a),ok=d===ri,was=m.bank||0;S.lastQ=Q;S.lastOrd=m.ord;S.lastCut=m.cut;S.sel=d;S.rightD=ri;S.cam="host";S.fact=Q.x;S.react=this.reactTo(d,ok);S.verdict=ok?"ok":d<0?"to":"ng";S.pop=1;AU.heat=0;
+  if(ok){m.k++;m.bank=Math.max(m.bank||0,QS_LAD[m.k-1]);/* a show begun on the old ladder never loses what is in hand */if(m.k>=20){S.host="excited";S.say=this.fill(QSL.win);S.step=1;this.finish(m.bank,"win");S.pop=0;AU.sfx("champ");this.cheer();return;}
+   S.phase="right";S.host="correct";S.say=S.react||this.fill(this.line(QSL.right,QSL.rightShort),{a:m.bank});S.safe=QS_SAFE.includes(m.k-1);if(S.safe)S.say=this.fill(QSL.safeAt[QS_SAFE.indexOf(m.k-1)],{a:m.bank});m.cq=null;save();this.draw();S.pop=0;this.snd("ok");if(S.safe)setTimeout(()=>this.snd("safe"),650);buzz([12,50,12]);this.music("qz"+qsTier(Math.min(19,m.k)));this.count(was,m.bank);
+   const e=document.querySelector("#qshow .qz-a.right");if(e&&typeof grConf==="function"&&!JUICE_RM()){const r=e.getBoundingClientRect();grConf(r.left+r.width/2,r.top,S.safe?40:18);}return;}
+  S.host="wrong";S.me="sad";const sf=qsSafe(m.k),cs=`${QS_ABC[ri]}. ${Q.o[Q.a]}`;S.say=this.fill(this.line(d<0?QSL.timeout:QSL.wrong),{c:cs});S.post=this.fill(sf?QSL.home:QSL.zero,{a:sf});S.step=0;this.finish(sf,"lose");S.pop=0;this.snd("ng");buzz([60,60,120]);try{AU.trkStop(.1);AU.playing&&(AU.mode="qzoff");}catch(e){}},
+ draw(){const S=this.st,el=document.getElementById("qshow"),m=this.m();if(!S||!el||!m)return;const k=m.k||0,ph=S.phase,at=Math.min(19,ph==="right"?k-1:k),t=qsTier(at),qk=ph+":"+k+":"+(S.step||0)+":"+(S.callI||0);if(qk!==this.lastQk){this.lastQk=qk;this.arm(ph==="q"?420:300);}
+  const tall=["intro","tier","slot","call"].includes(ph)||ph==="end"&&S.step||ph==="quitask"&&S.from==="right",shown=ph==="right"||ph==="end"&&!S.step,Q=shown?S.lastQ:this.q(),ord=shown?S.lastOrd:m.ord,cut=(shown?S.lastCut:m.cut)||[],live=ph==="q"&&!S.busy;
+  const steps=`<ol class="qz-st" aria-label="ข้อที่ ${at+1} จาก 20">${QS_LAD.map((a,i)=>`<li class="${i<k?"ok":i===at?"on":""}${QS_SAFE.includes(i)?" sf":""}${i===19?" top":""}">${QS_SAFE.includes(i)?PIC("defense"):i===19?PIC("qz_crown"):""}</li>`).join("")}</ol>`;
+  const money=`<div class="qz-mo"><span>ข้อ <b>${at+1}</b></span><span class="w"><small>${ph==="right"?"ได้แล้ว":"ชิงเงิน"}</small><b${ph==="right"?' class="qz-cnt"':""}>${fmt(QS_LAD[at])}</b></span><span>${qsSafe(k)?`<i>${PIC("defense")}</i>${fmt(qsSafe(k))}`:k?`ในมือ ${fmt(m.bank)}`:""}</span></div>`;
+  const cam=S.cam||"host",who=cam==="fr"?qzNm(S.call.id):cam==="me"?"คุณ"+ME(G):S.who||QS_HOST,line=cam==="fr"?S.call.lines[S.callI]:S.say||"",me=cam==="me"?this.meImg(S.me||"normal"):"";
+  const stage=`<div class="qz-sg"><i class="bm a"></i><i class="bm b"></i><i class="bm c"></i>${cam==="host"?`<div class="qz-host"><img src="${this.hostSrc()}" alt=""></div>`:cam==="me"?`<div class="qz-me">${me?`<img src="${me}" alt="">`:""}</div>`:`<div class="qz-fr"><img style="--fx:${(QZ_PPL[S.call.id]||{}).fx||.5}" src="${qzBody(S.call.id,S.callI<2?"surprised":"happy")}" alt=""></div>`}
+    ${ph==="tier"?`<div class="qz-rd"><small>ยกที่ ${t+1}</small><b>${QZ_RD[t]}</b><p>${QZ_RS[t]}</p></div>`:`<div class="qz-say${line.length>88?" sm":""}"><b>${esc(who)}</b><p>${esc(line)}</p></div>`}
+    <div class="qz-kr">${"<i></i>".repeat(7)}</div>${S.pop&&S.verdict?`<b class="qz-stamp ${S.verdict}">${S.verdict==="ok"?"ถูก!":S.verdict==="to"?"หมดเวลา!":"ผิด!"}</b>`:""}</div>`;
+  let body="";const ask=`<div class="qz-ft two"><button class="qz-b" data-qs="quitYes"><small>กลับบ้านพร้อม</small>${fmt(m.bank)}</button><button class="qz-b go" data-qs="quitNo"><small>ไปต่อ ชิง</small>${fmt(QS_LAD[k])}</button></div>`;
+  if(ph==="intro")body=`<div class="qz-in"><div class="qz-tt"><small>เกมโชว์วิทยุ</small><b>มวยเด็ดเจ็ดครก</b></div><div class="qz-tr"><span>${PIC("qz_crown")}<b>${fmt(QS_LAD[19])}</b><small>ตอบถูก 20 ข้อ</small></span><span>${PIC("defense")}<b>5 · 10 · 15</b><small>จุดปลอดภัย</small></span><span>${PIC("qz_phone")}<b>3 ตัวช่วย</b><small>ใช้ได้อย่างละครั้ง</small></span></div><p class="qz-sp">สนับสนุนโดย น้ำปลาร้าตราครกทอง และยาหม่องตรามวยล้ม</p></div><div class="qz-ft"><button class="qz-b go" data-qs="start">เริ่มเลย!</button></div>`;
+  else if(ph==="end"&&S.step)body=`<div class="qz-end ${S.amt?"":"zero"}"><small>${m.how==="win"?"เซียนมวยตัวจริง!":m.how==="quit"?"พอแค่นี้ก็เท่แล้ว":S.amt?"ได้เงินประกันกลับบ้าน":"กลับบ้านมือเปล่า"}</small><b class="qz-cnt">${fmt(S.amt)}</b><p>ตอบถูก ${k} ข้อ</p>${S.post?`<p class="po">${esc(S.post)}</p>`:""}</div><div class="qz-ft"><button class="qz-b go" data-qs="close">กลับค่าย</button></div>`;
+  else if(ph==="slot")body=`<div class="qz-sl${S.spun?" done":""}">${S.reel.map((R,r)=>`<div class="qz-re"><div class="qz-wn"><div class="qz-sr" style="--n:${R.length-1};--d:${(.9+r*.6).toFixed(1)}s">${R.map(id=>`<span>${qzFace(id)}</span>`).join("")}</div></div>${S.spun?`<b>${esc(qzNm(S.pick3[r]))}</b><small>${QZ_PPL[S.pick3[r]].tag}</small><button class="qz-b" data-qs="call" data-v="${S.pick3[r]}">โทร</button>`:`<b>…</b><small>&nbsp;</small>`}</div>`).join("")}</div>`;
+  else if(ph==="call")body=`${Q?`<div class="qz-q dim"><p>${qzPh(Q.q)}</p></div>`:""}<div class="qz-ft">${S.callI?`<button class="qz-b go" data-qs="callNext">${S.callI>=S.call.lines.length-1?"วางสาย":"ฟังต่อ"}</button>`:`<p class="qz-w">กำลังโทร…</p>`}</div>`;
+  else if(ph==="tier")body="";
+  else if(ph==="quitask"&&S.from==="right")body=`<div class="qz-end"><small>ตอนนี้มีในมือ</small><b>${fmt(m.bank)}</b></div>${ask}`;/* the next question isn't drawn yet, so there is no Q here */
+  else if(Q){const tot=QS_TIME[t]*1000,lf=S.end!=null?S.end-performance.now():S.left||0,sec=Math.max(0,Math.ceil(lf/1000));
+   const ans=`<div class="qz-as">${ord.map((oi,d)=>{const x=cut.includes(d),c=[`c${d}`,x?"gone":"",(S.cutFx||[]).includes(d)?"slice":"",S.sel===d&&ph==="lock"?"lock":"",ph==="lock"&&S.sel!==d?"dim":"",shown&&d===S.rightD?"right":"",shown&&S.sel===d&&d!==S.rightD?"bad":"",shown&&d!==S.rightD&&S.sel!==d?"dim":""].filter(Boolean).join(" ");
+     return `<button class="qz-a ${c}" style="--i:${d}" data-qs="ans" data-v="${d}" ${live&&!x?"":"disabled"}><i>${QS_ABC[d]}</i><span>${x?"":esc(Q.o[oi])}</span>${m.aud&&!x&&!shown?`<u style="width:${S.audFx?0:m.aud[d]}%"></u><em data-d="${d}">${m.aud[d]}%</em>`:""}${m.hint&&m.hint.x===d&&!shown&&!x?`<s class="qz-hf" title="${esc(qzNm(m.hint.id))}">${qzFace(m.hint.id)}</s>`:""}</button>`;}).join("")}</div>`;
+   const life=[["cut","qz_cut","ตัดเหลือ 2",m.used.c],["aud","qz_aud","ถามคนดู",m.used.a],["phone","qz_phone","โทรหาเพื่อน",m.used.p]].map(([a,i,n,u])=>`<button class="qz-l${u?" used":""}" data-qs="${a}" ${u||!live?"disabled":""}>${PIC(i)}<small>${n}</small></button>`).join("");
+   const ctl=ph==="right"?`${S.fact?`<p class="qz-fa">${esc(S.fact)}</p>`:""}<div class="qz-ft two"><button class="qz-b" data-qs="quit"><small>พอแค่นี้</small>${fmt(m.bank)}</button><button class="qz-b go" data-qs="go"><small>ข้อต่อไป ชิง</small>${fmt(QS_LAD[k])}</button></div>`
+     :ph==="end"?`${S.fact?`<p class="qz-fa">${esc(S.fact)}</p>`:""}<div class="qz-ft"><button class="qz-b go" data-qs="res">ดูว่าได้เท่าไร</button></div>`
+     :ph==="quitask"?ask
+     :`<div class="qz-li">${life}<button class="qz-l q" data-qs="quit" ${live?"":"disabled"}>${PIC("qz_flag")}<small>${k?"พอแค่นี้":"กลับบ้าน"}</small></button></div>`;
+   body=`${shown?"":`<div class="qz-fuse${ph==="q"&&!S.busy?"":" off"}" style="--p:${Math.max(0,lf/tot*100)}%"><i><s></s></i><b>${sec}</b></div>`}<div class="qz-q"><em class="k-${Q.k}">${QZ_K[Q.k]}</em>${Q.r?`<em class="ra">${PIC("qz_radio")}วิทยุเคยพูดถึง</em>`:""}<p>${qzPh(Q.q)}</p></div>${ans}${ctl}`;}
+  el.className=`mgame qz t${t} p-${ph} cam-${cam}${S.fresh?" fresh":""}${ph==="q"&&S.hurried?" hot last":""}${S.pop&&S.verdict?" v-"+S.verdict:""}${tall?" tall":""}`;
+  el.innerHTML=`<div class="qz-wr"><div class="qz-hd"><div class="qz-top"><span class="qz-air">ON AIR</span><b>มวยเด็ดเจ็ดครก</b><span class="qz-fm">FM 99.7</span></div>${ph==="intro"?"":steps+money}${stage}</div><div class="qz-bd">${body}</div></div>${S.pop&&S.verdict?`<i class="qz-fl"></i>`:""}`;}
+});
+
 </script>
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="1c80484813";
+var B="7667cce77d";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";

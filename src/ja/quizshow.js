@@ -3,7 +3,7 @@
 // 20 questions up a money ladder to ฿100,000, a timer on each, safe points at Q5/Q10/Q15, walk away any time with what is banked.
 // Lifelines (once each): cut two wrong answers · ask the studio audience · phone someone close (Kru Daeng or a fighter you know).
 // Everything the show needs to resume lives on the mail itself (m.k, m.bank, m.cq, m.ord, m.used…), so a reload never loses a show.
-const QS_LAD=[500,1000,2000,3000,5000,7000,9000,12000,15000,20000,25000,30000,35000,40000,50000,55000,60000,70000,80000,100000];
+const QS_LAD=[200,400,700,1000,2000,2500,3000,4000,5000,7000,8000,9000,11000,13000,15000,18000,21000,25000,30000,40000]; /* v1.91.585 (Man, 29 Dec: "lower it"): 12 shows a year instead of 4, so a year still pays about what it did (top 480k, was 400k) */
 const QS_SAFE=[4,9,14];
 const QS_TIME=[35,40,45,50]; /* v1.91.497 (player feedback 12 Dec: "the timer runs out too fast") — +10 s on every tier, and the clock starts 1.5 s after the question appears */
 const QS_ABC=["A","B","C","D"];
@@ -125,18 +125,18 @@ const QS_Q=[
 
 /* ---------------- host lines (funny on purpose) ---------------- */
 const QSL={
- open:"天下のムエタイファンのみなさん、こんにちは！地域ラジオ「ぼくらのムエタイ」がお送りします…ムエタイ通クイズ！必殺技！七つのぉぉ石臼ぅぅぅ！",
+ open:"全国のムエタイファンの皆さん、こんにちは！コミュニティラジオ「ぼくらのムエタイ」がお送りする…七つの！なな～つの！石臼～！",
  intro:["私がおなじみの司会、ピアック親分です。スーツは三着、十五年着回しています。今日のは洗ってあるやつですよ",
   "本日の挑戦者は{n}さん！ラジオのクイズに当たりすぎて、局からお呼びした、ムエタイジムのオーナーです。でないと賞品の棚が空になりますからね！",
   "番組の提供は、「グローブも突き抜ける香り」の黄金石臼印の発酵魚ソースと、「塗れば十カウント前に立てる」のダウン印の軟膏です",
   "この番組には、ステージの前に石臼が七つ置いてあります。なぜあるのかは聞かないでください…私も知りません。働き始めた時からありました",
   "{n}さんに大きな拍手を！…すごい音ですね。客席には十二人しかいないのに。ありがとうございます"],
- rule:"ルールは簡単。二十問正解で十万バーツ！5、10、15問目は安全地帯。お金をもらってやめるのはいつでもOK。お助けは三つ、使えるのは一回ずつ。師匠の情けと同じで、数に限りがあります！",
+ rule:"ルールはとても簡単。20問正解で四万バーツです！5、10、15問目はセーフポイント。いつでもやめて賞金を持ち帰れます。助っ人は3つ、使えるのは1回ずつ。ムエタイの先生の優しさと同じで、数に限りがあります！",
  ask:[["第{k}問です。簡単です。石臼も笑うくらい簡単です","第{k}問、{a}をかけて！よーく聞いてくださいね","まずは準備運動から。第{k}問です","第{k}問！これを間違えたら、局の前のソムタム屋のおばさんに言いつけますよ"],
   ["第{k}問。汗が出てきました…私のですよ。あなたのじゃありません","第{k}問、{a}をかけて！客席は静まり返り…石臼も静まり返りました","お金が大きくなってきましたよ。第{k}問、カウンターに気をつけて！","第{k}問です。スタッフがガラスの向こうで立って見ています。誰もご飯を食べていません"],
   ["第{k}問！もう第三ラウンドですよ、みなさん。お金は重くなり、石臼は震え始めました","第{k}問、{a}をかけて！最前列のおじさんが姿勢を正しました","第{k}問です。間違えた人の多い問題です。脅しじゃありません。お伝えしただけです"],
   ["第{k}問…もう第五ラウンドです。今も立っている人は本物ですよ","第{k}問、{a}をかけて！！ひと息つかせてください…すぅぅ…よし、聞いてください","第{k}問！これは私も、答えのカードを二回のぞき見しました"]],
- last:"いよいよ最後の問題です！！十万バーツ！！伝説の七つ目の石臼が、ステージの真ん中に運ばれてきました！",
+ last:"いよいよ最後の問題です!! 四万バーツ!! 伝説の七つ目の石臼が、ステージの真ん中に運ばれました！",
  lock:["{c}番ですね…最終回答ですか？ロック！第五ラウンドの首相撲より固くロック！","{c}番…{n}さんの顔をちょっと拝見…まったく読めません。審判より無表情です","答えは{c}番…スタッフさん、太鼓の音をください…ドン…ドン…ドン…","{c}番ですか…ふーむ…（ピアック親分が必要以上に長くあなたの顔を見つめる）","{c}番…一言いいですか……何でもありません。どきどきしてほしかっただけです"],
  right:["せぇぇいかい！大正解！この前の隣のおばさんの宝くじより当たってる！","正解です！！七つの石臼がお祝いに鳴ります。トン、トン、トン！","正解！{n}さん、これで{a}です！推しがKO勝ちしたファンより大きな笑顔ですね","その通り！後ろの列のお客さんが立ち上がりました…ああ、トイレですね。でも拍手はしてくれました","正解です！嬉しくて台本を忘れました…スタッフさん、その札は何ですか…ああ、「続けて」"],
  safe:"安全地帯です！この{a}は確実に持って帰れます。次の答えが「わかりません」でも！",
@@ -146,10 +146,10 @@ const QSL={
  quit:["危ない橋を渡らなければ、けがもしない！五ラウンド前蹴りだけで判定勝ちした選手みたいですね。{n}さん、{a}をどうぞ！","賢い！師匠は言います、退くことを知る者は勝つことを知る…今思いつきましたが、いい言葉でしょう？","お金をもらって、帰って寝ましょう！{a}あれば、ジム全員分の黄金石臼印の発酵魚ソースが買えますよ！"],
  quitReveal:"…ちなみに、続けていたら答えは{c}番でした。ひっひっひ",
  nostart:"まだ一バーツも取っていないのに、もう帰るんですか？スタジオのドアは鍵をかけました。冗談です。でも、一問くらい答えていきませんか",
- win:"十万バァァァツ！！！{n}さんこそ、本物のムエタイ通、七つの石臼の覇者です！七つ目の石臼が、誰もついていないのにひとりでに鳴っています！奇跡だ！",
+ win:"四万バーーーツ!!! {n}さんこそ、本物の七つの石臼マスターです！七つ目の石臼が、誰もついていないのに勝手に鳴った！奇跡です！",
  zero:"手ぶらでお帰りです…でも、ダウン印の軟膏を一瓶差し上げます。心に塗ってくださいね",
  home:"それでも{a}はお持ち帰りです！悪くないですよ。黄金石臼印の発酵魚ソースが一年分買えます",
- bye:"{n}さん、そしてムエタイファンのみなさん、ありがとうございました。また次回お会いしましょう…ムエタイ通クイズ…七つのぉ…石臼ぅぅ！",
+ bye:"{n}さん、そしてムエタイファンの皆さん、ありがとうございました。また次回…七つの…なな～つの…石臼～！",
  cut:"スタッフさん、二つ消してください！…チョキン！チョキン！うるさくてすみません。うちのスタッフは草刈りばさみを使うんです",
  aud:"客席のみなさん、お願いします！ボタンを押してください…（二列目のおばさんが三回押したが、スタッフは止めない）",
  heck:["後ろの列のおじさん：「{x}番だ！わしは1987年から{x}番を応援しとる！」","最前列の子ども：「{x}番！…勘だけど」","ファンのおばさん：「何番でもいいのよ。全部大好きぃぃ！」","バイクタクシーの兄さん：「{x}番です。お客さんの帰りを待ってるんで、手短に頼みます」","屋台のおばさん：「{x}番！当たったら、うちのソムタムも買いに来ておくれよ」"],
@@ -173,7 +173,7 @@ QSL.timeout.push("時間切れです…{n}さんがぴくりとも動かない�
 QSL.safeAt=["最初の安全地帯！{a}は確実にお持ち帰り。一つ目の石臼がうなずきました（スタッフが机を揺らしました）","二つ目の安全地帯！{a}はもうあなたの物。二つ目から六つ目の石臼が動き始めました…机がぐらついているだけかもしれません","最後の安全地帯！{a}！残るは、まだ動かない七つ目の石臼だけ…十五年間、動いていません"];
 QSL.retWin="{n}さんがまた来てくれました！前回は賞金を持っていかれすぎて、局は石臼を一つ売るはめに…冗談です。石臼は七つそろっています";
 QSL.retZero="{n}さんがリベンジに来ました！前回は軟膏をお持ち帰り。もう使い切りましたか？今日ももう一瓶ご用意してあります";
-QSL.retChamp="十万バーツのチャンピオンが帰ってきました！局は倒産しかけましたが、聴取率がよかったので、局長がまた呼べと言いました";
+QSL.retChamp="四万バーツの王者が帰ってきました！局は破産しかけましたが、局長が「視聴率がよかった」と言うので、またお招きしました";
 QSL.campCall=["始める前にお知らせです。{g}さんから局に三回も電話があり、{n}さんのために曲をリクエストしたいと…お嬢さん、この番組はクイズです。リクエストは受けていません","{n}さんのジムから、ガラスの前に応援が来ています…{g}さんは光るボードまで。「がんばれ」と書いてあります。字も合っている。えらい"];
 QSL.fast=["速い！まだ問題を読み終わっていませんよ","審判の笛より速い！自信があるのか、手がすべったのか、どっちですか"];
 QSL.clutch=["残り{s}秒で答えた！心臓が止まるかと思いました","ぎりぎり！スタッフはもう時間切れのボタンに指を当てていましたよ"];
@@ -204,8 +204,8 @@ const QS_FRIENDS={
 /* ---------------- invitation + counting ---------------- */
 function qsState(G){if(!G.qs){const r=(G.mail||[]).filter(m=>m.kind==="quiz"&&m.done&&m.ok).length;G.qs={right:r,used:0,yr:{},last:-99,seen:{},shows:0,best:0};}return G.qs;}
 function qsInvite(G){const S=qsState(G);S.last=gameWeek(G);const yk=G.season||1;S.yr[yk]=(S.yr[yk]||0)+1;
-  return addMail(G,{kind:"event",ev:"qshow",from:"地域ラジオ局「ぼくらのムエタイ」",title:"出演のご招待！ムエタイ通クイズ・七つの石臼",
-    body:"番組のクイズによく正解してくださるので、ピアック親分がご本人に会いたがっています！「ムエタイ通クイズ・七つの石臼」に生出演しませんか。20問正解で最高 ฿100,000（2週間以内にお越しください）",exp:G.week+2});}
+  return addMail(G,{kind:"event",ev:"qshow",from:"地域ラジオ局「ぼくらのムエタイ」",title:"出演のご招待！七つの石臼",
+    body:"ラジオの問題によく正解するので、ピアック親分が会いたがっています！「七つの石臼」の生放送に出ませんか。20問正解で最高฿40,000（2週間以内にお越しください）",exp:G.week+2});}
 function qsWeekly(G){const S=qsState(G);if(G.week<5||G.week>50||!evOpen(G))return;if((G.mail||[]).some(m=>m.ev==="qshow"&&!m.done&&!m.expired))return;
   if(S.right-S.used>=3&&(S.yr[G.season||1]||0)<4&&gameWeek(G)-S.last>=6){S.used+=3;qsInvite(G);}}
 {const _w=xlWeekly;xlWeekly=function(G){_w(G);try{qsWeekly(G);}catch(e){console.error("qshow",e);}};}
@@ -224,7 +224,7 @@ const QS={st:null,tm:null,
   pick(a){return a[Math.floor(Math.random()*a.length)];},
   /* v1.91.144 (Man: "ลองเทสความฮา"): host lines never repeat inside one show, and prefer lines this player has not heard in recent shows */
   line(a,short){const S=this.st,Q=qsState(G);Q.heard=Q.heard||[];const U=S?(S.usedL=S.usedL||[]):[];let c=a.filter(x=>!U.includes(x));if(short&&(!c.length||Math.random()<.45))return this.pick(short);if(!c.length)c=a;const f=c.filter(x=>!Q.heard.includes(x));const r=this.pick(f.length?f:c);U.push(r);Q.heard.push(r);if(Q.heard.length>90)Q.heard.splice(0,Q.heard.length-90);return r;},
-  introLines(){const Q=qsState(G),L=[QSL.open];const ret=Q.shows>0;if(ret)L.push(Q.lastWin>=QS_LAD[19]?QSL.retChamp:Q.lastWin>0?QSL.retWin:QSL.retZero);
+  introLines(){const Q=qsState(G),L=[QSL.open];const ret=Q.shows>0;if(ret)L.push(Q.lastWin===100000||Q.lastWin===QS_LAD[19]?QSL.retChamp:Q.lastWin>0?QSL.retWin:QSL.retZero);
     const g=["kati","mali","rin","ploy","fah","prod_B"].filter(id=>G.F[id]&&inCamp(G,id));if(g.length&&Math.random()<.6)L.push(this.line(QSL.campCall).replace(/\{g\}/g,(SPK[this.pick(g)]||{}).name||""));
     while(L.length<3)L.push(this.line(QSL.intro));L.push(QSL.rule);return L;},
   open(m){if(!m.st){m.st=1;m.k=0;m.bank=0;m.used={};}this.st={mid:m.id,phase:m.cq?"q":"intro",step:0,host:"excited",say:QSL.open,me:"smile"};this.st.intro=this.introLines();
@@ -307,7 +307,7 @@ const QS={st:null,tm:null,
       if(S.phase==="phone")ctl=`<div class="qs-phone"><p class="meta center">誰に電話する？（話している間、時計は止まる）</p><div class="qs-fr">${this.friends().map(id=>`<button class="qs-f" data-qs="call" data-v="${id}"><img src="${faceSrc(id,"happy")}" alt=""><small>${esc((SPK[id]||{name:"クルー・デーン"}).name)}</small></button>`).join("")}</div><div class="qs-foot"><button class="btn ghost" data-qs="phoneBack">電話しない</button></div></div>`;
       if(S.phase==="call"){const c=S.call,nm=(SPK[c.id]||{name:"クルー・デーン"}).name,last=S.callI>=c.lines.length-1;ctl=`<div class="qs-callbox"><img src="${faceSrc(c.id,S.callI===c.lines.length-2?"happy":"flustered")}" alt=""><div><small>📞 ${esc(nm)}</small><p>${esc(c.lines[S.callI])}</p></div></div><div class="qs-foot"><button class="btn primary" data-qs="callNext">${last?"電話を切る ▸":"続ける ▸"}</button></div>`;}
       body=`${info}${timer}<div class="qs-q"><p>${esc(Q.q)}</p></div>${hint}${opts}${ctl}`;}
-    el.innerHTML=`<div class="qs-wrap"><div class="qs-main"><div class="qs-top"><span class="qs-air">● ON AIR</span><h2>ムエタイ通クイズ<br><b>七つの石臼</b></h2><span class="qs-fm">FM 99.7</span></div>${stage}${say}${body}</div>${lad}</div>`;
+    el.innerHTML=`<div class="qs-wrap"><div class="qs-main"><div class="qs-top"><span class="qs-air">● ON AIR</span><h2>ラジオのクイズ番組<br><b>七つの石臼</b></h2><span class="qs-fm">FM 99.7</span></div>${stage}${say}${body}</div>${lad}</div>`;
     S.shake=0;const on=el.querySelector('.qs-lad li.on');if(on&&getComputedStyle(el.querySelector('.qs-lad')).flexDirection==='row-reverse'){const L=on.parentElement;L.scrollLeft=on.offsetLeft-L.clientWidth/2+on.clientWidth/2;}}
 };
 const qsTier=k=>k<5?0:k<10?1:k<15?2:3;
@@ -315,7 +315,7 @@ const qsSafe=k=>{let s=0;for(const i of QS_SAFE)if(i<k)s=QS_LAD[i];return s;};
 
 /* v1.91.153 (Man): the contestant talks back — a sigh, a mutter, a jab at Pa Piak, under the host's line */
 const QS_ME={
- q:["（この問題…選手の出番を待ってる時に、どこかで読んだぞ）","（クルー・デーンに教わった通り、深呼吸…吸って…吐いて…）","（どうしてスタジオの照明は、リングの照明より熱いんだ）","（クルー・デーンは絶対ラジオを聞いてる。変な答えはできない）","（落ち着け…試験じゃない。ただの十万バーツだ）"],
+ q:["（この問題…選手の出番を待ってる時に、どこかで読んだぞ）","（クルー・デーンに教わった通り、深呼吸…吸って…吐いて…）","（どうしてスタジオの照明は、リングの照明より熱いんだ）","（クルー・デーンは絶対ラジオを聞いてる。変な答えはできない）","（落ち着け…試験じゃない。たかが数万バーツだ）"],
  qh:["待って待って、時計がいつもより速くない？親分！","親分、まだ話さないで。ちょっとだけ考えさせて！","（頭の中が、新品のバンデージみたいに真っ白だ）"],
  lock:["もう決めたから…そんなに声を伸ばさなくていいよ、親分","（選手がベルトを懸けて戦う時より、心臓が速い）","親分…お願いだから、答えの前に悲しい顔をしないで","（間違えたら、帰ってから一か月はカティにからかわれる）"],
  right:["ふう…また一問、生き延びた","親分はいつも先に悲しい声を出すんだから。心臓が止まるよ！","正解だ！帰ったらジムのみんなにムーガタをおごろう！","（笑いすぎて歯ぐきが乾いた）","クルー・デーン！聞いてる！？また正解だよ！"],
@@ -323,9 +323,9 @@ const QS_ME={
  aud:["客席に聞こう…今日のお客さんが、ライバルジムの応援団じゃありませんように","（どうして最前列の人は、あんなふうににやにやしてるんだ）"],
  phone:["助けを借りよう…どうか電話に出て","（相手が練習中じゃありませんように）"],
  quitask:["（手の中のお金か…それとも森の鳥か…どうして今聞くんだ、親分）"],
- win:["これ、現実だよね…誰か、つねって！","十万バーツ！ジム中のサンドバッグを新しくできる！"],
+ win:["これ、現実だよね…誰か、つねって！","四万バーツ！ジム中のサンドバッグを新しくできる！"],
  lose:["（長いため息）クルー・デーンに一年中からかわれるな","ふう…まあいいか。少なくともラジオには出られた","この問題は厳しすぎるよ、親分！誰が作ったの！"],
- quit:["今日はここまで。ジムの電気代も払わないといけないし","（勝者の足取りでスタジオを出た…十万バーツは取れなかったけど）"]};
+ quit:["今日はここまで。ジムの電気代も払わないといけないし","（勝者の足取りでスタジオを出た…四万バーツは取れなかったけど）"]};
 {const _d=QS.draw;QS.draw=function(){_d.call(this);try{const S=this.st,m=this.m();if(!S||!m)return;
   const used=m.used||{};const key=S.phase==="end"?(m.how||"lose"):S.phase==="q"?(S.hurried?"qh":used.c&&!S.myC?"cut":used.a&&!S.myA?"aud":"q"):S.phase;
   if(key==="cut")S.myC=1;if(key==="aud")S.myA=1;

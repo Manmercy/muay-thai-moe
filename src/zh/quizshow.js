@@ -3,7 +3,7 @@
 // 20 questions up a money ladder to ฿100,000, a timer on each, safe points at Q5/Q10/Q15, walk away any time with what is banked.
 // Lifelines (once each): cut two wrong answers · ask the studio audience · phone someone close (Kru Daeng or a fighter you know).
 // Everything the show needs to resume lives on the mail itself (m.k, m.bank, m.cq, m.ord, m.used…), so a reload never loses a show.
-const QS_LAD=[500,1000,2000,3000,5000,7000,9000,12000,15000,20000,25000,30000,35000,40000,50000,55000,60000,70000,80000,100000];
+const QS_LAD=[200,400,700,1000,2000,2500,3000,4000,5000,7000,8000,9000,11000,13000,15000,18000,21000,25000,30000,40000]; /* v1.91.585 (Man, 29 Dec: "lower it"): 12 shows a year instead of 4, so a year still pays about what it did (top 480k, was 400k) */
 const QS_SAFE=[4,9,14];
 const QS_TIME=[35,40,45,50]; /* v1.91.497 (player feedback 12 Dec: "the timer runs out too fast") — +10 s on every tier, and the clock starts 1.5 s after the question appears */
 const QS_ABC=["A","B","C","D"];
@@ -125,18 +125,18 @@ const QS_Q=[
 
 /* ---------------- host lines (funny on purpose) ---------------- */
 const QSL={
- open:"天下的泰拳迷，大家好！地方电台“我们的泰拳”为您送上……泰拳迷争霸战！决胜技！七——个——石——臼——！",
+ open:"全国的拳迷朋友们大家好！社区电台“我们的泰拳”欢迎您来到……七个！七——个！石臼——！",
  intro:["我是大家熟悉的主持人皮亚老大，西装只有三套，轮流穿了十五年，今天这套是洗过的哦",
   "今天的挑战者是{n}！因为电台问答答对太多次，所以电台把这位拳馆老板请来了，不然放奖品的架子就要空了！",
   "本节目由“香气穿透拳套”的金石臼牌发酵鱼酱，和“抹了十秒内站起来”的倒地牌药膏赞助播出",
   "本节目的舞台前面，摆着七个石臼，请不要问为什么……我也不知道，从我来上班的时候就在了",
   "请大家给{n}热烈的掌声！……好大声啊，观众席明明只有十二个人，谢谢大家"],
- rule:"规则很简单，答对二十题就有十万铢！第5、10、15题是安全区，随时都可以拿钱走人。求助有三个，每个只能用一次，就跟师傅的情面一样，数量有限！",
+ rule:"规则很简单，答对二十题，四万铢就是你的！第 5、10、15 题是保底点，随时可以停下来拿钱走人。帮手有三个，每个只能用一次，就像拳师的好心，数量有限！",
  ask:[["第{k}题，很简单，简单到连石臼都会笑","第{k}题，挑战{a}！请仔——细听哦","先从热身开始，第{k}题","第{k}题！这题答错的话，我就去跟电台前面卖青木瓜沙拉的阿姨告状哦"],
   ["第{k}题，开始流汗了……是我的汗，不是您的","第{k}题，挑战{a}！观众席一片寂静……石臼也一片寂静","钱越来越大了哦，第{k}题，小心反击！","第{k}题，工作人员都站在玻璃后面看，没有人在吃饭"],
   ["第{k}题！各位，已经第三回合了，钱变重了，石臼也开始发抖了","第{k}题，挑战{a}！最前排的大叔坐直了","第{k}题，这题很多人答错，不是在吓您，只是告诉您一声"],
   ["第{k}题……已经是第五回合了，现在还站着的人，是真材实料哦","第{k}题，挑战{a}！！让我喘口气……嘶……好，请听","第{k}题！这题连我都偷看了两次答案卡"]],
- last:"终于到最后一题了！！十万铢！！传说中的第七个石臼，搬到舞台正中央了！",
+ last:"各位，最后一题了!! 四万铢!! 我们传说中的第七个石臼，已经搬到舞台正中央了！",
  lock:["{c}是吧……最终答案吗？锁定！锁得比第五回合的箍颈还紧！","{c}……让我看看{n}的表情……完全看不出来，比裁判还面无表情","答案是{c}……工作人员，请给鼓声……咚……咚……咚……","{c}啊……嗯……（皮亚老大盯着你的脸，盯得比需要的还久）","{c}……可以让我说一句话吗……没什么，只是想让您心跳加速"],
  right:["答——对了！大正解！比隔壁阿姨上次中的彩票还准！","答对了！！七个石臼一起庆祝，咚、咚、咚！","正确！{n}，这样就有{a}了！笑得比支持的选手KO获胜的粉丝还开心呢","没错！后排的观众站起来了……啊，是去厕所，不过他有鼓掌","答对了！我高兴到忘词了……工作人员，那个牌子写什么……啊，“继续”"],
  safe:"安全区到了！这{a}确定可以带回家，就算下一题回答“我不知道”！",
@@ -146,10 +146,10 @@ const QSL={
  quit:["不走险路，就不会受伤！好像五个回合只用前踢，靠判定赢的选手一样。{n}，{a}请收下！","聪明！师傅说过，知道退的人，才知道赢……刚刚才想到的，不过是句好话吧？","拿了钱，回家睡觉吧！有{a}的话，可以买全馆的人份的金石臼牌发酵鱼酱哦！"],
  quitReveal:"……顺便告诉您，如果继续的话，答案是{c}，嘻嘻嘻",
  nostart:"一铢都还没拿到，就要回去了吗？摄影棚的门我锁起来了，开玩笑的，不过，要不要至少答一题再走？",
- win:"十万——铢！！！{n}才是真正的泰拳迷，七个石臼的霸主！第七个石臼，没有人捣，自己响起来了！是奇迹啊！",
+ win:"四万铢——!!! {n}，你就是真正的七石臼泰拳大师！第七个石臼没人碰，自己就捣起来了！奇迹啊！",
  zero:"两手空空地回去……不过，送您一瓶倒地牌药膏，请抹在心上吧",
  home:"就算这样，{a}还是带回家！不错了哦，可以买一整年份的金石臼牌发酵鱼酱",
- bye:"{n}，还有各位泰拳迷，谢谢大家，我们下次再见……泰拳迷争霸战……七个……石——臼！",
+ bye:"感谢{n}，感谢各位拳迷朋友，我们下次再见……就在七个……七——个……石臼——！",
  cut:"工作人员，请删掉两个！……咔嚓！咔嚓！不好意思有点吵，我们的工作人员用的是割草剪",
  aud:"观众席的各位，拜托了！请按下按钮……（第二排的阿姨按了三次，不过工作人员没有阻止）",
  heck:["后排的大叔：“是{x}！老子从1987年就支持{x}了！”","最前排的小孩：“{x}！……猜的啦。”","粉丝阿姨：“哪个都好！我全部都爱——！”","摩托车司机大哥：“是{x}，我还在等客人回来，麻烦长话短说。”","路边摊阿姨：“{x}！答对的话，也来买我们家的青木瓜沙拉吧！”"],
@@ -173,7 +173,7 @@ QSL.timeout.push("时间到……{n}一动也不动，我还以为画面卡住�
 QSL.safeAt=["第一个安全区！{a}确定带回家，第一个石臼点了点头（是工作人员摇了桌子）","第二个安全区！{a}已经是您的了，第二个到第六个石臼开始动了……也可能只是桌子不稳","最后的安全区！{a}！只剩还没动过的第七个石臼……十五年来，都没有动过"];
 QSL.retWin="{n}又来了！上次奖金被拿走太多，电台只好卖掉一个石臼……开玩笑的，七个石臼都在";
 QSL.retZero="{n}来雪耻了！上次带回去的是药膏，已经用完了吗？今天也准备了一瓶";
-QSL.retChamp="十万铢的冠军回来了！电台差点倒闭，不过收听率很好，所以台长叫我再请一次";
+QSL.retChamp="四万铢冠军回来了！电台差点破产，但台长说收听率很好，所以又把你请来了";
 QSL.campCall=["开始之前有件事要通知。{g}打了三通电话来电台，说想为{n}点歌……小姐，这是问答节目，不接受点歌","{n}的拳馆有人来玻璃前面加油……{g}连发光的牌子都带来了，上面写着“加油”，字也没写错，真棒"];
 QSL.fast=["好快！我题目都还没念完呢","比裁判的哨子还快！是有把握呢，还是手滑了，到底是哪个？"];
 QSL.clutch=["剩{s}秒才回答！我的心脏差点停了","千钧一发！工作人员的手指，都已经放在时间到的按钮上了"];
@@ -204,8 +204,8 @@ const QS_FRIENDS={
 /* ---------------- invitation + counting ---------------- */
 function qsState(G){if(!G.qs){const r=(G.mail||[]).filter(m=>m.kind==="quiz"&&m.done&&m.ok).length;G.qs={right:r,used:0,yr:{},last:-99,seen:{},shows:0,best:0};}return G.qs;}
 function qsInvite(G){const S=qsState(G);S.last=gameWeek(G);const yk=G.season||1;S.yr[yk]=(S.yr[yk]||0)+1;
-  return addMail(G,{kind:"event",ev:"qshow",from:"地方电台“我们的泰拳”",title:"上节目的邀请！泰拳迷争霸战 · 七个石臼",
-    body:"因为您常常答对节目的问答，皮亚老大想见见您本人！要不要来“泰拳迷争霸战 · 七个石臼”上现场节目呢？答对20题最高 ฿100,000（请在2周内前来）",exp:G.week+2});}
+  return addMail(G,{kind:"event",ev:"qshow",from:"地方电台“我们的泰拳”",title:"上节目的邀请！七个石臼",
+    body:"你常常答对我们电台的题目，皮亚老大很想见见你本人！诚邀你参加《七个石臼》现场直播，答对 20 题最高可得 ฿40,000（请在 2 周内前来）",exp:G.week+2});}
 function qsWeekly(G){const S=qsState(G);if(G.week<5||G.week>50||!evOpen(G))return;if((G.mail||[]).some(m=>m.ev==="qshow"&&!m.done&&!m.expired))return;
   if(S.right-S.used>=3&&(S.yr[G.season||1]||0)<4&&gameWeek(G)-S.last>=6){S.used+=3;qsInvite(G);}}
 {const _w=xlWeekly;xlWeekly=function(G){_w(G);try{qsWeekly(G);}catch(e){console.error("qshow",e);}};}
@@ -224,7 +224,7 @@ const QS={st:null,tm:null,
   pick(a){return a[Math.floor(Math.random()*a.length)];},
   /* v1.91.144 (Man: "ลองเทสความฮา"): host lines never repeat inside one show, and prefer lines this player has not heard in recent shows */
   line(a,short){const S=this.st,Q=qsState(G);Q.heard=Q.heard||[];const U=S?(S.usedL=S.usedL||[]):[];let c=a.filter(x=>!U.includes(x));if(short&&(!c.length||Math.random()<.45))return this.pick(short);if(!c.length)c=a;const f=c.filter(x=>!Q.heard.includes(x));const r=this.pick(f.length?f:c);U.push(r);Q.heard.push(r);if(Q.heard.length>90)Q.heard.splice(0,Q.heard.length-90);return r;},
-  introLines(){const Q=qsState(G),L=[QSL.open];const ret=Q.shows>0;if(ret)L.push(Q.lastWin>=QS_LAD[19]?QSL.retChamp:Q.lastWin>0?QSL.retWin:QSL.retZero);
+  introLines(){const Q=qsState(G),L=[QSL.open];const ret=Q.shows>0;if(ret)L.push(Q.lastWin===100000||Q.lastWin===QS_LAD[19]?QSL.retChamp:Q.lastWin>0?QSL.retWin:QSL.retZero);
     const g=["kati","mali","rin","ploy","fah","prod_B"].filter(id=>G.F[id]&&inCamp(G,id));if(g.length&&Math.random()<.6)L.push(this.line(QSL.campCall).replace(/\{g\}/g,(SPK[this.pick(g)]||{}).name||""));
     while(L.length<3)L.push(this.line(QSL.intro));L.push(QSL.rule);return L;},
   open(m){if(!m.st){m.st=1;m.k=0;m.bank=0;m.used={};}this.st={mid:m.id,phase:m.cq?"q":"intro",step:0,host:"excited",say:QSL.open,me:"smile"};this.st.intro=this.introLines();
@@ -307,7 +307,7 @@ const QS={st:null,tm:null,
       if(S.phase==="phone")ctl=`<div class="qs-phone"><p class="meta center">要打给谁呢？（通话时时间会暂停）</p><div class="qs-fr">${this.friends().map(id=>`<button class="qs-f" data-qs="call" data-v="${id}"><img src="${faceSrc(id,"happy")}" alt=""><small>${esc((SPK[id]||{name:"丹师傅"}).name)}</small></button>`).join("")}</div><div class="qs-foot"><button class="btn ghost" data-qs="phoneBack">不打了</button></div></div>`;
       if(S.phase==="call"){const c=S.call,nm=(SPK[c.id]||{name:"丹师傅"}).name,last=S.callI>=c.lines.length-1;ctl=`<div class="qs-callbox"><img src="${faceSrc(c.id,S.callI===c.lines.length-2?"happy":"flustered")}" alt=""><div><small>📞 ${esc(nm)}</small><p>${esc(c.lines[S.callI])}</p></div></div><div class="qs-foot"><button class="btn primary" data-qs="callNext">${last?"挂断电话 ▸":"继续 ▸"}</button></div>`;}
       body=`${info}${timer}<div class="qs-q"><p>${esc(Q.q)}</p></div>${hint}${opts}${ctl}`;}
-    el.innerHTML=`<div class="qs-wrap"><div class="qs-main"><div class="qs-top"><span class="qs-air">● ON AIR</span><h2>泰拳迷争霸战<br><b>七个石臼</b></h2><span class="qs-fm">FM 99.7</span></div>${stage}${say}${body}</div>${lad}</div>`;
+    el.innerHTML=`<div class="qs-wrap"><div class="qs-main"><div class="qs-top"><span class="qs-air">● ON AIR</span><h2>电台问答节目<br><b>七个石臼</b></h2><span class="qs-fm">FM 99.7</span></div>${stage}${say}${body}</div>${lad}</div>`;
     S.shake=0;const on=el.querySelector('.qs-lad li.on');if(on&&getComputedStyle(el.querySelector('.qs-lad')).flexDirection==='row-reverse'){const L=on.parentElement;L.scrollLeft=on.offsetLeft-L.clientWidth/2+on.clientWidth/2;}}
 };
 const qsTier=k=>k<5?0:k<10?1:k<15?2:3;
@@ -315,7 +315,7 @@ const qsSafe=k=>{let s=0;for(const i of QS_SAFE)if(i<k)s=QS_LAD[i];return s;};
 
 /* v1.91.153 (Man): the contestant talks back — a sigh, a mutter, a jab at Pa Piak, under the host's line */
 const QS_ME={
- q:["（这题……在等选手上场的时候，好像在哪里读过）","（照丹师傅教的，深呼吸……吸……吐……）","（为什么摄影棚的灯，比拳台的灯还热啊）","（丹师傅一定在听电台，不能乱回答）","（冷静……这不是考试，只是十万铢而已）"],
+ q:["（这题……在等选手上场的时候，好像在哪里读过）","（照丹师傅教的，深呼吸……吸……吐……）","（为什么摄影棚的灯，比拳台的灯还热啊）","（丹师傅一定在听电台，不能乱回答）","（冷静……这不是考试，只是几万铢而已）"],
  qh:["等等等等，时钟是不是走得比平常快？老大！","老大，先别说话，让我想一下就好！","（脑袋一片空白，跟全新的缠手带一样）"],
  lock:["我已经决定了……不用把声音拖那么长啦，老大","（心跳比选手争腰带的时候还快）","老大……拜托，公布答案之前不要露出悲伤的表情","（要是答错，回去会被卡蒂笑一个月）"],
  right:["呼……又活过一题了","老大每次都先发出悲伤的声音，心脏会停的！","答对了！回去请全馆的人吃烤肉火锅吧！","（笑到牙龈都干了）","丹师傅！有在听吗！？又答对了！"],
@@ -323,9 +323,9 @@ const QS_ME={
  aud:["问观众吧……希望今天的观众，不是对手拳馆的应援团","（为什么最前排的人，笑得那么诡异）"],
  phone:["求救吧……拜托，接电话","（希望对方不是正在练习）"],
  quitask:["（是手上的钱……还是林子里的鸟……为什么现在问啊，老大）"],
- win:["这是真的吧……谁来捏我一下！","十万铢！全馆的沙袋都可以换新的了！"],
+ win:["这是真的吧……谁来捏我一下！","四万铢！全馆的沙袋都可以换新的了！"],
  lose:["（长长的叹气）会被丹师傅笑一整年吧","呼……算了，至少上过电台了","这题太难了吧，老大！是谁出的！"],
- quit:["今天就到这里，拳馆的电费也得付","（用赢家的步伐走出摄影棚……虽然没有拿到十万铢）"]};
+ quit:["今天就到这里，拳馆的电费也得付","（用赢家的步伐走出摄影棚……虽然没有拿到四万铢）"]};
 {const _d=QS.draw;QS.draw=function(){_d.call(this);try{const S=this.st,m=this.m();if(!S||!m)return;
   const used=m.used||{};const key=S.phase==="end"?(m.how||"lose"):S.phase==="q"?(S.hurried?"qh":used.c&&!S.myC?"cut":used.a&&!S.myA?"aud":"q"):S.phase;
   if(key==="cut")S.myC=1;if(key==="aud")S.myA=1;

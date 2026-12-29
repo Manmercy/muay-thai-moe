@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.583";
+const VERSION="1.91.586";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1808,7 +1808,7 @@ const PATCH_FIX={id:"1.91.111",ver:"Muay Thai Moe v1.91.111",title:"シリチャ
 const PATCH_TANI={id:"1.93",ver:"Muay Thai Moe v1.93",title:"バナナの木立から笑い声",lead:"シリチャイジムに、自分で見つける新しい物語。ほんの少しだけ教えておく",items:[
  ["🪷","ジムの功徳","ジム裏のバナナの木立で何かが目を覚ました…ときどきタンブンしておこう。ジム活動で見られる"],
  ["🐾","ペットにレベル","ホーム画面のペットボタンを押して、毎週一緒に遊ぼう。ジムにどれだけ役立つか分かってくる"],
- ["📻","ムエタイ・ファン王決定戦・七つの臼","ラジオをよく聞いておこう。いつか番組に招待されるかも"],
+ ["📻","ムエタイ・クイズ 七つの石臼","ラジオをよく聞いておこう。いつか番組に招待されるかも"],
  ["💖","バイヨックとパイリン","あの二人が、うちのジムを違う目で見始めた…"],
  ["🌳","新しいシーン","新しい背景。どのシーンも、ふさわしい場所で起きる"],
  ["✨","仕上げ","ドット絵アイコン、鮮やかなキャラ絵、ほかにもいろいろ。探してみて"]],
@@ -3413,7 +3413,7 @@ function goalHidden(){try{return localStorage.getItem("mtm-goalhide")==="1"}catc
 function beginFight(quick){if(!UI.fight||!UI.fight.b||UI.fight.stage!=="pre")return; /* v1.91.282: a second tap on Start while the wai khru scene holds the fight crashed; and a tap after the bout began (or ended) re-ran it and applied the result twice */const b=UI.fight.b,op=G.F[b.b],first=!(G.flags&&G.flags.waiSeen); /* v1.91.237: the iris plays right as the ring opens, after any wai khru / intro lines */
   if(!b.waiDone&&(first||b.tier==="semi"||b.tier==="final"||op.canon||op.camp==="rival"||waiBig(b))){b.waiDone=true;
     const sc=waiKhruScene(b);G.flags=G.flags||{};G.flags.waiSeen=true;(G.waiMet=G.waiMet||{})[foeKey(b)]=1;const keep=UI.fight;UI.fight=null;AU.startMusic("waikhru");
-    playScene(sc,()=>{UI.fight=keep;if(!quick)flSlam(b,()=>fightStart(quick));else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
+    playScene(sc,()=>{UI.fight=keep;if(!quick)flSlam(b,()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
   if(!quick){if(UI._iris)return;AU.resume();flSlam(b,()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});}else fightStart(quick);}
 const ACT={
   goalrank:()=>{UI.tab="fights";UI.fsub="rank";UI.rview="season";AU.sfx&&AU.sfx("ui");render();},

@@ -3,7 +3,7 @@
 // 20 questions up a money ladder to ฿100,000, a timer on each, safe points at Q5/Q10/Q15, walk away any time with what is banked.
 // Lifelines (once each): cut two wrong answers · ask the studio audience · phone someone close (Kru Daeng or a fighter you know).
 // Everything the show needs to resume lives on the mail itself (m.k, m.bank, m.cq, m.ord, m.used…), so a reload never loses a show.
-const QS_LAD=[500,1000,2000,3000,5000,7000,9000,12000,15000,20000,25000,30000,35000,40000,50000,55000,60000,70000,80000,100000];
+const QS_LAD=[200,400,700,1000,2000,2500,3000,4000,5000,7000,8000,9000,11000,13000,15000,18000,21000,25000,30000,40000]; /* v1.91.585 (Man, 29 Dec: "lower it"): 12 shows a year instead of 4, so a year still pays about what it did (top 480k, was 400k) */
 const QS_SAFE=[4,9,14];
 const QS_TIME=[35,40,45,50]; /* v1.91.497 (player feedback 12 Dec: "the timer runs out too fast") — +10 s on every tier, and the clock starts 1.5 s after the question appears */
 const QS_ABC=["A","B","C","D"];
@@ -125,18 +125,18 @@ const QS_Q=[
 
 /* ---------------- host lines (funny on purpose) ---------------- */
 const QSL={
- open:"Hello, fight fans everywhere! Community radio “Our Hometown Muay” welcomes you to… Ultimate Fan! Muay! Seven… Mortaaars!",
+ open:"Hello, Muay fans everywhere! This is community radio “Our Muay Thai”, and welcome to… Seven! Seeeven! Mortarrrs!",
  intro:["I'm Papa Piak, your host. I own three suits and have rotated them for fifteen years. Today's is the washed one",
   "Our contestant today is {n} — a camp owner who answers our radio quiz right so often the station had to invite them, or we'd run out of prizes!",
   "Thanks to our sponsors: Golden Mortar fermented fish sauce, “smells through your gloves”, and Fallen Boxer balm, “rub it on and get up before ten”",
   "We have seven mortars in front of the stage. Don't ask me why… I don't know either. They were here before I started",
   "A round of applause for {n}! …Very loud, considering there are twelve people in the studio. Thank you"],
- rule:"The rules are simple! Twenty right answers wins a hundred thousand baht! Questions 5, 10 and 15 are safe points, and you can stop and take the money any time. You get three lifelines, once each — like a kru's kindness, limited!",
+ rule:"The rules are easy. Twenty right answers and forty thousand baht is yours! Questions 5, 10 and 15 are safe points, and you can stop and take the money any time. You have three helpers, once each. Like a Muay teacher's kindness, supplies are limited!",
  ask:[["Question {k}. This one's easy — so easy the mortars are laughing","Question {k} for {a}! Listen carefully","Let's warm up — question {k}","Question {k}! Get this wrong and I'm telling the som tam lady outside the station"],
   ["Question {k}, and the sweat starts… mine, not yours","Question {k} for {a}! The audience is silent… so are the mortars","The money's getting big now. Question {k} — watch out for the counter!","Question {k}. The crew are watching from behind the glass — nobody's eating lunch"],
   ["Question {k}! Round three, everyone. The money's getting heavy, the mortars are shaking","Question {k} for {a}! The uncle in the front row just sat up straight","Question {k}. Lots of people got this one wrong. I'm not threatening you, just saying"],
   ["Question {k}… round five now. Whoever's still standing is the real deal","Question {k} for {a}!! Let me breathe… hoooo… OK, listen","Question {k}! Even I had to peek at the answer card twice for this one"]],
- last:"The last question, everyone!! A hundred thousand baht!! Our legendary seventh mortar is now in the middle of the stage!",
+ last:"The last question, folks!! Forty thousand baht!! Our legendary seventh mortar has been carried to the middle of the stage!",
  lock:["Answer {c}… final answer? Locked! Locked tighter than a fifth-round clinch!","{c}… let me look at {n}'s face… can't read it at all — straighter than a referee","{c}… crew, give me the drum please… thum… thum… thum…","{c}, is it… hmmm… (Papa Piak stares at you far longer than necessary)","{c}… let me say something… …nothing, I just wanted you to sweat"],
  right:["Correeeect! Righter than the neighbour auntie's lottery ticket last draw!","Correct!! All seven mortars pound in celebration — bonk, bonk, bonk!","Correct! {n} now has {a}! A bigger smile than a fan auntie when her favourite wins by KO","That's it! The back row is standing up… oh, they're going to the bathroom, but they're clapping too","Correct! I'm so happy I forgot my lines… what's the crew's sign say… oh, “keep going”"],
  safe:"Safe point! That {a} goes home with you for sure — even if you answer the next one “no idea”!",
@@ -146,10 +146,10 @@ const QSL={
  quit:["No risk, no pain! Like a boxer who teeps all five rounds and wins on points. {n} takes home {a}!","Smart! The kru say knowing when to step back is knowing how to win… I just made that up, but it sounds good, right?","Take the money and go home to sleep! {a} buys Golden Mortar fish sauce for the whole camp!"],
  quitReveal:"…but if you had gone on, the answer was {c}. Hee hee",
  nostart:"You haven't won anything yet and you're leaving? The studio doors are locked. Kidding, kidding — but how about one answer first?",
- win:"A HUNDRED THOUSAAAND!!! {n} is a true Seven Mortars Ultimate Fan! The seventh mortar pounded all by itself! A miracle!",
+ win:"Forty thousand baaaht!!! {n}, you are the true master of the Seven Mortars! The seventh mortar is pounding all by itself! It's a miracle!",
  zero:"Going home empty-handed… but you get a bottle of Fallen Boxer balm. Rub it on your heart",
  home:"You still take {a} home! Not bad at all — that's a year of Golden Mortar fermented fish sauce",
- bye:"Thank you, {n}, and all you fight fans. See you next time… on Ultimate Fan… Seven… Mortars!",
+ bye:"Thank you, {n}, and thank you to every Muay fan out there. See you next time… on Seven… Seeeven… Mortarrrs!",
  cut:"Crew, cut two answers! …Snip! Snip! Sorry for the noise — our crew uses hedge shears",
  aud:"Studio audience, your vote please! Press now… (the auntie in row two pressed three times — the crew allowed it)",
  heck:["Uncle in the back row: “{x}! I've been rooting for {x} since 1987!”","Kid in the front row: “{x}! …I'm guessing”","A devoted fan auntie: “Pick anything, dear, I love them all!”","Motorbike taxi guy: “{x}! I'm waiting to drive people home, don't drag it out”","Market auntie: “{x}! If you win, come buy my som tam!”"],
@@ -173,7 +173,7 @@ QSL.timeout.push("Time's up… {n} stood so still I thought the picture froze �
 QSL.safeAt=["First safe point! {a} goes home for sure. The first mortar just nodded (the crew shook the table)","Second safe point! {a} is yours. Mortars two to six are starting to move… or the table is wobbling, not sure","Last safe point! {a}! Only the seventh mortar is still not moving… it hasn't moved in fifteen years"];
 QSL.retWin="{n} is back! Last time you won so much the station had to sell a mortar… kidding. All seven are still here";
 QSL.retZero="{n} is back for revenge! Last time you went home with balm — used it up yet? We've got another bottle ready";
-QSL.retChamp="The ฿100,000 champion is back! The station nearly went bankrupt, but the manager says the ratings were great, so here we are";
+QSL.retChamp="Our forty-thousand champion is back! The station nearly went bankrupt, but the manager says the ratings were good, so here you are again";
 QSL.campCall=["Quick news before we start: {g} has called the station three times asking for a song for {n} …dear, this is a game show. No requests","Someone from {n}'s camp is cheering outside the glass… {g} brought a light-up sign that says “Fight!”, spelled right too. Very good"];
 QSL.fast=["So fast! I hadn't even finished reading the question","Faster than the referee's whistle! Confidence or a twitchy finger?"];
 QSL.clutch=["Answered with {s} seconds left! My heart can't take this","Close call! The crew had a finger on the time-up button"];
@@ -204,8 +204,8 @@ const QS_FRIENDS={
 /* ---------------- invitation + counting ---------------- */
 function qsState(G){if(!G.qs){const r=(G.mail||[]).filter(m=>m.kind==="quiz"&&m.done&&m.ok).length;G.qs={right:r,used:0,yr:{},last:-99,seen:{},shows:0,best:0};}return G.qs;}
 function qsInvite(G){const S=qsState(G);S.last=gameWeek(G);const yk=G.season||1;S.yr[yk]=(S.yr[yk]||0)+1;
-  return addMail(G,{kind:"event",ev:"qshow",from:"Community radio “Our Hometown Muay”",title:"You're on air! Ultimate Fan: Seven Mortars Muay",
-    body:"You answer our quiz right so often that Papa Piak wants to meet you in person! Come compete live on “Ultimate Fan: Seven Mortars Muay” — 20 right answers wins up to ฿100,000 (come within 2 weeks)",exp:G.week+2});}
+  return addMail(G,{kind:"event",ev:"qshow",from:"Community radio “Our Hometown Muay”",title:"You're on air! The Seven-Mortar Show",
+    body:"You answer our radio questions right so often that Papa Piak wants to meet you! Come and play live on “Seven Mortars”. 20 right answers win up to ฿40,000 (come within 2 weeks)",exp:G.week+2});}
 function qsWeekly(G){const S=qsState(G);if(G.week<5||G.week>50||!evOpen(G))return;if((G.mail||[]).some(m=>m.ev==="qshow"&&!m.done&&!m.expired))return;
   if(S.right-S.used>=3&&(S.yr[G.season||1]||0)<4&&gameWeek(G)-S.last>=6){S.used+=3;qsInvite(G);}}
 {const _w=xlWeekly;xlWeekly=function(G){_w(G);try{qsWeekly(G);}catch(e){console.error("qshow",e);}};}
@@ -224,7 +224,7 @@ const QS={st:null,tm:null,
   pick(a){return a[Math.floor(Math.random()*a.length)];},
   /* v1.91.144 (Man: "ลองเทสความฮา"): host lines never repeat inside one show, and prefer lines this player has not heard in recent shows */
   line(a,short){const S=this.st,Q=qsState(G);Q.heard=Q.heard||[];const U=S?(S.usedL=S.usedL||[]):[];let c=a.filter(x=>!U.includes(x));if(short&&(!c.length||Math.random()<.45))return this.pick(short);if(!c.length)c=a;const f=c.filter(x=>!Q.heard.includes(x));const r=this.pick(f.length?f:c);U.push(r);Q.heard.push(r);if(Q.heard.length>90)Q.heard.splice(0,Q.heard.length-90);return r;},
-  introLines(){const Q=qsState(G),L=[QSL.open];const ret=Q.shows>0;if(ret)L.push(Q.lastWin>=QS_LAD[19]?QSL.retChamp:Q.lastWin>0?QSL.retWin:QSL.retZero);
+  introLines(){const Q=qsState(G),L=[QSL.open];const ret=Q.shows>0;if(ret)L.push(Q.lastWin===100000||Q.lastWin===QS_LAD[19]?QSL.retChamp:Q.lastWin>0?QSL.retWin:QSL.retZero);
     const g=["kati","mali","rin","ploy","fah","prod_B"].filter(id=>G.F[id]&&inCamp(G,id));if(g.length&&Math.random()<.6)L.push(this.line(QSL.campCall).replace(/\{g\}/g,(SPK[this.pick(g)]||{}).name||""));
     while(L.length<3)L.push(this.line(QSL.intro));L.push(QSL.rule);return L;},
   open(m){if(!m.st){m.st=1;m.k=0;m.bank=0;m.used={};}this.st={mid:m.id,phase:m.cq?"q":"intro",step:0,host:"excited",say:QSL.open,me:"smile"};this.st.intro=this.introLines();
@@ -307,7 +307,7 @@ const QS={st:null,tm:null,
       if(S.phase==="phone")ctl=`<div class="qs-phone"><p class="meta center">Who will you call? (the clock stops while you talk)</p><div class="qs-fr">${this.friends().map(id=>`<button class="qs-f" data-qs="call" data-v="${id}"><img src="${faceSrc(id,"happy")}" alt=""><small>${esc((SPK[id]||{name:"Kru Daeng"}).name)}</small></button>`).join("")}</div><div class="qs-foot"><button class="btn ghost" data-qs="phoneBack">Never mind</button></div></div>`;
       if(S.phase==="call"){const c=S.call,nm=(SPK[c.id]||{name:"Kru Daeng"}).name,last=S.callI>=c.lines.length-1;ctl=`<div class="qs-callbox"><img src="${faceSrc(c.id,S.callI===c.lines.length-2?"happy":"flustered")}" alt=""><div><small>📞 ${esc(nm)}</small><p>${esc(c.lines[S.callI])}</p></div></div><div class="qs-foot"><button class="btn primary" data-qs="callNext">${last?"Hang up ▸":"Next ▸"}</button></div>`;}
       body=`${info}${timer}<div class="qs-q"><p>${esc(Q.q)}</p></div>${hint}${opts}${ctl}`;}
-    el.innerHTML=`<div class="qs-wrap"><div class="qs-main"><div class="qs-top"><span class="qs-air">● ON AIR</span><h2>Ultimate Fan<br><b>Seven Mortars Muay</b></h2><span class="qs-fm">FM 99.7</span></div>${stage}${say}${body}</div>${lad}</div>`;
+    el.innerHTML=`<div class="qs-wrap"><div class="qs-main"><div class="qs-top"><span class="qs-air">● ON AIR</span><h2>The radio quiz show<br><b>Seven Mortars</b></h2><span class="qs-fm">FM 99.7</span></div>${stage}${say}${body}</div>${lad}</div>`;
     S.shake=0;const on=el.querySelector('.qs-lad li.on');if(on&&getComputedStyle(el.querySelector('.qs-lad')).flexDirection==='row-reverse'){const L=on.parentElement;L.scrollLeft=on.offsetLeft-L.clientWidth/2+on.clientWidth/2;}}
 };
 const qsTier=k=>k<5?0:k<10?1:k<15?2:3;
@@ -315,7 +315,7 @@ const qsSafe=k=>{let s=0;for(const i of QS_SAFE)if(i<k)s=QS_LAD[i];return s;};
 
 /* v1.91.153 (Man): the contestant talks back — a sigh, a mutter, a jab at Pa Piak, under the host's line */
 const QS_ME={
- q:["(I've read about this one… while waiting for a fighter to go on)","(Breathe deep, the way Kru Daeng taught… in… out…)","(Why are the studio lights hotter than the ring lights?)","(Kru Daeng must be listening on the radio — don't blow it)","(Focus… it's not an exam, it's only a hundred thousand baht)"],
+ q:["(I've read about this one… while waiting for a fighter to go on)","(Breathe deep, the way Kru Daeng taught… in… out…)","(Why are the studio lights hotter than the ring lights?)","(Kru Daeng must be listening on the radio — don't blow it)","(Focus… it's not an exam, it's only tens of thousands of baht)"],
  qh:["Wait wait wait — is the clock running faster than usual, Pa?!","Pa, don't talk yet, give me one second!","(My mind's as blank as a fresh hand wrap)"],
  lock:["Locked in… you don't have to drag it out that long, Pa.","(My heart's pounding harder than at a belt fight)","Pa… please, don't make the sad face before the reveal.","(If this is wrong, Kati will tease me for a month)"],
  right:["Phew… survived another one.","Pa always does the sad voice before the reveal. My heart can't take it!","Correct! Pork barbecue for the whole camp when I get back!","(Grinning so wide my gums are drying out)","Kru Daeng! Did you hear that! Right again!"],
@@ -323,9 +323,9 @@ const QS_ME={
  aud:["Let's ask the audience… hope it isn't a rival camp's cheering section tonight.","(Why is the front row smirking like that?)"],
  phone:["Using a lifeline… please pick up.","(Praying they're not in the middle of training)"],
  quitask:["(Money in hand… or a bird in the bush… why does Pa have to ask now?)"],
- win:["Is this real… somebody pinch me!","A hundred thousand! New heavy bags for the whole camp!"],
+ win:["Is this real… somebody pinch me!","Forty thousand! New heavy bags for the whole camp!"],
  lose:["(Long sigh) Kru Daeng is going to tease me about this all year.","Phew… never mind. At least I got to be on the radio.","This one's too brutal, Pa! Who wrote these questions?!"],
- quit:["That's enough for today. The camp still has an electricity bill.","(Walking out of the studio like a winner… even without the hundred grand)"]};
+ quit:["That's enough for today. The camp still has an electricity bill.","(Walking out of the studio like a winner… even without the forty grand)"]};
 {const _d=QS.draw;QS.draw=function(){_d.call(this);try{const S=this.st,m=this.m();if(!S||!m)return;
   const used=m.used||{};const key=S.phase==="end"?(m.how||"lose"):S.phase==="q"?(S.hurried?"qh":used.c&&!S.myC?"cut":used.a&&!S.myA?"aud":"q"):S.phase;
   if(key==="cut")S.myC=1;if(key==="aud")S.myA=1;
