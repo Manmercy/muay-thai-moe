@@ -14,13 +14,13 @@ function pxVig(col){let c=PXV[col];if(c)return c;c=PXV[col]=document.createEleme
 
 /* ---------- shadows: the ones painted into the sprites turned with the body when she fell. They are taken out, and one is drawn on the floor instead ---------- */
 const SHN=new WeakMap();
-function shNo(s){if(!s||s._fx)return s;const o=SHN.get(s);if(o)return o;const W=s.naturalWidth||s.width,H=s.naturalHeight||s.height;if(!W||s.complete===false)return s;SHN.set(s,s);if(W>1600)return s;
+function shNo(s){if(!s||s._fx&&s._fx[1]!=="_")return s;const o=SHN.get(s);if(o)return o;const W=s.naturalWidth||s.width,H=s.naturalHeight||s.height;if(!W||s.complete===false)return s;SHN.set(s,s);if(W>1600)return s;
   try{const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(s,0,0);const im=x.getImageData(0,0,W,H),d=im.data,wide=s._cw?s._cw>CELL:(W===1536||W===3072),k=sheetK(s,wide),cw=(wide?384:CELL)*k,ch=(wide?192:CELL)*k,band=Math.round(13*k);let hit=0;
     /* grey, neither line-dark nor white, in the last rows above the floor: eaten from the outside in, so the grey of a shoe behind its own outline is safe */
     const grey=i=>{const a=d[i+3];if(a<8)return 2;const r=d[i],g=d[i+1],b=d[i+2],M=Math.max(r,g,b),m=Math.min(r,g,b),l=(r+g+b)/3;return M-m<34&&l>(a<150?22:58)&&l<176?1:0;};
     for(let cy=0;cy<H;cy+=ch)for(let cx=0;cx<W;cx+=cw){let bot=-1;for(let y=cy+ch-1;y>cy+ch*.6&&bot<0;y--)for(let q=cx;q<cx+cw;q++)if(d[(y*W+q)*4+3]>60){bot=y;break;}if(bot<0)continue;const top=bot-band,st=[],seen=new Uint8Array(cw*(band+4));const push=(q,y)=>{if(q<cx||q>=cx+cw||y<top||y>=Math.min(cy+ch,bot+3))return;const n=(y-top)*cw+q-cx;if(seen[n])return;seen[n]=1;const g=grey((y*W+q)*4);if(g)st.push([q,y,g]);};
       for(let q=cx;q<cx+cw;q++)push(q,top);for(let y=top;y<=bot+2;y++){push(cx,y);push(cx+cw-1,y);}while(st.length){const [q,y,g]=st.pop();if(g===1){d[(y*W+q)*4+3]=0;hit++;}push(q+1,y);push(q-1,y);push(q,y+1);push(q,y-1);}}
-    if(!hit)return s;x.putImageData(im,0,0);c._cw=s._cw;c._k=s._k;SHN.set(s,c);return c;}catch(e){return s;}}
+    if(!hit)return s;x.putImageData(im,0,0);c._cw=s._cw;c._k=s._k;c._fx=s._fx;SHN.set(s,c);return c;}catch(e){return s;}}
 /* a flat pixel shadow: wide under someone lying down, small under someone in the air */
 function pxShadow(x,cx,cy,rw,rh,a){const g=4;x.fillStyle=`rgba(12,5,24,${a==null?.42:a})`;for(let y=-rh;y<=rh;y+=g){const w=Math.round(rw*Math.sqrt(Math.max(0,1-(y/rh)*(y/rh)))/g)*g;if(w>0)x.fillRect(Math.round((cx-w)/g)*g,Math.round((cy+y)/g)*g,w*2,g);}}
 function fsShadow(x,s,t,foot,h,flip){const out=flip?1:-1;let cx=s.x,rw=h*.23,rh=h*.032,a=.42;

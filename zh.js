@@ -7220,8 +7220,8 @@ const KIT_MASK={kati:(h,l,s)=>(h<.035||h>.93)&&s>.38&&l>.12&&l<.8,mali:(h,l,s)=>
  baibua:(h,l,s,fy,fx)=>h>.9&&s>.3&&l>.1&&l<.76&&fy>.47&&!(fx<.38&&fy<.66),tabtim:(h,l,s,fy,fx)=>h>.89&&s>.3&&l>.1&&l<.7&&fy>.47&&!(fx<.36&&fy<.52),
  alicia:(h,l,s,fy)=>h>.55&&h<.74&&s>.2&&l>.08&&fy>.46,chaba:(h,l,s,fy,fx)=>h>.42&&h<.6&&s>.15&&l>.05&&fy>.47&&!(fx<.38&&fy<.62)};
 function outfitOk(G,f,k){const O=OUTFITS[k];return !!O&&(!O.need||O.need(G,f));}
-function outfitSheet(f,k){const key=f.id+"|"+k;if(TINTS[key])return TINTS[key];const O=OUTFITS[k]&&OUTFITS[k].sheet?OUTFITS[k].dye:OUTFITS[k], /* v1.91.451 (Man): the regional champions wear the Thai and Santa outfits as a re-dye of their own kit for now */M=KIT_MASK[f.id],src=img(spriteFile(f.id+"_sheet"));if(!O||!M||!src.complete||!src.naturalWidth)return src;
-  const c=document.createElement("canvas");c.width=src.naturalWidth;c.height=src.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0);const FW=c.width/4,FH=c.height/6;
+function outfitSheet(f,k,sp){const key=f.id+"|"+k+(sp?"|sp":"");if(TINTS[key])return TINTS[key];const O=OUTFITS[k]&&OUTFITS[k].sheet?OUTFITS[k].dye:OUTFITS[k], /* v1.91.451 (Man): the regional champions wear the Thai and Santa outfits as a re-dye of their own kit for now */M=KIT_MASK[f.id],src=sp||img(spriteFile(f.id+"_sheet"));if(!O||!M||!src.complete||!src.naturalWidth)return src;
+  const c=document.createElement("canvas");c.width=src.naturalWidth;c.height=src.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0);const FW=c.width/4,FH=c.height/(sp?2:6);
   try{const d=x.getImageData(0,0,c.width,c.height),p=d.data,W=c.width;
     for(let i=0;i<p.length;i+=4){if(p[i+3]<10)continue;const r=p[i]/255,g=p[i+1]/255,b=p[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dd=mx-mn;if(dd<.001)continue;
       const s=l>.5?dd/(2-mx-mn):dd/(mx+mn);let h=mx===r?(g-b)/dd+(g<b?6:0):mx===g?(b-r)/dd+2:(r-g)/dd+4;h/=6;const px=(i/4)%W,py=Math.floor(i/4/W),fx=(px%FW)/FW,fy=(py%FH)/FH;
@@ -7231,7 +7231,7 @@ function outfitSheet(f,k){const key=f.id+"|"+k;if(TINTS[key])return TINTS[key];c
       const H=O.rb?RB_H[Math.max(0,Math.min(5,Math.floor((fy-.5)/.4*6)))]:O.h; /* v1.91.468: rainbow outfit — pastel bands from top to shoes */
       p[i]=fn(H+1/3)*255;p[i+1]=fn(H)*255;p[i+2]=fn(H-1/3)*255;}
     x.putImageData(d,0,0);}catch(e){return src;}
-  c._fx=(OUTFITS[k]&&OUTFITS[k].fx)||null; /* v1.91.468: the invite outfits carry a small pixel effect, drawn by drawFrame */
+  c._fx=sp?null:(OUTFITS[k]&&OUTFITS[k].fx)||null; /* v1.91.468: the invite outfits carry a small pixel effect, drawn by drawFrame */
   TINTS[key]=c;return c;}
 /* v1.89.24: Loy Krathong pixel outfits — every event bout, and off-stage when the gold-tier "Thai dress" toggle is on */
 const LOY_SP=["kati","mali","rin","ploy","fah"];
@@ -7291,6 +7291,7 @@ function sheetFor(f){
   if(xmasWear(f))return img(f.id+"_xmas_sheet.webp");
   if(f.canon&&f.outfit==="xfun"&&f.camp==="player"&&LOY_SP.includes(f.id)&&!loyLookNow())return img(f.id+"_xfun_sheet.webp");
   if(f.canon&&LOY_SP.includes(f.id)&&loyLookNow())return img(f.id+"_loykrathong_sheet.webp");
+  if(f.canon&&f.camp==="player"&&LOY_SP.includes(f.id)&&OUTFITS[f.outfit]&&OUTFITS[f.outfit].art)return img(f.id+"_"+f.outfit+"_sheet.webp"); /* v1.91.590: festival outfits with their own sheets (festfx.js) */
   if(f.canon){if(f.outfit==="loy"&&f.camp==="player"&&LOY_SP.includes(f.id))return img(f.id+"_loykrathong_sheet.webp");if(f.outfit&&f.outfit!=="base"&&f.camp==="player"&&OUTFITS[f.outfit])return outfitSheet(f,f.outfit);return img(spriteFile(f.id+"_sheet"));}
   if(f.manLook)return manSheet(f.id,f.manLook);
   if(f.sprite==="tani"&&typeof taniFit==="function"&&taniFit()!=="base")return img(TANI_FITS[taniFit()].sheet); /* v1.91.339 (Man): Nang Tani dresses for Christmas in the dream fights during the festival, once she has her present (v1.91.340) */
@@ -8368,8 +8369,8 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
         for(let i=0;i<n;i++)S.fx.push({fw:1,x:W*(.12+Math.random()*.76),y:H*(.1+Math.random()*.2),t0:t+i*170,col:P[Math.floor(Math.random()*P.length)],n:18+Math.floor(Math.random()*8),seed:Math.random()*6});
         S.fwT=t+900+Math.random()*1000;}}
     // effects
-    S.fx=S.fx.filter(f=>f.pfx?t<f.until:t-f.t0<(f.petal?2200:f.fw?1100:f.sx?1300:900));
-    const LX=pxlOn(W,H);for(let ps=0;ps<2;ps++){if(ps)pxlOff(S.ctx,W,H);for(const f of S.fx){if(!f.sx&&!!f.txt!==!!ps)continue;const x=ps||f.pfx?S.ctx:LX;if(x===LX)PXL._n=1;if(f.pfx){if(t>=f.t0&&typeof pfxDraw==="function")pfxDraw(x,f.pfx,f.x,f.y,t-f.t0,f.sc,f.flip);continue;}const k=(t-f.t0)/900;if(k<0)continue;if(f.sx){try{(ps?rfWord:rfDraw)(x,f,t,W,H);}catch(err){f.t0=-1e9;console.warn(err);}continue;}
+    S.fx=S.fx.filter(f=>f.pfx?t<f.until:t-f.t0<(f.ff?f.len:f.petal?2200:f.fw?1100:f.sx?1300:900));
+    const LX=pxlOn(W,H);for(let ps=0;ps<2;ps++){if(ps)pxlOff(S.ctx,W,H);for(const f of S.fx){if(!f.sx&&!!f.txt!==!!ps)continue;const x=ps||f.pfx?S.ctx:LX;if(x===LX)PXL._n=1;if(f.pfx){if(t>=f.t0&&typeof pfxDraw==="function")pfxDraw(x,f.pfx,f.x,f.y,t-f.t0,f.sc,f.flip);continue;}const k=(t-f.t0)/900;if(k<0)continue;if(f.ff){try{ffDraw(x,f,t,W,H);}catch(err){f.len=0;console.warn(err);}continue;}if(f.sx){try{(ps?rfWord:rfDraw)(x,f,t,W,H);}catch(err){f.t0=-1e9;console.warn(err);}continue;}
       if(f.petal){const e=(t-f.t0)/2200;x.save();for(let i=0;i<26;i++){const px=((i*97)%W)+Math.sin(e*6+i)*30,py=-20+((e*1.3+i*.071)%1.1)*H,r=6+(i%3)*2;x.globalAlpha=Math.max(0,1-e)*.9;x.fillStyle=i%3?f.col:"#ffe9a8";x.save();x.translate(px,py);x.rotate(e*4+i);x.beginPath();x.ellipse(0,0,r,r*.45,0,0,7);x.fill();x.restore();}x.restore();continue;}
       if(f.burst){x.save();x.globalCompositeOperation="lighter";for(let i=0;i<f.n;i++){const a=i/f.n*6.283+(i%3)*.4,d=(30+(i*37%60))*f.sp*(.3+k*2.2),sz=(9-k*8)*(i%2?1:.6)+1;x.globalAlpha=Math.max(0,1-k*1.3);x.fillStyle=i%3?f.col:"#ffffff";
           x.save();x.translate(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d*.8);x.rotate(a);x.fillRect(-sz*1.8,-sz/2,sz*3.6,sz);x.restore();}x.restore();continue;}
@@ -9031,7 +9032,7 @@ const CA_MOD=new Set(["dorm_3","dorm_4","dorm_5","fac_hall","fac_recovery","fac_
 const FU={gym:3,recovery:3,classroom:4,brand:4,dorm:6,shop:3,kitchen:2,hill:2,video:2,ring:2,clinic:2,shrine:1,van:2,sauna:2,lights:2,hall:2,airgym:1,floodwall:2,purifier:1,aircon:1,retreat:1},FU_PX={hall:10.1,classroom:8.4,video:8.9,recovery:9.9,sauna:11.4,clinic:11.2,kitchen:8.9,shop:7.7};
 ["fu_dorm_4","fu_dorm_5","fu_recovery_2","fu_recovery_3","fu_classroom_1","fu_classroom_2","fu_classroom_3","fu_classroom_4","fu_hall_1","fu_hall_2","fu_sauna_1","fu_sauna_2"].forEach(n=>CA_MOD.add(n));
 const fuLv=(k,l)=>k==="dorm"?Math.max(1,Math.min(6,l+1)):k==="classroom"?(l>=9?4:l>=6?3:l>=3?2:1):Math.max(1,Math.min(FU[k]||1,l)),fuName=(k,l)=>"fu_"+k+"_"+fuLv(k,l);
-const caXmas=()=>typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false),caB=(k,l)=>FU_PX[k]&&(k==="shop"||!caXmas())?fuName(k,l||1):"fac_"+k,caPx=n=>n.startsWith("fu_")&&FU_PX[n.split("_")[1]]||CA_PX;
+const caXmas=()=>typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false),caB=(k,l)=>FU_PX[k]&&(k==="shop"||!caXmas())?fuName(k,l||1):"fac_"+k,CA_HD={gym_3:1288/108,gym_4:1288/108,gate_modern:754/62.8,yard_modern:1406/117.2},caPx=n=>n.startsWith("fu_")&&FU_PX[n.split("_")[1]]||(CA_HD[n]&&!caX(n).endsWith("_x")?CA_HD[n]:CA_PX); /* v1.91.590: Codex's Lv.4–5 hall, gate and yard, kept at their full size so they stay sharp (CA_HD = their pixels per camp unit) */
 let caMod=false;
 const caName=n=>typeof G!=="undefined"&&G&&!G.casual&&CA_MOD.has(n)&&campLevel(G)>=4?n+"_m":n;
 const CA_XB=new Set(["gym_0","gym_1","gym_2","gym_3","gym_4","dorm_0","dorm_1","dorm_2","dorm_3","dorm_4","dorm_5","fac_airgym","fac_brand","fac_classroom","fac_clinic","fac_hall","fac_hill","fac_kitchen","fac_recovery","fac_sauna","fac_video","shrine_por_kae","shrine_tanee","pole"]);
@@ -9052,10 +9053,11 @@ const CA_T0=typeof performance!=="undefined"?performance.now():0,CA_DAY=[["day",
 function campPhase(){if(typeof window!=="undefined"&&window.__campPhase!=null)return window.__campPhase;
   const c=((performance.now()-CA_T0)/1000)%CA_DAY.reduce((a,x)=>a+x[1],0);let acc=0;for(const [,d] of CA_DAY){if(c<acc+d)return (c-acc)/d;acc+=d;}return 0;}
 /* everything the current camp needs */
+const caG4=(top,k)=>k==="plain"&&top>=4?"modern":k==="modern"&&top<4?"plain":k; /* from Lv.4 the gate and yard nobody has picked match the new hall */
 function campArtPlan(G){const lv=Math.max(1,Math.min(3,campLevel(G))),dl=Math.max(0,Math.min(5,(G.fac&&G.fac.dorm)||0)),F=G.fac||{};
   const tree=decorChoice(G,"tree"),gate=decorChoice(G,"gate"),ring=decorChoice(G,"ring"),track=decorChoice(G,"track"),car=decorChoice(G,"vehicle"),bags=decorChoice(G,"bags");
   const top=campLevel(G),at=CA_SPOT[Math.max(3,Math.min(5,top))],back=G.noCoach?CA_BACK.filter(k=>(F[k]||0)>0).slice(0,at.length):[];
-  return {lv,top,gl:Math.min(5,top),at,dl,F,tree,gate,ring,track,car,bags,back,yard:CA_RING_YARD[ring]||"plain",hill:F.hill||0,shrine:F.shrine>0,tani:!!(G.gh&&G.gh.shrine),sauna:F.sauna>0,lights:F.lights||0,brand:F.brand||0};}
+  return {lv,top,gl:Math.min(5,top),at,dl,F,tree,gate:caG4(top,gate),ring,track,car,bags,back,yard:caG4(top,CA_RING_YARD[ring]||"plain"),hill:F.hill||0,shrine:F.shrine>0,tani:!!(G.gh&&G.gh.shrine),sauna:F.sauna>0,lights:F.lights||0,brand:F.brand||0};}
 function campArtFiles(p,mood){const L=["gym_"+(p.gl-1),"dorm_"+p.dl,"beam","bag_"+p.bags,"ring_"+p.ring,"yard_"+p.yard,"track_"+p.track,"mountains_far","mountains_near","ground_grass","ground_dirt"];
   if(mood!=="night")L.push("sky_"+(mood==="day"?"clear_day":mood),mood==="rain"?"clouds_storm":"clouds_white");
   if(p.tree!=="none")L.push("tree_"+p.tree,"leaf_"+p.tree);if(p.gate!=="none")L.push("gate_"+p.gate);if(p.car!=="none")L.push("car_"+p.car);
@@ -9087,7 +9089,7 @@ function campArt(ctx,G,t){
   /* v1.91.578: moments on the picture and the slow change of the sky (campshow.js) */
   let XF=caXf(ctx,t,mood);if(XF&&isReady(campArtFiles(p,XF.p))!==1)XF=null;
   const SH=csTick(ctx,G,t);let pOld=null;if(SH){const F0={...p.F};for(const i of SH.it)F0[i.k]=csLv(SH,i.k,F0[i.k]||0);const d0=Math.max(0,Math.min(5,F0.dorm||0));if(caOK("dorm_"+d0))p.dl=d0;Object.assign(p,{F:F0,shrine:F0.shrine>0,lights:F0.lights||0,brand:F0.brand||0});
-    if(SH.lv&&SH.t<SH.lt+CS_SW){const o=SH.lv[0];pOld={...p,lv:Math.max(1,Math.min(3,o)),top:o,gl:Math.min(5,o)};caMod=o>=4;if(isReady(campArtFiles(pOld,mood))!==1)pOld=null;caMod=p.top>=4;}}
+    if(SH.lv&&SH.t<SH.lt+CS_SW){const o=SH.lv[0];pOld={...p,lv:Math.max(1,Math.min(3,o)),top:o,gl:Math.min(5,o),gate:caG4(o,p.gate),yard:caG4(o,p.yard)};caMod=o>=4;if(isReady(campArtFiles(pOld,mood))!==1)pOld=null;caMod=p.top>=4;}}
   const mk=(m,f)=>{if(XF){ctx.drawImage(f(XF.p),0,0);ctx.globalAlpha=XF.e;ctx.drawImage(f(m),0,0);ctx.globalAlpha=1;}else ctx.drawImage(f(m),0,0);};
   const PH=window.__campMood&&window.__campPhase==null?.4:campPhase();
   const S=ctx.canvas.width/320,NIGHT=mood==="night",RAIN=mood==="rain";
@@ -10205,7 +10207,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.589";
+const VERSION="1.91.590";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10333,7 +10335,7 @@ function fightBg(b){return b.bg||(b.tier==="beast"&&b.beast&&typeof QK!=="undefi
 /* v1.91.138 (Man): every scene shows where it happens — per-scene backgrounds read from where and when each scene takes place */
 const EV_BG={"kati_blue": "market_morning", "mali_flowers": "camp_day", "rin_flinch": "camp", "fah_hood": "market_morning", "ploy_quiet": "camp_day", "kati_why": "gymdusk", "first_loss": "backstage", "kati_ourcamp": "camp_day", "night_final": "gymdusk", "district_mid": "gymdusk", "storm": "camp_rain", "kati_knee": "camp", "daeng_past": "gymdusk", "me_photo": "letter", "ploy_ko40": "camp", "kati_overwork": "gymdusk", "rin_notebook": "camp", "bb_kati_55": "camp_rain", "bb_mali_55": "gymdusk", "bb_rin_55": "camp", "bb_ploy_55": "hall", "hs_rin_15": "camp", "hs_fah_12": "camp_rain", "hf_coach_letter": "letter", "bday_ploy": "newyear", "pet_cat": "camp_rain", "ploy_injury": "hospital", "by_leave": "market_morning", "y5_vector_contract": "camp", "vector_annual_letter": "letter", "ploy_surge": "gymdusk", "fah_surge": "hill", "xlh_pailin_1": "dorm_room", "y2_ploy_team": "camp", "rival_meet": "night_north", "coach_money": "gymdusk", "fame36": "camp_day", "fame60": "camp_day", "tiger_news": "camp", "tempt_mali": "kitchen", "tempt_rin": "cafe", "tempt_ploy": "night", "feud_mali_rin": "dorm_room", "hs_kati_12": "dorm_room", "hs_kati_15": "market_morning", "hs_mali_12": "camp_day", "hs_fah_30": "grandma_home", "mem_kati_bike": "camp_day", "mali_day1": "camp_day", "bday_kati": "songkran", "fest_newyear": "market", "fest_krathong": "camp_day", "pet_turtle": "market_morning", "petx_cat_rin": "kitchen", "bday_baibua": "loy_night", "bday_tabtim": "songkran", "bday_alicia": "newyear", "c_kati_fah": "night_north", "c_dinner": "night", "c3_trio_dinner": "night", "first_student": "camp_day", "rin_meet": "camp_day", "fah_night": "conv_night", "mali_family": "camp_day", "pre_qual": "camp", "new_sign": "camp_day", "up_full": "camp_day", "fame20": "camp_day", "fame50": "camp_day", "first_class": "camp_day", "debt_visit": "camp_day", "lv_val": "camp_day", "lv_hm2": "camp_day", "lv_hmr": "camp_day", "lv_hm3": "rooftop", "lv_hy_newyear": "rooftop", "open_day": "camp_day", "buyout": "camp_day", "tempt_kati": "dorm_room", "tempt_fah": "camp_day", "ploy_prefinal": "backstage", "fah_prefinal": "backstage", "sp_mali_share": "backstage", "fah_mali": "night_north", "bb_rin_20": "dorm_room", "bb_fah_20": "camp_day", "bb_fah_55": "grandma_home", "hs_kati_30": "camp_day", "hs_mali_25": "camp_day", "hs_rin_12": "dorm_room", "hs_rin_25": "lecture_hall", "hs_ploy_15": "river_night", "fah_trainer": "river_night", "hs_ploy_30": "hall", "sp_fah_respect": "camp_day", "rin_note": "camp_day", "poach": "camp_day", "year_open": "camp_day", "pet_dog": "camp_day", "pet_rooster": "camp_day", "petx_dog_mali": "camp_day", "petx_rooster_kati": "night", "petx_turtle_fah": "camp_day", "fah_join": "camp_day", "ploy_visit3": "camp_day", "y2_cross_fah_ploy": "gymdusk", "y2_fah_rooftop": "rooftop", "y5_vector_arrive": "camp_day", "vector_annual_return": "vector_lab", "drain_rooster": "market", "drain_banquet": "night", "drain_durian": "camp_day", "drain_flamingo": "camp_day", "camp_clean_day": "camp_day", "camp_open_house": "camp_day", "nai_color": "camp_day", "yt_intro_flood": "camp_day", "yt_flood_hit": "camp_rain", "yt_flood_end": "camp_day", "yt_intro_sponsor": "camp_day", "yt_intro_tourist": "camp_day", "xlh_pailin_2": "camp_day", "xl_join_prod_B": "camp_day", "xll_prod_B_0": "temple", "xll_prod_B_2": "dorm_room", "c_fah_ploy": "backstage", "c_fah_sulk": "fair_ring", "h_rooster": "camp_day", "h_kid": "camp_day", "d_tourists": "camp_day", "d_tiktok": "camp_day", "d_noodle": "kitchen", "d_poor_kid": "camp_day"};
 /* v1.91.578: Lv.4–5 have a modern hall now (the teak ones stay in a/ as gym4.webp, gym5.webp) */
-const gymPic=L=>`gym${L}${L>=4?"m":""}.webp`,gymBg=()=>gymPic(G?campLevel(G):1);
+const gymPic=L=>`gym${L}${L>=4?"m":""}.webp`,gymBg=()=>{const L=G?campLevel(G):1;if(L>=5)try{if(["day","dawn","rain"].includes(campMood(G)))return "gym5m_day.webp";}catch(e){}return gymPic(L);}; /* v1.91.590: the Lv.5 hall follows the camp clock: morning light by day, the sunset from evening on */
 // v1.13 pixel icons — no emoji in the fight UI
 function pxIcon(rows,pal){const h=rows.length,w=rows[0].length;let r="";rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=="."&&pal[c])r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[c]}"/>`;}));
   return `<svg class="pxi" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;}
@@ -11728,13 +11730,13 @@ const LOOK_GROUPS=[["专属服装",["base"]],["节日服装",["sk","kt","ny","lo
 const LOOK_FEST=["sk","kt","ny","loy","xmas","xfun"];
 const LOCK_PX=pxIcon(["..kkkk..",".kwwwwk.",".kw..wk.",".kw..wk.","kkkkkkkk","kggggggk","kgg..ggk","kggg.ggk","kggggggk","kkkkkkkk"],{k:"#1b1530",w:"#cfc6e6",g:"#e8b53a"});
 const CHECK_PX=pxIcon(["......kk",".....kgk","k...kgk.","kk.kgk..","kgkgk...",".kgk....","..k....."],{k:"#1b1530",g:"#ffd34a"});
-function lookOutfits(f){return Object.keys(OUTFITS).filter(k=>(k!=="loy"&&k!=="xmas"&&k!=="xfun")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id)));} /* v1.91.455 (Man): champions join after Loy Krathong and Christmas are over — no festival-only outfits for them until a new event */
+function lookOutfits(f){return Object.keys(OUTFITS).filter(k=>!OUTFITS[k].art||LOY_SP.includes(f.id)&&(f.outfit===k||outfitOk(G,null,k))).filter(k=>(k!=="loy"&&k!=="xmas"&&k!=="xfun")||(typeof LOY_SP!=="undefined"&&LOY_SP.includes(f.id)));} /* v1.91.455 (Man): champions join after Loy Krathong and Christmas are over — no festival-only outfits for them until a new event */
 function lookFace(f){const o=f.outfit||"base",lk=o==="xmas"&&typeof xmasArt==="function"&&xmasArt(f.id,"happy")?"xmas":o==="xfun"&&typeof xfunArt==="function"&&xfunArt(f.id)?"xfun":o==="loy"&&THAI_IDS.includes(f.id)?"thai":"fight";
   return faceImg(f).replace(faceSrc(f.id,"happy"),faceSrc(f.id,"happy",lk));}
 /* v1.91.388 (Man): Baiyok and Pailin get their own "ชุด" tab — the pixel outfit (camp, training, ring) is picked here, the profile picture under the portrait; the two do not follow each other */
 const XL_LOOK=["prod_B","pailin"];
 function xlOutOf(id){if(!G)return "base";if(!G.xlOut){G.xlOut={};for(const k of XL_LOOK)if(G.pLook&&G.pLook[k]==="xmas")G.xlOut[k]="xmas";} /* old saves: keep what they wear now */return G.xlOut[id]||"base";}
-function xlLookTabHTML(f){const cur=xlOutOf(f.id),L=[["base","专属服装",true,""],["xmas","圣诞老人装",typeof xmasDressed==="function"&&xmasDressed(f.id),"圣诞活动解锁"],["xfun","圣诞搞笑服装",typeof xfunOk==="function"&&xfunOk(G,f.id),"看完圣诞夜结局即可获得"]],O=L.find(x=>x[0]===cur)||L[0];
+function xlLookTabHTML(f){const cur=xlOutOf(f.id),L=[["base","专属服装",true,""],["xmas","圣诞老人装",typeof xmasDressed==="function"&&xmasDressed(f.id),"圣诞活动解锁"],["xfun","圣诞搞笑服装",typeof xfunOk==="function"&&xfunOk(G,f.id),"看完圣诞夜结局即可获得"],...(OUTFITS.cny&&outfitOk(G,null,"cny")?[["cny","春节服装",festOwn(G,"cny",f),"春节活动的礼物"]]:[])],O=L.find(x=>x[0]===cur)||L[0];
   const tile=([k,n,o,h])=>{const on=cur===k;return `<button class="otile${on?" on":""}${o?"":" lock"}" data-act="${o?"xloutfit":"olock2"}" data-id="${f.id}" data-v="${k}" aria-pressed="${on}" aria-label="${o?esc(n):"尚未解锁"}" ${o?"":`title="${esc(h)}"`}>
       <canvas width="96" height="96" data-sprite="${f.id}" data-outfit="${k}" data-mode="guard"${o?"":` data-sil="1"`}></canvas>${on?`<i class="ochk">${CHECK_PX}</i>`:""}${o?"":`<i class="olk">${LOCK_PX}</i>`}<span>${esc(n.replace(/^ชุด/,""))}</span></button>`;};
   return `<div class="olook2"><div class="olprev"><canvas width="200" height="190" data-sprite="${f.id}" data-floor="1" data-mode="cycle" aria-label="${esc(f.name)}"></canvas>
@@ -13796,7 +13798,7 @@ const ACT={
   studinfo:()=>{UI.modal={type:"studinfo"};render();},
   campick:d=>{UI.modal.pick=d.v;render();},campback:()=>{UI.modal.pick=null;render();},
   campok:()=>{ACT.campact({v:UI.modal.pick});},
-  xloutfit:d=>{if(!XL_LOOK.includes(d.id))return;if(d.v==="xmas"&&!(typeof xmasDressed==="function"&&xmasDressed(d.id)))return;if(d.v==="xfun"&&!(typeof xfunOk==="function"&&xfunOk(G,d.id)))return;xlOutOf(d.id);G.xlOut[d.id]=d.v;AU.sfx&&AU.sfx("ui");save();render();},olock2:()=>{},
+  xloutfit:d=>{if(!XL_LOOK.includes(d.id))return;if(d.v==="xmas"&&!(typeof xmasDressed==="function"&&xmasDressed(d.id)))return;if(d.v==="xfun"&&!(typeof xfunOk==="function"&&xfunOk(G,d.id)))return;if(d.v==="cny"&&!festOwn(G,"cny",{id:d.id}))return;xlOutOf(d.id);G.xlOut[d.id]=d.v;AU.sfx&&AU.sfx("ui");save();render();},olock2:()=>{},
   outfit:d=>{const f=G.F[d.id];if(!f||f.camp!=="player")return;if(d.v!=="base"&&!outfitOk(G,f,d.v))return;f.outfit=d.v;UI.olockHint=null;UI.oUndo=null;AU.sfx&&AU.sfx("ui");save();render();},
   olock:d=>{UI.olockHint={id:d.id,k:d.v};render();},
   outfitundo:()=>{const U=UI.oUndo;if(!U)return;for(const [id,o] of Object.entries(U.was))if(G.F[id])G.F[id].outfit=o;UI.oUndo=null;toast("全员换回了原来的衣服");save();render();},
@@ -30358,13 +30360,13 @@ function pxVig(col){let c=PXV[col];if(c)return c;c=PXV[col]=document.createEleme
 
 /* ---------- shadows: the ones painted into the sprites turned with the body when she fell. They are taken out, and one is drawn on the floor instead ---------- */
 const SHN=new WeakMap();
-function shNo(s){if(!s||s._fx)return s;const o=SHN.get(s);if(o)return o;const W=s.naturalWidth||s.width,H=s.naturalHeight||s.height;if(!W||s.complete===false)return s;SHN.set(s,s);if(W>1600)return s;
+function shNo(s){if(!s||s._fx&&s._fx[1]!=="_")return s;const o=SHN.get(s);if(o)return o;const W=s.naturalWidth||s.width,H=s.naturalHeight||s.height;if(!W||s.complete===false)return s;SHN.set(s,s);if(W>1600)return s;
   try{const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(s,0,0);const im=x.getImageData(0,0,W,H),d=im.data,wide=s._cw?s._cw>CELL:(W===1536||W===3072),k=sheetK(s,wide),cw=(wide?384:CELL)*k,ch=(wide?192:CELL)*k,band=Math.round(13*k);let hit=0;
     /* grey, neither line-dark nor white, in the last rows above the floor: eaten from the outside in, so the grey of a shoe behind its own outline is safe */
     const grey=i=>{const a=d[i+3];if(a<8)return 2;const r=d[i],g=d[i+1],b=d[i+2],M=Math.max(r,g,b),m=Math.min(r,g,b),l=(r+g+b)/3;return M-m<34&&l>(a<150?22:58)&&l<176?1:0;};
     for(let cy=0;cy<H;cy+=ch)for(let cx=0;cx<W;cx+=cw){let bot=-1;for(let y=cy+ch-1;y>cy+ch*.6&&bot<0;y--)for(let q=cx;q<cx+cw;q++)if(d[(y*W+q)*4+3]>60){bot=y;break;}if(bot<0)continue;const top=bot-band,st=[],seen=new Uint8Array(cw*(band+4));const push=(q,y)=>{if(q<cx||q>=cx+cw||y<top||y>=Math.min(cy+ch,bot+3))return;const n=(y-top)*cw+q-cx;if(seen[n])return;seen[n]=1;const g=grey((y*W+q)*4);if(g)st.push([q,y,g]);};
       for(let q=cx;q<cx+cw;q++)push(q,top);for(let y=top;y<=bot+2;y++){push(cx,y);push(cx+cw-1,y);}while(st.length){const [q,y,g]=st.pop();if(g===1){d[(y*W+q)*4+3]=0;hit++;}push(q+1,y);push(q-1,y);push(q,y+1);push(q,y-1);}}
-    if(!hit)return s;x.putImageData(im,0,0);c._cw=s._cw;c._k=s._k;SHN.set(s,c);return c;}catch(e){return s;}}
+    if(!hit)return s;x.putImageData(im,0,0);c._cw=s._cw;c._k=s._k;c._fx=s._fx;SHN.set(s,c);return c;}catch(e){return s;}}
 /* a flat pixel shadow: wide under someone lying down, small under someone in the air */
 function pxShadow(x,cx,cy,rw,rh,a){const g=4;x.fillStyle=`rgba(12,5,24,${a==null?.42:a})`;for(let y=-rh;y<=rh;y+=g){const w=Math.round(rw*Math.sqrt(Math.max(0,1-(y/rh)*(y/rh)))/g)*g;if(w>0)x.fillRect(Math.round((cx-w)/g)*g,Math.round((cy+y)/g)*g,w*2,g);}}
 function fsShadow(x,s,t,foot,h,flip){const out=flip?1:-1;let cx=s.x,rw=h*.23,rh=h*.032,a=.42;
@@ -32482,4 +32484,125 @@ UPG_MODAL.tanifit=()=>{const k0=taniFit();return `<h2>芭蕉娘娘的服装</h2>
   <div class="mfoot"><button class="btn" data-act="ghshrine">返回</button></div>`;};
 Object.assign(ACT,{tfopen:()=>{UI.modal={type:"tanifit"};AU.sfx("ui");render();},
  tfwear:d=>{const S=G&&G.gh;if(!S||!TANI_FITS[d.v]||!TANI_FITS[d.v].own(S)||taniFit()===d.v)return;S.fit=d.v;AU.sfx("gift");save();render();}});
+
+/* ================= v1.91.590 (Man, 29 Dec 2026): "the event outfits should have special effects that match their theme" =================
+   One theme per festival outfit, picked from the sheet she is really wearing (sheet._fx = "f_<theme>"), so an outfit, a dye and an event bout all agree.
+   Four moments: bits that drift around her wherever she stands (camp, outfit tab, ring) · every blow she lands · her critical · her win. Plus a light mood behind the fighters.
+   Squares and small pixel pictures only, drawn on the quarter-size sheet like the other ring effects. Nothing is drawn over the ring between rounds, nothing at all with reduced motion.
+   The next festival outfit needs one line in FEST and its sheets. */
+Object.assign(OUTFITS,{
+ dino:{name:"恐龙连体服",sheet:1,art:1,sw:"#7fae3a",hint:"拳馆儿童节活动的礼物",need:(G,f)=>festOwn(G,"kid",f)},
+ cny:{name:"春节服装",sheet:1,art:1,sw:"#c8202c",hint:"春节活动的礼物",need:(G,f)=>festOwn(G,"cny",f)},
+ val:{name:"情人节服装",sheet:1,art:1,sw:"#ff8fb4",hint:"情人节活动的礼物",need:(G,f)=>festOwn(G,"val",f)}});
+/* given one girl at a time: G.ev.<event>.dress[id] */
+function festOwn(G,ev,f){const d=G&&G.ev&&G.ev[ev]&&G.ev[ev].dress;return !!d&&(f?!!d[f.id]:Object.keys(d).length>0);}
+OUTFITS.sk.fx="f_sk";OUTFITS.kt.fx="f_loy";OUTFITS.ny.fx="f_ny";
+LOOK_GROUPS[1][1].push("dino","cny","val");LOOK_FEST.push("dino","cny","val");
+/* small pictures, one letter = one square */
+const FF_PAL={k:"#1b1020",w:"#ffffff",W:"#ffffff",g:"#5fae3c",G:"#a6dd62",b:"#7a5230",y:"#ffc83a",Y:"#fff0a0",o:"#d8861c",r:"#e0283c",R:"#ff6a6a",p:"#ff8fb4",P:"#ffd3e0",s:"#4fb4ff",S:"#bfe8ff",m:"#f07cc0",M:"#ffc4e6",i:"#fff1cf"};
+const FF_IC={
+ leaf:["....gg.","..ggGg.",".gGggg.","gGggg..","ggg....","b......"],
+ foot:["...W...","W..c..W","c..c..c","cc.c.cc",".ccccc.",".ccccc.","..ccc.."],
+ coin:[".yyyy.","yYYyyo","yYkkyo","yYkkyo","yyyyoo",".oooo."],coin2:["yy","Yo","Yo","Yo","yo","oo"],
+ paper:["rr","rR","rr"],paper2:["yy","yo"],ingot:["y.......y","yy.yYy.yy","yyyYyyyyy",".ooooooo."],
+ heart:[".rr.rr.","rWRrrrr","rRrrrrr",".rrrrr.","..rrr..","...r..."],heart2:[".p.p.","pWppp","ppppp",".ppp.","..p.."],
+ petal:[".pp..","pPPp.",".pPPp","..pp."],
+ drop:[".s.",".s.","sSs","sSs",".s."],drop2:["S.","sS"],
+ flake:["..w..","w.w.w",".wWw.","w.w.w","..w.."],glint:[".w.","wWw",".w."],
+ ball:["..y..",".rrr.","rWRrr","rrrrr",".rrr."],ball2:["..y..",".ggg.","gWGgg","ggggg",".ggg."],
+ lotus:["..m..",".mMm.","mMMMm","mMMMm",".mmm."],lamp:[".y.","yYy",".y."],
+ lantern:["....ooo....","..ooooooo..",".rrRrrrRrr.","rrRrrrrrRrr","rrRryyyrRrr","rrRryyyrRrr","rrRrrrrrRrr",".rrRrrrRrr.","..ooooooo..","....ooo....","....y.y....","....y.y....","....r.r...."],
+ egg:["..kkk..",".kiiik.","kiiciik","kiciiik","kiiiick","kiciiik",".kiiik.","..kkk.."],crk:["yry","rRr","rRr","rRr","yry"],
+ jawT:[".......C...C...C............","......CcC.CcC.CcC...........",".....kkkkkkkkkkkkk..........","....kccccccCCCCccckk........","...kcccccWWWWccccccckkkkk...","..kccccccWWkkccccccCCCCCCkk.","..kccccccWWkkccccccccccckcck",".kccccccccWWccccccccccccccck",".kccccccccccccccccccccccccck",".kcdcccccccccccccccccccccck.",".kcddkkkkkkkkkkkkkkkkkkkkk..",".kddkwwwkwwwkwwwkwwwkwwwk...",".kdk.kwk.kwk.kwk.kwk.kwk....",".kk...k...k...k...k...k....."],
+ jawB:[".k......k...k...k...k.......",".kk....kwk.kwk.kwk.kwk......",".kdkkkkwwwkwwwkwwwkwwwkk....",".kcccccccccccccccccccccck...","..kCCCCCCCCCCCCCCCCCCCCk....","...kkkkkkkkkkkkkkkkkkkk....."]};
+/* theme: am = what drifts (picture, how it moves), hit = what flies off a blow, col = main and second colour */
+const FEST={
+ dino:{am:["leaf"],mv:"fall",hit:["leaf","egg"],c1:"#7fae3a",c2:"#ffe08a"},
+ cny:{am:["paper","paper","paper2","coin"],mv:"fall",hit:["paper","crk","coin","crk"],c1:"#ff4a3a",c2:"#ffd34a"},
+ val:{am:["petal","heart2","petal"],mv:"sway",hit:["heart2","heart"],c1:"#ff6f9c",c2:"#ffd3e0"},
+ sk:{am:["drop","drop2"],mv:"hop",hit:["drop","drop2"],c1:"#4fb4ff",c2:"#e2f6ff"},
+ loy:{am:["lamp","lamp","lotus"],mv:"rise",hit:["lotus","lamp"],c1:"#ffc83a",c2:"#ff9ad2"},
+ xmas:{am:["flake","glint"],mv:"fall",hit:["flake","glint"],c1:"#bfe8ff",c2:"#ffffff",css:1},
+ xfun:{am:["flake","ball","ball2"],mv:"fall",hit:["ball","ball2","glint"],c1:"#5cc46a",c2:"#ffd34a"},
+ ny:{am:["glint","lamp"],mv:"rise",hit:["glint","lamp"],c1:"#ffd34a",c2:"#bfe3ff"}};
+const FF_SUIT={kati:["#c8202c","#ff6a5a","#7c0f1c"],mali:["#5b86e0","#a7c6ff","#30509c"],rin:["#8a9a34","#c6d46a","#4c5a18"],ploy:["#8a4ac0","#c79bf0","#4e2478"],fah:["#eaa02a","#ffd878","#a0620e"],tani:["#a8c02c","#e2ee7c","#5e7410"]};
+const FF_CV={};
+function ffIcon(k,S){const key=k+(S?S[0]:"");let c=FF_CV[key];if(c)return c;const R=FF_IC[k];c=FF_CV[key]=document.createElement("canvas");c.width=Math.max(...R.map(r=>r.length));c.height=R.length;const q=c.getContext("2d");
+ R.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch===".")return;q.fillStyle=ch==="c"?(S?S[0]:"#8a6a3c"):ch==="C"?(S?S[1]:"#c9a56a"):ch==="d"?(S?S[2]:"#5c4322"):FF_PAL[ch];q.fillRect(i,y,1,1);}));return c;}
+/* X,Y = middle · z = size of one square · g = grid it snaps to */
+function ffPic(x,k,X,Y,z,S,fl,g){const c=ffIcon(k,S),w=c.width*z,h=c.height*z,G4=g||4;x.imageSmoothingEnabled=false;const L=Math.round((X-w/2)/G4)*G4,T=Math.round((Y-h/2)/G4)*G4;if(fl){x.save();x.translate(L+w,T);x.scale(-1,1);x.drawImage(c,0,0,w,h);x.restore();}else x.drawImage(c,L,T,w,h);}
+const ffCalm=()=>typeof pfxCalm==="function"?pfxCalm():false;
+/* which theme she wears right now */
+const ffOf=f=>{try{const s=f&&sheetFor(f),k=s&&s._fx;return k&&k.slice(0,2)==="f_"&&FEST[k.slice(2)]?k.slice(2):null;}catch(e){return null;}};
+/* Baiyok and Pailin have their own pick (G.xlOut) and, so far, a Chinese New Year sheet */
+const ffXl=f=>{const k=typeof xmasKey2==="function"&&xmasKey2(f);if(!k||xmasLookNow())return null;try{const id=k==="pailin"?"pailin":"prod_B",o=["xmas","base","xfun","cny"].includes(f.outfit)?f.outfit:xlOutOf(id);return o==="cny"&&(f.outfit==="cny"||festOwn(G,"cny",{id}))?k+"_cny_sheet.webp":null;}catch(e){return null;}};
+{const _s=sheetFor;window.sheetFor=sheetFor=function(f){const xl=ffXl(f),s=xl?img(xl):_s(f);if(s&&s._fx===undefined&&s.src){const m=/_(dino|cny|val|xmas|xfun|loykrathong)_sheet\./.exec(s.src);s._fx=m?"f_"+(m[1]==="loykrathong"?"loy":m[1]):null;}return s;};}
+/* ---------- around her, wherever she is drawn ---------- */
+{const _o=outfitFx;window.outfitFx=outfitFx=function(x,kind,h,cx,front){if(typeof kind!=="string"||kind.slice(0,2)!=="f_")return _o.apply(this,arguments);const T=FEST[kind.slice(2)];if(!T||!front||ffCalm()||x.canvas.dataset&&x.canvas.dataset.sil)return;
+ const t=performance.now(),p=Math.max(1,Math.round(h/84)),n=h<70?3:5,sd=Math.abs(Math.round(cx||0))%97;
+ for(let i=0;i<n;i++){const per=2600+i*230,ph=((t+i*per/n+sd*41)%per)/per,sg=i%2?1:-1,k=T.am[i%T.am.length];if(k==="coin"&&h<70)continue;let X=sg*h*(.26+.1*sxR(i+sd)),Y;
+  if(T.mv==="rise"){Y=-h*(.02+.8*ph);X+=Math.sin(ph*7+i)*h*.03;}else if(T.mv==="hop"){Y=-h*(.05+.5*Math.sin(ph*Math.PI));X+=sg*ph*h*.12;}else{Y=-h*(.92-.9*ph);X+=Math.sin(ph*(T.mv==="sway"?9:6)+i)*h*.06;}
+  x.globalAlpha=ph<.12?ph/.12:ph>.85?(1-ph)/.15:1;ffPic(x,k,X,Y,p,null,i%2,1);}x.globalAlpha=1;};}
+/* ---------- in the ring ---------- */
+const ffSq=(x,X,Y,z,c)=>{x.fillStyle=c;x.fillRect(Math.round(X/4)*4,Math.round(Y/4)*4,z,z);};
+function ffFly(x,T,X,Y,n,e,L,sp,gr,D,S,z,sd,sz){if(e<0)return;for(let i=0;i<n;i++){const l=L*(.6+.4*sxR(i+sd));if(e>l)continue;const q=e/1000,a=-Math.PI/2+D*.45+(sxR(i*7+sd)-.5)*2.6,v=sp*(.5+.7*sxR(i*3+sd));let k=T.hit[i%T.hit.length];if(k==="coin"&&Math.floor(e/70+i)%2)k="coin2";ffPic(x,k,X+Math.cos(a)*v*q,Y+Math.sin(a)*v*q+gr*q*q,(i%4||!sz)?z:sz,S,i%2);}}
+const ffPop=(x,X,Y,q,z)=>{if(q<0||q>1)return;if(q<.22){ffSq(x,X-z,Y-z,z*3,"#fff");return;}const d=z*(1.4+q*4.5),c=q<.5?"#fff0a0":q<.75?"#ffb02a":"#e0283c",s=q<.6?z:4;for(let i=0;i<8;i++){const a=i*.785+.3;ffSq(x,X+Math.cos(a)*d*(i%2?1:.65),Y+Math.sin(a)*d*(i%2?1:.65),s,c);}};
+const ffRays=(x,X,Y,n,R,q,c,c2,w)=>{for(let i=0;i<n;i++){const a=i/n*6.283;for(let j=0;j<7;j++){const u=(j+1)/7;if(u<q*1.5-.75||u>q*2.2)continue;ffSq(x,X+Math.cos(a)*R*u,Y+Math.sin(a)*R*u*.92,j<3?w:4,j%2?c2:c);}}};
+const ffRing=(x,X,Y,rx,ry,c,w)=>{const n=Math.ceil(rx*1.1);for(let i=0;i<n;i++){const a=i/n*6.283;ffSq(x,X+Math.cos(a)*rx,Y+Math.sin(a)*ry,w||4,c);}};
+const ffHeart=(x,X,Y,R,c,w)=>{for(let i=0;i<46;i++){const a=i/46*6.283,s=Math.sin(a);ffSq(x,X+R*s*s*s,Y-R*(.81*Math.cos(a)-.31*Math.cos(2*a)-.13*Math.cos(3*a)-.06*Math.cos(4*a)),w||8,c);}};
+function ffDraw(x,f,t,W,H){const e=t-f.t0,T=FEST[f.th];if(e<0||!T)return;const h=H*.5,foot=H*.8,{X,Y,D,k,S,th}=f,E=sxE;
+ if(k==="hit"){
+  if(th==="dino"){const hd=E(e/90),tl=E((e-120)/190),y0=Y-h*.27,LN=h*.54;for(let j=-1;j<2;j++)for(let y=0;y<LN;y+=4){const u=y/LN;if(u<tl||u>hd)continue;const w=Math.round(Math.sin(Math.PI*Math.min(1,u*.96+.02))*h*.05/4)*4,X1=X+j*h*.135+D*h*(u*.32-.16),q=(c,W1)=>{x.fillStyle=c;x.fillRect(Math.round((X1-W1/2)/4)*4,Math.round((y0+y)/4)*4,W1,4);};q(S[2],w+16);q(S[1],w+8);if(w)q("#fff",w);}}
+  else if(th==="cny")for(let i=0;i<4;i++)ffPop(x,X+(i-1.5)*h*.12*D,Y-h*.16+(i%2?1:-1)*h*.09,(e-i*55)/230,8);
+  else if(th==="val"){if(e<260)ffHeart(x,X,Y,h*(.08+.2*E(e/240)),e<110?"#fff":T.c1,e<170?8:4);}
+  else if(th==="sk"){for(let i=0;i<13;i++){const a=-Math.PI/2+D*(.1+i*.12),q=E(e/260),l=h*(.1+.36*q)*(.75+.25*sxR(i));if(e<300)for(let j=0;j<3;j++)ffSq(x,X+Math.cos(a)*(l-j*10),Y+Math.sin(a)*(l-j*10),j?4:8,j?T.c1:"#fff");}}
+  else if(th==="loy"){for(let j=0;j<2;j++){const q=(e-j*110)/360;if(q>0&&q<1)ffRing(x,X,foot,h*.42*E(q),h*.08*E(q),j?T.c2:T.c1,q<.5?8:4);}if(e<240)ffRays(x,X,Y,8,h*.24,e/240,T.c1,"#fff",8);}
+  else if(th==="xmas"||th==="xfun"){if(e<330){const q=E(e/200),R=h*.26*q,c=th==="xmas"?"#fff":T.c2;for(let i=0;i<6;i++){const a=i*1.0472+.52;for(let j=1;j<6;j++){const u=j/5;if(u<(e-170)/160)continue;ffSq(x,X+Math.cos(a)*R*u,Y+Math.sin(a)*R*u,j<4?8:4,j%2?c:T.c1);if(j===3)for(const b of [-.7,.7])ffSq(x,X+Math.cos(a)*R*u+Math.cos(a+b)*R*.24,Y+Math.sin(a)*R*u+Math.sin(a+b)*R*.24,4,c);}}}}
+  else if(e<300)ffRays(x,X,Y,10,h*.32,e/300,"#fff",T.c1,8);
+  ffFly(x,T,X,Y,th==="cny"?9:7,e,520,h*1.5,th==="val"?-h*.3:h*3.2,D,S,4,f.sd);return;}
+ if(k==="crit"){
+  if(th==="dino"){/* a big pixel dinosaur bites and lets go */const z=8,o=e<110?1-E(e/110):e<330?0:E((e-330)/190),j=e>=110&&e<250?((Math.floor(e/36)%2)?6:-6):0,al=e>430&&Math.floor(e/40)%2;if(e<540&&!al){ffPic(x,"jawB",X-D*h*.05+j,Y+h*.12+o*h*.2,z,S,D<0);ffPic(x,"jawT",X-D*h*.05+j,Y-h*.12-o*h*.3,z,S,D<0);}}
+  else if(th==="cny"){for(let i=0;i<11;i++){const a=-2.6+i*.52;ffPop(x,X+Math.cos(a)*h*.36,Y+Math.sin(a)*h*.32,(e-i*38)/300,i%3?8:12);}}
+  else if(th==="val"){if(e<240)ffPic(x,"heart",X,Y,e<50?24:e<100?14:18);if(e>150&&e<520)ffHeart(x,X,Y,h*(.24+.3*E((e-150)/340)),e<320?"#fff":T.c1,e<380?8:4);}
+  else if(th==="sk"){/* a crown of water leaps up round her; half its squares are left out, so she stays in sight */if(e<560)for(let i=-13;i<=13;i++){const u=Math.abs(i)/13,q=E(e/190)*(1-Math.pow(Math.max(0,e-210)/350,1.6)),H1=Math.round(h*(.34+.62*Math.sin(u*2.5+.25)+.16*Math.abs(Math.sin(i*1.9)))*q/8);for(let y=0;y<H1;y++){const top=H1-y;if(top>3&&(i+y&1))continue;ffSq(x,X+i*8+Math.sign(i)*y*y*u*.05*8/4,foot-8-y*8,8,top<3?"#fff":top<6?"#bfe8ff":y<4?"#2f86dc":T.c1);}}if(e<460)ffRing(x,X,foot,h*.72*E(e/420),h*.13*E(e/420),"#e2f6ff",8);}
+  else if(th==="loy"){for(let i=0;i<10;i++){const q=E(e/300),a=i*.628;if(e<620)ffPic(x,"lotus",X+Math.cos(a)*h*(.08+.3*q),Y+Math.sin(a)*h*(.07+.26*q),e<440?8:4);}for(let i=0;i<9;i++){const q=(e-i*45)/560;if(q>0&&q<1)ffPic(x,"lamp",X+(i-4)*h*.1,foot-q*h*1.15,i%2?8:4);}}
+  else if(th==="xmas"||th==="xfun"){if(e<560){const q=E(e/220),R=h*.5*q,c=th==="xmas"?"#fff":T.c2;for(let i=0;i<6;i++){const a=i*1.0472+.52+e/2600;for(let j=1;j<9;j++){const u=j/8;if(u<(e-300)/250)continue;ffSq(x,X+Math.cos(a)*R*u,Y+Math.sin(a)*R*u,j<6?12:8,j%2?c:T.c1);if(j===4||j===6)for(const b of [-.8,.8])for(let m=1;m<3;m++)ffSq(x,X+Math.cos(a)*R*u+Math.cos(a+b)*R*.11*m,Y+Math.sin(a)*R*u+Math.sin(a+b)*R*.11*m,8,c);}}}}
+  else{if(e<420)ffRays(x,X,Y,14,h*.62,e/420,"#fff",T.c1,12);if(e>140)ffRays(x,X+D*h*.24,Y-h*.34,10,h*.34,(e-140)/360,"#ffe9a0",T.c2,8);}
+  ffFly(x,T,X,Y,th==="cny"?22:15,e-(th==="dino"?330:40),th==="dino"?660:820,h*2.1,th==="val"?-h*.2:h*3.4,D*.4,S,4,f.sd,8);return;}
+ if(k==="sp"){/* her special: the theme spirals up around her */for(let i=0;i<20;i++){const q=(e-i*28)/620;if(q<0||q>1)continue;const a=i*1.9+q*5.2,s=Math.sin(a);if(s>.35&&q>.35&&q<.75)continue;ffPic(x,T.hit[i%T.hit.length],f.s.x+Math.cos(a)*h*(.42-.14*q),foot-q*h*1.12,i%5?4:8,S,i%2);}for(let j=0;j<2;j++){const q=(e-j*130)/420;if(q>0&&q<1)ffRing(x,f.s.x,foot,h*.6*E(q),h*.11*E(q),j?T.c2:T.c1,8);}return;}
+ if(k==="win"){/* two bursts from the corners of the ring, over the crowd */for(let i=0;i<34;i++){const r=i%2,q=(e-(i%6)*70)/1000;if(q<0)continue;const a=-Math.PI/2+(r?-1:1)*(.15+.62*sxR(i+3)),v=H*(1.15+.75*sxR(i*5+1)),px=(r?W*.97:W*.03)+Math.cos(a)*v*q,py=H*.82+Math.sin(a)*v*q+H*1.05*q*q;if(py>H*.86)continue;let c=T.hit[(i>>1)%T.hit.length];if(c==="coin"&&Math.floor(e/80+i)%2)c="coin2";ffPic(x,c,px,py,i%3?4:8,S,r);}}}
+/* behind the fighters: a few bits of the theme, lanterns for Chinese New Year; more of them once she has won */
+{const _m=FS.mid;FS.mid=function(x,t){try{if(!ffCalm())ffMood(x,t);}catch(e){console.warn(e);}return _m&&_m.apply(this,arguments);};}
+function ffMood(x,t){const S=FS,W=S.cv.width,H=S.cv.height;let th=null,win=null,s0=null;for(const s of [S.A,S.B]){if(!s||!s.f)continue;const k=ffOf(s.f);if(!k)continue;if(!th){th=k;s0=s;}if(s.win){win=s;if(!s.ffW){s.ffW=t;S.fx.push({ff:1,k:"win",th:k,t0:t+120,len:1900,S:FF_SUIT[ffId(s.f)],sd:7});}}}
+ if(!th)return;const T=FEST[th],Su=FF_SUIT[ffId(s0.f)];
+ if(th==="cny")[.07,.2,.8,.93].forEach((u,i)=>{const sw=Math.sin(t/900+i*1.7),X=W*u+sw*7,Y=H*(i%3?.2:.13);x.fillStyle="#5a1420";x.fillRect(Math.round(X/4)*4,0,4,Y-20);ffPic(x,"lantern",X+sw*2,Y,4);});
+ if(T.css&&!win)return;const n=win?26:11;for(let i=0;i<n;i++){const per=5200+sxR(i)*3600,ph=((t+sxR(i+9)*per)%per)/per,k=T.am[i%T.am.length];const X0=W*((i*.618+.07)%1);let X,Y;
+  if(T.mv==="rise"){Y=H*(.8-.86*ph);X=X0+Math.sin(ph*8+i)*18;}else if(T.mv==="hop"){Y=H*(.78-.3*Math.sin(ph*Math.PI)*(.4+sxR(i)));X=X0+ph*40;if(ph>.6)continue;}else{Y=H*(-.05+.83*ph);X=X0+Math.sin(ph*(T.mv==="sway"?12:7)+i)*30;}
+  x.globalAlpha=ph>.9?(1-ph)*10:1;ffPic(x,k==="coin"&&Math.floor(t/110+i)%2?"coin2":k,X,Y,4,Su,i%2);}x.globalAlpha=1;
+ /* strings of firecrackers go off from the bottom up */
+ if(th==="cny"&&win)for(const u of [.13,.87]){const q=(t-win.ffW)/2600;if(q>1)continue;const X=W*u,L=Math.round(H*.56*(1-q)/16);x.fillStyle="#8a1420";x.fillRect(Math.round(X/4)*4,0,4,L*16);for(let i=0;i<L;i++)ffPic(x,"crk",X+(i%2?10:-8),i*16+8,4);for(let i=0;i<4;i++)ffPop(x,X+(sxR(i+Math.floor(t/90))-.5)*50,L*16+8+(sxR(i*3+Math.floor(t/90))-.4)*36,((t+i*57)%230)/230,8);}
+ /* a dinosaur leaves footprints across the canvas when she wins */
+ if(th==="dino"&&win){const m=Math.min(9,Math.floor((t-win.ffW)/170));for(let i=0;i<m;i++){x.globalAlpha=.8;ffPic(x,"foot",W*.5+(i-4)*66,H*(.855+(i%2?.045:0)),4,["#6a4a9a"],0);}x.globalAlpha=1;}}
+const ffId=f=>FF_SUIT[f.id]?f.id:f.sprite==="tani"||/tani/.test(f.id||"")?"tani":"rin";
+{const _p=FS.play;FS.play=function(e,now){const raw=now==null?performance.now():now,n0=this.fx?this.fx.length:0,r=_p.apply(this,arguments);if(e.ev!=="hit"&&e.ev!=="counter"||ffCalm()||!this.fx)return r;
+  const me=this[e.side==="A"?"A":"B"],op=this[e.side==="A"?"B":"A"];if(!me||!op||op.gnd)return r;const th=ffOf(me.f);if(!th)return r;const T=raw-(FS.lag||0),H=this.cv?this.cv.height:540,D=me.side==="A"?1:-1;
+  /* the plain burst makes room for hers */
+  this.fx=this.fx.filter((f,i)=>i<n0||!(f.impact||f.pfx==="crit-hit"||f.sx&&f.k==="crit"&&0));
+  const big=!!e.crit;this.fx.push({ff:1,k:big?"crit":"hit",th,X:op.x-D*H*.02,Y:H*(e.w==="kick"?.6:e.w==="knee"?.62:.52),D,t0:T+170,len:big?1050:640,S:FF_SUIT[ffId(me.f)],sd:Math.floor(raw)%89});
+  if(big)setTimeout(()=>AU.sfx("ff"+th),165);return r;};}
+{const _s=FS.special;FS.special=function(sp,round,now){const s=this[sp.side],th=s&&ffOf(s.f),O=s&&s.f&&OUTFITS[s.f.outfit];
+  /* no drawn special in this outfit yet: her own frames play it, so the clothes never change in the middle of a bout */
+  if(th&&/_(dino|cny|val)_sheet\./.test(sheetFor(s.f).src||"")&&sp.mv&&sp.mv.img)sp={...sp,mv:{...sp.mv,img:null}};const r=_s.call(this,sp,round,now);
+  if(s&&s.anim==="special"&&s.sp&&O&&!O.sheet&&s.f.outfit!=="base"&&s.f.canon&&s.f.camp==="player"&&KIT_MASK[s.f.id])try{s.sp.im=outfitSheet(s.f,s.f.outfit,s.sp.im);}catch(e){} /* a dyed outfit keeps its colour in the special too (it used to flip back to her own kit) */
+  if(th&&!ffCalm())this.fx.push({ff:1,k:"sp",th,s,t0:now,len:1250,S:FF_SUIT[ffId(s.f)],sd:3});return r;};}
+/* one short sound per theme, on criticals only */
+Object.assign(FXN,{
+ ffdino(D,t){SV.o(D,t,"sawtooth",150,.2,.01,.34,58);SV.n(D,t,"lowpass",900,.9,.3,.3);SV.wood(D,t+.1,.34);SV.wood(D,t+.115,.26,1);},
+ ffcny(D,t){for(let i=0;i<9;i++){const q=t+i*.037+(i%3)*.009;SV.n(D,q,"highpass",2600+i*260,.8,.3,.035);SV.n(D,q,"lowpass",700,.9,.24,.03);}SV.ching(D,t+.24,.12);},
+ ffval(D,t){[76,81,85,88].forEach((n,i)=>SV.mal(D,t+i*.055,n,.13));},
+ ffsk(D,t){SV.n(D,t,"bandpass",900,.7,.42,.3,3000,.01);SV.n(D,t+.07,"highpass",3200,.7,.2,.26);SV.o(D,t+.05,"sine",420,.1,.004,.12,900);},
+ ffloy(D,t){[69,74,78].forEach((n,i)=>SV.bell(D,t+i*.09,n,.09));},
+ ffxmas(D,t){for(let i=0;i<4;i++)SV.ching(D,t+i*.075,.1);SV.bell(D,t+.02,91,.07);},
+ ffxfun(D,t){for(let i=0;i<4;i++)SV.ching(D,t+i*.075,.1);SV.mal(D,t+.05,79,.12);},
+ ffny(D,t){SV.o(D,t,"sine",500,.12,.01,.14,1500);SV.n(D,t+.13,"lowpass",1300,.8,.5,.2);SV.n(D,t+.17,"highpass",4800,.8,.18,.3);}});
 

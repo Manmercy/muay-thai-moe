@@ -32,7 +32,7 @@ const CA_MOD=new Set(["dorm_3","dorm_4","dorm_5","fac_hall","fac_recovery","fac_
 const FU={gym:3,recovery:3,classroom:4,brand:4,dorm:6,shop:3,kitchen:2,hill:2,video:2,ring:2,clinic:2,shrine:1,van:2,sauna:2,lights:2,hall:2,airgym:1,floodwall:2,purifier:1,aircon:1,retreat:1},FU_PX={hall:10.1,classroom:8.4,video:8.9,recovery:9.9,sauna:11.4,clinic:11.2,kitchen:8.9,shop:7.7};
 ["fu_dorm_4","fu_dorm_5","fu_recovery_2","fu_recovery_3","fu_classroom_1","fu_classroom_2","fu_classroom_3","fu_classroom_4","fu_hall_1","fu_hall_2","fu_sauna_1","fu_sauna_2"].forEach(n=>CA_MOD.add(n));
 const fuLv=(k,l)=>k==="dorm"?Math.max(1,Math.min(6,l+1)):k==="classroom"?(l>=9?4:l>=6?3:l>=3?2:1):Math.max(1,Math.min(FU[k]||1,l)),fuName=(k,l)=>"fu_"+k+"_"+fuLv(k,l);
-const caXmas=()=>typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false),caB=(k,l)=>FU_PX[k]&&(k==="shop"||!caXmas())?fuName(k,l||1):"fac_"+k,caPx=n=>n.startsWith("fu_")&&FU_PX[n.split("_")[1]]||CA_PX;
+const caXmas=()=>typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false),caB=(k,l)=>FU_PX[k]&&(k==="shop"||!caXmas())?fuName(k,l||1):"fac_"+k,CA_HD={gym_3:1288/108,gym_4:1288/108,gate_modern:754/62.8,yard_modern:1406/117.2},caPx=n=>n.startsWith("fu_")&&FU_PX[n.split("_")[1]]||(CA_HD[n]&&!caX(n).endsWith("_x")?CA_HD[n]:CA_PX); /* v1.91.590: Codex's Lv.4–5 hall, gate and yard, kept at their full size so they stay sharp (CA_HD = their pixels per camp unit) */
 let caMod=false;
 const caName=n=>typeof G!=="undefined"&&G&&!G.casual&&CA_MOD.has(n)&&campLevel(G)>=4?n+"_m":n;
 const CA_XB=new Set(["gym_0","gym_1","gym_2","gym_3","gym_4","dorm_0","dorm_1","dorm_2","dorm_3","dorm_4","dorm_5","fac_airgym","fac_brand","fac_classroom","fac_clinic","fac_hall","fac_hill","fac_kitchen","fac_recovery","fac_sauna","fac_video","shrine_por_kae","shrine_tanee","pole"]);
@@ -53,10 +53,11 @@ const CA_T0=typeof performance!=="undefined"?performance.now():0,CA_DAY=[["day",
 function campPhase(){if(typeof window!=="undefined"&&window.__campPhase!=null)return window.__campPhase;
   const c=((performance.now()-CA_T0)/1000)%CA_DAY.reduce((a,x)=>a+x[1],0);let acc=0;for(const [,d] of CA_DAY){if(c<acc+d)return (c-acc)/d;acc+=d;}return 0;}
 /* everything the current camp needs */
+const caG4=(top,k)=>k==="plain"&&top>=4?"modern":k==="modern"&&top<4?"plain":k; /* from Lv.4 the gate and yard nobody has picked match the new hall */
 function campArtPlan(G){const lv=Math.max(1,Math.min(3,campLevel(G))),dl=Math.max(0,Math.min(5,(G.fac&&G.fac.dorm)||0)),F=G.fac||{};
   const tree=decorChoice(G,"tree"),gate=decorChoice(G,"gate"),ring=decorChoice(G,"ring"),track=decorChoice(G,"track"),car=decorChoice(G,"vehicle"),bags=decorChoice(G,"bags");
   const top=campLevel(G),at=CA_SPOT[Math.max(3,Math.min(5,top))],back=G.noCoach?CA_BACK.filter(k=>(F[k]||0)>0).slice(0,at.length):[];
-  return {lv,top,gl:Math.min(5,top),at,dl,F,tree,gate,ring,track,car,bags,back,yard:CA_RING_YARD[ring]||"plain",hill:F.hill||0,shrine:F.shrine>0,tani:!!(G.gh&&G.gh.shrine),sauna:F.sauna>0,lights:F.lights||0,brand:F.brand||0};}
+  return {lv,top,gl:Math.min(5,top),at,dl,F,tree,gate:caG4(top,gate),ring,track,car,bags,back,yard:caG4(top,CA_RING_YARD[ring]||"plain"),hill:F.hill||0,shrine:F.shrine>0,tani:!!(G.gh&&G.gh.shrine),sauna:F.sauna>0,lights:F.lights||0,brand:F.brand||0};}
 function campArtFiles(p,mood){const L=["gym_"+(p.gl-1),"dorm_"+p.dl,"beam","bag_"+p.bags,"ring_"+p.ring,"yard_"+p.yard,"track_"+p.track,"mountains_far","mountains_near","ground_grass","ground_dirt"];
   if(mood!=="night")L.push("sky_"+(mood==="day"?"clear_day":mood),mood==="rain"?"clouds_storm":"clouds_white");
   if(p.tree!=="none")L.push("tree_"+p.tree,"leaf_"+p.tree);if(p.gate!=="none")L.push("gate_"+p.gate);if(p.car!=="none")L.push("car_"+p.car);
@@ -88,7 +89,7 @@ function campArt(ctx,G,t){
   /* v1.91.578: moments on the picture and the slow change of the sky (campshow.js) */
   let XF=caXf(ctx,t,mood);if(XF&&isReady(campArtFiles(p,XF.p))!==1)XF=null;
   const SH=csTick(ctx,G,t);let pOld=null;if(SH){const F0={...p.F};for(const i of SH.it)F0[i.k]=csLv(SH,i.k,F0[i.k]||0);const d0=Math.max(0,Math.min(5,F0.dorm||0));if(caOK("dorm_"+d0))p.dl=d0;Object.assign(p,{F:F0,shrine:F0.shrine>0,lights:F0.lights||0,brand:F0.brand||0});
-    if(SH.lv&&SH.t<SH.lt+CS_SW){const o=SH.lv[0];pOld={...p,lv:Math.max(1,Math.min(3,o)),top:o,gl:Math.min(5,o)};caMod=o>=4;if(isReady(campArtFiles(pOld,mood))!==1)pOld=null;caMod=p.top>=4;}}
+    if(SH.lv&&SH.t<SH.lt+CS_SW){const o=SH.lv[0];pOld={...p,lv:Math.max(1,Math.min(3,o)),top:o,gl:Math.min(5,o),gate:caG4(o,p.gate),yard:caG4(o,p.yard)};caMod=o>=4;if(isReady(campArtFiles(pOld,mood))!==1)pOld=null;caMod=p.top>=4;}}
   const mk=(m,f)=>{if(XF){ctx.drawImage(f(XF.p),0,0);ctx.globalAlpha=XF.e;ctx.drawImage(f(m),0,0);ctx.globalAlpha=1;}else ctx.drawImage(f(m),0,0);};
   const PH=window.__campMood&&window.__campPhase==null?.4:campPhase();
   const S=ctx.canvas.width/320,NIGHT=mood==="night",RAIN=mood==="rain";
