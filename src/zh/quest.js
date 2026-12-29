@@ -118,7 +118,7 @@ function evMailSweep(G){if(!G||!G.mail||!G.mail.length)return;const now=gameWeek
 /* v1.91.571 (Man, 28 Dec: "event letters confuse newcomers, keep them closed until about week 10–15"): festival letters are kept but not shown before week 12 of a camp's first year.
    A player who asks for the event (types its code, opens its poster) or has already played it sees them at once. */
 const EV_OPEN_WK=12,EV_FEST=["xmas","xtum","xrem","xfun","xcard","xgrt","loy","thief","tuy","dress","kongka"];
-function evOpen(G){return !G||(G.season||1)>1||(G.week||1)>=EV_OPEN_WK||!!(G.flags&&G.flags.evAsk)||!!(G.ev&&((G.ev.xmas&&G.ev.xmas.runs)||(G.ev.loy&&G.ev.loy.runs)));}
+function evOpen(G){return !G||(G.season||1)>1||(G.week||1)>=EV_OPEN_WK||!!(G.flags&&G.flags.evAsk)||!!(G.ev&&((G.ev.xmas&&G.ev.xmas.runs&&!G.ev.xmas.old)||(G.ev.loy&&G.ev.loy.runs&&!G.ev.loy.old)));}
 const mailHid=m=>m.kind==="event"&&EV_FEST.includes(m.ev)&&!evOpen(G);
 function mailBadge(){evMailSweep(typeof G!=="undefined"?G:null);if(!G||!G.mail||(typeof casualOn==="function"&&casualOn(G)))return 0;return G.mail.filter(m=>!m.read&&!m.expired&&!mailHid(m)).length;} /* v1.91.517 (Man): once a letter has been opened its mark goes away */
 const MAILBOX_PX=pxIcon(["....kkkk....","...kffffk...","..krrrrrrk..",".krrrrrrrrk.",".krwwwwwwrk.",".krwkkkkwrk.",".krwwwwwwrk.",".krrrrrrrrk.",".kkkkkkkkkk.",".....kk.....",".....kk.....","....kkkk...."],{k:"#2a1a10",r:"#c8283c",w:"#f4ead8",f:"#f7d24a"});
@@ -2152,8 +2152,8 @@ function loyGachaHTML(){if(loySoon()){const all=Object.keys(CARDS).filter(k=>CAR
   if(!loyFest())return "";const own=Object.keys(CARDS).filter(k=>CARDS[k].lg&&(G.cards||{})[k]).length,all=Object.keys(CARDS).filter(k=>CARDS[k].lg).length;
   return `<div class="gacha loyg"><span><b class="goldt">水灯节扭蛋</b> <small>开放至 ${dayTxt(LOY_FEST.to)} 为止 · 泰式服装卡 ${own}/${all} 张 · SSR保底还差 ${Math.max(1,LG_PITY-(G.lgPity||0))} 次 · 抽到的卡会永远留在图鉴里</small></span><button class="btn sm gold" data-act="gopen" data-v="loy">🏮 水灯节扭蛋 ${LG_COST}✦</button></div>`;}
 function codeContentHTML(){const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G);if(!L&&!X)return "";
-  return `<div class="set"><span><b>兑换码内容</b><small>输入过兑换码的活动，随时可以回去玩</small></span><span class="obtns">${X?`<button class="btn sm" data-act="xmhub">圣诞节 ▸</button>`:""}${L?`<button class="btn sm" data-act="loyhub">水灯节 ▸</button>`:""}</span></div>`;}
-function loyHubHTML(){return `<h2>水灯夜的水边决战</h2><p class="meta">兑换码 LOYKRATHONG69 的活动 · 可以在这里重玩、重看开场与结局、追捕小偷</p><div class="center endbtns col">${evMailAct({})}</div>${loyGachaHTML()}`;}
+  return `<div class="set"><span><b>往期活动</b><small>随时可以回去玩</small></span><span class="obtns">${X?`<button class="btn sm" data-act="xmhub">圣诞节 ▸</button>`:""}${L?`<button class="btn sm" data-act="loyhub">水灯节 ▸</button>`:""}</span></div>`;}
+function loyHubHTML(){return `<h2>水灯夜的水边决战</h2><p class="meta">全年都能玩 · 可以在这里重看开场和看过的结局</p><div class="center endbtns col">${evMailAct({})}</div>${loyGachaHTML()}`;}
 Object.assign(ACT,{
   loygacha:()=>{const r=loyPull(G);if(!r){if(loySoon())toast(`水灯节抽卡开放：${dayTxt(LOY_FEST.from)}`);else if(!loyFest())toast("水灯节抽卡已结束，下次节日见");return;}AU.sfx&&AU.sfx(["SSR","SR"].includes(CARDS[r.id].r)?"level":"ui");save();UI.modal={type:"gacha",res:r};render();},
   loyhub:()=>{UI.modal={type:"loyhub"};render();},
