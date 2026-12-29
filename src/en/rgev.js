@@ -136,7 +136,7 @@ Object.assign(ROAD,{
  rtEvent(i){const S=this.st,m=S.marks[i],E=RT_EVS.find(e=>e.i===m.ev);if(!E||!document.querySelector("#roadtrip .rtw")){this.rtOn(i);return;}S.hold=1;S.f=m.i/S.road.N;S.fv=0;RMK.sfx("rgbrake");RAMB.low(.3);buzz&&buzz(24);
   S.ev={E,i,t0:performance.now(),q:[{n:E.w?"w":"nar",t:E.t}],k:0,ask:1,frz:performance.now()-S.t0};const c=document.querySelector("#roadtrip .rtscn");if(c&&!RMK.calm())mcAnim(c,[{translate:"0 0"},{translate:"9px 2px",offset:.2},{translate:"-5px -1px",offset:.5},{translate:"2px 0",offset:.8},{translate:"0 0"}],{duration:300,easing:"steps(6)"});
   /* v1.91.587: once the answer is given, a tap on the picture moves on too, not only on the text box */
-  if(c)c.onclick=e=>{const V=this.st&&this.st.ev;if(!V||V.ask||e.target.closest("[data-rd]"))return;e.stopPropagation();this.next();};
+  if(c)c.onclick=e=>{const V=this.st&&this.st.ev;if(!V||V.ask&&V.k===V.q.length-1/* v1.91.591: only while the question itself is up; "take it to the vet" has a line before the naming question and that line ignored the tap */||e.target.closest("[data-rd]"))return;e.stopPropagation();this.next();};
   document.getElementById("roadtrip").classList.add("rtevon");this.rtEvSay();},
  rtEvSay(){const S=this.st,V=S.ev,l=V.q[V.k],e=document.querySelector("#roadtrip .rtsay");if(!e||!l)return;const sp=l.n.startsWith("sp:"),npc=l.n==="w"||sp,who=l.n!=="nar"&&!npc,nm=npc?(sp?l.n.slice(3):V.E.w||""):who?rtNm(l.n):"",im=l.n==="coach"?faceSrc("coach","happy"):who?faceSrc(l.n,l.f||"happy","casual"):"";
   const last=V.k===V.q.length-1,O=last&&V.ask?V.opt||V.E.o.map(o=>o[0]):null;e.classList.toggle("nar",!who&&!npc);e.classList.toggle("npc",npc);e.classList.toggle("evq",!!O);

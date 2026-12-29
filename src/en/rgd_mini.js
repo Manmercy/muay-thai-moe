@@ -86,12 +86,14 @@ const RG_RKT={st:null,MARK:240,NS(){return 3+Math.floor(mgK()/2);},PX:5,mk(){ret
   if(!this.kd){this.kd=e=>{if(this.st&&(e.key===" "||e.key==="Enter")&&["aim","pow","fly"].includes(this.st.phase)){e.preventDefault();if(!e.repeat)this.hit();}};document.addEventListener("keydown",this.kd);}
   RMU.H=0;RMK.music(this.st,"rm_rocket");this.draw();RMK.loop(this);},
  who(){return this.st.who||"Brother Petch";},
+ /* v1.91.591: one rule for the stars. The panel asked for 50 m over the mark (out of reach at level 5, the highest rocket is 366 m) while the stage page counted 30, so the panel said two stars and the page three */
+ star(){const d=this.st.best-this.mk();return d>=30?3:d>=0?2:d>=-50?1:0;},
  draw(){const S=this.st;if(!S)return;RMK.hud(this,`<span>Rocket <b>${Math.min(this.NS(),S.n+(S.phase==="show"||S.phase==="end"?0:1))||1}</b>/${this.NS()}</span><span class="sp center"><span>${S.phase==="fly"?"Up":"Best"} <b id="rkalt">${S.phase==="fly"?0:S.best}</b> m</span></span><span>Target <b>${this.mk()}</b> m</span>`);
   const B=t=>`<button class="btn primary" data-rkhit>${t}</button>`;
   if(S.phase==="intro"){RMK.pan(this,`<h3>${esc(S.title||"Light Dad's bang fai")}</h3>`+RMK.who("tabtim","happy","Tap when the rocket stands straight, then tap again when the powder reaches the gold! Up in the sky, tap as the ring closes for a little extra"));RMK.ctl(this,`<button class="btn primary" data-rk="go">Start ▸</button>`);}
   else if(S.phase==="aim"){RMK.pan(this,"");RMK.ctl(this,B("Lock the angle!"));}else if(S.phase==="pow")RMK.ctl(this,B("Light the fuse!"));else if(S.phase==="fly")RMK.ctl(this,B("Feed it!"));
   else if(S.phase==="show"){const s=S.shots[S.shots.length-1];RMK.pan(this,`<h3>${s.boom?"Packed too tight. The rocket burst halfway!":`${s.h} m`}</h3>`+RMK.who("tabtim",s.boom?"flustered":s.h>=this.mk()?"happy":"surprised",s.line));RMK.ctl(this,`<button class="btn primary" data-rk="next">${S.n>=this.NS()?"See result ▸":"Next rocket ▸"}</button>`);}
-  else if(S.phase==="end"){const ok=S.best>=this.mk();RMK.pan(this,`<h3>${ok?(S.who?"Target reached!":"Higher than Petch's!"):(S.who?"Not at the target yet":"Not as high as Petch's yet")}</h3>${RMK.stars(S.best>=this.mk()+50?3:ok?2:S.best>=this.mk()-70?1:0)}<div class="res">${S.shots.map((s,i)=>`<span>Rocket ${i+1}: ${s.boom?"burst":s.h+" m"}</span>`).join("")}</div>`);RMK.ctl(this,`<button class="btn primary" data-rk="end">Back to the fair ▸</button>`);}},
+  else if(S.phase==="end"){const ok=S.best>=this.mk();RMK.pan(this,`<h3>${ok?(S.who?"Target reached!":"Higher than Petch's!"):(S.who?"Not at the target yet":"Not as high as Petch's yet")}</h3>${RMK.stars(this.star())}<div class="res">${S.shots.map((s,i)=>`<span>Rocket ${i+1}: ${s.boom?"burst":s.h+" m"}</span>`).join("")}</div>`);RMK.ctl(this,`<button class="btn primary" data-rk="end">Back to the fair ▸</button>`);}},
  next(){const S=this.st;if(S.n>=this.NS()){S.phase="end";S.alt=0;S.fly=null;this.draw();RMK.sfx(S.best>=this.mk()?"level":"ui");return;}this.aim();},
  aim(){const S=this.st;Object.assign(S,{phase:"aim",t0:performance.now(),fly:null,alt:0,dx:0,P:[]});this.draw();},
  hit(){const S=this.st,now=performance.now();if(!S||now-(S.last||0)<140)return;S.last=now;
@@ -143,7 +145,7 @@ const RG_RKT={st:null,MARK:240,NS(){return 3+Math.floor(mgK()/2);},PX:5,mk(){ret
  CAT:["o...........o","oo.........oo","opo.......opo","ooooooooooooo","ooooooooooooo","ookkoooookkoo","ookkoooookkoo","oooooopoooooo","wooowwwwwooow",".ooowwwwwooo.","..ooooooooo.."],
  catBurst(x,cx,cy,e){const q=Math.min(1,e/.5),z=1-Math.pow(1-q,3),fall=Math.max(0,e-1.6),C={o:"#ff9a3a",k:"#3a1a10",w:"#fff3dc",p:"#ff7aa8"};this.CAT.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==="."||e>3)return;if(e>1.7&&(i*7+j*13)%10<(e-1.7)*10)return;const s=9;x.fillStyle=C[c];x.fillRect(Math.round(cx+(i-6)*14*z-s/2),Math.round(cy+(j-5)*14*z+fall*fall*50-s/2),s,s);}));},
  skip(dt){const S=this.st;if(S.t0)S.t0+=dt*1000;},
- close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){RMK.back(S);S.done&&S.done(S.best,{sc:S.shots.reduce((a,s)=>a+s.h,0),star:S.best>=this.MARK+22*mgK()+30?3:S.best>=this.MARK+22*mgK()?2:S.best>=this.MARK+22*mgK()-50?1:0});}}};
+ close(){const S=this.st,el=this.el(),sr=S?this.star():0;this.st=null;if(el)el.remove();if(S){RMK.back(S);S.done&&S.done(S.best,{sc:S.shots.reduce((a,s)=>a+s.h,0),star:sr});}}};
 
 /* ---------- 3) Chaba — the sail through the karsts, seen from behind the boat ---------- */
 const RG_SAIL={st:null,T:22,tt(){return (this.st&&this.st.storm?27:this.T)+mgK()*3;},get H3(){return 1+Math.round(mgK()*.5);},el(){return document.getElementById("rgsail");},

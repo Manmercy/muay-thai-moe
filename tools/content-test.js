@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const url=process.argv[2]||'http://127.0.0.1:8766/index.html';
 const chrome=process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 (async()=>{const browser=await chromium.launch({executablePath:chrome,headless:true});let failed=0;
- for(const lang of ['th','en']){const p=await browser.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'#lang='+lang);
+ for(const lang of ['th','en']){const p=await browser.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route(u=>/^https?:$/.test(u.protocol)&&u.hostname!=='127.0.0.1',r=>r.abort());/* v1.91.591: a test never reaches a real server */await p.goto(url+'#lang='+lang);
  const out=await p.evaluate(()=>{const R=[],test=(name,fn)=>{try{if(fn()===false)throw Error('assertion failed');R.push([name,true]);}catch(e){R.push([name,false,e.message]);}};
   const fresh=()=>{const g=newGame({seed:12345});g.cash=1e7;g.debt=0;return g;};
   test('NPC roster grows from local to district to province',()=>{const g=fresh();if(!g.F.lA0||g.F.xA0||g.F.pA0)return false;ensureStageNPCs(g,'district');if(!g.F.xA0||g.F.pA0)return false;ensureStageNPCs(g,'province');return !!g.F.pA0&&Object.keys(g.F).filter(k=>/^[lxp]A\d/.test(k)).length===9;});
