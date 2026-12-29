@@ -3600,7 +3600,7 @@ const ACT={
   showcaseSave:()=>{campCardSave();},
   xshowAsk:()=>{ccOpt().ask=1;render();},xshowNo:()=>{ccOpt().ask=0;render();},xshowGo:()=>{xshowSend();},
   obseen:()=>{G.flags=G.flags||{};G.flags.obSeen=1;save();render();},
-  ccmood:d=>{const o=ccOpt();o.mood=d.v;o.snap=0;render();},ccsnap:()=>{if(UI.ccSnap){ccOpt().snap=1;render();}},cctheme:d=>{ccOpt().theme=d.v;render();},cclineup:d=>{const o=ccOpt();o.lineup=d.v==="1"?1:0;o.snap=0;render();},
+  ccmood:d=>{const o=ccOpt();o.mood=d.v;o.snap=0;render();},ccsnap:()=>{if(UI.ccSnap){ccOpt().snap=1;render();}},cctheme:d=>{ccOpt().theme=d.v;render();},ccside:d=>{const o=ccOpt(),n=d.v==="1"?1:0;if(o.side!==n){o.side=n;o.snap=0;CC3.to=Math.round(CC3.to/360)*360+360;AU.sfx("whup");}else if(ccSide())ccFlip();render();},
   decorslot:d=>{UI.decorSlot=d.v;AU.sfx&&AU.sfx("ui");render();},
   buyfac:d=>{const before=campLevel(G);if(buyFacility(G,d.v)){save();const after=campLevel(G);AU.sfx(after>before?"level":"build");toast(after>before?`ค่ายเลื่อนเป็น Lv.${after}: ${CAMP_LV_NAME[after]}!`:`อัปเกรด${FACILITIES[d.v].name}แล้ว`);}},
   daeng:()=>{if(upgradeDaeng(G)){save();toast(`ครูแดงผ่านการอบรม Lv.${G.fac.daeng}`);}},

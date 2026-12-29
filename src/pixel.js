@@ -475,7 +475,7 @@ function campYard(ctx,G,t,S,P,L){
   const D=[];const chib=(look,key,x,y,sc,flip,dy)=>{const c=chibiCache(look,key+dy,{dy});D.push({y:y+32*sc,f:()=>{ctx.save();ctx.imageSmoothingEnabled=false;
     if(flip){ctx.translate((x+24*sc)*S,0);ctx.scale(-1,1);ctx.drawImage(c,0,y*S,24*S*sc,32*S*sc);}else ctx.drawImage(c,x*S,y*S,24*S*sc,32*S*sc);ctx.restore();if(DUST)dsChibi(ctx,x,y+dy*sc,S,sc);}});};
   const n=Math.min(14,campStudents(G)),srng=mulberry32(4242);const SAYS=L.says||["ฮึบ!","เย้!","ครูครับ!","ปั้ก!","เหนื่อย~","อีกรอบ!","สู้ ๆ","ขึ้นเข่า!","อีกลูก!","ตั้งการ์ด!"];
-  const bubble=[];const bi=Math.floor(t/2600);const who=n?Math.floor(mulberry32(bi*31)()*n):-1;
+  const bubble=[];const bi=Math.floor(t/2600);const who=n&&!L.empty?Math.floor(mulberry32(bi*31)()*n):-1;
   /* v1.91.380 (Man: "don't the students go home at night?"): they file out through the gate at sunset, two wait by the gate for a lift at night,
      and they walk back in at dawn. Fighters, the coach and the pets stay. */
   const mood=L.mood||"day",ph=L.phase||0,POS={s:[]},GATE=[-14,158],late=Math.min(2,n);
@@ -512,7 +512,7 @@ function campYard(ctx,G,t,S,P,L){
   for(let k=0;k<2;k++){const cx=L.hens[0]+k*22+Math.sin(t/1700+k)*6,cy=L.hens[1]+k*4,peck=Math.floor(t/300+k*2)%5===0;
     D.push({y:cy+4,f:()=>{P(cx,cy,4,3,"#f2f2f2");P(cx+3,cy-2+(peck?2:0),2,2,"#f2f2f2");P(cx+5,cy-1+(peck?2:0),1,1,"#e8a23a");P(cx+3,cy-3+(peck?2:0),1,1,"#d23246");}});}
   // fighters: activity rotates every few seconds so the camp never freezes
-  const PALL0=campPeople(G),IN=typeof dsIn==="function"?dsIn(G,PALL0,L):null,PALL=IN?PALL0.filter(p=>!IN.includes(p)):PALL0;if(IN)for(const p of IN){const q=fbStore(L)[p.f.id];if(q)q.act=null;}PALL.forEach((p,pi)=>{p.pi=pi;});const PPL=L.two&&!L.lineup?PALL.filter(p=>cbArea(p,t,L,PALL)===(L.area?1:0)):PALL; /* v1.91.578: two yards, each draws who is there */
+  const PALL0=L.empty?[]:campPeople(G),IN=typeof dsIn==="function"?dsIn(G,PALL0,L):null,PALL=IN?PALL0.filter(p=>!IN.includes(p)):PALL0;if(IN)for(const p of IN){const q=fbStore(L)[p.f.id];if(q)q.act=null;}PALL.forEach((p,pi)=>{p.pi=pi;});const PPL=L.two&&!L.lineup?PALL.filter(p=>cbArea(p,t,L,PALL)===(L.area?1:0)):PALL; /* v1.91.578: two yards, each draws who is there */
   const GP=ghostPass(G,t,mood,L,PPL);
   for(const p of PPL){if(typeof hdYard==="function"&&hdYard(ctx,p.f,t,S,P,L,POS,D))continue; /* v1.91.561: she is in the player's hand (yardhand.js) */
     let row=p.row,x,y,flip=false,fr=Math.floor(t/150+p.k*2)%4;
