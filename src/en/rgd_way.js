@@ -65,7 +65,7 @@ const RW_TRIP={
   rwN("Before dawn Uncle Chuai, the ring's caretaker, calls. He doesn't sound the way he did that day"),
   rwP("Uncle Chuai","Manager… my granddaughter's eight. She saw your camp on TV and she wants to fight. I took her to the ring yesterday"),
   rwP("Uncle Chuai","She can read the sign now. She asked me, \"Grandpa, why do I have to go under?\" …I had no answer"),
-  rwN("On the way home the camp's van turns toward that ring by the temple without anyone suggesting it. A little girl in pigtails stands before the sign, holding gloves bigger than her face",{bg:"temple_dusk"}),
+  rwN("On the way home our ride turns toward that ring by the temple without anyone suggesting it. A little girl in pigtails stands before the sign, holding gloves bigger than her face",{bg:"temple_dusk"}),
   rwP("Little Khaochao","Do I have to go under too?"),
   rwN(`${L} crouches until their eyes are level, then turns to look at you`,{choice:[
    {t:`${L} takes her hand and leads her over the top rope`,fx:rwPick("w6","over",g?rwB([g],4):rwMor(4)),then:[

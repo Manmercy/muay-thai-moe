@@ -2,7 +2,7 @@
    Ships last inside region.js, because the chapter's own functions only exist once that file has loaded (stats.js runs long before it, so none of
    the regional buttons were ever counted). Reads the game, never changes it: the only thing kept in the save is G.flags.stRg (a few counters).
    Events: region_step · region_belt · region_cup · region_champ · region_trip · region_tap · region_story · region_final · region_duel · region_folk ·
-   region_camp (branches, rookies' licences) · region_state (one full line every 4 game weeks) · date (activity "hang") · champ_offer / champ_join.
+   region_road (events, stops, skip) · region_mini · region_two · region_camp (branches, rookies' licences) · region_state (one full line every 4 game weeks) · date (activity "hang") · champ_offer / champ_join.
    The bouts themselves (region_fight) and the opening are sent from stats.js. */
 (function(){
   if(typeof window==="undefined"||!window.MTM_STATS||!MTM_STATS.track||typeof REGION==="undefined")return;
@@ -14,13 +14,13 @@
   const lvl=f=>E(()=>typeof lvOf==="function"?lvOf(f):f.lvl);
 
   /* ---------- 1. what the chapter looks like now, and what changed since the last look ---------- */
-  const snap=()=>{const R=G.region,o={gala:R.galaDone?1:0,ed:R.edition||1,belts:{},champ:{},visit:{},cups:(R.cups||[]).slice(),offers:(R.offers||[]).slice(),sign:R.joinPend?R.joinPend.cid:null,joined:Object.keys(R.joined||{}),ep:{},way:Object.keys((R.way&&R.way.done)||{}),fin:R.final?(R.final.won?"won":"open"):null};
+  const snap=()=>{const R=G.region,o={gala:R.galaDone?1:0,ed:R.edition||1,belts:{},champ:{},visit:{},cups:(R.cups||[]).slice(),offers:(R.offers||[]).slice(),sign:R.joinPend?R.joinPend.cid:null,joined:Object.keys(R.joined||{}),ep:{},way:Object.keys((R.way&&R.way.done)||{}),two:Object.fromEntries(Object.entries(R.two||{}).map(([k,x])=>[k,x&&x.s||null])),fin:R.final?(R.final.won?"won":"open"):null};
     for(const r of RG_ORDER){for(const p in (R.belts||{})[r]||{})o.belts[p]=r;const c=(R.champ||{})[r]||{};o.champ[r]=c.state||"locked";o.visit[r]=c.visit||null;const s=(R.ep||{})[r];if(s){for(const k in s.done||{})o.ep[r+"."+k]=1;if(s.fin)o.ep[r+".fin"]=1;if(s.inv)o.ep[r+".invite"]=1;}}return o;};
   let ref=null,last=null;
   const look=()=>{const G0=g();if(!G0||!G0.player){ref=null;return;}const n=snap();if(ref!==G0){ref=G0;last=n;return;}const o=last;last=n;const R=G0.region,w={weeks_in:inWk()};
     if(n.ed!==o.ed)track("region_step",{step:"edition",n:n.ed,...w});
     if(n.gala&&!o.gala)track("region_step",{step:"gala",...w});
-    for(const p in n.belts)if(!o.belts[p])track("region_belt",{province:p,region:n.belts[p],belts_total:Object.keys(n.belts).length,belts_region:Object.values(n.belts).filter(x=>x===n.belts[p]).length,tries:(F().a||{})[p]||1,trips:F().t,...w});
+    for(const p in n.belts)if(!o.belts[p]&&!(G0.demo&&!F().t))/* the two belts a demo camp is lent are not wins */track("region_belt",{province:p,region:n.belts[p],belts_total:Object.keys(n.belts).length,belts_region:Object.values(n.belts).filter(x=>x===n.belts[p]).length,tries:(F().a||{})[p]||1,trips:F().t,...w});
     for(const r of RG_ORDER){const c=(R.champ||{})[r]||{};if(n.champ[r]!==o.champ[r])track("region_champ",{region:r,girl:RG_CID0[r],from:o.champ[r],to:n.champ[r],wins:c.w||0,losses:c.l||0,series_lost:c.tries||0,fighter:c.fid||null,...w});
       if(n.visit[r]!==o.visit[r])track("region_champ",{region:r,girl:RG_CID0[r],visit:n.visit[r],...w});}
     for(const r of n.cups)if(!o.cups.includes(r))track("region_cup",{region:r,n:n.cups.length,trips:F().t,...w});
@@ -29,6 +29,7 @@
     for(const c of n.joined)if(!o.joined.includes(c))track("champ_join",{girl:c,n:n.joined.length,...w});
     for(const k in n.ep)if(!o.ep[k]){const [r,id]=k.split(".");track("region_story",{region:r,ep:id,result:id==="invite"?"invite":"won",...w});}
     for(const k of n.way)if(!o.way.includes(k))track("region_scene",{id:k,...w});
+    for(const c in n.two)if(n.two[c]!==o.two[c])track("region_two",{girl:c,from:o.two[c]||null,to:n.two[c],...w}); /* two at once: calm · away · … (rgd_charm.js) */
     if(n.fin&&n.fin!==o.fin)track("region_final",{at:n.fin,tries:R.final.tries||0,...w});};
   if(typeof save==="function")on(window,"save",{after:look});
   setInterval(()=>{try{look();}catch(e){}},3000);
@@ -39,6 +40,16 @@
       party:(T.party||[]).join(","),party_n:(T.party||[]).length,coach:!T.noCoach,weeks_in:inWk()});}});
   on(REGION,"cancel",{after:r=>{if(r)track("region_trip",{at:"cancel",weeks_in:inWk()});}});
   if(typeof ROAD!=="undefined"&&typeof ROAD.open==="function"){const o=ROAD.open;ROAD.open=function(dest,opts){const t=Date.now();try{S.ctx("trip:"+dest);if(opts&&typeof opts.onArrive==="function"){const cb=opts.onArrive;opts={...opts,onArrive:function(){try{track("region_trip",{at:"arrive",province:dest,road_s:Math.round((Date.now()-t)/1000),weeks_in:inWk()});}catch(e){}return cb.apply(this,arguments);}};}}catch(e){}return opts===undefined?o.call(this,dest):o.call(this,dest,opts);};}
+  /* v1.91.587 (Man, 29 Dec: "is every part of the chapter counted, the demo too?"): what happens on the road — the event and the answer, each stop played or passed, "skip" */
+  if(typeof ROAD!=="undefined"){const live=S=>S&&S.phase==="drive"&&!S.demo,road=(S,at,p)=>track("region_road",{at,province:S.dest,region:S.r,car:S.plan&&S.plan.car||null,...p,weeks_in:inWk()});
+    on(ROAD,"rtEvGo",{before:function(){const S=this.st,V=live(S)&&S.ev;return V&&V.ask?{id:V.E.i,pet:V.pet||null,at:V.at,cash:G.cash}:null;},after:function(r,pre,a){const S=this.st,V=pre&&S&&S.ev,j=+a[0];if(!V)return;
+      if(pre.pet)road(S,"pet",{id:pre.pet,pick:j,adopted:j<((typeof PET_NAMES!=="undefined"&&PET_NAMES[pre.pet])||[]).length});else if(V.at!==pre.at)road(S,"event",{id:pre.id,pick:j,of:V.E.o.length,cash_delta:Math.round(G.cash-pre.cash)});}});
+    on(ROAD,"rtPaid",{after:function(r,pre,a){if(live(this.st))road(this.st,"stop",{id:a[1],result:"play",n:(a[0]||{}).n||0,coin:Math.round((a[0]||{}).coin||0)});}});
+    on(ROAD,"act",{before:function(a){const S=this.st;if(!live(S))return;if(a==="pass")road(S,"stop",{id:(S.marks[S.s]||{}).g||null,result:"pass"});else if(a==="skip")road(S,"skip",{pct:Math.round((S.f||0)*100)});}});}
+  on(window,"rlBeg",{before:()=>{S.ctx("beg");}}); /* "take us travelling!": the answer itself is a story_choice */
+  /* the champions' own mini-games inside their stories (on the map they are stages: mg_stage) */
+  for(const [id,o,k] of [["massage",typeof RG_MAS!=="undefined"&&RG_MAS,1],["rocket",typeof RG_RKT!=="undefined"&&RG_RKT,0],["sail",typeof RG_SAIL!=="undefined"&&RG_SAIL,0],["sing",typeof RG_SING!=="undefined"&&RG_SING,0]])if(o&&typeof o.open==="function"){const f=o.open;o.open=function(){const a=[...arguments],cb=a[k],t=Date.now();
+    if(typeof cb==="function"&&!(typeof MGR!=="undefined"&&MGR.on))a[k]=function(q){try{track("region_mini",{game:id,score:typeof q==="number"?+q.toFixed(2):q==null?null:+!!q,s:Math.round((Date.now()-t)/1000),weeks_in:inWk()});}catch(e){}return cb.apply(this,arguments);};return f.apply(this,a);};}
   let tripT=0;on(REGION,"hotel",{before:()=>{tripT=Date.now();}});
   on(REGION,"home",{before:(G0,T)=>T,after:(r,T)=>{if(!T||!T.shopDone||T.__stH)return;T.__stH=1;track("region_trip",{at:"home",province:T.dest,won:!!T.won,town_s:tripT?Math.round((Date.now()-tripT)/1000):null,weeks_in:inWk()});}});
 

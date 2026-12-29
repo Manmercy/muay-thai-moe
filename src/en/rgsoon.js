@@ -41,7 +41,7 @@ const rgSoonCard=()=>`${rgSoonCdHTML()}<button class="btn gold" data-act="rgsoon
   rgsoonmail:()=>{seen();if(!G.region)regionStart(G);try{regionLoad().catch(()=>{});}catch(e){}const m=[...(G.mail||[])].filter(x=>x.kind==="letter"&&x.tone==="naka").sort((a,b)=>(b.season||1)*60+b.wk-(a.season||1)*60-a.wk)[0];save();AU.sfx&&AU.sfx("gift");if(m)ACT.mopen({v:m.id});else ACT.mail({});},
   /* the way there: the story map on the step this camp is at, with a line saying where it leads */
   rgsoonway:()=>{seen();save();ACT.arcmap({v:saCurArc(G),src:"rgsoon"});},
-  rgsoontry:()=>{seen();save();UI.modal=null;if(typeof twGo==="function")twGo("trial");}});}
+  rgsoontry:()=>{seen();save();UI.modal=null;UI.trFrom="letter";if(typeof twGo==="function")twGo("trial");}});}
 /* the clock: only the numbers on screen change, nothing is drawn again until it reaches zero */
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined"){const calm=()=>{try{return matchMedia("(prefers-reduced-motion:reduce)").matches;}catch(e){return true;}};
   setInterval(()=>{try{const L=document.querySelectorAll("[data-rgcd]");if(!L.length)return;if(!rsLeft()){if(!REGION_LIVE)REGION_LIVE=true;render();return;}const v=rsCd();

@@ -4848,6 +4848,9 @@ td.rnm{white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 .arcart{position:absolute;bottom:0;height:78%;max-width:60%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 8px 24px rgba(0,0,0,.6));animation:arcin .9s cubic-bezier(.2,.8,.2,1) both}
 .a2-0{left:-4%}.a2-1{right:-4%;animation-delay:.15s}
 .a4-0{left:-8%;height:62%}.a4-1{left:18%;height:70%;animation-delay:.1s}.a4-2{right:18%;height:70%;animation-delay:.2s}.a4-3{right:-8%;height:62%;animation-delay:.3s}
+/* v1.91.587: on a phone the four stand side by side (ทับทิม used to vanish behind อลิเซีย); the title is centred again (the room for ✕ is not needed down here) */
+@media (max-width:760px){.a4-0,.a4-3{height:66%}.a4-0{left:-17%}.a4-1{left:7%}.a4-2{left:33%;right:auto}.a4-3{left:57%;right:auto}}
+.modal .arctxt h2:first-of-type{padding-right:0}
 @keyframes arcin{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
 .arctxt{position:relative;z-index:2;width:100%;padding:24px 22px calc(26px + env(safe-area-inset-bottom));display:grid;gap:8px;text-align:center;animation:arcin 1s .35s both}
 .arcno{justify-self:center;font:700 14px/1 "MTM Num","Pixelify Sans",monospace;letter-spacing:.2em;padding:6px 12px;background:var(--arc);color:#fff;box-shadow:0 0 0 2px #fff3}

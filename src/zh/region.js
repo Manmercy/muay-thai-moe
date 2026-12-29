@@ -458,7 +458,7 @@ function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
   return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
 function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),HS={met:{},n:0};return [
- {tr:1,n:"nar",bg:"gala",t:"拳馆的车停在曼谷市中心的饭店前，那伽能量饮料的看板有三层楼高，绿金色的那伽盘着身子昂首立在正中央"},
+ {tr:1,n:"nar",bg:"gala",t:"车子停在曼谷市中心的饭店前，那伽能量饮料的看板有三层楼高，绿金色的那伽盘着身子昂首立在正中央"},
  {n:"nar",t:"跟真人一样大的那伽吉祥物站在门口挥手，每有客人经过，就打两下空拳给人看"},
  {n:"coach",t:"我上次穿西装是孙子剃度的时候……领口勒得要命"},
  ...rgIf(fah,[{n:"fah",f:"flustered",l:"casual",t:"不是说只是宴会吗！为什么大家穿得像去喝喜酒，珐可是穿运动服来的！"}]),
@@ -530,7 +530,7 @@ function rgCup1(G,r){const cid=RG_CID[r],rin=rgIn(G,"rin"),R=G.region,L=RG_C1_CA
    คำเมือง lines are drafts for Man to check. The other regions follow in rounds 7–9 (same hooks). */
 const RG_ARRIVE={
  north:(G,D)=>{const top=rgTopGirl(G),kati=rgInT(G,"kati"),me=G.F[(G.region.trip||{}).fid];return [
-  {n:"nar",bg:"gas_station",t:`拳馆的车在进入${D.name}前的最后一个加油站停下来加油，雾还低低地浮在山上`},
+  {n:"nar",bg:"gas_station",t:`车子在进入${D.name}前的最后一个加油站停下来加油，雾还低低地浮在山上`},
   {n:"nar",t:"咖啡店前停着一辆旧机车，一个粉红头发的女孩紧紧抱着大藤篮站着"},
   {n:"baibua",f:"happy",l:"casual",t:"到了呢！我听说诗里猜拳馆要来收集北部的腰带，就骑车来等你们了"},
   {n:"baibua",f:"happy",l:"casual",t:"吃饭了吗？我从四点就开始包糯米粽，每个人都有份。"},
@@ -666,7 +666,7 @@ RG_CHAT.tabtim=[
 CHAT.tabtim=RG_CHAT.tabtim;
 /* v1.90 round 8: the South in full — Chaba's sidecar at the bus terminal, Mali's home at Chaiya and the pier at Don Sak (Mali's story), a richer visit, the letter after the cup and Chaba's chats. Southern lines are drafts for a native speaker to check. */
 RG_ARRIVE.south=(G,D)=>{const top=rgTopGirl(G),mali=rgInT(G,"mali"),me=G.F[(G.region.trip||{}).fid];return [
-  {n:"nar",bg:"bus_terminal",t:"开了一整夜的车，拳馆的车在天刚亮时停进客运站，出口旁只停着一辆褪色的边车机车"},
+  {n:"nar",bg:"bus_terminal",t:"赶了一整夜的路，车子在天刚亮时停进客运站，出口旁只停着一辆褪色的边车机车"},
   {n:"chaba",f:"happy",l:"casual",t:"……住处在巷子里，大车进不去，坐边车，一次一个"},
   {n:"nar",t:"查芭指着边车座位，然后只看着经理一个人，什么都没解释",choice:[
     {t:"照查芭指的坐上去",fx:G2=>rgMeet(G2,"chaba",2),then:[{n:"nar",t:"查芭骑得比该有的速度还慢，一路上一句话都没说，可是每个坑洞都闪开了"}]},
@@ -732,7 +732,7 @@ CHAT.chaba=RG_CHAT.chaba;
 /* v1.90 round 9: the Central Plains in full — Alicia's live stream on the first trip, Lopburi's monkeys, the draft Naka League contract (Rin's story) at Suphan, a richer visit, her post after the cup and Alicia's chats. */
 RG_ARRIVE.central=(G,D)=>{const rin=rgInT(G,"rin"),me=G.F[(G.region.trip||{}).fid];G.region.alClip=1; /* v1.91.274 (Man): Mr. Krit's cut clip — she starts out set against Sirichai */
  const A=rgLine("alicia");return [
-  {n:"nar",bg:"camp_hanuman",t:`在前往${D.name}的路上，拳馆的车在华富里哈努曼拳馆前被拦了下来，环形灯和自拍棒上的镜头都架好了，却没有开直播`},
+  {n:"nar",bg:"camp_hanuman",t:`在前往${D.name}的路上，车子在华富里哈努曼拳馆前被拦了下来，环形灯和自拍棒上的镜头都架好了，却没有开直播`},
   A("pout","是诗里猜拳馆吧，我是哈努曼拳馆的艾丽西亚，不用下车，我不会讲很久"),
   {n:"npc",who:"吉先生 私人经纪人",img:"krit",t:"艾丽西亚可是全国女子泰拳的门面，贵拳馆经理说过的那句话，她没办法当没听到"},
   A("pout","我看过你的访问影片了，就是那句：“女拳手能卖，是靠脸蛋”"),
@@ -1228,7 +1228,7 @@ const RG_DATEP={};
  const book=(G,r)=>{const n=rgProvN(G,r);return n>=4?[B("happy","四页都齐了……剩下最后一页，爸爸写了标题，却从来没贴过票：“清迈”，那一页，我会在我家的擂台等经理"),{n:"nar",t:"拜布爸爸的擂台手册，集齐 4/4 页"}]
    :[{n:"nar",t:`拜布爸爸的擂台手册 ${n}/4 页 · 剩下的页，拜布会在抵达该府时打开给你看`}];};
  RG_PROV.chiangrai=(G,D)=>{const opp=REGION.oppName(G,"chiangrai"),kati=rgInT(G,"kati");return {
-  meet:[{n:"nar",bg:"hill",t:"拳馆的车转进清莱，天空清朗到看得见最远的山，白庙前的停车场上，只有一个人站着挥舞粉红手帕"},
+  meet:[{n:"nar",bg:"hill",t:"车子转进清莱，天空清朗到看得见最远的山，白庙前的停车场上，只有一个人站着挥舞粉红手帕"},
    B("happy","清莱到了！我从七点就在等……没有等很久啦，才三个小时"),
    ...rgProvTip(G,"chiangrai",[B("happy",`${opp}是这附近寺庙的弟子，绝招叫白庙之肘，像寺庙一样洁白，却像玻璃一样锋利`),B("happy","第一回合她会等我们先进去，先别急哦")],"拜布")],
   body:[{n:"nar",bg:"whitetemple",t:"拜布带大家走过白色的桥进入寺庙，阳光照在玻璃上，整座佛殿闪闪发亮，她在树下的长椅停下，从篮子里拿出一本旧布面手册"},
@@ -1411,7 +1411,7 @@ const RG_DATEP={};
  const chime=(G)=>{const n=rgProvN(G,"south");return n>=4?[C("happy","……四个，齐了"),C("flustered","要在普吉串绳子……经理，来帮忙串，来抢奖杯的时候"),{n:"nar",t:"查芭的贝壳风铃，集满 4/4 个"}]
    :[{n:"nar",t:`查芭的贝壳风铃 ${n}/4 个 · 下一个在其他府等着`}];};
  RG_PROV.chumphon=(G,D)=>{const opp=REGION.oppName(G,"chumphon");return {
-  meet:[{n:"nar",bg:"phuket_beach",t:"早晨的通瓦兰海滩，褪色的边车机车停在沙滩上，查芭蹲在水边，直到拳馆的车停好才转过头来"},
+  meet:[{n:"nar",bg:"phuket_beach",t:"早晨的通瓦兰海滩，褪色的边车机车停在沙滩上，查芭蹲在水边，直到车子停好才转过头来"},
    C("happy","……到了，春蓬，南部的门户"),
    ...rgProvTip(G,"chumphon",[C("happy",`${opp}用海鸥俯冲踢……从上面扑下来，很快`),C("happy","……可是扑下来就得再飞起来，她飞起来的时候，进去")],"查芭")],
   body:[{n:"nar",t:"查芭弯腰捡起一枚橘粉色的贝壳，用海水洗干净，举起来对着阳光看"},
@@ -1587,7 +1587,7 @@ const RG_SIDE={
    {n:"baibua",f:"sad",l:"casual",t:"爸爸膝盖还在痛，却要起身出去，我拦不住他"}],
   go:"“在那里等着，我们拳馆马上过去”",no:"“今晚大家都很累，对不起”",
   noT:G=>[{n:"baibua",f:"sad",l:"casual",t:"……没关系，我懂，拳馆本来就要先照顾自己的人"},{n:"nar",t:"拜布先挂了电话，电话那头还听得到叫骂声"}],
-  arrive:G=>[{n:"nar",bg:"camp_buatasao",t:"天还红着的时候，拳馆的车转进莲花他绍的巷子，五六个穿黑皮衣的男人围着被喷上红漆的按摩店招牌"},
+  arrive:G=>[{n:"nar",bg:"camp_buatasao",t:"天还红着的时候，车子转进莲花他绍的巷子，五六个穿黑皮衣的男人围着被喷上红漆的按摩店招牌"},
    {n:"npc",who:"金龙手下",t:"你们哪来的拳馆，这里不关你们的事"},
    {n:"baibua",f:"angry",l:"casual",t:"我家的地不卖！谁想要，就上拳馆后面的擂台自己来拿！"},
    {n:"npc",who:"龙哥",t:"好啊，三场，全赢了我就先退，输一场，我们每天晚上都来，来到你爸签字为止"},
