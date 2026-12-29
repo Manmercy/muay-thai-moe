@@ -39,10 +39,10 @@ const careInjMul=f=>careOn(f,"physio")?.7:1;
 
 function crewHTML(){const c0=G.crew||{};
   return `<h3>角落团队</h3><p class="meta">回合间在角落陪着选手 · 不占教练名额 · 每周付薪水，另付随队比赛的费用 · 可在比赛计划里选择哪场带谁去（默认：大赛全带，一般比赛只带首席助手）</p>
-   <div class="crews">${Object.entries(CREW).map(([k,C])=>{const c=c0[k],away=c&&c.awayAbs>absWeek(G);
-    return `<div class="item nw crew ${c?"on":""}"><img class="crewface" src="${ASSET}staff_${k}_face.webp" alt="" loading="lazy"><div><div class="t">${C.role} · ${C.name}${c&&c.lv>=2?" <span class=\"pill\">等级2</span>":""}${away?` <span class="pill">进修到第${c.awayAbs-absWeek(G)+G.week}周 </span>`:""}</div>
-     <div class="meta">${C.desc} ${C.lv[c&&c.lv>=2?1:0]}${!c||c.lv<2?` （2阶：${C.lv[1]})`:""}</div><div class="meta">薪水 ${fmt(C.wage)}/周 · 每场 ${fmt(C.per)}${c?"":` · 签约费 ${fmt(C.fee)}`}</div></div>
-     <div class="rbtns">${c?`${c.lv<2&&!away?`<button class="btn sm gold" data-act="crewtrain" data-v="${k}" ${G.cash<CREW_TRAIN?"disabled":""}>送去进修 ${fmt(CREW_TRAIN)}</button>`:""}<button class="btn sm" data-act="crewfire" data-v="${k}">解雇</button>`:`<button class="btn sm gold" data-act="crewhire" data-v="${k}" ${G.cash<C.fee?"disabled":""}>雇用</button>`}</div></div>`;}).join("")}</div>${careTeamHTML()}`;}
+   <div class="crews">${Object.entries(CREW).map(([k,C])=>{const c=c0[k],lv=c?c.lv:0,away=c&&c.awayAbs>absWeek(G),v=x=>C.lv[x].replace(/^[+−]/,"");
+    /* v1.91.578 (Man: "do they have levels?"): one row each — who, how far along, what it does now and next, what it costs */
+    return `<div class="crw${c?" on":""}"><img src="${ASSET}staff_${k}_face.webp" alt="" loading="lazy"><div><b>${C.name} <small>${C.role}</small></b><p>${C.desc} <em>${v(lv>=2?1:0)}</em>${lv<2?` <i>▸ 第2阶 ${v(1)}</i>`:""}</p><p class="w">${fmt(C.wage)}/周 · ${fmt(C.per)}/场</p></div>
+     <div class="crb">${typeof cuPips==="function"?cuPips(lv,2):""}${c?`${away?`<small>培训中</small>`:lv<2?`<button class="btn sm gold" data-act="crewtrain" data-v="${k}" ${G.cash<CREW_TRAIN?"disabled":""}>培训 ${fmt(CREW_TRAIN)}</button>`:""}<button class="linkbtn" data-act="crewfire" data-v="${k}">解雇</button>`:`<button class="btn sm gold" data-act="crewhire" data-v="${k}" ${G.cash<C.fee?"disabled":""}>雇用 ${fmt(C.fee)}</button>`}</div></div>`;}).join("")}</div>${careTeamHTML()}`;}
 function crewPlanHTML(b){const ks=Object.keys(G.crew||{});if(!ks.length||!b)return "";const pick=crewPick(G,b);
   return `<h3>本场角落团队</h3><div class="tgrid three">${ks.map(k=>{const ok=crewHas(G,k);return `<button data-act="crewtog" data-id="${b.id}" data-v="${k}" aria-pressed="${pick.includes(k)}" ${ok?"":"disabled"}>${CREW[k].role}${ok?"":" （进修中）"}</button>`;}).join("")}</div><p class="meta tdesc">本场费用 ${fmt(crewCost(G,b))}${b.crewPaid?" （已付款）":""}</p>`;}
 /* v1.91.517 (Man): moved out of the fighter page into Camp › Staff, one fold per fighter */

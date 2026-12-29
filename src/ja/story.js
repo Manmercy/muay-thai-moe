@@ -642,6 +642,7 @@ const outChamp=f=>!!(f&&(RG_CHAMP_IDS.includes(f.id)||f.id==="prod_B"||f.id==="p
 const tierFor=(n,f)=>{const out=outChamp(f)||(f&&f.camp&&f.camp!=="player");if(n==="ジム仲間"&&outChamp(f))return "他ジムの友達";if(out&&n==="ジムの姉妹")return "他ジムの姉妹";if(out&&n==="シリチャイ・ファミリー")return "家族のよう";return n;};
 function relLabel(G,f,lv,short){return tierFor(relLabel0(G,f,lv,short),f);}
 function relLabel0(G,f,lv,short){const id=f&&f.id;if(G&&id&&G.F&&G.F[id]&&isAway(G,id)&&G.F[id].awayWhy==="train"){const n=awayLeft(G,id);return short?"修行中":`修行中（あと${n}週）`;}
+  if(G&&id&&G.F&&G.F[id]&&isAway(G,id)&&G.F[id].awayWhy==="branch"){const n=awayLeft(G,id),p=G.F[id].awayBr?"支部ジムにいる":"元のジムに帰った";return short?p:`すねている · ${p}（あと${n}週）`;} /* v1.91.578 */
   if(G&&id&&G.F&&G.F[id]&&isAway(G,id)){const w=G.F[id].awayWhy==="break"?"失恋":"すねている";return short?w:`${w} · ${awayWord(G,id)}（あと${awayLeft(G,id)}週）`;}
   return relBase(G,f,lv);}
 /* the ladder shown in her profile: the same labels, the current step lit — lovers climb their own ladder (LOVER_TIERS) */

@@ -39,10 +39,10 @@ const careInjMul=f=>careOn(f,"physio")?.7:1;
 
 function crewHTML(){const c0=G.crew||{};
   return `<h3>コーナーチーム</h3><p class="meta">インターバルに選手とコーナーに立つ · トレーナー枠は使わない · 毎週の料金と、連れて行く試合ごとの料金がかかる · 試合プランで試合ごとに誰を連れて行くか選べる（初期設定：大きな試合は全員、普通の試合はチーフセコンド）</p>
-   <div class="crews">${Object.entries(CREW).map(([k,C])=>{const c=c0[k],away=c&&c.awayAbs>absWeek(G);
-    return `<div class="item nw crew ${c?"on":""}"><img class="crewface" src="${ASSET}staff_${k}_face.webp" alt="" loading="lazy"><div><div class="t">${C.role} · ${C.name}${c&&c.lv>=2?" <span class=\"pill\">レベル2</span>":""}${away?` <span class="pill">研修中・第${c.awayAbs-absWeek(G)+G.week}週</span>`:""}</div>
-     <div class="meta">${C.desc} ${C.lv[c&&c.lv>=2?1:0]}${!c||c.lv<2?` （レベル2：${C.lv[1]})`:""}</div><div class="meta">料金 ${fmt(C.wage)}/週 · 試合ごと ${fmt(C.per)}${c?"":` · 契約金 ${fmt(C.fee)}`}</div></div>
-     <div class="rbtns">${c?`${c.lv<2&&!away?`<button class="btn sm gold" data-act="crewtrain" data-v="${k}" ${G.cash<CREW_TRAIN?"disabled":""}>研修へ ${fmt(CREW_TRAIN)}</button>`:""}<button class="btn sm" data-act="crewfire" data-v="${k}">解雇</button>`:`<button class="btn sm gold" data-act="crewhire" data-v="${k}" ${G.cash<C.fee?"disabled":""}>雇う</button>`}</div></div>`;}).join("")}</div>${careTeamHTML()}`;}
+   <div class="crews">${Object.entries(CREW).map(([k,C])=>{const c=c0[k],lv=c?c.lv:0,away=c&&c.awayAbs>absWeek(G),v=x=>C.lv[x].replace(/^[+−]/,"");
+    /* v1.91.578 (Man: "do they have levels?"): one row each — who, how far along, what it does now and next, what it costs */
+    return `<div class="crw${c?" on":""}"><img src="${ASSET}staff_${k}_face.webp" alt="" loading="lazy"><div><b>${C.name} <small>${C.role}</small></b><p>${C.desc} <em>${v(lv>=2?1:0)}</em>${lv<2?` <i>▸ 2段階目 ${v(1)}</i>`:""}</p><p class="w">${fmt(C.wage)}/週 · ${fmt(C.per)}/試合</p></div>
+     <div class="crb">${typeof cuPips==="function"?cuPips(lv,2):""}${c?`${away?`<small>研修中</small>`:lv<2?`<button class="btn sm gold" data-act="crewtrain" data-v="${k}" ${G.cash<CREW_TRAIN?"disabled":""}>研修 ${fmt(CREW_TRAIN)}</button>`:""}<button class="linkbtn" data-act="crewfire" data-v="${k}">解雇</button>`:`<button class="btn sm gold" data-act="crewhire" data-v="${k}" ${G.cash<C.fee?"disabled":""}>雇う ${fmt(C.fee)}</button>`}</div></div>`;}).join("")}</div>${careTeamHTML()}`;}
 function crewPlanHTML(b){const ks=Object.keys(G.crew||{});if(!ks.length||!b)return "";const pick=crewPick(G,b);
   return `<h3>この試合のコーナーチーム</h3><div class="tgrid three">${ks.map(k=>{const ok=crewHas(G,k);return `<button data-act="crewtog" data-id="${b.id}" data-v="${k}" aria-pressed="${pick.includes(k)}" ${ok?"":"disabled"}>${CREW[k].role}${ok?"":" （研修中）"}</button>`;}).join("")}</div><p class="meta tdesc">この試合の料金 ${fmt(crewCost(G,b))}${b.crewPaid?" （支払い済み）":""}</p>`;}
 /* v1.91.517 (Man): moved out of the fighter page into Camp › Staff, one fold per fighter */

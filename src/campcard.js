@@ -37,6 +37,7 @@ function ccSnapTake(){UI.ccSnap=null;try{const cv=document.querySelector(".camp-
 /* v1.91.578 (Man, 29 Dec: "tick who is on it, choose the poses, many ways to make it yours, but easy and tidy; a dice and an overview"):
    five small tabs under the card, one row or two in each; the choices stay with the save (G.flags.cc) */
 const CC_DEF={mood:"sunset",theme:"dex",side:0,who:null,all:"win",pose:{},foil:"",say:0,face:0,tro:null,tab:"",pw:""};
+const ccYr=n=>({en:"YEAR "+n,ja:n+"\u5e74\u76ee",zh:"\u7b2c"+n+"\u5e74"})[window.LANG]||"ปีที่ "+n;
 const ccOpt=()=>{if(!UI.ccard){const k=typeof G!=="undefined"&&G&&G.flags&&G.flags.cc||{};UI.ccard={...CC_DEF,...k,pose:{...(k.pose||{})}};}const o=UI.ccard;for(const k in CC_DEF)if(o[k]===undefined)o[k]=k==="pose"?{}:CC_DEF[k];return o;};
 const ccKeep=()=>{const o=ccOpt();if(G){G.flags=G.flags||{};G.flags.cc={mood:o.mood,theme:o.theme,side:o.side,who:o.who,all:o.all,pose:o.pose,foil:o.foil,say:o.say,face:o.face,tro:o.tro};}};
 const ccBack=()=>typeof cbOn==="function"&&typeof G!=="undefined"&&G&&cbOn(G); /* is there a yard behind yet? */
@@ -47,7 +48,7 @@ const CC_POSE=[["win","ชูมือ",1],["guard","ตั้งการ์ด
 const ccPose=(o,f,i)=>{const k=o.pose[f.id]||o.all;return k==="mix"?CC_POSE[(i*2+hashStr(f.id))%5][0]:k;};
 const CC_SAY=["SIRICHAI MUAY THAI","ค่ายเล็ก ใจใหญ่","ซ้อมหนัก กินอิ่ม นอนหลับ","ล้มแล้วลุก ลุกแล้วสวน","สวยด้วย ศอกหนักด้วย","ใครไม่กลัว เจอกันบนเวที","ครอบครัวที่ต่อยกันทุกวัน","แชมป์อยู่ค่ายนี้"];
 const CC_FOIL=[["","ตามธีม"],["rainbow","รุ้ง"],["gold","ทอง"],["star","ดาว"],["none","ไม่มี"]];
-const CC_TABS=[["scene","ฉาก"],["who","นักมวย"],["pose","ท่า"],["tro","ถ้วย"],["theme","ธีม"],["say","คำ"]];
+const CC_TABS=[["scene","ฉาก"],["who","นักมวย"],["pose","ท่า"],["tro","รางวัล"],["theme","ธีม"],["say","คำ"]];
 /* the belts and cups, the same ones counted together, the biggest first; the player may pick which go in the case, in the order they are tapped */
 function ccTro(all){const LVR={national:0,region:1,province:2,district:3,local:4,gen:5},HG=[];try{for(const t of trophyItems()){if(t.kind==="cert")continue;const k=t.kind+"|"+t.title+"|"+(t.pal&&t.pal.b)+"|"+(t.pal&&t.pal.c);let g=HG.find(z=>z.k===k);if(!g)HG.push(g={k,t,n:0});g.n++;}}catch(e){}HG.sort((a,b)=>(LVR[a.t.lv]??9)-(LVR[b.t.lv]??9)||b.n-a.n);
   const T=ccOpt().tro;if(all||!T)return HG;const L=T.map(k=>HG.find(g=>g.k===k)).filter(Boolean);return L.length?L:HG;}
@@ -193,7 +194,7 @@ async function campCardFaces(o){const T=CC_THEMES[o.theme]||CC_THEMES.dex;try{if
   /* ---- the face ---- */
   const F=sheet(),P=sheet(),HY=Y0+52,SY=HY+150;paper(F);
   F.plate(X0+150,HY,CC_BW-196,116,.94);F.txt(`ค่ายมวยของ ${name}`,X0+230,HY+64,54,"#ffffff","left",700,540);F.txt(CC_SAY[o.say]||CC_SAY[0],X0+232,HY+99,o.say?28:25,M[0],"left",700,400);
-  {const s=lv>5?lv:5,k=lv>5?3:4;for(let i=0;i<Math.min(s,10);i++){const X=X0+CC_BW-72-(Math.min(s,10)-i)*(k*11),Y=HY+72;CC_ST.slice(0,9).forEach((r,j)=>[...r].forEach((b,a)=>{if(b==="1")F.B(X+a*k,Y+j*k,k,k,i<lv?j<3?"#fffbe0":M[1]:"rgba(255,255,255,.16)");}));}F.txt((window.LANG==="en"?"YEAR ":"ปีที่ ")+yr,X0+CC_BW-72,HY+48,34,M[0],"right",700);}
+  {const s=lv>5?lv:5,k=lv>5?3:4;for(let i=0;i<Math.min(s,10);i++){const X=X0+CC_BW-72-(Math.min(s,10)-i)*(k*11),Y=HY+72;CC_ST.slice(0,9).forEach((r,j)=>[...r].forEach((b,a)=>{if(b==="1")F.B(X+a*k,Y+j*k,k,k,i<lv?j<3?"#fffbe0":M[1]:"rgba(255,255,255,.16)");}));}F.txt(ccYr(yr),X0+CC_BW-72,HY+48,34,M[0],"right",700);}
   const duo=(q,a,b2,Y,PH)=>{const {x,B,box}=q,bh=(PH-10)/2,cy=128+(321-bh)*.6;box(X0+30,Y-10,CC_BW-60,PH+20,"#120c22",8);box(X0+33,Y-7,CC_BW-66,PH+14,M[1],8);B(X0+42,Y-7,CC_BW-84,3,M[0]);x.imageSmoothingEnabled=false;x.drawImage(a,0,cy,960,bh,X0+40,Y,960,bh);x.drawImage(b2,0,cy,960,bh,X0+40,Y+PH-bh,960,bh);B(X0+36,Y+bh,968,10,M[1]);B(X0+36,Y+bh,968,3,M[0]);x.strokeStyle="rgba(18,12,34,.9)";x.lineWidth=4;x.strokeRect(X0+40,Y,960,bh);x.strokeRect(X0+40,Y+PH-bh,960,bh);};
   const PH=big?652:540;if(big)duo(F,sc0,sc2,SY,652);else pic(F,sc0,SY);
   /* the crest with the camp's level, standing off the card */
@@ -268,7 +269,7 @@ function ccGlove(q,TT,bx,by,yr){const {x,B,box,txt,disc}=q,T={acc:TT.m[1],line:"
   const GLOVE=["....oooooo....","..oohhbbbboo..",".ohhbbbbbbbbo.",".ohbbbbbbbbbso","ohbbbbbbbbbbso","ohbbbbbbbbbbso","obbbbbbbbbbbso","obbbbbbbbbbsso","oooobbbbbbbsso","ohhhobbbbbbsso","ohbbbobbbbbsso","obbbbobbbbsso.",".obbbbbbbbsso.","..ossbbbbsso..","..occcccccco..","..oclcclcclo..","..occcccccco..","..oooooooooo.."];
   {const ps=7,gx=bx-49,gy=by-66;GLOVE.forEach((row,j)=>[...row].forEach((ch,i)=>{let col={o:"#1b1230",b:GT.b,h:GT.h,s:GT.s,c:GT.c,l:GT.l}[ch];if(GT.flag&&ch==="c")col=["#c8283c","#f4f4f4","#2c5fb3"][(j-14)%3]||col;if(col)B(gx+i*ps,gy+j*ps,ps,ps,col);}));}
   if(GT.crown){const cx0=bx-24,cy0=by-72;[[0,12,8,16],[10,0,8,28],[20,8,8,20],[30,0,8,28],[40,12,8,16]].forEach(([dx,dy,w,h])=>B(cx0+dx,cy0+dy,w,h,"#1b1230"));[[2,14,4,14],[12,2,4,26],[22,10,4,18],[32,2,4,26],[42,14,4,14]].forEach(([dx,dy,w,h])=>B(cx0+dx,cy0+dy,w,h,"#f2c14e"));B(cx0,cy0+26,48,8,"#1b1230");B(cx0+2,cy0+28,44,4,"#ffd34a");}
-  box(bx-62,by+80,124,40,T.line,4);txt((window.LANG==="en"?"YEAR ":"ปีที่ ")+yr,bx,by+109,24,"#ffffff","center",700);}
+  box(bx-62,by+80,124,40,T.line,4);txt(ccYr(yr),bx,by+109,24,"#ffffff","center",700);}
 /* one face as a picture to keep: foil frozen at a pretty angle, cut out like a sticker with a white rim and a soft shadow */
 function ccFlat(D,back){const [a,b]=back?D.b:D.f,m=back?D.mb:D.mf,W=CC_W,H=CC_H,mk=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;return c;},cv=mk(),x=cv.getContext("2d");x.drawImage(a,0,0);
   if(D.foil!=="none"){const f=mk(),z=f.getContext("2d");z.imageSmoothingEnabled=false;z.drawImage(m,0,0,W,H);z.globalCompositeOperation="source-in";const g=z.createLinearGradient(0,0,W,H*.8),C=D.foil==="gold"?["rgba(255,250,210,0)","rgba(255,240,170,.75)","rgba(255,250,210,0)","rgba(255,226,130,.6)","rgba(255,250,210,0)"]:["rgba(255,90,120,.4)","rgba(255,226,90,.55)","rgba(110,240,150,.4)","rgba(90,200,255,.55)","rgba(200,130,255,.45)"];C.forEach((c,i)=>g.addColorStop(i/4,c));z.fillStyle=g;z.fillRect(0,0,W,H);x.globalCompositeOperation="overlay";x.drawImage(f,0,0);x.globalCompositeOperation="source-over";}

@@ -64,10 +64,10 @@ function lvOpens(L){return [...Object.entries(ACT_TIERS).flatMap(([k,T])=>T.lv.m
 const lvPerks=L=>[L>1?`月謝 +${Math.round((CAMP_LV_FEE[L]-1)*100)}%`:"通常の月謝",`アシスタント ${CAMP_LV_STAFF[L]}人`,...(CAMP_LV_UPKEEP[L]?[`維持費 ${fmt(CAMP_LV_UPKEEP[L])}`]:[])];
 function campPathHTML(){const lv=campLevel(G),t=facTotal(G),rep=Math.max(G.rep||0,G.repBest||0),b=bty(G),nx=lv<CAMP_LV_MAX?lv+1:null;
   const dots=Array.from({length:CAMP_LV_MAX},(_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("");
-  const next=nx?`<section class="gnext px" style="background-image:linear-gradient(90deg,rgba(20,16,32,.97) 0%,rgba(20,16,32,.9) 55%,rgba(20,16,32,.35) 100%),url(${ASSET}gym${nx}.webp)"><h4>Lv.${nx} ${CAMP_LV_NAME[nx]}へ</h4>
-     <div class="greq"><span>🏗️ アップグレード</span>${gBar(t,CAMP_LV_STEPS[nx])}${CAMP_LV_REP[nx]?`<span>⭐ 名声</span>${gBar(rep,CAMP_LV_REP[nx])}`:""}${CAMP_LV_BEAUTY[nx]?`<span>🧹 美しさ</span>${gBar(b,CAMP_LV_BEAUTY[nx])}`:""}</div>
-     <small class="glbl">解放条件</small>${gChips([...lvPerks(nx).slice(0,1),...lvOpens(nx)])}</section>`:`<p class="meta center">今のところ最高レベルのジム</p>`;
-  const rows=Array.from({length:CAMP_LV_MAX},(_,i)=>i+1).map(L=>`<details class="glv ${L===lv?"now":L<lv?"done":"lock"}"><summary><i class="gthumb" style="background-image:url(${ASSET}gym${L}.webp)"></i><b>Lv.${L}</b> ${CAMP_LV_NAME[L]}<span>${L<lv?"✓":L===lv?"いま":"🔒"}</span></summary>${gChips([...lvPerks(L),...lvOpens(L)])}</details>`).join("");
+  const next=nx?`<section class="gnext px" style="background-image:linear-gradient(90deg,rgba(20,16,32,.97) 0%,rgba(20,16,32,.9) 55%,rgba(20,16,32,.35) 100%),url(${ASSET}${gymPic(nx)})"><h4>次はLv.${nx} ${CAMP_LV_NAME[nx]}へ</h4>
+     <div class="greq"><span>🏗️ アップグレード</span>${gBar(t,CAMP_LV_STEPS[nx])}${CAMP_LV_TEAM[nx]?`<span>👤 スタッフ</span>${gBar(campTeam(G),CAMP_LV_TEAM[nx])}`:""}${rep<CAMP_LV_REP[nx]?`<span>⭐ 名声</span>${gBar(rep,CAMP_LV_REP[nx])}`:""}${b<CAMP_LV_BEAUTY[nx]?`<span>🧹 美しさ</span>${gBar(b,CAMP_LV_BEAUTY[nx])}`:""}${CAMP_LV_ARC[nx]?`<span>🗺️ ストーリー</span><em class="garc">${CAMP_LV_ARC[nx].t}</em><b class="gnum ${campArcOk(G,nx)?"ok":""}">${campArcOk(G,nx)?"✓":"待ってる"}</b>`:""}</div>
+     <small class="glbl">解放条件</small>${gChips([...lvPerks(nx).slice(0,1),...lvOpens(nx)])}</section>`:`<section class="gnext px"><h4>${t>=facTotalMax()?"ジムは全部そろいました":"まだ強化できます。次の章のLv.6に全部つながります"}</h4><div class="greq"><span>🏗️ アップグレード</span>${gBar(t,facTotalMax())}</div></section>`;
+  const rows=Array.from({length:CAMP_LV_MAX},(_,i)=>i+1).map(L=>`<details class="glv ${L===lv?"now":L<lv?"done":"lock"}"><summary><i class="gthumb" style="background-image:url(${ASSET}${gymPic(L)})"></i><b>Lv.${L}</b> ${CAMP_LV_NAME[L]}<span>${L<lv?"✓":L===lv?"いま":"🔒"}</span></summary>${gChips([...lvPerks(L),...lvOpens(L)])}</details>`).join("");
   return `<h2>ジムの道のり</h2><div class="ghead"><span class="gdots">${dots}</span><b>Lv.${lv} ${CAMP_LV_NAME[lv]}</b></div>${gChips(lvPerks(lv))}
    <div class="gbeauty"><span>🧹 ジムの美しさ</span><span class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<b?"on":""}"></i>`).join("")}</span><b>${b}/10</b></div>
    ${next}<div class="glvs">${rows}</div><button class="btn primary" data-act="gofac">ジムをアップグレード ▸</button>`;}
@@ -149,7 +149,7 @@ function tourWeek(G){if(!G.flags||!G.flags.campTour||G.casual)return;const c=Mat
 {const _ca=doCampAction;doCampAction=function(G,k){const n=_ca.apply(this,arguments);if(n!=null&&(k==="clip"||k==="live"||k==="media"))G.spMedia=gameWeek(G);return n;};}
 /* what the next camp level still needs, in one short line */
 function campNextText(lv){if(lv>=CAMP_LV_MAX)return "";const L=lv+1,t=facTotal(G),rep=Math.max(G.rep||0,G.repBest||0),b=bty(G),m=[];
-  if(t<CAMP_LV_STEPS[L])m.push(`あと ${CAMP_LV_STEPS[L]-t} 回アップグレード`);if(rep<CAMP_LV_REP[L])m.push(`名声あと ${Math.ceil(CAMP_LV_REP[L]-rep)}`);if(b<CAMP_LV_BEAUTY[L])m.push(`美しさ あと ${CAMP_LV_BEAUTY[L]-b}`);
+  if(t<CAMP_LV_STEPS[L])m.push(`あと ${CAMP_LV_STEPS[L]-t} 回アップグレード`);if(campTeam(G)<CAMP_LV_TEAM[L])m.push(`スタッフあと ${CAMP_LV_TEAM[L]-campTeam(G)}`);if(rep<CAMP_LV_REP[L])m.push(`名声あと ${Math.ceil(CAMP_LV_REP[L]-rep)}`);if(b<CAMP_LV_BEAUTY[L])m.push(`美しさ あと ${CAMP_LV_BEAUTY[L]-b}`);if(!campArcOk(G,L))m.push(CAMP_LV_ARC[L].t);
   return `${m.join(" · ")} でLv.${L}`;}
 
 /* ---- more to do at a bigger camp: four activities that open at Lv.4–5 ---- */

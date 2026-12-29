@@ -19,10 +19,18 @@ FXN.hdpat=(D,t)=>{SV.n(D,t,"lowpass",1400,.6,.12,.05);};
 const hdCv=e=>{const q=e.target&&e.target.closest?e.target:null,v=q&&q.closest(".tripvan"),c='canvas.campcv[data-act="campmenu"]';return q&&(v?v.parentElement.querySelector(c):q.closest(c));}, /* v1.91.567: the truck's button lies over the picture */
  hdXY=(cv,e)=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*320,(e.clientY-r.top)/r.height*180];};
 document.addEventListener("pointerdown",e=>{const cv=hdCv(e);if(!cv||!e.isPrimary||e.button>0||HD.mode&&HD.mode!=="land"||!CT.pos||typeof G==="undefined"||!G||UI.modal||UI.scene||mcRM())return;
-  const q=hdXY(cv,e),id=ctFind(q[0],q[1]);clearTimeout(HD.tm);HD.want=null;if(!id)return;Object.assign(HD,{want:id,cv,mouse:e.pointerType==="mouse",sx:e.clientX,sy:e.clientY,px:q[0],py:q[1]});HD.tm=setTimeout(()=>hdGrab(id),280);},{passive:true,capture:true});
-document.addEventListener("pointermove",e=>{if(!e.isPrimary||(!HD.want&&!HD.mode))return;if(HD.want){if(Math.hypot(e.clientX-HD.sx,e.clientY-HD.sy)>9){clearTimeout(HD.tm);const id=HD.want;HD.want=null;if(HD.mouse&&hdCv(e))hdGrab(id);}}
+  const q=hdXY(cv,e),id=ctFind(q[0],q[1]);clearTimeout(HD.tm);HD.want=null;if(!id)return;Object.assign(HD,{want:id,cv,mouse:e.pointerType==="mouse",sx:e.clientX,sy:e.clientY,px:q[0],py:q[1]});HD.tm=setTimeout(()=>hdGrab(id),220);},{passive:true,capture:true});
+document.addEventListener("pointermove",e=>{if(!e.isPrimary||(!HD.want&&!HD.mode))return;if(HD.want){if(Math.hypot(e.clientX-HD.sx,e.clientY-HD.sy)>9){clearTimeout(HD.tm);const id=HD.want;HD.want=null;if(HD.mouse?hdCv(e):HD.own)hdGrab(id);}}
   if(HD.mode==="hold"){const cv=HD.cv.isConnected?HD.cv:document.querySelector('canvas.campcv[data-act="campmenu"]');if(!cv){hdEnd();return;}HD.cv=cv;[HD.px,HD.py]=hdXY(cv,e);}},{passive:true,capture:true});
 for(const ev of ["pointerup","pointercancel"])document.addEventListener(ev,e=>{if(!e.isPrimary)return;clearTimeout(HD.tm);HD.want=null;if(HD.mode==="hold")hdLetGo();else if(HD.mode==="pat"||HD.mode==="heavy"){HD.sup=performance.now()+400;if(HD.mode==="pat")hdEnd();}},{passive:true,capture:true});
+/* v1.91.578 (Man's clip from the iPhone: the page slid and the text menu came up instead). The first touch is claimed when a finger lands on somebody, before the phone can scroll or select;
+   the page still scrolls from anywhere else on the picture. A claimed tap gives its click back by hand. */
+const hdFree=()=>CT.pos&&typeof G!=="undefined"&&G&&!UI.modal&&!UI.scene&&!mcRM()&&UI.tab==="home";
+function hdTouch(el){el.addEventListener("touchstart",e=>{HD.own=0;const t=e.touches.length===1&&e.touches[0],cv=t&&hdCv(e);if(!cv||!hdFree()||HD.mode&&HD.mode!=="land")return;const q=hdXY(cv,t);if(!ctFind(q[0],q[1])||!e.cancelable)return;e.preventDefault();HD.own=1;HD.tp0={x:t.clientX,y:t.clientY,t:performance.now()};},{passive:false});
+  el.addEventListener("touchmove",e=>{if((HD.own||HD.mode)&&e.cancelable)e.preventDefault();},{passive:false});
+  el.addEventListener("touchend",e=>{if(!HD.own)return;HD.own=0;const t=e.changedTouches[0],p=HD.tp0;if(!t||!p||HD.mode||performance.now()<HD.sup||Math.hypot(t.clientX-p.x,t.clientY-p.y)>12)return;const to=el.isConnected?el:document.querySelector('canvas.campcv[data-act="campmenu"]');if(to)to.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,clientX:t.clientX,clientY:t.clientY,view:window}));},{passive:false});
+  el.addEventListener("touchcancel",()=>{HD.own=0;},{passive:true});
+  el.addEventListener("contextmenu",e=>{if(HD.own||HD.mode||HD.want||performance.now()<HD.sup)e.preventDefault();});}
 function hdEnd(){const t=performance.now();if(HD.mode==="pat"||HD.mode==="heavy")HD.lag[HD.id]=(HD.lag[HD.id]||0)+t-HD.t0;HD.mode="";HD.id=null;}
 /* the walkers that follow a fixed path stand still while a hand is on them, and carry on from the same spot */
 const hdLag=(k,t)=>(HD.lag[k]||0)+(HD.id===k&&(HD.mode==="pat"||HD.mode==="heavy")?t-HD.t0:0);
@@ -47,10 +55,11 @@ function hdHand(P,k,x,y,u,fl){const R=HD_PX[k];R.forEach((r,j)=>{for(let i=0;i<r
 /* called for every fighter in the yard: true = she is in our hand (or on her way down) and has been drawn here */
 function hdYard(ctx,f,t,S,P,L,POS,D){const cv=ctx.canvas;if(L.lineup||!cv.dataset||cv.dataset.act!=="campmenu")return false;HD.L=L;
   if(!HD.ff){HD.ff=1;setTimeout(()=>{try{document.fonts.load('700 21px "Chakra Petch","IBM Plex Sans Thai",sans-serif',JSON.stringify([CT_SAY,HD_UP,HD_DN,HD_PET]));}catch(e){}},1200);} /* the letters are fetched before the first poke, or the first bubble is blank */
-  if(!cv._hd){cv._hd=1;cv.addEventListener("touchmove",e=>{if(HD.mode&&e.cancelable)e.preventDefault();},{passive:false});cv.addEventListener("contextmenu",e=>{if(HD.mode||HD.want||performance.now()<HD.sup)e.preventDefault();});}
-  {const v=cv.parentElement&&cv.parentElement.querySelector(".tripvan");if(v&&!v._hd){v._hd=1;v.addEventListener("touchmove",e=>{if(HD.mode&&e.cancelable)e.preventDefault();},{passive:false});v.addEventListener("contextmenu",e=>{if(HD.mode||HD.want||performance.now()<HD.sup)e.preventDefault();});}}
+  if(!cv._hd){cv._hd=1;hdTouch(cv);}
+  {const v=cv.parentElement&&cv.parentElement.querySelector(".tripvan");if(v&&!v._hd){v._hd=1;hdTouch(v);}}
   if(HD.hey&&t>HD.hey[1]){if(POS[HD.hey[0]]&&!HD.mode)hdLine(HD.hey[0],HD_DN.hey[0]);HD.hey=null;}
   if(HD.id!==f.id||!["hold","fall","land"].includes(HD.mode))return false;if(!G.F[HD.id]){hdEnd();return false;}
+  if(L.two&&HD.mode==="hold"&&(CB.cam===0||CB.cam===320)&&(L.area?HD.px<9:HD.px>311)){HD.eg=HD.eg||t;if(t-HD.eg>420){HD.eg=0;const q=fbStore(L)[f.id];if(q){q.ar=L.area?0:1;q.arE=t+60000;}cbGo(!L.area);AU.sfx("whup");}}else HD.eg=0; /* carried to the edge: the picture follows to the other yard */
   const dt=clamp((t-HD.lt)/1000,.001,.05);HD.lt=t;const T=HD_T[HD.m==="hurt"?"limp":HD.m]||HD_T.x;let sx=1,sy=1,row=T[0],fr=T[1]?Math.floor(t/T[1])%4:0;
   if(HD.mode==="hold"){const tx=clamp(HD.px,12,308),ty=clamp(HD.py+(HD.mouse?35:-13),50,176),k=1-Math.exp(-dt*17),ox=HD.x,oy=HD.y;HD.x+=(tx-HD.x)*k;HD.y+=(ty-HD.y)*k;const q=1-Math.exp(-dt*14);HD.vx+=((HD.x-ox)/dt-HD.vx)*q;HD.vy+=((HD.y-oy)/dt-HD.vy)*q;
     const tg=clamp(-HD.vx*.0052*T[2],-1.15,1.15)+Math.sin(t/420)*.05*T[2];HD.w+=((tg-HD.ang)*88-HD.w*6.2)*dt;HD.ang+=HD.w*dt;if(t>HD.say){HD.n++;HD.say=t+2400;hdLine(f.id,hdPick(HD_UP[HD.m],HD.n));AU.sfx("whrise"+(2+HD.n%4));}}
@@ -58,7 +67,7 @@ function hdYard(ctx,f,t,S,P,L,POS,D){const cv=ctx.canvas;if(L.lineup||!cv.datase
   if(HD.mode==="land"){const z=(t-HD.tl)/130;if(z<1){sx=1.22-.22*z;sy=.76+.24*z;}row=HD.m==="limp"||HD.m==="hurt"?"idle":HD.m==="rin"?"idle":"win";fr=Math.floor(t/150)%4;if(t-HD.tl>720){HD.mode="";HD.id=null;}}
   const x=HD.x,y=HD.y,gr=y-38,held=HD.mode==="hold",g=held?hdGround(x,y,L):HD.g,fl=(HD.vx<-12);POS[f.id]=held?gr<60?[x,gr+2,x>160?-1:1]:[x,gr-13]:[x,y-40];
   if(HD.mode!=="land")D.push({y:g.y-.5,f:()=>{const h=clamp(1-(g.y-y)/130,.35,1);ctx.fillStyle="rgba(20,10,24,.34)";ctx.beginPath();ctx.ellipse(x*S,(g.y-1)*S,11*h*S,3*h*S,0,0,7);ctx.fill();}});
-  D.push({y:HD.mode==="land"?y:1200,f:()=>{ctx.save();ctx.imageSmoothingEnabled=true;const mid=HD.mode==="fall"&&HD.flip&&!HD.b;ctx.translate(x*S,(mid?y-20:HD.mode==="hold"?gr:y)*S);ctx.rotate(HD.ang);ctx.scale(sx,sy);drawFrame(ctx,sheetFor(f),ROW[row],fr,0,(mid?20:HD.mode==="hold"?38:0)*S,46*S,fl);ctx.restore();if(held)hdHand(P,"hc",x-14.5,gr-10,1.45);}});
+  D.push({y:HD.mode==="land"?y:1200,f:()=>{ctx.save();ctx.imageSmoothingEnabled=true;const mid=HD.mode==="fall"&&HD.flip&&!HD.b;ctx.translate(x*S,(mid?y-20:HD.mode==="hold"?gr:y)*S);ctx.rotate(HD.ang);ctx.scale(sx,sy);const sh=sheetFor(f),fo=(mid?20:HD.mode==="hold"?38:0)*S;drawFrame(ctx,sh,ROW[row],fr,0,fo,46*S*ringK(f),fl);if(typeof dsOn==="function"&&dsOn(G))dsMask(ctx,sh,ROW[row],fr,0,fo,46*S*ringK(f),fl);ctx.restore();if(held)hdHand(P,"hc",x-14.5,gr-10,1.45);}});
   return true;}
 /* Kru Daeng: up a hair, shaking, then the glove slips */
 function hdCoach(t){if(HD.id!=="c"||HD.mode!=="heavy")return [0,0];const e=t-HD.t0;if(!HD.slip&&e>950){HD.slip=t;AU.sfx("hdslip");buzz(30);hdLine("c",hdPick(HD_DN.c,HD.n));hdDust(CT.pos.c[0],CT.pos.c[1]+40,8);}

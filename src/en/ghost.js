@@ -149,6 +149,7 @@ const GH_MORN={kati:{w:"Last night Kati dreamt she fought a ghost lady in green 
  _:{w:"Last night I dreamt I fought a ghost — and won. Weird",l:"I've got a fever. Last night I dreamt a ghost slapped me with a banana leaf…"}};
 const GH_CHEER={push:"Shout “Punch it! Ghosts have faces too!”",counter:"Rapid-chant “Itipiso…” for moral support",range:"Shout “Don't let it get close! It's freeezing!”",
  clinch:"Shout “Hold it!” …then change your mind: “Wait! Don't hug it!”",defend:"Shout “Guard up! You can wai while you're at it!”"};
+const GH_SHOUT={push:["punch","Hit it! Ghosts have faces too!"],counter:["bell","Pray… really fast!"],range:["cond","Don't let it get close!"],defend:["defense","Guard up! Pray while you're at it!"],clinch:["knee","Clinch it! …Wait, don't hug it!"]};
 const GH_CHEER_TANI=["“I heard you!”","“Quiet, I'm being cool”","“You shout more off-key than your kru chants”","“Hee hee, cheer me louder!”"];
 const GH_CHEER_BACK=["“I knooow!”","“Manager, could you be quiet for a sec!”","“Why are you chanting Itipiso NOW!”","“I heard you! The whole dream heard you!”","(Nods while getting whacked by a ghost)"];
 function ghHauntDue(G,rng){const S=ghSt(G);if(!S.on||S.shrine)return false;if(gameWeek(G)-S.last<GH_CD)return false;if(S.calm&&gameWeek(G)<S.calm)return false;
@@ -189,8 +190,9 @@ function ghFight(fid,live,done,kind,taniOn){kind=kind||"tani";const f=G.F[fid],q
   openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF;fin(!!(F&&F.result&&F.result.win==="A"));});}
 /* in a dream fight the manager can only shout — the corner becomes a row of (useless, loud) cheers */
 {const _c=cornerHTML;cornerHTML=function(F){const U=UI.fight;if(!U||!U.b||!U.b.dream)return _c(F);if(U.b.ctrl)return _c(F).replace(/src="[^"]*q_tani_ally[^"]*"/g,`src="${ASSET+"npc_tani_face.webp"}"`);
-  return `<div class="corner px"><div class="chead"><b>Dream break ${F.round}</b><span class="chip">Landed ${F.A.rlanded}–${F.B.rlanded}</span><span class="chip warn">Can't move — you can only shout</span><span class="chip">🪷 Merit 60+ or the shrine lets you command the corner</span></div>
-   <div class="opts">${Object.entries(GH_CHEER).map(([k,t])=>`<button data-act="ghcheer" data-v="${k}">${t}</button>`).join("")}</div></div>`;};}
+  /* v1.91.578 (Man: "the ghost corner isn't pretty"): five speech buttons with a picture, short words, nothing stretched */
+  return `<div class="corner px ghc"><div class="ghc-h"><b>Break ${F.round}</b><em>Landed ${F.A.rlanded}–${F.B.rlanded}</em></div><p>You can't move in a dream. Shout from the corner instead</p>
+   <div class="ghc-l">${Object.entries(GH_SHOUT).map(([k,[ic,t]])=>`<button data-act="ghcheer" data-v="${k}">${PIC(ic)}<span>“${t}”</span></button>`).join("")}</div><p class="meta">With camp merit 60 or the shrine built, you can run the corner as if awake</p></div>`;};}
 Object.assign(ACT,{ghcheer:d=>{const U=UI.fight;if(!U||!U.b||!U.b.dream)return;const C=U.care;if(C&&!C.done){C.q=.5;C.done=true;try{applyCare(U.F,.5);}catch(e){}}
   U.pick=d.v;const L=U.F.A.f.id==="q_tani_ally"?GH_CHEER_TANI:GH_CHEER_BACK;U.caption={text:`${U.F.A.f.name}: ${L[Math.floor(Math.random()*L.length)]}`,side:"A"};ACT.cgo();}});
 {const _q=questExtra;questExtra=function(done,rng){try{if(G&&!G.ended){const S=ghSt(G);
@@ -414,20 +416,20 @@ const TT_KB=[
   c:[["A world champion fighter.",2,"Fine, I'll be your heavy bag… no, that hurts. I'll stay a banana tree.","smile"],["The same person I am now.",3,"…That answer was too good. I don't know what to say.","shy"],["A banana tree next to yours.",3,"No copying! …but if you grew close by, I wouldn't mind.","shy"]]},
  {k:"kb_merit",o:[TN("Tomorrow is a holy day. Are you going to the temple?","neutral")],
   c:[["I'll go, and pour the merit water for you.",3,"I'll be waiting at the foot of my tree. I like the water cool.","smile"],["Can Coach Daeng go instead?",1,"Your coach spills the merit water on his own feet every time. No. You go yourself.","angry_smile"],["Want to come with me?",2,"Ghosts can only go as far as the temple gate… but I can wait for you at the gate.","shy"]]}];
-function ghTalk(){const S=ghSt(G);if(!S.shrine||G.freeUsed)return;G.freeUsed=true;S.tb=S.tb||0;S.th=S.th||0;S.tt=S.tt||[];
+function ghTalk(back){const S=ghSt(G);if(!S.shrine||S.mindW===gameWeek(G))return;S.mindW=gameWeek(G);const end=()=>back?back():render();/* v1.91.578 (Man): a mind link, once a week, no longer in place of time with a fighter */S.tb=S.tb||0;S.th=S.th||0;S.tt=S.tt||[];
   const heart=TH.find((h,i)=>i>=S.th&&S.tb>=h.at);
   /* คู่บุญ route: its own counter (S.kh), opens once she is a best friend (3 hearts, the last on Loy Krathong night) */
-  if(!heart&&S.th>=3){const kh=TH_KB.find((h,i)=>i>=(S.kh||0)&&S.tb>=h.at);if(kh){S.kh=TH_KB.indexOf(kh)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("You walk to Nang Tani's shrine"),...kh.steps()],()=>render(),{bg:"camp_night",look:"casual"});return;}}
-  if(heart){S.th=TH.indexOf(heart)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("You walk to Nang Tani's shrine"),...heart.steps()],()=>render(),{bg:"camp_night",look:"casual"});return;}
+  if(!heart&&S.th>=3){const kh=TH_KB.find((h,i)=>i>=(S.kh||0)&&S.tb>=h.at);if(kh){S.kh=TH_KB.indexOf(kh)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("You walk to Nang Tani's shrine"),...kh.steps()],end,{bg:"camp_night",look:"casual"});return;}}
+  if(heart){S.th=TH.indexOf(heart)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("You walk to Nang Tani's shrine"),...heart.steps()],end,{bg:"camp_night",look:"casual"});return;}
   const TTx=S.kb?[...TT,...TT_KB]:TT;let pool=TTx.filter(t=>!S.tt.includes(t.k));if(!pool.length){S.tt=[];pool=TTx;}const T=pool[Math.floor(Math.random()*pool.length)];S.tt.push(T.k);save();
   playScene([N("You walk to Nang Tani's shrine and light one incense stick. A soft green glow drifts down to sit on the shrine's ledge"),...T.o,
    {choice:T.c.map(([t,v,r,img])=>({t,fx:()=>{S.tb=clamp((S.tb||0)+2+v,0,ghCap(G));save();},then:[TN(r,img)]}))},
-   {inject:()=>[N(`💚 Closeness with Nang Tani ${S.tb}`)]}],()=>render(),{bg:"camp_night",look:"casual"});}
+   {inject:()=>[N(`💚 Closeness with Nang Tani ${S.tb}`)]}],end,{bg:"camp_night",look:"casual"});}
 Object.assign(ACT,{ghtalk:()=>{UI.modal=null;ghTalk();}});
 /* she sits at the end of the people list once the shrine stands */
 {const _p=peopleHTML;peopleHTML=function(){const h=_p();const S=G&&G.gh;if(!S||!S.shrine)return h;const tb=S.tb||0;
   return h+`<div class="pcard ghcard"><img class="face" src="${ASSET+"npc_tani_face.webp"}" alt=""><div><b>Nang Tani</b><small>The camp's guardian spirit · closeness ${tb}/100${S.kb?" · 🪷 Merit-bound":S.th>=3?" · best friends":""}</small></div>
-   <button class="btn sm primary" data-act="ghtalk" ${G.freeUsed?"disabled":""}>Sit at the shrine</button></div>`;};}
+   <button class="btn sm primary" data-act="ghtalk" ${S.mindW===gameWeek(G)?"disabled":""}>Sit at the shrine</button></div>`;};}
 
 
 /* ================= Phase 4 (v1.91.144, Man): a three-year Tani arc, then a merit-keeping loop =================
@@ -849,7 +851,8 @@ window.gnLate=function(done){try{if(G&&!G.ended&&!G.casual&&G.week!==44&&G.week!
     if(!S.alt){if(w-(S.wakeAbs||0)>=2){S.lastAny=w;gnFirst(done);return;}}
     else if(gnBossDue(G)&&G.week>=L[1]+3){S.lastAny=w;gnBoss(done);return;}
     else if(ghWaveDue(G)&&G.week>=L[1]-3){S.lastAny=w;ghWave(done);return;}
-    else if(S.nw!=null&&w>=S.nw+1){S.lastAny=w;gnNight(done);return;}}}}}catch(e){console.error("ghost late",e);}done();};
+    else if(S.nw!=null&&w>=S.nw+1){S.lastAny=w;gnNight(done);return;}
+    else{const V=rest>=4&&gnVisit(G);if(V){gnVisitPlay(V,done);return;}}}}}}catch(e){console.error("ghost late",e);}done();};
 /* the two old end-of-Lent chapters of her story are that year's big night */
 {const _s=ghStory;ghStory=function(done){const S=gnSt(G),a=S.f1,b=S.f3;return _s(()=>{if(!a&&S.f1||!b&&S.f3){S.bs=G.season||1;gnRelic(S);S.sh+=10;save();gnShop(done);}else done&&done();});};}
 const gnRelic=S=>{const k=Object.keys(GN_REL).find(k=>!S.it[k]);if(k)S.it[k]=1;return k;};
@@ -919,16 +922,55 @@ Object.assign(ACT,{gnbye:gnBye,gnbuy:d=>{const S=gnSt(G),k=d.v,o=GN_OFF[k]||GN_S
 /* ---------- her table, later her shrine ---------- */
 const gnHas=G=>{const S=G&&G.gh;return !!(S&&S.on&&(S.shrine||gnSt(G).alt));};
 function gnStats(G){const r=gnRef(G);if(!r)return null;const id=ghAlly(G,r),a={...G.F[id].a};delete G.F[id];return a;}
+
+/* ---------- v1.91.578 (Man: "I can't talk to Nang Tani any more; a mind link at her shrine, she could come and thank us in a dream if we give often, or ask for something") ----------
+   Once a week the player can reach her from her table (before the shrine) or her shrine: free, and it does not use up the week. Now and then she asks for one thing; it is marked on the
+   offerings until it is given. Every few weeks of giving she comes into a dream to say thank you, with something small. */
+const GN_WISH={tom:["I dreamed of khanom tom… Ghosts dream too, you know","Khanom tom! I was only mumbling. You remembered?"],red:["So hot… A glass of red soda, with lots of ice","So refreshing! Didn't I tell you? Ghosts feel the heat too"],jas:["My old garland has wilted. I'm not complaining. Just letting you know","A new one! …I won't take it off until it wilts again"],
+ silk:["This silk has faded. The ghosts at other houses get a new one every year","Such bright colors! Tonight I'll walk past the other houses very slowly"],boba:["That cup with the black beads in it… your kids slurp it so loudly every evening","You slurp it like this, right? …Sluuurp! Hee hee. Now I understand the kids"]};
+const gnAsk=S=>{const a=S.ask;if(!a)return null;if(gameWeek(G)-a.w>5){S.ask=null;S.askN=gameWeek(G)+4;return null;}return a.k;};
+const GN_IDLE=["My banana leaves are extra pretty today. Did you notice?","I counted stars until dawn. I got to three thousand, then lost count","Hear the heavy bags? That's my alarm clock","Seven ants walked across my plate. I let them. I'm in a kind mood today","Who cooks instant noodles at 2 a.m.? I can smell it from my grove"];
+function gnMindHTML(S){const k=gnAsk(S),used=S.mindW===gameWeek(G),sulk=S.sulk===1;return `<div class="gnmd${k?" ask":""}"><p>“${sulk?"……(She turns her back on you)":k?GN_WISH[k][0]:GN_IDLE[gameWeek(G)%GN_IDLE.length]}”</p><button class="btn sm ${used||sulk?"":"gold"}" data-act="gnmind" ${used||sulk?"disabled":""}>${used?"Chatted":"Mind link"}</button></div>`;}
+/* before the shrine: eight talks of her table days, then the ones that fit anywhere */
+const TT0=[
+ {k:"t_table",o:[TN("One leg of this table is a bit short. My red soda tilts every night","neutral")],c:[["I'll put some wood under it",3,"…No one has ever bent down to look at my table leg before","shy"],["A tilt looks cool",1,"Cool and spilled are only a hair apart","angry_smile"],["I'll buy you a new table",2,"No. I'm getting used to this one","smile"]]},
+ {k:"t_cat",o:[TN("A cat naps at the foot of my tree every afternoon. It can see me. It just doesn't care","angry")],c:[["That's cats for you",2,"A hundred-year-old ghost, beaten by a three-year-old cat… Don't tell anyone","shy"],["It means it trusts you",3,"…Really? Then I'll shade it from the sun tomorrow","smile"],["I'll shoo it away",0,"Don't you dare! I was only grumbling","angry"]]},
+ {k:"t_wifi",o:[TN("One of your kids stands by my tree every night holding a flat thing, saying “the signal's good here.” What signal am I sending?","neutral")],c:[["You're the camp's signal tower",3,"I'm a tower… the prettiest tower, right? Answer quickly","smile"],["They're watching fight clips",2,"I peek from behind too. Last night I cheered for the blue corner. We lost","angry_smile"],["I'll tell them to stand elsewhere",0,"No need… It's quiet late at night. It's nice when someone stands there","shy"]]},
+ {k:"t_punch",o:[TN("Last night I practised a straight punch the way your coach teaches. Three banana leaves tore","angry_smile")],c:[["Can I see them?",3,"Hup! …That breeze on your face just now? My punch","smile"],["Turn your hips too",2,"I'm not sure I have hips… but I'll try","neutral"],["Poor banana leaves",1,"I've apologised to them. They're like my hair, after all","shy"]]},
+ {k:"t_name",o:[TN("You call me Nang Tani. Your coach calls me Lady. The kids say “that tree there”… I like the first one best","neutral")],c:[["Do you have another name?",2,"I used to… I'll tell you when we're closer. If I still remember it","shy"],["Can I call you Miss Tani?",3,"Miss Tani… far too polite. Say it again","smile"],["That tree there",-1,"……Sleep on your left side tonight. I'll be sitting on the right","scary"]]},
+ {k:"t_rain",o:[TN("Whenever it rains, the kids all run under the roof. Nobody ever brings me an umbrella","neutral")],c:[["Do ghosts get wet?",1,"No. But it's the thought that counts","angry_smile"],["I'll stick an umbrella there for you",3,"…Green. I get to choose, right?","shy"],["Don't banana trees like rain?",2,"We do. But it's nice to be asked","smile"]]},
+ {k:"t_shrine",o:[TN("The bodhi tree by the temple has a whole shrine, with stairs. I'm not jealous. Just saying","angry_smile")],c:[["I'll build you one too",3,"I didn't ask! …One with a porch, so I can swing my feet","shy"],["How do we get one?",2,"Make plenty of merit for the camp. Then the Luang Pho will come walking by","smile"],["The table's fine",0,"…It is fine. It's only short one leg","neutral"]]},
+ {k:"t_door",o:[TN("Entering a dream is like knocking on a door. Some lock it, some leave it wide open. Yours is wide open. And messy","angry_smile")],c:[["Messy how?",2,"Nothing but numbers and food. I tripped over receipts three times","smile"],["I'll tidy up next time",3,"Just leave me a chair","shy"],["I'm locking the door",0,"Go ahead. I'll use the window","scary"]]}];
+function gnMind(){const S=gnSt(G),w=gameWeek(G);if(!gnHas(G)||S.mindW===w||S.sulk===1)return;const back=()=>{UI.modal={type:"ghshrine"};render();};UI.modal=null;if(S.shrine){ghTalk(back);return;}
+  S.mindW=w;S.tt=S.tt||[];const first=!S.mind1;S.mind1=1;const ok=TT.filter(t=>["green","lotto","daeng","radio","girls","fear","moon","slang"].includes(t.k));let pool=TT0.filter(t=>!S.tt.includes(t.k));if(!pool.length)pool=ok.filter(t=>!S.tt.includes(t.k));if(!pool.length){S.tt=[];pool=TT0;}
+  const T=pool[Math.floor(Math.random()*pool.length)];S.tt.push(T.k);save();
+  playScene([...(first?[N("You rest your hand on the wooden table, close your eyes and call out in your mind. The wind by the banana grove stops"),TN("…Hey! Who's knocking on my head?","angry"),MY("It's me, the manager"),TN("Humans can send thoughts too? …Knock softly. Even I get startled","shy")]:[N("You rest your hand on the wooden table, close your eyes and call out in your mind. A green light drifts slowly out of the banana grove")]),...T.o,
+   {choice:T.c.map(([t,v,r,img])=>({t,fx:()=>{S.tb=clamp((S.tb||0)+2+v,0,ghCap(G));save();},then:[TN(r,img)]}))},{inject:()=>[N(`Closeness with Nang Tani ${S.tb}`)]}],back,{bg:"camp_night",look:"casual"});}
+Object.assign(ACT,{gnmind:()=>{AU.sfx("bell1");gnMind();}});
+const GN_THX=[
+ {at:3,sh:3,s:()=>[N("No dogs howl tonight. In the dream there's the old wooden table, and every plate is spotless"),TN("I washed them myself. See? Ghosts can do dishes","smile"),TN("…Thank you for not forgetting me","shy")]},
+ {at:8,sh:5,s:()=>[N("In the dream, a banana leaf folded into a tiny boxing glove lies on your pillow"),TN("I folded it for you. You've given me things eight times. I've been counting","shy"),TN("Take these cowries too. I found them at the foot of my tree. I didn't steal them","angry_smile")]},
+ {at:15,sh:3,rest:6,s:()=>[N("You dream you walk into the kitchen. Nang Tani has her back to you, stirring a pot"),TN("Khao tom mat. I wrapped fifteen of them myself, one for each gift you gave me","smile"),MY("Ghosts can cook?"),TN("We can, but you can only eat it in dreams. Hurry, before the rooster crows","angry_smile"),N("The next morning, everyone in camp says they woke up strangely full")]},
+ {at:24,sh:8,s:()=>[N("In the dream, Nang Tani sits by your bed counting on her fingers"),TN("Twenty-four times… Even your grandfather never gave me this much","shy"),TN("Don't tell him. He'd be hurt","angry_smile"),N("Far away, an old man laughs softly")]},
+ {at:36,sh:10,s:()=>[N("You dream of the camp just before dawn. The whole banana grove is in flower at once"),TN("I usually bloom one tree at a time. Tonight I wanted to show off","smile"),TN("All of this is yours …and no making curry out of it","angry_smile")]}];
+const GN_THX2={sh:4,s:()=>[N("A cool breeze passes over the bed, with a faint scent of jasmine"),TN("It's nothing. I only stopped by to say thank you. Go back to sleep","smile")]};
+/* thanks first, then a wish; at most one of them, and never on top of another ghost scene */
+const gnVisit=G=>{const S=gnSt(G),w=gameWeek(G);if(!S.on||!gnHas(G)||S.sulk===1||w-(S.lastAny??-99)<2||w-(S.visAbs??-99)<3)return null;const i=S.thx||0,T=GN_THX[i];if(T?(S.gv||0)>=T.at:(S.gv||0)>=36+14*(i-GN_THX.length+1))return {k:"thx",T:T||GN_THX2};
+  if(S.askN==null)S.askN=w+2;return !gnAsk(S)&&w>=S.askN?{k:"ask"}:null;};
+function gnVisitPlay(V,done){const S=gnSt(G),w=gameWeek(G);S.visAbs=w;S.lastAny=w;
+  if(V.k==="thx"){const T=V.T;S.thx=(S.thx||0)+1;S.sh=(S.sh||0)+T.sh;if(T.rest)for(const f of roster(G))f.fatigue=clamp(f.fatigue-T.rest,0,100);save();ghPlay([...T.s(),N(`You receive ${T.sh} ghost cowries ${T.rest?` · Whole camp's fatigue −${T.rest}`:""}`)],done,{bg:"dream_room",look:"casual"});return;}
+  const L=Object.keys(GN_WISH).filter(k=>k!==S.askL&&!S.pl.includes(k)),k=L[Math.floor(Math.random()*L.length)]||"tom";S.ask={k,w};S.askL=k;save();ghPlay([N("Two in the morning. A soft knock on the headboard"),TN(GN_WISH[k][0],k==="jas"||k==="silk"?"shy":"neutral"),N(`Nang Tani would like ${GN_OFF[k].n}. Leave it at ${S.shrine?"the shrine":"Nang Tani's table"}`)],done,{bg:"dream_room",look:"casual"});}
+{const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended&&!G.casual){const V=gnVisit(G);if(V){gnVisitPlay(V,done);return true;}}}catch(e){console.error("tani visit",e);}return false;};}
 const GN_TABS=[["o","Make an offering"],["s","Skill"],["b","Ghost book"]];
 function ghShrineHTML(){const S=gnSt(G),t=UI.gnTab||"o",[l,x,n]=gnLv(G),lv=ghSlv(G),a=gnStats(G)||{},wk=S.nw==null?null:Math.max(1,S.nw-gameWeek(G)),used=S.giftW===gameWeek(G);
   const bar=(k,v)=>`<div class="gnb"><span>${k}</span><i><b style="width:${Math.min(100,v*5)}%"></b></i><em class="num">${v.toFixed(1)}</em></div>`;
   const head=`<h2>${lv?"Nang Tani's shrine":"Nang Tani's table"}</h2><div class="gnt"><img class="face" src="${ASSET}npc_tani_face.webp" alt=""><div><b>${TANI} Lv.${l}</b><i class="gnx" role="img" aria-label="${x}/${n}"><b style="width:${l>=GN_LV?100:x/n*100}%"></b></i><small>Closeness ${S.tb||0} · Camp merit ${S.merit}</small></div>${gnSh(S.sh)}</div>
-   <div class="seg gntabs" role="group">${GN_TABS.map(([k,v])=>`<button data-act="gntab" data-v="${k}" aria-pressed="${t===k}">${v}</button>`).join("")}</div>`;
+   ${gnMindHTML(S)}<div class="seg gntabs" role="group">${GN_TABS.map(([k,v])=>`<button data-act="gntab" data-v="${k}" aria-pressed="${t===k}">${v}</button>`).join("")}</div>`;
   let b="";
   if(t==="o"){const pl=[0,1,2].map(i=>{const k=S.pl[i];return k?`<div class="gnp">${gnPic(k)}<small>${GN_OFF[k].n}</small></div>`:`<div class="gnp no"><small>Empty plate</small></div>`;}).join("");
-    const row=k=>{const o=GN_OFF[k],h=S.it[k]||0,on=S.pl.includes(k),no=on||S.pl.length>=3||(o.s?!h:G.cash<o.c);return `<button class="gnr" data-act="gnoff" data-v="${k}" ${no?"disabled":""}>${gnPic(k)}<span><b>${o.n}</b><small>${o.d}</small></span><em>${on?"On a plate":o.s?`Have ${h}`:fmt(o.c)}</em></button>`;};
-    b=`<p class="gnw">${S.sulk===1?"Nang Tani is sulking. Bring camp merit back to 45 first":wk==null?"":`Next ghost night: ${S.wd!=null?GH_WANDER[S.wd][1]:S.kn[S.nk]||S.om&&S.om[S.nk]?GH_NAME[S.nk]:"no telling who will come"} · in about ${wk} weeks`}</p><div class="gnpl">${pl}</div><p class="meta">Three plates, used up on the next ghost night ${used?"":" · the week's first offering also brings you closer"}</p>
-     <div class="gnl">${Object.keys(GN_OFF).filter(k=>!GN_OFF[k].s||S.it[k]||S.pl.includes(k)).map(row).join("")}</div>`;}
+    const wn=gnAsk(S),row=k=>{const o=GN_OFF[k],h=S.it[k]||0,on=S.pl.includes(k),no=on||S.pl.length>=3&&wn!==k||(o.s?!h:G.cash<o.c);return `<button class="gnr${wn===k&&!on?" want":""}" data-act="gnoff" data-v="${k}" ${no?"disabled":""}>${gnPic(k)}<span><b>${o.n}</b><small>${o.d}</small></span><em>${on?"On a plate":o.s?`Have ${h}`:fmt(o.c)}</em></button>`;};
+    b=`<p class="gnw">${S.sulk===1?"Nang Tani is sulking. Bring camp merit back to 45 first":wk==null?"":`Next ghost night: ${S.wd!=null?GH_WANDER[S.wd][1]:S.kn[S.nk]||S.om&&S.om[S.nk]?GH_NAME[S.nk]:"no telling who will come"} · in about ${wk} weeks`}</p><div class="gnpl">${pl}</div>
+     <div class="gnl of">${Object.keys(GN_OFF).filter(k=>!GN_OFF[k].s||S.it[k]||S.pl.includes(k)).map(row).join("")}</div>`;}
   else if(t==="s"){const T=gnTk(G),nx=GH_SLV[lv+1];
     b=`<p class="meta">She watches us train every night. As the camp gets better, so does she</p>${bar("Punch",a.punch||0)}${bar("Kick",a.kick||0)}${bar("Knee/elbow",((a.knee||0)+(a.elbow||0))/2)}${bar("Guard",((a.guard||0)+(a.counter||0))/2)}${bar("Endurance",((a.stamina||0)+(a.dur||0))/2)}
      ${lv?(nx?`<div class="ghup"><div><b>Shrine Lv.${lv} ▸ ${nx.n}</b><small>${nx.d}</small></div><button class="btn primary" data-act="ghslvup" ${G.cash<nx.c?"disabled":""}>Upgrade ${fmt(nx.c)}</button></div>`:`<p class="meta">Shrine Lv.5, as grand as it gets</p>`):""}
@@ -938,10 +980,10 @@ function ghShrineHTML(){const S=gnSt(G),t=UI.gnTab||"o",[l,x,n]=gnLv(G),lv=ghSlv
      <h3>Keepsakes ${own.length+rel.length}/${GN_COL.length+4}</h3><div class="gncol">${own.map(k=>`<div>${gnPic(k)}<small>${GN_SHOP[k].n}</small></div>`).join("")}${rel.map(k=>`<div>${gnPic(k)}<small>${GN_REL[k]}</small></div>`).join("")||(own.length?"":"<p class=\"meta\">Sold at the 3 a.m. ghost market, open only after a ghost bout</p>")}</div>`;}
   return `<div class="gnm">${head}${b}</div>`;}
 Object.assign(ACT,{ghshrine:()=>{if(!gnHas(G))return;UI.modal={type:"ghshrine"};UI.gnTab="o";AU.sfx("ui");render();},gntab:d=>{UI.gnTab=d.v;AU.sfx("ui");render();},
- gnoff:d=>{const S=gnSt(G),k=d.v,o=GN_OFF[k];if(!o||S.pl.includes(k)||S.pl.length>=3)return;if(o.s){if(!S.it[k])return;S.it[k]--;}else{if(G.cash<o.c)return;G.cash-=o.c;}S.pl.push(k);
-   if(S.giftW!==gameWeek(G)){S.giftW=gameWeek(G);const g=GH_GIFTS.find(q=>q.k===k)||{tb:4,m:2,r:["A curiosity from the ghost market… you choose well"]};S.tb=clamp((S.tb||0)+g.tb,0,ghCap(G));S.merit=clamp(S.merit+g.m,0,GH_MAX);toast(`${TANI}: “${pk(g.r)}”`);}try{AU.sfx("bell1");}catch(e){}save();render();}});
+ gnoff:d=>{const S=gnSt(G),k=d.v,o=GN_OFF[k];if(!o||S.pl.includes(k)||S.pl.length>=3&&gnAsk(S)!==k)return;if(o.s){if(!S.it[k])return;S.it[k]--;}else{if(G.cash<o.c)return;G.cash-=o.c;}if(S.pl.length<3)S.pl.push(k);
+   if(S.giftW!==gameWeek(G)){S.giftW=gameWeek(G);const g=GH_GIFTS.find(q=>q.k===k)||{tb:4,m:2,r:["A curiosity from the ghost market… you choose well"]};S.tb=clamp((S.tb||0)+g.tb,0,ghCap(G));S.merit=clamp(S.merit+g.m,0,GH_MAX);S.gv=(S.gv||0)+1;if(gnAsk(S)!==k)toast(`${TANI}: “${pk(g.r)}”`);}if(gnAsk(S)===k){S.ask=null;S.askN=gameWeek(G)+6+Math.floor(Math.random()*4);S.tb=clamp((S.tb||0)+3,0,ghCap(G));S.sh=(S.sh||0)+2;toast(`${TANI}: “${GN_WISH[k][1]}” · Ghost cowries +2`);}try{AU.sfx("bell1");}catch(e){}save();render();}});
 /* tap it in the camp picture (320×180 units; src/micro.js asks first) */
-window.gnTap=(x,y)=>{if(!gnHas(G)||UI.modal||x<286||x>320||y<104||y>144)return false;ACT.ghshrine({});return true;};
+window.gnTap=(x,y)=>{if(!gnHas(G)||UI.modal||UI.campBack||x<286||x>320||y<104||y>144)return false;ACT.ghshrine({});return true;};
 /* drawn until the real shrine stands: a small old table with a glass of red soda and a candle; the fireflies come once every keepsake is found */
 window.gnAltar=(ctx,S,t)=>{const s=G&&G.gh,P=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x*S),Math.round(y*S),Math.ceil(w*S),Math.ceil(h*S));};if(!s)return;
   if(s.alt&&!s.shrine){const D=["..........kkk.......","....kkk..kEEk..kkk..","..kkEEekkEeek.kEEekk","kkEEeeekkEefkkEeeefk","kEeefffkEefkkEeeffkk","kefkkkkfkefkEefkkkkk","kk...kkfkekkefk.....",".......kkekkfk......",".......kmEekkk......",".......kmEek........",".......kmEek........",".......kmeek........",".......kmeek........",".......kmeek........"],C={k:"#17251a",E:"#8fd66a",e:"#4fae4a",f:"#2c7a3c",m:"#7fa04a"};
@@ -1072,5 +1114,5 @@ EVENTS.push(
   C("……This evening I'll bring her a glass of red soda too. Tell her I'm grateful she looks after the camp."),
   N("That night there are two glasses of red soda at the shrine. One is yours. The other has a note in scrawled handwriting: “From Daeng.”"),
   TN("Your coach knew all along……?","shy"),TN("Most embarrassing thing in a hundred years! …But the red soda is good.","smile"),TSEND(6)]});
-try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
+try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();

@@ -149,6 +149,7 @@ const GH_MORN={kati:{w:"昨晚我梦到跟穿绿衣服的鬼对打，而且还�
  _:{w:"昨晚我梦到跟鬼对战，而且赢了，真不可思议",l:"身体好烫，昨晚梦到被鬼用香蕉叶打……"}};
 const GH_CHEER={push:"大喊“打下去！鬼也有脸可以打！”",counter:"快速念经来加油",range:"大喊“别让她靠近！那家伙很冰啊！”",
  clinch:"大喊“抱住她！”……想了想又改口“等等！不要抱！”",defend:"大喊“防守举高！顺便拜一下也可以！”"};
+const GH_SHOUT={push:["punch","揍它！鬼也有脸！"],counter:["bell","念经……念快点！"],range:["cond","别让它靠近！"],defend:["defense","举起防守！顺便拜一拜！"],clinch:["knee","抱住它！……等等，别抱！"]};
 const GH_CHEER_TANI=["“妾身听得到哦！”","“安静一点，妾身现在正帅气呢”","“你的喊声，比你们师傅念经还走音”","“嘻嘻，加油也喊妾身的份，再大声一点！”"];
 const GH_CHEER_BACK=["“知道了啦——！”","“经理，安静一下！”","“现在不要念什么经啦！”","“听到了！整个梦都在响！”","（一边被鬼打，一边点了点头）"];
 function ghHauntDue(G,rng){const S=ghSt(G);if(!S.on||S.shrine)return false;if(gameWeek(G)-S.last<GH_CD)return false;if(S.calm&&gameWeek(G)<S.calm)return false;
@@ -189,8 +190,9 @@ function ghFight(fid,live,done,kind,taniOn){kind=kind||"tani";const f=G.F[fid],q
   openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF;fin(!!(F&&F.result&&F.result.win==="A"));});}
 /* in a dream fight the manager can only shout — the corner becomes a row of (useless, loud) cheers */
 {const _c=cornerHTML;cornerHTML=function(F){const U=UI.fight;if(!U||!U.b||!U.b.dream)return _c(F);if(U.b.ctrl)return _c(F).replace(/src="[^"]*q_tani_ally[^"]*"/g,`src="${ASSET+"npc_tani_face.webp"}"`);
-  return `<div class="corner px"><div class="chead"><b>梦中的回合休息 ${F.round}</b><span class="chip">命中 ${F.A.rlanded}–${F.B.rlanded}</span><span class="chip warn">身体动不了，只能大喊</span><span class="chip">🪷 功德60以上或有神龛，就能在角落下指示</span></div>
-   <div class="opts">${Object.entries(GH_CHEER).map(([k,t])=>`<button data-act="ghcheer" data-v="${k}">${t}</button>`).join("")}</div></div>`;};}
+  /* v1.91.578 (Man: "the ghost corner isn't pretty"): five speech buttons with a picture, short words, nothing stretched */
+  return `<div class="corner px ghc"><div class="ghc-h"><b>回合休息 ${F.round}</b><em>命中 ${F.A.rlanded}–${F.B.rlanded}</em></div><p>梦里动不了，只能在台角大喊帮忙</p>
+   <div class="ghc-l">${Object.entries(GH_SHOUT).map(([k,[ic,t]])=>`<button data-act="ghcheer" data-v="${k}">${PIC(ic)}<span>“${t}”</span></button>`).join("")}</div><p class="meta">拳馆功德到60或建了神龛，就能像醒着一样下指令</p></div>`;};}
 Object.assign(ACT,{ghcheer:d=>{const U=UI.fight;if(!U||!U.b||!U.b.dream)return;const C=U.care;if(C&&!C.done){C.q=.5;C.done=true;try{applyCare(U.F,.5);}catch(e){}}
   U.pick=d.v;const L=U.F.A.f.id==="q_tani_ally"?GH_CHEER_TANI:GH_CHEER_BACK;U.caption={text:`${U.F.A.f.name}: ${L[Math.floor(Math.random()*L.length)]}`,side:"A"};ACT.cgo();}});
 {const _q=questExtra;questExtra=function(done,rng){try{if(G&&!G.ended){const S=ghSt(G);
@@ -414,20 +416,20 @@ const TT_KB=[
   c:[["世界冠军的选手",2,"好，那妾身就来当沙袋吧……不，会痛，还是算了，还是芭蕉树好","smile"],["当现在的自己就好",3,"……回答得太好了，妾身都不知道该怎么回了","shy"],["你旁边的芭蕉树",3,"不准学妾身！……不过，要是种在附近的话，妾身没有意见","shy"]]},
  {k:"kb_merit",o:[TN("明天是佛日呢，要去寺庙吗？","neutral")],
   c:[["会去，我会把功德的水倒给你",3,"妾身在树根等你，妾身喜欢冰的水","smile"],["可以请丹师傅代替我去吗？",1,"你们师傅每次都把水倒到自己脚上，不行，你去","angry_smile"],["要不要一起去？",2,"鬼只能进到寺庙的大门口……不过，坐在门边等你，倒是可以","shy"]]}];
-function ghTalk(){const S=ghSt(G);if(!S.shrine||G.freeUsed)return;G.freeUsed=true;S.tb=S.tb||0;S.th=S.th||0;S.tt=S.tt||[];
+function ghTalk(back){const S=ghSt(G);if(!S.shrine||S.mindW===gameWeek(G))return;S.mindW=gameWeek(G);const end=()=>back?back():render();/* v1.91.578 (Man): a mind link, once a week, no longer in place of time with a fighter */S.tb=S.tb||0;S.th=S.th||0;S.tt=S.tt||[];
   const heart=TH.find((h,i)=>i>=S.th&&S.tb>=h.at);
   /* คู่บุญ route: its own counter (S.kh), opens once she is a best friend (3 hearts, the last on Loy Krathong night) */
-  if(!heart&&S.th>=3){const kh=TH_KB.find((h,i)=>i>=(S.kh||0)&&S.tb>=h.at);if(kh){S.kh=TH_KB.indexOf(kh)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("去芭蕉娘娘的神龛坐了坐"),...kh.steps()],()=>render(),{bg:"camp_night",look:"casual"});return;}}
-  if(heart){S.th=TH.indexOf(heart)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("去芭蕉娘娘的神龛坐了坐"),...heart.steps()],()=>render(),{bg:"camp_night",look:"casual"});return;}
+  if(!heart&&S.th>=3){const kh=TH_KB.find((h,i)=>i>=(S.kh||0)&&S.tb>=h.at);if(kh){S.kh=TH_KB.indexOf(kh)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("去芭蕉娘娘的神龛坐了坐"),...kh.steps()],end,{bg:"camp_night",look:"casual"});return;}}
+  if(heart){S.th=TH.indexOf(heart)+1;S.tb=clamp(S.tb+3,0,ghCap(G));save();playScene([N("去芭蕉娘娘的神龛坐了坐"),...heart.steps()],end,{bg:"camp_night",look:"casual"});return;}
   const TTx=S.kb?[...TT,...TT_KB]:TT;let pool=TTx.filter(t=>!S.tt.includes(t.k));if(!pool.length){S.tt=[];pool=TTx;}const T=pool[Math.floor(Math.random()*pool.length)];S.tt.push(T.k);save();
   playScene([N("去芭蕉娘娘的神龛坐下，上了一炷香，绿光慢慢降下来，坐到神龛的边缘"),...T.o,
    {choice:T.c.map(([t,v,r,img])=>({t,fx:()=>{S.tb=clamp((S.tb||0)+2+v,0,ghCap(G));save();},then:[TN(r,img)]}))},
-   {inject:()=>[N(`💚 与芭蕉娘娘的亲密度 ${S.tb}`)]}],()=>render(),{bg:"camp_night",look:"casual"});}
+   {inject:()=>[N(`💚 与芭蕉娘娘的亲密度 ${S.tb}`)]}],end,{bg:"camp_night",look:"casual"});}
 Object.assign(ACT,{ghtalk:()=>{UI.modal=null;ghTalk();}});
 /* she sits at the end of the people list once the shrine stands */
 {const _p=peopleHTML;peopleHTML=function(){const h=_p();const S=G&&G.gh;if(!S||!S.shrine)return h;const tb=S.tb||0;
   return h+`<div class="pcard ghcard"><img class="face" src="${ASSET+"npc_tani_face.webp"}" alt=""><div><b>芭蕉娘娘</b><small>拳馆的守护神 · 亲密度 ${tb}/100${S.kb?" · 🪷 功德缘":S.th>=3?" · 好朋友":""}</small></div>
-   <button class="btn sm primary" data-act="ghtalk" ${G.freeUsed?"disabled":""}>去神龛聊聊</button></div>`;};}
+   <button class="btn sm primary" data-act="ghtalk" ${S.mindW===gameWeek(G)?"disabled":""}>去神龛聊聊</button></div>`;};}
 
 
 /* ================= Phase 4 (v1.91.144, Man): a three-year Tani arc, then a merit-keeping loop =================
@@ -849,7 +851,8 @@ window.gnLate=function(done){try{if(G&&!G.ended&&!G.casual&&G.week!==44&&G.week!
     if(!S.alt){if(w-(S.wakeAbs||0)>=2){S.lastAny=w;gnFirst(done);return;}}
     else if(gnBossDue(G)&&G.week>=L[1]+3){S.lastAny=w;gnBoss(done);return;}
     else if(ghWaveDue(G)&&G.week>=L[1]-3){S.lastAny=w;ghWave(done);return;}
-    else if(S.nw!=null&&w>=S.nw+1){S.lastAny=w;gnNight(done);return;}}}}}catch(e){console.error("ghost late",e);}done();};
+    else if(S.nw!=null&&w>=S.nw+1){S.lastAny=w;gnNight(done);return;}
+    else{const V=rest>=4&&gnVisit(G);if(V){gnVisitPlay(V,done);return;}}}}}}catch(e){console.error("ghost late",e);}done();};
 /* the two old end-of-Lent chapters of her story are that year's big night */
 {const _s=ghStory;ghStory=function(done){const S=gnSt(G),a=S.f1,b=S.f3;return _s(()=>{if(!a&&S.f1||!b&&S.f3){S.bs=G.season||1;gnRelic(S);S.sh+=10;save();gnShop(done);}else done&&done();});};}
 const gnRelic=S=>{const k=Object.keys(GN_REL).find(k=>!S.it[k]);if(k)S.it[k]=1;return k;};
@@ -919,16 +922,55 @@ Object.assign(ACT,{gnbye:gnBye,gnbuy:d=>{const S=gnSt(G),k=d.v,o=GN_OFF[k]||GN_S
 /* ---------- her table, later her shrine ---------- */
 const gnHas=G=>{const S=G&&G.gh;return !!(S&&S.on&&(S.shrine||gnSt(G).alt));};
 function gnStats(G){const r=gnRef(G);if(!r)return null;const id=ghAlly(G,r),a={...G.F[id].a};delete G.F[id];return a;}
+
+/* ---------- v1.91.578 (Man: "I can't talk to Nang Tani any more; a mind link at her shrine, she could come and thank us in a dream if we give often, or ask for something") ----------
+   Once a week the player can reach her from her table (before the shrine) or her shrine: free, and it does not use up the week. Now and then she asks for one thing; it is marked on the
+   offerings until it is given. Every few weeks of giving she comes into a dream to say thank you, with something small. */
+const GN_WISH={tom:["妾身梦见椰丝糯米球了……鬼也会做梦的","椰丝糯米球！妾身只是随口念叨，你竟然记得"],red:["好热……来杯红汽水，多加冰","真痛快！妾身说过吧，鬼也会热的"],jas:["旧花环枯了。妾身不是抱怨，只是告诉你一声","新花环！……妾身不会摘下来，直到它又枯了"],
+ silk:["这块绸子褪色了，别人家的鬼每年都有新的","颜色真鲜艳！今晚妾身要慢慢走过别人家门口"],boba:["那种有黑珠珠的杯子……你家孩子每天傍晚都吸得好大声","是这样大声吸对吧……咕噜！嘻嘻，妾身懂孩子们了"]};
+const gnAsk=S=>{const a=S.ask;if(!a)return null;if(gameWeek(G)-a.w>5){S.ask=null;S.askN=gameWeek(G)+4;return null;}return a.k;};
+const GN_IDLE=["今天妾身的芭蕉叶特别漂亮，你发现了吗","昨晚妾身数星星数到天亮，数到三千就忘了","听见沙袋声了吗？那就是妾身的闹钟","有七只蚂蚁走过妾身的盘子，妾身放过它们了，今天心情好","谁凌晨两点煮泡面？香味都飘到妾身这里了"];
+function gnMindHTML(S){const k=gnAsk(S),used=S.mindW===gameWeek(G),sulk=S.sulk===1;return `<div class="gnmd${k?" ask":""}"><p>“${sulk?"……（背过身去）":k?GN_WISH[k][0]:GN_IDLE[gameWeek(G)%GN_IDLE.length]}”</p><button class="btn sm ${used||sulk?"":"gold"}" data-act="gnmind" ${used||sulk?"disabled":""}>${used?"聊过了":"心灵相通"}</button></div>`;}
+/* before the shrine: eight talks of her table days, then the ones that fit anywhere */
+const TT0=[
+ {k:"t_table",o:[TN("这桌子有条腿短了点，妾身的红汽水每晚都是歪的","neutral")],c:[["我拿块木头垫一下",3,"……从来没有人为妾身弯腰看过桌腿","shy"],["歪着才帅",1,"帅和洒只差一点点","angry_smile"],["我给你买张新桌子",2,"不要，妾身刚习惯这张","smile"]]},
+ {k:"t_cat",o:[TN("有只猫每天下午在妾身树下睡觉，它看得见妾身，就是不理","angry")],c:[["猫就是这样",2,"百年的鬼，输给三岁的猫……别告诉别人","shy"],["说明它信任你",3,"……真的吗？那明天妾身给它遮太阳","smile"],["我去赶走它",0,"不许赶！妾身只是念叨","angry"]]},
+ {k:"t_wifi",o:[TN("你家孩子每晚拿着一块扁扁的板子站在妾身树下，说“这里信号好”。妾身给他送了什么信号？","neutral")],c:[["你是拳馆的信号塔",3,"妾身是塔……最漂亮的塔对吧？快回答","smile"],["他在看拳赛视频",2,"妾身也在后面偷看，昨晚给蓝角加油，结果输了","angry_smile"],["我叫他换个地方站",0,"不用……深夜很安静，有人站着也好","shy"]]},
+ {k:"t_punch",o:[TN("昨晚妾身照你家师傅教的偷偷练直拳，芭蕉叶破了三片","angry_smile")],c:[["可以给我看吗？",3,"嘿！……刚才吹到你脸上的风，就是妾身的拳","smile"],["要转胯哦",2,"妾身不确定有没有胯……但会试试","neutral"],["可怜的芭蕉叶",1,"妾身已经向它们道歉了，它们就像妾身的头发","shy"]]},
+ {k:"t_name",o:[TN("你叫妾身芭蕉娘娘，你家师傅叫仙姑，孩子们叫“那棵树”……妾身最喜欢第一个","neutral")],c:[["还有别的名字吗",2,"以前有……等更熟了再告诉你，如果妾身还记得的话","shy"],["可以叫你芭蕉小姐吗",3,"芭蕉小姐……太客气了。再叫一次","smile"],["那棵树",-1,"……今晚你往左侧睡吧，妾身会坐在右边","scary"]]},
+ {k:"t_rain",o:[TN("一下雨孩子们都跑到屋檐下，没人给妾身撑伞","neutral")],c:[["鬼也会淋湿吗",1,"不会，但这是心意的问题","angry_smile"],["我去给你插把伞",3,"……要绿色的。妾身可以选吧？","shy"],["芭蕉树不是喜欢雨吗",2,"喜欢啊，但还是希望有人问一声","smile"]]},
+ {k:"t_shrine",o:[TN("寺庙旁的菩提树有一整座神龛，还有台阶。妾身不是羡慕，只是说说","angry_smile")],c:[["我也给你盖一座",3,"妾身没要求！……要有能坐着晃脚的门廊哦","shy"],["要怎样才能有呢",2,"多为拳馆做功德，龙婆自然会路过","smile"],["桌子就很好了",0,"……也好，就是短了一条腿而已","neutral"]]},
+ {k:"t_door",o:[TN("进别人的梦就像敲门，有人锁着，有人敞着。你的敞着，还很乱","angry_smile")],c:[["怎么个乱法",2,"全是数字和饭菜，妾身被收据绊倒三次","smile"],["下次我会收拾好",3,"给妾身放把椅子就行","shy"],["我要锁门了",0,"锁吧，妾身走窗户","scary"]]}];
+function gnMind(){const S=gnSt(G),w=gameWeek(G);if(!gnHas(G)||S.mindW===w||S.sulk===1)return;const back=()=>{UI.modal={type:"ghshrine"};render();};UI.modal=null;if(S.shrine){ghTalk(back);return;}
+  S.mindW=w;S.tt=S.tt||[];const first=!S.mind1;S.mind1=1;const ok=TT.filter(t=>["green","lotto","daeng","radio","girls","fear","moon","slang"].includes(t.k));let pool=TT0.filter(t=>!S.tt.includes(t.k));if(!pool.length)pool=ok.filter(t=>!S.tt.includes(t.k));if(!pool.length){S.tt=[];pool=TT0;}
+  const T=pool[Math.floor(Math.random()*pool.length)];S.tt.push(T.k);save();
+  playScene([...(first?[N("你把手放在木桌上，闭上眼，在心里呼唤。芭蕉丛旁的风停了"),TN("……喂，谁敲妾身的头","angry"),MY("是我，经理"),TN("人也会传心？……敲轻点，妾身也会吓到的","shy")]:[N("你把手放在木桌上，闭上眼在心里呼唤。绿光慢慢从芭蕉丛里飘出来")]),...T.o,
+   {choice:T.c.map(([t,v,r,img])=>({t,fx:()=>{S.tb=clamp((S.tb||0)+2+v,0,ghCap(G));save();},then:[TN(r,img)]}))},{inject:()=>[N(`与芭蕉娘娘的亲密度 ${S.tb}`)]}],back,{bg:"camp_night",look:"casual"});}
+Object.assign(ACT,{gnmind:()=>{AU.sfx("bell1");gnMind();}});
+const GN_THX=[
+ {at:3,sh:3,s:()=>[N("今晚没有狗嚎。梦里有那张旧木桌，每个盘子都干干净净"),TN("妾身自己洗的。看，鬼也会洗盘子","smile"),TN("……谢谢你没有忘记妾身","shy")]},
+ {at:8,sh:5,s:()=>[N("梦里，枕头上放着一只用芭蕉叶折的小拳套"),TN("妾身折的。你送了妾身八次东西，妾身数着呢","shy"),TN("这些鬼贝也拿去，妾身在树下捡的，不是偷的","angry_smile")]},
+ {at:15,sh:3,rest:6,s:()=>[N("你梦见走进厨房，芭蕉娘娘背对着你搅着锅"),TN("香蕉糯米粽，妾身亲手包了十五个，和你送的次数一样","smile"),MY("鬼也会做饭？"),TN("会，但只能在梦里吃，趁鸡叫前快吃","angry_smile"),N("第二天早上，全馆都说醒来莫名地饱")]},
+ {at:24,sh:8,s:()=>[N("梦里，芭蕉娘娘坐在床边扳着手指数数"),TN("二十四次……你爷爷都没送过妾身这么多","shy"),TN("别告诉他，不然他会难过的","angry_smile"),N("远处传来老人轻轻的笑声")]},
+ {at:36,sh:10,s:()=>[N("你梦见黎明前的拳馆，整片芭蕉同时开花"),TN("妾身平时一棵一棵地开，今晚想炫耀一下","smile"),TN("这些全是你的……不许拿去煮咖喱","angry_smile")]}];
+const GN_THX2={sh:4,s:()=>[N("一阵凉风吹过床边，带着淡淡的茉莉香"),TN("没事，妾身只是来说声谢谢，接着睡吧","smile")]};
+/* thanks first, then a wish; at most one of them, and never on top of another ghost scene */
+const gnVisit=G=>{const S=gnSt(G),w=gameWeek(G);if(!S.on||!gnHas(G)||S.sulk===1||w-(S.lastAny??-99)<2||w-(S.visAbs??-99)<3)return null;const i=S.thx||0,T=GN_THX[i];if(T?(S.gv||0)>=T.at:(S.gv||0)>=36+14*(i-GN_THX.length+1))return {k:"thx",T:T||GN_THX2};
+  if(S.askN==null)S.askN=w+2;return !gnAsk(S)&&w>=S.askN?{k:"ask"}:null;};
+function gnVisitPlay(V,done){const S=gnSt(G),w=gameWeek(G);S.visAbs=w;S.lastAny=w;
+  if(V.k==="thx"){const T=V.T;S.thx=(S.thx||0)+1;S.sh=(S.sh||0)+T.sh;if(T.rest)for(const f of roster(G))f.fatigue=clamp(f.fatigue-T.rest,0,100);save();ghPlay([...T.s(),N(`获得鬼贝 ${T.sh} 枚${T.rest?` · 全馆疲劳 −${T.rest}`:""}`)],done,{bg:"dream_room",look:"casual"});return;}
+  const L=Object.keys(GN_WISH).filter(k=>k!==S.askL&&!S.pl.includes(k)),k=L[Math.floor(Math.random()*L.length)]||"tom";S.ask={k,w};S.askL=k;save();ghPlay([N("凌晨两点，床头传来轻轻的敲击声"),TN(GN_WISH[k][0],k==="jas"||k==="silk"?"shy":"neutral"),N(`芭蕉娘娘想要${GN_OFF[k].n}，可以供在${S.shrine?"神龛":"芭蕉丛边的小桌"}`)],done,{bg:"dream_room",look:"casual"});}
+{const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended&&!G.casual){const V=gnVisit(G);if(V){gnVisitPlay(V,done);return true;}}}catch(e){console.error("tani visit",e);}return false;};}
 const GN_TABS=[["o","供奉"],["s","本领"],["b","鬼怪簿"]];
 function ghShrineHTML(){const S=gnSt(G),t=UI.gnTab||"o",[l,x,n]=gnLv(G),lv=ghSlv(G),a=gnStats(G)||{},wk=S.nw==null?null:Math.max(1,S.nw-gameWeek(G)),used=S.giftW===gameWeek(G);
   const bar=(k,v)=>`<div class="gnb"><span>${k}</span><i><b style="width:${Math.min(100,v*5)}%"></b></i><em class="num">${v.toFixed(1)}</em></div>`;
   const head=`<h2>${lv?"芭蕉娘娘的神龛":"芭蕉丛边的小桌"}</h2><div class="gnt"><img class="face" src="${ASSET}npc_tani_face.webp" alt=""><div><b>${TANI} Lv.${l}</b><i class="gnx" role="img" aria-label="${x}/${n}"><b style="width:${l>=GN_LV?100:x/n*100}%"></b></i><small>亲密度 ${S.tb||0} · 功德 ${S.merit}</small></div>${gnSh(S.sh)}</div>
-   <div class="seg gntabs" role="group">${GN_TABS.map(([k,v])=>`<button data-act="gntab" data-v="${k}" aria-pressed="${t===k}">${v}</button>`).join("")}</div>`;
+   ${gnMindHTML(S)}<div class="seg gntabs" role="group">${GN_TABS.map(([k,v])=>`<button data-act="gntab" data-v="${k}" aria-pressed="${t===k}">${v}</button>`).join("")}</div>`;
   let b="";
   if(t==="o"){const pl=[0,1,2].map(i=>{const k=S.pl[i];return k?`<div class="gnp">${gnPic(k)}<small>${GN_OFF[k].n}</small></div>`:`<div class="gnp no"><small>空盘</small></div>`;}).join("");
-    const row=k=>{const o=GN_OFF[k],h=S.it[k]||0,on=S.pl.includes(k),no=on||S.pl.length>=3||(o.s?!h:G.cash<o.c);return `<button class="gnr" data-act="gnoff" data-v="${k}" ${no?"disabled":""}>${gnPic(k)}<span><b>${o.n}</b><small>${o.d}</small></span><em>${on?"已摆上":o.s?`持有 ${h}`:fmt(o.c)}</em></button>`;};
-    b=`<p class="gnw">${S.sulk===1?"芭蕉娘娘在闹别扭，先把拳馆功德恢复到45":wk==null?"":`下一个鬼夜：${S.wd!=null?GH_WANDER[S.wd][1]:S.kn[S.nk]||S.om&&S.om[S.nk]?GH_NAME[S.nk]:"还不知道谁会来"} · 约 ${wk} 周`}</p><div class="gnpl">${pl}</div><p class="meta">最多三盘，下一个鬼夜使用${used?"":" · 每周第一次供奉还会增加亲密度"}</p>
-     <div class="gnl">${Object.keys(GN_OFF).filter(k=>!GN_OFF[k].s||S.it[k]||S.pl.includes(k)).map(row).join("")}</div>`;}
+    const wn=gnAsk(S),row=k=>{const o=GN_OFF[k],h=S.it[k]||0,on=S.pl.includes(k),no=on||S.pl.length>=3&&wn!==k||(o.s?!h:G.cash<o.c);return `<button class="gnr${wn===k&&!on?" want":""}" data-act="gnoff" data-v="${k}" ${no?"disabled":""}>${gnPic(k)}<span><b>${o.n}</b><small>${o.d}</small></span><em>${on?"已摆上":o.s?`持有 ${h}`:fmt(o.c)}</em></button>`;};
+    b=`<p class="gnw">${S.sulk===1?"芭蕉娘娘在闹别扭，先把拳馆功德恢复到45":wk==null?"":`下一个鬼夜：${S.wd!=null?GH_WANDER[S.wd][1]:S.kn[S.nk]||S.om&&S.om[S.nk]?GH_NAME[S.nk]:"还不知道谁会来"} · 约 ${wk} 周`}</p><div class="gnpl">${pl}</div>
+     <div class="gnl of">${Object.keys(GN_OFF).filter(k=>!GN_OFF[k].s||S.it[k]||S.pl.includes(k)).map(row).join("")}</div>`;}
   else if(t==="s"){const T=gnTk(G),nx=GH_SLV[lv+1];
     b=`<p class="meta">她每晚偷看我们训练。拳馆变强，她也会自己变强</p>${bar("拳",a.punch||0)}${bar("腿",a.kick||0)}${bar("膝肘",((a.knee||0)+(a.elbow||0))/2)}${bar("防守",((a.guard||0)+(a.counter||0))/2)}${bar("韧性",((a.stamina||0)+(a.dur||0))/2)}
      ${lv?(nx?`<div class="ghup"><div><b>神龛 Lv.${lv} ▸ ${nx.n}</b><small>${nx.d}</small></div><button class="btn primary" data-act="ghslvup" ${G.cash<nx.c?"disabled":""}>强化 ${fmt(nx.c)}</button></div>`:`<p class="meta">神龛 Lv.5，已满级</p>`):""}
@@ -938,10 +980,10 @@ function ghShrineHTML(){const S=gnSt(G),t=UI.gnTab||"o",[l,x,n]=gnLv(G),lv=ghSlv
      <h3>收藏品 ${own.length+rel.length}/${GN_COL.length+4}</h3><div class="gncol">${own.map(k=>`<div>${gnPic(k)}<small>${GN_SHOP[k].n}</small></div>`).join("")}${rel.map(k=>`<div>${gnPic(k)}<small>${GN_REL[k]}</small></div>`).join("")||(own.length?"":"<p class=\"meta\">在凌晨三点的鬼市购买，只在鬼赛结束后开张</p>")}</div>`;}
   return `<div class="gnm">${head}${b}</div>`;}
 Object.assign(ACT,{ghshrine:()=>{if(!gnHas(G))return;UI.modal={type:"ghshrine"};UI.gnTab="o";AU.sfx("ui");render();},gntab:d=>{UI.gnTab=d.v;AU.sfx("ui");render();},
- gnoff:d=>{const S=gnSt(G),k=d.v,o=GN_OFF[k];if(!o||S.pl.includes(k)||S.pl.length>=3)return;if(o.s){if(!S.it[k])return;S.it[k]--;}else{if(G.cash<o.c)return;G.cash-=o.c;}S.pl.push(k);
-   if(S.giftW!==gameWeek(G)){S.giftW=gameWeek(G);const g=GH_GIFTS.find(q=>q.k===k)||{tb:4,m:2,r:["鬼市的稀罕物……你挺会挑嘛"]};S.tb=clamp((S.tb||0)+g.tb,0,ghCap(G));S.merit=clamp(S.merit+g.m,0,GH_MAX);toast(`${TANI}: “${pk(g.r)}”`);}try{AU.sfx("bell1");}catch(e){}save();render();}});
+ gnoff:d=>{const S=gnSt(G),k=d.v,o=GN_OFF[k];if(!o||S.pl.includes(k)||S.pl.length>=3&&gnAsk(S)!==k)return;if(o.s){if(!S.it[k])return;S.it[k]--;}else{if(G.cash<o.c)return;G.cash-=o.c;}if(S.pl.length<3)S.pl.push(k);
+   if(S.giftW!==gameWeek(G)){S.giftW=gameWeek(G);const g=GH_GIFTS.find(q=>q.k===k)||{tb:4,m:2,r:["鬼市的稀罕物……你挺会挑嘛"]};S.tb=clamp((S.tb||0)+g.tb,0,ghCap(G));S.merit=clamp(S.merit+g.m,0,GH_MAX);S.gv=(S.gv||0)+1;if(gnAsk(S)!==k)toast(`${TANI}: “${pk(g.r)}”`);}if(gnAsk(S)===k){S.ask=null;S.askN=gameWeek(G)+6+Math.floor(Math.random()*4);S.tb=clamp((S.tb||0)+3,0,ghCap(G));S.sh=(S.sh||0)+2;toast(`${TANI}: “${GN_WISH[k][1]}” · 鬼贝 +2`);}try{AU.sfx("bell1");}catch(e){}save();render();}});
 /* tap it in the camp picture (320×180 units; src/micro.js asks first) */
-window.gnTap=(x,y)=>{if(!gnHas(G)||UI.modal||x<286||x>320||y<104||y>144)return false;ACT.ghshrine({});return true;};
+window.gnTap=(x,y)=>{if(!gnHas(G)||UI.modal||UI.campBack||x<286||x>320||y<104||y>144)return false;ACT.ghshrine({});return true;};
 /* drawn until the real shrine stands: a small old table with a glass of red soda and a candle; the fireflies come once every keepsake is found */
 window.gnAltar=(ctx,S,t)=>{const s=G&&G.gh,P=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x*S),Math.round(y*S),Math.ceil(w*S),Math.ceil(h*S));};if(!s)return;
   if(s.alt&&!s.shrine){const D=["..........kkk.......","....kkk..kEEk..kkk..","..kkEEekkEeek.kEEekk","kkEEeeekkEefkkEeeefk","kEeefffkEefkkEeeffkk","kefkkkkfkefkEefkkkkk","kk...kkfkekkefk.....",".......kkekkfk......",".......kmEekkk......",".......kmEek........",".......kmEek........",".......kmeek........",".......kmeek........",".......kmeek........"],C={k:"#17251a",E:"#8fd66a",e:"#4fae4a",f:"#2c7a3c",m:"#7fa04a"};
@@ -1072,5 +1114,5 @@ EVENTS.push(
   C("……傍晚，我也去供一杯红色汽水，帮我跟她说，谢谢她看顾拳馆"),
   N("那天晚上的神龛，有两杯红色汽水，一杯是你的，另一杯贴着字迹潦草的纸条，“丹 敬上”"),
   TN("你们师傅，一直都知道吗……","shy"),TN("这是妾身这一百年来最害羞的一次！……不过，汽水很好喝呢","smile"),TSEND(6)]});
-try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
+try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();

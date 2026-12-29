@@ -6,20 +6,23 @@
 
 /* ---------- buildings ---------- */
 const CU_ART={gym:"bag_red",recovery:"fac_recovery",classroom:"fac_classroom",brand:"fac_brand",kitchen:"fac_kitchen",hill:"fac_hill",video:"fac_video",ring:"ring_red",clinic:"fac_clinic",shrine:"shrine_por_kae",van:"car_songthaew",sauna:"fac_sauna",lights:"pole",hall:"fac_hall",airgym:"fac_airgym"};
-const cuArt=(k,l)=>k==="shop"&&typeof ofStall==="function"?ofStall("cusv"):k==="dorm"||CU_ART[k]?`<img src="${ASSET}camp/${k==="dorm"?"dorm_"+Math.max(0,Math.min(5,l)):CU_ART[k]}.webp" alt="" draggable="false">`:`<span class="cu-ic">${(FAC_UI[k]||["🏠"])[0]}</span>`;
+const cuArt=(k,l)=>k==="brand"&&typeof csSignArt==="function"&&csSignArt(l)?`<img src="${csSignArt(l)}" alt="" draggable="false">`:k==="shop"&&typeof ofStall==="function"?ofStall("cusv"):k==="dorm"||CU_ART[k]?`<img src="${ASSET}camp/${caName(k==="dorm"?"dorm_"+Math.max(0,Math.min(5,l)):CU_ART[k])}.webp" alt="" draggable="false">`:`<span class="cu-ic">${(FAC_UI[k]||["🏠"])[0]}</span>`;
 const cuPips=(n,m)=>m>1?`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`:"";
 const cuFx=(k,l)=>{const U=FAC_UI[k]||[0,0,null];return l?(U[2]?U[2](l):FACILITIES[k].desc.split(" · ")[0]):"";};
 const CU_TAB=[["train","練習"],["rest","回復"],["biz","売り上げ"],["home","宿舎"],["prot","安全"]];
 const cuGrp=k=>(FAC_UI[k]||[0,"home"])[1],cuList=g=>Object.keys(FACILITIES).filter(k=>cuGrp(k)===g);
 const cuCan=k=>{const l=G.fac[k]||0;return l<facMax(G,k)&&!facLocked(G,k)&&G.cash>=FACILITIES[k].cost[l];};
 /* how many steps to the next camp level, as a bar */
-function cuCamp(t){const lv=campLevel(G),a=CAMP_LV_STEPS[lv]||0,b=CAMP_LV_STEPS[lv+1],n=t??facTotal(G);if(lv>=CAMP_LV_MAX||b==null)return {lv,p:100,left:0};return {lv,p:Math.max(3,Math.min(100,Math.round((n-a)/(b-a)*100))),left:Math.max(0,b-n)};}
+function cuCamp(t){const lv=campLevel(G),a=CAMP_LV_STEPS[lv]||0,b=CAMP_LV_STEPS[lv+1],n=t??facTotal(G);if(lv>=CAMP_LV_MAX||b==null){const M=facTotalMax();return {lv,p:Math.max(3,Math.min(100,Math.round((n-a)/Math.max(1,M-a)*100))),left:0,tx:n>=M?"すべて完了":`${n}/${M} 回アップグレード`};}
+  const left=Math.max(0,b-n);return {lv,p:Math.max(3,Math.min(100,Math.round((n-a)/(b-a)*100))),left,tx:left?`あと${left} 回アップグレード`:cuWait(lv+1)};}
+/* the steps are there but the level is not: say what it waits for (it used to say "highest level") */
+function cuWait(L){if(!campArcOk(G,L))return `待ってる${CAMP_LV_ARC[L].t}`;const tm=campTeam(G);if(tm<CAMP_LV_TEAM[L])return `スタッフあと ${CAMP_LV_TEAM[L]-tm}`;const r=Math.max(G.rep||0,G.repBest||0);if(r<CAMP_LV_REP[L])return `名声あと ${Math.ceil(CAMP_LV_REP[L]-r)}`;const b=(G.camp&&G.camp.beauty)||0;return b<CAMP_LV_BEAUTY[L]?`美観あと${CAMP_LV_BEAUTY[L]-b}`:"";}
 facPageHTML=function(){const C=cuCamp(),tabs=CU_TAB.filter(([g])=>cuList(g).some(k=>!facLocked(G,k)));let cur=tabs.some(x=>x[0]===UI.cuG)?UI.cuG:(tabs.find(([g])=>cuList(g).some(cuCan))||tabs[0])[0];
   const tile=k=>{const F=FACILITIES[k],l=G.fac[k]||0,m=facMax(G,k),lk=facLocked(G,k),full=l>=m,cost=full?0:F.cost[l];
     return `<div class="cut${l?"":" new"}${full?" full":""}${lk?" lock":""}" data-cu="${k}"><button class="cu-p" data-act="cuopen" data-v="${k}" aria-label="${F.name}">${cuArt(k,l)}${cuPips(l,m)}${l?"":`<em>未建設</em>`}</button><b>${F.name}</b><small>${full?cuFx(k,l):cuFx(k,l+1)}</small>
       ${lk?`<span class="cu-l">${lk}</span>`:full?`<span class="cu-l ok">最大</span>`:`<button class="btn sm gold" data-act="buyfac" data-v="${k}" ${G.cash<cost?"disabled":""}>${l?"強化":"建てる"} ${fmt(cost)}</button>`}</div>`;};
   const L=cuList(cur),open=L.filter(k=>!facLocked(G,k)),rank=k=>(G.fac[k]||0)>=facMax(G,k)?1:0,lk=L.filter(k=>facLocked(G,k)).slice(0,1);
-  return `<section class="cpane on cup"><button class="cu-lv" data-act="camplv"><b>ジム Lv.${C.lv}</b><i><u style="width:${C.p}%"></u></i><span>${C.left?`あと${C.left} 回アップグレード`:"最大"}</span></button>
+  return `<section class="cpane on cup"><button class="cu-lv" data-act="camplv"><b>ジム Lv.${C.lv}</b><i><u style="width:${C.p}%"></u></i><span>${C.tx}</span></button>
    <div class="cu-tabs" role="tablist">${tabs.map(([g,n])=>`<button role="tab" aria-selected="${g===cur}" data-act="cutab" data-v="${g}">${n}${cuList(g).some(cuCan)?"<i class=\"cu-dot\" aria-label=\"強化できる\"></i>":""}</button>`).join("")}</div>
    <div class="cu-grid">${[...open.sort((a,b)=>rank(a)-rank(b)),...lk].map(tile).join("")}</div></section>`;};
 UPG_MODAL.cuopen=m=>{const k=m.k,F=FACILITIES[k],l=G.fac[k]||0,mx=facMax(G,k),lk=facLocked(G,k),full=l>=mx,cost=full?0:F.cost[l];
@@ -29,11 +32,11 @@ UPG_MODAL.cuopen=m=>{const k=m.k,F=FACILITIES[k],l=G.fac[k]||0,mx=facMax(G,k),lk
 UPG_MODAL.cuup=m=>{const k=m.k,F=FACILITIES[k],mx=facMax(G,k),full=m.b>=mx,cost=full?0:F.cost[m.b],up=m.lv1>m.lv0,A=cuCamp(m.t0),B=cuCamp();
   return `<div class="cuo cuu"><div class="cu-st"><div class="cu-old${m.a?"":" new"}">${cuArt(k,m.a)}</div><div class="cu-nw">${cuArt(k,m.b)}</div><i class="cu-ham">${PIC("p_hammer")||"🔨"}</i>${Array.from({length:9},(_,i)=>`<i class="cu-du" style="--i:${i}"></i>`).join("")}${Array.from({length:10},(_,i)=>`<i class="cu-sp" style="--i:${i}"></i>`).join("")}</div>
    <div class="cu-rs"><h2>${F.name}${m.a?` 段階 ${m.b}`:" 完成！"}</h2><div class="cu-ba">${m.a?`<span><small>前</small>${cuFx(k,m.a)}</span>`:""}<span class="nx"><small>${m.a?"いま":"建てると"}</small>${cuFx(k,m.b)}</span></div>
-   <div class="cu-lv st${up?" up":""}"><b>${up?`ジムが Lv.${m.lv1}!`:`ジム Lv.${B.lv}`}</b><i><u style="--a:${up?0:A.p}%;--b:${B.p}%"></u></i><span>${up?CAMP_LV_NAME[m.lv1]:B.left?`あと${B.left} 回アップグレード`:"最大"}</span></div></div></div>
+   <div class="cu-lv st${up?" up":""}"><b>${up?`ジムが Lv.${m.lv1}!`:`ジム Lv.${B.lv}`}</b><i><u style="--a:${up?0:A.p}%;--b:${B.p}%"></u></i><span>${up?CAMP_LV_NAME[m.lv1]:B.tx}</span></div></div></div>
    <div class="mfoot"><button class="btn${full||G.cash<cost?" primary":""}" data-act="closeModal">完了</button>${full?"":`<button class="btn primary" data-act="buyfac" data-v="${k}" ${G.cash<cost?"disabled":""}>続けて強化 ${fmt(cost)}</button>`}</div>`;};
 FXN.cuham=(D,t)=>{for(let i=0;i<3;i++){SV.wood(D,t+i*.2,.2,i%2);SV.n(D,t+i*.2,"bandpass",1100,1.2,.3,.05);}};
 FXN.cupop=(D,t)=>{SV.o(D,t,"sine",180,.6,.002,.16,70);SV.n(D,t,"lowpass",900,.7,.35,.1);[72,76,79,84].forEach((m,i)=>SV.mal(D,t+.06+i*.06,m,.17));SV.bell(D,t+.34,91,.05);};
-Object.assign(ACT,{cutab:d=>{UI.cuG=d.v;AU.sfx("ui");render();},cuopen:d=>{UI.modal={type:"cuopen",k:d.v};AU.sfx("ui");render();},
+Object.assign(ACT,CC_ACT,{cutab:d=>{UI.cuG=d.v;AU.sfx("ui");render();},cuopen:d=>{UI.modal={type:"cuopen",k:d.v};AU.sfx("ui");render();},
  buyfac:d=>{const k=d.v,a=G.fac[k]||0,lv0=campLevel(G),t0=facTotal(G);if(!buyFacility(G,k)){toast("お金が足りない");return;}save();const lv1=campLevel(G);UI.modal={type:"cuup",k,a,b:G.fac[k]||0,lv0,lv1,t0,n:Date.now()};render();if(JUICE_RM()){AU.sfx(lv1>lv0?"level":"build");return;}
   AU.sfx("cuham");buzz([10,140,10,140,14]);const M=UI.modal;setTimeout(()=>{if(UI.modal!==M)return;AU.sfx("cupop");buzz(26);const e=document.querySelector(".cu-st");if(e&&typeof grConf==="function"){const r=e.getBoundingClientRect();grConf(r.left+r.width/2,r.top+r.height*.55,lv1>lv0?40:16);}if(lv1>lv0)setTimeout(()=>AU.sfx("level"),620);},640);}});
 
