@@ -1021,7 +1021,7 @@ function regionLoad(){if(typeof REGION!=="undefined")return Promise.resolve(REGI
 function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isan","central","south"];
   G.region={edition:1,startAbs:now,belts:Object.fromEntries(R.map(r=>[r,{}])),trip:null,nextTripAbs:now+1,galaAbs:now+1,
     champ:Object.fromEntries(R.map(r=>[r,{state:"locked",fid:null,w:0,l:0}])),cups:[],meet:{},hall:[],pend:[],gc:[]};
-  addMail(G,{kind:"letter",tone:"naka",from:"那伽能量饮料",title:"邀请函：四地区冠军赛",
+  addMail(G,{kind:"letter",tone:"naka",rgi:1,from:"那伽能量饮料",title:"邀请函：四地区冠军赛",
     body:`诗里猜拳馆 经理 台启
 
 诗里猜拳馆的名声已经传到曼谷，那伽能量饮料诚邀贵馆参加全国首个地区级锦标赛“四地区冠军赛”。
@@ -6283,7 +6283,7 @@ Object.assign(CARDS,{
   {n:"nar",t:"经理在旁边坐下，查芭没看这边，把水瓶滑了过来"},
   {n:"chaba",f:"happy",l:"casual",t:"……这间拳馆，跑得很快"},
   {n:"chaba",f:"flustered",l:"casual",t:"这围栏还能撑十年……是不是真的，你来看就知道"}]}});
-function cardCheck(G){if(G&&G.casual)return []; /* v1.91.418 (Man): no story cards in Quick Mode */G.cards=G.cards||{};const got=[];for(const id in CARDS){if(G.cards[id])continue;const C=CARDS[id];if(C.g)continue;try{if(C.need(G)){G.cards[id]={n:1,lv:1,wk:absWeek(G),seen:false};got.push(id);G.dust=(G.dust||0)+5;}}catch(e){}}return got;}
+function cardCheck(G){if(G&&(G.casual||G.demo))return []; /* v1.91.578: the demo opened with seven card windows in a row */ /* v1.91.418 (Man): no story cards in Quick Mode */G.cards=G.cards||{};const got=[];for(const id in CARDS){if(G.cards[id])continue;const C=CARDS[id];if(C.g)continue;try{if(C.need(G)){G.cards[id]={n:1,lv:1,wk:absWeek(G),seen:false};got.push(id);G.dust=(G.dust||0)+5;}}catch(e){}}return got;}
 
 
 // v1.60: cards round 3 — festival nights and the first pet
@@ -10185,7 +10185,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.578";
+const VERSION="1.91.579";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10409,7 +10409,8 @@ function lvTone(f){if(!G||!f||f.camp==="player")return null;const I=lvInfo(f);if
   return I.me?verdictOf(I.rate,I.me,f):null;}
 function xpBar(f){if(f.camp!=="player"&&!f.canon){const t=lvTone(f);return `<div class="xp"><span class="lv${t?" lt-"+t.c:""}">Lv.${lvOf(f)}</span>${t?`<span class="pill ${t.c}">${t.t}</span>`:""}</div>`;}const need=xpNeed(f.lvl);return `<div class="xp"><span class="lv">Lv.${f.lvl}</span><i style="--v:${f.lvl>=MAX_LV?100:clamp(f.xp/need*100,0,100)}%"></i><span class="num dim">${f.lvl>=MAX_LV?"MAX":`${Math.round(f.xp)}/${need}`}</span>${f.sp>0&&f.camp==="player"?`<button class="spchip" data-act="ptab" data-v="skill">★ ${f.sp} 技能点</button>`:""}</div>`;}
 function formHTML(f){return `<span class="form">${f.form.map(r=>`<i class="${r}">${r==="W"?"胜":r==="L"?"负":"平"}</i>`).join("")||'<span class="dim">—</span>'}</span>`;}
-const rec=f=>`${f.rec.w}-${f.rec.l}-${f.rec.d}`;
+/* v1.91.578: a province champion is drawn fresh for every trip and showed 0-0-0. A made-up past is shown with her real bouts on top; only for show, the numbers the fight reads stay hers */
+const rec=f=>{const h=f.rg&&f.camp==="quest"&&f.id&&f.id.startsWith("rg_")?stableHash(f.rg+"|"+f.name+"|rec")>>>0:0,b=h?[21+h%14,3+(h>>>5)%6,(h>>>9)%3]:[0,0,0];return `${f.rec.w+b[0]}-${f.rec.l+b[1]}-${f.rec.d+b[2]}`;};
 /* v1.91.514 (Man: "it's hard to find my fighters' win/loss record — it matters a lot in Muay Thai"): the record shown big on the profile and small on every fighter chip */
 const recKO=f=>{try{return ((G.ms&&G.ms.f&&G.ms.f[f.id])||{}).kos||0;}catch(e){return 0;}};
 const recChip=f=>{const r=f.rec||{w:0,l:0,d:0};return `<span class="frec" title="胜 ${r.w} · 负 ${r.l} · 平 ${r.d}"><b class="w">${r.w}</b>-<b class="l">${r.l}</b>${r.d?`-<b>${r.d}</b>`:""}</span>`;};
@@ -10557,13 +10558,15 @@ function inAppHTML(){const k=inAppKind();if(!k||UI.iaClosed)return "";const here
   return `<div class="inapp px" role="note"><b>🎮 用${k==="fb_ios"?" Safari":k==="line"?"浏览器":" Chrome"}打开会更流畅，存档也不会丢</b>
    ${go?`<a class="btn sm gold" href="${go}" onclick="try{MTM_STATS.track('inapp_open',{k:'${k}'})}catch(e){}">马上打开</a>`:`<small>点右上角的 <b>⋯</b>，选择<b>“在浏览器中打开”</b></small>`}
    <button class="inx" data-act="iaclose" aria-label="关闭">✕</button></div>`;}
+/* v1.91.578: a first visit goes straight into the story, so the menu with the demo was never seen — the way into it stands on the first page too, for people without a camp */
+const taTry=sv=>!sv&&(REGION_LIVE||/regiondev/.test((typeof location!=="undefined"&&location.hash)||""))?/* the same test as trialOn(); trial.js is not read yet when the first page is drawn */`<button class="ttry px" data-act="titletry"><b>${"试玩四地区之战"}</b><i>NEW</i></button>`:"";
 function titleHTML(){const sv=loadSave();
   return `<div class="title ${UI.title==="tap"?"t-tap":"t-menu"}" ${UI.title==="tap"?'data-act="tapstart"':""}>
    <picture class="tart" aria-hidden="true"><source media="(orientation:portrait)" srcset="${ASSET}poster_m.webp"><img src="${ASSET}poster_d.webp" alt=""></picture>
    <div class="tshade" aria-hidden="true"></div>
    <div class="sparks" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i*0.7)%6}s;--s:${6+(i*13)%7}s"></i>`).join("")}</div>
    <div class="tfront"><h1 class="tlogo"><img src="${ASSET}logo.webp" alt="Muay Thai Moe — The Women's Muay Thai Management Simulator"></h1>
-   <div class="tmid">${UI.title==="tap"?`<button class="tapstart" data-act="tapstart">TAP TO START</button><p class="tsub">点击开始游戏</p><p class="ttag">女子泰拳馆经营游戏 · 培养选手 · 登上拳台<br><b>网页免费玩，不用注册</b></p>${typeof onlineLineHTML==="function"?onlineLineHTML():""}`:
+   <div class="tmid">${UI.title==="tap"?`<button class="tapstart" data-act="tapstart">TAP TO START</button><p class="tsub">点击开始游戏</p><p class="ttag">女子泰拳馆经营游戏 · 培养选手 · 登上拳台<br><b>网页免费玩，不用注册</b></p>${taTry(sv)}${typeof onlineLineHTML==="function"?onlineLineHTML():""}`:
    `<nav class="tmenu" aria-label="主菜单">${typeof twHTML==="function"?twHTML(sv):""}
      <div class="tm-row tm-row2"><button class="tm-sub" data-act="settings">${typeof PXI_GEAR!=="undefined"?PXI_GEAR:""}<span>设置</span></button>${typeof hofBtnHTML==="function"?hofBtnHTML(1):""}</div>${TEST_HOST?`<button class="tm-test" data-act="testsave">${UI.tsAsk?"再点一次读取（会覆盖栏位3）":"用测试存档游玩"}</button>`:""}</nav>${typeof onlineLineHTML==="function"?onlineLineHTML():""}`}</div></div>
    ${inAppHTML()}${langSwitch("tlang")}<div class="version">© 2026 Muay Thai Moe${UI.title==="tap"?"":` · <a class="tdisc" href="${GATE.url}" target="_blank" rel="noopener">Discord</a>`} · v${VERSION}</div></div>`;}
@@ -10585,7 +10588,7 @@ function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")re
   if(ATTRACT.el)return;const land=matchMedia("(orientation:landscape)").matches,clip=(i,x)=>`${ASSET}${TA_CLIPS[i]}_${land?"d":"m"}${x}`;
   const el=document.createElement("div");el.className="tattract";el.setAttribute("aria-hidden","true");
   el.innerHTML=`<video muted playsinline preload="auto" disablepictureinpicture></video><video muted playsinline preload="auto" disablepictureinpicture poster="${clip(0,"_0.webp")}" src="${clip(0,".mp4")}"></video><div class="ta-front"><span class="tapstart ta-tap">TAP TO START</span><p class="tsub">点击开始游戏</p></div>`;
-  document.body.appendChild(el);ATTRACT.el=el;
+  {const t=taTry(loadSave());if(t)el.querySelector(".ta-front").insertAdjacentHTML("beforeend",t);}document.body.appendChild(el);ATTRACT.el=el;
   /* v1.91.360 (Man): pixel speaker button — browsers allow no sound before the first tap, so this one turns the title music on without starting the game */
   const sb=document.createElement("button");sb.className="ta-snd px";sb.type="button";sb.setAttribute("aria-label","音乐：开");sb.innerHTML=TA_SND(false);document.body.appendChild(sb);ATTRACT.snd=sb;
   sb.addEventListener("pointerdown",e=>e.stopPropagation());
@@ -10617,7 +10620,7 @@ function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")re
     v.addEventListener("error",()=>{if(!v.getAttribute("src")||bad[i])return;bad[i]=1;if(!gone()&&!(ci!==i&&el.classList.contains("ta-on")))poster(1-i,TA_POSTER);});});
   /* a tap opens the menu: the poster shows for a moment behind the buttons and the next clip follows */
   ATTRACT.menu=()=>{const on=el.classList.contains("ta-on"),i=on?other():(V[1].getAttribute("src")?other():ci);el.classList.add("ta-bg");if(ATTRACT.snd===sb){sb.remove();ATTRACT.snd=null;}setTimeout(()=>poster(i,TA_POSTER),0);el.classList.remove("ta-on");V.forEach(v=>v.pause());};
-  const start=e=>{if(e){e.preventDefault();e.stopPropagation();}if(el.classList.contains("ta-bg"))return;if(!G&&UI.title==="tap")ACT.tapstart();else stop();};
+  const start=e=>{if(e&&e.target&&e.target.closest&&e.target.closest(".ttry"))return;/* its own click opens the demo */if(e){e.preventDefault();e.stopPropagation();}if(el.classList.contains("ta-bg"))return;if(!G&&UI.title==="tap")ACT.tapstart();else stop();};
   const key=e=>{if(!ATTRACT.el||!el.classList.contains("ta-on")||el.classList.contains("ta-bg"))return;if(e.key===" "||e.key==="Enter"){start(e);}};
   el.addEventListener("pointerdown",start);document.addEventListener("keydown",key,true);
   play(0);}
@@ -14203,10 +14206,10 @@ async function posterSave(bid){const el=document.querySelector(".poster.big");if
     const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="muaythaimoe_poster.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("海报已保存");},"image/png");
   try{const b=(G.bookings||[]).find(z=>z.id===bid);window.MTM_STATS&&MTM_STATS.track("poster_save",{tier:b&&b.tier});}catch(e){}}
 /* weigh-in: a stable weight per fighter just under her class limit (Mali 49 kg per the design pack) */
-function weighKg(f){const C=WCLASS[f.div]||WCLASS.A;if(f.id==="mali")return 49.0;let h=0;for(const c of String(f.id))h=(h*31+c.charCodeAt(0))%997;return Math.round((C.kg-.3-(h%12)/10)*10)/10;}
+function weighKg(f,c){const C=WCLASS[f.div]||c||WCLASS.A;if(f.id==="mali")return 49.0;let h=0;for(const c of String(f.id))h=(h*31+c.charCodeAt(0))%997;return Math.round((C.kg-.3-(h%12)/10)*10)/10;}
 const WEIGH_LINE=["轻松过关，去吃饭吧","刚好卡在上限，不用再发汗了","今晚不准吃烤肉火锅","身体轻，脚步会很快"];
 function weighHTML(b){if(!POSTER(b))return "";const me=G.F[b.a],op=G.F[b.b],C=WCLASS[me.div]||WCLASS.A;
-  return `<div class="weigh px">${POSTER_SCALE_PX}<span><b>过磅合格</b> · 级别 ${C.lb} 磅（${C.kg.toFixed(1)} 公斤）<small>${esc(me.name)} ${weighKg(me).toFixed(1)} 公斤 · ${esc(op.name)} ${weighKg(op).toFixed(1)} 公斤 · ${coachNm()}: ${WEIGH_LINE[(b.week+(G.season||1))%WEIGH_LINE.length]}</small></span></div>`;}
+  return `<div class="weigh px">${POSTER_SCALE_PX}<span><b>过磅合格</b> · 级别 ${C.lb} 磅（${C.kg.toFixed(1)} 公斤）<small>${esc(me.name)} ${weighKg(me).toFixed(1)} 公斤 · ${esc(op.name)} ${weighKg(op,C).toFixed(1)} 公斤 · ${coachNm()}: ${WEIGH_LINE[(b.week+(G.season||1))%WEIGH_LINE.length]}</small></span></div>`;}
 
 /* v1.91.264 (Man · economy spec step 1): the corner crew and the fighters' own care team.
    Late game money piles up with nothing to buy. These are things the player chooses to pay for, each with an effect you can feel in a fight:
@@ -14772,6 +14775,7 @@ function letterHTML(m){m.read=true;let act="";
   if(m.kind==="pduel")act=pdMailAct(m);
   if(m.kind==="camp")act=campMailAct(m);
   if((m.bk||m.lg)&&typeof REGION!=="undefined"&&REGION.letterAct)act=REGION.letterAct(m); /* v1.91.72: Krerk's black card is the way into the warehouse */
+  if(m.rgi&&!act&&G.region)act=`<button class="btn primary" data-act="rgfromletter">${"打开四地区冠军赛页面 ▸"}</button>`; /* v1.91.578: the invitation only said where to go; now it opens the page */
   if(m.kind==="loan")act=m.done?`<p class="meta center">${m.took?"已借款":"把名片扔进垃圾桶了"}</p>`:!loanOk(G)?`<p class="meta center">${loanTier(G)>=LOAN_TIERS?"已经借到第3级，还清之前不能再借":"资金危机已经解除，不需要靠这张名片了"}</p>`:`<button class="btn" data-act="mloanno" data-v="${m.id}">扔掉名片</button><button class="btn red" data-act="mloan" data-v="${m.id}">查看借款 ${fmt(loanAmt(G))}</button>`;
   if(m.kind==="lotto")act=lottoLetterAct(m);
   if(m.kind==="quest")act=m.done?`<p class="meta center">${m.declined?"已拒绝":"已派选手前往"}</p>`:m.expired?`<p class="meta center">已经过期了</p>`:`<button class="btn" data-act="mdecl" data-v="${m.id}">不去</button><button class="btn primary" data-act="macc" data-v="${m.id}">接受 · 选择选手</button>`;
@@ -25268,7 +25272,7 @@ function gtPlace(ov,R){const vn=ov.querySelector(".gt-vn");if(!vn)return;const h
   img.style.height=ih+"px";img.style.top=Math.round(db.top-V)+"px";img.style.bottom="auto";img.style.clipPath=`inset(0 0 ${Math.max(0,Math.round(ih-V))}px 0)`;
   const place=right=>{const x=right?db.right-iw*.86:db.left-iw*.14;img.style.left=Math.round(x)+"px";img.style.right="auto";img.classList.toggle("flip",!!right);return {left:x+iw*.15,right:x+iw*.85,top:db.top-V,bottom:db.top};};
   if(hit(place(false))&&hit(place(true)))vn.classList.add("nostand");}
-function gtPaint(){gtRelSeed();document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;const st=gtStep();if(!st)return;const el=gtFind(st);if(!el)return;gtCur=st;
+function gtPaint(){gtRelSeed();document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;if(document.querySelector("#roadtrip,.mgame"))return;/* v1.91.578: never over the road or a mini-game: her hand shut them */const st=gtStep();if(!st)return;const el=gtFind(st);if(!el)return;gtCur=st;
   const sc=el.closest(".pxscroll,.mbody,.modal,main");const r0=el.getBoundingClientRect();
   if(sc&&(r0.bottom>innerHeight-170||r0.top<60)){try{el.scrollIntoView({block:"center"});}catch(e){}}
   const r=el.getBoundingClientRect(),pad=6,L=Math.max(0,r.left-pad),T=Math.max(0,r.top-pad),W=Math.min(innerWidth,r.right+pad)-L,H=Math.min(innerHeight,r.bottom+pad)-T;
@@ -25846,6 +25850,12 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{trialnew:()=>{UI.modal={type:"dem
 /* the way out: a row at the top of Settings, only in the trial camp (the game stays saved) */
 {const _s=settingsHTML;settingsHTML=function(){const h=_s(),r=typeof G!=="undefined"&&G&&G.trial?`<div class="set"><span><b>正在玩四区争霸试玩版</b><small>与主存档分开保存，随时可以继续</small></span><button class="btn sm" data-act="trialexit">返回标题</button></div>`:"";return r?h.replace('<button class="set setguide"',m=>r+m):h;};}
 if(typeof ACT!=="undefined")ACT.trialexit=()=>{save();UI.modal=null;UI.slot=null;ACT.restart();};
+
+/* v1.91.578: straight to "which region": the button on the first page, and a link to put in posts (…/muay-thai-moe/#demo) */
+if(typeof ACT!=="undefined"){ACT.titletry=()=>{if(!trialOn())return;try{if(ATTRACT.stop)ATTRACT.stop();}catch(e){}try{AU.resume();AU.sfx("level");AU.startMusic("title");}catch(e){}UI.title="menu";UI.modal=null;twGo("trial");try{window.MTM_STATS&&MTM_STATS.track("trial_door",{from:UI.trLink?"link":"title"});}catch(e){}};
+ try{if(typeof location!=="undefined"&&/(^#|&)demo(&|$)/.test(location.hash||""))setTimeout(()=>{try{if(G||!UI.title||!trialOn())return;UI.trLink=1;history.replaceState(null,"",location.pathname+location.search);ACT.titletry();}catch(e){}},700);}catch(e){}}
+/* the invitation letter has a door of its own */
+if(typeof ACT!=="undefined")ACT.rgfromletter=()=>{UI.modal=null;UI.tab="fights";UI.fsub="region";save();render();};
 
 /* v1.91.468 (Man, 15 Dec: "invite codes are interesting" → outfits with an effect, no new art):
    every save has a 6-letter invite code and a link. A friend who opens the link and starts a new story camp gets the lavender
@@ -27164,7 +27174,7 @@ if(typeof ACT!=="undefined"){
   ACT.sptutlater=d=>{UI.modal=null;render();};
 }
 /* a new arena opened: one card, once, when the player is idle on the home page */
-function spAnnounce(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended||UI.scene||UI.modal||UI.fight||UI.title||UI.tab!=="home")return;
+function spAnnounce(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.demo||G.ended||UI.scene||UI.modal||UI.fight||UI.title||UI.tab!=="home")return;
   /* share Kru Daeng's one-new-feature-a-week budget with growth.js (G.featTw), and stay quiet in a big fight week */
   const gw=typeof gameWeek==="function"?gameWeek(G):0;if(G.featTw===gw||(typeof bigWeek==="function"&&bigWeek(G)))return;
   const U=spU(G),A=G.spAnn=G.spAnn||{};for(const k of ["lad","raid","pvp"])if(U[k]!=null&&!A[k]&&(k!=="lad"||dreamOn())&&(k!=="pvp"||absWeek(G)>=SP_PVP_NOTE)){A[k]=1;G.featTw=gw;save();UI.modal={type:"sptut",k,i:0,unlock:1};render();return;}}

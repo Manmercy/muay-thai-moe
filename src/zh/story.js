@@ -3136,7 +3136,7 @@ Object.assign(CARDS,{
   {n:"nar",t:"经理在旁边坐下，查芭没看这边，把水瓶滑了过来"},
   {n:"chaba",f:"happy",l:"casual",t:"……这间拳馆，跑得很快"},
   {n:"chaba",f:"flustered",l:"casual",t:"这围栏还能撑十年……是不是真的，你来看就知道"}]}});
-function cardCheck(G){if(G&&G.casual)return []; /* v1.91.418 (Man): no story cards in Quick Mode */G.cards=G.cards||{};const got=[];for(const id in CARDS){if(G.cards[id])continue;const C=CARDS[id];if(C.g)continue;try{if(C.need(G)){G.cards[id]={n:1,lv:1,wk:absWeek(G),seen:false};got.push(id);G.dust=(G.dust||0)+5;}}catch(e){}}return got;}
+function cardCheck(G){if(G&&(G.casual||G.demo))return []; /* v1.91.578: the demo opened with seven card windows in a row */ /* v1.91.418 (Man): no story cards in Quick Mode */G.cards=G.cards||{};const got=[];for(const id in CARDS){if(G.cards[id])continue;const C=CARDS[id];if(C.g)continue;try{if(C.need(G)){G.cards[id]={n:1,lv:1,wk:absWeek(G),seen:false};got.push(id);G.dust=(G.dust||0)+5;}}catch(e){}}return got;}
 
 
 // v1.60: cards round 3 — festival nights and the first pet

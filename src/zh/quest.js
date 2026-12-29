@@ -366,6 +366,7 @@ function letterHTML(m){m.read=true;let act="";
   if(m.kind==="pduel")act=pdMailAct(m);
   if(m.kind==="camp")act=campMailAct(m);
   if((m.bk||m.lg)&&typeof REGION!=="undefined"&&REGION.letterAct)act=REGION.letterAct(m); /* v1.91.72: Krerk's black card is the way into the warehouse */
+  if(m.rgi&&!act&&G.region)act=`<button class="btn primary" data-act="rgfromletter">${"打开四地区冠军赛页面 ▸"}</button>`; /* v1.91.578: the invitation only said where to go; now it opens the page */
   if(m.kind==="loan")act=m.done?`<p class="meta center">${m.took?"已借款":"把名片扔进垃圾桶了"}</p>`:!loanOk(G)?`<p class="meta center">${loanTier(G)>=LOAN_TIERS?"已经借到第3级，还清之前不能再借":"资金危机已经解除，不需要靠这张名片了"}</p>`:`<button class="btn" data-act="mloanno" data-v="${m.id}">扔掉名片</button><button class="btn red" data-act="mloan" data-v="${m.id}">查看借款 ${fmt(loanAmt(G))}</button>`;
   if(m.kind==="lotto")act=lottoLetterAct(m);
   if(m.kind==="quest")act=m.done?`<p class="meta center">${m.declined?"已拒绝":"已派选手前往"}</p>`:m.expired?`<p class="meta center">已经过期了</p>`:`<button class="btn" data-act="mdecl" data-v="${m.id}">不去</button><button class="btn primary" data-act="macc" data-v="${m.id}">接受 · 选择选手</button>`;

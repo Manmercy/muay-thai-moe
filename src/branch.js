@@ -47,7 +47,7 @@ const brList=G=>RG_ORDER.filter(r=>brOf(G,r));
 const brFinal=G=>!!(G.region&&G.region.final&&G.region.final.won); /* v1.91.481 (Man): branches open after the Naka final is won */
 const brCanOpen=(G,r)=>!!(G.region&&G.region.ep&&G.region.ep[r]&&G.region.ep[r].inv)&&brFinal(G)&&!brOf(G,r);
 const brLandC=(r,i)=>{const L=BR_LOC[r][i];return typeof EPIC!=="undefined"&&EPIC[r]&&EPIC[r].land===i?Math.round(L.c*.6/1000)*1000:L.c;};
-const brShow=G=>!!(G&&G.region&&((G.region.cups||[]).length||brList(G).length||Object.keys(G.region.ep||{}).length));
+const brShow=G=>!!(G&&!G.demo&&G.region&&((G.region.cups||[]).length||brList(G).length||Object.keys(G.region.ep||{}).length));
 const brLoc=B=>BR_LOC[B.r][B.loc];
 const brStaff=(B,k)=>B.staff&&B.staff[k]||null;
 const brTrait=(B,k,t)=>{const s=brStaff(B,k);return !!(s&&s.tr===t);};

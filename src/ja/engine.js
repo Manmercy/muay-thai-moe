@@ -1020,7 +1020,7 @@ function regionLoad(){if(typeof REGION!=="undefined")return Promise.resolve(REGI
 function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isan","central","south"];
   G.region={edition:1,startAbs:now,belts:Object.fromEntries(R.map(r=>[r,{}])),trip:null,nextTripAbs:now+1,galaAbs:now+1,
     champ:Object.fromEntries(R.map(r=>[r,{state:"locked",fid:null,w:0,l:0}])),cups:[],meet:{},hall:[],pend:[],gc:[]};
-  addMail(G,{kind:"letter",tone:"naka",from:"ナーガ・エナジードリンク",title:"招待状：四地方王座戦",
+  addMail(G,{kind:"letter",tone:"naka",rgi:1,from:"ナーガ・エナジードリンク",title:"招待状：四地方王座戦",
     body:`シリチャイジム マネージャー様
 
 シリチャイジムの名は、バンコクにまで届いております。このたび、ナーガ・エナジードリンクは貴ジムを、国内初の地方レベルのトーナメント「四地方王座戦」にご招待いたします。

@@ -139,7 +139,7 @@ if(typeof ACT!=="undefined"){
   ACT.sptutlater=d=>{UI.modal=null;render();};
 }
 /* a new arena opened: one card, once, when the player is idle on the home page */
-function spAnnounce(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended||UI.scene||UI.modal||UI.fight||UI.title||UI.tab!=="home")return;
+function spAnnounce(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.demo||G.ended||UI.scene||UI.modal||UI.fight||UI.title||UI.tab!=="home")return;
   /* share Kru Daeng's one-new-feature-a-week budget with growth.js (G.featTw), and stay quiet in a big fight week */
   const gw=typeof gameWeek==="function"?gameWeek(G):0;if(G.featTw===gw||(typeof bigWeek==="function"&&bigWeek(G)))return;
   const U=spU(G),A=G.spAnn=G.spAnn||{};for(const k of ["lad","raid","pvp"])if(U[k]!=null&&!A[k]&&(k!=="lad"||dreamOn())&&(k!=="pvp"||absWeek(G)>=SP_PVP_NOTE)){A[k]=1;G.featTw=gw;save();UI.modal={type:"sptut",k,i:0,unlock:1};render();return;}}
