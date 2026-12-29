@@ -3297,7 +3297,7 @@ Object.assign(CARDS,{
  g_coach_r2:{g:1,c:"coach",face:"coach_face",r:"R",t:"十バーツのカラオケ",bg:"fair",steps:[{n:"nar",t:"お寺の祭りに一曲十バーツのカラオケボックスがある。クルー・デーンは小銭を一握り両替してきた"},{n:"coach",t:"この曲は、ワシが二十歳のときにコンテストで優勝した歌だ。賞品は蚊帳一張り。よく聞いとけ"},{n:"nar",t:"クルー・デーンの声はスピーカーを突き抜けて響いた。一節も音程が合っていないが、屋台じゅうの人が手拍子で合わせた"},{choice:[{t:"上がってデュエットする",then:[{n:"coach",t:"クルーと同じくらい音痴だな、よし！同じジムなら一緒に外れないとな"}]},{t:"動画を撮っておく",then:[{n:"nar",t:"十分後、動画がジムのLINEグループに上がり、笑いのスタンプが四十七個ついた"},{n:"coach",t:"誰が送った！？…まあいい、カオゲーン屋のセーンさんにも送っといてくれ。あの人この歌が好きなんだ"}]}]},{n:"coach",t:"採点は62点…この機械は小節回しを知らん"}]}});
 /* v1.91.249 (Man): round 2 — Nang Tani's own cards, funny ghost cards, and more funny cards.
    gh:1 = only in the gacha/album once Tani has woken (no spoilers) · gh:2 = once her shrine stands */
-const cardOpen=(G,k)=>{const C=CARDS[k];if(!C)return true;if(C.xlg&&!(typeof xlOn==="function"&&xlOn(G,C.c)))return false;if(!C.gh)return true;/* v1.91.326 (Man: new and old players should both see Tani's Christmas look) — her festival cards sit in the machine for everyone while it runs, and stay in the album for whoever drew them */
+const cardOpen=(G,k)=>{const C=CARDS[k];if(!C)return true;if(C.fev&&typeof fevShown==="function"&&!fevShown(C.fev)&&!((G&&G.cards)||{})[k])return false;if(C.xlg&&!(typeof xlOn==="function"&&xlOn(G,C.c)))return false;if(!C.gh)return true;/* v1.91.326 (Man: new and old players should both see Tani's Christmas look) — her festival cards sit in the machine for everyone while it runs, and stay in the album for whoever drew them */
 if(C.xg&&C.gh===1&&((typeof xmasOn==="function"&&xmasOn())||(G&&G.cards&&G.cards[k])))return true;const S=G&&G.gh;return !!(S&&S.on&&(C.gh<2||S.shrine));};
 const TNC=(img,t)=>({n:"npc",who:"ナーン・ターニー",img:"tani_"+img,t});
 Object.assign(CARDS,{

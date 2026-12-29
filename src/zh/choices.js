@@ -28,7 +28,7 @@ const CHX_MEM={
  fah:["喂！那天的“{a}”，我可还记得，别以为我忘了！","我把“{a}”讲给外婆听，外婆说这个经理不错…是外婆说的，不是我！"],
  baibua:["那天的事我还记得，“{a}”…我每天睡前都会想一遍"],tabtim:["我把“{a}”讲给我爸听，他笑得连芦笙都掉了！"],alicia:["I still remember “{a}” …真奇怪，这种小事反而比金腰带留得更久"],chaba:["“{a}”…我还记得，只是说一声"]};
 const chxClean=t=>t.replace(/\s*\([^()]*\)\s*$/,"").replace(/^["“”']+|["“”']+$/g,"").trim();
-function chxKeep(S,t){const a=chxClean(t),who=[...(S.cast||[])].reverse().find(c=>CHX_MEM[c.id]);if(!who||!a||a.length<4||a.length>54||/^\(/.test(t)||G.casual)return;const L=G.said=(G.said||[]).filter(x=>x.id!==who.id||x.w<gameWeek(G)).slice(-7);L.push({id:who.id,a,w:gameWeek(G)});if(G.F[who.id])chxSay(`${G.F[who.id].name}${"会记住这件事"}`,1);}
+function chxKeep(S,t){const a=chxClean(t),who=[...(S.cast||[])].reverse().find(c=>CHX_MEM[c.id]);if((S.lookOf||{})[who&&who.id]==="kid")return;/* v1.91.593: what is said to the seven-year-olds of Children's Day is not kept for later */if(!who||!a||a.length<4||a.length>54||/^\(/.test(t)||G.casual)return;const L=G.said=(G.said||[]).filter(x=>x.id!==who.id||x.w<gameWeek(G)).slice(-7);L.push({id:who.id,a,w:gameWeek(G)});if(G.F[who.id])chxSay(`${G.F[who.id].name}${"会记住这件事"}`,1);}
 function chxWeekly(G){if(!G||G.casual||!(G.said||[]).length||typeof chatNote!=="function")return;const now=gameWeek(G);G.said=G.said.filter(x=>now-x.w<=16);if(now-(G.saidAt||-9)<3)return;const x=G.said.find(x=>now-x.w>=3&&G.F[x.id]&&(G.F[x.id].bond||0)>=8&&!isAway(G,x.id)&&!((G.chatNote||{})[x.id]||[]).length);if(!x)return;
   G.said=G.said.filter(y=>y!==x);G.saidAt=now;const P=CHX_MEM[x.id],n=G.saidN=(G.saidN||0)+1;chatNote(G,x.id,P[n%P.length].replace("{a}",x.a));add(G,x.id,"bond",1);}
 {const _c=chatWeekly;chatWeekly=function(g){const r=_c.apply(this,arguments);try{chxWeekly(g);}catch(e){}return r;};}

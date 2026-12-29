@@ -3297,7 +3297,7 @@ Object.assign(CARDS,{
  g_coach_r2:{g:1,c:"coach",face:"coach_face",r:"R",t:"十铢的卡拉OK",bg:"fair",steps:[{n:"nar",t:"庙会上有一首十铢的卡拉OK小包厢，丹师傅去换了一把零钱"},{n:"coach",t:"这首歌，是我二十岁比赛拿冠军的歌，奖品是一顶蚊帐。好好听着"},{n:"nar",t:"丹师傅的声音冲破音箱，没有一句在调上，整条摊位的人却都跟着打拍子"},{choice:[{t:"上去一起合唱",then:[{n:"coach",t:"跟我一样五音不全，好！同一间拳馆的，就得一起走音"}]},{t:"把影片录下来",then:[{n:"nar",t:"十分钟后，影片出现在拳馆的LINE群组，收到四十七个大笑贴图"},{n:"coach",t:"谁传的！？……算了，也传给快餐饭店的星姨吧，她喜欢这首歌"}]}]},{n:"coach",t:"评分62分……这台机器不懂什么叫转音"}]}});
 /* v1.91.249 (Man): round 2 — Nang Tani's own cards, funny ghost cards, and more funny cards.
    gh:1 = only in the gacha/album once Tani has woken (no spoilers) · gh:2 = once her shrine stands */
-const cardOpen=(G,k)=>{const C=CARDS[k];if(!C)return true;if(C.xlg&&!(typeof xlOn==="function"&&xlOn(G,C.c)))return false;if(!C.gh)return true;/* v1.91.326 (Man: new and old players should both see Tani's Christmas look) — her festival cards sit in the machine for everyone while it runs, and stay in the album for whoever drew them */
+const cardOpen=(G,k)=>{const C=CARDS[k];if(!C)return true;if(C.fev&&typeof fevShown==="function"&&!fevShown(C.fev)&&!((G&&G.cards)||{})[k])return false;if(C.xlg&&!(typeof xlOn==="function"&&xlOn(G,C.c)))return false;if(!C.gh)return true;/* v1.91.326 (Man: new and old players should both see Tani's Christmas look) — her festival cards sit in the machine for everyone while it runs, and stay in the album for whoever drew them */
 if(C.xg&&C.gh===1&&((typeof xmasOn==="function"&&xmasOn())||(G&&G.cards&&G.cards[k])))return true;const S=G&&G.gh;return !!(S&&S.on&&(C.gh<2||S.shrine));};
 const TNC=(img,t)=>({n:"npc",who:"芭蕉娘娘",img:"tani_"+img,t});
 Object.assign(CARDS,{
