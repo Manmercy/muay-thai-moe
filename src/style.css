@@ -7025,7 +7025,7 @@ body:has(#roadtrip) .gt-ov,body:has(.mgame) .gt-ov{display:none!important}
 @media (max-height:720px) and (max-width:639px){.s2{gap:8px}.s2st{height:132px}.s2st canvas{width:118px!important;height:118px!important}.s2p{height:66px}.s2p .s2i.big{width:48px;height:48px}.s2vs{padding:9px 6px 6px}.s2ops button{padding:7px 4px 6px}.s2ops .s2f{width:38px;height:38px}.s2pv .s2goal{min-height:58px;padding-top:2px;padding-bottom:4px}.s2pv .s2gp{height:50px}.s2h{min-height:38px}}
 @media (prefers-reduced-motion:reduce){.s2bar s.go,.s2wp,.s2res.win h2{animation:none}}
 /* the way out to the shop in front of the camp (src/campshop.js): on the gate, bottom left */
-.cbgo.s{right:auto;left:1.8%;top:auto;bottom:4%;flex-direction:row-reverse}.cbgo.s i{transform:scaleX(-1)}.cvbox:has(.cbgo[data-act="campshop"]:not(.s))>.tripvan{display:none}
+.cbgo.mini{width:28px;padding:0 0 3px;justify-content:center}.cbgo.mini span{display:none}
 /* ===== v1.91.582 Pa Piak's show (src/quizstage.js) ===== */
 .mgame.qz{--hc:#8b6bff;--hd:#2a1a66;padding:0!important;background:#0c0618;overflow:hidden;display:block;--px:0 0 0 2px #0d0818}
 .qz.t1{--hc:#22c3d6;--hd:#0c3a56}.qz.t2{--hc:#ffa22e;--hd:#5c2a08}.qz.t3{--hc:#ff4358;--hd:#5a0c1c}

@@ -11,7 +11,7 @@ const CSH={on:null,idle:0,cheer:null},CS_H=900,CS_GAP=460,CS_SW=1700;
 const csBusy=()=>typeof UI!=="undefined"&&(UI.modal||UI.scene)||typeof HD!=="undefined"&&(HD.mode||HD.own)||typeof document!=="undefined"&&document.hidden;
 const csOff=G=>G.noCoach||typeof JUICE_RM==="function"&&JUICE_RM()||typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp;
 /* what the picture has not shown yet */
-function csDiff(G,cv){const now=csSnap(G),it=[];for(const n of CS_KEYS()){const a=cv.k[n]||0,b=now.k[n];if(b>a&&!(n==="gym"&&a>=2)&&(CS_FRONT.includes(n)||cbOn(G)))it.push({k:n,a,b,area:CS_FRONT.includes(n)?0:1});}
+function csDiff(G,cv){const now=csSnap(G),it=[];for(const n of CS_KEYS()){const a=cv.k[n]||0,b=now.k[n];if(b>a&&!(n==="shop"&&!(typeof stfOn==="function"&&stfOn(G)))&&!(n==="gym"&&a>=2)&&(CS_FRONT.includes(n)||cbOn(G)))it.push({k:n,a,b,area:CS_FRONT.includes(n)?0:1});}
   const lv=now.lv>cv.lv?[cv.lv,now.lv]:null,hn=now.h>cv.h?(G.honors||[])[now.h-1]:null,win=hn&&hn.kind!=="defense"&&campPeople(G).some(p=>p.f.id===hn.id)?hn.id:null;return it.length||lv||win?{it,lv,win,now}:null;}
 /* once a frame, home picture only: null, or what is going on */
 function csTick(ctx,G,t){if(!tkHome(ctx)||typeof G==="undefined"||!G)return null;const f=G.flags||(G.flags={});
@@ -20,7 +20,7 @@ function csTick(ctx,G,t){if(!tkHome(ctx)||typeof G==="undefined"||!G)return null
   if(!o){const d=csDiff(G,f.cv);if(!d){const n=(G.honors||[]).length;if(f.cv.h!==n||f.cv.lv!==campLevel(G))f.cv=csSnap(G);CSH.idle=t;return null;}
     o={...d,wait:1};if(csBusy()){CSH.idle=t;return csHold(o);}if(t-CSH.idle<(o.win?120:420))return csHold(o);
     o=CSH.on={...d,t0:t,went:0,snd:{},off:0,last:t};f.cv=d.now;let q=t; /* the running order: the winner, the level, the front of the camp, then the yard behind */
-    if((UI.campBack||UI.campShop)&&(o.win||o.lv||o.it.some(i=>!i.area))){cbGo(false);q+=CB_MS+100;}
+    if(UI.campBack&&(o.win||o.lv||o.it.some(i=>!i.area))){cbGo(false);q+=CB_MS+100;}
     if(o.win){o.wt=q;q+=5600;}if(o.lv){o.lt=q+250;q+=CS_SW+1500;}
     for(const area of [0,1]){const L=o.it.filter(i=>i.area===area);if(!L.length)continue;if(area&&!UI.campBack){o.go=q;q+=CB_MS+250;}L.slice(0,5).forEach((i,j)=>{i.t=q+j*CS_GAP;});L.slice(5).forEach(i=>{i.t=q-1e5;});q+=(Math.min(5,L.length)-1)*CS_GAP+CS_H+1900;if(area&&!UI.campBack)o.back=q;}
     o.end=q;}
