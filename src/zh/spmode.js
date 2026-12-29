@@ -83,7 +83,7 @@ spHubHTML=function(){const o=arenaOpen(G),P=pvpS(G),pl=Math.max(0,(P.max||PVP_DA
   return `<section class="px card sphub s2"><p class="cu-n">日程外的比赛，不耗周数，也不会疲劳</p><div class="s2ms">
     ${T(o.pvp,"pvpopen","fight",`<span class="s2fs">${sh}</span>`,"影子对战",o.pvp?`积分 ${s2N(P.r|0)}`:"",o.pvp&&pl?`还剩 ${pl}`:"")}
     ${T(o.raid,"raidopen","",`<img class="s2bo" src="${ASSET}${B?B.img:"npc_gang_silver.webp"}" alt="">`,"组队头目战",o.raid?esc(rdName(G,B)):"第1年赛季结束后解锁",rl?`还剩 ${rl}`:"")}
-    ${lg?T(1,"ladopen","month",s2Pic("sp_chest","big"),"高手联赛",`${ladStars(M)}/36 星 · 举办到第${LG_WEEKS[1]}周 `,""):o.league?T(0,"","",s2Pic("sp_chest","big"),"高手联赛",`开放：第${LG_WEEKS[0]}周 –${LG_WEEKS[1]}`,""):""}
+    ${lg?T(1,"ladopen","month",s2Pic("sp_chest","big"),"高手联赛",`${ladStars(M)}/36 星 · 举办到第${LG_WEEKS[1]}周 `,""):o.league?T(0,"","",s2Pic("sp_chest","big"),"高手联赛",`开放：第${LG_WEEKS[0]}–${LG_WEEKS[1]}`,""):""}
     ${dream&&o.lad?T(1,"dreamopen","",`<img class="s2bo" src="${faceSrc("coach")}" alt="">`,"猜爷爷的梦",esc(DR_LV[drS(G).lvl||1].n),""):""}</div>
     ${o.pvp?s2GoalHTML("pvp"):""}${o.raid||lg||o.lad?s2GoalHTML("tower"):""}</section>`;};
 

@@ -1,0 +1,19 @@
+/* ================= v1.91.587 (Man, 29 Dec: "maybe a wear button here, so I can put it on straight from this page") =================
+   The page of a card said what it is but not how to use it: the only way was fighter → Cards tab → empty slot → find it again in the list. Now the card has its own button: everybody's slots at a glance,
+   the one it suits best first, one tap on a slot puts it on. Same fee, same slots, same rules as the Cards tab (scard.js). */
+const cwOK=id=>typeof scOn==="function"&&scOn()&&!!(G&&(G.cards||{})[id]&&CARDS[id])&&roster(G).length>0;
+{const _c=cardInfoHTML;cardInfoHTML=function(id){const h=_c.apply(this,arguments);if(!cwOK(id))return h;const w=scHolder(G,id);
+  return h.replace(/<button class="btn primary cdread"[\s\S]*?<\/button>/,a=>`<div class="cdtwo">${a}<button class="btn gold cdwear" data-act="cwopen" data-v="${id}">${w?`<span>${esc(w.name)}<small>佩戴中</small></span>`:"佩戴"}</button></div>`);};}
+/* what it gives her, in one line */
+function cwGain(f,id){const L=scList(G,f).filter(x=>x!==id);let a="";try{const b0=scBonus(G,f,L),b1=scBonus(G,f,[...L,id].slice(-SC_MAX)),tr=Object.keys(b1.tr).map(k=>[k,(b1.tr[k]||0)-(b0.tr[k]||0)]).filter(x=>x[1]>.0005).sort((x,y)=>y[1]-x[1]),fk=["evade","ctr","clutch","regen","corner"].find(k=>b1.fx[k]-(b0.fx[k]||0)>.0005),cr=Object.keys(b1.fx.crit).find(k=>b1.fx.crit[k]-(b0.fx.crit[k]||0)>.0005);
+  const p=v=>"+"+(v*100).toFixed(1).replace(/\.0$/,"")+"%";a=[tr.length?`${tr.length>5?"全部训练":"训练："+tr.slice(0,2).map(x=>SK_AN[x[0]]).join("/")} ${p(tr[0][1])}`:"",cr?`${SC_FKNAME.crit} ${p(b1.fx.crit[cr]-(b0.fx.crit[cr]||0))}`:fk?`${SC_FKNAME[fk]} ${p(b1.fx[fk]-(b0.fx[fk]||0))}`:""].filter(Boolean).join(" · ");}catch(e){}return a;}
+UPG_MODAL.cwear=m=>{const id=m.id,C=CARDS[id];if(!C||!cwOK(id))return "";const fee=SC_FEE[C.r],R=roster(G).slice().sort((a,b)=>(scOwn(b,id)?1:0)-(scOwn(a,id)?1:0));
+  return `<div class="cwh">${scMini(id)}<div><h2>给谁戴？</h2><p class="meta">点选卡槽 · ${fmt(fee)}</p></div></div><div class="cwl">${R.map(f=>{const L=scList(G,f),n=scSlots(f),on=L.includes(id),g=on?"":cwGain(f,id);
+    return `<div class="cwr${on?" on":""}"><img src="${faceSrc(f.id,"happy")}" alt=""><div><b>${esc(f.name)}${scOwn(f,id)?" <i>最合适</i>":""}</b><small>${on?"穿着中":g||"没有额外效果"}</small><div class="cws">${Array.from({length:SC_MAX},(_,i)=>i>=n?'<span class="scm xs lockd"></span>':L[i]&&on&&L[i]!==id?`<span>${scMini(L[i])}</span>`:L[i]?`<button data-act="cwput" data-id="${f.id}" data-v="${i}" aria-label="${L[i]===id?"取下":"更换"} ${esc(CARDS[L[i]].t)}">${scMini(L[i],L[i]===id?"me":"")}</button>`:i===L.length&&!on?`<button class="e" data-act="cwput" data-id="${f.id}" data-v="${i}" aria-label="放入卡槽 ${i+1}">+</button>`:'<span class="scm xs empty"></span>').join("")}</div></div></div>`;}).join("")}</div>
+   <div class="mfoot"><button class="btn" data-act="cwback">返回</button></div>`;};
+const cwCard=m=>{UI.modal={type:"card",id:m.id,back:m.back||null};};
+Object.assign(ACT,{cwopen:d=>{if(!cwOK(d.v))return;UI.modal={type:"cwear",id:d.v,back:UI.modal&&UI.modal.back||null};AU.sfx("ui");render();},cwback:()=>{const m=UI.modal;if(!m||m.type!=="cwear")return;cwCard(m);render();},
+ cwput:d=>{const m=UI.modal,f=G.F[d.id];if(!m||m.type!=="cwear"||!f||!cwOK(m.id))return;const id=m.id,cur=scList(G,f),i=Math.min(+d.v,cur.length);
+  if(cur[i]===id){f.scards=cur.filter(x=>x!==id);UI.scd=null;AU.sfx("ui");toast(`卸下卡片 · ${f.name}`);save();render();return;}
+  if(cur.includes(id))return;const NL=cur.slice();NL[i]=id;const F2=NL.filter(Boolean).slice(0,scSlots(f)),df=scDiff(G,f,F2);if(G.cash<df.fee){toast(`钱不够，还差 ${fmt(df.fee-G.cash)}`);return;}
+  G.cash-=df.fee;const h=scHolder(G,id);if(h&&h.id!==f.id)h.scards=h.scards.filter(x=>x!==id);f.scards=F2;UI.scd=null;AU.sfx("wear");buzz(12);toast(`装备${CARDS[id].t} · ${f.name}${df.fee?" · 支付 "+fmt(df.fee):""}`);save();cwCard(m);render();}});

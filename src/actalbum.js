@@ -198,7 +198,7 @@ function abMount(){const V=abEl(),M=UI.modal;if(!V){if(ASP.k&&!(M&&M.type==="cam
   let wl=0;V.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();const n=performance.now();if(n-wl<170)return;wl=n;abTo(Math.max(0,Math.min(M.K.length-1,V._i+(e.deltaY>0?1:-1))));},{passive:false});
   V.addEventListener("keydown",e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){e.preventDefault();abTo(V._i+d);}});
   LOOPS.add(t=>{if(abEl()===V)abPaint(t);});startLoops();abPaint();}
-{const _r=render;render=function(){const r=_r.apply(this,arguments);try{abMount();abGainShow();}catch(e){console.warn("album",e);}return r;};}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{abMount();abGainShow();const x=document.querySelector(".m-campacts .abx");if(x){let y=0,e=x;while(e&&!e.classList.contains("modal")){y+=e.offsetTop;e=e.offsetParent;}x.style.setProperty("--abh",Math.max(0,y-8)+"px");}}catch(e){console.warn("album",e);}return r;};}
 Object.assign(ACT,{abview:d=>{SETTINGS.actView=d.v;saveSettings();if(d.v==="grid")asStop();AU.sfx("abflip");render();},
   abgo:d=>{const V=abEl();if(V)abTo(Math.max(0,Math.min(V.children.length-1,(V._i||0)+(+d.v))));},
   /* play: the sleeve jumps, then the activity runs exactly as it did after the old "confirm" */

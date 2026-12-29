@@ -16,7 +16,7 @@ function bnTick(now){const c=BN.cv;if(!c||!c.isConnected||!BN.L.length){BN.on=0;
   for(const p of BN.L){p.t+=dt;if(p.t<0)continue;p.vy+=p.g*dt;p.vx*=1-1.6*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const k=p.t/p.T;if(k>=1)continue;if(k>.72&&Math.floor(p.t*30)%2)continue;x.drawImage(p.s,Math.round(p.x-p.s.width/2+(p.g<60?Math.sin(p.t*7+p.q)*2:0)),Math.round(p.y-p.s.height/2));}
   BN.L=BN.L.filter(p=>p.t<p.T);requestAnimationFrame(bnTick);}
 /* ---------- keys ---------- */
-const bnKey=t=>{const e=t&&t.closest&&t.closest("button,summary,[role=button],.fcard,.pcard [data-id]");if(!e||e.disabled||e.classList.contains("vtap")||e.closest(".rmctl"))return null;const r=e.getBoundingClientRect();return r.width*r.height>innerWidth*innerHeight*.5?null:e;};
+const bnKey=t=>{const e=t&&t.closest&&t.closest("button,summary,[role=button],.fcard,.pcard [data-id]");if(!e||e.disabled||e.classList.contains("vtap")||e.closest(".rmctl"))return null;/* v1.91.587 (Man, 29 Dec: "poke somebody and it bounces and shrinks"): the whole camp picture was pressed in like a key. A picture is not a key */if(e.tagName==="CANVAS")return null;const r=e.getBoundingClientRect();return r.width*r.height>innerWidth*innerHeight*.5?null:e;};
 const bnSpring=(e,k=1)=>mcAnim(e,[{scale:`${1-.05*k} ${1-.075*k}`},{scale:`${1+.055*k} ${1+.075*k}`,offset:.38},{scale:`${1-.02*k} ${1-.025*k}`,offset:.68},{scale:"1 1"}],{duration:300,easing:"ease-out"});
 const bnTwin=e=>{if(e.isConnected)return e;const D=e.dataset;if(!D||!D.act)return null;return [...document.querySelectorAll(`[data-act="${CSS.escape(D.act)}"]`)].find(q=>q.dataset.v===D.v&&q.dataset.id===D.id)||null;};
 {let dn=null,A=null;const up=()=>{if(A){try{A.cancel();}catch(x){}}A=null;const e=dn;dn=null;return e;};

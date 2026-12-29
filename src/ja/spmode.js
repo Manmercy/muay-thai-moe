@@ -83,7 +83,7 @@ spHubHTML=function(){const o=arenaOpen(G),P=pvpS(G),pl=Math.max(0,(P.max||PVP_DA
   return `<section class="px card sphub s2"><p class="cu-n">カレンダー外の試合。週も体力も減らない</p><div class="s2ms">
     ${T(o.pvp,"pvpopen","fight",`<span class="s2fs">${sh}</span>`,"シャドウバトル",o.pvp?`レーティング ${s2N(P.r|0)}`:"",o.pvp&&pl?`残り ${pl}`:"")}
     ${T(o.raid,"raidopen","",`<img class="s2bo" src="${ASSET}${B?B.img:"npc_gang_silver.webp"}" alt="">`,"タッグボス",o.raid?esc(rdName(G,B)):"1年目のシーズン終了後に解放",rl?`残り ${rl}`:"")}
-    ${lg?T(1,"ladopen","month",s2Pic("sp_chest","big"),"マスターリーグ",`${ladStars(M)}/36 スター · 最終週：${LG_WEEKS[1]}`,""):o.league?T(0,"","",s2Pic("sp_chest","big"),"マスターリーグ",`開始 第${LG_WEEKS[0]}–${LG_WEEKS[1]}`,""):""}
+    ${lg?T(1,"ladopen","month",s2Pic("sp_chest","big"),"マスターリーグ",`${ladStars(M)}/36 スター · 最終週：${LG_WEEKS[1]}`,""):o.league?T(0,"","",s2Pic("sp_chest","big"),"マスターリーグ",`解放：第${LG_WEEKS[0]}–${LG_WEEKS[1]}`,""):""}
     ${dream&&o.lad?T(1,"dreamopen","",`<img class="s2bo" src="${faceSrc("coach")}" alt="">`,"チャイじいちゃんの夢",esc(DR_LV[drS(G).lvl||1].n),""):""}</div>
     ${o.pvp?s2GoalHTML("pvp"):""}${o.raid||lg||o.lad?s2GoalHTML("tower"):""}</section>`;};
 

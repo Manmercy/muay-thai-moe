@@ -2,11 +2,13 @@
    One student, the whole loop: Khing, 18, three jobs in, three jobs out. A letter asks for her (never a card on the home picture); take her or not, with what it costs in sight.
    Then three light episodes about five weeks apart, one decision each, and four ways it can end: a junior fighter of ours, the assistant teacher, the regular who opens a shop — or she
    leaves (or was never let in) and one day stands in the other corner. Her sprite is an existing one dyed ginger; no number of a bout is touched. State: G.kh. */
-const KH_N="キン",KH_HUE=26,KH_ID="npc_khing",khF={id:KH_ID,sprite:"npc1",tintHue:KH_HUE};
+const KH_N="キン",KH_ID="npc_khing",khF={id:KH_ID,sprite:"khing"}; /* v1.91.587: her own art (Man, 28 Dec) — four portraits and a sheet, instead of a dyed npc1 */
 const kh=G=>G&&G.kh,khIn=G=>!!(kh(G)&&["in","rook","teach"].includes(G.kh.st));
 /* her pixel figure on the stage when nobody else is up there */
-let KH_URL="";function khFig(win){try{const s=sheetFor(khF);if(!KH_URL&&s&&s.toDataURL)KH_URL=s.toDataURL();}catch(e){}return {sheet:KH_URL||"npc1_sheet.webp",win:!!win};}
-const khS=(t,o)=>({n:"npc",who:KH_N,show:[],t,...(o||{})}),khNar=(t,o)=>({n:"nar",t,...(o||{})}),khUp=win=>({inject:()=>{if(UI.scene)UI.scene.fig=khFig(win);return [];}});
+let KH_URL="";function khFig(win){try{const s=sheetFor(khF);if(!KH_URL&&s&&s.toDataURL)KH_URL=s.toDataURL();}catch(e){}return {sheet:KH_URL||"khing_sheet.webp",win:!!win};}
+const khS=(t,o)=>({n:"npc",who:KH_N,show:[],t,...(o||{})}),khNar=(t,o)=>({n:"nar",t,...(o||{})}),khUp=()=>({inject:()=>[]});
+/* saves from before keep her and only change her picture */
+{const _f=fixSave;fixSave=function(g){const r=_f.apply(this,arguments);try{const q=r&&r.F?r:g,K=q&&q.kh;for(const id of [KH_ID,K&&K.rk]){const f=id&&q.F&&q.F[id];if(f&&f.sprite==="npc1"){f.sprite="khing";delete f.tintHue;}}}catch(e){}return r;};}
 const khAdd=(o)=>G2=>{const K=G2.kh;for(const k in o)K[k]=(K[k]||0)+o[k];K.at=gameWeek(G2);};
 /* ---------- the letter ---------- */
 function khWeekly(G){if(!G||G.casual||G.ended)return;const now=gameWeek(G),K=G.kh;
@@ -15,7 +17,7 @@ function khWeekly(G){if(!G||G.casual||G.ended)return;const now=gameWeek(G),K=G.k
   if(K.st==="mail"&&now-K.at>7){K.st="no";K.at=now;}
   if((K.st==="no"||K.st==="left")&&!K.np&&now-K.at>=(K.st==="no"?14:7))khRival(G);
   if(K.st==="shop"&&now-K.at>=4){K.at=now;K.sp=(K.sp||0)+1;G.cash+=1500;G.log=G.log||[];G.log.push("キンがかき氷屋で売るジムのシャツを注文 +฿1,500");}
-  if(K.st==="rook"&&!K.rk&&typeof rkOn==="function"&&rkOn(G)&&typeof rkNew==="function"){try{const k=rkNew(G,Math.min(7,3+Math.floor((now-K.at)/20)),"walk"),f=G.F[k.id];f.name=f.full=KH_N;f.sprite="npc1";f.tintHue=KH_HUE;k.loy=85;k.kh=1;K.rk=k.id;}catch(e){}}}
+  if(K.st==="rook"&&!K.rk&&typeof rkOn==="function"&&rkOn(G)&&typeof rkNew==="function"){try{const k=rkNew(G,Math.min(7,3+Math.floor((now-K.at)/20)),"walk"),f=G.F[k.id];f.name=f.full=KH_N;f.sprite="khing";k.loy=85;k.kh=1;K.rk=k.id;}catch(e){}}}
 {const _m=mailWeekly;mailWeekly=function(g){const r=_m.apply(this,arguments);try{khWeekly(g);}catch(e){console.warn("khing",e);}return r;};
  const _a=campMailAct;campMailAct=function(m){if(m.ev!=="kh"||m.done||m.expired)return _a.apply(this,arguments);return `<div class="khm"><canvas width="96" height="96" data-khing="1"></canvas><button class="btn khb" data-act="khans" data-id="${m.id}" data-v="yes"><b>${"受け入れる"}</b><small>${"生徒2人がクラス替えを希望 · でも闘志は抜群"}</small></button><button class="btn khb" data-act="khans" data-id="${m.id}" data-v="no"><b>${"受けない"}</b><small>${"クラスは今までどおり平和"}</small></button></div>`;};
  const _c=mountCanvases;mountCanvases=function(){const r=_c.apply(this,arguments);document.querySelectorAll("canvas[data-khing]").forEach(cv=>{if(cv._k)return;cv._k=1;const x=cv.getContext("2d");const go=()=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingEnabled=true;drawFrame(x,sheetFor(khF),ROW.idle,Math.floor(performance.now()/260)%4,cv.width/2,cv.height*.95,cv.height*.95,false);requestAnimationFrame(go);};go();});return r;};}
@@ -24,32 +26,32 @@ ACT.khans=d=>{const m=(G.mail||[]).find(x=>x.id===d.id);if(!m||m.done||!G.kh)ret
   playScene([khUp(),khNar("朝七時。門は開いているのに、誰かがジムの柵を乗り越えてきた"),khS("門、開いてたの？…まあいいや。あたしはキン。チャンピオンになりに来た"),{n:"coach",t:"何がチャンピオンだ、準備運動もまだだろう"},khS("準備運動ならしたよ。柵を登ったから"),khNar("その午後、二人がクラス替えを希望した。でもクルー・デーンが今月初めて笑った · 生徒 −2",{show:[]})],()=>{AU.startMusic("hub");render();},{bg:"gym",look:"train"});};
 /* ---------- the other corner ---------- */
 function khRival(G){const K=G.kh,L=roster(G);if(!L.length||G.F[KH_ID])return;const me=L.slice().sort((a,b)=>ovr(b.a)-ovr(a.a))[Math.min(1,L.length-1)],rng=mulberry32((G.seed||1)*31+gameWeek(G)),f=baseFighter(KH_ID,mkNPC(KH_ID,KH_N,me.div,Math.max(5,Math.min(17,Math.round(ovr(me.a)-1))),rng,3));
-  f.sprite="npc1";f.tintHue=KH_HUE;f.met=true;f.gymName="ペッラーンナージム";f.lvl=Math.max(1,(me.lvl||1)-1);G.F[KH_ID]=f;if(G.rank&&G.rank[f.div]&&!G.rank[f.div][KH_ID])G.rank[f.div][KH_ID]={pts:0,w:0,l:0,d:0};K.np=1;
+  f.sprite="khing";f.met=true;f.gymName="ペッラーンナージム";f.lvl=Math.max(1,(me.lvl||1)-1);G.F[KH_ID]=f;if(G.rank&&G.rank[f.div]&&!G.rank[f.div][KH_ID])G.rank[f.div][KH_ID]={pts:0,w:0,l:0,d:0};K.np=1;
   const m=addMail(G,{kind:"quest",q:"challenge",npc:KH_ID,from:KH_N+" · ペットラーンナージム",title:K.st==="no"?"あたしのこと、覚えてる？":"前のジムへ",body:K.st==="no"?"母さんの手紙で頼んだのに断られた、あの子だよ。怒ってない、むしろ感謝してる。じゃなきゃここまで頑張れなかった。市場の裏で会おう。一番強い人を連れてきて":"あの一か月のトイレ掃除で、足がすごく強くなったんだよ、知ってた？どこまで来たか見せたい。市場の裏で待ってる。手加減はなし。したら分かるから",pay:6000,exp:G.week+6});K.mid=m.id;}
 /* ---------- the three episodes and how it ends ---------- */
 const khDue=(G,ep,w)=>khIn(G)&&G.kh.st==="in"&&G.kh.ep===ep&&gameWeek(G)-G.kh.at>=w&&!(G.region&&G.region.trip);
 const khEnd=K=>K.r>=4?"left":K.c>=3?"shop":K.h>=4?"rook":K.t>=3?"teach":K.h>=K.t?"rook":"shop";
 const khSet=(st,fx)=>({inject:G2=>{G2.kh.st=st;G2.kh.at=gameWeek(G2);if(fx)fx(G2);return [];}});
 EVENTS.push(
- {id:"kh_ep1",look:"train",bg:"gym",pri:3,when:G=>khDue(G,0,4)&&inCamp(G,"kati"),steps:[khUp(),khNar("一番大きなサンドバッグが庭の真ん中に転がっている。横でキンが知らん顔"),khS("勝手に落ちたんだよ…あたしが四百回蹴ったあとに"),{n:"kati",f:"surprised",t:"四百回も！？…じゃなくて、いけませんよ！"},{n:"coach",t:"あの鉄のフックは二十年もった。この子は来てたった一か月。さて、誰が面倒を見る？"},
+ {id:"kh_ep1",look:"train",bg:"gym",pri:3,when:G=>khDue(G,0,4)&&inCamp(G,"kati"),steps:[khUp(),khNar("一番大きなサンドバッグが庭の真ん中に転がっている。横でキンが知らん顔"),khS("勝手に落ちたんだよ…あたしが四百回蹴ったあとに",{img:"khing_sad"}),{n:"kati",f:"surprised",t:"四百回も！？…じゃなくて、いけませんよ！"},{n:"coach",t:"あの鉄のフックは二十年もった。この子は来てたった一か月。さて、誰が面倒を見る？"},
   {inject:G2=>[{choice:[
-   {t:"クルー・デーンが直々に (上達は早い · でも命令は嫌い)",fx:khAdd({h:2,r:1,ep:1}),then:[khS("五時？毎日五時？…先生、心ってもんある？"),{n:"coach",t:"あるさ、左側にな。当ててみろ"}]},
+   {t:"クルー・デーンが直々に (上達は早い · でも命令は嫌い)",fx:khAdd({h:2,r:1,ep:1}),then:[khS("五時？毎日五時？…先生、心ってもんある？",{img:"khing_angry"}),{n:"coach",t:"あるさ、左側にな。当ててみろ"}]},
    {t:"カティに頼む (カティの疲労 +6 · キンが心を開く)",fx:G3=>{khAdd({h:1,t:1,ep:1})(G3);G3.F.kati.fatigue=Math.min(100,(G3.F.kati.fatigue||0)+6);add(G3,"kati","bond",1);},then:[{n:"kati",f:"happy",t:"はい！…でも蹴りは二百回までですよ"},khS("三百"),{n:"kati",f:"pout",t:"二百五十！"}]},
-   ...(G2.cash>=2000?[{t:"一般クラスで続ける (フック修理 ฿2,000 · 本人は気楽)",fx:G3=>{khAdd({c:2,ep:1})(G3);G3.cash-=2000;},then:[khS("このクラス、おばちゃんが多いね。ニットおばさんの蹴り、あたしより強い")]}]:[])]}]}]},
- {id:"kh_ep2",look:"train",bg:"gym",pri:3,when:G=>khDue(G,1,5),steps:[khUp(),khNar("棚から古いグローブが六組消えた。毎晩、大きな袋をさげて出ていくキンを見た人がいる"),khNar("橋の下までついて行くと、大きすぎるグローブの子どもが八人、曲がった列で並んでいた。前に立つのはキン",{bg:"river"}),khS("ガード高く！もっと高く！…あ、マネージャー。返すつもりだったんだって、ほんとに"),khS("この子たち、月謝が払えないんだ。あたしも昔は柵の外から見てた"),
+   ...(G2.cash>=2000?[{t:"一般クラスで続ける (フック修理 ฿2,000 · 本人は気楽)",fx:G3=>{khAdd({c:2,ep:1})(G3);G3.cash-=2000;},then:[khS("このクラス、おばちゃんが多いね。ニットおばさんの蹴り、あたしより強い",{img:"khing_smile"})]}]:[])]}]}]},
+ {id:"kh_ep2",look:"train",bg:"gym",pri:3,when:G=>khDue(G,1,5),steps:[khUp(),khNar("棚から古いグローブが六組消えた。毎晩、大きな袋をさげて出ていくキンを見た人がいる"),khNar("橋の下までついて行くと、大きすぎるグローブの子どもが八人、曲がった列で並んでいた。前に立つのはキン",{bg:"river"}),khS("ガード高く！もっと高く！…あ、マネージャー。返すつもりだったんだって、ほんとに",{img:"khing_sad"}),khS("この子たち、月謝が払えないんだ。あたしも昔は柵の外から見てた",{img:"khing_sad"}),
   {inject:G2=>[{choice:[
-   {t:"返して、一か月トイレ掃除 (規律は守られる · でも怒る)",fx:khAdd({h:1,r:2,ep:1}),then:[khS("…いいよ。でもここのトイレ、橋の下より汚いからね。言っとくけど")]},
-   ...(G2.cash>=3000?[{t:"グローブ六組はあげる (−฿3,000 · 彼女は忘れない)",fx:G3=>{khAdd({t:2,r:-1,ep:1})(G3);G3.cash-=3000;},then:[khS("マジで？怒らないの？…そういうの、どうしていいか分かんない")]}]:[]),
+   {t:"返して、一か月トイレ掃除 (規律は守られる · でも怒る)",fx:khAdd({h:1,r:2,ep:1}),then:[khS("…いいよ。でもここのトイレ、橋の下より汚いからね。言っとくけど",{img:"khing_angry"})]},
+   ...(G2.cash>=3000?[{t:"グローブ六組はあげる (−฿3,000 · 彼女は忘れない)",fx:G3=>{khAdd({t:2,r:-1,ep:1})(G3);G3.cash-=3000;},then:[khS("マジで？怒らないの？…そういうの、どうしていいか分かんない",{img:"khing_sad"})]}]:[]),
    ...(G2.cash>=5000?[{t:"子どもたちを土曜の練習に招く (−฿5,000 · 評判 +1)",fx:G3=>{khAdd({t:3,ep:1})(G3);G3.cash-=5000;G3.rep=(G3.rep||0)+1;},then:[{n:"coach",bg:"gym",t:"今週の土曜は八人、来週は二十人…飯をおごるってのは冗談だぞ"},khS("あいつらにはもう言ってあるから")]}]:[])]}]}]},
- {id:"kh_ep3",look:"train",bg:"gym",pri:3,when:G=>khDue(G,2,5),steps:[khUp(),khNar("ジムの前に縁日の新しいポスター。第三試合：キン・シリチャイ。ジムの誰も知らなかった"),{n:"coach",t:"誰がわしの名前でサインした？わしのサインはもっときれいだぞ"},khS("もう何か月も練習したんだよ！来週、市場の奥のお寺で…見に来る？それとも止める？"),
+ {id:"kh_ep3",look:"train",bg:"gym",pri:3,when:G=>khDue(G,2,5),steps:[khUp(),khNar("ジムの前に縁日の新しいポスター。第三試合：キン・シリチャイ。ジムの誰も知らなかった"),{n:"coach",t:"誰がわしの名前でサインした？わしのサインはもっときれいだぞ"},khS("もう何か月も練習したんだよ！来週、市場の奥のお寺で…見に来る？それとも止める？",{img:"khing_angry"}),
   {choice:[
-   {t:"セコンドにつくよ (実戦の経験 · 負けるかも)",fx:khAdd({h:3,ep:1}),then:[{inject:G2=>{const w=G2.kh.h>=4;G2.kh.won=w?1:0;if(UI.scene)UI.scene.fig=khFig(w);return w?[khNar("三ラウンド目。膝を二発もらったキンはニヤリと笑い、相手がリング中央に座り込むまで蹴った",{bg:"fair",show:[]}),khS("見た！？見たよね！？誰かうちの母さんに電話して！")]:[khNar("キンは判定負け。人生で初めて、黙ってリングを下りた",{bg:"fair",show:[]}),khS("…先生、明日は朝五時だよね")];}}]},
-   {t:"まだ早い。まず準備を (安全 · でも面目を失う)",fx:khAdd({h:1,r:2,ep:1}),then:[khS("市場じゅうがあたしの試合を知ってるんだよ！…わかった、出ないよ、出なきゃいいんでしょ")]},
-   {t:"自分のことは自分で決めな (一度自分で考えさせる)",fx:khAdd({c:1,t:1,r:-1,ep:1}),then:[khS("…そんなこと言われたの、初めて。ちょっと考えさせて"),khNar("結局キンは縁日に行った。でもお母さんの店の手伝いで。全試合を応援して声をからした",{bg:"fair",show:[]})]}]}]},
- {id:"kh_rook",look:"train",bg:"gym",pri:4,when:G=>khDue(G,3,5)&&khEnd(G.kh)==="rook",steps:[khUp(),khNar("柵を乗り越えてきた日から五か月。今日のキンは、門から入ってきた"),khS("マネージャー、あたしを正式にこのジムの選手にして…ちゃんと頼むことだってできるんだから"),{n:"coach",t:"その言葉を五か月待ってた…誰にも言うなよ"},khUp(1),khNar("キンがシリチャイジムの後輩になりました · 評判 +1",{show:[]}),khSet("rook",G2=>{G2.rep=(G2.rep||0)+1;})]},
+   {t:"セコンドにつくよ (実戦の経験 · 負けるかも)",fx:khAdd({h:3,ep:1}),then:[{inject:G2=>{const w=G2.kh.h>=4;G2.kh.won=w?1:0;if(UI.scene)UI.scene.fig=khFig(w);return w?[khNar("三ラウンド目。膝を二発もらったキンはニヤリと笑い、相手がリング中央に座り込むまで蹴った",{bg:"fair",show:[]}),khS("見た！？見たよね！？誰かうちの母さんに電話して！",{img:"khing_smile"})]:[khNar("キンは判定負け。人生で初めて、黙ってリングを下りた",{bg:"fair",show:[]}),khS("…先生、明日は朝五時だよね",{img:"khing_sad"})];}}]},
+   {t:"まだ早い。まず準備を (安全 · でも面目を失う)",fx:khAdd({h:1,r:2,ep:1}),then:[khS("市場じゅうがあたしの試合を知ってるんだよ！…わかった、出ないよ、出なきゃいいんでしょ",{img:"khing_angry"})]},
+   {t:"自分のことは自分で決めな (一度自分で考えさせる)",fx:khAdd({c:1,t:1,r:-1,ep:1}),then:[khS("…そんなこと言われたの、初めて。ちょっと考えさせて",{img:"khing_sad"}),khNar("結局キンは縁日に行った。でもお母さんの店の手伝いで。全試合を応援して声をからした",{bg:"fair",show:[]})]}]}]},
+ {id:"kh_rook",look:"train",bg:"gym",pri:4,when:G=>khDue(G,3,5)&&khEnd(G.kh)==="rook",steps:[khUp(),khNar("柵を乗り越えてきた日から五か月。今日のキンは、門から入ってきた"),khS("マネージャー、あたしを正式にこのジムの選手にして…ちゃんと頼むことだってできるんだから",{img:"khing_smile"}),{n:"coach",t:"その言葉を五か月待ってた…誰にも言うなよ"},khUp(1),khNar("キンがシリチャイジムの後輩になりました · 評判 +1",{show:[]}),khSet("rook",G2=>{G2.rep=(G2.rep||0)+1;})]},
  {id:"kh_teach",look:"train",bg:"gym",pri:4,when:G=>khDue(G,3,5)&&khEnd(G.kh)==="teach",steps:[khUp(),khNar("土曜の朝、庭は子どもでいっぱい。列の前に立っているのはクルー・デーンじゃない"),khS("ガード高く！もっと高く！…キン先生が見てるぞ！"),{n:"coach",t:"わしより声がでかい。ジムじゅうの耳がやられるぞ"},khNar("キンがアシスタントコーチになりました · 生徒 +3 · 評判 +1",{show:[]}),khSet("teach",G2=>{G2.stu=Math.min(studentCap(G2),students(G2)+3);G2.rep=(G2.rep||0)+1;})]},
- {id:"kh_shop",look:"train",bg:"market",pri:4,when:G=>khDue(G,3,5)&&khEnd(G.kh)==="shop",steps:[khUp(),khNar("市場の前に手書きの新しい看板：キンのかき氷、シリチャイの選手は半額"),khS("チャンピオンになりたかったわけじゃない。追い出されない場所がほしかっただけ…このジムは追い出さなかった"),{inject:G2=>[inCamp(G2,"mali")?{n:"mali",f:"happy",l:"casual",t:"赤シロップ二つください〜 …二つともマリのです"}:{n:"kati",f:"happy",l:"casual",t:"赤シロップを一つ！…本当に半額ですか？"}]},khNar("キンは一年分の月謝を前払い。毎月ジムのシャツも仕入れて売ってくれる · +฿12,000",{show:[]}),khSet("shop",G2=>{G2.cash+=12000;})]},
+ {id:"kh_shop",look:"train",bg:"market",pri:4,when:G=>khDue(G,3,5)&&khEnd(G.kh)==="shop",steps:[khUp(),khNar("市場の前に手書きの新しい看板：キンのかき氷、シリチャイの選手は半額"),khS("チャンピオンになりたかったわけじゃない。追い出されない場所がほしかっただけ…このジムは追い出さなかった",{img:"khing_smile"}),{inject:G2=>[inCamp(G2,"mali")?{n:"mali",f:"happy",l:"casual",t:"赤シロップ二つください〜 …二つともマリのです"}:{n:"kati",f:"happy",l:"casual",t:"赤シロップを一つ！…本当に半額ですか？"}]},khNar("キンは一年分の月謝を前払い。毎月ジムのシャツも仕入れて売ってくれる · +฿12,000",{show:[]}),khSet("shop",G2=>{G2.cash+=12000;})]},
  {id:"kh_left",look:"train",bg:"gym",pri:4,when:G=>khDue(G,3,5)&&khEnd(G.kh)==="left",steps:[khNar("キンのロッカーは空っぽ。紙が一枚貼ってあるだけ"),khNar("「怒ってない…ちょっとだけ怒ってる。リングで会おう。手加減なしで — キン」"),{n:"coach",t:"…字の汚さは相変わらずだな"},khNar("キンは別のジムへ行きました。いつかまた会えるかも"),khSet("left")]},
- {id:"kh_after",look:"train",bg:"market",pri:3,when:G=>!!(kh(G)&&G.kh.mid&&(G.mail||[]).some(m=>m.id===G.kh.mid&&m.done&&!m.declined&&!m.expired)),steps:[khUp(),khNar("翌日、キンが市場の前で待っていた。片手にかき氷を二つ持って"),khS("これ、あんたたちの分…おごり。毒なんて入ってないって。食べなよ"),khS("次はちゃんとリングでやろう。レフェリーつきで。そしたらズルできないから"),{n:"kati",f:"happy",l:"casual",t:"…ってことは、昨日はズルしたんですか？"},khNar("キンの大笑いに、屋台の列がいっせいに振り向いた · 評判 +1",{show:[]}),{inject:G2=>{G2.rep=(G2.rep||0)+1;G2.kh.fr=1;return [];}}]});
+ {id:"kh_after",look:"train",bg:"market",pri:3,when:G=>!!(kh(G)&&G.kh.mid&&(G.mail||[]).some(m=>m.id===G.kh.mid&&m.done&&!m.declined&&!m.expired)),steps:[khUp(),khNar("翌日、キンが市場の前で待っていた。片手にかき氷を二つ持って"),khS("これ、あんたたちの分…おごり。毒なんて入ってないって。食べなよ",{img:"khing_smile"}),khS("次はちゃんとリングでやろう。レフェリーつきで。そしたらズルできないから",{img:"khing_smile"}),{n:"kati",f:"happy",l:"casual",t:"…ってことは、昨日はズルしたんですか？"},khNar("キンの大笑いに、屋台の列がいっせいに振り向いた · 評判 +1",{show:[]}),{inject:G2=>{G2.rep=(G2.rep||0)+1;G2.kh.fr=1;return [];}}]});
 /* while she is one of ours she is in the yard like everybody else: always moving, usually jumping the queue */
 {const _y=campYard;campYard=function(ctx,g,t,S,P,L){try{if(g&&!L.area&&khIn(g)){(L.extra=L.extra||[]).push({y:142,f:()=>{const u=(t/5200)%2,q=u<1?u:2-u,x=150+q*44,mv=Math.floor(t/2600)%3!==2;caShadow(ctx,S,x-2,164,14);ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor(khF),mv?ROW.walk:ROW.knee,Math.floor(t/(mv?130:190))%4,x*S,164*S,30*S,u>=1);}});}}catch(e){}return _y.apply(this,arguments);};}

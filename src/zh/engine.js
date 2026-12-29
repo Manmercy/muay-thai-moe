@@ -1378,7 +1378,7 @@ const CAMP_ACTIONS={
 /* v1.91.516 (playtest: "too much at once"): camps started from this version (G.lean.v 2) open one activity a week in year 1; older saves keep w1 */
 const W1_V2={run:3,promo:4,merit:5,repair:6,somtam:7,live:9};
 const w1Of=(G,a)=>{if(G.lean&&G.lean.v>=2)for(const k in W1_V2)if(CAMP_ACTIONS[k]===a)return W1_V2[k];return a.w1;};
-const campActLocked=(G,a)=>a.lk&&a.lk(G)?a.lk(G):w1Of(G,a)&&(G.season||1)===1&&G.week<w1Of(G,a)?`开放：第${w1Of(G,a)}周 `:a.yt&&!ytIn(G,a.yt)?"仅限PM2.5粉尘季":a.rep&&G.rep<a.rep?`名望 ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` 等级 ${a.fac[1]}`:""}`:"";
+const campActLocked=(G,a)=>a.lk&&a.lk(G)?a.lk(G):w1Of(G,a)&&(G.season||1)===1&&G.week<w1Of(G,a)?`开放：第${w1Of(G,a)}`:a.yt&&!ytIn(G,a.yt)?"仅限PM2.5粉尘季":a.rep&&G.rep<a.rep?`名望 ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` 等级 ${a.fac[1]}`:""}`:"";
 function doCampAction(G,k){const A=CAMP_ACTIONS[k];if(!A||G.campUsed||(A.cost>0&&G.cash<A.cost)||campActLocked(G,A))return null; /* v1.91.470 (Man): a free activity works even when the camp is in the red */G.cash-=A.cost;G.campUsed=k;const R=roster(G);let note="";
   if(k==="rest"){R.forEach(f=>f.fatigue=clamp(f.fatigue-4,0,100));note="大家都松了口气，全员疲劳 −4";}
   if(k==="ramfuk"){const t=typeof ramTeachDo==="function"?ramTeachDo(G):null;G.ramLastTeach=t;note=t?`${t.who}来教舞步：${RAM[t.k].name} · 拳馆学会新舞步，大家都能选用 · 全员士气 +2`:"今天没有老师能教";}

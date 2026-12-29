@@ -20,13 +20,15 @@ function ctDraw(ctx,t,S,P,POS){if(!ctOn(t))return false;const at=POS[CT.id];if(!
   P(bx,by+1,w*z,h-2,"#1b1230");P(bx+1,by,w*z-2,h,"#1b1230");P(bx+1,by+1,w*z-2,h-2,"#fff6e6");if(sd)P(sd>0?bx-1.5:bx+w*z,by+h/2-1.5,1.5,3,"#1b1230");else P(x0-1.5,by+h,3,1.5,"#1b1230");if(z===1||k>150){ctx.fillStyle="#1b1230";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(CT.tx,(bx+w/2)*S,(by+h/2+.8)*S);}ctx.restore();
   const f=G.F[CT.id];if(f&&typeof heartLv==="function"&&heartLv(f).lv>=3)for(let i=0;i<2;i++){const u=(k-120-i*160)/800;if(u>0&&u<1){const hx=x0+(i?7:-9)+Math.sin(u*6+i)*2,hy=y0-h-8-u*16;for(const [a,b,c] of [[0,0,2],[3,0,2],[0,1,5],[1,2,3],[2,3,1]])P(hx+a,hy+b,c,1,u>.8?"#ff9db0":"#ff4d6d");}}
   return true;}
-function ctFind(x,y){let best=null,bd=1e9;
-  for(const id in CT.pos){const p=CT.pos[id],sm=["d","cat","rooster","turtle","otter"].includes(id);if(!(G.F[id]||id==="c"||sm)||!Array.isArray(p)||typeof p[0]!=="number")continue;const cy=p[1]+(sm?5:21),dx=Math.abs(x-p[0])/(sm?12:15),dy=Math.abs(y-cy)/(sm?11:25);if(dx<=1&&dy<=1){const q=dx+dy*.5;if(q<bd){bd=q;best=id;}}}return best;}
+function ctFind(x,y,m=1){let best=null,bd=1e9;
+  for(const id in CT.pos){const p=CT.pos[id],sm=["d","cat","rooster","turtle","otter"].includes(id);if(!(G.F[id]||id==="c"||sm)||!Array.isArray(p)||typeof p[0]!=="number")continue;const cy=p[1]+(sm?5:21),dx=Math.abs(x-p[0])/(sm?12:15)/m,dy=Math.abs(y-cy)/(sm?11:25)/m;if(dx<=1&&dy<=1){const q=dx+dy*.5;if(q<bd){bd=q;best=id;}}}return best;}
+/* somebody who has nothing to say (visitors, the staff) stands here: the menu stays shut */
+const ctNear=(x,y)=>Object.values(CT.pos||{}).flatMap(p=>Array.isArray(p)&&Array.isArray(p[0])?p:[p]).some(p=>Array.isArray(p)&&typeof p[0]==="number"&&Math.abs(x-p[0])<16&&Math.abs(y-p[1]-21)<26);
 document.addEventListener("click",e=>{const cv=e.target&&e.target.closest&&e.target.closest('canvas.campcv[data-act="campmenu"]');if(!cv||!CT.pos||typeof G==="undefined"||!G||UI.modal||UI.scene)return;
   if(typeof HD!=="undefined"&&(HD.mode||performance.now()<HD.sup)){e.stopPropagation();e.preventDefault();return;} /* the end of a hold is not a tap */
   const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*320,py=(e.clientY-r.top)/r.height*180;if(typeof stfTap==="function"&&stfTap(px,py)||typeof gnTap==="function"&&gnTap(px,py)){e.stopPropagation();e.preventDefault();return;} /* Tani's table or shrine */
-  const best=ctFind(px,py);
-  if(!best)return;e.stopPropagation();e.preventDefault();CT.nh=0;if(CT.id!==best)CT.n=0;CT.id=best;CT.tx=ctWord(best);CT.t0=performance.now()+(mcRM()?0:70);if(typeof HD!=="undefined"&&!mcRM()){HD.pk={id:best,t0:performance.now()};if(G.flags&&!G.flags.hdTip&&++HD.tp>1){G.flags.hdTip=1;toast("キャラを長押しすると持ち上げられます");}}AU.resume();AU.sfx(best==="d"?"dog":best==="cat"?"cat":"whrise"+(3+CT.n%4));buzz(10);
+  const best=ctFind(px,py)||ctFind(px,py,1.5); /* v1.91.587: a finger that lands just beside her still means her, not the camp menu */
+  if(!best){if(ctNear(px,py)&&!UI.campMenu){e.stopPropagation();e.preventDefault();}return;}e.stopPropagation();e.preventDefault();CT.nh=0;if(CT.id!==best)CT.n=0;CT.id=best;CT.tx=ctWord(best);CT.t0=performance.now()+(mcRM()?0:70);if(typeof HD!=="undefined"&&!mcRM()){HD.pk={id:best,t0:performance.now()};if(G.flags&&!G.flags.hdTip&&++HD.tp>1){G.flags.hdTip=1;toast("キャラを長押しすると持ち上げられます");}}AU.resume();AU.sfx(best==="d"?"dog":best==="cat"?"cat":"whrise"+(3+CT.n%4));buzz(10);
   if(mcRM()&&typeof startLoops==="function"){startLoops();setTimeout(startLoops,1320);}},true);
 
 /* ---------- 2 hearts ---------- */

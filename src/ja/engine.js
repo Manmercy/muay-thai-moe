@@ -1378,7 +1378,7 @@ const CAMP_ACTIONS={
 /* v1.91.516 (playtest: "too much at once"): camps started from this version (G.lean.v 2) open one activity a week in year 1; older saves keep w1 */
 const W1_V2={run:3,promo:4,merit:5,repair:6,somtam:7,live:9};
 const w1Of=(G,a)=>{if(G.lean&&G.lean.v>=2)for(const k in W1_V2)if(CAMP_ACTIONS[k]===a)return W1_V2[k];return a.w1;};
-const campActLocked=(G,a)=>a.lk&&a.lk(G)?a.lk(G):w1Of(G,a)&&(G.season||1)===1&&G.week<w1Of(G,a)?`開始 第${w1Of(G,a)}週`:a.yt&&!ytIn(G,a.yt)?"PM2.5の煙害シーズンのみ":a.rep&&G.rep<a.rep?`名声 ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` レベル ${a.fac[1]}`:""}`:"";
+const campActLocked=(G,a)=>a.lk&&a.lk(G)?a.lk(G):w1Of(G,a)&&(G.season||1)===1&&G.week<w1Of(G,a)?`解放：第${w1Of(G,a)}週`:a.yt&&!ytIn(G,a.yt)?"PM2.5の煙害シーズンのみ":a.rep&&G.rep<a.rep?`名声 ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` レベル ${a.fac[1]}`:""}`:"";
 function doCampAction(G,k){const A=CAMP_ACTIONS[k];if(!A||G.campUsed||(A.cost>0&&G.cash<A.cost)||campActLocked(G,A))return null; /* v1.91.470 (Man): a free activity works even when the camp is in the red */G.cash-=A.cost;G.campUsed=k;const R=roster(G);let note="";
   if(k==="rest"){R.forEach(f=>f.fatigue=clamp(f.fatigue-4,0,100));note="みんなひと息ついた。全員の疲労 −4";}
   if(k==="ramfuk"){const t=typeof ramTeachDo==="function"?ramTeachDo(G):null;G.ramLastTeach=t;note=t?`${t.who}が型を教えた${RAM[t.k].name} · ジムが新しい型を習得、誰でも持っていける · 全員の士気 +2`:"今日は教えられるコーチがいない";}

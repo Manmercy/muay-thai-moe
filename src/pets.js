@@ -69,14 +69,15 @@ petsRowHTML=function(){const P=pv(G);if(!P.length)return "";const n=P.filter(p=>
   return `<button class="campact petbtn" data-act="petsopen"><span class="peticons">${P.slice(0,5).map(p=>petThumb(p.k)).join("")}</span><span><small>🐾 สัตว์เลี้ยงค่าย ${P.length} ตัว</small><b>${n?`เล่นได้อีก ${n} ตัว`:"เล่นครบแล้วสัปดาห์นี้ ✓"}</b></span></button>`;};
 const bar=(v,m,c)=>`<i class="pbar"><b style="width:${Math.round(100*Math.min(1,v/m))}%;background:${c}"></b></i>`;
 const joyC=p=>p.joy<30?"#e8434f":p.joy<60?"#f0a33a":"#5cc46a";
+/* v1.91.587 (Man, 29 Dec: "there should be a way to rename a pet"): there was one, folded away under "abilities and level". It sits next to the name now, and saving comes back here */
 /* v1.91.517 (Man): the pet window is a small popup. List: every pet at once, one line each — level, joy, one button.
    Then that pet's own popup: a wide gold "surprise me", the three games under it, and the rest folded. The keeper is hired in Camp › Staff. */
 XMODAL.pets=m=>{const P=pv(G);if(m.i!=null&&P[m.i]){const p=pst(G,P[m.i]),D=PX[p.k],done=p.wk===gameWeek(G),aw=away(G,p),tn=[3,6,10];
-    return {foot:false,body:`<div class="petdet"><div class="pdh">${petThumb(p.k,"big")}<div><h2>${esc(p.name)} <small>Lv.${p.lv}</small></h2><div class="pcj"><small>ความสุข</small>${bar(p.joy,100,joyC(p))}</div></div></div>
+    return {foot:false,body:`<div class="petdet"><div class="pdh">${petThumb(p.k,"big")}<div><h2>${esc(p.name)} <small>Lv.${p.lv}</small></h2><button class="btn sm petrn" data-act="petren" data-v="${m.i}">เปลี่ยนชื่อ</button><div class="pcj"><small>ความสุข</small>${bar(p.joy,100,joyC(p))}</div></div></div>
      ${aw?`<p class="pwarn">🏃 หนีไปทุ่งนา กลับสัปดาห์หน้า</p>`:done?`<p class="pkdone">${p.kw===gameWeek(G)?`${KEEPER_NAME}พาน้องไปเล่นแล้ว ✓`:"เล่นแล้วสัปดาห์นี้ ✓"}</p>`:`<button class="btn gold prand" data-act="petgo" data-v="${m.i}:r">สุ่มเล่น</button>
      <div class="pmodes">${D.modes.map((M,j)=>`<button class="btn" data-act="petgo" data-v="${m.i}:${j}"><b>${esc(M[0])}</b><small>${M[3]?`<i>฿${M[3]}</i> · `:""}ความสุข +${M[1]} · EXP +${M[2]}</small></button>`).join("")}</div>`}
      <details class="pmore"><summary>ความสามารถและเลเวล</summary><div class="pstat"><span>EXP</span>${bar(p.lv>=PMAX?1:p.xp,p.lv>=PMAX?1:needXP(p.lv),"#ffd34a")}<em>${p.lv>=PMAX?"MAX":`${p.xp}/${needXP(p.lv)}`}</em></div>
-     <ul class="ptal"><li><b>ทุกสัปดาห์</b> ${esc(D.pas(p))}</li>${p.joy<30?`<li>ตอนนี้เซ็งอยู่ ช่วยค่ายได้ครึ่งเดียว</li>`:""}${D.tal.map((t,j)=>`<li class="${p.lv>=tn[j]?"on":"off"}"><b>Lv.${tn[j]}</b> ${esc(t)}${p.lv>=tn[j]?"":" 🔒"}</li>`).join("")}${G.petLast&&G.petLast[p.k]?`<li>สัปดาห์ที่แล้ว: ${G.petLast[p.k]==="—"?"วันนี้ไม่ค่อยอยากช่วย 😴":esc(G.petLast[p.k])}</li>`:""}</ul><button class="btn sm ghost" data-act="petren" data-v="${m.i}">ตั้งชื่อใหม่</button></details>
+     <ul class="ptal"><li><b>ทุกสัปดาห์</b> ${esc(D.pas(p))}</li>${p.joy<30?`<li>ตอนนี้เซ็งอยู่ ช่วยค่ายได้ครึ่งเดียว</li>`:""}${D.tal.map((t,j)=>`<li class="${p.lv>=tn[j]?"on":"off"}"><b>Lv.${tn[j]}</b> ${esc(t)}${p.lv>=tn[j]?"":" 🔒"}</li>`).join("")}${G.petLast&&G.petLast[p.k]?`<li>สัปดาห์ที่แล้ว: ${G.petLast[p.k]==="—"?"วันนี้ไม่ค่อยอยากช่วย 😴":esc(G.petLast[p.k])}</li>`:""}</ul></details>
      <button class="btn sm ghost pback" data-act="petsopen">◂ สัตว์ทุกตัว</button></div>`};}
   return {foot:false,body:`<h2>🐾 สัตว์เลี้ยงค่าย</h2><p class="meta plead">เล่นได้ตัวละครั้งต่อสัปดาห์ · ยิ่งสุข ยิ่งช่วยค่ายมาก</p>
    <div class="petlist">${P.map((p0,i)=>{const p=pst(G,p0),aw=away(G,p),done=p.wk===gameWeek(G);return `<div class="petln${aw||done?" done":""}">${petThumb(p.k)}<div class="pln"><b>${esc(p.name)} <small>Lv.${p.lv}</small></b><span class="pcj"><small>ความสุข</small>${bar(p.joy,100,joyC(p))}</span></div><button class="btn sm ${aw||done?"ghost":"gold"}" data-act="petdet" data-v="${i}" aria-label="${esc(p.name)}">${aw?"หนีเที่ยว":done?"✓ แล้ว":"เล่น"}</button></div>`;}).join("")}</div>`};};
@@ -110,6 +111,7 @@ const petThumb=(k,cls)=>PET_ART.has(k)&&PSZ[k]?`<span class="psp ${cls||""}" sty
   if(res==="ok"){x.globalAlpha=1-ph2;x.fillStyle="#ff6a8a";const hx=cx+8,hy=fy-ph-6-ph2*30;x.fillRect(hx,hy,4,3);x.fillRect(hx-2,hy+2,8,3);x.fillRect(hx,hy+5,4,2);x.globalAlpha=1;}
   if(res==="no"){x.globalAlpha=1-ph2;x.fillStyle="#cfe2ff";x.font=`bold ${10+ph2*8}px "Pixelify Sans",sans-serif`;x.fillText("z",cx+10+ph2*10,fy-ph-ph2*30);x.globalAlpha=1;}
   if(res==="run")for(let i=0;i<4;i++){x.globalAlpha=.6;x.fillStyle="#e8d9b0";x.fillRect(cx-20-i*9-(t/40%6),fy-4-(i%2)*4,6,4);x.globalAlpha=1;}};}
+{const _c=ACT.closeModal;ACT.closeModal=function(){const m=UI.modal,q=UI.modalQ;if(m&&m.type==="petname"&&q&&q.type==="pets"){UI.modal=q;UI.modalQ=null;render();return;}return _c.apply(this,arguments);};}
 Object.assign(ACT,{
   /* v1.91.471: the pet answers in its own voice when you open it or play */
   petsopen:()=>{UI.modal={type:"pets"};render();},
