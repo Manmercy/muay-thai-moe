@@ -980,7 +980,7 @@ function roundFinish(F){const log=F.rlog,kd0=F.kd0;for(const s of [F.A,F.B])s.bu
      the player's corner mini-game in a live fight, an average corner for everyone else. */
   if(!F.over){aiCornerBack(F.B);if(!F.live)aiCornerBack(F.A);else F.A.skSpent=0;}
   for(const s of [F.A,F.B])if(s.ven)s.ven=Math.floor(s.ven/2); /* v1.91.279: venom halves at the bell */
-  for(const s of [F.A,F.B]){s.sta=clamp(s.sta+(s.brk||0)*(1+(s.crewRub||0)),0,100);if(s.f.hurt)s.hp+=s.f.hurt.rnd*hurtW(s);s.hp=clamp(s.hp+(F.ev?RND_REC_EV:RND_REC).b+s.f.a.dur*(F.ev?RND_REC_EV:RND_REC).d,0,Math.max(100,s.hp0||100));
+  for(const s of [F.A,F.B]){s.sta=clamp(s.sta+(s.brk||0)*(1+(s.crewRub||0)),0,100);if(s.f.hurt)s.hp+=s.f.hurt.rnd*hurtW(s);s.hp=clamp(s.hp+((F.ev?RND_REC_EV:RND_REC).b+s.f.a.dur*(F.ev?RND_REC_EV:RND_REC).d)*(1+(s.crewHp||0)),0,Math.max(100,s.hp0||100));
     } /* v1.89.1: corner mini-games are off — everyone gets her breath back between rounds again (16 + stamina×0.8, plus conditioning / fight prep / Fah's bonus); careSide/applyCare stay for a mini-game later */
   if(!F.over&&F.round>=F.rounds){F.over=true;const tA=F.cards.reduce((x,c)=>x+c[0],0),tB=F.cards.reduce((x,c)=>x+c[1],0);
     const pd=F.A.pts-F.B.pts;const tie=tA===tB;
@@ -1175,7 +1175,7 @@ const FACILITIES={
   aircon:{name:"練習場のエアコン",cost:[150000],desc:"毎年の暑季も全力で練習できる。エルニーニョの年も疲労が増えない · 暑季は電気代 ฿2,500/週",req:{week:20},prot:1},
   hall:{name:"チャイじいちゃんの栄誉コーナー",cost:[50000,80000],desc:"名声 +1.5 · 名声が下がりにくい · 士気 +1/週",req:{week:36}},
 };
-const facLocked=(G,k)=>{const lvq=FAC_LV_GATE[k]&&FAC_LV_GATE[k].find(([from,L])=>(G.fac[k]||0)>=from&&campLevel(G)<L);if(lvq)return `ジム Lv.${lvq[1]}`;const r=FACILITIES[k].req;if(!r)return "";if(r.lv&&campLevel(G)<r.lv)return `ジム Lv.${r.lv}`;if(r.rep&&G.rep<r.rep)return `名声 ${r.rep}`;if(r.week&&G.week<r.week&&!(G.season>1))return `第${r.week}週`;return "";};
+const facLocked=(G,k)=>{const lvq=FAC_LV_GATE[k]&&FAC_LV_GATE[k].find(([from,L])=>(G.fac[k]||0)>=from&&campLevel(G)<L);if(lvq)return `ジム Lv.${lvq[1]}`;if(FACILITIES[k].rg){const r=FACILITIES[k].rg,n=Object.values(((G.region||{}).belts||{})[r]||{}).filter(Boolean).length;return n>=4?"":`ベルト${{north:"北部",isan:"イサーン",central:"中部",south:"南部"}[r]} ${n}/4`;}const r=FACILITIES[k].req;if(!r)return "";if(r.lv&&campLevel(G)<r.lv)return `ジム Lv.${r.lv}`;if(r.rep&&G.rep<r.rep)return `名声 ${r.rep}`;if(r.week&&G.week<r.week&&!(G.season>1))return `第${r.week}週`;return "";};
 // v1.18: hired trainers, each with a speciality and a face (pixel NPC sprite)
 const STAFF={
   nok:{name:"ノック先生",role:"パンチのコーチ",pre:"punch",fee:4000,wage:1500,desc:"パンチ重視の練習効果 +10%"},
@@ -1642,11 +1642,11 @@ function applyResult(G,F,booking){
     if(me.camp==="player"&&res==="W")G.dust=(G.dust||0)+(/KO|น็อก/.test(r.type||"")?4:3); /* v1.58: stardust for wins · v1.87: +1 */
     if(!off){me.rec[res==="W"?"w":res==="L"?"l":"d"]++;me.form.unshift(res);me.form=me.form.slice(0,5);}if(!off&&me.camp==="player"){const had=hotForm(me);me.wst=res==="W"?(me.wst||0)+1:0;const T=hotTitle(me);G.log=G.log||[];
       if(!had&&hotForm(me))G.log.push(`🔥 ${me.name} が連勝 ${HOT_AT}試合、二つ名「${T.name}" · ${T.desc}`);else if(had&&!hotForm(me))G.log.push(`${me.name} が二つ名を失った「${T.name}」 · 取り戻すにはあと ${HOT_AT}連勝`);} /* v1.91.5 hot-form titles */me.lastFight=G.week;me.lastFightAbs=gameWeek(G);
-    me.fatigue=clamp(me.fatigue+(booking.ev?4:off?14:22),0,100);
+    me.fatigue=clamp(me.fatigue+(booking.ev?4:off?14:22)-(typeof crewAfter==="function"?crewAfter(G,me,booking,"rub","fat"):0),0,100);
     const s=side==="A"?A:B;
     if(me.camp==="player"&&!booking.ev){try{const M=G.ms=G.ms||{},P=(M.f=M.f||{}),p=P[me.id]=P[me.id]||{};const ko=res==="W"&&/KO|น็อก/.test(r.type||"");M.fights=(M.fights||0)+1;p.fights=(p.fights||0)+1;if(res==="W"){M.wins=(M.wins||0)+1;p.wins=(p.wins||0)+1;}if(ko){M.kos=(M.kos||0)+1;p.kos=(p.kos||0)+1;}M.landed=(M.landed||0)+(s.landed||0);if(res==="W"&&ovr(op.a)>ovr(me.a)+.5)M.upsets=(M.upsets||0)+1;p.landed=(p.landed||0)+(s.landed||0);M.pay=(M.pay||0)+Math.max(0,+(booking.pay||0)||0);}catch(e){}} /* v1.91.486 milestone counters (Duolingo-style "500 strikes landed") */
     if(r.towel&&side==="A"){if(s.hp<20&&!off)me.injury=Math.max(me.injury,1);me.morale=clamp(me.morale-8,0,100);} /* v1.88: the towel spares her — at most a week off, but it stings */
-    else if(s.hp<40&&!off&&mulberry32(F.seed+(side==="A"?1:2))()<(G.diff==="easy"&&me.camp==="player"?.25:.45)*(typeof careInjMul==="function"?careInjMul(me):1))me.injury=Math.max(me.injury,(G.diff==="easy"&&me.camp==="player"?1:2)+(s.hp<15?2:0)); /* v1.91.224 (Man): easy mode is the cosy one — fewer and shorter injuries for our fighters */
+    else if(s.hp<40&&!off&&mulberry32(F.seed+(side==="A"?1:2))()<(G.diff==="easy"&&me.camp==="player"?.25:.45)*(typeof careInjMul==="function"?careInjMul(me):1)*(1-(typeof crewAfter==="function"?crewAfter(G,me,booking,"cut","inj"):0)))me.injury=Math.max(me.injury,(G.diff==="easy"&&me.camp==="player"?1:2)+(s.hp<15?2:0)); /* v1.91.224 (Man): easy mode is the cosy one — fewer and shorter injuries for our fighters */
     if(res==="L"&&/KO|TKO/.test(r.type)&&!booking.pro&&!booking.ev)me.injury=Math.max(me.injury,booking.dm?1:G.diff==="easy"&&me.camp==="player"?2:3); // v1.37.1: a Death Match KO costs one week, not three
     if(booking.pd)me.injury=Math.min(me.injury,1); /* v1.91.556 Ploy's duel: a week off at most, for both */
     const pmods=passiveMods(me);if(traitOf(me)==="tt_laugh"&&res==="L"){pmods.moraleLoss+=1;for(const o of roster(G))if(o.id!==me.id)o.morale=clamp(o.morale+3,0,100);}if(isLov(G,me.id)&&lovSolo(G))pmods.moraleLoss+=.3;if(typeof friendPerk==="function"){const fp=friendPerk(me);pmods.lossXp+=fp.lossXp;pmods.moraleLoss+=fp.moraleLoss;}if(me.camp==="player"&&me.trust>=60)pmods.moraleLoss+=.25;if(typeof careOn==="function"&&careOn(me,"team"))pmods.moraleLoss+=.9;me.morale=clamp(me.morale+(res==="W"?10:res==="L"?-10*(1-Math.min(.9,pmods.moraleLoss)):2),0,100);
@@ -14237,10 +14237,12 @@ function weighHTML(b){if(!POSTER(b))return "";const me=G.F[b.a],op=G.F[b.b],C=WC
    - the corner crew (hired for the camp, paid a small retainer every week plus a fee for each fight they work)
    - a care team per fighter, opened by her rating (pay weekly while she has it, drop it any time)
    Nothing here is needed early on; every hook in the engine is a no-op when nobody is hired. */
+/* v1.91.586 (Man, 29 Dec: "make the corner team worth it"): all three together moved a fight from 50 to 51%. Now each one does two things you can point at, one in the fight and one the camp feels.
+   Measured with even fighters, 2,000 bouts a side: 3 rounds 55% (trained 59%), 5 rounds 57% (trained 61%). Prices stay. */
 const CREW={
- main:{name:"ムー兄さん",role:"チーフセコンド",fee:3000,wage:800,per:2250,fx:[.15,.25],desc:"インターバル指示の効果が上がる",lv:["+15%","+25%"]},
- cut:{name:"ピアクおじさん",role:"止血係",fee:2000,wage:400,per:1200,fx:[.5,.65],desc:"カットによる医師のストップが起きにくくなる",lv:["−50%","−65%"]},
- rub:{name:"シーおばさん",role:"リングサイドのマッサージ師",fee:2000,wage:400,per:1200,fx:[.10,.15],desc:"インターバルの回復が増える",lv:["+10%","+15%"]}};
+ main:{name:"ムー兄さん",role:"チーフセコンド",fee:3000,wage:800,per:2250,fx:[.3,.5],prep:[.02,.035],eff:[["命中","+2%","+3.5%"],["コーナー指示","+30%","+50%"]]},
+ cut:{name:"ピアクおじさん",role:"止血係",fee:2000,wage:400,per:1200,fx:[.5,.65],hp:[.5,.8],inj:[.3,.45],eff:[["休憩中のHP回復","+50%","+80%"],["試合後のケガ","−30%","−45%"]]},
+ rub:{name:"シーおばさん",role:"リングサイドのマッサージ師",fee:2000,wage:400,per:1200,fx:[.3,.5],fat:[6,10],eff:[["休憩中のスタミナ回復","+30%","+50%"],["試合後の疲労","−6","−10"]]}};
 const CREW_TRAIN=20000,CREW_AWAY=2;
 const crewOf=(G,k)=>(G.crew||{})[k]||null;
 const crewHas=(G,k)=>{const c=crewOf(G,k);return !!c&&!(c.awayAbs>absWeek(G));};
@@ -14251,8 +14253,10 @@ const crewPick=(G,b)=>(b&&b.crew?b.crew:crewBig(b)?Object.keys(CREW):["main"]).f
 const crewCost=(G,b)=>crewPick(G,b).reduce((s,k)=>s+CREW[k].per,0);
 function crewApply(G,S,b){if(!S||!b)return;const ks=crewPick(G,b);if(!ks.length)return;
   const lv=k=>crewOf(G,k).lv>=2?1:0;
-  if(ks.includes("main"))S.crewMain=CREW.main.fx[lv("main")];if(ks.includes("cut"))S.crewCut=CREW.cut.fx[lv("cut")];if(ks.includes("rub"))S.crewRub=CREW.rub.fx[lv("rub")];
+  if(ks.includes("main")){S.crewMain=CREW.main.fx[lv("main")];S.prep=(S.prep||0)+CREW.main.prep[lv("main")];}if(ks.includes("cut")){S.crewCut=CREW.cut.fx[lv("cut")];S.crewHp=CREW.cut.hp[lv("cut")];}if(ks.includes("rub"))S.crewRub=CREW.rub.fx[lv("rub")];
   if(!b.crewPaid){const c=crewCost(G,b);G.cash-=c;b.crewPaid=c;G.log.push(`コーナーチームの同行：${G.F[b.a]?G.F[b.a].name:""} (${ks.map(k=>CREW[k].role).join(" · ")}）料金 ${fmt(c)}`);}}
+/* after the bell: only somebody who really stood in that corner (the fee was paid) helps */
+const crewAfter=(G,f,b,k,q)=>{if(!f||f.camp!=="player"||!b||!b.crewPaid||!CREW[k][q])return 0;const L=b.crew||(crewBig(b)?Object.keys(CREW):["main"]);return L.includes(k)&&crewHas(G,k)?CREW[k][q][crewOf(G,k).lv>=2?1:0]:0;};
 function crewHire(G,k){const C=CREW[k];if(!C||crewOf(G,k)||G.cash<C.fee)return false;G.cash-=C.fee;G.crew=G.crew||{};G.crew[k]={lv:1,awayAbs:0};G.log.push(`${C.name} がコーナーチームに加わった（${C.role})`);return true;}
 function crewFire(G,k){if(!crewOf(G,k))return false;delete G.crew[k];return true;}
 function crewTrain(G,k){const c=crewOf(G,k);if(!c||c.lv>=2||c.awayAbs>absWeek(G)||G.cash<CREW_TRAIN)return false;G.cash-=CREW_TRAIN;c.lv=2;c.awayAbs=absWeek(G)+CREW_AWAY;G.log.push(`派遣：${CREW[k].name} を研修へ ${CREW_AWAY}週`);return true;}
@@ -14273,9 +14277,9 @@ const careInjMul=f=>careOn(f,"physio")?.7:1;
 
 function crewHTML(){const c0=G.crew||{};
   return `<h3>コーナーチーム</h3><p class="meta">インターバルに選手とコーナーに立つ · トレーナー枠は使わない · 毎週の料金と、連れて行く試合ごとの料金がかかる · 試合プランで試合ごとに誰を連れて行くか選べる（初期設定：大きな試合は全員、普通の試合はチーフセコンド）</p>
-   <div class="crews">${Object.entries(CREW).map(([k,C])=>{const c=c0[k],lv=c?c.lv:0,away=c&&c.awayAbs>absWeek(G),v=x=>C.lv[x].replace(/^[+−]/,"");
+   <div class="crews">${Object.entries(CREW).map(([k,C])=>{const c=c0[k],lv=c?c.lv:0,away=c&&c.awayAbs>absWeek(G);
     /* v1.91.578 (Man: "do they have levels?"): one row each — who, how far along, what it does now and next, what it costs */
-    return `<div class="crw${c?" on":""}"><img src="${ASSET}staff_${k}_face.webp" alt="" loading="lazy"><div><b>${C.name} <small>${C.role}</small></b><p>${C.desc} <em>${v(lv>=2?1:0)}</em>${lv<2?` <i>▸ 2段階目 ${v(1)}</i>`:""}</p><p class="w">${fmt(C.wage)}/週 · ${fmt(C.per)}/試合</p></div>
+    return `<div class="crw${c?" on":""}"><img src="${ASSET}staff_${k}_face.webp" alt="" loading="lazy"><div><b>${C.name} <small>${C.role}</small></b>${C.eff.map(e=>`<p>${e[0]} <em>${e[lv>=2?2:1]}</em>${lv<2?` <i>▸ ${e[2]}</i>`:""}</p>`).join("")}<p class="w"><span>${`${fmt(C.wage)}/週`}</span> <span>${`${fmt(C.per)}/試合`}</span></p></div>
      <div class="crb">${typeof cuPips==="function"?cuPips(lv,2):""}${c?`${away?`<small>研修中</small>`:lv<2?`<button class="btn sm gold" data-act="crewtrain" data-v="${k}" ${G.cash<CREW_TRAIN?"disabled":""}>研修 ${fmt(CREW_TRAIN)}</button>`:""}<button class="linkbtn" data-act="crewfire" data-v="${k}">解雇</button>`:`<button class="btn sm gold" data-act="crewhire" data-v="${k}" ${G.cash<C.fee?"disabled":""}>雇う ${fmt(C.fee)}</button>`}</div></div>`;}).join("")}</div>${careTeamHTML()}`;}
 function crewPlanHTML(b){const ks=Object.keys(G.crew||{});if(!ks.length||!b)return "";const pick=crewPick(G,b);
   return `<h3>この試合のコーナーチーム</h3><div class="tgrid three">${ks.map(k=>{const ok=crewHas(G,k);return `<button data-act="crewtog" data-id="${b.id}" data-v="${k}" aria-pressed="${pick.includes(k)}" ${ok?"":"disabled"}>${CREW[k].role}${ok?"":" （研修中）"}</button>`;}).join("")}</div><p class="meta tdesc">この試合の料金 ${fmt(crewCost(G,b))}${b.crewPaid?" （支払い済み）":""}</p>`;}
@@ -22103,11 +22107,11 @@ const SC_THEME={
   ploy:{tr:["punch","power","speed"],fk:"crit",w:"punch",txt:"パンチのクリティカル"},
   fah:{tr:["elbow","power","speed"],fk:"clutch",txt:"体力が低いと精度アップ"},
   prod_B:{tr:["elbow","counter"],fk:"ctr",txt:"カウンター"},
-  pailin:{tr:["iq","comp"],fk:"corner",txt:"インターバル指示"},
+  pailin:{tr:["iq","comp"],fk:"corner",txt:"コーナー指示"},
   coach:{tr:["guard","iq","foot"],fk:"regen",txt:"回復"},
   tani:{tr:["speed","kick","foot"],fk:"evade",txt:"回避"}, /* v1.91.249: Nang Tani — hard to pin down */ /* v1.91.249: Kru Daeng — basics and a second wind */
   team:{tr:null,half:1,fk:"regen",txt:"回復"}};
-const SC_FKNAME={crit:"クリティカル",evade:"回避",ctr:"カウンター",clutch:"体力が低いと精度アップ",regen:"回復",corner:"インターバル指示"};
+const SC_FKNAME={crit:"クリティカル",evade:"回避",ctr:"カウンター",clutch:"体力が低いと精度アップ",regen:"回復",corner:"コーナー指示"};
 const scTeam=id=>/team/.test(id);
 /* v1.91.177 (Man): shipped dark — off for players until Man says so. Preview: open the game with #sc=1 (#sc=0 turns it back off). To launch, make this return true. */
 function scOn(){return !(typeof G!=="undefined"&&G&&G.casual)&&(typeof featOn!=="function"||featOn("cards"));} /* v1.91.344 (Man, 7 Dec): training cards are open to everyone · v1.91.418: not in Quick Mode */
@@ -30795,11 +30799,11 @@ const MGR={on:null,lv:1,snap:null,NLV:5,
   rkt:{rg:1,lv:1,c:"tabtim",n:"ロケット打ち上げ",bg:"bg_night_isan",par:760,go:()=>RG_RKT.open(()=>0)},
   sail:{rg:1,lv:1,c:"chaba",n:"帆船",bg:"bg_andaman",par:1000,go:()=>RG_SAIL.open(()=>0)},
   storm:{rg:1,lv:1,c:"chaba",n:"嵐の帆船",bg:"bg_sea_day",par:1050,go:()=>RG_SAIL.open(()=>0,{storm:true})},
-  sing:{rg:1,lv:1,c:"alicia",n:"アリシアとデュエット",bg:"bg_backstage",par:620,go:()=>RG_SING.open(()=>0)},
+  sing:{rg:1,lv:1,c:"alicia",n:"アリシアとデュエット",bg:"bg_backstage",par:800,go:()=>RG_SING.open(()=>0)},
   fk_north:{rg:1,lv:1,c:"baibua",n:"カートチュアック（縄巻きムエタイ）",bg:"bg_fair",par:720,go:()=>RF_GAME.open("north",MGR.some(1)[0],()=>0)},
-  fk_isan:{rg:1,lv:1,c:"tabtim",n:"尾を引く虎",bg:"bg_night_isan",par:780,go:()=>RF_GAME.open("isan",MGR.some(1)[0],()=>0)},
+  fk_isan:{rg:1,lv:1,c:"tabtim",n:"尾を引く虎",bg:"bg_night_isan",par:900,go:()=>RF_GAME.open("isan",MGR.some(1)[0],()=>0)},
   fk_central:{rg:1,lv:1,c:"alicia",n:"ニッパヤシのムエタイ",bg:"bg_fair_fest",par:780,go:()=>RF_GAME.open("central",MGR.some(1)[0],()=>0)},
-  fk_south:{rg:1,lv:1,c:"chaba",n:"海のムエタイ",bg:"bg_pier_south",par:760,go:()=>RF_GAME.open("south",MGR.some(1)[0],()=>0)},
+  fk_south:{rg:1,lv:1,c:"chaba",n:"海のムエタイ",bg:"bg_pier_south",par:880,go:()=>RF_GAME.open("south",MGR.some(1)[0],()=>0)},
   dl1:{rg:1,lv:1,q:1,c:"baibua",n:"水おけ二つ",bg:"bg_nan_steps",par:760,go:()=>DL1.open(()=>0)},
   dl2:{rg:1,lv:1,q:1,c:"alicia",n:"どの頭が持ってる？",bg:"bg_suphan_yard",par:800,go:()=>DL2.open(()=>0)},
   dl3:{rg:1,lv:1,q:1,c:"chaba",n:"にわか灯台",bg:"bg_surat_pier",par:640,go:()=>DL3.open(()=>0)},
@@ -31714,7 +31718,7 @@ UPG_MODAL.cuopen=m=>{const k=m.k,F=FACILITIES[k],l=G.fac[k]||0,mx=facMax(G,k),lk
 /* the building moment */
 UPG_MODAL.cuup=m=>{const k=m.k,F=FACILITIES[k],mx=facMax(G,k),full=m.b>=mx,cost=full?0:F.cost[m.b],up=m.lv1>m.lv0,A=cuCamp(m.t0),B=cuCamp();
   return `<div class="cuo cuu"><div class="cu-st"><div class="cu-old${m.a?"":" new"}">${cuArt(k,m.a)}</div><div class="cu-nw">${cuArt(k,m.b)}</div><i class="cu-ham">${PIC("p_hammer")||"🔨"}</i>${Array.from({length:9},(_,i)=>`<i class="cu-du" style="--i:${i}"></i>`).join("")}${Array.from({length:10},(_,i)=>`<i class="cu-sp" style="--i:${i}"></i>`).join("")}</div>
-   <div class="cu-rs"><h2>${F.name}${m.a?` 段階 ${m.b}`:" 完成！"}</h2><div class="cu-ba">${m.a?`<span><small>前</small>${cuFx(k,m.a)}</span>`:""}<span class="nx"><small>${m.a?"いま":"建てると"}</small>${cuFx(k,m.b)}</span></div>
+   <div class="cu-rs"><h2><span style="display:inline-block">${F.name}</span>${m.a?` 段階 ${m.b}`:" 完成！"}</h2><div class="cu-ba">${m.a?`<span><small>前</small>${cuFx(k,m.a)}</span>`:""}<span class="nx"><small>${m.a?"いま":"建てると"}</small>${cuFx(k,m.b)}</span></div>
    <div class="cu-lv st${up?" up":""}"><b>${up?`ジムが Lv.${m.lv1}!`:`ジム Lv.${B.lv}`}</b><i><u style="--a:${up?0:A.p}%;--b:${B.p}%"></u></i><span>${up?CAMP_LV_NAME[m.lv1]:B.tx}</span></div></div></div>
    <div class="mfoot"><button class="btn${full||G.cash<cost?" primary":""}" data-act="closeModal">完了</button>${full?"":`<button class="btn primary" data-act="buyfac" data-v="${k}" ${G.cash<cost?"disabled":""}>続けて強化 ${fmt(cost)}</button>`}</div>`;};
 FXN.cuham=(D,t)=>{for(let i=0;i<3;i++){SV.wood(D,t+i*.2,.2,i%2);SV.n(D,t+i*.2,"bandpass",1100,1.2,.3,.05);}};
@@ -32301,4 +32305,34 @@ Object.assign(QS,{
   el.className=`mgame qz t${t} p-${ph} cam-${cam}${S.fresh?" fresh":""}${ph==="q"&&S.hurried?" hot last":""}${S.pop&&S.verdict?" v-"+S.verdict:""}${tall?" tall":""}`;
   el.innerHTML=`<div class="qz-wr"><div class="qz-hd"><div class="qz-top"><span class="qz-air">ON AIR</span><b>七つの石臼</b><span class="qz-fm">FM 99.7</span></div>${ph==="intro"?"":steps+money}${stage}</div><div class="qz-bd">${body}</div></div>${S.pop&&S.verdict?`<i class="qz-fl"></i>`:""}`;}
 });
+
+/* ================= v1.91.586 (Man, 28 Dec: "if the region level opens, should there be more buildings?" · 29 Dec: "price as fits, players have a lot of money by then") =================
+   Four landmark buildings, one from each region. A region's building can be built once its four belts are home. It stands on the map of Thailand in its own region
+   (the ground behind the camp is full) and opens one camp activity nobody else has; the second stage makes that activity stronger.
+   They never count toward the camp level and add no upkeep (prot). Prices from what camps of year 4 and up hold (half of them ฿0.6–2.2M, few camps measured): 250k, then 600k. */
+const RGF={north:["rg_north","北部",[42,95]],isan:["rg_isan","イサーン",[149,115]],central:["rg_central","中部",[107,158]],south:["rg_south","南部",[34,250]]};
+const rgfLv=k=>typeof G!=="undefined"&&G&&G.fac&&G.fac[k]||0,rgfHid=k=>!(typeof G!=="undefined"&&G&&G.region&&rgfLv(k)>0);
+Object.assign(FACILITIES,{
+ rg_north:{name:"ラーンナー・スパの家",cost:[250000,600000],prot:1,rg:"north",desc:"活動「ラーンナー薬草湯」を解放。最初のひと鍋はバイブアが煎じてくれる"},
+ rg_isan:{name:"コラート拳闘場",cost:[250000,600000],prot:1,rg:"isan",desc:"活動「水牛フック特訓」を解放。タプティムが父の水牛革バッグを吊るしてくれた"},
+ rg_central:{name:"シリチャイ・ライブスタジオ",cost:[250000,600000],prot:1,rg:"central",desc:"活動「ジムから生放送ムエタイ番組」を解放。アリシアがカメラの前での立ち方を教える"},
+ rg_south:{name:"アンダマンの砂場",cost:[250000,600000],prot:1,rg:"south",desc:"活動「アンダマン砂浜ラン」を解放。白い砂はチャバーが自分で運んできた"}});
+Object.assign(FAC_UI,{rg_north:["♨️","rg",l=>l>1?"チーム全員の疲労が全快":"チーム全員の疲労 −30"],rg_isan:["🥊","rg",l=>`全員のパンチとパワー +${l>1?"0.15":"0.1"}`],rg_central:["🎬","rg",l=>`獲得 ฿${l>1?"12,000":"6,000"} · 名声 +${l>1?3:2}`],rg_south:["🏖️","rg",l=>`全員のフットワークとスタミナ +${l>1?"0.15":"0.1"}`]});
+Object.assign(FU,{rg_north:2,rg_isan:2,rg_central:2,rg_south:2});CU_TAB.push(["rg","四地方"]);
+Object.assign(CAMP_ACTIONS,{
+ rgspa:{name:"ラーンナー薬草湯",get desc(){return rgfLv("rg_north")>1?"疲労全快 · 士気 +10":"疲労 −30 · 士気 +6";},cost:0,fac:["rg_north",1],get hidden(){return rgfHid("rg_north");}},
+ rgkorat:{name:"水牛フック特訓",get desc(){return rgfLv("rg_isan")>1?"全員のパンチとパワー +0.15 · EXP +40 · 疲労 +6":"全員のパンチとパワー +0.1 · EXP +20 · 疲労 +6";},cost:0,fac:["rg_isan",1],get hidden(){return rgfHid("rg_isan");}},
+ rgshow:{name:"ジムから生放送ムエタイ番組",get desc(){return rgfLv("rg_central")>1?"฿12,000 獲得 · 名声 +3 · 疲労 +4":"฿6,000 獲得 · 名声 +2 · 疲労 +4";},cost:0,fac:["rg_central",1],get hidden(){return rgfHid("rg_central");}},
+ rgsand:{name:"アンダマン砂浜ラン",get desc(){return rgfLv("rg_south")>1?"全員のフットワークとスタミナ +0.15 · EXP +40 · 疲労 +6":"全員のフットワークとスタミナ +0.1 · EXP +20 · 疲労 +6";},cost:0,fac:["rg_south",1],get hidden(){return rgfHid("rg_south");}}});
+{const _ca=doCampAction;doCampAction=function(G,k){const n=_ca.apply(this,arguments);if(n==null)return n;const R=roster(G),two=(a,b,l)=>R.forEach(f=>{const v=l>1?.15:.1;for(const q of [a,b])f.a[q]=Math.max(f.a[q],Math.min(stCap(f),f.a[q]+v));gainXP(G,f,l>1?40:20);f.fatigue=clamp(f.fatigue+6,0,100);});
+  if(k==="rgspa"){const l=G.fac.rg_north||1;R.forEach(f=>{f.fatigue=l>1?0:clamp(f.fatigue-30,0,100);f.morale=clamp(f.morale+(l>1?10:6),0,100);});return l>1?"指がふやけるまで入浴。チーム全員の疲労が全快":"薬草湯の香りが家じゅうに。疲労 −30";}
+  if(k==="rgkorat"){const l=G.fac.rg_isan||1;two("punch","power",l);return `水牛革のバッグは見た目より重い。全員のパンチとパワー +${l>1?"0.15":"0.1"}`;}
+  if(k==="rgshow"){const l=G.fac.rg_central||1;G.cash+=l>1?12000:6000;G.rep+=l>1?3:2;R.forEach(f=>f.fatigue=clamp(f.fatigue+4,0,100));return l>1?"スタジオ前は観客でいっぱい。฿12,000 · 名声 +3":"初放送、誰もコードにつまずかなかった。฿6,000 · 名声 +2";}
+  if(k==="rgsand"){const l=G.fac.rg_south||1;two("foot","stamina",l);return `砂の上を10周。全員のフットワークとスタミナ +${l>1?"0.15":"0.1"}`;}
+  return n;};}
+ACT_GRP.find(g=>g[0]==="train")[3].push("rgkorat","rgsand");ACT_GRP.find(g=>g[0]==="care")[3].push("rgspa");ACT_GRP.find(g=>g[0]==="fame")[3].push("rgshow");Object.assign(ACT_FIX.rest,{rgspa:30});Object.assign(ACT_FIX.money,{rgshow:6000});
+Object.assign(AB,{rgspa:{bg:"bg_camp_buatasao",ac:"#f0a860",mo:"moon",ly:"trio",rw:"idle",pr:[["p_herb",.84,.8,.23,"b"],["p_herb",.15,.82,.19,"b"]],fx:"steam"},rgkorat:{bg:"bg_night_isan",ac:"#ff7a3a",mo:"burst",ly:"trio",rw:"punch",pr:[],fx:"star"},
+ rgshow:{bg:"bg_tvstudio",ac:"#ff4ad0",mo:"rays",ly:"pair",rw:"knee",pr:[["p_cam",.14,.78,.26,"b"],["p_mic",.86,.6,.18,"w"]],fx:"flash"},rgsand:{bg:"bg_pier_south",ac:"#4ac8e8",mo:"sun",ly:"run",rw:"walk",pr:[],fx:"speed"}});
+Object.assign(AS,{rgspa:[60,65,"T","plk","0...2...4...5.4.2...0...7...5...","0.......","gong"],rgkorat:[132,57,"m","reed","0.3.5.3.0.3.5.7.5.3.0...7.5.3.0.","0.0.0.0.","klong"],rgshow:[130,67,"J","blip","4.4.7.4.9.7.4.2.4.4.7.9.7.4.2...","0.4.5.4.","house"],rgsand:[146,62,"D","mal","0.2.4.5.7.5.4.2.0.2.4.7.9.7.5.4.","0.0.5.4.","dash"]});
+{const C={rgspa:"バイブアの薬草鍋がぐつぐつ、家じゅうレモングラスの香り",rgkorat:"水牛革のバッグがゆっくり揺れ、もっと強く戻ってくる",rgshow:"3、2…赤いランプが点灯。生放送スタート",rgsand:"砂に足が沈む。10メートルが100メートルに感じる"};Object.assign(AB_CAP,C);for(const k in C)if(!CFX[k])CFX[k]={bg:"gym",cap:C[k]};}
 

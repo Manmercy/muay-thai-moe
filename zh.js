@@ -980,7 +980,7 @@ function roundFinish(F){const log=F.rlog,kd0=F.kd0;for(const s of [F.A,F.B])s.bu
      the player's corner mini-game in a live fight, an average corner for everyone else. */
   if(!F.over){aiCornerBack(F.B);if(!F.live)aiCornerBack(F.A);else F.A.skSpent=0;}
   for(const s of [F.A,F.B])if(s.ven)s.ven=Math.floor(s.ven/2); /* v1.91.279: venom halves at the bell */
-  for(const s of [F.A,F.B]){s.sta=clamp(s.sta+(s.brk||0)*(1+(s.crewRub||0)),0,100);if(s.f.hurt)s.hp+=s.f.hurt.rnd*hurtW(s);s.hp=clamp(s.hp+(F.ev?RND_REC_EV:RND_REC).b+s.f.a.dur*(F.ev?RND_REC_EV:RND_REC).d,0,Math.max(100,s.hp0||100));
+  for(const s of [F.A,F.B]){s.sta=clamp(s.sta+(s.brk||0)*(1+(s.crewRub||0)),0,100);if(s.f.hurt)s.hp+=s.f.hurt.rnd*hurtW(s);s.hp=clamp(s.hp+((F.ev?RND_REC_EV:RND_REC).b+s.f.a.dur*(F.ev?RND_REC_EV:RND_REC).d)*(1+(s.crewHp||0)),0,Math.max(100,s.hp0||100));
     } /* v1.89.1: corner mini-games are off — everyone gets her breath back between rounds again (16 + stamina×0.8, plus conditioning / fight prep / Fah's bonus); careSide/applyCare stay for a mini-game later */
   if(!F.over&&F.round>=F.rounds){F.over=true;const tA=F.cards.reduce((x,c)=>x+c[0],0),tB=F.cards.reduce((x,c)=>x+c[1],0);
     const pd=F.A.pts-F.B.pts;const tie=tA===tB;
@@ -1175,7 +1175,7 @@ const FACILITIES={
   aircon:{name:"训练场空调",cost:[150000],desc:"每年热季也能全力训练，厄尔尼诺年疲劳也不会增加 · 热季电费 ฿2,500/周",req:{week:20},prot:1},
   hall:{name:"猜爷爷荣誉角",cost:[50000,80000],desc:"名望 +1.5 · 名望不易下降 · 士气 +1/周",req:{week:36}},
 };
-const facLocked=(G,k)=>{const lvq=FAC_LV_GATE[k]&&FAC_LV_GATE[k].find(([from,L])=>(G.fac[k]||0)>=from&&campLevel(G)<L);if(lvq)return `拳馆 Lv.${lvq[1]}`;const r=FACILITIES[k].req;if(!r)return "";if(r.lv&&campLevel(G)<r.lv)return `拳馆 Lv.${r.lv}`;if(r.rep&&G.rep<r.rep)return `名望 ${r.rep}`;if(r.week&&G.week<r.week&&!(G.season>1))return `第${r.week}周`;return "";};
+const facLocked=(G,k)=>{const lvq=FAC_LV_GATE[k]&&FAC_LV_GATE[k].find(([from,L])=>(G.fac[k]||0)>=from&&campLevel(G)<L);if(lvq)return `拳馆 Lv.${lvq[1]}`;if(FACILITIES[k].rg){const r=FACILITIES[k].rg,n=Object.values(((G.region||{}).belts||{})[r]||{}).filter(Boolean).length;return n>=4?"":`腰带${{north:"北部",isan:"东北部（伊森）",central:"中部",south:"南部"}[r]} ${n}/4`;}const r=FACILITIES[k].req;if(!r)return "";if(r.lv&&campLevel(G)<r.lv)return `拳馆 Lv.${r.lv}`;if(r.rep&&G.rep<r.rep)return `名望 ${r.rep}`;if(r.week&&G.week<r.week&&!(G.season>1))return `第${r.week}周`;return "";};
 // v1.18: hired trainers, each with a speciality and a face (pixel NPC sprite)
 const STAFF={
   nok:{name:"诺师傅",role:"拳法教练",pre:"punch",fee:4000,wage:1500,desc:"练拳效果 +10%"},
@@ -1642,11 +1642,11 @@ function applyResult(G,F,booking){
     if(me.camp==="player"&&res==="W")G.dust=(G.dust||0)+(/KO|น็อก/.test(r.type||"")?4:3); /* v1.58: stardust for wins · v1.87: +1 */
     if(!off){me.rec[res==="W"?"w":res==="L"?"l":"d"]++;me.form.unshift(res);me.form=me.form.slice(0,5);}if(!off&&me.camp==="player"){const had=hotForm(me);me.wst=res==="W"?(me.wst||0)+1:0;const T=hotTitle(me);G.log=G.log||[];
       if(!had&&hotForm(me))G.log.push(`🔥 ${me.name}连胜 ${HOT_AT} 场，获得称号“${T.name}" · ${T.desc}`);else if(had&&!hotForm(me))G.log.push(`${me.name}失去称号“${T.name}” · 再连胜 ${HOT_AT} 场就能拿回来`);} /* v1.91.5 hot-form titles */me.lastFight=G.week;me.lastFightAbs=gameWeek(G);
-    me.fatigue=clamp(me.fatigue+(booking.ev?4:off?14:22),0,100);
+    me.fatigue=clamp(me.fatigue+(booking.ev?4:off?14:22)-(typeof crewAfter==="function"?crewAfter(G,me,booking,"rub","fat"):0),0,100);
     const s=side==="A"?A:B;
     if(me.camp==="player"&&!booking.ev){try{const M=G.ms=G.ms||{},P=(M.f=M.f||{}),p=P[me.id]=P[me.id]||{};const ko=res==="W"&&/KO|น็อก/.test(r.type||"");M.fights=(M.fights||0)+1;p.fights=(p.fights||0)+1;if(res==="W"){M.wins=(M.wins||0)+1;p.wins=(p.wins||0)+1;}if(ko){M.kos=(M.kos||0)+1;p.kos=(p.kos||0)+1;}M.landed=(M.landed||0)+(s.landed||0);if(res==="W"&&ovr(op.a)>ovr(me.a)+.5)M.upsets=(M.upsets||0)+1;p.landed=(p.landed||0)+(s.landed||0);M.pay=(M.pay||0)+Math.max(0,+(booking.pay||0)||0);}catch(e){}} /* v1.91.486 milestone counters (Duolingo-style "500 strikes landed") */
     if(r.towel&&side==="A"){if(s.hp<20&&!off)me.injury=Math.max(me.injury,1);me.morale=clamp(me.morale-8,0,100);} /* v1.88: the towel spares her — at most a week off, but it stings */
-    else if(s.hp<40&&!off&&mulberry32(F.seed+(side==="A"?1:2))()<(G.diff==="easy"&&me.camp==="player"?.25:.45)*(typeof careInjMul==="function"?careInjMul(me):1))me.injury=Math.max(me.injury,(G.diff==="easy"&&me.camp==="player"?1:2)+(s.hp<15?2:0)); /* v1.91.224 (Man): easy mode is the cosy one — fewer and shorter injuries for our fighters */
+    else if(s.hp<40&&!off&&mulberry32(F.seed+(side==="A"?1:2))()<(G.diff==="easy"&&me.camp==="player"?.25:.45)*(typeof careInjMul==="function"?careInjMul(me):1)*(1-(typeof crewAfter==="function"?crewAfter(G,me,booking,"cut","inj"):0)))me.injury=Math.max(me.injury,(G.diff==="easy"&&me.camp==="player"?1:2)+(s.hp<15?2:0)); /* v1.91.224 (Man): easy mode is the cosy one — fewer and shorter injuries for our fighters */
     if(res==="L"&&/KO|TKO/.test(r.type)&&!booking.pro&&!booking.ev)me.injury=Math.max(me.injury,booking.dm?1:G.diff==="easy"&&me.camp==="player"?2:3); // v1.37.1: a Death Match KO costs one week, not three
     if(booking.pd)me.injury=Math.min(me.injury,1); /* v1.91.556 Ploy's duel: a week off at most, for both */
     const pmods=passiveMods(me);if(traitOf(me)==="tt_laugh"&&res==="L"){pmods.moraleLoss+=1;for(const o of roster(G))if(o.id!==me.id)o.morale=clamp(o.morale+3,0,100);}if(isLov(G,me.id)&&lovSolo(G))pmods.moraleLoss+=.3;if(typeof friendPerk==="function"){const fp=friendPerk(me);pmods.lossXp+=fp.lossXp;pmods.moraleLoss+=fp.moraleLoss;}if(me.camp==="player"&&me.trust>=60)pmods.moraleLoss+=.25;if(typeof careOn==="function"&&careOn(me,"team"))pmods.moraleLoss+=.9;me.morale=clamp(me.morale+(res==="W"?10:res==="L"?-10*(1-Math.min(.9,pmods.moraleLoss)):2),0,100);
@@ -14237,10 +14237,12 @@ function weighHTML(b){if(!POSTER(b))return "";const me=G.F[b.a],op=G.F[b.b],C=WC
    - the corner crew (hired for the camp, paid a small retainer every week plus a fee for each fight they work)
    - a care team per fighter, opened by her rating (pay weekly while she has it, drop it any time)
    Nothing here is needed early on; every hook in the engine is a no-op when nobody is hired. */
+/* v1.91.586 (Man, 29 Dec: "make the corner team worth it"): all three together moved a fight from 50 to 51%. Now each one does two things you can point at, one in the fight and one the camp feels.
+   Measured with even fighters, 2,000 bouts a side: 3 rounds 55% (trained 59%), 5 rounds 57% (trained 61%). Prices stay. */
 const CREW={
- main:{name:"阿猪哥",role:"首席角落助手",fee:3000,wage:800,per:2250,fx:[.15,.25],desc:"回合间指令效果提高",lv:["+15%","+25%"]},
- cut:{name:"皮亚叔",role:"止血师",fee:2000,wage:400,per:1200,fx:[.5,.65],desc:"因割伤被医生终止的机会降低",lv:["−50%","−65%"]},
- rub:{name:"诗姨",role:"台边按摩师",fee:2000,wage:400,per:1200,fx:[.10,.15],desc:"回合间恢复增加",lv:["+10%","+15%"]}};
+ main:{name:"阿猪哥",role:"首席角落助手",fee:3000,wage:800,per:2250,fx:[.3,.5],prep:[.02,.035],eff:[["命中","+2%","+3.5%"],["场角指示","+30%","+50%"]]},
+ cut:{name:"皮亚叔",role:"止血师",fee:2000,wage:400,per:1200,fx:[.5,.65],hp:[.5,.8],inj:[.3,.45],eff:[["回合间生命恢复","+50%","+80%"],["赛后受伤","−30%","−45%"]]},
+ rub:{name:"诗姨",role:"台边按摩师",fee:2000,wage:400,per:1200,fx:[.3,.5],fat:[6,10],eff:[["回合间体力恢复","+30%","+50%"],["赛后疲劳","−6","−10"]]}};
 const CREW_TRAIN=20000,CREW_AWAY=2;
 const crewOf=(G,k)=>(G.crew||{})[k]||null;
 const crewHas=(G,k)=>{const c=crewOf(G,k);return !!c&&!(c.awayAbs>absWeek(G));};
@@ -14251,8 +14253,10 @@ const crewPick=(G,b)=>(b&&b.crew?b.crew:crewBig(b)?Object.keys(CREW):["main"]).f
 const crewCost=(G,b)=>crewPick(G,b).reduce((s,k)=>s+CREW[k].per,0);
 function crewApply(G,S,b){if(!S||!b)return;const ks=crewPick(G,b);if(!ks.length)return;
   const lv=k=>crewOf(G,k).lv>=2?1:0;
-  if(ks.includes("main"))S.crewMain=CREW.main.fx[lv("main")];if(ks.includes("cut"))S.crewCut=CREW.cut.fx[lv("cut")];if(ks.includes("rub"))S.crewRub=CREW.rub.fx[lv("rub")];
+  if(ks.includes("main")){S.crewMain=CREW.main.fx[lv("main")];S.prep=(S.prep||0)+CREW.main.prep[lv("main")];}if(ks.includes("cut")){S.crewCut=CREW.cut.fx[lv("cut")];S.crewHp=CREW.cut.hp[lv("cut")];}if(ks.includes("rub"))S.crewRub=CREW.rub.fx[lv("rub")];
   if(!b.crewPaid){const c=crewCost(G,b);G.cash-=c;b.crewPaid=c;G.log.push(`角落团队同行：${G.F[b.a]?G.F[b.a].name:""} (${ks.map(k=>CREW[k].role).join(" · ")}）费用 ${fmt(c)}`);}}
+/* after the bell: only somebody who really stood in that corner (the fee was paid) helps */
+const crewAfter=(G,f,b,k,q)=>{if(!f||f.camp!=="player"||!b||!b.crewPaid||!CREW[k][q])return 0;const L=b.crew||(crewBig(b)?Object.keys(CREW):["main"]);return L.includes(k)&&crewHas(G,k)?CREW[k][q][crewOf(G,k).lv>=2?1:0]:0;};
 function crewHire(G,k){const C=CREW[k];if(!C||crewOf(G,k)||G.cash<C.fee)return false;G.cash-=C.fee;G.crew=G.crew||{};G.crew[k]={lv:1,awayAbs:0};G.log.push(`${C.name} 加入角落团队了（${C.role})`);return true;}
 function crewFire(G,k){if(!crewOf(G,k))return false;delete G.crew[k];return true;}
 function crewTrain(G,k){const c=crewOf(G,k);if(!c||c.lv>=2||c.awayAbs>absWeek(G)||G.cash<CREW_TRAIN)return false;G.cash-=CREW_TRAIN;c.lv=2;c.awayAbs=absWeek(G)+CREW_AWAY;G.log.push(`派 ${CREW[k].name} 去进修 ${CREW_AWAY} 周`);return true;}
@@ -14273,9 +14277,9 @@ const careInjMul=f=>careOn(f,"physio")?.7:1;
 
 function crewHTML(){const c0=G.crew||{};
   return `<h3>角落团队</h3><p class="meta">回合间在角落陪着选手 · 不占教练名额 · 每周付薪水，另付随队比赛的费用 · 可在比赛计划里选择哪场带谁去（默认：大赛全带，一般比赛只带首席助手）</p>
-   <div class="crews">${Object.entries(CREW).map(([k,C])=>{const c=c0[k],lv=c?c.lv:0,away=c&&c.awayAbs>absWeek(G),v=x=>C.lv[x].replace(/^[+−]/,"");
+   <div class="crews">${Object.entries(CREW).map(([k,C])=>{const c=c0[k],lv=c?c.lv:0,away=c&&c.awayAbs>absWeek(G);
     /* v1.91.578 (Man: "do they have levels?"): one row each — who, how far along, what it does now and next, what it costs */
-    return `<div class="crw${c?" on":""}"><img src="${ASSET}staff_${k}_face.webp" alt="" loading="lazy"><div><b>${C.name} <small>${C.role}</small></b><p>${C.desc} <em>${v(lv>=2?1:0)}</em>${lv<2?` <i>▸ 第2阶 ${v(1)}</i>`:""}</p><p class="w">${fmt(C.wage)}/周 · ${fmt(C.per)}/场</p></div>
+    return `<div class="crw${c?" on":""}"><img src="${ASSET}staff_${k}_face.webp" alt="" loading="lazy"><div><b>${C.name} <small>${C.role}</small></b>${C.eff.map(e=>`<p>${e[0]} <em>${e[lv>=2?2:1]}</em>${lv<2?` <i>▸ ${e[2]}</i>`:""}</p>`).join("")}<p class="w"><span>${`${fmt(C.wage)}/周`}</span> <span>${`${fmt(C.per)}/场`}</span></p></div>
      <div class="crb">${typeof cuPips==="function"?cuPips(lv,2):""}${c?`${away?`<small>培训中</small>`:lv<2?`<button class="btn sm gold" data-act="crewtrain" data-v="${k}" ${G.cash<CREW_TRAIN?"disabled":""}>培训 ${fmt(CREW_TRAIN)}</button>`:""}<button class="linkbtn" data-act="crewfire" data-v="${k}">解雇</button>`:`<button class="btn sm gold" data-act="crewhire" data-v="${k}" ${G.cash<C.fee?"disabled":""}>雇用 ${fmt(C.fee)}</button>`}</div></div>`;}).join("")}</div>${careTeamHTML()}`;}
 function crewPlanHTML(b){const ks=Object.keys(G.crew||{});if(!ks.length||!b)return "";const pick=crewPick(G,b);
   return `<h3>本场角落团队</h3><div class="tgrid three">${ks.map(k=>{const ok=crewHas(G,k);return `<button data-act="crewtog" data-id="${b.id}" data-v="${k}" aria-pressed="${pick.includes(k)}" ${ok?"":"disabled"}>${CREW[k].role}${ok?"":" （进修中）"}</button>`;}).join("")}</div><p class="meta tdesc">本场费用 ${fmt(crewCost(G,b))}${b.crewPaid?" （已付款）":""}</p>`;}
@@ -22103,11 +22107,11 @@ const SC_THEME={
   ploy:{tr:["punch","power","speed"],fk:"crit",w:"punch",txt:"拳暴击"},
   fah:{tr:["elbow","power","speed"],fk:"clutch",txt:"体力低时命中提高"},
   prod_B:{tr:["elbow","counter"],fk:"ctr",txt:"反击"},
-  pailin:{tr:["iq","comp"],fk:"corner",txt:"回合间指令"},
+  pailin:{tr:["iq","comp"],fk:"corner",txt:"场角指示"},
   coach:{tr:["guard","iq","foot"],fk:"regen",txt:"恢复"},
   tani:{tr:["speed","kick","foot"],fk:"evade",txt:"闪避"}, /* v1.91.249: Nang Tani — hard to pin down */ /* v1.91.249: Kru Daeng — basics and a second wind */
   team:{tr:null,half:1,fk:"regen",txt:"恢复"}};
-const SC_FKNAME={crit:"暴击",evade:"闪避",ctr:"反击",clutch:"体力低时命中提高",regen:"恢复",corner:"回合间指令"};
+const SC_FKNAME={crit:"暴击",evade:"闪避",ctr:"反击",clutch:"体力低时命中提高",regen:"恢复",corner:"场角指示"};
 const scTeam=id=>/team/.test(id);
 /* v1.91.177 (Man): shipped dark — off for players until Man says so. Preview: open the game with #sc=1 (#sc=0 turns it back off). To launch, make this return true. */
 function scOn(){return !(typeof G!=="undefined"&&G&&G.casual)&&(typeof featOn!=="function"||featOn("cards"));} /* v1.91.344 (Man, 7 Dec): training cards are open to everyone · v1.91.418: not in Quick Mode */
@@ -30795,11 +30799,11 @@ const MGR={on:null,lv:1,snap:null,NLV:5,
   rkt:{rg:1,lv:1,c:"tabtim",n:"放火箭",bg:"bg_night_isan",par:760,go:()=>RG_RKT.open(()=>0)},
   sail:{rg:1,lv:1,c:"chaba",n:"帆船",bg:"bg_andaman",par:1000,go:()=>RG_SAIL.open(()=>0)},
   storm:{rg:1,lv:1,c:"chaba",n:"帆船闯风暴",bg:"bg_sea_day",par:1050,go:()=>RG_SAIL.open(()=>0,{storm:true})},
-  sing:{rg:1,lv:1,c:"alicia",n:"和艾莉西亚合唱",bg:"bg_backstage",par:620,go:()=>RG_SING.open(()=>0)},
+  sing:{rg:1,lv:1,c:"alicia",n:"和艾莉西亚合唱",bg:"bg_backstage",par:800,go:()=>RG_SING.open(()=>0)},
   fk_north:{rg:1,lv:1,c:"baibua",n:"缠绳泰拳",bg:"bg_fair",par:720,go:()=>RF_GAME.open("north",MGR.some(1)[0],()=>0)},
-  fk_isan:{rg:1,lv:1,c:"tabtim",n:"猛虎拖尾",bg:"bg_night_isan",par:780,go:()=>RF_GAME.open("isan",MGR.some(1)[0],()=>0)},
+  fk_isan:{rg:1,lv:1,c:"tabtim",n:"猛虎拖尾",bg:"bg_night_isan",par:900,go:()=>RF_GAME.open("isan",MGR.some(1)[0],()=>0)},
   fk_central:{rg:1,lv:1,c:"alicia",n:"水椰叶拳",bg:"bg_fair_fest",par:780,go:()=>RF_GAME.open("central",MGR.some(1)[0],()=>0)},
-  fk_south:{rg:1,lv:1,c:"chaba",n:"海上拳",bg:"bg_pier_south",par:760,go:()=>RF_GAME.open("south",MGR.some(1)[0],()=>0)},
+  fk_south:{rg:1,lv:1,c:"chaba",n:"海上拳",bg:"bg_pier_south",par:880,go:()=>RF_GAME.open("south",MGR.some(1)[0],()=>0)},
   dl1:{rg:1,lv:1,q:1,c:"baibua",n:"两桶水",bg:"bg_nan_steps",par:760,go:()=>DL1.open(()=>0)},
   dl2:{rg:1,lv:1,q:1,c:"alicia",n:"信在哪颗头那儿",bg:"bg_suphan_yard",par:800,go:()=>DL2.open(()=>0)},
   dl3:{rg:1,lv:1,q:1,c:"chaba",n:"临时灯塔",bg:"bg_surat_pier",par:640,go:()=>DL3.open(()=>0)},
@@ -31714,7 +31718,7 @@ UPG_MODAL.cuopen=m=>{const k=m.k,F=FACILITIES[k],l=G.fac[k]||0,mx=facMax(G,k),lk
 /* the building moment */
 UPG_MODAL.cuup=m=>{const k=m.k,F=FACILITIES[k],mx=facMax(G,k),full=m.b>=mx,cost=full?0:F.cost[m.b],up=m.lv1>m.lv0,A=cuCamp(m.t0),B=cuCamp();
   return `<div class="cuo cuu"><div class="cu-st"><div class="cu-old${m.a?"":" new"}">${cuArt(k,m.a)}</div><div class="cu-nw">${cuArt(k,m.b)}</div><i class="cu-ham">${PIC("p_hammer")||"🔨"}</i>${Array.from({length:9},(_,i)=>`<i class="cu-du" style="--i:${i}"></i>`).join("")}${Array.from({length:10},(_,i)=>`<i class="cu-sp" style="--i:${i}"></i>`).join("")}</div>
-   <div class="cu-rs"><h2>${F.name}${m.a?` 级 ${m.b}`:" 建好了！"}</h2><div class="cu-ba">${m.a?`<span><small>之前</small>${cuFx(k,m.a)}</span>`:""}<span class="nx"><small>${m.a?"现在是":"建成后"}</small>${cuFx(k,m.b)}</span></div>
+   <div class="cu-rs"><h2><span style="display:inline-block">${F.name}</span>${m.a?` 级 ${m.b}`:" 建好了！"}</h2><div class="cu-ba">${m.a?`<span><small>之前</small>${cuFx(k,m.a)}</span>`:""}<span class="nx"><small>${m.a?"现在是":"建成后"}</small>${cuFx(k,m.b)}</span></div>
    <div class="cu-lv st${up?" up":""}"><b>${up?`拳馆升到 Lv.${m.lv1}!`:`拳馆 Lv.${B.lv}`}</b><i><u style="--a:${up?0:A.p}%;--b:${B.p}%"></u></i><span>${up?CAMP_LV_NAME[m.lv1]:B.tx}</span></div></div></div>
    <div class="mfoot"><button class="btn${full||G.cash<cost?" primary":""}" data-act="closeModal">完成</button>${full?"":`<button class="btn primary" data-act="buyfac" data-v="${k}" ${G.cash<cost?"disabled":""}>继续升级 ${fmt(cost)}</button>`}</div>`;};
 FXN.cuham=(D,t)=>{for(let i=0;i<3;i++){SV.wood(D,t+i*.2,.2,i%2);SV.n(D,t+i*.2,"bandpass",1100,1.2,.3,.05);}};
@@ -32301,4 +32305,34 @@ Object.assign(QS,{
   el.className=`mgame qz t${t} p-${ph} cam-${cam}${S.fresh?" fresh":""}${ph==="q"&&S.hurried?" hot last":""}${S.pop&&S.verdict?" v-"+S.verdict:""}${tall?" tall":""}`;
   el.innerHTML=`<div class="qz-wr"><div class="qz-hd"><div class="qz-top"><span class="qz-air">ON AIR</span><b>七个石臼</b><span class="qz-fm">FM 99.7</span></div>${ph==="intro"?"":steps+money}${stage}</div><div class="qz-bd">${body}</div></div>${S.pop&&S.verdict?`<i class="qz-fl"></i>`:""}`;}
 });
+
+/* ================= v1.91.586 (Man, 28 Dec: "if the region level opens, should there be more buildings?" · 29 Dec: "price as fits, players have a lot of money by then") =================
+   Four landmark buildings, one from each region. A region's building can be built once its four belts are home. It stands on the map of Thailand in its own region
+   (the ground behind the camp is full) and opens one camp activity nobody else has; the second stage makes that activity stronger.
+   They never count toward the camp level and add no upkeep (prot). Prices from what camps of year 4 and up hold (half of them ฿0.6–2.2M, few camps measured): 250k, then 600k. */
+const RGF={north:["rg_north","北部",[42,95]],isan:["rg_isan","东北部（伊森）",[149,115]],central:["rg_central","中部",[107,158]],south:["rg_south","南部",[34,250]]};
+const rgfLv=k=>typeof G!=="undefined"&&G&&G.fac&&G.fac[k]||0,rgfHid=k=>!(typeof G!=="undefined"&&G&&G.region&&rgfLv(k)>0);
+Object.assign(FACILITIES,{
+ rg_north:{name:"兰纳水疗馆",cost:[250000,600000],prot:1,rg:"north",desc:"解锁活动“兰纳药草浴”。第一锅药由拜布来熬"},
+ rg_isan:{name:"呵叻拳场",cost:[250000,600000],prot:1,rg:"isan",desc:"解锁活动“水牛摆拳特训”。塔婷挂上了父亲的水牛皮沙袋"},
+ rg_central:{name:"西里猜直播间",cost:[250000,600000],prot:1,rg:"central",desc:"解锁活动“拳馆拳赛直播”。艾丽西亚教大家面对镜头"},
+ rg_south:{name:"安达曼沙场",cost:[250000,600000],prot:1,rg:"south",desc:"解锁活动“安达曼沙地跑”。白沙是查芭亲自拉来的"}});
+Object.assign(FAC_UI,{rg_north:["♨️","rg",l=>l>1?"全队疲劳全消":"全队疲劳 −30"],rg_isan:["🥊","rg",l=>`全员拳法与力量 +${l>1?"0.15":"0.1"}`],rg_central:["🎬","rg",l=>`获得 ฿${l>1?"12,000":"6,000"} · 名望 +${l>1?3:2}`],rg_south:["🏖️","rg",l=>`全员步法与耐力 +${l>1?"0.15":"0.1"}`]});
+Object.assign(FU,{rg_north:2,rg_isan:2,rg_central:2,rg_south:2});CU_TAB.push(["rg","四地区"]);
+Object.assign(CAMP_ACTIONS,{
+ rgspa:{name:"兰纳药草浴",get desc(){return rgfLv("rg_north")>1?"疲劳全消 · 士气 +10":"疲劳 −30 · 士气 +6";},cost:0,fac:["rg_north",1],get hidden(){return rgfHid("rg_north");}},
+ rgkorat:{name:"水牛摆拳特训",get desc(){return rgfLv("rg_isan")>1?"全员拳法与力量 +0.15 · EXP +40 · 疲劳 +6":"全员拳法与力量 +0.1 · EXP +20 · 疲劳 +6";},cost:0,fac:["rg_isan",1],get hidden(){return rgfHid("rg_isan");}},
+ rgshow:{name:"拳馆拳赛直播",get desc(){return rgfLv("rg_central")>1?"获得 ฿12,000 · 名声 +3 · 疲劳 +4":"获得 ฿6,000 · 名声 +2 · 疲劳 +4";},cost:0,fac:["rg_central",1],get hidden(){return rgfHid("rg_central");}},
+ rgsand:{name:"安达曼沙地跑",get desc(){return rgfLv("rg_south")>1?"全员步法与耐力 +0.15 · EXP +40 · 疲劳 +6":"全员步法与耐力 +0.1 · EXP +20 · 疲劳 +6";},cost:0,fac:["rg_south",1],get hidden(){return rgfHid("rg_south");}}});
+{const _ca=doCampAction;doCampAction=function(G,k){const n=_ca.apply(this,arguments);if(n==null)return n;const R=roster(G),two=(a,b,l)=>R.forEach(f=>{const v=l>1?.15:.1;for(const q of [a,b])f.a[q]=Math.max(f.a[q],Math.min(stCap(f),f.a[q]+v));gainXP(G,f,l>1?40:20);f.fatigue=clamp(f.fatigue+6,0,100);});
+  if(k==="rgspa"){const l=G.fac.rg_north||1;R.forEach(f=>{f.fatigue=l>1?0:clamp(f.fatigue-30,0,100);f.morale=clamp(f.morale+(l>1?10:6),0,100);});return l>1?"泡到手指起皱，全队疲劳全消":"药草香飘满屋，疲劳 −30";}
+  if(k==="rgkorat"){const l=G.fac.rg_isan||1;two("punch","power",l);return `水牛皮沙袋比想象中重，全员拳法与力量 +${l>1?"0.15":"0.1"}`;}
+  if(k==="rgshow"){const l=G.fac.rg_central||1;G.cash+=l>1?12000:6000;G.rep+=l>1?3:2;R.forEach(f=>f.fatigue=clamp(f.fatigue+4,0,100));return l>1?"直播间门口挤满观众。获得 ฿12,000 · 名声 +3":"首次直播没人被电线绊倒。获得 ฿6,000 · 名声 +2";}
+  if(k==="rgsand"){const l=G.fac.rg_south||1;two("foot","stamina",l);return `在沙地跑了十圈，全员步法与耐力 +${l>1?"0.15":"0.1"}`;}
+  return n;};}
+ACT_GRP.find(g=>g[0]==="train")[3].push("rgkorat","rgsand");ACT_GRP.find(g=>g[0]==="care")[3].push("rgspa");ACT_GRP.find(g=>g[0]==="fame")[3].push("rgshow");Object.assign(ACT_FIX.rest,{rgspa:30});Object.assign(ACT_FIX.money,{rgshow:6000});
+Object.assign(AB,{rgspa:{bg:"bg_camp_buatasao",ac:"#f0a860",mo:"moon",ly:"trio",rw:"idle",pr:[["p_herb",.84,.8,.23,"b"],["p_herb",.15,.82,.19,"b"]],fx:"steam"},rgkorat:{bg:"bg_night_isan",ac:"#ff7a3a",mo:"burst",ly:"trio",rw:"punch",pr:[],fx:"star"},
+ rgshow:{bg:"bg_tvstudio",ac:"#ff4ad0",mo:"rays",ly:"pair",rw:"knee",pr:[["p_cam",.14,.78,.26,"b"],["p_mic",.86,.6,.18,"w"]],fx:"flash"},rgsand:{bg:"bg_pier_south",ac:"#4ac8e8",mo:"sun",ly:"run",rw:"walk",pr:[],fx:"speed"}});
+Object.assign(AS,{rgspa:[60,65,"T","plk","0...2...4...5.4.2...0...7...5...","0.......","gong"],rgkorat:[132,57,"m","reed","0.3.5.3.0.3.5.7.5.3.0...7.5.3.0.","0.0.0.0.","klong"],rgshow:[130,67,"J","blip","4.4.7.4.9.7.4.2.4.4.7.9.7.4.2...","0.4.5.4.","house"],rgsand:[146,62,"D","mal","0.2.4.5.7.5.4.2.0.2.4.7.9.7.5.4.","0.0.5.4.","dash"]});
+{const C={rgspa:"拜布的药草锅咕嘟作响，满屋都是香茅味",rgkorat:"水牛皮沙袋慢慢荡开，又更猛地荡回来",rgshow:"三、二……红灯亮起，拳赛直播开始",rgsand:"沙子软得陷脚，跑十米像跑一百米"};Object.assign(AB_CAP,C);for(const k in C)if(!CFX[k])CFX[k]={bg:"gym",cap:C[k]};}
 

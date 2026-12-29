@@ -21,7 +21,7 @@ const SK4_SCH={north:{v:"快过他绍",c:"#7fd6ff",belt:"北部腰带",cup:"北�
   central:{v:"聪慧的华富里",c:"#ffd65a",belt:"中部腰带",cup:"中部奖杯",w1:"需要先拿到一条中部腰带",w2:"第3级需要先赢得中部奖杯"},
   south:{v:"猜也的美形",c:"#6fe3a0",belt:"南部腰带",cup:"南部奖杯",w1:"需要先拿到一条南部腰带",w2:"第3级需要先赢得南部奖杯"}};
 const SK4_FXN={hit:{punch:"百发百中",kick:"腿命中",knee:"膝命中",elbow:"肘命中"},dmg:{punch:"拳威力",kick:"腿威力",knee:"膝威力",elbow:"肘威力"},pts:{punch:"拳得分",kick:"腿得分"},clDef:"内围防守",
-  evade:"闪避",ctr:"反击",ctrDmg:"反击拳威力",prep:"基础命中",corner:"回合间指令",clutch:"体力低时命中提高"};
+  evade:"闪避",ctr:"反击",ctrDmg:"反击拳威力",prep:"基础命中",corner:"场角指示",clutch:"体力低时命中提高"};
 const sk4Pc=v=>`${Math.round(v*1000)/10}%`;
 function sk4FxText(e){const o=[];for(const k in e){const N=SK4_FXN[k];if(!N)continue;if(typeof e[k]==="object"){for(const w in e[k])o.push(`${N[w]} +${sk4Pc(e[k][w])}`);}else o.push(`${N} +${k==="clDef"?Math.round(e[k]*10)/10:sk4Pc(e[k])}`);}if(typeof window==="undefined"||window.LANG!=="en")return o.join(" ");const t=o.join(", ").toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1);}
 /* builders: north = fast and clean · isan = heavy · central = always on · south = take it and answer. h = her own school's region: a little more */

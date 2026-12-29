@@ -31,7 +31,7 @@ UPG_MODAL.cuopen=m=>{const k=m.k,F=FACILITIES[k],l=G.fac[k]||0,mx=facMax(G,k),lk
 /* the building moment */
 UPG_MODAL.cuup=m=>{const k=m.k,F=FACILITIES[k],mx=facMax(G,k),full=m.b>=mx,cost=full?0:F.cost[m.b],up=m.lv1>m.lv0,A=cuCamp(m.t0),B=cuCamp();
   return `<div class="cuo cuu"><div class="cu-st"><div class="cu-old${m.a?"":" new"}">${cuArt(k,m.a)}</div><div class="cu-nw">${cuArt(k,m.b)}</div><i class="cu-ham">${PIC("p_hammer")||"🔨"}</i>${Array.from({length:9},(_,i)=>`<i class="cu-du" style="--i:${i}"></i>`).join("")}${Array.from({length:10},(_,i)=>`<i class="cu-sp" style="--i:${i}"></i>`).join("")}</div>
-   <div class="cu-rs"><h2>${F.name}${m.a?` ขั้น ${m.b}`:" สร้างเสร็จแล้ว!"}</h2><div class="cu-ba">${m.a?`<span><small>ก่อน</small>${cuFx(k,m.a)}</span>`:""}<span class="nx"><small>${m.a?"ตอนนี้":"สร้างแล้วได้"}</small>${cuFx(k,m.b)}</span></div>
+   <div class="cu-rs"><h2><span style="display:inline-block">${F.name}</span>${m.a?` ขั้น ${m.b}`:" สร้างเสร็จแล้ว!"}</h2><div class="cu-ba">${m.a?`<span><small>ก่อน</small>${cuFx(k,m.a)}</span>`:""}<span class="nx"><small>${m.a?"ตอนนี้":"สร้างแล้วได้"}</small>${cuFx(k,m.b)}</span></div>
    <div class="cu-lv st${up?" up":""}"><b>${up?`ค่ายเลื่อนเป็น Lv.${m.lv1}!`:`ค่าย Lv.${B.lv}`}</b><i><u style="--a:${up?0:A.p}%;--b:${B.p}%"></u></i><span>${up?CAMP_LV_NAME[m.lv1]:B.tx}</span></div></div></div>
    <div class="mfoot"><button class="btn${full||G.cash<cost?" primary":""}" data-act="closeModal">เสร็จแล้ว</button>${full?"":`<button class="btn primary" data-act="buyfac" data-v="${k}" ${G.cash<cost?"disabled":""}>อัปต่อ ${fmt(cost)}</button>`}</div>`;};
 FXN.cuham=(D,t)=>{for(let i=0;i<3;i++){SV.wood(D,t+i*.2,.2,i%2);SV.n(D,t+i*.2,"bandpass",1100,1.2,.3,.05);}};

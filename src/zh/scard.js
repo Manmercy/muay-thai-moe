@@ -16,11 +16,11 @@ const SC_THEME={
   ploy:{tr:["punch","power","speed"],fk:"crit",w:"punch",txt:"拳暴击"},
   fah:{tr:["elbow","power","speed"],fk:"clutch",txt:"体力低时命中提高"},
   prod_B:{tr:["elbow","counter"],fk:"ctr",txt:"反击"},
-  pailin:{tr:["iq","comp"],fk:"corner",txt:"回合间指令"},
+  pailin:{tr:["iq","comp"],fk:"corner",txt:"场角指示"},
   coach:{tr:["guard","iq","foot"],fk:"regen",txt:"恢复"},
   tani:{tr:["speed","kick","foot"],fk:"evade",txt:"闪避"}, /* v1.91.249: Nang Tani — hard to pin down */ /* v1.91.249: Kru Daeng — basics and a second wind */
   team:{tr:null,half:1,fk:"regen",txt:"恢复"}};
-const SC_FKNAME={crit:"暴击",evade:"闪避",ctr:"反击",clutch:"体力低时命中提高",regen:"恢复",corner:"回合间指令"};
+const SC_FKNAME={crit:"暴击",evade:"闪避",ctr:"反击",clutch:"体力低时命中提高",regen:"恢复",corner:"场角指示"};
 const scTeam=id=>/team/.test(id);
 /* v1.91.177 (Man): shipped dark — off for players until Man says so. Preview: open the game with #sc=1 (#sc=0 turns it back off). To launch, make this return true. */
 function scOn(){return !(typeof G!=="undefined"&&G&&G.casual)&&(typeof featOn!=="function"||featOn("cards"));} /* v1.91.344 (Man, 7 Dec): training cards are open to everyone · v1.91.418: not in Quick Mode */

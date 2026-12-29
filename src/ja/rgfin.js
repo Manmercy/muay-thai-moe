@@ -21,7 +21,7 @@ const SK4_SCH={north:{v:"ターサオより速く",c:"#7fd6ff",belt:"北部ベ�
   central:{v:"賢きロッブリー",c:"#ffd65a",belt:"中部ベルト",cup:"中部トロフィー",w1:"先に中部のベルトが1本必要",w2:"3段階目には中部のトロフィーが必要"},
   south:{v:"チャイヤーの美しい型",c:"#6fe3a0",belt:"南部ベルト",cup:"南部トロフィー",w1:"先に南部のベルトが1本必要",w2:"3段階目には南部のトロフィーが必要"}};
 const SK4_FXN={hit:{punch:"百発百中",kick:"キック精度",knee:"ヒザ精度",elbow:"ヒジ精度"},dmg:{punch:"パンチ威力",kick:"キック威力",knee:"ヒザ威力",elbow:"ヒジ威力"},pts:{punch:"パンチの採点",kick:"キックの採点"},clDef:"接近戦の守り",
-  evade:"回避",ctr:"カウンター",ctrDmg:"カウンターのパンチ威力",prep:"基本精度",corner:"インターバル指示",clutch:"体力が低いと精度アップ"};
+  evade:"回避",ctr:"カウンター",ctrDmg:"カウンターのパンチ威力",prep:"基本精度",corner:"コーナー指示",clutch:"体力が低いと精度アップ"};
 const sk4Pc=v=>`${Math.round(v*1000)/10}%`;
 function sk4FxText(e){const o=[];for(const k in e){const N=SK4_FXN[k];if(!N)continue;if(typeof e[k]==="object"){for(const w in e[k])o.push(`${N[w]} +${sk4Pc(e[k][w])}`);}else o.push(`${N} +${k==="clDef"?Math.round(e[k]*10)/10:sk4Pc(e[k])}`);}if(typeof window==="undefined"||window.LANG!=="en")return o.join(" ");const t=o.join(", ").toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1);}
 /* builders: north = fast and clean · isan = heavy · central = always on · south = take it and answer. h = her own school's region: a little more */
