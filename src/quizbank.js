@@ -94,4 +94,6 @@ function qbWeekly(G){const S=qsState(G);S.asked=S.asked||[];let L=[];[0,1].forEa
 const QB_GAP=4;
 qsWeekly=function(G){const S=qsState(G);if(G.week<5||G.week>50||!evOpen(G))return;if((G.mail||[]).some(m=>m.ev==="qshow"&&!m.done&&!m.expired))return;if(gameWeek(G)-S.last>=QB_GAP)qsInvite(G);};
 qsInvite=function(G){const S=qsState(G),yk=G.season||1;S.last=gameWeek(G);S.yr[yk]=(S.yr[yk]||0)+1;
-  return addMail(G,{kind:"event",ev:"qshow",from:"สถานีวิทยุชุมชน “มวยบ้านเรา”",title:"ป๋าเปี๊ยกเรียกตัว! รายการประจำเดือน",body:"แฟนพันแท้มวยเด็ดเจ็ดครก กลับมาแล้ว! 20 ข้อ สูงสุด ฿100,000\nใบ้ให้หน่อย: ใครฟังข่าววิทยุมวยอยู่ บางข้อจะคุ้น ๆ",exp:G.week+2});};
+  return addMail(G,{kind:"event",ev:"qshow",from:"สถานีวิทยุชุมชน “มวยบ้านเรา”",title:"ป๋าเปี๊ยกเรียกตัว! รายการประจำเดือน",body:"มวยเด็ดเจ็ดครก กลับมาแล้ว! 20 ข้อ สูงสุด ฿40,000\nใบ้ให้หน่อย: ใครฟังข่าววิทยุมวยอยู่ บางข้อจะคุ้น ๆ",exp:G.week+2});};
+/* v1.91.585: the show pays up to 40,000 now and is called มวยเด็ดเจ็ดครก; an invitation already in the mailbox says so too */
+{const _e=evSettle;evSettle=function(m){if(m&&m.ev==="qshow"&&!m.done&&/100,000/.test(m.body||"")){m.body=m.body.replace("100,000","40,000").replace(/\u0e41\u0e1f\u0e19\u0e1e\u0e31\u0e19\u0e41\u0e17\u0e49/g,"");m.title=String(m.title||"").replace(/\u0e41\u0e1f\u0e19\u0e1e\u0e31\u0e19\u0e41\u0e17\u0e49/g,"");}return _e(m);};}

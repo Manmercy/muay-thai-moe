@@ -60,7 +60,7 @@ QS.friends=function(){const L=["coach","q_taew","q_nai","q_tuy","q_mom","q_yai"]
 const QZ_RING=["“您拨打的用户正在练踢腿，请稍候。”","“喂，鸡饭店…”…老大打错了，抱歉","（嘟…嘟…先传来沙袋声，然后才是人声）","“您的余额为…零泰铢”…电台先帮您垫上"];
 const QZ_CUT=[["工作人员拿来园艺剪了！咔嚓！咔嚓！"],["橘猫走过计分板…正好踩掉两个！"],["保洁阿姨扫舞台，顺手扫走两个答案！"],["电台的斗鸡跑出来了！啄走了两个答案！"]].map(x=>x[0]);
 const QZ_AUD=["全场十二位观众喊起来！快投票！","观众们！把睡着的叫醒，投票啦！","现场投票！第二排的阿姨，按一次就好哦"];
-const QZ_RD=["热身","开始升温","动真格了","最终回合"],QZ_RS=["简单题，石臼都还没热","从这题开始，已经有人冒汗了","现在答错，全村都会知道","十万泰铢就在眼前！"];
+const QZ_RD=["热身","开始升温","动真格了","最终回合"],QZ_RS=["简单题，石臼都还没热","从这题开始，已经有人冒汗了","现在答错，全村都会知道","四万泰铢就在眼前！"];
 const QZ_K={m:"泰拳",s:"软实力",k:"搞怪题"},QZ_PC="#qshow";
 
 /* ---------- the stage ---------- */
@@ -115,7 +115,7 @@ Object.assign(QS,{
  count(a,b){const e=document.querySelector("#qshow .qz-cnt");if(!e)return;if(JUICE_RM()){e.textContent=fmt(b);return;}const t0=performance.now(),D=700;let n=0;const f=()=>{if(!e.isConnected)return;const u=Math.min(1,(performance.now()-t0)/D),x=1-Math.pow(1-u,3);e.textContent=fmt(Math.round((a+(b-a)*x)/50)*50);if(++n%5===0)try{AU.coin(Math.min(12,n/4|0));}catch(z){}if(u<1)requestAnimationFrame(f);else e.textContent=fmt(b);};f();},
  /* the verdict: nothing on the screen gives it away before this moment */
  reveal(d){const S=this.st,m=this.m(),Q=this.q();if(!Q)return;const ri=m.ord.indexOf(Q.a),ok=d===ri,was=m.bank||0;S.lastQ=Q;S.lastOrd=m.ord;S.lastCut=m.cut;S.sel=d;S.rightD=ri;S.cam="host";S.fact=Q.x;S.react=this.reactTo(d,ok);S.verdict=ok?"ok":d<0?"to":"ng";S.pop=1;AU.heat=0;
-  if(ok){m.k++;m.bank=QS_LAD[m.k-1];if(m.k>=20){S.host="excited";S.say=this.fill(QSL.win);S.step=1;this.finish(QS_LAD[19],"win");S.pop=0;AU.sfx("champ");this.cheer();return;}
+  if(ok){m.k++;m.bank=Math.max(m.bank||0,QS_LAD[m.k-1]);/* a show begun on the old ladder never loses what is in hand */if(m.k>=20){S.host="excited";S.say=this.fill(QSL.win);S.step=1;this.finish(m.bank,"win");S.pop=0;AU.sfx("champ");this.cheer();return;}
    S.phase="right";S.host="correct";S.say=S.react||this.fill(this.line(QSL.right,QSL.rightShort),{a:m.bank});S.safe=QS_SAFE.includes(m.k-1);if(S.safe)S.say=this.fill(QSL.safeAt[QS_SAFE.indexOf(m.k-1)],{a:m.bank});m.cq=null;save();this.draw();S.pop=0;this.snd("ok");if(S.safe)setTimeout(()=>this.snd("safe"),650);buzz([12,50,12]);this.music("qz"+qsTier(Math.min(19,m.k)));this.count(was,m.bank);
    const e=document.querySelector("#qshow .qz-a.right");if(e&&typeof grConf==="function"&&!JUICE_RM()){const r=e.getBoundingClientRect();grConf(r.left+r.width/2,r.top,S.safe?40:18);}return;}
   S.host="wrong";S.me="sad";const sf=qsSafe(m.k),cs=`${QS_ABC[ri]}. ${Q.o[Q.a]}`;S.say=this.fill(this.line(d<0?QSL.timeout:QSL.wrong),{c:cs});S.post=this.fill(sf?QSL.home:QSL.zero,{a:sf});S.step=0;this.finish(sf,"lose");S.pop=0;this.snd("ng");buzz([60,60,120]);try{AU.trkStop(.1);AU.playing&&(AU.mode="qzoff");}catch(e){}},
@@ -128,8 +128,8 @@ Object.assign(QS,{
     ${ph==="tier"?`<div class="qz-rd"><small>回合 ${t+1}</small><b>${QZ_RD[t]}</b><p>${QZ_RS[t]}</p></div>`:`<div class="qz-say${line.length>88?" sm":""}"><b>${esc(who)}</b><p>${esc(line)}</p></div>`}
     <div class="qz-kr">${"<i></i>".repeat(7)}</div>${S.pop&&S.verdict?`<b class="qz-stamp ${S.verdict}">${S.verdict==="ok"?"答对！":S.verdict==="to"?"时间到！":"答错！"}</b>`:""}</div>`;
   let body="";const ask=`<div class="qz-ft two"><button class="qz-b" data-qs="quitYes"><small>带回家</small>${fmt(m.bank)}</button><button class="qz-b go" data-qs="quitNo"><small>继续挑战</small>${fmt(QS_LAD[k])}</button></div>`;
-  if(ph==="intro")body=`<div class="qz-in"><div class="qz-tt"><small>泰拳迷争霸战</small><b>七个石臼</b></div><div class="qz-tr"><span>${PIC("qz_crown")}<b>${fmt(QS_LAD[19])}</b><small>答对 20 题</small></span><span>${PIC("defense")}<b>5 · 10 · 15</b><small>保底点</small></span><span>${PIC("qz_phone")}<b>3 个帮手</b><small>各能用一次</small></span></div><p class="qz-sp">赞助：金石臼牌鱼露、“倒拳”牌药膏</p></div><div class="qz-ft"><button class="qz-b go" data-qs="start">开始吧！</button></div>`;
-  else if(ph==="end"&&S.step)body=`<div class="qz-end ${S.amt?"":"zero"}"><small>${m.how==="win"?"真正的泰拳迷！":m.how==="quit"?"见好就收也很帅":S.amt?"带着保底奖金回家":"空手而归"}</small><b class="qz-cnt">${fmt(S.amt)}</b><p>答对 ${k} 题</p>${S.post?`<p class="po">${esc(S.post)}</p>`:""}</div><div class="qz-ft"><button class="qz-b go" data-qs="close">回拳馆</button></div>`;
+  if(ph==="intro")body=`<div class="qz-in"><div class="qz-tt"><small>电台问答节目</small><b>七个石臼</b></div><div class="qz-tr"><span>${PIC("qz_crown")}<b>${fmt(QS_LAD[19])}</b><small>答对 20 题</small></span><span>${PIC("defense")}<b>5 · 10 · 15</b><small>保底点</small></span><span>${PIC("qz_phone")}<b>3 个帮手</b><small>各能用一次</small></span></div><p class="qz-sp">赞助：金石臼牌鱼露、“倒拳”牌药膏</p></div><div class="qz-ft"><button class="qz-b go" data-qs="start">开始吧！</button></div>`;
+  else if(ph==="end"&&S.step)body=`<div class="qz-end ${S.amt?"":"zero"}"><small>${m.how==="win"?"真正的泰拳行家！":m.how==="quit"?"见好就收也很帅":S.amt?"带着保底奖金回家":"空手而归"}</small><b class="qz-cnt">${fmt(S.amt)}</b><p>答对 ${k} 题</p>${S.post?`<p class="po">${esc(S.post)}</p>`:""}</div><div class="qz-ft"><button class="qz-b go" data-qs="close">回拳馆</button></div>`;
   else if(ph==="slot")body=`<div class="qz-sl${S.spun?" done":""}">${S.reel.map((R,r)=>`<div class="qz-re"><div class="qz-wn"><div class="qz-sr" style="--n:${R.length-1};--d:${(.9+r*.6).toFixed(1)}s">${R.map(id=>`<span>${qzFace(id)}</span>`).join("")}</div></div>${S.spun?`<b>${esc(qzNm(S.pick3[r]))}</b><small>${QZ_PPL[S.pick3[r]].tag}</small><button class="qz-b" data-qs="call" data-v="${S.pick3[r]}">拨打</button>`:`<b>…</b><small>&nbsp;</small>`}</div>`).join("")}</div>`;
   else if(ph==="call")body=`${Q?`<div class="qz-q dim"><p>${qzPh(Q.q)}</p></div>`:""}<div class="qz-ft">${S.callI?`<button class="qz-b go" data-qs="callNext">${S.callI>=S.call.lines.length-1?"挂断":"继续听"}</button>`:`<p class="qz-w">正在拨号…</p>`}</div>`;
   else if(ph==="tier")body="";
@@ -144,5 +144,5 @@ Object.assign(QS,{
      :`<div class="qz-li">${life}<button class="qz-l q" data-qs="quit" ${live?"":"disabled"}>${PIC("qz_flag")}<small>${k?"到此为止":"回家"}</small></button></div>`;
    body=`${shown?"":`<div class="qz-fuse${ph==="q"&&!S.busy?"":" off"}" style="--p:${Math.max(0,lf/tot*100)}%"><i><s></s></i><b>${sec}</b></div>`}<div class="qz-q"><em class="k-${Q.k}">${QZ_K[Q.k]}</em>${Q.r?`<em class="ra">${PIC("qz_radio")}电台讲过</em>`:""}<p>${qzPh(Q.q)}</p></div>${ans}${ctl}`;}
   el.className=`mgame qz t${t} p-${ph} cam-${cam}${S.fresh?" fresh":""}${ph==="q"&&S.hurried?" hot last":""}${S.pop&&S.verdict?" v-"+S.verdict:""}${tall?" tall":""}`;
-  el.innerHTML=`<div class="qz-wr"><div class="qz-hd"><div class="qz-top"><span class="qz-air">ON AIR</span><b>泰拳迷争霸战 · 七个石臼</b><span class="qz-fm">FM 99.7</span></div>${ph==="intro"?"":steps+money}${stage}</div><div class="qz-bd">${body}</div></div>${S.pop&&S.verdict?`<i class="qz-fl"></i>`:""}`;}
+  el.innerHTML=`<div class="qz-wr"><div class="qz-hd"><div class="qz-top"><span class="qz-air">ON AIR</span><b>七个石臼</b><span class="qz-fm">FM 99.7</span></div>${ph==="intro"?"":steps+money}${stage}</div><div class="qz-bd">${body}</div></div>${S.pop&&S.verdict?`<i class="qz-fl"></i>`:""}`;}
 });

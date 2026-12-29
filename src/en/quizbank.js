@@ -94,4 +94,6 @@ function qbWeekly(G){const S=qsState(G);S.asked=S.asked||[];let L=[];[0,1].forEa
 const QB_GAP=4;
 qsWeekly=function(G){const S=qsState(G);if(G.week<5||G.week>50||!evOpen(G))return;if((G.mail||[]).some(m=>m.ev==="qshow"&&!m.done&&!m.expired))return;if(gameWeek(G)-S.last>=QB_GAP)qsInvite(G);};
 qsInvite=function(G){const S=qsState(G),yk=G.season||1;S.last=gameWeek(G);S.yr[yk]=(S.yr[yk]||0)+1;
-  return addMail(G,{kind:"event",ev:"qshow",from:"Community radio “Our Hometown Muay”",title:"Papa Piak wants you! This month's show",body:"The Seven-Mortar Muay Thai Superfan Show is back! 20 questions, up to ฿100,000\nA hint: if you've been listening to Muay radio, some of them will sound familiar",exp:G.week+2});};
+  return addMail(G,{kind:"event",ev:"qshow",from:"Community radio “Our Hometown Muay”",title:"Papa Piak wants you! This month's show",body:"The Seven-Mortar Show is back! 20 questions, up to ฿40,000\nA hint: if you've been listening to Muay radio, some of them will sound familiar",exp:G.week+2});};
+/* v1.91.585: the show pays up to 40,000 now and is called มวยเด็ดเจ็ดครก; an invitation already in the mailbox says so too */
+{const _e=evSettle;evSettle=function(m){if(m&&m.ev==="qshow"&&!m.done&&/100,000/.test(m.body||"")){m.body=m.body.replace("100,000","40,000").replace(/\u0e41\u0e1f\u0e19\u0e1e\u0e31\u0e19\u0e41\u0e17\u0e49/g,"");m.title=String(m.title||"").replace(/\u0e41\u0e1f\u0e19\u0e1e\u0e31\u0e19\u0e41\u0e17\u0e49/g,"");}return _e(m);};}

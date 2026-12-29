@@ -9225,7 +9225,7 @@ function campArt(ctx,G,t){
         for(const [a,b] of [[x-.6,y-4],[x+w-1,y-4],[x-.6,y+h-6],[x+w-1,y+h-6]]){R(a,b,1.6,6.5,"#5a3a20");R(a,b,.6,6.5,"#c89a62");R(a,b,1.6,1,"#e23b4e");}R(x,y+h-4.4,w,.5,"#f4ead2");R(x,y-2.4,w,.5,"#d9ccb0");}
       const tint={night:"rgba(10,12,40,.55)",rain:"rgba(40,50,70,.3)",sunset:"rgba(120,60,90,.18)",dawn:"rgba(140,90,120,.15)"}[mood];
       if(tint){c.globalCompositeOperation="source-atop";c.fillStyle=tint;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalCompositeOperation="source-over";}}));
-    for(const k of CB_K)if(own(k)||up(k)){const [cx,bot,sc]=CB_LOT[k],n=caB(k,p.F[k]),[w,h]=dimOf(n,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put(n,cx-w/2,bot,sc);if(k==="shop"&&own(k)&&typeof stfDraw==="function")stfDraw({ctx,S,G,t,P,EX,cx,bot,w,h,lv:p.F.shop,rest:!(SH&&csIt(SH,"shop")),NIGHT,RAIN,LIGHTS});if(k==="airgym"&&own(k)&&typeof dsIn==="function")dsGlass(ctx,G,t,S,dsIn(G,campPeople(G),{two:true}),cx-w/2,bot-h,sc,caImg("fac_airgym"),NIGHT);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);if(k==="sauna")puffs(cx-w*.25,bot-h*.92,"#f4f4f4",2);}
+    for(const k of CB_K)if(own(k)||up(k)){const [cx,bot,sc]=CB_LOT[k],n=caB(k,p.F[k]),[w,h]=dimOf(n,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put(n,cx-w/2,bot,sc);if(k==="shop"&&own(k)&&typeof stfDraw==="function")stfDraw({ctx,S,G,t,P,EX,cx,bot,w,h,lv:p.F.shop,rest:!(SH&&csIt(SH,"shop")),NIGHT,RAIN,LIGHTS});if(k==="clinic"&&n.startsWith("fu_")&&!(SH&&csIt(SH,"clinic"))){ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#1d7467";ctx.font=`700 ${5*S}px "Pixelify Sans","Chakra Petch",sans-serif`;ctx.fillText("CLINIC",cx*S,(bot-h*.672)*S);ctx.restore();}if(k==="airgym"&&own(k)&&typeof dsIn==="function")dsGlass(ctx,G,t,S,dsIn(G,campPeople(G),{two:true}),cx-w/2,bot-h,sc,caImg("fac_airgym"),NIGHT);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);if(k==="sauna")puffs(cx-w*.25,bot-h*.92,"#f4f4f4",2);}
     /* the running path up the hill leaves the picture at the far end, in front of the sauna */
     if(p.hill||up("hill")){const n=p.hill>=2?"trail":"fac_hill",sc=p.hill>=2?1.1:46/36,[w]=dimOf(n,sc);put(n,323-w,121,sc);}
     LIGHTS.push([183,100,20,.6],[264,132,34,.8],[296,100,22,.5]);
@@ -10205,7 +10205,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.584";
+const VERSION="1.91.585";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12014,7 +12014,7 @@ const PATCH_FIX={id:"1.91.111",ver:"Muay Thai Moe v1.91.111",title:"诗里猜拳
 const PATCH_TANI={id:"1.93",ver:"Muay Thai Moe v1.93",title:"芭蕉林里传来笑声",lead:"诗里猜拳馆多了些要你自己去发现的故事，只透露一点点",items:[
  ["🪷","拳馆功德","拳馆后面的芭蕉林里，有什么醒来了……偶尔做做功德吧，在拳馆活动里可以看到"],
  ["🐾","宠物有等级了","按主页的宠物按钮，每周陪它们玩。慢慢你就会知道它们对拳馆多有帮助"],
- ["📻","泰拳迷争霸战 · 七个石臼","多听听收音机，说不定哪天节目会邀请你"],
+ ["📻","泰拳问答 · 七个石臼","多听听收音机，说不定哪天节目会邀请你"],
  ["💖","白钰和派琳","那两个人，开始用不一样的眼光看我们拳馆了……"],
  ["🌳","新场景","新背景。每一场戏都发生在该发生的地方"],
  ["✨","细节打磨","像素图标、更鲜明的立绘，还有好多别的，找找看吧"]],
@@ -18636,7 +18636,7 @@ function ybgRun(next){const ids=ybgFoes(G),R={i:0,hp:100,sta:100,res:[]};const y
 // 20 questions up a money ladder to ฿100,000, a timer on each, safe points at Q5/Q10/Q15, walk away any time with what is banked.
 // Lifelines (once each): cut two wrong answers · ask the studio audience · phone someone close (Kru Daeng or a fighter you know).
 // Everything the show needs to resume lives on the mail itself (m.k, m.bank, m.cq, m.ord, m.used…), so a reload never loses a show.
-const QS_LAD=[500,1000,2000,3000,5000,7000,9000,12000,15000,20000,25000,30000,35000,40000,50000,55000,60000,70000,80000,100000];
+const QS_LAD=[200,400,700,1000,2000,2500,3000,4000,5000,7000,8000,9000,11000,13000,15000,18000,21000,25000,30000,40000]; /* v1.91.585 (Man, 29 Dec: "lower it"): 12 shows a year instead of 4, so a year still pays about what it did (top 480k, was 400k) */
 const QS_SAFE=[4,9,14];
 const QS_TIME=[35,40,45,50]; /* v1.91.497 (player feedback 12 Dec: "the timer runs out too fast") — +10 s on every tier, and the clock starts 1.5 s after the question appears */
 const QS_ABC=["A","B","C","D"];
@@ -18758,18 +18758,18 @@ const QS_Q=[
 
 /* ---------------- host lines (funny on purpose) ---------------- */
 const QSL={
- open:"天下的泰拳迷，大家好！地方电台“我们的泰拳”为您送上……泰拳迷争霸战！决胜技！七——个——石——臼——！",
+ open:"全国的拳迷朋友们大家好！社区电台“我们的泰拳”欢迎您来到……七个！七——个！石臼——！",
  intro:["我是大家熟悉的主持人皮亚老大，西装只有三套，轮流穿了十五年，今天这套是洗过的哦",
   "今天的挑战者是{n}！因为电台问答答对太多次，所以电台把这位拳馆老板请来了，不然放奖品的架子就要空了！",
   "本节目由“香气穿透拳套”的金石臼牌发酵鱼酱，和“抹了十秒内站起来”的倒地牌药膏赞助播出",
   "本节目的舞台前面，摆着七个石臼，请不要问为什么……我也不知道，从我来上班的时候就在了",
   "请大家给{n}热烈的掌声！……好大声啊，观众席明明只有十二个人，谢谢大家"],
- rule:"规则很简单，答对二十题就有十万铢！第5、10、15题是安全区，随时都可以拿钱走人。求助有三个，每个只能用一次，就跟师傅的情面一样，数量有限！",
+ rule:"规则很简单，答对二十题，四万铢就是你的！第 5、10、15 题是保底点，随时可以停下来拿钱走人。帮手有三个，每个只能用一次，就像拳师的好心，数量有限！",
  ask:[["第{k}题，很简单，简单到连石臼都会笑","第{k}题，挑战{a}！请仔——细听哦","先从热身开始，第{k}题","第{k}题！这题答错的话，我就去跟电台前面卖青木瓜沙拉的阿姨告状哦"],
   ["第{k}题，开始流汗了……是我的汗，不是您的","第{k}题，挑战{a}！观众席一片寂静……石臼也一片寂静","钱越来越大了哦，第{k}题，小心反击！","第{k}题，工作人员都站在玻璃后面看，没有人在吃饭"],
   ["第{k}题！各位，已经第三回合了，钱变重了，石臼也开始发抖了","第{k}题，挑战{a}！最前排的大叔坐直了","第{k}题，这题很多人答错，不是在吓您，只是告诉您一声"],
   ["第{k}题……已经是第五回合了，现在还站着的人，是真材实料哦","第{k}题，挑战{a}！！让我喘口气……嘶……好，请听","第{k}题！这题连我都偷看了两次答案卡"]],
- last:"终于到最后一题了！！十万铢！！传说中的第七个石臼，搬到舞台正中央了！",
+ last:"各位，最后一题了!! 四万铢!! 我们传说中的第七个石臼，已经搬到舞台正中央了！",
  lock:["{c}是吧……最终答案吗？锁定！锁得比第五回合的箍颈还紧！","{c}……让我看看{n}的表情……完全看不出来，比裁判还面无表情","答案是{c}……工作人员，请给鼓声……咚……咚……咚……","{c}啊……嗯……（皮亚老大盯着你的脸，盯得比需要的还久）","{c}……可以让我说一句话吗……没什么，只是想让您心跳加速"],
  right:["答——对了！大正解！比隔壁阿姨上次中的彩票还准！","答对了！！七个石臼一起庆祝，咚、咚、咚！","正确！{n}，这样就有{a}了！笑得比支持的选手KO获胜的粉丝还开心呢","没错！后排的观众站起来了……啊，是去厕所，不过他有鼓掌","答对了！我高兴到忘词了……工作人员，那个牌子写什么……啊，“继续”"],
  safe:"安全区到了！这{a}确定可以带回家，就算下一题回答“我不知道”！",
@@ -18779,10 +18779,10 @@ const QSL={
  quit:["不走险路，就不会受伤！好像五个回合只用前踢，靠判定赢的选手一样。{n}，{a}请收下！","聪明！师傅说过，知道退的人，才知道赢……刚刚才想到的，不过是句好话吧？","拿了钱，回家睡觉吧！有{a}的话，可以买全馆的人份的金石臼牌发酵鱼酱哦！"],
  quitReveal:"……顺便告诉您，如果继续的话，答案是{c}，嘻嘻嘻",
  nostart:"一铢都还没拿到，就要回去了吗？摄影棚的门我锁起来了，开玩笑的，不过，要不要至少答一题再走？",
- win:"十万——铢！！！{n}才是真正的泰拳迷，七个石臼的霸主！第七个石臼，没有人捣，自己响起来了！是奇迹啊！",
+ win:"四万铢——!!! {n}，你就是真正的七石臼泰拳大师！第七个石臼没人碰，自己就捣起来了！奇迹啊！",
  zero:"两手空空地回去……不过，送您一瓶倒地牌药膏，请抹在心上吧",
  home:"就算这样，{a}还是带回家！不错了哦，可以买一整年份的金石臼牌发酵鱼酱",
- bye:"{n}，还有各位泰拳迷，谢谢大家，我们下次再见……泰拳迷争霸战……七个……石——臼！",
+ bye:"感谢{n}，感谢各位拳迷朋友，我们下次再见……就在七个……七——个……石臼——！",
  cut:"工作人员，请删掉两个！……咔嚓！咔嚓！不好意思有点吵，我们的工作人员用的是割草剪",
  aud:"观众席的各位，拜托了！请按下按钮……（第二排的阿姨按了三次，不过工作人员没有阻止）",
  heck:["后排的大叔：“是{x}！老子从1987年就支持{x}了！”","最前排的小孩：“{x}！……猜的啦。”","粉丝阿姨：“哪个都好！我全部都爱——！”","摩托车司机大哥：“是{x}，我还在等客人回来，麻烦长话短说。”","路边摊阿姨：“{x}！答对的话，也来买我们家的青木瓜沙拉吧！”"],
@@ -18806,7 +18806,7 @@ QSL.timeout.push("时间到……{n}一动也不动，我还以为画面卡住�
 QSL.safeAt=["第一个安全区！{a}确定带回家，第一个石臼点了点头（是工作人员摇了桌子）","第二个安全区！{a}已经是您的了，第二个到第六个石臼开始动了……也可能只是桌子不稳","最后的安全区！{a}！只剩还没动过的第七个石臼……十五年来，都没有动过"];
 QSL.retWin="{n}又来了！上次奖金被拿走太多，电台只好卖掉一个石臼……开玩笑的，七个石臼都在";
 QSL.retZero="{n}来雪耻了！上次带回去的是药膏，已经用完了吗？今天也准备了一瓶";
-QSL.retChamp="十万铢的冠军回来了！电台差点倒闭，不过收听率很好，所以台长叫我再请一次";
+QSL.retChamp="四万铢冠军回来了！电台差点破产，但台长说收听率很好，所以又把你请来了";
 QSL.campCall=["开始之前有件事要通知。{g}打了三通电话来电台，说想为{n}点歌……小姐，这是问答节目，不接受点歌","{n}的拳馆有人来玻璃前面加油……{g}连发光的牌子都带来了，上面写着“加油”，字也没写错，真棒"];
 QSL.fast=["好快！我题目都还没念完呢","比裁判的哨子还快！是有把握呢，还是手滑了，到底是哪个？"];
 QSL.clutch=["剩{s}秒才回答！我的心脏差点停了","千钧一发！工作人员的手指，都已经放在时间到的按钮上了"];
@@ -18837,8 +18837,8 @@ const QS_FRIENDS={
 /* ---------------- invitation + counting ---------------- */
 function qsState(G){if(!G.qs){const r=(G.mail||[]).filter(m=>m.kind==="quiz"&&m.done&&m.ok).length;G.qs={right:r,used:0,yr:{},last:-99,seen:{},shows:0,best:0};}return G.qs;}
 function qsInvite(G){const S=qsState(G);S.last=gameWeek(G);const yk=G.season||1;S.yr[yk]=(S.yr[yk]||0)+1;
-  return addMail(G,{kind:"event",ev:"qshow",from:"地方电台“我们的泰拳”",title:"上节目的邀请！泰拳迷争霸战 · 七个石臼",
-    body:"因为您常常答对节目的问答，皮亚老大想见见您本人！要不要来“泰拳迷争霸战 · 七个石臼”上现场节目呢？答对20题最高 ฿100,000（请在2周内前来）",exp:G.week+2});}
+  return addMail(G,{kind:"event",ev:"qshow",from:"地方电台“我们的泰拳”",title:"上节目的邀请！七个石臼",
+    body:"你常常答对我们电台的题目，皮亚老大很想见见你本人！诚邀你参加《七个石臼》现场直播，答对 20 题最高可得 ฿40,000（请在 2 周内前来）",exp:G.week+2});}
 function qsWeekly(G){const S=qsState(G);if(G.week<5||G.week>50||!evOpen(G))return;if((G.mail||[]).some(m=>m.ev==="qshow"&&!m.done&&!m.expired))return;
   if(S.right-S.used>=3&&(S.yr[G.season||1]||0)<4&&gameWeek(G)-S.last>=6){S.used+=3;qsInvite(G);}}
 {const _w=xlWeekly;xlWeekly=function(G){_w(G);try{qsWeekly(G);}catch(e){console.error("qshow",e);}};}
@@ -18857,7 +18857,7 @@ const QS={st:null,tm:null,
   pick(a){return a[Math.floor(Math.random()*a.length)];},
   /* v1.91.144 (Man: "ลองเทสความฮา"): host lines never repeat inside one show, and prefer lines this player has not heard in recent shows */
   line(a,short){const S=this.st,Q=qsState(G);Q.heard=Q.heard||[];const U=S?(S.usedL=S.usedL||[]):[];let c=a.filter(x=>!U.includes(x));if(short&&(!c.length||Math.random()<.45))return this.pick(short);if(!c.length)c=a;const f=c.filter(x=>!Q.heard.includes(x));const r=this.pick(f.length?f:c);U.push(r);Q.heard.push(r);if(Q.heard.length>90)Q.heard.splice(0,Q.heard.length-90);return r;},
-  introLines(){const Q=qsState(G),L=[QSL.open];const ret=Q.shows>0;if(ret)L.push(Q.lastWin>=QS_LAD[19]?QSL.retChamp:Q.lastWin>0?QSL.retWin:QSL.retZero);
+  introLines(){const Q=qsState(G),L=[QSL.open];const ret=Q.shows>0;if(ret)L.push(Q.lastWin===100000||Q.lastWin===QS_LAD[19]?QSL.retChamp:Q.lastWin>0?QSL.retWin:QSL.retZero);
     const g=["kati","mali","rin","ploy","fah","prod_B"].filter(id=>G.F[id]&&inCamp(G,id));if(g.length&&Math.random()<.6)L.push(this.line(QSL.campCall).replace(/\{g\}/g,(SPK[this.pick(g)]||{}).name||""));
     while(L.length<3)L.push(this.line(QSL.intro));L.push(QSL.rule);return L;},
   open(m){if(!m.st){m.st=1;m.k=0;m.bank=0;m.used={};}this.st={mid:m.id,phase:m.cq?"q":"intro",step:0,host:"excited",say:QSL.open,me:"smile"};this.st.intro=this.introLines();
@@ -18940,7 +18940,7 @@ const QS={st:null,tm:null,
       if(S.phase==="phone")ctl=`<div class="qs-phone"><p class="meta center">要打给谁呢？（通话时时间会暂停）</p><div class="qs-fr">${this.friends().map(id=>`<button class="qs-f" data-qs="call" data-v="${id}"><img src="${faceSrc(id,"happy")}" alt=""><small>${esc((SPK[id]||{name:"丹师傅"}).name)}</small></button>`).join("")}</div><div class="qs-foot"><button class="btn ghost" data-qs="phoneBack">不打了</button></div></div>`;
       if(S.phase==="call"){const c=S.call,nm=(SPK[c.id]||{name:"丹师傅"}).name,last=S.callI>=c.lines.length-1;ctl=`<div class="qs-callbox"><img src="${faceSrc(c.id,S.callI===c.lines.length-2?"happy":"flustered")}" alt=""><div><small>📞 ${esc(nm)}</small><p>${esc(c.lines[S.callI])}</p></div></div><div class="qs-foot"><button class="btn primary" data-qs="callNext">${last?"挂断电话 ▸":"继续 ▸"}</button></div>`;}
       body=`${info}${timer}<div class="qs-q"><p>${esc(Q.q)}</p></div>${hint}${opts}${ctl}`;}
-    el.innerHTML=`<div class="qs-wrap"><div class="qs-main"><div class="qs-top"><span class="qs-air">● ON AIR</span><h2>泰拳迷争霸战<br><b>七个石臼</b></h2><span class="qs-fm">FM 99.7</span></div>${stage}${say}${body}</div>${lad}</div>`;
+    el.innerHTML=`<div class="qs-wrap"><div class="qs-main"><div class="qs-top"><span class="qs-air">● ON AIR</span><h2>电台问答节目<br><b>七个石臼</b></h2><span class="qs-fm">FM 99.7</span></div>${stage}${say}${body}</div>${lad}</div>`;
     S.shake=0;const on=el.querySelector('.qs-lad li.on');if(on&&getComputedStyle(el.querySelector('.qs-lad')).flexDirection==='row-reverse'){const L=on.parentElement;L.scrollLeft=on.offsetLeft-L.clientWidth/2+on.clientWidth/2;}}
 };
 const qsTier=k=>k<5?0:k<10?1:k<15?2:3;
@@ -18948,7 +18948,7 @@ const qsSafe=k=>{let s=0;for(const i of QS_SAFE)if(i<k)s=QS_LAD[i];return s;};
 
 /* v1.91.153 (Man): the contestant talks back — a sigh, a mutter, a jab at Pa Piak, under the host's line */
 const QS_ME={
- q:["（这题……在等选手上场的时候，好像在哪里读过）","（照丹师傅教的，深呼吸……吸……吐……）","（为什么摄影棚的灯，比拳台的灯还热啊）","（丹师傅一定在听电台，不能乱回答）","（冷静……这不是考试，只是十万铢而已）"],
+ q:["（这题……在等选手上场的时候，好像在哪里读过）","（照丹师傅教的，深呼吸……吸……吐……）","（为什么摄影棚的灯，比拳台的灯还热啊）","（丹师傅一定在听电台，不能乱回答）","（冷静……这不是考试，只是几万铢而已）"],
  qh:["等等等等，时钟是不是走得比平常快？老大！","老大，先别说话，让我想一下就好！","（脑袋一片空白，跟全新的缠手带一样）"],
  lock:["我已经决定了……不用把声音拖那么长啦，老大","（心跳比选手争腰带的时候还快）","老大……拜托，公布答案之前不要露出悲伤的表情","（要是答错，回去会被卡蒂笑一个月）"],
  right:["呼……又活过一题了","老大每次都先发出悲伤的声音，心脏会停的！","答对了！回去请全馆的人吃烤肉火锅吧！","（笑到牙龈都干了）","丹师傅！有在听吗！？又答对了！"],
@@ -18956,9 +18956,9 @@ const QS_ME={
  aud:["问观众吧……希望今天的观众，不是对手拳馆的应援团","（为什么最前排的人，笑得那么诡异）"],
  phone:["求救吧……拜托，接电话","（希望对方不是正在练习）"],
  quitask:["（是手上的钱……还是林子里的鸟……为什么现在问啊，老大）"],
- win:["这是真的吧……谁来捏我一下！","十万铢！全馆的沙袋都可以换新的了！"],
+ win:["这是真的吧……谁来捏我一下！","四万铢！全馆的沙袋都可以换新的了！"],
  lose:["（长长的叹气）会被丹师傅笑一整年吧","呼……算了，至少上过电台了","这题太难了吧，老大！是谁出的！"],
- quit:["今天就到这里，拳馆的电费也得付","（用赢家的步伐走出摄影棚……虽然没有拿到十万铢）"]};
+ quit:["今天就到这里，拳馆的电费也得付","（用赢家的步伐走出摄影棚……虽然没有拿到四万铢）"]};
 {const _d=QS.draw;QS.draw=function(){_d.call(this);try{const S=this.st,m=this.m();if(!S||!m)return;
   const used=m.used||{};const key=S.phase==="end"?(m.how||"lose"):S.phase==="q"?(S.hurried?"qh":used.c&&!S.myC?"cut":used.a&&!S.myA?"aud":"q"):S.phase;
   if(key==="cut")S.myC=1;if(key==="aud")S.myA=1;
@@ -31932,25 +31932,25 @@ function stfDraw(C){const {ctx,S,t,P,EX,cx,bot,w,h,lv,rest,NIGHT,RAIN,LIGHTS}=C,
   if(!on||window.__campEmpty)return;
   /* customers: each place in the queue has its own beat, so nobody arrives together */
   const town=stfTown(G),N=out||RAIN?1:NIGHT?(V&&G.seller==="fon"?2:1):Math.min(3,1+lv),SP=.026,door=lv===3,say=STF.says;let serve=0,paid=-1;
-  for(let j=0;j<N;j++){const T=17000+j*2900,ph=(t+j*7300)%T,k=Math.floor((t+j*7300)/T),who=town[(j+k*N)%town.length],from=-20,sx=door?cx:cx-13+j*15,sy=door?125:133+(j%2)*5,wy=136+(j%2)*4,a=(sx-from)/SP,look=out?2400:3400,pay=out?0:door?1500:1300,b=a,cs=img("staff_"+who+"_sheet.webp");
+  for(let j=0;j<N;j++){const T=17000+j*2900,ph=(t+j*7300)%T,k=Math.floor((t+j*7300)/T),who=town[(j+k*N)%town.length],from=-20,sx=out?cx-20:door?cx-3:cx-20+j*13,sy=door?125:133+(j%2)*5,wy=136+(j%2)*4,a=(sx-from)/SP,look=out?2400:3400,pay=out?0:door?1500:1300,b=a,cs=img("staff_"+who+"_sheet.webp");
     let x,y=sy,row=0,flip=false,bag=false,hide=false,far=0;const u=ph-a;
     if(ph<a){const e=ph/a,q=Math.max(0,(e-.7)/.3);x=from+(sx-from)*e;y=wy+(sy-wy)*q;far=door?q:0;row=2;}
-    else if(u<look){x=sx;far=door?1:0;if(door&&!out&&u>200)hide=true;if(!hide&&u>300&&u<2300&&j===k%N)say.push([x,y-42,out?STF_OUT[(k+j)%3]:V?STF_ASK[(k*2+j)%6]:STF_NO[(k+j)%2]]);if(!out)serve=1;}
+    else if(u<look){x=sx;far=door?1:0;if(door&&!out&&u>200)hide=true;if(!hide&&u>300&&u<2300&&j===k%N)say.push([x,Math.max(y-42,top+h*.42+13),out?STF_OUT[(k+j)%3]:V?STF_ASK[(k*2+j)%6]:STF_NO[(k+j)%2]]);if(!out)serve=1;}
     else if(u<look+pay){x=sx;far=door?1:0;hide=door;row=5;paid=Math.max(paid,u-look);bag=true;if(!out)serve=2;}
     else if(u<look+pay+b){const e=(u-look-pay)/b,q=Math.max(0,1-e/.3);x=sx+(from-sx)*e;y=wy+(sy-wy)*q;far=door?q:0;flip=true;row=2;bag=!out;}
     else continue;
     if(hide||!cs.complete||!cs.naturalWidth)continue;const H=(cs.naturalWidth>=1024?42:39)*(1-.26*far),fr=Math.floor((t+j*90)/(row===2?140:row===5?170:260))%4;STF.pos.push([x,y,"c",j,k]);
     EX.push({y,f:()=>{caShadow(ctx,S,x-9,y+.8,18);ctx.imageSmoothingEnabled=true;drawFrame(ctx,cs,row,fr,x*S,y*S,H*S,flip);if(bag){const s=flip?-1:1,gx=x+s*8-3,gy=y-15+(row===2?fr%2:0);P(gx-.5,gy-.5,7,9,"#3a2414");P(gx,gy,6,8,"#f4dcae");P(gx,gy,6,1.4,"#fff3d6");P(gx,gy+3.4,6,2.2,"#d8343a");P(gx+1.4,gy-2.4,.7,2,"#3a2414");P(gx+3.9,gy-2.4,.7,2,"#3a2414");P(gx+1.4,gy-2.8,3.2,.7,"#3a2414");}}});}
   /* the seller: calls out while it is quiet, shows the goods, counts the money, cheers */
-  if(V){const ss=img("staff_"+V.art+"_sheet.webp"),vx=cx+w/2+4,vy=129,cy=Math.floor(t/2600)%4,row=out?0:paid>=0?(paid<800?4:5):serve===1?3:cy===1?1:0,fr=Math.floor(t/(row===1?200:row===5?170:280))%4;STF.pos.push([vx,vy,"v"]);
+  if(V){const ss=img("staff_"+V.art+"_sheet.webp"),vx=cx+w/2-5,vy=130,cy=Math.floor(t/2600)%4,row=out?0:paid>=0?(paid<800?4:5):serve===1?3:cy===1?1:0,fr=Math.floor(t/(row===1?200:row===5?170:280))%4;STF.pos.push([vx,vy,"v"]);
     EX.push({y:vy,f:()=>{caShadow(ctx,S,vx-10,vy+.8,20);if(ss.complete&&ss.naturalWidth){ctx.imageSmoothingEnabled=true;drawFrame(ctx,ss,row,fr,vx*S,vy*S,41*S,true);}}});
-    if(row===1)say.push([vx,vy-43,STF_SAY[G.seller][Math.floor(t/10400)%3]]);}
+    if(row===1)say.push([vx,vy-43,STF_SAY[G.seller][Math.floor(t/10400)%3],cx+19]);}
   if(paid>=0)EX.push({y:400,f:()=>{for(let k=0;k<3;k++){const u=(paid-k*130)/900;if(u<0||u>1)continue;const x=cx+6+(k-1)*8,y=bot-20-Math.sin(Math.min(1,u*1.25)*Math.PI*.5)*22,s=[1,.7,.25,.7][Math.floor(paid/70+k)%4];ctx.globalAlpha=u>.75?(1-u)*4:1;P(x-3.2*s,y-3.2,6.4*s,6.4,"#7a4d08");P(x-2.5*s,y-2.5,5*s,5,"#ffd65a");P(x-1.8*s,y-2,1.3*s,3.2,"#fff3b8");ctx.globalAlpha=1;}}});}
 /* what they say, over everything else in the yard */
-function stfSay(ctx,S,P,t){let L=STF.says;STF.says=[];if(STF.say&&t-STF.say.t<1900)L=[[STF.say.x,STF.say.y,STF.say.s]];else if(window.__campTalk===false)return;
-  for(const [x,y,s] of L.slice(0,1)){ctx.save();ctx.font=`700 ${7.4*S}px "Chakra Petch",sans-serif`;const tw=ctx.measureText(s).width/S+8,bx=Math.max(3,Math.min(317-tw,x-tw/2));P(bx,y-11,tw,11,"#1b1230");P(bx+1,y-12,tw-2,13,"#1b1230");P(bx+1,y-11,tw-2,11,"#fff6e6");P(x-1.5,y+1,3,1.5,"#1b1230");P(x-.8,y-1,1.6,2,"#fff6e6");ctx.fillStyle="#1b1230";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(s,(bx+tw/2)*S,(y-5.2)*S);ctx.restore();}}
+function stfSay(ctx,S,P,t){let L=STF.says;STF.says=[];if(STF.say&&t-STF.say.t<1900)L=[[STF.say.x,STF.say.y,STF.say.s,STF.say.m]];else if(window.__campTalk===false)return;
+  for(const [x,y,s,m] of L.slice(0,1)){/* m: the bubble starts right of the shop's sign */ctx.save();ctx.font=`700 ${7.4*S}px "Chakra Petch",sans-serif`;const tw=ctx.measureText(s).width/S+8,bx=Math.max(m||3,Math.min(317-tw,x-tw/2));P(bx,y-11,tw,11,"#1b1230");P(bx+1,y-12,tw-2,13,"#1b1230");P(bx+1,y-11,tw-2,11,"#fff6e6");P(x-1.5,y+1,3,1.5,"#1b1230");P(x-.8,y-1,1.6,2,"#fff6e6");ctx.fillStyle="#1b1230";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(s,(bx+tw/2)*S,(y-5.2)*S);ctx.restore();}}
 /* tap the seller or a customer and they answer; tap the shop and the stockroom opens */
-window.stfTap=(x,y)=>{if(!UI.campBack||UI.modal||CB.cam<320||!stfOn(G))return false;for(const [a,b,k,j] of STF.pos)if(Math.abs(x-a)<10&&y>b-42&&y<b+4){STF.n++;const L=k==="v"?STF_SAY[G.seller]:STF_ASK;STF.say={x:a,y:b-43,s:L[(STF.n+(j||0))%L.length],t:performance.now()};AU.resume();AU.sfx("whrise"+(3+STF.n%4));buzz(10);return true;}
+window.stfTap=(x,y)=>{if(!UI.campBack||UI.modal||CB.cam<320||!stfOn(G))return false;for(const [a,b,k,j] of STF.pos)if(Math.abs(x-a)<10&&y>b-42&&y<b+4){STF.n++;const L=k==="v"?STF_SAY[G.seller]:STF_ASK;STF.say={x:a,y:b-43,m:k==="v"?CB_LOT.shop[0]+19:0,s:L[(STF.n+(j||0))%L.length],t:performance.now()};AU.resume();AU.sfx("whrise"+(3+STF.n%4));buzz(10);return true;}
   const q=STF.box;if(q&&x>q[0]&&x<q[0]+q[2]&&y>q[1]&&y<q[1]+q[3]&&ACT.merchopen){AU.sfx("ui");ACT.merchopen({});return true;}return false;};
 
 /* ================= v1.91.582 (Man, 29 Dec 2026): "shouldn't the rewards have pictures? look at the side modes and bring them into the new style" =================
@@ -32148,7 +32148,9 @@ function qbWeekly(G){const S=qsState(G);S.asked=S.asked||[];let L=[];[0,1].forEa
 const QB_GAP=4;
 qsWeekly=function(G){const S=qsState(G);if(G.week<5||G.week>50||!evOpen(G))return;if((G.mail||[]).some(m=>m.ev==="qshow"&&!m.done&&!m.expired))return;if(gameWeek(G)-S.last>=QB_GAP)qsInvite(G);};
 qsInvite=function(G){const S=qsState(G),yk=G.season||1;S.last=gameWeek(G);S.yr[yk]=(S.yr[yk]||0)+1;
-  return addMail(G,{kind:"event",ev:"qshow",from:"地方电台“我们的泰拳”",title:"皮亚老大召唤！本月节目",body:"泰拳迷争霸战 · 七个石臼回来了！20 道题，最高 ฿100,000\n小提示：常听泰拳电台的人，有几题会觉得耳熟",exp:G.week+2});};
+  return addMail(G,{kind:"event",ev:"qshow",from:"地方电台“我们的泰拳”",title:"皮亚老大召唤！本月节目",body:"《七个石臼》回来了！20 道题，最高 ฿40,000\n小提示：常听泰拳电台的人，有几题会觉得耳熟",exp:G.week+2});};
+/* v1.91.585: the show pays up to 40,000 now and is called มวยเด็ดเจ็ดครก; an invitation already in the mailbox says so too */
+{const _e=evSettle;evSettle=function(m){if(m&&m.ev==="qshow"&&!m.done&&/100,000/.test(m.body||"")){m.body=m.body.replace("100,000","40,000").replace(/\u0e41\u0e1f\u0e19\u0e1e\u0e31\u0e19\u0e41\u0e17\u0e49/g,"");m.title=String(m.title||"").replace(/\u0e41\u0e1f\u0e19\u0e1e\u0e31\u0e19\u0e41\u0e17\u0e49/g,"");}return _e(m);};}
 
 /* ================= v1.91.582 (Man, 29 Dec 2026): Pa Piak's show, staged again =================
    "Bring its looks into the new style · no log giving the answer away before he says it (cut the log, nobody reads it) · fun, thrilling, beautiful effects, easy buttons, several tunes, see the steps ·
@@ -32212,7 +32214,7 @@ QS.friends=function(){const L=["coach","q_taew","q_nai","q_tuy","q_mom","q_yai"]
 const QZ_RING=["“您拨打的用户正在练踢腿，请稍候。”","“喂，鸡饭店…”…老大打错了，抱歉","（嘟…嘟…先传来沙袋声，然后才是人声）","“您的余额为…零泰铢”…电台先帮您垫上"];
 const QZ_CUT=[["工作人员拿来园艺剪了！咔嚓！咔嚓！"],["橘猫走过计分板…正好踩掉两个！"],["保洁阿姨扫舞台，顺手扫走两个答案！"],["电台的斗鸡跑出来了！啄走了两个答案！"]].map(x=>x[0]);
 const QZ_AUD=["全场十二位观众喊起来！快投票！","观众们！把睡着的叫醒，投票啦！","现场投票！第二排的阿姨，按一次就好哦"];
-const QZ_RD=["热身","开始升温","动真格了","最终回合"],QZ_RS=["简单题，石臼都还没热","从这题开始，已经有人冒汗了","现在答错，全村都会知道","十万泰铢就在眼前！"];
+const QZ_RD=["热身","开始升温","动真格了","最终回合"],QZ_RS=["简单题，石臼都还没热","从这题开始，已经有人冒汗了","现在答错，全村都会知道","四万泰铢就在眼前！"];
 const QZ_K={m:"泰拳",s:"软实力",k:"搞怪题"},QZ_PC="#qshow";
 
 /* ---------- the stage ---------- */
@@ -32267,7 +32269,7 @@ Object.assign(QS,{
  count(a,b){const e=document.querySelector("#qshow .qz-cnt");if(!e)return;if(JUICE_RM()){e.textContent=fmt(b);return;}const t0=performance.now(),D=700;let n=0;const f=()=>{if(!e.isConnected)return;const u=Math.min(1,(performance.now()-t0)/D),x=1-Math.pow(1-u,3);e.textContent=fmt(Math.round((a+(b-a)*x)/50)*50);if(++n%5===0)try{AU.coin(Math.min(12,n/4|0));}catch(z){}if(u<1)requestAnimationFrame(f);else e.textContent=fmt(b);};f();},
  /* the verdict: nothing on the screen gives it away before this moment */
  reveal(d){const S=this.st,m=this.m(),Q=this.q();if(!Q)return;const ri=m.ord.indexOf(Q.a),ok=d===ri,was=m.bank||0;S.lastQ=Q;S.lastOrd=m.ord;S.lastCut=m.cut;S.sel=d;S.rightD=ri;S.cam="host";S.fact=Q.x;S.react=this.reactTo(d,ok);S.verdict=ok?"ok":d<0?"to":"ng";S.pop=1;AU.heat=0;
-  if(ok){m.k++;m.bank=QS_LAD[m.k-1];if(m.k>=20){S.host="excited";S.say=this.fill(QSL.win);S.step=1;this.finish(QS_LAD[19],"win");S.pop=0;AU.sfx("champ");this.cheer();return;}
+  if(ok){m.k++;m.bank=Math.max(m.bank||0,QS_LAD[m.k-1]);/* a show begun on the old ladder never loses what is in hand */if(m.k>=20){S.host="excited";S.say=this.fill(QSL.win);S.step=1;this.finish(m.bank,"win");S.pop=0;AU.sfx("champ");this.cheer();return;}
    S.phase="right";S.host="correct";S.say=S.react||this.fill(this.line(QSL.right,QSL.rightShort),{a:m.bank});S.safe=QS_SAFE.includes(m.k-1);if(S.safe)S.say=this.fill(QSL.safeAt[QS_SAFE.indexOf(m.k-1)],{a:m.bank});m.cq=null;save();this.draw();S.pop=0;this.snd("ok");if(S.safe)setTimeout(()=>this.snd("safe"),650);buzz([12,50,12]);this.music("qz"+qsTier(Math.min(19,m.k)));this.count(was,m.bank);
    const e=document.querySelector("#qshow .qz-a.right");if(e&&typeof grConf==="function"&&!JUICE_RM()){const r=e.getBoundingClientRect();grConf(r.left+r.width/2,r.top,S.safe?40:18);}return;}
   S.host="wrong";S.me="sad";const sf=qsSafe(m.k),cs=`${QS_ABC[ri]}. ${Q.o[Q.a]}`;S.say=this.fill(this.line(d<0?QSL.timeout:QSL.wrong),{c:cs});S.post=this.fill(sf?QSL.home:QSL.zero,{a:sf});S.step=0;this.finish(sf,"lose");S.pop=0;this.snd("ng");buzz([60,60,120]);try{AU.trkStop(.1);AU.playing&&(AU.mode="qzoff");}catch(e){}},
@@ -32280,8 +32282,8 @@ Object.assign(QS,{
     ${ph==="tier"?`<div class="qz-rd"><small>回合 ${t+1}</small><b>${QZ_RD[t]}</b><p>${QZ_RS[t]}</p></div>`:`<div class="qz-say${line.length>88?" sm":""}"><b>${esc(who)}</b><p>${esc(line)}</p></div>`}
     <div class="qz-kr">${"<i></i>".repeat(7)}</div>${S.pop&&S.verdict?`<b class="qz-stamp ${S.verdict}">${S.verdict==="ok"?"答对！":S.verdict==="to"?"时间到！":"答错！"}</b>`:""}</div>`;
   let body="";const ask=`<div class="qz-ft two"><button class="qz-b" data-qs="quitYes"><small>带回家</small>${fmt(m.bank)}</button><button class="qz-b go" data-qs="quitNo"><small>继续挑战</small>${fmt(QS_LAD[k])}</button></div>`;
-  if(ph==="intro")body=`<div class="qz-in"><div class="qz-tt"><small>泰拳迷争霸战</small><b>七个石臼</b></div><div class="qz-tr"><span>${PIC("qz_crown")}<b>${fmt(QS_LAD[19])}</b><small>答对 20 题</small></span><span>${PIC("defense")}<b>5 · 10 · 15</b><small>保底点</small></span><span>${PIC("qz_phone")}<b>3 个帮手</b><small>各能用一次</small></span></div><p class="qz-sp">赞助：金石臼牌鱼露、“倒拳”牌药膏</p></div><div class="qz-ft"><button class="qz-b go" data-qs="start">开始吧！</button></div>`;
-  else if(ph==="end"&&S.step)body=`<div class="qz-end ${S.amt?"":"zero"}"><small>${m.how==="win"?"真正的泰拳迷！":m.how==="quit"?"见好就收也很帅":S.amt?"带着保底奖金回家":"空手而归"}</small><b class="qz-cnt">${fmt(S.amt)}</b><p>答对 ${k} 题</p>${S.post?`<p class="po">${esc(S.post)}</p>`:""}</div><div class="qz-ft"><button class="qz-b go" data-qs="close">回拳馆</button></div>`;
+  if(ph==="intro")body=`<div class="qz-in"><div class="qz-tt"><small>电台问答节目</small><b>七个石臼</b></div><div class="qz-tr"><span>${PIC("qz_crown")}<b>${fmt(QS_LAD[19])}</b><small>答对 20 题</small></span><span>${PIC("defense")}<b>5 · 10 · 15</b><small>保底点</small></span><span>${PIC("qz_phone")}<b>3 个帮手</b><small>各能用一次</small></span></div><p class="qz-sp">赞助：金石臼牌鱼露、“倒拳”牌药膏</p></div><div class="qz-ft"><button class="qz-b go" data-qs="start">开始吧！</button></div>`;
+  else if(ph==="end"&&S.step)body=`<div class="qz-end ${S.amt?"":"zero"}"><small>${m.how==="win"?"真正的泰拳行家！":m.how==="quit"?"见好就收也很帅":S.amt?"带着保底奖金回家":"空手而归"}</small><b class="qz-cnt">${fmt(S.amt)}</b><p>答对 ${k} 题</p>${S.post?`<p class="po">${esc(S.post)}</p>`:""}</div><div class="qz-ft"><button class="qz-b go" data-qs="close">回拳馆</button></div>`;
   else if(ph==="slot")body=`<div class="qz-sl${S.spun?" done":""}">${S.reel.map((R,r)=>`<div class="qz-re"><div class="qz-wn"><div class="qz-sr" style="--n:${R.length-1};--d:${(.9+r*.6).toFixed(1)}s">${R.map(id=>`<span>${qzFace(id)}</span>`).join("")}</div></div>${S.spun?`<b>${esc(qzNm(S.pick3[r]))}</b><small>${QZ_PPL[S.pick3[r]].tag}</small><button class="qz-b" data-qs="call" data-v="${S.pick3[r]}">拨打</button>`:`<b>…</b><small>&nbsp;</small>`}</div>`).join("")}</div>`;
   else if(ph==="call")body=`${Q?`<div class="qz-q dim"><p>${qzPh(Q.q)}</p></div>`:""}<div class="qz-ft">${S.callI?`<button class="qz-b go" data-qs="callNext">${S.callI>=S.call.lines.length-1?"挂断":"继续听"}</button>`:`<p class="qz-w">正在拨号…</p>`}</div>`;
   else if(ph==="tier")body="";
@@ -32296,6 +32298,6 @@ Object.assign(QS,{
      :`<div class="qz-li">${life}<button class="qz-l q" data-qs="quit" ${live?"":"disabled"}>${PIC("qz_flag")}<small>${k?"到此为止":"回家"}</small></button></div>`;
    body=`${shown?"":`<div class="qz-fuse${ph==="q"&&!S.busy?"":" off"}" style="--p:${Math.max(0,lf/tot*100)}%"><i><s></s></i><b>${sec}</b></div>`}<div class="qz-q"><em class="k-${Q.k}">${QZ_K[Q.k]}</em>${Q.r?`<em class="ra">${PIC("qz_radio")}电台讲过</em>`:""}<p>${qzPh(Q.q)}</p></div>${ans}${ctl}`;}
   el.className=`mgame qz t${t} p-${ph} cam-${cam}${S.fresh?" fresh":""}${ph==="q"&&S.hurried?" hot last":""}${S.pop&&S.verdict?" v-"+S.verdict:""}${tall?" tall":""}`;
-  el.innerHTML=`<div class="qz-wr"><div class="qz-hd"><div class="qz-top"><span class="qz-air">ON AIR</span><b>泰拳迷争霸战 · 七个石臼</b><span class="qz-fm">FM 99.7</span></div>${ph==="intro"?"":steps+money}${stage}</div><div class="qz-bd">${body}</div></div>${S.pop&&S.verdict?`<i class="qz-fl"></i>`:""}`;}
+  el.innerHTML=`<div class="qz-wr"><div class="qz-hd"><div class="qz-top"><span class="qz-air">ON AIR</span><b>七个石臼</b><span class="qz-fm">FM 99.7</span></div>${ph==="intro"?"":steps+money}${stage}</div><div class="qz-bd">${body}</div></div>${S.pop&&S.verdict?`<i class="qz-fl"></i>`:""}`;}
 });
 

@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.584";
+const VERSION="1.91.585";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1808,7 +1808,7 @@ const PATCH_FIX={id:"1.91.111",ver:"Muay Thai Moe v1.91.111",title:"Report from 
 const PATCH_TANI={id:"1.93",ver:"Muay Thai Moe v1.93",title:"Laughter in the banana grove",lead:"There's something new to discover at Sirichai — we'll only drop a hint",items:[
  ["🪷","Camp merit","Something has woken up in the banana grove behind the camp… make some merit. See camp activities"],
  ["🐾","Pets level up","Tap the pets button on the home screen and play with them every week — you'll see how much they help"],
- ["📻","The Seven-Mortar Muay Thai Superfan Show","Keep listening to the radio — one day you might be invited on the show"],
+ ["📻","The Seven-Mortar Muay Thai Show","Keep listening to the radio — one day you might be invited on the show"],
  ["💖","Baiyok and Pailin","Those two are starting to look at our camp differently…"],
  ["🌳","New scenes","New backgrounds, and every scene where it belongs"],
  ["✨","Polish","Pixel icons, character art in true colour, and plenty more for you to find"]],
