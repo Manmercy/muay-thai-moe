@@ -84,10 +84,11 @@ for(const k of Object.keys(PX)){CFX["pet_"+k]={bg:PX[k].bg,cap:"",row:"idle",fx:
 const PIMG={};const petImg=k=>{if(!PET_ART.has(k))return null;if(!(k in PIMG)){const i=new Image();i.src=ASSET+"pet_"+k+".webp";PIMG[k]=i;}const i=PIMG[k];return i.complete&&i.naturalWidth?i:null;};
 /* 8-bit sprite sheets: 4 walk frames side by side (frame sizes below) */
 /* Man's sprite sheets (v1.91.144): 4 columns × 5 rows — walk(4) · idle(2) · happy(2–3) · sulk(2) · run(4); [frame w, frame h, frames per row] */
-const PSZ={"cat": [86, 74, [4, 2, 2, 2, 4]], "dog": [97, 74, [4, 2, 2, 2, 4]], "turtle": [99, 74, [4, 2, 2, 2, 4]], "rooster": [84, 74, [4, 2, 3, 2, 4]], "otter": [87, 74, [4, 2, 2, 2, 4]], "mudlek": [84, 74, [4, 2, 2, 2, 4]]};
-const PROW={walk:0,idle:1,happy:2,sulk:3,run:4},PHT={cat:1,dog:1.1,rooster:1.1,turtle:.9,otter:.85,mudlek:1};   /* relative on-screen size */
+const PSZ={"cat": [86, 74, [4, 2, 2, 2, 4]], "dog": [97, 74, [4, 2, 2, 2, 4]], "turtle": [99, 74, [4, 2, 2, 2, 4]], "rooster": [84, 74, [4, 2, 3, 2, 4]], "otter": [87, 74, [4, 2, 2, 2, 4]], "mudlek": [84, 74, [4, 2, 2, 2, 4]], "stray": [97, 74, [4, 2, 2, 2, 4]], "piglet": [90, 74, [4, 2, 2, 2, 4]]};
+const PROW={walk:0,idle:1,happy:2,sulk:3,run:4},PHT={cat:1,dog:1.1,rooster:1.1,turtle:.9,otter:.85,mudlek:1,stray:1.1,piglet:.85};   /* relative on-screen size */
 function petSprite(x,k,cx,fy,h,fl,t,anim){const im=petImg(k),Z=PSZ[k];if(!im||!Z)return false;const [fw,fh,cnt]=Z,row=PROW[anim]??0,n=cnt[row]||1,sp=anim==="run"?110:anim==="walk"?150:anim==="happy"?420:700,fr=Math.floor(t/sp)%n,w=h*fw/fh;
   x.save();x.imageSmoothingEnabled=false;x.translate(Math.round(cx),Math.round(fy));x.scale(fl,1);x.drawImage(im,fr*fw,row*fh,fw,fh,Math.round(-w/2),Math.round(-h),Math.round(w),Math.round(h));x.restore();return true;}
+window.petDraw=petSprite; /* v1.91.582: the driving scene borrows them (rgev.js) */
 /* the camp yard on the home screen: pets walk about as sprites (pixel.js calls this) */
 window.petHub=(ctx,k,cx,fy,fl,t,moving,S)=>petSprite(ctx,k,cx,fy,22*S*(PHT[k]||1),fl,t,moving?"walk":"idle");
 const petThumb=(k,cls)=>PET_ART.has(k)&&PSZ[k]?`<span class="psp ${cls||""}" style="background-image:url(${ASSET}pet_${k}.webp);aspect-ratio:${PSZ[k][0]}/${PSZ[k][1]};background-size:400% 500%;background-position:0 25%" role="img" aria-label=""></span>`:`<img class="peti ${cls||""}" src="${petIcon(k)}" alt="">`;
@@ -141,6 +142,19 @@ EVENTS.push({id:"pet_mudlek",look:"casual",bg:"camp",pri:2,when:G=>inCamp(G,"fah
   {inject:G=>hasPet(G,"cat")?[{n:"nar",t:`หมัดเหล็กเดินตรงไปที่กระสอบทราย ซึ่ง${petIntro(G,"cat")}นอนอยู่ แมวสองตัวจ้องกันสิบวินาทีเต็ม…`},{n:"nar",t:`แล้ว${petName(G,"cat")}ก็ขยับไปนอนอีกฝั่ง แบ่งกระสอบกันคนละครึ่ง`},{n:"fah",f:"happy",l:"casual",t:"เห็นไหม! หมัดเหล็กชนะตั้งแต่ยกแรก"}]:[{n:"fah",f:"happy",l:"casual",t:"มันเลือกกระสอบทรายลูกกลางแล้ว นั่นที่นอนมันนะ ห้ามใครแย่ง"}]},
   {n:"fah",f:"pout",l:"casual",t:G=>`${CALL(G,"fah")} …ช่วยดูแลมันด้วยนะ มันชอบทูน่า แล้วก็ชอบคนที่ไม่พูดมาก`},
   {inject:G=>{adoptPet(G,"mudlek","หมัดเหล็ก","fah");return [{n:"nar",t:"🐾 หมัดเหล็กเข้าร่วมค่าย — ดูได้ที่ปุ่มสัตว์เลี้ยงหน้าแรก"}];}}]});
+/* ---------- v1.91.582 (Man, 29 Dec: "a pig or a dog runs in front of the car, you pay the vet, but you can keep it"): the two that can come home from a trip (rgev.js) ---------- */
+PETS.stray={name:"หมาดำข้างทาง",food:150,eff:"ทุกคนความล้า −1"};PET_NAMES.stray=["เบรก","โอเลี้ยง","ไฟแดง"];
+PETS.piglet={name:"ลูกหมูตกรถ",food:180,eff:"ทุกคนกำลังใจ +1"};PET_NAMES.piglet=["หมูแดง","ขนมจีบ","ปุ๊กลุก"];
+PX.stray={pas:p=>`ความล้าทุกคน −1${p.lv>=5?"~2":""} (สุ่มทุกสัปดาห์)`,tal:["เฝ้ารั้ว: ค่าใช้จ่ายค่าย −2%","เฝ้ารั้ว: ค่าใช้จ่ายค่าย −3%","ยามประจำค่าย: ค่าใช้จ่ายค่าย −5%"],
+  modes:[["วิ่งไล่จับกัน",5,20,0],["เกาหลังหู",15,10,0],["ให้โครงไก่",25,6,40]],bg:"bg_farm.webp"};
+PX.piglet={pas:p=>`กำลังใจทุกคน +1${p.lv>=5?"~2":""} (สุ่มทุกสัปดาห์)`,tal:["ไม่เหลือเศษข้าว: ค่าใช้จ่ายค่าย −2%","ไม่เหลือเศษข้าว: ค่าใช้จ่ายค่าย −3%","ถังขยะเดินได้: ค่าใช้จ่ายค่าย −5%"],
+  modes:[["แช่โคลน",15,10,0],["แข่งวิ่งรอบเวที",5,20,0],["ให้แตงโม",25,6,40]],bg:"bg_farm.webp"};
+PLINE.stray=[["วิ่งวนรอบค่ายสามรอบ แล้วกลับมานั่งหอบแทบเท้าคุณ","ขาหลังเตะอากาศรัวทุกครั้งที่เกาโดนจุด","คาบโครงไก่ไปซ่อนใต้รถค่าย แล้วทำหน้าเหมือนไม่มีอะไรเกิดขึ้น"],"นอนขวางประตูรถ รอไปทริปหน้าอย่างเดียว","วิ่งตามรถส่งน้ำแข็งไปสุดซอย!"];
+PLINE.piglet=[["กลิ้งในโคลนจนเหลือแต่จมูกเป็นสีชมพู","วิ่งเร็วกว่าที่ทุกคนคิด นักมวยแพ้ไปสองคน","กินแตงโมหมดซีก แล้วขอเปลือกของคนอื่นต่อ"],"มุดเข้าไปนอนในกองผ้าเช็ดตัว ไม่ยอมออกมา","ได้กลิ่นข้าวโพดคั่วจากบ้านข้าง ๆ วิ่งไปแล้ว!"];
+for(const k of ["stray","piglet"]){CFX["pet_"+k]={bg:PX[k].bg,cap:"",row:"idle",fx:"hearts"};CFX["pet_"+k+"_no"]={bg:PX[k].bg,cap:"",row:"idle",fx:"z"};CFX["pet_"+k+"_run"]={bg:"bg_farm.webp",cap:"",row:"idle",fx:"sparks"};}
+{const _w=petsWeekly;petsWeekly=function(G){_w(G);for(const p of pv(G)){if((p.k!=="stray"&&p.k!=="piglet")||away(G,p)||!G.petLast||G.petLast[p.k]!=="")continue;
+  const pig=p.k==="piglet",amt=(p.lv>=5&&Math.random()<.5?2:1)*(p.joy<30?.5:1);let got=pig?`กำลังใจ +${amt}`:`ความล้า −${amt}`;roster(G).forEach(f=>{if(pig)f.morale=clamp((f.morale||0)+amt,0,100);else f.fatigue=clamp((f.fatigue||0)-amt,0,100);});
+  const t=tier(p);if(t&&Math.random()<.6){const c=Math.round(upkeep(G)*[0,.02,.03,.05][t]*(p.joy<30?.5:1));if(c>0){G.cash+=c;got+=` · ประหยัด ฿${c}`;}}G.petLast[p.k]=got;}};}
 /* v1.91.474 (Man: "hire someone to look after the pets — they play with them automatically; higher level costs more and covers more pets; once they've played, you can't play again: 'the keeper already took her out'")
    พี่ปุ๊ก, the pet keeper. Each week (once) she plays with the pets the manager hasn't, the gloomiest first, using each pet's free game. */
 const KEEPER=[null,{n:2,wage:500,cost:2500},{n:4,wage:1200,cost:6000},{n:99,wage:2200,cost:12000}],KEEPER_NAME="พี่ปุ๊ก";

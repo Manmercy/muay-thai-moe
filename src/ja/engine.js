@@ -1429,6 +1429,7 @@ function petPlay(G,i){const p=(G.pets||[])[i];if(!p||p.wk===gameWeek(G))return f
   if(p.k==="cat")R.forEach(f=>f.morale=Math.min(100,f.morale+2));if(p.k==="dog")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-3));
   if(p.k==="rooster")R.forEach(f=>{f.morale=Math.min(100,f.morale+1);f.fatigue=Math.max(0,f.fatigue-1);});if(p.k==="turtle")R.forEach(f=>f.morale=Math.min(100,f.morale+3));
   if(p.k==="otter")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-1)); /* v1.89.25: the Loy Krathong otter helps a little (Man's call) */
+  if(p.k==="stray")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-1));if(p.k==="piglet")R.forEach(f=>f.morale=Math.min(100,f.morale+1)); /* v1.91.582: the two from the road */
   const fav=p.fav&&G.F[p.fav];if(fav&&fav.camp==="player")fav.morale=Math.min(100,fav.morale+3);return true;}
 /* v1.91.265 (Man): year-end bonus — the manager chooses; the money goes to her dream, never into a raise she asked for */
 const DREAM={kati:{n:"土曜子ども教室の用具",goal:150000,perk:"子どもの入門希望 +3"},mali:{n:"カノムクロック屋",goal:150000,perk:"カノムクロック屋の収入 ฿1,500/週"},rin:{n:"博士課程の資金",goal:150000,perk:"相手の映像が無料"},ploy:{n:"コラートの子どもの奨学金",goal:150000,perk:"ジム全体の士気 +1/週"},fah:{n:"おばあちゃんの家の修理",goal:150000,perk:"ファーの士気 +2/週"}};

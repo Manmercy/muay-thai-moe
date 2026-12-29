@@ -84,10 +84,11 @@ for(const k of Object.keys(PX)){CFX["pet_"+k]={bg:PX[k].bg,cap:"",row:"idle",fx:
 const PIMG={};const petImg=k=>{if(!PET_ART.has(k))return null;if(!(k in PIMG)){const i=new Image();i.src=ASSET+"pet_"+k+".webp";PIMG[k]=i;}const i=PIMG[k];return i.complete&&i.naturalWidth?i:null;};
 /* 8-bit sprite sheets: 4 walk frames side by side (frame sizes below) */
 /* Man's sprite sheets (v1.91.144): 4 columns × 5 rows — walk(4) · idle(2) · happy(2–3) · sulk(2) · run(4); [frame w, frame h, frames per row] */
-const PSZ={"cat": [86, 74, [4, 2, 2, 2, 4]], "dog": [97, 74, [4, 2, 2, 2, 4]], "turtle": [99, 74, [4, 2, 2, 2, 4]], "rooster": [84, 74, [4, 2, 3, 2, 4]], "otter": [87, 74, [4, 2, 2, 2, 4]], "mudlek": [84, 74, [4, 2, 2, 2, 4]]};
-const PROW={walk:0,idle:1,happy:2,sulk:3,run:4},PHT={cat:1,dog:1.1,rooster:1.1,turtle:.9,otter:.85,mudlek:1};   /* relative on-screen size */
+const PSZ={"cat": [86, 74, [4, 2, 2, 2, 4]], "dog": [97, 74, [4, 2, 2, 2, 4]], "turtle": [99, 74, [4, 2, 2, 2, 4]], "rooster": [84, 74, [4, 2, 3, 2, 4]], "otter": [87, 74, [4, 2, 2, 2, 4]], "mudlek": [84, 74, [4, 2, 2, 2, 4]], "stray": [97, 74, [4, 2, 2, 2, 4]], "piglet": [90, 74, [4, 2, 2, 2, 4]]};
+const PROW={walk:0,idle:1,happy:2,sulk:3,run:4},PHT={cat:1,dog:1.1,rooster:1.1,turtle:.9,otter:.85,mudlek:1,stray:1.1,piglet:.85};   /* relative on-screen size */
 function petSprite(x,k,cx,fy,h,fl,t,anim){const im=petImg(k),Z=PSZ[k];if(!im||!Z)return false;const [fw,fh,cnt]=Z,row=PROW[anim]??0,n=cnt[row]||1,sp=anim==="run"?110:anim==="walk"?150:anim==="happy"?420:700,fr=Math.floor(t/sp)%n,w=h*fw/fh;
   x.save();x.imageSmoothingEnabled=false;x.translate(Math.round(cx),Math.round(fy));x.scale(fl,1);x.drawImage(im,fr*fw,row*fh,fw,fh,Math.round(-w/2),Math.round(-h),Math.round(w),Math.round(h));x.restore();return true;}
+window.petDraw=petSprite; /* v1.91.582: the driving scene borrows them (rgev.js) */
 /* the camp yard on the home screen: pets walk about as sprites (pixel.js calls this) */
 window.petHub=(ctx,k,cx,fy,fl,t,moving,S)=>petSprite(ctx,k,cx,fy,22*S*(PHT[k]||1),fl,t,moving?"walk":"idle");
 const petThumb=(k,cls)=>PET_ART.has(k)&&PSZ[k]?`<span class="psp ${cls||""}" style="background-image:url(${ASSET}pet_${k}.webp);aspect-ratio:${PSZ[k][0]}/${PSZ[k][1]};background-size:400% 500%;background-position:0 25%" role="img" aria-label=""></span>`:`<img class="peti ${cls||""}" src="${petIcon(k)}" alt="">`;
@@ -141,6 +142,19 @@ EVENTS.push({id:"pet_mudlek",look:"casual",bg:"camp",pri:2,when:G=>inCamp(G,"fah
   {inject:G=>hasPet(G,"cat")?[{n:"nar",t:`Iron Fist walks straight to the heavy bag, where ${petIntro(G,"cat")} is sleeping. The two cats stare at each other for a full ten seconds…`},{n:"nar",t:`${petName(G,"cat")} shifts over to the other side — they split the bag half and half`},{n:"fah",f:"happy",l:"casual",t:"See? Iron Fist won in the first round!"}]:[{n:"fah",f:"happy",l:"casual",t:"He's picked the middle heavy bag. That's his bed now — nobody take it."}]},
   {n:"fah",f:"pout",l:"casual",t:G=>`${CALL(G,"fah")} …look after him, okay? He likes tuna, and people who don't talk too much.`},
   {inject:G=>{adoptPet(G,"mudlek","Iron Fist","fah");return [{n:"nar",t:"🐾 Iron Fist joins the camp — see the pets button on the home screen"}];}}]});
+/* ---------- v1.91.582 (Man, 29 Dec: "a pig or a dog runs in front of the car, you pay the vet, but you can keep it"): the two that can come home from a trip (rgev.js) ---------- */
+PETS.stray={name:"Roadside Black Dog",food:150,eff:"Everyone: fatigue −1"};PET_NAMES.stray=["Brake","Oliang","Red Light"];
+PETS.piglet={name:"Fell-Off-the-Truck Piglet",food:180,eff:"Everyone: morale +1"};PET_NAMES.piglet=["Char Siu","Dumpling","Chubs"];
+PX.stray={pas:p=>`Everyone's fatigue −1${p.lv>=5?"~2":""} (rolled weekly)`,tal:["Fence patrol: camp upkeep −2%","Fence patrol: camp upkeep −3%","Camp watchman: camp upkeep −5%"],
+  modes:[["Play tag",5,20,0],["Scratch behind the ears",15,10,0],["Give chicken bones",25,6,40]],bg:"bg_farm.webp"};
+PX.piglet={pas:p=>`Everyone's morale +1${p.lv>=5?"~2":""} (rolled weekly)`,tal:["No crumbs left: camp upkeep −2%","No crumbs left: camp upkeep −3%","Walking bin: camp upkeep −5%"],
+  modes:[["Mud bath",15,10,0],["Race around the ring",5,20,0],["Give watermelon",25,6,40]],bg:"bg_farm.webp"};
+PLINE.stray=[["Three laps of the camp, then flops panting at your feet","Its back leg kicks like mad whenever you hit the right spot","Hid a chicken carcass under the camp car, then acted innocent"],"Lies across the car door, waiting for the next trip","Chased the ice truck to the end of the lane!"];
+PLINE.piglet=[["Rolled in mud until only a pink nose was left","Faster than anyone thought. Two fighters lost the race","Finished a whole half watermelon, then asked for everyone's rinds"],"Burrowed into the towel pile and won't come out","Smelled popcorn from next door. Gone!"];
+for(const k of ["stray","piglet"]){CFX["pet_"+k]={bg:PX[k].bg,cap:"",row:"idle",fx:"hearts"};CFX["pet_"+k+"_no"]={bg:PX[k].bg,cap:"",row:"idle",fx:"z"};CFX["pet_"+k+"_run"]={bg:"bg_farm.webp",cap:"",row:"idle",fx:"sparks"};}
+{const _w=petsWeekly;petsWeekly=function(G){_w(G);for(const p of pv(G)){if((p.k!=="stray"&&p.k!=="piglet")||away(G,p)||!G.petLast||G.petLast[p.k]!=="")continue;
+  const pig=p.k==="piglet",amt=(p.lv>=5&&Math.random()<.5?2:1)*(p.joy<30?.5:1);let got=pig?`Morale +${amt}`:`fatigue −${amt}`;roster(G).forEach(f=>{if(pig)f.morale=clamp((f.morale||0)+amt,0,100);else f.fatigue=clamp((f.fatigue||0)-amt,0,100);});
+  const t=tier(p);if(t&&Math.random()<.6){const c=Math.round(upkeep(G)*[0,.02,.03,.05][t]*(p.joy<30?.5:1));if(c>0){G.cash+=c;got+=` · saved ฿${c}`;}}G.petLast[p.k]=got;}};}
 /* v1.91.474 (Man: "hire someone to look after the pets — they play with them automatically; higher level costs more and covers more pets; once they've played, you can't play again: 'the keeper already took her out'")
    พี่ปุ๊ก, the pet keeper. Each week (once) she plays with the pets the manager hasn't, the gloomiest first, using each pet's free game. */
 const KEEPER=[null,{n:2,wage:500,cost:2500},{n:4,wage:1200,cost:6000},{n:99,wage:2200,cost:12000}],KEEPER_NAME="Puk";

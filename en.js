@@ -1430,6 +1430,7 @@ function petPlay(G,i){const p=(G.pets||[])[i];if(!p||p.wk===gameWeek(G))return f
   if(p.k==="cat")R.forEach(f=>f.morale=Math.min(100,f.morale+2));if(p.k==="dog")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-3));
   if(p.k==="rooster")R.forEach(f=>{f.morale=Math.min(100,f.morale+1);f.fatigue=Math.max(0,f.fatigue-1);});if(p.k==="turtle")R.forEach(f=>f.morale=Math.min(100,f.morale+3));
   if(p.k==="otter")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-1)); /* v1.89.25: the Loy Krathong otter helps a little (Man's call) */
+  if(p.k==="stray")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-1));if(p.k==="piglet")R.forEach(f=>f.morale=Math.min(100,f.morale+1)); /* v1.91.582: the two from the road */
   const fav=p.fav&&G.F[p.fav];if(fav&&fav.camp==="player")fav.morale=Math.min(100,fav.morale+3);return true;}
 /* v1.91.265 (Man): year-end bonus — the manager chooses; the money goes to her dream, never into a raise she asked for */
 const DREAM={kati:{n:"Gear for the Saturday kids’ class",goal:150000,perk:"Kids’ demand +3"},mali:{n:"A khanom krok shop",goal:150000,perk:"Khanom krok stall income ฿1,500 a week"},rin:{n:"Doctorate fund",goal:150000,perk:"Free opponent tapes"},ploy:{n:"A scholarship for Korat kids",goal:150000,perk:"Whole camp morale +1 a week"},fah:{n:"Fixing Grandma's house",goal:150000,perk:"Fah morale +2 a week"}};
@@ -7920,6 +7921,10 @@ const CTALK_PET=[
  [["otter","Squeak!"],["p","…Stay out of the ice bucket."]],
  [["d","Woof!"],["s","The camp dog's barking at Kru again!"]],
  [["d","Whine…"],["b","I've drawn this dog 12 times now."]],
+ [["stray","Woof!"],["k","It's waiting to get in the car again"]],
+ [["stray","Whine, whine"],["p","…It's followed me since morning. I didn't feed it"]],
+ [["piglet","Oink!"],["m","Piggy ate half a roll of Mali's hand wraps~"]],
+ [["piglet","Oink oink"],["c","Who ordered grilled pork? …Keep your voice down"]],
 ];
 const CTALK_PETN=[[["cat","…"],["f","Cat eyes glowing… Fah's not scared."]],[["rooster","Cock-a!"],["c","It's 2 a.m.! Why are you crowing!"]]];
 const CTALK_TANIP=[[["t","…"],["cat","Hiss!!"]],[["t","…"],["rooster","Cluck…"],["c","Even the rooster's scared."]],[["t","And what's your name, little round one?"],["turtle","…"]]];
@@ -7951,7 +7956,7 @@ const CTALK_AFTER=[
  {need:G=>!!(G.flags&&G.flags.fahCute),sk:[["f", "(clips in a tiny star hairpin, then hurries to hide it under her hair)"]]},
  {need:G=>!!(G.flags&&G.flags.ployEffort),sk:[["s", "Ploy, I made it up at five!"], ["p", "…Good. Tomorrow, four fifty-five."]]},
  {need:G=>!!(G.seen&&G.seen.ploy_move),sk:[["p", "Manager, did you drink your milk?"], ["k", "What milk?!"], ["p", "…It's nothing."]]}];
-const CTALK_WHO={k:"kati",m:"mali",r:"rin",p:"ploy",f:"fah",b:"prod_B"};
+const CTALK_WHO={k:"kati",m:"mali",r:"rin",p:"ploy",f:"fah",b:"prod_B",B:"baibua",T:"tabtim",A:"alicia",C:"chaba"}; /* v1.91.582: the regional champions join in (rglife.js) */
 const CTALK={cur:null,i:0,t0:0,wait:2500,hist:[]};
 function talkAt(POS,sp,x){return sp==="s"?null:sp==="c"?POS.c:sp==="x"?(x&&POS[x.id]):CTALK_WHO[sp]?POS[CTALK_WHO[sp]]:POS[sp];}
 function talkHas(POS,G,sp,x){if(sp==="me")return !!POS.me;if(sp==="c")return !!POS.c;if(sp==="s")return POS.s&&POS.s.length>0;if(sp==="d")return !!POS.d;if(sp==="t")return !!POS.t;if(sp==="x")return !!x;
@@ -7971,7 +7976,7 @@ function talkPick(G,POS,mood,L){
   if(wk>=44&&wk<=50&&mood==="day")pools.push(CTALK_HOT);
   if((G.cash||0)<3000)pools.push(CTALK_BROKE);
   if(hurt)pools.push(CTALK_HURT);
-  if(POS.t)pools.push(CTALK_TANIP);pools.push(mood==="night"?CTALK_PETN:CTALK_PET);if(POS.R0&&POS.R1)pools.push(CTALK_RING,CTALK_RING);pools.push(CTALK_MGR);if(typeof CTALK_AFTER!=="undefined"){const af=CTALK_AFTER.filter(x=>{try{return x.need(G)}catch(e){return false}}).map(x=>x.sk);if(af.length)pools.push(af,af);}if(mood!=="night")pools.push(CTALK_TEACH);
+  if(POS.t)pools.push(CTALK_TANIP);pools.push(mood==="night"?CTALK_PETN:CTALK_PET);if(POS.R0&&POS.R1)pools.push(CTALK_RING,CTALK_RING);pools.push(CTALK_MGR);if(typeof CTALK_AFTER!=="undefined"){const af=CTALK_AFTER.filter(x=>{try{return x.need(G)}catch(e){return false}}).map(x=>x.sk);if(af.length)pools.push(af,af);}if(mood!=="night")pools.push(CTALK_TEACH);if(typeof ctalkRG==="function")try{pools.push(...ctalkRG(G,mood));}catch(e){}
   const base=mood==="night"?CTALK_NIGHT:CTALK_DAY;
   /* v1.91.380 (Man: "watch the positions — when they're far apart the scene gets confusing"): everyone in a skit must stand close together;
      a student line goes to the student nearest the others */
@@ -8023,8 +8028,11 @@ function drawPetQ(Q,k,t,moving){const leg=moving&&Math.floor(t/110)%2;
   else if(k==="turtle"){const h=moving?0:(Math.floor(t/1800)%3===0?-1:0);Q(1,1,7,3,"#3f7a3a");Q(2,0,5,1,"#3f7a3a");Q(2,1,1,1,"#5aa34f");Q(4,2,1,1,"#5aa34f");Q(6,1,1,1,"#5aa34f");
     Q(8+h,2,2,2,"#8fbf6a");Q(9+h,2,1,1,"#2b2530");Q(1,4,1,1,"#8fbf6a");Q(7,4,1,1,"#8fbf6a");Q(0,3,1,1,"#8fbf6a");}
   else if(k==="otter"){const b="#7a5230",d="#563a22",c="#d2ad84",bob=moving?0:(Math.floor(t/700)%2?-1:0),wag=Math.floor(t/200)%2;
-    Q(0,3+wag,2,1,b);Q(2,2,7,3,b);Q(3,4,5,1,c);Q(8,0+bob,4,3,b);Q(10,1+bob,2,2,c);Q(8,-1+bob,1,1,d);Q(10,0+bob,1,1,"#2b2530");Q(12,1+bob,1,1,"#2b2530");Q(12,2+bob,1,1,"#efe6d8");Q(3+(leg?1:0),5,1,1,d);Q(7-(leg?1:0),5,1,1,d);}}
-const PET_BOX={otter:[150,128,250,134],cat:[8,116,100,128],dog:[20,120,148,130],rooster:[110,114,150,126],turtle:[60,126,130,130]},PET_SPD={otter:2400,cat:3000,dog:2600,rooster:2200,turtle:9000};
+    Q(0,3+wag,2,1,b);Q(2,2,7,3,b);Q(3,4,5,1,c);Q(8,0+bob,4,3,b);Q(10,1+bob,2,2,c);Q(8,-1+bob,1,1,d);Q(10,0+bob,1,1,"#2b2530");Q(12,1+bob,1,1,"#2b2530");Q(12,2+bob,1,1,"#efe6d8");Q(3+(leg?1:0),5,1,1,d);Q(7-(leg?1:0),5,1,1,d);}
+  /* v1.91.582: the two from the road */
+  else if(k==="stray"){const b="#4a485c",r="#d6964e";Q(1,2,9,4,b);Q(9,0,4,4,b);Q(9,-2,1,2,b);Q(12,-2,1,2,b);Q(11,1,1,1,"#fff");Q(13,2,1,1,"#15101f");Q(0,Math.floor(t/150)%2?0:1,1,2,b);Q(8,3,1,2,"#3f8fe0");Q(2+(leg?1:0),6,1,2,r);Q(8-(leg?1:0),6,1,2,r);}
+  else if(k==="piglet"){const b="#ffb0ba",d="#e88092";Q(1,1,8,5,b);Q(7,-1,5,5,b);Q(7,-2,2,2,d);Q(11,-2,1,1,d);Q(10,1,1,1,"#42192a");Q(12,2,1,2,d);Q(0,1,1,1,d);Q(6,4,3,1,"#d63040");Q(2+(leg?1:0),6,2,1,"#6e3c42");Q(7-(leg?1:0),6,2,1,"#6e3c42");}}
+const PET_BOX={otter:[150,128,250,134],cat:[8,116,100,128],dog:[20,120,148,130],rooster:[110,114,150,126],turtle:[60,126,130,130],stray:[120,122,280,136],piglet:[30,124,200,136]},PET_SPD={otter:2400,cat:3000,dog:2600,rooster:2200,turtle:9000};
 const PET_ICON={};function petIcon(k){if(PET_ICON[k])return PET_ICON[k];const c=document.createElement("canvas");c.width=34;c.height=26;const x=c.getContext("2d");
   const Q=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect((a+1)*2,(b+5)*2,w*2,h*2);};drawPetQ(Q,k,0,false);return PET_ICON[k]=c.toDataURL();}
 function wander(seed,t,box,period){const seg=Math.floor(t/period),ph=(t%period)/period;
@@ -10153,7 +10161,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 /* v1.91.471 (Man: "when you play with a pet, let it make its own sound — in code"): small synthesized voices, no audio files.
    petSynth(ctx,out,t,kind) draws one call; AU.petVoice(kind) plays it on the sfx bus (obeys mute and the sound-effects setting). */
-function petSynth(c,out,t,kind){
+function petSynth(c,out,t,kind){if(kind==="stray")kind="dog";
   const env=(g,a,pts)=>{g.gain.setValueAtTime(0,a);pts.forEach(([dt,v])=>g.gain.linearRampToValueAtTime(v,a+dt));};
   const glide=(p,a,pts)=>{p.setValueAtTime(pts[0][1],a);pts.slice(1).forEach(([dt,v])=>p.exponentialRampToValueAtTime(v,a+dt));};
   const voice=(a,{type="sawtooth",pitch,amp,formants=[],vib=0,vibHz=6,lp=0})=>{const o=c.createOscillator();o.type=type;glide(o.frequency,a,pitch);
@@ -10184,6 +10192,9 @@ function petSynth(c,out,t,kind){
   if(kind==="otter"){const p=r(.96,1.06);/* "kyu kyu… kyuu~?" — lower and rounder than before, so it squeaks without piercing */
     [0,.13].forEach((d,i)=>voice(t+d,{type:"triangle",pitch:[[0,(1080+i*90)*p],[.03,(1560+i*110)*p],[.08,(1240+i*90)*p]],amp:[[.01,.28],[.055,.22],[.08,0]],lp:4200}));
     voice(t+.32,{type:"triangle",pitch:[[0,1100*p],[.08,1480*p],[.17,1360*p],[.28,1860*p]],amp:[[.025,.27],[.2,.22],[.28,0]],vib:26,vibHz:15,lp:4400});}
+  if(kind==="piglet"){const p=r(.95,1.08);/* two small snorts, then "ui~?" */
+    [0,.16].forEach((d,i)=>{noise(t+d,{dur:.09,f:520+i*90,q:1.6,peak:.26});voice(t+d,{type:"triangle",pitch:[[0,190*p],[.04,250*p],[.1,170*p]],amp:[[.01,.26],[.06,.2],[.1,0]],vib:34,vibHz:38,lp:1500});});
+    voice(t+.36,{type:"triangle",pitch:[[0,560*p],[.07,900*p],[.2,1280*p]],amp:[[.02,.24],[.13,.2],[.2,0]],vib:14,vibHz:16,lp:3200});}
 }
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
@@ -10191,7 +10202,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.582";
+const VERSION="1.91.583";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10694,7 +10705,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
    ${G&&UI.slot&&bakInfo(UI.slot)?`<div class="set"><span><b>Pre-update save</b><small>Kept when the game updated · v${esc(String(bakInfo(UI.slot).ver))} week ${bakInfo(UI.slot).week}</small></span><button class="btn sm" data-act="bakrestore">Restore</button></div>`:""}
    <div class="set"><span><b>Back up save to a file</b><small>Keep the file yourself; import it on another device or browser</small></span><span class="obtns"><button class="btn sm" data-act="exportsave">Export</button><label class="btn sm">Import<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></span></div>`:`<div class="set"><span><b>Import a save file</b><small>A previously exported file goes into slot 1</small></span><label class="btn sm">Import<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></div>`}
    <div class="set"><span><b>Transfer save code</b><small>Move a save between Facebook and Safari</small></span><a class="btn sm" href="./rescue-save.html">Transfer save code</a></div>`;
-  return `<h2>Settings</h2><div class="sets setguidewrap">${guide}</div><div class="sets">${sound+screen}${typeof cgOn==="function"&&cgOn()?`<div class="set"><span><b>Daily gifts</b><small>See what each day gives</small></span><button class="btn sm" data-act="dgift">View</button></div>`:""}</div><!--diff-->${fold("play","Gameplay",play)}${look?fold("look","Character & camp",look):""}${fold("comm","Codes & community",comm)}${fold("save","Saves",saves)}${fold("etc","Others",t("analytics","Share play stats (anonymous)","Helps the team see how far people get and what is fun · no names, saves or personal data"))}
+  return `<h2>Settings</h2><div class="sets setguidewrap">${guide}</div><div class="sets">${sound+screen}${typeof cgOn==="function"&&cgOn()?`<div class="set"><span><b>Daily gifts</b><small>See what each day gives</small></span><button class="btn sm" data-act="dgift">View</button></div>`:""}</div><!--diff-->${fold("play","Gameplay",play)}${look?fold("look","Character & camp",look):""}${fold("comm","Codes, events & community",comm)}${fold("save","Saves",saves)}${fold("etc","Others",t("analytics","Share play stats (anonymous)","Helps the team see how far people get and what is fun · no names, saves or personal data"))}
    <p class="meta">Muay Thai Moe v${VERSION}</p>`;}
 const GLOSS=[["Readiness","Condition on fight day. The higher, the better she fights. Drops with fatigue or injury"],["Fatigue","Builds up from training. Over 70 starts risking injury. Lower it with recovery, the recovery room, the kitchen"],
  ["Morale","Higher morale means sharper strikes. Rises with wins, dates, merit-making; drops with losses or overtraining"],["Bond","Her closeness to you. Unlocks special scenes, the signature move at 60, and raises the chance of blood-boil mode"],
@@ -11009,7 +11020,7 @@ function homeHTML(){const R=roster(G);
   /* v1.91.561 (Man, 27 Dec): one slim row — his face, a few words, where it leads. The whole row is the button; without a page to go to, a tap opens the long version */
   const gRow=(who,alt,x,act,full)=>`<section class="px guide gs"><button class="gsb" ${act?`data-act="tipact" data-k="${act.k}" data-id="${act.id||""}" data-v="${act.v||""}" data-sub="${act.sub||""}"`:`data-act="tipmore" aria-expanded="${!!UI.tipOpen}"`}><img class="gface" src="${who}" alt="${alt}"><span>${esc(!act&&UI.tipOpen&&full?full:x)}</span>${act?`<b>${act.label} ▸</b>`:""}</button><button class="xbtn" data-act="hideguide" aria-label="Hide tips this week">✕</button></section>`;
   if(coachOn()&&G.guideHidden!==G.week&&G.week<=2&&!(G.season>1)&&!(G.gt&&!G.gtOff)&&!nb)guide=gRow(faceSrc("coach"),"Kru Daeng","Train, pick an activity, take a fight, end the week");
-  else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips().filter(x=>x.s),urgent=T.find(x=>x.p>=9),t=nb&&!urgent?nb:T[0]; /* v1.91.516: a new camp sees its next step, unless something urgent (injury, money) comes first */
+  else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips().filter(x=>x.s),urgent=T.find(x=>x.p>=9),t=nb&&!urgent?nb:T[0]&&(T[0].p>=8||G.week%4===0)?T[0]:null; /* v1.91.582 (Man, 29 Dec: "less teaching from Kru Daeng, not every week"): only what matters now (hurt, money, danger), ordinary advice once a month */ /* v1.91.516: a new camp sees its next step, unless something urgent (injury, money) comes first */
     if(t)guide=gRow(faceSrc("coach"),"Kru Daeng",t.s||t.t,t.act,t.t);}
   // v1.39: while Kru Daeng is on leave, Kati "runs" the camp and it shows
   if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&G.guideHidden!==G.week&&rinIn()){const T=coachTips(true).filter(t=>t.p>=4&&t.s),t=T.length?T[G.week%Math.min(2,T.length)]:null;guide=t?gRow(faceSrc("rin","happy"),"Rin",t.s,null,"According to my data: "+t.t):"";}
@@ -14520,14 +14531,23 @@ function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&(m.ev==="l
   if(m.kind==="lotto"){try{const [s,i]=String(m.draw).split("_").map(Number),d=lottoSt(G).draws.find(x=>x.season===s&&x.i===i);return d&&d.res&&!d.done?"act":"";}catch(e){return "";}}
   if(m.kind==="loan")return typeof loanOk==="function"&&loanOk(G)?"act":"";if(m.kind==="job"||m.kind==="event")return "act";return "";}
 const mailDelN=()=>(G.mail||[]).filter(m=>m.read&&!mailKeep(m)).length;
-function mailDel(ids){const S=new Set(ids);const n0=(G.mail||[]).length;G.mail=(G.mail||[]).filter(m=>!S.has(m.id)||mailKeep(m));return n0-G.mail.length;}
+/* v1.91.583 (Man, 29 Dec: "event letters can be deleted, and a week or two on show is enough, so they don't get in the way of the normal game") — any event letter can be deleted on its own
+   (only a gift not taken yet is held back); the "delete all read" button still leaves them. What was opened is played from Settings, like an event opened with its code. */
+const evDelOK=m=>!!m&&m.kind==="event"&&!(["dress","kongka","xgrt"].includes(m.ev)&&!m.done);
+function mailDel(ids,one){const S=new Set(ids);const n0=(G.mail||[]).length;G.mail=(G.mail||[]).filter(m=>!S.has(m.id)||(!(one&&evDelOK(m))&&mailKeep(m)));return n0-G.mail.length;}
+/* not interested = not sent again this time round: the krathong thieves for this year, Kru Nuch's reminder for this Christmas */
+function evDelNote(m){if(!evDelOK(m))return;const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G);if(L&&m.ev==="thief")L.noThief=G.season||1;if(L&&m.ev==="tuy")L.noTuy=todayStr().slice(0,4);if(X&&m.ev==="xrem")X.noRem=xmasYr();
+  if(typeof track==="function")try{track("event_mail_delete",{ev:m.ev,week:G.week,season:G.season||1});}catch(e){}}
+function mailDelRow(m){const ev=evDelOK(m),kp=ev?"":mailKeep(m),kept=ev&&EV_SHOWN.includes(m.ev)&&(loyOf(G)||(typeof xmasOf==="function"&&xmasOf(G)));
+  return kp?`<small class="mlock">🔒 ${kp==="event"?"Event letter — can't be deleted":"Can be deleted once this letter is dealt with"}</small>`:`<button class="btn sm ghost" data-act="mdel" data-v="${m.id}">🗑 Delete</button>${UI.mdelAsk===m.id?mdelPop("Delete this letter?",kept?"Festivals you opened stay in Settings":"",`<button class="btn primary" data-act="mdelok" data-v="${m.id}">Delete</button>`):""}`;}
 /* v1.91.512 (Man): festival letters leave the mailbox by themselves once their time is up — Loy Krathong 8 game weeks after it arrived,
    Christmas once the real festival window has closed. Scores, outfits and rewards stay in the save; only the letter goes. */
-const EV_MAIL_WEEKS=8;
+const EV_MAIL_WEEKS=2,EV_SHOWN=["old","loy","xmas"]; /* v1.91.583: was 8 */
 function evMailSweep(G){if(!G||!G.mail||!G.mail.length)return;const now=gameWeek(G);
   /* v1.91.514 (Man: "โจรลอยกระทงไม่ยอมหายไป"): Tum/Tuy letters leave once caught or their window has passed, and dress/wish letters already claimed go after 8 weeks (unclaimed ones stay so no reward is lost) */
   const age=m=>now-(((m.season||1)-1)*52+(m.wk||1));
-  const gone=m=>((m.kind==="dm"||m.kind==="lg")&&m.expAbs!=null&&now>m.expAbs)||m.kind==="event"&&((m.ev==="loy"&&age(m)>=EV_MAIL_WEEKS)||((m.ev==="dress"||m.ev==="kongka")&&m.done&&age(m)>=EV_MAIL_WEEKS)||
+  for(const m of G.mail)if(EV_SHOWN.includes(m.ev)&&mailHid(m)){m.wk=G.week+1;m.season=G.season||1;} /* kept out of sight in a new camp: the two weeks start when it shows */
+  const gone=m=>((m.kind==="dm"||m.kind==="lg")&&m.expAbs!=null&&now>m.expAbs)||m.kind==="event"&&(((EV_SHOWN.includes(m.ev)||(m.ev==="xfun"&&m.read)||m.ev==="xrem"||m.ev==="xtum"||m.done||m.expired)&&age(m)>=EV_MAIL_WEEKS)||
     (m.ev==="thief"&&(m.done||m.expired||(m.expAbs!=null&&now>m.expAbs)||!(typeof thiefReady==="function"&&thiefReady(G)))&&age(m)>=1)||
     (m.ev==="tuy"&&(m.done||m.expired||!(typeof tuyReady==="function"&&tuyReady(G)))&&age(m)>=1)||(m.ev==="xmas"&&typeof xmasOn==="function"&&typeof XMAS_FEST!=="undefined"&&!evTest()&&(todayStr()>XMAS_FEST.to||todayStr()>(((G.ev&&G.ev.xmas&&G.ev.xmas.yr)||2026)+1)+"-01-04")));
   if(G.mail.some(gone))G.mail=G.mail.filter(m=>!gone(m));}
@@ -14769,7 +14789,7 @@ function mailListHTML(){evMailSweep(G);dmMail(G);const L=(G.mail||[]).filter(m=>
   /* v1.91.517 (Man: "too full, make it a small popup like the gift box") — what still needs an answer comes first, two short lines a letter, the list scrolls inside the box, delete sits at the foot */
   const nd=mailDelN();const bulk=nd?`<div class="mdelbar"><button class="btn sm ghost" data-act="mdelall">🗑 Delete read (${nd})</button></div>${UI.mdelAll?mdelPop(`Delete read letters: ${nd}?`,"Event and unanswered letters are kept",`<button class="btn primary" data-act="mdelallok">Delete ${nd}</button>`):""}`:"";
   const rank=m=>m.done||m.expired?3:!m.read?0:mailOpen(m)?1:2,S=[0,1,2,3].flatMap(r=>L.filter(m=>rank(m)===r));
-  return `<h2 class="mailh">${MAILBOX_PX} Mailbox</h2>${S.length?`<div class="mlist2">${S.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||m.read?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mt"><b>${esc(m.title)}</b><small><i class="mk ${m.kind}">${{letter:"Letter",take:"Money",pay:"Invoice",quiz:"Quiz",quest:"Request",job:"Job",event:"Event",loan:"Loan",lotto:"Lottery",dm:"Special event",lg:"Special event",spb:"Sponsors"}[m.kind]||"Letter"}</i>${!m.done&&!m.expired&&m.expAbs!=null?`<em>By week ${((m.expAbs-1)%52)+1}</em>`:""}<span>${m.expired?"Expired · ":m.done?"Handled · ":""}${esc(m.from)}</span></small></span>${!m.read&&!m.expired?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">No mail yet</p>`}${bulk}`;}
+  return `<h2 class="mailh">${MAILBOX_PX} Mailbox</h2>${S.length?`<div class="mlist2">${S.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||m.read?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mt"><b>${esc(m.title)}</b><small><i class="mk ${m.kind}">${{letter:"Letter",take:"Money",pay:"Invoice",quiz:"Quiz",quest:"Request",job:"Job",event:"Event",loan:"Loan",lotto:"Lottery",dm:"Special event",lg:"Special event",spb:"Sponsors"}[m.kind]||"Letter"}</i>${!m.done&&!m.expired&&m.expAbs!=null?`<em>By week ${((m.expAbs-1)%52)+1}</em>`:m.kind==="event"&&EV_SHOWN.includes(m.ev)?`<em>By week ${((m.wk||1)%52)+1}</em>`:""}<span>${m.expired?"Expired · ":m.done?"Handled · ":""}${esc(m.from)}</span></small></span>${!m.read&&!m.expired?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">No mail yet</p>`}${bulk}`;}
 function letterHTML(m){m.read=true;let act="";
   if(m.kind==="take")act=m.done?`<p class="meta center">Received ${fmt(m.amt)}</p>`:`<button class="btn primary" data-act="mtake" data-v="${m.id}">Collect ${fmt(m.amt)}</button>`;
   if(m.kind==="pay")act=m.done?`<p class="meta center">${m.paid?"Paid":"Didn't pay (fame −0.3)"}</p>`:m.expired?"":`<button class="btn" data-act="mskip" data-v="${m.id}">Don't pay (fame −0.3)</button><button class="btn primary" data-act="mpay" data-v="${m.id}" ${G.cash<m.amt?"disabled":""}>Pay ${fmt(m.amt)}</button>`;
@@ -14787,11 +14807,10 @@ function letterHTML(m){m.read=true;let act="";
   if(m.kind==="lotto")act=lottoLetterAct(m);
   if(m.kind==="quest")act=m.done?`<p class="meta center">${m.declined?"Declined":"Fighter sent"}</p>`:m.expired?`<p class="meta center">Expired</p>`:`<button class="btn" data-act="mdecl" data-v="${m.id}">Not going</button><button class="btn primary" data-act="macc" data-v="${m.id}">Take the job · choose a fighter</button>`;
   const opp=m.qk?QK[m.qk]:m.npc?G.F[m.npc]:null;
-  const old=m.kind==="event"&&m.ev==="old",kp=old?"":mailKeep(m);const del=kp?`<small class="mlock">🔒 ${kp==="event"?"Event letter — can't be deleted":"Can be deleted once this letter is dealt with"}</small>`:`<button class="btn sm ghost" data-act="mdel" data-v="${m.id}">🗑 Delete</button>${UI.mdelAsk===m.id?mdelPop("Delete this letter?",old?"You can still play from Settings":"",`<button class="btn primary" data-act="mdelok" data-v="${m.id}">Delete</button>`):""}`;
   return `<div class="letter px ${(t=>t?"tl-"+t:"")(mailTone(m))}"><div class="lhead"><small>From</small><b>${esc(m.from)}</b><small>Week ${m.wk}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>${m.kind==="dm"?dmLetterPick(m):m.kind==="pduel"?pdPickHTML(m):""}
    ${m.kind==="take"||m.kind==="pay"?`<p class="lamt ${m.kind}">${m.kind==="take"?"+":"−"}${fmt(m.amt)}</p>`:""}
    ${opp&&m.kind==="quest"?`<div class="qopp">${m.qk?`<canvas width="96" height="96" data-qsprite="${QK[m.qk].sprite}"></canvas>`:faceImg(opp)}<span><b>${esc(opp.name)}</b><small>${m.q==="belt"?`5 rounds · opponent power ${ovr(opp.a).toFixed(1)}`:m.q==="challenge"?"Exhibition, off the record":"Fight now · off the record and rankings · extra fatigue"}${m.pay?` · fee ${fmt(m.pay)}`:m.q==="gang"?" · reward arrives by mail":""}</small></span></div>`:""}</div>
-   <div class="mfoot lact">${act}</div><div class="mdelrow">${del}</div>`;}
+   <div class="mfoot lact">${act}</div><div class="mdelrow">${mailDelRow(m)}</div>`;}
 /* v1.91.126 (player report): a belt defense always lists its holder, even one whose division no longer matches the belt (old saves let a fighter take another division's belt); fighters who cannot go now are greyed with the reason instead of tapping to nothing */
 const qpickOK=(m,f)=>!m||m.q!=="belt"||(m.defend?m.defend===f.id:f.div===m.div);
 function qpickWhy(f){return f.injury?`Injured ${f.injury} weeks`:isBooked(G,f.id,G.week)?"has a bout this week":"";}
@@ -14858,7 +14877,7 @@ Object.assign(ACT,{
   mopen:d=>{UI.dmSel=null;UI.mdelAsk=null;UI.mdelAll=0;UI.modal={type:"letter",id:d.v,box:1};render();save();},
   mdel:d=>{UI.mdelAsk=d.v;render();},
   mdelno:()=>{UI.mdelAsk=null;UI.mdelAll=0;render();},
-  mdelok:d=>{UI.mdelAsk=null;if(mailDel([d.v])){toast("Letter deleted");}UI.modal={type:"mail"};render();save();},
+  mdelok:d=>{UI.mdelAsk=null;const m=(G.mail||[]).find(x=>x.id===d.v);if(mailDel([d.v],1)){evDelNote(m);toast("Letter deleted");}UI.modal={type:"mail"};render();save();},
   mdelall:()=>{UI.mdelAll=1;render();},
   mdelallok:()=>{UI.mdelAll=0;const n=mailDel((G.mail||[]).filter(m=>m.read).map(m=>m.id));toast(`Deleted ${n} letters`);render();save();},
   mtake:d=>{const m=G.mail.find(x=>x.id===d.v);if(!m||m.done)return;G.cash+=m.amt;m.done=true;AU.sfx("gift");toast(`Received ${fmt(m.amt)}`);save();render();},
@@ -16505,12 +16524,12 @@ const thiefAgain=G=>"back next week";
 const tuyOn=G=>!!loyOf(G)&&thiefDaily();
 const tuyReady=G=>{const L=loyOf(G);return tuyOn(G)&&L.tuyDay!==todayStr();};
 function thiefFix(G){const L=loyOf(G);if(!L)return;loyYear(G);if(L.thiefFrom==null&&L.runs>0&&L.thiefWk==null)L.thiefFrom=absWeek(G);thiefMail(G);tuyMail(G);}
-function tuyMail(G){if(!tuyReady(G))return;if((G.mail||[]).some(m=>m.ev==="tuy"&&!m.done&&!m.expired))return;
+function tuyMail(G){if(!tuyReady(G)||loyOf(G).noTuy===todayStr().slice(0,4))return;if((G.mail||[]).some(m=>m.ev==="tuy"&&!m.done&&!m.expired))return;
   addMail(G,{kind:"event",ev:"tuy",from:"Auntie Taew, som tam stall by the temple",title:"Tum's little brother Tuy is here!",exp:G.week+1,
     body:"Manager dear, it's not Tum this time. It's his little brother, Tuy the Red Mask, and he's worse than his brother. Carried off a whole sack of krathongs. Auntie only ever sees him around these few days. Send your best kids to help, would you?"});}
 const campPow=G=>{const R=roster(G).map(f=>ovr(f.a)).sort((a,b)=>b-a).slice(0,3);return R.length?R.reduce((s,x)=>s+x,0)/R.length:8;};
 const campLv=G=>{const R=roster(G).map(f=>f.lvl||1).sort((a,b)=>b-a).slice(0,3);return R.length?Math.round(R.reduce((s,x)=>s+x,0)/R.length):1;};
-function thiefMail(G){if(!thiefReady(G))return;if((G.mail||[]).some(m=>m.ev==="thief"&&!m.done&&!m.expired))return;
+function thiefMail(G){if(!thiefReady(G)||loyOf(G).noThief===(G.season||1))return;if((G.mail||[]).some(m=>m.ev==="thief"&&!m.done&&!m.expired))return;
   addMail(G,{kind:"event",ev:"thief",from:"Auntie Taew, som tam stall by the temple",title:"Tum Is Back!",exp:G.week+1,
     body:"Manager dear, every Loy Krathong that Tum the krathong thief shows up. Last night he hauled off a sack full of coins from people's krathongs again. Send the girls to help catch him — Auntie's frying khanom krok for you."});}
 const THIEF_SCALE={m:1.04,mt:1.07,e:.5}; /* v1.91.7: scaled to the girl who steps up (her stats + half her skill/gear edge), not the camp average — a stand-out fighter no longer flattens him */
@@ -16567,8 +16586,8 @@ function loyGachaHTML(){if(loySoon()){const all=Object.keys(CARDS).filter(k=>CAR
     return `<div class="gacha loyg soon"><span><b class="goldt">Loy Krathong Machine</b> <small>Open ${dayTxt(LOY_FEST.from)} to ${dayTxt(LOY_FEST.to)} · Thai-dress cards ${all} cards · save up your stardust</small></span><button class="btn sm" disabled aria-disabled="true">🔒 Opens ${dayTxt(LOY_FEST.from)}</button></div>`;}
   if(!loyFest())return "";const own=Object.keys(CARDS).filter(k=>CARDS[k].lg&&(G.cards||{})[k]).length,all=Object.keys(CARDS).filter(k=>CARDS[k].lg).length;
   return `<div class="gacha loyg"><span><b class="goldt">Loy Krathong Machine</b> <small>Open until ${dayTxt(LOY_FEST.to)} only · Thai-dress cards ${own}/${all} cards · guaranteed SSR in ${Math.max(1,LG_PITY-(G.lgPity||0))} left · cards you get stay in your album forever</small></span><button class="btn sm gold" data-act="gopen" data-v="loy">🏮 Loy Krathong machine ${LG_COST}✦</button></div>`;}
-function codeContentHTML(){const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G),O=!!(G&&G.flags&&G.flags.oev);if(!L&&!X&&!O)return "";
-  return `<div class="set"><span><b>Past events</b><small>Go back and play any time</small></span><span class="obtns">${X||O?`<button class="btn sm" data-act="${X?"xmhub":"oevgo"}" data-v="xmas">Christmas ▸</button>`:""}${L||O?`<button class="btn sm" data-act="${L?"loyhub":"oevgo"}" data-v="loy">Loy Krathong ▸</button>`:""}</span></div>`;}
+function codeContentHTML(){const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G);if(!L&&!X)return "";
+  return `<div class="set"><span><b>Events</b><small>Go back and play any time</small></span><span class="obtns">${X?`<button class="btn sm" data-act="xmhub">Christmas ▸</button>`:""}${L?`<button class="btn sm" data-act="loyhub">Loy Krathong ▸</button>`:""}</span></div>`;}
 function loyHubHTML(){return `<h2>Riverside Brawl on Loy Krathong Night</h2><p class="meta">Open all year · rewatch the opening and the endings you have seen here</p><div class="center endbtns col">${evMailAct({})}</div>${loyGachaHTML()}`;}
 Object.assign(ACT,{
   loygacha:()=>{const r=loyPull(G);if(!r){if(loySoon())toast(`The Loy Krathong gacha opens ${dayTxt(LOY_FEST.from)}`);else if(!loyFest())toast("The Loy Krathong machine is closed. See you next festival!");return;}AU.sfx&&AU.sfx(["SSR","SR"].includes(CARDS[r.id].r)?"level":"ui");save();UI.modal={type:"gacha",res:r};render();},
@@ -20212,10 +20231,11 @@ for(const k of Object.keys(PX)){CFX["pet_"+k]={bg:PX[k].bg,cap:"",row:"idle",fx:
 const PIMG={};const petImg=k=>{if(!PET_ART.has(k))return null;if(!(k in PIMG)){const i=new Image();i.src=ASSET+"pet_"+k+".webp";PIMG[k]=i;}const i=PIMG[k];return i.complete&&i.naturalWidth?i:null;};
 /* 8-bit sprite sheets: 4 walk frames side by side (frame sizes below) */
 /* Man's sprite sheets (v1.91.144): 4 columns × 5 rows — walk(4) · idle(2) · happy(2–3) · sulk(2) · run(4); [frame w, frame h, frames per row] */
-const PSZ={"cat": [86, 74, [4, 2, 2, 2, 4]], "dog": [97, 74, [4, 2, 2, 2, 4]], "turtle": [99, 74, [4, 2, 2, 2, 4]], "rooster": [84, 74, [4, 2, 3, 2, 4]], "otter": [87, 74, [4, 2, 2, 2, 4]], "mudlek": [84, 74, [4, 2, 2, 2, 4]]};
-const PROW={walk:0,idle:1,happy:2,sulk:3,run:4},PHT={cat:1,dog:1.1,rooster:1.1,turtle:.9,otter:.85,mudlek:1};   /* relative on-screen size */
+const PSZ={"cat": [86, 74, [4, 2, 2, 2, 4]], "dog": [97, 74, [4, 2, 2, 2, 4]], "turtle": [99, 74, [4, 2, 2, 2, 4]], "rooster": [84, 74, [4, 2, 3, 2, 4]], "otter": [87, 74, [4, 2, 2, 2, 4]], "mudlek": [84, 74, [4, 2, 2, 2, 4]], "stray": [97, 74, [4, 2, 2, 2, 4]], "piglet": [90, 74, [4, 2, 2, 2, 4]]};
+const PROW={walk:0,idle:1,happy:2,sulk:3,run:4},PHT={cat:1,dog:1.1,rooster:1.1,turtle:.9,otter:.85,mudlek:1,stray:1.1,piglet:.85};   /* relative on-screen size */
 function petSprite(x,k,cx,fy,h,fl,t,anim){const im=petImg(k),Z=PSZ[k];if(!im||!Z)return false;const [fw,fh,cnt]=Z,row=PROW[anim]??0,n=cnt[row]||1,sp=anim==="run"?110:anim==="walk"?150:anim==="happy"?420:700,fr=Math.floor(t/sp)%n,w=h*fw/fh;
   x.save();x.imageSmoothingEnabled=false;x.translate(Math.round(cx),Math.round(fy));x.scale(fl,1);x.drawImage(im,fr*fw,row*fh,fw,fh,Math.round(-w/2),Math.round(-h),Math.round(w),Math.round(h));x.restore();return true;}
+window.petDraw=petSprite; /* v1.91.582: the driving scene borrows them (rgev.js) */
 /* the camp yard on the home screen: pets walk about as sprites (pixel.js calls this) */
 window.petHub=(ctx,k,cx,fy,fl,t,moving,S)=>petSprite(ctx,k,cx,fy,22*S*(PHT[k]||1),fl,t,moving?"walk":"idle");
 const petThumb=(k,cls)=>PET_ART.has(k)&&PSZ[k]?`<span class="psp ${cls||""}" style="background-image:url(${ASSET}pet_${k}.webp);aspect-ratio:${PSZ[k][0]}/${PSZ[k][1]};background-size:400% 500%;background-position:0 25%" role="img" aria-label=""></span>`:`<img class="peti ${cls||""}" src="${petIcon(k)}" alt="">`;
@@ -20269,6 +20289,19 @@ EVENTS.push({id:"pet_mudlek",look:"casual",bg:"camp",pri:2,when:G=>inCamp(G,"fah
   {inject:G=>hasPet(G,"cat")?[{n:"nar",t:`Iron Fist walks straight to the heavy bag, where ${petIntro(G,"cat")} is sleeping. The two cats stare at each other for a full ten seconds…`},{n:"nar",t:`${petName(G,"cat")} shifts over to the other side — they split the bag half and half`},{n:"fah",f:"happy",l:"casual",t:"See? Iron Fist won in the first round!"}]:[{n:"fah",f:"happy",l:"casual",t:"He's picked the middle heavy bag. That's his bed now — nobody take it."}]},
   {n:"fah",f:"pout",l:"casual",t:G=>`${CALL(G,"fah")} …look after him, okay? He likes tuna, and people who don't talk too much.`},
   {inject:G=>{adoptPet(G,"mudlek","Iron Fist","fah");return [{n:"nar",t:"🐾 Iron Fist joins the camp — see the pets button on the home screen"}];}}]});
+/* ---------- v1.91.582 (Man, 29 Dec: "a pig or a dog runs in front of the car, you pay the vet, but you can keep it"): the two that can come home from a trip (rgev.js) ---------- */
+PETS.stray={name:"Roadside Black Dog",food:150,eff:"Everyone: fatigue −1"};PET_NAMES.stray=["Brake","Oliang","Red Light"];
+PETS.piglet={name:"Fell-Off-the-Truck Piglet",food:180,eff:"Everyone: morale +1"};PET_NAMES.piglet=["Char Siu","Dumpling","Chubs"];
+PX.stray={pas:p=>`Everyone's fatigue −1${p.lv>=5?"~2":""} (rolled weekly)`,tal:["Fence patrol: camp upkeep −2%","Fence patrol: camp upkeep −3%","Camp watchman: camp upkeep −5%"],
+  modes:[["Play tag",5,20,0],["Scratch behind the ears",15,10,0],["Give chicken bones",25,6,40]],bg:"bg_farm.webp"};
+PX.piglet={pas:p=>`Everyone's morale +1${p.lv>=5?"~2":""} (rolled weekly)`,tal:["No crumbs left: camp upkeep −2%","No crumbs left: camp upkeep −3%","Walking bin: camp upkeep −5%"],
+  modes:[["Mud bath",15,10,0],["Race around the ring",5,20,0],["Give watermelon",25,6,40]],bg:"bg_farm.webp"};
+PLINE.stray=[["Three laps of the camp, then flops panting at your feet","Its back leg kicks like mad whenever you hit the right spot","Hid a chicken carcass under the camp car, then acted innocent"],"Lies across the car door, waiting for the next trip","Chased the ice truck to the end of the lane!"];
+PLINE.piglet=[["Rolled in mud until only a pink nose was left","Faster than anyone thought. Two fighters lost the race","Finished a whole half watermelon, then asked for everyone's rinds"],"Burrowed into the towel pile and won't come out","Smelled popcorn from next door. Gone!"];
+for(const k of ["stray","piglet"]){CFX["pet_"+k]={bg:PX[k].bg,cap:"",row:"idle",fx:"hearts"};CFX["pet_"+k+"_no"]={bg:PX[k].bg,cap:"",row:"idle",fx:"z"};CFX["pet_"+k+"_run"]={bg:"bg_farm.webp",cap:"",row:"idle",fx:"sparks"};}
+{const _w=petsWeekly;petsWeekly=function(G){_w(G);for(const p of pv(G)){if((p.k!=="stray"&&p.k!=="piglet")||away(G,p)||!G.petLast||G.petLast[p.k]!=="")continue;
+  const pig=p.k==="piglet",amt=(p.lv>=5&&Math.random()<.5?2:1)*(p.joy<30?.5:1);let got=pig?`Morale +${amt}`:`fatigue −${amt}`;roster(G).forEach(f=>{if(pig)f.morale=clamp((f.morale||0)+amt,0,100);else f.fatigue=clamp((f.fatigue||0)-amt,0,100);});
+  const t=tier(p);if(t&&Math.random()<.6){const c=Math.round(upkeep(G)*[0,.02,.03,.05][t]*(p.joy<30?.5:1));if(c>0){G.cash+=c;got+=` · saved ฿${c}`;}}G.petLast[p.k]=got;}};}
 /* v1.91.474 (Man: "hire someone to look after the pets — they play with them automatically; higher level costs more and covers more pets; once they've played, you can't play again: 'the keeper already took her out'")
    พี่ปุ๊ก, the pet keeper. Each week (once) she plays with the pets the manager hasn't, the gloomiest first, using each pet's free game. */
 const KEEPER=[null,{n:2,wage:500,cost:2500},{n:4,wage:1200,cost:6000},{n:99,wage:2200,cost:12000}],KEEPER_NAME="Puk";
@@ -23269,7 +23302,7 @@ function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";
   const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">Ending · ${t.n}</button>`).join("");
   const reps=L.intro?`<details class="xhmore"><summary>Replay scenes</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">Opening</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}${L.fin?`<button class="btn sm gold" data-act="xfinale">${xfinLb2()}</button>`:""}</div></details>`:"";
   const letter=m.gone?"":`<details class="xhmore" ${L.runs?"":"open"}><summary>Letter from ${esc(m.from)}</summary><div class="letter px"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p></div></details>`;
-  return `<button class="btn sm ghost mback" data-act="mail">◂ Mailbox</button><div class="xhub">${ban}${track}${acts}${xmasTodayHTML(L,on)}<div class="xhlinks"><button class="btn" data-act="album">🃏 Christmas cards ${own}/${all}</button></div>${letter}${reps}${m.gone?"":`<small class="mlock">🔒 Event letters cannot be deleted</small>`}</div>`;}
+  return `<button class="btn sm ghost mback" data-act="mail">◂ Mailbox</button><div class="xhub">${ban}${track}${acts}${xmasTodayHTML(L,on)}<div class="xhlinks"><button class="btn" data-act="album">🃏 Christmas cards ${own}/${all}</button></div>${letter}${reps}${m.gone?"":`<div class="mdelrow">${mailDelRow(m)}</div>`}</div>`;}
 
 /* ---------- v1.91.326 (Man: "a harder mode people can keep replaying, best scores, rare decor as the prize — only from this quest") ----------
    Opens once the gift game reaches its top step. Six boxes from the first kid, word cards only, kids wait about half as long,
@@ -23491,7 +23524,7 @@ function xfunLetterHTML(m){m.read=true;const newCard=xfunCardGive(G);const L=xma
   const fr=" from ",cardTxt=newCard?"The SR card “Comedy Costume Party” is in your album · a free gift from Coach Daeng":"The SR card “Comedy Costume Party” is already in your album",cardBtn="View card";return `<button class="btn sm ghost mback" data-act="mail">◂ ${mb}</button><div class="letter px xfunl"><div class="lhead"><small>${fr}</small><b>${esc(m.from)}</b><small>${kx}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
    <div class="xfunprev"><img src="${ASSET}xfun_preview.webp" alt="${alt}" loading="lazy"></div>
    <p class="meta center">${cardTxt}</p><div class="center endbtns"><button class="btn sm gold" data-act="cardinfo" data-v="xfun_team">${cardBtn}</button></div>
-   <p class="meta center">${st}</p><div class="center endbtns">${btn}</div></div>`;}
+   <p class="meta center">${st}</p><div class="center endbtns">${btn}</div></div><div class="mdelrow">${mailDelRow(m)}</div>`;}
 Object.assign(ACT,{evxmasmail:()=>{UI.modal=null;xopenHub();}});
 function xmasFinaleGo(){const L=xmasOf(G);if(!L)return;const first=!L.fin;
   if(!L.fun){L.fun=1;xmasNewLook(XFUN_IDS.filter(id=>xfunOk(G,id)));save();}
@@ -23542,7 +23575,7 @@ function xremList(G){const L=xmasOf(G),td=todayStr(),R=[];if(!L||!xmasOn()||!L.r
   return R;}
 /* v1.91.517 (Man): the finale has been seen = the event is done for this player. No more daily reminder from Kru Nuch, and the other Christmas letters arrive already read (still there to open and play) */
 function xfinQuiet(G){const L=xmasOf(G);if(!L||!L.fin||!G.mail)return false;if(G.mail.some(m=>m.ev==="xrem"))G.mail=G.mail.filter(m=>m.ev!=="xrem");for(const m of G.mail)if(m.kind==="event"&&(m.ev==="xmas"||m.ev==="xtum"))m.read=true;return true;}
-function xremMail(G){const L=xmasOf(G);if(!L||!xmasOn()||!L.runs||L.fin)return;const td=todayStr();if(L.remD===td)return;const R=xremList(G);L.remD=td;if(!R.length)return;
+function xremMail(G){const L=xmasOf(G);if(!L||!xmasOn()||!L.runs||L.fin||L.noRem===xmasYr())return;const td=todayStr();if(L.remD===td)return;const R=xremList(G);L.remD=td;if(!R.length)return;
   G.mail=(G.mail||[]).filter(m=>m.ev!=="xrem");
   addMail(G,{kind:"event",ev:"xrem",from:"Teacher Nuch · Ban Doi Hom School",title:"The Christmas event is still waiting for you today",body:"Hello, manager! Today there are still "+R.length+" things you can still do.\n\n"+R.map(x=>"• "+x).join("\n")+"\n\nThe children send their thanks to Sirichai camp."});}
 {const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xrem")return `<button class="btn primary" data-act="xremgo">🎄 Go to the Christmas page</button>`;return _a(m);};}
@@ -25237,6 +25270,7 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
   /* v1.91.482 (Man: one lesson a week) — week 3: chat + hearts · week 4: a day out · week 5: a gift */
   if(G.week>=3&&G.week<=7&&gtDone("w2")&&!gtDone("w2r")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w2r");return null;}
     if(UI.modal&&UI.modal.type==="chat"){gtMark("r_chat");return null;} /* v1.91.482: UI.chat stays set after the chat closes, which used to stall the lesson */
+    if(gtDone("r_chat")){gtMark("w2r");gtMark("w3g");return null;}/* v1.91.582 (Man, 29 Dec: "less teaching from Kru Daeng, not every week"): her first message is the whole lesson; hearts, a day out and gifts explain themselves when tapped */
     if(UI.modal&&UI.modal.type==="hang"){gtMark("w2r");return null;}
     if(UI.modal)return null;
     if(gtDone("r_heart")&&G.week>=4&&(G.freeUsed||isAway(G,"kati"))){gtMark("w2r");return null;}
@@ -31852,7 +31886,7 @@ function opTick(){try{if(!opOn()){if(OP.key)opQuiet();return;}const S=UI.scene;i
 {const _r=render;render=function(){const r=_r.apply(this,arguments);opTick();return r;};}
 
 /* ================= v1.91.580 (Man, 29 Dec 2026): "newcomers missed the two events — a letter with both of them, take it or leave it" · "make it a New Year gift" =================
-   One letter from Aunt Taew once a camp has finished its third week: a button per past event, no code to type. It never leaves the mailbox by itself (v1.91.581, Man: "whoever is not interested can delete it" — one tap on the letter; the events stay under Settings), and later events only add a button to it.
+   One letter from Aunt Taew once a camp has finished its third week: a button per past event, no code to type. It stays two weeks and can be deleted (EV_SHOWN in quest.js); an event that was opened is kept under Settings, exactly like one opened with its code. Later events only add a button to it.
    Both events are played all year from here; the card machines stay seasonal. An event opened this way does not pull the other festival letters into a new camp early (L.old, see evOpen). */
 const OEV_WK=4;
 const oevNY=()=>{const t=todayStr().slice(5);return t>="12-29"||t<="01-15";};
@@ -31865,14 +31899,13 @@ const oevMail=G=>(G.mail||[]).find(m=>m.kind==="event"&&m.ev==="old");
 function oevSend(G){if(!G||G.casual||G.trial||oevMail(G))return null;G.flags=G.flags||{};G.flags.oev=1;
   return addMail(G,{kind:"event",ev:"old",from:"Auntie Taew, som tam stall by the temple",title:oevNY()?"A New Year gift from Auntie":"Festivals I saved for you",
     body:oevNY()?"Happy New Year, manager dear! I've saved every festival you missed. Tap one whenever you feel like going":"I've saved every festival you missed, dear. Tap one whenever you feel like going"});}
-/* a save that already has both only needs it once the Christmas letter has left the mailbox */
+/* a save that already has both plays them from Settings and needs no letter */
 function oevWeekly(G){if(!G||G.casual||G.trial||G.ended||oevMail(G)||(G.flags&&G.flags.oev)||gameWeek(G)<OEV_WK)return;
-  if(loyOf(G)&&xmasOf(G)&&xmasOn())return;if(oevSend(G)&&typeof track==="function")try{track("oldev_letter",{week:G.week,season:G.season||1});}catch(e){}}
+  if(loyOf(G)&&xmasOf(G))return;if(oevSend(G)&&typeof track==="function")try{track("oldev_letter",{week:G.week,season:G.season||1});}catch(e){}}
 {const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{oevWeekly(G);}catch(e){console.warn("oldev",e);}return r;};}
 {const _a=evMailAct;evMailAct=function(m){if(!m||m.ev!=="old")return _a.apply(this,arguments);
   return `<div class="oev">${OEV.map(E=>{const L=E.on(G);return `<button class="oevb" data-act="oevgo" data-v="${E.k}"><span class="oevi" style="background-image:url(${ASSET+E.img})"></span><b>${E.n}</b><small>${L&&L.runs?`Best score ${L.best||0}`:E.s}</small></button>`;}).join("")}</div>`;};}
-{const _k=mailKeep;mailKeep=function(m){return m&&m.kind==="event"&&m.ev==="old"?(m.del?"":"event"):_k.apply(this,arguments);};}
-{const _o=ACT.mdelok;ACT.mdelok=function(d){const m=G&&oevMail(G);if(m&&d&&d.v===m.id){m.del=1;try{track("oldev_delete",{week:G.week,season:G.season||1});}catch(e){}}return _o.apply(this,arguments);};}
+{const _k=mailKeep;mailKeep=function(m){return m&&m.kind==="event"&&m.ev==="old"?"event":_k.apply(this,arguments);};}
 {const _h=loyMailHot;loyMailHot=function(m){return m&&m.kind==="event"&&m.ev==="old"?true:_h.apply(this,arguments);};}
 function oevOpenLoy(){let L=loyOf(G);if(!L){G.ev=G.ev||{};L=G.ev.loy={got:G.week,season:G.season||1,best:0,tiers:{},runs:0,yr:loyYr(),old:1};save();}
   if(L.runs){UI.modal={type:"loyhub"};render();}else evStartLoy();}

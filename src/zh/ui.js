@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.582";
+const VERSION="1.91.583";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -502,7 +502,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
    ${G&&UI.slot&&bakInfo(UI.slot)?`<div class="set"><span><b>更新前的存档</b><small>游戏更新时保留的 · v${esc(String(bakInfo(UI.slot).ver))} 第${bakInfo(UI.slot).week}周</small></span><button class="btn sm" data-act="bakrestore">恢复</button></div>`:""}
    <div class="set"><span><b>把存档备份成文件</b><small>文件自己保管，换手机或浏览器时可以导入</small></span><span class="obtns"><button class="btn sm" data-act="exportsave">导出</button><label class="btn sm">导入<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></span></div>`:`<div class="set"><span><b>从文件导入存档</b><small>导出过的文件会放进栏位1</small></span><label class="btn sm">导入<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></div>`}
    <div class="set"><span><b>转移存档码</b><small>在 Facebook 和 Safari 之间搬存档</small></span><a class="btn sm" href="./rescue-save.html">转移存档码</a></div>`;
-  return `<h2>设置</h2><div class="sets setguidewrap">${guide}</div><div class="sets">${sound+screen}${typeof cgOn==="function"&&cgOn()?`<div class="set"><span><b>每日礼物</b><small>看每天能拿到什么</small></span><button class="btn sm" data-act="dgift">查看</button></div>`:""}</div><!--diff-->${fold("play","游玩",play)}${look?fold("look","角色和拳馆",look):""}${fold("comm","兑换码和社区",comm)}${fold("save","存档",saves)}${fold("etc","其他",t("analytics","发送游玩数据（匿名）","帮团队了解大家玩到哪里、哪里好玩 · 不收集姓名、存档或个人资料"))}
+  return `<h2>设置</h2><div class="sets setguidewrap">${guide}</div><div class="sets">${sound+screen}${typeof cgOn==="function"&&cgOn()?`<div class="set"><span><b>每日礼物</b><small>看每天能拿到什么</small></span><button class="btn sm" data-act="dgift">查看</button></div>`:""}</div><!--diff-->${fold("play","游玩",play)}${look?fold("look","角色和拳馆",look):""}${fold("comm","兑换码、活动和社区",comm)}${fold("save","存档",saves)}${fold("etc","其他",t("analytics","发送游玩数据（匿名）","帮团队了解大家玩到哪里、哪里好玩 · 不收集姓名、存档或个人资料"))}
    <p class="meta">Muay Thai Moe v${VERSION}</p>`;}
 const GLOSS=[["状态","比赛当天的身体状况。越高越能全力发挥，疲劳和受伤会让它下降"],["疲劳","训练会累积，超过70容易受伤。休息、恢复室和厨房能减轻"],
  ["士气","越高打得越准。赢比赛、约会、做功德会上升，输了或练得太狠会下降"],["亲密度","你和她的感情。会解锁特别场景，到60解锁决胜技，也更容易进入爆气模式"],
@@ -817,7 +817,7 @@ function homeHTML(){const R=roster(G);
   /* v1.91.561 (Man, 27 Dec): one slim row — his face, a few words, where it leads. The whole row is the button; without a page to go to, a tap opens the long version */
   const gRow=(who,alt,x,act,full)=>`<section class="px guide gs"><button class="gsb" ${act?`data-act="tipact" data-k="${act.k}" data-id="${act.id||""}" data-v="${act.v||""}" data-sub="${act.sub||""}"`:`data-act="tipmore" aria-expanded="${!!UI.tipOpen}"`}><img class="gface" src="${who}" alt="${alt}"><span>${esc(!act&&UI.tipOpen&&full?full:x)}</span>${act?`<b>${act.label} ▸</b>`:""}</button><button class="xbtn" data-act="hideguide" aria-label="关闭本周建议">✕</button></section>`;
   if(coachOn()&&G.guideHidden!==G.week&&G.week<=2&&!(G.season>1)&&!(G.gt&&!G.gtOff)&&!nb)guide=gRow(faceSrc("coach"),"丹师傅","训练、选活动、接比赛，然后结束本周");
-  else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips().filter(x=>x.s),urgent=T.find(x=>x.p>=9),t=nb&&!urgent?nb:T[0]; /* v1.91.516: a new camp sees its next step, unless something urgent (injury, money) comes first */
+  else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips().filter(x=>x.s),urgent=T.find(x=>x.p>=9),t=nb&&!urgent?nb:T[0]&&(T[0].p>=8||G.week%4===0)?T[0]:null; /* v1.91.582 (Man, 29 Dec: "less teaching from Kru Daeng, not every week"): only what matters now (hurt, money, danger), ordinary advice once a month */ /* v1.91.516: a new camp sees its next step, unless something urgent (injury, money) comes first */
     if(t)guide=gRow(faceSrc("coach"),"丹师傅",t.s||t.t,t.act,t.t);}
   // v1.39: while Kru Daeng is on leave, Kati "runs" the camp and it shows
   if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&G.guideHidden!==G.week&&rinIn()){const T=coachTips(true).filter(t=>t.p>=4&&t.s),t=T.length?T[G.week%Math.min(2,T.length)]:null;guide=t?gRow(faceSrc("rin","happy"),"琳",t.s,null,"根据我收集的数据："+t.t):"";}

@@ -754,7 +754,7 @@ function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";
   const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">エンディング · ${t.n}</button>`).join("");
   const reps=L.intro?`<details class="xhmore"><summary>場面をもう一度見る</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">オープニング</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">24日の夜のパーティー</button>`:""}${L.fin?`<button class="btn sm gold" data-act="xfinale">${xfinLb2()}</button>`:""}</div></details>`:"";
   const letter=m.gone?"":`<details class="xhmore" ${L.runs?"":"open"}><summary>手紙：${esc(m.from)}</summary><div class="letter px"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p></div></details>`;
-  return `<button class="btn sm ghost mback" data-act="mail">◂ 郵便受け</button><div class="xhub">${ban}${track}${acts}${xmasTodayHTML(L,on)}<div class="xhlinks"><button class="btn" data-act="album">🃏 クリスマスカード ${own}/${all}</button></div>${letter}${reps}${m.gone?"":`<small class="mlock">🔒 イベントの手紙は削除できません</small>`}</div>`;}
+  return `<button class="btn sm ghost mback" data-act="mail">◂ 郵便受け</button><div class="xhub">${ban}${track}${acts}${xmasTodayHTML(L,on)}<div class="xhlinks"><button class="btn" data-act="album">🃏 クリスマスカード ${own}/${all}</button></div>${letter}${reps}${m.gone?"":`<div class="mdelrow">${mailDelRow(m)}</div>`}</div>`;}
 
 /* ---------- v1.91.326 (Man: "a harder mode people can keep replaying, best scores, rare decor as the prize — only from this quest") ----------
    Opens once the gift game reaches its top step. Six boxes from the first kid, word cards only, kids wait about half as long,
@@ -976,7 +976,7 @@ function xfunLetterHTML(m){m.read=true;const newCard=xfunCardGive(G);const L=xma
   const fr="、",cardTxt=newCard?"SRカード「おもしろ衣装パーティー」がアルバムに入った。クルー・デーンからの無料プレゼント":"SRカード「おもしろ衣装パーティー」はもうアルバムにある",cardBtn="カードを見る";return `<button class="btn sm ghost mback" data-act="mail">◂ ${mb}</button><div class="letter px xfunl"><div class="lhead"><small>${fr}</small><b>${esc(m.from)}</b><small>${kx}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
    <div class="xfunprev"><img src="${ASSET}xfun_preview.webp" alt="${alt}" loading="lazy"></div>
    <p class="meta center">${cardTxt}</p><div class="center endbtns"><button class="btn sm gold" data-act="cardinfo" data-v="xfun_team">${cardBtn}</button></div>
-   <p class="meta center">${st}</p><div class="center endbtns">${btn}</div></div>`;}
+   <p class="meta center">${st}</p><div class="center endbtns">${btn}</div></div><div class="mdelrow">${mailDelRow(m)}</div>`;}
 Object.assign(ACT,{evxmasmail:()=>{UI.modal=null;xopenHub();}});
 function xmasFinaleGo(){const L=xmasOf(G);if(!L)return;const first=!L.fin;
   if(!L.fun){L.fun=1;xmasNewLook(XFUN_IDS.filter(id=>xfunOk(G,id)));save();}
@@ -1027,7 +1027,7 @@ function xremList(G){const L=xmasOf(G),td=todayStr(),R=[];if(!L||!xmasOn()||!L.r
   return R;}
 /* v1.91.517 (Man): the finale has been seen = the event is done for this player. No more daily reminder from Kru Nuch, and the other Christmas letters arrive already read (still there to open and play) */
 function xfinQuiet(G){const L=xmasOf(G);if(!L||!L.fin||!G.mail)return false;if(G.mail.some(m=>m.ev==="xrem"))G.mail=G.mail.filter(m=>m.ev!=="xrem");for(const m of G.mail)if(m.kind==="event"&&(m.ev==="xmas"||m.ev==="xtum"))m.read=true;return true;}
-function xremMail(G){const L=xmasOf(G);if(!L||!xmasOn()||!L.runs||L.fin)return;const td=todayStr();if(L.remD===td)return;const R=xremList(G);L.remD=td;if(!R.length)return;
+function xremMail(G){const L=xmasOf(G);if(!L||!xmasOn()||!L.runs||L.fin||L.noRem===xmasYr())return;const td=todayStr();if(L.remD===td)return;const R=xremList(G);L.remD=td;if(!R.length)return;
   G.mail=(G.mail||[]).filter(m=>m.ev!=="xrem");
   addMail(G,{kind:"event",ev:"xrem",from:"ヌット先生 · ドイホーム村の学校",title:"今日もクリスマスイベントが待っていますよ",body:"マネージャーさん、こんにちは。今日まだできることは"+R.length+"つあります\n\n"+R.map(x=>"• "+x).join("\n")+"\n\n子どもたちがシリチャイジムにお礼を言っています"});}
 {const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xrem")return `<button class="btn primary" data-act="xremgo">🎄 クリスマスイベントへ</button>`;return _a(m);};}

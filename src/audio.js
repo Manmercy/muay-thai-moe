@@ -287,7 +287,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 /* v1.91.471 (Man: "when you play with a pet, let it make its own sound — in code"): small synthesized voices, no audio files.
    petSynth(ctx,out,t,kind) draws one call; AU.petVoice(kind) plays it on the sfx bus (obeys mute and the sound-effects setting). */
-function petSynth(c,out,t,kind){
+function petSynth(c,out,t,kind){if(kind==="stray")kind="dog";
   const env=(g,a,pts)=>{g.gain.setValueAtTime(0,a);pts.forEach(([dt,v])=>g.gain.linearRampToValueAtTime(v,a+dt));};
   const glide=(p,a,pts)=>{p.setValueAtTime(pts[0][1],a);pts.slice(1).forEach(([dt,v])=>p.exponentialRampToValueAtTime(v,a+dt));};
   const voice=(a,{type="sawtooth",pitch,amp,formants=[],vib=0,vibHz=6,lp=0})=>{const o=c.createOscillator();o.type=type;glide(o.frequency,a,pitch);
@@ -318,5 +318,8 @@ function petSynth(c,out,t,kind){
   if(kind==="otter"){const p=r(.96,1.06);/* "kyu kyu… kyuu~?" — lower and rounder than before, so it squeaks without piercing */
     [0,.13].forEach((d,i)=>voice(t+d,{type:"triangle",pitch:[[0,(1080+i*90)*p],[.03,(1560+i*110)*p],[.08,(1240+i*90)*p]],amp:[[.01,.28],[.055,.22],[.08,0]],lp:4200}));
     voice(t+.32,{type:"triangle",pitch:[[0,1100*p],[.08,1480*p],[.17,1360*p],[.28,1860*p]],amp:[[.025,.27],[.2,.22],[.28,0]],vib:26,vibHz:15,lp:4400});}
+  if(kind==="piglet"){const p=r(.95,1.08);/* two small snorts, then "ui~?" */
+    [0,.16].forEach((d,i)=>{noise(t+d,{dur:.09,f:520+i*90,q:1.6,peak:.26});voice(t+d,{type:"triangle",pitch:[[0,190*p],[.04,250*p],[.1,170*p]],amp:[[.01,.26],[.06,.2],[.1,0]],vib:34,vibHz:38,lp:1500});});
+    voice(t+.36,{type:"triangle",pitch:[[0,560*p],[.07,900*p],[.2,1280*p]],amp:[[.02,.24],[.13,.2],[.2,0]],vib:14,vibHz:16,lp:3200});}
 }
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};

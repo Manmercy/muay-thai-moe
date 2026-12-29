@@ -82,10 +82,10 @@ function roadPlan(G,destKey,carKey,wk){const D=ROAD_DEST[destKey],k=carKey||road
 
 // ---------- driving scene: lines ----------
 const ROAD_SCENERY={
- north:["The road starts winding up the mountain. Thin mist hangs over the pine tops, cold enough that we close the windows.","Terraced fields step down into the valley, the road signs carrying the Lanna script everyone at camp is used to by now."],
- isan:["Rice fields stretch to the horizon, sugar palms standing far apart. The sky is so wide you can see every whole cloud.","Smoke billows from a roadside grilled-chicken stall, and the smell of sticky rice drifts in through the window."],
- central:["Green rice paddies on both sides, an irrigation canal running beside the road as far as the eye can see.","We pass roadside temples with orange-and-green roofs shining in the sun, souvenir stalls lined up out front."],
- south:["Limestone hills stand in a row, and a jade-green sea peeks out now and then between the rubber trees.","Palm plantations and rubber groves take turns forever. It drizzles for a minute, then the sun comes back out."]};
+ north:["The road starts winding up the mountain. Thin mist hangs over the pine tops, cold enough that we close the windows.","Terraced fields step down into the valley, the road signs carrying the Lanna script everyone at camp is used to by now.","Nine cafés cling to the hillside. Each one says \"Best view\"","A cabbage truck climbs ahead of us. One cabbage rolls back down. Nobody dares pick it up","A hill covered in yellow bua tong. One old dog sits there like it sells the tickets","A sign says \"Use low gear\". Below it, in pen: \"Take it easy, dear\"","A grandma walks in the sun under a red paper umbrella, slower than the clouds and prettier"],
+ isan:["Rice fields stretch to the horizon, sugar palms standing far apart. The sky is so wide you can see every whole cloud.","Smoke billows from a roadside grilled-chicken stall, and the smell of sticky rice drifts in through the window.","Scarecrows in football shirts. All eleven of them","A buffalo soaks with only its head out, looking at us like we're the hot ones","Three kids on one bicycle wave at us, then fall over together","The mor lam posters are bigger than the road signs. We know every concert date, but not where to turn","Rice drying for a kilometre. A chicken inspects it, one grain at a time"],
+ central:["Green rice paddies on both sides, an irrigation canal running beside the road as far as the eye can see.","We pass roadside temples with orange-and-green roofs shining in the sun, souvenir stalls lined up out front.","A shop selling giant water jars. A cat sleeps in the biggest","A whole field of sunflowers faces one way, except the one looking at us","A longtail boat runs beside us on the canal. The driver raises his coffee to us","Thirty candy-floss stalls in a row, and every one says it was first","Farmers plant rice in rows so straight a ruler would blush"],
+ south:["Limestone hills stand in a row, and a jade-green sea peeks out now and then between the rubber trees.","Palm plantations and rubber groves take turns forever. It drizzles for a minute, then the sun comes back out.","At a roadside tea shop, five uncles are shouting. Listen closely: they're all compliments","Painted kolae boats line the beach. Everyone forgot to photograph the sea","Songbirds hang outside every house, singing so hard it sounds like a radio","A monkey sits on the coconut truck ahead, checking on us every two minutes","A sign says \"Sea, 500 metres\". Someone crossed it out and wrote \"Smell it yet?\""]};
 const ROAD_CAR_GAG={
  none:"The camp has no vehicle yet, so everyone takes the intercity bus. The seats barely recline and the air con is arctic.",
  songthaew:"The wind whips everyone's hair into a mess and the canvas roof flaps the whole way.",yellowthaew:"The wind whips everyone's hair into a mess and the canvas roof flaps the whole way.",rotdaeng:"Wherever the red truck goes, people flag it down thinking it's a taxi.",
@@ -397,12 +397,12 @@ const RG_CH={
   letter:"Dear Manager of Sirichai Camp,\n\nThis is Baibua. I heard your camp has won all four belts of the North. Congratulations.\n\nThe Lanna Temple Ring in Chiang Mai is waiting. The title series is three bouts; whoever wins two first takes the cup. I'd like you to choose one fighter to face me through all three bouts.\n\nPick at Fights › Four Regions Cup\n\nBaibua · Bua Tha Sao Camp",
   again:"Manager,\n\nI'm still waiting in Chiang Mai. Whenever Sirichai Camp is ready, send a fighter again. The same one or a new one, either is fine.\n\nI'll keep training while I wait.\n\nBaibua",
   wait:"It's all right. I can wait. Take care of your fighter first. — Baibua",
- pre:[n=>`${n}… It's an honour to fight you. I won't hold back. Tha Sao elbows never hold back for anyone.`,n=>`I'll counter harder this time. Watch out for the back elbow.`,n=>`Last bout… "Faster than the wind, Tha Sao" — I'll fight up to those words. I carry the whole Bua Tha Sao camp on my back; I can't lose.`],
+ pre:[n=>`${n}… have you eaten yet? Good… because I won't hold back. Tha Sao's elbows never go easy on anyone.`,n=>`I'll counter harder this time. Watch out for the back elbow.`,n=>`Last bout… "Faster than the wind, Tha Sao" — I'll fight up to those words. I carry the whole Bua Tha Sao camp on my back; I can't lose.`],
   sty:["inside","counter","footwork"], /* v1.91.9 (Man): each bout has its own style, hinted in the line before it */
   reply:"Bring it. I came ready.",pairLine:"Tha Sao, same as you… but today I want to be the one who wins.",
  win:["Thank you for fighting me. I'll be waiting for the next bout.","It's not over. I know what I have to fix now.","…"],
- lose:["You're really good. I got careless. See you next bout.","You read my elbows completely… I won't give in easily in the last bout.","…"],
-  lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"The cup stays at my camp… but I really enjoyed fighting Sirichai Camp."},{n:"baibua",f:"flustered",l:"fight",t:"Whenever you're ready, write and tell me. I'll be waiting."},{n:"nar",t:"Baibua wais everyone before she leaves the ring, then turns back to look at the Manager once more."}],
+ lose:["You're so good… It's all right. One more time, next bout?","She read my elbows completely. What do I do now… I won't go down easily in the last one.","…"],
+  lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"The cup stays at my camp… but I really enjoyed fighting Sirichai Camp."},{n:"baibua",f:"flustered",l:"fight",t:"One more time, maybe…? Whenever you're ready, Manager, send me a letter. I'll be waiting."},{n:"nar",t:"Baibua wais everyone before she leaves the ring, then turns back to look at the Manager once more."}],
   cup:(G,J)=>{const me=G.F[G.region.champ.north.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`The bell for the last round rings. The referee raises the arm of ${me.name} — the Northern title series ends ${J.w}-${J.l}`},
    {n:"npc",who:"Local MC",img:"mc_north_hype",t:`Here we go, folks! This year the Northern Cup is moving house! ${me.name} of Sirichai Camp!`},
@@ -416,13 +416,13 @@ const RG_CH={
    {n:"baibua",f:"happy",l:"casual",t:"This is my place. When Dad could still teach, he brought me to watch the mist every New Year."},
    {n:"nar",t:"A cold wind rises from the valley. Baibua unfolds a small teen-chok cloth and shares half of it over the Manager's shoulders."},
    {n:"baibua",f:"sad",l:"casual",t:"Dad hurt his knee and stopped teaching two years ago. Lately the Jin Long resort next door keeps sending people to buy our whole plot of land: the camp and Mum's spa too."},
-   {n:"baibua",f:"sad",l:"casual",t:"Since we won't sell, they hire thugs to cause trouble outside the massage shop every week… I don't dare tell Dad. I'm afraid he'd get up and fight them with his knee still hurt."},
+   {n:"baibua",f:"sad",l:"casual",t:"When we wouldn't sell, he hired thugs to make trouble outside the massage shop every week… I don't dare tell Dad. He'd get up and fight with that knee. What am I supposed to do?"},
    {n:"nar",t:"Baibua falls silent. Down in the valley, the lights of Chiang Mai go out one by one.",choice:[
      {t:"\"Boxing camps can stand together. Ours is here to help.\"",fx:G2=>{rgMeet(G2,"baibua",3);},then:[{n:"baibua",f:"happy",l:"casual",t:"…That's Sirichai Camp. Everyone helps each other. I'm a little jealous."}]},
      {t:"\"You don't have to carry it alone\"",fx:G2=>{rgMeet(G2,"baibua",4);},then:[{n:"baibua",f:"flustered",l:"casual",t:"…When you say that, I don't know where to put my face."}]}]},
    {n:"nar",t:"The sun rises above the sea of mist. Baibua murmurs something very softly."},
    {n:"baibua",f:"flustered",l:"casual",t:G.player.gender==="f"?"…Phi":"…Ai."},
-   {n:"baibua",f:"flustered",l:"casual",t:"Eh! No, I didn't say anything! Let's go down, everyone will wake up and look for us."},
+   {n:"baibua",f:"flustered",l:"casual",t:"Ah! I… I left out the word \"Manager\"! I didn't mean to! Let's go down, everyone will be waking up!"},
    {n:"nar",t:"On the way down the mountain, Baibua rides almost twice as slowly as on the way up."}]},
  isan:{ring:"northeast",venue:"Phimai Stone Castle Ring, Nakhon Ratchasima",pair:"ploy",nightBg:"mekong",
   perk:{name:"Range-Keeping Kicks",desc:"Kicks 4% more accurate · dodges 1% better",fx:{hit:{kick:.04},evade:.01}},
@@ -433,7 +433,7 @@ const RG_CH={
   sty:["footwork","footwork","power"],
   reply:"I'm not giving in either.",pairLine:"Whether a Korat punch is still the real thing after years away from home — see for yourself.",
  win:["Haha, awesome! But Tabtim takes the first one!","Just one more, okay? Tabtim's keeping the cup in Korat.","…"],
- lose:["Ow, that hurt a lot! You're really good. Tabtim'll get it back next time.","Haha… not funny any more. See you in the last bout.","…"],
+ lose:["Ow, that hurt a lot! You're really good. Tabtim'll get it back next time.","Haha… I've run out of words. See you in the last one!","…"],
   lost:(G,J)=>[{n:"tabtim",f:"happy",l:"fight",t:"Haha, the cup's still in Korat! But Sirichai Camp is fierce. Tabtim hurts all over."},{n:"tabtim",f:"flustered",l:"fight",t:"Come back, okay! I'll be waiting. I'll definitely miss you, just so you know. Haha!"},{n:"nar",t:"Tabtim waves so loudly the MC has to move the mic away."}],
   cup:(G,J)=>{const me=G.F[G.region.champ.isan.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`The bell for the last round rings. The referee raises the arm of ${me.name} — the Isan title series ends ${J.w}-${J.l}`},
@@ -462,7 +462,7 @@ const RG_CH={
   sty:["footwork","counter","inside"],
   reply:"I'm here to fight, not to be on camera.",pairLine:"I've read all your punch stats. Every percentage.",
  win:["Thank you. This clip's views will explode… but don't give up next time.","One more and the cup stays in Lopburi.","…"],
- lose:["…Okay, I admit it. You're good. But don't get the wrong idea, I'm not done.","I won't delete this clip. I'll keep it to see where I slipped. See you in the last bout.","…"],
+ lose:["Sorry to impose, but I want a rematch. …You really are good. Don't get me wrong, I'm not done.","I won't delete this clip. I'll keep it to see where I slipped. See you in the last bout.","…"],
   lost:(G,J)=>[{n:"alicia",f:"happy",l:"fight",t:"The cup is still mine. Thanks for making tonight the best content of the year."},{n:"alicia",f:"flustered",l:"fight",t:"…No, wait. It's not about content. I really want to fight your camp again."},{n:"nar",t:"Alicia switches off her camera before she leaves the ring. The first time all night."}],
   cup:(G,J)=>{const me=G.F[G.region.champ.central.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`The bell for the last round rings. The referee raises the arm of ${me.name} — the Central title series ends ${J.w}-${J.l}`},
@@ -557,7 +557,7 @@ const DUEL_CFG={
  south:{game:"run",partner:"mali",label:"100 m sprint",pace:[6.5,6.9,7.3],unit:"Time"}};
 const DUEL_TALK={
  north:{intro:"Play the drum for me… I can kick to every single beat.",rw:"Amazing… you picked a really good fighter, Manager.",rl:"Sorry, I got a little too serious.",
-  win:"I lost… but that was the most fun I've had since I started fighting.",lose:"I win… Come back for a rematch, I'll be waiting."},
+  win:"I lost. It's all right… It was the most fun I've had since I started. One more round?",lose:"I win… Come back for a rematch, I'll be waiting."},
  isan:{intro:"A som tam contest against an Isan girl? Awesome! Tabtim won't lose at this one, okay?",rw:"Hey! How is your som tam tastier than Tabtim's!",rl:"Haha, som tam is Tabtim's home turf, okay?",
   win:"Ha ha ha, Tabtim lost to Sirichai Camp at som tam! Don't tell my mom… Can I get a consolation prize?",lose:"Tabtim wins! Tonight Tabtim makes som tam for the whole camp."},
  central:{intro:"Live-stream battle? Thirty seconds each, whoever sells more wins. …I won't go easy on you.",rw:"…How did I lose on sales to a small camp?",rl:"That's what a professional looks like.",
@@ -817,7 +817,7 @@ const RG_ARRIVE={
   {n:"nar",bg:"gas_station",t:`The camp's van stops for fuel at the last petrol station before ${D.name}. Mist still hangs low over the mountains.`},
   {n:"nar",t:"An old motorbike is parked in front of the coffee kiosk. A pink-haired girl stands hugging a big rattan basket."},
   {n:"baibua",f:"happy",l:"casual",t:"You're here, jao! I heard Sirichai Camp was coming to collect the northern belts, so I rode out to wait for you."},
-  {n:"baibua",f:"happy",l:"casual",t:"Khao tom mat, jao. I wrapped them myself at four this morning. There's enough for everyone."},
+  {n:"baibua",f:"happy",l:"casual",t:"Have you eaten yet? I've been wrapping sticky rice since four. There's enough for everyone."},
   {n:"nar",t:"Everyone gets a khao tom mat, each tied neatly with the same bamboo strip, except the Manager's, which is tied in a little bow.",choice:[
     {t:"Ask why this one has a bow",fx:G2=>rgMeet(G2,"baibua",2),then:[{n:"baibua",f:"flustered",l:"casual",t:"N-no reason, jao! My hands just tied it that way… eat, jao, it's really good."}]},
     {t:"Say it's the prettiest wrap of all",fx:G2=>rgMeet(G2,"baibua",2),then:[{n:"baibua",f:"flustered",l:"casual",t:"You noticed, jao… I put the most care into that one."}]},
@@ -1380,7 +1380,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
 /* v1.91.75 (Man): the original champions have phones — personal words go to her chat; a new champion of a later edition still writes letters */
 /* v1.91.78 (Man): the very first personal message is a handwritten letter (with her number on it) — after that she texts */
 const RG_PHONE={baibua:"P.S. I wrote my number at the end of the envelope. From now on I'll text you instead.",tabtim:"P.S. Tabtim's number is on the back, okay! From now on just text, it saves on stamps!",alicia:"P.S. My private number is on the back. Not my manager's. Don't give it to anyone.",chaba:"P.S. Number, back of envelope."};
-function rgSay(G,r,title,body){const R=G.region,cid=RG_CID0[r];if(G.F[cid]&&!(R.nc&&R.nc[r])&&typeof chatNote==="function"){R.wrote=R.wrote||{};
+function rgSay(G,r,title,body){const R=G.region,cid=RG_CID0[r];if(cid==="baibua"&&typeof nameCall==="function")body=nameCall("baibua",body);if(G.F[cid]&&!(R.nc&&R.nc[r])&&typeof chatNote==="function"){R.wrote=R.wrote||{};
   if(!R.wrote[cid]&&!(G.chatLastAbs||{})[cid]){R.wrote[cid]=1;addMail(G,{kind:"letter",tone:"region",from:`${RG[r].champ} · Champion of ${RG[r].name}`,title,body:body+"\n\n"+(RG_PHONE[cid]||"")});G.F[cid].met=true;return;}
   R.wrote[cid]=1;chatNote(G,cid,body);return;}
   addMail(G,{kind:"letter",tone:"region",from:`${RG[r].champ} · Champion of ${RG[r].name}`,title,body});}
@@ -2265,8 +2265,8 @@ const REGION={
     {const S=typeof chmTwoDue==="function"&&chmTwoDue(G);if(S){playScene(S.steps,()=>{save();done();},{bg:S.bg,look:"casual"});return;}}
     {const hs=rgRelDue(G);if(hs){playScene(hs.steps,()=>{save();done();},{bg:"camp",look:"casual"});return;}}
     /* v1.91.26 (Man): Kru Daeng reminds you to watch tape and train the counter before each regional title bout — no new buttons */
-    for(const r of RG_ORDER){const c=R.champ[r],x=c&&c.next;if(!c||c.state!=="series"||!x||x.warned)continue;const left=x.abs-now;if(left<1||left>2)continue;
-      const me=G.F[c.fid],cf=G.F[this.champId[r]];if(!me||!cf)continue;const tape=G.scoutAbs&&G.scoutAbs[cf.id]!=null&&now-G.scoutAbs[cf.id]<=8,ok=tape&&me.plan&&me.plan.preset===counterPreset(cf);x.warned=1;if(ok)continue;
+    for(const r of RG_ORDER){const c=R.champ[r],x=c&&c.next;if(!c||c.state!=="series"||!x||x.warned)continue;if(R.tapeSaid||(x.n||1)>1){x.warned=1;continue;}/* v1.91.582 (Man: "less teaching from Kru Daeng"): said once in the chapter */const left=x.abs-now;if(left<1||left>2)continue;
+      const me=G.F[c.fid],cf=G.F[this.champId[r]];if(!me||!cf)continue;const tape=G.scoutAbs&&G.scoutAbs[cf.id]!=null&&now-G.scoutAbs[cf.id]<=8,ok=tape&&me.plan&&me.plan.preset===counterPreset(cf);x.warned=1;if(ok)continue;R.tapeSaid=1;
       playScene([{n:"coach",t:`Regional title bout in ${left} weeks: ${me.name} vs ${RG[r].champ} bout ${x.n||1}`},
         {n:"coach",t:(x.n||1)>1?`Regional champions never fight the same way twice. ${tape?"The tape you watched still counts, but your training has to match it":"Go watch her latest bout first"}, then train the right counter. Switch to fight prep in fight week`
           :`A regional champion isn't a temple-fair opponent. ${tape?"You've seen the tape":"Watch her tape first"}, then train the counter to match what you saw. Switch to fight prep in fight week. Train like that and you'll have the edge from the first round`}],()=>{save();done();},{bg:"camp",look:"casual"});return;}
@@ -2286,6 +2286,7 @@ const REGION={
     if(this.closeDue(G)&&!R.c2){R.c2="later";playScene(rgCup2(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}
     if(this.closeDue(G)&&!R.c3){R.c3="seen";playScene(rgCup3(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}
     if(this.closeDue(G)){this.openFinal(G);this.playClose(()=>{this.blackCard(G);save();done();});return;} /* v1.91.20 round 11 */
+    if(typeof rlBeg==="function"&&rlBeg(G,done))return; /* v1.91.582 (Man): the girls beg to be taken along */
     if(typeof dlWeek==="function"&&dlWeek(G,done))return; /* v1.91.577 (Man): Kru Daeng's lost letters */
     done();},
   /* ---------- state helpers ---------- */
@@ -2413,13 +2414,14 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
   provArrive(G,dest,after){const R=G.region,D=ROAD_DEST[dest];if(!R||!D||!RG_PROV[dest])return null;R.provMet=R.provMet||{};if(R.provMet[dest])return null;
     const cid=RG_CID[D.r];if(R.joined&&R.joined[cid])return null;R.provMet[dest]=1;rgTouch(G,cid);const S=RG_PROV[dest](G,D);return after?S.body:[...S.meet,...S.body];},
   /* v1.91.76 (Man): drive → hotel → "head for the ring" → the bout */
-  hotel(b,T,go,again){const D=ROAD_DEST[T.dest],me=G.F[b.a],op=G.F[b.b];if(!me||!op){go();return;}
+  hotel(b,T,go,again){const D=ROAD_DEST[T.dest],me=G.F[b.a],op=G.F[b.b];if(!me||!op){go();return;}T.planB=!T.local&&op.a&&G.bookings.some(x=>x.id===b.id)?1:0;/* v1.91.582 (Man: "there should be a way to watch the tape and set the plan before the bout"): a trip that leaves the same week never passed the Fights page */
     const girls=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)).sort((a,b2)=>(b2.bond||0)-(a.bond||0)),menu=this.hotelMenu(T,D,girls,1,true);
-    const intro=again?[]:[{n:"nar",t:`Checked into a hotel in ${D.name}. Everyone drops their bags. ${me.name} sits at the end of the bed, quietly wrapping her hands`},
+    const intro=again?[]:[{n:"nar",t:`Checked into a hotel in ${D.name}. Everyone drops their bags. ${me.name} sits at the end of the bed, quietly wrapping her hands`},...(typeof rlArrive==="function"?rlArrive(G,T,girls):[]),
       T.local?{n:"nar",t:`This trip is a holiday, but tonight the local ring of ${D.name} runs a knockout of eight locals — win three in a row and you're champion of the night. ${me.name} is already signed up`}:
       roadCoachIn(G)?{n:"coach",t:`Tonight ${op.name}, the province champion, fights in front of her home crowd tonight. Don't let the cheering rattle you.`}:{n:"nar",t:`Tonight ${op.name}, the province champion, fights in front of her home crowd tonight. Kru Daeng calls briefly: don't let the cheering rattle you.`}];
     playScene([...intro,{n:"nar",show:[],t:again?"The bout is still a while away. What next?":"There's still time before the bout. What now?",choice:menu}],()=>{save();
       if(T.goShop){T.goShop=0;this.shop(T,()=>this.hotel(b,T,go,1),1,1);return;}
+      if(T.goPlan){T.goPlan=0;const bk=G.bookings.find(x=>x.id===b.id)||b;UI.rgPlan=()=>{T.planSet=bk.planSet?1:0;b.plan=bk.plan;b.tac=bk.tac;b.planSet=bk.planSet;this.hotel(b,T,go,1);};ACT.fplan({id:b.id});const f=UI.rgPlan,g0=G,iv=setInterval(()=>{if(UI.rgPlan!==f||G!==g0){clearInterval(iv);if(UI.rgPlan===f)UI.rgPlan=null;return;}if(UI.modal)return;clearInterval(iv);UI.rgPlan=null;f();},40);return;}/* watched, not hooked: OK, cancel, ✕ and a tap outside all lead back to the hotel */
       if(!T.goRing){T.menuBack=0;this.hotel(b,T,go,1);return;} /* v1.91.567 (Man, 28 Dec: "at the hotel I want to be able to do everything, not just one thing"): each thing once an evening, then the ring */
       T.goRing=0;playScene([{n:"nar",t:RG_TO_RING[(G.region.ringN=(G.region.ringN||0)+1)%RG_TO_RING.length]}],()=>go(),{bg:"hotel_room",look:"casual"});},{bg:"hotel_room",look:"casual"});},
   /* the first trip into a region: its champion comes to meet the camp on the way in */
@@ -2459,7 +2461,7 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
     const oddL=RG_ODD[r]||[],oddOn=!back&&oddL.length&&girls.length&&Math.random()<.4,odd=oddOn?oddL[Math.floor(Math.random()*oddL.length)]:null,og=girls.length?girls[Math.floor(Math.random()*girls.length)]:null,
       oddStep=odd&&og?[{inject:G2=>{const X=RG_ODD_FX[odd.fx]||RG_ODD_FX.none;X[1](G2);return [{n:"nar",t:odd.t.replace(/\{g\}/g,og.name)+(X[0]?` · ${X[0]}`:"")}];}}]:[];
     
-    playScene([...(back?[]:[{n:"nar",t:nights>1?`Night ${n} in ${D.name}`:`The whole camp stays the night in ${D.name}`}]),...(back||typeof svKept!=="function"?[]:svKept(G,T)),...oddStep,{n:"nar",t:!back?"What shall we do tonight?":T.didN<3?"It's not late yet. What next?":"It's late. Sleepy yet?",choice}],()=>{
+    playScene([...(back?[]:[{n:"nar",t:nights>1?`Night ${n} in ${D.name}`:`The whole camp stays the night in ${D.name}`}]),...(back||n>1||typeof rlAfter!=="function"?[]:rlAfter(G,T)),...(back||typeof svKept!=="function"?[]:svKept(G,T)),...oddStep,{n:"nar",t:!back?"What shall we do tonight?":T.didN<3?"It's not late yet. What next?":"It's late. Sleepy yet?",choice}],()=>{
       /* v1.91.78 (Man): the hotel souvenir shop — buy as many as you like, the night is still yours */
       if(T.goShop){T.goShop=0;this.shop(T,()=>{T.backShop=1;this.night(T,P,n,done);},1,1);return;}
       if(!T.sleep){T.menuBack=0;T.backShop=1;this.night(T,P,n,done);return;}T.sleep=0;this.night(T,P,n+1,done);},{bg:this.hotelBg[r],look:"casual"});},
@@ -2479,6 +2481,7 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
       ...(pre?[did.rest?{t:"Rested",pic:"ic_bed",dn:1}:{t:"Rest at the hotel (fatigue −10)",pic:"ic_bed",fx:G2=>{did.rest=1;for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:"Everyone naps until they feel better · Fatigue −10"}]}]:[]),
       ...(pre?[]:[did.pad?{t:"Light training done",pic:"ic_glove",dn:1}:{t:"Light training in the hotel parking lot",pic:"ic_glove",fx:G2=>{did.pad=1;for(const f of roadRiders(G2)){f.exp=(f.exp||0)+6;f.fatigue=Math.min(100,(f.fatigue||0)+2);}},then:[{n:"nar",t:"Pad work under the parking-lot lights until the hotel guard comes to watch · EXP +6"}]}]),
       {t:`Buy souvenirs ${D.name} (takes no time)`,pic:"ic_bag",fx:()=>{T.goShop=1;}},
+      ...(pre&&T.planB?[{t:T.planSet?"Change tonight's fight plan":"Watch the tape, then set the fight plan",pic:"ic_book",wd:1,fx:()=>{T.goPlan=1;}}]:[]),
       ...(pre?[{t:"Straight to the ring ▸",pic:"ic_ring",wd:1,hot:1,fx:()=>{T.goRing=1;}}]
         :[{t:"Go to bed ▸ (Fatigue −10)",pic:"ic_bed",wd:1,hot:1,fx:G2=>{T.sleep=1;for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:"Everyone goes to bed and wakes up fresh · Fatigue −10"}]}])];},
   home(T,done){window.__rgHotelR=null;const R=G.region;try{svTrip(G,T);}catch(e){}R.shopSeen=R.shopSeen||{};if(!T.shopDone){T.shopDone=1;if(!R.shopSeen[T.dest]){R.shopSeen[T.dest]=1;this.shop(T,()=>this.home(T,done),1);return;}} /* v1.91.166 (Man): the roadside shop stop only the first time per province — the hotel shop stays open every trip */try{if(RMU.T(AU.mode))AU.startMusic("hub");}catch(e){}G.log=G.log||[];G.log.push(`Back at camp from ${ROAD_DEST[T.dest].name}`);save();done();},
@@ -6692,9 +6695,11 @@ if(typeof CHAT!=="undefined"&&typeof RW_CHATS!=="undefined")for(const c in RF_CH
 /* ---------- 1) Baibua — traditional massage: a ring closes on the pressure point, tap as they meet (the same tap as v1.91.126; the hold-and-release of v536 was too different) ---------- */
 /* 28 Dec (Man: "the massage may be a little erotic, the spots are parts of the character's body"): nobody lies down any more. She sits upright at the spa counter with a towel round her neck,
    and Baibua cracks her joints with the elbow she is famous for: nape, shoulders, upper arms and nothing else. The manager only calls the moment and touches nobody. Same ring, same timing, same rewards. */
-const RG_MAS={st:null,N:6,get DUR(){return .88*(1-.07*mgK());},el(){return document.getElementById("rgmas");},
+/* v1.91.582 (Man, 29 Dec: "make it harder and more of a challenge, faster, rapid-fire"): it used to be 100% three stars at every level. Eight points instead of six, a quicker ring, smaller windows,
+   and no two rings close at the same pace: the marked ones (!) come half closed, two or three in a row, so the hand has to answer at once. One tap a point, still no mashing */
+const RG_MAS={st:null,N:8,get DUR(){return .74*(1-.06*mgK());},get WP(){return .076-.007*mgK();},get WG(){return .17-.011*mgK();},el(){return document.getElementById("rgmas");},
  /* where the elbow lands, in the sprite's own 128 units, and from which side */
- AT:[[63,64,0],[55,70,0],[88,69,1],[53,79,0],[92,77,1],[63,64,0]],
+ AT:[[63,64,0],[88,69,1],[55,70,0],[92,77,1],[53,79,0],[88,69,1],[55,70,0],[63,64,0]],
  say:{p:{kati:"Whoa! I feel light as air!",mali:"It sounds like prawn crackers~!",rin:"The angle is straight again.",ploy:"…They heard that at the camp gate.",fah:"One crack and I'm wide awake!"},
   s:{kati:"Ow! Is that an elbow or a hammer?!",mali:"Mali can see stars~!",rin:"That exceeds the standard pressure!",ploy:"…Is this bone setting or a knockout?",fah:"Hey! Easy!"},
   w:{kati:"Huh, it didn't crack yet.",mali:"Mali's bones are still asleep~",rin:"Off by two centimetres.",ploy:"…Did you hit yet?",fah:"Come on, give it some weight!"}},
@@ -6707,25 +6712,25 @@ const RG_MAS={st:null,N:6,get DUR(){return .88*(1-.07*mgK());},el(){return docum
   RMU.H=0;RMK.music(this.st,"rm_spa");this.draw();RMK.loop(this);},
  draw(){const S=this.st;if(!S)return;const f=this.f();
   RMK.hud(this,S.phase==="end"?`<span class="sp"></span><b>Bua Tha Sao Spa</b><span class="sp"></span>`:`<img id="msface" src="${faceSrc(f.id,S.mood)}" alt=""><span class="sp"><b>${esc(f.name)}</b><small id="mssay">Fatigue ${Math.round(f.fatigue||0)}</small></span><span>Patient <b>${Math.min(S.i+1,S.ids.length)}</b>/${S.ids.length}</span>`);
-  if(S.phase==="intro"){RMK.pan(this,`<h3>Bone Setting: Crack!</h3>`+RMK.who("baibua","happy","Tap when the ring closes right on the spot, jao. I'll drop my elbow and make it crack!"));RMK.ctl(this,`<button class="btn primary" data-ms="go">Start ▸</button>`);}
+  if(S.phase==="intro"){RMK.pan(this,`<h3>Bone Setting: Crack!</h3>`+RMK.who("baibua","happy","Tap just as the ring meets the point. The orange ones come thick and fast. I'll make it go crack!"));RMK.ctl(this,`<button class="btn primary" data-ms="go">Start ▸</button>`);}
   if(S.phase==="play"){RMK.pan(this,"");RMK.ctl(this,`<button class="btn primary" data-mstap>Elbow!</button>`);}
-  if(S.phase==="end"){const R=S.res;RMK.pan(this,`<h3>${R.q>=.8?"Your timing is so sharp, jao!":R.q>=.5?"Not bad. Almost there.":"It's all right. Practise slowly."}</h3>${RMK.stars(R.q>=.8?3:R.q>=.5?2:1)}<div class="res"><span>Crack ${S.hit.p}</span><span>Clunk ${S.hit.g}</span><span>Missed ${S.hit.m}</span></div><p class="center">${R.lines.join("<br>")}</p>`);RMK.ctl(this,`<button class="btn primary" data-ms="end">Done ▸</button>`);}},
- start(){const S=this.st;S.phase="play";S.k=0;S.wait=0;S.got={p:0,g:0,m:0};S.mood="happy";S.act=null;S.pts=this.AT.map(a=>({a,st:""}));S.t0=performance.now()+380;this.draw();if(!S.i)RMK.go(this);},
- dur(){return this.DUR-Math.min(2,this.st.i)*.05-this.st.k*.03;}/* every point comes a little sooner than the last */,
+  if(S.phase==="end"){const R=S.res;RMK.pan(this,`<h3>${R.q>=.8?"Your timing is so sharp, jao!":R.q>=.5?"That was good! One more time?":"It's all right… we'll practise little by little"}</h3>${RMK.stars(R.q>=.8?3:R.q>=.5?2:1)}<div class="res"><span>Crack ${S.hit.p}</span><span>Clunk ${S.hit.g}</span><span>Missed ${S.hit.m}</span></div><p class="center">${R.lines.join("<br>")}</p>`);RMK.ctl(this,`<button class="btn primary" data-ms="end">Done ▸</button>`);}},
+ start(){const S=this.st;S.phase="play";S.k=0;S.wait=0;S.got={p:0,g:0,m:0};S.mood="happy";S.act=null;/* pace: 1 = steady, less = quicker, more = a slow one that baits an early tap; q = rapid-fire (starts half closed) */const seq=[[1],[.82],[1.16],[.9,1],[.84,1],[1.22],[.82,1],[.9,1]],K0=mgK();S.pts=this.AT.map((a,i)=>{const q=seq[i]||[1];return {a,st:"",sp:i?q[0]+(Math.random()-.5)*.1*(1+K0*.4):1,q:!!q[1]};});S.t0=performance.now()+420;this.draw();if(!S.i)RMK.go(this);},
+ dur(){const S=this.st,p=S.pts&&S.pts[S.k];return (this.DUR-Math.min(2,S.i)*.04-S.k*.012)*(p?p.sp:1);}/* every point comes a little sooner than the last */,
  /* 0 when the ring appears, 1 when it sits on the point */
  u(now){const S=this.st;return (now-S.t0)/1000/this.dur();},
- tap(){const S=this.st;if(!S||S.phase!=="play"||S.wait)return;const now=performance.now(),u=this.u(now);if(u<.42)return;/* a stray early tap costs nothing */const d=(u-1)*this.dur();this.grade(Math.abs(d)<.12?"p":Math.abs(d)<.27?"g":"m",d>0);},
+ tap(){const S=this.st;if(!S||S.phase!=="play"||S.wait)return;const now=performance.now(),u=this.u(now);if(u<(S.pts[S.k].q?.62:.42))return;/* a stray early tap costs nothing */const d=(u-1)*this.dur();this.grade(Math.abs(d)<this.WP?"p":Math.abs(d)<this.WG?"g":"m",d>0);},
  grade(g,hard){const S=this.st,p=S.pts[S.k],last=S.k===this.N-1;p.st=g;S.got[g]++;S.hit[g]++;S.combo=g==="m"?0:S.combo+1;S.sc=(S.sc||0)+(g==="p"?100+Math.min(5,S.combo-1)*20:g==="g"?50:0);S.wait=1;S.act={g,t:performance.now(),x:S.kx,y:S.ky,f:p.a[2],last};if(g==="p")RMK.stop(this,last?80:46);
   RMK.pop(this,(S.W||380)*.52,Math.max(70,(S.hy||S.ky)-18),g==="p"?(last?"CRAAACK!":S.combo>2?`Crack! ×${S.combo}`:"Crack!"):g==="g"?"Clunk":hard?"A little late":"A bit early",g==="p"?"p big":g);RMK.sfx(g==="p"?"rgcrack":g==="g"?"rgknock":"rgbump");if(g==="p")RMK.sfx("whrise"+Math.min(8,S.combo));
   if(g!=="m")RMK.burst(S,S.kx,S.ky,g==="p"?24:10,g==="p"?["#ffd34d","#fff","#fff3b0"]:["#a8e67a","#e8ffd0"],g==="p"?260:150,300,.7,7);
   S.mood=g==="m"?(hard?"surprised":"flustered"):"happy";const F=document.getElementById("msface"),T=document.getElementById("mssay");if(F)F.src=faceSrc(this.f().id,S.mood);if(T)T.textContent=this.line(g==="m"?(hard?"s":"w"):"p");
-  S.to=setTimeout(()=>{if(this.st!==S)return;S.wait=0;S.k++;S.t0=performance.now();if(S.k>=this.N)this.patientDone();},g==="m"?340:last?420:210);},
+  S.to=setTimeout(()=>{if(this.st!==S)return;S.wait=0;S.k++;const nx=S.pts[S.k];S.t0=performance.now()-(nx&&nx.q?this.dur()*440:0);if(S.k>=this.N)this.patientDone();},g==="m"?300:last?420:S.pts[S.k+1]&&S.pts[S.k+1].q?90:170);},
  patientDone(){const S=this.st;if(!S||S.phase!=="play")return;S.per.push({id:S.ids[S.i],q:(S.got.p+.6*S.got.g)/this.N});S.i++;if(S.i<S.ids.length){this.start();return;}this.finish();},
  finish(){const S=this.st,tot=S.per.length*this.N,q=(S.hit.p+.6*S.hit.g)/tot,lines=[];
   for(const P of S.per){const f=G.F[P.id];if(!f)continue;if(MGR.on)continue;const fa=Math.round(8+16*P.q),mo=Math.round(2+4*P.q);f.fatigue=Math.max(0,(f.fatigue||0)-fa);f.morale=Math.min(100,(f.morale||0)+mo);lines.push(`${esc(f.name)} fatigue −${fa} · morale +${mo}`);}
   rgMeet(G,"baibua",2+Math.round(3*q));G.region.masBest=Math.max(G.region.masBest||0,q);save();S.res={q,lines};S.phase="end";this.draw();RMK.sfx(q>=.8?"level":"ui");},
  skip(dt){const S=this.st;if(S.t0)S.t0+=dt*1000;if(S.act)S.act.t+=dt*1000;},
- step(dt,now){const S=this.st;S.dt=dt;if(S.phase==="play"&&!S.wait&&S.k<this.N&&(now-S.t0)/1000>this.dur()+.27)this.grade("m",true);},
+ step(dt,now){const S=this.st;S.dt=dt;if(S.phase==="play"&&!S.wait&&S.k<this.N&&(now-S.t0)/1000>this.dur()+this.WG)this.grade("m",true);},
  paint(x,W,H,now){const S=this.st,t=now/1000,calm=RMK.calm(),wide=W>620,end=S.phase==="end",R=(X,Y,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(X),Math.round(Y),Math.ceil(w),Math.ceil(h));};
   /* one unit = one pixel of the sprites; ty = the counter top, high enough for the text box below it before and after */
   const pan=S.phase!=="play",ty=Math.round(H*(pan?.56:.74)),z=Math.min(W/160,(ty-H*.13)/78,4.4),cx=Math.round(W*.52),foot=ty+30*z;
@@ -6758,7 +6763,7 @@ const RG_MAS={st:null,N:6,get DUR(){return .88*(1-.07*mgK());},el(){return docum
   S.pts.forEach((q,i)=>{const X=cx+(q.a[0]-64)*z,Y=foot+(q.a[1]-120.3)*z+br;if(i===S.k){S.kx=X;S.ky=Y;}});
   /* the crack: white bolts from the joint, square and gone in a fifth of a second */
   if(A&&good&&e<.24){const n=A.g==="p"?7:4,L=(A.g==="p"?A.last?44:32:18)*z,g0=e/.24;for(let i=0;i<n;i++){let a=i/n*6.283+.4,X=A.x,Y=A.y;for(let k=0;k<6;k++){const l=L/6*(.6+g0*.7);a+=k%2?.7:-.7;X+=Math.cos(a)*l;Y+=Math.sin(a)*l;const w=(6-k)*z*.62*(1-g0*.5);R(X-w/2-2,Y-w/2-2,w+4,w+4,"#2a0c14");}a=i/n*6.283+.4;X=A.x;Y=A.y;for(let k=0;k<6;k++){const l=L/6*(.6+g0*.7);a+=k%2?.7:-.7;X+=Math.cos(a)*l;Y+=Math.sin(a)*l;const w=(6-k)*z*.62*(1-g0*.5);R(X-w/2,Y-w/2,w,w,k<3?"#fff":"#ffd34d");}}}
-  if(p&&!S.wait){const u=this.u(now),n=30,r0=24;if(u>0){const Q=r0+Math.max(-6,(1-u)*92),ok=Math.abs(u-1)*this.dur()<.12;for(let i=0;i<n;i++){const a=i/n*6.283,X=Math.cos(a),Y=Math.sin(a);R(S.kx+X*r0-4,S.ky+Y*r0-4,8,8,"#2a0c14");}for(let i=0;i<n;i++){const a=i/n*6.283,X=Math.cos(a),Y=Math.sin(a);R(S.kx+X*r0-3,S.ky+Y*r0-3,6,6,"#ffd34d");R(S.kx+X*Q-5,S.ky+Y*Q-5,10,10,"#2a0c14");R(S.kx+X*Q-4,S.ky+Y*Q-4,8,8,ok?"#fff":"#ff8ac0");}R(S.kx-8,S.ky-8,16,16,"#2a0c14");R(S.kx-6,S.ky-6,12,12,ok?"#fff":"#ffd34d");}}
+  if(p&&!S.wait){const u=this.u(now),n=30,r0=24;if(u>0){const Q=r0+Math.max(-6,(1-u)*92),ok=Math.abs(u-1)*this.dur()<this.WP,hc=p.q?"#ff7a2a":"#ff8ac0";for(let i=0;i<n;i++){const a=i/n*6.283,X=Math.cos(a),Y=Math.sin(a);R(S.kx+X*r0-4,S.ky+Y*r0-4,8,8,"#2a0c14");}for(let i=0;i<n;i++){const a=i/n*6.283,X=Math.cos(a),Y=Math.sin(a);R(S.kx+X*r0-3,S.ky+Y*r0-3,6,6,"#ffd34d");R(S.kx+X*Q-5,S.ky+Y*Q-5,10,10,"#2a0c14");R(S.kx+X*Q-4,S.ky+Y*Q-4,8,8,ok?"#fff":hc);}R(S.kx-8,S.ky-8,16,16,"#2a0c14");R(S.kx-6,S.ky-6,12,12,ok?"#fff":"#ffd34d");}}
   RMK.parts(S,x,S.dt||.016);},
  close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){clearTimeout(S.to);RMK.back(S);S.done&&S.done(S.res?S.res.q:null,{sc:S.sc||0});}}};
 
@@ -8871,6 +8876,76 @@ const RT_TALK=[
 {i:"l_game",lo:1,L:[["mali","Let's play a word chain~ Muay Thai!"],["fah","Thailand!"],["ploy","Land…slide."],["fah","Who taught you to play like that?!"]]},
 {i:"l_sit",lo:1,L:[["coach","Let's stretch. Sit too long and your hips lock."],["fah","You're the one who can't get up, Kru."]]},
 {i:"bus",car:"none",L:[["kati","The passenger next to us wants a photo with Ploy."],["ploy","Tell him I'm asleep."],["kati","You're talking right now."]]},
+/* v1.91.582 (Man, 29 Dec): a small car used to have two to five of these and heard them again every trip; more for one and two on board. go = said as the car leaves: they are always thrilled to travel */
+{i:"g_up",go:1,L:[["kati","I've been up since three!"],["coach","The wheels haven't turned and you've finished two bags of snacks"]]},
+{i:"g_seven",go:1,L:[["mali","Mali packed seven outfits~"],["fah","It's one night!"],["mali","For the photos~"]]},
+{i:"g_bag",go:1,L:[["rin","I'm not excited… I only repacked four times"]]},
+{i:"g_leg",go:1,L:[["ploy","You've been shaking your leg since the gate"],["kati","But I'm so happy! We're going out of town!"],["ploy","…So am I"]]},
+{i:"g_yell",go:1,L:[["fah","ROAD TRIIIP! …Fah's just warming up her voice"]]},
+{i:"g_glove",go:1,L:[["coach","Hands up if you forgot your gloves… no one? Good. I did"]]},
+{i:"g_slip",go:1,L:[["mali","Holiday, holiday~! …To fight. Mali means to fight"]]},
+{i:"g_list",go:1,L:[["kati","I wrote down the food stops. Only forty-two"]]},
+{i:"g_seat",go:1,L:[["fah","Fah calls the window!"],["rin","I reserved it yesterday. Here's the form"]]},
+{i:"g_far",go:1,L:[["ploy","A far-off road sign used to make me tired. Now I wish it said a bit further"]]},
+{i:"g_n1",go:1,r:"north",L:[["mali","The north! Mali bought scarves~ three of them"]]},
+{i:"g_n2",go:1,r:"north",L:[["fah","Mountains, mountains! Fah's going to shout at the sea of fog!"]]},
+{i:"g_i1",go:1,r:"isan",L:[["ploy","This road goes past my home… you can slow down a little"]]},
+{i:"g_i2",go:1,r:"isan",L:[["kati","Isan! Manager, I skipped breakfast for the grilled chicken!"]]},
+{i:"g_c1",go:1,r:"central",L:[["rin","This is our shortest trip, so I only packed for three days"]]},
+{i:"g_c2",go:1,r:"central",L:[["fah","It's so close! Stop at every petrol station. Fah wants a long trip"]]},
+{i:"g_s1",go:1,r:"south",L:[["mali","Back to the south! Mali told Mum, and Mum told the whole market~"]]},
+{i:"g_s2",go:1,r:"south",L:[["kati","The sea! Open the windows! …We're still in our own lane?"]]},
+{i:"eleph",L:[["kati","\"Beware of elephants\"… should the elephants beware of me too?"]]},
+{i:"cabbage",L:[["kati","Coach, how far did you travel to fight when you were young?"],["coach","On a pile of cabbages in the back of a truck. I smelled of them for three days"]]},
+{i:"cloud",L:[["mali","That cloud looks just like a coconut pancake~ …Mali's hungry"]]},
+{i:"soap",L:[["mali","Coach, try Mali's sweets~"],["coach","Not bad… why is it foaming?"],["mali","Oh, that's the souvenir soap~"]]},
+{i:"profit",L:[["rin","Since we left, Manager has sighed three times and smiled four… net profit: one"]]},
+{i:"belt",L:[["rin","Coach, please fasten your seat belt"],["coach","I've worn one all my life. The champion's belt"],["rin","…Not that kind of belt"]]},
+{i:"oldsong",L:[["ploy","You can play the old songs… I won't tell anyone"]]},
+{i:"engine",L:[["ploy","Coach, snore a little quieter"],["coach","I'm not asleep yet"],["ploy","Then what was that noise?"],["coach","…Manager, don't turn the engine off yet"]]},
+{i:"race",L:[["fah","Race the one in front! …A tractor's still a vehicle!"]]},
+{i:"twenty",L:[["fah","Coach! Let's play twenty questions!"],["coach","Muay Thai"],["fah","Fah hasn't asked anything yet!"],["coach","It's still Muay Thai"]]},
+{i:"signs",L:[["kati","Want to count barbecue shop signs?"],["mali","Thirty-two already~"],["kati","We've only been gone fifteen minutes!"]]},
+{i:"foot",L:[["kati","Fah, move your foot a bit"],["fah","That's not Fah's foot"],["kati","It's not my foot either…"],["fah","…Hey! Turn the light on in here right now!"]]},
+{i:"twice",L:[["kati","Rin, how would we know if we got lost?"],["rin","We'd pass this shop a second time"],["kati","…I think I've seen this shop before"]]},
+{i:"wall",L:[["kati","Ploy, what does the back of that truck say?"],["ploy","\"Still paying for this car. Please don't hit it\""],["kati","…Poor thing"]]},
+{i:"smile",L:[["mali","Rin's smiling. Mali can see it in the mirror~"],["rin","It's the reflection"],["mali","What a cute reflection~"]]},
+{i:"lean",L:[["mali","Ploy, may I lean on your shoulder~"],["ploy","You've been leaning for half an hour"],["mali","…Then I ask permission retroactively"]]},
+{i:"rap",L:[["mali","Fah~ let's sing in harmony"],["fah","Fah gets the rap part!"],["mali","Lullabies don't have rap, you know~"],["fah","Now they do!"]]},
+{i:"water",L:[["rin","Ploy has had two bottles of water. We need a petrol station in twenty minutes"],["ploy","…You didn't need to calculate that"]]},
+{i:"carsick",L:[["fah","Fah's not carsick! The mountains are spinning"],["rin","The mountains are standing still"],["fah","Then tell it to stand still!"]]},
+{i:"airbag",L:[["ploy","Fah, stop drumming on the dashboard"],["fah","It's the wai khru drum beat!"],["ploy","Careful, or the airbag will come out and bow back"]]},
+{i:"blink",L:[["coach","Manager… your blinker's been on since the last district"]]},
+{i:"curve",L:[["coach","A bend is like a fighter with good footwork. Don't force it. Flow with it"]]},
+{i:"third",L:[["coach","Chai and I used to ride third class to fights. The purse just covered the ticket home… best days of my life"]]},
+{i:"spicy",r:"isan",L:[["kati","That sign says \"Mild\""],["coach","\"Mild\" here once made me cry"]]},
+{i:"tone",r:"south",L:[["fah","Southerners talk so fast. The only word Fah caught was \"delicious\""],["mali","That one word is all you need~"]]},
+{i:"coldsoap",r:"north",L:[["coach","Anyone who's cold can get out and run beside the car"],["kati","…I'm warm now"]]},
+{i:"templ",r:"central",L:[["rin","We've passed nine temples"],["coach","I bowed nine times. I wasn't asleep, I was bowing"]]},
+/* the regional champions, once they ride along: each with her own habit */
+{i:"bb_ate",L:[["baibua","Have you eaten yet? …I've asked everyone. Only you are left, Manager"]]},
+{i:"bb_five",L:[["baibua","Have you eaten yet?"],["fah","I ate! That's the fifth time you've asked!"],["baibua","Sorry… and are you full?"]]},
+{i:"bb_again",L:[["baibua","Kati, that song just now… one more time?"],["kati","Again?! That's the ninth time!"],["baibua","The ninth is still lovely"]]},
+{i:"bb_blanket",L:[["baibua","I left my blanket at camp. What do I do?"],["rin","There are four spares. I packed them"],["baibua","Rin, you're amazing…"]]},
+{i:"bb_sorry",L:[["baibua","Ploy, I'm sorry for stepping on your foot"],["ploy","You haven't stepped on it"],["baibua","That's all right. I'm apologising now, for the bends ahead"]]},
+{i:"bb_scarf",L:[["mali","Baibua~ your hands are cold. Mali will hold them"],["baibua","It's… it's all right… so warm"]]},
+{i:"tt_rice",L:[["tabtim","Come on, eat with me! Two baskets of sticky rice, one mortar of papaya salad… the mortar's under the seat!"]]},
+{i:"tt_fun",L:[["tabtim","Ploy! Having fun?"],["ploy","We haven't even left yet"],["tabtim","Fun first!"]]},
+{i:"tt_quiet",L:[["tabtim","Such a view… no words left"],["rin","Tabtim was silent for four seconds. A new record"]]},
+{i:"tt_sing",L:[["tabtim","Mali! Can you sing lam sing? I'll teach you!"],["mali","Hush now~ go to sleep~"],["tabtim","That one's a lullaby! …Now I'm sleepy"]]},
+{i:"tt_larb",L:[["tabtim","Quick, quick, stop! A larb shop!"],["fah","We only just stopped!"],["tabtim","That one does koi! Totally different dish!"]]},
+{i:"cb_sea",L:[["chaba","…No rush. The sea won't run away"]]},
+{i:"cb_kin",L:[["chaba","…That tyre seller. My cousin"],["mali","Do you have family on every bend, Chaba~?"],["chaba","…Not on that one bend"]]},
+{i:"cb_fix",L:[["kati","What are you thinking about, Chaba?"],["chaba","…Fan belt's loose"],["kati","Oh no! Can we fix it?"],["chaba","…Fixed it. At the red light"]]},
+{i:"cb_hush",L:[["fah","Let's see who stays quiet longest!"],["chaba","…"],["fah","Fine, Fah loses! Can't stand it!"],["chaba","…That felt good"]]},
+{i:"cb_face",L:[["chaba","…Don't worry"],["coach","I haven't said a thing yet"],["chaba","…His face said it"]]},
+{i:"al_light",L:[["alicia","Road trip day! …Sorry to ask, but I'd like the seat with the good light. Thank you"]]},
+{i:"al_hair",L:[["alicia","Rin, how do I look?"],["rin","Two hairs sticking up. Top left"],["alicia","…Annoying. Thanks"]]},
+{i:"al_mum",L:[["alicia","Yes, Mum. Yes. I've eaten. Bye-bye"],["kati","Alicia says \"ja\" too?!"],["alicia","…You heard nothing."]]},
+{i:"al_snack",L:[["alicia","I really shouldn't, Ploy. One little snack, please"],["ploy","That's your fourth piece"],["alicia","She was polite about every single piece"]]},
+{i:"al_live",L:[["alicia","Fah, don't stick your tongue out. We're live"],["fah","How many people are watching?"],["alicia","Eighty thousand"],["fah","…Let me brush my hair first"]]},
+{i:"x_accent",L:[["tabtim","Baibua, jao! Oops, Baibua, de!"],["baibua","Tabtim, de… oops. Tabtim, jao"],["tabtim","We've lived together too long. The dialects are all mixed up!"]]},
+{i:"x_live",L:[["alicia","Chaba, say hi to the viewers"],["chaba","…Hi"],["alicia","A hundred thousand views! How?!"]]},
 ];
 
 /* v1.91.566 (Man 28 Dec: "tap the truck → a pixel map of Thailand with the places to choose → confirm the fuel → choose who comes, a better layout → go"):
@@ -8894,12 +8969,15 @@ function rmParty(G,dest){const max=roadSeats(G),cand=roster(G).filter(f=>!f.inju
   if(!UI.rgParty){const pr=REGION.pairDue(G,dest);UI.rgParty=[...cand].sort((a,b)=>(b.id===pr)-(a.id===pr)||(b.bond||0)-(a.bond||0)).map(f=>f.id).slice(0,max);}
   UI.rgParty=UI.rgParty.filter(id=>cand.some(f=>f.id===id)).slice(0,max);return cand;}
 let RM_LAST="";
+/* v1.91.582 (Man: "round travel points would be cuter than squares"): a province is a round pixel badge — dark rim, cream ring, the region's colour with a light top and a dark foot */
+const RM_DISC={};function rmDisc(col){if(RM_DISC[col])return RM_DISC[col];const n=19,c=document.createElement("canvas");c.width=n;c.height=n+2;const x=c.getContext("2d"),D=(r,q,cy,f)=>{x.fillStyle=q;for(let j=0;j<n+2;j++)for(let i=0;i<n;i++)if((i+.5-n/2)**2+(j+.5-cy)**2<=r*r&&(!f||f(i,j)))x.fillRect(i,j,1,1);};
+  const m=n/2;D(9.4,"rgba(20,10,34,.45)",m+2);D(9.4,"#1c1230",m);D(8.3,"#fff3b0",m);D(7.2,"#1c1230",m);D(6.6,col,m);D(6.6,"rgba(255,255,255,.28)",m,(i,j)=>j<6);D(6.6,"rgba(20,10,34,.26)",m,(i,j)=>j>12);return RM_DISC[col]=`url(${c.toDataURL()})`;}
 Object.assign(REGION,{
   travelHTML(G){this.css();const R=G.region,T=R.trip,wk=this.tripWeek(G),free=rmFree(G);
     if(UI.rgSel&&!RM_PIN[UI.rgSel])UI.rgSel=null;const sel=T?T.dest:UI.rgSel,sr=sel?ROAD_DEST[sel].r:null,key="m:"+(sel||""),fresh=RM_LAST!==key;RM_LAST=key;
     const open=r=>free||this.regOpen(G,r),at=(x,y)=>`left:${(x/195*100).toFixed(2)}%;top:${(y/333*100).toFixed(2)}%`;
     const pins=RG_ORDER.map(r=>{const C=RG[r],B=(R.belts||{})[r]||{},op=open(r);return C.prov.map(p=>{const D=ROAD_DEST[p],P=RM_PIN[p];if(!D||!P)return "";const got=!!B[p],ep=op&&typeof epDueAt==="function"?epDueAt(G,p):null;
-      const nw=got&&!(R.stSeen=R.stSeen||{})[p];if(nw)rmStamp(p);return `<button class="rm-pin s-${P[2]}${got?" got":""}${nw?" new":""}${op?"":" lock"}${sel===p?" on":""}${ep?" due":""}" style="${at(P[0],P[1])};--rc:${C.col}" data-act="rgmpin" data-v="${p}" data-r="${r}" aria-label="${esc(D.name)}${got?" belt won":""}"><i>${got?rtImg("st_"+p,2):rgPx(!op?"lock":"vs")}</i><span>${esc(p==="ubon"?"Ubon":D.name)}</span>${ep?`<em class="rm-q"><img src="${rgFace(G,r)}" alt=""><b>!</b></em>`:""}${!ep&&op&&typeof dlAt==="function"&&dlAt(G,p)?`<em class="rm-q dl" aria-label="A letter is here">${dlPin()}</em>`:""}</button>`;}).join("")
+      const nw=got&&!(R.stSeen=R.stSeen||{})[p];if(nw)rmStamp(p);return `<button class="rm-pin s-${P[2]}${got?" got":""}${nw?" new":""}${op?"":" lock"}${sel===p?" on":""}${ep?" due":""}" style="${at(P[0],P[1])};--rc:${C.col}${got?"":";--dc:"+rmDisc(op?C.col:"#3b3754")}" data-act="rgmpin" data-v="${p}" data-r="${r}" aria-label="${esc(D.name)}${got?" belt won":""}"><i>${got?rtImg("st_"+p,2):rgPx(!op?"lock":"vs")}</i><span>${esc(p==="ubon"?"Ubon":D.name)}</span>${ep?`<em class="rm-q"><img src="${rgFace(G,r)}" alt=""><b>!</b></em>`:""}${!ep&&op&&typeof dlAt==="function"&&dlAt(G,p)?`<em class="rm-q dl" aria-label="A letter is here">${dlPin()}</em>`:""}</button>`;}).join("")
       +(()=>{const F=RM_FIN[r],c=(R.champ||{})[r]||{},hot=op&&this.beltCount(G,r)>=4&&c.state!=="won"&&c.state!=="locked",blink=c.state==="letter"||(c.state==="series"&&c.visit==="due"),won=c.state==="won",cid=this.champId[r]||RG_CID0[r],im=rgFace(G,r);
         return `<button class="rm-pin fin s-${F[2]}${hot?" ready":""}${hot&&blink?" hot":""}${won?" won":""}${op?"":" lock"}" style="${at(F[0],F[1])};--rc:${C.col}" data-act="rgmfin" data-v="${r}" data-r="${r}" aria-label="Champion of ${esc(C.name)}"><i><img src="${im}" alt=""></i><span>${esc(C.champ)}</span></button>`;})();}).join("");
     const shades=RG_ORDER.filter(r=>!open(r)).map(r=>`<img class="rm-ly" src="${ASSET}rmap_lk_${r}.webp" alt="">`).join("")+(sr?`<img class="rm-ly rm-ol" src="${ASSET}rmap_ol_${sr}.webp" alt="">`:"");
@@ -8932,15 +9010,17 @@ Object.assign(REGION,{
     const cand=rmParty(G,dest),max=roadSeats(G),RD=this.riders(G,wk),got=!!((R.belts||{})[D.r]||{})[dest],pr=this.pairDue(G,dest),coach=roadCoachAvail(G),cin=roadCoachIn(G),bus=roadCarKey(G)==="none";
     const go=RD.filter(f=>UI.rgParty.includes(f.id));if(!UI.rgFid||!go.some(f=>f.id===UI.rgFid)){const b=[...go].sort((a,b)=>(b.lvl||1)-(a.lvl||1)||(a.fatigue||0)-(b.fatigue||0))[0];UI.rgFid=b?b.id:null;}
     const me=UI.rgFid&&G.F[UI.rgFid],now=wk===G.week,abs=this.base(G)+wk,P=roadPlan(G,dest,null,abs),poor=G.cash<P.total,W=RG_PSP[dest],lv=rgBeltLv(G,this.beltTotal(G));
+    /* v1.91.582 (Man: "show who has the edge"): each province champion keeps one style (RG_PSTY), so the page can say it before anyone packs */
+    const osty=!got&&typeof RG_PSTY!=="undefined"?RG_PSTY[dest]:null,edge=f=>{if(!osty||typeof styleEdge!=="function")return "";const e=styleEdge(fightStyle(f),osty);return e>0?`<i class="stye up">Edge</i>`:e<0?`<i class="stye dn">Outmatched</i>`:"";};
     const line=(k,v)=>v?`<div class="kv-row"><span>${k}</span><b class="num">${fmt(v)}</b></div>`:"";
     const card=f=>{const on=UI.rgParty.includes(f.id),full=!on&&UI.rgParty.length>=max,fit=RD.some(x=>x.id===f.id),ft=f.id===UI.rgFid,fg=Math.round(f.fatigue||0);
-      return `<div class="rmc${on?" on":""}${ft?" ft":""}${full?" full":""}" style="--fc:${f.color||"#d9a21b"}"><button class="rmc-m" data-act="rgparty" data-v="${f.id}" aria-pressed="${on}" ${full?"disabled":""}>${faceImg(f)}<b>${esc(f.name)}</b><small>${fit?`Lv.${f.lvl||1} · <u class="${fg>=60?"bad":fg>=35?"mid":""}">Tired ${fg}</u>`:f.injury?`injured ${f.injury} weeks`:"can't fight"}</small>${pr===f.id?`<em>${rgPx("chat")} has a story with ${esc(C.champ)}</em>`:""}</button>
+      return `<div class="rmc${on?" on":""}${ft?" ft":""}${full?" full":""}" style="--fc:${f.color||"#d9a21b"}"><button class="rmc-m" data-act="rgparty" data-v="${f.id}" aria-pressed="${on}" ${full?"disabled":""}>${fit?edge(f):""}${faceImg(f)}<b>${esc(f.name)}</b><small>${fit?`Lv.${f.lvl||1} · <u class="${fg>=60?"bad":fg>=35?"mid":""}">Tired ${fg}</u>`:f.injury?`injured ${f.injury} weeks`:"can't fight"}</small>${pr===f.id?`<em>${rgPx("chat")} has a story with ${esc(C.champ)}</em>`:""}</button>
         <button class="rmc-f" data-act="rgfid" data-v="${f.id}" aria-pressed="${ft}" ${fit&&(!full||on)?"":"disabled"}>${ft?"Fight!":fit?"Let her fight":"Cheers"}</button></div>`;};
     const cc=coach?`<div class="rmc coach${cin?" on":""}" style="--fc:#d98a4a"><button class="rmc-m" data-act="rgcoach" aria-pressed="${cin}"><img class="face" src="${faceSrc("coach","happy")}" alt=""><b>Kru Daeng</b><small>${cin?"Corner advice":"Looks after camp"}</small></button><span class="rmc-f">${cin?"Comes along":"Stays"}</span></div>`:"";
     const net=typeof weeklyNet==="function"?weeklyNet(G):0,left=G.cash-P.total,thin=!poor&&net<0&&left<-net*4;
     return `<div class="rm-pl" style="--rc:${C.col}"><header><button class="btn sm" data-act="rgmmap" aria-label="Back to the map">◂</button><h2>Who goes to ${esc(D.name)}</h2><span class="rm-seat">${bus?UI.rgParty.length:`${UI.rgParty.length}/${max}`} seats</span></header>
       <div class="rm-vs" style="background-image:url(${ASSET}${dest==="chanthaburi"?"bg_region_east":`bg_ring_${dest}`}.webp)"><div class="a">${me?`<img src="${stand(me.id,"fight","happy")}" alt="" style="--cx:${((STANDFIT[`${me.id}_fight_happy`]||[0,0,.5])[2]*100).toFixed(1)}%">`:""}<span><b>${me?esc(me.name):"Not chosen"}</b><small>${me?`Lv.${me.lvl||1}`:"Tap “Let her fight”"}</small></span></div><i class="vs">VS</i>
-        <div class="b"><i style="background-image:url(${ASSET}rgp_${dest}_sheet.webp)"></i><span><b>${got?"Local show":esc(this.oppName(G,dest))}</b><small>${got?"3 fights in a row":`Lv.${lv}${W?` · ${WNAME[W[1]]}`:""}`}</small></span></div></div>
+        <div class="b"><i style="background-image:url(${ASSET}rgp_${dest}_sheet.webp)"></i><span><b>${got?"Local show":esc(this.oppName(G,dest))}</b><small>${got?"3 fights in a row":`Lv.${lv} · ${osty?FSTYLE[osty]:W?WNAME[W[1]]:""}`}</small></span></div></div>
       <div class="rm-grid pxscroll">${cand.map(card).join("")}${cc}</div>
       <footer>${this.lvWarn(G,me)}<details class="rm-bill"${UI.rgBill?" open":""}><summary data-act="rgmbill"><span>Trip total <b class="${poor?"redt":"goldt"}">${fmt(P.total)}</b></span><small class="${poor||thin?"redt":""}">Left ${fmt(left)}</small></summary>
         <div>${line(`${P.ft==="ev"?"Electricity":"Fuel"} ${Math.round(P.litres)} ${P.unit||"litre"}`,P.fuel)}${line("Tolls",P.toll)}${line(`Bus tickets × ${P.onBus}`,P.bus)}${line(`Lodging ${P.nights} night(s)`,P.lodge)}${line(`Food × ${P.people} people (incl. the manager ${cin?" and Kru Daeng":""})`,P.food)}${P.help?`<div class="kv-row"><span>Organiser pays</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}</div></details>
@@ -8977,14 +9057,14 @@ if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo
 .rm-base,.rm-ly{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;display:block}.rm-ol{animation:rmol 1.2s steps(2) infinite}@keyframes rmol{50%{opacity:.55}}
 .rm-rt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.rm-rt rect{shape-rendering:crispEdges}.rm-rt .b{fill:#1c1230}.rm-rt .f{fill:#f6ecd4;animation:rmrt 1.5s steps(3) infinite;animation-delay:calc(var(--i)*.07s)}@keyframes rmrt{0%,60%,100%{fill:#f6ecd4}20%,40%{fill:#ffb52e}}.rm-rt g{animation:rmrg .2s steps(3) backwards;animation-delay:calc(var(--i)*.022s)}@keyframes rmrg{from{opacity:0}}
 .rm-pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;font:inherit;color:#fff;z-index:3;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.rm-pin i{display:grid;place-items:center;width:28px;height:28px;background:var(--rc);box-shadow:0 0 0 2px #fff3b0,0 0 0 4px #1c1230,0 6px 0 2px rgba(20,10,34,.45);font-style:normal}.rm-pin .rgpx{margin:0;box-shadow:none;background:none;width:auto;height:auto;padding:0}.rm-pin .rgpx svg,.rm-pin .rgpx img{width:20px;height:20px;display:block}
+.rm-pin i{display:grid;place-items:center;width:38px;height:42px;padding-bottom:4px;box-sizing:border-box;background:var(--dc) center/100% 100% no-repeat;image-rendering:pixelated;font-style:normal}.rm-pin .rgpx{margin:0;box-shadow:none;background:none;width:auto;height:auto;padding:0}.rm-pin .rgpx svg,.rm-pin .rgpx img{width:20px;height:20px;display:block}
 .rm-pin span,.rm-camp span{position:absolute;white-space:nowrap;font:700 13px/1.1 "IBM Plex Sans Thai",system-ui,sans-serif;color:#fff;text-shadow:0 0 3px #150c26,1.5px 0 0 #150c26,-1.5px 0 0 #150c26,0 1.5px 0 #150c26,0 -1.5px 0 #150c26,1px 1px 0 #150c26,-1px -1px 0 #150c26,1px -1px 0 #150c26,-1px 1px 0 #150c26;pointer-events:none}
 .s-r span{left:41px;top:15px}.s-l span{right:41px;top:15px}.s-b span{top:42px;left:50%;transform:translateX(-50%)}.s-t span{bottom:42px;left:50%;transform:translateX(-50%)}
 .rm-pin:not(.lock):not(.got):not(.fin) i{animation:rmpin 1.4s steps(2) infinite}@keyframes rmpin{50%{transform:translateY(-3px)}}
-.rm-pin.got i{background:none;box-shadow:none;width:auto;height:auto}.rm-pin.got i .rti{filter:drop-shadow(0 3px 0 rgba(20,10,34,.45))}.rm-pin.got.on i{box-shadow:none;filter:drop-shadow(0 0 5px #ffd65a)}.rm-pin.new i{animation:rmst .5s cubic-bezier(.3,0,.7,1) .38s backwards}@keyframes rmst{0%{transform:translateY(-70px) scale(3.2);opacity:0}30%{opacity:1}72%{transform:none}80%{transform:scale(1.25,.7)}100%{transform:none}}.rm-pin.lock i{background:#3b3754;box-shadow:0 0 0 2px #6d6690,0 0 0 4px #1c1230}.rm-pin.lock span{color:#b9b2d2}
-.rm-pin.on{z-index:6}.rm-pin.on i{box-shadow:0 0 0 3px #fff,0 0 0 6px #e23b4e,0 0 18px 6px rgba(255,214,90,.75);animation:none;transform:scale(1.15)}
+.rm-pin.got i{background:none;box-shadow:none;width:auto;height:auto;padding:0}.rm-pin.got i .rti{filter:drop-shadow(0 3px 0 rgba(20,10,34,.45))}.rm-pin.got.on i{box-shadow:none;filter:drop-shadow(0 0 5px #ffd65a)}.rm-pin.new i{animation:rmst .5s cubic-bezier(.3,0,.7,1) .38s backwards}@keyframes rmst{0%{transform:translateY(-70px) scale(3.2);opacity:0}30%{opacity:1}72%{transform:none}80%{transform:scale(1.25,.7)}100%{transform:none}}.rm-pin.lock:not(.fin) i{filter:saturate(.35) brightness(.8)}.rm-pin.lock.fin i{background:#3b3754;box-shadow:0 0 0 2px #6d6690,0 0 0 4px #1c1230}.rm-pin.lock span{color:#b9b2d2}
+.rm-pin.on{z-index:6}.rm-pin.on i{animation:none;transform:scale(1.28);filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #ffd65a)}
 .rm-pin em{position:absolute;left:29px;top:-14px;font-style:normal;background:#fff;padding:2px;box-shadow:0 0 0 2px #1c1230;animation:rmq 1s steps(2) infinite}.rm-pin em img{width:24px;height:24px;object-fit:cover;display:block}.rm-pin em b{position:absolute;right:-6px;top:-8px;min-width:14px;background:#e23b4e;color:#fff;font-size:13px;line-height:15px;box-shadow:0 0 0 2px #1c1230}@keyframes rmq{50%{transform:translateY(-3px)}}
-.rm-pin.fin i{border-radius:50%;overflow:hidden;width:30px;height:30px;background:#1c1230;box-shadow:0 0 0 2px var(--rc),0 0 0 4px #1c1230}.rm-pin.fin img{width:100%;height:100%;object-fit:cover;display:block}.rm-pin.fin span{font-size:11px;color:#ffe9b0}.rm-pin.fin:not(.ready):not(.won) img{filter:brightness(.72) saturate(.75)}.rm-pin.fin.won i,.rm-pin.fin.ready i{box-shadow:0 0 0 3px #ffd65a,0 0 0 5px #1c1230}.rm-pin.fin.hot i{animation:rmhot .8s steps(2) infinite}@keyframes rmhot{50%{box-shadow:0 0 0 4px #fff,0 0 0 7px #e23b4e}}
+.rm-pin.fin i{border-radius:50%;overflow:hidden;width:30px;height:30px;padding:0;background:#1c1230;box-shadow:0 0 0 2px var(--rc),0 0 0 4px #1c1230}.rm-pin.fin img{width:100%;height:100%;object-fit:cover;display:block}.rm-pin.fin span{font-size:11px;color:#ffe9b0}.rm-pin.fin:not(.ready):not(.won) img{filter:brightness(.72) saturate(.75)}.rm-pin.fin.won i,.rm-pin.fin.ready i{box-shadow:0 0 0 3px #ffd65a,0 0 0 5px #1c1230}.rm-pin.fin.hot i{animation:rmhot .8s steps(2) infinite}@keyframes rmhot{50%{box-shadow:0 0 0 4px #fff,0 0 0 7px #e23b4e}}
 .rm-camp{position:absolute;z-index:4;width:44px;height:26px;margin:-15px 0 0 -22px;pointer-events:none}.rm-camp i{display:block}.rm-camp i svg,.rm-camp i img{width:42px;height:auto;display:block;filter:drop-shadow(0 2px 0 rgba(20,10,34,.5))}.rm-camp span{right:46px;top:4px;left:auto;color:#ffe27a}
 .rm-top{position:absolute;right:3%;top:calc(2% + 46px + env(safe-area-inset-top,0px));left:54%;text-align:right;display:grid;justify-items:end;gap:2px;pointer-events:none;z-index:2}.rm-top h2{margin:0;font-size:22px;color:#ffd65a;text-shadow:2px 2px 0 #150c26;position:absolute;right:52px;top:-42px;white-space:nowrap}.rm-top p{margin:0;font-size:13px;line-height:1.35;text-shadow:1px 1px 0 #150c26;color:#fff}.rm-top b{display:flex;gap:4px;align-items:center;font-size:15px;color:#ffe9b0;text-shadow:1px 1px 0 #150c26}
 .rm-top .rtchip{pointer-events:none;margin-top:4px}
@@ -9022,7 +9102,7 @@ if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo
 .rm-vs .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-95%) rotate(-6deg);font:700 26px/1 "MTM Num","Pixelify Sans",sans-serif;color:#ffd65a;text-shadow:3px 3px 0 #7a1020,0 0 0 #000;font-style:normal;z-index:3}
 .rm-grid{overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;align-content:start;-webkit-overflow-scrolling:touch}
 .rmc{display:grid;background:#241b3d;box-shadow:inset 0 0 0 2px #4a3f6b;position:relative}.rmc-m{display:grid;justify-items:center;gap:1px;padding:8px 4px 6px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-width:0;position:relative}.rmc .face{width:58px;height:58px;object-fit:cover;filter:grayscale(.75) brightness(.6);border:0;box-shadow:0 0 0 2px #4a3f6b}.rmc b{font-size:15px;line-height:1.25}.rmc small{font-size:12px;color:var(--muted);white-space:nowrap}.rmc small u{text-decoration:none}.rmc u.mid{color:#ffd65a}.rmc u.bad{color:#ff8f8f}.rmc em{font-style:normal;font-size:11px;line-height:1.2;color:#ffd65a;display:flex;gap:3px;align-items:center;text-align:center}
-.rmc.on{box-shadow:inset 0 0 0 2px var(--fc),0 0 0 1px var(--fc)}.rmc.on .face{filter:none;box-shadow:0 0 0 2px var(--fc)}.rmc.on .rmc-m::after{content:"";position:absolute;right:6px;top:6px;width:18px;height:18px;background:#3fbf6a;clip-path:polygon(12% 48%,28% 32%,42% 48%,74% 14%,90% 30%,42% 82%);filter:drop-shadow(0 0 0 #000)}
+.rmc-m>.stye{position:absolute;left:4px;top:4px;font-size:12px;line-height:1.35;padding:1px 5px;z-index:1}.rmc.on{box-shadow:inset 0 0 0 2px var(--fc),0 0 0 1px var(--fc)}.rmc.on .face{filter:none;box-shadow:0 0 0 2px var(--fc)}.rmc.on .rmc-m::after{content:"";position:absolute;right:6px;top:6px;width:18px;height:18px;background:#3fbf6a;clip-path:polygon(12% 48%,28% 32%,42% 48%,74% 14%,90% 30%,42% 82%);filter:drop-shadow(0 0 0 #000)}
 .rmc-f{display:grid;place-items:center;border:0;min-height:40px;padding:0 2px 4px;margin:0 3px 3px;font-family:inherit;font-weight:700;font-size:14px;line-height:1;color:#fff;background:#4b3d80;box-shadow:0 0 0 2px #120c22,inset 0 3px 0 #8a78cc,inset 0 -5px 0 #2b2150;cursor:pointer}.rmc-f:active{transform:translateY(2px);box-shadow:0 0 0 2px #120c22,inset 0 3px 0 #2b2150}.rmc-f:disabled,span.rmc-f{color:#8f86a8;background:#1e1734;box-shadow:none;transform:none;cursor:default}.rmc.ft{box-shadow:inset 0 0 0 3px #ffd65a,0 0 0 2px #e23b4e}.rmc.ft .rmc-f{background:#e23b4e;color:#fff;box-shadow:0 0 0 2px #120c22,inset 0 3px 0 #ff97a1,inset 0 -5px 0 #8a1c30}.rmc.full{opacity:.55}.rmc.coach.on span.rmc-f{color:#ffe9b0}
 .rm-pl footer{display:grid;gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#120c22;box-shadow:0 -3px 0 #2c2248}.rm-pl footer p{margin:0;font-size:13px}.rm-bill{position:relative}.rm-bill>div{position:absolute;left:-10px;right:-10px;bottom:100%;background:#1b1430;box-shadow:0 -3px 0 #d9a21b;padding:8px 12px;z-index:5}.rm-bill summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;min-height:30px;font-size:15px;list-style:none}.rm-bill summary::-webkit-details-marker{display:none}.rm-bill summary span::after{content:" ▴";color:var(--muted)}.rm-bill[open] summary span::after{content:" ▾"}.rm-bill small{color:var(--muted)}.rm-bill .kv-row{font-size:13px}.rm-bill .num{white-space:nowrap}
 .rm-go{min-height:54px;display:grid;justify-items:center;align-content:center;gap:0;width:100%}.rm-go b{font-size:18px;line-height:1.2}.rm-go small{font-size:12px;opacity:.9;font-weight:400}
@@ -9052,7 +9132,12 @@ function rtRoad(dest){if(RT_RD[dest])return RT_RD[dest];const D=ROAD_DEST[dest],
   const at=f=>{const d=Math.max(0,Math.min(1,f))*L;let i=1;while(i<S.length-1&&S[i]<d)i++;const k=(d-S[i-1])/Math.max(.001,S[i]-S[i-1]);return [P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k];};
   return RT_RD[dest]={L,N,at,nodes:Array.from({length:N+1},(_,i)=>at(i/N))};}
 /* the same road on the page where a province is picked: small plates that light up one after the other */
-const rmRoute=dest=>{const R=rtRoad(dest);return `<svg class="rm-rt" viewBox="0 0 195 333" aria-hidden="true">${R.nodes.slice(1,-1).map((p,i)=>`<g style="--i:${i}"><rect class="b" x="${p[0].toFixed(1)-2.6}" y="${p[1].toFixed(1)-1.8}" width="5.2" height="3.8"/><rect class="f" x="${p[0].toFixed(1)-1.6}" y="${p[1].toFixed(1)-1}" width="3.2" height="1.9"/></g>`).join("")}</svg>`;};
+/* v1.91.582 (Man: "make the travel points round, cuter than squares?"): pixel discs, on the page where a province is picked and on the map the car drives over */
+const rmRoute=dest=>{const R=rtRoad(dest),D=(x,y,r,c)=>{let h="";for(const [w,q] of r)h+=`<rect class="${c}" x="${(x-w/2).toFixed(1)}" y="${(y-q/2).toFixed(1)}" width="${w}" height="${q}"/>`;return h;};
+  return `<svg class="rm-rt" viewBox="0 0 195 333" aria-hidden="true">${R.nodes.slice(1,-1).map((p,i)=>`<g style="--i:${i}">${D(p[0],p[1],[[4.8,2.4],[3.6,3.6],[2.4,4.8]],"b")}${D(p[0],p[1],[[3.2,1.6],[2.4,2.4],[1.6,3.2]],"f")}</g>`).join("")}</svg>`;};
+const RT_DOT={};/* a round button in art pixels: dark rim, coloured face, a lighter top-left, a darker foot */
+function rtDot(col,big){const k=col+(big?"b":"");if(RT_DOT[k])return RT_DOT[k];const n=big?15:11,c=document.createElement("canvas");c.width=n;c.height=n+1;const x=c.getContext("2d"),m=n/2,d=(r,q,cy)=>{x.fillStyle=q;for(let j=0;j<n+1;j++)for(let i=0;i<n;i++)if((i+.5-m)**2+(j+.5-cy)**2<=r*r)x.fillRect(i,j,1,1);};
+  d(m,"#1c1230",m+.800);d(m,"#1c1230",m);d(m-1.200,shadeHex(col,-.3),m);d(m-1.900,col,m-.700);x.fillStyle=shadeHex(col,.5);x.fillRect(Math.floor(m-(big?3.500:2.500)),Math.floor(m-(big?3.500:2.500)),big?3:2,big?2:1);x.fillRect(Math.floor(m-(big?4.500:3.500)),Math.floor(m-(big?2.500:1.500)),big?2:1,big?2:1);return RT_DOT[k]=c;}
 /* ---------- the camp's car as a small picture, any size, either way ---------- */
 const RT_VC={},RT_CX={tuktuk:259,tourbus:246,limo:249,citycar:255,pickup:254,evsuv:255};
 function rtVan(x,k,cx,fy,s,t,dir){let c=RT_VC[k];if(!c){c=RT_VC[k]=document.createElement("canvas");c.width=176;c.height=88;}const v=c.getContext("2d");v.setTransform(1,0,0,1,0,0);v.clearRect(0,0,176,88);v.imageSmoothingEnabled=false;v.save();
@@ -9076,8 +9161,8 @@ function rtMapPaint(x,W,H,S,now){const M=img("rmap.webp"),z=Math.max(3,Math.roun
   const vw=W/z,vh=H/z,tx=Math.max(-6,Math.min(201-vw,p[0]-vw/2)),ty=Math.max(-4,Math.min(337-vh,p[1]-vh*.56));if(S.cx==null){S.cx=tx;S.cy=ty;}S.cx+=(tx-S.cx)*.09;S.cy+=(ty-S.cy)*.09;const cx=Math.round(S.cx*z),cy=Math.round(S.cy*z),X=a=>a*z-cx,Y=b=>b*z-cy,G_=G&&G.region;
   x.fillStyle="#1b4a78";x.fillRect(0,0,W,H);x.imageSmoothingEnabled=false;if(M.complete&&M.naturalWidth)x.drawImage(M,-cx,-cy,195*z,333*z);
   /* the road: plates to land on */
-  const cur=S.f*R.N;R.nodes.forEach((n,i)=>{if(!i)return;const a=X(n[0]),b=Y(n[1]);if(a<-20||a>W+20||b<-20||b>H+20)return;const ev=S.marks.find(m=>m.i===i),done=i<=cur+.02;x.fillStyle="#1c1230";x.fillRect(Math.round(a-2.9*z),Math.round(b-1.7*z),Math.round(5.8*z),Math.round(3.8*z));x.fillStyle=i===R.N?"#e23b4e":ev?(ev.done?"#8a7ad0":"#4a7de0"):done?"#ffd34d":"#f6ecd4";x.fillRect(Math.round(a-2.1*z),Math.round(b-1.1*z),Math.round(4.2*z),Math.round(2.2*z));x.fillStyle="rgba(255,255,255,.45)";x.fillRect(Math.round(a-2.1*z),Math.round(b-1.1*z),Math.round(4.2*z),Math.max(1,Math.round(.5*z)));
-    if(ev&&!ev.done){const u=Math.sin(now/240)*z*.5;rtTxt(x,"?",a,b-2.6*z+u,Math.max(18,5*z),"#ffd34d");}});
+  const cur=S.f*R.N;R.nodes.forEach((n,i)=>{if(!i)return;const a=X(n[0]),b=Y(n[1]);if(a<-20||a>W+20||b<-20||b>H+20)return;const ev=S.marks.find(m=>m.i===i),done=i<=cur+.02;const col=i===R.N?"#e23b4e":ev?(ev.done?"#8a7ad0":ev.ev?"#ff7a2a":"#4a7de0"):done?"#ffd34d":"#f6ecd4",C=rtDot(col,!!ev||i===R.N),pop=ev&&!ev.done&&!RMK.calm()?1+Math.sin(now/260)*.06:1,w=C.width*z*(ev||i===R.N?.4:.42)*pop,h=C.height/C.width*w;x.drawImage(C,Math.round(a-w/2),Math.round(b-h*.46),Math.round(w),Math.round(h));
+    if(ev&&!ev.done){const u=Math.sin(now/240)*z*.5;rtTxt(x,ev.ev?"!":"?",a,b-3.6*z+u,Math.max(18,5*z),ev.ev?"#ffb08a":"#ffd34d");}});
   /* what we already won stands on the map, other towns are little flags */
   for(const k in RM_PIN){const n=RM_PIN[k],a=X(n[0]),b=Y(n[1]);if(a<-40||a>W+40||b<-30||b>H+40||k===S.dest)continue;const got=G_&&((G_.belts||{})[ROAD_DEST[k].r]||{})[k];if(got)RMK.put(x,rtI("st_"+k),a,b-1.4*z,Math.max(1,z*.42),{ay:1});else{x.fillStyle="#1c1230";x.fillRect(a-1,b-3.4*z,2,3*z);x.fillStyle="#cfc6e6";x.fillRect(a+1,b-3.4*z,1.9*z,1.3*z);}
     rtTxt(x,ROAD_DEST[k].name,a,b+3.2*z,Math.max(11,2.5*z),got?"#ffe9a0":"#e9e3ff");}
@@ -9092,20 +9177,24 @@ function rtMapPaint(x,W,H,S,now){const M=img("rmap.webp"),z=Math.max(3,Math.roun
     if(S.time==="night"){x.globalCompositeOperation="lighter";for(const k in RM_PIN){const n=RM_PIN[k],a=X(n[0]),b=Y(n[1]);if(a<-20||a>W+20||b<-20||b>H+20)continue;const g=x.createRadialGradient(a,b,0,a,b,6*z);g.addColorStop(0,"rgba(255,200,110,.5)");g.addColorStop(1,"rgba(255,180,80,0)");x.fillStyle=g;x.fillRect(a-6*z,b-6*z,12*z,12*z);}const g=x.createRadialGradient(vx+S.dir*9*z,vy-2*z,0,vx+S.dir*9*z,vy-2*z,9*z);g.addColorStop(0,"rgba(255,240,180,.55)");g.addColorStop(1,"rgba(255,230,150,0)");x.fillStyle=g;x.fillRect(vx-18*z,vy-12*z,36*z,22*z);x.globalCompositeOperation="source-over";}}}
 /* ---------- the talk ---------- */
 const RT_NM={kati:"Kati",mali:"Mali",rin:"Rin",ploy:"Ploy",fah:"Fah",coach:"Kru Daeng"},rtNm=id=>G&&G.F&&G.F[id]?G.F[id].name:RT_NM[id]||id;
-function rtTalk(S,tm,used){const R=G&&G.region,on=new Set([...S.riders,...(!G||roadCoachIn(G)?["coach"]:[])]),said=R?(R.rdSaid=R.rdSaid||[]):[],D=S.plan.D;
-  const ok=RT_TALK.filter(e=>!used.includes(e.i)&&(!e.r||e.r===D.r)&&(!e.tm||e.tm===tm)&&(!e.wet||S.wet)&&(!e.lo||D.km>=700)&&(!e.car||e.car===S.plan.car)&&e.L.every(l=>on.has(l[0])));if(!ok.length)return null;
+function rtTalk(S,tm,used,go){const R=G&&G.region,on=new Set([...S.riders,...(!G||roadCoachIn(G)?["coach"]:[])]),said=R?(R.rdSaid=R.rdSaid||[]):[],D=S.plan.D;
+  const ok=RT_TALK.filter(e=>!!e.go===!!go&&!used.includes(e.i)&&(!e.r||e.r===D.r)&&(!e.tm||e.tm===tm)&&(!e.wet||S.wet)&&(!e.lo||D.km>=700)&&(!e.car||e.car===S.plan.car)&&e.L.every(l=>on.has(l[0])));if(!ok.length)return null;
   let L=ok.filter(e=>!said.includes(e.i));if(!L.length){for(const e of ok){const i=said.indexOf(e.i);if(i>=0)said.splice(i,1);}L=ok;}
   const w=e=>1+(e.r?2.2:0)+(e.tm||e.wet||e.car?1.4:0)+(e.lo?.6:0);let n=Math.random()*L.reduce((a,e)=>a+w(e),0),e=L[0];for(const q of L){n-=w(q);if(n<=0){e=q;break;}}if(R)said.push(e.i);used.push(e.i);return e.L.map(l=>({n:l[0],t:l[1]}));}
+/* what goes past the window: the camp has seen all of a region's sights before one comes round again */
+function rtScn(r){const A=ROAD_SCENERY[r]||[],R=G&&G.region,M=R?(R.rdScn=R.rdScn||{}):{};let L=A.map((_,i)=>i).filter(i=>!(M[r]||[]).includes(i));if(!L.length){M[r]=[];L=A.map((_,i)=>i);}const i=L[Math.floor(Math.random()*L.length)];(M[r]=M[r]||[]).push(i);return {n:"nar",t:A[i]};}
 /* ---------- the trip itself ---------- */
 const RT_GAMES={drive:["Busy road ahead","Dodge what is on the road, grab all the treats you can","ic_wheel"],pump:["Petrol stop","Fuel and tyre air, just right","ic_pump"],food:["Roadside lunch","Remember who ordered what","ic_food"],photo:["Viewpoint","Take it when everyone smiles at once","ic_cam"]},rtGame=(k,S)=>k==="pump"&&S&&(ROAD_CAR[S.plan.car]||{}).fuel==="ev"?["Charging stop","Charge up and fill the tyres, just right","ic_pump"]:RT_GAMES[k];
 Object.assign(ROAD,{
  rtTime(f){const S=this.st;return S.end==="day"?"day":S.end==="dusk"?(f<.55?"day":"dusk"):f<.34?"day":f<.67?"dusk":"night";},
  drive(P,time,wet){const S=this.st,D=P.D,R=G&&G.region,bus=P.car==="none";Object.assign(S,{phase:"drive",plan:P,end:time,time:"day",wet:!!wet,r:D.r,v:64,carX:138,seed:((G&&G.seed)||7)+(G?gameWeek(G):0)*7+D.km,road:rtRoad(P.dest),f:0,dir:1,signAt:null,cash:G?G.cash:0,fuel:1});S.dest=P.dest;
   const nS=D.km<500?1:2,pool=bus?["food","photo"]:["drive","pump","food","photo"],k0=R?(R.rtN=R.rtN||0):Math.floor(Math.random()*4);S.stops=Array.from({length:nS},(_,i)=>pool[(k0+i)%pool.length]);if(R)R.rtN=k0+nS;
-  S.marks=S.stops.map((g,i)=>({g,i:Math.round(S.road.N*(i+1)/(nS+1)),done:0}));
-  const used=[],rng=mulberry32(S.seed),pick=a=>a[Math.floor(rng()*a.length)],talk=f=>rtTalk(S,this.rtTime(f),used)||[{n:"nar",t:pick(ROAD_SCENERY[D.r])}];S.seg=[];
-  for(let i=0;i<=nS;i++){const L=[];if(!i){L.push({n:"nar",t:`${roadCarName(P.car)} leaves the gym for ${D.name}`});if(S.opts&&S.opts.sponsor)L.push({n:"nar",t:"NAGA Energy Drink covers travel for camps in a regional title fight"});if(!bus&&S.front&&ROAD_SHOTGUN[S.front]&&R&&!(R.rtSg=R.rtSg||{})[S.front]){R.rtSg[S.front]=1;L.push({n:S.front,t:ROAD_SHOTGUN[S.front]});}}
-    else if(i<nS||rng()<.5)L.push({n:"nar",t:pick(ROAD_SCENERY[D.r])});L.push(...talk((i+.5)/(nS+1)));if(i===nS)L.push({n:"nar",t:`Here we are: ${D.name}`,sign:1});S.seg.push(L);}
+  /* v1.91.582: one thing happens on the road every trip (rgev.js), somewhere between the games */
+  const K=S.stops.map(g=>({g})),ev=typeof rtEvPick==="function"?rtEvPick(S):null;if(ev)K.splice(Math.floor(Math.random()*(K.length+1)),0,{ev});const nM=K.length;
+  S.marks=K.map((k,i)=>({...k,i:Math.round(S.road.N*(i+1)/(nM+1)),done:0}));
+  const used=[],rng=mulberry32(S.seed),pick=a=>a[Math.floor(rng()*a.length)],scn=()=>rtScn(D.r),talk=(f,go)=>go&&rtTalk(S,this.rtTime(f),used,1)||rtTalk(S,this.rtTime(f),used)||[scn()];S.seg=[];
+  for(let i=0;i<=nM;i++){const L=[];if(!i){L.push({n:"nar",t:`${roadCarName(P.car)} leaves the gym for ${D.name}`});if(S.opts&&S.opts.sponsor)L.push({n:"nar",t:"NAGA Energy Drink covers travel for camps in a regional title fight"});if(!bus&&S.front&&ROAD_SHOTGUN[S.front]&&R&&!(R.rtSg=R.rtSg||{})[S.front]){R.rtSg[S.front]=1;L.push({n:S.front,t:ROAD_SHOTGUN[S.front]});}}
+    else if(!K[i-1].ev&&(i<nM||rng()<.5))L.push(scn());L.push(...talk((i+.5)/(nM+1),!i));if(i===nM)L.push({n:"nar",t:`Here we are: ${D.name}`,sign:1});S.seg.push(L);}
   S.lines=S.seg.flat();S.s=0;S.i=0;S.hold=0;S.t0=performance.now();S.lineAt=S.t0;RMU.H=0;RMU.nt=0;try{AU.startMusic&&AU.startMusic("rm_"+S.r);}catch(e){}this.rtDraw();RMK.sfx((ROAD_CAR[P.car]||{}).fuel==="ev"?"rgkeyev":"rgkey");try{RAMB.on(S);}catch(e){}cancelAnimationFrame(this.raf);
   let last=performance.now();const loop=now=>{const S=this.st;if(!S||S.phase!=="drive")return;const dt=Math.min(.05,(now-last)/1000);last=now;this.rtStep(dt,now);if(this.st===S&&S.phase==="drive")this.raf=requestAnimationFrame(loop);};this.raf=requestAnimationFrame(loop);},
  rtDur:l=>Math.min(4300,1250+l.t.length*46),
@@ -9121,7 +9210,7 @@ Object.assign(ROAD,{
    <div class="rtchips"><span class="rtchip" id="rtcash">${PIC("coin")}<b class="num">${fmt(S.cash)}</b></span>${bus?"":`<span class="rtchip rtf" id="rtfuel">${rtImg("ic_pump",1.25)}<i class="rtgau"></i></span>`}</div></div>
    <div class="rtscn"><canvas id="rdcv" width="${RW*RS}" height="${RH*RS}"></canvas><button class="rtk" data-rd="horn" aria-label="${"Honk the horn"}">${rtImg("ic_horn",1.6)}</button></div><div class="rtsay rd-say"></div></div>`;S.x=document.getElementById("rdcv").getContext("2d");
   const sc=el.querySelector(".rtscn");mcAnim(sc,[{transform:"scale(.2)",opacity:0},{transform:"scale(1.05)",opacity:1,offset:.7},{transform:"none"}],{duration:300,delay:260,easing:"steps(8)",fill:"backwards"});this.rtSay();},
- rtSay(){const S=this.st,e=document.querySelector("#roadtrip .rtsay"),l=S.seg[S.s][S.i];if(!e)return;const who=l.n!=="nar",im=l.n==="coach"?faceSrc("coach","happy"):who?faceSrc(l.n,"happy","casual"):"";e.classList.toggle("nar",!who);e.innerHTML=who?`<img src="${im}" alt=""><div><b>${esc(rtNm(l.n))}</b><p>${esc(l.t)}</p></div><i class="rtnx">▸</i>`:`<p>${esc(l.t)}</p><i class="rtnx">▸</i>`;
+ rtSay(){const S=this.st,e=document.querySelector("#roadtrip .rtsay"),l=S.seg[S.s][S.i];if(!e)return;const who=l.n!=="nar",im=l.n==="coach"?faceSrc("coach","happy"):who?faceSrc(l.n,"happy","casual"):"";e.classList.toggle("nar",!who);e.innerHTML=who?`<img src="${im}" alt=""><div><b>${esc(rtNm(l.n))}</b><p>${esc(typeof nameCall==="function"?nameCall(l.n,l.t):l.t)}</p></div><i class="rtnx">▸</i>`:`<p>${esc(l.t)}</p><i class="rtnx">▸</i>`;
   mcAnim(e.firstElementChild,[{transform:"translateY(8px)",opacity:0},{transform:"none",opacity:1}],{duration:130,easing:"steps(4)"});if(who)RMK.sfx("tick");},
  next(){const S=this.st;if(!S||S.phase!=="drive"||S.hold||S.card)return;const L=S.seg[S.s];if(S.i<L.length-1){S.i++;S.lineAt=performance.now();if(L[S.i].sign&&S.signAt==null){S.signAt=performance.now()-S.t0;}this.rtSay();return;}
   if(S.s<S.seg.length-1){this.rtStop(S.s);return;}this.rtArrive();},
@@ -9277,6 +9366,299 @@ RT_PLAY.photo=Object.assign(RTM.make("rtphoto","ic_cam","Viewpoint"),{
   if(S.fz){const q=Math.max(0,1-(performance.now()-S.fz)/230);if(q>0&&!RMK.calm()){x.fillStyle=`rgba(255,255,255,${q})`;x.fillRect(0,0,W,H);}}
   RMK.parts(S,x,S.dt||.016);}});
 
+/* v1.91.582 (Man, 29 Dec: "do the things that happen while driving repeat? make more of them, funny and varied: caught speeding at a checkpoint and fined, a pig or a dog runs out in front of the car,
+   you pay the vet, but you can take it home"): something happens on the road. One a trip, never the same twice until the list has run out. It plays inside the driving scene itself (the car stops, whoever it is
+   walks in), two buttons, one answer, on we go. Small money only.
+   s = who stands on the road (RT_EVA) · r = regions · bus = only on the public bus (else only in our own car) · need = who must be on board · tm = time of day · w = who speaks (nar when left out)
+   o = the buttons: [label, {c money, m cheer, f tiredness, p chance of this ending, L lines}, …]; when there are several endings the first whose dice come up is played. L = [[who, text], …] or a list of such
+   lists under A: the first one whose people are all on board (picked at random among those) is said. {g} = whoever sits in front */
+const RT_EVS=[
+{i:"police",s:"police",v:3,w:"Highway police",t:"You were doing 118. The sign says 90",o:[
+ ["Pay the fine ฿500",{c:-500,A:[[["rin","I said so at 112. I noted the time too"]],[["fah","Only 118?! Fah thought it was 40"]],[["coach","The camp's first ticket… frame it"]],[["nar","The trip's first ticket. Two minutes of silence, then everyone bursts out laughing"]]]}],
+ ["Say you're rushing to a fight",{p:.5,c:0,m:2,L:[["w","Which one's the fighter? …Just a warning, then. Drive slowly. You'll still make the bout"]]},{c:-800,L:[["w","I'm in a hurry too. To write this. No rear seat belts either, so 800"]]}]]},
+{i:"dog",s:"dog",v:3,t:"A black dog runs out! We stop in time, but it sprains a leg in fright",o:[
+ ["Take it to the vet ฿600",{c:-600,L:[["nar","The vet wraps its leg. It follows us to the car and takes the front seat"]],pet:"stray"}],
+ ["Leave it with the food-stall auntie ฿200",{c:-200,L:[["nar","Auntie takes it in. Visit on the way home… it already has a stick of grilled chicken"]]}]]},
+{i:"pig",s:"pig",v:3,t:"A piglet tumbles off the truck ahead, gets up and runs right in front of us!",o:[
+ ["Take it to the vet ฿800",{c:-800,L:[["nar","Only a scrape, says the vet. The owner catches up, but the piglet won't leave our laps. \"Keep it,\" he says"]],pet:"piglet"}],
+ ["Honk for the driver ahead",{m:1,L:[["nar","He lifts the pig back in and hands us a big bag of pork crackling… nobody dares eat it in front of the pig"]]}]]},
+{i:"blow",s:"police",w:"Checkpoint police",t:"Blow here, please… why does this car smell so strong?",o:[
+ ["Blow",{m:2,L:[["w","Zero… but I'm crying. What is that smell?"],["nar","A whole bottle of liniment spilled at the last stop. Nobody noticed. We're all used to it"]]}],
+ ["Open the bag for him",{m:2,L:[["w","Fourteen pairs of unwashed gloves… you're free to go. Please, quickly"]]}]]},
+{i:"cows",s:"cows",r:["isan","central","north"],t:"A herd of cows crosses. The last one stops in the lane and sits down",o:[
+ ["Sit and wait",{m:2,A:[[["ploy","No hurry. It was on this road before us"]],[["mali","It's chewing~ Just like Fah at dinner"]],[["nar","Ten minutes later it gets up. Everyone claps"]]]}],
+ ["Honk the horn",{f:1,A:[[["rin","It lay down. One honk added fourteen minutes"]],[["nar","The cow turns to look, then lies down. Now the whole herd does"]]]}]]},
+{i:"flat",s:"flat",t:"Bang! A flat at the back. The jack… is at camp",o:[
+ ["Lift the car together",{f:2,m:3,A:[[["fah","Who needs a jack? Fah'll lift it! …You can help a bit"]],[["ploy","Lift on three… three"]],[["nar","They actually lift it. A car that had passed reverses to film it"]]]}],
+ ["Call a mechanic ฿400",{c:-400,L:[["nar","The mechanic arrives in two minutes. His shop is across the road"]]}]]},
+{i:"parade",s:"parade",t:"The phone map takes a short cut, right into the middle of an ordination parade",o:[
+ ["Get out and dance",{m:4,f:1,A:[[["mali","Mali danced the parade all the way to the temple~ They gave us lunch too"]],[["nar","The hosts think we're from the mother's side. Boxed lunches for all"]]]}],
+ ["Follow the parade slowly",{m:2,L:[["nar","Two kilometres behind the parade. Everyone waves: they think we're the sound truck"]]}]]},
+{i:"durian",s:"granny",r:["south","central"],w:"Roadside grandma",t:"Give me a lift to the market, dear? I've only got a little durian. Seven",o:[
+ ["Hop in, Grandma",{m:2,A:[[["rin","The highest odour reading I have ever taken"]],[["kati","I'm breathing through my mouth… now I can taste it"]],[["nar","Grandma got off. The smell is still riding with us"]]]}],
+ ["Durian goes on the roof",{m:1,L:[["nar","Grandma's happy, the durian's happy. The driver behind, less so"]]}]]},
+{i:"monkey",s:"monkey",r:["central"],t:"A monkey jumps on the bonnet and pulls off a wiper like a sword",o:[
+ ["Trade a banana ฿40",{c:-40,m:2,A:[[["rin","It returned the wiper… now where are my glasses?"]],[["nar","It gives back the wiper and takes Kru Daeng's hat instead"]]]}],
+ ["Buy a new wiper ฿250",{c:-250,m:1,L:[["nar","The monkey waves the wiper at us until we're out of sight"]]}]]},
+{i:"elephant",s:"elephant",r:["north"],t:"An elephant walks up, stops beside the car and puts its trunk through the window",o:[
+ ["Buy it sugar cane ฿60",{c:-60,m:3,A:[[["mali","It held Mali's hand too~ Its trunk is so soft!"]],[["kati","I shook hands with an elephant! …My hand's soaked"]],[["nar","Done with the sugar cane, it gives everyone a free blow-dry"]]]}],
+ ["Close the window",{L:[["nar","The elephant watches through the glass. Nobody in the car dares eat another snack"]]}]]},
+{i:"merit",s:"merit",w:"Merit fund volunteer",t:"Stop and make merit! Your punches will hit harder, I guarantee it",o:[
+ ["Join in ฿100",{c:-100,m:3,A:[[["coach","Don't know if my punches got heavier. My heart got lighter"]],[["nar","We get a holy thread for the steering wheel. No bend can scare us now"]]]}],
+ ["Bow and pass",{m:1,L:[["nar","He bows back and blesses us over a speaker you can hear three kilometres away"]]}]]},
+{i:"karaoke",s:"party",t:"The bus beside us blasts karaoke our way, disco lights spinning on the glass",o:[
+ ["Fight back with music!",{m:3,A:[[["fah","Sing them into the ground! …Wait, Fah doesn't know this one"]],[["mali","The uncle over there is clapping for Mali~"]],[["nar","Three songs head to head. No one lost, because no one was in key"]]]}],
+ ["Shut the windows and sway along",{m:2,L:[["nar","Nobody admits to dancing, but the whole car is swaying"]]}]]},
+{i:"left",s:"moto",need:["coach"],t:"Twelve kilometres past the station, it's strangely quiet… Kru Daeng's not here!",o:[
+ ["Go back for him ฿120",{c:-120,m:2,L:[["coach","I was in the toilet three minutes! …My iced coffee's all melted"]]}],
+ ["Call him",{m:3,L:[["coach","No need. I passed you on a motorbike. I'm at the next station"]]}]]},
+{i:"camera",s:"camera",t:"Flash! The speed camera got the whole car… and everyone is smiling",o:[
+ ["Pay online ฿500",{c:-500,m:2,A:[[["kati","Could we have the file? I want to frame it"]],[["nar","The best group photo the camp has. It cost five hundred baht"]]]}],
+ ["Go to the station, ask to see it ฿500",{c:-500,m:4,f:1,L:[["nar","The officer prints two sheets: one fine, one group photo"]]}]]},
+{i:"fan",s:"fan",w:"Pump attendant",t:"You're the camp from that fight clip! I've watched it nine hundred times!",o:[
+ ["Take a group photo",{m:3,A:[[["ploy","…My eyes were shut. Again"]],[["nar","Twelve photos. Kru Daeng's eyes are shut in all of them"]]]}],
+ ["Sign his cap",{c:80,m:2,L:[["w","I'm never taking this cap off! Take a discount, 80 baht!"]]}]]},
+{i:"khaolam",s:"seller",w:"Bamboo-rice uncle",t:"Three for a hundred! The fourth one's free: it's a story",o:[
+ ["Buy some ฿100",{c:-100,m:3,L:[["nar","His story outlasts the red light. The whole line behind us is honking"]]}],
+ ["Just the story, please",{m:1,L:[["w","…and then the tiger turned! For the ending, three for a hundred"]]}]]},
+{i:"shrine",s:"shrine",tm:"night",t:"The short cut passes an old shrine. A wooden sign: \"Honk three times before passing\"",o:[
+ ["Honk three times",{m:1,A:[[["fah","A horn answered! …Who's holding Fah's hand?!"]],[["nar","Beep, beep, beep… then one beep answers. There's no other car"]]]}],
+ ["Drive past quickly",{f:1,L:[["nar","The engine dies right in front of the shrine. Everyone gets out and bows, no one had to say it"]]}]]},
+{i:"chicken",s:"rooster",t:"A chicken crosses the road, very slowly, like it has an appointment",o:[
+ ["Wait for it to cross",{m:2,A:[[["fah","Why does the chicken have to cross the road?"],["rin","The grilled chicken shop is on this side"]],[["kati","What a cool walk! Like it's entering the ring"]],[["nar","On the far side, it turns and crows once, as if to say \"you may go\""]]]}],
+ ["Carry it across",{m:1,L:[["nar","We set it down on the other side. It walks straight back"]]}]]},
+{i:"lost",s:"view",need:["kati"],t:"Kati held the map upside down. We're at a cliff that isn't on any map",o:[
+ ["Stop for the view",{m:4,L:[["kati","If this is lost, can I get lost again?"]]}],
+ ["Turn back ฿90",{c:-90,L:[["nar","We turned around, but everyone has a stiff neck from looking back"]]}]]},
+{i:"band",s:"party",r:["isan"],w:"Parade truck singer",t:"Coming through! …Oh, fighters! Come dance first!",o:[
+ ["Get out and dance",{m:4,f:2,A:[[["fah","Fah out-danced the whole village! …Legs are shaking"]],[["nar","Three songs, a red soda each, and a whole village of new friends"]]]}],
+ ["Ask to pass",{m:1,L:[["w","The car behind wants to pass! Give them a hand, everyone!"],["nar","The whole village claps us past the bend"]]}]]},
+{i:"honest",s:"stall",t:"An orange stand with no seller. Just a money can and a note: \"We trust you\"",o:[
+ ["Pay the price ฿60",{c:-60,m:2,A:[[["ploy","Lovely handwriting… must be a lovely person"]],[["nar","Sweeter than any orange in town"]]]}],
+ ["Pay a little extra ฿100",{c:-100,m:3,L:[["nar","Under the can, another note: \"Thank you. We knew you were kind\""]]}]]},
+{i:"sea",s:"police",r:["south"],t:"The \"No stopping for the view\" sign stands exactly where the view is best",o:[
+ ["Stop for a moment",{p:.6,m:4,L:[["sp:Highway police","I stopped to look too… five more minutes, then we both go"]]},{c:-400,m:2,L:[["sp:Highway police","The view's free. Parking's four hundred"]]}],
+ ["Drive as slowly as you can",{m:3,L:[["nar","Twelve kilometres an hour. A grandpa on a bicycle passes us twice"]]}]]},
+{i:"train",s:"train",t:"The track runs beside the road. Kids on the train wave us to a race",o:[
+ ["Race!",{m:3,A:[[["fah","Faster! …Red light! Cheating! Trains don't have red lights!"]],[["nar","A crushing defeat. Trains don't get red lights"]]]}],
+ ["Wave back",{m:2,L:[["nar","We wave until the train is gone. Arms more tired than after training"]]}]]},
+{i:"bmovie",bus:1,s:"none",t:"The film on the bus is about to name the killer. The driver turns it off: rest stop",o:[
+ ["Ask for five more minutes",{m:3,L:[["nar","The driver gives in. It was the hero! The whole bus gasps together"]]}],
+ ["Ask the next seat",{m:2,A:[[["rin","The gardener. I knew in the fourth minute"]],[["nar","The auntie beside us tells us, plus three more films we haven't seen"]]]}]]},
+{i:"bsleep",bus:1,s:"none",t:"The man in the next seat sleeps on our fighter's shoulder. No one dares move",o:[
+ ["Let him sleep",{m:2,L:[["nar","He wakes up and praises the shoulder. Firmer than his pillow at home"]]}],
+ ["Slip him a pillow",{m:2,L:[["nar","He mumbles \"Thanks, Mum\" and hugs the pillow all the way"]]}]]},
+{i:"bnoodle",bus:1,s:"none",t:"Ten-minute stop. The noodles only just arrived, still steaming",o:[
+ ["Eat fast!",{m:3,L:[["nar","Nine minutes fifty. Every bowl empty. The driver did the countdown"]]}],
+ ["Bag it and get on",{m:2,L:[["nar","The smell makes the whole bus hungry. The driver gives everyone ten more minutes"]]}]]},
+{i:"bsnore",bus:1,s:"none",need:["coach"],t:"Kru Daeng snores so loud the whole bus turns to look",o:[
+ ["Wake him up",{m:2,L:[["coach","Who's snoring?! …I was asleep. How would I know?"]]}],
+ ["Pretend you don't know him",{m:3,L:[["nar","But his shirt says SIRICHAI in big letters, just like ours"]]}]]}];
+/* ---------- who stands on the road: small people and things in the same blocks as the driving scene (units of RS) ---------- */
+function rtMan(F,x,y,o,t){const ol="#120c1c",b=o.wave?Math.sin(t/130)>0?-2:0:0,sk=o.sk||"#ffd9b5";F.shadow(x+6,y,8,1.6);
+  F.box(x+2,y-8,3.5,8,o.pt||"#2c3350",ol);F.box(x+7,y-8,3.5,8,o.pt||"#2c3350",ol);F.box(x+1,y-18,10.5,11,o.sh||"#c8b48a",ol,o.sh2);if(o.belt)F(x+1,y-9,10.5,1.5,o.belt);
+  if(o.vest){F(x+1,y-18,3,11,o.vest);F(x+8.500,y-18,3,11,o.vest);F(x+1,y-13,10.5,1.2,"#f4f4e8");}
+  F.box(x+1.5,y-28,9.5,10,sk,ol);F(x+3.5,y-24,1.5,2.500,ol);F(x+7.500,y-24,1.5,2.500,ol);F(x+5,y-20.5,2.500,.8,"#b8605a");
+  if(o.hat){F.box(x+.5,y-30.5,11.5,3.5,o.hat,ol);F(x-1,y-27.500,14.5,1.2,o.brim||ol);}else{F.box(x+1,y-30,10.5,4,o.hr||"#2b1a2e",ol);F(x+1,y-26,1.5,3,o.hr||"#2b1a2e");}
+  const ax=o.left?x-3.5:x+11.5;F.box(ax,y-17+b,3.5,8,o.sh||"#c8b48a",ol);F.box(ax,y-10+b,3.5,2.500,sk,ol);if(o.hold)o.hold(ax+1.7,y-10+b);}
+const rtSpr=(F,k,x,y,s,fl)=>{const q=rtI(k),R=RTi[k];if(!q||!R)return;const c=F.ctx,w=q.width*s,h=q.height*s;c.save();c.imageSmoothingEnabled=false;c.translate(x*RS,y*RS);if(fl)c.scale(-1,1);c.drawImage(q,-w/2,-h,w,h);c.restore();};
+const rtPet=(F,k,x,y,h,fl,t,a)=>typeof petDraw==="function"&&petDraw(F.ctx,k,x*RS,y*RS,h*RS,fl,t,a);
+const RT_EVA={
+ police(F,e,t,dk){const X=212-Math.max(0,1-e/420)*0,bl=Math.floor(t/160)%2;for(const [a,b] of [[196,172],[246,158]]){F.shadow(a,b,5,1);for(let i=0;i<5;i++)F(a-4+i*.8,b-2-i*2,8-i*1.6,2,i%2?"#fff":dk("#ff7a2a"));}
+  F.box(256,136,46,18,dk("#e9edf5"),"#120c1c");F.box(265,126,26,11,dk("#e9edf5"),"#120c1c");F(267,128,10,8,dk("#7fa6c8"));F(279,128,10,8,dk("#7fa6c8"));F(256,143,46,4,dk("#7a2440"));F(272,122,6,4,bl?"#ff3b4e":"#5a1420");F(278,122,6,4,bl?"#1b2a66":"#4a8aff");F.glow(278,122,24,bl?"rgba(255,60,80,.4)":"rgba(80,140,255,.4)");for(const w of [264,293]){F.disc(w,155,4,"#120c1c");F.disc(w,155,2,"#9aa0aa");}
+  rtMan(F,X,170,{sh:dk("#a98f63"),pt:dk("#4a3b2a"),belt:"#2b1a12",hat:dk("#4a3b2a"),vest:"#d8f23a",left:1,wave:1,hold:(a,b)=>{F(a-1.2,b-12,2.4,11,"#ff3b4e");F.glow(a,b-8,9,"rgba(255,70,80,.55)");}},t);},
+ dog(F,e,t){const u=Math.min(1,e/620),x=336-u*(336-214);rtPet(F,"stray",x,172,32,-1,t,u<1?"run":e<2400?"sulk":"idle");if(u<1)for(let i=0;i<4;i++)F(x+14+i*6,166-(i%2)*2,4,2.500,"rgba(235,220,190,.7)");},
+ pig(F,e,t,dk){F.box(268,138,36,14,dk("#c23a4a"),"#120c1c");F.box(290,128,16,11,dk("#c23a4a"),"#120c1c");F(293,130,9,7,dk("#bfe6ff"));F(268,136,22,2,dk("#7a5a3a"));for(const w of [276,298]){F.disc(w,153,3.6,"#120c1c");F.disc(w,153,1.6,"#9aa0aa");}
+  const u=Math.min(1,e/760),x=272-u*56,y=u<.45?146-Math.sin(u/.45*3.14)*22+u/.45*24:170;rtPet(F,"piglet",x,y+2,27,-1,t,u<1?"run":e<2300?"sulk":"idle");},
+ cows(F,e,t){const u=Math.min(1,e/900);for(const [a,b,s] of [[272,152,1.15],[240,156,1.25]])rtSpr(F,"ev_cow",a+(1-u)*70,b,RS*s);rtSpr(F,"ev_cow",212+(1-u)*70,174+(e>1300?4:0),RS*1.6);},
+ flat(F,e,t,dk){for(let i=0;i<3;i++)F.disc(108-i*5,166-((t/60+i*6)%14),1.8+i*.6,"rgba(230,225,215,.55)");F.box(206,160,14,8,dk("#3a3f55"),"#120c1c",dk("#6a7090"));F(209,157,8,3,dk("#6a7090"));F.disc(236,164,7,"#120c1c");F.disc(236,164,3.4,"#9aa0aa");},
+ parade(F,e,t,dk){const u=Math.min(1,e/800),d=(1-u)*90,b=Math.abs(Math.sin(t/200))*2,q=rtI("cr_elephant"),k=2.9,top=168-(q?q.height*k:40)+7;rtSpr(F,"cr_elephant",262+d,168,RS*k,1);F.box(253+d,top,24,5,dk("#d9a21b"),"#120c1c");rtMan(F,259+d,top+1,{sh:"#fff",pt:"#fff",hat:"#ffd34d"},t);
+  for(let i=0;i<3;i++)rtMan(F,186+i*16+d*.6,173-(i%2)*4-(i%2?b:2-b),{sh:dk(["#e8558f","#2f8a4f","#4a7de0"][i]),pt:dk("#5a3a7a"),wave:1,left:i%2},t+i*140);},
+ granny(F,e,t,dk){rtMan(F,206,170,{sh:dk("#c87ab0"),pt:dk("#6a4a8a"),hr:"#d8d4e0",wave:1,left:1},t);for(let i=0;i<4;i++){const a=228+i*11,b=170-(i===1||i===2?0:1);F.ell(a,b-6,5.5,6.5,"#120c1c");F.ell(a,b-6,4.8,5.8,dk("#a7b83a"));for(let k=0;k<6;k++)F(a-3+k%3*2.6,b-9+Math.floor(k/3)*4,1,1.4,dk("#6a7a1c"));F(a-.6,b-14,1.4,3,"#6a4a2a");}for(let i=0;i<3;i++)F(236+i*9+Math.sin(t/300+i)*2,150-((t/50+i*9)%20),2,2,"rgba(190,220,80,.6)");},
+ monkey(F,e,t){const u=Math.min(1,e/420),x=236-u*70,y=168-Math.sin(u*3.14)*40-(u>=1?25:u*25);rtSpr(F,"cr_monkey",x,y,RS*1.05,1);if(u>=1){const a=Math.sin(t/120)*3;F(x+7,y-22+a,1.6,14,"#120c1c");F(x+6.2,y-24+a,3,5,"#8a90a0");}},
+ elephant(F,e){const u=Math.min(1,e/900);rtSpr(F,"cr_elephant",222+(1-u)*110,174,RS*3.4,1);},
+ merit(F,e,t,dk){for(const x of [200,292]){F(x,118,2,52,dk("#6a4a2a"));}F.box(202,118,90,13,dk("#f2b134"),"#120c1c");F.text("Merit-making Parade",247,125,8,"#7a1c2c");for(let i=0;i<7;i++){F(206+i*12.500,131,6,7-(i%2)*2,["#e23b4e","#fff","#4a7de0"][i%3]);}rtMan(F,214,171,{sh:"#fff",pt:dk("#3a3350"),wave:1,left:1},t);
+  F(252,152,2,18,"#6a4a2a");for(let i=0;i<9;i++)F(246+i%3*5,140+Math.floor(i/3)*5,4,3,i%2?"#7fc46a":"#5fa0d8");F.box(243,168,20,3,dk("#d9a21b"),"#120c1c");},
+ party(F,e,t,dk){const u=Math.min(1,e/600),d=(1-u)*120,c=["#ff5a8a","#ffd34d","#5ad0ff","#8aff9a"];F.box(206+d,124,100,34,dk("#6a3ab0"),"#120c1c");for(let i=0;i<7;i++){F(211+i*13+d,128,10,10,c[(Math.floor(t/180)+i)%4]);}F(206+d,142,100,3,"#ffd34d");for(const w of [222,288]){F.disc(w+d,159,5,"#120c1c");F.disc(w+d,159,2.4,"#9aa0aa");}for(let i=0;i<3;i++)F.glow(224+i*30+d,132,16,`rgba(255,${120+i*50},220,.35)`);
+  for(let i=0;i<4;i++){const a=222+i*22+d,b=112-((t/22+i*17)%30);F(a,b,3,2.500,c[i]);F(a+2.200,b-6,1,7,c[i]);}},
+ moto(F,e,t,dk){const S=ROAD.st,V=S&&S.ev;if(!V||V.ask){/* an empty seat: all anybody sees is three dots over the car */const b=Math.sin(t/300);F(137,107+b,30,17,"#120c1c");F(135,109+b,34,13,"#120c1c");F(141,124+b,6,4,"#120c1c");F(137,109+b,30,13,"#fff");F(139,108+b,26,15,"#fff");F(142,122+b,4,4,"#fff");for(let i=0;i<3;i++)if((t/350)%4>i)F(143+i*7,114+b,3.2,3.2,"#2b1a3a");return;}
+  if(V.pick!==1)return;const x=Math.max(196,320-(performance.now()-V.at)/9),b=Math.sin(t/60)*.6;F.shadow(x+18,172,20,1.8);for(const w of [6,32]){F.disc(x+w,166,5.5,"#120c1c");F.disc(x+w,166,2.400,"#9aa0aa");}F.box(x+5,156+b,28,6,dk("#e23b4e"),"#120c1c");rtMan(F,x+19,159+b,{sh:dk("#c8283c"),pt:"#1f1f24",hr:"#c9ced8",sk:dk("#b97d55"),wave:1},t);rtMan(F,x+6,160+b,{sh:dk("#ff8a2a"),hat:dk("#ff8a2a"),pt:"#3a3350",left:1},0);F(x+1,150+b,2,9,"#5a527a");},
+ camera(F,e,t,dk){F(232,96,3,74,dk("#7a7f90"));F.box(222,86,22,13,dk("#2f3548"),"#120c1c",dk("#6a7090"));F.disc(228,92.500,3.6,"#0d0818");F.disc(228,92.500,1.8,"#5ad0ff");if(e<260){F(0,0,RW,RH,`rgba(255,255,255,${(1-e/260)*.9})`);}F(239,88,2.500,2.500,Math.floor(t/400)%2?"#ff3b4e":"#5a1420");},
+ fan(F,e,t,dk){F.box(246,128,20,42,dk("#e23b4e"),"#120c1c",dk("#ff8a8a"));F(249,132,14,9,"#1a2a1a");F(251,134,10,2,"#7aff9a");F.box(272,128,20,42,dk("#e23b4e"),"#120c1c",dk("#ff8a8a"));F(275,132,14,9,"#1a2a1a");rtMan(F,212,171-(Math.sin(t/110)>0?3:0),{sh:dk("#ffd34d"),pt:dk("#2c5fb3"),hat:dk("#e23b4e"),wave:1,left:1},t);},
+ seller(F,e,t,dk){rtMan(F,212,171,{sh:dk("#7fae4a"),pt:"#3a3350",hat:dk("#e6c288"),brim:dk("#c9a05a"),wave:1,left:1},t);F.box(232,158,42,4,dk("#8a5a34"),"#120c1c");F(235,162,2.500,9,"#5a3a20");F(268,162,2.500,9,"#5a3a20");for(let i=0;i<8;i++)F.box(234+i*4.8,143,3.6,15,dk(i%2?"#d8c06a":"#b89a48"),"#120c1c");for(let i=0;i<3;i++)F.disc(244+i*8,140-((t/45+i*8)%16),1.6,"rgba(240,240,240,.5)");},
+ shrine(F,e,t,dk){F(230,142,3,28,"#6a4a3a");F(248,142,3,28,"#6a4a3a");F.box(222,136,37,6,dk("#a8283c"),"#120c1c");F.box(228,120,25,16,dk("#d9a21b"),"#120c1c");for(let i=0;i<5;i++)F(224+i*3.4,120-i*3,33-i*6.800,3,dk(i%2?"#2f8a4f":"#e8892a"));F(237,125,7,11,"#1a0c14");F.glow(240,130,20,"rgba(255,150,60,.5)");for(const x of [226,254]){F(x,130,1.4,6,"#ff7a5a");F(x,129,1.4,1.4,Math.floor(t/200)%2?"#ffe08a":"#ff5a2a");}for(let i=0;i<3;i++)F(214+i*5+Math.sin(t/400+i*2)*4,150-i*7,9,9,`rgba(200,240,230,${.10+.05*Math.sin(t/300+i)})`);},
+ rooster(F,e){const u=Math.min(1,e/3800);rtSpr(F,"cr_rooster",250-u*38,152+u*20-(Math.floor(e/220)%2)*1.500,RS*1.2,1);},
+ view(F,e,t){for(let i=0;i<6;i++){const a=206+i*18+Math.sin(t/900+i)*5,b=96+Math.sin(i*2.1)*14;F(a,b,3,1,"#fff");F(a+3,b-1,2,1,"#fff");F(a-2,b-1,2,1,"#fff");}F(200,150,3,20,"#8a5a34");F(296,150,3,20,"#8a5a34");F(200,154,99,2.500,"#a9744a");F(200,162,99,2.500,"#a9744a");},
+ stall(F,e,t,dk){F(206,130,3,40,"#6a4a2a");F(272,130,3,40,"#6a4a2a");for(let i=0;i<6;i++)F(200+i*13.500,124,13.500,8,i%2?"#fff":dk("#ff8a2a"));F.box(206,152,69,6,dk("#a9744a"),"#120c1c");for(let i=0;i<9;i++){F.disc(213+i*6.200,149-(i%2)*2.500,3.4,"#120c1c");F.disc(213+i*6.200,149-(i%2)*2.500,2.8,dk("#ff9a2a"));}F.box(262,141,9,10,dk("#c0c6d6"),"#120c1c");F(263,144,7,3,"#e23b4e");F.box(222,134,34,10,"#fff8e0","#120c1c");F.text("We trust you",239,139.500,6,"#7a3a1c");},
+ train(F,e,t,dk){const d=((t/9)%420)-60;F(0,129,RW,1.500,"#6a6458");for(let i=0;i<4;i++){const x=RW+30-d-(-i*58);F.box(x,110,54,17,dk(i?"#4a7de0":"#e2a020"),"#120c1c");F(x,120,54,2.500,"#fff");for(let k=0;k<4;k++){F(x+5+k*12,113,8,6,dk("#dff2ff"));F(x+7+k*12,114-(Math.sin(t/120+k+i)>0?2:0),3,3,"#ffd9b5");}}},
+ none(){}};
+RTi.ev_cow=[26,17,x=>{RTb(x,"#f1e6d6",[5,4,16,8],[3,5,3,6]);RTb(x,"#b5622e",[8,4,5,4],[15,6,5,5],[5,9,3,3]);RTb(x,"#d9c9b4",[5,11,16,1]);RTb(x,"#f1e6d6",[6,12,2,4],[9,12,2,4],[16,12,2,4],[19,12,2,4]);RTb(x,"#3a2418",[6,15,2,1],[9,15,2,1],[16,15,2,1],[19,15,2,1]);RTb(x,"#f1e6d6",[1,2,6,6]);RTb(x,"#e8a0a0",[0,6,4,3]);RTb(x,"#1a1026",[3,4,1,1],[1,7,1,1]);RTb(x,"#d8c08a",[2,0,1,2],[6,0,1,2]);RTb(x,"#b5622e",[7,3,2,2]);RTb(x,"#b5622e",[21,4,1,6],[21,10,2,2]);}];
+/* ---------- the event itself ---------- */
+function rtEvPick(S){const R=G&&G.region,on=new Set([...S.riders,...(!G||roadCoachIn(G)?["coach"]:[])]),said=R?(R.evSaid=R.evSaid||[]):[],bus=S.plan.car==="none",r=S.plan.D.r;
+  const has=k=>typeof hasPet==="function"&&G&&hasPet(G,k),ok=RT_EVS.filter(e=>!!e.bus===bus&&(!e.r||e.r.includes(r))&&(!e.need||e.need.every(x=>on.has(x)))&&(!e.tm||S.end===e.tm)&&!(e.i==="dog"&&has("stray"))&&!(e.i==="pig"&&has("piglet")));
+  if(!ok.length)return null;let L=ok.filter(e=>!said.includes(e.i));if(!L.length){if(R)R.evSaid=said.filter(i=>!ok.some(e=>e.i===i));L=ok;}
+  const w=e=>(e.v||1)+(e.r?1:0);let n=Math.random()*L.reduce((a,e)=>a+w(e),0),e=L[0];for(const q of L){n-=w(q);if(n<=0){e=q;break;}}if(R)(R.evSaid=R.evSaid||[]).push(e.i);return e.i;}
+const rtEvCrew=S=>new Set([...S.riders,...(!G||roadCoachIn(G)?["coach"]:[]),"nar","w"]);
+Object.assign(ROAD,{
+ rtEvent(i){const S=this.st,m=S.marks[i],E=RT_EVS.find(e=>e.i===m.ev);if(!E||!document.querySelector("#roadtrip .rtw")){this.rtOn(i);return;}S.hold=1;S.f=m.i/S.road.N;S.fv=0;RMK.sfx("rgbrake");RAMB.low(.3);buzz&&buzz(24);
+  S.ev={E,i,t0:performance.now(),q:[{n:E.w?"w":"nar",t:E.t}],k:0,ask:1,frz:performance.now()-S.t0};const c=document.querySelector("#roadtrip .rtscn");if(c&&!RMK.calm())mcAnim(c,[{translate:"0 0"},{translate:"9px 2px",offset:.2},{translate:"-5px -1px",offset:.5},{translate:"2px 0",offset:.8},{translate:"0 0"}],{duration:300,easing:"steps(6)"});
+  document.getElementById("roadtrip").classList.add("rtevon");this.rtEvSay();},
+ rtEvSay(){const S=this.st,V=S.ev,l=V.q[V.k],e=document.querySelector("#roadtrip .rtsay");if(!e||!l)return;const sp=l.n.startsWith("sp:"),npc=l.n==="w"||sp,who=l.n!=="nar"&&!npc,nm=npc?(sp?l.n.slice(3):V.E.w||""):who?rtNm(l.n):"",im=l.n==="coach"?faceSrc("coach","happy"):who?faceSrc(l.n,l.f||"happy","casual"):"";
+  const last=V.k===V.q.length-1,O=last&&V.ask?V.opt||V.E.o.map(o=>o[0]):null;e.classList.toggle("nar",!who&&!npc);e.classList.toggle("npc",npc);e.classList.toggle("evq",!!O);
+  e.innerHTML=(who?`<img src="${im}" alt=""><div><b>${esc(nm)}</b><p>${esc(l.t)}</p></div>`:npc?`<div><b>${esc(nm)}</b><p>${esc(l.t)}</p></div>`:`<p>${esc(l.t)}</p>`)+(O?`<div class="rtevo">${O.map((t,j)=>`<button class="btn${j?"":" primary"}" data-rd="ev" data-v="${j}">${esc(t)}</button>`).join("")}</div>`:`<i class="rtnx">▸</i>`);
+  mcAnim(e.firstElementChild,[{transform:"translateY(8px)",opacity:0},{transform:"none",opacity:1}],{duration:130,easing:"steps(4)"});if(O&&!RMK.calm())[...e.querySelectorAll(".rtevo .btn")].forEach((b,j)=>mcAnim(b,[{transform:"scale(.7)",opacity:0},{transform:"scale(1.05)",opacity:1,offset:.7},{transform:"none"}],{duration:190,delay:120+j*70,easing:"steps(6)",fill:"backwards"}));if(who||npc)RMK.sfx("tick");},
+ rtEvGo(j){const S=this.st,V=S&&S.ev;if(!V||!V.ask)return;const on=rtEvCrew(S);RMK.sfx("ui");
+  if(V.pet){const k=V.pet,nm=PET_NAMES[k]||[];V.ask=0;V.opt=null;if(j<nm.length){if(G&&!S.demo){adoptPet(G,k,nm[j],S.front||S.riders[0]);save();}V.q=[{n:"nar",t:RT_EVPET[k].yes.replace("{p}",nm[j])},...(on.has("coach")?[{n:"coach",t:RT_EVPET[k].coach}]:[])];RMK.sfx("level");}else V.q=[{n:"nar",t:RT_EVPET[k].no}];V.pet=null;V.k=0;this.rtEvSay();return;}
+  const o=V.E.o[j];if(!o)return;V.pick=j;V.at=performance.now();const X=o.slice(1).find(x=>x.p==null||Math.random()<x.p)||o[o.length-1],c=X.c||0;
+  if(c<0&&G&&!S.demo&&G.cash<-c){toast("Not enough money");return;}V.ask=0;if(G&&!S.demo){if(c){G.cash+=c;S.cash=G.cash;}for(const f of roadRiders(G)){if(X.m)f.morale=Math.min(100,(f.morale||0)+X.m);if(X.f)f.fatigue=Math.min(100,(f.fatigue||0)+X.f);}save();}
+  this.rtEvPay(c);if(X.m||X.f)toast([X.m?`${"Morale"} +${X.m}`:"",X.f?`${"Fatigue"} +${X.f}`:""].filter(Boolean).join(" · "));
+  let L=X.L;if(!L){const K=X.A.filter(a=>a.every(l=>on.has(l[0]))),P=K.length>1?K.filter(a=>a[0][0]!=="nar"):K;L=P[Math.floor(Math.random()*P.length)]||X.A[X.A.length-1];}
+  V.q=L.map(l=>({n:l[0],t:l[1]}));V.k=0;if(X.pet&&PET_NAMES[X.pet]){V.pet=X.pet;V.q.push({n:"nar",t:RT_EVPET[X.pet].ask});V.ask=1;V.opt=[...PET_NAMES[X.pet],RT_EVPET[X.pet].leave];}this.rtEvSay();},
+ rtEvPay(c){if(!c)return;const S=this.st,e=document.getElementById("rtcash");if(!e)return;const b=e.querySelector("b");if(b)b.textContent=fmt(S.cash);RMK.sfx(c<0?"rgbump":"coin");mcAnim(e,[{transform:"scale(1)"},{transform:"scale(1.18)"},{transform:"none"}],{duration:240,easing:"steps(6)"});},
+ rtEvNext(){const S=this.st,V=S&&S.ev;if(!V)return;if(V.k<V.q.length-1){V.k++;this.rtEvSay();return;}if(V.ask)return;const i=V.i;S.t0+=performance.now()-V.t0;S.ev=null;const el=document.getElementById("roadtrip"),e=document.querySelector("#roadtrip .rtsay");if(el)el.classList.remove("rtevon");if(e)e.classList.remove("npc","evq");this.rtOn(i);},
+ rtEvDraw(){const S=this.st,V=S.ev,x=S.x,now=performance.now(),e=now-V.t0;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,RW*RS,RH*RS);
+  /* the camera goes in on the car and whoever stands in front of it */
+  const k=V.E.s==="none"||V.E.s==="view"?0:RMK.calm()?1:Math.min(1,Math.max(0,(e-120)/300)),z=1+(V.E.s==="train"||V.E.s==="party"?.42:.72)*(k*k*(3-2*k)),cx=RW/2+(V.E.s==="camera"?34:42)*k,cy=RH-RH/z/2;x.imageSmoothingEnabled=false;x.setTransform(z,0,0,z,Math.min(0,Math.max(RW*RS*(1-z),RW*RS/2-cx*RS*z)),RH*RS/2-cy*RS*z);
+  roadDraw(x,S,V.frz);const F=decorPainter(x,RS),dim=(ROAD_DIM[S.wet?"wet":S.time]||0)*.7,dk=c=>dim?shadeHex(c,-Math.min(.6,dim)):c;try{(RT_EVA[V.E.s]||RT_EVA.none)(F,RMK.calm()?9999:e,RMK.calm()?0:now,dk);}catch(err){}
+  if(e<620&&V.E.s!=="none"&&V.E.s!=="camera"){const q=Math.min(1,e/120);F.box(S.carX+20,96-q*8,9,20,"#ffd34d","#120c1c");F(S.carX+23.500,98.500-q*8,2.200,10,"#120c1c");F(S.carX+23.500,111-q*8,2.200,2.500,"#120c1c");}}});
+const RT_EVPET={stray:{ask:"It's staring at us without a blink… keep it? What name?",leave:"Leave it at the temple nearby",yes:"{p} has joined the camp! Its tail thumps the seat all the way",no:"The abbot takes it in. It runs to the fan in the pavilion like it owns the temple",coach:"Is this a boxing camp or a zoo? …Get it some water first"},
+ piglet:{ask:"The piglet's asleep on your lap… keep it? What name?",leave:"Give it back to the uncle",yes:"{p} has joined the camp! It ate two bags of snacks while you were picking a name",no:"The uncle carries it back to his truck. It oinks goodbye until the bend",coach:"Nobody says \"grilled pork\" in front of it. Ever"}};
+{const _a=ROAD.act;ROAD.act=function(a,v){const S=this.st;if(S&&S.phase==="drive"&&a==="ev"){this.rtEvGo(+v);return;}return _a.apply(this,arguments);};
+ const _n=ROAD.next;ROAD.next=function(){if(this.st&&this.st.ev){this.rtEvNext();return;}return _n.apply(this,arguments);};
+ const _s=ROAD.rtStop;ROAD.rtStop=function(i){const m=this.st&&this.st.marks[i];if(m&&m.ev){this.rtEvent(i);return;}return _s.apply(this,arguments);};
+ const _t=ROAD.rtStep;ROAD.rtStep=function(dt,now){const r=_t.apply(this,arguments),S=this.st;if(S&&S.ev&&S.x&&S.x.canvas.isConnected)this.rtEvDraw();return r;};}
+
+/* v1.91.582 (Man, 29 Dec: "I want the camp's girls to react to the regional girls a lot, so it feels alive; the camp's girls are always thrilled to go up-country and keep begging the manager to take them travelling;
+   Baibua says กิ๋นข้าวรึยังเจ้า, สักกำบ๋อ, จะยะจะไดดี, บ่เป็นหยังเจ้า, and calls the manager อ้ายผู้จัดการเจ้า / อ้ายเจ้า; find small habits like that for the others too").
+   Habits: Baibua asks everyone whether they have eaten, and apologises first · Tabtim calls people to come and eat, laughs too loud, runs out of words (เบิดคำสิเว้า) · Chaba says two syllables, has a cousin on every corner
+   (southerners love tracing kin), ได้แรงอก when she is pleased, อย่าหวังเหวิด when she comforts · Alicia says เกรงใจ and takes it anyway, and her country "จ้ะแม่ จ้า" slips out.
+   Sources of the words: Man (Northern), Thairath and Sanook word lists (Isan, Southern); no native speaker has read the Isan and Southern lines yet. */
+/* ---------- how Baibua calls the manager: อ้าย (elder brother) / ปี้ (elder sister) + ผู้จัดการ; once they are a couple only อ้าย / ปี้. Thai only, on every screen where she speaks ---------- */
+{const _n=nameCall;nameCall=function(n,t){const r=_n(n,t);if(n!=="baibua"||typeof r!=="string"||typeof G==="undefined"||!G||(window.LANG&&window.LANG!=="th"))return r;const a=(G.player||{}).gender==="f"?"You":"You";
+  if(typeof isLov==="function"&&G.F.baibua&&isLov(G,"baibua"))return r.replace(/(?:อ้าย|ปี้|พี่)?ผู้จัดการ(?!โรงแรม|รีสอร์ท|ร้าน|ธนาคาร|ค่าย)/g,a);
+  return r.replace(/(^|[^ก-๛]|[ก-๛])ผู้จัดการ(?!โรงแรม|รีสอร์ท|ร้าน|ธนาคาร|ค่าย)/g,(m,p,i,S)=>/(อ้าย|ปี้|พี่)$/.test(S.slice(0,i+p.length))?m:p+a+" Manager");};}
+/* ---------- the camp's girl and the region's champion, at the hotel before the bout: [champion, girl, lines] ---------- */
+const RL_MIX=[
+["baibua","kati",[["baibua","Kati, have you eaten yet?"],["kati","I have! …But if there's sticky rice, then no, I haven't"],["baibua","I brought two bunches"]]],
+["baibua","kati",[["kati","Baibua! That spinning elbow, show Fah again!"],["baibua","One more time? …Mind the hotel lamp"],["nar","The hotel lamp did not survive"]]],
+["baibua","mali",[["mali","Cold, Baibua~? Mali will hug you"],["baibua","It's… it's all right… I'm wearing three layers"],["mali","Then hug Mali~ Mali's only wearing one"]]],
+["baibua","mali",[["mali","This sarong really suits you, Baibua~"],["baibua","What should I do… if I wear it, will people look?"],["mali","They will~ Mali will, for one"]]],
+["baibua","rin",[["rin","Since the hotel door, Baibua has bowed to twenty-three people"],["baibua","Sorry… one of them was a drinks machine"]]],
+["baibua","rin",[["baibua","Rin, there's a short cut to the ring near here"],["rin","That's not on the map… could you draw it for me?"],["baibua","Turn at the white buffalo. If the buffalo isn't there, you're lost"]]],
+["baibua","ploy",[["ploy","Baibua, why are you walking so far behind?"],["baibua","I didn't want to be in the way"],["ploy","…Walk here, beside me"]]],
+["baibua","ploy",[["baibua","Ploy, have you eaten yet?"],["ploy","Not yet… have you?"],["baibua","I forgot to ask myself"]]],
+["baibua","fah",[["fah","Baibua! Louder! Fah can't hear you!"],["baibua","HAVE YOU EATEN YET?!"],["fah","We heard! The whole market heard!"]]],
+["baibua","fah",[["fah","Baibua, be naughty for once. Show Fah"],["baibua","…I'm not naughty"],["fah","There! That was naughty!"]]],
+["tabtim","kati",[["tabtim","Kati! Come and eat with me!"],["kati","I just ate"],["tabtim","That was the last meal. This is a new one!"]]],
+["tabtim","kati",[["kati","How many chillies are in this?"],["tabtim","Just a few. Twelve"],["kati","Doesn't \"a few\" mean a few?!"]]],
+["tabtim","mali",[["mali","Tabtim~ teach Mali to dance"],["tabtim","Turn your wrist, smile sweetly… so cute! I give up!"]]],
+["tabtim","mali",[["tabtim","Your coconut pancakes are so good! Swap for grilled chicken?"],["mali","Deal~ One pancake per chicken"],["tabtim","Ouch! This seller's ruthless!"]]],
+["tabtim","rin",[["rin","Tabtim's laugh is 96 decibels"],["tabtim","How about this one? Ha ha ha ha!"],["rin","…The meter has stopped working"]]],
+["tabtim","rin",[["tabtim","Rin, tell a joke! Stop making that coach face"],["rin","This is my joking face"],["tabtim","No words left…"]]],
+["tabtim","ploy",[["tabtim","Ploy! We're home! Speak Isan with me!"],["ploy","…Tasty?"],["tabtim","I'm crying!"]]],
+["tabtim","ploy",[["ploy","Why are you carrying four baskets of rice?"],["tabtim","In case my friends get hungry!"],["ploy","How many friends do you have?"],["tabtim","And for the friends of my friends!"]]],
+["tabtim","fah",[["fah","Loudest laugh pays!"],["tabtim","No way, the loudest should eat free!"],["nar","The owner asks them both to quiet down, then gives them a free plate of larb"]]],
+["tabtim","fah",[["tabtim","Fah, quick! The parade truck's here!"],["fah","Last one to the truck washes the dishes!"],["nar","They only come back when the parade truck turns its engine off"]]],
+["chaba","kati",[["kati","Chaba, is the sea pretty today?"],["chaba","…Hm."],["kati","How beautiful?"],["chaba","…Tasty."]]],
+["chaba","kati",[["chaba","…Kati, quick"],["kati","What happened?!"],["chaba","…Ghost crab"],["nar","The two of them crouch and watch ghost crabs for half an hour"]]],
+["chaba","mali",[["mali","Chaba~ did you miss Mali?"],["chaba","…No."],["mali","You're carrying two boxes of salted eggs~"],["chaba","…They're heavy. Hold these"]]],
+["chaba","mali",[["mali","That's a cousin, that's a cousin. How many do you have, Chaba?"],["chaba","…Never counted. It'd take all day"]]],
+["chaba","rin",[["rin","Chaba answers in three syllables on average"],["chaba","…Two"],["rin","Figure corrected"]]],
+["chaba","rin",[["rin","When will it rain here?"],["chaba","…Count to ten"],["nar","It rains at nine"]]],
+["chaba","ploy",[["nar","Ploy and Chaba stand watching the sea for twenty minutes. Neither says a word"],["ploy","…Good talk"],["chaba","…Mm. That felt good"]]],
+["chaba","ploy",[["chaba","…Hand"],["ploy","What?"],["chaba","…Loose wrap. I redid it"],["ploy","…Thanks."]]],
+["chaba","fah",[["fah","Chaba! Give us a smile!"],["chaba","…I am smiling"],["fah","Where?!"],["chaba","…On the inside"]]],
+["chaba","fah",[["fah","Southern curry contest! First to drink water loses!"],["fah","Water! Water! Water!"],["chaba","…That's the kids' curry"]]],
+["alicia","kati",[["kati","Alicia, you're pretty every day. What time do you get up?"],["alicia","Four …but I woke up like this."],["kati","That's four in the morning!"]]],
+["alicia","kati",[["alicia","Kati, sorry to bother you. Hold the light for me?"],["kati","Sure! This high?"],["alicia","A little higher… sorry, again"]]],
+["alicia","mali",[["mali","Alicia~ take a photo with Mali"],["alicia","Fine. One photo"],["nar","Forty-seven photos. Alicia asked for every extra one"]]],
+["alicia","mali",[["alicia","Eek! Goodness gracious! A gecko!"],["mali","Alicia's Thai is perfect~"],["alicia","…I mean, oh my god."]]],
+["alicia","rin",[["alicia","Rin, I have two million followers"],["rin","I have twelve notebooks"],["alicia","…Why do I feel like I lost?"]]],
+["alicia","rin",[["rin","In yesterday's stream you blinked \"hungry\" in Morse code"],["alicia","…And nobody else noticed"],["rin","Here's a boxed lunch"]]],
+["alicia","ploy",[["ploy","Someone's photographing you from the bushes"],["alicia","That's my crew"],["ploy","…In all three bushes?"]]],
+["alicia","ploy",[["alicia","Ploy, teach me to look fierce"],["ploy","This is my normal face"],["alicia","Exactly. Teach me"]]],
+["alicia","fah",[["fah","Princess! Can you eat at a roadside curry stall?"],["alicia","I don't want to trouble the auntie… two plates, please. With fried eggs"],["fah","Fah likes this princess!"]]],
+["alicia","fah",[["alicia","Fah, I need someone to chase me for a clip"],["fah","Fah'll really chase you!"],["nar","Alicia has never run so fast. The clip got a million views"]]]];
+/* the first thing one of them says in the room */
+const RL_WOW={
+ north:{kati:"Real fog! Manager, can I catch it?",mali:"So cool~ Mali finally gets to wear scarf number one!",rin:"It's nine degrees cooler here than at camp… I am smiling, by the way",ploy:"The earth smells different here… it's nice",fah:"Fah is higher than the sky! …Get it?!"},
+ isan:{kati:"The sky's so wide! Can I run around the field?",mali:"Can you hear the khaen~? Mali's feet are moving by themselves",rin:"Nineteen papaya-salad stalls within five hundred metres. I've planned a route",ploy:"…It smells just like when I was little",fah:"Hey! Grilled chicken there! And over there! Fah's done for!"},
+ central:{kati:"The old temples are so beautiful! I want to bow to every single Buddha!",mali:"A shop full of Thai sweets~ Mali would like to try every tray",rin:"This city has centuries of history. We have four hours… we'll have to run",ploy:"Nice breeze by the river… can we sit a bit longer?",fah:"A boat! Hey! Fah wants to drive it!"},
+ south:{kati:"The seaaa! Can I run in with my clothes on?",mali:"The smell of the sea~ Mali's home! Follow me!",rin:"A wave comes every six seconds. I've counted for ten minutes… no reason. I just like it",ploy:"Look at them. They never run that fast in training",fah:"Fah and the sea are the same colour! Take a photo, quick quick!"},
+ any:{kati:"I'm just popping out for a walk! Only three hours!",mali:"They have tiny soaps~ Mali has collected eight hotels' worth",rin:"I've planned our sightseeing by the minute. We're already two minutes late",ploy:"Can I have the bed by the window? …I want to see the morning",fah:"Fah jumps on the bed first! …It's hard"}};
+/* the night after the bout: hers first, then one of ours */
+const RL_AFTER={W:{
+ baibua:["We won! I clapped until my hands went red","You were wonderful… let's all eat together tonight. My treat"],tabtim:["Amazing! I cheered till my voice was gone!","Come on, eat with me! The fighter eats first, the fans eat more!"],
+ chaba:["…That felt good","…Really good"],alicia:["Yes!! …I mean, that was nice","I filmed every angle. Sorry, but I'm posting it tonight"],
+ kati:["Manager! The whole arena was shouting our camp's name!","I'm eating twice tonight. Once for the win, once for the party!"],mali:["We won, so we go sightseeing~ You promised","Mali has hugged everyone~ Only you are left, Manager"],
+ rin:["I had us winning at 61%… but I'd already bought fireworks","I shouted twice. There are witnesses"],ploy:["…Well done, everyone","I heard you louder than anyone in there"],fah:["Fah said so! Fah said so back in the car!","Party! Party! Which place stays open latest?!"]},
+ L:{baibua:["It's all right… one more time. Next time you'll do it","I don't know what to do… would you like some sticky rice?"],tabtim:["Never mind! Rest today, try again another day!","Eat some spicy papaya salad first. Then you can blame the tears on the chillies"],
+ chaba:["…Don't worry. There'll be new waves tomorrow","…Does it hurt? …Here. Balm. My cousin makes it"],alicia:["Hey. They clapped longer for you than when I win","Sorry, but no crying, please. Or I'll start too"],
+ kati:["Let's come again next time. I know the way now","I'm still proud. I just… want an ice cream first"],mali:["You still get hungry when you lose~ Let's go eat","Can Mali have a hug? …Mali's the one who needs it"],
+ rin:["Three things we can fix. I've written them all down","Tonight's data is worth more than a win… though I'd have liked the win too"],ploy:["Losing on their home ground is no shame… not coming would be","Head up. We're not going home today anyway"],fah:["Fah's not crying! It's the chicken smoke!","Remember this ring! Fah's coming back to stomp it flat!"]}};
+/* ---------- picking, so that nothing comes round before the rest has been heard ---------- */
+function rlNext(G,key,L){const R=G.region,M=R.rl=R.rl||{},seen=M[key]=M[key]||[];let P=L.map((_,i)=>i).filter(i=>!seen.includes(i));if(!P.length){M[key]=[];P=L.map((_,i)=>i);}const i=P[Math.floor(Math.random()*P.length)];M[key].push(i);return L[i];}
+const rlF=(n,t)=>n==="nar"?{n:"nar",t}:{n,f:/!$|~$|ฮ่า/.test(t)?"happy":/^…|บ่…/.test(t)?(n==="baibua"||n==="ploy"?"flustered":"happy"):"happy",l:"casual",t};
+/* the hotel, before the bout: one of ours is thrilled to be there, then the champion of the region drops by (not on the day she met the camp at the petrol station) */
+function rlArrive(G,T,girls){try{const r=ROAD_DEST[T.dest].r,cid=REGION.champId[r],ids=girls.map(g=>g.id).filter(i=>RL_WOW[r][i]);if(!ids.length)return [];const out=[],R=G.region,k=ids[((R.rlN=(R.rlN||0)+1))%ids.length],W=(R.rlW=R.rlW||{})[r+k]?RL_WOW.any[k]:RL_WOW[r][k];R.rlW[r+k]=1;out.push(rlF(k,W));
+  if(T.fa||T.series)return out;const pool=RL_MIX.map((m,i)=>[m,i]).filter(([m])=>m[0]===cid&&ids.includes(m[1]));if(!pool.length)return out;const key="mx"+cid,M=R.rl=R.rl||{},seen=M[key]=M[key]||[];let P=pool.filter(([,i])=>!seen.includes(i));if(!P.length){M[key]=[];P=pool;}
+  const [m,i]=P[Math.floor(Math.random()*P.length)];M[key].push(i);if(!(R.joined&&R.joined[cid]))out.push({n:"nar",t:RL_POP[cid]});for(const l of m[2])out.push(rlF(l[0],l[1]));return out;}catch(e){return [];}}
+const RL_POP={baibua:"A very soft knock at the door. Baibua has dropped by",tabtim:"Tabtim's voice reaches the room two minutes before she does",chaba:"You turn around and Chaba is sitting by the window. Nobody saw her come in",alicia:"A flash goes off at the door. Alicia's here"};
+/* the first night after the bout */
+function rlAfter(G,T){try{if(T.rlA||T.series)return [];T.rlA=1;const r=ROAD_DEST[T.dest].r,cid=REGION.champId[r],K=T.won?"W":"L",ids=roadRiders(G).map(f=>f.id).filter(i=>RL_AFTER[K][i]&&i!==cid&&CANON_IDS.includes(i));if(!ids.length)return [];const g=ids[Math.floor(Math.random()*ids.length)],o=[];
+  o.push(rlF(cid,rlNext(G,"af"+K+cid,RL_AFTER[K][cid])));o.push({...rlF(g,rlNext(G,"af"+K+g,RL_AFTER[K][g])),f:K==="L"&&(g==="kati"||g==="mali")?"sad":K==="L"&&g==="fah"?"pout":"happy"});return o;}catch(e){return [];}}
+/* ---------- "take us travelling!": now and then, when the car has stood still for a while ---------- */
+const RL_BEG=[
+{g:["mali","kati"],L:[["nar","Kati and Mali spread a map on the dinner table. Seventeen places are circled in red"],["mali","Manager~ let's go to the sea, please please please"],["kati","I've finished all my training! …Next month's too!"]]},
+{g:["fah","rin"],L:[["nar","Fah has been sitting on the camp car's bonnet since morning and won't get down"],["fah","Anywhere! Fah's sick of this wall, and the wall's sick of Fah!"],["rin","The battery will die if the car stands too long… is that a convincing reason?"]]},
+{g:["ploy","mali"],L:[["nar","Ploy puts the car keys beside your plate and goes on eating in silence"],["ploy","…No. I don't want to go anywhere. I just put them there"],["mali","Ploy's already packed~ Mali saw"]]},
+{g:["fah","kati"],L:[["nar","This morning everyone is lifting suitcases instead of dumbbells"],["fah","Coincidence! They're just the right weight!"],["kati","And there are three days of clothes in it. What a coincidence"]]},
+{g:["rin","mali"],L:[["nar","Someone has added to the training board: \"Friday: seafood-eating practice\""],["rin","It's Mali's handwriting, but I agree with it"],["mali","Rin helped with the spelling~"]]},
+{g:["ploy","kati"],L:[["nar","Kati has taped postcards from other provinces all around the heavy bag"],["kati","Kick and look, kick and look. It's like travelling… well, a tiny bit"],["ploy","…Just take them. She's been sighing all day"]]}];
+const RL_YES={kati:"Yay! I'll wait in the car! …I haven't even changed!",mali:"Yay~! Mali will go tell everyone!",rin:"I've prepared four routes. Take your pick",ploy:"…I'll go start the car",fah:"Fah gets the front seat! Fah called it!"},
+ RL_NO={kati:"…Okay. I'll keep the map under my pillow, then",mali:"Okay~ but Mali will ask again tomorrow",rin:"Understood. I'll ask again in 168 hours",ploy:"…Mm. I'll leave the keys here, then",fah:"Hmph! Fah's going to sit on the car and wait!"};
+function rlBeg(G,done){try{const R=G.region,now=gameWeek(G);if(!R||G.demo||!R.gala||!R.galaDone||R.trip||typeof REGION.travelOk==="function"&&!REGION.travelOk(G)||(R.final&&!R.final.won))return false;if(R.rlTrip==null)R.rlTrip=now;const tw=REGION.tripWeek(G);if(tw!==G.week&&tw!==G.week+1)return false;
+  const last=Math.max(R.rlBegAt||0,(R.nextTripAbs||RG_TRIP_GAP)-RG_TRIP_GAP,R.rlTrip);if(now-last<4||now-(R.rlBegAt||-99)<6)return false;const here=new Set(rgCampGirls(G)),L=RL_BEG.filter(b=>b.g.every(i=>here.has(i)));if(!L.length)return false;
+  const b=L[(R.rlBegN=(R.rlBegN||0)+1)%L.length],w=b.g[0];R.rlBegAt=now;let go=0;
+  playScene([...b.L.map(l=>rlF(l[0],l[1])),{n:"nar",t:"Take them on a trip?",choice:[{t:"Let's go! Pick a province ▸",fx:G2=>{go=1;add(G2,w,"bond",1);},then:[{n:w,f:"happy",l:"casual",t:RL_YES[w]}]},{t:"Let's train first",then:[{n:w,f:"pout",l:"casual",t:RL_NO[w]}]}]}],()=>{save();done();
+    if(go){let n=0;const open=()=>{if(++n>40)return;if(typeof G==="undefined"||UI.modal||UI.scene||UI.montage||UI.fight||(G.pops&&G.pops.length)){setTimeout(open,300);return;}if(!G.region.trip&&ACT.rgtravel)ACT.rgtravel({});};setTimeout(open,350);}},{bg:"camp_day",look:"casual"});return true;}catch(e){return false;}}
+/* ---------- the yard: the champions talk with the camp, and the camp talks about going away (pixel.js asks for these) ---------- */
+const CTALK_RG=[
+ [["B","Have you eaten yet?"],["k","I ate! Three times already"]],
+ [["B","Have you eaten yet?"],["c","You've asked me five times. I'm stuffed"]],
+ [["B","I'm sorry…"],["r","Baibua is apologising to the heavy bag"]],
+ [["m","Baibua~ sing another one!"],["B","One more time…? I'm shy"]],
+ [["f","Baibua! Shout it!"],["B","…Fight"]],
+ [["p","Your elbow's cut. Get it treated"],["B","It's all right…"]],
+ [["T","Come on, eat with me!"],["c","It's not even noon! Train first!"]],
+ [["T","Having fun?"],["p","…Fun"],["T","Ploy spoke Isan!!"]],
+ [["T","Ha ha ha ha!"],["r","Every chicken in the village just jumped"]],
+ [["k","Tabtim, how many chillies today?"],["T","Just a few… eleven"]],
+ [["T","No words left…"],["f","Tabtim's quiet! It's going to rain!"]],
+ [["m","Chaba's smiling. Mali can tell~"],["C","…I'm not smiling"]],
+ [["C","…Hurry"],["k","I can't keep up, Chaba!"]],
+ [["f","Chaba, say something!"],["C","…Something"]],
+ [["C","…That felt good"],["c","Another bag's torn!"]],
+ [["r","Chaba fixed the fan"],["C","…I just looked at it. It got better"]],
+ [["A","So sorry to ask, but may I borrow the fan?"],["f","That's the third one you've borrowed!"]],
+ [["A","Rin, am I glowing?"],["r","It's sweat"]],
+ [["A","Yes, Mum. Yes…"],["k","We heard that!"],["A","No, you didn't."]],
+ [["A","We're live, everyone smile!"],["c","I am smiling!"],["A","…Coach, is that a smile?"]],
+ [["B","Tabtim, a little quieter, please"],["T","This is me whispering!"]],
+ [["T","Chaba, say something, please!"],["C","…Please"]],
+ [["A","Chaba, smile!"],["C","…I smiled. Yesterday"]]];
+const CTALK_BEG=[
+ [["me",""],["m","Manager~ the sea misses Mali"]],
+ [["me",""],["k","Manager! When do we get to ride again?"]],
+ [["me",""],["f","Hey! Take us somewhere! …A fight's fine too!"]],
+ [["me",""],["r","The camp car hasn't moved in days… I'm only reporting it"]],
+ [["me",""],["p","…My bag's packed. In case anyone asks"]],
+ [["k","North!"],["m","South~"],["f","Let's do both!"]],
+ [["f","Fah polished the car for you!"],["c","Why wash it?"],["f","A clean car wants to be driven!"]],
+ [["m","Where do you want to go, Ploy~?"],["p","Anywhere, as long as someone else drives"]],
+ [["k","Rin, how far could we go?"],["r","That depends on the manager"]]];
+window.ctalkRG=(G,mood)=>{const o=[],R=G&&G.region;if(!R||!regionOn())return o;if(R.joined&&Object.keys(R.joined).length)o.push(CTALK_RG,CTALK_RG);if(R.galaDone&&!R.trip&&mood!=="night"&&gameWeek(G)>=(R.nextTripAbs||0))o.push(CTALK_BEG);return o;};
+
 /* v1.91.567 (Man, 28 Dec: "people should enjoy the road and the story of every province — the main quest for the belts, the side quests of the four champions, all the way to the last boss"):
    what is waiting where, on the map, at the pump, at the town gate and in one travel book. Nothing here decides anything; it reads what the chapter already knows. */
 const rgFace=(G,r)=>{const cid=(REGION.champId||{})[r]||RG_CID0[r];return G.F[cid]&&REGIONAL_IDS.includes(cid)?faceSrc(cid,"happy"):`${ASSET}${RG_CID0[r]}_happy_face.webp`;};
@@ -9335,6 +9717,9 @@ if(typeof ACT!=="undefined")ACT.rgcrs=d=>{const c=RM_CRIT[d.v];if(c)toast(`${c[2
 const RH_KEYS={rg:["rg_how","rg_sign","rg_first","rg_prov","rg_who","rg_fid","rg_go"],rs:["rs_sign","rs_fin","rs_ser"],rn:["rn_next"],re:["re_due"],rk:["rk_go","rk_row","rk_lic"],br:["br_go","br_land","br_in","br_staff","br_ord","br_mail"],fc:["fc_hire"]};
 const rhOff=g=>!!(G.rhSkip&&G.rhSkip[g]);
 const rhNew=k=>!gtDone(k)&&!rhOff(k.slice(0,2));
+/* v1.91.582 (Man, 29 Dec: "less teaching from Kru Daeng, not so often, in the week too"): what is left is where to tap, once, when something opens: the truck, the title series, the rookies' page, the branch page.
+   Everything that only explained (a waiting story, the next region, rookies, land, staff, orders, reports, foreign coaches) is gone: those pages say it themselves. Two lessons never come within four weeks of each other */
+const RH_GAP=4;function rhPace(r){if(!r)return r;const g=String(r.k).slice(0,2),w=gameWeek(G),L=G.rhLast;if(g!=="rs"&&g!=="rg"&&L&&L.g!==g&&w-L.w<RH_GAP)return null;if(!L||L.g!==g)G.rhLast={g,w};return r;}
 const rhBeen=R=>!!(R.trip||Object.keys(R.arrived||{}).length||(R.cups||[]).length||REGION.beltTotal(G)||rgEd(G)>1);
 const rhIdle=()=>!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&!UI.creator&&!UI.title&&!(G.pops&&G.pops.length);
 const rhTab=(k,key,t)=>({k:key,mode:"tap",sel:[`.tabs [data-act="tab"][data-v="${k}"]`],t});
@@ -9359,7 +9744,7 @@ if(typeof ACT!=="undefined")ACT.rghow=()=>{if(!G.region)return;REGION.css();UI.m
 
 /* ---------- the steps ---------- */
 function rhStep(){if(typeof G==="undefined"||!G||!G.region||G.casual||!regionOn()||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight||UI.title)return null;
-  const R=G.region,M=UI.modal,mt=M&&M.type;return rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhPlanner(R,mt)||rhRookie(M)||rhBranch(M,mt)||rhCoach(M);}
+  const R=G.region,M=UI.modal,mt=M&&M.type;return rhPace(rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhRookie(M)||rhBranch(M,mt));}
 /* the way to the travel map from wherever the player is: the button on the regional tab, or the signpost on the camp picture */
 function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,mode:"tap",sel:['.rg-path [data-act="rgtravel"]:not([disabled])'],t};
   if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[UI.campBack?".cbgo":".tripvan"],t};}
@@ -9378,12 +9763,6 @@ function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
   if(mt==="rgfin"){gtMark("rs_fin");return {k:"rs_open",mode:"tap",sel:['.modal [data-act="rgser"]'],t:"Tap <b>pick your title fighter</b>"};}
   if(mt==="rgser")return {k:"rs_ser",mode:"info",sel:[".modal .rg-pick"],t:"<b>The same fighter for all 3 bouts</b>, no changes. Pick whoever is most ready"};
   return null;}
-/* on the travel map: a champion's own story waiting in a province, then the next region opening */
-function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
-  if(rhNew("re_due")&&document.querySelector(".rm-pin.due")&&!UI.rgSel)return {k:"re_due",mode:"info",sel:[".rm-pin.due"],t:"A champion's face with <b>!</b> means <b>her story</b> goes on in that province"};
-  if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
-    return {k:"rn_next",mode:"info",sel:[`.rm-pin[data-r="${f===RG_ORDER[1]?RG_ORDER[0]:RG_ORDER[1]}"]`],t:"<b>The other 3 regions are open</b>. Go anywhere, or finish this one first"};}
-  return null;}
 /* the way to a page inside the camp tab */
 function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);
   if(!g||cur===sub)return null;if(!g[3].some(x=>x[0]===cur))return {k:key+"_g",mode:"tap",sel:[`[data-act="cgroup"][data-v="${grp}"]`],t:t2};
@@ -9392,27 +9771,12 @@ function rhRookie(M){if(M||rhOff("rk")||gtDone("rk_lic")||typeof rkOn!=="functio
   if(L.some(k=>k.mentor)||roster(G).some(f=>rkLic(f)>0)){RH_KEYS.rk.forEach(gtMark);return null;}
   if(!L.length)return null;const on=UI.tab==="camp"&&UI.csub==="rookie";
   if(!on)return rhNew("rk_go")?rhCamp("people","rookie","rk_go0","Your first <b>rookie</b> is here. Look in <b>Camp</b>","Tap <b>"+(CAMP_GROUPS.find(x=>x[0]==="people")[3].some(x=>x[0]===(UI.csub||"money"))?"Rookie":"People")+"</b>"):null;
-  gtMark("rk_go");if(rhNew("rk_row"))return {k:"rk_row",mode:"info",sel:[".rkpage .rkrow"],t:"Rookies <b>train and fight on their own</b>. With a mentor they grow faster"};
-  return {k:"rk_lic",mode:"info",sel:[".rkpage .rklic"],t:"A main fighter must <b>pass the licence exam</b> here before she can mentor"};}
+  RH_KEYS.rk.forEach(gtMark);return null;}
 function rhBranch(M,mt){if(rhOff("br")||gtDone("br_mail")||typeof brList!=="function"||(G.pops&&G.pops.length))return null;const L=brList(G),open=RG_ORDER.filter(r=>brCanOpen(G,r)),on=UI.tab==="camp"&&UI.csub==="branch";
   if(!L.length){if(!open.length||M||gtDone("br_land"))return null;
     if(!on)return rhNew("br_go")?rhCamp("biz","branch","br_go0","You can open a <b>branch camp</b> now. Look in <b>Camp</b>","Tap <b>"+(CAMP_GROUPS.find(x=>x[0]==="biz")[3].some(x=>x[0]===(UI.csub||"money"))?"Branch: ":"Business")+"</b>"):null;
-    gtMark("br_go");if(document.querySelector(".brpick"))return {k:"br_land",mode:"info",sel:[".brpick .brloc"],t:"In town: <b>more students, but expensive</b>. A village is cheap and roomy. You can't move later"};
-    return {k:"br_tour",mode:"tap",sel:[".brcard.new"],t:"Tap to <b>see the land</b>. It costs nothing yet"};}
-  if(L.length>1||L.some(r=>gameWeek(G)-(G.branch[r].open||0)>8)){["br_go","br_land","br_in","br_staff","br_ord","br_mail"].forEach(gtMark);return null;}
-  if(mt==="branch"){gtMark("br_in");const tab=UI.brTab||"fac";
-    if(rhNew("br_staff")&&tab!=="staff")return {k:"br_tab",mode:"tap",sel:['[data-act="brtab"][data-v="staff"]'],t:"A branch runs itself, but <b>hire people</b> first"};
-    if(rhNew("br_staff"))return {k:"br_staff",mode:"info",sel:['[data-brs="staff"]'],t:"<b>Teachers</b> bring students, <b>trainers</b> build fighters, the <b>manager</b> watches the money"};
-    if(rhNew("br_ord")&&tab!=="ord")return {k:"br_otab",mode:"tap",sel:['[data-act="brtab"][data-v="ord"]'],t:"Now tell the branch <b>what to focus on</b>"};
-    if(rhNew("br_ord"))return {k:"br_ord",mode:"info",sel:['[data-brs="ord"] .brords'],t:"Set a <b>focus</b> once and the branch follows it every week"};
-    return {k:"br_mail",mode:"info",sel:[".brstats"],t:"A <b>monthly report</b> comes to your mailbox. No need to check every week"};}
-  if(!M&&on&&rhNew("br_in"))return {k:"br_in0",mode:"tap",sel:[".brcard:not(.new)"],t:"The branch is open! Tap to look inside"};
-  return null;}
-/* foreign coaches open with the chapter: one line, only when the player is on the staff page */
-function rhCoach(M){if(M||!rhNew("fc_hire")||UI.tab!=="camp"||UI.csub!=="staff")return null;const K=Object.keys(STAFF).filter(k=>STAFF[k].tier==="intl");
-  if(!K.length||K.every(k=>staffLocked(G,k)))return null;if((G.staff||[]).some(k=>K.includes(k))){gtMark("fc_hire");return null;}
-  return {k:"fc_hire",mode:"info",sel:[`.cu-c:has([data-act="hirestaff"][data-v="${K[0]}"])`,`.staff:has([data-act="hirestaff"][data-v="${K[0]}"])`],t:"You can hire <b>foreign coaches</b> now. Pricey, but the whole camp trains better"};}
-
+    RH_KEYS.br.forEach(gtMark);return null;}
+  RH_KEYS.br.forEach(gtMark);return null;}
 {const _s=gtStep;gtStep=function(){let r=_s();if(r)return r;if(typeof onStage==="function"&&onStage())return null;/* v1.91.578: her hand came up over the road and the mini-games and shut them */try{r=rhStep();}catch(e){console.error(e);r=null;}return r;};}
 {const _k=ACT.gtskip;ACT.gtskip=function(){const g=gtCur&&String(gtCur.k).slice(0,2);if(g&&RH_KEYS[g]&&gtCur.k[2]==="_"){G.rhSkip=G.rhSkip||{};G.rhSkip[g]=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
 /* the rule card comes up once, the first quiet moment after the gala */
