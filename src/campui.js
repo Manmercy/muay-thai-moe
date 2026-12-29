@@ -5,8 +5,8 @@
    No price, effect, wage or unlock is changed. The shop sellers are new: they take a share of what they sell, never a weekly wage. */
 
 /* ---------- buildings ---------- */
-const CU_ART={gym:"bag_red",recovery:"fac_recovery",classroom:"fac_classroom",brand:"fac_brand",kitchen:"fac_kitchen",hill:"fac_hill",video:"fac_video",ring:"ring_red",clinic:"fac_clinic",shrine:"shrine_por_kae",van:"car_songthaew",sauna:"fac_sauna",lights:"pole",hall:"fac_hall",airgym:"fac_airgym"};
-const cuArt=(k,l)=>k==="brand"&&typeof csSignArt==="function"&&csSignArt(l)?`<img src="${csSignArt(l)}" alt="" draggable="false">`:k==="shop"&&typeof ofStall==="function"?ofStall("cusv"):k==="dorm"||CU_ART[k]?`<img src="${ASSET}camp/${caName(k==="dorm"?"dorm_"+Math.max(0,Math.min(5,l)):CU_ART[k])}.webp" alt="" draggable="false">`:`<span class="cu-ic">${(FAC_UI[k]||["🏠"])[0]}</span>`;
+/* v1.91.580: one drawing per level (fuName in campart.js); the promotion sign keeps the posters painted by code */
+const cuArt=(k,l)=>k==="brand"&&typeof csSignArt==="function"&&csSignArt(l)?`<img src="${csSignArt(l)}" alt="" draggable="false">`:FU[k]?`<img class="fu" src="${ASSET}camp/${caName(fuName(k,l))}.webp" alt="" draggable="false">`:`<span class="cu-ic">${(FAC_UI[k]||["🏠"])[0]}</span>`;
 const cuPips=(n,m)=>m>1?`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`:"";
 const cuFx=(k,l)=>{const U=FAC_UI[k]||[0,0,null];return l?(U[2]?U[2](l):FACILITIES[k].desc.split(" · ")[0]):"";};
 const CU_TAB=[["train","ฝึกซ้อม"],["rest","ฟื้นฟู"],["biz","รายได้"],["home","ที่พัก"],["prot","กันภัย"]];
@@ -16,7 +16,7 @@ const cuCan=k=>{const l=G.fac[k]||0;return l<facMax(G,k)&&!facLocked(G,k)&&G.cas
 function cuCamp(t){const lv=campLevel(G),a=CAMP_LV_STEPS[lv]||0,b=CAMP_LV_STEPS[lv+1],n=t??facTotal(G);if(lv>=CAMP_LV_MAX||b==null){const M=facTotalMax();return {lv,p:Math.max(3,Math.min(100,Math.round((n-a)/Math.max(1,M-a)*100))),left:0,tx:n>=M?"ครบทุกอย่าง":`${n}/${M} ขั้น`};}
   const left=Math.max(0,b-n);return {lv,p:Math.max(3,Math.min(100,Math.round((n-a)/(b-a)*100))),left,tx:left?`อีก ${left} ขั้น`:cuWait(lv+1)};}
 /* the steps are there but the level is not: say what it waits for (it used to say "highest level") */
-function cuWait(L){if(!campArcOk(G,L))return `รอ${CAMP_LV_ARC[L].t}`;const tm=campTeam(G);if(tm<CAMP_LV_TEAM[L])return `จ้างคนอีก ${CAMP_LV_TEAM[L]-tm}`;const r=Math.max(G.rep||0,G.repBest||0);if(r<CAMP_LV_REP[L])return `ชื่อเสียงอีก ${Math.ceil(CAMP_LV_REP[L]-r)}`;const b=(G.camp&&G.camp.beauty)||0;return b<CAMP_LV_BEAUTY[L]?`ความสวยอีก ${CAMP_LV_BEAUTY[L]-b}`:"";}
+function cuWait(L){if(!campArcOk(G,L))return `ต่อไป ${CAMP_LV_ARC[L].t}`;const tm=campTeam(G);if(tm<CAMP_LV_TEAM[L])return `จ้างคนอีก ${CAMP_LV_TEAM[L]-tm}`;const r=Math.max(G.rep||0,G.repBest||0);if(r<CAMP_LV_REP[L])return `ชื่อเสียงอีก ${Math.ceil(CAMP_LV_REP[L]-r)}`;const b=(G.camp&&G.camp.beauty)||0;return b<CAMP_LV_BEAUTY[L]?`ความสวยอีก ${CAMP_LV_BEAUTY[L]-b}`:"";}
 facPageHTML=function(){const C=cuCamp(),tabs=CU_TAB.filter(([g])=>cuList(g).some(k=>!facLocked(G,k)));let cur=tabs.some(x=>x[0]===UI.cuG)?UI.cuG:(tabs.find(([g])=>cuList(g).some(cuCan))||tabs[0])[0];
   const tile=k=>{const F=FACILITIES[k],l=G.fac[k]||0,m=facMax(G,k),lk=facLocked(G,k),full=l>=m,cost=full?0:F.cost[l];
     return `<div class="cut${l?"":" new"}${full?" full":""}${lk?" lock":""}" data-cu="${k}"><button class="cu-p" data-act="cuopen" data-v="${k}" aria-label="${F.name}">${cuArt(k,l)}${cuPips(l,m)}${l?"":`<em>ยังไม่สร้าง</em>`}</button><b>${F.name}</b><small>${full?cuFx(k,l):cuFx(k,l+1)}</small>

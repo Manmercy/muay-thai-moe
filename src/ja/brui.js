@@ -3,14 +3,14 @@
    · every building is a tile with its picture and plays the same building moment as our own camp · people are cards with a face, applicants walk in and say hello
    · standing orders are cards that say whether they suit the place · one line on top says what is worth doing next and takes you there · land is compared with pips, not a paragraph
    · the camp in the picture looks like its region, with the people we hired walking in it (Kru Daeng stays home) */
-const BU_ART={class:"fac_classroom",ring:"ring_red",yard:"bag_red"};
+const BU_FU={class:(l=>fuName("classroom",l*2)),ring:(l=>fuName("ring",l)),yard:(l=>fuName("gym",l)),dorm:(l=>fuName("dorm",Math.max(1,l)))};
 const BU_LOOK={north:{gate:"lanna",tree:"sakura",ring:"green",vehicle:"none"},isan:{gate:"painted",tree:"rachaphruek",ring:"orange",vehicle:"none"},central:{gate:"gold",tree:"plain",ring:"blue",vehicle:"none"},south:{gate:"bougain",tree:"lilawadee",ring:"plain",vehicle:"none"}};
 {const d0=decorChoice;decorChoice=function(G,s){return G&&G.brLook&&G.brLook[s]||d0(G,s);};}
 /* people from the regions' stories who are clearly men or older borrow a coach's sheet that fits; everyone else gets a drawn NPC of their own */
 const BU_ALLY={north:{mgr:"chaloem",coach:"tewan"},isan:{coach:"amnat"},south:{mgr:"jan",coach:"bunruean"},central:{mgr:"james"}};
 const buKey=(s,r,k)=>!s?"":s.nm?BU_ALLY[r]&&BU_ALLY[r][k]||`bra_${r}_${k}`:`br${s.f||0}_${s.k||0}_${s.p||0}`;
 {const a0=brArtG;brArtG=function(B){const g=a0(B);g.brLook=BU_LOOK[B.r];g.noCoach=1;g.staff=["mgr","coach","teacher"].filter(k=>brStaff(B,k)).map(k=>buKey(brStaff(B,k),B.r,k));return g;};}
-const buArt=(k,l)=>`<img src="${ASSET}camp/${k==="dorm"?"dorm_"+Math.max(1,Math.min(5,l)):BU_ART[k]}.webp" alt="" draggable="false">`;
+const buArt=(k,l)=>`<img src="${ASSET}camp/${BU_FU[k](l)}.webp" class="fu" alt="" draggable="false">`;
 const BU_FX={class:l=>`生徒数の上限 ${l*10}`,ring:l=>`選手が勝ちやすくなる`,yard:l=>`選手が早く強くなる`,dorm:l=>`選手数の上限 ${l*2}`};
 const buPips=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
 /* what is worth doing at this branch now: one line and where it leads */

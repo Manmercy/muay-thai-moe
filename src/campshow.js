@@ -36,7 +36,7 @@ const csHold=o=>({...o,hold:1,t:0,it:o.it.map(i=>({...i,t:Infinity})),lt:o.lv?In
 /* the level a part of the picture is drawn at just now */
 const csLv=(SH,k,v)=>{const i=SH&&SH.it.find(q=>q.k===k);return i&&SH.t<i.t+CS_H?i.a:v;};
 const csIt=(SH,k)=>SH&&SH.it.find(q=>q.k===k)||null;
-const csName={shrine:"shrine_por_kae",brand:"sign",lights:"pole",gym:"beam"},csKey=n=>n.startsWith("dorm_")?"dorm":n.startsWith("fac_")?n==="fac_hill"?"hill":n.slice(4):n==="trail"?"hill":Object.keys(csName).find(k=>csName[k]===n)||null;
+const csName={shrine:"shrine_por_kae",brand:"sign",lights:"pole",gym:"beam"},csKey=n=>n.startsWith("dorm_")?"dorm":n.startsWith("fu_")?n.split("_")[1]:n.startsWith("fac_")?n==="fac_hill"?"hill":n.slice(4):n==="trail"?"hill":Object.keys(csName).find(k=>csName[k]===n)||null;
 /* one sprite, wrapped in its moment. draw() paints it at rest */
 function csDraw(ctx,S,SH,k,x,bot,w,h,draw,EX){const i=csIt(SH,k);if(!i){draw();return;}const u=SH.t-i.t;
   if(u<0){if(i.a)draw();return;}

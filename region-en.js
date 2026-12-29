@@ -7697,14 +7697,14 @@ if(typeof POP_DYN!=="undefined")POP_DYN.br_open=G=>{const L=RG_ORDER.filter(r=>b
    · every building is a tile with its picture and plays the same building moment as our own camp · people are cards with a face, applicants walk in and say hello
    · standing orders are cards that say whether they suit the place · one line on top says what is worth doing next and takes you there · land is compared with pips, not a paragraph
    · the camp in the picture looks like its region, with the people we hired walking in it (Kru Daeng stays home) */
-const BU_ART={class:"fac_classroom",ring:"ring_red",yard:"bag_red"};
+const BU_FU={class:(l=>fuName("classroom",l*2)),ring:(l=>fuName("ring",l)),yard:(l=>fuName("gym",l)),dorm:(l=>fuName("dorm",Math.max(1,l)))};
 const BU_LOOK={north:{gate:"lanna",tree:"sakura",ring:"green",vehicle:"none"},isan:{gate:"painted",tree:"rachaphruek",ring:"orange",vehicle:"none"},central:{gate:"gold",tree:"plain",ring:"blue",vehicle:"none"},south:{gate:"bougain",tree:"lilawadee",ring:"plain",vehicle:"none"}};
 {const d0=decorChoice;decorChoice=function(G,s){return G&&G.brLook&&G.brLook[s]||d0(G,s);};}
 /* people from the regions' stories who are clearly men or older borrow a coach's sheet that fits; everyone else gets a drawn NPC of their own */
 const BU_ALLY={north:{mgr:"chaloem",coach:"tewan"},isan:{coach:"amnat"},south:{mgr:"jan",coach:"bunruean"},central:{mgr:"james"}};
 const buKey=(s,r,k)=>!s?"":s.nm?BU_ALLY[r]&&BU_ALLY[r][k]||`bra_${r}_${k}`:`br${s.f||0}_${s.k||0}_${s.p||0}`;
 {const a0=brArtG;brArtG=function(B){const g=a0(B);g.brLook=BU_LOOK[B.r];g.noCoach=1;g.staff=["mgr","coach","teacher"].filter(k=>brStaff(B,k)).map(k=>buKey(brStaff(B,k),B.r,k));return g;};}
-const buArt=(k,l)=>`<img src="${ASSET}camp/${k==="dorm"?"dorm_"+Math.max(1,Math.min(5,l)):BU_ART[k]}.webp" alt="" draggable="false">`;
+const buArt=(k,l)=>`<img src="${ASSET}camp/${BU_FU[k](l)}.webp" class="fu" alt="" draggable="false">`;
 const BU_FX={class:l=>`Max students: ${l*10}`,ring:l=>`Fighters win more easily`,yard:l=>`Fighters improve faster`,dorm:l=>`Max fighters: ${l*2}`};
 const buPips=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
 /* what is worth doing at this branch now: one line and where it leads */
@@ -10123,7 +10123,7 @@ Object.assign(ACT,{mgdrive:d=>{const p=d.v,k=RG_STG[p];if(!k||!G.region||G.regio
    Sixteen of his thirty-six letters, one in every province, each a card with its own picture. The stage of that province gives it: level 3 cleared, or the duel won.
    Every address was misread at the post office, that is why it lies there. A card joins the game only when its picture is in a/ (LET_READY), so nothing is promised that cannot be shown.
    let_surin is the card at the end of the quest. Codex brief: 01_Source_Art/Events_2027_Art_Brief/BRIEF.md, section B2 */
-const LET_READY=["suphan","buriram"];
+const LET_READY=["chiangrai","nan","lampang","uttaradit","udon","suphan","khonkaen","ubon","lopburi","phetchaburi","chanthaburi","surat","chumphon","nakhonsi","songkhla","buriram"]; /* v1.91.580: Codex drew the last fourteen */
 const LET_LV=3,letId=p=>"let_"+p;
 /* the stage's condition, for the one line under the levels */
 const letDone=(G,p)=>{const k=RG_STG[p],s=MGR.rec(G,k).s;return MGR.L[k].lv?s.slice(LET_LV-1).some(v=>v>0):s.some(v=>v>1);};

@@ -3,7 +3,7 @@
    Sixteen of his thirty-six letters, one in every province, each a card with its own picture. The stage of that province gives it: level 3 cleared, or the duel won.
    Every address was misread at the post office, that is why it lies there. A card joins the game only when its picture is in a/ (LET_READY), so nothing is promised that cannot be shown.
    let_surin is the card at the end of the quest. Codex brief: 01_Source_Art/Events_2027_Art_Brief/BRIEF.md, section B2 */
-const LET_READY=["suphan","buriram"];
+const LET_READY=["chiangrai","nan","lampang","uttaradit","udon","suphan","khonkaen","ubon","lopburi","phetchaburi","chanthaburi","surat","chumphon","nakhonsi","songkhla","buriram"]; /* v1.91.580: Codex drew the last fourteen */
 const LET_LV=3,letId=p=>"let_"+p;
 /* the stage's condition, for the one line under the levels */
 const letDone=(G,p)=>{const k=RG_STG[p],s=MGR.rec(G,k).s;return MGR.L[k].lv?s.slice(LET_LV-1).some(v=>v>0):s.some(v=>v>1);};
