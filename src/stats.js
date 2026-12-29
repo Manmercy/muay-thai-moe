@@ -17,7 +17,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   const mobile=(window.matchMedia&&matchMedia("(pointer:coarse)").matches)||/Mobi|Android|iPhone/.test(ua);
   const base=()=>{const p={distinct_id:aid,$session_id:sid,v:typeof VERSION!=="undefined"?VERSION:"",lang:window.LANG||"th",
       device:mobile?"mobile":"desktop",os,app:inapp,$screen_width:screen.width,$screen_height:screen.height,$current_url:location.origin+location.pathname,$lib:"mtm"};
-    if(typeof G!=="undefined"&&G&&G.player){p.season=G.season||1;p.week=G.week;p.weeks_played=typeof gameWeek==="function"?gameWeek(G):null;p.slot=UI&&UI.slot;p.mode=G.casual?"quick":G.trial?"trial":"story";if(G.casual)p.girl=G.casual.pick;p.dust=G.dust||0; /* v1.91.435: star dust balance on every event */
+    if(typeof G!=="undefined"&&G&&G.player){p.season=G.season||1;p.week=G.week;p.weeks_played=typeof gameWeek==="function"?gameWeek(G):null;p.slot=UI&&UI.slot;p.mode=G.casual?"quick":G.trial?"trial":"story";if(G.demo)p.demo=G.demo.r||null; /* v1.91.587 */if(G.casual)p.girl=G.casual.pick;p.dust=G.dust||0; /* v1.91.435: star dust balance on every event */
       if(G.region){const R=G.region;p.rg_belts=Object.values(R.belts||{}).reduce((x,b)=>x+Object.keys(b||{}).length,0);p.rg_cups=(R.cups||[]).length;p.rg_joined=Object.keys(R.joined||{}).length;} /* v1.91.550 */}
     return p;};
   const send=(beacon)=>{if(!q.length)return;const body=JSON.stringify({api_key:STATS_KEY,batch:q});q=[];
@@ -155,7 +155,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
       let n=null;if(k==="belt"&&x.dest){g.flags=g.flags||{};const S=g.flags.stRg=g.flags.stRg||{t:0};S.a=S.a||{};n=S.a[x.dest]=(S.a[x.dest]||0)+1;}return {k,n,w:c.w||0,l:c.l||0,trip:R.trip?R.trip.car:null};},
     after:(r,p,a)=>{if(!p)return;const [g,b,ret,F]=a,x=b.region||{},me=g.F[b.a]||{},op=g.F[b.b]||{},lv=f=>{try{return typeof lvOf==="function"?lvOf(f):f.lvl;}catch(e){return f.lvl||null;}},ov=f=>{try{return Math.round(ovr(f.a)*10)/10;}catch(e){return null;}},rs=F&&F.result||{};
       track("region_fight",{kind:p.k,region:x.r||null,province:x.dest||null,result:ret&&ret.res==="W"?"win":ret&&ret.res==="L"?"lose":"draw",how:String(rs.type||"points").slice(0,30),round:rs.round||(F&&F.round)||null,try_n:p.n,bout_n:x.series||x.lr||null,series_w:x.series?p.w:null,series_l:x.series?p.l:null,member:x.nlfinal||x.nlleg||null,
-        fighter:b.a,fighter_lv:lv(me),fighter_ovr:ov(me),fatigue:Math.round(me.fatigue||0),opp:String(b.b||"").slice(0,24),opp_lv:lv(op),opp_ovr:ov(op),weeks_in:gameWeek(g)-(g.region.startAbs||0)});}});
+        fighter:b.a,fighter_lv:lv(me),fighter_ovr:ov(me),fatigue:Math.round(me.fatigue||0),taped:typeof scouted==="function"?!!scouted(b.b):null,opp:String(b.b||"").slice(0,24),opp_lv:lv(op),opp_ovr:ov(op),weeks_in:gameWeek(g)-(g.region.startAbs||0)});}});
   /* 2. relationships: dates, gifts and every heart level gained */
   wrapAct("date",d=>{const f=G.F[d.id];track("date",{girl:d.id,activity:d.v,heart:f&&typeof heartLv==="function"?heartLv(f).lv:null});});
   wrapFn("giveGift",{before:(g,id,it)=>({tier:typeof giftTier==="function"?giftTier(id,it):null,bond:g.F[id]?g.F[id].bond||0:0}),

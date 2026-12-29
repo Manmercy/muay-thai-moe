@@ -742,7 +742,7 @@ function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
   return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
 function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),HS={met:{},n:0};return [
- {tr:1,n:"nar",bg:"gala",t:"拳馆的车停在曼谷市中心的饭店前，那伽能量饮料的看板有三层楼高，绿金色的那伽盘着身子昂首立在正中央"},
+ {tr:1,n:"nar",bg:"gala",t:"车子停在曼谷市中心的饭店前，那伽能量饮料的看板有三层楼高，绿金色的那伽盘着身子昂首立在正中央"},
  {n:"nar",t:"跟真人一样大的那伽吉祥物站在门口挥手，每有客人经过，就打两下空拳给人看"},
  {n:"coach",t:"我上次穿西装是孙子剃度的时候……领口勒得要命"},
  ...rgIf(fah,[{n:"fah",f:"flustered",l:"casual",t:"不是说只是宴会吗！为什么大家穿得像去喝喜酒，珐可是穿运动服来的！"}]),
@@ -814,7 +814,7 @@ function rgCup1(G,r){const cid=RG_CID[r],rin=rgIn(G,"rin"),R=G.region,L=RG_C1_CA
    คำเมือง lines are drafts for Man to check. The other regions follow in rounds 7–9 (same hooks). */
 const RG_ARRIVE={
  north:(G,D)=>{const top=rgTopGirl(G),kati=rgInT(G,"kati"),me=G.F[(G.region.trip||{}).fid];return [
-  {n:"nar",bg:"gas_station",t:`拳馆的车在进入${D.name}前的最后一个加油站停下来加油，雾还低低地浮在山上`},
+  {n:"nar",bg:"gas_station",t:`车子在进入${D.name}前的最后一个加油站停下来加油，雾还低低地浮在山上`},
   {n:"nar",t:"咖啡店前停着一辆旧机车，一个粉红头发的女孩紧紧抱着大藤篮站着"},
   {n:"baibua",f:"happy",l:"casual",t:"到了呢！我听说诗里猜拳馆要来收集北部的腰带，就骑车来等你们了"},
   {n:"baibua",f:"happy",l:"casual",t:"吃饭了吗？我从四点就开始包糯米粽，每个人都有份。"},
@@ -950,7 +950,7 @@ RG_CHAT.tabtim=[
 CHAT.tabtim=RG_CHAT.tabtim;
 /* v1.90 round 8: the South in full — Chaba's sidecar at the bus terminal, Mali's home at Chaiya and the pier at Don Sak (Mali's story), a richer visit, the letter after the cup and Chaba's chats. Southern lines are drafts for a native speaker to check. */
 RG_ARRIVE.south=(G,D)=>{const top=rgTopGirl(G),mali=rgInT(G,"mali"),me=G.F[(G.region.trip||{}).fid];return [
-  {n:"nar",bg:"bus_terminal",t:"开了一整夜的车，拳馆的车在天刚亮时停进客运站，出口旁只停着一辆褪色的边车机车"},
+  {n:"nar",bg:"bus_terminal",t:"赶了一整夜的路，车子在天刚亮时停进客运站，出口旁只停着一辆褪色的边车机车"},
   {n:"chaba",f:"happy",l:"casual",t:"……住处在巷子里，大车进不去，坐边车，一次一个"},
   {n:"nar",t:"查芭指着边车座位，然后只看着经理一个人，什么都没解释",choice:[
     {t:"照查芭指的坐上去",fx:G2=>rgMeet(G2,"chaba",2),then:[{n:"nar",t:"查芭骑得比该有的速度还慢，一路上一句话都没说，可是每个坑洞都闪开了"}]},
@@ -1016,7 +1016,7 @@ CHAT.chaba=RG_CHAT.chaba;
 /* v1.90 round 9: the Central Plains in full — Alicia's live stream on the first trip, Lopburi's monkeys, the draft Naka League contract (Rin's story) at Suphan, a richer visit, her post after the cup and Alicia's chats. */
 RG_ARRIVE.central=(G,D)=>{const rin=rgInT(G,"rin"),me=G.F[(G.region.trip||{}).fid];G.region.alClip=1; /* v1.91.274 (Man): Mr. Krit's cut clip — she starts out set against Sirichai */
  const A=rgLine("alicia");return [
-  {n:"nar",bg:"camp_hanuman",t:`在前往${D.name}的路上，拳馆的车在华富里哈努曼拳馆前被拦了下来，环形灯和自拍棒上的镜头都架好了，却没有开直播`},
+  {n:"nar",bg:"camp_hanuman",t:`在前往${D.name}的路上，车子在华富里哈努曼拳馆前被拦了下来，环形灯和自拍棒上的镜头都架好了，却没有开直播`},
   A("pout","是诗里猜拳馆吧，我是哈努曼拳馆的艾丽西亚，不用下车，我不会讲很久"),
   {n:"npc",who:"吉先生 私人经纪人",img:"krit",t:"艾丽西亚可是全国女子泰拳的门面，贵拳馆经理说过的那句话，她没办法当没听到"},
   A("pout","我看过你的访问影片了，就是那句：“女拳手能卖，是靠脸蛋”"),
@@ -1512,7 +1512,7 @@ const RG_DATEP={};
  const book=(G,r)=>{const n=rgProvN(G,r);return n>=4?[B("happy","四页都齐了……剩下最后一页，爸爸写了标题，却从来没贴过票：“清迈”，那一页，我会在我家的擂台等经理"),{n:"nar",t:"拜布爸爸的擂台手册，集齐 4/4 页"}]
    :[{n:"nar",t:`拜布爸爸的擂台手册 ${n}/4 页 · 剩下的页，拜布会在抵达该府时打开给你看`}];};
  RG_PROV.chiangrai=(G,D)=>{const opp=REGION.oppName(G,"chiangrai"),kati=rgInT(G,"kati");return {
-  meet:[{n:"nar",bg:"hill",t:"拳馆的车转进清莱，天空清朗到看得见最远的山，白庙前的停车场上，只有一个人站着挥舞粉红手帕"},
+  meet:[{n:"nar",bg:"hill",t:"车子转进清莱，天空清朗到看得见最远的山，白庙前的停车场上，只有一个人站着挥舞粉红手帕"},
    B("happy","清莱到了！我从七点就在等……没有等很久啦，才三个小时"),
    ...rgProvTip(G,"chiangrai",[B("happy",`${opp}是这附近寺庙的弟子，绝招叫白庙之肘，像寺庙一样洁白，却像玻璃一样锋利`),B("happy","第一回合她会等我们先进去，先别急哦")],"拜布")],
   body:[{n:"nar",bg:"whitetemple",t:"拜布带大家走过白色的桥进入寺庙，阳光照在玻璃上，整座佛殿闪闪发亮，她在树下的长椅停下，从篮子里拿出一本旧布面手册"},
@@ -1695,7 +1695,7 @@ const RG_DATEP={};
  const chime=(G)=>{const n=rgProvN(G,"south");return n>=4?[C("happy","……四个，齐了"),C("flustered","要在普吉串绳子……经理，来帮忙串，来抢奖杯的时候"),{n:"nar",t:"查芭的贝壳风铃，集满 4/4 个"}]
    :[{n:"nar",t:`查芭的贝壳风铃 ${n}/4 个 · 下一个在其他府等着`}];};
  RG_PROV.chumphon=(G,D)=>{const opp=REGION.oppName(G,"chumphon");return {
-  meet:[{n:"nar",bg:"phuket_beach",t:"早晨的通瓦兰海滩，褪色的边车机车停在沙滩上，查芭蹲在水边，直到拳馆的车停好才转过头来"},
+  meet:[{n:"nar",bg:"phuket_beach",t:"早晨的通瓦兰海滩，褪色的边车机车停在沙滩上，查芭蹲在水边，直到车子停好才转过头来"},
    C("happy","……到了，春蓬，南部的门户"),
    ...rgProvTip(G,"chumphon",[C("happy",`${opp}用海鸥俯冲踢……从上面扑下来，很快`),C("happy","……可是扑下来就得再飞起来，她飞起来的时候，进去")],"查芭")],
   body:[{n:"nar",t:"查芭弯腰捡起一枚橘粉色的贝壳，用海水洗干净，举起来对着阳光看"},
@@ -1871,7 +1871,7 @@ const RG_SIDE={
    {n:"baibua",f:"sad",l:"casual",t:"爸爸膝盖还在痛，却要起身出去，我拦不住他"}],
   go:"“在那里等着，我们拳馆马上过去”",no:"“今晚大家都很累，对不起”",
   noT:G=>[{n:"baibua",f:"sad",l:"casual",t:"……没关系，我懂，拳馆本来就要先照顾自己的人"},{n:"nar",t:"拜布先挂了电话，电话那头还听得到叫骂声"}],
-  arrive:G=>[{n:"nar",bg:"camp_buatasao",t:"天还红着的时候，拳馆的车转进莲花他绍的巷子，五六个穿黑皮衣的男人围着被喷上红漆的按摩店招牌"},
+  arrive:G=>[{n:"nar",bg:"camp_buatasao",t:"天还红着的时候，车子转进莲花他绍的巷子，五六个穿黑皮衣的男人围着被喷上红漆的按摩店招牌"},
    {n:"npc",who:"金龙手下",t:"你们哪来的拳馆，这里不关你们的事"},
    {n:"baibua",f:"angry",l:"casual",t:"我家的地不卖！谁想要，就上拳馆后面的擂台自己来拿！"},
    {n:"npc",who:"龙哥",t:"好啊，三场，全赢了我就先退，输一场，我们每天晚上都来，来到你爸签字为止"},
@@ -5974,7 +5974,7 @@ const RW_TRIP={
   rwN("天还没亮，看管擂台的崔叔打电话来，声音跟那天不一样"),
   rwP("崔叔","经理……我孙女八岁，她在电视上看到你们拳馆，说想打拳，昨天我带她去擂台"),
   rwP("崔叔","她已经看得懂牌子了，她问我：“外公，为什么我要用钻的？”……我答不出来"),
-  rwN("回程时，没有人提议，拳馆的车却自己转往寺庙旁的那座擂台，一个绑着双马尾的小女孩站在牌子前，手里抓着比脸还大的拳套",{bg:"temple_dusk"}),
+  rwN("回程时，没有人提议，车子却自己转往寺庙旁的那座擂台，一个绑着双马尾的小女孩站在牌子前，手里抓着比脸还大的拳套",{bg:"temple_dusk"}),
   rwP("米米","姐姐，姐姐也要用钻的吗"),
   rwN(`${L}蹲下来跟她平视，然后回头看经理`,{choice:[
    {t:`${L}牵着小妹妹，跨过最上面的围绳`,fx:rwPick("w6","over",g?rwB([g],4):rwMor(4)),then:[
@@ -9521,6 +9521,8 @@ const rtEvCrew=S=>new Set([...S.riders,...(!G||roadCoachIn(G)?["coach"]:[]),"nar
 Object.assign(ROAD,{
  rtEvent(i){const S=this.st,m=S.marks[i],E=RT_EVS.find(e=>e.i===m.ev);if(!E||!document.querySelector("#roadtrip .rtw")){this.rtOn(i);return;}S.hold=1;S.f=m.i/S.road.N;S.fv=0;RMK.sfx("rgbrake");RAMB.low(.3);buzz&&buzz(24);
   S.ev={E,i,t0:performance.now(),q:[{n:E.w?"w":"nar",t:E.t}],k:0,ask:1,frz:performance.now()-S.t0};const c=document.querySelector("#roadtrip .rtscn");if(c&&!RMK.calm())mcAnim(c,[{translate:"0 0"},{translate:"9px 2px",offset:.2},{translate:"-5px -1px",offset:.5},{translate:"2px 0",offset:.8},{translate:"0 0"}],{duration:300,easing:"steps(6)"});
+  /* v1.91.587: once the answer is given, a tap on the picture moves on too, not only on the text box */
+  if(c)c.onclick=e=>{const V=this.st&&this.st.ev;if(!V||V.ask||e.target.closest("[data-rd]"))return;e.stopPropagation();this.next();};
   document.getElementById("roadtrip").classList.add("rtevon");this.rtEvSay();},
  rtEvSay(){const S=this.st,V=S.ev,l=V.q[V.k],e=document.querySelector("#roadtrip .rtsay");if(!e||!l)return;const sp=l.n.startsWith("sp:"),npc=l.n==="w"||sp,who=l.n!=="nar"&&!npc,nm=npc?(sp?l.n.slice(3):V.E.w||""):who?rtNm(l.n):"",im=l.n==="coach"?faceSrc("coach","happy"):who?faceSrc(l.n,l.f||"happy","casual"):"";
   const last=V.k===V.q.length-1,O=last&&V.ask?V.opt||V.E.o.map(o=>o[0]):null;e.classList.toggle("nar",!who&&!npc);e.classList.toggle("npc",npc);e.classList.toggle("evq",!!O);
@@ -10072,7 +10074,7 @@ Object.assign(REGION,{
    Ships last inside region.js, because the chapter's own functions only exist once that file has loaded (stats.js runs long before it, so none of
    the regional buttons were ever counted). Reads the game, never changes it: the only thing kept in the save is G.flags.stRg (a few counters).
    Events: region_step · region_belt · region_cup · region_champ · region_trip · region_tap · region_story · region_final · region_duel · region_folk ·
-   region_camp (branches, rookies' licences) · region_state (one full line every 4 game weeks) · date (activity "hang") · champ_offer / champ_join.
+   region_road (events, stops, skip) · region_mini · region_two · region_camp (branches, rookies' licences) · region_state (one full line every 4 game weeks) · date (activity "hang") · champ_offer / champ_join.
    The bouts themselves (region_fight) and the opening are sent from stats.js. */
 (function(){
   if(typeof window==="undefined"||!window.MTM_STATS||!MTM_STATS.track||typeof REGION==="undefined")return;
@@ -10084,13 +10086,13 @@ Object.assign(REGION,{
   const lvl=f=>E(()=>typeof lvOf==="function"?lvOf(f):f.lvl);
 
   /* ---------- 1. what the chapter looks like now, and what changed since the last look ---------- */
-  const snap=()=>{const R=G.region,o={gala:R.galaDone?1:0,ed:R.edition||1,belts:{},champ:{},visit:{},cups:(R.cups||[]).slice(),offers:(R.offers||[]).slice(),sign:R.joinPend?R.joinPend.cid:null,joined:Object.keys(R.joined||{}),ep:{},way:Object.keys((R.way&&R.way.done)||{}),fin:R.final?(R.final.won?"won":"open"):null};
+  const snap=()=>{const R=G.region,o={gala:R.galaDone?1:0,ed:R.edition||1,belts:{},champ:{},visit:{},cups:(R.cups||[]).slice(),offers:(R.offers||[]).slice(),sign:R.joinPend?R.joinPend.cid:null,joined:Object.keys(R.joined||{}),ep:{},way:Object.keys((R.way&&R.way.done)||{}),two:Object.fromEntries(Object.entries(R.two||{}).map(([k,x])=>[k,x&&x.s||null])),fin:R.final?(R.final.won?"won":"open"):null};
     for(const r of RG_ORDER){for(const p in (R.belts||{})[r]||{})o.belts[p]=r;const c=(R.champ||{})[r]||{};o.champ[r]=c.state||"locked";o.visit[r]=c.visit||null;const s=(R.ep||{})[r];if(s){for(const k in s.done||{})o.ep[r+"."+k]=1;if(s.fin)o.ep[r+".fin"]=1;if(s.inv)o.ep[r+".invite"]=1;}}return o;};
   let ref=null,last=null;
   const look=()=>{const G0=g();if(!G0||!G0.player){ref=null;return;}const n=snap();if(ref!==G0){ref=G0;last=n;return;}const o=last;last=n;const R=G0.region,w={weeks_in:inWk()};
     if(n.ed!==o.ed)track("region_step",{step:"edition",n:n.ed,...w});
     if(n.gala&&!o.gala)track("region_step",{step:"gala",...w});
-    for(const p in n.belts)if(!o.belts[p])track("region_belt",{province:p,region:n.belts[p],belts_total:Object.keys(n.belts).length,belts_region:Object.values(n.belts).filter(x=>x===n.belts[p]).length,tries:(F().a||{})[p]||1,trips:F().t,...w});
+    for(const p in n.belts)if(!o.belts[p]&&!(G0.demo&&!F().t))/* the two belts a demo camp is lent are not wins */track("region_belt",{province:p,region:n.belts[p],belts_total:Object.keys(n.belts).length,belts_region:Object.values(n.belts).filter(x=>x===n.belts[p]).length,tries:(F().a||{})[p]||1,trips:F().t,...w});
     for(const r of RG_ORDER){const c=(R.champ||{})[r]||{};if(n.champ[r]!==o.champ[r])track("region_champ",{region:r,girl:RG_CID0[r],from:o.champ[r],to:n.champ[r],wins:c.w||0,losses:c.l||0,series_lost:c.tries||0,fighter:c.fid||null,...w});
       if(n.visit[r]!==o.visit[r])track("region_champ",{region:r,girl:RG_CID0[r],visit:n.visit[r],...w});}
     for(const r of n.cups)if(!o.cups.includes(r))track("region_cup",{region:r,n:n.cups.length,trips:F().t,...w});
@@ -10099,6 +10101,7 @@ Object.assign(REGION,{
     for(const c of n.joined)if(!o.joined.includes(c))track("champ_join",{girl:c,n:n.joined.length,...w});
     for(const k in n.ep)if(!o.ep[k]){const [r,id]=k.split(".");track("region_story",{region:r,ep:id,result:id==="invite"?"invite":"won",...w});}
     for(const k of n.way)if(!o.way.includes(k))track("region_scene",{id:k,...w});
+    for(const c in n.two)if(n.two[c]!==o.two[c])track("region_two",{girl:c,from:o.two[c]||null,to:n.two[c],...w}); /* two at once: calm · away · … (rgd_charm.js) */
     if(n.fin&&n.fin!==o.fin)track("region_final",{at:n.fin,tries:R.final.tries||0,...w});};
   if(typeof save==="function")on(window,"save",{after:look});
   setInterval(()=>{try{look();}catch(e){}},3000);
@@ -10109,6 +10112,16 @@ Object.assign(REGION,{
       party:(T.party||[]).join(","),party_n:(T.party||[]).length,coach:!T.noCoach,weeks_in:inWk()});}});
   on(REGION,"cancel",{after:r=>{if(r)track("region_trip",{at:"cancel",weeks_in:inWk()});}});
   if(typeof ROAD!=="undefined"&&typeof ROAD.open==="function"){const o=ROAD.open;ROAD.open=function(dest,opts){const t=Date.now();try{S.ctx("trip:"+dest);if(opts&&typeof opts.onArrive==="function"){const cb=opts.onArrive;opts={...opts,onArrive:function(){try{track("region_trip",{at:"arrive",province:dest,road_s:Math.round((Date.now()-t)/1000),weeks_in:inWk()});}catch(e){}return cb.apply(this,arguments);}};}}catch(e){}return opts===undefined?o.call(this,dest):o.call(this,dest,opts);};}
+  /* v1.91.587 (Man, 29 Dec: "is every part of the chapter counted, the demo too?"): what happens on the road — the event and the answer, each stop played or passed, "skip" */
+  if(typeof ROAD!=="undefined"){const live=S=>S&&S.phase==="drive"&&!S.demo,road=(S,at,p)=>track("region_road",{at,province:S.dest,region:S.r,car:S.plan&&S.plan.car||null,...p,weeks_in:inWk()});
+    on(ROAD,"rtEvGo",{before:function(){const S=this.st,V=live(S)&&S.ev;return V&&V.ask?{id:V.E.i,pet:V.pet||null,at:V.at,cash:G.cash}:null;},after:function(r,pre,a){const S=this.st,V=pre&&S&&S.ev,j=+a[0];if(!V)return;
+      if(pre.pet)road(S,"pet",{id:pre.pet,pick:j,adopted:j<((typeof PET_NAMES!=="undefined"&&PET_NAMES[pre.pet])||[]).length});else if(V.at!==pre.at)road(S,"event",{id:pre.id,pick:j,of:V.E.o.length,cash_delta:Math.round(G.cash-pre.cash)});}});
+    on(ROAD,"rtPaid",{after:function(r,pre,a){if(live(this.st))road(this.st,"stop",{id:a[1],result:"play",n:(a[0]||{}).n||0,coin:Math.round((a[0]||{}).coin||0)});}});
+    on(ROAD,"act",{before:function(a){const S=this.st;if(!live(S))return;if(a==="pass")road(S,"stop",{id:(S.marks[S.s]||{}).g||null,result:"pass"});else if(a==="skip")road(S,"skip",{pct:Math.round((S.f||0)*100)});}});}
+  on(window,"rlBeg",{before:()=>{S.ctx("beg");}}); /* "take us travelling!": the answer itself is a story_choice */
+  /* the champions' own mini-games inside their stories (on the map they are stages: mg_stage) */
+  for(const [id,o,k] of [["massage",typeof RG_MAS!=="undefined"&&RG_MAS,1],["rocket",typeof RG_RKT!=="undefined"&&RG_RKT,0],["sail",typeof RG_SAIL!=="undefined"&&RG_SAIL,0],["sing",typeof RG_SING!=="undefined"&&RG_SING,0]])if(o&&typeof o.open==="function"){const f=o.open;o.open=function(){const a=[...arguments],cb=a[k],t=Date.now();
+    if(typeof cb==="function"&&!(typeof MGR!=="undefined"&&MGR.on))a[k]=function(q){try{track("region_mini",{game:id,score:typeof q==="number"?+q.toFixed(2):q==null?null:+!!q,s:Math.round((Date.now()-t)/1000),weeks_in:inWk()});}catch(e){}return cb.apply(this,arguments);};return f.apply(this,a);};}
   let tripT=0;on(REGION,"hotel",{before:()=>{tripT=Date.now();}});
   on(REGION,"home",{before:(G0,T)=>T,after:(r,T)=>{if(!T||!T.shopDone||T.__stH)return;T.__stH=1;track("region_trip",{at:"home",province:T.dest,won:!!T.won,town_s:tripT?Math.round((Date.now()-tripT)/1000):null,weeks_in:inWk()});}});
 

@@ -458,7 +458,7 @@ function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
   return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
 function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),HS={met:{},n:0};return [
- {tr:1,n:"nar",bg:"gala",t:"The camp's van pulls up in front of a hotel in the middle of Bangkok. A Naga Energy Drink banner three storeys high hangs above, a green-gold naga coiled at the centre, head raised high."},
+ {tr:1,n:"nar",bg:"gala",t:"Our ride pulls up in front of a hotel in the middle of Bangkok. A Naga Energy Drink banner three storeys high hangs above, a green-gold naga coiled at the centre, head raised high."},
  {n:"nar",t:"A life-size naga mascot waves at the door. Every time a guest walks past, it throws two punches at the air."},
  {n:"coach",t:"The last time I wore a suit was my nephew's ordination… This collar's strangling me."},
  ...rgIf(fah,[{n:"fah",f:"flustered",l:"casual",t:"You said it was a party! Why is everyone dressed for a wedding? Fah came in a tracksuit!"}]),
@@ -530,7 +530,7 @@ function rgCup1(G,r){const cid=RG_CID[r],rin=rgIn(G,"rin"),R=G.region,L=RG_C1_CA
    คำเมือง lines are drafts for Man to check. The other regions follow in rounds 7–9 (same hooks). */
 const RG_ARRIVE={
  north:(G,D)=>{const top=rgTopGirl(G),kati=rgInT(G,"kati"),me=G.F[(G.region.trip||{}).fid];return [
-  {n:"nar",bg:"gas_station",t:`The camp's van stops for fuel at the last petrol station before ${D.name}. Mist still hangs low over the mountains.`},
+  {n:"nar",bg:"gas_station",t:`Our ride stops for fuel at the last petrol station before ${D.name}. Mist still hangs low over the mountains.`},
   {n:"nar",t:"An old motorbike is parked in front of the coffee kiosk. A pink-haired girl stands hugging a big rattan basket."},
   {n:"baibua",f:"happy",l:"casual",t:"You're here, jao! I heard Sirichai Camp was coming to collect the northern belts, so I rode out to wait for you."},
   {n:"baibua",f:"happy",l:"casual",t:"Have you eaten yet? I've been wrapping sticky rice since four. There's enough for everyone."},
@@ -666,7 +666,7 @@ RG_CHAT.tabtim=[
 CHAT.tabtim=RG_CHAT.tabtim;
 /* v1.90 round 8: the South in full — Chaba's sidecar at the bus terminal, Mali's home at Chaiya and the pier at Don Sak (Mali's story), a richer visit, the letter after the cup and Chaba's chats. Southern lines are drafts for a native speaker to check. */
 RG_ARRIVE.south=(G,D)=>{const top=rgTopGirl(G),mali=rgInT(G,"mali"),me=G.F[(G.region.trip||{}).fid];return [
-  {n:"nar",bg:"bus_terminal",t:"After driving all night, the camp's van pulls into the bus terminal at dawn. By the exit, a faded sidecar motorbike is parked all alone."},
+  {n:"nar",bg:"bus_terminal",t:"After travelling all night, our ride pulls into the bus terminal at dawn. By the exit, a faded sidecar motorbike is parked all alone."},
   {n:"chaba",f:"happy",l:"casual",t:"…The guesthouse is down a lane. Big vans can't get in. Sidecar. One at a time."},
   {n:"nar",t:"Chaba points at the sidecar seat and looks only at the Manager, without explaining anything.",choice:[
     {t:"Sit where Chaba points",fx:G2=>rgMeet(G2,"chaba",2),then:[{n:"nar",t:"Chaba rides slower than she needs to. She says nothing the whole way, but swerves around every pothole."}]},
@@ -732,7 +732,7 @@ CHAT.chaba=RG_CHAT.chaba;
 /* v1.90 round 9: the Central Plains in full — Alicia's live stream on the first trip, Lopburi's monkeys, the draft Naka League contract (Rin's story) at Suphan, a richer visit, her post after the cup and Alicia's chats. */
 RG_ARRIVE.central=(G,D)=>{const rin=rgInT(G,"rin"),me=G.F[(G.region.trip||{}).fid];G.region.alClip=1; /* v1.91.274 (Man): Mr. Krit's cut clip — she starts out set against Sirichai */
  const A=rgLine("alicia");return [
-  {n:"nar",bg:"camp_hanuman",t:`On the way to ${D.name}, the camp's van is flagged down outside Hanuman Lopburi camp. A ring light and a phone on a selfie stick are set up and waiting, but she isn't live.`},
+  {n:"nar",bg:"camp_hanuman",t:`On the way to ${D.name}, our ride is flagged down outside Hanuman Lopburi camp. A ring light and a phone on a selfie stick are set up and waiting, but she isn't live.`},
   A("pout","Sirichai camp? I'm Alicia, Hanuman camp. No need to get out. I won't be long."),
   {n:"npc",who:"Mr. Krit, personal manager",img:"krit",t:"Alicia is the face of women's Muay Thai for the whole country. What this camp's manager said — she can't let it pass."},
   A("pout","I watched your interview clip. The line where you say 'women fighters sell on their looks'."),
@@ -1228,7 +1228,7 @@ const RG_DATEP={};
  const book=(G,r)=>{const n=rgProvN(G,r);return n>=4?[B("happy","That's all four pages, jao… only the last page is left. Dad wrote the heading but never pasted a ticket: \"Chiang Mai.\" I'll be waiting for you at my home ring for that page, jao."),{n:"nar",t:"Baibua's father's ring notebook: all 4/4 pages"}]
    :[{n:"nar",t:`Baibua's father's ring notebook: ${n}/4 pages · Baibua will show you the rest when you reach each province`}];};
  RG_PROV.chiangrai=(G,D)=>{const opp=REGION.oppName(G,"chiangrai"),kati=rgInT(G,"kati");return {
-  meet:[{n:"nar",bg:"hill",t:"The camp van turns into Chiang Rai under a sky so clear you can see the farthest mountains. In the car park outside Wat Rong Khun, one girl stands alone waving a pink handkerchief."},
+  meet:[{n:"nar",bg:"hill",t:"Our ride turns into Chiang Rai under a sky so clear you can see the farthest mountains. In the car park outside Wat Rong Khun, one girl stands alone waving a pink handkerchief."},
    B("happy","We've made it to Chiang Rai, jao! I've been waiting since seven… not long, jao. Only three hours."),
    ...rgProvTip(G,"chiangrai",[B("happy",`${opp} grew up at the temples around here, jao. Her finisher is the Wat Rong Khun Elbow, clean and white like the temple, but sharp as glass.`),B("happy","In the first round she'll wait for us to come in first. Don't rush it, jao.")],"Baibua")],
   body:[{n:"nar",bg:"whitetemple",t:"Baibua leads everyone across the white bridge into the temple. Sunlight flashes off the mirrors all over the hall. She stops at a bench under a tree and takes an old cloth-covered notebook out of her basket."},
@@ -1411,7 +1411,7 @@ const RG_DATEP={};
  const chime=(G)=>{const n=rgProvN(G,"south");return n>=4?[C("happy","…All four."),C("flustered","I'll string it in Phuket. …Manager. Come help string it. When you come for the cup."),{n:"nar",t:"Chaba's seashell wind chime: all 4/4 shells"}]
    :[{n:"nar",t:`Chaba's seashell wind chime: ${n}/4 shells · the next one is waiting in another province`}];};
  RG_PROV.chumphon=(G,D)=>{const opp=REGION.oppName(G,"chumphon");return {
-  meet:[{n:"nar",bg:"phuket_beach",t:"Thung Wua Laen beach in the morning. A faded sidecar motorbike is parked on the sand. Chaba squats at the water's edge and doesn't turn around until the camp van has stopped."},
+  meet:[{n:"nar",bg:"phuket_beach",t:"Thung Wua Laen beach in the morning. A faded sidecar motorbike is parked on the sand. Chaba squats at the water's edge and doesn't turn around until our ride has stopped."},
    C("happy","…You're here. Chumphon. Gateway to the South."),
    ...rgProvTip(G,"chumphon",[C("happy",`${opp} uses the Swooping Gull Kick. …Swoops down from above. Fast.`),C("happy","…But after the swoop, she has to climb. When she climbs, go in.")],"Chaba")],
   body:[{n:"nar",t:"Chaba bends down and picks up an orange-pink shell, rinses it in the sea and holds it up to the sun."},
@@ -1587,7 +1587,7 @@ const RG_SIDE={
    {n:"baibua",f:"sad",l:"casual",t:"Dad's going to go out there even with his bad knee. I can't stop him."}],
   go:"\"Stay there. The camp is on its way.\"",no:"\"Everyone's exhausted tonight. I'm sorry.\"",
   noT:G=>[{n:"baibua",f:"sad",l:"casual",t:"...It's all right. I understand. A camp has to look after its own people first."},{n:"nar",t:"Baibua hangs up first. The shouting is still going on at her end."}],
-  arrive:G=>[{n:"nar",bg:"camp_buatasao",t:"The camp van turns into the Bua Tha Sao lane while the sky is still red. Five or six men in black leather jackets stand around the massage shop's sign, sprayed over in red paint."},
+  arrive:G=>[{n:"nar",bg:"camp_buatasao",t:"Our ride turns into the Bua Tha Sao lane while the sky is still red. Five or six men in black leather jackets stand around the massage shop's sign, sprayed over in red paint."},
    {n:"npc",who:"Jin Long thug",t:"Which boxing camp are you? This is none of your business."},
    {n:"baibua",f:"angry",l:"casual",t:"Our land isn't for sale! Whoever wants it can climb into the ring behind the camp and take it."},
    {n:"npc",who:"Hia Long",t:"Fine. Three bouts. Win them all and I'll back off for now. Lose one, and we come every night until your father signs."},

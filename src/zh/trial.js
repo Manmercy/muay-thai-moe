@@ -5,9 +5,10 @@
    Now a demo (G.demo): one region of the player's choice, three girls on loan, two belts already on the wall, small money, no camp building — it ends with the first title series. */
 const TRIAL_SLOT="t";
 const trialOn=()=>{try{return regionOn()&&(REGION_LIVE||/regiondev/.test(location.hash||""));}catch(e){return false;}};
+const trTrack=(n,p)=>{try{window.MTM_STATS&&MTM_STATS.track(n,p);}catch(e){}};
 const trialSave=()=>{try{return loadSlot(TRIAL_SLOT);}catch(e){return null;}};
 {const _t=twItems;twItems=function(sv){const it=_t(sv);if(trialOn()){const s=trialSave(),q=it.findIndex(x=>x.k==="quick"),x={k:"trial",t:"试玩四地区之战",s:s?`上次玩到 · 第${s.season||1}年 第${s.week||1}周`:"一个地区的试玩 · 队伍已就绪",nw:!s};it.splice(q<0?it.length:q,0,x);}return it;};
- const _g=twGo;twGo=function(k){if(k!=="trial"){_g(k);return;}if(!trialOn())return;
+ const _g=twGo;twGo=function(k){if(k!=="trial"){_g(k);return;}if(!trialOn())return;trTrack("trial_door",{from:UI.trFrom||"menu",saved:!!trialSave()});UI.trFrom=null; /* v1.91.587: every door into the demo counts, not only the title's */
   if(trialSave())UI.modal={type:"confirm",title:"试玩四地区之战",text:"有玩到一半的游戏，要继续还是重新开始？（与你的主存档无关）",ok:"继续游戏",yes:"trialcont",no:"重新开始",noAct:"trialnew"};
   else UI.modal={type:"demopick"};render();};}
 function trialEnter(){UI.slot=TRIAL_SLOT;UI.modal=null;UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};try{AU.resume();}catch(e){}}
@@ -32,13 +33,13 @@ const demoAfter=()=>{const D=DEMO_RG[(G.demo||{}).r]||DEMO_RG.north;return [
  {n:"kati",f:"happy",l:"train",t:"我的包已经放上车了！今天就出发吗？"},
  {n:"coach",t:"点击拳馆门口的车，在地图上选府，挑好同行的人，就能出发。"}];};
 if(typeof ACT!=="undefined")Object.assign(ACT,{trialnew:()=>{UI.modal={type:"demopick"};render();},demogo:d=>trialNew(d.v),
- trialcont:()=>{const s0=trialSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("这个存档无法在此版本打开");return;}G=s;G.trial=1;trialEnter();withArt(()=>{AU.startMusic("hub");if(G.ended)UI.ending=endingScene(G);render();});}});
+ trialcont:()=>{const s0=trialSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("这个存档无法在此版本打开");return;}G=s;G.trial=1;trialEnter();trTrack("trial_continue",{region:(G.demo||{}).r||null});withArt(()=>{AU.startMusic("hub");if(G.ended)UI.ending=endingScene(G);render();});}});
 /* the way out: a row at the top of Settings, only in the trial camp (the game stays saved) */
 {const _s=settingsHTML;settingsHTML=function(){const h=_s(),r=typeof G!=="undefined"&&G&&G.trial?`<div class="set"><span><b>正在玩四区争霸试玩版</b><small>与主存档分开保存，随时可以继续</small></span><button class="btn sm" data-act="trialexit">返回标题</button></div>`:"";return r?h.replace('<button class="set setguide"',m=>r+m):h;};}
-if(typeof ACT!=="undefined")ACT.trialexit=()=>{save();UI.modal=null;UI.slot=null;ACT.restart();};
+if(typeof ACT!=="undefined")ACT.trialexit=()=>{trTrack("demo_exit",{how:"settings",region:(G.demo||{}).r||null,end:(G.demo||{}).end||null});save();UI.modal=null;UI.slot=null;ACT.restart();};
 
 /* v1.91.578: straight to "which region": the button on the first page, and a link to put in posts (…/muay-thai-moe/#demo) */
-if(typeof ACT!=="undefined"){ACT.titletry=()=>{if(!trialOn())return;try{if(ATTRACT.stop)ATTRACT.stop();}catch(e){}try{AU.resume();AU.sfx("level");AU.startMusic("title");}catch(e){}UI.title="menu";UI.modal=null;twGo("trial");try{window.MTM_STATS&&MTM_STATS.track("trial_door",{from:UI.trLink?"link":"title"});}catch(e){}};
+if(typeof ACT!=="undefined"){ACT.titletry=()=>{if(!trialOn())return;try{if(ATTRACT.stop)ATTRACT.stop();}catch(e){}try{AU.resume();AU.sfx("level");AU.startMusic("title");}catch(e){}UI.title="menu";UI.modal=null;UI.trFrom=UI.trLink?"link":"title";twGo("trial");};
  try{if(typeof location!=="undefined"&&/(^#|&)demo(&|$)/.test(location.hash||""))setTimeout(()=>{try{if(G||!UI.title||!trialOn())return;UI.trLink=1;history.replaceState(null,"",location.pathname+location.search);ACT.titletry();}catch(e){}},700);}catch(e){}}
 /* the invitation letter has a door of its own */
 if(typeof ACT!=="undefined")ACT.rgfromletter=()=>{UI.modal=null;UI.tab="fights";UI.fsub="region";save();render();};
