@@ -1,5 +1,5 @@
 /* ================= v1.91.580 (Man, 29 Dec 2026): "newcomers missed the two events — a letter with both of them, take it or leave it" · "make it a New Year gift" =================
-   One letter from Aunt Taew once a camp has finished its third week: a button per past event, no code to type. It never leaves the mailbox by itself (v1.91.581, Man: "whoever is not interested can delete it" — one tap on the letter; the events stay under Settings), and later events only add a button to it.
+   One letter from Aunt Taew once a camp has finished its third week: a button per past event, no code to type. It never leaves the mailbox by itself (v1.91.581, Man: "whoever is not interested can delete it" — one tap on the letter; an event that was opened is kept under Settings, exactly like one opened with its code), and later events only add a button to it.
    Both events are played all year from here; the card machines stay seasonal. An event opened this way does not pull the other festival letters into a new camp early (L.old, see evOpen). */
 const OEV_WK=4;
 const oevNY=()=>{const t=todayStr().slice(5);return t>="12-29"||t<="01-15";};
