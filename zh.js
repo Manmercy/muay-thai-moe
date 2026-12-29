@@ -2107,6 +2107,7 @@ function weekFinish(G){staffCourseWeek(G);if(G.kids){const r=kidsActive(G).reduc
   if(G.loan>0&&G.week%4===0)G.loan=Math.round(G.loan*(1+loanRate(G))/100)*100; // v1.33: the helmet gang's quick cash grows 10% every 4 weeks
   for(const f of roster(G))if(G.cash>=0)f.trust=clamp(f.trust+.5,0,100);
   G.negWeeks=G.cash<0?G.negWeeks+1:0;
+  if(G.demo&&G.cash<0){G.cash=20000;G.negWeeks=0;G.log.push("主办方又给了฿20,000路费，试玩可以继续");}/* v1.91.583 (play-test): the demo could go bankrupt after a dozen idle weeks and end on "the camp has closed" */
   if(G.cash<0&&G.diff!=="easy"&&!G.casual&&!(G.flags.bustMail>=absWeek(G)-12)&&typeof addMail==="function"){G.flags.bustMail=absWeek(G);addMail(G,{kind:"letter",from:"丹师傅",title:"紧急！拳馆的钱变成负数了",body:"经理，拳馆的钱变成负数了。我直说，有两条规矩要记住。第一，负债超过4万铢，拳馆马上关门。第二，连续4周负数而且超过1万铢，也一样关门。拳馆一关，这个存档就会消失。最快弄到钱的办法，是接有奖金的比赛、借紧急贷款，或者在财务页面减少开支。画面上方的红条随时能看还剩几周 — 丹师傅"});} /* v1.91.495: one letter per spell in the red (again after 12 weeks) */
   const prog=(()=>{if(!G.snap){G.snap={week:gameWeek(G),a:Object.fromEntries(roster(G).map(f=>[f.id,{...f.a}]))};return null;}
     if(gameWeek(G)-G.snap.week<4)return null;const out=roster(G).filter(f=>G.snap.a[f.id]).map(f=>({id:f.id,before:G.snap.a[f.id]}));
@@ -9014,7 +9015,7 @@ const CA_SPOT={3:["a","b"],4:["a","c","b"],5:["a","d","c","b"]};
 /* v1.91.578 (Man, 29 Dec: "a yard behind the camp — more room for them to walk, one continuous place, nothing hiding anything, a button to go and look"):
    the camp is now two pictures wide. In front: the hall, the dorm, the old hermit's shrine between them and the ring, the lesson yard clear of the gate. Behind: everything else, each on a plot of its own
    that is staked out until it is built, with the trophy corner among them and the one running path up the hill at the far end. Mountains, grass, clouds and the running track carry on across the seam. */
-const CB_LOT={hall:[74,79,.95],classroom:[125,79,.95],video:[180,79,.95],recovery:[234,79,.95],sauna:[284,79,.95],shop:[33,121,1],airgym:[83,121,1.15],clinic:[143,121,1.15],kitchen:[226,121,1.15]},CB_K=Object.keys(CB_LOT); /* v1.91.583 (Man, 29 Dec: "the shop could stand behind the camp, too many pictures and the buttons hide the camp"): the shop has the first lot, the sauna moved up to the end of the hill path */
+const CB_LOT={hall:[74,79,.95],classroom:[125,79,.95],video:[180,79,.95],recovery:[234,79,.95],sauna:[284,79,.95],shop:[33,121,1],airgym:[83,121,1.15],clinic:[143,121,1.15],kitchen:[226,121,1.15]},CB_K=Object.keys(CB_LOT); /* v1.91.584 (Man, 29 Dec: "the shop could stand behind the camp, too many pictures and the buttons hide the camp"): the shop has the first lot, the sauna moved up to the end of the hill path */
 const CB={cam:0,from:0,t0:-1e9,to:0},CB_MS=1350; /* v1.91.578 (Man, 29 Dec: "let it slide over slowly"): the hills go slower than the camp, leaves blow past on the way */
 const cbOn=G=>!!(G&&G.fac&&!G.noCoach&&!caFailed&&!(typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp)&&(campLevel(G)>=2||[...CB_K,"hill"].some(k=>(G.fac[k]||0)>0)));
 const cbSum=G=>[...CB_K,"hill"].reduce((a,k)=>a+((G.fac&&G.fac[k])||0),0);
@@ -10204,7 +10205,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.583";
+const VERSION="1.91.584";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -13618,7 +13619,7 @@ function goalHidden(){try{return localStorage.getItem("mtm-goalhide")==="1"}catc
 function beginFight(quick){if(!UI.fight||!UI.fight.b||UI.fight.stage!=="pre")return; /* v1.91.282: a second tap on Start while the wai khru scene holds the fight crashed; and a tap after the bout began (or ended) re-ran it and applied the result twice */const b=UI.fight.b,op=G.F[b.b],first=!(G.flags&&G.flags.waiSeen); /* v1.91.237: the iris plays right as the ring opens, after any wai khru / intro lines */
   if(!b.waiDone&&(first||b.tier==="semi"||b.tier==="final"||op.canon||op.camp==="rival"||waiBig(b))){b.waiDone=true;
     const sc=waiKhruScene(b);G.flags=G.flags||{};G.flags.waiSeen=true;(G.waiMet=G.waiMet||{})[foeKey(b)]=1;const keep=UI.fight;UI.fight=null;AU.startMusic("waikhru");
-    playScene(sc,()=>{UI.fight=keep;if(!quick)flSlam(b,()=>fightStart(quick));else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
+    playScene(sc,()=>{UI.fight=keep;if(!quick)flSlam(b,()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});else fightStart(quick);},{bg:(fightBg(b)||"bg_local.webp").replace(/^bg_|\.webp$/g,""),look:"fight"});return;}
   if(!quick){if(UI._iris)return;AU.resume();flSlam(b,()=>{if(UI.fight&&UI.fight.b===b)fightStart(quick);});}else fightStart(quick);}
 const ACT={
   goalrank:()=>{UI.tab="fights";UI.fsub="rank";UI.rview="season";AU.sfx&&AU.sfx("ui");render();},
@@ -31912,7 +31913,7 @@ Object.assign(ACT,{
 /* the Christmas code typed out of season opens the same thing instead of a letter that is swept away at once */
 {const _r=xmasRedeem;xmasRedeem=function(){if(G&&!G.casual&&!xmasOn()&&!xmasSoon()&&!xmasOf(G)){oevNewXmas(G);oevSend(G);AU.sfx("level");toast("圣诞活动已开启，请看信箱里阿黛姨的信");return;}return _r.apply(this,arguments);};}
 
-/* ================= v1.91.583 (Man, 29 Dec 2026: "do the people I hired ever walk around the camp? is the seller selling, does anybody come to buy?" — "go"; then "shouldn't the shop be in the camp, behind it is fine: with too many pictures the buttons hide the camp") =================
+/* ================= v1.91.584 (Man, 29 Dec 2026: "do the people I hired ever walk around the camp? is the seller selling, does anybody come to buy?" — "go"; then "shouldn't the shop be in the camp, behind it is fine: with too many pictures the buttons hide the camp") =================
    The shop stands on the first lot behind the camp (CB_LOT.shop, campart.js). The seller who was hired works beside it; people of the town come in from the front, choose, pay and leave with a bag.
    Sold out means a plate on the counter and they go home empty-handed. Nothing here earns or costs anything: the takings are still the ones of flow2.js. */
 const STF_WHO=["jan","som","oi","wilai","james","marco","kenji","pin","nok","tong","ying","noina","chaloem","wit","bunruean"];

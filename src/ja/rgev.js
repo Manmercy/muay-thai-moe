@@ -126,8 +126,9 @@ const RT_EVA={
  none(){}};
 RTi.ev_cow=[26,17,x=>{RTb(x,"#f1e6d6",[5,4,16,8],[3,5,3,6]);RTb(x,"#b5622e",[8,4,5,4],[15,6,5,5],[5,9,3,3]);RTb(x,"#d9c9b4",[5,11,16,1]);RTb(x,"#f1e6d6",[6,12,2,4],[9,12,2,4],[16,12,2,4],[19,12,2,4]);RTb(x,"#3a2418",[6,15,2,1],[9,15,2,1],[16,15,2,1],[19,15,2,1]);RTb(x,"#f1e6d6",[1,2,6,6]);RTb(x,"#e8a0a0",[0,6,4,3]);RTb(x,"#1a1026",[3,4,1,1],[1,7,1,1]);RTb(x,"#d8c08a",[2,0,1,2],[6,0,1,2]);RTb(x,"#b5622e",[7,3,2,2]);RTb(x,"#b5622e",[21,4,1,6],[21,10,2,2]);}];
 /* ---------- the event itself ---------- */
+const rtEvMin=o=>Math.min(...o.slice(1).map(x=>-(x.c||0)));/* v1.91.583 (play-test): a camp with no money must always have an answer it can afford */
 function rtEvPick(S){const R=G&&G.region,on=new Set([...S.riders,...(!G||roadCoachIn(G)?["coach"]:[])]),said=R?(R.evSaid=R.evSaid||[]):[],bus=S.plan.car==="none",r=S.plan.D.r;
-  const has=k=>typeof hasPet==="function"&&G&&hasPet(G,k),ok=RT_EVS.filter(e=>!!e.bus===bus&&(!e.r||e.r.includes(r))&&(!e.need||e.need.every(x=>on.has(x)))&&(!e.tm||S.end===e.tm)&&!(e.i==="dog"&&has("stray"))&&!(e.i==="pig"&&has("piglet")));
+  const has=k=>typeof hasPet==="function"&&G&&hasPet(G,k),ok=RT_EVS.filter(e=>!!e.bus===bus&&(!e.r||e.r.includes(r))&&(!e.need||e.need.every(x=>on.has(x)))&&(!e.tm||S.end===e.tm)&&!(e.i==="dog"&&has("stray"))&&!(e.i==="pig"&&has("piglet"))&&(!G||S.demo||e.o.some(o=>rtEvMin(o)<=G.cash)));
   if(!ok.length)return null;let L=ok.filter(e=>!said.includes(e.i));if(!L.length){if(R)R.evSaid=said.filter(i=>!ok.some(e=>e.i===i));L=ok;}
   const w=e=>(e.v||1)+(e.r?1:0);let n=Math.random()*L.reduce((a,e)=>a+w(e),0),e=L[0];for(const q of L){n-=w(q);if(n<=0){e=q;break;}}if(R)(R.evSaid=R.evSaid||[]).push(e.i);return e.i;}
 const rtEvCrew=S=>new Set([...S.riders,...(!G||roadCoachIn(G)?["coach"]:[]),"nar","w"]);
@@ -141,7 +142,7 @@ Object.assign(ROAD,{
   mcAnim(e.firstElementChild,[{transform:"translateY(8px)",opacity:0},{transform:"none",opacity:1}],{duration:130,easing:"steps(4)"});if(O&&!RMK.calm())[...e.querySelectorAll(".rtevo .btn")].forEach((b,j)=>mcAnim(b,[{transform:"scale(.7)",opacity:0},{transform:"scale(1.05)",opacity:1,offset:.7},{transform:"none"}],{duration:190,delay:120+j*70,easing:"steps(6)",fill:"backwards"}));if(who||npc)RMK.sfx("tick");},
  rtEvGo(j){const S=this.st,V=S&&S.ev;if(!V||!V.ask)return;const on=rtEvCrew(S);RMK.sfx("ui");
   if(V.pet){const k=V.pet,nm=PET_NAMES[k]||[];V.ask=0;V.opt=null;if(j<nm.length){if(G&&!S.demo){adoptPet(G,k,nm[j],S.front||S.riders[0]);save();}V.q=[{n:"nar",t:RT_EVPET[k].yes.replace("{p}",nm[j])},...(on.has("coach")?[{n:"coach",t:RT_EVPET[k].coach}]:[])];RMK.sfx("level");}else V.q=[{n:"nar",t:RT_EVPET[k].no}];V.pet=null;V.k=0;this.rtEvSay();return;}
-  const o=V.E.o[j];if(!o)return;V.pick=j;V.at=performance.now();const X=o.slice(1).find(x=>x.p==null||Math.random()<x.p)||o[o.length-1],c=X.c||0;
+  const o=V.E.o[j];if(!o)return;V.pick=j;V.at=performance.now();const can=x=>!G||S.demo||(x.c||0)>=0||G.cash>=-x.c,P=o.slice(1).filter(can),X=P.find(x=>x.p==null||Math.random()<x.p)||P[P.length-1]||o[o.length-1],c=X.c||0;
   if(c<0&&G&&!S.demo&&G.cash<-c){toast("お金が足りない");return;}V.ask=0;if(G&&!S.demo){if(c){G.cash+=c;S.cash=G.cash;}for(const f of roadRiders(G)){if(X.m)f.morale=Math.min(100,(f.morale||0)+X.m);if(X.f)f.fatigue=Math.min(100,(f.fatigue||0)+X.f);}save();}
   this.rtEvPay(c);if(X.m||X.f)toast([X.m?`${"士気"} +${X.m}`:"",X.f?`${"疲労"} +${X.f}`:""].filter(Boolean).join(" · "));
   let L=X.L;if(!L){const K=X.A.filter(a=>a.every(l=>on.has(l[0]))),P=K.length>1?K.filter(a=>a[0][0]!=="nar"):K;L=P[Math.floor(Math.random()*P.length)]||X.A[X.A.length-1];}

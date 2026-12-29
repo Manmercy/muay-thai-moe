@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 const T=+(process.env.T||22.6),SEED=+(process.env.SEED||31),OUT=process.env.OUT||'/home/claude/rgplay/full.log',MAXW=+(process.env.MAXW||150);
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const p=await b.newPage({viewport:{width:420,height:860}});
  const errs=[];p.on('pageerror',e=>errs.push(e.message+' | '+(e.stack||'').split('\n').slice(1,3).join(' ')));
- await p.goto('http://127.0.0.1:8766/index.html#lang=th&regiondev');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(1500);
+ await p.route(u=>!/127\.0\.0\.1/.test(u.href),r=>r.abort());/* a bot never talks to the real servers */await p.goto('http://127.0.0.1:8766/index.html#lang=th&regiondev');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(1500);
  await p.evaluate(()=>MTM_JS('region.js?v='+MTM_BUILD));await p.waitForFunction(()=>typeof REGION!=='undefined');
  await p.evaluate((f)=>{window.__FINAL=f;},process.env.FINAL==='1');await p.evaluate(([T,SEED])=>{SETTINGS.quick=true;G=newGame({seed:SEED});G.player=G.player||{};G.player.name='ทดสอบ';G.unlocked=true;fixSave(G);
    G.season=6;G.week=1;G.cash=400000;G.rep=Math.max(G.rep||0,60);

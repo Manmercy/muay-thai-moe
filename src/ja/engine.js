@@ -2106,6 +2106,7 @@ function weekFinish(G){staffCourseWeek(G);if(G.kids){const r=kidsActive(G).reduc
   if(G.loan>0&&G.week%4===0)G.loan=Math.round(G.loan*(1+loanRate(G))/100)*100; // v1.33: the helmet gang's quick cash grows 10% every 4 weeks
   for(const f of roster(G))if(G.cash>=0)f.trust=clamp(f.trust+.5,0,100);
   G.negWeeks=G.cash<0?G.negWeeks+1:0;
+  if(G.demo&&G.cash<0){G.cash=20000;G.negWeeks=0;G.log.push("主催者が旅費をさらに฿20,000出してくれた。デモはまだ続けられる");}/* v1.91.583 (play-test): the demo could go bankrupt after a dozen idle weeks and end on "the camp has closed" */
   if(G.cash<0&&G.diff!=="easy"&&!G.casual&&!(G.flags.bustMail>=absWeek(G)-12)&&typeof addMail==="function"){G.flags.bustMail=absWeek(G);addMail(G,{kind:"letter",from:"クルー・デーン",title:"緊急！ ジムのお金がマイナスに",body:"マネージャー、ジムのお金がマイナスになったぞ。はっきり言っておく。覚えておくルールが2つある。1つ目、マイナスが4万バーツを超えたらジムは即閉鎖。2つ目、4週連続でマイナスかつ1万バーツを超えたら、やはり閉鎖。ジムが閉鎖されたら、このスロットのセーブは消える。一番早くお金を作る方法は、賞金の出る試合を受けるか、緊急融資を受けるか、お金の画面で支出を減らすことだ。画面上の赤いバーで、あと何週間あるかいつでも見られる — クルー・デーン"});} /* v1.91.495: one letter per spell in the red (again after 12 weeks) */
   const prog=(()=>{if(!G.snap){G.snap={week:gameWeek(G),a:Object.fromEntries(roster(G).map(f=>[f.id,{...f.a}]))};return null;}
     if(gameWeek(G)-G.snap.week<4)return null;const out=roster(G).filter(f=>G.snap.a[f.id]).map(f=>({id:f.id,before:G.snap.a[f.id]}));
