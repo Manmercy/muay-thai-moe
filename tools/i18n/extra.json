@@ -56424,5 +56424,8 @@
  "เจ็บหลังไฟต์": "Injury after a fight",
  "แรงฟื้นตอนพัก": "Stamina back in breaks",
  "ล้าหลังไฟต์": "Fatigue after a fight",
- "/ไฟต์": "/fight"
+ "/ไฟต์": "/fight",
+ "งานที่กดแล้วอยู่ในหน้าตั้งค่า": "Festivals you opened stay in Settings",
+ "โค้ด อีเวนต์ ชุมชน": "Codes, events & community",
+ "<div class=\"set\"><span><b>อีเวนต์</b><small>กลับไปเล่นได้ทุกเมื่อ</small></span><span class=\"obtns\">": "<div class=\"set\"><span><b>Events</b><small>Go back and play any time</small></span><span class=\"obtns\">"
 }

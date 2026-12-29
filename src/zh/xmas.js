@@ -754,7 +754,7 @@ function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";
   const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">结局 · ${t.n}</button>`).join("");
   const reps=L.intro?`<details class="xhmore"><summary>回顾场景</summary><div class="evrep"><button class="btn sm" data-act="xmasintro">开场</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">24日晚上的派对</button>`:""}${L.fin?`<button class="btn sm gold" data-act="xfinale">${xfinLb2()}</button>`:""}</div></details>`:"";
   const letter=m.gone?"":`<details class="xhmore" ${L.runs?"":"open"}><summary>来信：${esc(m.from)}</summary><div class="letter px"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p></div></details>`;
-  return `<button class="btn sm ghost mback" data-act="mail">◂ 信箱</button><div class="xhub">${ban}${track}${acts}${xmasTodayHTML(L,on)}<div class="xhlinks"><button class="btn" data-act="album">🃏 圣诞卡片 ${own}/${all}</button></div>${letter}${reps}${m.gone?"":`<small class="mlock">🔒 活动信件无法删除</small>`}</div>`;}
+  return `<button class="btn sm ghost mback" data-act="mail">◂ 信箱</button><div class="xhub">${ban}${track}${acts}${xmasTodayHTML(L,on)}<div class="xhlinks"><button class="btn" data-act="album">🃏 圣诞卡片 ${own}/${all}</button></div>${letter}${reps}${m.gone?"":`<div class="mdelrow">${mailDelRow(m)}</div>`}</div>`;}
 
 /* ---------- v1.91.326 (Man: "a harder mode people can keep replaying, best scores, rare decor as the prize — only from this quest") ----------
    Opens once the gift game reaches its top step. Six boxes from the first kid, word cards only, kids wait about half as long,
@@ -976,7 +976,7 @@ function xfunLetterHTML(m){m.read=true;const newCard=xfunCardGive(G);const L=xma
   const fr="，来自",cardTxt=newCard?"SR卡“搞笑服派对”已放入图鉴，是丹师傅的免费礼物":"SR卡“搞笑服派对”已经在图鉴里了",cardBtn="查看卡片";return `<button class="btn sm ghost mback" data-act="mail">◂ ${mb}</button><div class="letter px xfunl"><div class="lhead"><small>${fr}</small><b>${esc(m.from)}</b><small>${kx}</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>
    <div class="xfunprev"><img src="${ASSET}xfun_preview.webp" alt="${alt}" loading="lazy"></div>
    <p class="meta center">${cardTxt}</p><div class="center endbtns"><button class="btn sm gold" data-act="cardinfo" data-v="xfun_team">${cardBtn}</button></div>
-   <p class="meta center">${st}</p><div class="center endbtns">${btn}</div></div>`;}
+   <p class="meta center">${st}</p><div class="center endbtns">${btn}</div></div><div class="mdelrow">${mailDelRow(m)}</div>`;}
 Object.assign(ACT,{evxmasmail:()=>{UI.modal=null;xopenHub();}});
 function xmasFinaleGo(){const L=xmasOf(G);if(!L)return;const first=!L.fin;
   if(!L.fun){L.fun=1;xmasNewLook(XFUN_IDS.filter(id=>xfunOk(G,id)));save();}
@@ -1027,7 +1027,7 @@ function xremList(G){const L=xmasOf(G),td=todayStr(),R=[];if(!L||!xmasOn()||!L.r
   return R;}
 /* v1.91.517 (Man): the finale has been seen = the event is done for this player. No more daily reminder from Kru Nuch, and the other Christmas letters arrive already read (still there to open and play) */
 function xfinQuiet(G){const L=xmasOf(G);if(!L||!L.fin||!G.mail)return false;if(G.mail.some(m=>m.ev==="xrem"))G.mail=G.mail.filter(m=>m.ev!=="xrem");for(const m of G.mail)if(m.kind==="event"&&(m.ev==="xmas"||m.ev==="xtum"))m.read=true;return true;}
-function xremMail(G){const L=xmasOf(G);if(!L||!xmasOn()||!L.runs||L.fin)return;const td=todayStr();if(L.remD===td)return;const R=xremList(G);L.remD=td;if(!R.length)return;
+function xremMail(G){const L=xmasOf(G);if(!L||!xmasOn()||!L.runs||L.fin||L.noRem===xmasYr())return;const td=todayStr();if(L.remD===td)return;const R=xremList(G);L.remD=td;if(!R.length)return;
   G.mail=(G.mail||[]).filter(m=>m.ev!=="xrem");
   addMail(G,{kind:"event",ev:"xrem",from:"努老师 · 香山村学校",title:"今天圣诞活动也在等着你哦",body:"经理你好，今天还有可以做的事，共 "+R.length+" 件。\n\n"+R.map(x=>"• "+x).join("\n")+"\n\n孩子们也要我替他们谢谢诗里猜拳馆。"});}
 {const _a=xmasMailAct;xmasMailAct=function(m){if(m&&m.ev==="xrem")return `<button class="btn primary" data-act="xremgo">🎄 前往圣诞活动</button>`;return _a(m);};}

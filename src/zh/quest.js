@@ -104,14 +104,25 @@ function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&(m.ev==="l
   if(m.kind==="lotto"){try{const [s,i]=String(m.draw).split("_").map(Number),d=lottoSt(G).draws.find(x=>x.season===s&&x.i===i);return d&&d.res&&!d.done?"act":"";}catch(e){return "";}}
   if(m.kind==="loan")return typeof loanOk==="function"&&loanOk(G)?"act":"";if(m.kind==="job"||m.kind==="event")return "act";return "";}
 const mailDelN=()=>(G.mail||[]).filter(m=>m.read&&!mailKeep(m)).length;
-function mailDel(ids){const S=new Set(ids);const n0=(G.mail||[]).length;G.mail=(G.mail||[]).filter(m=>!S.has(m.id)||mailKeep(m));return n0-G.mail.length;}
+/* v1.91.583 (Man, 29 Dec: "event letters can be deleted, and a week or two on show is enough, so they don't get in the way of the normal game") — any event letter can be deleted on its own
+   (only a gift not taken yet is held back); the "delete all read" button still leaves them. What was opened is played from Settings, like an event opened with its code. */
+const evDelOK=m=>!!m&&m.kind==="event"&&!(["dress","kongka","xgrt"].includes(m.ev)&&!m.done);
+function mailDel(ids,one){const S=new Set(ids);const n0=(G.mail||[]).length;G.mail=(G.mail||[]).filter(m=>!S.has(m.id)||(!(one&&evDelOK(m))&&mailKeep(m)));return n0-G.mail.length;}
+/* not interested = not sent again this time round: the krathong thieves for this year, Kru Nuch's reminder for this Christmas */
+function evDelNote(m){if(!evDelOK(m))return;const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G);if(L&&m.ev==="thief")L.noThief=G.season||1;if(L&&m.ev==="tuy")L.noTuy=todayStr().slice(0,4);if(X&&m.ev==="xrem")X.noRem=xmasYr();
+  evTrack("event_mail_delete",{ev:m.ev,week:G.week,season:G.season||1});}
+/* the counter lives in stats.js as MTM_STATS.track; a bare track() is not visible here, so v1.91.580 counted nothing */
+function evTrack(e,p){try{if(window.MTM_STATS)MTM_STATS.track(e,p);}catch(x){}}
+function mailDelRow(m){const ev=evDelOK(m),kp=ev?"":mailKeep(m),kept=ev&&EV_SHOWN.includes(m.ev)&&(loyOf(G)||(typeof xmasOf==="function"&&xmasOf(G)));
+  return kp?`<small class="mlock">🔒 ${kp==="event"?"活动信件不能删除":"这封信的事处理完后就可以删除"}</small>`:`<button class="btn sm ghost" data-act="mdel" data-v="${m.id}">🗑 删除</button>${UI.mdelAsk===m.id?mdelPop("要删除这封信吗？",kept?"点开过的活动会保留在设置里":"",`<button class="btn primary" data-act="mdelok" data-v="${m.id}">删除</button>`):""}`;}
 /* v1.91.512 (Man): festival letters leave the mailbox by themselves once their time is up — Loy Krathong 8 game weeks after it arrived,
    Christmas once the real festival window has closed. Scores, outfits and rewards stay in the save; only the letter goes. */
-const EV_MAIL_WEEKS=8;
+const EV_MAIL_WEEKS=2,EV_SHOWN=["old","loy","xmas"]; /* v1.91.583: was 8 */
 function evMailSweep(G){if(!G||!G.mail||!G.mail.length)return;const now=gameWeek(G);
   /* v1.91.514 (Man: "โจรลอยกระทงไม่ยอมหายไป"): Tum/Tuy letters leave once caught or their window has passed, and dress/wish letters already claimed go after 8 weeks (unclaimed ones stay so no reward is lost) */
   const age=m=>now-(((m.season||1)-1)*52+(m.wk||1));
-  const gone=m=>((m.kind==="dm"||m.kind==="lg")&&m.expAbs!=null&&now>m.expAbs)||m.kind==="event"&&((m.ev==="loy"&&age(m)>=EV_MAIL_WEEKS)||((m.ev==="dress"||m.ev==="kongka")&&m.done&&age(m)>=EV_MAIL_WEEKS)||
+  for(const m of G.mail)if(EV_SHOWN.includes(m.ev)&&mailHid(m)){m.wk=G.week+1;m.season=G.season||1;} /* kept out of sight in a new camp: the two weeks start when it shows */
+  const gone=m=>((m.kind==="dm"||m.kind==="lg")&&m.expAbs!=null&&now>m.expAbs)||m.kind==="event"&&(((EV_SHOWN.includes(m.ev)||(m.ev==="xfun"&&m.read)||m.ev==="xrem"||m.ev==="xtum"||m.done||m.expired)&&age(m)>=EV_MAIL_WEEKS)||
     (m.ev==="thief"&&(m.done||m.expired||(m.expAbs!=null&&now>m.expAbs)||!(typeof thiefReady==="function"&&thiefReady(G)))&&age(m)>=1)||
     (m.ev==="tuy"&&(m.done||m.expired||!(typeof tuyReady==="function"&&tuyReady(G)))&&age(m)>=1)||(m.ev==="xmas"&&typeof xmasOn==="function"&&typeof XMAS_FEST!=="undefined"&&!evTest()&&(todayStr()>XMAS_FEST.to||todayStr()>(((G.ev&&G.ev.xmas&&G.ev.xmas.yr)||2026)+1)+"-01-04")));
   if(G.mail.some(gone))G.mail=G.mail.filter(m=>!gone(m));}
@@ -352,9 +363,9 @@ const mdelPop=(t,sub,btn)=>`<div class="skpop-ov"><div class="px skpop mdelp" ro
 function mailListHTML(){evMailSweep(G);dmMail(G);const L=(G.mail||[]).filter(m=>!mailHid(m));
   /* v1.91.517 (Man: "too full, make it a small popup like the gift box") — what still needs an answer comes first, two short lines a letter, the list scrolls inside the box, delete sits at the foot */
   const nd=mailDelN();const bulk=nd?`<div class="mdelbar"><button class="btn sm ghost" data-act="mdelall">🗑 删除已读（${nd})</button></div>${UI.mdelAll?mdelPop(`删除信件 ${nd} 封？`,"活动和未回复的信件会保留",`<button class="btn primary" data-act="mdelallok">删除 ${nd} 封</button>`):""}`:"";
-  /* v1.91.586 (Man, 29 Dec): the four-region invitation stays on top of bills and runaway roosters until it is read and the first road trip is planned */const rg1=m=>m.rgi&&G.region&&(!m.read||!G.region.trip&&!Object.values(G.region.belts||{}).some(b=>b&&Object.keys(b).length));
+  /* v1.91.587 (Man, 29 Dec): the four-region invitation stays on top of bills and runaway roosters until it is read and the first road trip is planned */const rg1=m=>m.rgi&&G.region&&(!m.read||!G.region.trip&&!Object.values(G.region.belts||{}).some(b=>b&&Object.keys(b).length));
   const rank=m=>m.done||m.expired?3:rg1(m)?-1:!m.read?0:mailOpen(m)?1:2,S=[-1,0,1,2,3].flatMap(r=>L.filter(m=>rank(m)===r));
-  return `<h2 class="mailh">${MAILBOX_PX}信箱</h2>${S.length?`<div class="mlist2">${S.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||m.read?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mt"><b>${esc(m.title)}</b><small><i class="mk ${m.kind}">${{letter:"信件",take:"收入",pay:"账单",quiz:"问答",quest:"求助信",job:"工作委托",event:"活动",loan:"借款",lotto:"彩票",dm:"特别赛",lg:"特别赛",spb:"赞助"}[m.kind]||"信件"}</i>${!m.done&&!m.expired&&m.expAbs!=null?`<em>期限 第${((m.expAbs-1)%52)+1}周 </em>`:""}<span>${m.expired?"已过期 · ":m.done?"已处理 · ":""}${esc(m.from)}</span></small></span>${!m.read&&!m.expired?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">还没有信件</p>`}${bulk}`;}
+  return `<h2 class="mailh">${MAILBOX_PX}信箱</h2>${S.length?`<div class="mlist2">${S.map(m=>`<button class="mrow2 ${m.read?"":"unread"} ${mailOpen(m)?"act":""} ${m.done||m.expired?"old":""} ${loyMailHot(m)?"loyev"+((m.ev==="loy"&&(loyOf(G)||{}).runs)||m.read?" calm":""):""} ${(t=>t?"t"+t+(t==="black"&&!m.done?" hot":""):"")(mailTone(m))}" data-act="mopen" data-v="${m.id}"><span class="mt"><b>${esc(m.title)}</b><small><i class="mk ${m.kind}">${{letter:"信件",take:"收入",pay:"账单",quiz:"问答",quest:"求助信",job:"工作委托",event:"活动",loan:"借款",lotto:"彩票",dm:"特别赛",lg:"特别赛",spb:"赞助"}[m.kind]||"信件"}</i>${!m.done&&!m.expired&&m.expAbs!=null?`<em>期限 第${((m.expAbs-1)%52)+1}周 </em>`:m.kind==="event"&&EV_SHOWN.includes(m.ev)?`<em>期限 第${((m.wk||1)%52)+1}周 </em>`:""}<span>${m.expired?"已过期 · ":m.done?"已处理 · ":""}${esc(m.from)}</span></small></span>${!m.read&&!m.expired?'<i class="dot"></i>':""}</button>`).join("")}</div>`:`<p class="lead">还没有信件</p>`}${bulk}`;}
 function letterHTML(m){m.read=true;let act="";
   if(m.kind==="take")act=m.done?`<p class="meta center">已收到 ${fmt(m.amt)}</p>`:`<button class="btn primary" data-act="mtake" data-v="${m.id}">领取 ${fmt(m.amt)}</button>`;
   if(m.kind==="pay")act=m.done?`<p class="meta center">${m.paid?"已付款":"不付（名望 −0.3）"}</p>`:m.expired?"":`<button class="btn" data-act="mskip" data-v="${m.id}">不付（名望 −0.3）</button><button class="btn primary" data-act="mpay" data-v="${m.id}" ${G.cash<m.amt?"disabled":""} >付款 ${fmt(m.amt)}</button>`;
@@ -372,11 +383,10 @@ function letterHTML(m){m.read=true;let act="";
   if(m.kind==="lotto")act=lottoLetterAct(m);
   if(m.kind==="quest")act=m.done?`<p class="meta center">${m.declined?"已拒绝":"已派选手前往"}</p>`:m.expired?`<p class="meta center">已经过期了</p>`:`<button class="btn" data-act="mdecl" data-v="${m.id}">不去</button><button class="btn primary" data-act="macc" data-v="${m.id}">接受 · 选择选手</button>`;
   const opp=m.qk?QK[m.qk]:m.npc?G.F[m.npc]:null;
-  const kp=mailKeep(m);const del=kp?`<small class="mlock">🔒 ${kp==="event"?"活动信件不能删除":"这封信的事处理完后就可以删除"}</small>`:`<button class="btn sm ghost" data-act="mdel" data-v="${m.id}">🗑 删除</button>${UI.mdelAsk===m.id?mdelPop("要删除这封信吗？","",`<button class="btn primary" data-act="mdelok" data-v="${m.id}">删除</button>`):""}`;
   return `<div class="letter px ${(t=>t?"tl-"+t:"")(mailTone(m))}"><div class="lhead"><small>寄件人</small><b>${esc(m.from)}</b><small>第${m.wk}周 </small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>${m.kind==="dm"?dmLetterPick(m):m.kind==="pduel"?pdPickHTML(m):""}
    ${m.kind==="take"||m.kind==="pay"?`<p class="lamt ${m.kind}">${m.kind==="take"?"+":"−"}${fmt(m.amt)}</p>`:""}
    ${opp&&m.kind==="quest"?`<div class="qopp">${m.qk?`<canvas width="96" height="96" data-qsprite="${QK[m.qk].sprite}"></canvas>`:faceImg(opp)}<span><b>${esc(opp.name)}</b><small>${m.q==="belt"?`五回合 · 对手战力 ${ovr(opp.a).toFixed(1)}`:m.q==="challenge"?"表演赛，不计入战绩":"马上开打 · 不计入战绩和排名 · 选手疲劳会增加"}${m.pay?` · 工钱 ${fmt(m.pay)}`:m.q==="gang"?" · 谢礼会寄到信箱":""}</small></span></div>`:""}</div>
-   <div class="mfoot lact">${act}</div><div class="mdelrow">${del}</div>`;}
+   <div class="mfoot lact">${act}</div><div class="mdelrow">${mailDelRow(m)}</div>`;}
 /* v1.91.126 (player report): a belt defense always lists its holder, even one whose division no longer matches the belt (old saves let a fighter take another division's belt); fighters who cannot go now are greyed with the reason instead of tapping to nothing */
 const qpickOK=(m,f)=>!m||m.q!=="belt"||(m.defend?m.defend===f.id:f.div===m.div);
 function qpickWhy(f){return f.injury?`受伤 ${f.injury} 周`:isBooked(G,f.id,G.week)?"本周有比赛":"";}
@@ -443,7 +453,7 @@ Object.assign(ACT,{
   mopen:d=>{UI.dmSel=null;UI.mdelAsk=null;UI.mdelAll=0;UI.modal={type:"letter",id:d.v,box:1};render();save();},
   mdel:d=>{UI.mdelAsk=d.v;render();},
   mdelno:()=>{UI.mdelAsk=null;UI.mdelAll=0;render();},
-  mdelok:d=>{UI.mdelAsk=null;if(mailDel([d.v])){toast("信件已删除");}UI.modal={type:"mail"};render();save();},
+  mdelok:d=>{UI.mdelAsk=null;const m=(G.mail||[]).find(x=>x.id===d.v);if(mailDel([d.v],1)){evDelNote(m);toast("信件已删除");}UI.modal={type:"mail"};render();save();},
   mdelall:()=>{UI.mdelAll=1;render();},
   mdelallok:()=>{UI.mdelAll=0;const n=mailDel((G.mail||[]).filter(m=>m.read).map(m=>m.id));toast(`已删除信件 ${n} 封`);render();save();},
   mtake:d=>{const m=G.mail.find(x=>x.id===d.v);if(!m||m.done)return;G.cash+=m.amt;m.done=true;AU.sfx("gift");toast(`获得 ${fmt(m.amt)}`);save();render();},
@@ -2090,12 +2100,12 @@ const thiefAgain=G=>"下周会再来";
 const tuyOn=G=>!!loyOf(G)&&thiefDaily();
 const tuyReady=G=>{const L=loyOf(G);return tuyOn(G)&&L.tuyDay!==todayStr();};
 function thiefFix(G){const L=loyOf(G);if(!L)return;loyYear(G);if(L.thiefFrom==null&&L.runs>0&&L.thiefWk==null)L.thiefFrom=absWeek(G);thiefMail(G);tuyMail(G);}
-function tuyMail(G){if(!tuyReady(G))return;if((G.mail||[]).some(m=>m.ev==="tuy"&&!m.done&&!m.expired))return;
+function tuyMail(G){if(!tuyReady(G)||loyOf(G).noTuy===todayStr().slice(0,4))return;if((G.mail||[]).some(m=>m.ev==="tuy"&&!m.done&&!m.expired))return;
   addMail(G,{kind:"event",ev:"tuy",from:"寺庙前的青木瓜沙拉店，阿黛姨",title:"阿墩的弟弟，阿堆出现了！",exp:G.week+1,
     body:"经理，这次不是阿墩，是他弟弟，红面罩的阿堆，比哥哥还坏，把整袋水灯都扛走了。他只有现在才出现，快派厉害的孩子们来"});}
 const campPow=G=>{const R=roster(G).map(f=>ovr(f.a)).sort((a,b)=>b-a).slice(0,3);return R.length?R.reduce((s,x)=>s+x,0)/R.length:8;};
 const campLv=G=>{const R=roster(G).map(f=>f.lvl||1).sort((a,b)=>b-a).slice(0,3);return R.length?Math.round(R.reduce((s,x)=>s+x,0)/R.length):1;};
-function thiefMail(G){if(!thiefReady(G))return;if((G.mail||[]).some(m=>m.ev==="thief"&&!m.done&&!m.expired))return;
+function thiefMail(G){if(!thiefReady(G)||loyOf(G).noThief===(G.season||1))return;if((G.mail||[]).some(m=>m.ev==="thief"&&!m.done&&!m.expired))return;
   addMail(G,{kind:"event",ev:"thief",from:"寺庙前的青木瓜沙拉店，阿黛姨",title:"又是阿墩！",exp:G.week+1,
     body:"经理，一到水灯节，偷水灯的阿墩就一定会出现。昨晚也从大家的水灯里，搜刮了一整袋零钱。帮忙抓住他吧，我烤好椰香饼等你们"});}
 const THIEF_SCALE={m:1.04,mt:1.07,e:.5}; /* v1.91.7: scaled to the girl who steps up (her stats + half her skill/gear edge), not the camp average — a stand-out fighter no longer flattens him */
@@ -2153,7 +2163,7 @@ function loyGachaHTML(){if(loySoon()){const all=Object.keys(CARDS).filter(k=>CAR
   if(!loyFest())return "";const own=Object.keys(CARDS).filter(k=>CARDS[k].lg&&(G.cards||{})[k]).length,all=Object.keys(CARDS).filter(k=>CARDS[k].lg).length;
   return `<div class="gacha loyg"><span><b class="goldt">水灯节扭蛋</b> <small>开放至 ${dayTxt(LOY_FEST.to)} 为止 · 泰式服装卡 ${own}/${all} 张 · SSR保底还差 ${Math.max(1,LG_PITY-(G.lgPity||0))} 次 · 抽到的卡会永远留在图鉴里</small></span><button class="btn sm gold" data-act="gopen" data-v="loy">🏮 水灯节扭蛋 ${LG_COST}✦</button></div>`;}
 function codeContentHTML(){const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G);if(!L&&!X)return "";
-  return `<div class="set"><span><b>往期活动</b><small>随时可以回去玩</small></span><span class="obtns">${X?`<button class="btn sm" data-act="xmhub">圣诞节 ▸</button>`:""}${L?`<button class="btn sm" data-act="loyhub">水灯节 ▸</button>`:""}</span></div>`;}
+  return `<div class="set"><span><b>活动</b><small>随时可以回去玩</small></span><span class="obtns">${X?`<button class="btn sm" data-act="xmhub">圣诞节 ▸</button>`:""}${L?`<button class="btn sm" data-act="loyhub">水灯节 ▸</button>`:""}</span></div>`;}
 function loyHubHTML(){return `<h2>水灯夜的水边决战</h2><p class="meta">全年都能玩 · 可以在这里重看开场和看过的结局</p><div class="center endbtns col">${evMailAct({})}</div>${loyGachaHTML()}`;}
 Object.assign(ACT,{
   loygacha:()=>{const r=loyPull(G);if(!r){if(loySoon())toast(`水灯节抽卡开放：${dayTxt(LOY_FEST.from)}`);else if(!loyFest())toast("水灯节抽卡已结束，下次节日见");return;}AU.sfx&&AU.sfx(["SSR","SR"].includes(CARDS[r.id].r)?"level":"ui");save();UI.modal={type:"gacha",res:r};render();},

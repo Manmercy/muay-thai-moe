@@ -6500,7 +6500,7 @@ Object.assign(FXN,{
  fkpost(D,t){SV.n(D,t,"bandpass",700,.8,.16,.12,2200,.03);SV.wood(D,t+.13,.34,0);SV.wood(D,t+.2,.14,0);},
  fkoh(D,t){SV.n(D,t+.1,"bandpass",760,.9,.13,.7,380,.08);[300,360,430].forEach((f,i)=>SV.o(D,t+.1+i*.02,"triangle",f,.03,.07,.55,f*.72));}});
 const FK_HIT={north:"fkrope",isan:"fktiger",central:"fkthud",south:"fkslap"},FK_MISS={north:"miss",isan:"miss",central:"fkpost",south:"fkcreak"};
-/* v1.91.586 (Man, 29 Dec: "the easy games harder and longer, the hard ones easier"): both were 100% three stars at every level.
+/* v1.91.587 (Man, 29 Dec: "the easy games harder and longer, the hard ones easier"): both were 100% three stars at every level.
    Isan: no longer always one-two-three. Steps fall between the beats, some are missing, and the tiger's tail sweeps over a place where she must not step.
    South: Samila fakes. The key says so in its own colour; whoever presses then gets hit. Both are two or three points longer from level 2 on. Level 1 (the story) keeps its rules. */
 const FK_STEP={/* s = step, x = the tail is there; times in beats, the punch is always on 3 */a:[[0],[1],[2]],b:[[0],[1],[1.5],[2]],c:[[0],[1.5],[2]],d:[[0],[.5],[1],[2]],e:[[0],[1],[2],[2.5]],f:[[0],[.5],[1],[1.5],[2]],g:[[0],[.5],[1.5],[2]],
@@ -6929,7 +6929,7 @@ const RG_SAIL={st:null,T:22,tt(){return (this.st&&this.st.storm?27:this.T)+mgK()
  close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){RMK.back(S);S.done&&S.done(!!S.win,{sc:S.t?Math.max(0,Math.round((S.win?500:0)+(S.t||0)*10+(S.sh||0)*20+(S.near||0)*25-(S.hits||0)*20)):0,star:S.win?(S.hits<=this.H3&&S.sh>=18?3:S.hits<=this.H3+2?2:1):0});}}};
 
 /* ---------- 4) Alicia — Sportygal live: the notes are the tune. Hit one and she sings it, miss and the line goes quiet ---------- */
-/* v1.91.586 (Man, 29 Dec: "the easy ones harder and longer"): from level 2 on the song has a second verse, the player sings some of the quick notes too, and the windows close a little with each level */
+/* v1.91.587 (Man, 29 Dec: "the easy ones harder and longer"): from level 2 on the song has a second verse, the player sings some of the quick notes too, and the windows close a little with each level */
 const RG_SING={st:null,get BPM(){return 128+mgK()*7;},LEAD:1.95,get two(){return mgK()>0;},
  /* bars of the song in the order they are sung: the tune once, or verse, chorus lead-in, verse, chorus */
  get ORD(){return this.two?[0,1,2,3,4,5,6,7,8,9,10,11,0,1,2,3,4,5,6,7,8,9,10,11,12]:[0,1,2,3,4,5,6,7,8,9,10,11,12];},
@@ -7118,7 +7118,7 @@ dlAdd(DL2,{RDS:[[3,5,.4],[4,7,.32],[5,9,.27],[5,10,.25],[5,11,.23]],get RD(){con
 
 /* ---------- 3) Surat — the emergency lighthouse: turn the heads so the sun reaches the boat ---------- */
 const DL3=dlGame("rgdl3",{name:"にわか灯台",song:"rm_photo",img:["bg_surat_pier.webp",DL_EX],go:"照らせ！",win:"船が気づいた！",lose:"日が暮れた！"});
-dlAdd(DL3,{/* v1.91.586: level 5 gave 6.6 seconds a stage and a normal hand never got through */get T(){return 11-mgK()*.75;},NL(){return 3+Math.min(3,mgK());},
+dlAdd(DL3,{/* v1.91.587: level 5 gave 6.6 seconds a stage and a normal hand never got through */get T(){return 11-mgK()*.75;},NL(){return 3+Math.min(3,mgK());},
  /* a head: x, y, and what it can look at, in the order it turns: h0-h3 another head, B the boat, g the gull, s the sky, p the fish bucket. Starting positions never solve it */
  LV:[{b:.8,h:[[.24,.74,["s","p","h1"]],[.66,.8,["g","B","p"]]]},{b:.2,h:[[.2,.78,["p","h2","s"]],[.5,.68,["s","B","g"]],[.8,.8,["g","p","h1"]]]},{b:.84,h:[[.16,.8,["s","h2","p"]],[.4,.68,["g","p","h3"]],[.64,.82,["p","s","h1"]],[.86,.7,["g","s","B"]]]}],
  K:["ngao","wao","sai","kliang"],
@@ -10770,7 +10770,7 @@ function chmTwoDue(G){const R=G.region;if(!R||!R.lov)return null;const now=gameW
     const w=now-t.abs;if(t.more?w>=CHM_MORE:w>=CHM_END&&Math.random()<CHM_END_P)return {steps:chmEnd(G,c),bg:T.bg};}
   return null;}
 
-/* v1.91.586: the four region buildings on the map of Thailand (the rest is in rgfac.js) */
+/* v1.91.587: the four region buildings on the map of Thailand (the rest is in rgfac.js) */
 /* on the map: an empty plot with a hammer when it can be built, then the building itself */
 const RGF_PLOT=pxIcon(["..kkkkkkkk..",".kwwwwwwwwk.",".kwhhhhhhwk.",".kwhddddhwk.",".kwwwwwwwwk.","..kkkkkkkk..",".....kk.....",".....kk.....","..eeekkeee..",".eeeeeeeeee."],{k:"#4a2f1a",w:"#f4e6c4",h:"#d8a24a",d:"#7a4a1a",e:"#7fae5a"});
 {const t0=REGION.travelHTML;REGION.travelHTML=function(G){const h=t0.apply(this,arguments);if(G.demo||!G.region)return h;let a="";for(const r in RGF){const [k,n,[x,y]]=RGF[r],l=G.fac[k]||0;if(!l&&facLocked(G,k))continue;a+=`<button class="rm-bld${l?"":" plot"}${!l&&G.cash>=FACILITIES[k].cost[0]?" can":""}" data-act="rgbld" data-v="${k}" style="left:${(x/195*100).toFixed(2)}%;top:${(y/333*100).toFixed(2)}%" aria-label="${l?FACILITIES[k].name:`空き地：${n}`}">${l?`<img src="${ASSET}camp/fu_${k}_${Math.min(2,l)}.webp" alt="" draggable="false">`:RGF_PLOT}</button>`;}return a?h.replace('<div class="rm-camp"',a+'<div class="rm-camp"'):h;};

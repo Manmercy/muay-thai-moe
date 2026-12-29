@@ -125,7 +125,7 @@ dlAdd(DL2,{RDS:[[3,5,.4],[4,7,.32],[5,9,.27],[5,10,.25],[5,11,.23]],get RD(){con
 
 /* ---------- 3) Surat — the emergency lighthouse: turn the heads so the sun reaches the boat ---------- */
 const DL3=dlGame("rgdl3",{name:"临时灯塔",song:"rm_photo",img:["bg_surat_pier.webp",DL_EX],go:"照过去！",win:"船看见光了！",lose:"太阳下山了！"});
-dlAdd(DL3,{/* v1.91.586: level 5 gave 6.6 seconds a stage and a normal hand never got through */get T(){return 11-mgK()*.75;},NL(){return 3+Math.min(3,mgK());},
+dlAdd(DL3,{/* v1.91.587: level 5 gave 6.6 seconds a stage and a normal hand never got through */get T(){return 11-mgK()*.75;},NL(){return 3+Math.min(3,mgK());},
  /* a head: x, y, and what it can look at, in the order it turns: h0-h3 another head, B the boat, g the gull, s the sky, p the fish bucket. Starting positions never solve it */
  LV:[{b:.8,h:[[.24,.74,["s","p","h1"]],[.66,.8,["g","B","p"]]]},{b:.2,h:[[.2,.78,["p","h2","s"]],[.5,.68,["s","B","g"]],[.8,.8,["g","p","h1"]]]},{b:.84,h:[[.16,.8,["s","h2","p"]],[.4,.68,["g","p","h3"]],[.64,.82,["p","s","h1"]],[.86,.7,["g","s","B"]]]}],
  K:["ngao","wao","sai","kliang"],

@@ -227,7 +227,7 @@ const RG_SAIL={st:null,T:22,tt(){return (this.st&&this.st.storm?27:this.T)+mgK()
  close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){RMK.back(S);S.done&&S.done(!!S.win,{sc:S.t?Math.max(0,Math.round((S.win?500:0)+(S.t||0)*10+(S.sh||0)*20+(S.near||0)*25-(S.hits||0)*20)):0,star:S.win?(S.hits<=this.H3&&S.sh>=18?3:S.hits<=this.H3+2?2:1):0});}}};
 
 /* ---------- 4) Alicia — Sportygal live: the notes are the tune. Hit one and she sings it, miss and the line goes quiet ---------- */
-/* v1.91.586 (Man, 29 Dec: "the easy ones harder and longer"): from level 2 on the song has a second verse, the player sings some of the quick notes too, and the windows close a little with each level */
+/* v1.91.587 (Man, 29 Dec: "the easy ones harder and longer"): from level 2 on the song has a second verse, the player sings some of the quick notes too, and the windows close a little with each level */
 const RG_SING={st:null,get BPM(){return 128+mgK()*7;},LEAD:1.95,get two(){return mgK()>0;},
  /* bars of the song in the order they are sung: the tune once, or verse, chorus lead-in, verse, chorus */
  get ORD(){return this.two?[0,1,2,3,4,5,6,7,8,9,10,11,0,1,2,3,4,5,6,7,8,9,10,11,12]:[0,1,2,3,4,5,6,7,8,9,10,11,12];},

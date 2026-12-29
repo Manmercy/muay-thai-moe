@@ -1,5 +1,5 @@
 /* ================= v1.91.580 (Man, 29 Dec 2026): "newcomers missed the two events — a letter with both of them, take it or leave it" · "make it a New Year gift" =================
-   One letter from Aunt Taew once a camp has finished its third week: a button per past event, no code to type. It never leaves the mailbox, and later events only add a button to it.
+   One letter from Aunt Taew once a camp has finished its third week: a button per past event, no code to type. It stays two weeks and can be deleted (EV_SHOWN in quest.js); an event that was opened is kept under Settings, exactly like one opened with its code. Later events only add a button to it.
    Both events are played all year from here; the card machines stay seasonal. An event opened this way does not pull the other festival letters into a new camp early (L.old, see evOpen). */
 const OEV_WK=4;
 const oevNY=()=>{const t=todayStr().slice(5);return t>="12-29"||t<="01-15";};
@@ -12,9 +12,9 @@ const oevMail=G=>(G.mail||[]).find(m=>m.kind==="event"&&m.ev==="old");
 function oevSend(G){if(!G||G.casual||G.trial||oevMail(G))return null;G.flags=G.flags||{};G.flags.oev=1;
   return addMail(G,{kind:"event",ev:"old",from:"お寺の前のソムタム屋、テーウおばさん",title:oevNY()?"おばさんからのお年玉":"とっておいたお祭り",
     body:oevNY()?"マネージャーさん、あけましておめでとう！ 楽しかったお祭り、おばさんが全部とっておいたよ。行きたくなったら、いつでも押してね":"楽しかったお祭り、おばさんが全部とっておいたよ。行きたくなったら、いつでも押してね"});}
-/* a save that already has both only needs it once the Christmas letter has left the mailbox */
+/* a save that already has both plays them from Settings and needs no letter */
 function oevWeekly(G){if(!G||G.casual||G.trial||G.ended||oevMail(G)||(G.flags&&G.flags.oev)||gameWeek(G)<OEV_WK)return;
-  if(loyOf(G)&&xmasOf(G)&&xmasOn())return;if(oevSend(G)&&typeof track==="function")try{track("oldev_letter",{week:G.week,season:G.season||1});}catch(e){}}
+  if(loyOf(G)&&xmasOf(G))return;if(oevSend(G))evTrack("oldev_letter",{week:G.week,season:G.season||1});}
 {const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{oevWeekly(G);}catch(e){console.warn("oldev",e);}return r;};}
 {const _a=evMailAct;evMailAct=function(m){if(!m||m.ev!=="old")return _a.apply(this,arguments);
   return `<div class="oev">${OEV.map(E=>{const L=E.on(G);return `<button class="oevb" data-act="oevgo" data-v="${E.k}"><span class="oevi" style="background-image:url(${ASSET+E.img})"></span><b>${E.n}</b><small>${L&&L.runs?`最高得点 ${L.best||0}`:E.s}</small></button>`;}).join("")}</div>`;};}
@@ -25,7 +25,7 @@ function oevOpenLoy(){let L=loyOf(G);if(!L){G.ev=G.ev||{};L=G.ev.loy={got:G.week
 function oevNewXmas(G){G.ev=G.ev||{};G.ev.xmas={best:0,tier:0,runs:0,day:"",intro:0,walk:{},dress:0,tani:0,yr:xmasOn()?xmasYr():xmasYr()-(xmasSoon()?1:0),old:1};save();return G.ev.xmas;}
 function oevOpenXmas(){const L=xmasOf(G)||oevNewXmas(G);if(L.runs){UI.modal={type:"xmhub"};render();}else{UI.modal=null;xmasRun();}}
 Object.assign(ACT,{
-  oevgo:d=>{const E=OEV.find(x=>x.k===d.v);if(!E||!G)return;try{track("oldev_open",{k:E.k,first:E.on(G)?0:1,week:G.week,season:G.season||1});}catch(e){}AU.sfx&&AU.sfx("gift");(E.k==="loy"?oevOpenLoy:oevOpenXmas)();},
+  oevgo:d=>{const E=OEV.find(x=>x.k===d.v);if(!E||!G)return;evTrack("oldev_open",{k:E.k,first:E.on(G)?0:1,week:G.week,season:G.season||1});AU.sfx&&AU.sfx("gift");(E.k==="loy"?oevOpenLoy:oevOpenXmas)();},
   /* free pulls won out of season open here, one card at a time — the machine itself is closed until December */
   oevcard:()=>{if(!G||!(G.xmasFree>0))return;const r=xmasPull(G);if(!r)return;save();AU.sfx&&AU.sfx(["SSR","SR"].includes(CARDS[r.id].r)?"level":"gift");UI.modal={type:"card",id:r.id};render();toast(`カードを獲得「${CARDS[r.id].t}”`);}});
 /* the Christmas code typed out of season opens the same thing instead of a letter that is swept away at once */

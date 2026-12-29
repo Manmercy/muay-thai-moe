@@ -180,7 +180,7 @@ Object.assign(FXN,{
  fkpost(D,t){SV.n(D,t,"bandpass",700,.8,.16,.12,2200,.03);SV.wood(D,t+.13,.34,0);SV.wood(D,t+.2,.14,0);},
  fkoh(D,t){SV.n(D,t+.1,"bandpass",760,.9,.13,.7,380,.08);[300,360,430].forEach((f,i)=>SV.o(D,t+.1+i*.02,"triangle",f,.03,.07,.55,f*.72));}});
 const FK_HIT={north:"fkrope",isan:"fktiger",central:"fkthud",south:"fkslap"},FK_MISS={north:"miss",isan:"miss",central:"fkpost",south:"fkcreak"};
-/* v1.91.586 (Man, 29 Dec: "the easy games harder and longer, the hard ones easier"): both were 100% three stars at every level.
+/* v1.91.587 (Man, 29 Dec: "the easy games harder and longer, the hard ones easier"): both were 100% three stars at every level.
    Isan: no longer always one-two-three. Steps fall between the beats, some are missing, and the tiger's tail sweeps over a place where she must not step.
    South: Samila fakes. The key says so in its own colour; whoever presses then gets hit. Both are two or three points longer from level 2 on. Level 1 (the story) keeps its rules. */
 const FK_STEP={/* s = step, x = the tail is there; times in beats, the punch is always on 3 */a:[[0],[1],[2]],b:[[0],[1],[1.5],[2]],c:[[0],[1.5],[2]],d:[[0],[.5],[1],[2]],e:[[0],[1],[2],[2.5]],f:[[0],[.5],[1],[1.5],[2]],g:[[0],[.5],[1.5],[2]],

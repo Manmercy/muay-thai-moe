@@ -1,4 +1,4 @@
-/* v1.91.586: the four region buildings on the map of Thailand (the rest is in rgfac.js) */
+/* v1.91.587: the four region buildings on the map of Thailand (the rest is in rgfac.js) */
 /* on the map: an empty plot with a hammer when it can be built, then the building itself */
 const RGF_PLOT=pxIcon(["..kkkkkkkk..",".kwwwwwwwwk.",".kwhhhhhhwk.",".kwhddddhwk.",".kwwwwwwwwk.","..kkkkkkkk..",".....kk.....",".....kk.....","..eeekkeee..",".eeeeeeeeee."],{k:"#4a2f1a",w:"#f4e6c4",h:"#d8a24a",d:"#7a4a1a",e:"#7fae5a"});
 {const t0=REGION.travelHTML;REGION.travelHTML=function(G){const h=t0.apply(this,arguments);if(G.demo||!G.region)return h;let a="";for(const r in RGF){const [k,n,[x,y]]=RGF[r],l=G.fac[k]||0;if(!l&&facLocked(G,k))continue;a+=`<button class="rm-bld${l?"":" plot"}${!l&&G.cash>=FACILITIES[k].cost[0]?" can":""}" data-act="rgbld" data-v="${k}" style="left:${(x/195*100).toFixed(2)}%;top:${(y/333*100).toFixed(2)}%" aria-label="${l?FACILITIES[k].name:`ที่ดินว่าง${n}`}">${l?`<img src="${ASSET}camp/fu_${k}_${Math.min(2,l)}.webp" alt="" draggable="false">`:RGF_PLOT}</button>`;}return a?h.replace('<div class="rm-camp"',a+'<div class="rm-camp"'):h;};

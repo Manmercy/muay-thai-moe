@@ -3,7 +3,7 @@
    - the corner crew (hired for the camp, paid a small retainer every week plus a fee for each fight they work)
    - a care team per fighter, opened by her rating (pay weekly while she has it, drop it any time)
    Nothing here is needed early on; every hook in the engine is a no-op when nobody is hired. */
-/* v1.91.586 (Man, 29 Dec: "make the corner team worth it"): all three together moved a fight from 50 to 51%. Now each one does two things you can point at, one in the fight and one the camp feels.
+/* v1.91.587 (Man, 29 Dec: "make the corner team worth it"): all three together moved a fight from 50 to 51%. Now each one does two things you can point at, one in the fight and one the camp feels.
    Measured with even fighters, 2,000 bouts a side: 3 rounds 55% (trained 59%), 5 rounds 57% (trained 61%). Prices stay. */
 const CREW={
  main:{name:"阿猪哥",role:"首席角落助手",fee:3000,wage:800,per:2250,fx:[.3,.5],prep:[.02,.035],eff:[["命中","+2%","+3.5%"],["场角指示","+30%","+50%"]]},
@@ -45,7 +45,7 @@ function crewHTML(){const c0=G.crew||{};
   return `<h3>角落团队</h3><p class="meta">回合间在角落陪着选手 · 不占教练名额 · 每周付薪水，另付随队比赛的费用 · 可在比赛计划里选择哪场带谁去（默认：大赛全带，一般比赛只带首席助手）</p>
    <div class="crews">${Object.entries(CREW).map(([k,C])=>{const c=c0[k],lv=c?c.lv:0,away=c&&c.awayAbs>absWeek(G);
     /* v1.91.578 (Man: "do they have levels?"): one row each — who, how far along, what it does now and next, what it costs */
-    return `<div class="crw${c?" on":""}"><img src="${ASSET}staff_${k}_face.webp" alt="" loading="lazy"><div><b>${C.name} <small>${C.role}</small></b>${C.eff.map(e=>`<p>${e[0]} <em>${e[lv>=2?2:1]}</em>${lv<2?` <i>▸ ${e[2]}</i>`:""}</p>`).join("")}<p class="w"><span>${`${fmt(C.wage)}/周`}</span> <span>${`${fmt(C.per)}/场`}</span></p></div>
+    return `<div class="crw${c?" on":""}"><img src="${ASSET}staff_${k}_face.webp" alt="" loading="lazy"><div><b>${C.name} <small>${C.role}</small></b>${C.eff.map(e=>`<p>${e[0]} <u><em>${e[lv>=2?2:1]}</em>${lv<2?` <i>▸ ${e[2]}</i>`:""}</u></p>`).join("")}<p class="w"><span>${`${fmt(C.wage)}/周`}</span> <span>${`${fmt(C.per)}/场`}</span></p></div>
      <div class="crb">${typeof cuPips==="function"?cuPips(lv,2):""}${c?`${away?`<small>培训中</small>`:lv<2?`<button class="btn sm gold" data-act="crewtrain" data-v="${k}" ${G.cash<CREW_TRAIN?"disabled":""}>培训 ${fmt(CREW_TRAIN)}</button>`:""}<button class="linkbtn" data-act="crewfire" data-v="${k}">解雇</button>`:`<button class="btn sm gold" data-act="crewhire" data-v="${k}" ${G.cash<C.fee?"disabled":""}>雇用 ${fmt(C.fee)}</button>`}</div></div>`;}).join("")}</div>${careTeamHTML()}`;}
 function crewPlanHTML(b){const ks=Object.keys(G.crew||{});if(!ks.length||!b)return "";const pick=crewPick(G,b);
   return `<h3>本场角落团队</h3><div class="tgrid three">${ks.map(k=>{const ok=crewHas(G,k);return `<button data-act="crewtog" data-id="${b.id}" data-v="${k}" aria-pressed="${pick.includes(k)}" ${ok?"":"disabled"}>${CREW[k].role}${ok?"":" （进修中）"}</button>`;}).join("")}</div><p class="meta tdesc">本场费用 ${fmt(crewCost(G,b))}${b.crewPaid?" （已付款）":""}</p>`;}

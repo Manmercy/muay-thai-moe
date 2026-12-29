@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.586";
+const VERSION="1.91.587";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -502,7 +502,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
    ${G&&UI.slot&&bakInfo(UI.slot)?`<div class="set"><span><b>アップデート前のセーブ</b><small>ゲーム更新時に保存 · v${esc(String(bakInfo(UI.slot).ver))} 第${bakInfo(UI.slot).week}週</small></span><button class="btn sm" data-act="bakrestore">復元</button></div>`:""}
    <div class="set"><span><b>セーブをファイルにバックアップ</b><small>ファイルを自分で保管。端末やブラウザを変えても読み込めます</small></span><span class="obtns"><button class="btn sm" data-act="exportsave">書き出す</button><label class="btn sm">読み込む<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></span></div>`:`<div class="set"><span><b>ファイルからセーブを読み込む</b><small>書き出したファイルはスロット1に入ります</small></span><label class="btn sm">読み込む<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></div>`}
    <div class="set"><span><b>セーブコードを移す</b><small>FacebookとSafariの間でセーブを移動</small></span><a class="btn sm" href="./rescue-save.html">セーブコードを移す</a></div>`;
-  return `<h2>設定</h2><div class="sets setguidewrap">${guide}</div><div class="sets">${sound+screen}${typeof cgOn==="function"&&cgOn()?`<div class="set"><span><b>デイリーギフト</b><small>どの日に何がもらえるか</small></span><button class="btn sm" data-act="dgift">見る</button></div>`:""}</div><!--diff-->${fold("play","プレイ",play)}${look?fold("look","キャラとジム",look):""}${fold("comm","コードとコミュニティ",comm)}${fold("save","セーブ",saves)}${fold("etc","その他",t("analytics","プレイ統計を送る（匿名）","みんながどこまで進んだか、どこが楽しいかをチームが知る手助けに · 名前・セーブ・個人情報は集めません"))}
+  return `<h2>設定</h2><div class="sets setguidewrap">${guide}</div><div class="sets">${sound+screen}${typeof cgOn==="function"&&cgOn()?`<div class="set"><span><b>デイリーギフト</b><small>どの日に何がもらえるか</small></span><button class="btn sm" data-act="dgift">見る</button></div>`:""}</div><!--diff-->${fold("play","プレイ",play)}${look?fold("look","キャラとジム",look):""}${fold("comm","コード・イベント・コミュニティ",comm)}${fold("save","セーブ",saves)}${fold("etc","その他",t("analytics","プレイ統計を送る（匿名）","みんながどこまで進んだか、どこが楽しいかをチームが知る手助けに · 名前・セーブ・個人情報は集めません"))}
    <p class="meta">Muay Thai Moe v${VERSION}</p>`;}
 const GLOSS=[["コンディション","試合当日の体の状態。高いほど全力で戦える。疲労やケガで下がる"],["疲労","練習で溜まる。70を超えるとケガの危険。休養・リカバリールーム・キッチンで回復"],
  ["士気","高いほど打撃が正確に。勝利・デート・タンブンで上がり、負けや練習のしすぎで下がる"],["親密度","あなたとの絆。特別なシーン、60で必殺技を解放し、血が騒ぐモードの確率も上がる"],
