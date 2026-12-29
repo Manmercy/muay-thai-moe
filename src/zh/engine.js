@@ -1020,7 +1020,7 @@ function regionLoad(){if(typeof REGION!=="undefined")return Promise.resolve(REGI
 function regionStart(G){if(G.region)return;const now=gameWeek(G),R=["north","isan","central","south"];
   G.region={edition:1,startAbs:now,belts:Object.fromEntries(R.map(r=>[r,{}])),trip:null,nextTripAbs:now+1,galaAbs:now+1,
     champ:Object.fromEntries(R.map(r=>[r,{state:"locked",fid:null,w:0,l:0}])),cups:[],meet:{},hall:[],pend:[],gc:[]};
-  addMail(G,{kind:"letter",tone:"naka",from:"那伽能量饮料",title:"邀请函：四地区冠军赛",
+  addMail(G,{kind:"letter",tone:"naka",rgi:1,from:"那伽能量饮料",title:"邀请函：四地区冠军赛",
     body:`诗里猜拳馆 经理 台启
 
 诗里猜拳馆的名声已经传到曼谷，那伽能量饮料诚邀贵馆参加全国首个地区级锦标赛“四地区冠军赛”。

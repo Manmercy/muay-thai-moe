@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.577";
+const VERSION="1.91.578";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -222,7 +222,8 @@ function lvTone(f){if(!G||!f||f.camp==="player")return null;const I=lvInfo(f);if
   return I.me?verdictOf(I.rate,I.me,f):null;}
 function xpBar(f){if(f.camp!=="player"&&!f.canon){const t=lvTone(f);return `<div class="xp"><span class="lv${t?" lt-"+t.c:""}">Lv.${lvOf(f)}</span>${t?`<span class="pill ${t.c}">${t.t}</span>`:""}</div>`;}const need=xpNeed(f.lvl);return `<div class="xp"><span class="lv">Lv.${f.lvl}</span><i style="--v:${f.lvl>=MAX_LV?100:clamp(f.xp/need*100,0,100)}%"></i><span class="num dim">${f.lvl>=MAX_LV?"MAX":`${Math.round(f.xp)}/${need}`}</span>${f.sp>0&&f.camp==="player"?`<button class="spchip" data-act="ptab" data-v="skill">★ ${f.sp} スキルpt</button>`:""}</div>`;}
 function formHTML(f){return `<span class="form">${f.form.map(r=>`<i class="${r}">${r==="W"?"勝":r==="L"?"敗":"分"}</i>`).join("")||'<span class="dim">—</span>'}</span>`;}
-const rec=f=>`${f.rec.w}-${f.rec.l}-${f.rec.d}`;
+/* v1.91.578: a province champion is drawn fresh for every trip and showed 0-0-0. A made-up past is shown with her real bouts on top; only for show, the numbers the fight reads stay hers */
+const rec=f=>{const h=f.rg&&f.camp==="quest"&&f.id&&f.id.startsWith("rg_")?stableHash(f.rg+"|"+f.name+"|rec")>>>0:0,b=h?[21+h%14,3+(h>>>5)%6,(h>>>9)%3]:[0,0,0];return `${f.rec.w+b[0]}-${f.rec.l+b[1]}-${f.rec.d+b[2]}`;};
 /* v1.91.514 (Man: "it's hard to find my fighters' win/loss record — it matters a lot in Muay Thai"): the record shown big on the profile and small on every fighter chip */
 const recKO=f=>{try{return ((G.ms&&G.ms.f&&G.ms.f[f.id])||{}).kos||0;}catch(e){return 0;}};
 const recChip=f=>{const r=f.rec||{w:0,l:0,d:0};return `<span class="frec" title="勝 ${r.w} · 敗 ${r.l} · 引き分け ${r.d}"><b class="w">${r.w}</b>-<b class="l">${r.l}</b>${r.d?`-<b>${r.d}</b>`:""}</span>`;};
@@ -370,13 +371,15 @@ function inAppHTML(){const k=inAppKind();if(!k||UI.iaClosed)return "";const here
   return `<div class="inapp px" role="note"><b>🎮 ${k==="fb_ios"?" Safari":k==="line"?"ブラウザ":" Chrome"}で開くと動作が軽く、セーブも消えません</b>
    ${go?`<a class="btn sm gold" href="${go}" onclick="try{MTM_STATS.track('inapp_open',{k:'${k}'})}catch(e){}">今すぐ開く</a>`:`<small>右上の <b>⋯</b> をタップして <b>「ブラウザで開く」</b> を選んでください</small>`}
    <button class="inx" data-act="iaclose" aria-label="閉じる">✕</button></div>`;}
+/* v1.91.578: a first visit goes straight into the story, so the menu with the demo was never seen — the way into it stands on the first page too, for people without a camp */
+const taTry=sv=>!sv&&(REGION_LIVE||/regiondev/.test((typeof location!=="undefined"&&location.hash)||""))?/* the same test as trialOn(); trial.js is not read yet when the first page is drawn */`<button class="ttry px" data-act="titletry"><b>${"四地方の戦いを試す"}</b><i>NEW</i></button>`:"";
 function titleHTML(){const sv=loadSave();
   return `<div class="title ${UI.title==="tap"?"t-tap":"t-menu"}" ${UI.title==="tap"?'data-act="tapstart"':""}>
    <picture class="tart" aria-hidden="true"><source media="(orientation:portrait)" srcset="${ASSET}poster_m.webp"><img src="${ASSET}poster_d.webp" alt=""></picture>
    <div class="tshade" aria-hidden="true"></div>
    <div class="sparks" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i*0.7)%6}s;--s:${6+(i*13)%7}s"></i>`).join("")}</div>
    <div class="tfront"><h1 class="tlogo"><img src="${ASSET}logo.webp" alt="Muay Thai Moe — The Women's Muay Thai Management Simulator"></h1>
-   <div class="tmid">${UI.title==="tap"?`<button class="tapstart" data-act="tapstart">TAP TO START</button><p class="tsub">タップしてスタート</p><p class="ttag">女子ムエタイジム経営ゲーム · 選手を育てて · リングへ<br><b>ブラウザで無料プレイ・登録不要</b></p>${typeof onlineLineHTML==="function"?onlineLineHTML():""}`:
+   <div class="tmid">${UI.title==="tap"?`<button class="tapstart" data-act="tapstart">TAP TO START</button><p class="tsub">タップしてスタート</p><p class="ttag">女子ムエタイジム経営ゲーム · 選手を育てて · リングへ<br><b>ブラウザで無料プレイ・登録不要</b></p>${taTry(sv)}${typeof onlineLineHTML==="function"?onlineLineHTML():""}`:
    `<nav class="tmenu" aria-label="メインメニュー">${typeof twHTML==="function"?twHTML(sv):""}
      <div class="tm-row tm-row2"><button class="tm-sub" data-act="settings">${typeof PXI_GEAR!=="undefined"?PXI_GEAR:""}<span>設定</span></button>${typeof hofBtnHTML==="function"?hofBtnHTML(1):""}</div>${TEST_HOST?`<button class="tm-test" data-act="testsave">${UI.tsAsk?"もう一度タップでロード（スロット3に上書き）":"テスト用セーブで遊ぶ"}</button>`:""}</nav>${typeof onlineLineHTML==="function"?onlineLineHTML():""}`}</div></div>
    ${inAppHTML()}${langSwitch("tlang")}<div class="version">© 2026 Muay Thai Moe${UI.title==="tap"?"":` · <a class="tdisc" href="${GATE.url}" target="_blank" rel="noopener">Discord</a>`} · v${VERSION}</div></div>`;}
@@ -398,7 +401,7 @@ function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")re
   if(ATTRACT.el)return;const land=matchMedia("(orientation:landscape)").matches,clip=(i,x)=>`${ASSET}${TA_CLIPS[i]}_${land?"d":"m"}${x}`;
   const el=document.createElement("div");el.className="tattract";el.setAttribute("aria-hidden","true");
   el.innerHTML=`<video muted playsinline preload="auto" disablepictureinpicture></video><video muted playsinline preload="auto" disablepictureinpicture poster="${clip(0,"_0.webp")}" src="${clip(0,".mp4")}"></video><div class="ta-front"><span class="tapstart ta-tap">TAP TO START</span><p class="tsub">タップしてスタート</p></div>`;
-  document.body.appendChild(el);ATTRACT.el=el;
+  {const t=taTry(loadSave());if(t)el.querySelector(".ta-front").insertAdjacentHTML("beforeend",t);}document.body.appendChild(el);ATTRACT.el=el;
   /* v1.91.360 (Man): pixel speaker button — browsers allow no sound before the first tap, so this one turns the title music on without starting the game */
   const sb=document.createElement("button");sb.className="ta-snd px";sb.type="button";sb.setAttribute("aria-label","BGMオン");sb.innerHTML=TA_SND(false);document.body.appendChild(sb);ATTRACT.snd=sb;
   sb.addEventListener("pointerdown",e=>e.stopPropagation());
@@ -430,7 +433,7 @@ function titleAttract(){if(typeof document==="undefined"||G||UI.title!=="tap")re
     v.addEventListener("error",()=>{if(!v.getAttribute("src")||bad[i])return;bad[i]=1;if(!gone()&&!(ci!==i&&el.classList.contains("ta-on")))poster(1-i,TA_POSTER);});});
   /* a tap opens the menu: the poster shows for a moment behind the buttons and the next clip follows */
   ATTRACT.menu=()=>{const on=el.classList.contains("ta-on"),i=on?other():(V[1].getAttribute("src")?other():ci);el.classList.add("ta-bg");if(ATTRACT.snd===sb){sb.remove();ATTRACT.snd=null;}setTimeout(()=>poster(i,TA_POSTER),0);el.classList.remove("ta-on");V.forEach(v=>v.pause());};
-  const start=e=>{if(e){e.preventDefault();e.stopPropagation();}if(el.classList.contains("ta-bg"))return;if(!G&&UI.title==="tap")ACT.tapstart();else stop();};
+  const start=e=>{if(e&&e.target&&e.target.closest&&e.target.closest(".ttry"))return;/* its own click opens the demo */if(e){e.preventDefault();e.stopPropagation();}if(el.classList.contains("ta-bg"))return;if(!G&&UI.title==="tap")ACT.tapstart();else stop();};
   const key=e=>{if(!ATTRACT.el||!el.classList.contains("ta-on")||el.classList.contains("ta-bg"))return;if(e.key===" "||e.key==="Enter"){start(e);}};
   el.addEventListener("pointerdown",start);document.addEventListener("keydown",key,true);
   play(0);}
@@ -4000,7 +4003,7 @@ async function posterSave(bid){const el=document.querySelector(".poster.big");if
     const u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="muaythaimoe_poster.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("ポスターを保存しました");},"image/png");
   try{const b=(G.bookings||[]).find(z=>z.id===bid);window.MTM_STATS&&MTM_STATS.track("poster_save",{tier:b&&b.tier});}catch(e){}}
 /* weigh-in: a stable weight per fighter just under her class limit (Mali 49 kg per the design pack) */
-function weighKg(f){const C=WCLASS[f.div]||WCLASS.A;if(f.id==="mali")return 49.0;let h=0;for(const c of String(f.id))h=(h*31+c.charCodeAt(0))%997;return Math.round((C.kg-.3-(h%12)/10)*10)/10;}
+function weighKg(f,c){const C=WCLASS[f.div]||c||WCLASS.A;if(f.id==="mali")return 49.0;let h=0;for(const c of String(f.id))h=(h*31+c.charCodeAt(0))%997;return Math.round((C.kg-.3-(h%12)/10)*10)/10;}
 const WEIGH_LINE=["楽々パス、ご飯を食べてこい","リミットぴったり、もう汗を出さなくていい","今夜はムーガタ禁止だ","体が軽い、足が速く動くぞ"];
 function weighHTML(b){if(!POSTER(b))return "";const me=G.F[b.a],op=G.F[b.b],C=WCLASS[me.div]||WCLASS.A;
-  return `<div class="weigh px">${POSTER_SCALE_PX}<span><b>計量パス</b> · ${C.lb} ポンド (${C.kg.toFixed(1)} kg)<small>${esc(me.name)} ${weighKg(me).toFixed(1)} kg · ${esc(op.name)} ${weighKg(op).toFixed(1)} kg · ${coachNm()}: ${WEIGH_LINE[(b.week+(G.season||1))%WEIGH_LINE.length]}</small></span></div>`;}
+  return `<div class="weigh px">${POSTER_SCALE_PX}<span><b>計量パス</b> · ${C.lb} ポンド (${C.kg.toFixed(1)} kg)<small>${esc(me.name)} ${weighKg(me).toFixed(1)} kg · ${esc(op.name)} ${weighKg(op,C).toFixed(1)} kg · ${coachNm()}: ${WEIGH_LINE[(b.week+(G.season||1))%WEIGH_LINE.length]}</small></span></div>`;}

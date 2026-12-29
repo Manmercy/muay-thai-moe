@@ -36,3 +36,9 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{trialnew:()=>{UI.modal={type:"dem
 /* the way out: a row at the top of Settings, only in the trial camp (the game stays saved) */
 {const _s=settingsHTML;settingsHTML=function(){const h=_s(),r=typeof G!=="undefined"&&G&&G.trial?`<div class="set"><span><b>Playing the Four Regions demo</b><small>Saved apart from your main save. You can come back to it</small></span><button class="btn sm" data-act="trialexit">Title screen</button></div>`:"";return r?h.replace('<button class="set setguide"',m=>r+m):h;};}
 if(typeof ACT!=="undefined")ACT.trialexit=()=>{save();UI.modal=null;UI.slot=null;ACT.restart();};
+
+/* v1.91.578: straight to "which region": the button on the first page, and a link to put in posts (…/muay-thai-moe/#demo) */
+if(typeof ACT!=="undefined"){ACT.titletry=()=>{if(!trialOn())return;try{if(ATTRACT.stop)ATTRACT.stop();}catch(e){}try{AU.resume();AU.sfx("level");AU.startMusic("title");}catch(e){}UI.title="menu";UI.modal=null;twGo("trial");try{window.MTM_STATS&&MTM_STATS.track("trial_door",{from:UI.trLink?"link":"title"});}catch(e){}};
+ try{if(typeof location!=="undefined"&&/(^#|&)demo(&|$)/.test(location.hash||""))setTimeout(()=>{try{if(G||!UI.title||!trialOn())return;UI.trLink=1;history.replaceState(null,"",location.pathname+location.search);ACT.titletry();}catch(e){}},700);}catch(e){}}
+/* the invitation letter has a door of its own */
+if(typeof ACT!=="undefined")ACT.rgfromletter=()=>{UI.modal=null;UI.tab="fights";UI.fsub="region";save();render();};

@@ -89,7 +89,7 @@ function gtPlace(ov,R){const vn=ov.querySelector(".gt-vn");if(!vn)return;const h
   img.style.height=ih+"px";img.style.top=Math.round(db.top-V)+"px";img.style.bottom="auto";img.style.clipPath=`inset(0 0 ${Math.max(0,Math.round(ih-V))}px 0)`;
   const place=right=>{const x=right?db.right-iw*.86:db.left-iw*.14;img.style.left=Math.round(x)+"px";img.style.right="auto";img.classList.toggle("flip",!!right);return {left:x+iw*.15,right:x+iw*.85,top:db.top-V,bottom:db.top};};
   if(hit(place(false))&&hit(place(true)))vn.classList.add("nostand");}
-function gtPaint(){gtRelSeed();document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;const st=gtStep();if(!st)return;const el=gtFind(st);if(!el)return;gtCur=st;
+function gtPaint(){gtRelSeed();document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;if(document.querySelector("#roadtrip,.mgame"))return;/* v1.91.578: never over the road or a mini-game: her hand shut them */const st=gtStep();if(!st)return;const el=gtFind(st);if(!el)return;gtCur=st;
   const sc=el.closest(".pxscroll,.mbody,.modal,main");const r0=el.getBoundingClientRect();
   if(sc&&(r0.bottom>innerHeight-170||r0.top<60)){try{el.scrollIntoView({block:"center"});}catch(e){}}
   const r=el.getBoundingClientRect(),pad=6,L=Math.max(0,r.left-pad),T=Math.max(0,r.top-pad),W=Math.min(innerWidth,r.right+pad)-L,H=Math.min(innerHeight,r.bottom+pad)-T;
