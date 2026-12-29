@@ -22,11 +22,17 @@ const cbOn=G=>!!(G&&G.fac&&!G.noCoach&&!caFailed&&!(typeof SETTINGS!=="undefined
 const cbSum=G=>[...CB_K,"hill"].reduce((a,k)=>a+((G.fac&&G.fac[k])||0),0);
 function cbCam(ctx,G,t,ready){if(window.__campSide!=null)return window.__campSide&&ready?320:0;/* the camp card asks for one side */const d=ctx.canvas.dataset;if(!d||d.act!=="campmenu")return 0;const to=UI.campBack&&cbOn(G)&&(ready||CB.cam>0)?320:0;if(to!==CB.to){CB.from=CB.cam;CB.to=to;CB.t0=t;}
   const u=typeof JUICE_RM==="function"&&JUICE_RM()?1:Math.max(0,Math.min(1,(t-CB.t0)/CB_MS)),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;return CB.cam=u>=1?to:Math.round((CB.from+(to-CB.from)*e)*2)/2;}
-function cbFiles(p,mood){const L=["mountains_far","mountains_near","ground_grass","ground_dirt","track_"+p.track,"tree_"+(p.tree==="none"?"plain":p.tree),"leaf_"+(p.tree==="none"?"plain":p.tree),"bag_"+p.bags,"beam"];CB_K.forEach(k=>{if(p.F[k]>0)L.push("fac_"+k);});if(p.hill)L.push(p.hill>=2?"trail":"fac_hill");if(p.lights)L.push("pole");return L;}
+function cbFiles(p,mood){const L=["mountains_far","mountains_near","ground_grass","ground_dirt","track_"+p.track,"tree_"+(p.tree==="none"?"plain":p.tree),"leaf_"+(p.tree==="none"?"plain":p.tree),"bag_"+p.bags,"beam"];CB_K.forEach(k=>{if(p.F[k]>0)L.push(caB(k,p.F[k]));});if(p.hill)L.push(p.hill>=2?"trail":"fac_hill");if(p.lights)L.push("pole");return L;}
 const CA_RING_YARD={xsanta:"xsanta",xever:"xever",xcandy:"xcandy",xstar:"xstar",plain:"plain",red:"red",blue:"blue",sponsor:"sponsor",gold:"gold",green:"green",purple:"purple",black:"black",pink:"pink",orange:"orange",yellow:"yellow"};
 /* Man (3 Dec 2026): during the Christmas event the camp's buildings wear their Christmas versions (Settings → ค่ายชุดคริสต์มาส turns it off) */
 /* v1.91.578 (Man, 29 Dec: "it only gets more golden teak — read it as modern too"): from Lv.4 the camp is Thai-modern — royal blue and gold roofs, cream walls, glass lit in gold, sandstone; teak stays as the accent (a first grey-steel version felt cold to him) */
 const CA_MOD=new Set(["dorm_3","dorm_4","dorm_5","fac_hall","fac_recovery","fac_classroom","fac_sauna","fac_brand"]);
+/* v1.91.580 (Man, 29 Dec: Codex drew every building again, one picture per level): a building looks different after every upgrade. FU = pictures per building, FU_PX = their pixels per camp unit
+   (the picture of each level shares one frame, so it grows in place). The Christmas camp keeps its own drawings. */
+const FU={gym:3,recovery:3,classroom:4,brand:4,dorm:6,shop:3,kitchen:2,hill:2,video:2,ring:2,clinic:2,shrine:1,van:2,sauna:2,lights:2,hall:2,airgym:1,floodwall:2,purifier:1,aircon:1,retreat:1},FU_PX={hall:10.1,classroom:8.4,video:8.9,recovery:9.9,sauna:11.4,clinic:11.2,kitchen:8.9};
+["fu_dorm_4","fu_dorm_5","fu_recovery_2","fu_recovery_3","fu_classroom_1","fu_classroom_2","fu_classroom_3","fu_classroom_4","fu_hall_1","fu_hall_2","fu_sauna_1","fu_sauna_2"].forEach(n=>CA_MOD.add(n));
+const fuLv=(k,l)=>k==="dorm"?Math.max(1,Math.min(6,l+1)):k==="classroom"?(l>=9?4:l>=6?3:l>=3?2:1):Math.max(1,Math.min(FU[k]||1,l)),fuName=(k,l)=>"fu_"+k+"_"+fuLv(k,l);
+const caXmas=()=>typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false),caB=(k,l)=>FU_PX[k]&&!caXmas()?fuName(k,l||1):"fac_"+k,caPx=n=>n.startsWith("fu_")&&FU_PX[n.split("_")[1]]||CA_PX;
 let caMod=false;
 const caName=n=>typeof G!=="undefined"&&G&&!G.casual&&CA_MOD.has(n)&&campLevel(G)>=4?n+"_m":n;
 const CA_XB=new Set(["gym_0","gym_1","gym_2","gym_3","gym_4","dorm_0","dorm_1","dorm_2","dorm_3","dorm_4","dorm_5","fac_airgym","fac_brand","fac_classroom","fac_clinic","fac_hall","fac_hill","fac_kitchen","fac_recovery","fac_sauna","fac_video","shrine_por_kae","shrine_tanee","pole"]);
@@ -87,7 +93,7 @@ function campArt(ctx,G,t){
   const PH=window.__campMood&&window.__campPhase==null?.4:campPhase();
   const S=ctx.canvas.width/320,NIGHT=mood==="night",RAIN=mood==="rain";
   const P=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x*S),Math.round(y*S),Math.max(1,Math.round(w*S)),Math.max(1,Math.round(h*S)));};
-  const dimOf=(n,sc)=>{const i=caImg(n);return [i.naturalWidth/CA_PX*(sc||1),i.naturalHeight/CA_PX*(sc||1)];};
+  const dimOf=(n,sc)=>{const i=caImg(n);const q=caPx(n);return [i.naturalWidth/q*(sc||1),i.naturalHeight/q*(sc||1)];};
   const spr=(c,n,x,bot,sc,dy)=>{const i=caImg(n),[w,h]=dimOf(n,sc);c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(i,Math.round(x*S),Math.round((bot-h+(dy||0))*S),Math.round(w*S),Math.round(h*S));return w;};
   const disc=(c,cx,cy,r,col)=>{c.fillStyle=col;for(let y=-r;y<=r;y+=.5){const hw=Math.round(Math.sqrt(Math.max(0,r*r-y*y))*2)/2;c.fillRect(Math.round((cx-hw)*S),Math.round((cy+y)*S),Math.max(1,Math.round(hw*2*S)),Math.max(1,Math.round(.5*S)));}};
   let LIGHTS=[];const EXL=[]; /* effects asked for while the yard is being drawn: painted right after it */
@@ -222,7 +228,7 @@ function campArt(ctx,G,t){
       if(tint){c.globalCompositeOperation="source-atop";c.fillStyle=tint;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalCompositeOperation="source-over";}}));
     /* the running path up the hill leaves the picture at the far end */
     if(p.hill||up("hill")){const n=p.hill>=2?"trail":"fac_hill",sc=p.hill>=2?1.1:46/36,[w]=dimOf(n,sc);put(n,323-w,121,sc);}
-    for(const k of CB_K)if(own(k)||up(k)){const [cx,bot,sc]=CB_LOT[k],[w,h]=dimOf("fac_"+k,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put("fac_"+k,cx-w/2,bot,sc);if(k==="airgym"&&own(k)&&typeof dsIn==="function")dsGlass(ctx,G,t,S,dsIn(G,campPeople(G),{two:true}),cx-w/2,bot-h,sc,caImg("fac_airgym"),NIGHT);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);if(k==="sauna")puffs(cx-w*.25,bot-h*.92,"#f4f4f4",2);}
+    for(const k of CB_K)if(own(k)||up(k)){const [cx,bot,sc]=CB_LOT[k],n=caB(k,p.F[k]),[w,h]=dimOf(n,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put(n,cx-w/2,bot,sc);if(k==="airgym"&&own(k)&&typeof dsIn==="function")dsGlass(ctx,G,t,S,dsIn(G,campPeople(G),{two:true}),cx-w/2,bot-h,sc,caImg("fac_airgym"),NIGHT);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);if(k==="sauna")puffs(cx-w*.25,bot-h*.92,"#f4f4f4",2);}
     LIGHTS.push([183,100,20,.6],[264,132,34,.8],[296,100,22,.5]);
     if(p.lights)for(const px of [46])put("pole",px,124,.85,null,(w,h)=>LIGHTS.push([px+w/2,125-h+4,14,1.4],[px+w/2,134,40,1]));
     /* a second beam with two bags */

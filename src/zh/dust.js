@@ -4,7 +4,7 @@
 const dsOn=G=>typeof dustSeason==="function"&&dustSeason(G);
 const DS_F=new Map();let dsAt=0;
 /* glasses, hoods and bare arms hide the face from the search: these are measured by hand [from the middle of the crown, below the crown, width, height] */
-const DS_O={staff_chaloem:[11,21,28,26],staff_schit:[11,21,28,26],staff_danny:[5,19,27,26],staff_oi:[8,20,27,26],staff_som:[11.7,21,27,26],staff_yai:[10.4,14,28,27],staff_james:[9.2,24,27,26],staff_skai:[9.2,24,27,26],rin_xmas:[18.3,40,27,27],baiyok_xfun:[18.7,32,26,27],kati_loykrathong:[23.9,28,25,26]};
+const DS_O={staff_chaloem:[11,21,28,26],staff_danny:[5,19,27,26],staff_oi:[8,20,27,26],staff_som:[11.7,21,27,26],staff_yai:[10.4,14,28,27],staff_james:[9.2,24,27,26],rin_xmas:[18.3,40,27,27],baiyok_xfun:[18.7,32,26,27],kati_loykrathong:[23.9,28,25,26]};
 /* the faces of a 4x6 sheet, in cells of 128: [x,y,w,h] per frame. One sheet at a time, never two in the same tick. */
 function dsFaces(sh){const key=sh.src||sh;if(DS_F.has(key))return DS_F.get(key);const W=sh.naturalWidth||sh.width,H=sh.naturalHeight||sh.height;if(sh.complete===false||!W)return null;if(Math.abs(W/H-2/3)>.02){DS_F.set(key,0);return 0;}
   const now=performance.now();if(now-dsAt<60)return null;dsAt=now;let out=0;

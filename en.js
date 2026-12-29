@@ -9010,11 +9010,17 @@ const cbOn=G=>!!(G&&G.fac&&!G.noCoach&&!caFailed&&!(typeof SETTINGS!=="undefined
 const cbSum=G=>[...CB_K,"hill"].reduce((a,k)=>a+((G.fac&&G.fac[k])||0),0);
 function cbCam(ctx,G,t,ready){if(window.__campSide!=null)return window.__campSide&&ready?320:0;/* the camp card asks for one side */const d=ctx.canvas.dataset;if(!d||d.act!=="campmenu")return 0;const to=UI.campBack&&cbOn(G)&&(ready||CB.cam>0)?320:0;if(to!==CB.to){CB.from=CB.cam;CB.to=to;CB.t0=t;}
   const u=typeof JUICE_RM==="function"&&JUICE_RM()?1:Math.max(0,Math.min(1,(t-CB.t0)/CB_MS)),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;return CB.cam=u>=1?to:Math.round((CB.from+(to-CB.from)*e)*2)/2;}
-function cbFiles(p,mood){const L=["mountains_far","mountains_near","ground_grass","ground_dirt","track_"+p.track,"tree_"+(p.tree==="none"?"plain":p.tree),"leaf_"+(p.tree==="none"?"plain":p.tree),"bag_"+p.bags,"beam"];CB_K.forEach(k=>{if(p.F[k]>0)L.push("fac_"+k);});if(p.hill)L.push(p.hill>=2?"trail":"fac_hill");if(p.lights)L.push("pole");return L;}
+function cbFiles(p,mood){const L=["mountains_far","mountains_near","ground_grass","ground_dirt","track_"+p.track,"tree_"+(p.tree==="none"?"plain":p.tree),"leaf_"+(p.tree==="none"?"plain":p.tree),"bag_"+p.bags,"beam"];CB_K.forEach(k=>{if(p.F[k]>0)L.push(caB(k,p.F[k]));});if(p.hill)L.push(p.hill>=2?"trail":"fac_hill");if(p.lights)L.push("pole");return L;}
 const CA_RING_YARD={xsanta:"xsanta",xever:"xever",xcandy:"xcandy",xstar:"xstar",plain:"plain",red:"red",blue:"blue",sponsor:"sponsor",gold:"gold",green:"green",purple:"purple",black:"black",pink:"pink",orange:"orange",yellow:"yellow"};
 /* Man (3 Dec 2026): during the Christmas event the camp's buildings wear their Christmas versions (Settings → ค่ายชุดคริสต์มาส turns it off) */
 /* v1.91.578 (Man, 29 Dec: "it only gets more golden teak — read it as modern too"): from Lv.4 the camp is Thai-modern — royal blue and gold roofs, cream walls, glass lit in gold, sandstone; teak stays as the accent (a first grey-steel version felt cold to him) */
 const CA_MOD=new Set(["dorm_3","dorm_4","dorm_5","fac_hall","fac_recovery","fac_classroom","fac_sauna","fac_brand"]);
+/* v1.91.580 (Man, 29 Dec: Codex drew every building again, one picture per level): a building looks different after every upgrade. FU = pictures per building, FU_PX = their pixels per camp unit
+   (the picture of each level shares one frame, so it grows in place). The Christmas camp keeps its own drawings. */
+const FU={gym:3,recovery:3,classroom:4,brand:4,dorm:6,shop:3,kitchen:2,hill:2,video:2,ring:2,clinic:2,shrine:1,van:2,sauna:2,lights:2,hall:2,airgym:1,floodwall:2,purifier:1,aircon:1,retreat:1},FU_PX={hall:10.1,classroom:8.4,video:8.9,recovery:9.9,sauna:11.4,clinic:11.2,kitchen:8.9};
+["fu_dorm_4","fu_dorm_5","fu_recovery_2","fu_recovery_3","fu_classroom_1","fu_classroom_2","fu_classroom_3","fu_classroom_4","fu_hall_1","fu_hall_2","fu_sauna_1","fu_sauna_2"].forEach(n=>CA_MOD.add(n));
+const fuLv=(k,l)=>k==="dorm"?Math.max(1,Math.min(6,l+1)):k==="classroom"?(l>=9?4:l>=6?3:l>=3?2:1):Math.max(1,Math.min(FU[k]||1,l)),fuName=(k,l)=>"fu_"+k+"_"+fuLv(k,l);
+const caXmas=()=>typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false),caB=(k,l)=>FU_PX[k]&&!caXmas()?fuName(k,l||1):"fac_"+k,caPx=n=>n.startsWith("fu_")&&FU_PX[n.split("_")[1]]||CA_PX;
 let caMod=false;
 const caName=n=>typeof G!=="undefined"&&G&&!G.casual&&CA_MOD.has(n)&&campLevel(G)>=4?n+"_m":n;
 const CA_XB=new Set(["gym_0","gym_1","gym_2","gym_3","gym_4","dorm_0","dorm_1","dorm_2","dorm_3","dorm_4","dorm_5","fac_airgym","fac_brand","fac_classroom","fac_clinic","fac_hall","fac_hill","fac_kitchen","fac_recovery","fac_sauna","fac_video","shrine_por_kae","shrine_tanee","pole"]);
@@ -9075,7 +9081,7 @@ function campArt(ctx,G,t){
   const PH=window.__campMood&&window.__campPhase==null?.4:campPhase();
   const S=ctx.canvas.width/320,NIGHT=mood==="night",RAIN=mood==="rain";
   const P=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x*S),Math.round(y*S),Math.max(1,Math.round(w*S)),Math.max(1,Math.round(h*S)));};
-  const dimOf=(n,sc)=>{const i=caImg(n);return [i.naturalWidth/CA_PX*(sc||1),i.naturalHeight/CA_PX*(sc||1)];};
+  const dimOf=(n,sc)=>{const i=caImg(n);const q=caPx(n);return [i.naturalWidth/q*(sc||1),i.naturalHeight/q*(sc||1)];};
   const spr=(c,n,x,bot,sc,dy)=>{const i=caImg(n),[w,h]=dimOf(n,sc);c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(i,Math.round(x*S),Math.round((bot-h+(dy||0))*S),Math.round(w*S),Math.round(h*S));return w;};
   const disc=(c,cx,cy,r,col)=>{c.fillStyle=col;for(let y=-r;y<=r;y+=.5){const hw=Math.round(Math.sqrt(Math.max(0,r*r-y*y))*2)/2;c.fillRect(Math.round((cx-hw)*S),Math.round((cy+y)*S),Math.max(1,Math.round(hw*2*S)),Math.max(1,Math.round(.5*S)));}};
   let LIGHTS=[];const EXL=[]; /* effects asked for while the yard is being drawn: painted right after it */
@@ -9210,7 +9216,7 @@ function campArt(ctx,G,t){
       if(tint){c.globalCompositeOperation="source-atop";c.fillStyle=tint;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalCompositeOperation="source-over";}}));
     /* the running path up the hill leaves the picture at the far end */
     if(p.hill||up("hill")){const n=p.hill>=2?"trail":"fac_hill",sc=p.hill>=2?1.1:46/36,[w]=dimOf(n,sc);put(n,323-w,121,sc);}
-    for(const k of CB_K)if(own(k)||up(k)){const [cx,bot,sc]=CB_LOT[k],[w,h]=dimOf("fac_"+k,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put("fac_"+k,cx-w/2,bot,sc);if(k==="airgym"&&own(k)&&typeof dsIn==="function")dsGlass(ctx,G,t,S,dsIn(G,campPeople(G),{two:true}),cx-w/2,bot-h,sc,caImg("fac_airgym"),NIGHT);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);if(k==="sauna")puffs(cx-w*.25,bot-h*.92,"#f4f4f4",2);}
+    for(const k of CB_K)if(own(k)||up(k)){const [cx,bot,sc]=CB_LOT[k],n=caB(k,p.F[k]),[w,h]=dimOf(n,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put(n,cx-w/2,bot,sc);if(k==="airgym"&&own(k)&&typeof dsIn==="function")dsGlass(ctx,G,t,S,dsIn(G,campPeople(G),{two:true}),cx-w/2,bot-h,sc,caImg("fac_airgym"),NIGHT);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);if(k==="sauna")puffs(cx-w*.25,bot-h*.92,"#f4f4f4",2);}
     LIGHTS.push([183,100,20,.6],[264,132,34,.8],[296,100,22,.5]);
     if(p.lights)for(const px of [46])put("pole",px,124,.85,null,(w,h)=>LIGHTS.push([px+w/2,125-h+4,14,1.4],[px+w/2,134,40,1]));
     /* a second beam with two bags */
@@ -9296,7 +9302,7 @@ if(typeof document!=="undefined"){let q=null;document.addEventListener("touchsta
 const dsOn=G=>typeof dustSeason==="function"&&dustSeason(G);
 const DS_F=new Map();let dsAt=0;
 /* glasses, hoods and bare arms hide the face from the search: these are measured by hand [from the middle of the crown, below the crown, width, height] */
-const DS_O={staff_chaloem:[11,21,28,26],staff_schit:[11,21,28,26],staff_danny:[5,19,27,26],staff_oi:[8,20,27,26],staff_som:[11.7,21,27,26],staff_yai:[10.4,14,28,27],staff_james:[9.2,24,27,26],staff_skai:[9.2,24,27,26],rin_xmas:[18.3,40,27,27],baiyok_xfun:[18.7,32,26,27],kati_loykrathong:[23.9,28,25,26]};
+const DS_O={staff_chaloem:[11,21,28,26],staff_danny:[5,19,27,26],staff_oi:[8,20,27,26],staff_som:[11.7,21,27,26],staff_yai:[10.4,14,28,27],staff_james:[9.2,24,27,26],rin_xmas:[18.3,40,27,27],baiyok_xfun:[18.7,32,26,27],kati_loykrathong:[23.9,28,25,26]};
 /* the faces of a 4x6 sheet, in cells of 128: [x,y,w,h] per frame. One sheet at a time, never two in the same tick. */
 function dsFaces(sh){const key=sh.src||sh;if(DS_F.has(key))return DS_F.get(key);const W=sh.naturalWidth||sh.width,H=sh.naturalHeight||sh.height;if(sh.complete===false||!W)return null;if(Math.abs(W/H-2/3)>.02){DS_F.set(key,0);return 0;}
   const now=performance.now();if(now-dsAt<60)return null;dsAt=now;let out=0;
@@ -9443,7 +9449,7 @@ const csHold=o=>({...o,hold:1,t:0,it:o.it.map(i=>({...i,t:Infinity})),lt:o.lv?In
 /* the level a part of the picture is drawn at just now */
 const csLv=(SH,k,v)=>{const i=SH&&SH.it.find(q=>q.k===k);return i&&SH.t<i.t+CS_H?i.a:v;};
 const csIt=(SH,k)=>SH&&SH.it.find(q=>q.k===k)||null;
-const csName={shrine:"shrine_por_kae",brand:"sign",lights:"pole",gym:"beam"},csKey=n=>n.startsWith("dorm_")?"dorm":n.startsWith("fac_")?n==="fac_hill"?"hill":n.slice(4):n==="trail"?"hill":Object.keys(csName).find(k=>csName[k]===n)||null;
+const csName={shrine:"shrine_por_kae",brand:"sign",lights:"pole",gym:"beam"},csKey=n=>n.startsWith("dorm_")?"dorm":n.startsWith("fu_")?n.split("_")[1]:n.startsWith("fac_")?n==="fac_hill"?"hill":n.slice(4):n==="trail"?"hill":Object.keys(csName).find(k=>csName[k]===n)||null;
 /* one sprite, wrapped in its moment. draw() paints it at rest */
 function csDraw(ctx,S,SH,k,x,bot,w,h,draw,EX){const i=csIt(SH,k);if(!i){draw();return;}const u=SH.t-i.t;
   if(u<0){if(i.a)draw();return;}
@@ -10264,7 +10270,8 @@ function art2Hint(id,o){const C=CARDS[id];if(C.g||C.lg||C.g4)return "Upgrade car
 function cardArtSteps(id,steps){const A=cardArtOf(id);if(!A)return steps;const out=steps.map(x=>x),k=A.at,x=out[k];/* at = index of the story step it shows on */
   if(!x||!("t" in x)||x.choice)return steps;out[k]={...x,cg:A.f};const nx=out[k+1];if(nx&&("t" in nx)&&!nx.choice)out[k+1]={...nx,cg:A.f};return out;}
 function cardArtInit(){const n=Object.keys(CARDS).length;if(cardArtInit.n===n)return;cardArtInit.n=n; /* v1.91.305: run again once region.js adds the champions' cards */for(const k in CARD_ART)if(CARDS[k])CARDS[k]._art={id:k,f:CARD_ART[k].f,f2:CARD_ART[k].f2||null};}
-const cardFaceArt=C=>{cardArtInit();const A=C._art;if(!A||!G||!G.cardArt)return null;const w=G.cardArt[A.id],o=(G.cards||{})[A.id];if(!w||!o||!art1Open(A.id,o))return null;
+/* v1.91.580: a letter card wears its own picture as soon as it has been read (seventeen cards with the same old coach on them told nothing) */
+const cardFaceArt=C=>{cardArtInit();const A=C._art;if(!A||!G)return null;const w=(G.cardArt||{})[A.id]||(C.let?1:0),o=(G.cards||{})[A.id];if(!w||!o||!art1Open(A.id,o))return null;
   if(w===2&&art2Open(A.id,o))return A.f2;return A.f;};
 const cardFaceSrc=C=>{const fa=cardFaceArt(C);if(fa)return `${ASSET}${cardArtFile(fa)}`;if(C.face)return `${ASSET}${C.face}.webp`;const scene=(C.steps||[]).find(s=>s.n===C.c)||{},mood=scene.f||"happy",look=scene.l||"casual",cc=C.c==="prod_B"?"npc_baiyok":C.c;/* v1.91.250: Baiyok sprites are npc_baiyok_* */
   if(C.c==="prod_B")return faceSrc("prod_B",mood,look); /* v1.91.281: her faces are .png (the .webp paths below never existed → broken card art) */
@@ -31650,8 +31657,8 @@ if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=func
    No price, effect, wage or unlock is changed. The shop sellers are new: they take a share of what they sell, never a weekly wage. */
 
 /* ---------- buildings ---------- */
-const CU_ART={gym:"bag_red",recovery:"fac_recovery",classroom:"fac_classroom",brand:"fac_brand",kitchen:"fac_kitchen",hill:"fac_hill",video:"fac_video",ring:"ring_red",clinic:"fac_clinic",shrine:"shrine_por_kae",van:"car_songthaew",sauna:"fac_sauna",lights:"pole",hall:"fac_hall",airgym:"fac_airgym"};
-const cuArt=(k,l)=>k==="brand"&&typeof csSignArt==="function"&&csSignArt(l)?`<img src="${csSignArt(l)}" alt="" draggable="false">`:k==="shop"&&typeof ofStall==="function"?ofStall("cusv"):k==="dorm"||CU_ART[k]?`<img src="${ASSET}camp/${caName(k==="dorm"?"dorm_"+Math.max(0,Math.min(5,l)):CU_ART[k])}.webp" alt="" draggable="false">`:`<span class="cu-ic">${(FAC_UI[k]||["🏠"])[0]}</span>`;
+/* v1.91.580: one drawing per level (fuName in campart.js); the promotion sign keeps the posters painted by code */
+const cuArt=(k,l)=>k==="brand"&&typeof csSignArt==="function"&&csSignArt(l)?`<img src="${csSignArt(l)}" alt="" draggable="false">`:FU[k]?`<img class="fu" src="${ASSET}camp/${caName(fuName(k,l))}.webp" alt="" draggable="false">`:`<span class="cu-ic">${(FAC_UI[k]||["🏠"])[0]}</span>`;
 const cuPips=(n,m)=>m>1?`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`:"";
 const cuFx=(k,l)=>{const U=FAC_UI[k]||[0,0,null];return l?(U[2]?U[2](l):FACILITIES[k].desc.split(" · ")[0]):"";};
 const CU_TAB=[["train","Training"],["rest","Recovery"],["biz","Revenue"],["home","Rooms"],["prot","Safety"]];
@@ -31661,7 +31668,7 @@ const cuCan=k=>{const l=G.fac[k]||0;return l<facMax(G,k)&&!facLocked(G,k)&&G.cas
 function cuCamp(t){const lv=campLevel(G),a=CAMP_LV_STEPS[lv]||0,b=CAMP_LV_STEPS[lv+1],n=t??facTotal(G);if(lv>=CAMP_LV_MAX||b==null){const M=facTotalMax();return {lv,p:Math.max(3,Math.min(100,Math.round((n-a)/Math.max(1,M-a)*100))),left:0,tx:n>=M?"Everything complete":`${n}/${M} steps`};}
   const left=Math.max(0,b-n);return {lv,p:Math.max(3,Math.min(100,Math.round((n-a)/(b-a)*100))),left,tx:left?`${left} steps`:cuWait(lv+1)};}
 /* the steps are there but the level is not: say what it waits for (it used to say "highest level") */
-function cuWait(L){if(!campArcOk(G,L))return `I'll wait ${CAMP_LV_ARC[L].t}`;const tm=campTeam(G);if(tm<CAMP_LV_TEAM[L])return `Hire ${CAMP_LV_TEAM[L]-tm}`;const r=Math.max(G.rep||0,G.repBest||0);if(r<CAMP_LV_REP[L])return `Reputation +${Math.ceil(CAMP_LV_REP[L]-r)}`;const b=(G.camp&&G.camp.beauty)||0;return b<CAMP_LV_BEAUTY[L]?`Beauty +${CAMP_LV_BEAUTY[L]-b}`:"";}
+function cuWait(L){if(!campArcOk(G,L))return `Next: ${CAMP_LV_ARC[L].t}`;const tm=campTeam(G);if(tm<CAMP_LV_TEAM[L])return `Hire ${CAMP_LV_TEAM[L]-tm}`;const r=Math.max(G.rep||0,G.repBest||0);if(r<CAMP_LV_REP[L])return `Reputation +${Math.ceil(CAMP_LV_REP[L]-r)}`;const b=(G.camp&&G.camp.beauty)||0;return b<CAMP_LV_BEAUTY[L]?`Beauty +${CAMP_LV_BEAUTY[L]-b}`:"";}
 facPageHTML=function(){const C=cuCamp(),tabs=CU_TAB.filter(([g])=>cuList(g).some(k=>!facLocked(G,k)));let cur=tabs.some(x=>x[0]===UI.cuG)?UI.cuG:(tabs.find(([g])=>cuList(g).some(cuCan))||tabs[0])[0];
   const tile=k=>{const F=FACILITIES[k],l=G.fac[k]||0,m=facMax(G,k),lk=facLocked(G,k),full=l>=m,cost=full?0:F.cost[l];
     return `<div class="cut${l?"":" new"}${full?" full":""}${lk?" lock":""}" data-cu="${k}"><button class="cu-p" data-act="cuopen" data-v="${k}" aria-label="${F.name}">${cuArt(k,l)}${cuPips(l,m)}${l?"":`<em>Not built</em>`}</button><b>${F.name}</b><small>${full?cuFx(k,l):cuFx(k,l+1)}</small>
