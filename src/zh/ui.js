@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.592";
+const VERSION="1.91.593";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -2934,7 +2934,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
      <div class="prebox"><div><small>计划</small><b>${PLANS[U.plan].name}</b></div><div><small>目标</small><b>${TGT[U.tac.target]}</b></div><div><small>状态</small><b class="num">${c}</b></div></div>
      ${me.fatigue>25?`<p class="meta center warnt">疲劳 ${Math.round(me.fatigue)} · 上台时体力 ${Math.round(clamp(100-me.fatigue*.4,40,100))}%，而且比平常更快没力</p>`:""}
      ${preCompare(me,op,b)}
-     <p class="meta center">${peakForm(me)?"<b class=\"goldt\">✨ 巅峰状态</b> · ":""}${me.prepBonus?"计划练习完成 · ":""}${me.injury?"受伤了！ · ":""}${b.dm?"已在赛前定好计划 ✓":(G&&G.casual?"可以在赛前到训练画面更改计划":"可以在赛前到训练栏更改计划")}</p>
+     <p class="meta center">${typeof rgfPre==="function"?rgfPre(b):""}${peakForm(me)?"<b class=\"goldt\">✨ 巅峰状态</b> · ":""}${me.prepBonus?"计划练习完成 · ":""}${me.injury?"受伤了！ · ":""}${b.dm?"已在赛前定好计划 ✓":(G&&G.casual?"可以在赛前到训练画面更改计划":"可以在赛前到训练栏更改计划")}</p>
      ${(()=>{const nl=b.region&&b.region.nlfinal;if(!nl||typeof RG_FPREP==="undefined")return "";/* v1.91.72 (Man): the underground bouts add three ways to meet the other martial arts, picked per bout */
        return `<div class="fprep3"><h4>应对开放规则 · 选1项</h4>${Object.entries(RG_FPREP).map(([k,P])=>`<button class="btn ${b.gprep===k?"gold":""}" data-act="rgfp" data-v="${k}" aria-pressed="${b.gprep===k}"><b>${esc(P.n)}</b><small>${esc(P.d)}</small></button>`).join("")}</div>`;})()}
      <div class="ctrl">${me.injury?`<button class="btn" data-act="withdraw">弃权</button>`:""}${b.region&&b.region.nlfinal?`<button class="btn" data-act="rgfswap">换选手</button>`:""}<button class="btn primary big" data-act="fstart" ${b.region&&b.region.nlfinal&&!b.gprep?"disabled":""}>${b.region&&b.region.nlfinal&&!b.gprep?"请先选择对策":"开打！ ▸"}</button></div></div>`;}

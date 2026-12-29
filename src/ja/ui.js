@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.592";
+const VERSION="1.91.593";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -2934,7 +2934,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
      <div class="prebox"><div><small>作戦</small><b>${PLANS[U.plan].name}</b></div><div><small>目標</small><b>${TGT[U.tac.target]}</b></div><div><small>準備</small><b class="num">${c}</b></div></div>
      ${me.fatigue>25?`<p class="meta center warnt">疲労 ${Math.round(me.fatigue)} · リングに上がる体力 ${Math.round(clamp(100-me.fatigue*.4,40,100))}%、いつもより早くバテる</p>`:""}
      ${preCompare(me,op,b)}
-     <p class="meta center">${peakForm(me)?"<b class=\"goldt\">✨ ピークの調子</b> · ":""}${me.prepBonus?"作戦練習済み · ":""}${me.injury?"ケガをしている！ · ":""}${b.dm?"試合前に作戦を設定済み ✓":(G&&G.casual?"試合の前に練習画面で作戦を変えられる":"試合の前に練習タブで作戦を変えられる")}</p>
+     <p class="meta center">${typeof rgfPre==="function"?rgfPre(b):""}${peakForm(me)?"<b class=\"goldt\">✨ ピークの調子</b> · ":""}${me.prepBonus?"作戦練習済み · ":""}${me.injury?"ケガをしている！ · ":""}${b.dm?"試合前に作戦を設定済み ✓":(G&&G.casual?"試合の前に練習画面で作戦を変えられる":"試合の前に練習タブで作戦を変えられる")}</p>
      ${(()=>{const nl=b.region&&b.region.nlfinal;if(!nl||typeof RG_FPREP==="undefined")return "";/* v1.91.72 (Man): the underground bouts add three ways to meet the other martial arts, picked per bout */
        return `<div class="fprep3"><h4>オープンルールへの対策 · 1つ選ぶ</h4>${Object.entries(RG_FPREP).map(([k,P])=>`<button class="btn ${b.gprep===k?"gold":""}" data-act="rgfp" data-v="${k}" aria-pressed="${b.gprep===k}"><b>${esc(P.n)}</b><small>${esc(P.d)}</small></button>`).join("")}</div>`;})()}
      <div class="ctrl">${me.injury?`<button class="btn" data-act="withdraw">棄権</button>`:""}${b.region&&b.region.nlfinal?`<button class="btn" data-act="rgfswap">選手交代</button>`:""}<button class="btn primary big" data-act="fstart" ${b.region&&b.region.nlfinal&&!b.gprep?"disabled":""}>${b.region&&b.region.nlfinal&&!b.gprep?"まず対策を選ぶ":"ファイト！ ▸"}</button></div></div>`;}
