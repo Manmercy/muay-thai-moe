@@ -113,12 +113,12 @@ const RG_CH={
   letter:"シリチャイジムのマネージャー様\n\nバイブアと申します。マネージャーさんのジムが、北部の四つの県のベルトを全部そろえたと聞きました。おめでとうございます。\n\nチェンマイのワット・ラーンナー会場でお待ちしています。王座決定戦は三試合、先に二勝したほうがトロフィーです。選手を一人だけ選んで、三試合とも私と戦ってください。\n\n「試合前 › 四地方王座戦」から選べます\n\nバイブア · ブア・ターサオジム",
   again:"マネージャー様\n\n私はまだチェンマイで待っています。シリチャイジムの準備ができたら、いつでもまた選手を送ってください。同じ人でも、新しい人でも大丈夫です。\n\n私も練習して待っていますね。\n\nバイブア",
   wait:"大丈夫です、待てますから。先に選手を大事にしてあげてくださいね ― バイブア",
- pre:[n=>`${n} …試合できてうれしいです。手加減はしませんよ。ターサオのヒジは、誰にも手加減したことがありませんから`,n=>`この試合は、前より強くカウンターします。後ろからのヒジに気をつけてくださいね`,n=>`最後の試合ですね… 「ターサオの風より速い」。その言葉に恥じない試合をします。ブア・ターサオジムの名前を背負ってるんです。負けられません`],
+ pre:[n=>`${n}…ごはん、食べました？ よかった…手加減はしませんよ。ターサオの肘は、誰にも遠慮しませんから。`,n=>`この試合は、前より強くカウンターします。後ろからのヒジに気をつけてくださいね`,n=>`最後の試合ですね… 「ターサオの風より速い」。その言葉に恥じない試合をします。ブア・ターサオジムの名前を背負ってるんです。負けられません`],
   sty:["inside","counter","footwork"], /* v1.91.9 (Man): each bout has its own style, hinted in the line before it */
   reply:"来い。準備はしてきた",pairLine:"同じターサオですね… でも今日は、私が勝たせてもらいます",
  win:["一緒に戦ってくれて、ありがとうございます。次の試合も待ってますね","まだ終わってません。どこを直せばいいか、もうわかりましたから","…"],
- lose:["本当に強いですね。ちょっと油断しました。次の試合で会いましょう","私のヒジ、完全に読まれてますね… 最後の試合は、簡単には譲りません","…"],
-  lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"トロフィーは、まだうちのジムですね… でも、シリチャイジムと戦えて、すごく楽しかったです"},{n:"baibua",f:"flustered",l:"fight",t:"準備ができたら、いつでも手紙で教えてください。待ってますから"},{n:"nar",t:"バイブアはリングを下りる前にみんなに手を合わせ、もう一度マネージャーを振り返った"}],
+ lose:["すごく強いです…。大丈夫です。次の試合で、もう一回、いいですか？","肘、全部読まれちゃった。どうしよう…。最後の試合は、簡単には負けません。","…"],
+  lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"トロフィーは、まだうちのジムですね… でも、シリチャイジムと戦えて、すごく楽しかったです"},{n:"baibua",f:"flustered",l:"fight",t:"もう一回…どうですか？ マネージャーの準備ができたら、手紙をくださいね。待ってます。"},{n:"nar",t:"バイブアはリングを下りる前にみんなに手を合わせ、もう一度マネージャーを振り返った"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.north.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最終ラウンドのゴングが鳴り、審判が手を上げた。${me.name} 北部王座決定戦は ${J.w}-${J.l}`},
    {n:"npc",who:"地元の司会者",img:"mc_north_hype",t:`さあさあ、皆さんよ！今年の北部王者杯は、お引っ越しだよ！${me.name}、シリチャイジム！`},
@@ -132,13 +132,13 @@ const RG_CH={
    {n:"baibua",f:"happy",l:"casual",t:"ここが、私のいつもの場所なんです。父がまだムエタイを教えられた頃は、毎年お正月に霧を見に連れてきてくれました"},
    {n:"nar",t:"冷たい風が谷から吹き上げてくる。バイブアは小さなティーンチョックの巻きスカートを広げ、半分をマネージャーの肩に掛けてくれた"},
    {n:"baibua",f:"sad",l:"casual",t:"父が膝を痛めて教えるのをやめて、もう二年です。最近は、隣のジンロンのリゾートが、土地を丸ごと買いたいって人をよこすんです。ジムも、母のスパも全部"},
-   {n:"baibua",f:"sad",l:"casual",t:"売らないって言ったら、毎週ならず者を雇って、マッサージ店の前で騒がせるようになって… 父には言えません。膝が治ってないのに、戦おうとしそうで"},
+   {n:"baibua",f:"sad",l:"casual",t:"売らないって言ったら、毎週ごろつきを雇って店の前で暴れさせるんです…。お父さんには言えません。膝が治ってないのに、立ち向かっちゃうから。どうしたらいいんでしょう。"},
    {n:"nar",t:"バイブアは黙った。谷の下では、チェンマイの街の灯りが一つずつ消えていく",choice:[
      {t:"「ムエタイジム同士、一緒に立てるよ。うちのジムはもちろん手伝う」",fx:G2=>{rgMeet(G2,"baibua",3);},then:[{n:"baibua",f:"happy",l:"casual",t:"…シリチャイジムは、本当にみんなで助け合うんですね。うらやましいです"}]},
      {t:"「一人で背負わなくてもいいんだよ」",fx:G2=>{rgMeet(G2,"baibua",4);},then:[{n:"baibua",f:"flustered",l:"casual",t:"…そんなふうに言われたら、どんな顔をしたらいいか、わからなくなります"}]}]},
    {n:"nar",t:"雲海の上に太陽が顔を出した。バイブアが、とても小さな声で何かつぶやいた"},
    {n:"baibua",f:"flustered",l:"casual",t:G.player.gender==="f"?"…お姉さん":"…お兄さん"},
-   {n:"baibua",f:"flustered",l:"casual",t:"えっ！違います、何も言ってません！山を下りましょう。みんなが起きて探しちゃいますから"},
+   {n:"baibua",f:"flustered",l:"casual",t:"あっ！「マネージャー」って言葉、忘れちゃいました！ わ、わざとじゃないです！ 降りましょう、みんな起きちゃいます！"},
    {n:"nar",t:"下り道のバイブアの運転は、上りより二倍近くゆっくりだった"}]},
  isan:{ring:"northeast",venue:"ピマーイ石造神殿会場 ナコーンラーチャシーマー",pair:"ploy",nightBg:"mekong",
   perk:{name:"間合いを支配するキック",desc:"キック命中 +4% · 回避 +1%",fx:{hit:{kick:.04},evade:.01}},
@@ -149,7 +149,7 @@ const RG_CH={
   sty:["footwork","footwork","power"],
   reply:"こっちだって、譲らないよ",pairLine:"家を離れて長いコラートの人間のパンチが、まだ本物かどうか。自分で確かめてみて",
  win:["あはは、すごい！でも一試合目はあたしの勝ちだね！","あと一試合。トロフィーは、コラートに置いとくよ","…"],
- lose:["いたた、すっごく痛い！ほんとに強いね。次の試合でお返しするから","あはは… 笑えなくなってきた。最後の試合で会おう","…"],
+ lose:["いたた、すっごく痛い！ほんとに強いね。次の試合でお返しするから","あはは…もう言葉が出ないや。最後の試合で会おう！","…"],
   lost:(G,J)=>[{n:"tabtim",f:"happy",l:"fight",t:"あはは、トロフィーはまだコラートだね！でもシリチャイジム、ほんとに強かった。あたし、体じゅう痛いよ"},{n:"tabtim",f:"flustered",l:"fight",t:"また来てね！待ってるよ。絶対会いたくなるって、先に言っとくから、あはは"},{n:"nar",t:"タプティムの別れの声が大きすぎて、司会者がマイクを遠ざけた"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.isan.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最終ラウンドのゴングが鳴り、審判が手を上げた。${me.name} イサーン王座決定戦は ${J.w}-${J.l}`},
@@ -178,7 +178,7 @@ const RG_CH={
   sty:["footwork","counter","inside"],
   reply:"試合をしに来たんだ。カメラに映りに来たんじゃない",pairLine:"あなたのパンチの記録は、全部読んできました。一パーセント残らず",
  win:["ありがとうございます。この動画、すごく再生されそうですね… でも、次の試合であきらめないでくださいね","あと一試合。トロフィーは、これからもロッブリーに残ります","…"],
- lose:["…オーケー、認めます。あなた、本当に強い。でも誤解しないで。私、まだ終わってませんから","この動画は消しません。どこで間違えたか、見返すために取っておきます。最後の試合で会いましょう","…"],
+ lose:["恐縮ですけど、リベンジさせて。…本当に強いのね。勘違いしないで、まだ終わってないから。","この動画は消しません。どこで間違えたか、見返すために取っておきます。最後の試合で会いましょう","…"],
   lost:(G,J)=>[{n:"alicia",f:"happy",l:"fight",t:"トロフィーは、まだ私のものですね。今夜のコンテンツを今年いちばんにしてくれて、ありがとうございます"},{n:"alicia",f:"flustered",l:"fight",t:"…違う。コンテンツの話じゃないんです。本当に、またあなたのジムと戦いたいんです"},{n:"nar",t:"アリシアは、リングを下りる前にカメラを止めた。その夜、初めて"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.central.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最終ラウンドのゴングが鳴り、審判が手を上げた。${me.name} 中部王座決定戦は ${J.w}-${J.l}`},
@@ -273,7 +273,7 @@ const DUEL_CFG={
  south:{game:"run",partner:"mali",label:"100メートル走",pace:[6.5,6.9,7.3],unit:"タイム"}};
 const DUEL_TALK={
  north:{intro:"太鼓をお願いしますね… 私、一音残らずリズムに合わせて蹴れますから",rw:"すごく上手です… マネージャーさん、本当に強い選手を選びましたね",rl:"ごめんなさい、つい本気になっちゃいました",
-  win:"負けちゃいました… でも、試合に出るようになってから、いちばん楽しかったです",lose:"私の勝ちです… またリベンジに来てくださいね。待ってますから"},
+  win:"負けちゃいました。大丈夫です…始めてから一番楽しかった。もう一回、どうですか？",lose:"私の勝ちです… またリベンジに来てくださいね。待ってますから"},
  isan:{intro:"イサーンの人間とソムタム勝負？いい度胸だね！あたし、これだけは負けないよ",rw:"ええっ！なんであたしよりおいしく作れるの！",rl:"あはは、ソムタムはあたしの庭だからね",
   win:"あはははは、シリチャイジムにソムタムで負けた！母ちゃんには言わないでね… 残念賞もらってもいい？",lose:"あたしの勝ち！今夜はジムのみんなに、あたしがソムタムごちそうするね"},
  central:{intro:"配信で勝負しませんか。三十秒ずつで、多く売れたほうの勝ち …手加減はしませんよ",rw:"…小さなジムに売り上げで負けるなんて、どういうことですか",rl:"プロなら、これくらい当然です",
@@ -533,7 +533,7 @@ const RG_ARRIVE={
   {n:"nar",bg:"gas_station",t:`ジムの車は、${D.name}に入る手前の最後のスタンドで給油した。霧がまだ、山の上に低く漂っている`},
   {n:"nar",t:"喫茶店の前に古いバイクが止まっていた。ピンクの髪の女の子が、大きな籐のかごをぎゅっと抱えて立っている"},
   {n:"baibua",f:"happy",l:"casual",t:"着きましたね！シリチャイジムが北部のベルトを集めに来るって聞いて、バイクで待ち伏せしてました"},
-  {n:"baibua",f:"happy",l:"casual",t:"カオトムマットです。朝四時から自分で包みました。みんなの分、ありますよ"},
+  {n:"baibua",f:"happy",l:"casual",t:"ごはん、もう食べました？ ちまき、四時から包んでたんです。みんなの分ありますよ。"},
   {n:"nar",t:"全員が一つずつもらった。竹ひごの結び方は、どれもきっちり同じ。マネージャーの分だけ、小さなリボン結びになっていた",choice:[
     {t:"どうしてこれだけリボンなのか聞く",fx:G2=>rgMeet(G2,"baibua",2),then:[{n:"baibua",f:"flustered",l:"casual",t:"な、なんでもないです！手が勝手に結んだんです… 食べてください。すごくおいしいですから"}]},
     {t:"これがいちばんきれいだと褒める",fx:G2=>rgMeet(G2,"baibua",2),then:[{n:"baibua",f:"flustered",l:"casual",t:"マネージャーさん、目ざといですね… それ、いちばん気持ちを込めました"}]},
@@ -1096,7 +1096,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
 /* v1.91.75 (Man): the original champions have phones — personal words go to her chat; a new champion of a later edition still writes letters */
 /* v1.91.78 (Man): the very first personal message is a handwritten letter (with her number on it) — after that she texts */
 const RG_PHONE={baibua:"追伸 封筒の後ろに番号を書いておきました。これからは、チャットで連絡しますね",tabtim:"追伸 あたしの番号は封筒の後ろね。これからはチャットしよう。切手代の節約！",alicia:"追伸 個人の番号は裏にあります。マネージャーの番号じゃありません。誰にも教えないでくださいね",chaba:"追伸 番号、封筒の後ろ"};
-function rgSay(G,r,title,body){const R=G.region,cid=RG_CID0[r];if(G.F[cid]&&!(R.nc&&R.nc[r])&&typeof chatNote==="function"){R.wrote=R.wrote||{};
+function rgSay(G,r,title,body){const R=G.region,cid=RG_CID0[r];if(cid==="baibua"&&typeof nameCall==="function")body=nameCall("baibua",body);if(G.F[cid]&&!(R.nc&&R.nc[r])&&typeof chatNote==="function"){R.wrote=R.wrote||{};
   if(!R.wrote[cid]&&!(G.chatLastAbs||{})[cid]){R.wrote[cid]=1;addMail(G,{kind:"letter",tone:"region",from:`${RG[r].champ} · 王者 ${RG[r].name}`,title,body:body+"\n\n"+(RG_PHONE[cid]||"")});G.F[cid].met=true;return;}
   R.wrote[cid]=1;chatNote(G,cid,body);return;}
   addMail(G,{kind:"letter",tone:"region",from:`${RG[r].champ} · 王者 ${RG[r].name}`,title,body});}
@@ -1981,8 +1981,8 @@ const REGION={
     {const S=typeof chmTwoDue==="function"&&chmTwoDue(G);if(S){playScene(S.steps,()=>{save();done();},{bg:S.bg,look:"casual"});return;}}
     {const hs=rgRelDue(G);if(hs){playScene(hs.steps,()=>{save();done();},{bg:"camp",look:"casual"});return;}}
     /* v1.91.26 (Man): Kru Daeng reminds you to watch tape and train the counter before each regional title bout — no new buttons */
-    for(const r of RG_ORDER){const c=R.champ[r],x=c&&c.next;if(!c||c.state!=="series"||!x||x.warned)continue;const left=x.abs-now;if(left<1||left>2)continue;
-      const me=G.F[c.fid],cf=G.F[this.champId[r]];if(!me||!cf)continue;const tape=G.scoutAbs&&G.scoutAbs[cf.id]!=null&&now-G.scoutAbs[cf.id]<=8,ok=tape&&me.plan&&me.plan.preset===counterPreset(cf);x.warned=1;if(ok)continue;
+    for(const r of RG_ORDER){const c=R.champ[r],x=c&&c.next;if(!c||c.state!=="series"||!x||x.warned)continue;if(R.tapeSaid||(x.n||1)>1){x.warned=1;continue;}/* v1.91.582 (Man: "less teaching from Kru Daeng"): said once in the chapter */const left=x.abs-now;if(left<1||left>2)continue;
+      const me=G.F[c.fid],cf=G.F[this.champId[r]];if(!me||!cf)continue;const tape=G.scoutAbs&&G.scoutAbs[cf.id]!=null&&now-G.scoutAbs[cf.id]<=8,ok=tape&&me.plan&&me.plan.preset===counterPreset(cf);x.warned=1;if(ok)continue;R.tapeSaid=1;
       playScene([{n:"coach",t:`王座決定戦まで、あと${left}週：${me.name} 対 ${RG[r].champ} 第${x.n||1}試合`},
         {n:"coach",t:(x.n||1)>1?`地方王者は、二試合続けて同じ戦い方はせん。${tape?"見た映像はまだ使える。だが、見たとおりに練習しておけ":"先に、相手の最新の試合の映像を見てこい"}。それから対策をしっかり練習しろ。試合の週になったら、試合の準備に切り替えればいい`
           :`地方王者は、お祭りの相手とは違う。${tape?"映像はもう見たな":"先に相手の映像を見ろ"}。それから、見たとおりに対策を練習しろ。試合の週になったら、試合の準備に切り替えればいい。そこまで練習しておけば、第一ラウンドから有利だ`}],()=>{save();done();},{bg:"camp",look:"casual"});return;}
@@ -2002,6 +2002,7 @@ const REGION={
     if(this.closeDue(G)&&!R.c2){R.c2="later";playScene(rgCup2(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}
     if(this.closeDue(G)&&!R.c3){R.c3="seen";playScene(rgCup3(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}
     if(this.closeDue(G)){this.openFinal(G);this.playClose(()=>{this.blackCard(G);save();done();});return;} /* v1.91.20 round 11 */
+    if(typeof rlBeg==="function"&&rlBeg(G,done))return; /* v1.91.582 (Man): the girls beg to be taken along */
     if(typeof dlWeek==="function"&&dlWeek(G,done))return; /* v1.91.577 (Man): Kru Daeng's lost letters */
     done();},
   /* ---------- state helpers ---------- */
@@ -2129,13 +2130,14 @@ const REGION={
   provArrive(G,dest,after){const R=G.region,D=ROAD_DEST[dest];if(!R||!D||!RG_PROV[dest])return null;R.provMet=R.provMet||{};if(R.provMet[dest])return null;
     const cid=RG_CID[D.r];if(R.joined&&R.joined[cid])return null;R.provMet[dest]=1;rgTouch(G,cid);const S=RG_PROV[dest](G,D);return after?S.body:[...S.meet,...S.body];},
   /* v1.91.76 (Man): drive → hotel → "head for the ring" → the bout */
-  hotel(b,T,go,again){const D=ROAD_DEST[T.dest],me=G.F[b.a],op=G.F[b.b];if(!me||!op){go();return;}
+  hotel(b,T,go,again){const D=ROAD_DEST[T.dest],me=G.F[b.a],op=G.F[b.b];if(!me||!op){go();return;}T.planB=!T.local&&op.a&&G.bookings.some(x=>x.id===b.id)?1:0;/* v1.91.582 (Man: "there should be a way to watch the tape and set the plan before the bout"): a trip that leaves the same week never passed the Fights page */
     const girls=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)).sort((a,b2)=>(b2.bond||0)-(a.bond||0)),menu=this.hotelMenu(T,D,girls,1,true);
-    const intro=again?[]:[{n:"nar",t:`ホテルにチェックイン · ${D.name}。みんなが荷物を置いた。${me.name}は、ベッドの端で黙ってバンテージを巻いている`},
+    const intro=again?[]:[{n:"nar",t:`ホテルにチェックイン · ${D.name}。みんなが荷物を置いた。${me.name}は、ベッドの端で黙ってバンテージを巻いている`},...(typeof rlArrive==="function"?rlArrive(G,T,girls):[]),
       T.local?{n:"nar",t:`この旅は遊びに来た。でも今夜は、地元のリングで大会がある。場所は${D.name}。地元の選手八人の勝ち抜き戦で、三連勝した人が今夜の王者。${me.name}は、もう申し込んである`}:
       roadCoachIn(G)?{n:"coach",t:`今夜の相手は${op.name}、県王者だ。地元の客の前で戦う。歓声に浮き足立つなよ`}:{n:"nar",t:`今夜の相手は${op.name}、県王者だ。地元の客の前で戦う。クルー・デーンから電話で一言。「歓声に浮き足立つなよ」`}];
     playScene([...intro,{n:"nar",show:[],t:again?"試合まではまだ時間がある。次は何をする？":"試合までまだ時間がある。何をする？",choice:menu}],()=>{save();
       if(T.goShop){T.goShop=0;this.shop(T,()=>this.hotel(b,T,go,1),1,1);return;}
+      if(T.goPlan){T.goPlan=0;const bk=G.bookings.find(x=>x.id===b.id)||b;UI.rgPlan=()=>{T.planSet=bk.planSet?1:0;b.plan=bk.plan;b.tac=bk.tac;b.planSet=bk.planSet;this.hotel(b,T,go,1);};ACT.fplan({id:b.id});const f=UI.rgPlan,g0=G,iv=setInterval(()=>{if(UI.rgPlan!==f||G!==g0){clearInterval(iv);if(UI.rgPlan===f)UI.rgPlan=null;return;}if(UI.modal)return;clearInterval(iv);UI.rgPlan=null;f();},40);return;}/* watched, not hooked: OK, cancel, ✕ and a tap outside all lead back to the hotel */
       if(!T.goRing){T.menuBack=0;this.hotel(b,T,go,1);return;} /* v1.91.567 (Man, 28 Dec: "at the hotel I want to be able to do everything, not just one thing"): each thing once an evening, then the ring */
       T.goRing=0;playScene([{n:"nar",t:RG_TO_RING[(G.region.ringN=(G.region.ringN||0)+1)%RG_TO_RING.length]}],()=>go(),{bg:"hotel_room",look:"casual"});},{bg:"hotel_room",look:"casual"});},
   /* the first trip into a region: its champion comes to meet the camp on the way in */
@@ -2175,7 +2177,7 @@ const REGION={
     const oddL=RG_ODD[r]||[],oddOn=!back&&oddL.length&&girls.length&&Math.random()<.4,odd=oddOn?oddL[Math.floor(Math.random()*oddL.length)]:null,og=girls.length?girls[Math.floor(Math.random()*girls.length)]:null,
       oddStep=odd&&og?[{inject:G2=>{const X=RG_ODD_FX[odd.fx]||RG_ODD_FX.none;X[1](G2);return [{n:"nar",t:odd.t.replace(/\{g\}/g,og.name)+(X[0]?` · ${X[0]}`:"")}];}}]:[];
     
-    playScene([...(back?[]:[{n:"nar",t:nights>1?`第${n}夜 · ${D.name}`:`今夜の宿泊地：${D.name}`}]),...(back||typeof svKept!=="function"?[]:svKept(G,T)),...oddStep,{n:"nar",t:!back?"今夜は何をする？":T.didN<3?"まだ夜は長い。次は何をする？":"もう遅いよ。眠くなった？",choice}],()=>{
+    playScene([...(back?[]:[{n:"nar",t:nights>1?`第${n}夜 · ${D.name}`:`今夜の宿泊地：${D.name}`}]),...(back||n>1||typeof rlAfter!=="function"?[]:rlAfter(G,T)),...(back||typeof svKept!=="function"?[]:svKept(G,T)),...oddStep,{n:"nar",t:!back?"今夜は何をする？":T.didN<3?"まだ夜は長い。次は何をする？":"もう遅いよ。眠くなった？",choice}],()=>{
       /* v1.91.78 (Man): the hotel souvenir shop — buy as many as you like, the night is still yours */
       if(T.goShop){T.goShop=0;this.shop(T,()=>{T.backShop=1;this.night(T,P,n,done);},1,1);return;}
       if(!T.sleep){T.menuBack=0;T.backShop=1;this.night(T,P,n,done);return;}T.sleep=0;this.night(T,P,n+1,done);},{bg:this.hotelBg[r],look:"casual"});},
@@ -2195,6 +2197,7 @@ const REGION={
       ...(pre?[did.rest?{t:"休憩済み",pic:"ic_bed",dn:1}:{t:"ホテルで休む（疲労 −10）",pic:"ic_bed",fx:G2=>{did.rest=1;for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:"部屋でひと眠りして回復 · 疲労 −10"}]}]:[]),
       ...(pre?[]:[did.pad?{t:"軽い練習は済んだ",pic:"ic_glove",dn:1}:{t:"ホテルの駐車場で軽く練習する",pic:"ic_glove",fx:G2=>{did.pad=1;for(const f of roadRiders(G2)){f.exp=(f.exp||0)+6;f.fatigue=Math.min(100,(f.fatigue||0)+2);}},then:[{n:"nar",t:"駐車場の灯りの下でミットを蹴っていたら、ホテルの守衛さんが見に来た · 経験 +6"}]}]),
       {t:`お土産を買う${D.name}（時間はかからない）`,pic:"ic_bag",fx:()=>{T.goShop=1;}},
+      ...(pre&&T.planB?[{t:T.planSet?"今夜の作戦を変える":"相手の映像を見て作戦を立てる",pic:"ic_book",wd:1,fx:()=>{T.goPlan=1;}}]:[]),
       ...(pre?[{t:"そのまま会場へ ▸",pic:"ic_ring",wd:1,hot:1,fx:()=>{T.goRing=1;}}]
         :[{t:"寝る ▸ (疲労 −10)",pic:"ic_bed",wd:1,hot:1,fx:G2=>{T.sleep=1;for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:"みんなで就寝。朝には体が軽くなった · 疲労 −10"}]}])];},
   home(T,done){window.__rgHotelR=null;const R=G.region;try{svTrip(G,T);}catch(e){}R.shopSeen=R.shopSeen||{};if(!T.shopDone){T.shopDone=1;if(!R.shopSeen[T.dest]){R.shopSeen[T.dest]=1;this.shop(T,()=>this.home(T,done),1);return;}} /* v1.91.166 (Man): the roadside shop stop only the first time per province — the hotel shop stays open every trip */try{if(RMU.T(AU.mode))AU.startMusic("hub");}catch(e){}G.log=G.log||[];G.log.push(`ジムに帰着。旅先：${ROAD_DEST[T.dest].name}`);save();done();},

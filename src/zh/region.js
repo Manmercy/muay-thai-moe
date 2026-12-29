@@ -113,12 +113,12 @@ const RG_CH={
   letter:"诗里猜拳馆经理 您好\n\n我是拜布，听说经理的拳馆已经集齐北部四个府的腰带了，恭喜您。\n\n清迈的兰纳寺拳场在等着您，冠军争夺战打三场，先赢两场的人拿奖杯，请经理只选一位拳手，跟我打完三场哦。\n\n可在“比赛前 › 四地区冠军赛”选择\n\n拜布 · 莲花他绍拳馆",
   again:"经理 您好\n\n我还在清迈等着哦，诗里猜拳馆准备好了，随时可以再派拳手来，这次选原来的人或新的人都可以。\n\n我也会一边练习一边等的。\n\n拜布",
   wait:"没关系，我可以等，先好好照顾拳手哦 — 拜布",
- pre:[n=>`${n}……很高兴能跟你打，我不会手下留情哦，他绍的手肘从来不对谁留情`,n=>`这一场我会反击得更重，小心背后的手肘哦`,n=>`最后一场了……“比他绍的风还快”，我会打得对得起这句话，我背着莲花他绍拳馆的名字，不能输`],
+ pre:[n=>`${n}……吃饭了吗？那就好……我不会手下留情的。塔绍的肘，对谁都不客气。`,n=>`这一场我会反击得更重，小心背后的手肘哦`,n=>`最后一场了……“比他绍的风还快”，我会打得对得起这句话，我背着莲花他绍拳馆的名字，不能输`],
   sty:["inside","counter","footwork"], /* v1.91.9 (Man): each bout has its own style, hinted in the line before it */
   reply:"来吧，我准备好了",pairLine:"都是他绍派呢……不过今天请让我赢吧",
  win:["谢谢你跟我打，下一场我等你哦","还没结束，我已经知道该改哪里了","…"],
- lose:["你真的很厉害，我有点大意了，下一场见","我的手肘完全被看穿了……最后一场我不会轻易让步","…"],
-  lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"奖杯还是留在我们拳馆呢……不过能跟诗里猜拳馆打，我好开心"},{n:"baibua",f:"flustered",l:"fight",t:"经理准备好了就写信告诉我，我会等的"},{n:"nar",t:"拜布下台前向大家合掌行礼，然后又回头看了经理一眼"}],
+ lose:["好厉害……没关系。下一场，再来一次好吗？","我的肘法全被看穿了，怎么办才好……最后一场我可不会轻易认输。","…"],
+  lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"奖杯还是留在我们拳馆呢……不过能跟诗里猜拳馆打，我好开心"},{n:"baibua",f:"flustered",l:"fight",t:"要不要…再来一次？经理准备好了就写信给我，我等着。"},{n:"nar",t:"拜布下台前向大家合掌行礼，然后又回头看了经理一眼"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.north.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最后一回合铃声响起，裁判举起手来，${me.name} 北部冠军争夺战以 ${J.w}-${J.l}`},
    {n:"npc",who:"当地主持人",img:"mc_north_hype",t:`来来来，乡亲们！今年的北部冠军杯，要搬新家咯！${me.name}，诗里猜拳馆！`},
@@ -132,13 +132,13 @@ const RG_CH={
    {n:"baibua",f:"happy",l:"casual",t:"这里是我的老地方，爸爸还能教拳的时候，每年新年都带我来看雾"},
    {n:"nar",t:"寒风从山谷吹上来，拜布摊开一小条提花筒裙，分一半给经理披在肩上"},
    {n:"baibua",f:"sad",l:"casual",t:"爸爸膝盖受伤，不教拳已经两年了，最近隔壁的金龙度假村派人来，要买下整块地，拳馆和妈妈的水疗馆全都要"},
-   {n:"baibua",f:"sad",l:"casual",t:"我们不卖，他们就每个星期雇流氓来按摩店门口闹……我不敢跟爸爸说，怕他膝盖还没好就跑去跟人打"},
+   {n:"baibua",f:"sad",l:"casual",t:"我们不肯卖，他就每周雇流氓来按摩店门口闹事……我不敢告诉爸爸，怕他膝盖还没好就冲出去打架。我该怎么办才好。"},
    {n:"nar",t:"拜布沉默下来，山谷下，清迈市区的灯一盏一盏慢慢熄灭",choice:[
      {t:"“拳馆可以站在一起，我们拳馆当然会帮忙”",fx:G2=>{rgMeet(G2,"baibua",3);},then:[{n:"baibua",f:"happy",l:"casual",t:"……诗里猜拳馆真的是大家互相帮忙，我好羡慕"}]},
      {t:"“不用一个人扛着也没关系哦”",fx:G2=>{rgMeet(G2,"baibua",4);},then:[{n:"baibua",f:"flustered",l:"casual",t:"……经理这样说，我都不知道脸要往哪里摆了"}]}]},
    {n:"nar",t:"太阳从云海上探出头，拜布非常小声地喃喃说了什么"},
    {n:"baibua",f:"flustered",l:"casual",t:G.player.gender==="f"?"……姐":"……哥"},
-   {n:"baibua",f:"flustered",l:"casual",t:"啊！不是，我什么都没说！我们下山吧，等一下大家醒来会找人"},
+   {n:"baibua",f:"flustered",l:"casual",t:"啊！我、我漏了“经理”两个字！不是故意的！我们下山吧，大家快醒了！"},
    {n:"nar",t:"下山的路上，拜布骑得比上山时慢了将近一倍"}]},
  isan:{ring:"northeast",venue:"披迈石宫拳场 呵叻",pair:"ploy",nightBg:"mekong",
   perk:{name:"控制距离的踢法",desc:"踢命中 +4% · 闪避 +1%",fx:{hit:{kick:.04},evade:.01}},
@@ -149,7 +149,7 @@ const RG_CH={
   sty:["footwork","footwork","power"],
   reply:"我也不会让步",pairLine:"离家很久的呵叻人，拳头还是不是正宗的，你自己看看吧",
  win:["哈哈，超强！不过第一场是塔婷的！","再一场，塔婷要把奖杯留在呵叻","…"],
- lose:["哎哟，好痛！真的很强耶，下一场塔婷要讨回来","哈哈……笑不出来了，最后一场见","…"],
+ lose:["哎哟，好痛！真的很强耶，下一场塔婷要讨回来","哈哈……我都没话说了。最后一场见！","…"],
   lost:(G,J)=>[{n:"tabtim",f:"happy",l:"fight",t:"哈哈，奖杯还在呵叻呢！可是诗里猜拳馆真的很猛，塔婷全身都在痛"},{n:"tabtim",f:"flustered",l:"fight",t:"再来哦！塔婷会等，肯定会想你们的，先跟你说，哈哈"},{n:"nar",t:"塔婷挥手道别的声音大到主持人得把麦克风移开"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.isan.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最后一回合铃声响起，裁判举起手来，${me.name} 伊善冠军争夺战以 ${J.w}-${J.l}`},
@@ -178,7 +178,7 @@ const RG_CH={
   sty:["footwork","counter","inside"],
   reply:"我是来打拳的，不是来上镜的",pairLine:"你的出拳数据我全读过了，每一个百分点",
  win:["谢谢，这支影片点阅应该会暴涨……不过下一场先别放弃哦","再一场，奖杯就继续留在华富里","…"],
- lose:["……好，我承认，你真的很强，不过别误会，我还没结束","这支影片我不会删，留着看自己哪里失误，最后一场见","…"],
+ lose:["不好意思，但我要报仇。……你是真的强。别误会，我还没完呢。","这支影片我不会删，留着看自己哪里失误，最后一场见","…"],
   lost:(G,J)=>[{n:"alicia",f:"happy",l:"fight",t:"奖杯还是我的，谢谢你们让今晚的内容成为今年最棒的"},{n:"alicia",f:"flustered",l:"fight",t:"……不对，不是内容的事，我是真的还想跟你们拳馆打"},{n:"nar",t:"艾丽西亚下台前关掉了镜头，这是那晚第一次"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.central.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最后一回合铃声响起，裁判举起手来，${me.name} 中部冠军争夺战以 ${J.w}-${J.l}`},
@@ -273,7 +273,7 @@ const DUEL_CFG={
  south:{game:"run",partner:"mali",label:"100 米赛跑",pace:[6.5,6.9,7.3],unit:"时间"}};
 const DUEL_TALK={
  north:{intro:"请帮我打手鼓哦……每个音符我都能跟着节奏踢",rw:"好厉害哦……经理选的拳手真的很强",rl:"对不起，我不小心认真起来了",
-  win:"我输了……不过这是我上场以来最好玩的一次",lose:"我赢了……再来讨回去哦，我会等的"},
+  win:"我输了，没关系……是我打拳以来最开心的一次。再来一局？",lose:"我赢了……再来讨回去哦，我会等的"},
  isan:{intro:"跟伊善人比舂木瓜？真有胆！塔婷这件事绝对不认输哦",rw:"喂！怎么可能舂得比塔婷还好吃！",rl:"哈哈，凉拌木瓜是塔婷的地盘",
   win:"哈哈哈，塔婷舂木瓜输给诗里猜拳馆了！不要跟我妈说哦……可以要个安慰奖吗",lose:"塔婷赢了！今晚塔婷亲自舂给全馆吃"},
  central:{intro:"要不要比直播，一人三十秒，卖得多的赢……我不会手下留情哦",rw:"……我怎么会输给小拳馆的销售额啊",rl:"专业的就是要这样",
@@ -533,7 +533,7 @@ const RG_ARRIVE={
   {n:"nar",bg:"gas_station",t:`拳馆的车在进入${D.name}前的最后一个加油站停下来加油，雾还低低地浮在山上`},
   {n:"nar",t:"咖啡店前停着一辆旧机车，一个粉红头发的女孩紧紧抱着大藤篮站着"},
   {n:"baibua",f:"happy",l:"casual",t:"到了呢！我听说诗里猜拳馆要来收集北部的腰带，就骑车来等你们了"},
-  {n:"baibua",f:"happy",l:"casual",t:"粽叶糯米糕，我从凌晨四点就自己包，大家都有份哦"},
+  {n:"baibua",f:"happy",l:"casual",t:"吃饭了吗？我从四点就开始包糯米粽，每个人都有份。"},
   {n:"nar",t:"每人都拿到一包，竹篾绑得整整齐齐，全都一样，只有经理那包的竹篾绑成小小的蝴蝶结",choice:[
     {t:"问为什么这包有蝴蝶结",fx:G2=>rgMeet(G2,"baibua",2),then:[{n:"baibua",f:"flustered",l:"casual",t:"没、没什么啦！是手自己绑的……快吃吧，超好吃的"}]},
     {t:"称赞这包比其他的都漂亮",fx:G2=>rgMeet(G2,"baibua",2),then:[{n:"baibua",f:"flustered",l:"casual",t:"经理眼睛真尖……那包我最用心"}]},
@@ -1096,7 +1096,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
 /* v1.91.75 (Man): the original champions have phones — personal words go to her chat; a new champion of a later edition still writes letters */
 /* v1.91.78 (Man): the very first personal message is a handwritten letter (with her number on it) — after that she texts */
 const RG_PHONE={baibua:"P.S. 我把电话号码写在信封后面了，以后我改用聊天传讯息给经理哦",tabtim:"P.S. 塔婷的号码在信封后面，以后用聊天的，省邮票钱！",alicia:"P.S. 我的私人号码在背面，不是经纪人的，不要给别人",chaba:"P.S. 号码，信封后面"};
-function rgSay(G,r,title,body){const R=G.region,cid=RG_CID0[r];if(G.F[cid]&&!(R.nc&&R.nc[r])&&typeof chatNote==="function"){R.wrote=R.wrote||{};
+function rgSay(G,r,title,body){const R=G.region,cid=RG_CID0[r];if(cid==="baibua"&&typeof nameCall==="function")body=nameCall("baibua",body);if(G.F[cid]&&!(R.nc&&R.nc[r])&&typeof chatNote==="function"){R.wrote=R.wrote||{};
   if(!R.wrote[cid]&&!(G.chatLastAbs||{})[cid]){R.wrote[cid]=1;addMail(G,{kind:"letter",tone:"region",from:`${RG[r].champ} · 冠军 ${RG[r].name}`,title,body:body+"\n\n"+(RG_PHONE[cid]||"")});G.F[cid].met=true;return;}
   R.wrote[cid]=1;chatNote(G,cid,body);return;}
   addMail(G,{kind:"letter",tone:"region",from:`${RG[r].champ} · 冠军 ${RG[r].name}`,title,body});}
@@ -1981,8 +1981,8 @@ const REGION={
     {const S=typeof chmTwoDue==="function"&&chmTwoDue(G);if(S){playScene(S.steps,()=>{save();done();},{bg:S.bg,look:"casual"});return;}}
     {const hs=rgRelDue(G);if(hs){playScene(hs.steps,()=>{save();done();},{bg:"camp",look:"casual"});return;}}
     /* v1.91.26 (Man): Kru Daeng reminds you to watch tape and train the counter before each regional title bout — no new buttons */
-    for(const r of RG_ORDER){const c=R.champ[r],x=c&&c.next;if(!c||c.state!=="series"||!x||x.warned)continue;const left=x.abs-now;if(left<1||left>2)continue;
-      const me=G.F[c.fid],cf=G.F[this.champId[r]];if(!me||!cf)continue;const tape=G.scoutAbs&&G.scoutAbs[cf.id]!=null&&now-G.scoutAbs[cf.id]<=8,ok=tape&&me.plan&&me.plan.preset===counterPreset(cf);x.warned=1;if(ok)continue;
+    for(const r of RG_ORDER){const c=R.champ[r],x=c&&c.next;if(!c||c.state!=="series"||!x||x.warned)continue;if(R.tapeSaid||(x.n||1)>1){x.warned=1;continue;}/* v1.91.582 (Man: "less teaching from Kru Daeng"): said once in the chapter */const left=x.abs-now;if(left<1||left>2)continue;
+      const me=G.F[c.fid],cf=G.F[this.champId[r]];if(!me||!cf)continue;const tape=G.scoutAbs&&G.scoutAbs[cf.id]!=null&&now-G.scoutAbs[cf.id]<=8,ok=tape&&me.plan&&me.plan.preset===counterPreset(cf);x.warned=1;if(ok)continue;R.tapeSaid=1;
       playScene([{n:"coach",t:`冠军争夺战还有 ${left} 周：${me.name} 对 ${RG[r].champ} 第${x.n||1}场`},
         {n:"coach",t:(x.n||1)>1?`地区冠军不会两场都用同一套打法，${tape?"之前看的录影还能用，不过要照看到的去练":"先去看她最近一场的录影"}，然后针对着练拆招，到比赛那周再换成备战`
           :`地区冠军可不是庙会上的对手，${tape?"录影也看过了":"先看她的录影"}，然后照看到的去练拆招，到比赛那周再换成备战，这样练过来，上台从第一回合就占上风`}],()=>{save();done();},{bg:"camp",look:"casual"});return;}
@@ -2002,6 +2002,7 @@ const REGION={
     if(this.closeDue(G)&&!R.c2){R.c2="later";playScene(rgCup2(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}
     if(this.closeDue(G)&&!R.c3){R.c3="seen";playScene(rgCup3(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}
     if(this.closeDue(G)){this.openFinal(G);this.playClose(()=>{this.blackCard(G);save();done();});return;} /* v1.91.20 round 11 */
+    if(typeof rlBeg==="function"&&rlBeg(G,done))return; /* v1.91.582 (Man): the girls beg to be taken along */
     if(typeof dlWeek==="function"&&dlWeek(G,done))return; /* v1.91.577 (Man): Kru Daeng's lost letters */
     done();},
   /* ---------- state helpers ---------- */
@@ -2129,13 +2130,14 @@ const REGION={
   provArrive(G,dest,after){const R=G.region,D=ROAD_DEST[dest];if(!R||!D||!RG_PROV[dest])return null;R.provMet=R.provMet||{};if(R.provMet[dest])return null;
     const cid=RG_CID[D.r];if(R.joined&&R.joined[cid])return null;R.provMet[dest]=1;rgTouch(G,cid);const S=RG_PROV[dest](G,D);return after?S.body:[...S.meet,...S.body];},
   /* v1.91.76 (Man): drive → hotel → "head for the ring" → the bout */
-  hotel(b,T,go,again){const D=ROAD_DEST[T.dest],me=G.F[b.a],op=G.F[b.b];if(!me||!op){go();return;}
+  hotel(b,T,go,again){const D=ROAD_DEST[T.dest],me=G.F[b.a],op=G.F[b.b];if(!me||!op){go();return;}T.planB=!T.local&&op.a&&G.bookings.some(x=>x.id===b.id)?1:0;/* v1.91.582 (Man: "there should be a way to watch the tape and set the plan before the bout"): a trip that leaves the same week never passed the Fights page */
     const girls=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)).sort((a,b2)=>(b2.bond||0)-(a.bond||0)),menu=this.hotelMenu(T,D,girls,1,true);
-    const intro=again?[]:[{n:"nar",t:`入住饭店 · ${D.name}，大家放下行李，${me.name}坐在床尾静静缠着手带`},
+    const intro=again?[]:[{n:"nar",t:`入住饭店 · ${D.name}，大家放下行李，${me.name}坐在床尾静静缠着手带`},...(typeof rlArrive==="function"?rlArrive(G,T,girls):[]),
       T.local?{n:"nar",t:`这趟是来玩的，不过今晚当地擂台有比赛，地点在${D.name}，当地八人淘汰赛，连赢三场就是当晚冠军，${me.name}已经报名了`}:
       roadCoachIn(G)?{n:"coach",t:`今晚的对手是${op.name}，府冠军，在她家乡的人面前打，别被欢呼声吓到`}:{n:"nar",t:`今晚的对手是${op.name}，府冠军，在她家乡的人面前打，丹师傅打电话来简短地说：别被欢呼声吓到`}];
     playScene([...intro,{n:"nar",show:[],t:again?"还没到上场时间，接下来做什么？":"上场前还有时间，做什么好？",choice:menu}],()=>{save();
       if(T.goShop){T.goShop=0;this.shop(T,()=>this.hotel(b,T,go,1),1,1);return;}
+      if(T.goPlan){T.goPlan=0;const bk=G.bookings.find(x=>x.id===b.id)||b;UI.rgPlan=()=>{T.planSet=bk.planSet?1:0;b.plan=bk.plan;b.tac=bk.tac;b.planSet=bk.planSet;this.hotel(b,T,go,1);};ACT.fplan({id:b.id});const f=UI.rgPlan,g0=G,iv=setInterval(()=>{if(UI.rgPlan!==f||G!==g0){clearInterval(iv);if(UI.rgPlan===f)UI.rgPlan=null;return;}if(UI.modal)return;clearInterval(iv);UI.rgPlan=null;f();},40);return;}/* watched, not hooked: OK, cancel, ✕ and a tap outside all lead back to the hotel */
       if(!T.goRing){T.menuBack=0;this.hotel(b,T,go,1);return;} /* v1.91.567 (Man, 28 Dec: "at the hotel I want to be able to do everything, not just one thing"): each thing once an evening, then the ring */
       T.goRing=0;playScene([{n:"nar",t:RG_TO_RING[(G.region.ringN=(G.region.ringN||0)+1)%RG_TO_RING.length]}],()=>go(),{bg:"hotel_room",look:"casual"});},{bg:"hotel_room",look:"casual"});},
   /* the first trip into a region: its champion comes to meet the camp on the way in */
@@ -2175,7 +2177,7 @@ const REGION={
     const oddL=RG_ODD[r]||[],oddOn=!back&&oddL.length&&girls.length&&Math.random()<.4,odd=oddOn?oddL[Math.floor(Math.random()*oddL.length)]:null,og=girls.length?girls[Math.floor(Math.random()*girls.length)]:null,
       oddStep=odd&&og?[{inject:G2=>{const X=RG_ODD_FX[odd.fx]||RG_ODD_FX.none;X[1](G2);return [{n:"nar",t:odd.t.replace(/\{g\}/g,og.name)+(X[0]?` · ${X[0]}`:"")}];}}]:[];
     
-    playScene([...(back?[]:[{n:"nar",t:nights>1?`第 ${n} 晚 · ${D.name}`:`今晚全馆住在${D.name}`}]),...(back||typeof svKept!=="function"?[]:svKept(G,T)),...oddStep,{n:"nar",t:!back?"今晚做什么好？":T.didN<3?"还不晚，接下来做什么？":"夜深了，困了吗？",choice}],()=>{
+    playScene([...(back?[]:[{n:"nar",t:nights>1?`第 ${n} 晚 · ${D.name}`:`今晚全馆住在${D.name}`}]),...(back||n>1||typeof rlAfter!=="function"?[]:rlAfter(G,T)),...(back||typeof svKept!=="function"?[]:svKept(G,T)),...oddStep,{n:"nar",t:!back?"今晚做什么好？":T.didN<3?"还不晚，接下来做什么？":"夜深了，困了吗？",choice}],()=>{
       /* v1.91.78 (Man): the hotel souvenir shop — buy as many as you like, the night is still yours */
       if(T.goShop){T.goShop=0;this.shop(T,()=>{T.backShop=1;this.night(T,P,n,done);},1,1);return;}
       if(!T.sleep){T.menuBack=0;T.backShop=1;this.night(T,P,n,done);return;}T.sleep=0;this.night(T,P,n+1,done);},{bg:this.hotelBg[r],look:"casual"});},
@@ -2195,6 +2197,7 @@ const REGION={
       ...(pre?[did.rest?{t:"已休息",pic:"ic_bed",dn:1}:{t:"在饭店休息（疲劳 −10）",pic:"ic_bed",fx:G2=>{did.rest=1;for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:"大家在房间小睡，恢复了精神 · 疲劳 −10"}]}]:[]),
       ...(pre?[]:[did.pad?{t:"已轻松练过",pic:"ic_glove",dn:1}:{t:"在饭店停车场轻松练习",pic:"ic_glove",fx:G2=>{did.pad=1;for(const f of roadRiders(G2)){f.exp=(f.exp||0)+6;f.fatigue=Math.min(100,(f.fatigue||0)+2);}},then:[{n:"nar",t:"在停车场的灯光下踢靶，踢到饭店警卫跑来看 · 经验 +6"}]}]),
       {t:`买伴手礼${D.name}（不花时间）`,pic:"ic_bag",fx:()=>{T.goShop=1;}},
+      ...(pre&&T.planB?[{t:T.planSet?"修改今晚的作战计划":"看对手录像，制定作战计划",pic:"ic_book",wd:1,fx:()=>{T.goPlan=1;}}]:[]),
       ...(pre?[{t:"直接前往拳场 ▸",pic:"ic_ring",wd:1,hot:1,fx:()=>{T.goRing=1;}}]
         :[{t:"睡觉 ▸ (疲劳 −10)",pic:"ic_bed",wd:1,hot:1,fx:G2=>{T.sleep=1;for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:"大家都睡了，早上醒来神清气爽 · 疲劳 −10"}]}])];},
   home(T,done){window.__rgHotelR=null;const R=G.region;try{svTrip(G,T);}catch(e){}R.shopSeen=R.shopSeen||{};if(!T.shopDone){T.shopDone=1;if(!R.shopSeen[T.dest]){R.shopSeen[T.dest]=1;this.shop(T,()=>this.home(T,done),1);return;}} /* v1.91.166 (Man): the roadside shop stop only the first time per province — the hotel shop stays open every trip */try{if(RMU.T(AU.mode))AU.startMusic("hub");}catch(e){}G.log=G.log||[];G.log.push(`回到拳馆，行程：${ROAD_DEST[T.dest].name}`);save();done();},

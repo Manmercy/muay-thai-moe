@@ -759,6 +759,10 @@ const CTALK_PET=[
  [["otter","キュッ！"],["p","…氷の桶で遊ぶな"]],
  [["d","ワン！"],["s","ジムの犬がまたクルーに吠えてる！"]],
  [["d","くぅん…"],["b","この犬の絵、もう12枚描いた"]],
+ [["stray","ワン！"],["k","また車に乗るのを待ってます"]],
+ [["stray","くぅん"],["p","…朝からずっとついてくる。おやつなんてあげてないのに"]],
+ [["piglet","ブヒッ！"],["m","子ブタちゃん、マリのバンテージを半分食べちゃいました～"]],
+ [["piglet","ブーブー"],["c","誰、豚の串焼き頼んだの…静かに"]],
 ];
 const CTALK_PETN=[[["cat","…"],["f","猫の目が光ってる…ファーは怖くないからね"]],[["rooster","コケッ！"],["c","夜中の2時だぞ！なんで鳴く！"]]];
 const CTALK_TANIP=[[["t","…"],["cat","シャーッ！！"]],[["t","…"],["rooster","コッ…"],["c","ニワトリまで怖がってる"]],[["t","この丸っこいのは何という名じゃ"],["turtle","…"]]];
@@ -790,7 +794,7 @@ const CTALK_AFTER=[
  {need:G=>!!(G.flags&&G.flags.fahCute),sk:[["f", "（小さな星のヘアピンをつけて、慌てて髪で隠す）"]]},
  {need:G=>!!(G.flags&&G.flags.ployEffort),sk:[["s", "プロイ先輩、5時に起きられるようになった！"], ["p", "…よし。明日は4時55分"]]},
  {need:G=>!!(G.seen&&G.seen.ploy_move),sk:[["p", "マネージャー、牛乳は飲んだ？"], ["k", "何の牛乳ですか！？"], ["p", "…なんでもない"]]}];
-const CTALK_WHO={k:"kati",m:"mali",r:"rin",p:"ploy",f:"fah",b:"prod_B"};
+const CTALK_WHO={k:"kati",m:"mali",r:"rin",p:"ploy",f:"fah",b:"prod_B",B:"baibua",T:"tabtim",A:"alicia",C:"chaba"}; /* v1.91.582: the regional champions join in (rglife.js) */
 const CTALK={cur:null,i:0,t0:0,wait:2500,hist:[]};
 function talkAt(POS,sp,x){return sp==="s"?null:sp==="c"?POS.c:sp==="x"?(x&&POS[x.id]):CTALK_WHO[sp]?POS[CTALK_WHO[sp]]:POS[sp];}
 function talkHas(POS,G,sp,x){if(sp==="me")return !!POS.me;if(sp==="c")return !!POS.c;if(sp==="s")return POS.s&&POS.s.length>0;if(sp==="d")return !!POS.d;if(sp==="t")return !!POS.t;if(sp==="x")return !!x;
@@ -810,7 +814,7 @@ function talkPick(G,POS,mood,L){
   if(wk>=44&&wk<=50&&mood==="day")pools.push(CTALK_HOT);
   if((G.cash||0)<3000)pools.push(CTALK_BROKE);
   if(hurt)pools.push(CTALK_HURT);
-  if(POS.t)pools.push(CTALK_TANIP);pools.push(mood==="night"?CTALK_PETN:CTALK_PET);if(POS.R0&&POS.R1)pools.push(CTALK_RING,CTALK_RING);pools.push(CTALK_MGR);if(typeof CTALK_AFTER!=="undefined"){const af=CTALK_AFTER.filter(x=>{try{return x.need(G)}catch(e){return false}}).map(x=>x.sk);if(af.length)pools.push(af,af);}if(mood!=="night")pools.push(CTALK_TEACH);
+  if(POS.t)pools.push(CTALK_TANIP);pools.push(mood==="night"?CTALK_PETN:CTALK_PET);if(POS.R0&&POS.R1)pools.push(CTALK_RING,CTALK_RING);pools.push(CTALK_MGR);if(typeof CTALK_AFTER!=="undefined"){const af=CTALK_AFTER.filter(x=>{try{return x.need(G)}catch(e){return false}}).map(x=>x.sk);if(af.length)pools.push(af,af);}if(mood!=="night")pools.push(CTALK_TEACH);if(typeof ctalkRG==="function")try{pools.push(...ctalkRG(G,mood));}catch(e){}
   const base=mood==="night"?CTALK_NIGHT:CTALK_DAY;
   /* v1.91.380 (Man: "watch the positions — when they're far apart the scene gets confusing"): everyone in a skit must stand close together;
      a student line goes to the student nearest the others */
@@ -862,8 +866,11 @@ function drawPetQ(Q,k,t,moving){const leg=moving&&Math.floor(t/110)%2;
   else if(k==="turtle"){const h=moving?0:(Math.floor(t/1800)%3===0?-1:0);Q(1,1,7,3,"#3f7a3a");Q(2,0,5,1,"#3f7a3a");Q(2,1,1,1,"#5aa34f");Q(4,2,1,1,"#5aa34f");Q(6,1,1,1,"#5aa34f");
     Q(8+h,2,2,2,"#8fbf6a");Q(9+h,2,1,1,"#2b2530");Q(1,4,1,1,"#8fbf6a");Q(7,4,1,1,"#8fbf6a");Q(0,3,1,1,"#8fbf6a");}
   else if(k==="otter"){const b="#7a5230",d="#563a22",c="#d2ad84",bob=moving?0:(Math.floor(t/700)%2?-1:0),wag=Math.floor(t/200)%2;
-    Q(0,3+wag,2,1,b);Q(2,2,7,3,b);Q(3,4,5,1,c);Q(8,0+bob,4,3,b);Q(10,1+bob,2,2,c);Q(8,-1+bob,1,1,d);Q(10,0+bob,1,1,"#2b2530");Q(12,1+bob,1,1,"#2b2530");Q(12,2+bob,1,1,"#efe6d8");Q(3+(leg?1:0),5,1,1,d);Q(7-(leg?1:0),5,1,1,d);}}
-const PET_BOX={otter:[150,128,250,134],cat:[8,116,100,128],dog:[20,120,148,130],rooster:[110,114,150,126],turtle:[60,126,130,130]},PET_SPD={otter:2400,cat:3000,dog:2600,rooster:2200,turtle:9000};
+    Q(0,3+wag,2,1,b);Q(2,2,7,3,b);Q(3,4,5,1,c);Q(8,0+bob,4,3,b);Q(10,1+bob,2,2,c);Q(8,-1+bob,1,1,d);Q(10,0+bob,1,1,"#2b2530");Q(12,1+bob,1,1,"#2b2530");Q(12,2+bob,1,1,"#efe6d8");Q(3+(leg?1:0),5,1,1,d);Q(7-(leg?1:0),5,1,1,d);}
+  /* v1.91.582: the two from the road */
+  else if(k==="stray"){const b="#4a485c",r="#d6964e";Q(1,2,9,4,b);Q(9,0,4,4,b);Q(9,-2,1,2,b);Q(12,-2,1,2,b);Q(11,1,1,1,"#fff");Q(13,2,1,1,"#15101f");Q(0,Math.floor(t/150)%2?0:1,1,2,b);Q(8,3,1,2,"#3f8fe0");Q(2+(leg?1:0),6,1,2,r);Q(8-(leg?1:0),6,1,2,r);}
+  else if(k==="piglet"){const b="#ffb0ba",d="#e88092";Q(1,1,8,5,b);Q(7,-1,5,5,b);Q(7,-2,2,2,d);Q(11,-2,1,1,d);Q(10,1,1,1,"#42192a");Q(12,2,1,2,d);Q(0,1,1,1,d);Q(6,4,3,1,"#d63040");Q(2+(leg?1:0),6,2,1,"#6e3c42");Q(7-(leg?1:0),6,2,1,"#6e3c42");}}
+const PET_BOX={otter:[150,128,250,134],cat:[8,116,100,128],dog:[20,120,148,130],rooster:[110,114,150,126],turtle:[60,126,130,130],stray:[120,122,280,136],piglet:[30,124,200,136]},PET_SPD={otter:2400,cat:3000,dog:2600,rooster:2200,turtle:9000};
 const PET_ICON={};function petIcon(k){if(PET_ICON[k])return PET_ICON[k];const c=document.createElement("canvas");c.width=34;c.height=26;const x=c.getContext("2d");
   const Q=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect((a+1)*2,(b+5)*2,w*2,h*2);};drawPetQ(Q,k,0,false);return PET_ICON[k]=c.toDataURL();}
 function wander(seed,t,box,period){const seg=Math.floor(t/period),ph=(t%period)/period;

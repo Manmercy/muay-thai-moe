@@ -6,6 +6,9 @@
 const RH_KEYS={rg:["rg_how","rg_sign","rg_first","rg_prov","rg_who","rg_fid","rg_go"],rs:["rs_sign","rs_fin","rs_ser"],rn:["rn_next"],re:["re_due"],rk:["rk_go","rk_row","rk_lic"],br:["br_go","br_land","br_in","br_staff","br_ord","br_mail"],fc:["fc_hire"]};
 const rhOff=g=>!!(G.rhSkip&&G.rhSkip[g]);
 const rhNew=k=>!gtDone(k)&&!rhOff(k.slice(0,2));
+/* v1.91.582 (Man, 29 Dec: "less teaching from Kru Daeng, not so often, in the week too"): what is left is where to tap, once, when something opens: the truck, the title series, the rookies' page, the branch page.
+   Everything that only explained (a waiting story, the next region, rookies, land, staff, orders, reports, foreign coaches) is gone: those pages say it themselves. Two lessons never come within four weeks of each other */
+const RH_GAP=4;function rhPace(r){if(!r)return r;const g=String(r.k).slice(0,2),w=gameWeek(G),L=G.rhLast;if(g!=="rs"&&g!=="rg"&&L&&L.g!==g&&w-L.w<RH_GAP)return null;if(!L||L.g!==g)G.rhLast={g,w};return r;}
 const rhBeen=R=>!!(R.trip||Object.keys(R.arrived||{}).length||(R.cups||[]).length||REGION.beltTotal(G)||rgEd(G)>1);
 const rhIdle=()=>!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&!UI.creator&&!UI.title&&!(G.pops&&G.pops.length);
 const rhTab=(k,key,t)=>({k:key,mode:"tap",sel:[`.tabs [data-act="tab"][data-v="${k}"]`],t});
@@ -30,7 +33,7 @@ if(typeof ACT!=="undefined")ACT.rghow=()=>{if(!G.region)return;REGION.css();UI.m
 
 /* ---------- the steps ---------- */
 function rhStep(){if(typeof G==="undefined"||!G||!G.region||G.casual||!regionOn()||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight||UI.title)return null;
-  const R=G.region,M=UI.modal,mt=M&&M.type;return rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhPlanner(R,mt)||rhRookie(M)||rhBranch(M,mt)||rhCoach(M);}
+  const R=G.region,M=UI.modal,mt=M&&M.type;return rhPace(rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhRookie(M)||rhBranch(M,mt));}
 /* the way to the travel map from wherever the player is: the button on the regional tab, or the signpost on the camp picture */
 function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,mode:"tap",sel:['.rg-path [data-act="rgtravel"]:not([disabled])'],t};
   if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[UI.campBack||UI.campShop?".cbgo":".tripvan"],t};}
@@ -49,12 +52,6 @@ function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
   if(mt==="rgfin"){gtMark("rs_fin");return {k:"rs_open",mode:"tap",sel:['.modal [data-act="rgser"]'],t:"Tap <b>pick your title fighter</b>"};}
   if(mt==="rgser")return {k:"rs_ser",mode:"info",sel:[".modal .rg-pick"],t:"<b>The same fighter for all 3 bouts</b>, no changes. Pick whoever is most ready"};
   return null;}
-/* on the travel map: a champion's own story waiting in a province, then the next region opening */
-function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
-  if(rhNew("re_due")&&document.querySelector(".rm-pin.due")&&!UI.rgSel)return {k:"re_due",mode:"info",sel:[".rm-pin.due"],t:"A champion's face with <b>!</b> means <b>her story</b> goes on in that province"};
-  if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
-    return {k:"rn_next",mode:"info",sel:[`.rm-pin[data-r="${f===RG_ORDER[1]?RG_ORDER[0]:RG_ORDER[1]}"]`],t:"<b>The other 3 regions are open</b>. Go anywhere, or finish this one first"};}
-  return null;}
 /* the way to a page inside the camp tab */
 function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);
   if(!g||cur===sub)return null;if(!g[3].some(x=>x[0]===cur))return {k:key+"_g",mode:"tap",sel:[`[data-act="cgroup"][data-v="${grp}"]`],t:t2};
@@ -63,27 +60,12 @@ function rhRookie(M){if(M||rhOff("rk")||gtDone("rk_lic")||typeof rkOn!=="functio
   if(L.some(k=>k.mentor)||roster(G).some(f=>rkLic(f)>0)){RH_KEYS.rk.forEach(gtMark);return null;}
   if(!L.length)return null;const on=UI.tab==="camp"&&UI.csub==="rookie";
   if(!on)return rhNew("rk_go")?rhCamp("people","rookie","rk_go0","Your first <b>rookie</b> is here. Look in <b>Camp</b>","Tap <b>"+(CAMP_GROUPS.find(x=>x[0]==="people")[3].some(x=>x[0]===(UI.csub||"money"))?"Rookie":"People")+"</b>"):null;
-  gtMark("rk_go");if(rhNew("rk_row"))return {k:"rk_row",mode:"info",sel:[".rkpage .rkrow"],t:"Rookies <b>train and fight on their own</b>. With a mentor they grow faster"};
-  return {k:"rk_lic",mode:"info",sel:[".rkpage .rklic"],t:"A main fighter must <b>pass the licence exam</b> here before she can mentor"};}
+  RH_KEYS.rk.forEach(gtMark);return null;}
 function rhBranch(M,mt){if(rhOff("br")||gtDone("br_mail")||typeof brList!=="function"||(G.pops&&G.pops.length))return null;const L=brList(G),open=RG_ORDER.filter(r=>brCanOpen(G,r)),on=UI.tab==="camp"&&UI.csub==="branch";
   if(!L.length){if(!open.length||M||gtDone("br_land"))return null;
     if(!on)return rhNew("br_go")?rhCamp("biz","branch","br_go0","You can open a <b>branch camp</b> now. Look in <b>Camp</b>","Tap <b>"+(CAMP_GROUPS.find(x=>x[0]==="biz")[3].some(x=>x[0]===(UI.csub||"money"))?"Branch: ":"Business")+"</b>"):null;
-    gtMark("br_go");if(document.querySelector(".brpick"))return {k:"br_land",mode:"info",sel:[".brpick .brloc"],t:"In town: <b>more students, but expensive</b>. A village is cheap and roomy. You can't move later"};
-    return {k:"br_tour",mode:"tap",sel:[".brcard.new"],t:"Tap to <b>see the land</b>. It costs nothing yet"};}
-  if(L.length>1||L.some(r=>gameWeek(G)-(G.branch[r].open||0)>8)){["br_go","br_land","br_in","br_staff","br_ord","br_mail"].forEach(gtMark);return null;}
-  if(mt==="branch"){gtMark("br_in");const tab=UI.brTab||"fac";
-    if(rhNew("br_staff")&&tab!=="staff")return {k:"br_tab",mode:"tap",sel:['[data-act="brtab"][data-v="staff"]'],t:"A branch runs itself, but <b>hire people</b> first"};
-    if(rhNew("br_staff"))return {k:"br_staff",mode:"info",sel:['[data-brs="staff"]'],t:"<b>Teachers</b> bring students, <b>trainers</b> build fighters, the <b>manager</b> watches the money"};
-    if(rhNew("br_ord")&&tab!=="ord")return {k:"br_otab",mode:"tap",sel:['[data-act="brtab"][data-v="ord"]'],t:"Now tell the branch <b>what to focus on</b>"};
-    if(rhNew("br_ord"))return {k:"br_ord",mode:"info",sel:['[data-brs="ord"] .brords'],t:"Set a <b>focus</b> once and the branch follows it every week"};
-    return {k:"br_mail",mode:"info",sel:[".brstats"],t:"A <b>monthly report</b> comes to your mailbox. No need to check every week"};}
-  if(!M&&on&&rhNew("br_in"))return {k:"br_in0",mode:"tap",sel:[".brcard:not(.new)"],t:"The branch is open! Tap to look inside"};
-  return null;}
-/* foreign coaches open with the chapter: one line, only when the player is on the staff page */
-function rhCoach(M){if(M||!rhNew("fc_hire")||UI.tab!=="camp"||UI.csub!=="staff")return null;const K=Object.keys(STAFF).filter(k=>STAFF[k].tier==="intl");
-  if(!K.length||K.every(k=>staffLocked(G,k)))return null;if((G.staff||[]).some(k=>K.includes(k))){gtMark("fc_hire");return null;}
-  return {k:"fc_hire",mode:"info",sel:[`.cu-c:has([data-act="hirestaff"][data-v="${K[0]}"])`,`.staff:has([data-act="hirestaff"][data-v="${K[0]}"])`],t:"You can hire <b>foreign coaches</b> now. Pricey, but the whole camp trains better"};}
-
+    RH_KEYS.br.forEach(gtMark);return null;}
+  RH_KEYS.br.forEach(gtMark);return null;}
 {const _s=gtStep;gtStep=function(){let r=_s();if(r)return r;if(typeof onStage==="function"&&onStage())return null;/* v1.91.578: her hand came up over the road and the mini-games and shut them */try{r=rhStep();}catch(e){console.error(e);r=null;}return r;};}
 {const _k=ACT.gtskip;ACT.gtskip=function(){const g=gtCur&&String(gtCur.k).slice(0,2);if(g&&RH_KEYS[g]&&gtCur.k[2]==="_"){G.rhSkip=G.rhSkip||{};G.rhSkip[g]=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
 /* the rule card comes up once, the first quiet moment after the gala */

@@ -1430,6 +1430,7 @@ function petPlay(G,i){const p=(G.pets||[])[i];if(!p||p.wk===gameWeek(G))return f
   if(p.k==="cat")R.forEach(f=>f.morale=Math.min(100,f.morale+2));if(p.k==="dog")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-3));
   if(p.k==="rooster")R.forEach(f=>{f.morale=Math.min(100,f.morale+1);f.fatigue=Math.max(0,f.fatigue-1);});if(p.k==="turtle")R.forEach(f=>f.morale=Math.min(100,f.morale+3));
   if(p.k==="otter")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-1)); /* v1.89.25: the Loy Krathong otter helps a little (Man's call) */
+  if(p.k==="stray")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-1));if(p.k==="piglet")R.forEach(f=>f.morale=Math.min(100,f.morale+1)); /* v1.91.582: the two from the road */
   const fav=p.fav&&G.F[p.fav];if(fav&&fav.camp==="player")fav.morale=Math.min(100,fav.morale+3);return true;}
 /* v1.91.265 (Man): year-end bonus — the manager chooses; the money goes to her dream, never into a raise she asked for */
 const DREAM={kati:{n:"土曜子ども教室の用具",goal:150000,perk:"子どもの入門希望 +3"},mali:{n:"カノムクロック屋",goal:150000,perk:"カノムクロック屋の収入 ฿1,500/週"},rin:{n:"博士課程の資金",goal:150000,perk:"相手の映像が無料"},ploy:{n:"コラートの子どもの奨学金",goal:150000,perk:"ジム全体の士気 +1/週"},fah:{n:"おばあちゃんの家の修理",goal:150000,perk:"ファーの士気 +2/週"}};
@@ -7922,6 +7923,10 @@ const CTALK_PET=[
  [["otter","キュッ！"],["p","…氷の桶で遊ぶな"]],
  [["d","ワン！"],["s","ジムの犬がまたクルーに吠えてる！"]],
  [["d","くぅん…"],["b","この犬の絵、もう12枚描いた"]],
+ [["stray","ワン！"],["k","また車に乗るのを待ってます"]],
+ [["stray","くぅん"],["p","…朝からずっとついてくる。おやつなんてあげてないのに"]],
+ [["piglet","ブヒッ！"],["m","子ブタちゃん、マリのバンテージを半分食べちゃいました～"]],
+ [["piglet","ブーブー"],["c","誰、豚の串焼き頼んだの…静かに"]],
 ];
 const CTALK_PETN=[[["cat","…"],["f","猫の目が光ってる…ファーは怖くないからね"]],[["rooster","コケッ！"],["c","夜中の2時だぞ！なんで鳴く！"]]];
 const CTALK_TANIP=[[["t","…"],["cat","シャーッ！！"]],[["t","…"],["rooster","コッ…"],["c","ニワトリまで怖がってる"]],[["t","この丸っこいのは何という名じゃ"],["turtle","…"]]];
@@ -7953,7 +7958,7 @@ const CTALK_AFTER=[
  {need:G=>!!(G.flags&&G.flags.fahCute),sk:[["f", "（小さな星のヘアピンをつけて、慌てて髪で隠す）"]]},
  {need:G=>!!(G.flags&&G.flags.ployEffort),sk:[["s", "プロイ先輩、5時に起きられるようになった！"], ["p", "…よし。明日は4時55分"]]},
  {need:G=>!!(G.seen&&G.seen.ploy_move),sk:[["p", "マネージャー、牛乳は飲んだ？"], ["k", "何の牛乳ですか！？"], ["p", "…なんでもない"]]}];
-const CTALK_WHO={k:"kati",m:"mali",r:"rin",p:"ploy",f:"fah",b:"prod_B"};
+const CTALK_WHO={k:"kati",m:"mali",r:"rin",p:"ploy",f:"fah",b:"prod_B",B:"baibua",T:"tabtim",A:"alicia",C:"chaba"}; /* v1.91.582: the regional champions join in (rglife.js) */
 const CTALK={cur:null,i:0,t0:0,wait:2500,hist:[]};
 function talkAt(POS,sp,x){return sp==="s"?null:sp==="c"?POS.c:sp==="x"?(x&&POS[x.id]):CTALK_WHO[sp]?POS[CTALK_WHO[sp]]:POS[sp];}
 function talkHas(POS,G,sp,x){if(sp==="me")return !!POS.me;if(sp==="c")return !!POS.c;if(sp==="s")return POS.s&&POS.s.length>0;if(sp==="d")return !!POS.d;if(sp==="t")return !!POS.t;if(sp==="x")return !!x;
@@ -7973,7 +7978,7 @@ function talkPick(G,POS,mood,L){
   if(wk>=44&&wk<=50&&mood==="day")pools.push(CTALK_HOT);
   if((G.cash||0)<3000)pools.push(CTALK_BROKE);
   if(hurt)pools.push(CTALK_HURT);
-  if(POS.t)pools.push(CTALK_TANIP);pools.push(mood==="night"?CTALK_PETN:CTALK_PET);if(POS.R0&&POS.R1)pools.push(CTALK_RING,CTALK_RING);pools.push(CTALK_MGR);if(typeof CTALK_AFTER!=="undefined"){const af=CTALK_AFTER.filter(x=>{try{return x.need(G)}catch(e){return false}}).map(x=>x.sk);if(af.length)pools.push(af,af);}if(mood!=="night")pools.push(CTALK_TEACH);
+  if(POS.t)pools.push(CTALK_TANIP);pools.push(mood==="night"?CTALK_PETN:CTALK_PET);if(POS.R0&&POS.R1)pools.push(CTALK_RING,CTALK_RING);pools.push(CTALK_MGR);if(typeof CTALK_AFTER!=="undefined"){const af=CTALK_AFTER.filter(x=>{try{return x.need(G)}catch(e){return false}}).map(x=>x.sk);if(af.length)pools.push(af,af);}if(mood!=="night")pools.push(CTALK_TEACH);if(typeof ctalkRG==="function")try{pools.push(...ctalkRG(G,mood));}catch(e){}
   const base=mood==="night"?CTALK_NIGHT:CTALK_DAY;
   /* v1.91.380 (Man: "watch the positions — when they're far apart the scene gets confusing"): everyone in a skit must stand close together;
      a student line goes to the student nearest the others */
@@ -8025,8 +8030,11 @@ function drawPetQ(Q,k,t,moving){const leg=moving&&Math.floor(t/110)%2;
   else if(k==="turtle"){const h=moving?0:(Math.floor(t/1800)%3===0?-1:0);Q(1,1,7,3,"#3f7a3a");Q(2,0,5,1,"#3f7a3a");Q(2,1,1,1,"#5aa34f");Q(4,2,1,1,"#5aa34f");Q(6,1,1,1,"#5aa34f");
     Q(8+h,2,2,2,"#8fbf6a");Q(9+h,2,1,1,"#2b2530");Q(1,4,1,1,"#8fbf6a");Q(7,4,1,1,"#8fbf6a");Q(0,3,1,1,"#8fbf6a");}
   else if(k==="otter"){const b="#7a5230",d="#563a22",c="#d2ad84",bob=moving?0:(Math.floor(t/700)%2?-1:0),wag=Math.floor(t/200)%2;
-    Q(0,3+wag,2,1,b);Q(2,2,7,3,b);Q(3,4,5,1,c);Q(8,0+bob,4,3,b);Q(10,1+bob,2,2,c);Q(8,-1+bob,1,1,d);Q(10,0+bob,1,1,"#2b2530");Q(12,1+bob,1,1,"#2b2530");Q(12,2+bob,1,1,"#efe6d8");Q(3+(leg?1:0),5,1,1,d);Q(7-(leg?1:0),5,1,1,d);}}
-const PET_BOX={otter:[150,128,250,134],cat:[8,116,100,128],dog:[20,120,148,130],rooster:[110,114,150,126],turtle:[60,126,130,130]},PET_SPD={otter:2400,cat:3000,dog:2600,rooster:2200,turtle:9000};
+    Q(0,3+wag,2,1,b);Q(2,2,7,3,b);Q(3,4,5,1,c);Q(8,0+bob,4,3,b);Q(10,1+bob,2,2,c);Q(8,-1+bob,1,1,d);Q(10,0+bob,1,1,"#2b2530");Q(12,1+bob,1,1,"#2b2530");Q(12,2+bob,1,1,"#efe6d8");Q(3+(leg?1:0),5,1,1,d);Q(7-(leg?1:0),5,1,1,d);}
+  /* v1.91.582: the two from the road */
+  else if(k==="stray"){const b="#4a485c",r="#d6964e";Q(1,2,9,4,b);Q(9,0,4,4,b);Q(9,-2,1,2,b);Q(12,-2,1,2,b);Q(11,1,1,1,"#fff");Q(13,2,1,1,"#15101f");Q(0,Math.floor(t/150)%2?0:1,1,2,b);Q(8,3,1,2,"#3f8fe0");Q(2+(leg?1:0),6,1,2,r);Q(8-(leg?1:0),6,1,2,r);}
+  else if(k==="piglet"){const b="#ffb0ba",d="#e88092";Q(1,1,8,5,b);Q(7,-1,5,5,b);Q(7,-2,2,2,d);Q(11,-2,1,1,d);Q(10,1,1,1,"#42192a");Q(12,2,1,2,d);Q(0,1,1,1,d);Q(6,4,3,1,"#d63040");Q(2+(leg?1:0),6,2,1,"#6e3c42");Q(7-(leg?1:0),6,2,1,"#6e3c42");}}
+const PET_BOX={otter:[150,128,250,134],cat:[8,116,100,128],dog:[20,120,148,130],rooster:[110,114,150,126],turtle:[60,126,130,130],stray:[120,122,280,136],piglet:[30,124,200,136]},PET_SPD={otter:2400,cat:3000,dog:2600,rooster:2200,turtle:9000};
 const PET_ICON={};function petIcon(k){if(PET_ICON[k])return PET_ICON[k];const c=document.createElement("canvas");c.width=34;c.height=26;const x=c.getContext("2d");
   const Q=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect((a+1)*2,(b+5)*2,w*2,h*2);};drawPetQ(Q,k,0,false);return PET_ICON[k]=c.toDataURL();}
 function wander(seed,t,box,period){const seg=Math.floor(t/period),ph=(t%period)/period;
@@ -10157,7 +10165,7 @@ AU.lsfx=function(kind){if(!this.init()||this.muted||!SETTINGS.sfx)return;const t
 };
 /* v1.91.471 (Man: "when you play with a pet, let it make its own sound — in code"): small synthesized voices, no audio files.
    petSynth(ctx,out,t,kind) draws one call; AU.petVoice(kind) plays it on the sfx bus (obeys mute and the sound-effects setting). */
-function petSynth(c,out,t,kind){
+function petSynth(c,out,t,kind){if(kind==="stray")kind="dog";
   const env=(g,a,pts)=>{g.gain.setValueAtTime(0,a);pts.forEach(([dt,v])=>g.gain.linearRampToValueAtTime(v,a+dt));};
   const glide=(p,a,pts)=>{p.setValueAtTime(pts[0][1],a);pts.slice(1).forEach(([dt,v])=>p.exponentialRampToValueAtTime(v,a+dt));};
   const voice=(a,{type="sawtooth",pitch,amp,formants=[],vib=0,vibHz=6,lp=0})=>{const o=c.createOscillator();o.type=type;glide(o.frequency,a,pitch);
@@ -10188,6 +10196,9 @@ function petSynth(c,out,t,kind){
   if(kind==="otter"){const p=r(.96,1.06);/* "kyu kyu… kyuu~?" — lower and rounder than before, so it squeaks without piercing */
     [0,.13].forEach((d,i)=>voice(t+d,{type:"triangle",pitch:[[0,(1080+i*90)*p],[.03,(1560+i*110)*p],[.08,(1240+i*90)*p]],amp:[[.01,.28],[.055,.22],[.08,0]],lp:4200}));
     voice(t+.32,{type:"triangle",pitch:[[0,1100*p],[.08,1480*p],[.17,1360*p],[.28,1860*p]],amp:[[.025,.27],[.2,.22],[.28,0]],vib:26,vibHz:15,lp:4400});}
+  if(kind==="piglet"){const p=r(.95,1.08);/* two small snorts, then "ui~?" */
+    [0,.16].forEach((d,i)=>{noise(t+d,{dur:.09,f:520+i*90,q:1.6,peak:.26});voice(t+d,{type:"triangle",pitch:[[0,190*p],[.04,250*p],[.1,170*p]],amp:[[.01,.26],[.06,.2],[.1,0]],vib:34,vibHz:38,lp:1500});});
+    voice(t+.36,{type:"triangle",pitch:[[0,560*p],[.07,900*p],[.2,1280*p]],amp:[[.02,.24],[.13,.2],[.2,0]],vib:14,vibHz:16,lp:3200});}
 }
 AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return;petSynth(this.ctx,this.sfxBus,this.ctx.currentTime+.02,kind);}catch(e){}};
 
@@ -10195,7 +10206,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.581";
+const VERSION="1.91.583";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -11013,7 +11024,7 @@ function homeHTML(){const R=roster(G);
   /* v1.91.561 (Man, 27 Dec): one slim row — his face, a few words, where it leads. The whole row is the button; without a page to go to, a tap opens the long version */
   const gRow=(who,alt,x,act,full)=>`<section class="px guide gs"><button class="gsb" ${act?`data-act="tipact" data-k="${act.k}" data-id="${act.id||""}" data-v="${act.v||""}" data-sub="${act.sub||""}"`:`data-act="tipmore" aria-expanded="${!!UI.tipOpen}"`}><img class="gface" src="${who}" alt="${alt}"><span>${esc(!act&&UI.tipOpen&&full?full:x)}</span>${act?`<b>${act.label} ▸</b>`:""}</button><button class="xbtn" data-act="hideguide" aria-label="今週のアドバイスを閉じる">✕</button></section>`;
   if(coachOn()&&G.guideHidden!==G.week&&G.week<=2&&!(G.season>1)&&!(G.gt&&!G.gtOff)&&!nb)guide=gRow(faceSrc("coach"),"クルー・デーン","練習、活動、試合を決めたら「週を終える」だ");
-  else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips().filter(x=>x.s),urgent=T.find(x=>x.p>=9),t=nb&&!urgent?nb:T[0]; /* v1.91.516: a new camp sees its next step, unless something urgent (injury, money) comes first */
+  else if(coachOn()&&G.guideHidden!==G.week&&obOpen("tips")){const T=coachTips().filter(x=>x.s),urgent=T.find(x=>x.p>=9),t=nb&&!urgent?nb:T[0]&&(T[0].p>=8||G.week%4===0)?T[0]:null; /* v1.91.582 (Man, 29 Dec: "less teaching from Kru Daeng, not every week"): only what matters now (hurt, money, danger), ordinary advice once a month */ /* v1.91.516: a new camp sees its next step, unless something urgent (injury, money) comes first */
     if(t)guide=gRow(faceSrc("coach"),"クルー・デーン",t.s||t.t,t.act,t.t);}
   // v1.39: while Kru Daeng is on leave, Kati "runs" the camp and it shows
   if(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs&&G.guideHidden!==G.week&&rinIn()){const T=coachTips(true).filter(t=>t.p>=4&&t.s),t=T.length?T[G.week%Math.min(2,T.length)]:null;guide=t?gRow(faceSrc("rin","happy"),"リン",t.s,null,"私が集めたデータによると："+t.t):"";}
@@ -20216,10 +20227,11 @@ for(const k of Object.keys(PX)){CFX["pet_"+k]={bg:PX[k].bg,cap:"",row:"idle",fx:
 const PIMG={};const petImg=k=>{if(!PET_ART.has(k))return null;if(!(k in PIMG)){const i=new Image();i.src=ASSET+"pet_"+k+".webp";PIMG[k]=i;}const i=PIMG[k];return i.complete&&i.naturalWidth?i:null;};
 /* 8-bit sprite sheets: 4 walk frames side by side (frame sizes below) */
 /* Man's sprite sheets (v1.91.144): 4 columns × 5 rows — walk(4) · idle(2) · happy(2–3) · sulk(2) · run(4); [frame w, frame h, frames per row] */
-const PSZ={"cat": [86, 74, [4, 2, 2, 2, 4]], "dog": [97, 74, [4, 2, 2, 2, 4]], "turtle": [99, 74, [4, 2, 2, 2, 4]], "rooster": [84, 74, [4, 2, 3, 2, 4]], "otter": [87, 74, [4, 2, 2, 2, 4]], "mudlek": [84, 74, [4, 2, 2, 2, 4]]};
-const PROW={walk:0,idle:1,happy:2,sulk:3,run:4},PHT={cat:1,dog:1.1,rooster:1.1,turtle:.9,otter:.85,mudlek:1};   /* relative on-screen size */
+const PSZ={"cat": [86, 74, [4, 2, 2, 2, 4]], "dog": [97, 74, [4, 2, 2, 2, 4]], "turtle": [99, 74, [4, 2, 2, 2, 4]], "rooster": [84, 74, [4, 2, 3, 2, 4]], "otter": [87, 74, [4, 2, 2, 2, 4]], "mudlek": [84, 74, [4, 2, 2, 2, 4]], "stray": [97, 74, [4, 2, 2, 2, 4]], "piglet": [90, 74, [4, 2, 2, 2, 4]]};
+const PROW={walk:0,idle:1,happy:2,sulk:3,run:4},PHT={cat:1,dog:1.1,rooster:1.1,turtle:.9,otter:.85,mudlek:1,stray:1.1,piglet:.85};   /* relative on-screen size */
 function petSprite(x,k,cx,fy,h,fl,t,anim){const im=petImg(k),Z=PSZ[k];if(!im||!Z)return false;const [fw,fh,cnt]=Z,row=PROW[anim]??0,n=cnt[row]||1,sp=anim==="run"?110:anim==="walk"?150:anim==="happy"?420:700,fr=Math.floor(t/sp)%n,w=h*fw/fh;
   x.save();x.imageSmoothingEnabled=false;x.translate(Math.round(cx),Math.round(fy));x.scale(fl,1);x.drawImage(im,fr*fw,row*fh,fw,fh,Math.round(-w/2),Math.round(-h),Math.round(w),Math.round(h));x.restore();return true;}
+window.petDraw=petSprite; /* v1.91.582: the driving scene borrows them (rgev.js) */
 /* the camp yard on the home screen: pets walk about as sprites (pixel.js calls this) */
 window.petHub=(ctx,k,cx,fy,fl,t,moving,S)=>petSprite(ctx,k,cx,fy,22*S*(PHT[k]||1),fl,t,moving?"walk":"idle");
 const petThumb=(k,cls)=>PET_ART.has(k)&&PSZ[k]?`<span class="psp ${cls||""}" style="background-image:url(${ASSET}pet_${k}.webp);aspect-ratio:${PSZ[k][0]}/${PSZ[k][1]};background-size:400% 500%;background-position:0 25%" role="img" aria-label=""></span>`:`<img class="peti ${cls||""}" src="${petIcon(k)}" alt="">`;
@@ -20273,6 +20285,19 @@ EVENTS.push({id:"pet_mudlek",look:"casual",bg:"camp",pri:2,when:G=>inCamp(G,"fah
   {inject:G=>hasPet(G,"cat")?[{n:"nar",t:`テッケンはまっすぐサンドバッグへ向かった。そこには${petIntro(G,"cat")}が寝ていた。2匹の猫が丸10秒にらみ合う…`},{n:"nar",t:`${petName(G,"cat")}は反対側へずれて、サンドバッグを半分ずつ分け合った`},{n:"fah",f:"happy",l:"casual",t:"見た！？テッケン、1ラウンド目で勝った"}]:[{n:"fah",f:"happy",l:"casual",t:"真ん中のサンドバッグを選んだね。あれはこの子の寝床だから。誰も取らないでよ"}]},
   {n:"fah",f:"pout",l:"casual",t:G=>`${CALL(G,"fah")} …この子の面倒みてあげてね。ツナが好きで、口数の少ない人が好きなの`},
   {inject:G=>{adoptPet(G,"mudlek","テッケン","fah");return [{n:"nar",t:"🐾 テッケンがジムに加わった — ホームのペットボタンから見られる"}];}}]});
+/* ---------- v1.91.582 (Man, 29 Dec: "a pig or a dog runs in front of the car, you pay the vet, but you can keep it"): the two that can come home from a trip (rgev.js) ---------- */
+PETS.stray={name:"道ばたの黒犬",food:150,eff:"全員の疲労 −1"};PET_NAMES.stray=["ブレーキ","オーリアン","赤信号"];
+PETS.piglet={name:"トラックから落ちた子ブタ",food:180,eff:"全員の士気 +1"};PET_NAMES.piglet=["チャーシュー","シュウマイ","ぽっちゃり"];
+PX.stray={pas:p=>`全員の疲労 −1${p.lv>=5?"~2":""} （毎週ランダム）`,tal:["柵の見張り：ジムの経費 −2%","柵の見張り：ジムの経費 −3%","ジムの警備員：ジムの経費 −5%"],
+  modes:[["追いかけっこ",5,20,0],["耳のうしろをかく",15,10,0],["鶏ガラをあげる",25,6,40]],bg:"bg_farm.webp"};
+PX.piglet={pas:p=>`全員の士気 +1${p.lv>=5?"~2":""} （毎週ランダム）`,tal:["残飯ゼロ：ジムの経費 −2%","残飯ゼロ：ジムの経費 −3%","歩くゴミ箱：ジムの経費 −5%"],
+  modes:[["泥んこ風呂",15,10,0],["リングの周りで競走",5,20,0],["スイカをあげる",25,6,40]],bg:"bg_farm.webp"};
+PLINE.stray=[["ジムを三周して、足もとでハアハア","ツボをかくと、後ろ足が連続キック","鶏ガラをジムの車の下に隠して、知らん顔"],"車のドアの前で寝そべり、次の旅を待っている","氷屋のトラックを路地の端まで追いかけた！"];
+PLINE.piglet=[["泥んこで、見えるのはピンクの鼻だけ","思ったより速い。選手が二人負けた","スイカ半玉をぺろり。みんなの皮までねだる"],"タオルの山にもぐって出てこない","隣の家のポップコーンのにおい。もう走っていった！"];
+for(const k of ["stray","piglet"]){CFX["pet_"+k]={bg:PX[k].bg,cap:"",row:"idle",fx:"hearts"};CFX["pet_"+k+"_no"]={bg:PX[k].bg,cap:"",row:"idle",fx:"z"};CFX["pet_"+k+"_run"]={bg:"bg_farm.webp",cap:"",row:"idle",fx:"sparks"};}
+{const _w=petsWeekly;petsWeekly=function(G){_w(G);for(const p of pv(G)){if((p.k!=="stray"&&p.k!=="piglet")||away(G,p)||!G.petLast||G.petLast[p.k]!=="")continue;
+  const pig=p.k==="piglet",amt=(p.lv>=5&&Math.random()<.5?2:1)*(p.joy<30?.5:1);let got=pig?`士気 +${amt}`:`疲労 −${amt}`;roster(G).forEach(f=>{if(pig)f.morale=clamp((f.morale||0)+amt,0,100);else f.fatigue=clamp((f.fatigue||0)-amt,0,100);});
+  const t=tier(p);if(t&&Math.random()<.6){const c=Math.round(upkeep(G)*[0,.02,.03,.05][t]*(p.joy<30?.5:1));if(c>0){G.cash+=c;got+=` · 節約 ฿${c}`;}}G.petLast[p.k]=got;}};}
 /* v1.91.474 (Man: "hire someone to look after the pets — they play with them automatically; higher level costs more and covers more pets; once they've played, you can't play again: 'the keeper already took her out'")
    พี่ปุ๊ก, the pet keeper. Each week (once) she plays with the pets the manager hasn't, the gloomiest first, using each pet's free game. */
 const KEEPER=[null,{n:2,wage:500,cost:2500},{n:4,wage:1200,cost:6000},{n:99,wage:2200,cost:12000}],KEEPER_NAME="プックさん";
@@ -25241,6 +25266,7 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
   /* v1.91.482 (Man: one lesson a week) — week 3: chat + hearts · week 4: a day out · week 5: a gift */
   if(G.week>=3&&G.week<=7&&gtDone("w2")&&!gtDone("w2r")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w2r");return null;}
     if(UI.modal&&UI.modal.type==="chat"){gtMark("r_chat");return null;} /* v1.91.482: UI.chat stays set after the chat closes, which used to stall the lesson */
+    if(gtDone("r_chat")){gtMark("w2r");gtMark("w3g");return null;}/* v1.91.582 (Man, 29 Dec: "less teaching from Kru Daeng, not every week"): her first message is the whole lesson; hearts, a day out and gifts explain themselves when tapped */
     if(UI.modal&&UI.modal.type==="hang"){gtMark("w2r");return null;}
     if(UI.modal)return null;
     if(gtDone("r_heart")&&G.week>=4&&(G.freeUsed||isAway(G,"kati"))){gtMark("w2r");return null;}
