@@ -10,7 +10,9 @@ const fs=require('fs'),path=require('path');const ROOT=path.join(__dirname,'..')
 const SITE='https://manmercy.github.io/muay-thai-moe/',API='https://discord.com/api/v10',TOKEN=process.env.DISCORD_COACH_APP;
 const CFG=JSON.parse(fs.readFileSync(path.join(ROOT,'discord','config.json'),'utf8')),PIC=path.join(ROOT,'discord','news','arc4_champions.jpg');
 const args=process.argv.slice(2),AT=Date.UTC(2026,11,30,11,0),END=AT+4.5*3600e3,TAG='บันทึกของริน: ศึกชิงเจ้าสี่ภาค เปิดแล้ว';
-const content=`📒 **${TAG}ค่ะ**
+/* Man (29 Dec 16:39): tag @everyone, like the Christmas announcement */
+const content=`@everyone
+📒 **${TAG}ค่ะ**
 
 ผู้จัดการคะ จดหมายเชิญมาถึงค่ายแล้ว รอบนี้เราต้องเดินทางกันยาวเลยค่ะ
 รินจองที่นั่งริมหน้าต่างไว้แล้ว มีใบจองด้วยนะคะ
@@ -26,7 +28,7 @@ const content=`📒 **${TAG}ค่ะ**
 ช่วงนี้เป็น Early Access เจออะไรแปลก ๆ บอกรินได้เลยนะคะ รินจดทุกข้อค่ะ
 
 ▶ <${SITE}?ref=discord>`;
-const RIN={username:'ริน · ค่ายศิริชัย',avatar_url:SITE+'discord/img/avatar_rin.png'},msg={content,allowed_mentions:{parse:[]},attachments:[{id:0,filename:'four-regions-champions.jpg',description:'แชมป์สี่ภาค ใบบัว ทับทิม อลิเซีย ชบา'}]};
+const RIN={username:'ริน · ค่ายศิริชัย',avatar_url:SITE+'discord/img/avatar_rin.png'},msg={content,allowed_mentions:{parse:['everyone']},attachments:[{id:0,filename:'four-regions-champions.jpg',description:'แชมป์สี่ภาค ใบบัว ทับทิม อลิเซีย ชบา'}]};
 if(!args.includes('--send')&&!args.includes('--check')){console.log(content);console.log('---\ncharacters: '+content.length+' · picture '+fs.statSync(PIC).size+' bytes');process.exit(0);}
 if(!TOKEN){console.log('DISCORD_COACH_APP is not set, nothing sent');process.exit(0);}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -47,10 +49,10 @@ async function posted(r){return (await api('GET','/channels/'+r.ch.id+'/messages
 async function siteAt(){const t=await (await fetch(SITE+'index.html?t='+Date.now())).text(),m=t.match(/RG_AT=Date\.UTC\((\d+),(\d+),(\d+),(\d+),(\d+)\)/);return m?Date.UTC(...m.slice(1).map(Number)):null;}
 async function send(r){
   if(r.rin){let h=null;try{h=await api('POST','/channels/'+r.ch.id+'/webhooks',{name:'Rin'});}catch(e){console.log('no webhook, the bot posts it itself: '+e.message);}
-    if(h){try{const m=await api('POST','/webhooks/'+h.id+'/'+h.token+'?wait=true',null,form({...RIN,...msg}));return m.id+' as Rin';}finally{await api('DELETE','/webhooks/'+h.id).catch(e=>console.log('webhook left behind: '+e.message));}}}
-  return (await api('POST','/channels/'+r.ch.id+'/messages',null,form(msg))).id+' as the bot';}
+    if(h){try{const m=await api('POST','/webhooks/'+h.id+'/'+h.token+'?wait=true',null,form({...RIN,...msg}));return m.id+' as Rin · pinged everyone: '+!!m.mention_everyone;}finally{await api('DELETE','/webhooks/'+h.id).catch(e=>console.log('webhook left behind: '+e.message));}}}
+  const m=await api('POST','/channels/'+r.ch.id+'/messages',null,form(msg));return m.id+' as the bot · pinged everyone: '+!!m.mention_everyone;}
 (async()=>{const r=await room(),av=await fetch(RIN.avatar_url,{method:'HEAD'}),s=await siteAt(),th=t=>new Date(t+7*3600e3).toISOString().slice(0,16).replace('T',' ');
-  console.log(`room "${r.ch.name}" ok · posts as ${r.rin?'Rin':'the bot'} · avatar ${av.status} · picture ${fs.statSync(PIC).size} bytes · text ${content.length} · game opens ${s?th(s):'?'} · post ${th(AT)} · already posted: ${await posted(r)}`);
+  console.log(`room "${r.ch.name}" ok · posts as ${r.rin?'Rin':'the bot'} · avatar ${av.status} · picture ${fs.statSync(PIC).size} bytes · text ${content.length} · tags ${msg.allowed_mentions.parse.join()||'nobody'} · game opens ${s?th(s):'?'} · post ${th(AT)} · already posted: ${await posted(r)}`);
   if(args.includes('--check'))return;
   if(await posted(r))return console.log('already announced, nothing to send');
   const left=AT-Date.now();if(left>5.6*3600e3)return console.log('too early, a later run will wait for 18:00');
