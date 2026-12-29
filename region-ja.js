@@ -82,10 +82,10 @@ function roadPlan(G,destKey,carKey,wk){const D=ROAD_DEST[destKey],k=carKey||road
 
 // ---------- driving scene: lines ----------
 const ROAD_SCENERY={
- north:["道が山へ向かって曲がりくねり始めた。薄い霧が松の梢をなでていく。寒くて窓を閉めたほどだ","棚田が谷へと段々に下りていく。道の案内板には、もう見慣れたラーンナー文字が添えられている"],
- isan:["見渡す限りの田んぼ。サトウヤシがぽつぽつと離れて立ち、空が広くて雲がまるごと見える","道沿いの焼き鳥屋から煙がもうもうと上がり、もち米の匂いが窓から入ってきた"],
- central:["両側に青い稲田。用水路が道と並んで、どこまでも続いている","道沿いの寺を通り過ぎる。橙と緑の屋根が日差しに光り、土産物屋がずらりと並んでいる"],
- south:["石灰岩の山が一列に並び、ゴム園の合間から青緑の海がときどき顔を出す","ヤシ園とゴム園がどこまでも交互に続く。小雨が一分だけ降って、また日が差した"]};
+ north:["道が山へ向かって曲がりくねり始めた。薄い霧が松の梢をなでていく。寒くて窓を閉めたほどだ","棚田が谷へと段々に下りていく。道の案内板には、もう見慣れたラーンナー文字が添えられている","山の斜面にカフェが九軒。全部「いちばんの絶景」","前を登るキャベツトラックから一玉転がってきた。誰も拾う勇気がない","黄色い花でいっぱいの丘。老犬が一匹、入場券係みたいに座っている","「低速ギアで走行」の看板。下にペンで「あわてないでね」","赤い紙傘のおばあさんが日なたを歩く。雲より遅くて、雲よりきれい"],
+ isan:["見渡す限りの田んぼ。サトウヤシがぽつぽつと離れて立ち、空が広くて雲がまるごと見える","道沿いの焼き鳥屋から煙がもうもうと上がり、もち米の匂いが窓から入ってきた","サッカーのユニフォームを着たかかし。ちゃんと十一人いる","頭だけ出して水につかる水牛。暑いのはそっちだろう、という顔","自転車に三人乗りの子どもたちが手を振って、そろって転んだ","モーラムのポスターが道路標識より大きい。公演日はわかるのに、曲がる場所がわからない","もみが一キロも干してある。ニワトリが一粒ずつ検品中"],
+ central:["両側に青い稲田。用水路が道と並んで、どこまでも続いている","道沿いの寺を通り過ぎる。橙と緑の屋根が日差しに光り、土産物屋がずらりと並んでいる","道ばたの大がめ屋。いちばん大きいかめの中で猫が寝ている","ひまわり畑は全部同じ向き。一本だけこちらを見ている","運河のロングテールボートが並走。船頭がコーヒーを掲げてくれた","アユタヤ名物の綿あめ屋が三十軒。全部「元祖」と書いてある","田植えの列がまっすぐ。定規もはずかしくなる"],
+ south:["石灰岩の山が一列に並び、ゴム園の合間から青緑の海がときどき顔を出す","ヤシ園とゴム園がどこまでも交互に続く。小雨が一分だけ降って、また日が差した","道ばたの茶店でおじさん五人が大声。よく聞くと、ほめ合っている","浜に並ぶコーレ船。模様が細かすぎて、誰も海を撮らなかった","どの家の軒先にも鳥かご。競って鳴くので、ラジオかと思った","前のココナツトラックの山にサルが一匹。二分ごとに振り返ってこちらを確認する","「海まで500メートル」の看板。誰かが線を引いて「もうにおう？」と書き直している"]};
 const ROAD_CAR_GAG={
  none:"ジムにはまだ車がないので、みんなで路線バス。座席はほんの少ししか倒れず、冷房は北極みたいに寒い",
  songthaew:"風が顔に当たって、みんなの髪がぐちゃぐちゃ。屋根の幌が道中ずっとばたばた鳴っていた",yellowthaew:"風が顔に当たって、みんなの髪がぐちゃぐちゃ。屋根の幌が道中ずっとばたばた鳴っていた",rotdaeng:"赤い乗り合いトラックは、どこを走っても客車と間違えられて手を上げられる",
@@ -397,12 +397,12 @@ const RG_CH={
   letter:"シリチャイジムのマネージャー様\n\nバイブアと申します。マネージャーさんのジムが、北部の四つの県のベルトを全部そろえたと聞きました。おめでとうございます。\n\nチェンマイのワット・ラーンナー会場でお待ちしています。王座決定戦は三試合、先に二勝したほうがトロフィーです。選手を一人だけ選んで、三試合とも私と戦ってください。\n\n「試合前 › 四地方王座戦」から選べます\n\nバイブア · ブア・ターサオジム",
   again:"マネージャー様\n\n私はまだチェンマイで待っています。シリチャイジムの準備ができたら、いつでもまた選手を送ってください。同じ人でも、新しい人でも大丈夫です。\n\n私も練習して待っていますね。\n\nバイブア",
   wait:"大丈夫です、待てますから。先に選手を大事にしてあげてくださいね ― バイブア",
- pre:[n=>`${n} …試合できてうれしいです。手加減はしませんよ。ターサオのヒジは、誰にも手加減したことがありませんから`,n=>`この試合は、前より強くカウンターします。後ろからのヒジに気をつけてくださいね`,n=>`最後の試合ですね… 「ターサオの風より速い」。その言葉に恥じない試合をします。ブア・ターサオジムの名前を背負ってるんです。負けられません`],
+ pre:[n=>`${n}…ごはん、食べました？ よかった…手加減はしませんよ。ターサオの肘は、誰にも遠慮しませんから。`,n=>`この試合は、前より強くカウンターします。後ろからのヒジに気をつけてくださいね`,n=>`最後の試合ですね… 「ターサオの風より速い」。その言葉に恥じない試合をします。ブア・ターサオジムの名前を背負ってるんです。負けられません`],
   sty:["inside","counter","footwork"], /* v1.91.9 (Man): each bout has its own style, hinted in the line before it */
   reply:"来い。準備はしてきた",pairLine:"同じターサオですね… でも今日は、私が勝たせてもらいます",
  win:["一緒に戦ってくれて、ありがとうございます。次の試合も待ってますね","まだ終わってません。どこを直せばいいか、もうわかりましたから","…"],
- lose:["本当に強いですね。ちょっと油断しました。次の試合で会いましょう","私のヒジ、完全に読まれてますね… 最後の試合は、簡単には譲りません","…"],
-  lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"トロフィーは、まだうちのジムですね… でも、シリチャイジムと戦えて、すごく楽しかったです"},{n:"baibua",f:"flustered",l:"fight",t:"準備ができたら、いつでも手紙で教えてください。待ってますから"},{n:"nar",t:"バイブアはリングを下りる前にみんなに手を合わせ、もう一度マネージャーを振り返った"}],
+ lose:["すごく強いです…。大丈夫です。次の試合で、もう一回、いいですか？","肘、全部読まれちゃった。どうしよう…。最後の試合は、簡単には負けません。","…"],
+  lost:(G,J)=>[{n:"baibua",f:"happy",l:"fight",t:"トロフィーは、まだうちのジムですね… でも、シリチャイジムと戦えて、すごく楽しかったです"},{n:"baibua",f:"flustered",l:"fight",t:"もう一回…どうですか？ マネージャーの準備ができたら、手紙をくださいね。待ってます。"},{n:"nar",t:"バイブアはリングを下りる前にみんなに手を合わせ、もう一度マネージャーを振り返った"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.north.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最終ラウンドのゴングが鳴り、審判が手を上げた。${me.name} 北部王座決定戦は ${J.w}-${J.l}`},
    {n:"npc",who:"地元の司会者",img:"mc_north_hype",t:`さあさあ、皆さんよ！今年の北部王者杯は、お引っ越しだよ！${me.name}、シリチャイジム！`},
@@ -416,13 +416,13 @@ const RG_CH={
    {n:"baibua",f:"happy",l:"casual",t:"ここが、私のいつもの場所なんです。父がまだムエタイを教えられた頃は、毎年お正月に霧を見に連れてきてくれました"},
    {n:"nar",t:"冷たい風が谷から吹き上げてくる。バイブアは小さなティーンチョックの巻きスカートを広げ、半分をマネージャーの肩に掛けてくれた"},
    {n:"baibua",f:"sad",l:"casual",t:"父が膝を痛めて教えるのをやめて、もう二年です。最近は、隣のジンロンのリゾートが、土地を丸ごと買いたいって人をよこすんです。ジムも、母のスパも全部"},
-   {n:"baibua",f:"sad",l:"casual",t:"売らないって言ったら、毎週ならず者を雇って、マッサージ店の前で騒がせるようになって… 父には言えません。膝が治ってないのに、戦おうとしそうで"},
+   {n:"baibua",f:"sad",l:"casual",t:"売らないって言ったら、毎週ごろつきを雇って店の前で暴れさせるんです…。お父さんには言えません。膝が治ってないのに、立ち向かっちゃうから。どうしたらいいんでしょう。"},
    {n:"nar",t:"バイブアは黙った。谷の下では、チェンマイの街の灯りが一つずつ消えていく",choice:[
      {t:"「ムエタイジム同士、一緒に立てるよ。うちのジムはもちろん手伝う」",fx:G2=>{rgMeet(G2,"baibua",3);},then:[{n:"baibua",f:"happy",l:"casual",t:"…シリチャイジムは、本当にみんなで助け合うんですね。うらやましいです"}]},
      {t:"「一人で背負わなくてもいいんだよ」",fx:G2=>{rgMeet(G2,"baibua",4);},then:[{n:"baibua",f:"flustered",l:"casual",t:"…そんなふうに言われたら、どんな顔をしたらいいか、わからなくなります"}]}]},
    {n:"nar",t:"雲海の上に太陽が顔を出した。バイブアが、とても小さな声で何かつぶやいた"},
    {n:"baibua",f:"flustered",l:"casual",t:G.player.gender==="f"?"…お姉さん":"…お兄さん"},
-   {n:"baibua",f:"flustered",l:"casual",t:"えっ！違います、何も言ってません！山を下りましょう。みんなが起きて探しちゃいますから"},
+   {n:"baibua",f:"flustered",l:"casual",t:"あっ！「マネージャー」って言葉、忘れちゃいました！ わ、わざとじゃないです！ 降りましょう、みんな起きちゃいます！"},
    {n:"nar",t:"下り道のバイブアの運転は、上りより二倍近くゆっくりだった"}]},
  isan:{ring:"northeast",venue:"ピマーイ石造神殿会場 ナコーンラーチャシーマー",pair:"ploy",nightBg:"mekong",
   perk:{name:"間合いを支配するキック",desc:"キック命中 +4% · 回避 +1%",fx:{hit:{kick:.04},evade:.01}},
@@ -433,7 +433,7 @@ const RG_CH={
   sty:["footwork","footwork","power"],
   reply:"こっちだって、譲らないよ",pairLine:"家を離れて長いコラートの人間のパンチが、まだ本物かどうか。自分で確かめてみて",
  win:["あはは、すごい！でも一試合目はあたしの勝ちだね！","あと一試合。トロフィーは、コラートに置いとくよ","…"],
- lose:["いたた、すっごく痛い！ほんとに強いね。次の試合でお返しするから","あはは… 笑えなくなってきた。最後の試合で会おう","…"],
+ lose:["いたた、すっごく痛い！ほんとに強いね。次の試合でお返しするから","あはは…もう言葉が出ないや。最後の試合で会おう！","…"],
   lost:(G,J)=>[{n:"tabtim",f:"happy",l:"fight",t:"あはは、トロフィーはまだコラートだね！でもシリチャイジム、ほんとに強かった。あたし、体じゅう痛いよ"},{n:"tabtim",f:"flustered",l:"fight",t:"また来てね！待ってるよ。絶対会いたくなるって、先に言っとくから、あはは"},{n:"nar",t:"タプティムの別れの声が大きすぎて、司会者がマイクを遠ざけた"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.isan.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最終ラウンドのゴングが鳴り、審判が手を上げた。${me.name} イサーン王座決定戦は ${J.w}-${J.l}`},
@@ -462,7 +462,7 @@ const RG_CH={
   sty:["footwork","counter","inside"],
   reply:"試合をしに来たんだ。カメラに映りに来たんじゃない",pairLine:"あなたのパンチの記録は、全部読んできました。一パーセント残らず",
  win:["ありがとうございます。この動画、すごく再生されそうですね… でも、次の試合であきらめないでくださいね","あと一試合。トロフィーは、これからもロッブリーに残ります","…"],
- lose:["…オーケー、認めます。あなた、本当に強い。でも誤解しないで。私、まだ終わってませんから","この動画は消しません。どこで間違えたか、見返すために取っておきます。最後の試合で会いましょう","…"],
+ lose:["恐縮ですけど、リベンジさせて。…本当に強いのね。勘違いしないで、まだ終わってないから。","この動画は消しません。どこで間違えたか、見返すために取っておきます。最後の試合で会いましょう","…"],
   lost:(G,J)=>[{n:"alicia",f:"happy",l:"fight",t:"トロフィーは、まだ私のものですね。今夜のコンテンツを今年いちばんにしてくれて、ありがとうございます"},{n:"alicia",f:"flustered",l:"fight",t:"…違う。コンテンツの話じゃないんです。本当に、またあなたのジムと戦いたいんです"},{n:"nar",t:"アリシアは、リングを下りる前にカメラを止めた。その夜、初めて"}],
   cup:(G,J)=>{const me=G.F[G.region.champ.central.fid],top=rgTopGirl(G);return [
    {n:"nar",t:`最終ラウンドのゴングが鳴り、審判が手を上げた。${me.name} 中部王座決定戦は ${J.w}-${J.l}`},
@@ -557,7 +557,7 @@ const DUEL_CFG={
  south:{game:"run",partner:"mali",label:"100メートル走",pace:[6.5,6.9,7.3],unit:"タイム"}};
 const DUEL_TALK={
  north:{intro:"太鼓をお願いしますね… 私、一音残らずリズムに合わせて蹴れますから",rw:"すごく上手です… マネージャーさん、本当に強い選手を選びましたね",rl:"ごめんなさい、つい本気になっちゃいました",
-  win:"負けちゃいました… でも、試合に出るようになってから、いちばん楽しかったです",lose:"私の勝ちです… またリベンジに来てくださいね。待ってますから"},
+  win:"負けちゃいました。大丈夫です…始めてから一番楽しかった。もう一回、どうですか？",lose:"私の勝ちです… またリベンジに来てくださいね。待ってますから"},
  isan:{intro:"イサーンの人間とソムタム勝負？いい度胸だね！あたし、これだけは負けないよ",rw:"ええっ！なんであたしよりおいしく作れるの！",rl:"あはは、ソムタムはあたしの庭だからね",
   win:"あはははは、シリチャイジムにソムタムで負けた！母ちゃんには言わないでね… 残念賞もらってもいい？",lose:"あたしの勝ち！今夜はジムのみんなに、あたしがソムタムごちそうするね"},
  central:{intro:"配信で勝負しませんか。三十秒ずつで、多く売れたほうの勝ち …手加減はしませんよ",rw:"…小さなジムに売り上げで負けるなんて、どういうことですか",rl:"プロなら、これくらい当然です",
@@ -817,7 +817,7 @@ const RG_ARRIVE={
   {n:"nar",bg:"gas_station",t:`ジムの車は、${D.name}に入る手前の最後のスタンドで給油した。霧がまだ、山の上に低く漂っている`},
   {n:"nar",t:"喫茶店の前に古いバイクが止まっていた。ピンクの髪の女の子が、大きな籐のかごをぎゅっと抱えて立っている"},
   {n:"baibua",f:"happy",l:"casual",t:"着きましたね！シリチャイジムが北部のベルトを集めに来るって聞いて、バイクで待ち伏せしてました"},
-  {n:"baibua",f:"happy",l:"casual",t:"カオトムマットです。朝四時から自分で包みました。みんなの分、ありますよ"},
+  {n:"baibua",f:"happy",l:"casual",t:"ごはん、もう食べました？ ちまき、四時から包んでたんです。みんなの分ありますよ。"},
   {n:"nar",t:"全員が一つずつもらった。竹ひごの結び方は、どれもきっちり同じ。マネージャーの分だけ、小さなリボン結びになっていた",choice:[
     {t:"どうしてこれだけリボンなのか聞く",fx:G2=>rgMeet(G2,"baibua",2),then:[{n:"baibua",f:"flustered",l:"casual",t:"な、なんでもないです！手が勝手に結んだんです… 食べてください。すごくおいしいですから"}]},
     {t:"これがいちばんきれいだと褒める",fx:G2=>rgMeet(G2,"baibua",2),then:[{n:"baibua",f:"flustered",l:"casual",t:"マネージャーさん、目ざといですね… それ、いちばん気持ちを込めました"}]},
@@ -1380,7 +1380,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
 /* v1.91.75 (Man): the original champions have phones — personal words go to her chat; a new champion of a later edition still writes letters */
 /* v1.91.78 (Man): the very first personal message is a handwritten letter (with her number on it) — after that she texts */
 const RG_PHONE={baibua:"追伸 封筒の後ろに番号を書いておきました。これからは、チャットで連絡しますね",tabtim:"追伸 あたしの番号は封筒の後ろね。これからはチャットしよう。切手代の節約！",alicia:"追伸 個人の番号は裏にあります。マネージャーの番号じゃありません。誰にも教えないでくださいね",chaba:"追伸 番号、封筒の後ろ"};
-function rgSay(G,r,title,body){const R=G.region,cid=RG_CID0[r];if(G.F[cid]&&!(R.nc&&R.nc[r])&&typeof chatNote==="function"){R.wrote=R.wrote||{};
+function rgSay(G,r,title,body){const R=G.region,cid=RG_CID0[r];if(cid==="baibua"&&typeof nameCall==="function")body=nameCall("baibua",body);if(G.F[cid]&&!(R.nc&&R.nc[r])&&typeof chatNote==="function"){R.wrote=R.wrote||{};
   if(!R.wrote[cid]&&!(G.chatLastAbs||{})[cid]){R.wrote[cid]=1;addMail(G,{kind:"letter",tone:"region",from:`${RG[r].champ} · 王者 ${RG[r].name}`,title,body:body+"\n\n"+(RG_PHONE[cid]||"")});G.F[cid].met=true;return;}
   R.wrote[cid]=1;chatNote(G,cid,body);return;}
   addMail(G,{kind:"letter",tone:"region",from:`${RG[r].champ} · 王者 ${RG[r].name}`,title,body});}
@@ -2265,8 +2265,8 @@ const REGION={
     {const S=typeof chmTwoDue==="function"&&chmTwoDue(G);if(S){playScene(S.steps,()=>{save();done();},{bg:S.bg,look:"casual"});return;}}
     {const hs=rgRelDue(G);if(hs){playScene(hs.steps,()=>{save();done();},{bg:"camp",look:"casual"});return;}}
     /* v1.91.26 (Man): Kru Daeng reminds you to watch tape and train the counter before each regional title bout — no new buttons */
-    for(const r of RG_ORDER){const c=R.champ[r],x=c&&c.next;if(!c||c.state!=="series"||!x||x.warned)continue;const left=x.abs-now;if(left<1||left>2)continue;
-      const me=G.F[c.fid],cf=G.F[this.champId[r]];if(!me||!cf)continue;const tape=G.scoutAbs&&G.scoutAbs[cf.id]!=null&&now-G.scoutAbs[cf.id]<=8,ok=tape&&me.plan&&me.plan.preset===counterPreset(cf);x.warned=1;if(ok)continue;
+    for(const r of RG_ORDER){const c=R.champ[r],x=c&&c.next;if(!c||c.state!=="series"||!x||x.warned)continue;if(R.tapeSaid||(x.n||1)>1){x.warned=1;continue;}/* v1.91.582 (Man: "less teaching from Kru Daeng"): said once in the chapter */const left=x.abs-now;if(left<1||left>2)continue;
+      const me=G.F[c.fid],cf=G.F[this.champId[r]];if(!me||!cf)continue;const tape=G.scoutAbs&&G.scoutAbs[cf.id]!=null&&now-G.scoutAbs[cf.id]<=8,ok=tape&&me.plan&&me.plan.preset===counterPreset(cf);x.warned=1;if(ok)continue;R.tapeSaid=1;
       playScene([{n:"coach",t:`王座決定戦まで、あと${left}週：${me.name} 対 ${RG[r].champ} 第${x.n||1}試合`},
         {n:"coach",t:(x.n||1)>1?`地方王者は、二試合続けて同じ戦い方はせん。${tape?"見た映像はまだ使える。だが、見たとおりに練習しておけ":"先に、相手の最新の試合の映像を見てこい"}。それから対策をしっかり練習しろ。試合の週になったら、試合の準備に切り替えればいい`
           :`地方王者は、お祭りの相手とは違う。${tape?"映像はもう見たな":"先に相手の映像を見ろ"}。それから、見たとおりに対策を練習しろ。試合の週になったら、試合の準備に切り替えればいい。そこまで練習しておけば、第一ラウンドから有利だ`}],()=>{save();done();},{bg:"camp",look:"casual"});return;}
@@ -2286,6 +2286,7 @@ const REGION={
     if(this.closeDue(G)&&!R.c2){R.c2="later";playScene(rgCup2(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}
     if(this.closeDue(G)&&!R.c3){R.c3="seen";playScene(rgCup3(G),()=>{save();done();},{bg:"camp",look:"casual"});return;}
     if(this.closeDue(G)){this.openFinal(G);this.playClose(()=>{this.blackCard(G);save();done();});return;} /* v1.91.20 round 11 */
+    if(typeof rlBeg==="function"&&rlBeg(G,done))return; /* v1.91.582 (Man): the girls beg to be taken along */
     if(typeof dlWeek==="function"&&dlWeek(G,done))return; /* v1.91.577 (Man): Kru Daeng's lost letters */
     done();},
   /* ---------- state helpers ---------- */
@@ -2413,13 +2414,14 @@ const REGION={
   provArrive(G,dest,after){const R=G.region,D=ROAD_DEST[dest];if(!R||!D||!RG_PROV[dest])return null;R.provMet=R.provMet||{};if(R.provMet[dest])return null;
     const cid=RG_CID[D.r];if(R.joined&&R.joined[cid])return null;R.provMet[dest]=1;rgTouch(G,cid);const S=RG_PROV[dest](G,D);return after?S.body:[...S.meet,...S.body];},
   /* v1.91.76 (Man): drive → hotel → "head for the ring" → the bout */
-  hotel(b,T,go,again){const D=ROAD_DEST[T.dest],me=G.F[b.a],op=G.F[b.b];if(!me||!op){go();return;}
+  hotel(b,T,go,again){const D=ROAD_DEST[T.dest],me=G.F[b.a],op=G.F[b.b];if(!me||!op){go();return;}T.planB=!T.local&&op.a&&G.bookings.some(x=>x.id===b.id)?1:0;/* v1.91.582 (Man: "there should be a way to watch the tape and set the plan before the bout"): a trip that leaves the same week never passed the Fights page */
     const girls=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)).sort((a,b2)=>(b2.bond||0)-(a.bond||0)),menu=this.hotelMenu(T,D,girls,1,true);
-    const intro=again?[]:[{n:"nar",t:`ホテルにチェックイン · ${D.name}。みんなが荷物を置いた。${me.name}は、ベッドの端で黙ってバンテージを巻いている`},
+    const intro=again?[]:[{n:"nar",t:`ホテルにチェックイン · ${D.name}。みんなが荷物を置いた。${me.name}は、ベッドの端で黙ってバンテージを巻いている`},...(typeof rlArrive==="function"?rlArrive(G,T,girls):[]),
       T.local?{n:"nar",t:`この旅は遊びに来た。でも今夜は、地元のリングで大会がある。場所は${D.name}。地元の選手八人の勝ち抜き戦で、三連勝した人が今夜の王者。${me.name}は、もう申し込んである`}:
       roadCoachIn(G)?{n:"coach",t:`今夜の相手は${op.name}、県王者だ。地元の客の前で戦う。歓声に浮き足立つなよ`}:{n:"nar",t:`今夜の相手は${op.name}、県王者だ。地元の客の前で戦う。クルー・デーンから電話で一言。「歓声に浮き足立つなよ」`}];
     playScene([...intro,{n:"nar",show:[],t:again?"試合まではまだ時間がある。次は何をする？":"試合までまだ時間がある。何をする？",choice:menu}],()=>{save();
       if(T.goShop){T.goShop=0;this.shop(T,()=>this.hotel(b,T,go,1),1,1);return;}
+      if(T.goPlan){T.goPlan=0;const bk=G.bookings.find(x=>x.id===b.id)||b;UI.rgPlan=()=>{T.planSet=bk.planSet?1:0;b.plan=bk.plan;b.tac=bk.tac;b.planSet=bk.planSet;this.hotel(b,T,go,1);};ACT.fplan({id:b.id});const f=UI.rgPlan,g0=G,iv=setInterval(()=>{if(UI.rgPlan!==f||G!==g0){clearInterval(iv);if(UI.rgPlan===f)UI.rgPlan=null;return;}if(UI.modal)return;clearInterval(iv);UI.rgPlan=null;f();},40);return;}/* watched, not hooked: OK, cancel, ✕ and a tap outside all lead back to the hotel */
       if(!T.goRing){T.menuBack=0;this.hotel(b,T,go,1);return;} /* v1.91.567 (Man, 28 Dec: "at the hotel I want to be able to do everything, not just one thing"): each thing once an evening, then the ring */
       T.goRing=0;playScene([{n:"nar",t:RG_TO_RING[(G.region.ringN=(G.region.ringN||0)+1)%RG_TO_RING.length]}],()=>go(),{bg:"hotel_room",look:"casual"});},{bg:"hotel_room",look:"casual"});},
   /* the first trip into a region: its champion comes to meet the camp on the way in */
@@ -2459,7 +2461,7 @@ const REGION={
     const oddL=RG_ODD[r]||[],oddOn=!back&&oddL.length&&girls.length&&Math.random()<.4,odd=oddOn?oddL[Math.floor(Math.random()*oddL.length)]:null,og=girls.length?girls[Math.floor(Math.random()*girls.length)]:null,
       oddStep=odd&&og?[{inject:G2=>{const X=RG_ODD_FX[odd.fx]||RG_ODD_FX.none;X[1](G2);return [{n:"nar",t:odd.t.replace(/\{g\}/g,og.name)+(X[0]?` · ${X[0]}`:"")}];}}]:[];
     
-    playScene([...(back?[]:[{n:"nar",t:nights>1?`第${n}夜 · ${D.name}`:`今夜の宿泊地：${D.name}`}]),...(back||typeof svKept!=="function"?[]:svKept(G,T)),...oddStep,{n:"nar",t:!back?"今夜は何をする？":T.didN<3?"まだ夜は長い。次は何をする？":"もう遅いよ。眠くなった？",choice}],()=>{
+    playScene([...(back?[]:[{n:"nar",t:nights>1?`第${n}夜 · ${D.name}`:`今夜の宿泊地：${D.name}`}]),...(back||n>1||typeof rlAfter!=="function"?[]:rlAfter(G,T)),...(back||typeof svKept!=="function"?[]:svKept(G,T)),...oddStep,{n:"nar",t:!back?"今夜は何をする？":T.didN<3?"まだ夜は長い。次は何をする？":"もう遅いよ。眠くなった？",choice}],()=>{
       /* v1.91.78 (Man): the hotel souvenir shop — buy as many as you like, the night is still yours */
       if(T.goShop){T.goShop=0;this.shop(T,()=>{T.backShop=1;this.night(T,P,n,done);},1,1);return;}
       if(!T.sleep){T.menuBack=0;T.backShop=1;this.night(T,P,n,done);return;}T.sleep=0;this.night(T,P,n+1,done);},{bg:this.hotelBg[r],look:"casual"});},
@@ -2479,6 +2481,7 @@ const REGION={
       ...(pre?[did.rest?{t:"休憩済み",pic:"ic_bed",dn:1}:{t:"ホテルで休む（疲労 −10）",pic:"ic_bed",fx:G2=>{did.rest=1;for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:"部屋でひと眠りして回復 · 疲労 −10"}]}]:[]),
       ...(pre?[]:[did.pad?{t:"軽い練習は済んだ",pic:"ic_glove",dn:1}:{t:"ホテルの駐車場で軽く練習する",pic:"ic_glove",fx:G2=>{did.pad=1;for(const f of roadRiders(G2)){f.exp=(f.exp||0)+6;f.fatigue=Math.min(100,(f.fatigue||0)+2);}},then:[{n:"nar",t:"駐車場の灯りの下でミットを蹴っていたら、ホテルの守衛さんが見に来た · 経験 +6"}]}]),
       {t:`お土産を買う${D.name}（時間はかからない）`,pic:"ic_bag",fx:()=>{T.goShop=1;}},
+      ...(pre&&T.planB?[{t:T.planSet?"今夜の作戦を変える":"相手の映像を見て作戦を立てる",pic:"ic_book",wd:1,fx:()=>{T.goPlan=1;}}]:[]),
       ...(pre?[{t:"そのまま会場へ ▸",pic:"ic_ring",wd:1,hot:1,fx:()=>{T.goRing=1;}}]
         :[{t:"寝る ▸ (疲労 −10)",pic:"ic_bed",wd:1,hot:1,fx:G2=>{T.sleep=1;for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:"みんなで就寝。朝には体が軽くなった · 疲労 −10"}]}])];},
   home(T,done){window.__rgHotelR=null;const R=G.region;try{svTrip(G,T);}catch(e){}R.shopSeen=R.shopSeen||{};if(!T.shopDone){T.shopDone=1;if(!R.shopSeen[T.dest]){R.shopSeen[T.dest]=1;this.shop(T,()=>this.home(T,done),1);return;}} /* v1.91.166 (Man): the roadside shop stop only the first time per province — the hotel shop stays open every trip */try{if(RMU.T(AU.mode))AU.startMusic("hub");}catch(e){}G.log=G.log||[];G.log.push(`ジムに帰着。旅先：${ROAD_DEST[T.dest].name}`);save();done();},
@@ -6692,9 +6695,11 @@ if(typeof CHAT!=="undefined"&&typeof RW_CHATS!=="undefined")for(const c in RF_CH
 /* ---------- 1) Baibua — traditional massage: a ring closes on the pressure point, tap as they meet (the same tap as v1.91.126; the hold-and-release of v536 was too different) ---------- */
 /* 28 Dec (Man: "the massage may be a little erotic, the spots are parts of the character's body"): nobody lies down any more. She sits upright at the spa counter with a towel round her neck,
    and Baibua cracks her joints with the elbow she is famous for: nape, shoulders, upper arms and nothing else. The manager only calls the moment and touches nobody. Same ring, same timing, same rewards. */
-const RG_MAS={st:null,N:6,get DUR(){return .88*(1-.07*mgK());},el(){return document.getElementById("rgmas");},
+/* v1.91.582 (Man, 29 Dec: "make it harder and more of a challenge, faster, rapid-fire"): it used to be 100% three stars at every level. Eight points instead of six, a quicker ring, smaller windows,
+   and no two rings close at the same pace: the marked ones (!) come half closed, two or three in a row, so the hand has to answer at once. One tap a point, still no mashing */
+const RG_MAS={st:null,N:8,get DUR(){return .74*(1-.06*mgK());},get WP(){return .076-.007*mgK();},get WG(){return .17-.011*mgK();},el(){return document.getElementById("rgmas");},
  /* where the elbow lands, in the sprite's own 128 units, and from which side */
- AT:[[63,64,0],[55,70,0],[88,69,1],[53,79,0],[92,77,1],[63,64,0]],
+ AT:[[63,64,0],[88,69,1],[55,70,0],[92,77,1],[53,79,0],[88,69,1],[55,70,0],[63,64,0]],
  say:{p:{kati:"うわぁ！体が軽いです！",mali:"えびせんみたいな音です〜！",rin:"角度がまっすぐに戻りました",ploy:"…ジムの門まで聞こえたわ",fah:"一発で目が覚めた！"},
   s:{kati:"いたっ！それ肘ですか、ハンマーですか！",mali:"マリ、お星さまが見えます〜！",rin:"基準値を超える力です！",ploy:"…これ、整体？それともKO？",fah:"ちょっと！ 優しくしてよ！"},
   w:{kati:"あれ、まだ鳴ってませんよ",mali:"マリの骨、まだ寝てます〜",rin:"二センチずれています",ploy:"…もう打った？",fah:"もっとガツンと来てよ！"}},
@@ -6707,25 +6712,25 @@ const RG_MAS={st:null,N:6,get DUR(){return .88*(1-.07*mgK());},el(){return docum
   RMU.H=0;RMK.music(this.st,"rm_spa");this.draw();RMK.loop(this);},
  draw(){const S=this.st;if(!S)return;const f=this.f();
   RMK.hud(this,S.phase==="end"?`<span class="sp"></span><b>ブア・ターサオ・スパ</b><span class="sp"></span>`:`<img id="msface" src="${faceSrc(f.id,S.mood)}" alt=""><span class="sp"><b>${esc(f.name)}</b><small id="mssay">疲労 ${Math.round(f.fatigue||0)}</small></span><span>お客さん <b>${Math.min(S.i+1,S.ids.length)}</b>/${S.ids.length}</span>`);
-  if(S.phase==="intro"){RMK.pan(this,`<h3>骨をボキッ！</h3>`+RMK.who("baibua","happy","輪が縮んで点にぴったり重なったら、押してくださいねぇ。肘でボキッと鳴らしますよぉ"));RMK.ctl(this,`<button class="btn primary" data-ms="go">スタート ▸</button>`);}
+  if(S.phase==="intro"){RMK.pan(this,`<h3>骨をボキッ！</h3>`+RMK.who("baibua","happy","輪がツボに重なった瞬間にタップしてくださいね。オレンジの輪は連続で来ます。ひじでボキッと鳴らしますよ"));RMK.ctl(this,`<button class="btn primary" data-ms="go">スタート ▸</button>`);}
   if(S.phase==="play"){RMK.pan(this,"");RMK.ctl(this,`<button class="btn primary" data-mstap>肘！</button>`);}
-  if(S.phase==="end"){const R=S.res;RMK.pan(this,`<h3>${R.q>=.8?"タイミング、ばっちりですよぉ！":R.q>=.5?"いいですよ。あと少し":"大丈夫です。ゆっくり覚えましょう"}</h3>${RMK.stars(R.q>=.8?3:R.q>=.5?2:1)}<div class="res"><span>ボキッ ${S.hit.p}</span><span>コキ ${S.hit.g}</span><span>ミス ${S.hit.m}</span></div><p class="center">${R.lines.join("<br>")}</p>`);RMK.ctl(this,`<button class="btn primary" data-ms="end">終わり ▸</button>`);}},
- start(){const S=this.st;S.phase="play";S.k=0;S.wait=0;S.got={p:0,g:0,m:0};S.mood="happy";S.act=null;S.pts=this.AT.map(a=>({a,st:""}));S.t0=performance.now()+380;this.draw();if(!S.i)RMK.go(this);},
- dur(){return this.DUR-Math.min(2,this.st.i)*.05-this.st.k*.03;}/* every point comes a little sooner than the last */,
+  if(S.phase==="end"){const R=S.res;RMK.pan(this,`<h3>${R.q>=.8?"タイミング、ばっちりですよぉ！":R.q>=.5?"上手です！ もう一回、どうですか":"大丈夫ですよ… 少しずつ練習しましょうね"}</h3>${RMK.stars(R.q>=.8?3:R.q>=.5?2:1)}<div class="res"><span>ボキッ ${S.hit.p}</span><span>コキ ${S.hit.g}</span><span>ミス ${S.hit.m}</span></div><p class="center">${R.lines.join("<br>")}</p>`);RMK.ctl(this,`<button class="btn primary" data-ms="end">終わり ▸</button>`);}},
+ start(){const S=this.st;S.phase="play";S.k=0;S.wait=0;S.got={p:0,g:0,m:0};S.mood="happy";S.act=null;/* pace: 1 = steady, less = quicker, more = a slow one that baits an early tap; q = rapid-fire (starts half closed) */const seq=[[1],[.82],[1.16],[.9,1],[.84,1],[1.22],[.82,1],[.9,1]],K0=mgK();S.pts=this.AT.map((a,i)=>{const q=seq[i]||[1];return {a,st:"",sp:i?q[0]+(Math.random()-.5)*.1*(1+K0*.4):1,q:!!q[1]};});S.t0=performance.now()+420;this.draw();if(!S.i)RMK.go(this);},
+ dur(){const S=this.st,p=S.pts&&S.pts[S.k];return (this.DUR-Math.min(2,S.i)*.04-S.k*.012)*(p?p.sp:1);}/* every point comes a little sooner than the last */,
  /* 0 when the ring appears, 1 when it sits on the point */
  u(now){const S=this.st;return (now-S.t0)/1000/this.dur();},
- tap(){const S=this.st;if(!S||S.phase!=="play"||S.wait)return;const now=performance.now(),u=this.u(now);if(u<.42)return;/* a stray early tap costs nothing */const d=(u-1)*this.dur();this.grade(Math.abs(d)<.12?"p":Math.abs(d)<.27?"g":"m",d>0);},
+ tap(){const S=this.st;if(!S||S.phase!=="play"||S.wait)return;const now=performance.now(),u=this.u(now);if(u<(S.pts[S.k].q?.62:.42))return;/* a stray early tap costs nothing */const d=(u-1)*this.dur();this.grade(Math.abs(d)<this.WP?"p":Math.abs(d)<this.WG?"g":"m",d>0);},
  grade(g,hard){const S=this.st,p=S.pts[S.k],last=S.k===this.N-1;p.st=g;S.got[g]++;S.hit[g]++;S.combo=g==="m"?0:S.combo+1;S.sc=(S.sc||0)+(g==="p"?100+Math.min(5,S.combo-1)*20:g==="g"?50:0);S.wait=1;S.act={g,t:performance.now(),x:S.kx,y:S.ky,f:p.a[2],last};if(g==="p")RMK.stop(this,last?80:46);
   RMK.pop(this,(S.W||380)*.52,Math.max(70,(S.hy||S.ky)-18),g==="p"?(last?"ボキボキッ！":S.combo>2?`ボキッ！×${S.combo}`:"ボキッ！"):g==="g"?"コキ":hard?"少し遅い":"少し早い",g==="p"?"p big":g);RMK.sfx(g==="p"?"rgcrack":g==="g"?"rgknock":"rgbump");if(g==="p")RMK.sfx("whrise"+Math.min(8,S.combo));
   if(g!=="m")RMK.burst(S,S.kx,S.ky,g==="p"?24:10,g==="p"?["#ffd34d","#fff","#fff3b0"]:["#a8e67a","#e8ffd0"],g==="p"?260:150,300,.7,7);
   S.mood=g==="m"?(hard?"surprised":"flustered"):"happy";const F=document.getElementById("msface"),T=document.getElementById("mssay");if(F)F.src=faceSrc(this.f().id,S.mood);if(T)T.textContent=this.line(g==="m"?(hard?"s":"w"):"p");
-  S.to=setTimeout(()=>{if(this.st!==S)return;S.wait=0;S.k++;S.t0=performance.now();if(S.k>=this.N)this.patientDone();},g==="m"?340:last?420:210);},
+  S.to=setTimeout(()=>{if(this.st!==S)return;S.wait=0;S.k++;const nx=S.pts[S.k];S.t0=performance.now()-(nx&&nx.q?this.dur()*440:0);if(S.k>=this.N)this.patientDone();},g==="m"?300:last?420:S.pts[S.k+1]&&S.pts[S.k+1].q?90:170);},
  patientDone(){const S=this.st;if(!S||S.phase!=="play")return;S.per.push({id:S.ids[S.i],q:(S.got.p+.6*S.got.g)/this.N});S.i++;if(S.i<S.ids.length){this.start();return;}this.finish();},
  finish(){const S=this.st,tot=S.per.length*this.N,q=(S.hit.p+.6*S.hit.g)/tot,lines=[];
   for(const P of S.per){const f=G.F[P.id];if(!f)continue;if(MGR.on)continue;const fa=Math.round(8+16*P.q),mo=Math.round(2+4*P.q);f.fatigue=Math.max(0,(f.fatigue||0)-fa);f.morale=Math.min(100,(f.morale||0)+mo);lines.push(`${esc(f.name)} 疲労 −${fa} · 士気 +${mo}`);}
   rgMeet(G,"baibua",2+Math.round(3*q));G.region.masBest=Math.max(G.region.masBest||0,q);save();S.res={q,lines};S.phase="end";this.draw();RMK.sfx(q>=.8?"level":"ui");},
  skip(dt){const S=this.st;if(S.t0)S.t0+=dt*1000;if(S.act)S.act.t+=dt*1000;},
- step(dt,now){const S=this.st;S.dt=dt;if(S.phase==="play"&&!S.wait&&S.k<this.N&&(now-S.t0)/1000>this.dur()+.27)this.grade("m",true);},
+ step(dt,now){const S=this.st;S.dt=dt;if(S.phase==="play"&&!S.wait&&S.k<this.N&&(now-S.t0)/1000>this.dur()+this.WG)this.grade("m",true);},
  paint(x,W,H,now){const S=this.st,t=now/1000,calm=RMK.calm(),wide=W>620,end=S.phase==="end",R=(X,Y,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(X),Math.round(Y),Math.ceil(w),Math.ceil(h));};
   /* one unit = one pixel of the sprites; ty = the counter top, high enough for the text box below it before and after */
   const pan=S.phase!=="play",ty=Math.round(H*(pan?.56:.74)),z=Math.min(W/160,(ty-H*.13)/78,4.4),cx=Math.round(W*.52),foot=ty+30*z;
@@ -6758,7 +6763,7 @@ const RG_MAS={st:null,N:6,get DUR(){return .88*(1-.07*mgK());},el(){return docum
   S.pts.forEach((q,i)=>{const X=cx+(q.a[0]-64)*z,Y=foot+(q.a[1]-120.3)*z+br;if(i===S.k){S.kx=X;S.ky=Y;}});
   /* the crack: white bolts from the joint, square and gone in a fifth of a second */
   if(A&&good&&e<.24){const n=A.g==="p"?7:4,L=(A.g==="p"?A.last?44:32:18)*z,g0=e/.24;for(let i=0;i<n;i++){let a=i/n*6.283+.4,X=A.x,Y=A.y;for(let k=0;k<6;k++){const l=L/6*(.6+g0*.7);a+=k%2?.7:-.7;X+=Math.cos(a)*l;Y+=Math.sin(a)*l;const w=(6-k)*z*.62*(1-g0*.5);R(X-w/2-2,Y-w/2-2,w+4,w+4,"#2a0c14");}a=i/n*6.283+.4;X=A.x;Y=A.y;for(let k=0;k<6;k++){const l=L/6*(.6+g0*.7);a+=k%2?.7:-.7;X+=Math.cos(a)*l;Y+=Math.sin(a)*l;const w=(6-k)*z*.62*(1-g0*.5);R(X-w/2,Y-w/2,w,w,k<3?"#fff":"#ffd34d");}}}
-  if(p&&!S.wait){const u=this.u(now),n=30,r0=24;if(u>0){const Q=r0+Math.max(-6,(1-u)*92),ok=Math.abs(u-1)*this.dur()<.12;for(let i=0;i<n;i++){const a=i/n*6.283,X=Math.cos(a),Y=Math.sin(a);R(S.kx+X*r0-4,S.ky+Y*r0-4,8,8,"#2a0c14");}for(let i=0;i<n;i++){const a=i/n*6.283,X=Math.cos(a),Y=Math.sin(a);R(S.kx+X*r0-3,S.ky+Y*r0-3,6,6,"#ffd34d");R(S.kx+X*Q-5,S.ky+Y*Q-5,10,10,"#2a0c14");R(S.kx+X*Q-4,S.ky+Y*Q-4,8,8,ok?"#fff":"#ff8ac0");}R(S.kx-8,S.ky-8,16,16,"#2a0c14");R(S.kx-6,S.ky-6,12,12,ok?"#fff":"#ffd34d");}}
+  if(p&&!S.wait){const u=this.u(now),n=30,r0=24;if(u>0){const Q=r0+Math.max(-6,(1-u)*92),ok=Math.abs(u-1)*this.dur()<this.WP,hc=p.q?"#ff7a2a":"#ff8ac0";for(let i=0;i<n;i++){const a=i/n*6.283,X=Math.cos(a),Y=Math.sin(a);R(S.kx+X*r0-4,S.ky+Y*r0-4,8,8,"#2a0c14");}for(let i=0;i<n;i++){const a=i/n*6.283,X=Math.cos(a),Y=Math.sin(a);R(S.kx+X*r0-3,S.ky+Y*r0-3,6,6,"#ffd34d");R(S.kx+X*Q-5,S.ky+Y*Q-5,10,10,"#2a0c14");R(S.kx+X*Q-4,S.ky+Y*Q-4,8,8,ok?"#fff":hc);}R(S.kx-8,S.ky-8,16,16,"#2a0c14");R(S.kx-6,S.ky-6,12,12,ok?"#fff":"#ffd34d");}}
   RMK.parts(S,x,S.dt||.016);},
  close(){const S=this.st,el=this.el();this.st=null;if(el)el.remove();if(S){clearTimeout(S.to);RMK.back(S);S.done&&S.done(S.res?S.res.q:null,{sc:S.sc||0});}}};
 
@@ -8872,6 +8877,76 @@ const RT_TALK=[
 {i:"l_game",lo:1,L:[["mali","しりとりしましょう～。ムエタイ！"],["fah","イカ焼き！"],["ploy","きゅうけい"],["fah","休憩って、終わらせる気！？"]]},
 {i:"l_sit",lo:1,L:[["coach","少し体を伸ばせ。座りっぱなしだと腰が固まる"],["fah","立てないのはクルーでしょ"]]},
 {i:"bus",car:"none",L:[["kati","隣の人がプロイ先輩と写真撮りたいそうです"],["ploy","寝てるって言って"],["kati","今しゃべってますよ"]]},
+/* v1.91.582 (Man, 29 Dec): a small car used to have two to five of these and heard them again every trip; more for one and two on board. go = said as the car leaves: they are always thrilled to travel */
+{i:"g_up",go:1,L:[["kati","三時から起きてます！"],["coach","まだタイヤも回ってないのに、もう菓子を二袋空けたのか"]]},
+{i:"g_seven",go:1,L:[["mali","マリ、服を七着持ってきました～"],["fah","一泊だよ！"],["mali","写真用です～"]]},
+{i:"g_bag",go:1,L:[["rin","わくわくなんてしてません… 荷造りを四回やり直しただけです"]]},
+{i:"g_leg",go:1,L:[["ploy","ジムの前からずっと貧乏ゆすりしてる"],["kati","だってうれしいんです！ 旅行ですよ、旅行！"],["ploy","…私も"]]},
+{i:"g_yell",go:1,L:[["fah","おでかけだああ！ …声のウォームアップだから"]]},
+{i:"g_glove",go:1,L:[["coach","グローブ忘れたやつ、手を挙げろ… いない？ よし、わしが忘れた"]]},
+{i:"g_slip",go:1,L:[["mali","おでかけ おでかけ～ …試合です。マリは試合って言いたかったんです"]]},
+{i:"g_list",go:1,L:[["kati","寄りたいごはん屋さん、メモしてきました。たったの四十二軒です"]]},
+{i:"g_seat",go:1,L:[["fah","ファー、窓側もらった！"],["rin","昨日のうちに予約しました。こちらが予約票です"]]},
+{i:"g_far",go:1,L:[["ploy","昔は遠い距離の標識を見ると疲れた。今は、もう少し遠くてもいい"]]},
+{i:"g_n1",go:1,r:"north",L:[["mali","北部！ マリ、マフラー買いました～ 三本"]]},
+{i:"g_n2",go:1,r:"north",L:[["fah","山だ山だ！ ファー、雲海に向かって叫ぶ！"]]},
+{i:"g_i1",go:1,r:"isan",L:[["ploy","この道、うちの前を通る… 少しゆっくりでもいいよ"]]},
+{i:"g_i2",go:1,r:"isan",L:[["kati","イサーン！ マネージャー、ガイヤーンのために朝ごはん抜いてきました！"]]},
+{i:"g_c1",go:1,r:"central",L:[["rin","今回はいちばん近いので、荷物は三日分だけにしました"]]},
+{i:"g_c2",go:1,r:"central",L:[["fah","近すぎ！ スタンド全部寄ってよ。ファーは長く遊びたいの"]]},
+{i:"g_s1",go:1,r:"south",L:[["mali","南に帰れます！ ママに電話したら、ママが市場中に言っちゃいました～"]]},
+{i:"g_s2",go:1,r:"south",L:[["kati","海！ 窓開けて！ …え、まだ路地も出てない？"]]},
+{i:"eleph",L:[["kati","「ゾウに注意」… ゾウもわたしに注意しますか？"]]},
+{i:"cabbage",L:[["kati","クルー、若いころ、いちばん遠くはどこまで試合に行きました？"],["coach","トラックの荷台、キャベツの山の上で寝て行った。三日間キャベツくさかったぞ"]]},
+{i:"cloud",L:[["mali","あの雲、カノムクロックみたい～ …マリ、おなかすいた"]]},
+{i:"soap",L:[["mali","クルー、マリのお菓子、食べてみてください～"],["coach","うまいな… なんで泡が出る"],["mali","あ、それはお土産のせっけんです～"]]},
+{i:"profit",L:[["rin","出発してから、マネージャーのため息三回、笑顔四回です …差し引きプラス一"]]},
+{i:"belt",L:[["rin","クルー、シートベルトを締めてください"],["coach","わしは一生締めてきたぞ。チャンピオンベルトをな"],["rin","…そのベルトではありません"]]},
+{i:"oldsong",L:[["ploy","昔の曲かけてもいいよ… 誰にも言わないから"]]},
+{i:"engine",L:[["ploy","クルー、いびき小さく"],["coach","わしはまだ寝とらん"],["ploy","じゃあ、今の音は何"],["coach","…マネージャー、まだエンジン切らないで"]]},
+{i:"race",L:[["fah","前の車と競走しよう！ …トラクターだって車でしょ！"]]},
+{i:"twenty",L:[["fah","クルー！ 二十の質問やろう！"],["coach","ムエタイ"],["fah","まだ何も聞いてない！"],["coach","どうせムエタイだ"]]},
+{i:"signs",L:[["kati","ムーガタ屋の看板、数えっこしない？"],["mali","もう三十二軒です～"],["kati","出発してまだ十五分だよ！"]]},
+{i:"foot",L:[["kati","ファー、足ちょっとどけて"],["fah","それ、ファーの足じゃない"],["kati","わたしの足でもないけど…"],["fah","…あんた！ 今すぐ車の中の電気つけて！"]]},
+{i:"twice",L:[["kati","リンさん、道に迷ったら、どうやってわかるんですか"],["rin","このお店を二回見ることになります"],["kati","…このお店、さっき見た気がします"]]},
+{i:"wall",L:[["kati","プロイさん、あの車の後ろ、何て書いてあります？"],["ploy","「ローン中。ぶつけないで」"],["kati","…かわいそうに"]]},
+{i:"smile",L:[["mali","リンさん笑ってる。マリ、ミラーで見えました～"],["rin","光の反射です"],["mali","かわいい反射ですね～"]]},
+{i:"lean",L:[["mali","プロイさん、肩にもたれていいですか～"],["ploy","もう三十分もたれてるけど"],["mali","…では、さかのぼって許可を申請します"]]},
+{i:"rap",L:[["mali","ファー～ ハモろう"],["fah","ファーはラップ担当！"],["mali","子守唄にラップはないよ～"],["fah","今できた！"]]},
+{i:"water",L:[["rin","プロイさん、水を二本飲みました。二十分後にスタンドに寄ります"],["ploy","…それは計算しなくていい"]]},
+{i:"carsick",L:[["fah","ファーは酔ってない！ 山が回ってるだけ"],["rin","山は動いていません"],["fah","じゃあ、じっとしてろって言って！"]]},
+{i:"airbag",L:[["ploy","ファー、ダッシュボードをたたくな"],["fah","ワイクルーの太鼓のリズムだよ！"],["ploy","そのうちエアバッグもあいさつに出てくるぞ"]]},
+{i:"blink",L:[["coach","マネージャー… ウインカー、前の郡からつけっぱなし"]]},
+{i:"curve",L:[["coach","カーブはフットワークのいい相手と同じだ。逆らうな、流れに乗れ"]]},
+{i:"third",L:[["coach","昔はチャイじいさんと三等列車で試合に行った。勝ってちょうど帰りの切符代… 人生でいちばん楽しかったな"]]},
+{i:"spicy",r:"isan",L:[["kati","あの看板、「ちょい辛」ですって"],["coach","ここの「ちょい辛」で、わしは泣いたことがある"]]},
+{i:"tone",r:"south",L:[["fah","南部の人って早口。ファーが聞き取れたの「うまい」だけ"],["mali","その一言だけで生きていけます～"]]},
+{i:"coldsoap",r:"north",L:[["coach","寒いって言ったやつは、車の横を走れ"],["kati","…あったかくなりました"]]},
+{i:"templ",r:"central",L:[["rin","お寺を九つ通りすぎました"],["coach","九回拝んだぞ。寝てたんじゃない、頭を下げてたんだ"]]},
+/* the regional champions, once they ride along: each with her own habit */
+{i:"bb_ate",L:[["baibua","ごはん、もう食べました？ …みんなに聞いたので、あとはマネージャーだけです"]]},
+{i:"bb_five",L:[["baibua","ごはん、もう食べました？"],["fah","食べたってば！ もう五回目だよ！"],["baibua","ごめんなさい …それで、おなかいっぱいですか"]]},
+{i:"bb_again",L:[["baibua","カティ、さっきの歌… もう一回、いいですか"],["kati","また？ もう九回目だよ！"],["baibua","九回目でも楽しいです"]]},
+{i:"bb_blanket",L:[["baibua","毛布をジムに忘れました。どうしましょう"],["rin","予備が四枚あります。用意しておきました"],["baibua","リンさん、すごいです…"]]},
+{i:"bb_sorry",L:[["baibua","プロイさん、足を踏んでごめんなさい"],["ploy","まだ踏んでないけど"],["baibua","いいんです。カーブのぶん、先に謝っておきます"]]},
+{i:"bb_scarf",L:[["mali","バイブア～ 手が冷たい。マリが握っててあげるね"],["baibua","だ… 大丈夫です… あったかいです"]]},
+{i:"tt_rice",L:[["tabtim","ほらほら、一緒に食べよう！ もち米二かご、ソムタム一臼… 臼は座席の下だよ！"]]},
+{i:"tt_fun",L:[["tabtim","プロイ！ 楽しい？"],["ploy","まだ出発もしてない"],["tabtim","まずは楽しまなきゃ！"]]},
+{i:"tt_quiet",L:[["tabtim","すごい景色… 言葉が出ない"],["rin","タプティムが四秒黙りました。新記録です"]]},
+{i:"tt_sing",L:[["tabtim","マリ！ ラムシン歌える？ 教えてあげる！"],["mali","ねんねんよ～ おやすみよ～"],["tabtim","それ子守唄だよ！ …あたし眠くなってきた"]]},
+{i:"tt_larb",L:[["tabtim","早く早く、止めて！ ラープのお店！"],["fah","さっきも止まったでしょ！"],["tabtim","あの店はコイ！ 全然ちがう料理だよ！"]]},
+{i:"cb_sea",L:[["chaba","…急がなくていい。海は逃げない"]]},
+{i:"cb_kin",L:[["chaba","…さっきのタイヤ屋。親戚"],["mali","チャバー姉、どのカーブにも親戚がいるんですね～"],["chaba","…一つだけ、いないカーブがある"]]},
+{i:"cb_fix",L:[["kati","チャバー姉、何考えてるんですか"],["chaba","…ベルトがゆるい"],["kati","大変！ 直せますか！"],["chaba","…直した。赤信号のとき"]]},
+{i:"cb_hush",L:[["fah","どっちが長く黙れるか勝負！"],["chaba","…"],["fah","負けでいい！ 息がつまる！"],["chaba","…すっきりした"]]},
+{i:"cb_face",L:[["chaba","…心配ない"],["coach","まだ何も言ってないぞ"],["chaba","…顔が言ってた"]]},
+{i:"al_light",L:[["alicia","Road trip day! …すみません、光のきれいな側の席をいただけますか。ありがとう"]]},
+{i:"al_hair",L:[["alicia","Rin, how do I look?"],["rin","髪が二本はねています。左上です"],["alicia","…Annoying. ありがと"]]},
+{i:"al_mum",L:[["alicia","うん、ママ。うん。食べたってば。じゃあね"],["kati","アリシアさんも「はーい」って言うんですね！"],["alicia","…You heard nothing."]]},
+{i:"al_snack",L:[["alicia","遠慮しちゃうけど、プロイ、おやつ一つちょうだい"],["ploy","もう四つ取ったでしょ"],["alicia","一個ずつ全部に遠慮してましたよ"]]},
+{i:"al_live",L:[["alicia","ファー、舌を出さないで。生配信中よ"],["fah","何人見てるの"],["alicia","八万人"],["fah","…先に髪をとかす"]]},
+{i:"x_accent",L:[["tabtim","バイブアですジャオ！ あっ、バイブアだドゥー！"],["baibua","タプティムだドゥー…あっ、タプティムですジャオ"],["tabtim","一緒に住みすぎて、方言がまざっちゃった！"]]},
+{i:"x_live",L:[["alicia","Chaba、視聴者にあいさつして"],["chaba","…どうも"],["alicia","再生数10万！ How?!"]]},
 ];
 
 /* v1.91.566 (Man 28 Dec: "tap the truck → a pixel map of Thailand with the places to choose → confirm the fuel → choose who comes, a better layout → go"):
@@ -8895,12 +8970,15 @@ function rmParty(G,dest){const max=roadSeats(G),cand=roster(G).filter(f=>!f.inju
   if(!UI.rgParty){const pr=REGION.pairDue(G,dest);UI.rgParty=[...cand].sort((a,b)=>(b.id===pr)-(a.id===pr)||(b.bond||0)-(a.bond||0)).map(f=>f.id).slice(0,max);}
   UI.rgParty=UI.rgParty.filter(id=>cand.some(f=>f.id===id)).slice(0,max);return cand;}
 let RM_LAST="";
+/* v1.91.582 (Man: "round travel points would be cuter than squares"): a province is a round pixel badge — dark rim, cream ring, the region's colour with a light top and a dark foot */
+const RM_DISC={};function rmDisc(col){if(RM_DISC[col])return RM_DISC[col];const n=19,c=document.createElement("canvas");c.width=n;c.height=n+2;const x=c.getContext("2d"),D=(r,q,cy,f)=>{x.fillStyle=q;for(let j=0;j<n+2;j++)for(let i=0;i<n;i++)if((i+.5-n/2)**2+(j+.5-cy)**2<=r*r&&(!f||f(i,j)))x.fillRect(i,j,1,1);};
+  const m=n/2;D(9.4,"rgba(20,10,34,.45)",m+2);D(9.4,"#1c1230",m);D(8.3,"#fff3b0",m);D(7.2,"#1c1230",m);D(6.6,col,m);D(6.6,"rgba(255,255,255,.28)",m,(i,j)=>j<6);D(6.6,"rgba(20,10,34,.26)",m,(i,j)=>j>12);return RM_DISC[col]=`url(${c.toDataURL()})`;}
 Object.assign(REGION,{
   travelHTML(G){this.css();const R=G.region,T=R.trip,wk=this.tripWeek(G),free=rmFree(G);
     if(UI.rgSel&&!RM_PIN[UI.rgSel])UI.rgSel=null;const sel=T?T.dest:UI.rgSel,sr=sel?ROAD_DEST[sel].r:null,key="m:"+(sel||""),fresh=RM_LAST!==key;RM_LAST=key;
     const open=r=>free||this.regOpen(G,r),at=(x,y)=>`left:${(x/195*100).toFixed(2)}%;top:${(y/333*100).toFixed(2)}%`;
     const pins=RG_ORDER.map(r=>{const C=RG[r],B=(R.belts||{})[r]||{},op=open(r);return C.prov.map(p=>{const D=ROAD_DEST[p],P=RM_PIN[p];if(!D||!P)return "";const got=!!B[p],ep=op&&typeof epDueAt==="function"?epDueAt(G,p):null;
-      const nw=got&&!(R.stSeen=R.stSeen||{})[p];if(nw)rmStamp(p);return `<button class="rm-pin s-${P[2]}${got?" got":""}${nw?" new":""}${op?"":" lock"}${sel===p?" on":""}${ep?" due":""}" style="${at(P[0],P[1])};--rc:${C.col}" data-act="rgmpin" data-v="${p}" data-r="${r}" aria-label="${esc(D.name)}${got?" ベルト獲得済み":""}"><i>${got?rtImg("st_"+p,2):rgPx(!op?"lock":"vs")}</i><span>${esc(p==="ubon"?"ウボン":D.name)}</span>${ep?`<em class="rm-q"><img src="${rgFace(G,r)}" alt=""><b>!</b></em>`:""}${!ep&&op&&typeof dlAt==="function"&&dlAt(G,p)?`<em class="rm-q dl" aria-label="手紙あり">${dlPin()}</em>`:""}</button>`;}).join("")
+      const nw=got&&!(R.stSeen=R.stSeen||{})[p];if(nw)rmStamp(p);return `<button class="rm-pin s-${P[2]}${got?" got":""}${nw?" new":""}${op?"":" lock"}${sel===p?" on":""}${ep?" due":""}" style="${at(P[0],P[1])};--rc:${C.col}${got?"":";--dc:"+rmDisc(op?C.col:"#3b3754")}" data-act="rgmpin" data-v="${p}" data-r="${r}" aria-label="${esc(D.name)}${got?" ベルト獲得済み":""}"><i>${got?rtImg("st_"+p,2):rgPx(!op?"lock":"vs")}</i><span>${esc(p==="ubon"?"ウボン":D.name)}</span>${ep?`<em class="rm-q"><img src="${rgFace(G,r)}" alt=""><b>!</b></em>`:""}${!ep&&op&&typeof dlAt==="function"&&dlAt(G,p)?`<em class="rm-q dl" aria-label="手紙あり">${dlPin()}</em>`:""}</button>`;}).join("")
       +(()=>{const F=RM_FIN[r],c=(R.champ||{})[r]||{},hot=op&&this.beltCount(G,r)>=4&&c.state!=="won"&&c.state!=="locked",blink=c.state==="letter"||(c.state==="series"&&c.visit==="due"),won=c.state==="won",cid=this.champId[r]||RG_CID0[r],im=rgFace(G,r);
         return `<button class="rm-pin fin s-${F[2]}${hot?" ready":""}${hot&&blink?" hot":""}${won?" won":""}${op?"":" lock"}" style="${at(F[0],F[1])};--rc:${C.col}" data-act="rgmfin" data-v="${r}" data-r="${r}" aria-label="王者 ${esc(C.name)}"><i><img src="${im}" alt=""></i><span>${esc(C.champ)}</span></button>`;})();}).join("");
     const shades=RG_ORDER.filter(r=>!open(r)).map(r=>`<img class="rm-ly" src="${ASSET}rmap_lk_${r}.webp" alt="">`).join("")+(sr?`<img class="rm-ly rm-ol" src="${ASSET}rmap_ol_${sr}.webp" alt="">`:"");
@@ -8933,15 +9011,17 @@ Object.assign(REGION,{
     const cand=rmParty(G,dest),max=roadSeats(G),RD=this.riders(G,wk),got=!!((R.belts||{})[D.r]||{})[dest],pr=this.pairDue(G,dest),coach=roadCoachAvail(G),cin=roadCoachIn(G),bus=roadCarKey(G)==="none";
     const go=RD.filter(f=>UI.rgParty.includes(f.id));if(!UI.rgFid||!go.some(f=>f.id===UI.rgFid)){const b=[...go].sort((a,b)=>(b.lvl||1)-(a.lvl||1)||(a.fatigue||0)-(b.fatigue||0))[0];UI.rgFid=b?b.id:null;}
     const me=UI.rgFid&&G.F[UI.rgFid],now=wk===G.week,abs=this.base(G)+wk,P=roadPlan(G,dest,null,abs),poor=G.cash<P.total,W=RG_PSP[dest],lv=rgBeltLv(G,this.beltTotal(G));
+    /* v1.91.582 (Man: "show who has the edge"): each province champion keeps one style (RG_PSTY), so the page can say it before anyone packs */
+    const osty=!got&&typeof RG_PSTY!=="undefined"?RG_PSTY[dest]:null,edge=f=>{if(!osty||typeof styleEdge!=="function")return "";const e=styleEdge(fightStyle(f),osty);return e>0?`<i class="stye up">有利</i>`:e<0?`<i class="stye dn">不利</i>`:"";};
     const line=(k,v)=>v?`<div class="kv-row"><span>${k}</span><b class="num">${fmt(v)}</b></div>`:"";
     const card=f=>{const on=UI.rgParty.includes(f.id),full=!on&&UI.rgParty.length>=max,fit=RD.some(x=>x.id===f.id),ft=f.id===UI.rgFid,fg=Math.round(f.fatigue||0);
-      return `<div class="rmc${on?" on":""}${ft?" ft":""}${full?" full":""}" style="--fc:${f.color||"#d9a21b"}"><button class="rmc-m" data-act="rgparty" data-v="${f.id}" aria-pressed="${on}" ${full?"disabled":""}>${faceImg(f)}<b>${esc(f.name)}</b><small>${fit?`Lv.${f.lvl||1} · <u class="${fg>=60?"bad":fg>=35?"mid":""}">疲労 ${fg}</u>`:f.injury?`ケガ あと ${f.injury}週`:"試合に出られない"}</small>${pr===f.id?`<em>${rgPx("chat")}因縁の相手：${esc(C.champ)}</em>`:""}</button>
+      return `<div class="rmc${on?" on":""}${ft?" ft":""}${full?" full":""}" style="--fc:${f.color||"#d9a21b"}"><button class="rmc-m" data-act="rgparty" data-v="${f.id}" aria-pressed="${on}" ${full?"disabled":""}>${fit?edge(f):""}${faceImg(f)}<b>${esc(f.name)}</b><small>${fit?`Lv.${f.lvl||1} · <u class="${fg>=60?"bad":fg>=35?"mid":""}">疲労 ${fg}</u>`:f.injury?`ケガ あと ${f.injury}週`:"試合に出られない"}</small>${pr===f.id?`<em>${rgPx("chat")}因縁の相手：${esc(C.champ)}</em>`:""}</button>
         <button class="rmc-f" data-act="rgfid" data-v="${f.id}" aria-pressed="${ft}" ${fit&&(!full||on)?"":"disabled"}>${ft?"試合へ！":fit?"出場させる":"応援"}</button></div>`;};
     const cc=coach?`<div class="rmc coach${cin?" on":""}" style="--fc:#d98a4a"><button class="rmc-m" data-act="rgcoach" aria-pressed="${cin}"><img class="face" src="${faceSrc("coach","happy")}" alt=""><b>クルー・デーン</b><small>${cin?"セコンドで助言":"ジムで留守番"}</small></button><span class="rmc-f">${cin?"同行":"残る"}</span></div>`:"";
     const net=typeof weeklyNet==="function"?weeklyNet(G):0,left=G.cash-P.total,thin=!poor&&net<0&&left<-net*4;
     return `<div class="rm-pl" style="--rc:${C.col}"><header><button class="btn sm" data-act="rgmmap" aria-label="地図に戻る">◂</button><h2>同行 · ${esc(D.name)}</h2><span class="rm-seat">${bus?UI.rgParty.length:`${UI.rgParty.length}/${max}`} 席</span></header>
       <div class="rm-vs" style="background-image:url(${ASSET}${dest==="chanthaburi"?"bg_region_east":`bg_ring_${dest}`}.webp)"><div class="a">${me?`<img src="${stand(me.id,"fight","happy")}" alt="" style="--cx:${((STANDFIT[`${me.id}_fight_happy`]||[0,0,.5])[2]*100).toFixed(1)}%">`:""}<span><b>${me?esc(me.name):"未選択"}</b><small>${me?`Lv.${me.lvl||1}`:"「出場させる」をタップ"}</small></span></div><i class="vs">VS</i>
-        <div class="b"><i style="background-image:url(${ASSET}rgp_${dest}_sheet.webp)"></i><span><b>${got?"地元の興行":esc(this.oppName(G,dest))}</b><small>${got?"3連戦":`Lv.${lv}${W?` · ${WNAME[W[1]]}`:""}`}</small></span></div></div>
+        <div class="b"><i style="background-image:url(${ASSET}rgp_${dest}_sheet.webp)"></i><span><b>${got?"地元の興行":esc(this.oppName(G,dest))}</b><small>${got?"3連戦":`Lv.${lv} · ${osty?FSTYLE[osty]:W?WNAME[W[1]]:""}`}</small></span></div></div>
       <div class="rm-grid pxscroll">${cand.map(card).join("")}${cc}</div>
       <footer>${this.lvWarn(G,me)}<details class="rm-bill"${UI.rgBill?" open":""}><summary data-act="rgmbill"><span>旅費合計 <b class="${poor?"redt":"goldt"}">${fmt(P.total)}</b></span><small class="${poor||thin?"redt":""}">残り ${fmt(left)}</small></summary>
         <div>${line(`${P.ft==="ev"?"電気":"ガソリン"} ${Math.round(P.litres)} ${P.unit||"リットル"}`,P.fuel)}${line("高速道路",P.toll)}${line(`バスの切符 × ${P.onBus}`,P.bus)}${line(`宿泊 ${P.nights}晩`,P.lodge)}${line(`食費 × ${P.people} 人（マネージャー${cin?"とクルー・デーン":""})`,P.food)}${P.help?`<div class="kv-row"><span>主催者の補助</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}</div></details>
@@ -8978,14 +9058,14 @@ if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo
 .rm-base,.rm-ly{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;display:block}.rm-ol{animation:rmol 1.2s steps(2) infinite}@keyframes rmol{50%{opacity:.55}}
 .rm-rt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.rm-rt rect{shape-rendering:crispEdges}.rm-rt .b{fill:#1c1230}.rm-rt .f{fill:#f6ecd4;animation:rmrt 1.5s steps(3) infinite;animation-delay:calc(var(--i)*.07s)}@keyframes rmrt{0%,60%,100%{fill:#f6ecd4}20%,40%{fill:#ffb52e}}.rm-rt g{animation:rmrg .2s steps(3) backwards;animation-delay:calc(var(--i)*.022s)}@keyframes rmrg{from{opacity:0}}
 .rm-pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;font:inherit;color:#fff;z-index:3;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.rm-pin i{display:grid;place-items:center;width:28px;height:28px;background:var(--rc);box-shadow:0 0 0 2px #fff3b0,0 0 0 4px #1c1230,0 6px 0 2px rgba(20,10,34,.45);font-style:normal}.rm-pin .rgpx{margin:0;box-shadow:none;background:none;width:auto;height:auto;padding:0}.rm-pin .rgpx svg,.rm-pin .rgpx img{width:20px;height:20px;display:block}
+.rm-pin i{display:grid;place-items:center;width:38px;height:42px;padding-bottom:4px;box-sizing:border-box;background:var(--dc) center/100% 100% no-repeat;image-rendering:pixelated;font-style:normal}.rm-pin .rgpx{margin:0;box-shadow:none;background:none;width:auto;height:auto;padding:0}.rm-pin .rgpx svg,.rm-pin .rgpx img{width:20px;height:20px;display:block}
 .rm-pin span,.rm-camp span{position:absolute;white-space:nowrap;font:700 13px/1.1 "IBM Plex Sans Thai",system-ui,sans-serif;color:#fff;text-shadow:0 0 3px #150c26,1.5px 0 0 #150c26,-1.5px 0 0 #150c26,0 1.5px 0 #150c26,0 -1.5px 0 #150c26,1px 1px 0 #150c26,-1px -1px 0 #150c26,1px -1px 0 #150c26,-1px 1px 0 #150c26;pointer-events:none}
 .s-r span{left:41px;top:15px}.s-l span{right:41px;top:15px}.s-b span{top:42px;left:50%;transform:translateX(-50%)}.s-t span{bottom:42px;left:50%;transform:translateX(-50%)}
 .rm-pin:not(.lock):not(.got):not(.fin) i{animation:rmpin 1.4s steps(2) infinite}@keyframes rmpin{50%{transform:translateY(-3px)}}
-.rm-pin.got i{background:none;box-shadow:none;width:auto;height:auto}.rm-pin.got i .rti{filter:drop-shadow(0 3px 0 rgba(20,10,34,.45))}.rm-pin.got.on i{box-shadow:none;filter:drop-shadow(0 0 5px #ffd65a)}.rm-pin.new i{animation:rmst .5s cubic-bezier(.3,0,.7,1) .38s backwards}@keyframes rmst{0%{transform:translateY(-70px) scale(3.2);opacity:0}30%{opacity:1}72%{transform:none}80%{transform:scale(1.25,.7)}100%{transform:none}}.rm-pin.lock i{background:#3b3754;box-shadow:0 0 0 2px #6d6690,0 0 0 4px #1c1230}.rm-pin.lock span{color:#b9b2d2}
-.rm-pin.on{z-index:6}.rm-pin.on i{box-shadow:0 0 0 3px #fff,0 0 0 6px #e23b4e,0 0 18px 6px rgba(255,214,90,.75);animation:none;transform:scale(1.15)}
+.rm-pin.got i{background:none;box-shadow:none;width:auto;height:auto;padding:0}.rm-pin.got i .rti{filter:drop-shadow(0 3px 0 rgba(20,10,34,.45))}.rm-pin.got.on i{box-shadow:none;filter:drop-shadow(0 0 5px #ffd65a)}.rm-pin.new i{animation:rmst .5s cubic-bezier(.3,0,.7,1) .38s backwards}@keyframes rmst{0%{transform:translateY(-70px) scale(3.2);opacity:0}30%{opacity:1}72%{transform:none}80%{transform:scale(1.25,.7)}100%{transform:none}}.rm-pin.lock:not(.fin) i{filter:saturate(.35) brightness(.8)}.rm-pin.lock.fin i{background:#3b3754;box-shadow:0 0 0 2px #6d6690,0 0 0 4px #1c1230}.rm-pin.lock span{color:#b9b2d2}
+.rm-pin.on{z-index:6}.rm-pin.on i{animation:none;transform:scale(1.28);filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #ffd65a)}
 .rm-pin em{position:absolute;left:29px;top:-14px;font-style:normal;background:#fff;padding:2px;box-shadow:0 0 0 2px #1c1230;animation:rmq 1s steps(2) infinite}.rm-pin em img{width:24px;height:24px;object-fit:cover;display:block}.rm-pin em b{position:absolute;right:-6px;top:-8px;min-width:14px;background:#e23b4e;color:#fff;font-size:13px;line-height:15px;box-shadow:0 0 0 2px #1c1230}@keyframes rmq{50%{transform:translateY(-3px)}}
-.rm-pin.fin i{border-radius:50%;overflow:hidden;width:30px;height:30px;background:#1c1230;box-shadow:0 0 0 2px var(--rc),0 0 0 4px #1c1230}.rm-pin.fin img{width:100%;height:100%;object-fit:cover;display:block}.rm-pin.fin span{font-size:11px;color:#ffe9b0}.rm-pin.fin:not(.ready):not(.won) img{filter:brightness(.72) saturate(.75)}.rm-pin.fin.won i,.rm-pin.fin.ready i{box-shadow:0 0 0 3px #ffd65a,0 0 0 5px #1c1230}.rm-pin.fin.hot i{animation:rmhot .8s steps(2) infinite}@keyframes rmhot{50%{box-shadow:0 0 0 4px #fff,0 0 0 7px #e23b4e}}
+.rm-pin.fin i{border-radius:50%;overflow:hidden;width:30px;height:30px;padding:0;background:#1c1230;box-shadow:0 0 0 2px var(--rc),0 0 0 4px #1c1230}.rm-pin.fin img{width:100%;height:100%;object-fit:cover;display:block}.rm-pin.fin span{font-size:11px;color:#ffe9b0}.rm-pin.fin:not(.ready):not(.won) img{filter:brightness(.72) saturate(.75)}.rm-pin.fin.won i,.rm-pin.fin.ready i{box-shadow:0 0 0 3px #ffd65a,0 0 0 5px #1c1230}.rm-pin.fin.hot i{animation:rmhot .8s steps(2) infinite}@keyframes rmhot{50%{box-shadow:0 0 0 4px #fff,0 0 0 7px #e23b4e}}
 .rm-camp{position:absolute;z-index:4;width:44px;height:26px;margin:-15px 0 0 -22px;pointer-events:none}.rm-camp i{display:block}.rm-camp i svg,.rm-camp i img{width:42px;height:auto;display:block;filter:drop-shadow(0 2px 0 rgba(20,10,34,.5))}.rm-camp span{right:46px;top:4px;left:auto;color:#ffe27a}
 .rm-top{position:absolute;right:3%;top:calc(2% + 46px + env(safe-area-inset-top,0px));left:54%;text-align:right;display:grid;justify-items:end;gap:2px;pointer-events:none;z-index:2}.rm-top h2{margin:0;font-size:22px;color:#ffd65a;text-shadow:2px 2px 0 #150c26;position:absolute;right:52px;top:-42px;white-space:nowrap}.rm-top p{margin:0;font-size:13px;line-height:1.35;text-shadow:1px 1px 0 #150c26;color:#fff}.rm-top b{display:flex;gap:4px;align-items:center;font-size:15px;color:#ffe9b0;text-shadow:1px 1px 0 #150c26}
 .rm-top .rtchip{pointer-events:none;margin-top:4px}
@@ -9023,7 +9103,7 @@ if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo
 .rm-vs .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-95%) rotate(-6deg);font:700 26px/1 "MTM Num","Pixelify Sans",sans-serif;color:#ffd65a;text-shadow:3px 3px 0 #7a1020,0 0 0 #000;font-style:normal;z-index:3}
 .rm-grid{overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;align-content:start;-webkit-overflow-scrolling:touch}
 .rmc{display:grid;background:#241b3d;box-shadow:inset 0 0 0 2px #4a3f6b;position:relative}.rmc-m{display:grid;justify-items:center;gap:1px;padding:8px 4px 6px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-width:0;position:relative}.rmc .face{width:58px;height:58px;object-fit:cover;filter:grayscale(.75) brightness(.6);border:0;box-shadow:0 0 0 2px #4a3f6b}.rmc b{font-size:15px;line-height:1.25}.rmc small{font-size:12px;color:var(--muted);white-space:nowrap}.rmc small u{text-decoration:none}.rmc u.mid{color:#ffd65a}.rmc u.bad{color:#ff8f8f}.rmc em{font-style:normal;font-size:11px;line-height:1.2;color:#ffd65a;display:flex;gap:3px;align-items:center;text-align:center}
-.rmc.on{box-shadow:inset 0 0 0 2px var(--fc),0 0 0 1px var(--fc)}.rmc.on .face{filter:none;box-shadow:0 0 0 2px var(--fc)}.rmc.on .rmc-m::after{content:"";position:absolute;right:6px;top:6px;width:18px;height:18px;background:#3fbf6a;clip-path:polygon(12% 48%,28% 32%,42% 48%,74% 14%,90% 30%,42% 82%);filter:drop-shadow(0 0 0 #000)}
+.rmc-m>.stye{position:absolute;left:4px;top:4px;font-size:12px;line-height:1.35;padding:1px 5px;z-index:1}.rmc.on{box-shadow:inset 0 0 0 2px var(--fc),0 0 0 1px var(--fc)}.rmc.on .face{filter:none;box-shadow:0 0 0 2px var(--fc)}.rmc.on .rmc-m::after{content:"";position:absolute;right:6px;top:6px;width:18px;height:18px;background:#3fbf6a;clip-path:polygon(12% 48%,28% 32%,42% 48%,74% 14%,90% 30%,42% 82%);filter:drop-shadow(0 0 0 #000)}
 .rmc-f{display:grid;place-items:center;border:0;min-height:40px;padding:0 2px 4px;margin:0 3px 3px;font-family:inherit;font-weight:700;font-size:14px;line-height:1;color:#fff;background:#4b3d80;box-shadow:0 0 0 2px #120c22,inset 0 3px 0 #8a78cc,inset 0 -5px 0 #2b2150;cursor:pointer}.rmc-f:active{transform:translateY(2px);box-shadow:0 0 0 2px #120c22,inset 0 3px 0 #2b2150}.rmc-f:disabled,span.rmc-f{color:#8f86a8;background:#1e1734;box-shadow:none;transform:none;cursor:default}.rmc.ft{box-shadow:inset 0 0 0 3px #ffd65a,0 0 0 2px #e23b4e}.rmc.ft .rmc-f{background:#e23b4e;color:#fff;box-shadow:0 0 0 2px #120c22,inset 0 3px 0 #ff97a1,inset 0 -5px 0 #8a1c30}.rmc.full{opacity:.55}.rmc.coach.on span.rmc-f{color:#ffe9b0}
 .rm-pl footer{display:grid;gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#120c22;box-shadow:0 -3px 0 #2c2248}.rm-pl footer p{margin:0;font-size:13px}.rm-bill{position:relative}.rm-bill>div{position:absolute;left:-10px;right:-10px;bottom:100%;background:#1b1430;box-shadow:0 -3px 0 #d9a21b;padding:8px 12px;z-index:5}.rm-bill summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;min-height:30px;font-size:15px;list-style:none}.rm-bill summary::-webkit-details-marker{display:none}.rm-bill summary span::after{content:" ▴";color:var(--muted)}.rm-bill[open] summary span::after{content:" ▾"}.rm-bill small{color:var(--muted)}.rm-bill .kv-row{font-size:13px}.rm-bill .num{white-space:nowrap}
 .rm-go{min-height:54px;display:grid;justify-items:center;align-content:center;gap:0;width:100%}.rm-go b{font-size:18px;line-height:1.2}.rm-go small{font-size:12px;opacity:.9;font-weight:400}
@@ -9053,7 +9133,12 @@ function rtRoad(dest){if(RT_RD[dest])return RT_RD[dest];const D=ROAD_DEST[dest],
   const at=f=>{const d=Math.max(0,Math.min(1,f))*L;let i=1;while(i<S.length-1&&S[i]<d)i++;const k=(d-S[i-1])/Math.max(.001,S[i]-S[i-1]);return [P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k];};
   return RT_RD[dest]={L,N,at,nodes:Array.from({length:N+1},(_,i)=>at(i/N))};}
 /* the same road on the page where a province is picked: small plates that light up one after the other */
-const rmRoute=dest=>{const R=rtRoad(dest);return `<svg class="rm-rt" viewBox="0 0 195 333" aria-hidden="true">${R.nodes.slice(1,-1).map((p,i)=>`<g style="--i:${i}"><rect class="b" x="${p[0].toFixed(1)-2.6}" y="${p[1].toFixed(1)-1.8}" width="5.2" height="3.8"/><rect class="f" x="${p[0].toFixed(1)-1.6}" y="${p[1].toFixed(1)-1}" width="3.2" height="1.9"/></g>`).join("")}</svg>`;};
+/* v1.91.582 (Man: "make the travel points round, cuter than squares?"): pixel discs, on the page where a province is picked and on the map the car drives over */
+const rmRoute=dest=>{const R=rtRoad(dest),D=(x,y,r,c)=>{let h="";for(const [w,q] of r)h+=`<rect class="${c}" x="${(x-w/2).toFixed(1)}" y="${(y-q/2).toFixed(1)}" width="${w}" height="${q}"/>`;return h;};
+  return `<svg class="rm-rt" viewBox="0 0 195 333" aria-hidden="true">${R.nodes.slice(1,-1).map((p,i)=>`<g style="--i:${i}">${D(p[0],p[1],[[4.8,2.4],[3.6,3.6],[2.4,4.8]],"b")}${D(p[0],p[1],[[3.2,1.6],[2.4,2.4],[1.6,3.2]],"f")}</g>`).join("")}</svg>`;};
+const RT_DOT={};/* a round button in art pixels: dark rim, coloured face, a lighter top-left, a darker foot */
+function rtDot(col,big){const k=col+(big?"b":"");if(RT_DOT[k])return RT_DOT[k];const n=big?15:11,c=document.createElement("canvas");c.width=n;c.height=n+1;const x=c.getContext("2d"),m=n/2,d=(r,q,cy)=>{x.fillStyle=q;for(let j=0;j<n+1;j++)for(let i=0;i<n;i++)if((i+.5-m)**2+(j+.5-cy)**2<=r*r)x.fillRect(i,j,1,1);};
+  d(m,"#1c1230",m+.800);d(m,"#1c1230",m);d(m-1.200,shadeHex(col,-.3),m);d(m-1.900,col,m-.700);x.fillStyle=shadeHex(col,.5);x.fillRect(Math.floor(m-(big?3.500:2.500)),Math.floor(m-(big?3.500:2.500)),big?3:2,big?2:1);x.fillRect(Math.floor(m-(big?4.500:3.500)),Math.floor(m-(big?2.500:1.500)),big?2:1,big?2:1);return RT_DOT[k]=c;}
 /* ---------- the camp's car as a small picture, any size, either way ---------- */
 const RT_VC={},RT_CX={tuktuk:259,tourbus:246,limo:249,citycar:255,pickup:254,evsuv:255};
 function rtVan(x,k,cx,fy,s,t,dir){let c=RT_VC[k];if(!c){c=RT_VC[k]=document.createElement("canvas");c.width=176;c.height=88;}const v=c.getContext("2d");v.setTransform(1,0,0,1,0,0);v.clearRect(0,0,176,88);v.imageSmoothingEnabled=false;v.save();
@@ -9077,8 +9162,8 @@ function rtMapPaint(x,W,H,S,now){const M=img("rmap.webp"),z=Math.max(3,Math.roun
   const vw=W/z,vh=H/z,tx=Math.max(-6,Math.min(201-vw,p[0]-vw/2)),ty=Math.max(-4,Math.min(337-vh,p[1]-vh*.56));if(S.cx==null){S.cx=tx;S.cy=ty;}S.cx+=(tx-S.cx)*.09;S.cy+=(ty-S.cy)*.09;const cx=Math.round(S.cx*z),cy=Math.round(S.cy*z),X=a=>a*z-cx,Y=b=>b*z-cy,G_=G&&G.region;
   x.fillStyle="#1b4a78";x.fillRect(0,0,W,H);x.imageSmoothingEnabled=false;if(M.complete&&M.naturalWidth)x.drawImage(M,-cx,-cy,195*z,333*z);
   /* the road: plates to land on */
-  const cur=S.f*R.N;R.nodes.forEach((n,i)=>{if(!i)return;const a=X(n[0]),b=Y(n[1]);if(a<-20||a>W+20||b<-20||b>H+20)return;const ev=S.marks.find(m=>m.i===i),done=i<=cur+.02;x.fillStyle="#1c1230";x.fillRect(Math.round(a-2.9*z),Math.round(b-1.7*z),Math.round(5.8*z),Math.round(3.8*z));x.fillStyle=i===R.N?"#e23b4e":ev?(ev.done?"#8a7ad0":"#4a7de0"):done?"#ffd34d":"#f6ecd4";x.fillRect(Math.round(a-2.1*z),Math.round(b-1.1*z),Math.round(4.2*z),Math.round(2.2*z));x.fillStyle="rgba(255,255,255,.45)";x.fillRect(Math.round(a-2.1*z),Math.round(b-1.1*z),Math.round(4.2*z),Math.max(1,Math.round(.5*z)));
-    if(ev&&!ev.done){const u=Math.sin(now/240)*z*.5;rtTxt(x,"?",a,b-2.6*z+u,Math.max(18,5*z),"#ffd34d");}});
+  const cur=S.f*R.N;R.nodes.forEach((n,i)=>{if(!i)return;const a=X(n[0]),b=Y(n[1]);if(a<-20||a>W+20||b<-20||b>H+20)return;const ev=S.marks.find(m=>m.i===i),done=i<=cur+.02;const col=i===R.N?"#e23b4e":ev?(ev.done?"#8a7ad0":ev.ev?"#ff7a2a":"#4a7de0"):done?"#ffd34d":"#f6ecd4",C=rtDot(col,!!ev||i===R.N),pop=ev&&!ev.done&&!RMK.calm()?1+Math.sin(now/260)*.06:1,w=C.width*z*(ev||i===R.N?.4:.42)*pop,h=C.height/C.width*w;x.drawImage(C,Math.round(a-w/2),Math.round(b-h*.46),Math.round(w),Math.round(h));
+    if(ev&&!ev.done){const u=Math.sin(now/240)*z*.5;rtTxt(x,ev.ev?"!":"?",a,b-3.6*z+u,Math.max(18,5*z),ev.ev?"#ffb08a":"#ffd34d");}});
   /* what we already won stands on the map, other towns are little flags */
   for(const k in RM_PIN){const n=RM_PIN[k],a=X(n[0]),b=Y(n[1]);if(a<-40||a>W+40||b<-30||b>H+40||k===S.dest)continue;const got=G_&&((G_.belts||{})[ROAD_DEST[k].r]||{})[k];if(got)RMK.put(x,rtI("st_"+k),a,b-1.4*z,Math.max(1,z*.42),{ay:1});else{x.fillStyle="#1c1230";x.fillRect(a-1,b-3.4*z,2,3*z);x.fillStyle="#cfc6e6";x.fillRect(a+1,b-3.4*z,1.9*z,1.3*z);}
     rtTxt(x,ROAD_DEST[k].name,a,b+3.2*z,Math.max(11,2.5*z),got?"#ffe9a0":"#e9e3ff");}
@@ -9093,20 +9178,24 @@ function rtMapPaint(x,W,H,S,now){const M=img("rmap.webp"),z=Math.max(3,Math.roun
     if(S.time==="night"){x.globalCompositeOperation="lighter";for(const k in RM_PIN){const n=RM_PIN[k],a=X(n[0]),b=Y(n[1]);if(a<-20||a>W+20||b<-20||b>H+20)continue;const g=x.createRadialGradient(a,b,0,a,b,6*z);g.addColorStop(0,"rgba(255,200,110,.5)");g.addColorStop(1,"rgba(255,180,80,0)");x.fillStyle=g;x.fillRect(a-6*z,b-6*z,12*z,12*z);}const g=x.createRadialGradient(vx+S.dir*9*z,vy-2*z,0,vx+S.dir*9*z,vy-2*z,9*z);g.addColorStop(0,"rgba(255,240,180,.55)");g.addColorStop(1,"rgba(255,230,150,0)");x.fillStyle=g;x.fillRect(vx-18*z,vy-12*z,36*z,22*z);x.globalCompositeOperation="source-over";}}}
 /* ---------- the talk ---------- */
 const RT_NM={kati:"カティ",mali:"マリ",rin:"リン",ploy:"プロイ",fah:"ファー",coach:"クルー・デーン"},rtNm=id=>G&&G.F&&G.F[id]?G.F[id].name:RT_NM[id]||id;
-function rtTalk(S,tm,used){const R=G&&G.region,on=new Set([...S.riders,...(!G||roadCoachIn(G)?["coach"]:[])]),said=R?(R.rdSaid=R.rdSaid||[]):[],D=S.plan.D;
-  const ok=RT_TALK.filter(e=>!used.includes(e.i)&&(!e.r||e.r===D.r)&&(!e.tm||e.tm===tm)&&(!e.wet||S.wet)&&(!e.lo||D.km>=700)&&(!e.car||e.car===S.plan.car)&&e.L.every(l=>on.has(l[0])));if(!ok.length)return null;
+function rtTalk(S,tm,used,go){const R=G&&G.region,on=new Set([...S.riders,...(!G||roadCoachIn(G)?["coach"]:[])]),said=R?(R.rdSaid=R.rdSaid||[]):[],D=S.plan.D;
+  const ok=RT_TALK.filter(e=>!!e.go===!!go&&!used.includes(e.i)&&(!e.r||e.r===D.r)&&(!e.tm||e.tm===tm)&&(!e.wet||S.wet)&&(!e.lo||D.km>=700)&&(!e.car||e.car===S.plan.car)&&e.L.every(l=>on.has(l[0])));if(!ok.length)return null;
   let L=ok.filter(e=>!said.includes(e.i));if(!L.length){for(const e of ok){const i=said.indexOf(e.i);if(i>=0)said.splice(i,1);}L=ok;}
   const w=e=>1+(e.r?2.2:0)+(e.tm||e.wet||e.car?1.4:0)+(e.lo?.6:0);let n=Math.random()*L.reduce((a,e)=>a+w(e),0),e=L[0];for(const q of L){n-=w(q);if(n<=0){e=q;break;}}if(R)said.push(e.i);used.push(e.i);return e.L.map(l=>({n:l[0],t:l[1]}));}
+/* what goes past the window: the camp has seen all of a region's sights before one comes round again */
+function rtScn(r){const A=ROAD_SCENERY[r]||[],R=G&&G.region,M=R?(R.rdScn=R.rdScn||{}):{};let L=A.map((_,i)=>i).filter(i=>!(M[r]||[]).includes(i));if(!L.length){M[r]=[];L=A.map((_,i)=>i);}const i=L[Math.floor(Math.random()*L.length)];(M[r]=M[r]||[]).push(i);return {n:"nar",t:A[i]};}
 /* ---------- the trip itself ---------- */
 const RT_GAMES={drive:["この先、障害物だらけ","障害物をよけて、お土産をたくさん集めよう","ic_wheel"],pump:["ガソリンスタンド","ガソリンと空気をぴったりに","ic_pump"],food:["道ばたの食堂","誰が何を頼んだか覚えよう","ic_food"],photo:["展望スポット","みんなが笑った瞬間に撮ろう","ic_cam"]},rtGame=(k,S)=>k==="pump"&&S&&(ROAD_CAR[S.plan.car]||{}).fuel==="ev"?["充電スポット","充電とタイヤの空気をぴったりに","ic_pump"]:RT_GAMES[k];
 Object.assign(ROAD,{
  rtTime(f){const S=this.st;return S.end==="day"?"day":S.end==="dusk"?(f<.55?"day":"dusk"):f<.34?"day":f<.67?"dusk":"night";},
  drive(P,time,wet){const S=this.st,D=P.D,R=G&&G.region,bus=P.car==="none";Object.assign(S,{phase:"drive",plan:P,end:time,time:"day",wet:!!wet,r:D.r,v:64,carX:138,seed:((G&&G.seed)||7)+(G?gameWeek(G):0)*7+D.km,road:rtRoad(P.dest),f:0,dir:1,signAt:null,cash:G?G.cash:0,fuel:1});S.dest=P.dest;
   const nS=D.km<500?1:2,pool=bus?["food","photo"]:["drive","pump","food","photo"],k0=R?(R.rtN=R.rtN||0):Math.floor(Math.random()*4);S.stops=Array.from({length:nS},(_,i)=>pool[(k0+i)%pool.length]);if(R)R.rtN=k0+nS;
-  S.marks=S.stops.map((g,i)=>({g,i:Math.round(S.road.N*(i+1)/(nS+1)),done:0}));
-  const used=[],rng=mulberry32(S.seed),pick=a=>a[Math.floor(rng()*a.length)],talk=f=>rtTalk(S,this.rtTime(f),used)||[{n:"nar",t:pick(ROAD_SCENERY[D.r])}];S.seg=[];
-  for(let i=0;i<=nS;i++){const L=[];if(!i){L.push({n:"nar",t:`${roadCarName(P.car)}がジムを出発。行き先は${D.name}`});if(S.opts&&S.opts.sponsor)L.push({n:"nar",t:"地方王座に挑むジムの移動費は、ナーガ・エナジードリンクが負担"});if(!bus&&S.front&&ROAD_SHOTGUN[S.front]&&R&&!(R.rtSg=R.rtSg||{})[S.front]){R.rtSg[S.front]=1;L.push({n:S.front,t:ROAD_SHOTGUN[S.front]});}}
-    else if(i<nS||rng()<.5)L.push({n:"nar",t:pick(ROAD_SCENERY[D.r])});L.push(...talk((i+.5)/(nS+1)));if(i===nS)L.push({n:"nar",t:`到着！ ${D.name}`,sign:1});S.seg.push(L);}
+  /* v1.91.582: one thing happens on the road every trip (rgev.js), somewhere between the games */
+  const K=S.stops.map(g=>({g})),ev=typeof rtEvPick==="function"?rtEvPick(S):null;if(ev)K.splice(Math.floor(Math.random()*(K.length+1)),0,{ev});const nM=K.length;
+  S.marks=K.map((k,i)=>({...k,i:Math.round(S.road.N*(i+1)/(nM+1)),done:0}));
+  const used=[],rng=mulberry32(S.seed),pick=a=>a[Math.floor(rng()*a.length)],scn=()=>rtScn(D.r),talk=(f,go)=>go&&rtTalk(S,this.rtTime(f),used,1)||rtTalk(S,this.rtTime(f),used)||[scn()];S.seg=[];
+  for(let i=0;i<=nM;i++){const L=[];if(!i){L.push({n:"nar",t:`${roadCarName(P.car)}がジムを出発。行き先は${D.name}`});if(S.opts&&S.opts.sponsor)L.push({n:"nar",t:"地方王座に挑むジムの移動費は、ナーガ・エナジードリンクが負担"});if(!bus&&S.front&&ROAD_SHOTGUN[S.front]&&R&&!(R.rtSg=R.rtSg||{})[S.front]){R.rtSg[S.front]=1;L.push({n:S.front,t:ROAD_SHOTGUN[S.front]});}}
+    else if(!K[i-1].ev&&(i<nM||rng()<.5))L.push(scn());L.push(...talk((i+.5)/(nM+1),!i));if(i===nM)L.push({n:"nar",t:`到着！ ${D.name}`,sign:1});S.seg.push(L);}
   S.lines=S.seg.flat();S.s=0;S.i=0;S.hold=0;S.t0=performance.now();S.lineAt=S.t0;RMU.H=0;RMU.nt=0;try{AU.startMusic&&AU.startMusic("rm_"+S.r);}catch(e){}this.rtDraw();RMK.sfx((ROAD_CAR[P.car]||{}).fuel==="ev"?"rgkeyev":"rgkey");try{RAMB.on(S);}catch(e){}cancelAnimationFrame(this.raf);
   let last=performance.now();const loop=now=>{const S=this.st;if(!S||S.phase!=="drive")return;const dt=Math.min(.05,(now-last)/1000);last=now;this.rtStep(dt,now);if(this.st===S&&S.phase==="drive")this.raf=requestAnimationFrame(loop);};this.raf=requestAnimationFrame(loop);},
  rtDur:l=>Math.min(4300,1250+l.t.length*46),
@@ -9122,7 +9211,7 @@ Object.assign(ROAD,{
    <div class="rtchips"><span class="rtchip" id="rtcash">${PIC("coin")}<b class="num">${fmt(S.cash)}</b></span>${bus?"":`<span class="rtchip rtf" id="rtfuel">${rtImg("ic_pump",1.25)}<i class="rtgau"></i></span>`}</div></div>
    <div class="rtscn"><canvas id="rdcv" width="${RW*RS}" height="${RH*RS}"></canvas><button class="rtk" data-rd="horn" aria-label="${"クラクションを鳴らす"}">${rtImg("ic_horn",1.6)}</button></div><div class="rtsay rd-say"></div></div>`;S.x=document.getElementById("rdcv").getContext("2d");
   const sc=el.querySelector(".rtscn");mcAnim(sc,[{transform:"scale(.2)",opacity:0},{transform:"scale(1.05)",opacity:1,offset:.7},{transform:"none"}],{duration:300,delay:260,easing:"steps(8)",fill:"backwards"});this.rtSay();},
- rtSay(){const S=this.st,e=document.querySelector("#roadtrip .rtsay"),l=S.seg[S.s][S.i];if(!e)return;const who=l.n!=="nar",im=l.n==="coach"?faceSrc("coach","happy"):who?faceSrc(l.n,"happy","casual"):"";e.classList.toggle("nar",!who);e.innerHTML=who?`<img src="${im}" alt=""><div><b>${esc(rtNm(l.n))}</b><p>${esc(l.t)}</p></div><i class="rtnx">▸</i>`:`<p>${esc(l.t)}</p><i class="rtnx">▸</i>`;
+ rtSay(){const S=this.st,e=document.querySelector("#roadtrip .rtsay"),l=S.seg[S.s][S.i];if(!e)return;const who=l.n!=="nar",im=l.n==="coach"?faceSrc("coach","happy"):who?faceSrc(l.n,"happy","casual"):"";e.classList.toggle("nar",!who);e.innerHTML=who?`<img src="${im}" alt=""><div><b>${esc(rtNm(l.n))}</b><p>${esc(typeof nameCall==="function"?nameCall(l.n,l.t):l.t)}</p></div><i class="rtnx">▸</i>`:`<p>${esc(l.t)}</p><i class="rtnx">▸</i>`;
   mcAnim(e.firstElementChild,[{transform:"translateY(8px)",opacity:0},{transform:"none",opacity:1}],{duration:130,easing:"steps(4)"});if(who)RMK.sfx("tick");},
  next(){const S=this.st;if(!S||S.phase!=="drive"||S.hold||S.card)return;const L=S.seg[S.s];if(S.i<L.length-1){S.i++;S.lineAt=performance.now();if(L[S.i].sign&&S.signAt==null){S.signAt=performance.now()-S.t0;}this.rtSay();return;}
   if(S.s<S.seg.length-1){this.rtStop(S.s);return;}this.rtArrive();},
@@ -9278,6 +9367,299 @@ RT_PLAY.photo=Object.assign(RTM.make("rtphoto","ic_cam","展望スポット"),{
   if(S.fz){const q=Math.max(0,1-(performance.now()-S.fz)/230);if(q>0&&!RMK.calm()){x.fillStyle=`rgba(255,255,255,${q})`;x.fillRect(0,0,W,H);}}
   RMK.parts(S,x,S.dt||.016);}});
 
+/* v1.91.582 (Man, 29 Dec: "do the things that happen while driving repeat? make more of them, funny and varied: caught speeding at a checkpoint and fined, a pig or a dog runs out in front of the car,
+   you pay the vet, but you can take it home"): something happens on the road. One a trip, never the same twice until the list has run out. It plays inside the driving scene itself (the car stops, whoever it is
+   walks in), two buttons, one answer, on we go. Small money only.
+   s = who stands on the road (RT_EVA) · r = regions · bus = only on the public bus (else only in our own car) · need = who must be on board · tm = time of day · w = who speaks (nar when left out)
+   o = the buttons: [label, {c money, m cheer, f tiredness, p chance of this ending, L lines}, …]; when there are several endings the first whose dice come up is played. L = [[who, text], …] or a list of such
+   lists under A: the first one whose people are all on board (picked at random among those) is said. {g} = whoever sits in front */
+const RT_EVS=[
+{i:"police",s:"police",v:3,w:"交通警察",t:"今、118出てましたよ。標識は90です",o:[
+ ["罰金を払う ฿500",{c:-500,A:[[["rin","112の時点で言いました。時刻も控えてあります"]],[["fah","たった118！ 40くらいだと思ってた"]],[["coach","ジム初の違反切符… 額に入れておけ"]],[["nar","この旅、最初の違反切符。二分間の沈黙のあと、全員同時に吹き出した"]]]}],
+ ["試合に急いでいると言う",{p:.5,c:0,m:2,L:[["w","選手はどの方？ …じゃあ注意だけ。ゆっくり行っても試合には間に合いますよ"]]},{c:-800,L:[["w","私も急いでます、切符を書くのに。後部座席のシートベルトもしてませんね。合わせて800"]]}]]},
+{i:"dog",s:"dog",v:3,t:"黒い犬が飛び出してきた！ ブレーキは間に合ったが、驚いて足をひねったらしい",o:[
+ ["獣医に連れていく ฿600",{c:-600,L:[["nar","足に包帯を巻いてもらうと、車までついてきて、助手席に自分で座った"]],pet:"stray"}],
+ ["食堂のおばさんに預ける ฿200",{c:-200,L:[["nar","おばさんが預かってくれた。帰りに会いに来てね… もうガイヤーンを一本もらっている"]]}]]},
+{i:"pig",s:"pig",v:3,t:"前のトラックから子ブタが転がり落ち、起き上がるなり車の前へ！",o:[
+ ["獣医に連れていく ฿800",{c:-800,L:[["nar","獣医さんによると、かすり傷。飼い主が追いついたが、子ブタがひざから下りない。「じゃあ、あげるよ」"]],pet:"piglet"}],
+ ["クラクションで前のおじさんを呼ぶ",{m:1,L:[["nar","おじさんは子ブタを車に戻し、お礼に豚皮スナックの大袋をくれた… 本人の前では誰も食べられない"]]}]]},
+{i:"blow",s:"police",w:"検問の警察",t:"ここに息を… 車の中、なんでこんなににおうんですか",o:[
+ ["息を吹く",{m:2,L:[["w","ゼロです… でも涙が出ます。何のにおいですか"],["nar","前のスタンドでナムマンムエが一本こぼれていた。みんな慣れていて、誰も気づかなかった"]]}],
+ ["かばんを開けて見せる",{m:2,L:[["w","洗ってないグローブ十四組… 行ってください。早く行ってください"]]}]]},
+{i:"cows",s:"cows",r:["isan","central","north"],t:"牛の群れが道を渡る。最後の一頭が車線の真ん中で止まり、座りこんだ",o:[
+ ["座って待つ",{m:2,A:[[["ploy","急がなくていい。この道は、あいつのほうが先輩だ"]],[["mali","もぐもぐしてます～ ごはん中のファーみたい"]],[["nar","十分後、立ち上がった。全員で拍手"]]]}],
+ ["クラクションを鳴らす",{f:1,A:[[["rin","寝てしまいました。クラクション一回につき、待ち時間十四分追加です"]],[["nar","牛が振り返り、そのまま寝そべった。今度は群れごと"]]]}]]},
+{i:"flat",s:"flat",t:"バン！ 後ろのタイヤがパンク。ジャッキは… ジムに忘れてきた",o:[
+ ["みんなで車を持ち上げる",{f:2,m:3,A:[[["fah","ジャッキなんていらない、ファーが持ち上げる！ …ちょっとなら手伝ってもいいよ"]],[["ploy","三で上げる… 三"]],[["nar","本当に持ち上がった。通りすぎた車がバックで戻ってきて撮影している"]]]}],
+ ["修理屋を呼ぶ ฿400",{c:-400,L:[["nar","修理屋さんは二分で到着。店が道の向かいだった"]]}]]},
+{i:"parade",s:"parade",t:"スマホの地図の近道に入ったら、出家を祝う行列のど真ん中だった",o:[
+ ["降りて一緒に踊る",{m:4,f:1,A:[[["mali","マリ、お寺まで先頭で踊りました～ お弁当ももらっちゃった"]],[["nar","母方の親戚だと思われて、全員にお弁当が出た"]]]}],
+ ["行列のうしろをゆっくり進む",{m:2,L:[["nar","二キロついていった。みんな手を振ってくれる。音響車だと思われたらしい"]]}]]},
+{i:"durian",s:"granny",r:["south","central"],w:"道ばたのおばあちゃん",t:"市場まで乗せておくれ。ドリアンはほんの少し、七個だけだよ",o:[
+ ["どうぞ、おばあちゃん",{m:2,A:[[["rin","今まで測った中で、最高のにおい数値です"]],[["kati","口で息してます… 味がしてきました"]],[["nar","おばあちゃんは降りた。においはまだ乗っている"]]]}],
+ ["ドリアンは屋根の上に",{m:1,L:[["nar","おばあちゃんは快適、ドリアンも快適。後ろの車だけ、あまり快適じゃない"]]}]]},
+{i:"monkey",s:"monkey",r:["central"],t:"サルがボンネットに飛び乗り、ワイパーを引き抜いて剣みたいに構えた",o:[
+ ["バナナと交換 ฿40",{c:-40,m:2,A:[[["rin","ワイパーは返ってきました… 私の眼鏡は？"]],[["nar","ワイパーは返してくれた。かわりにクルー・デーンの帽子を持っていった"]]]}],
+ ["新しいワイパーを買う ฿250",{c:-250,m:1,L:[["nar","サルは見えなくなるまで、ワイパーを振って見送ってくれた"]]}]]},
+{i:"elephant",s:"elephant",r:["north"],t:"向こうから来たゾウが車の横で止まり、窓から鼻を入れてきた",o:[
+ ["サトウキビを買ってあげる ฿60",{c:-60,m:3,A:[[["mali","マリとも握手してくれました～ 鼻がふわふわ！"]],[["kati","ゾウと握手しました！ …手がびしょびしょです"]],[["nar","サトウキビを食べ終えたゾウが、全員の髪を無料でブロー"]]]}],
+ ["窓を閉めて",{L:[["nar","ゾウが窓からじっと見ている。もう誰もお菓子を食べられない"]]}]]},
+{i:"merit",s:"merit",w:"お布施の係",t:"お布施していって！ パンチが重くなりますよ、保証します",o:[
+ ["お布施をする ฿100",{c:-100,m:3,A:[[["coach","拳が重くなったかはわからない。心は軽くなった"]],[["nar","お守りの聖糸をハンドルに結んだ。もうどのカーブも怖くない"]]]}],
+ ["手を合わせて通る",{m:1,L:[["nar","係の人が拝み返し、三キロ先まで響くスピーカーで祝福してくれた"]]}]]},
+{i:"karaoke",s:"party",t:"隣の観光バスがカラオケをこちらに全開。窓でミラーボールの光が回る",o:[
+ ["歌で対抗！",{m:3,A:[[["fah","歌で負かすよ！ …あれ、この曲知らない"]],[["mali","向こうのおじさんがマリに拍手してくれてます～"]],[["nar","三曲勝負。引き分け。誰も音程が合っていなかったから"]]]}],
+ ["窓を閉めて、こっそり揺れる",{m:2,L:[["nar","踊っているとは誰も認めないが、車は揺れている"]]}]]},
+{i:"left",s:"moto",need:["coach"],t:"スタンドから十二キロ。車内が妙に静かだ… クルー・デーンがいない！",o:[
+ ["迎えに戻る ฿120",{c:-120,m:2,L:[["coach","便所に行ったのは三分だけだぞ！ …アイスコーヒーが全部とけた"]]}],
+ ["クルーに電話する",{m:3,L:[["coach","戻らんでいい。バイクでお前らを抜いた。次のスタンドで待っとる"]]}]]},
+{i:"camera",s:"camera",t:"パシャ！ 速度カメラが車ごと撮影… 全員いい笑顔",o:[
+ ["ネットで払う ฿500",{c:-500,m:2,A:[[["kati","画像データ、もらえませんか。額に入れたいんです"]],[["nar","ジムでいちばんよく撮れた集合写真。お値段五百バーツ"]]]}],
+ ["警察署で写真を見せてもらう ฿500",{c:-500,m:4,f:1,L:[["nar","警察が二枚印刷してくれた。違反切符と、集合写真"]]}]]},
+{i:"fan",s:"fan",w:"スタンドの店員",t:"もしかして、あの試合動画のジムですか！ もう九百回見ました！",o:[
+ ["みんなで写真を撮る",{m:3,A:[[["ploy","…目つぶった。撮り直し"]],[["nar","十二枚撮った。クルー・デーンは全部目をつぶっている"]]]}],
+ ["帽子にサインする",{c:80,m:2,L:[["w","この帽子、一生脱ぎません！ 80バーツ引いときますね！"]]}]]},
+{i:"khaolam",s:"seller",w:"カオラム売りのおじさん",t:"三本で百バーツ！ 四本目はおまけで、昔話だよ",o:[
+ ["買う ฿100",{c:-100,m:3,L:[["nar","おじさんの話は赤信号より長い。後ろの車が一斉にクラクション"]]}],
+ ["話だけ聞く",{m:1,L:[["w","…そのときトラが振り向いた！ 続きが聞きたきゃ、三本で百バーツ"]]}]]},
+{i:"shrine",s:"shrine",tm:"night",t:"近道に古い祠。木の札に「通る前にクラクションを三回」",o:[
+ ["クラクションを三回鳴らす",{m:1,A:[[["fah","クラクションが一回返ってきた！ …ファーの手を握ってるの誰！"]],[["nar","プッ、プッ、プッ… 一回だけ、返事のクラクション。ほかに車はいない"]]]}],
+ ["急いで通りすぎる",{f:1,L:[["nar","祠の真ん前でエンスト。誰も何も言わず、全員降りて手を合わせた"]]}]]},
+{i:"chicken",s:"rooster",t:"ニワトリが道を渡る。ものすごくゆっくり、約束でもあるみたいに",o:[
+ ["渡り終わるのを待つ",{m:2,A:[[["fah","どうしてニワトリは道を渡るんですか"],["rin","ガイヤーン屋さんがこちら側にあります"]],[["kati","歩き方がかっこいい！ リングに上がるみたいです"]],[["nar","渡り終えて、一声鳴いた。「行ってよし」と言われた気がする"]]]}],
+ ["抱いて渡してあげる",{m:1,L:[["nar","反対側にそっと下ろした。元の場所に歩いて戻ってきた"]]}]]},
+{i:"lost",s:"view",need:["kati"],t:"カティが地図を逆さに持っていて、地図にない崖に出た",o:[
+ ["止まって景色を見る",{m:4,L:[["kati","こんな迷子なら、また迷ってもいいですか"]]}],
+ ["引き返す ฿90",{c:-90,L:[["nar","引き返したけれど、みんな振り返りすぎて首を痛めた"]]}]]},
+{i:"band",s:"party",r:["isan"],w:"楽団トラックの歌手",t:"ちょっと通して！ …あら、ムエタイの選手！ まず踊っていきなさい！",o:[
+ ["降りて踊る",{m:4,f:2,A:[[["fah","ファー、村中に踊り勝った！ …足がくがく"]],[["nar","三曲踊って、赤いソーダを一本ずつ。友だちが村ごと増えた"]]]}],
+ ["追い越させてもらう",{m:1,L:[["w","後ろの車が通りたいって！ みんな、拍手で送ってあげて！"],["nar","村中の拍手に送られてカーブを曲がった"]]}]]},
+{i:"honest",s:"stall",t:"みかんの無人売店。お金を入れる缶と「信じてるよ」の紙だけ",o:[
+ ["値段どおり入れる ฿60",{c:-60,m:2,A:[[["ploy","きれいな字… きっと心もきれいな人"]],[["nar","町のどの店のみかんより甘い"]]]}],
+ ["少し多めに入れる ฿100",{c:-100,m:3,L:[["nar","缶の下にもう一枚。「ありがとう。やさしい人だって知ってました」"]]}]]},
+{i:"sea",s:"police",r:["south"],t:"「景色見物の駐車禁止」の看板が、いちばんの絶景ポイントに立っている",o:[
+ ["ちょっとだけ止まる",{p:.6,m:4,L:[["sp:交通警察","私も見とれて止まったんですよ… あと五分見たら、一緒に行きましょう"]]},{c:-400,m:2,L:[["sp:交通警察","景色は無料です。駐車は四百バーツ"]]}],
+ ["できるだけゆっくり走る",{m:3,L:[["nar","時速十二キロ。自転車のおじいさんに二回抜かれた"]]}]]},
+{i:"train",s:"train",t:"線路が道と並んだ。列車の子どもたちが手を振って勝負をいどんでくる",o:[
+ ["競走だ！",{m:3,A:[[["fah","もっと速く！ …赤信号！ ずるい！ 列車には赤信号ないじゃん！"]],[["nar","完敗。列車に赤信号はない"]]]}],
+ ["手を振り返す",{m:2,L:[["nar","列車が見えなくなるまで手を振った。練習より腕がだるい"]]}]]},
+{i:"bmovie",bus:1,s:"none",t:"バスの映画、いよいよ犯人が… というところで休憩所に着き、画面が消えた",o:[
+ ["あと五分見せてもらう",{m:3,L:[["nar","運転手さんが折れてくれた。犯人は主人公。バス中が「ええっ」とそろった"]]}],
+ ["隣の人に聞く",{m:2,A:[[["rin","庭師です。四分の時点でわかっていました"]],[["nar","隣のおばさんが教えてくれた。まだ見ていない映画三本の結末も"]]]}]]},
+{i:"bsleep",bus:1,s:"none",t:"隣の席のおじさんが選手の肩で寝ている。誰も動けない",o:[
+ ["寝かせておく",{m:2,L:[["nar","目を覚ましたおじさん、「いい肩だ、うちの枕より寝やすい」"]]}],
+ ["枕を差し込む",{m:2,L:[["nar","おじさんは「ありがとう、母ちゃん」と寝言を言い、終点まで枕を抱いていた"]]}]]},
+{i:"bnoodle",bus:1,s:"none",t:"休憩は十分。麺は今来たばかりで、湯気が立っている",o:[
+ ["急いで食べる！",{m:3,L:[["nar","九分五十秒で完食。運転手さんがカウントダウンしてくれた"]]}],
+ ["袋に入れて乗る",{m:2,L:[["nar","においでバス中が空腹に。運転手さんが十分延ばしてくれた"]]}]]},
+{i:"bsnore",bus:1,s:"none",need:["coach"],t:"クルー・デーンのいびきで、バス中がこちらを振り返った",o:[
+ ["クルーを起こす",{m:2,L:[["coach","誰のいびきだ！ …わしは寝てたんだ、知るわけない"]]}],
+ ["他人のふりをする",{m:3,L:[["nar","でもクルーのシャツにも大きく「シリチャイジム」。みんなとおそろいだ"]]}]]}];
+/* ---------- who stands on the road: small people and things in the same blocks as the driving scene (units of RS) ---------- */
+function rtMan(F,x,y,o,t){const ol="#120c1c",b=o.wave?Math.sin(t/130)>0?-2:0:0,sk=o.sk||"#ffd9b5";F.shadow(x+6,y,8,1.6);
+  F.box(x+2,y-8,3.5,8,o.pt||"#2c3350",ol);F.box(x+7,y-8,3.5,8,o.pt||"#2c3350",ol);F.box(x+1,y-18,10.5,11,o.sh||"#c8b48a",ol,o.sh2);if(o.belt)F(x+1,y-9,10.5,1.5,o.belt);
+  if(o.vest){F(x+1,y-18,3,11,o.vest);F(x+8.500,y-18,3,11,o.vest);F(x+1,y-13,10.5,1.2,"#f4f4e8");}
+  F.box(x+1.5,y-28,9.5,10,sk,ol);F(x+3.5,y-24,1.5,2.500,ol);F(x+7.500,y-24,1.5,2.500,ol);F(x+5,y-20.5,2.500,.8,"#b8605a");
+  if(o.hat){F.box(x+.5,y-30.5,11.5,3.5,o.hat,ol);F(x-1,y-27.500,14.5,1.2,o.brim||ol);}else{F.box(x+1,y-30,10.5,4,o.hr||"#2b1a2e",ol);F(x+1,y-26,1.5,3,o.hr||"#2b1a2e");}
+  const ax=o.left?x-3.5:x+11.5;F.box(ax,y-17+b,3.5,8,o.sh||"#c8b48a",ol);F.box(ax,y-10+b,3.5,2.500,sk,ol);if(o.hold)o.hold(ax+1.7,y-10+b);}
+const rtSpr=(F,k,x,y,s,fl)=>{const q=rtI(k),R=RTi[k];if(!q||!R)return;const c=F.ctx,w=q.width*s,h=q.height*s;c.save();c.imageSmoothingEnabled=false;c.translate(x*RS,y*RS);if(fl)c.scale(-1,1);c.drawImage(q,-w/2,-h,w,h);c.restore();};
+const rtPet=(F,k,x,y,h,fl,t,a)=>typeof petDraw==="function"&&petDraw(F.ctx,k,x*RS,y*RS,h*RS,fl,t,a);
+const RT_EVA={
+ police(F,e,t,dk){const X=212-Math.max(0,1-e/420)*0,bl=Math.floor(t/160)%2;for(const [a,b] of [[196,172],[246,158]]){F.shadow(a,b,5,1);for(let i=0;i<5;i++)F(a-4+i*.8,b-2-i*2,8-i*1.6,2,i%2?"#fff":dk("#ff7a2a"));}
+  F.box(256,136,46,18,dk("#e9edf5"),"#120c1c");F.box(265,126,26,11,dk("#e9edf5"),"#120c1c");F(267,128,10,8,dk("#7fa6c8"));F(279,128,10,8,dk("#7fa6c8"));F(256,143,46,4,dk("#7a2440"));F(272,122,6,4,bl?"#ff3b4e":"#5a1420");F(278,122,6,4,bl?"#1b2a66":"#4a8aff");F.glow(278,122,24,bl?"rgba(255,60,80,.4)":"rgba(80,140,255,.4)");for(const w of [264,293]){F.disc(w,155,4,"#120c1c");F.disc(w,155,2,"#9aa0aa");}
+  rtMan(F,X,170,{sh:dk("#a98f63"),pt:dk("#4a3b2a"),belt:"#2b1a12",hat:dk("#4a3b2a"),vest:"#d8f23a",left:1,wave:1,hold:(a,b)=>{F(a-1.2,b-12,2.4,11,"#ff3b4e");F.glow(a,b-8,9,"rgba(255,70,80,.55)");}},t);},
+ dog(F,e,t){const u=Math.min(1,e/620),x=336-u*(336-214);rtPet(F,"stray",x,172,32,-1,t,u<1?"run":e<2400?"sulk":"idle");if(u<1)for(let i=0;i<4;i++)F(x+14+i*6,166-(i%2)*2,4,2.500,"rgba(235,220,190,.7)");},
+ pig(F,e,t,dk){F.box(268,138,36,14,dk("#c23a4a"),"#120c1c");F.box(290,128,16,11,dk("#c23a4a"),"#120c1c");F(293,130,9,7,dk("#bfe6ff"));F(268,136,22,2,dk("#7a5a3a"));for(const w of [276,298]){F.disc(w,153,3.6,"#120c1c");F.disc(w,153,1.6,"#9aa0aa");}
+  const u=Math.min(1,e/760),x=272-u*56,y=u<.45?146-Math.sin(u/.45*3.14)*22+u/.45*24:170;rtPet(F,"piglet",x,y+2,27,-1,t,u<1?"run":e<2300?"sulk":"idle");},
+ cows(F,e,t){const u=Math.min(1,e/900);for(const [a,b,s] of [[272,152,1.15],[240,156,1.25]])rtSpr(F,"ev_cow",a+(1-u)*70,b,RS*s);rtSpr(F,"ev_cow",212+(1-u)*70,174+(e>1300?4:0),RS*1.6);},
+ flat(F,e,t,dk){for(let i=0;i<3;i++)F.disc(108-i*5,166-((t/60+i*6)%14),1.8+i*.6,"rgba(230,225,215,.55)");F.box(206,160,14,8,dk("#3a3f55"),"#120c1c",dk("#6a7090"));F(209,157,8,3,dk("#6a7090"));F.disc(236,164,7,"#120c1c");F.disc(236,164,3.4,"#9aa0aa");},
+ parade(F,e,t,dk){const u=Math.min(1,e/800),d=(1-u)*90,b=Math.abs(Math.sin(t/200))*2,q=rtI("cr_elephant"),k=2.9,top=168-(q?q.height*k:40)+7;rtSpr(F,"cr_elephant",262+d,168,RS*k,1);F.box(253+d,top,24,5,dk("#d9a21b"),"#120c1c");rtMan(F,259+d,top+1,{sh:"#fff",pt:"#fff",hat:"#ffd34d"},t);
+  for(let i=0;i<3;i++)rtMan(F,186+i*16+d*.6,173-(i%2)*4-(i%2?b:2-b),{sh:dk(["#e8558f","#2f8a4f","#4a7de0"][i]),pt:dk("#5a3a7a"),wave:1,left:i%2},t+i*140);},
+ granny(F,e,t,dk){rtMan(F,206,170,{sh:dk("#c87ab0"),pt:dk("#6a4a8a"),hr:"#d8d4e0",wave:1,left:1},t);for(let i=0;i<4;i++){const a=228+i*11,b=170-(i===1||i===2?0:1);F.ell(a,b-6,5.5,6.5,"#120c1c");F.ell(a,b-6,4.8,5.8,dk("#a7b83a"));for(let k=0;k<6;k++)F(a-3+k%3*2.6,b-9+Math.floor(k/3)*4,1,1.4,dk("#6a7a1c"));F(a-.6,b-14,1.4,3,"#6a4a2a");}for(let i=0;i<3;i++)F(236+i*9+Math.sin(t/300+i)*2,150-((t/50+i*9)%20),2,2,"rgba(190,220,80,.6)");},
+ monkey(F,e,t){const u=Math.min(1,e/420),x=236-u*70,y=168-Math.sin(u*3.14)*40-(u>=1?25:u*25);rtSpr(F,"cr_monkey",x,y,RS*1.05,1);if(u>=1){const a=Math.sin(t/120)*3;F(x+7,y-22+a,1.6,14,"#120c1c");F(x+6.2,y-24+a,3,5,"#8a90a0");}},
+ elephant(F,e){const u=Math.min(1,e/900);rtSpr(F,"cr_elephant",222+(1-u)*110,174,RS*3.4,1);},
+ merit(F,e,t,dk){for(const x of [200,292]){F(x,118,2,52,dk("#6a4a2a"));}F.box(202,118,90,13,dk("#f2b134"),"#120c1c");F.text("お布施の列",247,125,8,"#7a1c2c");for(let i=0;i<7;i++){F(206+i*12.500,131,6,7-(i%2)*2,["#e23b4e","#fff","#4a7de0"][i%3]);}rtMan(F,214,171,{sh:"#fff",pt:dk("#3a3350"),wave:1,left:1},t);
+  F(252,152,2,18,"#6a4a2a");for(let i=0;i<9;i++)F(246+i%3*5,140+Math.floor(i/3)*5,4,3,i%2?"#7fc46a":"#5fa0d8");F.box(243,168,20,3,dk("#d9a21b"),"#120c1c");},
+ party(F,e,t,dk){const u=Math.min(1,e/600),d=(1-u)*120,c=["#ff5a8a","#ffd34d","#5ad0ff","#8aff9a"];F.box(206+d,124,100,34,dk("#6a3ab0"),"#120c1c");for(let i=0;i<7;i++){F(211+i*13+d,128,10,10,c[(Math.floor(t/180)+i)%4]);}F(206+d,142,100,3,"#ffd34d");for(const w of [222,288]){F.disc(w+d,159,5,"#120c1c");F.disc(w+d,159,2.4,"#9aa0aa");}for(let i=0;i<3;i++)F.glow(224+i*30+d,132,16,`rgba(255,${120+i*50},220,.35)`);
+  for(let i=0;i<4;i++){const a=222+i*22+d,b=112-((t/22+i*17)%30);F(a,b,3,2.500,c[i]);F(a+2.200,b-6,1,7,c[i]);}},
+ moto(F,e,t,dk){const S=ROAD.st,V=S&&S.ev;if(!V||V.ask){/* an empty seat: all anybody sees is three dots over the car */const b=Math.sin(t/300);F(137,107+b,30,17,"#120c1c");F(135,109+b,34,13,"#120c1c");F(141,124+b,6,4,"#120c1c");F(137,109+b,30,13,"#fff");F(139,108+b,26,15,"#fff");F(142,122+b,4,4,"#fff");for(let i=0;i<3;i++)if((t/350)%4>i)F(143+i*7,114+b,3.2,3.2,"#2b1a3a");return;}
+  if(V.pick!==1)return;const x=Math.max(196,320-(performance.now()-V.at)/9),b=Math.sin(t/60)*.6;F.shadow(x+18,172,20,1.8);for(const w of [6,32]){F.disc(x+w,166,5.5,"#120c1c");F.disc(x+w,166,2.400,"#9aa0aa");}F.box(x+5,156+b,28,6,dk("#e23b4e"),"#120c1c");rtMan(F,x+19,159+b,{sh:dk("#c8283c"),pt:"#1f1f24",hr:"#c9ced8",sk:dk("#b97d55"),wave:1},t);rtMan(F,x+6,160+b,{sh:dk("#ff8a2a"),hat:dk("#ff8a2a"),pt:"#3a3350",left:1},0);F(x+1,150+b,2,9,"#5a527a");},
+ camera(F,e,t,dk){F(232,96,3,74,dk("#7a7f90"));F.box(222,86,22,13,dk("#2f3548"),"#120c1c",dk("#6a7090"));F.disc(228,92.500,3.6,"#0d0818");F.disc(228,92.500,1.8,"#5ad0ff");if(e<260){F(0,0,RW,RH,`rgba(255,255,255,${(1-e/260)*.9})`);}F(239,88,2.500,2.500,Math.floor(t/400)%2?"#ff3b4e":"#5a1420");},
+ fan(F,e,t,dk){F.box(246,128,20,42,dk("#e23b4e"),"#120c1c",dk("#ff8a8a"));F(249,132,14,9,"#1a2a1a");F(251,134,10,2,"#7aff9a");F.box(272,128,20,42,dk("#e23b4e"),"#120c1c",dk("#ff8a8a"));F(275,132,14,9,"#1a2a1a");rtMan(F,212,171-(Math.sin(t/110)>0?3:0),{sh:dk("#ffd34d"),pt:dk("#2c5fb3"),hat:dk("#e23b4e"),wave:1,left:1},t);},
+ seller(F,e,t,dk){rtMan(F,212,171,{sh:dk("#7fae4a"),pt:"#3a3350",hat:dk("#e6c288"),brim:dk("#c9a05a"),wave:1,left:1},t);F.box(232,158,42,4,dk("#8a5a34"),"#120c1c");F(235,162,2.500,9,"#5a3a20");F(268,162,2.500,9,"#5a3a20");for(let i=0;i<8;i++)F.box(234+i*4.8,143,3.6,15,dk(i%2?"#d8c06a":"#b89a48"),"#120c1c");for(let i=0;i<3;i++)F.disc(244+i*8,140-((t/45+i*8)%16),1.6,"rgba(240,240,240,.5)");},
+ shrine(F,e,t,dk){F(230,142,3,28,"#6a4a3a");F(248,142,3,28,"#6a4a3a");F.box(222,136,37,6,dk("#a8283c"),"#120c1c");F.box(228,120,25,16,dk("#d9a21b"),"#120c1c");for(let i=0;i<5;i++)F(224+i*3.4,120-i*3,33-i*6.800,3,dk(i%2?"#2f8a4f":"#e8892a"));F(237,125,7,11,"#1a0c14");F.glow(240,130,20,"rgba(255,150,60,.5)");for(const x of [226,254]){F(x,130,1.4,6,"#ff7a5a");F(x,129,1.4,1.4,Math.floor(t/200)%2?"#ffe08a":"#ff5a2a");}for(let i=0;i<3;i++)F(214+i*5+Math.sin(t/400+i*2)*4,150-i*7,9,9,`rgba(200,240,230,${.10+.05*Math.sin(t/300+i)})`);},
+ rooster(F,e){const u=Math.min(1,e/3800);rtSpr(F,"cr_rooster",250-u*38,152+u*20-(Math.floor(e/220)%2)*1.500,RS*1.2,1);},
+ view(F,e,t){for(let i=0;i<6;i++){const a=206+i*18+Math.sin(t/900+i)*5,b=96+Math.sin(i*2.1)*14;F(a,b,3,1,"#fff");F(a+3,b-1,2,1,"#fff");F(a-2,b-1,2,1,"#fff");}F(200,150,3,20,"#8a5a34");F(296,150,3,20,"#8a5a34");F(200,154,99,2.500,"#a9744a");F(200,162,99,2.500,"#a9744a");},
+ stall(F,e,t,dk){F(206,130,3,40,"#6a4a2a");F(272,130,3,40,"#6a4a2a");for(let i=0;i<6;i++)F(200+i*13.500,124,13.500,8,i%2?"#fff":dk("#ff8a2a"));F.box(206,152,69,6,dk("#a9744a"),"#120c1c");for(let i=0;i<9;i++){F.disc(213+i*6.200,149-(i%2)*2.500,3.4,"#120c1c");F.disc(213+i*6.200,149-(i%2)*2.500,2.8,dk("#ff9a2a"));}F.box(262,141,9,10,dk("#c0c6d6"),"#120c1c");F(263,144,7,3,"#e23b4e");F.box(222,134,34,10,"#fff8e0","#120c1c");F.text("信じてるよ",239,139.500,6,"#7a3a1c");},
+ train(F,e,t,dk){const d=((t/9)%420)-60;F(0,129,RW,1.500,"#6a6458");for(let i=0;i<4;i++){const x=RW+30-d-(-i*58);F.box(x,110,54,17,dk(i?"#4a7de0":"#e2a020"),"#120c1c");F(x,120,54,2.500,"#fff");for(let k=0;k<4;k++){F(x+5+k*12,113,8,6,dk("#dff2ff"));F(x+7+k*12,114-(Math.sin(t/120+k+i)>0?2:0),3,3,"#ffd9b5");}}},
+ none(){}};
+RTi.ev_cow=[26,17,x=>{RTb(x,"#f1e6d6",[5,4,16,8],[3,5,3,6]);RTb(x,"#b5622e",[8,4,5,4],[15,6,5,5],[5,9,3,3]);RTb(x,"#d9c9b4",[5,11,16,1]);RTb(x,"#f1e6d6",[6,12,2,4],[9,12,2,4],[16,12,2,4],[19,12,2,4]);RTb(x,"#3a2418",[6,15,2,1],[9,15,2,1],[16,15,2,1],[19,15,2,1]);RTb(x,"#f1e6d6",[1,2,6,6]);RTb(x,"#e8a0a0",[0,6,4,3]);RTb(x,"#1a1026",[3,4,1,1],[1,7,1,1]);RTb(x,"#d8c08a",[2,0,1,2],[6,0,1,2]);RTb(x,"#b5622e",[7,3,2,2]);RTb(x,"#b5622e",[21,4,1,6],[21,10,2,2]);}];
+/* ---------- the event itself ---------- */
+function rtEvPick(S){const R=G&&G.region,on=new Set([...S.riders,...(!G||roadCoachIn(G)?["coach"]:[])]),said=R?(R.evSaid=R.evSaid||[]):[],bus=S.plan.car==="none",r=S.plan.D.r;
+  const has=k=>typeof hasPet==="function"&&G&&hasPet(G,k),ok=RT_EVS.filter(e=>!!e.bus===bus&&(!e.r||e.r.includes(r))&&(!e.need||e.need.every(x=>on.has(x)))&&(!e.tm||S.end===e.tm)&&!(e.i==="dog"&&has("stray"))&&!(e.i==="pig"&&has("piglet")));
+  if(!ok.length)return null;let L=ok.filter(e=>!said.includes(e.i));if(!L.length){if(R)R.evSaid=said.filter(i=>!ok.some(e=>e.i===i));L=ok;}
+  const w=e=>(e.v||1)+(e.r?1:0);let n=Math.random()*L.reduce((a,e)=>a+w(e),0),e=L[0];for(const q of L){n-=w(q);if(n<=0){e=q;break;}}if(R)(R.evSaid=R.evSaid||[]).push(e.i);return e.i;}
+const rtEvCrew=S=>new Set([...S.riders,...(!G||roadCoachIn(G)?["coach"]:[]),"nar","w"]);
+Object.assign(ROAD,{
+ rtEvent(i){const S=this.st,m=S.marks[i],E=RT_EVS.find(e=>e.i===m.ev);if(!E||!document.querySelector("#roadtrip .rtw")){this.rtOn(i);return;}S.hold=1;S.f=m.i/S.road.N;S.fv=0;RMK.sfx("rgbrake");RAMB.low(.3);buzz&&buzz(24);
+  S.ev={E,i,t0:performance.now(),q:[{n:E.w?"w":"nar",t:E.t}],k:0,ask:1,frz:performance.now()-S.t0};const c=document.querySelector("#roadtrip .rtscn");if(c&&!RMK.calm())mcAnim(c,[{translate:"0 0"},{translate:"9px 2px",offset:.2},{translate:"-5px -1px",offset:.5},{translate:"2px 0",offset:.8},{translate:"0 0"}],{duration:300,easing:"steps(6)"});
+  document.getElementById("roadtrip").classList.add("rtevon");this.rtEvSay();},
+ rtEvSay(){const S=this.st,V=S.ev,l=V.q[V.k],e=document.querySelector("#roadtrip .rtsay");if(!e||!l)return;const sp=l.n.startsWith("sp:"),npc=l.n==="w"||sp,who=l.n!=="nar"&&!npc,nm=npc?(sp?l.n.slice(3):V.E.w||""):who?rtNm(l.n):"",im=l.n==="coach"?faceSrc("coach","happy"):who?faceSrc(l.n,l.f||"happy","casual"):"";
+  const last=V.k===V.q.length-1,O=last&&V.ask?V.opt||V.E.o.map(o=>o[0]):null;e.classList.toggle("nar",!who&&!npc);e.classList.toggle("npc",npc);e.classList.toggle("evq",!!O);
+  e.innerHTML=(who?`<img src="${im}" alt=""><div><b>${esc(nm)}</b><p>${esc(l.t)}</p></div>`:npc?`<div><b>${esc(nm)}</b><p>${esc(l.t)}</p></div>`:`<p>${esc(l.t)}</p>`)+(O?`<div class="rtevo">${O.map((t,j)=>`<button class="btn${j?"":" primary"}" data-rd="ev" data-v="${j}">${esc(t)}</button>`).join("")}</div>`:`<i class="rtnx">▸</i>`);
+  mcAnim(e.firstElementChild,[{transform:"translateY(8px)",opacity:0},{transform:"none",opacity:1}],{duration:130,easing:"steps(4)"});if(O&&!RMK.calm())[...e.querySelectorAll(".rtevo .btn")].forEach((b,j)=>mcAnim(b,[{transform:"scale(.7)",opacity:0},{transform:"scale(1.05)",opacity:1,offset:.7},{transform:"none"}],{duration:190,delay:120+j*70,easing:"steps(6)",fill:"backwards"}));if(who||npc)RMK.sfx("tick");},
+ rtEvGo(j){const S=this.st,V=S&&S.ev;if(!V||!V.ask)return;const on=rtEvCrew(S);RMK.sfx("ui");
+  if(V.pet){const k=V.pet,nm=PET_NAMES[k]||[];V.ask=0;V.opt=null;if(j<nm.length){if(G&&!S.demo){adoptPet(G,k,nm[j],S.front||S.riders[0]);save();}V.q=[{n:"nar",t:RT_EVPET[k].yes.replace("{p}",nm[j])},...(on.has("coach")?[{n:"coach",t:RT_EVPET[k].coach}]:[])];RMK.sfx("level");}else V.q=[{n:"nar",t:RT_EVPET[k].no}];V.pet=null;V.k=0;this.rtEvSay();return;}
+  const o=V.E.o[j];if(!o)return;V.pick=j;V.at=performance.now();const X=o.slice(1).find(x=>x.p==null||Math.random()<x.p)||o[o.length-1],c=X.c||0;
+  if(c<0&&G&&!S.demo&&G.cash<-c){toast("お金が足りない");return;}V.ask=0;if(G&&!S.demo){if(c){G.cash+=c;S.cash=G.cash;}for(const f of roadRiders(G)){if(X.m)f.morale=Math.min(100,(f.morale||0)+X.m);if(X.f)f.fatigue=Math.min(100,(f.fatigue||0)+X.f);}save();}
+  this.rtEvPay(c);if(X.m||X.f)toast([X.m?`${"士気"} +${X.m}`:"",X.f?`${"疲労"} +${X.f}`:""].filter(Boolean).join(" · "));
+  let L=X.L;if(!L){const K=X.A.filter(a=>a.every(l=>on.has(l[0]))),P=K.length>1?K.filter(a=>a[0][0]!=="nar"):K;L=P[Math.floor(Math.random()*P.length)]||X.A[X.A.length-1];}
+  V.q=L.map(l=>({n:l[0],t:l[1]}));V.k=0;if(X.pet&&PET_NAMES[X.pet]){V.pet=X.pet;V.q.push({n:"nar",t:RT_EVPET[X.pet].ask});V.ask=1;V.opt=[...PET_NAMES[X.pet],RT_EVPET[X.pet].leave];}this.rtEvSay();},
+ rtEvPay(c){if(!c)return;const S=this.st,e=document.getElementById("rtcash");if(!e)return;const b=e.querySelector("b");if(b)b.textContent=fmt(S.cash);RMK.sfx(c<0?"rgbump":"coin");mcAnim(e,[{transform:"scale(1)"},{transform:"scale(1.18)"},{transform:"none"}],{duration:240,easing:"steps(6)"});},
+ rtEvNext(){const S=this.st,V=S&&S.ev;if(!V)return;if(V.k<V.q.length-1){V.k++;this.rtEvSay();return;}if(V.ask)return;const i=V.i;S.t0+=performance.now()-V.t0;S.ev=null;const el=document.getElementById("roadtrip"),e=document.querySelector("#roadtrip .rtsay");if(el)el.classList.remove("rtevon");if(e)e.classList.remove("npc","evq");this.rtOn(i);},
+ rtEvDraw(){const S=this.st,V=S.ev,x=S.x,now=performance.now(),e=now-V.t0;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,RW*RS,RH*RS);
+  /* the camera goes in on the car and whoever stands in front of it */
+  const k=V.E.s==="none"||V.E.s==="view"?0:RMK.calm()?1:Math.min(1,Math.max(0,(e-120)/300)),z=1+(V.E.s==="train"||V.E.s==="party"?.42:.72)*(k*k*(3-2*k)),cx=RW/2+(V.E.s==="camera"?34:42)*k,cy=RH-RH/z/2;x.imageSmoothingEnabled=false;x.setTransform(z,0,0,z,Math.min(0,Math.max(RW*RS*(1-z),RW*RS/2-cx*RS*z)),RH*RS/2-cy*RS*z);
+  roadDraw(x,S,V.frz);const F=decorPainter(x,RS),dim=(ROAD_DIM[S.wet?"wet":S.time]||0)*.7,dk=c=>dim?shadeHex(c,-Math.min(.6,dim)):c;try{(RT_EVA[V.E.s]||RT_EVA.none)(F,RMK.calm()?9999:e,RMK.calm()?0:now,dk);}catch(err){}
+  if(e<620&&V.E.s!=="none"&&V.E.s!=="camera"){const q=Math.min(1,e/120);F.box(S.carX+20,96-q*8,9,20,"#ffd34d","#120c1c");F(S.carX+23.500,98.500-q*8,2.200,10,"#120c1c");F(S.carX+23.500,111-q*8,2.200,2.500,"#120c1c");}}});
+const RT_EVPET={stray:{ask:"まばたきもせずこちらを見ている… うちで飼う？ 名前は？",leave:"近くのお寺に預ける",yes:"{p}がジムの仲間に！ しっぽが道中ずっと座席をたたいている",no:"和尚さんが引き取ってくれた。お堂の扇風機の前で、寺の主みたいに寝ている",coach:"ここはジムか動物園か… まず水をやれ"},
+ piglet:{ask:"子ブタがひざで寝てしまった… うちで飼う？ 名前は？",leave:"おじさんに返す",yes:"{p}がジムの仲間に！ 名前を考えている間に、お菓子を二袋食べた",no:"おじさんが荷台に抱き上げる。子ブタはカーブまでブーブーと別れを告げた",coach:"この子の前で「焼き豚」は絶対禁句"}};
+{const _a=ROAD.act;ROAD.act=function(a,v){const S=this.st;if(S&&S.phase==="drive"&&a==="ev"){this.rtEvGo(+v);return;}return _a.apply(this,arguments);};
+ const _n=ROAD.next;ROAD.next=function(){if(this.st&&this.st.ev){this.rtEvNext();return;}return _n.apply(this,arguments);};
+ const _s=ROAD.rtStop;ROAD.rtStop=function(i){const m=this.st&&this.st.marks[i];if(m&&m.ev){this.rtEvent(i);return;}return _s.apply(this,arguments);};
+ const _t=ROAD.rtStep;ROAD.rtStep=function(dt,now){const r=_t.apply(this,arguments),S=this.st;if(S&&S.ev&&S.x&&S.x.canvas.isConnected)this.rtEvDraw();return r;};}
+
+/* v1.91.582 (Man, 29 Dec: "I want the camp's girls to react to the regional girls a lot, so it feels alive; the camp's girls are always thrilled to go up-country and keep begging the manager to take them travelling;
+   Baibua says กิ๋นข้าวรึยังเจ้า, สักกำบ๋อ, จะยะจะไดดี, บ่เป็นหยังเจ้า, and calls the manager อ้ายผู้จัดการเจ้า / อ้ายเจ้า; find small habits like that for the others too").
+   Habits: Baibua asks everyone whether they have eaten, and apologises first · Tabtim calls people to come and eat, laughs too loud, runs out of words (เบิดคำสิเว้า) · Chaba says two syllables, has a cousin on every corner
+   (southerners love tracing kin), ได้แรงอก when she is pleased, อย่าหวังเหวิด when she comforts · Alicia says เกรงใจ and takes it anyway, and her country "จ้ะแม่ จ้า" slips out.
+   Sources of the words: Man (Northern), Thairath and Sanook word lists (Isan, Southern); no native speaker has read the Isan and Southern lines yet. */
+/* ---------- how Baibua calls the manager: อ้าย (elder brother) / ปี้ (elder sister) + ผู้จัดการ; once they are a couple only อ้าย / ปี้. Thai only, on every screen where she speaks ---------- */
+{const _n=nameCall;nameCall=function(n,t){const r=_n(n,t);if(n!=="baibua"||typeof r!=="string"||typeof G==="undefined"||!G||(window.LANG&&window.LANG!=="th"))return r;const a=(G.player||{}).gender==="f"?"お姉さん":"お兄さん";
+  if(typeof isLov==="function"&&G.F.baibua&&isLov(G,"baibua"))return r.replace(/(?:อ้าย|ปี้|พี่)?ผู้จัดการ(?!โรงแรม|รีสอร์ท|ร้าน|ธนาคาร|ค่าย)/g,a);
+  return r.replace(/(^|[^ก-๛]|[ก-๛])ผู้จัดการ(?!โรงแรม|รีสอร์ท|ร้าน|ธนาคาร|ค่าย)/g,(m,p,i,S)=>/(อ้าย|ปี้|พี่)$/.test(S.slice(0,i+p.length))?m:p+a+"マネージャー");};}
+/* ---------- the camp's girl and the region's champion, at the hotel before the bout: [champion, girl, lines] ---------- */
+const RL_MIX=[
+["baibua","kati",[["baibua","カティ、ごはん、もう食べました？"],["kati","食べました！ …でも、ちまきがあるなら、まだ食べてないです"],["baibua","二束持ってきました"]]],
+["baibua","kati",[["kati","バイブア！ さっきのバックエルボー、もう一回見せて！"],["baibua","もう一回ですか？ …ホテルのランプに気をつけてくださいね"],["nar","ホテルのランプは助からなかった"]]],
+["baibua","mali",[["mali","バイブア、寒い～？ マリがぎゅってしてあげる"],["baibua","だ… 大丈夫です… 三枚着てます"],["mali","じゃあマリをぎゅってして～ マリは一枚だけなんです"]]],
+["baibua","mali",[["mali","この巻きスカート、バイブアにすごく似合います～"],["baibua","どうしましょう… 着たら、みんな見ますか"],["mali","絶対見ますよ～ まずマリが見ます"]]],
+["baibua","rin",[["rin","ホテルの前から、バイブアさんは二十三人にあいさつしました"],["baibua","ごめんなさい… その中の一つは自動販売機でした"]]],
+["baibua","rin",[["baibua","リンさん、このへんに会場への近道があるんです"],["rin","地図にありません… 描いてもらえますか"],["baibua","白い水牛のところで曲がります。水牛がいなかったら、迷子です"]]],
+["baibua","ploy",[["ploy","バイブア、なんでそんなに離れて歩くの"],["baibua","邪魔になると思って"],["ploy","…隣、歩いて"]]],
+["baibua","ploy",[["baibua","プロイさん、ごはん、もう食べました？"],["ploy","まだ… そっちは？"],["baibua","自分に聞くのを忘れてました"]]],
+["baibua","fah",[["fah","バイブア！ もっと大きく！ 聞こえない！"],["baibua","ごはん、もう食べましたかーーー！"],["fah","聞こえた！ 市場中に聞こえた！"]]],
+["baibua","fah",[["fah","バイブア、一回わがまま言ってみて"],["baibua","…わたし、わがままじゃないです"],["fah","ほら！ 今わがまま言った！"]]],
+["tabtim","kati",[["tabtim","カティ！ 一緒にごはん食べよう！"],["kati","さっき食べたばかりです"],["tabtim","それは前のごはん。これは次のごはん！"]]],
+["tabtim","kati",[["kati","このソムタム、唐辛子何本ですか"],["tabtim","ちょっとだけ、十二本"],["kati","「ちょっと」って少しって意味じゃないんですか！"]]],
+["tabtim","mali",[["mali","タプティム～ マリに踊りを教えてください"],["tabtim","手首を回して、にっこり… かわいい！ あたしの負け！"]]],
+["tabtim","mali",[["tabtim","マリのカノムクロック最高！ ガイヤーンと交換しない？"],["mali","いいですよ～ カノムクロック一個につき、鶏一羽"],["tabtim","うわっ！ この店員さん、手ごわい！"]]],
+["tabtim","rin",[["rin","タプティムさんの笑い声は96デシベルです"],["tabtim","じゃあこれは？ あはははは！"],["rin","…測定器が止まりました"]]],
+["tabtim","rin",[["tabtim","リン、冗談言ってよ。クルーみたいな顔しないで"],["rin","これが冗談の顔です"],["tabtim","言葉が出ない…"]]],
+["tabtim","ploy",[["tabtim","プロイ！ ふるさとだよ！ イサーン弁しゃべって！"],["ploy","…うまい？"],["tabtim","あたし、涙出てきた！"]]],
+["tabtim","ploy",[["ploy","なんでもち米のかごを四つも背負ってるの"],["tabtim","友だちがおなかすくかもしれないから！"],["ploy","友だち何人いるの"],["tabtim","友だちの友だちの分も！"]]],
+["tabtim","fah",[["fah","笑い声が大きいほうがおごり！"],["tabtim","声が大きいほうがタダでしょ！"],["nar","店主は「静かに」と頼んだあと、ラープを一皿おまけしてくれた"]]],
+["tabtim","fah",[["tabtim","ファー、早く早く！ 楽団トラックが来たよ！"],["fah","トラックまで競走、負けたら皿洗い！"],["nar","二人が戻ってきたのは、楽団トラックがエンジンを切ってからだった"]]],
+["chaba","kati",[["kati","チャバー姉、今日の海、きれいですか！"],["chaba","…ふうん"],["kati","どれくらいですか！"],["chaba","…いい試合"]]],
+["chaba","kati",[["chaba","…カティ、早く"],["kati","何があったんですか！"],["chaba","…スナガニ"],["nar","二人はしゃがんで、三十分スナガニを見ていた"]]],
+["chaba","mali",[["mali","チャバー姉～ マリに会いたかった？"],["chaba","…別に"],["mali","塩卵を二箱も持ってますよ～"],["chaba","…重い。持って"]]],
+["chaba","mali",[["mali","あの人も親戚、この人も親戚。チャバー姉、親戚何人いるんですか"],["chaba","…数えたことない。日が暮れる"]]],
+["chaba","rin",[["rin","チャバーさんの返事は平均三音節です"],["chaba","…二"],["rin","数字を訂正しました"]]],
+["chaba","rin",[["rin","ここ、いつごろ雨が降りますか"],["chaba","…十数えて"],["nar","九まで数えたところで降ってきた"]]],
+["chaba","ploy",[["nar","プロイとチャバーが並んで二十分、海を見ていた。一言もしゃべらない"],["ploy","…いい話だった"],["chaba","…ん。すっきりした"]]],
+["chaba","ploy",[["chaba","…手"],["ploy","何"],["chaba","…バンテージがゆるい。巻き直した"],["ploy","…ありがと"]]],
+["chaba","fah",[["fah","チャバー！ 笑って！"],["chaba","…笑ってる"],["fah","どこが！"],["chaba","…心の中で"]]],
+["chaba","fah",[["fah","南部カレー対決！ 先に水飲んだほうが負け！"],["fah","水！ 水！ 水！"],["chaba","…それ、子ども用"]]],
+["alicia","kati",[["kati","アリシアさん、毎日きれいですね。何時に起きてるんですか"],["alicia","四時 …but I woke up like this."],["kati","四時ですよ！"]]],
+["alicia","kati",[["alicia","カティ、悪いんだけど、ライト持っててくれる？"],["kati","はい！ これくらいですか"],["alicia","もう少し高く… ごめん、もう一回"]]],
+["alicia","mali",[["mali","アリシア～ マリと写真撮りましょう"],["alicia","Fine. 一枚だけよ"],["nar","四十七枚撮った。「もう一枚」と言ったのは全部アリシア"]]],
+["alicia","mali",[["alicia","きゃっ！ あらまあ！ ヤモリ！"],["mali","アリシアさん、タイ語ペラペラですね～"],["alicia","…I mean, oh my god."]]],
+["alicia","rin",[["alicia","Rin、私、フォロワー二百万人なんだけど"],["rin","私にはノートが十二冊あります"],["alicia","…なんで負けた気分なの"]]],
+["alicia","rin",[["rin","昨日の配信で、まばたきがモールス信号で「おなかすいた」になっていました"],["alicia","…誰も気づかなかったのに"],["rin","お弁当です"]]],
+["alicia","ploy",[["ploy","茂みからあんたを撮ってる人がいる"],["alicia","私のスタッフよ"],["ploy","…三つの茂み、全部に？"]]],
+["alicia","ploy",[["alicia","プロイ、怖い顔のしかた教えて"],["ploy","これ、普通の顔"],["alicia","Exactly. 教えて"]]],
+["alicia","fah",[["fah","お姫様！ 道ばたの食堂で食べられる？"],["alicia","おばさんに悪いし… 二皿ください。目玉焼きもつけて"],["fah","このお姫様、気に入った！"]]],
+["alicia","fah",[["alicia","ファー、動画で私を追いかける人が必要なの"],["fah","本気で追いかけるよ！"],["nar","アリシア、人生最速の走り。その動画は百万回再生された"]]]];
+/* the first thing one of them says in the room */
+const RL_WOW={
+ north:{kati:"本物の霧です！ マネージャー、つかまえてもいいですか！",mali:"涼しい～ マリ、一本目のマフラーの出番です！",rin:"ここはジムより九度低いです… 私、笑ってますよ",ploy:"土のにおいがジムと違う… いいね",fah:"ファー（空）が空より高いとこにいる！ …わかるでしょ！"},
+ isan:{kati:"空がすごく広いです！ 田んぼのまわりを走ってきていいですか！",mali:"ケーンの音、聞こえますか～ マリの足が勝手に動いてます",rin:"五百メートル以内にソムタム屋が十九軒。ルートはもう組みました",ploy:"…子どものころと同じにおい",fah:"ねえ！ あそこにガイヤーン！ あっちにも！ もうだめだ！"},
+ central:{kati:"古いお寺、すごくきれいです！ 仏さま全員にお参りしたいです！",mali:"タイのお菓子がいっぱい～ マリ、全部味見したいです",rin:"この町には数百年の歴史があります。私たちには四時間… 走りましょう",ploy:"川の風、いいね… もう少し座ってていい？",fah:"船！ ねえ！ ファー、船運転したい！"},
+ south:{kati:"海だあ！ 服のまま飛びこんでいいですか！",mali:"海のにおい～ マリ、帰ってきました！ ついてきてください！",rin:"波は六秒に一回来ます。十分間、数えていました… 理由はありません。好きなだけです",ploy:"あいつらを見ろ。練習であんなに速く走ったことはないぞ",fah:"ファーと海、同じ色だ！ 写真撮って、早く早く！"},
+ any:{kati:"ちょっとだけ散歩してきますね！ 三時間だけ！",mali:"小さいせっけんもあります～ マリ、これで八軒分集めました",rin:"観光は分刻みで計画してあります。すでに二分遅れです",ploy:"窓側のベッド、いい？ …朝を見たいから",fah:"ベッドに一番乗り！ …かたっ"}};
+/* the night after the bout: hers first, then one of ours */
+const RL_AFTER={W:{
+ baibua:["勝ちました！ 拍手しすぎて手が真っ赤です","すごかったです… 今夜は一緒にごはん食べましょう。わたしがごちそうします"],tabtim:["最高！ 応援しすぎて声がかれちゃった！","ほら、一緒に食べよう！ 先に食べるのは選手、たくさん食べるのは応援団！"],
+ chaba:["…すっきりした","…すごくよかった"],alicia:["Yes!! …じゃなくて、よかったですね","全部の角度で撮っておいたわ。悪いけど、今夜アップするから"],
+ kati:["マネージャー！ 会場中がうちのジムの名前を呼んでました！","今夜は二回食べますね。勝ったぶんと、お祝いのぶん！"],mali:["勝ったから観光ですよ～ 約束しましたからね","マリ、全員とハグしました～ あとはマネージャーだけです"],
+ rin:["勝率61%と計算していました… でも花火は買ってありました","二回、声を出して応援しました。証人もいます"],ploy:["…よくやった、みんな","さっき、誰よりもあんたの声が聞こえた"],fah:["言ったでしょ！ 車の中から言ってたもん！","お祝い！ お祝い！ いちばん遅くまで開いてる店どこ！"]},
+ L:{baibua:["大丈夫です… もう一回。次はきっと勝てます","どうしていいかわからなくて… ちまき、食べますか"],tabtim:["気にしない！ 今日は休んで、また今度！","先に辛いソムタム食べよ。涙は唐辛子のせいにできるから"],
+ chaba:["…心配ない。明日また波は来る","…痛い？ …これ、軟膏。親戚が作ってる"],alicia:["Hey. お客さん、私が勝ったときより長く拍手してたわよ","悪いけど、泣かないでね。私まで泣いちゃうから"],
+ kati:["また来ましょうね。道はもう覚えました","それでも誇りに思ってます。ただ… 先にアイスが食べたいです"],mali:["負けてもおなかはすきますよね～ ごはんに行きましょう","ぎゅってしていいですか… してほしいのはマリのほうです"],
+ rin:["直せる点が三つあります。全部書いておきました","今夜のデータは勝利より価値があります… 勝利も欲しかったですが"],ploy:["相手の地元で負けるのは恥じゃない… 来ないほうが恥","顔を上げろ。今日はまだ帰らないんだから"],fah:["泣いてない！ ガイヤーンの煙だってば！","このリング、覚えときなよ！ ぺちゃんこに踏みに戻ってくるから！"]}};
+/* ---------- picking, so that nothing comes round before the rest has been heard ---------- */
+function rlNext(G,key,L){const R=G.region,M=R.rl=R.rl||{},seen=M[key]=M[key]||[];let P=L.map((_,i)=>i).filter(i=>!seen.includes(i));if(!P.length){M[key]=[];P=L.map((_,i)=>i);}const i=P[Math.floor(Math.random()*P.length)];M[key].push(i);return L[i];}
+const rlF=(n,t)=>n==="nar"?{n:"nar",t}:{n,f:/!$|~$|ฮ่า/.test(t)?"happy":/^…|บ่…/.test(t)?(n==="baibua"||n==="ploy"?"flustered":"happy"):"happy",l:"casual",t};
+/* the hotel, before the bout: one of ours is thrilled to be there, then the champion of the region drops by (not on the day she met the camp at the petrol station) */
+function rlArrive(G,T,girls){try{const r=ROAD_DEST[T.dest].r,cid=REGION.champId[r],ids=girls.map(g=>g.id).filter(i=>RL_WOW[r][i]);if(!ids.length)return [];const out=[],R=G.region,k=ids[((R.rlN=(R.rlN||0)+1))%ids.length],W=(R.rlW=R.rlW||{})[r+k]?RL_WOW.any[k]:RL_WOW[r][k];R.rlW[r+k]=1;out.push(rlF(k,W));
+  if(T.fa||T.series)return out;const pool=RL_MIX.map((m,i)=>[m,i]).filter(([m])=>m[0]===cid&&ids.includes(m[1]));if(!pool.length)return out;const key="mx"+cid,M=R.rl=R.rl||{},seen=M[key]=M[key]||[];let P=pool.filter(([,i])=>!seen.includes(i));if(!P.length){M[key]=[];P=pool;}
+  const [m,i]=P[Math.floor(Math.random()*P.length)];M[key].push(i);if(!(R.joined&&R.joined[cid]))out.push({n:"nar",t:RL_POP[cid]});for(const l of m[2])out.push(rlF(l[0],l[1]));return out;}catch(e){return [];}}
+const RL_POP={baibua:"とても小さなノックの音。バイブアが訪ねてきた",tabtim:"本人より二分早く、タプティムの声が部屋に着いた",chaba:"振り向くと、チャバーが窓辺に座っていた。いつ入ってきたのか誰も見ていない",alicia:"ドアの前でフラッシュが光った。アリシアが来た"};
+/* the first night after the bout */
+function rlAfter(G,T){try{if(T.rlA||T.series)return [];T.rlA=1;const r=ROAD_DEST[T.dest].r,cid=REGION.champId[r],K=T.won?"W":"L",ids=roadRiders(G).map(f=>f.id).filter(i=>RL_AFTER[K][i]&&i!==cid&&CANON_IDS.includes(i));if(!ids.length)return [];const g=ids[Math.floor(Math.random()*ids.length)],o=[];
+  o.push(rlF(cid,rlNext(G,"af"+K+cid,RL_AFTER[K][cid])));o.push({...rlF(g,rlNext(G,"af"+K+g,RL_AFTER[K][g])),f:K==="L"&&(g==="kati"||g==="mali")?"sad":K==="L"&&g==="fah"?"pout":"happy"});return o;}catch(e){return [];}}
+/* ---------- "take us travelling!": now and then, when the car has stood still for a while ---------- */
+const RL_BEG=[
+{g:["mali","kati"],L:[["nar","カティとマリが食卓に地図を広げた。赤い丸が十七か所"],["mali","マネージャー～ 海に行きましょうよ、ね、ね、ね"],["kati","練習、全部終わりました！ …来月のぶんも！"]]},
+{g:["fah","rin"],L:[["nar","ファーが朝からジムの車のボンネットに座って、下りようとしない"],["fah","どこでもいい！ この壁、もう見飽きた。壁だってファーを見飽きてる！"],["rin","長く止めておくとバッテリーが傷みます… この理由、通りますか"]]},
+{g:["ploy","mali"],L:[["nar","プロイがあなたの皿の横に車の鍵を置き、黙って食事を続けた"],["ploy","…別に。どこも行きたくない。置いただけ"],["mali","プロイさん、もう荷造りしてました～ マリ見ました"]]},
+{g:["fah","kati"],L:[["nar","今朝は全員、ダンベルのかわりにスーツケースを上げている"],["fah","偶然！ 重さがちょうどいいの！"],["kati","中に三日分の服も入ってます。すごい偶然です"]]},
+{g:["rin","mali"],L:[["nar","練習表に誰かが書き足している。「金曜日：シーフードを食べる練習」"],["rin","マリさんの字ですが、私も賛成です"],["mali","字はリンさんに教えてもらいました～"]]},
+{g:["ploy","kati"],L:[["nar","カティがサンドバッグのまわりに、よその県の絵はがきを貼っている"],["kati","蹴りながら見ると、旅行してるみたいです… ほんの少しだけ"],["ploy","…連れていってやれ。一日中ため息ついとるぞ"]]}];
+const RL_YES={kati:"やった！ 車で待ってます！ …まだ着替えてなかった！",mali:"やった～！ マリ、みんなに言ってきますね！",rin:"ルートを四つ用意してあります。お選びください",ploy:"…エンジンかけて待ってる",fah:"助手席はファー！ 先に言ったもん！"},
+ RL_NO={kati:"…はい。じゃあ地図は枕の下にしまっておきます",mali:"わかりました～ でも明日また聞きに来ますね",rin:"了解しました。168時間後にまたうかがいます",ploy:"…ん。じゃあ鍵、ここに置いとく",fah:"ふん！ 車の上で待ってるからね！"};
+function rlBeg(G,done){try{const R=G.region,now=gameWeek(G);if(!R||G.demo||!R.gala||!R.galaDone||R.trip||typeof REGION.travelOk==="function"&&!REGION.travelOk(G)||(R.final&&!R.final.won))return false;if(R.rlTrip==null)R.rlTrip=now;const tw=REGION.tripWeek(G);if(tw!==G.week&&tw!==G.week+1)return false;
+  const last=Math.max(R.rlBegAt||0,(R.nextTripAbs||RG_TRIP_GAP)-RG_TRIP_GAP,R.rlTrip);if(now-last<4||now-(R.rlBegAt||-99)<6)return false;const here=new Set(rgCampGirls(G)),L=RL_BEG.filter(b=>b.g.every(i=>here.has(i)));if(!L.length)return false;
+  const b=L[(R.rlBegN=(R.rlBegN||0)+1)%L.length],w=b.g[0];R.rlBegAt=now;let go=0;
+  playScene([...b.L.map(l=>rlF(l[0],l[1])),{n:"nar",t:"旅行に連れていく？",choice:[{t:"行こう！ 県を選ぶ ▸",fx:G2=>{go=1;add(G2,w,"bond",1);},then:[{n:w,f:"happy",l:"casual",t:RL_YES[w]}]},{t:"先に練習しよう",then:[{n:w,f:"pout",l:"casual",t:RL_NO[w]}]}]}],()=>{save();done();
+    if(go){let n=0;const open=()=>{if(++n>40)return;if(typeof G==="undefined"||UI.modal||UI.scene||UI.montage||UI.fight||(G.pops&&G.pops.length)){setTimeout(open,300);return;}if(!G.region.trip&&ACT.rgtravel)ACT.rgtravel({});};setTimeout(open,350);}},{bg:"camp_day",look:"casual"});return true;}catch(e){return false;}}
+/* ---------- the yard: the champions talk with the camp, and the camp talks about going away (pixel.js asks for these) ---------- */
+const CTALK_RG=[
+ [["B","ごはん、もう食べました？"],["k","食べたよ！ もう三回も"]],
+ [["B","ごはん、もう食べました？"],["c","もう五回聞かれた。腹がはち切れそうだ"]],
+ [["B","ごめんなさい…"],["r","バイブアさんがサンドバッグに謝っています"]],
+ [["m","バイブア～ もう一曲！"],["B","もう一回…？ はずかしいです"]],
+ [["f","バイブア！ 大きな声で！"],["B","…が、がんばります"]],
+ [["p","ひじ、切れてる。手当てして"],["B","大丈夫です…"]],
+ [["T","ほらほら、一緒に食べよう！"],["c","まだ昼前！ 練習が先！"]],
+ [["T","楽しい？"],["p","…楽しい"],["T","プロイがイサーン弁しゃべった！！"]],
+ [["T","あはははは！"],["r","村中のニワトリが驚いてます"]],
+ [["k","タプティム、今日は唐辛子何本"],["T","ちょっとだけ… 十一本"]],
+ [["T","言葉が出ない…"],["f","タプティムが静か！ 雨が降るよ！"]],
+ [["m","チャバー姉、笑ってる。マリにはわかります～"],["C","…笑ってない"]],
+ [["C","…急いで"],["k","追いつけないです、チャバー姉！"]],
+ [["f","チャバー、何かしゃべって！"],["C","…何か"]],
+ [["C","…すっきりした"],["c","またサンドバッグが破れた！"]],
+ [["r","チャバーさんが扇風機を直しました"],["C","…見ただけ。勝手に直った"]],
+ [["A","すみません、扇風機を貸してもらえますか"],["f","もう三台目だよ！"]],
+ [["A","Rin, am I glowing?"],["r","汗です"]],
+ [["A","うん、ママ、うん…"],["k","聞こえましたよ！"],["A","No, you didn't."]],
+ [["A","配信中よ、みんな笑って！"],["c","笑っとるわ！"],["A","…クルー、それ笑顔ですか"]],
+ [["B","タプティム、もう少し静かにお願いします"],["T","これでもささやいてるんだよ！"]],
+ [["T","チャバー、しゃべってよ！"],["C","…よ"]],
+ [["A","Chaba, smile!"],["C","…笑った。昨日"]]];
+const CTALK_BEG=[
+ [["me",""],["m","マネージャー～ 海がマリに会いたがってます"]],
+ [["me",""],["k","マネージャー！ 次はいつ車に乗れますか！"]],
+ [["me",""],["f","ねえ！ どっか連れてって！ …試合でもいいから！"]],
+ [["me",""],["r","ジムの車、何日も動いていません… 報告しただけです"]],
+ [["me",""],["p","…荷物はできてる。誰かが聞くかと思って"]],
+ [["k","北部！"],["m","南部～"],["f","両方行こう！"]],
+ [["f","車、ファーが磨いといた！"],["c","なんで磨くの"],["f","きれいな車は走らせなきゃ！"]],
+ [["m","プロイさん、どこに行きたいですか～"],["p","どこでも。運転してくれる人がいるなら"]],
+ [["k","リンさん、わたしたち、どこまで行けますか"],["r","マネージャー次第です"]]];
+window.ctalkRG=(G,mood)=>{const o=[],R=G&&G.region;if(!R||!regionOn())return o;if(R.joined&&Object.keys(R.joined).length)o.push(CTALK_RG,CTALK_RG);if(R.galaDone&&!R.trip&&mood!=="night"&&gameWeek(G)>=(R.nextTripAbs||0))o.push(CTALK_BEG);return o;};
+
 /* v1.91.567 (Man, 28 Dec: "people should enjoy the road and the story of every province — the main quest for the belts, the side quests of the four champions, all the way to the last boss"):
    what is waiting where, on the map, at the pump, at the town gate and in one travel book. Nothing here decides anything; it reads what the chapter already knows. */
 const rgFace=(G,r)=>{const cid=(REGION.champId||{})[r]||RG_CID0[r];return G.F[cid]&&REGIONAL_IDS.includes(cid)?faceSrc(cid,"happy"):`${ASSET}${RG_CID0[r]}_happy_face.webp`;};
@@ -9336,6 +9718,9 @@ if(typeof ACT!=="undefined")ACT.rgcrs=d=>{const c=RM_CRIT[d.v];if(c)toast(`${c[2
 const RH_KEYS={rg:["rg_how","rg_sign","rg_first","rg_prov","rg_who","rg_fid","rg_go"],rs:["rs_sign","rs_fin","rs_ser"],rn:["rn_next"],re:["re_due"],rk:["rk_go","rk_row","rk_lic"],br:["br_go","br_land","br_in","br_staff","br_ord","br_mail"],fc:["fc_hire"]};
 const rhOff=g=>!!(G.rhSkip&&G.rhSkip[g]);
 const rhNew=k=>!gtDone(k)&&!rhOff(k.slice(0,2));
+/* v1.91.582 (Man, 29 Dec: "less teaching from Kru Daeng, not so often, in the week too"): what is left is where to tap, once, when something opens: the truck, the title series, the rookies' page, the branch page.
+   Everything that only explained (a waiting story, the next region, rookies, land, staff, orders, reports, foreign coaches) is gone: those pages say it themselves. Two lessons never come within four weeks of each other */
+const RH_GAP=4;function rhPace(r){if(!r)return r;const g=String(r.k).slice(0,2),w=gameWeek(G),L=G.rhLast;if(g!=="rs"&&g!=="rg"&&L&&L.g!==g&&w-L.w<RH_GAP)return null;if(!L||L.g!==g)G.rhLast={g,w};return r;}
 const rhBeen=R=>!!(R.trip||Object.keys(R.arrived||{}).length||(R.cups||[]).length||REGION.beltTotal(G)||rgEd(G)>1);
 const rhIdle=()=>!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.ending&&!UI.creator&&!UI.title&&!(G.pops&&G.pops.length);
 const rhTab=(k,key,t)=>({k:key,mode:"tap",sel:[`.tabs [data-act="tab"][data-v="${k}"]`],t});
@@ -9360,7 +9745,7 @@ if(typeof ACT!=="undefined")ACT.rghow=()=>{if(!G.region)return;REGION.css();UI.m
 
 /* ---------- the steps ---------- */
 function rhStep(){if(typeof G==="undefined"||!G||!G.region||G.casual||!regionOn()||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight||UI.title)return null;
-  const R=G.region,M=UI.modal,mt=M&&M.type;return rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhPlanner(R,mt)||rhRookie(M)||rhBranch(M,mt)||rhCoach(M);}
+  const R=G.region,M=UI.modal,mt=M&&M.type;return rhPace(rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhRookie(M)||rhBranch(M,mt));}
 /* the way to the travel map from wherever the player is: the button on the regional tab, or the signpost on the camp picture */
 function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,mode:"tap",sel:['.rg-path [data-act="rgtravel"]:not([disabled])'],t};
   if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[UI.campBack?".cbgo":".tripvan"],t};}
@@ -9379,12 +9764,6 @@ function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
   if(mt==="rgfin"){gtMark("rs_fin");return {k:"rs_open",mode:"tap",sel:['.modal [data-act="rgser"]'],t:"<b>王座戦の選手を選ぶ</b>をタップ"};}
   if(mt==="rgser")return {k:"rs_ser",mode:"info",sel:[".modal .rg-pick"],t:"<b>3戦とも同じ選手</b>だ。途中で替えられん。一番仕上がっている子を選べ"};
   return null;}
-/* on the travel map: a champion's own story waiting in a province, then the next region opening */
-function rhPlanner(R,mt){if(mt!=="rgtravel"||R.trip)return null;
-  if(rhNew("re_due")&&document.querySelector(".rm-pin.due")&&!UI.rgSel)return {k:"re_due",mode:"info",sel:[".rm-pin.due"],t:"<b>!</b>の付いた王者の顔は<b>彼女の物語</b>の印。その県へ行くと続きが見られる"};
-  if(rhNew("rn_next")&&rgEd(G)===1&&REGION.regAll(G)){const f=REGION.regFirst(G);if(RG_ORDER.some(r=>r!==f&&(REGION.beltCount(G,r)||(R.arrived||{})[r]))){gtMark("rn_next");return null;}
-    return {k:"rn_next",mode:"info",sel:[`.rm-pin[data-r="${f===RG_ORDER[1]?RG_ORDER[0]:RG_ORDER[1]}"]`],t:"<b>残り3つの地方が開いた</b>。どこへ行ってもいいし、この地方を先に終わらせてもいい"};}
-  return null;}
 /* the way to a page inside the camp tab */
 function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);
   if(!g||cur===sub)return null;if(!g[3].some(x=>x[0]===cur))return {k:key+"_g",mode:"tap",sel:[`[data-act="cgroup"][data-v="${grp}"]`],t:t2};
@@ -9393,27 +9772,12 @@ function rhRookie(M){if(M||rhOff("rk")||gtDone("rk_lic")||typeof rkOn!=="functio
   if(L.some(k=>k.mentor)||roster(G).some(f=>rkLic(f)>0)){RH_KEYS.rk.forEach(gtMark);return null;}
   if(!L.length)return null;const on=UI.tab==="camp"&&UI.csub==="rookie";
   if(!on)return rhNew("rk_go")?rhCamp("people","rookie","rk_go0","最初の<b>若手</b>が来たぞ。<b>ジム</b>を見に行こう","タップ：<b>"+(CAMP_GROUPS.find(x=>x[0]==="people")[3].some(x=>x[0]===(UI.csub||"money"))?"若手":"人材")+"</b>"):null;
-  gtMark("rk_go");if(rhNew("rk_row"))return {k:"rk_row",mode:"info",sel:[".rkpage .rkrow"],t:"若手は<b>自分で練習して試合に出る</b>。指導役がつくと早く伸びる"};
-  return {k:"rk_lic",mode:"info",sel:[".rkpage .rklic"],t:"主力選手がここで<b>免許試験</b>に受かれば、指導役になれる"};}
+  RH_KEYS.rk.forEach(gtMark);return null;}
 function rhBranch(M,mt){if(rhOff("br")||gtDone("br_mail")||typeof brList!=="function"||(G.pops&&G.pops.length))return null;const L=brList(G),open=RG_ORDER.filter(r=>brCanOpen(G,r)),on=UI.tab==="camp"&&UI.csub==="branch";
   if(!L.length){if(!open.length||M||gtDone("br_land"))return null;
     if(!on)return rhNew("br_go")?rhCamp("biz","branch","br_go0","<b>支部</b>を開けるようになった。<b>ジム</b>を見に行こう","タップ：<b>"+(CAMP_GROUPS.find(x=>x[0]==="biz")[3].some(x=>x[0]===(UI.csub||"money"))?"支部：":"ビジネス")+"</b>"):null;
-    gtMark("br_go");if(document.querySelector(".brpick"))return {k:"br_land",mode:"info",sel:[".brpick .brloc"],t:"街中は<b>生徒が多いが高い</b>。村は安くて広い。選んだら移せない"};
-    return {k:"br_tour",mode:"tap",sel:[".brcard.new"],t:"まずタップして<b>土地を見に行け</b>。まだ金はかからん"};}
-  if(L.length>1||L.some(r=>gameWeek(G)-(G.branch[r].open||0)>8)){["br_go","br_land","br_in","br_staff","br_ord","br_mail"].forEach(gtMark);return null;}
-  if(mt==="branch"){gtMark("br_in");const tab=UI.brTab||"fac";
-    if(rhNew("br_staff")&&tab!=="staff")return {k:"br_tab",mode:"tap",sel:['[data-act="brtab"][data-v="staff"]'],t:"支部は勝手に回るが、先に<b>人を雇え</b>"};
-    if(rhNew("br_staff"))return {k:"br_staff",mode:"info",sel:['[data-brs="staff"]'],t:"<b>講師</b>は生徒を集め、<b>トレーナー</b>は選手を育て、<b>マネージャー</b>は金を見る"};
-    if(rhNew("br_ord")&&tab!=="ord")return {k:"br_otab",mode:"tap",sel:['[data-act="brtab"][data-v="ord"]'],t:"次は支部の<b>方針</b>を決めよう"};
-    if(rhNew("br_ord"))return {k:"br_ord",mode:"info",sel:['[data-brs="ord"] .brords'],t:"<b>方針</b>は一度決めれば、支部が毎週続ける"};
-    return {k:"br_mail",mode:"info",sel:[".brstats"],t:"<b>月に一度の報告</b>が郵便受けに届く。毎週見に来なくていい"};}
-  if(!M&&on&&rhNew("br_in"))return {k:"br_in0",mode:"tap",sel:[".brcard:not(.new)"],t:"支部ができたぞ！タップして見てみろ"};
-  return null;}
-/* foreign coaches open with the chapter: one line, only when the player is on the staff page */
-function rhCoach(M){if(M||!rhNew("fc_hire")||UI.tab!=="camp"||UI.csub!=="staff")return null;const K=Object.keys(STAFF).filter(k=>STAFF[k].tier==="intl");
-  if(!K.length||K.every(k=>staffLocked(G,k)))return null;if((G.staff||[]).some(k=>K.includes(k))){gtMark("fc_hire");return null;}
-  return {k:"fc_hire",mode:"info",sel:[`.cu-c:has([data-act="hirestaff"][data-v="${K[0]}"])`,`.staff:has([data-act="hirestaff"][data-v="${K[0]}"])`],t:"<b>外国人コーチ</b>を雇えるようになった。高いが、ジム全体の練習効果が上がる"};}
-
+    RH_KEYS.br.forEach(gtMark);return null;}
+  RH_KEYS.br.forEach(gtMark);return null;}
 {const _s=gtStep;gtStep=function(){let r=_s();if(r)return r;if(typeof onStage==="function"&&onStage())return null;/* v1.91.578: her hand came up over the road and the mini-games and shut them */try{r=rhStep();}catch(e){console.error(e);r=null;}return r;};}
 {const _k=ACT.gtskip;ACT.gtskip=function(){const g=gtCur&&String(gtCur.k).slice(0,2);if(g&&RH_KEYS[g]&&gtCur.k[2]==="_"){G.rhSkip=G.rhSkip||{};G.rhSkip[g]=1;try{save();}catch(e){}document.querySelectorAll(".gt-ov").forEach(e=>e.remove());gtCur=null;render();return;}return _k.apply(this,arguments);};}
 /* the rule card comes up once, the first quiet moment after the gala */

@@ -15,7 +15,12 @@ function rtRoad(dest){if(RT_RD[dest])return RT_RD[dest];const D=ROAD_DEST[dest],
   const at=f=>{const d=Math.max(0,Math.min(1,f))*L;let i=1;while(i<S.length-1&&S[i]<d)i++;const k=(d-S[i-1])/Math.max(.001,S[i]-S[i-1]);return [P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k];};
   return RT_RD[dest]={L,N,at,nodes:Array.from({length:N+1},(_,i)=>at(i/N))};}
 /* the same road on the page where a province is picked: small plates that light up one after the other */
-const rmRoute=dest=>{const R=rtRoad(dest);return `<svg class="rm-rt" viewBox="0 0 195 333" aria-hidden="true">${R.nodes.slice(1,-1).map((p,i)=>`<g style="--i:${i}"><rect class="b" x="${p[0].toFixed(1)-2.6}" y="${p[1].toFixed(1)-1.8}" width="5.2" height="3.8"/><rect class="f" x="${p[0].toFixed(1)-1.6}" y="${p[1].toFixed(1)-1}" width="3.2" height="1.9"/></g>`).join("")}</svg>`;};
+/* v1.91.582 (Man: "make the travel points round, cuter than squares?"): pixel discs, on the page where a province is picked and on the map the car drives over */
+const rmRoute=dest=>{const R=rtRoad(dest),D=(x,y,r,c)=>{let h="";for(const [w,q] of r)h+=`<rect class="${c}" x="${(x-w/2).toFixed(1)}" y="${(y-q/2).toFixed(1)}" width="${w}" height="${q}"/>`;return h;};
+  return `<svg class="rm-rt" viewBox="0 0 195 333" aria-hidden="true">${R.nodes.slice(1,-1).map((p,i)=>`<g style="--i:${i}">${D(p[0],p[1],[[4.8,2.4],[3.6,3.6],[2.4,4.8]],"b")}${D(p[0],p[1],[[3.2,1.6],[2.4,2.4],[1.6,3.2]],"f")}</g>`).join("")}</svg>`;};
+const RT_DOT={};/* a round button in art pixels: dark rim, coloured face, a lighter top-left, a darker foot */
+function rtDot(col,big){const k=col+(big?"b":"");if(RT_DOT[k])return RT_DOT[k];const n=big?15:11,c=document.createElement("canvas");c.width=n;c.height=n+1;const x=c.getContext("2d"),m=n/2,d=(r,q,cy)=>{x.fillStyle=q;for(let j=0;j<n+1;j++)for(let i=0;i<n;i++)if((i+.5-m)**2+(j+.5-cy)**2<=r*r)x.fillRect(i,j,1,1);};
+  d(m,"#1c1230",m+.800);d(m,"#1c1230",m);d(m-1.200,shadeHex(col,-.3),m);d(m-1.900,col,m-.700);x.fillStyle=shadeHex(col,.5);x.fillRect(Math.floor(m-(big?3.500:2.500)),Math.floor(m-(big?3.500:2.500)),big?3:2,big?2:1);x.fillRect(Math.floor(m-(big?4.500:3.500)),Math.floor(m-(big?2.500:1.500)),big?2:1,big?2:1);return RT_DOT[k]=c;}
 /* ---------- the camp's car as a small picture, any size, either way ---------- */
 const RT_VC={},RT_CX={tuktuk:259,tourbus:246,limo:249,citycar:255,pickup:254,evsuv:255};
 function rtVan(x,k,cx,fy,s,t,dir){let c=RT_VC[k];if(!c){c=RT_VC[k]=document.createElement("canvas");c.width=176;c.height=88;}const v=c.getContext("2d");v.setTransform(1,0,0,1,0,0);v.clearRect(0,0,176,88);v.imageSmoothingEnabled=false;v.save();
@@ -39,8 +44,8 @@ function rtMapPaint(x,W,H,S,now){const M=img("rmap.webp"),z=Math.max(3,Math.roun
   const vw=W/z,vh=H/z,tx=Math.max(-6,Math.min(201-vw,p[0]-vw/2)),ty=Math.max(-4,Math.min(337-vh,p[1]-vh*.56));if(S.cx==null){S.cx=tx;S.cy=ty;}S.cx+=(tx-S.cx)*.09;S.cy+=(ty-S.cy)*.09;const cx=Math.round(S.cx*z),cy=Math.round(S.cy*z),X=a=>a*z-cx,Y=b=>b*z-cy,G_=G&&G.region;
   x.fillStyle="#1b4a78";x.fillRect(0,0,W,H);x.imageSmoothingEnabled=false;if(M.complete&&M.naturalWidth)x.drawImage(M,-cx,-cy,195*z,333*z);
   /* the road: plates to land on */
-  const cur=S.f*R.N;R.nodes.forEach((n,i)=>{if(!i)return;const a=X(n[0]),b=Y(n[1]);if(a<-20||a>W+20||b<-20||b>H+20)return;const ev=S.marks.find(m=>m.i===i),done=i<=cur+.02;x.fillStyle="#1c1230";x.fillRect(Math.round(a-2.9*z),Math.round(b-1.7*z),Math.round(5.8*z),Math.round(3.8*z));x.fillStyle=i===R.N?"#e23b4e":ev?(ev.done?"#8a7ad0":"#4a7de0"):done?"#ffd34d":"#f6ecd4";x.fillRect(Math.round(a-2.1*z),Math.round(b-1.1*z),Math.round(4.2*z),Math.round(2.2*z));x.fillStyle="rgba(255,255,255,.45)";x.fillRect(Math.round(a-2.1*z),Math.round(b-1.1*z),Math.round(4.2*z),Math.max(1,Math.round(.5*z)));
-    if(ev&&!ev.done){const u=Math.sin(now/240)*z*.5;rtTxt(x,"?",a,b-2.6*z+u,Math.max(18,5*z),"#ffd34d");}});
+  const cur=S.f*R.N;R.nodes.forEach((n,i)=>{if(!i)return;const a=X(n[0]),b=Y(n[1]);if(a<-20||a>W+20||b<-20||b>H+20)return;const ev=S.marks.find(m=>m.i===i),done=i<=cur+.02;const col=i===R.N?"#e23b4e":ev?(ev.done?"#8a7ad0":ev.ev?"#ff7a2a":"#4a7de0"):done?"#ffd34d":"#f6ecd4",C=rtDot(col,!!ev||i===R.N),pop=ev&&!ev.done&&!RMK.calm()?1+Math.sin(now/260)*.06:1,w=C.width*z*(ev||i===R.N?.4:.42)*pop,h=C.height/C.width*w;x.drawImage(C,Math.round(a-w/2),Math.round(b-h*.46),Math.round(w),Math.round(h));
+    if(ev&&!ev.done){const u=Math.sin(now/240)*z*.5;rtTxt(x,ev.ev?"!":"?",a,b-3.6*z+u,Math.max(18,5*z),ev.ev?"#ffb08a":"#ffd34d");}});
   /* what we already won stands on the map, other towns are little flags */
   for(const k in RM_PIN){const n=RM_PIN[k],a=X(n[0]),b=Y(n[1]);if(a<-40||a>W+40||b<-30||b>H+40||k===S.dest)continue;const got=G_&&((G_.belts||{})[ROAD_DEST[k].r]||{})[k];if(got)RMK.put(x,rtI("st_"+k),a,b-1.4*z,Math.max(1,z*.42),{ay:1});else{x.fillStyle="#1c1230";x.fillRect(a-1,b-3.4*z,2,3*z);x.fillStyle="#cfc6e6";x.fillRect(a+1,b-3.4*z,1.9*z,1.3*z);}
     rtTxt(x,ROAD_DEST[k].name,a,b+3.2*z,Math.max(11,2.5*z),got?"#ffe9a0":"#e9e3ff");}
@@ -55,20 +60,24 @@ function rtMapPaint(x,W,H,S,now){const M=img("rmap.webp"),z=Math.max(3,Math.roun
     if(S.time==="night"){x.globalCompositeOperation="lighter";for(const k in RM_PIN){const n=RM_PIN[k],a=X(n[0]),b=Y(n[1]);if(a<-20||a>W+20||b<-20||b>H+20)continue;const g=x.createRadialGradient(a,b,0,a,b,6*z);g.addColorStop(0,"rgba(255,200,110,.5)");g.addColorStop(1,"rgba(255,180,80,0)");x.fillStyle=g;x.fillRect(a-6*z,b-6*z,12*z,12*z);}const g=x.createRadialGradient(vx+S.dir*9*z,vy-2*z,0,vx+S.dir*9*z,vy-2*z,9*z);g.addColorStop(0,"rgba(255,240,180,.55)");g.addColorStop(1,"rgba(255,230,150,0)");x.fillStyle=g;x.fillRect(vx-18*z,vy-12*z,36*z,22*z);x.globalCompositeOperation="source-over";}}}
 /* ---------- the talk ---------- */
 const RT_NM={kati:"卡蒂",mali:"茉莉",rin:"琳",ploy:"珀洛伊",fah:"珐",coach:"丹师傅"},rtNm=id=>G&&G.F&&G.F[id]?G.F[id].name:RT_NM[id]||id;
-function rtTalk(S,tm,used){const R=G&&G.region,on=new Set([...S.riders,...(!G||roadCoachIn(G)?["coach"]:[])]),said=R?(R.rdSaid=R.rdSaid||[]):[],D=S.plan.D;
-  const ok=RT_TALK.filter(e=>!used.includes(e.i)&&(!e.r||e.r===D.r)&&(!e.tm||e.tm===tm)&&(!e.wet||S.wet)&&(!e.lo||D.km>=700)&&(!e.car||e.car===S.plan.car)&&e.L.every(l=>on.has(l[0])));if(!ok.length)return null;
+function rtTalk(S,tm,used,go){const R=G&&G.region,on=new Set([...S.riders,...(!G||roadCoachIn(G)?["coach"]:[])]),said=R?(R.rdSaid=R.rdSaid||[]):[],D=S.plan.D;
+  const ok=RT_TALK.filter(e=>!!e.go===!!go&&!used.includes(e.i)&&(!e.r||e.r===D.r)&&(!e.tm||e.tm===tm)&&(!e.wet||S.wet)&&(!e.lo||D.km>=700)&&(!e.car||e.car===S.plan.car)&&e.L.every(l=>on.has(l[0])));if(!ok.length)return null;
   let L=ok.filter(e=>!said.includes(e.i));if(!L.length){for(const e of ok){const i=said.indexOf(e.i);if(i>=0)said.splice(i,1);}L=ok;}
   const w=e=>1+(e.r?2.2:0)+(e.tm||e.wet||e.car?1.4:0)+(e.lo?.6:0);let n=Math.random()*L.reduce((a,e)=>a+w(e),0),e=L[0];for(const q of L){n-=w(q);if(n<=0){e=q;break;}}if(R)said.push(e.i);used.push(e.i);return e.L.map(l=>({n:l[0],t:l[1]}));}
+/* what goes past the window: the camp has seen all of a region's sights before one comes round again */
+function rtScn(r){const A=ROAD_SCENERY[r]||[],R=G&&G.region,M=R?(R.rdScn=R.rdScn||{}):{};let L=A.map((_,i)=>i).filter(i=>!(M[r]||[]).includes(i));if(!L.length){M[r]=[];L=A.map((_,i)=>i);}const i=L[Math.floor(Math.random()*L.length)];(M[r]=M[r]||[]).push(i);return {n:"nar",t:A[i]};}
 /* ---------- the trip itself ---------- */
 const RT_GAMES={drive:["前方路况复杂","躲开路上的东西，尽量多捡伴手礼","ic_wheel"],pump:["中途加油站","加油和打气，都要刚刚好","ic_pump"],food:["路边吃饭","记住谁点了什么","ic_food"],photo:["观景点","等大家一起笑的时候再拍","ic_cam"]},rtGame=(k,S)=>k==="pump"&&S&&(ROAD_CAR[S.plan.car]||{}).fuel==="ev"?["中途充电","充电和给轮胎打气，都要刚刚好","ic_pump"]:RT_GAMES[k];
 Object.assign(ROAD,{
  rtTime(f){const S=this.st;return S.end==="day"?"day":S.end==="dusk"?(f<.55?"day":"dusk"):f<.34?"day":f<.67?"dusk":"night";},
  drive(P,time,wet){const S=this.st,D=P.D,R=G&&G.region,bus=P.car==="none";Object.assign(S,{phase:"drive",plan:P,end:time,time:"day",wet:!!wet,r:D.r,v:64,carX:138,seed:((G&&G.seed)||7)+(G?gameWeek(G):0)*7+D.km,road:rtRoad(P.dest),f:0,dir:1,signAt:null,cash:G?G.cash:0,fuel:1});S.dest=P.dest;
   const nS=D.km<500?1:2,pool=bus?["food","photo"]:["drive","pump","food","photo"],k0=R?(R.rtN=R.rtN||0):Math.floor(Math.random()*4);S.stops=Array.from({length:nS},(_,i)=>pool[(k0+i)%pool.length]);if(R)R.rtN=k0+nS;
-  S.marks=S.stops.map((g,i)=>({g,i:Math.round(S.road.N*(i+1)/(nS+1)),done:0}));
-  const used=[],rng=mulberry32(S.seed),pick=a=>a[Math.floor(rng()*a.length)],talk=f=>rtTalk(S,this.rtTime(f),used)||[{n:"nar",t:pick(ROAD_SCENERY[D.r])}];S.seg=[];
-  for(let i=0;i<=nS;i++){const L=[];if(!i){L.push({n:"nar",t:`${roadCarName(P.car)}离开拳馆，前往${D.name}`});if(S.opts&&S.opts.sponsor)L.push({n:"nar",t:"挑战地区冠军的拳馆，旅费由那伽能量饮料负担"});if(!bus&&S.front&&ROAD_SHOTGUN[S.front]&&R&&!(R.rtSg=R.rtSg||{})[S.front]){R.rtSg[S.front]=1;L.push({n:S.front,t:ROAD_SHOTGUN[S.front]});}}
-    else if(i<nS||rng()<.5)L.push({n:"nar",t:pick(ROAD_SCENERY[D.r])});L.push(...talk((i+.5)/(nS+1)));if(i===nS)L.push({n:"nar",t:`到了！${D.name}`,sign:1});S.seg.push(L);}
+  /* v1.91.582: one thing happens on the road every trip (rgev.js), somewhere between the games */
+  const K=S.stops.map(g=>({g})),ev=typeof rtEvPick==="function"?rtEvPick(S):null;if(ev)K.splice(Math.floor(Math.random()*(K.length+1)),0,{ev});const nM=K.length;
+  S.marks=K.map((k,i)=>({...k,i:Math.round(S.road.N*(i+1)/(nM+1)),done:0}));
+  const used=[],rng=mulberry32(S.seed),pick=a=>a[Math.floor(rng()*a.length)],scn=()=>rtScn(D.r),talk=(f,go)=>go&&rtTalk(S,this.rtTime(f),used,1)||rtTalk(S,this.rtTime(f),used)||[scn()];S.seg=[];
+  for(let i=0;i<=nM;i++){const L=[];if(!i){L.push({n:"nar",t:`${roadCarName(P.car)}离开拳馆，前往${D.name}`});if(S.opts&&S.opts.sponsor)L.push({n:"nar",t:"挑战地区冠军的拳馆，旅费由那伽能量饮料负担"});if(!bus&&S.front&&ROAD_SHOTGUN[S.front]&&R&&!(R.rtSg=R.rtSg||{})[S.front]){R.rtSg[S.front]=1;L.push({n:S.front,t:ROAD_SHOTGUN[S.front]});}}
+    else if(!K[i-1].ev&&(i<nM||rng()<.5))L.push(scn());L.push(...talk((i+.5)/(nM+1),!i));if(i===nM)L.push({n:"nar",t:`到了！${D.name}`,sign:1});S.seg.push(L);}
   S.lines=S.seg.flat();S.s=0;S.i=0;S.hold=0;S.t0=performance.now();S.lineAt=S.t0;RMU.H=0;RMU.nt=0;try{AU.startMusic&&AU.startMusic("rm_"+S.r);}catch(e){}this.rtDraw();RMK.sfx((ROAD_CAR[P.car]||{}).fuel==="ev"?"rgkeyev":"rgkey");try{RAMB.on(S);}catch(e){}cancelAnimationFrame(this.raf);
   let last=performance.now();const loop=now=>{const S=this.st;if(!S||S.phase!=="drive")return;const dt=Math.min(.05,(now-last)/1000);last=now;this.rtStep(dt,now);if(this.st===S&&S.phase==="drive")this.raf=requestAnimationFrame(loop);};this.raf=requestAnimationFrame(loop);},
  rtDur:l=>Math.min(4300,1250+l.t.length*46),
@@ -84,7 +93,7 @@ Object.assign(ROAD,{
    <div class="rtchips"><span class="rtchip" id="rtcash">${PIC("coin")}<b class="num">${fmt(S.cash)}</b></span>${bus?"":`<span class="rtchip rtf" id="rtfuel">${rtImg("ic_pump",1.25)}<i class="rtgau"></i></span>`}</div></div>
    <div class="rtscn"><canvas id="rdcv" width="${RW*RS}" height="${RH*RS}"></canvas><button class="rtk" data-rd="horn" aria-label="${"按喇叭"}">${rtImg("ic_horn",1.6)}</button></div><div class="rtsay rd-say"></div></div>`;S.x=document.getElementById("rdcv").getContext("2d");
   const sc=el.querySelector(".rtscn");mcAnim(sc,[{transform:"scale(.2)",opacity:0},{transform:"scale(1.05)",opacity:1,offset:.7},{transform:"none"}],{duration:300,delay:260,easing:"steps(8)",fill:"backwards"});this.rtSay();},
- rtSay(){const S=this.st,e=document.querySelector("#roadtrip .rtsay"),l=S.seg[S.s][S.i];if(!e)return;const who=l.n!=="nar",im=l.n==="coach"?faceSrc("coach","happy"):who?faceSrc(l.n,"happy","casual"):"";e.classList.toggle("nar",!who);e.innerHTML=who?`<img src="${im}" alt=""><div><b>${esc(rtNm(l.n))}</b><p>${esc(l.t)}</p></div><i class="rtnx">▸</i>`:`<p>${esc(l.t)}</p><i class="rtnx">▸</i>`;
+ rtSay(){const S=this.st,e=document.querySelector("#roadtrip .rtsay"),l=S.seg[S.s][S.i];if(!e)return;const who=l.n!=="nar",im=l.n==="coach"?faceSrc("coach","happy"):who?faceSrc(l.n,"happy","casual"):"";e.classList.toggle("nar",!who);e.innerHTML=who?`<img src="${im}" alt=""><div><b>${esc(rtNm(l.n))}</b><p>${esc(typeof nameCall==="function"?nameCall(l.n,l.t):l.t)}</p></div><i class="rtnx">▸</i>`:`<p>${esc(l.t)}</p><i class="rtnx">▸</i>`;
   mcAnim(e.firstElementChild,[{transform:"translateY(8px)",opacity:0},{transform:"none",opacity:1}],{duration:130,easing:"steps(4)"});if(who)RMK.sfx("tick");},
  next(){const S=this.st;if(!S||S.phase!=="drive"||S.hold||S.card)return;const L=S.seg[S.s];if(S.i<L.length-1){S.i++;S.lineAt=performance.now();if(L[S.i].sign&&S.signAt==null){S.signAt=performance.now()-S.t0;}this.rtSay();return;}
   if(S.s<S.seg.length-1){this.rtStop(S.s);return;}this.rtArrive();},

@@ -1420,6 +1420,7 @@ function petPlay(G,i){const p=(G.pets||[])[i];if(!p||p.wk===gameWeek(G))return f
   if(p.k==="cat")R.forEach(f=>f.morale=Math.min(100,f.morale+2));if(p.k==="dog")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-3));
   if(p.k==="rooster")R.forEach(f=>{f.morale=Math.min(100,f.morale+1);f.fatigue=Math.max(0,f.fatigue-1);});if(p.k==="turtle")R.forEach(f=>f.morale=Math.min(100,f.morale+3));
   if(p.k==="otter")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-1)); /* v1.89.25: the Loy Krathong otter helps a little (Man's call) */
+  if(p.k==="stray")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-1));if(p.k==="piglet")R.forEach(f=>f.morale=Math.min(100,f.morale+1)); /* v1.91.582: the two from the road */
   const fav=p.fav&&G.F[p.fav];if(fav&&fav.camp==="player")fav.morale=Math.min(100,fav.morale+3);return true;}
 /* v1.91.265 (Man): year-end bonus — the manager chooses; the money goes to her dream, never into a raise she asked for */
 const DREAM={kati:{n:"อุปกรณ์คลาสเด็กวันเสาร์",goal:150000,perk:"เด็กอยากเรียน +3"},mali:{n:"ร้านขนมครก",goal:150000,perk:"รายได้ร้านขนมครก ฿1,500/สัปดาห์"},rin:{n:"ทุนปริญญาเอก",goal:150000,perk:"ดูเทปคู่ชกฟรี"},ploy:{n:"ทุนเด็กโคราช",goal:150000,perk:"ทั้งค่ายกำลังใจ +1/สัปดาห์"},fah:{n:"ซ่อมบ้านยาย",goal:150000,perk:"ฟ้ากำลังใจ +2/สัปดาห์"}};

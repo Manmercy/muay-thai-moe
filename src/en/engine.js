@@ -1429,6 +1429,7 @@ function petPlay(G,i){const p=(G.pets||[])[i];if(!p||p.wk===gameWeek(G))return f
   if(p.k==="cat")R.forEach(f=>f.morale=Math.min(100,f.morale+2));if(p.k==="dog")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-3));
   if(p.k==="rooster")R.forEach(f=>{f.morale=Math.min(100,f.morale+1);f.fatigue=Math.max(0,f.fatigue-1);});if(p.k==="turtle")R.forEach(f=>f.morale=Math.min(100,f.morale+3));
   if(p.k==="otter")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-1)); /* v1.89.25: the Loy Krathong otter helps a little (Man's call) */
+  if(p.k==="stray")R.forEach(f=>f.fatigue=Math.max(0,f.fatigue-1));if(p.k==="piglet")R.forEach(f=>f.morale=Math.min(100,f.morale+1)); /* v1.91.582: the two from the road */
   const fav=p.fav&&G.F[p.fav];if(fav&&fav.camp==="player")fav.morale=Math.min(100,fav.morale+3);return true;}
 /* v1.91.265 (Man): year-end bonus — the manager chooses; the money goes to her dream, never into a raise she asked for */
 const DREAM={kati:{n:"Gear for the Saturday kids’ class",goal:150000,perk:"Kids’ demand +3"},mali:{n:"A khanom krok shop",goal:150000,perk:"Khanom krok stall income ฿1,500 a week"},rin:{n:"Doctorate fund",goal:150000,perk:"Free opponent tapes"},ploy:{n:"A scholarship for Korat kids",goal:150000,perk:"Whole camp morale +1 a week"},fah:{n:"Fixing Grandma's house",goal:150000,perk:"Fah morale +2 a week"}};
