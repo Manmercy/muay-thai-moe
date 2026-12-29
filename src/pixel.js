@@ -480,7 +480,7 @@ function campYard(ctx,G,t,S,P,L){
      and they walk back in at dawn. Fighters, the coach and the pets stay. */
   const mood=L.mood||"day",ph=L.phase||0,POS={s:[]},GATE=[-14,158],late=Math.min(2,n);
   for(let i=0;i<n;i++){const look2=CHIBI.random(srng);if(L.two){if(mood==="night"||L.shelter){if(L.area)continue;}else if((n>=5&&i%4===3)!==!!L.area)continue;}
-    if(mood==="night"){if(i<n-late)continue;const j=i-(n-late),x=10+j*13,y=140+j*2;chib(look2,"s"+i,x,y,.72,false,Math.floor(t/700+j)%2);POS.s.push([x+9,y-2]);continue;}
+    if(mood==="night"){if(i<n-late)continue;const j=i-(n-late),K=L.fbKey==="art"&&typeof tcKid==="function"?tcKid(t,j):null,x=K?K.x:10+j*13,y=K?K.y:140+j*2;chib(look2,"s"+i,x,y,.72,!!K&&K.flip,Math.floor(t/(K&&K.mv?110:700)+j)%2);POS.s.push([x+9,y-2]);continue;}
     let x,y,flip=false,dy;
     if(i%3===0&&!L.area){const jab=Math.floor(t/220+i)%4;x=L.drill[0]+(i/3)*L.drill[1]+(jab===1?2:0);y=L.drill[2];dy=jab%2;}
     else{const w=wander(900+i,t+i*700,L.stu,3600+i*260);x=w.x;y=w.y;flip=w.flip;dy=w.moving?Math.floor(t/120)%2:Math.floor(t/500+i)%2;}
@@ -526,22 +526,23 @@ function campYard(ctx,G,t,S,P,L){
           for(let j=0;j<3;j++){const a=t/300+j*2.1;P(x+dir*16+Math.cos(a)*6,y-16+Math.sin(a)*2,1.5,1.5,"#ffd84a");}}});
         continue;}
       row="guard";fr=Math.floor(t/60)%4;flip=GP.dir<0?false:true;x+=Math.sin(t/25)*1.2;}
+    else if(GP&&GP.tc&&GP.near(p.f.id)){const m=tcNear(GP,p.f.id,fbStore(L)[p.f.id],t);x=m.x;y=m.y;flip=m.flip;row=m.row;fr=m.fr;} /* v1.91.578: tanichase.js */
     else{const m=campMove(G,p,t,L,POS,PPL,mood);x=m.x;y=m.y;flip=m.flip;row=m.row;fr=m.fr;}
-    POS[p.f.id]=[x,y-40];
+    POS[p.f.id]=[x,y-40];if(GP&&GP.tc&&GP.fz.includes(p.f.id))POS["F"+GP.fz.indexOf(p.f.id)]=[x,y-40];
     const f=p.f,hop=L.cheer&&!L.lineup&&(L.cheer.hop||!L.cheer.g)?Math.abs(Math.sin(t/160+p.pi))*6:typeof ctHop==="function"&&!L.lineup?ctHop(f.id,t):0,rr=hop?"win":row;D.push({y,f:()=>{ctx.imageSmoothingEnabled=true;const sh=sheetFor(f);drawFrame(ctx,sh,ROW[rr],fr,x*S,(y-hop)*S,46*S*ringK(f),flip);mask(sh,ROW[rr],fr,x*S,(y-hop)*S,46*S*ringK(f),flip);}});}
   if(typeof CT!=="undefined"&&!L.lineup&&ctx.canvas.dataset&&ctx.canvas.dataset.act==="campmenu")CT.pos=POS; /* v1.91.561: tap somebody in the camp picture (micro.js) */
   // birds cross the sky now and then
   {const bt=(t%14000)/14000;if(bt<.5){const bxp=-10+bt*2*340;for(let k=0;k<3;k++){const yy=26+k*5+Math.sin(t/200+k)*2,wing=Math.floor(t/160+k)%2;P(bxp-k*9,yy,2,1,"#1b1230");P(bxp-k*9-2,yy-wing,2,1,"#1b1230");P(bxp-k*9+2,yy-wing,2,1,"#1b1230");}}}
   /* v1.91.380 (Man: Nang Tani shows up at night and everyone jumps): once her shrine stands she drifts out beside it for part of the night */
-  if(mood==="night"&&L.taniAt&&G.gh&&G.gh.shrine&&ph>.18&&ph<.86&&!L.lineup){const [tx,ty]=L.taniAt,fade=Math.min(1,(ph-.18)/.06,(.86-ph)/.06),bob=Math.sin(t/600)*1.2,fr=Math.floor(t/260)%4;
+  if(GP&&GP.tc)tcDraw(ctx,S,P,t,GP,D,POS,L);else if(mood==="night"&&L.taniAt&&G.gh&&G.gh.shrine&&ph>.18&&ph<.86&&!L.lineup){const [tx,ty]=L.taniAt,fade=Math.min(1,(ph-.18)/.06,(.86-ph)/.06),bob=Math.sin(t/600)*1.2,fr=Math.floor(t/260)%4;
     POS.t=[tx,ty-40+bob];D.push({y:ty,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor({id:"tani",sprite:"tani"}),ROW.idle,fr,tx*S,(ty+bob)*S,44*S,true,.78*fade);}});}
-  if(GP&&GP.vis){const g=GP.vis;D.push({y:g.k==="krasue"?0:g.y,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor({id:g.k,sprite:g.k}),ROW.walk,Math.floor(t/110)%4,g.x*S,g.y*S,g.h*S,GP.dir<0,g.k==="krasue"?.92:1);}});}
+  if(GP&&GP.vis){const g=GP.vis;D.push({y:g.k==="krasue"?0:g.y,f:()=>{ctx.imageSmoothingEnabled=true;const al=g.k==="krasue"?.92:1,gs=sheetFor({id:g.k,sprite:g.k}),gf=Math.floor(t/(g.back?60:110))%4;if(g.rot){ctx.save();ctx.translate(g.x*S,(g.y-g.h/2)*S);ctx.rotate(g.rot);drawFrame(ctx,gs,ROW.walk,gf,0,g.h/2*S,g.h*S,false,al);ctx.restore();}else drawFrame(ctx,gs,ROW.walk,gf,g.x*S,g.y*S,g.h*S,g.back?true:GP.dir<0,al);}});}
   (L.extra||[]).forEach(e=>D.push(e));if(L.pre)L.pre();
   D.sort((a,b)=>a.y-b.y).forEach(d=>d.f());
   if(L.post)L.post();
   const talking=!L.lineup&&(typeof ctDraw==="function"&&ctx.canvas.dataset&&ctx.canvas.dataset.act==="campmenu"&&ctDraw(ctx,t,S,P,POS)||campTalk(ctx,G,t,S,P,POS,mood,L));
   if(typeof hdPost==="function"&&!L.lineup)hdPost(ctx,t,S,P,POS);
-  if(!talking)for(const [x,y] of bubble){const tx=SAYS[bi%SAYS.length];ctx.save();ctx.font=`700 ${7*S}px "Chakra Petch",sans-serif`;const w=ctx.measureText(tx).width/S+6;
+  if(!talking&&!(typeof window!=="undefined"&&window.__campTalk===false))for(const [x,y] of bubble){const tx=SAYS[bi%SAYS.length];ctx.save();ctx.font=`700 ${7*S}px "Chakra Petch",sans-serif`;const w=ctx.measureText(tx).width/S+6;
     P(x-w/2,y-10,w,9,"#ffffff");P(x-1,y-1,2,2,"#ffffff");ctx.fillStyle="#1b1230";ctx.textAlign="center";ctx.fillText(tx,x*S,(y-3)*S);ctx.restore();}
 }
 /* v1.91.380 (Man: "people box in the same spot all day — I want them walking around: swapping partners in the ring, chatting here and there,
@@ -611,19 +612,20 @@ function campMove(G,p,t,L,POS,PPL,mood){const FB=fbStore(L),id=p.f.id,st=FB[id]|
 /* v1.91.383 (Man: "other ghosts flying past now and then — anyone in camp who sees one faints"): at night, every minute or two,
    a krasue drifts across the sky or a phi phong scurries across the yard. One or two fighters shriek, keel over with stars over their heads,
    and Kru Daeng gets them back up. Rain, the camp card and the old hand-drawn camp skip it. */
-const GPASS={next:0,t0:-1,k:null,dir:1,fz:[]};
+const GPASS={next:0,t0:-1,k:null,dir:1,fz:[],tc:null};
 function ghostPass(G,t,mood,L,PPL){if(L.lineup||L.shelter||L.fbKey!=="art")return null;
   const force=typeof window!=="undefined"&&window.__ghostNow;if(force){window.__ghostNow=0;GPASS.next=t;}
-  if(!GPASS.next)GPASS.next=t+40000+Math.random()*50000;
+  if(!GPASS.next)GPASS.next=t+40000+Math.random()*50000;if(GPASS.t0<0&&mood==="night"&&t>GPASS.next-15000)for(const k of ["krasue","phiphong"])sheetFor({id:k,sprite:k}); /* fetched before it runs in */
   if(GPASS.t0<0){if(t<GPASS.next||(mood!=="night"&&!force))return null;
     const FB=fbStore(L),ok=PPL.filter(q=>FB[q.f.id]&&FB[q.f.id].pos&&!(FB[q.f.id].act==="run"&&FB[q.f.id].onTrack));if(!ok.length){GPASS.next=t+20000;return null;}
     GPASS.t0=t;GPASS.k=Math.random()<.55?"krasue":"phiphong";GPASS.dir=Math.random()<.5?1:-1;
     GPASS.fz=ok.sort(()=>Math.random()-.5).slice(0,Math.min(2,ok.length)).map(q=>q.f.id);
+    GPASS.tc=!L.area&&typeof tcPlan==="function"?tcPlan(G,force):null;if(GPASS.tc){GPASS.dir=1;CTALK.cur={sk:tcTalk(GPASS.tc,GPASS.k),si:0};CTALK.i=0;CTALK.t0=t+250;return tcFrame(0,t);}
     const yell=GPASS.k==="krasue"?["ก…กระสือ!!!","หัวลอยได้!!"]:["ผีโป่ง!!!","แม่จ๋า!!"],sk=GPASS.fz.map((id,i)=>["F"+i,yell[i]]);
     sk.push(["c",GPASS.k==="krasue"?"ลุก ๆ! แค่กระสือผ่านมาเอง!":"ลุก ๆ! ผีโป่งวิ่งไปแล้ว!"]);
     if(G.gh&&G.gh.shrine&&mood==="night")sk.push(["t","พวกนั้นไม่ใช่เพื่อนข้านะ"]);
     CTALK.cur={sk,si:0};CTALK.i=0;CTALK.t0=t+1400;}
-  const e=t-GPASS.t0;if(e>11000){GPASS.t0=-1;GPASS.next=t+60000+Math.random()*60000;return null;}
+  const e=t-GPASS.t0;if(GPASS.tc&&e<TC_END){if(L.area)return null;return tcFrame(e,t);}if(GPASS.tc||e>11000){GPASS.tc=null;GPASS.t0=-1;GPASS.next=t+60000+Math.random()*60000;return null;}
   const dur=GPASS.k==="krasue"?6500:4800,u=e/dur,vis=u<1?(GPASS.k==="krasue"?{k:"krasue",x:GPASS.dir>0?-30+u*380:350-u*380,y:96+Math.sin(e/300)*6,h:40}:{k:"phiphong",x:GPASS.dir>0?-30+u*380:350-u*380,y:178,h:46}):null;
   return {vis,dir:GPASS.dir,fz:GPASS.fz,down:id=>GPASS.fz.includes(id)&&e>1200&&e<9600,lying:id=>e>2600+GPASS.fz.indexOf(id)*500};}
 /* v1.91.380 (Man: "make the camp feel alive — Kru Daeng and the others saying funny things, Nang Tani at night with everyone jumping, festival lines too").
@@ -826,7 +828,7 @@ function campTalk(ctx,G,t,S,P,POS,mood,L){
   if(!CTALK.cur){if(!CTALK.t0)CTALK.t0=t;if(t-CTALK.t0<CTALK.wait)return false;const pk=talkPick(G,POS,mood,L);if(!pk){CTALK.t0=t;CTALK.wait=4000;return false;}CTALK.cur=pk;CTALK.i=0;CTALK.t0=t;}
   if(CTALK.cur&&t<CTALK.t0)return false;
   while(CTALK.cur.sk[CTALK.i]&&!CTALK.cur.sk[CTALK.i][1])CTALK.i++;if(CTALK.i>=CTALK.cur.sk.length){CTALK.cur=null;CTALK.wait=3000;return false;}
-  const sk=CTALK.cur.sk,[sp,tx0]=sk[CTALK.i],dur=Math.min(4400,2300+tx0.length*55);
+  const sk=CTALK.cur.sk,[sp,tx0,du]=sk[CTALK.i],dur=du||Math.min(4400,2300+tx0.length*55);
   if(t-CTALK.t0>dur){CTALK.i++;CTALK.t0=t;if(CTALK.i>=sk.length){CTALK.cur=null;CTALK.wait=3200+Math.random()*2600;return false;}return true;}
   const id=sp==="x"?CTALK.cur.hurt:CTALK_WHO[sp]||sp;let at=sp==="s"?POS.s&&(POS.s[CTALK.cur.si]||POS.s[0]):sp==="c"?POS.c:sp==="d"?POS.d:sp==="t"?POS.t:POS[id];
   if(!at)return false;

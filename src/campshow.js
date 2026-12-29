@@ -94,7 +94,7 @@ function csWinFx(ctx,S,SH,G){const v=SH.t-SH.wt;if(v<0||v>5600)return;
 const csLine=(SH)=>SH&&SH.win&&SH.wt&&(SH.hold||SH.t<SH.wt+5200)?SH.win:null;
 /* after the cheering everybody walks off from where she stood */
 function csLeave(SH){if(!SH||!SH.win||SH.hold||SH.left||SH.t<SH.wt+5200)return;SH.left=1;for(const id in CSH.ln||{})CAMP_FB[id]=Object.assign(CAMP_FB[id]||{},{pos:CSH.ln[id].slice(),act:null,with:null,end:0,ar:0,arE:SH.t+30000});CSH.ln=null;}
-const CS_SAY=["ว้าว!","เย้!","สวยจัง!","สุดยอด!"];
+const CS_SAY=["ว้าว!","เย้!","สวยจัง!","สุดยอด!"],CS_WIN=["เย้!","แชมป์!","ชนะแล้ว!","สุดยอด!"];
 
 /* ---------- the sky ---------- */
 const CA_XF=5200,CA_M={};

@@ -6931,7 +6931,52 @@ canvas.campcv{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-co
 .cbgo i{order:2;width:8px;height:14px;background:#ffd34d;clip-path:polygon(0 0,29% 0,29% 14%,57% 14%,57% 29%,86% 29%,86% 43%,100% 43%,100% 57%,86% 57%,86% 71%,57% 71%,57% 86%,29% 86%,29% 100%,0 100%);animation:cbgo 1.1s steps(2) infinite}.cbgo.b i{transform:scaleX(-1);animation:none}@keyframes cbgo{50%{translate:2px 0}}
 .cbgo.nw::before{content:"";position:absolute;right:-5px;top:-5px;width:10px;height:10px;background:#ff4d5e;box-shadow:0 0 0 2px #15102a}
 .cvbox:has(.cbgo.b)>.tripvan{display:none}@media(prefers-reduced-motion:reduce){.cbgo i{animation:none}}
-@media (max-height:480px) and (orientation:landscape){.modal.m-showcase{grid-template-columns:auto minmax(0,1fr);grid-auto-rows:auto;column-gap:18px;align-content:start}.m-showcase>h2{grid-column:1/-1}.m-showcase>.cc3{grid-column:1;grid-row:2/span 6;height:calc(100vh - 96px);height:calc(100dvh - 96px);margin:0 0 0 6px}.m-showcase>:not(h2):not(.cc3):not(.xbtn){grid-column:2;min-width:0}.m-showcase .ccrow{justify-content:flex-start}}
+@media (max-height:480px) and (orientation:landscape){.modal.m-showcase{grid-template-columns:auto minmax(0,1fr);grid-auto-rows:auto;column-gap:18px;align-content:start}.m-showcase>h2{grid-column:1/-1}.m-showcase>:not(h2):not(.ccstage):not(.xbtn){grid-column:2;min-width:0}.m-showcase .ccrow{justify-content:flex-start}}
+
+/* v1.91.578: an update told in pictures */
+.wn2 ul.wnp{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}.m-whatsnew .wn2 ul.wnp li,.wn2 ul.wnp li{display:flex;flex-direction:column;gap:0;padding:0 0 7px!important;border:0;background:#1a1330;box-shadow:0 0 0 2px #0d0818,inset 0 -3px 0 #3d2f66;min-width:0}.wn2 .wnp li b,.wn2 .wnp li small{text-align:center;width:100%}.wnp li img{display:block;width:100%;height:auto;aspect-ratio:12/7;object-fit:cover}.wn2 .wnp li b{font-size:15.5px;line-height:1.25;padding:7px 9px 0;text-wrap:balance}.wn2 .wnp li small{font-size:13.5px;line-height:1.35;padding:1px 9px 0}
+@media (min-width:761px),(max-height:480px) and (min-width:640px){.m-whatsnew .wn2:not(.rgs) ul.wnp,.wn2 ul.wnp{grid-template-columns:1fr 1fr 1fr!important}.m-whatsnew:has(.wnp){max-width:780px}}
+@media (max-height:700px){.wnp li img{aspect-ratio:2/1}.wn2 .wnp li b{font-size:14.5px;padding-top:5px}.wn2 .wnp li small{font-size:13px}.m-whatsnew .wn2 ul.wnp{gap:6px!important}.m-whatsnew .wn2 ul.wnp li{padding-bottom:4px!important}}
+@media (max-width:639px) and (max-height:790px){.wnp li img{aspect-ratio:2/1}.m-whatsnew:has(.wnp) .wn2f{display:none}}
+@media (max-width:639px){.m-whatsnew:has(.wnp){width:min(420px,calc(100vw - 16px))!important;max-width:none!important}}
+@media (max-height:480px) and (min-width:640px){.wnp li img{aspect-ratio:16/5}.m-whatsnew:has(.wnp) .wn2l{display:none}.m-whatsnew:has(.wnp) .wnp{margin-top:8px!important}.wn2 .wnp li b{padding-top:3px}.m-whatsnew:has(.wnp) .mfoot{margin-top:6px}.m-whatsnew:has(.wnp) .wn2h img{width:40px;height:40px}}
+
+/* v1.91.578: making the camp card your own (campcard.js) */
+.ccstage{position:relative}.cctool{position:absolute;top:2px;z-index:5;display:grid;justify-items:center;gap:3px;min-width:48px;padding:7px 6px 5px;font:inherit;color:#fff;background:#3a2f66;border:0;box-shadow:0 0 0 2px #0d0818,inset 0 2px 0 #7e6cc4,inset 0 -3px 0 #241b46,0 3px 0 2px #0d0818;cursor:pointer}.cctool:active{transform:translateY(2px)}.cctool.l{left:0}.cctool.r{right:0}.cctool.r2{right:0;top:66px}.cctool.on{background:#4a3a8c;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #ffd34a}.ccmx{height:22px;font:700 13px/22px "Chakra Petch",sans-serif;font-style:normal;color:#ffd34a;letter-spacing:.02em}.cctool b{font-size:12.5px;line-height:1.2}
+.ccdice{width:22px;height:22px;background:radial-gradient(circle,#c8283c 2.4px,#0000 2.8px) -5.5px -5.5px/11px 11px,#fff;box-shadow:0 0 0 2px #0d0818;background:linear-gradient(#c8283c,#c8283c) 4px 4px/4px 4px no-repeat,linear-gradient(#c8283c,#c8283c) 14px 4px/4px 4px no-repeat,linear-gradient(#c8283c,#c8283c) 9px 9px/4px 4px no-repeat,linear-gradient(#c8283c,#c8283c) 4px 14px/4px 4px no-repeat,linear-gradient(#c8283c,#c8283c) 14px 14px/4px 4px no-repeat,#fff}
+.ccfull{width:22px;height:22px;background:linear-gradient(#ffd34a,#ffd34a) 0 0/9px 4px no-repeat,linear-gradient(#ffd34a,#ffd34a) 0 0/4px 9px no-repeat,linear-gradient(#ffd34a,#ffd34a) 100% 0/9px 4px no-repeat,linear-gradient(#ffd34a,#ffd34a) 100% 0/4px 9px no-repeat,linear-gradient(#ffd34a,#ffd34a) 0 100%/9px 4px no-repeat,linear-gradient(#ffd34a,#ffd34a) 0 100%/4px 9px no-repeat,linear-gradient(#ffd34a,#ffd34a) 100% 100%/9px 4px no-repeat,linear-gradient(#ffd34a,#ffd34a) 100% 100%/4px 9px no-repeat}
+.m-showcase .ccopts{gap:0;min-width:0}.cctabs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;min-width:0}.cctabs button{font:inherit;font-size:.92rem;font-weight:700;padding:.5rem .1rem;color:#c9bfe6;background:#221a40;border:0;box-shadow:inset 0 0 0 2px #0d0818,inset 0 4px 0 #3a2f66;cursor:pointer}.cctabs button[aria-selected=true]{color:#fff;background:#352a62;box-shadow:inset 0 0 0 2px #0d0818,inset 0 4px 0 #ffd34a}
+.ccpane{height:134px;display:grid;align-content:center;gap:.5rem;padding:.5rem .4rem;background:#352a62;box-shadow:inset 0 0 0 2px #0d0818;min-width:0;overflow:hidden}
+.ccchip.tx{font-size:.88rem;padding:.48rem .62rem}.cclab{font-size:.85rem;color:#c9bfe6;margin-right:.1rem}
+.ccfs{display:flex;gap:.45rem;overflow-x:auto;padding:.2rem .2rem .25rem;scrollbar-width:none;-webkit-overflow-scrolling:touch;justify-content:safe center}.ccfs::-webkit-scrollbar{display:none}
+.ccf{flex:none;position:relative;width:52px;padding:0;font:inherit;color:#fff;background:none;border:0;cursor:pointer;display:grid;justify-items:center;gap:2px}.ccf img{width:46px;height:46px;object-fit:cover;box-shadow:0 0 0 2px #0d0818;filter:grayscale(1) brightness(.55)}.ccf b{font-size:12.5px;line-height:1.5;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a79cc8}
+.ccf i{position:absolute;right:0;top:-3px;width:17px;height:17px;background:#120c24;box-shadow:0 0 0 2px #0d0818}.ccf.on i{background:linear-gradient(#fff,#fff) 3px 8px/3px 3px no-repeat,linear-gradient(#fff,#fff) 5px 10px/3px 3px no-repeat,linear-gradient(#fff,#fff) 8px 7px/3px 4px no-repeat,linear-gradient(#fff,#fff) 11px 4px/3px 4px no-repeat,#2f9a55}
+.ccf.on img{filter:none;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #ffd34a}.ccf.on b{color:#fff}
+.ccfs.sm .ccf{width:36px}.ccfs.sm .ccf img{width:32px;height:32px;filter:none;opacity:.6}.ccfs.sm .ccf.on img{opacity:1}.ccf.tx{width:auto!important;padding:0 .55rem;height:32px;align-content:center;background:#f4ead8;box-shadow:0 0 0 2px #0d0818}.ccf.tx b{color:#1b1230;max-width:none}.ccf.tx.on{background:#4a3a8c;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #ffd34a}.ccf.tx.on b{color:#fff}
+.ccp{flex:none;width:58px;padding:0 0 3px;font:inherit;color:#c9bfe6;background:#241b46;border:0;box-shadow:0 0 0 2px #0d0818;cursor:pointer;display:grid;justify-items:center}.ccp img{width:52px;height:42px;object-fit:cover;object-position:50% 30%}.ccp b{font-size:12px;line-height:1.55}.ccp.on{background:#4a3a8c;color:#fff;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #ffd34a}.ccp.mix span{height:42px;display:grid;place-items:center;font-size:20px;font-weight:700;color:#ffd34a}
+.ccfs.po{gap:.55rem;padding-top:.15rem}.ccsays{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;max-height:120px;overflow-y:auto;padding:.15rem}.ccsays{gap:.3rem!important}.ccsays .ccchip{font-size:.78rem;line-height:1.2;padding:.2rem .45rem}
+.ccpane .ccthemes{padding:.25rem .2rem .3rem}.ccpane .ccth{width:36px;height:50px}
+.m-showcase .ccsave{margin-top:.55rem}
+.ccmax{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(10,6,24,.94)}.ccmax .cc3{position:relative;height:min(92vh,136vw);height:min(92dvh,136vw);aspect-ratio:1120/1560;perspective:1500px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.ccmax .cctool{top:auto;bottom:max(14px,env(safe-area-inset-bottom));right:14px;min-width:64px;padding:10px 12px}.ccmax .cctool b{font-size:15px}
+.m-showcase .cc3{height:min(48vh,460px)}
+@media (max-height:700px){.m-showcase .cc3{height:44vh}}
+@media (max-height:480px) and (orientation:landscape){.m-showcase>.ccstage{grid-column:1;grid-row:2/span 6}.m-showcase>.ccstage .cc3{height:calc(100vh - 100px);margin:0 56px}.m-showcase .ccpane{height:130px}}
+
+/* v1.91.578 (Man: "tap and a little popup comes up over it, the layout will be prettier"): the card is large; six tools under it, each opens a small tray */
+.m-showcase .cc3{height:min(55vh,500px)}.ccstage .cc3{transition:none;transform-origin:50% 0}.ccstage.up .cc3{transform:scale(.84)}.ccstage.up.jus .cc3{animation:ccup .22s cubic-bezier(.2,.9,.3,1.1)}@keyframes ccup{from{transform:scale(1)}}
+.ccdock{position:relative;display:grid;gap:.5rem;margin-top:.55rem;min-width:0}
+.ccface{display:grid;grid-template-columns:1fr 1fr;width:min(100%,260px);margin:0 auto;box-shadow:0 0 0 2px #0d0818}.ccface button{font:inherit;font-size:.92rem;font-weight:700;padding:.4rem;border:0;color:#c9bfe6;background:#221a40;cursor:pointer}.ccface button[aria-selected=true]{color:#1b1230;background:#ffd34a;box-shadow:inset 0 -3px 0 #c9961c}
+.cctools{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.cct{font:inherit;color:#fff;background:#3a2f66;border:0;padding:5px 0 4px;display:grid;justify-items:center;gap:2px;min-width:0;box-shadow:0 0 0 2px #0d0818,inset 0 2px 0 #7e6cc4,inset 0 -3px 0 #241b46,0 3px 0 2px #0d0818;cursor:pointer}.cct:active{transform:translateY(2px)}.cct.on{background:#5a48a8;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #ffd34a}
+.cct span{position:relative;height:30px;display:grid;place-items:center}.cct span>img{width:30px;height:30px;object-fit:cover}.cct span>img.ps{width:40px;height:32px;object-position:50% 25%}.cct span>img.th{width:21px;height:30px;image-rendering:pixelated}.cct em{font-style:normal;font-size:22px;line-height:1}.cct u{position:absolute;right:-9px;bottom:-3px;min-width:17px;padding:0 3px;text-decoration:none;font-size:12px;line-height:16px;font-weight:700;color:#1b1230;background:#ffd34a;box-shadow:0 0 0 2px #0d0818}.cct b{font-size:12.5px;line-height:1.4}
+.cctr{display:grid;place-items:center}.cctr svg{height:26px;width:auto;max-width:46px;display:block}.cctr.belt svg{height:auto;width:42px}
+.ccsheet{position:absolute;left:0;right:0;bottom:calc(100% - 38px);z-index:6}.ccsheet .ccpane{height:134px;background:#352a62;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #7e6cc4,0 0 0 6px #0d0818,0 10px 0 6px rgba(8,4,20,.45)}.ccsheet.in{animation:ccin .2s cubic-bezier(.2,.9,.3,1.2)}@keyframes ccin{from{transform:translateY(26px);opacity:0}}
+.ccx{position:absolute;right:-4px;top:-16px;z-index:2;width:34px;height:30px;border:0;background:#c8283c;box-shadow:0 0 0 2px #0d0818,inset 0 2px 0 #ff8a96,inset 0 -3px 0 #8a1426;cursor:pointer;display:grid;place-items:center}.ccx i{width:14px;height:14px;background:linear-gradient(45deg,#0000 42%,#fff 42% 58%,#0000 58%),linear-gradient(-45deg,#0000 42%,#fff 42% 58%,#0000 58%)}
+.ccf.t{width:60px}.ccf.t .cctr{height:46px;width:56px;background:#241b46;box-shadow:0 0 0 2px #0d0818;filter:grayscale(1) brightness(.6)}.ccf.t.on .cctr{filter:none;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #ffd34a}.ccf.t .cctr svg{height:34px;max-width:50px}.ccf.t .cctr.belt svg{height:auto;width:50px}
+.m-showcase .ccsave{margin-top:.6rem}
+@media (max-height:700px){.m-showcase .cc3{height:53vh}.ccstage.up .cc3{transform:scale(.8)}}
+@media (max-height:480px) and (orientation:landscape){.m-showcase>.ccstage .cc3{height:calc(100vh - 100px)}.ccstage.up .cc3{transform:none;animation:none}.ccsheet{position:relative;bottom:auto;order:2;margin-top:8px}.ccsheet .ccpane{height:128px}.cctools{order:1}.ccdock{margin-top:0}}
+@media (prefers-reduced-motion:reduce){.ccsheet.in,.ccstage.up.jus .cc3{animation:none}}
+.wnv{position:relative;display:block;overflow:hidden}.wnv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}.wnv video.on{opacity:1}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -14763,7 +14808,7 @@ function campYard(ctx,G,t,S,P,L){
      and they walk back in at dawn. Fighters, the coach and the pets stay. */
   const mood=L.mood||"day",ph=L.phase||0,POS={s:[]},GATE=[-14,158],late=Math.min(2,n);
   for(let i=0;i<n;i++){const look2=CHIBI.random(srng);if(L.two){if(mood==="night"||L.shelter){if(L.area)continue;}else if((n>=5&&i%4===3)!==!!L.area)continue;}
-    if(mood==="night"){if(i<n-late)continue;const j=i-(n-late),x=10+j*13,y=140+j*2;chib(look2,"s"+i,x,y,.72,false,Math.floor(t/700+j)%2);POS.s.push([x+9,y-2]);continue;}
+    if(mood==="night"){if(i<n-late)continue;const j=i-(n-late),K=L.fbKey==="art"&&typeof tcKid==="function"?tcKid(t,j):null,x=K?K.x:10+j*13,y=K?K.y:140+j*2;chib(look2,"s"+i,x,y,.72,!!K&&K.flip,Math.floor(t/(K&&K.mv?110:700)+j)%2);POS.s.push([x+9,y-2]);continue;}
     let x,y,flip=false,dy;
     if(i%3===0&&!L.area){const jab=Math.floor(t/220+i)%4;x=L.drill[0]+(i/3)*L.drill[1]+(jab===1?2:0);y=L.drill[2];dy=jab%2;}
     else{const w=wander(900+i,t+i*700,L.stu,3600+i*260);x=w.x;y=w.y;flip=w.flip;dy=w.moving?Math.floor(t/120)%2:Math.floor(t/500+i)%2;}
@@ -14809,22 +14854,23 @@ function campYard(ctx,G,t,S,P,L){
           for(let j=0;j<3;j++){const a=t/300+j*2.1;P(x+dir*16+Math.cos(a)*6,y-16+Math.sin(a)*2,1.5,1.5,"#ffd84a");}}});
         continue;}
       row="guard";fr=Math.floor(t/60)%4;flip=GP.dir<0?false:true;x+=Math.sin(t/25)*1.2;}
+    else if(GP&&GP.tc&&GP.near(p.f.id)){const m=tcNear(GP,p.f.id,fbStore(L)[p.f.id],t);x=m.x;y=m.y;flip=m.flip;row=m.row;fr=m.fr;} /* v1.91.578: tanichase.js */
     else{const m=campMove(G,p,t,L,POS,PPL,mood);x=m.x;y=m.y;flip=m.flip;row=m.row;fr=m.fr;}
-    POS[p.f.id]=[x,y-40];
+    POS[p.f.id]=[x,y-40];if(GP&&GP.tc&&GP.fz.includes(p.f.id))POS["F"+GP.fz.indexOf(p.f.id)]=[x,y-40];
     const f=p.f,hop=L.cheer&&!L.lineup&&(L.cheer.hop||!L.cheer.g)?Math.abs(Math.sin(t/160+p.pi))*6:typeof ctHop==="function"&&!L.lineup?ctHop(f.id,t):0,rr=hop?"win":row;D.push({y,f:()=>{ctx.imageSmoothingEnabled=true;const sh=sheetFor(f);drawFrame(ctx,sh,ROW[rr],fr,x*S,(y-hop)*S,46*S*ringK(f),flip);mask(sh,ROW[rr],fr,x*S,(y-hop)*S,46*S*ringK(f),flip);}});}
   if(typeof CT!=="undefined"&&!L.lineup&&ctx.canvas.dataset&&ctx.canvas.dataset.act==="campmenu")CT.pos=POS; /* v1.91.561: tap somebody in the camp picture (micro.js) */
   // birds cross the sky now and then
   {const bt=(t%14000)/14000;if(bt<.5){const bxp=-10+bt*2*340;for(let k=0;k<3;k++){const yy=26+k*5+Math.sin(t/200+k)*2,wing=Math.floor(t/160+k)%2;P(bxp-k*9,yy,2,1,"#1b1230");P(bxp-k*9-2,yy-wing,2,1,"#1b1230");P(bxp-k*9+2,yy-wing,2,1,"#1b1230");}}}
   /* v1.91.380 (Man: Nang Tani shows up at night and everyone jumps): once her shrine stands she drifts out beside it for part of the night */
-  if(mood==="night"&&L.taniAt&&G.gh&&G.gh.shrine&&ph>.18&&ph<.86&&!L.lineup){const [tx,ty]=L.taniAt,fade=Math.min(1,(ph-.18)/.06,(.86-ph)/.06),bob=Math.sin(t/600)*1.2,fr=Math.floor(t/260)%4;
+  if(GP&&GP.tc)tcDraw(ctx,S,P,t,GP,D,POS,L);else if(mood==="night"&&L.taniAt&&G.gh&&G.gh.shrine&&ph>.18&&ph<.86&&!L.lineup){const [tx,ty]=L.taniAt,fade=Math.min(1,(ph-.18)/.06,(.86-ph)/.06),bob=Math.sin(t/600)*1.2,fr=Math.floor(t/260)%4;
     POS.t=[tx,ty-40+bob];D.push({y:ty,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor({id:"tani",sprite:"tani"}),ROW.idle,fr,tx*S,(ty+bob)*S,44*S,true,.78*fade);}});}
-  if(GP&&GP.vis){const g=GP.vis;D.push({y:g.k==="krasue"?0:g.y,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,sheetFor({id:g.k,sprite:g.k}),ROW.walk,Math.floor(t/110)%4,g.x*S,g.y*S,g.h*S,GP.dir<0,g.k==="krasue"?.92:1);}});}
+  if(GP&&GP.vis){const g=GP.vis;D.push({y:g.k==="krasue"?0:g.y,f:()=>{ctx.imageSmoothingEnabled=true;const al=g.k==="krasue"?.92:1,gs=sheetFor({id:g.k,sprite:g.k}),gf=Math.floor(t/(g.back?60:110))%4;if(g.rot){ctx.save();ctx.translate(g.x*S,(g.y-g.h/2)*S);ctx.rotate(g.rot);drawFrame(ctx,gs,ROW.walk,gf,0,g.h/2*S,g.h*S,false,al);ctx.restore();}else drawFrame(ctx,gs,ROW.walk,gf,g.x*S,g.y*S,g.h*S,g.back?true:GP.dir<0,al);}});}
   (L.extra||[]).forEach(e=>D.push(e));if(L.pre)L.pre();
   D.sort((a,b)=>a.y-b.y).forEach(d=>d.f());
   if(L.post)L.post();
   const talking=!L.lineup&&(typeof ctDraw==="function"&&ctx.canvas.dataset&&ctx.canvas.dataset.act==="campmenu"&&ctDraw(ctx,t,S,P,POS)||campTalk(ctx,G,t,S,P,POS,mood,L));
   if(typeof hdPost==="function"&&!L.lineup)hdPost(ctx,t,S,P,POS);
-  if(!talking)for(const [x,y] of bubble){const tx=SAYS[bi%SAYS.length];ctx.save();ctx.font=`700 ${7*S}px "Chakra Petch",sans-serif`;const w=ctx.measureText(tx).width/S+6;
+  if(!talking&&!(typeof window!=="undefined"&&window.__campTalk===false))for(const [x,y] of bubble){const tx=SAYS[bi%SAYS.length];ctx.save();ctx.font=`700 ${7*S}px "Chakra Petch",sans-serif`;const w=ctx.measureText(tx).width/S+6;
     P(x-w/2,y-10,w,9,"#ffffff");P(x-1,y-1,2,2,"#ffffff");ctx.fillStyle="#1b1230";ctx.textAlign="center";ctx.fillText(tx,x*S,(y-3)*S);ctx.restore();}
 }
 /* v1.91.380 (Man: "people box in the same spot all day — I want them walking around: swapping partners in the ring, chatting here and there,
@@ -14894,19 +14940,20 @@ function campMove(G,p,t,L,POS,PPL,mood){const FB=fbStore(L),id=p.f.id,st=FB[id]|
 /* v1.91.383 (Man: "other ghosts flying past now and then — anyone in camp who sees one faints"): at night, every minute or two,
    a krasue drifts across the sky or a phi phong scurries across the yard. One or two fighters shriek, keel over with stars over their heads,
    and Kru Daeng gets them back up. Rain, the camp card and the old hand-drawn camp skip it. */
-const GPASS={next:0,t0:-1,k:null,dir:1,fz:[]};
+const GPASS={next:0,t0:-1,k:null,dir:1,fz:[],tc:null};
 function ghostPass(G,t,mood,L,PPL){if(L.lineup||L.shelter||L.fbKey!=="art")return null;
   const force=typeof window!=="undefined"&&window.__ghostNow;if(force){window.__ghostNow=0;GPASS.next=t;}
-  if(!GPASS.next)GPASS.next=t+40000+Math.random()*50000;
+  if(!GPASS.next)GPASS.next=t+40000+Math.random()*50000;if(GPASS.t0<0&&mood==="night"&&t>GPASS.next-15000)for(const k of ["krasue","phiphong"])sheetFor({id:k,sprite:k}); /* fetched before it runs in */
   if(GPASS.t0<0){if(t<GPASS.next||(mood!=="night"&&!force))return null;
     const FB=fbStore(L),ok=PPL.filter(q=>FB[q.f.id]&&FB[q.f.id].pos&&!(FB[q.f.id].act==="run"&&FB[q.f.id].onTrack));if(!ok.length){GPASS.next=t+20000;return null;}
     GPASS.t0=t;GPASS.k=Math.random()<.55?"krasue":"phiphong";GPASS.dir=Math.random()<.5?1:-1;
     GPASS.fz=ok.sort(()=>Math.random()-.5).slice(0,Math.min(2,ok.length)).map(q=>q.f.id);
+    GPASS.tc=!L.area&&typeof tcPlan==="function"?tcPlan(G,force):null;if(GPASS.tc){GPASS.dir=1;CTALK.cur={sk:tcTalk(GPASS.tc,GPASS.k),si:0};CTALK.i=0;CTALK.t0=t+250;return tcFrame(0,t);}
     const yell=GPASS.k==="krasue"?["ก…กระสือ!!!","หัวลอยได้!!"]:["ผีโป่ง!!!","แม่จ๋า!!"],sk=GPASS.fz.map((id,i)=>["F"+i,yell[i]]);
     sk.push(["c",GPASS.k==="krasue"?"ลุก ๆ! แค่กระสือผ่านมาเอง!":"ลุก ๆ! ผีโป่งวิ่งไปแล้ว!"]);
     if(G.gh&&G.gh.shrine&&mood==="night")sk.push(["t","พวกนั้นไม่ใช่เพื่อนข้านะ"]);
     CTALK.cur={sk,si:0};CTALK.i=0;CTALK.t0=t+1400;}
-  const e=t-GPASS.t0;if(e>11000){GPASS.t0=-1;GPASS.next=t+60000+Math.random()*60000;return null;}
+  const e=t-GPASS.t0;if(GPASS.tc&&e<TC_END){if(L.area)return null;return tcFrame(e,t);}if(GPASS.tc||e>11000){GPASS.tc=null;GPASS.t0=-1;GPASS.next=t+60000+Math.random()*60000;return null;}
   const dur=GPASS.k==="krasue"?6500:4800,u=e/dur,vis=u<1?(GPASS.k==="krasue"?{k:"krasue",x:GPASS.dir>0?-30+u*380:350-u*380,y:96+Math.sin(e/300)*6,h:40}:{k:"phiphong",x:GPASS.dir>0?-30+u*380:350-u*380,y:178,h:46}):null;
   return {vis,dir:GPASS.dir,fz:GPASS.fz,down:id=>GPASS.fz.includes(id)&&e>1200&&e<9600,lying:id=>e>2600+GPASS.fz.indexOf(id)*500};}
 /* v1.91.380 (Man: "make the camp feel alive — Kru Daeng and the others saying funny things, Nang Tani at night with everyone jumping, festival lines too").
@@ -15109,7 +15156,7 @@ function campTalk(ctx,G,t,S,P,POS,mood,L){
   if(!CTALK.cur){if(!CTALK.t0)CTALK.t0=t;if(t-CTALK.t0<CTALK.wait)return false;const pk=talkPick(G,POS,mood,L);if(!pk){CTALK.t0=t;CTALK.wait=4000;return false;}CTALK.cur=pk;CTALK.i=0;CTALK.t0=t;}
   if(CTALK.cur&&t<CTALK.t0)return false;
   while(CTALK.cur.sk[CTALK.i]&&!CTALK.cur.sk[CTALK.i][1])CTALK.i++;if(CTALK.i>=CTALK.cur.sk.length){CTALK.cur=null;CTALK.wait=3000;return false;}
-  const sk=CTALK.cur.sk,[sp,tx0]=sk[CTALK.i],dur=Math.min(4400,2300+tx0.length*55);
+  const sk=CTALK.cur.sk,[sp,tx0,du]=sk[CTALK.i],dur=du||Math.min(4400,2300+tx0.length*55);
   if(t-CTALK.t0>dur){CTALK.i++;CTALK.t0=t;if(CTALK.i>=sk.length){CTALK.cur=null;CTALK.wait=3200+Math.random()*2600;return false;}return true;}
   const id=sp==="x"?CTALK.cur.hurt:CTALK_WHO[sp]||sp;let at=sp==="s"?POS.s&&(POS.s[CTALK.cur.si]||POS.s[0]):sp==="c"?POS.c:sp==="d"?POS.d:sp==="t"?POS.t:POS[id];
   if(!at)return false;
@@ -16293,10 +16340,10 @@ function campArt(ctx,G,t){
   const YL={drill:[74,18,118],stu:[76,120,160,124],coach:[78,108,156,112],staff:[150,128,180,150],player:[150,132,300,152],dog:[10,162,300,170],hens:[164,126],ring:[178,80],bag:[bagX(0)-19,bbot+1],bags:nb>1?[[bagX(0)-19,bbot+1],[bagX(nb-1)+19,bbot+2,1]]:[[bagX(0)-19,bbot+1]],extra:EX,
     pet:k=>({cat:[60,120,140,128],dog:[150,140,200,150],rooster:[120,140,160,150],turtle:[60,150,130,154],otter:[150,150,250,156]})[k]};
   YL.mood=mood;YL.phase=campPhase();YL.fbKey="art";YL.two=cbOn(G)&&tkHome(ctx);YL.area=0;if(p.tani)YL.taniAt=[296,146]; /* v1.91.380 */
-  if(typeof window!=="undefined"&&window.__campLineup)YL.lineup=1;if(window.__campEmpty)YL.empty=1;if(SH){YL.cheer=csCheer(SH,0);const w=csLine(SH);if(w){YL.lineup=1;YL.win=w;}else csLeave(SH);if(YL.cheer)YL.says=CS_SAY;}
+  if(typeof window!=="undefined"&&window.__campLineup)YL.lineup=1;if(window.__campEmpty)YL.empty=1;if(SH){YL.cheer=csCheer(SH,0);const w=csLine(SH);if(w){YL.lineup=1;YL.win=w;}else csLeave(SH);if(YL.cheer)YL.says=w?CS_WIN:CS_SAY;}
   if(typeof dsOn==="function"&&dsOn(G))YL.says=["ฮึบ!","ครูครับ!",...DS_SAY,"อีกรอบ!"];
   if(RAIN)Object.assign(YL,{drill:[8,13,93],stu:[6,92,84,96],coach:[14,92,80,95],staff:[10,94,80,98],player:[20,94,84,98],shelter:[10,112,80,119],says:["ฝนตก~","เปียกหมด!","รอฝนหยุด"]});
-  YL.post=()=>{for(const e of EXL)e.f();EXL.length=0;caLight(ctx,S,t,mood,LIGHTS,p,XF);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);};
+  YL.over=null;YL.post=()=>{for(const e of EXL)e.f();EXL.length=0;caLight(ctx,S,t,mood,LIGHTS,p,XF);if(YL.over)YL.over();if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);};
   campYard(ctx,G,t,S,P,YL);};
   /* --- behind the hill --- */
   function cbDraw(){const X0=-320,own=k=>(p.F[k]||0)>0,rich=p.gl>=4,crest=x=>{const u=Math.max(0,1-x/52);return 71+Math.sin(x/19)*1.3+Math.sin(x/7+1)*.7+u*u*(3-2*u)*36;};
@@ -16466,6 +16513,63 @@ function dsGlass(ctx,G,t,S,IN,x0,top,sc,im,night){const g=DS_G[im.naturalHeight]
 function dsHaze(ctx,S,G,mood){if(!dsOn(G)||typeof ytIn==="function"&&ytIn(G,"pm25"))return;const n=mood==="night",g=ctx.createLinearGradient(0,30*S,0,116*S),c=n?"70,62,86":mood==="sunset"?"226,170,130":"226,208,178";g.addColorStop(0,`rgba(${c},0)`);g.addColorStop(.55,`rgba(${c},${n?.25:.42})`);g.addColorStop(1,`rgba(${c},${n?.4:.66})`);ctx.fillStyle=g;ctx.fillRect(0,30*S,320*S,86*S);}
 const DS_SAY=["แค่ก ๆ","ฝุ่นเยอะจัง","ใส่หน้ากากด้วย!"];
 
+/* v1.91.578 (Man, 29 Dec: "when Nang Tani is getting close to us, or was given an offering, and a ghost runs past the camp, she might come out and chase it off;
+   at first the kids are scared of her, later they come and say how pretty she is").
+   Lives inside the ghost pass of the camp picture (ghostPass in pixel.js). It only changes the picture: no stat, no reward.
+   Three stages, by closeness and by how often they have seen her do it (G.gh.ch): 0 the kids run from her too · 1 they peek · 2 they crowd round her. */
+const TC_HOME=[296,146],TC_X=132,TC_ME=164,TC_Y=168,TC_END=17200;
+const TC_SAY=[[
+ [["t","ออกไปจากค่ายข้า!"],["s","กรี๊ด! ตัวใหญ่กว่าเดิมอีก!"],["c","ไม่ต้องกลัว นั่นแม่ตานี มาช่วยเรา"],["t","…ข้าน่ากลัวขนาดนั้นเลยรึ"]],
+ [["t","ไปให้พ้น!"],["s","ผีอีกตนมาแล้ว! วิ่ง!!"],["c","เดี๋ยว! ตนนี้พวกเรา!"],["t","…ข้าอุตส่าห์หวีผมมา"]],
+ [["t","บังอาจนัก!"],["s","แม่จ๋า! พี่ผมยาวตีผี!"],["t","ข้าได้ยินนะ"],["s","แง้!!!"]]],
+[[["t","บอกแล้วไง ห้ามวิ่งในค่าย!"],["s","…เขาช่วยเราเหรอ"],["F0","ขะ…ขอบคุณนะคะ"],["t","ฮึ ข้าแค่รำคาญเสียง"]],
+ [["t","เจ้าอีกแล้วรึ!"],["s","พี่ตานี… ไม่ดุใช่ไหมครับ"],["t","ดุ …แต่ไม่ดุเจ้า"],["s","ค่อยยังชั่ว"]],
+ [["t","กลับบ้านเจ้าไป!"],["F0","ท่าฟาดเมื่อกี้ เท่มากเลยค่ะ"],["t","…เห็นด้วยรึ"],["c","สอนเด็กผมบ้างสิครับแม่ตานี"]]],
+[[["t","มาอีกแล้วรึ ไปเลย!"],["s","พี่ตานีสวยจัง!"],["F0","ผมสวยมาก ใช้อะไรสระคะ"],["t","…พูดใหม่อีกทีซิ"],["s","สวยจัง!!!"]],
+ [["t","อย่ามาทำเด็กข้าตกใจ!"],["s","พี่ตานีเก่งที่สุด!"],["s","สไบก็สวย!"],["t","ข้ารู้อยู่แล้ว …แต่พูดอีกก็ได้"]],
+ [["t","ชิ่ว! ไป!"],["F0","วันนี้พี่ตานีสวยกว่าเมื่อวานอีก"],["t","ผีไม่เปลี่ยนหน้าหรอกนะ"],["s","แต่สวยขึ้นจริง ๆ!"],["t","…อยู่คุยต่ออีกหน่อยก็ได้"]]]];
+const TC={last:-1};
+/* will she come this time? an offering this week makes sure of it */
+function tcPlan(G,force){const S=G.gh;if(!S||!S.shrine||S.sulk===1)return null;const tb=S.tb||0,n=S.ch||0,gift=S.giftW!=null&&S.giftW===gameWeek(G),p=gift?1:tb>=70?.9:tb>=40?.7:tb>=15?.45:0,w=typeof window!=="undefined"&&window.__tcStage;
+  if(w==null&&(Math.random()>=p||!p))return null;const s=w!=null?w:n>=7||n>=3&&tb>=60?2:n>=4||n>=2&&tb>=35?1:0;S.ch=n+1;let k=Math.floor(Math.random()*3);if(k===TC.last)k=(k+1)%3;TC.last=k;return {s,k,hit:0};}
+const tcTalk=(C,kind)=>{const y=kind==="krasue"?["ก…กระสือ!!!","หัวลอยได้!!"]:["ผีโป่ง!!!","แม่จ๋า!!"];return [["F0",C.s===2?"ผีมา! พี่ตานี ทางนี้!":y[0],2350],...TC_SAY[C.s][C.k].map(([a,b],i)=>[a,b,[2300,2700,2900,2500,2300][i]])];};
+const tcE=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+const tcKey=(K,e)=>{if(e<=K[0][0])return [K[0][1],0];for(let i=1;i<K.length;i++)if(e<K[i][0]){const a=K[i-1],b=K[i],u=(e-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*u,Math.abs(b[1]-a[1])>1?Math.sign(b[1]-a[1]):0];}return [K[K.length-1][1],0];};
+/* where the two late pupils are: j = 0,1 */
+const TC_KID=[[[250,10],[1500,84],[4700,84],[5900,4],[9800,4],[12000,34],[17100,10]],[[250,10],[1500,84],[6400,84],[7800,118],[15300,118],[17100,10]],[[250,10],[1500,84],[4500,84],[5600,126],[15300,126],[17100,10]]];
+function tcKid(t,j){const C=GPASS.t0>=0&&GPASS.tc;if(!C)return null;const e=t-GPASS.t0,[x,d]=tcKey(TC_KID[C.s],e-j*140);const s=e>1400&&e<4300||C.s===0&&e<11800?Math.sin(t/24+j*2)*.8:0,hop=C.s===2&&!d&&e>5600&&e<15100?Math.abs(Math.sin(t/140+j*1.7))*6:0;return {x:x+j*(C.s===2?12:13)+s,y:144+j*4-hop,flip:d?d<0:e>9800&&C.s===0?false:e>12500?true:false,mv:!!d};}
+/* the pass itself: who is where, e = ms since it began */
+function tcFrame(e,t){const C=GPASS.tc,k=GPASS.k,air=k==="krasue",gy=air?112+Math.sin(t/300)*4:178,hit=2750;let vis=null,sc=0;
+  if(e<2050)vis={x:-30+(TC_X+30)*tcE(e/2050)};else if(e<hit){vis={x:TC_X+Math.sin(t/22)*1.6};sc=1;}
+  else if(e<4500){const u=(e-hit)/1750;vis=air?{x:TC_X-190*Math.pow(u,.8),dy:-Math.sin(Math.min(1,u*1.2)*Math.PI)*26,rot:-u*11}:{x:TC_X-10-190*Math.pow(u,1.25),back:1};}
+  if(vis)Object.assign(vis,{k,y:gy+(vis.dy||0),h:air?40:46,sc});
+  /* she glides from the shrine, strikes, runs it out of the gate, comes back and stays to talk, then goes home */
+  const [x,d]=tcKey([[1150,TC_HOME[0]],[2500,TC_X+36],[2900,TC_X+30],[4100,34],[4500,34],[5700,TC_ME],[15400,TC_ME],[16900,TC_HOME[0]]],e),y=e<2500?TC_HOME[1]+(TC_Y-TC_HOME[1])*tcE((e-1150)/1100):e>15400?TC_Y+(TC_HOME[1]-TC_Y)*tcE((e-15400)/1300):TC_Y;
+  const row=e>2560&&e<3050?"punch":d?"walk":"idle",a=e<1150?0:Math.min(1,(e-1150)/250,(TC_END-200-e)/500),flip=e<4300?true:e<5700?false:e<15400?true:false;
+  return {vis,dir:1,fz:GPASS.fz,tc:C,e,tani:{x,y:y+Math.sin(t/420)*1.6,row,a:Math.max(0,a)*.94,flip,run:!!d,hit:e-hit},
+    down:id=>C.s===0&&GPASS.fz.includes(id)&&e>900&&e<10400,lying:id=>e>2100+GPASS.fz.indexOf(id)*500&&e<9900,near:id=>C.s>0&&GPASS.fz.includes(id)&&e>700&&e<15400};}
+/* the two fighters who saw it, from stage 1 on: frightened first, then they walk over to her */
+function tcNear(GP,id,st,t){const i=GP.fz.indexOf(id),e=GP.e,s=GP.tc.s,go=e>(s===2?4500:6200)+i*300,tx=TC_ME+26+i*24,ty=TC_Y+2-i*7,dt=Math.min(80,st.lt?t-st.lt:0);st.lt=t;st.act="go";st.end=t+1500;st.at=st.pos.slice();
+  if(!go)return {x:st.pos[0]+(e<4300?Math.sin(t/25+i)*1.1:0),y:st.pos[1],flip:st.pos[0]>TC_X,row:"guard",fr:Math.floor(t/(e<4300?60:260))%4};
+  const dx=tx-st.pos[0],dy=ty-st.pos[1],d=Math.hypot(dx,dy);if(d>2.5){const k=Math.min(1,.055*dt/d);st.pos[0]+=dx*k;st.pos[1]+=dy*k;return {x:st.pos[0],y:st.pos[1],flip:dx<0,row:"walk",fr:Math.floor(t/130)%4};}
+  const jump=s===2&&Math.floor(t/1300+i)%2;return {x:st.pos[0],y:st.pos[1]-(jump?Math.abs(Math.sin(t/140+i))*4:0),flip:true,row:jump?"win":"idle",fr:Math.floor(t/(jump?170:260))%4};}
+/* her, the banana leaf, the leaves in the air, the hearts */
+const TC_G=["#2f7a3c","#58b04a","#a4e05a"];
+function tcDraw(ctx,S,P,t,GP,D,POS,L){const T=GP.tani,tops=[];if(T.a<=0){if(!GP.vis||!GP.vis.sc)return;}POS.t=[T.x,T.y-40];
+  D.push({y:TC_Y+1,f:()=>{ctx.save();ctx.globalCompositeOperation="lighter";const g=ctx.createRadialGradient(T.x*S,(T.y-20)*S,0,T.x*S,(T.y-20)*S,34*S);g.addColorStop(0,`rgba(110,230,130,${.26*T.a})`);g.addColorStop(1,"rgba(110,230,130,0)");ctx.fillStyle=g;ctx.fillRect((T.x-34)*S,(T.y-54)*S,68*S,68*S);ctx.restore();
+    ctx.imageSmoothingEnabled=true;const sh=sheetFor({id:"tani",sprite:"tani"});if(T.run)for(let i=2;i;i--)drawFrame(ctx,sh,ROW[T.row],Math.floor(t/110)%4,(T.x+(T.flip?7:-7)*i)*S,T.y*S,46*S,T.flip,T.a*.16);drawFrame(ctx,sh,ROW[T.row],T.row==="punch"?T.hit<-60?1:2:Math.floor(t/(T.row==="walk"?110:260))%4,T.x*S,T.y*S,46*S,T.flip,T.a);
+    /* leaves follow her while she moves */L.over=()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,sh,ROW[T.row],T.row==="punch"?T.hit<-60?1:2:Math.floor(t/(T.row==="walk"?110:260))%4,T.x*S,T.y*S,46*S,T.flip,T.a*.5);for(const f of tops)f();};if(T.run)for(let i=0;i<7;i++){const u=(t/900+i/7)%1,x=T.x+(T.flip?1:-1)*(6+u*34),y=T.y-34+(i*13)%30+u*10+Math.sin(t/160+i)*2;ctx.globalAlpha=T.a*(1-u);P(x,y,3,1,TC_G[i%3]);P(x+1,y-1,2,1,TC_G[(i+1)%3]);ctx.globalAlpha=1;}}});
+  const h=T.hit,GX=TC_X,GY=GP.vis&&GP.vis.k==="krasue"?92:156;
+  if(h>-110&&h<620)tops.push(()=>{
+    if(h<240){const u=Math.max(0,Math.min(1,(h+110)/200)),n=16;for(let i=0;i<n;i++){const q=i/n;if(q>u)break;const a=-2.3+q*2.5,r=30,x=T.x-6-Math.cos(a+1.1)*r*.95,y=T.y-26+Math.sin(a+.7)*r*.9,w=2+Math.sin(q*3.14)*5;ctx.globalAlpha=Math.max(0,1-Math.max(0,h-90)/150);P(x-w/2,y-w/2,w,w,TC_G[1]);P(x-w/2,y-w/2,w,1,TC_G[2]);P(x-w/2+1,y+w/2-1,Math.max(1,w-1),1,TC_G[0]);}ctx.globalAlpha=1;}
+    if(h>=0&&h<130){for(const [a,b,w,k] of [[-9,-1,18,2],[-1,-9,2,18],[-5,-5,10,10]])P(GX+a,GY+b,w,k,"#ffffff");P(GX-3,GY-3,6,6,"#fff3a0");}
+    if(h>=0)for(let i=0;i<14;i++){const u=h/620,a=i*2.399,v=16+(i*7)%22,x=GX+Math.cos(a)*v*u*1.4,y=GY+Math.sin(a)*v*u+22*u*u;ctx.globalAlpha=1-u;P(x,y,i%3?2:3,i%3?2:1,i%4?TC_G[i%3]:"#ffffff");ctx.globalAlpha=1;}});
+  if(h>=0&&!GP.tc.hit){GP.tc.hit=1;if(ctx.canvas.dataset&&ctx.canvas.dataset.act==="campmenu"&&typeof UI!=="undefined"&&!UI.modal&&!UI.scene)try{AU.sfx("whup");}catch(e){}}
+  if(GP.vis&&GP.vis.sc)tops.push(()=>{const x=GP.vis.x+9,y=GP.vis.y-GP.vis.h-3;P(x-1,y-1,4,10,"#1b1230");P(x,y,2,5,"#ffd84a");P(x,y+6,2,2,"#ffd84a");});
+  if(GP.vis&&GP.vis.back)D.push({y:179,f:()=>{for(let i=0;i<6;i++){const u=(t/420+i/6)%1;ctx.globalAlpha=(1-u)*.7;P(GP.vis.x+8+u*24,176-u*7-(i%2)*2,2+u*3,2+u*2,"#e9dcc4");ctx.globalAlpha=1;}}});
+  if(GP.tc.s===2&&GP.e>6400&&GP.e<15300)tops.push(()=>{for(let i=0;i<4;i++){const u=(t/2100+i/4)%1,x=T.x-10+i*6+Math.sin(u*6+i)*3,y=T.y-46-u*20;ctx.globalAlpha=Math.min(1,u*6)*(1-u);const c=i%2?"#ff7fae":"#ff5a7a";P(x,y,2,2,c);P(x+3,y,2,2,c);P(x,y+1,5,2,c);P(x+1,y+3,3,1,c);P(x+2,y+4,1,1,c);ctx.globalAlpha=1;}
+    if(GP.e>9000)for(const a of [-5,3])P(T.x+a,T.y-29,2,1,"rgba(255,110,140,.75)");});}
+
 /* v1.91.578 (Man, 29 Dec: "find places for fun animation, make the effects more wow" → "put them in"): moments on the camp picture itself.
    1 something was built: the camera goes to the lot, the house rises out of the dust and pops, the kids run over and cheer
    2 the camp went up a level: a sweep of light turns the old buildings into the new ones
@@ -16562,7 +16666,7 @@ function csWinFx(ctx,S,SH,G){const v=SH.t-SH.wt;if(v<0||v>5600)return;
 const csLine=(SH)=>SH&&SH.win&&SH.wt&&(SH.hold||SH.t<SH.wt+5200)?SH.win:null;
 /* after the cheering everybody walks off from where she stood */
 function csLeave(SH){if(!SH||!SH.win||SH.hold||SH.left||SH.t<SH.wt+5200)return;SH.left=1;for(const id in CSH.ln||{})CAMP_FB[id]=Object.assign(CAMP_FB[id]||{},{pos:CSH.ln[id].slice(),act:null,with:null,end:0,ar:0,arE:SH.t+30000});CSH.ln=null;}
-const CS_SAY=["ว้าว!","เย้!","สวยจัง!","สุดยอด!"];
+const CS_SAY=["ว้าว!","เย้!","สวยจัง!","สุดยอด!"],CS_WIN=["เย้!","แชมป์!","ชนะแล้ว!","สุดยอด!"];
 
 /* ---------- the sky ---------- */
 const CA_XF=5200,CA_M={};
@@ -16647,16 +16751,64 @@ const CC_MOODS=[["day","☀️ กลางวัน"],["sunset","🌇 เย็
    The weather / line-up chips still make a posed card instead. Opened from elsewhere (settings, trophy room) there is no frame, so it stays posed. */
 function ccSnapTake(){UI.ccSnap=null;try{const cv=document.querySelector(".camp-wrap canvas.campcv");if(!cv||!cv.width||!cv.isConnected||cv.getBoundingClientRect().height<10)return;
   const c=document.createElement("canvas");c.width=cv.width;c.height=cv.height;c.getContext("2d").drawImage(cv,0,0);UI.ccSnap={cv:c,id:Date.now()};const o=ccOpt();o.snap=1;o.side=UI.campBack?1:0;}catch(e){UI.ccSnap=null;}}
-const ccOpt=()=>{UI.ccard=UI.ccard||{mood:"sunset",theme:"dex",side:0};return UI.ccard;};
+/* v1.91.578 (Man, 29 Dec: "tick who is on it, choose the poses, many ways to make it yours, but easy and tidy; a dice and an overview"):
+   five small tabs under the card, one row or two in each; the choices stay with the save (G.flags.cc) */
+const CC_DEF={mood:"sunset",theme:"dex",side:0,who:null,all:"win",pose:{},foil:"",say:0,face:0,tro:null,tab:"",pw:""};
+const ccOpt=()=>{if(!UI.ccard){const k=typeof G!=="undefined"&&G&&G.flags&&G.flags.cc||{};UI.ccard={...CC_DEF,...k,pose:{...(k.pose||{})}};}const o=UI.ccard;for(const k in CC_DEF)if(o[k]===undefined)o[k]=k==="pose"?{}:CC_DEF[k];return o;};
+const ccKeep=()=>{const o=ccOpt();if(G){G.flags=G.flags||{};G.flags.cc={mood:o.mood,theme:o.theme,side:o.side,who:o.who,all:o.all,pose:o.pose,foil:o.foil,say:o.say,face:o.face,tro:o.tro};}};
 const ccBack=()=>typeof cbOn==="function"&&typeof G!=="undefined"&&G&&cbOn(G); /* is there a yard behind yet? */
-function campCardHTML(){const o=ccOpt();if(!CC_THEMES[o.theme])o.theme="dex";
-  const chip=(act,v,lab,on,ttl)=>`<button class="ccchip${on?" on":""}" data-act="${act}" data-v="${v}" aria-pressed="${on}"${ttl?` title="${ttl}" aria-label="${ttl}"`:""}>${lab}</button>`;
+const ccNm=f=>f.canon?f.name:String(f.name||"").split(" ")[0],CC_MAX=12,ccAll=()=>roster(G).slice().sort((a,b)=>(b.lvl||0)-(a.lvl||0));
+const ccWho=()=>{const o=ccOpt(),A=ccAll();if(!o.who)return A.slice(0,o.side===2?CC_MAX:6);const L=o.who.map(id=>A.find(f=>f.id===id)).filter(Boolean);return L.length?L.slice(0,CC_MAX):A.slice(0,1);};
+const ccIsAll=o=>(o.side===2||!ccBack())&&ccWho().length>=Math.min(CC_MAX,ccAll().length); /* the overview: both yards, everybody */
+const CC_POSE=[["win","ชูมือ",1],["guard","ตั้งการ์ด",0],["punch","ต่อย",2],["knee","แทงเข่า",2],["walk","ก้าวเดิน",1],["idle","ยืนนิ่ง",0]];
+const ccPose=(o,f,i)=>{const k=o.pose[f.id]||o.all;return k==="mix"?CC_POSE[(i*2+hashStr(f.id))%5][0]:k;};
+const CC_SAY=["SIRICHAI MUAY THAI","ค่ายเล็ก ใจใหญ่","ซ้อมหนัก กินอิ่ม นอนหลับ","ล้มแล้วลุก ลุกแล้วสวน","สวยด้วย ศอกหนักด้วย","ใครไม่กลัว เจอกันบนเวที","ครอบครัวที่ต่อยกันทุกวัน","แชมป์อยู่ค่ายนี้"];
+const CC_FOIL=[["","ตามธีม"],["rainbow","รุ้ง"],["gold","ทอง"],["star","ดาว"],["none","ไม่มี"]];
+const CC_TABS=[["scene","ฉาก"],["who","นักมวย"],["pose","ท่า"],["tro","ถ้วย"],["theme","ธีม"],["say","คำ"]];
+/* the belts and cups, the same ones counted together, the biggest first; the player may pick which go in the case, in the order they are tapped */
+function ccTro(all){const LVR={national:0,region:1,province:2,district:3,local:4,gen:5},HG=[];try{for(const t of trophyItems()){if(t.kind==="cert")continue;const k=t.kind+"|"+t.title+"|"+(t.pal&&t.pal.b)+"|"+(t.pal&&t.pal.c);let g=HG.find(z=>z.k===k);if(!g)HG.push(g={k,t,n:0});g.n++;}}catch(e){}HG.sort((a,b)=>(LVR[a.t.lv]??9)-(LVR[b.t.lv]??9)||b.n-a.n);
+  const T=ccOpt().tro;if(all||!T)return HG;const L=T.map(k=>HG.find(g=>g.k===k)).filter(Boolean);return L.length?L:HG;}
+const ccTroSVG=t=>`<span class="cctr ${t.kind}">${trophySVG(t.kind,t.pal)}</span>`;
+const CC_PT={};function ccPoseArt(f,row,fr){const sh=sheetFor(f),k=f.id+row+(f.outfit||"")+(sh&&sh.src||"");if(CC_PT[k])return CC_PT[k];if(!sh||sh.complete===false||!(sh.naturalWidth||sh.width))return "";const c=document.createElement("canvas");c.width=112;c.height=104;const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";try{drawFrame(x,sh,ROW[row],fr,56,102,112,false);return CC_PT[k]=c.toDataURL();}catch(e){return "";}}
+function campCardHTML(){const o=ccOpt();if(!CC_THEMES[o.theme])o.theme="dex";const two=ccBack();if(!two&&o.side===1)o.side=0;
+  const chip=(act,v,lab,on,ttl,cl)=>`<button class="ccchip${on?" on":""}${cl?" "+cl:""}" data-act="${act}" data-v="${v}" aria-pressed="${on}"${ttl?` title="${ttl}" aria-label="${ttl}"`:""}>${lab}</button>`;
+  const W=ccWho(),A=ccAll(),face=f=>{const own=f.canon||f.id==="pailin"||f.id==="prod_B"||(typeof REGIONAL_IDS!=="undefined"&&REGIONAL_IDS.includes(f.id));return `<img src="${own?faceSrc(f.id,"happy"):ccPoseArt(f,"idle",0)}" alt="">`;};let P="";
+  if(o.tab==="scene")P=`${two?`<div class="ccrow">${[[0,"หน้าค่าย"],[1,"หลังค่าย"],[2,"ทั้งค่าย"]].map(([v,l])=>chip("ccside",v,l,o.side===v,"","tx")).join("")}</div>`:""}<div class="ccrow">${UI.ccSnap?chip("ccsnap","1","📸",!!o.snap,"ภาพค่ายตอนที่กดถ่าย"):""}${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],!o.snap&&o.mood===k,l.split(" ").slice(1).join(" "))).join("")}</div>`;
+  else if(o.tab==="who")P=`<div class="ccfs" data-keep="f">${A.map(f=>{const on=W.includes(f);return `<button class="ccf${on?" on":""}" data-act="ccwho" data-v="${f.id}" aria-pressed="${on}" aria-label="${esc(f.name)}">${face(f)}<i aria-hidden="true"></i><b>${esc(ccNm(f))}</b></button>`;}).join("")}</div><div class="ccrow">${chip("ccwho","*","ทุกคน",W.length>=Math.min(CC_MAX,A.length),"","tx")}${chip("ccwho","1","คนเดียว",W.length===1&&A.length>1,"","tx")}</div>`;
+  else if(o.tab==="pose"){if(o.pw&&!W.some(f=>f.id===o.pw))o.pw="";const f=W.find(q=>q.id===o.pw)||W[0],cur=o.pw?o.pose[o.pw]||o.all:o.all;
+    P=`<div class="ccfs sm" data-keep="p">${W.length>1?`<button class="ccf tx${o.pw?"":" on"}" data-act="ccpw" data-v="" aria-pressed="${!o.pw}"><b>ทุกคน</b></button>`:""}${W.map(q=>`<button class="ccf${o.pw===q.id||W.length===1?" on":""}" data-act="ccpw" data-v="${q.id}" aria-pressed="${o.pw===q.id}" aria-label="${esc(q.name)}">${face(q)}</button>`).join("")}</div>
+     <div class="ccfs po" data-keep="q">${CC_POSE.map(([k,l,fr])=>`<button class="ccp${cur===k?" on":""}" data-act="ccpose" data-v="${k}" aria-pressed="${cur===k}" aria-label="${l}"><img src="${ccPoseArt(f,k,fr)}" alt=""><b>${l}</b></button>`).join("")}${o.pw||W.length<2?"":`<button class="ccp mix${cur==="mix"?" on":""}" data-act="ccpose" data-v="mix" aria-pressed="${cur==="mix"}"><span aria-hidden="true">?!</span><b>คละท่า</b></button>`}</div>`;}
+  else if(o.tab==="theme")P=`<div class="ccthemes" id="ccthemes">${Object.entries(CC_THEMES).filter(([k,t])=>!t.need||t.need()).map(([k,t])=>`<button class="ccth${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}"><img src="${ccThumb(k)}" alt=""></button>`).join("")}</div><div class="ccrow"><span class="cclab">แสง</span>${CC_FOIL.map(([v,l])=>chip("ccfoil",v,l,(o.foil||"")===v,"","tx")).join("")}</div>`;
+  else if(o.tab==="tro"){const H=ccTro(1),on=ccTro();P=H.length?`<div class="ccfs tr" data-keep="t">${H.map(g=>{const i=o.tro?on.indexOf(g):-1,y=!o.tro||i>=0;return `<button class="ccf t${y?" on":""}" data-act="cctro" data-v="${H.indexOf(g)}" aria-pressed="${y}" aria-label="${esc(g.t.title)}">${ccTroSVG(g.t)}<i aria-hidden="true"></i><b>${g.n>1?"×"+g.n:""}</b></button>`;}).join("")}</div><div class="ccrow">${chip("cctro","*","ทั้งหมด",!o.tro,"","tx")}</div>`:`<p class="meta center">ยังไม่มีถ้วยหรือเข็มขัด</p>`;}
+  else if(o.tab==="say")P=`<div class="ccsays">${CC_SAY.map((t,i)=>chip("ccsay",i,t,o.say===i,"","tx")).join("")}</div>`;
+  const f0=W[0],k0=f0?ccPose(o,f0,0):"win",tr=ccTro()[0],
+    ico={scene:`<em>${(CC_MOODS.find(m=>m[0]===o.mood)||CC_MOODS[0])[1].split(" ")[0]}</em>`,who:f0?face(f0)+(W.length>1?`<u>${W.length}</u>`:""):"",pose:f0?`<img class="ps" src="${ccPoseArt(f0,k0,(CC_POSE.find(q=>q[0]===k0)||CC_POSE[0])[2])}" alt="">`:"",tro:tr?ccTroSVG(tr.t):"<em>🏆</em>",theme:`<img class="th" src="${ccThumb(o.theme)}" alt="">`,say:"<em>💬</em>"};
+  const open=!!o.tab&&!!P,jus=UI.ccJust;UI.ccJust=0;
   return `<h2>การ์ดอวดค่าย</h2>
-   <div class="cc3" id="cc3" role="img" aria-label="การ์ดค่ายมวย ปัดเพื่อหมุน แตะเพื่อพลิก"><div class="ccwait">กำลังวาดการ์ด…</div></div>${o.ltr?xshowHTML():""}
-   <div class="ccopts">
-    <div class="ccrow">${ccBack()?`<span class="ccseg">${chip("ccside","0","หน้าค่าย",!o.side)}${chip("ccside","1","หลังค่าย",!!o.side)}</span>`:""}${UI.ccSnap?chip("ccsnap","1","📸",!!o.snap,"ภาพค่ายตอนที่กดถ่าย"):""}${CC_MOODS.map(([k,l])=>chip("ccmood",k,l.split(" ")[0],!o.snap&&o.mood===k,l.split(" ").slice(1).join(" "))).join("")}</div>
-    <div class="ccthemes" id="ccthemes">${Object.entries(CC_THEMES).filter(([k,t])=>!t.need||t.need()).map(([k,t])=>`<button class="ccth${o.theme===k?" on":""}" data-act="cctheme" data-v="${k}" aria-pressed="${o.theme===k}" title="${t.name}" aria-label="${t.name}"><img src="${ccThumb(k)}" alt=""></button>`).join("")}</div></div>
-   <button class="btn primary ccsave" data-act="showcaseSave">💾 บันทึกด้านที่เห็น</button>${o.ltr?"":xshowHTML()}`;} /* v1.91.539: ltr = opened from Kru Daeng's letter — the send question sits right under the card, no scrolling */
+   <div class="ccstage${open?" up":""}${jus?" jus":""}"><button class="cctool l" data-act="ccdice" aria-label="สุ่มการ์ด"><i class="ccdice" aria-hidden="true"></i><b>สุ่ม</b></button><div class="cc3" id="cc3" role="img" aria-label="การ์ดค่ายมวย ปัดเพื่อหมุน แตะเพื่อพลิก"><div class="ccwait">กำลังวาดการ์ด…</div></div><button class="cctool r${ccIsAll(o)?" on":""}" data-act="ccall" aria-pressed="${ccIsAll(o)}" aria-label="ภาพรวม เห็นทั้งค่ายและทุกคน"><i class="ccmx" aria-hidden="true">MAX</i><b>ภาพรวม</b></button><button class="cctool r2" data-act="ccmax" aria-label="ดูการ์ดเต็มจอ"><i class="ccfull" aria-hidden="true"></i><b>เต็มจอ</b></button></div>${o.ltr?xshowHTML():""}
+   <div class="ccdock"><div class="ccface" role="tablist">${[["0","โปสเตอร์"],["1","แฟ้มค่าย"]].map(([v,l])=>`<button role="tab" aria-selected="${String(o.face?1:0)===v}" data-act="ccface" data-v="${v}">${l}</button>`).join("")}</div>
+   ${open?`<div class="ccsheet${jus?" in":""}" data-t="${o.tab}"><button class="ccx" data-act="cctab" data-v="" aria-label="ปิด"><i aria-hidden="true"></i></button><div class="ccpane">${P}</div></div>`:""}
+   <div class="cctools">${CC_TABS.map(([k,l])=>`<button class="cct${o.tab===k?" on":""}" data-act="cctab" data-v="${k}" aria-expanded="${o.tab===k}"><span>${ico[k]}</span><b>${l}</b></button>`).join("")}</div></div>
+   <button class="btn primary ccsave" data-act="showcaseSave">💾 บันทึกใบที่เห็น</button>${o.ltr?"":xshowHTML()}`;} /* v1.91.539: ltr = opened from Kru Daeng's letter — the send question sits right under the card, no scrolling */
+/* turned by hand or by the two buttons, the buttons always say which side is up */
+const ccFaceUI=()=>{const v=ccSide(),o=ccOpt();if(o.face===v)return;o.face=v;ccKeep();document.querySelectorAll(".ccface button").forEach(b=>b.setAttribute("aria-selected",String(+b.dataset.v===v)));};
+const CC_ACT=({ /* joined to ACT in campui.js: this file loads before ui.js */
+ cctab:d=>{const o=ccOpt(),was=!!o.tab;o.tab=d.v===o.tab?"":d.v||"";UI.ccJust=was!==!!o.tab?1:0;AU.sfx("ui");render();},
+ ccface:d=>{if(ccSide()!==+d.v)ccFlip();},
+ cctro:d=>{const o=ccOpt(),H=ccTro(1);if(d.v==="*")o.tro=null;else{const k=(H[+d.v]||{}).k;if(!k)return;if(!o.tro)o.tro=[k];else if(o.tro.includes(k)){if(o.tro.length<2)o.tro=null;else o.tro=o.tro.filter(q=>q!==k);}else o.tro=[...o.tro,k];}ccKeep();AU.sfx("ui");render();},
+ ccwho:d=>{const o=ccOpt(),A=ccAll();let L=ccWho().map(f=>f.id);if(d.v==="*")L=null;else if(d.v==="1")L=[L[0]];else if(L.includes(d.v)){if(L.length<2){toast("ต้องมีอย่างน้อย 1 คน");return;}L=L.filter(i=>i!==d.v);}else{if(L.length>=CC_MAX){toast("ใส่ได้สูงสุด 12 คน");return;}L.push(d.v);}
+  if(L===null)L=A.length<=6?null:A.slice(0,CC_MAX).map(f=>f.id);o.who=L;ccKeep();AU.sfx("ui");render();},
+ ccpw:d=>{ccOpt().pw=d.v||"";AU.sfx("ui");render();},
+ ccpose:d=>{const o=ccOpt();if(o.pw)o.pose[o.pw]=d.v;else{o.all=d.v;o.pose={};}ccKeep();AU.sfx("ui");render();},
+ ccall:()=>{const o=ccOpt();if(ccIsAll(o)){const b=UI.ccPrev||{side:0,who:null};o.side=b.side;o.who=b.who;}else{UI.ccPrev={side:o.side,who:o.who};o.side=ccBack()?2:0;o.snap=0;o.who=ccAll().slice(0,CC_MAX).map(f=>f.id);}ccKeep();CC3.to+=360;AU.sfx("whup");render();},
+ ccfoil:d=>{ccOpt().foil=d.v||"";ccKeep();AU.sfx("ui");render();},ccsay:d=>{ccOpt().say=+d.v||0;ccKeep();AU.sfx("ui");render();},
+ ccmood:d=>{const o=ccOpt();o.mood=d.v;o.snap=0;ccKeep();AU.sfx("ui");render();},ccsnap:()=>{if(UI.ccSnap){ccOpt().snap=1;render();}},cctheme:d=>{ccOpt().theme=d.v;ccKeep();AU.sfx("ui");render();},
+ ccside:d=>{const o=ccOpt(),n=+d.v||0;if(o.side!==n){o.side=n;o.snap=0;ccKeep();CC3.to+=360;AU.sfx("whup");}render();},
+ /* the dice: who is on the card stays as chosen, everything else is thrown */
+ ccdice:()=>{const o=ccOpt(),pick=a=>a[Math.floor(Math.random()*a.length)],T=Object.keys(CC_THEMES).filter(k=>k!==o.theme&&(!CC_THEMES[k].need||CC_THEMES[k].need()));o.theme=pick(T);o.mood=pick(CC_MOODS)[0];o.snap=0;o.side=ccBack()?pick([0,0,1,2]):0;o.all=pick(["win","win","mix","guard","punch","knee","mix"]);o.pose={};o.foil=pick(["","","","rainbow","gold","star"]);o.say=Math.floor(Math.random()*CC_SAY.length);
+  if(Math.random()<.5&&ccTro(1).length>1){const H=ccTro(1).map(g=>g.k).sort(()=>Math.random()-.5);o.tro=H.slice(0,1+Math.floor(Math.random()*Math.min(5,H.length)));}else o.tro=null;ccKeep();CC3.to+=720;AU.sfx("whup");buzz(14);render();},
+ ccmax:()=>{if(!CC3.D||document.querySelector(".ccmax"))return;const e=document.createElement("div");e.className="ccmax";e.innerHTML='<div class="cc3"></div><button class="cctool" aria-label="ปิด"><b>ปิด</b></button>';document.body.appendChild(e);const c=e.firstChild;CC3.big=c;ccBuild(c);AU.sfx("whup");
+  const off=()=>{e.remove();CC3.big=null;removeEventListener("keydown",esc1,true);const m=document.getElementById("cc3");if(m&&CC3.D)ccBuild(m);},esc1=q=>{if(q.key==="Escape"){q.stopPropagation();off();}};e.lastChild.onclick=q=>{q.stopPropagation();off();};e.onclick=q=>{q.stopPropagation();if(q.target===e)off();};addEventListener("keydown",esc1,true);}});
 /* v1.91.469 (Man, 15 Dec: "send the camp card to Discord from the game — private, some players are shy"):
    the card goes to Coach Daeng only (a staff-only Discord room, never a public one) through the game server.
    First send gives ✦130 (same reward as the XCAMP code, never both); every sender is in the 5 Jan draw — winners get their prize in the game. */
@@ -16687,7 +16839,7 @@ async function xshowSend(){if(xshowBusy||!G||!xshowOn())return;xshowBusy=1;rende
     return;}
   render();AU.sfx("miss");
   toast(res.st===429?"เพิ่งส่งไปไม่นาน ส่งการ์ดใหม่ได้อีกครั้งในอีกไม่กี่ชั่วโมงนะ":res.st===0?"ส่งไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง":"ครูแดงยังรับการ์ดไม่ได้ตอนนี้ ลองใหม่ทีหลังนะ");}
-const ccWaitImg=im=>new Promise(r=>{if(!im||(im.complete&&im.naturalWidth)||im.complete)return r();im.addEventListener("load",r,{once:true});im.addEventListener("error",r,{once:true});setTimeout(r,2500);});
+const ccWaitImg=im=>new Promise(r=>{if(!im||im.complete!==false)return r(); /* a drawn sheet is a canvas: nothing to wait for */im.addEventListener("load",r,{once:true});im.addEventListener("error",r,{once:true});setTimeout(r,2500);});
 /* v1.92 (Man): the pill shows the relationship — heart level and the step on her ladder — not injuries */
 function ccStatus(f){let lv=1,lab="";try{lv=heartLv(f).lv||1;}catch(e){}try{lab=relLabel(G,f,null,true)||"";}catch(e){}
   const lover=(G.lovers||[]).includes(f.id)||(G.romance&&G.romance===f.id);
@@ -16699,12 +16851,12 @@ function ccPortrait(e){return new Promise(res=>{if(typeof MGRP==="undefined"||!G
 const CC_QR="111111101100010011011111001111111|100000101101110010101111101000001|101110100011100001010010101011101|101110101011101110011000101011101|101110100100101001001010101011101|100000100010010000111110101000001|111111101010101010101010101111111|000000001000000001101001100000000|101101110111101001110100001001011|100110010001101010111001001101101|110100101001001011001011110111011|000010000110011000111000101101010|111111101111000000100011110111010|111100001100000011100000100101110|101111101100110111000110001110000|111011010010110010111111111011100|011100110011010100010111011011100|110000000011111101001001111011001|001111110010100111001000110110110|001000011011000110001010111010011|101000110111100100100101110001101|110101000110011101100001001000101|001000100000001010101001110100011|010101000101000010011001100101011|101110100010000101000001111110000|000000001110101101010001100011000|111111101110011000011011101010010|100000101100001010011111100011110|101110100101101101001111111110100|101110101110011001101101000100101|101110101100010000100010101101100|100000100001110111111000110111001|111111101110011111110100001010100",CC_LINK="manmercy.github.io/muay-thai-moe";
 
 /* ---------- the drawing ---------- */
-const ccKey=()=>{const o=ccOpt();return [o.mood,o.theme,o.side?1:0,o.snap&&UI.ccSnap?UI.ccSnap.id:0,G.week||0,campLevel(G)].join("|");};
+const ccKey=()=>{const o=ccOpt();return [o.mood,o.theme,o.side,o.snap&&UI.ccSnap?UI.ccSnap.id:0,G.week||0,campLevel(G),ccWho().map(f=>f.id+":"+(o.pose[f.id]||o.all)).join(),o.foil,o.say,(o.tro||[]).join("~")].join("|");};
 /* the camp, front or back, as the live picture draws it with the chosen weather. The fighters stand in front of the picture, so the yard is drawn without them */
-function ccScene(o,W,H,side,mood){if(side===(o.side?1:0)&&o.snap&&UI.ccSnap&&UI.ccSnap.cv){const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(UI.ccSnap.cv,0,0,W,H);return Promise.resolve(c);}
+function ccScene(o,W,H,side,mood,full){if(side===(o.side===1?1:0)&&o.snap&&UI.ccSnap&&UI.ccSnap.cv){const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(UI.ccSnap.cv,0,0,W,H);return Promise.resolve(c);}
   return new Promise(res=>{const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");let n=0;
-  const step=()=>{const keep=[window.__campMood,window.__campSide,window.__campEmpty,window.__xsl],tk=window.__campTalk;window.__campTalk=false;window.__campMood=mood||o.mood;window.__campSide=side;window.__campEmpty=1;window.__xsl=.52; /* v1.91.318 (Man): a night camp card during the Christmas event always catches Santa's sleigh mid-sky */
-    try{x.clearRect(0,0,W,H);for(let i=0;i<3;i++)drawCamp(x,G,61000+i*40);}finally{[window.__campMood,window.__campSide,window.__campEmpty,window.__xsl]=keep;window.__campTalk=tk;}
+  const step=()=>{const keep=[window.__campMood,window.__campSide,window.__campEmpty,window.__xsl],tk=window.__campTalk;window.__campTalk=false;window.__campMood=mood||o.mood;window.__campSide=side;window.__campEmpty=full?0:1;window.__xsl=.52;const FB=full&&typeof CAMP_FB!=="undefined"?{...CAMP_FB}:null,GN=full&&typeof GPASS!=="undefined"?{...GPASS}:null;if(FB){for(const k in CAMP_FB)delete CAMP_FB[k];if(typeof campPeople==="function"){const L=campPeople(G),n=L.length,lo=full===2;L.forEach((p,i)=>{const at=[30+(i+.5)/n*262,lo?131+(i%2)*9:148+(i%3)*11];CAMP_FB[p.f.id]={pos:at.slice(),at,act:"shadow",end:9e9,here:true,onTrack:false,with:null};});}}if(GN)Object.assign(GPASS,{t0:-1,next:9e9,tc:null}); /* v1.91.318 (Man): a night camp card during the Christmas event always catches Santa's sleigh mid-sky */
+    try{x.clearRect(0,0,W,H);for(let i=0;i<3;i++)drawCamp(x,G,61000+i*40);}finally{if(FB){for(const k in CAMP_FB)delete CAMP_FB[k];Object.assign(CAMP_FB,FB);}if(GN)Object.assign(GPASS,GN);[window.__campMood,window.__campSide,window.__campEmpty,window.__xsl]=keep;window.__campTalk=tk;}
     if((mood||o.mood)==="night"){x.save();x.globalCompositeOperation="color-dodge";x.fillStyle="rgba(120,116,170,.42)";x.fillRect(0,0,W,H);x.restore();} /* a night that still reads on a small screen */
     if((c.__caOn&&(!side||c.__caBk))||++n>40||(typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp))res(c);else setTimeout(step,80);};step();});}
 /* the cloth of the card: every theme has its own weave, in blocks of u */
@@ -16734,10 +16886,11 @@ const CC_TH={};function ccThumb(k){if(CC_TH[k])return CC_TH[k];try{const T=CC_TH
 const CC_ST=["....11....","....11....","...1111...","1111111111",".11111111.","..111111..","..111111..",".1111.111.",".11.....1.","1.........","1........."];
 /* both faces of the card, each in two sheets: what lies flat and what stands off the paper; and where the foil goes */
 async function campCardFaces(o){const T=CC_THEMES[o.theme]||CC_THEMES.dex;try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}
-  const R=roster(G).slice().sort((a,b)=>(b.lvl||0)-(a.lvl||0)).slice(0,6),pets=(G.pets||[]).slice(0,6),two=ccBack(),s0=two&&o.side?1:0;await Promise.all(R.map(f=>ccWaitImg(sheetFor(f))));
-  const [sc0,sc1,face]=await Promise.all([ccScene(o,960,540,s0),ccScene(o,960,540,two?1-s0:0,two?null:o.mood==="night"?"day":"night"),ccPortrait("smile")]);
+  const R=o.list||ccWho(),pets=(G.pets||[]).slice(0,6),two=ccBack(),s0=two&&o.side===1?1:0,big=o.side===2&&two;await Promise.all(R.map(f=>ccWaitImg(sheetFor(f))));
+  const sk=[o.mood,s0,big?1:0,o.snap&&UI.ccSnap?UI.ccSnap.id:0,G.week||0,G.season||0,campLevel(G),Object.values(G.fac||{}).join("")].join("|"),keep=CC3.sc&&CC3.sc.k===sk?CC3.sc:null,sc0=keep?keep.v[0]:await ccScene(o,960,540,s0),sc2=keep?keep.v[1]:big?await ccScene(o,960,540,1):null,sb0=keep?keep.v[2]:await ccScene(o,960,540,s0,null,big?2:1),sb2=keep?keep.v[3]:big?await ccScene(o,960,540,1,null,2):null,face=keep?keep.v[4]:await ccPortrait("smile");if(!keep)CC3.sc={k:sk,v:[sc0,sc2,sb0,sb2,face]}; /* one after the other: they share the walkers */
+  const own=f=>f.canon||f.id==="pailin"||f.id==="prod_B"||(typeof REGIONAL_IDS!=="undefined"&&REGIONAL_IDS.includes(f.id)),fIm=R.map(f=>{if(!own(f))return null;const i=new Image();i.src=faceSrc(f.id,"happy");return i;});await Promise.all(fIm.map(ccWaitImg));
   const petIm=pets.map(p=>{const i=new Image();try{i.src=petIcon(p.k);}catch(e){}return i;});await Promise.all(petIm.map(ccWaitImg));
-  const LVR={national:0,region:1,province:2,district:3,local:4,gen:5},HG=[];try{for(const t of trophyItems()){if(t.kind==="cert")continue;const k=t.kind+"|"+t.title+"|"+(t.pal&&t.pal.b)+"|"+(t.pal&&t.pal.c);let g=HG.find(z=>z.k===k);if(!g)HG.push(g={k,t,n:0});g.n++;}}catch(e){}HG.sort((a,b)=>(LVR[a.t.lv]??9)-(LVR[b.t.lv]??9)||b.n-a.n);
+  const HG=ccTro();
   const X0=CC_X,Y0=CC_Y,M=T.m,name=(G.player&&G.player.name)||"ผู้จัดการ",yr=Math.max(1,G.season||1),lv=campLevel(G);
   const sheet=()=>{const c=document.createElement("canvas");c.width=CC_W;c.height=CC_H;const x=c.getContext("2d");const B=(X,Y,w,h,col)=>{x.fillStyle=col;x.fillRect(Math.round(X),Math.round(Y),Math.round(w),Math.round(h));};
     const box=(X,Y,w,h,fill,u)=>{u=u||6;x.fillStyle=fill;x.fillRect(X+u,Y,w-2*u,h);x.fillRect(X,Y+u,w,h-2*u);};
@@ -16756,43 +16909,61 @@ async function campCardFaces(o){const T=CC_THEMES[o.theme]||CC_THEMES.dex;try{if
   const cx0=X0+CC_BW/2;
   /* ---- the face ---- */
   const F=sheet(),P=sheet(),HY=Y0+52,SY=HY+150;paper(F);
-  F.plate(X0+150,HY,CC_BW-196,116,.94);F.txt(`ค่ายมวยของ ${name}`,X0+230,HY+64,54,"#ffffff","left",700,540);F.txt("SIRICHAI MUAY THAI",X0+232,HY+98,25,M[0],"left",700,350);
+  F.plate(X0+150,HY,CC_BW-196,116,.94);F.txt(`ค่ายมวยของ ${name}`,X0+230,HY+64,54,"#ffffff","left",700,540);F.txt(CC_SAY[o.say]||CC_SAY[0],X0+232,HY+99,o.say?28:25,M[0],"left",700,400);
   {const s=lv>5?lv:5,k=lv>5?3:4;for(let i=0;i<Math.min(s,10);i++){const X=X0+CC_BW-72-(Math.min(s,10)-i)*(k*11),Y=HY+72;CC_ST.slice(0,9).forEach((r,j)=>[...r].forEach((b,a)=>{if(b==="1")F.B(X+a*k,Y+j*k,k,k,i<lv?j<3?"#fffbe0":M[1]:"rgba(255,255,255,.16)");}));}F.txt((window.LANG==="en"?"YEAR ":"ปีที่ ")+yr,X0+CC_BW-72,HY+48,34,M[0],"right",700);}
-  pic(F,sc0,SY);
+  const duo=(q,a,b2,Y,PH)=>{const {x,B,box}=q,bh=(PH-10)/2,cy=128+(321-bh)*.6;box(X0+30,Y-10,CC_BW-60,PH+20,"#120c22",8);box(X0+33,Y-7,CC_BW-66,PH+14,M[1],8);B(X0+42,Y-7,CC_BW-84,3,M[0]);x.imageSmoothingEnabled=false;x.drawImage(a,0,cy,960,bh,X0+40,Y,960,bh);x.drawImage(b2,0,cy,960,bh,X0+40,Y+PH-bh,960,bh);B(X0+36,Y+bh,968,10,M[1]);B(X0+36,Y+bh,968,3,M[0]);x.strokeStyle="rgba(18,12,34,.9)";x.lineWidth=4;x.strokeRect(X0+40,Y,960,bh);x.strokeRect(X0+40,Y+PH-bh,960,bh);};
+  const PH=big?652:540;if(big)duo(F,sc0,sc2,SY,652);else pic(F,sc0,SY);
   /* the crest with the camp's level, standing off the card */
-  {const cx=X0+108,cy=HY+56,k=16;P.disc(cx,cy,96,"#120c22");P.disc(cx,cy,88,M[2]);P.disc(cx,cy,82,M[1]);P.disc(cx-6,cy-8,72,M[0]);P.disc(cx,cy,72,T.pl);for(let i=0;i<16;i++){const a=i/16*6.283;P.B(cx+Math.cos(a)*77-4,cy+Math.sin(a)*77-4,8,8,i%2?"#fff":M[2]);}const s=String(lv),w=csTW(s,k);P.x.save();csText(P.x,s,cx-w/2,cy-18,k,M[2]);csText(P.x,s,cx-w/2,cy-24,k,M[1]);P.x.beginPath();P.x.rect(cx-80,cy-24,160,k*2);P.x.clip();csText(P.x,s,cx-w/2,cy-24,k,M[0]);P.x.restore();csText(P.x,"LV",cx-csTW("LV",6)/2,cy-58,6,"#fff");}
+  const crest=(P,cx,cy)=>{const k=16;P.disc(cx,cy,96,"#120c22");P.disc(cx,cy,88,M[2]);P.disc(cx,cy,82,M[1]);P.disc(cx-6,cy-8,72,M[0]);P.disc(cx,cy,72,T.pl);for(let i=0;i<16;i++){const a=i/16*6.283;P.B(cx+Math.cos(a)*77-4,cy+Math.sin(a)*77-4,8,8,i%2?"#fff":M[2]);}const s=String(lv),w=csTW(s,k);P.x.save();csText(P.x,s,cx-w/2,cy-18,k,M[2]);csText(P.x,s,cx-w/2,cy-24,k,M[1]);P.x.beginPath();P.x.rect(cx-80,cy-24,160,k*2);P.x.clip();csText(P.x,s,cx-w/2,cy-24,k,M[0]);P.x.restore();csText(P.x,"LV",cx-csTW("LV",6)/2,cy-58,6,"#fff");};crest(P,X0+108,HY+56);
   /* the fighters: a line across the front, taller than the picture's edge */
-  const FY=SY+540+276,n=R.length;if(n){
-    const x=F.x;for(let j=0;j<5;j++){x.fillStyle=`rgba(0,0,0,${.12})`;x.beginPath();x.ellipse(cx0,FY-4,CC_BW*.45-j*24,34-j*5,0,0,7);x.fill();}
-    const ord=R.map((f,i)=>({f,i,s:(i%2?-1:1)*Math.ceil(i/2)})),gap=Math.min(180,(CC_BW-370)/Math.max(1,n-1)),off=n%2?0:-gap/2;ord.sort((a,b)=>Math.abs(b.s)-Math.abs(a.s));
-    for(const {f,s} of ord){const X=cx0+s*gap+(n%2?0:-off),y=FY-Math.abs(s)*12,sh=sheetFor(f),kk=(sh.naturalWidth||sh.width||512)/512,hh=kk>=2?384:384,t=document.createElement("canvas");t.width=460;t.height=430;const z=t.getContext("2d");z.imageSmoothingEnabled=kk>=2;z.imageSmoothingQuality="high";try{drawFrame(z,sh,ROW.win,Math.abs(s)%2?1:2,230,400,hh,s>0);}catch(e){}
-      const o2=document.createElement("canvas");o2.width=460;o2.height=430;const w=o2.getContext("2d");w.drawImage(t,0,0);w.globalCompositeOperation="source-in";w.fillStyle="#fff";w.fillRect(0,0,460,430);for(let a=0;a<16;a++)P.x.drawImage(o2,X-230+Math.cos(a/16*6.283)*6,y-400+Math.sin(a/16*6.283)*6);P.x.drawImage(t,X-230,y-400);}
+  const n=R.length,FY=big?SY+PH+196:SY+540+276;if(n){
+    const x=F.x;for(let j=0;j<5;j++){x.fillStyle="rgba(0,0,0,.12)";x.beginPath();x.ellipse(cx0,FY-4,CC_BW*.45-j*24,34-j*5,0,0,7);x.fill();}
+    /* the first one stands in the middle; more than six make two rows, the second a step back */
+    const nb=n>6?Math.ceil(n/2):0,rows=nb?[R.slice(n-nb),R.slice(0,n-nb)]:[R],solo=n===1;
+    rows.forEach((L,ri)=>{const m=L.length,far=nb&&!ri,K=(far?.8:nb?.86:n===6?.94:1)*(big?nb?.8:.8:1),ord=L.map((f,i)=>({f,s:(i%2?-1:1)*Math.ceil(i/2)})),gap=Math.min(far?170:180,(CC_BW-370*K)/Math.max(1,m-1)),off=m%2?0:gap/2;ord.sort((a,b)=>Math.abs(b.s)-Math.abs(a.s));
+      for(const {f,s} of ord){const px=ord.length%2?s*gap:s*gap+off,X=cx0+(m%2?px:px),y=FY-Math.abs(px)/gap*10-(far?big?92:118:0),sh=sheetFor(f),kk=(sh.naturalWidth||sh.width||512)/512,pk=CC_POSE.find(q=>q[0]===ccPose(o,f,R.indexOf(f)))||CC_POSE[0],hh=384*K,t=document.createElement("canvas");t.width=460;t.height=430;const z=t.getContext("2d");z.imageSmoothingEnabled=kk>=2||K!==1;z.imageSmoothingQuality="high";try{drawFrame(z,sh,ROW[pk[0]],pk[0]==="win"&&!(Math.abs(s)%2)?2:pk[2],230,400,hh,px>0);}catch(e){}
+        const o2=document.createElement("canvas");o2.width=460;o2.height=430;const w=o2.getContext("2d");w.drawImage(t,0,0);w.globalCompositeOperation="source-in";w.fillStyle="#fff";w.fillRect(0,0,460,430);for(let a=0;a<16;a++)P.x.drawImage(o2,X-230+Math.cos(a/16*6.283)*6,y-400+Math.sin(a/16*6.283)*6);P.x.drawImage(t,X-230,y-400);if(far){P.x.save();P.x.globalAlpha=.16;w.fillStyle=T.pl;w.fillRect(0,0,460,430);P.x.drawImage(o2,X-230,y-400);P.x.restore();}}});
     /* names on a ribbon */
-    const RW=Math.min(CC_BW-84,n*170+30),ry=FY+6;P.plate(cx0-RW/2,ry,RW,62,1,8);R.map((f,i)=>({f,s:(i%2?-1:1)*Math.ceil(i/2)})).sort((a,b)=>a.s-b.s).forEach(({f},i)=>{const X=cx0-RW/2+15+(RW-30)*(i+.5)/n,w=(RW-30)/n-10;P.txt(f.name,X,ry+30,27,"#fff","center",700,w);P.txt("Lv."+(f.lvl||1),X,ry+53,20,M[0],"center",700,w);});}
+    const N=nb?R.slice():R.map((f,i)=>({f,s:(i%2?-1:1)*Math.ceil(i/2)})).sort((a,b)=>a.s-b.s).map(q=>q.f),RW=nb?CC_BW-84:Math.max(300,Math.min(CC_BW-84,n*170+30)),ry=FY+6;P.plate(cx0-RW/2,ry,RW,62,1,8);
+    if(nb){const c=Math.ceil(n/2);N.forEach((f,i)=>{const w=(RW-30)/c,X=cx0-RW/2+15+w*(i%c+.5);P.txt(ccNm(f),X,ry+27+(i>=c?28:0),23,i>=c?M[0]:"#fff","center",700,w-8);});}
+    else N.forEach((f,i)=>{const X=cx0-RW/2+15+(RW-30)*(i+.5)/n,w=(RW-30)/n-10;P.txt(ccNm(f),X,ry+30,27,"#fff","center",700,w);P.txt("Lv."+(f.lvl||1),X,ry+53,20,M[0],"center",700,w);});}
   /* trophies in a lit case, numbers, and the way to the game */
-  const TY=FY+104,QW=176,LW=CC_BW-84-QW-22,LX=X0+42;F.plate(LX,TY,LW,142,.95);{const g=F.x.createLinearGradient(0,TY,0,TY+142);g.addColorStop(0,"rgba(255,230,160,.30)");g.addColorStop(1,"rgba(255,230,160,0)");F.x.fillStyle=g;F.x.fillRect(LX+8,TY+4,LW-16,120);const sh=TY+112;F.B(LX+10,sh,LW-20,10,M[1]);F.B(LX+10,sh,LW-20,3,M[0]);F.B(LX+10,sh+10,LW-20,5,M[2]);
-    const wd=g=>Math.max(...(TROPHY_PX[g.t.kind]||[""]).map(r=>r.length));let ps=6,tot=()=>HG.reduce((a,g)=>a+wd(g)*ps+26,0);if(tot()>LW-60)ps=5;if(tot()>LW-60)ps=4;let list=HG.slice(),more=0;while(list.length&&list.reduce((a,g)=>a+wd(g)*ps+26,0)>LW-110)more+=list.pop().n;let xx=LX+LW/2-list.reduce((a,g)=>a+wd(g)*ps+26,-26)/2-(more?30:0);
-    if(!list.length)F.txt("รอถ้วยใบแรก",LX+LW/2,TY+74,28,"rgba(255,255,255,.6)","center",700);
-    for(const g of list){const rows=TROPHY_PX[g.t.kind];if(!rows)continue;const w=wd(g)*ps,h=rows.length*ps;rows.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!==".")F.B(xx+i*ps,sh-h+j*ps,ps,ps,g.t.pal[ch]||"#fff");}));if(g.n>1){F.txt("×"+g.n,xx+w+4,sh-h+16,24,"#fff","center",700,60,"#120c22");}xx+=w+26;}if(more)F.txt("+"+more,xx+8,sh-16,32,M[0],"left",700);}
+  const kase=(F,LX,TY,LW,H)=>{F.plate(LX,TY,LW,H,.95);const g0=F.x.createLinearGradient(0,TY,0,TY+H);g0.addColorStop(0,"rgba(255,230,160,.30)");g0.addColorStop(1,"rgba(255,230,160,0)");F.x.fillStyle=g0;F.x.fillRect(LX+8,TY+4,LW-16,H-22);const sh=TY+H-30;F.B(LX+10,sh,LW-20,10,M[1]);F.B(LX+10,sh,LW-20,3,M[0]);F.B(LX+10,sh+10,LW-20,5,M[2]);
+    const wd=g=>Math.max(...(TROPHY_PX[g.t.kind]||[""]).map(r=>r.length));let ps=H>130?6:5,tot=()=>HG.reduce((a,g)=>a+wd(g)*ps+26,0);if(tot()>LW-60)ps=5;if(tot()>LW-60)ps=4;let list=HG.slice(),more=0;while(list.length&&list.reduce((a,g)=>a+wd(g)*ps+26,0)>LW-110)more+=list.pop().n;let xx=LX+LW/2-list.reduce((a,g)=>a+wd(g)*ps+26,-26)/2-(more?30:0);
+    if(!list.length)F.txt("รอถ้วยใบแรก",LX+LW/2,TY+H*.52,28,"rgba(255,255,255,.6)","center",700);
+    for(const g of list){const rows=TROPHY_PX[g.t.kind];if(!rows)continue;const w=wd(g)*ps,h=rows.length*ps;rows.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!==".")F.B(xx+i*ps,sh-h+j*ps,ps,ps,g.t.pal[ch]||"#fff");}));if(g.n>1){F.txt("×"+g.n,xx+w+4,sh-h+16,24,"#fff","center",700,60,"#120c22");}xx+=w+26;}if(more)F.txt("+"+more,xx+8,sh-16,32,M[0],"left",700);};
+  const TY=FY+(big?92:104),QW=176,LW=CC_BW-84-QW-22,LX=X0+42;kase(F,LX,TY,LW,142);
   {const y=TY+162,st=[["ชื่อเสียง",(G.rep||0).toFixed(0)],["นักเรียน",students(G)],["เกียรติยศ",(G.honors||[]).length]],w=(LW-2*16)/3;st.forEach(([l,v],i)=>{const X=LX+i*(w+16);F.plate(X,y,w,84,.95);F.txt(String(v),X+w-18,y+58,46,"#fff","right",700,w*.45);F.txt(l,X+18,y+54,26,M[0],"left",700,w*.5);});}
   {const X=X0+CC_BW-42-QW;F.plate(X,TY,QW,246,.95);const Q=CC_QR.split("|"),qs=4,qw=33*4,qx=X+(QW-qw)/2,qy=TY+22;F.B(qx-12,qy-12,qw+24,qw+24,"#fff");Q.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==="1")F.B(qx+i*qs,qy+j*qs,qs,qs,"#141020");}));F.txt("สแกนเล่นฟรี",X+QW/2,TY+196,25,"#fff","center",700,QW-16);F.txt("Muay Thai Moe",X+QW/2,TY+224,18,M[0],"center",700,QW-16);}
   if(typeof xmasOn==="function"&&xmasOn())F.txt("#MuayThaiMoeXmas",cx0,Y0+CC_BH-34,20,"#fff","center",700,500,"#120c22"); /* Man (3 Dec 2026): the event hashtag rides on shared cards */
-  /* ---- the back ---- */
-  const K=sheet(),L=sheet();paper(K);const BY=Y0+66;K.plate(X0+42,BY,CC_BW-84,150,.94);K.txt(name,X0+330,BY+66,56,"#fff","left",700,390);K.txt(window.LANG==="en"?"CAMP MANAGER":"ผู้จัดการค่าย",X0+332,BY+100,26,M[0],"left",700,380);K.txt("manmercy.github.io/muay-thai-moe",X0+332,BY+130,20,"rgba(255,255,255,.75)","left",600,400);
-  if(face){const fw=290,fh=fw*face.naturalHeight/face.naturalWidth,sh=face.naturalHeight*.52;L.x.save();L.x.beginPath();L.x.rect(0,0,CC_W,BY+148);L.x.clip();L.x.imageSmoothingEnabled=true;L.x.imageSmoothingQuality="high";L.x.drawImage(face,0,0,face.naturalWidth,sh,X0+44,BY+150-fh*.52,fw,fh*.52);L.x.restore();}
-  else if(G.avatar&&typeof CHIBI!=="undefined"){try{const ch=CHIBI.canvasFor(G.avatar,{dy:0}),sc=6;L.x.imageSmoothingEnabled=false;L.x.drawImage(ch,X0+190-ch.width*sc/2,BY+146-ch.height*sc,ch.width*sc,ch.height*sc);}catch(e){}}
-  ccGlove(L,T,X0+CC_BW-140,BY+62,yr);
-  const BS=BY+178;pic(K,sc1,BS);
-  {const y0=BS+566,nr=Math.max(1,Math.ceil(n/2)),rh=Math.min(134,Math.floor((Y0+CC_BH-74-y0-12-(pets.length?176:0))/nr)),cw=(CC_BW-84-20)/2;K.plate(X0+42,y0,CC_BW-84,nr*rh+12,.95);R.forEach((f,i)=>{const X=X0+52+(i%2)*(cw+4),y=y0+6+Math.floor(i/2)*rh;K.x.save();K.x.beginPath();K.x.rect(X,y+2,118,rh-4);K.x.clip();K.x.imageSmoothingEnabled=true;K.x.imageSmoothingQuality="high";try{drawFrame(K.x,sheetFor(f),ROW.idle,1,X+60,y+rh+34,168,false);}catch(e){}K.x.restore();
-      const r=f.rec||{w:0,l:0,d:0};const my=(rh-104)/2;K.txt(f.name,X+126,y+38+my,32,"#fff","left",700,cw-260);K.txt(`${r.w}-${r.l}`,X+cw-24,y+38+my,28,M[0],"right",700,110);K.txt("Lv."+(f.lvl||1),X+126,y+70+my,24,M[0],"left",700,90);const [st,sc]=ccStatus(f);K.x.font=K.FONT(19);const tw=Math.min(cw-240,K.x.measureText(st).width+22);K.box(X+196,y+48+my,tw,30,sc,4);K.txt(st,X+196+tw/2,y+70+my,19,"#fff","center",700,tw-12);});
-    const py=y0+nr*rh+40,ph=Y0+CC_BH-52-py;if(pets.length&&ph>96){const h=Math.min(140,ph);K.plate(X0+42,py,CC_BW-84,h,.95);const slot=(CC_BW-104)/pets.length;pets.forEach((p,i)=>{const X=X0+52+slot*(i+.5),fy=py+h-46;let d=false;try{K.x.imageSmoothingEnabled=true;d=typeof petHub==="function"&&petHub(K.x,p.k,X,fy,1,0,false,p.k==="otter"?3.6:2.4);}catch(e){}if(!d){try{K.x.imageSmoothingEnabled=false;K.x.drawImage(petIm[i],X-34,fy-52,68,52);}catch(e){}}K.txt(p.name||"",X,py+h-14,24,"#fff","center",700,slot-20);});}}
+  /* ---- the back: the camp file. Who runs it, the whole camp with everyone in it, a small card for each fighter, the case, the pets and the numbers (v1.91.578, Man: "I like this one too, make it prettier") ---- */
+  const K=sheet(),L=sheet();paper(K);const BY=Y0+58,BH=172,IX=X0+42,IW=CC_BW-84;K.plate(IX,BY,IW,BH,.94);
+  {const x=K.x,cx=IX+140,cy=BY+BH*.62;x.save();x.beginPath();x.rect(IX+8,BY+6,284,BH-12);x.clip();const g=x.createLinearGradient(IX,0,IX+290,0);g.addColorStop(0,M[1]);g.addColorStop(1,T.pl);x.globalAlpha=.75;x.fillStyle=g;x.fillRect(IX,BY,292,BH);x.fillStyle=M[0];for(let i=0;i<14;i++){const a=i/14*6.283;x.globalAlpha=.22;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*320,cy+Math.sin(a)*320);x.lineTo(cx+Math.cos(a+.22)*320,cy+Math.sin(a+.22)*320);x.fill();}x.globalAlpha=1;x.restore();K.B(IX+290,BY+8,4,BH-16,M[1]);}
+  if(face){const fw=300,fh=fw*face.naturalHeight/face.naturalWidth,kk=.56,sh=face.naturalHeight*kk;L.x.save();L.x.beginPath();L.x.rect(0,0,CC_W,BY+BH-3);L.x.clip();L.x.imageSmoothingEnabled=true;L.x.imageSmoothingQuality="high";const dx=IX-6,dy=BY+BH-fh*kk;L.x.shadowColor="rgba(10,6,24,.55)";L.x.shadowBlur=14;L.x.drawImage(face,0,0,face.naturalWidth,sh,dx,dy,fw,fh*kk);L.x.restore();}
+  else if(G.avatar&&typeof CHIBI!=="undefined"){try{const ch=CHIBI.canvasFor(G.avatar,{dy:0}),sc=6;L.x.imageSmoothingEnabled=false;L.x.drawImage(ch,IX+140-ch.width*sc/2,BY+BH-4-ch.height*sc,ch.width*sc,ch.height*sc);}catch(e){}}
+  K.txt(name,IX+316,BY+66,58,"#fff","left",700,240);K.txt(window.LANG==="en"?"CAMP MANAGER":"ผู้จัดการค่าย",IX+318,BY+104,28,M[0],"left",700,240);K.txt(CC_SAY[o.say]||CC_SAY[0],IX+318,BY+142,24,"rgba(255,255,255,.85)","left",700,242);
+  crest(L,IX+IW-292,BY+84);ccGlove(L,T,IX+IW-90,BY+66,yr);
+  const BS=BY+BH+26,BP=big?600:540;if(big)duo(K,sb0,sb2,BS,BP);else pic(K,sb0,BS);
+  const YB=Y0+CC_BH-52,NH=88,CHH=118,ny=YB-NH,ty=ny-22-CHH,y0=BS+BP+26,RH=ty-22-y0;
+  {const N=R.length,cols=N<=3?N||1:N===4?2:N<=6?3:4,rows=Math.max(1,Math.ceil(N/cols)),g=12,w=(IW-g*(cols-1))/cols,h=(RH-g*(rows-1))/rows;
+    R.forEach((f,i)=>{const row=Math.floor(i/cols),inRow=Math.min(cols,N-row*cols),X=IX+(IW-(inRow*w+(inRow-1)*g))/2+(i%cols)*(w+g),Y=y0+row*(h+g),x=K.x,small=h<90,fs=Math.min(h-12,w*.46),col=f.color||M[1];K.plate(X,Y,w,h,.96,6);
+      const gr=x.createLinearGradient(X,0,X+w,0);gr.addColorStop(0,col);gr.addColorStop(.62,"rgba(0,0,0,0)");x.save();x.globalAlpha=.55;x.fillStyle=gr;x.fillRect(X+4,Y+4,w-8,h-8);x.restore();
+      x.save();x.beginPath();x.rect(X+5,Y+5,fs,h-10);x.clip();x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";const im=fIm[i];if(im&&im.naturalWidth){const S=Math.max(fs,h-10);x.drawImage(im,X+5+(fs-S)/2,Y+5,S,S);}else try{const H2=fs*1.55;drawFrame(x,sheetFor(f),ROW.idle,1,X+5+fs/2,Y+5+H2*.98,H2,false);}catch(e){}x.restore();K.B(X+5+fs,Y+5,3,h-10,M[1]);
+      const tx=X+fs+20,tw=w-fs-32,r=f.rec||{w:0,l:0},px=small?26:32,cy=Y+h/2;K.txt(ccNm(f),tx,cy-(small?4:h>120?20:14),px,"#fff","left",700,tw);
+      K.txt("Lv."+(f.lvl||1),tx,cy+(small?26:h>120?14:18),small?21:24,M[0],"left",700,tw*.45);K.txt(`${r.w}-${r.l}`,X+w-14,cy+(small?26:h>120?14:18),small?21:24,"#fff","right",700,tw*.5);
+      if(h>120){const [st,sc]=ccStatus(f);x.font=K.FONT(19);const t2=Math.min(tw,x.measureText(st).width+20);K.box(tx,cy+27,t2,29,sc,4);K.txt(st,tx+t2/2,cy+48,19,"#fff","center",700,t2-10);}});}
+  kase(K,IX,ty,IW,CHH);
+  {const st=[["ชื่อเสียง",(G.rep||0).toFixed(0)],["นักเรียน",students(G)],["เกียรติยศ",(G.honors||[]).length]],pw=pets.length?Math.min(IW*.44,pets.length*112+40):0,sw=(IW-(pw?pw+16:0)-32)/3,sx=IX+(pw?pw+16:0);
+    if(pw){K.plate(IX,ny,pw,NH,.95);const slot=(pw-16)/pets.length;pets.forEach((p,i)=>{const X=IX+8+slot*(i+.5),fy=ny+NH-32;let d=false;try{K.x.imageSmoothingEnabled=true;d=typeof petHub==="function"&&petHub(K.x,p.k,X,fy,1,0,false,p.k==="otter"?2.8:1.9);}catch(e){}if(!d){try{K.x.imageSmoothingEnabled=false;K.x.drawImage(petIm[i],X-28,fy-43,56,43);}catch(e){}}K.txt(p.name||"",X,ny+NH-10,20,"#fff","center",700,slot-12);});}
+    st.forEach(([l,v],i)=>{const X=sx+i*(sw+16);K.plate(X,ny,sw,NH,.95);K.txt(String(v),X+sw-16,ny+60,44,"#fff","right",700,sw*.42);K.txt(l,X+16,ny+55,25,M[0],"left",700,sw*.5);});}
+  K.txt("manmercy.github.io/muay-thai-moe",cx0,Y0+CC_BH-31,19,"#fff","center",700,600,"#120c22");
   /* Man (3 Dec 2026): the 3 winners of the Discord camp-decorating contest get a title ribbon */
   if(G.flags&&G.flags.xbest){const rt="🏆 ค่ายสวยประจำคริสต์มาส 2026";P.x.font=P.FONT(30,700);const rw=Math.min(CC_BW-60,P.x.measureText(rt).width+80);P.plate(cx0-rw/2,Y0-34,rw,56,1);P.txt(rt,cx0,Y0+5,30,CC_GOLD[0],"center",700,rw-40);}
   /* the foil: frame and cloth in full, plates and picture only a breath */
   mk.fillRect((X0+6)/4,(Y0+6)/4,(CC_BW-12)/4,(CC_BH-12)/4);const cut=(X,Y,w,h,a)=>{mk.clearRect(X/4,Y/4,w/4,h/4);mk.globalAlpha=a;mk.fillRect(X/4,Y/4,w/4,h/4);mk.globalAlpha=1;};const mB=document.createElement("canvas");mB.width=mask.width;mB.height=mask.height;const m2=mB.getContext("2d");m2.drawImage(mask,0,0);
-  cut(X0+40,SY,960,540,.16);cut(X0+150,HY,CC_BW-196,116,.12);cut(LX,TY,LW,142,.16);cut(LX,TY+162,LW,84,.16);cut(X0+CC_BW-42-QW,TY,QW,244,0);
-  {const c2=(X,Y,w,h,a)=>{m2.clearRect(X/4,Y/4,w/4,h/4);m2.globalAlpha=a;m2.fillStyle="#fff";m2.fillRect(X/4,Y/4,w/4,h/4);m2.globalAlpha=1;};c2(X0+40,BS,960,540,.16);c2(X0+42,BY,CC_BW-84,150,.12);c2(X0+42,BS+566,CC_BW-84,Y0+CC_BH-60-BS-566,.1);}
-  return {T,f:[F.c,P.c],b:[K.c,L.c],mf:mask,mb:mB};}
+  cut(X0+40,SY,960,PH,.16);cut(X0+150,HY,CC_BW-196,116,.12);cut(LX,TY,LW,142,.16);cut(LX,TY+162,LW,84,.16);cut(X0+CC_BW-42-QW,TY,QW,244,0);
+  {const c2=(X,Y,w,h,a)=>{m2.clearRect(X/4,Y/4,w/4,h/4);m2.globalAlpha=a;m2.fillStyle="#fff";m2.fillRect(X/4,Y/4,w/4,h/4);m2.globalAlpha=1;};c2(X0+40,BS,960,BP,.16);c2(IX,BY,IW,BH,.12);c2(IX,y0,IW,RH,.1);c2(IX,ty,IW,CHH,.16);c2(IX,ny,IW,NH,.14);}
+  return {T,foil:o.foil||T.foil,f:[F.c,P.c],b:[K.c,L.c],mf:mask,mb:mB};}
 /* the year badge: an upright pixel glove that gets grander every year played (1..10) */
 function ccGlove(q,TT,bx,by,yr){const {x,B,box,txt,disc}=q,T={acc:TT.m[1],line:"#120c22"},tier=Math.min(10,yr);
   const GT=[null,
@@ -16817,27 +16988,28 @@ function ccGlove(q,TT,bx,by,yr){const {x,B,box,txt,disc}=q,T={acc:TT.m[1],line:"
   box(bx-62,by+80,124,40,T.line,4);txt((window.LANG==="en"?"YEAR ":"ปีที่ ")+yr,bx,by+109,24,"#ffffff","center",700);}
 /* one face as a picture to keep: foil frozen at a pretty angle, cut out like a sticker with a white rim and a soft shadow */
 function ccFlat(D,back){const [a,b]=back?D.b:D.f,m=back?D.mb:D.mf,W=CC_W,H=CC_H,mk=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;return c;},cv=mk(),x=cv.getContext("2d");x.drawImage(a,0,0);
-  if(D.T.foil!=="none"){const f=mk(),z=f.getContext("2d");z.imageSmoothingEnabled=false;z.drawImage(m,0,0,W,H);z.globalCompositeOperation="source-in";const g=z.createLinearGradient(0,0,W,H*.8),C=D.T.foil==="gold"?["rgba(255,250,210,0)","rgba(255,240,170,.75)","rgba(255,250,210,0)","rgba(255,226,130,.6)","rgba(255,250,210,0)"]:["rgba(255,90,120,.4)","rgba(255,226,90,.55)","rgba(110,240,150,.4)","rgba(90,200,255,.55)","rgba(200,130,255,.45)"];C.forEach((c,i)=>g.addColorStop(i/4,c));z.fillStyle=g;z.fillRect(0,0,W,H);x.globalCompositeOperation="overlay";x.drawImage(f,0,0);x.globalCompositeOperation="source-over";}
+  if(D.foil!=="none"){const f=mk(),z=f.getContext("2d");z.imageSmoothingEnabled=false;z.drawImage(m,0,0,W,H);z.globalCompositeOperation="source-in";const g=z.createLinearGradient(0,0,W,H*.8),C=D.foil==="gold"?["rgba(255,250,210,0)","rgba(255,240,170,.75)","rgba(255,250,210,0)","rgba(255,226,130,.6)","rgba(255,250,210,0)"]:["rgba(255,90,120,.4)","rgba(255,226,90,.55)","rgba(110,240,150,.4)","rgba(90,200,255,.55)","rgba(200,130,255,.45)"];C.forEach((c,i)=>g.addColorStop(i/4,c));z.fillStyle=g;z.fillRect(0,0,W,H);x.globalCompositeOperation="overlay";x.drawImage(f,0,0);x.globalCompositeOperation="source-over";}
   x.drawImage(b,0,0);const out=mk(),y=out.getContext("2d"),tint=col=>{const t=mk(),z=t.getContext("2d");z.drawImage(cv,0,0);z.globalCompositeOperation="source-in";z.fillStyle=col;z.fillRect(0,0,W,H);return t;},sh=tint("rgba(20,10,30,.35)"),wh=tint("#ffffff");
   for(let k=0;k<16;k++)y.drawImage(sh,Math.cos(k/16*6.283)*14+6,Math.sin(k/16*6.283)*14+12);for(let k=0;k<24;k++)y.drawImage(wh,Math.cos(k/24*6.283)*12,Math.sin(k/24*6.283)*12);y.drawImage(cv,0,0);return out;}
 
 /* ---------- the card in the hand: drag to turn, tap to flip ---------- */
 const CC3={key:"",D:null,busy:0,ry:-200,rx:0,vy:0,to:0,drag:null,on:0,el:null,t0:0};
 const ccSide=()=>Math.abs(Math.round(CC3.to/180))%2;
-function campCardMount(){const el=document.getElementById("cc3");if(!el){CC3.el=null;return;}if(typeof G==="undefined"||!G)return;const key=ccKey();
+function campCardMount(){const el=document.getElementById("cc3");if(!el){CC3.el=null;const m=document.querySelector(".ccmax");if(m){m.remove();CC3.big=null;}return;}if(typeof G==="undefined"||!G)return;const key=ccKey();
   {const s=document.getElementById("ccthemes"),o=s&&s.querySelector(".on");if(s&&o){if(CC3.sx!=null)s.scrollLeft=CC3.sx;s.onscroll=()=>{CC3.sx=s.scrollLeft;};if(CC3.th!==key.split("|")[1]){CC3.th=key.split("|")[1];s.scrollLeft=CC3.sx=Math.max(0,o.offsetLeft-s.clientWidth/2+o.offsetWidth/2);}}}
-  if(CC3.D&&!el.querySelector(".cc3-card"))ccBuild(el);
+  document.querySelectorAll(".ccfs[data-keep]").forEach(q=>{const k="s"+q.dataset.keep;if(CC3[k])q.scrollLeft=CC3[k];q.onscroll=()=>{CC3[k]=q.scrollLeft;};});
+  if(CC3.big&&CC3.big.isConnected)return;if(CC3.D&&!el.querySelector(".cc3-card"))ccBuild(el);
   if(key===CC3.key||CC3.busy)return;CC3.busy=1;campCardFaces(ccOpt()).then(D=>{CC3.busy=0;CC3.D=D;CC3.key=key;const e=document.getElementById("cc3");if(e)ccBuild(e);if(ccKey()!==key)campCardMount();}).catch(e=>{CC3.busy=0;console.error(e);});}
 function ccBuild(el){const D=CC3.D,first=!CC3.el;el.innerHTML='<div class="cc3-card"></div>';const card=el.firstChild,div=(c,p)=>{const e=document.createElement("div");e.className=c;(p||card).appendChild(e);return e;};card.style.setProperty("--m1",D.T.m[1]);card.style.setProperty("--m2",D.T.m[2]);
   for(let i=0;i<4;i++){const e=div("cc3-edge");e.style.transform=`translateZ(${(i-1.5)*2.2}px)`;}
-  for(const [s,k] of [["f",D.f],["b",D.b]]){const g=div("cc3-"+s),base=div("cc3-base",g);base.appendChild(k[0]);if(D.T.foil!=="none"){const f=div("cc3-foil "+D.T.foil,base),u=`url(${(s==="f"?D.mf:D.mb).toDataURL()})`;f.style.webkitMaskImage=u;f.style.maskImage=u;}div("cc3-glare",base);const p=div("cc3-pop",g);p.appendChild(k[1]);}
-  if(D.T.foil!=="none")for(let i=0;i<7;i++){const s=div("cc3-tw");s.style.cssText=`left:${[8,90,16,84,50,6,93][i]}%;top:${[14,24,62,70,8,88,48][i]}%;animation-delay:${i*.47}s`;}
-  el.classList.add("ok");CC3.el=el;if(first){const RM=typeof JUICE_RM==="function"&&JUICE_RM();CC3.to=0;CC3.ry=RM?0:-250;CC3.rx=RM?0:14;CC3.vy=0;CC3.drag=null;CC3.t0=performance.now();if(!RM)AU.sfx("whup");}
+  for(const [s,k] of [["f",D.f],["b",D.b]]){const g=div("cc3-"+s),base=div("cc3-base",g);base.appendChild(k[0]);if(D.foil!=="none"){const f=div("cc3-foil "+D.foil,base),u=`url(${(s==="f"?D.mf:D.mb).toDataURL()})`;f.style.webkitMaskImage=u;f.style.maskImage=u;}div("cc3-glare",base);const p=div("cc3-pop",g);p.appendChild(k[1]);}
+  if(D.foil!=="none")for(let i=0;i<7;i++){const s=div("cc3-tw");s.style.cssText=`left:${[8,90,16,84,50,6,93][i]}%;top:${[14,24,62,70,8,88,48][i]}%;animation-delay:${i*.47}s`;}
+  el.classList.add("ok");CC3.el=el;if(first){const RM=typeof JUICE_RM==="function"&&JUICE_RM();CC3.to=ccOpt().face?180:0;CC3.ry=RM?CC3.to:-250;CC3.rx=RM?0:14;CC3.vy=0;CC3.drag=null;CC3.t0=performance.now();if(!RM)AU.sfx("whup");}
   el.onpointerdown=e=>{CC3.drag={x:e.clientX,y:e.clientY,ry:CC3.ry,rx:CC3.rx,t:performance.now(),lx:e.clientX,m:0};CC3.vy=0;try{el.setPointerCapture(e.pointerId);}catch(_){}};
   el.onpointermove=e=>{const q=CC3.drag;if(!q)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;q.m=Math.max(q.m,Math.hypot(dx,dy));CC3.ry=q.ry+dx*.75;CC3.rx=Math.max(-28,Math.min(28,q.rx-dy*.22));CC3.vy=(e.clientX-q.lx)*.75;q.lx=e.clientX;};
-  el.onpointerup=el.onpointercancel=()=>{const q=CC3.drag;if(!q)return;CC3.drag=null;if(q.m<7){ccFlip();return;}CC3.to=Math.round((CC3.ry+CC3.vy*9)/180)*180;};
+  el.onpointerup=el.onpointercancel=()=>{const q=CC3.drag;if(!q)return;CC3.drag=null;if(q.m<7){ccFlip();return;}CC3.to=Math.round((CC3.ry+CC3.vy*9)/180)*180;ccFaceUI();};
   if(!CC3.on){CC3.on=1;requestAnimationFrame(ccTick);}}
-function ccFlip(){CC3.to=Math.round(CC3.to/180)*180+180;AU.sfx("whup");buzz(8);}
+function ccFlip(){CC3.to=Math.round(CC3.to/180)*180+180;ccFaceUI();AU.sfx("whup");buzz(8);}
 function ccTick(t){const el=CC3.el;if(!el||!el.isConnected){CC3.on=0;if(!document.getElementById("cc3"))CC3.el=null;return;}const card=el.firstChild,RM=typeof JUICE_RM==="function"&&JUICE_RM();
   if(!CC3.drag){if(RM){CC3.ry=CC3.to;CC3.rx=0;}else{const sw=Math.sin(t/1500)*9,sx=Math.cos(t/1900)*5;CC3.vy=(CC3.vy+(CC3.to+sw-CC3.ry)*.018)*.86;CC3.ry+=CC3.vy;CC3.rx+=(sx-CC3.rx)*.06;}}
   if(card&&card.className==="cc3-card"){const s=Math.sin(CC3.ry*Math.PI/180),c=Math.cos(CC3.ry*Math.PI/180),lift=Math.abs(s)*26;card.style.transform=`translateZ(${-lift}px) rotateX(${CC3.rx.toFixed(2)}deg) rotateY(${CC3.ry.toFixed(2)}deg)`;const st=card.style;st.setProperty("--fx",(50+s*90+CC3.rx*2).toFixed(1)+"%");st.setProperty("--fy",(50-CC3.rx*4).toFixed(1)+"%");st.setProperty("--gx",(50-s*70*(c<0?-1:1)).toFixed(1)+"%");st.setProperty("--gy",(34+CC3.rx*2.2).toFixed(1)+"%");st.setProperty("--fa",(.3+Math.min(.34,Math.abs(s)*.6)).toFixed(2));}
@@ -17507,7 +17679,7 @@ function render(){{const sp=document.getElementById("bootsp");if(sp)sp.remove();
   if(albumTop&&UI.modal?.type==="album"){const modal=document.querySelector(".m-album");if(modal)modal.parentElement.scrollTop=albumTop;}
   const fc=document.getElementById("fstage");if(fc)FS.attach(fc);
   const lg=document.querySelector(".flog");if(lg)lg.scrollTop=lg.scrollHeight;
-  mountCanvases();if(typeof campCardMount==="function")campCardMount();if(typeof mountQSprites==="function")mountQSprites();pxBars();spotPaint();cashJuice();vnType();winJuice();
+  mountCanvases();if(typeof campCardMount==="function")campCardMount();if(UI.modal&&UI.modal.type==="whatsnew")wnVids();if(typeof mountQSprites==="function")mountQSprites();pxBars();spotPaint();cashJuice();vnType();winJuice();
   if(typeof newsSync==="function")newsSync();
   if(typeof ui2Decorate==="function")ui2Decorate(); /* v1.92 new look (src/ui2.js), off unless #newui */
 }
@@ -19155,10 +19327,25 @@ const PATCH_V31={id:"3.1",ver:"Muay Thai Moe v3.1",img:"discord/news/rin_v3.1.jp
  ["cam","ถ่ายรูปเก็บไว้ได้","จบไฟต์แล้วแตะรูปกล้อง"],
  ["moon","ผีตัวใหม่ + ไฟต์ผีแบบใหม่","ค่าย Lv.3 ก็เจอได้ นางตานีชกแทนเรา"]],
  foot:"日本語 · 中文 เล่นได้ทั้งเกมแล้ว เปลี่ยนที่หน้าตั้งค่า"};
-const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31],PATCH=PATCHES[PATCHES.length-1];
+/* v3.2 (Man 29 Dec: "add a popup about what we did"): pictures from the game, one short line each */
+const PATCH_V32={id:"3.2",ver:"Muay Thai Moe v3.2",img:"discord/news/rin_v3.2.jpg",flat:1,pics:1,vids:1,fest:"nw32_h",title:"ค่ายสวยทั้งหน้าทั้งหลัง",lead:"ลองกลับไปดูหน้าค่ายก่อนนะคะ",items:[
+ ["nw32_1","หลังค่ายเปิดแล้ว","กดหรือปัดที่ภาพ"],
+ ["nw32_2","เห็นตึกขึ้นจริง","ซื้อแล้วกลับมาดู"],
+ ["nw32_3","ได้เข็มขัด มาเฮกัน","ทั้งค่ายเรียงแถว"],
+ ["nw32_4","ป้ายไฟต์หน้าค่าย","รับไฟต์ โปสเตอร์ขึ้น"],
+ ["nw32_5","การ์ดค่ายแต่งเองได้","เลือกคน ท่า ฉาก ธีม"],
+ ["nw32_6","ฟ้าค่อย ๆ เปลี่ยน","ไฟติดทีละดวง"]],
+ foot:"ค่าย Lv.4–5 โฉมใหม่ · หน้าฝุ่นใส่หน้ากาก"};
+const PATCHES=[PATCH_AV,PATCH_TAPE,PATCH_FIX,PATCH_TANI,PATCH_SKN,PATCH_MG,PATCH_RUN,PATCH_GUIDE,PATCH_CAMP,PATCH_TROUBLE,PATCH_LIVE,PATCH_V21,PATCH_V22,PATCH_V23,PATCH_V24,PATCH_V25,PATCH_V26,PATCH_V27,PATCH_V28,PATCH_V29,PATCH_V291,PATCH_V30,PATCH_V31,PATCH_V32],PATCH=PATCHES[PATCHES.length-1];
 function nextPatch(){if(G&&G.newsSeen==="1.91.144")G.newsSeen="1.91.111"; /* v1.91.145: the 1.91.144 popup was withdrawn — those who saw it must not get the old ones again */const i=PATCHES.findIndex(p=>p.id===(G&&G.newsSeen));return i<0?PATCHES[0]:PATCHES[i+1]||null;}
 function maybeWhatsNew(){if(!G||G.ended||UI.scene)return;const P=nextPatch();if(!P)return;UI.modal={type:"whatsnew",id:P.id};}
-function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h${P.fest?" ny":""}"${P.fest?` style="background-image:url(${ASSET}${P.fest}.webp)"`:""}><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"อัปเดต"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul>${P.items.map(([ic,t,b])=>`<li><i>${ic==="stall"&&typeof ofStall==="function"?ofStall():PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0||typeof rgSoonDue==="function"&&rgSoonDue(1)?"ถัดไป ▸":"เข้าค่ายเลย ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
+/* v1.91.578 (Man: "can the update popup show how things move, but light?"): the still picture is there at once; a tiny silent loop (40-120 KB each) comes in over it, one after the other.
+   Reduced motion, data saver or a phone that refuses to play keep the still */
+function wnVids(){const L=[...document.querySelectorAll(".wnp li[data-vid]")].filter(l=>!l.querySelector("video"));if(!L.length||(typeof JUICE_RM==="function"&&JUICE_RM())||(navigator.connection&&navigator.connection.saveData))return;
+  const next=i=>{const l=L[i];if(!l||!l.isConnected)return;const v=document.createElement("video");let done=0;const go=()=>{if(done)return;done=1;next(i+1);};v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.disablePictureInPicture=true;v.tabIndex=-1;v.setAttribute("aria-hidden","true");
+    v.onplaying=()=>{v.classList.add("on");go();};v.onerror=()=>{v.remove();go();};v.src=`${ASSET}${l.dataset.vid}.mp4`;l.querySelector(".wnv").appendChild(v);const q=v.play();if(q&&q.catch)q.catch(()=>{v.remove();go();});setTimeout(go,2500);};
+  setTimeout(()=>next(0),350);}
+function whatsNewHTML(){const P=PATCHES.find(p=>p.id===(UI.modal&&UI.modal.id))||nextPatch()||PATCH,n=PATCHES.length-PATCHES.indexOf(P)-1;if(P.flat)return `<div class="wnew wn2"><div class="wn2h${P.fest?" ny":""}"${P.fest?` style="background-image:url(${ASSET}${P.fest}.webp)"`:""}><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"อัปเดต"} · ${esc(P.ver)}</span><h2>${esc(P.title)}</h2></div></div><p class="wn2l">${esc(P.lead)}</p><ul${P.pics?' class="wnp"':""}>${P.items.map(([ic,t,b])=>P.pics?`<li${P.vids?` data-vid="${ic}"`:""}><span class="wnv"><img src="${ASSET}${ic}.webp" alt="" width="432" height="252"></span><b>${esc(t)}</b><small>${esc(b)}</small></li>`:`<li><i>${ic==="stall"&&typeof ofStall==="function"?ofStall():PIC(ic)}</i><span><b>${esc(t)}</b><small>${esc(b)}</small></span></li>`).join("")}</ul><p class="wn2f">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0||typeof rgSoonDue==="function"&&rgSoonDue(1)?"ถัดไป ▸":"เข้าค่ายเลย ▸"}</button></div>`;return `<div class="wnew"><span class="pill gold">อัปเดต · ${esc(P.ver)}</span><h2>🥊 ${esc(P.title)}</h2><p class="lead">${esc(P.lead)}</p>
   <div class="wnlist">${P.items.map(([ic,t,b])=>`<details class="wnitem"><summary><span class="wnic">${ic}</span><b>${esc(t)}</b><i>▸</i></summary><p>${esc(b)}</p></details>`).join("")}</div><p class="meta wnhint">แตะหัวข้อเพื่ออ่านรายละเอียด</p>
   <p class="meta center">${esc(P.foot)}</p></div><div class="mfoot"><button class="btn primary" data-act="newsok">${n>0?"ถัดไป ▸":"เข้าค่ายเลย ▸"}</button></div>`;}
 function modalHTML(){const m=UI.modal;let body="",foot=true;
@@ -20778,7 +20965,7 @@ const ACT={
   showcaseSave:()=>{campCardSave();},
   xshowAsk:()=>{ccOpt().ask=1;render();},xshowNo:()=>{ccOpt().ask=0;render();},xshowGo:()=>{xshowSend();},
   obseen:()=>{G.flags=G.flags||{};G.flags.obSeen=1;save();render();},
-  ccmood:d=>{const o=ccOpt();o.mood=d.v;o.snap=0;render();},ccsnap:()=>{if(UI.ccSnap){ccOpt().snap=1;render();}},cctheme:d=>{ccOpt().theme=d.v;render();},ccside:d=>{const o=ccOpt(),n=d.v==="1"?1:0;if(o.side!==n){o.side=n;o.snap=0;CC3.to=Math.round(CC3.to/360)*360+360;AU.sfx("whup");}else if(ccSide())ccFlip();render();},
+  
   decorslot:d=>{UI.decorSlot=d.v;AU.sfx&&AU.sfx("ui");render();},
   buyfac:d=>{const before=campLevel(G);if(buyFacility(G,d.v)){save();const after=campLevel(G);AU.sfx(after>before?"level":"build");toast(after>before?`ค่ายเลื่อนเป็น Lv.${after}: ${CAMP_LV_NAME[after]}!`:`อัปเกรด${FACILITIES[d.v].name}แล้ว`);}},
   daeng:()=>{if(upgradeDaeng(G)){save();toast(`ครูแดงผ่านการอบรม Lv.${G.fac.daeng}`);}},
@@ -38647,7 +38834,7 @@ UPG_MODAL.cuup=m=>{const k=m.k,F=FACILITIES[k],mx=facMax(G,k),full=m.b>=mx,cost=
    <div class="mfoot"><button class="btn${full||G.cash<cost?" primary":""}" data-act="closeModal">เสร็จแล้ว</button>${full?"":`<button class="btn primary" data-act="buyfac" data-v="${k}" ${G.cash<cost?"disabled":""}>อัปต่อ ${fmt(cost)}</button>`}</div>`;};
 FXN.cuham=(D,t)=>{for(let i=0;i<3;i++){SV.wood(D,t+i*.2,.2,i%2);SV.n(D,t+i*.2,"bandpass",1100,1.2,.3,.05);}};
 FXN.cupop=(D,t)=>{SV.o(D,t,"sine",180,.6,.002,.16,70);SV.n(D,t,"lowpass",900,.7,.35,.1);[72,76,79,84].forEach((m,i)=>SV.mal(D,t+.06+i*.06,m,.17));SV.bell(D,t+.34,91,.05);};
-Object.assign(ACT,{cutab:d=>{UI.cuG=d.v;AU.sfx("ui");render();},cuopen:d=>{UI.modal={type:"cuopen",k:d.v};AU.sfx("ui");render();},
+Object.assign(ACT,CC_ACT,{cutab:d=>{UI.cuG=d.v;AU.sfx("ui");render();},cuopen:d=>{UI.modal={type:"cuopen",k:d.v};AU.sfx("ui");render();},
  buyfac:d=>{const k=d.v,a=G.fac[k]||0,lv0=campLevel(G),t0=facTotal(G);if(!buyFacility(G,k)){toast("เงินไม่พอ");return;}save();const lv1=campLevel(G);UI.modal={type:"cuup",k,a,b:G.fac[k]||0,lv0,lv1,t0,n:Date.now()};render();if(JUICE_RM()){AU.sfx(lv1>lv0?"level":"build");return;}
   AU.sfx("cuham");buzz([10,140,10,140,14]);const M=UI.modal;setTimeout(()=>{if(UI.modal!==M)return;AU.sfx("cupop");buzz(26);const e=document.querySelector(".cu-st");if(e&&typeof grConf==="function"){const r=e.getBoundingClientRect();grConf(r.left+r.width/2,r.top+r.height*.55,lv1>lv0?40:16);}if(lv1>lv0)setTimeout(()=>AU.sfx("level"),620);},640);}});
 
@@ -38813,7 +39000,7 @@ function opTick(){try{if(!opOn()){if(OP.key)opQuiet();return;}const S=UI.scene;i
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="17e72c53f1";
+var B="11810c020a";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
