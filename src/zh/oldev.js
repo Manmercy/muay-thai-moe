@@ -1,5 +1,5 @@
 /* ================= v1.91.580 (Man, 29 Dec 2026): "newcomers missed the two events — a letter with both of them, take it or leave it" · "make it a New Year gift" =================
-   One letter from Aunt Taew once a camp has finished its third week: a button per past event, no code to type. It never leaves the mailbox, and later events only add a button to it.
+   One letter from Aunt Taew once a camp has finished its third week: a button per past event, no code to type. It never leaves the mailbox by itself (v1.91.581, Man: "whoever is not interested can delete it" — one tap on the letter; the events stay under Settings), and later events only add a button to it.
    Both events are played all year from here; the card machines stay seasonal. An event opened this way does not pull the other festival letters into a new camp early (L.old, see evOpen). */
 const OEV_WK=4;
 const oevNY=()=>{const t=todayStr().slice(5);return t>="12-29"||t<="01-15";};
@@ -18,7 +18,8 @@ function oevWeekly(G){if(!G||G.casual||G.trial||G.ended||oevMail(G)||(G.flags&&G
 {const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{oevWeekly(G);}catch(e){console.warn("oldev",e);}return r;};}
 {const _a=evMailAct;evMailAct=function(m){if(!m||m.ev!=="old")return _a.apply(this,arguments);
   return `<div class="oev">${OEV.map(E=>{const L=E.on(G);return `<button class="oevb" data-act="oevgo" data-v="${E.k}"><span class="oevi" style="background-image:url(${ASSET+E.img})"></span><b>${E.n}</b><small>${L&&L.runs?`最高分 ${L.best||0}`:E.s}</small></button>`;}).join("")}</div>`;};}
-{const _k=mailKeep;mailKeep=function(m){return m&&m.kind==="event"&&m.ev==="old"?"event":_k.apply(this,arguments);};}
+{const _k=mailKeep;mailKeep=function(m){return m&&m.kind==="event"&&m.ev==="old"?(m.del?"":"event"):_k.apply(this,arguments);};}
+{const _o=ACT.mdelok;ACT.mdelok=function(d){const m=G&&oevMail(G);if(m&&d&&d.v===m.id){m.del=1;try{track("oldev_delete",{week:G.week,season:G.season||1});}catch(e){}}return _o.apply(this,arguments);};}
 {const _h=loyMailHot;loyMailHot=function(m){return m&&m.kind==="event"&&m.ev==="old"?true:_h.apply(this,arguments);};}
 function oevOpenLoy(){let L=loyOf(G);if(!L){G.ev=G.ev||{};L=G.ev.loy={got:G.week,season:G.season||1,best:0,tiers:{},runs:0,yr:loyYr(),old:1};save();}
   if(L.runs){UI.modal={type:"loyhub"};render();}else evStartLoy();}

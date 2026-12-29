@@ -371,7 +371,7 @@ function letterHTML(m){m.read=true;let act="";
   if(m.kind==="lotto")act=lottoLetterAct(m);
   if(m.kind==="quest")act=m.done?`<p class="meta center">${m.declined?"已拒绝":"已派选手前往"}</p>`:m.expired?`<p class="meta center">已经过期了</p>`:`<button class="btn" data-act="mdecl" data-v="${m.id}">不去</button><button class="btn primary" data-act="macc" data-v="${m.id}">接受 · 选择选手</button>`;
   const opp=m.qk?QK[m.qk]:m.npc?G.F[m.npc]:null;
-  const kp=mailKeep(m);const del=kp?`<small class="mlock">🔒 ${kp==="event"?"活动信件不能删除":"这封信的事处理完后就可以删除"}</small>`:`<button class="btn sm ghost" data-act="mdel" data-v="${m.id}">🗑 删除</button>${UI.mdelAsk===m.id?mdelPop("要删除这封信吗？","",`<button class="btn primary" data-act="mdelok" data-v="${m.id}">删除</button>`):""}`;
+  const old=m.kind==="event"&&m.ev==="old",kp=old?"":mailKeep(m);const del=kp?`<small class="mlock">🔒 ${kp==="event"?"活动信件不能删除":"这封信的事处理完后就可以删除"}</small>`:`<button class="btn sm ghost" data-act="mdel" data-v="${m.id}">🗑 删除</button>${UI.mdelAsk===m.id?mdelPop("要删除这封信吗？",old?"仍可在设置里玩":"",`<button class="btn primary" data-act="mdelok" data-v="${m.id}">删除</button>`):""}`;
   return `<div class="letter px ${(t=>t?"tl-"+t:"")(mailTone(m))}"><div class="lhead"><small>寄件人</small><b>${esc(m.from)}</b><small>第${m.wk}周 </small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>${m.kind==="dm"?dmLetterPick(m):m.kind==="pduel"?pdPickHTML(m):""}
    ${m.kind==="take"||m.kind==="pay"?`<p class="lamt ${m.kind}">${m.kind==="take"?"+":"−"}${fmt(m.amt)}</p>`:""}
    ${opp&&m.kind==="quest"?`<div class="qopp">${m.qk?`<canvas width="96" height="96" data-qsprite="${QK[m.qk].sprite}"></canvas>`:faceImg(opp)}<span><b>${esc(opp.name)}</b><small>${m.q==="belt"?`五回合 · 对手战力 ${ovr(opp.a).toFixed(1)}`:m.q==="challenge"?"表演赛，不计入战绩":"马上开打 · 不计入战绩和排名 · 选手疲劳会增加"}${m.pay?` · 工钱 ${fmt(m.pay)}`:m.q==="gang"?" · 谢礼会寄到信箱":""}</small></span></div>`:""}</div>
@@ -2151,8 +2151,8 @@ function loyGachaHTML(){if(loySoon()){const all=Object.keys(CARDS).filter(k=>CAR
     return `<div class="gacha loyg soon"><span><b class="goldt">水灯节扭蛋</b> <small>开放 ${dayTxt(LOY_FEST.from)} 至 ${dayTxt(LOY_FEST.to)} · 泰式服装卡 ${all} 张 · 可以先存星屑</small></span><button class="btn sm" disabled aria-disabled="true">🔒 开放 ${dayTxt(LOY_FEST.from)}</button></div>`;}
   if(!loyFest())return "";const own=Object.keys(CARDS).filter(k=>CARDS[k].lg&&(G.cards||{})[k]).length,all=Object.keys(CARDS).filter(k=>CARDS[k].lg).length;
   return `<div class="gacha loyg"><span><b class="goldt">水灯节扭蛋</b> <small>开放至 ${dayTxt(LOY_FEST.to)} 为止 · 泰式服装卡 ${own}/${all} 张 · SSR保底还差 ${Math.max(1,LG_PITY-(G.lgPity||0))} 次 · 抽到的卡会永远留在图鉴里</small></span><button class="btn sm gold" data-act="gopen" data-v="loy">🏮 水灯节扭蛋 ${LG_COST}✦</button></div>`;}
-function codeContentHTML(){const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G);if(!L&&!X)return "";
-  return `<div class="set"><span><b>往期活动</b><small>随时可以回去玩</small></span><span class="obtns">${X?`<button class="btn sm" data-act="xmhub">圣诞节 ▸</button>`:""}${L?`<button class="btn sm" data-act="loyhub">水灯节 ▸</button>`:""}</span></div>`;}
+function codeContentHTML(){const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G),O=!!(G&&G.flags&&G.flags.oev);if(!L&&!X&&!O)return "";
+  return `<div class="set"><span><b>往期活动</b><small>随时可以回去玩</small></span><span class="obtns">${X||O?`<button class="btn sm" data-act="${X?"xmhub":"oevgo"}" data-v="xmas">圣诞节 ▸</button>`:""}${L||O?`<button class="btn sm" data-act="${L?"loyhub":"oevgo"}" data-v="loy">水灯节 ▸</button>`:""}</span></div>`;}
 function loyHubHTML(){return `<h2>水灯夜的水边决战</h2><p class="meta">全年都能玩 · 可以在这里重看开场和看过的结局</p><div class="center endbtns col">${evMailAct({})}</div>${loyGachaHTML()}`;}
 Object.assign(ACT,{
   loygacha:()=>{const r=loyPull(G);if(!r){if(loySoon())toast(`水灯节抽卡开放：${dayTxt(LOY_FEST.from)}`);else if(!loyFest())toast("水灯节抽卡已结束，下次节日见");return;}AU.sfx&&AU.sfx(["SSR","SR"].includes(CARDS[r.id].r)?"level":"ui");save();UI.modal={type:"gacha",res:r};render();},

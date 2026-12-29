@@ -10185,7 +10185,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖菜阿姨":"vendor_red","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","格莱教练":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.580";
+const VERSION="1.91.581";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -14780,7 +14780,7 @@ function letterHTML(m){m.read=true;let act="";
   if(m.kind==="lotto")act=lottoLetterAct(m);
   if(m.kind==="quest")act=m.done?`<p class="meta center">${m.declined?"断った":"選手を送った"}</p>`:m.expired?`<p class="meta center">期限切れです</p>`:`<button class="btn" data-act="mdecl" data-v="${m.id}">行かない</button><button class="btn primary" data-act="macc" data-v="${m.id}">引き受ける · 選手を選ぶ</button>`;
   const opp=m.qk?QK[m.qk]:m.npc?G.F[m.npc]:null;
-  const kp=mailKeep(m);const del=kp?`<small class="mlock">🔒 ${kp==="event"?"イベントの手紙は削除できません":"この手紙の用件が済むと削除できます"}</small>`:`<button class="btn sm ghost" data-act="mdel" data-v="${m.id}">🗑 削除</button>${UI.mdelAsk===m.id?mdelPop("この手紙を削除しますか？","",`<button class="btn primary" data-act="mdelok" data-v="${m.id}">削除</button>`):""}`;
+  const old=m.kind==="event"&&m.ev==="old",kp=old?"":mailKeep(m);const del=kp?`<small class="mlock">🔒 ${kp==="event"?"イベントの手紙は削除できません":"この手紙の用件が済むと削除できます"}</small>`:`<button class="btn sm ghost" data-act="mdel" data-v="${m.id}">🗑 削除</button>${UI.mdelAsk===m.id?mdelPop("この手紙を削除しますか？",old?"設定からいつでも遊べます":"",`<button class="btn primary" data-act="mdelok" data-v="${m.id}">削除</button>`):""}`;
   return `<div class="letter px ${(t=>t?"tl-"+t:"")(mailTone(m))}"><div class="lhead"><small>差出人</small><b>${esc(m.from)}</b><small>第${m.wk}週</small></div><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p>${m.kind==="dm"?dmLetterPick(m):m.kind==="pduel"?pdPickHTML(m):""}
    ${m.kind==="take"||m.kind==="pay"?`<p class="lamt ${m.kind}">${m.kind==="take"?"+":"−"}${fmt(m.amt)}</p>`:""}
    ${opp&&m.kind==="quest"?`<div class="qopp">${m.qk?`<canvas width="96" height="96" data-qsprite="${QK[m.qk].sprite}"></canvas>`:faceImg(opp)}<span><b>${esc(opp.name)}</b><small>${m.q==="belt"?`5ラウンド · 相手の強さ ${ovr(opp.a).toFixed(1)}`:m.q==="challenge"?"エキシビション、戦績に数えません":"すぐに試合 · 戦績とランキングに数えません · 選手の疲労が増えます"}${m.pay?` · 手間賃 ${fmt(m.pay)}`:m.q==="gang"?" · お礼は郵便受けに届きます":""}</small></span></div>`:""}</div>
@@ -16560,8 +16560,8 @@ function loyGachaHTML(){if(loySoon()){const all=Object.keys(CARDS).filter(k=>CAR
     return `<div class="gacha loyg soon"><span><b class="goldt">ロイクラトンガチャ</b> <small>開催 ${dayTxt(LOY_FEST.from)} 〜 ${dayTxt(LOY_FEST.to)} · タイ衣装カード ${all} 枚 · 星のかけらを貯めておこう</small></span><button class="btn sm" disabled aria-disabled="true">🔒 開始 ${dayTxt(LOY_FEST.from)}</button></div>`;}
   if(!loyFest())return "";const own=Object.keys(CARDS).filter(k=>CARDS[k].lg&&(G.cards||{})[k]).length,all=Object.keys(CARDS).filter(k=>CARDS[k].lg).length;
   return `<div class="gacha loyg"><span><b class="goldt">ロイクラトンガチャ</b> <small>開催は ${dayTxt(LOY_FEST.to)} まで · タイ衣装カード ${own}/${all} 種類 · SSR確定まであと ${Math.max(1,LG_PITY-(G.lgPity||0))} 回 · 手に入れたカードはずっとアルバムに残る</small></span><button class="btn sm gold" data-act="gopen" data-v="loy">🏮 ロイクラトンガチャ ${LG_COST}✦</button></div>`;}
-function codeContentHTML(){const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G);if(!L&&!X)return "";
-  return `<div class="set"><span><b>これまでのイベント</b><small>いつでも遊べます</small></span><span class="obtns">${X?`<button class="btn sm" data-act="xmhub">クリスマス ▸</button>`:""}${L?`<button class="btn sm" data-act="loyhub">ロイクラトン ▸</button>`:""}</span></div>`;}
+function codeContentHTML(){const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G),O=!!(G&&G.flags&&G.flags.oev);if(!L&&!X&&!O)return "";
+  return `<div class="set"><span><b>これまでのイベント</b><small>いつでも遊べます</small></span><span class="obtns">${X||O?`<button class="btn sm" data-act="${X?"xmhub":"oevgo"}" data-v="xmas">クリスマス ▸</button>`:""}${L||O?`<button class="btn sm" data-act="${L?"loyhub":"oevgo"}" data-v="loy">ロイクラトン ▸</button>`:""}</span></div>`;}
 function loyHubHTML(){return `<h2>ロイクラトンの夜 水辺の決戦</h2><p class="meta">一年中遊べます · オープニングと見たエンディングはここから</p><div class="center endbtns col">${evMailAct({})}</div>${loyGachaHTML()}`;}
 Object.assign(ACT,{
   loygacha:()=>{const r=loyPull(G);if(!r){if(loySoon())toast(`ロイクラトンガチャの開始日：${dayTxt(LOY_FEST.from)}`);else if(!loyFest())toast("ロイクラトンガチャは終了。また次のお祭りで");return;}AU.sfx&&AU.sfx(["SSR","SR"].includes(CARDS[r.id].r)?"level":"ui");save();UI.modal={type:"gacha",res:r};render();},
@@ -31845,7 +31845,7 @@ function opTick(){try{if(!opOn()){if(OP.key)opQuiet();return;}const S=UI.scene;i
 {const _r=render;render=function(){const r=_r.apply(this,arguments);opTick();return r;};}
 
 /* ================= v1.91.580 (Man, 29 Dec 2026): "newcomers missed the two events — a letter with both of them, take it or leave it" · "make it a New Year gift" =================
-   One letter from Aunt Taew once a camp has finished its third week: a button per past event, no code to type. It never leaves the mailbox, and later events only add a button to it.
+   One letter from Aunt Taew once a camp has finished its third week: a button per past event, no code to type. It never leaves the mailbox by itself (v1.91.581, Man: "whoever is not interested can delete it" — one tap on the letter; the events stay under Settings), and later events only add a button to it.
    Both events are played all year from here; the card machines stay seasonal. An event opened this way does not pull the other festival letters into a new camp early (L.old, see evOpen). */
 const OEV_WK=4;
 const oevNY=()=>{const t=todayStr().slice(5);return t>="12-29"||t<="01-15";};
@@ -31864,7 +31864,8 @@ function oevWeekly(G){if(!G||G.casual||G.trial||G.ended||oevMail(G)||(G.flags&&G
 {const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{oevWeekly(G);}catch(e){console.warn("oldev",e);}return r;};}
 {const _a=evMailAct;evMailAct=function(m){if(!m||m.ev!=="old")return _a.apply(this,arguments);
   return `<div class="oev">${OEV.map(E=>{const L=E.on(G);return `<button class="oevb" data-act="oevgo" data-v="${E.k}"><span class="oevi" style="background-image:url(${ASSET+E.img})"></span><b>${E.n}</b><small>${L&&L.runs?`最高得点 ${L.best||0}`:E.s}</small></button>`;}).join("")}</div>`;};}
-{const _k=mailKeep;mailKeep=function(m){return m&&m.kind==="event"&&m.ev==="old"?"event":_k.apply(this,arguments);};}
+{const _k=mailKeep;mailKeep=function(m){return m&&m.kind==="event"&&m.ev==="old"?(m.del?"":"event"):_k.apply(this,arguments);};}
+{const _o=ACT.mdelok;ACT.mdelok=function(d){const m=G&&oevMail(G);if(m&&d&&d.v===m.id){m.del=1;try{track("oldev_delete",{week:G.week,season:G.season||1});}catch(e){}}return _o.apply(this,arguments);};}
 {const _h=loyMailHot;loyMailHot=function(m){return m&&m.kind==="event"&&m.ev==="old"?true:_h.apply(this,arguments);};}
 function oevOpenLoy(){let L=loyOf(G);if(!L){G.ev=G.ev||{};L=G.ev.loy={got:G.week,season:G.season||1,best:0,tiers:{},runs:0,yr:loyYr(),old:1};save();}
   if(L.runs){UI.modal={type:"loyhub"};render();}else evStartLoy();}
