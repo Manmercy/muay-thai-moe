@@ -71,29 +71,39 @@ function caLayer(ctx,key,draw){const cv=ctx.canvas,c=cv.__ca||(cv.__ca={});if(c[
 let caSkyWarm=0;
 function campArt(ctx,G,t){
   if(caFailed||!G||!G.fac||(typeof SETTINGS!=="undefined"&&SETTINGS.classicCamp))return false; /* v1.92 (Man): players can keep the classic hand-drawn camp */
-  const p=campArtPlan(G),cv=ctx.canvas;caMod=p.top>=4;let mood=campMood(G),files=campArtFiles(p,mood);
+  let p=campArtPlan(G);const cv=ctx.canvas;caMod=p.top>=4;let mood=campMood(G),files=campArtFiles(p,mood);
   /* the day cycle switches moods while the camp is open: warm every mood's sky, and if the next one isn't loaded yet keep the last one */
   if(!caSkyWarm){caSkyWarm=1;for(const n of ["sky_clear_day","sky_sunset","sky_dawn","sky_rain","clouds_white","clouds_storm"])caImg(n);}
   const isReady=L=>{for(const n of L){const i=caImg(n);if(i.complete&&i.naturalWidth===0&&i.src)return -1;if(!(i.complete&&i.naturalWidth))return 0;}return 1;};
   let rd=isReady(files);if(rd<0){caFailed=true;return false;}
   if(!rd&&cv.__caMood&&cv.__caMood!==mood&&isReady(campArtFiles(p,cv.__caMood))===1){mood=cv.__caMood;files=campArtFiles(p,mood);rd=1;}
   if(!rd)return false;
-  if(cv.__caMood&&cv.__caMood!==mood&&!window.__campMood)cv.__caFade=t;cv.__caMood=mood;
+  cv.__caMood=mood;
+  /* v1.91.578: moments on the picture and the slow change of the sky (campshow.js) */
+  let XF=caXf(ctx,t,mood);if(XF&&isReady(campArtFiles(p,XF.p))!==1)XF=null;
+  const SH=csTick(ctx,G,t);let pOld=null;if(SH){const F0={...p.F};for(const i of SH.it)F0[i.k]=csLv(SH,i.k,F0[i.k]||0);const d0=Math.max(0,Math.min(5,F0.dorm||0));if(caOK("dorm_"+d0))p.dl=d0;Object.assign(p,{F:F0,shrine:F0.shrine>0,lights:F0.lights||0,brand:F0.brand||0});
+    if(SH.lv&&SH.t<SH.lt+CS_SW){const o=SH.lv[0];pOld={...p,lv:Math.max(1,Math.min(3,o)),top:o,gl:Math.min(5,o)};caMod=o>=4;if(isReady(campArtFiles(pOld,mood))!==1)pOld=null;caMod=p.top>=4;}}
+  const mk=(m,f)=>{if(XF){ctx.drawImage(f(XF.p),0,0);ctx.globalAlpha=XF.e;ctx.drawImage(f(m),0,0);ctx.globalAlpha=1;}else ctx.drawImage(f(m),0,0);};
+  const PH=window.__campMood&&window.__campPhase==null?.4:campPhase();
   const S=ctx.canvas.width/320,NIGHT=mood==="night",RAIN=mood==="rain";
   const P=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x*S),Math.round(y*S),Math.max(1,Math.round(w*S)),Math.max(1,Math.round(h*S)));};
   const dimOf=(n,sc)=>{const i=caImg(n);return [i.naturalWidth/CA_PX*(sc||1),i.naturalHeight/CA_PX*(sc||1)];};
   const spr=(c,n,x,bot,sc,dy)=>{const i=caImg(n),[w,h]=dimOf(n,sc);c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(i,Math.round(x*S),Math.round((bot-h+(dy||0))*S),Math.round(w*S),Math.round(h*S));return w;};
   const disc=(c,cx,cy,r,col)=>{c.fillStyle=col;for(let y=-r;y<=r;y+=.5){const hw=Math.round(Math.sqrt(Math.max(0,r*r-y*y))*2)/2;c.fillRect(Math.round((cx-hw)*S),Math.round((cy+y)*S),Math.max(1,Math.round(hw*2*S)),Math.max(1,Math.round(.5*S)));}};
-  let LIGHTS=[];
+  let LIGHTS=[];const EXL=[]; /* effects asked for while the yard is being drawn: painted right after it */
   // --- sky
-  ctx.drawImage(caLayer(ctx,"sky_"+mood,c=>{
-    if(NIGHT){["#0b0a22","#100e2e","#16133a","#1b1846","#211d50","#28235c","#2e2864"].forEach((col,i)=>{c.fillStyle=col;c.fillRect(0,i*16*S,320*S,16*S);});
+  mk(mood,mood=>caLayer(ctx,"sky_"+mood,c=>{
+    if(mood==="night"){["#0b0a22","#100e2e","#16133a","#1b1846","#211d50","#28235c","#2e2864"].forEach((col,i)=>{c.fillStyle=col;c.fillRect(0,i*16*S,320*S,16*S);});
       const r=mulberry32(77);c.fillStyle="#f4e9ff";for(let i=0;i<70;i++)c.fillRect(Math.floor(r()*320)*S,Math.floor(r()*80)*S,S,S);
-      const mg=c.createRadialGradient(262*S,22*S,8*S,262*S,22*S,20*S);mg.addColorStop(0,"rgba(240,236,210,.25)");mg.addColorStop(1,"rgba(240,236,210,0)");c.fillStyle=mg;c.fillRect(240*S,0,44*S,44*S);
-      disc(c,262,22,8,"#f4f0d8");disc(c,259,20,1.6,"#d8d2b8");disc(c,265,25,1.2,"#d8d2b8");disc(c,263,18,.9,"#d8d2b8");}
+      }
     else{c.imageSmoothingEnabled=true;c.drawImage(caImg("sky_"+(mood==="day"?"clear_day":mood)),0,0,320*S,112*S);
-      if(mood==="sunset"||mood==="dawn"){const sx=mood==="sunset"?250:70,sg=c.createRadialGradient(sx*S,88*S,6*S,sx*S,88*S,40*S);sg.addColorStop(0,"rgba(255,200,120,.55)");sg.addColorStop(1,"rgba(255,200,120,0)");c.fillStyle=sg;c.fillRect((sx-50)*S,40*S,100*S,70*S);
-        disc(c,sx,88,10,"#ffd27a");disc(c,sx,88,8,"#ffe3a0");}}}),0,0);
+}}));
+  /* the sun goes down behind the hills and comes up on the other side; the moon rises into the night */
+  {const glow=(x,y,r,c0)=>{const g=ctx.createRadialGradient(x*S,y*S,4*S,x*S,y*S,r*S);g.addColorStop(0,c0);g.addColorStop(1,c0.replace(/[\d.]+\)$/,"0)"));ctx.fillStyle=g;ctx.fillRect((x-r)*S,(y-r)*S,r*2*S,r*2*S);},ez=u=>1-Math.pow(1-Math.max(0,Math.min(1,u)),2);
+    const body=(m,a)=>{if(a<=0)return;ctx.save();ctx.globalAlpha=a;
+      if(m==="sunset"||m==="dawn"){const u=XF&&XF.p===m?1:PH,x=m==="sunset"?187:182,y=m==="sunset"?34+u*70:104-ez(u)*62; /* in the gap between the dormitory and the tree */glow(x,y,58,m==="sunset"?"rgba(255,170,80,.6)":"rgba(255,196,150,.55)");disc(ctx,x,y,12,"#ffb04e");disc(ctx,x,y,10.5,"#ffd27a");disc(ctx,x,y,8,"#ffeab0");}
+      else if(m==="night"){const u=XF&&XF.p===m?1:PH,y=22+(1-ez(u/.12))*74+Math.max(0,u-.9)/.1*60,x=262-(1-ez(u/.12))*72;glow(x,y,22,"rgba(240,236,210,.28)");disc(ctx,x,y,8,"#f4f0d8");disc(ctx,x-3,y-2,1.6,"#d8d2b8");disc(ctx,x+3,y+3,1.2,"#d8d2b8");disc(ctx,x+1,y-4,.9,"#d8d2b8");}ctx.restore();};
+    if(XF)body(XF.p,1-XF.e);body(mood,XF?XF.e:1);}
   if(NIGHT){const r=mulberry32(78);ctx.fillStyle="#0b0a22";for(let i=0;i<14;i++){const x=Math.floor(r()*320),y=Math.floor(r()*80);if((Math.floor(t/600)+i)%4===0)ctx.fillRect(x*S,y*S,S,S);}}
   /* Man (3 Dec 2026): on Christmas-event nights Santa's sleigh and three reindeer flit across the sky now and then (off with the Christmas camp setting) */
   if(NIGHT&&typeof xmasOn==="function"&&xmasOn()&&(typeof SETTINGS==="undefined"||SETTINGS.xcamp!==false)){const per=24000,dur=7000,ph=window.__xsl!=null?window.__xsl*dur:t%per;
@@ -110,16 +120,18 @@ function campArt(ctx,G,t){
       P(sx+1.6,sy-2.6,3.2,3,"#e03040");P(sx+1.6,sy+.1,3.2,.5,"#ffffff");P(sx+2.6,sy-4.1,1.7,1.5,"#f2c9a0");P(sx+2.5,sy-3,1.9,1.2,"#ffffff");
       P(sx+2.3,sy-5.3,2.2,1.3,"#e03040");P(sx+1.5,sy-5.1,.9,.9,"#ffffff");P(sx+2.3,sy-4.2,2.2,.4,"#ffffff");
       P(sx,sy,10,3,"#c8283c");P(sx-1.2,sy-1.4,2,2.2,"#c8283c");P(sx,sy+.6,10,.4,"#ffd34a");P(sx-.6,sy+3.6,11,.6,"#ffd34a");P(sx+10.2,sy+2.6,.7,1.2,"#ffd34a");P(sx+1.5,sy+3,.5,.7,"#ffd34a");P(sx+8,sy+3,.5,.7,"#ffd34a");}}
-  else{const cl=RAIN?"clouds_storm":"clouds_white",ci=caImg(cl),cw=360,ch=ci.naturalHeight*cw/ci.naturalWidth,ox=(t/(RAIN?120:400))%cw;
-    ctx.save();ctx.globalAlpha=RAIN?.95:mood==="sunset"||mood==="dawn"?.55:.9;ctx.imageSmoothingEnabled=true;for(let x=-ox;x<320;x+=cw-.5)ctx.drawImage(ci,x*S,((RAIN?70:58)-ch)*S,cw*S,ch*S);ctx.restore();}
+  {const cA=m=>m==="night"?0:m==="rain"?.95:m==="sunset"||m==="dawn"?.55:.9,cs=(rn,a)=>{if(a<=.01)return;const ci=caImg(rn?"clouds_storm":"clouds_white"),cw=360,ch=ci.naturalHeight*cw/ci.naturalWidth,ox=(t/(rn?120:400))%cw;if(!ci.naturalWidth)return;
+    ctx.save();ctx.globalAlpha=a;ctx.imageSmoothingEnabled=true;for(let x=-ox;x<320;x+=cw-.5)ctx.drawImage(ci,x*S,((rn?70:58)-ch)*S,cw*S,ch*S);ctx.restore();},e=XF?XF.e:1;
+    for(const rn of [false,true]){const now=(mood==="rain")===rn?cA(mood):0,was=XF&&(XF.p==="rain")===rn?cA(XF.p):0;cs(rn,now*e+(XF?was*(1-e):0));}}
   const bkOK=cbOn(G)&&isReady(cbFiles(p,mood))===1,cam=cbCam(ctx,G,t,bkOK),SKYL=LIGHTS.slice();let EX=[];
-  const put=(n,x,bot,sc,sortY,after)=>{const [w,h]=dimOf(n,sc);if(sortY==null){spr(ctx,n,x,bot,sc);if(after)after(w,h);}else EX.push({y:sortY,f:()=>{caShadow(ctx,S,x,bot,w);spr(ctx,n,x,bot,sc);if(after)after(w,h);}});return [w,h];};
+  const put=(n,x,bot,sc,sortY,after)=>{const [w,h]=dimOf(n,sc);const k=SH&&csKey(n),one=()=>{if(k&&csIt(SH,k))csDraw(ctx,S,SH,k,x,bot,w,h,()=>spr(ctx,n,x,bot,sc),EX);else spr(ctx,n,x,bot,sc);if(after)after(w,h);};if(sortY==null)one();else EX.push({y:sortY,f:()=>{caShadow(ctx,S,x,bot,w);one();}});return [w,h];};
+  const up=k=>{const i=SH&&csIt(SH,k);return !!i&&SH.t>=i.t;}; /* being built right now */
   const puffs=(px,py,col,big)=>{for(let q=0;q<4;q++){const ph=((t/(big>1?900:1400))+q/4)%1;ctx.globalAlpha=(big>1?.6:.45)*(1-ph);ctx.fillStyle=col;const r=(big>1?1.5:.8)+ph*(big>1?3:1.5);
     ctx.fillRect(Math.round((px+Math.sin(t/400+q*2)*1.5*ph*big)*S),Math.round((py-ph*(big>1?16:12))*S),Math.max(1,Math.round(r*S)),Math.max(1,Math.round(r*S)));}ctx.globalAlpha=1;};
-  caHills(ctx,S,mood,cam);if(typeof dsHaze==="function")dsHaze(ctx,S,G,mood);
+  if(XF){caHills(ctx,S,XF.p,cam);ctx.globalAlpha=XF.e;caHills(ctx,S,mood,cam);ctx.globalAlpha=1;}else caHills(ctx,S,mood,cam);if(typeof dsHaze==="function")dsHaze(ctx,S,G,mood);
   const front=()=>{
   // --- hills + ground (cached; tinted with source-atop so it works on every browser)
-  ctx.drawImage(caLayer(ctx,"land_"+mood+"_"+(p.gl>=4?"m":p.lv),c=>{c.imageSmoothingEnabled=true;
+  mk(mood,mood=>caLayer(ctx,"land_"+mood+"_"+(p.gl>=4?"m":p.lv),c=>{c.imageSmoothingEnabled=true;
     const tile=(n,x0,y0,x1,y1)=>{const i=caImg(n),w=i.naturalWidth/2,h=i.naturalHeight/2;c.save();c.beginPath();c.rect(x0*S,y0*S,(x1-x0)*S,(y1-y0)*S);c.clip();for(let y=y0;y<y1;y+=h-.5)for(let x=x0;x<x1;x+=w-.5)c.drawImage(i,x*S,y*S,w*S,h*S);c.restore();};
     tile(p.lv>=2?"ground_grass":"ground_dirt",0,108,320,180);
     if(p.gl>=4){ /* v1.91.578: pale pavers with a kerb instead of bare earth */
@@ -128,7 +140,7 @@ function campArt(ctx,G,t){
       c.restore();c.fillStyle="#fff3d8";c.fillRect(0,117*S,187.5*S,1.4*S);c.fillRect(186*S,117*S,1.6*S,40*S);c.fillRect(0,155.4*S,187.5*S,1.6*S);c.fillStyle="#9a7a52";c.fillRect(0,118.4*S,186*S,.5*S);c.fillRect(0,157*S,187.6*S,.6*S);c.fillRect(187.6*S,117*S,.5*S,40.6*S);}
     else if(p.lv>=2){c.save();c.beginPath();c.moveTo(0,118*S);for(let x=0;x<=188;x+=4)c.lineTo(x*S,(117+((x*7)%5))*S);for(let y=118;y<=156;y+=4)c.lineTo((184+((y*5)%6))*S,y*S);for(let x=188;x>=0;x-=4)c.lineTo(x*S,(154+((x*3)%4))*S);c.closePath();c.clip();tile("ground_dirt",0,112,196,162);c.restore();}
     const tint={night:"rgba(10,12,40,.55)",rain:"rgba(40,50,70,.3)",sunset:"rgba(120,60,90,.18)",dawn:"rgba(140,90,120,.15)"}[mood];
-    if(tint){c.globalCompositeOperation="source-atop";c.fillStyle=tint;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalCompositeOperation="source-over";}}),0,0);
+    if(tint){c.globalCompositeOperation="source-atop";c.fillStyle=tint;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalCompositeOperation="source-over";}}));
   // --- the camp, back to front
   // tree (8-frame sprite + code sway; harder in the rain)
   if(p.tree!=="none"&&CA_TREE[p.tree]){const [fw,fh,cb]=CA_TREE[p.tree],w=fw/CA_PX,h=fh/CA_PX,x=204,bot=104,fr=Math.floor(t/125)%8,wind=RAIN?2.2:1,sk=Math.sin(t/(RAIN?520:1100))*.035*wind+Math.sin(t/370)*.008*wind,top=bot-cb/CA_PX;
@@ -141,11 +153,11 @@ function campArt(ctx,G,t){
     if(G.noCoach){p.back.forEach((k,i)=>at[p.at[i]]=k);
     if(at.d)one(at.d,CA_TOP[0],CA_TOP[1],CA_TOP[2]);if(at.c)one(at.c,bxx+CA_TER[0],CA_TER[1],CA_TER[2]);
     if(at.a)bxx+=one(at.a,bxx,114,26/36)-6;if(at.b)one(at.b,bxx,113,26/36);}
-    else{if(p.brand)one("brand",288,113,.8);if(p.shrine){const x=Math.min(bxx+4,166);put("shrine_por_kae",x,117,.88,null,(w,h)=>{puffs(x+w*.5,117-h*.42,"#e8e2d8",1);LIGHTS.push([x+w/2,117-h*.4,14,1]);});}}}
+    else{if(p.brand||up("brand")){const [bx,bw,by,bh]=CS_BD,lv=Math.max(1,p.brand),go=()=>csSign(ctx,S,G,t,lv,LIGHTS,NIGHT);if(SH&&csIt(SH,"brand"))csDraw(ctx,S,SH,"brand",bx,116,bw,116-by+6,go,EX);else go();}if(p.shrine||up("shrine")){const x=Math.min(bxx+4,166);put("shrine_por_kae",x,117,.88,null,(w,h)=>{puffs(x+w*.5,117-h*.42,"#e8e2d8",1);LIGHTS.push([x+w/2,117-h*.4,14,1]);});}}}
   put("gym_"+(p.gl-1),-4,116,1,null,(w,h)=>LIGHTS.push([-4+w*.5,116-h*.3,30,1],[-4+w*.2,116-h*.2,16,.9],[-4+w*.8,116-h*.2,16,.9],[-4+w*.5,122,22,.7],...(p.gl>=5?[[-4+w*.5,116-h*.66,26,1.1],[-4+w*.5,116-h*.44,20,.9]]:p.gl>=4?[[-4+w*.5,116-h*.6,20,.9],[-4+w*.2,116-h*.46,12,.8],[-4+w*.8,116-h*.46,12,.8]]:[])));
   const PB=101;
   /* Man (3 Dec 2026): the floodlights stand at the back corners of the ring instead of out in the yard */
-  if(p.lights)for(const px of [190,272])put("pole",px,PB,.85,null,(w,h)=>{LIGHTS.push([px+w/2,PB-h+4,14,p.lights>=2?1.5:1.3],[px+w/2,PB,16,.8]);
+  if(p.lights||up("lights"))for(const px of [190,272])put("pole",px,PB,.85,null,(w,h)=>{LIGHTS.push([px+w/2,PB-h+4,14,p.lights>=2?1.5:1.3],[px+w/2,PB,16,.8]);
     const on=(Math.floor(t/90)+px)%23===0?.12:.3,g=ctx.createRadialGradient((px+w/2)*S,(PB-h+5)*S,1,(px+w/2)*S,(PB-h+5)*S,12*S);g.addColorStop(0,`rgba(255,240,190,${on})`);g.addColorStop(1,"rgba(255,240,190,0)");ctx.fillStyle=g;ctx.fillRect((px+w/2-12)*S,(PB-h-7)*S,24*S,24*S);});
   if(p.tani)put("shrine_tanee",290,138,32/36,136,(w,h)=>{puffs(290+w*.62,138-h*.35,"#e8e2d8",1);LIGHTS.push([290+w/2,138-h*.4,12,.9]);});
   if(typeof gnAltar==="function"&&typeof G!=="undefined"&&G&&G.gh)gnAltar(ctx,S,t);
@@ -157,7 +169,7 @@ function campArt(ctx,G,t){
   put("ring_"+p.ring,196,138,1,104);
   // bags on the beam: one per training-gear level; the first swings away from whoever is punching it
   const [bw,bh]=dimOf("beam"),bx0=112,bbot=136,nb=Math.min(3,1+(p.F.gym||0)),bagX=j=>bx0+bw*(.5+(j-(nb-1)/2)*.22),hitL=caBagHit(t,0,0),hitR=nb>1?caBagHit(t,1,0):null; /* v1.91.578: she stands a fist away from the bag (she used to stand right in front of it, hiding it), the second one works the last bag from the other side */
-  EX.push({y:133,f:()=>{caShadow(ctx,S,bx0,bbot,bw);spr(ctx,"beam",bx0,bbot);}});
+  EX.push({y:133,f:()=>{caShadow(ctx,S,bx0,bbot,bw);if(SH&&csIt(SH,"gym"))csDraw(ctx,S,SH,"gym",bx0,bbot,bw,bh,()=>spr(ctx,"beam",bx0,bbot),EXL);else spr(ctx,"beam",bx0,bbot);}});
   for(let j=0;j<nb;j++){const bx=bagX(j)-4,by=bbot-bh*.8;EX.push({y:133.5,f:()=>{let a=Math.sin(t/350+j)*(RAIN?.05:.024);if(!RAIN){if(hitL!=null)a-=caBagSwing(hitL-j*70)*[1,.45,.25][j];if(hitR!=null)a+=caBagSwing(hitR-(nb-1-j)*70)*[1,.45,.25][nb-1-j];}
     ctx.save();ctx.translate((bx+4)*S,by*S);ctx.rotate(a);ctx.translate(-(bx+4)*S,-by*S);spr(ctx,"bag_"+p.bags,bx,by+24,24/24);ctx.restore();if(!RAIN){if(j===0&&hitL!=null)caBagStar(P,bx-.5,by+13,hitL,1);if(j===nb-1&&hitR!=null)caBagStar(P,bx+8.5,by+13,hitR,-1);}}});}
   // string lights from the camp house to the ring (once the camp looks cared for)
@@ -175,14 +187,14 @@ function campArt(ctx,G,t){
   const YL={drill:[74,18,118],stu:[76,120,160,124],coach:[78,108,156,112],staff:[150,128,180,150],player:[150,132,300,152],dog:[10,162,300,170],hens:[164,126],ring:[178,80],bag:[bagX(0)-19,bbot+1],bags:nb>1?[[bagX(0)-19,bbot+1],[bagX(nb-1)+19,bbot+2,1]]:[[bagX(0)-19,bbot+1]],extra:EX,
     pet:k=>({cat:[60,120,140,128],dog:[150,140,200,150],rooster:[120,140,160,150],turtle:[60,150,130,154],otter:[150,150,250,156]})[k]};
   YL.mood=mood;YL.phase=campPhase();YL.fbKey="art";YL.two=cbOn(G)&&tkHome(ctx);YL.area=0;if(p.tani)YL.taniAt=[296,146]; /* v1.91.380 */
-  if(typeof window!=="undefined"&&window.__campLineup)YL.lineup=1;
+  if(typeof window!=="undefined"&&window.__campLineup)YL.lineup=1;if(SH){YL.cheer=csCheer(SH,0);const w=csLine(SH);if(w){YL.lineup=1;YL.win=w;}else csLeave(SH);if(YL.cheer)YL.says=CS_SAY;}
   if(typeof dsOn==="function"&&dsOn(G))YL.says=["ฮึบ!","ครูครับ!",...DS_SAY,"อีกรอบ!"];
   if(RAIN)Object.assign(YL,{drill:[8,13,93],stu:[6,92,84,96],coach:[14,92,80,95],staff:[10,94,80,98],player:[20,94,84,98],shelter:[10,112,80,119],says:["ฝนตก~","เปียกหมด!","รอฝนหยุด"]});
-  YL.post=()=>{caLight(ctx,S,t,mood,LIGHTS,p);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);};
+  YL.post=()=>{for(const e of EXL)e.f();EXL.length=0;caLight(ctx,S,t,mood,LIGHTS,p,XF);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);};
   campYard(ctx,G,t,S,P,YL);};
   /* --- behind the hill --- */
   function cbDraw(){const X0=-320,own=k=>(p.F[k]||0)>0,rich=p.gl>=4,crest=x=>{const u=Math.max(0,1-x/52);return 71+Math.sin(x/19)*1.3+Math.sin(x/7+1)*.7+u*u*(3-2*u)*36;};
-    ctx.drawImage(caLayer(ctx,"back_"+mood+"_"+(rich?"m":p.lv)+(p.hill?"h":"")+p.tree+CB_K.map(k=>own(k)?1:0).join(""),c=>{c.imageSmoothingEnabled=true;const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x*S),Math.round(y*S),Math.max(1,Math.round(w*S)),Math.max(1,Math.round(h*S)));},rr=mulberry32(97);
+    mk(mood,mood=>caLayer(ctx,"back_"+mood+"_"+(rich?"m":p.lv)+(p.hill?"h":"")+p.tree+CB_K.map(k=>own(k)?1:0).join(""),c=>{c.imageSmoothingEnabled=true;const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x*S),Math.round(y*S),Math.max(1,Math.round(w*S)),Math.max(1,Math.round(h*S)));},rr=mulberry32(97);
       const tile=(n,x0,y0,x1,y1,ox)=>{const i=caImg(n),w=i.naturalWidth/2,h=i.naturalHeight/2;for(let y=y0;y<y1;y+=h-.5)for(let x=ox;x<x1;x+=w-.5)c.drawImage(i,x*S,y*S,w*S,h*S);};
       /* the hill: a grass terrace held by a stone wall */
       c.save();c.beginPath();c.moveTo(0,112*S);for(let x=0;x<=320;x+=1)c.lineTo(x*S,Math.round(crest(x)*S));c.lineTo(320*S,112*S);c.closePath();c.clip();tile(p.lv>=2?"ground_grass":"ground_dirt",0,66,320,112,-40);if(p.lv<2){c.fillStyle="rgba(70,120,40,.45)";c.fillRect(0,60*S,320*S,52*S);}c.fillStyle="rgba(20,60,40,.16)";c.fillRect(0,60*S,320*S,52*S);c.restore();
@@ -207,10 +219,10 @@ function campArt(ctx,G,t){
       for(const k of CB_K)if(!own(k)){const [cx,bot,sc]=CB_LOT[k],w=(k==="sauna"?34:44)*sc,x=cx-w/2,h=8*sc,y=bot-h+1;R(x,y,w,h,"#8d5b38");R(x+1,y+.8,w-2,h-1.8,"#a86f46");for(let i=0;i<9;i++)R(x+3+rr()*(w-8),y+1.5+rr()*(h-3.5),2.5,.7,rr()<.5?"#c58a5c":"#7d4f30");
         for(const [a,b] of [[x-.6,y-4],[x+w-1,y-4],[x-.6,y+h-6],[x+w-1,y+h-6]]){R(a,b,1.6,6.5,"#5a3a20");R(a,b,.6,6.5,"#c89a62");R(a,b,1.6,1,"#e23b4e");}R(x,y+h-4.4,w,.5,"#f4ead2");R(x,y-2.4,w,.5,"#d9ccb0");}
       const tint={night:"rgba(10,12,40,.55)",rain:"rgba(40,50,70,.3)",sunset:"rgba(120,60,90,.18)",dawn:"rgba(140,90,120,.15)"}[mood];
-      if(tint){c.globalCompositeOperation="source-atop";c.fillStyle=tint;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalCompositeOperation="source-over";}}),0,0);
+      if(tint){c.globalCompositeOperation="source-atop";c.fillStyle=tint;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.globalCompositeOperation="source-over";}}));
     /* the running path up the hill leaves the picture at the far end */
-    if(p.hill){const n=p.hill>=2?"trail":"fac_hill",sc=p.hill>=2?1.1:46/36,[w]=dimOf(n,sc);put(n,323-w,121,sc);}
-    for(const k of CB_K)if(own(k)){const [cx,bot,sc]=CB_LOT[k],[w,h]=dimOf("fac_"+k,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put("fac_"+k,cx-w/2,bot,sc);if(k==="airgym"&&typeof dsIn==="function")dsGlass(ctx,G,t,S,dsIn(G,campPeople(G),{two:true}),cx-w/2,bot-h,sc,caImg("fac_airgym"),NIGHT);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);if(k==="sauna")puffs(cx-w*.25,bot-h*.92,"#f4f4f4",2);}
+    if(p.hill||up("hill")){const n=p.hill>=2?"trail":"fac_hill",sc=p.hill>=2?1.1:46/36,[w]=dimOf(n,sc);put(n,323-w,121,sc);}
+    for(const k of CB_K)if(own(k)||up(k)){const [cx,bot,sc]=CB_LOT[k],[w,h]=dimOf("fac_"+k,sc);caShadow(ctx,S,cx-w/2,bot+.5,w);put("fac_"+k,cx-w/2,bot,sc);if(k==="airgym"&&own(k)&&typeof dsIn==="function")dsGlass(ctx,G,t,S,dsIn(G,campPeople(G),{two:true}),cx-w/2,bot-h,sc,caImg("fac_airgym"),NIGHT);LIGHTS.push([cx,bot-h*.4,26*sc,1],[cx,bot+4,20*sc,.7]);if(k==="kitchen"&&p.F.kitchen>=2)puffs(cx-w*.1,bot-h*.72,"#f4f4f4",2);if(k==="sauna")puffs(cx-w*.25,bot-h*.92,"#f4f4f4",2);}
     LIGHTS.push([183,100,20,.6],[264,132,34,.8],[296,100,22,.5]);
     if(p.lights)for(const px of [46])put("pole",px,124,.85,null,(w,h)=>LIGHTS.push([px+w/2,125-h+4,14,1.4],[px+w/2,134,40,1]));
     /* a second beam with two bags */
@@ -226,12 +238,13 @@ function campArt(ctx,G,t){
       pet:k=>({cat:[80,124,200,130],dog:[70,140,220,152],rooster:[190,136,240,150],turtle:[60,150,130,156],otter:[150,146,240,154]})[k],mood,phase:campPhase(),fbKey:"art"};
     if(typeof dsOn==="function"&&dsOn(G))BL.says=["ฮึบ!","สู้ ๆ",...DS_SAY,"อีกลูก!"];
     if(RAIN){const xs=low.map(k=>CB_LOT[k][0]),a=low.length?[Math.min(...xs)-22,120,Math.max(...xs)+22,125]:[246,146,284,150];Object.assign(BL,{shelter:a,says:["ฝนตก~","เปียกหมด!","รอฝนหยุด"],coach:[a[0]-10,94,a[2]-10,97],staff:[a[0]-10,96,a[2]-10,99],player:[a[0]-10,96,a[2]-10,99]});}
-    p.bk=1;BL.post=()=>{caLight(ctx,S,t,mood,LIGHTS,p);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);p.bk=0;};
+    if(SH&&(BL.cheer=csCheer(SH,1)))BL.says=CS_SAY;p.bk=1;BL.post=()=>{for(const e of EXL)e.f();EXL.length=0;caLight(ctx,S,t,mood,LIGHTS,p,XF);if(NIGHT)caFireflies(ctx,S,t,G);if(typeof yearFx==="function")yearFx(ctx,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,Math.round(w)*S,Math.round(h)*S);},G,t);p.bk=0;};
     campYard(ctx,G,t,S,P,BL);}
-  if(cam<=0)front();else if(cam>=320)cbDraw();
-  else{const v=(dx,f)=>{ctx.save();ctx.translate(Math.round(dx*S),0);ctx.beginPath();ctx.rect(0,0,320*S,180*S);ctx.clip();LIGHTS=SKYL.slice();EX=[];f();ctx.restore();};v(-cam,front);v(320-cam,cbDraw);cbLeaves(ctx,S,t);}
-  /* a soft dip when the day cycle moves on to the next mood */
-  if(cv.__caFade!=null){const a=1-(t-cv.__caFade)/1400;if(a>0){ctx.fillStyle=`rgba(24,16,44,${(.5*a).toFixed(3)})`;ctx.fillRect(0,0,cv.width,cv.height);}else cv.__caFade=null;}
+  if(cam<=0&&pOld){/* the new camp left of the light, the old one right of it */const X=SH.t<SH.lt?-60:csEdge(SH),pn=p,side=(a,b,q)=>{p=q;caMod=q.top>=4;ctx.save();ctx.beginPath();ctx.moveTo((a+14.4)*S,0);ctx.lineTo((b+14.4)*S,0);ctx.lineTo((b-14.4)*S,180*S);ctx.lineTo((a-14.4)*S,180*S);ctx.closePath();ctx.clip();LIGHTS=SKYL.slice();EX=[];front();ctx.restore();};
+    if(X<340)side(X,400,pOld);if(X>-20)side(-80,X,pn);p=pn;caMod=p.top>=4;csSweep(ctx,S,SH);}
+  else if(cam<=0)front();else if(cam>=320)cbDraw();
+  else{const v=(dx,f)=>{ctx.save();ctx.translate(Math.round(dx*S),0);ctx.beginPath();ctx.rect(0,0,320*S,180*S);ctx.clip();LIGHTS=SKYL.slice();EX=[];f();ctx.restore();};v(-cam,()=>{const pn=p;if(pOld){p=pOld;caMod=p.top>=4;}front();p=pn;caMod=p.top>=4;});v(320-cam,cbDraw);cbLeaves(ctx,S,t);}
+  if(SH&&!SH.hold){if(SH.lv&&cam<=0)csBadge(ctx,S,SH);if(SH.wt)csWinFx(ctx,S,SH,G);}
   return true;}
 /* the bags answer the blow that lands: ms since the last fist or knee of whoever works this bag, null when nobody does */
 function caBagHit(t,slot,area){if(typeof CAMP_FB==="undefined")return null;for(const id in CAMP_FB){const q=CAMP_FB[id];if(q.act!=="bag"||!q.here||q.slot!==slot||(q.ar||0)!==area||!(G&&G.F[id]))continue;
@@ -251,22 +264,23 @@ function caFireflies(ctx,S,t,G){try{if(typeof pfxCalm==="function"&&pfxCalm())re
   ctx.restore();}catch(e){}}
 /* night / rain: a 320x180 light map in hard concentric bands (8 steps), darkness over the unlit parts, a warm wash over the lit ones.
    Rebuilt a few times a second (lamp flicker), reused in between. */
-function caLight(ctx,S,t,mood,LIGHTS,p){const NIGHT=mood==="night",RAIN=mood==="rain";
+function caLight(ctx,S,t,mood0,LIGHTS,p,XF){let mood=mood0;const RAIN=mood==="rain";
   if(RAIN){ctx.fillStyle="rgba(210,220,240,.55)";const rr=mulberry32(5);for(let i=0;i<170;i++){const x=(rr()*360+t/6)%360-20,y=((rr()*200)+t/3.2)%200-10;ctx.fillRect(Math.round((x-y*.15)*S),Math.round(y*S),S,4*S);}
     const sp=mulberry32(9);for(let i=0;i<26;i++){const x=sp()*320,y=110+sp()*68,ph=((t/300)+sp())%1;if(ph<.35){ctx.fillStyle=`rgba(220,230,250,${.7-ph*2})`;ctx.fillRect(Math.round((x-ph*4)*S),Math.round(y*S),S,S);ctx.fillRect(Math.round((x+ph*4)*S),Math.round(y*S),S,S);}}}
-  if(mood==="day"){ctx.save();ctx.globalCompositeOperation="soft-light";ctx.fillStyle="rgba(255,250,235,.25)";ctx.fillRect(0,0,320*S,180*S);ctx.restore();}
-  if(!NIGHT&&!RAIN)return;
-  const cv=ctx.canvas,c0=cv.__ca||(cv.__ca={}),c=p.bk?c0.bk||(c0.bk={}):c0,key=mood+"|"+Math.floor(t/120);
+  caWash(ctx,S,mood,XF);
+  let amt=1;if(XF){if(caDim(mood)){if(!caDim(XF.p))amt=XF.e;}else if(caDim(XF.p)){mood=XF.p;amt=1-XF.e;}} /* darkness comes and goes with the sky */
+  const NIGHT=mood==="night";if(!caDim(mood))return;
+  const cv=ctx.canvas,c0=cv.__ca||(cv.__ca={}),c=p.bk?c0.bk||(c0.bk={}):c0,key=mood+"|"+Math.floor(t/(XF?60:120));
   if(c.lightKey!==key){c.lightKey=key;if(p.lights&&!p.bk)LIGHTS.push([242,110,58,1.15]);
     const W=320,H=180,L=new Float32Array(W*H);
-    for(const [lx,ly,r,s] of LIGHTS){const R=r*(1+.04*Math.sin(t/90+lx*3)),x0=Math.max(0,Math.floor(lx-R)),x1=Math.min(W-1,Math.ceil(lx+R)),y0=Math.max(0,Math.floor(ly-R)),y1=Math.min(H-1,Math.ceil(ly+R));
+    const LN=LIGHTS.length;let li=-1;for(const [lx,ly,r,s0] of LIGHTS){const lk=caLamp(XF,mood0,++li,LN,t),s=s0*lk;if(s<=0)continue;const R=r*(1+.04*Math.sin(t/90+lx*3)),x0=Math.max(0,Math.floor(lx-R)),x1=Math.min(W-1,Math.ceil(lx+R)),y0=Math.max(0,Math.floor(ly-R)),y1=Math.min(H-1,Math.ceil(ly+R));
       for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const d=Math.hypot(x+.5-lx,(y+.5-ly)*1.15);if(d<R)L[y*W+x]+=(1-d/R)*s;}}
     const mk=()=>{const o=document.createElement("canvas");o.width=W;o.height=H;return o;};
     c.dark=c.dark||mk();c.warm=c.warm||mk();const dx=c.dark.getContext("2d"),wx=c.warm.getContext("2d"),di=dx.createImageData(W,H),wi=wx.createImageData(W,H);
-    const base=NIGHT?.62:.34,tint=NIGHT?[14,16,52]:[34,42,64];
+    const base=(NIGHT?.62:.34)*amt,tint=NIGHT?[14,16,52]:[34,42,64];
     for(let i=0;i<W*H;i++){const q=Math.min(7,Math.floor(Math.pow(Math.min(1,L[i]),.85)*7+.0001))/7;
       di.data[i*4]=tint[0];di.data[i*4+1]=tint[1];di.data[i*4+2]=tint[2];di.data[i*4+3]=Math.round(255*base*(1-q));
-      wi.data[i*4]=255;wi.data[i*4+1]=196;wi.data[i*4+2]=110;wi.data[i*4+3]=Math.round(255*(NIGHT?.16:.08)*q);}
+      wi.data[i*4]=255;wi.data[i*4+1]=196;wi.data[i*4+2]=110;wi.data[i*4+3]=Math.round(255*(NIGHT?.16:.08)*q*(XF?Math.min(1,.35+amt):1));}
     dx.putImageData(di,0,0);wx.putImageData(wi,0,0);}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c.dark,0,0,320*S,180*S);ctx.globalCompositeOperation="lighter";ctx.drawImage(c.warm,0,0,320*S,180*S);ctx.restore();}
 
