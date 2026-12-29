@@ -37,14 +37,14 @@ function xmasRedeem(){if(!xmasOn()&&xmasSoon()){toast("This code opens at noon o
 function xmasYear(G){const L=xmasOf(G);if(!L||G.casual||!xmasOn())return;const y=xmasYr();if((L.yr||2026)>=y)return;L.yr=y;L.pts=0;L.fin=0;L.xw=[];L.xdec=0;L.grun=null;L.gdays=0;
   if(L.rew)for(const k of Object.keys(L.rew))if(/^t\d+$/.test(k))delete L.rew[k];
   if(G.flags){delete G.flags.xpop;delete G.flags.xpopN;}G.mail=(G.mail||[]).filter(m=>!["xmas","xtum","xrem"].includes(m.ev));xmasInvite(G);}
-const xmasReady=G=>{const L=xmasOf(G);return !!L&&xmasOn()&&L.day!==todayStr();}; /* = the first round of the day (fills the joy meter) */
+const xmasReady=G=>{const L=xmasOf(G);return !!L&&xmasPlay()&&L.day!==todayStr();}; /* = the first round of the day (fills the joy meter) */
 /* v1.91.319 (Man): the gift game can be played again and again, like the Loy Krathong gauntlet — only the first round of the day fills the joy meter and gives the daily dust */
-const xmasCan=G=>!!xmasOf(G)&&xmasOn();
+const xmasCan=G=>!!xmasOf(G)&&xmasPlay(); /* v1.91.580: all year (oldev.js) */
 function xmasMailAct(m){const L=xmasOf(G);if(!L)return "";const T=XMAS_TIERS[L.tier-1];
-  const play=!xmasOn()?`<p class="meta center">${xmasSoon()?"The Christmas event starts 4 Dec":"This year's Christmas party is over. Thank you for helping!"}</p>`
+  const play=!xmasPlay()?`<p class="meta center">${xmasSoon()?"The Christmas event starts 4 Dec":"This year's Christmas party is over. Thank you for helping!"}</p>`
     :`<button class="btn primary" data-act="evxmas">${!L.runs?"Go to Ban Doi Hom School":xmasReady(G)?"Go help hand out presents again":"Hand out gifts again"}</button>`;
   const ends=XMAS_TIERS.filter((t,i)=>L.tier>i).map((t,i)=>`<button class="btn sm" data-act="xmasend" data-v="${i+1}">Ending · ${t.n}</button>`).join("");
-  const ex=xmasOn()&&L.runs>0?`<div class="xmex">${!xgangOpen()?`<button class="btn" disabled>🔒 Fake Santa round-up · ${xgNeed()}</button>`:`<button class="btn red" data-act="xgopen">${L.grun&&!L.grun.done?`🎅 Round up the fake Santas · Fight ${L.grun.k+1}/9 (continue)`:"🎅 Round up the fake Santas · Tha Phae Gate"}</button>`}
+  const ex=xmasPlay()&&L.runs>0?`<div class="xmex">${!xgangOpen()?`<button class="btn" disabled>🔒 Fake Santa round-up · ${xgNeed()}</button>`:`<button class="btn red" data-act="xgopen">${L.grun&&!L.grun.done?`🎅 Round up the fake Santas · Fight ${L.grun.k+1}/9 (continue)`:"🎅 Round up the fake Santas · Tha Phae Gate"}</button>`}
     <button class="btn gold" data-act="xtumopen" ${xtumReady(G)?"":"disabled"}>${xtumReady(G)?`🦌 Catch ${xthief(L).name}`:"Reindeer caught today (come back tomorrow)"}</button></div>`:"";
   return `${L.runs?`<p class="meta center">Best score <b class="goldt num">${L.best}</b>${T?` · ${T.n}`:""}</p>`:""}${play}${ex}
    ${L.intro?`<div class="evrep"><button class="btn sm" data-act="xmasintro">Watch the opening again</button>${ends}${L.party?`<button class="btn sm" data-act="xmasparty">The party on the 24th</button>`:""}${L.tier>=1?`<button class="btn sm gold" data-act="xmaswalkopen">🎄 See the lights in town</button>`:""}</div>`:""}`;}
@@ -393,7 +393,7 @@ Object.assign(CARDS,{
 Object.assign(CARD_ART,{xg_kati_sr:{f:"sr_xg_kati",at:1},xg_mali_sr:{f:"sr_xg_mali",at:1},xg_rin_sr:{f:"sr_xg_rin",at:1},xg_ploy_sr:{f:"sr_xg_ploy",at:1},xg_fah_sr:{f:"sr_xg_fah",at:2},
  xg_by_sr:{f:"sr_xg_by",at:1},xg_pl_sr:{f:"sr_xg_pl",at:1},xg_team_ssr:{f:"ssr_xg_team",at:8}});
 const xmasPool=G=>Object.keys(CARDS).filter(k=>CARDS[k].xg&&cardOpen(G,k));
-function xmasPull(G){const free=(G.xmasFree||0)>0;if(!xmasOn()||(!free&&(G.dust||0)<XG_COST))return null;if(free)G.xmasFree--;else G.dust-=XG_COST;
+function xmasPull(G){const free=(G.xmasFree||0)>0;if((!xmasOn()&&!(free&&xmasPlay()))||(!free&&(G.dust||0)<XG_COST))return null;if(free)G.xmasFree--;else G.dust-=XG_COST;
   G.xgPity=(G.xgPity||0)+1;G.xgPulls=(G.xgPulls||0)+1;G.cards=G.cards||{};const pool=xmasPool(G),by=r=>pool.filter(k=>CARDS[k].r===r);
   const x=srand(G,(G.xgPity*191+G.xgPulls*13)|0),pity=G.xgPity>=XG_PITY;let r=pity?"SSR":gbRoll("xmas",x);if(r==="SSR")G.xgPity=0;
   let L=by(r);if(pity){const nw=L.filter(k=>!G.cards[k]);if(nw.length)L=nw;}if(!L.length)L=by("R");if(!L.length)L=by("N");const id=L[Math.floor(srand(G,G.xgPulls*97+7)*L.length)];
@@ -414,7 +414,7 @@ const xgDays=L=>L?(L.gdays!=null?L.gdays:(L.runs||0)):0,xgL=()=>typeof G!=="unde
 const XG_DAYS=1,xgDaysLeft=()=>Math.max(0,XG_DAYS-xgDays(xgL()));
 const xgangOpen=()=>!liveEvOff()&&(evTest()||(((xgL()||{}).tier||0)>=3&&xgDaysLeft()<=0)||todayStr()>=xgangFrom());
 const xgNeed=()=>((xgL()||{}).tier||0)>=3?"hand out gifts again tomorrow":"get the gifts to “{t}”".replace("{t}",XMAS_TIERS[2].n);
-const xgangReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&xgangOpen();};
+const xgangReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasPlay()&&xgangOpen();};
 const xgangHot=G=>{const L=xmasOf(G);return xgangReady(G)&&L.gday!==todayStr()&&!(L.grun&&!L.grun.done);};
 const xtumReady=G=>{const L=xmasOf(G);return !!L&&L.runs>0&&xmasOn()&&L.tday!==todayStr();};
 const xmasHot=G=>{const L=xmasOf(G);if(!L)return false;const t=todayStr();if(L.day===t||L.gday===t)return false; /* Man: the letter stops glowing once you have played something today */return xmasReady(G)||xgangHot(G);};
@@ -734,10 +734,10 @@ function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";
   /* v1.91.326 (Man reached 900+ before the outfit reward existed and never got it): a save past the second step always holds the outfit */
   if((L.tier||0)>=2&&!L.dress){L.dress=1;xmasNewLook(xmasWalkers(G));save();setTimeout(()=>{UI.modal={type:"xdress"};render();},0);}
   else if(xfinDue(G))setTimeout(()=>xmasFinaleGo(),0);
-  for(const [md,[slot,key]] of Object.entries(XG_MED_DEC))if((L.gtiers||{})[md]&&xUnlockDec(slot,key))save(); /* medals won before the decor came with them */m.read=true;const on=xmasOn(),soon=xmasSoon(),best=L.best||0,tier=L.tier||0,top=XMAS_TIERS[XMAS_TIERS.length-1].min;
+  for(const [md,[slot,key]] of Object.entries(XG_MED_DEC))if((L.gtiers||{})[md]&&xUnlockDec(slot,key))save(); /* medals won before the decor came with them */m.read=true;const on=xmasPlay(),live=xmasOn(),soon=xmasSoon(),best=L.best||0,tier=L.tier||0,top=XMAS_TIERS[XMAS_TIERS.length-1].min;
   const pct=Math.min(100,best/top*100),nx=XMAS_TIERS[tier],dl=xmasDaysLeft();
   const ban=`<div class="xhban" style="background-image:linear-gradient(90deg,rgba(14,10,24,.92) 0%,rgba(14,10,24,.55) 55%,rgba(14,10,24,.15)),url(${ASSET+"bg_xmas_lights.webp"})">
-    <div class="xhbt"><small>Christmas event</small><h2>Sirichai Camp's Santas</h2><span class="xhcd">${on?(evTest()&&!(todayStr()>=XMAS_FEST.from)?"🎄 Test mode · ":(dl<=1?"🎄 Last day · ":`🎄 ${dl} days left · `))+" 4 Dec – 4 Jan":soon?"🎄 Starts 4 Dec":"This year's event is over. Thank you for helping!"}</span></div>
+    <div class="xhbt"><small>Christmas event</small><h2>Sirichai Camp's Santas</h2><span class="xhcd">${on&&!live?"Open all year":on?(evTest()&&!(todayStr()>=XMAS_FEST.from)?"🎄 Test mode · ":(dl<=1?"🎄 Last day · ":`🎄 ${dl} days left · `))+" 4 Dec – 4 Jan":soon?"🎄 Starts 4 Dec":"This year's event is over. Thank you for helping!"}</span></div>
     <div class="xhfaces">${["fah","ploy","kati","mali","rin"].map(id=>`<img src="${ASSET}${id}_xmas_face.webp" alt="">`).join("")}</div></div>`;
   const track=tier>=XMAS_TIERS.length?`<div class="xhdone px">🎁 Gift hand-out: all 3 steps done ✓ · best score <b class="goldt num">${best.toLocaleString()}</b></div>`:`<div class="xhtrack"><div class="xhbar"><i style="width:${pct}%"></i>${XMAS_TIERS.map((T,i)=>`<span class="xhnode ${tier>i?"on":""}" style="left:${T.min/top*100}%"><b>${tier>i?"✓":i+1}</b></span>`).join("")}</div>
     <div class="xhsteps">${XMAS_TIERS.map((T,i)=>`<div class="${tier>i?"on":""}"><b>${T.n}</b><small>${T.min}+ · ${XH_REW[i]}</small></div>`).join("")}</div>
@@ -761,7 +761,7 @@ function xmasHubHTML(m){const L=xmasOf(G);if(!L)return "";
    combo counts up to ×20, a wrong box costs 15. Prizes: the starlight decor set (taken off the shop — only earned here).
    Best five scores are kept on this device. */
 const XH_DEC=[[1200,"bags","xstar"],[1700,"track","xstar"],[2200,"gate","xstar"],[2600,"ring","xstar"],[3000,"vehicle","xstar"],[3400,"tree","xbells"]];
-const xhOn=G=>{const L=xmasOf(G);return !!L&&(L.tier||0)>=3&&xmasOn();};
+const xhOn=G=>{const L=xmasOf(G);return !!L&&(L.tier||0)>=3&&xmasPlay();};
 const xhGot=G=>XH_DEC.filter(([n,s,k])=>decorOwned(G,s,k)).length;
 const xhName=([n,s,k])=>CAMP_DECOR[s].items[k].name;
 function xhIntroHTML(){const L=xmasOf(G),hs=L.hs||[];
@@ -806,13 +806,14 @@ function xmasTodayHTML(L,on){if(!on)return "";const td=todayStr(),rows=[];
      todo:open&&(run||!allMed||!today),isNew:open&&!L.gruns,lock:!open,btn:open?`<button class="btn red" data-act="xgopen">${run?"Continue":"Go"}</button>`:"",cool:open&&allMed&&today});}
   /* reindeer */
   /* v1.91.326 (Man: "how does catching the reindeer work? it should come by letter, like Loy Krathong") — the row only opens Aunt Taew's letter */
-  {const mt=(G.mail||[]).find(m=>m.ev==="xtum"&&!m.done&&!m.expired),r=!!mt&&xtumReady(G);
+  if(xmasOn()){const mt=(G.mail||[]).find(m=>m.ev==="xtum"&&!m.done&&!m.expired),r=!!mt&&xtumReady(G);
    row({ic:"🦌",t:`Catch ${xthief(L).name.split(" ")[0]} (fake reindeer)`,s:r?"Aunt Taew's letter is here · a short 2-round fight for cash, ✦ and joy points":"The fake reindeer comes by letter from Aunt Taew every 2 days · wait for the next one",todo:r,cool:!r,btn:r?`<button class="btn" data-act="xtumletter">Open letter</button>`:""});}
   /* walk */
   if((L.tier||0)>=1){const W=xmasWalkers(G),wait=L.dress?W.filter(id=>!L.walk[id]):W.filter(id=>!xmasDressed(id)&&(L.wd||{})[id]!==td);
    row({ic:"🌃",t:"City-lights walk",s:wait.length?`Waiting for a walk: ${wait.map(id=>esc(G.F[id].name)).join(" · ")}${L.dress?"":" · 3 days earns her outfit"}`:L.dress?"Walked with everyone · you can walk again":"Walked with everyone today · "+xmasTomorrow(),todo:wait.length>0,cool:!wait.length,btn:`<button class="btn" data-act="xmaswalkopen">Invite</button>`});}
   /* machine */
-  {const fr=G.xmasFree||0;row({ic:"🎰",t:"Christmas box",s:fr?`Free pulls: ${fr} times`:`Costs ✦${XG_COST} per pull · you have ✦${G.dust||0}`,todo:fr>0,btn:`<button class="btn" data-act="gopen" data-v="xmas">Open machine</button>`});}
+  if(!xmasOn()){if((G.xmasFree||0)>0)row({ic:"🎰",t:"Free Christmas cards",s:`Open ${G.xmasFree} more`,todo:true,btn:`<button class="btn" data-act="oevcard">Open a card</button>`});}
+  else{const fr=G.xmasFree||0;row({ic:"🎰",t:"Christmas box",s:fr?`Free pulls: ${fr} times`:`Costs ✦${XG_COST} per pull · you have ✦${G.dust||0}`,todo:fr>0,btn:`<button class="btn" data-act="gopen" data-v="xmas">Open machine</button>`});}
   return xmasRowsHTML(rows);}
 function xmasRowsHTML(rows){const A=rows.filter(r=>r.todo),B=rows.filter(r=>!r.todo);let first=true;
   const one=r=>{const b=r.todo&&first&&r.btn?r.btn.replace(/class="btn( [a-z]+)?"/,'class="btn primary"'):r.btn;if(r.todo&&r.btn)first=false;
@@ -823,7 +824,7 @@ function xmasRowsHTML(rows){const A=rows.filter(r=>r.todo),B=rows.filter(r=>!r.t
    Plays on the night of the 25th (right away if the gauge fills later). Gifts come from whoever walks with you in the event (met girls),
    Nang Tani leaves bananas once she has woken. Reward: the holly frangipani tree (finale only) and closeness +3 with each giver. */
 const xfinDay=()=>xmasYr()+"-12-16"; /* v1.91.483 (Man, 15 Dec: "people may be busy on Christmas Day") — the finale opens on 16 Dec */
-const xfinDue=G=>{const L=xmasOf(G);return !!L&&!L.fin&&(L.pts||0)>=XP_MAX&&xmasOn()&&(todayStr()>=xfinDay()||evTest());};
+const xfinDue=G=>{const L=xmasOf(G);return !!L&&!L.fin&&(L.pts||0)>=XP_MAX&&xmasPlay()&&(todayStr()>=xfinDay()||evTest());};
 const XFIN_GIFT={kati:[["happy","Hand wraps! I sewed them myself, with your name stitched at the wrist."],["flustered","…the letters are a bit crooked. The needle was stubborn."]],
  mali:[["happy","Gingerbread cookies~ Mali baked them at 5 am. The one shaped like you is the biggest."],["happy","Don't eat them all yourself~ share some with Kru Daeng."]],
  rin:[["happy","The camp's statistics for the whole year. Every fight, every decision you made."],["flustered","I wrote a summary on the last page… don't read it in front of me."]],
@@ -995,7 +996,7 @@ function xpAdd(G,n,why){const L=xmasOf(G);if(!L||!n)return;const was=L.pts||0;L.
 function xpGaugeHTML(L){const p=L.pts||0,pct=Math.min(100,p/XP_MAX*100),nx=XP_TRACK.find(T=>p<T.at),pick=(L.rew&&L.rew.srpick)||0;
   return `<div class="xhgauge"><div class="xhgh"><b>🎄 Christmas Joy</b><span class="num">${p}${p<XP_MAX?` / ${XP_MAX}`:""}</span></div>
    <div class="xhbar xgbar"><i style="width:${pct}%"></i>${XP_TRACK.map(T=>`<button class="xhnode ${p>=T.at?"on":""}" style="left:${T.at/XP_MAX*100}%" data-act="xpnode" data-v="${T.at}" aria-label="${T.at} pts: ${T.t}${p>=T.at?" (collected)":""}"><b>${p>=T.at?"✓":"🎁"}</b></button>`).join("")}</div>
-   <p class="meta">${nx?`<b class="num">${nx.at-p}</b> more for ${nx.t}`:"Every reward collected!"} · ${L.fin?"":"Gauge full: the Christmas night scene + gifts from everyone (Comedy Christmas Outfits) · "} Earn points from gifts, the Santa round-up and catching the fake reindeer (Aunt Taew's letters)</p>
+   <p class="meta">${nx?`<b class="num">${nx.at-p}</b> more for ${nx.t}`:"Every reward collected!"} · ${L.fin?"":"Gauge full: the Christmas night scene + gifts from everyone (Comedy Christmas Outfits) · "}${xmasOn()?"Earn points from gifts, the Santa round-up and catching the fake reindeer (Auntie Taew's letters)":"Earn points from gifts and the Santa round-up"}</p>
    ${pick?`<button class="btn gold" data-act="xsrpick">🎁 Pick a Christmas SR card (${pick})</button>`:""}${G.flags&&G.flags.xbpick?`<button class="btn gold" data-act="xbpick">🏆 Pick your Best Camp card</button>`:""}</div>`;}
 /* the last step: the player picks one Christmas SR they do not own yet */
 function xsrPickHTML(){const P=Object.keys(CARDS).filter(k=>CARDS[k].xg&&CARDS[k].r==="SR"&&cardOpen(G,k)&&!(G.cards||{})[k]);
@@ -1059,7 +1060,7 @@ function xsnowSync(){try{let el=document.getElementById("xsnow");const rm=typeof
     s+=`<i style="left:${x}%;width:${z}px;height:${z}px;opacity:${o};animation-duration:${d}s,${(d/3).toFixed(1)}s;animation-delay:${dl}s,${dl}s"></i>`;}
   el.innerHTML=s;document.body.appendChild(el);}catch(e){}}
 {const _r=render;render=function(){if(xpopDue()){G.flags=G.flags||{};G.flags.xpopN=(G.flags.xpopN||0)+1; /* v1.91.325: counted as seen when it is closed or used — a tap elsewhere no longer loses it (at most 3 tries) */try{save();}catch(e){}UI.modal={type:"xpop"};}if(G&&xmasOn()){G.flags=G.flags||{};G.flags.xcc=1;const td=todayStr();if(xrDay!==td){xrDay=td;try{xmasYear(G);xtumMail(G);xremMail(G);xfinQuiet(G);}catch(e){}}} /* a game left open past midnight still gets the day's Tum letter */const r=_r.apply(this,arguments);xsnowSync();return r;};}
-const xopenHub=()=>{G.flags=G.flags||{};G.flags.evAsk=1;if(!xmasOf(G))xmasRedeem();const m=(G.mail||[]).find(x=>x.ev==="xmas");if(m){UI.modal={type:"letter",id:m.id};render();save();}};
+const xopenHub=()=>{G.flags=G.flags||{};if(!(xmasOf(G)&&xmasOf(G).old))G.flags.evAsk=1;if(!xmasOf(G))xmasRedeem();const m=(G.mail||[]).find(x=>x.ev==="xmas");if(m)UI.modal={type:"letter",id:m.id};else UI.modal={type:"xmhub"};render();save();};
 Object.assign(ACT,{xpopgo:()=>{G.flags.xpop=1;xpopSeen();UI.modal=null;xopenHub();},xpopbox:()=>{G.flags.xpop=1;G.flags.evAsk=1;xpopSeen();UI.modal=null;if(!xmasOf(G))xmasRedeem();ACT.gopen({v:"xmas"});},xhome:()=>xopenHub(),xpopshow:()=>{UI.modal={type:"xpop"};render();}});
 {const _cm=ACT.closeModal;ACT.closeModal=function(){if(UI.modal&&UI.modal.type==="xpop"&&G){G.flags=G.flags||{};G.flags.xpop=1;xpopSeen();}return _cm.apply(this,arguments);};}
 /* Man (3 Dec 2026): no home-screen event banner — the opening popup and the glowing letter are enough */
@@ -1134,7 +1135,7 @@ function xdecFree(G){return XDEC_FREE.filter(([s,k])=>decorVis(G,s,k)||decorOwne
 function xdecClaimable(G){const L=xmasOf(G);if(!L||!xmasOn())return null;const weeks=(L.xw||[]).length,got=L.xdec||0,list=xdecFree(G);
   if(got>=weeks)return null;const nx=list.slice(got).find(([s,k])=>!decorOwned(G,s,k));return nx||null;}
 {const _xa=xpAdd;xpAdd=function(G,n){const L=xmasOf(G);if(L&&n){L.xw=L.xw||[];const w=xwk();if(!L.xw.includes(w))L.xw.push(w);}return _xa.apply(this,arguments);};}
-{const _xg=xpGaugeHTML;xpGaugeHTML=function(L){const h=_xg.apply(this,arguments);const c=xdecClaimable(G),got=L.xdec||0;
+{const _xg=xpGaugeHTML;xpGaugeHTML=function(L){const h=_xg.apply(this,arguments);if(!xmasOn())return h;/* v1.91.580: the weekly free decor belongs to the real festival */const c=xdecClaimable(G),got=L.xdec||0;
   const box=c?`<div class="xdec"><span class="xdec-ic">🎁</span><span><b>Decor of the week</b><small>${esc(CAMP_DECOR[c[0]].items[c[1]].name)} · free for playing the event this week</small></span><button class="btn sm gold" data-act="xdecget">Claim</button></div>`
    :`<p class="meta xdec-line">🎄 One free camp decor piece a week ${got?` · claimed: ${got} sold`:""} · come back next week for the next one</p>`;
   return h+box;};}

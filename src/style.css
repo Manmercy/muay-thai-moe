@@ -6976,3 +6976,13 @@ canvas.campcv{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-co
 .ttry i{font-style:normal;font-size:12px;padding:1px 6px;background:#ffd45a;color:#1b1230;text-shadow:none}.ttry:active{transform:translateY(2px)}
 .t-tap .tmid:has(.ttry) .ttag{display:none}
 body:has(#roadtrip) .gt-ov,body:has(.mgame) .gt-ov{display:none!important}
+
+/* v1.91.580: Aunt Taew's letter of past events (oldev.js) — two picture buttons, nothing else */
+.oev{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.oevb{display:grid;gap:4px;padding:6px 6px 10px;border:0;cursor:pointer;background:var(--raise);color:var(--fg);clip-path:var(--notch);text-align:center;transition:transform .12s}
+.oevb:active{transform:scale(.95)}
+.oevb:focus-visible{outline:3px solid #ffd65a;outline-offset:-3px}
+.oevi{display:block;height:92px;background:#120c22 center/cover;image-rendering:pixelated;clip-path:var(--notch)}
+.oevb b{font-family:var(--f-display);font-size:16px;color:#ffd65a}
+.oevb small{font-size:13px;line-height:1.35;color:var(--fg)}
+@media (prefers-reduced-motion:reduce){.oevb{transition:none}}
