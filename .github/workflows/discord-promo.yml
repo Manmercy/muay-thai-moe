@@ -1,0 +1,40 @@
+name: Discord weekly promo (Coach Daeng)
+# Man (30 Dec 2026): two rooms (codes, free things) and one post a week about what players get: friend codes, chat ranks, the daily gift.
+# Saturday 11:07 Thailand, tried again 13:37 (GitHub sometimes skips a run; the script posts once a week at most). Runs once by itself when discord/promo-run.txt changes on main.
+on:
+  schedule:
+    - cron: '7 4 * * 6'
+    - cron: '37 6 * * 6'
+  push:
+    branches: [main]
+    paths: ['discord/promo-run.txt']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'post / rooms'
+        required: true
+        default: post
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Post
+        env:
+          DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
+          MODE: ${{ github.event.inputs.mode || 'post' }}
+        run: node tools/discord-promo.js "$MODE"
+      - name: Remember what went out
+        run: |
+          if [ -n "$(git status --porcelain -- discord/promo-state.json)" ]; then
+            git config user.name "Coach Daeng bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add -- discord/promo-state.json
+            git commit -m "Discord bot: weekly promo posted"
+            for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          fi
