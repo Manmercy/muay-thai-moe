@@ -48,6 +48,25 @@ const xnqHTML=()=>`<div class="wnew wn2 xnq"><div class="wn2h"><img src="${faceS
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.xname=xnqHTML;
 if(typeof ACT!=="undefined")Object.assign(ACT,{xnqno:()=>{G.flags.xhide=1;save();popT("xcard_name",{show:0});UI.modal=null;AU.sfx("ui");render();},
   xnqyes:async()=>{if(xshowBusy)return;const g=G,n=G.flags.xshow;G.flags.xhide=0;await xshowSend();if(G!==g)return;const ok=G.flags.xshow>n;if(!ok){G.flags.xshowQ=0;xnqW=Date.now()+36e5;}save();popT("xcard_name",{show:1,ok});if(UI.modal&&UI.modal.type==="xname")UI.modal=null;render();}});
+/* v1.91.610 (Man 30 Dec: what would players pay for — a story episode, or real things?): one question, one tap, asked once on this device, until the end of January. It says plainly that nothing is on sale.
+   All three cost the same, so the answer is about the thing and not the price. The pictures are the girl this camp is closest to */
+const WTB_KEY="mtm_want",WTB_END=Date.UTC(2027,0,31,17),wtbGirl=()=>["kati","mali","rin","ploy","fah"].reduce((a,id)=>G.F[id]&&(G.F[id].bond||0)>(G.F[a]&&G.F[a].bond||0)?id:a,"kati"),
+  wtbImg=(f,w)=>`<img src="${ASSET}${f}.webp" alt="" style="width:${w}%;left:${50-w*((STANDFIT[f]||[])[2]||.5)}%">`;
+function wtbHTML(){const S=UI.wtb=UI.wtb||{id:wtbGirl(),at:Date.now(),pk:""},f=G.F[S.id],on=S.pk,
+    T=[["story","特别篇","新故事和新服装",`<i class="wtb-bg" style="background-image:url(${ASSET}bg_loy_night.webp)"></i>${wtbImg(S.id+"_casual",150)}<i class="wtb-pl"></i>`],
+       ["card","实体卡片","寄到你家",`<span class="wtb-cd">${wtbImg(S.id+"_fight_happy",165)}<b>${esc(f.name)}</b><i></i></span>`],
+       ["key","钥匙扣","寄到你家",`<span class="wtb-ky"><i class="r"></i>${S.key?`<img class="c" src="${S.key}" alt="">`:""}</span>`]];
+  return `<div class="wnew wn2 wtb${on?" done":""}"><div class="wn2h"><img src="${faceSrc(S.id,"happy")}" alt=""><div><span>${"制作组只问一个问题"}</span><h2>你想要哪个？</h2></div></div>
+    <p class="wn2l">如果要卖，价格都一样，约20元<br>现在只是问问，还没有卖</p>
+    <div class="wtb-r">${T.map(([k,n,x,p])=>`<button class="wtb-t k-${k}${on===k?" on":""}" data-act="wtbpick" data-v="${k}" ${on?"disabled":""}><span class="wtb-p">${p}</span><b>${n}</b><small>${x}</small></button>`).join("")}</div></div>
+    <div class="mfoot"><button class="btn ghost${on==="no"?" on":""}" data-act="wtbpick" data-v="no" ${on?"disabled":""}>${on?"记下了，谢谢你！":"暂时都不想要"}</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.want=wtbHTML;
+/* the keyring is her first standing frame; the faint dust around some sheets would turn into a white box under the outline, so it is wiped first */
+function wtbCut(S){const m=new Image();m.onload=()=>{try{const c=document.createElement("canvas"),x=c.getContext("2d");c.width=c.height=128;x.drawImage(m,0,0,128,128,0,0,128,128);const d=x.getImageData(0,0,128,128),a=d.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]<110?0:255;x.putImageData(d,0,0);S.key=c.toDataURL();if(UI.wtb===S&&UI.modal&&UI.modal.type==="want")render();}catch(e){}};m.src=`${ASSET}${S.id}_sheet.webp`;}
+const wtbOpen=()=>{UI.wtb=null;UI.modal={type:"want"};render();if(UI.wtb)wtbCut(UI.wtb);popT("want_open",{girl:UI.wtb&&UI.wtb.id});};
+if(typeof ACT!=="undefined")ACT.wtbpick=d=>{const S=UI.wtb,t=S?Date.now()-S.at:0;if(!S||S.pk||t<700)return; /* a tap that was meant for the camp page does not count */
+  S.pk=d.v;popT("want_pick",{pick:d.v,girl:S.id,price:99,s:Math.round(t/1000)});AU.sfx&&AU.sfx(d.v==="no"?"ui":"level");render();
+  setTimeout(()=>{if(UI.wtb!==S)return;UI.wtb=null;if(UI.modal&&UI.modal.type==="want"){UI.modal=null;render();}},1500);};
 /* the two that open by themselves share one watch: only on a quiet camp page, and never both on the same day */
 let popSit=null;
 const popQuiet=()=>!(typeof G==="undefined"||!G||G.ended||G.trial||G.demo||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home"||typeof onStage==="function"&&onStage()||(G.newsSeen&&G.newsSeen!==PATCH.id));
@@ -55,6 +74,8 @@ function fbTick(){if(!popQuiet())return;
   const w=gameWeek(G),now=Date.now();if(!popSit||popSit.s!==UI.slot||w<popSit.w)popSit={s:UI.slot,w};
   if(xnqOn()&&ccSnapReady()){ccSnapTake();G.flags.xshowQ=1;save();UI.modal={type:"xname"};render();popT("xcard_name_open");return;}
   if(w>=4&&xlcOn()&&ccSnapReady()&&thDay(popAt("mtm_xlast"))!==thDay(now)){if(popAt("mtm_xlast",now)===Infinity)return;xlcOpen();return;}
-  if(w<6||w<popSit.w+2||now-fbLast()<7*POP_DAY||thDay(popAt("mtm_xlast"))===thDay(now))return;if(popAt("mtm_fbwk",now)===Infinity)return;fbOpen();popT("feedback_open",{from:"weekly"});}
+  const td=k=>thDay(popAt(k))===thDay(now);if(td("mtm_xlast"))return;
+  if(w>=8&&w>popSit.w&&!G.casual&&now<WTB_END&&!td("mtm_fbwk")&&!popAt(WTB_KEY)){if(popAt(WTB_KEY,now)!==Infinity)wtbOpen();return;}
+  if(w<6||w<popSit.w+2||now-fbLast()<7*POP_DAY||td(WTB_KEY))return;if(popAt("mtm_fbwk",now)===Infinity)return;fbOpen();popT("feedback_open",{from:"weekly"});}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")fbTick();}catch(e){}},5000);
 if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=function(){return _h.apply(this,arguments).replace(/(<div class="cmenu" role="menu">)/,m=>m+`<button class="btn sm" data-act="fbpopen">${PIC("envo")} 发送反馈</button>`);};}

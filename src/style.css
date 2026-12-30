@@ -6792,6 +6792,24 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 @media (max-height:480px) and (min-width:640px){.m-xlast{max-width:640px}.xlc-pic{height:36vh;margin-top:4px}.m-xlast .wn2l{margin:4px 0 0}.m-xlast .xnm{min-height:40px}.m-xlast .mfoot{margin-top:4px}}
 @media (max-height:600px){.fbp textarea{height:58px}.fbp-m{margin-top:10px}.fbp h3{margin:10px 0 6px}}
 @media (max-height:480px) and (min-width:640px){.fbp-t{grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}.fbp-t button{font-size:13px}.m-fbpop{max-width:640px;padding-bottom:8px}.fbp-m button{min-height:56px;grid-auto-flow:column;gap:8px}.fbp-m .pic{width:24px;height:24px}.fbp-m{margin-top:8px}.fbp h3{margin:8px 0 5px}.fbp textarea{margin-top:8px}.m-fbpop .wn2f{display:none}}
+/* v1.91.610 fbpop.js: "which one would you want" — three things to tap, one plain no */
+.m-want{max-width:360px;width:calc(100% - 28px);margin-left:auto;margin-right:auto;padding:14px 14px 12px}@media (min-width:761px){.m-want{max-width:560px;padding:18px 20px 16px}}
+.m-want .wn2l{margin:10px 0;text-align:center;font-size:15px}.wtb-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wtb .wtb-t{display:grid;grid-template-rows:auto auto 1fr;gap:1px;padding:0 0 8px;border:0;color:#fff;font:inherit;text-align:center;cursor:pointer;background:#33285a;box-shadow:0 0 0 2px #0d0818,inset 0 -4px 0 #1e1738;transition:transform .12s,opacity .25s}
+.wtb .wtb-t b{font-size:15px;line-height:1.25;margin-top:6px}.wtb .wtb-t small{font-size:13px;line-height:1.25;color:#cfc4ec;padding:0 3px}.wtb .wtb-t:active{transform:translateY(2px)}
+.wtb-p{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;background:#201640}.wtb-p img{position:absolute;top:0;height:auto;max-width:none}
+.wtb-bg{position:absolute;inset:0;background-size:cover;background-position:50% 60%}.k-story .wtb-p img{top:5%}.wtb-pl{position:absolute;right:6px;bottom:6px;width:26px;height:26px;background:#f2c14e;box-shadow:0 0 0 2px #0d0818}.wtb-pl:after{content:"";position:absolute;left:9px;top:6px;border:7px solid transparent;border-left:11px solid #241536;border-right:0}
+.k-card .wtb-p{background:#7a4a1c;background-image:linear-gradient(160deg,#a8692c,#6b3d16)}.wtb-cd{position:absolute;inset:9% 14% 9%;overflow:hidden;border-radius:5px;background:linear-gradient(#ffe9a8,#f0a83c);box-shadow:0 0 0 3px #fff6dc,0 5px 0 3px rgba(20,8,0,.45);transform:rotate(-5deg)}.wtb-cd img{top:4%}
+.wtb .wtb-cd b{position:absolute;left:0;right:0;bottom:0;margin:0;padding:2px 0;background:#241536;color:#ffd34d;font-size:13px}.wtb-cd i{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.65) 50%,transparent 60%) no-repeat;background-size:260% 100%;animation:wtbsh 3.4s ease-in-out infinite}
+@keyframes wtbsh{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
+.k-key .wtb-p{background:#2f7f86;background-image:linear-gradient(160deg,#4fb0ac,#235f74)}.wtb-ky{position:absolute;left:0;right:0;top:4%;bottom:0;transform-origin:50% 0;animation:wtbsw 2.6s ease-in-out infinite}
+.wtb-ky .r{position:absolute;left:50%;top:0;width:22%;aspect-ratio:1;margin-left:-11%;border-radius:50%;box-shadow:inset 0 0 0 3px #e8edf4,inset 0 0 0 4px #7d8aa0}.wtb-ky .r:after{content:"";position:absolute;left:50%;top:92%;width:4px;height:60%;margin-left:-2px;background:#e8edf4;box-shadow:0 0 0 1px #7d8aa0}
+.wtb .wtb-ky .c{position:absolute;left:4%;top:24%;width:92%;height:auto;image-rendering:pixelated;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 0 rgba(6,30,40,.4))}
+@keyframes wtbsw{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.m-want .mfoot{margin-top:10px}.m-want .mfoot .btn{width:100%;justify-content:center;min-height:46px;font-size:16px;opacity:1}
+.wtb.done .wtb-t{opacity:.35}.wtb.done .wtb-t.on{opacity:1;background:#f2c14e;color:#241536;box-shadow:0 0 0 2px #0d0818,0 0 0 5px #fff2b8;animation:wtbok .34s ease-out}.wtb.done .wtb-t.on small{color:#4a3413}@keyframes wtbok{40%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.wtb-ky,.wtb-cd i,.wtb.done .wtb-t.on{animation:none}}
+@media (max-height:480px) and (min-width:640px){.m-want{max-width:640px;padding-bottom:8px}.m-want .wn2l{margin:4px 0 6px}.wtb-p{aspect-ratio:auto;height:31vh}.wtb-p img{width:86%!important;left:7%!important}.wtb .wtb-ky .c{left:50%!important;width:auto!important;height:74%;transform:translateX(-50%)}.wtb-cd{inset:7% 30%}.m-want .mfoot{margin-top:6px}}
 /* v1.91.567: ten lines in the New Year popup — still one screen */
 .wn2 li .ofst{width:44px;height:34px;animation:none}.m-whatsnew .wn2 li{padding-top:5px;padding-bottom:5px}.m-whatsnew .wn2 ul{gap:6px}
 /* v1.91.568 rgsoon.js: open now — the button hops, and the coach points the way on the story map */
