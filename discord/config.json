@@ -61,7 +61,7 @@
   "281e0a550a2f",
   "c314c8f5e2e7"
  ],
- "_xmasSamePerson": "30 Dec: camps sent from one device share one ticket (one ticket a person). Hashed like xmasSkipCamps",
+ "_xmasSamePerson": "30 Dec: camps sent from one device. Each has its own ticket, but only one of them can win a big prize. Hashed like xmasSkipCamps",
  "xmasSamePerson": [
   [
    "5a9c8abd8082",

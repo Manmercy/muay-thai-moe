@@ -272,16 +272,16 @@ async function xjudge(){if(fs.existsSync(XD_F)){console.log('already drawn');ret
   for(const m of msgs)if(!m.author.bot&&!staff.has(m.author.id)&&xPic(m)&&!people.has(m.author.id))people.set(m.author.id,m.author);
   const games=await xGameEntries(g.id,me.id);
   if(!people.size&&!games.size){await api('POST','/channels/'+ch.id+'/messages',{content:XC_DONE+'\nปีนี้ยังไม่มีใครส่งรูปเลย ครูขอบคุณทุกคนที่มาเล่นอีเวนต์นะ 🎄'});await botAvatar('avatar_coach.png');return;}
-  /* one ticket a person (the rule pinned in the room): camps known to be the same player's share one, and the newest card stands for it */
-  const same=CFG.xmasSamePerson||[],tick=new Map();for(const c of games.keys()){const h=xcHash(c).slice(0,12),i=same.findIndex(S=>S.includes(h)),k=i<0?c:'same'+i;if(!tick.has(k))tick.set(k,c);}
-  const pool=shuffle([...[...people.keys()].map(id=>({d:id})),...[...tick.values()].map(c=>({c}))]);
+  /* v1.91.606+ (Man, 30 Dec: "could every save get its own? he did send them"): every camp has its own ticket, but one player wins one big prize at most — camps known to be the same player's (xmasSamePerson) step aside once one of them has won; they still take the consolation prize in the game */
+  const same=CFG.xmasSamePerson||[],who1=c=>{const h=xcHash(c).slice(0,12),i=same.findIndex(S=>S.includes(h));return i<0?c:'same'+i;},won=new Set();
+  const pool=shuffle([...[...people.keys()].map(id=>({d:id})),...[...games.keys()].map(c=>({c}))]);
   const ids=[...people.keys()];
   const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',code=()=>'XBEST'+Array.from({length:6},()=>AB[crypto.randomInt(AB.length)]).join(''),cP=xcampCode();
   const thanks=`🎄 ขอบคุณที่มาอวดค่ายคริสต์มาสนะ! โค้ดร่วมกิจกรรม: **${cP}** (เศษดาว ✦ 130)\nใส่โค้ดในเกม: ตั้งค่า › ใส่โค้ด`;
   /* Discord winners are drawn among people the bot can reach: a code that can't be delivered is never made (the run log is public, so codes are never printed) */
   const W=[],GW=[],win=[],noDM=[],done=new Set();let sent=0;
   for(const e of pool){if(win.length>=3)break;
-    if(e.c){GW.push(e.c);win.push('c'+e.c);continue;}
+    if(e.c){const k=who1(e.c);if(won.has(k))continue;won.add(k);GW.push(e.c);win.push('c'+e.c);continue;}
     const id=e.d,c=code();
     const ok=await dm(id,`🏆 ยินดีด้วย! ครูแดงสุ่มได้ค่ายของคุณเป็น **ค่ายสวยประจำคริสต์มาส 2026**\nโค้ดรางวัลของคุณ: **${c}** (ใช้ได้กับเซฟเดียว อย่าส่งต่อนะ) · ได้กรอบทอง + ฉายาบนการ์ดค่าย และเลือกการ์ดคริสต์มาสได้ 1 ใบ\n(ถ้าโค้ดยังใช้ไม่ได้ รอสัก 5 นาทีแล้วลองใหม่)\n\n`+thanks);
     done.add(id);if(ok){W.push({id,code:c});win.push('d'+id);sent++;}else noDM.push(id);await sleep(400);}
