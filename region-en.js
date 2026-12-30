@@ -1297,7 +1297,7 @@ function rgCup3(G){const R=G.region,rin=rgIn(G,"rin"),ploy=rgIn(G,"ploy"),kati=r
  {n:"pailin",f:"sad",t:"I never opened this page… I only signed the ones with Vector's name on them."},
  ...rgIf(ploy,[{n:"ploy",f:"sad",l:"casual",t:"The sponsor hand wraps the camp always made me use… that pattern at the wrist is a naga's tail."}]),
  ...rgIf(rin,[{n:"rin",f:"sad",l:"casual",t:"The year the boss sent an injured junior into the ring… the results targets he pushed on everyone were handed to him by someone else."}]),
- {n:"coach",t:"Once Grandpa Chai was gone, every one of our kids moved to Phayak Thong within a year… I always thought it was just money."},
+ {n:"coach",t:"The year Grandpa Chai was so ill, he found our kids places at five different camps. I drove every one of them there myself… Within a year they'd all turned up at Phayak Thong. I always thought it was just money."},
  ...rgIf(kati,[{n:"kati",f:"sad",l:"casual",t:"I thought everyone just didn't want to stay at a dying camp… but someone wanted our camp empty from the start."}]),
  {n:"nar",t:"The manager remembers what was said at the top-floor dinner in the Naka tower: \"I haven't seen a small camp like this in a long time.\" …He'd been watching all along."},
  R.c2==="deal"?{n:"coach",t:"And the green-and-gold folder we signed… our camp's name is on that page now too."}:{n:"coach",t:"That green-and-gold folder he slid across to you… it was the same move, second time round."},
@@ -1460,16 +1460,19 @@ function rgTiger(G){const kati=rgIn(G,"kati"),ploy=rgIn(G,"ploy");return [
  {n:"nar",bg:"camp",show:[{id:"npc:tiger_boss"}],t:"The gold sedan pulls up at the camp like always, but this time Boss Suea gets out alone. No envelope, no entourage. He doesn't even take the cigar out of his shirt pocket."},
  {n:"npc",who:"Boss Suea",t:"No need to put your guard up. I'm not here to buy anyone today."},
  {n:"npc",who:"Boss Suea",t:"Naka sent a letter this morning. Every baht to Phayak Thong, cut. The one job Khun Krerk ever gave me was to get Sirichai Camp shut down… and I couldn't do it."},
+ {n:"coach",t:"A camp this small? Why would he want it shut?"},
+ {n:"npc",who:"Boss Suea",t:"I asked him once. He said a partner wanted this land by the river… I didn't ask which partner."},
  {n:"npc",who:"Boss Suea",t:"Every baht since the month Grandpa Chai passed was his. This car too. I was just the man standing in front of the sign."},
  {n:"coach",t:"And when you took our kids away from this camp back then?"},
  {n:"nar",show:[{id:"npc:tiger_boss_cry"}],t:"Boss Suea pulls out his cigar to light it, and it slips from his fingers. He clutches his head and breaks down crying right there at the camp gate."},
  {n:"npc",who:"Boss Suea",img:"tiger_boss_cry",t:"…He gave the order, I did it. I thought I was the tiger. Turns out I was just the nameplate."},
  ...rgIf(kati,[{n:"kati",f:"sad",l:"casual",t:"Boss… the older kids who moved over back then, are they still fighting?"},{n:"npc",who:"Boss Suea",img:"tiger_boss_cry",t:"Every one of them. I'm no good at raising kids, but I never dropped a single one."}]),
  ...rgIf(ploy,[{n:"ploy",l:"casual",t:"So what happens to Phayak Thong now?"},{n:"npc",who:"Boss Suea",img:"tiger_boss_cry",t:"From now on it runs on my own money. A bit smaller… but finally actually mine."},{n:"ploy",f:"happy",l:"casual",t:"…I'll tell the juniors myself that the boss didn't run off."}]),
+ {n:"npc",who:"Boss Suea",img:"tiger_boss_cry",t:"When I was eighteen I came here and asked him to take me. He said sweep the yard for a month first. I lasted three days."},
  {n:"npc",who:"Boss Suea",img:"tiger_boss_cry",t:"Grandpa Chai told me when I was young: a good punch has to land in the right place. …I never listened.",choice:[
    {t:"Offer your hand",then:[{n:"nar",show:[{id:"npc:tiger_boss"}],t:"Boss Suea wipes his face on his sleeve and looks at the hand so long you think he won't take it. Then he does, firmer than you expected."}]},
    {t:"\"See you in the ring.\"",then:[{n:"npc",who:"Boss Suea",t:"Ha! Deal. Phayak Thong's kids will be waiting… on my own money this time."}]},
-   {t:"Nod quietly",then:[{n:"nar",t:"Boss Suea picks his cigar up off the ground, nods back, then turns and walks to his car."}]}]},
+   {t:"Hand him the broom",then:[{n:"nar",show:[{id:"npc:tiger_boss"}],t:"Boss Suea looks at the broom for a long time. Then he laughs, eyes still red."},{n:"npc",who:"Boss Suea",t:"…Twenty-seven days to go, then."}]}]},
  {n:"nar",t:"The gold sedan backs out slowly. For the first time, it doesn't honk at the camp gate."}];}
 /* v1.91.114 (Man): the first time the camp reaches each belt province, that region's champion comes to meet them — a longer scene before the hotel,
    one piece of her story per province so the belts pull you on. Going out with her at the hotel has its own night per province (then her usual nights),
@@ -4133,12 +4136,12 @@ rgdRegister(c,{
   {bg:"tasao_shrine",steps:G=>[N("The Tha Sao boxing masters' shrine in Uttaradit. Kati and Baibua pay respects together while you wait on the steps."),
    N("The shrine keeper shows you an old black-and-white photo: two young men with arms around each other in front of a wooden ring."),
    K("surprised","That's Grandpa! Grandpa Chai when he was young! And the man next to him is…"),B("surprised","…That's my dad. Dad at twenty."),
-   {n:"npc",who:"Shrine keeper",t:"These two trained under the same teacher, sparred every morning, then set up camps in different provinces. They promised their children would fight each other one day."},
+   {n:"npc",who:"Shrine keeper",t:"The one on the left was a student here. The one on the right couldn't pay the teacher, so he watched over the fence every morning, and then the two of them trained together. Later they set up camps in Chiang Mai, a district apart. They promised their children would fight each other one day."},
    K("happy","Then Baibua and I have kept Grandpa's promise!"),
    {n:"nar",t:"They both turn to look at you.",choice:[
     C("\"Take a photo in the same pose as Grandpa and Dad?\"",4,[N("Kati and Baibua put their arms around each other in front of the shrine, in the same pose as the old photo. Kati grins; Baibua smiles shyly but doesn't hide from the lens."),B("happy","I'll send this photo to Dad… I'm not hiding from the camera anymore.")]),
     C("\"Two Tha Sao lines in one camp\"",4,[K("happy","Baibua and I are officially line sisters now!"),B("flustered","…Yes. Officially line sisters.")])]},
-   B("happy","Dad and Grandpa Chai never saw each other again after they split… but today their grandchildren are in the same camp.")]},
+   B("happy","Dad and Grandpa Chai never trained together again after they split… but today their children are in the same camp.")]},
   {bg:"rg_north",steps:G=>[N("A big fight at the Chiang Mai stadium. Baibua wears pink shorts embroidered at the hem with two small names: 'Bua Tha Sao' and 'Sirichai'."),
    N("In the front row sit her father, her mother and her Tai Lue grandmother. Her mother wears a new gold necklace."),
    N("Round three: Baibua lands her blooming-lotus elbow straight through her opponent's guard. No hesitation, no apology. The opponent drops; the referee counts."),
@@ -6078,7 +6081,7 @@ const RW_CAMP={
   rwN("The stadium goes dark except for one light. The announcer reads the name slowly",{show:[]}),
   rwP("Announcer","In the red corner… thirty-one fights, top purse one duck… Miss Bunma Sirichai!"),
   rwP("Grandma Bunma","…Who said you could use the camp's name?"),
-  rwC("It was Grandpa Chai, ma'am. He wrote you in the camp register the night he gave you his stool. I only just found it"),
+  rwC("It was Grandpa Chai, ma'am. First line of the camp register, written the day he opened. In brackets it says, 'place saved, not here yet'"),
   rwN("She climbs the first step. The second. The third. The four regional champions hold the top rope down, one at each corner"),
   rwN("And then she crosses over"),
   rwN("For two seconds there is no sound. She stands in the middle of the ring and turns, looking up at every tier until she has seen them all"),
@@ -7355,7 +7358,8 @@ function dlSurin(done){const L=dlRide(null),q=dlQ(G),yard={bg:"thong_camp",look:
   dlN("Sai, Wao, Ngao and Kliang say nothing, but all four pairs of shoulders shake together."),dlS("Kru Thongbai","Anyone who says the word \"dog\" runs a lap of the field!",1),...dlSay("j",L),dlS("Kru Thongbai","I swept that temple yard for three years. Sweep left, step right. Sweep right, step left. The head nun said she'd never seen anyone sweep their way into footwork."),dlPick(["Kru Daeng sweeps our yard just like that."],["That looks familiar"]),dlS("Kru Thongbai","…Where did he learn that?"),
   dlC("From you. I used to stand and watch you sweep in front of your house, before the draft.",1),dlN("Kru Thongbai puts three more ladles of curry on Kru Daeng's plate without a word."),...(bad?[dlS("Kru Thongbai",`And who read this part as "${bad}" …First time, I read it that way too.`)]:[])];
  const d9=[dlN("She keeps letter thirty-six for last. She reads it slower than the others.",{show:[]}),dlS("Kru Thongbai","…Five a.m."),dlS("Kru Thongbai","That morning I was sweeping the temple yard. I heard the whistle. I even thought, well, it's on time today."),dlN("An empty platform. A young soldier sits on his kit bag, holding roadside flowers. The sky is just turning light.",{cg:"cg_daeng_station"}),{...dlC("I waited till noon. I thought you were asleep."),cg:"cg_daeng_station"},dlN("Nobody says a word for a long while.",{cg:"cg_daeng_station"}),...dlSay("k",L),dlS("Saed","Then why didn't you come home, Dad?",1),
-  dlC("When I was losing every fight, Chai fed me khao soi every day. So I stayed a year to help him. Then another year. …That's Muay for you. One round ends, there's another round."),dlS("Kru Thongbai","I know. That's why I never came after you."),dlS("Kru Thongbai","You're all those kids have. I've got four heads here."),
+  dlC("When I was in the army I got shot near Chai's place. He put me on his bicycle and rode me to the hospital. Then he taught me to walk again, with the pads."),dlS("Kru Thongbai","That time of night, who went and fetched him?"),dlC("…Nuan. Ran down there and barked till Chai woke up.",1),dlN("Kru Thongbai says nothing for a long time. Then she fills an empty bowl with rice and sets it in the gap beside Kru Daeng."),dlS("Kru Thongbai","That's his.",1),
+  dlC("When nobody came to the station, I could only think of one gate. The one with no lock."),dlC("When I was losing every fight, Chai fed me khao soi every day. So I stayed a year to help him. Then another year. …That's Muay for you. One round ends, there's another round."),dlS("Kru Thongbai","I know. That's why I never came after you."),dlS("Kru Thongbai","You're all those kids have. I've got four heads here."),
   dlPick(["Once a month. The gym gives you leave.",[dlC("…We get leave?",1),dlS("Kru Thongbai","Forty years, and I find out now")]],["Come and visit our gym, Kru Thongbai.",[dlS("Kru Thongbai","…I'll go and look. What sort of gym steals someone's husband for forty years?",1)]])];
  const d10=[dlN("Before dawn, Kru Daeng asks to take the train home alone. He says he wants to stretch his legs.",{show:[]}),dlN("Someone's already on the platform, in a tracksuit, holding a tiffin box."),dlC("…Came to see me off?",1),dlS("Kru Thongbai","I'm not seeing you off. I'm exercising."),dlC("Exercise? With a tiffin box?"),dlS("Kru Thongbai","It's heavy!",1),dlN("The train pulls in. The station clock says exactly five."),dlC("Sorry I'm late to meet you."),dlS("Kru Thongbai","Only forty years.",2)];
  const end=()=>{q.s=3;if(typeof letAgain==="function")letAgain(G);q.last=gameWeek(G);dlDust(DL_GIVE.end,"Kru Daeng goes home");for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+5);G.log=G.log||[];G.log.push("Four letters delivered to Kru Thongbai in Surin. Forty years late.");save();done();};

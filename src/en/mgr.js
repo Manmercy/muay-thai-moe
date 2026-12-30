@@ -108,7 +108,7 @@ const MG_CALLS=[
  [76,G=>[...mgPhone,mgM("I mailed you some nam prik narok and pork floss. Two boxes. The small one's yours, share the big one with the kids."),mgM("…And how much do you get paid? Can the camp afford to pay you?"),
    {n:"nar",t:"What will you reply?",choice:[{t:"Tell her honestly it's less than the company paid, but enough to live on",then:[mgM("…Enough to live on is enough. I don't want your money. I want to know you're not struggling.")]},
     {t:"\"Don't worry, Mom.\"",then:[mgM("Every time you say that, I worry.")]}]}]],
- [90,G=>[...mgDadPhone,mgF("Your mother's gone to the market."),mgF("…How are the camp's books? Don't let the interest on that debt pile up. Pay down the principal first if you can."),
+ [90,G=>[...mgDadPhone,mgF("Your mother's gone to the market."),mgF("…How are the camp's books? Don't let that debt sit. If you can clear it early, clear it."),
    mgF("You're the accountant, you'd know better than me. I'm just saying."),{n:"nar",t:"Another long silence."},mgF("Your grandpa would be glad someone's looking after the camp."),{n:"nar",t:"Then Dad just hangs up, no goodbye."}]],
  [102,G=>[...mgPhone,mgM("I'll tell you a secret. Don't tell your father."),mgM("Your dad printed your camp's fight results and stuck them by the fridge. Every win gets a red line. The losses don't get a line, but he doesn't erase them either."),
    mgM("He points it out to anyone who visits. Says it's stuck there so he won't forget. Forget what, who knows.")]],
@@ -120,7 +120,7 @@ const MG_CALLS=[
  [144,G=>[...mgPhone,mgM("Someone from your old company called the house asking for you. They want you back, in a better position too."),mgM("I haven't given them your number. I'm asking you first."),
    {n:"nar",t:"What do you tell Mom?",choice:[{t:"\"Tell them I have a job now\"",then:[mgM("…I thought you'd say that. I told them yesterday that you have a job already.")]},
     {t:"\"Take their number for now\"",then:[mgM("Fine, I'll write it down for you. …But you don't sound like someone who wants to go back. I can tell.")]}]}]],
- [158,G=>[...mgDadPhone,mgF("I watched the live stream of your camp's big fight last night."),mgF("…At first I thought you went up there to run away from work."),mgF("I was wrong."),
+ [158,G=>[...mgDadPhone,mgF("I watched the live stream of your camp's big fight last night."),mgF("…At first I didn't think you'd last a month up there."),mgF("I was wrong."),
    mgF("If the camp's doing well, stay. I won't mind."),{n:"nar",t:"It's the longest thing Dad has ever said on the phone."},mgM("(Grabbing the phone) Your father's crying. Don't tell him I told you.")]]
 ];
 /* afterwards: small everyday calls now and then */

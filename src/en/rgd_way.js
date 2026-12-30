@@ -135,7 +135,7 @@ const RW_CAMP={
   rwN("The stadium goes dark except for one light. The announcer reads the name slowly",{show:[]}),
   rwP("Announcer","In the red corner… thirty-one fights, top purse one duck… Miss Bunma Sirichai!"),
   rwP("Grandma Bunma","…Who said you could use the camp's name?"),
-  rwC("It was Grandpa Chai, ma'am. He wrote you in the camp register the night he gave you his stool. I only just found it"),
+  rwC("It was Grandpa Chai, ma'am. First line of the camp register, written the day he opened. In brackets it says, 'place saved, not here yet'"),
   rwN("She climbs the first step. The second. The third. The four regional champions hold the top rope down, one at each corner"),
   rwN("And then she crosses over"),
   rwN("For two seconds there is no sound. She stands in the middle of the ring and turns, looking up at every tier until she has seen them all"),

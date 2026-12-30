@@ -61,8 +61,8 @@ function champParadeSteps(G){const ids=wmtChamps(G);if(!ids.length)return [];con
 /* ---- Grandpa Chai took in girls when no camp would ---- */
 function wmtChaiSteps(){return [
  {n:"nar",bg:"night",t:"训练后的一个晚上，丹师傅擦着一张木框旧照片。猜师傅旁边，站着一个穿着宽大泰拳短裤的小女孩"},
- {n:"coach",t:"猜师傅收卡蒂练拳的时候，全县的人都在笑。那时候的拳馆不收女孩，有的会场连围绳都不让女人碰"},
- {n:"coach",t:"因为这样，有些师兄就转走了。猜师傅谁也没拦，只说了一句：“拳头可不会问是谁打的”"},
+ {n:"coach",t:"猜师傅开始收女孩的时候，全县的人都在笑。那时候的拳馆都不收，有的会场连围绳都不让女人碰"},
+ {n:"coach",t:"到了卡蒂那时候，还是有人在笑。猜师傅不跟人争，只说了一句：“拳头可不会问是谁打的”"},
  {n:"kati",f:"flustered",l:"casual",t:"师傅！又讲这件事……"},
  {n:"kati",f:"sad",l:"casual",t:"第一次打庙会比赛，他们叫我从最下面的围绳钻上去，说女人不能跨过围绳。我丢脸到整张脸都没感觉了"},
  {n:"kati",f:"happy",l:"casual",t:"回到拳馆后，爷爷牵着我的手，让我从训练拳台最上面的围绳跨过去，说：“在这间拳馆，你什么时候都可以跨过去”"},

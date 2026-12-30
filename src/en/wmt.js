@@ -61,8 +61,8 @@ function champParadeSteps(G){const ids=wmtChamps(G);if(!ids.length)return [];con
 /* ---- Grandpa Chai took in girls when no camp would ---- */
 function wmtChaiSteps(){return [
  {n:"nar",bg:"night",t:"One night after training, you find Coach Daeng wiping an old photo in a wooden frame: Grandpa Chai standing beside a tiny girl in boxing shorts far too big for her."},
- {n:"coach",t:"When Grandpa Chai started training Kati, the whole district laughed at him. Camps back then didn't take girls. Some stadiums wouldn't even let a woman touch the ropes."},
- {n:"coach",t:"Some of the older fighters left the camp over it. Grandpa Chai didn't stop anyone. He just said, 'A punch doesn't ask who threw it.'"},
+ {n:"coach",t:"When Grandpa Chai started taking girls, the whole district laughed at him. Camps back then didn't. Some stadiums wouldn't even let a woman touch the ropes."},
+ {n:"coach",t:"Even by Kati's day there were people still laughing. Grandpa Chai never argued. He just said, 'A punch doesn't ask who threw it.'"},
  {n:"kati",f:"flustered",l:"casual",t:"Coach! Not this story again…"},
  {n:"kati",f:"sad",l:"casual",t:"At my first temple-fair fight, they made me crawl under the bottom rope to get in, because girls weren't allowed over it. My face went numb, I was so ashamed."},
  {n:"kati",f:"happy",l:"casual",t:"When we got back to camp, Grandpa took my hand and walked me over the top rope of the practice ring. He said, 'In this camp, you can always step over.'"},
