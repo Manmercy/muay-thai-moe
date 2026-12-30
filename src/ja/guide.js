@@ -16,10 +16,18 @@ function styTableHTML(){const H=STY_ORDER.map(k=>`<th>${FSTYLE[k]}</th>`).join("
 function styHeroLinesA(){return CANON_IDS.filter(id=>HOME_STYLE[id]&&G&&G.F[id]).map(id=>`<b>${esc(G.F[id].name)}</b><small>${styleLines(G.F[id]).map(x=>`${esc(x.name)} → ${FSTYLE[x.st]}${x.own?"（本来の型）":""}`).join(" · ")}${OWN_FX[id]?`<br>${OWN_FX[id].n}: ${OWN_FX[id].d}`:""}</small>`);}
 const gp=t=>`<p>${t}</p>`,gh=t=>`<h3>${t}</h3>`,gl=a=>`<ul class="glist">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`,gtip=t=>`<p class="gtip">💡 ${t}</p>`,
   glink=(id,t)=>`<button class="btn sm glink" data-act="guide" data-v="${id}">${t} ›</button>`;
+/* v1.91.611 (Man, 30 Dec: "update the guide, with pictures, and share the parts out so it is nice to use"): every chapter has a cover from the game itself, the index is a wall of covers in five groups,
+   the lists that name things show the thing, and three chapters are new: the four regions, the side arenas, friends and codes */
+const gpi=k=>typeof PIC==="function"?PIC(k):"",gim=f=>`<img src="${ASSET}${f}.webp" alt="" loading="lazy">`,
+  grow=a=>`<ul class="guls">${a.map(([p,t,d])=>`<li><i>${p}</i><span><b>${t}</b>${d?`<small>${d}</small>`:""}</span></li>`).join("")}</ul>`,
+  /* the same list as before, "<b>name</b> · what it does", with a picture in front of each */
+  gpl=(P,L)=>{const R=[],Z=[];L.forEach((x,i)=>{const m=/^<b>([\s\S]*?)<\/b>\s*[·:：]?\s*([\s\S]*)$/.exec(x);if(m&&P[i])R.push([P[i],m[1],m[2]]);else Z.push(x);});return grow(R)+(Z.length?gl(Z):"");},
+  /* one frame of a sheet: file, columns, rows, column, row */
+  gfr=(f,c,r,x,y,cl)=>`<i class="gspr ${cl||""}" style="background-image:url(${ASSET}${f}.webp);background-size:${c*100}% ${r*100}%;background-position:${x/(c-1)*100}% ${y/(r-1)*100}%"></i>`;
 const GUIDE=[
  {id:"week",ic:"⌛",t:"ジムの一週間",h:()=>
   gp("ゲームは1週間ずつ進む。1年は<b>52週</b>。毎週やることはこれだけ")+
-  gl(["<b>1. 練習</b> · 選手ごとに練習メニューを決める","<b>2. 試合</b> · 試合のオファーを受け、相手の映像を研究し、試合プランを立てる","<b>3. ジム活動</b> · 週に1つだけ選べる。お金になるもの、選手のためになるものがある","<b>4. キャラクター</b> · 選手を遊びに誘う、話す、プレゼントを渡す","<b>5. 週を終える</b> · 練習と試合が行われ、結果とお金の出入りを確認"])+
+  gpl([icon("train",1),icon("fights",1),gpi("p_drum"),icon("people",1),icon("home",1)],["<b>1. 練習</b> · 選手ごとに練習メニューを決める","<b>2. 試合</b> · 試合のオファーを受け、相手の映像を研究し、試合プランを立てる","<b>3. ジム活動</b> · 週に1つだけ選べる。お金になるもの、選手のためになるものがある","<b>4. キャラクター</b> · 選手を遊びに誘う、話す、プレゼントを渡す","<b>5. 週を終える</b> · 練習と試合が行われ、結果とお金の出入りを確認"])+
   gh("今年の目標")+
   gl(["第1〜20週 <b>地区大会</b> · 階級の上位4人が勝ち上がる","第21〜40週 <b>郡大会</b> · 階級の上位4人が勝ち上がる","第44週 <b>県大会準決勝</b> · 第49週 <b>県チャンピオン決定戦</b>"])+
   gh("お金に注意")+
@@ -27,7 +35,7 @@ const GUIDE=[
   gtip("「週を終える」ボタンには、まだやっていないことが表示される。迷ったら、練習を設定して試合を受け、そのまま週を終えればいい")},
  {id:"train",ic:"💪",t:"練習と映像研究",h:()=>
   gp("練習メニューは選手ごとに選べる。メニューによって伸びる能力が違う")+
-  gl(Object.values(PRESETS).map(P=>`<b>${P.name}</b><small>${P.desc}</small>`))+
+  grow(Object.entries(PRESETS).map(([k,P])=>[gpi(k),P.name,P.desc]))+
   gh("強度")+
   gl(["<b>軽め</b> · 効果は少なめ、疲労も少なめ","<b>普通</b> · ほどほど","<b>ハード</b> · 効果が約40%増えるが、疲労も約50%増える"])+
   gh("疲労とケガ")+
@@ -47,7 +55,7 @@ const GUIDE=[
   gh("インターバル")+
   gl([`<b>セコンドの指示</b> · ${Object.values(CORNER).map(C=>C.name).join(" · ")}`,"<b>コーナーマッサージ</b>（ミニゲーム）· 全部正解でスタミナ +20、3つ中2つで +10"])+
   gh("武器ごとの特徴")+
-  gl(["<b>パンチ</b> · 連打。続けて当たるほど精度とポイントが上がる（<i>コンビネーション xN</i> と表示）。外してカウンターをもらうと連打は途切れる","<b>キック</b> · ポイントが大きく、相手のスタミナを削る。ハイキックはKOもあるが、スネでブロックされることも","<b>ヒザ</b> · 首相撲で最強。相手のスタミナを大きく削る。ボディへのクリティカルで相手は<i>息切れ</i>","<b>ヒジ</b> · クリティカルが最も多く最も重い。カットで医師のストップもあるが、射程は短い","<b>カウンター</b> · 相手が攻撃を外したときに返す。カウンターの能力が高いほどクリティカルが出やすい（<i>Critical!</i> と表示）。一番得意な武器で返し、クリティカルのカウンターは相手を倒せる"])+
+  gpl([gfr("ploy_special",4,2,0,1),gfr("mali_special",4,2,1,1),gfr("rin_special",4,2,3,0),gfr("kati_special",4,2,2,1),gfr("fah_special",4,2,1,1)],["<b>パンチ</b> · 連打。続けて当たるほど精度とポイントが上がる（<i>コンビネーション xN</i> と表示）。外してカウンターをもらうと連打は途切れる","<b>キック</b> · ポイントが大きく、相手のスタミナを削る。ハイキックはKOもあるが、スネでブロックされることも","<b>ヒザ</b> · 首相撲で最強。相手のスタミナを大きく削る。ボディへのクリティカルで相手は<i>息切れ</i>","<b>ヒジ</b> · クリティカルが最も多く最も重い。カットで医師のストップもあるが、射程は短い","<b>カウンター</b> · 相手が攻撃を外したときに返す。カウンターの能力が高いほどクリティカルが出やすい（<i>Critical!</i> と表示）。一番得意な武器で返し、クリティカルのカウンターは相手を倒せる"])+
   gh("勝ち負けの決まり方")+
   gp("KOかTKO（何度もダウン、または医師のストップ）。最終ラウンドまでいけば判定")+
   gp("試合プランと試合スタイルは別のもの")+glink("style","試合スタイルについて読む")},
@@ -96,7 +104,7 @@ const GUIDE=[
   gh("チャイじいちゃんの借金")+
   gl(["4週ごとに ฿5,000 が自動で引かれる。<b>利息なし</b>。払い続ければ2年目ごろに完済","一括で返してもいい（ジム管理画面）。名声 +2 と特別シーンがあるが、お金の節約にはならない","1年目はお金がきつい。先に練習と設備にお金を回して、余裕ができてから返そう"])+
   gh("ジムの設備")+
-  gl(["<b>練習器具</b> · 練習の効果が上がる","<b>回復室、キッチン</b> · 疲労が早く抜け、ケガが減る","<b>講習スペース、宣伝看板</b> · 練習生が増える","<b>映像室</b> · 映像研究が半額","週や名声が基準に届くと建てられるものもある"])+
+  gpl([gim("camp/fu_gym_1"),gim("camp/fu_recovery_1"),gim("camp/fu_classroom_1"),gim("camp/fu_video_1")],["<b>練習器具</b> · 練習の効果が上がる","<b>回復室、キッチン</b> · 疲労が早く抜け、ケガが減る","<b>講習スペース、宣伝看板</b> · 練習生が増える","<b>映像室</b> · 映像研究が半額","週や名声が基準に届くと建てられるものもある"])+
   gh("ジムの小さな出来事")+
   gl(["週によってはイベントカードが出る（雨漏り、近所の人が果物をくれた、など）。2択のものもある","新しいゲームでは、最初の数週でジムの設備が1つずつ開いていく。そのたびにクルー・デーンが教えに来る。開いたばかりのボタンには<i>NEW</i>の札"])+
   gtip("先に練習生を増やす設備を建てれば毎週お金が入る。練習を助ける設備はそのあとで")},
@@ -143,6 +151,16 @@ const GUIDE=[
   gh("効果")+
   gl(["<b>練習サポート</b> · カードのテーマの能力が早く伸びる。何枚でも重ねられる（最大 +20%）","<b>試合中の効果</b> · クリティカル、回避、カウンター、闘志、回復、インターバル指示 · 同じ種類は重ならず、一番強い1枚が効く"])+
   gtip("本人のカードで練習をサポートし、まだない種類の効果を足そう。<b>クルーにおまかせ</b>ボタンはそう選んでくれる")},
+ {id:"region",ic:"🏆",t:"四地方",on:()=>typeof REGION_LIVE!=="undefined"&&REGION_LIVE,h:()=>
+  gp("Arc 1〜3を終えてしばらくすると招待状が届き、車で全国へ試合に出かけられます")+
+  grow([[gpi("p_medal"),"1. 県のベルトを4本集める","遠征して県王者に勝つ。1県につき1本"],[gpi("v_glove"),"2. 地方タイトルに挑戦","4本そろえば3戦勝負。2勝でトロフィー"],[gpi("qz_crown"),"3. カップ4つで四地方の王者","どの地方から始めてもいい"]])+
+  gtip("負けても再挑戦できます。大会は3年続くので、あせらなくて大丈夫")},
+ {id:"side",ic:"⚔",t:"特別リング",on:()=>typeof upgOn==="function"&&upgOn(),h:()=>
+  gp("通常の日程とは別の試合で、週を使いません。ジムの準備ができると一つずつ開き、そのときに先生が教えてくれます")+
+  grow([[gpi("sp_mark"),"シャドウバトル","他のプレイヤーのジムの影に挑戦、1日5回。勝つと戦印がもらえ、景品と交換できます"],[gfr("krahang_sheet",4,6,0,1),"タッグチーム・ボスレイド","4人で1体のボスに挑戦。12ラウンド以内に倒そう。週3回まで"],[gpi("star"),"マスターリーグ","2年目から毎年26〜29週。全12ステージ、星を集めて宝箱と交換"]])},
+ {id:"share",ic:"💌",t:"友だち・コード・ジム自慢",h:()=>
+  grow([[typeof invEnvPic==="function"?invEnvPic(1):"","友だち招待","招待状は3通、コードは1通に1つ。友だちが始めると、二人ともエフェクト付き衣装がもらえます"],[gpi("sp_ticket"),"コード入力","設定 ▸ コードとイベント。友だちのコードもDiscordのコードも使えます"],[gpi("cam"),"ジム自慢","ジムをカードにして、保存したり友だちに送ったり"]])+
+  (typeof G!=="undefined"&&G&&!G.casual&&!G.trial&&!G.demo?`<button class="btn primary ginv" data-act="invopen" data-v="guide">${"招待状を開く ▸"}</button>`:"")},
  {id:"gloss",ic:"📘",t:"用語集",h:()=>`<dl class="gdl">${GLOSS.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`}
 ];
 const guideCh=id=>GUIDE.find(c=>c.id===id&&(!c.on||c.on()));
@@ -155,10 +173,20 @@ function guideOverHTML(){if(typeof G!=="undefined"&&G&&G.casual)return "";
    <h3>毎週やること</h3><ol class="gov-week">${step.map(([k,t,d],i)=>`<li>${icon(k,1)}<b>${t}</b><small>${d}</small></li>`).join("")}</ol>
    <ul class="gov-tip"><li>疲れがたまるとケガしやすい。休みも大事</li><li>毎週の給料を払える現金を残しておく</li><li>負けても終わりではない。来年また挑戦できる</li></ul></section>`;}
 const PIX_CUP=pxIcon(["yyyyyyyy","y.yyyy.y","y.yyyy.y",".yyyyyy.","..yyyy..","...yy...","...yy...","..yyyy.."],{y:"#ffd34a"});
-function guideHTML(ch){const C=ch&&guideCh(ch),back=UI.modal&&UI.modal.prev;
-  const foot=`<div class="mfoot">${C?`<button class="btn ghost" data-act="guide">目次</button>`:""}<button class="btn primary" data-act="guideclose">${back?"戻る":"閉じる"}</button></div>`;
-  if(!C)return `<h2 class="gtitle">${BOOK_PX}ゲームガイド</h2>${guideOverHTML()}<h3 class="gsub">項目ごとに読む</h3><div class="gidx">${GUIDE.filter(c=>!c.on||c.on()).map(c=>`<button class="px" data-act="guide" data-v="${c.id}"><span>${c.ic}</span><b>${c.t}</b></button>`).join("")}</div>${foot}`;
-  return `<h2 class="gtitle">${BOOK_PX}${C.t}</h2><div class="gbody">${typeof GUIDE_ART!=="undefined"&&GUIDE_ART[C.id]?GUIDE_ART[C.id]():""}${C.h()}</div>${foot}`;}
+/* the covers: a place from the game and who is in it. p = portraits [file, left %, width %], s = sprites [sheet, row, left %, flipped, column], c = cards, i = one picture (focus y %) */
+const G_COVER={week:{b:"bg_camp_day",s:[["mali",2,4],["kati",1,34],["rin",2,64]]},career:{i:"cg_champ_kati",y:16},train:{b:"gym3",s:[["kati",3,26,0,2]],bag:1},fight:{b:"bg_local",s:[["kati",3,14,0,2],["ploy",1,52,1]]},
+  style:{b:"bg_ring_suphan",s:[["fah",1,12],["rin",4,54,1,2]]},skill:{b:"bg_final",f:["kati_special",2,1]},scard:{b:"gym5",c:["sr_g_kati_sr"],s:[["kati",3,48,0,2]]},camp:{b:"bg_camp",s:[["coach_daeng",0,36]]},
+  merit:{b:"bg_temple",p:[["npc_luangpho",50,64]]},heart:{b:"bg_cafe",p:[["rin_casual",50,72]]},friend:{b:"bg_river_bike",p:[["mali_casual",30,66],["fah_casual",70,66]]},love:{b:"bg_river_night",p:[["kati_casual_flustered",50,72]]},
+  card:{b:"bg_dream",c:["ssr_g_mali","ssr_g_kati","ssr_g_fah"]},region:{i:"rg_four",y:30},side:{b:"bg_final",s:[["kati",3,10,0,2],["krahang",1,52,1]]},share:{b:"bg_camp_night",e:1},gloss:{b:"bg_lecture_hall",p:[["coach",50,66]]}};
+function guCover(id){const C=G_COVER[id];if(!C)return "";const U=f=>`url(${ASSET}${f}.webp)`;if(C.i)return `<span class="gcv" style="background-image:${U(C.i)};background-position:50% ${C.y}%"></span>`;
+  return `<span class="gcv" style="background-image:${U(C.b)}">${(C.p||[]).map(([f,x,w])=>`<img src="${ASSET}${f==="coach"?"coach.png":f+".webp"}" alt="" loading="lazy" style="width:${w}%;left:${x-w*((STANDFIT[f]||[])[2]||.5)}%">`).join("")}${C.bag?`<img class="bag" src="${ASSET}train/bag_red.webp" alt="" loading="lazy">`:""}${(C.c||[]).map((f,i,L)=>`<i class="gcard" style="background-image:${U(f)};--i:${i-(L.length-1)/2}"></i>`).join("")}${
+    (C.s||[]).map(([f,r,x,fl,c])=>`<i class="gspr${fl?" fl":""}${c!=null?"":" go"}" style="left:${x}%;background-image:${U(f+"_sheet")};--c:${c||0};--r:${r}"></i>`).join("")}${C.f?`<i class="gspr" style="left:33%;background-size:400% 200%;background-image:${U(C.f[0])};background-position:${C.f[1]/3*100}% ${C.f[2]*100}%"></i>`:""}${C.e&&typeof invEnvPic==="function"?`<span class="gcve">${[0,1,2].map(invEnvPic).join("")}</span>`:""}</span>`;}
+const G_GROUP=[["はじまり",["week","career"]],["練習と試合",["train","fight","style","skill","scard"]],["ジム",["camp","merit"]],["女の子たちとカード",["heart","friend","love","card"]],["もっと先へ",["region","side","share","gloss"]]];
+const guList=()=>G_GROUP.flatMap(g=>g[1]).filter(guideCh);
+function guideHTML(ch){const C=ch&&guideCh(ch),back=UI.modal&&UI.modal.prev,end=`<button class="btn primary" data-act="guideclose">${back?"戻る":"閉じる"}</button>`;
+  if(!C)return `<h2 class="gtitle">${BOOK_PX}ゲームガイド</h2>${guideOverHTML()}${G_GROUP.map(([t,L])=>{const K=L.map(guideCh).filter(Boolean);return K.length?`<h3 class="gsub">${t}</h3><div class="gwall">${K.map(c=>`<button data-act="guide" data-v="${c.id}">${guCover(c.id)}<b>${c.t}</b></button>`).join("")}</div>`:"";}).join("")}<div class="mfoot">${end}</div>`;
+  const L=guList(),i=L.indexOf(C.id),nav=(d,l)=>`<button class="btn" data-act="guide" ${L[i+d]?`data-v="${L[i+d]}"`:"disabled"} aria-label="${l}">${d<0?"‹":"›"}</button>`;
+  return `<div class="gutop">${guCover(C.id)}<h2>${C.t}</h2></div><div class="gbody">${typeof GUIDE_ART!=="undefined"&&GUIDE_ART[C.id]?GUIDE_ART[C.id]():""}${C.h().split(/(?=<h3>)/).map(x=>`<section class="gsec">${x}</section>`).join("")}</div><div class="mfoot gfoot">${nav(-1,"前の項目")}<button class="btn ghost" data-act="guide">目次</button>${nav(1,"次の項目")}${end}</div>`;}
 /* the style line under the fight sheet: both styles, the edge, and who in the camp has the edge when ours doesn't */
 function styMatchHTML(me,op){if(!me||!op)return "";const q=`<button class="gq" data-act="guide" data-v="style" aria-label="試合スタイルとは？">?</button>`;
   /* v1.91.517: her style is public (it was already named beside her face while this line said ???); the tape shows the numbers, the weapon, the weak point and the plan */
@@ -166,7 +194,7 @@ function styMatchHTML(me,op){if(!me||!op)return "";const q=`<button class="gq" d
   const alt=e>0?[]:roster(G).filter(f=>f.id!==me.id&&styleEdge(fightStyle(f),b)>0).map(f=>esc(f.name));
   return `<p class="stym">スタイル <b>${FSTYLE[a]}</b> vs <b>${FSTYLE[b]}</b> ${styChip(a,b)} ${q}${alt.length?`<small class="meta">相性有利なジムの選手${esc(op.name)}: ${alt.join(" · ")}</small>`:""}</p>`;}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
-  guide:d=>{const m=UI.modal,prev=m&&m.type==="guide"?m.prev:m;UI.modal={type:"guide",ch:(d&&d.v)||null,prev};render();const b=document.querySelector(".modal .gbody,.modal .gidx");if(b&&b.closest(".modal"))b.closest(".modal").scrollTop=0;},
+  guide:d=>{const m=UI.modal,prev=m&&m.type==="guide"?m.prev:m;UI.modal={type:"guide",ch:(d&&d.v)||null,prev};render();const b=document.querySelector(".modal .gbody,.modal .gwall");if(b&&b.closest(".modal"))b.closest(".modal").scrollTop=0;},
   guideclose:()=>{const m=UI.modal;UI.modal=(m&&m.prev)||null;render();}});
 
 /* v1.91.465 (Man: "a simple drawn picture for each guide chapter, so people can see it") — plain SVG, drawn in code */
@@ -189,7 +217,6 @@ const GUIDE_ART={
  week:()=>{const s=["練習","試合","活動","人物","週を終える"];return gaWrap(s.map((t,i)=>{const x=34+i*63;return `${i<4?gaArrow(x+16,50,x+45,50,GA_C.dim):""}<circle cx="${x}" cy="50" r="16" fill="${i===4?GA_C.r:GA_C.ln}" stroke="${GA_C.g}" stroke-width="2"/>${gaT(x,55,i+1,GA_C.g,13)}${gaT(x,88,t,GA_C.tx,10)}`;}).join("")+gaT(160,110,"毎週これをくり返す · 1年は52週",GA_C.dim,10));},
  train:()=>gaWrap(`${gaT(20,22,"能力",GA_C.dim,10,"start")}${[8,12,15,17,18.2,18.9].map((v,i)=>`<rect x="${20+i*22}" y="${100-v*3.6}" width="16" height="${v*3.6}" fill="${GA_C.gr}"/>`).join("")}${gaT(85,114,"20に近いほど伸びにくい",GA_C.tx,9)}
   ${gaT(190,22,"疲労",GA_C.dim,10,"start")}<rect x="190" y="38" width="110" height="14" fill="${GA_C.ln}"/><rect x="190" y="38" width="62" height="14" fill="${GA_C.o}"/><line x1="267" y1="32" x2="267" y2="58" stroke="${GA_C.r}" stroke-width="2"/>${gaT(267,72,"70でケガの危険",GA_C.r,9)}${gaT(245,100,"ハード＝よく伸びるがよく疲れる",GA_C.tx,9)}`),
- fight:()=>{const W=[["パンチ",GA_C.g,"服"],["キック",GA_C.o,"大きなポイント"],["ヒザ",GA_C.b,"首相撲"],["ヒジ",GA_C.r,"切れ味／カット"],["カウンター",GA_C.p,"Critical!"]];return gaWrap(`<rect x="10" y="60" width="300" height="4" fill="${GA_C.ln}"/>${gaFig(130,58,GA_C.r,1)}${gaFig(190,58,GA_C.b,-1)}<circle cx="160" cy="34" r="9" fill="none" stroke="${GA_C.g}" stroke-width="2"/>${W.map(([t,c,s],i)=>{const x=34+i*63;return `<rect x="${x-26}" y="76" width="52" height="34" rx="4" fill="${GA_C.ln}" stroke="${c}" stroke-width="2"/>${gaT(x,91,t,c,11)}${gaT(x,105,s,GA_C.tx,8)}`;}).join("")}`);},
  style:()=>{const K=STY_ORDER,cx=160,cy=80,R=44,P=K.map((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [cx+R*Math.cos(a),cy+R*Math.sin(a),a];});
   let s="";K.forEach((k,i)=>{for(const d of [1,2]){const [x1,y1]=P[i],[x2,y2]=P[(i+d)%5],L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L;s+=gaArrow(x1+ux*16,y1+uy*16,x2-ux*17,y2-uy*17,d===1?GA_C.g:"#9a7a30");}});
   return gaWrap(s+K.map((k,i)=>{const [x,y,a]=P[i],lx=cx+(R+30)*Math.cos(a),ly=cy+(R+26)*Math.sin(a)+4;return `<circle cx="${x}" cy="${y}" r="13" fill="${GA_C.ln}" stroke="${GA_C.tx}" stroke-width="1.5"/>${gaT(lx,ly,FSTYLE[k],GA_C.tx,10)}`;}).join("")+gaT(8,152,"矢印＝勝てる相手",GA_C.g,9,"start"),160);},

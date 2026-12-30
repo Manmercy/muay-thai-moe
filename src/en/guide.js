@@ -16,10 +16,18 @@ function styTableHTML(){const H=STY_ORDER.map(k=>`<th>${FSTYLE[k]}</th>`).join("
 function styHeroLinesA(){return CANON_IDS.filter(id=>HOME_STYLE[id]&&G&&G.F[id]).map(id=>`<b>${esc(G.F[id].name)}</b><small>${styleLines(G.F[id]).map(x=>`${esc(x.name)} → ${FSTYLE[x.st]}${x.own?" (true self)":""}`).join(" · ")}${OWN_FX[id]?`<br>${OWN_FX[id].n}: ${OWN_FX[id].d}`:""}</small>`);}
 const gp=t=>`<p>${t}</p>`,gh=t=>`<h3>${t}</h3>`,gl=a=>`<ul class="glist">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`,gtip=t=>`<p class="gtip">💡 ${t}</p>`,
   glink=(id,t)=>`<button class="btn sm glink" data-act="guide" data-v="${id}">${t} ›</button>`;
+/* v1.91.611 (Man, 30 Dec: "update the guide, with pictures, and share the parts out so it is nice to use"): every chapter has a cover from the game itself, the index is a wall of covers in five groups,
+   the lists that name things show the thing, and three chapters are new: the four regions, the side arenas, friends and codes */
+const gpi=k=>typeof PIC==="function"?PIC(k):"",gim=f=>`<img src="${ASSET}${f}.webp" alt="" loading="lazy">`,
+  grow=a=>`<ul class="guls">${a.map(([p,t,d])=>`<li><i>${p}</i><span><b>${t}</b>${d?`<small>${d}</small>`:""}</span></li>`).join("")}</ul>`,
+  /* the same list as before, "<b>name</b> · what it does", with a picture in front of each */
+  gpl=(P,L)=>{const R=[],Z=[];L.forEach((x,i)=>{const m=/^<b>([\s\S]*?)<\/b>\s*[·:：]?\s*([\s\S]*)$/.exec(x);if(m&&P[i])R.push([P[i],m[1],m[2]]);else Z.push(x);});return grow(R)+(Z.length?gl(Z):"");},
+  /* one frame of a sheet: file, columns, rows, column, row */
+  gfr=(f,c,r,x,y,cl)=>`<i class="gspr ${cl||""}" style="background-image:url(${ASSET}${f}.webp);background-size:${c*100}% ${r*100}%;background-position:${x/(c-1)*100}% ${y/(r-1)*100}%"></i>`;
 const GUIDE=[
  {id:"week",ic:"⌛",t:"A week at the camp",h:()=>
   gp("The game moves one week at a time and a year has <b>52 weeks</b>. Each week, do this")+
-  gl(["<b>1. Train</b> · set a training program for each fighter","<b>2. Fights</b> · take offers, scout opponents, set fight plans","<b>3. Camp activity</b> · one per week. Some earn money, some help the fighters","<b>4. People</b> · take a fighter out, talk, or give a gift","<b>5. End week</b> · training, fights, then the results and money summary"])+
+  gpl([icon("train",1),icon("fights",1),gpi("p_drum"),icon("people",1),icon("home",1)],["<b>1. Train</b> · set a training program for each fighter","<b>2. Fights</b> · take offers, scout opponents, set fight plans","<b>3. Camp activity</b> · one per week. Some earn money, some help the fighters","<b>4. People</b> · take a fighter out, talk, or give a gift","<b>5. End week</b> · training, fights, then the results and money summary"])+
   gh("Goals for the year")+
   gl(["Weeks 1–20 <b>Subdistrict stage</b> · top 4 of each division go on","Weeks 21–40 <b>District stage</b> · top 4 of each division go on","Week 44 <b>Provincial semi</b> · week 49 <b>Provincial final</b>"])+
   gh("Watch your money")+
@@ -27,7 +35,7 @@ const GUIDE=[
   gtip("The End week button shows what's left to do. Not sure what to do? Set training, take a fight, and end the week")},
  {id:"train",ic:"💪",t:"Training and scouting",h:()=>
   gp("Pick a training program for each fighter. Each one raises different stats")+
-  gl(Object.values(PRESETS).map(P=>`<b>${P.name}</b><small>${P.desc}</small>`))+
+  grow(Object.entries(PRESETS).map(([k,P])=>[gpi(k),P.name,P.desc]))+
   gh("Intensity")+
   gl(["<b>Light</b> · less gain, less fatigue","<b>Normal</b> · just right","<b>Heavy</b> · about 40% more gain but about 50% more fatigue"])+
   gh("Fatigue and injury")+
@@ -47,7 +55,7 @@ const GUIDE=[
   gh("Corner")+
   gl([`<b>Corner orders</b> · ${Object.values(CORNER).map(C=>C.name).join(" · ")}`,"<b>Corner massage</b> (minigame) · all correct gives +20 stamina back, 2 of 3 gives +10"])+
   gh("Each weapon")+
-  gl(["<b>Punch</b> · combos: each punch landed in a row aims better and scores more (<i>COMBO xN</i>); a miss that gets countered breaks the combo","<b>Kick</b> · big points, drains stamina, head kicks can knock out, but can be checked","<b>Knee</b> · the best weapon in the clinch, drains the opponent's stamina hard; a crit to the body leaves her <i>gasping</i>","<b>Elbow</b> · crits the most and hardest, cuts that can make the doctor stop the fight, but short range","<b>Counter</b> · strikes back when the opponent misses. The higher the counter stat, the more often it's a critical (<i>Critical!</i>). Counters come back with her best weapon, and a critical counter can drop the opponent"])+
+  gpl([gfr("ploy_special",4,2,0,1),gfr("mali_special",4,2,1,1),gfr("rin_special",4,2,3,0),gfr("kati_special",4,2,2,1),gfr("fah_special",4,2,1,1)],["<b>Punch</b> · combos: each punch landed in a row aims better and scores more (<i>COMBO xN</i>); a miss that gets countered breaks the combo","<b>Kick</b> · big points, drains stamina, head kicks can knock out, but can be checked","<b>Knee</b> · the best weapon in the clinch, drains the opponent's stamina hard; a crit to the body leaves her <i>gasping</i>","<b>Elbow</b> · crits the most and hardest, cuts that can make the doctor stop the fight, but short range","<b>Counter</b> · strikes back when the opponent misses. The higher the counter stat, the more often it's a critical (<i>Critical!</i>). Counters come back with her best weapon, and a critical counter can drop the opponent"])+
   gh("How fights are won")+
   gp("Knockout, or TKO (down too many times, or the doctor stops it). If it goes the distance, it's decided on points")+
   gp("A fight plan and a fight style are two different things")+glink("style","Read about fight styles")},
@@ -96,7 +104,7 @@ const GUIDE=[
   gh("Grandpa Chai's debt")+
   gl(["฿5,000 is taken every 4 weeks automatically, <b>no interest</b> — it pays itself off around year 2","You can clear it in one go (Camp Management) for +2 fame and a special scene, but it does not save money","Money is tight in year one — spend on training and upgrades first, then clear the debt when there's cash to spare"])+
   gh("Building the camp")+
-  gl(["<b>Training gear</b> · training pays off more","<b>Recovery room, kitchen</b> · faster recovery, fewer injuries","<b>Class yard, promotion signs</b> · more students","<b>Tape analysis room</b> · scouting at half price","Some open only after a certain week or fame"])+
+  gpl([gim("camp/fu_gym_1"),gim("camp/fu_recovery_1"),gim("camp/fu_classroom_1"),gim("camp/fu_video_1")],["<b>Training gear</b> · training pays off more","<b>Recovery room, kitchen</b> · faster recovery, fewer injuries","<b>Class yard, promotion signs</b> · more students","<b>Tape analysis room</b> · scouting at half price","Some open only after a certain week or fame"])+
   gh("Little things around camp")+
   gl(["Some weeks a small camp-happening card pops up (a leaking roof, fruit from a neighbour…). Some let you choose between two options.","New games open camp features one by one over the first weeks. Kru Daeng teaches each one, and new buttons get a <i>New</i> tag."])+
   gtip("Build what brings students first so money comes in every week, then build what helps training")},
@@ -143,6 +151,16 @@ const GUIDE=[
   gh("What you get")+
   gl(["<b>Training</b> · stats in the card's theme grow faster. Several cards stack (up to +20%)","<b>Fight effects</b> · crit, dodge, counter, grit, stamina recovery or corner orders · the same kind doesn't stack, only the strongest card works"])+
   gtip("Put her own cards in for training, then add fight effects she doesn't have yet. The <b>Coach picks</b> button picks this way")},
+ {id:"region",ic:"🏆",t:"Four Regions",on:()=>typeof REGION_LIVE!=="undefined"&&REGION_LIVE,h:()=>
+  gp("A while after you finish Arcs 1–3, a letter invites you to drive out and fight all over the country")+
+  grow([[gpi("p_medal"),"1. Collect 4 provincial belts","Travel and beat each province's champion"],[gpi("v_glove"),"2. Fight for the regional title","With 4 belts: 3 bouts, win 2 for the cup"],[gpi("qz_crown"),"3. Win all 4 cups and rule the four regions","Start with any region"]])+
+  gtip("Lose one and you can come back for it. The tournament runs three years, so no rush")},
+ {id:"side",ic:"⚔",t:"Special arenas",on:()=>typeof upgOn==="function"&&upgOn(),h:()=>
+  gp("Fights outside the calendar; they cost no week. Each opens when your camp is ready, and the coach shows you how")+
+  grow([[gpi("sp_mark"),"Shadow Battle","Challenge the shadows of other players' camps, 5 times a day. Wins earn battle marks to trade"],[gfr("krahang_sheet",4,6,0,1),"Tag-team Boss Raid","Four of yours against one boss. Bring it down within 12 rounds. 3 tries a week"],[gpi("star"),"Masters League","Weeks 26–29 every year from year 2. 12 stages; trade stars for chests"]])},
+ {id:"share",ic:"💌",t:"Friends, codes and showing off",h:()=>
+  grow([[typeof invEnvPic==="function"?invEnvPic(1):"","Invite","Three envelopes, one code each. When a friend starts playing, you both get an outfit with an effect"],[gpi("sp_ticket"),"Enter a code","Settings ▸ Codes & events. Takes a friend's code or one from Discord"],[gpi("cam"),"Show off your camp","Turn your camp into a card to keep or send to a friend"]])+
+  (typeof G!=="undefined"&&G&&!G.casual&&!G.trial&&!G.demo?`<button class="btn primary ginv" data-act="invopen" data-v="guide">${"Open the envelopes ▸"}</button>`:"")},
  {id:"gloss",ic:"📘",t:"Glossary",h:()=>`<dl class="gdl">${GLOSS.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`}
 ];
 const guideCh=id=>GUIDE.find(c=>c.id===id&&(!c.on||c.on()));
@@ -155,10 +173,20 @@ function guideOverHTML(){if(typeof G!=="undefined"&&G&&G.casual)return "";
    <h3>What to do each week</h3><ol class="gov-week">${step.map(([k,t,d],i)=>`<li>${icon(k,1)}<b>${t}</b><small>${d}</small></li>`).join("")}</ol>
    <ul class="gov-tip"><li>Tired fighters get hurt easily, so let them rest</li><li>Keep enough cash for wages every week</li><li>Losing is not the end. Try again next year</li></ul></section>`;}
 const PIX_CUP=pxIcon(["yyyyyyyy","y.yyyy.y","y.yyyy.y",".yyyyyy.","..yyyy..","...yy...","...yy...","..yyyy.."],{y:"#ffd34a"});
-function guideHTML(ch){const C=ch&&guideCh(ch),back=UI.modal&&UI.modal.prev;
-  const foot=`<div class="mfoot">${C?`<button class="btn ghost" data-act="guide">Contents</button>`:""}<button class="btn primary" data-act="guideclose">${back?"Back":"Close"}</button></div>`;
-  if(!C)return `<h2 class="gtitle">${BOOK_PX} Game guide</h2>${guideOverHTML()}<h3 class="gsub">Read by topic</h3><div class="gidx">${GUIDE.filter(c=>!c.on||c.on()).map(c=>`<button class="px" data-act="guide" data-v="${c.id}"><span>${c.ic}</span><b>${c.t}</b></button>`).join("")}</div>${foot}`;
-  return `<h2 class="gtitle">${BOOK_PX}${C.t}</h2><div class="gbody">${typeof GUIDE_ART!=="undefined"&&GUIDE_ART[C.id]?GUIDE_ART[C.id]():""}${C.h()}</div>${foot}`;}
+/* the covers: a place from the game and who is in it. p = portraits [file, left %, width %], s = sprites [sheet, row, left %, flipped, column], c = cards, i = one picture (focus y %) */
+const G_COVER={week:{b:"bg_camp_day",s:[["mali",2,4],["kati",1,34],["rin",2,64]]},career:{i:"cg_champ_kati",y:16},train:{b:"gym3",s:[["kati",3,26,0,2]],bag:1},fight:{b:"bg_local",s:[["kati",3,14,0,2],["ploy",1,52,1]]},
+  style:{b:"bg_ring_suphan",s:[["fah",1,12],["rin",4,54,1,2]]},skill:{b:"bg_final",f:["kati_special",2,1]},scard:{b:"gym5",c:["sr_g_kati_sr"],s:[["kati",3,48,0,2]]},camp:{b:"bg_camp",s:[["coach_daeng",0,36]]},
+  merit:{b:"bg_temple",p:[["npc_luangpho",50,64]]},heart:{b:"bg_cafe",p:[["rin_casual",50,72]]},friend:{b:"bg_river_bike",p:[["mali_casual",30,66],["fah_casual",70,66]]},love:{b:"bg_river_night",p:[["kati_casual_flustered",50,72]]},
+  card:{b:"bg_dream",c:["ssr_g_mali","ssr_g_kati","ssr_g_fah"]},region:{i:"rg_four",y:30},side:{b:"bg_final",s:[["kati",3,10,0,2],["krahang",1,52,1]]},share:{b:"bg_camp_night",e:1},gloss:{b:"bg_lecture_hall",p:[["coach",50,66]]}};
+function guCover(id){const C=G_COVER[id];if(!C)return "";const U=f=>`url(${ASSET}${f}.webp)`;if(C.i)return `<span class="gcv" style="background-image:${U(C.i)};background-position:50% ${C.y}%"></span>`;
+  return `<span class="gcv" style="background-image:${U(C.b)}">${(C.p||[]).map(([f,x,w])=>`<img src="${ASSET}${f==="coach"?"coach.png":f+".webp"}" alt="" loading="lazy" style="width:${w}%;left:${x-w*((STANDFIT[f]||[])[2]||.5)}%">`).join("")}${C.bag?`<img class="bag" src="${ASSET}train/bag_red.webp" alt="" loading="lazy">`:""}${(C.c||[]).map((f,i,L)=>`<i class="gcard" style="background-image:${U(f)};--i:${i-(L.length-1)/2}"></i>`).join("")}${
+    (C.s||[]).map(([f,r,x,fl,c])=>`<i class="gspr${fl?" fl":""}${c!=null?"":" go"}" style="left:${x}%;background-image:${U(f+"_sheet")};--c:${c||0};--r:${r}"></i>`).join("")}${C.f?`<i class="gspr" style="left:33%;background-size:400% 200%;background-image:${U(C.f[0])};background-position:${C.f[1]/3*100}% ${C.f[2]*100}%"></i>`:""}${C.e&&typeof invEnvPic==="function"?`<span class="gcve">${[0,1,2].map(invEnvPic).join("")}</span>`:""}</span>`;}
+const G_GROUP=[["The beginning",["week","career"]],["Training & fighting",["train","fight","style","skill","scard"]],["Camp",["camp","merit"]],["The girls & cards",["heart","friend","love","card"]],["Going further",["region","side","share","gloss"]]];
+const guList=()=>G_GROUP.flatMap(g=>g[1]).filter(guideCh);
+function guideHTML(ch){const C=ch&&guideCh(ch),back=UI.modal&&UI.modal.prev,end=`<button class="btn primary" data-act="guideclose">${back?"Back":"Close"}</button>`;
+  if(!C)return `<h2 class="gtitle">${BOOK_PX} Game guide</h2>${guideOverHTML()}${G_GROUP.map(([t,L])=>{const K=L.map(guideCh).filter(Boolean);return K.length?`<h3 class="gsub">${t}</h3><div class="gwall">${K.map(c=>`<button data-act="guide" data-v="${c.id}">${guCover(c.id)}<b>${c.t}</b></button>`).join("")}</div>`:"";}).join("")}<div class="mfoot">${end}</div>`;
+  const L=guList(),i=L.indexOf(C.id),nav=(d,l)=>`<button class="btn" data-act="guide" ${L[i+d]?`data-v="${L[i+d]}"`:"disabled"} aria-label="${l}">${d<0?"‹":"›"}</button>`;
+  return `<div class="gutop">${guCover(C.id)}<h2>${C.t}</h2></div><div class="gbody">${typeof GUIDE_ART!=="undefined"&&GUIDE_ART[C.id]?GUIDE_ART[C.id]():""}${C.h().split(/(?=<h3>)/).map(x=>`<section class="gsec">${x}</section>`).join("")}</div><div class="mfoot gfoot">${nav(-1,"Previous topic")}<button class="btn ghost" data-act="guide">Contents</button>${nav(1,"Next topic")}${end}</div>`;}
 /* the style line under the fight sheet: both styles, the edge, and who in the camp has the edge when ours doesn't */
 function styMatchHTML(me,op){if(!me||!op)return "";const q=`<button class="gq" data-act="guide" data-v="style" aria-label="What are fight styles?">?</button>`;
   /* v1.91.517: her style is public (it was already named beside her face while this line said ???); the tape shows the numbers, the weapon, the weak point and the plan */
@@ -166,7 +194,7 @@ function styMatchHTML(me,op){if(!me||!op)return "";const q=`<button class="gq" d
   const alt=e>0?[]:roster(G).filter(f=>f.id!==me.id&&styleEdge(fightStyle(f),b)>0).map(f=>esc(f.name));
   return `<p class="stym">Style <b>${FSTYLE[a]}</b> vs <b>${FSTYLE[b]}</b> ${styChip(a,b)} ${q}${alt.length?`<small class="meta">In the camp with the edge over ${esc(op.name)}: ${alt.join(" · ")}</small>`:""}</p>`;}
 if(typeof ACT!=="undefined")Object.assign(ACT,{
-  guide:d=>{const m=UI.modal,prev=m&&m.type==="guide"?m.prev:m;UI.modal={type:"guide",ch:(d&&d.v)||null,prev};render();const b=document.querySelector(".modal .gbody,.modal .gidx");if(b&&b.closest(".modal"))b.closest(".modal").scrollTop=0;},
+  guide:d=>{const m=UI.modal,prev=m&&m.type==="guide"?m.prev:m;UI.modal={type:"guide",ch:(d&&d.v)||null,prev};render();const b=document.querySelector(".modal .gbody,.modal .gwall");if(b&&b.closest(".modal"))b.closest(".modal").scrollTop=0;},
   guideclose:()=>{const m=UI.modal;UI.modal=(m&&m.prev)||null;render();}});
 
 /* v1.91.465 (Man: "a simple drawn picture for each guide chapter, so people can see it") — plain SVG, drawn in code */
@@ -189,7 +217,6 @@ const GUIDE_ART={
  week:()=>{const s=["Train","Fights","Activity","People","End week"];return gaWrap(s.map((t,i)=>{const x=34+i*63;return `${i<4?gaArrow(x+16,50,x+45,50,GA_C.dim):""}<circle cx="${x}" cy="50" r="16" fill="${i===4?GA_C.r:GA_C.ln}" stroke="${GA_C.g}" stroke-width="2"/>${gaT(x,55,i+1,GA_C.g,13)}${gaT(x,88,t,GA_C.tx,10)}`;}).join("")+gaT(160,110,"Repeat every week · 52 weeks a year",GA_C.dim,10));},
  train:()=>gaWrap(`${gaT(20,22,"Stats",GA_C.dim,10,"start")}${[8,12,15,17,18.2,18.9].map((v,i)=>`<rect x="${20+i*22}" y="${100-v*3.6}" width="16" height="${v*3.6}" fill="${GA_C.gr}"/>`).join("")}${gaT(85,114,"Slower near 20",GA_C.tx,9)}
   ${gaT(190,22,"Fatigue",GA_C.dim,10,"start")}<rect x="190" y="38" width="110" height="14" fill="${GA_C.ln}"/><rect x="190" y="38" width="62" height="14" fill="${GA_C.o}"/><line x1="267" y1="32" x2="267" y2="58" stroke="${GA_C.r}" stroke-width="2"/>${gaT(267,72,"70 = injury risk",GA_C.r,9)}${gaT(245,100,"Hard training = big gains, big fatigue",GA_C.tx,9)}`),
- fight:()=>{const W=[["Punch",GA_C.g,"Outfit"],["Kick",GA_C.o,"Big points"],["Knee",GA_C.b,"Plam (clinch)"],["Elbow",GA_C.r,"Sharp/cuts"],["Counter",GA_C.p,"Critical!"]];return gaWrap(`<rect x="10" y="60" width="300" height="4" fill="${GA_C.ln}"/>${gaFig(130,58,GA_C.r,1)}${gaFig(190,58,GA_C.b,-1)}<circle cx="160" cy="34" r="9" fill="none" stroke="${GA_C.g}" stroke-width="2"/>${W.map(([t,c,s],i)=>{const x=34+i*63;return `<rect x="${x-26}" y="76" width="52" height="34" rx="4" fill="${GA_C.ln}" stroke="${c}" stroke-width="2"/>${gaT(x,91,t,c,11)}${gaT(x,105,s,GA_C.tx,8)}`;}).join("")}`);},
  style:()=>{const K=STY_ORDER,cx=160,cy=80,R=44,P=K.map((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [cx+R*Math.cos(a),cy+R*Math.sin(a),a];});
   let s="";K.forEach((k,i)=>{for(const d of [1,2]){const [x1,y1]=P[i],[x2,y2]=P[(i+d)%5],L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L;s+=gaArrow(x1+ux*16,y1+uy*16,x2-ux*17,y2-uy*17,d===1?GA_C.g:"#9a7a30");}});
   return gaWrap(s+K.map((k,i)=>{const [x,y,a]=P[i],lx=cx+(R+30)*Math.cos(a),ly=cy+(R+26)*Math.sin(a)+4;return `<circle cx="${x}" cy="${y}" r="13" fill="${GA_C.ln}" stroke="${GA_C.tx}" stroke-width="1.5"/>${gaT(lx,ly,FSTYLE[k],GA_C.tx,10)}`;}).join("")+gaT(8,152,"Arrow = beats",GA_C.g,9,"start"),160);},

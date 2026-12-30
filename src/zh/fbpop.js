@@ -48,25 +48,44 @@ const xnqHTML=()=>`<div class="wnew wn2 xnq"><div class="wn2h"><img src="${faceS
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.xname=xnqHTML;
 if(typeof ACT!=="undefined")Object.assign(ACT,{xnqno:()=>{G.flags.xhide=1;save();popT("xcard_name",{show:0});UI.modal=null;AU.sfx("ui");render();},
   xnqyes:async()=>{if(xshowBusy)return;const g=G,n=G.flags.xshow;G.flags.xhide=0;await xshowSend();if(G!==g)return;const ok=G.flags.xshow>n;if(!ok){G.flags.xshowQ=0;xnqW=Date.now()+36e5;}save();popT("xcard_name",{show:1,ok});if(UI.modal&&UI.modal.type==="xname")UI.modal=null;render();}});
-/* v1.91.610 (Man 30 Dec: what would players pay for — a story episode, or real things?): one question, one tap, asked once on this device, until the end of January. It says plainly that nothing is on sale.
-   All three cost the same, so the answer is about the thing and not the price. The pictures are the girl this camp is closest to */
-const WTB_KEY="mtm_want",WTB_END=Date.UTC(2027,0,31,17),wtbGirl=()=>["kati","mali","rin","ploy","fah"].reduce((a,id)=>G.F[id]&&(G.F[id].bond||0)>(G.F[a]&&G.F[a].bond||0)?id:a,"kati"),
+/* v1.91.611 (Man 30 Dec: "an invitation letter, a letter that asks about souvenirs, one that asks who they like most — is it too much? spread them out so players are not annoyed"):
+   letters in the mailbox, never a popup. One at a time, at least four weeks apart, and not while another event letter is still unread; each comes once, stays two weeks and leaves by itself.
+   Both questions take one tap and are asked once on this device; no names, only what was picked. The souvenir one says plainly that nothing is on sale, and all three things cost the same, so the answer is about the thing and not the price */
+/* 22:54 (Man): the vote may become an event of its own — fifteen days, a countdown, results in the game, a prize if yours wins. Its letter waits for that decision */
+const FAV_ON=false,PST_GAP=4,PST=[["inv",8],["fav",10],["dc",12],["want",16]].filter(x=>x[0]!=="fav"||FAV_ON),PST_KEY={fav:"mtm_fav",want:"mtm_want"},WTB_END=Date.UTC(2027,0,31,17);
+const PST_L={inv:{from:"丹师傅",title:"三个邀请信封",body:"我给你留了三个邀请信封，拿去叫朋友一起来开拳馆\n朋友打开信封开始游戏，两个人都有奖励"},
+  fav:{from:"琳",title:"给你最喜欢的人投票",body:"我来统计一下票数\n最喜欢谁？点一位"},
+  dc:{from:"琳",title:"来 Discord 聊聊",body:"我们拳馆在 Discord 有房间\n礼物码会最先在那里发"},
+  want:{from:"Muay Thai Moe 制作组",title:"周边，你想要哪个？",body:"如果要卖，价格都一样，约20元\n现在只是问问，还没有卖"}};
+function pstWeekly(G){if(!G||G.casual||G.trial||G.demo||G.ended||typeof addMail!=="function")return;const F=G.flags=G.flags||{},w=gameWeek(G);if(w<PST[0][1]||(F.pstW&&w<F.pstW+PST_GAP)||(G.mail||[]).some(m=>m.kind==="event"&&!m.read&&!m.done&&!mailHid(m)))return;
+  for(const [k,from] of PST){if(F["pst_"+k]||w<from)continue;if(PST_KEY[k]&&popAt(PST_KEY[k])||k==="want"&&Date.now()>=WTB_END||k==="inv"&&typeof invP==="function"&&invP(G)>=3){F["pst_"+k]=-1;continue;}
+    F["pst_"+k]=1;F.pstW=w;addMail(G,Object.assign({kind:"event",ev:k},PST_L[k]));popT("post_letter",{k});return;}}
+if(typeof mailWeekly==="function"){const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{pstWeekly(G);}catch(e){console.warn("post letter",e);}return r;};}
+if(typeof EV_SHOWN!=="undefined")EV_SHOWN.push("inv","fav","dc","want");
+const wtbGirl=()=>["kati","mali","rin","ploy","fah"].reduce((a,id)=>G.F[id]&&(G.F[id].bond||0)>(G.F[a]&&G.F[a].bond||0)?id:a,"kati"),
   wtbImg=(f,w)=>`<img src="${ASSET}${f}.webp" alt="" style="width:${w}%;left:${50-w*((STANDFIT[f]||[])[2]||.5)}%">`;
-function wtbHTML(){const S=UI.wtb=UI.wtb||{id:wtbGirl(),at:Date.now(),pk:""},f=G.F[S.id],on=S.pk,
-    T=[["story","特别篇","新故事和新服装",`<i class="wtb-bg" style="background-image:url(${ASSET}bg_loy_night.webp)"></i>${wtbImg(S.id+"_casual",150)}<i class="wtb-pl"></i>`],
-       ["card","实体卡片","寄到你家",`<span class="wtb-cd">${wtbImg(S.id+"_fight_happy",165)}<b>${esc(f.name)}</b><i></i></span>`],
-       ["key","钥匙扣","寄到你家",`<span class="wtb-ky"><i class="r"></i>${S.key?`<img class="c" src="${S.key}" alt="">`:""}</span>`]];
-  return `<div class="wnew wn2 wtb${on?" done":""}"><div class="wn2h"><img src="${faceSrc(S.id,"happy")}" alt=""><div><span>${"制作组只问一个问题"}</span><h2>你想要哪个？</h2></div></div>
-    <p class="wn2l">如果要卖，价格都一样，约20元<br>现在只是问问，还没有卖</p>
-    <div class="wtb-r">${T.map(([k,n,x,p])=>`<button class="wtb-t k-${k}${on===k?" on":""}" data-act="wtbpick" data-v="${k}" ${on?"disabled":""}><span class="wtb-p">${p}</span><b>${n}</b><small>${x}</small></button>`).join("")}</div></div>
-    <div class="mfoot"><button class="btn ghost${on==="no"?" on":""}" data-act="wtbpick" data-v="no" ${on?"disabled":""}>${on?"记下了，谢谢你！":"暂时都不想要"}</button></div>`;}
-if(typeof UPG_MODAL!=="undefined")UPG_MODAL.want=wtbHTML;
 /* the keyring is her first standing frame; the faint dust around some sheets would turn into a white box under the outline, so it is wiped first */
-function wtbCut(S){const m=new Image();m.onload=()=>{try{const c=document.createElement("canvas"),x=c.getContext("2d");c.width=c.height=128;x.drawImage(m,0,0,128,128,0,0,128,128);const d=x.getImageData(0,0,128,128),a=d.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]<110?0:255;x.putImageData(d,0,0);S.key=c.toDataURL();if(UI.wtb===S&&UI.modal&&UI.modal.type==="want")render();}catch(e){}};m.src=`${ASSET}${S.id}_sheet.webp`;}
-const wtbOpen=()=>{UI.wtb=null;UI.modal={type:"want"};render();if(UI.wtb)wtbCut(UI.wtb);popT("want_open",{girl:UI.wtb&&UI.wtb.id});};
-if(typeof ACT!=="undefined")ACT.wtbpick=d=>{const S=UI.wtb,t=S?Date.now()-S.at:0;if(!S||S.pk||t<700)return; /* a tap that was meant for the camp page does not count */
-  S.pk=d.v;popT("want_pick",{pick:d.v,girl:S.id,price:99,s:Math.round(t/1000)});AU.sfx&&AU.sfx(d.v==="no"?"ui":"level");render();
-  setTimeout(()=>{if(UI.wtb!==S)return;UI.wtb=null;if(UI.modal&&UI.modal.type==="want"){UI.modal=null;render();}},1500);};
+const wtbK={};function wtbCut(id){if(wtbK[id]!=null)return wtbK[id];wtbK[id]="";const m=new Image();m.onload=()=>{try{const c=document.createElement("canvas"),x=c.getContext("2d");c.width=c.height=128;x.drawImage(m,0,0,128,128,0,0,128,128);const d=x.getImageData(0,0,128,128),a=d.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]<110?0:255;x.putImageData(d,0,0);wtbK[id]=c.toDataURL();if(UI.modal&&UI.modal.type==="letter")render();}catch(e){}};m.src=`${ASSET}${id}_sheet.webp`;return "";}
+function wtbHTML(m){const id=m.girl=m.girl||wtbGirl(),f=G.F[id],on=m.pk||"",key=wtbCut(id),
+    T=[["story","特别篇","新故事和新服装",`<i class="wtb-bg" style="background-image:url(${ASSET}bg_loy_night.webp)"></i>${wtbImg(id+"_casual",150)}<i class="wtb-pl"></i>`],
+       ["card","实体卡片","寄到你家",`<span class="wtb-cd">${wtbImg(id+"_fight_happy",165)}<b>${esc(f.name)}</b><i></i></span>`],
+       ["key","钥匙扣","寄到你家",`<span class="wtb-ky"><i class="r"></i>${key?`<img class="c" src="${key}" alt="">`:""}</span>`]];
+  return `<div class="wtb${on?" done":""}"><div class="wtb-r">${T.map(([k,n,x,p])=>`<button class="wtb-t k-${k}${on===k?" on":""}" data-act="wtbpick" data-v="${m.id}" data-k="${k}" ${on?"disabled":""}><span class="wtb-p">${p}</span><b>${n}</b><small>${x}</small></button>`).join("")}</div>
+    ${on?`<p class="pstok">记下了，谢谢你！</p>`:`<button class="btn wtb-no" data-act="wtbpick" data-v="${m.id}" data-k="no">暂时都不想要</button>`}</div>`;}
+/* who do you like most: only faces she has already met, so nobody is spoiled; the one picked answers in her own words */
+const FAV_SAY={kati:["happy","真的吗，经理！明天我要多练十组！"],mali:["happy","是茉莉吗！那今天傍晚茉莉请全馆吃点心"],rin:["flustered","计票的人是我…我保证没有给自己加票"],
+  ploy:["happy","你眼光不错。我会打得对得起这一票"],fah:["happy","哇，真的假的！让法拍张你的选票，拿去跟卡蒂炫耀"],coach:["","居然选教练…谢了。去绕拳馆跑三圈"],
+  prod_B:["happy","我吗？…那下次你坐第一排吧"],pailin:["happy","是你自己选我的，我可没要求…不过，谢谢"],baibua:["happy","我、我吗！对不起！…啊不，谢谢你"],tabtim:["happy","选我啊！那这顿饭，我给经理满分十分"],
+  alicia:["happy","Cut！…能再说一遍吗？刚才我没准备好"],chaba:["happy","…谢了。查芭会记住的"]};
+const favList=()=>["kati","mali","rin","ploy","fah","coach"].concat(["prod_B","pailin","baibua","tabtim","alicia","chaba"].filter(id=>G.F[id]&&(G.F[id].camp==="player"||(G.F[id].bond||0)>0)));
+const favName=id=>id==="coach"?"丹师傅":(G.F[id]||{}).name||"";
+function favHTML(m){const on=m.pk;if(on&&FAV_SAY[on])return `<div class="favok"><img src="${on==="coach"?faceSrc("coach"):faceSrc(on,FAV_SAY[on][0])}" alt=""><p><b>${esc(favName(on))}</b>${FAV_SAY[on][1]}</p></div>`;
+  return `<div class="favg">${favList().map(id=>`<button data-act="favpick" data-v="${m.id}" data-k="${id}"><img src="${id==="coach"?faceSrc(id):faceSrc(id,"happy")}" alt=""><b>${esc(favName(id))}</b></button>`).join("")}</div>`;}
+if(typeof evMailAct==="function"){const _a=evMailAct;evMailAct=function(m){if(!m||!PST_L[m.ev])return _a.apply(this,arguments);if(m.ev==="want")return wtbHTML(m);if(m.ev==="fav")return favHTML(m);
+  if(m.ev==="dc")return `<div class="dclet"><ul><li>${PIC("g_giftbox")}${"礼物码"}</li><li>${PIC("env")}${"和其他玩家聊天"}</li><li>${PIC("p_medal")}${"常聊天就能升级身份"}</li></ul><a href="${GATE.url}" target="_blank" rel="noopener" data-act="dcgo" data-v="${m.id}">${"进入 Discord ▸"}</a></div>`;
+  return `<button class="invlet" data-act="invopen" data-v="letter"><span>${["pal","gang","star"].map(o=>invWear("kati",o,64)).join("")}</span><b>${"看看信封 ▸"}</b></button>`;};}
+if(typeof ACT!=="undefined"){const pick=(d,ev)=>{const m=(G&&G.mail||[]).find(x=>x.id===d.v);if(!m||m.ev!==ev||m.pk)return null;m.pk=d.k;m.done=true;popAt(PST_KEY[ev],Date.now());popT(ev+"_pick",ev==="want"?{pick:d.k,girl:m.girl,price:99}:{pick:d.k,met:favList().length});AU.sfx&&AU.sfx(d.k==="no"?"ui":"level");save();render();return m;};
+  Object.assign(ACT,{dcgo:d=>{const m=(G&&G.mail||[]).find(x=>x.id===d.v);if(m)m.done=true;popT("discord_open",{from:"letter"});save();setTimeout(render,400);},wtbpick:d=>pick(d,"want"),favpick:d=>pick(d,"fav")});}
 /* the two that open by themselves share one watch: only on a quiet camp page, and never both on the same day */
 let popSit=null;
 const popQuiet=()=>!(typeof G==="undefined"||!G||G.ended||G.trial||G.demo||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home"||typeof onStage==="function"&&onStage()||(G.newsSeen&&G.newsSeen!==PATCH.id));
@@ -74,8 +93,6 @@ function fbTick(){if(!popQuiet())return;
   const w=gameWeek(G),now=Date.now();if(!popSit||popSit.s!==UI.slot||w<popSit.w)popSit={s:UI.slot,w};
   if(xnqOn()&&ccSnapReady()){ccSnapTake();G.flags.xshowQ=1;save();UI.modal={type:"xname"};render();popT("xcard_name_open");return;}
   if(w>=4&&xlcOn()&&ccSnapReady()&&thDay(popAt("mtm_xlast"))!==thDay(now)){if(popAt("mtm_xlast",now)===Infinity)return;xlcOpen();return;}
-  const td=k=>thDay(popAt(k))===thDay(now);if(td("mtm_xlast"))return;
-  if(w>=8&&w>popSit.w&&!G.casual&&now<WTB_END&&!td("mtm_fbwk")&&!popAt(WTB_KEY)){if(popAt(WTB_KEY,now)!==Infinity)wtbOpen();return;}
-  if(w<6||w<popSit.w+2||now-fbLast()<7*POP_DAY||td(WTB_KEY))return;if(popAt("mtm_fbwk",now)===Infinity)return;fbOpen();popT("feedback_open",{from:"weekly"});}
+  if(w<6||w<popSit.w+2||now-fbLast()<7*POP_DAY||thDay(popAt("mtm_xlast"))===thDay(now))return;if(popAt("mtm_fbwk",now)===Infinity)return;fbOpen();popT("feedback_open",{from:"weekly"});}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")fbTick();}catch(e){}},5000);
 if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=function(){return _h.apply(this,arguments).replace(/(<div class="cmenu" role="menu">)/,m=>m+`<button class="btn sm" data-act="fbpopen">${PIC("envo")} 发送反馈</button>`);};}

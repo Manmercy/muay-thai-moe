@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.610";
+const VERSION="1.91.611";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -497,21 +497,25 @@ if(typeof document!=="undefined")["fullscreenchange","webkitfullscreenchange"].f
 /* v1.91.212 (Man: settings were too busy to find anything) — grouped into sections; saves and "other" fold away */
 function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${label}</b><small>${desc}</small></span><input type="checkbox" data-act="setopt" data-k="${k}" ${SETTINGS[k]?"checked":""}></label>`;
   const tg=(k,label)=>`<label class="settog"><input type="checkbox" data-act="setopt" data-k="${k}" ${SETTINGS[k]?"checked":""}><span>${label}</span></label>`;
-  /* v1.91.517 (Man: "too cluttered, not compact, some of it isn't pixel; the guide should stand out"): the guide in gold, sound and language in view, everything else in folds */
-  const fold=(k,title,inner)=>`<details class="pfold setfold" name="set" ${UI.setF===k?"open":""} ontoggle="if(this.open)UI.setF='${k}';else if(UI.setF==='${k}')UI.setF=null"><summary>${title}</summary><div class="sets">${inner}</div></details>`;
+  /* v1.91.611 (Man, 30 Dec: "have another go at Settings, share the parts out so it is pleasant to use; the friend code should stand out"): one screen with nothing folded — the friend code, the guide, sound and language —
+     and six picture keys below; each opens its own short page (UI.setP) with a way back */
   /* v1.91.464 (Man: "tidy Settings so it's easy to use"): guide first, then what people change most (sound, screen, language),
      then play options, character/camp, code & community, and saves/other folded at the bottom */
   const guide=`<button class="set setguide" data-act="guide"><span class="setguide-ic">${BOOK_PX}</span><span><b>ゲームガイド</b><small>遊び方・スタイル相性・用語</small></span><span class="setguide-go">›</span></button>`;
   const screen=`<div class="set"><span><b>言語</b></span>${langSwitch()}</div>${fsHTML()}`;
-  const comm=`${G?`<div class="set"><span><b>コード入力</b><small>イベントコードはゲームのDiscordでもらえます</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="コード" aria-label="コード"><button class="btn sm primary" data-act="redeem">使う</button></span></div>${typeof codeContentHTML==="function"?codeContentHTML():""}`:""}${commHTML()}${typeof inviteRowHTML==="function"?inviteRowHTML():""}${typeof onlineFbHTML==="function"?onlineFbHTML():""}`;
+  const code=`${G?`<div class="set"><span><b>コード入力</b><small>Discordのイベントコード、または友だちのコード</small></span><span class="obtns redeem"><input id="redeemcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="コード" aria-label="コード"><button class="btn sm primary" data-act="redeem">使う</button></span></div>${typeof codeContentHTML==="function"?codeContentHTML():""}`:""}${typeof cgOn==="function"&&cgOn()?`<div class="set"><span><b>デイリーギフト</b><small>どの日に何がもらえるか</small></span><button class="btn sm" data-act="dgift">見る</button></div>`:""}`;
+  const comm=`${commHTML()}${typeof onlineFbHTML==="function"?onlineFbHTML():""}`;
   const sound=`<div class="setsnd">${tg("music","🎵 BGM")}${tg("sfx","🔊 効果音")}</div>`;
   const play=t("coach","クルー・デーンのアドバイス","ジム画面、試合のオファー、ラウンド間でクルーが案内してくれる")+t("askEnd","週を終える前に確認","今週まだやり残したことがあると知らせる")+t("quick","高速モード","週の終わりの練習シーンを飛ばして、すぐ結果へ")+(typeof xmasOn==="function"&&xmasOn()?t("snow","雪","クリスマスイベント中、雪がちらちら降る")+t("xcamp","クリスマス仕様のジム","イベント中、ジムの建物がクリスマスのライトとリースで飾られる"):"");
-  const look=`${G&&G.avatar?`<div class="set setav"><span class="setav-pic"><canvas width="48" height="64" data-chibi="player" aria-hidden="true"></canvas></span><span><b>あなたのキャラクター</b><small>${esc(G.player.name)} · 名前・見た目・服はいつでも変更できます</small></span><button class="btn sm" data-act="avedit">キャラを編集</button></div>${t("mgrShow","会話シーンに自分を表示","あなたが話すとき、アニメ風の立ち絵が女の子たちと並びます · 自分を見たくなければオフに")}`:""}${G?`<div class="set"><span><b>📸 ジム自慢カード</b><small>ジムのカードをステッカーとして保存し、ストーリーに貼れます</small></span><button class="btn sm gold" data-act="showcase">開く</button></div>`:""}${t("classicCamp","クラシックなジム","昔のドット絵でジムを描く · オフにすると空・雨・夜がある新しいジム画面になります")}`;
+  const look=`${G&&G.avatar?`<div class="set setav"><span class="setav-pic"><canvas width="48" height="64" data-chibi="player" aria-hidden="true"></canvas></span><span><b>あなたのキャラクター</b><small>${esc(G.player.name)} · 名前・見た目・服はいつでも変更できます</small></span><button class="btn sm" data-act="avedit">キャラを編集</button></div>${t("mgrShow","会話シーンに自分を表示","あなたが話すとき、アニメ風の立ち絵が女の子たちと並びます · 自分を見たくなければオフに")}`:""}${G?`<div class="set"><span><b>ジム自慢カード</b><small>ジムをステッカーにして保存、ストーリーに貼れます</small></span><button class="btn sm gold" data-act="showcase">開く</button></div>`:""}${t("classicCamp","クラシックなジム","昔のドット絵でジムを描く · オフにすると空・雨・夜がある新しいジム画面になります")}`;
   const saves=`${!G&&(loadSave()||[1,2,3].some(i=>bakInfo(i)))?`<div class="set danger"><span><b>セーブスロットの管理</b><small>各スロットを見る・ロード・削除</small></span><button class="btn sm" data-act="openload">開く</button></div>`:""}${G?`<p class="meta">プレイ中のセーブスロット ${UI.slot} · 進行があるたびに自動保存${CLOUD.ready?" · クラウドにバックアップ済み":" · クラウド未接続（このブラウザだけに保存）"}</p>
    ${G&&UI.slot&&bakInfo(UI.slot)?`<div class="set"><span><b>アップデート前のセーブ</b><small>ゲーム更新時に保存 · v${esc(String(bakInfo(UI.slot).ver))} 第${bakInfo(UI.slot).week}週</small></span><button class="btn sm" data-act="bakrestore">復元</button></div>`:""}
    <div class="set"><span><b>セーブをファイルにバックアップ</b><small>ファイルを自分で保管。端末やブラウザを変えても読み込めます</small></span><span class="obtns"><button class="btn sm" data-act="exportsave">書き出す</button><label class="btn sm">読み込む<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></span></div>`:`<div class="set"><span><b>ファイルからセーブを読み込む</b><small>書き出したファイルはスロット1に入ります</small></span><label class="btn sm">読み込む<input type="file" accept=".json,application/json" data-act="importsave" hidden></label></div>`}
    <div class="set"><span><b>セーブコードを移す</b><small>FacebookとSafariの間でセーブを移動</small></span><a class="btn sm" href="./rescue-save.html">セーブコードを移す</a></div>`;
-  return `<h2>設定</h2><div class="sets setguidewrap">${guide}</div><div class="sets">${sound+screen}${typeof cgOn==="function"&&cgOn()?`<div class="set"><span><b>デイリーギフト</b><small>どの日に何がもらえるか</small></span><button class="btn sm" data-act="dgift">見る</button></div>`:""}</div><!--diff-->${fold("play","プレイ",play)}${look?fold("look","キャラとジム",look):""}${fold("comm","コード・イベント・コミュニティ",comm)}${fold("save","セーブ",saves)}${fold("etc","その他",t("analytics","プレイ統計を送る（匿名）","みんながどこまで進んだか、どこが楽しいかをチームが知る手助けに · 名前・セーブ・個人情報は集めません"))}
+  const etc=t("analytics","プレイ統計を送る（匿名）","みんながどこまで進んだか、どこが楽しいかをチームが知る手助けに · 名前・セーブ・個人情報は集めません"),pic=k=>typeof PIC==="function"?PIC(k):"";
+  const P=[["play","プレイ","v_glove",`${play}<!--diff-->`],["look","キャラとジム","cam",look],["code","コードとイベント","sp_ticket",G?code:""],["comm","コミュニティ","p_phone",comm],["save","セーブ","sp_chest",saves],["etc","その他","tape",etc]].filter(x=>x[3]),cur=P.find(x=>x[0]===UI.setP);
+  if(cur)return `<div class="setback"><button class="btn sm" data-act="setpage" aria-label="設定に戻る">‹</button><h2>${cur[1]}</h2></div><div class="sets setpage">${cur[3]}</div>`;
+  return `<h2>Settings</h2>${typeof inviteRowHTML==="function"?inviteRowHTML():""}<div class="sets setguidewrap">${guide}</div><div class="sets">${sound+screen}</div><div class="settiles">${P.map(([k,n,i])=>`<button data-act="setpage" data-v="${k}">${pic(i)}<b>${n}</b></button>`).join("")}</div>
    <p class="meta">Muay Thai Moe v${VERSION}</p>`;}
 const GLOSS=[["コンディション","試合当日の体の状態。高いほど全力で戦える。疲労やケガで下がる"],["疲労","練習で溜まる。70を超えるとケガの危険。休養・リカバリールーム・キッチンで回復"],
  ["士気","高いほど打撃が正確に。勝利・デート・タンブンで上がり、負けや練習のしすぎで下がる"],["親密度","あなたとの絆。特別なシーン、60で必殺技を解放し、血が騒ぐモードの確率も上がる"],
@@ -3496,7 +3500,7 @@ const ACT={
   bakrestore:()=>{const b=bakInfo(UI.slot);if(!b)return;UI.modal={type:"confirm",title:"アップデート前のセーブを復元する？",text:`戻る先は第${b.week}週 (v${b.ver}週）。このスロットのそれ以降の進行は消える`,yes:"bakyes"};render();},
   bakyes:()=>{const b=bakInfo(UI.slot);if(!b)return;try{const i=UI.slot;const cur=localStorage.getItem(slotKey(i));localStorage.setItem(slotKey(i),b.raw);const s=safeFix(loadSlot(i));if(!s){localStorage.setItem(slotKey(i),cur);toast("復元できなかった。今のセーブはそのまま残っている");return;}G=s;UI.modal=null;UI.tab="home";save();render();toast("セーブを復元した");}catch(e){}},
   setlang:(d)=>{const v=d.v;if(v===CUR_LANG)return;try{if(G)save();localStorage.setItem("mtm_lang",v);}catch(e){}try{location.hash="lang="+v;}catch(e){}location.reload();},
-  settings:()=>{UI.confirmDel=false;UI.modal={type:"settings"};render();},
+  settings:()=>{UI.confirmDel=false;UI.setP=null;UI.modal={type:"settings"};render();},setpage:d=>{UI.setP=(d&&d.v)||null;UI.modal={type:"settings"};render();const m=document.querySelector(".modal.m-settings");if(m)m.scrollTop=0;},
   setopt:d=>{SETTINGS[d.k]=!SETTINGS[d.k];saveSettings();if(d.k==="music"){if(!SETTINGS.music)AU.stopMusic();else AU.startMusic(!G?"title":UI.fight&&UI.fight.stage==="playing"?"fight":"hub");}render();},
   askdel:()=>{UI.confirmDel=true;render();},
   delsave:()=>{clearSave();UI.confirmDel=false;UI.modal=null;G=null;UI.title="menu";render();},

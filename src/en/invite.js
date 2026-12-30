@@ -3,17 +3,20 @@
    "best friends" outfit at once, and so does the inviter. The server counts a friend only after 4 weeks of play:
    1 friend = 90 star shards (3 pulls), 3 = the sky-blue dotted "our gang" outfit, 5 = the silver "starlight" outfit and a title.
    The outfits are re-dyes of each girl's own kit (pixel sprites only, like the Songkran outfit) with a small pixel effect.
-   Only the code and the new camp's random id go to the server. The game runs the same when the server is down. */
-const INV_AB="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",INV_RE=/^[A-HJ-NP-Z2-9]{6}$/,INV_WK=4,INV_SHARDS=90;
+   Only the code and the new camp's random id go to the server. The game runs the same when the server is down.
+   v1.91.611 (Man, 30 Dec: "the invite we already had has vanished — bring it back, better: a letter, three codes each"): it sat third in a closed fold at the foot of Settings, and nobody ever came through it.
+   Now: three envelopes, one code each (the first is the old code, so links already sent still work), a letter from Kru Daeng, a card at the top of Settings and a line in the camp menu.
+   Both sides gain: the friend gets the lavender outfit and 90 star dust at once; the inviter the outfit when a friend starts, 90 star dust for every friend who plays 4 weeks, the second outfit at two, the third and the title at three */
+const INV_AB="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",INV_RE=/^[A-HJ-NP-Z2-9]{6}$/,INV_WK=4,INV_SHARDS=90,INV_MAX=3,INV_PRE="MOE-",INV_LATE=12;
 const INV_URL=()=>typeof LB_URL!=="undefined"?LB_URL:"https://mtm-online.muaythaimoe.workers.dev";
 const INV_GAME="https://manmercy.github.io/muay-thai-moe/";
 const INV_TITLE="Golden-Handed Camp Owner";
 const invP=G=>(G&&G.inv&&G.inv.p)||0,invN=G=>(G&&G.inv&&G.inv.n)||0;
 /* the three outfits: re-dyes like the Songkran one, each with its own pixel effect */
 if(typeof OUTFITS!=="undefined")Object.assign(OUTFITS,{
-  pal:{name:"Best Friends lavender outfit",h:.76,s:.55,lm:1.25,sw:"#b79cf0",fx:"heart",hint:"Invite a friend, or join through a friend's link",need:G=>!!G.invBy||invP(G)>=1},
-  gang:{name:"Our Gang sky-blue outfit",h:.55,s:.75,lm:1.1,sw:"#3fb4e8",fx:"spark",hint:"Invite 3 friends who reach week 4",need:G=>invN(G)>=3},
-  star:{name:"Rainbow Starlight outfit",h:.62,s:.62,lm:1.32,rb:1,sw:"linear-gradient(90deg,#ff9ccf,#ffd27a,#9be89b,#7fd0ff,#b99cff)",fx:"star",hint:"Invite 5 friends who reach week 4",need:G=>invN(G)>=5}});
+  pal:{name:"Best Friends lavender outfit",h:.76,s:.55,lm:1.25,sw:"#b79cf0",fx:"heart",hint:"Invite a friend, or start with a friend's code",need:G=>!!G.invBy||invP(G)>=1},
+  gang:{name:"Our Gang sky-blue outfit",h:.55,s:.75,lm:1.1,sw:"#3fb4e8",fx:"spark",hint:"2 friends you invited reach week 4",need:G=>invN(G)>=2},
+  star:{name:"Rainbow Starlight outfit",h:.62,s:.62,lm:1.32,rb:1,sw:"linear-gradient(90deg,#ff9ccf,#ffd27a,#9be89b,#7fd0ff,#b99cff)",fx:"star",hint:"3 friends you invited reach week 4",need:G=>invN(G)>=3}});
 /* pixel effects, drawn inside drawFrame's transform (origin = the feet, up is negative y, h = sprite height) */
 const INV_HEART=[".X.X.","XXXXX","XXXXX",".XXX.","..X.."];
 function invPix(ctx,rows,x,y,p,col){ctx.fillStyle=col;for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++)if(rows[r][c]==="X")ctx.fillRect(Math.round(x+(c-rows[r].length/2)*p),Math.round(y+(r-rows.length/2)*p),p,p);}
@@ -56,9 +59,16 @@ function outfitFx(ctx,kind,h,cx,front){if(front===undefined)front=1; /* front=0:
   ctx.restore();}
 /* this save's own code (made once, kept in the save); every code made on this device is remembered so a player can't invite herself */
 function invMine(){try{return JSON.parse(localStorage.getItem("mtm_invmine")||"[]");}catch(e){return [];}}
-function invCode(G){G.inv=G.inv||{};if(!INV_RE.test(G.inv.code||"")){let s="";for(let i=0;i<6;i++)s+=INV_AB[Math.floor(Math.random()*INV_AB.length)];G.inv.code=s;}
-  try{const m=invMine();if(!m.includes(G.inv.code)){m.push(G.inv.code);localStorage.setItem("mtm_invmine",JSON.stringify(m.slice(-20)));}}catch(e){}return G.inv.code;}
-const invLink=G=>INV_GAME+"?inv="+invCode(G)+"&ref=invite";
+const invNew=()=>{let s="";for(let i=0;i<6;i++)s+=INV_AB[Math.floor(Math.random()*INV_AB.length)];return s;};
+/* the three codes of this camp; the first is the one it already had */
+function invCodes(G){const I=G.inv=G.inv||{};if(!INV_RE.test(I.code||""))I.code=invNew();if(!Array.isArray(I.cs)||I.cs.length!==INV_MAX||I.cs[0]!==I.code)I.cs=[I.code,...Array.from({length:INV_MAX-1},invNew)];
+  try{const m=invMine(),add=I.cs.filter(c=>!m.includes(c));if(add.length)localStorage.setItem("mtm_invmine",JSON.stringify(m.concat(add).slice(-60)));}catch(e){}return I.cs;}
+const invCode=(G,i)=>invCodes(G)[i||0];
+/* what each envelope shows: 0 waiting, 1 a friend has started, 2 the friend reached week 4. Friends beyond the first on one code fill the next empty envelope */
+function invEnv(G){const cs=invCodes(G),I=G.inv,cp=I.cp||[],cn=I.cn||[],st=cs.map((c,i)=>cn[i]>0?2:cp[i]>0?1:0),n0=st.filter(x=>x===2).length,p0=st.filter(x=>x>0).length;let n=Math.min(INV_MAX,invN(G))-n0,p=Math.min(INV_MAX,invP(G))-p0;
+  for(let i=0;i<INV_MAX&&p>0;i++)if(!st[i]){st[i]=1;p--;}for(let i=0;i<INV_MAX&&n>0;i++)if(st[i]===1){st[i]=2;n--;}return cs.map((c,i)=>({c,st:st[i]}));}
+const invLink=(G,i)=>INV_GAME+"?inv="+invCode(G,i)+"&ref=invite";
+const invT=(n,o)=>{try{window.MTM_STATS&&MTM_STATS.track(n,o||{});}catch(e){}};
 /* a friend's link: remember the code until she starts a new story camp */
 (()=>{try{if(typeof location==="undefined")return;const u=new URL(location.href),c=(u.searchParams.get("inv")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
   if(INV_RE.test(c)&&!invMine().includes(c))localStorage.setItem("mtm_invin",c);}catch(e){}})();
@@ -66,8 +76,13 @@ const invLive=()=>typeof lbLive==="function"?lbLive():!!(typeof ONL!=="undefined
 async function invPost(b){if(!invLive())return false;try{const r=await fetch(INV_URL()+"/inv",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)});return r.ok;}catch(e){return false;}}
 /* new story camp: if it came through a friend's link, tie it to that code and hand out the outfit */
 function invOnNew(G){if(!G||G.casual)return;let c=null;try{c=localStorage.getItem("mtm_invin");}catch(e){}
-  if(!c||!INV_RE.test(c)||invMine().includes(c))return;G.invBy=c;G.invHello=0;try{localStorage.removeItem("mtm_invin");}catch(e){}
-  if(typeof hofId==="function")hofId(G);invCode(G);invPost({code:c,camp:G.hofId,own:G.inv.code});try{save();}catch(e){}}
+  if(!c||!INV_RE.test(c)||invMine().includes(c))return;try{localStorage.removeItem("mtm_invin");}catch(e){}invTake(G,c,"link");}
+function invTake(G,c,how){G.invBy=c;G.invHello=0;G.dust=(G.dust||0)+INV_SHARDS;if(typeof hofId==="function")hofId(G);invCode(G);invPost({code:c,camp:G.hofId,own:G.inv.code});invT("invite_used",{how});try{save();}catch(e){}}
+/* "MOE-" in front keeps it apart from event codes; only a camp in its first weeks can take one */
+if(typeof redeemCode==="function"){const _r=redeemCode;redeemCode=function(raw){const m=/^MOE-?([A-Z0-9]{6})$/.exec(String(raw||"").toUpperCase().replace(/\s+/g,""));if(!m)return _r.apply(this,arguments);
+  if(!G||G.casual||G.trial||G.demo)return toast("A friend's code works in story mode");if(!INV_RE.test(m[1]))return toast("That code isn't right. Have another look");if(invMine().includes(m[1]))return toast("That's your own code. Send it to a friend");
+  if(G.invBy)return toast("This camp has already opened a friend's envelope");if(typeof gameWeek==="function"&&gameWeek(G)>INV_LATE)return toast(`A friend's code is for a new camp, no later than week ${INV_LATE}`);
+  invTake(G,m[1],"code");G.invHello=1;UI.modal={type:"invite",hello:1};try{AU.sfx&&AU.sfx("gift");}catch(e){}render();};}
 if(typeof ACT!=="undefined"&&typeof ACT.startGame==="function"){const o=ACT.startGame;ACT.startGame=function(){const r=o.apply(this,arguments);try{invOnNew(G);}catch(e){}return r;};}
 /* the friend's camp reached week 4 (checked at the end of each week; retried until the server answers) */
 function invWeekCheck(G){if(!G||!G.invBy||G.invOk||G.casual||typeof gameWeek!=="function"||gameWeek(G)<=INV_WK)return;if(G.invTry&&Date.now()-G.invTry<60000)return;G.invTry=Date.now();
@@ -76,49 +91,59 @@ if(typeof endWeek==="function"){const ow=endWeek;window.endWeek=endWeek=function
 /* the inviter: fetch the count, then hand out what was reached (shards once; the outfits unlock by themselves) */
 let invBusy=false;
 function invRefresh(G,quiet){if(!G||!G.inv||!INV_RE.test(G.inv.code||"")||invBusy||!invLive())return;invBusy=true;
-  try{fetch(INV_URL()+"/inv?code="+G.inv.code).then(r=>r.ok?r.json():null).then(j=>{invBusy=false;if(!j||!j.ok)return;
-    const before={p:invP(G),n:invN(G)};G.inv.p=Math.max(before.p,j.p|0);G.inv.n=Math.max(before.n,j.n|0);G.inv.at=Date.now();
-    const got=[];if(G.inv.p>=1&&before.p<1&&!G.invBy)got.push(OUTFITS.pal.name);
-    if(G.inv.n>=1&&!G.inv.d1){G.inv.d1=1;G.dust=(G.dust||0)+INV_SHARDS;got.push(`✦ ${INV_SHARDS} star shards`);}
-    if(G.inv.n>=3&&before.n<3)got.push(OUTFITS.gang.name);if(G.inv.n>=5&&before.n<5)got.push(OUTFITS.star.name+` · Title “${INV_TITLE}”`);
+  Promise.all(invCodes(G).map(c=>fetch(INV_URL()+"/inv?code="+c).then(r=>r.ok?r.json():null).catch(()=>null))).then(L=>{invBusy=false;if(L.some(j=>!j||!j.ok))return;
+    const I=G.inv,before={p:invP(G),n:invN(G)},old=(a,i)=>(a&&a[i])||0;I.cp=L.map((j,i)=>Math.max(old(I.cp,i),j.p|0));I.cn=L.map((j,i)=>Math.max(old(I.cn,i),j.n|0));
+    I.p=Math.max(before.p,I.cp.reduce((a,b)=>a+b,0));I.n=Math.max(before.n,I.cn.reduce((a,b)=>a+b,0));I.at=Date.now();
+    const got=[];if(I.p>=1&&before.p<1&&!G.invBy)got.push(OUTFITS.pal.name);
+    const paid=I.pd!=null?I.pd:I.d1?1:0,due=Math.min(INV_MAX,I.n);if(due>paid){G.dust=(G.dust||0)+INV_SHARDS*(due-paid);I.d1=1;got.push(`✦ ${INV_SHARDS*(due-paid)} star shards`);}I.pd=Math.max(paid,due);
+    if(I.n>=2&&before.n<2)got.push(OUTFITS.gang.name);if(I.n>=3&&before.n<3)got.push(OUTFITS.star.name+` · Title “${INV_TITLE}”`);
+    if(I.p>before.p||I.n>before.n)invT("invite_count",{p:I.p,n:I.n});
     if(got.length){toast("🎁 Invite reward: "+got.join(" · "));try{AU.sfx&&AU.sfx("gift");}catch(e){}}
-    try{save();}catch(e){}if(UI.modal&&UI.modal.type==="invite"||got.length)render();}).catch(()=>{invBusy=false;});}catch(e){invBusy=false;}}
+    try{save();}catch(e){}if(UI.modal&&["invite","settings","letter"].includes(UI.modal.type)||got.length)render();}).catch(()=>{invBusy=false;});}
 /* a quiet check every 10 minutes once the player has shared her link */
 if(typeof setInterval!=="undefined")setInterval(()=>{try{if(typeof G!=="undefined"&&G&&G.inv&&G.inv.sh&&(!G.inv.at||Date.now()-G.inv.at>600000))invRefresh(G,true);}catch(e){}},60000);
 /* the welcome window for a friend who came in through a link: once, on the camp screen, not over a scene or the first quiet weeks' guides */
 function invHelloTick(){if(typeof G==="undefined"||!G||!G.invBy||G.invHello||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat)return;
   if(typeof obOpen==="function"&&!obOpen("news"))return;G.invHello=1;try{save();}catch(e){}UI.modal={type:"invite",hello:1};render();}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{invHelloTick();}catch(e){}},4000);
-const invTitle=G=>invN(G)>=5?INV_TITLE:"";
-function invShareText(G){return `Let's run a Muay Thai camp together! Muay Thai Moe is free to play on the web. Open this link and start a new game to get the Best Friends outfit for the girls right away (code ${invCode(G)})`;}
-/* the panel (Settings → invite a friend) */
+const invTitle=G=>invN(G)>=3?INV_TITLE:"";
+const invShareText=(G,i)=>`Come open a Muay Thai camp with me! Muay Thai Moe is free in your browser. Tap this link, start a new game and get an outfit with an effect plus ${INV_SHARDS} star dust right away (code ${INV_PRE}${invCode(G,i)})`;
+/* an envelope: waiting, opened, and with the wax star once the friend has played four weeks */
+const INV_ENV=[[".kkkkkkkkkkkkkk.","kWWWWWWWWWWWWWWk","kwWwwwwwwwwwwWwk","kwwWwwwwwwwwWwwk","kwwwWwwwwwwWwwwk","kwwwwWwrrwWwwwwk","kwwwwwrRRrwwwwwk","kwwwwwrrrrwwwwwk","kwwwwwwrrwwwwwwk","kwwwwwwwwwwwwwwk","kddddddddddddddk",".kkkkkkkkkkkkkk."],
+  [".....kkkkkk.....","...kkwwwwwwkk...",".kkwwppwwppwwkk.","kddwpppppppppddk","kwdwpppppppppdwk","kwwdwpppppppdwwk","kwwwdwpppppdwwwk","kwwwwdwpppdwwwwk","kwwwwwdwpdwwwwwk","kwwwwwwddwwwwwwk","kddddddddddddddk",".kkkkkkkkkkkkkk."]].map(R=>R.map(r=>r.slice(0,16)));
+const invEnvPic=st=>pxIcon(INV_ENV[st?1:0],{k:"#2a1a10",W:"#fffaf0",w:st===2?"#ffe08a":"#f4ead8",d:st===2?"#d9a520":"#cdb58a",r:"#c8283c",R:"#ff7d8a",p:st===2?"#c8283c":"#b79cf0"});
+const INV_ST=["Not sent yet","Friend started","All done"];
+const invWear=(id,o,px,on)=>`<canvas width="${px*2}" height="${px*2}" data-sprite="${id}" data-outfit="${o}" data-mode="guard" data-live="1"${on===false?' class="off"':""} aria-hidden="true"></canvas>`;
+/* the window: pick an envelope, send it; what both sides get */
 function inviteHTML(){if(!G)return "";const m=UI.modal||{};
-  if(m.hello)return `<div class="invh"><span class="pill gold">A gift from a friend</span><h2>A friend invited you to this camp 🎁</h2>
-    <p>You got the <b>${esc(OUTFITS.pal.name)}</b> for everyone in the camp. Change outfits on a character’s page, Outfits tab</p>
-    <div class="invpv">${["kati","mali","rin"].filter(id=>G.F[id]).map(id=>`<canvas width="96" height="96" data-sprite="${id}" data-outfit="pal" data-mode="guard"></canvas>`).join("")}</div>
-    <p class="meta">Reach week ${INV_WK} and your friend gets a reward too · you have your own invite code in Settings</p></div>
+  if(m.hello)return `<div class="invh"><span class="pill gold">A gift from a friend</span><h2>A friend invited you to this camp</h2>
+    <div class="invpv">${["kati","mali","rin"].filter(id=>G.F[id]).map(id=>invWear(id,"pal",96)).join("")}</div>
+    <p>You got <b>${esc(OUTFITS.pal.name)}</b><br>and star dust <b>✦ ${INV_SHARDS}</b></p><p class="meta">Play to week ${INV_WK} and your friend is rewarded too</p></div>
     <div class="mfoot"><button class="btn gold" data-act="invwearall">Put it on everyone</button><button class="btn primary" data-act="closeModal">Great!</button></div>`;
-  const code=invCode(G),n=invN(G),p=invP(G),link=invLink(G);
-  const step=(need,label,got,detail,id)=>`<li class="${got?"got":""}"><span class="invn">${need}</span><span class="invt"><b>${label}</b><small>${detail}</small></span>${id?`<canvas width="64" height="64" data-sprite="kati" data-outfit="${id}" data-mode="guard"${got?"":` data-sil="1"`}></canvas>`:`<span class="invic">${got?"✓":"✦"}</span>`}</li>`;
-  return `<div class="inv"><h2>🎁 Invite friends to the camp</h2>
-    <p class="meta">Send the link. When a friend opens it and starts a new game, you both get the Best Friends outfit · once a friend reaches week ${INV_WK}, they count as 1 friend</p>
-    <div class="invcode"><span>Your code</span><b>${code}</b></div>
-    <div class="invlink"><input id="invlink" readonly value="${esc(link)}" aria-label="Invite link"><button class="btn sm primary" data-act="invcopy">Copy</button>${typeof navigator!=="undefined"&&navigator.share?`<button class="btn sm gold" data-act="invshare">Share</button>`:""}</div>
-    <div class="invcnt"><span>Friends joined: <b>${p}</b></span><span>Reached week ${INV_WK}: <b>${n}</b></span><button class="btn sm ghost" data-act="invcheck">Check latest</button></div>
-    <ol class="invl">${step("1","Best Friends lavender outfit",p>=1||!!G.invBy,"When your first friend opens the link and starts a game · hearts float around her","pal")}
-      ${step("1",`✦ ${INV_SHARDS} star shards`,!!G.inv.d1,"1 friend reaches week "+INV_WK+" · 3 card pulls","")}
-      ${step("3","Our Gang sky-blue outfit",n>=3,"3 friends · sky-blue rings and bubbles float around her","gang")}
-      ${step("5","Rainbow Starlight outfit + title",n>=5,`5 friends · rainbow sparkles around her · title “${INV_TITLE}”`,"star")}</ol>
-    ${invLive()?"":`<p class="meta">Can't reach the server right now. The count updates when you play on the game's website</p>`}</div>`;}
-function inviteRowHTML(){if(typeof G==="undefined"||!G||G.casual)return "";const n=invN(G),p=invP(G);
-  return `<div class="set"><span><b>Invite friends</b><small>${p?`Friends joined: ${p} · reached week ${INV_WK}: ${n} fighters in camp`:"When a friend joins, you both get a special outfit with an effect"}${invTitle(G)?` · Title “${INV_TITLE}”`:""}</small></span><button class="btn sm gold" data-act="invopen">🎁 Invite friends</button></div>`;}
+  const E=invEnv(G),n=invN(G),p=invP(G),i=UI.invI!=null?UI.invI:Math.max(0,E.findIndex(e=>!e.st)),e=E[i];
+  const rw=(k,on,o,t,s)=>`<li class="${on?"got":""}"><i>${on?"✓":k}</i>${invWear("kati",o,72,on)}<b>${t}</b><small>${s}</small></li>`;
+  return `<div class="inv"><h2>Invite a friend</h2>${invTitle(G)?`<span class="pill gold">${INV_TITLE}</span>`:""}
+    <p class="invlead">Your friend opens one and starts playing: <b>you both gain</b></p>
+    <div class="invenv" role="tablist">${E.map((x,j)=>`<button role="tab" aria-selected="${j===i}" class="s${x.st}" data-act="invpick" data-v="${j}">${invEnvPic(x.st)}<b>${"Envelope"} ${j+1}</b><small>${INV_ST[x.st]}</small></button>`).join("")}</div>
+    <div class="invcode"><b>${INV_PRE}${e.c}</b></div>
+    <div class="invgo"><button class="btn${typeof navigator!=="undefined"&&navigator.share?"":" primary"}" data-act="invcopy" data-v="${i}">Copy the invite</button>${typeof navigator!=="undefined"&&navigator.share?`<button class="btn primary" data-act="invshare" data-v="${i}">Send to a friend</button>`:""}</div>
+    <input id="invlink" readonly value="${esc(invLink(G,i))}" aria-label="Invite link" tabindex="-1">
+    <p class="invfr">${invWear("mali","pal",44)}<span>Your friend gets the heart outfit and <b>✦ ${INV_SHARDS}</b> right away</span></p>
+    <h3>You get</h3><ol class="invl">${rw(1,p>=1||!!G.invBy,"pal","Heart outfit","A friend starts")}${rw(2,n>=2,"gang","Blue aura outfit",`2 friends at week ${INV_WK}`)}${rw(3,n>=3,"star","Starlight + title",`3 friends at week ${INV_WK}`)}</ol>
+    <p class="invdust">plus <b>✦ ${INV_SHARDS}</b> for each friend who reaches week ${INV_WK}</p>
+    ${invLive()?`<button class="btn sm ghost invck" data-act="invcheck">Check the count</button>`:`<p class="meta">Can't reach the server right now. The count updates when you play on the game's website</p>`}</div>`;}
+/* the card at the top of Settings */
+function inviteRowHTML(){if(typeof G==="undefined"||!G||G.casual||G.trial||G.demo)return "";const E=invEnv(G),k=E.filter(e=>e.st).length;
+  return `<button class="invhero" data-act="invopen" data-v="settings"><span class="invhp">${invWear("kati","pal",76)}</span><span class="invht"><b>Invite a friend, get an outfit</b><small>${invTitle(G)||(k?`Friends in: ${k}/${INV_MAX} fighters in camp`:"For you and your friend")}</small><em>${INV_PRE}${(E.find(e=>!e.st)||E[0]).c}</em></span><span class="invhe">${E.map(e=>invEnvPic(e.st)).join("")}</span></button>`;}
 async function invCopy(text){try{await navigator.clipboard.writeText(text);return true;}catch(e){}
   try{const el=document.getElementById("invlink");if(el){el.select();return document.execCommand("copy");}}catch(e){}return false;}
 if(typeof ACT!=="undefined"){
-  ACT.invopen=()=>{if(!G||G.casual)return;invCode(G);UI.modal={type:"invite"};invRefresh(G);render();};
+  ACT.invopen=d=>{if(!G||G.casual)return;invCodes(G);UI.invI=null;const L=(G.mail||[]).find(x=>x.ev==="inv"&&!x.done);if(L)L.done=true;invT("invite_open",{from:(d&&d.v)||"menu",p:invP(G),n:invN(G)});UI.modal={type:"invite"};G.inv.at=0;invRefresh(G);render();};
+  ACT.invpick=d=>{UI.invI=+d.v;render();};
   ACT.invcheck=()=>{if(!G)return;G.inv.at=0;invRefresh(G);toast("Checking the latest count…");};
-  ACT.invcopy=async()=>{if(!G)return;const ok=await invCopy(invShareText(G)+"\n"+invLink(G));G.inv.sh=1;try{save();}catch(e){}toast(ok?"Message and link copied. Send it to a friend!":"Couldn't copy. Press and hold the link to copy it yourself");};
-  ACT.invshare=async()=>{if(!G)return;G.inv.sh=1;try{save();}catch(e){}try{await navigator.share({title:"Muay Thai Moe",text:invShareText(G),url:invLink(G)});}catch(e){}};
+  ACT.invcopy=async d=>{if(!G)return;const i=+((d&&d.v)||0),ok=await invCopy(invShareText(G,i)+"\n"+invLink(G,i));G.inv.sh=1;invT("invite_share",{how:"copy",slot:i+1});try{save();}catch(e){}toast(ok?"Copied. Paste it to your friend":"Could not copy. Give your friend the code instead");};
+  ACT.invshare=async d=>{if(!G)return;const i=+((d&&d.v)||0);G.inv.sh=1;try{save();}catch(e){}try{await navigator.share({title:"Muay Thai Moe",text:invShareText(G,i),url:invLink(G,i)});invT("invite_share",{how:"share",slot:i+1});}catch(e){}};
   ACT.invwearall=()=>{if(!G)return;let n=0;for(const x of Object.values(G.F))if(x.camp==="player"&&x.canon&&typeof KIT_MASK!=="undefined"&&KIT_MASK[x.id]&&outfitOk(G,x,"pal")){x.outfit="pal";n++;}
     try{save();}catch(e){}UI.modal=null;toast(n?`Best Friends outfit on ${n} girls`:"No one in the camp can wear this outfit yet");render();};}
+if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=function(){const h=_h.apply(this,arguments);return typeof G==="undefined"||!G||G.casual||G.trial||G.demo?h:h.replace(/(<div class="cmenu" role="menu">)/,m=>m+`<button class="btn sm" data-act="invopen" data-v="camp">${invEnvPic(0)} Invite a friend</button>`);};}
 if(typeof module!=="undefined")module.exports={invCode,INV_RE,outfitFx};
