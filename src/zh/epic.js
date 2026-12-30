@@ -219,9 +219,9 @@ EPIC.north={title:"金龙之影",cid:"baibua",land:2,inviteBg:"home_baibua",
   /* v1.91.389: the special round — the boss cuts the lights before the first bout; the camp chooses how to light the ring */
   pre:(G,go,ee)=>{let pick=0;playScene([epN("第一组上场前，宴会厅的灯突然全灭，只剩二楼贵宾室的光，宾客鸦雀无声"),
     epC("north","angry","大老板想让我们在黑暗里打……让他的客人看着我们倒下"),
-    {n:"nar",t:"要怎么做？",choice:[
+    {n:"nar",t:"来送女儿的拜布爸爸正好站在擂台边。灯的事怎么办？",choice:[
      {t:"让大家打开手机灯照亮擂台",fx:()=>{pick=1;},then:[epN("全馆同时举起手机，有几桌客人也跟着打开，中央的擂台一盏一盏亮了起来，亮到可以打了")]},
-     {t:"请拜布的爸爸去找电箱",fx:()=>{pick=2;},then:[epNpc("拜布的爸爸","我开水疗馆三十年了，不管哪间饭店，电箱都在厨房后面","baibua_dad"),epN("两分钟后，擂台灯只亮回一盏，却正好照在擂台正中央")]}]},
+     {t:"让拜布的爸爸去找配电箱，把灯恢复",fx:()=>{pick=2;},then:[epNpc("拜布的爸爸","我开水疗馆三十年了，不管哪间饭店，电箱都在厨房后面","baibua_dad"),epN("两分钟后，擂台灯只亮回一盏，却正好照在擂台正中央")]}]},
     epC("north","happy","就算在黑暗里，我也听得见拳馆大家的声音……这样就够了")],()=>{if(typeof rgMeet==="function")rgMeet(G,"baibua",pick?2:1);if(ee)ee.__cond=pick===2?"gala_lit":"gala_phone";save();go();},{bg:"gala",look:"casual"});},
   foes:[{qk:"ep_n5",t:"老大的客人花钱来看女人倒下，我不会让他们失望"},{qk:"ep_n4",t:"贵宾室正在看，我不能在老大面前输"},{qk:"ep_n6",t:"我已经决定了，我要为自己打，不是为老大"}],
   between:["二楼贵宾室的窗帘微微动了一下，可是没有人看见后面是谁","宴会厅里的客人，一桌一桌地安静下来"],

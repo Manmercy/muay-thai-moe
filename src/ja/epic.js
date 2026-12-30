@@ -219,9 +219,9 @@ EPIC.north={title:"金龍の影",cid:"baibua",land:2,inviteBg:"home_baibua",
   /* v1.91.389: the special round — the boss cuts the lights before the first bout; the camp chooses how to light the ring */
   pre:(G,go,ee)=>{let pick=0;playScene([epN("最初の一組がリングに上がる前、宴会場の明かりが一斉に消えた。残ったのは、二階のVIPルームの光だけ。客は息をのんだ"),
     epC("north","angry","黒幕は、暗闇で戦わせたいんです…お客さんに、私たちが倒れるところを見せるために"),
-    {n:"nar",t:"どうする？",choice:[
+    {n:"nar",t:"娘を送りに来たバイブアのお父さんが、ちょうどリングのそばにいる。明かりをどうする？",choice:[
      {t:"みんなのスマホのライトでリングを照らす",fx:()=>{pick=1;},then:[epN("ジムのみんなが同時にスマホを掲げた。客のテーブルにも、一つ二つと光がともる。真ん中のリングが少しずつ明るくなり、戦えるようになった")]},
-     {t:"バイブアの父に配電盤を探してもらう",fx:()=>{pick=2;},then:[epNpc("バイブアの父","スパを三十年やってきたからね。どこのホテルも、配電盤は厨房の裏と決まってるんだ","baibua_dad"),epN("二分後、リングの明かりが一つだけ戻った。ちょうどリングの真ん中を照らしている")]}]},
+     {t:"バイブアのお父さんに分電盤を探してもらい、明かりを戻す",fx:()=>{pick=2;},then:[epNpc("バイブアの父","スパを三十年やってきたからね。どこのホテルも、配電盤は厨房の裏と決まってるんだ","baibua_dad"),epN("二分後、リングの明かりが一つだけ戻った。ちょうどリングの真ん中を照らしている")]}]},
     epC("north","happy","暗くても、ジムのみんなの声は聞こえます…それで十分です")],()=>{if(typeof rgMeet==="function")rgMeet(G,"baibua",pick?2:1);if(ee)ee.__cond=pick===2?"gala_lit":"gala_phone";save();go();},{bg:"gala",look:"casual"});},
   foes:[{qk:"ep_n5",t:"お客は、女が倒れるのを見に金を払ってる。がっかりはさせないさ"},{qk:"ep_n4",t:"VIPルームが見てる。親分の前では負けられない"},{qk:"ep_n6",t:"もう決めた。俺は自分のために戦う。親分のためじゃない"}],
   between:["二階のVIPルームのカーテンがかすかに動いた。でも、後ろにいる人は誰にも見えない","宴会場の客の声が、テーブルごとに静まっていく"],

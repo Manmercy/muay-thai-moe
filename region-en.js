@@ -6014,7 +6014,7 @@ const RW_TRIP={
    {t:`${L} takes her hand and leads her over the top rope`,fx:rwPick("w6","over",g?rwB([g],4):rwMor(4)),then:[
      ...(g==="kati"?[rwS("kati","sad","Someone took me by the hand like this once… He said, \"Here, you can always step over\"")]:[]),
      rwN(`${L} presses the top rope down with one arm and lifts little Khaochao over with the other. No lightning. Nothing loses its magic. Only a child laughing`)]},
-   {t:"Hand Uncle Chuai a screwdriver",fx:rwPick("w6","screw",rwRep(.3)),then:[rwN("He holds the screwdriver for a long time, then turns the first screw. The sign that had been repainted for forty years crashes to the ground in a cloud of dust"),rwP("Uncle Chuai","…It's lighter than I thought"),rwN("Camp reputation +0.3")]}]}),
+   {t:"Hand Uncle Chuai a screwdriver. Take that sign down",fx:rwPick("w6","screw",rwRep(.3)),then:[rwN("He holds the screwdriver for a long time, then turns the first screw. The sign that had been repainted for forty years crashes to the ground in a cloud of dust"),rwP("Uncle Chuai","…It's lighter than I thought"),rwN("Camp reputation +0.3")]}]}),
   rwN("Little Khaochao stands in the middle of the ring, throws the first punch of her life, and lands on her bottom"),
   rwP("Little Khaochao","Grandpa! I'm up here!"),
   rwN("Uncle Chuai turns his back to everyone and says there's dust in his eye. The dust settled a while ago")];}}};
@@ -8071,9 +8071,9 @@ EPIC.north={title:"Jin Long's Shadow",cid:"baibua",land:2,inviteBg:"home_baibua"
   /* v1.91.389: the special round — the boss cuts the lights before the first bout; the camp chooses how to light the ring */
   pre:(G,go,ee)=>{let pick=0;playScene([epN("Before the first bout, every light in the ballroom goes out. Only the VIP room on the second floor still glows. The guests fall silent."),
     epC("north","angry","The big boss wants us to fight in the dark... so his guests can watch us fall."),
-    {n:"nar",t:"What do you do?",choice:[
+    {n:"nar",t:"Baibua's dad, who came to see her off, is standing right by the ring. What will you do about the lights?",choice:[
      {t:"Everyone turn on their phone lights",fx:()=>{pick=1;},then:[epN("The whole camp raises their phones at once. Some tables join in, and the ring lights up one phone at a time until it's bright enough to fight.")]},
-     {t:"Ask Baibua's father to find the fuse box",fx:()=>{pick=2;},then:[epNpc("Baibua's father","I've run a spa for thirty years. Every hotel keeps its fuse box behind the kitchen.","baibua_dad"),epN("Two minutes later a single ring light comes back on, right over the centre of the ring.")]}]},
+     {t:"Send Baibua's dad to find the fuse box and get the lights back",fx:()=>{pick=2;},then:[epNpc("Baibua's father","I've run a spa for thirty years. Every hotel keeps its fuse box behind the kitchen.","baibua_dad"),epN("Two minutes later a single ring light comes back on, right over the centre of the ring.")]}]},
     epC("north","happy","In the dark I can still hear our camp... that's enough.")],()=>{if(typeof rgMeet==="function")rgMeet(G,"baibua",pick?2:1);if(ee)ee.__cond=pick===2?"gala_lit":"gala_phone";save();go();},{bg:"gala",look:"casual"});},
   foes:[{qk:"ep_n5",t:"The boss's guests paid to watch women fall. I won't disappoint them"},{qk:"ep_n4",t:"The VIP room is watching. I won't lose in front of the boss"},{qk:"ep_n6",t:"I've chosen. I'll fight for myself, not for the boss"}],
   between:["The VIP room curtain upstairs moves slightly, but no one sees who's behind it","The guests in the banquet hall go quiet, one table at a time"],

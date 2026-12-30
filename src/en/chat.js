@@ -134,7 +134,7 @@ const CHAT={
  fah:[
   {id:"f_prom",need:G=>G.promise&&G.promise.fah!=null,x:[
    ["Fah wrote it down, first page of the notebook: 'Don't forget: beat Ploy, then ask.' …Don't you pretend to forget",[["I definitely won't",2,"…Good! Fah's off to train (smiling, but you don't need to know)"],["The first page?",1,"Because it's the most important! Wait, Fah didn't say that!"],["What if you can't beat Ploy?",0,"Fah WILL!! Just watch!!"]]]]},
-  {id:"f_visit",need:G=>G.seen&&G.seen.fah_visit,x:[
+  {id:"f_visit",need:G=>!!(G.flags&&G.flags.fahSpar),/* v1.91.600: only when you let her spar; "no" used to bring this chat too */x:[
    ["Hey, your camp's heavy bag is rock hard. Fah's shin was purple for three days",[["Come train again. I'll have ice ready",2,"…Who said Fah's coming back! …Is Wednesday free?"],["It's new. Not broken in",1,"Then Fah'll kick it soft for you. Free"],["Who told you to kick that hard",0,"It's Muay Thai, you kick hard!"]]],
    ["Tell Kati that Fah went easy in round six that day (Fah didn't, but say it anyway)",[["Kati said it was a blast. She wants a rematch",2,"Really? Hmph. Well… Fah didn't say it wasn't fun"],["I'll pass it on word for word",1,"Hey, not the part in brackets!"],["You were gasping before she was",0,"Not true!! You saw wrong!"]]],
    ["Nobody at Fah's camp spars like that. Everyone's scared of the owner yelling",[["Nobody yells here. Coach Daeng just grumbles",2,"…So jealous (delete this message)"],["What about Ploy?",1,"Ploy would, but she never has time"],["Then switch camps",0,"Easy for you to say! Fah's not leaving Ploy"]]]]},
@@ -153,7 +153,7 @@ const CHAT={
   {id:"f_grandma",x:[
    ["Grandma called complaining Fah's too skinny, even though Fah eats five meals a day!",[["Your grandma must love you a lot",2,"…I know that! Grandma's the only one who calls to ask how every single fight went."],["Five meals?!",1,"Fighters have to eat a lot! You know nothing"],["You are skinny",0,"Not skinny! All muscle!"]]],
    ["Grandma wants to watch Fah fight at the provincial, but nobody can bring her",[["If you don't mind, our camp's songthaew can pick her up",2,"Really!? Wait… why are you so nice to Fah, don't make Fah tear up"],["Ask your boss",1,"The boss doesn't care"],["She can watch the livestream",0,"Grandma can't use a phone!"]]],
-   ["Grandma says thanks for the snacks your camp sent back then",[["Tell her it's always a pleasure",2,"I did. Grandma said 'this one's alright' …Grandma said it, not Fah!"],["No problem",1,"Mm"],["What snacks?",0,"You don't remember?! Hmph!"]]]]},
+   ["Your Kru Daeng was passing Gran's house and stopped to drop off a bag of khanom krok. Gran says to tell you thanks.",[["Tell her it's always a pleasure",2,"I did. Grandma said 'this one's alright' …Grandma said it, not Fah!"],["No problem",1,"Mm"],["What snacks?",0,"The khanom krok! Didn't Kru Daeng tell you!"]]]]},
   {id:"f_rival",x:[
    ["Why does everyone like Kati and Mali, but nobody likes Fah",[["I like how straightforward you are, Fah",2,"…!! Don't just say stuff like that out of nowhere! (disappears for ten minutes, then sends a red-faced tiger sticker)"],["Lots of people like you, they're just shy",1,"Really… who? Give me names"],["Because you've got a sharp tongue",0,"Sharp tongue, kind heart!"]]],
    ["Ploy wins at everything. Fah's always just 'the other one' at camp",[["You're not the other one. You're Fah, with a style like no one else",2,"Yeah, right! Fah is Fah! Fah's gonna make the whole province know!"],["Ploy respects you, you know",1,"I know… but sometimes Fah wants to beat Ploy just once"],["That's true",0,"You're no help at all!"]]],
@@ -449,7 +449,7 @@ CHAT.kati.push(
   {id:"k_h19",need:G=>hAt(G,"kati")>=19,x:[
    ["Manager, I counted. Since you came, we've got more fighters. Every room's full. Not a single empty one",[["The rooms filled up because you make people want to stay",2,"…I didn't do anything. I just train loudly"],["Time to expand?",1,"Yes! I drew a plan. There's a sticker room"],["Someone will move out eventually",0,"…I don't want anyone to leave"]]],
    ["When it was just me, I swept every empty room every week. In case someone came one day",[["And people did come",2,"Yeah… and the first was you. I'd been sweeping for two years"],["You're so patient",1,"A home should always be ready. Mom taught me that."],["Every week?",0,"Every Saturday. Never missed one"]]],
-   ["I still sweep every Saturday. But now people help",[["I'll help this Saturday",2,"You sweep your own room! …Kidding. Come help"],["Who helps?",1,"Mali sings while sweeping, Fah races her"],["Hire a cleaner?",0,"No! We sweep our own home"]]]]},
+   ["I still sweep every Saturday. But now people help",[["I'll help this Saturday",2,"You sweep your own room! …Kidding. Come help"],["Who helps?",1,"Mali sings while she sweeps. Rin keeps count of how many rooms each of us has done"],["Hire a cleaner?",0,"No! We sweep our own home"]]]]},
   {id:"k_h22",need:G=>hAt(G,"kati")>=22,x:[
    ["Manager, I want to start the girls' class for real. Not waiting till I retire. One hour every Saturday",[["Do it. I'll make the sign-up poster",2,"Really?! The poster needs a red glove, and say 'Little Sirichai'"],["Won't it wear you out?",1,"The happy kind of tired"],["Wait till you're more famous?",0,"…The kids aren't waiting for fame. They're waiting to fight"]]],
    ["I put the poster up at the primary school. Auntie Saeng's spreading the word",[["How many signed up?",2,"Seven!! SEVEN!! Seven girls in our gym!"],["Auntie Saeng always helps",1,"She says her daughter is student number one"],["Probably no one'll come",0,"Manager!! They already did!"]]],
@@ -457,7 +457,7 @@ CHAT.kati.push(
   {id:"k_h24",need:G=>hAt(G,"kati")>=24,x:[
    ["Manager, for my birthday this year I don't want a present",[["Then what do you want?",2,"I want the class kids to come play Songkran at the camp, and you to be their target"],["That's unusual",1,"I'm grown up now"],["Great, saves money",0,"Manager…"]]],
    ["As a kid nobody came to my birthday. This year I want it to be a day other kids remember",[["This year I'll be the first one there",2,"…I need to go wash my face after that"],["That's lovely",1,"Yes!"],["Lots of kids, lots of chaos",0,"Chaos is fun"]]],
-   ["Bring a change of shirt. Seven kids, seven water guns. Fah's handing them out",[["I'm ready to be soaked all day",2,"You're Little Sirichai's hero!"],["Of course Fah's behind it",1,"She bought them herself. Too nice"],["Can I hide indoors?",0,"No! Targets stay in the yard"]]]]},
+   ["Have some clothes ready to get wet. Seven kids, a water gun each, handed out by Kru Daeng himself",[["I'm ready to be soaked all day",2,"You're Little Sirichai's hero!"],["So Kru Daeng is the real troublemaker",1,"He bought them with his own money, too. He's too kind"],["Can I hide indoors?",0,"No! Targets stay in the yard"]]]]},
   {id:"k_h27",need:G=>hAt(G,"kati")>=27&&!topLock(G,"kati"),x:[
    ["Manager, I dreamt about Grandpa last night. He didn't say anything. Just smiled and patted my shoulder",[["He must be proud of everything you've done",2,"…I woke up crying. Warm crying, not lonely crying"],["What a lovely dream",1,"The best"],["Dreams are just dreams",0,"…Not to me"]]],
    ["After he died I dreamt of him a lot. But he always turned and walked out of the camp",[["This time he turned and smiled, because he doesn't need to worry anymore",2,"…Yes. I think so too. He came to say goodbye with a light heart"],["You must miss him",1,"Every day. It doesn't hurt anymore"],["Don't overthink it",0,"It is"]]],
@@ -477,7 +477,7 @@ CHAT.mali.push(
    ["But if you call me that, I'll allow it. A little",[["Then I'll call you our camp's fighter",2,"…I like that so much better"],["Little Mali",1,"Today only!"],["I won't",0,"Fine… don't then"]]]]},
   {id:"m_h13",need:G=>hAt(G,"mali")>=13,x:[
    ["Did you know I'm terrified of ghosts? I never go near a temple at night",[["I'll walk you past if you ever need to",2,"Really! I'll grab your sleeve tight. No complaining"],["A fighter scared of ghosts?",1,"You can't kick a ghost! Can't fight what you can't hit!"],["Ghosts aren't real",0,"They are! My neighbour's grandma saw one!"]]],
-   ["Last night Fah told a ghost story about the camp storeroom. I didn't sleep at all",[["Tomorrow I'll clean out the storeroom to prove there's nothing there",2,"You're the bravest in camp! I'll wait at the door"],["Fah was teasing you",1,"I know, but the fear's already in!"],["The storeroom does make weird noises",0,"MANAGER!!! Why would you say that!!"]]],
+   ["Last night Kru Daeng told us a ghost story about the gym's storeroom. I didn't sleep a wink",[["Tomorrow I'll clean out the storeroom to prove there's nothing there",2,"You're the bravest in camp! I'll wait at the door"],["Kru Daeng's pulling your leg",1,"I know, but the fear's already in!"],["The storeroom does make weird noises",0,"MANAGER!!! Why would you say that!!"]]],
    ["If you hear knocking tonight, it's not a ghost. It's me, going to sleep in Kati's room",[["Sleep well. Nothing's out there",2,"Thanks~ hearing that helps"],["Does Kati know?",1,"Not yet. Surprise"],["Knock quietly",0,"Okay…"]]]]},
   {id:"m_h14",need:G=>hAt(G,"mali")>=14,x:[
    ["Can I tell you a secret? Every time I win, I sneak behind the changing room and cry",[["Why? You can tell me",2,"Because I wish someone from home could see it… the person who taught me my first kick never saw me fight on a big stage"],["When you win, not when you lose?",1,"Yeah. Weird, right?"],["You won, so smile",0,"…I do. On the outside I always smile"]]],
@@ -1115,3 +1115,10 @@ const CHAT_LATER={
  ],
 };
 for(const id in CHAT_LATER)CHAT[id].push(...CHAT_LATER[id]);
+/* v1.91.600 (Man: "scan for lines that make no sense"): a message that talks about a camp-mate at home (Fah's ghost story, Mali eating the leftovers) waits until that girl really lives here */
+const CHAT_HOME={
+ mali:["k_lv1","k_movie","k_rope","k_alarm","k_mango","k_sweat","k_c_cold","k_s_streak","k_y_sleep","r_join","r_steps","r_headphones","r_typo","r_boardgame","r_cook","r_snakes","r_s_tired","r_s_pre","r_y_laugh","r_y_fringe"],
+ rin:["k_photo","m_dialect","m_tiles","m_wraps","m_math","m_s_hurt","m_s_pre"],
+ fah:["k_c_hot","k_bangs","k_y_rice","m_khaoyam","m_drama","m_wraps","r_typo","r_y_mask","r_y_laugh","p_garden"],
+ ploy:["k_y_rice"]};
+for(const who in CHAT_HOME)for(const id of CHAT_HOME[who])for(const c in CHAT){const t=CHAT[c].find(x=>x.id===id);if(t){const w=t.when;t.when=G=>(!w||w(G))&&inCamp(G,who);}}

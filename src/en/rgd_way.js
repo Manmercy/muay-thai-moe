@@ -71,7 +71,7 @@ const RW_TRIP={
    {t:`${L} takes her hand and leads her over the top rope`,fx:rwPick("w6","over",g?rwB([g],4):rwMor(4)),then:[
      ...(g==="kati"?[rwS("kati","sad","Someone took me by the hand like this once… He said, \"Here, you can always step over\"")]:[]),
      rwN(`${L} presses the top rope down with one arm and lifts little Khaochao over with the other. No lightning. Nothing loses its magic. Only a child laughing`)]},
-   {t:"Hand Uncle Chuai a screwdriver",fx:rwPick("w6","screw",rwRep(.3)),then:[rwN("He holds the screwdriver for a long time, then turns the first screw. The sign that had been repainted for forty years crashes to the ground in a cloud of dust"),rwP("Uncle Chuai","…It's lighter than I thought"),rwN("Camp reputation +0.3")]}]}),
+   {t:"Hand Uncle Chuai a screwdriver. Take that sign down",fx:rwPick("w6","screw",rwRep(.3)),then:[rwN("He holds the screwdriver for a long time, then turns the first screw. The sign that had been repainted for forty years crashes to the ground in a cloud of dust"),rwP("Uncle Chuai","…It's lighter than I thought"),rwN("Camp reputation +0.3")]}]}),
   rwN("Little Khaochao stands in the middle of the ring, throws the first punch of her life, and lands on her bottom"),
   rwP("Little Khaochao","Grandpa! I'm up here!"),
   rwN("Uncle Chuai turns his back to everyone and says there's dust in his eye. The dust settled a while ago")];}}};
