@@ -1,1 +1,1 @@
-2026-12-30 open the two rooms and post the first topic
+hello 2026-12-31 a check that the midnight run starts; before 22:00 it only says 'not midnight yet'
