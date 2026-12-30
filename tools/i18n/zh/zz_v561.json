@@ -7298,5 +7298,20 @@
 "ไปงานเลย ▸": "去参加 ▸",
 "</i>ไม่ต้องเปิดอีก</button>": "</i>不再显示</button>",
 "<h2>ตั้งค่า</h2>": "<h2>设置</h2>",
-"ของพิเศษ": "特别礼物"
+"ของพิเศษ": "特别礼物",
+"7 ของขวัญ</button><button class=\"btn primary\" data-act=\"hyclose\" data-v=\"ok\">สวัสดีปีใหม่!</button></div>": "7份礼物</button><button class=\"btn primary\" data-act=\"hyclose\" data-v=\"ok\">新年快乐！</button></div>",
+"</div><i>แตะท้องฟ้า จุดพลุ</i></div>\n  <div class=\"hy-s\"><img src=\"": "</div><i>点击夜空放烟花</i></div>\n  <div class=\"hy-s\"><img src=\"",
+"bg_newyear.webp)\"><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><h2>สวัสดีปีใหม่ ": "bg_newyear.webp)\"><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><h2>新年快乐 ",
+"<div class=\"hyb\"><div class=\"hy-p\" data-act=\"hytap\" role=\"button\" tabindex=\"0\" aria-label=\"จุดพลุ\" style=\"background-image:url(": "<div class=\"hyb\"><div class=\"hy-p\" data-act=\"hytap\" role=\"button\" tabindex=\"0\" aria-label=\"放烟花\" style=\"background-image:url(",
+"สวัสดีปีใหม่! ปีนี้ฟ้าจะลากนายไปดูพลุให้ครบทุกงานเลย": "新年快乐！今年法要拉着你把每一场烟花都看遍。",
+"วันนี้วันเกิดด้วยนะ …ไม่ได้บอกใครหรอก บอกแค่คุณ": "今天也是我的生日。……我没告诉别人，只告诉你。",
+"ปีที่แล้วคุณทำได้ดีกว่าที่ฉันคำนวณไว้ ปีนี้ฉันเผื่อตัวเลขให้แล้วค่ะ": "去年你做得比我计算的还好。今年我已经把余量算进去了。",
+"สวัสดีปีใหม่ค่ะ! มะลิเก็บขนมไว้ให้ผู้จัดการสองชิ้นนะคะ~": "新年快乐！茉莉给经理留了两块点心哦~",
+"ปีใหม่นี้หนูขอพรข้อเดียวค่ะ ขอให้ทุกคนอยู่กันครบแบบนี้": "今年我只有一个愿望：希望大家都能像现在这样，一个不少。",
+"7 ของขวัญ</button><button class=\"btn primary\" data-act=\"hyclose\" data-v=\"ok\">สุขสันต์ปีใหม่!</button></div>": "7份礼物</button><button class=\"btn primary\" data-act=\"hyclose\" data-v=\"ok\">新年快乐！</button></div>",
+"</h2><i>แตะท้องฟ้า จุดพลุ</i></div>\n   <div class=\"hy-r\">": "</h2><i>点击夜空放烟花</i></div>\n   <div class=\"hy-r\">",
+"bg_newyear.webp)\"><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><div class=\"hy-h\"><h2>สวัสดีปีใหม่ ": "bg_newyear.webp)\"><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><div class=\"hy-h\"><h2>新年快乐 ",
+"วันเกิดฉันวันที่ 1 มกรานะ …ไม่ได้บอกใครหรอก บอกแค่คุณ": "我的生日是1月1日。……我没告诉别人，只告诉你。",
+"><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><div class=\"hy-h\"><h2>สวัสดีปีใหม่ ": "><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><div class=\"hy-h\"><h2>新年快乐 ",
+"<div class=\"hyb\"><div class=\"hy-p\" data-act=\"hytap\" role=\"button\" tabindex=\"0\" aria-label=\"จุดพลุ\" ": "<div class=\"hyb\"><div class=\"hy-p\" data-act=\"hytap\" role=\"button\" tabindex=\"0\" aria-label=\"放烟花\" "
 }

@@ -7296,5 +7296,20 @@
 "ไปงานเลย ▸": "イベントへ ▸",
 "</i>ไม่ต้องเปิดอีก</button>": "</i>もう表示しない</button>",
 "<h2>ตั้งค่า</h2>": "<h2>設定</h2>",
-"ของพิเศษ": "特別な品"
+"ของพิเศษ": "特別な品",
+"7 ของขวัญ</button><button class=\"btn primary\" data-act=\"hyclose\" data-v=\"ok\">สวัสดีปีใหม่!</button></div>": "7つの贈り物</button><button class=\"btn primary\" data-act=\"hyclose\" data-v=\"ok\">あけましておめでとう！</button></div>",
+"</div><i>แตะท้องฟ้า จุดพลุ</i></div>\n  <div class=\"hy-s\"><img src=\"": "</div><i>夜空をタップで花火</i></div>\n  <div class=\"hy-s\"><img src=\"",
+"bg_newyear.webp)\"><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><h2>สวัสดีปีใหม่ ": "bg_newyear.webp)\"><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><h2>謹賀新年 ",
+"<div class=\"hyb\"><div class=\"hy-p\" data-act=\"hytap\" role=\"button\" tabindex=\"0\" aria-label=\"จุดพลุ\" style=\"background-image:url(": "<div class=\"hyb\"><div class=\"hy-p\" data-act=\"hytap\" role=\"button\" tabindex=\"0\" aria-label=\"花火を上げる\" style=\"background-image:url(",
+"สวัสดีปีใหม่! ปีนี้ฟ้าจะลากนายไปดูพลุให้ครบทุกงานเลย": "あけおめ！今年はファーが、花火大会ぜんぶ連れ回してあげるからね。",
+"วันนี้วันเกิดด้วยนะ …ไม่ได้บอกใครหรอก บอกแค่คุณ": "今日は私の誕生日でもあるの。…誰にも言ってない。あなたにだけ。",
+"ปีที่แล้วคุณทำได้ดีกว่าที่ฉันคำนวณไว้ ปีนี้ฉันเผื่อตัวเลขให้แล้วค่ะ": "去年のあなたは、私の計算より上でした。今年はその分、余裕を見てあります。",
+"สวัสดีปีใหม่ค่ะ! มะลิเก็บขนมไว้ให้ผู้จัดการสองชิ้นนะคะ~": "あけましておめでとうございます！マリ、マネージャーにお菓子を2つ取っておきました～",
+"ปีใหม่นี้หนูขอพรข้อเดียวค่ะ ขอให้ทุกคนอยู่กันครบแบบนี้": "今年のお願いはひとつだけです。みんなが、このままそろっていられますように。",
+"7 ของขวัญ</button><button class=\"btn primary\" data-act=\"hyclose\" data-v=\"ok\">สุขสันต์ปีใหม่!</button></div>": "7つの贈り物</button><button class=\"btn primary\" data-act=\"hyclose\" data-v=\"ok\">おめでとう！</button></div>",
+"</h2><i>แตะท้องฟ้า จุดพลุ</i></div>\n   <div class=\"hy-r\">": "</h2><i>夜空をタップで花火</i></div>\n   <div class=\"hy-r\">",
+"bg_newyear.webp)\"><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><div class=\"hy-h\"><h2>สวัสดีปีใหม่ ": "bg_newyear.webp)\"><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><div class=\"hy-h\"><h2>謹賀新年 ",
+"วันเกิดฉันวันที่ 1 มกรานะ …ไม่ได้บอกใครหรอก บอกแค่คุณ": "私の誕生日、1月1日なの。…誰にも言ってない。あなたにだけ。",
+"><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><div class=\"hy-h\"><h2>สวัสดีปีใหม่ ": "><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><div class=\"hy-h\"><h2>謹賀新年 ",
+"<div class=\"hyb\"><div class=\"hy-p\" data-act=\"hytap\" role=\"button\" tabindex=\"0\" aria-label=\"จุดพลุ\" ": "<div class=\"hyb\"><div class=\"hy-p\" data-act=\"hytap\" role=\"button\" tabindex=\"0\" aria-label=\"花火を上げる\" "
 }

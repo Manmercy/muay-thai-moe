@@ -10227,7 +10227,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.613";
+const VERSION="1.91.614";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -29774,7 +29774,7 @@ if(typeof ACT!=="undefined"){const _tl=ACT.tlock;ACT.tlock=function(d){const r=_
 const RL={sc:{},gs:[],raf:0,quiet:0};
 const RL_SEL="header,.topbar,.hud,main,.overlay .modal,.fight,.mont";
 /* left alone: clocks and countdowns, the minigames, the money in the top bar and the weekly report (they already count), long text, keys */
-const rlSkip=".noroll,[data-count],.cashbtn,.cashout,kbd,.sr,.mgame,.dgauge,.vn,.rclock,.rcbar,.cdown,#minibag,.flslam,.careq,.ptpop,.dres,.obub,.hersay,.gt-ov,p:not(.rsl):not(.rsr),h1,.flog,.logd,select,option,textarea,.pet3,.mbadge";
+const rlSkip=".noroll,.m-hnyear,[data-count],.cashbtn,.cashout,kbd,.sr,.mgame,.dgauge,.vn,.rclock,.rcbar,.cdown,#minibag,.flslam,.careq,.ptpop,.dres,.obub,.hersay,.gt-ov,p:not(.rsl):not(.rsr),h1,.flog,.logd,select,option,textarea,.pet3,.mbadge";
 const RL_T=/^[\p{L}\p{M}\p{N}\p{Z}\s฿+\-−–—,.:\/%()<>=×·▸★✦#!?…&]*$/u;
 /* what page this is: another page = everything plays, the same page = only the changes */
 function rlCtx(root){const h=e=>{const x=e&&e.querySelector("h1,h2,.fn b");return x?x.textContent.replace(/[\d.,%]+/g,"").trim().slice(0,30):"";};
@@ -33536,6 +33536,36 @@ Object.assign(ACT,{ny7:d=>{hnOpen(d&&d.v||"settings");render();},
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="hncode"){e.preventDefault();ACT.ny7use();}});
 /* in Settings, on the page for codes, while it lasts */
 {const _c=codeContentHTML;codeContentHTML=function(){const h=_c.apply(this,arguments);return hnDay()<0||!hnCan(G)?h:`<div class="set"><span><b>新年7天7份礼物</b><small>已领 ${hnGot(G)}/7</small></span><button class="btn sm gold" data-act="ny7">打开</button></div>${h}`;};}
+/* ---------- v1.91.614 (Man, 31 Dec 2026, 00:01: "a Happy New Year popup too, in the game and on Discord"): the camp at midnight. 1–3 January, once a year on this device; whoever is on the camp page when the clock turns sees it right then.
+   A tap on the sky lets off a firework there. The line is from the one she is closest to */
+const HY_SAY={kati:["happy","今年我只有一个愿望：希望大家都能像现在这样，一个不少。"],mali:["happy","新年快乐！茉莉给经理留了两块点心哦~"],rin:["happy","去年你做得比我计算的还好。今年我已经把余量算进去了。"],
+ ploy:["flustered","我的生日是1月1日。……我没告诉别人，只告诉你。"],fah:["happy","新年快乐！今年法要拉着你把每一场烟花都看遍。"]};
+const hyTeam=()=>["kati","mali","rin","ploy","fah"].filter(id=>G.F[id]&&G.F[id].camp==="player"),hyWho=()=>hyTeam().reduce((a,id)=>((G.F[id].bond||0)+(G.F[id].bondX||0))>((G.F[a].bond||0)+(G.F[a].bondX||0))?id:a,"kati");
+const hySeen=y=>{try{if(y)localStorage.setItem("mtm_hny",String(y));return +localStorage.getItem("mtm_hny")||0;}catch(e){return Infinity;}};
+const hyDue=()=>{const d=hnDay();return d>=1&&d<=3&&hnCan(G)&&hySeen()<hnYr();};
+FXN.hypop=(D,t)=>{SV.o(D,t,"sine",420,.05,.01,.2,900);SV.n(D,t+.2,"lowpass",1400,.7,.22,.09);SV.n(D,t+.26,"highpass",5200,.6,.05,.4);[86,91,95].forEach((m,i)=>SV.bell(D,t+.24+i*.06,m,.025));};
+function hyHTML(){const w=hyWho(),y=hnYr()+(CUR_LANG==="th"?543:0),T=hyTeam().slice(0,5),sky=`style="background-image:url(${ASSET}bg_newyear.webp)"`;return `<div class="hyb"><div class="hy-p" data-act="hytap" role="button" tabindex="0" aria-label="放烟花" ${sky}><canvas class="hy-fw" width="180" height="110"></canvas><div class="hy-h"><h2>新年快乐 ${y}</h2><i>点击夜空放烟花</i></div>
+   <div class="hy-r">${T.map(id=>`<canvas width="150" height="150" data-sprite="${id}" data-mode="win" data-live="1" aria-hidden="true"></canvas>`).join("")}</div></div>
+  <div class="hy-s"><img src="${faceSrc(w,HY_SAY[w][0])}" alt=""><p><b>${esc(G.F[w].name)}</b>${HY_SAY[w][1]}</p></div></div>
+  <div class="hy-f"><button class="btn" data-act="hyclose" data-v="gifts">${PIC("g_giftbox")}7份礼物</button><button class="btn primary" data-act="hyclose" data-v="ok">新年快乐！</button></div>`;}
+UPG_MODAL.hnyear=hyHTML;
+let hyL=[],hyRaf=0,hyN=0;
+const hyFire=(x,y)=>{hyL.push({x,y,t:performance.now(),c:HN_FWC[Math.floor(Math.random()*HN_FWC.length)],r:15+Math.random()*13,k:Math.random()*6});if(hyL.length>9)hyL.shift();};
+/* squares only, on a small sheet that is shown large — the same grain as the pixel sprites */
+function hyDraw(){const c=document.querySelector(".hy-fw");if(!c){hyRaf=0;hyL=[];return;}hyRaf=requestAnimationFrame(hyDraw);const t=performance.now(),x=c.getContext("2d"),W=c.width,H=c.height,sq=(X,Y,z,f)=>{x.fillStyle=f;x.fillRect(Math.round(X),Math.round(Y),z,z);};
+ if(!hyL.length||t-hyL[hyL.length-1].t>(JUICE_RM()?1e9:900)&&hyL.length<5)hyFire(W*(.1+.8*Math.random()),H*(.12+.34*Math.random()));
+ x.clearRect(0,0,W,H);hyL=hyL.filter(f=>t-f.t<1900||JUICE_RM()&&hyL.length<4);
+ for(const f of hyL){const e=JUICE_RM()?900:t-f.t;if(e<380){const q=e/380,Y=H*.8+(f.y-H*.8)*(1-Math.pow(1-q,2));x.globalAlpha=1;sq(f.x,Y,2,"#fff4c0");x.globalAlpha=.5;sq(f.x,Y+4,1,"#ffb347");sq(f.x,Y+7,1,"#ffb347");continue;}
+  const q=(e-380)/1500;if(q>1)continue;const R=f.r*(1-Math.pow(1-q,3)),g=q*q*9;x.globalAlpha=1-q*q;if(q<.06){sq(f.x-2,f.y-2,5,"#fff");}
+  for(let i=0;i<16;i++){const a=i*.3927+f.k;sq(f.x+Math.cos(a)*R,f.y+Math.sin(a)*R+g,q<.55?2:1,i%2?f.c:"#fff6cf");if(q<.7)sq(f.x+Math.cos(a+.2)*R*.58,f.y+Math.sin(a+.2)*R*.58+g*.6,1,f.c);}}
+ x.globalAlpha=1;}
+function hyOpen(from){hySeen(hnYr());hyN=0;hyL=[];UI.modal={type:"hnyear"};hnT("hny_open",{from});AU.sfx("hypop");render();}
+Object.assign(ACT,{hytap:(d,e)=>{const c=document.querySelector(".hy-fw");if(!c)return;const q=c.getBoundingClientRect(),X=e&&e.clientX?(e.clientX-q.left)/q.width:Math.random(),Y=e&&e.clientY?(e.clientY-q.top)/q.height:.3;hyN++;hyFire(X*c.width,Math.min(.62,Math.max(.08,Y))*c.height);AU.sfx("hypop");if(typeof buzz==="function")buzz(8);},
+ hyclose:d=>{hnT("hny_close",{how:d.v,taps:hyN});if(d.v==="gifts")hnOpen("hny");else UI.modal=null;render();}});
+{const _r=render;render=function(){const r=_r.apply(this,arguments);if(!hyRaf&&UI.modal&&UI.modal.type==="hnyear")hyRaf=requestAnimationFrame(hyDraw);return r;};}
+/* the night camp is fetched first, so the sky is there when the window opens */
+let hyBg=null;
+setInterval(()=>{try{if(document.visibilityState==="visible"&&typeof G!=="undefined"&&G&&hyDue()&&popQuiet()&&document.querySelector(".camp-wrap")){if(!hyBg){hyBg=new Image();hyBg.src=ASSET+"bg_newyear.webp";hyBg.t0=Date.now();return;}if(!hyBg.complete&&Date.now()-hyBg.t0<8000)return;evpDone=1;hyOpen("auto");}}catch(e){}},1500);
 
 /* ================= v1.91.613 (Man, 30 Dec 2026, 23:10): "spread the content so it comes little by little but keeps coming. A popup for a long event may show every time the game is opened — let them tick 'don't open again'" =================
    One popup at the most each time the game is opened, on a quiet camp page, three quiet seconds after everything has settled. Several running at once take turns: the one shown longest ago goes first.
@@ -33551,7 +33581,7 @@ const evpGet=()=>{try{return JSON.parse(localStorage.getItem("mtm_evp")||"{}")||
 const evpKey=k=>k+(k==="inv"?"":"_"+hnYr()); /* next year's festival asks again */
 const evpList=()=>{const M=evpGet();if(!M)return [];return Object.keys(EVP).filter(k=>EVP[k].on(G)&&!(M[evpKey(k)]||{}).off).sort((a,b)=>((M[evpKey(a)]||{}).at||0)-((M[evpKey(b)]||{}).at||0));};
 let evpDone=0,evpT0=0,evpWhat=null;
-function evpTick(){if(evpDone||typeof G==="undefined"||!G)return;const m=UI.modal&&UI.modal.type;if(["whatsnew","fbpop","xlast","xname","xdraw","rgsoon","rgfix","feat","sptut"].includes(m)){evpDone=1;return;}
+function evpTick(){if(evpDone||typeof G==="undefined"||!G)return;if(hyDue())return;const m=UI.modal&&UI.modal.type;if(["whatsnew","fbpop","xlast","xname","xdraw","rgsoon","rgfix","feat","sptut"].includes(m)){evpDone=1;return;}
  if(typeof popQuiet!=="function"||!popQuiet()||G.casual||gameWeek(G)<3||!document.querySelector(".camp-wrap")){evpT0=0;return;}
  if(typeof xlcOn==="function"&&xlcOn()&&thDay(popAt("mtm_xlast"))!==thDay(Date.now())||typeof xnqOn==="function"&&xnqOn())return; /* the prize draw asks first */
  const now=Date.now();if(!evpT0){evpT0=now;return;}if(now-evpT0<3000)return;evpDone=1;

@@ -1,7 +1,8 @@
 name: Discord promo and gift codes (Coach Daeng)
 # Man (30 Dec 2026): two rooms (codes, free things). 23:10: a stock of topics, one every two or three days: Tuesday, Thursday and Saturday 11:07 Thailand, tried again 13:37.
 # New Year: 31 Dec "starts tomorrow", 1–7 Jan one code a day at 18:07 Thailand, tried again 18:37, 19:37 and 21:07 (GitHub sometimes skips a run; nothing goes out twice), 8 Jan all seven together.
-# Runs once by itself when discord/promo-run.txt changes on main: its first word is the mode (post / rooms / newyear).
+# Midnight of 31 Dec: "Happy New Year" in the announcement room. The run starts early and waits (GitHub is often late); the later ones do nothing when it is already said.
+# Runs once by itself when discord/promo-run.txt changes on main: its first word is the mode (post / rooms / newyear / hello).
 on:
   schedule:
     - cron: '7 4 * * 2,4,6'
@@ -13,13 +14,18 @@ on:
     - cron: '37 11 1-8 1 *'
     - cron: '37 12 1-8 1 *'
     - cron: '7 14 1-8 1 *'
+    - cron: '8 16 31 12 *'
+    - cron: '38 16 31 12 *'
+    - cron: '4 17 31 12 *'
+    - cron: '41 17 31 12 *'
+    - cron: '7 1 1 1 *'
   push:
     branches: [main]
     paths: ['discord/promo-run.txt']
   workflow_dispatch:
     inputs:
       mode:
-        description: 'post / newyear / rooms'
+        description: 'post / newyear / hello / rooms'
         required: true
         default: post
 permissions:
@@ -30,6 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main # the newest notes of what went out, not the commit this run was queued at
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -40,11 +48,12 @@ jobs:
           CRON: ${{ github.event.schedule }}
         run: |
           case "$CRON" in
+            '8 16 31 12 *'|'38 16 31 12 *'|'4 17 31 12 *'|'41 17 31 12 *'|'7 1 1 1 *') MODE=hello ;;
             *' 31 12 *'|*' 1-8 1 *') MODE=newyear ;;
             '') MODE="${PICK:-$(cut -d' ' -f1 discord/promo-run.txt | head -1)}" ;;
             *) MODE=post ;;
           esac
-          case "$MODE" in post|rooms|newyear) ;; *) MODE=post ;; esac
+          case "$MODE" in post|rooms|newyear|hello) ;; *) MODE=post ;; esac
           echo "mode $MODE"
           node tools/discord-promo.js "$MODE"
       - name: Remember what went out

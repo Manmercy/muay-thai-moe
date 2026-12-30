@@ -58852,5 +58852,20 @@
  "</div>\n      <div class=\"rm-ft\"><button class=\"btn\" data-act=\"rgcancel\">ยกเลิก คืนเงิน</button>": "</div>\n      <div class=\"rm-ft\"><button class=\"btn\" data-act=\"rgcancel\">Cancel, refund</button>",
  "<b>สัปดาห์ ": "<b>Week ",
  "สัปดาห์นี้ไปมาแล้ว": "Already travelled this week",
- "<b>ออกเดินทาง ▸</b><small>ไปเลย · สัปดาห์ละ 1 ทริป</small>": "<b>Set off ▸</b><small>Leaves now · one trip a week</small>"
+ "<b>ออกเดินทาง ▸</b><small>ไปเลย · สัปดาห์ละ 1 ทริป</small>": "<b>Set off ▸</b><small>Leaves now · one trip a week</small>",
+ "7 ของขวัญ</button><button class=\"btn primary\" data-act=\"hyclose\" data-v=\"ok\">สวัสดีปีใหม่!</button></div>": "7 gifts</button><button class=\"btn primary\" data-act=\"hyclose\" data-v=\"ok\">Happy New Year!</button></div>",
+ "</div><i>แตะท้องฟ้า จุดพลุ</i></div>\n  <div class=\"hy-s\"><img src=\"": "</div><i>Tap the sky for fireworks</i></div>\n  <div class=\"hy-s\"><img src=\"",
+ "bg_newyear.webp)\"><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><h2>สวัสดีปีใหม่ ": "bg_newyear.webp)\"><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><h2>Happy New Year ",
+ "<div class=\"hyb\"><div class=\"hy-p\" data-act=\"hytap\" role=\"button\" tabindex=\"0\" aria-label=\"จุดพลุ\" style=\"background-image:url(": "<div class=\"hyb\"><div class=\"hy-p\" data-act=\"hytap\" role=\"button\" tabindex=\"0\" aria-label=\"Light a firework\" style=\"background-image:url(",
+ "สวัสดีปีใหม่! ปีนี้ฟ้าจะลากนายไปดูพลุให้ครบทุกงานเลย": "Happy New Year! This year I'm dragging you to every fireworks show there is.",
+ "วันนี้วันเกิดด้วยนะ …ไม่ได้บอกใครหรอก บอกแค่คุณ": "It's my birthday today, too. …I haven't told anyone. Just you.",
+ "ปีที่แล้วคุณทำได้ดีกว่าที่ฉันคำนวณไว้ ปีนี้ฉันเผื่อตัวเลขให้แล้วค่ะ": "Last year you did better than I had calculated. This year I have left room for that.",
+ "สวัสดีปีใหม่ค่ะ! มะลิเก็บขนมไว้ให้ผู้จัดการสองชิ้นนะคะ~": "Happy New Year! Mali saved two sweets just for you, Manager~",
+ "ปีใหม่นี้หนูขอพรข้อเดียวค่ะ ขอให้ทุกคนอยู่กันครบแบบนี้": "I have just one wish this year: that all of us stay together, just like this.",
+ "7 ของขวัญ</button><button class=\"btn primary\" data-act=\"hyclose\" data-v=\"ok\">สุขสันต์ปีใหม่!</button></div>": "7 gifts</button><button class=\"btn primary\" data-act=\"hyclose\" data-v=\"ok\">Cheers!</button></div>",
+ "</h2><i>แตะท้องฟ้า จุดพลุ</i></div>\n   <div class=\"hy-r\">": "</h2><i>Tap the sky for fireworks</i></div>\n   <div class=\"hy-r\">",
+ "bg_newyear.webp)\"><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><div class=\"hy-h\"><h2>สวัสดีปีใหม่ ": "bg_newyear.webp)\"><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><div class=\"hy-h\"><h2>Happy New Year ",
+ "วันเกิดฉันวันที่ 1 มกรานะ …ไม่ได้บอกใครหรอก บอกแค่คุณ": "My birthday is January 1st, you know. …I haven't told anyone. Just you.",
+ "><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><div class=\"hy-h\"><h2>สวัสดีปีใหม่ ": "><canvas class=\"hy-fw\" width=\"180\" height=\"110\"></canvas><div class=\"hy-h\"><h2>Happy New Year ",
+ "<div class=\"hyb\"><div class=\"hy-p\" data-act=\"hytap\" role=\"button\" tabindex=\"0\" aria-label=\"จุดพลุ\" ": "<div class=\"hyb\"><div class=\"hy-p\" data-act=\"hytap\" role=\"button\" tabindex=\"0\" aria-label=\"Light a firework\" "
 }
