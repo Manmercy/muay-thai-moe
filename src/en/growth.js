@@ -209,7 +209,7 @@ const SPB={
  tv:{n:"\"Fight Arena TV\" channel",ic:"📺",rep:45,pay:4000,clean:1,gain:["Big money","Reputation +0.3 every week"],cost:["Must fight 3+ bouts every 4 weeks"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
  helmet:{n:"Gold Helmet Group",ic:"⛑️",rep:0,pay:7000,dirty:1,gain:["The most money"],cost:["Reputation −1 every 4 weeks","Everyone's trust −1 every 4 weeks","Clean sponsors stop making offers"],ok:()=>true,pd:G=>{G.rep=Math.max(0,G.rep-1);roster(G).forEach(f=>add(G,f.id,"trust",-1));}},
  /* v1.91.596: they come with the fame steps of Arc 4 (t = the step, REP_TIERS) */
- hotel:{n:"\"Four Regions House\" Hotel",ic:"🏨",rep:110,t:5,pay:3000,gain:["Free rooms on every regional trip"],cost:["Take a regional trip every 4 weeks"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-2)<=4)},
+ hotel:{n:"\"Four Regions House\" Hotel",ic:"🏨",rep:110,t:5,pay:3000,gain:["Free rooms on every regional trip"],cost:["Take a regional trip every 4 weeks"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
  clinic:{n:"\"Wiang Wet\" Sports Hospital",ic:"🩹",rep:140,t:6,pay:4000,gain:["Injuries heal faster for everyone"],cost:["Must fight 3+ bouts every 4 weeks"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
 const spbState=G=>{const S=G.spb=G.spb||{};if(S.season!==(G.season||1)){S.season=G.season||1;S.deals=(S.deals||[]).filter(d=>d.keep);S.offers=null;}return S;};
 const spbHas=(G,k)=>(spbState(G).deals||[]).some(d=>d.k===k);

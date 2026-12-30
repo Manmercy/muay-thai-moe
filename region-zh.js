@@ -386,7 +386,9 @@ const RG_BSTY={north:{inside:3,footwork:3,counter:1,power:1,pressure:1},isan:{po
    Now each of the sixteen keeps one style, the one her own weapon belongs to; every region still has several, leaning the way the old draw did */
 const RG_PSTY={chiangrai:"inside",nan:"inside",uttaradit:"counter",lampang:"footwork",udon:"footwork",khonkaen:"inside",buriram:"power",ubon:"counter",lopburi:"counter",suphan:"footwork",phetchaburi:"inside",chanthaburi:"power",chumphon:"footwork",surat:"counter",nakhonsi:"pressure",songkhla:"footwork"};
 function rgBeltSty(r,id){const own=RG_PSTY[String(id).split("_")[1]];if(own)return own;const W=RG_BSTY[r],K=Object.keys(W),tot=K.reduce((a,k)=>a+W[k],0);let x=((stableHash(id+"|sty")>>>0)%1000)/1000*tot;for(const k of K){x-=W[k];if(x<0)return k;}return K[0];}
-const RG_TRIP_GAP=2; /* v1.91.38 (Man): one trip every 2 weeks (was every week since v1.90.17) */
+const RG_TRIP_GAP=1; /* v1.91.38: one trip every 2 weeks · v1.91.612 (Man, 30 Dec: "press and it goes, no week to end, no week lost"): one trip a week, and it no longer uses the week up (see leave) */
+/* a save from before still carries the longer rest */
+const rgGap=G=>{const R=G.region;if(R&&!R.g1){R.g1=1;if(R.nextTripAbs)R.nextTripAbs--;}};
 const RG_LAST_WK=50; /* trips run until week 50; the last two weeks of the year are the holidays */
 const RG_CUP_PRIZE=50000;
 const RG_TITLE={north:"北部冠军争夺战",isan:"伊善冠军争夺战",central:"中部冠军争夺战",south:"南部冠军争夺战"};
@@ -2301,8 +2303,24 @@ const REGION={
     return `<div class="ctip rg-lvwarn"><img src="${faceSrc("coach")}" alt=""><span><b>${esc(coachNm())}：</b>第一位府冠军 Lv.${rgBeltLv(G,0)} · ${esc(me.name)} Lv.${me.lvl||1} · 可以去试试，不过练到 Lv.18 再去更有胜算</span></div>`;},
   beltTotal(G){return RG_ORDER.reduce((s,r)=>s+this.beltCount(G,r),0);},
   /* the first week the whole camp is free to travel: after the rest week, nobody else booked, not past week 50 */
-  tripWeek(G){const R=G.region,from=Math.max(G.week,/* v1.90.17 (Man): a trip can go this very week, so one every week */ (R.nextTripAbs||0)-this.base(G));
-    for(let w=from;w<=RG_LAST_WK;w++){if(!G.bookings.some(b=>b.week===w&&G.F[b.a]&&G.F[b.a].camp==="player")&&!this.nearSeries(G,this.base(G)+w))return w;}return null;},
+  tripWeek(G){rgGap(G);const R=G.region,from=Math.max(G.week,/* v1.90.17 (Man): a trip can go this very week, so one every week */ (R.nextTripAbs||0)-this.base(G));
+    /* v1.91.612: the camp is home again the same week, so a bout another girl has at home is no reason to stay */
+    for(let w=from;w<=RG_LAST_WK;w++){if(!this.nearSeries(G,this.base(G)+w))return w;}return null;},
+  /* the championship bout that falls on this week, if she can fight it */
+  finDay(G,r){const c=(G.region.champ||{})[r],x=c&&c.state==="series"&&c.next,f=x&&G.F[c.fid];return x&&x.abs===gameWeek(G)&&f&&!f.injury?(G.bookings||[]).find(b=>b.id===x.bid&&!b.fought)||null:null;},
+  /* why the car cannot leave right now ("" = it can) */
+  stayWhy(G){const wk=this.tripWeek(G);return wk===G.week?"":!wk?"今年没有空周了":this.nearSeries(G,gameWeek(G))?"本周有大区冠军赛":"本周已经去过了";},
+  /* a trip that is paid for (an old save, or the game was closed on the way) can leave now: she is fit and has no other bout this week */
+  canLeave(G){const T=G.region&&G.region.trip,f=T&&G.F[T.fid];if(!T||!f)return false;if(T.abs===gameWeek(G))return !f.injury;return !this.stayWhy(G)&&this.riders(G,G.week).some(x=>x.id===T.fid);},
+  /* v1.91.612 (Man): the car leaves the moment the button is pressed — drive, hotel, bout, night, home — and the camp is back in the same week with everything else still to do */
+  leave(G,r){const R=G.region,T=r?null:R&&R.trip,b=r?this.finDay(G,r):T&&(G.bookings||[]).find(x=>x.id===T.bid);if(!b||UI.scene||UI.fight||UI.montage||!r&&!this.canLeave(G))return false;
+    const now=gameWeek(G);b.pst=1;/* no fight poster over the road */if(T){b.week=T.wk=G.week;T.abs=now;T.season=G.season||1;}const inj={},n0=(G.log=G.log||[]).length;for(const f of roster(G))inj[f.id]=f.injury||0;UI.modal=null;UI.tab="home";save();render();
+    this.trip(b,()=>{G.bookings=G.bookings.filter(x=>x.id!==b.id&&!String(x.id).startsWith(b.id+"_r"));this.flush(G);if(R.trip&&R.trip.bid===b.id)R.trip=null;R.nextTripAbs=Math.max(R.nextTripAbs||0,now+RG_TRIP_GAP);
+      for(const f of roster(G))if((f.injury||0)>(inj[f.id]||0))f.injury++; /* the end of this week takes one off: she still misses as many weeks as before */
+      R.tlog={w:now,l:G.log.slice(n0)}; /* training starts a new log; the report gets these lines back */
+      save();playHonorQueue(()=>{try{if(typeof cardCheck==="function"){const c=cardCheck(G);if(c.length)G.cardPend=(G.cardPend||[]).concat(c);}}catch(e){}
+        if((G.levelUps||[]).length){const ids=[...new Set(G.levelUps)];G.levelUps=[];AU.sfx("level");setTimeout(()=>toast(`LEVEL UP! ${ids.filter(id=>G.F[id]).map(id=>`${G.F[id].name} Lv.${G.F[id].lvl}`).join(" · ")}`),500);}
+        UI.tab="home";if(!UI.modal&&(G.cardPend||[]).length&&(typeof featOn!=="function"||featOn("cards"))){AU.sfx&&AU.sfx("level");UI.modal={type:"cardnew"};}save();render();});});return true;},
   /* a championship bout is booked within a week of this one (the camp needs its rest week either side) */
   nearSeries(G,abs,skip){return RG_ORDER.some(r=>{const c=G.region.champ[r];return r!==skip&&c&&c.next&&c.next.abs===abs;});},
   riders(G,wk){return roster(G).filter(f=>!f.injury&&!G.bookings.some(b=>b.week===wk&&(b.a===f.id||b.b===f.id)));},
@@ -2324,7 +2342,7 @@ const REGION={
     const abs=this.base(G)+wk,P=roadPlan(G,dest,null,abs);if(G.cash<P.total)return {ok:false,why:"旅费不够"};
     const opp=local?this.localOpp(G,dest,me,abs,1):this.makeOpp(G,dest,me,abs),pay=local?this.localPurse(G,1):this.purse(G),bid=`rg${abs}_${dest}`;
     G.bookings.push({id:bid,a:fid,b:opp,week:wk,tier:"region",rounds:3,win:pay.win,lose:pay.lose,region:local?{r:D.r,dest,local:1,lr:1}:{r:D.r,dest},bg:dest==="chanthaburi"?"bg_region_east.webp":`bg_ring_${dest}.webp`});
-    G.cash-=P.total;G.offers=(G.offers||[]).filter(o=>o.week!==wk);
+    G.cash-=P.total;G.offers=(G.offers||[]).filter(o=>o.week!==wk||(now&&o.a!==fid&&o.b!==fid));
     if(rgEd(G)===1&&!this.regFirst(G))R.first=D.r;R.last=D.r;
     R.trip={abs,season:G.season||1,wk,dest,fid,opp,bid,cost:P.total,car:P.car,fat:P.fat,quick:this.canQuick(G,dest)&&!!R.quickPref,party:this.party(G,fid),noCoach:roadCoachAvail(G)&&!roadCoachIn(G),local:local?1:0};UI.rgNoCoach=false;
     G.log=G.log||[];G.log.push(`安排行程前往${D.name} 第${wk}周 · 旅费 ${fmt(P.total)}`);return {ok:true,wk,cost:P.total};},
@@ -2629,7 +2647,7 @@ ${RG[r].champ}（${RG[r].name}冠军）再次接受地区冠军挑战 · 重赛�
   finRow(r){const C=RG[r],c=G.region.champ[r]||{},n=this.beltCount(G,r),F=ROAD_DEST[C.fin],me=G.F[c.fid];
     const st=c.state==="won"?`<span class="rg-belt">${rgPx("cup")}已夺得奖杯</span>`:n<4?`<span class="meta">${rgPx("lock")}先集齐 4 条腰带（${n}/4)</span>`
       :c.state==="letter"?`<button class="btn sm gold" data-act="rgser" data-v="${r}">选择出战拳手</button>`
-      :c.state==="series"?`<span class="meta">${me?esc(me.name):""} ${c.w}-${c.l}${c.next?` · 场次 ${c.next.n} 第${c.next.wk}周${c.next.season!==(G.season||1)?` （明年）`:""}`:""}</span>${c.visit==="due"?`<button class="btn sm gold" data-act="rgvisit" data-v="${r}">在拳馆接待${esc(C.champ)}</button>`:c.visit==="done"?`<button class="btn sm" data-act="rgduel" data-v="${r}">切磋对决</button>`:""}`
+      :c.state==="series"?`<span class="meta">${me?esc(me.name):""} ${c.w}-${c.l}${c.next?` · 场次 ${c.next.n} 第${c.next.wk}周${c.next.season!==(G.season||1)?` （明年）`:""}`:""}</span>${this.finDay(G,r)?`<button class="btn sm gold" data-act="rgleave" data-v="${r}">马上出发 ▸</button>`:c.visit==="due"?`<button class="btn sm gold" data-act="rgvisit" data-v="${r}">在拳馆接待${esc(C.champ)}</button>`:c.visit==="done"?`<button class="btn sm" data-act="rgduel" data-v="${r}">切磋对决</button>`:""}`
       :c.state==="lost"?`<span class="meta">${esc(C.champ)}成功卫冕 · ${this.overTime(G)?"本届大赛已结束":"等待新的挑战信"}</span>`:`<span class="meta">${rgPx("mail")}等待冠军来信约战</span>`;
     const chat=""; /* v1.91.72 (Man): her chat lives in the Characters tab like everyone else's — no chat button on the region card */
     const R=G.region,cid=RG_CID[r],gap=(R.meet||{})[cid]>0&&(R.meetT||{})[cid]!=null?gameWeek(G)-R.meetT[cid]:0;
@@ -2971,7 +2989,8 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
     else if(v==="quick"){R.quickPref=!R.quickPref;}
     else if(v==="reset"){REGION.cancel(G);R.nextTripAbs=0;for(const r of RG_ORDER){const B=R.belts[r]||{};RG[r].prov.slice(2).forEach(p=>delete B[p]);R.belts[r]=B;}G.cash=Math.max(G.cash,200000);G.bookings=G.bookings.filter(b=>b.week!==G.week||!(G.F[b.a]&&G.F[b.a].camp==="player"));}
     save();render();},
-  rggonow:d=>{const r=REGION.book(G,d.v,UI.rgFid,true);if(!r.ok){toast(r.why);return;}UI.modal=null;UI.rgParty=null;UI.rgNow=false;AU.sfx&&AU.sfx("level");save();endWeek();},
+  rggonow:d=>{const r=REGION.book(G,d.v,UI.rgFid,true);if(!r.ok){toast(r.why);return;}UI.modal=null;UI.rgParty=null;UI.rgNow=false;AU.sfx&&AU.sfx("level");if(!REGION.leave(G)){save();render();}},
+  rgleave:d=>{if(!REGION.leave(G,d&&d.v))toast(REGION.stayWhy(G)||"还不能出发");else AU.sfx&&AU.sfx("level");},
   rgfid:d=>{UI.rgFid=d.v;render();},
   rgclosetest:()=>{const R=G.region,first=R&&!R.final;if(first)REGION.openFinal(G);REGION.playClose(()=>{if(first)REGION.blackCard(G);save();render();});}, /* v1.91.85: the test button also deals the black card (Man watched the closing from here and never got one) */
   rgquick:()=>{G.region.quickPref=!G.region.quickPref;save();render();},
@@ -3690,7 +3709,7 @@ Object.assign(REGION,{
   newEdition(G){const R=G.region,ed=rgEd(G)+1,now=gameWeek(G);
     for(const r of RG_ORDER)if((R.cups||[]).includes(r))(R.hall=R.hall||[]).push({k:"cup",r,ed:ed-1,season:G.season||1});
     const T=this.provTourney(G,ed);R.pc=T.pc;R.nc=R.nc||{};
-    Object.assign(R,{edition:ed,startAbs:now,edDone:null,belts:Object.fromEntries(RG_ORDER.map(r=>[r,{}])),cups:[],trip:null,nextTripAbs:now+1});
+    Object.assign(R,{edition:ed,startAbs:now,edDone:null,belts:Object.fromEntries(RG_ORDER.map(r=>[r,{}])),cups:[],trip:null,nextTripAbs:now});
     for(const r of RG_ORDER){const c0=RG_CID0[r],gone=R.joined&&R.joined[c0];
       if(gone)R.nc[r]=this.genChamp(G,r,ed,T.ru);else delete R.nc[r];
       R.champ[r]={state:"locked",fid:null,w:0,l:0,tries:0,visit:gone?"none":"done"};}
@@ -9036,33 +9055,33 @@ Object.assign(REGION,{
     const open=r=>free||this.regOpen(G,r),at=(x,y)=>`left:${(x/195*100).toFixed(2)}%;top:${(y/333*100).toFixed(2)}%`;
     const pins=RG_ORDER.map(r=>{const C=RG[r],B=(R.belts||{})[r]||{},op=open(r);return C.prov.map(p=>{const D=ROAD_DEST[p],P=RM_PIN[p];if(!D||!P)return "";const got=!!B[p],ep=op&&typeof epDueAt==="function"?epDueAt(G,p):null;
       const nw=got&&!(R.stSeen=R.stSeen||{})[p];if(nw)rmStamp(p);return `<button class="rm-pin s-${P[2]}${got?" got":""}${nw?" new":""}${op?"":" lock"}${sel===p?" on":""}${ep?" due":""}" style="${at(P[0],P[1])};--rc:${C.col}${got?"":";--dc:"+rmDisc(op?C.col:"#3b3754")}" data-act="rgmpin" data-v="${p}" data-r="${r}" aria-label="${esc(D.name)}${got?" 已拿腰带":""}"><i>${got?rtImg("st_"+p,2):rgPx(!op?"lock":"vs")}</i><span>${esc(p==="ubon"?"乌汶":D.name)}</span>${ep?`<em class="rm-q"><img src="${rgFace(G,r)}" alt=""><b>!</b></em>`:""}${!ep&&op&&typeof dlAt==="function"&&dlAt(G,p)?`<em class="rm-q dl" aria-label="有信">${dlPin()}</em>`:""}</button>`;}).join("")
-      +(()=>{const F=RM_FIN[r],c=(R.champ||{})[r]||{},hot=op&&this.beltCount(G,r)>=4&&c.state!=="won"&&c.state!=="locked",blink=c.state==="letter"||(c.state==="series"&&c.visit==="due"),won=c.state==="won",cid=this.champId[r]||RG_CID0[r],im=rgFace(G,r);
+      +(()=>{const F=RM_FIN[r],c=(R.champ||{})[r]||{},hot=op&&this.beltCount(G,r)>=4&&c.state!=="won"&&c.state!=="locked",blink=c.state==="letter"||(c.state==="series"&&(c.visit==="due"||!!this.finDay(G,r))),won=c.state==="won",cid=this.champId[r]||RG_CID0[r],im=rgFace(G,r);
         return `<button class="rm-pin fin s-${F[2]}${hot?" ready":""}${hot&&blink?" hot":""}${won?" won":""}${op?"":" lock"}" style="${at(F[0],F[1])};--rc:${C.col}" data-act="rgmfin" data-v="${r}" data-r="${r}" aria-label="冠军 ${esc(C.name)}"><i><img src="${im}" alt=""></i><span>${esc(C.champ)}</span></button>`;})();}).join("");
     const shades=RG_ORDER.filter(r=>!open(r)).map(r=>`<img class="rm-ly" src="${ASSET}rmap_lk_${r}.webp" alt="">`).join("")+(sr?`<img class="rm-ly rm-ol" src="${ASSET}rmap_ol_${sr}.webp" alt="">`:"");
     const sp=sel?RM_PIN[sel]:null,route=sp?rmRoute(sel):"";
     const car=roadCarKey(G),ft=roadFuelOf(car),fp=roadFuel(G,gameWeek(G),ft),fb=roadFuelBand(fp,ft),belts=this.beltTotal(G);
     const dm=G.demo?4-Object.values((G.region.belts||{})[G.demo.r]||{}).filter(Boolean).length:0; /* v1.91.567: the demo counts down to its title series */
-    const say=T?"行程已预约":!wk?"今年没有空周了":G.demo?dm>0?`还差腰带：${dm}`:"等待冠军战":free?"点第一个想去的府":this.regAll(G)?"点想去的府":`拿到2条腰带后开放其余3个地区`;
+    const stay=T?"":this.stayWhy(G)/* never a dead end: it says when the car can go */,say=T?"行程已预约":stay?stay:G.demo?dm>0?`还差腰带：${dm}`:"等待冠军战":free?"点第一个想去的府":this.regAll(G)?"点想去的府":`拿到2条腰带后开放其余3个地区`;
     return `<div class="rmp${sel?" has":""}"><div class="rm-view">${rmSide(G,car,ft,fp,fb,belts)}<div class="rm-map" style="--sh:${sp?Math.max(0,(sp[1]-92)/333*100).toFixed(1):0}%"><img class="rm-base" alt="泰国地图" src="${ASSET}rmap.webp">${shades}${route}
         ${rmLife(G,at)}<div class="rm-camp" style="${at(RM_CAMP[0],RM_CAMP[1])}"><i>${rmVan()}</i><span>我们拳馆</span></div>${pins}${rmBoss(G,at)}
         <div class="rm-top"><h2>去哪里？</h2><p>${say}</p><span class="rtchip" id="rmcash">${PIC("coin")}<b class="num">${fmt(G.cash)}</b></span></div>
         </div></div>
       ${T?this.rmBooked(G,T):sel?this.rmConfirm(G,sel,wk,free,fresh):""}${G.devTravel&&!sel?`<div class="rm-dev">${this.travelDevHTML(G)}</div>`:""}</div>`;},
   rmHead(dest){const D=ROAD_DEST[dest],C=RG[D.r],bg=dest==="chanthaburi"?"bg_region_east":`bg_ring_${dest}`;return `<div class="rm-ph" style="--rc:${C.col};background-image:url(${ASSET}${bg}.webp)"><small>${esc(C.name)}</small><h3>${esc(D.name)}</h3></div>`;},
-  rmBooked(G,T){const f=G.F[T.fid],o=G.F[T.opp];return `<section class="rm-sheet" style="--rc:${RG[ROAD_DEST[T.dest].r].col}">${this.rmHead(T.dest)}<div class="rm-bd"><p class="rm-l"><b>第${T.wk}周</b> · ${f?esc(f.name):""} 对 ${o?esc(o.name):""}</p><p class="meta">到那周点结束，车就出发</p></div>
-      <div class="rm-ft"><button class="btn" data-act="rgcancel">取消并退款</button><button class="btn primary" data-act="closeModal">关闭</button></div></section>`;},
+  rmBooked(G,T){const f=G.F[T.fid],o=G.F[T.opp],go=this.canLeave(G);return `<section class="rm-sheet" style="--rc:${RG[ROAD_DEST[T.dest].r].col}">${this.rmHead(T.dest)}<div class="rm-bd"><p class="rm-l">${go?"":`<b>第${T.wk}周</b> · `}${f?esc(f.name):""} 对 ${o?esc(o.name):""}</p>${go?"":`<p class="meta">${f&&f.injury?`${esc(f.name)}伤还没好`:esc(this.stayWhy(G))}</p>`}</div>
+      <div class="rm-ft"><button class="btn" data-act="rgcancel">取消并退款</button>${go?`<button class="btn primary" data-act="rgleave">马上出发 ▸</button>`:`<button class="btn primary" data-act="closeModal">关闭</button>`}</div></section>`;},
   /* screen 3: one province, one bill, yes or no */
   rmConfirm(G,dest,wk,free,fresh){const D=ROAD_DEST[dest],C=RG[D.r],R=G.region,got=!!((R.belts||{})[D.r]||{})[dest],ep=typeof epDueAt==="function"?epDueAt(G,dest):null;rmParty(G,dest);
     /* who would like to come along for this chapter (was on the old list, v1.91.543) */
     const way=ep&&typeof EP_WAYS!=="undefined"?(EP_WAYS[ep.id]||[]).find(x=>x.need&&x.need!==epCid(D.r)&&rgIn(G,x.need)):null,nm=way?(G.F[way.need]?G.F[way.need].name:EP_HINT[way.need]||""):"";
     const abs=this.base(G)+(wk||G.week),P=roadPlan(G,dest,null,abs),bus=P.car==="none",W=RG_PSP[dest],n=this.beltTotal(G),poor=G.cash<Math.max(0,P.fuel+P.toll);
-    const Q=rgQuest(G,dest),price=bus?Math.round(P.bus/Math.max(1,P.onBus)):P.fuel,U=P.unit||"升",ok=wk&&!poor;UI.rgPump={dest,car:P.car,ev:P.ft==="ev",bus,price,lit:bus?1:P.litres,fresh,t0:fresh?performance.now():(UI.rgPump&&UI.rgPump.dest===dest?UI.rgPump.t0:0),region:D.r};setTimeout(rmPump,0);
+    const Q=rgQuest(G,dest),price=bus?Math.round(P.bus/Math.max(1,P.onBus)):P.fuel,U=P.unit||"升",ok=wk===G.week&&!poor;UI.rgPump={dest,car:P.car,ev:P.ft==="ev",bus,price,lit:bus?1:P.litres,fresh,t0:fresh?performance.now():(UI.rgPump&&UI.rgPump.dest===dest?UI.rgPump.t0:0),region:D.r};setTimeout(rmPump,0);
     return `<section class="rm-sheet${fresh?" in":""}" style="--rc:${C.col}">${this.rmHead(dest)}<div class="rm-bd">
       <div class="rm-qs">${Q.map(q=>`<div class="rm-qr ${q.k}">${q.ic}<span><small>${q.h}</small><b>${esc(q.t)}</b>${q.s?`<small>${esc(q.s)}</small>`:""}</span></div>`).join("")}${nm?`<p class="meta">${esc(nm)+"应该也想去"}</p>`:""}</div>
       <div class="rm-pump"><canvas id="rmpump" aria-hidden="true"></canvas><div class="rm-led"><p><small>${bus?"每人票价":"泰铢"}</small><b id="rmlb">0</b></p>${bus?"":`<p><small>${esc(U)}</small><b id="rmll">0</b></p><p class="u"><small>${"单价"}</small><b class="${P.band}">${P.price.toFixed(2)}</b></p>`}</div></div>
       <div class="rm-fa"><span>${rtImg("ic_wheel",1)}<b>${D.km}</b><small>${"公里"}</small></span><span>${rtImg("ic_bed",1)}<b>${P.nights||"当天往返"}</b><small>${P.nights?"晚":"1天"}</small></span><span>${rtImg("ic_walk",1)}<b>+${P.fat}</b><small>${"疲劳"}</small></span></div>
       <p class="meta">${free?`从${esc(C.name)}开始 · 拿到2条腰带后开放其余3个地区`:bus?"车票 往返":P.ft==="ev"?"充电费（往返）":"油费（往返）"}${P.toll&&!free?` · 过路费 ${fmt(P.toll)}`:""}</p></div>
-      <div class="rm-ft"><button class="btn" data-act="rgmback">◂ 重选</button><button class="btn primary" data-act="rgmok" data-v="${dest}" ${ok?"":"disabled"}>${!wk?"没有空周":poor?"钱不够":"确定，去这里 ▸"}</button></div></section>`;},
+      <div class="rm-ft"><button class="btn" data-act="rgmback">◂ 重选</button><button class="btn primary" data-act="rgmok" data-v="${dest}" ${ok?"":"disabled"}>${!wk?"没有空周":wk!==G.week?`可以出发的是第${wk}周`:poor?"钱不够":"确定，去这里 ▸"}</button></div></section>`;},
   /* screen 4: everyone on one page — tap a card to bring her along, the glove picks who fights */
   planHTML(dest){this.css();const D=ROAD_DEST[dest],C=RG[D.r],R=G.region,wk=this.tripWeek(G);if(!wk)return `<div class="rm-pl"><h2>${esc(D.name)}</h2><p>今年没有可以出行的空周了</p></div>`;
     const cand=rmParty(G,dest),max=roadSeats(G),RD=this.riders(G,wk),got=!!((R.belts||{})[D.r]||{})[dest],pr=this.pairDue(G,dest),coach=roadCoachAvail(G),cin=roadCoachIn(G),bus=roadCarKey(G)==="none";
@@ -9084,7 +9103,7 @@ Object.assign(REGION,{
         <div>${line(`${P.ft==="ev"?"电费":"油费"} ${Math.round(P.litres)} ${P.unit||"升"}`,P.fuel)}${line("高速公路",P.toll)}${line(`巴士车票 × ${P.onBus}`,P.bus)}${line(`住宿 ${P.nights}晚`,P.lodge)}${line(`餐费 × ${P.people} 人（含经理${cin?"和丹师傅":""})`,P.food)}${P.help?`<div class="kv-row"><span>主办方补贴</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}${P.fame?`<div class="kv-row"><span>拳馆名望</span><b class="num goldt">−${fmt(P.fame)}</b></div>`:""}</div></details>
         ${thin?`<p class="redt">剩下的钱大约还能维持拳馆 ${Math.max(0,Math.floor(left/-net))} 周</p>`:""}
         ${this.canQuick(G,dest)?`<label class="rg-quick"><input type="checkbox" data-act="rgquick" ${R.quickPref?"checked":""}> 精简行程 <small class="meta">跳过开车和旅馆场景</small></label>`:""}
-        <button class="btn primary rm-go" data-act="${now?"rggonow":"rggo"}" data-v="${dest}" ${me&&!poor?"":"disabled"}>${poor?"钱不够":!me?"先选谁上场":now?`<b>出发 ▸</b><small>结束本周，马上动身</small>`:`<b>预约第${wk}周 ▸</b><small>到那周点结束，车就出发</small>`}</button></footer></div>`;}
+        <button class="btn primary rm-go" data-act="rggonow" data-v="${dest}" ${me&&!poor&&now?"":"disabled"}>${!now?`可以出发的是第${wk}周`:poor?"钱不够":!me?"先选谁上场":`<b>出发 ▸</b><small>马上动身 · 每周一次</small>`}</button></footer></div>`;}
 });
 if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo,_fid=ACT.rgfid,_pt=ACT.rgparty;Object.assign(ACT,{
   rgtravel:function(d){if(!(UI.modal&&UI.modal.type==="rgtravel")){UI.rgSel=null;RM_LAST="";}return _tr.call(ACT,d);},

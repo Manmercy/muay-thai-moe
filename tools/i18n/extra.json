@@ -58842,5 +58842,15 @@
  "</div><h2>ชวนเพื่อน ได้ชุดทั้งคู่</h2><p class=\"wn2l\">ซองเชิญของคุณยังเหลืออยู่</p></div>": "</div><h2>Invite a friend, you both get an outfit</h2><p class=\"wn2l\">You still have envelopes left</p></div>",
  "ไปงานเลย ▸": "Go to the event ▸",
  "</i>ไม่ต้องเปิดอีก</button>": "</i>Don't show again</button>",
- "ของพิเศษ": "Special gift"
+ "ของพิเศษ": "Special gift",
+ "ยังออกเดินทางไม่ได้": "Can't set off yet",
+ "\">ออกเดินทางเลย ▸</button>": "\">Set off now ▸</button>",
+ "สัปดาห์นี้มีนัดชิงแชมป์ภาค": "Regional title bout this week",
+ "ไปได้สัปดาห์ ": "Can go in week ",
+ "<button class=\"btn primary\" data-act=\"closeModal\">ปิด</button>": "<button class=\"btn primary\" data-act=\"closeModal\">Close</button>",
+ "<button class=\"btn primary\" data-act=\"rgleave\">ออกเดินทางเลย ▸</button>": "<button class=\"btn primary\" data-act=\"rgleave\">Set off now ▸</button>",
+ "</div>\n      <div class=\"rm-ft\"><button class=\"btn\" data-act=\"rgcancel\">ยกเลิก คืนเงิน</button>": "</div>\n      <div class=\"rm-ft\"><button class=\"btn\" data-act=\"rgcancel\">Cancel, refund</button>",
+ "<b>สัปดาห์ ": "<b>Week ",
+ "สัปดาห์นี้ไปมาแล้ว": "Already travelled this week",
+ "<b>ออกเดินทาง ▸</b><small>ไปเลย · สัปดาห์ละ 1 ทริป</small>": "<b>Set off ▸</b><small>Leaves now · one trip a week</small>"
 }

@@ -1,4 +1,4 @@
-/* ================= v1.91.612 (Man, 30 Dec 2026, 23:10): "spread the content so it comes little by little but keeps coming. A popup for a long event may show every time the game is opened — let them tick 'don't open again'" =================
+/* ================= v1.91.613 (Man, 30 Dec 2026, 23:10): "spread the content so it comes little by little but keeps coming. A popup for a long event may show every time the game is opened — let them tick 'don't open again'" =================
    One popup at the most each time the game is opened, on a quiet camp page, three quiet seconds after everything has settled. Several running at once take turns: the one shown longest ago goes first.
    Never together with another popup of the same visit, never twice within two hours (a phone reloads the page by itself), not in the first two weeks of a camp. The tick is kept on this device, for that event only.
    A new long event needs one line in EVP. */

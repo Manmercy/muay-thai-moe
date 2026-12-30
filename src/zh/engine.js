@@ -1804,7 +1804,7 @@ function finishFinal(G,booking,F){const div=G.F[booking.a].div;const w=F.result.
 
 // week phase 1: training & upkeep (before fights)
 function weekTrain(G){
-  const rng=mulberry32(G.seed+G.week*977);G.log=[];
+  const rng=mulberry32(G.seed+G.week*977);G.log=[];{const L=G.region&&G.region.tlog;if(L){if(L.w===gameWeek(G))G.log.push(...L.l);G.region.tlog=null;}}/* v1.91.612: what happened on this week's road trip */
   /* v1.89.27: rivals re-check our camp mid-year and late-year too (the off-season check is in lateSeasonOpposition) */
   if((G.week===24||G.week===40)&&(G.season||1)>=2){G.flags=G.flags||{};const k=(G.season||1)+"_"+G.week;if(G.flags.rcWk!==k){G.flags.rcWk=k;const mv=rivalCatchUp(G);
     if(mv.length)G.lvNews=(G.lvNews||[]).concat([`${mv.slice(0,3).join(" · ")} 加紧苦练，想追上诗里猜拳馆`]).slice(-3);}}
