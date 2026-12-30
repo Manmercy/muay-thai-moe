@@ -7273,6 +7273,24 @@ body:has(#roadtrip) .gt-ov,body:has(.mgame) .gt-ov{display:none!important}
 @media (prefers-reduced-motion:reduce){.pvc.pop .pvc-f,.pvc .pvc-s{animation:none}.pvc .pvc-s{display:none}}
 .pv-shelf{width:0;min-width:100%;box-sizing:border-box}
 @media (orientation:landscape) and (max-height:520px){.pvc{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:18px}.pvc .pvc-f{width:calc((100dvh - 64px)*.75)}.pvc .pvc-b{width:auto;flex-wrap:wrap;max-width:240px}.pvc .pvc-b .primary{order:-1;flex:1 0 100%}}
+/* v1.91.617 juniors: one card each (face, bouts, teacher, plan), the pick window, those who came to the gate */
+.rkx button{font:inherit;color:inherit}.rkx-c{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px 10px;background:#241b40;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #3f3370;padding:10px;margin:6px 4px 14px}
+.rkx-f{background:none;border:0;padding:0;cursor:pointer;width:72px;height:72px}.rkx-f .face,.rkx-f img{width:72px;height:72px;object-fit:cover}
+.rkx-i{display:grid;align-content:center;gap:3px;min-width:0}.rkx-i>b{font-size:17px;line-height:1.25}.rkx-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}.rkx-r em,.rkx-i em{font-style:normal}
+.rkx-fm{display:inline-flex;gap:3px}.rkx-fm i{width:9px;height:9px;background:#5fe08a}.rkx-fm i.l{background:#c0506a}.rkx-lv{display:inline-flex;gap:3px;margin-left:auto}.rkx-lv i{width:13px;height:11px;background:#4a3f6b;clip-path:polygon(0 18%,22% 0,50% 18%,78% 0,100% 18%,100% 52%,50% 100%,0 52%)}.rkx-lv i.on{background:#ff7aa2}
+.rkx-t{display:flex;align-items:center;gap:8px;min-height:58px;min-width:0;padding:5px 10px 7px;text-align:left;background:#33285f;border:0;box-shadow:0 0 0 2px #0d0818,inset 0 2px 0 #5a4a94,inset 0 -4px 0 #1b1438;cursor:pointer;grid-row:2}.rkx-t:active{transform:translateY(2px)}
+.rkx-c{grid-template-rows:auto auto}.rkx-c>.rkx-t:nth-child(3){grid-column:1/3;margin-right:calc(50% + 4px)}.rkx-c>.rkx-t:nth-child(4){grid-column:1/3;margin-left:calc(50% + 4px)}
+.rkx-t img,.rkx-t canvas{width:40px;height:40px;object-fit:cover;flex:none}.rkx-t>span{display:grid;gap:1px;min-width:0;justify-items:start}.rkx-t small{font-size:12px;color:#c9bde6;line-height:1.2}.rkx-t b{font-size:15px;line-height:1.25;max-width:100%;overflow-wrap:anywhere}.rkx-t em{font-style:normal;font-size:12px;color:#9ff0b8}.rkx-t.mt{box-shadow:0 0 0 2px #0d0818,inset 0 0 0 2px #5fe08a,inset 0 -4px 0 #1b1438}
+.rkx-s{display:flex;align-items:center;gap:10px;width:calc(100% - 8px);min-height:60px;margin:6px 4px 14px;padding:8px 12px;text-align:left;background:#1a1330;border:0;outline:2px dashed #6a5aa0;outline-offset:-2px;cursor:pointer}.rkx-s i{font-style:normal;font-size:26px;line-height:1;color:#ffd65a;width:30px;text-align:center}.rkx-s b{flex:1;font-size:15px;line-height:1.35}.rkx-s small{font-size:13px;color:#c9bde6;white-space:nowrap}.rkx-s:disabled{opacity:.75;cursor:default}
+.rkx-as{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,170px));justify-content:center;gap:10px;margin:6px 4px 14px}.rkx-a{display:grid;grid-template-rows:auto auto auto auto 1fr auto;gap:4px;justify-items:center;text-align:center;background:#241b40;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #b98a2a;padding:0 6px 8px;min-width:0}.rkx-ap{position:relative;display:grid;place-items:end center;width:calc(100% + 12px);height:86px;background:linear-gradient(#4b3d86,#33285f 70%,#241b40 70%)}.rkx-ap .face,.rkx-ap img{width:80px;height:80px;object-fit:cover}.rkx-ap em{position:absolute;left:4px;top:4px;font-style:normal;font-size:12px;color:#241536;background:#f2c14e;padding:1px 6px}.rkx-a b{font-size:16px}.rkx-a small{font-size:12px;line-height:1.35;color:#d9cff2}.rkx-a p{margin:0;font-size:13px;line-height:1.4}.rkx-a .btn{width:100%;min-height:42px;padding-left:4px;padding-right:4px}
+.rkx .pips i{width:8px;height:8px}.rkx-o{display:flex;align-items:center;gap:10px;padding:8px 4px}.rkx-o .rkx-f,.rkx-o .rkx-f .face,.rkx-o .rkx-f img{width:48px;height:48px}.rkx-o>span{flex:1;display:grid;min-width:0}.rkx-o small{font-size:13px;color:#c9bde6}.rkx-o .btn{min-height:42px}
+.rkx-ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;padding:10px 4px}.rkx-l{display:grid;justify-items:center;gap:3px;padding:8px 4px;background:#241b40;border:0;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #3f3370;cursor:pointer}.rkx-l.on{box-shadow:0 0 0 2px #0d0818,0 0 0 4px #5fe08a}.rkx-l img{width:56px;height:56px;object-fit:cover}.rkx-l b{font-size:14px}.rkx-l small{font-size:12px;line-height:1.3;color:#d9cff2;text-align:center}
+.m-rkman{max-width:520px}.rkx-m{width:0;min-width:100%}.m-rkex,.m-rkhome{max-width:360px}.rkx-mh{display:flex;align-items:center;gap:10px;padding-right:40px}.rkx-mh .face,.rkx-mh img{width:52px;height:52px;object-fit:cover;flex:none}.rkx-mh h2{margin:0;font-size:20px;line-height:1.25}.rkx-m h4{margin:10px 0 6px;font-size:15px}.rkx-m h4 small{font-weight:400;font-size:13px;color:#c9bde6;margin-left:6px}
+.rkx-ps{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 8px;margin:0 -4px;scrollbar-width:thin}.rkx-p{position:relative;flex:0 0 104px;display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 5px;background:#241b40;border:0;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #3f3370;cursor:pointer;text-align:center}.rkx-p img,.rkx-p canvas{width:58px;height:58px;object-fit:cover}.rkx-p b{font-size:14px;line-height:1.25;max-width:100%;overflow-wrap:anywhere}.rkx-p small{font-size:12px;line-height:1.3;color:#d9cff2}.rkx-p em{position:absolute;right:3px;top:3px;font-style:normal;font-size:12px;line-height:1.3;color:#241536;background:#f2c14e;padding:0 5px}.rkx-p.on{box-shadow:0 0 0 2px #0d0818,0 0 0 4px #5fe08a;background:#2c3a4a}.rkx-p.off{opacity:.6}.rkx-p.em{align-content:center}.rkx-p.em i{font-style:normal;font-size:28px;color:#ffd65a}
+.rkx-fo{display:flex;flex-wrap:wrap;gap:8px}.rkx-fo button{position:relative;min-height:42px;padding:6px 12px 9px;font-size:14px;background:#33285f;border:0;box-shadow:0 0 0 2px #0d0818,inset 0 2px 0 #5a4a94,inset 0 -4px 0 #1b1438;cursor:pointer}.rkx-fo button[aria-pressed=true]{background:#f2c14e;color:#241536;box-shadow:0 0 0 2px #0d0818,inset 0 2px 0 #ffe39a,inset 0 -4px 0 #b9831a}.rkx-fo i{position:absolute;right:-3px;top:-3px;width:10px;height:10px;background:#5fe08a;box-shadow:0 0 0 2px #0d0818}.rkx-m .mfoot{margin-top:14px}
+.rkx-x{display:grid;justify-items:center;text-align:center;gap:8px}.rkx-x>img,.rkx-x>.face{width:112px;height:112px;object-fit:cover}.rkx-x h2{margin:4px 0 0;font-size:20px;line-height:1.3}.rkx-x .mfoot{width:100%;justify-content:center;flex-wrap:nowrap}.rkx-x .mfoot .btn{flex:1}
+@media (min-width:761px){.rkpage.rkx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}.rkpage.rkx>h3,.rkpage.rkx>details,.rkpage.rkx>.rkx-as{grid-column:1/-1}.rkpage.rkx>.rkx-s{height:calc(100% - 20px);min-height:120px}}
+@media (orientation:landscape) and (max-height:520px){.m-rkman{max-width:760px;width:calc(100% - 24px)}.rkx-p{flex-basis:92px}.rkx-p img,.rkx-p canvas{width:44px;height:44px}.rkx-x{grid-template-columns:120px minmax(0,1fr);text-align:left;justify-items:stretch;align-items:center}.rkx-x>img,.rkx-x>.face{grid-row:1/span 4}}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -8751,7 +8769,7 @@ if(G.F)for(const id in G.F){const f=G.F[id];if(f&&hasTree(id)&&!f.spv){f.sp=(f.s
     (G.dmLog||[]).forEach((x,i)=>{if(G.F[x.champ]?.camp==="player")G.honors.push({key:`legacy:dm:${i}`,season:null,week:x.wk,id:x.champ,div:G.F[x.champ].div,kind:"dm"});});
     for(const [div,b] of Object.entries(G.belt||{}))if(G.F[b.id]?.camp==="player")G.honors.push({key:`legacy:belt:${div}`,season:null,week:b.since||0,id:b.id,div,kind:"belt"});
     for(const f of Object.values(G.F))if(f.camp==="player"&&f.belts>0&&!G.honors.some(h=>h.kind==="belt"&&h.id===f.id))G.honors.push({key:`legacy:belt:${f.id}`,season:null,week:0,id:f.id,div:f.div,kind:"belt"});}
-  G.awards=Array.isArray(G.awards)?G.awards:[];G.rank=G.rank||{A:{},B:{}};for(const d of ["A","B"])G.rank[d]=G.rank[d]||{};for(const f of Object.values(G.F))if(f.camp!=="free"&&f.camp!=="quest"&&(f.div==="A"||f.div==="B")&&!G.rank[f.div][f.id])G.rank[f.div][f.id]={pts:0,w:0,l:0,d:0};G.decor=G.decor||{};if(G.goldHelmetWins==null)G.goldHelmetWins=G.gang&&G.gang.st>=5?1:0;grantDecorUnlocks(G);for(const [slot,key] of Object.entries(G.decor))if(CAMP_DECOR[slot]&&CAMP_DECOR[slot].items[key]&&!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);lateSeasonOpposition(G);return G;}
+  G.awards=Array.isArray(G.awards)?G.awards:[];G.rank=G.rank||{A:{},B:{}};for(const d of ["A","B"])G.rank[d]=G.rank[d]||{};for(const f of Object.values(G.F))if(f.camp!=="free"&&f.camp!=="quest"&&!ourKid(f)&&(f.div==="A"||f.div==="B")&&!G.rank[f.div][f.id])G.rank[f.div][f.id]={pts:0,w:0,l:0,d:0};G.decor=G.decor||{};if(G.goldHelmetWins==null)G.goldHelmetWins=G.gang&&G.gang.st>=5?1:0;grantDecorUnlocks(G);for(const [slot,key] of Object.entries(G.decor))if(CAMP_DECOR[slot]&&CAMP_DECOR[slot].items[key]&&!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);lateSeasonOpposition(G);return G;}
 function recordHonor(G,kind,id,div,week=G.week,venue=null,opp=null,oppId=null){if(!G.F[id]||G.F[id].camp!=="player")return null;G.honors=G.honors||[];G.awards=G.awards||[];
   const season=G.season||1,key=`${season}:${kind}:${div}:${venue||""}:${kind==="dm"||kind==="belt"||kind==="defense"?week:id}`;
   if(G.honors.some(h=>h.key===key))return null;const h={key,season,week,at:Date.now(),id,div,kind,...(venue?{venue}:{}),...(opp?{opp}:{}),...(oppId&&G.F[oppId]&&oppId!==id?{oppId}:{})};G.honors.push(h);G.awards.push(h);if(typeof merchHype==="function")merchHype(G,1.6);return h;}
@@ -8920,6 +8938,8 @@ const BONUS_BASE=[0,10000,30000,60000],bonusMul=G=>Math.min(2,1+.25*((G.season||
 const upkeep=G=>G&&G.casual?1800+petFood(G):1800+(G?(facTotal(G)-((G.fac&&G.fac.shop)||0))*220+CAMP_LV_UPKEEP[campLevel(G)]+petFood(G)+acBill(G):0); // v1.43: a bigger camp costs more to run (the merch shop adds no upkeep)
 function weeklyNet(G){return classIncome(G)-upkeep(G)-wages(G);}
 
+/* v1.91.617: juniors at the camp and at the branches are ours — never offered as a rival, never on the circuit's table, no second bout from the circuit's own week */
+const ourKid=f=>!!f&&(f.camp==="rookie"||f.camp==="branch");
 function eligible(G,f){const st=stageOf(G.week);
   if(st==="local")return true; if(st==="district")return G.qual[f.div].includes(f.id); return false;}
 function isBooked(G,id,week){return !!(G.dm&&!G.dm.done&&(week==null||week===G.dm.wk)&&(G.dm.slots||[]).includes(id))||G.bookings.some(b=>(b.a===id||b.b===id)&&(week==null||b.week===week));}
@@ -9015,7 +9035,7 @@ function genOffers(G,opt){
     for(let i=0;i<n;i++){
       const wk=myB.length?weeks[weeks.length-1-(i%weeks.length)]:weeks[Math.min(i*2,weeks.length-1)-(i===3&&weeks.length>2?1:0)];
       const tier=ranked&&wk<=stageEnd?st:"exhibition";
-      const pool=Object.values(G.F).filter(o=>o.div===f.div&&o.camp!=="player"&&o.camp!=="free"&&o.injury===0&&!used.has(o.id)&&!isBooked(G,o.id,wk)&&(tier==="exhibition"||eligible(G,o)));
+      const pool=Object.values(G.F).filter(o=>o.div===f.div&&o.camp!=="player"&&!ourKid(o)&&o.camp!=="free"&&o.injury===0&&!used.has(o.id)&&!isBooked(G,o.id,wk)&&(tier==="exhibition"||eligible(G,o)));
       if(!pool.length)continue;
       const weakWk=((G.week+f.id.length*7+(G.season||1))%(G.rep>=40?4:3))===0; /* v1.83.1: an easy pick is on the table only some weeks */
       const y2=(G.season||1)>=2,c=(f.mmOff||0)+(G.week<=14&&!y2?[.4,.8,.5][i%3]:y2?(i===0&&weakWk?-1.6:EFF_BANDS[i%EFF_BANDS.length]):(i===0&&!weakWk?.15:OFFER_BANDS[i%OFFER_BANDS.length]))+(i>=3?(rng()-.5)*1.6:0); // early weeks: even fights, losses happen
@@ -9026,7 +9046,7 @@ function genOffers(G,opt){
     }
     // v1.26: every 3 weeks a promoter offers a clearly stronger opponent for a bigger purse
     if(G.week>=9&&G.week<=42&&G.week%3===0){const wk=weeks[weeks.length-1],tier=ranked&&wk<=stageEnd?st:"exhibition";
-      const hp=Object.values(G.F).filter(o=>o.div===f.div&&o.camp!=="player"&&o.camp!=="free"&&!o.canon&&o.injury===0&&!used.has(o.id)&&!isBooked(G,o.id,wk)&&(tier==="exhibition"||eligible(G,o)))
+      const hp=Object.values(G.F).filter(o=>o.div===f.div&&o.camp!=="player"&&!ourKid(o)&&o.camp!=="free"&&!o.canon&&o.injury===0&&!used.has(o.id)&&!isBooked(G,o.id,wk)&&(tier==="exhibition"||eligible(G,o)))
         .map(o=>[o,effGap(G,f,o)-(f.mmOff||0)]).filter(x=>x[1]>=.8&&x[1]<=2.1).sort((a,b)=>Math.abs(a[1]-1.4)-Math.abs(b[1]-1.4));
       if(hp.length){const o=hp[0][0];used.add(o.id);const mult=1.5*clamp(1+effGap(G,f,o)*.12,.7,1.6)*(1+(Math.min(f.lvl,20)-1)*.04)*repPurse(G)*fameMult(f);
         G.offers.push({id:`o${G.week}_${f.id}_h`,a:f.id,b:o.id,week:wk,tier,hard:1,win:Math.round(TIER[tier].win*mult/100)*100,lose:Math.round(TIER[tier].lose*mult/100)*100});}}
@@ -9057,12 +9077,12 @@ function genOffers(G,opt){
     const myB=G.bookings.filter(b=>b.a===f.id).map(b=>b.week);const wk=[G.week+1,G.week+2,G.week+3].find(w=>!myB.some(x=>Math.abs(x-w)<=1)&&!G.offers.some(x=>x.a===f.id&&x.week===w));
     if(wk){let o=null,cross=false;const X=G.F[CROSS_OF[f.id]];
       if(G.week>=8&&X&&X.camp!=="player"&&!X.injury&&!isBooked(G,X.id,wk)&&rng()<.35){o=X;cross=true;}
-      else{const pool=Object.values(G.F).filter(x=>x.div===f.div&&x.camp!=="player"&&!x.canon&&!x.injury&&!isBooked(G,x.id,wk)).map(x=>[x,Math.abs(ovr(x.a)-ovr(f.a)-.1)]).sort((a,b)=>a[1]-b[1]).slice(0,4);if(pool.length)o=pool[Math.floor(rng()*pool.length)][0];}
+      else{const pool=Object.values(G.F).filter(x=>x.div===f.div&&x.camp!=="player"&&!ourKid(x)&&!x.canon&&!x.injury&&!isBooked(G,x.id,wk)).map(x=>[x,Math.abs(ovr(x.a)-ovr(f.a)-.1)]).sort((a,b)=>a[1]-b[1]).slice(0,4);if(pool.length)o=pool[Math.floor(rng()*pool.length)][0];}
       if(o){const m=(1+Math.min(G.rep,50)/80)*(cross?1.6:1);G.offers.push({id:`o${G.week}_${f.id}_fair`,a:f.id,b:o.id,week:wk,tier:"exhibition",fair:1,cross:cross?1:0,win:Math.round(TIER.exhibition.win*m/100)*100,lose:Math.round(TIER.exhibition.lose*m/100)*100});}}}}
   /* v1.91.322 (Man: new players quit in week 1 before ever seeing a fight) — a first temple-fair show bout fought at the end of week 1: off the ranking, a slightly weaker opponent */
   if((G.season||1)===1&&G.week===1&&!(G.flags&&G.flags.fair1)&&!(opt&&opt.midweek)){const f=G.F.kati;
     if(f&&f.camp==="player"&&!f.injury&&!(typeof isAway==="function"&&isAway(G,"kati"))&&!G.bookings.some(b=>b.a==="kati"&&b.week===1)){
-      const pool=Object.values(G.F).filter(x=>x.div===f.div&&x.camp!=="player"&&!x.canon&&!x.injury&&!isBooked(G,x.id,1)).map(x=>[x,Math.abs(effGap(G,f,x)+2.2)]).sort((a,b)=>a[1]-b[1]); /* a clearly weaker opponent: the first bout is a showcase, not a test */
+      const pool=Object.values(G.F).filter(x=>x.div===f.div&&x.camp!=="player"&&!ourKid(x)&&!x.canon&&!x.injury&&!isBooked(G,x.id,1)).map(x=>[x,Math.abs(effGap(G,f,x)+2.2)]).sort((a,b)=>a[1]-b[1]); /* a clearly weaker opponent: the first bout is a showcase, not a test */
       if(pool.length){const o=pool[0][0];G.offers.unshift({id:`o1_kati_first`,a:"kati",b:o.id,week:1,tier:"exhibition",fair:1,first:1,win:Math.round(TIER.exhibition.win/100)*100,lose:Math.round(TIER.exhibition.lose/100)*100});}}}
   if(G.region)G.offers=G.offers.filter(o=>!regionBlock(G,o.week)); /* v1.90: no home bouts while the camp is away */
 }
@@ -9171,7 +9191,7 @@ function simNPCWeek(G){
   const st=stageOf(G.week);if(st!=="local"&&st!=="district")return;
   const rng=mulberry32(G.seed+G.week*104729);
   for(const div of ["A","B"]){
-    let pool=Object.values(G.F).filter(f=>f.div===div&&f.camp!=="player"&&f.camp!=="free"&&f.injury===0&&(f.lastFightAbs==null||gameWeek(G)-f.lastFightAbs>=3)&&!isBooked(G,f.id)&&eligible(G,f));
+    let pool=Object.values(G.F).filter(f=>f.div===div&&f.camp!=="player"&&!ourKid(f)&&f.camp!=="free"&&f.injury===0&&(f.lastFightAbs==null||gameWeek(G)-f.lastFightAbs>=3)&&!isBooked(G,f.id)&&eligible(G,f));
     pool.sort(()=>rng()-.5);
     let n=0;while(pool.length>=2&&n<2){const a=pool.pop(),b=pool.pop();n++;
       const F=quickFight(a,b,Math.floor(rng()*1e9),3);
@@ -9776,7 +9796,7 @@ function newSeasonCore(G){
   for(const f of Object.values(G.F)){f.form=[];f.injury=0;f.fatigue=Math.min(f.fatigue,20);
     // v1.50: the whole field trains through the off-season too, so year 2 is not a walkover
     if(f.camp!=="player"){f.potential=Math.min(20,(f.potential||14)+1.5);for(const k in f.a)f.a[k]=Math.min(20,f.a[k]+(f.canon?.4:.6+rng()*.5));}
-    if(f.camp!=="free"&&f.camp!=="quest"&&G.rank[f.div])G.rank[f.div][f.id]={pts:0,w:0,l:0,d:0};} /* v1.81.1: a beast/gang bout booked over new year (div X) used to crash here and block year 6 */
+    if(f.camp!=="free"&&f.camp!=="quest"&&!ourKid(f)&&G.rank[f.div])G.rank[f.div][f.id]={pts:0,w:0,l:0,d:0};} /* v1.81.1: a beast/gang bout booked over new year (div X) used to crash here and block year 6 */
   lateSeasonOpposition(G);syncFighterAges(G);
   /* v1.84: over the off-season every rating drifts part-way toward the fighter's real strength (ours count skills too), so tiers follow growth */
   for(const f of Object.values(G.F))if(f.elo!=null&&f.camp!=="free"&&f.camp!=="quest")f.elo=Math.round(f.elo*.6+seedRating(f)*.4);
@@ -15575,7 +15595,7 @@ function mountCanvases(){
   LOOPS.clear();
   document.querySelectorAll("canvas[data-camp]").forEach(cv=>{const x=cv.getContext("2d");LOOPS.add(t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);drawCamp(x,G,t);});});
   document.querySelectorAll("canvas[data-sprite]").forEach(cv=>{const x=cv.getContext("2d");const id=cv.dataset.sprite;const mode=cv.dataset.mode||"";
-    LOOPS.add(t=>{if(!cv.isConnected||!G)return;let f=G.F[id];if(!f)return;if(cv.dataset.outfit)f={...f,outfit:cv.dataset.outfit,camp:"player"}; /* v1.91.357: outfit thumbnails */x.clearRect(0,0,cv.width,cv.height);
+    LOOPS.add(t=>{if(!cv.isConnected||!G)return;let f=G.F[id]||(G.rk&&G.rk.ap&&G.rk.ap.c&&(G.rk.ap.c.find(x=>x.f.id===id)||{}).f);if(!f)return;if(cv.dataset.outfit)f={...f,outfit:cv.dataset.outfit,camp:"player"}; /* v1.91.357: outfit thumbnails */x.clearRect(0,0,cv.width,cv.height);
       if(cv.dataset.train&&!f.injury){tgTrain(x,cv,f,t);return;}let row=mode||(f.injury?"idle":PRESET_ROW[f.plan.preset]||"guard");if(row==="cycle")row=["guard","punch","knee","walk"][Math.floor(t/1800)%4];
       let sp=null;if(!mode&&typeof spPose==="function"){sp=spPose(f,row,t);row=sp.row;}const fr=Math.floor(t/(row==="idle"?260:150))%4;x.imageSmoothingEnabled=!cv.dataset.px;
       if(cv.dataset.half){const hh=cv.width*HALF_K;drawFrame(x,sheetFor(f),ROW[row],fr,cv.width*(cv.dataset.flip==="1"?.54:.46),cv.height*.2+.816*hh,hh,cv.dataset.flip==="1");return;} /* v1.91.512: poster — upper body fills the canvas */
@@ -17688,7 +17708,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.616";
+const VERSION="1.91.617";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -19098,7 +19118,7 @@ const CAMP_GROUPS=[["money","💸","การเงิน",[["money","ราย�
  /* v1.91.517 (Man: "players come to look at this and it vanished") — the camp's honours are a fifth tab of their own; the pet keeper sits with the other staff */
  ["hall","🏆","เกียรติประวัติ",[["hall","เกียรติประวัติ"]]]];
 function campSubOn(k){if(k==="money")return true;if(k==="branch")return typeof brShow==="function"&&brShow(G);if(k==="rookie")return typeof rkOn==="function"&&rkOn(G);if(k==="souv")return souvHas();if(k==="keeper")return typeof keeperHTML==="function"&&(G.pets||[]).length>0;/* v1.91.491 (Man): the pet keeper is staff too */return typeof featOn!=="function"||featOn(k);}
-function campSubDot(k){if(k==="rookie"&&typeof rkList==="function"&&typeof rkOn==="function"&&rkOn(G)){if(rkList(G).some(x=>!x.mentor))return true;if(roster(G).some(f=>typeof rkExamOk==="function"&&rkLic(f)===0&&!rkExamOk(G,f)))return false;}
+function campSubDot(k){if(k==="rookie"&&typeof rkList==="function"&&typeof rkOn==="function"&&rkOn(G)){return rkDot(G);}
   if(k==="souv")return !!souvCount();return false;}
 function campNavHTML(cs){const gs=CAMP_GROUPS.map(([g,ic,n,subs])=>[g,ic,n,subs.filter(([k])=>campSubOn(k))]).filter(x=>x[3].length);
   const cur=gs.find(x=>x[3].some(([k])=>k===cs))||gs[0];
@@ -21947,13 +21967,13 @@ const STADIUMS={
 };
 function beltStore(G,venue="tha"){if(venue==="tha")return G.belt=G.belt||{};G.venueBelts=G.venueBelts||{};return G.venueBelts[venue]=G.venueBelts[venue]||{};}
 
-function beltHolder(G,div,venue="tha"){const B=beltStore(G,venue);if(!B[div]||!G.F[B[div].id]){const c=Object.values(G.F).filter(f=>f.div===div&&f.camp!=="player"&&f.camp!=="free"&&!f.canon&&f.injury===0).sort((a,b)=>ovr(b.a)-ovr(a.a));const chosen=c[Math.min(venue==="tha"?0:venue==="ping"?1:2,c.length-1)];if(!chosen)return null;B[div]={id:chosen.id,def:2,since:G.week};}return G.F[B[div].id];}
-function beltChallenger(G,div,not){let ids=Object.values(G.F).filter(f=>f.div===div&&f.camp!=="player"&&f.camp!=="free"&&f.camp!=="quest"&&f.id!==not&&!f.injury&&!isBooked(G,f.id,G.week)).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,8).map(f=>f.id);let round=0;
+function beltHolder(G,div,venue="tha"){const B=beltStore(G,venue);if(!B[div]||!G.F[B[div].id]){const c=Object.values(G.F).filter(f=>f.div===div&&f.camp!=="player"&&!ourKid(f)&&f.camp!=="free"&&!f.canon&&f.injury===0).sort((a,b)=>ovr(b.a)-ovr(a.a));const chosen=c[Math.min(venue==="tha"?0:venue==="ping"?1:2,c.length-1)];if(!chosen)return null;B[div]={id:chosen.id,def:2,since:G.week};}return G.F[B[div].id];}
+function beltChallenger(G,div,not){let ids=Object.values(G.F).filter(f=>f.div===div&&f.camp!=="player"&&!ourKid(f)&&f.camp!=="free"&&f.camp!=="quest"&&f.id!==not&&!f.injury&&!isBooked(G,f.id,G.week)).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,8).map(f=>f.id);let round=0;
   while(ids.length>1){const next=[];for(let i=0;i<ids.length;i+=2){if(!ids[i+1]){next.push(ids[i]);continue;}const F=quickFight(G.F[ids[i]],G.F[ids[i+1]],G.seed+gameWeek(G)*313+round*17+i,5);next.push(dmWinFrom(F)==="A"?ids[i]:ids[i+1]);}ids=next;round++;}return G.F[ids[0]]||null;}
 // A title is earned through the division bracket; defenses remain one bout.
 function beltTournament(G,m,fid){if(G.dm&&!G.dm.done)return null;const me=G.F[fid],venue=m.venue||"tha",holder=beltHolder(G,m.div,venue);
   if(!me||me.div!==m.div||!holder||holder.camp==="player"||!dmCanEnter(me)||isBooked(G,holder.id,G.week))return null;
-  const pool=Object.values(G.F).filter(f=>f.id!==fid&&f.div===m.div&&f.camp!=="player"&&f.camp!=="quest"&&f.camp!=="free"&&!f.injury&&!isBooked(G,f.id,G.week));
+  const pool=Object.values(G.F).filter(f=>f.id!==fid&&f.div===m.div&&f.camp!=="player"&&!ourKid(f)&&f.camp!=="quest"&&f.camp!=="free"&&!f.injury&&!isBooked(G,f.id,G.week));
   const ids=[holder.id,...pool.filter(f=>f.id!==holder.id).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,6).map(f=>f.id)];
   const slots=Array(8).fill(null);slots[0]=fid;slots[7]=holder.id;[1,2,3,4,5,6].forEach((slot,i)=>slots[slot]=ids[i+1]||null);
   return {wk:G.week,absWeek:gameWeek(G),slots,w:[[],[],[]],r:0,mine:[fid],out:{},done:false,belt:{venue,div:m.div,pay:m.pay||STADIUMS[venue].win,holder:holder.id}};}
@@ -22513,7 +22533,7 @@ const DM_STAGE=["รอบ 8 คน","รอบรองชนะเลิศ","
 const dmOfferOn=G=>!(G.dm&&!G.dm.done)&&DM_WEEKS.includes(G.week)&&!(G.dmSeenSeason===(G.season||1)&&(G.dmSeen||{})[G.week])&&!G.ended;
 const dmMine=id=>G.F[id]&&G.F[id].camp==="player";
 const dmCanEnter=f=>!!f&&f.camp==="player"&&!f.injury&&!isBooked(G,f.id,G.week);
-function dmBuild(G,mine){mine=[...new Set(mine)].filter(id=>G.F[id]&&G.F[id].camp==="player"&&!G.F[id].injury&&!isBooked(G,id,G.week)).slice(0,3);if(!mine.length)return null;const pool=Object.values(G.F).filter(f=>!mine.includes(f.id)&&f.camp!=="player"&&f.camp!=="quest"&&f.camp!=="free"&&!f.injury&&f.div!=="X"&&!isBooked(G,f.id,G.week));
+function dmBuild(G,mine){mine=[...new Set(mine)].filter(id=>G.F[id]&&G.F[id].camp==="player"&&!G.F[id].injury&&!isBooked(G,id,G.week)).slice(0,3);if(!mine.length)return null;const pool=Object.values(G.F).filter(f=>!mine.includes(f.id)&&f.camp!=="player"&&!ourKid(f)&&f.camp!=="quest"&&f.camp!=="free"&&!f.injury&&f.div!=="X"&&!isBooked(G,f.id,G.week));
   /* v1.91.512: matched on real ring strength (stats + ring craft / our hidden edge), not raw stats — late-game fields carry their edge as ring craft */
   const avg=mine.reduce((s,id)=>s+effOvr(G,G.F[id]),0)/mine.length;
   const stars=["ploy","fah"].filter(id=>pool.some(f=>f.id===id));
@@ -41210,7 +41230,7 @@ setInterval(()=>{try{const c=document.querySelector(".vot-cd");if(c){const t=vot
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="a4c38c8724";
+var B="cbdebd10f5";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";

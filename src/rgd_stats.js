@@ -73,7 +73,7 @@
 
   /* ---------- 6. taps: which doors of the chapter players open (and which they never find) ---------- */
   const TAP={rgtravel:"map",rgplan:"province",rgtravelto:"province",rgstep:"plan_step",rghow:"how_to_win",rgser:"champ_page",rgsgo:"champ_accept",rgvisit:"champ_visit",rgduel:"duel_again",rgfinopen:"region_page",rgtier:"difficulty",rgquick:"quick_trip",rgfprep:"final_prep",rgfline:"final_board",rgfgo:"final_go",rgfforfeit:"final_forfeit",rgfagain:"final_again",rglegopen:"legend_page",rglego:"legend_go",
-    lbgo:"limit_break",rgjoin:"champ_sign",rgbreak:"break_up",brtour:"branch_tour",bropen:"branch_page",brtab:"branch_tab",rkset:"rookie_mentor",rkrel:"rookie_release"};
+    lbgo:"limit_break",rgjoin:"champ_sign",rgbreak:"break_up",brtour:"branch_tour",bropen:"branch_page",brtab:"branch_tab",rkset:"rookie_mentor",rkstaff:"rookie_coach",rknone:"rookie_daeng",rkfoc:"rookie_plan",rkopen:"rookie_notice",rktake:"rookie_take",rkback:"rookie_back",rkrel:"rookie_release"};
   for(const k in TAP)on(ACT,k,{after:(r,pre,a)=>{const d=a[0];track("region_tap",{name:TAP[k],id:d&&(d.v||d.id)||null,k:d&&d.k||null});}});
   on(ACT,"rgchat",{after:(r,pre,a)=>track("feature",{name:"chat",id:a[0]&&a[0].v||null,v:null})});
   if(S.money)S.money(); /* the cash and star-dust log now covers the chapter's buttons too */
