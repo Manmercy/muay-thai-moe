@@ -10229,7 +10229,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.617";
+const VERSION="1.91.618";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -20213,12 +20213,12 @@ const GH_BUB={
  krahang:{lose:["我的簸箕破了个洞！今晚我怎么飞回去啊","簸箕的主人要是知道它破了，我肯定得再死一回","啪嗒……啪嗒……哎哟，翅膀扭了，有药膏吗","是风太大！我自己没站稳，跟你没关系","我的杵掉哪儿了……让我收拾一下，自己会飞走"],win:["啪嗒啪嗒！你还没看清我从屋顶下来吧","我就两个簸箕一根杵，照样赢你","我赢了！今晚绕着拳馆屋顶飞一圈给你看","谁家有米要扬？我心情好，免费帮忙"],draw:["平手……那谁先上屋顶谁赢，怎么样？"]},
  mabong:{lose:["嘶……我的腿软了，四条全软了","我掉了一只蹄铁，不然才不会输！","嘶！我只是跑过了头，不是掉下擂台","输就输吧，要是赛跑，你绝对追不上我","给我一把草……不对，给我一杯水"],win:["嘶嘶！你只看见我扬起的灰吧","一只蹄子就够了，另外三只还没用呢","先去练练跑步，再来跟马打","你看，我的鬃毛都没乱，嘶！"],draw:["嘶……平手。要不绕拳馆跑一圈定胜负？"]},
  phiphong:{lose:["嗅嗅……我的鼻子！你碰到电灯开关了！","谁开电扇把我的味道吹走了！这不公平！","输就输吧，但让我带碗发酵鱼回家","你整场都憋着气打？……我很受伤的","让我先吃只青蛙，等会儿自己起来"],win:["嗅嗅……刺眼吧？下次戴副墨镜来","闻到我就晕了吧？我还没用力呢","赢了！快舀发酵鱼来庆祝！","我的光比擂台的灯还亮，看见没？"],draw:["平手……嗅嗅。那发酵鱼一人一半"]},
- chief:{lose:["撤！整队都撤！","当了一百年头目，今晚头一回在手下面前输"],win:["看见没，小的们，这间拳馆的主人也不过如此","走，今晚整间拳馆随便吓！"],draw:["平手……谁说出去就赶出队伍"]},
- big_krahang:{lose:["我绕着这座寺飞了几百年，从没落过地……直到今晚"],win:["抬头看清楚，那不是云，是我的翅膀"]},
- big_mabong:{lose:["我的蹄声停了……今晚七个村子都能睡个好觉"],win:["跑吧……我让你先跑"]},
- big_krasue:{lose:["一千年了，今晚我才头一次觉得疼……"],win:["别闭眼……我就在那里等着"]},
- big_phiphong:{lose:["整片田野的火都灭了……从来没人做到过"],win:["要是在田里看见光，千万别跟过去……那就是我"]},
- big:{draw:["还没完……我可以再等一百年"]},
+ chief:{lose:["撤！整队都撤！","当了一百年头目，今晚头一回在手下面前输","小的们！…都跑哪儿去了"],win:["看见没，小的们，这间拳馆的主人也不过如此","走，今晚整间拳馆随便吓！","排好队！咱们要像赢家一样回家"],draw:["平手……谁说出去就赶出队伍"]},
+ big_krahang:{lose:["我绕着这座寺飞了几百年，从没落过地……直到今晚","这簸箕在你出生之前就编好了…今晚却碎了","风停了…我从没听过这样的寂静"],win:["抬头看清楚，那不是云，是我的翅膀","这个区的每一座屋顶，我都落过脚","刚才的风声…是我在笑"]},
+ big_mabong:{lose:["我的蹄声停了……今晚七个村子都能睡个好觉","从没有人追得上我…可你没有追，你站在那里等","够了…我的腿几百年前就想歇歇了"],win:["跑吧……我让你先跑","听见身后的蹄声了吗…我已经在你前面了","别眨眼，我已经跑过去三趟了"]},
+ big_krasue:{lose:["一千年了，今晚我才头一次觉得疼……","我的光头一回暗了下来…别告诉别的村子","帮我把灯关了…今晚我也想睡一觉"],win:["别闭眼……我就在那里等着","你一路跟着的那道光…就是我","一千年了，我还没吃饱"]},
+ big_phiphong:{lose:["整片田野的火都灭了……从来没人做到过","我的气味没了…只剩雨后泥土的味道","把我的火灭了，那就摸黑回家吧"],win:["要是在田里看见光，千万别跟过去……那就是我","这片田野里只有一盏光…你以为是谁点的","憋着气吧…我比你更能等"]},
+ big:{draw:["还没完……我可以再等一百年","天快亮了…算你走运"]},
  tani:{lose:["妾身的披肩全皱了！你得帮妾身熨平","妾身的头发全乱了！谁教你这么打的"],win:["嘻嘻，一片芭蕉鞘就够了","醒了别忘了去跟妾身的树道歉"],draw:["平手？那今晚就各睡各的吧"]},
  morphi:{lose:["等等等等！让我先翻翻书！","我的咒语只念错了一个字而已！","我的腰布要掉了！先停，先停！"],win:["看见没！七座寺的圣水可是真货！","我赢了！……我是真的赢了吧？"],draw:["平手？那这次的谢礼收一半就好"]}};
 {const _p=postBubble,last={};postBubble=function(op,res,seed){if(op&&op.grp==="ghost"){const big=op.gn&&op.gn.k2,k=big?"big_"+op.kind:/^boss_/.test(op.sprite||"")?"chief":op.kind,L=(GH_BUB[k]||{})[res]||(big?GH_BUB.big[res]:null);
