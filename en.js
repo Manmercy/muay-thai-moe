@@ -10210,7 +10210,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.602";
+const VERSION="1.91.603";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -20912,7 +20912,7 @@ EVENTS.push(
 
 /* v1.91.602 (Man, 30 Dec 2026, 18:56–18:59): Grandpa Chai becomes a person of his own — a famous camp and a man who hid behind a broom, the soldier he carried
    on a bicycle, the year he sent everybody away, the wife whose name comes first, the girl no camp would take, and the son who only wanted a father who asked.
-   Eight short scenes from year 1 to year 4, told by things and by other people (never by Kati missing him), five weeks apart at least.
+   Ten short scenes from year 1 to year 4, told by things and by other people (never by Kati missing him), five weeks apart at least.
    The canon behind them: project doc claude/character-bible-update-2026-12-30.md, part 1. Two threads are left open on purpose:
    the boy with the iced coffee is Arun of Yaksha (Arc 5), the girl of the postcards coaches the national team (Arc 6) — nobody says their names here. */
 const chAt=(G,prev,gap,at)=>!G.casual&&absWeek(G)>=at&&(!prev||!!(G.seenAbs&&G.seenAbs[prev]!=null&&gameWeek(G)>=G.seenAbs[prev]+gap));
@@ -20962,6 +20962,8 @@ EVENTS.push(
   {n:"nar",t:"He unfolds an old clipping. The headline shouts: 'Sirichai, the camp nobody wants to be matched with'. In the photo, fighters stand three rows deep."},
   {inject:G=>{const w=chWho(G,["mali","fah","rin","kati"]);return w==="mali"?[{n:"mali",f:"surprised",l:"casual",t:"Three rows~? Where did they all sleep"}]:w==="fah"?[{n:"fah",f:"surprised",l:"casual",t:"Three rows! Our camp used to be bigger than Golden Tiger!?"}]:w==="rin"?[{n:"rin",f:"surprised",l:"casual",t:"Forty-two people. …I counted twice"}]:w?[{n:"kati",f:"surprised",l:"casual",t:"Three rows! Grandpa never told me about this"}]:[];}},
   {n:"npc",who:"Old reporter",t:"In those days, half of them pulled out when they saw Sirichai on the match sheet. More than ten champions walked out of that gate."},
+  {n:"npc",who:"Old reporter",t:"When he was young he was sponsored to fight abroad, several times a year. He had friends in every school there was: judo, kung fu, boxing. Pictures with every big name of the day, too."},
+  {n:"coach",t:"Those pictures are in a crate under the stairs. He used them to prop up a table."},
   {n:"nar",t:"He turns to Grandpa's old cabinet. There's one cup in it, from a sports day."},
   {n:"coach",t:"Whoever won a title, he made them take the cup home to their mother. 'The one who washes your shorts should have it on her shelf.'"},
   {n:"npc",who:"Old reporter",t:"The day I came to interview him, a man with a ripped armpit was sweeping the yard. I asked if the owner was in. He said no, and handed me the other broom."},
@@ -21035,6 +21037,8 @@ EVENTS.push(
   mgF("Back then we were feeding fifteen fighters. At the end of every month your grandma took her necklace to the pawnshop. I held the umbrella."),
   mgF("I never hated Muay. I hated the pawnshop."),
   mgF("When the camp got famous, I called and asked how much he was making. He laughed. He said he'd got eight more kids."),
+  mgF("We used to own three plots on that riverbank. He signed one over to a friend who was in debt. He sold another to pay for somebody else's child's operation."),
+  mgF("I asked him why he never kept any for his own children and grandchildren. He said, 'Mine have rice to eat already.'"),
   mgF("The first time he had cancer, I told him I'd pay for the treatment. I asked for one thing: close the camp. …He nearly said yes. Your grandma stopped him."),
   {n:"nar",show:[],t:"What do you ask him?",choice:[
    {t:"\"So did you pay?\"",then:[mgF("…Of course I paid. He's my father. Don't tell anyone. I had them write 'anonymous' on the receipt.")]},
@@ -21047,6 +21051,39 @@ EVENTS.push(
   mgF("So I went and dropped it in our own mailbox, at five in the morning. Then I came back and pretended to be asleep."),
   mgF("…It's late. Have you done this month's books?"),
   {n:"nar",show:[],t:"You're an accountant. You know what that sentence means."}]},
+
+ /* 9 (v1.91.603, Man 19:21): his friends were everywhere and the funeral was told to nobody — the people who find out late. The one from Tokyo is the first of those who come back in Arc 5 */
+ {id:"ch_late",pri:2,look:"casual",bg:"camp_day",when:G=>chAt(G,"ch_dad2",8,100),steps:[
+  {n:"nar",t:"An old foreign man stands at the gate, back straight as a ruler, holding a box of sweets wrapped in cloth in both hands."},
+  {n:"npc",who:"Old foreign man",t:"…Chai."},
+  {n:"nar",t:"He holds out an old photograph. Two young men flat on their backs on a judo mat, laughing with every tooth showing."},
+  {n:"coach",t:"…That's Chai. From when he fought abroad."},
+  {n:"nar",t:"Kru Daeng points to the shelf. The old man walks up to Grandpa's picture, stands there a long while, and slowly sets the box of sweets down."},
+  {n:"npc",who:"Auntie Daeng",t:"I'm the only one he told. Three nights of prayers, a plain coffin, don't tell anybody. …'They'd only have to pay the bus fare,' he said."},
+  {n:"coach",t:"That's how they come, the ones who've only just heard. He's the fourth this year."},
+  {n:"npc",who:"Auntie Daeng",t:"The last night there was a man in an ironed shirt, stood outside the fence till morning. I took him some food. He said he was only passing by."},
+  {n:"nar",t:"The old man bows to Grandpa's picture, very low, and stays there.",choice:[
+   {t:"Ask him to sit down and eat with you",fx:chAll(3),then:[{n:"nar",t:"Auntie Daeng brings him a big bowl of khao soi. He looks at it, and slowly says something in Thai."}]},
+   {t:"Ask how he knew Grandpa",fx:chAll(3),then:[{n:"nar",t:"He doesn't understand, but he points at the bowl of rice on the table, and then back at Grandpa's picture."}]}]},
+  {n:"npc",who:"Old foreign man",t:"Eat… first."},
+  {n:"nar",t:"Kru Daeng looks the other way. The old man laughs, with tears running down to his chin."},
+  {inject:G=>mgIn(G,"rin")?[{n:"nar",t:"Before he leaves he writes something down for you. Rin holds her phone over it to translate."},{n:"rin",f:"happy",l:"casual",t:"It's an address in Tokyo. …The bottom line says, 'If you're hungry, come any time'"}]:[{n:"nar",t:"Before he leaves he writes down an address in Tokyo. The bottom line says, 'If you're hungry, come any time.'"}]}]},
+
+ /* 10 · two mistakes a page: the book of bowls. The core of Arcs 5–6 — everyone behind a bowl comes back when the big camps lean on his grandchild (project doc claude/m11-core-chai-friends.md) */
+ {id:"ch_book",pri:3,look:"casual",bg:"gym_night",when:G=>chAt(G,"ch_dad3",10,176),steps:[
+  {n:"nar",t:"You open Grandpa's ledger, the one your father said was wrong twice a page, and check it against the receipts one by one until two in the morning."},
+  {n:"nar",t:"Beside every mistake there's a tiny rice bowl, drawn in pencil."},
+  {n:"nar",t:"You're an accountant. You know these aren't mistakes. These are entries someone didn't want found."},
+  {n:"coach",t:"…So you've seen it. Anyone who came to him in trouble, he gave them everything he had. Then he drew a bowl where the name should go.",choice:[
+   {t:"\"Why didn't he write the names?\"",then:[{n:"coach",t:"He was afraid it would shame them."}]},
+   {t:"\"Did they ever pay it back?\"",then:[{n:"coach",t:"He never asked for it. 'If they ate their fill, that's enough.'"}]}]},
+  {n:"coach",t:"For some it was the bus fare. For some, school fees. One of them took a whole plot of land."},
+  {n:"nar",t:"You count the whole book. Two hundred and eleven bowls."},
+  {n:"nar",t:"You ask where they all are now."},
+  {n:"coach",t:"All over the world, I suppose. …Most of them don't even know he's gone."},
+  {n:"nar",show:[],t:"You text your father: 'Grandpa didn't make mistakes.' It says Read. No answer, not until almost three."},
+  {n:"npc",who:MGD,show:[],t:"…What does it come to?"},
+  {n:"nar",show:[],t:"You look at the total for a long time. Then you type back: 'Two hundred and eleven people.'"}]},
 
  /* 8 · a visitor at five in the morning */
  {id:"ch_dad3",pri:3,look:"train",bg:"gym",when:G=>chAt(G,"ch_dad2",10,166),steps:[

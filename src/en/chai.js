@@ -1,6 +1,6 @@
 /* v1.91.602 (Man, 30 Dec 2026, 18:56–18:59): Grandpa Chai becomes a person of his own — a famous camp and a man who hid behind a broom, the soldier he carried
    on a bicycle, the year he sent everybody away, the wife whose name comes first, the girl no camp would take, and the son who only wanted a father who asked.
-   Eight short scenes from year 1 to year 4, told by things and by other people (never by Kati missing him), five weeks apart at least.
+   Ten short scenes from year 1 to year 4, told by things and by other people (never by Kati missing him), five weeks apart at least.
    The canon behind them: project doc claude/character-bible-update-2026-12-30.md, part 1. Two threads are left open on purpose:
    the boy with the iced coffee is Arun of Yaksha (Arc 5), the girl of the postcards coaches the national team (Arc 6) — nobody says their names here. */
 const chAt=(G,prev,gap,at)=>!G.casual&&absWeek(G)>=at&&(!prev||!!(G.seenAbs&&G.seenAbs[prev]!=null&&gameWeek(G)>=G.seenAbs[prev]+gap));
@@ -50,6 +50,8 @@ EVENTS.push(
   {n:"nar",t:"He unfolds an old clipping. The headline shouts: 'Sirichai, the camp nobody wants to be matched with'. In the photo, fighters stand three rows deep."},
   {inject:G=>{const w=chWho(G,["mali","fah","rin","kati"]);return w==="mali"?[{n:"mali",f:"surprised",l:"casual",t:"Three rows~? Where did they all sleep"}]:w==="fah"?[{n:"fah",f:"surprised",l:"casual",t:"Three rows! Our camp used to be bigger than Golden Tiger!?"}]:w==="rin"?[{n:"rin",f:"surprised",l:"casual",t:"Forty-two people. …I counted twice"}]:w?[{n:"kati",f:"surprised",l:"casual",t:"Three rows! Grandpa never told me about this"}]:[];}},
   {n:"npc",who:"Old reporter",t:"In those days, half of them pulled out when they saw Sirichai on the match sheet. More than ten champions walked out of that gate."},
+  {n:"npc",who:"Old reporter",t:"When he was young he was sponsored to fight abroad, several times a year. He had friends in every school there was: judo, kung fu, boxing. Pictures with every big name of the day, too."},
+  {n:"coach",t:"Those pictures are in a crate under the stairs. He used them to prop up a table."},
   {n:"nar",t:"He turns to Grandpa's old cabinet. There's one cup in it, from a sports day."},
   {n:"coach",t:"Whoever won a title, he made them take the cup home to their mother. 'The one who washes your shorts should have it on her shelf.'"},
   {n:"npc",who:"Old reporter",t:"The day I came to interview him, a man with a ripped armpit was sweeping the yard. I asked if the owner was in. He said no, and handed me the other broom."},
@@ -123,6 +125,8 @@ EVENTS.push(
   mgF("Back then we were feeding fifteen fighters. At the end of every month your grandma took her necklace to the pawnshop. I held the umbrella."),
   mgF("I never hated Muay. I hated the pawnshop."),
   mgF("When the camp got famous, I called and asked how much he was making. He laughed. He said he'd got eight more kids."),
+  mgF("We used to own three plots on that riverbank. He signed one over to a friend who was in debt. He sold another to pay for somebody else's child's operation."),
+  mgF("I asked him why he never kept any for his own children and grandchildren. He said, 'Mine have rice to eat already.'"),
   mgF("The first time he had cancer, I told him I'd pay for the treatment. I asked for one thing: close the camp. …He nearly said yes. Your grandma stopped him."),
   {n:"nar",show:[],t:"What do you ask him?",choice:[
    {t:"\"So did you pay?\"",then:[mgF("…Of course I paid. He's my father. Don't tell anyone. I had them write 'anonymous' on the receipt.")]},
@@ -135,6 +139,39 @@ EVENTS.push(
   mgF("So I went and dropped it in our own mailbox, at five in the morning. Then I came back and pretended to be asleep."),
   mgF("…It's late. Have you done this month's books?"),
   {n:"nar",show:[],t:"You're an accountant. You know what that sentence means."}]},
+
+ /* 9 (v1.91.603, Man 19:21): his friends were everywhere and the funeral was told to nobody — the people who find out late. The one from Tokyo is the first of those who come back in Arc 5 */
+ {id:"ch_late",pri:2,look:"casual",bg:"camp_day",when:G=>chAt(G,"ch_dad2",8,100),steps:[
+  {n:"nar",t:"An old foreign man stands at the gate, back straight as a ruler, holding a box of sweets wrapped in cloth in both hands."},
+  {n:"npc",who:"Old foreign man",t:"…Chai."},
+  {n:"nar",t:"He holds out an old photograph. Two young men flat on their backs on a judo mat, laughing with every tooth showing."},
+  {n:"coach",t:"…That's Chai. From when he fought abroad."},
+  {n:"nar",t:"Kru Daeng points to the shelf. The old man walks up to Grandpa's picture, stands there a long while, and slowly sets the box of sweets down."},
+  {n:"npc",who:"Auntie Daeng",t:"I'm the only one he told. Three nights of prayers, a plain coffin, don't tell anybody. …'They'd only have to pay the bus fare,' he said."},
+  {n:"coach",t:"That's how they come, the ones who've only just heard. He's the fourth this year."},
+  {n:"npc",who:"Auntie Daeng",t:"The last night there was a man in an ironed shirt, stood outside the fence till morning. I took him some food. He said he was only passing by."},
+  {n:"nar",t:"The old man bows to Grandpa's picture, very low, and stays there.",choice:[
+   {t:"Ask him to sit down and eat with you",fx:chAll(3),then:[{n:"nar",t:"Auntie Daeng brings him a big bowl of khao soi. He looks at it, and slowly says something in Thai."}]},
+   {t:"Ask how he knew Grandpa",fx:chAll(3),then:[{n:"nar",t:"He doesn't understand, but he points at the bowl of rice on the table, and then back at Grandpa's picture."}]}]},
+  {n:"npc",who:"Old foreign man",t:"Eat… first."},
+  {n:"nar",t:"Kru Daeng looks the other way. The old man laughs, with tears running down to his chin."},
+  {inject:G=>mgIn(G,"rin")?[{n:"nar",t:"Before he leaves he writes something down for you. Rin holds her phone over it to translate."},{n:"rin",f:"happy",l:"casual",t:"It's an address in Tokyo. …The bottom line says, 'If you're hungry, come any time'"}]:[{n:"nar",t:"Before he leaves he writes down an address in Tokyo. The bottom line says, 'If you're hungry, come any time.'"}]}]},
+
+ /* 10 · two mistakes a page: the book of bowls. The core of Arcs 5–6 — everyone behind a bowl comes back when the big camps lean on his grandchild (project doc claude/m11-core-chai-friends.md) */
+ {id:"ch_book",pri:3,look:"casual",bg:"gym_night",when:G=>chAt(G,"ch_dad3",10,176),steps:[
+  {n:"nar",t:"You open Grandpa's ledger, the one your father said was wrong twice a page, and check it against the receipts one by one until two in the morning."},
+  {n:"nar",t:"Beside every mistake there's a tiny rice bowl, drawn in pencil."},
+  {n:"nar",t:"You're an accountant. You know these aren't mistakes. These are entries someone didn't want found."},
+  {n:"coach",t:"…So you've seen it. Anyone who came to him in trouble, he gave them everything he had. Then he drew a bowl where the name should go.",choice:[
+   {t:"\"Why didn't he write the names?\"",then:[{n:"coach",t:"He was afraid it would shame them."}]},
+   {t:"\"Did they ever pay it back?\"",then:[{n:"coach",t:"He never asked for it. 'If they ate their fill, that's enough.'"}]}]},
+  {n:"coach",t:"For some it was the bus fare. For some, school fees. One of them took a whole plot of land."},
+  {n:"nar",t:"You count the whole book. Two hundred and eleven bowls."},
+  {n:"nar",t:"You ask where they all are now."},
+  {n:"coach",t:"All over the world, I suppose. …Most of them don't even know he's gone."},
+  {n:"nar",show:[],t:"You text your father: 'Grandpa didn't make mistakes.' It says Read. No answer, not until almost three."},
+  {n:"npc",who:MGD,show:[],t:"…What does it come to?"},
+  {n:"nar",show:[],t:"You look at the total for a long time. Then you type back: 'Two hundred and eleven people.'"}]},
 
  /* 8 · a visitor at five in the morning */
  {id:"ch_dad3",pri:3,look:"train",bg:"gym",when:G=>chAt(G,"ch_dad2",10,166),steps:[

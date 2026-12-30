@@ -1,6 +1,6 @@
 /* v1.91.602 (Man, 30 Dec 2026, 18:56–18:59): Grandpa Chai becomes a person of his own — a famous camp and a man who hid behind a broom, the soldier he carried
    on a bicycle, the year he sent everybody away, the wife whose name comes first, the girl no camp would take, and the son who only wanted a father who asked.
-   Eight short scenes from year 1 to year 4, told by things and by other people (never by Kati missing him), five weeks apart at least.
+   Ten short scenes from year 1 to year 4, told by things and by other people (never by Kati missing him), five weeks apart at least.
    The canon behind them: project doc claude/character-bible-update-2026-12-30.md, part 1. Two threads are left open on purpose:
    the boy with the iced coffee is Arun of Yaksha (Arc 5), the girl of the postcards coaches the national team (Arc 6) — nobody says their names here. */
 const chAt=(G,prev,gap,at)=>!G.casual&&absWeek(G)>=at&&(!prev||!!(G.seenAbs&&G.seenAbs[prev]!=null&&gameWeek(G)>=G.seenAbs[prev]+gap));
@@ -50,6 +50,8 @@ EVENTS.push(
   {n:"nar",t:"他摊开一张旧剪报，头条大字写着“诗里猜，没人想对上的拳馆”，照片里的拳手站了整整三排"},
   {inject:G=>{const w=chWho(G,["mali","fah","rin","kati"]);return w==="mali"?[{n:"mali",f:"surprised",l:"casual",t:"三排耶～那要怎么睡啊"}]:w==="fah"?[{n:"fah",f:"surprised",l:"casual",t:"三排！我们拳馆以前比黄金虎还大吗！"}]:w==="rin"?[{n:"rin",f:"surprised",l:"casual",t:"四十二个人……我数了两遍"}]:w?[{n:"kati",f:"surprised",l:"casual",t:"三排！爷爷从来没跟我说过"}]:[];}},
   {n:"npc",who:"老记者",t:"那时候，在对阵单上看到诗里猜的名字，有一半人会退赛。从这扇门走出去的冠军有十几个"},
+  {n:"npc",who:"老记者",t:"他年轻时拿资助出国比赛，一年好几趟。每个流派都有朋友，柔道、中国功夫、拳击。跟那个年代的名人，也几乎都有合照"},
+  {n:"coach",t:"那些照片都在楼梯下的箱子里，他拿来垫桌脚"},
   {n:"nar",t:"大叔转头看爷爷的旧柜子，里面只有一座运动会的奖杯"},
   {n:"coach",t:"谁拿了冠军，他就叫谁把奖杯带回家给妈妈，说“替你洗拳裤的人，家里才该摆着它”"},
   {n:"npc",who:"老记者",t:"我来采访那天，有个腋下破了洞的人在扫院子。我问馆主在不在，他说不在，然后递给我另一把扫帚"},
@@ -123,6 +125,8 @@ EVENTS.push(
   mgF("那时候我们家要养十五个拳手，每到月底，你奶奶就拿项链去当铺，我负责撑伞"),
   mgF("我不是讨厌泰拳，我讨厌的是当铺"),
   mgF("拳馆出名以后，我打电话问他赚了多少。他笑了，说又多了八个孩子"),
+  mgF("河边那块地，我们家本来有三块。一块他过户给朋友去还债，另一块卖了，给别人的孩子付手术费"),
+  mgF("我问他为什么不留点给自己的儿孙，他说“我的儿孙有饭吃了”"),
   mgF("他第一次得癌症那年，我说治疗费我来出，只求他一件事，把拳馆关了……他差点就答应了，要不是你奶奶拦着"),
   {n:"nar",show:[],t:"要问爸爸什么？",choice:[
    {t:"“那你付了吗”",then:[mgF("……付了啊，那是我爸。别说出去，收据上我让人家写“不愿具名者”")]},
@@ -135,6 +139,39 @@ EVENTS.push(
   mgF("所以我自己把信投进了家门口的信箱，凌晨五点。然后回来装睡"),
   mgF("……很晚了，这个月的账记了吗"),
   {n:"nar",show:[],t:"你是会计，你知道那句话是什么意思"}]},
+
+ /* 9 (v1.91.603, Man 19:21): his friends were everywhere and the funeral was told to nobody — the people who find out late. The one from Tokyo is the first of those who come back in Arc 5 */
+ {id:"ch_late",pri:2,look:"casual",bg:"camp_day",when:G=>chAt(G,"ch_dad2",8,100),steps:[
+  {n:"nar",t:"一位外国老人站在拳馆门口，背挺得像尺子一样直，双手捧着一盒用布包着的点心"},
+  {n:"npc",who:"外国老人",t:"……猜"},
+  {n:"nar",t:"他递来一张旧照片，两个年轻人仰面躺在柔道垫上，笑得牙齿全露了出来"},
+  {n:"coach",t:"……那是猜哥，他在国外打拳的时候"},
+  {n:"nar",t:"丹师傅指了指供架。老人走到爷爷的照片前，站了很久，才慢慢放下那盒点心"},
+  {n:"npc",who:"阿丹姨",t:"他只交代了我一个人，念经三晚就好，棺材用普通的，谁都别通知……他说“人家还得花车费赶来”"},
+  {n:"coach",t:"刚知道消息的人都是这样来的，他是今年第四个了"},
+  {n:"npc",who:"阿丹姨",t:"最后一晚，有个衬衫熨得笔挺的人在围篱外站了一整夜。我端饭给他，他说只是路过"},
+  {n:"nar",t:"老人对着爷爷的照片深深鞠躬，久久没有起身",choice:[
+   {t:"请他坐下来一起吃饭",fx:chAll(3),then:[{n:"nar",t:"阿丹姨端来一大碗咖喱面，他看着碗，慢慢说出几个泰语字"}]},
+   {t:"问他怎么认识爷爷的",fx:chAll(3),then:[{n:"nar",t:"他听不懂，却指了指桌上的饭碗，又指回爷爷的照片"}]}]},
+  {n:"npc",who:"外国老人",t:"先……吃……饭"},
+  {n:"nar",t:"丹师傅把脸转开。老人笑了，眼泪却一直流到下巴"},
+  {inject:G=>mgIn(G,"rin")?[{n:"nar",t:"临走前，他写了张纸条，琳用手机对着翻译"},{n:"rin",f:"happy",l:"casual",t:"是东京的地址……最下面写着“饿了，随时来”"}]:[{n:"nar",t:"临走前，他写下一个东京的地址，最下面一行的意思是“饿了，随时来”"}]}]},
+
+ /* 10 · two mistakes a page: the book of bowls. The core of Arcs 5–6 — everyone behind a bowl comes back when the big camps lean on his grandchild (project doc claude/m11-core-chai-friends.md) */
+ {id:"ch_book",pri:3,look:"casual",bg:"gym_night",when:G=>chAt(G,"ch_dad3",10,176),steps:[
+  {n:"nar",t:"你翻开爷爷的账本，就是爸爸说一页错两处的那本，一张一张对着收据，一直对到凌晨两点"},
+  {n:"nar",t:"每一处错误旁边，都用铅笔画着一个小小的饭碗"},
+  {n:"nar",t:"你是会计，你知道这不是记错，是不想让人知道的记法"},
+  {n:"coach",t:"……还是被你看出来了。谁有难处来找他，他就全给出去，然后画个碗代替名字",choice:[
+   {t:"“为什么不写名字”",then:[{n:"coach",t:"他怕人家难堪"}]},
+   {t:"“那他们有还吗”",then:[{n:"coach",t:"他从来不讨，只说“人家吃饱了就够了”"}]}]},
+  {n:"coach",t:"有的是车费，有的是学费，还有一个拿走了一整块地"},
+  {n:"nar",t:"你数完整本账，一共两百一十一个碗"},
+  {n:"nar",t:"你问他们现在都在哪里"},
+  {n:"coach",t:"大概全世界都有吧……大部分人连他已经不在了都不知道"},
+  {n:"nar",show:[],t:"你给爸爸发了条消息：“爷爷没有记错。”显示已读，却没有回复，直到快凌晨三点"},
+  {n:"npc",who:MGD,show:[],t:"……加起来一共多少"},
+  {n:"nar",show:[],t:"你盯着总数看了很久，然后回了一句：“两百一十一个人”"}]},
 
  /* 8 · a visitor at five in the morning */
  {id:"ch_dad3",pri:3,look:"train",bg:"gym",when:G=>chAt(G,"ch_dad2",10,166),steps:[

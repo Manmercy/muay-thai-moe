@@ -10210,7 +10210,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.602";
+const VERSION="1.91.603";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -20912,7 +20912,7 @@ EVENTS.push(
 
 /* v1.91.602 (Man, 30 Dec 2026, 18:56–18:59): Grandpa Chai becomes a person of his own — a famous camp and a man who hid behind a broom, the soldier he carried
    on a bicycle, the year he sent everybody away, the wife whose name comes first, the girl no camp would take, and the son who only wanted a father who asked.
-   Eight short scenes from year 1 to year 4, told by things and by other people (never by Kati missing him), five weeks apart at least.
+   Ten short scenes from year 1 to year 4, told by things and by other people (never by Kati missing him), five weeks apart at least.
    The canon behind them: project doc claude/character-bible-update-2026-12-30.md, part 1. Two threads are left open on purpose:
    the boy with the iced coffee is Arun of Yaksha (Arc 5), the girl of the postcards coaches the national team (Arc 6) — nobody says their names here. */
 const chAt=(G,prev,gap,at)=>!G.casual&&absWeek(G)>=at&&(!prev||!!(G.seenAbs&&G.seenAbs[prev]!=null&&gameWeek(G)>=G.seenAbs[prev]+gap));
@@ -20962,6 +20962,8 @@ EVENTS.push(
   {n:"nar",t:"古い切り抜きを広げる。大見出しは「シリチャイ、誰も当たりたくないジム」。写真には、選手が三列に並んでいた"},
   {inject:G=>{const w=chWho(G,["mali","fah","rin","kati"]);return w==="mali"?[{n:"mali",f:"surprised",l:"casual",t:"三列も～？ みんなどうやって寝てたんですか"}]:w==="fah"?[{n:"fah",f:"surprised",l:"casual",t:"三列！ うちって昔、黄金虎より大きかったの！？"}]:w==="rin"?[{n:"rin",f:"surprised",l:"casual",t:"四十二人です。…二回数えました"}]:w?[{n:"kati",f:"surprised",l:"casual",t:"三列も！ おじいちゃん、そんな話してくれませんでした"}]:[];}},
   {n:"npc",who:"元記者のおじさん",t:"あの頃は、対戦表にシリチャイの名前を見ると、半分は棄権したもんだ。この門から王者が十人以上出ていった"},
+  {n:"npc",who:"元記者のおじさん",t:"若い頃は支援を受けて、年に何度も外国へ試合に行ってた。柔道、中国拳法、ボクシング、どの流派にも友だちがいた。当時の有名人との写真もひととおりある"},
+  {n:"coach",t:"その写真なら階段の下の箱の中だ。じいさん、テーブルの脚の下に敷いてたぞ"},
   {n:"nar",t:"おじさんがじいさんの古い棚を見た。中には運動会のカップがひとつきり"},
   {n:"coach",t:"王者になったやつには、カップを母親に持って帰らせた。「パンツを洗ってくれる人の家に飾るもんだ」とな"},
   {n:"npc",who:"元記者のおじさん",t:"取材に来た日、脇の破れたシャツの男が庭を掃いてた。会長はいるかと聞いたら、いないと言って、もう一本のほうきをよこした"},
@@ -21035,6 +21037,8 @@ EVENTS.push(
   mgF("あの頃うちは十五人の選手を食わせてた。月末になると、ばあさんがネックレスを質に入れに行く。傘を差すのは父さんの役目だった"),
   mgF("父さんはムエタイが嫌いだったんじゃない。質屋が嫌いだったんだ"),
   mgF("ジムが有名になった頃、いくら儲かってるんだと電話で聞いた。笑ってな、「子どもが八人増えた」だと"),
+  mgF("川沿いの土地は、もとは三区画あった。一つは借金を抱えた友だちに譲った。もう一つは売って、よその子の手術代にした"),
+  mgF("どうして自分の子や孫に残してやらないんだと聞いた。「うちのは、もう飯が食えてる」だと"),
   mgF("最初に癌になった年、治療費は俺が出すと言った。ひとつだけ頼んだ。ジムを閉めてくれとな。…じいさんはうなずきかけた。ばあさんが止めなければ"),
   {n:"nar",show:[],t:"父さんに何を聞く？",choice:[
    {t:"「それで、払ったの」",then:[mgF("…払ったさ。親だからな。誰にも言うなよ。領収書には「匿名希望」と書いてもらった")]},
@@ -21047,6 +21051,39 @@ EVENTS.push(
   mgF("だから父さんが自分で、うちの郵便受けに入れた。朝の五時にな。それから戻って寝たふりをした"),
   mgF("…もう遅い。今月の帳簿はつけたか"),
   {n:"nar",show:[],t:"あなたは会計士だ。その一言の意味は、わかる"}]},
+
+ /* 9 (v1.91.603, Man 19:21): his friends were everywhere and the funeral was told to nobody — the people who find out late. The one from Tokyo is the first of those who come back in Arc 5 */
+ {id:"ch_late",pri:2,look:"casual",bg:"camp_day",when:G=>chAt(G,"ch_dad2",8,100),steps:[
+  {n:"nar",t:"ジムの門の前に、外国の老人が立っている。背筋は定規のようにまっすぐ。両手で、風呂敷に包んだ菓子折りを持っている"},
+  {n:"npc",who:"外国の老人",t:"…チャイ"},
+  {n:"nar",t:"老人が古い写真を差し出した。柔道の畳に若い男が二人、大の字に寝ころんで、歯をぜんぶ見せて笑っている"},
+  {n:"coach",t:"…チャイの兄貴だ。外国で試合してた頃のな"},
+  {n:"nar",t:"クルー・デーンが棚を指さした。老人はじいさんの写真の前まで歩き、長いこと立っていた。それから、そっと菓子折りを置いた"},
+  {n:"npc",who:"デーンおばさん",t:"頼まれたのは、あたし一人。お経は三晩でいい、棺は普通のでいい、誰にも知らせるなって。…「みんな、電車賃がかかるだろ」ですって"},
+  {n:"coach",t:"知らせが遅れて届いたやつは、みんなこうして来る。今年で四人目だ"},
+  {n:"npc",who:"デーンおばさん",t:"最後の晩にね、きちんとアイロンかけたシャツの人が、柵の外に一晩じゅう立ってたの。ごはん持ってったら、通りかかっただけですって"},
+  {n:"nar",t:"老人はじいさんの写真に深く頭を下げ、そのまま動かない",choice:[
+   {t:"一緒に食べていくよう誘う",fx:chAll(3),then:[{n:"nar",t:"デーンおばさんが、カオソーイを大盛りで出した。老人は丼を見て、ゆっくりとタイ語を口にした"}]},
+   {t:"じいさんとどう知り合ったのか聞く",fx:chAll(3),then:[{n:"nar",t:"言葉は通じない。けれど食卓の茶碗を指さし、それからじいさんの写真を指さした"}]}]},
+  {n:"npc",who:"外国の老人",t:"まず…飯を…食え"},
+  {n:"nar",t:"クルー・デーンが顔をそむけた。老人は笑っている。涙があごまで伝っているのに"},
+  {inject:G=>mgIn(G,"rin")?[{n:"nar",t:"帰る前に、何かを一枚書いてくれた。リンがスマホをかざして翻訳する"},{n:"rin",f:"happy",l:"casual",t:"東京の住所です。…一番下に「腹が減ったら、いつでも来なさい」と書いてあります"}]:[{n:"nar",t:"帰る前に、東京の住所を一枚書いてくれた。一番下の行には「腹が減ったら、いつでも来なさい」とある"}]}]},
+
+ /* 10 · two mistakes a page: the book of bowls. The core of Arcs 5–6 — everyone behind a bowl comes back when the big camps lean on his grandchild (project doc claude/m11-core-chai-friends.md) */
+ {id:"ch_book",pri:3,look:"casual",bg:"gym_night",when:G=>chAt(G,"ch_dad3",10,176),steps:[
+  {n:"nar",t:"父さんが「一ページに二か所間違ってる」と言った、じいさんの帳簿を開く。領収書と一枚ずつ照らし合わせて、午前二時になった"},
+  {n:"nar",t:"間違いの横には必ず、鉛筆で小さな茶碗が描いてある"},
+  {n:"nar",t:"あなたは会計士だ。これは書き間違いじゃない。誰にも知られたくない書き方だ"},
+  {n:"coach",t:"…気づいちまったか。困ったやつが来ると、あるだけ渡しちまう。それで名前の代わりに、茶碗を描いといたんだ",choice:[
+   {t:"「どうして名前を書かなかったの」",then:[{n:"coach",t:"恥をかかせたくなかったんだ"}]},
+   {t:"「返してもらえたの」",then:[{n:"coach",t:"一度も催促せんかった。「腹いっぱい食えたなら、それでいい」とな"}]}]},
+  {n:"coach",t:"電車賃のやつも、学費のやつもいた。一人は土地を丸ごと持ってった"},
+  {n:"nar",t:"帳簿を最後まで数えた。茶碗は二百十一"},
+  {n:"nar",t:"みんな今どこにいるのか、とあなたは聞いた"},
+  {n:"coach",t:"世界中じゃないか。…ほとんどのやつは、死んだことも知らん"},
+  {n:"nar",show:[],t:"父さんにメッセージを送った。「じいさんは間違えてなかった」。既読はついたが、返事はない。三時近くまで"},
+  {n:"npc",who:MGD,show:[],t:"…合計でいくらになった"},
+  {n:"nar",show:[],t:"あなたは合計を長いこと見つめてから、こう返した。「二百十一人」"}]},
 
  /* 8 · a visitor at five in the morning */
  {id:"ch_dad3",pri:3,look:"train",bg:"gym",when:G=>chAt(G,"ch_dad2",10,166),steps:[
