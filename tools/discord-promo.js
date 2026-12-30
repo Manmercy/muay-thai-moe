@@ -1,7 +1,7 @@
 /* Man (30 Dec 2026): "a room on Discord to hand out codes, and a room that promotes the friend code, the ranks and the daily gift, once a week".
-   The Coach Daeng bot makes the two rooms if they are missing (a room whose name already has the word is used as it is), then posts one topic a week from discord/promo.json, in turn.
+   The Coach Daeng bot makes the two rooms if they are missing (a room whose name already has the word is used as it is), then posts one topic every two or three days from discord/promo.json, in turn (Man, 30 Dec 23:10).
      node tools/discord-promo.js rooms   makes the rooms only
-     node tools/discord-promo.js post    this week's topic; does nothing if one went out in the last six days
+     node tools/discord-promo.js post    the next topic; does nothing if one went out in the last two days
      node tools/discord-promo.js show    prints the three posts, sends nothing
    No @everyone. What went out last is kept in discord/promo-state.json. Needs DISCORD_COACH_APP (the bot's token, in the repository's secrets). */
 const fs=require('fs'),path=require('path'),ROOT=path.join(__dirname,'..'),F=n=>path.join(ROOT,'discord',n),read=(n,d)=>{try{return JSON.parse(fs.readFileSync(F(n),'utf8'));}catch(e){if(d)return d;throw e;}};
@@ -17,7 +17,7 @@ async function rooms(){const g=(await api('GET','/users/@me/guilds'))[0],me=awai
   const ow=[{id:g.id,type:0,deny:String(2048),allow:String((1n<<35n)|(1n<<38n))},{id:me.id,type:1,allow:String(1024|2048|16384|32768|65536|8192|64)}];
   for(const R of P.rooms){let c=all.find(c=>(c.type===0||c.type===5)&&c.name.includes(R.find));if(c)console.log('room already there: '+c.name);else{c=await api('POST','/guilds/'+g.id+'/channels',{name:R.name,type:0,parent_id:parent,topic:R.topic,permission_overwrites:ow});console.log('made room '+c.name);await sleep(500);}out[R.key]=c.id;}
   return out;}
-async function post(){const S=read('promo-state.json',{i:-1,at:0});if(Date.now()-S.at<6*DAY){console.log('one went out this week already');return;}
+async function post(){const S=read('promo-state.json',{i:-1,at:0});if(Date.now()-S.at<1.7*DAY){console.log('one went out less than two days ago');return;}
   const L=P.posts.filter(x=>x.on!==false),o=L[(S.i+1)%L.length],r=await rooms(),m=await api('POST','/channels/'+r.promo+'/messages',body(o));
   if(o.thread){try{await api('POST','/channels/'+r.promo+'/messages/'+m.id+'/threads',{name:o.thread,auto_archive_duration:10080});}catch(e){console.log('no thread: '+e.message.slice(0,120));}}
   fs.writeFileSync(F('promo-state.json'),JSON.stringify({i:P.posts.indexOf(o),key:o.key,at:Date.now()},null,1)+'\n');console.log('posted '+o.key);}

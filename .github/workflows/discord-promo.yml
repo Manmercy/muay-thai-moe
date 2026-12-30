@@ -1,10 +1,10 @@
-name: Discord weekly promo (Coach Daeng)
-# Man (30 Dec 2026): two rooms (codes, free things) and one post a week about what players get: friend codes, chat ranks, the daily gift.
-# Saturday 11:07 Thailand, tried again 13:37 (GitHub sometimes skips a run; the script posts once a week at most). Runs once by itself when discord/promo-run.txt changes on main.
+name: Discord promo (Coach Daeng)
+# Man (30 Dec 2026): two rooms (codes, free things) and one post every two or three days about what players get (30 Dec, 23:10).
+# Tuesday, Thursday and Saturday 11:07 Thailand, tried again 13:37 (GitHub sometimes skips a run; the script posts once in two days at most). Runs once by itself when discord/promo-run.txt changes on main.
 on:
   schedule:
-    - cron: '7 4 * * 6'
-    - cron: '37 6 * * 6'
+    - cron: '7 4 * * 2,4,6'
+    - cron: '37 6 * * 2,4,6'
   push:
     branches: [main]
     paths: ['discord/promo-run.txt']
@@ -35,6 +35,6 @@ jobs:
             git config user.name "Coach Daeng bot"
             git config user.email "actions@users.noreply.github.com"
             git add -- discord/promo-state.json
-            git commit -m "Discord bot: weekly promo posted"
+            git commit -m "Discord bot: promo posted"
             for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
           fi
