@@ -17,7 +17,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');con
      const rt=document.querySelector('#roadtrip');if(rt){for(const k of ['skip','go']){const e=rt.querySelector('[data-rd='+k+']:not([disabled])');if(e){e.click();return 'road';}}return 'road';}
      if(UI.fight){const U=UI.fight;if(U.stage==='pre'){beginFight(true);return 'fight';}if(U.stage==='done'){ACT.fdone({});return 'fight';}return 'fight';}
      if(UI.modal){const t=UI.modal.type;if(t==='winpop'&&UI.winNext){const f=UI.winNext;UI.winNext=null;UI.modal=null;f();return 'winpop';}if(t==='report'){return 'report';}UI.modal=null;render();return 'modal:'+t;}return 'idle';});
-    seen[s]=(seen[s]||0)+1;if(s==='report')return {end:'report',seen};if(s==='idle'){if(++idle>14)return {end:'idle',seen};await p.waitForTimeout(150);}else idle=0;if(/road|fight|montage/.test(s))await p.waitForTimeout(110);}return {end:'stuck',seen};};
+    seen[s]=(seen[s]||0)+1;if(s==='report')return {end:'report',seen};if(s==='idle'){if(++idle>14)return {end:'idle',seen};await p.waitForTimeout(150);}else idle=0;if(/road|fight|montage/.test(s))await p.waitForTimeout(110);}console.log('  stuck on',JSON.stringify(seen),await p.evaluate(()=>[UI.modal&&UI.modal.type,UI.scene&&JSON.stringify(UI.scene.cur).slice(0,300),UI.scene&&UI.scene.i,UI.scene&&UI.scene.steps.length,UI.fight&&UI.fight.stage]));return {end:'stuck',seen};};
 
  /* 1. the demo: two trips, one week each, and the week is still open after each */
  await load(1);let a=await st();await go('uttaradit');await shot('1_who');const txt=await p.evaluate(()=>document.querySelector('.rm-go').innerText.replace(/\s+/g,' '));await p.click('.rm-go');await p.waitForTimeout(900);let s=await st();
