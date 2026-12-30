@@ -1,0 +1,14 @@
+/* ================= v1.91.606 (Man, 30 Dec: "that player tapped the demo five times and it would not open"): on iPhones older than iOS 16.4 the four-region chapter could not start from its opening until 1.91.605. =================
+   Those phones cannot read a regular expression that looks behind, so the same check finds them now. Camps already running on one get a letter: it opens now, sorry, some star dust. Everybody else never sees it.
+   Decided once per save, the first time this version runs it: a camp started after the repair has nothing to be sorry for. No new letters after 13 Jan */
+const RGOLD={to:Date.UTC(2027,0,13,17),gift:60};
+const rgOldPhone=(()=>{try{new RegExp("(?<"+"=a)b");return false;}catch(e){return true;}})();
+function rgOldTick(){if(!rgOldPhone||typeof G==="undefined"||!G||!G.player||G.casual||G.trial||G.demo||G.ended||UI.title||UI.scene||UI.fight||UI.creator)return;const F=G.flags=G.flags||{};if(F.rgfix||!trialOn())return;
+  if(Date.now()>=RGOLD.to||!((G.season||1)>1||G.week>=3)){F.rgfix=-1;return;}
+  F.rgfix=1;addMail(G,{kind:"event",ev:"rgfix",from:"丹师傅",title:"四地区之战现在能进了",body:"四地区之战开放那天，有些手机怎么点都进不去。是我不好，对不住了。\n\n现在修好了，再点一次试试吧。我还放了些星屑给你。"});save();popT("rgfix_mail",{});if(!UI.modal)render();}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")rgOldTick();}catch(e){}},5000);
+{const _a=evMailAct;evMailAct=function(m){if(!m||m.ev!=="rgfix")return _a(m);return `${m.done?"":`<button class="btn primary" data-act="rgotake">领取 ✦${RGOLD.gift}</button>`}<button class="btn ${m.done?"primary":""}" data-act="rgogo">试玩四地区之战 ▸</button>`;};}
+/* the gift, once; trying the demo takes it along */
+function rgOldTake(){const m=(G.mail||[]).find(x=>x.ev==="rgfix"&&!x.done);if(!m)return false;m.done=true;G.dust=(G.dust||0)+RGOLD.gift;save();return true;}
+Object.assign(ACT,{rgotake:()=>{if(!rgOldTake())return;popT("rgfix_take",{go:0});AU.sfx("gift");render();toast(`获得星屑 ✦ ${RGOLD.gift}`);},
+  rgogo:()=>{const got=rgOldTake();popT("rgfix_take",{go:1});save();UI.modal=null;UI.trFrom="fixmail";twGo("trial");if(got)toast(`获得星屑 ✦ ${RGOLD.gift}`);}});

@@ -10215,7 +10215,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.605";
+const VERSION="1.91.606";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -14545,7 +14545,7 @@ let MAILN=0;
 function addMail(G,m){if(typeof casualOn==="function"&&casualOn(G))return m;/* v1.91.418 (Man): no letters in Quick Mode */G.mail=G.mail||[];m.id="m"+G.week+"_"+(++MAILN)+"_"+Math.floor(Math.random()*1e4);m.wk=G.week;m.season=G.season||1;if(m.exp!=null)m.expAbs=gameWeek(G)+(m.exp-G.week);m.read=false;G.mail.unshift(m);for(let i=G.mail.length-1;G.mail.length>40&&i>=0;i--)if(!mailKeep(G.mail[i]))G.mail.splice(i,1);if(G.mail.length>60)G.mail=G.mail.slice(0,60);return m;}
 /* v1.91.165 (Man): a daily/weekly event letter whose fight can no longer be taken (played today, or the event window has closed) settles as done — no blinking frame, no red dot, no badge */
 function evSettle(m){if(m&&!m.done&&m.kind==="event"&&((m.ev==="tuy"&&typeof tuyReady==="function"&&!tuyReady(G))||(m.ev==="thief"&&typeof thiefReady==="function"&&!thiefReady(G))))m.done=true;return m;}
-const mailOpen=m=>(evSettle(m),!m.done)&&!m.expired&&(["take","pay","quiz","quest","camp","pduel"].includes(m.kind)||(m.kind==="spb"&&m.psp)||(m.kind==="dm"&&dmOfferOn(G))||(m.kind==="lg"&&leagueOn(G)&&!((G.spTut||{}).league&&ladMS(G).best))||(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow"||m.ev==="xdraw")));
+const mailOpen=m=>(evSettle(m),!m.done)&&!m.expired&&(["take","pay","quiz","quest","camp","pduel"].includes(m.kind)||(m.kind==="spb"&&m.psp)||(m.kind==="dm"&&dmOfferOn(G))||(m.kind==="lg"&&leagueOn(G)&&!((G.spTut||{}).league&&ladMS(G).best))||(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow"||m.ev==="xdraw"||m.ev==="rgfix")));
 /* v1.91.32: the player may delete letters — never an event invitation, and only once a letter no longer waits on an answer */
 function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&(m.ev==="loy"||m.ev==="xmas"))return "event";if(m.bk&&!m.done)return "event";if(m.lg)return "event";if(m.done||m.expired)return "";if(mailOpen(m))return "act";
   if(m.kind==="lotto"){try{const [s,i]=String(m.draw).split("_").map(Number),d=lottoSt(G).draws.find(x=>x.season===s&&x.i===i);return d&&d.res&&!d.done?"act":"";}catch(e){return "";}}
@@ -14553,7 +14553,7 @@ function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&(m.ev==="l
 const mailDelN=()=>(G.mail||[]).filter(m=>m.read&&!mailKeep(m)).length;
 /* v1.91.583 (Man, 29 Dec: "event letters can be deleted, and a week or two on show is enough, so they don't get in the way of the normal game") — any event letter can be deleted on its own
    (only a gift not taken yet is held back); the "delete all read" button still leaves them. What was opened is played from Settings, like an event opened with its code. */
-const evDelOK=m=>!!m&&m.kind==="event"&&!(["dress","kongka","xgrt"].includes(m.ev)&&!m.done)&&!(m.ev==="xdraw"&&xdOwes());
+const evDelOK=m=>!!m&&m.kind==="event"&&!(["dress","kongka","xgrt","rgfix"].includes(m.ev)&&!m.done)&&!(m.ev==="xdraw"&&xdOwes());
 function mailDel(ids,one){const S=new Set(ids);const n0=(G.mail||[]).length;G.mail=(G.mail||[]).filter(m=>!S.has(m.id)||(!(one&&evDelOK(m))&&mailKeep(m)));return n0-G.mail.length;}
 /* not interested = not sent again this time round: the krathong thieves for this year, Kru Nuch's reminder for this Christmas */
 function evDelNote(m){if(!evDelOK(m))return;const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G);if(L&&m.ev==="thief")L.noThief=G.season||1;if(L&&m.ev==="tuy")L.noTuy=todayStr().slice(0,4);if(X&&m.ev==="xrem")X.noRem=xmasYr();
@@ -32108,6 +32108,21 @@ Object.assign(ACT,{xdopen:async()=>{if(!XD){toast("名簿を開いています�
   xdget:()=>{const S=xdSt();if(!xdOwes()||!S.seen)return;S.got=1;popT("xdraw_prize",{me:S.me});
     if(S.me==="w"){if(!G.flags.xbest){G.flags.xbest=1;G.flags.xbpick=(G.flags.xbpick||0)+1;}xdSettle();save();AU.sfx("champ");if(G.flags.xbpick)UI.modal={type:"xbpick"};else UI.modal=null;render();return;}
     G.dust=(G.dust||0)+XDRAW.gift;xdSettle();save();AU.sfx("gift");UI.modal=null;render();toast(`星のかけら ✦ ${XDRAW.gift}週到達 · ガチャ3回`);}});
+
+/* ================= v1.91.606 (Man, 30 Dec: "that player tapped the demo five times and it would not open"): on iPhones older than iOS 16.4 the four-region chapter could not start from its opening until 1.91.605. =================
+   Those phones cannot read a regular expression that looks behind, so the same check finds them now. Camps already running on one get a letter: it opens now, sorry, some star dust. Everybody else never sees it.
+   Decided once per save, the first time this version runs it: a camp started after the repair has nothing to be sorry for. No new letters after 13 Jan */
+const RGOLD={to:Date.UTC(2027,0,13,17),gift:60};
+const rgOldPhone=(()=>{try{new RegExp("(?<"+"=a)b");return false;}catch(e){return true;}})();
+function rgOldTick(){if(!rgOldPhone||typeof G==="undefined"||!G||!G.player||G.casual||G.trial||G.demo||G.ended||UI.title||UI.scene||UI.fight||UI.creator)return;const F=G.flags=G.flags||{};if(F.rgfix||!trialOn())return;
+  if(Date.now()>=RGOLD.to||!((G.season||1)>1||G.week>=3)){F.rgfix=-1;return;}
+  F.rgfix=1;addMail(G,{kind:"event",ev:"rgfix",from:"クルー・デーン",title:"四地方の戦い、もう入れるぞ",body:"四地方の戦いが始まった日、一部のスマホでは何度押しても入れなかった。すまなかったな。\n\nもう直したから、もう一度試してくれ。星のかけらも入れておいた。"});save();popT("rgfix_mail",{});if(!UI.modal)render();}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")rgOldTick();}catch(e){}},5000);
+{const _a=evMailAct;evMailAct=function(m){if(!m||m.ev!=="rgfix")return _a(m);return `${m.done?"":`<button class="btn primary" data-act="rgotake">受け取る ✦${RGOLD.gift}</button>`}<button class="btn ${m.done?"primary":""}" data-act="rgogo">四地方の体験版へ ▸</button>`;};}
+/* the gift, once; trying the demo takes it along */
+function rgOldTake(){const m=(G.mail||[]).find(x=>x.ev==="rgfix"&&!x.done);if(!m)return false;m.done=true;G.dust=(G.dust||0)+RGOLD.gift;save();return true;}
+Object.assign(ACT,{rgotake:()=>{if(!rgOldTake())return;popT("rgfix_take",{go:0});AU.sfx("gift");render();toast(`星のかけら ✦ ${RGOLD.gift}`);},
+  rgogo:()=>{const got=rgOldTake();popT("rgfix_take",{go:1});save();UI.modal=null;UI.trFrom="fixmail";twGo("trial");if(got)toast(`星のかけら ✦ ${RGOLD.gift}`);}});
 
 /* ================= v1.91.568 (Man, 28 Dec 2026): "are the building and staff pages pretty, easy, and fun when you press upgrade? if not, fix them" · "let players hire a seller for the offline shop and decide what kind of person they want" =================
    They were rows of text with 16-pixel icons, while the camp's real buildings only ever stood in the camp picture, and the people were below the fold.

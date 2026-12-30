@@ -14254,7 +14254,7 @@
  "การ์ดสีดำใบใหม่": "A new black card",
  "(ไม่มีชื่อผู้ส่ง)": "(no sender)",
  ">เริ่มไฟนอล ▸</button></div>": ">Start the final ▸</button></div>",
- "\n      <div class=\"mfoot\"><button class=\"btn\" data-act=\"closeModal\">ไว้ก่อน</button><button class=\"btn primary\" data-act=\"rgfgo\" ": "\n      <div class=\"mfoot\"><button class=\"btn\" data-act=\"closeModal\">Not yet</button><button class=\"btn primary\" data-act=\"rgfgo\" ",
+ "\n      <div class=\"mfoot\"><button class=\"btn\" data-act=\"closeModal\">ไว้ก่อน</button><button class=\"btn primary\" data-act=\"rgogo\" ": "\n      <div class=\"mfoot\"><button class=\"btn\" data-act=\"closeModal\">Not yet</button><button class=\"btn primary\" data-act=\"rgogo\" ",
  " คน)</p>": ")</p>",
  "<p class=\"redt\">ต้องมีนักมวยพร้อมชกอย่างน้อย 5 คน (ตอนนี้ ": "<p class=\"redt\">You need at least 5 fighters ready to fight (right now: ",
  "<div class=\"rg-slot\"><div class=\"kv-row\"><span>นัด ": "<div class=\"rg-slot\"><div class=\"kv-row\"><span>Bout ",
@@ -58592,5 +58592,9 @@
  "หมุนรายชื่อ ▸": "Spin the names ▸",
  "ครูเขียนชื่อทุกค่ายที่ส่งการ์ดมาใส่กล่อง เขย่าอยู่ครึ่งวัน แล้วจับออกมาสามใบ\n\nครูยังไม่บอกว่าใครได้ มาหมุนดูด้วยกัน": "I wrote the name of every camp that sent a card, dropped them in a box, shook it for half the day and pulled out three.\n\nI'm not telling you who got it yet. Come spin and see.",
  "ผลค่ายสวยประจำคริสต์มาสออกแล้ว": "Best Christmas Camp results are in",
- "</span><i class=\"xd-a r\"></i></div>\n    <p class=\"wn2l\">5 ม.ค. ครูจะหมุนรายชื่อให้ทุกค่ายดูในเกม<br>ไม่โชว์ก็ยังได้ลุ้นเหมือนเดิม</p></div>\n    <div class=\"mfoot\"><button class=\"btn ghost\" data-act=\"xnqno\">ไม่โชว์</button><button class=\"btn primary\" data-act=\"xnqyes\" ": "</span><i class=\"xd-a r\"></i></div>\n    <p class=\"wn2l\">On 5 Jan the names will spin in the game for every camp to see<br>You're still in the draw either way</p></div>\n    <div class=\"mfoot\"><button class=\"btn ghost\" data-act=\"xnqno\">No thanks</button><button class=\"btn primary\" data-act=\"xnqyes\" "
+ "</span><i class=\"xd-a r\"></i></div>\n    <p class=\"wn2l\">5 ม.ค. ครูจะหมุนรายชื่อให้ทุกค่ายดูในเกม<br>ไม่โชว์ก็ยังได้ลุ้นเหมือนเดิม</p></div>\n    <div class=\"mfoot\"><button class=\"btn ghost\" data-act=\"xnqno\">ไม่โชว์</button><button class=\"btn primary\" data-act=\"xnqyes\" ": "</span><i class=\"xd-a r\"></i></div>\n    <p class=\"wn2l\">On 5 Jan the names will spin in the game for every camp to see<br>You're still in the draw either way</p></div>\n    <div class=\"mfoot\"><button class=\"btn ghost\" data-act=\"xnqno\">No thanks</button><button class=\"btn primary\" data-act=\"xnqyes\" ",
+ "\" data-act=\"rgogo\">ลองเดโมศึกสี่ภาค ▸</button>": "\" data-act=\"rgogo\">Try the Four Regions demo ▸</button>",
+ "<button class=\"btn primary\" data-act=\"rgotake\">รับ ✦": "<button class=\"btn primary\" data-act=\"rgotake\">Take ✦",
+ "วันแรกที่ศึกสี่ภาคเปิด มือถือบางรุ่นกดกี่ครั้งก็เข้าไม่ได้ ครูขอโทษด้วย\n\nตอนนี้ซ่อมเสร็จแล้ว ลองกดอีกทีได้เลย ครูฝากเศษดาวมาด้วย": "On the day the Four Regions opened, some phones couldn't get in no matter how many times you tapped. I'm sorry about that.\n\nIt's fixed now, so give it another try. There's some stardust in here for you too.",
+ "ศึกสี่ภาคเปิดได้แล้ว": "The Four Regions open on your phone now"
 }

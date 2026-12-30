@@ -102,5 +102,9 @@
  "หมุนรายชื่อ ▸": "名前を回す ▸",
  "ครูเขียนชื่อทุกค่ายที่ส่งการ์ดมาใส่กล่อง เขย่าอยู่ครึ่งวัน แล้วจับออกมาสามใบ\n\nครูยังไม่บอกว่าใครได้ มาหมุนดูด้วยกัน": "カードを送ってくれたジムの名前を全部紙に書いて箱に入れた。半日振って、三枚引いた。\n\n誰が当たったかは、まだ言わん。一緒に回して見よう。",
  "ผลค่ายสวยประจำคริสต์มาสออกแล้ว": "「クリスマスの美しいジム」結果発表",
- "</span><i class=\"xd-a r\"></i></div>\n    <p class=\"wn2l\">5 ม.ค. ครูจะหมุนรายชื่อให้ทุกค่ายดูในเกม<br>ไม่โชว์ก็ยังได้ลุ้นเหมือนเดิม</p></div>\n    <div class=\"mfoot\"><button class=\"btn ghost\" data-act=\"xnqno\">ไม่โชว์</button><button class=\"btn primary\" data-act=\"xnqyes\" ": "</span><i class=\"xd-a r\"></i></div>\n    <p class=\"wn2l\">1月5日、ゲーム内で名前を回して全ジムに見せます<br>出さなくても抽選には参加できます</p></div>\n    <div class=\"mfoot\"><button class=\"btn ghost\" data-act=\"xnqno\">出さない</button><button class=\"btn primary\" data-act=\"xnqyes\" "
+ "</span><i class=\"xd-a r\"></i></div>\n    <p class=\"wn2l\">5 ม.ค. ครูจะหมุนรายชื่อให้ทุกค่ายดูในเกม<br>ไม่โชว์ก็ยังได้ลุ้นเหมือนเดิม</p></div>\n    <div class=\"mfoot\"><button class=\"btn ghost\" data-act=\"xnqno\">ไม่โชว์</button><button class=\"btn primary\" data-act=\"xnqyes\" ": "</span><i class=\"xd-a r\"></i></div>\n    <p class=\"wn2l\">1月5日、ゲーム内で名前を回して全ジムに見せます<br>出さなくても抽選には参加できます</p></div>\n    <div class=\"mfoot\"><button class=\"btn ghost\" data-act=\"xnqno\">出さない</button><button class=\"btn primary\" data-act=\"xnqyes\" ",
+ "\" data-act=\"rgogo\">ลองเดโมศึกสี่ภาค ▸</button>": "\" data-act=\"rgogo\">四地方の体験版へ ▸</button>",
+ "<button class=\"btn primary\" data-act=\"rgotake\">รับ ✦": "<button class=\"btn primary\" data-act=\"rgotake\">受け取る ✦",
+ "วันแรกที่ศึกสี่ภาคเปิด มือถือบางรุ่นกดกี่ครั้งก็เข้าไม่ได้ ครูขอโทษด้วย\n\nตอนนี้ซ่อมเสร็จแล้ว ลองกดอีกทีได้เลย ครูฝากเศษดาวมาด้วย": "四地方の戦いが始まった日、一部のスマホでは何度押しても入れなかった。すまなかったな。\n\nもう直したから、もう一度試してくれ。星のかけらも入れておいた。",
+ "ศึกสี่ภาคเปิดได้แล้ว": "四地方の戦い、もう入れるぞ"
 }

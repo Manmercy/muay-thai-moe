@@ -102,5 +102,9 @@
  "หมุนรายชื่อ ▸": "转动名单 ▸",
  "ครูเขียนชื่อทุกค่ายที่ส่งการ์ดมาใส่กล่อง เขย่าอยู่ครึ่งวัน แล้วจับออกมาสามใบ\n\nครูยังไม่บอกว่าใครได้ มาหมุนดูด้วยกัน": "我把每家寄来卡片的拳馆都写成纸条放进箱子，摇了半天，抽出三张。\n\n谁中了先不说，一起来转转看。",
  "ผลค่ายสวยประจำคริสต์มาสออกแล้ว": "圣诞美丽拳馆结果揭晓",
- "</span><i class=\"xd-a r\"></i></div>\n    <p class=\"wn2l\">5 ม.ค. ครูจะหมุนรายชื่อให้ทุกค่ายดูในเกม<br>ไม่โชว์ก็ยังได้ลุ้นเหมือนเดิม</p></div>\n    <div class=\"mfoot\"><button class=\"btn ghost\" data-act=\"xnqno\">ไม่โชว์</button><button class=\"btn primary\" data-act=\"xnqyes\" ": "</span><i class=\"xd-a r\"></i></div>\n    <p class=\"wn2l\">1月5日会在游戏里转动名单给所有拳馆看<br>不显示也照样参加抽奖</p></div>\n    <div class=\"mfoot\"><button class=\"btn ghost\" data-act=\"xnqno\">不显示</button><button class=\"btn primary\" data-act=\"xnqyes\" "
+ "</span><i class=\"xd-a r\"></i></div>\n    <p class=\"wn2l\">5 ม.ค. ครูจะหมุนรายชื่อให้ทุกค่ายดูในเกม<br>ไม่โชว์ก็ยังได้ลุ้นเหมือนเดิม</p></div>\n    <div class=\"mfoot\"><button class=\"btn ghost\" data-act=\"xnqno\">ไม่โชว์</button><button class=\"btn primary\" data-act=\"xnqyes\" ": "</span><i class=\"xd-a r\"></i></div>\n    <p class=\"wn2l\">1月5日会在游戏里转动名单给所有拳馆看<br>不显示也照样参加抽奖</p></div>\n    <div class=\"mfoot\"><button class=\"btn ghost\" data-act=\"xnqno\">不显示</button><button class=\"btn primary\" data-act=\"xnqyes\" ",
+ "\" data-act=\"rgogo\">ลองเดโมศึกสี่ภาค ▸</button>": "\" data-act=\"rgogo\">试玩四地区之战 ▸</button>",
+ "<button class=\"btn primary\" data-act=\"rgotake\">รับ ✦": "<button class=\"btn primary\" data-act=\"rgotake\">领取 ✦",
+ "วันแรกที่ศึกสี่ภาคเปิด มือถือบางรุ่นกดกี่ครั้งก็เข้าไม่ได้ ครูขอโทษด้วย\n\nตอนนี้ซ่อมเสร็จแล้ว ลองกดอีกทีได้เลย ครูฝากเศษดาวมาด้วย": "四地区之战开放那天，有些手机怎么点都进不去。是我不好，对不住了。\n\n现在修好了，再点一次试试吧。我还放了些星屑给你。",
+ "ศึกสี่ภาคเปิดได้แล้ว": "四地区之战现在能进了"
 }
