@@ -58049,5 +58049,21 @@
  "ยื่นน้ำให้เธอ": "Hand her some water",
  "เหลือกรรมการกับเสามุมเจ้า เมื่อกี้หนูพิงแรงไปหน่อย": "There's still the referee, and the corner post, jao. I leaned on it a bit hard.",
  "\"ครบหรือยัง\"": "“Is that everyone?”",
- "จบไฟต์ ใบบัวขอโทษคู่ชกยาวสองนาที คู่ชกเดินเข้าห้องพักไปแล้ว เธอก็ยังตามไปขอโทษต่อ": "When the fight is over Baibua spends two whole minutes apologising to her opponent. The woman walks into the changing room, and Baibua follows her in, still apologising."
+ "จบไฟต์ ใบบัวขอโทษคู่ชกยาวสองนาที คู่ชกเดินเข้าห้องพักไปแล้ว เธอก็ยังตามไปขอโทษต่อ": "When the fight is over Baibua spends two whole minutes apologising to her opponent. The woman walks into the changing room, and Baibua follows her in, still apologising.",
+ "ออกอาวุธแม่น +2%": "accuracy +2%",
+ "ออกอาวุธแม่น +3.5%": "accuracy +3.5%",
+ "แรงฟื้นตอนพัก +30%": "stamina back in breaks +30%",
+ "แรงฟื้นตอนพัก +50%": "stamina back in breaks +50%",
+ "ไฟต์สัปดาห์นี้ ออกอาวุธแม่น +2% · หมัดกับพลัง ทุกคน +0.1 · EXP +20 · ล้า +6": "This week's bouts: accuracy +2% · Everyone's punch and power +0.1 · EXP +20 · fatigue +6",
+ "กระสอบหนังควายหนักกว่าที่คิด หมัดกับพลังทุกคน +0.1 ไฟต์สัปดาห์นี้แม่น +2%": "The buffalo-hide bag is heavier than it looks. Everyone's punch and power +0.1. This week's bouts: accuracy +2%",
+ "ไฟต์สัปดาห์นี้ ออกอาวุธแม่น +3.5% · หมัดกับพลัง ทุกคน +0.15 · EXP +40 · ล้า +6": "This week's bouts: accuracy +3.5% · Everyone's punch and power +0.15 · EXP +40 · fatigue +6",
+ "กระสอบหนังควายหนักกว่าที่คิด หมัดกับพลังทุกคน +0.15 ไฟต์สัปดาห์นี้แม่น +3.5%": "The buffalo-hide bag is heavier than it looks. Everyone's punch and power +0.15. This week's bouts: accuracy +3.5%",
+ "ไฟต์สัปดาห์นี้ แรงฟื้นตอนพัก +30% · ฟุตเวิร์กกับความอึด ทุกคน +0.1 · EXP +20 · ล้า +6": "This week's bouts: rest recovery +30% · Everyone's footwork and stamina +0.1 · EXP +20 · fatigue +6",
+ "วิ่งบนทรายสิบรอบ ฟุตเวิร์กกับความอึดทุกคน +0.1 ไฟต์สัปดาห์นี้ฟื้นแรง +30%": "Ten laps on the sand. Everyone's footwork and stamina +0.1. This week's bouts: rest recovery +30%",
+ "ไฟต์สัปดาห์นี้ แรงฟื้นตอนพัก +50% · ฟุตเวิร์กกับความอึด ทุกคน +0.15 · EXP +40 · ล้า +6": "This week's bouts: rest recovery +50% · Everyone's footwork and stamina +0.15 · EXP +40 · fatigue +6",
+ "วิ่งบนทรายสิบรอบ ฟุตเวิร์กกับความอึดทุกคน +0.15 ไฟต์สัปดาห์นี้ฟื้นแรง +50%": "Ten laps on the sand. Everyone's footwork and stamina +0.15. This week's bouts: rest recovery +50%",
+ "หมัดกับพลัง +0.15<br>ไฟต์แม่น +3.5%": "Punch, power +0.15<br>Bout accuracy +3.5%",
+ "หมัดกับพลัง +0.1<br>ไฟต์แม่น +2%": "Punch, power +0.1<br>Bout accuracy +2%",
+ "ฟุตเวิร์ก อึด +0.15<br>ไฟต์ฟื้นแรง +50%": "Footwork, stamina +0.15<br>Bout recovery +50%",
+ "ฟุตเวิร์ก อึด +0.1<br>ไฟต์ฟื้นแรง +30%": "Footwork, stamina +0.1<br>Bout recovery +30%"
 }

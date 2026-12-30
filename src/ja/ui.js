@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.592";
+const VERSION="1.91.595";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -2934,7 +2934,7 @@ function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
      <div class="prebox"><div><small>作戦</small><b>${PLANS[U.plan].name}</b></div><div><small>目標</small><b>${TGT[U.tac.target]}</b></div><div><small>準備</small><b class="num">${c}</b></div></div>
      ${me.fatigue>25?`<p class="meta center warnt">疲労 ${Math.round(me.fatigue)} · リングに上がる体力 ${Math.round(clamp(100-me.fatigue*.4,40,100))}%、いつもより早くバテる</p>`:""}
      ${preCompare(me,op,b)}
-     <p class="meta center">${peakForm(me)?"<b class=\"goldt\">✨ ピークの調子</b> · ":""}${me.prepBonus?"作戦練習済み · ":""}${me.injury?"ケガをしている！ · ":""}${b.dm?"試合前に作戦を設定済み ✓":(G&&G.casual?"試合の前に練習画面で作戦を変えられる":"試合の前に練習タブで作戦を変えられる")}</p>
+     <p class="meta center">${typeof rgfPre==="function"?rgfPre(b):""}${peakForm(me)?"<b class=\"goldt\">✨ ピークの調子</b> · ":""}${me.prepBonus?"作戦練習済み · ":""}${me.injury?"ケガをしている！ · ":""}${b.dm?"試合前に作戦を設定済み ✓":(G&&G.casual?"試合の前に練習画面で作戦を変えられる":"試合の前に練習タブで作戦を変えられる")}</p>
      ${(()=>{const nl=b.region&&b.region.nlfinal;if(!nl||typeof RG_FPREP==="undefined")return "";/* v1.91.72 (Man): the underground bouts add three ways to meet the other martial arts, picked per bout */
        return `<div class="fprep3"><h4>オープンルールへの対策 · 1つ選ぶ</h4>${Object.entries(RG_FPREP).map(([k,P])=>`<button class="btn ${b.gprep===k?"gold":""}" data-act="rgfp" data-v="${k}" aria-pressed="${b.gprep===k}"><b>${esc(P.n)}</b><small>${esc(P.d)}</small></button>`).join("")}</div>`;})()}
      <div class="ctrl">${me.injury?`<button class="btn" data-act="withdraw">棄権</button>`:""}${b.region&&b.region.nlfinal?`<button class="btn" data-act="rgfswap">選手交代</button>`:""}<button class="btn primary big" data-act="fstart" ${b.region&&b.region.nlfinal&&!b.gprep?"disabled":""}>${b.region&&b.region.nlfinal&&!b.gprep?"まず対策を選ぶ":"ファイト！ ▸"}</button></div></div>`;}
@@ -3396,7 +3396,7 @@ function brawlDoneHTML(){const U=UI.fight,B=U.brawl;
    <button class="btn primary big" data-act="fbrawldone">進む ▸</button></div>`;}
 function fightEnd(){const U=UI.fight;if(U.brawl){brawlEnd();return;}U.stage="done";{const w=U.F.result.win;U.bubble=postBubble(U.F.B.f,w==="A"?"lose":w==="B"?"win":"draw",(U.F.seed>>>3)+G.week+[...U.F.B.f.id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,0)+(G.cal||[]).length*7,U.F.A.f);}AU.startMusic("hub");if(!(FS.kw&&FS.kw.mine&&FS.kw.on))setTimeout(()=>AU.sfx(U.F.result.win==="A"?"win":U.F.result.win==="B"?"lose":"bell1"),200);
   const me=G.F[U.b.a];if(me.injury&&!U.b.ev)me.trust=clamp(me.trust-12,0,100);
-  U.res=applyResult(G,U.F,U.b);if(U.b.dm)U.b.result=dmWinFrom(U.F);if(!U.b.ev)me.prepBonus=false;if(U.b.tier==="final"||U.b.tier==="semi")finishBracket(G,U.b,U.F);
+  U.res=applyResult(G,U.F,U.b);if(!U.b.ev)U.b.fought=1;/* v1.91.593: see fixSave */if(U.b.dm)U.b.result=dmWinFrom(U.F);if(!U.b.ev)me.prepBonus=false;if(U.b.tier==="final"||U.b.tier==="semi")finishBracket(G,U.b,U.F);
   const r=U.F.result;if(FS.A){if(r.win==="A"){FS.A.win=true;FS.A.anim="win";}else if(r.win==="B"){FS.B.win=true;FS.B.anim="win";}}
   AU.cheer(r.win==="A"?1:.4);
   U.caption={text:r.win==="A"?`${me.name} の勝ち！ ${r.type}`:r.win==="D"?"引き分け":`${G.F[U.b.b].name} の勝ち · ${r.type}`,side:r.win==="A"?"A":"B"};

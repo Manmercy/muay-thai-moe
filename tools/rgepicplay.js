@@ -14,7 +14,7 @@ const T=+(process.env.T||22.6),SEED=+(process.env.SEED||31),OUT=process.env.OUT|
  const L=[];const say=s=>{L.push(s);};
  let lastKey='',stuck=0,scenes=0,fights=0,lastLog=0;const seen=new Set();
  for(let i=0;i<60000;i++){
-  const st=await p.evaluate(()=>{window.__ring=window.__ring||[];const _r=(x)=>{window.__ring.push(x+(UI.scene&&UI.scene.cur?(' «'+String(UI.scene.cur.t||'').slice(0,30)+'»'):''));if(window.__ring.length>30)window.__ring.shift();return x;};try{return _r((()=>{const has=s=>!!document.querySelector(s);const click=s=>{const e=document.querySelector(s);if(e&&!e.disabled){e.click();return true;}return false;};
+  const st=await p.evaluate(()=>{window.__ring=window.__ring||[];const _r=(x)=>{window.__ring.push(x+(UI.scene&&UI.scene.cur?(' «'+String(UI.scene.cur.t||'').slice(0,30)+'»'):''));if(window.__ring.length>30)window.__ring.shift();return x;};try{return _r((()=>{if(document.querySelector('#roadtrip,.vn')||UI.fight||UI.modal||UI.scene||UI.montage)window.__idle=0;const has=s=>!!document.querySelector(s);const click=s=>{const e=document.querySelector(s);if(e&&!e.disabled){e.click();return true;}return false;};
    const R=G.region;const out=x=>x;
    if(has('#roadtrip')){for(const k of ['go','front','skip','next']){const e=document.querySelector('#roadtrip [data-rd='+k+']:not([disabled])');if(e){e.click();return 'road:'+k;}}return 'road';}
    if(UI.scene&&UI.scene.cur){const c=UI.scene.cur;const k=(c.n||'')+'|'+(typeof c.t==='string'?c.t:'')+(c.c?' ['+c.c.map(x=>x.t||x[0]).join(' / ')+']':'');if(k!==window.__lk){window.__lk=k;(window.__tr=window.__tr||[]).push('w'+gameWeek(G)+' '+(UI.scene.id||UI.scene.bg||'')+' '+k);}}
@@ -33,6 +33,7 @@ const T=+(process.env.T||22.6),SEED=+(process.env.SEED||31),OUT=process.env.OUT|
      if(t==='dm'){if(click('[data-act=dmclose]'))return 'dmclose';}if(t==='pop'){if(click('[data-act=popch]'))return 'popch';if(click('[data-act=popok]'))return 'popok';ACT.popok();return 'popok2';}
      ACT.closeModal&&ACT.closeModal();if(UI.modal){UI.modal=null;render();}return 'modal:'+t;}
    if(UI.scene||UI.montage)return 'busy';
+   if((window.__idle=(window.__idle||0)+1)<25)return 'busy';window.__idle=0; /* v1.91.593: a quiet screen only counts after ~25 looks — the bot used to book and end the week in the pause between two scenes of a trip */
    // region decisions
    if(R){
      if(R.final&&!R.final.won&&gameWeek(G)>=R.final.abs&&!UI.fight&&!UI.scene){if(!R.final.prep)ACT.rgfprep({v:'grap'});ACT.rgfline();return 'finalgo';}
@@ -55,7 +56,7 @@ const T=+(process.env.T||22.6),SEED=+(process.env.SEED||31),OUT=process.env.OUT|
     if(st===lastKey){say('  REPEAT-WEEK ring: '+JSON.stringify(await p.evaluate(()=>window.__ring.slice(-25))));if(++stuck>4){say('STUCK '+st);break;}}else stuck=0;lastKey=st;
     const wks=await p.evaluate(()=>gameWeek(G)-G.region.startAbs);if(wks>MAXW)break;
     const done=await p.evaluate(()=>{const R=G.region;return R&&R.final&&R.final.won&&RG_ORDER.every(r=>G.branch&&G.branch[r]&&gameWeek(G)-G.branch[r].w>12)&&RG_ORDER.every(r=>{const c=R.champ[r];return !(R.offers||[]).length&&!R.joinPend;})&&Object.keys(R.joined||{}).length>=Object.keys(R.cups||{}).length&&(gameWeek(G)-(R.final.wonAbs||R.close||0))>30;});if(done)break;}
-  await p.waitForTimeout(st==='busy'?100:8);}
+  await p.waitForTimeout(st==='busy'?40:8);}
  const fin=await p.evaluate(()=>({week:G.season+'/'+G.week,cash:G.cash,honors:(G.honors||[]).filter(h=>/^rg|rgbelt/.test(h.kind)).length,R:{cups:G.region.cups,joined:G.region.joined,ally:G.region.ally,final:G.region.final,offers:G.region.offers,meet:G.region.meet},seen:Object.keys(G.seenAbs||{}).filter(k=>/^rg|^nl|^lb/.test(k)).length}));
  say('FINAL '+JSON.stringify(fin));say('EPIC '+JSON.stringify(await p.evaluate(()=>({ep:G.region.ep,arc:G.region.arc,branch:Object.fromEntries(Object.entries(G.branch||{}).map(([k,B])=>[k,{w:B.w,staff:Object.keys(B.staff||{}),fac:B.fac,cash:B.cash,fighters:(B.fighters||[]).length,log:(B.log||[]).slice(0,3)}])),bkErr:window.__bkErr,cards:Object.keys(CARDS).filter(k=>/^rgd/.test(k)&&CARDS[k].need&&CARDS[k].need(G)).length}))));say('scenes '+scenes+' fights '+fights);say('TRIPLOG '+JSON.stringify(await p.evaluate(()=>window.__tripLog)));say('ERRORS '+JSON.stringify(errs.slice(0,20)));
  fs.writeFileSync(OUT,L.join('\n'));await p.screenshot({path:OUT.replace('.log','.png')});fs.writeFileSync(OUT.replace('.log','.txt'),(await p.evaluate(()=>window.__tr||[])).join('\n'));await b.close();})();
