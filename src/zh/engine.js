@@ -1292,7 +1292,7 @@ if(G.F)for(const id in G.F){const f=G.F[id];if(f&&hasTree(id)&&!f.spv){f.sp=(f.s
   G.awards=Array.isArray(G.awards)?G.awards:[];G.rank=G.rank||{A:{},B:{}};for(const d of ["A","B"])G.rank[d]=G.rank[d]||{};for(const f of Object.values(G.F))if(f.camp!=="free"&&f.camp!=="quest"&&(f.div==="A"||f.div==="B")&&!G.rank[f.div][f.id])G.rank[f.div][f.id]={pts:0,w:0,l:0,d:0};G.decor=G.decor||{};if(G.goldHelmetWins==null)G.goldHelmetWins=G.gang&&G.gang.st>=5?1:0;grantDecorUnlocks(G);for(const [slot,key] of Object.entries(G.decor))if(CAMP_DECOR[slot]&&CAMP_DECOR[slot].items[key]&&!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);lateSeasonOpposition(G);return G;}
 function recordHonor(G,kind,id,div,week=G.week,venue=null,opp=null,oppId=null){if(!G.F[id]||G.F[id].camp!=="player")return null;G.honors=G.honors||[];G.awards=G.awards||[];
   const season=G.season||1,key=`${season}:${kind}:${div}:${venue||""}:${kind==="dm"||kind==="belt"||kind==="defense"?week:id}`;
-  if(G.honors.some(h=>h.key===key))return null;const h={key,season,week,id,div,kind,...(venue?{venue}:{}),...(opp?{opp}:{}),...(oppId&&G.F[oppId]&&oppId!==id?{oppId}:{})};G.honors.push(h);G.awards.push(h);if(typeof merchHype==="function")merchHype(G,1.6);return h;}
+  if(G.honors.some(h=>h.key===key))return null;const h={key,season,week,at:Date.now(),id,div,kind,...(venue?{venue}:{}),...(opp?{opp}:{}),...(oppId&&G.F[oppId]&&oppId!==id?{oppId}:{})};G.honors.push(h);G.awards.push(h);if(typeof merchHype==="function")merchHype(G,1.6);return h;}
 const DAENG_COST=[0,15000,30000];
 function facTotal(G){return Object.keys(FACILITIES).filter(k=>!FACILITIES[k].prot).reduce((s,k)=>s+(G.fac[k]||0),0)+(G.fac.daeng-1);}
 /* v1.91.497 (Man): camp Lv.4–5 — upgrade steps plus reputation 40 / 60 (best reached, so a dip in fame never shrinks the camp) */
@@ -1327,7 +1327,7 @@ function studentCap(G){const ks=kidSeats(G);return Math.min(STU_MAX+ks,STU_MAX_K
 const REP_TIERS=[{min:0,n:"区里的小拳馆",p:"开始有名气"},{min:20,n:"在县里有名",p:"想学泰拳的人变多"},{min:40,n:"在府里有名",p:"出场费 +20% · 每位选手有3个比赛报价"},{min:60,n:"府级优秀拳馆",p:"赞助提高到 ฿2,500/周 · 出场费 +24%",lk:{t:"Arc 1 通关",ok:G=>typeof saArcOpen!=="function"||saArcOpen(G,2)}},{min:80,n:"闻名整个北部",p:"赞助 ฿4,000/周 · 出场费 +28% · 学员涌入",lk:{t:"进入 Arc 3",ok:G=>typeof saArcOpen!=="function"||saArcOpen(G,3)}},
  /* v1.91.596 (Man, 30 Dec: "fame should reach many systems and be capped by the arc"): a step above needs its part of the story — until then fame stops just under it.
     110 / 140 belong to Arc 4. To add an arc: put its steps here with their lk, their share in REP_MORE, and a scene (story.js fame110 / fame140) */
- {min:110,n:"闻名四地区",p:"地区行程费用 −10% · 商店销售 +10% · 酒店来当赞助商",lk:{t:"赢得第一座地区奖杯",ok:G=>CAMP_LV_ARC[5].ok(G)}},
+ {min:110,n:"闻名四地区",p:"地区行程费用 −10% · 商店销售 +10% · 酒店来当赞助商",lk:{t:"第一座地区奖杯",ok:G=>CAMP_LV_ARC[5].ok(G)}},
  {min:140,n:"全国顶尖",p:"地区行程费用 −20% · 商店销售 +20% · 医院来当赞助商",lk:{t:"Arc 4 通关",ok:G=>typeof saArcDone==="function"&&(saArcDone(G,4)||rgAwOld(G))}},
  {min:170,n:"名扬海外",p:"",lk:{t:"Arc 5 · 即将开放",ok:()=>false}}];
 /* what the steps above the North add, on top of what fame itself does: purse, students, shop speed, regional travel, branches */

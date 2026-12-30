@@ -1,5 +1,5 @@
-/* ================= v1.91.616 (Man, 31 Dec 2026, 01:09): "from New Year's Day to 30 January, fireworks over the camp at night, and everybody excited about them" =================
-   Every January, by itself. The first three nights are the big ones, the first week is full, after that two short shows a night, so it stays something to look up for.
+/* ================= v1.91.617 (Man, 31 Dec 2026, 01:09): "from New Year's Day to 30 January, fireworks over the camp at night, and everybody excited about them" =================
+   Every January, by itself. The first three nights are the big ones, the first week is full, after that three short shows a night with a single one now and then in between.
    The shells are worked out from the clock alone, so both yards and the camp card show the same sky; they go off behind the hills and light the camp up for a moment.
    People leave what they are doing and come out to watch, hop when a big one opens, and talk about it. Fah does not care for a whole sky going off at once: she stands close to somebody and never hops at the finale.
    A tap on the night sky sends one up. pixel.js and campart.js ask nfSky, nfHop, nfTalk and nfKids; nothing runs outside January. */
@@ -7,8 +7,8 @@ const NF_TO=30;
 const nfDay=()=>{const d=hnTh();return d.getUTCMonth()===0&&d.getUTCDate()<=NF_TO?d.getUTCDate():0;};
 let nfD=0,nfDt=-1e9;const nfOn=()=>{const n=performance.now();if(n-nfDt>4000){nfDt=n;nfD=nfDay();}return nfD;};
 /* when in the night: [from, to, how thick 0..1]; 1 = a finale */
-const NF_SHOW={big:[[.06,.3,.6],[.3,.4,1],[.46,.72,.6],[.72,.94,1]],week:[[.07,.24,.55],[.24,.32,1],[.44,.58,.5],[.7,.8,.6],[.8,.92,1]],rest:[[.14,.24,.5],[.24,.29,1],[.62,.7,.5],[.7,.76,.9]]};
-const nfThick=ph=>{const d=nfOn();if(!d)return 0;for(const [a,b,k] of NF_SHOW[d<=3?"big":d<=7?"week":"rest"])if(ph>=a&&ph<b)return k;return 0;};
+const NF_SHOW={big:[[.06,.3,.6],[.3,.4,1],[.46,.72,.6],[.72,.94,1]],week:[[.07,.24,.55],[.24,.32,1],[.44,.58,.5],[.7,.8,.6],[.8,.92,1]],rest:[[.08,.2,.5],[.2,.26,1],[.42,.5,.5],[.68,.76,.55],[.76,.83,1]]};
+const nfThick=ph=>{const d=nfOn();if(!d)return 0;for(const [a,b,k] of NF_SHOW[d<=3?"big":d<=7?"week":"rest"])if(ph>=a&&ph<b)return k;return ph>.03&&ph<.95?.2:0;}; /* between the shows one goes up every few seconds; nobody stops for those */
 let nfNow=0,nfSeen=-1e9; /* what the camp picture is showing at this moment */
 const nfLive=()=>nfNow>0&&performance.now()-nfSeen<600;
 const NF_C=[["#ffc928","#fff3b0"],["#ff4f8b","#ffc4da"],["#3fc0ff","#d0f2ff"],["#6bec5e","#e0ffd0"],["#b478ff","#ead6ff"],["#ff7a2e","#ffdca0"],["#ff4a4a","#ffd9a0"]],NF_K=["round","round","ring","willow","round","heart","double","round"];
@@ -25,7 +25,7 @@ function nfShell(ctx,S,s,e,LIGHTS){const UPT=820,q=(X,Y,z,c)=>{ctx.fillStyle=c;c
   pt(a,1,u<.45?2:u<.75?1.5:1,i%3?s.c[0]:s.c[1]);if(u>.08&&u<.7)pt(a,.86,1,s.c[0],.6);/* a short tail */if(s.k!=="ring"){pt(a+.14,.64,u<.5?1.5:1,s.k==="double"?s.c2:s.c[0],.95);if(i%2)pt(a+.07,.34,1,s.c[1],.9);}else if(i%2)pt(a,.42,1.5,s.c[1],.9);}}
 /* which shells are in the air at t; the same answer for every canvas */
 function nfList(t,k){const GAP=230,L=[],n=Math.floor(t/GAP);for(let i=0;i<14;i++){const m=n-i,r=mulberry32((m*7919+13)>>>0),p=k>=1?.74:k*.4;if(r()>p)continue;const h=r()<.5?98+r()*98:176+r()*134;L.push([{x:h,y:15+r()*26,d:(r()-.5)*14,r:14+r()*(k>=1?13:9),a:r()*6.28,k:NF_K[Math.floor(r()*NF_K.length)],c:NF_C[Math.floor(r()*NF_C.length)],c2:NF_C[Math.floor(r()*NF_C.length)][0]},t-m*GAP]);}return L;}
-function nfSky(ctx,S,t,LIGHTS,main){const calm=typeof ffCalm==="function"&&ffCalm(),k=nfThick(campPhase());if(main){nfSeen=performance.now();if(k>0&&!nfNow)nfGather();nfNow=k;}
+function nfSky(ctx,S,t,LIGHTS,main){const calm=typeof ffCalm==="function"&&ffCalm(),k=nfThick(campPhase());if(main){nfSeen=performance.now();const big=k>.3?k:0;if(big&&!nfNow)nfGather();nfNow=big;}
  if(!k&&!NF_TAP.length)return;ctx.save();
  if(k&&calm){nfList(6000,.6).slice(0,4).forEach(([s],i)=>nfShell(ctx,S,s,1250,LIGHTS));}
  else if(k)for(const [s,e] of nfList(t,k)){nfShell(ctx,S,s,e,LIGHTS);if(main&&e>=820&&e<900)nfBoom(s,k);}

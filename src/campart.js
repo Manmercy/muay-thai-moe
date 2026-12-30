@@ -48,8 +48,8 @@ function campMood(G){if(typeof window!=="undefined"&&window.__campMood)return wi
      day 240 s → sunset 45 s → night 160 s → dawn 40 s (~8 min a lap) instead of following the device clock.
      v1.91.527 (Man, 24 Dec): slower, to go with the music — a night lasts three full rounds of the coded night song */
   const c=((performance.now()-CA_T0)/1000+caShift())%CA_DAY.reduce((a,x)=>a+x[1],0);let acc=0;for(const [m,d] of CA_DAY){acc+=d;if(c<acc)return m;}return "day";}
-/* v1.91.616: in the first week of January the game opens at sunset, so the fireworks are up within a minute; until the 30th a little nearer to it than usual */
-const caShift=()=>{const d=typeof nfOn==="function"?nfOn():0;return d?d<=7?236:140:0;};
+/* v1.91.617: in the first week of January the game opens at sunset, so the fireworks are up within a minute; until the 30th a little nearer to it than usual */
+const caShift=()=>{const d=typeof nfOn==="function"?nfOn():0;return d?d<=7?236:200:0;};
 const CA_T0=typeof performance!=="undefined"?performance.now():0,CA_DAY=[["day",240],["sunset",45],["night",160],["dawn",40]];
 /* v1.91.380: how far into the current part of the day the camp is (0..1) — students leave through the sunset and come back through the dawn */
 function campPhase(){if(typeof window!=="undefined"&&window.__campPhase!=null)return window.__campPhase;
@@ -132,7 +132,7 @@ function campArt(ctx,G,t){
   {const cA=m=>m==="night"?0:m==="rain"?.95:m==="sunset"||m==="dawn"?.55:.9,cs=(rn,a)=>{if(a<=.01)return;const ci=caImg(rn?"clouds_storm":"clouds_white"),cw=360,ch=ci.naturalHeight*cw/ci.naturalWidth,ox=(t/(rn?120:400))%cw;if(!ci.naturalWidth)return;
     ctx.save();ctx.globalAlpha=a;ctx.imageSmoothingEnabled=true;for(let x=-ox;x<320;x+=cw-.5)ctx.drawImage(ci,x*S,((rn?70:58)-ch)*S,cw*S,ch*S);ctx.restore();},e=XF?XF.e:1;
     for(const rn of [false,true]){const now=(mood==="rain")===rn?cA(mood):0,was=XF&&(XF.p==="rain")===rn?cA(XF.p):0;cs(rn,now*e+(XF?was*(1-e):0));}}
-  if(NIGHT&&typeof nfSky==="function"&&nfOn())nfSky(ctx,S,t,XF?null:LIGHTS,tkHome(ctx)); /* v1.91.616: January fireworks, behind the hills (nyfw.js) */
+  if(NIGHT&&typeof nfSky==="function"&&nfOn())nfSky(ctx,S,t,XF?null:LIGHTS,tkHome(ctx)); /* v1.91.617: January fireworks, behind the hills (nyfw.js) */
   const bkOK=cbOn(G)&&isReady(cbFiles(p,mood))===1,cam=cbCam(ctx,G,t,bkOK),SKYL=LIGHTS.slice();let EX=[];
   const put=(n,x,bot,sc,sortY,after)=>{const [w,h]=dimOf(n,sc);const k=SH&&csKey(n),one=()=>{if(k&&csIt(SH,k))csDraw(ctx,S,SH,k,x,bot,w,h,()=>spr(ctx,n,x,bot,sc),EX);else spr(ctx,n,x,bot,sc);if(after)after(w,h);};if(sortY==null)one();else EX.push({y:sortY,f:()=>{caShadow(ctx,S,x,bot,w);one();}});return [w,h];};
   const up=k=>{const i=SH&&csIt(SH,k);return !!i&&SH.t>=i.t;}; /* being built right now */

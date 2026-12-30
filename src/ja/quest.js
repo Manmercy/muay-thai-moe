@@ -87,7 +87,7 @@ function makeQ(G,kind,fid,tag){const K=QK[kind],t=qTarget(G,fid)+K.lvl+Math.min(
   const d=t-ovr(a);for(const [k] of ATTRS)a[k]=clamp(a[k]+d,3,19.5);
   const id=`q_${kind}_${tag||G.week}`;const f=baseFighter(id,{name:K.name,full:K.name,div:"X",camp:"quest",color:K.color,potential:t+2,a});
   {const short=t-ovr(a);if(short>.05)f.vet=+Math.min(Q_VET_MAX,short).toFixed(2);} /* past the stat ceiling: ring craft */
-  if(QSK[K.grp])f.nlsk=QSK[K.grp].slice(0,qSkN(K));
+  if(K.sk||QSK[K.grp])f.nlsk=(K.sk||QSK[K.grp]).slice(0,qSkN(K)); /* v1.91.616: K.sk = moves of her own (foesk.js) */
   if(K.fst)f.fstyle=K.fst; /* v1.91.112 (Man): every quest foe fights in its own style — thugs, bulls and the gold boss rush or clinch (Mali's footwork beats them), the silver chief and his right hand hit heavy and the temple roosters wait to counter (Kati's inside game beats them) */
   f.sprite=K.sprite;f.kind=kind;f.grp=K.grp;f.lvl=clamp(Math.round(t-6),1,10);f.fatigue=0;f.morale=70;G.F[id]=f;syncFighterAges(G);return id;}
 function qCleanup(G){const keep=new Set([...G.bookings.map(b=>b.b),...G.offers.map(o=>o.b),...(G.mail||[]).filter(m=>!m.done&&m.qid).map(m=>m.qid)]);
@@ -422,10 +422,13 @@ function repLinks(G){const L=[["ファイトマネー",`+${Math.round((repPurse(
   if(repMore(G,"road"))L.push(["地方遠征の費用",`−${Math.round(repMore(G,"road")*100)}%`]);
   return L;}
 function repgraphHTML(){const r=G.rep||0,S=repSteps(),N=repNext(G),ix=repIx(G),st=S.find(([n])=>r<n),nx=N&&(!st||st[0]>=N.T.min)?[N.T.min,N.T.n]:st,pv=[...S].reverse().find(([n])=>r>=n),lo=Math.max(pv?pv[0]:0,REP_TIERS[ix].min),hi=nx?nx[0]:Math.max(lo+1,r),hold=N&&N.hold;
-  const TT=G.casual?REP_TIERS.slice(0,5):REP_TIERS,row=(T,k)=>{const cur=k===ix,got=k<=(G.repT||0)||k<ix,lk=!got&&!cur&&!repOpen(G,k);return `<div class="rl ${cur?"cur":""} ${got?"got":""} ${k>ix+1?"far":""}"><b class="num">${T.min}</b><span><i>${T.n}${cur?`<em>今</em>`:lk?`<em class="lk">${T.lk.t}</em>`:""}</i>${T.p?`<small>${T.p}</small>`:""}</span></div>`;};
-  return `<h2>ジムの名声 <small class="meta">· ${repTier(G).n}</small></h2><div class="repg"><div class="repg-h"><b class="num">${r.toFixed(1)}</b><span>${hold?`次の条件：${N.T.lk.t}${G.repBank>=.1?` · ためた分 +${G.repBank.toFixed(1)}`:""}`:nx?`あと${(nx[0]-r).toFixed(1)} 解放：${nx[1]}`:"すべてのランクを解放しました"}</span></div>
-    <div class="gauge" role="img" aria-label="名声 ${r.toFixed(1)}"><i style="width:${Math.round(100*clamp((r-lo)/(hi-lo),0,1))}%"></i></div><div class="repg-f"><small class="num">${lo}</small><small class="num">${nx?hi:""}</small></div></div>
-   <div class="replk">${repLinks(G).map(([l,v])=>`<span><b class="num">${v}</b><small>${l}</small></span>`).join("")}</div>
+  const TT=G.casual?REP_TIERS.slice(0,5):REP_TIERS,row=(T,k)=>{const cur=k===ix,got=k<=(G.repT||0)||k<ix,lk=!got&&!cur&&!repOpen(G,k);return `<div class="rl ${cur?"cur":""} ${got?"got":""} ${k>ix+1?"far":""}"><b class="num">${T.min}</b><span><i>${T.n}${cur?`<em>今</em>`:lk?`<em class="lk">${T.lk.t}</em>`:""}</i>${T.p&&!cur?`<small>${T.p}</small>`:""}</span></div>`;}; /* the step we are on: its effects are the tiles above */
+  /* v1.91.617 (Man, 31 Dec 2026, 01:34: "is this confusing, or is it right?"): when the story is what holds the step back, say so and lead there; a full bar that cannot move is not drawn */
+  const LK=repLinks(G),rgo=hold&&N.k>=5&&G.region&&REGION_LIVE;
+  return `<h2>ジムの名声 <small class="meta">· ${repTier(G).n}</small></h2><div class="repg"><div class="repg-h"><b class="num">${r.toFixed(1)}</b><span>${hold?"この段階は満点です":nx?`あと${(nx[0]-r).toFixed(1)} 解放：${nx[1]}`:"すべてのランクを解放しました"}</span></div>
+    ${hold?`<button class="replock" data-act="${rgo?"arcgo":"arcmap"}" ${rgo?`data-v="region"`:""}><i>🔒</i><span><small>あと一つだけ</small><b>${N.T.lk.t}</b>${G.repBank>=.1?`<small>解放後にさらに +${G.repBank.toFixed(1)}</small>`:""}</span><em>${rgo?"地方戦へ":"ストーリーマップ"} ▸</em></button>`
+    :`<div class="gauge" role="img" aria-label="名声 ${r.toFixed(1)}"><i style="width:${Math.round(100*clamp((r-lo)/(hi-lo),0,1))}%"></i></div><div class="repg-f"><small class="num">${lo}</small><small class="num">${nx?hi:""}</small></div>`}</div>
+   <div class="replk n${LK.length}">${LK.map(([l,v])=>`<span><b class="num">${v}</b><small>${l}</small></span>`).join("")}</div>
    <h3>ジムのランク</h3><div class="replad">${TT.map((T,k)=>k<ix?"":row(T,k)).join("")}</div>
    <p class="meta">試合の勝利、ジムの活動、興行、飾りの一式で上がる · 勝てない期間が続くと少しずつ下がる · 下限 ${repFloor(G)}</p>
    ${(()=>{const R=([n,t])=>`<div class="${r>=n?"on":""}"><b>${r>=n?"✓":n}</b><span>${t}</span></div>`,dn=S.filter(([n])=>r>=n&&n!==60&&n!==80),up=S.filter(([n])=>r<n&&n!==60&&n!==80);/* what is still ahead stays open, what is done folds away; 60 and 80 are steps of the ladder above */

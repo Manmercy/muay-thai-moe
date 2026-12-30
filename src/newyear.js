@@ -114,7 +114,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.i
 /* ---------- v1.91.614 (Man, 31 Dec 2026, 00:01: "a Happy New Year popup too, in the game and on Discord"): the camp at midnight. 1–3 January, once a year on this device; whoever is on the camp page when the clock turns sees it right then.
    A tap on the sky lets off a firework there. The line is from the one she is closest to */
 const HY_SAY={kati:["happy","ปีใหม่นี้หนูขอพรข้อเดียวค่ะ ขอให้ทุกคนอยู่กันครบแบบนี้"],mali:["happy","สวัสดีปีใหม่ค่ะ! มะลิเก็บขนมไว้ให้ผู้จัดการสองชิ้นนะคะ~"],rin:["happy","ปีที่แล้วคุณทำได้ดีกว่าที่ฉันคำนวณไว้ ปีนี้ฉันเผื่อตัวเลขให้แล้วค่ะ"],
- ploy:["flustered","วันเกิดฉันวันที่ 1 มกรานะ …ไม่ได้บอกใครหรอก บอกแค่คุณ"],fah:["happy","สวัสดีปีใหม่! ตอนพลุขึ้นฟ้าไม่ได้ปิดหูนะ …แค่ยืนใกล้นายเฉย ๆ"]};
+ ploy:["flustered","วันเกิดฉันวันที่ 1 มกรานะ …ไม่ได้บอกใครหรอก บอกแค่คุณ"],fah:["happy","สวัสดีปีใหม่! ตอนพลุขึ้น ฟ้าไม่ได้ปิดหูนะ …แค่ยืนใกล้นายเฉย ๆ"]};
 const hyTeam=()=>["kati","mali","rin","ploy","fah"].filter(id=>G.F[id]&&G.F[id].camp==="player"),hyWho=()=>hyTeam().reduce((a,id)=>((G.F[id].bond||0)+(G.F[id].bondX||0))>((G.F[a].bond||0)+(G.F[a].bondX||0))?id:a,"kati");
 const hySeen=y=>{try{if(y)localStorage.setItem("mtm_hny",String(y));return +localStorage.getItem("mtm_hny")||0;}catch(e){return Infinity;}};
 const hyDue=()=>{const d=hnDay();return d>=1&&d<=3&&hnCan(G)&&hySeen()<hnYr();};

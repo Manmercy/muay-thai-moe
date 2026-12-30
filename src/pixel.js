@@ -816,7 +816,7 @@ function talkPick(G,POS,mood,L){
   if((G.cash||0)<3000)pools.push(CTALK_BROKE);
   if(hurt)pools.push(CTALK_HURT);
   if(POS.t)pools.push(CTALK_TANIP);pools.push(mood==="night"?CTALK_PETN:CTALK_PET);if(POS.R0&&POS.R1)pools.push(CTALK_RING,CTALK_RING);pools.push(CTALK_MGR);if(typeof CTALK_AFTER!=="undefined"){const af=CTALK_AFTER.filter(x=>{try{return x.need(G)}catch(e){return false}}).map(x=>x.sk);if(af.length)pools.push(af,af);}if(mood!=="night")pools.push(CTALK_TEACH);if(typeof ctalkRG==="function")try{pools.push(...ctalkRG(G,mood));}catch(e){}
-  const base=mood==="night"?CTALK_NIGHT:CTALK_DAY,NFT=typeof nfTalk==="function"&&nfTalk(mood);if(NFT){pools.length=0;pools.push(NFT);} /* v1.91.616: fireworks are all they talk about */
+  const base=mood==="night"?CTALK_NIGHT:CTALK_DAY,NFT=typeof nfTalk==="function"&&nfTalk(mood);if(NFT){pools.length=0;pools.push(NFT);} /* v1.91.617: fireworks are all they talk about */
   /* v1.91.380 (Man: "watch the positions — when they're far apart the scene gets confusing"): everyone in a skit must stand close together;
      a student line goes to the student nearest the others */
   const near=sk=>{const pts=sk.filter(([sp])=>sp!=="s").map(([sp])=>talkAt(POS,sp,hurt)).filter(Boolean);if(!pts.length)return true;

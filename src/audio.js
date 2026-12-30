@@ -29,7 +29,10 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   setMuted(m){this.muted=m;try{localStorage.setItem("mtm-mute",m?"1":"0");}catch(e){}if(this.master)this.master.gain.setTargetAtTime(m?0:.8,this.ctx.currentTime,.05);},
   // v1.9: iOS leaves the context "interrupted" after switching apps — resume on any state but running,
   // play a 1-sample buffer to unlock, and ask Safari to ignore the silent switch for game audio
-  resume(){if(!this.init())return;const c=this.ctx;try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}
+  /* v1.91.617 (Man, 31 Dec 2026, 01:44: "the music does not have to play all the time; it is enough that it is there when I come back to the screen"): leaving the game stops every sound at once, coming back picks the song up where it was */
+  away(h){const c=this.ctx;if(!c)return;if(h||document.hidden){this.out=1;try{const p=c.suspend();if(p&&p.catch)p.catch(()=>{});}catch(e){}return;}
+    this.out=0;this.resume();let n=0;const k=()=>{if(this.out||c.state==="running"||++n>10)return;this.resume();setTimeout(k,250);};setTimeout(k,250);},
+  resume(){if(!this.init())return;if(this.out&&document.hidden)return;this.out=0;const c=this.ctx;try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}
     if(c.state!=="running"){const p=c.resume();if(p&&p.catch)p.catch(()=>{});}
     if(!this.unlocked){try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0);this.unlocked=true;}catch(e){}}
     if(this.playing&&this.next<c.currentTime)this.next=c.currentTime+.05;},

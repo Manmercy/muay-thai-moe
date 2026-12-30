@@ -114,7 +114,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.i
 /* ---------- v1.91.614 (Man, 31 Dec 2026, 00:01: "a Happy New Year popup too, in the game and on Discord"): the camp at midnight. 1–3 January, once a year on this device; whoever is on the camp page when the clock turns sees it right then.
    A tap on the sky lets off a firework there. The line is from the one she is closest to */
 const HY_SAY={kati:["happy","I have just one wish this year: that all of us stay together, just like this."],mali:["happy","Happy New Year! Mali saved two sweets just for you, Manager~"],rin:["happy","Last year you did better than I had calculated. This year I have left room for that."],
- ploy:["flustered","My birthday is January 1st, you know. …I haven't told anyone. Just you."],fah:["happy","Happy New Year! This year I'm dragging you to every fireworks show there is."]};
+ ploy:["flustered","My birthday is January 1st, you know. …I haven't told anyone. Just you."],fah:["happy","Happy New Year! I did NOT cover my ears during the fireworks. …I just stood close to you, that's all."]};
 const hyTeam=()=>["kati","mali","rin","ploy","fah"].filter(id=>G.F[id]&&G.F[id].camp==="player"),hyWho=()=>hyTeam().reduce((a,id)=>((G.F[id].bond||0)+(G.F[id].bondX||0))>((G.F[a].bond||0)+(G.F[a].bondX||0))?id:a,"kati");
 const hySeen=y=>{try{if(y)localStorage.setItem("mtm_hny",String(y));return +localStorage.getItem("mtm_hny")||0;}catch(e){return Infinity;}};
 const hyDue=()=>{const d=hnDay();return d>=1&&d<=3&&hnCan(G)&&hySeen()<hnYr();};
@@ -122,7 +122,7 @@ FXN.hypop=(D,t)=>{SV.o(D,t,"sine",420,.05,.01,.2,900);SV.n(D,t+.2,"lowpass",1400
 function hyHTML(){const w=hyWho(),y=hnYr()+(CUR_LANG==="th"?543:0),T=hyTeam().slice(0,5),sky=`style="background-image:url(${ASSET}bg_newyear.webp)"`;return `<div class="hyb"><div class="hy-p" data-act="hytap" role="button" tabindex="0" aria-label="Light a firework" ${sky}><canvas class="hy-fw" width="180" height="110"></canvas><div class="hy-h"><h2>Happy New Year ${y}</h2><i>Tap the sky for fireworks</i></div>
    <div class="hy-r">${T.map(id=>`<canvas width="150" height="150" data-sprite="${id}" data-mode="win" data-live="1" aria-hidden="true"></canvas>`).join("")}</div></div>
   <div class="hy-s"><img src="${faceSrc(w,HY_SAY[w][0])}" alt=""><p><b>${esc(G.F[w].name)}</b>${HY_SAY[w][1]}</p></div></div>
-  <div class="hy-f"><button class="btn" data-act="hyclose" data-v="gifts">${PIC("g_giftbox")} 7 gifts</button><button class="btn primary" data-act="hyclose" data-v="ok">Cheers!</button></div>`;}
+  <div class="hy-f"><button class="btn" data-act="hyclose" data-v="gifts">${PIC("g_giftbox")} 7 gifts</button>${wrOK(G)&&!wrSeen()?`<button class="btn primary" data-act="hyclose" data-v="recap">See our year ▸</button>`:`<button class="btn primary" data-act="hyclose" data-v="ok">Happy New Year!</button>`}</div>`;}
 UPG_MODAL.hnyear=hyHTML;
 let hyL=[],hyRaf=0,hyN=0;
 const hyFire=(x,y)=>{hyL.push({x,y,t:performance.now(),c:HN_FWC[Math.floor(Math.random()*HN_FWC.length)],r:15+Math.random()*13,k:Math.random()*6});if(hyL.length>9)hyL.shift();};
@@ -136,7 +136,7 @@ function hyDraw(){const c=document.querySelector(".hy-fw");if(!c){hyRaf=0;hyL=[]
  x.globalAlpha=1;}
 function hyOpen(from){hySeen(hnYr());hyN=0;hyL=[];UI.modal={type:"hnyear"};hnT("hny_open",{from});AU.sfx("hypop");render();}
 Object.assign(ACT,{hytap:(d,e)=>{const c=document.querySelector(".hy-fw");if(!c)return;const q=c.getBoundingClientRect(),X=e&&e.clientX?(e.clientX-q.left)/q.width:Math.random(),Y=e&&e.clientY?(e.clientY-q.top)/q.height:.3;hyN++;hyFire(X*c.width,Math.min(.62,Math.max(.08,Y))*c.height);AU.sfx("hypop");if(typeof buzz==="function")buzz(8);},
- hyclose:d=>{hnT("hny_close",{how:d.v,taps:hyN});if(d.v==="gifts")hnOpen("hny");else UI.modal=null;render();}});
+ hyclose:d=>{hnT("hny_close",{how:d.v,taps:hyN});if(d.v==="gifts")hnOpen("hny");else UI.modal=null;if(d.v==="recap"){wrOpen("hny");return;}render();}});
 {const _r=render;render=function(){const r=_r.apply(this,arguments);if(!hyRaf&&UI.modal&&UI.modal.type==="hnyear")hyRaf=requestAnimationFrame(hyDraw);return r;};}
 /* the night camp is fetched first, so the sky is there when the window opens */
 let hyBg=null;
