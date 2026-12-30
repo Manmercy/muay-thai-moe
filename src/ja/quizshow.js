@@ -297,7 +297,7 @@ const QS={st:null,tm:null,
       const info=S.phase==="right"?`<div class="qs-info"><span>正解 <b>${k}</b>/20</span><span>手持ち <b class="goldt">${fmt(m.bank)}</b></span></div>`:`<div class="qs-info"><span>第<b>${k+1}</b>/20問</span><span>賞金 <b class="goldt">${fmt(QS_LAD[k])}</b></span><span>${k?`手持ち ${fmt(m.bank)}`:""}${QS_SAFE.some(i=>i<k)?` · 保証 ${fmt(qsSafe(k))}`:""}</span></div>`;
       const tot=QS_TIME[t]*1000,lf=S.left||0;
       const timer=S.phase==="q"||S.phase==="phone"||S.phase==="call"||S.phase==="quitask"?`<div class="qs-time ${S.phase!=="q"?"pause":""}"><i style="width:${Math.max(0,lf/tot*100)}%"></i><b>${Math.ceil(lf/1000)}</b></div>`:"";
-      const opts=`<div class="qs-opts">${ord.map((oi,d)=>{const c=[cut.includes(d)?"cut":"",S.sel===d&&S.phase==="lock"?"lock":"",(S.phase==="right"||S.phase==="end")&&d===S.rightD?"right":"",S.phase==="end"&&S.sel===d&&d!==S.rightD?"bad":""].join(" ");
+      const opts=`<div class="qs-opts">${ord.map((oi,d)=>{const c=[cut.includes(d)?"qcut":"",S.sel===d&&S.phase==="lock"?"lock":"",(S.phase==="right"||S.phase==="end")&&d===S.rightD?"right":"",S.phase==="end"&&S.sel===d&&d!==S.rightD?"bad":""].join(" ");
         return `<button class="qs-o ${c}" data-qs="ans" data-v="${d}" ${!live||cut.includes(d)?"disabled":""}><i>${QS_ABC[d]}</i><span>${cut.includes(d)?"":esc(Q.o[oi])}</span>${m.aud&&!cut.includes(d)&&S.phase!=="right"?`<em style="--p:${m.aud[d]}%">${m.aud[d]}%</em>`:""}</button>`;}).join("")}</div>`;
       const hint=m.hint&&S.phase==="q"?`<p class="qs-hint">📞 ${esc((SPK[m.hint.id]||{name:"クルー・デーン"}).name)}: ${QS_ABC[m.hint.x]}${m.hint.p?` (${m.hint.p}%)`:""}</p>`:"";
       let ctl="";

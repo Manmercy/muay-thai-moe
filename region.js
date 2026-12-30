@@ -77,8 +77,9 @@ function roadPlan(G,destKey,carKey,wk){const D=ROAD_DEST[destKey],k=carKey||road
   const litres=C.kmL?rt/C.kmL:0,fuel=Math.round(litres*price),toll=k==="none"?0:Math.round(rt*ROAD_TOLL_PER_KM*ROAD_KM_K),bus=Math.round(onBus*rt*ROAD_BUS_PER_KM*ROAD_KM_K);
   const rooms=Math.ceil(people/2),lodge=nights*rooms*ROAD_ROOM,food=(nights+1)*people*ROAD_FOOD;
   const fat=Math.round(D.km/100*C.fat*1.2*ROAD_KM_K); // fatigue every traveller picks up on the way
-  const gross=fuel+toll+bus+lodge+food,help=roadHelp(gross);
-  return {dest:destKey,D,car:k,C,ft,unit:(ROAD_FUELS[ft]||ROAD_FUELS.diesel).u,price,band:roadFuelBand(price,ft),people,inCar,onBus,nights,rt,litres,fuel,toll,bus,lodge,food,fat,gross,help,total:gross-help};}
+  const free=lodge&&typeof SPB!=="undefined"&&G&&G.spb&&spbHas(G,"hotel")?lodge:0; /* v1.91.596: the hotel sponsor puts everybody up */
+  const gross=fuel+toll+bus+lodge+food-free,help=roadHelp(gross),fame=Math.round((gross-help)*repMore(G,"road"));
+  return {dest:destKey,D,car:k,C,ft,unit:(ROAD_FUELS[ft]||ROAD_FUELS.diesel).u,price,band:roadFuelBand(price,ft),people,inCar,onBus,nights,rt,litres,fuel,toll,bus,lodge:lodge-free,food,fat,gross,help,fame,total:gross-help-fame};}
 
 // ---------- driving scene: lines ----------
 const ROAD_SCENERY={
@@ -233,7 +234,7 @@ const ROAD={st:null,
      <div class="rd-fuel ${band[1]}"><span class="rd-pump">⛽</span><div class="rd-gauge"><i style="left:${pos}%"></i></div><b>${fmt(P.price)}/${U} · ${band[0]}</b></div>
      ${G?`<p class="meta center">${roadFuelHint(G)}</p>`:""}
      <div class="px rd-bill">${P.fuel?row(`${P.ft==="ev"?"ค่าไฟ":"ค่าน้ำมัน"} (ไป-กลับ ${P.rt.toLocaleString("en-US")} กม. · ${Math.round(P.litres)} ${U})`,fmt(P.fuel)):""}${P.toll?row("ค่าทางด่วน",fmt(P.toll)):""}
-      ${P.bus?row(`ตั๋วรถทัวร์ ${P.onBus} คน${P.car!=="none"?" (นั่งในรถไม่พอ)":""}`,fmt(P.bus)):""}${P.lodge?row(`ที่พัก ${P.nights} คืน`,fmt(P.lodge)):""}${row(`ค่ากิน ${P.people} คน`,fmt(P.food))}${P.help?row("ผู้จัดช่วยค่าเดินทาง",`<b class="goldt">−${fmt(P.help)}</b>`):""}
+      ${P.bus?row(`ตั๋วรถทัวร์ ${P.onBus} คน${P.car!=="none"?" (นั่งในรถไม่พอ)":""}`,fmt(P.bus)):""}${P.lodge?row(`ที่พัก ${P.nights} คืน`,fmt(P.lodge)):""}${row(`ค่ากิน ${P.people} คน`,fmt(P.food))}${P.help?row("ผู้จัดช่วยค่าเดินทาง",`<b class="goldt">−${fmt(P.help)}</b>`):""}${P.fame?row("ชื่อเสียงค่าย",`<b class="goldt">−${fmt(P.fame)}</b>`):""}
       <div class="kv-row rd-total"><span>รวม</span><b class="goldt">${fmt(P.total)}</b></div></div>
      <p class="meta center">ความล้าระหว่างทาง +${P.fat} ต่อคน${P.nights?` · ค้าง ${P.nights} คืน`:" · ไปกลับวันเดียว"}</p>`;},
   frontHTML(S){const ids=S.riders.filter(id=>ROAD_SHOTGUN[id]);if(!ids.length||(S.car==="none"))return "";
@@ -2580,7 +2581,7 @@ const REGION={
   /* the championship trip: drive (paid by the sponsor) → the champion before the bell → the bout → cup or hotel → home */
   seriesTrip(b,done){const r=b.region.r,c=G.region.champ[r],dest=RG[r].fin;
     if(!c||!ROAD_DEST[dest]||typeof ROAD==="undefined"){openFight(b,done);return;}
-    this.css();const abs=c.next?c.next.abs:gameWeek(G),P=roadPlan(G,dest,null,abs),T={abs,dest,fid:b.a,series:1,bid:b.id};P.help=0;P.total=P.gross;/* the sponsor pays the whole bill here */G.region.just=null;
+    this.css();const abs=c.next?c.next.abs:gameWeek(G),P=roadPlan(G,dest,null,abs),T={abs,dest,fid:b.a,series:1,bid:b.id};P.help=0;P.fame=0;P.total=P.gross;/* the sponsor pays the whole bill here */G.region.just=null;
     ROAD.open(dest,{paid:true,sponsor:true,plan:P,onArrive:(P2,front)=>{const PP=P2||P;this.arrive(G,T,PP,front);
       playScene(this.preBout(r,b),()=>openFight2(b,()=>this.afterBout(T,PP,done)),{bg:"rg_"+RG_CH[r].ring,look:"fight"});}});},
   preBout(r,b){const c=G.region.champ[r],H=RG_CH[r],cid=this.champId[r],me=G.F[b.a],n=b.region.series,sc=`${c.w}-${c.l}`;
@@ -2742,7 +2743,7 @@ const REGION={
      ${this.lvWarn(G,me)}
      <p class="meta">ไปด้วย: ${UI.rgParty.map(id=>esc(G.F[id]?G.F[id].name:"")).join(" · ")}</p>
      <h3>ค่าเดินทาง ไป-กลับ</h3><div class="rg-bill"><div class="kv-row"><span>รถ</span><b>${esc(roadCarName(P.car))}</b></div>
-      ${line(`${P.ft==="ev"?"ไฟฟ้า":"น้ำมัน"} ${Math.round(P.litres)} ${P.unit||"ลิตร"} × ฿${P.price.toFixed(2)}`,P.fuel)}${line("ทางด่วน",P.toll)}${line(`ตั๋วรถทัวร์ × ${P.onBus}`,P.bus)}${line(`ที่พัก ${P.nights} คืน`,P.lodge)}${line(`ค่ากิน × ${P.people}`,P.food)}${P.help?`<div class="kv-row"><span>ผู้จัดช่วยค่าเดินทาง</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}
+      ${line(`${P.ft==="ev"?"ไฟฟ้า":"น้ำมัน"} ${Math.round(P.litres)} ${P.unit||"ลิตร"} × ฿${P.price.toFixed(2)}`,P.fuel)}${line("ทางด่วน",P.toll)}${line(`ตั๋วรถทัวร์ × ${P.onBus}`,P.bus)}${line(`ที่พัก ${P.nights} คืน`,P.lodge)}${line(`ค่ากิน × ${P.people}`,P.food)}${P.help?`<div class="kv-row"><span>ผู้จัดช่วยค่าเดินทาง</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}${P.fame?`<div class="kv-row"><span>ชื่อเสียงค่าย</span><b class="num goldt">−${fmt(P.fame)}</b></div>`:""}
       <div class="kv-row"><span><b>รวม</b></span><b class="num ${poor?"redt":"goldt"}">${fmt(P.total)}</b></div><div class="kv-row"><span>เงินค่ายหลังจ่าย</span><b class="num ${poor?"redt":""}">${fmt(G.cash-P.total)}</b></div></div>
       ${(()=>{const net=typeof weeklyNet==="function"?weeklyNet(G):0,left=G.cash-P.total;return !poor&&net<0&&left<-net*4?`<p class="redt">หลังทริปเงินเหลือพอจ่ายค่าค่ายได้อีกราว ${Math.max(0,Math.floor(left/-net))} สัปดาห์ (รายจ่ายสุทธิ ${fmt(-net)}/สัปดาห์) · ระวังติดลบ</p>`:"";})()}
      <p class="meta">ไปด้วยกัน ${P.people} คน (รวมผู้จัดการ${roadCoachIn(G)?"และครูแดง":""}) · คนที่อยู่ค่ายซ้อมตามโปรแกรมเดิม · สัปดาห์นั้นไม่รับไฟต์อื่น · ความล้าระหว่างทางราว +${P.fat} ต่อคน${P.car==="none"?" · ยังไม่มีรถประจำค่าย ต้องนั่งรถทัวร์ (แพงและล้ากว่า)":""}</p>
@@ -7361,7 +7362,7 @@ const brEff=(B,k)=>{const o=(B.ord||[]).find(x=>x&&x.k===k);return o?Math.min(1,
 const brName=(o,r)=>o&&o.nm?o.nm:typeof rgNm==="function"?rgNm(o,o.home||RG[r].prov[0]):"";
 const brRnd=n=>Math.floor(Math.random()*n);
 function brLog(B,t,tone){B.log=B.log||[];B.log.unshift({w:gameWeek(G),t,tone:tone||""});if(B.log.length>40)B.log.length=40;}
-const brMainRep=G=>Math.min(100,G.rep||0);
+const brMainRep=G=>Math.min(100+repMore(G,"br"),G.rep||0);
 
 /* a new hire to choose from: better people turn up as the main camp gets famous */
 function brPerson(G,r,role){const top=Math.min(5,2+Math.floor(brMainRep(G)/30)),sk=Math.max(1,Math.min(5,top-brRnd(3))),T=BR_TRAIT[role],tr=T[brRnd(T.length)].k;
@@ -8998,7 +8999,7 @@ Object.assign(REGION,{
         <div class="b"><i style="background-image:url(${ASSET}rgp_${dest}_sheet.webp)"></i><span><b>${got?"เวทีท้องถิ่น":esc(this.oppName(G,dest))}</b><small>${got?"3 ไฟต์รวด":`Lv.${lv} · ${osty?FSTYLE[osty]:W?WNAME[W[1]]:""}`}</small></span></div></div>
       <div class="rm-grid pxscroll">${cand.map(card).join("")}${cc}</div>
       <footer>${this.lvWarn(G,me)}<details class="rm-bill"${UI.rgBill?" open":""}><summary data-act="rgmbill"><span>ค่าเดินทางรวม <b class="${poor?"redt":"goldt"}">${fmt(P.total)}</b></span><small class="${poor||thin?"redt":""}">เหลือ ${fmt(left)}</small></summary>
-        <div>${line(`${P.ft==="ev"?"ไฟฟ้า":"น้ำมัน"} ${Math.round(P.litres)} ${P.unit||"ลิตร"}`,P.fuel)}${line("ทางด่วน",P.toll)}${line(`ตั๋วรถทัวร์ × ${P.onBus}`,P.bus)}${line(`ที่พัก ${P.nights} คืน`,P.lodge)}${line(`ค่ากิน × ${P.people} คน (รวมผู้จัดการ${cin?"และครูแดง":""})`,P.food)}${P.help?`<div class="kv-row"><span>ผู้จัดช่วยออก</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}</div></details>
+        <div>${line(`${P.ft==="ev"?"ไฟฟ้า":"น้ำมัน"} ${Math.round(P.litres)} ${P.unit||"ลิตร"}`,P.fuel)}${line("ทางด่วน",P.toll)}${line(`ตั๋วรถทัวร์ × ${P.onBus}`,P.bus)}${line(`ที่พัก ${P.nights} คืน`,P.lodge)}${line(`ค่ากิน × ${P.people} คน (รวมผู้จัดการ${cin?"และครูแดง":""})`,P.food)}${P.help?`<div class="kv-row"><span>ผู้จัดช่วยออก</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}${P.fame?`<div class="kv-row"><span>ชื่อเสียงค่าย</span><b class="num goldt">−${fmt(P.fame)}</b></div>`:""}</div></details>
         ${thin?`<p class="redt">เงินที่เหลือจ่ายค่าค่ายได้อีกราว ${Math.max(0,Math.floor(left/-net))} สัปดาห์</p>`:""}
         ${this.canQuick(G,dest)?`<label class="rg-quick"><input type="checkbox" data-act="rgquick" ${R.quickPref?"checked":""}> ไปแบบรวบรัด <small class="meta">ข้ามฉากขับรถและโรงแรม</small></label>`:""}
         <button class="btn primary rm-go" data-act="${now?"rggonow":"rggo"}" data-v="${dest}" ${me&&!poor?"":"disabled"}>${poor?"เงินไม่พอ":!me?"เลือกคนขึ้นชกก่อน":now?`<b>ออกเดินทาง ▸</b><small>จบสัปดาห์นี้แล้วไปเลย</small>`:`<b>จองสัปดาห์ ${wk} ▸</b><small>ถึงเวลากดจบสัปดาห์ รถก็ออก</small>`}</button></footer></div>`;}

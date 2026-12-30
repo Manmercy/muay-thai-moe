@@ -77,8 +77,9 @@ function roadPlan(G,destKey,carKey,wk){const D=ROAD_DEST[destKey],k=carKey||road
   const litres=C.kmL?rt/C.kmL:0,fuel=Math.round(litres*price),toll=k==="none"?0:Math.round(rt*ROAD_TOLL_PER_KM*ROAD_KM_K),bus=Math.round(onBus*rt*ROAD_BUS_PER_KM*ROAD_KM_K);
   const rooms=Math.ceil(people/2),lodge=nights*rooms*ROAD_ROOM,food=(nights+1)*people*ROAD_FOOD;
   const fat=Math.round(D.km/100*C.fat*1.2*ROAD_KM_K); // fatigue every traveller picks up on the way
-  const gross=fuel+toll+bus+lodge+food,help=roadHelp(gross);
-  return {dest:destKey,D,car:k,C,ft,unit:(ROAD_FUELS[ft]||ROAD_FUELS.diesel).u,price,band:roadFuelBand(price,ft),people,inCar,onBus,nights,rt,litres,fuel,toll,bus,lodge,food,fat,gross,help,total:gross-help};}
+  const free=lodge&&typeof SPB!=="undefined"&&G&&G.spb&&spbHas(G,"hotel")?lodge:0; /* v1.91.596: the hotel sponsor puts everybody up */
+  const gross=fuel+toll+bus+lodge+food-free,help=roadHelp(gross),fame=Math.round((gross-help)*repMore(G,"road"));
+  return {dest:destKey,D,car:k,C,ft,unit:(ROAD_FUELS[ft]||ROAD_FUELS.diesel).u,price,band:roadFuelBand(price,ft),people,inCar,onBus,nights,rt,litres,fuel,toll,bus,lodge:lodge-free,food,fat,gross,help,fame,total:gross-help-fame};}
 
 // ---------- driving scene: lines ----------
 const ROAD_SCENERY={
@@ -233,7 +234,7 @@ const ROAD={st:null,
      <div class="rd-fuel ${band[1]}"><span class="rd-pump">⛽</span><div class="rd-gauge"><i style="left:${pos}%"></i></div><b>${fmt(P.price)}/${U} · ${band[0]}</b></div>
      ${G?`<p class="meta center">${roadFuelHint(G)}</p>`:""}
      <div class="px rd-bill">${P.fuel?row(`${P.ft==="ev"?"Electricity":"Fuel"} (round trip ${P.rt.toLocaleString("en-US")} km · ${Math.round(P.litres)} ${U})`,fmt(P.fuel)):""}${P.toll?row("Tolls",fmt(P.toll)):""}
-      ${P.bus?row(`Bus tickets ${P.onBus} fighters in camp ${P.car!=="none"?" (not enough seats)":""}`,fmt(P.bus)):""}${P.lodge?row(`Lodging ${P.nights} night(s)`,fmt(P.lodge)):""}${row(`Food ${P.people} fighters in camp`,fmt(P.food))}${P.help?row("Organizer travel support",`<b class="goldt">−${fmt(P.help)}</b>`):""}
+      ${P.bus?row(`Bus tickets ${P.onBus} fighters in camp ${P.car!=="none"?" (not enough seats)":""}`,fmt(P.bus)):""}${P.lodge?row(`Lodging ${P.nights} night(s)`,fmt(P.lodge)):""}${row(`Food ${P.people} fighters in camp`,fmt(P.food))}${P.help?row("Organizer travel support",`<b class="goldt">−${fmt(P.help)}</b>`):""}${P.fame?row("Camp fame",`<b class="goldt">−${fmt(P.fame)}</b>`):""}
       <div class="kv-row rd-total"><span>Total</span><b class="goldt">${fmt(P.total)}</b></div></div>
      <p class="meta center">Road fatigue +${P.fat} each ${P.nights?` · stay ${P.nights} night(s)`:" · day trip"}</p>`;},
   frontHTML(S){const ids=S.riders.filter(id=>ROAD_SHOTGUN[id]);if(!ids.length||(S.car==="none"))return "";
@@ -2588,7 +2589,7 @@ ${RG[r].champ}, the new champion of ${RG[r].name} is open to a title challenge a
   /* the championship trip: drive (paid by the sponsor) → the champion before the bell → the bout → cup or hotel → home */
   seriesTrip(b,done){const r=b.region.r,c=G.region.champ[r],dest=RG[r].fin;
     if(!c||!ROAD_DEST[dest]||typeof ROAD==="undefined"){openFight(b,done);return;}
-    this.css();const abs=c.next?c.next.abs:gameWeek(G),P=roadPlan(G,dest,null,abs),T={abs,dest,fid:b.a,series:1,bid:b.id};P.help=0;P.total=P.gross;/* the sponsor pays the whole bill here */G.region.just=null;
+    this.css();const abs=c.next?c.next.abs:gameWeek(G),P=roadPlan(G,dest,null,abs),T={abs,dest,fid:b.a,series:1,bid:b.id};P.help=0;P.fame=0;P.total=P.gross;/* the sponsor pays the whole bill here */G.region.just=null;
     ROAD.open(dest,{paid:true,sponsor:true,plan:P,onArrive:(P2,front)=>{const PP=P2||P;this.arrive(G,T,PP,front);
       playScene(this.preBout(r,b),()=>openFight2(b,()=>this.afterBout(T,PP,done)),{bg:"rg_"+RG_CH[r].ring,look:"fight"});}});},
   preBout(r,b){const c=G.region.champ[r],H=RG_CH[r],cid=this.champId[r],me=G.F[b.a],n=b.region.series,sc=`${c.w}-${c.l}`;
@@ -2750,7 +2751,7 @@ ${RG[r].champ}, the new champion of ${RG[r].name} is open to a title challenge a
      ${this.lvWarn(G,me)}
      <p class="meta">Coming along: ${UI.rgParty.map(id=>esc(G.F[id]?G.F[id].name:"")).join(" · ")}</p>
      <h3>Travel cost, round trip</h3><div class="rg-bill"><div class="kv-row"><span>Vehicle</span><b>${esc(roadCarName(P.car))}</b></div>
-      ${line(`${P.ft==="ev"?"Electricity":"Fuel"} ${Math.round(P.litres)} ${P.unit||"litre"} × ฿${P.price.toFixed(2)}`,P.fuel)}${line("Tolls",P.toll)}${line(`Bus tickets × ${P.onBus}`,P.bus)}${line(`Lodging ${P.nights} night(s)`,P.lodge)}${line(`Food × ${P.people}`,P.food)}${P.help?`<div class="kv-row"><span>Organizer travel support</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}
+      ${line(`${P.ft==="ev"?"Electricity":"Fuel"} ${Math.round(P.litres)} ${P.unit||"litre"} × ฿${P.price.toFixed(2)}`,P.fuel)}${line("Tolls",P.toll)}${line(`Bus tickets × ${P.onBus}`,P.bus)}${line(`Lodging ${P.nights} night(s)`,P.lodge)}${line(`Food × ${P.people}`,P.food)}${P.help?`<div class="kv-row"><span>Organizer travel support</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}${P.fame?`<div class="kv-row"><span>Camp fame</span><b class="num goldt">−${fmt(P.fame)}</b></div>`:""}
       <div class="kv-row"><span><b>Total</b></span><b class="num ${poor?"redt":"goldt"}">${fmt(P.total)}</b></div><div class="kv-row"><span>Camp cash after paying</span><b class="num ${poor?"redt":""}">${fmt(G.cash-P.total)}</b></div></div>
       ${(()=>{const net=typeof weeklyNet==="function"?weeklyNet(G):0,left=G.cash-P.total;return !poor&&net<0&&left<-net*4?`<p class="redt">After this trip, cash covers about ${Math.max(0,Math.floor(left/-net))} weeks of camp costs (net spend ${fmt(-net)}/wk) · careful not to go into the red</p>`:"";})()}
      <p class="meta">Travelling together: ${P.people} people (incl. the manager ${roadCoachIn(G)?" and Kru Daeng":""}) · those who stay train as programmed · no other fights that week · travel fatigue about +${P.fat} each ${P.car==="none"?" · the camp has no vehicle yet, so it's the bus (pricier and more tiring)":""}</p>
@@ -7400,7 +7401,7 @@ const brEff=(B,k)=>{const o=(B.ord||[]).find(x=>x&&x.k===k);return o?Math.min(1,
 const brName=(o,r)=>o&&o.nm?o.nm:typeof rgNm==="function"?rgNm(o,o.home||RG[r].prov[0]):"";
 const brRnd=n=>Math.floor(Math.random()*n);
 function brLog(B,t,tone){B.log=B.log||[];B.log.unshift({w:gameWeek(G),t,tone:tone||""});if(B.log.length>40)B.log.length=40;}
-const brMainRep=G=>Math.min(100,G.rep||0);
+const brMainRep=G=>Math.min(100+repMore(G,"br"),G.rep||0);
 
 /* a new hire to choose from: better people turn up as the main camp gets famous */
 function brPerson(G,r,role){const top=Math.min(5,2+Math.floor(brMainRep(G)/30)),sk=Math.max(1,Math.min(5,top-brRnd(3))),T=BR_TRAIT[role],tr=T[brRnd(T.length)].k;
@@ -9042,7 +9043,7 @@ Object.assign(REGION,{
         <div class="b"><i style="background-image:url(${ASSET}rgp_${dest}_sheet.webp)"></i><span><b>${got?"Local show":esc(this.oppName(G,dest))}</b><small>${got?"3 fights in a row":`Lv.${lv} · ${osty?FSTYLE[osty]:W?WNAME[W[1]]:""}`}</small></span></div></div>
       <div class="rm-grid pxscroll">${cand.map(card).join("")}${cc}</div>
       <footer>${this.lvWarn(G,me)}<details class="rm-bill"${UI.rgBill?" open":""}><summary data-act="rgmbill"><span>Trip total <b class="${poor?"redt":"goldt"}">${fmt(P.total)}</b></span><small class="${poor||thin?"redt":""}">Left ${fmt(left)}</small></summary>
-        <div>${line(`${P.ft==="ev"?"Electricity":"Fuel"} ${Math.round(P.litres)} ${P.unit||"litre"}`,P.fuel)}${line("Tolls",P.toll)}${line(`Bus tickets × ${P.onBus}`,P.bus)}${line(`Lodging ${P.nights} night(s)`,P.lodge)}${line(`Food × ${P.people} people (incl. the manager ${cin?" and Kru Daeng":""})`,P.food)}${P.help?`<div class="kv-row"><span>Organiser pays</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}</div></details>
+        <div>${line(`${P.ft==="ev"?"Electricity":"Fuel"} ${Math.round(P.litres)} ${P.unit||"litre"}`,P.fuel)}${line("Tolls",P.toll)}${line(`Bus tickets × ${P.onBus}`,P.bus)}${line(`Lodging ${P.nights} night(s)`,P.lodge)}${line(`Food × ${P.people} people (incl. the manager ${cin?" and Kru Daeng":""})`,P.food)}${P.help?`<div class="kv-row"><span>Organiser pays</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}${P.fame?`<div class="kv-row"><span>Camp fame</span><b class="num goldt">−${fmt(P.fame)}</b></div>`:""}</div></details>
         ${thin?`<p class="redt">What is left covers camp costs for about ${Math.max(0,Math.floor(left/-net))} weeks</p>`:""}
         ${this.canQuick(G,dest)?`<label class="rg-quick"><input type="checkbox" data-act="rgquick" ${R.quickPref?"checked":""}> Quick trip <small class="meta">skips the drive and the hotel</small></label>`:""}
         <button class="btn primary rm-go" data-act="${now?"rggonow":"rggo"}" data-v="${dest}" ${me&&!poor?"":"disabled"}>${poor?"Not enough money":!me?"Choose who fights first":now?`<b>Set off ▸</b><small>Ends this week and leaves right away</small>`:`<b>Book week ${wk} ▸</b><small>End the week when it comes and the truck leaves</small>`}</button></footer></div>`;}

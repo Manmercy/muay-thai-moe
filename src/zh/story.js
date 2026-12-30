@@ -485,6 +485,19 @@ const EVENTS=[
   {n:"coach",t:G=>`猜师傅梦想过要得到这块招牌，${ME(G)} 把那个梦想变成真的了`},
   {n:"kati",f:"happy",l:"casual",t:"这块招牌，我每天早上都会擦！……然后拍照传给小棉"},
   {inject:G=>{roster(G).forEach(f=>{f.morale=Math.min(100,f.morale+10);f.trust=Math.min(100,(f.trust||0)+3);});G.camp.beauty=Math.min(10,(G.camp.beauty||0)+1);return [];}}]},
+ /* v1.91.596: the fame steps of Arc 4 (REP_TIERS in engine.js) */
+ {id:"fame110",look:"casual",when:G=>(G.repT||0)>=5,bg:"camp",steps:[
+  {n:"nar",t:"星期六早上，四辆大巴在拳馆门前排成一排，车头牌子上写着不同的地区。粉丝们下了车，每人手里都提着一袋特产"},
+  {n:"coach",t:"以前会成车成车来我们拳馆的，只有讨债的"},
+  {n:"kati",f:"surprised",l:"casual",t:"北部香肠、烤鸡、棉花糖，还有一整袋臭豆……我明天要过磅的呀！"},
+  {choice:[{t:"开放场地，让大家看一整天训练",fx:G=>{G.stu=Math.min(studentCap(G),(G.stu||1)+3);roster(G).forEach(f=>f.morale=Math.min(100,(f.morale||0)+6));},then:[{n:"nar",t:"来自四个地区的孩子扒着围绳看训练，一直看到傍晚。三个孩子上车前报了名"}]},
+   {t:"在围栏前摆摊卖拳馆T恤",fx:G=>{G.cash+=15000;},then:[{n:"nar",t:"拳馆T恤中午前就卖光了，进账 ฿15,000。最后一件两个地区的粉丝抢着要，只好猜拳决定"}]}]}]},
+ {id:"fame140",look:"casual",when:G=>(G.repT||0)>=6,bg:"camp",steps:[
+  {n:"nar",t:"一个跟人一样高的木箱送到了拳馆，里面是一幅木雕泰国地图，上面只钉着一枚金钉"},
+  {n:"nar",t:"金钉正钉在诗里猜拳馆的位置，地图下面写着“女子泰拳示范拳馆”"},
+  {n:"coach",t:"……让我在这儿坐着看一会儿。没哭，是灰进眼睛了。"},
+  {n:"kati",f:"happy",l:"casual",t:"可以挂在沙袋那边吗？哪天我懒得踢，一抬头就能看见它。"},
+  {inject:G=>{roster(G).forEach(f=>{f.morale=Math.min(100,(f.morale||0)+10);f.trust=Math.min(100,(f.trust||0)+3);});G.camp.beauty=Math.min(10,(G.camp.beauty||0)+1);return [];}}]},
  {id:"ploy_prefinal",look:"fight",when:G=>G.week>=48&&G.bookings.some(b=>b.tier==="final"&&b.a==="kati"&&b.b==="ploy"),bg:"ring",steps:[
   {n:"nar",t:"府拳台后面的选手休息室，卡蒂和珀洛伊在同一面镜子前碰上了"},
   {n:"ploy",f:"happy",l:"fight",t:"卡蒂，今年你变了好多……你的比赛影片我全都看过"},

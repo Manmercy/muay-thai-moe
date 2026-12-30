@@ -2304,7 +2304,7 @@ ${RG[r].champ}（${RG[r].name}王者）が地方王座への挑戦を再び受�
   /* the championship trip: drive (paid by the sponsor) → the champion before the bell → the bout → cup or hotel → home */
   seriesTrip(b,done){const r=b.region.r,c=G.region.champ[r],dest=RG[r].fin;
     if(!c||!ROAD_DEST[dest]||typeof ROAD==="undefined"){openFight(b,done);return;}
-    this.css();const abs=c.next?c.next.abs:gameWeek(G),P=roadPlan(G,dest,null,abs),T={abs,dest,fid:b.a,series:1,bid:b.id};P.help=0;P.total=P.gross;/* the sponsor pays the whole bill here */G.region.just=null;
+    this.css();const abs=c.next?c.next.abs:gameWeek(G),P=roadPlan(G,dest,null,abs),T={abs,dest,fid:b.a,series:1,bid:b.id};P.help=0;P.fame=0;P.total=P.gross;/* the sponsor pays the whole bill here */G.region.just=null;
     ROAD.open(dest,{paid:true,sponsor:true,plan:P,onArrive:(P2,front)=>{const PP=P2||P;this.arrive(G,T,PP,front);
       playScene(this.preBout(r,b),()=>openFight2(b,()=>this.afterBout(T,PP,done)),{bg:"rg_"+RG_CH[r].ring,look:"fight"});}});},
   preBout(r,b){const c=G.region.champ[r],H=RG_CH[r],cid=this.champId[r],me=G.F[b.a],n=b.region.series,sc=`${c.w}-${c.l}`;
@@ -2466,7 +2466,7 @@ ${RG[r].champ}（${RG[r].name}王者）が地方王座への挑戦を再び受�
      ${this.lvWarn(G,me)}
      <p class="meta">同行：${UI.rgParty.map(id=>esc(G.F[id]?G.F[id].name:"")).join(" · ")}</p>
      <h3>往復の旅費</h3><div class="rg-bill"><div class="kv-row"><span>車</span><b>${esc(roadCarName(P.car))}</b></div>
-      ${line(`${P.ft==="ev"?"電気":"ガソリン"} ${Math.round(P.litres)} ${P.unit||"リットル"} × ฿${P.price.toFixed(2)}`,P.fuel)}${line("高速道路",P.toll)}${line(`バスの切符 × ${P.onBus}`,P.bus)}${line(`宿泊 ${P.nights}晩`,P.lodge)}${line(`食費 × ${P.people}`,P.food)}${P.help?`<div class="kv-row"><span>主催者の旅費補助</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}
+      ${line(`${P.ft==="ev"?"電気":"ガソリン"} ${Math.round(P.litres)} ${P.unit||"リットル"} × ฿${P.price.toFixed(2)}`,P.fuel)}${line("高速道路",P.toll)}${line(`バスの切符 × ${P.onBus}`,P.bus)}${line(`宿泊 ${P.nights}晩`,P.lodge)}${line(`食費 × ${P.people}`,P.food)}${P.help?`<div class="kv-row"><span>主催者の旅費補助</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}${P.fame?`<div class="kv-row"><span>ジムの名声</span><b class="num goldt">−${fmt(P.fame)}</b></div>`:""}
       <div class="kv-row"><span><b>合計</b></span><b class="num ${poor?"redt":"goldt"}">${fmt(P.total)}</b></div><div class="kv-row"><span>支払い後のジム資金</span><b class="num ${poor?"redt":""}">${fmt(G.cash-P.total)}</b></div></div>
       ${(()=>{const net=typeof weeklyNet==="function"?weeklyNet(G):0,left=G.cash-P.total;return !poor&&net<0&&left<-net*4?`<p class="redt">旅のあと、残りの資金でジムを回せるのは約 ${Math.max(0,Math.floor(left/-net))} 週（純支出 ${fmt(-net)}/週） · 赤字に注意</p>`:"";})()}
      <p class="meta">同行者 ${P.people} 人（マネージャー${roadCoachIn(G)?"とクルー・デーン":""}を含む） · 残る人はいつもの練習 · その週はほかの試合を受けない · 移動の疲労は約 +${P.fat}/人${P.car==="none"?" · ジムの車がまだないので長距離バスで行く（高くて、より疲れる）":""}</p>
