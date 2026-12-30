@@ -10227,7 +10227,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.611";
+const VERSION="1.91.612";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -10743,7 +10743,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
   const etc=t("analytics","发送游玩数据（匿名）","帮团队了解大家玩到哪里、哪里好玩 · 不收集姓名、存档或个人资料"),pic=k=>typeof PIC==="function"?PIC(k):"";
   const P=[["play","游玩","v_glove",`${play}<!--diff-->`],["look","角色和拳馆","cam",look],["code","兑换码和活动","sp_ticket",G?code:""],["comm","社区","p_phone",comm],["save","存档","sp_chest",saves],["etc","其他","tape",etc]].filter(x=>x[3]),cur=P.find(x=>x[0]===UI.setP);
   if(cur)return `<div class="setback"><button class="btn sm" data-act="setpage" aria-label="返回设置">‹</button><h2>${cur[1]}</h2></div><div class="sets setpage">${cur[3]}</div>`;
-  return `<h2>Settings</h2>${typeof inviteRowHTML==="function"?inviteRowHTML():""}<div class="sets setguidewrap">${guide}</div><div class="sets">${sound+screen}</div><div class="settiles">${P.map(([k,n,i])=>`<button data-act="setpage" data-v="${k}">${pic(i)}<b>${n}</b></button>`).join("")}</div>
+  return `<h2>设置</h2>${typeof inviteRowHTML==="function"?inviteRowHTML():""}<div class="sets setguidewrap">${guide}</div><div class="sets">${sound+screen}</div><div class="settiles">${P.map(([k,n,i])=>`<button data-act="setpage" data-v="${k}">${pic(i)}<b>${n}</b></button>`).join("")}</div>
    <p class="meta">Muay Thai Moe v${VERSION}</p>`;}
 const GLOSS=[["状态","比赛当天的身体状况。越高越能全力发挥，疲劳和受伤会让它下降"],["疲劳","训练会累积，超过70容易受伤。休息、恢复室和厨房能减轻"],
  ["士气","越高打得越准。赢比赛、约会、做功德会上升，输了或练得太狠会下降"],["亲密度","你和她的感情。会解锁特别场景，到60解锁决胜技，也更容易进入爆气模式"],
@@ -33422,4 +33422,162 @@ function waiExtra(G){const on=id=>G.F[id]&&G.F[id].camp==="player";if(!on("kati"
   [a("舞毕，大家围着一支蜡烛坐下，丹师傅从布包里取出一条旧的蒙空头环"),c("这条是老爷子在府级冠军战那天给我戴上的，线都散了"),k("happy","要我帮您缝一缝吗？"),c("不用。每一根松掉的线，我都记得是哪场比赛留下的"),a("他把它放在猜爷爷的照片前过一夜，又动手摆正了两次"),k("happy","明早我来收，师傅您多睡会儿"),c("我五点就醒了……不过，谢谢你")],
   [a("巷子里的三个孩子扒着拳馆的门，跟着动作一直学到笛声停下"),c("看见没，拜一次师，多了三个徒弟"),k("surprised","人家还没报名呢，师傅"),c("从头跟到曲子结束，那就是报名表"),a("丹师傅走过去，把门开得比刚才更大，又慢慢把第一个动作重新跳了一遍")]];
  return T[((G.season||1)-1)%T.length];}
+
+/* ================= v1.91.612 (Man, 30 Dec 2026, 22:51 and 23:10): "New Year gift codes on Discord, seven days, seven things — an outfit with an effect, a special present with a scene for each girl, money, stars, a card" =================
+   One code a day from 1 to 7 January, posted in the Discord code room (tools/discord-promo.js); every one of them works until the 15th, so whoever joins late finds a pile waiting. Once per save.
+   It comes back by itself every January: the code carries the year. The words are only lightly hidden (the repository is public); a code does nothing before its own day. */
+const HN_END=15,HN_W="U1RBUiBBTkdQQU8gR0lGVCBDQVJEIENBS0UgTFVDS1kgRklSRQ==",
+ HN=[null,{n:"✦ 120",ic:"sp_dust"},{n:"฿15,000",ic:"env"},{n:"特别礼物",ic:"g_giftbox"},{n:"R 卡",ic:"packet"},{n:"全馆蛋糕",ic:"g_khanom"},{n:"SR 卡",ic:"packet"},{n:"烟花服",ic:"g_shorts"}];
+/* days are counted in Thailand, where the codes are posted. HN_NOW only for looking at another day on a test page */
+const hnTh=()=>new Date((typeof evTest==="function"&&evTest()&&window.HN_NOW||Date.now())+7*36e5);
+const hnYr=()=>{const d=hnTh();return d.getUTCFullYear()+(d.getUTCMonth()===11?1:0);};
+/* 0 = the day before, 1–15 = January, -1 = not now */
+const hnDay=()=>{const d=hnTh(),m=d.getUTCMonth(),n=d.getUTCDate();return m===11&&n===31?0:m===0&&n<=HN_END?n:-1;};
+const hnCan=G=>!!G&&!G.casual&&!G.trial&&!G.demo&&!G.ended;
+const hnOf=G=>{const y=hnYr();if(!G.hny||G.hny.y!==y)G.hny={y,g:{}};return G.hny;};
+const hnGot=G=>Object.keys(hnOf(G).g).length;
+const hnT=(n,o)=>{try{window.MTM_STATS&&MTM_STATS.track(n,Object.assign({day:hnDay(),got:G?hnGot(G):0},o||{}));}catch(e){}};
+/* ---------- the outfit: midnight blue with gold, small fireworks go up beside her; in the ring her blows burst like them ---------- */
+Object.assign(OUTFITS,{fw:{name:"新年烟花服",h:.64,s:.78,lm:.72,sw:"#2b3f9e",fx:"f_fw",hint:"Discord 新年礼物码第7天",need:G=>!!(G.flags&&G.flags.fwOut)}});
+LOOK_GROUPS[1][1].push("fw");LOOK_FEST.push("fw");FEST.fw={am:["glint","lamp"],mv:"rise",hit:["glint","lamp"],c1:"#ffd34a",c2:"#ff7ab8"};
+/* the outfits won by inviting friends, on the ladder, in the tower and in the shadow-battle shop were never listed on the outfit page: anything without a group goes to the prizes */
+{const L=LOOK_GROUPS.flatMap(g=>g[1]);LOOK_GROUPS[2][1].push(...Object.keys(OUTFITS).filter(k=>!L.includes(k)));}
+const HN_FWC=["#ffd34a","#ff7ab8","#7fd8ff","#9bf08a","#ffffff"];
+{const _o=outfitFx;window.outfitFx=outfitFx=function(x,kind,h,cx,front){if(kind!=="f_fw")return _o.apply(this,arguments);if(!front||ffCalm()||x.canvas.dataset&&x.canvas.dataset.sil)return;
+ const t=performance.now(),p=Math.max(1,Math.round(h/64)),sd=Math.abs(Math.round(cx||0))%97,per=2300,sq=(X,Y,z,c)=>{x.fillStyle=c;x.fillRect(Math.round(X-z/2),Math.round(Y-z/2),z,z);};
+ for(let i=0;i<2;i++){const T=t+i*per/2+sd*41,k=Math.floor(T/per),ph=(T%per)/per,sg=(i+k)%2?1:-1,X=sg*h*(.3+.08*sxR(k+i*5+sd)),Y=-h*(.66+.14*sxR(k*3+i+sd)),c=HN_FWC[(k+i*2)%HN_FWC.length];
+  if(ph<.3){const q=ph/.3,y=Y*(.15+.85*q);x.globalAlpha=.95;sq(X,y,p*1.6,"#fff4c0");x.globalAlpha=.5;sq(X,y+p*3,p,"#ffb347");x.globalAlpha=.25;sq(X,y+p*6,p,"#ffb347");}
+  else{const q=(ph-.3)/.7,R=h*.17*(1-Math.pow(1-q,3)),g=q*q*h*.05;x.globalAlpha=Math.max(0,1-q*q);if(q<.1)sq(X,Y,p*4,"#fff");
+   for(let j=0;j<10;j++){const a=j*.6283+k;sq(X+Math.cos(a)*R,Y+Math.sin(a)*R+g,q<.6?p*1.7:p,j%2?c:"#fff6cf");if(q<.72)sq(X+Math.cos(a+.3)*R*.55,Y+Math.sin(a+.3)*R*.55+g*.6,p,c);}}}
+ x.globalAlpha=1;};}
+/* ---------- a code ---------- */
+function hnRedeem(y,w){const i=atob(HN_W).split(" ").indexOf(w)+1,d=hnDay(),bad=(t,why)=>{AU.sfx("miss");toast(t);hnT("ny7_code",{code:i,ok:0,why});};
+ if(!hnCan(G))return bad("这个兑换码只能在主拳馆使用","mode");if(!i||y>hnYr())return bad("找不到这个兑换码，请再确认一次拼写","word");
+ if(d<0||y<hnYr())return bad("这个兑换码已过期","over");if(d<i)return bad(`这个码开启于 ${i}日（1月）`,"early");
+ const H=hnOf(G);if(H.g[i]){hnOpen("again");return bad("这个兑换码在此存档已经用过了","used");}
+ H.g[i]=1;const R={d:i};
+ if(i===1)G.dust=(G.dust||0)+120;else if(i===2)G.cash+=15000;else if(i===3)H.pick=1;
+ else if(i===4||i===6){const c=dailyCard(G,i===4?"R":"SR");if(c)R.c=c;else{R.dust=i===4?60:150;G.dust=(G.dust||0)+R.dust;}}
+ else if(i===5)for(const f of roster(G)){f.fatigue=0;f.morale=clamp((f.morale||0)+10,0,100);add(G,f.id,"bond",2);}
+ else if(i===7)(G.flags=G.flags||{}).fwOut=1;
+ save();hnT("ny7_code",{code:i,ok:1});AU.sfx(i>=6?"cgopen3":"cgopen");UI.modal={type:"ny7",res:R};}
+{const _r=redeemCode;window.redeemCode=redeemCode=function(raw){const m=/^HNY(\d{4})([A-Z]+)$/.exec(String(raw||"").toUpperCase().replace(/[\s-]+/g,""));if(!m||!G)return _r.apply(this,arguments);hnRedeem(+m[1],m[2]);};}
+/* ---------- the window: seven boxes, a place for the code, the way to Discord ---------- */
+function hnOpen(from){if(!hnCan(G))return;UI.modal={type:"ny7",auto:from==="auto"?1:0};hnT("ny7_open",{from});}
+const hnGirls=()=>["kati","mali","rin","ploy","fah","prod_B","pailin","baibua","tabtim","alicia","chaba"].filter(id=>HN_SAY[id]&&G.F[id]&&(G.F[id].camp==="player"||G.F[id].met&&(G.F[id].bond||0)>0));
+function hnResHTML(R){const p=x=>`<div class="hn-res" role="status">${x}</div>`,d=R.d;
+ if(d===1)return p(`${PIC("sp_dust")}<b>✦ +120</b>`);if(d===2)return p(`${PIC("env")}<b>+฿15,000</b>`);
+ if(R.c){const C=CARDS[R.c.id];return p(`<span class="hn-cd r${C.r}"><img src="${cardFaceSrc(C)}" alt=""></span><b>${esc(C.t)}</b><em>${C.r}${R.c.isNew?" · 新":""}</em>`);}
+ if(R.dust)return p(`${PIC("sp_dust")}<b>✦ +${R.dust}</b>`);
+ if(d===5)return p(`${PIC("g_khanom")}<b>全员疲劳清零</b><em>士气 +10 · 更亲近</em>`);
+ if(d===7)return p(`<span class="hn-w">${roster(G).filter(f=>f.canon&&KIT_MASK[f.id]).slice(0,3).map(f=>invWear(f.id,"fw",84)).join("")}</span><button class="btn gold sm" data-act="ny7wear">全员穿上</button>`);return "";}
+function ny7HTML(){const m=UI.modal||{},H=hnOf(G),d=hnDay(),n=hnGot(G),R=m.res,left=HN_END-d,
+  box=i=>{const o=H.g[i],s=o?"open":i<=d?"now":"soon";return `<li class="hnb ${s}${R&&R.d===i?" just":""}${i===7?" big":""}">${i===7?`<span class="hnp">${invWear("kati","fw",72,o||i<=d?undefined:false)}</span>`:PIC(o||i===3?HN[i].ic:i%2?"g_giftbox":"g_giftbox2")}<b>${HN[i].n}</b><small>${o?"已获得":i<=d?"已开启":`${i}日（1月）`}</small></li>`;};
+ const pick=H.pick?`<h3>送给谁好呢？</h3><div class="hn-g">${hnGirls().map(id=>`<button data-act="ny7give" data-id="${id}"><img src="${faceSrc(id,"happy")}" alt=""><b>${esc(G.F[id].name)}</b></button>`).join("")}</div>`:"";
+ return `<div class="wnew wn2 hny"><div class="wn2h ny" style="background-image:url(${ASSET}bg_newyear.webp)"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${d<1?"明天开始":n>=7?"集齐了！":left?`兑换码还剩 ${left} 天`:"最后一天了"}</span><h2>新年7天7份礼物</h2></div></div>
+  ${R&&R.d!==3?hnResHTML(R):""}${pick||`<ol class="hn7">${[1,2,3,4,5,6,7].map(box).join("")}</ol>${n<7&&d>0?`<div class="hn-in"><input id="hncode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Discord 的兑换码" aria-label="兑换码"><button class="btn gold" data-act="ny7use">开盒子</button></div>`:""}${n<7&&!R?`<a class="hn-dc" href="${GATE.url}" target="_blank" rel="noopener" data-act="ny7dc">${d<1?"去 Discord 等第一个码 ▸":"去 Discord 领兑换码 ▸"}</a>`:""}`}</div>
+  ${typeof evpFoot==="function"?evpFoot("ny7",m.auto):`<div class="mfoot"><button class="btn" data-act="closeModal">关闭</button></div>`}`;}
+UPG_MODAL.ny7=ny7HTML;
+/* ---------- day three: a calendar made by hand, with one day circled in red. What the day is for is up to the player; what she does with it is up to her ---------- */
+const HN_SAY={
+ kati:[["happy","哇，自己做的吗！…咦，圈起来的那天没有比赛呀，赛程我全都背下来了"],
+  ["“你的休息日，不许训练”",["flustered","休息一整天吗？…那我要做什么呢"],"她想了很久，比制定比赛计划时还久",["happy","那我一上午都躺着看动画，然后去吃泰式烤肉火锅！经理不许溜去工作哦"]],
+  ["“一起出去玩的日子”",["flustered","去玩！…我该穿什么鞋呢？我只有跑鞋"],["happy","没关系，跑着去玩也行！"]],
+  "她把旁边那天也圈了起来，却不肯说是什么日子"],
+ mali:[["happy","好漂亮呀！圈起来的那天，茉莉要准备几个人的饭呢"],
+  ["“那天不许你进厨房”",["pout","不许!? 那谁来做饭呢"],"你指了指自己",["happy","那茉莉把第二天也圈起来吧…万一得给全馆煮粥呢"]],
+  ["“去你想去的餐馆的日子”",["flustered","真的哪家都行吗？茉莉记了十四家呢"],["happy","先从最贵的那家开始吧…开玩笑的啦~ 第二贵的也行"]],
+  "她又翻看了那天三次，然后用椰子小煎饼造型的磁铁把日历贴在冰箱上"],
+ rin:[["happy","谢谢…不过资料不完整，这个圆圈没有注释"],
+  ["“特意给你空出来的”",["flustered","空着…是说完全没有安排吗？一整天？"],"她拿起铅笔，又放下了",["happy","那我那天就用来睡懒觉。申请批准到九点"]],
+  ["“一起玩桌游的日子”",["happy","玩几局？我需要知道每局的平均时间"],["flustered","…不，不用告诉我。玩到困了就好"]],
+  "在那天的格子里，她用很小的字写下：“空闲（已确认）”"],
+ ploy:[["happy","自己做的？线画歪了…不过还行。圈起来的那天没写对手名字，是给谁圈的"],
+  ["“不用那么厉害也可以的日子”",["flustered","…就一天吗"],["happy","开玩笑的。一天就已经很难了，我试试"]],
+  ["“早上一起跑步的日子”",["happy","五点哦，不是五点半"],["flustered","你要是起不来…我等你"]],
+  "她小心地把日历卷好，用自己的发圈扎了起来"],
+ fah:[["happy","哇，自己做的啊！这个红圈是什么日子，你生日？"],
+  ["“遥控器归你一整天的日子”",["flustered","一整天!?…等等，你先签名。法可不信空口白话"],"你签了名，她从三个角度拍照留作证据",["happy","卡蒂完蛋了。法的电视剧，连播十二小时！"]],
+  ["“骑车想去哪就去哪的日子”",["happy","去哪儿都行？那就骑到没油为止"],["flustered","…开玩笑的。你别忘了戴头盔就行，法会担心的…担心车"]],
+  "她在圆圈上贴了张闪电贴纸，冲你挑了挑眉"],
+ prod_B:[["happy","纸挺厚的，可以上水彩…圈起来的那天，我要去哪里"],
+  ["“光线很美的日子，一起去拍照”",["flustered","你怎么知道那天的光线会好"],"你说是猜的",["happy","…那我留一卷胶卷"]],
+  ["“你当第一名的日子”",["flustered","什么的第一"],"你回答说，那一天的第一",["happy","…我可从来没当过。你要记住这话是你说的"]],
+  "她在圆圈里淡淡地涂上水彩，是一种你叫不出名字的颜色"],
+ pailin:[["happy","谢谢…不过二月你多画了一格，我数过了"],
+  ["“多出来的那天，送给你”",["flustered","给我…一个并不存在的日子？"],["happy","也好。那种日子，没人能找我催工作"]],
+  ["“那我把它擦掉”",["pout","别"],"她把日历抽回去的速度，比出拳还快",["flustered","…我检查过了，算合格"]],
+  "在多出来的那一格里，她用黑笔写道：“不许打来谈工作”"],
+ baibua:[["happy","真好看！…哎呀，我拿得太用力，角折了，对不起"],
+  ["“圈起来的那天，不许说对不起”",["flustered","一整天吗！对不— …唔"],"她用手捂住了自己的嘴",["happy","我试试看…要是说漏了嘴，经理可别骂我哦"]],
+  ["“睡懒觉的日子”",["flustered","我从来没有过呢。我四点就起，连公鸡都懵"],["happy","要是我先醒了，就安安静静躺着等"]],
+  "她把折到的角抚平，又放到枕头底下再压一晚"],
+ tabtim:[["happy","哇，好漂亮！这个红圈是哪天呀，经理"],
+  ["“免费吃，不限盘数的日子”",["flustered","…你再说一遍？我怕我听错了"],["happy","那我自己带锅来！"]],
+  ["“一起去逛早市的日子”",["happy","走呀！我来教你砍价"],["happy","你站在旁边装可怜就行，剩下的交给我"]],
+  "她笑得太大声，隔壁的公鸡都跟着叫了"],
+ alicia:[["happy","Handmade！…你把纸裁歪了呢，我喜欢。这个红圈是要拍什么？需要准备服装吗"],
+  ["“那天没有镜头”",["flustered","没有镜头…那我该什么时候笑呢"],"你说，想笑的时候就笑",["happy","…那就现在吧"]],
+  ["“由你当导演的日子”",["happy","真的吗！那你来演一棵树吧"],["flustered","…是站在我旁边的那棵树"]],
+  "她给日历拍了一张照片，却没有发出去"],
+ chaba:[["happy","…自己做的？这个红圈，是什么日子"],
+  ["“想说多少话都可以的日子”",["flustered","…浪费话"],["happy","不过先留着。那天查芭给你讲海的故事，很长的"]],
+  ["“一起去看海的日子”",["happy","要去"],"她答得比你以往任何一次提问都快",["flustered","…查芭还可以教你打结"]],
+  "她在日历一角系上一根细绳，打的是暴风雨也吹不开的结"]};
+function hnScene(id){const S=HN_SAY[id],f=G.F[id],H=hnOf(G);if(!S||!H.pick)return;delete H.pick;H.to=id;const b0=(f.bond||0)+(f.bondX||0);add(G,id,"bond",16);const up=Math.round(((f.bond||0)+(f.bondX||0)-b0)*2)/2;save();
+ const L=x=>typeof x==="string"?{n:"nar",t:x}:{n:id,f:x[0],l:"casual",t:x[1]},C=(x,i)=>({t:x[0],fx:()=>hnT("ny7_gift",{girl:id,pick:i}),then:x.slice(1).map(L)});UI.modal=null;AU.startMusic("date");
+ playScene([{n:"nar",t:"你把亲手做的新年日历递给她，其中一天用红笔圈了起来"},L(S[0]),{choice:[C(S[1],1),C(S[2],2)]},L(S[3]),{n:"nar",t:up>0?`亲密度：${f.name} +${up}`:`${f.name}非常高兴`}],
+  ()=>{AU.startMusic("hub");render();},{bg:f.camp==="player"?"gym":id==="prod_B"?"river_dawn":"cafe",look:"casual"});}
+Object.assign(ACT,{ny7:d=>{hnOpen(d&&d.v||"settings");render();},
+ ny7use:()=>{const el=document.getElementById("hncode"),v=el&&el.value||"";if(!v.trim()){toast("请先在输入框里填写兑换码，再点兑换");return;}redeemCode(v);render();},
+ ny7dc:()=>hnT("discord_open",{from:"ny7"}),
+ ny7give:d=>hnScene(d.id),
+ ny7wear:()=>{let n=0;for(const x of Object.values(G.F))if(x.camp==="player"&&x.canon&&KIT_MASK[x.id]){x.outfit="fw";n++;}hnT("ny7_wear",{n});save();UI.modal=null;AU.sfx("level");render();}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="hncode"){e.preventDefault();ACT.ny7use();}});
+/* in Settings, on the page for codes, while it lasts */
+{const _c=codeContentHTML;codeContentHTML=function(){const h=_c.apply(this,arguments);return hnDay()<0||!hnCan(G)?h:`<div class="set"><span><b>新年7天7份礼物</b><small>已领 ${hnGot(G)}/7</small></span><button class="btn sm gold" data-act="ny7">打开</button></div>${h}`;};}
+
+/* ================= v1.91.612 (Man, 30 Dec 2026, 23:10): "spread the content so it comes little by little but keeps coming. A popup for a long event may show every time the game is opened — let them tick 'don't open again'" =================
+   One popup at the most each time the game is opened, on a quiet camp page, three quiet seconds after everything has settled. Several running at once take turns: the one shown longest ago goes first.
+   Never together with another popup of the same visit, never twice within two hours (a phone reloads the page by itself), not in the first two weeks of a camp. The tick is kept on this device, for that event only.
+   A new long event needs one line in EVP. */
+const EVP_GAP=2*36e5,evpDate=(a,b)=>{const d=hnTh(),t=(d.getUTCMonth()+1)*100+d.getUTCDate();return a<=b?t>=a&&t<=b:t>=a||t<=b;};
+const EVP={
+ ny7:{on:G=>hnDay()>=0&&hnGot(G)<7,open:()=>hnOpen("auto")},
+ kid:{fest:1},cny:{fest:1},val:{fest:1},
+ inv:{on:G=>evpDate(116,128)&&invN(G)<3}};
+for(const k in EVP)if(EVP[k].fest)EVP[k].on=G=>typeof fevOn==="function"&&fevOn(k)&&evOpen(G);
+const evpGet=()=>{try{return JSON.parse(localStorage.getItem("mtm_evp")||"{}")||{};}catch(e){return null;}},evpPut=o=>{try{localStorage.setItem("mtm_evp",JSON.stringify(o));return true;}catch(e){return false;}};
+const evpKey=k=>k+(k==="inv"?"":"_"+hnYr()); /* next year's festival asks again */
+const evpList=()=>{const M=evpGet();if(!M)return [];return Object.keys(EVP).filter(k=>EVP[k].on(G)&&!(M[evpKey(k)]||{}).off).sort((a,b)=>((M[evpKey(a)]||{}).at||0)-((M[evpKey(b)]||{}).at||0));};
+let evpDone=0,evpT0=0,evpWhat=null;
+function evpTick(){if(evpDone||typeof G==="undefined"||!G)return;const m=UI.modal&&UI.modal.type;if(["whatsnew","fbpop","xlast","xname","xdraw","rgsoon","rgfix","feat","sptut"].includes(m)){evpDone=1;return;}
+ if(typeof popQuiet!=="function"||!popQuiet()||G.casual||gameWeek(G)<3||!document.querySelector(".camp-wrap")){evpT0=0;return;}
+ if(typeof xlcOn==="function"&&xlcOn()&&thDay(popAt("mtm_xlast"))!==thDay(Date.now())||typeof xnqOn==="function"&&xnqOn())return; /* the prize draw asks first */
+ const now=Date.now();if(!evpT0){evpT0=now;return;}if(now-evpT0<3000)return;evpDone=1;
+ const M=evpGet();if(!M||now-(M.last||0)<EVP_GAP)return;const k=evpList()[0];if(!k)return;const id=evpKey(k),o=M[id]=M[id]||{};o.n=(o.n||0)+1;o.at=now;M.last=now;if(!evpPut(M))return;
+ evpWhat={k,n:o.n,t:now};if(EVP[k].open)EVP[k].open();else UI.modal={type:"evp",k,auto:1};render();popT("event_popup",{id:k,n:o.n});}
+setInterval(()=>{try{if(document.visibilityState==="visible")evpTick();}catch(e){}},700);
+/* the foot of such a window: the tick and one button. Opened by hand there is nothing to tick */
+function evpFoot(k,auto,go){const M=evpGet()||{},off=!!(M[evpKey(k)]||{}).off;return `<div class="evpf${go?" two":""}">${auto?`<button class="evpt" data-act="evpoff" data-v="${k}" role="checkbox" aria-checked="${off}"><i>${off?CHECK_PX:""}</i>不再显示</button>`:"<span></span>"}<button class="btn${go?" ghost":""}" data-act="evpclose">${auto?"下次吧":"关闭"}</button>${go||""}</div>`;}
+function evpHTML(){const k=UI.modal.k,E=typeof FEV!=="undefined"&&FEV[k];
+ if(E){const W=fevWin(k),n=Math.max(0,Math.round((new Date(W.to+"T00:00:00")-new Date(todayStr()+"T00:00:00"))/864e5)),L=fevOf(G,k);
+  return `<div class="wnew wn2 evp"><div class="evp-p" style="background-image:url(${ASSET+E.img})"><span>${n?`还差 ${n} 天`:"最后一天"}</span></div><h2>${E.n}: ${E.t}</h2></div>${evpFoot(k,1,`<button class="btn primary" data-act="evpgo" data-v="${k}">${L?"继续玩 ▸":"去参加 ▸"}</button>`)}`;}
+ return `<div class="wnew wn2 evp"><div class="evp-p inv" style="background-image:url(${ASSET}bg_camp_night.webp)">${["pal","gang","star"].map((o,i)=>invWear(["mali","kati","rin"][i],o,110)).join("")}</div><h2>邀请朋友，两人都有服装</h2><p class="wn2l">你的邀请信封还没用完</p></div>${evpFoot(k,1,`<button class="btn primary" data-act="evpgo" data-v="inv">查看信封 ▸</button>`)}`;}
+UPG_MODAL.evp=evpHTML;
+const evpEnd=how=>{if(!evpWhat)return;const M=evpGet()||{};popT("event_popup_end",{id:evpWhat.k,n:evpWhat.n,how,off:!!(M[evpKey(evpWhat.k)]||{}).off,s:Math.round((Date.now()-evpWhat.t)/1000)});evpWhat=null;};
+Object.assign(ACT,{evpoff:d=>{const M=evpGet();if(!M)return;const o=M[evpKey(d.v)]=M[evpKey(d.v)]||{};o.off=o.off?0:1;evpPut(M);AU.sfx("ui");render();},
+ evpclose:()=>{evpEnd("later");UI.modal=null;render();},
+ evpgo:d=>{evpEnd("go");if(d.v==="inv")ACT.invopen({v:"popup"});else ACT.fevgo({v:d.v});}});
+/* the other ways out of the same window */
+{const w=(k,h)=>{const o=ACT[k];if(typeof o==="function")ACT[k]=function(){if(evpWhat)evpEnd(h);return o.apply(this,arguments);};};w("closeModal","x");w("closeModalBg","x");w("ny7use","code");w("ny7dc","discord");}
+/* ---------- what else PostHog should know about these parts (Man, 30 Dec: "try to put PostHog at the different spots"): which guide chapter, which settings page, which letter, what is worn ---------- */
+{const T=popT,W=(k,f)=>{const o=ACT[k];if(typeof o!=="function")return;ACT[k]=function(d,e){try{f(d||{},e);}catch(x){}return o.apply(this,arguments);};};let gt=0,gc=null;
+ const guEnd=()=>{if(gc)T("guide_read",{chapter:gc,s:Math.round((Date.now()-gt)/1000)});gc=null;};
+ W("guide",()=>T("guide_open",{from:UI.modal&&UI.modal.type||UI.tab}));
+ setInterval(()=>{try{const m=UI.modal,c=m&&m.type==="guide"?String(m.ch||m.v||m.k||UI.guide||UI.gch||"index"):null;if(c!==gc){guEnd();if(c){gc=c;gt=Date.now();}}}catch(e){}},600);
+ W("setpage",d=>d.v&&T("settings_page",{page:d.v}));W("settings",()=>T("settings_open",{tab:UI.tab}));
+ W("mopen",d=>{const m=(G&&G.mail||[]).find(x=>x.id===d.v);if(m&&!m.read)T("letter_open",{kind:m.kind,ev:m.ev||null});});
+ W("outfit",d=>T("outfit_wear",{id:d.v,girl:d.id}));W("outfitall",d=>T("outfit_wear",{id:d.v,girl:"all"}));W("cgift",d=>T("gift_box",{kind:d.v}));
+ document.addEventListener("click",e=>{const a=e.target&&e.target.closest&&e.target.closest('a[href*="discord.gg"]');if(a&&!["ny7dc","dcgo"].includes(a.dataset.act))T("discord_open",{from:UI.modal&&UI.modal.type||UI.tab||"title"});},true);}
 

@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.611";
+const VERSION="1.91.612";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -515,7 +515,7 @@ function settingsHTML(){const t=(k,label,desc)=>`<label class="set"><span><b>${l
   const etc=t("analytics","プレイ統計を送る（匿名）","みんながどこまで進んだか、どこが楽しいかをチームが知る手助けに · 名前・セーブ・個人情報は集めません"),pic=k=>typeof PIC==="function"?PIC(k):"";
   const P=[["play","プレイ","v_glove",`${play}<!--diff-->`],["look","キャラとジム","cam",look],["code","コードとイベント","sp_ticket",G?code:""],["comm","コミュニティ","p_phone",comm],["save","セーブ","sp_chest",saves],["etc","その他","tape",etc]].filter(x=>x[3]),cur=P.find(x=>x[0]===UI.setP);
   if(cur)return `<div class="setback"><button class="btn sm" data-act="setpage" aria-label="設定に戻る">‹</button><h2>${cur[1]}</h2></div><div class="sets setpage">${cur[3]}</div>`;
-  return `<h2>Settings</h2>${typeof inviteRowHTML==="function"?inviteRowHTML():""}<div class="sets setguidewrap">${guide}</div><div class="sets">${sound+screen}</div><div class="settiles">${P.map(([k,n,i])=>`<button data-act="setpage" data-v="${k}">${pic(i)}<b>${n}</b></button>`).join("")}</div>
+  return `<h2>設定</h2>${typeof inviteRowHTML==="function"?inviteRowHTML():""}<div class="sets setguidewrap">${guide}</div><div class="sets">${sound+screen}</div><div class="settiles">${P.map(([k,n,i])=>`<button data-act="setpage" data-v="${k}">${pic(i)}<b>${n}</b></button>`).join("")}</div>
    <p class="meta">Muay Thai Moe v${VERSION}</p>`;}
 const GLOSS=[["コンディション","試合当日の体の状態。高いほど全力で戦える。疲労やケガで下がる"],["疲労","練習で溜まる。70を超えるとケガの危険。休養・リカバリールーム・キッチンで回復"],
  ["士気","高いほど打撃が正確に。勝利・デート・タンブンで上がり、負けや練習のしすぎで下がる"],["親密度","あなたとの絆。特別なシーン、60で必殺技を解放し、血が騒ぐモードの確率も上がる"],

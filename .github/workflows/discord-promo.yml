@@ -1,21 +1,30 @@
-name: Discord promo (Coach Daeng)
-# Man (30 Dec 2026): two rooms (codes, free things) and one post every two or three days about what players get (30 Dec, 23:10).
-# Tuesday, Thursday and Saturday 11:07 Thailand, tried again 13:37 (GitHub sometimes skips a run; the script posts once in two days at most). Runs once by itself when discord/promo-run.txt changes on main.
+name: Discord promo and gift codes (Coach Daeng)
+# Man (30 Dec 2026): two rooms (codes, free things). 23:10: a stock of topics, one every two or three days: Tuesday, Thursday and Saturday 11:07 Thailand, tried again 13:37.
+# New Year: 31 Dec "starts tomorrow", 1–7 Jan one code a day at 18:07 Thailand, tried again 18:37, 19:37 and 21:07 (GitHub sometimes skips a run; nothing goes out twice), 8 Jan all seven together.
+# Runs once by itself when discord/promo-run.txt changes on main: its first word is the mode (post / rooms / newyear).
 on:
   schedule:
     - cron: '7 4 * * 2,4,6'
     - cron: '37 6 * * 2,4,6'
+    - cron: '7 11 31 12 *'
+    - cron: '37 11 31 12 *'
+    - cron: '37 12 31 12 *'
+    - cron: '7 11 1-8 1 *'
+    - cron: '37 11 1-8 1 *'
+    - cron: '37 12 1-8 1 *'
+    - cron: '7 14 1-8 1 *'
   push:
     branches: [main]
     paths: ['discord/promo-run.txt']
   workflow_dispatch:
     inputs:
       mode:
-        description: 'post / rooms'
+        description: 'post / newyear / rooms'
         required: true
         default: post
 permissions:
   contents: write
+concurrency: discord-promo
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -27,9 +36,19 @@ jobs:
       - name: Post
         env:
           DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
-          MODE: ${{ github.event.inputs.mode || 'post' }}
-        run: node tools/discord-promo.js "$MODE"
+          PICK: ${{ github.event.inputs.mode }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          case "$CRON" in
+            *' 31 12 *'|*' 1-8 1 *') MODE=newyear ;;
+            '') MODE="${PICK:-$(cut -d' ' -f1 discord/promo-run.txt | head -1)}" ;;
+            *) MODE=post ;;
+          esac
+          case "$MODE" in post|rooms|newyear) ;; *) MODE=post ;; esac
+          echo "mode $MODE"
+          node tools/discord-promo.js "$MODE"
       - name: Remember what went out
+        if: always()
         run: |
           if [ -n "$(git status --porcelain -- discord/promo-state.json)" ]; then
             git config user.name "Coach Daeng bot"

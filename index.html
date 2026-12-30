@@ -6848,6 +6848,27 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 .gfoot{display:grid;grid-template-columns:52px minmax(0,1fr) 52px minmax(0,1.3fr);gap:8px}.gfoot .btn{justify-content:center;min-height:46px}.ginv{width:100%;justify-content:center;min-height:46px;margin-top:8px}
 @media (max-height:480px) and (min-width:640px){.gwall{grid-template-columns:repeat(4,minmax(0,1fr))}.gutop .gcv{height:120px}}
 @media (prefers-reduced-motion:reduce){.gcv .gspr.go{animation:none}}
+/* v1.91.612: New Year codes (seven boxes) and the popup for long events */
+.m-ny7,.m-evp{overflow-x:hidden;max-width:420px;margin-left:auto;margin-right:auto}
+.hny .hn7{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wnew.hny .hnb{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:46px auto auto;justify-items:center;align-items:center;gap:2px;margin:0;padding:8px 2px 7px;text-align:center;background:#241a44;box-shadow:0 0 0 2px #0d0818,inset 0 0 0 2px #4a3a80}
+.wnew.hny .hnb.big{grid-column:span 2;background:linear-gradient(180deg,#1b2358,#2a1a4c)}.hny .hnb .pic{width:36px;height:36px}.wnew.hny .hnb b{font-size:14px;line-height:1.25;white-space:nowrap}.hny .hnb small{font-size:13px;color:#bdb0e2}
+.hny .hnp{display:block;height:46px;overflow:visible;display:flex;align-items:flex-end}.hny .hnp canvas{width:72px;height:72px;margin-top:-26px;image-rendering:pixelated}.hny .hnp canvas.off{opacity:.75}
+.wnew.hny .hnb.now{background:#3b2a66;box-shadow:0 0 0 2px #0d0818,inset 0 0 0 2px #ffd34d}.hny .hnb.now small{color:#ffd34d}.hny .hnb.now .pic{animation:hnhop 1.6s steps(6) infinite}
+.hny .hnb.open small{color:#8fe08a}.hny .hnb.soon .pic{opacity:.55}.hny .hnb.just{animation:hnjust .5s steps(5)}
+@keyframes hnhop{0%,60%,100%{transform:none}70%{transform:translateY(-5px) rotate(-5deg)}82%{transform:translateY(-1px) rotate(5deg)}}@keyframes hnjust{0%{transform:scale(.8)}60%{transform:scale(1.1)}100%{transform:none}}
+.hny .hn-in{display:flex;gap:8px;margin-top:12px}.hny .hn-in input{flex:1 1 0;min-width:0;min-height:46px;padding:0 10px;font-size:16px;color:#fff;background:#120c24;border:0;box-shadow:inset 0 0 0 2px #6e55c8}.hny .hn-in .btn{flex:none;min-height:46px}
+.hny .hn-dc{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:10px;color:#fff;font-size:17px;font-weight:700;text-decoration:none;background:#5865f2;box-shadow:0 0 0 2px #0d0818,inset 0 3px 0 #8f98ff,inset 0 -5px 0 #3a45b8}.hny .hn-dc:active{transform:translateY(2px)}
+.hny .hn-res{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;margin-top:12px;padding:10px;background:#3a2a5e;box-shadow:0 0 0 2px #0d0818,inset 0 0 0 2px #ffd34d;animation:hnjust .4s steps(5)}.hny .hn-res .pic{width:40px;height:40px}.hny .hn-res b{font-size:19px;color:#ffe9a8}.hny .hn-res em{font-style:normal;font-size:15px;color:#d9cdfb}
+.hny .hn-cd{width:54px;height:72px;overflow:hidden;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #7fb7ff}.hny .hn-cd.rSR{box-shadow:0 0 0 2px #0d0818,0 0 0 4px #e9b8ff}.hny .hn-cd img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}.hny .hn-w{display:flex}.hny .hn-w canvas{width:84px;height:84px;margin:-14px -8px 0;image-rendering:pixelated}
+.hny h3{margin:14px 0 8px;font-size:17px;color:#ffd34d}.hny .hn-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.hny .hn-g button{display:grid;gap:4px;justify-items:center;padding:0 0 6px;border:0;color:#fff;background:#2f2358;box-shadow:0 0 0 2px #0d0818,inset 0 0 0 2px #6e55c8;cursor:pointer}.hny .hn-g img{width:100%;aspect-ratio:1;object-fit:cover}.hny .hn-g b{font-size:15px}.hny .hn-g button:active{transform:translateY(2px)}
+.evpf{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}.evpf .btn{min-height:46px;white-space:nowrap}.evpf .evpt{display:flex;align-items:center;gap:8px;min-height:46px;padding:0;border:0;background:none;color:#cfc4ee;font:inherit;font-size:15px;text-align:left;cursor:pointer}.evpf .evpt i{flex:none;display:grid;place-items:center;width:24px;height:24px;background:#120c24;box-shadow:inset 0 0 0 2px #8a78c8}.evpf .evpt i svg,.evpf .evpt i canvas,.evpf .evpt i img{width:18px;height:auto}
+@media (max-width:460px){.evpf.two{grid-template-columns:repeat(2,minmax(0,1fr))}.evpf.two .evpt{grid-column:1/-1;min-height:40px}}
+.evp .evp-p{position:relative;display:flex;align-items:flex-end;justify-content:center;height:190px;margin:-6px -6px 0;background-size:cover;background-position:50% 40%;box-shadow:0 0 0 2px #0d0818}.evp .evp-p span{position:absolute;left:8px;bottom:8px;padding:3px 10px;font-size:15px;font-weight:700;color:#241536;background:#ffd34d}.evp .evp-p canvas{width:110px;height:110px;margin:0 -8px 6px;image-rendering:pixelated}.wnew.evp h2{margin:12px 0 0;font-size:20px;text-wrap:balance}.evp .wn2l{margin:4px 0 0}
+@media (max-width:379px),(max-height:700px){.hny .hn7{margin-top:9px;gap:6px}.wnew.hny .hnb{padding:5px 2px 5px;grid-template-rows:38px auto auto}.hny .hnb .pic{width:30px;height:30px}.wnew.hny .hnb b{font-size:13px}.hny .hnp{height:38px}.hny .hnp canvas{width:62px;height:62px;margin-top:-24px}.evpf .evpt{font-size:14px}.evp .evp-p{height:150px}}
+@media (max-height:480px) and (min-width:640px){.m-ny7{max-width:680px}.hny .wn2h.ny{margin:-8px -8px 0;padding:8px 52px 8px 8px}.hny .hn7{grid-template-columns:repeat(8,minmax(0,1fr))}.hny .hn-g{grid-template-columns:repeat(8,minmax(0,1fr))}.m-evp{max-width:520px}.evp .evp-p{height:150px}.hny .hn-res{padding:4px 8px;margin-top:8px}}
+@media (min-width:761px) and (min-height:481px){.m-ny7,.m-evp{max-width:520px}.evp .evp-p{height:230px}}
+@media (prefers-reduced-motion:reduce){.hny .hnb.now .pic,.hny .hnb.just,.hny .hn-res{animation:none}}
 /* v1.91.567: ten lines in the New Year popup — still one screen */
 .wn2 li .ofst{width:44px;height:34px;animation:none}.m-whatsnew .wn2 li{padding-top:5px;padding-bottom:5px}.m-whatsnew .wn2 ul{gap:6px}
 /* v1.91.568 rgsoon.js: open now — the button hops, and the coach points the way on the story map */
@@ -17636,7 +17657,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.611";
+const VERSION="1.91.612";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -40831,11 +40852,169 @@ function waiExtra(G){const on=id=>G.F[id]&&G.F[id].camp==="player";if(!on("kati"
   [a("เด็กในซอยสามคนเกาะประตูโรงยิม ทำท่าตามจนจบเพลงปี่"),c("เห็นไหม ไหว้ครูทีเดียว ได้ศิษย์เพิ่มสามคน"),k("surprised","เขายังไม่ได้สมัครเลยค่ะครู"),c("ยืนทำท่าตามจนจบเพลง นั่นแหละใบสมัคร"),a("ครูแดงเดินไปเปิดประตูให้กว้างกว่าเดิม แล้วรำท่าแรกใหม่ให้ดูช้า ๆ")]];
  return T[((G.season||1)-1)%T.length];}
 
+/* ================= v1.91.612 (Man, 30 Dec 2026, 22:51 and 23:10): "New Year gift codes on Discord, seven days, seven things — an outfit with an effect, a special present with a scene for each girl, money, stars, a card" =================
+   One code a day from 1 to 7 January, posted in the Discord code room (tools/discord-promo.js); every one of them works until the 15th, so whoever joins late finds a pile waiting. Once per save.
+   It comes back by itself every January: the code carries the year. The words are only lightly hidden (the repository is public); a code does nothing before its own day. */
+const HN_END=15,HN_W="U1RBUiBBTkdQQU8gR0lGVCBDQVJEIENBS0UgTFVDS1kgRklSRQ==",
+ HN=[null,{n:"✦ 120",ic:"sp_dust"},{n:"฿15,000",ic:"env"},{n:"ของพิเศษ",ic:"g_giftbox"},{n:"การ์ด R",ic:"packet"},{n:"เค้กทั้งค่าย",ic:"g_khanom"},{n:"การ์ด SR",ic:"packet"},{n:"ชุดพลุ",ic:"g_shorts"}];
+/* days are counted in Thailand, where the codes are posted. HN_NOW only for looking at another day on a test page */
+const hnTh=()=>new Date((typeof evTest==="function"&&evTest()&&window.HN_NOW||Date.now())+7*36e5);
+const hnYr=()=>{const d=hnTh();return d.getUTCFullYear()+(d.getUTCMonth()===11?1:0);};
+/* 0 = the day before, 1–15 = January, -1 = not now */
+const hnDay=()=>{const d=hnTh(),m=d.getUTCMonth(),n=d.getUTCDate();return m===11&&n===31?0:m===0&&n<=HN_END?n:-1;};
+const hnCan=G=>!!G&&!G.casual&&!G.trial&&!G.demo&&!G.ended;
+const hnOf=G=>{const y=hnYr();if(!G.hny||G.hny.y!==y)G.hny={y,g:{}};return G.hny;};
+const hnGot=G=>Object.keys(hnOf(G).g).length;
+const hnT=(n,o)=>{try{window.MTM_STATS&&MTM_STATS.track(n,Object.assign({day:hnDay(),got:G?hnGot(G):0},o||{}));}catch(e){}};
+/* ---------- the outfit: midnight blue with gold, small fireworks go up beside her; in the ring her blows burst like them ---------- */
+Object.assign(OUTFITS,{fw:{name:"ชุดพลุปีใหม่",h:.64,s:.78,lm:.72,sw:"#2b3f9e",fx:"f_fw",hint:"โค้ดของขวัญปีใหม่วันที่ 7 ใน Discord",need:G=>!!(G.flags&&G.flags.fwOut)}});
+LOOK_GROUPS[1][1].push("fw");LOOK_FEST.push("fw");FEST.fw={am:["glint","lamp"],mv:"rise",hit:["glint","lamp"],c1:"#ffd34a",c2:"#ff7ab8"};
+/* the outfits won by inviting friends, on the ladder, in the tower and in the shadow-battle shop were never listed on the outfit page: anything without a group goes to the prizes */
+{const L=LOOK_GROUPS.flatMap(g=>g[1]);LOOK_GROUPS[2][1].push(...Object.keys(OUTFITS).filter(k=>!L.includes(k)));}
+const HN_FWC=["#ffd34a","#ff7ab8","#7fd8ff","#9bf08a","#ffffff"];
+{const _o=outfitFx;window.outfitFx=outfitFx=function(x,kind,h,cx,front){if(kind!=="f_fw")return _o.apply(this,arguments);if(!front||ffCalm()||x.canvas.dataset&&x.canvas.dataset.sil)return;
+ const t=performance.now(),p=Math.max(1,Math.round(h/64)),sd=Math.abs(Math.round(cx||0))%97,per=2300,sq=(X,Y,z,c)=>{x.fillStyle=c;x.fillRect(Math.round(X-z/2),Math.round(Y-z/2),z,z);};
+ for(let i=0;i<2;i++){const T=t+i*per/2+sd*41,k=Math.floor(T/per),ph=(T%per)/per,sg=(i+k)%2?1:-1,X=sg*h*(.3+.08*sxR(k+i*5+sd)),Y=-h*(.66+.14*sxR(k*3+i+sd)),c=HN_FWC[(k+i*2)%HN_FWC.length];
+  if(ph<.3){const q=ph/.3,y=Y*(.15+.85*q);x.globalAlpha=.95;sq(X,y,p*1.6,"#fff4c0");x.globalAlpha=.5;sq(X,y+p*3,p,"#ffb347");x.globalAlpha=.25;sq(X,y+p*6,p,"#ffb347");}
+  else{const q=(ph-.3)/.7,R=h*.17*(1-Math.pow(1-q,3)),g=q*q*h*.05;x.globalAlpha=Math.max(0,1-q*q);if(q<.1)sq(X,Y,p*4,"#fff");
+   for(let j=0;j<10;j++){const a=j*.6283+k;sq(X+Math.cos(a)*R,Y+Math.sin(a)*R+g,q<.6?p*1.7:p,j%2?c:"#fff6cf");if(q<.72)sq(X+Math.cos(a+.3)*R*.55,Y+Math.sin(a+.3)*R*.55+g*.6,p,c);}}}
+ x.globalAlpha=1;};}
+/* ---------- a code ---------- */
+function hnRedeem(y,w){const i=atob(HN_W).split(" ").indexOf(w)+1,d=hnDay(),bad=(t,why)=>{AU.sfx("miss");toast(t);hnT("ny7_code",{code:i,ok:0,why});};
+ if(!hnCan(G))return bad("ใช้โค้ดนี้ได้ในค่ายหลักของคุณ","mode");if(!i||y>hnYr())return bad("ไม่พบโค้ดนี้ ลองเช็กตัวสะกดอีกครั้ง","word");
+ if(d<0||y<hnYr())return bad("โค้ดนี้หมดอายุแล้ว","over");if(d<i)return bad(`โค้ดนี้เปิดวันที่ ${i} ม.ค.`,"early");
+ const H=hnOf(G);if(H.g[i]){hnOpen("again");return bad("เซฟนี้ใช้โค้ดนี้ไปแล้ว","used");}
+ H.g[i]=1;const R={d:i};
+ if(i===1)G.dust=(G.dust||0)+120;else if(i===2)G.cash+=15000;else if(i===3)H.pick=1;
+ else if(i===4||i===6){const c=dailyCard(G,i===4?"R":"SR");if(c)R.c=c;else{R.dust=i===4?60:150;G.dust=(G.dust||0)+R.dust;}}
+ else if(i===5)for(const f of roster(G)){f.fatigue=0;f.morale=clamp((f.morale||0)+10,0,100);add(G,f.id,"bond",2);}
+ else if(i===7)(G.flags=G.flags||{}).fwOut=1;
+ save();hnT("ny7_code",{code:i,ok:1});AU.sfx(i>=6?"cgopen3":"cgopen");UI.modal={type:"ny7",res:R};}
+{const _r=redeemCode;window.redeemCode=redeemCode=function(raw){const m=/^HNY(\d{4})([A-Z]+)$/.exec(String(raw||"").toUpperCase().replace(/[\s-]+/g,""));if(!m||!G)return _r.apply(this,arguments);hnRedeem(+m[1],m[2]);};}
+/* ---------- the window: seven boxes, a place for the code, the way to Discord ---------- */
+function hnOpen(from){if(!hnCan(G))return;UI.modal={type:"ny7",auto:from==="auto"?1:0};hnT("ny7_open",{from});}
+const hnGirls=()=>["kati","mali","rin","ploy","fah","prod_B","pailin","baibua","tabtim","alicia","chaba"].filter(id=>HN_SAY[id]&&G.F[id]&&(G.F[id].camp==="player"||G.F[id].met&&(G.F[id].bond||0)>0));
+function hnResHTML(R){const p=x=>`<div class="hn-res" role="status">${x}</div>`,d=R.d;
+ if(d===1)return p(`${PIC("sp_dust")}<b>✦ +120</b>`);if(d===2)return p(`${PIC("env")}<b>+฿15,000</b>`);
+ if(R.c){const C=CARDS[R.c.id];return p(`<span class="hn-cd r${C.r}"><img src="${cardFaceSrc(C)}" alt=""></span><b>${esc(C.t)}</b><em>${C.r}${R.c.isNew?" · ใหม่":""}</em>`);}
+ if(R.dust)return p(`${PIC("sp_dust")}<b>✦ +${R.dust}</b>`);
+ if(d===5)return p(`${PIC("g_khanom")}<b>ทุกคนหายล้า</b><em>กำลังใจ +10 · สนิทขึ้น</em>`);
+ if(d===7)return p(`<span class="hn-w">${roster(G).filter(f=>f.canon&&KIT_MASK[f.id]).slice(0,3).map(f=>invWear(f.id,"fw",84)).join("")}</span><button class="btn gold sm" data-act="ny7wear">ใส่ให้ทุกคน</button>`);return "";}
+function ny7HTML(){const m=UI.modal||{},H=hnOf(G),d=hnDay(),n=hnGot(G),R=m.res,left=HN_END-d,
+  box=i=>{const o=H.g[i],s=o?"open":i<=d?"now":"soon";return `<li class="hnb ${s}${R&&R.d===i?" just":""}${i===7?" big":""}">${i===7?`<span class="hnp">${invWear("kati","fw",72,o||i<=d?undefined:false)}</span>`:PIC(o||i===3?HN[i].ic:i%2?"g_giftbox":"g_giftbox2")}<b>${HN[i].n}</b><small>${o?"ได้แล้ว":i<=d?"เปิดแล้ว":`${i} ม.ค.`}</small></li>`;};
+ const pick=H.pick?`<h3>ให้ของฝากใครดี</h3><div class="hn-g">${hnGirls().map(id=>`<button data-act="ny7give" data-id="${id}"><img src="${faceSrc(id,"happy")}" alt=""><b>${esc(G.F[id].name)}</b></button>`).join("")}</div>`:"";
+ return `<div class="wnew wn2 hny"><div class="wn2h ny" style="background-image:url(${ASSET}bg_newyear.webp)"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${d<1?"เริ่มพรุ่งนี้":n>=7?"ครบแล้ว!":left?`ใช้โค้ดได้อีก ${left} วัน`:"วันสุดท้ายแล้ว"}</span><h2>ปีใหม่ 7 วัน 7 ของขวัญ</h2></div></div>
+  ${R&&R.d!==3?hnResHTML(R):""}${pick||`<ol class="hn7">${[1,2,3,4,5,6,7].map(box).join("")}</ol>${n<7&&d>0?`<div class="hn-in"><input id="hncode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ใส่โค้ดจาก Discord" aria-label="โค้ด"><button class="btn gold" data-act="ny7use">เปิดกล่อง</button></div>`:""}${n<7&&!R?`<a class="hn-dc" href="${GATE.url}" target="_blank" rel="noopener" data-act="ny7dc">${d<1?"เข้า Discord รอโค้ดแรก ▸":"ไปเอาโค้ดใน Discord ▸"}</a>`:""}`}</div>
+  ${typeof evpFoot==="function"?evpFoot("ny7",m.auto):`<div class="mfoot"><button class="btn" data-act="closeModal">ปิด</button></div>`}`;}
+UPG_MODAL.ny7=ny7HTML;
+/* ---------- day three: a calendar made by hand, with one day circled in red. What the day is for is up to the player; what she does with it is up to her ---------- */
+const HN_SAY={
+ kati:[["happy","ว้าว ทำเองเหรอคะ! …เอ๊ะ วันที่วงไว้ไม่มีไฟต์นี่คะ หนูจำตารางได้หมดเลย"],
+  ["\"วันหยุดของเธอ ห้ามซ้อม\"",["flustered","หยุดทั้งวันเลยเหรอคะ …แล้วหนูต้องทำอะไร"],"เธอคิดอยู่นานกว่าตอนวางแผนชกเสียอีก",["happy","งั้นหนูจะนอนดูการ์ตูนทั้งเช้า แล้วไปกินหมูกระทะ! ผู้จัดการห้ามหนีไปทำงานนะคะ"]],
+  ["\"วันไปเที่ยวด้วยกัน\"",["flustered","ไปเที่ยว! …หนูต้องใส่รองเท้าอะไรคะ หนูมีแต่รองเท้าวิ่ง"],["happy","ไม่เป็นไรค่ะ วิ่งไปเที่ยวก็ได้!"]],
+  "เธอวงเพิ่มอีกวันข้าง ๆ กัน แล้วไม่ยอมบอกว่าวันอะไร"],
+ mali:[["happy","สวยจังเลยค่ะ! วันที่วงไว้ มะลิต้องเตรียมกับข้าวกี่คนคะ"],
+  ["\"วันนั้นห้ามเธอเข้าครัว\"",["pout","ห้าม!? แล้วใครจะทำกับข้าวคะ"],"คุณชี้ที่ตัวเอง",["happy","งั้นมะลิขอวงวันถัดไปด้วยนะคะ …เผื่อต้องต้มข้าวต้มให้ทั้งค่าย"]],
+  ["\"วันไปกินร้านที่เธออยากไป\"",["flustered","ร้านไหนก็ได้จริงเหรอคะ มะลิจดไว้สิบสี่ร้าน"],["happy","เริ่มจากร้านที่แพงที่สุดก่อนเลย …ล้อเล่นค่ะ~ ร้านที่สองก็ได้"]],
+  "เธอเปิดดูวันนั้นอีกสามรอบ แล้วเอาแม่เหล็กรูปขนมครกติดปฏิทินไว้ที่ตู้เย็น"],
+ rin:[["happy","ขอบคุณค่ะ …แต่ข้อมูลไม่ครบนะคะ วงกลมนี้ไม่มีคำอธิบาย"],
+  ["\"เว้นว่างไว้ให้เธอ\"",["flustered","ว่าง …หมายถึงไม่มีตารางเลยเหรอคะ ทั้งวัน"],"เธอหยิบดินสอขึ้นมา แล้ววางลง",["happy","งั้นฉันจะใช้วันนั้นตื่นสายค่ะ ขออนุมัติเก้าโมง"]],
+  ["\"วันเล่นบอร์ดเกมกัน\"",["happy","กี่เกมคะ ฉันต้องรู้เวลาเฉลี่ยต่อเกม"],["flustered","…ไม่ค่ะ ไม่ต้องบอก เล่นจนง่วงก็พอ"]],
+  "ในช่องวันนั้น เธอเขียนตัวเล็กมากว่า \"ว่าง (ยืนยันแล้ว)\""],
+ ploy:[["happy","ทำเองเหรอ เส้นเบี้ยวนะ …แต่ใช้ได้ วันที่วงไว้ไม่มีชื่อคู่ชกนี่ วงให้ใคร"],
+  ["\"วันที่ไม่ต้องเก่งก็ได้\"",["flustered","…วันเดียวเองเหรอ"],["happy","ล้อเล่น วันเดียวก็ยากแล้ว จะลองดู"]],
+  ["\"วันวิ่งตอนเช้าด้วยกัน\"",["happy","ตีห้านะ ไม่ใช่ตีห้าครึ่ง"],["flustered","ถ้าคุณตื่นไม่ไหว …เดี๋ยวรอ"]],
+  "เธอม้วนปฏิทินเก็บอย่างระวัง แล้วใช้หนังยางมัดผมของตัวเองรัดไว้"],
+ fah:[["happy","เฮ้ย ทำเองดิ! วงแดงนี่วันอะไร วันเกิดนายเหรอ"],
+  ["\"วันที่ฟ้าได้ครองรีโมตทั้งวัน\"",["flustered","ทั้งวัน!? …เดี๋ยว ๆ นายเซ็นชื่อก่อน ฟ้าไม่ไว้ใจคำพูดลอย ๆ"],"คุณเซ็น เธอถ่ายรูปไว้เป็นหลักฐานสามมุม",["happy","กะทิเสร็จแน่ ละครฟ้าสิบสองชั่วโมงรวด!"]],
+  ["\"วันขี่รถเล่นไปไหนก็ได้\"",["happy","ไปไหนก็ได้เหรอ งั้นไปจนน้ำมันหมด"],["flustered","…ล้อเล่น นายอย่าลืมใส่หมวกกันน็อกแล้วกัน ฟ้าเป็นห่วง …รถ"]],
+  "เธอแปะสติกเกอร์สายฟ้าทับวงกลม แล้วยักคิ้วให้คุณ"],
+ prod_B:[["happy","กระดาษหนาดีนะ ลงสีน้ำได้ …วันที่วงไว้ ฉันต้องไปที่ไหน"],
+  ["\"วันที่แสงสวย ไปถ่ายรูปกัน\"",["flustered","คุณรู้ได้ไงว่าวันนั้นแสงจะสวย"],"คุณบอกว่าเดา",["happy","…งั้นฉันจะเก็บฟิล์มไว้หนึ่งม้วน"]],
+  ["\"วันที่เธอได้เป็นที่หนึ่ง\"",["flustered","ที่หนึ่งของอะไร"],"คุณตอบว่า ของวันนั้น",["happy","…ฉันไม่เคยได้เลยนะ จำไว้ด้วยว่าคุณพูด"]],
+  "เธอระบายสีน้ำจาง ๆ ลงในวงกลม เป็นสีที่คุณเรียกชื่อไม่ถูก"],
+ pailin:[["happy","ขอบคุณ …แต่เดือนกุมภาคุณตีเส้นเกินมาหนึ่งช่องนะ ฉันนับแล้ว"],
+  ["\"วันที่เกินมา ให้เธอ\"",["flustered","ให้ …วันที่ไม่มีอยู่จริงน่ะเหรอ"],["happy","ก็ดี วันแบบนั้นไม่มีใครตามงานฉันได้"]],
+  ["\"งั้นเดี๋ยวลบให้\"",["pout","อย่า"],"เธอดึงปฏิทินกลับไปเร็วกว่าตอนชก",["flustered","…ฉันตรวจแล้ว ถือว่าผ่าน"]],
+  "ในช่องที่เกินมา เธอเขียนด้วยปากกาดำว่า \"ห้ามโทรมาเรื่องงาน\""],
+ baibua:[["happy","งามแต๊ ๆ เจ้า! …อุ๊ย หนูจับแรงไป มุมพับแล้ว ขอโทษเจ้า"],
+  ["\"วันที่วงไว้ ห้ามพูดขอโทษ\"",["flustered","ทั้งวันเลยกา! ขอโ— …อุ๊บ"],"เธอเอามือปิดปากตัวเอง",["happy","หนูจะลองเจ้า …ถ้าหลุด ผู้จัดการอย่าดุหนูเน้อ"]],
+  ["\"วันนอนตื่นสาย\"",["flustered","หนูบ่เคยเลยเจ้า ตื่นตีสี่จนไก่ยังงง"],["happy","ถ้าหนูตื่นก่อน หนูจะนอนเงียบ ๆ รอเจ้า"]],
+  "เธอลูบมุมที่พับจนเรียบ แล้วเอาไปวางไว้ใต้หมอน ทับให้อีกคืน"],
+ tabtim:[["happy","โอ้ย งามหลาย! วงแดงนี่มื้ออีหยัง พี่ผู้จัดการ"],
+  ["\"วันกินฟรี ไม่จำกัดจาน\"",["flustered","…พี่เว้าอีกเทื่อแหน่ ข้อยย่านฟังผิด"],["happy","ข้อยสิเอาหม้อมาเองเลยเด้อ!"]],
+  ["\"วันไปตลาดเช้าด้วยกัน\"",["happy","ไปเด้อ! ข้อยสิสอนพี่ต่อราคา"],["happy","พี่ยืนทำหน้าเศร้า ๆ ไว้ ที่เหลือข้อยเอง"]],
+  "เธอหัวเราะเสียงดังจนไก่ข้างบ้านขันตอบ"],
+ alicia:[["happy","Handmade! …คุณตัดกระดาษเบี้ยวนะคะ ฉันชอบค่ะ แล้ววงแดงนี่ถ่ายอะไรคะ ต้องเตรียมชุดไหม"],
+  ["\"วันนั้นไม่มีกล้อง\"",["flustered","ไม่มีกล้อง …แล้วฉันต้องยิ้มตอนไหนคะ"],"คุณบอกว่า ตอนที่อยากยิ้ม",["happy","…งั้นตอนนี้เลยแล้วกันค่ะ"]],
+  ["\"วันที่เธอเป็นผู้กำกับ\"",["happy","จริงเหรอคะ! คุณเล่นเป็นต้นไม้นะ"],["flustered","…ต้นไม้ที่ยืนใกล้ ๆ ฉันค่ะ"]],
+  "เธอถ่ายรูปปฏิทินไว้หนึ่งใบ แล้วไม่ได้โพสต์"],
+ chaba:[["happy","…ทำเอง? วงแดงนี่ วันอะไร"],
+  ["\"วันที่พูดกี่คำก็ได้\"",["flustered","…เปลืองคำ"],["happy","แต่เก็บไว้ก่อน วันนั้นชบาจะเล่าเรื่องทะเล ยาวนะ"]],
+  ["\"วันไปทะเลกัน\"",["happy","ไป"],"เธอตอบเร็วกว่าทุกครั้งที่คุณเคยถาม",["flustered","…ชบาสอนผูกเงื่อนให้ด้วย"]],
+  "เธอผูกเชือกเส้นเล็กไว้ที่มุมปฏิทิน เป็นเงื่อนที่พายุก็ไม่หลุด"]};
+function hnScene(id){const S=HN_SAY[id],f=G.F[id],H=hnOf(G);if(!S||!H.pick)return;delete H.pick;H.to=id;const b0=(f.bond||0)+(f.bondX||0);add(G,id,"bond",16);const up=Math.round(((f.bond||0)+(f.bondX||0)-b0)*2)/2;save();
+ const L=x=>typeof x==="string"?{n:"nar",t:x}:{n:id,f:x[0],l:"casual",t:x[1]},C=(x,i)=>({t:x[0],fx:()=>hnT("ny7_gift",{girl:id,pick:i}),then:x.slice(1).map(L)});UI.modal=null;AU.startMusic("date");
+ playScene([{n:"nar",t:"คุณยื่นปฏิทินปีใหม่ที่ทำเองให้เธอ มีวันหนึ่งถูกวงไว้ด้วยปากกาแดง"},L(S[0]),{choice:[C(S[1],1),C(S[2],2)]},L(S[3]),{n:"nar",t:up>0?`ความสนิทกับ${f.name} +${up}`:`${f.name}ดีใจมาก`}],
+  ()=>{AU.startMusic("hub");render();},{bg:f.camp==="player"?"gym":id==="prod_B"?"river_dawn":"cafe",look:"casual"});}
+Object.assign(ACT,{ny7:d=>{hnOpen(d&&d.v||"settings");render();},
+ ny7use:()=>{const el=document.getElementById("hncode"),v=el&&el.value||"";if(!v.trim()){toast("พิมพ์โค้ดในช่องก่อน แล้วค่อยกดใช้โค้ด");return;}redeemCode(v);render();},
+ ny7dc:()=>hnT("discord_open",{from:"ny7"}),
+ ny7give:d=>hnScene(d.id),
+ ny7wear:()=>{let n=0;for(const x of Object.values(G.F))if(x.camp==="player"&&x.canon&&KIT_MASK[x.id]){x.outfit="fw";n++;}hnT("ny7_wear",{n});save();UI.modal=null;AU.sfx("level");render();}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="hncode"){e.preventDefault();ACT.ny7use();}});
+/* in Settings, on the page for codes, while it lasts */
+{const _c=codeContentHTML;codeContentHTML=function(){const h=_c.apply(this,arguments);return hnDay()<0||!hnCan(G)?h:`<div class="set"><span><b>ปีใหม่ 7 วัน 7 ของขวัญ</b><small>ได้แล้ว ${hnGot(G)}/7</small></span><button class="btn sm gold" data-act="ny7">เปิด</button></div>${h}`;};}
+
+/* ================= v1.91.612 (Man, 30 Dec 2026, 23:10): "spread the content so it comes little by little but keeps coming. A popup for a long event may show every time the game is opened — let them tick 'don't open again'" =================
+   One popup at the most each time the game is opened, on a quiet camp page, three quiet seconds after everything has settled. Several running at once take turns: the one shown longest ago goes first.
+   Never together with another popup of the same visit, never twice within two hours (a phone reloads the page by itself), not in the first two weeks of a camp. The tick is kept on this device, for that event only.
+   A new long event needs one line in EVP. */
+const EVP_GAP=2*36e5,evpDate=(a,b)=>{const d=hnTh(),t=(d.getUTCMonth()+1)*100+d.getUTCDate();return a<=b?t>=a&&t<=b:t>=a||t<=b;};
+const EVP={
+ ny7:{on:G=>hnDay()>=0&&hnGot(G)<7,open:()=>hnOpen("auto")},
+ kid:{fest:1},cny:{fest:1},val:{fest:1},
+ inv:{on:G=>evpDate(116,128)&&invN(G)<3}};
+for(const k in EVP)if(EVP[k].fest)EVP[k].on=G=>typeof fevOn==="function"&&fevOn(k)&&evOpen(G);
+const evpGet=()=>{try{return JSON.parse(localStorage.getItem("mtm_evp")||"{}")||{};}catch(e){return null;}},evpPut=o=>{try{localStorage.setItem("mtm_evp",JSON.stringify(o));return true;}catch(e){return false;}};
+const evpKey=k=>k+(k==="inv"?"":"_"+hnYr()); /* next year's festival asks again */
+const evpList=()=>{const M=evpGet();if(!M)return [];return Object.keys(EVP).filter(k=>EVP[k].on(G)&&!(M[evpKey(k)]||{}).off).sort((a,b)=>((M[evpKey(a)]||{}).at||0)-((M[evpKey(b)]||{}).at||0));};
+let evpDone=0,evpT0=0,evpWhat=null;
+function evpTick(){if(evpDone||typeof G==="undefined"||!G)return;const m=UI.modal&&UI.modal.type;if(["whatsnew","fbpop","xlast","xname","xdraw","rgsoon","rgfix","feat","sptut"].includes(m)){evpDone=1;return;}
+ if(typeof popQuiet!=="function"||!popQuiet()||G.casual||gameWeek(G)<3||!document.querySelector(".camp-wrap")){evpT0=0;return;}
+ if(typeof xlcOn==="function"&&xlcOn()&&thDay(popAt("mtm_xlast"))!==thDay(Date.now())||typeof xnqOn==="function"&&xnqOn())return; /* the prize draw asks first */
+ const now=Date.now();if(!evpT0){evpT0=now;return;}if(now-evpT0<3000)return;evpDone=1;
+ const M=evpGet();if(!M||now-(M.last||0)<EVP_GAP)return;const k=evpList()[0];if(!k)return;const id=evpKey(k),o=M[id]=M[id]||{};o.n=(o.n||0)+1;o.at=now;M.last=now;if(!evpPut(M))return;
+ evpWhat={k,n:o.n,t:now};if(EVP[k].open)EVP[k].open();else UI.modal={type:"evp",k,auto:1};render();popT("event_popup",{id:k,n:o.n});}
+setInterval(()=>{try{if(document.visibilityState==="visible")evpTick();}catch(e){}},700);
+/* the foot of such a window: the tick and one button. Opened by hand there is nothing to tick */
+function evpFoot(k,auto,go){const M=evpGet()||{},off=!!(M[evpKey(k)]||{}).off;return `<div class="evpf${go?" two":""}">${auto?`<button class="evpt" data-act="evpoff" data-v="${k}" role="checkbox" aria-checked="${off}"><i>${off?CHECK_PX:""}</i>ไม่ต้องเปิดอีก</button>`:"<span></span>"}<button class="btn${go?" ghost":""}" data-act="evpclose">${auto?"ไว้ก่อน":"ปิด"}</button>${go||""}</div>`;}
+function evpHTML(){const k=UI.modal.k,E=typeof FEV!=="undefined"&&FEV[k];
+ if(E){const W=fevWin(k),n=Math.max(0,Math.round((new Date(W.to+"T00:00:00")-new Date(todayStr()+"T00:00:00"))/864e5)),L=fevOf(G,k);
+  return `<div class="wnew wn2 evp"><div class="evp-p" style="background-image:url(${ASSET+E.img})"><span>${n?`อีก ${n} วัน`:"วันสุดท้าย"}</span></div><h2>${E.n}: ${E.t}</h2></div>${evpFoot(k,1,`<button class="btn primary" data-act="evpgo" data-v="${k}">${L?"เล่นต่อ ▸":"ไปงานเลย ▸"}</button>`)}`;}
+ return `<div class="wnew wn2 evp"><div class="evp-p inv" style="background-image:url(${ASSET}bg_camp_night.webp)">${["pal","gang","star"].map((o,i)=>invWear(["mali","kati","rin"][i],o,110)).join("")}</div><h2>ชวนเพื่อน ได้ชุดทั้งคู่</h2><p class="wn2l">ซองเชิญของคุณยังเหลืออยู่</p></div>${evpFoot(k,1,`<button class="btn primary" data-act="evpgo" data-v="inv">เปิดดูซอง ▸</button>`)}`;}
+UPG_MODAL.evp=evpHTML;
+const evpEnd=how=>{if(!evpWhat)return;const M=evpGet()||{};popT("event_popup_end",{id:evpWhat.k,n:evpWhat.n,how,off:!!(M[evpKey(evpWhat.k)]||{}).off,s:Math.round((Date.now()-evpWhat.t)/1000)});evpWhat=null;};
+Object.assign(ACT,{evpoff:d=>{const M=evpGet();if(!M)return;const o=M[evpKey(d.v)]=M[evpKey(d.v)]||{};o.off=o.off?0:1;evpPut(M);AU.sfx("ui");render();},
+ evpclose:()=>{evpEnd("later");UI.modal=null;render();},
+ evpgo:d=>{evpEnd("go");if(d.v==="inv")ACT.invopen({v:"popup"});else ACT.fevgo({v:d.v});}});
+/* the other ways out of the same window */
+{const w=(k,h)=>{const o=ACT[k];if(typeof o==="function")ACT[k]=function(){if(evpWhat)evpEnd(h);return o.apply(this,arguments);};};w("closeModal","x");w("closeModalBg","x");w("ny7use","code");w("ny7dc","discord");}
+/* ---------- what else PostHog should know about these parts (Man, 30 Dec: "try to put PostHog at the different spots"): which guide chapter, which settings page, which letter, what is worn ---------- */
+{const T=popT,W=(k,f)=>{const o=ACT[k];if(typeof o!=="function")return;ACT[k]=function(d,e){try{f(d||{},e);}catch(x){}return o.apply(this,arguments);};};let gt=0,gc=null;
+ const guEnd=()=>{if(gc)T("guide_read",{chapter:gc,s:Math.round((Date.now()-gt)/1000)});gc=null;};
+ W("guide",()=>T("guide_open",{from:UI.modal&&UI.modal.type||UI.tab}));
+ setInterval(()=>{try{const m=UI.modal,c=m&&m.type==="guide"?String(m.ch||m.v||m.k||UI.guide||UI.gch||"index"):null;if(c!==gc){guEnd();if(c){gc=c;gt=Date.now();}}}catch(e){}},600);
+ W("setpage",d=>d.v&&T("settings_page",{page:d.v}));W("settings",()=>T("settings_open",{tab:UI.tab}));
+ W("mopen",d=>{const m=(G&&G.mail||[]).find(x=>x.id===d.v);if(m&&!m.read)T("letter_open",{kind:m.kind,ev:m.ev||null});});
+ W("outfit",d=>T("outfit_wear",{id:d.v,girl:d.id}));W("outfitall",d=>T("outfit_wear",{id:d.v,girl:"all"}));W("cgift",d=>T("gift_box",{kind:d.v}));
+ document.addEventListener("click",e=>{const a=e.target&&e.target.closest&&e.target.closest('a[href*="discord.gg"]');if(a&&!["ny7dc","dcgo"].includes(a.dataset.act))T("discord_open",{from:UI.modal&&UI.modal.type||UI.tab||"title"});},true);}
+
 </script>
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="ea6b632564";
+var B="fc9ab51e4b";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";
