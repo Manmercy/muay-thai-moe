@@ -58190,5 +58190,16 @@
  "สวมมงคล": "The mongkol",
  "ระลึกถึงครูบาอาจารย์": "Remembering our teachers",
  "ระลึกถึงพ่อแม่": "Remembering our parents",
- "ระลึกถึงพระรัตนตรัย": "Remembering the Triple Gem"
+ "ระลึกถึงพระรัตนตรัย": "Remembering the Triple Gem",
+ " ใบขึ้นขั้น": " cards moved up a level",
+ "การ์ดเรื่องราว ": "Story cards: ",
+ "” ขึ้น Lv.": "” reached Lv.",
+ "การ์ด “": "Card “",
+ "<button class=\"btn ghost cdback\" data-act=\"album\">‹ กลับอัลบั้ม</button></div>": "<button class=\"btn ghost cdback\" data-act=\"album\">‹ Back to album</button></div>",
+ "◆ เต็มขั้นแล้ว": "◆ Max level",
+ " เองในอีก ": " by itself in ",
+ "ขึ้น Lv.": "Reaches Lv.",
+ "<p class=\"meta\">ใบซ้ำใช้อัปขั้นการ์ด (สูงสุด Lv.": "<p class=\"meta\">Spare copies level the card up (max Lv.",
+ " ใบ</b></div>": " pcs</b></div>",
+ "<div class=\"kv-row\"><span>ได้มาทั้งหมด</span><b>": "<div class=\"kv-row\"><span>Copies collected</span><b>"
 }

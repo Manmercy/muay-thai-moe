@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.597";
+const VERSION="1.91.598";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -77,7 +77,7 @@ function art1Open(id,o){return !!(o&&CARDS[id]&&o.rd);}
 function art2Hint(id,o){const C=CARDS[id];if(C.g||C.lg||C.g4)return "อัปการ์ดถึง Lv.3";const left=ART2_WK-(absWeek(G)-(o.wk??0));return `อีก ${Math.max(1,left)} สัปดาห์`;}
 function cardArtSteps(id,steps){const A=cardArtOf(id);if(!A)return steps;const out=steps.map(x=>x),k=A.at,x=out[k];/* at = index of the story step it shows on */
   if(!x||!("t" in x)||x.choice)return steps;out[k]={...x,cg:A.f};const nx=out[k+1];if(nx&&("t" in nx)&&!nx.choice)out[k+1]={...nx,cg:A.f};return out;}
-function cardArtInit(){const n=Object.keys(CARDS).length;if(cardArtInit.n===n)return;cardArtInit.n=n; /* v1.91.305: run again once region.js adds the champions' cards */for(const k in CARD_ART)if(CARDS[k])CARDS[k]._art={id:k,f:CARD_ART[k].f,f2:CARD_ART[k].f2||null};}
+function cardArtInit(){const n=Object.keys(CARDS).length;if(cardArtInit.n===n)return;cardArtInit.n=n; /* v1.91.305: run again once region.js adds the champions' cards */for(const k in CARD_ART)if(CARDS[k])CARDS[k]._art={id:k,f:CARD_ART[k].f,f2:CARD_ART[k].f2||null};try{if(typeof G!=="undefined"&&G)cardAge(G);}catch(e){}/* the champions' cards are known only now */}
 /* v1.91.580: a letter card wears its own picture as soon as it has been read (seventeen cards with the same old coach on them told nothing) */
 const cardFaceArt=C=>{cardArtInit();const A=C._art;if(!A||!G)return null;const w=(G.cardArt||{})[A.id]||(C.let?1:0),o=(G.cards||{})[A.id];if(!w||!o||!art1Open(A.id,o))return null;
   if(w===2&&art2Open(A.id,o))return A.f2;return A.f;};
@@ -1252,17 +1252,17 @@ function cardInfoHTML(id){const C=CARDS[id];if(!C)return "";const o=(G.cards||{}
   if(!o)return `<h2>การ์ดที่ยังไม่ได้</h2><div class="cdet" style="--rc:#77747d"><div class="ccard big lock" data-rarity="${C.r}">${cardArtHTML(C,true)}<span class="tstar">${"★".repeat(R.s)}</span><b>???</b><small>${C.r}</small></div>
     <div class="cdinfo"><div class="cdtop"><span class="pill">${C.r} ${"★".repeat(R.s)}</span><span class="meta">${esc(who)}</span></div><p class="meta"><b>วิธีได้:</b> ${esc(src)}</p></div></div>
     <div class="mfoot roadbtns"><button class="btn primary" data-act="album">‹ กลับอัลบั้ม</button></div>`;
-  const sp=o.spare||0,per=DUST_OF[C.r],fresh=cardFresh(id,o),lv=o.lv||1,up=cardCanUp(id,o),fx=UI.cardFx===id;UI.cardFx=null;
+  const sp=o.spare||0,per=DUST_OF[C.r],fresh=cardFresh(id,o),lv=o.lv||1,up=cardCanUp(id,o),fx=UI.cardFx===id,solo=!cardBox(C)&&!sp;UI.cardFx=null;
   return `<h2>${esc(C.t)}</h2><div class="cdet" style="--rc:${R.c}"><div class="ccard big ${fx?"lvfx":""}" data-rarity="${C.r}" style="--rc:${R.c}">${cardArtHTML(C)}<span class="tstar">${"★".repeat(R.s)}</span><b>${esc(C.t)}</b><small>${C.r} · Lv.${lv}</small></div>
     <div class="cdinfo"><div class="cdtop"><span class="pill" style="box-shadow:inset 0 0 0 2px ${R.c};color:${R.c}">${C.r} ${"★".repeat(R.s)}</span><span class="meta">${esc(who)}</span>${fresh&&o.seen?'<span class="cnew">✦ ใหม่ในอัปเดตนี้</span>':""}</div>
     ${cardBlurb(C)?`<p class="cblurb">“${esc(cardBlurb(C))}”</p>`:""}${cardLinkHTML(id)}${cardArtPanel(id)}
-    <div class="kv-row"><span>ขั้นการ์ด</span><b>${"◆".repeat(lv)}${"◇".repeat(CARD_MAX_LV-lv)} Lv.${lv}/${CARD_MAX_LV}</b></div><div class="kv-row"><span>ได้มาทั้งหมด</span><b>${o.n||1} ใบ</b></div><div class="kv-row"><span>ใบซ้ำที่เก็บไว้</span><b>${sp} ใบ</b></div>
+    <div class="kv-row"><span>ขั้นการ์ด</span><b>${"◆".repeat(lv)}${"◇".repeat(CARD_MAX_LV-lv)} Lv.${lv}/${CARD_MAX_LV}</b></div>${solo?"":`<div class="kv-row"><span>ได้มาทั้งหมด</span><b>${o.n||1} ใบ</b></div><div class="kv-row"><span>ใบซ้ำที่เก็บไว้</span><b>${sp} ใบ</b></div>`}
     ${C.lv2?`<div class="cdlv"><span class="${lv>=2?"on":""}">${lv>=2?"✓":"🔒"} ◆◆ Lv.2 · บทส่งท้าย</span><span class="${lv>=3?"on":""}">${lv>=3?"✓":"🔒"} ◆◆◆ Lv.3 · ฉากพิเศษ "${esc(C.lv3t||"")}"${C.mg?" + มินิเกม":""}</span></div>`:""}
-    <p class="meta">ได้จาก: ${esc(src)}</p><p class="meta">ใบซ้ำใช้อัปขั้นการ์ด (สูงสุด Lv.${CARD_MAX_LV}${G.F[C.c]?` · ความสนิทกับ${esc(who)}เพิ่มทุกขั้น`:""}) หรือย่อยเป็นเศษดาว ใบละ ✦ ${per}</p></div></div>
+    <p class="meta">ได้จาก: ${esc(src)}</p>${solo?"":`<p class="meta">ใบซ้ำใช้อัปขั้นการ์ด (สูงสุด Lv.${CARD_MAX_LV}${G.F[C.c]?` · ความสนิทกับ${esc(who)}เพิ่มทุกขั้น`:""}) หรือย่อยเป็นเศษดาว ใบละ ✦ ${per}</p>`}</div></div>
     <div class="cdacts"><button class="btn primary cdread" data-act="cardplay" data-v="${id}">ดูเรื่องราว${lv>=2&&C.lv2?" + บทส่งท้าย":""} ▸</button>
      ${C.lv3?`<button class="btn gold cdsp" data-act="cardspecial" data-v="${id}" ${lv>=3?"":"disabled"}>${lv>=3?`✦ ฉากพิเศษ: ${esc(C.lv3t||"")}${(o.lvSeen||1)<3?" · ใหม่":""}`:`🔒 ฉากพิเศษ ปลดที่ Lv.3`}</button>`:""}
      ${C.mg&&lv>=3?`<button class="btn cdmg" data-act="cardmg" data-v="${id}">${(MG_MODES[C.mg]||{}).icon||"🥁"} มินิเกม: ${esc(C.mgt||"")}<small>${o.mgDone?`เกรดล่าสุด ${o.mgGrade||"-"} · เล่นซ้อมได้`:"เล่นครั้งแรกได้เศษดาว"}</small></button>`:""}
-     <div class="cdsub">${lv<CARD_MAX_LV?`<button class="btn" data-act="cardup" data-v="${id}" ${up?"":"disabled"}>⬆ อัปเป็น Lv.${lv+1}<small>${up?"ใช้ใบซ้ำ 1 ใบ":"ต้องมีใบซ้ำ"}</small></button>`:`<button class="btn" disabled>◆ เต็มขั้นแล้ว<small>Lv.${CARD_MAX_LV}</small></button>`}<button class="btn" data-act="carddust" data-v="${id}" data-n="1" ${sp?"":"disabled"}>ย่อย 1 ใบ<small>+✦${per}</small></button></div><button class="btn ghost cdback" data-act="album">‹ กลับอัลบั้ม</button></div>`;}
+     ${solo?`<p class="cdage">${lv<CARD_MAX_LV?`ขึ้น Lv.${lv+1} เองในอีก ${cardAgeLeft(G,o)} สัปดาห์`:"◆ เต็มขั้นแล้ว"}</p>`:`<div class="cdsub">${lv<CARD_MAX_LV?`<button class="btn" data-act="cardup" data-v="${id}" ${up?"":"disabled"}>⬆ อัปเป็น Lv.${lv+1}<small>${up?"ใช้ใบซ้ำ 1 ใบ":"ต้องมีใบซ้ำ"}</small></button>`:`<button class="btn" disabled>◆ เต็มขั้นแล้ว<small>Lv.${CARD_MAX_LV}</small></button>`}<button class="btn" data-act="carddust" data-v="${id}" data-n="1" ${sp?"":"disabled"}>ย่อย 1 ใบ<small>+✦${per}</small></button></div>`}<button class="btn ghost cdback" data-act="album">‹ กลับอัลบั้ม</button></div>`;}
 function rankHTML(){const st=stageOf(G.week),cut=st==="local"?4:st==="district"?4:0,d=UI.rdiv;const rows=standings(G,d);const mv=(G.rankMove&&G.rankMove[d])||{};
   const rseg=v=>`<div class="seg sm"><button data-act="rview" data-v="season" aria-pressed="${v==="season"}">อันดับฤดูนี้</button><button data-act="rview" data-v="camps" aria-pressed="${v==="camps"}">อันดับค่าย</button><button data-act="rview" data-v="career" aria-pressed="${v==="career"}">ระดับนักมวย</button></div>`;
   if(UI.rview==="camps")return campRankHTML(rseg("camps"));

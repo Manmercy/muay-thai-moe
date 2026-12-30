@@ -3360,6 +3360,15 @@ function gachaPull(G){if((G.dust||0)<GACHA_COST)return null;G.dust-=GACHA_COST;G
 const CARD_MAX_LV=3,CARD_UP_BOND=3;
 const cardCanUp=(id,o)=>!!o&&(o.lv||1)<CARD_MAX_LV&&(o.spare||0)>0;
 function levelCard(G,id){const o=(G.cards||{})[id],C=CARDS[id];if(!C||!cardCanUp(id,o))return 0;o.spare--;o.lv=(o.lv||1)+1;if(G.F[C.c])add(G,C.c,"bond",CARD_UP_BOND);return o.lv;}
+/* v1.91.598 (Man, 30 Dec: "let the story and event cards go up by themselves"): a card from the story, an event or a letter can't be drawn twice, so it could never leave Lv.1 and the hardest cards
+   to get were the weakest. They now grow with the time you keep them: Lv.2 after half a year, Lv.3 after a year, the week the hidden picture opens. Box cards still go up with copies.
+   o.ag = the level came from time (the "card maker" trophy counts only the ones levelled by hand). No date on an old save's card = kept long enough, the same rule as the hidden picture. */
+const CARD_AGE=[26,52];
+const cardBox=C=>!!(C&&(C.g||C.lg||C.xg||C.g4));
+const cardHeld=(G,o)=>absWeek(G)-(o.wk??-999);
+function cardAge(G,say){if(!G||G.casual||!G.cards)return [];const up=[];for(const id in G.cards){const C=CARDS[id],o=G.cards[id];if(!C||!o||cardBox(C))continue;const w=cardHeld(G,o)+(say?1:0)/* called as the week closes: the week that is about to start counts */,lv=w>=CARD_AGE[1]?3:w>=CARD_AGE[0]?2:1;if(lv>(o.lv||1)){o.lv=lv;o.ag=1;up.push(id);}}
+  if(say&&up.length&&Array.isArray(G.log))G.log.push(up.length<3?up.map(id=>`Card “${CARDS[id].t}” reached Lv.${G.cards[id].lv}`).join(" · "):`Story cards: ${up.length} cards moved up a level`);return up;}
+const cardAgeLeft=(G,o)=>Math.max(1,CARD_AGE[Math.min(1,(o.lv||1)-1)]-cardHeld(G,o));
 /* v1.85: break spare copies into stardust (the card itself is never lost) */
 function dustCard(G,id,count){const o=(G.cards||{})[id],C=CARDS[id];if(!o||!C)return 0;const k=Math.min(count||1,o.spare||0);if(k<=0)return 0;
   const d=DUST_OF[C.r]*k;o.spare-=k;G.dust=(G.dust||0)+d;G.dustMade=(G.dustMade||0)+d;return d;}

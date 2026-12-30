@@ -233,7 +233,7 @@ if(typeof module!=="undefined")module.exports={STORY_ARCS,saCurArc,saArcCap};
 /* ---- farming goals between arcs: five more achievement badges (same wall, same stardust per level) ---- */
 const SA_GIRLS=["kati","mali","rin","fah","ploy","prod_B","pailin","baibua","tabtim","alicia","chaba"];
 if(typeof ACHV!=="undefined"&&upgOn())ACHV.push(
- ["cardlv","⭐","ช่างปั้นการ์ด","การ์ดที่อัปถึง Lv.3",[1,3,5,10,15,20,30,40,50,60],()=>Object.values(G.cards||{}).filter(c=>(c.lv||1)>=3).length],
+ ["cardlv","⭐","ช่างปั้นการ์ด","การ์ดที่อัปถึง Lv.3",[1,3,5,10,15,20,30,40,50,60],()=>Object.values(G.cards||{}).filter(c=>(c.lv||1)>=3&&!c.ag).length],
  ["heart","💗","หัวใจเต็มดวง","ระดับหัวใจรวมของสาว ๆ",[10,25,50,75,100,130,160,200,250,300],()=>SA_GIRLS.reduce((n,id)=>n+(G.F[id]&&typeof hAt==="function"?(hAt(G,id)||0):0),0)],
  ["outfit","👗","แฟชั่นค่าย","ชุดที่ปลดล็อกแล้ว",[1,2,3,5,7,9,11,13,15,18],()=>typeof OUTFITS==="undefined"?0:Object.values(OUTFITS).filter(o=>{try{return o.need&&o.need(G);}catch(e){return false;}}).length],
  ["belt","🏅","สายสะพายครบชุด","เข็มขัดที่ค่ายเคยคว้า",[1,2,3,5,8,12,16,20,25,30],M=>Math.max(M.beltsEver||0,Object.values(G.venueBelts||{}).reduce((n,ds)=>n+Object.values(ds).filter(b=>G.F[b.id]&&G.F[b.id].camp==="player").length,0)+(G.titles||[]).length)],

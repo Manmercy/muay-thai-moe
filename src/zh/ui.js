@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.597";
+const VERSION="1.91.598";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -77,7 +77,7 @@ function art1Open(id,o){return !!(o&&CARDS[id]&&o.rd);}
 function art2Hint(id,o){const C=CARDS[id];if(C.g||C.lg||C.g4)return "把卡牌升到Lv.3";const left=ART2_WK-(absWeek(G)-(o.wk??0));return `还差 ${Math.max(1,left)} 周`;}
 function cardArtSteps(id,steps){const A=cardArtOf(id);if(!A)return steps;const out=steps.map(x=>x),k=A.at,x=out[k];/* at = index of the story step it shows on */
   if(!x||!("t" in x)||x.choice)return steps;out[k]={...x,cg:A.f};const nx=out[k+1];if(nx&&("t" in nx)&&!nx.choice)out[k+1]={...nx,cg:A.f};return out;}
-function cardArtInit(){const n=Object.keys(CARDS).length;if(cardArtInit.n===n)return;cardArtInit.n=n; /* v1.91.305: run again once region.js adds the champions' cards */for(const k in CARD_ART)if(CARDS[k])CARDS[k]._art={id:k,f:CARD_ART[k].f,f2:CARD_ART[k].f2||null};}
+function cardArtInit(){const n=Object.keys(CARDS).length;if(cardArtInit.n===n)return;cardArtInit.n=n; /* v1.91.305: run again once region.js adds the champions' cards */for(const k in CARD_ART)if(CARDS[k])CARDS[k]._art={id:k,f:CARD_ART[k].f,f2:CARD_ART[k].f2||null};try{if(typeof G!=="undefined"&&G)cardAge(G);}catch(e){}/* the champions' cards are known only now */}
 /* v1.91.580: a letter card wears its own picture as soon as it has been read (seventeen cards with the same old coach on them told nothing) */
 const cardFaceArt=C=>{cardArtInit();const A=C._art;if(!A||!G)return null;const w=(G.cardArt||{})[A.id]||(C.let?1:0),o=(G.cards||{})[A.id];if(!w||!o||!art1Open(A.id,o))return null;
   if(w===2&&art2Open(A.id,o))return A.f2;return A.f;};
@@ -1252,17 +1252,17 @@ function cardInfoHTML(id){const C=CARDS[id];if(!C)return "";const o=(G.cards||{}
   if(!o)return `<h2>还没拿到的卡</h2><div class="cdet" style="--rc:#77747d"><div class="ccard big lock" data-rarity="${C.r}">${cardArtHTML(C,true)}<span class="tstar">${"★".repeat(R.s)}</span><b>???</b><small>${C.r}</small></div>
     <div class="cdinfo"><div class="cdtop"><span class="pill">${C.r} ${"★".repeat(R.s)}</span><span class="meta">${esc(who)}</span></div><p class="meta"><b>获得方式：</b> ${esc(src)}</p></div></div>
     <div class="mfoot roadbtns"><button class="btn primary" data-act="album">‹ 返回卡册</button></div>`;
-  const sp=o.spare||0,per=DUST_OF[C.r],fresh=cardFresh(id,o),lv=o.lv||1,up=cardCanUp(id,o),fx=UI.cardFx===id;UI.cardFx=null;
+  const sp=o.spare||0,per=DUST_OF[C.r],fresh=cardFresh(id,o),lv=o.lv||1,up=cardCanUp(id,o),fx=UI.cardFx===id,solo=!cardBox(C)&&!sp;UI.cardFx=null;
   return `<h2>${esc(C.t)}</h2><div class="cdet" style="--rc:${R.c}"><div class="ccard big ${fx?"lvfx":""}" data-rarity="${C.r}" style="--rc:${R.c}">${cardArtHTML(C)}<span class="tstar">${"★".repeat(R.s)}</span><b>${esc(C.t)}</b><small>${C.r} · Lv.${lv}</small></div>
     <div class="cdinfo"><div class="cdtop"><span class="pill" style="box-shadow:inset 0 0 0 2px ${R.c};color:${R.c}">${C.r} ${"★".repeat(R.s)}</span><span class="meta">${esc(who)}</span>${fresh&&o.seen?"<span class=\"cnew\">✦ 本次更新新增</span>":""}</div>
     ${cardBlurb(C)?`<p class="cblurb">“${esc(cardBlurb(C))}”</p>`:""}${cardLinkHTML(id)}${cardArtPanel(id)}
-    <div class="kv-row"><span>卡牌等级</span><b>${"◆".repeat(lv)}${"◇".repeat(CARD_MAX_LV-lv)} Lv.${lv}/${CARD_MAX_LV}</b></div><div class="kv-row"><span>累计获得</span><b>${o.n||1} 张</b></div><div class="kv-row"><span>持有的重复卡</span><b>${sp} 张</b></div>
+    <div class="kv-row"><span>卡牌等级</span><b>${"◆".repeat(lv)}${"◇".repeat(CARD_MAX_LV-lv)} Lv.${lv}/${CARD_MAX_LV}</b></div>${solo?"":`<div class="kv-row"><span>累计获得</span><b>${o.n||1} 张</b></div><div class="kv-row"><span>持有的重复卡</span><b>${sp} 张</b></div>`}
     ${C.lv2?`<div class="cdlv"><span class="${lv>=2?"on":""}">${lv>=2?"✓":"🔒"} ◆◆ Lv.2 · 尾声</span><span class="${lv>=3?"on":""}">${lv>=3?"✓":"🔒"} ◆◆◆ Lv.3 · 特别场景 “${esc(C.lv3t||"")}"${C.mg?" + 小游戏":""}</span></div>`:""}
-    <p class="meta">获得自：${esc(src)}</p><p class="meta">重复卡可以用来升级（最高 Lv.${CARD_MAX_LV}${G.F[C.c]?` · 亲密度加成：${esc(who)}，每升一级都会增加`:""}），或分解成星屑，每张 ✦ ${per}</p></div></div>
+    <p class="meta">获得自：${esc(src)}</p>${solo?"":`<p class="meta">重复卡可以用来升级（最高 Lv.${CARD_MAX_LV}${G.F[C.c]?` · 亲密度加成：${esc(who)}，每升一级都会增加`:""}），或分解成星屑，每张 ✦ ${per}</p>`}</div></div>
     <div class="cdacts"><button class="btn primary cdread" data-act="cardplay" data-v="${id}">看故事${lv>=2&&C.lv2?" + 尾声":""} ▸</button>
      ${C.lv3?`<button class="btn gold cdsp" data-act="cardspecial" data-v="${id}" ${lv>=3?"":"disabled"}>${lv>=3?`✦ 特别场景：${esc(C.lv3t||"")}${(o.lvSeen||1)<3?" · 新":""}`:`🔒 特别场景在Lv.3解锁`}</button>`:""}
      ${C.mg&&lv>=3?`<button class="btn cdmg" data-act="cardmg" data-v="${id}">${(MG_MODES[C.mg]||{}).icon||"🥁"} 小游戏：${esc(C.mgt||"")}<small>${o.mgDone?`最近的评级 ${o.mgGrade||"-"} · 可以练习`:"首次游玩可得星屑"}</small></button>`:""}
-     <div class="cdsub">${lv<CARD_MAX_LV?`<button class="btn" data-act="cardup" data-v="${id}" ${up?"":"disabled"}>⬆ 升到 Lv.${lv+1}<small>${up?"用掉1张重复卡":"需要重复卡"}</small></button>`:`<button class="btn" disabled>◆ 已满级<small>Lv.${CARD_MAX_LV}</small></button>`}<button class="btn" data-act="carddust" data-v="${id}" data-n="1" ${sp?"":"disabled"}>分解1张<small>+✦${per}</small></button></div><button class="btn ghost cdback" data-act="album">‹ 返回卡册</button></div>`;}
+     ${solo?`<p class="cdage">${lv<CARD_MAX_LV?`自动升到 Lv.${lv+1} 还需 ${cardAgeLeft(G,o)} 周`:"◆ 已满级"}</p>`:`<div class="cdsub">${lv<CARD_MAX_LV?`<button class="btn" data-act="cardup" data-v="${id}" ${up?"":"disabled"}>⬆ 升到 Lv.${lv+1}<small>${up?"用掉1张重复卡":"需要重复卡"}</small></button>`:`<button class="btn" disabled>◆ 已满级<small>Lv.${CARD_MAX_LV}</small></button>`}<button class="btn" data-act="carddust" data-v="${id}" data-n="1" ${sp?"":"disabled"}>分解1张<small>+✦${per}</small></button></div>`}<button class="btn ghost cdback" data-act="album">‹ 返回卡册</button></div>`;}
 function rankHTML(){const st=stageOf(G.week),cut=st==="local"?4:st==="district"?4:0,d=UI.rdiv;const rows=standings(G,d);const mv=(G.rankMove&&G.rankMove[d])||{};
   const rseg=v=>`<div class="seg sm"><button data-act="rview" data-v="season" aria-pressed="${v==="season"}">本季排名</button><button data-act="rview" data-v="camps" aria-pressed="${v==="camps"}">拳馆排名</button><button data-act="rview" data-v="career" aria-pressed="${v==="career"}">选手等级</button></div>`;
   if(UI.rview==="camps")return campRankHTML(rseg("camps"));
