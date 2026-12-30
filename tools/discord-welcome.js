@@ -29,9 +29,10 @@ async function peek(){const g=await guild(),all=await api('GET','/guilds/'+g.id+
       components:(m.components||[]).map(row=>(row.components||[]).map(c=>({type:c.type,label:c.label,id:c.custom_id,emoji:c.emoji&&c.emoji.name})))}))};}
   fs.writeFileSync(path.join(ROOT,'discord','welcome-peek.json'),JSON.stringify(out,null,1));console.log('peek saved');}
 /* Welcome: Discord already drops a "joined the server" system message in the welcome room for every newcomer (type 7).
-   Coach Daeng replies to each one from the last 3 hours that he hasn't replied to yet: a line with their tag, the game link, the vote room,
+   Coach Daeng replies to each one from the last 24 hours that he hasn't replied to yet: a line with their tag, the game link, the vote room,
    and the welcome card. At most 5 a run, oldest first. Nothing is stored: his own replies are the record. */
-const LOOKBACK_H=3,MAX_PER_RUN=5,SITE='https://manmercy.github.io/muay-thai-moe/';
+/* 30 Dec: 3 h → 24 h. GitHub really runs this about every 5 hours, not every 10 minutes, so 3 h missed people who joined in between. */
+const LOOKBACK_H=24,MAX_PER_RUN=5,SITE='https://manmercy.github.io/muay-thai-moe/';
 function welcomeText(uid,vote){return [`🐣 **ยินดีต้อนรับ <@${uid}> เข้าค่ายศิริชัยนะ!** ครูแดงรออยู่เลย 🥊`,
   `▸ เล่นฟรีบนเว็บ ไม่ต้องสมัคร: ${SITE}`,
   vote?`▸ เชียร์ใครในค่าย ไปกดเลือกทีมได้ที่ <#${vote}> แล้วรับยศทีมไปเลย`:null,
@@ -84,16 +85,32 @@ async function setup(){const g=await guild(),all=await api('GET','/guilds/'+g.id
   fs.writeFileSync(VOTE_FILE,JSON.stringify({ch:room.id,msg:m.id,at:new Date().toISOString()},null,1)+'\n');console.log('vote posted + pinned');}
 /* Man (16 Dec 21:15): count the old Sapphire vote in the new one. import: note once who reacted what on the old post
    (discord/vote-old.json); those votes count forever (the old post can be deleted), and the vote post shows a running score. */
-const OLD_FILE=path.join(ROOT,'discord','vote-old.json'),OLD_MAP={'❤️':'❤️','💙':'💙','💚':'💚','💜':'💜','💛':'💛','🍗':'🍗','🐔':'🍗','🐓':'🍗'};
+const OLD_FILE=path.join(ROOT,'discord','vote-old.json'),OLD_MAP={'❤️':'❤️','💙':'💙','💚':'💚','💜':'💜','💛':'💛','🤍':'🤍','🖤':'🖤','🍗':'🍗','🐔':'🍗','🐓':'🍗'};
 async function importOld(){const g=await guild(),all=await api('GET','/guilds/'+g.id+'/channels'),room=findCh(all,VOTE_ROOM);if(!room)throw new Error('no vote room');
   const msgs=await api('GET','/channels/'+room.id+'/messages?limit=100'),old=msgs.find(m=>m.author&&m.author.bot&&/เลือกทีมที่เชียร์/.test(m.content||'')&&!(m.content||'').includes('ครูแดงจะแจก'));
-  if(!old)throw new Error('old vote post not found (deleted?)');const out={};
-  for(const r of old.reactions||[]){const e=OLD_MAP[r.emoji.name];if(!e)continue;const key=r.emoji.id?r.emoji.name+':'+r.emoji.id:r.emoji.name;let after='';
-    for(;;){const L=await api('GET','/channels/'+room.id+'/messages/'+old.id+'/reactions/'+encodeURIComponent(key)+'?limit=100'+(after?'&after='+after:''));
-      for(const u of L){if(u.bot)continue;(out[u.id]=out[u.id]||[]);if(!out[u.id].includes(e))out[u.id].push(e);}
-      if(L.length<100)break;after=L[L.length-1].id;}}
+  if(!old)throw new Error('old vote post not found (deleted?)');const out=await readOld(room.id,old);
   fs.writeFileSync(OLD_FILE,JSON.stringify(out)+'\n');
   const n={};for(const es of Object.values(out))for(const e of es)n[e]=(n[e]||0)+1;console.log('old votes noted:',JSON.stringify(n),Object.keys(out).length,'people');}
+/* who reacted what on the first vote post (Sapphire's) */
+async function readOld(ch,old){const out={};
+  for(const r of old.reactions||[]){const e=OLD_MAP[r.emoji.name];if(!e)continue;const key=r.emoji.id?r.emoji.name+':'+r.emoji.id:r.emoji.name;let after='';
+    for(;;){const L=await api('GET','/channels/'+ch+'/messages/'+old.id+'/reactions/'+encodeURIComponent(key)+'?limit=100'+(after?'&after='+after:''));
+      for(const u of L){if(u.bot)continue;(out[u.id]=out[u.id]||[]);if(!out[u.id].includes(e))out[u.id].push(e);}
+      if(L.length<100)break;after=L[L.length-1].id;}}
+  return out;}
+/* Man (30 Dec 22:48): both vote posts stay — the first players pressed the old one themselves. So the old post is read live on every run too:
+   a reaction on either post gives the role and counts, the same person on the same team counts once, and a team is left only when it is taken
+   back on both. vote-old.json is the last good reading: it is used when the old post cannot be read, so nobody loses a role to an error. */
+async function oldVotes(V){const saved=readJ(OLD_FILE,{});
+  try{let old=null;if(V.old)old=await api('GET','/channels/'+V.ch+'/messages/'+V.old);
+    else{const pick=L=>(L||[]).find(m=>m.author&&m.author.bot&&/เลือกทีมที่เชียร์/.test(m.content||'')&&!(m.content||'').includes('ครูแดงจะแจก'));let before='';
+      for(let i=0;i<5&&!old;i++){const L=await api('GET','/channels/'+V.ch+'/messages?limit=100'+(before?'&before='+before:''));old=pick(L);if(L.length<100)break;before=L[L.length-1].id;}
+      if(!old){console.log('first vote post not found, using the saved votes');return saved;}
+      V.old=old.id;fs.writeFileSync(VOTE_FILE,JSON.stringify(V,null,1)+'\n');}
+    const live=await readOld(V.ch,old),a=Object.values(live).flat().length,b=Object.values(saved).flat().length;
+    if(b&&!a){console.log('first vote post reads empty, using the saved votes');return saved;}
+    if(JSON.stringify(live)!==JSON.stringify(saved))fs.writeFileSync(OLD_FILE,JSON.stringify(live)+'\n');console.log('first vote post:',a,'votes (saved',b+')');return live;
+  }catch(x){console.log('first vote post not read, using the saved votes:',x.message.slice(0,120));return saved;}}
 async function score(V,all){const n={};for(const es of Object.values(all))for(const e of es)n[e]=(n[e]||0)+1;
   const line='📊 **คะแนนตอนนี้** (รวมโหวตรอบก่อน): '+TEAMS.map(([e,t])=>[e,t.replace('ทีม',''),n[e]||0]).sort((a,b)=>b[2]-a[2]).map(([e,t,c])=>`${e} ${t} ${c}`).join(' · ');
   const text=VOTE_TEXT+'\n\n'+line,m=await api('GET','/channels/'+V.ch+'/messages/'+V.msg);
@@ -108,7 +125,7 @@ async function sync(){const V=readJ(VOTE_FILE,null)||await findVote();if(!V||!V.
     for(;;){const L=await api('GET','/channels/'+V.ch+'/messages/'+V.msg+'/reactions/'+encodeURIComponent(e)+'?limit=100'+(after?'&after='+after:''));
       for(const u of L){if(u.bot||u.id===me.id)continue;(now[u.id]=now[u.id]||[]).push(e);}
       if(L.length<100)break;after=L[L.length-1].id;}}
-  const OLD=readJ(OLD_FILE,{});for(const [uid,es] of Object.entries(OLD))for(const e of es){now[uid]=now[uid]||[];if(!now[uid].includes(e))now[uid].push(e);}
+  const OLD=await oldVotes(V);for(const [uid,es] of Object.entries(OLD))for(const e of es){now[uid]=now[uid]||[];if(!now[uid].includes(e))now[uid].push(e);}
   for(const [uid,es] of Object.entries(now))for(const e of es)if(roles[e]&&!(prev[uid]||[]).includes(e)){
     try{await api('PUT','/guilds/'+g.id+'/members/'+uid+'/roles/'+roles[e]);add++;}catch(x){console.log('add failed:',x.message.slice(0,120));}await sleep(300);}
   for(const [uid,es] of Object.entries(prev))for(const e of es)if(!(now[uid]||[]).includes(e)&&roles[e]){
