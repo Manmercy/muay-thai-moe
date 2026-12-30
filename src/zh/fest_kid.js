@@ -150,7 +150,7 @@ FXG.reg("kid",{song:"rm_kid",fit:"dino",fitn:id=>({kati:"暹罗暴龙",mali:"布
  band:G=>{const L=fevOf(G,"kid"),k=L&&L.seen.c?"dino":"kid";return [...THAI_IDS.filter(id=>G.F[id]).map(id=>({f:`${id}_${k}_sheet.webp`,h:k==="kid"?.86:1})),{f:"coach_dino_sheet.webp",h:1.2}];},
  track:[{at:3,t:"自选恐龙服1套",pick:1,give:()=>({t:"可选1套恐龙服",img:"kati_dino.webp"})},{at:8,t:"✦20 和 ฿2,000",give:(G,L)=>{fvCash(G,2000);fvDust(G,20);return {t:"✦ 20 和 ฿2,000"};}},{at:13,t:"再得1套恐龙服",pick:1,give:()=>({t:"可再选1套恐龙服",img:"fah_dino.webp"})},{at:18,t:"✦40",give:G=>fvDust(G,40)},
   {at:24,t:"全员恐龙服和SSR卡",give:(G,L)=>{fvDress(G,L,THAI_IDS);L.pick=0;L.tani=1;L.twk=absWeek(G);return fvCardGive(G,"fev_kid");}}],
- acts:[{id:"bal",n:"我要气球",s:"吹到刚好",img:"bg_kidday.webp",pos:"92% 60%",open:cb=>KDB.open(cb)},{id:"show",n:"迷你泰拳秀",s:"听完再敲回去",img:"bg_kidstage.webp",pos:"50% 40%",open:cb=>KDS.open(cb)}],
+ acts:[{id:"bal",n:"我要气球",s:"吹满白影",img:"bg_kidday.webp",pos:"92% 60%",open:cb=>KDB.open(cb)},{id:"show",n:"迷你泰拳秀",s:"听完再敲回去",img:"bg_kidstage.webp",pos:"50% 40%",open:cb=>KDS.open(cb)}],
  /* Man, 30 Dec: "too short, too quick into the fantasy, some only say one line; the ending should move people and remind us of the child in all of us".
     So: a morning first, one clear rule (the light beside the lens: five real smiles at once), everybody talks and answers, and the last picture is about the manager. */
  scenes:{

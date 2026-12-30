@@ -150,7 +150,7 @@ FXG.reg("kid",{song:"rm_kid",fit:"dino",fitn:id=>({kati:"สยามโมไ�
  band:G=>{const L=fevOf(G,"kid"),k=L&&L.seen.c?"dino":"kid";return [...THAI_IDS.filter(id=>G.F[id]).map(id=>({f:`${id}_${k}_sheet.webp`,h:k==="kid"?.86:1})),{f:"coach_dino_sheet.webp",h:1.2}];},
  track:[{at:3,t:"ชุดไดโนเสาร์ 1 ชุด เลือกเอง",pick:1,give:()=>({t:"เลือกชุดไดโนเสาร์ได้ 1 ชุด",img:"kati_dino.webp"})},{at:8,t:"✦20 กับ ฿2,000",give:(G,L)=>{fvCash(G,2000);fvDust(G,20);return {t:"✦ 20 กับ ฿2,000"};}},{at:13,t:"ชุดไดโนเสาร์อีก 1 ชุด",pick:1,give:()=>({t:"เลือกชุดไดโนเสาร์ได้อีก 1 ชุด",img:"fah_dino.webp"})},{at:18,t:"✦40",give:G=>fvDust(G,40)},
   {at:24,t:"ไดโนเสาร์ครบทุกคน กับการ์ด SSR",give:(G,L)=>{fvDress(G,L,THAI_IDS);L.pick=0;L.tani=1;L.twk=absWeek(G);return fvCardGive(G,"fev_kid");}}],
- acts:[{id:"bal",n:"ลูกโป่งของหนู",s:"เป่าให้พอดีวง",img:"bg_kidday.webp",pos:"92% 60%",open:cb=>KDB.open(cb)},{id:"show",n:"แม่ไม้มวยไทยจิ๋ว",s:"ฟังแล้วตีตอบ",img:"bg_kidstage.webp",pos:"50% 40%",open:cb=>KDS.open(cb)}],
+ acts:[{id:"bal",n:"ลูกโป่งของหนู",s:"เป่าให้เต็มเงา",img:"bg_kidday.webp",pos:"92% 60%",open:cb=>KDB.open(cb)},{id:"show",n:"แม่ไม้มวยไทยจิ๋ว",s:"ฟังแล้วตีตอบ",img:"bg_kidstage.webp",pos:"50% 40%",open:cb=>KDS.open(cb)}],
  /* Man, 30 Dec: "too short, too quick into the fantasy, some only say one line; the ending should move people and remind us of the child in all of us".
     So: a morning first, one clear rule (the light beside the lens: five real smiles at once), everybody talks and answers, and the last picture is about the manager. */
  scenes:{

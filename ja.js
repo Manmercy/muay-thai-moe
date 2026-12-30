@@ -10322,7 +10322,7 @@ const npcByName=w=>{const t=typeof NPC_TR!=="undefined"&&Object.prototype.hasOwn
 const npcImg=st=>{let v=st.img||(st.who&&npcByName(st.who))||null;if(typeof v==="function")v=v();return typeof v==="string"?(typeof taniImg==="function"?taniImg(v):v):null;}; /* v1.91.428: a non-string img (Minnie's line once passed {}) fell through to npcPortraitSrc and threw */
 const npcPortraitSrc=(im,st={})=>{if(im.startsWith("vector_")||im==="petchara")return `${ASSET}npc_${im}.webp`;
   if(im==="baiyok"||im==="baiyok_black"){
-    const f=st.f||"happy",look=st.l||st.look,casual=look==="casual";if(look==="xmas"&&typeof xmasArt==="function")return `${ASSET}${xmasArt("prod_B",f)}.webp`; /* v1.91.304 (Man): her Christmas outfit in the party/walk scenes (it showed the black Golden Tiger kit) */if(look==="train"&&im==="baiyok")return `${ASSET}npc_baiyok_train.webp`;
+    const f=st.f||"happy",look=st.l||st.look,casual=look==="casual";if(typeof festArt==="function"){const fa=festArt("prod_B",look,f);if(fa)return `${ASSET}${fa}.webp`;}if(look==="xmas"&&typeof xmasArt==="function")return `${ASSET}${xmasArt("prod_B",f)}.webp`; /* v1.91.304 (Man): her Christmas outfit in the party/walk scenes (it showed the black Golden Tiger kit) */if(look==="train"&&im==="baiyok")return `${ASSET}npc_baiyok_train.webp`;
     if(casual)return `${ASSET}npc_baiyok_casual${f==="flustered"?"_flustered":f==="sad"?"_sad":["angry","pout"].includes(f)?"_pout":""}.webp`;
     const mood=im==="baiyok_black"&&(f==="surprised"||f==="grin")?"happy":im==="baiyok_black"&&f==="cry"?"sad":["happy","sad","angry","flustered","surprised","cry","grin"].includes(f)?f:"happy";
     return `${ASSET}npc_baiyok_${im==="baiyok_black"?"black":"white"}_${mood}.webp`;
