@@ -10215,7 +10215,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.606";
+const VERSION="1.91.607";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -26649,13 +26649,15 @@ const pdLetter=n=>[
 function pdWeekly(G){if(!G||G.casual||!G.mail)return;const now=gameWeek(G);
   if(!pdOn(G)){const m=pdMail(G);if(m)m.done=m.gone=true;return;}
   const S=pdS(G);if(!pdReady(G)||now<(S.next||0))return;
+  /* v1.91.607: letters in a row nobody answered (a save from before the count that never went to a duel counts as two) */
+  S.skip=S.sent==null?(G.seen&&G.seen.pd_first&&!S.l?2:0):S.bk?0:(S.skip||0)+1;S.sent=1;S.bk=0;
   G.mail=G.mail.filter(m=>m.kind!=="pduel");const L=pdLetter(S.l);S.next=now+PD_GAP;
   addMail(G,{kind:"pduel",from:"Ploy, Golden Tiger Camp",title:L.t,body:L.b,exp:G.week+PD_GAP-1});}
 const pdWeek=(G,id)=>[1,2,3].map(d=>G.week+d).find(w=>w<=48&&!isBooked(G,id,w)&&!isBooked(G,"ploy",w)&&!(typeof regionBlock==="function"&&regionBlock(G,w)));
 const pdWhy=(G,f)=>f.injury?`Injured ${f.injury} weeks`:typeof isAway==="function"&&isAway(G,f.id)?"Away":!pdWeek(G,f.id)?"Fight schedule is full":"";
 function pdBook(G,id){const f=G.F[id],m=pdMail(G);if(!f||!m||!pdReady(G)||pdWhy(G,f))return 0;const wk=pdWeek(G,id);
   G.bookings.push({id:`pd${absWeek(G)}_${id}`,a:id,b:"ploy",week:wk,tier:"special",tierName:"Duel with Ploy",rounds:3,win:PD_PRIZE,lose:PD_FEE,pd:1,bg:"bg_district.webp"});
-  G.offers=(G.offers||[]).filter(o=>!(o.week===wk&&(o.a===id||o.b==="ploy")));m.done=true;m.fid=id;m.bwk=wk;return wk;}
+  G.offers=(G.offers||[]).filter(o=>!(o.week===wk&&(o.a===id||o.b==="ploy")));m.done=true;m.fid=id;m.bwk=wk;const S=pdS(G);S.bk=1;S.skip=0;return wk;}
 function pdRecord(G,b,res){if(!b||!b.pd)return;const S=pdS(G);if(res==="W"){S.won=absWeek(G);return;}S.l=(S.l||0)+1;if(typeof add==="function")add(G,"ploy","bond",2);}
 function pdResultScene(G,b,win){const S=pdResultSteps(G,b,win);if(S)S.bg="district";return S;} /* same ring as the bout */
 function pdResultSteps(G,b,win){if(!b||!b.pd)return null;const me=G.F[b.a],n=pdS(G).l||0,P=(f,t)=>({n:"ploy",f,l:"fight",t});
@@ -26690,6 +26692,15 @@ if(typeof EVENTS!=="undefined")EVENTS.push({id:"pd_first",pri:3,look:"casual",bg
   {n:"nar",t:"A letter is tucked into the camp fence. The handwriting is too neat to be anyone's from around here"},
   {n:"coach",t:"This is from Ploy. She wants a duel off the schedule. One win is enough, no need to wait for the title fight at the end of the year"},
   {n:"coach",t:"If we're not ready, let it pass. She'll write again"}]});
+/* v1.91.607 (Man 30 Dec): a camp of Lv.18-20 fighters sat in Arc 1 for eighteen weeks with Ploy's letters unread. After two unanswered ones Kru Daeng asks once, and the answer books the duel */
+const pdAsk=G=>{const f=pdBest(G);if(!f)return [];const wk=pdWeek(G,f.id),nm=f.name;let c="gold";try{c=verdictOf(pdRate(f.id),f,G.F.ploy).c;}catch(e){}
+  return [{n:"nar",t:"Kru Daeng lays Ploy's letters out on the mat, one by one. Not one of them has been answered."},
+    {n:"coach",t:"Look at these. She presses the pen harder in every new one."},
+    {n:"coach",t:"Beat Ploy once and this camp's story moves on. No need to wait for the title bout at the end of the year."},
+    c==="green"?{n:"coach",t:`${nm} can go right now. I'd say she's ready.`}:c==="gold"?{n:"coach",t:`${nm} has a real chance, if she goes now.`}:{n:"coach",t:`${nm} is the closest we have, but it's still hard. A loss won't cost any ranking.`},
+    {choice:[{t:`Duel · ${nm}`,fx:G2=>{pdBook(G2,f.id);},then:[{n:"coach",t:"Good. I'll write the answer myself."},{n:"nar",t:"He writes for ten minutes. Nobody at the camp can read a word of it. Ploy will probably work it out."},{n:"nar",t:`${nm} duels Ploy in week ${wk}`}]},
+      {t:"Let us get ready first",then:[{n:"coach",t:"Fine. The letter stays in the mailbox. If you'd rather send someone else, pick her from there."}]}]}];};
+if(typeof EVENTS!=="undefined")EVENTS.push({id:"pd_ask",pri:4,look:"casual",bg:"camp",when:G=>pdOn(G)&&!!pdMail(G)&&pdReady(G)&&(pdS(G).skip||0)>=2&&roster(G).some(f=>!pdWhy(G,f)),steps:[{inject:G=>pdAsk(G)}]});
 /* the map tells the truth: from year 2 the provincial road is a side road and Ploy's letter is the way on */
 if(typeof STORY_ARCS!=="undefined"){const N=STORY_ARCS[0].nodes,late=G=>!!G&&(G.season||1)>=2,cur=()=>typeof G!=="undefined"?G:null;
   for(const x of N)if(["qual_result","ploy_river","district_mid","semi_result","final_result"].includes(x.ev))Object.defineProperty(x,"opt",{configurable:true,enumerable:true,get(){try{const g=cur();return late(g)&&!x.done(g)&&(pdOn(g)||saArc1Won(g));}catch(e){return false;}}});

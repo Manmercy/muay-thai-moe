@@ -17,13 +17,15 @@ const pdLetter=n=>[
 function pdWeekly(G){if(!G||G.casual||!G.mail)return;const now=gameWeek(G);
   if(!pdOn(G)){const m=pdMail(G);if(m)m.done=m.gone=true;return;}
   const S=pdS(G);if(!pdReady(G)||now<(S.next||0))return;
+  /* v1.91.607: letters in a row nobody answered (a save from before the count that never went to a duel counts as two) */
+  S.skip=S.sent==null?(G.seen&&G.seen.pd_first&&!S.l?2:0):S.bk?0:(S.skip||0)+1;S.sent=1;S.bk=0;
   G.mail=G.mail.filter(m=>m.kind!=="pduel");const L=pdLetter(S.l);S.next=now+PD_GAP;
   addMail(G,{kind:"pduel",from:"พลอย ค่ายพยัคฆ์ทอง",title:L.t,body:L.b,exp:G.week+PD_GAP-1});}
 const pdWeek=(G,id)=>[1,2,3].map(d=>G.week+d).find(w=>w<=48&&!isBooked(G,id,w)&&!isBooked(G,"ploy",w)&&!(typeof regionBlock==="function"&&regionBlock(G,w)));
 const pdWhy=(G,f)=>f.injury?`บาดเจ็บ ${f.injury} สัปดาห์`:typeof isAway==="function"&&isAway(G,f.id)?"ไม่อยู่ค่าย":!pdWeek(G,f.id)?"ตารางชกเต็ม":"";
 function pdBook(G,id){const f=G.F[id],m=pdMail(G);if(!f||!m||!pdReady(G)||pdWhy(G,f))return 0;const wk=pdWeek(G,id);
   G.bookings.push({id:`pd${absWeek(G)}_${id}`,a:id,b:"ploy",week:wk,tier:"special",tierName:"ดวลกับพลอย",rounds:3,win:PD_PRIZE,lose:PD_FEE,pd:1,bg:"bg_district.webp"});
-  G.offers=(G.offers||[]).filter(o=>!(o.week===wk&&(o.a===id||o.b==="ploy")));m.done=true;m.fid=id;m.bwk=wk;return wk;}
+  G.offers=(G.offers||[]).filter(o=>!(o.week===wk&&(o.a===id||o.b==="ploy")));m.done=true;m.fid=id;m.bwk=wk;const S=pdS(G);S.bk=1;S.skip=0;return wk;}
 function pdRecord(G,b,res){if(!b||!b.pd)return;const S=pdS(G);if(res==="W"){S.won=absWeek(G);return;}S.l=(S.l||0)+1;if(typeof add==="function")add(G,"ploy","bond",2);}
 function pdResultScene(G,b,win){const S=pdResultSteps(G,b,win);if(S)S.bg="district";return S;} /* same ring as the bout */
 function pdResultSteps(G,b,win){if(!b||!b.pd)return null;const me=G.F[b.a],n=pdS(G).l||0,P=(f,t)=>({n:"ploy",f,l:"fight",t});
@@ -58,6 +60,15 @@ if(typeof EVENTS!=="undefined")EVENTS.push({id:"pd_first",pri:3,look:"casual",bg
   {n:"nar",t:"มีจดหมายเสียบอยู่ที่รั้วค่าย ลายมือเรียบร้อยเกินกว่าจะเป็นของคนแถวนี้"},
   {n:"coach",t:"ของพลอยนี่ เขาชวนดวลนอกตาราง ชนะครั้งเดียวก็พอ ไม่ต้องรอชิงแชมป์ปลายปี"},
   {n:"coach",t:"ยังไม่พร้อมก็ปล่อยผ่านได้ เดี๋ยวเขาก็เขียนมาอีก"}]});
+/* v1.91.607 (Man 30 Dec): a camp of Lv.18-20 fighters sat in Arc 1 for eighteen weeks with Ploy's letters unread. After two unanswered ones Kru Daeng asks once, and the answer books the duel */
+const pdAsk=G=>{const f=pdBest(G);if(!f)return [];const wk=pdWeek(G,f.id),nm=f.name;let c="gold";try{c=verdictOf(pdRate(f.id),f,G.F.ploy).c;}catch(e){}
+  return [{n:"nar",t:"ครูแดงเอาจดหมายของพลอยมาเรียงบนเสื่อทีละฉบับ ไม่มีฉบับไหนมีคนตอบเลย"},
+    {n:"coach",t:"ดูสิ ฉบับหลัง ๆ เขากดปากกาแรงขึ้นเรื่อย ๆ นะ"},
+    {n:"coach",t:"ล้มพลอยได้ครั้งเดียว เรื่องของค่ายก็ไปต่อ ไม่ต้องรอชิงแชมป์ปลายปี"},
+    c==="green"?{n:"coach",t:`${nm}ไปได้เลยตอนนี้ ครูว่าไหว`}:c==="gold"?{n:"coach",t:`${nm}พอลุ้นได้ ถ้าไปตอนนี้`}:{n:"coach",t:`${nm}ใกล้เคียงสุดแล้ว แต่ยังยากอยู่ แพ้ก็ไม่เสียอันดับ`},
+    {choice:[{t:`ไปดวล · ${nm}`,fx:G2=>{pdBook(G2,f.id);},then:[{n:"coach",t:"ดี เดี๋ยวครูเขียนตอบให้เอง"},{n:"nar",t:"ครูแดงเขียนอยู่สิบนาที ไม่มีใครในค่ายอ่านออกสักคำ แต่พลอยน่าจะเดาได้"},{n:"nar",t:`${nm} ดวลกับพลอย สัปดาห์ ${wk}`}]},
+      {t:"ขอเตรียมตัวก่อน",then:[{n:"coach",t:"ได้ จดหมายอยู่ในตู้นั่นแหละ อยากส่งคนอื่นก็เลือกจากในนั้น"}]}]}];};
+if(typeof EVENTS!=="undefined")EVENTS.push({id:"pd_ask",pri:4,look:"casual",bg:"camp",when:G=>pdOn(G)&&!!pdMail(G)&&pdReady(G)&&(pdS(G).skip||0)>=2&&roster(G).some(f=>!pdWhy(G,f)),steps:[{inject:G=>pdAsk(G)}]});
 /* the map tells the truth: from year 2 the provincial road is a side road and Ploy's letter is the way on */
 if(typeof STORY_ARCS!=="undefined"){const N=STORY_ARCS[0].nodes,late=G=>!!G&&(G.season||1)>=2,cur=()=>typeof G!=="undefined"?G:null;
   for(const x of N)if(["qual_result","ploy_river","district_mid","semi_result","final_result"].includes(x.ev))Object.defineProperty(x,"opt",{configurable:true,enumerable:true,get(){try{const g=cur();return late(g)&&!x.done(g)&&(pdOn(g)||saArc1Won(g));}catch(e){return false;}}});

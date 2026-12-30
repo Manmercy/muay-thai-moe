@@ -17,13 +17,15 @@ const pdLetter=n=>[
 function pdWeekly(G){if(!G||G.casual||!G.mail)return;const now=gameWeek(G);
   if(!pdOn(G)){const m=pdMail(G);if(m)m.done=m.gone=true;return;}
   const S=pdS(G);if(!pdReady(G)||now<(S.next||0))return;
+  /* v1.91.607: letters in a row nobody answered (a save from before the count that never went to a duel counts as two) */
+  S.skip=S.sent==null?(G.seen&&G.seen.pd_first&&!S.l?2:0):S.bk?0:(S.skip||0)+1;S.sent=1;S.bk=0;
   G.mail=G.mail.filter(m=>m.kind!=="pduel");const L=pdLetter(S.l);S.next=now+PD_GAP;
   addMail(G,{kind:"pduel",from:"黄金虎拳馆的珀洛伊",title:L.t,body:L.b,exp:G.week+PD_GAP-1});}
 const pdWeek=(G,id)=>[1,2,3].map(d=>G.week+d).find(w=>w<=48&&!isBooked(G,id,w)&&!isBooked(G,"ploy",w)&&!(typeof regionBlock==="function"&&regionBlock(G,w)));
 const pdWhy=(G,f)=>f.injury?`受伤 ${f.injury} 周`:typeof isAway==="function"&&isAway(G,f.id)?"不在拳馆":!pdWeek(G,f.id)?"赛程已满":"";
 function pdBook(G,id){const f=G.F[id],m=pdMail(G);if(!f||!m||!pdReady(G)||pdWhy(G,f))return 0;const wk=pdWeek(G,id);
   G.bookings.push({id:`pd${absWeek(G)}_${id}`,a:id,b:"ploy",week:wk,tier:"special",tierName:"与珀洛伊的决斗",rounds:3,win:PD_PRIZE,lose:PD_FEE,pd:1,bg:"bg_district.webp"});
-  G.offers=(G.offers||[]).filter(o=>!(o.week===wk&&(o.a===id||o.b==="ploy")));m.done=true;m.fid=id;m.bwk=wk;return wk;}
+  G.offers=(G.offers||[]).filter(o=>!(o.week===wk&&(o.a===id||o.b==="ploy")));m.done=true;m.fid=id;m.bwk=wk;const S=pdS(G);S.bk=1;S.skip=0;return wk;}
 function pdRecord(G,b,res){if(!b||!b.pd)return;const S=pdS(G);if(res==="W"){S.won=absWeek(G);return;}S.l=(S.l||0)+1;if(typeof add==="function")add(G,"ploy","bond",2);}
 function pdResultScene(G,b,win){const S=pdResultSteps(G,b,win);if(S)S.bg="district";return S;} /* same ring as the bout */
 function pdResultSteps(G,b,win){if(!b||!b.pd)return null;const me=G.F[b.a],n=pdS(G).l||0,P=(f,t)=>({n:"ploy",f,l:"fight",t});
@@ -58,6 +60,15 @@ if(typeof EVENTS!=="undefined")EVENTS.push({id:"pd_first",pri:3,look:"casual",bg
   {n:"nar",t:"拳馆的栅栏上插着一封信，字迹工整得不像附近的人写的"},
   {n:"coach",t:"是珀洛伊写的。她约我们在赛程外打一场，赢一次就够，不用等年底的冠军赛"},
   {n:"coach",t:"没准备好就先放着，她还会再写来的"}]});
+/* v1.91.607 (Man 30 Dec): a camp of Lv.18-20 fighters sat in Arc 1 for eighteen weeks with Ploy's letters unread. After two unanswered ones Kru Daeng asks once, and the answer books the duel */
+const pdAsk=G=>{const f=pdBest(G);if(!f)return [];const wk=pdWeek(G,f.id),nm=f.name;let c="gold";try{c=verdictOf(pdRate(f.id),f,G.F.ploy).c;}catch(e){}
+  return [{n:"nar",t:"丹师傅把珀洛伊的信一封封摆在席子上，没有一封有人回过。"},
+    {n:"coach",t:"你看，越后面的信，她下笔越用力。"},
+    {n:"coach",t:"只要赢珀洛伊一次，拳馆的故事就能往前走，不用等年底的冠军赛。"},
+    c==="green"?{n:"coach",t:`${nm}现在就能去，我看行。`}:c==="gold"?{n:"coach",t:`${nm}有机会，现在去的话。`}:{n:"coach",t:`${nm}是最接近的了，不过还是很难。输了也不掉排名。`},
+    {choice:[{t:`去决斗 · ${nm}`,fx:G2=>{pdBook(G2,f.id);},then:[{n:"coach",t:"好，回信我来写。"},{n:"nar",t:"丹师傅写了十分钟，拳馆里没人认得出一个字。不过珀洛伊大概猜得到。"},{n:"nar",t:`${nm} 与珀洛伊决斗 · 周 ${wk}`}]},
+      {t:"先准备一下",then:[{n:"coach",t:"行，信就放在信箱里。想派别人，从那里挑。"}]}]}];};
+if(typeof EVENTS!=="undefined")EVENTS.push({id:"pd_ask",pri:4,look:"casual",bg:"camp",when:G=>pdOn(G)&&!!pdMail(G)&&pdReady(G)&&(pdS(G).skip||0)>=2&&roster(G).some(f=>!pdWhy(G,f)),steps:[{inject:G=>pdAsk(G)}]});
 /* the map tells the truth: from year 2 the provincial road is a side road and Ploy's letter is the way on */
 if(typeof STORY_ARCS!=="undefined"){const N=STORY_ARCS[0].nodes,late=G=>!!G&&(G.season||1)>=2,cur=()=>typeof G!=="undefined"?G:null;
   for(const x of N)if(["qual_result","ploy_river","district_mid","semi_result","final_result"].includes(x.ev))Object.defineProperty(x,"opt",{configurable:true,enumerable:true,get(){try{const g=cur();return late(g)&&!x.done(g)&&(pdOn(g)||saArc1Won(g));}catch(e){return false;}}});
