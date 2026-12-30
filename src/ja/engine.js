@@ -1233,7 +1233,7 @@ function hireStaff(G,k){const S=STAFF[k];G.staff=G.staff||[];if(!S||hasStaff(G,k
 function fireStaff(G,k){G.staff=(G.staff||[]).filter(x=>x!==k);G.fac.assistants=G.staff.length;if(G.staffCourse)delete G.staffCourse[k];if(G.staffLv)delete G.staffLv[k];return true;}
 function hireDept(G,k){const d=deptOf(k),S=anyStaff(k);if(d!=="kid")return false;const L=(G.kids=G.kids||[]);if(L.includes(k)||staffLocked(G,k)||G.cash<S.fee||L.length>=kidSlots(G))return false;G.cash-=S.fee;L.push(k);return true;}
 function fireDept(G,k){const d=deptOf(k);if(d==="kid")G.kids=(G.kids||[]).filter(x=>x!==k);else return false;if(G.staffCourse)delete G.staffCourse[k];if(G.staffLv)delete G.staffLv[k];return true;}
-function fixSave(G){try{sgMail(G);}catch(e){}/* v1.91.593: a bout already fought this week is over when the save is opened again — it used to be fought a second time (a championship series counted it twice) */if(Array.isArray(G.bookings))G.bookings=G.bookings.filter(b=>!(b&&b.fought));if(G.repBest==null)G.repBest=G.rep||0;/* v1.91.217: ratings over the new เจ้าสังเวียน line that were not won in the regional chapter come back under it */for(const f of Object.values(G.F||{}))if(f&&f.elo>ELO_CAP&&!f.rgFame)f.elo=ELO_CAP;/* v1.91.209 regional audit: the league's "Tabtim Kiatsiam" shared a first name with the Isan champion Tabtim — she is Mukda now */for(const f of Object.values(G.F||{}))if(f&&f.camp!=="player"&&f.id!=="tabtim"&&/^(ทับทิม เกียรติสยาม|Thapthim Kiatsiam)$/.test(f.name||"")){const en=f.name[0]==="T";f.name=en?"Mukda Kiatsiam":"ムクダー・キアットサヤーム";if(f.full)f.full=f.name;}if(typeof byCampKit==="function")byCampKit(G);for(const [id,k] of [["ploy","captain"],["fah","grin"]])if(G.F&&G.F[id]&&G.F[id].skills&&(G.F[id].skills[k]||0)>3)G.F[id].skills[k]=3; /* v1.91.195: undo the old runaway yearly rank-up */ /* v1.91.166: Baiyok in the camp gets her tree *//* v1.91.42: a card counts as read only if its story was ever opened (o.seen is set only there) — v1.91.41 wrongly marked every owned card read */if(G&&(G.cardRd||0)<2){for(const k in (G.cards||{})){const o=G.cards[k];o.rd=o.seen?1:0;}G.cardRd=2;}if(G&&G.F&&typeof hmFix==="function")hmFix(G);if(G&&G.F&&typeof monoFix==="function")monoFix(G);if(G&&G.ev&&G.ev.loy&&typeof thiefFix==="function")thiefFix(G);if(G&&G.F&&G.prodigy)fixProdigies(G);if(G&&G.flags&&G.flags.beat_ploy&&G.flags.beatS_ploy==null)G.flags.beatS_ploy=G.season||1;
+function fixSave(G){try{sgMail(G);}catch(e){}/* v1.91.593: a bout already fought this week is over when the save is opened again — it used to be fought a second time (a championship series counted it twice) */if(Array.isArray(G.bookings))G.bookings=G.bookings.filter(b=>!(b&&b.fought));if(G.repBest==null)G.repBest=G.rep||0;repInit(G);/* v1.91.217: ratings over the new เจ้าสังเวียน line that were not won in the regional chapter come back under it */for(const f of Object.values(G.F||{}))if(f&&f.elo>ELO_CAP&&!f.rgFame)f.elo=ELO_CAP;/* v1.91.209 regional audit: the league's "Tabtim Kiatsiam" shared a first name with the Isan champion Tabtim — she is Mukda now */for(const f of Object.values(G.F||{}))if(f&&f.camp!=="player"&&f.id!=="tabtim"&&/^(ทับทิม เกียรติสยาม|Thapthim Kiatsiam)$/.test(f.name||"")){const en=f.name[0]==="T";f.name=en?"Mukda Kiatsiam":"ムクダー・キアットサヤーム";if(f.full)f.full=f.name;}if(typeof byCampKit==="function")byCampKit(G);for(const [id,k] of [["ploy","captain"],["fah","grin"]])if(G.F&&G.F[id]&&G.F[id].skills&&(G.F[id].skills[k]||0)>3)G.F[id].skills[k]=3; /* v1.91.195: undo the old runaway yearly rank-up */ /* v1.91.166: Baiyok in the camp gets her tree *//* v1.91.42: a card counts as read only if its story was ever opened (o.seen is set only there) — v1.91.41 wrongly marked every owned card read */if(G&&(G.cardRd||0)<2){for(const k in (G.cards||{})){const o=G.cards[k];o.rd=o.seen?1:0;}G.cardRd=2;}if(G&&G.F&&typeof hmFix==="function")hmFix(G);if(G&&G.F&&typeof monoFix==="function")monoFix(G);if(G&&G.ev&&G.ev.loy&&typeof thiefFix==="function")thiefFix(G);if(G&&G.F&&G.prodigy)fixProdigies(G);if(G&&G.flags&&G.flags.beat_ploy&&G.flags.beatS_ploy==null)G.flags.beatS_ploy=G.season||1;
   // Legacy saves used week-of-season values. Infer only short, plausible effects;
   // otherwise expire them instead of resurrecting an old effect after New Year.
   const now=gameWeek(G),base=now-G.week;
@@ -1324,15 +1324,34 @@ function capWays(G){const ks=kidSeats(G),lv=G.fac.classroom||0,stN=Math.min(5,G.
 function capWayText(G){const w=capWays(G);return w.length?w.slice(0,2).join("、または"):"";}
 function studentCap(G){const ks=kidSeats(G);return Math.min(STU_MAX+ks,STU_MAX_KIDS,6+G.fac.classroom*3+(G.fac.daeng-1)*2+Math.min(5,G.staff?G.staff.length:G.fac.assistants)+ks);}
 /* v1.91.225 (Man): camp fame in named steps — each step is a real perk, and a step once reached is kept (the weekly drift stops at its floor) */
-const REP_TIERS=[{min:0,n:"地区の小さなジム",p:"名前が知られ始めた"},{min:20,n:"郡で有名",p:"ムエタイを習いたい人が増える"},{min:40,n:"県で有名",p:"ファイトマネー +20% · 選手1人につき試合のオファー3件"},{min:60,n:"県の優秀ジム",p:"スポンサーが ฿2,500/週 に · ファイトマネー +24%"},{min:80,n:"北部じゅうで有名",p:"スポンサー ฿4,000/週 · ファイトマネー +28% · 入門者が殺到"}];
-const repTierIx=r=>{let i=0;REP_TIERS.forEach((t,k)=>{if(r>=t.min)i=k;});return i;};
-const repTier=G=>REP_TIERS[repTierIx(G.rep||0)];
-const repFloor=G=>{const b=repTierIx(G.repBest||0);return b>=3?REP_TIERS[b].min:55;}; // drift settles at 55, or at the floor of a step from 60 up once reached
-const repPurse=G=>1+Math.min(G.rep,40)/200+clamp((G.rep||0)-40,0,50)/500;
-function repTierCheck(G){const b0=repTierIx(G.repBest||0);G.repBest=Math.max(G.repBest||0,G.rep||0);const b1=repTierIx(G.repBest);
+const REP_TIERS=[{min:0,n:"地区の小さなジム",p:"名前が知られ始めた"},{min:20,n:"郡で有名",p:"ムエタイを習いたい人が増える"},{min:40,n:"県で有名",p:"ファイトマネー +20% · 選手1人につき試合のオファー3件"},{min:60,n:"県の優秀ジム",p:"スポンサーが ฿2,500/週 に · ファイトマネー +24%",lk:{t:"Arc 1 クリア",ok:G=>typeof saArcOpen!=="function"||saArcOpen(G,2)}},{min:80,n:"北部じゅうで有名",p:"スポンサー ฿4,000/週 · ファイトマネー +28% · 入門者が殺到",lk:{t:"Arc 3 に入る",ok:G=>typeof saArcOpen!=="function"||saArcOpen(G,3)}},
+ /* v1.91.596 (Man, 30 Dec: "fame should reach many systems and be capped by the arc"): a step above needs its part of the story — until then fame stops just under it.
+    110 / 140 belong to Arc 4. To add an arc: put its steps here with their lk, their share in REP_MORE, and a scene (story.js fame110 / fame140) */
+ {min:110,n:"四地方に名が知れる",p:"地方遠征の費用 −10% · 売店の売れ行き +10% · ホテルがスポンサーに",lk:{t:"最初の地方トロフィーを獲得",ok:G=>CAMP_LV_ARC[5].ok(G)}},
+ {min:140,n:"国内トップクラス",p:"地方遠征の費用 −20% · 売店の売れ行き +20% · 病院がスポンサーに",lk:{t:"Arc 4 クリア",ok:G=>typeof saArcDone==="function"&&(saArcDone(G,4)||rgAwOld(G))}},
+ {min:170,n:"海外にも名が届く",p:"",lk:{t:"Arc 5 · 近日公開",ok:()=>false}}];
+/* what the steps above the North add, on top of what fame itself does: purse, students, shop speed, regional travel, branches */
+const REP_MORE={5:{purse:.04,stu:4,shop:.1,road:.1,br:20},6:{purse:.08,stu:8,shop:.2,road:.2,br:40}};
+const repMore=(G,k)=>{const t=(G&&!G.casual&&G.repT)||0;return t>=5?REP_MORE[Math.min(6,t)][k]:0;};
+/* G.repT = the highest step reached, kept for good. An older save keeps what it already had, even ahead of the story */
+function repInit(G){if(G.repT!=null)return;const r=Math.max(G.rep||0,G.repBest||0);let k=0;for(let i=1;i<=4;i++)if(r>=REP_TIERS[i].min)k=i;G.repT=k;if(k>=3)G.sponsorWk=Math.max(G.sponsorWk||0,k>=4?4000:2500);if((G.rep||0)>repCap(G))G.repOver=G.rep;}
+const repOpen=(G,k)=>{const T=REP_TIERS[k];return !!T&&(G.casual?k<=4:!T.lk||k<=(G.repT||0)||!!T.lk.ok(G));};
+const repCap=G=>{if(G.casual)return 1e9;for(let k=(G.repT||0)+1;k<REP_TIERS.length;k++)if(!repOpen(G,k))return REP_TIERS[k].min-.1;return 1e9;};
+/* fame above the cap (only an older save has it) stays, wears off as usual and never grows. What is earned at the cap is not lost: up to 15 waits (G.repBank) and is paid out when the story opens the next step */
+function repClamp(G){if(!G||G.casual||G.rep==null)return;repInit(G);const c=repCap(G);if(G.repBank&&c>(G.repCapAt||c)){G.rep+=G.repBank;G.repBank=0;}G.repCapAt=c;
+  if(G.rep>c){const k=Math.max(c,Math.min(G.rep,G.repOver||0));if(G.rep>k)G.repBank=Math.min(15,Math.round(((G.repBank||0)+G.rep-k)*100)/100);G.rep=k;}if(G.repOver!=null){if(G.rep<=c)delete G.repOver;else G.repOver=Math.min(G.repOver,G.rep);}}
+const repIx=G=>{let i=0;for(let k=1;k<REP_TIERS.length&&repOpen(G,k);k++)if((G.rep||0)>=REP_TIERS[k].min)i=k;return i;};
+const repTier=G=>REP_TIERS[repIx(G)];
+/* the next step, and whether the story is what holds it back */
+function repNext(G){const k=repIx(G)+1,T=G.casual&&k>4?null:REP_TIERS[k];return T?{k,T,hold:!repOpen(G,k)&&(G.rep||0)>=T.min-.15}:null;}
+const repFloor=G=>{repInit(G);return G.repT>=3?REP_TIERS[G.repT].min:55;}; // drift settles at 55, or at the floor of a step from 60 up once reached
+const repPurse=G=>1+Math.min(G.rep,40)/200+clamp((G.rep||0)-40,0,50)/500+repMore(G,"purse");
+const repStu=G=>Math.min(G.rep,30)*.4+clamp((G.rep||0)-30,0,60)*.1+repMore(G,"stu");
+function repTierCheck(G){repInit(G);repClamp(G);G.repBest=Math.max(G.repBest||0,G.rep||0);const b0=G.repT,b1=repIx(G);
   for(let k=b0+1;k<=b1;k++){const T=REP_TIERS[k];if(k===3)G.sponsorWk=Math.max(G.sponsorWk||0,2500);if(k===4)G.sponsorWk=Math.max(G.sponsorWk||0,4000);
+    G.repT=k;if(k>=5&&G.spb&&G.spb.offers)for(const s of Object.keys(SPB))if(SPB[s].t===k&&!G.spb.offers.includes(s))G.spb.offers.unshift(s);
     G.log.push(`ジムの名声が新しい段階に：${T.n} · ${T.p}`);(G.repNews=G.repNews||[]).push({k,week:G.week});}}
-function studentDemand(G){return Math.round(campCutDem(G)*(3+Math.min(G.rep,30)*.4+clamp((G.rep||0)-30,0,60)*.1+G.fac.brand*3+(G.fac.ring||0)*2+(G.fac.van||0)*4+campLevel(G)*2+(G.camp?G.camp.beauty:0)*.4+(G.kids?kidsActive(G).reduce((n,k)=>n+KIDS[k].dem,0):0)+(dreamDone(G,"kati")?3:0))+clFriendDem(G)+sgDem(G)+hostDem(G));}
+function studentDemand(G){return Math.round(campCutDem(G)*(3+repStu(G)+G.fac.brand*3+(G.fac.ring||0)*2+(G.fac.van||0)*4+campLevel(G)*2+(G.camp?G.camp.beauty:0)*.4+(G.kids?kidsActive(G).reduce((n,k)=>n+KIDS[k].dem,0):0)+(dreamDone(G,"kati")?3:0))+clFriendDem(G)+sgDem(G)+hostDem(G));}
 function students(G){if(G.stu==null)G.stu=Math.min(studentCap(G),studentDemand(G));return Math.min(G.stu,studentCap(G));}
 function growStudents(G){const t=Math.min(studentCap(G),studentDemand(G)),n=students(G),stay=G.kids&&kidsActive(G).some(k=>KIDS[k].stay);G.stu=n<t?n+(t-n>=8?2:1):n>t?(stay&&G.week%2?n:n-1):n;}
 const studentFee=G=>Math.round(dif(G).inc*560*(1+(G.fac.daeng-1)*.12)*CAMP_LV_FEE[campLevel(G)]*(1+(G.kids?kidsActive(G).reduce((n,k)=>n+(KIDS[k].feeUp||0),0):0))*campFeeMul(G));
@@ -2003,8 +2022,8 @@ function sgPick(G,k){if(!SGOAL[k]||!sgCanPick(G))return false;const lv={},bl={};
 function sgProgress(G){const g=sgOf(G);if(!g)return null;const R=roster(G);
   if(g.k==="star"){let best=null,n=0;for(const f of R){const d=(f.lvl||1)-(g.lv[f.id]||f.lvl||1);if(d>n){n=d;best=f;}}return {now:n,goal:5,who:best,ok:n>=5};}
   if(g.k==="belt"){const won=R.filter(f=>(f.belts||0)>(g.bl[f.id]||0)),n=R.reduce((s,f)=>s+Math.max(0,(f.belts||0)-(g.bl[f.id]||0)),0);return {now:n,goal:2,won,ok:n>=2};}
-  const S=G.season||1,mr=(G.history||[]).filter(h=>(h.season||1)===S).reduce((s,h)=>s+(h.mr||0),0),rp=Math.max(0,(G.rep||0)-g.rep);
-  return {now:Math.round(rp*10)/10,goal:15,mr,ok:rp>=15||mr>=150000};}
+  const S=G.season||1,mr=(G.history||[]).filter(h=>(h.season||1)===S).reduce((s,h)=>s+(h.mr||0),0),rp=Math.max(0,(G.rep||0)-g.rep),goal=Math.round(clamp(repCap(G)-g.rep,3,15)); /* v1.91.596: never asks for more than the arc lets fame grow */
+  return {now:Math.round(rp*10)/10,goal,mr,ok:rp>=goal-.05||mr>=150000};}
 function sgWeek(G){const g=sgOf(G);if(!g||g.done)return;const P=sgProgress(G);if(!P||!P.ok)return;g.done=G.week;const nx=(G.season||1)+1;
   if(g.k==="star"&&P.who){P.who.sp=(P.who.sp||0)+3;g.who=P.who.id;G.sgBuff={season:nx,train:.05};}
   if(g.k==="belt"){G.rep+=3;for(const f of P.won)f.sp=(f.sp||0)+1;(G.trophies=G.trophies||[]).push({k:"sgbelt",season:g.season});}

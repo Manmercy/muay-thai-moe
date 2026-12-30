@@ -414,12 +414,22 @@ function cashflowHTML(){const H=(G.history||[]);const inc=classIncome(G),up=upke
    ${G.merch?merchMonthHTML(G):""}
    <h3>ย้อนดู 4 สัปดาห์ล่าสุด</h3>${R.length?R.map(h=>`<details class="cfw"><summary><span>สัปดาห์ ${h.w}${h.fight?" · มีค่าตัวไฟต์":""}</span><b class="num ${h.d<0?"negt":"post"}">${h.d<0?"−":"+"}${fmt(Math.abs(Math.round(h.d)))}</b></summary>
      ${row("ค่าเรียน",h.inc)}${row("ผู้สนับสนุน",h.sponsor||0)}${row("ค่าตัวไฟต์",h.fight||0)}${row("ค่าดูแลค่าย",-(h.up||0))}${row("ค่าจ้าง",-(h.wg||0))}${row("ผ่อนหนี้",-(h.debt||0))}${row("ขายสินค้าค่าย",h.mr||0)}${h.frn?row("นักเรียนต่างชาติ (สุทธิ)",h.frn):""}${row("ผลิตสินค้าค่าย",-(h.mc||0))}${row("กิจกรรม อัปเกรด และอื่น ๆ",(h.oth||0)-(h.mr||0)+(h.mc||0))}</details>`).join(""):`<p class="meta">ยังไม่มีประวัติ จบสัปดาห์แรกแล้วจะเห็นรายการ</p>`}`;}
-function repgraphHTML(){const r=G.rep,S=repSteps();const nx=S.find(([n])=>r<n),pv=[...S].reverse().find(([n])=>r>=n);const lo=pv?pv[0]:0,hi=nx?nx[0]:Math.max(lo+1,r);
-  return `<h2>ชื่อเสียงค่าย <small class="meta">· ${repTier(G).n}</small></h2><div class="repg"><div class="repg-h"><b class="num">${r.toFixed(1)}</b><span>${nx?`อีก ${(nx[0]-r).toFixed(1)} ปลดล็อก: ${nx[1]}`:"ปลดล็อกครบทุกขั้นแล้ว"}</span></div>
-    <div class="gauge" role="img" aria-label="ชื่อเสียง ${r.toFixed(1)}"><i style="width:${Math.round(100*Math.min(1,(r-lo)/(hi-lo)))}%"></i></div><div class="repg-f"><small class="num">${lo}</small><small class="num">${nx?hi:""}</small></div></div>
-   <h3>ขั้นของค่าย</h3><div class="replad">${REP_TIERS.map((T,k)=>{const cur=repTierIx(r)===k,got=(G.repBest||r)>=T.min;return `<div class="rl ${cur?"cur":""} ${got?"got":""}"><b class="num">${T.min}</b><span><i>${T.n}</i><small>${T.p}</small></span>${cur?`<em>ตอนนี้</em>`:""}</div>`;}).join("")}</div>
-   <p class="meta">ได้จากชนะไฟต์ (รอบใหญ่ได้มาก) กิจกรรมค่าย จัดศึกที่ค่าย และสะสมของแต่งครบชุด · ยิ่งสูงยิ่งขึ้นช้า · ถ้าไม่ชนะต่อเนื่อง ชื่อเสียงจะค่อย ๆ ลดลงมาหยุดที่ ${repFloor(G)}${repFloor(G)>55?" (ขั้นที่ค่ายเคยไปถึง ไม่ตกต่ำกว่านี้)":""}</p>
-   <div class="replist">${S.map(([n,t])=>`<div class="${r>=n?"on":""}"><b>${r>=n?"✓":n}</b><span>${t}</span></div>`).join("")}</div>`;}
+/* what fame does right now, one tile per system it reaches */
+function repLinks(G){const L=[["ค่าตัวไฟต์",`+${Math.round((repPurse(G)-1)*100)}%`],["คนอยากเรียน",`+${Math.round(repStu(G))}`]];
+  if(G.fac&&G.fac.shop)L.push(["ร้านขายไวขึ้น",`+${Math.round(((.8+Math.min(.4,(G.rep||0)/150))/.8*(1+repMore(G,"shop"))-1)*100)}%`]);
+  if(G.sponsorWk)L.push(["สปอนเซอร์/สัปดาห์",fmt(G.sponsorWk)]);
+  if(!G.casual&&G.branch&&Object.keys(G.branch).length&&typeof brMainRep==="function")L.push(["คนมาเรียนที่สาขา",`+${Math.round(brMainRep(G)*.12)}`]);
+  if(repMore(G,"road"))L.push(["ค่าเดินทางทริปภาค",`−${Math.round(repMore(G,"road")*100)}%`]);
+  return L;}
+function repgraphHTML(){const r=G.rep||0,S=repSteps(),N=repNext(G),ix=repIx(G),st=S.find(([n])=>r<n),nx=N&&(!st||st[0]>=N.T.min)?[N.T.min,N.T.n]:st,pv=[...S].reverse().find(([n])=>r>=n),lo=Math.max(pv?pv[0]:0,REP_TIERS[ix].min),hi=nx?nx[0]:Math.max(lo+1,r),hold=N&&N.hold;
+  const TT=G.casual?REP_TIERS.slice(0,5):REP_TIERS,row=(T,k)=>{const cur=k===ix,got=k<=(G.repT||0)||k<ix,lk=!got&&!cur&&!repOpen(G,k);return `<div class="rl ${cur?"cur":""} ${got?"got":""} ${k>ix+1?"far":""}"><b class="num">${T.min}</b><span><i>${T.n}${cur?`<em>ตอนนี้</em>`:lk?`<em class="lk">${T.lk.t}</em>`:""}</i>${T.p?`<small>${T.p}</small>`:""}</span></div>`;};
+  return `<h2>ชื่อเสียงค่าย <small class="meta">· ${repTier(G).n}</small></h2><div class="repg"><div class="repg-h"><b class="num">${r.toFixed(1)}</b><span>${hold?`รอ: ${N.T.lk.t}${G.repBank>=.1?` · เก็บไว้ +${G.repBank.toFixed(1)}`:""}`:nx?`อีก ${(nx[0]-r).toFixed(1)} ปลดล็อก: ${nx[1]}`:"ปลดล็อกครบทุกขั้นแล้ว"}</span></div>
+    <div class="gauge" role="img" aria-label="ชื่อเสียง ${r.toFixed(1)}"><i style="width:${Math.round(100*clamp((r-lo)/(hi-lo),0,1))}%"></i></div><div class="repg-f"><small class="num">${lo}</small><small class="num">${nx?hi:""}</small></div></div>
+   <div class="replk">${repLinks(G).map(([l,v])=>`<span><b class="num">${v}</b><small>${l}</small></span>`).join("")}</div>
+   <h3>ขั้นของค่าย</h3><div class="replad">${TT.map((T,k)=>k<ix?"":row(T,k)).join("")}</div>
+   <p class="meta">ได้จากชนะไฟต์ กิจกรรมค่าย จัดศึก และของแต่งครบชุด · ถ้าไม่ชนะนาน ๆ จะค่อย ๆ ลดลงถึง ${repFloor(G)}</p>
+   ${(()=>{const R=([n,t])=>`<div class="${r>=n?"on":""}"><b>${r>=n?"✓":n}</b><span>${t}</span></div>`,dn=S.filter(([n])=>r>=n&&n!==60&&n!==80),up=S.filter(([n])=>r<n&&n!==60&&n!==80);/* what is still ahead stays open, what is done folds away; 60 and 80 are steps of the ladder above */
+     return `${up.length?`<div class="replist">${up.map(R).join("")}</div>`:""}${dn.length?`<details class="repdone"><summary>ปลดล็อกแล้ว <b class="num">${dn.length}</b></summary><div class="replad">${TT.slice(0,ix).map(row).join("")}</div><div class="replist">${dn.map(R).join("")}</div></details>`:""}`;})()}`;}
 // fight calendar under the rankings
 /* v1.87: the calendar also shows birthdays, festivals and the camp beauty contest */
 function calEvents(w){const E=[],S=G.season||1;
@@ -2344,7 +2354,7 @@ function merchDeskHTML(G){if(typeof ofSale!=="function"||typeof flOk!=="function
   return `<div class="mdesk">${ofStall()}<div><small>${s.n?"ตอนไม่อยู่ ขายไปแล้ว":`ปิดเกมก็ขายให้ ${h} ชั่วโมงได้ ${mx} ชิ้น`}</small>${s.n?`<b class="mds">${Object.entries(s.cut).map(([k,n])=>`<span>${merchImg(k)}×${n}</span>`).join("")}</b>`:`<b class="mds dim">ร้านเพิ่งเปิด</b>`}</div>${s.n?`<button class="btn sm gold" data-act="ofclaim">เก็บ ${fmt(s.rev)}</button>`:""}</div>`;}
 function merchTipHTML(G){const T=merchTip(G),S=typeof slOf==="function"&&slOf(G);return `<div class="mtip ${T.s}"><img class="face sm" src="${faceSrc(G.F.mali&&G.F.mali.camp==="player"?"mali":"kati",T.s==="ok"?"happy":"surprised")}" alt=""><p>${T.t}</p>${T.o&&typeof UI!=="undefined"&&UI.tab==="camp"?`<button class="btn sm primary" data-act="merchfill" data-v="${T.o.k}:${T.o.q}">เติม ${T.o.q} ชิ้น<small>${fmt(T.o.c)}</small></button>`:""}</div>`;}
 /* sales lift: the week after a win (more after a belt or trophy), and two weeks after an online promo */
-function merchBoost(G){const M=merchOf(G),w=gameWeek(G);let m=1;if(M.hype&&w<=M.hype.until)m*=M.hype.m;if(M.promo&&w<=M.promo.until)m*=1.25;return m;}
+function merchBoost(G){const M=merchOf(G),w=gameWeek(G);let m=1;if(M.hype&&w<=M.hype.until)m*=M.hype.m;if(M.promo&&w<=M.promo.until)m*=1.25;return m*(1+repMore(G,"shop"));}
 function merchHype(G,m){const M=merchOf(G),w=gameWeek(G);if(!M.hype||M.hype.until<w||M.hype.m<m)M.hype={m,until:w+1};}
 function merchWeek(G){const M=merchOf(G),w=gameWeek(G),out=[];M.wk=M.wk||{rev:0,cost:0,shop:0};
   const arr=M.inc.filter(x=>x.at<=w);M.inc=M.inc.filter(x=>x.at>w);for(const a of arr)M.st[a.k]=(M.st[a.k]||0)+a.n;

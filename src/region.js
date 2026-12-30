@@ -2296,7 +2296,7 @@ const REGION={
   /* the championship trip: drive (paid by the sponsor) → the champion before the bell → the bout → cup or hotel → home */
   seriesTrip(b,done){const r=b.region.r,c=G.region.champ[r],dest=RG[r].fin;
     if(!c||!ROAD_DEST[dest]||typeof ROAD==="undefined"){openFight(b,done);return;}
-    this.css();const abs=c.next?c.next.abs:gameWeek(G),P=roadPlan(G,dest,null,abs),T={abs,dest,fid:b.a,series:1,bid:b.id};P.help=0;P.total=P.gross;/* the sponsor pays the whole bill here */G.region.just=null;
+    this.css();const abs=c.next?c.next.abs:gameWeek(G),P=roadPlan(G,dest,null,abs),T={abs,dest,fid:b.a,series:1,bid:b.id};P.help=0;P.fame=0;P.total=P.gross;/* the sponsor pays the whole bill here */G.region.just=null;
     ROAD.open(dest,{paid:true,sponsor:true,plan:P,onArrive:(P2,front)=>{const PP=P2||P;this.arrive(G,T,PP,front);
       playScene(this.preBout(r,b),()=>openFight2(b,()=>this.afterBout(T,PP,done)),{bg:"rg_"+RG_CH[r].ring,look:"fight"});}});},
   preBout(r,b){const c=G.region.champ[r],H=RG_CH[r],cid=this.champId[r],me=G.F[b.a],n=b.region.series,sc=`${c.w}-${c.l}`;
@@ -2458,7 +2458,7 @@ const REGION={
      ${this.lvWarn(G,me)}
      <p class="meta">ไปด้วย: ${UI.rgParty.map(id=>esc(G.F[id]?G.F[id].name:"")).join(" · ")}</p>
      <h3>ค่าเดินทาง ไป-กลับ</h3><div class="rg-bill"><div class="kv-row"><span>รถ</span><b>${esc(roadCarName(P.car))}</b></div>
-      ${line(`${P.ft==="ev"?"ไฟฟ้า":"น้ำมัน"} ${Math.round(P.litres)} ${P.unit||"ลิตร"} × ฿${P.price.toFixed(2)}`,P.fuel)}${line("ทางด่วน",P.toll)}${line(`ตั๋วรถทัวร์ × ${P.onBus}`,P.bus)}${line(`ที่พัก ${P.nights} คืน`,P.lodge)}${line(`ค่ากิน × ${P.people}`,P.food)}${P.help?`<div class="kv-row"><span>ผู้จัดช่วยค่าเดินทาง</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}
+      ${line(`${P.ft==="ev"?"ไฟฟ้า":"น้ำมัน"} ${Math.round(P.litres)} ${P.unit||"ลิตร"} × ฿${P.price.toFixed(2)}`,P.fuel)}${line("ทางด่วน",P.toll)}${line(`ตั๋วรถทัวร์ × ${P.onBus}`,P.bus)}${line(`ที่พัก ${P.nights} คืน`,P.lodge)}${line(`ค่ากิน × ${P.people}`,P.food)}${P.help?`<div class="kv-row"><span>ผู้จัดช่วยค่าเดินทาง</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}${P.fame?`<div class="kv-row"><span>ชื่อเสียงค่าย</span><b class="num goldt">−${fmt(P.fame)}</b></div>`:""}
       <div class="kv-row"><span><b>รวม</b></span><b class="num ${poor?"redt":"goldt"}">${fmt(P.total)}</b></div><div class="kv-row"><span>เงินค่ายหลังจ่าย</span><b class="num ${poor?"redt":""}">${fmt(G.cash-P.total)}</b></div></div>
       ${(()=>{const net=typeof weeklyNet==="function"?weeklyNet(G):0,left=G.cash-P.total;return !poor&&net<0&&left<-net*4?`<p class="redt">หลังทริปเงินเหลือพอจ่ายค่าค่ายได้อีกราว ${Math.max(0,Math.floor(left/-net))} สัปดาห์ (รายจ่ายสุทธิ ${fmt(-net)}/สัปดาห์) · ระวังติดลบ</p>`:"";})()}
      <p class="meta">ไปด้วยกัน ${P.people} คน (รวมผู้จัดการ${roadCoachIn(G)?"และครูแดง":""}) · คนที่อยู่ค่ายซ้อมตามโปรแกรมเดิม · สัปดาห์นั้นไม่รับไฟต์อื่น · ความล้าระหว่างทางราว +${P.fat} ต่อคน${P.car==="none"?" · ยังไม่มีรถประจำค่าย ต้องนั่งรถทัวร์ (แพงและล้ากว่า)":""}</p>

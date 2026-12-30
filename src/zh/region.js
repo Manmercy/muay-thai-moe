@@ -2304,7 +2304,7 @@ ${RG[r].champ}（${RG[r].name}冠军）再次接受地区冠军挑战 · 重赛�
   /* the championship trip: drive (paid by the sponsor) → the champion before the bell → the bout → cup or hotel → home */
   seriesTrip(b,done){const r=b.region.r,c=G.region.champ[r],dest=RG[r].fin;
     if(!c||!ROAD_DEST[dest]||typeof ROAD==="undefined"){openFight(b,done);return;}
-    this.css();const abs=c.next?c.next.abs:gameWeek(G),P=roadPlan(G,dest,null,abs),T={abs,dest,fid:b.a,series:1,bid:b.id};P.help=0;P.total=P.gross;/* the sponsor pays the whole bill here */G.region.just=null;
+    this.css();const abs=c.next?c.next.abs:gameWeek(G),P=roadPlan(G,dest,null,abs),T={abs,dest,fid:b.a,series:1,bid:b.id};P.help=0;P.fame=0;P.total=P.gross;/* the sponsor pays the whole bill here */G.region.just=null;
     ROAD.open(dest,{paid:true,sponsor:true,plan:P,onArrive:(P2,front)=>{const PP=P2||P;this.arrive(G,T,PP,front);
       playScene(this.preBout(r,b),()=>openFight2(b,()=>this.afterBout(T,PP,done)),{bg:"rg_"+RG_CH[r].ring,look:"fight"});}});},
   preBout(r,b){const c=G.region.champ[r],H=RG_CH[r],cid=this.champId[r],me=G.F[b.a],n=b.region.series,sc=`${c.w}-${c.l}`;
@@ -2466,7 +2466,7 @@ ${RG[r].champ}（${RG[r].name}冠军）再次接受地区冠军挑战 · 重赛�
      ${this.lvWarn(G,me)}
      <p class="meta">同行：${UI.rgParty.map(id=>esc(G.F[id]?G.F[id].name:"")).join(" · ")}</p>
      <h3>来回旅费</h3><div class="rg-bill"><div class="kv-row"><span>车</span><b>${esc(roadCarName(P.car))}</b></div>
-      ${line(`${P.ft==="ev"?"电费":"油费"} ${Math.round(P.litres)} ${P.unit||"升"} × ฿${P.price.toFixed(2)}`,P.fuel)}${line("高速公路",P.toll)}${line(`巴士车票 × ${P.onBus}`,P.bus)}${line(`住宿 ${P.nights}晚`,P.lodge)}${line(`餐费 × ${P.people}`,P.food)}${P.help?`<div class="kv-row"><span>主办方旅费补助</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}
+      ${line(`${P.ft==="ev"?"电费":"油费"} ${Math.round(P.litres)} ${P.unit||"升"} × ฿${P.price.toFixed(2)}`,P.fuel)}${line("高速公路",P.toll)}${line(`巴士车票 × ${P.onBus}`,P.bus)}${line(`住宿 ${P.nights}晚`,P.lodge)}${line(`餐费 × ${P.people}`,P.food)}${P.help?`<div class="kv-row"><span>主办方旅费补助</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}${P.fame?`<div class="kv-row"><span>拳馆名望</span><b class="num goldt">−${fmt(P.fame)}</b></div>`:""}
       <div class="kv-row"><span><b>合计</b></span><b class="num ${poor?"redt":"goldt"}">${fmt(P.total)}</b></div><div class="kv-row"><span>付款后的拳馆资金</span><b class="num ${poor?"redt":""}">${fmt(G.cash-P.total)}</b></div></div>
       ${(()=>{const net=typeof weeklyNet==="function"?weeklyNet(G):0,left=G.cash-P.total;return !poor&&net<0&&left<-net*4?`<p class="redt">旅行后，剩下的钱大约还能撑 ${Math.max(0,Math.floor(left/-net))} 周（净支出 ${fmt(-net)}/周） · 小心赤字</p>`:"";})()}
      <p class="meta">一起去 ${P.people} 人（含经理${roadCoachIn(G)?"和丹师傅":""}） · 留守的人照常训练 · 那一周不接其他比赛 · 路途疲劳约 +${P.fat}/人${P.car==="none"?" · 拳馆还没有车，得坐长途巴士（更贵、更累）":""}</p>

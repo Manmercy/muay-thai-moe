@@ -58,7 +58,7 @@ const brEff=(B,k)=>{const o=(B.ord||[]).find(x=>x&&x.k===k);return o?Math.min(1,
 const brName=(o,r)=>o&&o.nm?o.nm:typeof rgNm==="function"?rgNm(o,o.home||RG[r].prov[0]):"";
 const brRnd=n=>Math.floor(Math.random()*n);
 function brLog(B,t,tone){B.log=B.log||[];B.log.unshift({w:gameWeek(G),t,tone:tone||""});if(B.log.length>40)B.log.length=40;}
-const brMainRep=G=>Math.min(100,G.rep||0);
+const brMainRep=G=>Math.min(100+repMore(G,"br"),G.rep||0);
 
 /* a new hire to choose from: better people turn up as the main camp gets famous */
 function brPerson(G,r,role){const top=Math.min(5,2+Math.floor(brMainRep(G)/30)),sk=Math.max(1,Math.min(5,top-brRnd(3))),T=BR_TRAIT[role],tr=T[brRnd(T.length)].k;

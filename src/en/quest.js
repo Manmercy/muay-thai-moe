@@ -414,12 +414,22 @@ function cashflowHTML(){const H=(G.history||[]);const inc=classIncome(G),up=upke
    ${G.merch?merchMonthHTML(G):""}
    <h3>Last 4 weeks</h3>${R.length?R.map(h=>`<details class="cfw"><summary><span>Week ${h.w}${h.fight?" · fight purse":""}</span><b class="num ${h.d<0?"negt":"post"}">${h.d<0?"−":"+"}${fmt(Math.abs(Math.round(h.d)))}</b></summary>
      ${row("Tuition",h.inc)}${row("Sponsor",h.sponsor||0)}${row("Fight purses",h.fight||0)}${row("Camp upkeep",-(h.up||0))}${row("Wages",-(h.wg||0))}${row("Debt payment",-(h.debt||0))}${row("Merch sales",h.mr||0)}${h.frn?row("Foreign students (net)",h.frn):""}${row("Merch production",-(h.mc||0))}${row("Events, upgrades and other",(h.oth||0)-(h.mr||0)+(h.mc||0))}</details>`).join(""):`<p class="meta">No history yet. Finish your first week to see entries</p>`}`;}
-function repgraphHTML(){const r=G.rep,S=repSteps();const nx=S.find(([n])=>r<n),pv=[...S].reverse().find(([n])=>r>=n);const lo=pv?pv[0]:0,hi=nx?nx[0]:Math.max(lo+1,r);
-  return `<h2>Camp fame <small class="meta">· ${repTier(G).n}</small></h2><div class="repg"><div class="repg-h"><b class="num">${r.toFixed(1)}</b><span>${nx?`${(nx[0]-r).toFixed(1)} more to unlock: ${nx[1]}`:"Everything unlocked"}</span></div>
-    <div class="gauge" role="img" aria-label="Fame ${r.toFixed(1)}"><i style="width:${Math.round(100*Math.min(1,(r-lo)/(hi-lo)))}%"></i></div><div class="repg-f"><small class="num">${lo}</small><small class="num">${nx?hi:""}</small></div></div>
-   <h3>Camp steps</h3><div class="replad">${REP_TIERS.map((T,k)=>{const cur=repTierIx(r)===k,got=(G.repBest||r)>=T.min;return `<div class="rl ${cur?"cur":""} ${got?"got":""}"><b class="num">${T.min}</b><span><i>${T.n}</i><small>${T.p}</small></span>${cur?`<em>Now</em>`:""}</div>`;}).join("")}</div>
-   <p class="meta">Comes from winning fights (bigger rounds give more), camp activities, hosting shows and complete decor sets · the higher it is, the slower it climbs · without steady wins it slowly drifts down and stops at ${repFloor(G)}${repFloor(G)>55?" (a step the camp has reached — it will not fall below this)":""}</p>
-   <div class="replist">${S.map(([n,t])=>`<div class="${r>=n?"on":""}"><b>${r>=n?"✓":n}</b><span>${t}</span></div>`).join("")}</div>`;}
+/* what fame does right now, one tile per system it reaches */
+function repLinks(G){const L=[["Fight purses",`+${Math.round((repPurse(G)-1)*100)}%`],["Want to join",`+${Math.round(repStu(G))}`]];
+  if(G.fac&&G.fac.shop)L.push(["Shop speed",`+${Math.round(((.8+Math.min(.4,(G.rep||0)/150))/.8*(1+repMore(G,"shop"))-1)*100)}%`]);
+  if(G.sponsorWk)L.push(["Sponsor / week",fmt(G.sponsorWk)]);
+  if(!G.casual&&G.branch&&Object.keys(G.branch).length&&typeof brMainRep==="function")L.push(["Branch students",`+${Math.round(brMainRep(G)*.12)}`]);
+  if(repMore(G,"road"))L.push(["Regional trips",`−${Math.round(repMore(G,"road")*100)}%`]);
+  return L;}
+function repgraphHTML(){const r=G.rep||0,S=repSteps(),N=repNext(G),ix=repIx(G),st=S.find(([n])=>r<n),nx=N&&(!st||st[0]>=N.T.min)?[N.T.min,N.T.n]:st,pv=[...S].reverse().find(([n])=>r>=n),lo=Math.max(pv?pv[0]:0,REP_TIERS[ix].min),hi=nx?nx[0]:Math.max(lo+1,r),hold=N&&N.hold;
+  const TT=G.casual?REP_TIERS.slice(0,5):REP_TIERS,row=(T,k)=>{const cur=k===ix,got=k<=(G.repT||0)||k<ix,lk=!got&&!cur&&!repOpen(G,k);return `<div class="rl ${cur?"cur":""} ${got?"got":""} ${k>ix+1?"far":""}"><b class="num">${T.min}</b><span><i>${T.n}${cur?`<em>Now</em>`:lk?`<em class="lk">${T.lk.t}</em>`:""}</i>${T.p?`<small>${T.p}</small>`:""}</span></div>`;};
+  return `<h2>Camp fame <small class="meta">· ${repTier(G).n}</small></h2><div class="repg"><div class="repg-h"><b class="num">${r.toFixed(1)}</b><span>${hold?`Next: ${N.T.lk.t}${G.repBank>=.1?` · saved +${G.repBank.toFixed(1)}`:""}`:nx?`${(nx[0]-r).toFixed(1)} more to unlock: ${nx[1]}`:"Everything unlocked"}</span></div>
+    <div class="gauge" role="img" aria-label="Fame ${r.toFixed(1)}"><i style="width:${Math.round(100*clamp((r-lo)/(hi-lo),0,1))}%"></i></div><div class="repg-f"><small class="num">${lo}</small><small class="num">${nx?hi:""}</small></div></div>
+   <div class="replk">${repLinks(G).map(([l,v])=>`<span><b class="num">${v}</b><small>${l}</small></span>`).join("")}</div>
+   <h3>Camp steps</h3><div class="replad">${TT.map((T,k)=>k<ix?"":row(T,k)).join("")}</div>
+   <p class="meta">Comes from wins, camp activities, hosting shows and full decor sets · without wins it slowly drops to ${repFloor(G)}</p>
+   ${(()=>{const R=([n,t])=>`<div class="${r>=n?"on":""}"><b>${r>=n?"✓":n}</b><span>${t}</span></div>`,dn=S.filter(([n])=>r>=n&&n!==60&&n!==80),up=S.filter(([n])=>r<n&&n!==60&&n!==80);/* what is still ahead stays open, what is done folds away; 60 and 80 are steps of the ladder above */
+     return `${up.length?`<div class="replist">${up.map(R).join("")}</div>`:""}${dn.length?`<details class="repdone"><summary>Unlocked <b class="num">${dn.length}</b></summary><div class="replad">${TT.slice(0,ix).map(row).join("")}</div><div class="replist">${dn.map(R).join("")}</div></details>`:""}`;})()}`;}
 // fight calendar under the rankings
 /* v1.87: the calendar also shows birthdays, festivals and the camp beauty contest */
 function calEvents(w){const E=[],S=G.season||1;
@@ -2344,7 +2354,7 @@ function merchDeskHTML(G){if(typeof ofSale!=="function"||typeof flOk!=="function
   return `<div class="mdesk">${ofStall()}<div><small>${s.n?"Sold while you were away":`Sells while the game is closed: ${h} h, up to ${mx} sold`}</small>${s.n?`<b class="mds">${Object.entries(s.cut).map(([k,n])=>`<span>${merchImg(k)}×${n}</span>`).join("")}</b>`:`<b class="mds dim">The shop just opened</b>`}</div>${s.n?`<button class="btn sm gold" data-act="ofclaim">Collect ${fmt(s.rev)}</button>`:""}</div>`;}
 function merchTipHTML(G){const T=merchTip(G),S=typeof slOf==="function"&&slOf(G);return `<div class="mtip ${T.s}"><img class="face sm" src="${faceSrc(G.F.mali&&G.F.mali.camp==="player"?"mali":"kati",T.s==="ok"?"happy":"surprised")}" alt=""><p>${T.t}</p>${T.o&&typeof UI!=="undefined"&&UI.tab==="camp"?`<button class="btn sm primary" data-act="merchfill" data-v="${T.o.k}:${T.o.q}">Restock ${T.o.q} pcs<small>${fmt(T.o.c)}</small></button>`:""}</div>`;}
 /* sales lift: the week after a win (more after a belt or trophy), and two weeks after an online promo */
-function merchBoost(G){const M=merchOf(G),w=gameWeek(G);let m=1;if(M.hype&&w<=M.hype.until)m*=M.hype.m;if(M.promo&&w<=M.promo.until)m*=1.25;return m;}
+function merchBoost(G){const M=merchOf(G),w=gameWeek(G);let m=1;if(M.hype&&w<=M.hype.until)m*=M.hype.m;if(M.promo&&w<=M.promo.until)m*=1.25;return m*(1+repMore(G,"shop"));}
 function merchHype(G,m){const M=merchOf(G),w=gameWeek(G);if(!M.hype||M.hype.until<w||M.hype.m<m)M.hype={m,until:w+1};}
 function merchWeek(G){const M=merchOf(G),w=gameWeek(G),out=[];M.wk=M.wk||{rev:0,cost:0,shop:0};
   const arr=M.inc.filter(x=>x.at<=w);M.inc=M.inc.filter(x=>x.at>w);for(const a of arr)M.st[a.k]=(M.st[a.k]||0)+a.n;

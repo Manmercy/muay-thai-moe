@@ -414,12 +414,22 @@ function cashflowHTML(){const H=(G.history||[]);const inc=classIncome(G),up=upke
    ${G.merch?merchMonthHTML(G):""}
    <h3>最近4周回顾</h3>${R.length?R.map(h=>`<details class="cfw"><summary><span>第${h.w}周 ${h.fight?" · 有出场费":""}</span><b class="num ${h.d<0?"negt":"post"}">${h.d<0?"−":"+"}${fmt(Math.abs(Math.round(h.d)))}</b></summary>
      ${row("学费",h.inc)}${row("赞助商",h.sponsor||0)}${row("出场费",h.fight||0)}${row("拳馆维护费",-(h.up||0))}${row("薪水",-(h.wg||0))}${row("还债",-(h.debt||0))}${row("拳馆周边销售额",h.mr||0)}${h.frn?row("外国学员（净收入）",h.frn):""}${row("拳馆周边制作费",-(h.mc||0))}${row("活动 · 升级 · 其他",(h.oth||0)-(h.mr||0)+(h.mc||0))}</details>`).join(""):`<p class="meta">还没有记录，过完第一周后就会显示</p>`}`;}
-function repgraphHTML(){const r=G.rep,S=repSteps();const nx=S.find(([n])=>r<n),pv=[...S].reverse().find(([n])=>r>=n);const lo=pv?pv[0]:0,hi=nx?nx[0]:Math.max(lo+1,r);
-  return `<h2>拳馆名望 <small class="meta">· ${repTier(G).n}</small></h2><div class="repg"><div class="repg-h"><b class="num">${r.toFixed(1)}</b><span>${nx?`还差 ${(nx[0]-r).toFixed(1)} 解锁： ${nx[1]}`:"已解锁全部等级"}</span></div>
-    <div class="gauge" role="img" aria-label="名望 ${r.toFixed(1)}"><i style="width:${Math.round(100*Math.min(1,(r-lo)/(hi-lo)))}%"></i></div><div class="repg-f"><small class="num">${lo}</small><small class="num">${nx?hi:""}</small></div></div>
-   <h3>拳馆等级</h3><div class="replad">${REP_TIERS.map((T,k)=>{const cur=repTierIx(r)===k,got=(G.repBest||r)>=T.min;return `<div class="rl ${cur?"cur":""} ${got?"got":""}"><b class="num">${T.min}</b><span><i>${T.n}</i><small>${T.p}</small></span>${cur?`<em>现在</em>`:""}</div>`;}).join("")}</div>
-   <p class="meta">来自比赛获胜（重要轮次更多）、拳馆活动、在拳馆办赛，以及集齐装饰套组 · 越高升得越慢 · 如果没有持续获胜，名望会慢慢下降，最低停在 ${repFloor(G)}${repFloor(G)>55?"（拳馆已达到的等级，不会低于此）":""}</p>
-   <div class="replist">${S.map(([n,t])=>`<div class="${r>=n?"on":""}"><b>${r>=n?"✓":n}</b><span>${t}</span></div>`).join("")}</div>`;}
+/* what fame does right now, one tile per system it reaches */
+function repLinks(G){const L=[["出场费",`+${Math.round((repPurse(G)-1)*100)}%`],["想来学的人",`+${Math.round(repStu(G))}`]];
+  if(G.fac&&G.fac.shop)L.push(["商店销售",`+${Math.round(((.8+Math.min(.4,(G.rep||0)/150))/.8*(1+repMore(G,"shop"))-1)*100)}%`]);
+  if(G.sponsorWk)L.push(["赞助/周",fmt(G.sponsorWk)]);
+  if(!G.casual&&G.branch&&Object.keys(G.branch).length&&typeof brMainRep==="function")L.push(["分馆学员",`+${Math.round(brMainRep(G)*.12)}`]);
+  if(repMore(G,"road"))L.push(["地区行程费用",`−${Math.round(repMore(G,"road")*100)}%`]);
+  return L;}
+function repgraphHTML(){const r=G.rep||0,S=repSteps(),N=repNext(G),ix=repIx(G),st=S.find(([n])=>r<n),nx=N&&(!st||st[0]>=N.T.min)?[N.T.min,N.T.n]:st,pv=[...S].reverse().find(([n])=>r>=n),lo=Math.max(pv?pv[0]:0,REP_TIERS[ix].min),hi=nx?nx[0]:Math.max(lo+1,r),hold=N&&N.hold;
+  const TT=G.casual?REP_TIERS.slice(0,5):REP_TIERS,row=(T,k)=>{const cur=k===ix,got=k<=(G.repT||0)||k<ix,lk=!got&&!cur&&!repOpen(G,k);return `<div class="rl ${cur?"cur":""} ${got?"got":""} ${k>ix+1?"far":""}"><b class="num">${T.min}</b><span><i>${T.n}${cur?`<em>现在</em>`:lk?`<em class="lk">${T.lk.t}</em>`:""}</i>${T.p?`<small>${T.p}</small>`:""}</span></div>`;};
+  return `<h2>拳馆名望 <small class="meta">· ${repTier(G).n}</small></h2><div class="repg"><div class="repg-h"><b class="num">${r.toFixed(1)}</b><span>${hold?`需要：${N.T.lk.t}${G.repBank>=.1?` · 已存 +${G.repBank.toFixed(1)}`:""}`:nx?`还差 ${(nx[0]-r).toFixed(1)} 解锁： ${nx[1]}`:"已解锁全部等级"}</span></div>
+    <div class="gauge" role="img" aria-label="名望 ${r.toFixed(1)}"><i style="width:${Math.round(100*clamp((r-lo)/(hi-lo),0,1))}%"></i></div><div class="repg-f"><small class="num">${lo}</small><small class="num">${nx?hi:""}</small></div></div>
+   <div class="replk">${repLinks(G).map(([l,v])=>`<span><b class="num">${v}</b><small>${l}</small></span>`).join("")}</div>
+   <h3>拳馆等级</h3><div class="replad">${TT.map((T,k)=>k<ix?"":row(T,k)).join("")}</div>
+   <p class="meta">来自比赛胜利、拳馆活动、举办赛事和集齐装饰 · 长期不赢会慢慢下降到 ${repFloor(G)}</p>
+   ${(()=>{const R=([n,t])=>`<div class="${r>=n?"on":""}"><b>${r>=n?"✓":n}</b><span>${t}</span></div>`,dn=S.filter(([n])=>r>=n&&n!==60&&n!==80),up=S.filter(([n])=>r<n&&n!==60&&n!==80);/* what is still ahead stays open, what is done folds away; 60 and 80 are steps of the ladder above */
+     return `${up.length?`<div class="replist">${up.map(R).join("")}</div>`:""}${dn.length?`<details class="repdone"><summary>已解锁 <b class="num">${dn.length}</b></summary><div class="replad">${TT.slice(0,ix).map(row).join("")}</div><div class="replist">${dn.map(R).join("")}</div></details>`:""}`;})()}`;}
 // fight calendar under the rankings
 /* v1.87: the calendar also shows birthdays, festivals and the camp beauty contest */
 function calEvents(w){const E=[],S=G.season||1;
@@ -2344,7 +2354,7 @@ function merchDeskHTML(G){if(typeof ofSale!=="function"||typeof flOk!=="function
   return `<div class="mdesk">${ofStall()}<div><small>${s.n?"你不在时卖出了":`关掉游戏也会卖：${h}小时最多 ${mx} 件`}</small>${s.n?`<b class="mds">${Object.entries(s.cut).map(([k,n])=>`<span>${merchImg(k)}×${n}</span>`).join("")}</b>`:`<b class="mds dim">店铺刚开张</b>`}</div>${s.n?`<button class="btn sm gold" data-act="ofclaim">收下 ${fmt(s.rev)}</button>`:""}</div>`;}
 function merchTipHTML(G){const T=merchTip(G),S=typeof slOf==="function"&&slOf(G);return `<div class="mtip ${T.s}"><img class="face sm" src="${faceSrc(G.F.mali&&G.F.mali.camp==="player"?"mali":"kati",T.s==="ok"?"happy":"surprised")}" alt=""><p>${T.t}</p>${T.o&&typeof UI!=="undefined"&&UI.tab==="camp"?`<button class="btn sm primary" data-act="merchfill" data-v="${T.o.k}:${T.o.q}">补 ${T.o.q}件<small>${fmt(T.o.c)}</small></button>`:""}</div>`;}
 /* sales lift: the week after a win (more after a belt or trophy), and two weeks after an online promo */
-function merchBoost(G){const M=merchOf(G),w=gameWeek(G);let m=1;if(M.hype&&w<=M.hype.until)m*=M.hype.m;if(M.promo&&w<=M.promo.until)m*=1.25;return m;}
+function merchBoost(G){const M=merchOf(G),w=gameWeek(G);let m=1;if(M.hype&&w<=M.hype.until)m*=M.hype.m;if(M.promo&&w<=M.promo.until)m*=1.25;return m*(1+repMore(G,"shop"));}
 function merchHype(G,m){const M=merchOf(G),w=gameWeek(G);if(!M.hype||M.hype.until<w||M.hype.m<m)M.hype={m,until:w+1};}
 function merchWeek(G){const M=merchOf(G),w=gameWeek(G),out=[];M.wk=M.wk||{rev:0,cost:0,shop:0};
   const arr=M.inc.filter(x=>x.at<=w);M.inc=M.inc.filter(x=>x.at>w);for(const a of arr)M.st[a.k]=(M.st[a.k]||0)+a.n;

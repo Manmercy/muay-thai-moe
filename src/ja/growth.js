@@ -207,13 +207,16 @@ const SPB={
  fuel:{n:"ガソリンスタンド「ヒョウ・オイル」",ic:"⛽",rep:30,pay:2500,gain:["試合ごとに交通費 ฿500"],cost:["4週ごとにCM撮影、全員の疲労 +6"],ok:()=>true,pd:G=>roster(G).forEach(f=>f.fatigue=clamp(f.fatigue+6,0,100)),fight:(G,n)=>{G.cash+=500*n;}},
  gold:{n:"金の店「トーンディー・シーウィエン」",ic:"💰",rep:0,pay:0,gain:["勝利ごとに ฿3,000"],cost:["固定収入なし、負けたら何もなし"],ok:()=>true,win:(G,n)=>{G.cash+=3000*n;}},
  tv:{n:"チャンネル「ムエタイTV」",ic:"📺",rep:45,pay:4000,clean:1,gain:["高額","毎週名声 +0.3"],cost:["4週ごとに3試合以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
- helmet:{n:"金ヘルメット・グループ",ic:"⛑️",rep:0,pay:7000,dirty:1,gain:["いちばん高額"],cost:["4週ごとに名声 −1","4週ごとに全員の信頼 −1","クリーンなスポンサーは声をかけてこない"],ok:()=>true,pd:G=>{G.rep=Math.max(0,G.rep-1);roster(G).forEach(f=>add(G,f.id,"trust",-1));}}};
+ helmet:{n:"金ヘルメット・グループ",ic:"⛑️",rep:0,pay:7000,dirty:1,gain:["いちばん高額"],cost:["4週ごとに名声 −1","4週ごとに全員の信頼 −1","クリーンなスポンサーは声をかけてこない"],ok:()=>true,pd:G=>{G.rep=Math.max(0,G.rep-1);roster(G).forEach(f=>add(G,f.id,"trust",-1));}},
+ /* v1.91.596: they come with the fame steps of Arc 4 (t = the step, REP_TIERS) */
+ hotel:{n:"ホテル「四地方の宿」",ic:"🏨",rep:110,t:5,pay:3000,gain:["地方遠征の宿泊が毎晩無料"],cost:["4週ごとに地方遠征が必要"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-2)<=4)},
+ clinic:{n:"スポーツ病院「ウィアンウェート」",ic:"🩹",rep:140,t:6,pay:4000,gain:["全員のケガの治りが早くなる"],cost:["4週ごとに3試合以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
 const spbState=G=>{const S=G.spb=G.spb||{};if(S.season!==(G.season||1)){S.season=G.season||1;S.deals=(S.deals||[]).filter(d=>d.keep);S.offers=null;}return S;};
 const spbHas=(G,k)=>(spbState(G).deals||[]).some(d=>d.k===k);
 function spbBlocked(G,k){const D=SPB[k],deals=spbState(G).deals||[];if(D.clean&&deals.some(d=>SPB[d.k]&&SPB[d.k].dirty))return "金ヘルメットと関わらない";if(D.dirty&&deals.some(d=>SPB[d.k]&&SPB[d.k].clean))return "クリーンなスポンサーが承知しない";
   if(D.cat&&deals.some(d=>d.k!==k&&SPB[d.k]&&SPB[d.k].cat===D.cat))return "同じ分野のスポンサーとかぶる";return "";}
-function spbOffers(G){const S=spbState(G);if(!S.offers){const rep=Math.max(G.rep||0,G.repBest||0),pool=Object.keys(SPB).filter(k=>rep>=SPB[k].rep),rng=mulberry32((G.seed||1)+(G.season||1)*977);
-  const a=pool.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}S.offers=a.slice(0,4);}return S.offers;}
+function spbOffers(G){const S=spbState(G);if(!S.offers){const rep=Math.max(G.rep||0,G.repBest||0),pool=Object.keys(SPB).filter(k=>rep>=SPB[k].rep&&(SPB[k].t||0)<=(G.repT||0)),rng=mulberry32((G.seed||1)+(G.season||1)*977);
+  const a=pool.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}const tier=a.filter(k=>SPB[k].t);S.offers=[...tier,...a.filter(k=>!SPB[k].t).slice(0,4)]; /* the ones a fame step brought are always there */}return S.offers;}
 const spbTrain=G=>!G||!G.spb?0:(spbState(G).deals||[]).reduce((s,d)=>s+((SPB[d.k]&&SPB[d.k].train)||0),0);
 function spbWeek(G){if(!G||G.casual||!G.spb)return;const S=spbState(G),now=gameWeek(G),rec=spbRec(G);
   for(const d of (S.deals||[]).slice()){const D=SPB[d.k];if(!D)continue;if(D.wk)D.wk(G,d);

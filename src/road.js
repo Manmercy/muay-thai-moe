@@ -77,8 +77,9 @@ function roadPlan(G,destKey,carKey,wk){const D=ROAD_DEST[destKey],k=carKey||road
   const litres=C.kmL?rt/C.kmL:0,fuel=Math.round(litres*price),toll=k==="none"?0:Math.round(rt*ROAD_TOLL_PER_KM*ROAD_KM_K),bus=Math.round(onBus*rt*ROAD_BUS_PER_KM*ROAD_KM_K);
   const rooms=Math.ceil(people/2),lodge=nights*rooms*ROAD_ROOM,food=(nights+1)*people*ROAD_FOOD;
   const fat=Math.round(D.km/100*C.fat*1.2*ROAD_KM_K); // fatigue every traveller picks up on the way
-  const gross=fuel+toll+bus+lodge+food,help=roadHelp(gross);
-  return {dest:destKey,D,car:k,C,ft,unit:(ROAD_FUELS[ft]||ROAD_FUELS.diesel).u,price,band:roadFuelBand(price,ft),people,inCar,onBus,nights,rt,litres,fuel,toll,bus,lodge,food,fat,gross,help,total:gross-help};}
+  const free=lodge&&typeof SPB!=="undefined"&&G&&G.spb&&spbHas(G,"hotel")?lodge:0; /* v1.91.596: the hotel sponsor puts everybody up */
+  const gross=fuel+toll+bus+lodge+food-free,help=roadHelp(gross),fame=Math.round((gross-help)*repMore(G,"road"));
+  return {dest:destKey,D,car:k,C,ft,unit:(ROAD_FUELS[ft]||ROAD_FUELS.diesel).u,price,band:roadFuelBand(price,ft),people,inCar,onBus,nights,rt,litres,fuel,toll,bus,lodge:lodge-free,food,fat,gross,help,fame,total:gross-help-fame};}
 
 // ---------- driving scene: lines ----------
 const ROAD_SCENERY={
@@ -233,7 +234,7 @@ const ROAD={st:null,
      <div class="rd-fuel ${band[1]}"><span class="rd-pump">⛽</span><div class="rd-gauge"><i style="left:${pos}%"></i></div><b>${fmt(P.price)}/${U} · ${band[0]}</b></div>
      ${G?`<p class="meta center">${roadFuelHint(G)}</p>`:""}
      <div class="px rd-bill">${P.fuel?row(`${P.ft==="ev"?"ค่าไฟ":"ค่าน้ำมัน"} (ไป-กลับ ${P.rt.toLocaleString("en-US")} กม. · ${Math.round(P.litres)} ${U})`,fmt(P.fuel)):""}${P.toll?row("ค่าทางด่วน",fmt(P.toll)):""}
-      ${P.bus?row(`ตั๋วรถทัวร์ ${P.onBus} คน${P.car!=="none"?" (นั่งในรถไม่พอ)":""}`,fmt(P.bus)):""}${P.lodge?row(`ที่พัก ${P.nights} คืน`,fmt(P.lodge)):""}${row(`ค่ากิน ${P.people} คน`,fmt(P.food))}${P.help?row("ผู้จัดช่วยค่าเดินทาง",`<b class="goldt">−${fmt(P.help)}</b>`):""}
+      ${P.bus?row(`ตั๋วรถทัวร์ ${P.onBus} คน${P.car!=="none"?" (นั่งในรถไม่พอ)":""}`,fmt(P.bus)):""}${P.lodge?row(`ที่พัก ${P.nights} คืน`,fmt(P.lodge)):""}${row(`ค่ากิน ${P.people} คน`,fmt(P.food))}${P.help?row("ผู้จัดช่วยค่าเดินทาง",`<b class="goldt">−${fmt(P.help)}</b>`):""}${P.fame?row("ชื่อเสียงค่าย",`<b class="goldt">−${fmt(P.fame)}</b>`):""}
       <div class="kv-row rd-total"><span>รวม</span><b class="goldt">${fmt(P.total)}</b></div></div>
      <p class="meta center">ความล้าระหว่างทาง +${P.fat} ต่อคน${P.nights?` · ค้าง ${P.nights} คืน`:" · ไปกลับวันเดียว"}</p>`;},
   frontHTML(S){const ids=S.riders.filter(id=>ROAD_SHOTGUN[id]);if(!ids.length||(S.car==="none"))return "";

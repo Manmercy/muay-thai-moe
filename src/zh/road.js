@@ -77,8 +77,9 @@ function roadPlan(G,destKey,carKey,wk){const D=ROAD_DEST[destKey],k=carKey||road
   const litres=C.kmL?rt/C.kmL:0,fuel=Math.round(litres*price),toll=k==="none"?0:Math.round(rt*ROAD_TOLL_PER_KM*ROAD_KM_K),bus=Math.round(onBus*rt*ROAD_BUS_PER_KM*ROAD_KM_K);
   const rooms=Math.ceil(people/2),lodge=nights*rooms*ROAD_ROOM,food=(nights+1)*people*ROAD_FOOD;
   const fat=Math.round(D.km/100*C.fat*1.2*ROAD_KM_K); // fatigue every traveller picks up on the way
-  const gross=fuel+toll+bus+lodge+food,help=roadHelp(gross);
-  return {dest:destKey,D,car:k,C,ft,unit:(ROAD_FUELS[ft]||ROAD_FUELS.diesel).u,price,band:roadFuelBand(price,ft),people,inCar,onBus,nights,rt,litres,fuel,toll,bus,lodge,food,fat,gross,help,total:gross-help};}
+  const free=lodge&&typeof SPB!=="undefined"&&G&&G.spb&&spbHas(G,"hotel")?lodge:0; /* v1.91.596: the hotel sponsor puts everybody up */
+  const gross=fuel+toll+bus+lodge+food-free,help=roadHelp(gross),fame=Math.round((gross-help)*repMore(G,"road"));
+  return {dest:destKey,D,car:k,C,ft,unit:(ROAD_FUELS[ft]||ROAD_FUELS.diesel).u,price,band:roadFuelBand(price,ft),people,inCar,onBus,nights,rt,litres,fuel,toll,bus,lodge:lodge-free,food,fat,gross,help,fame,total:gross-help-fame};}
 
 // ---------- driving scene: lines ----------
 const ROAD_SCENERY={
@@ -233,7 +234,7 @@ const ROAD={st:null,
      <div class="rd-fuel ${band[1]}"><span class="rd-pump">⛽</span><div class="rd-gauge"><i style="left:${pos}%"></i></div><b>${fmt(P.price)}/${U} · ${band[0]}</b></div>
      ${G?`<p class="meta center">${roadFuelHint(G)}</p>`:""}
      <div class="px rd-bill">${P.fuel?row(`${P.ft==="ev"?"电费":"油费"}（来回 ${P.rt.toLocaleString("en-US")}公里 · ${Math.round(P.litres)} ${U})`,fmt(P.fuel)):""}${P.toll?row("过路费",fmt(P.toll)):""}
-      ${P.bus?row(`巴士票 ${P.onBus} 人${P.car!=="none"?"（车坐不下）":""}`,fmt(P.bus)):""}${P.lodge?row(`住宿 ${P.nights}晚`,fmt(P.lodge)):""}${row(`餐费 ${P.people} 人`,fmt(P.food))}${P.help?row("主办方旅费补助",`<b class="goldt">−${fmt(P.help)}</b>`):""}
+      ${P.bus?row(`巴士票 ${P.onBus} 人${P.car!=="none"?"（车坐不下）":""}`,fmt(P.bus)):""}${P.lodge?row(`住宿 ${P.nights}晚`,fmt(P.lodge)):""}${row(`餐费 ${P.people} 人`,fmt(P.food))}${P.help?row("主办方旅费补助",`<b class="goldt">−${fmt(P.help)}</b>`):""}${P.fame?row("拳馆名望",`<b class="goldt">−${fmt(P.fame)}</b>`):""}
       <div class="kv-row rd-total"><span>合计</span><b class="goldt">${fmt(P.total)}</b></div></div>
      <p class="meta center">路途疲劳 +${P.fat}/人${P.nights?` · 过夜 ${P.nights}晚`:" · 当天来回"}</p>`;},
   frontHTML(S){const ids=S.riders.filter(id=>ROAD_SHOTGUN[id]);if(!ids.length||(S.car==="none"))return "";

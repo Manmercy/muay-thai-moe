@@ -14,12 +14,13 @@ const r=await p.evaluate(async()=>{const o={};const w=ms=>new Promise(r=>setTime
  G.fac.ring=0;o.sold=[decorSetHave(G,'ring'),decorSetCheck(G)]; // ของที่ได้แล้วไม่หาย
  const s=JSON.stringify(G);G=JSON.parse(s);fixSave(G);o.reload=[decorSetCheck(G),G.decorSets];
  // เซฟเก่าที่ครบหลายชุดอยู่แล้ว ไม่มี decorSets
- delete G.decorSets;for(const k of Object.keys(CAMP_DECOR))G.decorUnlocks[k]=decorSetKeys(k).slice();G.rep=50;o.old=[decorSetCheck(G).length,G.rep,decorSetCheck(G).length];
+ delete G.decorSets;for(const k of Object.keys(CAMP_DECOR))G.decorUnlocks[k]=decorSetKeys(k).slice();G.rep=50;o.old=[decorSetCheck(G).length,Math.round((G.rep+(G.repBank||0))*10)/10,decorSetCheck(G).length]; // v1.91.596: over the arc cap it waits in repBank
+ 
  // จบสัปดาห์จริง
  mk(2,10);G.rep=25;G.decorUnlocks.ring=decorSetKeys('ring').slice();const a=G.rep;weekFinish(G);o.week=[Object.keys(G.decorSets||{}),(G.lastReport&&G.lastReport.log||[]).filter(x=>/\+2/.test(x)).length];weekFinish(G);o.week2=Object.keys(G.decorSets);
  // โหมดเร็ว
  mk(1,3);G.casual={id:'kati'};G.decorUnlocks.ring=decorSetKeys('ring').slice();o.casual=decorSetCheck(G);G.casual=null;
- mk(3,20);G.rep=91;UI.tab='home';render();o.top=document.querySelector('.hrep').innerText;document.querySelector('.hrep').click();await w(150);o.pop=!!document.querySelector('.repg');return o;});
+ mk(3,20);delete G.repT;G.rep=G.repBest=91;fixSave(G);UI.tab='home';render();o.top=document.querySelector('.hrep').innerText;document.querySelector('.hrep').click();await w(150);o.pop=!!document.querySelector('.repg');return o;});
 T(LG+' week 2 shows reputation under the picture only',r.wk2.rep&&!r.wk2.lvShown&&!r.wk2.hud,r.wk2);T(LG+' five earned pieces a set',Object.values(r.sizes).every(n=>n>=5&&n<=6),r.sizes);
 T(LG+' bought pieces pay nothing',!r.bought[0].length&&r.bought[1]===0&&r.bought[2],r.bought);T(LG+' ring set pays 2 once',r.ring[0].join()==='ring'&&r.ring[1]===41&&r.ring[2].length>=1&&!r.again[0].length&&r.again[1]===41,[r.ring,r.again]);
 T(LG+' text changes',r.before!==r.after&&/2/.test(r.before),[r.before,r.after]);T(LG+' kept after losing the facility',r.sold[0]===5&&!r.sold[1].length,r.sold);T(LG+' reload keeps it',!r.reload[0].length&&r.reload[1].ring>0,r.reload);

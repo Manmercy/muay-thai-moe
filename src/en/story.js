@@ -485,6 +485,19 @@ const EVENTS=[
   {n:"coach",t:G=>`Grandpa Chai always dreamed of this sign. ${ME(G)} made that dream come true`},
   {n:"kati",f:"happy",l:"casual",t:"I'll wipe this sign every morning! …And send Nun a photo."},
   {inject:G=>{roster(G).forEach(f=>{f.morale=Math.min(100,f.morale+10);f.trust=Math.min(100,(f.trust||0)+3);});G.camp.beauty=Math.min(10,(G.camp.beauty||0)+1);return [];}}]},
+ /* v1.91.596: the fame steps of Arc 4 (REP_TIERS in engine.js) */
+ {id:"fame110",look:"casual",when:G=>(G.repT||0)>=5,bg:"camp",steps:[
+  {n:"nar",t:"Saturday morning, four buses line up outside the camp, each with a different region on its sign. Fans step off, every one of them carrying a bag of gifts"},
+  {n:"coach",t:"In the old days, the only people who came here by the busload were debt collectors"},
+  {n:"kati",f:"surprised",l:"casual",t:"Northern sausage, grilled chicken, cotton candy, and a whole sack of stink beans… I have a weigh-in tomorrow!"},
+  {choice:[{t:"Open the yard and let everyone watch training all day",fx:G=>{G.stu=Math.min(studentCap(G),(G.stu||1)+3);roster(G).forEach(f=>f.morale=Math.min(100,(f.morale||0)+6));},then:[{n:"nar",t:"Kids from all four regions hang on the ropes watching until evening. Three ask to sign up before getting back on the bus"}]},
+   {t:"Set up a table and sell camp shirts by the fence",fx:G=>{G.cash+=15000;},then:[{n:"nar",t:"The camp shirts sell out before noon and bring in ฿15,000. Fans from two regions both want the last one, so it goes to rock-paper-scissors"}]}]}]},
+ {id:"fame140",look:"casual",when:G=>(G.repT||0)>=6,bg:"camp",steps:[
+  {n:"nar",t:"A wooden crate as long as a person arrives at the camp. Inside is a carved map of Thailand, with a single gold pin in it"},
+  {n:"nar",t:"The pin marks Sirichai Camp. Under the map it reads: 'Model Camp for Women's Muay Thai'"},
+  {n:"coach",t:"…Let me sit and look at it a while. I'm not crying. Dust in my eye."},
+  {n:"kati",f:"happy",l:"casual",t:"Can we hang it by the heavy bag? On days I'm too lazy to kick, I'll look up and there it is."},
+  {inject:G=>{roster(G).forEach(f=>{f.morale=Math.min(100,(f.morale||0)+10);f.trust=Math.min(100,(f.trust||0)+3);});G.camp.beauty=Math.min(10,(G.camp.beauty||0)+1);return [];}}]},
  {id:"ploy_prefinal",look:"fight",when:G=>G.week>=48&&G.bookings.some(b=>b.tier==="final"&&b.a==="kati"&&b.b==="ploy"),bg:"ring",steps:[
   {n:"nar",t:"In the fighters' room behind the provincial ring, Kati and Ploy meet at the same mirror"},
   {n:"ploy",f:"happy",l:"fight",t:"Kati, you've changed a lot this year… I watched the tape of every one of your fights, you know"},

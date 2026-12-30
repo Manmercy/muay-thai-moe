@@ -485,6 +485,19 @@ const EVENTS=[
   {n:"coach",t:G=>`チャイじいさんは、この看板をもらうのが夢だった。${ME(G)}がその夢を叶えてくれた`},
   {n:"kati",f:"happy",l:"casual",t:"この看板、毎朝拭きます！…それから写真を撮ってヌンにも送ります"},
   {inject:G=>{roster(G).forEach(f=>{f.morale=Math.min(100,f.morale+10);f.trust=Math.min(100,(f.trust||0)+3);});G.camp.beauty=Math.min(10,(G.camp.beauty||0)+1);return [];}}]},
+ /* v1.91.596: the fame steps of Arc 4 (REP_TIERS in engine.js) */
+ {id:"fame110",look:"casual",when:G=>(G.repT||0)>=5,bg:"camp",steps:[
+  {n:"nar",t:"土曜の朝、ジムの前にバスが四台並んだ。行き先の札にはそれぞれ違う地方の名前。降りてきたファンは、みんな手土産を一袋ずつ提げている"},
+  {n:"coach",t:"昔はな、車を連ねてうちに来るのは借金取りだけだった"},
+  {n:"kati",f:"surprised",l:"casual",t:"サイウア、ガイヤーン、綿あめ、それにサトー豆がひと袋…明日、計量なんですけど！"},
+  {choice:[{t:"一日中、練習を自由に見てもらう",fx:G=>{G.stu=Math.min(studentCap(G),(G.stu||1)+3);roster(G).forEach(f=>f.morale=Math.min(100,(f.morale||0)+6));},then:[{n:"nar",t:"四地方の子どもたちがロープにつかまって夕方まで練習を見ていた。三人が帰りのバスに乗る前に入門を申し込んだ"}]},
+   {t:"門の前に机を出してジムTシャツを売る",fx:G=>{G.cash+=15000;},then:[{n:"nar",t:"ジムのTシャツは昼前に完売、売上は ฿15,000。最後の一枚は二つの地方のファンが取り合い、じゃんけんで決めた"}]}]}]},
+ {id:"fame140",look:"casual",when:G=>(G.repT||0)>=6,bg:"camp",steps:[
+  {n:"nar",t:"人の背丈ほどもある木箱がジムに届いた。中身は木彫りのタイの地図。金色のピンが一本だけ刺さっている"},
+  {n:"nar",t:"ピンが刺さっているのはシリチャイジム。地図の下には「女子ムエタイ模範ジム」と書いてある"},
+  {n:"coach",t:"…しばらくここで眺めさせてくれ。泣いとらん。目にゴミが入っただけだ"},
+  {n:"kati",f:"happy",l:"casual",t:"サンドバッグの前に掛けてもいいですか？蹴るのをサボりたくなった日、顔を上げたらちょうど目に入るように"},
+  {inject:G=>{roster(G).forEach(f=>{f.morale=Math.min(100,(f.morale||0)+10);f.trust=Math.min(100,(f.trust||0)+3);});G.camp.beauty=Math.min(10,(G.camp.beauty||0)+1);return [];}}]},
  {id:"ploy_prefinal",look:"fight",when:G=>G.week>=48&&G.bookings.some(b=>b.tier==="final"&&b.a==="kati"&&b.b==="ploy"),bg:"ring",steps:[
   {n:"nar",t:"県のリング裏の選手控え室。カティとプロイが同じ一枚の鏡の前で顔を合わせた"},
   {n:"ploy",f:"happy",l:"fight",t:"カティ、今年はずいぶん変わったね…私、あなたの試合の映像を全部見てるんだよ"},
