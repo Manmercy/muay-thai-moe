@@ -25547,7 +25547,9 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
   const base=()=>{const p={distinct_id:aid,$session_id:sid,v:typeof VERSION!=="undefined"?VERSION:"",lang:window.LANG||"th",
       device:mobile?"mobile":"desktop",os,app:inapp,$screen_width:screen.width,$screen_height:screen.height,$current_url:location.origin+location.pathname,$lib:"mtm"};
     if(typeof G!=="undefined"&&G&&G.player){p.season=G.season||1;p.week=G.week;p.weeks_played=typeof gameWeek==="function"?gameWeek(G):null;p.slot=UI&&UI.slot;p.mode=G.casual?"quick":G.trial?"trial":"story";if(G.demo)p.demo=G.demo.r||null; /* v1.91.587 */if(G.casual)p.girl=G.casual.pick;p.dust=G.dust||0; /* v1.91.435: star dust balance on every event */
-      if(G.region){const R=G.region;p.rg_belts=Object.values(R.belts||{}).reduce((x,b)=>x+Object.keys(b||{}).length,0);p.rg_cups=(R.cups||[]).length;p.rg_joined=Object.keys(R.joined||{}).length;} /* v1.91.550 */}
+      if(G.region){const R=G.region;p.rg_belts=Object.values(R.belts||{}).reduce((x,b)=>x+Object.keys(b||{}).length,0);p.rg_cups=(R.cups||[]).length;p.rg_joined=Object.keys(R.joined||{}).length;} /* v1.91.550 */
+      /* the festival that is on: which one, its day, and the stars this save has (none = never opened) — on every event, so any chart can be split by it */
+      if(typeof FEV!=="undefined")for(const k in FEV)if(fevOn(k)&&(fevIn(k)||fevOf(G,k))){const L=fevOf(G,k);p.fest=k;p.fest_day=fevDayN(G,k);p.fest_st=L?L.st:null;if(fevDev())p.fest_dev=1;break;}}
     return p;};
   const send=(beacon)=>{if(!q.length)return;const body=JSON.stringify({api_key:STATS_KEY,batch:q});q=[];
     try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon(STATS_HOST+"/batch/",new Blob([body],{type:"text/plain"}));return;}
@@ -25572,7 +25574,7 @@ const STATS_HOST="https://us.i.posthog.com";     /* EU projects: https://eu.i.po
     track("session_start",{new_player:first,saves,ref:ref||autoRef,first_ref:ref0,referrer:refHost});},1500);
   /* session end */
   /* v1.91.320 (Man, 4 Dec: "where do people stop playing?"): where the player was when the session ended */
-  const where=()=>{try{if(typeof UI==="undefined")return {};const g=typeof G!=="undefined"&&G&&G.player;return {rg_trip:g&&G.region&&G.region.trip?G.region.trip.dest:null,rg_final:g&&G.region&&G.region.final?(G.region.final.won?"won":"open"):null,stage:!g?(UI.creator?"creator":"title"):UI.scene?"scene":UI.fight?"fight":UI.modal?"modal":"camp",tab:g?UI.tab:null,modal:UI.modal&&UI.modal.type||null,scene_id:UI.scene&&(UI.scene.sid||UI.scene.id)||null,scene_step:UI.scene&&UI.scene.steps?UI.scene.i+"/"+UI.scene.steps.length:null,creator_tab:UI.creator?(UI.creator.tab||UI.creator.qtab||"quick"):null,mins_in:Math.round((Date.now()-t0)/600)/100,prologue_done:!!(g&&G.flags&&G.flags.stPro),clicks:clicks};}catch(e){return {};}};
+  const where=()=>{try{if(typeof UI==="undefined")return {};const g=typeof G!=="undefined"&&G&&G.player;return {rg_trip:g&&G.region&&G.region.trip?G.region.trip.dest:null,rg_final:g&&G.region&&G.region.final?(G.region.final.won?"won":"open"):null,stage:!g?(UI.creator?"creator":"title"):UI.scene?"scene":UI.fight?"fight":UI.modal?"modal":"camp",tab:g?UI.tab:null,modal:UI.modal&&UI.modal.type||null,fest_game:(document.querySelector(".mgame.fxg")||{}).id||null,scene_id:UI.scene&&(UI.scene.sid||UI.scene.id)||null,scene_step:UI.scene&&UI.scene.steps?UI.scene.i+"/"+UI.scene.steps.length:null,creator_tab:UI.creator?(UI.creator.tab||UI.creator.qtab||"quick"):null,mins_in:Math.round((Date.now()-t0)/600)/100,prologue_done:!!(g&&G.flags&&G.flags.stPro),clicks:clicks};}catch(e){return {};}};
   const end=()=>{if(!on())return;track("session_end",Object.assign({minutes:Math.round((Date.now()-t0)/600)/100,weeks_this_session:wk0===null||typeof G==="undefined"||!G?0:Math.max(0,gameWeek(G)-wk0)},where()));send(true);};
   addEventListener("pagehide",end);let hid=0;document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(on()&&hid++<4)track("app_hidden",where());send(true);}});
   /* v1.91.434: phones and in-app browsers often close without pagehide, so session_end goes missing — app_hidden (max 4 per session) carries the same "where were they" fields */
@@ -32609,9 +32611,9 @@ Object.assign(FXN,{
 /* ================= v1.91.593 (Man, 30 Dec 2026): Children's Day, Chinese New Year and Valentine — built, and hidden =================
    "build the three of them now but keep them hidden; judge how long each should run and what it gives; a fun, new story, old ways of playing mixed with new ones"
    This file is the door: the dates, the letter, the switch and the loader. Everything a player only needs once an event is open (scenes, games, music, pictures) sits in fest.js,
-   a file of its own like region.js, so nobody downloads it before. While FEV_LIVE is 0 nothing of it shows: no letter, no card in the album, no line in Settings.
-   To open one for players: FEV_LIVE.<k>=1. To look at it before that: …/#festdev (stays on in this browser), or …/#fest=kid | cny | val to walk straight into one. */
-const FEV_LIVE={kid:0,cny:0,val:0};
+   a file of its own like region.js, so nobody downloads it before. Before its first day nothing of an event shows: no letter, no card in the album, no line in Settings.
+   30 Dec, Man: "let them open by themselves on their dates" — FEV_LIVE.<k>=1 means exactly that; 0 shuts one for good. To look at one before its day: …/#festdev (stays on in this browser), or …/#fest=kid | cny | val to walk straight into one. */
+const FEV_LIVE={kid:1,cny:1,val:1};
 /* Every event runs ten real days with two weekends in them, and comes back by itself every year.
    Children's Day = the second Saturday of January (from the Friday before). Chinese New Year follows the moon: big day from the table, eight days before it to the day after. Valentine = 12–21 February.
    Why ten days: of the players of the last ten days nine in ten came on a single day (PostHog, 30 Dec), so the first outfit is won on the first visit and whoever comes late can catch up on every day missed (fevCap). */
@@ -32629,16 +32631,18 @@ const fevIn=k=>{const W=fevWin(k),t=todayStr();return t>=W.from&&t<=W.to;};
 /* on = its days are here (or it is being looked at before they are) */
 const fevOn=k=>!liveEvOff()&&(FEV_LIVE[k]?fevIn(k)||fevDev():fevDev());
 const fevOf=(G,k)=>G&&G.ev&&G.ev[k]&&G.ev[k].got?G.ev[k]:null;
-const fevShown=k=>!!FEV_LIVE[k]||fevDev()||!!(typeof G!=="undefined"&&fevOf(G,k));
+const fevShown=k=>(!!FEV_LIVE[k]&&fevIn(k))||fevDev()||!!(typeof G!=="undefined"&&fevOf(G,k));
 /* stars that can be on the board by now: so many for every day the event has been running, whether the player was there or not; all of them once it is over */
 function fevCap(G,k){const L=fevOf(G,k);if(!L)return 0;const W=fevWin(k,L.yr),t=todayStr();if(t<W.from||t>W.to)return 999;return FEV[k].per*(1+Math.round((new Date(t+"T00:00:00")-new Date(W.from+"T00:00:00"))/864e5));}
+/* which day of the event it is, for the numbers in PostHog: 1..10, 0 before it, 99 after */
+function fevDayN(G,k){const L=fevOf(G,k),W=fevWin(k,L&&L.yr),t=todayStr();return t<W.from?0:t>W.to?99:1+Math.round((new Date(t+"T00:00:00")-new Date(W.from+"T00:00:00"))/864e5);}
 const fevBig=k=>todayStr()===fevWin(k).big;
 let FEST_P=null;
 function festLoad(){if(typeof FXG!=="undefined")return Promise.resolve(1);if(FEST_P)return FEST_P;if(typeof window==="undefined"||!window.MTM_JS)return Promise.reject(new Error("no loader"));
   const l=window.LANG;FEST_P=window.MTM_JS((l==="en"?"fest-en.js":l==="ja"?"fest-ja.js":l==="zh"?"fest-zh.js":"fest.js")+"?v="+(window.MTM_BUILD||"")).then(()=>{if(typeof FXG==="undefined")throw new Error("fest.js did not run");return 1;},e=>{FEST_P=null;throw e;});return FEST_P;}
 function fevNew(G,k){G.ev=G.ev||{};const d=G.ev[k]&&G.ev[k].dress||{},y=+todayStr().slice(0,4);G.ev[k]=Object.assign({st:0,best:{},runs:{},seen:{},rw:{},won:0},G.ev[k]||{},{got:G.week||1,season:G.season||1,yr:todayStr()>fevWin(k,y).to?y+1:y,dress:d});return G.ev[k];}
-function fevOpen(k){if(!G||!FEV[k])return;festLoad().then(()=>{const L=fevOf(G,k)||fevNew(G,k);evTrack("fest_open",{k,first:L.seen.a?0:1,week:G.week,season:G.season||1});save();if(!L.seen.a)FXG.story(k,"a",()=>fevHub(k));else fevHub(k);})
-  .catch(e=>{console.warn("fest",e);toast("Could not open the event. Please try again.");});}
+function fevOpen(k){if(!G||!FEV[k])return;festLoad().then(()=>{const L=fevOf(G,k)||fevNew(G,k);evTrack("fest_open",{k,first:L.seen.a?0:1,day:fevDayN(G,k),st:L.st,week:G.week,season:G.season||1});save();if(!L.seen.a)FXG.story(k,"a",()=>fevHub(k));else fevHub(k);})
+  .catch(e=>{console.warn("fest",e);evTrack("fest_fail",{k,msg:String(e&&e.message||e).slice(0,120)});toast("Could not open the event. Please try again.");});}
 function fevHub(k){UI.modal={type:"fev",k};render();}
 UPG_MODAL.fev=m=>{if(typeof FXG==="undefined"){festLoad().then(()=>render()).catch(()=>{});return `<p class="center">Opening the event…</p>`;}return FXG.hub(m.k);};
 /* ---------- the letter: one per event and year, from somebody who has a part in it ---------- */
