@@ -532,7 +532,7 @@ const MORNING=()=>({n:"nar",t:"— The next morning —",bg:"camp",show:[]});
      N("A streak of green light drops into the middle of the ring. Nang Tani stands with her arms folded, her long hair spread across the ring."),TN("This spot is mine to haunt! You country bumpkins go haunt somewhere else!","angry"),
      MY("(…She's standing in front of us again)"),TN(`I'm not protecting you! I'm just territorial! … ${f.name}, I'll handle the little ones. You take that crazy horse.`,"angry_smile"),
      CHOOSE(`Cheer on ${f.name} against the Ma Bong ghost (dream fight)`,"Chant the Itipiso and let it play out")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"mabong",adj:.4,live,bg:"bg_ghost_ruin.webp"},win=>{S.stage=Math.max(S.stage,2);save();
+      ghDuel({fid:f.id,kind:"mabong",adj:.4,live},win=>{S.stage=Math.max(S.stage,2);save();
         ghPlay([N(win?"The Ma Bong ghost bolts out of camp, neighing all the way. The other three scatter after it.":"The Ma Bong ghost kicks the fighter flying, but Nang Tani charges in with her banana sheath until it bolts."),
           TN(win?"Hmph… not bad.":"See? Without me you'd all be done for.",win?"angry_smile":"angry"),
           TN("Don't think I helped you… but if you make enough merit next year, I might think about moving somewhere with a roof.","shy"),
@@ -561,7 +561,7 @@ const MORNING=()=>({n:"nar",t:"— The next morning —",bg:"camp",show:[]});
      {n:"npc",who:"Elder Phi Phong",t:"Sniff… three years this camp has been talking every ghost in the district out of haunting. Our good name is ruined! We settle it tonight. Win two bouts and we'll trouble you no more"},
      TN("Challenge accepted! The first fight goes to a fighter of this house. The second one's mine.","angry"),MY("(This time nobody needs to tell me… cheer as loud as I can)"),
      CHOOSE(`Cheer on ${f.name} against the krasue (dream fight)`,"Chant the Itipiso and let it play out")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"krasue",adj:.6,live,bg:"bg_ghost_ruin.webp"},win=>{w1=win;
+      ghDuel({fid:f.id,kind:"krasue",adj:.6,live},win=>{w1=win;
         ghPlay([N(win?`${f.name} sends the krasue spinning off over the rice fields`:`The krasue giggles; ${f.name} sinks to the canvas`),TN(win?"Brilliant! My turn now.":"Never mind… I'll win the second one back for you.",win?"smile":"angry"),
           CHOOSE("Cheer on Nang Tani against the Elder Phi Phong (dream fight)","Chant the Itipiso and let it play out")],()=>{const live2=UI.ghLive;UI.ghLive=null;
           ghDuel({fid:f.id,kind:"phiphong",adj:1,live:live2,tani:1,bg:"bg_ghost_ruin.webp"},win2=>{const both=w1&&win2;S.truce=win2?1:0;S.tb=clamp((S.tb||0)+(win2?6:2),0,ghCap(G));save();
@@ -764,9 +764,9 @@ function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b
     save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 Ghosts beaten: ${W.beat}/${n} · ฿${cash.toLocaleString()} · 💚 Closeness +${W.beat*2+(all?3:0)}${all?"":" · 🪷 Camp merit −3"}`),GMOFF(),MORNING(),
       N(`You receive ${W.beat*3+(all?4:0)} ghost cowries`),(all?C("Best night's sleep I've had all year… but why is every khanom tom at the shrine gone?"):N("The whole camp wakes up quietly. Nobody mentions last night's dream."))],()=>gnShop(done),{bg:"dream",look:"casual"});};
   const bout=()=>{const k=W.k,qid=foe(k),a=ghAlly(G,ref),rounds=k===n-1?3:2,clean=()=>{delete G.F[qid];delete G.F[a];};
-    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:"dream",look:"casual"});};
+    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:W.k===n-1?"ghost_banyan":"dream",look:"casual"});};
     if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x3a7e)+gameWeek(G)*19+k,rounds);after(dmWinFrom(F)==="A");return;}
-    const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"gnight",rounds,ev:1,dream:1,ctrl:true,waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:"bg_ghost_banyan.webp"};ghCtrlToast(bk);
+    const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"gnight",rounds,ev:1,dream:1,ctrl:true,waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:k===n-1?"bg_ghost_banyan.webp":"bg_dream.webp"};ghCtrlToast(bk);
     try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF,win=!!(F&&F.result&&F.result.win==="A");if(F){W.hp=Math.min(100,Math.round(F.A.hp)+18);W.sta=Math.min(100,Math.round(F.A.sta)+25);}after(win);});};
   ghPlay(intro,()=>bout(),{bg:"dream_room",look:"casual"});}
 {const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended){const S=ghSt(G);if(ghWaveDue(G)&&gameWeek(G)-(S.lastAny??-99)>=GH_GAP){S.lastAny=gameWeek(G);ghWave(done);return true;}}}catch(e){console.error("ghost wave",e);}return false;};}
@@ -867,7 +867,7 @@ function gnFirst(done){const S=gnSt(G),f=gnRef(G);if(!f){done();return;}S.last=g
     {choice:[{t:`${f.name} will try her strength against Nang Tani`,fx:()=>{W.go=1;}},{t:"Apologise to Nang Tani and go back to sleep",fx:()=>{W.go=0;}}]}],()=>{if(W.go)ghDuel({fid:f.id,kind:"tani",adj:-2,live:1},end);else end(null);},{bg:"dream_room",look:"casual"});}
 
 /* ---------- a ghost night ---------- */
-const GN_IN=["Three dogs next door howl together, then not a sound. In the dream a ring stands under a great banyan","Two in the morning. There is a smell of incense nobody lit. In the dream you stand beside a ring under the banyan","A cold wind blows through the banana trees though every window is shut. Under the banyan the ring lights come on one by one"];
+const GN_IN=["Three dogs next door howl together, then not a sound. In the dream a ring stands in the middle of a banana grove","Two in the morning. There is a smell of incense nobody lit. In the dream you stand beside a ring in the banana grove","A cold wind blows through the banana trees though every window is shut. In the grove the ring lights come on one by one"];
 const GN_GO=["Here comes another. You take my corner","This camp already has a spirit. Who said you could come in?","I'm just getting hungry. Let's finish this and go to the market"];
 const GN_W=["Off you go! And tell the others this place is guarded","Hee hee, I got better again. Did you see?","You're not bad in a corner"],GN_L=["It was stronger than I thought. Feed me first next time","I just slipped! …Don't tell anyone","Remember its trick. Next time we pay it back"];
 /* one bout of hers: live with the player in the corner, or decided while he sleeps on */
@@ -882,9 +882,9 @@ function gnGain(S,win,F,x){const l0=gnLv(G)[0],E=gnE(G),ko=win&&F&&F.result&&/KO
 function gnNight(done){const S=gnSt(G),k=S.nk,wd=S.wd!=null?GH_WANDER[S.wd]:null,nm=wd?wd[1]:GH_NAME[k],kn=(S.kn[k]||0)>0,W={live:1};(S.ogSeen=S.ogSeen||{})[k]=G.season||1;
   ghPlay([N(pk(GN_IN)),{n:"npc",who:nm,t:wd?wd[2]:GH_SOUND[k]},TN(pk(GN_GO),"angry_smile"),...(kn?[N(`Kru Daeng's ghost book: ${GN[k].tip}`)]:[]),
     {choice:[{t:"Stand in Nang Tani's corner",fx:()=>{W.live=1;}},{t:"Sleep on and let Nang Tani handle it",fx:()=>{W.live=0;}}]}],()=>
-    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_ghost_banyan.webp"},(win,F)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
-      ghPlay([TN(pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"ghost_banyan",look:"casual"});}),{bg:"ghost_banyan",look:"casual"});}
-TIER.gnight={...TIER.dream,name:"Ghost night"};TIER_BG.gnight="bg_ghost_banyan.webp";BGIMG.ghost_banyan="bg_ghost_banyan.webp";BGIMG.ghost_ruin="bg_ghost_ruin.webp";
+    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_dream.webp"},(win,F)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
+      ghPlay([TN(pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"dream",look:"casual"});}),{bg:"dream",look:"casual"});}
+TIER.gnight={...TIER.dream,name:"Ghost night"};TIER_BG.gnight="bg_dream.webp";BGIMG.ghost_banyan="bg_ghost_banyan.webp";BGIMG.ghost_ruin="bg_ghost_ruin.webp";
 
 /* ---------- three wins: what still ties it here ---------- */
 const GN_KNOT={
@@ -893,8 +893,8 @@ const GN_KNOT={
  mabong:{who:"Phi Ma Bong",a:["I promised a girl I'd reach her before dawn… so I run every night, and I've never once made it","She must have been so angry with me"],o:"The abbot told me about an old woman who made merit on every holy day of her life, for a sweetheart who never arrived",z:["……She was waiting for me? She wasn't angry?","Neigh… so I can stop running now?"]},
  phiphong:{who:"Phi Phong",a:["This light was never meant to scare anyone. I'm looking for something… my wedding ring fell in the ditch by your camp","I've been searching with this light for decades"],o:"Tomorrow the whole camp will climb down and look for it",z:["Sniff… I'm not crying. My nose is always like this","The gold hasn't faded at all… thank you. From now on I'll light the way when you lose things"]}};
 function gnFree(k,done){const S=gnSt(G),X=GN_KNOT[k],n=t=>({n:"npc",who:X.who,t});S.fr[k]=G.season||1;S.merit=clamp(S.merit+6,0,GH_MAX);S.tb=clamp((S.tb||0)+2,0,ghCap(G));gnPlan(G);save();
-  ghPlay([N(`${X.who} doesn't run off this time, but sits down beside the ring`),MY("Is something still holding you here?"),...X.a.map(n),{choice:[{t:X.o,then:[]},{t:"Put your palms together and share your merit",then:[N("You put your palms together. Nang Tani does the same. For the first time it is perfectly quiet under the banyan")]}]},...X.z.map(n),TN("You… can't chase a ghost off to save your life. You only know how to invite them in","shy"),
-    N(`${X.who} has given up haunting and opened a stall at the 3 a.m. ghost market instead · camp merit +6`)],done,{bg:"ghost_banyan",look:"casual"});}
+  ghPlay([N(`${X.who} doesn't run off this time, but sits down beside the ring`),MY("Is something still holding you here?"),...X.a.map(n),{choice:[{t:X.o,then:[]},{t:"Put your palms together and share your merit",then:[N("You put your palms together. Nang Tani does the same. For the first time the whole banana grove is perfectly quiet")]}]},...X.z.map(n),TN("You… can't chase a ghost off to save your life. You only know how to invite them in","shy"),
+    N(`${X.who} has given up haunting and opened a stall at the 3 a.m. ghost market instead · camp merit +6`)],done,{bg:"dream",look:"casual"});}
 
 /* ---------- the big one, once a year, the night Lent ends ---------- */
 const GN_BOSS=[["krahang","mabong","Old Krahang of the Temple Yard","I was circling this temple before your great-grandfather was born"],["mabong","krasue","Red-Eyed Ma Bong","My hooves are heard in seven villages. There's nowhere to run"],["krasue","phiphong","The Thousand-Year Krasue","I was floating above that pagoda before there was a pagoda"],["phiphong","krahang","Phi Phong the Field-Burner","Tonight my nose will light up the whole field"]];
@@ -1116,5 +1116,23 @@ EVENTS.push(
   C("……This evening I'll bring her a glass of red soda too. Tell her I'm grateful she looks after the camp."),
   N("That night there are two glasses of red soda at the shrine. One is yours. The other has a note in scrawled handwriting: “From Daeng.”"),
   TN("Your coach knew all along……?","shy"),TN("Most embarrassing thing in a hundred years! …But the red soda is good.","smile"),TSEND(6)]});
-try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
+/* v1.91.595 (Man: "the ghosts' lines after a fight" — a krahang was talking about his mother watching the live stream): every ghost has its own parting words, in the bubble over the ring.
+   chief = the last one of a procession · big_* = the once-a-year ones. The green banana grove (bg_dream) is the ordinary ghosts' ring, the red ones only for these two. */
+const GH_BUB={
+ krasue:{lose:["My hair's caught in the ropes! Somebody untangle me!","I'm nothing but a head! Wherever it lands, it's my face!","I give up! No hands to wai with, so a nod will have to do","My glow's gone out… lend me a torch to get home","Losing makes me hungry. Anything left in the camp kitchen?"],win:["Hee… hee… I don't have a single fist, and I still beat you","Kick as high as you like, you won't reach me. Hee hee","I won, so supper first. Which way's the kitchen?","Don't turn the lights on yet, I'm glowing so nicely"],draw:["A draw? Then I'll float right here until another night"]},
+ krahang:{lose:["There's a hole in my basket! How do I fly home tonight?","When the owner sees this torn basket, I'm dead all over again","Flap… flop… ow, I sprained a wing. Got any balm?","It was the wind! I lost my balance on my own, nothing to do with you","Where did I drop my pestle… let me get my things, I'll fly myself out"],win:["Flap flop! You never even saw me come off the roof, did you?","Two baskets and a pestle, and that was enough to beat you","I won! Tonight I'll fly a victory lap round the camp roof","Anyone got rice to winnow? I'm in a good mood, I'll do it free"],draw:["A draw… then first one onto the roof wins. Deal?"]},
+ mabong:{lose:["Neigh… my legs have gone. All four of them","I lost a shoe, or I'd never have lost!","Neigh! I ran past the ring, I didn't fall out of it","Fine, I lost. But in a race you'd never catch me","A handful of grass, please… I mean, a glass of water"],win:["Neigh! All you saw was my dust","One hoof was plenty. I never even used the other three","Learn to run first, then come and box a horse","Not a hair of my mane out of place. Look! Neigh!"],draw:["Neigh… a draw. Shall we race round the camp to settle it?"]},
+ phiphong:{lose:["Sniff… my nose! You hit the light switch!","Who turned a fan on my smell? That's not fair!","Fine, I lost. One bowl of pla ra to take home, though?","You held your breath the whole fight? …That hurts my feelings","Let me eat one frog first. I'll get up in a minute"],win:["Sniff… stings, doesn't it? Bring sunglasses next time","One whiff and your head was spinning? I hadn't even started","I won! Quick, bring out the pla ra!","My light's brighter than the ring's. See?"],draw:["A draw… sniff. Then we split the pla ra, half each"]},
+ chief:{lose:["Fall back! The whole procession, fall back!","A hundred years as ringleader, and tonight I lose in front of my gang"],win:["See that, gang? That's all this camp's guardian has got","Come on, the whole camp's ours to haunt tonight!"],draw:["A draw… anyone who tells is out of the procession"]},
+ big_krahang:{lose:["Hundreds of years circling this temple, and I never once touched the ground… until tonight"],win:["Look up again. That isn't a cloud. That's my wing"]},
+ big_mabong:{lose:["My hooves have gone quiet… seven villages will sleep soundly tonight"],win:["Run… I'll give you a head start"]},
+ big_krasue:{lose:["A thousand years, and tonight is the first time it hurt…"],win:["Don't close your eyes… that's exactly where I'll be"]},
+ big_phiphong:{lose:["Every light in the field has gone out… no one has ever done that"],win:["When you see a light out in the field, don't follow it… it's me"]},
+ big:{draw:["This isn't over… I can wait another hundred years"]},
+ tani:{lose:["You've creased my whole sabai! You're ironing it","My hair's a mess! Who taught you to box like that?"],win:["Hee hee, it only took one banana sheath","When you wake up, go and say sorry to my banana tree"],draw:["A draw? Then let's both get some sleep"]},
+ morphi:{lose:["Wait, wait, wait! Let me check the book first!","I only got one word of the chant wrong!","My pha khao ma is slipping! Time out, time out!"],win:["See that? Holy water from seven temples, the real thing!","I won! …I really did win, didn't I?"],draw:["A draw? Then I'll only charge half my fee"]}};
+{const _p=postBubble,last={};postBubble=function(op,res,seed){if(op&&op.grp==="ghost"){const big=op.gn&&op.gn.k2,k=big?"big_"+op.kind:/^boss_/.test(op.sprite||"")?"chief":op.kind,L=(GH_BUB[k]||{})[res]||(big?GH_BUB.big[res]:null);
+  if(L){let i=Math.abs(seed|0)%L.length;if(L.length>1&&last[k+res]===i)i=(i+1)%L.length;last[k+res]=i;return L[i];}}return _p.apply(this,arguments);};}
+
+try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,GH_BUB,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();

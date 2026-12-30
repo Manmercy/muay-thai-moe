@@ -1,12 +1,14 @@
 /* v1.91.567 (Man 28 Dec: "a popup that takes feedback, so people can send it from inside the game"). Same post box as the one in Settings (ONL.send → our private Discord room);
-   here it takes two taps: a face, what it is about, and words only if she feels like it. Asks by itself once per patch and device, a few weeks into the new version, on a quiet camp page.
+   here it takes two taps: a face, what it is about, and words only if she feels like it. v1.91.601 (Man 30 Dec: "a feedback popup every week"): asks by itself once every seven days on this device, after two weeks played in one sitting, on a quiet camp page.
    Any time else: "ส่งความเห็น" in the camp menu. */
-const FB_MOOD=[["heart","最高"],["s_smile","いい感じ"],["sweat","ふつう"],["dizzy","困った"]],FB_TAG=["試合","練習","ストーリー","人物","画面","バグ"];
-const FB_AFTER=3,fbSeen=v=>{try{if(v)localStorage.setItem("mtm_fbpop",v);return localStorage.getItem("mtm_fbpop")||"";}catch(e){return v||"x";}};
+const FB_MOOD=[["heart","最高"],["s_smile","いい感じ"],["sweat","ふつう"],["dizzy","困った"]],FB_TAG=["試合","練習","ストーリー","人物","四地方","ミニゲーム","画面","バグ"],FB_NO=[0,1,2,3,6,7,4,5]; /* FB_NO: the topic numbers in the stats stay as they were before the two new ones came in */
+/* what this device was last asked, and when; storage that cannot be read means never ask */
+const POP_DAY=864e5,popAt=(k,t)=>{try{if(t)localStorage.setItem(k,String(Math.round(t)));return +localStorage.getItem(k)||0;}catch(e){return Infinity;}},thDay=t=>Math.floor((t+7*36e5)/POP_DAY);
+const fbLast=()=>{let t=popAt("mtm_fbwk");if(!t){let old="";try{old=localStorage.getItem("mtm_fbpop")||"";}catch(e){}if(old)t=popAt("mtm_fbwk",Date.now()-4*POP_DAY);}return t;}; /* she was asked in the last patch: three more days first */
 const fbNew=()=>({m:-1,t:[],x:"",st:""});
 function fbPopHTML(){const f=UI.fbp=UI.fbp||fbNew();
   if(f.st==="ok")return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"送信しました"}</span><h2>ありがとうございます</h2></div></div><p class="wn2l">リンがノートに書きました。すべて読んでいます</p></div><div class="mfoot"><button class="btn primary" data-act="fbpclose">続ける ▸</button></div>`;
-  return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"リンの感想ノート"}</span><h2>遊んでみてどうですか？</h2></div></div>
+  return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"リンの感想ノート"}</span><h2>今週遊んでみて、どうでしたか？</h2></div></div>
     <div class="fbp-m" role="group" aria-label="気持ち">${FB_MOOD.map(([ic,n],i)=>`<button data-act="fbpm" data-v="${i}" aria-pressed="${f.m===i}">${PIC(ic)}<b>${n}</b></button>`).join("")}</div>
     <h3>何について？（複数可）</h3><div class="fbp-t">${FB_TAG.map((n,i)=>`<button data-act="fbpt" data-v="${i}" aria-pressed="${f.t.includes(i)}">${n}</button>`).join("")}</div>
     <textarea id="fbptext" maxlength="420" rows="3" placeholder="追加・修正してほしいこと（任意）" aria-label="開発チームへのメッセージ">${esc(f.x)}</textarea>
@@ -20,11 +22,28 @@ if(typeof ACT!=="undefined"){Object.assign(ACT,{fbpopen:()=>fbOpen(),
   fbpclose:()=>{UI.fbp=null;UI.modal=null;render();},
   fbpsend:async()=>{const f=UI.fbp;if(!f||f.st)return;const x=f.x.trim();if(f.m<0&&!x)return;f.st="go";render();
     const r=await ONL.send(`${f.m>=0?`[${FB_MOOD[f.m][1]}] `:""}${f.t.map(i=>"#"+FB_TAG[i]).join(" ")}${x?`\n${x}`:""}`.trim());
-    if(UI.fbp!==f)return;f.st=r==="ok"?"ok":"";if(r==="ok"){try{window.MTM_STATS&&MTM_STATS.track("feedback_sent",{mood:f.m,topics:f.t.join(","),text:!!x});AU.sfx&&AU.sfx("level");}catch(e){}}else toast(r==="slow"?"少し待ってからもう一度送ってください":"送信できませんでした。文章は残っています、もう一度お試しください");render();}});}
+    if(UI.fbp!==f)return;f.st=r==="ok"?"ok":"";if(r==="ok"){try{window.MTM_STATS&&MTM_STATS.track("feedback_sent",{mood:f.m,topics:f.t.map(i=>FB_NO[i]).join(","),text:!!x});AU.sfx&&AU.sfx("level");}catch(e){}}else toast(r==="slow"?"少し待ってからもう一度送ってください":"送信できませんでした。文章は残っています、もう一度お試しください");render();}});}
 if(typeof document!=="undefined"){document.addEventListener("input",e=>{const f=UI.fbp;if(!f||!e.target||e.target.id!=="fbptext")return;f.x=e.target.value;const b=document.querySelector('[data-act="fbpsend"]');if(b)b.disabled=f.m<0&&!f.x.trim();});}
-/* once per patch: three weeks after this camp first woke up in it */
-function fbTick(){if(typeof G==="undefined"||!G||G.ended||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home"||typeof onStage==="function"&&onStage())return;
-  if(fbSeen()===PATCH.id)return;const w=gameWeek(G);if(!G.fbw||G.fbw[0]!==PATCH.id){G.fbw=[PATCH.id,w];return;}
-  if(w<G.fbw[1]+FB_AFTER||w<6||(G.newsSeen&&G.newsSeen!==PATCH.id))return;fbSeen(PATCH.id);fbOpen();}
+/* v1.91.601 (Man 30 Dec: "the last one or two days before the prizes, ask people to send their camp card from inside the game"): the show-off event takes cards until XSHOW_END (campcard.js), the draw is the day after.
+   In its last two days a camp that has not sent one is asked once a day; the picture is her own camp right now and one tap sends it. A later event only needs new XSHOW dates */
+const XLC_DAYS=2,xlcLeft=()=>thDay(XSHOW_END-1)-thDay(Date.now()),xlcOn=()=>!!G&&!G.casual&&!G.trial&&!G.demo&&xshowOn()&&xlcLeft()<XLC_DAYS&&!(G.flags&&G.flags.xshow);
+function xlcHTML(){const S=UI.xlc=UI.xlc||{},F=G.flags||{},done=!!F.xshow,pic=`<div class="xlc-pic">${S.url?`<img src="${S.url}" alt="あなたのジムカード">`:""}</div>`;
+  if(done)return `<div class="wnew wn2 xlcp"><div class="wn2h"><img src="${faceSrc("coach")}" alt=""><div><span>${"ジム自慢イベント"}</span><h2>カード、受け取ったぞ</h2></div></div>${pic}<p class="wn2l">結果は1月5日。当選したらゲーム内でお知らせします</p></div><div class="mfoot"><button class="btn primary" data-act="xlcclose">続ける ▸</button></div>`;
+  return `<div class="wnew wn2 xlcp"><div class="wn2h"><img src="${faceSrc("coach")}" alt=""><div><span>${"ジム自慢イベント"}</span><h2>${xlcLeft()<1?"今日が最終日！":"明日が最終日！"}</h2></div></div>${pic}
+    <p class="wn2l">このジムカードを送ると、3つの賞が当たるチャンス。結果は1月5日${F.xcamp?"":`<br>${"送るとすぐ ✦130 もらえる"}`}</p><p class="wn2f">運営にだけ届きます。どこにも公開しません</p></div>
+    <div class="mfoot"><button class="btn ghost" data-act="xlcclose">あとで</button><button class="btn" data-act="xlcedit">カードを編集</button><button class="btn primary" data-act="xlcsend" ${xshowBusy||!S.url?"disabled":""}>${xshowBusy?"送信中…":"送る"}</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.xlast=xlcHTML;
+const popT=(n,o)=>{try{window.MTM_STATS&&MTM_STATS.track(n,o||{});}catch(e){}};
+function xlcOpen(){ccSnapTake();const S=UI.xlc={};UI.modal={type:"xlast"};render();popT("xcard_last_open",{left:xlcLeft()});
+  ccPNG(0).then(im=>{const c=document.createElement("canvas");c.width=420;c.height=Math.round(420*im.height/im.width);c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.url=c.toDataURL("image/png");if(UI.xlc===S&&UI.modal&&UI.modal.type==="xlast")render();}).catch(()=>{});}
+if(typeof ACT!=="undefined")Object.assign(ACT,{xlcclose:()=>{popT("xcard_last",{how:G.flags&&G.flags.xshow?"sent":"later"});UI.xlc=null;UI.modal=null;render();},
+  xlcedit:()=>{popT("xcard_last",{how:"edit"});UI.xlc=null;UI.modal=null;ACT.showcase({});},
+  xlcsend:async()=>{if(xshowBusy)return;await xshowSend();if(G.flags&&G.flags.xshow)popT("xcard_last",{how:"send"});}});
+/* the two that open by themselves share one watch: only on a quiet camp page, and never both on the same day */
+let popSit=null;
+function fbTick(){if(typeof G==="undefined"||!G||G.ended||G.trial||G.demo||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home"||typeof onStage==="function"&&onStage()||(G.newsSeen&&G.newsSeen!==PATCH.id))return;
+  const w=gameWeek(G),now=Date.now();if(!popSit||popSit.s!==UI.slot||w<popSit.w)popSit={s:UI.slot,w};
+  if(w>=4&&xlcOn()&&thDay(popAt("mtm_xlast"))!==thDay(now)){if(popAt("mtm_xlast",now)===Infinity)return;xlcOpen();return;}
+  if(w<6||w<popSit.w+2||now-fbLast()<7*POP_DAY||thDay(popAt("mtm_xlast"))===thDay(now))return;if(popAt("mtm_fbwk",now)===Infinity)return;fbOpen();popT("feedback_open",{from:"weekly"});}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")fbTick();}catch(e){}},5000);
 if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=function(){return _h.apply(this,arguments).replace(/(<div class="cmenu" role="menu">)/,m=>m+`<button class="btn sm" data-act="fbpopen">${PIC("envo")} 感想を送る</button>`);};}

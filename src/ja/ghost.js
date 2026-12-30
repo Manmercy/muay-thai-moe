@@ -532,7 +532,7 @@ const MORNING=()=>({n:"nar",t:"― 次の日の朝 ―",bg:"camp",show:[]});
      N("緑の光がリングの真ん中に割って入った。ナーン・ターニーが腕を組んで立ち、長い髪がリングいっぱいに広がる"),TN("ここで金縛りにするのは、わらわだけの権利だよ！田舎者はよそでやりな！","angry"),
      MY("（…また、ぼくたちの前に立ってくれた）"),TN(`かばってなどおらぬ！縄張りを譲りたくないだけさ！…${f.name}、小さいのはわらわが片づける。そなたはあの馬を頼むよ`,"angry_smile"),
      CHOOSE(`応援する：${f.name}対ピーマーボン（夢の中の試合）`,"お経を唱えて、結果だけ見る")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"mabong",adj:.4,live,bg:"bg_ghost_ruin.webp"},win=>{S.stage=Math.max(S.stage,2);save();
+      ghDuel({fid:f.id,kind:"mabong",adj:.4,live},win=>{S.stage=Math.max(S.stage,2);save();
         ghPlay([N(win?"ピーマーボンはヒヒーンといななきながらジムの外へ逃げていった。残りの三人も、散り散りに後を追う":"ピーマーボンに選手が蹴り飛ばされた。でもナーン・ターニーが飛び込み、バナナの葉でたたいて追い払ってくれた"),
           TN(win?"ふん…まあまあだね":"ほらね。わらわがおらねば、そなたたちは危なかったよ",win?"angry_smile":"angry"),
           TN("助けたと思うでないよ…だが来年、そなたたちが十分に功徳を積んだら、屋根のあるところに移るのを考えてもよいがね","shy"),
@@ -561,7 +561,7 @@ const MORNING=()=>({n:"nar",t:"― 次の日の朝 ―",bg:"camp",show:[]});
      {n:"npc",who:"ピーポーンの長老",t:"くんくん…この三年、このジムのせいで地区じゅうの幽霊が人を脅かすのをやめた。面目丸つぶれだ！今夜決着をつける。二試合勝てば、もう騒がせはしない"},
      TN("受けて立つよ！一試合目はこの家の選手、二試合目はわらわじゃ","angry"),MY("（今度は言われるまでもない…声の限り応援するだけ）"),
      CHOOSE(`応援する：${f.name}対クラスー（夢の中の試合）`,"お経を唱えて、結果だけ見る")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"krasue",adj:.6,live,bg:"bg_ghost_ruin.webp"},win=>{w1=win;
+      ghDuel({fid:f.id,kind:"krasue",adj:.6,live},win=>{w1=win;
         ghPlay([N(win?`${f.name}の一撃で、クラスーはくるくる回りながら田んぼの向こうへ飛んでいった`:`クラスーはクスクス笑った。${f.name}はリングの真ん中に崩れ落ちた`),TN(win?"見事だよ！次はわらわの番だね":"気にするでない…次の試合で、わらわが取り返してあげる",win?"smile":"angry"),
           CHOOSE("ナーン・ターニー対ピーポーンの長老を応援する（夢の中の試合）","お経を唱えて、結果だけ見る")],()=>{const live2=UI.ghLive;UI.ghLive=null;
           ghDuel({fid:f.id,kind:"phiphong",adj:1,live:live2,tani:1,bg:"bg_ghost_ruin.webp"},win2=>{const both=w1&&win2;S.truce=win2?1:0;S.tb=clamp((S.tb||0)+(win2?6:2),0,ghCap(G));save();
@@ -764,9 +764,9 @@ function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b
     save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 追い払った幽霊 ${W.beat}/${n}人 · ฿${cash.toLocaleString()} · 💚 親密度 +${W.beat*2+(all?3:0)}${all?"":" · 🪷 ジムの功徳 −3"}`),GMOFF(),MORNING(),
       N(`幽霊の貝銭を獲得：${W.beat*3+(all?4:0)}枚`),(all?C("ゆうべは今年いちばんよく眠れた…でも、祠の団子がきれいになくなってるのはなんでだ"):N("ジムのみんなは静かに起きてきた。ゆうべの夢のことは、誰も口にしなかった"))],()=>gnShop(done),{bg:"dream",look:"casual"});};
   const bout=()=>{const k=W.k,qid=foe(k),a=ghAlly(G,ref),rounds=k===n-1?3:2,clean=()=>{delete G.F[qid];delete G.F[a];};
-    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:"dream",look:"casual"});};
+    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:W.k===n-1?"ghost_banyan":"dream",look:"casual"});};
     if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x3a7e)+gameWeek(G)*19+k,rounds);after(dmWinFrom(F)==="A");return;}
-    const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"gnight",rounds,ev:1,dream:1,ctrl:true,waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:"bg_ghost_banyan.webp"};ghCtrlToast(bk);
+    const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"gnight",rounds,ev:1,dream:1,ctrl:true,waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:k===n-1?"bg_ghost_banyan.webp":"bg_dream.webp"};ghCtrlToast(bk);
     try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF,win=!!(F&&F.result&&F.result.win==="A");if(F){W.hp=Math.min(100,Math.round(F.A.hp)+18);W.sta=Math.min(100,Math.round(F.A.sta)+25);}after(win);});};
   ghPlay(intro,()=>bout(),{bg:"dream_room",look:"casual"});}
 {const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended){const S=ghSt(G);if(ghWaveDue(G)&&gameWeek(G)-(S.lastAny??-99)>=GH_GAP){S.lastAny=gameWeek(G);ghWave(done);return true;}}}catch(e){console.error("ghost wave",e);}return false;};}
@@ -867,7 +867,7 @@ function gnFirst(done){const S=gnSt(G),f=gnRef(G);if(!f){done();return;}S.last=g
     {choice:[{t:`${f.name}がナーン・ターニーと力試し`,fx:()=>{W.go=1;}},{t:"ナーン・ターニーに謝って、寝直す",fx:()=>{W.go=0;}}]}],()=>{if(W.go)ghDuel({fid:f.id,kind:"tani",adj:-2,live:1},end);else end(null);},{bg:"dream_room",look:"casual"});}
 
 /* ---------- a ghost night ---------- */
-const GN_IN=["隣の犬が三匹そろって遠吠えし、ぴたりと止んだ。夢の中、大きなガジュマルの下にリングが立っている","午前2時。誰も焚いていない線香の匂い。夢の中、あなたはガジュマルの下のリング脇に立っている","窓は全部閉まっているのに、冷たい風がバナナの葉を揺らす。ガジュマルの下で、リングの灯りがひとつずつともっていく"];
+const GN_IN=["隣の犬が三匹そろって遠吠えし、ぴたりと止んだ。夢の中、バナナ林の真ん中にリングが立っている","午前2時。誰も焚いていない線香の匂い。夢の中、あなたはバナナ林のリング脇に立っている","窓は全部閉まっているのに、冷たい風がバナナの葉を揺らす。林の中で、リングの灯りがひとつずつともっていく"];
 const GN_GO=["また一匹来た。おまえはわたしのセコンドだ","このジムにはもう主がいる。誰の許しで入った？","ちょうど腹が減った。さっさと片づけて市へ行こう"];
 const GN_W=["失せろ！仲間にも言っておけ、ここには番がいるとな","ひひっ、また強くなった。見たか？","なかなかいい指示だったぞ"],GN_L=["思ったより強かった。次は先に食べ物を供えておくれ","滑っただけだ！…誰にも言うなよ","あいつの小細工を覚えておけ。次は返してやる"];
 /* one bout of hers: live with the player in the corner, or decided while he sleeps on */
@@ -882,9 +882,9 @@ function gnGain(S,win,F,x){const l0=gnLv(G)[0],E=gnE(G),ko=win&&F&&F.result&&/KO
 function gnNight(done){const S=gnSt(G),k=S.nk,wd=S.wd!=null?GH_WANDER[S.wd]:null,nm=wd?wd[1]:GH_NAME[k],kn=(S.kn[k]||0)>0,W={live:1};(S.ogSeen=S.ogSeen||{})[k]=G.season||1;
   ghPlay([N(pk(GN_IN)),{n:"npc",who:nm,t:wd?wd[2]:GH_SOUND[k]},TN(pk(GN_GO),"angry_smile"),...(kn?[N(`クルー・デーンの幽霊帳：${GN[k].tip}`)]:[]),
     {choice:[{t:"ナーン・ターニーのセコンドにつく",fx:()=>{W.live=1;}},{t:"寝直して、ナーン・ターニーに任せる",fx:()=>{W.live=0;}}]}],()=>
-    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_ghost_banyan.webp"},(win,F)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
-      ghPlay([TN(pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"ghost_banyan",look:"casual"});}),{bg:"ghost_banyan",look:"casual"});}
-TIER.gnight={...TIER.dream,name:"幽霊の夜"};TIER_BG.gnight="bg_ghost_banyan.webp";BGIMG.ghost_banyan="bg_ghost_banyan.webp";BGIMG.ghost_ruin="bg_ghost_ruin.webp";
+    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_dream.webp"},(win,F)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
+      ghPlay([TN(pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"dream",look:"casual"});}),{bg:"dream",look:"casual"});}
+TIER.gnight={...TIER.dream,name:"幽霊の夜"};TIER_BG.gnight="bg_dream.webp";BGIMG.ghost_banyan="bg_ghost_banyan.webp";BGIMG.ghost_ruin="bg_ghost_ruin.webp";
 
 /* ---------- three wins: what still ties it here ---------- */
 const GN_KNOT={
@@ -893,8 +893,8 @@ const GN_KNOT={
  mabong:{who:"ピーマーボン",a:["ある娘に、夜明け前に行くと約束した…だから毎晩走っているが、一度も間に合わない","きっと、ひどく怒っているだろう"],o:"ルアンポーが話していました。たどり着けなかった恋人のために、仏日ごとに一生、徳を積み続けたおばあさんがいたと",z:["……待っていてくれたのか。怒ってなかったのか","ヒヒーン…もう走らなくていいんだな？"]},
  phiphong:{who:"ピーポーン",a:["この光は人を脅かすためじゃない。探し物だ…結婚指輪を、このジムの脇の溝に落とした","何十年も照らして探している"],o:"明日、ジムのみんなで探しに下ります",z:["くんくん…泣いてないぞ。鼻がもともとこうなんだ","金の色はあの日のままだ…ありがとうよ。今度はおまえたちの探し物を照らしてやろう"]}};
 function gnFree(k,done){const S=gnSt(G),X=GN_KNOT[k],n=t=>({n:"npc",who:X.who,t});S.fr[k]=G.season||1;S.merit=clamp(S.merit+6,0,GH_MAX);S.tb=clamp((S.tb||0)+2,0,ghCap(G));gnPlan(G);save();
-  ghPlay([N(`${X.who}はいつものように逃げず、リングのそばに腰を下ろした`),MY("まだ何か、心残りがあるんですか"),...X.a.map(n),{choice:[{t:X.o,then:[]},{t:"手を合わせ、慈しみの心を送る",then:[N("あなたが手を合わせると、ナーン・ターニーも続いた。ガジュマルの下が、初めて静まり返る")]}]},...X.z.map(n),TN("おまえは…幽霊を追い払えないんだな。招き入れることしかできない","shy"),
-    N(`${X.who}は人を脅かすのをやめ、午前3時の幽霊市に店を出した · 功徳 +6`)],done,{bg:"ghost_banyan",look:"casual"});}
+  ghPlay([N(`${X.who}はいつものように逃げず、リングのそばに腰を下ろした`),MY("まだ何か、心残りがあるんですか"),...X.a.map(n),{choice:[{t:X.o,then:[]},{t:"手を合わせ、慈しみの心を送る",then:[N("あなたが手を合わせると、ナーン・ターニーも続いた。バナナ林が、初めて静まり返る")]}]},...X.z.map(n),TN("おまえは…幽霊を追い払えないんだな。招き入れることしかできない","shy"),
+    N(`${X.who}は人を脅かすのをやめ、午前3時の幽霊市に店を出した · 功徳 +6`)],done,{bg:"dream",look:"casual"});}
 
 /* ---------- the big one, once a year, the night Lent ends ---------- */
 const GN_BOSS=[["krahang","mabong","境内の老クラハン","おまえの曾祖父が生まれる前から、この寺の上を飛んでいるのだ"],["mabong","krasue","赤目のマーボン","わが蹄の音は七つの村に響く。逃げ場はないぞ"],["krasue","phiphong","千年クラスー","この仏塔が建つ前から、わたしはその上を漂っていた"],["phiphong","krahang","野を照らすピーポーン","今夜はこの鼻で野原じゅうを照らしてやる"]];
@@ -1116,5 +1116,23 @@ EVENTS.push(
   C("……夕方、ワシも赤いジュースを一杯供えに行く。ジムを見守ってくれてありがとうと、伝えておいてくれ"),
   N("その夜の祠には、赤いジュースが二杯あった。一杯はあなたの、もう一杯には走り書きの紙。「デーンより」"),
   TN("そなたの先生は、ずっと知っておったのかえ……","shy"),TN("この百年でいちばん恥ずかしいよ！…だが、ジュースはおいしいね","smile"),TSEND(6)]});
-try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
+/* v1.91.595 (Man: "the ghosts' lines after a fight" — a krahang was talking about his mother watching the live stream): every ghost has its own parting words, in the bubble over the ring.
+   chief = the last one of a procession · big_* = the once-a-year ones. The green banana grove (bg_dream) is the ordinary ghosts' ring, the red ones only for these two. */
+const GH_BUB={
+ krasue:{lose:["髪がロープに絡まった！誰か、ほどいてちょうだい！","わたしには頭しかないのよ。どこに当たっても顔じゃない！","降参、降参。合わせる手がないから、うなずくだけで勘弁してね","光が消えちゃった…帰り道に懐中電灯を貸してちょうだい","負けたらお腹がすいた。ジムの台所に何か残ってない？"],win:["くすくす…拳ひとつないのに、勝っちゃった","どんなに高く蹴っても届かないわよ。くすくす","勝ったから、先にご飯ね。台所はどっち？","まだ明かりをつけないで。いま、きれいに光ってるんだから"],draw:["引き分け？じゃあ、ここに浮かんで次の夜を待つわ"]},
+ krahang:{lose:["ざるに穴があいた！今夜どうやって飛んで帰ればいいんだ","持ち主に破れたざるを見られたら、もう一回死ぬことになる","バサ…バサ…いてて、羽をひねった。軟膏はないか","風のせいだ！勝手にふらついただけで、おまえは関係ない","杵をどこに落としたかな…荷物をまとめたら、自分で飛んで帰るよ"],win:["バサバサ！屋根から降りるところも見えなかったろ","ざる二枚と杵一本、それだけで勝ったぞ","勝った！今夜はジムの屋根の上を一周飛んで見せてやる","ふるう米はないか？機嫌がいいから、ただでやってやる"],draw:["引き分けか…じゃあ、先に屋根に着いたほうが勝ちでどうだ"]},
+ mabong:{lose:["ヒヒン…脚に力が入らない。四本ともだ","蹄鉄がひとつ外れたんだ。でなきゃ負けてない！","ヒヒーン！リングを走りすぎただけだ。落ちたんじゃない","負けでいい。でも駆けっこなら、絶対に追いつけないぞ","草をひと握り…いや、水を一杯くれ"],win:["ヒヒーン！土ぼこりしか見えなかったろ","蹄ひとつで十分だ。あと三つは使ってもいない","まず走る練習をしてこい。馬と戦うのはそれからだ","たてがみも乱れてない。見ろよ、ヒヒーン！"],draw:["ヒヒン…引き分けか。ジムを一周走って決着をつけるか？"]},
+ phiphong:{lose:["くんくん…鼻が！明かりのスイッチに当たったぞ！","誰だ、扇風機で匂いを飛ばしたのは！ずるいぞ！","負けでいい。でも、発酵魚を一杯もらって帰るぞ","試合中ずっと息を止めてたのか…傷つくなあ","カエルを一匹食わせてくれ。そしたら自分で起きる"],win:["くんくん…まぶしいだろ。次はサングラスを持ってこい","匂いだけでくらっときたろ。まだ力も出してないぞ","勝った！早く発酵魚でお祝いだ！","リングの照明より明るいだろ、な？"],draw:["引き分け…くんくん。じゃあ発酵魚は半分こだ"]},
+ chief:{lose:["退け！行列ごと退け！","親玉になって百年、手下の前で負けたのは今夜が初めてだ"],win:["見たか、手下ども。このジムの主もこの程度だ","行くぞ、今夜はジムじゅう脅かし放題だ！"],draw:["引き分けか…言いふらしたやつは行列から追い出すぞ"]},
+ big_krahang:{lose:["何百年もこの寺の上を飛んできて、地に落ちたことは一度もなかった…今夜までは"],win:["よく見上げてみろ。あれは雲ではない。わが翼だ"]},
+ big_mabong:{lose:["蹄の音が止んだ…今夜は七つの村がぐっすり眠れるだろう"],win:["走れ…先に行かせてやる"]},
+ big_krasue:{lose:["この千年で、痛みを知ったのは今夜が初めて…"],win:["目を閉じないことね…わたしはそこにいるから"]},
+ big_phiphong:{lose:["野原の火がすべて消えた…こんなことは初めてだ"],win:["野原に明かりが見えても、ついてくるな…それはわれだ"]},
+ big:{draw:["まだ終わっていない…もう百年でも待てる"]},
+ tani:{lose:["わらわのサバイがしわくちゃだよ！アイロンをかけておくれ","髪がめちゃくちゃだよ！誰にそんな戦い方を習ったのだい"],win:["ひひっ、バナナの葉一枚で十分だったね","目が覚めたら、わらわの木に謝っておくれよ"],draw:["引き分けかい…なら今夜はお互い寝るとしよう"]},
+ morphi:{lose:["待て待て待て！先に教本を見せてくれ！","呪文をひと言間違えただけだ！","腰布が落ちる！待った、待った！"],win:["見たか！七つの寺の聖水は本物だ！","勝った！…本当に勝ったんだよな？"],draw:["引き分けか…なら謝礼は半額でいい"]}};
+{const _p=postBubble,last={};postBubble=function(op,res,seed){if(op&&op.grp==="ghost"){const big=op.gn&&op.gn.k2,k=big?"big_"+op.kind:/^boss_/.test(op.sprite||"")?"chief":op.kind,L=(GH_BUB[k]||{})[res]||(big?GH_BUB.big[res]:null);
+  if(L){let i=Math.abs(seed|0)%L.length;if(L.length>1&&last[k+res]===i)i=(i+1)%L.length;last[k+res]=i;return L[i];}}return _p.apply(this,arguments);};}
+
+try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,GH_BUB,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();

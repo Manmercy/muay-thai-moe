@@ -1298,7 +1298,7 @@ const DAENG_COST=[0,15000,30000];
 function facTotal(G){return Object.keys(FACILITIES).filter(k=>!FACILITIES[k].prot).reduce((s,k)=>s+(G.fac[k]||0),0)+(G.fac.daeng-1);}
 /* v1.91.497 (Man): camp Lv.4–5 — upgrade steps plus reputation 40 / 60 (best reached, so a dip in fame never shrinks the camp) */
 /* v1.91.578 (Man, 29 Dec: "28 empty steps is odd"): 18 / 23 → 26 / 38 of the 51 steps, so each level costs about as much more as the camp earns by then; Lv.4–5 belong to Arc 4 (Lv.6–7 are kept for Arc 5, Lv.8–10 for Arc 6). A level already reached is never taken back */
-const CAMP_LV_ARC={4:{t:"参加四大区之战",ok:G=>!!G.region},5:{t:"击败第一位大区冠军",ok:G=>!!(G.region&&(G.region.cups||[]).length)||(G.honors||[]).some(h=>/^rg_/.test(h.kind||""))}};
+const CAMP_LV_ARC={4:{t:"参加四地区之战",ok:G=>!!G.region},5:{t:"击败第一位大区冠军",ok:G=>!!(G.region&&(G.region.cups||[]).length)||(G.honors||[]).some(h=>/^rg_/.test(h.kind||""))}};
 const campArcOk=(G,L)=>!CAMP_LV_ARC[L]||CAMP_LV_ARC[L].ok(G);
 /* people count too (Man: "the level is about buildings and people"): coaches + kids' teachers + corner team + the shop's seller */
 const CAMP_LV_TEAM=[0,0,0,0,6,9];
@@ -1328,7 +1328,7 @@ function studentCap(G){const ks=kidSeats(G);return Math.min(STU_MAX+ks,STU_MAX_K
 const REP_TIERS=[{min:0,n:"区里的小拳馆",p:"开始有名气"},{min:20,n:"在县里有名",p:"想学泰拳的人变多"},{min:40,n:"在府里有名",p:"出场费 +20% · 每位选手有3个比赛报价"},{min:60,n:"府级优秀拳馆",p:"赞助提高到 ฿2,500/周 · 出场费 +24%",lk:{t:"Arc 1 通关",ok:G=>typeof saArcOpen!=="function"||saArcOpen(G,2)}},{min:80,n:"闻名整个北部",p:"赞助 ฿4,000/周 · 出场费 +28% · 学员涌入",lk:{t:"进入 Arc 3",ok:G=>typeof saArcOpen!=="function"||saArcOpen(G,3)}},
  /* v1.91.596 (Man, 30 Dec: "fame should reach many systems and be capped by the arc"): a step above needs its part of the story — until then fame stops just under it.
     110 / 140 belong to Arc 4. To add an arc: put its steps here with their lk, their share in REP_MORE, and a scene (story.js fame110 / fame140) */
- {min:110,n:"闻名四大区",p:"地区行程费用 −10% · 商店销售 +10% · 酒店来当赞助商",lk:{t:"赢得第一座地区奖杯",ok:G=>CAMP_LV_ARC[5].ok(G)}},
+ {min:110,n:"闻名四地区",p:"地区行程费用 −10% · 商店销售 +10% · 酒店来当赞助商",lk:{t:"赢得第一座地区奖杯",ok:G=>CAMP_LV_ARC[5].ok(G)}},
  {min:140,n:"全国顶尖",p:"地区行程费用 −20% · 商店销售 +20% · 医院来当赞助商",lk:{t:"Arc 4 通关",ok:G=>typeof saArcDone==="function"&&(saArcDone(G,4)||rgAwOld(G))}},
  {min:170,n:"名扬海外",p:"",lk:{t:"Arc 5 · 即将开放",ok:()=>false}}];
 /* what the steps above the North add, on top of what fame itself does: purse, students, shop speed, regional travel, branches */
@@ -10269,7 +10269,7 @@ const THAI_IDS=["kati","mali","rin","ploy","fah"];
 // v1.91.48: sad + pout Thai-dress art — with THAI_XP on, every mood has its own picture and the casual-clothes guard is off
 const THAI_XP=true;const thaiSuf=m=>THAI_XP&&m==="sad"?"_sad":THAI_XP&&["pout","angry"].includes(m)?"_pout":["flustered","surprised","pout","sad","angry"].includes(m)?"_fl":"";
 const faceSrc=(id,mood,look)=>id==="q_kh_me"?`${ASSET}npc_khing_face.webp`:id==="q_tani_ally"&&typeof taniFace==="function"?taniFace():look==="xfun"&&typeof xfunArt==="function"&&xfunArt(id)?`${ASSET}${xfunArt(id)}_face.webp`:id==="coach"&&qCoachOn()?`${ASSET}${qCoachArt(mood)}_face.webp`:(id==="coach"&&typeof santaOn==="function"&&santaOn()?look="xmas":0,look==="xmas")&&typeof xmasArt==="function"&&xmasArt(id,mood)?`${ASSET}${xmasArt(id,mood)}_face.webp`:id==="prod_B"&&look==="train"&&typeof byFree==="function"&&byFree(G)?`${ASSET}npc_baiyok_train_face.webp`:id==="prod_B"?stand(id,look==="casual"||!look?"casual":look,mood).replace(/\.(png|webp)$/,"_face.webp"):look==="thai"&&THAI_IDS.includes(id)?`${ASSET}${id}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"webp":"webp"}`:id==="coach"?`${ASSET}coach_face.webp`:id==="pailin"?`${ASSET}${look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":mood==="sad"?"_sad":["angry","pout"].includes(mood)?"_pout":""}_face`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}_face`}.webp`:look&&look!=="fight"&&look!=="thai"?`${ASSET}${id}_${look}_face.${REGIONAL_IDS.includes(id)||id==="fah"&&look.startsWith("casual")||id==="kati"&&look==="casual_flustered"?"webp":"webp"}`:`${ASSET}${id}_${["happy","sad","flustered"].includes(mood)||REGIONAL_IDS.includes(id)&&["angry","surprised"].includes(mood)?mood:"happy"}_face.${REGIONAL_IDS.includes(id)?"webp":"webp"}`;
-const BGIMG={dm:"bg_dm.webp",boat:"bg_boat.webp",temple_dusk:"bg_temple_dusk.webp",amphawa_night:"bg_amphawa_night.webp",sea_day:"bg_sea_day.webp",gym_night:"bg_gym_night.webp",sunflower_stage:"bg_sunflower_stage.webp",reservoir:"bg_reservoir.webp",river_bike:"bg_river_bike.webp",rooftop_nan:"bg_rooftop_nan.webp",khaosoi:"bg_khaosoi.webp",river_dawn:"bg_river_dawn.webp",gang_hq:"bg_gang_hq.webp",gang_hideout:"bg_gang_hideout.webp",loy_ring:"bg_loy_ring.webp",market_morning:"bg_market_morning.webp",camp:"bg_camp.webp",night:"bg_camp_night.webp",bus:"bg_bus_rain.webp",letter:"bg_grandpa_letter.webp",fair:"bg_fair.webp",fair_ring:"bg_fair_fest.webp",fair_fest:"bg_fair_fest.webp",night_north:"bg_night_north.webp",grandma_home:"bg_grandma_home.webp",lecture_hall:"bg_lecture_hall.webp",conv_night:"bg_conv_night.webp",river_night:"bg_river_night.webp",backstage:"bg_backstage.webp",rooftop:"bg_rooftop.webp",nangtalung:"bg_nangtalung.webp",camp_day:"bg_camp_day.webp",home_baibua:"bg_home_baibua.webp",home_tabtim:"bg_home_tabtim.webp",home_chaba:"bg_home_chaba.webp",home_alicia:"bg_home_alicia.webp",phuket_beach:"bg_phuket_beach.webp",local:"bg_local.webp",district:"bg_district.webp",ring:"bg_local.webp",final:"bg_final.webp",hall:"bg_hall.webp",gym:null,gymdusk:"gym1.webp",food:"bg_food.webp",temple:"bg_temple.webp",cafe:"bg_cafe.webp",river:"bg_river.webp",market:"bg_market.webp",rooster:"bg_rooster.webp",farm:"bg_farm.webp",sea:"bg_sea.webp",mountain:"bg_mountain.webp",ayutthaya:"bg_ayutthaya.webp",amphawa:"bg_amphawa.webp",
+const BGIMG={dm:"bg_dm.webp",boat:"bg_boat.webp",temple_dusk:"bg_temple_dusk.webp",amphawa_night:"bg_amphawa_night.webp",sea_day:"bg_sea_day.webp",gym_night:"bg_gym_night.webp",sunflower_stage:"bg_sunflower_stage.webp",reservoir:"bg_reservoir.webp",river_bike:"bg_river_bike.webp",rooftop_nan:"bg_rooftop_nan.webp",khaosoi:"bg_khaosoi.webp",river_dawn:"bg_river_dawn.webp",gang_hq:"bg_gang_hq.webp",gang_hideout:"bg_gang_hideout.webp",loy_ring:"bg_loy_ring.webp",market_morning:"bg_market_morning.webp",camp:"bg_camp.webp",night:"bg_camp_night.webp",bus:"bg_bus_rain.webp",letter:"bg_grandpa_letter.webp",fair:"bg_fair.webp",fair_ring:"bg_fair_fest.webp",fair_fest:"bg_fair_fest.webp",night_north:"bg_night_north.webp",grandma_home:"bg_grandma_home.webp",lecture_hall:"bg_lecture_hall.webp",conv_night:"bg_conv_night.webp",river_night:"bg_river_night.webp",backstage:"bg_backstage.webp",rooftop:"bg_rooftop.webp",nangtalung:"bg_nangtalung.webp",camp_day:"bg_camp_day.webp",home_baibua:"bg_home_baibua.webp",home_tabtim:"bg_home_tabtim.webp",home_chaba:"bg_home_chaba.webp",home_alicia:"bg_home_alicia.webp",phuket_beach:"bg_phuket_beach.webp",local:"bg_local.webp",district:"bg_district.webp",ring:"bg_local.webp",final:"bg_final.webp",hall:"bg_hall.webp",gym:null,gymdusk:"hall1.webp",food:"bg_food.webp",temple:"bg_temple.webp",cafe:"bg_cafe.webp",river:"bg_river.webp",market:"bg_market.webp",rooster:"bg_rooster.webp",farm:"bg_farm.webp",sea:"bg_sea.webp",mountain:"bg_mountain.webp",ayutthaya:"bg_ayutthaya.webp",amphawa:"bg_amphawa.webp",
   /* v1.89.7: new scenes, ready to use */camp_night:"bg_camp_night.webp",camp_rain:"bg_camp_rain.webp",songkran:"bg_songkran.webp",newyear:"bg_newyear.webp",kitchen:"bg_kitchen.webp",hill:"bg_hill.webp",tvstudio:"bg_tvstudio.webp",live_corner:"bg_live_corner.webp",hospital:"bg_hospital.webp",vector_lab:"bg_vector_lab.webp",loy_night:"bg_loy_night.webp",xmas_school:"bg_xmas_school.webp",xmas_gate:"bg_xmas_gate.webp",xmas_lights:"bg_xmas_lights.webp",sportsday:"bg_sportsday.webp",dorm_room:"bg_dorm_room.webp"};
 /* v1.91.26 (Man): every SSR card has its own illustration — shown full-screen at its moment in the card story, viewable in the card's
    details once owned, and usable as the card face (G.cardArt[id]=1). at = the story line it appears on (it stays for the next line too). */
@@ -10337,8 +10337,8 @@ function fightBg(b){return b.bg||(b.tier==="beast"&&b.beast&&typeof QK!=="undefi
 
 /* v1.91.138 (Man): every scene shows where it happens — per-scene backgrounds read from where and when each scene takes place */
 const EV_BG={"kati_blue": "market_morning", "mali_flowers": "camp_day", "rin_flinch": "camp", "fah_hood": "market_morning", "ploy_quiet": "camp_day", "kati_why": "gymdusk", "first_loss": "backstage", "kati_ourcamp": "camp_day", "night_final": "gymdusk", "district_mid": "gymdusk", "storm": "camp_rain", "kati_knee": "camp", "daeng_past": "gymdusk", "me_photo": "letter", "ploy_ko40": "camp", "kati_overwork": "gymdusk", "rin_notebook": "camp", "bb_kati_55": "camp_rain", "bb_mali_55": "gymdusk", "bb_rin_55": "camp", "bb_ploy_55": "hall", "hs_rin_15": "camp", "hs_fah_12": "camp_rain", "hf_coach_letter": "letter", "bday_ploy": "newyear", "pet_cat": "camp_rain", "ploy_injury": "hospital", "by_leave": "market_morning", "y5_vector_contract": "camp", "vector_annual_letter": "letter", "ploy_surge": "gymdusk", "fah_surge": "hill", "xlh_pailin_1": "dorm_room", "y2_ploy_team": "camp", "rival_meet": "night_north", "coach_money": "gymdusk", "fame36": "camp_day", "fame60": "camp_day", "tiger_news": "camp", "tempt_mali": "kitchen", "tempt_rin": "cafe", "tempt_ploy": "night", "feud_mali_rin": "dorm_room", "hs_kati_12": "dorm_room", "hs_kati_15": "market_morning", "hs_mali_12": "camp_day", "hs_fah_30": "grandma_home", "mem_kati_bike": "camp_day", "mali_day1": "camp_day", "bday_kati": "songkran", "fest_newyear": "market", "fest_krathong": "camp_day", "pet_turtle": "market_morning", "petx_cat_rin": "kitchen", "bday_baibua": "loy_night", "bday_tabtim": "songkran", "bday_alicia": "newyear", "c_kati_fah": "night_north", "c_dinner": "night", "c3_trio_dinner": "night", "first_student": "camp_day", "rin_meet": "camp_day", "fah_night": "conv_night", "mali_family": "camp_day", "pre_qual": "camp", "new_sign": "camp_day", "up_full": "camp_day", "fame20": "camp_day", "fame50": "camp_day", "first_class": "camp_day", "debt_visit": "camp_day", "lv_val": "camp_day", "lv_hm2": "camp_day", "lv_hmr": "camp_day", "lv_hm3": "rooftop", "lv_hy_newyear": "rooftop", "open_day": "camp_day", "buyout": "camp_day", "tempt_kati": "dorm_room", "tempt_fah": "camp_day", "ploy_prefinal": "backstage", "fah_prefinal": "backstage", "sp_mali_share": "backstage", "fah_mali": "night_north", "bb_rin_20": "dorm_room", "bb_fah_20": "camp_day", "bb_fah_55": "grandma_home", "hs_kati_30": "camp_day", "hs_mali_25": "camp_day", "hs_rin_12": "dorm_room", "hs_rin_25": "lecture_hall", "hs_ploy_15": "river_night", "fah_trainer": "river_night", "hs_ploy_30": "hall", "sp_fah_respect": "camp_day", "rin_note": "camp_day", "poach": "camp_day", "year_open": "camp_day", "pet_dog": "camp_day", "pet_rooster": "camp_day", "petx_dog_mali": "camp_day", "petx_rooster_kati": "night", "petx_turtle_fah": "camp_day", "fah_join": "camp_day", "ploy_visit3": "camp_day", "y2_cross_fah_ploy": "gymdusk", "y2_fah_rooftop": "rooftop", "y5_vector_arrive": "camp_day", "vector_annual_return": "vector_lab", "drain_rooster": "market", "drain_banquet": "night", "drain_durian": "camp_day", "drain_flamingo": "camp_day", "camp_clean_day": "camp_day", "camp_open_house": "camp_day", "nai_color": "camp_day", "yt_intro_flood": "camp_day", "yt_flood_hit": "camp_rain", "yt_flood_end": "camp_day", "yt_intro_sponsor": "camp_day", "yt_intro_tourist": "camp_day", "xlh_pailin_2": "camp_day", "xl_join_prod_B": "camp_day", "xll_prod_B_0": "temple", "xll_prod_B_2": "dorm_room", "c_fah_ploy": "backstage", "c_fah_sulk": "fair_ring", "h_rooster": "camp_day", "h_kid": "camp_day", "d_tourists": "camp_day", "d_tiktok": "camp_day", "d_noodle": "kitchen", "d_poor_kid": "camp_day"};
-/* v1.91.578: Lv.4–5 have a modern hall now (the teak ones stay in a/ as gym4.webp, gym5.webp) */
-const gymPic=L=>`gym${L}${L>=4?"m":""}.webp`,gymBg=()=>{const L=G?campLevel(G):1;if(L>=5)try{if(["day","dawn","rain"].includes(campMood(G)))return "gym5m_day.webp";}catch(e){}return gymPic(L);}; /* v1.91.590: the Lv.5 hall follows the camp clock: morning light by day, the sunset from evening on */
+/* v1.91.600: the halls of Lv.1-4 are one family now (Codex, 30 Dec): everything stands off-centre like in Lv.1 so the speaker's head stays free on a phone, glass windows from Lv.2 on, richer each level; no Wing Chun dummy, this is a Muay Thai camp. The hall that was Lv.3 is Lv.4. The earlier ones stay in a/: gym1, gym3, gym4, gym4m, gym5 */
+const HALLS=["hall1.webp","gym2.webp","hall3.webp","hall4.webp","gym5m_day.webp"],gymPic=L=>HALLS[Math.max(1,Math.min(HALLS.length,L|0))-1],gymBg=()=>{const L=G?campLevel(G):1;if(L>=5)try{if(!["day","dawn","rain"].includes(campMood(G)))return "gym5m.webp";}catch(e){}return gymPic(L);}; /* Lv.5 keeps its pictures of v1.91.590 (morning, sunset) until the new Lv.5 is drawn */
 // v1.13 pixel icons — no emoji in the fight UI
 function pxIcon(rows,pal){const h=rows.length,w=rows[0].length;let r="";rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=="."&&pal[c])r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[c]}"/>`;}));
   return `<svg class="pxi" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;}
@@ -19599,7 +19599,7 @@ const MORNING=()=>({n:"nar",t:"— 隔天早上 —",bg:"camp",show:[]});
      N("绿光插进拳台正中央，芭蕉娘娘双手抱胸站着，长长的头发铺满整座拳台"),TN("在这里压人家的床，是只有妾身才有的权利！乡下来的，到别的地方去！","angry"),
      MY("（……她又站到我们前面了）"),TN(`才不是保护！妾身只是在守地盘！……${f.name}，小只的妾身来收拾，那匹疯马，就交给你了`,"angry_smile"),
      CHOOSE(`为${f.name}加油，对战马鬼 (梦中比赛)`,"念经，只看结果")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"mabong",adj:.4,live,bg:"bg_ghost_ruin.webp"},win=>{S.stage=Math.max(S.stage,2);save();
+      ghDuel({fid:f.id,kind:"mabong",adj:.4,live},win=>{S.stage=Math.max(S.stage,2);save();
         ghPlay([N(win?"马鬼嘶嘶叫着逃出了拳馆，剩下三只，也四散跟了上去":"选手被马鬼踢飞了，不过芭蕉娘娘冲进来，用香蕉叶把它打跑了"),
           TN(win?"哼……还算可以吧":"你看吧，要是没有妾身，你们就危险了",win?"angry_smile":"angry"),
           TN("别以为妾身是在帮你们……不过，明年你们要是积了够多功德，搬到有屋顶的地方，倒是可以考虑考虑","shy"),
@@ -19628,7 +19628,7 @@ const MORNING=()=>({n:"nar",t:"— 隔天早上 —",bg:"camp",show:[]});
      {n:"npc",who:"光鼻鬼长老",t:"呼哧……三年了，这拳馆让全区的鬼都不吓人了，我们的名声全毁了！今晚做个了断，你们赢两场，我们就不再来闹"},
      TN("妾身接受！第一场是这家的选手，第二场是妾身","angry"),MY("（这次不用别人说……只管喊到没声音，拼命加油）"),
      CHOOSE(`为${f.name}加油，对战飘头鬼 (梦中比赛)`,"念经，只看结果")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"krasue",adj:.6,live,bg:"bg_ghost_ruin.webp"},win=>{w1=win;
+      ghDuel({fid:f.id,kind:"krasue",adj:.6,live},win=>{w1=win;
         ghPlay([N(win?`${f.name}把飘头鬼打得团团转，飘过田野上空不见了`:`飘头鬼咯咯笑着，${f.name}瘫倒在拳台中央`),TN(win?"漂亮！接下来，轮到妾身了":"别在意……下一场，妾身帮你们讨回来",win?"smile":"angry"),
           CHOOSE("为芭蕉娘娘加油，对战光鼻鬼长老（梦中的比赛）","念经，只看结果")],()=>{const live2=UI.ghLive;UI.ghLive=null;
           ghDuel({fid:f.id,kind:"phiphong",adj:1,live:live2,tani:1,bg:"bg_ghost_ruin.webp"},win2=>{const both=w1&&win2;S.truce=win2?1:0;S.tb=clamp((S.tb||0)+(win2?6:2),0,ghCap(G));save();
@@ -19831,9 +19831,9 @@ function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b
     save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 击退了鬼 ${W.beat}/${n} 只 · ฿${cash.toLocaleString()} · 💚 亲密度 +${W.beat*2+(all?3:0)}${all?"":" · 🪷 拳馆功德 −3"}`),GMOFF(),MORNING(),
       N(`获得鬼贝 ${W.beat*3+(all?4:0)} 枚`),(all?C("昨晚是今年睡得最好的一次……不过，神龛的糯米球怎么全部不见了"):N("拳馆的人静静地起床，昨晚的梦，没有人提起"))],()=>gnShop(done),{bg:"dream",look:"casual"});};
   const bout=()=>{const k=W.k,qid=foe(k),a=ghAlly(G,ref),rounds=k===n-1?3:2,clean=()=>{delete G.F[qid];delete G.F[a];};
-    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:"dream",look:"casual"});};
+    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:W.k===n-1?"ghost_banyan":"dream",look:"casual"});};
     if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x3a7e)+gameWeek(G)*19+k,rounds);after(dmWinFrom(F)==="A");return;}
-    const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"gnight",rounds,ev:1,dream:1,ctrl:true,waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:"bg_ghost_banyan.webp"};ghCtrlToast(bk);
+    const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"gnight",rounds,ev:1,dream:1,ctrl:true,waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:k===n-1?"bg_ghost_banyan.webp":"bg_dream.webp"};ghCtrlToast(bk);
     try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF,win=!!(F&&F.result&&F.result.win==="A");if(F){W.hp=Math.min(100,Math.round(F.A.hp)+18);W.sta=Math.min(100,Math.round(F.A.sta)+25);}after(win);});};
   ghPlay(intro,()=>bout(),{bg:"dream_room",look:"casual"});}
 {const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended){const S=ghSt(G);if(ghWaveDue(G)&&gameWeek(G)-(S.lastAny??-99)>=GH_GAP){S.lastAny=gameWeek(G);ghWave(done);return true;}}}catch(e){console.error("ghost wave",e);}return false;};}
@@ -19934,7 +19934,7 @@ function gnFirst(done){const S=gnSt(G),f=gnRef(G);if(!f){done();return;}S.last=g
     {choice:[{t:`${f.name}去和芭蕉娘娘比比力气`,fx:()=>{W.go=1;}},{t:"向芭蕉娘娘道歉，然后继续睡",fx:()=>{W.go=0;}}]}],()=>{if(W.go)ghDuel({fid:f.id,kind:"tani",adj:-2,live:1},end);else end(null);},{bg:"dream_room",look:"casual"});}
 
 /* ---------- a ghost night ---------- */
-const GN_IN=["隔壁三条狗一齐嚎叫，随即鸦雀无声。梦里，大榕树下立着一座擂台","凌晨两点，飘来没人点过的香味。梦里你站在榕树下的擂台边","窗户都关着，芭蕉丛却吹过一阵冷风。榕树下，擂台的灯一盏盏自己亮了起来"];
+const GN_IN=["隔壁三条狗一齐嚎叫，随即鸦雀无声。梦里，芭蕉林中央立着一座擂台","凌晨两点，飘来没人点过的香味。梦里你站在芭蕉林的擂台边","窗户都关着，芭蕉丛却吹过一阵冷风。林子里，擂台的灯一盏盏自己亮了起来"];
 const GN_GO=["又来一个，你来当我的场边","这拳馆已经有主了，谁准你进来的？","我正好饿了，赶紧解决，然后去逛鬼市"];
 const GN_W=["走开！告诉你的同伙，这里有人守着","嘻嘻，我又变强了，看见没？","你在角落指挥得不错嘛"],GN_L=["今晚这家伙比我想的强，下次先给我供点吃的","我只是滑了一下！……别跟别人说","记住它的把戏，下次讨回来"];
 /* one bout of hers: live with the player in the corner, or decided while he sleeps on */
@@ -19949,9 +19949,9 @@ function gnGain(S,win,F,x){const l0=gnLv(G)[0],E=gnE(G),ko=win&&F&&F.result&&/KO
 function gnNight(done){const S=gnSt(G),k=S.nk,wd=S.wd!=null?GH_WANDER[S.wd]:null,nm=wd?wd[1]:GH_NAME[k],kn=(S.kn[k]||0)>0,W={live:1};(S.ogSeen=S.ogSeen||{})[k]=G.season||1;
   ghPlay([N(pk(GN_IN)),{n:"npc",who:nm,t:wd?wd[2]:GH_SOUND[k]},TN(pk(GN_GO),"angry_smile"),...(kn?[N(`红师傅的鬼怪簿：${GN[k].tip}`)]:[]),
     {choice:[{t:"站到芭蕉娘娘的角落",fx:()=>{W.live=1;}},{t:"继续睡，交给芭蕉娘娘处理",fx:()=>{W.live=0;}}]}],()=>
-    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_ghost_banyan.webp"},(win,F)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
-      ghPlay([TN(pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"ghost_banyan",look:"casual"});}),{bg:"ghost_banyan",look:"casual"});}
-TIER.gnight={...TIER.dream,name:"鬼夜"};TIER_BG.gnight="bg_ghost_banyan.webp";BGIMG.ghost_banyan="bg_ghost_banyan.webp";BGIMG.ghost_ruin="bg_ghost_ruin.webp";
+    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_dream.webp"},(win,F)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
+      ghPlay([TN(pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"dream",look:"casual"});}),{bg:"dream",look:"casual"});}
+TIER.gnight={...TIER.dream,name:"鬼夜"};TIER_BG.gnight="bg_dream.webp";BGIMG.ghost_banyan="bg_ghost_banyan.webp";BGIMG.ghost_ruin="bg_ghost_ruin.webp";
 
 /* ---------- three wins: what still ties it here ---------- */
 const GN_KNOT={
@@ -19960,8 +19960,8 @@ const GN_KNOT={
  mabong:{who:"马鬼",a:["我答应过一个姑娘，天亮前一定赶到……所以我每晚都跑，一次也没赶上","她一定很生我的气"],o:"龙婆说过，有位老奶奶每个佛日都为没能赶到的恋人做功德，一直到去世",z:["……她一直在等我？没生气？","咴……我可以不用再跑了吧？"]},
  phiphong:{who:"光鼻鬼",a:["这光不是用来吓人的，我在找东西……我的结婚戒指掉进你们拳馆边的水沟里了","我照着找了几十年了"],o:"明天全拳馆一起下去帮你找",z:["呼哧……我没哭，我鼻子本来就这样","金子还是原来的颜色……谢谢。以后换我打着灯帮你们找东西"]}};
 function gnFree(k,done){const S=gnSt(G),X=GN_KNOT[k],n=t=>({n:"npc",who:X.who,t});S.fr[k]=G.season||1;S.merit=clamp(S.merit+6,0,GH_MAX);S.tb=clamp((S.tb||0)+2,0,ghCap(G));gnPlan(G);save();
-  ghPlay([N(`${X.who}这次没有逃走，而是在擂台边坐了下来`),MY("你还放不下什么吗？"),...X.a.map(n),{choice:[{t:X.o,then:[]},{t:"双手合十，为它回向",then:[N("你双手合十，芭蕉娘娘也跟着合十。榕树下第一次这样安静")]}]},...X.z.map(n),TN("你啊……根本不会赶鬼，只会请鬼来住","shy"),
-    N(`${X.who}不再吓人，改去凌晨三点的鬼市摆摊了 · 拳馆功德 +6`)],done,{bg:"ghost_banyan",look:"casual"});}
+  ghPlay([N(`${X.who}这次没有逃走，而是在擂台边坐了下来`),MY("你还放不下什么吗？"),...X.a.map(n),{choice:[{t:X.o,then:[]},{t:"双手合十，为它回向",then:[N("你双手合十，芭蕉娘娘也跟着合十。整片芭蕉林第一次这样安静")]}]},...X.z.map(n),TN("你啊……根本不会赶鬼，只会请鬼来住","shy"),
+    N(`${X.who}不再吓人，改去凌晨三点的鬼市摆摊了 · 拳馆功德 +6`)],done,{bg:"dream",look:"casual"});}
 
 /* ---------- the big one, once a year, the night Lent ends ---------- */
 const GN_BOSS=[["krahang","mabong","寺院的老簸箕鬼","你曾祖父出生以前，我就在这寺上盘旋了"],["mabong","krasue","红眼马鬼","我的蹄声七个村子都听得见，你跑不掉的"],["krasue","phiphong","千年飘头鬼","佛塔还没建的时候，我就飘在塔尖上了"],["phiphong","krahang","照野光鼻鬼","今晚整片田野都由我的鼻子来照亮"]];
@@ -20183,7 +20183,25 @@ EVENTS.push(
   C("……傍晚，我也去供一杯红色汽水，帮我跟她说，谢谢她看顾拳馆"),
   N("那天晚上的神龛，有两杯红色汽水，一杯是你的，另一杯贴着字迹潦草的纸条，“丹 敬上”"),
   TN("你们师傅，一直都知道吗……","shy"),TN("这是妾身这一百年来最害羞的一次！……不过，汽水很好喝呢","smile"),TSEND(6)]});
-try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
+/* v1.91.595 (Man: "the ghosts' lines after a fight" — a krahang was talking about his mother watching the live stream): every ghost has its own parting words, in the bubble over the ring.
+   chief = the last one of a procession · big_* = the once-a-year ones. The green banana grove (bg_dream) is the ordinary ghosts' ring, the red ones only for these two. */
+const GH_BUB={
+ krasue:{lose:["我的头发缠在围绳上了！谁来帮我解开！","我只有一颗头，打哪儿都是打脸啊！","我认输，认输。我没有手可以合十，点个头代替吧","我的光灭了……借个手电筒让我回家吧","打输了好饿，你们拳馆的厨房还剩什么吃的吗"],win:["咯咯……我连一个拳头都没有，还是赢了你","踢得再高也够不着我，咯咯","赢了，先吃饭吧。厨房在哪边？","先别开灯，我正发着好看的光呢"],draw:["平手？那我就飘在这儿等下一晚"]},
+ krahang:{lose:["我的簸箕破了个洞！今晚我怎么飞回去啊","簸箕的主人要是知道它破了，我肯定得再死一回","啪嗒……啪嗒……哎哟，翅膀扭了，有药膏吗","是风太大！我自己没站稳，跟你没关系","我的杵掉哪儿了……让我收拾一下，自己会飞走"],win:["啪嗒啪嗒！你还没看清我从屋顶下来吧","我就两个簸箕一根杵，照样赢你","我赢了！今晚绕着拳馆屋顶飞一圈给你看","谁家有米要扬？我心情好，免费帮忙"],draw:["平手……那谁先上屋顶谁赢，怎么样？"]},
+ mabong:{lose:["嘶……我的腿软了，四条全软了","我掉了一只蹄铁，不然才不会输！","嘶！我只是跑过了头，不是掉下擂台","输就输吧，要是赛跑，你绝对追不上我","给我一把草……不对，给我一杯水"],win:["嘶嘶！你只看见我扬起的灰吧","一只蹄子就够了，另外三只还没用呢","先去练练跑步，再来跟马打","你看，我的鬃毛都没乱，嘶！"],draw:["嘶……平手。要不绕拳馆跑一圈定胜负？"]},
+ phiphong:{lose:["嗅嗅……我的鼻子！你碰到电灯开关了！","谁开电扇把我的味道吹走了！这不公平！","输就输吧，但让我带碗发酵鱼回家","你整场都憋着气打？……我很受伤的","让我先吃只青蛙，等会儿自己起来"],win:["嗅嗅……刺眼吧？下次戴副墨镜来","闻到我就晕了吧？我还没用力呢","赢了！快舀发酵鱼来庆祝！","我的光比擂台的灯还亮，看见没？"],draw:["平手……嗅嗅。那发酵鱼一人一半"]},
+ chief:{lose:["撤！整队都撤！","当了一百年头目，今晚头一回在手下面前输"],win:["看见没，小的们，这间拳馆的主人也不过如此","走，今晚整间拳馆随便吓！"],draw:["平手……谁说出去就赶出队伍"]},
+ big_krahang:{lose:["我绕着这座寺飞了几百年，从没落过地……直到今晚"],win:["抬头看清楚，那不是云，是我的翅膀"]},
+ big_mabong:{lose:["我的蹄声停了……今晚七个村子都能睡个好觉"],win:["跑吧……我让你先跑"]},
+ big_krasue:{lose:["一千年了，今晚我才头一次觉得疼……"],win:["别闭眼……我就在那里等着"]},
+ big_phiphong:{lose:["整片田野的火都灭了……从来没人做到过"],win:["要是在田里看见光，千万别跟过去……那就是我"]},
+ big:{draw:["还没完……我可以再等一百年"]},
+ tani:{lose:["妾身的披肩全皱了！你得帮妾身熨平","妾身的头发全乱了！谁教你这么打的"],win:["嘻嘻，一片芭蕉鞘就够了","醒了别忘了去跟妾身的树道歉"],draw:["平手？那今晚就各睡各的吧"]},
+ morphi:{lose:["等等等等！让我先翻翻书！","我的咒语只念错了一个字而已！","我的腰布要掉了！先停，先停！"],win:["看见没！七座寺的圣水可是真货！","我赢了！……我是真的赢了吧？"],draw:["平手？那这次的谢礼收一半就好"]}};
+{const _p=postBubble,last={};postBubble=function(op,res,seed){if(op&&op.grp==="ghost"){const big=op.gn&&op.gn.k2,k=big?"big_"+op.kind:/^boss_/.test(op.sprite||"")?"chief":op.kind,L=(GH_BUB[k]||{})[res]||(big?GH_BUB.big[res]:null);
+  if(L){let i=Math.abs(seed|0)%L.length;if(L.length>1&&last[k+res]===i)i=(i+1)%L.length;last[k+res]=i;return L[i];}}return _p.apply(this,arguments);};}
+
+try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,GH_BUB,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();
 
 // ================= MUAY THAI MOE — camp pets, deeper (v1.91.144, Man) =================
@@ -22580,7 +22598,7 @@ const GUIDE=[
   gl(["每周的选手和教练薪水","拳馆维护费，设备越多越高","研究录像的费用、宠物的饲料钱"])+
   gh("名望")+
   gp("赢比赛、打大赛、做宣传都会上升。名望高，学员更多，也会有更好的比赛报价")+
-  gl(["<b>拳馆等级</b> · 0 分区小拳馆 · 20 在县里有名 · 40 在府里有名 · 60 府级优秀拳馆 · 80 闻名整个北部 · 110 闻名四大区 · 140 全国顶尖","从60级开始，要剧情推进到那里，名望才会继续上升","每个阶段都有实际好处，例如出场费提高、有专属赞助等 · 按上方的名望数字就能看到","一直赢不了，名望会慢慢下降。不过到60以上后，就不会掉到已达到的阶段以下"])+
+  gl(["<b>拳馆等级</b> · 0 分区小拳馆 · 20 在县里有名 · 40 在府里有名 · 60 府级优秀拳馆 · 80 闻名整个北部 · 110 闻名四地区 · 140 全国顶尖","从60级开始，要剧情推进到那里，名望才会继续上升","每个阶段都有实际好处，例如出场费提高、有专属赞助等 · 按上方的名望数字就能看到","一直赢不了，名望会慢慢下降。不过到60以上后，就不会掉到已达到的阶段以下"])+
   gh("猜爷爷的债")+
   gl(["每4周自动扣 ฿5,000，<b>没有利息</b>。一直还下去，大约第2年就能还清","也可以一次还清（在拳馆管理页面），会有名望 +2 和特别剧情，但不会省钱","第1年手头很紧，先把钱花在训练和设备上，宽裕了再还"])+
   gh("拳馆设备")+
@@ -31506,7 +31524,7 @@ function svCampAdd(L,S,ctx,t){const K=G&&G.svSet||{},all=typeof window!=="undefi
    It takes the place of lines that were only read before, so the opening is no longer than it was. A step in a scene: {play:"pbag"}. */
 const PBAG={st:null,el:()=>document.getElementById("pbag"),
  say:["指针进金色时点一下！","那年夏天我们一起骑车摔进水沟，记得吗？","最后一拳，我要认真了！"],SP:[1.2,1,.85],
- open(done){const S=UI.scene,i0=S&&S.i,el=RMK.shell("pbag");this.st={autoH:1,k:0,p:0,t:0,q:[],ph:"go",done:()=>{if(UI.scene===S&&S&&S.i===i0)done();},S,i0};["kati_sheet.webp","kati_special.webp","gym1.webp"].forEach(n=>img(n));
+ open(done){const S=UI.scene,i0=S&&S.i,el=RMK.shell("pbag");this.st={autoH:1,k:0,p:0,t:0,q:[],ph:"go",done:()=>{if(UI.scene===S&&S&&S.i===i0)done();},S,i0};["kati_sheet.webp","kati_special.webp","hall1.webp"].forEach(n=>img(n));
   RMK.hud(this,`<img src="${faceSrc("kati","happy")}" alt=""><span class="sp">卡蒂的沙袋</span><span class="pbp">${[0,1,2].map(()=>"<i></i>").join("")}</span><button class="btn sm" data-p="skip">跳过</button>`);
   RMK.ctl(this,`<button class="btn primary big" data-p="hit">出拳！</button>`);el._at=0;
   const f=RMK.q(this,".rmst"),b=document.createElement("p");b.className="pbs";f.appendChild(b);this.talk(0);
@@ -31528,7 +31546,7 @@ const PBAG={st:null,el:()=>document.getElementById("pbag"),
  end(skip){const S=this.st,el=this.el();if(!S)return;const n=S.q.filter(q=>q===2).length;RMK.back(S);this.st=null;document.removeEventListener("keydown",this.kf,true);if(el)el.remove();G.flags=G.flags||{};if(!skip&&S.q.length>=3){G.flags.pbag=n;add(G,"kati","bond",n===3?2:1);}try{window.MTM_STATS&&MTM_STATS.track("pbag_done",{n,skip:skip?1:0});}catch(e){}S.done();},
  paint(x,W,H,now){const S=this.st;if(S.S&&UI.scene!==S.S||S.S&&S.S.i!==S.i0){setTimeout(()=>{if(this.st===S){RMK.back(S);this.st=null;const e=this.el();if(e)e.remove();document.removeEventListener("keydown",this.kf,true);}},0);return;} /* the scene was skipped from outside */
   const z=this.z(W,H),gy=this.gy(H),cx=W/2,calm=RMK.calm(),fin=S.ph==="fin",hit=S.ph==="hit",bx=cx+44*z,sc=1.5*z,by=gy-168*z;
-  if(!RMK.cover(x,"gym1.webp",0,0,W,H,.5,1,1.02))RMK.grad(x,0,0,W,H,"#3a2418","#6a4428");RMK.grad(x,0,0,W,H,"rgba(20,10,30,.1)","rgba(20,10,30,.1)","rgba(20,10,30,.62)");if(S.S&&S.S.op){x.save();x.globalCompositeOperation="multiply";RMK.grad(x,0,0,W,H,"#8a62a0","#e89a68","#7a5078");x.restore();} /* dusk, as in the scene around it */
+  if(!RMK.cover(x,"hall1.webp",0,0,W,H,.5,1,1.02))RMK.grad(x,0,0,W,H,"#3a2418","#6a4428");RMK.grad(x,0,0,W,H,"rgba(20,10,30,.1)","rgba(20,10,30,.1)","rgba(20,10,30,.62)");if(S.S&&S.S.op){x.save();x.globalCompositeOperation="multiply";RMK.grad(x,0,0,W,H,"#8a62a0","#e89a68","#7a5078");x.restore();} /* dusk, as in the scene around it */
   if(fin&&!calm){x.fillStyle=`rgba(10,6,24,${Math.min(.55,S.h*1.6)})`;x.fillRect(0,0,W,H);x.save();x.translate(cx,gy-90*z);for(let i=0;i<14;i++){x.rotate(6.283/14);x.fillStyle=`rgba(255,211,77,${.1+.08*Math.sin(now/90+i)})`;x.beginPath();x.moveTo(0,0);x.lineTo(W*1.2,-14*z);x.lineTo(W*1.2,14*z);x.fill();}x.restore();}
   const h=hit?S.h:fin?Math.max(0,S.h-.62):9,pw=hit?[.1,.2,.34][S.hq]:fin&&S.boom?.72:0,sw=pw*Math.sin(h*9)*Math.exp(-h*2.6)+(calm?0:Math.sin(now/900)*.012);
   /* the wooden frame, the bag mended with tape */
@@ -31931,14 +31949,16 @@ if(typeof setInterval!=="undefined"&&typeof document!=="undefined"&&!REGION_LIVE
 if(typeof UPG_MODAL!=="undefined"){const o=UPG_MODAL.arcmap;if(o)UPG_MODAL.arcmap=function(){const h=o.apply(this,arguments);return UI.arcFrom==="rgsoon"&&G&&!G.region?`<div class="rgway"><img src="${faceSrc("coach")}" alt=""><p>${G.vec&&G.vec.end==="loan"&&!G.vec.end2?"等普洛伊回到拳馆，邀请函就会送到":"继续完成带图钉的关卡，通过Arc 3后，四大赛区的邀请函会自动送到"}</p></div>${h}`:h;};}
 
 /* v1.91.567 (Man 28 Dec: "a popup that takes feedback, so people can send it from inside the game"). Same post box as the one in Settings (ONL.send → our private Discord room);
-   here it takes two taps: a face, what it is about, and words only if she feels like it. Asks by itself once per patch and device, a few weeks into the new version, on a quiet camp page.
+   here it takes two taps: a face, what it is about, and words only if she feels like it. v1.91.601 (Man 30 Dec: "a feedback popup every week"): asks by itself once every seven days on this device, after two weeks played in one sitting, on a quiet camp page.
    Any time else: "ส่งความเห็น" in the camp menu. */
-const FB_MOOD=[["heart","超好玩"],["s_smile","不错"],["sweat","一般"],["dizzy","有问题"]],FB_TAG=["比赛","训练","剧情","人物","界面","漏洞"];
-const FB_AFTER=3,fbSeen=v=>{try{if(v)localStorage.setItem("mtm_fbpop",v);return localStorage.getItem("mtm_fbpop")||"";}catch(e){return v||"x";}};
+const FB_MOOD=[["heart","超好玩"],["s_smile","不错"],["sweat","一般"],["dizzy","有问题"]],FB_TAG=["比赛","训练","剧情","人物","四地区之战","小游戏","界面","漏洞"],FB_NO=[0,1,2,3,6,7,4,5]; /* FB_NO: the topic numbers in the stats stay as they were before the two new ones came in */
+/* what this device was last asked, and when; storage that cannot be read means never ask */
+const POP_DAY=864e5,popAt=(k,t)=>{try{if(t)localStorage.setItem(k,String(Math.round(t)));return +localStorage.getItem(k)||0;}catch(e){return Infinity;}},thDay=t=>Math.floor((t+7*36e5)/POP_DAY);
+const fbLast=()=>{let t=popAt("mtm_fbwk");if(!t){let old="";try{old=localStorage.getItem("mtm_fbpop")||"";}catch(e){}if(old)t=popAt("mtm_fbwk",Date.now()-4*POP_DAY);}return t;}; /* she was asked in the last patch: three more days first */
 const fbNew=()=>({m:-1,t:[],x:"",st:""});
 function fbPopHTML(){const f=UI.fbp=UI.fbp||fbNew();
   if(f.st==="ok")return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"已发送"}</span><h2>非常感谢</h2></div></div><p class="wn2l">琳已经记下来了，团队会看每一条</p></div><div class="mfoot"><button class="btn primary" data-act="fbpclose">继续玩 ▸</button></div>`;
-  return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"琳的反馈本"}</span><h2>玩得怎么样？</h2></div></div>
+  return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"琳的反馈本"}</span><h2>这周玩得怎么样？</h2></div></div>
     <div class="fbp-m" role="group" aria-label="感受">${FB_MOOD.map(([ic,n],i)=>`<button data-act="fbpm" data-v="${i}" aria-pressed="${f.m===i}">${PIC(ic)}<b>${n}</b></button>`).join("")}</div>
     <h3>关于什么？（可多选）</h3><div class="fbp-t">${FB_TAG.map((n,i)=>`<button data-act="fbpt" data-v="${i}" aria-pressed="${f.t.includes(i)}">${n}</button>`).join("")}</div>
     <textarea id="fbptext" maxlength="420" rows="3" placeholder="想增加或修改什么？（可不填）" aria-label="给团队的留言">${esc(f.x)}</textarea>
@@ -31952,12 +31972,29 @@ if(typeof ACT!=="undefined"){Object.assign(ACT,{fbpopen:()=>fbOpen(),
   fbpclose:()=>{UI.fbp=null;UI.modal=null;render();},
   fbpsend:async()=>{const f=UI.fbp;if(!f||f.st)return;const x=f.x.trim();if(f.m<0&&!x)return;f.st="go";render();
     const r=await ONL.send(`${f.m>=0?`[${FB_MOOD[f.m][1]}] `:""}${f.t.map(i=>"#"+FB_TAG[i]).join(" ")}${x?`\n${x}`:""}`.trim());
-    if(UI.fbp!==f)return;f.st=r==="ok"?"ok":"";if(r==="ok"){try{window.MTM_STATS&&MTM_STATS.track("feedback_sent",{mood:f.m,topics:f.t.join(","),text:!!x});AU.sfx&&AU.sfx("level");}catch(e){}}else toast(r==="slow"?"发送太频繁，请稍等再试":"发送失败，内容还在，请再试一次");render();}});}
+    if(UI.fbp!==f)return;f.st=r==="ok"?"ok":"";if(r==="ok"){try{window.MTM_STATS&&MTM_STATS.track("feedback_sent",{mood:f.m,topics:f.t.map(i=>FB_NO[i]).join(","),text:!!x});AU.sfx&&AU.sfx("level");}catch(e){}}else toast(r==="slow"?"发送太频繁，请稍等再试":"发送失败，内容还在，请再试一次");render();}});}
 if(typeof document!=="undefined"){document.addEventListener("input",e=>{const f=UI.fbp;if(!f||!e.target||e.target.id!=="fbptext")return;f.x=e.target.value;const b=document.querySelector('[data-act="fbpsend"]');if(b)b.disabled=f.m<0&&!f.x.trim();});}
-/* once per patch: three weeks after this camp first woke up in it */
-function fbTick(){if(typeof G==="undefined"||!G||G.ended||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home"||typeof onStage==="function"&&onStage())return;
-  if(fbSeen()===PATCH.id)return;const w=gameWeek(G);if(!G.fbw||G.fbw[0]!==PATCH.id){G.fbw=[PATCH.id,w];return;}
-  if(w<G.fbw[1]+FB_AFTER||w<6||(G.newsSeen&&G.newsSeen!==PATCH.id))return;fbSeen(PATCH.id);fbOpen();}
+/* v1.91.601 (Man 30 Dec: "the last one or two days before the prizes, ask people to send their camp card from inside the game"): the show-off event takes cards until XSHOW_END (campcard.js), the draw is the day after.
+   In its last two days a camp that has not sent one is asked once a day; the picture is her own camp right now and one tap sends it. A later event only needs new XSHOW dates */
+const XLC_DAYS=2,xlcLeft=()=>thDay(XSHOW_END-1)-thDay(Date.now()),xlcOn=()=>!!G&&!G.casual&&!G.trial&&!G.demo&&xshowOn()&&xlcLeft()<XLC_DAYS&&!(G.flags&&G.flags.xshow);
+function xlcHTML(){const S=UI.xlc=UI.xlc||{},F=G.flags||{},done=!!F.xshow,pic=`<div class="xlc-pic">${S.url?`<img src="${S.url}" alt="你的拳馆卡">`:""}</div>`;
+  if(done)return `<div class="wnew wn2 xlcp"><div class="wn2h"><img src="${faceSrc("coach")}" alt=""><div><span>${"晒拳馆活动"}</span><h2>教练收到卡片了</h2></div></div>${pic}<p class="wn2l">1月5日公布结果，中奖会在游戏里弹出通知</p></div><div class="mfoot"><button class="btn primary" data-act="xlcclose">继续玩 ▸</button></div>`;
+  return `<div class="wnew wn2 xlcp"><div class="wn2h"><img src="${faceSrc("coach")}" alt=""><div><span>${"晒拳馆活动"}</span><h2>${xlcLeft()<1?"今天是最后一天！":"明天就是最后一天了！"}</h2></div></div>${pic}
+    <p class="wn2l">送出这张拳馆卡，有机会赢取3份奖品，1月5日公布结果${F.xcamp?"":`<br>${"送出后立即获得 ✦130"}`}</p><p class="wn2f">只会送到制作组，不会公开发布</p></div>
+    <div class="mfoot"><button class="btn ghost" data-act="xlcclose">以后再说</button><button class="btn" data-act="xlcedit">装饰卡片</button><button class="btn primary" data-act="xlcsend" ${xshowBusy||!S.url?"disabled":""}>${xshowBusy?"寄送中……":"送出"}</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.xlast=xlcHTML;
+const popT=(n,o)=>{try{window.MTM_STATS&&MTM_STATS.track(n,o||{});}catch(e){}};
+function xlcOpen(){ccSnapTake();const S=UI.xlc={};UI.modal={type:"xlast"};render();popT("xcard_last_open",{left:xlcLeft()});
+  ccPNG(0).then(im=>{const c=document.createElement("canvas");c.width=420;c.height=Math.round(420*im.height/im.width);c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.url=c.toDataURL("image/png");if(UI.xlc===S&&UI.modal&&UI.modal.type==="xlast")render();}).catch(()=>{});}
+if(typeof ACT!=="undefined")Object.assign(ACT,{xlcclose:()=>{popT("xcard_last",{how:G.flags&&G.flags.xshow?"sent":"later"});UI.xlc=null;UI.modal=null;render();},
+  xlcedit:()=>{popT("xcard_last",{how:"edit"});UI.xlc=null;UI.modal=null;ACT.showcase({});},
+  xlcsend:async()=>{if(xshowBusy)return;await xshowSend();if(G.flags&&G.flags.xshow)popT("xcard_last",{how:"send"});}});
+/* the two that open by themselves share one watch: only on a quiet camp page, and never both on the same day */
+let popSit=null;
+function fbTick(){if(typeof G==="undefined"||!G||G.ended||G.trial||G.demo||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home"||typeof onStage==="function"&&onStage()||(G.newsSeen&&G.newsSeen!==PATCH.id))return;
+  const w=gameWeek(G),now=Date.now();if(!popSit||popSit.s!==UI.slot||w<popSit.w)popSit={s:UI.slot,w};
+  if(w>=4&&xlcOn()&&thDay(popAt("mtm_xlast"))!==thDay(now)){if(popAt("mtm_xlast",now)===Infinity)return;xlcOpen();return;}
+  if(w<6||w<popSit.w+2||now-fbLast()<7*POP_DAY||thDay(popAt("mtm_xlast"))===thDay(now))return;if(popAt("mtm_fbwk",now)===Infinity)return;fbOpen();popT("feedback_open",{from:"weekly"});}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")fbTick();}catch(e){}},5000);
 if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=function(){return _h.apply(this,arguments).replace(/(<div class="cmenu" role="menu">)/,m=>m+`<button class="btn sm" data-act="fbpopen">${PIC("envo")} 发送反馈</button>`);};}
 
@@ -32107,7 +32144,7 @@ if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval((
 /* v1.91.567 (Man 28 Dec: "put PostHog on every new spot, in detail"): what the New Year patch added. No names, no typed text — only which button, which place, how long. Loads last, so every action exists by now */
 {const T=(n,o)=>{try{window.MTM_STATS&&MTM_STATS.track(n,o||{});}catch(e){}},W=(k,f)=>{if(typeof ACT==="undefined"||typeof ACT[k]!=="function")return;const o=ACT[k];ACT[k]=function(d,e){try{f(d||{},e);}catch(x){}return o.apply(this,arguments);};},g=()=>typeof G!=="undefined"&&G&&G.player?G:null;
  /* the popups: how long they were read, and which way out */
- let pop=null;const mt=()=>UI.modal&&UI.modal.type;setInterval(()=>{try{const m=mt();if(["whatsnew","rgsoon","fbpop","demopick","demoend"].includes(m)){if(!pop||pop.m!==m)pop={m,t:Date.now(),id:UI.modal.id||null};}else if(pop){T("popup_read",{type:pop.m,id:pop.id,s:Math.round((Date.now()-pop.t)/1000)});pop=null;}}catch(e){}},500);
+ let pop=null;const mt=()=>UI.modal&&UI.modal.type;setInterval(()=>{try{const m=mt();if(["whatsnew","rgsoon","fbpop","xlast","demopick","demoend"].includes(m)){if(!pop||pop.m!==m)pop={m,t:Date.now(),id:UI.modal.id||null};}else if(pop){T("popup_read",{type:pop.m,id:pop.id,s:Math.round((Date.now()-pop.t)/1000)});pop=null;}}catch(e){}},500);
  W("newsok",()=>T("popup_ok",{type:"whatsnew",id:UI.modal&&UI.modal.id||null}));W("rgsoonok",()=>T("popup_ok",{type:"rgsoon"}));for(const k of ["rgsoonmail","rgsoonway"])W(k,()=>T("popup_ok",{type:k,arc:g()&&typeof saCurArc==="function"?saCurArc(G):null}));W("rgsoontry",()=>T("popup_ok",{type:"rgsoon_try"}));W("rgsoonopen",()=>T("rgsoon_open",{from:mt()||"page"}));
  W("fbpopen",()=>T("feedback_open",{from:mt()||UI.tab}));
  /* the truck and the map */

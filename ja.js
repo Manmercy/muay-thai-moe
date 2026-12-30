@@ -10269,7 +10269,7 @@ const THAI_IDS=["kati","mali","rin","ploy","fah"];
 // v1.91.48: sad + pout Thai-dress art — with THAI_XP on, every mood has its own picture and the casual-clothes guard is off
 const THAI_XP=true;const thaiSuf=m=>THAI_XP&&m==="sad"?"_sad":THAI_XP&&["pout","angry"].includes(m)?"_pout":["flustered","surprised","pout","sad","angry"].includes(m)?"_fl":"";
 const faceSrc=(id,mood,look)=>id==="q_kh_me"?`${ASSET}npc_khing_face.webp`:id==="q_tani_ally"&&typeof taniFace==="function"?taniFace():look==="xfun"&&typeof xfunArt==="function"&&xfunArt(id)?`${ASSET}${xfunArt(id)}_face.webp`:id==="coach"&&qCoachOn()?`${ASSET}${qCoachArt(mood)}_face.webp`:(id==="coach"&&typeof santaOn==="function"&&santaOn()?look="xmas":0,look==="xmas")&&typeof xmasArt==="function"&&xmasArt(id,mood)?`${ASSET}${xmasArt(id,mood)}_face.webp`:id==="prod_B"&&look==="train"&&typeof byFree==="function"&&byFree(G)?`${ASSET}npc_baiyok_train_face.webp`:id==="prod_B"?stand(id,look==="casual"||!look?"casual":look,mood).replace(/\.(png|webp)$/,"_face.webp"):look==="thai"&&THAI_IDS.includes(id)?`${ASSET}${id}_thai${thaiSuf(mood)}_face.${["sad","pout","angry"].includes(mood)?"webp":"webp"}`:id==="coach"?`${ASSET}coach_face.webp`:id==="pailin"?`${ASSET}${look==="casual"?`pailin_casual${mood==="flustered"?"_flustered":mood==="sad"?"_sad":["angry","pout"].includes(mood)?"_pout":""}_face`:`pailin_fight_${["happy","sad","angry","surprised","flustered"].includes(mood)?mood:FMOOD(mood)}_face`}.webp`:look&&look!=="fight"&&look!=="thai"?`${ASSET}${id}_${look}_face.${REGIONAL_IDS.includes(id)||id==="fah"&&look.startsWith("casual")||id==="kati"&&look==="casual_flustered"?"webp":"webp"}`:`${ASSET}${id}_${["happy","sad","flustered"].includes(mood)||REGIONAL_IDS.includes(id)&&["angry","surprised"].includes(mood)?mood:"happy"}_face.${REGIONAL_IDS.includes(id)?"webp":"webp"}`;
-const BGIMG={dm:"bg_dm.webp",boat:"bg_boat.webp",temple_dusk:"bg_temple_dusk.webp",amphawa_night:"bg_amphawa_night.webp",sea_day:"bg_sea_day.webp",gym_night:"bg_gym_night.webp",sunflower_stage:"bg_sunflower_stage.webp",reservoir:"bg_reservoir.webp",river_bike:"bg_river_bike.webp",rooftop_nan:"bg_rooftop_nan.webp",khaosoi:"bg_khaosoi.webp",river_dawn:"bg_river_dawn.webp",gang_hq:"bg_gang_hq.webp",gang_hideout:"bg_gang_hideout.webp",loy_ring:"bg_loy_ring.webp",market_morning:"bg_market_morning.webp",camp:"bg_camp.webp",night:"bg_camp_night.webp",bus:"bg_bus_rain.webp",letter:"bg_grandpa_letter.webp",fair:"bg_fair.webp",fair_ring:"bg_fair_fest.webp",fair_fest:"bg_fair_fest.webp",night_north:"bg_night_north.webp",grandma_home:"bg_grandma_home.webp",lecture_hall:"bg_lecture_hall.webp",conv_night:"bg_conv_night.webp",river_night:"bg_river_night.webp",backstage:"bg_backstage.webp",rooftop:"bg_rooftop.webp",nangtalung:"bg_nangtalung.webp",camp_day:"bg_camp_day.webp",home_baibua:"bg_home_baibua.webp",home_tabtim:"bg_home_tabtim.webp",home_chaba:"bg_home_chaba.webp",home_alicia:"bg_home_alicia.webp",phuket_beach:"bg_phuket_beach.webp",local:"bg_local.webp",district:"bg_district.webp",ring:"bg_local.webp",final:"bg_final.webp",hall:"bg_hall.webp",gym:null,gymdusk:"gym1.webp",food:"bg_food.webp",temple:"bg_temple.webp",cafe:"bg_cafe.webp",river:"bg_river.webp",market:"bg_market.webp",rooster:"bg_rooster.webp",farm:"bg_farm.webp",sea:"bg_sea.webp",mountain:"bg_mountain.webp",ayutthaya:"bg_ayutthaya.webp",amphawa:"bg_amphawa.webp",
+const BGIMG={dm:"bg_dm.webp",boat:"bg_boat.webp",temple_dusk:"bg_temple_dusk.webp",amphawa_night:"bg_amphawa_night.webp",sea_day:"bg_sea_day.webp",gym_night:"bg_gym_night.webp",sunflower_stage:"bg_sunflower_stage.webp",reservoir:"bg_reservoir.webp",river_bike:"bg_river_bike.webp",rooftop_nan:"bg_rooftop_nan.webp",khaosoi:"bg_khaosoi.webp",river_dawn:"bg_river_dawn.webp",gang_hq:"bg_gang_hq.webp",gang_hideout:"bg_gang_hideout.webp",loy_ring:"bg_loy_ring.webp",market_morning:"bg_market_morning.webp",camp:"bg_camp.webp",night:"bg_camp_night.webp",bus:"bg_bus_rain.webp",letter:"bg_grandpa_letter.webp",fair:"bg_fair.webp",fair_ring:"bg_fair_fest.webp",fair_fest:"bg_fair_fest.webp",night_north:"bg_night_north.webp",grandma_home:"bg_grandma_home.webp",lecture_hall:"bg_lecture_hall.webp",conv_night:"bg_conv_night.webp",river_night:"bg_river_night.webp",backstage:"bg_backstage.webp",rooftop:"bg_rooftop.webp",nangtalung:"bg_nangtalung.webp",camp_day:"bg_camp_day.webp",home_baibua:"bg_home_baibua.webp",home_tabtim:"bg_home_tabtim.webp",home_chaba:"bg_home_chaba.webp",home_alicia:"bg_home_alicia.webp",phuket_beach:"bg_phuket_beach.webp",local:"bg_local.webp",district:"bg_district.webp",ring:"bg_local.webp",final:"bg_final.webp",hall:"bg_hall.webp",gym:null,gymdusk:"hall1.webp",food:"bg_food.webp",temple:"bg_temple.webp",cafe:"bg_cafe.webp",river:"bg_river.webp",market:"bg_market.webp",rooster:"bg_rooster.webp",farm:"bg_farm.webp",sea:"bg_sea.webp",mountain:"bg_mountain.webp",ayutthaya:"bg_ayutthaya.webp",amphawa:"bg_amphawa.webp",
   /* v1.89.7: new scenes, ready to use */camp_night:"bg_camp_night.webp",camp_rain:"bg_camp_rain.webp",songkran:"bg_songkran.webp",newyear:"bg_newyear.webp",kitchen:"bg_kitchen.webp",hill:"bg_hill.webp",tvstudio:"bg_tvstudio.webp",live_corner:"bg_live_corner.webp",hospital:"bg_hospital.webp",vector_lab:"bg_vector_lab.webp",loy_night:"bg_loy_night.webp",xmas_school:"bg_xmas_school.webp",xmas_gate:"bg_xmas_gate.webp",xmas_lights:"bg_xmas_lights.webp",sportsday:"bg_sportsday.webp",dorm_room:"bg_dorm_room.webp"};
 /* v1.91.26 (Man): every SSR card has its own illustration — shown full-screen at its moment in the card story, viewable in the card's
    details once owned, and usable as the card face (G.cardArt[id]=1). at = the story line it appears on (it stays for the next line too). */
@@ -10337,8 +10337,8 @@ function fightBg(b){return b.bg||(b.tier==="beast"&&b.beast&&typeof QK!=="undefi
 
 /* v1.91.138 (Man): every scene shows where it happens — per-scene backgrounds read from where and when each scene takes place */
 const EV_BG={"kati_blue": "market_morning", "mali_flowers": "camp_day", "rin_flinch": "camp", "fah_hood": "market_morning", "ploy_quiet": "camp_day", "kati_why": "gymdusk", "first_loss": "backstage", "kati_ourcamp": "camp_day", "night_final": "gymdusk", "district_mid": "gymdusk", "storm": "camp_rain", "kati_knee": "camp", "daeng_past": "gymdusk", "me_photo": "letter", "ploy_ko40": "camp", "kati_overwork": "gymdusk", "rin_notebook": "camp", "bb_kati_55": "camp_rain", "bb_mali_55": "gymdusk", "bb_rin_55": "camp", "bb_ploy_55": "hall", "hs_rin_15": "camp", "hs_fah_12": "camp_rain", "hf_coach_letter": "letter", "bday_ploy": "newyear", "pet_cat": "camp_rain", "ploy_injury": "hospital", "by_leave": "market_morning", "y5_vector_contract": "camp", "vector_annual_letter": "letter", "ploy_surge": "gymdusk", "fah_surge": "hill", "xlh_pailin_1": "dorm_room", "y2_ploy_team": "camp", "rival_meet": "night_north", "coach_money": "gymdusk", "fame36": "camp_day", "fame60": "camp_day", "tiger_news": "camp", "tempt_mali": "kitchen", "tempt_rin": "cafe", "tempt_ploy": "night", "feud_mali_rin": "dorm_room", "hs_kati_12": "dorm_room", "hs_kati_15": "market_morning", "hs_mali_12": "camp_day", "hs_fah_30": "grandma_home", "mem_kati_bike": "camp_day", "mali_day1": "camp_day", "bday_kati": "songkran", "fest_newyear": "market", "fest_krathong": "camp_day", "pet_turtle": "market_morning", "petx_cat_rin": "kitchen", "bday_baibua": "loy_night", "bday_tabtim": "songkran", "bday_alicia": "newyear", "c_kati_fah": "night_north", "c_dinner": "night", "c3_trio_dinner": "night", "first_student": "camp_day", "rin_meet": "camp_day", "fah_night": "conv_night", "mali_family": "camp_day", "pre_qual": "camp", "new_sign": "camp_day", "up_full": "camp_day", "fame20": "camp_day", "fame50": "camp_day", "first_class": "camp_day", "debt_visit": "camp_day", "lv_val": "camp_day", "lv_hm2": "camp_day", "lv_hmr": "camp_day", "lv_hm3": "rooftop", "lv_hy_newyear": "rooftop", "open_day": "camp_day", "buyout": "camp_day", "tempt_kati": "dorm_room", "tempt_fah": "camp_day", "ploy_prefinal": "backstage", "fah_prefinal": "backstage", "sp_mali_share": "backstage", "fah_mali": "night_north", "bb_rin_20": "dorm_room", "bb_fah_20": "camp_day", "bb_fah_55": "grandma_home", "hs_kati_30": "camp_day", "hs_mali_25": "camp_day", "hs_rin_12": "dorm_room", "hs_rin_25": "lecture_hall", "hs_ploy_15": "river_night", "fah_trainer": "river_night", "hs_ploy_30": "hall", "sp_fah_respect": "camp_day", "rin_note": "camp_day", "poach": "camp_day", "year_open": "camp_day", "pet_dog": "camp_day", "pet_rooster": "camp_day", "petx_dog_mali": "camp_day", "petx_rooster_kati": "night", "petx_turtle_fah": "camp_day", "fah_join": "camp_day", "ploy_visit3": "camp_day", "y2_cross_fah_ploy": "gymdusk", "y2_fah_rooftop": "rooftop", "y5_vector_arrive": "camp_day", "vector_annual_return": "vector_lab", "drain_rooster": "market", "drain_banquet": "night", "drain_durian": "camp_day", "drain_flamingo": "camp_day", "camp_clean_day": "camp_day", "camp_open_house": "camp_day", "nai_color": "camp_day", "yt_intro_flood": "camp_day", "yt_flood_hit": "camp_rain", "yt_flood_end": "camp_day", "yt_intro_sponsor": "camp_day", "yt_intro_tourist": "camp_day", "xlh_pailin_2": "camp_day", "xl_join_prod_B": "camp_day", "xll_prod_B_0": "temple", "xll_prod_B_2": "dorm_room", "c_fah_ploy": "backstage", "c_fah_sulk": "fair_ring", "h_rooster": "camp_day", "h_kid": "camp_day", "d_tourists": "camp_day", "d_tiktok": "camp_day", "d_noodle": "kitchen", "d_poor_kid": "camp_day"};
-/* v1.91.578: Lv.4–5 have a modern hall now (the teak ones stay in a/ as gym4.webp, gym5.webp) */
-const gymPic=L=>`gym${L}${L>=4?"m":""}.webp`,gymBg=()=>{const L=G?campLevel(G):1;if(L>=5)try{if(["day","dawn","rain"].includes(campMood(G)))return "gym5m_day.webp";}catch(e){}return gymPic(L);}; /* v1.91.590: the Lv.5 hall follows the camp clock: morning light by day, the sunset from evening on */
+/* v1.91.600: the halls of Lv.1-4 are one family now (Codex, 30 Dec): everything stands off-centre like in Lv.1 so the speaker's head stays free on a phone, glass windows from Lv.2 on, richer each level; no Wing Chun dummy, this is a Muay Thai camp. The hall that was Lv.3 is Lv.4. The earlier ones stay in a/: gym1, gym3, gym4, gym4m, gym5 */
+const HALLS=["hall1.webp","gym2.webp","hall3.webp","hall4.webp","gym5m_day.webp"],gymPic=L=>HALLS[Math.max(1,Math.min(HALLS.length,L|0))-1],gymBg=()=>{const L=G?campLevel(G):1;if(L>=5)try{if(!["day","dawn","rain"].includes(campMood(G)))return "gym5m.webp";}catch(e){}return gymPic(L);}; /* Lv.5 keeps its pictures of v1.91.590 (morning, sunset) until the new Lv.5 is drawn */
 // v1.13 pixel icons — no emoji in the fight UI
 function pxIcon(rows,pal){const h=rows.length,w=rows[0].length;let r="";rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=="."&&pal[c])r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[c]}"/>`;}));
   return `<svg class="pxi" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;}
@@ -19599,7 +19599,7 @@ const MORNING=()=>({n:"nar",t:"― 次の日の朝 ―",bg:"camp",show:[]});
      N("緑の光がリングの真ん中に割って入った。ナーン・ターニーが腕を組んで立ち、長い髪がリングいっぱいに広がる"),TN("ここで金縛りにするのは、わらわだけの権利だよ！田舎者はよそでやりな！","angry"),
      MY("（…また、ぼくたちの前に立ってくれた）"),TN(`かばってなどおらぬ！縄張りを譲りたくないだけさ！…${f.name}、小さいのはわらわが片づける。そなたはあの馬を頼むよ`,"angry_smile"),
      CHOOSE(`応援する：${f.name}対ピーマーボン（夢の中の試合）`,"お経を唱えて、結果だけ見る")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"mabong",adj:.4,live,bg:"bg_ghost_ruin.webp"},win=>{S.stage=Math.max(S.stage,2);save();
+      ghDuel({fid:f.id,kind:"mabong",adj:.4,live},win=>{S.stage=Math.max(S.stage,2);save();
         ghPlay([N(win?"ピーマーボンはヒヒーンといななきながらジムの外へ逃げていった。残りの三人も、散り散りに後を追う":"ピーマーボンに選手が蹴り飛ばされた。でもナーン・ターニーが飛び込み、バナナの葉でたたいて追い払ってくれた"),
           TN(win?"ふん…まあまあだね":"ほらね。わらわがおらねば、そなたたちは危なかったよ",win?"angry_smile":"angry"),
           TN("助けたと思うでないよ…だが来年、そなたたちが十分に功徳を積んだら、屋根のあるところに移るのを考えてもよいがね","shy"),
@@ -19628,7 +19628,7 @@ const MORNING=()=>({n:"nar",t:"― 次の日の朝 ―",bg:"camp",show:[]});
      {n:"npc",who:"ピーポーンの長老",t:"くんくん…この三年、このジムのせいで地区じゅうの幽霊が人を脅かすのをやめた。面目丸つぶれだ！今夜決着をつける。二試合勝てば、もう騒がせはしない"},
      TN("受けて立つよ！一試合目はこの家の選手、二試合目はわらわじゃ","angry"),MY("（今度は言われるまでもない…声の限り応援するだけ）"),
      CHOOSE(`応援する：${f.name}対クラスー（夢の中の試合）`,"お経を唱えて、結果だけ見る")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"krasue",adj:.6,live,bg:"bg_ghost_ruin.webp"},win=>{w1=win;
+      ghDuel({fid:f.id,kind:"krasue",adj:.6,live},win=>{w1=win;
         ghPlay([N(win?`${f.name}の一撃で、クラスーはくるくる回りながら田んぼの向こうへ飛んでいった`:`クラスーはクスクス笑った。${f.name}はリングの真ん中に崩れ落ちた`),TN(win?"見事だよ！次はわらわの番だね":"気にするでない…次の試合で、わらわが取り返してあげる",win?"smile":"angry"),
           CHOOSE("ナーン・ターニー対ピーポーンの長老を応援する（夢の中の試合）","お経を唱えて、結果だけ見る")],()=>{const live2=UI.ghLive;UI.ghLive=null;
           ghDuel({fid:f.id,kind:"phiphong",adj:1,live:live2,tani:1,bg:"bg_ghost_ruin.webp"},win2=>{const both=w1&&win2;S.truce=win2?1:0;S.tb=clamp((S.tb||0)+(win2?6:2),0,ghCap(G));save();
@@ -19831,9 +19831,9 @@ function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b
     save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 追い払った幽霊 ${W.beat}/${n}人 · ฿${cash.toLocaleString()} · 💚 親密度 +${W.beat*2+(all?3:0)}${all?"":" · 🪷 ジムの功徳 −3"}`),GMOFF(),MORNING(),
       N(`幽霊の貝銭を獲得：${W.beat*3+(all?4:0)}枚`),(all?C("ゆうべは今年いちばんよく眠れた…でも、祠の団子がきれいになくなってるのはなんでだ"):N("ジムのみんなは静かに起きてきた。ゆうべの夢のことは、誰も口にしなかった"))],()=>gnShop(done),{bg:"dream",look:"casual"});};
   const bout=()=>{const k=W.k,qid=foe(k),a=ghAlly(G,ref),rounds=k===n-1?3:2,clean=()=>{delete G.F[qid];delete G.F[a];};
-    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:"dream",look:"casual"});};
+    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:W.k===n-1?"ghost_banyan":"dream",look:"casual"});};
     if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x3a7e)+gameWeek(G)*19+k,rounds);after(dmWinFrom(F)==="A");return;}
-    const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"gnight",rounds,ev:1,dream:1,ctrl:true,waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:"bg_ghost_banyan.webp"};ghCtrlToast(bk);
+    const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"gnight",rounds,ev:1,dream:1,ctrl:true,waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:k===n-1?"bg_ghost_banyan.webp":"bg_dream.webp"};ghCtrlToast(bk);
     try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF,win=!!(F&&F.result&&F.result.win==="A");if(F){W.hp=Math.min(100,Math.round(F.A.hp)+18);W.sta=Math.min(100,Math.round(F.A.sta)+25);}after(win);});};
   ghPlay(intro,()=>bout(),{bg:"dream_room",look:"casual"});}
 {const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended){const S=ghSt(G);if(ghWaveDue(G)&&gameWeek(G)-(S.lastAny??-99)>=GH_GAP){S.lastAny=gameWeek(G);ghWave(done);return true;}}}catch(e){console.error("ghost wave",e);}return false;};}
@@ -19934,7 +19934,7 @@ function gnFirst(done){const S=gnSt(G),f=gnRef(G);if(!f){done();return;}S.last=g
     {choice:[{t:`${f.name}がナーン・ターニーと力試し`,fx:()=>{W.go=1;}},{t:"ナーン・ターニーに謝って、寝直す",fx:()=>{W.go=0;}}]}],()=>{if(W.go)ghDuel({fid:f.id,kind:"tani",adj:-2,live:1},end);else end(null);},{bg:"dream_room",look:"casual"});}
 
 /* ---------- a ghost night ---------- */
-const GN_IN=["隣の犬が三匹そろって遠吠えし、ぴたりと止んだ。夢の中、大きなガジュマルの下にリングが立っている","午前2時。誰も焚いていない線香の匂い。夢の中、あなたはガジュマルの下のリング脇に立っている","窓は全部閉まっているのに、冷たい風がバナナの葉を揺らす。ガジュマルの下で、リングの灯りがひとつずつともっていく"];
+const GN_IN=["隣の犬が三匹そろって遠吠えし、ぴたりと止んだ。夢の中、バナナ林の真ん中にリングが立っている","午前2時。誰も焚いていない線香の匂い。夢の中、あなたはバナナ林のリング脇に立っている","窓は全部閉まっているのに、冷たい風がバナナの葉を揺らす。林の中で、リングの灯りがひとつずつともっていく"];
 const GN_GO=["また一匹来た。おまえはわたしのセコンドだ","このジムにはもう主がいる。誰の許しで入った？","ちょうど腹が減った。さっさと片づけて市へ行こう"];
 const GN_W=["失せろ！仲間にも言っておけ、ここには番がいるとな","ひひっ、また強くなった。見たか？","なかなかいい指示だったぞ"],GN_L=["思ったより強かった。次は先に食べ物を供えておくれ","滑っただけだ！…誰にも言うなよ","あいつの小細工を覚えておけ。次は返してやる"];
 /* one bout of hers: live with the player in the corner, or decided while he sleeps on */
@@ -19949,9 +19949,9 @@ function gnGain(S,win,F,x){const l0=gnLv(G)[0],E=gnE(G),ko=win&&F&&F.result&&/KO
 function gnNight(done){const S=gnSt(G),k=S.nk,wd=S.wd!=null?GH_WANDER[S.wd]:null,nm=wd?wd[1]:GH_NAME[k],kn=(S.kn[k]||0)>0,W={live:1};(S.ogSeen=S.ogSeen||{})[k]=G.season||1;
   ghPlay([N(pk(GN_IN)),{n:"npc",who:nm,t:wd?wd[2]:GH_SOUND[k]},TN(pk(GN_GO),"angry_smile"),...(kn?[N(`クルー・デーンの幽霊帳：${GN[k].tip}`)]:[]),
     {choice:[{t:"ナーン・ターニーのセコンドにつく",fx:()=>{W.live=1;}},{t:"寝直して、ナーン・ターニーに任せる",fx:()=>{W.live=0;}}]}],()=>
-    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_ghost_banyan.webp"},(win,F)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
-      ghPlay([TN(pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"ghost_banyan",look:"casual"});}),{bg:"ghost_banyan",look:"casual"});}
-TIER.gnight={...TIER.dream,name:"幽霊の夜"};TIER_BG.gnight="bg_ghost_banyan.webp";BGIMG.ghost_banyan="bg_ghost_banyan.webp";BGIMG.ghost_ruin="bg_ghost_ruin.webp";
+    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_dream.webp"},(win,F)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
+      ghPlay([TN(pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"dream",look:"casual"});}),{bg:"dream",look:"casual"});}
+TIER.gnight={...TIER.dream,name:"幽霊の夜"};TIER_BG.gnight="bg_dream.webp";BGIMG.ghost_banyan="bg_ghost_banyan.webp";BGIMG.ghost_ruin="bg_ghost_ruin.webp";
 
 /* ---------- three wins: what still ties it here ---------- */
 const GN_KNOT={
@@ -19960,8 +19960,8 @@ const GN_KNOT={
  mabong:{who:"ピーマーボン",a:["ある娘に、夜明け前に行くと約束した…だから毎晩走っているが、一度も間に合わない","きっと、ひどく怒っているだろう"],o:"ルアンポーが話していました。たどり着けなかった恋人のために、仏日ごとに一生、徳を積み続けたおばあさんがいたと",z:["……待っていてくれたのか。怒ってなかったのか","ヒヒーン…もう走らなくていいんだな？"]},
  phiphong:{who:"ピーポーン",a:["この光は人を脅かすためじゃない。探し物だ…結婚指輪を、このジムの脇の溝に落とした","何十年も照らして探している"],o:"明日、ジムのみんなで探しに下ります",z:["くんくん…泣いてないぞ。鼻がもともとこうなんだ","金の色はあの日のままだ…ありがとうよ。今度はおまえたちの探し物を照らしてやろう"]}};
 function gnFree(k,done){const S=gnSt(G),X=GN_KNOT[k],n=t=>({n:"npc",who:X.who,t});S.fr[k]=G.season||1;S.merit=clamp(S.merit+6,0,GH_MAX);S.tb=clamp((S.tb||0)+2,0,ghCap(G));gnPlan(G);save();
-  ghPlay([N(`${X.who}はいつものように逃げず、リングのそばに腰を下ろした`),MY("まだ何か、心残りがあるんですか"),...X.a.map(n),{choice:[{t:X.o,then:[]},{t:"手を合わせ、慈しみの心を送る",then:[N("あなたが手を合わせると、ナーン・ターニーも続いた。ガジュマルの下が、初めて静まり返る")]}]},...X.z.map(n),TN("おまえは…幽霊を追い払えないんだな。招き入れることしかできない","shy"),
-    N(`${X.who}は人を脅かすのをやめ、午前3時の幽霊市に店を出した · 功徳 +6`)],done,{bg:"ghost_banyan",look:"casual"});}
+  ghPlay([N(`${X.who}はいつものように逃げず、リングのそばに腰を下ろした`),MY("まだ何か、心残りがあるんですか"),...X.a.map(n),{choice:[{t:X.o,then:[]},{t:"手を合わせ、慈しみの心を送る",then:[N("あなたが手を合わせると、ナーン・ターニーも続いた。バナナ林が、初めて静まり返る")]}]},...X.z.map(n),TN("おまえは…幽霊を追い払えないんだな。招き入れることしかできない","shy"),
+    N(`${X.who}は人を脅かすのをやめ、午前3時の幽霊市に店を出した · 功徳 +6`)],done,{bg:"dream",look:"casual"});}
 
 /* ---------- the big one, once a year, the night Lent ends ---------- */
 const GN_BOSS=[["krahang","mabong","境内の老クラハン","おまえの曾祖父が生まれる前から、この寺の上を飛んでいるのだ"],["mabong","krasue","赤目のマーボン","わが蹄の音は七つの村に響く。逃げ場はないぞ"],["krasue","phiphong","千年クラスー","この仏塔が建つ前から、わたしはその上を漂っていた"],["phiphong","krahang","野を照らすピーポーン","今夜はこの鼻で野原じゅうを照らしてやる"]];
@@ -20183,7 +20183,25 @@ EVENTS.push(
   C("……夕方、ワシも赤いジュースを一杯供えに行く。ジムを見守ってくれてありがとうと、伝えておいてくれ"),
   N("その夜の祠には、赤いジュースが二杯あった。一杯はあなたの、もう一杯には走り書きの紙。「デーンより」"),
   TN("そなたの先生は、ずっと知っておったのかえ……","shy"),TN("この百年でいちばん恥ずかしいよ！…だが、ジュースはおいしいね","smile"),TSEND(6)]});
-try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
+/* v1.91.595 (Man: "the ghosts' lines after a fight" — a krahang was talking about his mother watching the live stream): every ghost has its own parting words, in the bubble over the ring.
+   chief = the last one of a procession · big_* = the once-a-year ones. The green banana grove (bg_dream) is the ordinary ghosts' ring, the red ones only for these two. */
+const GH_BUB={
+ krasue:{lose:["髪がロープに絡まった！誰か、ほどいてちょうだい！","わたしには頭しかないのよ。どこに当たっても顔じゃない！","降参、降参。合わせる手がないから、うなずくだけで勘弁してね","光が消えちゃった…帰り道に懐中電灯を貸してちょうだい","負けたらお腹がすいた。ジムの台所に何か残ってない？"],win:["くすくす…拳ひとつないのに、勝っちゃった","どんなに高く蹴っても届かないわよ。くすくす","勝ったから、先にご飯ね。台所はどっち？","まだ明かりをつけないで。いま、きれいに光ってるんだから"],draw:["引き分け？じゃあ、ここに浮かんで次の夜を待つわ"]},
+ krahang:{lose:["ざるに穴があいた！今夜どうやって飛んで帰ればいいんだ","持ち主に破れたざるを見られたら、もう一回死ぬことになる","バサ…バサ…いてて、羽をひねった。軟膏はないか","風のせいだ！勝手にふらついただけで、おまえは関係ない","杵をどこに落としたかな…荷物をまとめたら、自分で飛んで帰るよ"],win:["バサバサ！屋根から降りるところも見えなかったろ","ざる二枚と杵一本、それだけで勝ったぞ","勝った！今夜はジムの屋根の上を一周飛んで見せてやる","ふるう米はないか？機嫌がいいから、ただでやってやる"],draw:["引き分けか…じゃあ、先に屋根に着いたほうが勝ちでどうだ"]},
+ mabong:{lose:["ヒヒン…脚に力が入らない。四本ともだ","蹄鉄がひとつ外れたんだ。でなきゃ負けてない！","ヒヒーン！リングを走りすぎただけだ。落ちたんじゃない","負けでいい。でも駆けっこなら、絶対に追いつけないぞ","草をひと握り…いや、水を一杯くれ"],win:["ヒヒーン！土ぼこりしか見えなかったろ","蹄ひとつで十分だ。あと三つは使ってもいない","まず走る練習をしてこい。馬と戦うのはそれからだ","たてがみも乱れてない。見ろよ、ヒヒーン！"],draw:["ヒヒン…引き分けか。ジムを一周走って決着をつけるか？"]},
+ phiphong:{lose:["くんくん…鼻が！明かりのスイッチに当たったぞ！","誰だ、扇風機で匂いを飛ばしたのは！ずるいぞ！","負けでいい。でも、発酵魚を一杯もらって帰るぞ","試合中ずっと息を止めてたのか…傷つくなあ","カエルを一匹食わせてくれ。そしたら自分で起きる"],win:["くんくん…まぶしいだろ。次はサングラスを持ってこい","匂いだけでくらっときたろ。まだ力も出してないぞ","勝った！早く発酵魚でお祝いだ！","リングの照明より明るいだろ、な？"],draw:["引き分け…くんくん。じゃあ発酵魚は半分こだ"]},
+ chief:{lose:["退け！行列ごと退け！","親玉になって百年、手下の前で負けたのは今夜が初めてだ"],win:["見たか、手下ども。このジムの主もこの程度だ","行くぞ、今夜はジムじゅう脅かし放題だ！"],draw:["引き分けか…言いふらしたやつは行列から追い出すぞ"]},
+ big_krahang:{lose:["何百年もこの寺の上を飛んできて、地に落ちたことは一度もなかった…今夜までは"],win:["よく見上げてみろ。あれは雲ではない。わが翼だ"]},
+ big_mabong:{lose:["蹄の音が止んだ…今夜は七つの村がぐっすり眠れるだろう"],win:["走れ…先に行かせてやる"]},
+ big_krasue:{lose:["この千年で、痛みを知ったのは今夜が初めて…"],win:["目を閉じないことね…わたしはそこにいるから"]},
+ big_phiphong:{lose:["野原の火がすべて消えた…こんなことは初めてだ"],win:["野原に明かりが見えても、ついてくるな…それはわれだ"]},
+ big:{draw:["まだ終わっていない…もう百年でも待てる"]},
+ tani:{lose:["わらわのサバイがしわくちゃだよ！アイロンをかけておくれ","髪がめちゃくちゃだよ！誰にそんな戦い方を習ったのだい"],win:["ひひっ、バナナの葉一枚で十分だったね","目が覚めたら、わらわの木に謝っておくれよ"],draw:["引き分けかい…なら今夜はお互い寝るとしよう"]},
+ morphi:{lose:["待て待て待て！先に教本を見せてくれ！","呪文をひと言間違えただけだ！","腰布が落ちる！待った、待った！"],win:["見たか！七つの寺の聖水は本物だ！","勝った！…本当に勝ったんだよな？"],draw:["引き分けか…なら謝礼は半額でいい"]}};
+{const _p=postBubble,last={};postBubble=function(op,res,seed){if(op&&op.grp==="ghost"){const big=op.gn&&op.gn.k2,k=big?"big_"+op.kind:/^boss_/.test(op.sprite||"")?"chief":op.kind,L=(GH_BUB[k]||{})[res]||(big?GH_BUB.big[res]:null);
+  if(L){let i=Math.abs(seed|0)%L.length;if(L.length>1&&last[k+res]===i)i=(i+1)%L.length;last[k+res]=i;return L[i];}}return _p.apply(this,arguments);};}
+
+try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,GH_BUB,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();
 
 // ================= MUAY THAI MOE — camp pets, deeper (v1.91.144, Man) =================
@@ -31506,7 +31524,7 @@ function svCampAdd(L,S,ctx,t){const K=G&&G.svSet||{},all=typeof window!=="undefi
    It takes the place of lines that were only read before, so the opening is no longer than it was. A step in a scene: {play:"pbag"}. */
 const PBAG={st:null,el:()=>document.getElementById("pbag"),
  say:["針が金色に入ったらタップしてください！","あの夏、二人で自転車ごと用水路に落ちましたよね。覚えてますか？","最後の一発、本気でいきます！"],SP:[1.2,1,.85],
- open(done){const S=UI.scene,i0=S&&S.i,el=RMK.shell("pbag");this.st={autoH:1,k:0,p:0,t:0,q:[],ph:"go",done:()=>{if(UI.scene===S&&S&&S.i===i0)done();},S,i0};["kati_sheet.webp","kati_special.webp","gym1.webp"].forEach(n=>img(n));
+ open(done){const S=UI.scene,i0=S&&S.i,el=RMK.shell("pbag");this.st={autoH:1,k:0,p:0,t:0,q:[],ph:"go",done:()=>{if(UI.scene===S&&S&&S.i===i0)done();},S,i0};["kati_sheet.webp","kati_special.webp","hall1.webp"].forEach(n=>img(n));
   RMK.hud(this,`<img src="${faceSrc("kati","happy")}" alt=""><span class="sp">カティのサンドバッグ</span><span class="pbp">${[0,1,2].map(()=>"<i></i>").join("")}</span><button class="btn sm" data-p="skip">スキップ</button>`);
   RMK.ctl(this,`<button class="btn primary big" data-p="hit">パンチ！</button>`);el._at=0;
   const f=RMK.q(this,".rmst"),b=document.createElement("p");b.className="pbs";f.appendChild(b);this.talk(0);
@@ -31528,7 +31546,7 @@ const PBAG={st:null,el:()=>document.getElementById("pbag"),
  end(skip){const S=this.st,el=this.el();if(!S)return;const n=S.q.filter(q=>q===2).length;RMK.back(S);this.st=null;document.removeEventListener("keydown",this.kf,true);if(el)el.remove();G.flags=G.flags||{};if(!skip&&S.q.length>=3){G.flags.pbag=n;add(G,"kati","bond",n===3?2:1);}try{window.MTM_STATS&&MTM_STATS.track("pbag_done",{n,skip:skip?1:0});}catch(e){}S.done();},
  paint(x,W,H,now){const S=this.st;if(S.S&&UI.scene!==S.S||S.S&&S.S.i!==S.i0){setTimeout(()=>{if(this.st===S){RMK.back(S);this.st=null;const e=this.el();if(e)e.remove();document.removeEventListener("keydown",this.kf,true);}},0);return;} /* the scene was skipped from outside */
   const z=this.z(W,H),gy=this.gy(H),cx=W/2,calm=RMK.calm(),fin=S.ph==="fin",hit=S.ph==="hit",bx=cx+44*z,sc=1.5*z,by=gy-168*z;
-  if(!RMK.cover(x,"gym1.webp",0,0,W,H,.5,1,1.02))RMK.grad(x,0,0,W,H,"#3a2418","#6a4428");RMK.grad(x,0,0,W,H,"rgba(20,10,30,.1)","rgba(20,10,30,.1)","rgba(20,10,30,.62)");if(S.S&&S.S.op){x.save();x.globalCompositeOperation="multiply";RMK.grad(x,0,0,W,H,"#8a62a0","#e89a68","#7a5078");x.restore();} /* dusk, as in the scene around it */
+  if(!RMK.cover(x,"hall1.webp",0,0,W,H,.5,1,1.02))RMK.grad(x,0,0,W,H,"#3a2418","#6a4428");RMK.grad(x,0,0,W,H,"rgba(20,10,30,.1)","rgba(20,10,30,.1)","rgba(20,10,30,.62)");if(S.S&&S.S.op){x.save();x.globalCompositeOperation="multiply";RMK.grad(x,0,0,W,H,"#8a62a0","#e89a68","#7a5078");x.restore();} /* dusk, as in the scene around it */
   if(fin&&!calm){x.fillStyle=`rgba(10,6,24,${Math.min(.55,S.h*1.6)})`;x.fillRect(0,0,W,H);x.save();x.translate(cx,gy-90*z);for(let i=0;i<14;i++){x.rotate(6.283/14);x.fillStyle=`rgba(255,211,77,${.1+.08*Math.sin(now/90+i)})`;x.beginPath();x.moveTo(0,0);x.lineTo(W*1.2,-14*z);x.lineTo(W*1.2,14*z);x.fill();}x.restore();}
   const h=hit?S.h:fin?Math.max(0,S.h-.62):9,pw=hit?[.1,.2,.34][S.hq]:fin&&S.boom?.72:0,sw=pw*Math.sin(h*9)*Math.exp(-h*2.6)+(calm?0:Math.sin(now/900)*.012);
   /* the wooden frame, the bag mended with tape */
@@ -31931,14 +31949,16 @@ if(typeof setInterval!=="undefined"&&typeof document!=="undefined"&&!REGION_LIVE
 if(typeof UPG_MODAL!=="undefined"){const o=UPG_MODAL.arcmap;if(o)UPG_MODAL.arcmap=function(){const h=o.apply(this,arguments);return UI.arcFrom==="rgsoon"&&G&&!G.region?`<div class="rgway"><img src="${faceSrc("coach")}" alt=""><p>${G.vec&&G.vec.end==="loan"&&!G.vec.end2?"プロイがジムに戻ると招待状が届く":"ピンの付いたステージを進めよう。Arc 3を終えると四地方の招待状が届く"}</p></div>${h}`:h;};}
 
 /* v1.91.567 (Man 28 Dec: "a popup that takes feedback, so people can send it from inside the game"). Same post box as the one in Settings (ONL.send → our private Discord room);
-   here it takes two taps: a face, what it is about, and words only if she feels like it. Asks by itself once per patch and device, a few weeks into the new version, on a quiet camp page.
+   here it takes two taps: a face, what it is about, and words only if she feels like it. v1.91.601 (Man 30 Dec: "a feedback popup every week"): asks by itself once every seven days on this device, after two weeks played in one sitting, on a quiet camp page.
    Any time else: "ส่งความเห็น" in the camp menu. */
-const FB_MOOD=[["heart","最高"],["s_smile","いい感じ"],["sweat","ふつう"],["dizzy","困った"]],FB_TAG=["試合","練習","ストーリー","人物","画面","バグ"];
-const FB_AFTER=3,fbSeen=v=>{try{if(v)localStorage.setItem("mtm_fbpop",v);return localStorage.getItem("mtm_fbpop")||"";}catch(e){return v||"x";}};
+const FB_MOOD=[["heart","最高"],["s_smile","いい感じ"],["sweat","ふつう"],["dizzy","困った"]],FB_TAG=["試合","練習","ストーリー","人物","四地方","ミニゲーム","画面","バグ"],FB_NO=[0,1,2,3,6,7,4,5]; /* FB_NO: the topic numbers in the stats stay as they were before the two new ones came in */
+/* what this device was last asked, and when; storage that cannot be read means never ask */
+const POP_DAY=864e5,popAt=(k,t)=>{try{if(t)localStorage.setItem(k,String(Math.round(t)));return +localStorage.getItem(k)||0;}catch(e){return Infinity;}},thDay=t=>Math.floor((t+7*36e5)/POP_DAY);
+const fbLast=()=>{let t=popAt("mtm_fbwk");if(!t){let old="";try{old=localStorage.getItem("mtm_fbpop")||"";}catch(e){}if(old)t=popAt("mtm_fbwk",Date.now()-4*POP_DAY);}return t;}; /* she was asked in the last patch: three more days first */
 const fbNew=()=>({m:-1,t:[],x:"",st:""});
 function fbPopHTML(){const f=UI.fbp=UI.fbp||fbNew();
   if(f.st==="ok")return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"送信しました"}</span><h2>ありがとうございます</h2></div></div><p class="wn2l">リンがノートに書きました。すべて読んでいます</p></div><div class="mfoot"><button class="btn primary" data-act="fbpclose">続ける ▸</button></div>`;
-  return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"リンの感想ノート"}</span><h2>遊んでみてどうですか？</h2></div></div>
+  return `<div class="wnew wn2 fbp"><div class="wn2h"><img src="${faceSrc("rin","happy")}" alt=""><div><span>${"リンの感想ノート"}</span><h2>今週遊んでみて、どうでしたか？</h2></div></div>
     <div class="fbp-m" role="group" aria-label="気持ち">${FB_MOOD.map(([ic,n],i)=>`<button data-act="fbpm" data-v="${i}" aria-pressed="${f.m===i}">${PIC(ic)}<b>${n}</b></button>`).join("")}</div>
     <h3>何について？（複数可）</h3><div class="fbp-t">${FB_TAG.map((n,i)=>`<button data-act="fbpt" data-v="${i}" aria-pressed="${f.t.includes(i)}">${n}</button>`).join("")}</div>
     <textarea id="fbptext" maxlength="420" rows="3" placeholder="追加・修正してほしいこと（任意）" aria-label="開発チームへのメッセージ">${esc(f.x)}</textarea>
@@ -31952,12 +31972,29 @@ if(typeof ACT!=="undefined"){Object.assign(ACT,{fbpopen:()=>fbOpen(),
   fbpclose:()=>{UI.fbp=null;UI.modal=null;render();},
   fbpsend:async()=>{const f=UI.fbp;if(!f||f.st)return;const x=f.x.trim();if(f.m<0&&!x)return;f.st="go";render();
     const r=await ONL.send(`${f.m>=0?`[${FB_MOOD[f.m][1]}] `:""}${f.t.map(i=>"#"+FB_TAG[i]).join(" ")}${x?`\n${x}`:""}`.trim());
-    if(UI.fbp!==f)return;f.st=r==="ok"?"ok":"";if(r==="ok"){try{window.MTM_STATS&&MTM_STATS.track("feedback_sent",{mood:f.m,topics:f.t.join(","),text:!!x});AU.sfx&&AU.sfx("level");}catch(e){}}else toast(r==="slow"?"少し待ってからもう一度送ってください":"送信できませんでした。文章は残っています、もう一度お試しください");render();}});}
+    if(UI.fbp!==f)return;f.st=r==="ok"?"ok":"";if(r==="ok"){try{window.MTM_STATS&&MTM_STATS.track("feedback_sent",{mood:f.m,topics:f.t.map(i=>FB_NO[i]).join(","),text:!!x});AU.sfx&&AU.sfx("level");}catch(e){}}else toast(r==="slow"?"少し待ってからもう一度送ってください":"送信できませんでした。文章は残っています、もう一度お試しください");render();}});}
 if(typeof document!=="undefined"){document.addEventListener("input",e=>{const f=UI.fbp;if(!f||!e.target||e.target.id!=="fbptext")return;f.x=e.target.value;const b=document.querySelector('[data-act="fbpsend"]');if(b)b.disabled=f.m<0&&!f.x.trim();});}
-/* once per patch: three weeks after this camp first woke up in it */
-function fbTick(){if(typeof G==="undefined"||!G||G.ended||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home"||typeof onStage==="function"&&onStage())return;
-  if(fbSeen()===PATCH.id)return;const w=gameWeek(G);if(!G.fbw||G.fbw[0]!==PATCH.id){G.fbw=[PATCH.id,w];return;}
-  if(w<G.fbw[1]+FB_AFTER||w<6||(G.newsSeen&&G.newsSeen!==PATCH.id))return;fbSeen(PATCH.id);fbOpen();}
+/* v1.91.601 (Man 30 Dec: "the last one or two days before the prizes, ask people to send their camp card from inside the game"): the show-off event takes cards until XSHOW_END (campcard.js), the draw is the day after.
+   In its last two days a camp that has not sent one is asked once a day; the picture is her own camp right now and one tap sends it. A later event only needs new XSHOW dates */
+const XLC_DAYS=2,xlcLeft=()=>thDay(XSHOW_END-1)-thDay(Date.now()),xlcOn=()=>!!G&&!G.casual&&!G.trial&&!G.demo&&xshowOn()&&xlcLeft()<XLC_DAYS&&!(G.flags&&G.flags.xshow);
+function xlcHTML(){const S=UI.xlc=UI.xlc||{},F=G.flags||{},done=!!F.xshow,pic=`<div class="xlc-pic">${S.url?`<img src="${S.url}" alt="あなたのジムカード">`:""}</div>`;
+  if(done)return `<div class="wnew wn2 xlcp"><div class="wn2h"><img src="${faceSrc("coach")}" alt=""><div><span>${"ジム自慢イベント"}</span><h2>カード、受け取ったぞ</h2></div></div>${pic}<p class="wn2l">結果は1月5日。当選したらゲーム内でお知らせします</p></div><div class="mfoot"><button class="btn primary" data-act="xlcclose">続ける ▸</button></div>`;
+  return `<div class="wnew wn2 xlcp"><div class="wn2h"><img src="${faceSrc("coach")}" alt=""><div><span>${"ジム自慢イベント"}</span><h2>${xlcLeft()<1?"今日が最終日！":"明日が最終日！"}</h2></div></div>${pic}
+    <p class="wn2l">このジムカードを送ると、3つの賞が当たるチャンス。結果は1月5日${F.xcamp?"":`<br>${"送るとすぐ ✦130 もらえる"}`}</p><p class="wn2f">運営にだけ届きます。どこにも公開しません</p></div>
+    <div class="mfoot"><button class="btn ghost" data-act="xlcclose">あとで</button><button class="btn" data-act="xlcedit">カードを編集</button><button class="btn primary" data-act="xlcsend" ${xshowBusy||!S.url?"disabled":""}>${xshowBusy?"送信中…":"送る"}</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.xlast=xlcHTML;
+const popT=(n,o)=>{try{window.MTM_STATS&&MTM_STATS.track(n,o||{});}catch(e){}};
+function xlcOpen(){ccSnapTake();const S=UI.xlc={};UI.modal={type:"xlast"};render();popT("xcard_last_open",{left:xlcLeft()});
+  ccPNG(0).then(im=>{const c=document.createElement("canvas");c.width=420;c.height=Math.round(420*im.height/im.width);c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.url=c.toDataURL("image/png");if(UI.xlc===S&&UI.modal&&UI.modal.type==="xlast")render();}).catch(()=>{});}
+if(typeof ACT!=="undefined")Object.assign(ACT,{xlcclose:()=>{popT("xcard_last",{how:G.flags&&G.flags.xshow?"sent":"later"});UI.xlc=null;UI.modal=null;render();},
+  xlcedit:()=>{popT("xcard_last",{how:"edit"});UI.xlc=null;UI.modal=null;ACT.showcase({});},
+  xlcsend:async()=>{if(xshowBusy)return;await xshowSend();if(G.flags&&G.flags.xshow)popT("xcard_last",{how:"send"});}});
+/* the two that open by themselves share one watch: only on a quiet camp page, and never both on the same day */
+let popSit=null;
+function fbTick(){if(typeof G==="undefined"||!G||G.ended||G.trial||G.demo||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home"||typeof onStage==="function"&&onStage()||(G.newsSeen&&G.newsSeen!==PATCH.id))return;
+  const w=gameWeek(G),now=Date.now();if(!popSit||popSit.s!==UI.slot||w<popSit.w)popSit={s:UI.slot,w};
+  if(w>=4&&xlcOn()&&thDay(popAt("mtm_xlast"))!==thDay(now)){if(popAt("mtm_xlast",now)===Infinity)return;xlcOpen();return;}
+  if(w<6||w<popSit.w+2||now-fbLast()<7*POP_DAY||thDay(popAt("mtm_xlast"))===thDay(now))return;if(popAt("mtm_fbwk",now)===Infinity)return;fbOpen();popT("feedback_open",{from:"weekly"});}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")fbTick();}catch(e){}},5000);
 if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=function(){return _h.apply(this,arguments).replace(/(<div class="cmenu" role="menu">)/,m=>m+`<button class="btn sm" data-act="fbpopen">${PIC("envo")} 感想を送る</button>`);};}
 
@@ -32107,7 +32144,7 @@ if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval((
 /* v1.91.567 (Man 28 Dec: "put PostHog on every new spot, in detail"): what the New Year patch added. No names, no typed text — only which button, which place, how long. Loads last, so every action exists by now */
 {const T=(n,o)=>{try{window.MTM_STATS&&MTM_STATS.track(n,o||{});}catch(e){}},W=(k,f)=>{if(typeof ACT==="undefined"||typeof ACT[k]!=="function")return;const o=ACT[k];ACT[k]=function(d,e){try{f(d||{},e);}catch(x){}return o.apply(this,arguments);};},g=()=>typeof G!=="undefined"&&G&&G.player?G:null;
  /* the popups: how long they were read, and which way out */
- let pop=null;const mt=()=>UI.modal&&UI.modal.type;setInterval(()=>{try{const m=mt();if(["whatsnew","rgsoon","fbpop","demopick","demoend"].includes(m)){if(!pop||pop.m!==m)pop={m,t:Date.now(),id:UI.modal.id||null};}else if(pop){T("popup_read",{type:pop.m,id:pop.id,s:Math.round((Date.now()-pop.t)/1000)});pop=null;}}catch(e){}},500);
+ let pop=null;const mt=()=>UI.modal&&UI.modal.type;setInterval(()=>{try{const m=mt();if(["whatsnew","rgsoon","fbpop","xlast","demopick","demoend"].includes(m)){if(!pop||pop.m!==m)pop={m,t:Date.now(),id:UI.modal.id||null};}else if(pop){T("popup_read",{type:pop.m,id:pop.id,s:Math.round((Date.now()-pop.t)/1000)});pop=null;}}catch(e){}},500);
  W("newsok",()=>T("popup_ok",{type:"whatsnew",id:UI.modal&&UI.modal.id||null}));W("rgsoonok",()=>T("popup_ok",{type:"rgsoon"}));for(const k of ["rgsoonmail","rgsoonway"])W(k,()=>T("popup_ok",{type:k,arc:g()&&typeof saCurArc==="function"?saCurArc(G):null}));W("rgsoontry",()=>T("popup_ok",{type:"rgsoon_try"}));W("rgsoonopen",()=>T("rgsoon_open",{from:mt()||"page"}));
  W("fbpopen",()=>T("feedback_open",{from:mt()||UI.tab}));
  /* the truck and the map */

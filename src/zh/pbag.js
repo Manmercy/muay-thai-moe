@@ -3,7 +3,7 @@
    It takes the place of lines that were only read before, so the opening is no longer than it was. A step in a scene: {play:"pbag"}. */
 const PBAG={st:null,el:()=>document.getElementById("pbag"),
  say:["指针进金色时点一下！","那年夏天我们一起骑车摔进水沟，记得吗？","最后一拳，我要认真了！"],SP:[1.2,1,.85],
- open(done){const S=UI.scene,i0=S&&S.i,el=RMK.shell("pbag");this.st={autoH:1,k:0,p:0,t:0,q:[],ph:"go",done:()=>{if(UI.scene===S&&S&&S.i===i0)done();},S,i0};["kati_sheet.webp","kati_special.webp","gym1.webp"].forEach(n=>img(n));
+ open(done){const S=UI.scene,i0=S&&S.i,el=RMK.shell("pbag");this.st={autoH:1,k:0,p:0,t:0,q:[],ph:"go",done:()=>{if(UI.scene===S&&S&&S.i===i0)done();},S,i0};["kati_sheet.webp","kati_special.webp","hall1.webp"].forEach(n=>img(n));
   RMK.hud(this,`<img src="${faceSrc("kati","happy")}" alt=""><span class="sp">卡蒂的沙袋</span><span class="pbp">${[0,1,2].map(()=>"<i></i>").join("")}</span><button class="btn sm" data-p="skip">跳过</button>`);
   RMK.ctl(this,`<button class="btn primary big" data-p="hit">出拳！</button>`);el._at=0;
   const f=RMK.q(this,".rmst"),b=document.createElement("p");b.className="pbs";f.appendChild(b);this.talk(0);
@@ -25,7 +25,7 @@ const PBAG={st:null,el:()=>document.getElementById("pbag"),
  end(skip){const S=this.st,el=this.el();if(!S)return;const n=S.q.filter(q=>q===2).length;RMK.back(S);this.st=null;document.removeEventListener("keydown",this.kf,true);if(el)el.remove();G.flags=G.flags||{};if(!skip&&S.q.length>=3){G.flags.pbag=n;add(G,"kati","bond",n===3?2:1);}try{window.MTM_STATS&&MTM_STATS.track("pbag_done",{n,skip:skip?1:0});}catch(e){}S.done();},
  paint(x,W,H,now){const S=this.st;if(S.S&&UI.scene!==S.S||S.S&&S.S.i!==S.i0){setTimeout(()=>{if(this.st===S){RMK.back(S);this.st=null;const e=this.el();if(e)e.remove();document.removeEventListener("keydown",this.kf,true);}},0);return;} /* the scene was skipped from outside */
   const z=this.z(W,H),gy=this.gy(H),cx=W/2,calm=RMK.calm(),fin=S.ph==="fin",hit=S.ph==="hit",bx=cx+44*z,sc=1.5*z,by=gy-168*z;
-  if(!RMK.cover(x,"gym1.webp",0,0,W,H,.5,1,1.02))RMK.grad(x,0,0,W,H,"#3a2418","#6a4428");RMK.grad(x,0,0,W,H,"rgba(20,10,30,.1)","rgba(20,10,30,.1)","rgba(20,10,30,.62)");if(S.S&&S.S.op){x.save();x.globalCompositeOperation="multiply";RMK.grad(x,0,0,W,H,"#8a62a0","#e89a68","#7a5078");x.restore();} /* dusk, as in the scene around it */
+  if(!RMK.cover(x,"hall1.webp",0,0,W,H,.5,1,1.02))RMK.grad(x,0,0,W,H,"#3a2418","#6a4428");RMK.grad(x,0,0,W,H,"rgba(20,10,30,.1)","rgba(20,10,30,.1)","rgba(20,10,30,.62)");if(S.S&&S.S.op){x.save();x.globalCompositeOperation="multiply";RMK.grad(x,0,0,W,H,"#8a62a0","#e89a68","#7a5078");x.restore();} /* dusk, as in the scene around it */
   if(fin&&!calm){x.fillStyle=`rgba(10,6,24,${Math.min(.55,S.h*1.6)})`;x.fillRect(0,0,W,H);x.save();x.translate(cx,gy-90*z);for(let i=0;i<14;i++){x.rotate(6.283/14);x.fillStyle=`rgba(255,211,77,${.1+.08*Math.sin(now/90+i)})`;x.beginPath();x.moveTo(0,0);x.lineTo(W*1.2,-14*z);x.lineTo(W*1.2,14*z);x.fill();}x.restore();}
   const h=hit?S.h:fin?Math.max(0,S.h-.62):9,pw=hit?[.1,.2,.34][S.hq]:fin&&S.boom?.72:0,sw=pw*Math.sin(h*9)*Math.exp(-h*2.6)+(calm?0:Math.sin(now/900)*.012);
   /* the wooden frame, the bag mended with tape */
