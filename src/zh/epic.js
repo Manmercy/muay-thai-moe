@@ -63,7 +63,7 @@ function epRun(G,T,e,r,done){const E=EPIC[r];rgTouch(G,epCid(r));let go=0;e.__rt
   if(!epRiders(G,T).length){playScene([...intro,epN("不过今晚这趟旅程没有人能出赛，一起来的选手在当地擂台受伤了"),epN("这件事还留在这个府，下次旅程多带一位选手来吧")],()=>{save();done();},{bg:e.bg||REGION.hotelBg[r],look:"casual"});return;}
   e.__way=null;const W=(typeof EP_WAYS!=="undefined"&&EP_WAYS[e.id]||[]).filter(w=>!w.need||w.need===epCid(r)||epHas(G,T,w.need)).slice(0,3); /* v1.91.480: the region's champion leads her own chapters, in our camp or not */
   const opts=W.length?W.map(w=>({t:w.t,fx:()=>{go=1;e.__way=w;},then:(w.then||[]).filter(Boolean)})):[{t:e.go||"今晚就去解决",fx:()=>{go=1;}}];
-  playScene([...intro,{n:"nar",t:"要怎么进去？",choice:[...opts,{t:"今晚还没准备好，留到下次旅程",then:[epN("大家回到房间，这件事还在这个府等着")]}]}],()=>{
+  playScene([...intro,{n:"nar",t:"要怎么进去？",choice:[...opts,{t:"今晚还没准备好，留到下次旅程",nk:1,then:[epN("大家回到房间，这件事还在这个府等着")]}]}],()=>{
     if(!go){save();done();return;}const wf=(e.__way&&e.__way.fx)||{};if(wf.cost)G.cash-=wf.cost;epBout(G,T,e,r,wf.skip&&e.foes.length>1?1:0,done);},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
 function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=QK[F.qk];
   const riders=epRiders(G,T).filter(f=>!(e.__lost||[]).includes(f.id));
@@ -74,7 +74,7 @@ function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=Q
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} 第 ${i+1}/${N} · 派谁上场？`,choice:[
     ...riders.slice(0,4).map(f=>({t:`派 ${f.name} （疲劳 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-    {t:"先撤退，改天再来",then:[epN("拳馆先撤退，这件事还没结束")]}]}],()=>{
+    {t:"先撤退，改天再来",nk:1,then:[epN("拳馆先撤退，这件事还没结束")]}]}],()=>{
     if(!pick){fin(false);return;}
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`ep_${r}_${e.id}_${i}`);
     const b={id:`rge${gameWeek(G)}_${e.id}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring||"bg_local.webp",title:EPIC[r].title,...epEdge(e,F)};
@@ -91,7 +91,7 @@ function epWeekScene(G,done){const R=G.region,now=gameWeek(G);if(!R||!R.ep)retur
     if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();if(E.inviteAfter)E.inviteAfter(G,()=>{save();done();});else done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
   return false;}
 function epFinal(G,r,done){const E=EPIC[r],F=E.fin,S=epS(G,r),e={...F,id:"fin",__rt:0,__lost:[]};let go=0;
-  playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"全馆准备好了吗？",choice:[{t:F.go||"全馆一起去",fx:()=>{go=1;}},{t:"再给两周准备时间",then:[epN("大家各自回去练习，这件事之后还会再来")]}]}],()=>{
+  playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"全馆准备好了吗？",choice:[{t:F.go||"全馆一起去",fx:()=>{go=1;}},{t:"再给两周准备时间",nk:1,then:[epN("大家各自回去练习，这件事之后还会再来")]}]}],()=>{
     if(!go){save();done();return;}
     const end=won=>{if(won){S.fin=gameWeek(G);G.rep=(G.rep||0)+3;G.log=G.log||[];G.log.push(`${E.title} · 故事完结：${RG[r].name} · 名望 +3`);}
       playScene((won?F.win(G):F.lose(G)).filter(Boolean),()=>{save();done();},{bg:F.bg,look:"casual"});};
@@ -101,7 +101,7 @@ function epBoutCamp(G,e,r,i,end){if(i===e.foes.length-1&&!e.__evAsk&&typeof EP_E
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} · 大战 第 ${i+1}/${N} · 派谁上场？`,choice:[
     ...riders.slice(0,5).map(f=>({t:`派 ${f.name} （疲劳 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-    {t:"先退，要时间准备",then:[epN("拳馆退回去重整，这场大战还在等着")]}]}],()=>{
+    {t:"先退，要时间准备",nk:1,then:[epN("拳馆退回去重整，这场大战还在等着")]}]}],()=>{
     if(!pick){end(false);return;}
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`epf_${r}_${i}`);
     const b={id:`rgef${gameWeek(G)}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring,title:EPIC[r].title,...epEdge(e,F,i===N-1)};

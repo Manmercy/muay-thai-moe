@@ -148,7 +148,7 @@ const kdSh=()=>({fx:()=>{RMK.sfx("fvshut");try{const f=document.createElement("d
 (()=>{const s=document.createElement("style");s.textContent=".kdfl{position:fixed;inset:0;z-index:9999;background:#fff;pointer-events:none;animation:kdfl .7s steps(7) forwards}@keyframes kdfl{to{opacity:0}}@media (prefers-reduced-motion:reduce){.kdfl{background:rgba(255,255,255,.4)}}";document.head.appendChild(s);})();
 FXG.reg("kid",{song:"rm_kid",fit:"dino",fitn:id=>({kati:"シャモティラヌス",mali:"プウィアンゴサウルス",rin:"シャモサウルス",ploy:"キンナリーミムス",fah:"プシッタコサウルス"})[id]||"恐竜",
  band:G=>{const L=fevOf(G,"kid"),k=L&&L.seen.c?"dino":"kid";return [...THAI_IDS.filter(id=>G.F[id]).map(id=>({f:`${id}_${k}_sheet.webp`,h:k==="kid"?.86:1})),{f:"coach_dino_sheet.webp",h:1.2}];},
- track:[{at:3,t:"好きな恐竜衣装1着",pick:1,give:()=>({t:"恐竜衣装を1着えらべる",img:"kati_dino.webp"})},{at:8,t:"✦20 と ฿2,000",give:(G,L)=>{fvCash(G,2000);fvDust(G,20);return {t:"✦ 20 と ฿2,000"};}},{at:13,t:"恐竜衣装をもう1着",pick:1,give:()=>({t:"恐竜衣装をもう1着えらべる",img:"fah_dino.webp"})},{at:18,t:"✦40",give:G=>fvDust(G,40)},
+ track:[{at:3,t:"好きな恐竜衣装1着",pick:1,give:()=>({t:"恐竜衣装を1着えらべる",img:"kati_dino.webp"})},{at:8,t:"✦20 と ฿2,000",give:(G,L)=>{fvCash(G,2000);fvDust(G,20);return {t:"✦ 20 と ฿2,000",nk:1};}},{at:13,t:"恐竜衣装をもう1着",pick:1,give:()=>({t:"恐竜衣装をもう1着えらべる",img:"fah_dino.webp"})},{at:18,t:"✦40",give:G=>fvDust(G,40)},
   {at:24,t:"全員の恐竜衣装とSSRカード",give:(G,L)=>{fvDress(G,L,THAI_IDS);L.pick=0;L.tani=1;L.twk=absWeek(G);return fvCardGive(G,"fev_kid");}}],
  acts:[{id:"bal",n:"ふうせんください",s:"白い形いっぱいに",img:"bg_kidday.webp",pos:"92% 60%",open:cb=>KDB.open(cb)},{id:"show",n:"ちびっこムエタイショー",s:"聞いて、叩き返す",img:"bg_kidstage.webp",pos:"50% 40%",open:cb=>KDS.open(cb)}],
  /* Man, 30 Dec: "too short, too quick into the fantasy, some only say one line; the ending should move people and remind us of the child in all of us".
@@ -259,7 +259,7 @@ FXG.reg("kid",{song:"rm_kid",fit:"dino",fitn:id=>({kati:"シャモティラヌ�
    kdK("fah","ファーは、誰かに見つけてほしかっただけ。今日、見つけてもらえた。"),
    ...(fvIn(G,"pailin")?[kdN("パイリンがしゃがんで、プロイと目の高さを合わせた。"),{n:"pailin",l:"casual",f:"sad",t:"プロイが本当に七歳だったころ、私は練習ばかりだった。覚えているのは、いつも後ろを走ってくる小さな子がいたことだけ。"},kdK("ploy","追いかけてたよ。お姉ちゃんが速かったの。"),{n:"pailin",l:"casual",t:"…今はね、走るのが遅くなったの。となりを歩きましょう。"},kdN("小さな手がのびて、何も言わずにパイリンの小指をにぎった。")]:[]),
    kdK("kati","マネージャーは？ 七歳のとき、何になりたかった？"),
-   {choice:[{t:"「選手になりたかった」",then:[kdK("kati","じゃあ、だいたいかなったね！ 今は選手が五人もいるもん！")]},{t:"「恐竜になりたかった」",then:[kdK("fah","えー、クルー・デーンに取られちゃったじゃん。"),kdC("…あとで貸してやる。")]},{t:"「もう覚えてない」",then:[kdK("mali","だいじょうぶです～ その子は、まだ覚えてると思うの。誰かに聞いてもらえるのを、待ってるだけ。")]}]},
+   {choice:[{t:"「選手になりたかった」",then:[kdK("kati","じゃあ、だいたいかなったね！ 今は選手が五人もいるもん！")]},{t:"「恐竜になりたかった」",then:[kdK("fah","えー、クルー・デーンに取られちゃったじゃん。"),kdC("…あとで貸してやる。")]},{t:"「もう覚えてない」",nk:1,then:[kdK("mali","だいじょうぶです～ その子は、まだ覚えてると思うの。誰かに聞いてもらえるのを、待ってるだけ。")]}]},
    kdN("ジムの屋根に、最後のひとすじの日ざしが残っている。"),
    kdK("kati","じゃあ約束ね。大きくなっても、今日のこと忘れちゃだめだよ！"),
    kdN("カティが小指を出した。ほかの四本も加わって、からまってひとつの団子になる。どれが誰の指か、もう誰にもわからない。"),

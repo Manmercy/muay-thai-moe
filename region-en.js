@@ -736,9 +736,9 @@ function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
     ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"Big sis Chaba!! It's you, isn't it! It's Mali! Little Mali from Chaiya!"},C("chaba","happy","…Wrong person."),{n:"nar",t:"Chaba turns and walks off, but Mali catches her ears turning red all the way down her neck."},C("mali","sad","…It's not the wrong person. Mali remembers.")])];
   if(id==="krerk")return [{n:"npc",who:"Khun Krerk",t:"Sirichai Gym, isn't it? I've read your camp's history. A small gym that refused to close. I like stories like that.",choice:[
       {t:"Thank you for putting on something this big",then:[{n:"npc",who:"Khun Krerk",t:"Don't thank me yet. Win one of the cups, then we'll have a proper talk."}]},
-      {t:"Why all four regions?",then:[{n:"npc",who:"Khun Krerk",t:"Good things don't all live in one place. I just want to see them stand on the same stage."}]}]}];
+      {t:"Why all four regions?",nk:1,then:[{n:"npc",who:"Khun Krerk",t:"Good things don't all live in one place. I just want to see them stand on the same stage."}]}]}];
   if(id==="pailin")return [C("pailin","happy","Your gym has a thirty-one percent chance at the first cup. …I rounded up for you.",{choice:[
-      {t:"And the other sixty-nine?",then:[C("pailin","happy","That is the part I want to watch you work out.")]},
+      {t:"And the other sixty-nine?",nk:1,then:[C("pailin","happy","That is the part I want to watch you work out.")]},
       {t:"Tablets can be wrong, you know",then:[C("pailin","pout","It can. It has been wrong twice this year… and both times it was your gym.")]}]})];
   return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
@@ -1186,7 +1186,7 @@ const lbBack=(f)=>LB_BACK[f.id]||[{n:"nar",t:`${f.name} is back from two weeks o
 function lbStart(G,id){const f=G.F[id];if(!f||lbBlock(G,f))return;const who=LB_GO[id]?id:"coach";
   playScene([...lbGo(f).map(x=>({l:"casual",...x})),{n:"nar",t:`Send ${f.name} away to train for 2 weeks?`,choice:[
     {t:`Go. The camp can wait (${fmt(LB_COST)})`,fx:G2=>{if(G2.cash<LB_COST)return;G2.cash-=LB_COST;sendAway(G2,id,2,"train");G2.F[id].lbTrip=1;G2.log.push(`${f.name} left camp for 2 weeks of training · paid ${fmt(LB_COST)}`);},then:[{n:who==="coach"?"coach":id,f:"happy",l:"casual",t:"See you in two weeks!"}]},
-    {t:"Not yet",then:[{n:"coach",t:"All right, no rush. Tell me when you're ready."}]}]}],()=>{save();render();},{bg:"camp",look:"casual"});}
+    {t:"Not yet",nk:1,then:[{n:"coach",t:"All right, no rush. Tell me when you're ready."}]}]}],()=>{save();render();},{bg:"camp",look:"casual"});}
 /* weekly: the homecoming, else the first time someone hits the ceiling Kru Daeng points it out */
 function lbWeek(G,done){const R=roster(G).concat(Object.values(G.F).filter(f=>f.lbTrip&&f.camp==="player"&&!roster(G).includes(f)));
   const back=R.find(f=>f.lbTrip&&!isAway(G,f.id));
@@ -1361,7 +1361,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  {n:"nar",show:[{id:"npc:krerk"}],t:"The whole hall turns to look at you.",choice:[
    {t:"\"That wasn't a fight. That was hurting people who weren't ready.\"",then:[{n:"npc",who:"Khun Krerk",t:"The real world never waits for anyone to get ready. I learned that from that van."}]},
    {t:"\"If you want to know who's strongest, send your fighters to face our camp.\"",fx:G2=>{R.closeDare=1;},then:[{n:"npc",who:"Khun Krerk",t:"…That's exactly what I was hoping for, Manager."}]},
-   {t:"(Say nothing. Turn and lead the champions off the ring.)",then:[{n:"nar",show:[],t:"You turn your back on Mr. Krerk. The hall stays silent except for the footsteps of the Sirichai camp going down the steps."}]}]},
+   {t:"(Say nothing. Turn and lead the champions off the ring.)",nk:1,then:[{n:"nar",show:[],t:"You turn your back on Mr. Krerk. The hall stays silent except for the footsteps of the Sirichai camp going down the steps."}]}]},
  rin?{n:"rin",f:"angry",l:"fight",t:"If they'd signed, clause 14.3 would make every move they've ever thrown Naka's… Ladda wouldn't have to guess a single punch."}:{n:"coach",t:"If they'd signed, every move they've ever thrown would belong to Naka. Ladda wouldn't have to guess a single punch."},
  {n:"alicia",f:"sad",l:"fight",t:rin?"If Rin and your camp hadn't read that contract for me… I'd be standing next to him by now.":"If it weren't for your camp… I'd be standing next to him by now."},
  {n:"nar",show:[{id:"lada",l:"casual",f:"sad"}],t:"Ladda pulls her hood over her head, and the smile vanishes like someone flipped a switch. As she passes you, her blue eye looks down, and she speaks so quietly you can barely hear."},
@@ -2403,7 +2403,7 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
     let pick=null;
     playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`Off-schedule fight, bout ${i+1}/${N} · who steps in?`,choice:[
       ...riders.slice(0,4).map(f=>({t:`Send ${f.name} (fatigue ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-      {t:"Back off for now, come back another time",then:[{n:"nar",t:"The camp backs off to the van, the thugs' laughter following them out."}]}]}],()=>{
+      {t:"Back off for now, come back another time",nk:1,then:[{n:"nar",t:"The camp backs off to the van, the thugs' laughter following them out."}]}]}],()=>{
       if(!pick){fin(false);return;}
       (T.sideFought=T.sideFought||[]).push(pick);const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`side_${r}_${T.abs}_${i}`);
       const b={id:`rgs${T.abs}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:X.ring,title:X.title};
@@ -6480,7 +6480,7 @@ function rfDue(G,T){const D=ROAD_DEST[T.dest],r=D&&D.r,X=RF_FOLK[r];if(!X||!rfFi
 const rfBelts=(G,r)=>Object.keys((G.region.belts||{})[r]||{}).length;
 const rfRide=(G,T)=>{const P=T.party||null;return roadRiders(G).filter(f=>CANON_IDS.includes(f.id)&&(!P||P.includes(f.id))&&!(f.injury>=1));};
 function rfRun(T,Q,done){const {r,X}=Q,S=rfSt(G);T.folkSeen=1;S.tried[r]=T.abs;const L=rfRide(G,T);if(!L.length){done();return;}rgTouch(G,X.cid);let pick=null;
-  playScene([...rfT(X.ask),rfN(`${X.name} · Just a fun show bout. No injuries, not on the record. Who goes?`,{choice:[...L.slice(0,4).map(f=>({t:`Send ${f.name}`,fx:()=>{pick=f.id;}})),{t:"Let's rest tonight",then:[rfN("Music from the fair drifts up to the rooms until late")]}]})],()=>{
+  playScene([...rfT(X.ask),rfN(`${X.name} · Just a fun show bout. No injuries, not on the record. Who goes?`,{choice:[...L.slice(0,4).map(f=>({t:`Send ${f.name}`,fx:()=>{pick=f.id;}})),{t:"Let's rest tonight",nk:1,then:[rfN("Music from the fair drifts up to the rooms until late")]}]})],()=>{
     if(!pick){save();done();return;}
     playScene(rfT(X.arr),()=>RF_GAME.open(r,pick,won=>rfAfter(T,r,X,pick,won,done)),{bg:X.sc==="pier"?"pier_south":"fair",look:"casual"});},{bg:REGION.hotelBg[r],look:"casual"});}
 function rfAfter(T,r,X,id,won,done){const S=rfSt(G),f=G.F[id];if(won)S.won[r]=1;for(const x of roadRiders(G))x.morale=Math.min(100,(x.morale||0)+(won?5:3));rgMeet(G,X.cid,won?2:1);add(G,id,"bond",won?2:1);save();
@@ -7332,7 +7332,7 @@ function dlRun(T,done){const p=T.dest,X=DL_STOP[p],L=dlRide(T),o={bg:X.bg,look:"
  playScene(X.in(L),()=>DL_GM()[X.game].open(r=>playScene(r.win?X.win:X.lose,()=>read(r.star),o),{me:L[0]||dlMe()}),o);}
 /* Kliang, number one of the camp: a real bout over three rounds, as strong as a local fighter of that week. Lose and climb in again, or leave the letter for the next visit */
 function dlBout(T,X,o,won,done){const P=T.party||null,riders=roster(G).filter(f=>(!P||P.includes(f.id))&&!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));if(!riders.length){playScene([dlN("Nobody can fight today. Kliang waves and says she'll wait right here.")],done,o);return;}
- let pick=null;playScene([dlN("Three rounds, no record, no cost. Who do you send?",{choice:[...riders.slice(0,5).map(f=>({t:`Send ${f.name} (fatigue ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),{t:"Next time",then:[dlS("Kliang","I'm not going anywhere. My gym's name means \"long wait\".")]}]})],()=>{if(!pick){save();done();return;}
+ let pick=null;playScene([dlN("Three rounds, no record, no cost. Who do you send?",{choice:[...riders.slice(0,5).map(f=>({t:`Send ${f.name} (fatigue ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),{t:"Next time",nk:1,then:[dlS("Kliang","I'm not going anywhere. My gym's name means \"long wait\".")]}]})],()=>{if(!pick){save();done();return;}
   const me=G.F[pick],inj=me.injury||0,R=G.region,n=R.dlBn=(R.dlBn||0)+1,opp=REGION.localOpp(G,"buriram",me,`dl${T.abs}_${n}`,1),f=G.F[opp];f.name="Kliang";f.full="Kliang Sor. Ronan";f.sprite="bald";(R.gc=R.gc||[]).push(opp);
   const b={id:`rgdl${T.abs}_${n}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r:"isan",side:1},bg:"bg_buriram_rail.webp",title:"Kliang, number one of Sor. Ronan Gym"};
   openFight(b,()=>{me.injury=inj;const l=R.lastRes,res=l&&l.bid===b.id?l.res:null;save();if(res==="W")won();else playScene(X.lose,()=>dlBout(T,X,o,won,done),o);});},o);}
@@ -7367,7 +7367,7 @@ function dlWeek(G,done){const R=G.region,now=gameWeek(G);if(!R||G.casual||G.demo
  if(!q){if(R.trip||REGION.beltTotal(G)<1)return false;playScene(dlCall(),()=>{R.dl={s:1,got:{},w:{},last:now,v:0};save();done();},{bg:"camp_night",look:"casual"});return true;}
  const n=Object.keys(q.got).length;
  if(n>=3&&!q.b&&q.s<3&&now>q.last){q.b=1;playScene(dlMorning(),()=>{q.last=now;save();done();},{bg:"camp_day",look:"casual"});return true;}
- if(q.s===2&&now>q.last&&!R.trip){let go=0;playScene([dlN("That's all four letters. Saed texts that her mum has cooked a strange amount of food today.",{choice:[{t:"Take Kru Daeng to Surin",fx:()=>{go=1;}},{t:"Maybe next week",then:[dlN("Kru Daeng stares at the map on the wall for a long time, then says his knee hurts.")]}]})],()=>{if(go)dlSurin(done);else{q.last=now+1;save();done();}},{bg:"camp_day",look:"casual"});return true;}
+ if(q.s===2&&now>q.last&&!R.trip){let go=0;playScene([dlN("That's all four letters. Saed texts that her mum has cooked a strange amount of food today.",{choice:[{t:"Take Kru Daeng to Surin",fx:()=>{go=1;}},{t:"Maybe next week",nk:1,then:[dlN("Kru Daeng stares at the map on the wall for a long time, then says his knee hurts.")]}]})],()=>{if(go)dlSurin(done);else{q.last=now+1;save();done();}},{bg:"camp_day",look:"casual"});return true;}
  if(q.s===3&&!q.m&&now>=q.last+4){q.m=1;addMail(G,{kind:"letter",from:"Saed · Sor. Ronan Gym",title:"The Fifth Letter",body:"To Sirichai Gym,\n\nThe post office in Phuket called. They've found another one. The rest are still scattered all over the country. Wherever you pass through, please ask for us.\n\nMum has started growing her hair. It's one centimetre now. Sai, Wao, Ngao and Kliang are holding a meeting about whether to follow.\n\nMum says it isn't because of Dad. She says she's cold.\n\n— Saed\n\nP.S. It's thirty-four degrees today."});save();return false;}
  if(q.s===3&&!q.vis&&now>=q.last+8&&!R.trip){q.vis=1;playScene([dlS("Kru Thongbai","What a messy gym."),dlN("She says it while setting a huge pot of curry in the middle of the table."),dlS("Kru Thongbai","Skinny kids. Eat. …Daeng, you too."),{n:"kati",f:"happy",l:"casual",t:"Kru Thongbai, Kru Daeng's been combing his hair since five this morning!"},dlC("Kati. Laps."),dlS("Kru Thongbai","No running. Sit right there.",2)],()=>{for(const f of roster(G)){f.morale=Math.min(100,(f.morale||0)+6);f.fatigue=Math.max(0,(f.fatigue||0)-10);}save();done();},{bg:"camp_day",look:"casual"});return true;}
  return false;}
@@ -7915,7 +7915,7 @@ function epRun(G,T,e,r,done){const E=EPIC[r];rgTouch(G,epCid(r));let go=0;e.__rt
   if(!epRiders(G,T).length){playScene([...intro,epN("But nobody on this trip can fight tonight. The fighter who came got hurt at the local ring."),epN("The story will still be waiting in this province. Bring one more fighter next trip.")],()=>{save();done();},{bg:e.bg||REGION.hotelBg[r],look:"casual"});return;}
   e.__way=null;const W=(typeof EP_WAYS!=="undefined"&&EP_WAYS[e.id]||[]).filter(w=>!w.need||w.need===epCid(r)||epHas(G,T,w.need)).slice(0,3); /* v1.91.480: the region's champion leads her own chapters, in our camp or not */
   const opts=W.length?W.map(w=>({t:w.t,fx:()=>{go=1;e.__way=w;},then:(w.then||[]).filter(Boolean)})):[{t:e.go||"Go and deal with it tonight",fx:()=>{go=1;}}];
-  playScene([...intro,{n:"nar",t:"How do we go in?",choice:[...opts,{t:"Not ready tonight. Next trip",then:[epN("Everyone goes back to their rooms. This is still waiting in the same province")]}]}],()=>{
+  playScene([...intro,{n:"nar",t:"How do we go in?",choice:[...opts,{t:"Not ready tonight. Next trip",nk:1,then:[epN("Everyone goes back to their rooms. This is still waiting in the same province")]}]}],()=>{
     if(!go){save();done();return;}const wf=(e.__way&&e.__way.fx)||{};if(wf.cost)G.cash-=wf.cost;epBout(G,T,e,r,wf.skip&&e.foes.length>1?1:0,done);},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
 function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=QK[F.qk];
   const riders=epRiders(G,T).filter(f=>!(e.__lost||[]).includes(f.id));
@@ -7926,7 +7926,7 @@ function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=Q
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} bout ${i+1}/${N} · who steps in?`,choice:[
     ...riders.slice(0,4).map(f=>({t:`Send ${f.name} (fatigue ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-    {t:"Back off for now, come back another time",then:[epN("The camp pulls back for now. This isn't over")]}]}],()=>{
+    {t:"Back off for now, come back another time",nk:1,then:[epN("The camp pulls back for now. This isn't over")]}]}],()=>{
     if(!pick){fin(false);return;}
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`ep_${r}_${e.id}_${i}`);
     const b={id:`rge${gameWeek(G)}_${e.id}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring||"bg_local.webp",title:EPIC[r].title,...epEdge(e,F)};
@@ -7943,7 +7943,7 @@ function epWeekScene(G,done){const R=G.region,now=gameWeek(G);if(!R||!R.ep)retur
     if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();if(E.inviteAfter)E.inviteAfter(G,()=>{save();done();});else done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
   return false;}
 function epFinal(G,r,done){const E=EPIC[r],F=E.fin,S=epS(G,r),e={...F,id:"fin",__rt:0,__lost:[]};let go=0;
-  playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"Is the whole camp ready?",choice:[{t:F.go||"The whole camp goes",fx:()=>{go=1;}},{t:"Ask for two more weeks to prepare",then:[epN("Everyone goes back to training. This will come back")]}]}],()=>{
+  playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"Is the whole camp ready?",choice:[{t:F.go||"The whole camp goes",fx:()=>{go=1;}},{t:"Ask for two more weeks to prepare",nk:1,then:[epN("Everyone goes back to training. This will come back")]}]}],()=>{
     if(!go){save();done();return;}
     const end=won=>{if(won){S.fin=gameWeek(G);G.rep=(G.rep||0)+3;G.log=G.log||[];G.log.push(`${E.title} · finished the story of ${RG[r].name} · reputation +3`);}
       playScene((won?F.win(G):F.lose(G)).filter(Boolean),()=>{save();done();},{bg:F.bg,look:"casual"});};
@@ -7953,7 +7953,7 @@ function epBoutCamp(G,e,r,i,end){if(i===e.foes.length-1&&!e.__evAsk&&typeof EP_E
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} · big clash, bout ${i+1}/${N} · who steps in?`,choice:[
     ...riders.slice(0,5).map(f=>({t:`Send ${f.name} (fatigue ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-    {t:"Pull back, we need time to prepare",then:[epN("The camp pulls back to regroup. This clash is still waiting")]}]}],()=>{
+    {t:"Pull back, we need time to prepare",nk:1,then:[epN("The camp pulls back to regroup. This clash is still waiting")]}]}],()=>{
     if(!pick){end(false);return;}
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`epf_${r}_${i}`);
     const b={id:`rgef${gameWeek(G)}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring,title:EPIC[r].title,...epEdge(e,F,i===N-1)};
@@ -9676,7 +9676,7 @@ const RL_YES={kati:"Yay! I'll wait in the car! …I haven't even changed!",mali:
 function rlBeg(G,done){try{const R=G.region,now=gameWeek(G);if(!R||G.demo||!R.gala||!R.galaDone||R.trip||typeof REGION.travelOk==="function"&&!REGION.travelOk(G)||(R.final&&!R.final.won))return false;if(R.rlTrip==null)R.rlTrip=now;const tw=REGION.tripWeek(G);if(tw!==G.week&&tw!==G.week+1)return false;
   const last=Math.max(R.rlBegAt||0,(R.nextTripAbs||RG_TRIP_GAP)-RG_TRIP_GAP,R.rlTrip);if(now-last<4||now-(R.rlBegAt||-99)<6)return false;const here=new Set(rgCampGirls(G)),L=RL_BEG.filter(b=>b.g.every(i=>here.has(i)));if(!L.length)return false;
   const b=L[(R.rlBegN=(R.rlBegN||0)+1)%L.length],w=b.g[0];R.rlBegAt=now;let go=0;
-  playScene([...b.L.map(l=>rlF(l[0],l[1])),{n:"nar",t:"Take them on a trip?",choice:[{t:"Let's go! Pick a province ▸",fx:G2=>{go=1;add(G2,w,"bond",1);},then:[{n:w,f:"happy",l:"casual",t:RL_YES[w]}]},{t:"Let's train first",then:[{n:w,f:"pout",l:"casual",t:RL_NO[w]}]}]}],()=>{save();done();
+  playScene([...b.L.map(l=>rlF(l[0],l[1])),{n:"nar",t:"Take them on a trip?",choice:[{t:"Let's go! Pick a province ▸",fx:G2=>{go=1;add(G2,w,"bond",1);},then:[{n:w,f:"happy",l:"casual",t:RL_YES[w]}]},{t:"Let's train first",nk:1,then:[{n:w,f:"pout",l:"casual",t:RL_NO[w]}]}]}],()=>{save();done();
     if(go){let n=0;const open=()=>{if(++n>40)return;if(typeof G==="undefined"||UI.modal||UI.scene||UI.montage||UI.fight||(G.pops&&G.pops.length)){setTimeout(open,300);return;}if(!G.region.trip&&ACT.rgtravel)ACT.rgtravel({});};setTimeout(open,350);}},{bg:"camp_day",look:"casual"});return true;}catch(e){return false;}}
 /* ---------- the yard: the champions talk with the camp, and the camp talks about going away (pixel.js asks for these) ---------- */
 const CTALK_RG=[
@@ -10801,7 +10801,7 @@ function chmVisit(G,c){const T=CHM_TWO[c],f=G.F[c],p=chmPlace(G,c),cost=Math.min
   const go=t=>({t,fx:G2=>{chmHome(G2,c);add(G2,c,"bond",6);},then:[chmS(c,...T.home),chmN(`${f.name} comes home with you · Closeness +6`)]});
   return [chmN(`${f.name} is staying at ${p} for two weeks now`),{n:"coach",t:"Here are the truck keys. I filled half the tank. You pay for the other half"},{n:"nar",t:"Will you go to her?",choice:[
     {t:`Drive to see her (fuel ${fmt(cost)})`,fx:G2=>{G2.cash-=cost;},then:[{n:"nar",bg:"bus",t:"You drive all day and don't arrive until late afternoon"},{n:"nar",bg:"camp_day",t:T.sulk},chmS(c,...T.sulkS),{n:"nar",t:"What do you say?",choice:[go("\"I came to say sorry, not to rush you\""),go("\"The camp is so quiet without you\"")]}]},
-    {t:"Give her time first",then:[chmN("You hang the truck keys back up. She'll come home when she's ready")]}]}];}
+    {t:"Give her time first",nk:1,then:[chmN("You hang the truck keys back up. She'll come home when she's ready")]}]}];}
 function chmBack(G,c){const T=CHM_TWO[c],f=G.F[c];f.awayBack=true;chmCalm(G,c);return [chmN(T.back),chmS(c,...T.backS),chmN(`${f.name} is back at the camp · No more fights about this`)];}
 /* she ends it herself: no −35, straight to the promise of true friends */
 function chmFriend(G,c){const R=G.region;delete R.lov[c];if(R.two)delete R.two[c];if(R.twoS)delete R.twoS[c];swear(G,c);G.log=G.log||[];G.log.push(`${G.F[c].name} and the manager agreed to be true friends`);}

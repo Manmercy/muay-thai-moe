@@ -203,7 +203,7 @@ function chmVisit(G,c){const T=CHM_TWO[c],f=G.F[c],p=chmPlace(G,c),cost=Math.min
   const go=t=>({t,fx:G2=>{chmHome(G2,c);add(G2,c,"bond",6);},then:[chmS(c,...T.home),chmN(`${f.name} comes home with you · Closeness +6`)]});
   return [chmN(`${f.name} is staying at ${p} for two weeks now`),{n:"coach",t:"Here are the truck keys. I filled half the tank. You pay for the other half"},{n:"nar",t:"Will you go to her?",choice:[
     {t:`Drive to see her (fuel ${fmt(cost)})`,fx:G2=>{G2.cash-=cost;},then:[{n:"nar",bg:"bus",t:"You drive all day and don't arrive until late afternoon"},{n:"nar",bg:"camp_day",t:T.sulk},chmS(c,...T.sulkS),{n:"nar",t:"What do you say?",choice:[go("\"I came to say sorry, not to rush you\""),go("\"The camp is so quiet without you\"")]}]},
-    {t:"Give her time first",then:[chmN("You hang the truck keys back up. She'll come home when she's ready")]}]}];}
+    {t:"Give her time first",nk:1,then:[chmN("You hang the truck keys back up. She'll come home when she's ready")]}]}];}
 function chmBack(G,c){const T=CHM_TWO[c],f=G.F[c];f.awayBack=true;chmCalm(G,c);return [chmN(T.back),chmS(c,...T.backS),chmN(`${f.name} is back at the camp · No more fights about this`)];}
 /* she ends it herself: no −35, straight to the promise of true friends */
 function chmFriend(G,c){const R=G.region;delete R.lov[c];if(R.two)delete R.two[c];if(R.twoS)delete R.twoS[c];swear(G,c);G.log=G.log||[];G.log.push(`${G.F[c].name} and the manager agreed to be true friends`);}

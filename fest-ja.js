@@ -276,7 +276,7 @@ const kdSh=()=>({fx:()=>{RMK.sfx("fvshut");try{const f=document.createElement("d
 (()=>{const s=document.createElement("style");s.textContent=".kdfl{position:fixed;inset:0;z-index:9999;background:#fff;pointer-events:none;animation:kdfl .7s steps(7) forwards}@keyframes kdfl{to{opacity:0}}@media (prefers-reduced-motion:reduce){.kdfl{background:rgba(255,255,255,.4)}}";document.head.appendChild(s);})();
 FXG.reg("kid",{song:"rm_kid",fit:"dino",fitn:id=>({kati:"シャモティラヌス",mali:"プウィアンゴサウルス",rin:"シャモサウルス",ploy:"キンナリーミムス",fah:"プシッタコサウルス"})[id]||"恐竜",
  band:G=>{const L=fevOf(G,"kid"),k=L&&L.seen.c?"dino":"kid";return [...THAI_IDS.filter(id=>G.F[id]).map(id=>({f:`${id}_${k}_sheet.webp`,h:k==="kid"?.86:1})),{f:"coach_dino_sheet.webp",h:1.2}];},
- track:[{at:3,t:"好きな恐竜衣装1着",pick:1,give:()=>({t:"恐竜衣装を1着えらべる",img:"kati_dino.webp"})},{at:8,t:"✦20 と ฿2,000",give:(G,L)=>{fvCash(G,2000);fvDust(G,20);return {t:"✦ 20 と ฿2,000"};}},{at:13,t:"恐竜衣装をもう1着",pick:1,give:()=>({t:"恐竜衣装をもう1着えらべる",img:"fah_dino.webp"})},{at:18,t:"✦40",give:G=>fvDust(G,40)},
+ track:[{at:3,t:"好きな恐竜衣装1着",pick:1,give:()=>({t:"恐竜衣装を1着えらべる",img:"kati_dino.webp"})},{at:8,t:"✦20 と ฿2,000",give:(G,L)=>{fvCash(G,2000);fvDust(G,20);return {t:"✦ 20 と ฿2,000",nk:1};}},{at:13,t:"恐竜衣装をもう1着",pick:1,give:()=>({t:"恐竜衣装をもう1着えらべる",img:"fah_dino.webp"})},{at:18,t:"✦40",give:G=>fvDust(G,40)},
   {at:24,t:"全員の恐竜衣装とSSRカード",give:(G,L)=>{fvDress(G,L,THAI_IDS);L.pick=0;L.tani=1;L.twk=absWeek(G);return fvCardGive(G,"fev_kid");}}],
  acts:[{id:"bal",n:"ふうせんください",s:"白い形いっぱいに",img:"bg_kidday.webp",pos:"92% 60%",open:cb=>KDB.open(cb)},{id:"show",n:"ちびっこムエタイショー",s:"聞いて、叩き返す",img:"bg_kidstage.webp",pos:"50% 40%",open:cb=>KDS.open(cb)}],
  /* Man, 30 Dec: "too short, too quick into the fantasy, some only say one line; the ending should move people and remind us of the child in all of us".
@@ -387,7 +387,7 @@ FXG.reg("kid",{song:"rm_kid",fit:"dino",fitn:id=>({kati:"シャモティラヌ�
    kdK("fah","ファーは、誰かに見つけてほしかっただけ。今日、見つけてもらえた。"),
    ...(fvIn(G,"pailin")?[kdN("パイリンがしゃがんで、プロイと目の高さを合わせた。"),{n:"pailin",l:"casual",f:"sad",t:"プロイが本当に七歳だったころ、私は練習ばかりだった。覚えているのは、いつも後ろを走ってくる小さな子がいたことだけ。"},kdK("ploy","追いかけてたよ。お姉ちゃんが速かったの。"),{n:"pailin",l:"casual",t:"…今はね、走るのが遅くなったの。となりを歩きましょう。"},kdN("小さな手がのびて、何も言わずにパイリンの小指をにぎった。")]:[]),
    kdK("kati","マネージャーは？ 七歳のとき、何になりたかった？"),
-   {choice:[{t:"「選手になりたかった」",then:[kdK("kati","じゃあ、だいたいかなったね！ 今は選手が五人もいるもん！")]},{t:"「恐竜になりたかった」",then:[kdK("fah","えー、クルー・デーンに取られちゃったじゃん。"),kdC("…あとで貸してやる。")]},{t:"「もう覚えてない」",then:[kdK("mali","だいじょうぶです～ その子は、まだ覚えてると思うの。誰かに聞いてもらえるのを、待ってるだけ。")]}]},
+   {choice:[{t:"「選手になりたかった」",then:[kdK("kati","じゃあ、だいたいかなったね！ 今は選手が五人もいるもん！")]},{t:"「恐竜になりたかった」",then:[kdK("fah","えー、クルー・デーンに取られちゃったじゃん。"),kdC("…あとで貸してやる。")]},{t:"「もう覚えてない」",nk:1,then:[kdK("mali","だいじょうぶです～ その子は、まだ覚えてると思うの。誰かに聞いてもらえるのを、待ってるだけ。")]}]},
    kdN("ジムの屋根に、最後のひとすじの日ざしが残っている。"),
    kdK("kati","じゃあ約束ね。大きくなっても、今日のこと忘れちゃだめだよ！"),
    kdN("カティが小指を出した。ほかの四本も加わって、からまってひとつの団子になる。どれが誰の指か、もう誰にもわからない。"),
@@ -528,7 +528,7 @@ const cnEnv=G=>{const R=roster(G).filter(f=>f.canon),n=R.length,go=(per,m,say)=>
  return [go(200,5,["ふつうの赤い封筒",[cnN("ぺらぺらの封筒。それでもみんな両手で受けとった"),cnG("ploy","200バーツ…額に入れて飾っておくわ","happy"),cnC("ワシのは空じゃ。「ツケで」と書いた紙が入っとる")]]),go(1000,9,["金ふちの封筒",[cnN("五つの封筒が同時に破られ、一秒だけ静かになった"),cnG("kati","一生使いません！ …半分だけなら使ってもいいかな"),cnG("mali","マリはもう、みんなのお菓子を買っちゃいました～")]]),go(3000,14,["龍の封筒",[cnN("封筒が厚くて、テーブルにひとりで立った。プロイは手で重さを量り、そっと置いた"),cnG("ploy","マネージャー…座って。帳簿の話をしましょう","pout"),cnG("rin","でも今夜は、その話はなしです。まず食べましょう")]])].filter(o=>o.ok);};
 FXG.reg("cny",{song:"rm_lion",fit:"cny",fitn:id=>({kati:"赤い立ち襟ジャケット",mali:"青花の白磁",rin:"翡翠の竹もよう",ploy:"紫のチャイナドレス",fah:"金獅子カンフー",prod_B:"緑の蓮のチーパオ",pailin:"青い鶴の上着"})[id]||"旧正月",two:["prod_B","pailin"],
  band:G=>[...THAI_IDS.filter(id=>G.F[id]).map(id=>({f:`${id}_cny_sheet.webp`})),...(fvIn(G,"prod_B")?[{f:"baiyok_cny_sheet.webp"}]:[]),...(fvIn(G,"pailin")?[{f:"pailin_cny_sheet.webp"}]:[]),{f:"hong_sheet.webp"}],
- track:[{at:3,t:"好きな旧正月衣装1着",pick:1,give:()=>({t:""})},{at:8,t:"✦20 と ฿5,000",give:(G,L)=>{fvCash(G,5000);fvDust(G,20);return {t:"✦ 20 と ฿5,000"};}},{at:13,t:"SRカード「獅子」",give:G=>fvCardGive(G,"fev_lion")},{at:18,t:"衣装もう1着と ✦40",pick:1,also:1,give:G=>fvDust(G,40)},
+ track:[{at:3,t:"好きな旧正月衣装1着",pick:1,give:()=>({t:""})},{at:8,t:"✦20 と ฿5,000",give:(G,L)=>{fvCash(G,5000);fvDust(G,20);return {t:"✦ 20 と ฿5,000",nk:1};}},{at:13,t:"SRカード「獅子」",give:G=>fvCardGive(G,"fev_lion")},{at:18,t:"衣装もう1着と ✦40",pick:1,also:1,give:G=>fvDust(G,40)},
   {at:24,t:"全員の衣装とSSRカード",give:(G,L)=>{fvDress(G,L,THAI_IDS);/* theirs wait in the cabinet if they have not moved in yet; only shown once they have */const T=["prod_B","pailin"].filter(id=>!L.dress[id]);T.forEach(id=>L.dress[id]=1);L.pick=0;L.tani=1;L.twk=absWeek(G);return [fvCardGive(G,"fev_cny"),...T.filter(id=>fvIn(G,id)).map(id=>({t:`${NM(id)} · ${FXG.E.cny.fitn(id)}`,img:fvPic(id,"cny")}))];}}],
  acts:[{id:"lion",n:"柱の上の獅子",s:"何本まで行ける？",img:"bg_cny_poles.webp",pos:"30% 50%",open:cb=>CNL.open(cb)},{id:"hong",n:"ホンとエキシビション",s:"負けるたびに強くなって戻ってくる",img:"npc_hong.webp",pos:"50% 6%",open:cb=>{CN_CB=cb;UI.modal={type:"fevhong"};render();}},{id:"gang",n:"ヘルメット団から太鼓を取り返せ",s:"3人チーム・5関門",img:"npc_gang_group.webp",pos:"50% 4%",lock:(G,L)=>L.seen.b?"":"★8で開放",open:cb=>ggOpen(cb)}],
  scenes:{
@@ -564,7 +564,7 @@ FXG.reg("cny",{song:"rm_lion",fit:"cny",fitn:id=>({kati:"赤い立ち襟ジャ�
    ...(fvIn(G,"prod_B")?[{n:"prod_B",l:"casual",t:"九歩歩いて、頭を二回振った。…一回見たから、もう覚えた。カティに動きを描いてあげる。"}]:[]),
    ...(fvIn(G,"pailin")?[{n:"pailin",l:"casual",t:"二メートル半から落ちても、痛いけど死にはしない。計算したわ。…通り全体に敷けるだけのマットを探してくる。"},cnTr("ploy","計算が終わっても、まだ心配なのね、お姉ちゃん。")]:[]),
    cnH("私と手合わせしたい人は、いつでもどうぞ。もうずっと、本気で誰かと打ち合ってないから。"),
-   {choice:[{t:"「うちのジムが引き受けよう」",then:[cnH("ありがとう。…報酬はみかん二箱ね。それしかなくて。",1),cnTr("mali","みかん、大好きです～ マリがジムを代表していただきます。")]},{t:"「先に契約書を見せて」",then:[cnTr("ploy","よく言ったわ。"),cnH("条項はひとつだけ。誰かが落ちたら、私が責任を取る。",1),cnTr("ploy","…思ったより、ましね")]}]},
+   {choice:[{t:"「うちのジムが引き受けよう」",then:[cnH("ありがとう。…報酬はみかん二箱ね。それしかなくて。",1),cnTr("mali","みかん、大好きです～ マリがジムを代表していただきます。")]},{t:"「先に契約書を見せて」",nk:1,then:[cnTr("ploy","よく言ったわ。"),cnH("条項はひとつだけ。誰かが落ちたら、私が責任を取る。",1),cnTr("ploy","…思ったより、ましね")]}]},
    cnN("その夜、梅花樁が九本、ジムの庭の真ん中に立てられた。カティは一本目に登って立ち、ファーは二本目に登って寝た。")]},
   b:{n:"太鼓はどこへ",at:8,bg:"cnypoles",look:"train",steps:G=>[
    cnN("本番の三日前。練習が終わって、カティはいちばん高い柱に座り、足をぶらぶらさせている。ファーはとなりの柱に、猫みたいに寝そべっていた。"),

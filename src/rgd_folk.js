@@ -126,7 +126,7 @@ function rfDue(G,T){const D=ROAD_DEST[T.dest],r=D&&D.r,X=RF_FOLK[r];if(!X||!rfFi
 const rfBelts=(G,r)=>Object.keys((G.region.belts||{})[r]||{}).length;
 const rfRide=(G,T)=>{const P=T.party||null;return roadRiders(G).filter(f=>CANON_IDS.includes(f.id)&&(!P||P.includes(f.id))&&!(f.injury>=1));};
 function rfRun(T,Q,done){const {r,X}=Q,S=rfSt(G);T.folkSeen=1;S.tried[r]=T.abs;const L=rfRide(G,T);if(!L.length){done();return;}rgTouch(G,X.cid);let pick=null;
-  playScene([...rfT(X.ask),rfN(`${X.name} · ชกโชว์สนุก ๆ ไม่เจ็บตัว ไม่นับสถิติ · ส่งใครดี?`,{choice:[...L.slice(0,4).map(f=>({t:`ส่ง${f.name}`,fx:()=>{pick=f.id;}})),{t:"คืนนี้ขอพักก่อน",then:[rfN("เสียงเพลงจากงานดังแว่วมาถึงห้องพักจนดึก")]}]})],()=>{
+  playScene([...rfT(X.ask),rfN(`${X.name} · ชกโชว์สนุก ๆ ไม่เจ็บตัว ไม่นับสถิติ · ส่งใครดี?`,{choice:[...L.slice(0,4).map(f=>({t:`ส่ง${f.name}`,fx:()=>{pick=f.id;}})),{t:"คืนนี้ขอพักก่อน",nk:1,then:[rfN("เสียงเพลงจากงานดังแว่วมาถึงห้องพักจนดึก")]}]})],()=>{
     if(!pick){save();done();return;}
     playScene(rfT(X.arr),()=>RF_GAME.open(r,pick,won=>rfAfter(T,r,X,pick,won,done)),{bg:X.sc==="pier"?"pier_south":"fair",look:"casual"});},{bg:REGION.hotelBg[r],look:"casual"});}
 function rfAfter(T,r,X,id,won,done){const S=rfSt(G),f=G.F[id];if(won)S.won[r]=1;for(const x of roadRiders(G))x.morale=Math.min(100,(x.morale||0)+(won?5:3));rgMeet(G,X.cid,won?2:1);add(G,id,"bond",won?2:1);save();

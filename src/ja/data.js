@@ -637,7 +637,7 @@ CHATTER.push(
  {id:"c_kati_jealous",need:G=>G.F.kati.bond>=30&&["mali","rin","fah","ploy"].some(id=>G.F[id].bond>=25),bg:"night",look:"casual",steps:[
   {n:"kati",f:"pout",t:G=>{const o=["mali","rin","fah","ploy"].filter(id=>G.F[id].bond>=25).sort((a,b)=>G.F[b].bond-G.F[a].bond)[0];return `昨日、出かけたって聞きました。相手は${G.F[o].name}…ですか。知りたくて聞いたんじゃないですよ、ただ聞いただけです`;}},
   {choice:[{t:"来週はきみと行こう",fx:G=>add(G,"kati","bond",3),then:[{n:"kati",f:"flustered",t:"…約束ですよ！ すっぽかしたらだめです！"}]},
-   {t:"ちょっとジムの用事でね",then:[{n:"kati",f:"pout",t:"ふーん… どんなジムの用事でビンスーを食べるんですか"}]}]}]},
+   {t:"ちょっとジムの用事でね",nk:1,then:[{n:"kati",f:"pout",t:"ふーん… どんなジムの用事でビンスーを食べるんですか"}]}]}]},
  {id:"c_rin_praise",need:G=>G.F.rin.camp==="player"&&G.F.rin.bond>=35,bg:"camp",look:"casual",steps:[
   {n:"rin",f:"happy",t:"今月の練習表、全部組み直しました。全員の疲労が12%減っています"},
   {choice:[{t:"すごいな。リンがいなかったらこのジムは潰れてる",fx:G=>add(G,"rin","bond",4),then:[{n:"rin",f:"flustered",t:"…大げさです。大げさに言う人は好きじゃありません。…でも今回は例外にします"}]},
@@ -650,7 +650,7 @@ CHATTER.push(
  {id:"c_ploy_shy",need:G=>G.F.ploy.met&&G.F.ploy.bond>=35,bg:"river",look:"casual",steps:[
   {n:"ploy",f:"happy",t:"後輩に厳しすぎるって言われる… 私、本当に厳しい？"},
   {choice:[{t:"厳しいけど、ジムで一番優しいお姉さんだ",fx:G=>add(G,"ploy","bond",4),then:[{n:"ploy",f:"flustered",t:"…人前でそういうこと言わないでね。どんな顔すればいいかわからなくなる"}]},
-   {t:"ちょっと厳しいかな",then:[{n:"ploy",f:"pout",t:"ちょっとってことは厳しいってことね… わかった"}]}]}]},
+   {t:"ちょっと厳しいかな",nk:1,then:[{n:"ploy",f:"pout",t:"ちょっとってことは厳しいってことね… わかった"}]}]}]},
  {id:"c_mali_tease",need:G=>G.F.mali.camp==="player"&&G.F.mali.bond>=35,bg:"food",look:"casual",steps:[
   {n:"mali",f:"flustered",t:"オーナーさん～ 次の試合に勝ったら、いつものカノムクロック屋に連れてってくださいね！ 約束ですよ！"},
   {choice:[{t:"いいよ。勝ったら2人で行こう",fx:G=>add(G,"mali","bond",4),then:[{n:"mali",f:"flustered",t:"2人で！ …あ、えっと、カノムクロックが食べられてうれしいって意味です！"}]},

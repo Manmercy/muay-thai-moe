@@ -203,7 +203,7 @@ function chmVisit(G,c){const T=CHM_TWO[c],f=G.F[c],p=chmPlace(G,c),cost=Math.min
   const go=t=>({t,fx:G2=>{chmHome(G2,c);add(G2,c,"bond",6);},then:[chmS(c,...T.home),chmN(`${f.name}が一緒にジムへ帰った · 親密度 +6`)]});
   return [chmN(`${f.name}の滞在先：${p}。もう二週間になる`),{n:"coach",t:"車の鍵だ。ガソリンは半分入れておいた。残り半分は自分で払え"},{n:"nar",t:"会いに行く？",choice:[
     {t:`車で会いに行く (ガソリン代 ${fmt(cost)})`,fx:G2=>{G2.cash-=cost;},then:[{n:"nar",bg:"bus",t:"一日中運転して、着いたのは午後遅く"},{n:"nar",bg:"camp_day",t:T.sulk},chmS(c,...T.sulkS),{n:"nar",t:"何て言う？",choice:[go("「謝りに来た。急かしに来たんじゃない」"),go("「いないと、ジムが静かすぎる」")]}]},
-    {t:"今はそっとしておく",then:[chmN("車の鍵を元の場所に戻した。準備ができたら、自分で帰ってくるだろう")]}]}];}
+    {t:"今はそっとしておく",nk:1,then:[chmN("車の鍵を元の場所に戻した。準備ができたら、自分で帰ってくるだろう")]}]}];}
 function chmBack(G,c){const T=CHM_TWO[c],f=G.F[c];f.awayBack=true;chmCalm(G,c);return [chmN(T.back),chmS(c,...T.backS),chmN(`${f.name}がジムに戻った · この件ではもうもめない`)];}
 /* she ends it herself: no −35, straight to the promise of true friends */
 function chmFriend(G,c){const R=G.region;delete R.lov[c];if(R.two)delete R.two[c];if(R.twoS)delete R.twoS[c];swear(G,c);G.log=G.log||[];G.log.push(`${G.F[c].name}はマネージャーと親友になることを決めた`);}

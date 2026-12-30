@@ -451,9 +451,9 @@ function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
     ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"查芭姐！！你是查芭姐对吧！我是茉莉啊，猜也的小茉莉！"},C("chaba","happy","……认错人了"),{n:"nar",t:"查芭转身走开，可是茉莉看到她的耳朵一路红到脖子"},C("mali","sad","……没有认错，茉莉记得")])];
   if(id==="krerk")return [{n:"npc",who:"格立先生",t:"是诗里猜拳馆吧？你们的历史我读过了。一家不肯关门的小拳馆，我喜欢这样的故事。",choice:[
       {t:"谢谢您办这么大的赛事",then:[{n:"npc",who:"格立先生",t:"先别谢。等你拿到一座奖杯，我们再好好聊。"}]},
-      {t:"为什么要四个地区都办？",then:[{n:"npc",who:"格立先生",t:"好东西不会只在一个地方。我只是想看它们站上同一个擂台。"}]}]}];
+      {t:"为什么要四个地区都办？",nk:1,then:[{n:"npc",who:"格立先生",t:"好东西不会只在一个地方。我只是想看它们站上同一个擂台。"}]}]}];
   if(id==="pailin")return [C("pailin","happy","你们拳馆拿下第一座奖杯的概率是百分之三十一。……我已经往上取整了。",{choice:[
-      {t:"那剩下的六十九呢？",then:[C("pailin","happy","那部分，我想看看你会怎么做。")]},
+      {t:"那剩下的六十九呢？",nk:1,then:[C("pailin","happy","那部分，我想看看你会怎么做。")]},
       {t:"平板也会算错的",then:[C("pailin","pout","会啊。今年错过两次……两次都是你们拳馆。")]}]})];
   return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
@@ -901,7 +901,7 @@ const lbBack=(f)=>LB_BACK[f.id]||[{n:"nar",t:`${f.name}结束两个星期的修�
 function lbStart(G,id){const f=G.F[id];if(!f||lbBlock(G,f))return;const who=LB_GO[id]?id:"coach";
   playScene([...lbGo(f).map(x=>({l:"casual",...x})),{n:"nar",t:`要送${f.name}去修行 2 周吗？`,choice:[
     {t:`去吧，拳馆可以等 (${fmt(LB_COST)})`,fx:G2=>{if(G2.cash<LB_COST)return;G2.cash-=LB_COST;sendAway(G2,id,2,"train");G2.F[id].lbTrip=1;G2.log.push(`${f.name}离馆修行 2 周 · 支付 ${fmt(LB_COST)}`);},then:[{n:who==="coach"?"coach":id,f:"happy",l:"casual",t:"那两个星期后见！"}]},
-    {t:"先不要",then:[{n:"coach",t:"好，我不急，准备好了再跟我说"}]}]}],()=>{save();render();},{bg:"camp",look:"casual"});}
+    {t:"先不要",nk:1,then:[{n:"coach",t:"好，我不急，准备好了再跟我说"}]}]}],()=>{save();render();},{bg:"camp",look:"casual"});}
 /* weekly: the homecoming, else the first time someone hits the ceiling Kru Daeng points it out */
 function lbWeek(G,done){const R=roster(G).concat(Object.values(G.F).filter(f=>f.lbTrip&&f.camp==="player"&&!roster(G).includes(f)));
   const back=R.find(f=>f.lbTrip&&!isAway(G,f.id));
@@ -1076,7 +1076,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  {n:"nar",show:[{id:"npc:krerk"}],t:"全场都转头看你",choice:[
    {t:"“这不是比赛，这是伤害没有准备的人”",then:[{n:"npc",who:"格立先生",t:"现实世界从来不等谁准备好，这是那辆厢型车教我的"}]},
    {t:"“想知道谁最强，就派你的拳手来跟我们拳馆打”",fx:G2=>{R.closeDare=1;},then:[{n:"npc",who:"格立先生",t:"……我也正希望如此，经理"}]},
-   {t:"（不回答，转身带冠军们下台）",then:[{n:"nar",show:[],t:"你转身背对格立先生，全场依然鸦雀无声，只有诗里猜拳馆的人走下台阶的脚步声"}]}]},
+   {t:"（不回答，转身带冠军们下台）",nk:1,then:[{n:"nar",show:[],t:"你转身背对格立先生，全场依然鸦雀无声，只有诗里猜拳馆的人走下台阶的脚步声"}]}]},
  rin?{n:"rin",f:"angry",l:"fight",t:"要是她们签了，第14.3条，打过的每一招都会是那伽的……拉达连一拳都不用猜"}:{n:"coach",t:"要是她们签了，打过的每一招都会是那伽的，拉达连一拳都不用猜"},
  {n:"alicia",f:"sad",l:"fight",t:rin?"要不是琳和你们拳馆帮我看合约……我现在大概就站在他身边了":"要不是你们拳馆……我现在大概就站在他身边了"},
  {n:"nar",show:[{id:"lada",l:"casual",f:"sad"}],t:"拉达拉上帽子，笑容从脸上消失，像有人关掉了开关，跟你擦身而过时，蓝色那只眼低垂着，用几乎听不见的声音说"},
@@ -2118,7 +2118,7 @@ const REGION={
     let pick=null;
     playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`计划外的比赛 第${i+1}场/${N} · 派谁上场？`,choice:[
       ...riders.slice(0,4).map(f=>({t:`派 ${f.name} （疲劳 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-      {t:"先撤退，改天再来",then:[{n:"nar",t:"拳馆的人撤回车上，流氓的笑声从背后传来"}]}]}],()=>{
+      {t:"先撤退，改天再来",nk:1,then:[{n:"nar",t:"拳馆的人撤回车上，流氓的笑声从背后传来"}]}]}],()=>{
       if(!pick){fin(false);return;}
       (T.sideFought=T.sideFought||[]).push(pick);const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`side_${r}_${T.abs}_${i}`);
       const b={id:`rgs${T.abs}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:X.ring,title:X.title};

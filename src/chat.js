@@ -248,7 +248,7 @@ function chatWeekly(G){bondFade(G);const had={...(G.chatIn||{})};chatDeal(G);con
 const chatLen=f=>3+((f.bond||0)>=40?1:0)+((f.bond||0)>=70?1:0);
 const canChat=f=>!!(f&&f.met&&G.chatIn&&G.chatIn[f.id]&&!isAway(G,f.id));
 /* v1.91.75 (Man): champions have phones — what used to come as their personal letters arrives as chat messages (shown first next time the chat opens) */
-function chatNote(G,id,t){G.chatNote=G.chatNote||{};(G.chatNote[id]=G.chatNote[id]||[]).push(t);G.chatIn=G.chatIn||{};if(!G.chatIn[id])G.chatIn[id]=G.week;const f=G.F[id];if(f)f.met=true;}
+function chatNote(G,id,t,q){G.chatNote=G.chatNote||{};(G.chatNote[id]=G.chatNote[id]||[]).push(q?{t,q}:t);G.chatIn=G.chatIn||{};if(!G.chatIn[id])G.chatIn[id]=G.week;const f=G.F[id];if(f)f.met=true;}
 /* v1.89.11: you can always open a chat with someone you are seeing (the ⋯ menu holds "break up") */
 const canChatLov=f=>!!(f&&f.met&&isPartner(G,f.id)&&!isAway(G,f.id));
 /* v1.91.69 (Man): telling her how you feel lives in the chat — you text her to meet up, she names the place, the scene plays there */
@@ -261,7 +261,7 @@ const TELL_SPOT={kati:"ลานซ้อม",mali:"ริมน้ำหลั�
 function tellBtnHTML(f){const T=canChatTell(f)?tellState(G,f):null;if(!T)return "";return `<button class="btn ${T.ok?"gold":""} tellc" data-act="telldate" ${T.ok?"":"disabled"}>💌 ${T.ok?"ชวนออกมาเจอ บอกความรู้สึก":esc(T.why)}</button>`;}
 function chatOpen(id){const f=G.F[id];UI.lvMenu=false;if(f&&!canChat(f)&&(canChatLov(f)||canChatTell(f))){UI.chat={id,x:[],i:0,log:[],gain:0,typing:false,done:true,idle:true};UI.modal={type:"chat"};render();return;}if(!f||!canChat(f))return;f.lastTouch=absWeek(G);delete G.chatIn[id];
   {const N=(G.chatNote||{})[id];if(N&&N.length){delete G.chatNote[id];G.chatLastAbs=G.chatLastAbs||{};G.chatLastAbs[id]=gameWeek(G);if(G.region&&typeof rgTouch==="function")rgTouch(G,id);
-    const log=[];for(const n of N)for(const p0 of String(n).split(/\n\n+/)){const p=p0.trim().replace(/^(ป\.ล\.|P\.S\.)\s*/,"");if(p&&!/^(เรียน|ถึง|Dear |To )/.test(p)&&!/^[—–-]\s*\S+$/.test(p))log.push({w:"them",t:p});}
+    const log=[];for(const n of N){let q=n&&n.q;for(const p0 of String(n&&n.q?n.t:n).split(/\n\n+/)){const p=p0.trim().replace(/^(ป\.ล\.|P\.S\.)\s*/,"");if(p&&!/^(เรียน|ถึง|Dear |To )/.test(p)&&!/^[—–-]\s*\S+$/.test(p)){log.push({w:"them",t:p,...(q?{q}:{})});q=null;}}}
     UI.chat={id,x:[],i:0,log,gain:0,typing:false,done:true,note:true};UI.modal={type:"chat"};save();render();return;}}G.chatLast=G.chatLast||{};G.chatLast[id]=G.week;G.chatLastAbs=G.chatLastAbs||{};G.chatLastAbs[id]=gameWeek(G);const T=chatTopic(G,id);const again=!T.rep&&((G.chatSeen||{})[id]||[]).includes(T.id);
   G.chatSeen=G.chatSeen||{};G.chatSeen[id]=(G.chatSeen[id]||[]).filter(x=>x!==T.id).concat([T.id]);G.chatWk=G.chatWk||{};G.chatWk[id+":"+T.id]=G.week;G.chatWkAbs=G.chatWkAbs||{};G.chatWkAbs[id+":"+T.id]=gameWeek(G);
   const x=[...T.x];const ex=id==="ploy"&&inCamp(G,"ploy")?CHAT_X.ploy.slice(1):CHAT_X[id]||[];G.chatX=G.chatX||{};const xs=G.chatX[id]=G.chatX[id]||[];const extra=Math.min(1,chatLen(f)-3);for(let i=0;i<ex.length&&extra>0;i++)if(!xs.includes(i)&&(i===0||(f.bond||0)>=70)){x.push(ex[i]);xs.push(i);break;}
@@ -274,8 +274,10 @@ function chatPick(k){const C=UI.chat;if(!C||C.typing||C.i>=C.x.length)return;con
     else{C.done=true;G.chatLog=G.chatLog||{};G.chatLog[C.id]=(G.chatLog[C.id]||0)+1;save();}render();},800);}
 const CHAT_PX=pxIcon(["kkkkkkkkk.","kwwwwwwwk.","kwkwkwkwk.","kwwwwwwwk.","kkkwkkkkk.","..kk......"],{k:"#1b1230",w:"#f4f1ea"});
 const HEART_PX=pxIcon([".kk.kk.","krrkrrk","krwrrrk","krrrrrk",".krrrk.","..krk..","...k..."],{k:"#4a1020",r:"#ff4d6d",w:"#ffd0da"});
+/* v1.91.599: what she is writing about — how long ago, the line before your answer, your answer */
+function chatQuote(q){const n=Math.max(1,gameWeek(G)-(q.w||0));return `<span class="cquote"><small>${n} สัปดาห์ก่อน</small>${q.p&&q.p.t?`<span>${q.p.n?`<b>${esc(q.p.n)}</b> `:""}${esc(q.p.t)}</span>`:""}<span><b>คุณ</b> ${esc(q.a||"")}</span></span>`;}
 function chatHTML(){const C=UI.chat;if(!C)return {body:"",foot:true};const f=G.F[C.id];
-  const msgs=C.log.map(m=>`<div class="cmsg ${m.w}">${m.w==="them"?`<img class="cav" src="${faceSrc(f.id,"happy","casual")}" alt="">`:""}<p>${esc(m.w==="them"&&typeof nameCall==="function"?nameCall(C.id,m.t):m.t)}${m.s===2?`<i class="chrt">${HEART_PX}</i>`:""}</p></div>`).join("");
+  const msgs=C.log.map(m=>`<div class="cmsg ${m.w}">${m.w==="them"?`<img class="cav" src="${faceSrc(f.id,"happy","casual")}" alt="">`:""}<p>${m.q?chatQuote(m.q):""}${esc(m.w==="them"&&typeof nameCall==="function"?nameCall(C.id,m.t):m.t)}${m.s===2?`<i class="chrt">${HEART_PX}</i>`:""}</p></div>`).join("");
   const e=!C.done&&!C.typing&&C.x[C.i];
   return {foot:false,body:`<div class="chatw px"><div class="chead"><img src="${faceSrc(f.id,"happy","casual")}" alt=""><span><b>${esc(f.name)}</b><small>${C.typing?"กำลังพิมพ์…":"ออนไลน์"}</small></span><span class="cbond">${HEART_PX}<b class="num">${Math.round(f.bond||0)}</b></span>${isPartner(G,f.id)?`<button class="chmore" data-act="lvmenu" aria-label="ตัวเลือก" aria-expanded="${!!UI.lvMenu}">⋯</button>`:""}${UI.lvMenu&&isPartner(G,f.id)?`<div class="cmenupop px"><button class="btn sm danger" data-act="lvask">${isLov(G,f.id)?"ขอเลิก":"ยกเลิกสัญญา"}</button></div>`:""}</div>
    <div class="cbody pxscroll" data-sk="chat">${msgs}${C.typing?`<div class="cmsg them typing"><img class="cav" src="${faceSrc(f.id,"happy","casual")}" alt=""><p><i></i><i></i><i></i></p></div>`:""}</div>

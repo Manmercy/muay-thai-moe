@@ -27,7 +27,7 @@ function xlHangHTML(id){const f=G.F[id],D=XL_DATE[id],i=f.xlDate||0;const nx=i<D
   return `<h2>陪伴：${esc(f.name)}</h2><p class="meta">${id==="pailin"?"派琳在曼谷 · 等她来清迈时再约吧":"配合对方的时间约见"} · 使用这周的空闲时间</p>
    <div class="acts"><button class="actbtn hspot" data-act="xhanggo" data-id="${id}" ${G.freeUsed?"disabled":""}><b>${esc(nx)}</b><small>${i<D.length?`新地点 ${i+1}/${D.length}`:"免费"}</small></button></div>`;}
 function xlBreakAsk(id){const f=G.F[id];if(!xlLov(G,id))return;playScene([{n:"nar",t:`真的要跟${f.name}分手吗？`,choice:[
-    {t:"分手",fx:G2=>xlBreak(G2,id),then:XL_BREAK[id]},{t:"先不要",then:[{n:"nar",t:"收起手机之前，只打了“想你”就传了出去"}]}]}],()=>{save();render();},{bg:"night",look:"casual"});}
+    {t:"分手",fx:G2=>xlBreak(G2,id),then:XL_BREAK[id]},{t:"先不要",nk:1,then:[{n:"nar",t:"收起手机之前，只打了“想你”就传了出去"}]}]}],()=>{save();render();},{bg:"night",look:"casual"});}
 /* which heart scene is due (25 / 45 / 65 closeness, in order) */
 const xlHeartDue=(G,id,k)=>xlOn(G,id)&&!isAway(G,id)&&(G.F[id].bond||0)>=XL_HEART_AT[k]&&(k===0||G.seen["xlh_"+id+"_"+(k-1)])&&gameWeek(G)-(G.xlHeartAbs||-99)>=2;
 const XL_HEART_AT=[25,45,65];
@@ -581,7 +581,7 @@ EVENTS.push({id:"lv_single",look:"casual",bg:"camp",pri:40,when:G=>(G.season||1)
   for(const k of ["rin",...P.filter(x=>x!=="rin")])if(P.includes(k))out.push({n:k,f:k==="fah"?"pout":"happy",l:"casual",t:SG_MEET[k]});
   out.push(xN(`${G.F[g].name} 递来一条红色布臂章，用好几种颜色的线绣成，一看就知道，每一段是不同人绣的`),{n:g,f:"flustered",l:"casual",t:SG_GIFT[g]},
    {n:"nar",t:"怎么做？",choice:[{t:"“那明年也请多关照咯，大家”",then:[xN("全员同时大声回答，连隔壁的阿姨都探头来看")]},
-    {t:"马上戴上臂章",then:[xN("你当场戴上臂章，有一根线松了出来，没有一个人承认那是自己缝的地方")]}]},
+    {t:"马上戴上臂章",nk:1,then:[xN("你当场戴上臂章，有一根线松了出来，没有一个人承认那是自己缝的地方")]}]},
    {fx:G2=>{G2.flags.single1y=absWeek(G2);sgHere(G2).forEach(k=>add(G2,k,"bond",3));}},xN(`与全员亲密度 +3 · 新称号：${SG_T.t} · ${SG_T.d}`));return out;}}]});
 
 /* titles, perks and year-end lines for the three new routes */

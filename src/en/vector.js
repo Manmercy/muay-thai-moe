@@ -67,7 +67,7 @@ EVENTS.push(
      {n:"ploy",l:"casual",t:"Leave the folder. I'll read it. Not today."}])},
    {t:"\"This camp has looked after Ploy's knee just fine.\"",then:vecThen(2,[{n:"pailin",f:"happy",t:"Looked after it with what? Cold towels and tiger balm?"},
      {n:"nar",t:"Ploy's fist tightens, but she doesn't argue."}])},
-   {t:"Ask to read the folder first",then:vecThen(-4,[{n:"pailin",f:"happy",t:"At least the manager can read numbers."},
+   {t:"Ask to read the folder first",nk:1,then:vecThen(-4,[{n:"pailin",f:"happy",t:"At least the manager can read numbers."},
      {n:"nar",t:"Ploy looks at the folder in your hands longer than she should, then goes inside ahead of everyone."}])}]},
   {n:"nar",t:"Pailin gets back in the van. The purple folder is left on the bench outside. That night the light in Ploy's room stays on until two."},
   {n:"nar",t:"The next week Vector signs up for the provincial ring all year, bringing Night in Division A and Vega in Division B. A scout called Mesa hands out business cards all over the fight market."}]},
@@ -196,7 +196,7 @@ EVENTS.push(
      {n:"npc",who:"Ploy's mom",t:"I stopped watching her fight years ago. My heart couldn't take it."},{n:"npc",who:"Ploy's mom",t:"…But if there's ever a fight my girl takes because she wants to, I'll sit in the front row."}])},
    {t:"Tell Mom that Ploy is happier here than at home",then:vecThen(-4,[
      {n:"npc",who:"Ploy's mom",t:"…I know. You don't have to tell me."},{n:"nar",t:"Mom turns back toward the coach stop, the tea flask still in her hand. She doesn't leave it for anyone."}])},
-   {t:"Let her keep watching quietly",then:vecThen(3,[{n:"nar",t:"Mom watches until the last kid has gone home, then leaves the tea flask at the guard hut without saying a word to her daughter."}])}]}]},
+   {t:"Let her keep watching quietly",nk:1,then:vecThen(3,[{n:"nar",t:"Mom watches until the last kid has gone home, then leaves the tea flask at the guard hut without saying a word to her daughter."}])}]}]},
 
  /* 9 · Pailin calls it: the sisters fight in Korat (week 33) */
  {id:"vec_final",pri:5,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_mom",33)&&!G.vec.finOn&&absWeek(G)>=(G.vec.finNext||0)&&!!vecWeek(G,"ploy","pailin",48)&&vecAv(G,"ploy")&&!!G.F.pailin,steps:[{inject:G=>vecFinalSteps(G)}]},

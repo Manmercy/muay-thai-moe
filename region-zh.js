@@ -736,9 +736,9 @@ function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
     ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"查芭姐！！你是查芭姐对吧！我是茉莉啊，猜也的小茉莉！"},C("chaba","happy","……认错人了"),{n:"nar",t:"查芭转身走开，可是茉莉看到她的耳朵一路红到脖子"},C("mali","sad","……没有认错，茉莉记得")])];
   if(id==="krerk")return [{n:"npc",who:"格立先生",t:"是诗里猜拳馆吧？你们的历史我读过了。一家不肯关门的小拳馆，我喜欢这样的故事。",choice:[
       {t:"谢谢您办这么大的赛事",then:[{n:"npc",who:"格立先生",t:"先别谢。等你拿到一座奖杯，我们再好好聊。"}]},
-      {t:"为什么要四个地区都办？",then:[{n:"npc",who:"格立先生",t:"好东西不会只在一个地方。我只是想看它们站上同一个擂台。"}]}]}];
+      {t:"为什么要四个地区都办？",nk:1,then:[{n:"npc",who:"格立先生",t:"好东西不会只在一个地方。我只是想看它们站上同一个擂台。"}]}]}];
   if(id==="pailin")return [C("pailin","happy","你们拳馆拿下第一座奖杯的概率是百分之三十一。……我已经往上取整了。",{choice:[
-      {t:"那剩下的六十九呢？",then:[C("pailin","happy","那部分，我想看看你会怎么做。")]},
+      {t:"那剩下的六十九呢？",nk:1,then:[C("pailin","happy","那部分，我想看看你会怎么做。")]},
       {t:"平板也会算错的",then:[C("pailin","pout","会啊。今年错过两次……两次都是你们拳馆。")]}]})];
   return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
@@ -1186,7 +1186,7 @@ const lbBack=(f)=>LB_BACK[f.id]||[{n:"nar",t:`${f.name}结束两个星期的修�
 function lbStart(G,id){const f=G.F[id];if(!f||lbBlock(G,f))return;const who=LB_GO[id]?id:"coach";
   playScene([...lbGo(f).map(x=>({l:"casual",...x})),{n:"nar",t:`要送${f.name}去修行 2 周吗？`,choice:[
     {t:`去吧，拳馆可以等 (${fmt(LB_COST)})`,fx:G2=>{if(G2.cash<LB_COST)return;G2.cash-=LB_COST;sendAway(G2,id,2,"train");G2.F[id].lbTrip=1;G2.log.push(`${f.name}离馆修行 2 周 · 支付 ${fmt(LB_COST)}`);},then:[{n:who==="coach"?"coach":id,f:"happy",l:"casual",t:"那两个星期后见！"}]},
-    {t:"先不要",then:[{n:"coach",t:"好，我不急，准备好了再跟我说"}]}]}],()=>{save();render();},{bg:"camp",look:"casual"});}
+    {t:"先不要",nk:1,then:[{n:"coach",t:"好，我不急，准备好了再跟我说"}]}]}],()=>{save();render();},{bg:"camp",look:"casual"});}
 /* weekly: the homecoming, else the first time someone hits the ceiling Kru Daeng points it out */
 function lbWeek(G,done){const R=roster(G).concat(Object.values(G.F).filter(f=>f.lbTrip&&f.camp==="player"&&!roster(G).includes(f)));
   const back=R.find(f=>f.lbTrip&&!isAway(G,f.id));
@@ -1361,7 +1361,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  {n:"nar",show:[{id:"npc:krerk"}],t:"全场都转头看你",choice:[
    {t:"“这不是比赛，这是伤害没有准备的人”",then:[{n:"npc",who:"格立先生",t:"现实世界从来不等谁准备好，这是那辆厢型车教我的"}]},
    {t:"“想知道谁最强，就派你的拳手来跟我们拳馆打”",fx:G2=>{R.closeDare=1;},then:[{n:"npc",who:"格立先生",t:"……我也正希望如此，经理"}]},
-   {t:"（不回答，转身带冠军们下台）",then:[{n:"nar",show:[],t:"你转身背对格立先生，全场依然鸦雀无声，只有诗里猜拳馆的人走下台阶的脚步声"}]}]},
+   {t:"（不回答，转身带冠军们下台）",nk:1,then:[{n:"nar",show:[],t:"你转身背对格立先生，全场依然鸦雀无声，只有诗里猜拳馆的人走下台阶的脚步声"}]}]},
  rin?{n:"rin",f:"angry",l:"fight",t:"要是她们签了，第14.3条，打过的每一招都会是那伽的……拉达连一拳都不用猜"}:{n:"coach",t:"要是她们签了，打过的每一招都会是那伽的，拉达连一拳都不用猜"},
  {n:"alicia",f:"sad",l:"fight",t:rin?"要不是琳和你们拳馆帮我看合约……我现在大概就站在他身边了":"要不是你们拳馆……我现在大概就站在他身边了"},
  {n:"nar",show:[{id:"lada",l:"casual",f:"sad"}],t:"拉达拉上帽子，笑容从脸上消失，像有人关掉了开关，跟你擦身而过时，蓝色那只眼低垂着，用几乎听不见的声音说"},
@@ -2403,7 +2403,7 @@ const REGION={
     let pick=null;
     playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`计划外的比赛 第${i+1}场/${N} · 派谁上场？`,choice:[
       ...riders.slice(0,4).map(f=>({t:`派 ${f.name} （疲劳 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-      {t:"先撤退，改天再来",then:[{n:"nar",t:"拳馆的人撤回车上，流氓的笑声从背后传来"}]}]}],()=>{
+      {t:"先撤退，改天再来",nk:1,then:[{n:"nar",t:"拳馆的人撤回车上，流氓的笑声从背后传来"}]}]}],()=>{
       if(!pick){fin(false);return;}
       (T.sideFought=T.sideFought||[]).push(pick);const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`side_${r}_${T.abs}_${i}`);
       const b={id:`rgs${T.abs}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:X.ring,title:X.title};
@@ -6480,7 +6480,7 @@ function rfDue(G,T){const D=ROAD_DEST[T.dest],r=D&&D.r,X=RF_FOLK[r];if(!X||!rfFi
 const rfBelts=(G,r)=>Object.keys((G.region.belts||{})[r]||{}).length;
 const rfRide=(G,T)=>{const P=T.party||null;return roadRiders(G).filter(f=>CANON_IDS.includes(f.id)&&(!P||P.includes(f.id))&&!(f.injury>=1));};
 function rfRun(T,Q,done){const {r,X}=Q,S=rfSt(G);T.folkSeen=1;S.tried[r]=T.abs;const L=rfRide(G,T);if(!L.length){done();return;}rgTouch(G,X.cid);let pick=null;
-  playScene([...rfT(X.ask),rfN(`${X.name} · 趣味表演赛，不受伤，不计战绩 · 派谁上场？`,{choice:[...L.slice(0,4).map(f=>({t:`派 ${f.name}`,fx:()=>{pick=f.id;}})),{t:"今晚先休息",then:[rfN("庆典的歌声隐隐约约传到房间，直到深夜")]}]})],()=>{
+  playScene([...rfT(X.ask),rfN(`${X.name} · 趣味表演赛，不受伤，不计战绩 · 派谁上场？`,{choice:[...L.slice(0,4).map(f=>({t:`派 ${f.name}`,fx:()=>{pick=f.id;}})),{t:"今晚先休息",nk:1,then:[rfN("庆典的歌声隐隐约约传到房间，直到深夜")]}]})],()=>{
     if(!pick){save();done();return;}
     playScene(rfT(X.arr),()=>RF_GAME.open(r,pick,won=>rfAfter(T,r,X,pick,won,done)),{bg:X.sc==="pier"?"pier_south":"fair",look:"casual"});},{bg:REGION.hotelBg[r],look:"casual"});}
 function rfAfter(T,r,X,id,won,done){const S=rfSt(G),f=G.F[id];if(won)S.won[r]=1;for(const x of roadRiders(G))x.morale=Math.min(100,(x.morale||0)+(won?5:3));rgMeet(G,X.cid,won?2:1);add(G,id,"bond",won?2:1);save();
@@ -7332,7 +7332,7 @@ function dlRun(T,done){const p=T.dest,X=DL_STOP[p],L=dlRide(T),o={bg:X.bg,look:"
  playScene(X.in(L),()=>DL_GM()[X.game].open(r=>playScene(r.win?X.win:X.lose,()=>read(r.star),o),{me:L[0]||dlMe()}),o);}
 /* Kliang, number one of the camp: a real bout over three rounds, as strong as a local fighter of that week. Lose and climb in again, or leave the letter for the next visit */
 function dlBout(T,X,o,won,done){const P=T.party||null,riders=roster(G).filter(f=>(!P||P.includes(f.id))&&!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));if(!riders.length){playScene([dlN("今天没人能上场。阿净挥挥手，说会在这儿等着")],done,o);return;}
- let pick=null;playScene([dlN("三回合，不计战绩，不花钱。派谁上？",{choice:[...riders.slice(0,5).map(f=>({t:`派 ${f.name} （疲劳 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),{t:"下次吧",then:[dlS("阿净","我哪儿也不去，我们拳馆就叫“久等”")]}]})],()=>{if(!pick){save();done();return;}
+ let pick=null;playScene([dlN("三回合，不计战绩，不花钱。派谁上？",{choice:[...riders.slice(0,5).map(f=>({t:`派 ${f.name} （疲劳 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),{t:"下次吧",nk:1,then:[dlS("阿净","我哪儿也不去，我们拳馆就叫“久等”")]}]})],()=>{if(!pick){save();done();return;}
   const me=G.F[pick],inj=me.injury||0,R=G.region,n=R.dlBn=(R.dlBn||0)+1,opp=REGION.localOpp(G,"buriram",me,`dl${T.abs}_${n}`,1),f=G.F[opp];f.name="阿净";f.full="阿净·久等";f.sprite="bald";(R.gc=R.gc||[]).push(opp);
   const b={id:`rgdl${T.abs}_${n}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r:"isan",side:1},bg:"bg_buriram_rail.webp",title:"阿净，久等拳馆头号选手"};
   openFight(b,()=>{me.injury=inj;const l=R.lastRes,res=l&&l.bid===b.id?l.res:null;save();if(res==="W")won();else playScene(X.lose,()=>dlBout(T,X,o,won,done),o);});},o);}
@@ -7367,7 +7367,7 @@ function dlWeek(G,done){const R=G.region,now=gameWeek(G);if(!R||G.casual||G.demo
  if(!q){if(R.trip||REGION.beltTotal(G)<1)return false;playScene(dlCall(),()=>{R.dl={s:1,got:{},w:{},last:now,v:0};save();done();},{bg:"camp_night",look:"casual"});return true;}
  const n=Object.keys(q.got).length;
  if(n>=3&&!q.b&&q.s<3&&now>q.last){q.b=1;playScene(dlMorning(),()=>{q.last=now;save();done();},{bg:"camp_day",look:"casual"});return true;}
- if(q.s===2&&now>q.last&&!R.trip){let go=0;playScene([dlN("四封信齐了。阿橙发来消息，说妈今天做的菜多得反常",{choice:[{t:"带丹师傅去素林",fx:()=>{go=1;}},{t:"下周再说",then:[dlN("丹师傅盯着墙上的地图看了好久，然后说膝盖疼")]}]})],()=>{if(go)dlSurin(done);else{q.last=now+1;save();done();}},{bg:"camp_day",look:"casual"});return true;}
+ if(q.s===2&&now>q.last&&!R.trip){let go=0;playScene([dlN("四封信齐了。阿橙发来消息，说妈今天做的菜多得反常",{choice:[{t:"带丹师傅去素林",fx:()=>{go=1;}},{t:"下周再说",nk:1,then:[dlN("丹师傅盯着墙上的地图看了好久，然后说膝盖疼")]}]})],()=>{if(go)dlSurin(done);else{q.last=now+1;save();done();}},{bg:"camp_day",look:"casual"});return true;}
  if(q.s===3&&!q.m&&now>=q.last+4){q.m=1;addMail(G,{kind:"letter",from:"阿橙·久等拳馆",title:"第五封信",body:"诗里猜拳馆：\n\n普吉邮局来电话，又找到一封。剩下的还散在全国各地，你们路过哪儿，帮忙问一声。\n\n妈开始留头发了，现在一厘米。阿澈、阿闪、阿亮、阿净正在开会，商量要不要跟着留。\n\n妈说不是为了爸，是因为冷。\n\n— 阿橙\n\n又及：今天三十四度。"});save();return false;}
  if(q.s===3&&!q.vis&&now>=q.last+8&&!R.trip){q.vis=1;playScene([dlS("金叶师傅","你们拳馆真乱"),dlN("她边说边把一大锅咖喱放到桌子正中间"),dlS("金叶师傅","一个个瘦的，多吃点。……阿丹，你也是"),{n:"kati",f:"happy",l:"casual",t:"金叶师傅，丹师傅五点就开始梳头了！"},dlC("卡蒂，绕拳馆跑圈"),dlS("金叶师傅","别去跑了，就坐这儿",2)],()=>{for(const f of roster(G)){f.morale=Math.min(100,(f.morale||0)+6);f.fatigue=Math.max(0,(f.fatigue||0)-10);}save();done();},{bg:"camp_day",look:"casual"});return true;}
  return false;}
@@ -7916,7 +7916,7 @@ function epRun(G,T,e,r,done){const E=EPIC[r];rgTouch(G,epCid(r));let go=0;e.__rt
   if(!epRiders(G,T).length){playScene([...intro,epN("不过今晚这趟旅程没有人能出赛，一起来的选手在当地擂台受伤了"),epN("这件事还留在这个府，下次旅程多带一位选手来吧")],()=>{save();done();},{bg:e.bg||REGION.hotelBg[r],look:"casual"});return;}
   e.__way=null;const W=(typeof EP_WAYS!=="undefined"&&EP_WAYS[e.id]||[]).filter(w=>!w.need||w.need===epCid(r)||epHas(G,T,w.need)).slice(0,3); /* v1.91.480: the region's champion leads her own chapters, in our camp or not */
   const opts=W.length?W.map(w=>({t:w.t,fx:()=>{go=1;e.__way=w;},then:(w.then||[]).filter(Boolean)})):[{t:e.go||"今晚就去解决",fx:()=>{go=1;}}];
-  playScene([...intro,{n:"nar",t:"要怎么进去？",choice:[...opts,{t:"今晚还没准备好，留到下次旅程",then:[epN("大家回到房间，这件事还在这个府等着")]}]}],()=>{
+  playScene([...intro,{n:"nar",t:"要怎么进去？",choice:[...opts,{t:"今晚还没准备好，留到下次旅程",nk:1,then:[epN("大家回到房间，这件事还在这个府等着")]}]}],()=>{
     if(!go){save();done();return;}const wf=(e.__way&&e.__way.fx)||{};if(wf.cost)G.cash-=wf.cost;epBout(G,T,e,r,wf.skip&&e.foes.length>1?1:0,done);},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
 function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=QK[F.qk];
   const riders=epRiders(G,T).filter(f=>!(e.__lost||[]).includes(f.id));
@@ -7927,7 +7927,7 @@ function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=Q
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} 第 ${i+1}/${N} · 派谁上场？`,choice:[
     ...riders.slice(0,4).map(f=>({t:`派 ${f.name} （疲劳 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-    {t:"先撤退，改天再来",then:[epN("拳馆先撤退，这件事还没结束")]}]}],()=>{
+    {t:"先撤退，改天再来",nk:1,then:[epN("拳馆先撤退，这件事还没结束")]}]}],()=>{
     if(!pick){fin(false);return;}
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`ep_${r}_${e.id}_${i}`);
     const b={id:`rge${gameWeek(G)}_${e.id}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring||"bg_local.webp",title:EPIC[r].title,...epEdge(e,F)};
@@ -7944,7 +7944,7 @@ function epWeekScene(G,done){const R=G.region,now=gameWeek(G);if(!R||!R.ep)retur
     if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();if(E.inviteAfter)E.inviteAfter(G,()=>{save();done();});else done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
   return false;}
 function epFinal(G,r,done){const E=EPIC[r],F=E.fin,S=epS(G,r),e={...F,id:"fin",__rt:0,__lost:[]};let go=0;
-  playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"全馆准备好了吗？",choice:[{t:F.go||"全馆一起去",fx:()=>{go=1;}},{t:"再给两周准备时间",then:[epN("大家各自回去练习，这件事之后还会再来")]}]}],()=>{
+  playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"全馆准备好了吗？",choice:[{t:F.go||"全馆一起去",fx:()=>{go=1;}},{t:"再给两周准备时间",nk:1,then:[epN("大家各自回去练习，这件事之后还会再来")]}]}],()=>{
     if(!go){save();done();return;}
     const end=won=>{if(won){S.fin=gameWeek(G);G.rep=(G.rep||0)+3;G.log=G.log||[];G.log.push(`${E.title} · 故事完结：${RG[r].name} · 名望 +3`);}
       playScene((won?F.win(G):F.lose(G)).filter(Boolean),()=>{save();done();},{bg:F.bg,look:"casual"});};
@@ -7954,7 +7954,7 @@ function epBoutCamp(G,e,r,i,end){if(i===e.foes.length-1&&!e.__evAsk&&typeof EP_E
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} · 大战 第 ${i+1}/${N} · 派谁上场？`,choice:[
     ...riders.slice(0,5).map(f=>({t:`派 ${f.name} （疲劳 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-    {t:"先退，要时间准备",then:[epN("拳馆退回去重整，这场大战还在等着")]}]}],()=>{
+    {t:"先退，要时间准备",nk:1,then:[epN("拳馆退回去重整，这场大战还在等着")]}]}],()=>{
     if(!pick){end(false);return;}
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`epf_${r}_${i}`);
     const b={id:`rgef${gameWeek(G)}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring,title:EPIC[r].title,...epEdge(e,F,i===N-1)};
@@ -9677,7 +9677,7 @@ const RL_YES={kati:"耶！我先去车上等！……衣服还没换呢！",mali
 function rlBeg(G,done){try{const R=G.region,now=gameWeek(G);if(!R||G.demo||!R.gala||!R.galaDone||R.trip||typeof REGION.travelOk==="function"&&!REGION.travelOk(G)||(R.final&&!R.final.won))return false;if(R.rlTrip==null)R.rlTrip=now;const tw=REGION.tripWeek(G);if(tw!==G.week&&tw!==G.week+1)return false;
   const last=Math.max(R.rlBegAt||0,(R.nextTripAbs||RG_TRIP_GAP)-RG_TRIP_GAP,R.rlTrip);if(now-last<4||now-(R.rlBegAt||-99)<6)return false;const here=new Set(rgCampGirls(G)),L=RL_BEG.filter(b=>b.g.every(i=>here.has(i)));if(!L.length)return false;
   const b=L[(R.rlBegN=(R.rlBegN||0)+1)%L.length],w=b.g[0];R.rlBegAt=now;let go=0;
-  playScene([...b.L.map(l=>rlF(l[0],l[1])),{n:"nar",t:"带她们出去玩吗？",choice:[{t:"走！选个府 ▸",fx:G2=>{go=1;add(G2,w,"bond",1);},then:[{n:w,f:"happy",l:"casual",t:RL_YES[w]}]},{t:"先训练吧",then:[{n:w,f:"pout",l:"casual",t:RL_NO[w]}]}]}],()=>{save();done();
+  playScene([...b.L.map(l=>rlF(l[0],l[1])),{n:"nar",t:"带她们出去玩吗？",choice:[{t:"走！选个府 ▸",fx:G2=>{go=1;add(G2,w,"bond",1);},then:[{n:w,f:"happy",l:"casual",t:RL_YES[w]}]},{t:"先训练吧",nk:1,then:[{n:w,f:"pout",l:"casual",t:RL_NO[w]}]}]}],()=>{save();done();
     if(go){let n=0;const open=()=>{if(++n>40)return;if(typeof G==="undefined"||UI.modal||UI.scene||UI.montage||UI.fight||(G.pops&&G.pops.length)){setTimeout(open,300);return;}if(!G.region.trip&&ACT.rgtravel)ACT.rgtravel({});};setTimeout(open,350);}},{bg:"camp_day",look:"casual"});return true;}catch(e){return false;}}
 /* ---------- the yard: the champions talk with the camp, and the camp talks about going away (pixel.js asks for these) ---------- */
 const CTALK_RG=[
@@ -10802,7 +10802,7 @@ function chmVisit(G,c){const T=CHM_TWO[c],f=G.F[c],p=chmPlace(G,c),cost=Math.min
   const go=t=>({t,fx:G2=>{chmHome(G2,c);add(G2,c,"bond",6);},then:[chmS(c,...T.home),chmN(`${f.name}跟你一起回馆了 · 亲密度 +6`)]});
   return [chmN(`${f.name}去了${p}已经两周了`),{n:"coach",t:"车钥匙在这儿，油我给你加了半箱，另外半箱你自己付"},{n:"nar",t:"要去找她吗？",choice:[
     {t:`开车去找她 (油费 ${fmt(cost)})`,fx:G2=>{G2.cash-=cost;},then:[{n:"nar",bg:"bus",t:"开了一整天车，下午很晚才到"},{n:"nar",bg:"camp_day",t:T.sulk},chmS(c,...T.sulkS),{n:"nar",t:"要说什么？",choice:[go("“我是来道歉的，不是来催你的”"),go("“你不在，馆里好安静”")]}]},
-    {t:"先给她一点时间",then:[chmN("你把车钥匙挂回原处，等她准备好了，自己会回来")]}]}];}
+    {t:"先给她一点时间",nk:1,then:[chmN("你把车钥匙挂回原处，等她准备好了，自己会回来")]}]}];}
 function chmBack(G,c){const T=CHM_TWO[c],f=G.F[c];f.awayBack=true;chmCalm(G,c);return [chmN(T.back),chmS(c,...T.backS),chmN(`${f.name}回到拳馆了 · 不会再为这事吵架`)];}
 /* she ends it herself: no −35, straight to the promise of true friends */
 function chmFriend(G,c){const R=G.region;delete R.lov[c];if(R.two)delete R.two[c];if(R.twoS)delete R.twoS[c];swear(G,c);G.log=G.log||[];G.log.push(`${G.F[c].name}和经理说好做真朋友`);}

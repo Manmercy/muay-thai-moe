@@ -110,7 +110,7 @@ const cnEnv=G=>{const R=roster(G).filter(f=>f.canon),n=R.length,go=(per,m,say)=>
  return [go(200,5,["普通红包",[cnN("红包薄薄的，但大家都用双手接过"),cnG("ploy","两百……我要裱起来","happy"),cnC("师傅的是空的，里面有张纸条：“先欠着”")]]),go(1000,9,["金边红包",[cnN("五个红包同时撕开，然后安静了一秒"),cnG("kati","我要一直留着不花！……花一半也行吧"),cnG("mali","茉莉已经全拿去买零食分给大家了～")]]),go(3000,14,["金龙红包",[cnN("红包厚得能自己立在桌上。珀洛伊拿起来掂了掂，又慢慢放下"),cnG("ploy","经理……先坐下，我们得谈谈账本","pout"),cnG("rin","不过今晚不谈，今晚先吃饭")]])].filter(o=>o.ok);};
 FXG.reg("cny",{song:"rm_lion",fit:"cny",fitn:id=>({kati:"红唐装",mali:"青花瓷",rin:"翠竹青玉",ploy:"紫旗袍",fah:"金狮功夫装",prod_B:"墨绿莲花旗袍",pailin:"宝蓝仙鹤上衣"})[id]||"春节",two:["prod_B","pailin"],
  band:G=>[...THAI_IDS.filter(id=>G.F[id]).map(id=>({f:`${id}_cny_sheet.webp`})),...(fvIn(G,"prod_B")?[{f:"baiyok_cny_sheet.webp"}]:[]),...(fvIn(G,"pailin")?[{f:"pailin_cny_sheet.webp"}]:[]),{f:"hong_sheet.webp"}],
- track:[{at:3,t:"自选春节服装1套",pick:1,give:()=>({t:""})},{at:8,t:"✦20 和 ฿5,000",give:(G,L)=>{fvCash(G,5000);fvDust(G,20);return {t:"✦ 20 和 ฿5,000"};}},{at:13,t:"SR狮子卡",give:G=>fvCardGive(G,"fev_lion")},{at:18,t:"再得1套服装和 ✦40",pick:1,also:1,give:G=>fvDust(G,40)},
+ track:[{at:3,t:"自选春节服装1套",pick:1,give:()=>({t:""})},{at:8,t:"✦20 和 ฿5,000",give:(G,L)=>{fvCash(G,5000);fvDust(G,20);return {t:"✦ 20 和 ฿5,000",nk:1};}},{at:13,t:"SR狮子卡",give:G=>fvCardGive(G,"fev_lion")},{at:18,t:"再得1套服装和 ✦40",pick:1,also:1,give:G=>fvDust(G,40)},
   {at:24,t:"全员服装和SSR卡",give:(G,L)=>{fvDress(G,L,THAI_IDS);/* theirs wait in the cabinet if they have not moved in yet; only shown once they have */const T=["prod_B","pailin"].filter(id=>!L.dress[id]);T.forEach(id=>L.dress[id]=1);L.pick=0;L.tani=1;L.twk=absWeek(G);return [fvCardGive(G,"fev_cny"),...T.filter(id=>fvIn(G,id)).map(id=>({t:`${NM(id)} · ${FXG.E.cny.fitn(id)}`,img:fvPic(id,"cny")}))];}}],
  acts:[{id:"lion",n:"桩上狮子",s:"能走几根桩？",img:"bg_cny_poles.webp",pos:"30% 50%",open:cb=>CNL.open(cb)},{id:"hong",n:"和阿凤打表演赛",s:"输了会变得更强再来",img:"npc_hong.webp",pos:"50% 6%",open:cb=>{CN_CB=cb;UI.modal={type:"fevhong"};render();}},{id:"gang",n:"大战头盔帮，夺回大鼓",s:"3 人小队 · 5 关",img:"npc_gang_group.webp",pos:"50% 4%",lock:(G,L)=>L.seen.b?"":"★ 8 开放",open:cb=>ggOpen(cb)}],
  scenes:{
@@ -146,7 +146,7 @@ FXG.reg("cny",{song:"rm_lion",fit:"cny",fitn:id=>({kati:"红唐装",mali:"青花
    ...(fvIn(G,"prod_B")?[{n:"prod_B",l:"casual",t:"你走了九步，然后甩了两次头。……我看一遍就记住了，等下把动作画给卡蒂。"}]:[]),
    ...(fvIn(G,"pailin")?[{n:"pailin",l:"casual",t:"从两米半摔下来，会痛，但不会死。我算过了。……我去找垫子，把整条街都铺满。"},cnTr("ploy","都算完了还在担心啊，姐姐。")]:[]),
    cnH("有谁想跟我过过招，随时欢迎。我已经很久没有真正跟人打过了。"),
-   {choice:[{t:"“这活儿我们馆接了。”",then:[cnH("谢谢。……报酬是两箱橘子，我只有这些了。",1),cnTr("mali","橘子好吃～ 茉莉代表拳馆收下了。")]},{t:"“先让我看看合约。”",then:[cnTr("ploy","说得对。"),cnH("合同只有一条：谁掉下来，都由我负责。",1),cnTr("ploy","……比想的好")]}]},
+   {choice:[{t:"“这活儿我们馆接了。”",then:[cnH("谢谢。……报酬是两箱橘子，我只有这些了。",1),cnTr("mali","橘子好吃～ 茉莉代表拳馆收下了。")]},{t:"“先让我看看合约。”",nk:1,then:[cnTr("ploy","说得对。"),cnH("合同只有一条：谁掉下来，都由我负责。",1),cnTr("ploy","……比想的好")]}]},
    cnN("那天晚上，九根梅花桩立在了拳馆院子中央。卡蒂爬上第一根站着，珐爬上第二根躺着。")]},
   b:{n:"鼓去哪儿了",at:8,bg:"cnypoles",look:"train",steps:G=>[
    cnN("离活动还有三天。练习结束后，卡蒂坐在最高的桩上晃着腿，珐像猫一样趴在旁边那根上。"),

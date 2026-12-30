@@ -637,7 +637,7 @@ CHATTER.push(
  {id:"c_kati_jealous",need:G=>G.F.kati.bond>=30&&["mali","rin","fah","ploy"].some(id=>G.F[id].bond>=25),bg:"night",look:"casual",steps:[
   {n:"kati",f:"pout",t:G=>{const o=["mali","rin","fah","ploy"].filter(id=>G.F[id].bond>=25).sort((a,b)=>G.F[b].bond-G.F[a].bond)[0];return `I heard you went out yesterday with ${G.F[o].name}? …Not that I'm asking because I want to know. Just asking`;}},
   {choice:[{t:"Next week I'll go with you",fx:G=>add(G,"kati","bond",3),then:[{n:"kati",f:"flustered",t:"…That's a promise! No backing out!"}]},
-   {t:"Just checking out some camp business",then:[{n:"kati",f:"pout",t:"Hmph… what kind of camp business involves eating bingsu?"}]}]}]},
+   {t:"Just checking out some camp business",nk:1,then:[{n:"kati",f:"pout",t:"Hmph… what kind of camp business involves eating bingsu?"}]}]}]},
  {id:"c_rin_praise",need:G=>G.F.rin.camp==="player"&&G.F.rin.bond>=35,bg:"camp",look:"casual",steps:[
   {n:"rin",f:"happy",t:"I've completely redone this month's training schedule. Everyone's fatigue is down twelve percent"},
   {choice:[{t:"Amazing. Without Rin this camp would fall apart",fx:G=>add(G,"rin","bond",4),then:[{n:"rin",f:"flustered",t:"…That's an exaggeration. I dislike exaggeration. …But I'll allow it this once"}]},
@@ -650,7 +650,7 @@ CHATTER.push(
  {id:"c_ploy_shy",need:G=>G.F.ploy.met&&G.F.ploy.bond>=35,bg:"river",look:"casual",steps:[
   {n:"ploy",f:"happy",t:"My juniors say I'm too strict… am I really?"},
   {choice:[{t:"Strict, but the kindest senior in camp",fx:G=>add(G,"ploy","bond",4),then:[{n:"ploy",f:"flustered",t:"…Don't say that in front of others. I won't know how to act"}]},
-   {t:"A little strict",then:[{n:"ploy",f:"pout",t:"A little still means strict… understood"}]}]}]},
+   {t:"A little strict",nk:1,then:[{n:"ploy",f:"pout",t:"A little still means strict… understood"}]}]}]},
  {id:"c_mali_tease",need:G=>G.F.mali.camp==="player"&&G.F.mali.bond>=35,bg:"food",look:"casual",steps:[
   {n:"mali",f:"flustered",t:"Boss~ if I win the next fight, take me to the usual khanom khrok shop! Promise!"},
   {choice:[{t:"Okay, if you win we'll go, just the two of us",fx:G=>add(G,"mali","bond",4),then:[{n:"mali",f:"flustered",t:"Just us two! …Uh, I mean, I'm happy to eat snacks!"}]},

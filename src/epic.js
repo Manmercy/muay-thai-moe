@@ -63,7 +63,7 @@ function epRun(G,T,e,r,done){const E=EPIC[r];rgTouch(G,epCid(r));let go=0;e.__rt
   if(!epRiders(G,T).length){playScene([...intro,epN("แต่คืนนี้ไม่มีใครในทริปพร้อมขึ้นชก นักมวยที่มาด้วยเจ็บจากเวทีท้องถิ่น"),epN("เรื่องนี้ยังรออยู่ที่จังหวัดเดิม ทริปหน้าพานักมวยมาเพิ่มสักคน")],()=>{save();done();},{bg:e.bg||REGION.hotelBg[r],look:"casual"});return;}
   e.__way=null;const W=(typeof EP_WAYS!=="undefined"&&EP_WAYS[e.id]||[]).filter(w=>!w.need||w.need===epCid(r)||epHas(G,T,w.need)).slice(0,3); /* v1.91.480: the region's champion leads her own chapters, in our camp or not */
   const opts=W.length?W.map(w=>({t:w.t,fx:()=>{go=1;e.__way=w;},then:(w.then||[]).filter(Boolean)})):[{t:e.go||"ไปจัดการคืนนี้เลย",fx:()=>{go=1;}}];
-  playScene([...intro,{n:"nar",t:"จะเข้าไปแบบไหน?",choice:[...opts,{t:"คืนนี้ยังไม่พร้อม ไว้ทริปหน้า",then:[epN("ทุกคนกลับเข้าห้อง เรื่องนี้ยังรออยู่ที่จังหวัดเดิม")]}]}],()=>{
+  playScene([...intro,{n:"nar",t:"จะเข้าไปแบบไหน?",choice:[...opts,{t:"คืนนี้ยังไม่พร้อม ไว้ทริปหน้า",nk:1,then:[epN("ทุกคนกลับเข้าห้อง เรื่องนี้ยังรออยู่ที่จังหวัดเดิม")]}]}],()=>{
     if(!go){save();done();return;}const wf=(e.__way&&e.__way.fx)||{};if(wf.cost)G.cash-=wf.cost;epBout(G,T,e,r,wf.skip&&e.foes.length>1?1:0,done);},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
 function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=QK[F.qk];
   const riders=epRiders(G,T).filter(f=>!(e.__lost||[]).includes(f.id));
@@ -74,7 +74,7 @@ function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=Q
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} คู่ที่ ${i+1}/${N} · ส่งใครขึ้นชก?`,choice:[
     ...riders.slice(0,4).map(f=>({t:`ส่ง${f.name} (ล้า ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-    {t:"ถอยก่อน ค่อยมาใหม่",then:[epN("ค่ายถอยกลับก่อน เรื่องนี้ยังไม่จบ")]}]}],()=>{
+    {t:"ถอยก่อน ค่อยมาใหม่",nk:1,then:[epN("ค่ายถอยกลับก่อน เรื่องนี้ยังไม่จบ")]}]}],()=>{
     if(!pick){fin(false);return;}
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`ep_${r}_${e.id}_${i}`);
     const b={id:`rge${gameWeek(G)}_${e.id}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring||"bg_local.webp",title:EPIC[r].title,...epEdge(e,F)};
@@ -91,7 +91,7 @@ function epWeekScene(G,done){const R=G.region,now=gameWeek(G);if(!R||!R.ep)retur
     if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();if(E.inviteAfter)E.inviteAfter(G,()=>{save();done();});else done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
   return false;}
 function epFinal(G,r,done){const E=EPIC[r],F=E.fin,S=epS(G,r),e={...F,id:"fin",__rt:0,__lost:[]};let go=0;
-  playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"ทั้งค่ายพร้อมไหม?",choice:[{t:F.go||"ไปกันทั้งค่าย",fx:()=>{go=1;}},{t:"ขอเวลาเตรียมตัวอีกสองสัปดาห์",then:[epN("ทุกคนแยกย้ายไปซ้อมต่อ เรื่องนี้จะกลับมาอีกครั้ง")]}]}],()=>{
+  playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"ทั้งค่ายพร้อมไหม?",choice:[{t:F.go||"ไปกันทั้งค่าย",fx:()=>{go=1;}},{t:"ขอเวลาเตรียมตัวอีกสองสัปดาห์",nk:1,then:[epN("ทุกคนแยกย้ายไปซ้อมต่อ เรื่องนี้จะกลับมาอีกครั้ง")]}]}],()=>{
     if(!go){save();done();return;}
     const end=won=>{if(won){S.fin=gameWeek(G);G.rep=(G.rep||0)+3;G.log=G.log||[];G.log.push(`${E.title} · จบเรื่อง${RG[r].name} · ชื่อเสียง +3`);}
       playScene((won?F.win(G):F.lose(G)).filter(Boolean),()=>{save();done();},{bg:F.bg,look:"casual"});};
@@ -101,7 +101,7 @@ function epBoutCamp(G,e,r,i,end){if(i===e.foes.length-1&&!e.__evAsk&&typeof EP_E
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} · ศึกใหญ่ คู่ที่ ${i+1}/${N} · ส่งใครขึ้นชก?`,choice:[
     ...riders.slice(0,5).map(f=>({t:`ส่ง${f.name} (ล้า ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-    {t:"ถอยก่อน ขอเวลาเตรียมตัว",then:[epN("ค่ายถอยกลับไปตั้งหลัก ศึกนี้ยังรออยู่")]}]}],()=>{
+    {t:"ถอยก่อน ขอเวลาเตรียมตัว",nk:1,then:[epN("ค่ายถอยกลับไปตั้งหลัก ศึกนี้ยังรออยู่")]}]}],()=>{
     if(!pick){end(false);return;}
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`epf_${r}_${i}`);
     const b={id:`rgef${gameWeek(G)}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring,title:EPIC[r].title,...epEdge(e,F,i===N-1)};

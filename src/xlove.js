@@ -27,7 +27,7 @@ function xlHangHTML(id){const f=G.F[id],D=XL_DATE[id],i=f.xlDate||0;const nx=i<D
   return `<h2>ใช้เวลากับ${esc(f.name)}</h2><p class="meta">${id==="pailin"?"ไพลินอยู่กรุงเทพฯ · นัดตอนเธอขึ้นมาเชียงใหม่":"นัดตามที่เธอสะดวก"} · ใช้เวลาว่างของสัปดาห์นี้</p>
    <div class="acts"><button class="actbtn hspot" data-act="xhanggo" data-id="${id}" ${G.freeUsed?"disabled":""}><b>${esc(nx)}</b><small>${i<D.length?`ที่ใหม่ ${i+1}/${D.length}`:"ฟรี"}</small></button></div>`;}
 function xlBreakAsk(id){const f=G.F[id];if(!xlLov(G,id))return;playScene([{n:"nar",t:`จะขอเลิกกับ${f.name}จริง ๆ เหรอ?`,choice:[
-    {t:"ขอเลิก",fx:G2=>xlBreak(G2,id),then:XL_BREAK[id]},{t:"ไม่ใช่ตอนนี้",then:[{n:"nar",t:"คุณเก็บโทรศัพท์ แล้วพิมพ์ไปแค่ว่าคิดถึง"}]}]}],()=>{save();render();},{bg:"night",look:"casual"});}
+    {t:"ขอเลิก",fx:G2=>xlBreak(G2,id),then:XL_BREAK[id]},{t:"ไม่ใช่ตอนนี้",nk:1,then:[{n:"nar",t:"คุณเก็บโทรศัพท์ แล้วพิมพ์ไปแค่ว่าคิดถึง"}]}]}],()=>{save();render();},{bg:"night",look:"casual"});}
 /* which heart scene is due (25 / 45 / 65 closeness, in order) */
 const xlHeartDue=(G,id,k)=>xlOn(G,id)&&!isAway(G,id)&&(G.F[id].bond||0)>=XL_HEART_AT[k]&&(k===0||G.seen["xlh_"+id+"_"+(k-1)])&&gameWeek(G)-(G.xlHeartAbs||-99)>=2;
 const XL_HEART_AT=[25,45,65];
@@ -581,7 +581,7 @@ EVENTS.push({id:"lv_single",look:"casual",bg:"camp",pri:40,when:G=>(G.season||1)
   for(const k of ["rin",...P.filter(x=>x!=="rin")])if(P.includes(k))out.push({n:k,f:k==="fah"?"pout":"happy",l:"casual",t:SG_MEET[k]});
   out.push(xN(`${G.F[g].name}ยื่นปลอกแขนผ้าสีแดงให้ ปักด้วยด้ายหลายสี เห็นชัดว่าปักกันคนละช่วง`),{n:g,f:"flustered",l:"casual",t:SG_GIFT[g]},
    {n:"nar",t:"จะทำอย่างไร?",choice:[{t:"\"งั้นปีหน้าก็ฝากตัวด้วยนะ ทุกคน\"",then:[xN("ทุกคนตอบพร้อมกันเสียงดังจนป้าข้างค่ายชะโงกหน้ามาดู")]},
-    {t:"ใส่ปลอกแขนทันที",then:[xN("คุณใส่ปลอกแขนเดี๋ยวนั้น ด้ายหลุดออกมาหนึ่งเส้น ไม่มีใครยอมบอกว่าเป็นช่วงที่ตัวเองปัก")]}]},
+    {t:"ใส่ปลอกแขนทันที",nk:1,then:[xN("คุณใส่ปลอกแขนเดี๋ยวนั้น ด้ายหลุดออกมาหนึ่งเส้น ไม่มีใครยอมบอกว่าเป็นช่วงที่ตัวเองปัก")]}]},
    {fx:G2=>{G2.flags.single1y=absWeek(G2);sgHere(G2).forEach(k=>add(G2,k,"bond",3));}},xN(`ความสนิทกับทุกคน +3 · ฉายาใหม่: ${SG_T.t} · ${SG_T.d}`));return out;}}]});
 
 /* titles, perks and year-end lines for the three new routes */

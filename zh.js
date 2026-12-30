@@ -3147,7 +3147,7 @@ CHATTER.push(
  {id:"c_kati_jealous",need:G=>G.F.kati.bond>=30&&["mali","rin","fah","ploy"].some(id=>G.F[id].bond>=25),bg:"night",look:"casual",steps:[
   {n:"kati",f:"pout",t:G=>{const o=["mali","rin","fah","ploy"].filter(id=>G.F[id].bond>=25).sort((a,b)=>G.F[b].bond-G.F[a].bond)[0];return `听说你昨天去玩了，跟${G.F[o].name}……？我不是想知道才问的哦，就随便问问`;}},
   {choice:[{t:"下周跟你去",fx:G=>add(G,"kati","bond",3),then:[{n:"kati",f:"flustered",t:"……说好了哦！不准放鸽子！"}]},
-   {t:"只是拳馆有点事",then:[{n:"kati",f:"pout",t:"哦——……拳馆什么事要吃刨冰呀"}]}]}]},
+   {t:"只是拳馆有点事",nk:1,then:[{n:"kati",f:"pout",t:"哦——……拳馆什么事要吃刨冰呀"}]}]}]},
  {id:"c_rin_praise",need:G=>G.F.rin.camp==="player"&&G.F.rin.bond>=35,bg:"camp",look:"casual",steps:[
   {n:"rin",f:"happy",t:"这个月的训练表我全部重排了，全员疲劳下降12%"},
   {choice:[{t:"真厉害，没有琳这拳馆早倒了",fx:G=>add(G,"rin","bond",4),then:[{n:"rin",f:"flustered",t:"……太夸张了，我不喜欢说话夸张的人。……不过这次破例"}]},
@@ -3160,7 +3160,7 @@ CHATTER.push(
  {id:"c_ploy_shy",need:G=>G.F.ploy.met&&G.F.ploy.bond>=35,bg:"river",look:"casual",steps:[
   {n:"ploy",f:"happy",t:"有人说我对后辈太严……我真的很严吗？"},
   {choice:[{t:"很严，可也是拳馆里最温柔的姐姐",fx:G=>add(G,"ploy","bond",4),then:[{n:"ploy",f:"flustered",t:"……别在人前说这种话，我会不知道该摆什么表情"}]},
-   {t:"有点严",then:[{n:"ploy",f:"pout",t:"有点，就是严的意思……明白了"}]}]}]},
+   {t:"有点严",nk:1,then:[{n:"ploy",f:"pout",t:"有点，就是严的意思……明白了"}]}]}]},
  {id:"c_mali_tease",need:G=>G.F.mali.camp==="player"&&G.F.mali.bond>=35,bg:"food",look:"casual",steps:[
   {n:"mali",f:"flustered",t:"老板～下一场我赢了，要带我去那家椰香饼店哦！说好了！"},
   {choice:[{t:"好，赢了就我们两个去",fx:G=>add(G,"mali","bond",4),then:[{n:"mali",f:"flustered",t:"两个人！……啊，那个，我是说能吃到椰香饼很开心啦！"}]},
@@ -3601,13 +3601,13 @@ const EVENTS=[
   {n:"kati",f:"flustered",l:"train",t:"我没事！……可是沙袋破了，地板上全是沙子"},
   {n:"coach",t:G=>`拳馆的东西比 ${ME(G)} 的年纪还老。要是有新器材，孩子们练起来效果会好很多。强化满五级，拳馆就会升级，学费也会涨`},
   {choice:[{t:"去看拳馆强化画面",fx:G=>{if(typeof UI!=="undefined"){UI.tab="camp";UI.csub="fac";}},then:[{n:"coach",t:"好，先看看，存了钱一样一样买就行"}]},
-   {t:"先用胶带贴一贴",then:[{n:"nar",t:"三卷胶带比想象中撑得久……撑到了下周"}]}]}]},
+   {t:"先用胶带贴一贴",nk:1,then:[{n:"nar",t:"三卷胶带比想象中撑得久……撑到了下周"}]}]}]},
  {id:"up_full",look:"casual",when:G=>G.week>=10&&studentDemand(G)>studentCap(G)+2&&capWays(G)[0]==="扩建教学场",bg:"camp",steps:[
   {n:"nar",t:"一对母子从早上就等在拳馆门口，男孩戴着比头还大的粉红拳套"},
   {n:"npc",who:"妈妈",t:"已经满了吗？这孩子一直想跟电视上的姐姐们学拳"},
   {n:"coach",t:"想学的人已经超过我们能收的人数了。扩大教学场，每周就有学费进来"},
   {choice:[{t:"去看教学场",fx:G=>{if(typeof UI!=="undefined"){UI.tab="camp";UI.csub="fac";}},then:[{n:"nar",t:"戴粉红拳套的男孩挥手回家了，还约好会再来"}]},
-   {t:"对不起，下次吧",then:[{n:"nar",t:"男孩点点头，可是回家的路上一直对着拳馆大门打空击"}]}]}]},
+   {t:"对不起，下次吧",nk:1,then:[{n:"nar",t:"男孩点点头，可是回家的路上一直对着拳馆大门打空击"}]}]}]},
  {id:"up_lv2",look:"casual",when:G=>G.week>=14&&campLevel(G)===1&&facTotal(G)>=3,bg:"gym",steps:[
   {n:"kati",f:"happy",l:"casual",t:G=>`${CALL(G,"kati")} 我数过了，再强化 ${5-facTotal(G)} 项，我们拳馆就要升级成正在重振的拳馆了！`},
   {n:"coach",t:"升级了。学费涨两成，想学的人也会增加，可以再多雇一个助理教练，训练场也更像样了"},
@@ -3633,7 +3633,7 @@ const EVENTS=[
   {n:"coach",t:"活路有三条。多接比赛，庙会比赛也行。信也要看，常常有钱寄来只等你收。还有强化教学场，让学费每周进来"},
   {n:"coach",t:"另一条路是金盔的债……可是拜托你，只有那条别走。猜师傅以前跟他们借过钱，光利息就吃掉半间拳馆"},
   {choice:[{t:"我会想办法的，别担心",fx:G=>{G.F.kati.trust=Math.min(100,(G.F.kati.trust||0)+1);},then:[{n:"coach",t:"我相信你，猜师傅也是"}]},
-   {t:"师傅你也借过吗？",then:[{n:"coach",t:"……就一次。卡蒂出生的时候，生产费用很贵，花了三年才还清。别告诉卡蒂"}]}]}]},
+   {t:"师傅你也借过吗？",nk:1,then:[{n:"coach",t:"……就一次。卡蒂出生的时候，生产费用很贵，花了三年才还清。别告诉卡蒂"}]}]}]},
  {id:"fame20",look:"casual",when:G=>G.rep>=20,bg:"camp",steps:[
   {n:"nar",t:"拳馆门口的桌上放着县里的报纸，小小的标题写着：“老牌诗里猜拳馆，重新活过来了”"},
   {n:"kati",f:"happy",l:"casual",t:G=>`${CALL(G,"kati")}！我们在第3版，就在肥料广告旁边耶！`},
@@ -3934,9 +3934,9 @@ function valSteps(G){const P=partners(G),hard=(G.valCaught||0)>=1,drop=hard?25:1
   return [{n:"nar",bg:"camp",t:hard?"又是情人节的一年。大家同时来找你，可是今年，没有一个人在笑":"2月14日情人节。那天傍晚你有约……好几个约，在同一个时间，在诗里猜拳馆门口"},
     ...P.map(k=>({n:k,f:hard?"pout":"happy",l:"casual",t:vx(G,k,hard?VAL_AGAIN:VAL_GIFT)})),
     ...(hard?[]:[{n:"nar",t:`${P.map(k=>G.F[k].name).join(" ")} 转头互相看了看，又看向彼此手里的东西`},...P.map(k=>({n:k,f:k==="mali"?"sad":"angry",l:"casual",t:VAL_CAUGHT[k]}))]),
-    {choice:[{t:"对不起，是我不对",then:[{n:"nar",t:"没有人回答，那时候听得最清楚的，只有蟋蟀的叫声"}]},
+    {choice:[{t:"对不起，是我不对",nk:1,then:[{n:"nar",t:"没有人回答，那时候听得最清楚的，只有蟋蟀的叫声"}]},
       {t:"我是真的喜欢大家，没有骗任何人",fx:G2=>{G2.haremOK=true;for(const x of P)for(const y of P)if(x<y)addU(G2,x,y,10);},then:[...P.filter(k=>VAL_ALL[k]&&!isAway(G,k)).flatMap(k=>VAL_ALL[k].map(([f,t])=>({n:k,f,l:"casual",t}))),{n:"nar",t:"那一晚没有人跟你说话……可是，也没有人先回去"}]},
-      {t:"冷静一下，先让我解释",then:[{n:"nar",t:"一句话都还没解释完，点心袋就飞过来砸在脸上"}]}]},
+      {t:"冷静一下，先让我解释",nk:1,then:[{n:"nar",t:"一句话都还没解释完，点心袋就飞过来砸在脸上"}]}]},
     {fx:G2=>{P.forEach(k=>add(G2,k,"bond",-drop));G2.pairV=G2.pairV||{};for(const x of P)for(const y of P)if(x<y)G2.pairV[pairKey(x,y)]=(G2.pairV[pairKey(x,y)]||0)+1;G2.valAbs=absWeek(G2);G2.valFloor=Object.fromEntries(P.map(k=>[k,bondTot(G2.F[k])]));}},{n:"nar",t:`和所有交往对象的亲密度 −${drop}`},
     ...(two.length>=2?ringSteps(G,two[0],two[1],hard):[{n:"nar",t:"没有人上拳台，大家各自默默回去了，比打架还难受"},{inject:G2=>runAway(G2,byBond[0],hard?3:2)}])];}
 const backDue=(G,id)=>{const f=G.F[id];return !!(f&&f.met&&f.awayAbs!=null&&!f.awayBack&&f.awayWhy!=="train"&&absWeek(G)>=f.awayAbs);}; /* v1.90: the limit-break trip has its own homecoming (region.js) */
@@ -6108,13 +6108,13 @@ EVENTS.push(
 const PC_GAP=[0,6,7,8],PC_DROP_GAP=11;
 function pcVisitSteps(G){const F=G.flags,kati=inCamp(G,"kati"),ploy=inCamp(G,"ploy");
   const V=[
-   ()=>[{n:"nar",bg:"market",t:"黄金虎门口的横幅整面换新，正中央是佩查拉的大照片，下面写着“黄金虎 · 队长”"},
-     {n:"npc",who:"虎老板",t:"（在市场中央宣布）谁来谁走都无所谓！黄金虎只要有佩查拉一个就够了！"},
-     {n:"nar",t:"佩查拉站在老板旁边，照吩咐对着镜头笑，可是缠着缠手带的手握得太紧，指节都发白了"},
-     ...(kati?[{n:"kati",f:"sad",l:"casual",t:"佩查拉完全没有在笑……好像第一年的珀洛伊姐"}]:[]),
-     ...(ploy?[{n:"ploy",f:"sad",l:"casual",t:"……那面横幅上以前是我的脸，比看起来重多了"}]:[]),
-     {choice:[{t:"活动结束后，拿冰水去给佩查拉",then:[{n:"nar",t:"佩查拉接过水瓶，久久看着瓶身上诗里猜拳馆的标志，然后在老板回头前急忙藏进拳套袋里"},{n:"npc",who:"佩查拉",t:"……谢谢，别跟任何人说"}]},
-       {t:"别管，那是他们拳馆的事",then:[{n:"coach",t:"这样就好，各家拳馆有各家的事……不过，那孩子的脸我记住了"}]}]}],
+   ()=>[{n:"nar",bg:"market",t:"正午，虎老板在市场中央为新招牌揭幕。整面都是佩查拉的照片，下面写着“黄金虎 · 队长”"},
+     {n:"npc",who:"虎老板",t:"（对着话筒）谁来谁走都无所谓！黄金虎只要有佩查拉一个就够了！"},
+     {n:"nar",t:"佩查拉在太阳底下对着镜头笑了快两个小时，满脸是汗，拳馆里却没有一个人递给她一杯水"},
+     ...(kati?[{n:"kati",f:"sad",l:"casual",t:"那种笑我见过……跟第一年的珀洛伊姐一模一样"}]:[]),
+     ...(ploy?[{n:"ploy",f:"sad",l:"casual",t:"那块招牌以前是我的脸……每场活动都这样站在太阳底下，从来没有人问过我一句撑不撑得住"}]:[]),
+     {choice:[{t:"买瓶冰水给佩查拉",mem:{ploy:"我在那个拳馆的时候，从来没有人为我这么做过……我替佩查拉谢谢你",kati:"佩查拉姐跟我说有人给她送了水。我一听就知道是谁"},then:[{n:"nar",t:"佩查拉一口气喝完整瓶，赶在老板回头前把空瓶藏进了拳套袋里"},{n:"npc",who:"佩查拉",t:"……谢谢，别跟任何人说"}]},
+       {t:"走过去，那是他们拳馆的事",nk:1,then:[{n:"coach",t:"这样就好，各家拳馆有各家的事……不过，那孩子的脸我记住了"}]}]}],
    ()=>kati&&[{n:"nar",bg:"camp",t:"天亮前，拳馆后面的小山坡上，有人拿着小本子躲在草丛后，金边黑衣露出了一半"},
      {n:"kati",f:"surprised",l:"train",t:"佩查拉！？你是来偷看我练习的吗"},{n:"npc",who:"佩查拉",t:"老板叫我来记录你在练什么"},
      {n:"kati",f:"happy",l:"train",t:"那下来靠近一点看不就好了！在山坡上看不到脚啦"},
@@ -6470,7 +6470,7 @@ Object.assign(CARDS,{
  g_fah_n2:{g:1,c:"fah",r:"N",t:"三个闹钟",bg:"night",steps:[{n:"nar",t:"珐的房间有三个闹钟，各差五分钟，分别放在房间不同的角落"},{n:"fah",f:"flustered",l:"casual",t:"才不是珐爬不起来！珐只是……喜欢闹钟的声音！……不要用那种眼神看珐！"}]},
  g_kati_r:{g:1,c:"kati",r:"R",t:"第三双跑鞋",bg:"camp_day",steps:[{n:"nar",t:"早上五点半，卡蒂穿着荧光橘的新跑鞋，在拳馆门口等着"},{n:"kati",f:"happy",l:"train",t:"这是今年第三双了。前两双鞋底都破洞了，所以我存钱买了店里最好的一双。经理，一起去跑步吧，才五公里而已"},{n:"nar",t:"到了第三公里，你开始喘不过气，卡蒂一边倒着跑等你，一边唱着没有旋律的自编加油歌"},{n:"kati",f:"flustered",l:"train",t:"对不起，我忘了不是每个人都天天跑步……那走路回去吧，回去的路上有粥店开着哦"},{n:"nar",t:"粥两碗，卡蒂胡椒撒太多，打了三个喷嚏，笑到汤匙都掉了"},{n:"kati",f:"happy",l:"train",t:"明天四公里就好，我会慢慢跑……不过不准睡回笼觉哦！"}]},
  g_mali_r:{g:1,c:"mali",r:"R",t:"乡村歌舞台的人气王",bg:"fair",steps:[{n:"nar",t:"庙会有乡村歌歌唱比赛，茉莉偷偷用“茉莉 · 诗里猜门生”的名字报了名"},{n:"mali",f:"flustered",l:"casual",t:"没有想拿第一啦，只是偶尔想在不会挨打的舞台上唱歌……经理可以坐最前排吗？让茉莉只看着一个人就好"},{n:"nar",t:"第一首歌，她忘了第二段歌词，却笑容满面地一路哼到最后，观众以为是编排好的，拍手叫好"},{n:"npc",who:"庙会主持人",t:"观众奖！茉莉小姐，送你一台桌上型电风扇！"},{n:"mali",f:"happy",l:"casual",t:"是电风扇！！要放在训练场哦。下次茉莉会好好记歌词……还有，选一首慢一点的歌"}]},
- g_rin_r:{g:1,c:"rin",r:"R",t:"没算到的升变兵",bg:"temple",steps:[{n:"nar",t:"寺院的木桌上摆着泰国象棋的棋盘，一个小男孩向琳下了战帖"},{n:"rin",f:"happy",l:"casual",t:"九岁，从马先走……有意思。我要认真了，不会放水"},{n:"nar",t:"三十分钟过去，琳眼睛眨都不眨地盯着棋盘，男孩已经吃完两支冰棒了"},{n:"rin",f:"flustered",l:"casual",t:"……我输了。他用升变的兵攻过来，那步棋不在我算好的三步之内"},{choice:[{t:"告诉她，输给小孩也不丢脸",then:[{n:"rin",f:"happy",l:"casual",t:"不丢脸。不过我记下他的名字了，下星期要雪耻……你也来，当我没有放水的证人"}]},{t:"邀她去买冰淇淋当安慰",then:[{n:"rin",f:"flustered",l:"casual",t:"冰淇淋不会让人思考得更快……不过椰子口味的可以。我不会说，是因为买的人才好吃的"}]}]}]},
+ g_rin_r:{g:1,c:"rin",r:"R",t:"没算到的升变兵",bg:"temple",steps:[{n:"nar",t:"寺院的木桌上摆着泰国象棋的棋盘，一个小男孩向琳下了战帖"},{n:"rin",f:"happy",l:"casual",t:"九岁，从马先走……有意思。我要认真了，不会放水"},{n:"nar",t:"三十分钟过去，琳眼睛眨都不眨地盯着棋盘，男孩已经吃完两支冰棒了"},{n:"rin",f:"flustered",l:"casual",t:"……我输了。他用升变的兵攻过来，那步棋不在我算好的三步之内"},{choice:[{t:"告诉她，输给小孩也不丢脸",nk:1,then:[{n:"rin",f:"happy",l:"casual",t:"不丢脸。不过我记下他的名字了，下星期要雪耻……你也来，当我没有放水的证人"}]},{t:"邀她去买冰淇淋当安慰",then:[{n:"rin",f:"flustered",l:"casual",t:"冰淇淋不会让人思考得更快……不过椰子口味的可以。我不会说，是因为买的人才好吃的"}]}]}]},
  g_ploy_r:{g:1,c:"ploy",r:"R",t:"做多了的奶茶",bg:"cafe",steps:[{n:"nar",t:"巷口的珍珠奶茶店贴出征打工的告示，珀洛伊难得看了那么久"},{n:"ploy",f:"flustered",l:"casual",t:"除了泰拳，我没做过别的工作……让我做一天看看，只是想知道普通人是什么感觉"},{n:"nar",t:"那天下午，珀洛伊摇杯摇得太用力，盖子飞掉两次，有个客人认出她是拳手，请她合照"},{n:"ploy",f:"flustered",l:"casual",t:"店长说，我摇杯子像要KO对手一样……不过今天的营业额，听说是这个月最高"},{n:"ploy",f:"happy",l:"casual",t:"这杯是我做的，少糖，珍珠多……不是特地为谁做的，只是多做了一杯"}]},
  g_fah_r:{g:1,c:"fah",r:"R",t:"抓娃娃机里的老虎",bg:"market",steps:[{n:"nar",t:"购物中心前的抓娃娃机，一堆娃娃里只有一只灰色老虎，珐已经投了十二枚硬币"},{n:"fah",f:"pout",l:"casual",t:"这台机器好诈！抓起来的时候爪子会变松，珐看得出来！……再一枚就好，真的最后一次"},{choice:[{t:"说让自己来试试",then:[{n:"nar",t:"你只按了一次按钮，爪子就像机器故意似的，把老虎夹了起来"},{n:"fah",f:"flustered",l:"casual",t:"……为什么！？好诈！……不过这已经是珐的了，送出去的就不准要回去！"}]},{t:"在旁边加油",then:[{n:"nar",t:"第十三枚，爪子勾住老虎的尾巴，把它吊了起来，珐跳得老高，整层楼的人都回头看"},{n:"fah",f:"happy",l:"casual",t:"看到没！不放弃就抓得到！名字叫“小珐”……不准笑！"}]}]}]},
  g_coach_n:{g:1,c:"coach",face:"coach_face",r:"N",t:"遥控器去哪了",bg:"night",steps:[{n:"nar",t:"晚上九点，丹师傅的声音响遍拳馆，全馆只好一起找电视遥控器"},{n:"coach",t:"电视剧再五分钟就开始了！有没有人看到遥控器……别看我，不是我弄丢的，是它自己走掉的"},{n:"nar",t:"最后在丹师傅自己的衬衫口袋里找到了，没有人敢说话"}]},
@@ -6489,7 +6489,7 @@ Object.assign(CARDS,{
  g_tani_r2:{g:1,gh:1,c:"tani",face:"npc_tani_smile",r:"R",t:"夜露里的数字",bg:"camp_day",steps:[{n:"nar",t:"早上五点，丹师傅低着头站在芭蕉丛前，手里拿着纸笔"},{n:"coach",t:"给我一个好数字吧，一半捐给寺里，说话算话"},TNC("smile","今早芭蕉叶上的夜露是……二、七……还有一个记不得了，被风吹落了"),{n:"nar",t:"那期开出的号码是二、七、四，丹师傅买的是二、七、九"},{n:"coach",t:"可惜！下一期我凌晨四点就来"}]},
  g_tani_sr:{g:1,gh:2,c:"tani",face:"npc_tani_shy",r:"SR",t:"神龛屋顶的雨声",bg:"night",steps:[{n:"nar",t:"神龛完工后的第一个夜晚，下着小雨，全馆的人都睡了，只点着一根蜡烛"},TNC("shy","妾身在芭蕉皮下睡得太久，都忘了雨打在屋顶上，是这样的声音"),TNC("neutral","……你不必守着，妾身哪儿也不去了。去睡吧"),{n:"nar",t:"你转身要走时，小小的声音追了上来"},TNC("smile","明日……带椰丝糯米球来，三颗便好。妾身可不贪吃")]},
  g_kati_gh:{g:1,gh:1,c:"kati",r:"N",t:"扫帚搭档",bg:"night",steps:[{n:"nar",t:"卡蒂在巡视夜里的拳馆，把椰叶梗扫帚像剑一样举在身前"},{n:"kati",f:"flustered",l:"casual",t:"才不是害怕哦。这把扫帚是……为了清蜘蛛网，很大的蜘蛛网"}]},
- g_mali_gh:{g:1,gh:1,c:"mali",r:"R",t:"半夜两点的三条毯子",bg:"night",steps:[{n:"nar",t:"半夜两点，茉莉敲了你的房门，身上裹着三条毯子，只露出一双眼睛"},{n:"mali",f:"flustered",l:"casual",t:"厕所好远……经理可以陪茉莉去吗？在门口等就好，哪里都不准去哦"},{n:"nar",t:"半路上芭蕉叶沙沙一响，茉莉连人带毯子扑到你背上"},{n:"mali",f:"flustered",l:"casual",t:"刚才是风吧！快说是风！"},{choice:[{t:"告诉她，是风",then:[{n:"mali",f:"happy",l:"casual",t:"是风……对，绝对是风，茉莉早就知道了（还不肯从背上下来）"}]},{t:"告诉她，芭蕉姐姐也在送你哦",then:[{n:"mali",f:"pout",l:"casual",t:"不好笑啦！！……谢谢你，芭蕉姐姐（小声）"}]}]}]},
+ g_mali_gh:{g:1,gh:1,c:"mali",r:"R",t:"半夜两点的三条毯子",bg:"night",steps:[{n:"nar",t:"半夜两点，茉莉敲了你的房门，身上裹着三条毯子，只露出一双眼睛"},{n:"mali",f:"flustered",l:"casual",t:"厕所好远……经理可以陪茉莉去吗？在门口等就好，哪里都不准去哦"},{n:"nar",t:"半路上芭蕉叶沙沙一响，茉莉连人带毯子扑到你背上"},{n:"mali",f:"flustered",l:"casual",t:"刚才是风吧！快说是风！"},{choice:[{t:"告诉她，是风",nk:1,then:[{n:"mali",f:"happy",l:"casual",t:"是风……对，绝对是风，茉莉早就知道了（还不肯从背上下来）"}]},{t:"告诉她，芭蕉姐姐也在送你哦",then:[{n:"mali",f:"pout",l:"casual",t:"不好笑啦！！……谢谢你，芭蕉姐姐（小声）"}]}]}]},
  g_rin_gh:{g:1,gh:1,c:"rin",r:"R",t:"第1,283支影片",bg:"night",steps:[{n:"nar",t:"琳在芭蕉丛周围装了四台红外线摄影机，打算科学地收集证据"},{n:"rin",f:"happy",l:"casual",t:"三个晚上，一千两百八十四支影片，我全部分析过了"},{n:"nar",t:"每支影片都只有同一只橘猫经过，唯独一支画面紊乱，摄影机自己转了方向"},{n:"rin",f:"flustered",l:"casual",t:"第1,283支，还无法解释……先归类为器材故障。今晚我不会再重看"}]},
  g_ploy_gh:{g:1,gh:1,c:"ploy",r:"N",t:"是谁在帮我数",bg:"night",steps:[{n:"nar",t:"半夜一点，训练场传来哑铃落地的声音，珀洛伊一个人在举重"},{n:"ploy",f:"pout",l:"train",t:"从第五十下开始，有人在帮我数，是女人的声音，不是拳馆的人……算了，数得很准，刚好一百"}]},
  g_fah_gh:{g:1,gh:1,c:"fah",r:"R",t:"跟飘头鬼赛跑",bg:"night",steps:[{n:"nar",t:"珐在晚餐时宣布，今晚要跟飘头鬼（只有头的女鬼）绕着拳馆赛跑"},{n:"fah",f:"happy",l:"casual",t:"珐是全馆跑得最快的！什么鬼都追不上！"},{n:"nar",t:"半夜，珐用这辈子最快的速度跑回公共休息室"},{n:"fah",f:"flustered",l:"casual",t:"它……它用飘的！根本不用跑！好诈！……珐才没有输，只是回来拿水"}]},
@@ -6509,14 +6509,14 @@ Object.assign(CARDS,{
  g_by_sr:{g:1,xlg:1,c:"prod_B",r:"SR",t:"第一千下",bg:"temple",steps:[gN("晚上十点，空无一人的寺院里，白钰在唯一的路灯下跳绳，绳子打在地上的声音，跟飞蚁盘旋的节奏一样"),gT("happy","这是我一天里最喜欢的时间，没有人数，也不用赢谁"),gT("flustered","……你可以看，不过不准数出声，我自己数"),gN("跳到第一千下，她停了下来，微微喘着气，回头笑了"),gT("happy","一千……今天的第一千下，有人看着")]},
  g_pl_n:{g:1,xlg:1,c:"pailin",r:"N",t:"橘猫贴纸",bg:"cafe",steps:[gN("派琳平板的背面，歪歪地贴着唯一一张橘猫贴纸"),gP("flustered","奈特贴的，说这样我看起来可怕的程度会减少百分之十……效果我还没有测量")]},
  g_pl_n2:{g:1,xlg:1,c:"pailin",r:"N",t:"中午前的第三杯",bg:"cafe",steps:[gN("派琳点了一杯无糖的三份浓缩美式，在App里记下了喝的时间"),gP("happy","最专注的时候，是喝下第一杯的四十分钟后……第三杯以后会心悸。这个数据，是吃过苦头才得来的")]},
- g_pl_r:{g:1,xlg:1,c:"pailin",r:"R",t:"拉玛四世路上四个半小时",bg:"night",steps:[gN("派琳打来视频通话，背景是拉玛四世路上一望无际的红色车尾灯"),gP("pout","我算过，车程四十分钟，现在已经一个半小时了。曼谷不尊重任何人的模型"),{choice:[{t:"趁等的时候，邀她聊点别的",then:[gN("直到车子动起来，两个人都在聊清迈的咖喱面店"),gP("happy","……动了。我二十分钟没看手表，真不可思议")]},{t:"建议她下车改搭轻轨",then:[gP("flustered","我正打算这么做……不是因为你说的。不过，谢谢你")]}]}]},
+ g_pl_r:{g:1,xlg:1,c:"pailin",r:"R",t:"拉玛四世路上四个半小时",bg:"night",steps:[gN("派琳打来视频通话，背景是拉玛四世路上一望无际的红色车尾灯"),gP("pout","我算过，车程四十分钟，现在已经一个半小时了。曼谷不尊重任何人的模型"),{choice:[{t:"趁等的时候，邀她聊点别的",then:[gN("直到车子动起来，两个人都在聊清迈的咖喱面店"),gP("happy","……动了。我二十分钟没看手表，真不可思议")]},{t:"建议她下车改搭轻轨",nk:1,then:[gP("flustered","我正打算这么做……不是因为你说的。不过，谢谢你")]}]}]},
  g_pl_r2:{g:1,xlg:1,c:"pailin",r:"R",t:"对照组的仙人掌",bg:"cafe",steps:[gN("派琳传来办公桌的照片，三盆仙人掌，附有名牌和浇水表"),gP("happy","左边是Alpha，右边是Beta，中间是对照组，一次都没浇过水"),gP("sad","……对照组长得最好。我正在重新思考人生"),gN("接着又传来一行讯息"),gP("flustered","如果要养仙人掌，小心别浇太多水。有些东西，只是想被放在窗边而已")]},
  g_pl_sr:{g:1,xlg:1,c:"pailin",r:"SR",t:"闪烁的O",bg:"night",steps:[gN("晚上九点，维克特拳馆门口，灯箱招牌的灯泡全换新了，只有字母O还在闪烁"),gP("happy","大家都叫我把整块招牌换掉，我却请他们只留下那个O"),gP("flustered","它闪得没有规律，任何模型都预测不了……思绪理不清的时候，我喜欢看着它"),gN("字母O熄了一秒，又亮了起来"),gP("happy","你看，它还在吧……这个字的电费，是我自己付的")]},
  g_by_r3:{g:1,xlg:1,c:"prod_B",r:"R",t:"第十二本素描本",bg:"camp",steps:[gN("白钰拿着茶色封面的素描本坐在拳台角落，铅笔已经短到得套上笔盖才能用"),gB("happy","已经第十二本了。第一本是九岁时奶奶买的，因为我把家里的墙全画满了"),gN("素描本里全是拳馆的人，踢腿的卡蒂、微笑的茉莉、手插口袋的丹师傅，每张都只有寥寥几条线，却一眼就认得出是谁"),gB("pout","要画一个人，得看到能看出他的习惯为止。卡蒂右踢之前，每次都会放下左手，我画完才发现"),{choice:[{t:"给我看看我的画",then:[gN("最后一页画的是你，站在拳台边双手抱胸，微微皱着眉头"),gB("flustered","……还没画完，我还没看够")]},{t:"让她去告诉卡蒂左手的事",then:[gB("happy","说了。卡蒂叫我再画一张手没放下来的……新的那张比较好")]}]}]},
  g_by_sr2:{g:1,xlg:1,c:"prod_B",r:"SSR",t:"金箔殿的墙",bg:"temple",steps:[gN("星期天早上，帕辛寺的金箔殿，白钰跪坐在古老的壁画前，膝上放着素描本"),gB("happy","小时候，奶奶每个星期都带我来这里。奶奶拜佛的时候，我就临摹墙上的画"),gN("壁画里的人穿着古代兰纳的服装，手脚抬到一半就停住了，看起来像在跳舞，又像正要出招"),gB("happy","我最早学会的招式，不是来自拳台，而是来自这面墙。我一直画到手记住，然后身体才记住"),gB("flustered","大家都说我很会模仿……其实，我只是比别人看得久一点而已"),gN("她撕下一张递给你，画的是坐在旁边的你，铅笔一次都没离开纸，一笔画成"),gB("happy","刚好在你打哈欠的时候画完了……收着吧。同一个人，我不画第二次")]},
  g_pl_r3:{g:1,xlg:1,c:"pailin",r:"R",t:"星期四晚上八点的课",bg:"vector_lab",steps:[gN("维克特拳馆开了新班，教室门口的牌子上是派琳的字迹：“女子防身术 · 免费”"),gP("happy","第一个报名的，是那晚在巷子里遇到的女人，她还带了八个朋友来"),gP("flustered","我教的不是怎么赢人。先找逃生的路，先看对方的手，然后跑……能逃掉，就是赢"),{choice:[{t:"我也想上这门课",then:[gP("happy","这门课只收女性……不过如果想当练习靶，星期四有空位哦")]},{t:"问她珀洛伊知不知道这件事",then:[gP("pout","知道。珀洛伊每个星期都来到教室门口，每个星期都假装只是路过……我妹妹不会说谎")]}]}]},
  g_pl_sr2:{g:1,xlg:1,c:"pailin",r:"SSR",t:"三燕后面的巷子",bg:"conv_night",steps:[gN("晚上十一点，从咖啡馆回来的路上，派琳走在三燕后面的窄巷里，听到一个女人说了两次“放手”"),gN("唯一的路灯下，四个男人围着一个女人，中间那个正想抢走她的包包"),gP("happy","四个人。左边的喝醉了，中间的拿着包包，右边两个脚步不稳。逃生路线在我身后……OK"),gN("派琳走过去站到中间，用念会议报告似的平淡声音说"),gP("happy","便利店前的摄影机正对着这里，另一台在电线杆上，191我已经报警了，警察四分钟就到。这四分钟，你们要用来做什么"),gN("中间的男人想抓她的手臂，派琳退了半步，侧过身，一肘准准地回在他的下巴上，男人倒在垃圾桶上"),gN("剩下三个人一起扑过来。十秒后，四个人全叠在巷子中央，派琳连手机都还没放下"),gP("flustered","……我这辈子在平板上记录过的各种时机，今晚第一次自己试了。慢了两拍，得修正模型"),gN("派琳捡起包包还给她，把自己的外套披在还在发抖的女人肩上"),gP("happy","已经没事了，我陪你走到车站。我走靠马路那边，你走里面"),gN("派琳的手机震动了，是你问她到家了没的讯息"),gP("flustered","还没……今晚会晚一点，不过我没事")]},
- g_pl_sr3:{g:1,xlg:1,c:"pailin",r:"SR",t:"星期四的练习靶",bg:"vector_lab",steps:[gN("星期四晚上八点，你站在维克特训练室中央，穿着全身护垫的靶衣，戴着只露出眼睛的头盔"),gP("happy","各位，这位是今天的练习靶，是自愿报名的，我有讯息为证"),gN("十个学员一起咧嘴笑了，最前排卖肉丸的阿姨笑得最灿烂"),gP("happy","第一招，手腕被抓住的时候，朝大拇指的方向一扭挣脱，然后推……一开始请轻轻推哦"),gN("没有一个人是轻轻推的。肉丸阿姨第一个就用过肩摔把你摔到垫子上"),{choice:[{t:"请求暂停",then:[gP("flustered","歹徒可不会给你暂停哦……不过我会，十秒")]},{t:"站起来，让她们继续练",then:[gN("整间教室响起掌声，肉丸阿姨大喊：“这个练习靶不错嘛”"),gP("happy","我记录下来了，练习靶比预期耐用百分之三十")]}]},gN("下课后，派琳递来一瓶水，在训练室地板上挨着你坐下"),gP("flustered","谢谢你。今天大家整堂课都在笑……开课以来第一次")]},
+ g_pl_sr3:{g:1,xlg:1,c:"pailin",r:"SR",t:"星期四的练习靶",bg:"vector_lab",steps:[gN("星期四晚上八点，你站在维克特训练室中央，穿着全身护垫的靶衣，戴着只露出眼睛的头盔"),gP("happy","各位，这位是今天的练习靶，是自愿报名的，我有讯息为证"),gN("十个学员一起咧嘴笑了，最前排卖肉丸的阿姨笑得最灿烂"),gP("happy","第一招，手腕被抓住的时候，朝大拇指的方向一扭挣脱，然后推……一开始请轻轻推哦"),gN("没有一个人是轻轻推的。肉丸阿姨第一个就用过肩摔把你摔到垫子上"),{choice:[{t:"请求暂停",nk:1,then:[gP("flustered","歹徒可不会给你暂停哦……不过我会，十秒")]},{t:"站起来，让她们继续练",then:[gN("整间教室响起掌声，肉丸阿姨大喊：“这个练习靶不错嘛”"),gP("happy","我记录下来了，练习靶比预期耐用百分之三十")]}]},gN("下课后，派琳递来一瓶水，在训练室地板上挨着你坐下"),gP("flustered","谢谢你。今天大家整堂课都在笑……开课以来第一次")]},
  g_by_sr3:{g:1,xlg:1,c:"prod_B",r:"SR",t:"拳馆的墙",bg:"camp",steps:[gN("星期六早上，拳馆后面那面剥落了好几年油漆的墙，被磨得平平整整。白钰站在木梯上，旁边放着五罐油漆"),gB("happy","丹师傅答应了。他说要是画得不好看，就照风水师说的，整面涂成粉红色"),gN("三天后，墙上排开了一列女拳手，每一个的架势，拳馆的人一眼就认得出是谁"),gB("pout","卡蒂说我把手臂画短了一厘米。我量过，没有短，是她练太多，手臂变长了"),{choice:[{t:"问她为什么不画自己",then:[gB("flustered","因为我才刚来……在这间拳馆里，我还不知道哪一个才是我的招式")]},{t:"指着右边角落，说那里还空着",then:[gB("happy","那是留给还没来的人的。这间拳馆，人不是一直在变多吗")]}]},gN("傍晚，巷子里的孩子们来看墙，一个个模仿着摆起防守架势"),gB("happy","你看，画可以教人。我也一直都是这样学过来的")]}});
 const GACHA_COST=30,GACHA_PITY=30,DUST_OF={N:5,R:10,SR:25,SSR:60};
 function gachaPull(G){if((G.dust||0)<GACHA_COST)return null;G.dust-=GACHA_COST;G.pity=(G.pity||0)+1;G.cards=G.cards||{};
@@ -6584,7 +6584,7 @@ EVENTS.push(
 {id:"yt_intro_flood",annual:true,pri:2,look:"casual",bg:"camp",when:G=>ytKey(G)==="flood"&&G.week>=1,steps:[{"n": "nar", "t": "气象预报说，今年的雨会比哪一年都猛。拳馆隔壁的大叔从年初就开始把东西往高处搬"},{n:"coach",t:G=>`我们拳馆地势是全区最低的，水一来总是我们先遭殃，大概第14周左右，要小心 ${ME(G)}`},{"n": "kati", "f": "happy", "l": "casual", "t": "没问题！爷爷以前让我在水里练习，说对锻炼腿有好处……搞不好是被他骗了"},{n:"nar",t:"🌊 洪水之年：雨季第14〜16周训练效果80%，学员也只能来一半"}]},
 {id:"yt_flood_hit",annual:true,pri:3,look:"casual",bg:"camp",when:G=>ytIn(G,"flood"),steps:[{fx:G=>{const L=(G.fac&&G.fac.floodwall)||0;G.cash-=trbC(G,L>=2?1500:L>=1?3000:6000);if(L<2)G.disaster={name:"洪水",untilAbs:absWeek(G)+(L>=1?2:3),inc:.5};}},{"n": "nar", "t": "一夜之间屏河泛滥，拳馆淹到膝盖。沙袋像浮标一样漂着，斗鸡跳上拳台，一脸不满地往下看"},{n:"coach",t:G=>{const L=(G.fac&&G.fac.floodwall)||0;return L>=2?"今年的水真的很猛，不过垫高的地方帮了大忙，只花了清洗费 "+trbB(G,1500)+" 几乎可以照常训练":L>=1?"沙袋堤挡住了一半，修理费 "+trbB(G,3000)+" 这两周学员只来一半":"修理费 "+trbB(G,6000)+" 这三周没法好好训练，学员也只来一半";}},{"n": "kati", "f": "happy", "l": "casual", "t": "说不定练出了踢水的力气！……好像安慰不到什么呢"}]},
 {id:"yt_flood_end",annual:true,pri:2,look:"casual",bg:"camp",when:G=>ytKey(G)==="flood"&&G.week>=17&&G.week<=19,steps:[{fx:G=>{roster(G).forEach(f=>f.morale=Math.min(100,f.morale+3));}},{"n": "nar", "t": "水退了以后，全区的人都拿着扫帚来帮忙打扫拳馆，还有人请大家吃糯米饭和炸猪肉"},{"n": "npc", "who": "诗姨 · 卖菜的", "t": "去年，这间拳馆的孩子帮阿姨把菜从水里搬出来，今年换阿姨来帮忙还人情"},{n:"nar",t:"全员士气 +3"}]},
-{id:"yt_intro_sponsor",annual:true,pri:2,look:"casual",bg:"camp",when:G=>ytKey(G)==="sponsor"&&G.week>=1,steps:[{"n": "nar", "t": "一个西装男子拿着文件夹走下面包车，说是新的能量饮料品牌派来的"},{"n": "npc", "who": "“再撑一下”品牌经理", "t": "到第40周为止，每周付两千铢，只要在短裤上放标志。第40周前拳馆拿到8胜，再加奖金两万"},{choice:[{t:"接受提案，放上“再撑一下”的标志",fx:G=>{G.yt.acc=1;},then:[{"n": "kati", "f": "flustered", "l": "casual", "t": "标志好大……比我的名字还大"}]},{t:"礼貌地婉拒",then:[{"n": "coach", "t": "这样就好。猜师傅的短裤上，从来没放过标志"}]}]}]},
+{id:"yt_intro_sponsor",annual:true,pri:2,look:"casual",bg:"camp",when:G=>ytKey(G)==="sponsor"&&G.week>=1,steps:[{"n": "nar", "t": "一个西装男子拿着文件夹走下面包车，说是新的能量饮料品牌派来的"},{"n": "npc", "who": "“再撑一下”品牌经理", "t": "到第40周为止，每周付两千铢，只要在短裤上放标志。第40周前拳馆拿到8胜，再加奖金两万"},{choice:[{t:"接受提案，放上“再撑一下”的标志",fx:G=>{G.yt.acc=1;},then:[{"n": "kati", "f": "flustered", "l": "casual", "t": "标志好大……比我的名字还大"}]},{t:"礼貌地婉拒",nk:1,then:[{"n": "coach", "t": "这样就好。猜师傅的短裤上，从来没放过标志"}]}]}]},
 {id:"yt_sponsor_end",annual:true,pri:2,look:"casual",bg:"camp",when:G=>ytKey(G)==="sponsor"&&G.yt.acc&&G.week>=41,steps:[{fx:G=>{const w=ytSponsorWins(G);G.yt.win=w;if(w>=8)G.cash+=20000;}},{n:"npc",who:"“再撑一下”品牌经理",t:G=>G.yt.win>=8?`今年拳馆赢了 ${G.yt.win} 场！照合约付奖金两万，明年我们再重新谈`:`今年已赢 ${G.yt.win!=null?G.yt.win:ytSponsorWins(G)} 场，还不到八场，奖金只能等明年了。谢谢你们一整年都放着标志`}]},
 {id:"yt_intro_pm25",annual:true,pri:2,look:"casual",bg:"camp",when:G=>ytKey(G)==="pm25"&&G.week>=1,steps:[{"n": "nar", "t": "年初的新闻说，今年干季的山火会很严重，粉尘季会比往年来得早"},{"n": "coach", "t": "第37周到46周左右，烟会笼罩整个镇，户外训练效果会下降。有钱的话，装有空气净化的室内训练场会有用，不过很贵"},{n:"nar",t:"😷 PM2.5之年：第37〜46周训练效果下降。净化训练场在拳馆管理画面里"}]},
 {id:"yt_pm_start",annual:true,pri:2,look:"casual",bg:"camp",when:G=>ytIn(G,"pm25"),steps:[{"n": "nar", "t": "今天早上看不到素贴山，天空是混浊的橙色，大家都戴着口罩来训练"},{"n": "kati", "f": "pout", "l": "casual", "t": "一吸气，就像在吃烧焦的饭……"},{n:"coach",t:G=>G.fac.airgym?"幸好有净化训练场，可以在里面尽情训练":"这阵子练轻一点。想帮村民的，可以在拳馆活动里去发口罩"}]},
@@ -6727,7 +6727,7 @@ function doorWho(G){const ids=[...LOVE_IDS,...Object.keys((G.region&&G.region.jo
 function doorSteps(G){const id=doorWho(G);if(!id)return [];const f=G.F[id],two=twoFor(G,id);
   return [{n:"nar",t:`📱 讯息来自 ${f.name}`},{n:id,f:"flustered",l:"casual",t:loveLine(LOVE_DOOR,G,id)},...(two?[{n:"nar",t:"⚠ 你已经有恋人了，接受的话会变成脚踏两条船"}]:[]),
     {n:"nar",t:"你怎么回答？",choice:[{t:two?"“我也有同样的心意”（脚踏两条船）":"“我也有同样的心意”",fx:G2=>takeAny(G2,id),then:[{n:id,f:"happy",l:"casual",t:yesLine(G,id)}]},
-      {t:"“对不起，心意还是没有变”",then:[{n:"nar",t:`${f.name} 简短地回复说明白了，之后不再提起这件事 · 如果改变心意，你可以在角色分页自己去告诉她`}]}]},
+      {t:"“对不起，心意还是没有变”",nk:1,then:[{n:"nar",t:`${f.name} 简短地回复说明白了，之后不再提起这件事 · 如果改变心意，你可以在角色分页自己去告诉她`}]}]},
     {fx:G2=>{(G2.doorDone=G2.doorDone||{})[id]=1;if(G2.seen)delete G2.seen.lv_door;}}];}
 EVENTS.push({id:"lv_door",look:"casual",bg:"camp",pri:70,when:G=>!!doorWho(G),steps:[{inject:G=>doorSteps(G)}]});
 /* the button in the Characters tab */
@@ -6746,7 +6746,7 @@ function tellSteps(G,id){const f=G.F[id],two=twoFor(G,id),ready=tellReady(G,f);
     {n:"nar",t:typeof xlIs==="function"&&xlIs(id)?`${f.name}还没准备好 · ${G.tellAbs&&G.tellAbs[id]!=null&&!xlProofWon(G,id)?"得先以拳馆的身份，在拳台上赢下她的挑战":"一开始总是还没准备好，再告诉她一次试试"} · 可以再次告白： ${XL_TELL_CD} 周`:`${f.name}还没准备好 · 得更亲近才行${!isChampLove(G,id)&&!(typeof xlIs==="function"&&xlIs(id))&&(f.trust||0)<40?` · 信任 ${Math.floor(f.trust||0)}/40`:""}${isChampLove(G,id)&&(f.bond||0)>=75?" · 让她在拳馆再待久一点吧":""} · 可以再次告白： ${LOVE_TELL_CD} 周`}];
   const spot=(typeof TELL_SPOT!=="undefined"&&TELL_SPOT[id])||"拳馆后面",open=[{n:"nar",t:`那天晚上，你依约来到 ${spot} · ${f.name} 已经在等着了`},{n:"nar",t:"你老实说出了自己的心意"}];
   if(!ready)return [...open,...wait];
-  if(two)return [open[0],{n:"nar",t:"⚠ 你已经有恋人了，说出口的话会变成脚踏两条船",choice:[{t:"老实告诉她（脚踏两条船）",then:[open[1],...yes]},{t:"先不说",then:[{n:"nar",t:"你把话收在心里，改聊起了训练"}]}]}];
+  if(two)return [open[0],{n:"nar",t:"⚠ 你已经有恋人了，说出口的话会变成脚踏两条船",choice:[{t:"老实告诉她（脚踏两条船）",nk:1,then:[open[1],...yes]},{t:"先不说",nk:1,then:[{n:"nar",t:"你把话收在心里，改聊起了训练"}]}]}];
   return [...open,...yes];}
 function tellLove(id){const f=G.F[id],T=tellState(G,f);if(!T||!T.ok)return;save();playScene(tellSteps(G,id),()=>{save();render();},{bg:"night",look:"casual"});}
 /* v1.91.138 (Man): when a fighter is badly hurt, time together can be a visit to her at the hospital */
@@ -10210,7 +10210,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.598";
+const VERSION="1.91.599";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12570,7 +12570,7 @@ const CT_TRTIP={grit:"只要持续练不中断，就会越攒越多，留给比�
  talent:"长得比别人快。大战之前，让她练个够",tempo:"很会看节奏，点数落后也随时追得上"};
 function coachTalkSteps(G){const r=mulberry32((gameWeek(G)*7919+(G.seed||1))>>>0)(),R=roster(G).filter(f=>!(typeof isAway==="function"&&isAway(G,f.id)));
   const intro=G=>`${ME(G)}，过来一下`,end=(f,lab,v)=>[{n:"me",mf:"normal",t:"知道了，师傅"},
-    {choice:[{t:`${lab}，来自${f.name}`,fx:()=>{try{ACT.fighter({id:f.id,v});}catch(e){}},then:[{n:"coach",t:"好好看，要用得上"}]},{t:"等会儿再看，师傅",then:[{n:"coach",t:"行吧。可别忘了，比赛不等人"}]}]}];
+    {choice:[{t:`${lab}，来自${f.name}`,fx:()=>{try{ACT.fighter({id:f.id,v});}catch(e){}},then:[{n:"coach",t:"好好看，要用得上"}]},{t:"等会儿再看，师傅",nk:1,then:[{n:"coach",t:"行吧。可别忘了，比赛不等人"}]}]}];
   if(r>=.5&&r<.75){const C=R.filter(f=>TRAITS[f.id]&&traitOf(f));if(C.length){const f=C[Math.floor(r*997)%C.length],T=TRAITS[f.id].find(t=>t.id===traitOf(f))||TRAITS[f.id][0],lv=traitLv(f),k=Math.round(traitK(f)*100);
     G.coachTalkLast="tr:"+f.id;
     return [{n:"coach",t:G=>`${intro(G)}我想讲讲潜能：${f.name} `},{n:"coach",t:`"${T.name}" ${T.desc}`},
@@ -12589,7 +12589,7 @@ function coachTalkSteps(G){const r=mulberry32((gameWeek(G)*7919+(G.seed||1))>>>0
    {n:"coach",t:`试着练“${Pn}”两三周，看看会不会涨`},
    {n:"me",mf:P.d>2?"serious":"normal",t:`”两三周，看看会不会涨`},
    {choice:[{t:`去安排训练：${f.name}`,fx:()=>{try{ACT.tab({v:"train"});}catch(e){}},then:[{n:"coach",t:"去安排训练内容"}]},
-            {t:"等会儿再看，师傅",then:[{n:"coach",t:"行吧。可别忘了，比赛不等人"}]}]}];}
+            {t:"等会儿再看，师傅",nk:1,then:[{n:"coach",t:"行吧。可别忘了，比赛不等人"}]}]}];}
 let CT_CACHE=null;
 EVENTS.push({id:"coach_talk",get steps(){const w=gameWeek(G)+":"+(G.seed||0);if(!CT_CACHE||CT_CACHE.w!==w)CT_CACHE={w,s:coachTalkSteps(G)};return CT_CACHE.s;},bg:"camp",pri:0,
   when:G=>G.week>=4&&gameWeek(G)-(G.coachTalkWk||0)>=4&&!G.ended&&roster(G).length>0&&typeof coachOn==="function"&&coachOn()&&!(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)});
@@ -12690,7 +12690,7 @@ function contestIntro(){const S=G.season||1,won=((G.contests||{})[S-1]||{}).rank
    nai(`今年的幸运色是${yearColor(G).n}。我还特地穿了这个颜色的袜子，不过不会影响分数`),
    {n:"coach",t:"院子我凌晨五点就扫过了。之后掉下来的叶子，算隔壁家的"},
    nai("一共看七个地方，每处满分10分。助手会全部记下来，猫也算"),
-   {choice:[{t:"请慢慢看",then:[nai("那就从门口的拱门开始吧")]},{t:"想先把猫请下拳台",then:[{n:"coach",t:"别管它。那拳台还没轮到我们之前，就是它的床了"},nai("不会因为猫扣分的。开始吧")]}]}];}
+   {choice:[{t:"请慢慢看",then:[nai("那就从门口的拱门开始吧")]},{t:"想先把猫请下拳台",nk:1,then:[{n:"coach",t:"别管它。那拳台还没轮到我们之前，就是它的床了"},nai("不会因为猫扣分的。开始吧")]}]}];}
 function contestHTML(){const S=G.season||1,R=(G.contests||{})[S];if(!R)return "";const yc=YEAR_COLORS.find(c=>c.k===R.color)||YEAR_COLORS[0],now=UI.ctSkip?" now":"";
   if(UI.modal.ph==="walk")return `<h2>年度美丽拳馆评选 ${S}</h2><p class="meta">今年的幸运色 <b style="color:${yc.hex}">● ${yc.n}</b> 同色装饰 +2</p>
     <div class="cfxwrap ctwrap" data-act="contestskip" role="button" aria-label="跳过场景"><canvas class="campcv" width="640" height="360" data-contest="walk"></canvas></div>
@@ -17133,7 +17133,7 @@ function chatWeekly(G){bondFade(G);const had={...(G.chatIn||{})};chatDeal(G);con
 const chatLen=f=>3+((f.bond||0)>=40?1:0)+((f.bond||0)>=70?1:0);
 const canChat=f=>!!(f&&f.met&&G.chatIn&&G.chatIn[f.id]&&!isAway(G,f.id));
 /* v1.91.75 (Man): champions have phones — what used to come as their personal letters arrives as chat messages (shown first next time the chat opens) */
-function chatNote(G,id,t){G.chatNote=G.chatNote||{};(G.chatNote[id]=G.chatNote[id]||[]).push(t);G.chatIn=G.chatIn||{};if(!G.chatIn[id])G.chatIn[id]=G.week;const f=G.F[id];if(f)f.met=true;}
+function chatNote(G,id,t,q){G.chatNote=G.chatNote||{};(G.chatNote[id]=G.chatNote[id]||[]).push(q?{t,q}:t);G.chatIn=G.chatIn||{};if(!G.chatIn[id])G.chatIn[id]=G.week;const f=G.F[id];if(f)f.met=true;}
 /* v1.89.11: you can always open a chat with someone you are seeing (the ⋯ menu holds "break up") */
 const canChatLov=f=>!!(f&&f.met&&isPartner(G,f.id)&&!isAway(G,f.id));
 /* v1.91.69 (Man): telling her how you feel lives in the chat — you text her to meet up, she names the place, the scene plays there */
@@ -17146,7 +17146,7 @@ const TELL_SPOT={kati:"训练场",mali:"拳馆后面的河边",rin:"屋顶",ploy
 function tellBtnHTML(f){const T=canChatTell(f)?tellState(G,f):null;if(!T)return "";return `<button class="btn ${T.ok?"gold":""} tellc" data-act="telldate" ${T.ok?"":"disabled"}>💌 ${T.ok?"约出来，说出心意":esc(T.why)}</button>`;}
 function chatOpen(id){const f=G.F[id];UI.lvMenu=false;if(f&&!canChat(f)&&(canChatLov(f)||canChatTell(f))){UI.chat={id,x:[],i:0,log:[],gain:0,typing:false,done:true,idle:true};UI.modal={type:"chat"};render();return;}if(!f||!canChat(f))return;f.lastTouch=absWeek(G);delete G.chatIn[id];
   {const N=(G.chatNote||{})[id];if(N&&N.length){delete G.chatNote[id];G.chatLastAbs=G.chatLastAbs||{};G.chatLastAbs[id]=gameWeek(G);if(G.region&&typeof rgTouch==="function")rgTouch(G,id);
-    const log=[];for(const n of N)for(const p0 of String(n).split(/\n\n+/)){const p=p0.trim().replace(/^(ป\.ล\.|P\.S\.)\s*/,"");if(p&&!/^(เรียน|ถึง|Dear |To )/.test(p)&&!/^[—–-]\s*\S+$/.test(p))log.push({w:"them",t:p});}
+    const log=[];for(const n of N){let q=n&&n.q;for(const p0 of String(n&&n.q?n.t:n).split(/\n\n+/)){const p=p0.trim().replace(/^(ป\.ล\.|P\.S\.)\s*/,"");if(p&&!/^(เรียน|ถึง|Dear |To )/.test(p)&&!/^[—–-]\s*\S+$/.test(p)){log.push({w:"them",t:p,...(q?{q}:{})});q=null;}}}
     UI.chat={id,x:[],i:0,log,gain:0,typing:false,done:true,note:true};UI.modal={type:"chat"};save();render();return;}}G.chatLast=G.chatLast||{};G.chatLast[id]=G.week;G.chatLastAbs=G.chatLastAbs||{};G.chatLastAbs[id]=gameWeek(G);const T=chatTopic(G,id);const again=!T.rep&&((G.chatSeen||{})[id]||[]).includes(T.id);
   G.chatSeen=G.chatSeen||{};G.chatSeen[id]=(G.chatSeen[id]||[]).filter(x=>x!==T.id).concat([T.id]);G.chatWk=G.chatWk||{};G.chatWk[id+":"+T.id]=G.week;G.chatWkAbs=G.chatWkAbs||{};G.chatWkAbs[id+":"+T.id]=gameWeek(G);
   const x=[...T.x];const ex=id==="ploy"&&inCamp(G,"ploy")?CHAT_X.ploy.slice(1):CHAT_X[id]||[];G.chatX=G.chatX||{};const xs=G.chatX[id]=G.chatX[id]||[];const extra=Math.min(1,chatLen(f)-3);for(let i=0;i<ex.length&&extra>0;i++)if(!xs.includes(i)&&(i===0||(f.bond||0)>=70)){x.push(ex[i]);xs.push(i);break;}
@@ -17159,8 +17159,10 @@ function chatPick(k){const C=UI.chat;if(!C||C.typing||C.i>=C.x.length)return;con
     else{C.done=true;G.chatLog=G.chatLog||{};G.chatLog[C.id]=(G.chatLog[C.id]||0)+1;save();}render();},800);}
 const CHAT_PX=pxIcon(["kkkkkkkkk.","kwwwwwwwk.","kwkwkwkwk.","kwwwwwwwk.","kkkwkkkkk.","..kk......"],{k:"#1b1230",w:"#f4f1ea"});
 const HEART_PX=pxIcon([".kk.kk.","krrkrrk","krwrrrk","krrrrrk",".krrrk.","..krk..","...k..."],{k:"#4a1020",r:"#ff4d6d",w:"#ffd0da"});
+/* v1.91.599: what she is writing about — how long ago, the line before your answer, your answer */
+function chatQuote(q){const n=Math.max(1,gameWeek(G)-(q.w||0));return `<span class="cquote"><small>${n} 周前</small>${q.p&&q.p.t?`<span>${q.p.n?`<b>${esc(q.p.n)}</b> `:""}${esc(q.p.t)}</span>`:""}<span><b>你</b> ${esc(q.a||"")}</span></span>`;}
 function chatHTML(){const C=UI.chat;if(!C)return {body:"",foot:true};const f=G.F[C.id];
-  const msgs=C.log.map(m=>`<div class="cmsg ${m.w}">${m.w==="them"?`<img class="cav" src="${faceSrc(f.id,"happy","casual")}" alt="">`:""}<p>${esc(m.w==="them"&&typeof nameCall==="function"?nameCall(C.id,m.t):m.t)}${m.s===2?`<i class="chrt">${HEART_PX}</i>`:""}</p></div>`).join("");
+  const msgs=C.log.map(m=>`<div class="cmsg ${m.w}">${m.w==="them"?`<img class="cav" src="${faceSrc(f.id,"happy","casual")}" alt="">`:""}<p>${m.q?chatQuote(m.q):""}${esc(m.w==="them"&&typeof nameCall==="function"?nameCall(C.id,m.t):m.t)}${m.s===2?`<i class="chrt">${HEART_PX}</i>`:""}</p></div>`).join("");
   const e=!C.done&&!C.typing&&C.x[C.i];
   return {foot:false,body:`<div class="chatw px"><div class="chead"><img src="${faceSrc(f.id,"happy","casual")}" alt=""><span><b>${esc(f.name)}</b><small>${C.typing?"正在输入…":"在线"}</small></span><span class="cbond">${HEART_PX}<b class="num">${Math.round(f.bond||0)}</b></span>${isPartner(G,f.id)?`<button class="chmore" data-act="lvmenu" aria-label="选项" aria-expanded="${!!UI.lvMenu}">⋯</button>`:""}${UI.lvMenu&&isPartner(G,f.id)?`<div class="cmenupop px"><button class="btn sm danger" data-act="lvask">${isLov(G,f.id)?"分手":"解约"}</button></div>`:""}</div>
    <div class="cbody pxscroll" data-sk="chat">${msgs}${C.typing?`<div class="cmsg them typing"><img class="cav" src="${faceSrc(f.id,"happy","casual")}" alt=""><p><i></i><i></i><i></i></p></div>`:""}</div>
@@ -18028,7 +18030,7 @@ function xlHangHTML(id){const f=G.F[id],D=XL_DATE[id],i=f.xlDate||0;const nx=i<D
   return `<h2>陪伴：${esc(f.name)}</h2><p class="meta">${id==="pailin"?"派琳在曼谷 · 等她来清迈时再约吧":"配合对方的时间约见"} · 使用这周的空闲时间</p>
    <div class="acts"><button class="actbtn hspot" data-act="xhanggo" data-id="${id}" ${G.freeUsed?"disabled":""}><b>${esc(nx)}</b><small>${i<D.length?`新地点 ${i+1}/${D.length}`:"免费"}</small></button></div>`;}
 function xlBreakAsk(id){const f=G.F[id];if(!xlLov(G,id))return;playScene([{n:"nar",t:`真的要跟${f.name}分手吗？`,choice:[
-    {t:"分手",fx:G2=>xlBreak(G2,id),then:XL_BREAK[id]},{t:"先不要",then:[{n:"nar",t:"收起手机之前，只打了“想你”就传了出去"}]}]}],()=>{save();render();},{bg:"night",look:"casual"});}
+    {t:"分手",fx:G2=>xlBreak(G2,id),then:XL_BREAK[id]},{t:"先不要",nk:1,then:[{n:"nar",t:"收起手机之前，只打了“想你”就传了出去"}]}]}],()=>{save();render();},{bg:"night",look:"casual"});}
 /* which heart scene is due (25 / 45 / 65 closeness, in order) */
 const xlHeartDue=(G,id,k)=>xlOn(G,id)&&!isAway(G,id)&&(G.F[id].bond||0)>=XL_HEART_AT[k]&&(k===0||G.seen["xlh_"+id+"_"+(k-1)])&&gameWeek(G)-(G.xlHeartAbs||-99)>=2;
 const XL_HEART_AT=[25,45,65];
@@ -18582,7 +18584,7 @@ EVENTS.push({id:"lv_single",look:"casual",bg:"camp",pri:40,when:G=>(G.season||1)
   for(const k of ["rin",...P.filter(x=>x!=="rin")])if(P.includes(k))out.push({n:k,f:k==="fah"?"pout":"happy",l:"casual",t:SG_MEET[k]});
   out.push(xN(`${G.F[g].name} 递来一条红色布臂章，用好几种颜色的线绣成，一看就知道，每一段是不同人绣的`),{n:g,f:"flustered",l:"casual",t:SG_GIFT[g]},
    {n:"nar",t:"怎么做？",choice:[{t:"“那明年也请多关照咯，大家”",then:[xN("全员同时大声回答，连隔壁的阿姨都探头来看")]},
-    {t:"马上戴上臂章",then:[xN("你当场戴上臂章，有一根线松了出来，没有一个人承认那是自己缝的地方")]}]},
+    {t:"马上戴上臂章",nk:1,then:[xN("你当场戴上臂章，有一根线松了出来，没有一个人承认那是自己缝的地方")]}]},
    {fx:G2=>{G2.flags.single1y=absWeek(G2);sgHere(G2).forEach(k=>add(G2,k,"bond",3));}},xN(`与全员亲密度 +3 · 新称号：${SG_T.t} · ${SG_T.d}`));return out;}}]});
 
 /* titles, perks and year-end lines for the three new routes */
@@ -19599,9 +19601,9 @@ const MORNING=()=>({n:"nar",t:"— 隔天早上 —",bg:"camp",show:[]});
   /* year 2: the shrine quest — Luang Pho (old beat, now sq=1), the spot, the teak (camp action), Tani's test */
   if(S.sq===1&&gameWeek(G)-(S.sqAbs||0)>=1){S.sq=2;S.sqAbs=gameWeek(G);save();
     playScene([N("丹师傅从早上就拿着卷尺，在拳馆四周走来走去，寻找神龛的位置"),C("经理，你觉得哪里好？也得问问屋主才行……"),
-     {choice:[{t:"芭蕉丛旁边，最大的那棵树底下",then:[N("明明没有风，整片芭蕉丛的叶子却轻轻摇了起来"),C("……刚才，她点头了吧")]},
-      {t:"拳台旁边，这样每天都看得到比赛",then:[N("丹师傅的卷尺自己啪的一声卷了回来，紧紧夹住他的手指"),C("好痛！……拳台还是算了，就在芭蕉丛旁边吧")]},
-      {t:"厨房旁边，这样供品还热着就能送到",then:[N("厨房飘来炸香蕉的香味，然后，一个锅子自己翻了过来"),C("……厨房里有炸香蕉，她不会喜欢吧，就在芭蕉丛旁边吧")]}]},
+     {choice:[{t:"芭蕉丛旁边，最大的那棵树底下",nk:1,then:[N("明明没有风，整片芭蕉丛的叶子却轻轻摇了起来"),C("……刚才，她点头了吧")]},
+      {t:"拳台旁边，这样每天都看得到比赛",nk:1,then:[N("丹师傅的卷尺自己啪的一声卷了回来，紧紧夹住他的手指"),C("好痛！……拳台还是算了，就在芭蕉丛旁边吧")]},
+      {t:"厨房旁边，这样供品还热着就能送到",nk:1,then:[N("厨房飘来炸香蕉的香味，然后，一个锅子自己翻了过来"),C("……厨房里有炸香蕉，她不会喜欢吧，就在芭蕉丛旁边吧")]}]},
      N("🏮 芭蕉娘娘的神龛任务：位置决定了 — 下一阶段是订购帕府的柚木（拳馆活动）")],done,{bg:"camp",look:"casual"});return true;}
   if(S.sq===3&&gameWeek(G)-(S.sqAbs||0)>=1){S.sqAbs=gameWeek(G);let ok=0;const Q=(_,o)=>({choice:o.map(([t,good,reply,img])=>({t,fx:()=>{if(good)ok++;},then:[TN(reply,img)]}))});save();
     ghPlay([N("柚木送到拳馆的那天晚上，梦里，芭蕉娘娘跷着脚，坐在木材堆上"),TN("要帮妾身盖家吗……在那之前，要先看看你有多了解妾身，回答三题吧","angry_smile"),
@@ -19724,7 +19726,7 @@ for(const [k,v] of [["merit",6],["waikhru",10]]){const A=CAMP_ACTIONS[k];if(!A)c
   if(S.lowRun>=8&&gameWeek(G)-(S.nudge??-99)>=20){S.nudge=gameWeek(G);save();
     playScene([C("经理……关于拳馆的功德，我有话要说"),C(`现在我们的拳馆功德只剩 ${S.merit}了，鬼一个月比一个月强，师傅念经念得嗓子都哑了`),
       C("不用办什么大功德，隔周做一次早晨布施就够了，三百铢，便宜。拜师仪式就更好了"),C("在拳馆活动就看得到，上面有 🪷 拳馆功德的计量条"),
-      {choice:[{t:"知道了，师傅",then:[C("好！我明天五点起床，去买供品")]},{t:"拳馆功德是什么来着",then:GH_HELP(G)}]}],done,{bg:"camp",look:"casual"});return true;}
+      {choice:[{t:"知道了，师傅",nk:1,then:[C("好！我明天五点起床，去买供品")]},{t:"拳馆功德是什么来着",nk:1,then:GH_HELP(G)}]}],done,{bg:"camp",look:"casual"});return true;}
   return _s(done);};}
 const GH_WANDER=[["krasue","邦蓬的飘头鬼姑娘","听说这间拳馆有很强的守护神，请跟我切磋一场！"],["krahang","大城的流浪簸箕鬼","飞了三天三夜才到……拜托打一回合，还有，也给口饭吃"],
  ["mabong","呵叻的暴走马鬼","嘶——！是谁说我只会跑得快不会打的？来试试看啊！"],["phiphong","乌汶的年轻光鼻鬼","嗅嗅……隔着三个府，都闻得到你们这里的发酵鱼，用一场比赛来换"]];
@@ -20831,7 +20833,7 @@ const MG_CALLS=[
  [4,G=>[...mgPhone,mgM("到了怎么不给妈妈打电话？妈妈等了一整晚……吃饭了没？"),mgM("爷爷拳馆的事处理完就早点回来，公司不会让你请那么久的假吧"),
    {n:"nar",t:"远处传来爸爸的声音"},mgF("拳馆欠债的事也问清楚，别随便在什么东西上签字"),
    {n:"nar",t:"怎么回答妈妈？",choice:[{t:"“我想再待一阵子”",then:[mgM("一阵子是几天……算了。注意身体，盖厚一点的被子，清迈冷")]},
-    {t:"“还不知道”",then:[mgM("什么叫还不知道……好吧，慢慢想。不过要常给妈妈打电话哦")]}]}]],
+    {t:"“还不知道”",nk:1,then:[mgM("什么叫还不知道……好吧，慢慢想。不过要常给妈妈打电话哦")]}]}]],
  [13,G=>[...mgPhone,mgM("你辞职了！？我是听尼姨说的，尼姨是听她在你们同一栋楼上班的女儿说的"),mgM("怎么不跟爸爸妈妈商量一下"),
    {n:"nar",t:"沉默了一会儿，爸爸的声音靠近了电话"},mgF("……社保呢？自己续缴的手续办了没有"),
    {n:"nar",t:"（爸爸没有问原因，只问了社保）"}]],
@@ -20846,7 +20848,7 @@ const MG_CALLS=[
  [51,G=>[{n:"nar",t:"除夕夜，市区的烟火声传到拳馆，倒数的那一刻，电话响了"},
    {n:"nar",t:"这次先开口的不是妈妈"},mgF("……过年回不回来？"),
    {n:"nar",t:"怎么回答爸爸？",choice:[{t:"“今年想在拳馆过”",then:[mgF("嗯"),{n:"nar",t:"长长的沉默，久到以为电话断了"},mgF("……替我给你爷爷上个香")]},
-    {t:"“还没想好”",then:[mgF("不用想。不回来就不回来，我只是问问"),mgM("（把电话抢过来）爸爸的意思是想你了")]}]}]],
+    {t:"“还没想好”",nk:1,then:[mgF("不用想。不回来就不回来，我只是问问"),mgM("（把电话抢过来）爸爸的意思是想你了")]}]}]],
  [62,G=>[...mgPhone,mgM("家里你的房间还没收拾掉，床单每个月都洗"),mgM("不是要你回来的意思……只是想告诉你，它还在")]],
  [76,G=>[...mgPhone,mgM("辣椒酱和肉松给你寄过去了，两箱。小的是你的，大的跟孩子们分"),mgM("……那，你自己的薪水是多少？拳馆发得出你的薪水吗？"),
    {n:"nar",t:"你怎么回答？",choice:[{t:"老实说：比公司少，不过够生活",then:[mgM("……够生活就好。妈妈不是想要钱，只是想知道你过得好不好")]},
@@ -21762,7 +21764,7 @@ EVENTS.push(
      {n:"ploy",l:"casual",t:"文件夹放下吧，我会看，不过不是今天"}])},
    {t:"“珀洛伊的膝盖，一直是这间拳馆在保护的”",then:vecThen(2,[{n:"pailin",f:"happy",t:"用什么保护？冰毛巾，和药膏吗？"},
      {n:"nar",t:"珀洛伊紧紧握起拳头，可是，她什么都没有反驳"}])},
-   {t:"让我先看看文件",then:vecThen(-4,[{n:"pailin",f:"happy",t:"至少，经理好像看得懂数字"},
+   {t:"让我先看看文件",nk:1,then:vecThen(-4,[{n:"pailin",f:"happy",t:"至少，经理好像看得懂数字"},
      {n:"nar",t:"珀洛伊盯着你手上的文件夹，看得比需要的还久，然后先走进了拳馆"}])}]},
   {n:"nar",t:"派琳搭车离开了，紫色的文件夹，还放在拳馆门前的长椅上。那天晚上，珀洛伊房间的灯，亮到两点"},
   {n:"nar",t:"隔周，维克特报名了府拳台一整年的比赛，还带来A级的奈特和B级的维嘉。球探梅莎，在泰拳市场到处发名片"}]},
@@ -21891,7 +21893,7 @@ EVENTS.push(
      {n:"npc",who:"珀洛伊的妈妈",t:"女儿的比赛，我已经好几年没看了，心脏受不了"},{n:"npc",who:"珀洛伊的妈妈",t:"……不过，如果有一场，是那孩子自己想打才打的比赛，我会坐在第一排"}])},
    {t:"告诉她，珀洛伊在这里比在老家幸福",then:vecThen(-4,[
      {n:"npc",who:"珀洛伊的妈妈",t:"……我知道，不用说出来"},{n:"nar",t:"妈妈往站牌的方向走回去了，茶的保温瓶还拿在手上，没有托给任何人"}])},
-   {t:"让妈妈就这样静静地看着",then:vecThen(3,[{n:"nar",t:"妈妈一直看到孩子们全部回家，把茶的保温瓶托在警卫室，一句话都没有跟女儿说"}])}]}]},
+   {t:"让妈妈就这样静静地看着",nk:1,then:vecThen(3,[{n:"nar",t:"妈妈一直看到孩子们全部回家，把茶的保温瓶托在警卫室，一句话都没有跟女儿说"}])}]}]},
 
  /* 9 · Pailin calls it: the sisters fight in Korat (week 33) */
  {id:"vec_final",pri:5,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_mom",33)&&!G.vec.finOn&&absWeek(G)>=(G.vec.finNext||0)&&!!vecWeek(G,"ploy","pailin",48)&&vecAv(G,"ploy")&&!!G.F.pailin,steps:[{inject:G=>vecFinalSteps(G)}]},
@@ -23459,7 +23461,7 @@ function xmasFinale(G){const L=xmasOf(G),W=xmasWalkers(G),med=XG_TIERS.slice().r
   S.push(XC("还有，我的是……（从衣服里拿出旧圣诞帽）后面缝上了拳馆的名字，明年，你代替我戴吧"),
    {choice:[{t:"谢谢大家，明年也一起当圣诞老人吧",then:[XL(W.includes("fah")?"fah":W[0]||"kati","happy","约好了哦！不守约的人，要戴丹师傅的胡子！")]},
     {t:"（紧紧抱着礼物）……说不出话来",then:[XL(W.includes("mali")?"mali":W[0]||"kati","happy","不用说也可以哦～，经理的脸上，全部都写着呢")]},
-    {t:"等一下，我没有准备礼物给任何人！",then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","没关系的……今年，已经从经理那里收到好多了")]}]},
+    {t:"等一下，我没有准备礼物给任何人！",nk:1,then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","没关系的……今年，已经从经理那里收到好多了")]}]},
    ...xfinPhoto(G,W),...xfinMoment(G,W),
    XN("大家一起装饰的鸡蛋花冬青树，从那天晚上起，就摆在拳馆广场的正中央"),
    XN(`🎄 获得拳馆装饰“${CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]].name}” · 与所有送礼物来的人亲密度 +3`));
@@ -31489,6 +31491,8 @@ const KHY={on:0,off:0,h:42},KH_SAY={0:["看什么，练着呢！","这围墙真�
    Counted in the code: 759 decision points, 190 where no answer did anything and 87 where every answer did the same. Three layers:
    1 after any answer one short line says what it did — read off the camp before and after, so it can never say more than what happened
    2 an answer with no effect is remembered: weeks later she writes about it in her own words (one letter in the chat at a time)
+     v1.91.599 (Man: "what is this? I'm lost"): the words on the button used to be put in her mouth as if you had said them. Now her message carries a quote, like a reply in a chat app:
+     how long ago, the last line before the answer, and what you chose. An answer may bring its own line for her (mem:{id:"…"}); nk:1 = nothing to look back on (putting it off, saying no)
    3 at the turning points the answers now pull in different directions, and what each one costs and gives is written on the button
    The numbers are small on purpose (a few points of morale, tiredness or experience); no bout rule is touched. */
 const CHX_L={b:"亲密度",t:"信任",m:"士气",f:"疲劳",x:"经验"};
@@ -31501,23 +31505,26 @@ function chxDiff(G,A,B,max){const out=[],P=[];if(Math.abs(B.c-A.c)>=1)out.push(`
   const same=P.length>=3&&new Set(P.map(p=>p[1].join())).size===1;if(same)out.push(`${"大家"} ${P[0][1].slice(0,2).join(" · ")}`);else P.sort((a,b)=>b[1].length-a[1].length).forEach(([id,L])=>out.push(`${G.F[id].name} ${L.slice(0,P.length>1?1:2).join(" · ")}`));return out.slice(0,max||3).join(" · ");}
 const CHX_NUM=/[+−-]\s?฿?\d|฿\s?\d/;
 let CHX_A=null;
-function chxBefore(){try{CHX_A=chxSnap(G);}catch(e){CHX_A=null;}}
+/* the last thing said before the answer, so the quote makes sense weeks later */
+function chxPrev(S){try{for(let j=S.i-1;j>=0&&j>S.i-6;j--){const s=S.steps[j];if(!s||s.choice||!("t" in s))continue;const t=String(val(s.t)||"").replace(/\s+/g," ").trim();if(!t)continue;const n=s.who||(G.F[s.n]?G.F[s.n].name:s.n==="coach"&&typeof coachNm==="function"?coachNm():"");return {n:String(val(n)||""),t:t.length>72?t.slice(0,70).replace(/\s\S*$/,"")+"…":t};}}catch(e){}return null;}
+let CHX_P=null;
+function chxBefore(){try{CHX_P=UI.scene?chxPrev(UI.scene):null;CHX_A=chxSnap(G);}catch(e){CHX_A=null;}}
 function chxAfter(S,c){const A=CHX_A;CHX_A=null;if(!A||!S||!G)return;try{const t=String(val(c.t)||""),D=chxDiff(G,A,chxSnap(G));if(D){if(CHX_NUM.test(t)&&/\(/.test(t))return;const nx=(c.then||[]).find(x=>x&&x.n==="nar");if(nx&&CHX_NUM.test(String(val(nx.t)||"")))return;chxSay(D);return;}
-  if(!c.fx)chxKeep(S,t);}catch(e){console.warn("choice",e);}}
+  if(!c.fx&&!c.nk)chxKeep(S,t,c.mem);}catch(e){console.warn("choice",e);}}
 function chxSay(t,k){if(typeof document==="undefined")return;document.querySelectorAll(".chxs").forEach(e=>e.remove());const b=document.querySelector(".vn .vbox"),e=document.createElement("div");e.className="chxs"+(k?" mem":"");e.setAttribute("role","status");e.textContent=t;const y=b?b.getBoundingClientRect().top:innerHeight*.66;e.style.top=Math.round(y-46)+"px";document.body.appendChild(e);AU.sfx&&AU.sfx(k?"tick":"whrise4");
   if(typeof mcAnim==="function"&&!mcRM()){const a=mcAnim(e,[{translate:"-50% 14px",opacity:0,scale:".9"},{translate:"-50% -3px",opacity:1,scale:"1.04",offset:.09},{translate:"-50% 0",opacity:1,scale:"1",offset:.14},{translate:"-50% 0",opacity:1,offset:.86},{translate:"-50% -10px",opacity:0}],{duration:2300,fill:"forwards"});if(a){a.onfinish=()=>e.remove();return;}}setTimeout(()=>e.remove(),2300);}
 /* ---------- 2 she remembers ---------- */
 const CHX_MEM={
- kati:["那天经理选的“{a}”，我到现在还会想起…没什么，只是想说一声","今早跑步时想起“{a}”，不知不觉多跑了一公里！"],
- mali:["经理还记得“{a}”吗？茉莉讲给妈妈听，妈妈笑坏了~","茉莉刚才一个人在灶前笑了，想起“{a}”，椰奶小饼都烤焦了两个~"],
- rin:["那天的事我记下来了，只有一行：“{a}”…平时我不记与拳无关的事","我重新翻了记录，“{a}”被反复读了七遍。读的人是我"],
- ploy:["前几天的事…“{a}”。我才明白你的意思，谢谢","不知为什么，今天缠手绷带时想起了“{a}”，结果比平时都缠得快"],
- fah:["喂！那天的“{a}”，我可还记得，别以为我忘了！","我把“{a}”讲给外婆听，外婆说这个经理不错…是外婆说的，不是我！"],
- baibua:["那天的事我还记得，“{a}”…我每天睡前都会想一遍"],tabtim:["我把“{a}”讲给我爸听，他笑得连芦笙都掉了！"],alicia:["I still remember “{a}” …真奇怪，这种小事反而比金腰带留得更久"],chaba:["“{a}”…我还记得，只是说一声"]};
+ kati:["我还在想那天的事。……没什么啦，只是想告诉你","今天早上跑步时想起了这件事，跑着跑着就多跑了一公里呢！"],
+ mali:["茉莉把那天的事讲给妈妈听了，妈妈一直追问经理是个什么样的人~","刚才在灶前想起了那天，一个人笑着笑着，椰奶小饼就烤焦了两个~"],
+ rin:["那天的事我记了一行。平时我不记与拳无关的事","我重新翻了记录。这一页被打开过七次……打开的人是我"],
+ ploy:["那天的事……我才明白你当时在想什么。谢谢","今天缠手绷带时想起了这件事，结果比平时都缠得快，也不知道为什么"],
+ fah:["喂！那天的事我可还记得，别以为我忘了！","我把这件事讲给外婆听，外婆说这个经理不错…是外婆说的，不是我！"],
+ baibua:["那天的事我还记得……我每天睡前都会想一遍"],tabtim:["我把那天的事讲给我爸听，他已经编成莫兰唱词了！"],alicia:["I still remember this …真奇怪，这种小事反而比金腰带留得更久"],chaba:["…那天的事我还记得，只是说一声"]};
 const chxClean=t=>t.replace(/\s*\([^()]*\)\s*$/,"").replace(/^["“”']+|["“”']+$/g,"").trim();
-function chxKeep(S,t){const a=chxClean(t),who=[...(S.cast||[])].reverse().find(c=>CHX_MEM[c.id]);if((S.lookOf||{})[who&&who.id]==="kid")return;/* v1.91.593: what is said to the seven-year-olds of Children's Day is not kept for later */if(!who||!a||a.length<4||a.length>54||/^\(/.test(t)||G.casual)return;const L=G.said=(G.said||[]).filter(x=>x.id!==who.id||x.w<gameWeek(G)).slice(-7);L.push({id:who.id,a,w:gameWeek(G)});if(G.F[who.id])chxSay(`${G.F[who.id].name}${"会记住这件事"}`,1);}
+function chxKeep(S,t,mem){const a=chxClean(t),who=[...(S.cast||[])].reverse().find(c=>CHX_MEM[c.id]);if((S.lookOf||{})[who&&who.id]==="kid")return;/* v1.91.593: what is said to the seven-year-olds of Children's Day is not kept for later */if(!who||!a||a.length<4||a.length>54||/^\(/.test(t)||G.casual)return;const L=G.said=(G.said||[]).filter(x=>x.id!==who.id||x.w<gameWeek(G)).slice(-7);const o={id:who.id,a,w:gameWeek(G)};if(CHX_P)o.p=CHX_P;if(mem&&mem[who.id])o.m=mem[who.id];L.push(o);if(G.F[who.id])chxSay(`${G.F[who.id].name}会记住这件事`,1);}
 function chxWeekly(G){if(!G||G.casual||!(G.said||[]).length||typeof chatNote!=="function")return;const now=gameWeek(G);G.said=G.said.filter(x=>now-x.w<=16);if(now-(G.saidAt||-9)<3)return;const x=G.said.find(x=>now-x.w>=3&&G.F[x.id]&&(G.F[x.id].bond||0)>=8&&!isAway(G,x.id)&&!((G.chatNote||{})[x.id]||[]).length);if(!x)return;
-  G.said=G.said.filter(y=>y!==x);G.saidAt=now;const P=CHX_MEM[x.id],n=G.saidN=(G.saidN||0)+1;chatNote(G,x.id,P[n%P.length].replace("{a}",x.a));add(G,x.id,"bond",1);}
+  G.said=G.said.filter(y=>y!==x);G.saidAt=now;const P=CHX_MEM[x.id],n=G.saidN=(G.saidN||0)+1;chatNote(G,x.id,x.m||P[n%P.length],{w:x.w,a:x.a,p:x.p});add(G,x.id,"bond",1);}
 {const _c=chatWeekly;chatWeekly=function(g){const r=_c.apply(this,arguments);try{chxWeekly(g);}catch(e){}return r;};}
 /* ---------- 3 the turning points ---------- */
 /* [who, extra for the first answer, for the second …] — m morale · f tiredness · x experience · r reputation · all everybody's morale. An empty {} only gets its label: the effect was already there, nobody could see it */

@@ -846,7 +846,7 @@ function xmasFinale(G){const L=xmasOf(G),W=xmasWalkers(G),med=XG_TIERS.slice().r
   S.push(XC("And mine… (pulls an old Santa hat from his shirt) I sewed the camp's name on the back. Next year, you wear it instead of me."),
    {choice:[{t:"Thank you, everyone. Let's be Santas together again next year.",then:[XL(W.includes("fah")?"fah":W[0]||"kati","happy","That's a promise! Whoever breaks it wears Kru Daeng's beard!")]},
     {t:"(Hug the presents tight) …I don't know what to say.",then:[XL(W.includes("mali")?"mali":W[0]||"kati","happy","You don't have to say anything~ your face says it all.")]},
-    {t:"Wait, I haven't got a present for anyone yet!",then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","You don't need to… you've given us plenty this year.")]}]},
+    {t:"Wait, I haven't got a present for anyone yet!",nk:1,then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","You don't need to… you've given us plenty this year.")]}]},
    ...xfinPhoto(G,W),...xfinMoment(G,W),
    XN("The holly frangipani everyone decorated together stands in the middle of the camp from that night on."),
    XN(`🎄 New camp decor: “${CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]].name}” · closeness +3 with everyone who brought a present`));

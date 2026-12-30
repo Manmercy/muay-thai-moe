@@ -63,7 +63,7 @@ function epRun(G,T,e,r,done){const E=EPIC[r];rgTouch(G,epCid(r));let go=0;e.__rt
   if(!epRiders(G,T).length){playScene([...intro,epN("でも今夜は、この旅に戦える選手がいない。一緒に来た選手は、地元のリングでけがをしてしまった"),epN("この件はこの県に残っている。次の旅では、選手をもう一人連れてこよう")],()=>{save();done();},{bg:e.bg||REGION.hotelBg[r],look:"casual"});return;}
   e.__way=null;const W=(typeof EP_WAYS!=="undefined"&&EP_WAYS[e.id]||[]).filter(w=>!w.need||w.need===epCid(r)||epHas(G,T,w.need)).slice(0,3); /* v1.91.480: the region's champion leads her own chapters, in our camp or not */
   const opts=W.length?W.map(w=>({t:w.t,fx:()=>{go=1;e.__way=w;},then:(w.then||[]).filter(Boolean)})):[{t:e.go||"今夜、片をつけに行く",fx:()=>{go=1;}}];
-  playScene([...intro,{n:"nar",t:"どうやって乗り込む？",choice:[...opts,{t:"今夜はまだ準備不足。次の旅にする",then:[epN("みんな部屋へ戻った。この件は、まだこの県で待っている")]}]}],()=>{
+  playScene([...intro,{n:"nar",t:"どうやって乗り込む？",choice:[...opts,{t:"今夜はまだ準備不足。次の旅にする",nk:1,then:[epN("みんな部屋へ戻った。この件は、まだこの県で待っている")]}]}],()=>{
     if(!go){save();done();return;}const wf=(e.__way&&e.__way.fx)||{};if(wf.cost)G.cash-=wf.cost;epBout(G,T,e,r,wf.skip&&e.foes.length>1?1:0,done);},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
 function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=QK[F.qk];
   const riders=epRiders(G,T).filter(f=>!(e.__lost||[]).includes(f.id));
@@ -74,7 +74,7 @@ function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=Q
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} 第${i+1}/${N} · 誰を出す？`,choice:[
     ...riders.slice(0,4).map(f=>({t:`派遣：${f.name} （疲労 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-    {t:"いったん引いて、また来る",then:[epN("ジムはいったん引き上げた。この話はまだ終わっていない")]}]}],()=>{
+    {t:"いったん引いて、また来る",nk:1,then:[epN("ジムはいったん引き上げた。この話はまだ終わっていない")]}]}],()=>{
     if(!pick){fin(false);return;}
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`ep_${r}_${e.id}_${i}`);
     const b={id:`rge${gameWeek(G)}_${e.id}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring||"bg_local.webp",title:EPIC[r].title,...epEdge(e,F)};
@@ -91,7 +91,7 @@ function epWeekScene(G,done){const R=G.region,now=gameWeek(G);if(!R||!R.ep)retur
     if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();if(E.inviteAfter)E.inviteAfter(G,()=>{save();done();});else done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
   return false;}
 function epFinal(G,r,done){const E=EPIC[r],F=E.fin,S=epS(G,r),e={...F,id:"fin",__rt:0,__lost:[]};let go=0;
-  playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"ジムのみんな、準備はいい？",choice:[{t:F.go||"ジム総出で行く",fx:()=>{go=1;}},{t:"あと二週間、準備の時間がほしい",then:[epN("みんなは練習に戻った。この話は、また戻ってくる")]}]}],()=>{
+  playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"ジムのみんな、準備はいい？",choice:[{t:F.go||"ジム総出で行く",fx:()=>{go=1;}},{t:"あと二週間、準備の時間がほしい",nk:1,then:[epN("みんなは練習に戻った。この話は、また戻ってくる")]}]}],()=>{
     if(!go){save();done();return;}
     const end=won=>{if(won){S.fin=gameWeek(G);G.rep=(G.rep||0)+3;G.log=G.log||[];G.log.push(`${E.title} · 物語が完結：${RG[r].name} · 名声 +3`);}
       playScene((won?F.win(G):F.lose(G)).filter(Boolean),()=>{save();done();},{bg:F.bg,look:"casual"});};
@@ -101,7 +101,7 @@ function epBoutCamp(G,e,r,i,end){if(i===e.foes.length-1&&!e.__evAsk&&typeof EP_E
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} · 大一番 第${i+1}/${N} · 誰を出す？`,choice:[
     ...riders.slice(0,5).map(f=>({t:`派遣：${f.name} （疲労 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-    {t:"いったん引く。準備の時間がほしい",then:[epN("ジムは立て直しのため引き上げた。この戦いはまだ待っている")]}]}],()=>{
+    {t:"いったん引く。準備の時間がほしい",nk:1,then:[epN("ジムは立て直しのため引き上げた。この戦いはまだ待っている")]}]}],()=>{
     if(!pick){end(false);return;}
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`epf_${r}_${i}`);
     const b={id:`rgef${gameWeek(G)}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring,title:EPIC[r].title,...epEdge(e,F,i===N-1)};

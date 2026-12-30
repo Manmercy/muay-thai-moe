@@ -67,7 +67,7 @@ EVENTS.push(
      {n:"ploy",l:"casual",t:"文件夹放下吧，我会看，不过不是今天"}])},
    {t:"“珀洛伊的膝盖，一直是这间拳馆在保护的”",then:vecThen(2,[{n:"pailin",f:"happy",t:"用什么保护？冰毛巾，和药膏吗？"},
      {n:"nar",t:"珀洛伊紧紧握起拳头，可是，她什么都没有反驳"}])},
-   {t:"让我先看看文件",then:vecThen(-4,[{n:"pailin",f:"happy",t:"至少，经理好像看得懂数字"},
+   {t:"让我先看看文件",nk:1,then:vecThen(-4,[{n:"pailin",f:"happy",t:"至少，经理好像看得懂数字"},
      {n:"nar",t:"珀洛伊盯着你手上的文件夹，看得比需要的还久，然后先走进了拳馆"}])}]},
   {n:"nar",t:"派琳搭车离开了，紫色的文件夹，还放在拳馆门前的长椅上。那天晚上，珀洛伊房间的灯，亮到两点"},
   {n:"nar",t:"隔周，维克特报名了府拳台一整年的比赛，还带来A级的奈特和B级的维嘉。球探梅莎，在泰拳市场到处发名片"}]},
@@ -196,7 +196,7 @@ EVENTS.push(
      {n:"npc",who:"珀洛伊的妈妈",t:"女儿的比赛，我已经好几年没看了，心脏受不了"},{n:"npc",who:"珀洛伊的妈妈",t:"……不过，如果有一场，是那孩子自己想打才打的比赛，我会坐在第一排"}])},
    {t:"告诉她，珀洛伊在这里比在老家幸福",then:vecThen(-4,[
      {n:"npc",who:"珀洛伊的妈妈",t:"……我知道，不用说出来"},{n:"nar",t:"妈妈往站牌的方向走回去了，茶的保温瓶还拿在手上，没有托给任何人"}])},
-   {t:"让妈妈就这样静静地看着",then:vecThen(3,[{n:"nar",t:"妈妈一直看到孩子们全部回家，把茶的保温瓶托在警卫室，一句话都没有跟女儿说"}])}]}]},
+   {t:"让妈妈就这样静静地看着",nk:1,then:vecThen(3,[{n:"nar",t:"妈妈一直看到孩子们全部回家，把茶的保温瓶托在警卫室，一句话都没有跟女儿说"}])}]}]},
 
  /* 9 · Pailin calls it: the sisters fight in Korat (week 33) */
  {id:"vec_final",pri:5,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_mom",33)&&!G.vec.finOn&&absWeek(G)>=(G.vec.finNext||0)&&!!vecWeek(G,"ploy","pailin",48)&&vecAv(G,"ploy")&&!!G.F.pailin,steps:[{inject:G=>vecFinalSteps(G)}]},

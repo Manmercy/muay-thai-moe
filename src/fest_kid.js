@@ -148,7 +148,7 @@ const kdSh=()=>({fx:()=>{RMK.sfx("fvshut");try{const f=document.createElement("d
 (()=>{const s=document.createElement("style");s.textContent=".kdfl{position:fixed;inset:0;z-index:9999;background:#fff;pointer-events:none;animation:kdfl .7s steps(7) forwards}@keyframes kdfl{to{opacity:0}}@media (prefers-reduced-motion:reduce){.kdfl{background:rgba(255,255,255,.4)}}";document.head.appendChild(s);})();
 FXG.reg("kid",{song:"rm_kid",fit:"dino",fitn:id=>({kati:"สยามโมไทรันนัส",mali:"ภูเวียงโกซอรัส",rin:"สยามโมซอรัส",ploy:"กินรีไมมัส",fah:"ซิตตาโกซอรัส"})[id]||"ไดโนเสาร์",
  band:G=>{const L=fevOf(G,"kid"),k=L&&L.seen.c?"dino":"kid";return [...THAI_IDS.filter(id=>G.F[id]).map(id=>({f:`${id}_${k}_sheet.webp`,h:k==="kid"?.86:1})),{f:"coach_dino_sheet.webp",h:1.2}];},
- track:[{at:3,t:"ชุดไดโนเสาร์ 1 ชุด เลือกเอง",pick:1,give:()=>({t:"เลือกชุดไดโนเสาร์ได้ 1 ชุด",img:"kati_dino.webp"})},{at:8,t:"✦20 กับ ฿2,000",give:(G,L)=>{fvCash(G,2000);fvDust(G,20);return {t:"✦ 20 กับ ฿2,000"};}},{at:13,t:"ชุดไดโนเสาร์อีก 1 ชุด",pick:1,give:()=>({t:"เลือกชุดไดโนเสาร์ได้อีก 1 ชุด",img:"fah_dino.webp"})},{at:18,t:"✦40",give:G=>fvDust(G,40)},
+ track:[{at:3,t:"ชุดไดโนเสาร์ 1 ชุด เลือกเอง",pick:1,give:()=>({t:"เลือกชุดไดโนเสาร์ได้ 1 ชุด",img:"kati_dino.webp"})},{at:8,t:"✦20 กับ ฿2,000",give:(G,L)=>{fvCash(G,2000);fvDust(G,20);return {t:"✦ 20 กับ ฿2,000",nk:1};}},{at:13,t:"ชุดไดโนเสาร์อีก 1 ชุด",pick:1,give:()=>({t:"เลือกชุดไดโนเสาร์ได้อีก 1 ชุด",img:"fah_dino.webp"})},{at:18,t:"✦40",give:G=>fvDust(G,40)},
   {at:24,t:"ไดโนเสาร์ครบทุกคน กับการ์ด SSR",give:(G,L)=>{fvDress(G,L,THAI_IDS);L.pick=0;L.tani=1;L.twk=absWeek(G);return fvCardGive(G,"fev_kid");}}],
  acts:[{id:"bal",n:"ลูกโป่งของหนู",s:"เป่าให้เต็มเงา",img:"bg_kidday.webp",pos:"92% 60%",open:cb=>KDB.open(cb)},{id:"show",n:"แม่ไม้มวยไทยจิ๋ว",s:"ฟังแล้วตีตอบ",img:"bg_kidstage.webp",pos:"50% 40%",open:cb=>KDS.open(cb)}],
  /* Man, 30 Dec: "too short, too quick into the fantasy, some only say one line; the ending should move people and remind us of the child in all of us".
@@ -259,7 +259,7 @@ FXG.reg("kid",{song:"rm_kid",fit:"dino",fitn:id=>({kati:"สยามโมไ�
    kdK("fah","ฟ้าแค่อยากให้มีคนหาเจอ แล้ววันนี้ก็เจอแล้ว"),
    ...(fvIn(G,"pailin")?[kdN("ไพลินนั่งลงจนตาอยู่ระดับเดียวกับพลอย"),{n:"pailin",l:"casual",f:"sad",t:"ตอนพลอยเจ็ดขวบจริง ๆ พี่มัวแต่ซ้อม พี่จำได้แค่ว่ามีเด็กคนหนึ่งชอบวิ่งตามหลัง"},kdK("ploy","ก็วิ่งตามอยู่ แต่พี่วิ่งเร็ว"),{n:"pailin",l:"casual",t:"…ตอนนี้พี่วิ่งช้าลงแล้วนะ มาเดินข้างกันสิ"},kdN("มือเล็ก ๆ ข้างหนึ่งยื่นมาจับนิ้วก้อยของไพลินไว้ โดยไม่พูดอะไร")]:[]),
    kdK("kati","แล้วผู้จัดการล่ะคะ ตอนเจ็ดขวบอยากเป็นอะไร"),
-   {choice:[{t:"\"อยากเป็นนักมวย\"",then:[kdK("kati","ก็เกือบแล้วนะ! ตอนนี้มีนักมวยตั้งห้าคนแน่ะ!")]},{t:"\"อยากเป็นไดโนเสาร์\"",then:[kdK("fah","โห ครูแดงแย่งไปแล้วอะ"),kdC("…เดี๋ยวให้ยืม")]},{t:"\"จำไม่ได้แล้ว\"",then:[kdK("mali","ไม่เป็นไรค่ะ~ หนูว่าเด็กคนนั้นยังจำได้นะ เขาแค่รอให้มีคนถาม")]}]},
+   {choice:[{t:"\"อยากเป็นนักมวย\"",then:[kdK("kati","ก็เกือบแล้วนะ! ตอนนี้มีนักมวยตั้งห้าคนแน่ะ!")]},{t:"\"อยากเป็นไดโนเสาร์\"",then:[kdK("fah","โห ครูแดงแย่งไปแล้วอะ"),kdC("…เดี๋ยวให้ยืม")]},{t:"\"จำไม่ได้แล้ว\"",nk:1,then:[kdK("mali","ไม่เป็นไรค่ะ~ หนูว่าเด็กคนนั้นยังจำได้นะ เขาแค่รอให้มีคนถาม")]}]},
    kdN("แดดเหลือเส้นสุดท้ายบนหลังคาค่าย"),
    kdK("kati","งั้นสัญญากันนะ พอโตแล้ว ห้ามลืมวันนี้!"),
    kdN("กะทิยื่นนิ้วก้อยออกมา อีกสี่นิ้วเข้ามาเกี่ยวจนพันกันเป็นก้อน ไม่มีใครรู้ว่านิ้วไหนของใคร"),

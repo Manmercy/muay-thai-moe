@@ -451,9 +451,9 @@ function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
     ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"チャバーお姉ちゃん！！チャバーお姉ちゃんですよね！マリです、チャイヤーのちっちゃいマリです！"},C("chaba","happy","…人違い"),{n:"nar",t:"チャバーは背を向けて歩き出した。でもマリは、彼女の耳が首まで赤くなっているのを見た"},C("mali","sad","…人違いじゃない。マリ、覚えてますもん")])];
   if(id==="krerk")return [{n:"npc",who:"クルーク氏",t:"シリチャイジムですね。歴史を読みましたよ。閉めることを拒んだ小さなジム。そういう話が好きでね。",choice:[
       {t:"こんな大きな大会を開いてくれてありがとう",then:[{n:"npc",who:"クルーク氏",t:"お礼はまだ早いですよ。カップを一つ取ったら、ゆっくり話しましょう。"}]},
-      {t:"なぜ四地方すべてを？",then:[{n:"npc",who:"クルーク氏",t:"いいものは一か所だけにあるわけじゃありません。それが同じリングに並ぶところを見たいだけです。"}]}]}];
+      {t:"なぜ四地方すべてを？",nk:1,then:[{n:"npc",who:"クルーク氏",t:"いいものは一か所だけにあるわけじゃありません。それが同じリングに並ぶところを見たいだけです。"}]}]}];
   if(id==="pailin")return [C("pailin","happy","あなたのジムが最初のカップを取る確率は三十一パーセントです。…切り上げておきました。",{choice:[
-      {t:"残りの六十九は？",then:[C("pailin","happy","そこをあなたがどうするのか、見てみたいんです。")]},
+      {t:"残りの六十九は？",nk:1,then:[C("pailin","happy","そこをあなたがどうするのか、見てみたいんです。")]},
       {t:"タブレットだって間違えるよ",then:[C("pailin","pout","ええ。今年は二回外れました。…二回とも、あなたのジムです。")]}]})];
   return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
@@ -901,7 +901,7 @@ const lbBack=(f)=>LB_BACK[f.id]||[{n:"nar",t:`${f.name}が二週間の修行か�
 function lbStart(G,id){const f=G.F[id];if(!f||lbBlock(G,f))return;const who=LB_GO[id]?id:"coach";
   playScene([...lbGo(f).map(x=>({l:"casual",...x})),{n:"nar",t:`修行へ：${f.name}を2週間の修行に出しますか？`,choice:[
     {t:`行っておいで。ジムは待ってるよ (${fmt(LB_COST)})`,fx:G2=>{if(G2.cash<LB_COST)return;G2.cash-=LB_COST;sendAway(G2,id,2,"train");G2.F[id].lbTrip=1;G2.log.push(`${f.name}がジムの外へ2週間の修行に出発 · 支払い ${fmt(LB_COST)}`);},then:[{n:who==="coach"?"coach":id,f:"happy",l:"casual",t:"じゃあ、二週間後にまた！"}]},
-    {t:"まだいい",then:[{n:"coach",t:"わかった。急がんでいい。準備ができたら言え"}]}]}],()=>{save();render();},{bg:"camp",look:"casual"});}
+    {t:"まだいい",nk:1,then:[{n:"coach",t:"わかった。急がんでいい。準備ができたら言え"}]}]}],()=>{save();render();},{bg:"camp",look:"casual"});}
 /* weekly: the homecoming, else the first time someone hits the ceiling Kru Daeng points it out */
 function lbWeek(G,done){const R=roster(G).concat(Object.values(G.F).filter(f=>f.lbTrip&&f.camp==="player"&&!roster(G).includes(f)));
   const back=R.find(f=>f.lbTrip&&!isAway(G,f.id));
@@ -1076,7 +1076,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  {n:"nar",show:[{id:"npc:krerk"}],t:"会場じゅうが君を見た",choice:[
    {t:"「これは試合じゃない。準備もしていない人を、傷つけただけだ」",then:[{n:"npc",who:"クルーク氏",t:"現実の世界は、誰の準備も待ってくれません。あのワゴン車が、私に教えてくれたことです"}]},
    {t:"「誰が最強か知りたいなら、あなたの選手をうちのジムと戦わせればいい」",fx:G2=>{R.closeDare=1;},then:[{n:"npc",who:"クルーク氏",t:"…私も、それを望んでいるんですよ。マネージャーさん"}]},
-   {t:"（何も答えず、背を向けて王者たちをリングから下ろす）",then:[{n:"nar",show:[],t:"君はクルーク氏に背を向けた。会場はまだ静まり返っている。シリチャイジムの人たちが階段を下りる足音だけが響いた"}]}]},
+   {t:"（何も答えず、背を向けて王者たちをリングから下ろす）",nk:1,then:[{n:"nar",show:[],t:"君はクルーク氏に背を向けた。会場はまだ静まり返っている。シリチャイジムの人たちが階段を下りる足音だけが響いた"}]}]},
  rin?{n:"rin",f:"angry",l:"fight",t:"もしサインしていたら、14.3条で、これまでの技はすべてナーガのものになっていました… ラダは、一発も予想しなくてよかったんです"}:{n:"coach",t:"もしサインしていたら、これまでの技は全部ナーガのものになってた。ラダは、一発も予想しなくてよかったんだ"},
  {n:"alicia",f:"sad",l:"fight",t:rin?"リンとあなたのジムが契約書を読んでくれなかったら… 今ごろ私、あの人の隣に立ってましたね":"あなたのジムがいなかったら… 今ごろ私、あの人の隣に立ってましたね"},
  {n:"nar",show:[{id:"lada",l:"casual",f:"sad"}],t:"ラダはフードをかぶった。スイッチを切ったみたいに、顔から笑みが消える。すれ違うとき、青い目を伏せ、聞こえないほど小さな声で言った"},
@@ -2118,7 +2118,7 @@ const REGION={
     let pick=null;
     playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`予定外の試合 第${i+1}試合/${N} · 誰を出す？`,choice:[
       ...riders.slice(0,4).map(f=>({t:`派遣：${f.name} （疲労 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-      {t:"いったん引いて、また来る",then:[{n:"nar",t:"ジムのみんなは車へ引き上げた。ならず者たちの笑い声が、後ろから追いかけてくる"}]}]}],()=>{
+      {t:"いったん引いて、また来る",nk:1,then:[{n:"nar",t:"ジムのみんなは車へ引き上げた。ならず者たちの笑い声が、後ろから追いかけてくる"}]}]}],()=>{
       if(!pick){fin(false);return;}
       (T.sideFought=T.sideFought||[]).push(pick);const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`side_${r}_${T.abs}_${i}`);
       const b={id:`rgs${T.abs}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:X.ring,title:X.title};

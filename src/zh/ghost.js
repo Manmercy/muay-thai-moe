@@ -541,9 +541,9 @@ const MORNING=()=>({n:"nar",t:"— 隔天早上 —",bg:"camp",show:[]});
   /* year 2: the shrine quest — Luang Pho (old beat, now sq=1), the spot, the teak (camp action), Tani's test */
   if(S.sq===1&&gameWeek(G)-(S.sqAbs||0)>=1){S.sq=2;S.sqAbs=gameWeek(G);save();
     playScene([N("丹师傅从早上就拿着卷尺，在拳馆四周走来走去，寻找神龛的位置"),C("经理，你觉得哪里好？也得问问屋主才行……"),
-     {choice:[{t:"芭蕉丛旁边，最大的那棵树底下",then:[N("明明没有风，整片芭蕉丛的叶子却轻轻摇了起来"),C("……刚才，她点头了吧")]},
-      {t:"拳台旁边，这样每天都看得到比赛",then:[N("丹师傅的卷尺自己啪的一声卷了回来，紧紧夹住他的手指"),C("好痛！……拳台还是算了，就在芭蕉丛旁边吧")]},
-      {t:"厨房旁边，这样供品还热着就能送到",then:[N("厨房飘来炸香蕉的香味，然后，一个锅子自己翻了过来"),C("……厨房里有炸香蕉，她不会喜欢吧，就在芭蕉丛旁边吧")]}]},
+     {choice:[{t:"芭蕉丛旁边，最大的那棵树底下",nk:1,then:[N("明明没有风，整片芭蕉丛的叶子却轻轻摇了起来"),C("……刚才，她点头了吧")]},
+      {t:"拳台旁边，这样每天都看得到比赛",nk:1,then:[N("丹师傅的卷尺自己啪的一声卷了回来，紧紧夹住他的手指"),C("好痛！……拳台还是算了，就在芭蕉丛旁边吧")]},
+      {t:"厨房旁边，这样供品还热着就能送到",nk:1,then:[N("厨房飘来炸香蕉的香味，然后，一个锅子自己翻了过来"),C("……厨房里有炸香蕉，她不会喜欢吧，就在芭蕉丛旁边吧")]}]},
      N("🏮 芭蕉娘娘的神龛任务：位置决定了 — 下一阶段是订购帕府的柚木（拳馆活动）")],done,{bg:"camp",look:"casual"});return true;}
   if(S.sq===3&&gameWeek(G)-(S.sqAbs||0)>=1){S.sqAbs=gameWeek(G);let ok=0;const Q=(_,o)=>({choice:o.map(([t,good,reply,img])=>({t,fx:()=>{if(good)ok++;},then:[TN(reply,img)]}))});save();
     ghPlay([N("柚木送到拳馆的那天晚上，梦里，芭蕉娘娘跷着脚，坐在木材堆上"),TN("要帮妾身盖家吗……在那之前，要先看看你有多了解妾身，回答三题吧","angry_smile"),
@@ -666,7 +666,7 @@ for(const [k,v] of [["merit",6],["waikhru",10]]){const A=CAMP_ACTIONS[k];if(!A)c
   if(S.lowRun>=8&&gameWeek(G)-(S.nudge??-99)>=20){S.nudge=gameWeek(G);save();
     playScene([C("经理……关于拳馆的功德，我有话要说"),C(`现在我们的拳馆功德只剩 ${S.merit}了，鬼一个月比一个月强，师傅念经念得嗓子都哑了`),
       C("不用办什么大功德，隔周做一次早晨布施就够了，三百铢，便宜。拜师仪式就更好了"),C("在拳馆活动就看得到，上面有 🪷 拳馆功德的计量条"),
-      {choice:[{t:"知道了，师傅",then:[C("好！我明天五点起床，去买供品")]},{t:"拳馆功德是什么来着",then:GH_HELP(G)}]}],done,{bg:"camp",look:"casual"});return true;}
+      {choice:[{t:"知道了，师傅",nk:1,then:[C("好！我明天五点起床，去买供品")]},{t:"拳馆功德是什么来着",nk:1,then:GH_HELP(G)}]}],done,{bg:"camp",look:"casual"});return true;}
   return _s(done);};}
 const GH_WANDER=[["krasue","邦蓬的飘头鬼姑娘","听说这间拳馆有很强的守护神，请跟我切磋一场！"],["krahang","大城的流浪簸箕鬼","飞了三天三夜才到……拜托打一回合，还有，也给口饭吃"],
  ["mabong","呵叻的暴走马鬼","嘶——！是谁说我只会跑得快不会打的？来试试看啊！"],["phiphong","乌汶的年轻光鼻鬼","嗅嗅……隔着三个府，都闻得到你们这里的发酵鱼，用一场比赛来换"]];

@@ -451,9 +451,9 @@ function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
     ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"Big sis Chaba!! It's you, isn't it! It's Mali! Little Mali from Chaiya!"},C("chaba","happy","…Wrong person."),{n:"nar",t:"Chaba turns and walks off, but Mali catches her ears turning red all the way down her neck."},C("mali","sad","…It's not the wrong person. Mali remembers.")])];
   if(id==="krerk")return [{n:"npc",who:"Khun Krerk",t:"Sirichai Gym, isn't it? I've read your camp's history. A small gym that refused to close. I like stories like that.",choice:[
       {t:"Thank you for putting on something this big",then:[{n:"npc",who:"Khun Krerk",t:"Don't thank me yet. Win one of the cups, then we'll have a proper talk."}]},
-      {t:"Why all four regions?",then:[{n:"npc",who:"Khun Krerk",t:"Good things don't all live in one place. I just want to see them stand on the same stage."}]}]}];
+      {t:"Why all four regions?",nk:1,then:[{n:"npc",who:"Khun Krerk",t:"Good things don't all live in one place. I just want to see them stand on the same stage."}]}]}];
   if(id==="pailin")return [C("pailin","happy","Your gym has a thirty-one percent chance at the first cup. …I rounded up for you.",{choice:[
-      {t:"And the other sixty-nine?",then:[C("pailin","happy","That is the part I want to watch you work out.")]},
+      {t:"And the other sixty-nine?",nk:1,then:[C("pailin","happy","That is the part I want to watch you work out.")]},
       {t:"Tablets can be wrong, you know",then:[C("pailin","pout","It can. It has been wrong twice this year… and both times it was your gym.")]}]})];
   return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
@@ -901,7 +901,7 @@ const lbBack=(f)=>LB_BACK[f.id]||[{n:"nar",t:`${f.name} is back from two weeks o
 function lbStart(G,id){const f=G.F[id];if(!f||lbBlock(G,f))return;const who=LB_GO[id]?id:"coach";
   playScene([...lbGo(f).map(x=>({l:"casual",...x})),{n:"nar",t:`Send ${f.name} away to train for 2 weeks?`,choice:[
     {t:`Go. The camp can wait (${fmt(LB_COST)})`,fx:G2=>{if(G2.cash<LB_COST)return;G2.cash-=LB_COST;sendAway(G2,id,2,"train");G2.F[id].lbTrip=1;G2.log.push(`${f.name} left camp for 2 weeks of training · paid ${fmt(LB_COST)}`);},then:[{n:who==="coach"?"coach":id,f:"happy",l:"casual",t:"See you in two weeks!"}]},
-    {t:"Not yet",then:[{n:"coach",t:"All right, no rush. Tell me when you're ready."}]}]}],()=>{save();render();},{bg:"camp",look:"casual"});}
+    {t:"Not yet",nk:1,then:[{n:"coach",t:"All right, no rush. Tell me when you're ready."}]}]}],()=>{save();render();},{bg:"camp",look:"casual"});}
 /* weekly: the homecoming, else the first time someone hits the ceiling Kru Daeng points it out */
 function lbWeek(G,done){const R=roster(G).concat(Object.values(G.F).filter(f=>f.lbTrip&&f.camp==="player"&&!roster(G).includes(f)));
   const back=R.find(f=>f.lbTrip&&!isAway(G,f.id));
@@ -1076,7 +1076,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  {n:"nar",show:[{id:"npc:krerk"}],t:"The whole hall turns to look at you.",choice:[
    {t:"\"That wasn't a fight. That was hurting people who weren't ready.\"",then:[{n:"npc",who:"Khun Krerk",t:"The real world never waits for anyone to get ready. I learned that from that van."}]},
    {t:"\"If you want to know who's strongest, send your fighters to face our camp.\"",fx:G2=>{R.closeDare=1;},then:[{n:"npc",who:"Khun Krerk",t:"…That's exactly what I was hoping for, Manager."}]},
-   {t:"(Say nothing. Turn and lead the champions off the ring.)",then:[{n:"nar",show:[],t:"You turn your back on Mr. Krerk. The hall stays silent except for the footsteps of the Sirichai camp going down the steps."}]}]},
+   {t:"(Say nothing. Turn and lead the champions off the ring.)",nk:1,then:[{n:"nar",show:[],t:"You turn your back on Mr. Krerk. The hall stays silent except for the footsteps of the Sirichai camp going down the steps."}]}]},
  rin?{n:"rin",f:"angry",l:"fight",t:"If they'd signed, clause 14.3 would make every move they've ever thrown Naka's… Ladda wouldn't have to guess a single punch."}:{n:"coach",t:"If they'd signed, every move they've ever thrown would belong to Naka. Ladda wouldn't have to guess a single punch."},
  {n:"alicia",f:"sad",l:"fight",t:rin?"If Rin and your camp hadn't read that contract for me… I'd be standing next to him by now.":"If it weren't for your camp… I'd be standing next to him by now."},
  {n:"nar",show:[{id:"lada",l:"casual",f:"sad"}],t:"Ladda pulls her hood over her head, and the smile vanishes like someone flipped a switch. As she passes you, her blue eye looks down, and she speaks so quietly you can barely hear."},
@@ -2118,7 +2118,7 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
     let pick=null;
     playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`Off-schedule fight, bout ${i+1}/${N} · who steps in?`,choice:[
       ...riders.slice(0,4).map(f=>({t:`Send ${f.name} (fatigue ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-      {t:"Back off for now, come back another time",then:[{n:"nar",t:"The camp backs off to the van, the thugs' laughter following them out."}]}]}],()=>{
+      {t:"Back off for now, come back another time",nk:1,then:[{n:"nar",t:"The camp backs off to the van, the thugs' laughter following them out."}]}]}],()=>{
       if(!pick){fin(false);return;}
       (T.sideFought=T.sideFought||[]).push(pick);const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`side_${r}_${T.abs}_${i}`);
       const b={id:`rgs${T.abs}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:X.ring,title:X.title};

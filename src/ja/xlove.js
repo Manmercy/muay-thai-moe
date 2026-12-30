@@ -27,7 +27,7 @@ function xlHangHTML(id){const f=G.F[id],D=XL_DATE[id],i=f.xlDate||0;const nx=i<D
   return `<h2>一緒に過ごす：${esc(f.name)}</h2><p class="meta">${id==="pailin"?"パイリンはバンコクにいる · チェンマイに来る時に約束しよう":"相手の都合に合わせて約束する"} · 今週の自由時間を使う</p>
    <div class="acts"><button class="actbtn hspot" data-act="xhanggo" data-id="${id}" ${G.freeUsed?"disabled":""}><b>${esc(nx)}</b><small>${i<D.length?`新しい場所 ${i+1}/${D.length}`:"無料"}</small></button></div>`;}
 function xlBreakAsk(id){const f=G.F[id];if(!xlLov(G,id))return;playScene([{n:"nar",t:`本当に別れる？ お相手：${f.name}さん`,choice:[
-    {t:"別れる",fx:G2=>xlBreak(G2,id),then:XL_BREAK[id]},{t:"今はやめておく",then:[{n:"nar",t:"スマホをしまう前に、「会いたい」とだけ打って送った"}]}]}],()=>{save();render();},{bg:"night",look:"casual"});}
+    {t:"別れる",fx:G2=>xlBreak(G2,id),then:XL_BREAK[id]},{t:"今はやめておく",nk:1,then:[{n:"nar",t:"スマホをしまう前に、「会いたい」とだけ打って送った"}]}]}],()=>{save();render();},{bg:"night",look:"casual"});}
 /* which heart scene is due (25 / 45 / 65 closeness, in order) */
 const xlHeartDue=(G,id,k)=>xlOn(G,id)&&!isAway(G,id)&&(G.F[id].bond||0)>=XL_HEART_AT[k]&&(k===0||G.seen["xlh_"+id+"_"+(k-1)])&&gameWeek(G)-(G.xlHeartAbs||-99)>=2;
 const XL_HEART_AT=[25,45,65];
@@ -581,7 +581,7 @@ EVENTS.push({id:"lv_single",look:"casual",bg:"camp",pri:40,when:G=>(G.season||1)
   for(const k of ["rin",...P.filter(x=>x!=="rin")])if(P.includes(k))out.push({n:k,f:k==="fah"?"pout":"happy",l:"casual",t:SG_MEET[k]});
   out.push(xN(`${G.F[g].name}が赤い布の腕章を差し出した。何色もの糸で刺繍してあり、少しずつ交代で縫ったのがよくわかる`),{n:g,f:"flustered",l:"casual",t:SG_GIFT[g]},
    {n:"nar",t:"どうする？",choice:[{t:"「じゃあ来年もよろしくね、みんな」",then:[xN("全員がいっせいに大きな声で返事をしたので、隣のおばさんがのぞきに来た")]},
-    {t:"すぐに腕章をつける",then:[xN("その場で腕章をつけると、糸が一本ほつれて出てきた。誰も、それが自分の縫ったところだとは認めなかった")]}]},
+    {t:"すぐに腕章をつける",nk:1,then:[xN("その場で腕章をつけると、糸が一本ほつれて出てきた。誰も、それが自分の縫ったところだとは認めなかった")]}]},
    {fx:G2=>{G2.flags.single1y=absWeek(G2);sgHere(G2).forEach(k=>add(G2,k,"bond",3));}},xN(`全員との親密度 +3 · 新しい称号： ${SG_T.t} · ${SG_T.d}`));return out;}}]});
 
 /* titles, perks and year-end lines for the three new routes */

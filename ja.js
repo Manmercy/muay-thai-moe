@@ -3147,7 +3147,7 @@ CHATTER.push(
  {id:"c_kati_jealous",need:G=>G.F.kati.bond>=30&&["mali","rin","fah","ploy"].some(id=>G.F[id].bond>=25),bg:"night",look:"casual",steps:[
   {n:"kati",f:"pout",t:G=>{const o=["mali","rin","fah","ploy"].filter(id=>G.F[id].bond>=25).sort((a,b)=>G.F[b].bond-G.F[a].bond)[0];return `昨日、出かけたって聞きました。相手は${G.F[o].name}…ですか。知りたくて聞いたんじゃないですよ、ただ聞いただけです`;}},
   {choice:[{t:"来週はきみと行こう",fx:G=>add(G,"kati","bond",3),then:[{n:"kati",f:"flustered",t:"…約束ですよ！ すっぽかしたらだめです！"}]},
-   {t:"ちょっとジムの用事でね",then:[{n:"kati",f:"pout",t:"ふーん… どんなジムの用事でビンスーを食べるんですか"}]}]}]},
+   {t:"ちょっとジムの用事でね",nk:1,then:[{n:"kati",f:"pout",t:"ふーん… どんなジムの用事でビンスーを食べるんですか"}]}]}]},
  {id:"c_rin_praise",need:G=>G.F.rin.camp==="player"&&G.F.rin.bond>=35,bg:"camp",look:"casual",steps:[
   {n:"rin",f:"happy",t:"今月の練習表、全部組み直しました。全員の疲労が12%減っています"},
   {choice:[{t:"すごいな。リンがいなかったらこのジムは潰れてる",fx:G=>add(G,"rin","bond",4),then:[{n:"rin",f:"flustered",t:"…大げさです。大げさに言う人は好きじゃありません。…でも今回は例外にします"}]},
@@ -3160,7 +3160,7 @@ CHATTER.push(
  {id:"c_ploy_shy",need:G=>G.F.ploy.met&&G.F.ploy.bond>=35,bg:"river",look:"casual",steps:[
   {n:"ploy",f:"happy",t:"後輩に厳しすぎるって言われる… 私、本当に厳しい？"},
   {choice:[{t:"厳しいけど、ジムで一番優しいお姉さんだ",fx:G=>add(G,"ploy","bond",4),then:[{n:"ploy",f:"flustered",t:"…人前でそういうこと言わないでね。どんな顔すればいいかわからなくなる"}]},
-   {t:"ちょっと厳しいかな",then:[{n:"ploy",f:"pout",t:"ちょっとってことは厳しいってことね… わかった"}]}]}]},
+   {t:"ちょっと厳しいかな",nk:1,then:[{n:"ploy",f:"pout",t:"ちょっとってことは厳しいってことね… わかった"}]}]}]},
  {id:"c_mali_tease",need:G=>G.F.mali.camp==="player"&&G.F.mali.bond>=35,bg:"food",look:"casual",steps:[
   {n:"mali",f:"flustered",t:"オーナーさん～ 次の試合に勝ったら、いつものカノムクロック屋に連れてってくださいね！ 約束ですよ！"},
   {choice:[{t:"いいよ。勝ったら2人で行こう",fx:G=>add(G,"mali","bond",4),then:[{n:"mali",f:"flustered",t:"2人で！ …あ、えっと、カノムクロックが食べられてうれしいって意味です！"}]},
@@ -3601,13 +3601,13 @@ const EVENTS=[
   {n:"kati",f:"flustered",l:"train",t:"わたしは大丈夫です！…でもサンドバッグが破れちゃいました。床が砂だらけです"},
   {n:"coach",t:G=>`道具の年季が入りすぎとるぞ、${ME(G)}。おまえさんより年上じゃ。新しい練習器具が入れば子どもらの上達もずっと早くなる。五段階全部強化すればジムの格が上がって、月謝も上がるぞ`},
   {choice:[{t:"ジム強化の画面を見に行く",fx:G=>{if(typeof UI!=="undefined"){UI.tab="camp";UI.csub="fac";}},then:[{n:"coach",t:"よし、まずは見ておけ。金を貯めて一つずつ買えばいい"}]},
-   {t:"とりあえずテープで直しておこう",then:[{n:"nar",t:"ガムテープ三巻は予想以上によく働いた…翌週までは"}]}]}]},
+   {t:"とりあえずテープで直しておこう",nk:1,then:[{n:"nar",t:"ガムテープ三巻は予想以上によく働いた…翌週までは"}]}]}]},
  {id:"up_full",look:"casual",when:G=>G.week>=10&&studentDemand(G)>studentCap(G)+2&&capWays(G)[0]==="講習場を広げる",bg:"camp",steps:[
   {n:"nar",t:"親子連れが朝からジムの前で待っている。男の子は頭より大きいピンクのグローブをはめている"},
   {n:"npc",who:"お母さん",t:"もういっぱいなんですか？この子、テレビに出てるお姉さんたちに習いたくて仕方ないんです"},
   {n:"coach",t:"習いたい人がうちの受け入れられる人数を超えとる。講習場を広げれば、毎週月謝が入ってくるぞ"},
   {choice:[{t:"講習場を見に行く",fx:G=>{if(typeof UI!=="undefined"){UI.tab="camp";UI.csub="fac";}},then:[{n:"nar",t:"ピンクのグローブの男の子は手を振って帰っていった。また来ると約束して"}]},
-   {t:"ごめんね、また今度ね",then:[{n:"nar",t:"男の子はうなずいたが、帰り道ずっとジムの門に向かってシャドーを打っていた"}]}]}]},
+   {t:"ごめんね、また今度ね",nk:1,then:[{n:"nar",t:"男の子はうなずいたが、帰り道ずっとジムの門に向かってシャドーを打っていた"}]}]}]},
  {id:"up_lv2",look:"casual",when:G=>G.week>=14&&campLevel(G)===1&&facTotal(G)>=3,bg:"gym",steps:[
   {n:"kati",f:"happy",l:"casual",t:G=>`${CALL(G,"kati")}、わたし数えてみたんです。あと${5-facTotal(G)}つ強化したら、うちのジムは「立ち直りつつあるジム」に昇格しますよ！`},
   {n:"coach",t:"昇格したぞ。月謝が二割上がって、習いたい人も増える。アシスタントコーチももう一人雇えるし、練習場も見栄えが良くなる"},
@@ -3633,7 +3633,7 @@ const EVENTS=[
   {n:"coach",t:"生き残る道は三つ。試合をもっと受けること、お寺の祭りの試合でもいい。手紙も見ておけ、受け取るだけの金が届いとることが多い。それから講習場を強化して、毎週月謝が入るようにすることだ"},
   {n:"coach",t:"もうひとつの道は金ヘルメットの借金だ…だが頼む、それだけはやめておけ。チャイじいさんが昔あいつらから借りて、利息でジムの半分を食われた"},
   {choice:[{t:"なんとかしてみせるよ。心配しないで",fx:G=>{G.F.kati.trust=Math.min(100,(G.F.kati.trust||0)+1);},then:[{n:"coach",t:"ワシは信じとる。チャイじいさんもな"}]},
-   {t:"クルーも借りたことがあるの？",then:[{n:"coach",t:"…一度だけな。カティが生まれたとき、出産費用が高くてな。三年かけて返した。カティには言うなよ"}]}]}]},
+   {t:"クルーも借りたことがあるの？",nk:1,then:[{n:"coach",t:"…一度だけな。カティが生まれたとき、出産費用が高くてな。三年かけて返した。カティには言うなよ"}]}]}]},
  {id:"fame20",look:"casual",when:G=>G.rep>=20,bg:"camp",steps:[
   {n:"nar",t:"ジムの前のテーブルに郡の新聞が置いてある。小さな見出し：「古豪シリチャイジム、再び息を吹き返す」"},
   {n:"kati",f:"happy",l:"casual",t:G=>`${CALL(G,"kati")}！うちが3面に載ってます、肥料の広告の隣です！`},
@@ -3934,9 +3934,9 @@ function valSteps(G){const P=partners(G),hard=(G.valCaught||0)>=1,drop=hard?25:1
   return [{n:"nar",bg:"camp",t:hard?"またバレンタインの年。みんなが一斉にあなたのところへ来た。でも今年は、誰も笑っていない":"2月14日、バレンタインデー。その夕方、あなたは約束していた…いくつもの約束を、同じ時間に、シリチャイジムの前で"},
     ...P.map(k=>({n:k,f:hard?"pout":"happy",l:"casual",t:vx(G,k,hard?VAL_AGAIN:VAL_GIFT)})),
     ...(hard?[]:[{n:"nar",t:`${P.map(k=>G.F[k].name).join(" ")}は顔を見合わせ、互いの手にあるものを見た`},...P.map(k=>({n:k,f:k==="mali"?"sad":"angry",l:"casual",t:VAL_CAUGHT[k]}))]),
-    {choice:[{t:"ごめん、悪いのは私だ",then:[{n:"nar",t:"誰も答えない。そのとき何よりも大きく聞こえたのは、コオロギの声だけだった"}]},
+    {choice:[{t:"ごめん、悪いのは私だ",nk:1,then:[{n:"nar",t:"誰も答えない。そのとき何よりも大きく聞こえたのは、コオロギの声だけだった"}]},
       {t:"本当にみんなのことが好きなんだ。誰もだましてない",fx:G2=>{G2.haremOK=true;for(const x of P)for(const y of P)if(x<y)addU(G2,x,y,10);},then:[...P.filter(k=>VAL_ALL[k]&&!isAway(G,k)).flatMap(k=>VAL_ALL[k].map(([f,t])=>({n:k,f,l:"casual",t}))),{n:"nar",t:"その夜は誰もあなたと口をきかなかった…でも、先に帰る人もいなかった"}]},
-      {t:"落ち着いて。まず説明させて",then:[{n:"nar",t:"一言も説明できないうちに、お菓子の袋が飛んできて顔に当たった"}]}]},
+      {t:"落ち着いて。まず説明させて",nk:1,then:[{n:"nar",t:"一言も説明できないうちに、お菓子の袋が飛んできて顔に当たった"}]}]},
     {fx:G2=>{P.forEach(k=>add(G2,k,"bond",-drop));G2.pairV=G2.pairV||{};for(const x of P)for(const y of P)if(x<y)G2.pairV[pairKey(x,y)]=(G2.pairV[pairKey(x,y)]||0)+1;G2.valAbs=absWeek(G2);G2.valFloor=Object.fromEntries(P.map(k=>[k,bondTot(G2.F[k])]));}},{n:"nar",t:`付き合っている全員との親密度 −${drop}`},
     ...(two.length>=2?ringSteps(G,two[0],two[1],hard):[{n:"nar",t:"誰もリングには上がらなかった。それぞれ黙って帰っていった。ケンカよりずっとつらかった"},{inject:G2=>runAway(G2,byBond[0],hard?3:2)}])];}
 const backDue=(G,id)=>{const f=G.F[id];return !!(f&&f.met&&f.awayAbs!=null&&!f.awayBack&&f.awayWhy!=="train"&&absWeek(G)>=f.awayAbs);}; /* v1.90: the limit-break trip has its own homecoming (region.js) */
@@ -6108,13 +6108,13 @@ EVENTS.push(
 const PC_GAP=[0,6,7,8],PC_DROP_GAP=11;
 function pcVisitSteps(G){const F=G.flags,kati=inCamp(G,"kati"),ploy=inCamp(G,"ploy");
   const V=[
-   ()=>[{n:"nar",bg:"market",t:"黄金虎の前の横断幕が丸ごと新しくなった。真ん中にペチャラーの大きな写真、その下に「黄金虎・キャプテン」"},
-     {n:"npc",who:"タオケー・スア",t:"（市場の真ん中で宣言して）誰が来ようが去ろうが関係ない！黄金虎にはペチャラー一人いれば十分だ！"},
-     {n:"nar",t:"ペチャラーはタオケーの隣に立ち、言われたとおりカメラに笑っている。でもバンテージを巻いた手は、関節が白くなるほど握りしめられていた"},
-     ...(kati?[{n:"kati",f:"sad",l:"casual",t:"ペチャラーさん、全然笑えてないです…一年目のプロイ先輩みたい"}]:[]),
-     ...(ploy?[{n:"ploy",f:"sad",l:"casual",t:"…あの横断幕には昔、私の顔があった。見た目よりずっと重いんだよ"}]:[]),
-     {choice:[{t:"イベントのあと、ペチャラーに冷たい水を届ける",then:[{n:"nar",t:"ペチャラーは水のボトルを受け取り、ボトルのシリチャイジムのロゴを長いこと見つめてから、タオケーが振り向く前に急いでグローブのバッグに隠した"},{n:"npc",who:"ペッチャラー",t:"…ありがとう。誰にも言わないで"}]},
-       {t:"放っておく。あっちのジムのことだ",then:[{n:"coach",t:"それでいい。ジムはジムだ…だがワシはあの子の顔を覚えたぞ"}]}]}],
+   ()=>[{n:"nar",bg:"market",t:"真昼。タオケー・スアが市場の真ん中で新しい看板のお披露目をしている。一面ペチャラーの写真で、その下に「黄金虎・キャプテン」"},
+     {n:"npc",who:"タオケー・スア",t:"（マイクで）誰が来ようが去ろうが関係ない！黄金虎にはペチャラー一人いれば十分だ！"},
+     {n:"nar",t:"ペチャラーは炎天下で二時間近く、カメラに笑い続けている。顔は汗だくなのに、ジムの誰一人、水の一杯も差し出さない"},
+     ...(kati?[{n:"kati",f:"sad",l:"casual",t:"あの笑い方、見たことあります… 一年目のプロイ先輩とそっくりです"}]:[]),
+     ...(ploy?[{n:"ploy",f:"sad",l:"casual",t:"あの看板、前は私の顔だった… どのイベントでも、ああやって炎天下に立ってた。大丈夫かなんて、一度も聞かれなかったよ"}]:[]),
+     {choice:[{t:"ペチャラーに冷たい水を買っていく",mem:{ploy:"私があのジムにいた頃、こんなことをしてくれる人は一人もいなかった… ペチャラーの分も、ありがとう",kati:"ペチャラーさんが、お水を持ってきてくれた人がいるって話してくれました。誰なのか、すぐ分かりましたよ"},then:[{n:"nar",t:"ペチャラーは一気に飲み干すと、タオケーが振り向く前に空のボトルを急いでグローブのバッグに隠した"},{n:"npc",who:"ペッチャラー",t:"…ありがとう。誰にも言わないで"}]},
+       {t:"通り過ぎる。あっちのジムのことだ",nk:1,then:[{n:"coach",t:"それでいい。ジムはジムだ…だがワシはあの子の顔を覚えたぞ"}]}]}],
    ()=>kati&&[{n:"nar",bg:"camp",t:"夜明け前、ジムの裏の丘で、誰かが茂みの陰に隠れて小さなノートを持っている。金縁の黒い衣装が半分のぞいている"},
      {n:"kati",f:"surprised",l:"train",t:"ペチャラーさん！？わたしの練習をのぞきに来たんですか"},{n:"npc",who:"ペッチャラー",t:"タオケーに、あなたが何の練習をしてるか記録してこいって言われた"},
      {n:"kati",f:"happy",l:"train",t:"じゃあ下りてきて近くで見ればいいじゃないですか！丘の上からじゃ足が見えませんよ"},
@@ -6470,7 +6470,7 @@ Object.assign(CARDS,{
  g_fah_n2:{g:1,c:"fah",r:"N",t:"目覚まし時計三つ",bg:"night",steps:[{n:"nar",t:"ファーの部屋には目覚まし時計が三つ。五分ずつずらして、部屋の別々の隅に置いてある"},{n:"fah",f:"flustered",l:"casual",t:"ファーが起きられないわけじゃないからね！ファーはただ…時計の音が好きなの！…そんな目で見ないで！"}]},
  g_kati_r:{g:1,c:"kati",r:"R",t:"三足目のランニングシューズ",bg:"camp_day",steps:[{n:"nar",t:"朝五時半、カティが蛍光オレンジの新しいランニングシューズを履いて、ジムの前で待っていた"},{n:"kati",f:"happy",l:"train",t:"今年三足目なんです。最初の二足は底に穴が開いちゃって、お金を貯めてお店で一番いいのを買いました。マネージャー、一緒に走りましょう。たった五キロです"},{n:"nar",t:"三キロ目であなたは息が切れ始めた。カティは後ろ向きに走って待ちながら、メロディのない自作の応援歌を歌った"},{n:"kati",f:"flustered",l:"train",t:"ごめんなさい、みんなが毎日走ってるわけじゃないの忘れてました…じゃあ歩いて帰りましょう。帰り道におかゆ屋さんが開いてます"},{n:"nar",t:"おかゆ二杯。カティはこしょうをかけすぎて三回くしゃみをし、笑いすぎてスプーンを落とした"},{n:"kati",f:"happy",l:"train",t:"明日は四キロでいいです。ゆっくり走りますから…でも二度寝は禁止ですよ！"}]},
  g_mali_r:{g:1,c:"mali",r:"R",t:"ルークトゥンの舞台の人気者",bg:"fair",steps:[{n:"nar",t:"お寺の祭りでルークトゥンの歌のコンテストがある。マリはこっそり「マリ・シリチャイ門下」の名前で申しこんだ"},{n:"mali",f:"flustered",l:"casual",t:"一位なんて狙ってないですよ。たまには殴られないステージで歌ってみたいだけです…マネージャー、最前列に座ってくれますか。一人だけ見ていられるように"},{n:"nar",t:"一曲目、彼女は二番の歌詞を忘れたが、満面の笑みで最後までハミングで乗り切った。観客は演出だと思って拍手した"},{n:"npc",who:"お寺の祭りの司会者",t:"観客賞！マリちゃん、卓上扇風機を一台どうぞ！"},{n:"mali",f:"happy",l:"casual",t:"扇風機です！！練習室に置きますね。次は歌詞をちゃんと覚えます…それと、もっとゆっくりな曲にしてもらいます"}]},
- g_rin_r:{g:1,c:"rin",r:"R",t:"数えていなかったビアガーイ",bg:"temple",steps:[{n:"nar",t:"お寺の境内の木のテーブルにタイ将棋（マークルック）の盤が置いてある。小さな男の子がリンに勝負を挑んできた"},{n:"rin",f:"happy",l:"casual",t:"九歳で、馬から始める…興味深いです。本気でいきますよ、手加減なしです"},{n:"nar",t:"三十分が過ぎた。リンはまばたきもせずに盤を見つめ、男の子はもうアイスを二本食べ終えている"},{n:"rin",f:"flustered",l:"casual",t:"…負けました。三手先までの読みに入れていなかった、成った歩（ビアガーイ）で来られました"},{choice:[{t:"子どもに負けても恥じゃないと言う",then:[{n:"rin",f:"happy",l:"casual",t:"恥ではありません。でも彼の名前はメモしました。来週リベンジします…あなたも来てください。私が手加減していないことの証人として"}]},{t:"慰めにアイスを買いに行こうと誘う",then:[{n:"rin",f:"flustered",l:"casual",t:"アイスで考えるのが速くなるわけではありません…でもココナッツ味ならいいです。買ってくれた人のおかげでおいしいとは言いませんけど"}]}]}]},
+ g_rin_r:{g:1,c:"rin",r:"R",t:"数えていなかったビアガーイ",bg:"temple",steps:[{n:"nar",t:"お寺の境内の木のテーブルにタイ将棋（マークルック）の盤が置いてある。小さな男の子がリンに勝負を挑んできた"},{n:"rin",f:"happy",l:"casual",t:"九歳で、馬から始める…興味深いです。本気でいきますよ、手加減なしです"},{n:"nar",t:"三十分が過ぎた。リンはまばたきもせずに盤を見つめ、男の子はもうアイスを二本食べ終えている"},{n:"rin",f:"flustered",l:"casual",t:"…負けました。三手先までの読みに入れていなかった、成った歩（ビアガーイ）で来られました"},{choice:[{t:"子どもに負けても恥じゃないと言う",nk:1,then:[{n:"rin",f:"happy",l:"casual",t:"恥ではありません。でも彼の名前はメモしました。来週リベンジします…あなたも来てください。私が手加減していないことの証人として"}]},{t:"慰めにアイスを買いに行こうと誘う",then:[{n:"rin",f:"flustered",l:"casual",t:"アイスで考えるのが速くなるわけではありません…でもココナッツ味ならいいです。買ってくれた人のおかげでおいしいとは言いませんけど"}]}]}]},
  g_ploy_r:{g:1,c:"ploy",r:"R",t:"作りすぎたミルクティー",bg:"cafe",steps:[{n:"nar",t:"路地の入口のタピオカ屋がアルバイト募集の貼り紙を出している。プロイはいつになく長くそれを読んでいた"},{n:"ploy",f:"flustered",l:"casual",t:"私、ムエタイ以外の仕事をしたことないの…一日だけやらせて。普通の人ってどんな感じか知りたいだけ"},{n:"nar",t:"その午後、プロイはカップを振りすぎてふたが二回外れた。ボクサーだと気づいたお客さんの一人がツーショットを頼んできた"},{n:"ploy",f:"flustered",l:"casual",t:"店長に、ノックアウトするみたいにカップを振るねって言われた…でも今日の売り上げは今月最高だって"},{n:"ploy",f:"happy",l:"casual",t:"これは私が作ったやつ。甘さ控えめ、タピオカ多め…誰のためでもないよ。一杯作りすぎただけ"}]},
  g_fah_r:{g:1,c:"fah",r:"R",t:"クレーンゲームの虎",bg:"market",steps:[{n:"nar",t:"ショッピングモール前のクレーンゲーム。山の中に灰色の虎が一匹だけいる。ファーはもう十二枚コインを入れた"},{n:"fah",f:"pout",l:"casual",t:"この機械ずるい！持ち上げるときアームが弱くなるの、ファーにはわかる！…あと一枚だけ、本当に最後"},{choice:[{t:"自分にやらせてと言う",then:[{n:"nar",t:"あなたがボタンを一回押すと、アームはまるで機械がわざとそうしたかのように虎をつかみ上げた"},{n:"fah",f:"flustered",l:"casual",t:"…なんで！？ずるい！…でもこれもうファーのだからね、あげたんだから返してって言うの禁止！"}]},{t:"隣で応援する",then:[{n:"nar",t:"十三枚目、アームが虎のしっぽに引っかかって持ち上がった。ファーが跳び上がり、フロアじゅうの人が振り向いた"},{n:"fah",f:"happy",l:"casual",t:"見た！あきらめなければ取れるんだよ！名前は「ちびファー」…笑うの禁止！"}]}]}]},
  g_coach_n:{g:1,c:"coach",face:"coach_face",r:"N",t:"リモコンはどこへ",bg:"night",steps:[{n:"nar",t:"夜九時、クルー・デーンの声がジムじゅうに響き、みんなでテレビのリモコンを探すはめになった"},{n:"coach",t:"ドラマがあと五分で始まるんだ！誰かリモコン見てないか…ワシを見るな、ワシがなくしたんじゃない、勝手に歩いていったんだ"},{n:"nar",t:"結局、クルー・デーン自身のシャツのポケットから見つかった。誰も何も言えなかった"}]},
@@ -6489,7 +6489,7 @@ Object.assign(CARDS,{
  g_tani_r2:{g:1,gh:1,c:"tani",face:"npc_tani_smile",r:"R",t:"夜露の中の数字",bg:"camp_day",steps:[{n:"nar",t:"朝五時、クルー・デーンがバナナの茂みの前でうつむいて立っている。手には紙とペン"},{n:"coach",t:"いい数字を一つ頼む。半分はお寺に寄付する、約束だ"},TNC("smile","今朝のバナナの葉の夜露は…二、七…もう一つは覚えておらぬ。風で落ちてしもうた"),{n:"nar",t:"その回の当選番号は二、七、四。クルー・デーンが買ったのは二、七、九"},{n:"coach",t:"惜しい！次の回は朝四時から来るぞ"}]},
  g_tani_sr:{g:1,gh:2,c:"tani",face:"npc_tani_shy",r:"SR",t:"祠の屋根に降る雨音",bg:"night",steps:[{n:"nar",t:"祠が完成して最初の夜、小雨が降っている。ジムのみんなは眠り、ろうそくが一本だけ灯っている"},TNC("shy","わらわはバナナの皮の下で長く眠りすぎて、屋根にこんな雨音がすることを忘れておった"),TNC("neutral","…そなたが見張っておらずともよい。わらわはもうどこへも行かぬ。寝るがよい"),{n:"nar",t:"あなたが背を向けて戻ろうとすると、小さな声が追いかけてきた"},TNC("smile","明日…カノムトムを持ってきておくれ。三つでよい。わらわは食いしん坊ではないぞ")]},
  g_kati_gh:{g:1,gh:1,c:"kati",r:"N",t:"相棒のほうき",bg:"night",steps:[{n:"nar",t:"カティが夜のジムを見回っている。ココナッツの葉軸のほうきを、剣のように前に構えて"},{n:"kati",f:"flustered",l:"casual",t:"怖いわけじゃないですよ。このほうきは…クモの巣があったときのためです。大きいクモの巣"}]},
- g_mali_gh:{g:1,gh:1,c:"mali",r:"R",t:"夜中二時の毛布三枚",bg:"night",steps:[{n:"nar",t:"夜中の二時、マリがあなたの部屋のドアをノックした。毛布を三枚かぶって目しか出ていない"},{n:"mali",f:"flustered",l:"casual",t:"トイレが遠いんです…マネージャー、送ってもらえませんか。ドアの前で待っててくれるだけでいいんです。どこにも行っちゃだめですよ"},{n:"nar",t:"途中でバナナの葉がざわっと揺れ、マリは毛布ごとあなたの背中に飛びついた"},{n:"mali",f:"flustered",l:"casual",t:"今の風ですよね！風だって言ってください！"},{choice:[{t:"風だと言う",then:[{n:"mali",f:"happy",l:"casual",t:"風…そう、絶対風です。わかってましたよ（まだ背中から離れない）"}]},{t:"ターニー姉さんも送ってくれてるよと言う",then:[{n:"mali",f:"pout",l:"casual",t:"笑えないですよ！！…ありがとう、ターニー姉さん（小声で）"}]}]}]},
+ g_mali_gh:{g:1,gh:1,c:"mali",r:"R",t:"夜中二時の毛布三枚",bg:"night",steps:[{n:"nar",t:"夜中の二時、マリがあなたの部屋のドアをノックした。毛布を三枚かぶって目しか出ていない"},{n:"mali",f:"flustered",l:"casual",t:"トイレが遠いんです…マネージャー、送ってもらえませんか。ドアの前で待っててくれるだけでいいんです。どこにも行っちゃだめですよ"},{n:"nar",t:"途中でバナナの葉がざわっと揺れ、マリは毛布ごとあなたの背中に飛びついた"},{n:"mali",f:"flustered",l:"casual",t:"今の風ですよね！風だって言ってください！"},{choice:[{t:"風だと言う",nk:1,then:[{n:"mali",f:"happy",l:"casual",t:"風…そう、絶対風です。わかってましたよ（まだ背中から離れない）"}]},{t:"ターニー姉さんも送ってくれてるよと言う",then:[{n:"mali",f:"pout",l:"casual",t:"笑えないですよ！！…ありがとう、ターニー姉さん（小声で）"}]}]}]},
  g_rin_gh:{g:1,gh:1,c:"rin",r:"R",t:"1,283本目の動画",bg:"night",steps:[{n:"nar",t:"リンはバナナの茂みの周りに赤外線カメラを四台設置した。科学的に証拠を集めるつもりだ"},{n:"rin",f:"happy",l:"casual",t:"三晩で千二百八十四本の動画。全部分析しました"},{n:"nar",t:"どの動画も同じ茶トラ猫が通り過ぎるだけ。一本だけ映像が乱れ、カメラが勝手に向きを変えている"},{n:"rin",f:"flustered",l:"casual",t:"1,283本目は、まだ説明できません…ひとまず機器の不具合に分類しておきます。今夜はもう見返しません"}]},
  g_ploy_gh:{g:1,gh:1,c:"ploy",r:"N",t:"誰が数えてくれたの",bg:"night",steps:[{n:"nar",t:"夜中の一時、練習室にダンベルが床に当たる音。プロイが一人で持ち上げている"},{n:"ploy",f:"pout",l:"train",t:"五十回目から数えてくれる人がいた。女の声で、ジムの人じゃない…まあいいや。正確だったし、ちょうど百回"}]},
  g_fah_gh:{g:1,gh:1,c:"fah",r:"R",t:"クラスーに駆けっこを挑む",bg:"night",steps:[{n:"nar",t:"ファーは夕食の席で、今夜クラスー（首だけの女の幽霊）にジムの周りで駆けっこを挑むと宣言した"},{n:"fah",f:"happy",l:"casual",t:"ファーはジムで一番足が速いの！どんなおばけだって追いつけないよ！"},{n:"nar",t:"真夜中、ファーは人生で一番の速さで共用室に駆け戻ってきた"},{n:"fah",f:"flustered",l:"casual",t:"あ…あいつ浮いてる！走らなくていいの！ずるい！…ファー負けてないからね、水を取りに戻っただけ"}]},
@@ -6509,14 +6509,14 @@ Object.assign(CARDS,{
  g_by_sr:{g:1,xlg:1,c:"prod_B",r:"SR",t:"千回目",bg:"temple",steps:[gN("夜十時、誰もいないお寺の境内。バイヨックがたった一つの街灯の下で縄跳びをしている。縄が地面を打つ音が、飛び回る羽アリと同じリズムを刻む"),gT("happy","一日で一番好きな時間。誰も数えてくれないし、誰も勝たなくていい"),gT("flustered","…見ててもいい。でも声に出して数えるのは禁止。自分で数えるから"),gN("千回目で彼女は止まり、軽く息を切らしながら振り向いて笑った"),gT("happy","千回…今日の千回目は、見てくれた人がいた")]},
  g_pl_n:{g:1,xlg:1,c:"pailin",r:"N",t:"茶トラ猫のステッカー",bg:"cafe",steps:[gN("パイリンのタブレットの裏に、茶トラ猫のステッカーが一枚だけ、斜めに貼ってある"),gP("flustered","ナイトが貼ってくれたんです。私が怖く見えるのが十パーセント減るって…まだ効果は測定していません")]},
  g_pl_n2:{g:1,xlg:1,c:"pailin",r:"N",t:"正午前の三杯目",bg:"cafe",steps:[gN("パイリンは砂糖なしのアメリカーノ・トリプルショットを頼み、飲んだ時間をアプリに記録した"),gP("happy","一番集中できるのは一杯目の四十分後です…三杯目のあとは動悸がします。このデータは痛い思いをして手に入れました")]},
- g_pl_r:{g:1,xlg:1,c:"pailin",r:"R",t:"ラマ4世通りで四時間半",bg:"night",steps:[gN("パイリンからビデオ通話。背景には、ラマ4世通りにどこまでも連なる赤いテールランプ"),gP("pout","移動時間は四十分と計算していました。もう一時間半です。バンコクは誰のモデルも尊重しません"),{choice:[{t:"待っているあいだ、別の話をしようと誘う",then:[gN("車が動き出すまで、チェンマイのカオソーイの店の話をした"),gP("happy","…動き出しました。二十分も時計を見ませんでした。不思議です")]},{t:"降りてBTSに乗り換えたらと言う",then:[gP("flustered","ちょうどそうしようとしていたところです…あなたに言われたからじゃありません。でも、ありがとうございます")]}]}]},
+ g_pl_r:{g:1,xlg:1,c:"pailin",r:"R",t:"ラマ4世通りで四時間半",bg:"night",steps:[gN("パイリンからビデオ通話。背景には、ラマ4世通りにどこまでも連なる赤いテールランプ"),gP("pout","移動時間は四十分と計算していました。もう一時間半です。バンコクは誰のモデルも尊重しません"),{choice:[{t:"待っているあいだ、別の話をしようと誘う",then:[gN("車が動き出すまで、チェンマイのカオソーイの店の話をした"),gP("happy","…動き出しました。二十分も時計を見ませんでした。不思議です")]},{t:"降りてBTSに乗り換えたらと言う",nk:1,then:[gP("flustered","ちょうどそうしようとしていたところです…あなたに言われたからじゃありません。でも、ありがとうございます")]}]}]},
  g_pl_r2:{g:1,xlg:1,c:"pailin",r:"R",t:"対照群のサボテン",bg:"cafe",steps:[gN("パイリンがデスクの写真を送ってきた。サボテンが三鉢、名札と水やりの表がついている"),gP("happy","左がAlpha、右がBeta、真ん中は対照群で、一度も水をやっていません"),gP("sad","…対照群が一番よく育っています。人生を見直しているところです"),gN("続けてもう一行メッセージが届いた"),gP("flustered","サボテンを飼うなら、水のやりすぎに気をつけてください。ただ窓辺に置いておいてほしいだけのものもあるんです")]},
  g_pl_sr:{g:1,xlg:1,c:"pailin",r:"SR",t:"点滅する O",bg:"night",steps:[gN("夜九時、ベクタージムの前。電光看板の電球はすべて新しくなったが、O の文字だけがまだ点滅している"),gP("happy","みんなに看板ごと替えろと言われました。でも私は O だけ残させてもらったんです"),gP("flustered","点滅にリズムがなくて、どのモデルでも予測できません…考えがまとまらないとき、それを眺めるのが好きなんです"),gN("O の文字が一秒消えて、またついた"),gP("happy","ほら、まだいるでしょう…この文字の電気代は、私が自分で払っています")]},
  g_by_r3:{g:1,xlg:1,c:"prod_B",r:"R",t:"十二冊目のスケッチブック",bg:"camp",steps:[gN("バイヨックが茶色い表紙のスケッチブックを持ってリングの隅に座っている。鉛筆は短くなりすぎて、ペンのキャップを継ぎ足して使っている"),gB("happy","もう十二冊目。一冊目は九歳のとき、おばあちゃんが買ってくれた。家の壁じゅうに落書きしたから"),gN("スケッチブックにはジムの人たちしかいない。蹴っているカティ、笑っているマリ、ポケットに手を突っこんでいるクルー・デーン。どの絵もほんの数本の線なのに、見た瞬間に誰だかわかる"),gB("pout","人を描くなら、癖が見えるまで見なきゃいけない。カティは右の蹴りの前に、毎回左手を下げる。描き終わってから気づいた"),{choice:[{t:"自分の絵を見せて",then:[gN("最後のページはあなたの絵だった。リングの脇で腕を組み、ほんの少し眉をひそめている"),gB("flustered","…まだ終わってない。まだ見足りない")]},{t:"左手のことをカティに伝えに行かせる",then:[gB("happy","伝えた。カティが、手が下がってないところをもう一回描いてって…新しい絵のほうがいい")]}]}]},
  g_by_sr2:{g:1,xlg:1,c:"prod_B",r:"SSR",t:"ウィハーン・ラーイカムの壁",bg:"temple",steps:[gN("日曜の朝、プラシン寺のウィハーン・ラーイカム。バイヨックは古い壁画の前で正座していた。ひざの上にスケッチブック"),gB("happy","子どものころ、おばあちゃんが毎週ここに連れてきてくれた。おばあちゃんがお参りしてるあいだ、私は壁の絵を写してた"),gN("壁の人々は昔のラーンナーの装いで、腕や脚を上げたまま止まっている。踊っているようにも、技を繰り出そうとしているようにも見える"),gB("happy","私が最初に覚えた型は、リングからじゃなくてこの壁から来た。手が覚えるまで描き続けて、それから体が覚えた"),gB("flustered","みんな私のことを真似がうまいって言う…本当は、ほかの人より少し長く見てるだけ"),gN("彼女は一枚破って差し出した。隣に座るあなたの絵で、鉛筆を一度も離さずに一本の線で描いてある"),gB("happy","ちょうどあなたがあくびしたときに描き終わった…取っておいて。同じ人は二度描かないから")]},
  g_pl_r3:{g:1,xlg:1,c:"pailin",r:"R",t:"木曜夜八時のクラス",bg:"vector_lab",steps:[gN("ベクタージムに新しいクラスができた。教室の前の札には、パイリンの字で「女性のための護身術・無料」"),gP("happy","最初に申しこんでくれたのは、あの夜路地で会った女性です。友達をあと八人連れてきてくれました"),gP("flustered","誰かに勝つことを教えているんじゃありません。まず逃げ道を探すこと、まず相手の手を見ること、それから走ること…逃げ切れたら、それが勝ちなんです"),{choice:[{t:"僕もクラスに入りたい",then:[gP("happy","このクラスは女性限定です…でも練習台になりたいなら、木曜が空いていますよ")]},{t:"プロイはこのことを知ってるのかと聞く",then:[gP("pout","知っていますよ。プロイは毎週教室の前まで来て、毎週ただ通りかかったふりをするんです…妹は嘘が下手なんです")]}]}]},
  g_pl_sr2:{g:1,xlg:1,c:"pailin",r:"SSR",t:"サームヤーンの裏の路地",bg:"conv_night",steps:[gN("夜十一時、カフェからの帰り道。サームヤーンの裏の細い路地を歩いていたパイリンは、女性が「放して」と二度繰り返すのを聞いた"),gN("たった一つの街灯の下で、男四人が一人の女性を取り囲んでいる。真ん中の男が彼女のかばんをひったくろうとしていた"),gP("happy","四人。左は酔っている、真ん中がかばんを持っている、右の二人は足元がふらついている。逃げ道は私の背後…オーケーです"),gN("パイリンは歩み寄って間に立ち、会議の報告書を読み上げるような平坦な声で言った"),gP("happy","コンビニの前のカメラがこっちを向いています。もう一台は電柱の上。191には通報済みです。警察は四分で着きます。この四分を何に使いますか"),gN("真ん中の男が彼女の腕をつかもうとした。パイリンは半歩下がって体をひねり、あごにぴたりとひじを返した。男はゴミ箱の上に倒れこんだ"),gN("残りの三人が一斉に飛びかかってきた。十秒後、四人全員が路地の真ん中に積み重なっていた。パイリンはまだスマホを手から離してもいない"),gP("flustered","…一生タブレットに記録してきたあらゆるタイミングを、今夜初めて自分で試しました。二拍ずれました。モデルを修正しないと"),gN("パイリンはかばんを拾って返し、まだ震えている女性の肩に自分のジャケットをかけた"),gP("happy","もう大丈夫です。駅まで一緒に歩きましょう。私が車道側、あなたは内側を"),gN("パイリンのスマホが震えた。もう家に着いたかと尋ねるあなたからのメッセージだ"),gP("flustered","まだです…今夜は少し遅くなります。でも私は大丈夫")]},
- g_pl_sr3:{g:1,xlg:1,c:"pailin",r:"SR",t:"木曜の練習台",bg:"vector_lab",steps:[gN("木曜の夜八時。あなたはベクターの練習室の真ん中に立っている。全身パッド入りのミットスーツに、目のところしか開いていないヘッドギア"),gP("happy","みなさん、こちらが今日の練習台です。自分から志願してくれました。メッセージという証拠があります"),gN("生徒十人が一斉ににっこりした。最前列の肉団子売りのおばさんが一番大きく笑っている"),gP("happy","一つ目の技。手首をつかまれたら、親指の方向にひねって外して、押す…最初は軽く押してくださいね"),gN("軽く押した人は一人もいなかった。肉団子屋のおばさんが真っ先に、あなたを背負い投げでマットに叩きつけた"),{choice:[{t:"タイムを要求する",then:[gP("flustered","犯人はタイムをくれませんよ…でも私はあげます。十秒")]},{t:"立ち上がって練習を続けさせる",then:[gN("教室じゅうに拍手が響き、肉団子屋のおばさんが「この練習台、いいわね」と叫んだ"),gP("happy","記録しました。練習台は想定より三十パーセント頑丈でした")]}]},gN("クラスのあと、パイリンは水のボトルを差し出し、練習室の床のあなたの隣に座った"),gP("flustered","ありがとうございました。今日はみんな、クラスじゅう笑っていました…クラスを始めてから初めてです")]},
+ g_pl_sr3:{g:1,xlg:1,c:"pailin",r:"SR",t:"木曜の練習台",bg:"vector_lab",steps:[gN("木曜の夜八時。あなたはベクターの練習室の真ん中に立っている。全身パッド入りのミットスーツに、目のところしか開いていないヘッドギア"),gP("happy","みなさん、こちらが今日の練習台です。自分から志願してくれました。メッセージという証拠があります"),gN("生徒十人が一斉ににっこりした。最前列の肉団子売りのおばさんが一番大きく笑っている"),gP("happy","一つ目の技。手首をつかまれたら、親指の方向にひねって外して、押す…最初は軽く押してくださいね"),gN("軽く押した人は一人もいなかった。肉団子屋のおばさんが真っ先に、あなたを背負い投げでマットに叩きつけた"),{choice:[{t:"タイムを要求する",nk:1,then:[gP("flustered","犯人はタイムをくれませんよ…でも私はあげます。十秒")]},{t:"立ち上がって練習を続けさせる",then:[gN("教室じゅうに拍手が響き、肉団子屋のおばさんが「この練習台、いいわね」と叫んだ"),gP("happy","記録しました。練習台は想定より三十パーセント頑丈でした")]}]},gN("クラスのあと、パイリンは水のボトルを差し出し、練習室の床のあなたの隣に座った"),gP("flustered","ありがとうございました。今日はみんな、クラスじゅう笑っていました…クラスを始めてから初めてです")]},
  g_by_sr3:{g:1,xlg:1,c:"prod_B",r:"SR",t:"ジムの壁",bg:"camp",steps:[gN("土曜の朝。何年もペンキがはがれていたジムの裏の壁が、なめらかに磨き上げられていた。バイヨックが木のはしごの上に立ち、横にはペンキ缶が五つ"),gB("happy","クルー・デーンの許可はもらった。きれいにできなかったら、風水師に言われたとおりピンクで塗りつぶすって"),gN("三日後、壁には女子ボクサーたちが並んでいた。一人一人が、ジムの人なら一目で誰かわかる構えをとっている"),gB("pout","カティが、腕を一センチ短く描いたって。測った。短くない。練習しすぎて腕が伸びたんだ"),{choice:[{t:"なぜ自分を描かないのか聞く",then:[gB("flustered","来たばかりだから…このジムでの私の型がどれなのか、まだわからない")]},{t:"右の隅がまだ空いていると指さす",then:[gB("happy","まだ来ていない人のために空けてある。このジム、ずっと人が増え続けてるでしょ")]}]},gN("夕方、路地の子どもたちが壁を見に来て、一人ずつガードを真似して構えた"),gB("happy","ほらね、絵は人に教えられる。私もずっとそうやって学んできた")]}});
 const GACHA_COST=30,GACHA_PITY=30,DUST_OF={N:5,R:10,SR:25,SSR:60};
 function gachaPull(G){if((G.dust||0)<GACHA_COST)return null;G.dust-=GACHA_COST;G.pity=(G.pity||0)+1;G.cards=G.cards||{};
@@ -6584,7 +6584,7 @@ EVENTS.push(
 {id:"yt_intro_flood",annual:true,pri:2,look:"casual",bg:"camp",when:G=>ytKey(G)==="flood"&&G.week>=1,steps:[{"n": "nar", "t": "天気予報によると、今年の雨はどの年より激しいらしい。ジムの隣のおじさんは、年の初めから荷物を高いところに上げ始めた"},{n:"coach",t:G=>`うちのジムは地区で一番低い場所にある。水が来る年は真っ先にやられる。第14週ごろは気をつけろよ、${ME(G)}`},{"n": "kati", "f": "happy", "l": "casual", "t": "大丈夫です！おじいちゃんは水の中で練習させてくれて、脚の鍛錬にいいって言ってました…だまされてたのかもしれないけど"},{n:"nar",t:"🌊 洪水の年：雨季の第14〜16週は練習効果80%、生徒も半分しか来られない"}]},
 {id:"yt_flood_hit",annual:true,pri:3,look:"casual",bg:"camp",when:G=>ytIn(G,"flood"),steps:[{fx:G=>{const L=(G.fac&&G.fac.floodwall)||0;G.cash-=trbC(G,L>=2?1500:L>=1?3000:6000);if(L<2)G.disaster={name:"洪水",untilAbs:absWeek(G)+(L>=1?2:3),inc:.5};}},{"n": "nar", "t": "一晩でピン川があふれ、ジムはひざまで浸水した。サンドバッグはブイのように浮かび、闘鶏はリングに上がって不満そうに見下ろしている"},{n:"coach",t:G=>{const L=(G.fac&&G.fac.floodwall)||0;return L>=2?"今年の水は本当に激しかった。でもかさ上げした床がずいぶん助けてくれて、掃除代 "+trbB(G,1500)+" だけで済み、練習もほぼ普段どおりできた":L>=1?"土のう堤防で半分は防げた。修理代 "+trbB(G,3000)+"。この二週間、生徒は半分しか来られない":"修理代 "+trbB(G,6000)+"。この三週間は練習も思うようにできず、生徒も半分しか来られない";}},{"n": "kati", "f": "happy", "l": "casual", "t": "水を蹴る力がついたかもしれません！…あんまり慰めにならないですよね"}]},
 {id:"yt_flood_end",annual:true,pri:2,look:"casual",bg:"camp",when:G=>ytKey(G)==="flood"&&G.week>=17&&G.week<=19,steps:[{fx:G=>{roster(G).forEach(f=>f.morale=Math.min(100,f.morale+3));}},{"n": "nar", "t": "水が引くと、地区じゅうの人がほうきを持ってジムの掃除を手伝いに来た。みんなにもち米と揚げ豚を振る舞ってくれた人もいる"},{"n": "npc", "who": "シーおばさん・八百屋", "t": "去年、このジムの子たちがおばさんの野菜を水から運び出してくれたからね。今年はおばさんがお返しに手伝う番"},{n:"nar",t:"全員の士気 +3"}]},
-{id:"yt_intro_sponsor",annual:true,pri:2,look:"casual",bg:"camp",when:G=>ytKey(G)==="sponsor"&&G.week>=1,steps:[{"n": "nar", "t": "スーツ姿の男性がファイルを持ってワゴン車から降りてきた。新しいエナジードリンクのブランドから来たという"},{"n": "npc", "who": "「ひとふんばり」ブランドマネージャー", "t": "第40週まで週二千バーツお支払いします。トランクスにロゴをつけていただくだけ。第40週までにジムが8勝すれば、さらにボーナス二万をお出しします"},{choice:[{t:"オファーを受け、「ひとふんばり」のロゴをつける",fx:G=>{G.yt.acc=1;},then:[{"n": "kati", "f": "flustered", "l": "casual", "t": "ロゴ大きいですね…わたしの名前より大きいです"}]},{t:"丁重に断る",then:[{"n": "coach", "t": "それでいい。チャイじいさんのトランクスにロゴがついたことは一度もなかった"}]}]}]},
+{id:"yt_intro_sponsor",annual:true,pri:2,look:"casual",bg:"camp",when:G=>ytKey(G)==="sponsor"&&G.week>=1,steps:[{"n": "nar", "t": "スーツ姿の男性がファイルを持ってワゴン車から降りてきた。新しいエナジードリンクのブランドから来たという"},{"n": "npc", "who": "「ひとふんばり」ブランドマネージャー", "t": "第40週まで週二千バーツお支払いします。トランクスにロゴをつけていただくだけ。第40週までにジムが8勝すれば、さらにボーナス二万をお出しします"},{choice:[{t:"オファーを受け、「ひとふんばり」のロゴをつける",fx:G=>{G.yt.acc=1;},then:[{"n": "kati", "f": "flustered", "l": "casual", "t": "ロゴ大きいですね…わたしの名前より大きいです"}]},{t:"丁重に断る",nk:1,then:[{"n": "coach", "t": "それでいい。チャイじいさんのトランクスにロゴがついたことは一度もなかった"}]}]}]},
 {id:"yt_sponsor_end",annual:true,pri:2,look:"casual",bg:"camp",when:G=>ytKey(G)==="sponsor"&&G.yt.acc&&G.week>=41,steps:[{fx:G=>{const w=ytSponsorWins(G);G.yt.win=w;if(w>=8)G.cash+=20000;}},{n:"npc",who:"「ひとふんばり」ブランドマネージャー",t:G=>G.yt.win>=8?`今年ジムは ${G.yt.win} 勝！約束どおりボーナス二万です。来年またお話ししましょう`:`今年の勝利 ${G.yt.win!=null?G.yt.win:ytSponsorWins(G)} 勝、まだ八勝に届きませんでした。ボーナスは来年までお預けですね。一年間ロゴをつけてくれてありがとうございました`}]},
 {id:"yt_intro_pm25",annual:true,pri:2,look:"casual",bg:"camp",when:G=>ytKey(G)==="pm25"&&G.week>=1,steps:[{"n": "nar", "t": "年初のニュースによると、今年の乾季は山火事がひどくなりそうだ。煙害はいつもの年より早く来るだろう"},{"n": "coach", "t": "第37週から46週ごろ、煙が町全体を覆う。屋外の練習は効果が落ちる。金があれば、空気清浄機付きの屋内練習室が役に立つが、かなり高いぞ"},{n:"nar",t:"😷 PM2.5の年：第37〜46週は練習効果が落ちる。空気清浄の練習室はジム管理の画面にある"}]},
 {id:"yt_pm_start",annual:true,pri:2,look:"casual",bg:"camp",when:G=>ytIn(G,"pm25"),steps:[{"n": "nar", "t": "今朝はドイ・ステープが見えない。空は濁ったオレンジ色で、みんなマスクをして練習に来た"},{"n": "kati", "f": "pout", "l": "casual", "t": "息をすると焦げたごはんを食べてるみたいです…"},{n:"coach",t:G=>G.fac.airgym?"空気清浄の練習室があってよかった。中で思いきり練習できる":"しばらく軽めに練習しろ。村の人を手伝いたい者は、ジムの活動でマスクを配りに行っていいぞ"}]},
@@ -6727,7 +6727,7 @@ function doorWho(G){const ids=[...LOVE_IDS,...Object.keys((G.region&&G.region.jo
 function doorSteps(G){const id=doorWho(G);if(!id)return [];const f=G.F[id],two=twoFor(G,id);
   return [{n:"nar",t:`📱 メッセージ／${f.name}`},{n:id,f:"flustered",l:"casual",t:loveLine(LOVE_DOOR,G,id)},...(two?[{n:"nar",t:"⚠ あなたにはすでに恋人がいます。受け入れると二股になります"}]:[]),
     {n:"nar",t:"何と答える？",choice:[{t:two?"「私も同じ気持ち」（二股）":"「私も同じ気持ち」",fx:G2=>takeAny(G2,id),then:[{n:id,f:"happy",l:"casual",t:yesLine(G,id)}]},
-      {t:"「ごめん、気持ちは変わらない」",then:[{n:"nar",t:`${f.name}わかった、と短い返事が来て、それきりこの話はしなくなった · 気が変わったら、キャラクタータブから自分で伝えに行けます`}]}]},
+      {t:"「ごめん、気持ちは変わらない」",nk:1,then:[{n:"nar",t:`${f.name}わかった、と短い返事が来て、それきりこの話はしなくなった · 気が変わったら、キャラクタータブから自分で伝えに行けます`}]}]},
     {fx:G2=>{(G2.doorDone=G2.doorDone||{})[id]=1;if(G2.seen)delete G2.seen.lv_door;}}];}
 EVENTS.push({id:"lv_door",look:"casual",bg:"camp",pri:70,when:G=>!!doorWho(G),steps:[{inject:G=>doorSteps(G)}]});
 /* the button in the Characters tab */
@@ -6746,7 +6746,7 @@ function tellSteps(G,id){const f=G.F[id],two=twoFor(G,id),ready=tellReady(G,f);
     {n:"nar",t:typeof xlIs==="function"&&xlIs(id)?`${f.name}はまだ心の準備ができていない · ${G.tellAbs&&G.tellAbs[id]!=null&&!xlProofWon(G,id)?"まず、ジムとして彼女の挑戦にリングで勝つ必要がある":"最初はいつも準備ができていない。もう一度伝えてみよう"} · 再告白まであと ${XL_TELL_CD}週`:`${f.name}まだ心の準備ができていない · もっと親しくなる必要がある${!isChampLove(G,id)&&!(typeof xlIs==="function"&&xlIs(id))&&(f.trust||0)<40?` · 信頼 ${Math.floor(f.trust||0)}/40`:""}${isChampLove(G,id)&&(f.bond||0)>=75?" · 彼女にもう少し長くジムにいてもらおう":""} · 再告白まであと ${LOVE_TELL_CD}週`}];
   const spot=(typeof TELL_SPOT!=="undefined"&&TELL_SPOT[id])||"ジムの裏",open=[{n:"nar",t:`その夜、あなたは約束の場所へ向かった：${spot} · ${f.name}はもう先に待っていた`},{n:"nar",t:"あなたは素直に気持ちを伝えた"}];
   if(!ready)return [...open,...wait];
-  if(two)return [open[0],{n:"nar",t:"⚠ あなたにはすでに恋人がいます。伝えると二股になります",choice:[{t:"正直に伝える（二股）",then:[open[1],...yes]},{t:"伝えないでおく",then:[{n:"nar",t:"あなたは言葉を胸にしまい、代わりに練習の話をした"}]}]}];
+  if(two)return [open[0],{n:"nar",t:"⚠ あなたにはすでに恋人がいます。伝えると二股になります",choice:[{t:"正直に伝える（二股）",nk:1,then:[open[1],...yes]},{t:"伝えないでおく",nk:1,then:[{n:"nar",t:"あなたは言葉を胸にしまい、代わりに練習の話をした"}]}]}];
   return [...open,...yes];}
 function tellLove(id){const f=G.F[id],T=tellState(G,f);if(!T||!T.ok)return;save();playScene(tellSteps(G,id),()=>{save();render();},{bg:"night",look:"casual"});}
 /* v1.91.138 (Man): when a fighter is badly hurt, time together can be a visit to her at the hospital */
@@ -10210,7 +10210,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.598";
+const VERSION="1.91.599";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12570,7 +12570,7 @@ const CT_TRTIP={grit:"コツコツ練習を続けて空けないほど、試合�
  talent:"人より早く伸びる。大一番の前は思い切り練習させてやれ",tempo:"リズムを読むのがうまい。ポイントで負けていても、いつでも追いつける"};
 function coachTalkSteps(G){const r=mulberry32((gameWeek(G)*7919+(G.seed||1))>>>0)(),R=roster(G).filter(f=>!(typeof isAway==="function"&&isAway(G,f.id)));
   const intro=G=>`${ME(G)}、ちょっとこっちに来い。`,end=(f,lab,v)=>[{n:"me",mf:"normal",t:"わかりました、クルー"},
-    {choice:[{t:`${lab}（${f.name}`,fx:()=>{try{ACT.fighter({id:f.id,v});}catch(e){}},then:[{n:"coach",t:"よく見て、使いこなせよ"}]},{t:"またあとで見ます、クルー",then:[{n:"coach",t:"いいだろう。だが忘れるなよ。試合は誰も待っちゃくれん"}]}]}];
+    {choice:[{t:`${lab}（${f.name}`,fx:()=>{try{ACT.fighter({id:f.id,v});}catch(e){}},then:[{n:"coach",t:"よく見て、使いこなせよ"}]},{t:"またあとで見ます、クルー",nk:1,then:[{n:"coach",t:"いいだろう。だが忘れるなよ。試合は誰も待っちゃくれん"}]}]}];
   if(r>=.5&&r<.75){const C=R.filter(f=>TRAITS[f.id]&&traitOf(f));if(C.length){const f=C[Math.floor(r*997)%C.length],T=TRAITS[f.id].find(t=>t.id===traitOf(f))||TRAITS[f.id][0],lv=traitLv(f),k=Math.round(traitK(f)*100);
     G.coachTalkLast="tr:"+f.id;
     return [{n:"coach",t:G=>`${intro(G)}の潜在能力のことを${f.name}話しておきたい`},{n:"coach",t:`"${T.name}" ${T.desc}`},
@@ -12589,7 +12589,7 @@ function coachTalkSteps(G){const r=mulberry32((gameWeek(G)*7919+(G.seed||1))>>>0
    {n:"coach",t:`低い${Pn}練習「`},
    {n:"me",mf:P.d>2?"serious":"normal",t:`」を2、3週やらせて、上がるか見てみろ`},
    {choice:[{t:`わかりました、クルー。見てみます${f.name}`,fx:()=>{try{ACT.tab({v:"train"});}catch(e){}},then:[{n:"coach",t:"練習メニューを組みに行く"}]},
-            {t:"またあとで見ます、クルー",then:[{n:"coach",t:"いいだろう。だが忘れるなよ。試合は誰も待っちゃくれん"}]}]}];}
+            {t:"またあとで見ます、クルー",nk:1,then:[{n:"coach",t:"いいだろう。だが忘れるなよ。試合は誰も待っちゃくれん"}]}]}];}
 let CT_CACHE=null;
 EVENTS.push({id:"coach_talk",get steps(){const w=gameWeek(G)+":"+(G.seed||0);if(!CT_CACHE||CT_CACHE.w!==w)CT_CACHE={w,s:coachTalkSteps(G)};return CT_CACHE.s;},bg:"camp",pri:0,
   when:G=>G.week>=4&&gameWeek(G)-(G.coachTalkWk||0)>=4&&!G.ended&&roster(G).length>0&&typeof coachOn==="function"&&coachOn()&&!(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)});
@@ -12690,7 +12690,7 @@ function contestIntro(){const S=G.season||1,won=((G.contests||{})[S-1]||{}).rank
    nai(`今年のラッキーカラーは${yearColor(G).n}です。靴下もこの色にしてきましたが、点数には関係ありません`),
    {n:"coach",t:"庭は朝5時からわしが掃いた。このあと落ちた葉っぱは隣の家のもんだ"},
    nai("七か所を回り、各10点満点です。助手がすべて記録します。猫のことも"),
-   {choice:[{t:"どうぞごゆっくりご覧ください",then:[nai("では、入口のアーチから始めましょう")]},{t:"先に猫をリングから降ろしたい",then:[{n:"coach",t:"ほっとけ。あのリングは、わしらより先にあいつの寝床だ"},nai("猫で減点はしませんよ。始めましょう")]}]}];}
+   {choice:[{t:"どうぞごゆっくりご覧ください",then:[nai("では、入口のアーチから始めましょう")]},{t:"先に猫をリングから降ろしたい",nk:1,then:[{n:"coach",t:"ほっとけ。あのリングは、わしらより先にあいつの寝床だ"},nai("猫で減点はしませんよ。始めましょう")]}]}];}
 function contestHTML(){const S=G.season||1,R=(G.contests||{})[S];if(!R)return "";const yc=YEAR_COLORS.find(c=>c.k===R.color)||YEAR_COLORS[0],now=UI.ctSkip?" now":"";
   if(UI.modal.ph==="walk")return `<h2>年に一度の美しいジムコンテスト ${S}</h2><p class="meta">今年のラッキーカラー <b style="color:${yc.hex}">● ${yc.n}</b> 色の合う飾りは +2</p>
     <div class="cfxwrap ctwrap" data-act="contestskip" role="button" aria-label="シーンをスキップ"><canvas class="campcv" width="640" height="360" data-contest="walk"></canvas></div>
@@ -17133,7 +17133,7 @@ function chatWeekly(G){bondFade(G);const had={...(G.chatIn||{})};chatDeal(G);con
 const chatLen=f=>3+((f.bond||0)>=40?1:0)+((f.bond||0)>=70?1:0);
 const canChat=f=>!!(f&&f.met&&G.chatIn&&G.chatIn[f.id]&&!isAway(G,f.id));
 /* v1.91.75 (Man): champions have phones — what used to come as their personal letters arrives as chat messages (shown first next time the chat opens) */
-function chatNote(G,id,t){G.chatNote=G.chatNote||{};(G.chatNote[id]=G.chatNote[id]||[]).push(t);G.chatIn=G.chatIn||{};if(!G.chatIn[id])G.chatIn[id]=G.week;const f=G.F[id];if(f)f.met=true;}
+function chatNote(G,id,t,q){G.chatNote=G.chatNote||{};(G.chatNote[id]=G.chatNote[id]||[]).push(q?{t,q}:t);G.chatIn=G.chatIn||{};if(!G.chatIn[id])G.chatIn[id]=G.week;const f=G.F[id];if(f)f.met=true;}
 /* v1.89.11: you can always open a chat with someone you are seeing (the ⋯ menu holds "break up") */
 const canChatLov=f=>!!(f&&f.met&&isPartner(G,f.id)&&!isAway(G,f.id));
 /* v1.91.69 (Man): telling her how you feel lives in the chat — you text her to meet up, she names the place, the scene plays there */
@@ -17146,7 +17146,7 @@ const TELL_SPOT={kati:"練習場",mali:"ジムの裏の川辺",rin:"屋上",ploy
 function tellBtnHTML(f){const T=canChatTell(f)?tellState(G,f):null;if(!T)return "";return `<button class="btn ${T.ok?"gold":""} tellc" data-act="telldate" ${T.ok?"":"disabled"}>💌 ${T.ok?"呼び出して、気持ちを伝える":esc(T.why)}</button>`;}
 function chatOpen(id){const f=G.F[id];UI.lvMenu=false;if(f&&!canChat(f)&&(canChatLov(f)||canChatTell(f))){UI.chat={id,x:[],i:0,log:[],gain:0,typing:false,done:true,idle:true};UI.modal={type:"chat"};render();return;}if(!f||!canChat(f))return;f.lastTouch=absWeek(G);delete G.chatIn[id];
   {const N=(G.chatNote||{})[id];if(N&&N.length){delete G.chatNote[id];G.chatLastAbs=G.chatLastAbs||{};G.chatLastAbs[id]=gameWeek(G);if(G.region&&typeof rgTouch==="function")rgTouch(G,id);
-    const log=[];for(const n of N)for(const p0 of String(n).split(/\n\n+/)){const p=p0.trim().replace(/^(ป\.ล\.|P\.S\.)\s*/,"");if(p&&!/^(เรียน|ถึง|Dear |To )/.test(p)&&!/^[—–-]\s*\S+$/.test(p))log.push({w:"them",t:p});}
+    const log=[];for(const n of N){let q=n&&n.q;for(const p0 of String(n&&n.q?n.t:n).split(/\n\n+/)){const p=p0.trim().replace(/^(ป\.ล\.|P\.S\.)\s*/,"");if(p&&!/^(เรียน|ถึง|Dear |To )/.test(p)&&!/^[—–-]\s*\S+$/.test(p)){log.push({w:"them",t:p,...(q?{q}:{})});q=null;}}}
     UI.chat={id,x:[],i:0,log,gain:0,typing:false,done:true,note:true};UI.modal={type:"chat"};save();render();return;}}G.chatLast=G.chatLast||{};G.chatLast[id]=G.week;G.chatLastAbs=G.chatLastAbs||{};G.chatLastAbs[id]=gameWeek(G);const T=chatTopic(G,id);const again=!T.rep&&((G.chatSeen||{})[id]||[]).includes(T.id);
   G.chatSeen=G.chatSeen||{};G.chatSeen[id]=(G.chatSeen[id]||[]).filter(x=>x!==T.id).concat([T.id]);G.chatWk=G.chatWk||{};G.chatWk[id+":"+T.id]=G.week;G.chatWkAbs=G.chatWkAbs||{};G.chatWkAbs[id+":"+T.id]=gameWeek(G);
   const x=[...T.x];const ex=id==="ploy"&&inCamp(G,"ploy")?CHAT_X.ploy.slice(1):CHAT_X[id]||[];G.chatX=G.chatX||{};const xs=G.chatX[id]=G.chatX[id]||[];const extra=Math.min(1,chatLen(f)-3);for(let i=0;i<ex.length&&extra>0;i++)if(!xs.includes(i)&&(i===0||(f.bond||0)>=70)){x.push(ex[i]);xs.push(i);break;}
@@ -17159,8 +17159,10 @@ function chatPick(k){const C=UI.chat;if(!C||C.typing||C.i>=C.x.length)return;con
     else{C.done=true;G.chatLog=G.chatLog||{};G.chatLog[C.id]=(G.chatLog[C.id]||0)+1;save();}render();},800);}
 const CHAT_PX=pxIcon(["kkkkkkkkk.","kwwwwwwwk.","kwkwkwkwk.","kwwwwwwwk.","kkkwkkkkk.","..kk......"],{k:"#1b1230",w:"#f4f1ea"});
 const HEART_PX=pxIcon([".kk.kk.","krrkrrk","krwrrrk","krrrrrk",".krrrk.","..krk..","...k..."],{k:"#4a1020",r:"#ff4d6d",w:"#ffd0da"});
+/* v1.91.599: what she is writing about — how long ago, the line before your answer, your answer */
+function chatQuote(q){const n=Math.max(1,gameWeek(G)-(q.w||0));return `<span class="cquote"><small>${n}週前</small>${q.p&&q.p.t?`<span>${q.p.n?`<b>${esc(q.p.n)}</b> `:""}${esc(q.p.t)}</span>`:""}<span><b>あなた</b> ${esc(q.a||"")}</span></span>`;}
 function chatHTML(){const C=UI.chat;if(!C)return {body:"",foot:true};const f=G.F[C.id];
-  const msgs=C.log.map(m=>`<div class="cmsg ${m.w}">${m.w==="them"?`<img class="cav" src="${faceSrc(f.id,"happy","casual")}" alt="">`:""}<p>${esc(m.w==="them"&&typeof nameCall==="function"?nameCall(C.id,m.t):m.t)}${m.s===2?`<i class="chrt">${HEART_PX}</i>`:""}</p></div>`).join("");
+  const msgs=C.log.map(m=>`<div class="cmsg ${m.w}">${m.w==="them"?`<img class="cav" src="${faceSrc(f.id,"happy","casual")}" alt="">`:""}<p>${m.q?chatQuote(m.q):""}${esc(m.w==="them"&&typeof nameCall==="function"?nameCall(C.id,m.t):m.t)}${m.s===2?`<i class="chrt">${HEART_PX}</i>`:""}</p></div>`).join("");
   const e=!C.done&&!C.typing&&C.x[C.i];
   return {foot:false,body:`<div class="chatw px"><div class="chead"><img src="${faceSrc(f.id,"happy","casual")}" alt=""><span><b>${esc(f.name)}</b><small>${C.typing?"入力中…":"オンライン"}</small></span><span class="cbond">${HEART_PX}<b class="num">${Math.round(f.bond||0)}</b></span>${isPartner(G,f.id)?`<button class="chmore" data-act="lvmenu" aria-label="メニュー" aria-expanded="${!!UI.lvMenu}">⋯</button>`:""}${UI.lvMenu&&isPartner(G,f.id)?`<div class="cmenupop px"><button class="btn sm danger" data-act="lvask">${isLov(G,f.id)?"別れる":"契約を解除する"}</button></div>`:""}</div>
    <div class="cbody pxscroll" data-sk="chat">${msgs}${C.typing?`<div class="cmsg them typing"><img class="cav" src="${faceSrc(f.id,"happy","casual")}" alt=""><p><i></i><i></i><i></i></p></div>`:""}</div>
@@ -18028,7 +18030,7 @@ function xlHangHTML(id){const f=G.F[id],D=XL_DATE[id],i=f.xlDate||0;const nx=i<D
   return `<h2>一緒に過ごす：${esc(f.name)}</h2><p class="meta">${id==="pailin"?"パイリンはバンコクにいる · チェンマイに来る時に約束しよう":"相手の都合に合わせて約束する"} · 今週の自由時間を使う</p>
    <div class="acts"><button class="actbtn hspot" data-act="xhanggo" data-id="${id}" ${G.freeUsed?"disabled":""}><b>${esc(nx)}</b><small>${i<D.length?`新しい場所 ${i+1}/${D.length}`:"無料"}</small></button></div>`;}
 function xlBreakAsk(id){const f=G.F[id];if(!xlLov(G,id))return;playScene([{n:"nar",t:`本当に別れる？ お相手：${f.name}さん`,choice:[
-    {t:"別れる",fx:G2=>xlBreak(G2,id),then:XL_BREAK[id]},{t:"今はやめておく",then:[{n:"nar",t:"スマホをしまう前に、「会いたい」とだけ打って送った"}]}]}],()=>{save();render();},{bg:"night",look:"casual"});}
+    {t:"別れる",fx:G2=>xlBreak(G2,id),then:XL_BREAK[id]},{t:"今はやめておく",nk:1,then:[{n:"nar",t:"スマホをしまう前に、「会いたい」とだけ打って送った"}]}]}],()=>{save();render();},{bg:"night",look:"casual"});}
 /* which heart scene is due (25 / 45 / 65 closeness, in order) */
 const xlHeartDue=(G,id,k)=>xlOn(G,id)&&!isAway(G,id)&&(G.F[id].bond||0)>=XL_HEART_AT[k]&&(k===0||G.seen["xlh_"+id+"_"+(k-1)])&&gameWeek(G)-(G.xlHeartAbs||-99)>=2;
 const XL_HEART_AT=[25,45,65];
@@ -18582,7 +18584,7 @@ EVENTS.push({id:"lv_single",look:"casual",bg:"camp",pri:40,when:G=>(G.season||1)
   for(const k of ["rin",...P.filter(x=>x!=="rin")])if(P.includes(k))out.push({n:k,f:k==="fah"?"pout":"happy",l:"casual",t:SG_MEET[k]});
   out.push(xN(`${G.F[g].name}が赤い布の腕章を差し出した。何色もの糸で刺繍してあり、少しずつ交代で縫ったのがよくわかる`),{n:g,f:"flustered",l:"casual",t:SG_GIFT[g]},
    {n:"nar",t:"どうする？",choice:[{t:"「じゃあ来年もよろしくね、みんな」",then:[xN("全員がいっせいに大きな声で返事をしたので、隣のおばさんがのぞきに来た")]},
-    {t:"すぐに腕章をつける",then:[xN("その場で腕章をつけると、糸が一本ほつれて出てきた。誰も、それが自分の縫ったところだとは認めなかった")]}]},
+    {t:"すぐに腕章をつける",nk:1,then:[xN("その場で腕章をつけると、糸が一本ほつれて出てきた。誰も、それが自分の縫ったところだとは認めなかった")]}]},
    {fx:G2=>{G2.flags.single1y=absWeek(G2);sgHere(G2).forEach(k=>add(G2,k,"bond",3));}},xN(`全員との親密度 +3 · 新しい称号： ${SG_T.t} · ${SG_T.d}`));return out;}}]});
 
 /* titles, perks and year-end lines for the three new routes */
@@ -19599,9 +19601,9 @@ const MORNING=()=>({n:"nar",t:"― 次の日の朝 ―",bg:"camp",show:[]});
   /* year 2: the shrine quest — Luang Pho (old beat, now sq=1), the spot, the teak (camp action), Tani's test */
   if(S.sq===1&&gameWeek(G)-(S.sqAbs||0)>=1){S.sq=2;S.sqAbs=gameWeek(G);save();
     playScene([N("クルー・デーンは朝から巻き尺を持ってジムの周りを歩き、祠の場所を探している"),C("マネージャー、どこがいいと思う？家主にも聞かねえとな…"),
-     {choice:[{t:"バナナの木立の横、いちばん大きな木の下",then:[N("風もないのに、木立中の葉がそっと揺れた"),C("…今、うなずいたよな")]},
-      {t:"リングの横。毎日試合が見られるように",then:[N("クルー・デーンの巻き尺がひとりでにパチンと巻き戻り、指をしっかりはさんだ"),C("いてっ！…リングはやめておこう。バナナの木立の横だな")]},
-      {t:"台所の横。お供えが温かいうちに届くように",then:[N("台所から揚げバナナの匂いが漂ってきた。すると、鍋が一つひとりでにひっくり返った"),C("…台所には揚げバナナがある。気に入らねえだろうな。バナナの木立の横にしよう")]}]},
+     {choice:[{t:"バナナの木立の横、いちばん大きな木の下",nk:1,then:[N("風もないのに、木立中の葉がそっと揺れた"),C("…今、うなずいたよな")]},
+      {t:"リングの横。毎日試合が見られるように",nk:1,then:[N("クルー・デーンの巻き尺がひとりでにパチンと巻き戻り、指をしっかりはさんだ"),C("いてっ！…リングはやめておこう。バナナの木立の横だな")]},
+      {t:"台所の横。お供えが温かいうちに届くように",nk:1,then:[N("台所から揚げバナナの匂いが漂ってきた。すると、鍋が一つひとりでにひっくり返った"),C("…台所には揚げバナナがある。気に入らねえだろうな。バナナの木立の横にしよう")]}]},
      N("🏮 ナーン・ターニーの祠クエスト：場所が決まった ― 次の段階はプレーのチーク材を注文（ジム活動）")],done,{bg:"camp",look:"casual"});return true;}
   if(S.sq===3&&gameWeek(G)-(S.sqAbs||0)>=1){S.sqAbs=gameWeek(G);let ok=0;const Q=(_,o)=>({choice:o.map(([t,good,reply,img])=>({t,fx:()=>{if(good)ok++;},then:[TN(reply,img)]}))});save();
     ghPlay([N("チーク材がジムに届いた夜。夢の中で、ナーン・ターニーが材木の山の上に脚を組んで座っていた"),TN("わらわに家を建ててくれるのかえ…その前に、そなたがわらわをどれだけ知っておるか確かめるよ。三つ答えておくれ","angry_smile"),
@@ -19724,7 +19726,7 @@ for(const [k,v] of [["merit",6],["waikhru",10]]){const A=CAMP_ACTIONS[k];if(!A)c
   if(S.lowRun>=8&&gameWeek(G)-(S.nudge??-99)>=20){S.nudge=gameWeek(G);save();
     playScene([C("マネージャー…ジムの功徳のことで話がある"),C(`今のうちの功徳は残り ${S.merit}しかない。幽霊は月ごとに強くなるし、わしはお経で声が枯れた`),
       C("大きなタンブンじゃなくていい。朝の托鉢を一週おきにするだけで十分だ。三百バーツと安いしな。ワイクルーならもっといい"),C("ジム活動で見られるぞ。上のほうに 🪷 ジムの功徳のゲージがある"),
-      {choice:[{t:"わかりました、クルー",then:[C("よし！ワシは明日五時に起きて、お供えの買い物に行ってくる")]},{t:"ジムの功徳って何だっけ",then:GH_HELP(G)}]}],done,{bg:"camp",look:"casual"});return true;}
+      {choice:[{t:"わかりました、クルー",nk:1,then:[C("よし！ワシは明日五時に起きて、お供えの買い物に行ってくる")]},{t:"ジムの功徳って何だっけ",nk:1,then:GH_HELP(G)}]}],done,{bg:"camp",look:"casual"});return true;}
   return _s(done);};}
 const GH_WANDER=[["krasue","バーンポーンのクラスー娘","このジムには強い守り神がいるって聞いたわ。手合わせをお願い！"],["krahang","アユタヤのさすらいクラハン","三日三晩飛んできた…一ラウンド頼む。それと、飯も食わせてくれ"],
  ["mabong","コラートの暴走ピーマーボン","ヒヒーン！足が速いだけで戦えないなんて言ったのは誰だ。試してみろ！"],["phiphong","ウボンの若いピーポーン","くんくん…三つの県の向こうから、ここの発酵魚が匂ってきた。一試合と交換だ"]];
@@ -20831,7 +20833,7 @@ const MG_CALLS=[
  [4,G=>[...mgPhone,mgM("着いたならなんでお母さんに電話しないの。お母さん一晩じゅう待ってたのよ …ご飯は食べた？"),mgM("おじいちゃんのジムのことを片づけたら、早く帰ってきなさい。会社はそんなに休ませてくれないでしょう"),
    {n:"nar",t:"遠くからお父さんの声"},mgF("ジムの借金のことも聞いておけ。簡単に何かにサインするんじゃないぞ"),
    {n:"nar",t:"お母さんに何と答える？",choice:[{t:"「もう少しここにいたい」",then:[mgM("もう少しって何日よ …まあいいわ。体に気をつけて。厚い布団をかけなさい、チェンマイは寒いから")]},
-    {t:"「まだわからない」",then:[mgM("わからないってどういうこと …いいわ、ゆっくり考えなさい。でもお母さんにちょくちょく電話してね")]}]}]],
+    {t:"「まだわからない」",nk:1,then:[mgM("わからないってどういうこと …いいわ、ゆっくり考えなさい。でもお母さんにちょくちょく電話してね")]}]}]],
  [13,G=>[...mgPhone,mgM("会社辞めたの！？ニットおばさんから聞いたのよ。ニットおばさんは、あなたと同じビルで働いてる娘さんから聞いたって"),mgM("どうしてお父さんとお母さんに相談しなかったの"),
    {n:"nar",t:"少し沈黙があって、お父さんの声が電話に近づいてきた"},mgF("…社会保険はどうした。自分で払い続ける手続きはしたのか"),
    {n:"nar",t:"（父は理由を聞かなかった。社会保険のことだけ聞いた）"}]],
@@ -20846,7 +20848,7 @@ const MG_CALLS=[
  [51,G=>[{n:"nar",t:"大晦日の夜、街の花火の音がジムまで届く。カウントダウンのちょうどそのとき、電話が鳴った"},
    {n:"nar",t:"今度、最初に話したのは母ではなかった"},mgF("…正月は帰ってくるのか"),
    {n:"nar",t:"お父さんに何と答える？",choice:[{t:"「今年はジムでお祝いしたい」",then:[mgF("うむ"),{n:"nar",t:"長い沈黙。電話が切れたかと思うほどだった"},mgF("…じいさんに手を合わせておいてくれ")]},
-    {t:"「まだ考えてない」",then:[mgF("考えなくていい。来ないなら来なくていい。聞いただけだ"),mgM("（電話を奪って）お父さんはね、会いたいって意味よ")]}]}]],
+    {t:"「まだ考えてない」",nk:1,then:[mgF("考えなくていい。来ないなら来なくていい。聞いただけだ"),mgM("（電話を奪って）お父さんはね、会いたいって意味よ")]}]}]],
  [62,G=>[...mgPhone,mgM("家のあなたの部屋、まだ片づけてないの。シーツは毎月洗ってるわ"),mgM("帰ってこいって意味じゃないのよ …まだあるって言いたいだけ")]],
  [76,G=>[...mgPhone,mgM("ナムプリック・ナロックと肉でんぶを郵便で送ったわ。2箱。小さい箱はあなたの、大きい箱は子どもたちで分けて"),mgM("…それで、自分のお給料はいくらなの。ジムはあなたに払えてるの？"),
    {n:"nar",t:"何と答える？",choice:[{t:"正直に、会社より少ないけれど暮らしていけると話す",then:[mgM("…暮らしていけるならそれでいいの。お金がほしいんじゃない。あなたが困ってないか知りたいだけ")]},
@@ -21762,7 +21764,7 @@ EVENTS.push(
      {n:"ploy",l:"casual",t:"ファイルは置いていって。読むから。でも、今日じゃない"}])},
    {t:"「プロイの膝なら、このジムがずっと守ってきたよ」",then:vecThen(2,[{n:"pailin",f:"happy",t:"何で守るんですか。冷たいタオルと、塗り薬ですか"},
      {n:"nar",t:"プロイは拳を強く握った。それでも、何も言い返さなかった"}])},
-   {t:"先にファイルを読ませてもらう",then:vecThen(-4,[{n:"pailin",f:"happy",t:"少なくとも、マネージャーさんは数字が読めるようですね"},
+   {t:"先にファイルを読ませてもらう",nk:1,then:vecThen(-4,[{n:"pailin",f:"happy",t:"少なくとも、マネージャーさんは数字が読めるようですね"},
      {n:"nar",t:"プロイはあなたの手のファイルを必要以上に長く見つめ、それから先にジムへ入っていった"}])}]},
   {n:"nar",t:"パイリンは車に乗って去った。紫のファイルはジムの前のベンチに置かれたまま。その夜、プロイの部屋の明かりは二時までついていた"},
   {n:"nar",t:"翌週、ベクターは県のリングの一年分に出場登録した。Aクラスのナイトと、Bクラスのヴェガも連れて。スカウトのメーサーは、ムエタイ市場中に名刺を配り歩いた"}]},
@@ -21891,7 +21893,7 @@ EVENTS.push(
      {n:"npc",who:"プロイの母",t:"娘の試合は、もう何年も見てないの。心臓が持たなくて"},{n:"npc",who:"プロイの母",t:"…でも、あの子が自分で戦いたくて戦う試合があったら、一番前に座るわ"}])},
    {t:"プロイは実家よりここのほうが幸せだと伝える",then:vecThen(-4,[
      {n:"npc",who:"プロイの母",t:"…わかってる。言わなくてもいいのよ"},{n:"nar",t:"お母さんは停留所のほうへ引き返していった。お茶の水筒は手に持ったまま、誰にも預けなかった"}])},
-   {t:"お母さんが静かに見ているのを、そのままにしておく",then:vecThen(3,[{n:"nar",t:"お母さんは子どもたちが全員帰るまで見ていて、お茶の水筒を守衛所に預けた。娘には一言も声をかけずに"}])}]}]},
+   {t:"お母さんが静かに見ているのを、そのままにしておく",nk:1,then:vecThen(3,[{n:"nar",t:"お母さんは子どもたちが全員帰るまで見ていて、お茶の水筒を守衛所に預けた。娘には一言も声をかけずに"}])}]}]},
 
  /* 9 · Pailin calls it: the sisters fight in Korat (week 33) */
  {id:"vec_final",pri:5,look:"casual",bg:"camp",when:G=>vecOn(G)&&vecGap(G,"vec_mom",33)&&!G.vec.finOn&&absWeek(G)>=(G.vec.finNext||0)&&!!vecWeek(G,"ploy","pailin",48)&&vecAv(G,"ploy")&&!!G.F.pailin,steps:[{inject:G=>vecFinalSteps(G)}]},
@@ -23459,7 +23461,7 @@ function xmasFinale(G){const L=xmasOf(G),W=xmasWalkers(G),med=XG_TIERS.slice().r
   S.push(XC("それからワシのは…（服の中から古いサンタ帽を出して）後ろにジムの名前を縫いつけておいた。来年はワシの代わりにお前がかぶれ"),
    {choice:[{t:"みんなありがとう。来年もまた一緒にサンタをやろう",then:[XL(W.includes("fah")?"fah":W[0]||"kati","happy","約束だからね！破った人はクルー・デーンのひげをつけるのよ！")]},
     {t:"（プレゼントをぎゅっと抱きしめて）…言葉が出てこない",then:[XL(W.includes("mali")?"mali":W[0]||"kati","happy","言わなくてもいいですよ～。マネージャーの顔に全部書いてあります")]},
-    {t:"待って、誰にもプレゼントを用意してない！",then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","いいんです…今年はもう、マネージャーからたくさんもらいましたから")]}]},
+    {t:"待って、誰にもプレゼントを用意してない！",nk:1,then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","いいんです…今年はもう、マネージャーからたくさんもらいましたから")]}]},
    ...xfinPhoto(G,W),...xfinMoment(G,W),
    XN("みんなで飾ったプルメリア・ホーリーの木は、その夜からジムの広場の真ん中に置かれた"),
    XN(`🎄 ジムの飾りを獲得「${CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]].name}」 · プレゼントをくれた全員との親密度 +3`));
@@ -31489,6 +31491,8 @@ const KHY={on:0,off:0,h:42},KH_SAY={0:["何見てんの、練習中！","この�
    Counted in the code: 759 decision points, 190 where no answer did anything and 87 where every answer did the same. Three layers:
    1 after any answer one short line says what it did — read off the camp before and after, so it can never say more than what happened
    2 an answer with no effect is remembered: weeks later she writes about it in her own words (one letter in the chat at a time)
+     v1.91.599 (Man: "what is this? I'm lost"): the words on the button used to be put in her mouth as if you had said them. Now her message carries a quote, like a reply in a chat app:
+     how long ago, the last line before the answer, and what you chose. An answer may bring its own line for her (mem:{id:"…"}); nk:1 = nothing to look back on (putting it off, saying no)
    3 at the turning points the answers now pull in different directions, and what each one costs and gives is written on the button
    The numbers are small on purpose (a few points of morale, tiredness or experience); no bout rule is touched. */
 const CHX_L={b:"親密度",t:"信頼",m:"士気",f:"疲労",x:"経験"};
@@ -31501,23 +31505,26 @@ function chxDiff(G,A,B,max){const out=[],P=[];if(Math.abs(B.c-A.c)>=1)out.push(`
   const same=P.length>=3&&new Set(P.map(p=>p[1].join())).size===1;if(same)out.push(`${"みんな"} ${P[0][1].slice(0,2).join(" · ")}`);else P.sort((a,b)=>b[1].length-a[1].length).forEach(([id,L])=>out.push(`${G.F[id].name} ${L.slice(0,P.length>1?1:2).join(" · ")}`));return out.slice(0,max||3).join(" · ");}
 const CHX_NUM=/[+−-]\s?฿?\d|฿\s?\d/;
 let CHX_A=null;
-function chxBefore(){try{CHX_A=chxSnap(G);}catch(e){CHX_A=null;}}
+/* the last thing said before the answer, so the quote makes sense weeks later */
+function chxPrev(S){try{for(let j=S.i-1;j>=0&&j>S.i-6;j--){const s=S.steps[j];if(!s||s.choice||!("t" in s))continue;const t=String(val(s.t)||"").replace(/\s+/g," ").trim();if(!t)continue;const n=s.who||(G.F[s.n]?G.F[s.n].name:s.n==="coach"&&typeof coachNm==="function"?coachNm():"");return {n:String(val(n)||""),t:t.length>72?t.slice(0,70).replace(/\s\S*$/,"")+"…":t};}}catch(e){}return null;}
+let CHX_P=null;
+function chxBefore(){try{CHX_P=UI.scene?chxPrev(UI.scene):null;CHX_A=chxSnap(G);}catch(e){CHX_A=null;}}
 function chxAfter(S,c){const A=CHX_A;CHX_A=null;if(!A||!S||!G)return;try{const t=String(val(c.t)||""),D=chxDiff(G,A,chxSnap(G));if(D){if(CHX_NUM.test(t)&&/\(/.test(t))return;const nx=(c.then||[]).find(x=>x&&x.n==="nar");if(nx&&CHX_NUM.test(String(val(nx.t)||"")))return;chxSay(D);return;}
-  if(!c.fx)chxKeep(S,t);}catch(e){console.warn("choice",e);}}
+  if(!c.fx&&!c.nk)chxKeep(S,t,c.mem);}catch(e){console.warn("choice",e);}}
 function chxSay(t,k){if(typeof document==="undefined")return;document.querySelectorAll(".chxs").forEach(e=>e.remove());const b=document.querySelector(".vn .vbox"),e=document.createElement("div");e.className="chxs"+(k?" mem":"");e.setAttribute("role","status");e.textContent=t;const y=b?b.getBoundingClientRect().top:innerHeight*.66;e.style.top=Math.round(y-46)+"px";document.body.appendChild(e);AU.sfx&&AU.sfx(k?"tick":"whrise4");
   if(typeof mcAnim==="function"&&!mcRM()){const a=mcAnim(e,[{translate:"-50% 14px",opacity:0,scale:".9"},{translate:"-50% -3px",opacity:1,scale:"1.04",offset:.09},{translate:"-50% 0",opacity:1,scale:"1",offset:.14},{translate:"-50% 0",opacity:1,offset:.86},{translate:"-50% -10px",opacity:0}],{duration:2300,fill:"forwards"});if(a){a.onfinish=()=>e.remove();return;}}setTimeout(()=>e.remove(),2300);}
 /* ---------- 2 she remembers ---------- */
 const CHX_MEM={
- kati:["あの日マネージャーが選んだ「{a}」、まだ考えてます…なんでもないです、言いたかっただけで","今朝走っていて「{a}」を思い出したら、気づけば一キロも余分に走ってました！"],
- mali:["マネージャー、「{a}」のこと覚えてますか？お母さんに話したら大笑いでした〜","さっきコンロの前で一人で笑っちゃいました。「{a}」を思い出して、カノムクロックを二つ焦がしました〜"],
- rin:["あの日のことは記録しました。一行だけ、「{a}」…普段、ムエタイ以外のことは書かないんですよ","過去の記録を見直しました。「{a}」は七回読み返されています。読んだのは私です"],
- ploy:["この前の…「{a}」。やっと意味が分かった。ありがと","なぜか今日、バンテージを巻きながら「{a}」を思い出した。いつもより早く巻けた"],
- fah:["ねえ！この前の「{a}」、まだ覚えてるからね。忘れたと思わないでよ！","「{a}」の話をおばあちゃんにしたら、いいマネージャーだねって…おばあちゃんが言ったの、あたしじゃないから！"],
- baibua:["あの日のこと、まだ覚えてます。「{a}」…毎晩、寝る前に思い出すんです"],tabtim:["「{a}」の話を父ちゃんにしたら、笑いすぎてケーンを落としてたよ！"],alicia:["I still remember「{a}」…不思議ね、こんな小さなことの方がベルトより長く残るなんて"],chaba:["「{a}」…まだ覚えてる。言っておくだけ"]};
+ kati:["あの日のこと、まだ考えちゃいます。…なんでもないんです。ただ、言いたくて","今朝走りながらこのことを思い出してたら、楽しくなって一キロも余分に走っちゃいました！"],
+ mali:["あの日のことをお母さんに話しました。どんなマネージャーさんなのって、質問攻めです〜","さっきコンロの前であの日のことを思い出してました。一人でにやにやしてたら、カノムクロックが二つ焦げちゃいました〜"],
+ rin:["あの日のことを一行だけ記録しました。普段、ムエタイ以外のことは書かないんですよ","過去の記録を見直しました。このページは七回開かれています …開いたのは私です"],
+ ploy:["あの日のこと… あなたが何を考えてたのか、やっと分かった。ありがと","今日バンテージを巻きながらこれを思い出したら、いつもより早く巻けた。なんでだろう"],
+ fah:["ねえ！あの日のこと、まだ覚えてるからね。忘れたと思わないでよ！","この話をおばあちゃんにしたら、いいマネージャーだねって…おばあちゃんが言ったの、あたしじゃないから！"],
+ baibua:["あの日のこと、まだ覚えてます …毎晩、寝る前に思い出すんです"],tabtim:["あの日のことを父ちゃんに話したら、もうモーラムの歌にしちゃったよ！"],alicia:["I still remember this …不思議ね、こんな小さなことの方がベルトより長く残るなんて"],chaba:["…あの日のこと、まだ覚えてる。言っておくだけ"]};
 const chxClean=t=>t.replace(/\s*\([^()]*\)\s*$/,"").replace(/^["“”']+|["“”']+$/g,"").trim();
-function chxKeep(S,t){const a=chxClean(t),who=[...(S.cast||[])].reverse().find(c=>CHX_MEM[c.id]);if((S.lookOf||{})[who&&who.id]==="kid")return;/* v1.91.593: what is said to the seven-year-olds of Children's Day is not kept for later */if(!who||!a||a.length<4||a.length>54||/^\(/.test(t)||G.casual)return;const L=G.said=(G.said||[]).filter(x=>x.id!==who.id||x.w<gameWeek(G)).slice(-7);L.push({id:who.id,a,w:gameWeek(G)});if(G.F[who.id])chxSay(`${G.F[who.id].name}${"はこのことを覚えています"}`,1);}
+function chxKeep(S,t,mem){const a=chxClean(t),who=[...(S.cast||[])].reverse().find(c=>CHX_MEM[c.id]);if((S.lookOf||{})[who&&who.id]==="kid")return;/* v1.91.593: what is said to the seven-year-olds of Children's Day is not kept for later */if(!who||!a||a.length<4||a.length>54||/^\(/.test(t)||G.casual)return;const L=G.said=(G.said||[]).filter(x=>x.id!==who.id||x.w<gameWeek(G)).slice(-7);const o={id:who.id,a,w:gameWeek(G)};if(CHX_P)o.p=CHX_P;if(mem&&mem[who.id])o.m=mem[who.id];L.push(o);if(G.F[who.id])chxSay(`${G.F[who.id].name}はこのことを覚えています`,1);}
 function chxWeekly(G){if(!G||G.casual||!(G.said||[]).length||typeof chatNote!=="function")return;const now=gameWeek(G);G.said=G.said.filter(x=>now-x.w<=16);if(now-(G.saidAt||-9)<3)return;const x=G.said.find(x=>now-x.w>=3&&G.F[x.id]&&(G.F[x.id].bond||0)>=8&&!isAway(G,x.id)&&!((G.chatNote||{})[x.id]||[]).length);if(!x)return;
-  G.said=G.said.filter(y=>y!==x);G.saidAt=now;const P=CHX_MEM[x.id],n=G.saidN=(G.saidN||0)+1;chatNote(G,x.id,P[n%P.length].replace("{a}",x.a));add(G,x.id,"bond",1);}
+  G.said=G.said.filter(y=>y!==x);G.saidAt=now;const P=CHX_MEM[x.id],n=G.saidN=(G.saidN||0)+1;chatNote(G,x.id,x.m||P[n%P.length],{w:x.w,a:x.a,p:x.p});add(G,x.id,"bond",1);}
 {const _c=chatWeekly;chatWeekly=function(g){const r=_c.apply(this,arguments);try{chxWeekly(g);}catch(e){}return r;};}
 /* ---------- 3 the turning points ---------- */
 /* [who, extra for the first answer, for the second …] — m morale · f tiredness · x experience · r reputation · all everybody's morale. An empty {} only gets its label: the effect was already there, nobody could see it */

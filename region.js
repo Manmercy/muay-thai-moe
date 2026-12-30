@@ -736,9 +736,9 @@ function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
     ...rgIf(rgIn(G,"mali"),[{n:"mali",with:"chaba",f:"surprised",l:"casual",t:"พี่ชบา!! พี่ชบาใช่ไหมคะ! มะลิเองไง มะลิตัวเล็กที่ไชยา!"},C("chaba","happy","…จำผิดคนแล้ว"),{n:"nar",t:"ชบาหันหลังเดินไป แต่มะลิทันเห็นว่าหูของเธอแดงไปถึงต้นคอ"},C("mali","sad","…ไม่ผิดคนหรอก มะลิจำได้")])];
   if(id==="krerk")return [{n:"npc",who:"คุณเกริก",t:"ค่ายศิริชัยใช่ไหมครับ ผมอ่านประวัติค่ายคุณแล้ว ค่ายเล็กที่ไม่ยอมปิด ผมชอบเรื่องแบบนี้",choice:[
       {t:"ขอบคุณที่จัดงานใหญ่ขนาดนี้",then:[{n:"npc",who:"คุณเกริก",t:"อย่าเพิ่งขอบคุณครับ ได้ถ้วยสักใบแล้วเราค่อยคุยกันยาว ๆ"}]},
-      {t:"ทำไมต้องไปถึงสี่ภาค",then:[{n:"npc",who:"คุณเกริก",t:"ของดีไม่ได้อยู่ที่เดียวครับ ผมแค่อยากเห็นมันมายืนอยู่บนเวทีเดียวกัน"}]}]}];
+      {t:"ทำไมต้องไปถึงสี่ภาค",nk:1,then:[{n:"npc",who:"คุณเกริก",t:"ของดีไม่ได้อยู่ที่เดียวครับ ผมแค่อยากเห็นมันมายืนอยู่บนเวทีเดียวกัน"}]}]}];
   if(id==="pailin")return [C("pailin","happy","ค่ายคุณมีโอกาสได้ถ้วยใบแรกสามสิบเอ็ดเปอร์เซ็นต์ค่ะ …ฉันปัดขึ้นให้แล้ว",{choice:[
-      {t:"แล้วอีกหกสิบเก้าล่ะ",then:[C("pailin","happy","คือส่วนที่ฉันอยากเห็นว่าคุณจะทำยังไงค่ะ")]},
+      {t:"แล้วอีกหกสิบเก้าล่ะ",nk:1,then:[C("pailin","happy","คือส่วนที่ฉันอยากเห็นว่าคุณจะทำยังไงค่ะ")]},
       {t:"แท็บเล็ตก็คิดผิดได้นะ",then:[C("pailin","pout","ได้ค่ะ ปีนี้ผิดไปสองครั้ง …ทั้งสองครั้งเป็นค่ายคุณ")]}]})];
   return [];}
 /* tr:1 = kept in the short gala of the try-it camp (trial.js) */
@@ -1186,7 +1186,7 @@ const lbBack=(f)=>LB_BACK[f.id]||[{n:"nar",t:`${f.name}กลับมาจา�
 function lbStart(G,id){const f=G.F[id];if(!f||lbBlock(G,f))return;const who=LB_GO[id]?id:"coach";
   playScene([...lbGo(f).map(x=>({l:"casual",...x})),{n:"nar",t:`ให้${f.name}ไปฝึกวิชา 2 สัปดาห์ไหม?`,choice:[
     {t:`ไปเถอะ ค่ายรอได้ (${fmt(LB_COST)})`,fx:G2=>{if(G2.cash<LB_COST)return;G2.cash-=LB_COST;sendAway(G2,id,2,"train");G2.F[id].lbTrip=1;G2.log.push(`${f.name}ออกไปฝึกวิชานอกค่าย 2 สัปดาห์ · จ่าย ${fmt(LB_COST)}`);},then:[{n:who==="coach"?"coach":id,f:"happy",l:"casual",t:"แล้วเจอกันอีกสองสัปดาห์!"}]},
-    {t:"ยังก่อน",then:[{n:"coach",t:"ได้ ครูไม่รีบ พร้อมเมื่อไรก็บอก"}]}]}],()=>{save();render();},{bg:"camp",look:"casual"});}
+    {t:"ยังก่อน",nk:1,then:[{n:"coach",t:"ได้ ครูไม่รีบ พร้อมเมื่อไรก็บอก"}]}]}],()=>{save();render();},{bg:"camp",look:"casual"});}
 /* weekly: the homecoming, else the first time someone hits the ceiling Kru Daeng points it out */
 function lbWeek(G,done){const R=roster(G).concat(Object.values(G.F).filter(f=>f.lbTrip&&f.camp==="player"&&!roster(G).includes(f)));
   const back=R.find(f=>f.lbTrip&&!isAway(G,f.id));
@@ -1361,7 +1361,7 @@ function rgClose(G){const R=G.region,fah=rgIn(G,"fah"),rin=rgIn(G,"rin"),kati=rg
  {n:"nar",show:[{id:"npc:krerk"}],t:"ทั้งห้องหันมามองคุณ",choice:[
    {t:"\"นี่ไม่ใช่การแข่ง นี่คือการทำร้ายคนที่ไม่ได้เตรียมตัว\"",then:[{n:"npc",who:"คุณเกริก",t:"โลกจริงไม่เคยรอให้ใครเตรียมตัวครับ ผมเรียนเรื่องนี้จากรถตู้คันนั้น"}]},
    {t:"\"อยากรู้ว่าใครแข็งที่สุด ก็ส่งนักมวยของคุณมาเจอค่ายเรา\"",fx:G2=>{R.closeDare=1;},then:[{n:"npc",who:"คุณเกริก",t:"…ผมก็หวังไว้แบบนั้นเหมือนกันครับ ผู้จัดการ"}]},
-   {t:"(ไม่ตอบ หันหลังพาแชมป์ลงจากเวที)",then:[{n:"nar",show:[],t:"คุณหันหลังให้คุณเกริก ทั้งห้องยังเงียบ มีแต่เสียงฝีเท้าของคนจากค่ายศิริชัยลงบันได"}]}]},
+   {t:"(ไม่ตอบ หันหลังพาแชมป์ลงจากเวที)",nk:1,then:[{n:"nar",show:[],t:"คุณหันหลังให้คุณเกริก ทั้งห้องยังเงียบ มีแต่เสียงฝีเท้าของคนจากค่ายศิริชัยลงบันได"}]}]},
  rin?{n:"rin",f:"angry",l:"fight",t:"ถ้าพวกเธอเซ็นไป ข้อ 14.3 ทุกท่าที่เคยชกจะเป็นของนาคา… ลดาไม่ต้องเดาเลยสักหมัด"}:{n:"coach",t:"ถ้าพวกเธอเซ็นไป ทุกท่าที่เคยชกจะเป็นของนาคา ลดาจะไม่ต้องเดาเลยสักหมัด"},
  {n:"alicia",f:"sad",l:"fight",t:rin?"ถ้าไม่ได้รินกับค่ายคุณช่วยอ่านสัญญา… ป่านนี้ฉันคงยืนอยู่ข้างเขาแล้ว":"ถ้าไม่ได้ค่ายคุณ… ป่านนี้ฉันคงยืนอยู่ข้างเขาแล้ว"},
  {n:"nar",show:[{id:"lada",l:"casual",f:"sad"}],t:"ลดาดึงฮู้ดคลุมหัว รอยยิ้มหายไปจากหน้าเหมือนมีคนปิดสวิตช์ ตอนเดินสวนคุณ ตาข้างฟ้ามองต่ำ แล้วพูดเสียงเบาจนแทบไม่ได้ยิน"},
@@ -2399,7 +2399,7 @@ const REGION={
     let pick=null;
     playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`ไฟต์นอกตาราง คู่ที่ ${i+1}/${N} · ส่งใครขึ้นชก?`,choice:[
       ...riders.slice(0,4).map(f=>({t:`ส่ง${f.name} (ล้า ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-      {t:"ถอยก่อน ค่อยมาใหม่",then:[{n:"nar",t:"ค่ายถอยกลับขึ้นรถ เสียงหัวเราะของนักเลงไล่หลังมา"}]}]}],()=>{
+      {t:"ถอยก่อน ค่อยมาใหม่",nk:1,then:[{n:"nar",t:"ค่ายถอยกลับขึ้นรถ เสียงหัวเราะของนักเลงไล่หลังมา"}]}]}],()=>{
       if(!pick){fin(false);return;}
       (T.sideFought=T.sideFought||[]).push(pick);const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`side_${r}_${T.abs}_${i}`);
       const b={id:`rgs${T.abs}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:X.ring,title:X.title};
@@ -6441,7 +6441,7 @@ function rfDue(G,T){const D=ROAD_DEST[T.dest],r=D&&D.r,X=RF_FOLK[r];if(!X||!rfFi
 const rfBelts=(G,r)=>Object.keys((G.region.belts||{})[r]||{}).length;
 const rfRide=(G,T)=>{const P=T.party||null;return roadRiders(G).filter(f=>CANON_IDS.includes(f.id)&&(!P||P.includes(f.id))&&!(f.injury>=1));};
 function rfRun(T,Q,done){const {r,X}=Q,S=rfSt(G);T.folkSeen=1;S.tried[r]=T.abs;const L=rfRide(G,T);if(!L.length){done();return;}rgTouch(G,X.cid);let pick=null;
-  playScene([...rfT(X.ask),rfN(`${X.name} · ชกโชว์สนุก ๆ ไม่เจ็บตัว ไม่นับสถิติ · ส่งใครดี?`,{choice:[...L.slice(0,4).map(f=>({t:`ส่ง${f.name}`,fx:()=>{pick=f.id;}})),{t:"คืนนี้ขอพักก่อน",then:[rfN("เสียงเพลงจากงานดังแว่วมาถึงห้องพักจนดึก")]}]})],()=>{
+  playScene([...rfT(X.ask),rfN(`${X.name} · ชกโชว์สนุก ๆ ไม่เจ็บตัว ไม่นับสถิติ · ส่งใครดี?`,{choice:[...L.slice(0,4).map(f=>({t:`ส่ง${f.name}`,fx:()=>{pick=f.id;}})),{t:"คืนนี้ขอพักก่อน",nk:1,then:[rfN("เสียงเพลงจากงานดังแว่วมาถึงห้องพักจนดึก")]}]})],()=>{
     if(!pick){save();done();return;}
     playScene(rfT(X.arr),()=>RF_GAME.open(r,pick,won=>rfAfter(T,r,X,pick,won,done)),{bg:X.sc==="pier"?"pier_south":"fair",look:"casual"});},{bg:REGION.hotelBg[r],look:"casual"});}
 function rfAfter(T,r,X,id,won,done){const S=rfSt(G),f=G.F[id];if(won)S.won[r]=1;for(const x of roadRiders(G))x.morale=Math.min(100,(x.morale||0)+(won?5:3));rgMeet(G,X.cid,won?2:1);add(G,id,"bond",won?2:1);save();
@@ -7293,7 +7293,7 @@ function dlRun(T,done){const p=T.dest,X=DL_STOP[p],L=dlRide(T),o={bg:X.bg,look:"
  playScene(X.in(L),()=>DL_GM()[X.game].open(r=>playScene(r.win?X.win:X.lose,()=>read(r.star),o),{me:L[0]||dlMe()}),o);}
 /* Kliang, number one of the camp: a real bout over three rounds, as strong as a local fighter of that week. Lose and climb in again, or leave the letter for the next visit */
 function dlBout(T,X,o,won,done){const P=T.party||null,riders=roster(G).filter(f=>(!P||P.includes(f.id))&&!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));if(!riders.length){playScene([dlN("วันนี้ไม่มีใครขึ้นชกไหว เกลี้ยงโบกมือให้ บอกว่าจะรออยู่ตรงนี้")],done,o);return;}
- let pick=null;playScene([dlN("ไฟต์สามยก ไม่นับสถิติ ไม่เสียเงิน · ส่งใครขึ้นชก?",{choice:[...riders.slice(0,5).map(f=>({t:`ส่ง${f.name} (ล้า ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),{t:"ไว้คราวหน้า",then:[dlS("เกลี้ยง","ฉันไม่ไปไหนหรอก ค่ายฉันชื่อ ส.รอนาน")]}]})],()=>{if(!pick){save();done();return;}
+ let pick=null;playScene([dlN("ไฟต์สามยก ไม่นับสถิติ ไม่เสียเงิน · ส่งใครขึ้นชก?",{choice:[...riders.slice(0,5).map(f=>({t:`ส่ง${f.name} (ล้า ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),{t:"ไว้คราวหน้า",nk:1,then:[dlS("เกลี้ยง","ฉันไม่ไปไหนหรอก ค่ายฉันชื่อ ส.รอนาน")]}]})],()=>{if(!pick){save();done();return;}
   const me=G.F[pick],inj=me.injury||0,R=G.region,n=R.dlBn=(R.dlBn||0)+1,opp=REGION.localOpp(G,"buriram",me,`dl${T.abs}_${n}`,1),f=G.F[opp];f.name="เกลี้ยง";f.full="เกลี้ยง ส.รอนาน";f.sprite="bald";(R.gc=R.gc||[]).push(opp);
   const b={id:`rgdl${T.abs}_${n}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r:"isan",side:1},bg:"bg_buriram_rail.webp",title:"เกลี้ยง เบอร์หนึ่งของค่าย ส.รอนาน"};
   openFight(b,()=>{me.injury=inj;const l=R.lastRes,res=l&&l.bid===b.id?l.res:null;save();if(res==="W")won();else playScene(X.lose,()=>dlBout(T,X,o,won,done),o);});},o);}
@@ -7328,7 +7328,7 @@ function dlWeek(G,done){const R=G.region,now=gameWeek(G);if(!R||G.casual||G.demo
  if(!q){if(R.trip||REGION.beltTotal(G)<1)return false;playScene(dlCall(),()=>{R.dl={s:1,got:{},w:{},last:now,v:0};save();done();},{bg:"camp_night",look:"casual"});return true;}
  const n=Object.keys(q.got).length;
  if(n>=3&&!q.b&&q.s<3&&now>q.last){q.b=1;playScene(dlMorning(),()=>{q.last=now;save();done();},{bg:"camp_day",look:"casual"});return true;}
- if(q.s===2&&now>q.last&&!R.trip){let go=0;playScene([dlN("จดหมายครบสี่ฉบับแล้ว แสดส่งข้อความมาว่าวันนี้แม่ทำกับข้าวเยอะผิดปกติ",{choice:[{t:"พาครูแดงไปสุรินทร์",fx:()=>{go=1;}},{t:"ไว้สัปดาห์หน้า",then:[dlN("ครูแดงมองแผนที่บนผนังอยู่นาน แล้วบอกว่าปวดเข่า")]}]})],()=>{if(go)dlSurin(done);else{q.last=now+1;save();done();}},{bg:"camp_day",look:"casual"});return true;}
+ if(q.s===2&&now>q.last&&!R.trip){let go=0;playScene([dlN("จดหมายครบสี่ฉบับแล้ว แสดส่งข้อความมาว่าวันนี้แม่ทำกับข้าวเยอะผิดปกติ",{choice:[{t:"พาครูแดงไปสุรินทร์",fx:()=>{go=1;}},{t:"ไว้สัปดาห์หน้า",nk:1,then:[dlN("ครูแดงมองแผนที่บนผนังอยู่นาน แล้วบอกว่าปวดเข่า")]}]})],()=>{if(go)dlSurin(done);else{q.last=now+1;save();done();}},{bg:"camp_day",look:"casual"});return true;}
  if(q.s===3&&!q.m&&now>=q.last+4){q.m=1;addMail(G,{kind:"letter",from:"แสด · ค่าย ส.รอนาน",title:"จดหมายฉบับที่ห้า",body:"ถึงค่ายศิริชัย\n\nไปรษณีย์ภูเก็ตโทรมา เจออีกฉบับ ที่เหลือยังกระจายอยู่ทั่วประเทศ ผ่านไปทางไหน ช่วยถามให้ที\n\nแม่เริ่มไว้ผมแล้ว ตอนนี้ยาวหนึ่งเซนต์ ใส วาว เงา เกลี้ยง ประชุมกันอยู่ว่าจะไว้ตามไหม\n\nแม่บอกว่าไม่ได้ไว้เพราะพ่อ แม่บอกว่าหนาว\n\n— แสด\n\nป.ล. วันนี้สามสิบสี่องศา"});save();return false;}
  if(q.s===3&&!q.vis&&now>=q.last+8&&!R.trip){q.vis=1;playScene([dlS("ครูทองใบ","ค่ายรก"),dlN("เธอพูดพลางวางหม้อแกงใบใหญ่ลงกลางโต๊ะ"),dlS("ครูทองใบ","เด็กผอม กินเข้าไป …แดง เอ็งด้วย"),{n:"kati",f:"happy",l:"casual",t:"ครูทองใบคะ ครูแดงหวีผมตั้งแต่ตีห้าเลยค่ะ"},dlC("กะทิ วิ่งรอบค่าย"),dlS("ครูทองใบ","อย่าไปวิ่ง นั่งนี่แหละ",2)],()=>{for(const f of roster(G)){f.morale=Math.min(100,(f.morale||0)+6);f.fatigue=Math.max(0,(f.fatigue||0)-10);}save();done();},{bg:"camp_day",look:"casual"});return true;}
  return false;}
@@ -7871,7 +7871,7 @@ function epRun(G,T,e,r,done){const E=EPIC[r];rgTouch(G,epCid(r));let go=0;e.__rt
   if(!epRiders(G,T).length){playScene([...intro,epN("แต่คืนนี้ไม่มีใครในทริปพร้อมขึ้นชก นักมวยที่มาด้วยเจ็บจากเวทีท้องถิ่น"),epN("เรื่องนี้ยังรออยู่ที่จังหวัดเดิม ทริปหน้าพานักมวยมาเพิ่มสักคน")],()=>{save();done();},{bg:e.bg||REGION.hotelBg[r],look:"casual"});return;}
   e.__way=null;const W=(typeof EP_WAYS!=="undefined"&&EP_WAYS[e.id]||[]).filter(w=>!w.need||w.need===epCid(r)||epHas(G,T,w.need)).slice(0,3); /* v1.91.480: the region's champion leads her own chapters, in our camp or not */
   const opts=W.length?W.map(w=>({t:w.t,fx:()=>{go=1;e.__way=w;},then:(w.then||[]).filter(Boolean)})):[{t:e.go||"ไปจัดการคืนนี้เลย",fx:()=>{go=1;}}];
-  playScene([...intro,{n:"nar",t:"จะเข้าไปแบบไหน?",choice:[...opts,{t:"คืนนี้ยังไม่พร้อม ไว้ทริปหน้า",then:[epN("ทุกคนกลับเข้าห้อง เรื่องนี้ยังรออยู่ที่จังหวัดเดิม")]}]}],()=>{
+  playScene([...intro,{n:"nar",t:"จะเข้าไปแบบไหน?",choice:[...opts,{t:"คืนนี้ยังไม่พร้อม ไว้ทริปหน้า",nk:1,then:[epN("ทุกคนกลับเข้าห้อง เรื่องนี้ยังรออยู่ที่จังหวัดเดิม")]}]}],()=>{
     if(!go){save();done();return;}const wf=(e.__way&&e.__way.fx)||{};if(wf.cost)G.cash-=wf.cost;epBout(G,T,e,r,wf.skip&&e.foes.length>1?1:0,done);},{bg:e.bg||REGION.hotelBg[r],look:"casual"});}
 function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=QK[F.qk];
   const riders=epRiders(G,T).filter(f=>!(e.__lost||[]).includes(f.id));
@@ -7882,7 +7882,7 @@ function epBout(G,T,e,r,i,done){const S=epS(G,r),N=e.foes.length,F=e.foes[i],K=Q
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} คู่ที่ ${i+1}/${N} · ส่งใครขึ้นชก?`,choice:[
     ...riders.slice(0,4).map(f=>({t:`ส่ง${f.name} (ล้า ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-    {t:"ถอยก่อน ค่อยมาใหม่",then:[epN("ค่ายถอยกลับก่อน เรื่องนี้ยังไม่จบ")]}]}],()=>{
+    {t:"ถอยก่อน ค่อยมาใหม่",nk:1,then:[epN("ค่ายถอยกลับก่อน เรื่องนี้ยังไม่จบ")]}]}],()=>{
     if(!pick){fin(false);return;}
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`ep_${r}_${e.id}_${i}`);
     const b={id:`rge${gameWeek(G)}_${e.id}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring||"bg_local.webp",title:EPIC[r].title,...epEdge(e,F)};
@@ -7899,7 +7899,7 @@ function epWeekScene(G,done){const R=G.region,now=gameWeek(G);if(!R||!R.ep)retur
     if(S.fin&&!S.inv&&now>=S.fin+1){S.inv=now;playScene(E.invite(G).filter(Boolean),()=>{save();if(E.inviteAfter)E.inviteAfter(G,()=>{save();done();});else done();},{bg:E.inviteBg||BR_BG[r],look:"casual"});return true;}}
   return false;}
 function epFinal(G,r,done){const E=EPIC[r],F=E.fin,S=epS(G,r),e={...F,id:"fin",__rt:0,__lost:[]};let go=0;
-  playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"ทั้งค่ายพร้อมไหม?",choice:[{t:F.go||"ไปกันทั้งค่าย",fx:()=>{go=1;}},{t:"ขอเวลาเตรียมตัวอีกสองสัปดาห์",then:[epN("ทุกคนแยกย้ายไปซ้อมต่อ เรื่องนี้จะกลับมาอีกครั้ง")]}]}],()=>{
+  playScene([...F.intro(G).filter(Boolean),{n:"nar",t:"ทั้งค่ายพร้อมไหม?",choice:[{t:F.go||"ไปกันทั้งค่าย",fx:()=>{go=1;}},{t:"ขอเวลาเตรียมตัวอีกสองสัปดาห์",nk:1,then:[epN("ทุกคนแยกย้ายไปซ้อมต่อ เรื่องนี้จะกลับมาอีกครั้ง")]}]}],()=>{
     if(!go){save();done();return;}
     const end=won=>{if(won){S.fin=gameWeek(G);G.rep=(G.rep||0)+3;G.log=G.log||[];G.log.push(`${E.title} · จบเรื่อง${RG[r].name} · ชื่อเสียง +3`);}
       playScene((won?F.win(G):F.lose(G)).filter(Boolean),()=>{save();done();},{bg:F.bg,look:"casual"});};
@@ -7909,7 +7909,7 @@ function epBoutCamp(G,e,r,i,end){if(i===e.foes.length-1&&!e.__evAsk&&typeof EP_E
   let pick=null;
   playScene([{n:"npc",who:K.name,t:F.t},{n:"nar",t:`${EPIC[r].title} · ศึกใหญ่ คู่ที่ ${i+1}/${N} · ส่งใครขึ้นชก?`,choice:[
     ...riders.slice(0,5).map(f=>({t:`ส่ง${f.name} (ล้า ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),
-    {t:"ถอยก่อน ขอเวลาเตรียมตัว",then:[epN("ค่ายถอยกลับไปตั้งหลัก ศึกนี้ยังรออยู่")]}]}],()=>{
+    {t:"ถอยก่อน ขอเวลาเตรียมตัว",nk:1,then:[epN("ค่ายถอยกลับไปตั้งหลัก ศึกนี้ยังรออยู่")]}]}],()=>{
     if(!pick){end(false);return;}
     const me=G.F[pick],inj=me.injury||0,opp=makeQ(G,F.qk,pick,`epf_${r}_${i}`);
     const b={id:`rgef${gameWeek(G)}_${r}_${i}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r,side:1},bg:e.ring,title:EPIC[r].title,...epEdge(e,F,i===N-1)};
@@ -9632,7 +9632,7 @@ const RL_YES={kati:"เย้! หนูไปรอบนรถแล้วน�
 function rlBeg(G,done){try{const R=G.region,now=gameWeek(G);if(!R||G.demo||!R.gala||!R.galaDone||R.trip||typeof REGION.travelOk==="function"&&!REGION.travelOk(G)||(R.final&&!R.final.won))return false;if(R.rlTrip==null)R.rlTrip=now;const tw=REGION.tripWeek(G);if(tw!==G.week&&tw!==G.week+1)return false;
   const last=Math.max(R.rlBegAt||0,(R.nextTripAbs||RG_TRIP_GAP)-RG_TRIP_GAP,R.rlTrip);if(now-last<4||now-(R.rlBegAt||-99)<6)return false;const here=new Set(rgCampGirls(G)),L=RL_BEG.filter(b=>b.g.every(i=>here.has(i)));if(!L.length)return false;
   const b=L[(R.rlBegN=(R.rlBegN||0)+1)%L.length],w=b.g[0];R.rlBegAt=now;let go=0;
-  playScene([...b.L.map(l=>rlF(l[0],l[1])),{n:"nar",t:"พาไปเที่ยวไหม?",choice:[{t:"ไป! เลือกจังหวัดกัน ▸",fx:G2=>{go=1;add(G2,w,"bond",1);},then:[{n:w,f:"happy",l:"casual",t:RL_YES[w]}]},{t:"ขอซ้อมกันก่อนนะ",then:[{n:w,f:"pout",l:"casual",t:RL_NO[w]}]}]}],()=>{save();done();
+  playScene([...b.L.map(l=>rlF(l[0],l[1])),{n:"nar",t:"พาไปเที่ยวไหม?",choice:[{t:"ไป! เลือกจังหวัดกัน ▸",fx:G2=>{go=1;add(G2,w,"bond",1);},then:[{n:w,f:"happy",l:"casual",t:RL_YES[w]}]},{t:"ขอซ้อมกันก่อนนะ",nk:1,then:[{n:w,f:"pout",l:"casual",t:RL_NO[w]}]}]}],()=>{save();done();
     if(go){let n=0;const open=()=>{if(++n>40)return;if(typeof G==="undefined"||UI.modal||UI.scene||UI.montage||UI.fight||(G.pops&&G.pops.length)){setTimeout(open,300);return;}if(!G.region.trip&&ACT.rgtravel)ACT.rgtravel({});};setTimeout(open,350);}},{bg:"camp_day",look:"casual"});return true;}catch(e){return false;}}
 /* ---------- the yard: the champions talk with the camp, and the camp talks about going away (pixel.js asks for these) ---------- */
 const CTALK_RG=[
@@ -10757,7 +10757,7 @@ function chmVisit(G,c){const T=CHM_TWO[c],f=G.F[c],p=chmPlace(G,c),cost=Math.min
   const go=t=>({t,fx:G2=>{chmHome(G2,c);add(G2,c,"bond",6);},then:[chmS(c,...T.home),chmN(`${f.name}กลับค่ายพร้อมคุณ · ความสนิท +6`)]});
   return [chmN(`${f.name}ไปอยู่${p}ได้สองสัปดาห์แล้ว`),{n:"coach",t:"กุญแจรถอยู่นี่ น้ำมันครูเติมให้ครึ่งถัง อีกครึ่งเธอจ่ายเอง"},{n:"nar",t:"จะไปหาเธอไหม?",choice:[
     {t:`ขับรถไปหาเธอ (ค่าน้ำมัน ${fmt(cost)})`,fx:G2=>{G2.cash-=cost;},then:[{n:"nar",bg:"bus",t:"ขับรถอยู่ทั้งวัน กว่าจะถึงก็บ่ายแก่ ๆ"},{n:"nar",bg:"camp_day",t:T.sulk},chmS(c,...T.sulkS),{n:"nar",t:"จะพูดว่าอะไร?",choice:[go("\"ฉันมาขอโทษ ไม่ได้มาเร่ง\""),go("\"ค่ายเงียบไปเลยตอนไม่มีเธอ\"")]}]},
-    {t:"ให้เวลาเธอก่อน",then:[chmN("คุณแขวนกุญแจรถกลับที่เดิม เธอจะกลับมาเองเมื่อพร้อม")]}]}];}
+    {t:"ให้เวลาเธอก่อน",nk:1,then:[chmN("คุณแขวนกุญแจรถกลับที่เดิม เธอจะกลับมาเองเมื่อพร้อม")]}]}];}
 function chmBack(G,c){const T=CHM_TWO[c],f=G.F[c];f.awayBack=true;chmCalm(G,c);return [chmN(T.back),chmS(c,...T.backS),chmN(`${f.name}กลับมาอยู่ค่ายแล้ว · จะไม่ทะเลาะเรื่องนี้อีก`)];}
 /* she ends it herself: no −35, straight to the promise of true friends */
 function chmFriend(G,c){const R=G.region;delete R.lov[c];if(R.two)delete R.two[c];if(R.twoS)delete R.twoS[c];swear(G,c);G.log=G.log||[];G.log.push(`${G.F[c].name}กับผู้จัดการตกลงเป็นเพื่อนแท้กัน`);}

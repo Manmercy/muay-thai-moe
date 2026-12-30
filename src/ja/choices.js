@@ -2,6 +2,8 @@
    Counted in the code: 759 decision points, 190 where no answer did anything and 87 where every answer did the same. Three layers:
    1 after any answer one short line says what it did — read off the camp before and after, so it can never say more than what happened
    2 an answer with no effect is remembered: weeks later she writes about it in her own words (one letter in the chat at a time)
+     v1.91.599 (Man: "what is this? I'm lost"): the words on the button used to be put in her mouth as if you had said them. Now her message carries a quote, like a reply in a chat app:
+     how long ago, the last line before the answer, and what you chose. An answer may bring its own line for her (mem:{id:"…"}); nk:1 = nothing to look back on (putting it off, saying no)
    3 at the turning points the answers now pull in different directions, and what each one costs and gives is written on the button
    The numbers are small on purpose (a few points of morale, tiredness or experience); no bout rule is touched. */
 const CHX_L={b:"親密度",t:"信頼",m:"士気",f:"疲労",x:"経験"};
@@ -14,23 +16,26 @@ function chxDiff(G,A,B,max){const out=[],P=[];if(Math.abs(B.c-A.c)>=1)out.push(`
   const same=P.length>=3&&new Set(P.map(p=>p[1].join())).size===1;if(same)out.push(`${"みんな"} ${P[0][1].slice(0,2).join(" · ")}`);else P.sort((a,b)=>b[1].length-a[1].length).forEach(([id,L])=>out.push(`${G.F[id].name} ${L.slice(0,P.length>1?1:2).join(" · ")}`));return out.slice(0,max||3).join(" · ");}
 const CHX_NUM=/[+−-]\s?฿?\d|฿\s?\d/;
 let CHX_A=null;
-function chxBefore(){try{CHX_A=chxSnap(G);}catch(e){CHX_A=null;}}
+/* the last thing said before the answer, so the quote makes sense weeks later */
+function chxPrev(S){try{for(let j=S.i-1;j>=0&&j>S.i-6;j--){const s=S.steps[j];if(!s||s.choice||!("t" in s))continue;const t=String(val(s.t)||"").replace(/\s+/g," ").trim();if(!t)continue;const n=s.who||(G.F[s.n]?G.F[s.n].name:s.n==="coach"&&typeof coachNm==="function"?coachNm():"");return {n:String(val(n)||""),t:t.length>72?t.slice(0,70).replace(/\s\S*$/,"")+"…":t};}}catch(e){}return null;}
+let CHX_P=null;
+function chxBefore(){try{CHX_P=UI.scene?chxPrev(UI.scene):null;CHX_A=chxSnap(G);}catch(e){CHX_A=null;}}
 function chxAfter(S,c){const A=CHX_A;CHX_A=null;if(!A||!S||!G)return;try{const t=String(val(c.t)||""),D=chxDiff(G,A,chxSnap(G));if(D){if(CHX_NUM.test(t)&&/\(/.test(t))return;const nx=(c.then||[]).find(x=>x&&x.n==="nar");if(nx&&CHX_NUM.test(String(val(nx.t)||"")))return;chxSay(D);return;}
-  if(!c.fx)chxKeep(S,t);}catch(e){console.warn("choice",e);}}
+  if(!c.fx&&!c.nk)chxKeep(S,t,c.mem);}catch(e){console.warn("choice",e);}}
 function chxSay(t,k){if(typeof document==="undefined")return;document.querySelectorAll(".chxs").forEach(e=>e.remove());const b=document.querySelector(".vn .vbox"),e=document.createElement("div");e.className="chxs"+(k?" mem":"");e.setAttribute("role","status");e.textContent=t;const y=b?b.getBoundingClientRect().top:innerHeight*.66;e.style.top=Math.round(y-46)+"px";document.body.appendChild(e);AU.sfx&&AU.sfx(k?"tick":"whrise4");
   if(typeof mcAnim==="function"&&!mcRM()){const a=mcAnim(e,[{translate:"-50% 14px",opacity:0,scale:".9"},{translate:"-50% -3px",opacity:1,scale:"1.04",offset:.09},{translate:"-50% 0",opacity:1,scale:"1",offset:.14},{translate:"-50% 0",opacity:1,offset:.86},{translate:"-50% -10px",opacity:0}],{duration:2300,fill:"forwards"});if(a){a.onfinish=()=>e.remove();return;}}setTimeout(()=>e.remove(),2300);}
 /* ---------- 2 she remembers ---------- */
 const CHX_MEM={
- kati:["あの日マネージャーが選んだ「{a}」、まだ考えてます…なんでもないです、言いたかっただけで","今朝走っていて「{a}」を思い出したら、気づけば一キロも余分に走ってました！"],
- mali:["マネージャー、「{a}」のこと覚えてますか？お母さんに話したら大笑いでした〜","さっきコンロの前で一人で笑っちゃいました。「{a}」を思い出して、カノムクロックを二つ焦がしました〜"],
- rin:["あの日のことは記録しました。一行だけ、「{a}」…普段、ムエタイ以外のことは書かないんですよ","過去の記録を見直しました。「{a}」は七回読み返されています。読んだのは私です"],
- ploy:["この前の…「{a}」。やっと意味が分かった。ありがと","なぜか今日、バンテージを巻きながら「{a}」を思い出した。いつもより早く巻けた"],
- fah:["ねえ！この前の「{a}」、まだ覚えてるからね。忘れたと思わないでよ！","「{a}」の話をおばあちゃんにしたら、いいマネージャーだねって…おばあちゃんが言ったの、あたしじゃないから！"],
- baibua:["あの日のこと、まだ覚えてます。「{a}」…毎晩、寝る前に思い出すんです"],tabtim:["「{a}」の話を父ちゃんにしたら、笑いすぎてケーンを落としてたよ！"],alicia:["I still remember「{a}」…不思議ね、こんな小さなことの方がベルトより長く残るなんて"],chaba:["「{a}」…まだ覚えてる。言っておくだけ"]};
+ kati:["あの日のこと、まだ考えちゃいます。…なんでもないんです。ただ、言いたくて","今朝走りながらこのことを思い出してたら、楽しくなって一キロも余分に走っちゃいました！"],
+ mali:["あの日のことをお母さんに話しました。どんなマネージャーさんなのって、質問攻めです〜","さっきコンロの前であの日のことを思い出してました。一人でにやにやしてたら、カノムクロックが二つ焦げちゃいました〜"],
+ rin:["あの日のことを一行だけ記録しました。普段、ムエタイ以外のことは書かないんですよ","過去の記録を見直しました。このページは七回開かれています …開いたのは私です"],
+ ploy:["あの日のこと… あなたが何を考えてたのか、やっと分かった。ありがと","今日バンテージを巻きながらこれを思い出したら、いつもより早く巻けた。なんでだろう"],
+ fah:["ねえ！あの日のこと、まだ覚えてるからね。忘れたと思わないでよ！","この話をおばあちゃんにしたら、いいマネージャーだねって…おばあちゃんが言ったの、あたしじゃないから！"],
+ baibua:["あの日のこと、まだ覚えてます …毎晩、寝る前に思い出すんです"],tabtim:["あの日のことを父ちゃんに話したら、もうモーラムの歌にしちゃったよ！"],alicia:["I still remember this …不思議ね、こんな小さなことの方がベルトより長く残るなんて"],chaba:["…あの日のこと、まだ覚えてる。言っておくだけ"]};
 const chxClean=t=>t.replace(/\s*\([^()]*\)\s*$/,"").replace(/^["“”']+|["“”']+$/g,"").trim();
-function chxKeep(S,t){const a=chxClean(t),who=[...(S.cast||[])].reverse().find(c=>CHX_MEM[c.id]);if((S.lookOf||{})[who&&who.id]==="kid")return;/* v1.91.593: what is said to the seven-year-olds of Children's Day is not kept for later */if(!who||!a||a.length<4||a.length>54||/^\(/.test(t)||G.casual)return;const L=G.said=(G.said||[]).filter(x=>x.id!==who.id||x.w<gameWeek(G)).slice(-7);L.push({id:who.id,a,w:gameWeek(G)});if(G.F[who.id])chxSay(`${G.F[who.id].name}${"はこのことを覚えています"}`,1);}
+function chxKeep(S,t,mem){const a=chxClean(t),who=[...(S.cast||[])].reverse().find(c=>CHX_MEM[c.id]);if((S.lookOf||{})[who&&who.id]==="kid")return;/* v1.91.593: what is said to the seven-year-olds of Children's Day is not kept for later */if(!who||!a||a.length<4||a.length>54||/^\(/.test(t)||G.casual)return;const L=G.said=(G.said||[]).filter(x=>x.id!==who.id||x.w<gameWeek(G)).slice(-7);const o={id:who.id,a,w:gameWeek(G)};if(CHX_P)o.p=CHX_P;if(mem&&mem[who.id])o.m=mem[who.id];L.push(o);if(G.F[who.id])chxSay(`${G.F[who.id].name}はこのことを覚えています`,1);}
 function chxWeekly(G){if(!G||G.casual||!(G.said||[]).length||typeof chatNote!=="function")return;const now=gameWeek(G);G.said=G.said.filter(x=>now-x.w<=16);if(now-(G.saidAt||-9)<3)return;const x=G.said.find(x=>now-x.w>=3&&G.F[x.id]&&(G.F[x.id].bond||0)>=8&&!isAway(G,x.id)&&!((G.chatNote||{})[x.id]||[]).length);if(!x)return;
-  G.said=G.said.filter(y=>y!==x);G.saidAt=now;const P=CHX_MEM[x.id],n=G.saidN=(G.saidN||0)+1;chatNote(G,x.id,P[n%P.length].replace("{a}",x.a));add(G,x.id,"bond",1);}
+  G.said=G.said.filter(y=>y!==x);G.saidAt=now;const P=CHX_MEM[x.id],n=G.saidN=(G.saidN||0)+1;chatNote(G,x.id,x.m||P[n%P.length],{w:x.w,a:x.a,p:x.p});add(G,x.id,"bond",1);}
 {const _c=chatWeekly;chatWeekly=function(g){const r=_c.apply(this,arguments);try{chxWeekly(g);}catch(e){}return r;};}
 /* ---------- 3 the turning points ---------- */
 /* [who, extra for the first answer, for the second …] — m morale · f tiredness · x experience · r reputation · all everybody's morale. An empty {} only gets its label: the effect was already there, nobody could see it */

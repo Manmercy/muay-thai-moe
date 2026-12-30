@@ -1166,6 +1166,7 @@ details.skhelp summary{color:var(--muted);font-size:13px}
 .cmsg{display:flex;gap:6px;align-items:flex-end;max-width:88%;animation:cpop .25s steps(3)}
 .cmsg p{margin:0;padding:7px 10px;line-height:1.5;font-size:14px;position:relative}
 .cmsg.them{align-self:flex-start}.cmsg.them p{background:#f4ead8;color:#2a1a10;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+.cmsg .cquote{display:grid;gap:2px;margin:0 0 7px;padding:6px 8px;background:#dccfb4;box-shadow:inset 3px 0 0 #a8743a;font-size:13px;line-height:1.4;color:#5a4030}.cmsg .cquote small{font-size:12px;color:#8a6a48}.cmsg .cquote b{color:#7a3b1c}
 .cmsg.me{align-self:flex-end}.cmsg.me p{background:var(--gold);color:#1b1230;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
 .cav{width:28px;height:28px;object-fit:cover;object-position:top;flex:none;box-shadow:0 0 0 2px var(--line)}
 .chrt{position:absolute;right:-8px;top:-8px}.chrt .pxi{width:16px;height:16px}

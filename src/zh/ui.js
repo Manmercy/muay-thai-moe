@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.598";
+const VERSION="1.91.599";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -2359,7 +2359,7 @@ const CT_TRTIP={grit:"只要持续练不中断，就会越攒越多，留给比�
  talent:"长得比别人快。大战之前，让她练个够",tempo:"很会看节奏，点数落后也随时追得上"};
 function coachTalkSteps(G){const r=mulberry32((gameWeek(G)*7919+(G.seed||1))>>>0)(),R=roster(G).filter(f=>!(typeof isAway==="function"&&isAway(G,f.id)));
   const intro=G=>`${ME(G)}，过来一下`,end=(f,lab,v)=>[{n:"me",mf:"normal",t:"知道了，师傅"},
-    {choice:[{t:`${lab}，来自${f.name}`,fx:()=>{try{ACT.fighter({id:f.id,v});}catch(e){}},then:[{n:"coach",t:"好好看，要用得上"}]},{t:"等会儿再看，师傅",then:[{n:"coach",t:"行吧。可别忘了，比赛不等人"}]}]}];
+    {choice:[{t:`${lab}，来自${f.name}`,fx:()=>{try{ACT.fighter({id:f.id,v});}catch(e){}},then:[{n:"coach",t:"好好看，要用得上"}]},{t:"等会儿再看，师傅",nk:1,then:[{n:"coach",t:"行吧。可别忘了，比赛不等人"}]}]}];
   if(r>=.5&&r<.75){const C=R.filter(f=>TRAITS[f.id]&&traitOf(f));if(C.length){const f=C[Math.floor(r*997)%C.length],T=TRAITS[f.id].find(t=>t.id===traitOf(f))||TRAITS[f.id][0],lv=traitLv(f),k=Math.round(traitK(f)*100);
     G.coachTalkLast="tr:"+f.id;
     return [{n:"coach",t:G=>`${intro(G)}我想讲讲潜能：${f.name} `},{n:"coach",t:`"${T.name}" ${T.desc}`},
@@ -2378,7 +2378,7 @@ function coachTalkSteps(G){const r=mulberry32((gameWeek(G)*7919+(G.seed||1))>>>0
    {n:"coach",t:`试着练“${Pn}”两三周，看看会不会涨`},
    {n:"me",mf:P.d>2?"serious":"normal",t:`”两三周，看看会不会涨`},
    {choice:[{t:`去安排训练：${f.name}`,fx:()=>{try{ACT.tab({v:"train"});}catch(e){}},then:[{n:"coach",t:"去安排训练内容"}]},
-            {t:"等会儿再看，师傅",then:[{n:"coach",t:"行吧。可别忘了，比赛不等人"}]}]}];}
+            {t:"等会儿再看，师傅",nk:1,then:[{n:"coach",t:"行吧。可别忘了，比赛不等人"}]}]}];}
 let CT_CACHE=null;
 EVENTS.push({id:"coach_talk",get steps(){const w=gameWeek(G)+":"+(G.seed||0);if(!CT_CACHE||CT_CACHE.w!==w)CT_CACHE={w,s:coachTalkSteps(G)};return CT_CACHE.s;},bg:"camp",pri:0,
   when:G=>G.week>=4&&gameWeek(G)-(G.coachTalkWk||0)>=4&&!G.ended&&roster(G).length>0&&typeof coachOn==="function"&&coachOn()&&!(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)});
@@ -2479,7 +2479,7 @@ function contestIntro(){const S=G.season||1,won=((G.contests||{})[S-1]||{}).rank
    nai(`今年的幸运色是${yearColor(G).n}。我还特地穿了这个颜色的袜子，不过不会影响分数`),
    {n:"coach",t:"院子我凌晨五点就扫过了。之后掉下来的叶子，算隔壁家的"},
    nai("一共看七个地方，每处满分10分。助手会全部记下来，猫也算"),
-   {choice:[{t:"请慢慢看",then:[nai("那就从门口的拱门开始吧")]},{t:"想先把猫请下拳台",then:[{n:"coach",t:"别管它。那拳台还没轮到我们之前，就是它的床了"},nai("不会因为猫扣分的。开始吧")]}]}];}
+   {choice:[{t:"请慢慢看",then:[nai("那就从门口的拱门开始吧")]},{t:"想先把猫请下拳台",nk:1,then:[{n:"coach",t:"别管它。那拳台还没轮到我们之前，就是它的床了"},nai("不会因为猫扣分的。开始吧")]}]}];}
 function contestHTML(){const S=G.season||1,R=(G.contests||{})[S];if(!R)return "";const yc=YEAR_COLORS.find(c=>c.k===R.color)||YEAR_COLORS[0],now=UI.ctSkip?" now":"";
   if(UI.modal.ph==="walk")return `<h2>年度美丽拳馆评选 ${S}</h2><p class="meta">今年的幸运色 <b style="color:${yc.hex}">● ${yc.n}</b> 同色装饰 +2</p>
     <div class="cfxwrap ctwrap" data-act="contestskip" role="button" aria-label="跳过场景"><canvas class="campcv" width="640" height="360" data-contest="walk"></canvas></div>

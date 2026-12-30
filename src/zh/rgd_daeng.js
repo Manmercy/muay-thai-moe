@@ -59,7 +59,7 @@ function dlRun(T,done){const p=T.dest,X=DL_STOP[p],L=dlRide(T),o={bg:X.bg,look:"
  playScene(X.in(L),()=>DL_GM()[X.game].open(r=>playScene(r.win?X.win:X.lose,()=>read(r.star),o),{me:L[0]||dlMe()}),o);}
 /* Kliang, number one of the camp: a real bout over three rounds, as strong as a local fighter of that week. Lose and climb in again, or leave the letter for the next visit */
 function dlBout(T,X,o,won,done){const P=T.party||null,riders=roster(G).filter(f=>(!P||P.includes(f.id))&&!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));if(!riders.length){playScene([dlN("今天没人能上场。阿净挥挥手，说会在这儿等着")],done,o);return;}
- let pick=null;playScene([dlN("三回合，不计战绩，不花钱。派谁上？",{choice:[...riders.slice(0,5).map(f=>({t:`派 ${f.name} （疲劳 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),{t:"下次吧",then:[dlS("阿净","我哪儿也不去，我们拳馆就叫“久等”")]}]})],()=>{if(!pick){save();done();return;}
+ let pick=null;playScene([dlN("三回合，不计战绩，不花钱。派谁上？",{choice:[...riders.slice(0,5).map(f=>({t:`派 ${f.name} （疲劳 ${Math.round(f.fatigue||0)})`,fc:f.id,fx:()=>{pick=f.id;}})),{t:"下次吧",nk:1,then:[dlS("阿净","我哪儿也不去，我们拳馆就叫“久等”")]}]})],()=>{if(!pick){save();done();return;}
   const me=G.F[pick],inj=me.injury||0,R=G.region,n=R.dlBn=(R.dlBn||0)+1,opp=REGION.localOpp(G,"buriram",me,`dl${T.abs}_${n}`,1),f=G.F[opp];f.name="阿净";f.full="阿净·久等";f.sprite="bald";(R.gc=R.gc||[]).push(opp);
   const b={id:`rgdl${T.abs}_${n}`,a:pick,b:opp,week:G.week,tier:"quest",rounds:3,win:0,lose:0,region:{r:"isan",side:1},bg:"bg_buriram_rail.webp",title:"阿净，久等拳馆头号选手"};
   openFight(b,()=>{me.injury=inj;const l=R.lastRes,res=l&&l.bid===b.id?l.res:null;save();if(res==="W")won();else playScene(X.lose,()=>dlBout(T,X,o,won,done),o);});},o);}
@@ -94,7 +94,7 @@ function dlWeek(G,done){const R=G.region,now=gameWeek(G);if(!R||G.casual||G.demo
  if(!q){if(R.trip||REGION.beltTotal(G)<1)return false;playScene(dlCall(),()=>{R.dl={s:1,got:{},w:{},last:now,v:0};save();done();},{bg:"camp_night",look:"casual"});return true;}
  const n=Object.keys(q.got).length;
  if(n>=3&&!q.b&&q.s<3&&now>q.last){q.b=1;playScene(dlMorning(),()=>{q.last=now;save();done();},{bg:"camp_day",look:"casual"});return true;}
- if(q.s===2&&now>q.last&&!R.trip){let go=0;playScene([dlN("四封信齐了。阿橙发来消息，说妈今天做的菜多得反常",{choice:[{t:"带丹师傅去素林",fx:()=>{go=1;}},{t:"下周再说",then:[dlN("丹师傅盯着墙上的地图看了好久，然后说膝盖疼")]}]})],()=>{if(go)dlSurin(done);else{q.last=now+1;save();done();}},{bg:"camp_day",look:"casual"});return true;}
+ if(q.s===2&&now>q.last&&!R.trip){let go=0;playScene([dlN("四封信齐了。阿橙发来消息，说妈今天做的菜多得反常",{choice:[{t:"带丹师傅去素林",fx:()=>{go=1;}},{t:"下周再说",nk:1,then:[dlN("丹师傅盯着墙上的地图看了好久，然后说膝盖疼")]}]})],()=>{if(go)dlSurin(done);else{q.last=now+1;save();done();}},{bg:"camp_day",look:"casual"});return true;}
  if(q.s===3&&!q.m&&now>=q.last+4){q.m=1;addMail(G,{kind:"letter",from:"阿橙·久等拳馆",title:"第五封信",body:"诗里猜拳馆：\n\n普吉邮局来电话，又找到一封。剩下的还散在全国各地，你们路过哪儿，帮忙问一声。\n\n妈开始留头发了，现在一厘米。阿澈、阿闪、阿亮、阿净正在开会，商量要不要跟着留。\n\n妈说不是为了爸，是因为冷。\n\n— 阿橙\n\n又及：今天三十四度。"});save();return false;}
  if(q.s===3&&!q.vis&&now>=q.last+8&&!R.trip){q.vis=1;playScene([dlS("金叶师傅","你们拳馆真乱"),dlN("她边说边把一大锅咖喱放到桌子正中间"),dlS("金叶师傅","一个个瘦的，多吃点。……阿丹，你也是"),{n:"kati",f:"happy",l:"casual",t:"金叶师傅，丹师傅五点就开始梳头了！"},dlC("卡蒂，绕拳馆跑圈"),dlS("金叶师傅","别去跑了，就坐这儿",2)],()=>{for(const f of roster(G)){f.morale=Math.min(100,(f.morale||0)+6);f.fatigue=Math.max(0,(f.fatigue||0)-10);}save();done();},{bg:"camp_day",look:"casual"});return true;}
  return false;}

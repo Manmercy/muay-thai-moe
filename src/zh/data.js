@@ -637,7 +637,7 @@ CHATTER.push(
  {id:"c_kati_jealous",need:G=>G.F.kati.bond>=30&&["mali","rin","fah","ploy"].some(id=>G.F[id].bond>=25),bg:"night",look:"casual",steps:[
   {n:"kati",f:"pout",t:G=>{const o=["mali","rin","fah","ploy"].filter(id=>G.F[id].bond>=25).sort((a,b)=>G.F[b].bond-G.F[a].bond)[0];return `听说你昨天去玩了，跟${G.F[o].name}……？我不是想知道才问的哦，就随便问问`;}},
   {choice:[{t:"下周跟你去",fx:G=>add(G,"kati","bond",3),then:[{n:"kati",f:"flustered",t:"……说好了哦！不准放鸽子！"}]},
-   {t:"只是拳馆有点事",then:[{n:"kati",f:"pout",t:"哦——……拳馆什么事要吃刨冰呀"}]}]}]},
+   {t:"只是拳馆有点事",nk:1,then:[{n:"kati",f:"pout",t:"哦——……拳馆什么事要吃刨冰呀"}]}]}]},
  {id:"c_rin_praise",need:G=>G.F.rin.camp==="player"&&G.F.rin.bond>=35,bg:"camp",look:"casual",steps:[
   {n:"rin",f:"happy",t:"这个月的训练表我全部重排了，全员疲劳下降12%"},
   {choice:[{t:"真厉害，没有琳这拳馆早倒了",fx:G=>add(G,"rin","bond",4),then:[{n:"rin",f:"flustered",t:"……太夸张了，我不喜欢说话夸张的人。……不过这次破例"}]},
@@ -650,7 +650,7 @@ CHATTER.push(
  {id:"c_ploy_shy",need:G=>G.F.ploy.met&&G.F.ploy.bond>=35,bg:"river",look:"casual",steps:[
   {n:"ploy",f:"happy",t:"有人说我对后辈太严……我真的很严吗？"},
   {choice:[{t:"很严，可也是拳馆里最温柔的姐姐",fx:G=>add(G,"ploy","bond",4),then:[{n:"ploy",f:"flustered",t:"……别在人前说这种话，我会不知道该摆什么表情"}]},
-   {t:"有点严",then:[{n:"ploy",f:"pout",t:"有点，就是严的意思……明白了"}]}]}]},
+   {t:"有点严",nk:1,then:[{n:"ploy",f:"pout",t:"有点，就是严的意思……明白了"}]}]}]},
  {id:"c_mali_tease",need:G=>G.F.mali.camp==="player"&&G.F.mali.bond>=35,bg:"food",look:"casual",steps:[
   {n:"mali",f:"flustered",t:"老板～下一场我赢了，要带我去那家椰香饼店哦！说好了！"},
   {choice:[{t:"好，赢了就我们两个去",fx:G=>add(G,"mali","bond",4),then:[{n:"mali",f:"flustered",t:"两个人！……啊，那个，我是说能吃到椰香饼很开心啦！"}]},

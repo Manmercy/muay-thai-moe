@@ -637,7 +637,7 @@ CHATTER.push(
  {id:"c_kati_jealous",need:G=>G.F.kati.bond>=30&&["mali","rin","fah","ploy"].some(id=>G.F[id].bond>=25),bg:"night",look:"casual",steps:[
   {n:"kati",f:"pout",t:G=>{const o=["mali","rin","fah","ploy"].filter(id=>G.F[id].bond>=25).sort((a,b)=>G.F[b].bond-G.F[a].bond)[0];return `ได้ยินว่าเมื่อวานไปเที่ยวกับ${G.F[o].name}มาเหรอคะ… ไม่ได้ถามเพราะอยากรู้หรอกนะ แค่ถามเฉย ๆ`;}},
   {choice:[{t:"สัปดาห์หน้าไปกับเธอนะ",fx:G=>add(G,"kati","bond",3),then:[{n:"kati",f:"flustered",t:"…สัญญาแล้วนะคะ! ห้ามเบี้ยว!"}]},
-   {t:"ก็ไปดูงานค่ายนิดหน่อย",then:[{n:"kati",f:"pout",t:"ฮึ่ม… งานค่ายอะไรต้องกินบิงซูด้วยคะ"}]}]}]},
+   {t:"ก็ไปดูงานค่ายนิดหน่อย",nk:1,then:[{n:"kati",f:"pout",t:"ฮึ่ม… งานค่ายอะไรต้องกินบิงซูด้วยคะ"}]}]}]},
  {id:"c_rin_praise",need:G=>G.F.rin.camp==="player"&&G.F.rin.bond>=35,bg:"camp",look:"casual",steps:[
   {n:"rin",f:"happy",t:"ตารางซ้อมเดือนนี้ฉันปรับใหม่หมดแล้วค่ะ ทุกคนความล้าลดลงสิบสองเปอร์เซ็นต์"},
   {choice:[{t:"เก่งมาก ไม่มีรินค่ายนี้คงพัง",fx:G=>add(G,"rin","bond",4),then:[{n:"rin",f:"flustered",t:"…พูดเกินจริงค่ะ ฉันไม่ชอบคนพูดเกินจริง …แต่ครั้งนี้ยกเว้นให้"}]},
@@ -650,7 +650,7 @@ CHATTER.push(
  {id:"c_ploy_shy",need:G=>G.F.ploy.met&&G.F.ploy.bond>=35,bg:"river",look:"casual",steps:[
   {n:"ploy",f:"happy",t:"รุ่นน้องบอกว่าพี่ดุเกินไป… พี่ดุจริงเหรอ"},
   {choice:[{t:"ดุ แต่เป็นพี่ที่ใจดีที่สุดในค่าย",fx:G=>add(G,"ploy","bond",4),then:[{n:"ploy",f:"flustered",t:"…อย่าพูดแบบนั้นต่อหน้าคนอื่นนะ พี่วางตัวไม่ถูก"}]},
-   {t:"ก็ดุนิดหน่อย",then:[{n:"ploy",f:"pout",t:"นิดหน่อยก็คือดุแหละ… เข้าใจแล้ว"}]}]}]},
+   {t:"ก็ดุนิดหน่อย",nk:1,then:[{n:"ploy",f:"pout",t:"นิดหน่อยก็คือดุแหละ… เข้าใจแล้ว"}]}]}]},
  {id:"c_mali_tease",need:G=>G.F.mali.camp==="player"&&G.F.mali.bond>=35,bg:"food",look:"casual",steps:[
   {n:"mali",f:"flustered",t:"เจ้าของค่ายคะ~ ถ้าหนูชนะไฟต์หน้า พาไปกินขนมครกร้านเดิมนะ! สัญญาแล้วนะ!"},
   {choice:[{t:"ได้ ชนะแล้วไปกันสองคน",fx:G=>add(G,"mali","bond",4),then:[{n:"mali",f:"flustered",t:"สองคน! …เอ่อ หนูหมายถึง ดีใจที่ได้กินขนมค่ะ!"}]},

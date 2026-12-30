@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.598";
+const VERSION="1.91.599";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -2359,7 +2359,7 @@ const CT_TRTIP={grit:"Train steadily, never let it slip. The bonus keeps stackin
  talent:"She trains up faster than others. Before a big fight, let her train full out.",tempo:"She reads timing well. If she's behind on points, she can always catch up."};
 function coachTalkSteps(G){const r=mulberry32((gameWeek(G)*7919+(G.seed||1))>>>0)(),R=roster(G).filter(f=>!(typeof isAway==="function"&&isAway(G,f.id)));
   const intro=G=>`${ME(G)}, come here a sec. `,end=(f,lab,v)=>[{n:"me",mf:"normal",t:"Got it, Coach"},
-    {choice:[{t:`${lab} of ${f.name}`,fx:()=>{try{ACT.fighter({id:f.id,v});}catch(e){}},then:[{n:"coach",t:"Look closely, then learn to use it."}]},{t:"I'll look into it later, Coach",then:[{n:"coach",t:"Fine, but don't forget. Fights don't wait for anyone."}]}]}];
+    {choice:[{t:`${lab} of ${f.name}`,fx:()=>{try{ACT.fighter({id:f.id,v});}catch(e){}},then:[{n:"coach",t:"Look closely, then learn to use it."}]},{t:"I'll look into it later, Coach",nk:1,then:[{n:"coach",t:"Fine, but don't forget. Fights don't wait for anyone."}]}]}];
   if(r>=.5&&r<.75){const C=R.filter(f=>TRAITS[f.id]&&traitOf(f));if(C.length){const f=C[Math.floor(r*997)%C.length],T=TRAITS[f.id].find(t=>t.id===traitOf(f))||TRAITS[f.id][0],lv=traitLv(f),k=Math.round(traitK(f)*100);
     G.coachTalkLast="tr:"+f.id;
     return [{n:"coach",t:G=>`${intro(G)} I want to tell you about the hidden power of ${f.name}.`},{n:"coach",t:`"${T.name}" ${T.desc}`},
@@ -2378,7 +2378,7 @@ function coachTalkSteps(G){const r=mulberry32((gameWeek(G)*7919+(G.seed||1))>>>0
    {n:"coach",t:`Try putting her on "${Pn}" for a couple of weeks and see if it goes up`},
    {n:"me",mf:P.d>2?"serious":"normal",t:`Got it, Coach. I'll see to it.`},
    {choice:[{t:`Set up training for ${f.name}`,fx:()=>{try{ACT.tab({v:"train"});}catch(e){}},then:[{n:"coach",t:"Good. Train the right thing and it'll come up."}]},
-            {t:"I'll look into it later, Coach",then:[{n:"coach",t:"Fine, but don't forget. Fights don't wait for anyone."}]}]}];}
+            {t:"I'll look into it later, Coach",nk:1,then:[{n:"coach",t:"Fine, but don't forget. Fights don't wait for anyone."}]}]}];}
 let CT_CACHE=null;
 EVENTS.push({id:"coach_talk",get steps(){const w=gameWeek(G)+":"+(G.seed||0);if(!CT_CACHE||CT_CACHE.w!==w)CT_CACHE={w,s:coachTalkSteps(G)};return CT_CACHE.s;},bg:"camp",pri:0,
   when:G=>G.week>=4&&gameWeek(G)-(G.coachTalkWk||0)>=4&&!G.ended&&roster(G).length>0&&typeof coachOn==="function"&&coachOn()&&!(G.coachAwayAbs&&gameWeek(G)<G.coachAwayAbs)});
@@ -2479,7 +2479,7 @@ function contestIntro(){const S=G.season||1,won=((G.contests||{})[S-1]||{}).rank
    nai(`This year's lucky color is ${yearColor(G).n}. I'm wearing socks to match, but that won't affect the score`),
    {n:"coach",t:"I swept this yard myself at five. Any leaf that falls after that belongs to the neighbors"},
    nai("I'll look at seven spots, ten points each. My assistant writes down everything, including the cat"),
-   {choice:[{t:"Please, look around all you like",then:[nai("Then let's start with the entrance arch")]},{t:"Let me get the cat off the ring first",then:[{n:"coach",t:"Leave it. That ring was the cat's bed before any of us came along"},nai("No points off for cats. Let's begin")]}]}];}
+   {choice:[{t:"Please, look around all you like",then:[nai("Then let's start with the entrance arch")]},{t:"Let me get the cat off the ring first",nk:1,then:[{n:"coach",t:"Leave it. That ring was the cat's bed before any of us came along"},nai("No points off for cats. Let's begin")]}]}];}
 function contestHTML(){const S=G.season||1,R=(G.contests||{})[S];if(!R)return "";const yc=YEAR_COLORS.find(c=>c.k===R.color)||YEAR_COLORS[0],now=UI.ctSkip?" now":"";
   if(UI.modal.ph==="walk")return `<h2>Camp Beauty Contest, Year ${S}</h2><p class="meta">This year's lucky color <b style="color: ${yc.hex}">● ${yc.n}</b> · matching decorations +2</p>
     <div class="cfxwrap ctwrap" data-act="contestskip" role="button" aria-label="Skip scene"><canvas class="campcv" width="640" height="360" data-contest="walk"></canvas></div>

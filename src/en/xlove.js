@@ -27,7 +27,7 @@ function xlHangHTML(id){const f=G.F[id],D=XL_DATE[id],i=f.xlDate||0;const nx=i<D
   return `<h2>Time with ${esc(f.name)}</h2><p class="meta">${id==="pailin"?"Pailin lives in Bangkok · meet when she's up in Chiang Mai":"Meet wherever suits her"} · uses this week's free time</p>
    <div class="acts"><button class="actbtn hspot" data-act="xhanggo" data-id="${id}" ${G.freeUsed?"disabled":""}><b>${esc(nx)}</b><small>${i<D.length?`New place ${i+1}/${D.length}`:"Free"}</small></button></div>`;}
 function xlBreakAsk(id){const f=G.F[id];if(!xlLov(G,id))return;playScene([{n:"nar",t:`Really break up with ${f.name}?`,choice:[
-    {t:"Break up",fx:G2=>xlBreak(G2,id),then:XL_BREAK[id]},{t:"Not now",then:[{n:"nar",t:"You put your phone away and just text that you miss her."}]}]}],()=>{save();render();},{bg:"night",look:"casual"});}
+    {t:"Break up",fx:G2=>xlBreak(G2,id),then:XL_BREAK[id]},{t:"Not now",nk:1,then:[{n:"nar",t:"You put your phone away and just text that you miss her."}]}]}],()=>{save();render();},{bg:"night",look:"casual"});}
 /* which heart scene is due (25 / 45 / 65 closeness, in order) */
 const xlHeartDue=(G,id,k)=>xlOn(G,id)&&!isAway(G,id)&&(G.F[id].bond||0)>=XL_HEART_AT[k]&&(k===0||G.seen["xlh_"+id+"_"+(k-1)])&&gameWeek(G)-(G.xlHeartAbs||-99)>=2;
 const XL_HEART_AT=[25,45,65];
@@ -581,7 +581,7 @@ EVENTS.push({id:"lv_single",look:"casual",bg:"camp",pri:40,when:G=>(G.season||1)
   for(const k of ["rin",...P.filter(x=>x!=="rin")])if(P.includes(k))out.push({n:k,f:k==="fah"?"pout":"happy",l:"casual",t:SG_MEET[k]});
   out.push(xN(`${G.F[g].name} hands you a red cloth armband, stitched in many colours — clearly sewn by different hands.`),{n:g,f:"flustered",l:"casual",t:SG_GIFT[g]},
    {n:"nar",t:"What will you do?",choice:[{t:"\"Then look after me next year too, everyone\"",then:[xN("Everyone answers at once, so loudly the auntie next door leans over to look.")]},
-    {t:"Put the armband on right away",then:[xN("You put the armband on right away. One thread comes loose, and nobody will admit it was their section.")]}]},
+    {t:"Put the armband on right away",nk:1,then:[xN("You put the armband on right away. One thread comes loose, and nobody will admit it was their section.")]}]},
    {fx:G2=>{G2.flags.single1y=absWeek(G2);sgHere(G2).forEach(k=>add(G2,k,"bond",3));}},xN(`Closeness with everyone +3 · New title: ${SG_T.t} · ${SG_T.d}`));return out;}}]});
 
 /* titles, perks and year-end lines for the three new routes */

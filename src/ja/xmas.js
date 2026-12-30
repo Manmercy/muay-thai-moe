@@ -846,7 +846,7 @@ function xmasFinale(G){const L=xmasOf(G),W=xmasWalkers(G),med=XG_TIERS.slice().r
   S.push(XC("それからワシのは…（服の中から古いサンタ帽を出して）後ろにジムの名前を縫いつけておいた。来年はワシの代わりにお前がかぶれ"),
    {choice:[{t:"みんなありがとう。来年もまた一緒にサンタをやろう",then:[XL(W.includes("fah")?"fah":W[0]||"kati","happy","約束だからね！破った人はクルー・デーンのひげをつけるのよ！")]},
     {t:"（プレゼントをぎゅっと抱きしめて）…言葉が出てこない",then:[XL(W.includes("mali")?"mali":W[0]||"kati","happy","言わなくてもいいですよ～。マネージャーの顔に全部書いてあります")]},
-    {t:"待って、誰にもプレゼントを用意してない！",then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","いいんです…今年はもう、マネージャーからたくさんもらいましたから")]}]},
+    {t:"待って、誰にもプレゼントを用意してない！",nk:1,then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","いいんです…今年はもう、マネージャーからたくさんもらいましたから")]}]},
    ...xfinPhoto(G,W),...xfinMoment(G,W),
    XN("みんなで飾ったプルメリア・ホーリーの木は、その夜からジムの広場の真ん中に置かれた"),
    XN(`🎄 ジムの飾りを獲得「${CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]].name}」 · プレゼントをくれた全員との親密度 +3`));

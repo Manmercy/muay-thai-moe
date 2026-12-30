@@ -541,9 +541,9 @@ const MORNING=()=>({n:"nar",t:"— The next morning —",bg:"camp",show:[]});
   /* year 2: the shrine quest — Luang Pho (old beat, now sq=1), the spot, the teak (camp action), Tani's test */
   if(S.sq===1&&gameWeek(G)-(S.sqAbs||0)>=1){S.sq=2;S.sqAbs=gameWeek(G);save();
     playScene([N("Kru Daeng has been walking round camp with a tape measure since morning, looking for a place for the shrine."),C("Where do you think, manager? I reckon we should ask the owner of the house too…"),
-     {choice:[{t:"By the grove, under the biggest tree",then:[N("The whole grove's leaves sway gently, though there's no wind."),C("…I think she just nodded.")]},
-      {t:"By the ring, so she can watch fights every day",then:[N("Kru Daeng's tape measure snaps back by itself with a smack, catching his finger."),C("Ow! …Fine, not the ring. By the grove, then.")]},
-      {t:"By the kitchen, so the offerings stay hot",then:[N("The smell of fried bananas drifts from the kitchen, and a wok flips over all by itself."),C("…There are fried bananas by the kitchen. She won't like it. By the grove, then.")]}]},
+     {choice:[{t:"By the grove, under the biggest tree",nk:1,then:[N("The whole grove's leaves sway gently, though there's no wind."),C("…I think she just nodded.")]},
+      {t:"By the ring, so she can watch fights every day",nk:1,then:[N("Kru Daeng's tape measure snaps back by itself with a smack, catching his finger."),C("Ow! …Fine, not the ring. By the grove, then.")]},
+      {t:"By the kitchen, so the offerings stay hot",nk:1,then:[N("The smell of fried bananas drifts from the kitchen, and a wok flips over all by itself."),C("…There are fried bananas by the kitchen. She won't like it. By the grove, then.")]}]},
      N("🏮 Nang Tani's shrine quest: the spot is chosen — next, order the teak from Phrae (camp activity)")],done,{bg:"camp",look:"casual"});return true;}
   if(S.sq===3&&gameWeek(G)-(S.sqAbs||0)>=1){S.sqAbs=gameWeek(G);let ok=0;const Q=(_,o)=>({choice:o.map(([t,good,reply,img])=>({t,fx:()=>{if(good)ok++;},then:[TN(reply,img)]}))});save();
     ghPlay([N("The night the teak arrives, you dream of Nang Tani sitting cross-legged on the timber pile."),TN("You'd build me a house? …First I need to know how well you know me. Answer three questions.","angry_smile"),
@@ -666,7 +666,7 @@ for(const [k,v] of [["merit",6],["waikhru",10]]){const A=CAMP_ACTIONS[k];if(!A)c
   if(S.lowRun>=8&&gameWeek(G)-(S.nudge??-99)>=20){S.nudge=gameWeek(G);save();
     playScene([C("Manager… can we talk about the camp's merit?"),C(`Our camp merit is down to ${S.merit}. The ghosts get stronger every month and I've chanted myself hoarse`),
       C("No need for anything big. Morning alms every other week is enough, and it's cheap — three hundred baht. A wai kru is even better."),C("It's in camp activities — the 🪷 camp merit bar is at the top."),
-      {choice:[{t:"Got it, Coach",then:[C("Good! I'll get up at five and buy the alms food.")]},{t:"What is camp merit, again?",then:GH_HELP(G)}]}],done,{bg:"camp",look:"casual"});return true;}
+      {choice:[{t:"Got it, Coach",nk:1,then:[C("Good! I'll get up at five and buy the alms food.")]},{t:"What is camp merit, again?",nk:1,then:GH_HELP(G)}]}],done,{bg:"camp",look:"casual"});return true;}
   return _s(done);};}
 const GH_WANDER=[["krasue","Young Krasue from Ban Pong","I hear this camp's guardian can fight. I've come to test her!"],["krahang","Drifting Krahang from Ayutthaya","I've flown three days and nights… one round, then some rice, please."],
  ["mabong","Speed-demon Ma Bong from Korat","Neigh! Who says I can run but can't fight? Try me!"],["phiphong","Young Phi Phong from Ubon","Sniff sniff… I smelled this camp's pla ra three provinces away. One fight for it."]];

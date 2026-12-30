@@ -846,7 +846,7 @@ function xmasFinale(G){const L=xmasOf(G),W=xmasWalkers(G),med=XG_TIERS.slice().r
   S.push(XC("还有，我的是……（从衣服里拿出旧圣诞帽）后面缝上了拳馆的名字，明年，你代替我戴吧"),
    {choice:[{t:"谢谢大家，明年也一起当圣诞老人吧",then:[XL(W.includes("fah")?"fah":W[0]||"kati","happy","约好了哦！不守约的人，要戴丹师傅的胡子！")]},
     {t:"（紧紧抱着礼物）……说不出话来",then:[XL(W.includes("mali")?"mali":W[0]||"kati","happy","不用说也可以哦～，经理的脸上，全部都写着呢")]},
-    {t:"等一下，我没有准备礼物给任何人！",then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","没关系的……今年，已经从经理那里收到好多了")]}]},
+    {t:"等一下，我没有准备礼物给任何人！",nk:1,then:[XL(W.includes("kati")?"kati":W[0]||"kati","happy","没关系的……今年，已经从经理那里收到好多了")]}]},
    ...xfinPhoto(G,W),...xfinMoment(G,W),
    XN("大家一起装饰的鸡蛋花冬青树，从那天晚上起，就摆在拳馆广场的正中央"),
    XN(`🎄 获得拳馆装饰“${CAMP_DECOR[XFIN_DEC[0]].items[XFIN_DEC[1]].name}” · 与所有送礼物来的人亲密度 +3`));

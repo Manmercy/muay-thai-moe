@@ -148,7 +148,7 @@ const kdSh=()=>({fx:()=>{RMK.sfx("fvshut");try{const f=document.createElement("d
 (()=>{const s=document.createElement("style");s.textContent=".kdfl{position:fixed;inset:0;z-index:9999;background:#fff;pointer-events:none;animation:kdfl .7s steps(7) forwards}@keyframes kdfl{to{opacity:0}}@media (prefers-reduced-motion:reduce){.kdfl{background:rgba(255,255,255,.4)}}";document.head.appendChild(s);})();
 FXG.reg("kid",{song:"rm_kid",fit:"dino",fitn:id=>({kati:"暹罗暴龙",mali:"布万龙",rin:"暹罗龙",ploy:"金纳里似鸟龙",fah:"鹦鹉嘴龙"})[id]||"恐龙",
  band:G=>{const L=fevOf(G,"kid"),k=L&&L.seen.c?"dino":"kid";return [...THAI_IDS.filter(id=>G.F[id]).map(id=>({f:`${id}_${k}_sheet.webp`,h:k==="kid"?.86:1})),{f:"coach_dino_sheet.webp",h:1.2}];},
- track:[{at:3,t:"自选恐龙服1套",pick:1,give:()=>({t:"可选1套恐龙服",img:"kati_dino.webp"})},{at:8,t:"✦20 和 ฿2,000",give:(G,L)=>{fvCash(G,2000);fvDust(G,20);return {t:"✦ 20 和 ฿2,000"};}},{at:13,t:"再得1套恐龙服",pick:1,give:()=>({t:"可再选1套恐龙服",img:"fah_dino.webp"})},{at:18,t:"✦40",give:G=>fvDust(G,40)},
+ track:[{at:3,t:"自选恐龙服1套",pick:1,give:()=>({t:"可选1套恐龙服",img:"kati_dino.webp"})},{at:8,t:"✦20 和 ฿2,000",give:(G,L)=>{fvCash(G,2000);fvDust(G,20);return {t:"✦ 20 和 ฿2,000",nk:1};}},{at:13,t:"再得1套恐龙服",pick:1,give:()=>({t:"可再选1套恐龙服",img:"fah_dino.webp"})},{at:18,t:"✦40",give:G=>fvDust(G,40)},
   {at:24,t:"全员恐龙服和SSR卡",give:(G,L)=>{fvDress(G,L,THAI_IDS);L.pick=0;L.tani=1;L.twk=absWeek(G);return fvCardGive(G,"fev_kid");}}],
  acts:[{id:"bal",n:"我要气球",s:"吹满白影",img:"bg_kidday.webp",pos:"92% 60%",open:cb=>KDB.open(cb)},{id:"show",n:"迷你泰拳秀",s:"听完再敲回去",img:"bg_kidstage.webp",pos:"50% 40%",open:cb=>KDS.open(cb)}],
  /* Man, 30 Dec: "too short, too quick into the fantasy, some only say one line; the ending should move people and remind us of the child in all of us".
@@ -259,7 +259,7 @@ FXG.reg("kid",{song:"rm_kid",fit:"dino",fitn:id=>({kati:"暹罗暴龙",mali:"布
    kdK("fah","珐只是想要有人找到我。今天，找到了。"),
    ...(fvIn(G,"pailin")?[kdN("派琳蹲下来，直到视线和珀洛伊一样高。"),{n:"pailin",l:"casual",f:"sad",t:"珀洛伊真正七岁的时候，姐姐只顾着训练。我只记得，总有个小女孩在后面追着我跑。"},kdK("ploy","我是在追呀，是姐姐跑得太快。"),{n:"pailin",l:"casual",t:"……姐姐现在跑得慢了。来，走在我旁边吧。"},kdN("一只小手伸过来，握住了派琳的小指，什么也没说。")]:[]),
    kdK("kati","那经理呢？七岁的时候想当什么？"),
-   {choice:[{t:"“想当拳手。”",then:[kdK("kati","那也差不多啦！现在有整整五个拳手呢！")]},{t:"“想当恐龙。”",then:[kdK("fah","哇，已经被丹师傅抢走了。"),kdC("……回头借你穿。")]},{t:"“已经不记得了。”",then:[kdK("mali","没关系～ 我觉得那个孩子还记得，只是在等有人来问。")]}]},
+   {choice:[{t:"“想当拳手。”",then:[kdK("kati","那也差不多啦！现在有整整五个拳手呢！")]},{t:"“想当恐龙。”",then:[kdK("fah","哇，已经被丹师傅抢走了。"),kdC("……回头借你穿。")]},{t:"“已经不记得了。”",nk:1,then:[kdK("mali","没关系～ 我觉得那个孩子还记得，只是在等有人来问。")]}]},
    kdN("拳馆屋顶上，只剩最后一线阳光。"),
    kdK("kati","那我们约好，长大以后，不许忘记今天！"),
    kdN("卡蒂伸出小指。另外四根也勾上来，缠成一团，谁也分不清哪根是谁的。"),
