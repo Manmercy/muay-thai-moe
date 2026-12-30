@@ -58713,5 +58713,15 @@
  "โหวตคนโปรดของคุณ": "Vote for your favorite",
  "ครูฝากซองเชิญมา 3 ซอง เอาไปชวนเพื่อนมาเปิดค่ายด้วยกัน\nเพื่อนเปิดซองแล้วเริ่มเกม ได้ของทั้งสองคนเลย": "I've left you three envelopes. Use them to invite friends to open a camp with you\nWhen a friend opens one and starts playing, you both gain",
  "ซองเชิญ 3 ซอง": "Three invitations",
- "คุยบ่อย ได้ยศ": "Chat often, earn a rank"
+ "คุยบ่อย ได้ยศ": "Chat often, earn a rank",
+ "ยังออกเดินทางไม่ได้": "Can't set off yet",
+ "\">ออกเดินทางเลย ▸</button>": "\">Set off now ▸</button>",
+ "สัปดาห์นี้มีนัดชิงแชมป์ภาค": "Regional title bout this week",
+ "ไปได้สัปดาห์ ": "Can go in week ",
+ "<button class=\"btn primary\" data-act=\"closeModal\">ปิด</button>": "<button class=\"btn primary\" data-act=\"closeModal\">Close</button>",
+ "<button class=\"btn primary\" data-act=\"rgleave\">ออกเดินทางเลย ▸</button>": "<button class=\"btn primary\" data-act=\"rgleave\">Set off now ▸</button>",
+ "</div>\n      <div class=\"rm-ft\"><button class=\"btn\" data-act=\"rgcancel\">ยกเลิก คืนเงิน</button>": "</div>\n      <div class=\"rm-ft\"><button class=\"btn\" data-act=\"rgcancel\">Cancel, refund</button>",
+ "<b>สัปดาห์ ": "<b>Week ",
+ "สัปดาห์นี้ไปมาแล้ว": "Already travelled this week",
+ "<b>ออกเดินทาง ▸</b><small>ไปเลย · สัปดาห์ละ 1 ทริป</small>": "<b>Set off ▸</b><small>Leaves now · one trip a week</small>"
 }

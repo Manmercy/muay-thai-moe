@@ -209,7 +209,7 @@ const SPB={
  tv:{n:"频道“泰拳TV”",ic:"📺",rep:45,pay:4000,clean:1,gain:["金额高","每周名望 +0.3"],cost:["每4周要打3场以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
  helmet:{n:"金盔集团",ic:"⛑️",rep:0,pay:7000,dirty:1,gain:["金额最高"],cost:["每4周名望 −1","每4周全员信任 −1","清白的赞助商不会来找你"],ok:()=>true,pd:G=>{G.rep=Math.max(0,G.rep-1);roster(G).forEach(f=>add(G,f.id,"trust",-1));}},
  /* v1.91.596: they come with the fame steps of Arc 4 (t = the step, REP_TIERS) */
- hotel:{n:"酒店“四区之家”",ic:"🏨",rep:110,t:5,pay:3000,gain:["地区行程每晚免费住宿"],cost:["每4周要去一次地区行程"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-2)<=4)},
+ hotel:{n:"酒店“四区之家”",ic:"🏨",rep:110,t:5,pay:3000,gain:["地区行程每晚免费住宿"],cost:["每4周要去一次地区行程"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
  clinic:{n:"运动医院“维昂威”",ic:"🩹",rep:140,t:6,pay:4000,gain:["全馆伤势恢复更快"],cost:["每4周要打3场以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
 const spbState=G=>{const S=G.spb=G.spb||{};if(S.season!==(G.season||1)){S.season=G.season||1;S.deals=(S.deals||[]).filter(d=>d.keep);S.offers=null;}return S;};
 const spbHas=(G,k)=>(spbState(G).deals||[]).some(d=>d.k===k);

@@ -1805,7 +1805,7 @@ function finishFinal(G,booking,F){const div=G.F[booking.a].div;const w=F.result.
 
 // week phase 1: training & upkeep (before fights)
 function weekTrain(G){
-  const rng=mulberry32(G.seed+G.week*977);G.log=[];
+  const rng=mulberry32(G.seed+G.week*977);G.log=[];{const L=G.region&&G.region.tlog;if(L){if(L.w===gameWeek(G))G.log.push(...L.l);G.region.tlog=null;}}/* v1.91.612: what happened on this week's road trip */
   /* v1.89.27: rivals re-check our camp mid-year and late-year too (the off-season check is in lateSeasonOpposition) */
   if((G.week===24||G.week===40)&&(G.season||1)>=2){G.flags=G.flags||{};const k=(G.season||1)+"_"+G.week;if(G.flags.rcWk!==k){G.flags.rcWk=k;const mv=rivalCatchUp(G);
     if(mv.length)G.lvNews=(G.lvNews||[]).concat([`${mv.slice(0,3).join(" · ")} 加紧苦练，想追上诗里猜拳馆`]).slice(-3);}}
@@ -10227,7 +10227,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.611";
+const VERSION="1.91.612";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -24353,7 +24353,7 @@ const SPB={
  tv:{n:"频道“泰拳TV”",ic:"📺",rep:45,pay:4000,clean:1,gain:["金额高","每周名望 +0.3"],cost:["每4周要打3场以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
  helmet:{n:"金盔集团",ic:"⛑️",rep:0,pay:7000,dirty:1,gain:["金额最高"],cost:["每4周名望 −1","每4周全员信任 −1","清白的赞助商不会来找你"],ok:()=>true,pd:G=>{G.rep=Math.max(0,G.rep-1);roster(G).forEach(f=>add(G,f.id,"trust",-1));}},
  /* v1.91.596: they come with the fame steps of Arc 4 (t = the step, REP_TIERS) */
- hotel:{n:"酒店“四区之家”",ic:"🏨",rep:110,t:5,pay:3000,gain:["地区行程每晚免费住宿"],cost:["每4周要去一次地区行程"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-2)<=4)},
+ hotel:{n:"酒店“四区之家”",ic:"🏨",rep:110,t:5,pay:3000,gain:["地区行程每晚免费住宿"],cost:["每4周要去一次地区行程"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
  clinic:{n:"运动医院“维昂威”",ic:"🩹",rep:140,t:6,pay:4000,gain:["全馆伤势恢复更快"],cost:["每4周要打3场以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
 const spbState=G=>{const S=G.spb=G.spb||{};if(S.season!==(G.season||1)){S.season=G.season||1;S.deals=(S.deals||[]).filter(d=>d.keep);S.offers=null;}return S;};
 const spbHas=(G,k)=>(spbState(G).deals||[]).some(d=>d.k===k);
@@ -32352,12 +32352,12 @@ if(typeof ACT!=="undefined"){const lock=k=>{const o=ACT[k];if(typeof o!=="functi
   demoout:()=>{save();UI.modal=null;UI.slot=null;ACT.restart();}});}
 
 /* v1.91.567 (Man 28 Dec: "put the travel button on the truck, or drop it and give the truck a glow or a pin, so it stops covering things"):
-   the hanging "travel" tag is gone. The truck itself is the button: when a trip can be booked it gets a gold pixel rim and a red pin hops over its roof.
+   the hanging "travel" tag is gone. The truck itself is the button: when the car can leave it gets a gold pixel rim and a red pin hops over its roof.
    A camp without a vehicle keeps the pin alone, standing where the vehicle would park. */
 const TK={t:-1e9,s:0,c:{}};
-/* 0 = the map is closed, 1 = the map opens but nothing to book, 2 = ready to go */
+/* 0 = the map is closed, 1 = the map opens but no trip this week, 2 = ready to go */
 function tkState(G){const n=performance.now();if(n-TK.t<400&&TK.g===G)return TK.s;TK.t=n;TK.g=G;let s=0;
-  try{if(G&&G.region&&typeof REGION!=="undefined"&&REGION.travelOk&&REGION.travelOk(G)){s=1;if(!G.region.trip&&REGION.tripWeek(G)!=null)s=2;}}catch(e){}return TK.s=s;}
+  try{if(G&&G.region&&typeof REGION!=="undefined"&&REGION.travelOk&&REGION.travelOk(G)){s=1;if(G.region.trip?REGION.canLeave(G):!REGION.stayWhy(G)||RG_ORDER.some(r=>REGION.finDay(G,r)))s=2;}}catch(e){}return TK.s=s;}
 const TK_PIN=["..kkkkk..",".krrrrrk.","krRrrrrrk","krrwwwrrk","krrwwwrrk","krrwwwrrk","krrrrrrdk",".krrrrdk.","..krrdk..","...krk...","....k...."],TK_C={k:"#1b1230",r:"#e23b4e",R:"#ff97a1",d:"#a8222c",w:"#ffffff"};
 function tkPin(ctx,S,x,y,t,hop){const u=1.5*S,k=hop&&!JUICE_RM()?[0,-1,-2,-3,-3,-2,-1,0,0,0][Math.floor(t/90)%10]:0,X=Math.round(x*S-4.5*u),Y=Math.round(y*S-11*u+k*S);
   TK_PIN.forEach((r,j)=>{for(let i=0;i<9;i++){const c=TK_C[r[i]];if(c){ctx.fillStyle=c;ctx.fillRect(X+Math.round(i*u),Y+Math.round(j*u),Math.ceil(u),Math.ceil(u));}}});}

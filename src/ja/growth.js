@@ -209,7 +209,7 @@ const SPB={
  tv:{n:"チャンネル「ムエタイTV」",ic:"📺",rep:45,pay:4000,clean:1,gain:["高額","毎週名声 +0.3"],cost:["4週ごとに3試合以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
  helmet:{n:"金ヘルメット・グループ",ic:"⛑️",rep:0,pay:7000,dirty:1,gain:["いちばん高額"],cost:["4週ごとに名声 −1","4週ごとに全員の信頼 −1","クリーンなスポンサーは声をかけてこない"],ok:()=>true,pd:G=>{G.rep=Math.max(0,G.rep-1);roster(G).forEach(f=>add(G,f.id,"trust",-1));}},
  /* v1.91.596: they come with the fame steps of Arc 4 (t = the step, REP_TIERS) */
- hotel:{n:"ホテル「四地方の宿」",ic:"🏨",rep:110,t:5,pay:3000,gain:["地方遠征の宿泊が毎晩無料"],cost:["4週ごとに地方遠征が必要"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-2)<=4)},
+ hotel:{n:"ホテル「四地方の宿」",ic:"🏨",rep:110,t:5,pay:3000,gain:["地方遠征の宿泊が毎晩無料"],cost:["4週ごとに地方遠征が必要"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
  clinic:{n:"スポーツ病院「ウィアンウェート」",ic:"🩹",rep:140,t:6,pay:4000,gain:["全員のケガの治りが早くなる"],cost:["4週ごとに3試合以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
 const spbState=G=>{const S=G.spb=G.spb||{};if(S.season!==(G.season||1)){S.season=G.season||1;S.deals=(S.deals||[]).filter(d=>d.keep);S.offers=null;}return S;};
 const spbHas=(G,k)=>(spbState(G).deals||[]).some(d=>d.k===k);

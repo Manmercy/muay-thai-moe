@@ -209,7 +209,7 @@ const SPB={
  tv:{n:"ช่อง \"สนามมวยทีวี\"",ic:"📺",rep:45,pay:4000,clean:1,gain:["เงินสูง","ชื่อเสียง +0.3 ทุกสัปดาห์"],cost:["ต้องชก 3 ไฟต์ขึ้นไปทุก 4 สัปดาห์"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
  helmet:{n:"หมวกทองกรุ๊ป",ic:"⛑️",rep:0,pay:7000,dirty:1,gain:["เงินสูงที่สุด"],cost:["ชื่อเสียง −1 ทุก 4 สัปดาห์","ความเชื่อใจทุกคน −1 ทุก 4 สัปดาห์","สปอนเซอร์สายสะอาดจะไม่มาเสนอ"],ok:()=>true,pd:G=>{G.rep=Math.max(0,G.rep-1);roster(G).forEach(f=>add(G,f.id,"trust",-1));}},
  /* v1.91.596: they come with the fame steps of Arc 4 (t = the step, REP_TIERS) */
- hotel:{n:"โรงแรม \"เรือนสี่ภาค\"",ic:"🏨",rep:110,t:5,pay:3000,gain:["ทริปภาคพักฟรีทุกคืน"],cost:["ต้องไปทริปภาคทุก 4 สัปดาห์"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-2)<=4)},
+ hotel:{n:"โรงแรม \"เรือนสี่ภาค\"",ic:"🏨",rep:110,t:5,pay:3000,gain:["ทริปภาคพักฟรีทุกคืน"],cost:["ต้องไปทริปภาคทุก 4 สัปดาห์"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
  clinic:{n:"โรงพยาบาลกีฬา \"เวียงเวช\"",ic:"🩹",rep:140,t:6,pay:4000,gain:["บาดเจ็บหายเร็วขึ้นทั้งค่าย"],cost:["ต้องชก 3 ไฟต์ขึ้นไปทุก 4 สัปดาห์"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
 const spbState=G=>{const S=G.spb=G.spb||{};if(S.season!==(G.season||1)){S.season=G.season||1;S.deals=(S.deals||[]).filter(d=>d.keep);S.offers=null;}return S;};
 const spbHas=(G,k)=>(spbState(G).deals||[]).some(d=>d.k===k);

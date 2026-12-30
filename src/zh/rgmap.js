@@ -28,33 +28,33 @@ Object.assign(REGION,{
     const open=r=>free||this.regOpen(G,r),at=(x,y)=>`left:${(x/195*100).toFixed(2)}%;top:${(y/333*100).toFixed(2)}%`;
     const pins=RG_ORDER.map(r=>{const C=RG[r],B=(R.belts||{})[r]||{},op=open(r);return C.prov.map(p=>{const D=ROAD_DEST[p],P=RM_PIN[p];if(!D||!P)return "";const got=!!B[p],ep=op&&typeof epDueAt==="function"?epDueAt(G,p):null;
       const nw=got&&!(R.stSeen=R.stSeen||{})[p];if(nw)rmStamp(p);return `<button class="rm-pin s-${P[2]}${got?" got":""}${nw?" new":""}${op?"":" lock"}${sel===p?" on":""}${ep?" due":""}" style="${at(P[0],P[1])};--rc:${C.col}${got?"":";--dc:"+rmDisc(op?C.col:"#3b3754")}" data-act="rgmpin" data-v="${p}" data-r="${r}" aria-label="${esc(D.name)}${got?" 已拿腰带":""}"><i>${got?rtImg("st_"+p,2):rgPx(!op?"lock":"vs")}</i><span>${esc(p==="ubon"?"乌汶":D.name)}</span>${ep?`<em class="rm-q"><img src="${rgFace(G,r)}" alt=""><b>!</b></em>`:""}${!ep&&op&&typeof dlAt==="function"&&dlAt(G,p)?`<em class="rm-q dl" aria-label="有信">${dlPin()}</em>`:""}</button>`;}).join("")
-      +(()=>{const F=RM_FIN[r],c=(R.champ||{})[r]||{},hot=op&&this.beltCount(G,r)>=4&&c.state!=="won"&&c.state!=="locked",blink=c.state==="letter"||(c.state==="series"&&c.visit==="due"),won=c.state==="won",cid=this.champId[r]||RG_CID0[r],im=rgFace(G,r);
+      +(()=>{const F=RM_FIN[r],c=(R.champ||{})[r]||{},hot=op&&this.beltCount(G,r)>=4&&c.state!=="won"&&c.state!=="locked",blink=c.state==="letter"||(c.state==="series"&&(c.visit==="due"||!!this.finDay(G,r))),won=c.state==="won",cid=this.champId[r]||RG_CID0[r],im=rgFace(G,r);
         return `<button class="rm-pin fin s-${F[2]}${hot?" ready":""}${hot&&blink?" hot":""}${won?" won":""}${op?"":" lock"}" style="${at(F[0],F[1])};--rc:${C.col}" data-act="rgmfin" data-v="${r}" data-r="${r}" aria-label="冠军 ${esc(C.name)}"><i><img src="${im}" alt=""></i><span>${esc(C.champ)}</span></button>`;})();}).join("");
     const shades=RG_ORDER.filter(r=>!open(r)).map(r=>`<img class="rm-ly" src="${ASSET}rmap_lk_${r}.webp" alt="">`).join("")+(sr?`<img class="rm-ly rm-ol" src="${ASSET}rmap_ol_${sr}.webp" alt="">`:"");
     const sp=sel?RM_PIN[sel]:null,route=sp?rmRoute(sel):"";
     const car=roadCarKey(G),ft=roadFuelOf(car),fp=roadFuel(G,gameWeek(G),ft),fb=roadFuelBand(fp,ft),belts=this.beltTotal(G);
     const dm=G.demo?4-Object.values((G.region.belts||{})[G.demo.r]||{}).filter(Boolean).length:0; /* v1.91.567: the demo counts down to its title series */
-    const say=T?"行程已预约":!wk?"今年没有空周了":G.demo?dm>0?`还差腰带：${dm}`:"等待冠军战":free?"点第一个想去的府":this.regAll(G)?"点想去的府":`拿到2条腰带后开放其余3个地区`;
+    const stay=T?"":this.stayWhy(G)/* never a dead end: it says when the car can go */,say=T?"行程已预约":stay?stay:G.demo?dm>0?`还差腰带：${dm}`:"等待冠军战":free?"点第一个想去的府":this.regAll(G)?"点想去的府":`拿到2条腰带后开放其余3个地区`;
     return `<div class="rmp${sel?" has":""}"><div class="rm-view">${rmSide(G,car,ft,fp,fb,belts)}<div class="rm-map" style="--sh:${sp?Math.max(0,(sp[1]-92)/333*100).toFixed(1):0}%"><img class="rm-base" alt="泰国地图" src="${ASSET}rmap.webp">${shades}${route}
         ${rmLife(G,at)}<div class="rm-camp" style="${at(RM_CAMP[0],RM_CAMP[1])}"><i>${rmVan()}</i><span>我们拳馆</span></div>${pins}${rmBoss(G,at)}
         <div class="rm-top"><h2>去哪里？</h2><p>${say}</p><span class="rtchip" id="rmcash">${PIC("coin")}<b class="num">${fmt(G.cash)}</b></span></div>
         </div></div>
       ${T?this.rmBooked(G,T):sel?this.rmConfirm(G,sel,wk,free,fresh):""}${G.devTravel&&!sel?`<div class="rm-dev">${this.travelDevHTML(G)}</div>`:""}</div>`;},
   rmHead(dest){const D=ROAD_DEST[dest],C=RG[D.r],bg=dest==="chanthaburi"?"bg_region_east":`bg_ring_${dest}`;return `<div class="rm-ph" style="--rc:${C.col};background-image:url(${ASSET}${bg}.webp)"><small>${esc(C.name)}</small><h3>${esc(D.name)}</h3></div>`;},
-  rmBooked(G,T){const f=G.F[T.fid],o=G.F[T.opp];return `<section class="rm-sheet" style="--rc:${RG[ROAD_DEST[T.dest].r].col}">${this.rmHead(T.dest)}<div class="rm-bd"><p class="rm-l"><b>第${T.wk}周</b> · ${f?esc(f.name):""} 对 ${o?esc(o.name):""}</p><p class="meta">到那周点结束，车就出发</p></div>
-      <div class="rm-ft"><button class="btn" data-act="rgcancel">取消并退款</button><button class="btn primary" data-act="closeModal">关闭</button></div></section>`;},
+  rmBooked(G,T){const f=G.F[T.fid],o=G.F[T.opp],go=this.canLeave(G);return `<section class="rm-sheet" style="--rc:${RG[ROAD_DEST[T.dest].r].col}">${this.rmHead(T.dest)}<div class="rm-bd"><p class="rm-l">${go?"":`<b>第${T.wk}周</b> · `}${f?esc(f.name):""} 对 ${o?esc(o.name):""}</p>${go?"":`<p class="meta">${f&&f.injury?`${esc(f.name)}伤还没好`:esc(this.stayWhy(G))}</p>`}</div>
+      <div class="rm-ft"><button class="btn" data-act="rgcancel">取消并退款</button>${go?`<button class="btn primary" data-act="rgleave">马上出发 ▸</button>`:`<button class="btn primary" data-act="closeModal">关闭</button>`}</div></section>`;},
   /* screen 3: one province, one bill, yes or no */
   rmConfirm(G,dest,wk,free,fresh){const D=ROAD_DEST[dest],C=RG[D.r],R=G.region,got=!!((R.belts||{})[D.r]||{})[dest],ep=typeof epDueAt==="function"?epDueAt(G,dest):null;rmParty(G,dest);
     /* who would like to come along for this chapter (was on the old list, v1.91.543) */
     const way=ep&&typeof EP_WAYS!=="undefined"?(EP_WAYS[ep.id]||[]).find(x=>x.need&&x.need!==epCid(D.r)&&rgIn(G,x.need)):null,nm=way?(G.F[way.need]?G.F[way.need].name:EP_HINT[way.need]||""):"";
     const abs=this.base(G)+(wk||G.week),P=roadPlan(G,dest,null,abs),bus=P.car==="none",W=RG_PSP[dest],n=this.beltTotal(G),poor=G.cash<Math.max(0,P.fuel+P.toll);
-    const Q=rgQuest(G,dest),price=bus?Math.round(P.bus/Math.max(1,P.onBus)):P.fuel,U=P.unit||"升",ok=wk&&!poor;UI.rgPump={dest,car:P.car,ev:P.ft==="ev",bus,price,lit:bus?1:P.litres,fresh,t0:fresh?performance.now():(UI.rgPump&&UI.rgPump.dest===dest?UI.rgPump.t0:0),region:D.r};setTimeout(rmPump,0);
+    const Q=rgQuest(G,dest),price=bus?Math.round(P.bus/Math.max(1,P.onBus)):P.fuel,U=P.unit||"升",ok=wk===G.week&&!poor;UI.rgPump={dest,car:P.car,ev:P.ft==="ev",bus,price,lit:bus?1:P.litres,fresh,t0:fresh?performance.now():(UI.rgPump&&UI.rgPump.dest===dest?UI.rgPump.t0:0),region:D.r};setTimeout(rmPump,0);
     return `<section class="rm-sheet${fresh?" in":""}" style="--rc:${C.col}">${this.rmHead(dest)}<div class="rm-bd">
       <div class="rm-qs">${Q.map(q=>`<div class="rm-qr ${q.k}">${q.ic}<span><small>${q.h}</small><b>${esc(q.t)}</b>${q.s?`<small>${esc(q.s)}</small>`:""}</span></div>`).join("")}${nm?`<p class="meta">${esc(nm)+"应该也想去"}</p>`:""}</div>
       <div class="rm-pump"><canvas id="rmpump" aria-hidden="true"></canvas><div class="rm-led"><p><small>${bus?"每人票价":"泰铢"}</small><b id="rmlb">0</b></p>${bus?"":`<p><small>${esc(U)}</small><b id="rmll">0</b></p><p class="u"><small>${"单价"}</small><b class="${P.band}">${P.price.toFixed(2)}</b></p>`}</div></div>
       <div class="rm-fa"><span>${rtImg("ic_wheel",1)}<b>${D.km}</b><small>${"公里"}</small></span><span>${rtImg("ic_bed",1)}<b>${P.nights||"当天往返"}</b><small>${P.nights?"晚":"1天"}</small></span><span>${rtImg("ic_walk",1)}<b>+${P.fat}</b><small>${"疲劳"}</small></span></div>
       <p class="meta">${free?`从${esc(C.name)}开始 · 拿到2条腰带后开放其余3个地区`:bus?"车票 往返":P.ft==="ev"?"充电费（往返）":"油费（往返）"}${P.toll&&!free?` · 过路费 ${fmt(P.toll)}`:""}</p></div>
-      <div class="rm-ft"><button class="btn" data-act="rgmback">◂ 重选</button><button class="btn primary" data-act="rgmok" data-v="${dest}" ${ok?"":"disabled"}>${!wk?"没有空周":poor?"钱不够":"确定，去这里 ▸"}</button></div></section>`;},
+      <div class="rm-ft"><button class="btn" data-act="rgmback">◂ 重选</button><button class="btn primary" data-act="rgmok" data-v="${dest}" ${ok?"":"disabled"}>${!wk?"没有空周":wk!==G.week?`可以出发的是第${wk}周`:poor?"钱不够":"确定，去这里 ▸"}</button></div></section>`;},
   /* screen 4: everyone on one page — tap a card to bring her along, the glove picks who fights */
   planHTML(dest){this.css();const D=ROAD_DEST[dest],C=RG[D.r],R=G.region,wk=this.tripWeek(G);if(!wk)return `<div class="rm-pl"><h2>${esc(D.name)}</h2><p>今年没有可以出行的空周了</p></div>`;
     const cand=rmParty(G,dest),max=roadSeats(G),RD=this.riders(G,wk),got=!!((R.belts||{})[D.r]||{})[dest],pr=this.pairDue(G,dest),coach=roadCoachAvail(G),cin=roadCoachIn(G),bus=roadCarKey(G)==="none";
@@ -76,7 +76,7 @@ Object.assign(REGION,{
         <div>${line(`${P.ft==="ev"?"电费":"油费"} ${Math.round(P.litres)} ${P.unit||"升"}`,P.fuel)}${line("高速公路",P.toll)}${line(`巴士车票 × ${P.onBus}`,P.bus)}${line(`住宿 ${P.nights}晚`,P.lodge)}${line(`餐费 × ${P.people} 人（含经理${cin?"和丹师傅":""})`,P.food)}${P.help?`<div class="kv-row"><span>主办方补贴</span><b class="num goldt">−${fmt(P.help)}</b></div>`:""}${P.fame?`<div class="kv-row"><span>拳馆名望</span><b class="num goldt">−${fmt(P.fame)}</b></div>`:""}</div></details>
         ${thin?`<p class="redt">剩下的钱大约还能维持拳馆 ${Math.max(0,Math.floor(left/-net))} 周</p>`:""}
         ${this.canQuick(G,dest)?`<label class="rg-quick"><input type="checkbox" data-act="rgquick" ${R.quickPref?"checked":""}> 精简行程 <small class="meta">跳过开车和旅馆场景</small></label>`:""}
-        <button class="btn primary rm-go" data-act="${now?"rggonow":"rggo"}" data-v="${dest}" ${me&&!poor?"":"disabled"}>${poor?"钱不够":!me?"先选谁上场":now?`<b>出发 ▸</b><small>结束本周，马上动身</small>`:`<b>预约第${wk}周 ▸</b><small>到那周点结束，车就出发</small>`}</button></footer></div>`;}
+        <button class="btn primary rm-go" data-act="rggonow" data-v="${dest}" ${me&&!poor&&now?"":"disabled"}>${!now?`可以出发的是第${wk}周`:poor?"钱不够":!me?"先选谁上场":`<b>出发 ▸</b><small>马上动身 · 每周一次</small>`}</button></footer></div>`;}
 });
 if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo,_fid=ACT.rgfid,_pt=ACT.rgparty;Object.assign(ACT,{
   rgtravel:function(d){if(!(UI.modal&&UI.modal.type==="rgtravel")){UI.rgSel=null;RM_LAST="";}return _tr.call(ACT,d);},

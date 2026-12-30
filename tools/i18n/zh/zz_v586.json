@@ -106,5 +106,15 @@
  "\" data-act=\"rgogo\">ลองเดโมศึกสี่ภาค ▸</button>": "\" data-act=\"rgogo\">试玩四地区之战 ▸</button>",
  "<button class=\"btn primary\" data-act=\"rgotake\">รับ ✦": "<button class=\"btn primary\" data-act=\"rgotake\">领取 ✦",
  "วันแรกที่ศึกสี่ภาคเปิด มือถือบางรุ่นกดกี่ครั้งก็เข้าไม่ได้ ครูขอโทษด้วย\n\nตอนนี้ซ่อมเสร็จแล้ว ลองกดอีกทีได้เลย ครูฝากเศษดาวมาด้วย": "四地区之战开放那天，有些手机怎么点都进不去。是我不好，对不住了。\n\n现在修好了，再点一次试试吧。我还放了些星屑给你。",
- "ศึกสี่ภาคเปิดได้แล้ว": "四地区之战现在能进了"
+ "ศึกสี่ภาคเปิดได้แล้ว": "四地区之战现在能进了",
+ "ยังออกเดินทางไม่ได้": "还不能出发",
+ "\">ออกเดินทางเลย ▸</button>": "\">马上出发 ▸</button>",
+ "สัปดาห์นี้มีนัดชิงแชมป์ภาค": "本周有大区冠军赛",
+ "ไปได้สัปดาห์ ": "可以出发的是第¤周",
+ "<button class=\"btn primary\" data-act=\"closeModal\">ปิด</button>": "<button class=\"btn primary\" data-act=\"closeModal\">关闭</button>",
+ "<button class=\"btn primary\" data-act=\"rgleave\">ออกเดินทางเลย ▸</button>": "<button class=\"btn primary\" data-act=\"rgleave\">马上出发 ▸</button>",
+ "</div>\n      <div class=\"rm-ft\"><button class=\"btn\" data-act=\"rgcancel\">ยกเลิก คืนเงิน</button>": "</div>\n      <div class=\"rm-ft\"><button class=\"btn\" data-act=\"rgcancel\">取消并退款</button>",
+ "<b>สัปดาห์ ": "<b>第¤周",
+ "สัปดาห์นี้ไปมาแล้ว": "本周已经去过了",
+ "<b>ออกเดินทาง ▸</b><small>ไปเลย · สัปดาห์ละ 1 ทริป</small>": "<b>出发 ▸</b><small>马上动身 · 每周一次</small>"
 }
