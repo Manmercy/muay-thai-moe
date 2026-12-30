@@ -1,7 +1,7 @@
 /* v1.91.235 (Man): ชบา — few words, fixes things that aren't broken. Her arc: why she fixes everything (she couldn't fix her
    brother), saying "tired" for the first time in ten years, a stray cat she keeps instead of fixing, her brother walking to her
    fight, a twelfth letter, the sea she secretly fears, and a fight for herself. Southern speech, terse (ม่าย · หรอย · แหลง · ฉาน). */
-{const c="chaba",S=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),M=(f,t)=>({n:"mali",f,l:"casual",t}),BR=t=>({n:"npc",who:"チャバーの兄",t});
+{const c="chaba",S=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),M=(f,t)=>({n:"mali",f,l:"casual",t}),BR=t=>({n:"npc",who:"チャバーの兄",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 rgdRegister(c,{
  chats:[
   {id:"cbd_fix",x:[
@@ -202,5 +202,9 @@ rgdRegister(c,{
   rgd_cb_n:{r:"N",t:"ぐらつかない柵",hint:"チャバーの第一章を読む",bg:"camp_day",need:G=>!!G.seen.rgd_chaba_ms_0,steps:[N("ジムの裏の柵に、小さな紙がテープで貼ってある。チャバーの字で「本当に壊れるまで直さない」"),S("flustered","…マリがもう写真を撮った。ジムじゅうに送った")]},
   rgd_cb_r1:{r:"R",t:"疲れた",hint:"チャバーが初めて「疲れた」と言う",bg:"backstage",need:G=>!!G.seen.rgd_chaba_ms_1,steps:[N("試合のあとの控室。チャバーは君の肩にもたれて眠っている。右のバンテージは半分だけほどけていた"),S("flustered","…写真は撮らなくていい")]},
   rgd_cb_r2:{r:"R",t:"猫の名前はナオ",hint:"チャバーが野良猫を引き取る",bg:"camp",need:G=>!!G.seen.rgd_chaba_ms_2,steps:[N("後ろ足を少し引きずる三毛猫が、寮のベランダでチャバーの膝の上に寝ている。彼女はもう一時間も動いていない"),S("happy","…ナオ、寝てる。起こさないで")]},
-  rgd_cb_sr:{r:"SR",t:"三十歩",hint:"チャバーの兄が、彼女の試合を歩いて見に来た",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_3,steps:[N("会場の扉から最前列の席までの道。チャバーの兄が松葉杖で歩き、三十歩目で振り返って、リングの妹に親指を立てた"),BR("三十歩！自分で数えたぞ！"),S("happy","…私も数えてた")]},
-  rgd_cb_ssr:{r:"SSR",t:"チャバーは、自分のために戦う",hint:"チャバーの最終章",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_6,steps:[N("最後のゴング。チャバーが両手を上げ、会場の屋根を見上げている。誰も見たことのないほどの、大きな笑顔で。兄は赤コーナーのロープに、松葉杖で寄りかかっている"),S("happy","…今回は、私のために戦った"),BR("見ろよ！妹が笑えるんだ！")]}}});}
+  rgd_cb_sr:{rev:1,r:"SR",t:"三十歩",hint:"チャバーの兄が、彼女の試合を歩いて見に来た",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_3,steps:[N("会場の扉から最前列の席までの道。チャバーの兄が松葉杖で歩き、三十歩目で振り返って、リングの妹に親指を立てた"),BR("三十歩！自分で数えたぞ！"),S("happy","…私も数えてた"),BR("お前、リングの上だぞ！相手が目の前に立ってるだろ！"),
+   N("相手の選手がうなずいた。彼女も数えていた"),N("一ラウンドのゴングは一分遅れて鳴った。会場の誰も、レフェリーに文句を言わない"),N("試合のあと、兄と妹は同じ道を戻った。チャバーの歩く速さは、いつもの半分だ"),BR("勝ったのに、なんでそんなにゆっくりなんだ"),S("flustered","…数えてる")]},
+  rgd_cb_ssr:{rev:1,r:"SSR",t:"チャバーは、自分のために戦う",hint:"チャバーの最終章",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_6,steps:[N("最終ラウンドの前、クルー・デーンがいつもの質問をした。このラウンドは、誰のために戦う？"),N("兄のため、父のため、船のため。どの答えも、もう言った。今夜は、水のボトルが空になるまで考えている"),S("flustered","…リングで考える"),{n:"coach",t:"おう！ だが長く考えるなよ、相手は殴ってくるんだ！"},
+   N("最後のゴング。チャバーが両手を上げ、会場の屋根を見上げている。誰も見たことのないほどの、大きな笑顔で。兄は赤コーナーのロープに、松葉杖で寄りかかっている"),S("happy","…今回は、私のために戦った"),BR("見ろよ！妹が笑えるんだ！"),
+   Q(["「で、自分はなんて言ってる？」",S("happy","…ありがとう、だって。…あと、お腹すいた、って")],["親指を立てて見せる",N("チャバーも親指を立てて返す。でもグローブのままなので、拳を突き出したようにしか見えない。最前列がいっせいによけた"),S("flustered","…違う。ほめてる")]),
+   N("その夜、クルー・デーンのノート。チャバーの「誰のために」の欄に、新しい答えが入った。下線が二本、引いてある")]}}});}

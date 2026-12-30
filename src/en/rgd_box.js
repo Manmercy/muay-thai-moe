@@ -3,10 +3,10 @@
    the champion, the camp girl from that part of the country, and the four province champions as pixel cards. Same price, odds and guarantee as the
    camp machine. Ships with region.js; pictures are switched on one by one in G4_READY when their files land in a/ (ssr_g4_x, ssr_g4_x_2, sr_g4_x). */
 const G4_READY=["g4_bb_ssr","g4_bb_sr","g4_kati_ssr","g4_kati_sr","g4_tt_ssr","g4_tt_sr","g4_ploy_ssr","g4_ploy_sr","g4_al_ssr","g4_al_sr","g4_rin_ssr","g4_rin_sr","g4_cb_ssr","g4_cb_sr","g4_mali_ssr","g4_mali_sr","g4_fah_ssr","g4_fah_sr"];
-{const N=t=>({n:"nar",t}),G5=(n,f,t)=>({n,f,l:"casual",t});
+{const N=t=>({n:"nar",t}),G5=(n,f,t)=>({n,f,l:"casual",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 const HINT={north:"the Four Regions machine (after beating the northern champion)",isan:"the Four Regions machine (after beating the Isan champion)",central:"the Four Regions machine (after beating the central champion)",south:"the Four Regions machine (after beating the southern champion)"};
 const D={
- g4_bb_ssr:{c:"baibua",r:"SSR",zone:"north",t:"Eight Golden Nails",q:"The nail dance needs patience, jao. …So does an elbow.",bg:"phrathat",at:3,steps:[
+ g4_bb_ssr:{rev:1,c:"baibua",r:"SSR",zone:"north",t:"Eight Golden Nails",q:"The nail dance needs patience, jao. …So does an elbow.",bg:"phrathat",at:3,steps:[
   N("A temple courtyard just after dark. Eleven dancers stand in two rows, long brass nails on all eight fingers. One dancer is missing."),
   G5("baibua","flustered","Auntie number twelve has a bad stomach, jao… They all looked at me, and I was too slow to say no."),
   N("Five minutes later Baibua stands at the end of the row in a pink tin jok skirt, an orchid behind her ear."),
@@ -15,7 +15,8 @@ const D={
   G5("baibua","flustered","The elbow went by itself, jao! …Auntie dodges well, doesn't she."),
   G5("baibua","happy","The teacher says I'm a bit stiff… but next year she wants me in the front row."),
   N("She takes the nails off one by one, leaves the little finger, and holds her hand out to you. That last nail is so loose it nearly falls off."),
-  G5("baibua","flustered","…This one's tight, jao. I can't get it off myself.")]},
+  G5("baibua","flustered","…This one's tight, jao. I can't get it off myself."),
+  Q(["Ease it off gently",N("The nail slips off with no trouble at all. Baibua still hasn't drawn back her hand."),G5("baibua","flustered","…It was so tight, wasn't it, jao.")],["“It really is tight. Better leave it on.”",G5("baibua","flustered","I could keep it on, jao. Take it off tomorrow. …Or the day after.")])]},
  g4_bb_sr:{c:"baibua",r:"SR",zone:"north",t:"Forty-Seven Petals",bg:"market_morning",at:2,steps:[
   N("The paper umbrella village. Hundreds of umbrellas dry in the sun. Baibua is given a blank white one and a brush."),
   G5("baibua","happy","I'll paint a lotus, jao. Easy. I see one every day."),
@@ -29,7 +30,7 @@ const D={
   N("Baibua keeps smiling. Her head tilts a tiny bit to the left."),
   {n:"npc",who:"Lantern seller",t:"One eighty! And a cloth bag! Happy now?!"},
   G5("baibua","happy","Thank you, jao. …I was only going to ask if it comes in another colour.")]},
- g4_kati_ssr:{c:"kati",r:"SSR",zone:"north",t:"One Bud, Two Leaves",q:"Hands that hit the bag every day can be gentle too.",bg:"mountain",at:5,steps:[
+ g4_kati_ssr:{rev:1,c:"kati",r:"SSR",zone:"north",t:"One Bud, Two Leaves",q:"Hands that hit the bag every day can be gentle too.",bg:"mountain",at:5,steps:[
   N("Doi Mae Salong before the mist lifts. Tea terraces run out of sight. Kati, in a cotton blouse with red embroidery, has a basket on her back and the stance of someone waiting for a bell."),
   G5("kati","happy","That grandma is seventy-two, and I've challenged her! Half an hour, first full basket wins!"),
   N("Half an hour later Kati's basket is overflowing. Grandma's is half full. Kati raises both arms."),
@@ -38,7 +39,8 @@ const D={
   N("She empties the basket and starts over, slowly this time. Fingertips hardened by the bag pick one bud at a time, and not a single leaf is bruised."),
   G5("kati","happy","So this is how light it has to be… I've only ever used these hands for hitting. I didn't know they could be this gentle."),
   N("Grandma brews a pot from the second basket. Kati offers you the first cup with both hands."),
-  G5("kati","flustered","There are eleven buds in this cup. I counted… Please drink it slowly.")]},
+  G5("kati","flustered","There are eleven buds in this cup. I counted… Please drink it slowly."),
+  Q(["Sip it a little at a time",N("By the time the cup is empty, the mist has come down over the field. Kati was counting down beside you. At the third bud she stopped counting.")],["Give her half the cup",G5("kati","flustered","Five and a half! …I'll have five and you have six, Manager. You're bigger.")])]},
  g4_kati_sr:{c:"kati",r:"SR",zone:"north",t:"The Seventeen-Minute Egg",bg:"mountain",at:1,steps:[
   N("Chae Son hot springs, steam everywhere. Everyone lowers their basket of eggs and wanders off. Only Kati stays, squatting on guard."),
   G5("kati","happy","The man said seventeen minutes exactly. Soft white, sticky yolk. I'm timing it in rounds, three minutes each."),
@@ -52,7 +54,7 @@ const D={
   G5("kati","flustered","I only took one wrong turn! …And then six more."),
   {n:"npc",who:"Vegetable seller",t:"She pushed me up three hills. I'm paying her in lettuce."},
   G5("kati","happy","That counts as leg day! Manager, can three kilos of lettuce go in the back of the truck?")]},
- g4_tt_ssr:{c:"tabtim",r:"SSR",zone:"isan",t:"Behind the Phi Ta Khon Mask",q:"If you can't find me, just listen for the laugh!",bg:"fair_fest",at:4,steps:[
+ g4_tt_ssr:{rev:1,c:"tabtim",r:"SSR",zone:"isan",t:"Behind the Phi Ta Khon Mask",q:"If you can't find me, just listen for the laugh!",bg:"fair_fest",at:4,steps:[
   N("The Phi Ta Khon parade fills the street. Hundreds of ghost masks, cowbells clanking everywhere. Tabtim vanished into it in the first ten minutes."),
   N("You stand there looking. Everyone is masked, everyone is dancing, and nobody looks like Tabtim."),
   N("One ghost dances up, pokes your shoulder twice with a wooden sword, and dances away."),
@@ -61,7 +63,8 @@ const D={
   G5("tabtim","happy","You knew?! And I didn't say a single word!"),
   G5("tabtim","flustered","With a mask on, nobody knows who you are. I thought I'd feel lonely… but you found me by my laugh."),
   N("She drops another mask over your head and drags you into the middle of the parade."),
-  G5("tabtim","happy","My turn to find you! No laughing! …You're laughing already!")]},
+  G5("tabtim","happy","My turn to find you! No laughing! …You're laughing already!"),
+  Q(["Dance as ghostly as you can",N("Tabtim walks past twice, then stops in front of the only ghost in the parade who's off the beat."),G5("tabtim","happy","Found you! What kind of ghost can't dance!")],["Sneak round and stand behind her",G5("tabtim","flustered","…Where are you? I can't see you any more. …Hey."),N("You poke her shoulder twice with that same wooden sword."),G5("tabtim","happy","You scared me to death! …Hold my hand. No more disappearing.")])]},
  g4_tt_sr:{c:"tabtim",r:"SR",zone:"isan",t:"Noodles in a Wok Like a Truck Wheel",bg:"night_isan",at:0,steps:[
   N("Tabtim has borrowed a wok from the temple festival. It's as wide as a truck wheel, and the spatula is as long as an oar."),
   G5("tabtim","happy","Korat noodles have to be fried for extra people! A small batch just isn't tasty!"),
@@ -76,7 +79,7 @@ const D={
   G5("rin","happy","I recorded it. A hundred and twenty beats per minute, and not one missed."),
   N("In the morning Tabtim listens to the whole clip and nods along."),
   G5("tabtim","happy","Whoever's snoring, that's a great beat! …Hey, wait, that's not me!")]},
- g4_ploy_ssr:{c:"ploy",r:"SSR",zone:"isan",t:"The Purple Field",q:"It's my colour, isn't it? …Say it. I want to hear it.",bg:"hill",at:4,steps:[
+ g4_ploy_ssr:{rev:1,c:"ploy",r:"SSR",zone:"isan",t:"The Purple Field",q:"It's my colour, isn't it? …Say it. I want to hear it.",bg:"hill",at:4,steps:[
   N("A quarter past four. Ploy is already waiting by the truck. She says she's going for a run, in a silk skirt and sandals."),
   G5("ploy","pout","A light run… up a mountain… There happens to be a flower field nearby. Coincidence."),
   N("Chaiyaphum. Thin mist lies over a whole hillside of Siam tulips, violet-pink all the way to the cliff edge."),
@@ -85,7 +88,8 @@ const D={
   G5("ploy","flustered","…Don't look. I'm only checking if it's strong."),
   N("You ask if she planned this. Ploy is silent for one full round."),
   G5("ploy","happy","I pinned it on the map before we left camp. Anyone who asked would've been told I was running. …But you asked. So I have to say it."),
-  G5("ploy","flustered","It's my colour, isn't it? …Say it. I want to hear it.")]},
+  G5("ploy","flustered","It's my colour, isn't it? …Say it. I want to hear it."),
+  Q(["“It is.”",G5("ploy","flustered","…Again."),N("You say it once more. Ploy turns to face the cliff and stays that way until the sun is up.")],["“No. Flowers aren't this fierce.”",G5("ploy","pout","…Run back to the bus. Now. Twice."),N("She sounds very stern. But there's a purple petal tucked behind her ear, and nobody saw when it got there.")])]},
  g4_ploy_sr:{c:"ploy",r:"SR",zone:"isan",t:"The Kite That Sings All Night",bg:"night_isan",at:2,steps:[
   N("The first cool wind in Buriram. At dusk the villagers fly their ek kites. A strip of palm leaf on top hums in the wind and sings all night long."),
   G5("ploy","happy","Let me try."),
@@ -101,7 +105,7 @@ const D={
   N("Two in the morning the fire alarm goes off. Someone was grilling squid in their room. The whole hotel stands in the car park."),
   {n:"npc",who:"Hotel clerk",t:"Excuse me, are you Ploy…? Could I take a photo?"},
   G5("ploy","flustered","…Make sure you get the ears.")]},
- g4_al_ssr:{c:"alicia",r:"SSR",zone:"central",t:"Thai Dress, No Photographer",q:"Not one person asked for my photo. Best day ever.",bg:"ayutthaya",at:5,steps:[
+ g4_al_ssr:{rev:1,c:"alicia",r:"SSR",zone:"central",t:"Thai Dress, No Photographer",q:"Not one person asked for my photo. Best day ever.",bg:"ayutthaya",at:5,steps:[
   N("A riverside temple in Ayutthaya at last light. The prangs glow orange, and the lawn is full of people in Thai dress taking photos."),
   G5("alicia","happy","The crew's gone home. All of them. I said I had a headache. …I lied."),
   N("She rented the dress herself from a shop by the gate. A blue sabai, three hundred baht. Her hair is the same as always, because there's no hairdresser."),
@@ -110,7 +114,8 @@ const D={
   N("Alicia freezes for half a second, then laughs out loud, orange light all over her golden hair."),
   G5("alicia","happy","Back straight, chin down a little. Perfect! …I know my angles. It's kind of my job."),
   G5("alicia","flustered","Not one person has asked for my photo. …It's the best day I've had this month."),
-  G5("alicia","happy","You can take one. Just one. Don't send it to me. Keep it.")]},
+  G5("alicia","happy","You can take one. Just one. Don't send it to me. Keep it."),
+  Q(["Take it while the sabai is crooked",G5("alicia","flustered","Now?! …All right. It's prettier crooked anyway.")],["Lower your phone and don't take it",N("Alicia waits three seconds for the shutter, then turns round."),G5("alicia","flustered","…You're just going to remember it? That's cheating.")])]},
  g4_al_sr:{c:"alicia",r:"SR",zone:"central",t:"Boat Song, No Microphone",bg:"amphawa",at:4,steps:[
   N("The canal by the temple. Eight grandmothers of the boat-song club invite Alicia aboard. One pair of wooden clappers, no mic, no lyrics."),
   G5("alicia","happy","I sing for a living. Easy."),
@@ -125,7 +130,7 @@ const D={
   G5("alicia","pout","(Second bite) …It's not spicy."),
   N("The third bite has no words, only a hand held out under the table for water. Her face is still magazine-cover perfect."),
   G5("alicia","flustered","…Don't tell anyone. Water. Now.")]},
- g4_rin_ssr:{c:"rin",r:"SSR",zone:"central",t:"The Light at Eleven",q:"I forgot one variable. A cloud.",bg:"temple",at:5,steps:[
+ g4_rin_ssr:{rev:1,c:"rin",r:"SSR",zone:"central",t:"The Light at Eleven",q:"I forgot one variable. A cloud.",bg:"temple",at:5,steps:[
   N("A great cave in Phetchaburi. Light falls through a hole in the roof for only a short while each day. Rin has three pages of sun-angle calculations."),
   G5("rin","happy","Ten fifty-two. The light will hit the exact centre of the hall. Stand here. Don't move."),
   N("Ten fifty-two: no light. Five past eleven: still none. Rin turns her pages back and forth."),
@@ -134,7 +139,8 @@ const D={
   N("Then the cloud moves. The whole beam falls exactly where Rin is sitting, and the dust in the air turns to gold around her."),
   G5("rin","flustered","…I can't see it properly. My glasses are in my hand. …Is it beautiful?"),
   N("You say it's very beautiful. Rin turns, and realises you aren't looking at the light."),
-  G5("rin","flustered","…I don't have a column for that answer.")]},
+  G5("rin","flustered","…I don't have a column for that answer."),
+  Q(["Take the glasses from her hand and put them on her",N("Rin blinks twice. The world comes into focus, and with it your face, closer than she had calculated."),G5("rin","flustered","…Twelve centimetres too close. Don't step back.")],["“Then leave it blank.”",G5("rin","happy","Left blank, then. …I've already folded down the corner of this page.")])]},
  g4_rin_sr:{c:"rin",r:"SR",zone:"central",t:"Three Boats Bumped",bg:"amphawa",at:1,steps:[
   N("Late morning at the floating market. Rin steps into a boat, paddle in hand, buoyancy formula in her head, ninety-eight percent confident."),
   G5("rin","happy","Two strokes on the left, and the boat turns fifteen degrees right."),
@@ -148,7 +154,7 @@ const D={
   G5("mali","happy","And what about yours, Rin~?"),
   G5("rin","flustered","…I didn't put myself on the list."),
   N("That night the list has a fifteenth row, in your handwriting. Beside it lies a new green pen.")]},
- g4_cb_ssr:{c:"chaba",r:"SSR",zone:"south",t:"Peranakan Dress and a Screwdriver",q:"…I'll wear it again. If something needs fixing.",bg:"night_south",at:5,steps:[
+ g4_cb_ssr:{rev:1,c:"chaba",r:"SSR",zone:"south",t:"Peranakan Dress and a Screwdriver",q:"…I'll wear it again. If something needs fixing.",bg:"night_south",at:5,steps:[
   N("Phuket Old Town. A Peranakan dress rental pulls Chaba inside before she can shake her head."),
   N("Ten minutes later she walks out in pale green lace, a flowered batik skirt, three gold brooches, and the face of someone about to get an injection."),
   G5("chaba","flustered","…Can't walk right."),
@@ -157,7 +163,8 @@ const D={
   N("She stands on a bench and tightens the hinge under a red lantern, as focused as if she were in the boatyard. Not one mark on the lace."),
   N("The owner opens the window and comes face to face with her. Both jump. Then the shutter closes without a sound for the first time in twenty years."),
   G5("chaba","happy","…Fixed."),
-  G5("chaba","flustered","This dress… if you want me to wear it again, you can break something.")]},
+  G5("chaba","flustered","This dress… if you want me to wear it again, you can break something."),
+  Q(["Look round for something breakable",N("The parasol outside the shop snaps with a crack. Nobody knows who did it."),G5("chaba","flustered","…Tomorrow. I'll wear it.")],["“You can just wear it. Nothing has to break.”",G5("chaba","flustered","…Nothing to fix. Then what do my hands do?"),N("You hold out your hand. She looks at it for a long while, then puts the screwdriver away in her bag.")])]},
  g4_cb_sr:{c:"chaba",r:"SR",zone:"south",t:"The Songbird Ring",bg:"market_morning",at:4,steps:[
   N("Six in the morning at the songbird contest. Over a hundred cages hang in rows, over a hundred people sit in silence. There are judges, rounds and a bell."),
   G5("chaba","happy","…Like boxing. But better."),
@@ -173,7 +180,7 @@ const D={
   N("Three minutes later the engine starts. Chaba shuts the bonnet and gives the hairpin back."),
   G5("mali","happy","You're amazing, Chaba~ …The hairpin's pitch black."),
   G5("chaba","flustered","…I'll buy you a new one. With flowers. Right?")]},
- g4_mali_ssr:{c:"mali",r:"SSR",zone:"south",t:"The Raft That Drifted Off",q:"If someone rescues us too soon, Mali will be a little sad~",bg:"reservoir",at:5,steps:[
+ g4_mali_ssr:{rev:1,c:"mali",r:"SSR",zone:"south",t:"The Raft That Drifted Off",q:"If someone rescues us too soon, Mali will be a little sad~",bg:"reservoir",at:5,steps:[
   N("Before dawn on Cheow Lan Lake. The mist is so thick only the limestone peaks show. Mali, in a white blouse and blue batik, knocks on your raft-house door to go and see the sunrise."),
   G5("mali","happy","Let's sit on this little raft~ It's quiet, and nobody can see us."),
   N("Fifteen minutes of happy chatting later, the big raft beside you keeps getting smaller."),
@@ -182,7 +189,8 @@ const D={
   N("Then the mist opens. First light pours between the rocks across the whole lake. Mali, feet in the water, turns and smiles until her eyes close."),
   G5("mali","happy","If someone rescues us too soon, I'll be a little sad~"),
   N("Twenty minutes later Kru Daeng rows out to fetch you, looking furious. He asks for some sticky rice before he starts scolding."),
-  G5("mali","flustered","…About the rope. It was one mistake. Really, just the one~")]},
+  G5("mali","flustered","…About the rope. It was one mistake. Really, just the one~"),
+  Q(["“Really just once?”",G5("mali","flustered","…Twice. The first time it wouldn't come loose, so Mali had to tie it again.")],["Give her the last bite of sticky rice",N("Kru Daeng turned round just then. That bite of sticky rice did not survive."),G5("mali","surprised","Kru~! That was Mali's bite!")])]},
  g4_mali_sr:{c:"mali",r:"SR",zone:"south",t:"The Flying Roti",bg:"night_south",at:1,steps:[
   N("A roti stall outside the hotel in Hat Yai. The vendor slaps the dough so thin the light shines through. Mali watches wide-eyed for ten minutes, until he hands her a ball of dough."),
   G5("mali","happy","You spin it and let go, right~? Easy."),
@@ -196,7 +204,7 @@ const D={
   N("The shell sticks out six legs and walks off across your palm."),
   G5("mali","flustered","Ah! Someone lives there! Sorry, I didn't knock!"),
   N("She runs to put it back in exactly the same spot, then sits on guard until it has walked safely into the sea.")]},
- g4_fah_ssr:{c:"fah",r:"SSR",t:"Tigers on the Roof",q:"You draw this one. …Anything you like, but it has to sit next to Fah's tiger!",bg:"river_night",at:5,steps:[
+ g4_fah_ssr:{rev:1,c:"fah",r:"SSR",t:"Tigers on the Roof",q:"You draw this one. …Anything you like, but it has to sit next to Fah's tiger!",bg:"river_night",at:5,steps:[
   N("One in the morning, everyone asleep. Something is rattling on the roof of the camp truck. You climb up and find Fah lying there with a paint box and a torch."),
   G5("fah","flustered","You! …Keep it down! If you're up here, lie down!"),
   N("On the metal roof is a row of tiny painted tigers. One with an umbrella, one eating som tam, one in a boat. One for each province. The other squares are still empty."),
@@ -204,7 +212,8 @@ const D={
   G5("fah","happy","Now there's one person who has! Don't tell anyone! Especially Kru. He'll charge me for the paint!"),
   N("The sky is full of stars. Fah lies beside you laughing, a streak of yellow paint in her silver hair."),
   N("She holds out the brush and points at the next empty square."),
-  G5("fah","flustered","You draw this one. …Anything you like, but it has to sit next to Fah's tiger!")]},
+  G5("fah","flustered","You draw this one. …Anything you like, but it has to sit next to Fah's tiger!"),
+  Q(["Paint another tiger",G5("fah","happy","Is that a dog or a tiger! …Whatever. It's smiling. It passes.")],["Paint yourself holding a lunch box",G5("fah","flustered","Then why are there two boxes… oh."),N("Fah dabs yellow into the second box and says it's an omelette.")])]},
  g4_fah_sr:{c:"fah",r:"SR",t:"Tiger-Stripe Navigator",bg:"mountain",at:2,steps:[
   N("No signal. Fah grabs a paper map, takes the front seat, and declares herself navigator."),
   G5("fah","happy","Left! Then left! Then… hey, the map's upside down!"),

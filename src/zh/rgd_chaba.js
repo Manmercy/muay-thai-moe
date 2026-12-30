@@ -1,7 +1,7 @@
 /* v1.91.235 (Man): ชบา — few words, fixes things that aren't broken. Her arc: why she fixes everything (she couldn't fix her
    brother), saying "tired" for the first time in ten years, a stray cat she keeps instead of fixing, her brother walking to her
    fight, a twelfth letter, the sea she secretly fears, and a fight for herself. Southern speech, terse (ม่าย · หรอย · แหลง · ฉาน). */
-{const c="chaba",S=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),M=(f,t)=>({n:"mali",f,l:"casual",t}),BR=t=>({n:"npc",who:"查芭的哥哥",t});
+{const c="chaba",S=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),M=(f,t)=>({n:"mali",f,l:"casual",t}),BR=t=>({n:"npc",who:"查芭的哥哥",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 rgdRegister(c,{
  chats:[
   {id:"cbd_fix",x:[
@@ -202,5 +202,9 @@ rgdRegister(c,{
   rgd_cb_n:{r:"N",t:"不会晃的围栏",hint:"阅读查芭第一章",bg:"camp_day",need:G=>!!G.seen.rgd_chaba_ms_0,steps:[N("拳馆后面的围栏上贴着一张小纸条，查芭的字迹：“真的坏掉之前，不用修”"),S("flustered","……茉莉已经拍照传给全馆了")]},
   rgd_cb_r1:{r:"R",t:"累了",hint:"查芭第一次说出“累了”",bg:"backstage",need:G=>!!G.seen.rgd_chaba_ms_1,steps:[N("比赛后的选手休息室，查芭靠着你的肩睡着了，右手的手带只拆到一半"),S("flustered","……不用拍照")]},
   rgd_cb_r2:{r:"R",t:"猫叫小修",hint:"查芭收养流浪猫",bg:"camp",need:G=>!!G.seen.rgd_chaba_ms_2,steps:[N("后腿微跛的三花猫，在宿舍阳台上睡在查芭腿上，她已经一个小时没动了"),S("happy","……小修，在睡，不用叫醒")]},
-  rgd_cb_sr:{r:"SR",t:"三十步",hint:"查芭的哥哥走来看她打拳",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_3,steps:[N("从擂台大门到最前排座位的走道，查芭的哥哥拄着拐杖走，走到第三十步，他转头对擂台上的妹妹竖起拇指"),BR("三十步！我自己数的！"),S("happy","……我也数了")]},
-  rgd_cb_ssr:{r:"SSR",t:"查芭替自己而打",hint:"查芭最终章",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_6,steps:[N("最后一声铃响，查芭举起手，抬头看着擂台的屋顶，笑得比谁见过的都灿烂，哥哥拄着拐杖靠在红角的围绳上"),S("happy","……这次，我替我自己打"),BR("看到没！我妹也会笑！")]}}});}
+  rgd_cb_sr:{rev:1,r:"SR",t:"三十步",hint:"查芭的哥哥走来看她打拳",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_3,steps:[N("从擂台大门到最前排座位的走道，查芭的哥哥拄着拐杖走，走到第三十步，他转头对擂台上的妹妹竖起拇指"),BR("三十步！我自己数的！"),S("happy","……我也数了"),BR("你在擂台上啊！对手就站在你面前！"),
+   N("对手点点头，她也一直在数"),N("第一回合的钟晚响了一分钟，全场没有一个人怪裁判"),N("赛后，兄妹俩沿着原路走回去，查芭放慢了一半的脚步"),BR("都赢了，怎么走这么慢"),S("flustered","……在数")]},
+  rgd_cb_ssr:{rev:1,r:"SSR",t:"查芭替自己而打",hint:"查芭最终章",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_6,steps:[N("最后一回合前，丹师傅像每场一样问查芭，这一回合为谁打"),N("为哥哥，为爸爸，为那条船，她都回答过了。今晚她想了好久，想到水都喝完了"),S("flustered","……上台再想"),{n:"coach",t:"行！可别想太久，人家在打你呢！"},
+   N("最后一声铃响，查芭举起手，抬头看着擂台的屋顶，笑得比谁见过的都灿烂，哥哥拄着拐杖靠在红角的围绳上"),S("happy","……这次，我替我自己打"),BR("看到没！我妹也会笑！"),
+   Q(["“那你自己怎么说”",S("happy","……她说，谢谢。……还有，饿了")],["对她竖起拇指",N("查芭也竖起拇指回你，可是还戴着拳套，看起来就像挥拳，前排的人全躲开了"),S("flustered","……不是，是夸奖")]),
+   N("那天晚上，丹师傅的本子上，查芭“为谁而打”那一栏有了新答案，底下画了两条线")]}}});}

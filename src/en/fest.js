@@ -86,14 +86,122 @@ Object.assign(STANDFIT,{kati_kid:[1.7,-.8,.554],mali_kid:[1.7,-.8,.506],rin_kid:
  kati_cny:[1.7,-.8,.563],mali_cny:[1.7,-.8,.479],rin_cny:[1.7,-.8,.536],ploy_cny:[1.7,-.8,.47],fah_cny:[1.7,-.8,.531],kati_val:[1.7,-.8,.545],kati_val_fl:[1.7,-.8,.557],mali_val:[1.7,-.8,.486],mali_val_fl:[1.7,-.8,.501],rin_val:[1.7,-.8,.537],rin_val_fl:[1.7,-.8,.532],ploy_val:[1.7,-.8,.435],ploy_val_fl:[1.7,-.8,.456],fah_val:[1.7,-.8,.526],fah_val_fl:[1.7,-.8,.522],
  pailin_cny:[1.7,-.8,.484],npc_baiyok_cny:[1.7,-.8,.544],npc_hong:[1.7,-.8,.526],npc_hong_smile:[1.7,-.8,.538],npc_koko:[1.7,-.8,.517],npc_koko_laugh:[1.7,-.8,.518],npc_tani_dino:[1.7,-.8,.56],npc_tani_cny:[1.7,-.8,.514],coach_cny:[1.7,-.8,.515],coach_dino:[1.7,-.8,.532]});
 Object.assign(BGIMG,{kidday:"bg_kidday.webp",kidstage:"bg_kidstage.webp",cnypoles:"bg_cny_poles.webp",cnytable:"bg_cny_table.webp",valstage:"bg_val_stage.webp",valkitchen:"bg_val_kitchen.webp"});
-/* ---------- the cards of the events: never in a machine, and in the album only for whoever can win them ---------- */
-const fevCard=(id,k,c,t,f,bg,q,look)=>{CARDS[id]={c,r:"SSR",ev:1,fev:k,t,q,hint:`Reward from ${FEV[k].n}`,bg,need:()=>false,steps:[{n:"nar",t:q,cg:f}]};CARD_ART[id]={f,at:6};};
-fevCard("fev_kid","kid","kati","The Children's Day Photo","ssr_kidday","kidday","Five seven-year-olds and one dinosaur, all smiling at the very same moment. Nobody counted to three.");
-fevCard("fev_cny","cny","fah","The Family Table","ssr_cny_table","cnytable","There were not enough chairs, so the training mats came out. Everyone with no home to go back to at New Year had a seat here.");
-fevCard("fev_lion","cny","kati","The Lion of Sirichai Camp","ssr_cny_lion","cnypoles","The head went left and the tail went right, but they reached the last pole together.");
-/* the five evenings of Valentine: SR, they are given and not drawn, so an SSR from a machine keeps its worth */
-{const Q={kati:"Kati wraps very slowly, because once it is done she has no excuse to keep sitting there.",mali:"Mali always gives the first dumpling to somebody else. Tonight somebody gave one back.",rin:"There is one page in Rin's notebook still blank. She left it that way on purpose.",ploy:"Ploy said it was from the camp. Your name was under the lid.",fah:"Fah was winning the chocolate contest by a mile, and gave it up at the last piece."},T={kati:"Wrapping This Hand",mali:"The First Bite",rin:"The Page Still Blank",ploy:"Just Take It",fah:"The Last One Left"};
- for(const c of THAI_IDS){fevCard("fev_val_"+c,"val",c,T[c],"ssr_val_"+c,"valstage",Q[c]);CARDS["fev_val_"+c].r="SR";}CARDS.fev_lion.r="SR";}
+/* ---------- the cards of the events: never in a machine, and in the album only for whoever can win them ----------
+   v1.91.594 (Man, 30 Dec: "fix them, make the stories fun to read"): each card is a scene of its own, what happened after the event, not one line under a picture.
+   tm:1 = a picture of the whole camp: it works like the other group cards (every stat, half as much) and not as one girl's own card, so no girl is ahead because of an event */
+const FC={N:(t,o)=>({n:"nar",t,...(o||{})}),G:(n,f,t)=>({n,f,l:"casual",t}),P:(who,t)=>({n:"npc",who,t}),C:t=>({n:"coach",t}),Q:(...L)=>({choice:L.map(([t,...then])=>({t,then}))})};
+const fevCard=(id,k,c,r,t,f,bg,at,q,steps,o)=>{CARDS[id]={c,r,ev:1,fev:k,t,q,hint:`Reward from ${FEV[k].n}`,bg,need:()=>false,steps,...(o||{})};CARD_ART[id]={f,at};};
+{const {N,G:S,P,C,Q}=FC,TW="Auntie Taew";
+fevCard("fev_kid","kid","kati","SSR","The Children's Day Photo","ssr_kidday","kidday",0,"Five seven-year-olds in front, one dinosaur behind. Everyone smiling at the very same moment, and nobody counted to three.",[
+ N("The Children's Day photo has hung beside the food cupboard for three days when Auntie Taew comes up to peer at it, her nose almost on the glass.",{bg:"kitchen"}),
+ P(TW,"These five children in the front row. I laid out mats for their nap that day, and then where did they all go? They never got their sweets."),
+ N("The five who were eating all stop chewing at the same moment."),
+ S("kati","flustered","They've gone home! Home's really far away!"),
+ P(TW,"How far?"),
+ S("rin","flustered","About seventeen years."),
+ S("ploy","pout","…Rin."),
+ P(TW,"This one with the purple hair charged me five baht for a spot by the fan."),
+ N("Ploy puts down her spoon, digs out a five-baht coin and lays it on the table without a word."),
+ S("ploy","flustered","…She asked me to give it back."),
+ P(TW,"And there's one too many in the back row. I never laid out a mat for this one."),
+ N("Everyone turns to look at you. You start eating faster."),
+ Q(["“They'll be back next year.”",P(TW,"Then tell them from me. Auntie will be waiting."),S("mali","happy","We heard you~"),N("Under the table, Rin kicks Mali's leg once.")],
+   ["“You remember their faces?”",P(TW,"Of course I do. This one smiled all day long, but when she slept she held on tight to my finger."),N("Mali bends low over her bowl of rice. Her ears have gone red.")]),
+ N("That evening five bags of khanom khrok hang under the photo, and one more small one, labelled “For the extra one”."),
+ S("fah","happy","This bag's mine! …It's that silver-haired kid's! I'm just keeping it for her!"),
+ N("Auntie Taew turned away to wash the dishes. Her shoulders shook for a very long time. Nobody dared ask how long she had known.")],{tm:1});
+fevCard("fev_cny","cny","fah","SSR","The Family Table","ssr_cny_table","cnytable",10,"There were not enough chairs, so the training mats came out. Everyone with no home to go back to at New Year had a seat here.",[
+ N("The afternoon before the reunion dinner, Rin puts a seating plan up beside the ring. Ten seats, a perfect fit. Nobody touch it.",{bg:"camp"}),
+ S("kati","flustered","Um… I invited the old silversmith. He says he eats with the TV every year."),
+ S("rin","happy","Eleven. I can still make it work."),
+ S("mali","happy","Mali invited someone too~ The auntie from the market …and her friend …and her friend's grandchild."),
+ S("ploy","pout","I didn't invite anyone."),
+ N("A man is standing at the gate with a crate of oranges. He says the one with purple hair gave him the address."),
+ S("ploy","flustered","…He's a guard at the mall. He's stood at that door for ten years and never once sat down to eat at New Year. That's all."),
+ N("Rin crosses out seating plan number seven and lays down her pen."),
+ S("rin","happy","I'm not drawing any more. Whoever comes can drag something over and sit on it."),
+ N("When the chairs ran out they used water crates. When the crates ran out they used training mats. When the mats ran out Kru Daeng laid a punching bag on its side. It seated four."),
+ N("That evening not one person sat where the plan said. And not one person had nowhere to sit."),
+ C("This bag's been kicked for ten years. Let it have the day off."),
+ Q(["Try counting heads",N("You count three times and get three different numbers. People keep walking in."),S("rin","flustered","You don't have to count. …I can't believe I just said that.")],
+   ["Watch from beside the ring",S("fah","happy","Why are you standing? Your seat's here!"),N("Fah pats the mat beside her twice. One cloud of dust goes up.")]),
+ N("The guard got through half his bowl, then went and stood at the camp gate out of habit."),
+ S("ploy","happy","Sit down. Nobody has to guard the door today. Whoever wants to come in can come in."),
+ N("The camp gate stood open until morning. Two dogs wandered in. They both got seats.")],{tm:1});
+fevCard("fev_lion","cny","fah","SR","The Lion of Sirichai Camp","ssr_cny_lion","cnypoles",8,"The head went left and the tail went right, but they reached the last pole together.",[
+ N("The next day the front of the camp is full of children from the market, asking to see the lion jump again.",{bg:"camp"}),
+ S("kati","happy","Fah! Once more! One pole's enough!"),
+ S("fah","pout","The bottom's on holiday."),
+ N("A child walks round behind the lion and asks why its bottom has no eyes."),
+ S("fah","flustered","…Because the front's already got some. The back's there to push you up in the air."),
+ P("Kid from the market","So the bottom's better than the head. The head just floats."),
+ N("Fah gets up and into the lion's legs, faster than at any time in the last ten days."),
+ Q(["“Not on holiday any more?”",S("fah","happy","The bottom has fans now! Didn't you see?")],
+   ["Go and play the drum",N("You drum one beat too fast. Half the lion turns left, the other half turns right."),S("kati","surprised","Manager! Now we're two lions!")]),
+ N("Then the two of them jump together. The red cloth opens across the sky, and the whole row of children shouts with one voice."),
+ N("Somewhere in that shout, one voice yelled, “Go, bottom!”"),
+ S("fah","flustered","…I don't want to be the head next year. Tell Kati.")]);
+/* the five evenings of Valentine: SR, they are given and not drawn, so an SSR from a machine keeps its worth. The first line is that night, the rest is what came of it */
+fevCard("fev_val_kati","val","kati","SR","Wrapping This Hand","ssr_val_kati","valstage",0,"Kati wraps very slowly, because once it is done she has no excuse to keep sitting there.",[
+ N("Valentine's night. Kati wrapped your hand very slowly, because if she finished quickly she'd have no reason to stay.",{bg:"camp"}),
+ N("Four days later the paper cut has completely healed. The wrap is still on."),
+ C("That hand's been hurt four days now. Want to see a doctor?"),
+ N("Kati misses the bag for the first time all week."),
+ S("kati","flustered","I-it's not better yet, Kru! I wrapped it, so I know!"),
+ C("What sort of wrap is that? The knot's come out as a letter K."),
+ Q(["“This knot won't come undone.”",S("kati","flustered","You can. Pull the tail. …But please don't.")],
+   ["Hide the hand behind your back",N("Kru Daeng looks at your hand, looks at Kati, and looks up at the ceiling."),C("…Yeah. That kind takes a while to heal.")]),
+ N("That evening Kati came to find you, holding a new roll of hand wrap."),
+ S("kati","flustered","The old one's dirty. I've come to change it. …You can still change it when it's healed, can't you?"),
+ N("This time it took ten minutes longer than it had that night.")]);
+fevCard("fev_val_mali","val","mali","SR","The First Bite","ssr_val_mali","valstage",0,"Mali always gives the first dumpling to somebody else. Tonight somebody gave one back.",[
+ N("Valentine's night. Mali gave the first dumpling to somebody else, as always. And somebody gave one back.",{bg:"kitchen"}),
+ N("Since that night, Mali's rule hasn't been working properly."),
+ N("At breakfast Mali takes the first spoonful of omelette and holds it out to Kati. The spoon stops in mid-air."),
+ S("kati","surprised","Mali? Aren't you giving it to me?"),
+ S("mali","flustered","I am! I am… Wait. Mali's forgotten what comes next."),
+ N("She turns the spoon round and puts it in her own mouth. Every other spoon at the table goes down at once."),
+ S("fah","surprised","Mali ate the first bite herself!"),
+ S("mali","flustered","It's so good… So this is how hot the first bite is~"),
+ Q(["Give her the second bite too",S("mali","flustered","Manager! At this rate Mali won't get to give any to anyone~"),N("She says that, but her mouth is already open.")],
+   ["“Whose first bite is it tomorrow?”",S("mali","happy","Tomorrow it's yours, Manager~ The day after, Mali's. We'll take turns.")]),
+ N("A new rule went up beside the food cupboard, in Mali's handwriting: “We take turns with the first bite. Except Kru Daeng. He takes it anyway.”")]);
+fevCard("fev_val_rin","val","rin","SR","The Page Still Blank","ssr_val_rin","valstage",0,"There is one page in Rin's notebook still blank. She left it that way on purpose.",[
+ N("Valentine's night. Rin showed you a blank page, without even a date on it. She had left it blank on purpose.",{bg:"kitchen"}),
+ N("And then she left the notebook in the dining hall."),
+ N("The next afternoon the whole camp stood round that blank page."),
+ S("fah","happy","Rin must've run out of time! I'll fill it in for her!"),
+ N("Fah drew a tiger. Mali stuck on a dried flower. Kati wrote “You can do it!” Kru Daeng took down the number of a noodle shop."),
+ S("ploy","pout","…And who's going to tell her?"),
+ N("Rin walks in, sees the page, and stands still for four and a half seconds."),
+ S("rin","flustered","This page… was finished. It was finished blank."),
+ Q(["“I'll help you rub it out.”",S("rin","flustered","You don't have to. …I remember that blank page, every square centimetre of it.")],
+   ["Turn to the next page and hand her the pen",N("Rin takes the pen, looks at the new page for a moment, and closes the notebook without writing anything."),S("rin","happy","I'll keep this one free, too. In case you are.")]),
+ N("That night Rin rang the noodle shop, the number Kru Daeng had written down. She booked a table for two.")]);
+fevCard("fev_val_ploy","val","ploy","SR","Just Take It","ssr_val_ploy","valstage",0,"Ploy said it was from the camp. Your name was under the lid.",[
+ N("Valentine's night. Ploy held out a box and said it was from the camp. But your name was under the lid.",{bg:"kitchen"}),
+ N("The next morning Rin opens the camp's accounts in the middle of breakfast."),
+ S("rin","happy","Last night's gift from the camp, which heading does it go under? I can't find the request slip."),
+ S("ploy","pout","…You don't need to enter it."),
+ S("kati","surprised","The camp was giving things out?! I didn't get any!"),
+ S("mali","happy","Mali didn't get one either~"),
+ S("fah","surprised","I didn't get one either! How many were there?"),
+ N("Ploy goes on chewing the same mouthful for a very long time."),
+ Q(["“There was only one box. It's gone.”",N("The whole table turns to look at you, and then the whole table turns to look at Ploy."),S("ploy","flustered","…Eat your food.")],
+   ["Eat in silence",N("Under the table, a foot nudges yours, once. Either a thank-you or a threat.")]),
+ N("Late that morning there are four more boxes of chocolate in the fridge, with a note: “From the camp.” The same handwriting."),
+ S("ploy","flustered","Now it can go in the books. …But those four don't have a name under the lid.")]);
+fevCard("fev_val_fah","val","fah","SR","The Last One Left","ssr_val_fah","valstage",0,"Fah was winning the chocolate contest by a mile, and gave it up at the last piece.",[
+ N("Valentine's night. Fah was winning the chocolate race by a mile, and gave up on the very last one.",{bg:"dorm_room"}),
+ N("The next morning she had a stomach ache."),
+ S("fah","sad","Hey… Fah's dying… Tell Kati… my omelette… hands off…"),
+ N("Rin leaves stomach medicine by the pillow with a graph of her sugar intake. The line runs off the edge of the paper."),
+ N("While the blanket is being changed, an elephant folded from a chocolate wrapper falls out of her hood. Then another. Then another."),
+ S("fah","flustered","Don't look! …They're just scraps! I was fiddling!"),
+ Q(["“I thought you never kept anything.”",S("fah","flustered","They're flat! They fit in a pocket! They don't count!")],
+   ["Line the elephants up beside her bed",N("Twelve of them in a row. The last is folded better than the rest."),S("fah","flustered","…That's from the one I lost on.")]),
+ N("By the afternoon Fah is fine again. She goes out and buys one small tin box."),
+ S("fah","happy","For the elephants! I can carry it in one hand wherever I go. …The other hand's free. Just saying.")]);}
 /* cardOpen() in story.js keeps them out of sight until the event is open or the card is owned */
 /* Tani's two festival suits hang in her own wardrobe */
 Object.assign(TANI_FITS,{dino:{n:"Dinosaur",own:()=>typeof G!=="undefined"&&!!(G&&G.ev&&G.ev.kid&&G.ev.kid.tani),pic:"npc_tani_dino",face:"npc_tani_dino_face",sheet:"tani_dino_sheet.webp",say:"The shop said two were cheaper. It's not that I wanted one."},

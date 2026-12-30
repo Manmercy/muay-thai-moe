@@ -261,9 +261,10 @@ Object.assign(CARDS,{
   xN("An old watch face under a loupe. A faded little rubber band still wraps the gear where it always has."),xP("happy","Dad lied to me for twenty years with one rubber band."),xP("flustered","…I'll keep it another twenty years.")]},
  xl_pl_sr2:{c:"pailin",xl:1,r:"SR",t:"Two Sisters on the Hill",hint:"Pailin calls Ploy from Khao Yai",bg:"mountain",need:G=>!!G.seen.pl_ms_3,steps:[
   xN("A phone screen in the fog. A two-way video call: Pailin on the summit, Ploy under a blanket."),{n:"ploy",f:"happy",l:"casual",t:"Next year I'm running too. You're not allowed to time it with Dad's watch."},xP("happy","…Deal. We'll use one that's accurate.")]},
- xl_pl_ssr2:{c:"pailin",xl:1,r:"SSR",t:"The Second-Floor Room",hint:"Pailin's last chapter — the small-camp clinic",bg:"vector_lab",need:G=>!!G.seen.pl_ms_6,steps:[
+ xl_pl_ssr2:{rev:1,c:"pailin",xl:1,r:"SSR",t:"The Second-Floor Room",hint:"Pailin's last chapter — the small-camp clinic",bg:"vector_lab",need:G=>!!G.seen.pl_ms_6,steps:[
   xN("A new window in the second-floor room. Afternoon sun falls on the treadmill, plastic just off. The first result sheet is folded into a fourteen-year-old's bag."),
-  xP("happy","This room has no participant codes. Only names."),xP("flustered","I made a copy of the first result sheet… with its owner's permission.")]}});
+  xP("happy","This room has no participant codes. Only names."),xP("flustered","I made a copy of the first result sheet… with its owner's permission."),
+  xN("The kid comes running back up. She forgot to ask whether a result like this counts as good."),xP("happy","Numbers don't say whether you're good. They say what we'll talk about next month."),{choice:[{t:"“So is she good?” Ask it for the kid",then:[xP("flustered","…You are. Very good. But the machine has no box for that word.")]},{t:"Take a pen and draw a star on the sheet",then:[xN("Pailin looks at the star for a long time, then asks what unit it's in."),xP("happy","…I'll add that box to the form.")]}]},xN("The next day the clinic's form has a new box, labelled “Good”. It is already ticked on every sheet.")]}});
 
 /* v1.91.447 (Man): Pailin is grown-up about it — she loves her family and what's fair, and hates scumbag men. Charm first (she silences
    a rude man with a stopwatch), then the arm-wrestle heartbreak and her exes (a woman, then a man — told plainly, not a twist),

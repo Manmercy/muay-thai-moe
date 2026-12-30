@@ -85,7 +85,7 @@ function dlSurin(done){const L=dlRide(null),q=dlQ(G),yard={bg:"thong_camp",look:
   dlC("我连败那阵子，猜哥天天请我吃咖喱面。我就留下帮了他一年，然后又一年。……泰拳就是这样，打完一回合，还有下一回合"),dlS("金叶师傅","我知道，所以我从没去追你"),dlS("金叶师傅","那边的孩子只剩你了，我这儿有四颗头呢"),
   dlPick(["一个月一次，拳馆给假",[dlC("……还能请假？",1),dlS("金叶师傅","四十年了才知道")]],["金叶师傅也来我们拳馆玩吧",[dlS("金叶师傅","……我去看看。什么拳馆，把别人老公抢走四十年",1)]])];
  const d10=[dlN("天没亮，丹师傅说想自己坐火车回去，伸伸腿",{show:[]}),dlN("站台上已经站着一个人，穿着运动服，提着饭盒"),dlC("……来送我的？",1),dlS("金叶师傅","不是来送你，是来锻炼"),dlC("提着饭盒锻炼？"),dlS("金叶师傅","它重！",1),dlN("火车进站。车站的钟正好指着五点"),dlC("来接你，晚了点"),dlS("金叶师傅","才四十年",2)];
- const end=()=>{q.s=3;q.last=gameWeek(G);dlDust(DL_GIVE.end,"丹师傅回家了");for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+5);G.log=G.log||[];G.log.push("四封信送到了素林的金叶师傅手里，迟了四十年");save();done();};
+ const end=()=>{q.s=3;if(typeof letAgain==="function")letAgain(G);q.last=gameWeek(G);dlDust(DL_GIVE.end,"丹师傅回家了");for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+5);G.log=G.log||[];G.log.push("四封信送到了素林的金叶师傅手里，迟了四十年");save();done();};
  playScene(d5,()=>playScene(d6,()=>DL5.open(r=>playScene(r.win?[dlS("阿澈","师傅，我们输了！"),dlS("金叶师傅","你高兴什么")]:[dlS("金叶师傅","可以进来，先把碗洗了"),dlN("四十个盘子。洗碗盆就是她们洗头的那个盆")],
   ()=>playScene(d7,()=>DL6.open(r2=>playScene(d7e(r2.win),()=>playScene(d8,()=>playScene(d9,()=>playScene(d10,end,{bg:"surin_station",look:"casual"}),night),night),ring)),yard),yard),{me:L[0]||dlMe()}),yard),yard);}
 

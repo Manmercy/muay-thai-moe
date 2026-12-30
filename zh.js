@@ -6565,7 +6565,7 @@ const HAREM_ANNIV={"open":"经理战队的纪念日，大家盛装站在拳馆�
 const HAREM_FULL={"open":"五个人都成了你的恋人的那一晚，市场前的烤肉火锅店第一次并了三张桌子","say":{"kati":"五个人到齐了！……是我自己数的哦，不是叫琳数的","mali":"茉莉点了十盘猪肉～。五个人就是五倍，加上经理再五倍","rin":"我计算过了，这支队伍吵架的几率降到几乎为零，因为已经没有可以吃醋的对象了","ploy":"我年纪最大，以后有什么事先跟我说……经理也是","fah":"别以为珐最后来，就比较少哦！……对吧！大家回答啊！"},"react":{"kati":"以后，再也没有人要在拳馆一个人吃饭了呢","mali":"珐没有输给任何人哦～。茉莉把最大的肉给珐，当作欢迎","rin":"珐作为第五个人加入，队伍在统计上完整了……在心情上也是","ploy":"珐，来坐我旁边……不是在安慰你，只是这里空着","fah":"……大家都这么温柔，珐会哭啦！不准看！"},"ask":{"q":"大家一起举起红色汽水的杯子，等着你说句话","o":[{"t":"为全世界最齐全的队伍干杯","r":"六个杯子碰在一起，全店响起掌声，老板还多送了两盘猪肉"},{"t":"谢谢选择在一起的每一个人","r":"谁都没有说话，可是桌子中央，五只手叠在了你的手背上"}]},"close":"那天晚上，大家排成一横排走回拳馆，你在正中间，就跟队伍的每张照片一样"};
 const MONO_FINALE={"kati":[{"n":"nar","t":"每年例行的合照拍完后，大家都散了，卡蒂还站在诗里猜拳馆的招牌前，那是爷爷三十年前亲手刷的招牌"},{"n":"kati","f":"happy","l":"casual","t":"你来的第一天，我一个人站在这里，手里只有一副旧拳套，以为明天就得关掉拳馆了"},{"n":"kati","f":"flustered","l":"casual","t":"然后你来了……你救的，不只是爷爷的拳馆，你也救了我"},{"n":"nar","t":"卡蒂从包包里拿出旧拳套的右手，左手一直都在你那里"},{"n":"kati","f":"happy","l":"casual","t":"爷爷说过，拳套要两只凑齐才能上场……我想让这副拳套，一直一起打下去"},{"choice":[{"t":"答应她，直到引退那天，每一场都会在拳台边","b":5,"then":[{"n":"kati","f":"sad","l":"casual","t":"……我没有哭哦。爷爷不准拳手在拳馆招牌前哭……不过今天，他一定会特别准我一次吧"},{"n":"kati","f":"flustered","l":"casual","t":"还有，引退以后也要一直在哦。我可没说过，你可以去别的地方"}]},{"t":"把两只拳套合在一起，答应再也不让它们分开","b":5,"then":[{"n":"kati","f":"happy","l":"casual","t":"这副拳套，凑齐了……我也是，完整了"}]}]},{"n":"nar","t":"拳馆门口的灯亮了，诗里猜的招牌在黑暗中浮现出来，好像从今以后，都会这样一直亮着"},{"n":"nar","t":"— 卡蒂 · 最爱的人 —"}],"mali":[{"n":"nar","t":"除夕夜，拳馆厨房只亮着一盏灯，茉莉正在倒今年最后一次椰香饼的面糊，椰香飘满整间拳馆"},{"n":"mali","f":"happy","l":"casual","t":"这一盘不卖、不送，也不分给任何人哦～。这是你一个人的"},{"n":"mali","f":"sad","l":"casual","t":"刚来这间拳馆的时候，茉莉为了寄钱回家，在庙会打比赛，每次赢了都躲在厕所后面哭……现在，这里有家，有你，不用再躲起来哭了"},{"n":"npc","who":"茉莉的妈妈","t":"（猜也打来的视频通话）茉莉，给了没？妈妈在看哦"},{"n":"mali","f":"flustered","l":"casual","t":"妈妈！……现在正要给啦！……正中间那格没有包馅哦，打开看看"},{"n":"nar","t":"盘子正中间那格里，放着两条茉莉花手链，用真花编成，像刚摘下来一样新鲜"},{"choice":[{"t":"把一条戴在她手腕上，再请她帮自己戴上另一条","b":5,"then":[{"n":"mali","f":"sad","l":"casual","t":"……茉莉在你面前哭了哦，照约定。这是人生最高兴的一次哭"},{"n":"npc","who":"茉莉的弟妹们","t":"茉莉姐姐又在哭了！"},{"n":"mali","f":"happy","l":"casual","t":"可以哭！今天可以哭！"}]},{"t":"请她让自己一辈子当负责吃掉每年最后一份椰香饼的人","b":5,"then":[{"n":"mali","f":"happy","l":"casual","t":"一辈子的钱，请用每天待在身边来付。不准讨价还价哦～"}]}]},{"n":"nar","t":"厨房的灯一直亮到早上，那一盘椰香饼，一个都没剩"},{"n":"nar","t":"— 茉莉 · 最爱的人 —"}],"rin":[{"n":"nar","t":"除夕夜，琳翻开黑色笔记本的最后一页“一辈子的计划”，每一行都交错着两个人的字迹"},{"n":"rin","f":"happy","l":"casual","t":"第一行，没有任何事需要计算……从那一行开始，就没有一行有数字了"},{"n":"rin","f":"flustered","l":"casual","t":"我以为只要什么都能算出来，就不会再倒下……可是让我没有倒下的，是我唯一算不出来的东西"},{"n":"rin","f":"flustered","l":"casual","t":"下一行，我想请你来写。因为我不想先知道"},{"choice":[{"t":"写下“明年：你曾经害怕的地方，全部一起去”","b":5,"then":[{"n":"nar","t":"琳把那一行读了三遍，笔从手里掉到地上"},{"n":"rin","f":"flustered","l":"casual","t":"……这是我这辈子一直都写不出来的计划……我接受"}]},{"t":"写下“从明年到最后一年：在一起”","b":5,"then":[{"n":"rin","f":"happy","l":"casual","t":"数据范围没有终点……我最喜欢这个模型"}]}]},{"n":"nar","t":"黑色笔记本合上了，放到书架上每年的照片旁边，还剩下好多空白页"},{"n":"nar","t":"— 琳 · 最爱的人 —"}],"ploy":[{"n":"nar","t":"一年最后的早晨，五点整，寺院里还黑着。珀洛伊在老位置的石凳上等着，旁边叠好的缠手带堆得高高的"},{"n":"ploy","f":"happy","l":"casual","t":"从第一天开始缝给你的，我全部拿回来数过了……一副不少，全都在"},{"n":"ploy","f":"flustered","l":"casual","t":"下一副，我用了跟其他不一样的缝法，把我的名字和你的名字，绣在同一条上"},{"n":"ploy","f":"flustered","l":"casual","t":"遇见你之前，我不知道输是什么感觉。后来我懂了，只要有人在拳台边等着，输就不可怕"},{"n":"ploy","f":"happy","l":"casual","t":"猜师傅答应过，不会让我一个人打……我想让那个承诺，一直是真的，直到最后一天"},{"choice":[{"t":"像她做过的那样，慢慢把新的缠手带缠在她手上","b":5,"then":[{"n":"ploy","f":"flustered","l":"casual","t":"……十一圈，我数了。跟我第一次帮你缠的时候一样"},{"n":"ploy","f":"happy","l":"casual","t":"以后互相帮对方缠吧，再也没有人要自己缠缠手带了"}]},{"t":"答应她，每天早上都会准时来，直到变老","b":5,"then":[{"n":"ploy","f":"happy","l":"casual","t":"直到变老……我会每天计时哦。迟到的那天，自己去操场跑一圈"}]}]},{"n":"nar","t":"朝阳照进寺院，诗里猜拳馆新的一年就要开始了。而珀洛伊，再也不用一个人跑了"},{"n":"nar","t":"— 珀洛伊 · 最爱的人 —"}],"fah":[{"n":"nar","t":"除夕夜，屏河边的木屋灯火通明。奶奶坐在凉台上，珐坐在旁边，另一边空着的位置，是留给你的"},{"n":"fah","f":"pout","l":"casual","t":"等好久了呢！珐才没有数！……每个星期都在数，只是刚好全部记得而已！"},{"n":"fah","f":"sad","l":"casual","t":"小时候，珐每晚都在码头等，等一个从来没有回来的人。所以珐以为，自己就是会被人丢下的那种人"},{"n":"fah","f":"flustered","l":"casual","t":"可是你哪里都没去，一天都没有……珐已经不去码头等了，因为珐等的人，就坐在这里"},{"n":"npc","who":"珐的奶奶","t":"珐，还有一句，快说啊，跟奶奶练习了一个星期的那句"},{"n":"fah","f":"angry","l":"casual","t":"奶奶！不是叫你不要说嘛！……好啦！"},{"n":"fah","f":"flustered","l":"casual","t":"……你要跟珐在一起，直到你的头发变得跟珐一样白！不是拜托！是命令！"},{"choice":[{"t":"接受命令，再反过来命令珐，直到她也白发苍苍都要在","b":5,"then":[{"n":"fah","f":"angry","l":"casual","t":"哪有人反过来命令的！是珐先命令的耶！"},{"n":"npc","who":"珐的奶奶","t":"命令来命令去，意思就是两个人都答应了。奶奶听到了哦"},{"n":"fah","f":"happy","l":"casual","t":"好啦！两个人都答应了！这样满意了吧！？……珐，超级满意"}]},{"t":"再一次在奶奶面前勾手指，约定哪里都不去","b":5,"then":[{"n":"fah","f":"happy","l":"casual","t":"这是第二次约定了哦。违约的话要加倍，奶奶会打两倍！"}]}]},{"n":"nar","t":"那天晚上，再也没有人替谁放水灯了。珐等的人，全都在这个家里到齐了"},{"n":"nar","t":"— 珐 · 最爱的人 —"}]};
 const HAREM_FINALE={"open":"除夕夜，经理战队的照片在拳馆墙上排成一列，大家在一串小灯泡下，在拳馆广场围成一圈坐着","say":{"kati":"一开始，这间拳馆只有我一个人。现在，饭桌每年都得再接一张才坐得下","mali":"茉莉以为爱分出去就会变少，可是在这里，越分越多呢～。跟椰香饼一样，越做越多","rin":"我以为这个方程式绝对解不开……可是过了这么久，结果却比我测量过的任何东西都稳定","ploy":"我是这个家最大的姐姐。没有一个人迟到过一次约定……我以大家为荣","fah":"珐以前很怕被丢下，现在不会丢下珐的人，多到数不清！……数得清，五个！连珐一起算！"},"react":{"kati":"爷爷，我们的拳馆不只是撑下来了哦，它变成家了","mali":"明年大家一起去猜也吧，妈妈准备了五床被子。不对，六床","rin":"我开了新的笔记本，标题是“我们的家”，第一页有所有人的名字","ploy":"明天早上五点，全家一起跑步。迟到的人洗碗","fah":"珐才没有哭！在哭的是你们！……好啦，一起哭总行了吧！"},"ask":{"q":"大家同时转向你，等着你说句话，为这一年收尾","o":[{"t":"谢谢大家，选择成为同一家人","r":"没有人回答，只是五双手伸过来，握住了你的手，一只空着的手都不剩"},{"t":"答应大家，明年，还有以后的每一年，都在这里一起拍照","r":"丹师傅立刻举起相机拍了一张。照片里每个人都在笑，没有一个人是准备好的"}]},"close":"— 经理战队 · 诗里猜一家 —"};
-const LOVE_SSR_TXT={"kati":{"t":"第一副拳套","hint":"与卡蒂专一相恋，满一周年","bg":"night","steps":[{"n":"nar","t":"褪色的红色小拳套并排放在枕头上，一只是你的，一只是卡蒂的"},{"n":"kati","f":"flustered","l":"casual","t":"今晚，拳套可以凑成一对了……我也一样"}]},"mali":{"t":"爸爸的护臂带","hint":"与茉莉专一相恋，满一周年","bg":"sea","steps":[{"n":"nar","t":"红布护臂带紧紧绑在茉莉的上臂，绑上它的人，跟每一场比赛时一样站在拳台边"},{"n":"mali","f":"sad","l":"casual","t":"茉莉赢了……茉莉可以在你面前哭了，不用再躲起来"}]},"rin":{"t":"黑色笔记本的最后一页","hint":"与琳专一相恋，满一周年","bg":"cafe","steps":[{"n":"nar","t":"黑色笔记本的最后一页写着“一辈子的计划”，第一行混着两个人的字迹"},{"n":"rin","f":"happy","l":"casual","t":"这一行一个数字都没有……却是我最确定的一行"}]},"ploy":{"t":"猜师傅的信","hint":"与珀洛伊专一相恋，满一周年","bg":"temple","steps":[{"n":"nar","t":"褪色的黄色信裱在木框里，放在猜师傅的供桌旁，框下是绣着两个名字的缠手带"},{"n":"ploy","f":"happy","l":"casual","t":"爷爷，我来了。虽然晚了十几年……我哪里都不会去了"}]},"fah":{"t":"两只老虎","hint":"与珐专一相恋，满一周年","bg":"river","steps":[{"n":"nar","t":"水边并排着两只手臂，珐的手臂上是那只老虎刺青，你的手臂上是珐用笔画的第二只老虎，每次变淡，她就重新画上"},{"n":"fah","f":"flustered","l":"casual","t":"这只是你，这只是珐……谁守护谁，现在知道了，是互相守护！"}]},"team":{"t":"第一张全家福","hint":"后宫满一周年","bg":"camp","steps":[{"n":"nar","t":"拳馆招牌前的合照，没有一个人看着镜头，大家都转向站在中间的那个人"},{"n":"nar","t":"丹师傅说这是他拍过最好的一张，不准任何人重拍"}]}};
+const LOVE_SSR_TXT={"kati":{"t":"第一副拳套","hint":"与卡蒂专一相恋，满一周年","bg":"night","steps":[{"n":"nar","t":"纪念日的隔天夜里，门轻轻响了三下，卡蒂抱着那只旧的右手拳套站在门口"},{"n":"kati","f":"flustered","l":"casual","t":"这只拳套说它好寂寞……不是我哦，是拳套说的"},{"choice":[{"t":"“左手那只也这么抱怨”","then":[{"n":"kati","f":"happy","l":"casual","t":"真的吗！它都说了什么？"},{"n":"nar","t":"你给左手拳套配了半个钟头的音，卡蒂笑到拿枕头捂住脸"}]},{"t":"从床头拿来左手那只，摆在一起","then":[{"n":"kati","f":"flustered","l":"casual","t":"……真的放在床头呢，我还以为您收进箱子里了"}]}]},{"n":"nar","t":"褪色的红色小拳套并排放在枕头上，一只是你的，一只是卡蒂的"},{"n":"kati","f":"flustered","l":"casual","t":"今晚，拳套可以凑成一对了……我也一样"},{"n":"nar","t":"第二天早上，丹师傅吹了三遍哨子，卡蒂跑出来时穿着两只不一样的鞋，其中一只是你的"}],"rev":1},"mali":{"t":"爸爸的护臂带","hint":"与茉莉专一相恋，满一周年","bg":"sea","steps":[{"n":"nar","t":"上场前，茉莉像每一场那样伸出手臂让你绑护臂带，今天她还带了三条手帕"},{"n":"mali","f":"happy","l":"casual","t":"第一条是赢了用的～ 第二条是赢得漂亮用的，第三条是给经理的"},{"choice":[{"t":"“我不会哭的”","then":[{"n":"mali","f":"happy","l":"casual","t":"好～ 上一场您也是这么说的～"}]},{"t":"把第三条接过来拿着","then":[{"n":"nar","t":"丹师傅也伸手要一条，说是擦汗用"}]}]},{"n":"nar","t":"第四回合，茉莉闪过最后一拳，一记膝击正中中路，裁判数到了十"},{"n":"nar","t":"红布护臂带紧紧绑在茉莉的上臂，绑上它的人，跟每一场比赛时一样站在拳台边"},{"n":"mali","f":"sad","l":"casual","t":"茉莉赢了……茉莉可以在你面前哭了，不用再躲起来"},{"n":"nar","t":"三条手帕全湿了，最先湿的是第三条"}],"rev":1},"rin":{"t":"黑色笔记本的最后一页","hint":"与琳专一相恋，满一周年","bg":"cafe","steps":[{"n":"nar","t":"还是那家咖啡馆，琳照例早到十二分钟，不过今天她没有摊开时间表"},{"n":"rin","f":"flustered","l":"casual","t":"第一行，我试写了六个版本，划掉了五个"},{"n":"nar","t":"第一版写了两页，还有脚注，第六版只剩一行"},{"choice":[{"t":"想看划掉的那五版","then":[{"n":"rin","f":"flustered","l":"casual","t":"不行！……第二版有图表"}]},{"t":"借支笔，把后半句写完","then":[{"n":"nar","t":"你的字往上斜了三度，琳用眼睛量了量，没有改"}]}]},{"n":"nar","t":"黑色笔记本的最后一页写着“一辈子的计划”，第一行混着两个人的字迹"},{"n":"rin","f":"happy","l":"casual","t":"这一行一个数字都没有……却是我最确定的一行"},{"n":"nar","t":"那一行写着：“能一起吃早餐的日子，每天都一起吃。”琳马上举手点了两份早餐，下午三点"}],"rev":1},"ploy":{"t":"猜师傅的信","hint":"与珀洛伊专一相恋，满一周年","bg":"temple","steps":[{"n":"nar","t":"清晨五点，大家还没醒。珀洛伊拿着锤子站在猜师傅的供桌旁，新钉的木板歪了十度，钉子已经弯了四根"},{"n":"ploy","f":"pout","l":"casual","t":"……这钉子不合格"},{"choice":[{"t":"把木板扶正，让她来敲","then":[{"n":"nar","t":"第五根钉子笔直地进去了，珀洛伊看着锤子，像刚赢了一场KO"}]},{"t":"“要叫丹师傅起来帮忙吗”","then":[{"n":"ploy","f":"pout","l":"casual","t":"别叫他……这个我想自己来"}]}]},{"n":"nar","t":"褪色的黄色信裱在木框里，放在猜师傅的供桌旁，框下是绣着两个名字的缠手带"},{"n":"ploy","f":"happy","l":"casual","t":"爷爷，我来了。虽然晚了十几年……我哪里都不会去了"},{"n":"nar","t":"珀洛伊一直坐到香烧完，才又抬头看了看那块木板"},{"n":"ploy","f":"flustered","l":"casual","t":"……还是歪的吧"},{"n":"nar","t":"歪了一点点。可是从那天起，馆里谁都不准别人去扶正它"}],"rev":1},"fah":{"t":"两只老虎","hint":"与珐专一相恋，满一周年","bg":"river","steps":[{"n":"nar","t":"你手臂上的老虎每三天就褪一次色，珐备了四支笔专门用来补，第四支叫“紧急用”"},{"n":"fah","f":"pout","l":"casual","t":"你昨天洗了几次澡！老虎少了一只耳朵！"},{"choice":[{"t":"“两次，天热嘛”","then":[{"n":"fah","f":"flustered","l":"casual","t":"那以后洗澡把手举起来！……我说真的！"}]},{"t":"安静地伸出手臂让她补","then":[{"n":"nar","t":"笔尖走得很慢，你没动，她也不急，一只老虎耳朵画了十五分钟"}]}]},{"n":"nar","t":"水边并排着两只手臂，珐的手臂上是那只老虎刺青，你的手臂上是珐用笔画的第二只老虎，每次变淡，她就重新画上"},{"n":"fah","f":"flustered","l":"casual","t":"这只是你，这只是珐……谁守护谁，现在知道了，是互相守护！"},{"n":"nar","t":"回程下雨了，珐脱下外套，只盖住你那条手臂，自己淋得湿透"},{"n":"fah","f":"happy","l":"casual","t":"老虎不能淋湿！人可以！"}],"rev":1},"team":{"t":"第一张全家福","hint":"后宫满一周年","bg":"camp","steps":[{"n":"coach","t":"给我站好！高的站后面！珐，从招牌上下来！"},{"n":"rin","f":"happy","l":"casual","t":"位置我都排好了，每个人间隔四十公分"},{"n":"nar","t":"四十公分只维持了三秒。茉莉先挪过来，卡蒂跟着挪，珀洛伊说她没动"},{"choice":[{"t":"乖乖站在中间","then":[{"n":"nar","t":"有五只手抓着你的袖子，往不同方向拉"}]},{"t":"退后一步，给大家让位置","then":[{"n":"fah","f":"angry","l":"casual","t":"你要去哪！中间是你的位置！"}]}]},{"n":"nar","t":"咔嚓。拳馆招牌前的合照，摔倒了三个，没有一个人看镜头，全都望着站在正中间的那个人"},{"n":"nar","t":"丹师傅说这是他拍过最好的一张，不准任何人重拍"},{"n":"mali","f":"flustered","l":"casual","t":"可是茉莉坐在地上呢～"},{"n":"coach","t":"对，所以我才说好"}],"rev":1}};
 const LOVE_TITLE={"mono_t":"最爱的人","mono_d":"最爱的人出赛时，命中率+3% · 回合间体力恢复+5","harem_t":"经理战队","harem_d":"战队成员出赛时，命中率+0.75%，回合间体力恢复+1 · 依在馆战队成员人数再增加（最多+1.75% · +3）","mono_get":"💍 新称号：最爱的人 · 最爱的人出赛时，命中率+3%，回合间体力恢复+5 · 她的名牌和相框会变成最爱的人专属颜色","harem_get":"✦ 新称号：经理战队 · 全体战队成员的命中率和回合间体力恢复提升，队伍越大效果越强"};
 const ANNIV_NOTE2={"3/2":"亲密度 +3 · 信任 +2","4/3":"亲密度 +4 · 信任 +3","5/5":"亲密度 +5 · 信任 +5","6/4":"亲密度 +6 · 信任 +4"};
 const HAREM_LBL={"1":"— 经理战队成立1周年 —","2":"— 经理战队成立2周年 —","3":"— 经理战队成立3周年 —","4":"— 经理战队成立4周年 —","5":"— 经理战队成立5周年 —","6":"— 经理战队成立6周年 —","7":"— 经理战队成立7周年 —","8":"— 经理战队成立8周年 —","9":"— 经理战队成立9周年 —","10":"— 经理战队成立10周年 —","11":"— 经理战队成立11周年 —","12":"— 经理战队成立12周年 —","13":"— 经理战队成立13周年 —","14":"— 经理战队成立14周年 —","15":"— 经理战队成立15周年 —","16":"— 经理战队成立16周年 —","17":"— 经理战队成立17周年 —","18":"— 经理战队成立18周年 —","19":"— 经理战队成立19周年 —","20":"— 经理战队成立20周年 —","21":"— 经理战队成立21周年 —","22":"— 经理战队成立22周年 —","23":"— 经理战队成立23周年 —","24":"— 经理战队成立24周年 —","25":"— 经理战队成立25周年 —","26":"— 经理战队成立26周年 —","27":"— 经理战队成立27周年 —","28":"— 经理战队成立28周年 —","29":"— 经理战队成立29周年 —","30":"— 经理战队成立30周年 —","31":"— 经理战队成立31周年 —","32":"— 经理战队成立32周年 —","33":"— 经理战队成立33周年 —","34":"— 经理战队成立34周年 —","35":"— 经理战队成立35周年 —","36":"— 经理战队成立36周年 —","37":"— 经理战队成立37周年 —","38":"— 经理战队成立38周年 —","39":"— 经理战队成立39周年 —","40":"— 经理战队成立40周年 —"};
@@ -6652,7 +6652,7 @@ EVENTS.push(
    the album and the gacha until LOVE_SSR_LIVE is true. The conditions are already saved (flags.mono1y / flags.harem1y), so they arrive at once. */
 const LOVE_SSR_LIVE=true; /* v1.91.26: art is in (a/ssr_love_*.webp) */
 if(LOVE_SSR_LIVE)for(const k in LOVE_SSR_TXT){const C=LOVE_SSR_TXT[k];
-  CARDS["lv_ssr_"+k]={c:k==="team"?"kati":k,r:"SSR",t:C.t,hint:C.hint,bg:C.bg,need:k==="team"?(G=>(G.flags||{}).harem1y!=null):(G=>((G.flags||{}).mono1y||{})[k]!=null),steps:C.steps};}
+  CARDS["lv_ssr_"+k]={c:k==="team"?"kati":k,r:"SSR",t:C.t,hint:C.hint,bg:C.bg,need:k==="team"?(G=>(G.flags||{}).harem1y!=null):(G=>((G.flags||{}).mono1y||{})[k]!=null),steps:C.steps,rev:C.rev||0};}
 
 /* ---------- v1.91.68: she reaches out once after stepping back · you tell her yourself ---------- */
 const LOVE_DOOR={kati:"经理……这六个星期，我试着假装什么感觉都没有，可是做不到。请让我真的最后再问一次",
@@ -10270,9 +10270,9 @@ const BGIMG={dm:"bg_dm.webp",boat:"bg_boat.webp",temple_dusk:"bg_temple_dusk.web
   /* v1.89.7: new scenes, ready to use */camp_night:"bg_camp_night.webp",camp_rain:"bg_camp_rain.webp",songkran:"bg_songkran.webp",newyear:"bg_newyear.webp",kitchen:"bg_kitchen.webp",hill:"bg_hill.webp",tvstudio:"bg_tvstudio.webp",live_corner:"bg_live_corner.webp",hospital:"bg_hospital.webp",vector_lab:"bg_vector_lab.webp",loy_night:"bg_loy_night.webp",xmas_school:"bg_xmas_school.webp",xmas_gate:"bg_xmas_gate.webp",xmas_lights:"bg_xmas_lights.webp",sportsday:"bg_sportsday.webp",dorm_room:"bg_dorm_room.webp"};
 /* v1.91.26 (Man): every SSR card has its own illustration — shown full-screen at its moment in the card story, viewable in the card's
    details once owned, and usable as the card face (G.cardArt[id]=1). at = the story line it appears on (it stays for the next line too). */
-const CARD_ART={rgd_bb_sr:{f:"sr_rgd_bb_sr",at:0},rgd_bb_ssr:{f:"ssr_rgd_bb_ssr",f2:"ssr_rgd_bb_ssr_2",at:0},rgd2_bb_sr1:{f:"sr_rgd2_bb_sr1",at:0},rgd2_bb_sr2:{f:"sr_rgd2_bb_sr2",at:0},rgd2_bb_sr3:{f:"sr_rgd2_bb_sr3",at:1},rgd2_bb_ssr:{f:"ssr_rgd2_bb_ssr",f2:"ssr_rgd2_bb_ssr_2",at:0},rgd_tt_sr:{f:"sr_rgd_tt_sr",at:0},rgd_tt_ssr:{f:"ssr_rgd_tt_ssr",f2:"ssr_rgd_tt_ssr_2",at:0},rgd2_tt_sr1:{f:"sr_rgd2_tt_sr1",at:1},rgd2_tt_sr2:{f:"sr_rgd2_tt_sr2",at:0},rgd2_tt_sr3:{f:"sr_rgd2_tt_sr3",at:3},rgd2_tt_ssr:{f:"ssr_rgd2_tt_ssr",f2:"ssr_rgd2_tt_ssr_2",at:0},rgd_al_sr:{f:"sr_rgd_al_sr",at:0},rgd_al_ssr:{f:"ssr_rgd_al_ssr",f2:"ssr_rgd_al_ssr_2",at:0},rgd2_al_sr1:{f:"sr_rgd2_al_sr1",at:3},rgd2_al_sr2:{f:"sr_rgd2_al_sr2",at:0},rgd2_al_sr3:{f:"sr_rgd2_al_sr3",at:0},rgd2_al_ssr:{f:"ssr_rgd2_al_ssr",f2:"ssr_rgd2_al_ssr_2",at:2},rgd2_al_ssr2:{f:"ssr_rgd2_al_ssr2",f2:"ssr_rgd2_al_ssr2_2",at:2},rgd_cb_sr:{f:"sr_rgd_cb_sr",at:0},rgd_cb_ssr:{f:"ssr_rgd_cb_ssr",f2:"ssr_rgd_cb_ssr_2",at:0},rgd2_cb_sr1:{f:"sr_rgd2_cb_sr1",at:2},rgd2_cb_sr2:{f:"sr_rgd2_cb_sr2",at:0},rgd2_cb_sr3:{f:"sr_rgd2_cb_sr3",at:1},rgd2_cb_ssr:{f:"ssr_rgd2_cb_ssr",f2:"ssr_rgd2_cb_ssr_2",at:0},rgd2_bb_sr4:{f:"sr_rgd2_bb_sr4",at:0},rgd2_tt_sr4:{f:"sr_rgd2_tt_sr4",at:0},rgd2_cb_sr4:{f:"sr_rgd2_cb_sr4",at:0},rgd2_bb_sr5:{f:"sr_rgd2_bb_sr5",at:0},rgd2_tt_sr5:{f:"sr_rgd2_tt_sr5",at:0},rgd2_cb_sr5:{f:"sr_rgd2_cb_sr5",at:0},rgd2_al_sr4:{f:"sr_rgd2_al_sr4",at:0},rgd2_al_sr5:{f:"sr_rgd2_al_sr5",at:0}, /* v1.91.305 (Man): art for the four regional champions' story SR/SSR cards, to match the main cast */xl_by_sr:{f:"sr_xl_by_sr",at:0},xl_by_ssr:{f:"ssr_xl_by",f2:"ssr_xl_by_2",at:0},xl_by_sr2:{f:"sr_xl_by_sr2",at:0},xl_by_ssr2:{f:"ssr_xl_by2",f2:"ssr_xl_by2_2",at:1},xl_pl_sr:{f:"sr_xl_pl_sr",at:0},xl_pl_ssr:{f:"ssr_xl_pl",f2:"ssr_xl_pl_2",at:0},xl_pl_sr2:{f:"sr_xl_pl_sr2",at:0},xl_pl_ssr2:{f:"ssr_xl_pl2",f2:"ssr_xl_pl2_2",at:0}, /* v1.91.301 (Man): art for Baiyok's and Pailin's story SR/SSR cards */g_tani_sr:{f:"sr_g_tani_sr",at:1},g_by_sr:{f:"sr_g_by_sr",at:1},g_pl_sr:{f:"sr_g_pl_sr",at:1},g_by_sr2:{f:"sr_g_by_sr2",f2:"sr_g_by_sr2_2",at:1},g_pl_sr2:{f:"sr_g_pl_sr2",f2:"sr_g_pl_sr2_2",at:6},g_pl_sr3:{f:"sr_g_pl_sr3",at:4},g_by_sr3:{f:"sr_g_by_sr3",at:2}, /* v1.91.249 (Man): Tani's SR art */e_champ:{f:"ssr_e_champ",f2:"ssr_e_champ_2",at:1},g_kati_ssr:{f:"ssr_g_kati",f2:"ssr_g_kati_2",at:5},g_mali_ssr:{f:"ssr_g_mali",f2:"ssr_g_mali_2",at:5},g_rin_ssr:{f:"ssr_g_rin",f2:"ssr_g_rin_2",at:4},g_ploy_ssr:{f:"ssr_g_ploy_v2",f2:"ssr_g_ploy_v2_2",at:5},
+const CARD_ART={rgd_bb_sr:{f:"sr_rgd_bb_sr",at:0},rgd_bb_ssr:{f:"ssr_rgd_bb_ssr",f2:"ssr_rgd_bb_ssr_2",at:0},rgd2_bb_sr1:{f:"sr_rgd2_bb_sr1",at:0},rgd2_bb_sr2:{f:"sr_rgd2_bb_sr2",at:0},rgd2_bb_sr3:{f:"sr_rgd2_bb_sr3",at:1},rgd2_bb_ssr:{f:"ssr_rgd2_bb_ssr",f2:"ssr_rgd2_bb_ssr_2",at:0},rgd_tt_sr:{f:"sr_rgd_tt_sr",at:0},rgd_tt_ssr:{f:"ssr_rgd_tt_ssr",f2:"ssr_rgd_tt_ssr_2",at:3},rgd2_tt_sr1:{f:"sr_rgd2_tt_sr1",at:1},rgd2_tt_sr2:{f:"sr_rgd2_tt_sr2",at:0},rgd2_tt_sr3:{f:"sr_rgd2_tt_sr3",at:3},rgd2_tt_ssr:{f:"ssr_rgd2_tt_ssr",f2:"ssr_rgd2_tt_ssr_2",at:0},rgd_al_sr:{f:"sr_rgd_al_sr",at:0},rgd_al_ssr:{f:"ssr_rgd_al_ssr",f2:"ssr_rgd_al_ssr_2",at:4},rgd2_al_sr1:{f:"sr_rgd2_al_sr1",at:3},rgd2_al_sr2:{f:"sr_rgd2_al_sr2",at:0},rgd2_al_sr3:{f:"sr_rgd2_al_sr3",at:0},rgd2_al_ssr:{f:"ssr_rgd2_al_ssr",f2:"ssr_rgd2_al_ssr_2",at:2},rgd2_al_ssr2:{f:"ssr_rgd2_al_ssr2",f2:"ssr_rgd2_al_ssr2_2",at:2},rgd_cb_sr:{f:"sr_rgd_cb_sr",at:0},rgd_cb_ssr:{f:"ssr_rgd_cb_ssr",f2:"ssr_rgd_cb_ssr_2",at:4},rgd2_cb_sr1:{f:"sr_rgd2_cb_sr1",at:2},rgd2_cb_sr2:{f:"sr_rgd2_cb_sr2",at:0},rgd2_cb_sr3:{f:"sr_rgd2_cb_sr3",at:1},rgd2_cb_ssr:{f:"ssr_rgd2_cb_ssr",f2:"ssr_rgd2_cb_ssr_2",at:0},rgd2_bb_sr4:{f:"sr_rgd2_bb_sr4",at:0},rgd2_tt_sr4:{f:"sr_rgd2_tt_sr4",at:0},rgd2_cb_sr4:{f:"sr_rgd2_cb_sr4",at:0},rgd2_bb_sr5:{f:"sr_rgd2_bb_sr5",at:0},rgd2_tt_sr5:{f:"sr_rgd2_tt_sr5",at:0},rgd2_cb_sr5:{f:"sr_rgd2_cb_sr5",at:0},rgd2_al_sr4:{f:"sr_rgd2_al_sr4",at:0},rgd2_al_sr5:{f:"sr_rgd2_al_sr5",at:0}, /* v1.91.305 (Man): art for the four regional champions' story SR/SSR cards, to match the main cast */xl_by_sr:{f:"sr_xl_by_sr",at:0},xl_by_ssr:{f:"ssr_xl_by",f2:"ssr_xl_by_2",at:0},xl_by_sr2:{f:"sr_xl_by_sr2",at:0},xl_by_ssr2:{f:"ssr_xl_by2",f2:"ssr_xl_by2_2",at:1},xl_pl_sr:{f:"sr_xl_pl_sr",at:0},xl_pl_ssr:{f:"ssr_xl_pl",f2:"ssr_xl_pl_2",at:0},xl_pl_sr2:{f:"sr_xl_pl_sr2",at:0},xl_pl_ssr2:{f:"ssr_xl_pl2",f2:"ssr_xl_pl2_2",at:0}, /* v1.91.301 (Man): art for Baiyok's and Pailin's story SR/SSR cards */g_tani_sr:{f:"sr_g_tani_sr",at:1},g_by_sr:{f:"sr_g_by_sr",at:1},g_pl_sr:{f:"sr_g_pl_sr",at:1},g_by_sr2:{f:"sr_g_by_sr2",f2:"sr_g_by_sr2_2",at:1},g_pl_sr2:{f:"sr_g_pl_sr2",f2:"sr_g_pl_sr2_2",at:6},g_pl_sr3:{f:"sr_g_pl_sr3",at:4},g_by_sr3:{f:"sr_g_by_sr3",at:2}, /* v1.91.249 (Man): Tani's SR art */e_champ:{f:"ssr_e_champ",f2:"ssr_e_champ_2",at:1},g_kati_ssr:{f:"ssr_g_kati",f2:"ssr_g_kati_2",at:5},g_mali_ssr:{f:"ssr_g_mali",f2:"ssr_g_mali_2",at:5},g_rin_ssr:{f:"ssr_g_rin",f2:"ssr_g_rin_2",at:4},g_ploy_ssr:{f:"ssr_g_ploy_v2",f2:"ssr_g_ploy_v2_2",at:5},
   g_fah_ssr:{f:"ssr_g_fah",f2:"ssr_g_fah_2",at:3},g_team_ssr:{f:"ssr_g_team.jpg",f2:"ssr_g_team_2",at:3},lg_team_ssr:{f:"ssr_lg_team",f2:"ssr_lg_team_2",at:0},
-  lv_ssr_kati:{f:"ssr_love_kati",f2:"ssr_love_kati_2",at:0},lv_ssr_mali:{f:"ssr_love_mali",f2:"ssr_love_mali_2",at:0},lv_ssr_rin:{f:"ssr_love_rin",f2:"ssr_love_rin_2",at:0},lv_ssr_ploy:{f:"ssr_love_ploy",f2:"ssr_love_ploy_2.jpg",at:0},lv_ssr_fah:{f:"ssr_love_fah",f2:"ssr_love_fah_2",at:0},lv_ssr_team:{f:"ssr_love_team.jpg",f2:"ssr_love_team_2",at:0},
+  lv_ssr_kati:{f:"ssr_love_kati",f2:"ssr_love_kati_2",at:3},lv_ssr_mali:{f:"ssr_love_mali",f2:"ssr_love_mali_2",at:4},lv_ssr_rin:{f:"ssr_love_rin",f2:"ssr_love_rin_2",at:4},lv_ssr_ploy:{f:"ssr_love_ploy",f2:"ssr_love_ploy_2.jpg",at:3},lv_ssr_fah:{f:"ssr_love_fah",f2:"ssr_love_fah_2",at:3},lv_ssr_team:{f:"ssr_love_team.jpg",f2:"ssr_love_team_2",at:4},
   /* SR cards: one illustration each, no secret art */
   x_kati_sr1:{f:"sr_x_kati_sr1",at:1},x_rin_sr1:{f:"sr_x_rin_sr1",at:1},e_beatploy:{f:"sr_e_beatploy.jpg",at:8},e_fahjoin:{f:"sr_e_fahjoin.jpg",at:1},e_ployjoin:{f:"sr_e_ployjoin.jpg",at:1},h_kati:{f:"sr_h_kati",at:5},h_mali:{f:"sr_h_mali",at:6},h_rin:{f:"sr_h_rin",at:4},h_ploy:{f:"sr_h_ploy",at:0},h_fah:{f:"sr_h_fah",at:7},g_kati_sr:{f:"sr_g_kati_sr",at:0},g_mali_sr:{f:"sr_g_mali_sr",at:0},g_rin_sr:{f:"sr_g_rin_sr",at:3},g_ploy_sr:{f:"sr_g_ploy_sr",at:1},g_fah_sr:{f:"sr_g_fah_sr",at:0},m_baghard:{f:"sr_m_baghard",at:2},m_livehot:{f:"sr_m_livehot",at:6},lk_kati:{f:"sr_lk_kati",at:3},lk_mali:{f:"sr_lk_mali",at:8},lk_rin:{f:"sr_lk_rin",at:5},lk_ploy:{f:"sr_lk_ploy",at:6},lk_fah:{f:"sr_lk_fah",at:5},lg_kati_sr:{f:"sr_lg_kati_sr",at:4},lg_mali_sr:{f:"sr_lg_mali_sr",at:1},lg_rin_sr:{f:"sr_lg_rin_sr",at:1},lg_ploy_sr:{f:"sr_lg_ploy_sr.jpg",at:2},lg_fah_sr:{f:"sr_lg_fah_sr.jpg",at:1}};
 const cardArtFile=f=>/\.(?:png|jpe?g|webp)$/i.test(f)?f:`${f}.webp`;
@@ -18436,16 +18436,18 @@ Object.assign(CARDS,{
   xN("白钰教你交叉跳绳，用的是奶奶的旧绳子，木柄上的拇指痕迹磨得很深"),xB("happy","是奶奶年轻时跳的绳子，听说跳得比我好"),xB("flustered","……我从来没有让别人碰过这条绳子，你是第一个。不用觉得特别")]},
  xl_by_sr:{c:"prod_B",xl:1,r:"SR",t:"先赢我再说",hint:"我们拳馆赢下白钰的“证明心意”挑战",bg:"hall",need:G=>xlProofWon(G,"prod_B"),steps:[
   xN("比赛后，白钰靠着围绳坐着，白底金边的缠手带还缠在手上"),xB("sad","又输了……每一回合，我都没有手下留情"),xB("happy","这样就好。要是因为我放水才赢，我就不会相信你的话"),xB("flustered","……现在，你说什么都可以了")]},
- xl_by_ssr:{c:"prod_B",xl:1,r:"SSR",t:"有家可以回",hint:"与白钰成为恋人",bg:"camp_rain",need:G=>xlLov(G,"prod_B"),steps:[
-  xN("寺庙广场下着大雨，白钰停下练习，第一次到你的车上躲雨"),xB("happy","以前下雨我也继续练，因为没有别的地方可以去"),xB("flustered","……现在有了。所以，可以停下来")]},
+ xl_by_ssr:{rev:1,c:"prod_B",xl:1,r:"SSR",t:"有家可以回",hint:"与白钰成为恋人",bg:"camp_rain",need:G=>xlLov(G,"prod_B"),steps:[
+  xN("寺庙广场下着大雨，白钰停下练习，第一次到你的车上躲雨"),xB("happy","以前下雨我也继续练，因为没有别的地方可以去"),xB("flustered","……现在有了。所以，可以停下来"),
+  xN("她坐在车尾，数着车顶的雨滴，数了一会儿，然后不数了"),{choice:[{t:"递毛巾给她",then:[xB("flustered","……这条是谁的"),xN("毛巾角落绣着小小的“白钰”，你从上个月就备在车后面了")]},{t:"“数到几滴了”",then:[xB("happy","三百……你一说话，我就忘了")]}]},xN("雨停了十分钟，谁也没有先下车"),xB("pout","……还在下，那边，很远的地方")]},
  xl_pl_n:{c:"pailin",xl:1,r:"N",t:"第三杯咖啡",hint:"与派琳成为“相识”",bg:"cafe",need:G=>xlOn(G,"pailin")&&(G.F.pailin.bond||0)>=25,steps:[
   xN("窗边的位子上有三杯黑咖啡，一杯是派琳的，一杯是你的，还有一杯是“备用”"),xP("happy","备用的，是怕聊得比计算的还久"),xP("flustered","……虽然每次都会聊得更久")]},
  xl_pl_r:{c:"pailin",xl:1,r:"R",t:"三支手表",hint:"与派琳成为“亲近的关系”",bg:"river",need:G=>xlOn(G,"pailin")&&(G.F.pailin.bond||0)>=40,steps:[
   xN("派琳把手表一支一支摘下放在桌上，一支测心率，一支计步，一支是父亲的"),xP("sad","这是父亲帮我和珀洛伊计山坡时间的手表，已经慢了两分钟，十年了"),xP("happy","我从来没有修……有些东西，不准也没关系")]},
  xl_pl_sr:{c:"pailin",xl:1,r:"SR",t:"证据",hint:"我们拳馆赢下派琳的“证明心意”挑战",bg:"vector_lab",need:G=>xlProofWon(G,"pailin"),steps:[
   xN("深夜的维克特研究室，派琳把刚输掉的比赛看了十遍"),xP("pout","是我的数据错了，我承认"),xP("flustered","然后，照约定……我准备好听你说完所有的话了")]},
- xl_pl_ssr:{c:"pailin",xl:1,r:"SSR",t:"不用测量的东西",hint:"与派琳成为恋人",bg:"mountain",need:G=>xlLov(G,"pailin"),steps:[
-  xN("考艾的云海，派琳一支手表都没有戴"),xP("happy","今天我不知道几点，也不知道心率是多少"),xP("flustered","……我只知道，想在这里待得比计划更久")]}});
+ xl_pl_ssr:{rev:1,c:"pailin",xl:1,r:"SSR",t:"不用测量的东西",hint:"与派琳成为恋人",bg:"mountain",need:G=>xlLov(G,"pailin"),steps:[
+  xN("考艾的云海，派琳一支手表都没有戴"),xP("happy","今天我不知道几点，也不知道心率是多少"),xP("flustered","……我只知道，想在这里待得比计划更久"),
+  xN("过了好一会儿，派琳习惯性地抬起手腕，却只看到手腕"),{choice:[{t:"“想知道几点了吗”",then:[xP("flustered","不要告诉我……我正在猜，而且开始觉得好玩了")]},{t:"用手盖住她的手腕",then:[xN("派琳看着你的手，没有把手腕要回去"),xP("happy","大概三十六度……没有量哦，只是感觉")]}]},xN("回到车上，她的手机有十七通未接来电，派琳只回了一通"),xP("happy","珀洛伊，姐姐没事，姐姐只是很幸福")]}});
 
 /* ---------- v1.91.271 (Man): Baiyok and Pailin can join the harem — the hard way. The first time on the harem route she still says no
    ("not one of many"). After that: closeness 85, the camp has beaten her in her challenge, 8 weeks since the no, three more times together,
@@ -21160,9 +21162,10 @@ Object.assign(CARDS,{
   xN("手臂上绑着褪色的红色护臂带，是奶奶亲手绑的，从前那种牢牢的结"),xB("happy","五十年前，这个绑在奶奶的手臂上，在没有人知道奶奶是女人的比赛里"),xB("pout","……现在，大家都知道了。我用自己的名字打，奶奶也是")]},
  xl_by_sr2:{c:"prod_B",xl:1,r:"SR",t:"两个天才",hint:"白钰与佩查拉和好",bg:"river_dawn",need:G=>!!G.seen.yb_ms_3,steps:[
   xN("天刚亮的寺庙广场，两条跳绳用同样的节奏转着，白色战袍和黑色战袍，只隔着一条手臂"),{n:"npc",who:"佩查拉",t:"照片里总是站在隔壁的五年。真的一起跳绳，今天是第一次"},xB("happy","……明年，我们会打一场。然后，一起喝粥")]},
- xl_by_ssr2:{c:"prod_B",xl:1,r:"SSR",t:"数踢腿的人",hint:"白钰的最终章 — 星期天广场",bg:"river_dawn",need:G=>!!G.seen.yb_ms_6,steps:[
+ xl_by_ssr2:{rev:1,c:"prod_B",xl:1,r:"SSR",t:"数踢腿的人",hint:"白钰的最终章 — 星期天广场",bg:"river_dawn",need:G=>!!G.seen.yb_ms_6,steps:[
   xN("挂在罗望子树枝上的小木牌，用像印刷一样朴素的字写着：“星期天广场 — 没有哨子”"),xN("牌子底下，白钰拿着小笔记本蹲着，一个一个数着四个孩子的跳绳"),
-  xB("happy","奶奶帮我数过，你帮我数过……今天，我能帮别人数了"),xB("flustered","不准拍我笑的样子……已经拍了？那，也传给奶奶")]}});
+  xB("happy","奶奶帮我数过，你帮我数过……今天，我能帮别人数了"),xB("flustered","不准拍我笑的样子……已经拍了？那，也传给奶奶"),
+  xN("第四个小孩跳到第九下绊到绳子，一脸要哭的样子"),xB("happy","九……比我刚开始时好，我只有三下"),{choice:[{t:"“真的三下？”",then:[xB("flustered","……二十二，别告诉小孩")]},{t:"去跟小孩一起排队跳",then:[xN("你跳了六下，四个小孩很有礼貌地给你鼓掌"),xB("happy","六，记下了")]}]},xN("那一页有五个名字，最后一个是你的，旁边写着：“要练习。”")]}});
 
 /* ---------- her own voice in the live-sale minigame once she trains with us ---------- */
 if(typeof LIVE_VOICE!=="undefined")LIVE_VOICE.prod_B={greet:["h|……白钰，诗里猜拳馆。今天是来卖东西的，不打","s|已经在拍了吗？……你好，我不会说话，不过会努力","h|早上五点直播没有人看？那我现在就开始"],
@@ -21480,9 +21483,10 @@ Object.assign(CARDS,{
   xN("放大镜底下的旧表盘，褪色的细橡皮筋，至今还在同一个地方压着齿轮"),xP("happy","父亲用一条橡皮筋，骗了我二十年"),xP("flustered","……我会再留二十年")]},
  xl_pl_sr2:{c:"pailin",xl:1,r:"SR",t:"山上的姐妹",hint:"派琳从考艾打电话给珀洛伊",bg:"mountain",need:G=>!!G.seen.pl_ms_3,steps:[
   xN("雾中的手机屏幕，视频通话有两格，一格是在山顶的派琳，另一格是裹着棉被的珀洛伊"),{n:"ploy",f:"happy",l:"casual",t:"明年我也跑，姐禁止用爸的手表计时"},xP("happy","……知道了，用准的那支吧")]},
- xl_pl_ssr2:{c:"pailin",xl:1,r:"SSR",t:"二楼的房间",hint:"派琳的最终章 — 小拳馆咨询室",bg:"vector_lab",need:G=>!!G.seen.pl_ms_6,steps:[
+ xl_pl_ssr2:{rev:1,c:"pailin",xl:1,r:"SSR",t:"二楼的房间",hint:"派琳的最终章 — 小拳馆咨询室",bg:"vector_lab",need:G=>!!G.seen.pl_ms_6,steps:[
   xN("二楼房间的新窗户，午后的阳光照在刚拆掉塑料膜的跑步机上。第一张结果，折好放进了十四岁女孩的包包"),
-  xP("happy","这个房间没有参与者编号，只有名字"),xP("flustered","第一张结果，我留了一份副本……取得主人同意了")]}});
+  xP("happy","这个房间没有参与者编号，只有名字"),xP("flustered","第一张结果，我留了一份副本……取得主人同意了"),
+  xN("那孩子又跑了上来，说忘了问，这样的结果算不算厉害"),xP("happy","数字不会说你棒不棒，它只会说下个月我们要聊什么"),{choice:[{t:"“那到底棒不棒” 替孩子问",then:[xP("flustered","……很棒，非常棒，只是机器没有可以打这个字的栏位")]},{t:"拿笔在结果单上画一颗星星",then:[xN("派琳看着那颗星星好久，然后问单位是什么"),xP("happy","……我会把这一栏加到表格里")]}]},xN("隔天，诊所的表格多了一栏，叫做“很棒”，每一张都已经先打好勾了")]}});
 
 /* v1.91.447 (Man): Pailin is grown-up about it — she loves her family and what's fair, and hates scumbag men. Charm first (she silences
    a rude man with a stopwatch), then the arm-wrestle heartbreak and her exes (a woman, then a man — told plainly, not a twist),
@@ -22166,7 +22170,7 @@ const SC_THEME={
   tani:{tr:["speed","kick","foot"],fk:"evade",txt:"闪避"}, /* v1.91.249: Nang Tani — hard to pin down */ /* v1.91.249: Kru Daeng — basics and a second wind */
   team:{tr:null,half:1,fk:"regen",txt:"恢复"}};
 const SC_FKNAME={crit:"暴击",evade:"闪避",ctr:"反击",clutch:"体力低时命中提高",regen:"恢复",corner:"场角指示"};
-const scTeam=id=>/team/.test(id);
+const scTeam=id=>/team/.test(id)||!!(typeof CARDS!=="undefined"&&CARDS[id]&&CARDS[id].tm); /* v1.91.594: tm:1 = a picture of the whole camp whose id says nothing of it */
 /* v1.91.177 (Man): shipped dark — off for players until Man says so. Preview: open the game with #sc=1 (#sc=0 turns it back off). To launch, make this return true. */
 function scOn(){return !(typeof G!=="undefined"&&G&&G.casual)&&(typeof featOn!=="function"||featOn("cards"));} /* v1.91.344 (Man, 7 Dec): training cards are open to everyone · v1.91.418: not in Quick Mode */
 function scTheme(id){const C=CARDS[id];if(!C||scTeam(id))return SC_THEME.team;return SC_THEME[C.c]||(typeof REQ_ALIAS!=="undefined"&&SC_THEME[REQ_ALIAS[C.c]])||SC_THEME.team;}
@@ -32696,14 +32700,122 @@ Object.assign(STANDFIT,{kati_kid:[1.7,-.8,.554],mali_kid:[1.7,-.8,.506],rin_kid:
  kati_cny:[1.7,-.8,.563],mali_cny:[1.7,-.8,.479],rin_cny:[1.7,-.8,.536],ploy_cny:[1.7,-.8,.47],fah_cny:[1.7,-.8,.531],kati_val:[1.7,-.8,.545],kati_val_fl:[1.7,-.8,.557],mali_val:[1.7,-.8,.486],mali_val_fl:[1.7,-.8,.501],rin_val:[1.7,-.8,.537],rin_val_fl:[1.7,-.8,.532],ploy_val:[1.7,-.8,.435],ploy_val_fl:[1.7,-.8,.456],fah_val:[1.7,-.8,.526],fah_val_fl:[1.7,-.8,.522],
  pailin_cny:[1.7,-.8,.484],npc_baiyok_cny:[1.7,-.8,.544],npc_hong:[1.7,-.8,.526],npc_hong_smile:[1.7,-.8,.538],npc_koko:[1.7,-.8,.517],npc_koko_laugh:[1.7,-.8,.518],npc_tani_dino:[1.7,-.8,.56],npc_tani_cny:[1.7,-.8,.514],coach_cny:[1.7,-.8,.515],coach_dino:[1.7,-.8,.532]});
 Object.assign(BGIMG,{kidday:"bg_kidday.webp",kidstage:"bg_kidstage.webp",cnypoles:"bg_cny_poles.webp",cnytable:"bg_cny_table.webp",valstage:"bg_val_stage.webp",valkitchen:"bg_val_kitchen.webp"});
-/* ---------- the cards of the events: never in a machine, and in the album only for whoever can win them ---------- */
-const fevCard=(id,k,c,t,f,bg,q,look)=>{CARDS[id]={c,r:"SSR",ev:1,fev:k,t,q,hint:`活动奖励：${FEV[k].n}`,bg,need:()=>false,steps:[{n:"nar",t:q,cg:f}]};CARD_ART[id]={f,at:6};};
-fevCard("fev_kid","kid","kati","儿童节合影","ssr_kidday","kidday","照片里有五个七岁小孩和一只恐龙，所有人刚好同时在笑，谁也没有数一二三");
-fevCard("fev_cny","cny","fah","团圆饭桌","ssr_cny_table","cnytable","椅子不够，就把训练垫拖来坐。春节没有家可回的人，在这里都有位子");
-fevCard("fev_lion","cny","kati","诗里猜拳馆的狮子","ssr_cny_lion","cnypoles","头往左，尾往右，却一起跳到了最后一根桩");
-/* the five evenings of Valentine: SR, they are given and not drawn, so an SSR from a machine keeps its worth */
-{const Q={kati:"卡蒂缠得特别慢，因为缠完了就没有借口继续坐着",mali:"茉莉总把第一颗馄饨喂给别人。今晚，有人喂了回来",rin:"琳的本子里有一页还空着，是她特意留的",ploy:"珀洛伊说是馆里发的，可盒盖底下写着你的名字",fah:"珐在吃巧克力比赛里遥遥领先，却在最后一颗认输了"},T={kati:"缠好这只手",mali:"第一口",rin:"还空着的一页",ploy:"拿着啦",fah:"最后一颗"};
- for(const c of THAI_IDS){fevCard("fev_val_"+c,"val",c,T[c],"ssr_val_"+c,"valstage",Q[c]);CARDS["fev_val_"+c].r="SR";}CARDS.fev_lion.r="SR";}
+/* ---------- the cards of the events: never in a machine, and in the album only for whoever can win them ----------
+   v1.91.594 (Man, 30 Dec: "fix them, make the stories fun to read"): each card is a scene of its own, what happened after the event, not one line under a picture.
+   tm:1 = a picture of the whole camp: it works like the other group cards (every stat, half as much) and not as one girl's own card, so no girl is ahead because of an event */
+const FC={N:(t,o)=>({n:"nar",t,...(o||{})}),G:(n,f,t)=>({n,f,l:"casual",t}),P:(who,t)=>({n:"npc",who,t}),C:t=>({n:"coach",t}),Q:(...L)=>({choice:L.map(([t,...then])=>({t,then}))})};
+const fevCard=(id,k,c,r,t,f,bg,at,q,steps,o)=>{CARDS[id]={c,r,ev:1,fev:k,t,q,hint:`活动奖励：${FEV[k].n}`,bg,need:()=>false,steps,...(o||{})};CARD_ART[id]={f,at};};
+{const {N,G:S,P,C,Q}=FC,TW="阿黛姨";
+fevCard("fev_kid","kid","kati","SSR","儿童节合影","ssr_kidday","kidday",0,"前排五个七岁的孩子，后排一只恐龙，所有人刚好同时在笑，没有人数一二三",[
+ N("儿童节的照片在菜橱旁挂了三天，阿黛姨凑过来仔细看，鼻子都快碰到玻璃了",{bg:"kitchen"}),
+ P(TW,"前排这五个孩子，那天我铺了席子让他们睡，后来都跑哪去了，点心都还没吃呢"),
+ N("正在吃饭的五个人，同时停止了咀嚼"),
+ S("kati","flustered","已经回家了！家住得好远好远！"),
+ P(TW,"走了多远？"),
+ S("rin","flustered","大概十七年"),
+ S("ploy","pout","……琳"),
+ P(TW,"这个紫头发的，收了我五铢的风扇前床位费"),
+ N("珀洛伊放下汤匙，掏出一枚五铢硬币，默默放在桌上"),
+ S("ploy","flustered","……她托我还的"),
+ P(TW,"还有后排也多了一个，这个我可没给他铺过席子"),
+ N("大家都转过来看你，你低头把饭吃得更快了"),
+ Q(["“明年孩子们还会来”",P(TW,"那帮我跟孩子们说一声，姨等着他们"),S("mali","happy","听到了～"),N("桌子底下，琳踢了茉莉一脚")],
+   ["“您还记得孩子们的脸啊”",P(TW,"当然记得，这个整天都在笑，可是睡着的时候，紧紧抓着我的手指"),N("茉莉把脸埋进饭碗里，耳朵都红了")]),
+ N("那天傍晚，照片底下挂了五袋椰香饼，还有一个小袋子，写着“给多出来的那个”"),
+ S("fah","happy","这袋是珐的！……是那个银头发小孩的！珐只是帮她收着！"),
+ N("阿黛姨转身去洗碗，肩膀抖了好久，没有人敢问她是什么时候知道的")],{tm:1});
+fevCard("fev_cny","cny","fah","SSR","团圆饭桌","ssr_cny_table","cnytable",10,"椅子不够，就把训练垫拖来坐。春节没有家可回的人，在这里都有位子",[
+ N("团圆饭前的下午，琳在擂台边贴了座位表，十个位子，刚刚好，谁都不准动",{bg:"camp"}),
+ S("kati","flustered","那个……我请了银匠伯伯，他说每年都是跟电视一起吃"),
+ S("rin","happy","十一个，还挪得出来"),
+ S("mali","happy","茉莉也请了～ 市场的阿姨……和阿姨的朋友……和阿姨朋友的孙子"),
+ S("ploy","pout","我没有请人"),
+ N("有个男人抱着一箱橘子站在门口，说是紫头发的人给了他地址"),
+ S("ploy","flustered","……他是百货公司的警卫，守了十年的门，过年从来没坐下来吃过饭，就这样而已"),
+ N("琳划掉第七版座位表，放下了笔"),
+ S("rin","happy","我不画了，谁来了就自己拖个东西坐吧"),
+ N("椅子不够就用水箱，水箱不够就用训练垫，垫子也不够，丹师傅就把沙袋放倒，坐得下四个人"),
+ N("那天晚上，没有一个人照着座位表坐，也没有一个人没有位子"),
+ C("这沙袋被踢了十年，今天让它歇歇"),
+ Q(["数数看有几个人",N("数了三遍，每次都不一样，因为一直有人走进来"),S("rin","flustered","不用数了……我自己说出来都吓一跳")],
+   ["站在擂台边看着",S("fah","happy","你站着干嘛！你的位子在这里！"),N("珐拍了拍旁边的垫子两下，扬起一团灰")]),
+ N("警卫大哥吃了半碗，就习惯性地起身，跑去拳馆门口站岗"),
+ S("ploy","happy","坐下吧，今天门口不用人守，谁想进来就进来"),
+ N("那一夜，拳馆的大门一直开到天亮，有两只狗走进来，都有位子坐")],{tm:1});
+fevCard("fev_lion","cny","fah","SR","诗里猜拳馆的狮子","ssr_cny_lion","cnypoles",8,"头往左，尾往右，却一起跳到了最后一根桩",[
+ N("隔天，市场的小孩挤满了拳馆门口，说想再看一次狮子跳",{bg:"camp"}),
+ S("kati","happy","珐！再一次就好！一根桩也行！"),
+ S("fah","pout","屁股休假中"),
+ N("有个小孩绕到狮子后面，问为什么屁股没有眼睛"),
+ S("fah","flustered","……因为前面已经有了啊，后面是负责把它顶上天的"),
+ P("市场的小孩","那屁股比头厉害嘛，头只是飘着而已"),
+ N("珐站起来穿上狮子腿，是这十天里最快的一次"),
+ Q(["“不休假了？”",S("fah","happy","屁股有粉丝了！你没看到吗！")],
+   ["去帮忙打鼓",N("你多打快了一拍，狮子半边往左转，半边往右转"),S("kati","surprised","经理！变成两只狮子了！")]),
+ N("然后两个人同时跳起来，红布在天空中展开，整排小孩异口同声地叫了出来"),
+ N("那声欢呼里，有一个声音喊着：“屁股加油！”"),
+ S("fah","flustered","……明年珐不当狮头了，帮我跟卡蒂说")]);
+/* the five evenings of Valentine: SR, they are given and not drawn, so an SSR from a machine keeps its worth. The first line is that night, the rest is what came of it */
+fevCard("fev_val_kati","val","kati","SR","缠好这只手","ssr_val_kati","valstage",0,"卡蒂缠得特别慢，因为缠完了就没有借口继续坐着",[
+ N("情人节那晚，卡蒂替你缠手缠得很慢，因为太快缠完，就没有理由继续坐着了",{bg:"camp"}),
+ N("四天过去，纸割的伤口早就好了，手带还缠着"),
+ C("你那只手都伤了四天了，要不要去看医生"),
+ N("卡蒂这礼拜第一次踢空了沙袋"),
+ S("kati","flustered","还、还没好啦师傅！是我缠的，我知道！"),
+ C("这什么缠法，结都打成“卡”字了"),
+ Q(["“这个结解不开”",S("kati","flustered","解得开的，拉那个线尾……不过请不要拉")],
+   ["把手藏到背后",N("丹师傅看看你的手，看看卡蒂，然后抬头看天花板"),C("……嗯，这种伤好得慢")]),
+ N("那天傍晚卡蒂来找你，手里拿着一卷新的缠手带"),
+ S("kati","flustered","旧的脏了，我来换新的……伤好了也可以换吧？"),
+ N("这次花的时间，比那晚还多了十分钟")]);
+fevCard("fev_val_mali","val","mali","SR","第一口","ssr_val_mali","valstage",0,"茉莉总把第一颗馄饨喂给别人。今晚，有人喂了回来",[
+ N("情人节那晚，茉莉照例把第一颗馄饨喂给别人，结果有人喂了回来",{bg:"kitchen"}),
+ N("从那晚起，茉莉的规矩就乱了套"),
+ N("早餐时，茉莉舀起第一口煎蛋，往卡蒂那边递过去，汤匙却停在了半空中"),
+ S("kati","surprised","茉莉？不给我了吗？"),
+ S("mali","flustered","给！给……等一下哦，茉莉忘记接下来要怎么做了"),
+ N("她把汤匙转回来，放进自己嘴里，整桌人同时放下了汤匙"),
+ S("fah","surprised","茉莉自己吃了第一口！"),
+ S("mali","flustered","好好吃……原来第一口是这么烫的呀～"),
+ Q(["再舀第二口给她",S("mali","flustered","经理！这样茉莉就没得给别人了啦～"),N("嘴上这么说，嘴巴已经张开等着了")],
+   ["“明天的第一口是谁的”",S("mali","happy","明天是经理的～ 后天是茉莉的，我们轮流哦")]),
+ N("菜橱旁贴了新规矩，是茉莉的字：“第一口轮流吃，丹师傅除外，反正他都会抢。”")]);
+fevCard("fev_val_rin","val","rin","SR","还空着的一页","ssr_val_rin","valstage",0,"琳的本子里有一页还空着，是她特意留的",[
+ N("情人节那晚，琳翻开一张空白页给你看，连日期都没有，她是故意留的",{bg:"kitchen"}),
+ N("然后她把那本本子忘在食堂了"),
+ N("隔天下午，全馆的人围着那张空白页"),
+ S("fah","happy","琳姐肯定是来不及写！珐来帮她填！"),
+ N("珐画了一只老虎，茉莉贴上干花，卡蒂写了“加油！”，丹师傅抄下面店的电话"),
+ S("ploy","pout","……那谁去跟她说"),
+ N("琳走进来，看到那一页，站着不动了四秒半"),
+ S("rin","flustered","这一页……我已经写完了，空白就是完成"),
+ Q(["“我帮你擦掉”",S("rin","flustered","不用擦……那张空白页，每一平方公分我都记得")],
+   ["翻到下一页，把笔还给她",N("琳接过笔，看着新的一页好一会儿，什么也没写就合上了本子"),S("rin","happy","这一页也先空着，等你有空")]),
+ N("那天晚上，琳打了丹师傅写下的那家面店的电话，订了两个位子")]);
+fevCard("fev_val_ploy","val","ploy","SR","拿着啦","ssr_val_ploy","valstage",0,"珀洛伊说是馆里发的，可盒盖底下写着你的名字",[
+ N("情人节那晚，珀洛伊递来一个盒子，说是馆里发的，可是盖子底下写着你的名字",{bg:"kitchen"}),
+ N("隔天早上，琳在餐桌中间翻开拳馆的账本"),
+ S("rin","happy","昨晚馆里发的东西，要记在哪个科目呢？我找不到领用单"),
+ S("ploy","pout","……不用记"),
+ S("kati","surprised","馆里有发东西吗！我没拿到！"),
+ S("mali","happy","茉莉也没有～"),
+ S("fah","surprised","珐也没有！一共发了几盒！"),
+ N("珀洛伊把同一口饭嚼了好久"),
+ Q(["“只发了一盒，没了”",N("整桌人同时看向你，又同时看向珀洛伊"),S("ploy","flustered","……吃你的饭")],
+   ["默默吃饭",N("桌子底下，有只脚碰了碰你的脚，不是道谢就是警告")]),
+ N("那天上午，冰箱里又多了四盒巧克力，贴着纸条“拳馆发的”，还是同样的字迹"),
+ S("ploy","flustered","这样就能入账了……不过那四盒，盖子底下没有名字哦")]);
+fevCard("fev_val_fah","val","fah","SR","最后一颗","ssr_val_fah","valstage",0,"珐在吃巧克力比赛里遥遥领先，却在最后一颗认输了",[
+ N("情人节那晚，珐吃巧克力比赛遥遥领先，却在最后一颗认输了",{bg:"dorm_room"}),
+ N("隔天早上，她肚子疼"),
+ S("fah","sad","喂……珐要死了……帮我跟卡蒂说……我的煎蛋，不准碰……"),
+ N("琳在枕边放了胃药，还附上一张糖分图表，曲线冲出了纸的边缘"),
+ N("换被子的时候，一只用巧克力包装纸折的小象从帽兜里掉出来，然后又一只，又一只"),
+ S("fah","flustered","别看！……那是剩下的！折着玩的！"),
+ Q(["“不是说什么都不留吗”",S("fah","flustered","它们是扁的！放得进口袋！不算！")],
+   ["帮她把小象排在床边",N("十二只排成一列，最后一只折得比其他的都漂亮"),S("fah","flustered","……那只，是珐认输的那颗")]),
+ N("下午珐就好了，然后走去买了一个小铁盒"),
+ S("fah","happy","用来装小象的！去哪儿都能一只手拿着……另一只手是空的哦，说说而已")]);}
 /* cardOpen() in story.js keeps them out of sight until the event is open or the card is owned */
 /* Tani's two festival suits hang in her own wardrobe */
 Object.assign(TANI_FITS,{dino:{n:"恐龙",own:()=>typeof G!=="undefined"&&!!(G&&G.ev&&G.ev.kid&&G.ev.kid.tani),pic:"npc_tani_dino",face:"npc_tani_dino_face",sheet:"tani_dino_sheet.webp",say:"店家说买两件更便宜。妾身可没说想要"},

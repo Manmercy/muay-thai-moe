@@ -2,7 +2,7 @@
    unposted 2 a.m. clips, the torn hand wraps from the Lopburi market, firing the manager who told her to smile, Rin and the Lopburi
    line, her mother's own unfinished dream, smiling only when she means it, and a channel of her own: "fists, not face".
    Polite central Thai, slipping into English when flustered. */
-{const c="alicia",A=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),R=(f,t)=>({n:"rin",f,t}),MOM=t=>({n:"npc",who:"艾丽西亚的妈妈",t});
+{const c="alicia",A=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),R=(f,t)=>({n:"rin",f,t}),MOM=t=>({n:"npc",who:"艾丽西亚的妈妈",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 rgdRegister(c,{
  chats:[
   {id:"ald_clips",x:[
@@ -209,5 +209,10 @@ rgdRegister(c,{
   rgd_al_n:{r:"N",t:"第418支影片",hint:"阅读艾丽西亚第一章",bg:"dorm_room",need:G=>!!G.seen.rgd_alicia_ms_0,steps:[N("凌晨三点的笔记型电脑屏幕，三十秒低踢影片，分享数不断往上升，最上面的留言是“看转胯”"),A("happy","……第一则提到踢腿的留言，我截图了")]},
   rgd_al_r1:{r:"R",t:"五十六个硬币",hint:"艾丽西亚回到华富里玛叔的拳馆",bg:"lopburi_monkeys",need:G=>!!G.seen.rgd_alicia_ms_1,steps:[N("那张脆黄的收据装进小相框，挂在艾丽西亚房里，“手带1副 280铢 购买人：猴子摊前唱歌的小孩”"),A("happy","玛叔给我的，他说已经留得够久了")]},
   rgd_al_r2:{r:"R",t:"红笔",hint:"艾丽西亚自己安排自己的生活",bg:"cafe",need:G=>!!G.seen.rgd_alicia_ms_2,steps:[N("下个月行程表画满红线，拍照日被划掉，上面写着“练拳”，是艾丽西亚往右斜的字迹"),A("flustered","……这支笔快没墨水了，用得太凶")]},
-  rgd_al_sr:{r:"SR",t:"艾丽西亚变数",hint:"艾丽西亚和琳在华富里一起想招式",bg:"lopburi_monkeys",need:G=>!!G.seen.rgd_alicia_ms_3,steps:[N("玛叔的拳馆，琳在白板上写数字，艾丽西亚擦掉最后一个数字，改画一只猴子，十个孩子笑成一片"),R("pout","……剩下的百分之二十七"),A("happy","就是华富里的猴子！")]},
-  rgd_al_ssr:{r:"SSR",t:"拳头，不是脸",hint:"艾丽西亚最终章",bg:"rooftop",need:G=>!!G.seen.rgd_alicia_ms_6,steps:[N("拳馆屋顶，脚架上只有一台镜头，艾丽西亚正对镜头示范缠手带，破了一半的旧手带放在旁边的桌上，她抬起头，越过镜头笑了，真的笑"),A("happy","这个频道叫“拳头，不是脸”……刚才的笑不算哦，那是给镜头后面那个人的")]}}});}
+  rgd_al_sr:{rev:1,r:"SR",t:"艾丽西亚变数",hint:"艾丽西亚和琳在华富里一起想招式",bg:"lopburi_monkeys",need:G=>!!G.seen.rgd_alicia_ms_3,steps:[N("玛叔的拳馆，琳在白板上写数字，艾丽西亚擦掉最后一个数字，改画一只猴子，十个孩子笑成一片"),R("pout","……剩下的百分之二十七"),A("happy","就是华富里的猴子！"),R("pout","猴子不是变数"),
+   N("一只猴子从窗户跳进来，从琳手里拿走白板笔，又原路出去了"),N("琳看着窗户好久，然后拿出备用笔，在最后一格写上“猴子”"),A("happy","Science wins!"),
+   R("flustered","……百分之七十三是计划，剩下的是猴子，大家记下来"),N("下一场比赛，艾丽西亚用计划里没有的一招赢了，琳把那招记作“猴子”")]},
+  rgd_al_ssr:{rev:1,r:"SSR",t:"拳头，不是脸",hint:"艾丽西亚最终章",bg:"rooftop",need:G=>!!G.seen.rgd_alicia_ms_6,steps:[N("傍晚的拳馆屋顶，艾丽西亚自己架镜头，没有团队，没有灯光，第一条作废，因为她忘了按录影"),A("flustered","……整整十八分钟，我讲得可好了"),N("第二条，隔壁的公鸡叫了，第三条，她习惯性地对镜头送了飞吻，马上删掉"),
+   Q(["“不用说话，缠手就好”",A("flustered","只是缠手……没有人要看的"),N("嘴上这么说，手已经开始缠了")],["去站到镜头后面",A("happy","就站那里，这样我就知道该看哪里了")]),
+   N("第四条，艾丽西亚对着镜头缠手带，破了一半的旧手带放在旁边，她抬起头，越过镜头笑了，真的笑"),A("happy","这个频道叫“拳头，不是脸”……刚才的笑不算哦，那是给镜头后面那个人的"),
+   N("第一晚有十九个人看，其中七个是馆里的人，第一条留言写着：“缠松了一指。”署名，马叔"),N("艾丽西亚看完，笑得比拿到百万播放时还开心")]}}});}

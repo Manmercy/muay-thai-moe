@@ -6565,7 +6565,7 @@ const HAREM_ANNIV={"open":"マネージャーチームの記念日。みんな�
 const HAREM_FULL={"open":"五人全員があなたの恋人になった夜、市場の前のムーガタ屋は初めてテーブルを三つつなげた","say":{"kati":"五人そろいました！…わたしが自分で数えたんですよ。リンに数えてもらったんじゃありません","mali":"マリ、豚肉十皿注文しました～。五人なら五倍、マネージャーでさらに五倍です","rin":"計算しました。このチームが喧嘩する確率はほぼゼロまで下がりました。もう嫉妬する相手が残っていないので","ploy":"私が一番年上だから、これから何かあったらまず私に言って…マネージャーもね","fah":"ファーが最後に来たからって、少ないってわけじゃないからね！…でしょ！みんな答えてよ！"},"react":{"kati":"これからは、もう誰もジムで一人でごはんを食べなくていいんですね","mali":"ファーは誰にも負けてませんよ～。歓迎のしるしに、マリが一番大きいお肉をファーにあげます","rin":"ファーが五人目として来て、チームは統計的に完成しました…気持ちの上でも","ploy":"ファー、私の隣においで…慰めるんじゃない。ここが空いてるだけ","fah":"…みんなこんなに優しいと、ファー泣いちゃうよ！見ないで！"},"ask":{"q":"みんなが一斉に赤いジュースのグラスを掲げ、あなたが何か言うのを待っている","o":[{"t":"世界一そろったチームに乾杯する","r":"六つのグラスがぶつかる音に店じゅうが拍手し、店主が豚肉を二皿おまけしてくれた"},{"t":"一緒にいることを選んでくれたみんなにお礼を言う","r":"誰も何も言わなかった。でもテーブルの真ん中で、あなたの手の甲に五つの手が重なった"}]},"close":"その夜、みんなは横一列に並んでジムへ帰った。あなたは真ん中。チームのどの写真とも同じように"};
 const MONO_FINALE={"kati":[{"n":"nar","t":"毎年恒例の写真撮影のあと、みんなは散っていった。カティはまだシリチャイジムの看板の前に立っている。三十年前におじいちゃんが自分で塗った看板だ"},{"n":"kati","f":"happy","l":"casual","t":"あなたが来た最初の日、わたしはここに一人で立ってました。古いグローブを一組だけ持って、明日にはジムを閉めなきゃいけないと思ってた"},{"n":"kati","f":"flustered","l":"casual","t":"そしたらあなたが来た…あなたが救ったのはおじいちゃんのジムだけじゃないんです。わたしのことも救ってくれたんです"},{"n":"nar","t":"カティはかばんから古いグローブの右手を取り出した。左手はずっとあなたが持っている"},{"n":"kati","f":"happy","l":"casual","t":"おじいちゃんが、グローブは二つそろって初めて戦えるって言ってました…このグローブには、ずっと一緒に戦っていてほしいんです"},{"choice":[{"t":"引退する日まで、全試合リングの脇にいると約束する","b":5,"then":[{"n":"kati","f":"sad","l":"casual","t":"…泣いてませんよ。おじいちゃんは、ジムの看板の前でボクサーが泣くのを禁止してたから…でも今日は、きっと特別に許してくれますね"},{"n":"kati","f":"flustered","l":"casual","t":"それに、引退したあとも、ずっといてくださいね。どこかへ行っていいなんて、まだ言ってませんから"}]},{"t":"二つのグローブを合わせ、もう離れ離れにしないと約束する","b":5,"then":[{"n":"kati","f":"happy","l":"casual","t":"このグローブ、そろいました…わたしも、そろいました"}]}]},{"n":"nar","t":"ジムの前の明かりがともり、シリチャイの看板が闇の中に浮かび上がった。これからもずっと、そうして輝き続けるように"},{"n":"nar","t":"— カティ · 最愛の人 —"}],"mali":[{"n":"nar","t":"大晦日の夜、ジムの台所に明かりが一つだけついていた。マリが今年最後のカノムクロックの生地を流している。ココナッツの香りがジムじゅうに広がっていた"},{"n":"mali","f":"happy","l":"casual","t":"この一皿は売らないし、配らないし、誰にも分けません～。これはあなた一人の分です"},{"n":"mali","f":"sad","l":"casual","t":"このジムに来たばかりのころ、マリは家に仕送りするためにお寺の祭りで戦ってて、勝つたびにトイレの裏で泣いてました…今は、ここに家があって、あなたがいて、もう隠れて泣かなくていいんです"},{"n":"npc","who":"マリのお母さん","t":"（チャイヤーからのビデオ通話）マリ、もう渡したの？お母さん見てるのよ"},{"n":"mali","f":"flustered","l":"casual","t":"お母さん！…今渡すところ！…真ん中の穴、具が入ってないんです。開けてみてください"},{"n":"nar","t":"皿の真ん中の穴には、ジャスミンの花のブレスレットが二本。本物の花で編まれ、摘んだばかりのように瑞々しい"},{"choice":[{"t":"一本を彼女の手首につけ、もう一本を自分につけてもらう","b":5,"then":[{"n":"mali","f":"sad","l":"casual","t":"…マリ、あなたの前で泣きましたよ。約束どおり。人生で一番うれしくて泣いてるんです"},{"n":"npc","who":"マリの弟妹たち","t":"マリ姉ちゃん、また泣いてる！"},{"n":"mali","f":"happy","l":"casual","t":"泣いていいの！今日は泣いていいの！"}]},{"t":"毎年最後のカノムクロックを、一生食べる係にしてほしいと頼む","b":5,"then":[{"n":"mali","f":"happy","l":"casual","t":"一生分のお代は、毎日そばにいることで払ってくださいね。値引き交渉は禁止です～"}]}]},{"n":"nar","t":"台所の明かりは朝までついていた。あの一皿のカノムクロックは、一つも残らなかった"},{"n":"nar","t":"— マリ · 最愛の人 —"}],"rin":[{"n":"nar","t":"大晦日の夜、リンは黒い手帳の最後のページ「一生の計画」を開いた。どの行にも二人の筆跡が交互に並んでいる"},{"n":"rin","f":"happy","l":"casual","t":"最初の行、計算しなきゃいけないことは何もない…あの行から、数字は一行もありません"},{"n":"rin","f":"flustered","l":"casual","t":"何でも計算できれば、もう倒れないと思っていました…でも私を倒れさせなかったのは、私が唯一計算できなかったものでした"},{"n":"rin","f":"flustered","l":"casual","t":"次の行は、あなたに書いてほしいんです。先に知りたくないので"},{"choice":[{"t":"「来年：君がかつて怖かった場所に、全部一緒に行く」と書く","b":5,"then":[{"n":"nar","t":"リンはその行を三回読み、手からペンが床に落ちた"},{"n":"rin","f":"flustered","l":"casual","t":"…一生ずっと、自分では書けなかった計画です…受け入れます"}]},{"t":"「来年から最後の年まで：一緒にいる」と書く","b":5,"then":[{"n":"rin","f":"happy","l":"casual","t":"データ範囲に終わりがない…このモデルが一番好きです"}]}]},{"n":"nar","t":"黒い手帳は閉じられ、毎年の写真の隣の本棚に置かれた。白いページはまだたくさん残っている"},{"n":"nar","t":"— リン · 最愛の人 —"}],"ploy":[{"n":"nar","t":"一年最後の朝、五時ちょうど。境内はまだ暗い。プロイはいつもの石のベンチで待っていた。隣にはたたんだバンテージが高く積まれている"},{"n":"ploy","f":"happy","l":"casual","t":"最初の日から縫ってあげた全部、返してもらって数えたの…一組残らずそろってる。なくなったのは一つもない"},{"n":"ploy","f":"flustered","l":"casual","t":"次の一組は、ほかのとは違う縫い方をした。私の名前とあなたの名前を、同じ一枚に刺繍したの"},{"n":"ploy","f":"flustered","l":"casual","t":"負けるってどういう気持ちか知らなかった。あなたに会うまで。そしたらわかった。リングの脇で待ってくれる人がいれば、負けなんて怖くないって"},{"n":"ploy","f":"happy","l":"casual","t":"チャイじいさんは、一人で戦わせないって約束してくれた…その約束を、最後の日まで本当にしたいの"},{"choice":[{"t":"彼女がしてくれたように、新しいバンテージをゆっくり彼女の手に巻く","b":5,"then":[{"n":"ploy","f":"flustered","l":"casual","t":"…十一周。数えたよ。私が初めてあなたに巻いたときと同じ"},{"n":"ploy","f":"happy","l":"casual","t":"これからはお互いに巻き合おうね。もう誰も一人でバンテージを巻かなくていい"}]},{"t":"年を取るまで、毎朝時間どおりに来ると約束する","b":5,"then":[{"n":"ploy","f":"happy","l":"casual","t":"年を取るまで…毎日タイムを計るからね。遅れた日はグラウンドを一人で一周"}]}]},{"n":"nar","t":"朝日が境内を照らす。シリチャイジムの新しい一年が始まろうとしていた。そしてプロイはもう、一人で走らなくていい"},{"n":"nar","t":"— プロイ · 最愛の人 —"}],"fah":[{"n":"nar","t":"大晦日の夜、ピン川沿いの木造の家は明かりを全部ともしていた。おばあちゃんが縁台に座り、ファーがその隣に。反対側の空いた場所は、あなたのために空けてある"},{"n":"fah","f":"pout","l":"casual","t":"長かったね！ファー数えてないよ！…毎週数えてた。偶然全部覚えてるだけ！"},{"n":"fah","f":"sad","l":"casual","t":"子どものころ、ファーは毎晩船着き場で待ってた。一度も帰ってこない人を。だからファーは、自分は誰に置いていかれてもしかたない人なんだって思ってた"},{"n":"fah","f":"flustered","l":"casual","t":"でもあんたはどこにも行かなかった。一日だって…ファーはもう船着き場で待つのをやめた。ファーが待ってた人は、ここに座ってるから"},{"n":"npc","who":"ファーのおばあちゃん","t":"ファー、もう一つ言いなさいな。おばあちゃんと一週間練習したことを"},{"n":"fah","f":"angry","l":"casual","t":"おばあちゃん！言わないでって言ったのに！…わかったよ！"},{"n":"fah","f":"flustered","l":"casual","t":"…あんたの髪がファーと同じくらい白くなるまで、一緒にいてよね！お願いじゃないよ！命令！"},{"choice":[{"t":"命令を受け入れ、ファーも白髪になるまでいろと命令し返す","b":5,"then":[{"n":"fah","f":"angry","l":"casual","t":"命令し返すとかありえない！ファーが先に命令したんだから！"},{"n":"npc","who":"ファーのおばあちゃん","t":"命令し合ったって、結局二人とも承知したってことだよ。おばあちゃん聞いたからね"},{"n":"fah","f":"happy","l":"casual","t":"わかったよ！二人とも承知！これで満足！？…ファーは、最高に満足"}]},{"t":"もう一度おばあちゃんの前で指切りし、どこにも行かないと約束する","b":5,"then":[{"n":"fah","f":"happy","l":"casual","t":"二回目の約束だね。破ったら二倍、おばあちゃん二倍ぶつからね！"}]}]},{"n":"nar","t":"その夜、もう誰も誰かの分のクラトンを流さなかった。ファーが待っていた人はみんな、この家にそろっていた"},{"n":"nar","t":"— ファー · 最愛の人 —"}]};
 const HAREM_FINALE={"open":"大晦日の夜。マネージャーチームの写真がジムの壁に並んでいる。みんなは一本の電飾の下、ジムの広場で輪になって座っていた","say":{"kati":"最初、このジムにはわたし一人でした。今はごはんのテーブルを毎年つなげ足さなきゃいけないんです","mali":"マリ、愛は分けたら減るものだと思ってました。でもここでは、分けるほど増えるんです～。カノムクロックみたいに、作るほどたくさんになる","rin":"この方程式は絶対に解けないと思っていました…でも長い時間がたっても、結果は今まで測った中で一番安定しています","ploy":"私はこの家の一番上の姉。誰も一度も約束に遅れなかった…みんなを誇りに思う","fah":"ファー、置いていかれるのが怖かった。今は置いていかない人が数えきれないほどいる！…数えられた、五人！ファー込みで！"},"react":{"kati":"おじいちゃん、わたしたちのジムは生き残っただけじゃないんですよ。家になったんです","mali":"来年はみんなでチャイヤーに行きましょうね。お母さん、布団を五つ用意してます。ううん、六つ","rin":"新しい手帳を始めました。題は「私たちの家」。最初のページには全員の名前があります","ploy":"明日朝五時、家じゅうみんなで一緒に走るよ。遅れた人は皿洗い","fah":"ファー泣いてない！泣いてるのはみんなのほう！…わかったよ、一緒に泣けばいいじゃん！"},"ask":{"q":"みんなが一斉にあなたのほうを向き、今年を締めくくる言葉を待っている","o":[{"t":"同じ家族になることを選んでくれたみんなにお礼を言う","r":"誰も答えなかった。ただ五組の手が伸びてきてあなたの手を握り、空いている手は一つもなくなった"},{"t":"来年も、その先も毎年、ここで一緒に写真を撮ると約束する","r":"クルー・デーンがすぐにカメラを構えて撮った。その写真ではみんな笑っていて、誰一人準備できていなかった"}]},"close":"— マネージャーチーム · シリチャイ家 —"};
-const LOVE_SSR_TXT={"kati":{"t":"最初のグローブ","hint":"カティとの一本道の恋、一周年","bg":"night","steps":[{"n":"nar","t":"色あせた赤い小さなグローブが二つ、枕の上に並んでいる。一つはあなたの、一つはカティの"},{"n":"kati","f":"flustered","l":"casual","t":"今夜、グローブはそろって一緒にいられます…わたしも同じです"}]},"mali":{"t":"お父さんのプラチアット","hint":"マリとの一本道の恋、一周年","bg":"sea","steps":[{"n":"nar","t":"赤い布のプラチアットがマリの二の腕にきつく結ばれている。結んだ人は、どの試合のときと同じようにリングの脇に立っている"},{"n":"mali","f":"sad","l":"casual","t":"勝ちました…マリ、あなたの前で泣けるようになりました。もう隠れなくていいんです"}]},"rin":{"t":"黒い手帳の最後のページ","hint":"リンとの一本道の恋、一周年","bg":"cafe","steps":[{"n":"nar","t":"黒い手帳の最後のページには「一生の計画」。最初の行には二人の筆跡が混ざっている"},{"n":"rin","f":"happy","l":"casual","t":"この行には数字がひとつもありません…そして、私が一番確信している行です"}]},"ploy":{"t":"チャイじいさんの手紙","hint":"プロイとの一本道の恋、一周年","bg":"temple","steps":[{"n":"nar","t":"色あせた黄色い手紙が木の額に入れられ、チャイじいさんの祭壇の横に置かれている。額の下には、二つの名前を刺繍したバンテージ"},{"n":"ploy","f":"happy","l":"casual","t":"おじいさん、私、来たよ。十年以上遅れちゃったけど…もうどこにも行かない"}]},"fah":{"t":"二匹の虎","hint":"ファーとの一本道の恋、一周年","bg":"river","steps":[{"n":"nar","t":"水辺に二本の腕が並んでいる。ファーの腕にはいつもの虎のタトゥー、あなたの腕にはファーがペンで描いた二匹目の虎。薄れるたびに彼女が描き直してくれる"},{"n":"fah","f":"flustered","l":"casual","t":"これがあんた、これがファー…どっちがどっちを守るのか、今はわかった。お互いに守り合ってるんだ！"}]},"team":{"t":"最初の家族写真","hint":"ハーレム一周年","bg":"camp","steps":[{"n":"nar","t":"ジムの看板の前の集合写真。誰一人カメラを見ていない。みんな真ん中に立つ人のほうを向いている"},{"n":"nar","t":"クルー・デーンは、今まで撮った中で一番いい写真だと言って、誰にも撮り直させなかった"}]}};
+const LOVE_SSR_TXT={"kati":{"t":"最初のグローブ","hint":"カティとの一本道の恋、一周年","bg":"night","steps":[{"n":"nar","t":"記念日の次の夜、ドアが小さく三回鳴った。カティが古い右のグローブを抱えて、部屋の前に立っている"},{"n":"kati","f":"flustered","l":"casual","t":"このグローブが、寂しいって言うんです。…わたしじゃないですよ。グローブが"},{"choice":[{"t":"「左のほうも、そう言ってた」","then":[{"n":"kati","f":"happy","l":"casual","t":"本当ですか！なんて言ってました？"},{"n":"nar","t":"あなたは三十分、左のグローブの声をあてるはめになった。カティは笑いすぎて、枕で顔を隠した"}]},{"t":"枕元から左のグローブを取って、並べる","then":[{"n":"kati","f":"flustered","l":"casual","t":"…本当に枕元に置いてくれてたんですね。箱にしまっちゃったと思ってました"}]}]},{"n":"nar","t":"色あせた赤い小さなグローブが二つ、枕の上に並んでいる。一つはあなたの、一つはカティの"},{"n":"kati","f":"flustered","l":"casual","t":"今夜、グローブはそろって一緒にいられます…わたしも同じです"},{"n":"nar","t":"翌朝、クルー・デーンが笛を三回鳴らした。カティは左右ちがう靴で飛び出してきた。片方は、あなたの靴だった"}],"rev":1},"mali":{"t":"お父さんのプラチアット","hint":"マリとの一本道の恋、一周年","bg":"sea","steps":[{"n":"nar","t":"試合の前、マリはいつものように腕を差し出し、プラチアットを結んでもらう。今日はハンカチを三枚持ってきた"},{"n":"mali","f":"happy","l":"casual","t":"一枚目は、勝ったとき用です～ 二枚目は、きれいに勝ったとき用。三枚目は、マネージャーのです"},{"choice":[{"t":"「泣かないよ」","then":[{"n":"mali","f":"happy","l":"casual","t":"はい～ 前の試合でもそう言ってました～"}]},{"t":"三枚目を受け取って、持っておく","then":[{"n":"nar","t":"クルー・デーンも一枚くれと手を出した。汗を拭くんだそうだ"}]}]},{"n":"nar","t":"四ラウンド。マリは最後のパンチをかわし、膝をまっすぐ突き上げた。レフェリーが十まで数える"},{"n":"nar","t":"赤い布のプラチアットがマリの二の腕にきつく結ばれている。結んだ人は、どの試合のときと同じようにリングの脇に立っている"},{"n":"mali","f":"sad","l":"casual","t":"勝ちました…マリ、あなたの前で泣けるようになりました。もう隠れなくていいんです"},{"n":"nar","t":"ハンカチは三枚ともびしょ濡れになった。最初に濡れたのは、三枚目だった"}],"rev":1},"rin":{"t":"黒い手帳の最後のページ","hint":"リンとの一本道の恋、一周年","bg":"cafe","steps":[{"n":"nar","t":"いつもの喫茶店。リンはいつも通り十二分前に来ていた。でも今日は、予定表を広げていない"},{"n":"rin","f":"flustered","l":"casual","t":"最初の一行を、六通り書いてみました。五つは消しました"},{"n":"nar","t":"一つ目は二ページ、脚注つき。六つ目は、たった一行になった"},{"choice":[{"t":"消した五つを見せてもらう","then":[{"n":"rin","f":"flustered","l":"casual","t":"だめです！…二つ目には、グラフがあります"}]},{"t":"ペンを借りて、続きを書く","then":[{"n":"nar","t":"あなたの字は三度、右上がり。リンは目で測って、直さなかった"}]}]},{"n":"nar","t":"黒い手帳の最後のページには「一生の計画」。最初の行には二人の筆跡が混ざっている"},{"n":"rin","f":"happy","l":"casual","t":"この行には数字がひとつもありません…そして、私が一番確信している行です"},{"n":"nar","t":"その行には「できる日は毎日、いっしょに朝ごはんを食べる」。リンはすぐ手を上げて、朝食を二つ頼んだ。午後三時に"}],"rev":1},"ploy":{"t":"チャイじいさんの手紙","hint":"プロイとの一本道の恋、一周年","bg":"temple","steps":[{"n":"nar","t":"朝五時、まだ誰も起きていない。プロイが金づちを手に、チャイじいさんの祭壇の横に立っている。新しい棚は十度傾き、釘はもう四本曲がった"},{"n":"ploy","f":"pout","l":"casual","t":"…この釘、規格外よ"},{"choice":[{"t":"棚をまっすぐ支えて、彼女に打たせる","then":[{"n":"nar","t":"五本目はまっすぐ入った。プロイは、KO勝ちしたばかりのような顔で金づちを見た"}]},{"t":"「クルー・デーンを起こして手伝ってもらう？」","then":[{"n":"ploy","f":"pout","l":"casual","t":"起こさないで。…これは、自分でやりたいの"}]}]},{"n":"nar","t":"色あせた黄色い手紙が木の額に入れられ、チャイじいさんの祭壇の横に置かれている。額の下には、二つの名前を刺繍したバンテージ"},{"n":"ploy","f":"happy","l":"casual","t":"おじいさん、私、来たよ。十年以上遅れちゃったけど…もうどこにも行かない"},{"n":"nar","t":"プロイは線香が燃えつきるまで座っていて、それからもう一度、棚を見上げた"},{"n":"ploy","f":"flustered","l":"casual","t":"…まだ傾いてるでしょう"},{"n":"nar","t":"ちょっとだけ。でもその日から、直そうとする人がいると、ジムの誰かが必ず止めた"}],"rev":1},"fah":{"t":"二匹の虎","hint":"ファーとの一本道の恋、一周年","bg":"river","steps":[{"n":"nar","t":"あなたの腕の虎は、三日ごとに薄くなる。ファーは描き足し専用のペンを四本持っている。四本目の名前は「緊急用」"},{"n":"fah","f":"pout","l":"casual","t":"昨日、何回シャワーしたの！虎の耳、片方消えてる！"},{"choice":[{"t":"「二回。暑かったから」","then":[{"n":"fah","f":"flustered","l":"casual","t":"じゃあこれからは腕を上げてシャワーして！…本気だからね！"}]},{"t":"黙って腕を差し出す","then":[{"n":"nar","t":"ペン先はとてもゆっくり進む。あなたは動かない。彼女も急がない。虎の耳ひとつに、十五分"}]}]},{"n":"nar","t":"水辺に二本の腕が並んでいる。ファーの腕にはいつもの虎のタトゥー、あなたの腕にはファーがペンで描いた二匹目の虎。薄れるたびに彼女が描き直してくれる"},{"n":"fah","f":"flustered","l":"casual","t":"これがあんた、これがファー…どっちがどっちを守るのか、今はわかった。お互いに守り合ってるんだ！"},{"n":"nar","t":"帰り道、雨が降ってきた。ファーは上着を脱いで、あなたの片腕にだけかけた。自分はずぶ濡れだ"},{"n":"fah","f":"happy","l":"casual","t":"虎は濡れちゃだめ！人はいいの！"}],"rev":1},"team":{"t":"最初の家族写真","hint":"ハーレム一周年","bg":"camp","steps":[{"n":"coach","t":"ちゃんと並べ！背の高いのは後ろ！ファー、看板から降りろ！"},{"n":"rin","f":"happy","l":"casual","t":"立ち位置は決めてあります。全員、四十センチ間隔です"},{"n":"nar","t":"四十センチは三秒しかもたなかった。まずマリが寄り、カティが続く。プロイは動いていないと言った"},{"choice":[{"t":"真ん中でじっとしている","then":[{"n":"nar","t":"五つの手があなたの袖をつかみ、ばらばらの方向に引っぱっている"}]},{"t":"一歩さがって、みんなの場所をあける","then":[{"n":"fah","f":"angry","l":"casual","t":"どこ行くの！真ん中はあんたの場所でしょ！"}]}]},{"n":"nar","t":"カシャ。ジムの看板の前の集合写真。三人が転んでいて、誰一人カメラを見ていない。みんな、真ん中に立つ人のほうを見ている"},{"n":"nar","t":"クルー・デーンは、今まで撮った中で一番いい写真だと言って、誰にも撮り直させなかった"},{"n":"mali","f":"flustered","l":"casual","t":"でもマリ、地面に座ってますよ～"},{"n":"coach","t":"だから、いい写真だって言ったろ"}],"rev":1}};
 const LOVE_TITLE={"mono_t":"最愛の人","mono_d":"最愛の人が試合に出ると、命中率+3%・ラウンド間のスタミナ回復+5","harem_t":"マネージャーチーム","harem_d":"チームのメンバーが試合に出ると、命中率+0.75%、ラウンド間のスタミナ回復+1・ジムにいるチームメンバーの人数に応じてさらに増加（最大+1.75%・+3）","mono_get":"💍 新しい称号：最愛の人・最愛の人が試合に出ると、命中率+3%、ラウンド間のスタミナ回復+5・彼女の名札と写真の枠が最愛の人カラーに変わります","harem_get":"✦ 新しい称号：マネージャーチーム・チーム全員の命中率とラウンド間のスタミナ回復が上がります。チームが大きいほど効果アップ"};
 const ANNIV_NOTE2={"3/2":"親密度 +3 · 信頼 +2","4/3":"親密度 +4 · 信頼 +3","5/5":"親密度 +5 · 信頼 +5","6/4":"親密度 +6 · 信頼 +4"};
 const HAREM_LBL={"1":"— マネージャーチーム結成1周年 —","2":"— マネージャーチーム結成2周年 —","3":"— マネージャーチーム結成3周年 —","4":"— マネージャーチーム結成4周年 —","5":"— マネージャーチーム結成5周年 —","6":"— マネージャーチーム結成6周年 —","7":"— マネージャーチーム結成7周年 —","8":"— マネージャーチーム結成8周年 —","9":"— マネージャーチーム結成9周年 —","10":"— マネージャーチーム結成10周年 —","11":"— マネージャーチーム結成11周年 —","12":"— マネージャーチーム結成12周年 —","13":"— マネージャーチーム結成13周年 —","14":"— マネージャーチーム結成14周年 —","15":"— マネージャーチーム結成15周年 —","16":"— マネージャーチーム結成16周年 —","17":"— マネージャーチーム結成17周年 —","18":"— マネージャーチーム結成18周年 —","19":"— マネージャーチーム結成19周年 —","20":"— マネージャーチーム結成20周年 —","21":"— マネージャーチーム結成21周年 —","22":"— マネージャーチーム結成22周年 —","23":"— マネージャーチーム結成23周年 —","24":"— マネージャーチーム結成24周年 —","25":"— マネージャーチーム結成25周年 —","26":"— マネージャーチーム結成26周年 —","27":"— マネージャーチーム結成27周年 —","28":"— マネージャーチーム結成28周年 —","29":"— マネージャーチーム結成29周年 —","30":"— マネージャーチーム結成30周年 —","31":"— マネージャーチーム結成31周年 —","32":"— マネージャーチーム結成32周年 —","33":"— マネージャーチーム結成33周年 —","34":"— マネージャーチーム結成34周年 —","35":"— マネージャーチーム結成35周年 —","36":"— マネージャーチーム結成36周年 —","37":"— マネージャーチーム結成37周年 —","38":"— マネージャーチーム結成38周年 —","39":"— マネージャーチーム結成39周年 —","40":"— マネージャーチーム結成40周年 —"};
@@ -6652,7 +6652,7 @@ EVENTS.push(
    the album and the gacha until LOVE_SSR_LIVE is true. The conditions are already saved (flags.mono1y / flags.harem1y), so they arrive at once. */
 const LOVE_SSR_LIVE=true; /* v1.91.26: art is in (a/ssr_love_*.webp) */
 if(LOVE_SSR_LIVE)for(const k in LOVE_SSR_TXT){const C=LOVE_SSR_TXT[k];
-  CARDS["lv_ssr_"+k]={c:k==="team"?"kati":k,r:"SSR",t:C.t,hint:C.hint,bg:C.bg,need:k==="team"?(G=>(G.flags||{}).harem1y!=null):(G=>((G.flags||{}).mono1y||{})[k]!=null),steps:C.steps};}
+  CARDS["lv_ssr_"+k]={c:k==="team"?"kati":k,r:"SSR",t:C.t,hint:C.hint,bg:C.bg,need:k==="team"?(G=>(G.flags||{}).harem1y!=null):(G=>((G.flags||{}).mono1y||{})[k]!=null),steps:C.steps,rev:C.rev||0};}
 
 /* ---------- v1.91.68: she reaches out once after stepping back · you tell her yourself ---------- */
 const LOVE_DOOR={kati:"マネージャー…この六週間、何とも思ってないふりをしてみたんです。でもできませんでした。本当に最後にもう一度だけ聞かせてください",
@@ -10270,9 +10270,9 @@ const BGIMG={dm:"bg_dm.webp",boat:"bg_boat.webp",temple_dusk:"bg_temple_dusk.web
   /* v1.89.7: new scenes, ready to use */camp_night:"bg_camp_night.webp",camp_rain:"bg_camp_rain.webp",songkran:"bg_songkran.webp",newyear:"bg_newyear.webp",kitchen:"bg_kitchen.webp",hill:"bg_hill.webp",tvstudio:"bg_tvstudio.webp",live_corner:"bg_live_corner.webp",hospital:"bg_hospital.webp",vector_lab:"bg_vector_lab.webp",loy_night:"bg_loy_night.webp",xmas_school:"bg_xmas_school.webp",xmas_gate:"bg_xmas_gate.webp",xmas_lights:"bg_xmas_lights.webp",sportsday:"bg_sportsday.webp",dorm_room:"bg_dorm_room.webp"};
 /* v1.91.26 (Man): every SSR card has its own illustration — shown full-screen at its moment in the card story, viewable in the card's
    details once owned, and usable as the card face (G.cardArt[id]=1). at = the story line it appears on (it stays for the next line too). */
-const CARD_ART={rgd_bb_sr:{f:"sr_rgd_bb_sr",at:0},rgd_bb_ssr:{f:"ssr_rgd_bb_ssr",f2:"ssr_rgd_bb_ssr_2",at:0},rgd2_bb_sr1:{f:"sr_rgd2_bb_sr1",at:0},rgd2_bb_sr2:{f:"sr_rgd2_bb_sr2",at:0},rgd2_bb_sr3:{f:"sr_rgd2_bb_sr3",at:1},rgd2_bb_ssr:{f:"ssr_rgd2_bb_ssr",f2:"ssr_rgd2_bb_ssr_2",at:0},rgd_tt_sr:{f:"sr_rgd_tt_sr",at:0},rgd_tt_ssr:{f:"ssr_rgd_tt_ssr",f2:"ssr_rgd_tt_ssr_2",at:0},rgd2_tt_sr1:{f:"sr_rgd2_tt_sr1",at:1},rgd2_tt_sr2:{f:"sr_rgd2_tt_sr2",at:0},rgd2_tt_sr3:{f:"sr_rgd2_tt_sr3",at:3},rgd2_tt_ssr:{f:"ssr_rgd2_tt_ssr",f2:"ssr_rgd2_tt_ssr_2",at:0},rgd_al_sr:{f:"sr_rgd_al_sr",at:0},rgd_al_ssr:{f:"ssr_rgd_al_ssr",f2:"ssr_rgd_al_ssr_2",at:0},rgd2_al_sr1:{f:"sr_rgd2_al_sr1",at:3},rgd2_al_sr2:{f:"sr_rgd2_al_sr2",at:0},rgd2_al_sr3:{f:"sr_rgd2_al_sr3",at:0},rgd2_al_ssr:{f:"ssr_rgd2_al_ssr",f2:"ssr_rgd2_al_ssr_2",at:2},rgd2_al_ssr2:{f:"ssr_rgd2_al_ssr2",f2:"ssr_rgd2_al_ssr2_2",at:2},rgd_cb_sr:{f:"sr_rgd_cb_sr",at:0},rgd_cb_ssr:{f:"ssr_rgd_cb_ssr",f2:"ssr_rgd_cb_ssr_2",at:0},rgd2_cb_sr1:{f:"sr_rgd2_cb_sr1",at:2},rgd2_cb_sr2:{f:"sr_rgd2_cb_sr2",at:0},rgd2_cb_sr3:{f:"sr_rgd2_cb_sr3",at:1},rgd2_cb_ssr:{f:"ssr_rgd2_cb_ssr",f2:"ssr_rgd2_cb_ssr_2",at:0},rgd2_bb_sr4:{f:"sr_rgd2_bb_sr4",at:0},rgd2_tt_sr4:{f:"sr_rgd2_tt_sr4",at:0},rgd2_cb_sr4:{f:"sr_rgd2_cb_sr4",at:0},rgd2_bb_sr5:{f:"sr_rgd2_bb_sr5",at:0},rgd2_tt_sr5:{f:"sr_rgd2_tt_sr5",at:0},rgd2_cb_sr5:{f:"sr_rgd2_cb_sr5",at:0},rgd2_al_sr4:{f:"sr_rgd2_al_sr4",at:0},rgd2_al_sr5:{f:"sr_rgd2_al_sr5",at:0}, /* v1.91.305 (Man): art for the four regional champions' story SR/SSR cards, to match the main cast */xl_by_sr:{f:"sr_xl_by_sr",at:0},xl_by_ssr:{f:"ssr_xl_by",f2:"ssr_xl_by_2",at:0},xl_by_sr2:{f:"sr_xl_by_sr2",at:0},xl_by_ssr2:{f:"ssr_xl_by2",f2:"ssr_xl_by2_2",at:1},xl_pl_sr:{f:"sr_xl_pl_sr",at:0},xl_pl_ssr:{f:"ssr_xl_pl",f2:"ssr_xl_pl_2",at:0},xl_pl_sr2:{f:"sr_xl_pl_sr2",at:0},xl_pl_ssr2:{f:"ssr_xl_pl2",f2:"ssr_xl_pl2_2",at:0}, /* v1.91.301 (Man): art for Baiyok's and Pailin's story SR/SSR cards */g_tani_sr:{f:"sr_g_tani_sr",at:1},g_by_sr:{f:"sr_g_by_sr",at:1},g_pl_sr:{f:"sr_g_pl_sr",at:1},g_by_sr2:{f:"sr_g_by_sr2",f2:"sr_g_by_sr2_2",at:1},g_pl_sr2:{f:"sr_g_pl_sr2",f2:"sr_g_pl_sr2_2",at:6},g_pl_sr3:{f:"sr_g_pl_sr3",at:4},g_by_sr3:{f:"sr_g_by_sr3",at:2}, /* v1.91.249 (Man): Tani's SR art */e_champ:{f:"ssr_e_champ",f2:"ssr_e_champ_2",at:1},g_kati_ssr:{f:"ssr_g_kati",f2:"ssr_g_kati_2",at:5},g_mali_ssr:{f:"ssr_g_mali",f2:"ssr_g_mali_2",at:5},g_rin_ssr:{f:"ssr_g_rin",f2:"ssr_g_rin_2",at:4},g_ploy_ssr:{f:"ssr_g_ploy_v2",f2:"ssr_g_ploy_v2_2",at:5},
+const CARD_ART={rgd_bb_sr:{f:"sr_rgd_bb_sr",at:0},rgd_bb_ssr:{f:"ssr_rgd_bb_ssr",f2:"ssr_rgd_bb_ssr_2",at:0},rgd2_bb_sr1:{f:"sr_rgd2_bb_sr1",at:0},rgd2_bb_sr2:{f:"sr_rgd2_bb_sr2",at:0},rgd2_bb_sr3:{f:"sr_rgd2_bb_sr3",at:1},rgd2_bb_ssr:{f:"ssr_rgd2_bb_ssr",f2:"ssr_rgd2_bb_ssr_2",at:0},rgd_tt_sr:{f:"sr_rgd_tt_sr",at:0},rgd_tt_ssr:{f:"ssr_rgd_tt_ssr",f2:"ssr_rgd_tt_ssr_2",at:3},rgd2_tt_sr1:{f:"sr_rgd2_tt_sr1",at:1},rgd2_tt_sr2:{f:"sr_rgd2_tt_sr2",at:0},rgd2_tt_sr3:{f:"sr_rgd2_tt_sr3",at:3},rgd2_tt_ssr:{f:"ssr_rgd2_tt_ssr",f2:"ssr_rgd2_tt_ssr_2",at:0},rgd_al_sr:{f:"sr_rgd_al_sr",at:0},rgd_al_ssr:{f:"ssr_rgd_al_ssr",f2:"ssr_rgd_al_ssr_2",at:4},rgd2_al_sr1:{f:"sr_rgd2_al_sr1",at:3},rgd2_al_sr2:{f:"sr_rgd2_al_sr2",at:0},rgd2_al_sr3:{f:"sr_rgd2_al_sr3",at:0},rgd2_al_ssr:{f:"ssr_rgd2_al_ssr",f2:"ssr_rgd2_al_ssr_2",at:2},rgd2_al_ssr2:{f:"ssr_rgd2_al_ssr2",f2:"ssr_rgd2_al_ssr2_2",at:2},rgd_cb_sr:{f:"sr_rgd_cb_sr",at:0},rgd_cb_ssr:{f:"ssr_rgd_cb_ssr",f2:"ssr_rgd_cb_ssr_2",at:4},rgd2_cb_sr1:{f:"sr_rgd2_cb_sr1",at:2},rgd2_cb_sr2:{f:"sr_rgd2_cb_sr2",at:0},rgd2_cb_sr3:{f:"sr_rgd2_cb_sr3",at:1},rgd2_cb_ssr:{f:"ssr_rgd2_cb_ssr",f2:"ssr_rgd2_cb_ssr_2",at:0},rgd2_bb_sr4:{f:"sr_rgd2_bb_sr4",at:0},rgd2_tt_sr4:{f:"sr_rgd2_tt_sr4",at:0},rgd2_cb_sr4:{f:"sr_rgd2_cb_sr4",at:0},rgd2_bb_sr5:{f:"sr_rgd2_bb_sr5",at:0},rgd2_tt_sr5:{f:"sr_rgd2_tt_sr5",at:0},rgd2_cb_sr5:{f:"sr_rgd2_cb_sr5",at:0},rgd2_al_sr4:{f:"sr_rgd2_al_sr4",at:0},rgd2_al_sr5:{f:"sr_rgd2_al_sr5",at:0}, /* v1.91.305 (Man): art for the four regional champions' story SR/SSR cards, to match the main cast */xl_by_sr:{f:"sr_xl_by_sr",at:0},xl_by_ssr:{f:"ssr_xl_by",f2:"ssr_xl_by_2",at:0},xl_by_sr2:{f:"sr_xl_by_sr2",at:0},xl_by_ssr2:{f:"ssr_xl_by2",f2:"ssr_xl_by2_2",at:1},xl_pl_sr:{f:"sr_xl_pl_sr",at:0},xl_pl_ssr:{f:"ssr_xl_pl",f2:"ssr_xl_pl_2",at:0},xl_pl_sr2:{f:"sr_xl_pl_sr2",at:0},xl_pl_ssr2:{f:"ssr_xl_pl2",f2:"ssr_xl_pl2_2",at:0}, /* v1.91.301 (Man): art for Baiyok's and Pailin's story SR/SSR cards */g_tani_sr:{f:"sr_g_tani_sr",at:1},g_by_sr:{f:"sr_g_by_sr",at:1},g_pl_sr:{f:"sr_g_pl_sr",at:1},g_by_sr2:{f:"sr_g_by_sr2",f2:"sr_g_by_sr2_2",at:1},g_pl_sr2:{f:"sr_g_pl_sr2",f2:"sr_g_pl_sr2_2",at:6},g_pl_sr3:{f:"sr_g_pl_sr3",at:4},g_by_sr3:{f:"sr_g_by_sr3",at:2}, /* v1.91.249 (Man): Tani's SR art */e_champ:{f:"ssr_e_champ",f2:"ssr_e_champ_2",at:1},g_kati_ssr:{f:"ssr_g_kati",f2:"ssr_g_kati_2",at:5},g_mali_ssr:{f:"ssr_g_mali",f2:"ssr_g_mali_2",at:5},g_rin_ssr:{f:"ssr_g_rin",f2:"ssr_g_rin_2",at:4},g_ploy_ssr:{f:"ssr_g_ploy_v2",f2:"ssr_g_ploy_v2_2",at:5},
   g_fah_ssr:{f:"ssr_g_fah",f2:"ssr_g_fah_2",at:3},g_team_ssr:{f:"ssr_g_team.jpg",f2:"ssr_g_team_2",at:3},lg_team_ssr:{f:"ssr_lg_team",f2:"ssr_lg_team_2",at:0},
-  lv_ssr_kati:{f:"ssr_love_kati",f2:"ssr_love_kati_2",at:0},lv_ssr_mali:{f:"ssr_love_mali",f2:"ssr_love_mali_2",at:0},lv_ssr_rin:{f:"ssr_love_rin",f2:"ssr_love_rin_2",at:0},lv_ssr_ploy:{f:"ssr_love_ploy",f2:"ssr_love_ploy_2.jpg",at:0},lv_ssr_fah:{f:"ssr_love_fah",f2:"ssr_love_fah_2",at:0},lv_ssr_team:{f:"ssr_love_team.jpg",f2:"ssr_love_team_2",at:0},
+  lv_ssr_kati:{f:"ssr_love_kati",f2:"ssr_love_kati_2",at:3},lv_ssr_mali:{f:"ssr_love_mali",f2:"ssr_love_mali_2",at:4},lv_ssr_rin:{f:"ssr_love_rin",f2:"ssr_love_rin_2",at:4},lv_ssr_ploy:{f:"ssr_love_ploy",f2:"ssr_love_ploy_2.jpg",at:3},lv_ssr_fah:{f:"ssr_love_fah",f2:"ssr_love_fah_2",at:3},lv_ssr_team:{f:"ssr_love_team.jpg",f2:"ssr_love_team_2",at:4},
   /* SR cards: one illustration each, no secret art */
   x_kati_sr1:{f:"sr_x_kati_sr1",at:1},x_rin_sr1:{f:"sr_x_rin_sr1",at:1},e_beatploy:{f:"sr_e_beatploy.jpg",at:8},e_fahjoin:{f:"sr_e_fahjoin.jpg",at:1},e_ployjoin:{f:"sr_e_ployjoin.jpg",at:1},h_kati:{f:"sr_h_kati",at:5},h_mali:{f:"sr_h_mali",at:6},h_rin:{f:"sr_h_rin",at:4},h_ploy:{f:"sr_h_ploy",at:0},h_fah:{f:"sr_h_fah",at:7},g_kati_sr:{f:"sr_g_kati_sr",at:0},g_mali_sr:{f:"sr_g_mali_sr",at:0},g_rin_sr:{f:"sr_g_rin_sr",at:3},g_ploy_sr:{f:"sr_g_ploy_sr",at:1},g_fah_sr:{f:"sr_g_fah_sr",at:0},m_baghard:{f:"sr_m_baghard",at:2},m_livehot:{f:"sr_m_livehot",at:6},lk_kati:{f:"sr_lk_kati",at:3},lk_mali:{f:"sr_lk_mali",at:8},lk_rin:{f:"sr_lk_rin",at:5},lk_ploy:{f:"sr_lk_ploy",at:6},lk_fah:{f:"sr_lk_fah",at:5},lg_kati_sr:{f:"sr_lg_kati_sr",at:4},lg_mali_sr:{f:"sr_lg_mali_sr",at:1},lg_rin_sr:{f:"sr_lg_rin_sr",at:1},lg_ploy_sr:{f:"sr_lg_ploy_sr.jpg",at:2},lg_fah_sr:{f:"sr_lg_fah_sr.jpg",at:1}};
 const cardArtFile=f=>/\.(?:png|jpe?g|webp)$/i.test(f)?f:`${f}.webp`;
@@ -18436,16 +18436,18 @@ Object.assign(CARDS,{
   xN("バイヨックが交差跳びを教えてくれた。おばあちゃんの古い縄で、木の柄には親指の跡が深くすり減っている"),xB("happy","ばあちゃんが若い頃に跳んでた縄。私より上手だったって"),xB("flustered","…この縄を誰かに触らせたことはない。あなたが初めて。特別だと思わなくていい")]},
  xl_by_sr:{c:"prod_B",xl:1,r:"SR",t:"まず私に勝って",hint:"うちのジムがバイヨックの「気持ちの証明」の挑戦に勝つ",bg:"hall",need:G=>xlProofWon(G,"prod_B"),steps:[
   xN("試合のあと、バイヨックはロープにもたれて座っていた。白地に金の縁のバンデージは、まだ巻いたままだ"),xB("sad","また負けた…どのラウンドも手加減しなかった"),xB("happy","それでいい。私の手加減で勝ったなら、あなたの言葉を信じなかった"),xB("flustered","…もう、何を言ってもいい")]},
- xl_by_ssr:{c:"prod_B",xl:1,r:"SSR",t:"帰る家がある",hint:"バイヨックと恋人になる",bg:"camp_rain",need:G=>xlLov(G,"prod_B"),steps:[
-  xN("お寺の広場に強い雨。バイヨックは練習をやめて、初めてあなたの車へ雨宿りに来た"),xB("happy","前は、雨でも練習を続けてた。ほかに行く所がなかったから"),xB("flustered","…今はある。だから、やめられる")]},
+ xl_by_ssr:{rev:1,c:"prod_B",xl:1,r:"SSR",t:"帰る家がある",hint:"バイヨックと恋人になる",bg:"camp_rain",need:G=>xlLov(G,"prod_B"),steps:[
+  xN("お寺の広場に強い雨。バイヨックは練習をやめて、初めてあなたの車へ雨宿りに来た"),xB("happy","前は、雨でも練習を続けてた。ほかに行く所がなかったから"),xB("flustered","…今はある。だから、やめられる"),
+  xN("彼女は車の後ろに座り、屋根に落ちる雨粒をしばらく数えていた。それから、数えるのをやめた"),{choice:[{t:"タオルをわたす",then:[xB("flustered","…これ、誰の"),xN("タオルの隅に、小さく「バイヨック」と刺繍がある。先月から、車の後ろに用意しておいた")]},{t:"「何粒、数えた？」",then:[xB("happy","三百。…あなたがしゃべるから、忘れた")]}]},xN("雨がやんで、もう十分。二人とも、車から降りようとしない"),xB("pout","…まだ降ってる。あっち。ずっと遠くで")]},
  xl_pl_n:{c:"pailin",xl:1,r:"N",t:"三杯目のコーヒー",hint:"パイリンと「知り合い」になる",bg:"cafe",need:G=>xlOn(G,"pailin")&&(G.F.pailin.bond||0)>=25,steps:[
   xN("窓際の席に、ブラックコーヒーが三つ。一つはパイリン、一つはあなた、もう一つは「予備」"),xP("happy","予備は、会話が計算より長くなった時のためです"),xP("flustered","…毎回、長くなりますけど")]},
  xl_pl_r:{c:"pailin",xl:1,r:"R",t:"三つの腕時計",hint:"パイリンと「親しい仲」になる",bg:"river",need:G=>xlOn(G,"pailin")&&(G.F.pailin.bond||0)>=40,steps:[
   xN("パイリンは腕時計を一つずつ外して机に置いた。一つは心拍、一つは歩数、一つは父親のもの"),xP("sad","これは父が、私とプロイの坂道のタイムを計っていた時計です。もう十年、二分遅れています"),xP("happy","直したことはありません…正確でなくていいものもあります")]},
  xl_pl_sr:{c:"pailin",xl:1,r:"SR",t:"証拠",hint:"うちのジムがパイリンの「気持ちの証明」の挑戦に勝つ",bg:"vector_lab",need:G=>xlProofWon(G,"pailin"),steps:[
   xN("深夜のベクターの研究室。パイリンは負けたばかりの試合を、もう十回も見返していた"),xP("pout","私のデータが間違っていました。認めます"),xP("flustered","そして約束通り…あなたの話を、全部聞く用意ができています")]},
- xl_pl_ssr:{c:"pailin",xl:1,r:"SSR",t:"測らなくていいもの",hint:"パイリンと恋人になる",bg:"mountain",need:G=>xlLov(G,"pailin"),steps:[
-  xN("カオヤイの雲海。パイリンは腕時計を一つもつけていない"),xP("happy","今日は何時なのかも、心拍がいくつなのかもわかりません"),xP("flustered","…わかるのは、予定より長くここにいたいということだけです")]}});
+ xl_pl_ssr:{rev:1,c:"pailin",xl:1,r:"SSR",t:"測らなくていいもの",hint:"パイリンと恋人になる",bg:"mountain",need:G=>xlLov(G,"pailin"),steps:[
+  xN("カオヤイの雲海。パイリンは腕時計を一つもつけていない"),xP("happy","今日は何時なのかも、心拍がいくつなのかもわかりません"),xP("flustered","…わかるのは、予定より長くここにいたいということだけです"),
+  xN("しばらくして、パイリンはいつもの癖で手首を上げた。そこには、手首しかなかった"),{choice:[{t:"「何時か、知りたい？」",then:[xP("flustered","言わないでください。…今、当てようとしてるんです。だんだん楽しくなってきました")]},{t:"彼女の手首を手で覆う",then:[xN("パイリンはあなたの手を見た。手首を返してとは、言わなかった"),xP("happy","三十六度くらいです。…測ってません。感じただけです")]}]},xN("車に戻ると、スマホに十七件の着信。パイリンは一件だけ、かけ直した"),xP("happy","プロイ、何もないの。ただ、幸せなだけ")]}});
 
 /* ---------- v1.91.271 (Man): Baiyok and Pailin can join the harem — the hard way. The first time on the harem route she still says no
    ("not one of many"). After that: closeness 85, the camp has beaten her in her challenge, 8 weeks since the no, three more times together,
@@ -21160,9 +21162,10 @@ Object.assign(CARDS,{
   xN("腕に巻かれた、色あせた赤いプラチアット。おばあちゃんが結んでくれた、昔ながらの固い結び目"),xB("happy","五十年前、これはばあちゃんの腕にあった。ばあちゃんが女だって、誰も知らなかった試合で"),xB("pout","…今は、みんな知ってる。私は自分の名前で戦う。ばあちゃんも")]},
  xl_by_sr2:{c:"prod_B",xl:1,r:"SR",t:"二人の天才",hint:"バイヨックとペッチャラーが仲直りする",bg:"river_dawn",need:G=>!!G.seen.yb_ms_3,steps:[
   xN("夜明けのお寺の広場。二本の縄跳びが、同じリズムで回っている。白い衣装と黒い衣装は、腕一本分しか離れていない"),{n:"npc",who:"ペッチャラー",t:"写真ではいつも隣だった五年間。本当に一緒に縄跳びをしたのは、今日が初めて"},xB("happy","…来年、私たちは戦う。そのあと、一緒におかゆを食べる")]},
- xl_by_ssr2:{c:"prod_B",xl:1,r:"SSR",t:"キックを数える人",hint:"バイヨックの最終章 ― 日曜の広場",bg:"river_dawn",need:G=>!!G.seen.yb_ms_6,steps:[
+ xl_by_ssr2:{rev:1,c:"prod_B",xl:1,r:"SSR",t:"キックを数える人",hint:"バイヨックの最終章 ― 日曜の広場",bg:"river_dawn",need:G=>!!G.seen.yb_ms_6,steps:[
   xN("タマリンドの枝にかかった小さな木の札。印刷したような飾らない字で「日曜の広場 ― 笛なし」"),xN("札の下で、バイヨックは小さなノートを持ってしゃがみ、四人の子どもの縄跳びを一人ずつ数えている"),
-  xB("happy","ばあちゃんが数えてくれた。あなたが数えてくれた…今日は私が、誰かのために数えられる"),xB("flustered","笑ってるところを撮るのは禁止…もう撮ったの？じゃあ、ばあちゃんにも送って")]}});
+  xB("happy","ばあちゃんが数えてくれた。あなたが数えてくれた…今日は私が、誰かのために数えられる"),xB("flustered","笑ってるところを撮るのは禁止…もう撮ったの？じゃあ、ばあちゃんにも送って"),
+  xN("四人目の子が九回目で縄に引っかかり、泣きそうな顔になった"),xB("happy","九。…私が始めたときより上。私は三だった"),{choice:[{t:"「本当に三回？」",then:[xB("flustered","…二十二。子どもたちには内緒")]},{t:"子どもたちの列に並んで跳ぶ",then:[xN("あなたは六回。四人の子どもたちが、礼儀正しく拍手してくれた"),xB("happy","六。書いた")]}]},xN("そのページには名前が五つ。最後はあなたの名前。横に「要練習」と書いてある")]}});
 
 /* ---------- her own voice in the live-sale minigame once she trains with us ---------- */
 if(typeof LIVE_VOICE!=="undefined")LIVE_VOICE.prod_B={greet:["h|…バイヨック、シリチャイジム。今日は売る。戦わない","s|もうカメラ回ってる？…こんにちは。話すのは苦手。でも頑張る","h|朝五時の配信って、誰も見ないの？じゃあ今から始める"],
@@ -21480,9 +21483,10 @@ Object.assign(CARDS,{
   xN("拡大鏡の下の古い文字盤。色あせた細い輪ゴムが、今も同じ場所で歯車を押さえている"),xP("happy","父は輪ゴム一本で、二十年も私に嘘をついていました"),xP("flustered","…あと二十年、取っておきます")]},
  xl_pl_sr2:{c:"pailin",xl:1,r:"SR",t:"山の上の姉妹",hint:"パイリンがカオヤイからプロイに電話する",bg:"mountain",need:G=>!!G.seen.pl_ms_3,steps:[
   xN("霧の中の携帯画面。ビデオ通話の枠は二つ。一つには頂上のパイリン、もう一つには布団をかぶったプロイ"),{n:"ploy",f:"happy",l:"casual",t:"来年は私も走る。姉さん、父さんの時計で計るの禁止"},xP("happy","…わかりました。正確なほうを使いましょう")]},
- xl_pl_ssr2:{c:"pailin",xl:1,r:"SSR",t:"二階の部屋",hint:"パイリンの最終章 ― 小さなジムのための相談室",bg:"vector_lab",need:G=>!!G.seen.pl_ms_6,steps:[
+ xl_pl_ssr2:{rev:1,c:"pailin",xl:1,r:"SSR",t:"二階の部屋",hint:"パイリンの最終章 ― 小さなジムのための相談室",bg:"vector_lab",need:G=>!!G.seen.pl_ms_6,steps:[
   xN("二階の部屋の新しい窓。ビニールをはがしたばかりのランニングマシンに、午後の日が差している。最初の結果の紙は、折りたたまれて、十四歳の女の子のかばんに入った"),
-  xP("happy","この部屋に、参加者番号はありません。あるのは名前だけです"),xP("flustered","最初の結果の紙は、写しを取ってあります…持ち主の許可をいただいて")]}});
+  xP("happy","この部屋に、参加者番号はありません。あるのは名前だけです"),xP("flustered","最初の結果の紙は、写しを取ってあります…持ち主の許可をいただいて"),
+  xN("あの子がまた駆け上がってきた。この結果はすごいのかどうか、聞き忘れたという"),xP("happy","数字は、すごいかどうかは教えてくれません。来月、何の話をするかを教えてくれるんです"),{choice:[{t:"「で、すごいの？」と、かわりに聞く",then:[xP("flustered","…すごいです。とても。でも、この機械にはその言葉を打つ欄がないんです")]},{t:"ペンを取って、結果用紙に星を描く",then:[xN("パイリンはその星を長いこと見て、単位は何かと聞いた"),xP("happy","…この欄、用紙に足しておきます")]}]},xN("翌日、クリニックの用紙に新しい欄ができていた。名前は「すごい」。全部の紙に、もうチェックが入っている")]}});
 
 /* v1.91.447 (Man): Pailin is grown-up about it — she loves her family and what's fair, and hates scumbag men. Charm first (she silences
    a rude man with a stopwatch), then the arm-wrestle heartbreak and her exes (a woman, then a man — told plainly, not a twist),
@@ -22166,7 +22170,7 @@ const SC_THEME={
   tani:{tr:["speed","kick","foot"],fk:"evade",txt:"回避"}, /* v1.91.249: Nang Tani — hard to pin down */ /* v1.91.249: Kru Daeng — basics and a second wind */
   team:{tr:null,half:1,fk:"regen",txt:"回復"}};
 const SC_FKNAME={crit:"クリティカル",evade:"回避",ctr:"カウンター",clutch:"体力が低いと精度アップ",regen:"回復",corner:"コーナー指示"};
-const scTeam=id=>/team/.test(id);
+const scTeam=id=>/team/.test(id)||!!(typeof CARDS!=="undefined"&&CARDS[id]&&CARDS[id].tm); /* v1.91.594: tm:1 = a picture of the whole camp whose id says nothing of it */
 /* v1.91.177 (Man): shipped dark — off for players until Man says so. Preview: open the game with #sc=1 (#sc=0 turns it back off). To launch, make this return true. */
 function scOn(){return !(typeof G!=="undefined"&&G&&G.casual)&&(typeof featOn!=="function"||featOn("cards"));} /* v1.91.344 (Man, 7 Dec): training cards are open to everyone · v1.91.418: not in Quick Mode */
 function scTheme(id){const C=CARDS[id];if(!C||scTeam(id))return SC_THEME.team;return SC_THEME[C.c]||(typeof REQ_ALIAS!=="undefined"&&SC_THEME[REQ_ALIAS[C.c]])||SC_THEME.team;}
@@ -32696,14 +32700,122 @@ Object.assign(STANDFIT,{kati_kid:[1.7,-.8,.554],mali_kid:[1.7,-.8,.506],rin_kid:
  kati_cny:[1.7,-.8,.563],mali_cny:[1.7,-.8,.479],rin_cny:[1.7,-.8,.536],ploy_cny:[1.7,-.8,.47],fah_cny:[1.7,-.8,.531],kati_val:[1.7,-.8,.545],kati_val_fl:[1.7,-.8,.557],mali_val:[1.7,-.8,.486],mali_val_fl:[1.7,-.8,.501],rin_val:[1.7,-.8,.537],rin_val_fl:[1.7,-.8,.532],ploy_val:[1.7,-.8,.435],ploy_val_fl:[1.7,-.8,.456],fah_val:[1.7,-.8,.526],fah_val_fl:[1.7,-.8,.522],
  pailin_cny:[1.7,-.8,.484],npc_baiyok_cny:[1.7,-.8,.544],npc_hong:[1.7,-.8,.526],npc_hong_smile:[1.7,-.8,.538],npc_koko:[1.7,-.8,.517],npc_koko_laugh:[1.7,-.8,.518],npc_tani_dino:[1.7,-.8,.56],npc_tani_cny:[1.7,-.8,.514],coach_cny:[1.7,-.8,.515],coach_dino:[1.7,-.8,.532]});
 Object.assign(BGIMG,{kidday:"bg_kidday.webp",kidstage:"bg_kidstage.webp",cnypoles:"bg_cny_poles.webp",cnytable:"bg_cny_table.webp",valstage:"bg_val_stage.webp",valkitchen:"bg_val_kitchen.webp"});
-/* ---------- the cards of the events: never in a machine, and in the album only for whoever can win them ---------- */
-const fevCard=(id,k,c,t,f,bg,q,look)=>{CARDS[id]={c,r:"SSR",ev:1,fev:k,t,q,hint:`イベント報酬：${FEV[k].n}`,bg,need:()=>false,steps:[{n:"nar",t:q,cg:f}]};CARD_ART[id]={f,at:6};};
-fevCard("fev_kid","kid","kati","こどもの日の集合写真","ssr_kidday","kidday","7歳の子が五人と恐竜が一頭。みんな同時に笑っている。誰も「いち、に、さん」と言っていないのに");
-fevCard("fev_cny","cny","fah","家族の食卓","ssr_cny_table","cnytable","椅子が足りなくて、練習マットを持ってきた。旧正月に帰る家のない人にも、ここには席がある");
-fevCard("fev_lion","cny","kati","シリチャイジムの獅子","ssr_cny_lion","cnypoles","頭は左へ、お尻は右へ。それでも最後の柱には一緒に着いた");
-/* the five evenings of Valentine: SR, they are given and not drawn, so an SSR from a machine keeps its worth */
-{const Q={kati:"カティはとてもゆっくり巻く。終わったら、隣に座る口実がなくなるから",mali:"マリはいつも最初のワンタンを誰かにあげる。今夜は、返してくれる人がいた",rin:"リンの手帳には、まだ白いページが一枚ある。わざと空けてある",ploy:"プロイは「ジムから」と言った。でも、ふたの裏にはあなたの名前",fah:"チョコの大食い勝負、ファーの圧勝だった。最後の一粒で、わざと負けるまでは"},T={kati:"この手にバンテージ",mali:"最初のひとくち",rin:"まだ白いページ",ploy:"受け取って",fah:"最後のひとつ"};
- for(const c of THAI_IDS){fevCard("fev_val_"+c,"val",c,T[c],"ssr_val_"+c,"valstage",Q[c]);CARDS["fev_val_"+c].r="SR";}CARDS.fev_lion.r="SR";}
+/* ---------- the cards of the events: never in a machine, and in the album only for whoever can win them ----------
+   v1.91.594 (Man, 30 Dec: "fix them, make the stories fun to read"): each card is a scene of its own, what happened after the event, not one line under a picture.
+   tm:1 = a picture of the whole camp: it works like the other group cards (every stat, half as much) and not as one girl's own card, so no girl is ahead because of an event */
+const FC={N:(t,o)=>({n:"nar",t,...(o||{})}),G:(n,f,t)=>({n,f,l:"casual",t}),P:(who,t)=>({n:"npc",who,t}),C:t=>({n:"coach",t}),Q:(...L)=>({choice:L.map(([t,...then])=>({t,then}))})};
+const fevCard=(id,k,c,r,t,f,bg,at,q,steps,o)=>{CARDS[id]={c,r,ev:1,fev:k,t,q,hint:`イベント報酬：${FEV[k].n}`,bg,need:()=>false,steps,...(o||{})};CARD_ART[id]={f,at};};
+{const {N,G:S,P,C,Q}=FC,TW="テーウおばさん";
+fevCard("fev_kid","kid","kati","SSR","こどもの日の集合写真","ssr_kidday","kidday",0,"前の列に七歳の子が五人、後ろに恐竜が一匹。みんなが、ちょうど同時に笑っている。誰も、いち、に、さんと数えていない",[
+ N("こどもの日の写真が食器棚の横に飾られて三日。テーウおばさんが、鼻がガラスにつきそうなほど近づいて見ている",{bg:"kitchen"}),
+ P(TW,"この前の列の五人。あの日ござを敷いて寝かせてやったのに、みんなどこへ行ったんだい。お菓子もまだだったのに"),
+ N("ご飯を食べていた五人が、同時に噛むのをやめた"),
+ S("kati","flustered","もう帰りました！家、すっごく遠いんです！"),
+ P(TW,"どのくらい歩いたの？"),
+ S("rin","flustered","だいたい、十七年です"),
+ S("ploy","pout","…リン"),
+ P(TW,"この紫の髪の子は、扇風機の前の場所代だって、あたしから五バーツ取ってったよ"),
+ N("プロイはスプーンを置き、五バーツ玉を取り出して、黙ってテーブルにのせた"),
+ S("ploy","flustered","…返してって、頼まれたから"),
+ P(TW,"それと、後ろの列に一人多いんだよ。この子には、ござを敷いてないね"),
+ N("みんながあなたを見た。あなたは、ご飯を食べる速度を上げた"),
+ Q(["「来年も、来ますよ」",P(TW,"じゃあ、あの子たちに伝えておくれ。おばさん、待ってるって"),S("mali","happy","聞こえました～"),N("テーブルの下で、リンがマリの足を一回けった")],
+   ["「子どもたちの顔、覚えてるの？」",P(TW,"覚えてるさ。この子は一日じゅう笑ってたけど、寝てるあいだは、あたしの指をぎゅっと握ってたよ"),N("マリはご飯のお椀に顔を伏せた。耳が真っ赤だ")]),
+ N("その夕方、写真の下にカノムクロックの袋が五つ下がっていた。小さな袋がもう一つ。「ひとり多かった子の」と書いてある"),
+ S("fah","happy","この袋はファーの！…あの銀髪の子の！あずかっておくだけ！"),
+ N("テーウおばさんは背を向けて、お皿を洗いはじめた。肩がずいぶん長いこと震えていた。いつから知っていたのか、誰も聞けなかった")],{tm:1});
+fevCard("fev_cny","cny","fah","SSR","家族の食卓","ssr_cny_table","cnytable",10,"椅子が足りなくて、練習マットを持ってきた。旧正月に帰る家のない人にも、ここには席がある",[
+ N("団らんの食事の前の午後。リンがリングの横に席順を貼った。十席、ぴったり。さわらないでください、とのこと",{bg:"camp"}),
+ S("kati","flustered","あの… 銀細工のおじさんを呼んじゃいました。毎年、テレビと食べてるって"),
+ S("rin","happy","十一人ですね。まだ動かせます"),
+ S("mali","happy","マリも呼んじゃいました～ 市場のおばさんと …おばさんのお友達と …お友達のお孫さん"),
+ S("ploy","pout","わたしは誰も呼んでない"),
+ N("門の前に、みかんの箱を抱えた男の人が立っている。紫の髪の人に住所をもらったという"),
+ S("ploy","flustered","…デパートの警備員さんよ。十年もドアの前に立ってて、旧正月に座って食べたことがないんだって。それだけ"),
+ N("リンは七枚目の席順に線を引いて、ペンを置いた"),
+ S("rin","happy","もう描くのはやめました。来た人から、何か引っぱってきて座ってください"),
+ N("椅子がなくなって、水の箱。箱がなくなって、練習マット。マットもなくなって、クルー・デーンはサンドバッグを寝かせた。四人座れた"),
+ N("その晩、席順どおりに座った人は一人もいなかった。席のない人も、一人もいなかった"),
+ C("このサンドバッグは十年蹴られどおしだ。今日くらい休ませてやれ"),
+ Q(["人数を数えてみる",N("三回数えて、三回ともちがう数になった。どんどん人が入ってくるからだ"),S("rin","flustered","数えなくていいですよ。…自分で言って、驚いてます")],
+   ["リングの横で眺めている",S("fah","happy","なんで立ってるの！あんたの席、ここ！"),N("ファーが隣のマットを二回たたいた。ほこりが、もわっと上がった")]),
+ N("警備員さんはお椀を半分食べたところで、いつもの癖で立ち上がり、ジムの門に立った"),
+ S("ploy","happy","座って。今日は門番なんていらないの。入りたい人は、入ればいい"),
+ N("その夜、ジムの門は朝まで開いていた。犬が二匹入ってきて、どちらにも席があった")],{tm:1});
+fevCard("fev_lion","cny","fah","SR","シリチャイジムの獅子","ssr_cny_lion","cnypoles",8,"頭は左へ、お尻は右へ。それでも最後の柱には一緒に着いた",[
+ N("翌日、市場の子どもたちがジムの前にあふれた。獅子のジャンプを、もう一回見たいという",{bg:"camp"}),
+ S("kati","happy","ファー！一回だけ！柱一本でいいから！"),
+ S("fah","pout","おしりは休暇中"),
+ N("一人の子が獅子の後ろに回って、どうしておしりには目がないのと聞いた"),
+ S("fah","flustered","…前についてるからいいの。後ろは、高く飛ばすためにあるの"),
+ P("市場の子","じゃあ、おしりのほうが頭よりすごいじゃん。頭は浮いてるだけだもん"),
+ N("ファーは立ち上がって獅子の脚をはいた。この十日で、いちばん速かった"),
+ Q(["「お休みは終わり？」",S("fah","happy","おしりにファンがついたの！見てなかった？")],
+   ["太鼓をたたきに行く",N("一拍早くたたいてしまった。獅子は半分が左へ、もう半分が右へ曲がった"),S("kati","surprised","マネージャー！獅子が二匹になっちゃいました！")]),
+ N("それから、二人は同時に跳んだ。赤い布が空いっぱいに広がり、子どもたちが声をそろえて叫んだ"),
+ N("その声の中に、ひとつだけ「おしり、がんばれー」が混じっていた"),
+ S("fah","flustered","…来年、ファーは頭やらない。カティに言っといて")]);
+/* the five evenings of Valentine: SR, they are given and not drawn, so an SSR from a machine keeps its worth. The first line is that night, the rest is what came of it */
+fevCard("fev_val_kati","val","kati","SR","この手にバンテージ","ssr_val_kati","valstage",0,"カティはとてもゆっくり巻く。終わったら、隣に座る口実がなくなるから",[
+ N("バレンタインの夜。カティはとてもゆっくり、あなたの手にバンテージを巻いた。早く終わると、隣にいる理由がなくなるから",{bg:"camp"}),
+ N("四日たった。紙で切った傷は、すっかり治っている。バンテージは、まだ巻いてある"),
+ C("その手、もう四日も痛めてるな。医者に行くか？"),
+ N("カティが今週はじめて、サンドバッグを蹴りそこねた"),
+ S("kati","flustered","ま、まだ治ってませんクルー！わたしが巻いたんだから、わかります！"),
+ C("どう巻いたらそうなるんだ。結び目が「カ」の字になってるぞ"),
+ Q(["「この結び目、ほどけなくて」",S("kati","flustered","ほどけますよ。端を引けば。…でも、引かないでください")],
+   ["手を後ろに隠す",N("クルー・デーンはあなたの手を見て、カティを見て、それから天井を見上げた"),C("…ああ。そういう傷は、治るのが遅い")]),
+ N("その日の夕方、カティが来た。手には、新しいバンテージ"),
+ S("kati","flustered","前のは汚れちゃったので、替えにきました。…治ってても、替えていいですよね？"),
+ N("今回は、あの夜より十分よけいにかかった")]);
+fevCard("fev_val_mali","val","mali","SR","最初のひとくち","ssr_val_mali","valstage",0,"マリはいつも最初のワンタンを誰かにあげる。今夜は、返してくれる人がいた",[
+ N("バレンタインの夜。マリはいつものように、最初のワンタンを人にあげた。すると、返してくれる人がいた",{bg:"kitchen"}),
+ N("その夜から、マリの決まりがおかしくなった"),
+ N("朝ごはん。マリは卵焼きの最初のひとくちをすくい、カティに差し出した。そのまま、スプーンが宙で止まった"),
+ S("kati","surprised","マリ？くれないの？"),
+ S("mali","flustered","あげます！あげ… あれ、マリ、この次どうするんでしたっけ"),
+ N("彼女はスプーンの向きを変えて、自分の口に入れた。テーブルじゅうのスプーンが、同時に置かれた"),
+ S("fah","surprised","マリが最初のひとくち食べた！"),
+ S("mali","flustered","おいしい… 最初のひとくちって、こんなに熱いんですね～"),
+ Q(["ふたくち目もすくってあげる",S("mali","flustered","マネージャー！これじゃ、マリ、誰にもあげられません～"),N("そう言いながら、口はもう開いている")],
+   ["「明日の最初のひとくちは、誰の？」",S("mali","happy","明日はマネージャーの番です～ あさってはマリ。交代にしましょうね")]),
+ N("食器棚の横に、新しい決まりが貼られた。マリの字で「最初のひとくちは、交代で。クルー・デーンは除く。どうせ取るから」")]);
+fevCard("fev_val_rin","val","rin","SR","まだ白いページ","ssr_val_rin","valstage",0,"リンの手帳には、まだ白いページが一枚ある。わざと空けてある",[
+ N("バレンタインの夜。リンは真っ白なページを見せてくれた。日付すらない。わざと空けてあった",{bg:"kitchen"}),
+ N("そして彼女は、その手帳を食堂に置き忘れた"),
+ N("翌日の午後、ジムの全員がその真っ白なページを囲んでいた"),
+ S("fah","happy","リン、書く時間なかったんだ！ファーが手伝ってあげる！"),
+ N("ファーは虎を描いた。マリは押し花を貼った。カティは「ファイト！」と書いた。クルー・デーンは、ラーメン屋の電話番号をメモした"),
+ S("ploy","pout","…で、誰が言うの"),
+ N("リンが入ってきて、そのページを見て、四秒半、動かなかった"),
+ S("rin","flustered","このページは… 書きおわっていたんです。真っ白で、完成でした"),
+ Q(["「消すの、手伝うよ」",S("rin","flustered","消さなくていいです。…あの真っ白なページは、一平方センチずつ、覚えてますから")],
+   ["次のページをめくって、ペンを返す",N("リンはペンを受け取り、新しいページをしばらく見て、何も書かずに手帳を閉じた"),S("rin","happy","このページも、空けておきます。あなたが空いている日のために")]),
+ N("その夜、リンはクルー・デーンが書いたラーメン屋の番号に電話した。二人ぶんの席を、予約した")]);
+fevCard("fev_val_ploy","val","ploy","SR","受け取って","ssr_val_ploy","valstage",0,"プロイは「ジムから」と言った。でも、ふたの裏にはあなたの名前",[
+ N("バレンタインの夜。プロイは箱を差し出して、ジムからだと言った。でも、ふたの裏にはあなたの名前があった",{bg:"kitchen"}),
+ N("翌朝、リンが朝食のテーブルでジムの帳簿を開いた"),
+ S("rin","happy","昨夜ジムから配ったもの、どの項目につければいいでしょう。申請書が見つかりません"),
+ S("ploy","pout","…書かなくていいから"),
+ S("kati","surprised","ジムから配ったんですか！？ わたし、もらってません！"),
+ S("mali","happy","マリももらってません～"),
+ S("fah","surprised","ファーももらってない！何箱あったの！"),
+ N("プロイは同じひとくちを、ずいぶん長いこと噛んでいた"),
+ Q(["「一箱だけ。もう終わった」",N("全員がいっせいにあなたを見て、それからいっせいにプロイを見た"),S("ploy","flustered","…いいから食べて")],
+   ["黙ってご飯を食べる",N("テーブルの下で、足が一度、あなたの足をつついた。お礼か、脅しか、どちらかだ")]),
+ N("その日の昼前、冷蔵庫にチョコの箱が四つ増えていた。紙には「ジムから」。同じ筆跡だ"),
+ S("ploy","flustered","これで帳簿につけられるでしょう。…でも、その四つのふたの裏には、名前はないから")]);
+fevCard("fev_val_fah","val","fah","SR","最後のひとつ","ssr_val_fah","valstage",0,"チョコの大食い勝負、ファーの圧勝だった。最後の一粒で、わざと負けるまでは",[
+ N("バレンタインの夜。ファーはチョコの早食いで圧勝していたのに、最後の一個で負けを認めた",{bg:"dorm_room"}),
+ N("翌朝、彼女はお腹をこわした"),
+ S("fah","sad","ねえ… ファー、もうだめ… カティに伝えて… ファーの卵焼き、さわるなって…"),
+ N("リンが胃薬を枕元に置いた。糖分のグラフも一枚。線は、紙の外へ突き抜けている"),
+ N("毛布を替えていたら、チョコの包み紙で折った象がフードから落ちた。もう一匹。また一匹"),
+ S("fah","flustered","見ないで！…ただのゴミ！ひまつぶしに折っただけ！"),
+ Q(["「何も取っておかないんじゃなかったの」",S("fah","flustered","だってぺったんこだし！ポケットに入るし！数に入らないの！")],
+   ["象をベッドの横に並べてあげる",N("十二匹が一列に並んだ。最後の一匹だけ、いちばんきれいに折ってある"),S("fah","flustered","…それは、ファーが負けたときの一個")]),
+ N("午後には、ファーはけろりと治っていた。そして小さな缶をひとつ買ってきた"),
+ S("fah","happy","象を入れるの！どこ行くときも片手で持てるし。…もう片方の手は空いてるよ。言っただけ")]);}
 /* cardOpen() in story.js keeps them out of sight until the event is open or the card is owned */
 /* Tani's two festival suits hang in her own wardrobe */
 Object.assign(TANI_FITS,{dino:{n:"恐竜",own:()=>typeof G!=="undefined"&&!!(G&&G.ev&&G.ev.kid&&G.ev.kid.tani),pic:"npc_tani_dino",face:"npc_tani_dino_face",sheet:"tani_dino_sheet.webp",say:"二着買うと安いと言われたのだ。わらわは別に欲しくなかったぞ"},

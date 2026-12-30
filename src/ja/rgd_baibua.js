@@ -1,7 +1,7 @@
 /* v1.91.235 (Man): ใบบัว — the girl who apologises before every elbow learns to take her own space:
    her father's little camp, the tin-jok she embroiders slowly on purpose, the camera she hides from, her mother at the spa,
    Kati and the Tha Sao line they share, and the erased line in her first letter. Northern speech (เจ้า · บ่ · เน้อ · จะใด). */
-{const c="baibua",B=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),K=(f,t)=>({n:"kati",f,l:"casual",t});
+{const c="baibua",B=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),K=(f,t)=>({n:"kati",f,l:"casual",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 rgdRegister(c,{
  chats:[
   {id:"bbd_sorry",x:[
@@ -215,5 +215,11 @@ rgdRegister(c,{
   rgd_bb_n:{r:"N",t:"謝る代わりに、ありがとう",hint:"バイブアの第一章を読む",bg:"camp",need:G=>!!G.seen.rgd_baibua_ms_0,steps:[N("バイブアのサンドバッグに、小さな紙の札が貼ってある。カティの字で「すみません ＝ 0回 / ありがとう ＝ 無制限」"),B("flustered","カティが書いたんです …怖くて、はがせません"),B("happy","今日はありがとうを二十三回、すみませんを一回 …その一回は、本当にデーンおばさんの足を踏んじゃったので")]},
   rgd_bb_r1:{r:"R",t:"ブア・ターサオジム",hint:"バイブアの父の小さなジムへ帰る",bg:"camp_buatasao",need:G=>!!G.seen.rgd_baibua_ms_1,steps:[N("「ブア・ターサオジム」の木の看板が、ピンク色に塗り直された。リングのロープは四方ともぴんと張り、毎月最初の土曜を待つ子どもが七人、列に並んでいる"),B("happy","三人が七人になりました …いちばん小さい子、左で蹴れるようになったんですよ")]},
   rgd_bb_r2:{r:"R",t:"目をそらさない表紙",hint:"バイブアがムエタイ雑誌の表紙を撮る",bg:"tvstudio",need:G=>!!G.seen.rgd_baibua_ms_3,steps:[N("市場の売店に、ムエタイの雑誌がずらりと並んでいる。表紙はピンクのパンツのバイブア。大きな笑顔ではないけれど、誰からも目をそらしていない"),B("flustered","…この売店の前を通るたびに、私、うつむいちゃうんです。でも、表紙の人はもう、うつむいてません")]},
-  rgd_bb_sr:{r:"SR",t:"ターサオの二つの流れ",hint:"ターサオ師範の祠での、バイブアとカティ",bg:"tasao_shrine",need:G=>!!G.seen.rgd_baibua_ms_5,steps:[N("バイブアの部屋の棚に、写真が二枚並んでいる。古いほうは白黒。若い男二人が肩を組んでいる。新しいほうはカラー。同じ姿勢で肩を組む、二人の女の子"),K("happy","五十年たって、同じポーズです！"),B("happy","…今回は、カメラから逃げませんでした")]},
-  rgd_bb_ssr:{r:"SSR",t:"水面に咲く蓮",hint:"バイブアの最終章",bg:"night_north",need:G=>!!G.seen.rgd_baibua_ms_6,steps:[N("端まで刺したティーンチョックの布。水面から顔を出した蓮の柄に、真ん中の曲がった一針。手首で、最初の小さな布の隣に結ばれている"),B("happy","蓮は水から出て、咲くんです。咲くことを、誰にも謝らなくていい"),B("flustered","…咲くまで待っててくれて、ありがとうございます")]}}});}
+  rgd_bb_sr:{rev:1,r:"SR",t:"ターサオの二つの流れ",hint:"ターサオ師範の祠での、バイブアとカティ",bg:"tasao_shrine",need:G=>!!G.seen.rgd_baibua_ms_5,steps:[N("バイブアの部屋の棚に、写真が二枚並んでいる。古いほうは白黒。若い男二人が肩を組んでいる。新しいほうはカラー。同じ姿勢で肩を組む、二人の女の子"),K("happy","五十年たって、同じポーズです！"),
+   N("この一枚までに、リンは十七回シャッターを押した"),B("flustered","一枚目は目をつぶって、二枚目はカメラに謝って、三枚目は三脚が倒れて、また謝りました"),K("happy","九枚目は、わたしが首を強く抱きすぎて。そしたらバイブアが肘で返してきました！"),B("flustered","肘が勝手に出たんです！"),
+   N("十七枚目は、誰もポーズをとっていない。二人は肩を組んで、九枚目のことで笑っていた"),B("happy","…今回は、カメラから逃げませんでした")]},
+  rgd_bb_ssr:{rev:1,r:"SSR",t:"水面に咲く蓮",hint:"バイブアの最終章",bg:"night_north",need:G=>!!G.seen.rgd_baibua_ms_6,steps:[N("夜八時。バイブアが、織りあがったティーンチョックの布をベランダに広げた。去年の雨季から織りつづけて、たった今できあがった"),B("happy","水から出た蓮、花びらが全部そろいました …でも、曲がった一針が、まんなかにあるんです"),
+   N("彼女が指をさす。じっと見て、やっとわかった。糸一本ぶんだけ、曲がっている"),B("flustered","前なら、一列ぜんぶほどいて織り直してました。布にも謝って"),
+   Q(["「その一針、いつ曲がったの」",B("flustered","初めて、誰にも謝らないで勝った夜です。手が震えてて …だから、残しておきたくて")],["「このままでいいよ」",B("happy","わたしも、このままにしようと思ってました。池の蓮だって、まんまるの花なんてないですから")]),
+   N("彼女はその一針から余った糸を引き出し、あなたの手首に結んだ。最初の小さな布の、となりに"),B("happy","蓮は水から出て、咲くんです。咲くことを、誰にも謝らなくていい"),B("flustered","…咲くまで待っててくれて、ありがとうございます"),
+   N("下からカティの声。物干し竿を持っていったのは誰ですか、と。バイブアは謝ろうと口を開けて、かわりに笑った")]}}});}

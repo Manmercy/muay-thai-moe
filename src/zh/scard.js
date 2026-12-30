@@ -21,7 +21,7 @@ const SC_THEME={
   tani:{tr:["speed","kick","foot"],fk:"evade",txt:"闪避"}, /* v1.91.249: Nang Tani — hard to pin down */ /* v1.91.249: Kru Daeng — basics and a second wind */
   team:{tr:null,half:1,fk:"regen",txt:"恢复"}};
 const SC_FKNAME={crit:"暴击",evade:"闪避",ctr:"反击",clutch:"体力低时命中提高",regen:"恢复",corner:"场角指示"};
-const scTeam=id=>/team/.test(id);
+const scTeam=id=>/team/.test(id)||!!(typeof CARDS!=="undefined"&&CARDS[id]&&CARDS[id].tm); /* v1.91.594: tm:1 = a picture of the whole camp whose id says nothing of it */
 /* v1.91.177 (Man): shipped dark — off for players until Man says so. Preview: open the game with #sc=1 (#sc=0 turns it back off). To launch, make this return true. */
 function scOn(){return !(typeof G!=="undefined"&&G&&G.casual)&&(typeof featOn!=="function"||featOn("cards"));} /* v1.91.344 (Man, 7 Dec): training cards are open to everyone · v1.91.418: not in Quick Mode */
 function scTheme(id){const C=CARDS[id];if(!C||scTeam(id))return SC_THEME.team;return SC_THEME[C.c]||(typeof REQ_ALIAS!=="undefined"&&SC_THEME[REQ_ALIAS[C.c]])||SC_THEME.team;}

@@ -1,7 +1,7 @@
 /* v1.91.235 (Man): ใบบัว — the girl who apologises before every elbow learns to take her own space:
    her father's little camp, the tin-jok she embroiders slowly on purpose, the camera she hides from, her mother at the spa,
    Kati and the Tha Sao line they share, and the erased line in her first letter. Northern speech (เจ้า · บ่ · เน้อ · จะใด). */
-{const c="baibua",B=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),K=(f,t)=>({n:"kati",f,l:"casual",t});
+{const c="baibua",B=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),K=(f,t)=>({n:"kati",f,l:"casual",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 rgdRegister(c,{
  chats:[
   {id:"bbd_sorry",x:[
@@ -215,5 +215,11 @@ rgdRegister(c,{
   rgd_bb_n:{r:"N",t:"用谢谢代替道歉",hint:"阅读拜布第一章",bg:"camp",need:G=>!!G.seen.rgd_baibua_ms_0,steps:[N("拜布的沙袋上贴着一张小纸牌，是卡蒂的字迹：“对不起 = 0次 / 谢谢 = 无限次”"),B("flustered","是卡蒂写的……我不敢撕下来"),B("happy","今天谢谢说了二十三次，对不起一次……那次是我真的踩到阿丹姨的脚")]},
   rgd_bb_r1:{r:"R",t:"莲花他绍拳馆",hint:"回到拜布爸爸的小拳馆",bg:"camp_buatasao",need:G=>!!G.seen.rgd_baibua_ms_1,steps:[N("“莲花他绍拳馆”的木招牌重新漆成粉红色，擂台四边的绳子都绷紧了，七个孩子排队等着每个月第一个星期六"),B("happy","从三个变成七个了……最小的那个，会踢左脚了")]},
   rgd_bb_r2:{r:"R",t:"不躲避目光的封面",hint:"拜布拍泰拳杂志封面",bg:"tvstudio",need:G=>!!G.seen.rgd_baibua_ms_3,steps:[N("市场口的书报摊上，泰拳杂志排成一排，封面是穿粉红色战服的拜布，没有灿烂地笑，却也不躲避任何人的目光"),B("flustered","……每次经过这个摊子，我都低着头，可是封面上那个人，已经不低头了")]},
-  rgd_bb_sr:{r:"SR",t:"两支他绍流",hint:"他绍师傅祠的拜布和卡蒂",bg:"tasao_shrine",need:G=>!!G.seen.rgd_baibua_ms_5,steps:[N("拜布房间的架子上并排放着两张照片，旧的那张黑白，两个年轻人勾肩搭背，新的那张彩色，两个女孩摆着同样的姿势"),K("happy","五十年后，姿势一模一样！"),B("happy","……这次我没有躲镜头")]},
-  rgd_bb_ssr:{r:"SSR",t:"出水莲花",hint:"拜布最终章",bg:"night_north",need:G=>!!G.seen.rgd_baibua_ms_6,steps:[N("绣满的提花布，莲花出水的花纹，正中央有一针歪歪的，系在手腕上，挨着最初那块小布"),B("happy","莲花出了水就会开，开花，不用跟任何人道歉"),B("flustered","……谢谢你等它开花")]}}});}
+  rgd_bb_sr:{rev:1,r:"SR",t:"两支他绍流",hint:"他绍师傅祠的拜布和卡蒂",bg:"tasao_shrine",need:G=>!!G.seen.rgd_baibua_ms_5,steps:[N("拜布房间的架子上并排放着两张照片，旧的那张黑白，两个年轻人勾肩搭背，新的那张彩色，两个女孩摆着同样的姿势"),K("happy","五十年后，姿势一模一样！"),
+   N("为了这一张，琳按了十七次快门"),B("flustered","第一张我闭眼，第二张我跟相机道歉，第三张脚架倒了，我又道了一次歉"),K("happy","第九张我勾得太紧了，拜布就用手肘还我！"),B("flustered","是手肘自己出去的！"),
+   N("第十七张没有人摆姿势，两个人勾着脖子，正在笑第九张的事"),B("happy","……这次我没有躲镜头")]},
+  rgd_bb_ssr:{rev:1,r:"SSR",t:"出水莲花",hint:"拜布最终章",bg:"night_north",need:G=>!!G.seen.rgd_baibua_ms_6,steps:[N("晚上八点，拜布在阳台上摊开整块提花布，从去年雨季织到现在，刚刚才完成"),B("happy","出水的莲花，每一瓣都织好了……只是有一针歪了，就在正中间"),
+   N("她指给你看，要盯好久才看得出来，只歪了一根线"),B("flustered","以前的话，我会整排拆掉重织，还要跟布道歉"),
+   Q(["“那一针是什么时候歪的”",B("flustered","是我第一次没跟任何人道歉就赢了的那晚，手一直抖……所以想留着")],["“就这样留着吧”",B("happy","我也想就这样留着，池子里的莲花，也没有哪一朵是正圆的")]),
+   N("她抽出那一针的线头，系在你手腕上，挨着最初那块小布"),B("happy","莲花出了水就会开，开花，不用跟任何人道歉"),B("flustered","……谢谢你等它开花"),
+   N("楼下传来卡蒂的喊声，问谁把晾衣杆拿走了。拜布张嘴想道歉，结果笑了出来")]}}});}

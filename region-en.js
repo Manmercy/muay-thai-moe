@@ -3977,7 +3977,7 @@ function rgdRegister(c,D){
 /* v1.91.235 (Man): ใบบัว — the girl who apologises before every elbow learns to take her own space:
    her father's little camp, the tin-jok she embroiders slowly on purpose, the camera she hides from, her mother at the spa,
    Kati and the Tha Sao line they share, and the erased line in her first letter. Northern speech (เจ้า · บ่ · เน้อ · จะใด). */
-{const c="baibua",B=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),K=(f,t)=>({n:"kati",f,l:"casual",t});
+{const c="baibua",B=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),K=(f,t)=>({n:"kati",f,l:"casual",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 rgdRegister(c,{
  chats:[
   {id:"bbd_sorry",x:[
@@ -4191,14 +4191,20 @@ rgdRegister(c,{
   rgd_bb_n:{r:"N",t:"Thank You Instead of Sorry",hint:"Read Baibua's first chapter",bg:"camp",need:G=>!!G.seen.rgd_baibua_ms_0,steps:[N("A small paper note taped to Baibua's heavy bag, in Kati's handwriting: 'Sorry = 0 times / Thank you = unlimited'"),B("flustered","Kati wrote it… I don't dare take it down."),B("happy","Today I said thank you twenty-three times and sorry once… and that one time I really did step on Auntie Daeng's foot.")]},
   rgd_bb_r1:{r:"R",t:"Bua Tha Sao Camp",hint:"Return to Baibua's father's little camp",bg:"camp_buatasao",need:G=>!!G.seen.rgd_baibua_ms_1,steps:[N("The wooden sign 'Bua Tha Sao Camp', freshly painted pink. Ropes taut on all four sides. Seven kids lined up for the first Saturday of the month."),B("happy","From three kids to seven… and the littlest one can kick with her left now.")]},
   rgd_bb_r2:{r:"R",t:"The Cover That Doesn't Look Away",hint:"Baibua shoots a magazine cover",bg:"tvstudio",need:G=>!!G.seen.rgd_baibua_ms_3,steps:[N("Boxing magazines lined up at the market stall. On the cover, Baibua in pink — not smiling widely, but not looking away from anyone."),B("flustered","…Whenever I pass this stall I look at the ground. But the girl on the cover doesn't anymore.")]},
-  rgd_bb_sr:{r:"SR",t:"Two Tha Sao Lines",hint:"Baibua and Kati at the Tha Sao shrine",bg:"tasao_shrine",need:G=>!!G.seen.rgd_baibua_ms_5,steps:[N("Two photos side by side on the shelf in Baibua's room: an old black-and-white one of two young men with arms around each other, and a new colour one of two girls in the same pose."),K("happy","Fifty years later — the exact same pose!"),B("happy","…This time I didn't hide from the camera.")]},
-  rgd_bb_ssr:{r:"SSR",t:"The Lotus Rises",hint:"Baibua's last chapter",bg:"night_north",need:G=>!!G.seen.rgd_baibua_ms_6,steps:[N("A finished tin-jok cloth, a lotus rising from the water, with one crooked stitch in the middle — tied around your wrist beside the first small one."),B("happy","The lotus has risen above the water and bloomed. It doesn't have to apologise to anyone for blooming."),B("flustered","…Thank you for waiting for it to bloom, okay?")]}}});}
+  rgd_bb_sr:{rev:1,r:"SR",t:"Two Tha Sao Lines",hint:"Baibua and Kati at the Tha Sao shrine",bg:"tasao_shrine",need:G=>!!G.seen.rgd_baibua_ms_5,steps:[N("Two photos side by side on the shelf in Baibua's room: an old black-and-white one of two young men with arms around each other, and a new colour one of two girls in the same pose."),K("happy","Fifty years later — the exact same pose!"),
+   N("It took Rin seventeen tries to get this one."),B("flustered","In the first one I blinked. In the second I said sorry to the camera. In the third the tripod fell over, so I said sorry again, jao."),K("happy","In the ninth I hugged her neck a bit too tight. So she elbowed me!"),B("flustered","The elbow went by itself, jao!"),
+   N("For the seventeenth nobody posed. They had their arms round each other's necks, laughing about the ninth."),B("happy","…This time I didn't hide from the camera.")]},
+  rgd_bb_ssr:{rev:1,r:"SSR",t:"The Lotus Rises",hint:"Baibua's last chapter",bg:"night_north",need:G=>!!G.seen.rgd_baibua_ms_6,steps:[N("Eight in the evening. Baibua spreads the finished tin-jok cloth out on the balcony. She began it in last year's rains, and it was done only a moment ago."),B("happy","The lotus is out of the water, every petal of it, jao. …But there's one crooked stitch, right in the middle."),
+   N("She points. You have to stare a long time to see it. It's off by a single thread."),B("flustered","I used to unpick the whole row and do it over. And apologise to the cloth, jao."),
+   Q(["“When did that stitch go crooked?”",B("flustered","The night I first won without saying sorry to anyone, jao. My hands were shaking. …So I want to keep it.")],["“Leave it just like that.”",B("happy","I thought I'd leave it too, jao. No lotus in the pond is perfectly round either.")]),
+   N("She pulls loose the thread end from that stitch and ties it round your wrist, beside the first small cloth."),B("happy","The lotus has risen above the water and bloomed. It doesn't have to apologise to anyone for blooming."),B("flustered","…Thank you for waiting for it to bloom, okay?"),
+   N("Down below, Kati shouts to ask who took the washing pole. Baibua opens her mouth to say sorry, and laughs instead.")]}}});}
 
 /* v1.91.235 (Man): ทับทิม — the loud one who can't stand silence or eating alone. Her arc: why the table matters
    (the year her father stopped eating with her after she chose kicks over his punches), her two big brothers, sitting in silence,
    Ploy and the Korat line, her little brother's law degree, her father's phin, and a mo lam stage at Phimai.
    Isan speech (ข้อย · เด้อ · บ่ · อีหลี · คัก · ม่วน). */
-{const c="tabtim",T=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),P=(f,t)=>({n:"ploy",f,l:"casual",t}),D=t=>({n:"npc",who:"Tabtim's father",t});
+{const c="tabtim",T=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),P=(f,t)=>({n:"ploy",f,l:"casual",t}),D=t=>({n:"npc",who:"Tabtim's father",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 rgdRegister(c,{
  chats:[
   {id:"ttd_alone",x:[
@@ -4403,13 +4409,18 @@ rgdRegister(c,{
   rgd_tt_n:{r:"N",t:"Rule 1 of This Table",hint:"Read Tabtim's first chapter",bg:"kitchen",need:G=>!!G.seen.rgd_tabtim_ms_0,steps:[N("A sheet of paper taped to the head of the camp's long table, in Kru Daeng's writing: 'Rule 1 of this table: Nobody eats alone.'"),T("happy","I laminated it! Rain won't ruin it!")]},
   rgd_tt_r1:{r:"R",t:"Two Big Brothers",hint:"Tabtim steps into the ring with Nil at Phimai",bg:"camp_phimai",need:G=>!!G.seen.rgd_tabtim_ms_1,steps:[N("Brothers Phet and Nil flank Tabtim in front of the Phimai heavy-hitters' ring, each raising a fist; Tabtim raises a foot instead."),T("happy","Two punchers and one kicker… our family's full recipe!")]},
   rgd_tt_r2:{r:"R",t:"Ten Minutes at Phimai",hint:"Tabtim sits in silence at Phimai",bg:"khmer",need:G=>!!G.seen.rgd_tabtim_ms_2,steps:[N("First light slips through the stone doorway. Tabtim sits still on the steps — no music, no sound, only dried tear tracks on her cheeks."),T("flustered","…Don't tell anyone I can be quiet. It'll ruin my reputation.")]},
-  rgd_tt_sr:{r:"SR",t:"Two Korat Girls",hint:"Tabtim and Ploy share meatballs",bg:"camp",need:G=>!!G.seen.rgd_tabtim_ms_3,steps:[N("A corner of the training yard. Ploy and Tabtim lean on the same post, a meatball skewer each. Ploy is laughing; Tabtim is telling the same joke for the fifth time."),P("happy","…Fifth time. Still terrible."),T("happy","But Ploy laughs every time!")]},
-  rgd_tt_ssr:{r:"SSR",t:"Mo Lam on the Phimai Stage",hint:"Tabtim's last chapter",bg:"fair_fest",need:G=>!!G.seen.rgd_tabtim_ms_6,steps:[N("The mo lam stage beside the Phimai stone sanctuary. Tabtim performs the wai khru in Korat style to her father's phin, her two big brothers on drums, the whole crowd watching in silence."),T("happy","The whole festival went silent, but I wasn't scared at all… because I knew everyone was listening."),T("flustered","Tonight the whole family eats together! Nobody eats alone!")]}}});}
+  rgd_tt_sr:{rev:1,r:"SR",t:"Two Korat Girls",hint:"Tabtim and Ploy share meatballs",bg:"camp",need:G=>!!G.seen.rgd_tabtim_ms_3,steps:[N("A corner of the training yard. Ploy and Tabtim lean on the same post, a meatball skewer each. Tabtim is about to tell the same joke for the fifth time."),T("happy","Which boxer never goes hungry!"),P("pout","…The one who gets served every fight."),T("happy","Right! You remember it now!"),
+   N("Ploy bites her meatball a little too fast. Her shoulders start to shake, and then she's laughing with her mouth still full."),P("happy","…Fifth time. Still terrible."),T("happy","But Ploy laughs every time!"),
+   N("That night, before lights out, Mali heard Ploy through the wall, asking Fah which boxer never goes hungry.")]},
+  rgd_tt_ssr:{rev:1,r:"SSR",t:"Mo Lam on the Phimai Stage",hint:"Tabtim's last chapter",bg:"fair_fest",need:G=>!!G.seen.rgd_tabtim_ms_6,steps:[N("Backstage at the mo lam by the Phimai sanctuary, Tabtim hasn't said a word for ten minutes. The bandleader has come to check on her twice. He thinks she's ill."),T("flustered","I've talked my whole life. But I've never had a thousand people stop to listen at once."),
+   Q(["“If you forget the steps, tell the joke.”",T("happy","The one about getting served? …No, no, everyone would go home.")],["Hand her a meatball skewer",N("Tabtim finishes it in three bites and hands back the stick with great dignity."),T("happy","Now I've got power!")]),
+   N("Her father's phin begins. Tabtim steps out into the light and performs the wai khru in Korat style, her two brothers on the drums. The whole crowd watches in silence."),T("happy","The whole festival went silent, but I wasn't scared at all… because I knew everyone was listening."),
+   N("For the last pose she holds one leg in the air. Nobody dares breathe. And then her stomach growls, out of all four speakers."),N("One second of silence. Then the whole crowd laughs at once, and Tabtim laughs loudest."),T("flustered","Tonight the whole festival eats together! Nobody eats alone!")]}}});}
 
 /* v1.91.235 (Man): ชบา — few words, fixes things that aren't broken. Her arc: why she fixes everything (she couldn't fix her
    brother), saying "tired" for the first time in ten years, a stray cat she keeps instead of fixing, her brother walking to her
    fight, a twelfth letter, the sea she secretly fears, and a fight for herself. Southern speech, terse (ม่าย · หรอย · แหลง · ฉาน). */
-{const c="chaba",S=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),M=(f,t)=>({n:"mali",f,l:"casual",t}),BR=t=>({n:"npc",who:"Chaba's brother",t});
+{const c="chaba",S=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),M=(f,t)=>({n:"mali",f,l:"casual",t}),BR=t=>({n:"npc",who:"Chaba's brother",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 rgdRegister(c,{
  chats:[
   {id:"cbd_fix",x:[
@@ -4610,14 +4621,18 @@ rgdRegister(c,{
   rgd_cb_n:{r:"N",t:"The Fence That Doesn't Wobble",hint:"Read Chaba's first chapter",bg:"camp_day",need:G=>!!G.seen.rgd_chaba_ms_0,steps:[N("The fence behind the camp has a small note taped to it in Chaba's writing: 'Don't fix. Not until it really breaks.'"),S("flustered","…Mali already took a photo and sent it to the whole camp.")]},
   rgd_cb_r1:{r:"R",t:"Tired",hint:"Chaba says \"tired\" for the first time",bg:"backstage",need:G=>!!G.seen.rgd_chaba_ms_1,steps:[N("The locker room after the fight. Chaba asleep against your shoulder, her right hand wrap only half undone."),S("flustered","…No photos.")]},
   rgd_cb_r2:{r:"R",t:"A Cat Named Som",hint:"Chaba adopts the stray cat",bg:"camp",need:G=>!!G.seen.rgd_chaba_ms_2,steps:[N("A calico cat with a slight limp in her back leg sleeps on Chaba's lap on the dorm balcony. She hasn't moved for an hour."),S("happy","…Som's asleep. Don't wake her.")]},
-  rgd_cb_sr:{r:"SR",t:"Thirty Steps",hint:"Chaba's brother walks to watch her fight",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_3,steps:[N("The walkway from the stadium door to the front row. Chaba's brother walks on crutches; at step thirty he turns and gives his sister in the ring a thumbs-up."),BR("Thirty steps! I counted them myself!"),S("happy","…I counted too.")]},
-  rgd_cb_ssr:{r:"SSR",t:"Chaba Fights for Chaba",hint:"Chaba's last chapter",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_6,steps:[N("The final bell. Chaba raises her hand and looks up at the stadium roof, smiling wider than anyone has ever seen. Her brother leans on his crutches against the red corner ropes."),S("happy","…This time, I fought for me."),BR("See! My sister can smile!")]}}});}
+  rgd_cb_sr:{rev:1,r:"SR",t:"Thirty Steps",hint:"Chaba's brother walks to watch her fight",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_3,steps:[N("The walkway from the stadium door to the front row. Chaba's brother walks on crutches; at step thirty he turns and gives his sister in the ring a thumbs-up."),BR("Thirty steps! I counted them myself!"),S("happy","…I counted too."),BR("You're in the ring! Your opponent's standing right in front of you!"),
+   N("Her opponent nods. She was counting too."),N("The first bell rings a minute late. Nobody in the stadium says a word to the referee."),N("After the fight the two of them walk back the same way. Chaba goes at half her usual speed."),BR("You won, didn't you? Why so slow?"),S("flustered","…I'm counting.")]},
+  rgd_cb_ssr:{rev:1,r:"SSR",t:"Chaba Fights for Chaba",hint:"Chaba's last chapter",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_6,steps:[N("Before the last round Kru Daeng asks Chaba what he asks at every fight: who is this one for?"),N("For her brother, for her father, for the boat: she has given all those answers already. Tonight she thinks until the bottle is empty."),S("flustered","…I'll think in the ring."),{n:"coach",t:"Fine! But don't think too long, she's hitting you out there!"},
+   N("The final bell. Chaba raises her hand and looks up at the stadium roof, smiling wider than anyone has ever seen. Her brother leans on his crutches against the red corner ropes."),S("happy","…This time, I fought for me."),BR("See! My sister can smile!"),
+   Q(["“And what did you say to yourself?”",S("happy","…I said, thank you. …And, hungry.")],["Give her a thumbs-up",N("Chaba gives a thumbs-up back, but with the glove on it looks like a fist. The whole front row ducks."),S("flustered","…No. That was praise.")]),
+   N("That night, in Kru Daeng's notebook, the “Fighting for” column has a new answer next to Chaba's name. It is underlined twice.")]}}});}
 
 /* v1.91.235 (Man): อลิเซีย — famous for her face, works harder than anyone so people remember her fists. Her arc: four hundred
    unposted 2 a.m. clips, the torn hand wraps from the Lopburi market, firing the manager who told her to smile, Rin and the Lopburi
    line, her mother's own unfinished dream, smiling only when she means it, and a channel of her own: "fists, not face".
    Polite central Thai, slipping into English when flustered. */
-{const c="alicia",A=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),R=(f,t)=>({n:"rin",f,t}),MOM=t=>({n:"npc",who:"Alicia's mother",t});
+{const c="alicia",A=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),R=(f,t)=>({n:"rin",f,t}),MOM=t=>({n:"npc",who:"Alicia's mother",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 rgdRegister(c,{
  chats:[
   {id:"ald_clips",x:[
@@ -4824,8 +4839,13 @@ rgdRegister(c,{
   rgd_al_n:{r:"N",t:"Clip No. 418",hint:"Read Alicia's first chapter",bg:"dorm_room",need:G=>!!G.seen.rgd_alicia_ms_0,steps:[N("A laptop screen at three a.m. A thirty-second low-kick clip, shares climbing nonstop. Top comment: 'Watch the hips.'"),A("happy","…The first comment about my kick. I screenshotted it.")]},
   rgd_al_r1:{r:"R",t:"Fifty-Six Coins",hint:"Alicia returns to Uncle Mat's gym in Lopburi",bg:"lopburi_monkeys",need:G=>!!G.seen.rgd_alicia_ms_1,steps:[N("A brittle receipt in a small frame on Alicia's wall: 'Hand wraps, 1 pair, 280 baht. Buyer: the girl singing by the monkey stall.'"),A("happy","Uncle Mat gave it to me. He said he'd kept it long enough.")]},
   rgd_al_r2:{r:"R",t:"The Red Pen",hint:"Alicia takes charge of her own schedule",bg:"cafe",need:G=>!!G.seen.rgd_alicia_ms_2,steps:[N("Next month's schedule is covered in red. Photo-shoot days are crossed out and 'TRAINING' written over them in Alicia's right-slanting hand."),A("flustered","…This pen's almost out of ink. I use it a lot.")]},
-  rgd_al_sr:{r:"SR",t:"The Alicia Variable",hint:"Alicia and Rin design a move together in Lopburi",bg:"lopburi_monkeys",need:G=>!!G.seen.rgd_alicia_ms_3,steps:[N("Uncle Mat's gym. Rin writes figures on the whiteboard; Alicia erases the last number and draws a monkey instead. Ten kids laugh."),R("pout","…The remaining twenty-seven percent."),A("happy","It's the Lopburi monkey!")]},
-  rgd_al_ssr:{r:"SSR",t:"Fists, Not Face",hint:"Alicia's last chapter",bg:"rooftop",need:G=>!!G.seen.rgd_alicia_ms_6,steps:[N("The camp rooftop. One camera on a tripod. Alicia is wrapping her hands for it, the old half-torn wraps on the table beside her. She looks up past the camera and smiles — a real one."),A("happy","This channel is called 'Fists, Not Face'… that smile doesn't count. That one was for the person behind the camera.")]}}});}
+  rgd_al_sr:{rev:1,r:"SR",t:"The Alicia Variable",hint:"Alicia and Rin design a move together in Lopburi",bg:"lopburi_monkeys",need:G=>!!G.seen.rgd_alicia_ms_3,steps:[N("Uncle Mat's gym. Rin writes figures on the whiteboard; Alicia erases the last number and draws a monkey instead. Ten kids laugh."),R("pout","…The remaining twenty-seven percent."),A("happy","It's the Lopburi monkey!"),R("pout","A monkey is not a variable."),
+   N("A monkey hops in through the window, takes the marker out of Rin's hand, and leaves the way it came."),N("Rin looks at the window for a long time, takes out her spare pen, and writes “Monkey” in the last box."),A("happy","Science wins!"),
+   R("flustered","…Seventy-three per cent is the plan. The rest is monkey. Write that down, everyone."),N("In her next fight Alicia won with a move that wasn't in the plan. Rin filed it under the name “Monkey”.")]},
+  rgd_al_ssr:{rev:1,r:"SSR",t:"Fists, Not Face",hint:"Alicia's last chapter",bg:"rooftop",need:G=>!!G.seen.rgd_alicia_ms_6,steps:[N("Evening on the camp roof. Alicia has set up the camera herself. No crew, no lights. Take one is gone because she forgot to press record."),A("flustered","…Eighteen minutes. I was really good, too."),N("In take two the neighbour's rooster crowed. In take three she blew the camera a kiss out of habit, and deleted it on the spot."),
+   Q(["“You don't have to talk. Just wrap your hands.”",A("flustered","Just wrap my hands… nobody's going to watch that."),N("She says that, but her hands have already begun.")],["Go and stand behind the camera",A("happy","Right there. Then I'll know where to look.")]),
+   N("Take four. Alicia wraps her hands for the camera, the old half-torn wraps beside her. She looks up past the lens and smiles. A real one."),A("happy","This channel is called 'Fists, Not Face'… that smile doesn't count. That one was for the person behind the camera."),
+   N("Nineteen people watched it that first night, seven of them from the camp. The first comment said, “Wrapped a finger too loose.” Signed, Uncle Mat."),N("Alicia reads it and smiles wider than she did at a million views.")]}}});}
 
 /* v1.91.263 (Man): each regional champion gets as many cards as Pailin and Baiyok (17). Eleven more for each, all from
    ordinary days at our camp once she trains with us. They are rg cards, so they stay hidden until the regional chapter is open. */
@@ -4903,12 +4923,13 @@ add2(c,{
   B("happy","This spot is the tightest. Just a little longer."),
   N("Tabtim slaps the mat, laughing through tears. Baibua keeps her polite smile, and her thumbs don't give a millimetre."),
   G5("tabtim","happy","...Can you come again tomorrow? My leg feels like it isn't even mine.")]},
- rgd2_bb_ssr:{r:"SSR",t:"The Elbow That Doesn't Apologise",hint:"Date Baibua for a year",bg:"ring",need:sn("rgd_baibua_ann_52"),steps:[
+ rgd2_bb_ssr:{rev:1,r:"SSR",t:"The Elbow That Doesn't Apologise",hint:"Date Baibua for a year",bg:"ring",need:sn("rgd_baibua_ann_52"),steps:[
   N("The anniversary fight, round three. Baibua's counter elbow lands on the chin right on time. Her opponent staggers into the ropes."),
   N("The whole camp holds its breath at ringside, waiting to see if she'll raise her hand to apologise like always."),
   N("Baibua doesn't raise her hand. She steps back into her guard, waits for her opponent to come back, and nods once."),
   B("happy","…I'll apologise once, after the fight. During the fight I'll go all out, the way she goes all out at me."),
-  B("flustered","Last year I couldn't. …This year I can, because someone sits by the ring who never once made me apologise.")]}});}
+  B("flustered","Last year I couldn't. …This year I can, because someone sits by the ring who never once made me apologise."),
+  N("When the fight is over Baibua spends two whole minutes apologising to her opponent. The woman walks into the changing room, and Baibua follows her in, still apologising."),{choice:[{t:"“Is that everyone?”",then:[B("flustered","There's still the referee, and the corner post, jao. I leaned on it a bit hard.")]},{t:"Hand her some water",then:[B("happy","Thank you, jao. …I don't have to wait till after the fight for that one.")]}]},N("That night her opponent sent a message: “Beautiful elbow. Thank you for not holding back.” Baibua hugged her phone all night.")]}});}
 
 /* ---------- ทับทิม ---------- */
 {const c="tabtim",T=(f,t)=>G5(c,f,t);
@@ -4976,12 +4997,13 @@ add2(c,{
   N("The last ring drops over the neck of the biggest bottle. The stall owner hauls down an orange cat plush as big as a person."),
   T("happy","Got it! The orange cat got an orange cat! Awesome!"),
   T("happy","One ring left. Manager, you throw it. We paid, so we use them all.")]},
- rgd2_tt_ssr:{r:"SSR",t:"The Long Table at Phimai",hint:"Date Tabtim for a year",bg:"camp_phimai",need:sn("rgd_tabtim_ann_52"),steps:[
+ rgd2_tt_ssr:{rev:1,r:"SSR",t:"The Long Table at Phimai",hint:"Date Tabtim for a year",bg:"camp_phimai",need:sn("rgd_tabtim_ann_52"),steps:[
   N("On the anniversary, a long table stands in the middle of the Mat Nak Phimai yard, six tables joined end to end."),
   N("Every seat is full: Phet, Mom, the little ones, everyone from Sirichai, and at the head of the table, Tabtim's father scooping sticky rice onto each plate."),
   T("sad","…Dad put rice on my plate himself. First time since that year, phi."),
   T("happy","We don't have to say anything. Sitting at the same table is enough."),
-  {inject:G=>G.region&&G.region.ep&&G.region.ep.isan&&G.region.ep.isan.fin?[N("Nil's seat is empty while the rice goes round, but before dessert he walks in and sits down without a word."),T("happy","I saved the biggest piece of grilled chicken for him since the start of dinner.")]:[N("The only empty seat is Nil's. Tabtim sets a plate there anyway, with the biggest piece of grilled chicken.")]}]} /* v1.91.389: Nil comes to the table once the Isan epic is over */});}
+  {inject:G=>G.region&&G.region.ep&&G.region.ep.isan&&G.region.ep.isan.fin?[N("Nil's seat is empty while the rice goes round, but before dessert he walks in and sits down without a word."),T("happy","I saved the biggest piece of grilled chicken for him since the start of dinner.")]:[N("The only empty seat is Nil's. Tabtim sets a plate there anyway, with the biggest piece of grilled chicken.")]},
+  N("Before the table is cleared her father says one word: “Tasty.” The whole table goes quiet and looks at one another."),{choice:[{t:"“Who was that for?”",then:[T("happy","Me! I pounded the som tam! …Phet, don't you argue!")]},{t:"Hold out your plate for more sticky rice",then:[N("Her father rolls you a ball of rice bigger than anyone else's. Tabtim's eyes go wide."),T("flustered","…That's bigger than mine! You've passed!")]}]},N("That night Tabtim sat counting the washed plates. Thirty-one. She said it was the most beautiful number she had ever counted.")]} /* v1.91.389: Nil comes to the table once the Isan epic is over */});}
 
 /* ---------- ชบา ---------- */
 {const c="chaba",S=(f,t)=>G5(c,f,t);
@@ -5053,12 +5075,13 @@ add2(c,{
   G5("mali","happy","Chaba's been sitting still like this for two hours. She won't get up to train at all."),
   S("flustered","If I get up it wakes up. ...Not that I care. Chaba's just lazy."),
   N("In the evening a little bowl of rice sits outside the camp, with a note beside it in big letters: 'Its. Not Chaba's.'")]},
- rgd2_cb_ssr:{r:"SSR",t:"Chaba Talks a Long Time",hint:"Date Chaba for a year",bg:"andaman",need:sn("rgd_chaba_ann_52"),steps:[
+ rgd2_cb_ssr:{rev:1,r:"SSR",t:"Chaba Talks a Long Time",hint:"Date Chaba for a year",bg:"andaman",need:sn("rgd_chaba_ann_52"),steps:[
   N("The beach at dusk. Chaba sits facing the sea, not turning her back on it like she used to."),
   S("happy","Last year Chaba barely talked, because she was scared talking would break things. Like her brother. Like the boat. Like everything."),
   S("happy","But at your camp, when Chaba says the wrong thing, nothing breaks. Mali laughs, Kru Daeng grumbles, everyone's still here."),
   S("flustered","…That's the longest Chaba's ever talked. Remember it. Next year she won't talk this long again."),
-  N("Then Chaba leans her head on a shoulder and watches the waves in silence until it's dark.")]}});}
+  N("Then Chaba leans her head on a shoulder and watches the waves in silence until it's dark."),
+  N("Half an hour goes by. Chaba's lips move as if she has something more to say."),S("happy","…Hungry."),{choice:[{t:"“I thought you were done talking.”",then:[S("flustered","…One word. Doesn't count.")]},{t:"Get up and hold out your hand",then:[N("Chaba takes your hand, gets up, and walks off just like that, as if she's forgotten to let go.")]}]},N("The beach restaurant has one last plate of prawns. Chaba peels them for you one by one until the plate is empty. She doesn't say a word, but you understand every one of them.")]}});}
 
 /* ---------- อลิเซีย ---------- */
 {const c="alicia",A=(f,t)=>G5(c,f,t),MB=t=>({n:"npc",who:"Mabelle",t}),MN=t=>({n:"npc",who:"Minnie",t});
@@ -5138,12 +5161,13 @@ add2(c,{
   MN("I got seventeen signs. I counted. Three were spelled wrong. I'm keeping every one."),
   MB("Mine got nineteen. ...Not that it's a contest. Just saying."),
   A("flustered","The seats weren't full. But the signs had all three names. Next year we sell it ourselves.")]},
- rgd2_al_ssr:{r:"SSR",t:"A Stage Without a Script",hint:"Date Alicia for a year",bg:"gala",need:sn("rgd_alicia_ann_52"),steps:[
+ rgd2_al_ssr:{rev:1,r:"SSR",t:"A Stage Without a Script",hint:"Date Alicia for a year",bg:"gala",need:sn("rgd_alicia_ann_52"),steps:[
   N("Sportygal's big concert, last song. Alicia asks for the mic and signals the band to stop."),
   A("happy","This song isn't in the script. It's my song, but tonight it has five verses. I only finished the last one last night."),
   N("She sang about a small camp and a ring light, and ended the last verse by raising her fist instead of blowing a kiss like always."),
   MB("…This girl's crying on stage. First time ever."),
-  A("flustered","I'm not crying. It's sweat. …Fine, a little. Because someone by the stage cried first.")]}});}
+  A("flustered","I'm not crying. It's sweat. …Fine, a little. Because someone by the stage cried first."),
+  {choice:[{t:"“Dust in my eye.”",then:[A("happy","In an air-conditioned hall? You're a terrible liar.")]},{t:"Hand her a hand wrap to dry her face",then:[N("Alicia dabs her face with the hand wrap, then breathes it in."),A("flustered","…It smells like the camp. Give me five more minutes.")]}]},N("The next day the most shared clip isn't any part of the song. It's Alicia raising her fist. Someone wrote underneath, “Elbow in, too. Proper form.”")]}});}
 }
 
 /* v1.91.569 (Man, 28 Dec 2026): "what matters far more is the cards — add cards, and a machine for the four regions (it opens once you have won
@@ -5151,10 +5175,10 @@ add2(c,{
    the champion, the camp girl from that part of the country, and the four province champions as pixel cards. Same price, odds and guarantee as the
    camp machine. Ships with region.js; pictures are switched on one by one in G4_READY when their files land in a/ (ssr_g4_x, ssr_g4_x_2, sr_g4_x). */
 const G4_READY=["g4_bb_ssr","g4_bb_sr","g4_kati_ssr","g4_kati_sr","g4_tt_ssr","g4_tt_sr","g4_ploy_ssr","g4_ploy_sr","g4_al_ssr","g4_al_sr","g4_rin_ssr","g4_rin_sr","g4_cb_ssr","g4_cb_sr","g4_mali_ssr","g4_mali_sr","g4_fah_ssr","g4_fah_sr"];
-{const N=t=>({n:"nar",t}),G5=(n,f,t)=>({n,f,l:"casual",t});
+{const N=t=>({n:"nar",t}),G5=(n,f,t)=>({n,f,l:"casual",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 const HINT={north:"the Four Regions machine (after beating the northern champion)",isan:"the Four Regions machine (after beating the Isan champion)",central:"the Four Regions machine (after beating the central champion)",south:"the Four Regions machine (after beating the southern champion)"};
 const D={
- g4_bb_ssr:{c:"baibua",r:"SSR",zone:"north",t:"Eight Golden Nails",q:"The nail dance needs patience, jao. …So does an elbow.",bg:"phrathat",at:3,steps:[
+ g4_bb_ssr:{rev:1,c:"baibua",r:"SSR",zone:"north",t:"Eight Golden Nails",q:"The nail dance needs patience, jao. …So does an elbow.",bg:"phrathat",at:3,steps:[
   N("A temple courtyard just after dark. Eleven dancers stand in two rows, long brass nails on all eight fingers. One dancer is missing."),
   G5("baibua","flustered","Auntie number twelve has a bad stomach, jao… They all looked at me, and I was too slow to say no."),
   N("Five minutes later Baibua stands at the end of the row in a pink tin jok skirt, an orchid behind her ear."),
@@ -5163,7 +5187,8 @@ const D={
   G5("baibua","flustered","The elbow went by itself, jao! …Auntie dodges well, doesn't she."),
   G5("baibua","happy","The teacher says I'm a bit stiff… but next year she wants me in the front row."),
   N("She takes the nails off one by one, leaves the little finger, and holds her hand out to you. That last nail is so loose it nearly falls off."),
-  G5("baibua","flustered","…This one's tight, jao. I can't get it off myself.")]},
+  G5("baibua","flustered","…This one's tight, jao. I can't get it off myself."),
+  Q(["Ease it off gently",N("The nail slips off with no trouble at all. Baibua still hasn't drawn back her hand."),G5("baibua","flustered","…It was so tight, wasn't it, jao.")],["“It really is tight. Better leave it on.”",G5("baibua","flustered","I could keep it on, jao. Take it off tomorrow. …Or the day after.")])]},
  g4_bb_sr:{c:"baibua",r:"SR",zone:"north",t:"Forty-Seven Petals",bg:"market_morning",at:2,steps:[
   N("The paper umbrella village. Hundreds of umbrellas dry in the sun. Baibua is given a blank white one and a brush."),
   G5("baibua","happy","I'll paint a lotus, jao. Easy. I see one every day."),
@@ -5177,7 +5202,7 @@ const D={
   N("Baibua keeps smiling. Her head tilts a tiny bit to the left."),
   {n:"npc",who:"Lantern seller",t:"One eighty! And a cloth bag! Happy now?!"},
   G5("baibua","happy","Thank you, jao. …I was only going to ask if it comes in another colour.")]},
- g4_kati_ssr:{c:"kati",r:"SSR",zone:"north",t:"One Bud, Two Leaves",q:"Hands that hit the bag every day can be gentle too.",bg:"mountain",at:5,steps:[
+ g4_kati_ssr:{rev:1,c:"kati",r:"SSR",zone:"north",t:"One Bud, Two Leaves",q:"Hands that hit the bag every day can be gentle too.",bg:"mountain",at:5,steps:[
   N("Doi Mae Salong before the mist lifts. Tea terraces run out of sight. Kati, in a cotton blouse with red embroidery, has a basket on her back and the stance of someone waiting for a bell."),
   G5("kati","happy","That grandma is seventy-two, and I've challenged her! Half an hour, first full basket wins!"),
   N("Half an hour later Kati's basket is overflowing. Grandma's is half full. Kati raises both arms."),
@@ -5186,7 +5211,8 @@ const D={
   N("She empties the basket and starts over, slowly this time. Fingertips hardened by the bag pick one bud at a time, and not a single leaf is bruised."),
   G5("kati","happy","So this is how light it has to be… I've only ever used these hands for hitting. I didn't know they could be this gentle."),
   N("Grandma brews a pot from the second basket. Kati offers you the first cup with both hands."),
-  G5("kati","flustered","There are eleven buds in this cup. I counted… Please drink it slowly.")]},
+  G5("kati","flustered","There are eleven buds in this cup. I counted… Please drink it slowly."),
+  Q(["Sip it a little at a time",N("By the time the cup is empty, the mist has come down over the field. Kati was counting down beside you. At the third bud she stopped counting.")],["Give her half the cup",G5("kati","flustered","Five and a half! …I'll have five and you have six, Manager. You're bigger.")])]},
  g4_kati_sr:{c:"kati",r:"SR",zone:"north",t:"The Seventeen-Minute Egg",bg:"mountain",at:1,steps:[
   N("Chae Son hot springs, steam everywhere. Everyone lowers their basket of eggs and wanders off. Only Kati stays, squatting on guard."),
   G5("kati","happy","The man said seventeen minutes exactly. Soft white, sticky yolk. I'm timing it in rounds, three minutes each."),
@@ -5200,7 +5226,7 @@ const D={
   G5("kati","flustered","I only took one wrong turn! …And then six more."),
   {n:"npc",who:"Vegetable seller",t:"She pushed me up three hills. I'm paying her in lettuce."},
   G5("kati","happy","That counts as leg day! Manager, can three kilos of lettuce go in the back of the truck?")]},
- g4_tt_ssr:{c:"tabtim",r:"SSR",zone:"isan",t:"Behind the Phi Ta Khon Mask",q:"If you can't find me, just listen for the laugh!",bg:"fair_fest",at:4,steps:[
+ g4_tt_ssr:{rev:1,c:"tabtim",r:"SSR",zone:"isan",t:"Behind the Phi Ta Khon Mask",q:"If you can't find me, just listen for the laugh!",bg:"fair_fest",at:4,steps:[
   N("The Phi Ta Khon parade fills the street. Hundreds of ghost masks, cowbells clanking everywhere. Tabtim vanished into it in the first ten minutes."),
   N("You stand there looking. Everyone is masked, everyone is dancing, and nobody looks like Tabtim."),
   N("One ghost dances up, pokes your shoulder twice with a wooden sword, and dances away."),
@@ -5209,7 +5235,8 @@ const D={
   G5("tabtim","happy","You knew?! And I didn't say a single word!"),
   G5("tabtim","flustered","With a mask on, nobody knows who you are. I thought I'd feel lonely… but you found me by my laugh."),
   N("She drops another mask over your head and drags you into the middle of the parade."),
-  G5("tabtim","happy","My turn to find you! No laughing! …You're laughing already!")]},
+  G5("tabtim","happy","My turn to find you! No laughing! …You're laughing already!"),
+  Q(["Dance as ghostly as you can",N("Tabtim walks past twice, then stops in front of the only ghost in the parade who's off the beat."),G5("tabtim","happy","Found you! What kind of ghost can't dance!")],["Sneak round and stand behind her",G5("tabtim","flustered","…Where are you? I can't see you any more. …Hey."),N("You poke her shoulder twice with that same wooden sword."),G5("tabtim","happy","You scared me to death! …Hold my hand. No more disappearing.")])]},
  g4_tt_sr:{c:"tabtim",r:"SR",zone:"isan",t:"Noodles in a Wok Like a Truck Wheel",bg:"night_isan",at:0,steps:[
   N("Tabtim has borrowed a wok from the temple festival. It's as wide as a truck wheel, and the spatula is as long as an oar."),
   G5("tabtim","happy","Korat noodles have to be fried for extra people! A small batch just isn't tasty!"),
@@ -5224,7 +5251,7 @@ const D={
   G5("rin","happy","I recorded it. A hundred and twenty beats per minute, and not one missed."),
   N("In the morning Tabtim listens to the whole clip and nods along."),
   G5("tabtim","happy","Whoever's snoring, that's a great beat! …Hey, wait, that's not me!")]},
- g4_ploy_ssr:{c:"ploy",r:"SSR",zone:"isan",t:"The Purple Field",q:"It's my colour, isn't it? …Say it. I want to hear it.",bg:"hill",at:4,steps:[
+ g4_ploy_ssr:{rev:1,c:"ploy",r:"SSR",zone:"isan",t:"The Purple Field",q:"It's my colour, isn't it? …Say it. I want to hear it.",bg:"hill",at:4,steps:[
   N("A quarter past four. Ploy is already waiting by the truck. She says she's going for a run, in a silk skirt and sandals."),
   G5("ploy","pout","A light run… up a mountain… There happens to be a flower field nearby. Coincidence."),
   N("Chaiyaphum. Thin mist lies over a whole hillside of Siam tulips, violet-pink all the way to the cliff edge."),
@@ -5233,7 +5260,8 @@ const D={
   G5("ploy","flustered","…Don't look. I'm only checking if it's strong."),
   N("You ask if she planned this. Ploy is silent for one full round."),
   G5("ploy","happy","I pinned it on the map before we left camp. Anyone who asked would've been told I was running. …But you asked. So I have to say it."),
-  G5("ploy","flustered","It's my colour, isn't it? …Say it. I want to hear it.")]},
+  G5("ploy","flustered","It's my colour, isn't it? …Say it. I want to hear it."),
+  Q(["“It is.”",G5("ploy","flustered","…Again."),N("You say it once more. Ploy turns to face the cliff and stays that way until the sun is up.")],["“No. Flowers aren't this fierce.”",G5("ploy","pout","…Run back to the bus. Now. Twice."),N("She sounds very stern. But there's a purple petal tucked behind her ear, and nobody saw when it got there.")])]},
  g4_ploy_sr:{c:"ploy",r:"SR",zone:"isan",t:"The Kite That Sings All Night",bg:"night_isan",at:2,steps:[
   N("The first cool wind in Buriram. At dusk the villagers fly their ek kites. A strip of palm leaf on top hums in the wind and sings all night long."),
   G5("ploy","happy","Let me try."),
@@ -5249,7 +5277,7 @@ const D={
   N("Two in the morning the fire alarm goes off. Someone was grilling squid in their room. The whole hotel stands in the car park."),
   {n:"npc",who:"Hotel clerk",t:"Excuse me, are you Ploy…? Could I take a photo?"},
   G5("ploy","flustered","…Make sure you get the ears.")]},
- g4_al_ssr:{c:"alicia",r:"SSR",zone:"central",t:"Thai Dress, No Photographer",q:"Not one person asked for my photo. Best day ever.",bg:"ayutthaya",at:5,steps:[
+ g4_al_ssr:{rev:1,c:"alicia",r:"SSR",zone:"central",t:"Thai Dress, No Photographer",q:"Not one person asked for my photo. Best day ever.",bg:"ayutthaya",at:5,steps:[
   N("A riverside temple in Ayutthaya at last light. The prangs glow orange, and the lawn is full of people in Thai dress taking photos."),
   G5("alicia","happy","The crew's gone home. All of them. I said I had a headache. …I lied."),
   N("She rented the dress herself from a shop by the gate. A blue sabai, three hundred baht. Her hair is the same as always, because there's no hairdresser."),
@@ -5258,7 +5286,8 @@ const D={
   N("Alicia freezes for half a second, then laughs out loud, orange light all over her golden hair."),
   G5("alicia","happy","Back straight, chin down a little. Perfect! …I know my angles. It's kind of my job."),
   G5("alicia","flustered","Not one person has asked for my photo. …It's the best day I've had this month."),
-  G5("alicia","happy","You can take one. Just one. Don't send it to me. Keep it.")]},
+  G5("alicia","happy","You can take one. Just one. Don't send it to me. Keep it."),
+  Q(["Take it while the sabai is crooked",G5("alicia","flustered","Now?! …All right. It's prettier crooked anyway.")],["Lower your phone and don't take it",N("Alicia waits three seconds for the shutter, then turns round."),G5("alicia","flustered","…You're just going to remember it? That's cheating.")])]},
  g4_al_sr:{c:"alicia",r:"SR",zone:"central",t:"Boat Song, No Microphone",bg:"amphawa",at:4,steps:[
   N("The canal by the temple. Eight grandmothers of the boat-song club invite Alicia aboard. One pair of wooden clappers, no mic, no lyrics."),
   G5("alicia","happy","I sing for a living. Easy."),
@@ -5273,7 +5302,7 @@ const D={
   G5("alicia","pout","(Second bite) …It's not spicy."),
   N("The third bite has no words, only a hand held out under the table for water. Her face is still magazine-cover perfect."),
   G5("alicia","flustered","…Don't tell anyone. Water. Now.")]},
- g4_rin_ssr:{c:"rin",r:"SSR",zone:"central",t:"The Light at Eleven",q:"I forgot one variable. A cloud.",bg:"temple",at:5,steps:[
+ g4_rin_ssr:{rev:1,c:"rin",r:"SSR",zone:"central",t:"The Light at Eleven",q:"I forgot one variable. A cloud.",bg:"temple",at:5,steps:[
   N("A great cave in Phetchaburi. Light falls through a hole in the roof for only a short while each day. Rin has three pages of sun-angle calculations."),
   G5("rin","happy","Ten fifty-two. The light will hit the exact centre of the hall. Stand here. Don't move."),
   N("Ten fifty-two: no light. Five past eleven: still none. Rin turns her pages back and forth."),
@@ -5282,7 +5311,8 @@ const D={
   N("Then the cloud moves. The whole beam falls exactly where Rin is sitting, and the dust in the air turns to gold around her."),
   G5("rin","flustered","…I can't see it properly. My glasses are in my hand. …Is it beautiful?"),
   N("You say it's very beautiful. Rin turns, and realises you aren't looking at the light."),
-  G5("rin","flustered","…I don't have a column for that answer.")]},
+  G5("rin","flustered","…I don't have a column for that answer."),
+  Q(["Take the glasses from her hand and put them on her",N("Rin blinks twice. The world comes into focus, and with it your face, closer than she had calculated."),G5("rin","flustered","…Twelve centimetres too close. Don't step back.")],["“Then leave it blank.”",G5("rin","happy","Left blank, then. …I've already folded down the corner of this page.")])]},
  g4_rin_sr:{c:"rin",r:"SR",zone:"central",t:"Three Boats Bumped",bg:"amphawa",at:1,steps:[
   N("Late morning at the floating market. Rin steps into a boat, paddle in hand, buoyancy formula in her head, ninety-eight percent confident."),
   G5("rin","happy","Two strokes on the left, and the boat turns fifteen degrees right."),
@@ -5296,7 +5326,7 @@ const D={
   G5("mali","happy","And what about yours, Rin~?"),
   G5("rin","flustered","…I didn't put myself on the list."),
   N("That night the list has a fifteenth row, in your handwriting. Beside it lies a new green pen.")]},
- g4_cb_ssr:{c:"chaba",r:"SSR",zone:"south",t:"Peranakan Dress and a Screwdriver",q:"…I'll wear it again. If something needs fixing.",bg:"night_south",at:5,steps:[
+ g4_cb_ssr:{rev:1,c:"chaba",r:"SSR",zone:"south",t:"Peranakan Dress and a Screwdriver",q:"…I'll wear it again. If something needs fixing.",bg:"night_south",at:5,steps:[
   N("Phuket Old Town. A Peranakan dress rental pulls Chaba inside before she can shake her head."),
   N("Ten minutes later she walks out in pale green lace, a flowered batik skirt, three gold brooches, and the face of someone about to get an injection."),
   G5("chaba","flustered","…Can't walk right."),
@@ -5305,7 +5335,8 @@ const D={
   N("She stands on a bench and tightens the hinge under a red lantern, as focused as if she were in the boatyard. Not one mark on the lace."),
   N("The owner opens the window and comes face to face with her. Both jump. Then the shutter closes without a sound for the first time in twenty years."),
   G5("chaba","happy","…Fixed."),
-  G5("chaba","flustered","This dress… if you want me to wear it again, you can break something.")]},
+  G5("chaba","flustered","This dress… if you want me to wear it again, you can break something."),
+  Q(["Look round for something breakable",N("The parasol outside the shop snaps with a crack. Nobody knows who did it."),G5("chaba","flustered","…Tomorrow. I'll wear it.")],["“You can just wear it. Nothing has to break.”",G5("chaba","flustered","…Nothing to fix. Then what do my hands do?"),N("You hold out your hand. She looks at it for a long while, then puts the screwdriver away in her bag.")])]},
  g4_cb_sr:{c:"chaba",r:"SR",zone:"south",t:"The Songbird Ring",bg:"market_morning",at:4,steps:[
   N("Six in the morning at the songbird contest. Over a hundred cages hang in rows, over a hundred people sit in silence. There are judges, rounds and a bell."),
   G5("chaba","happy","…Like boxing. But better."),
@@ -5321,7 +5352,7 @@ const D={
   N("Three minutes later the engine starts. Chaba shuts the bonnet and gives the hairpin back."),
   G5("mali","happy","You're amazing, Chaba~ …The hairpin's pitch black."),
   G5("chaba","flustered","…I'll buy you a new one. With flowers. Right?")]},
- g4_mali_ssr:{c:"mali",r:"SSR",zone:"south",t:"The Raft That Drifted Off",q:"If someone rescues us too soon, Mali will be a little sad~",bg:"reservoir",at:5,steps:[
+ g4_mali_ssr:{rev:1,c:"mali",r:"SSR",zone:"south",t:"The Raft That Drifted Off",q:"If someone rescues us too soon, Mali will be a little sad~",bg:"reservoir",at:5,steps:[
   N("Before dawn on Cheow Lan Lake. The mist is so thick only the limestone peaks show. Mali, in a white blouse and blue batik, knocks on your raft-house door to go and see the sunrise."),
   G5("mali","happy","Let's sit on this little raft~ It's quiet, and nobody can see us."),
   N("Fifteen minutes of happy chatting later, the big raft beside you keeps getting smaller."),
@@ -5330,7 +5361,8 @@ const D={
   N("Then the mist opens. First light pours between the rocks across the whole lake. Mali, feet in the water, turns and smiles until her eyes close."),
   G5("mali","happy","If someone rescues us too soon, I'll be a little sad~"),
   N("Twenty minutes later Kru Daeng rows out to fetch you, looking furious. He asks for some sticky rice before he starts scolding."),
-  G5("mali","flustered","…About the rope. It was one mistake. Really, just the one~")]},
+  G5("mali","flustered","…About the rope. It was one mistake. Really, just the one~"),
+  Q(["“Really just once?”",G5("mali","flustered","…Twice. The first time it wouldn't come loose, so Mali had to tie it again.")],["Give her the last bite of sticky rice",N("Kru Daeng turned round just then. That bite of sticky rice did not survive."),G5("mali","surprised","Kru~! That was Mali's bite!")])]},
  g4_mali_sr:{c:"mali",r:"SR",zone:"south",t:"The Flying Roti",bg:"night_south",at:1,steps:[
   N("A roti stall outside the hotel in Hat Yai. The vendor slaps the dough so thin the light shines through. Mali watches wide-eyed for ten minutes, until he hands her a ball of dough."),
   G5("mali","happy","You spin it and let go, right~? Easy."),
@@ -5344,7 +5376,7 @@ const D={
   N("The shell sticks out six legs and walks off across your palm."),
   G5("mali","flustered","Ah! Someone lives there! Sorry, I didn't knock!"),
   N("She runs to put it back in exactly the same spot, then sits on guard until it has walked safely into the sea.")]},
- g4_fah_ssr:{c:"fah",r:"SSR",t:"Tigers on the Roof",q:"You draw this one. …Anything you like, but it has to sit next to Fah's tiger!",bg:"river_night",at:5,steps:[
+ g4_fah_ssr:{rev:1,c:"fah",r:"SSR",t:"Tigers on the Roof",q:"You draw this one. …Anything you like, but it has to sit next to Fah's tiger!",bg:"river_night",at:5,steps:[
   N("One in the morning, everyone asleep. Something is rattling on the roof of the camp truck. You climb up and find Fah lying there with a paint box and a torch."),
   G5("fah","flustered","You! …Keep it down! If you're up here, lie down!"),
   N("On the metal roof is a row of tiny painted tigers. One with an umbrella, one eating som tam, one in a boat. One for each province. The other squares are still empty."),
@@ -5352,7 +5384,8 @@ const D={
   G5("fah","happy","Now there's one person who has! Don't tell anyone! Especially Kru. He'll charge me for the paint!"),
   N("The sky is full of stars. Fah lies beside you laughing, a streak of yellow paint in her silver hair."),
   N("She holds out the brush and points at the next empty square."),
-  G5("fah","flustered","You draw this one. …Anything you like, but it has to sit next to Fah's tiger!")]},
+  G5("fah","flustered","You draw this one. …Anything you like, but it has to sit next to Fah's tiger!"),
+  Q(["Paint another tiger",G5("fah","happy","Is that a dog or a tiger! …Whatever. It's smiling. It passes.")],["Paint yourself holding a lunch box",G5("fah","flustered","Then why are there two boxes… oh."),N("Fah dabs yellow into the second box and says it's an omelette.")])]},
  g4_fah_sr:{c:"fah",r:"SR",t:"Tiger-Stripe Navigator",bg:"mountain",at:2,steps:[
   N("No signal. Fah grabs a paper map, takes the front seat, and declares herself navigator."),
   G5("fah","happy","Left! Then left! Then… hey, the map's upside down!"),
@@ -7324,7 +7357,7 @@ function dlSurin(done){const L=dlRide(null),q=dlQ(G),yard={bg:"thong_camp",look:
   dlC("When I was losing every fight, Chai fed me khao soi every day. So I stayed a year to help him. Then another year. …That's Muay for you. One round ends, there's another round."),dlS("Kru Thongbai","I know. That's why I never came after you."),dlS("Kru Thongbai","You're all those kids have. I've got four heads here."),
   dlPick(["Once a month. The gym gives you leave.",[dlC("…We get leave?",1),dlS("Kru Thongbai","Forty years, and I find out now")]],["Come and visit our gym, Kru Thongbai.",[dlS("Kru Thongbai","…I'll go and look. What sort of gym steals someone's husband for forty years?",1)]])];
  const d10=[dlN("Before dawn, Kru Daeng asks to take the train home alone. He says he wants to stretch his legs.",{show:[]}),dlN("Someone's already on the platform, in a tracksuit, holding a tiffin box."),dlC("…Came to see me off?",1),dlS("Kru Thongbai","I'm not seeing you off. I'm exercising."),dlC("Exercise? With a tiffin box?"),dlS("Kru Thongbai","It's heavy!",1),dlN("The train pulls in. The station clock says exactly five."),dlC("Sorry I'm late to meet you."),dlS("Kru Thongbai","Only forty years.",2)];
- const end=()=>{q.s=3;q.last=gameWeek(G);dlDust(DL_GIVE.end,"Kru Daeng goes home");for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+5);G.log=G.log||[];G.log.push("Four letters delivered to Kru Thongbai in Surin. Forty years late.");save();done();};
+ const end=()=>{q.s=3;if(typeof letAgain==="function")letAgain(G);q.last=gameWeek(G);dlDust(DL_GIVE.end,"Kru Daeng goes home");for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+5);G.log=G.log||[];G.log.push("Four letters delivered to Kru Thongbai in Surin. Forty years late.");save();done();};
  playScene(d5,()=>playScene(d6,()=>DL5.open(r=>playScene(r.win?[dlS("Sai","We lost, Kru!"),dlS("Kru Thongbai","Why do you sound so pleased?")]:[dlS("Kru Thongbai","You can come in. Wash the dishes first."),dlN("Forty plates. The basin is the one they wash their heads in.")],
   ()=>playScene(d7,()=>DL6.open(r2=>playScene(d7e(r2.win),()=>playScene(d8,()=>playScene(d9,()=>playScene(d10,end,{bg:"surin_station",look:"casual"}),night),night),ring)),yard),yard),{me:L[0]||dlMe()}),yard),yard);}
 
@@ -10521,32 +10554,37 @@ Object.assign(ACT,{mgdrive:d=>{const p=d.v,k=RG_STG[p];if(!k||!G.region||G.regio
    Every address was misread at the post office, that is why it lies there. A card joins the game only when its picture is in a/ (LET_READY), so nothing is promised that cannot be shown.
    let_surin is the card at the end of the quest. Codex brief: 01_Source_Art/Events_2027_Art_Brief/BRIEF.md, section B2 */
 const LET_READY=["chiangrai","nan","lampang","uttaradit","udon","suphan","khonkaen","ubon","lopburi","phetchaburi","chanthaburi","surat","chumphon","nakhonsi","songkhla","buriram"]; /* v1.91.580: Codex drew the last fourteen */
-const LET_LV=3,letId=p=>"let_"+p;
+const LET_LV=3,letId=p=>"let_"+p,letHome=G=>!!(dlQ(G)&&dlQ(G).s>=3);
+/* the quest just ended: the letters that were read already have a new ending, so they shine again in the album */
+function letAgain(G){for(const p of LET_READY){const o=(G.cards||{})[letId(p)];if(o&&o.rd)o.seen=false;}}
 /* the stage's condition, for the one line under the levels */
 const letDone=(G,p)=>{const k=RG_STG[p],s=MGR.rec(G,k).s;return MGR.L[k].lv?s.slice(LET_LV-1).some(v=>v>0):s.some(v=>v>1);};
 const letHow=p=>MGR.L[RG_STG[p]].lv?`Clear level ${LET_LV} or higher`:"Win the duel";
 {const N=(t,cg)=>cg?{n:"nar",t,cg}:{n:"nar",t},T=(t,m)=>dlS("Kru Thongbai",t,m),D=(t,m)=>dlC(t,m),S=(t,m)=>dlS("Saed",t,m),K=(t,f)=>({n:"kati",f:f||"happy",l:"casual",t});
-/* n: which letter · t: the card's name · q: its line · a: what the post office read · l: the letter · e: what happens when somebody reads it out today */
+const R=(n,f,t)=>({n,f,l:"casual",t});
+/* n: which letter · t: the card's name · q: its line · a: what the post office read · l: the letter
+   p: read in secret, before the quest is over: Kru Daeng does not know that his letters are being collected, and nobody has met Kru Thongbai yet
+   e: read out at the table once the letters are home. v1.91.594 (Man, 30 Dec): e used to show at once and gave the end of the quest away */
 const L={
- chiangrai:{n:1,t:"First day, first shave",q:"Don't laugh yet. It'll grow back.",a:"The envelope said \"Chilly, right?\" The post office read it as Chiang Rai.",l:["Dear Thongbai, they shaved my head on the first day. Smooth as an egg. One breeze and I'm cold into my next life.","I spent half an hour looking for my comb before I remembered there was nothing to comb. Don't laugh yet. It'll grow back — Daeng"],e:[T("…He went bald before me."),D("By three months.",1),T("First is first.")]},
- nan:{n:3,t:"Chasing you",q:"I come first every time, because I imagine you running ahead of me.",a:"The envelope said \"And on and on\". The post office read it as Nan.",l:["Dear Thongbai, they make us run ten kilos every morning. I come first every time, because I imagine you running ahead of me.","Sarge asked who taught me to run. I said nobody. I just never managed to catch up — Daeng"],e:[T("I wasn't running away. I was running to buy doughnuts.",1),D("…Forty years, and I find out now",1)]},
- lampang:{n:5,t:"A pillow called Bag",q:"It cracked so loud the birds left the tree.",a:"The envelope said \"Lumpy bag\". The post office read it as Lampang.",l:["Dear Thongbai, not enough pillows here. I slept on my bag and woke with my neck stuck one way. I marched left with my face to the right.","A big friend of mine took my head and twisted. It cracked so loud the birds left the tree. I can turn it now. I turned it towards your house first — Daeng"],e:[N("Baibua finishes and asks what that friend was called. She wants to know which move he used."),D("I never knew his name. I only remember the crack.")]},
- uttaradit:{n:7,t:"Fighting for rice",q:"I won one plate of rice and one friend.",a:"The envelope said \"Utterly missed\". The post office read it as Uttaradit.",l:["Dear Thongbai, it's one plate of rice each here. I asked for more. The cook said I'd have to fight him for it. He's the size of a pantry.","I wrapped my fists. He held a pot lid. We fought till the rice went cold, then shared it. I won one plate of rice and one friend — Daeng"],e:[S("And what became of that cook?"),D("The uncle at your wedding, Dad. The one who ate for seven tables.")]},
- udon:{n:9,t:"Steel helmet papaya salad",q:"I don't know what this helmet stops, but it makes a fine papaya salad.",a:"The envelope said \"Up till dawn\". The post office read it as Udon.",l:["Dear Thongbai, we had no mortar, so I pounded papaya salad in a steel helmet. The whole company queued up.","Sarge came to ask whose helmet it was. I said, \"Yours.\" I don't know what it stops, but it makes a fine papaya salad — Daeng"],e:[N("Tubtim reads it three times, then asks the ironmonger how much a helmet like that costs."),D("Don't. It rusts.")]},
- suphan:{n:11,t:"Nuan cuddles up to me every night",q:"There's a new dog at the base. Brown hair, floppy ears, name of Nuan.",f:"let_suphan",a:"The envelope said \"Surin\". In that handwriting, the post office read it as Suphan Buri.",l:["Dear Thongbai, there's a new dog at the base. Brown hair, floppy ears, name of Nuan. I have one blanket. She lies on top of it, and me.","I had ten centimetres of bed left. She had all the rest. But she was so warm I didn't dare to move. I might have woken her — Daeng"],e:[T("If this page had come first, I wouldn't have swept a temple for three years.",1),D("…But you did get footwork out of it.",1),T("Daeng!",1)]},
- khonkaen:{n:13,t:"An April without leave",q:"I made a paper garland and hung it on myself.",a:"The envelope said \"Can't go again\". The post office read it as Khon Kaen.",l:["Dear Thongbai, no leave this Songkran. I sat up on the hill and watched the village rockets far away. Beautiful. A pity I couldn't hear them.","I made a paper garland and hung it on myself. Nuan had one too, but she ate it. Next year I'll hang one on you — Daeng"],e:[N("Kru Thongbai says nothing. She turns away and cuts coloured paper for half an hour, then says it's for the door.")]},
- ubon:{n:15,t:"Sarge's trousers",q:"She's no thief. She just runs faster than the owner.",a:"The envelope said \"Up and on\". The post office read it as Ubon.",l:["Dear Thongbai, this morning Sarge was washing. Nuan ran off round the yard with his trousers. I chased Nuan, Sarge chased me, and the whole company thought it was drill and ran after us.","He got his trousers back in the end. One leg of them. She's no thief. She just runs faster than the owner — Daeng"],e:[K("What did Sarge do then!","surprised"),D("He inspected us in one trouser leg. Nobody dared to look.")]},
- lopburi:{n:17,t:"A song for the troops",q:"Only one sang along, and that was Nuan.",a:"The envelope said \"Love, badly\". The post office read it as Lopburi.",l:["Dear Thongbai, I overslept. Sarge made me sing in front of everyone. I sang the one you like, as loud as I could.","The whole front row covered their ears. Only one sang along, and that was Nuan. But Sarge turned away to wipe his eyes. He said it was dust — Daeng"],e:[N("Alicia asks Kru Daeng to sing a line."),D("No",1),T("Off-key from the very first line",2)]},
- phetchaburi:{n:20,t:"Twelve men and one dog",q:"Everyone in the photo has their eyes open except me.",a:"The envelope said \"My petal\". The post office read it as Phetchaburi.",l:["Dear Thongbai, they took our group photo today. Twelve men and one dog. Nuan sat in the middle and kept stiller than anyone.","Everyone in the photo has their eyes open except me. The photographer was out of film, so I'll be asleep in it for ever — Daeng"],e:[T("What petal? My name means gold."),D("It's a figure of speech!",1),T("…Next time, compare me to the right thing.",1)]},
- chanthaburi:{n:22,t:"Durian raid on the canteen",q:"A hand's width from my nose",a:"The envelope said \"Can't be real\". The post office read it as Chanthaburi.",l:["Dear Thongbai, our canteen has a palm roof. Today a durian came through it and landed in my plate, a hand's width from my nose.","I never moved. My friends praised my nerve. In truth my legs were numb. Then we ate it. Very good — Daeng"],e:[N("Kru Thongbai finishes reading, then goes and knocks on every sheet of the kitchen roof."),S("Mum, if you're worried about him, say so.",1),T("I'm checking for termites!",1)]},
- surat:{n:24,t:"Rain, not tears",q:"The paper's a little wet today. It rained.",a:"The rain got to the envelope. Only \"Sur\" was left. The post office guessed Surat Thani.",l:["Dear Thongbai, you haven't written back. Sarge says you must be angry. I say you must be training hard.","The paper's a little wet today. It rained. It's not tears. The roof leaks right over my face. Both sides — Daeng"],e:[N("Kru Thongbai puts this letter out in the sun, though it's been dry for forty years.")]},
- chumphon:{n:27,t:"Sent by water",q:"The post can't get out, so I'm trying the water.",a:"The envelope said \"Jump on\". The post office read it as Chumphon.",l:["Dear Thongbai, the base is flooded and there are no boats. So I folded my letters into boats and sent off six.","The post can't get out, so I'm trying the water. If a paper boat stops at your door, please open it and read it — Daeng"],e:[T("…In the rains that year, a paper boat got stuck in the morning glory in front of the temple.",1),N("Everyone goes quiet."),T("The ink had all run. I thought some child had made it. …I kept it anyway.",1)]},
- nakhonsi:{n:30,t:"The night the tents flew",q:"All the other tents blew away. Mine didn't.",a:"The envelope said \"Knackered\". The post office read it as Nakhon.",l:["Dear Thongbai, a storm tonight. All the other tents blew away. Mine didn't, because I was hanging on to the rope.","I hung on till morning. Then I looked inside. Nuan was asleep on her back and hadn't noticed a thing. So I tucked her in and went for my ten kilos — Daeng"],e:[N("Chaba reads it and nods once."),{n:"chaba",f:"happy",l:"casual",t:"…Good rope."}]},
- songkhla:{n:33,t:"First time at the sea",q:"It's wider than I thought, but you're not here.",a:"The envelope said \"Sandcastle\". The post office read it as Songkhla.",l:["Dear Thongbai, I've seen the sea. It's wider than I thought. I drew your face on the sand. The eyebrows came out too big. The first wave wiped it away.","I'm not angry with the wave. It must want to meet you too. I'll bring you one day — Daeng"],e:[S("So, have you taken Mum yet?"),D("…Not yet.",1),T("I own one swimsuit. I bought it thirty years ago. It's still in the packet.",1)]},
- buriram:{n:36,t:"at five a.m.",q:"You don't have to meet me. It's early. …But if you did come, I'd be so happy.",f:"let_buriram",a:"The mailbag fell off the train in Buriram, just one station from home.",l:["Dear Thongbai, I'm discharged tomorrow. The train gets to Surin at five a.m. You don't have to meet me. It's early. You need your sleep.","…but if you did come, I'd be so happy — Daeng"],e:[N("The platform was empty that day. He waited till noon with his roadside flowers."),N("These days Kru Thongbai sets an alarm for five a.m., though she has nothing to do at five.")]}};
+ chiangrai:{n:1,t:"First day, first shave",q:"Don't laugh yet. It'll grow back.",a:"The envelope said \"Chilly, right?\" The post office read it as Chiang Rai.",l:["Dear Thongbai, they shaved my head on the first day. Smooth as an egg. One breeze and I'm cold into my next life.","I spent half an hour looking for my comb before I remembered there was nothing to comb. Don't laugh yet. It'll grow back — Daeng"],p:[R("kati","surprised","Kru Daeng used to have no hair?!"),N("Everyone shushes Kati at once. Kru Daeng is right behind the door.")],e:[T("…He went bald before me."),D("By three months.",1),T("First is first.")]},
+ nan:{n:3,t:"Chasing you",q:"I come first every time, because I imagine you running ahead of me.",a:"The envelope said \"And on and on\". The post office read it as Nan.",l:["Dear Thongbai, they make us run ten kilos every morning. I come first every time, because I imagine you running ahead of me.","Sarge asked who taught me to run. I said nobody. I just never managed to catch up — Daeng"],p:[R("ploy","flustered","If he makes us run ten K tomorrow, I won't complain at all. …One word, maybe.")],e:[T("I wasn't running away. I was running to buy doughnuts.",1),D("…Forty years, and I find out now",1)]},
+ lampang:{n:5,t:"A pillow called Bag",q:"It cracked so loud the birds left the tree.",a:"The envelope said \"Lumpy bag\". The post office read it as Lampang.",l:["Dear Thongbai, not enough pillows here. I slept on my bag and woke with my neck stuck one way. I marched left with my face to the right.","A big friend of mine took my head and twisted. It cracked so loud the birds left the tree. I can turn it now. I turned it towards your house first — Daeng"],p:[R("rin","happy","I see Kru standing there facing east every morning. …I thought he was watching the sun come up.")],e:[R("baibua","flustered","What was your friend's name, Kru? I'd like to know which hold he used, jao."),D("I never knew his name. I only remember the crack.")]},
+ uttaradit:{n:7,t:"Fighting for rice",q:"I won one plate of rice and one friend.",a:"The envelope said \"Utterly missed\". The post office read it as Uttaradit.",l:["Dear Thongbai, it's one plate of rice each here. I asked for more. The cook said I'd have to fight him for it. He's the size of a pantry.","I wrapped my fists. He held a pot lid. We fought till the rice went cold, then shared it. I won one plate of rice and one friend — Daeng"],p:[R("fah","happy","You can fight for rice?! I'm in!"),N("Auntie Taew picks up a pot lid and just holds it. Fah sits back down.")],e:[S("And what became of that cook?"),D("The uncle at your wedding, Dad. The one who ate for seven tables.")]},
+ udon:{n:9,t:"Steel helmet papaya salad",q:"I don't know what this helmet stops, but it makes a fine papaya salad.",a:"The envelope said \"Up till dawn\". The post office read it as Udon.",l:["Dear Thongbai, we had no mortar, so I pounded papaya salad in a steel helmet. The whole company queued up.","Sarge came to ask whose helmet it was. I said, \"Yours.\" I don't know what it stops, but it makes a fine papaya salad — Daeng"],p:[N("Tubtim reads it three times, then asks the ironmonger how much a helmet like that costs.")],e:[R("tabtim","happy","Kru Daeng! I bought a steel helmet! We're pounding som tam in it tonight!"),D("That one's rusty."),N("Kru Thongbai takes the helmet away, scrubs it for half an hour, and puts it down in front of the mortar without a word.")]},
+ suphan:{n:11,t:"Nuan cuddles up to me every night",q:"There's a new dog at the base. Brown hair, floppy ears, name of Nuan.",f:"let_suphan",a:"The envelope said \"Surin\". In that handwriting, the post office read it as Suphan Buri.",l:["Dear Thongbai, there's a new dog at the base. Brown hair, floppy ears, name of Nuan. I have one blanket. She lies on top of it, and me.","I had ten centimetres of bed left. She had all the rest. But she was so warm I didn't dare to move. I might have woken her — Daeng"],p:[R("mali","happy","Mali wants a dog called Nuan too~ Mali's blanket is a big one. It could have half.")],e:[T("If this page had come first, I wouldn't have swept a temple for three years.",1),D("…But you did get footwork out of it.",1),T("Daeng!",1)]},
+ khonkaen:{n:13,t:"An April without leave",q:"I made a paper garland and hung it on myself.",a:"The envelope said \"Can't go again\". The post office read it as Khon Kaen.",l:["Dear Thongbai, no leave this Songkran. I sat up on the hill and watched the village rockets far away. Beautiful. A pity I couldn't hear them.","I made a paper garland and hung it on myself. Nuan had one too, but she ate it. Next year I'll hang one on you — Daeng"],p:[R("fah","surprised","Nuan ate the garland?! …So did he get to put one on her next year or not?"),N("Nobody can tell Fah. Kru Daeng's “next year” was forty years ago.")],e:[N("Kru Thongbai says nothing. She turns away and cuts coloured paper for half an hour, then says it's for the door.")]},
+ ubon:{n:15,t:"Sarge's trousers",q:"She's no thief. She just runs faster than the owner.",a:"The envelope said \"Up and on\". The post office read it as Ubon.",l:["Dear Thongbai, this morning Sarge was washing. Nuan ran off round the yard with his trousers. I chased Nuan, Sarge chased me, and the whole company thought it was drill and ran after us.","He got his trousers back in the end. One leg of them. She's no thief. She just runs faster than the owner — Daeng"],p:[R("rin","flustered","I need to know how it ends. What did the sergeant do with one trouser leg?"),N("Everyone leans out to look at Kru Daeng in the yard, then pulls their heads back in together. They can't ask him yet.")],e:[K("What did Sarge do then!","surprised"),D("He inspected us in one trouser leg. Nobody dared to look.")]},
+ lopburi:{n:17,t:"A song for the troops",q:"Only one sang along, and that was Nuan.",a:"The envelope said \"Love, badly\". The post office read it as Lopburi.",l:["Dear Thongbai, I overslept. Sarge made me sing in front of everyone. I sang the one you like, as loud as I could.","The whole front row covered their ears. Only one sang along, and that was Nuan. But Sarge turned away to wipe his eyes. He said it was dust — Daeng"],p:[R("alicia","happy","I hear him singing in the bathroom every morning. …I'm sure the sergeant did get dust in his eyes. And in both ears.")],e:[N("Alicia asks Kru Daeng to sing a line."),D("No",1),T("Off-key from the very first line",2)]},
+ phetchaburi:{n:20,t:"Twelve men and one dog",q:"Everyone in the photo has their eyes open except me.",a:"The envelope said \"My petal\". The post office read it as Phetchaburi.",l:["Dear Thongbai, they took our group photo today. Twelve men and one dog. Nuan sat in the middle and kept stiller than anyone.","Everyone in the photo has their eyes open except me. The photographer was out of film, so I'll be asleep in it for ever — Daeng"],p:[R("ploy","happy","He's got his eyes shut in every camp photo we have."),N("Rin goes back through the album, twelve pictures. Eyes shut in all twelve.")],e:[T("What petal? My name means gold."),D("It's a figure of speech!",1),T("…Next time, compare me to the right thing.",1)]},
+ chanthaburi:{n:22,t:"Durian raid on the canteen",q:"A hand's width from my nose",a:"The envelope said \"Can't be real\". The post office read it as Chanthaburi.",l:["Dear Thongbai, our canteen has a palm roof. Today a durian came through it and landed in my plate, a hand's width from my nose.","I never moved. My friends praised my nerve. In truth my legs were numb. Then we ate it. Very good — Daeng"],p:[R("kati","surprised","Only a hand's width away?! …So that's why Kru makes me wear a hat under the coconut trees.")],e:[N("Kru Thongbai finishes reading, then goes and knocks on every sheet of the kitchen roof."),S("Mum, if you're worried about him, say so.",1),T("I'm checking for termites!",1)]},
+ surat:{n:24,t:"Rain, not tears",q:"The paper's a little wet today. It rained.",a:"The rain got to the envelope. Only \"Sur\" was left. The post office guessed Surat Thani.",l:["Dear Thongbai, you haven't written back. Sarge says you must be angry. I say you must be training hard.","The paper's a little wet today. It rained. It's not tears. The roof leaks right over my face. Both sides — Daeng"],p:[N("Mali lays the page on her own pillow and turns the fan on, on its gentlest setting."),R("mali","sad","In case it's still damp.")],e:[N("Kru Thongbai puts this letter out in the sun, though it's been dry for forty years.")]},
+ chumphon:{n:27,t:"Sent by water",q:"The post can't get out, so I'm trying the water.",a:"The envelope said \"Jump on\". The post office read it as Chumphon.",l:["Dear Thongbai, the base is flooded and there are no boats. So I folded my letters into boats and sent off six.","The post can't get out, so I'm trying the water. If a paper boat stops at your door, please open it and read it — Daeng"],p:[R("fah","happy","Six whole boats! One of them's got to make it!"),R("rin","flustered","The odds are close to zero. …But I'd like it to get there.")],e:[T("…In the rains that year, a paper boat got stuck in the morning glory in front of the temple.",1),N("Everyone goes quiet."),T("The ink had all run. I thought some child had made it. …I kept it anyway.",1)]},
+ nakhonsi:{n:30,t:"The night the tents flew",q:"All the other tents blew away. Mine didn't.",a:"The envelope said \"Knackered\". The post office read it as Nakhon.",l:["Dear Thongbai, a storm tonight. All the other tents blew away. Mine didn't, because I was hanging on to the rope.","I hung on till morning. Then I looked inside. Nuan was asleep on her back and hadn't noticed a thing. So I tucked her in and went for my ten kilos — Daeng"],p:[N("Chaba reads it and nods once."),{n:"chaba",f:"happy",l:"casual",t:"…Good rope."}],e:[T("You might have said you couldn't sleep."),D("I did tell you. In great big letters, right on the envelope."),T("Nobody can read those!",1)]},
+ songkhla:{n:33,t:"First time at the sea",q:"It's wider than I thought, but you're not here.",a:"The envelope said \"Sandcastle\". The post office read it as Songkhla.",l:["Dear Thongbai, I've seen the sea. It's wider than I thought. I drew your face on the sand. The eyebrows came out too big. The first wave wiped it away.","I'm not angry with the wave. It must want to meet you too. I'll bring you one day — Daeng"],p:[R("chaba","happy","…The wave didn't wipe it out. It went to deliver it."),N("That's all she says before she goes off to tie her shoelaces. Mali has to ask Rin for a tissue.")],e:[S("So, have you taken Mum yet?"),D("…Not yet.",1),T("I own one swimsuit. I bought it thirty years ago. It's still in the packet.",1)]},
+ buriram:{n:36,t:"at five a.m.",q:"You don't have to meet me. It's early. …But if you did come, I'd be so happy.",f:"let_buriram",a:"The mailbag fell off the train in Buriram, just one station from home.",l:["Dear Thongbai, I'm discharged tomorrow. The train gets to Surin at five a.m. You don't have to meet me. It's early. You need your sleep.","…but if you did come, I'd be so happy — Daeng"],p:[R("kati","flustered","…So did she come to meet him?"),N("Nobody knows. The letter doesn't say. Only two people do.")],e:[N("The platform was empty that day. He waited till noon with his roadside flowers."),N("These days Kru Thongbai sets an alarm for five a.m., though she has nothing to do at five.")]}};
 const BG_={north:"mountain",isan:"night_isan",central:"river_night",south:"samila"};
 for(const p of LET_READY){const X=L[p],f=letId(p);CARDS[f]={c:"coach",r:"SR",rg:1,let:1,t:X.t,q:X.q,hint:`The mini-game in ${ROAD_DEST[p].name} · ${letHow(p)}`,bg:BG_[ROAD_DEST[p].r],face:"coach_face",need:G=>!!(dlQ(G)&&(!DL_P.includes(p)||dlQ(G).got[p]||dlQ(G).s>1)&&letDone(G,p)),
-  steps:[N(`Letter from ${X.n}`),N(X.a),...X.l.map(t=>N(t,f)),...X.e]};CARD_ART[f]={f,at:2};}
+  steps:[N(`Letter from ${X.n}`),N(X.a),...X.l.map(t=>N(t,f)),{inject:G=>letHome(G)?X.e:X.p}]};CARD_ART[f]={f,at:2};}
 CARDS.let_surin={c:"coach",r:"SSR",rg:1,let:1,t:"Five a.m. at Surin Station",q:"Sorry I'm late to meet you.",hint:"Deliver four letters to Kru Thongbai",bg:"surin_station",face:"coach_face",need:G=>!!(dlQ(G)&&dlQ(G).s===3),steps:[
   N("The same platform. Five a.m. again. This time two people are standing there."),D("Sorry I'm late to meet you.",1),N("Kru Thongbai looks straight ahead, arms folded, very stern, and red to the top of her head.","ssr_daeng_station"),T("Only forty years.",2),N("Their shoulders are just touching. Neither one moves away.","ssr_daeng_station"),D("How many tiers is this?"),T("Four. …The bottom one's for Nuan. Just in case.",1),N("Kru Daeng laughs so hard he has to put the tiffin box down. That train leaves two minutes late.")]};CARD_ART.let_surin={f:"ssr_daeng_station",at:2};}
 /* the line on a stage: which letter waits here, or the card itself once it is yours */

@@ -2,7 +2,7 @@
    unposted 2 a.m. clips, the torn hand wraps from the Lopburi market, firing the manager who told her to smile, Rin and the Lopburi
    line, her mother's own unfinished dream, smiling only when she means it, and a channel of her own: "fists, not face".
    Polite central Thai, slipping into English when flustered. */
-{const c="alicia",A=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),R=(f,t)=>({n:"rin",f,t}),MOM=t=>({n:"npc",who:"アリシアの母",t});
+{const c="alicia",A=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),R=(f,t)=>({n:"rin",f,t}),MOM=t=>({n:"npc",who:"アリシアの母",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 rgdRegister(c,{
  chats:[
   {id:"ald_clips",x:[
@@ -209,5 +209,10 @@ rgdRegister(c,{
   rgd_al_n:{r:"N",t:"418本目の動画",hint:"アリシアの第一章を読む",bg:"dorm_room",need:G=>!!G.seen.rgd_alicia_ms_0,steps:[N("午前三時、ノートパソコンの画面。三十秒のローキックの動画、シェア数が止まらない。いちばん上のコメントは「腰を見ろ」"),A("happy","…キックの話をしてくれた、最初のコメント。スクショしました")]},
   rgd_al_r1:{r:"R",t:"五十六枚の硬貨",hint:"アリシアが、ロッブリーのマットおじさんのジムに帰る",bg:"lopburi_monkeys",need:G=>!!G.seen.rgd_alicia_ms_1,steps:[N("ぱりぱりになった領収書が小さな額に入って、アリシアの部屋に掛かっている。「バンテージ1組 280バーツ 購入者：猿の売店の前で歌う子」"),A("happy","マットおじさんがくれました。もう十分長く取っておいたからって")]},
   rgd_al_r2:{r:"R",t:"赤ペン",hint:"アリシアが自分の人生の予定を決める",bg:"cafe",need:G=>!!G.seen.rgd_alicia_ms_2,steps:[N("来月の予定表は赤い線だらけ。撮影の日が消されて、その上に「練習」と書いてある。右に傾いたアリシアの字だ"),A("flustered","…このペン、もうインクがなくなりそうです。いっぱい使ったので")]},
-  rgd_al_sr:{r:"SR",t:"アリシア変数",hint:"アリシアとリンが、ロッブリーで一緒に技を考える",bg:"lopburi_monkeys",need:G=>!!G.seen.rgd_alicia_ms_3,steps:[N("マットおじさんのジム。リンがホワイトボードに数字を書き、アリシアが最後の数字を消して、代わりに猿の絵を描いた。十人の子どもが笑う"),R("pout","…残りの二十七パーセント"),A("happy","は、ロッブリーの猿です！")]},
-  rgd_al_ssr:{r:"SSR",t:"拳、顔じゃなくて",hint:"アリシアの最終章",bg:"rooftop",need:G=>!!G.seen.rgd_alicia_ms_6,steps:[N("ジムの屋上、三脚のカメラが一台。アリシアが、カメラにバンテージの巻き方を見せている。隣の机には、半分ちぎれた古いバンテージ。彼女は顔を上げ、カメラの向こうを見て笑った。本物の笑顔で"),A("happy","このチャンネルは「拳、顔じゃなくて」です …今の笑顔は数えませんよ。カメラの向こうの人のですから")]}}});}
+  rgd_al_sr:{rev:1,r:"SR",t:"アリシア変数",hint:"アリシアとリンが、ロッブリーで一緒に技を考える",bg:"lopburi_monkeys",need:G=>!!G.seen.rgd_alicia_ms_3,steps:[N("マットおじさんのジム。リンがホワイトボードに数字を書き、アリシアが最後の数字を消して、代わりに猿の絵を描いた。十人の子どもが笑う"),R("pout","…残りの二十七パーセント"),A("happy","は、ロッブリーの猿です！"),R("pout","猿は変数ではありません"),
+   N("窓から猿が一匹飛びこんできて、リンの手からペンを取り、来た道を帰っていった"),N("リンは長いあいだ窓を見ていた。それから予備のペンを出し、最後の欄に「猿」と書きたした"),A("happy","Science wins!"),
+   R("flustered","…七十三パーセントは計画です。残りは、猿です。みなさん、書いてください"),N("次の試合、アリシアは計画にない技で勝った。リンはその技を「猿」と名づけて記録した")]},
+  rgd_al_ssr:{rev:1,r:"SSR",t:"拳、顔じゃなくて",hint:"アリシアの最終章",bg:"rooftop",need:G=>!!G.seen.rgd_alicia_ms_6,steps:[N("夕方、ジムの屋上。アリシアが自分でカメラを置いた。スタッフも照明もない。一本目は、録画ボタンを押し忘れてだめになった"),A("flustered","…十八分ですよ。すごくいいこと言ったのに"),N("二本目は、隣のニワトリが鳴いた。三本目は、くせでカメラに投げキスをして、すぐに消した"),
+   Q(["「しゃべらなくていい。巻くだけで」",A("flustered","巻くだけなんて… 誰も見ませんよ"),N("そう言いながら、手はもう巻きはじめている")],["カメラの後ろに立つ",A("happy","そこにいてください。どこを見ればいいか、わかるので")]),
+   N("四本目。アリシアがカメラの前でバンテージを巻く。そばには、半分ちぎれた古いバンテージ。顔を上げ、カメラの向こうを見て笑った。本物の笑顔で"),A("happy","このチャンネルは「拳、顔じゃなくて」です …今の笑顔は数えませんよ。カメラの向こうの人のですから"),
+   N("最初の夜、見たのは十九人。そのうち七人はジムの人。最初のコメントは「指一本ぶん、ゆるい」。マットおじさんより"),N("アリシアはそれを読んで、百万再生のときよりも大きく笑った")]}}});}

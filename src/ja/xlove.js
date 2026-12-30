@@ -442,16 +442,18 @@ Object.assign(CARDS,{
   xN("バイヨックが交差跳びを教えてくれた。おばあちゃんの古い縄で、木の柄には親指の跡が深くすり減っている"),xB("happy","ばあちゃんが若い頃に跳んでた縄。私より上手だったって"),xB("flustered","…この縄を誰かに触らせたことはない。あなたが初めて。特別だと思わなくていい")]},
  xl_by_sr:{c:"prod_B",xl:1,r:"SR",t:"まず私に勝って",hint:"うちのジムがバイヨックの「気持ちの証明」の挑戦に勝つ",bg:"hall",need:G=>xlProofWon(G,"prod_B"),steps:[
   xN("試合のあと、バイヨックはロープにもたれて座っていた。白地に金の縁のバンデージは、まだ巻いたままだ"),xB("sad","また負けた…どのラウンドも手加減しなかった"),xB("happy","それでいい。私の手加減で勝ったなら、あなたの言葉を信じなかった"),xB("flustered","…もう、何を言ってもいい")]},
- xl_by_ssr:{c:"prod_B",xl:1,r:"SSR",t:"帰る家がある",hint:"バイヨックと恋人になる",bg:"camp_rain",need:G=>xlLov(G,"prod_B"),steps:[
-  xN("お寺の広場に強い雨。バイヨックは練習をやめて、初めてあなたの車へ雨宿りに来た"),xB("happy","前は、雨でも練習を続けてた。ほかに行く所がなかったから"),xB("flustered","…今はある。だから、やめられる")]},
+ xl_by_ssr:{rev:1,c:"prod_B",xl:1,r:"SSR",t:"帰る家がある",hint:"バイヨックと恋人になる",bg:"camp_rain",need:G=>xlLov(G,"prod_B"),steps:[
+  xN("お寺の広場に強い雨。バイヨックは練習をやめて、初めてあなたの車へ雨宿りに来た"),xB("happy","前は、雨でも練習を続けてた。ほかに行く所がなかったから"),xB("flustered","…今はある。だから、やめられる"),
+  xN("彼女は車の後ろに座り、屋根に落ちる雨粒をしばらく数えていた。それから、数えるのをやめた"),{choice:[{t:"タオルをわたす",then:[xB("flustered","…これ、誰の"),xN("タオルの隅に、小さく「バイヨック」と刺繍がある。先月から、車の後ろに用意しておいた")]},{t:"「何粒、数えた？」",then:[xB("happy","三百。…あなたがしゃべるから、忘れた")]}]},xN("雨がやんで、もう十分。二人とも、車から降りようとしない"),xB("pout","…まだ降ってる。あっち。ずっと遠くで")]},
  xl_pl_n:{c:"pailin",xl:1,r:"N",t:"三杯目のコーヒー",hint:"パイリンと「知り合い」になる",bg:"cafe",need:G=>xlOn(G,"pailin")&&(G.F.pailin.bond||0)>=25,steps:[
   xN("窓際の席に、ブラックコーヒーが三つ。一つはパイリン、一つはあなた、もう一つは「予備」"),xP("happy","予備は、会話が計算より長くなった時のためです"),xP("flustered","…毎回、長くなりますけど")]},
  xl_pl_r:{c:"pailin",xl:1,r:"R",t:"三つの腕時計",hint:"パイリンと「親しい仲」になる",bg:"river",need:G=>xlOn(G,"pailin")&&(G.F.pailin.bond||0)>=40,steps:[
   xN("パイリンは腕時計を一つずつ外して机に置いた。一つは心拍、一つは歩数、一つは父親のもの"),xP("sad","これは父が、私とプロイの坂道のタイムを計っていた時計です。もう十年、二分遅れています"),xP("happy","直したことはありません…正確でなくていいものもあります")]},
  xl_pl_sr:{c:"pailin",xl:1,r:"SR",t:"証拠",hint:"うちのジムがパイリンの「気持ちの証明」の挑戦に勝つ",bg:"vector_lab",need:G=>xlProofWon(G,"pailin"),steps:[
   xN("深夜のベクターの研究室。パイリンは負けたばかりの試合を、もう十回も見返していた"),xP("pout","私のデータが間違っていました。認めます"),xP("flustered","そして約束通り…あなたの話を、全部聞く用意ができています")]},
- xl_pl_ssr:{c:"pailin",xl:1,r:"SSR",t:"測らなくていいもの",hint:"パイリンと恋人になる",bg:"mountain",need:G=>xlLov(G,"pailin"),steps:[
-  xN("カオヤイの雲海。パイリンは腕時計を一つもつけていない"),xP("happy","今日は何時なのかも、心拍がいくつなのかもわかりません"),xP("flustered","…わかるのは、予定より長くここにいたいということだけです")]}});
+ xl_pl_ssr:{rev:1,c:"pailin",xl:1,r:"SSR",t:"測らなくていいもの",hint:"パイリンと恋人になる",bg:"mountain",need:G=>xlLov(G,"pailin"),steps:[
+  xN("カオヤイの雲海。パイリンは腕時計を一つもつけていない"),xP("happy","今日は何時なのかも、心拍がいくつなのかもわかりません"),xP("flustered","…わかるのは、予定より長くここにいたいということだけです"),
+  xN("しばらくして、パイリンはいつもの癖で手首を上げた。そこには、手首しかなかった"),{choice:[{t:"「何時か、知りたい？」",then:[xP("flustered","言わないでください。…今、当てようとしてるんです。だんだん楽しくなってきました")]},{t:"彼女の手首を手で覆う",then:[xN("パイリンはあなたの手を見た。手首を返してとは、言わなかった"),xP("happy","三十六度くらいです。…測ってません。感じただけです")]}]},xN("車に戻ると、スマホに十七件の着信。パイリンは一件だけ、かけ直した"),xP("happy","プロイ、何もないの。ただ、幸せなだけ")]}});
 
 /* ---------- v1.91.271 (Man): Baiyok and Pailin can join the harem — the hard way. The first time on the harem route she still says no
    ("not one of many"). After that: closeness 85, the camp has beaten her in her challenge, 8 weeks since the no, three more times together,

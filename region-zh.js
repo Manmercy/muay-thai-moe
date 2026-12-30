@@ -3977,7 +3977,7 @@ function rgdRegister(c,D){
 /* v1.91.235 (Man): ใบบัว — the girl who apologises before every elbow learns to take her own space:
    her father's little camp, the tin-jok she embroiders slowly on purpose, the camera she hides from, her mother at the spa,
    Kati and the Tha Sao line they share, and the erased line in her first letter. Northern speech (เจ้า · บ่ · เน้อ · จะใด). */
-{const c="baibua",B=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),K=(f,t)=>({n:"kati",f,l:"casual",t});
+{const c="baibua",B=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),K=(f,t)=>({n:"kati",f,l:"casual",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 rgdRegister(c,{
  chats:[
   {id:"bbd_sorry",x:[
@@ -4191,14 +4191,20 @@ rgdRegister(c,{
   rgd_bb_n:{r:"N",t:"用谢谢代替道歉",hint:"阅读拜布第一章",bg:"camp",need:G=>!!G.seen.rgd_baibua_ms_0,steps:[N("拜布的沙袋上贴着一张小纸牌，是卡蒂的字迹：“对不起 = 0次 / 谢谢 = 无限次”"),B("flustered","是卡蒂写的……我不敢撕下来"),B("happy","今天谢谢说了二十三次，对不起一次……那次是我真的踩到阿丹姨的脚")]},
   rgd_bb_r1:{r:"R",t:"莲花他绍拳馆",hint:"回到拜布爸爸的小拳馆",bg:"camp_buatasao",need:G=>!!G.seen.rgd_baibua_ms_1,steps:[N("“莲花他绍拳馆”的木招牌重新漆成粉红色，擂台四边的绳子都绷紧了，七个孩子排队等着每个月第一个星期六"),B("happy","从三个变成七个了……最小的那个，会踢左脚了")]},
   rgd_bb_r2:{r:"R",t:"不躲避目光的封面",hint:"拜布拍泰拳杂志封面",bg:"tvstudio",need:G=>!!G.seen.rgd_baibua_ms_3,steps:[N("市场口的书报摊上，泰拳杂志排成一排，封面是穿粉红色战服的拜布，没有灿烂地笑，却也不躲避任何人的目光"),B("flustered","……每次经过这个摊子，我都低着头，可是封面上那个人，已经不低头了")]},
-  rgd_bb_sr:{r:"SR",t:"两支他绍流",hint:"他绍师傅祠的拜布和卡蒂",bg:"tasao_shrine",need:G=>!!G.seen.rgd_baibua_ms_5,steps:[N("拜布房间的架子上并排放着两张照片，旧的那张黑白，两个年轻人勾肩搭背，新的那张彩色，两个女孩摆着同样的姿势"),K("happy","五十年后，姿势一模一样！"),B("happy","……这次我没有躲镜头")]},
-  rgd_bb_ssr:{r:"SSR",t:"出水莲花",hint:"拜布最终章",bg:"night_north",need:G=>!!G.seen.rgd_baibua_ms_6,steps:[N("绣满的提花布，莲花出水的花纹，正中央有一针歪歪的，系在手腕上，挨着最初那块小布"),B("happy","莲花出了水就会开，开花，不用跟任何人道歉"),B("flustered","……谢谢你等它开花")]}}});}
+  rgd_bb_sr:{rev:1,r:"SR",t:"两支他绍流",hint:"他绍师傅祠的拜布和卡蒂",bg:"tasao_shrine",need:G=>!!G.seen.rgd_baibua_ms_5,steps:[N("拜布房间的架子上并排放着两张照片，旧的那张黑白，两个年轻人勾肩搭背，新的那张彩色，两个女孩摆着同样的姿势"),K("happy","五十年后，姿势一模一样！"),
+   N("为了这一张，琳按了十七次快门"),B("flustered","第一张我闭眼，第二张我跟相机道歉，第三张脚架倒了，我又道了一次歉"),K("happy","第九张我勾得太紧了，拜布就用手肘还我！"),B("flustered","是手肘自己出去的！"),
+   N("第十七张没有人摆姿势，两个人勾着脖子，正在笑第九张的事"),B("happy","……这次我没有躲镜头")]},
+  rgd_bb_ssr:{rev:1,r:"SSR",t:"出水莲花",hint:"拜布最终章",bg:"night_north",need:G=>!!G.seen.rgd_baibua_ms_6,steps:[N("晚上八点，拜布在阳台上摊开整块提花布，从去年雨季织到现在，刚刚才完成"),B("happy","出水的莲花，每一瓣都织好了……只是有一针歪了，就在正中间"),
+   N("她指给你看，要盯好久才看得出来，只歪了一根线"),B("flustered","以前的话，我会整排拆掉重织，还要跟布道歉"),
+   Q(["“那一针是什么时候歪的”",B("flustered","是我第一次没跟任何人道歉就赢了的那晚，手一直抖……所以想留着")],["“就这样留着吧”",B("happy","我也想就这样留着，池子里的莲花，也没有哪一朵是正圆的")]),
+   N("她抽出那一针的线头，系在你手腕上，挨着最初那块小布"),B("happy","莲花出了水就会开，开花，不用跟任何人道歉"),B("flustered","……谢谢你等它开花"),
+   N("楼下传来卡蒂的喊声，问谁把晾衣杆拿走了。拜布张嘴想道歉，结果笑了出来")]}}});}
 
 /* v1.91.235 (Man): ทับทิม — the loud one who can't stand silence or eating alone. Her arc: why the table matters
    (the year her father stopped eating with her after she chose kicks over his punches), her two big brothers, sitting in silence,
    Ploy and the Korat line, her little brother's law degree, her father's phin, and a mo lam stage at Phimai.
    Isan speech (ข้อย · เด้อ · บ่ · อีหลี · คัก · ม่วน). */
-{const c="tabtim",T=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),P=(f,t)=>({n:"ploy",f,l:"casual",t}),D=t=>({n:"npc",who:"塔婷的爸爸",t});
+{const c="tabtim",T=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),P=(f,t)=>({n:"ploy",f,l:"casual",t}),D=t=>({n:"npc",who:"塔婷的爸爸",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 rgdRegister(c,{
  chats:[
   {id:"ttd_alone",x:[
@@ -4403,13 +4409,18 @@ rgdRegister(c,{
   rgd_tt_n:{r:"N",t:"这张桌子的规矩第1条",hint:"阅读塔婷第一章",bg:"kitchen",need:G=>!!G.seen.rgd_tabtim_ms_0,steps:[N("拳馆长桌最前头贴着一张纸，丹师傅的字迹：“这张桌子的规矩第1条：没有人一个人吃饭”"),T("happy","我已经护贝好了！下雨也不会烂！")]},
   rgd_tt_r1:{r:"R",t:"两个哥哥",hint:"塔婷在披迈跟宁哥上擂台",bg:"camp_phimai",need:G=>!!G.seen.rgd_tabtim_ms_1,steps:[N("碧哥和宁哥站在披迈重拳拳馆的擂台前，把塔婷夹在中间，三兄妹各举一只拳头，塔婷举的却是脚"),T("happy","两个拳头，一个踢腿……我们家的组合齐了！")]},
   rgd_tt_r2:{r:"R",t:"披迈的十分钟",hint:"塔婷在披迈石宫静静坐着",bg:"khmer",need:G=>!!G.seen.rgd_tabtim_ms_2,steps:[N("第一道光穿过石宫的门缝，塔婷静静坐在台阶上，没有音乐，没有声音，只有脸颊上干掉的泪痕"),T("flustered","……不准跟别人说我会安静，会坏了我的名声")]},
-  rgd_tt_sr:{r:"SR",t:"两个呵叻女孩",hint:"塔婷和珀洛伊一起吃丸子",bg:"camp",need:G=>!!G.seen.rgd_tabtim_ms_3,steps:[N("训练场角落，珀洛伊和塔婷靠着同一根柱子，一人一串丸子，珀洛伊在笑，塔婷正第五次讲同一个笑话"),P("happy","……已经第五次了，还是一样烂"),T("happy","可是珀洛伊每次都笑！")]},
-  rgd_tt_ssr:{r:"SSR",t:"披迈舞台上的莫兰",hint:"塔婷最终章",bg:"fair_fest",need:G=>!!G.seen.rgd_tabtim_ms_6,steps:[N("披迈石宫旁的莫兰舞台，塔婷随着爸爸的琴声跳呵叻拳的拜师舞，两个哥哥打鼓，全场静静看着"),T("happy","全场都安静，可是我一点都不怕……因为我知道，大家都在听"),T("flustered","今晚全家一起吃饭！谁都不准一个人吃！")]}}});}
+  rgd_tt_sr:{rev:1,r:"SR",t:"两个呵叻女孩",hint:"塔婷和珀洛伊一起吃丸子",bg:"camp",need:G=>!!G.seen.rgd_tabtim_ms_3,steps:[N("训练场角落，珀洛伊和塔婷靠着同一根柱子，一人一串丸子，塔婷正要第五次讲同一个笑话"),T("happy","哪个拳手从来不会饿！"),P("pout","……每场都吃拳头的那个"),T("happy","答对！你都记住了！"),
+   N("珀洛伊急急咬了一口丸子，肩膀开始抖，嘴里还嚼着就笑了出来"),P("happy","……已经第五次了，还是一样烂"),T("happy","可是珀洛伊每次都笑！"),
+   N("那天熄灯前，茉莉隔着墙听见珀洛伊在问珐，哪个拳手从来不会饿")]},
+  rgd_tt_ssr:{rev:1,r:"SSR",t:"披迈舞台上的莫兰",hint:"塔婷最终章",bg:"fair_fest",need:G=>!!G.seen.rgd_tabtim_ms_6,steps:[N("披迈石宫旁的莫兰舞台后面，塔婷已经安静了十分钟，团长来看过两次，以为她不舒服"),T("flustered","我讲了一辈子的话，可是从来没有一千个人同时停下来听"),
+   Q(["“忘了动作就讲笑话”",T("happy","吃拳头的那个？……不行不行，大家会跑光的")],["递给她一串丸子",N("塔婷三口吃完，然后很有气势地把竹签还给你"),T("happy","力气来啦！")]),
+   N("爸爸的琴声响起，塔婷走进灯光里，跳起呵叻拳的拜师舞，两个哥哥打着鼓，全场静静看着"),T("happy","全场都安静，可是我一点都不怕……因为我知道，大家都在听"),
+   N("最后一个动作，她抬着腿定住，没有人敢呼吸，然后肚子的咕噜声从四个喇叭里传了出来"),N("安静了一秒，全场同时笑出来，笑得最大声的是塔婷"),T("flustered","今晚全场一起吃饭！谁都不准一个人吃！")]}}});}
 
 /* v1.91.235 (Man): ชบา — few words, fixes things that aren't broken. Her arc: why she fixes everything (she couldn't fix her
    brother), saying "tired" for the first time in ten years, a stray cat she keeps instead of fixing, her brother walking to her
    fight, a twelfth letter, the sea she secretly fears, and a fight for herself. Southern speech, terse (ม่าย · หรอย · แหลง · ฉาน). */
-{const c="chaba",S=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),M=(f,t)=>({n:"mali",f,l:"casual",t}),BR=t=>({n:"npc",who:"查芭的哥哥",t});
+{const c="chaba",S=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),M=(f,t)=>({n:"mali",f,l:"casual",t}),BR=t=>({n:"npc",who:"查芭的哥哥",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 rgdRegister(c,{
  chats:[
   {id:"cbd_fix",x:[
@@ -4610,14 +4621,18 @@ rgdRegister(c,{
   rgd_cb_n:{r:"N",t:"不会晃的围栏",hint:"阅读查芭第一章",bg:"camp_day",need:G=>!!G.seen.rgd_chaba_ms_0,steps:[N("拳馆后面的围栏上贴着一张小纸条，查芭的字迹：“真的坏掉之前，不用修”"),S("flustered","……茉莉已经拍照传给全馆了")]},
   rgd_cb_r1:{r:"R",t:"累了",hint:"查芭第一次说出“累了”",bg:"backstage",need:G=>!!G.seen.rgd_chaba_ms_1,steps:[N("比赛后的选手休息室，查芭靠着你的肩睡着了，右手的手带只拆到一半"),S("flustered","……不用拍照")]},
   rgd_cb_r2:{r:"R",t:"猫叫小修",hint:"查芭收养流浪猫",bg:"camp",need:G=>!!G.seen.rgd_chaba_ms_2,steps:[N("后腿微跛的三花猫，在宿舍阳台上睡在查芭腿上，她已经一个小时没动了"),S("happy","……小修，在睡，不用叫醒")]},
-  rgd_cb_sr:{r:"SR",t:"三十步",hint:"查芭的哥哥走来看她打拳",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_3,steps:[N("从擂台大门到最前排座位的走道，查芭的哥哥拄着拐杖走，走到第三十步，他转头对擂台上的妹妹竖起拇指"),BR("三十步！我自己数的！"),S("happy","……我也数了")]},
-  rgd_cb_ssr:{r:"SSR",t:"查芭替自己而打",hint:"查芭最终章",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_6,steps:[N("最后一声铃响，查芭举起手，抬头看着擂台的屋顶，笑得比谁见过的都灿烂，哥哥拄着拐杖靠在红角的围绳上"),S("happy","……这次，我替我自己打"),BR("看到没！我妹也会笑！")]}}});}
+  rgd_cb_sr:{rev:1,r:"SR",t:"三十步",hint:"查芭的哥哥走来看她打拳",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_3,steps:[N("从擂台大门到最前排座位的走道，查芭的哥哥拄着拐杖走，走到第三十步，他转头对擂台上的妹妹竖起拇指"),BR("三十步！我自己数的！"),S("happy","……我也数了"),BR("你在擂台上啊！对手就站在你面前！"),
+   N("对手点点头，她也一直在数"),N("第一回合的钟晚响了一分钟，全场没有一个人怪裁判"),N("赛后，兄妹俩沿着原路走回去，查芭放慢了一半的脚步"),BR("都赢了，怎么走这么慢"),S("flustered","……在数")]},
+  rgd_cb_ssr:{rev:1,r:"SSR",t:"查芭替自己而打",hint:"查芭最终章",bg:"ring",need:G=>!!G.seen.rgd_chaba_ms_6,steps:[N("最后一回合前，丹师傅像每场一样问查芭，这一回合为谁打"),N("为哥哥，为爸爸，为那条船，她都回答过了。今晚她想了好久，想到水都喝完了"),S("flustered","……上台再想"),{n:"coach",t:"行！可别想太久，人家在打你呢！"},
+   N("最后一声铃响，查芭举起手，抬头看着擂台的屋顶，笑得比谁见过的都灿烂，哥哥拄着拐杖靠在红角的围绳上"),S("happy","……这次，我替我自己打"),BR("看到没！我妹也会笑！"),
+   Q(["“那你自己怎么说”",S("happy","……她说，谢谢。……还有，饿了")],["对她竖起拇指",N("查芭也竖起拇指回你，可是还戴着拳套，看起来就像挥拳，前排的人全躲开了"),S("flustered","……不是，是夸奖")]),
+   N("那天晚上，丹师傅的本子上，查芭“为谁而打”那一栏有了新答案，底下画了两条线")]}}});}
 
 /* v1.91.235 (Man): อลิเซีย — famous for her face, works harder than anyone so people remember her fists. Her arc: four hundred
    unposted 2 a.m. clips, the torn hand wraps from the Lopburi market, firing the manager who told her to smile, Rin and the Lopburi
    line, her mother's own unfinished dream, smiling only when she means it, and a channel of her own: "fists, not face".
    Polite central Thai, slipping into English when flustered. */
-{const c="alicia",A=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),R=(f,t)=>({n:"rin",f,t}),MOM=t=>({n:"npc",who:"艾丽西亚的妈妈",t});
+{const c="alicia",A=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),R=(f,t)=>({n:"rin",f,t}),MOM=t=>({n:"npc",who:"艾丽西亚的妈妈",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 rgdRegister(c,{
  chats:[
   {id:"ald_clips",x:[
@@ -4824,8 +4839,13 @@ rgdRegister(c,{
   rgd_al_n:{r:"N",t:"第418支影片",hint:"阅读艾丽西亚第一章",bg:"dorm_room",need:G=>!!G.seen.rgd_alicia_ms_0,steps:[N("凌晨三点的笔记型电脑屏幕，三十秒低踢影片，分享数不断往上升，最上面的留言是“看转胯”"),A("happy","……第一则提到踢腿的留言，我截图了")]},
   rgd_al_r1:{r:"R",t:"五十六个硬币",hint:"艾丽西亚回到华富里玛叔的拳馆",bg:"lopburi_monkeys",need:G=>!!G.seen.rgd_alicia_ms_1,steps:[N("那张脆黄的收据装进小相框，挂在艾丽西亚房里，“手带1副 280铢 购买人：猴子摊前唱歌的小孩”"),A("happy","玛叔给我的，他说已经留得够久了")]},
   rgd_al_r2:{r:"R",t:"红笔",hint:"艾丽西亚自己安排自己的生活",bg:"cafe",need:G=>!!G.seen.rgd_alicia_ms_2,steps:[N("下个月行程表画满红线，拍照日被划掉，上面写着“练拳”，是艾丽西亚往右斜的字迹"),A("flustered","……这支笔快没墨水了，用得太凶")]},
-  rgd_al_sr:{r:"SR",t:"艾丽西亚变数",hint:"艾丽西亚和琳在华富里一起想招式",bg:"lopburi_monkeys",need:G=>!!G.seen.rgd_alicia_ms_3,steps:[N("玛叔的拳馆，琳在白板上写数字，艾丽西亚擦掉最后一个数字，改画一只猴子，十个孩子笑成一片"),R("pout","……剩下的百分之二十七"),A("happy","就是华富里的猴子！")]},
-  rgd_al_ssr:{r:"SSR",t:"拳头，不是脸",hint:"艾丽西亚最终章",bg:"rooftop",need:G=>!!G.seen.rgd_alicia_ms_6,steps:[N("拳馆屋顶，脚架上只有一台镜头，艾丽西亚正对镜头示范缠手带，破了一半的旧手带放在旁边的桌上，她抬起头，越过镜头笑了，真的笑"),A("happy","这个频道叫“拳头，不是脸”……刚才的笑不算哦，那是给镜头后面那个人的")]}}});}
+  rgd_al_sr:{rev:1,r:"SR",t:"艾丽西亚变数",hint:"艾丽西亚和琳在华富里一起想招式",bg:"lopburi_monkeys",need:G=>!!G.seen.rgd_alicia_ms_3,steps:[N("玛叔的拳馆，琳在白板上写数字，艾丽西亚擦掉最后一个数字，改画一只猴子，十个孩子笑成一片"),R("pout","……剩下的百分之二十七"),A("happy","就是华富里的猴子！"),R("pout","猴子不是变数"),
+   N("一只猴子从窗户跳进来，从琳手里拿走白板笔，又原路出去了"),N("琳看着窗户好久，然后拿出备用笔，在最后一格写上“猴子”"),A("happy","Science wins!"),
+   R("flustered","……百分之七十三是计划，剩下的是猴子，大家记下来"),N("下一场比赛，艾丽西亚用计划里没有的一招赢了，琳把那招记作“猴子”")]},
+  rgd_al_ssr:{rev:1,r:"SSR",t:"拳头，不是脸",hint:"艾丽西亚最终章",bg:"rooftop",need:G=>!!G.seen.rgd_alicia_ms_6,steps:[N("傍晚的拳馆屋顶，艾丽西亚自己架镜头，没有团队，没有灯光，第一条作废，因为她忘了按录影"),A("flustered","……整整十八分钟，我讲得可好了"),N("第二条，隔壁的公鸡叫了，第三条，她习惯性地对镜头送了飞吻，马上删掉"),
+   Q(["“不用说话，缠手就好”",A("flustered","只是缠手……没有人要看的"),N("嘴上这么说，手已经开始缠了")],["去站到镜头后面",A("happy","就站那里，这样我就知道该看哪里了")]),
+   N("第四条，艾丽西亚对着镜头缠手带，破了一半的旧手带放在旁边，她抬起头，越过镜头笑了，真的笑"),A("happy","这个频道叫“拳头，不是脸”……刚才的笑不算哦，那是给镜头后面那个人的"),
+   N("第一晚有十九个人看，其中七个是馆里的人，第一条留言写着：“缠松了一指。”署名，马叔"),N("艾丽西亚看完，笑得比拿到百万播放时还开心")]}}});}
 
 /* v1.91.263 (Man): each regional champion gets as many cards as Pailin and Baiyok (17). Eleven more for each, all from
    ordinary days at our camp once she trains with us. They are rg cards, so they stay hidden until the regional chapter is open. */
@@ -4903,12 +4923,13 @@ add2(c,{
   B("happy","这里最硬，再忍一下下"),
   N("塔婷拍着草席，边哭边笑，拜布依然笑得很有礼貌，手指一毫米都没退"),
   G5("tabtim","happy","……明天可以再来吗，腿轻得不像我的腿了")]},
- rgd2_bb_ssr:{r:"SSR",t:"不道歉的手肘",hint:"跟拜布交往满一年",bg:"ring",need:sn("rgd_baibua_ann_52"),steps:[
+ rgd2_bb_ssr:{rev:1,r:"SSR",t:"不道歉的手肘",hint:"跟拜布交往满一年",bg:"ring",need:sn("rgd_baibua_ann_52"),steps:[
   N("一周年的比赛，第三回合，拜布的反击肘时机正好，砍中对手下巴，对手踉跄着抓住围绳"),
   N("全馆在擂台边紧张地看着，等着看她会不会像每次一样合掌道歉"),
   N("拜布没有合掌，她退回来摆好防守，等对手回来继续打，然后只点了一下头"),
   B("happy","……我比赛完再一次道歉，比赛的时候我会全力打，就像她也全力打我一样"),
-  B("flustered","去年我做不到……今年做得到，是因为擂台边坐着一个人，从来没有让我道歉过")]}});}
+  B("flustered","去年我做不到……今年做得到，是因为擂台边坐着一个人，从来没有让我道歉过"),
+  N("比赛结束，拜布跟对手道歉了整整两分钟，对手都走进休息室了，她还跟过去继续道歉"),{choice:[{t:"“都说完了吗”",then:[B("flustered","还有裁判跟角柱，刚才我靠得太用力了")]},{t:"递水给她",then:[B("happy","谢谢……这句不用等到比赛结束也能说吧")]}]},N("那天晚上对手传来讯息：“手肘很漂亮，谢谢你没有放水。”拜布抱着手机抱了一整晚")]}});}
 
 /* ---------- ทับทิม ---------- */
 {const c="tabtim",T=(f,t)=>G5(c,f,t);
@@ -4976,12 +4997,13 @@ add2(c,{
   N("最后一个圈套中最大瓶子的瓶颈，摊主搬下一只跟人一样大的橘猫娃娃"),
   T("happy","中了！橘猫得到橘猫！太棒了！"),
   T("happy","还剩一个圈，经理你接着丢，钱都付了，要用完")]},
- rgd2_tt_ssr:{r:"SSR",t:"披迈的长桌",hint:"跟塔婷交往满一年",bg:"camp_phimai",need:sn("rgd_tabtim_ann_52"),steps:[
+ rgd2_tt_ssr:{rev:1,r:"SSR",t:"披迈的长桌",hint:"跟塔婷交往满一年",bg:"camp_phimai",need:sn("rgd_tabtim_ann_52"),steps:[
   N("满一年那天，披迈重拳拳馆的空地中央摆着长桌，六张接在一起，一直到空地尽头"),
   N("每个位子都坐满了，碧哥、妈妈、弟弟妹妹、诗里猜拳馆的所有人，桌头坐着塔婷的爸爸，正替每个人盛糯米饭"),
   T("sad","……爸爸亲手把饭盛进我的盘子，从那一年以来第一次"),
   T("happy","什么都不用说，坐在同一张桌子就够了"),
-  {inject:G=>G.region&&G.region.ep&&G.region.ep.isan&&G.region.ep.isan.fin?[N("盛饭的时候宁哥的位子还空着，不过在甜点之前，宁哥走进来静静坐下，一句话都没说"),T("happy","塔婷把最大块的烤鸡递过去，从开饭就留着的")]:[N("唯一空着的是宁哥的位子，塔婷在那里放了一盘饭，还有最大块的烤鸡")]}]} /* v1.91.389: Nil comes to the table once the Isan epic is over */});}
+  {inject:G=>G.region&&G.region.ep&&G.region.ep.isan&&G.region.ep.isan.fin?[N("盛饭的时候宁哥的位子还空着，不过在甜点之前，宁哥走进来静静坐下，一句话都没说"),T("happy","塔婷把最大块的烤鸡递过去，从开饭就留着的")]:[N("唯一空着的是宁哥的位子，塔婷在那里放了一盘饭，还有最大块的烤鸡")]},
+  N("收桌子之前，爸爸只说了两个字：“好吃。”整桌人安静下来，互相看了看"),{choice:[{t:"“爸爸在夸谁”",then:[T("happy","夸我啦！是我捣的！……碧哥不准顶嘴！")]},{t:"递盘子再要一点糯米饭",then:[N("爸爸捏给你的那团比谁的都大，塔婷看得瞪大了眼睛"),T("flustered","……比我的还大！你过关了！")]}]},N("那天晚上塔婷坐着数洗好的盘子，三十一个，她说这是她数过最漂亮的数字")]} /* v1.91.389: Nil comes to the table once the Isan epic is over */});}
 
 /* ---------- ชบา ---------- */
 {const c="chaba",S=(f,t)=>G5(c,f,t);
@@ -5053,12 +5075,13 @@ add2(c,{
   G5("mali","happy","查芭姐已经这样坐着两个小时了，都不肯起来去练习"),
   S("flustered","起来它会醒……不是担心它哦，查芭只是懒"),
   N("傍晚，拳馆门口放着一个小饭碗，碗边的纸上大大地写着：“它的，不是查芭的”")]},
- rgd2_cb_ssr:{r:"SSR",t:"查芭说了很长的话",hint:"跟查芭交往满一年",bg:"andaman",need:sn("rgd_chaba_ann_52"),steps:[
+ rgd2_cb_ssr:{rev:1,r:"SSR",t:"查芭说了很长的话",hint:"跟查芭交往满一年",bg:"andaman",need:sn("rgd_chaba_ann_52"),steps:[
   N("黄昏的海滩，查芭面向大海坐着，不再像以前那样背对它"),
   S("happy","去年，查芭话很少，因为怕一说就会坏掉，像哥哥，像船，像所有的东西"),
   S("happy","可是在你的拳馆，查芭说错话，什么都没坏，茉莉笑，丹师傅唠叨，大家都还在"),
   S("flustered","……这是查芭说过最长的话，要记住，明年不会再说这么长了"),
-  N("然后查芭把头靠在肩上，继续静静看着海浪，直到天黑")]}});}
+  N("然后查芭把头靠在肩上，继续静静看着海浪，直到天黑"),
+  N("过了半个钟头，查芭动了动嘴，像是还有话要说"),S("happy","……饿"),{choice:[{t:"“不是说不讲了吗”",then:[S("flustered","……就一个词，不算")]},{t:"站起来，伸出手",then:[N("查芭握着你的手站起来，就那样走了，好像忘了要放开")]}]},N("海边的店只剩最后一盘虾，查芭一只一只替你剥到整盘空了，一句话也没说，可是每一只你都听懂了")]}});}
 
 /* ---------- อลิเซีย ---------- */
 {const c="alicia",A=(f,t)=>G5(c,f,t),MB=t=>({n:"npc",who:"梅贝尔",t}),MN=t=>({n:"npc",who:"米妮",t});
@@ -5138,12 +5161,13 @@ add2(c,{
   MN("我的灯牌有十七块，我数过了，三块写错字，全都收下来了"),
   MB("我的有十九块……没有在比哦，只是说一下"),
   A("flustered","座位还没坐满，可是灯牌三个名字都齐了，明年我们自己来卖")]},
- rgd2_al_ssr:{r:"SSR",t:"没有剧本的舞台",hint:"跟艾丽西亚交往满一年",bg:"gala",need:sn("rgd_alicia_ann_52"),steps:[
+ rgd2_al_ssr:{rev:1,r:"SSR",t:"没有剧本的舞台",hint:"跟艾丽西亚交往满一年",bg:"gala",need:sn("rgd_alicia_ann_52"),steps:[
   N("Sportygal的大型演唱会，最后一首歌，艾丽西亚要了麦克风，示意乐团停下"),
   A("happy","这首歌不在流程里，是我那首老歌，不过今天有五段，最后一段昨晚才写完"),
   N("她唱了小拳馆与环形灯的歌，唱完最后一段，举起拳头，代替平常的飞吻"),
   MB("……这家伙在台上哭了，这是第一次耶"),
-  A("flustered","I'm not crying. 是汗啦……好啦，哭了一点点，因为舞台旁边的人先哭了")]}});}
+  A("flustered","I'm not crying. 是汗啦……好啦，哭了一点点，因为舞台旁边的人先哭了"),
+  {choice:[{t:"“沙子进眼睛了”",then:[A("happy","在开冷气的室内会场吗？You're a terrible liar.")]},{t:"递缠手带给她擦脸",then:[N("艾丽西亚用缠手带擦了擦脸，然后轻轻闻了一下"),A("flustered","……是拳馆的味道，再让我闻五分钟")]}]},N("隔天转发最多的不是歌曲片段，而是艾丽西亚举拳的那一幕，有人在底下写：“手肘也夹紧了，姿势正确。”")]}});}
 }
 
 /* v1.91.569 (Man, 28 Dec 2026): "what matters far more is the cards — add cards, and a machine for the four regions (it opens once you have won
@@ -5151,10 +5175,10 @@ add2(c,{
    the champion, the camp girl from that part of the country, and the four province champions as pixel cards. Same price, odds and guarantee as the
    camp machine. Ships with region.js; pictures are switched on one by one in G4_READY when their files land in a/ (ssr_g4_x, ssr_g4_x_2, sr_g4_x). */
 const G4_READY=["g4_bb_ssr","g4_bb_sr","g4_kati_ssr","g4_kati_sr","g4_tt_ssr","g4_tt_sr","g4_ploy_ssr","g4_ploy_sr","g4_al_ssr","g4_al_sr","g4_rin_ssr","g4_rin_sr","g4_cb_ssr","g4_cb_sr","g4_mali_ssr","g4_mali_sr","g4_fah_ssr","g4_fah_sr"];
-{const N=t=>({n:"nar",t}),G5=(n,f,t)=>({n,f,l:"casual",t});
+{const N=t=>({n:"nar",t}),G5=(n,f,t)=>({n,f,l:"casual",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 const HINT={north:"四地区扭蛋机（打败北部冠军后）",isan:"四地区扭蛋机（打败东北部冠军后）",central:"四地区扭蛋机（打败中部冠军后）",south:"四地区扭蛋机（打败南部冠军后）"};
 const D={
- g4_bb_ssr:{c:"baibua",r:"SSR",zone:"north",t:"八根金指甲",q:"指甲舞要沉住气……手肘也一样哦",bg:"phrathat",at:3,steps:[
+ g4_bb_ssr:{rev:1,c:"baibua",r:"SSR",zone:"north",t:"八根金指甲",q:"指甲舞要沉住气……手肘也一样哦",bg:"phrathat",at:3,steps:[
   N("天刚黑的寺院广场，十一位舞者站成两排，八根手指都戴着长长的黄铜指甲，还差一个人"),
   G5("baibua","flustered","第十二位阿姨吃坏肚子了……大家都看着我，我来不及拒绝"),
   N("五分钟后，拜布站在队伍最后面，穿着粉红色的织花筒裙，耳边插着一朵兰花"),
@@ -5163,7 +5187,8 @@ const D={
   G5("baibua","flustered","是手肘自己跑出去的！……阿姨躲得真好呢"),
   G5("baibua","happy","老师说我跳得有点硬……但是明年要我站第一排"),
   N("她一根一根摘下金指甲，只留下小指那根，然后把手伸到经理面前，那根松得快自己掉下来了"),
-  G5("baibua","flustered","……这根太紧了，我自己摘不下来")]},
+  G5("baibua","flustered","……这根太紧了，我自己摘不下来"),
+  Q(["慢慢帮她取下来",N("指套很轻松就取下来了，可是拜布还没把手收回去"),G5("baibua","flustered","……真的，好紧呢")],["“真的好紧，那先戴着吧”",G5("baibua","flustered","先戴着也行，明天再摘……后天也行")])]},
  g4_bb_sr:{c:"baibua",r:"SR",zone:"north",t:"四十七瓣莲花",bg:"market_morning",at:2,steps:[
   N("做纸伞的村子，几百把伞在广场上晒太阳，拜布拿到一把空白的白伞和一支画笔"),
   G5("baibua","happy","我要画莲花，很简单，我每天都看着它"),
@@ -5177,7 +5202,7 @@ const D={
   N("拜布还是在原地微笑，头往左边歪了一点点"),
   {n:"npc",who:"灯笼摊阿姨",t:"一百八！再送布袋！满意了吧！"},
   G5("baibua","happy","谢谢……我只是想问有没有别的颜色")]},
- g4_kati_ssr:{c:"kati",r:"SSR",zone:"north",t:"一芽两叶",q:"每天打沙袋的手，也可以很轻的",bg:"mountain",at:5,steps:[
+ g4_kati_ssr:{rev:1,c:"kati",r:"SSR",zone:"north",t:"一芽两叶",q:"每天打沙袋的手，也可以很轻的",bg:"mountain",at:5,steps:[
   N("雾还没散的美斯乐山，茶园一层一层延伸到看不见的地方，卡蒂穿着红色绣花棉衣，背着竹篓，摆出等钟响的架势"),
   G5("kati","happy","那位奶奶七十二岁，我已经跟她下战书了！半小时，谁的竹篓先满谁就赢！"),
   N("半小时后，卡蒂的竹篓满出来了，奶奶的只有一半，卡蒂高举双手"),
@@ -5186,7 +5211,8 @@ const D={
   N("她倒空竹篓重新开始，这次慢慢伸手，打沙袋打得长茧的指尖一芽一芽地摘，没有弄伤一片叶子"),
   G5("kati","happy","原来要这么轻……我的手一直都在做用力的事，今天才知道它也可以很轻"),
   N("奶奶用第二篓茶叶泡了一壶，卡蒂双手把第一杯递给经理"),
-  G5("kati","flustered","这杯里有十一个嫩芽，我数过……要慢慢喝哦")]},
+  G5("kati","flustered","这杯里有十一个嫩芽，我数过……要慢慢喝哦"),
+  Q(["一小口一小口喝",N("一杯喝完，雾已经降到茶园里，卡蒂在旁边倒数，数到第三芽，她就不数了")],["分她半杯",G5("kati","flustered","五芽半！……我喝五芽，经理喝六芽，您个子比较大")])]},
  g4_kati_sr:{c:"kati",r:"SR",zone:"north",t:"十七分钟的蛋",bg:"mountain",at:1,steps:[
   N("占宋温泉，到处都是蒸汽，大家把装蛋的篮子放下去就去散步，只剩卡蒂蹲着守在那里"),
   G5("kati","happy","大叔说刚好十七分钟，蛋白像果冻，蛋黄黏黏的，我用回合计时，一回合三分钟"),
@@ -5200,7 +5226,7 @@ const D={
   G5("kati","flustered","我只转错一次弯！……然后又转错了六次"),
   {n:"npc",who:"卖菜阿姨",t:"这孩子帮我推上了三个坡，工钱我用青菜付"},
   G5("kati","happy","今天就算练过腿了！经理，三公斤青菜可以放后车厢吗")]},
- g4_tt_ssr:{c:"tabtim",r:"SSR",zone:"isan",t:"鬼脸面具底下",q:"找不到我的话，听笑声就对了",bg:"fair_fest",at:4,steps:[
+ g4_tt_ssr:{rev:1,c:"tabtim",r:"SSR",zone:"isan",t:"鬼脸面具底下",q:"找不到我的话，听笑声就对了",bg:"fair_fest",at:4,steps:[
   N("鬼脸节的队伍挤满街道，几百个面具，牛铃叮当响，塔婷在头十分钟就消失在队伍里"),
   N("经理站着找，每个人都戴面具，每个人都在跳舞，没有一个像塔婷"),
   N("一只鬼跳着靠过来，用木剑戳了经理肩膀两下，又跳着跑掉"),
@@ -5209,7 +5235,8 @@ const D={
   G5("tabtim","happy","被认出来了！？我明明一个字都没说！"),
   G5("tabtim","flustered","戴上面具就没人知道你是谁，我还以为会寂寞……结果你听笑声就找到我了"),
   N("她把另一个面具扣到经理头上，拉着冲进队伍中间"),
-  G5("tabtim","happy","换我找你！不可以笑哦！……看，已经笑了！")]},
+  G5("tabtim","happy","换我找你！不可以笑哦！……看，已经笑了！"),
+  Q(["跳得越像鬼越好",N("塔婷走过去两趟，然后停在队伍里唯一一只跟不上拍子的鬼面前"),G5("tabtim","happy","找到了！哪有鬼不会跳舞的！")],["偷偷绕到她背后",G5("tabtim","flustered","……你在哪？我看不到你了……喂"),N("你用刚才那把木剑，戳了戳她肩膀两下"),G5("tabtim","happy","吓死我了！……手牵好，不准再不见")])]},
  g4_tt_sr:{c:"tabtim",r:"SR",zone:"isan",t:"车轮大锅炒米粉",bg:"night_isan",at:0,steps:[
   N("塔婷从庙会借来一口锅，跟卡车轮子一样宽，锅铲跟船桨一样长"),
   G5("tabtim","happy","呵叻炒米粉要多炒一点！炒少了不好吃！"),
@@ -5224,7 +5251,7 @@ const D={
   G5("rin","happy","我录下来了，每分钟一百二十拍，一次都没漏"),
   N("早上，塔婷把录音听完，点了点头"),
   G5("tabtim","happy","谁打的鼾，好带劲！……咦，不是我啦！")]},
- g4_ploy_ssr:{c:"ploy",r:"SSR",zone:"isan",t:"紫色花田",q:"颜色很像我吧……说啊，我想听",bg:"hill",at:4,steps:[
+ g4_ploy_ssr:{rev:1,c:"ploy",r:"SSR",zone:"isan",t:"紫色花田",q:"颜色很像我吧……说啊，我想听",bg:"hill",at:4,steps:[
   N("凌晨四点十五分，珀洛伊已经在车边等着，说要去跑步，却穿着丝绸筒裙和拖鞋"),
   G5("ploy","pout","慢跑而已……在山上……刚好离花田很近，碰巧"),
   N("猜也蓬府，薄雾盖着整片姜荷花山坡，粉紫色一直延伸到悬崖边"),
@@ -5233,7 +5260,8 @@ const D={
   G5("ploy","flustered","……别看，我只是看它结不结实"),
   N("经理问她是不是特地来的，珀洛伊沉默了整整一个回合"),
   G5("ploy","happy","出发前我就在地图上做了记号，谁问都打算说是来跑步……可是你问了，我只好说实话"),
-  G5("ploy","flustered","颜色很像我吧……说啊，我想听")]},
+  G5("ploy","flustered","颜色很像我吧……说啊，我想听"),
+  Q(["“像”",G5("ploy","flustered","……再说一次"),N("你又说了一次，珀洛伊把脸转向悬崖，就那样站到太阳升起")],["“不像，花没这么凶”",G5("ploy","pout","……跑回车上，现在，跑两趟"),N("她语气很凶，可是耳后别着一片紫色花瓣，不知道是什么时候插上的")])]},
  g4_ploy_sr:{c:"ploy",r:"SR",zone:"isan",t:"唱整晚的风筝",bg:"night_isan",at:2,steps:[
   N("武里南的第一阵凉风，村民傍晚放起响风筝，风筝头上的贝叶片被风一吹，就会唱上整晚的歌"),
   G5("ploy","happy","让我试试"),
@@ -5249,7 +5277,7 @@ const D={
   N("凌晨两点火警响了，因为有人在房间烤鱿鱼，整个旅馆的人都站到停车场"),
   {n:"npc",who:"旅馆员工",t:"不好意思，您是珀洛伊吧……可以拍张照吗"},
   G5("ploy","flustered","……耳朵也要拍进去")]},
- g4_al_ssr:{c:"alicia",r:"SSR",zone:"central",t:"没有摄影师的泰服",q:"没有一个人找我合照，今天真是太棒了",bg:"ayutthaya",at:5,steps:[
+ g4_al_ssr:{rev:1,c:"alicia",r:"SSR",zone:"central",t:"没有摄影师的泰服",q:"没有一个人找我合照，今天真是太棒了",bg:"ayutthaya",at:5,steps:[
   N("大城河边的寺庙，最后一道光，塔身排成一列橘红色，广场上满是穿泰服拍照的人"),
   G5("alicia","happy","工作人员都回去了，全部，我说我头痛……I lied."),
   N("她自己到寺门口的店租了衣服，蓝色披肩，三百铢，发型还是原来的样子，因为没有造型师"),
@@ -5258,7 +5286,8 @@ const D={
   N("艾丽西亚愣了半秒，然后放声大笑，橘色的光洒满她的金发"),
   G5("alicia","happy","阿姨，背挺直一点，下巴收一下，Perfect! ……角度我很懂的，这是我的本行"),
   G5("alicia","flustered","没有一个人找我合照……这是我这个月最好的一天"),
-  G5("alicia","happy","你可以拍一张，不用传给我，Keep it.")]},
+  G5("alicia","happy","你可以拍一张，不用传给我，Keep it."),
+  Q(["趁披肩歪着的时候拍",G5("alicia","flustered","现在拍吗！……好吧，歪的反而更好看")],["放下手机，不拍",N("艾丽西亚等了三秒快门声，然后回过头"),G5("alicia","flustered","……你要用记的吗 That's cheating.")])]},
  g4_al_sr:{c:"alicia",r:"SR",zone:"central",t:"没有麦克风的船歌",bg:"amphawa",at:4,steps:[
   N("寺前的运河，船歌社的八位奶奶邀艾丽西亚上船，只有一副响板，没有麦克风，没有歌词"),
   G5("alicia","happy","我可是靠唱歌吃饭的，Easy."),
@@ -5273,7 +5302,7 @@ const D={
   G5("alicia","pout","（第二口）……不辣"),
   N("第三口没有话了，只有桌子底下伸过来要水的手，脸还是美得像杂志封面"),
   G5("alicia","flustered","……不准告诉别人，Water. Now.")]},
- g4_rin_ssr:{c:"rin",r:"SSR",zone:"central",t:"十一点的光",q:"我只漏了一个变量，云",bg:"temple",at:5,steps:[
+ g4_rin_ssr:{rev:1,c:"rin",r:"SSR",zone:"central",t:"十一点的光",q:"我只漏了一个变量，云",bg:"temple",at:5,steps:[
   N("碧武里的大山洞，洞顶的石孔每天只有短短一段时间会透光，琳已经算了三页太阳角度"),
   G5("rin","happy","十点五十二分，光会刚好落在大厅中央，站在这里，不要动"),
   N("十点五十二分，没有光，十一点零五分还是没有，琳把纸翻来翻去"),
@@ -5282,7 +5311,8 @@ const D={
   N("然后云移开了，整道光柱刚好落在琳坐的地方，空气里的灰尘在她身边变成金色"),
   G5("rin","flustered","……我看不清楚，眼镜在手上……漂亮吗"),
   N("经理说很漂亮，琳转过头，才发现经理看的不是光"),
-  G5("rin","flustered","……这个答案，我没有栏位可以填")]},
+  G5("rin","flustered","……这个答案，我没有栏位可以填"),
+  Q(["拿过她手上的眼镜，替她戴上",N("琳眨了两下眼，世界变清楚了，你的脸也是，比她计算的还要近"),G5("rin","flustered","……近了十二公分，不准后退哦")],["“那就先空着”",G5("rin","happy","那就留空……这一页，我已经折好角了")])]},
  g4_rin_sr:{c:"rin",r:"SR",zone:"central",t:"撞了三条船",bg:"amphawa",at:1,steps:[
   N("上午的水上市场，琳拿着船桨上船，脑中有浮力公式，信心百分之九十八"),
   G5("rin","happy","左边划两下，船会右转十五度"),
@@ -5296,7 +5326,7 @@ const D={
   G5("mali","happy","那琳姐自己的呢～"),
   G5("rin","flustered","……我没有把自己放进表格"),
   N("那天晚上，表格多了第十五行，是经理的字迹，旁边放着一支新的绿色笔")]},
- g4_cb_ssr:{c:"chaba",r:"SSR",zone:"south",t:"娘惹装与螺丝刀",q:"……这件可以再穿，如果有东西要修",bg:"night_south",at:5,steps:[
+ g4_cb_ssr:{rev:1,c:"chaba",r:"SSR",zone:"south",t:"娘惹装与螺丝刀",q:"……这件可以再穿，如果有东西要修",bg:"night_south",at:5,steps:[
   N("普吉老街，娘惹装出租店在查芭来得及摇头之前就把她拉了进去"),
   N("十分钟后她走出来，淡绿色蕾丝上衣，花卉蜡染筒裙，三枚金胸针，表情像要去打针"),
   G5("chaba","flustered","……不好走路"),
@@ -5305,7 +5335,8 @@ const D={
   N("她站在长凳上，在红灯笼下拧紧铰链，认真得像在船坞里，蕾丝上一点污渍都没有"),
   N("屋主打开窗户，两人刚好面对面，都吓了一跳，然后窗户二十年来第一次安静地关上了"),
   G5("chaba","happy","……修好了"),
-  G5("chaba","flustered","这件衣服……想让我再穿的话，弄坏点东西就行")]},
+  G5("chaba","flustered","这件衣服……想让我再穿的话，弄坏点东西就行"),
+  Q(["看看附近有什么可以弄坏的",N("店门口的伞啪地断了，没有人知道是谁干的"),G5("chaba","flustered","……明天，再穿")],["“想穿就穿，不用等东西坏掉”",G5("chaba","flustered","……没有要修的，那我的手做什么"),N("你伸出手，她看了好久，然后把螺丝刀收进包里")])]},
  g4_cb_sr:{c:"chaba",r:"SR",zone:"south",t:"鸟儿的擂台",bg:"market_morning",at:4,steps:[
   N("早上六点的赛鸟场，一百多个鸟笼挂成一排排，一百多个观众鸦雀无声，有裁判，有回合，有钟"),
   G5("chaba","happy","……像拳赛，但是更好"),
@@ -5321,7 +5352,7 @@ const D={
   N("三分钟后引擎发动了，查芭盖上引擎盖，把发夹还回去"),
   G5("mali","happy","查芭姐好厉害～……发夹变得黑漆漆的"),
   G5("chaba","flustered","……买新的给你，花的，对吧")]},
- g4_mali_ssr:{c:"mali",r:"SSR",zone:"south",t:"自己漂走的竹筏",q:"要是太快有人来救，茉莉会觉得可惜的～",bg:"reservoir",at:5,steps:[
+ g4_mali_ssr:{rev:1,c:"mali",r:"SSR",zone:"south",t:"自己漂走的竹筏",q:"要是太快有人来救，茉莉会觉得可惜的～",bg:"reservoir",at:5,steps:[
   N("天亮前的秋兰湖，雾浓得只看得见石灰岩山顶，茉莉穿着白上衣和蓝色蜡染裙，敲开水上小屋的门，邀经理去看日出"),
   G5("mali","happy","坐这个小竹筏吧～很安静，没人看得到"),
   N("聊得正开心，过了十五分钟，旁边的大竹筏变得越来越小"),
@@ -5330,7 +5361,8 @@ const D={
   N("然后雾散开了，第一道光穿过岩山洒满整片湖水，茉莉把脚泡在水里，回头笑得眼睛都眯起来"),
   G5("mali","happy","要是太快有人来救，茉莉会觉得可惜的～"),
   N("二十分钟后丹师傅划船来接，脸很凶，但是先要了糯米饭吃才开始骂人"),
-  G5("mali","flustered","……绳子的事，茉莉只绑错一次，真的只有一次哦～")]},
+  G5("mali","flustered","……绳子的事，茉莉只绑错一次，真的只有一次哦～"),
+  Q(["“真的只有一次？”",G5("mali","flustered","……两次。第一次没松开，茉莉只好重新绑一次")],["把最后一口糯米分给她",N("丹师傅刚好回头，那口糯米就这样没了"),G5("mali","surprised","师傅～！那口是茉莉的！")])]},
  g4_mali_sr:{c:"mali",r:"SR",zone:"south",t:"会飞的煎饼",bg:"night_south",at:1,steps:[
   N("合艾旅馆门口的煎饼摊，老板把面团甩得薄到透光，茉莉瞪大眼睛看了十分钟，老板就递给她一团面"),
   G5("mali","happy","转一转再放手对吧～很简单嘛"),
@@ -5344,7 +5376,7 @@ const D={
   N("贝壳伸出六只脚，在手掌上走着逃跑了"),
   G5("mali","flustered","啊！里面有人！对不起，茉莉没有先敲门！"),
   N("她跑去放回原来的位置，然后坐在旁边守着，直到它平安走进海里")]},
- g4_fah_ssr:{c:"fah",r:"SSR",t:"车顶上的老虎",q:"这一格你来画……画什么都行，但是要坐在珐的老虎旁边！",bg:"river_night",at:5,steps:[
+ g4_fah_ssr:{rev:1,c:"fah",r:"SSR",t:"车顶上的老虎",q:"这一格你来画……画什么都行，但是要坐在珐的老虎旁边！",bg:"river_night",at:5,steps:[
   N("凌晨一点，大家都睡了，拳馆的车顶有窸窸窣窣的声音，经理爬上去看，珐枕着手臂躺在那里，旁边是颜料盒和手电筒"),
   G5("fah","flustered","你！……小声点！上来了就躺下！"),
   N("铁皮车顶上画着一排小老虎，撑伞的，吃青木瓜沙拉的，坐船的，一个府一只，其余的格子还空着"),
@@ -5352,7 +5384,8 @@ const D={
   G5("fah","happy","现在有你一个了！不准告诉别人！尤其是师傅，他会跟珐收烤漆钱！"),
   N("满天星星，珐躺在旁边笑，银色头发有一撮沾上了黄色颜料"),
   N("她把画笔递过来，指着下一个空格"),
-  G5("fah","flustered","这一格你来画……画什么都行，但是要坐在珐的老虎旁边！")]},
+  G5("fah","flustered","这一格你来画……画什么都行，但是要坐在珐的老虎旁边！"),
+  Q(["再画一只老虎",G5("fah","happy","这是狗还是老虎！……算了，它在笑，算你过关")],["画自己拿着饭盒坐着",G5("fah","flustered","那为什么有两个饭盒……哦"),N("珐在第二个饭盒里点上黄色，说那是煎蛋")])]},
  g4_fah_sr:{c:"fah",r:"SR",t:"虎纹领航员",bg:"mountain",at:2,steps:[
   N("没有网络信号，珐抓起纸地图坐到副驾驶座，宣布自己是领航员"),
   G5("fah","happy","左边！再左边！然后……咦，地图拿反了！"),
@@ -7324,7 +7357,7 @@ function dlSurin(done){const L=dlRide(null),q=dlQ(G),yard={bg:"thong_camp",look:
   dlC("我连败那阵子，猜哥天天请我吃咖喱面。我就留下帮了他一年，然后又一年。……泰拳就是这样，打完一回合，还有下一回合"),dlS("金叶师傅","我知道，所以我从没去追你"),dlS("金叶师傅","那边的孩子只剩你了，我这儿有四颗头呢"),
   dlPick(["一个月一次，拳馆给假",[dlC("……还能请假？",1),dlS("金叶师傅","四十年了才知道")]],["金叶师傅也来我们拳馆玩吧",[dlS("金叶师傅","……我去看看。什么拳馆，把别人老公抢走四十年",1)]])];
  const d10=[dlN("天没亮，丹师傅说想自己坐火车回去，伸伸腿",{show:[]}),dlN("站台上已经站着一个人，穿着运动服，提着饭盒"),dlC("……来送我的？",1),dlS("金叶师傅","不是来送你，是来锻炼"),dlC("提着饭盒锻炼？"),dlS("金叶师傅","它重！",1),dlN("火车进站。车站的钟正好指着五点"),dlC("来接你，晚了点"),dlS("金叶师傅","才四十年",2)];
- const end=()=>{q.s=3;q.last=gameWeek(G);dlDust(DL_GIVE.end,"丹师傅回家了");for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+5);G.log=G.log||[];G.log.push("四封信送到了素林的金叶师傅手里，迟了四十年");save();done();};
+ const end=()=>{q.s=3;if(typeof letAgain==="function")letAgain(G);q.last=gameWeek(G);dlDust(DL_GIVE.end,"丹师傅回家了");for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+5);G.log=G.log||[];G.log.push("四封信送到了素林的金叶师傅手里，迟了四十年");save();done();};
  playScene(d5,()=>playScene(d6,()=>DL5.open(r=>playScene(r.win?[dlS("阿澈","师傅，我们输了！"),dlS("金叶师傅","你高兴什么")]:[dlS("金叶师傅","可以进来，先把碗洗了"),dlN("四十个盘子。洗碗盆就是她们洗头的那个盆")],
   ()=>playScene(d7,()=>DL6.open(r2=>playScene(d7e(r2.win),()=>playScene(d8,()=>playScene(d9,()=>playScene(d10,end,{bg:"surin_station",look:"casual"}),night),night),ring)),yard),yard),{me:L[0]||dlMe()}),yard),yard);}
 
@@ -10522,32 +10555,37 @@ Object.assign(ACT,{mgdrive:d=>{const p=d.v,k=RG_STG[p];if(!k||!G.region||G.regio
    Every address was misread at the post office, that is why it lies there. A card joins the game only when its picture is in a/ (LET_READY), so nothing is promised that cannot be shown.
    let_surin is the card at the end of the quest. Codex brief: 01_Source_Art/Events_2027_Art_Brief/BRIEF.md, section B2 */
 const LET_READY=["chiangrai","nan","lampang","uttaradit","udon","suphan","khonkaen","ubon","lopburi","phetchaburi","chanthaburi","surat","chumphon","nakhonsi","songkhla","buriram"]; /* v1.91.580: Codex drew the last fourteen */
-const LET_LV=3,letId=p=>"let_"+p;
+const LET_LV=3,letId=p=>"let_"+p,letHome=G=>!!(dlQ(G)&&dlQ(G).s>=3);
+/* the quest just ended: the letters that were read already have a new ending, so they shine again in the album */
+function letAgain(G){for(const p of LET_READY){const o=(G.cards||{})[letId(p)];if(o&&o.rd)o.seen=false;}}
 /* the stage's condition, for the one line under the levels */
 const letDone=(G,p)=>{const k=RG_STG[p],s=MGR.rec(G,k).s;return MGR.L[k].lv?s.slice(LET_LV-1).some(v=>v>0):s.some(v=>v>1);};
 const letHow=p=>MGR.L[RG_STG[p]].lv?`通过等级 ${LET_LV} 以上`:"赢得对决";
 {const N=(t,cg)=>cg?{n:"nar",t,cg}:{n:"nar",t},T=(t,m)=>dlS("金叶师傅",t,m),D=(t,m)=>dlC(t,m),S=(t,m)=>dlS("阿橙",t,m),K=(t,f)=>({n:"kati",f:f||"happy",l:"casual",t});
-/* n: which letter · t: the card's name · q: its line · a: what the post office read · l: the letter · e: what happens when somebody reads it out today */
+const R=(n,f,t)=>({n,f,l:"casual",t});
+/* n: which letter · t: the card's name · q: its line · a: what the post office read · l: the letter
+   p: read in secret, before the quest is over: Kru Daeng does not know that his letters are being collected, and nobody has met Kru Thongbai yet
+   e: read out at the table once the letters are home. v1.91.594 (Man, 30 Dec): e used to show at once and gave the end of the quest away */
 const L={
- chiangrai:{n:1,t:"剃头第一天",q:"先别笑，会长出来的",a:"信封上写着“清凉”，邮局看成了清莱",l:["给阿金：第一天他们就把我头剃了，光溜溜的。风一吹，冷到下辈子","我找了半个钟头梳子，才想起没东西可梳。先别笑，会长出来的 — 阿丹"],e:[T("……他比我先光的头"),D("才早三个月",1),T("早就是早")]},
- nan:{n:3,t:"追着你跑",q:"我天天第一，因为我想着你在前面跑",a:"信封上写着“难分难舍”，邮局看成了难府",l:["给阿金：每天早上要跑十公里。我天天第一，因为我想着你在前面跑","中士问谁教我跑步的。我说没人教，我只是一直没追上 — 阿丹"],e:[T("我不是在躲你，我是跑去买油条",1),D("……四十年了才知道",1)]},
- lampang:{n:5,t:"名叫“背包”的枕头",q:"咔嚓一声，满树的鸟都飞了",a:"信封上写着“难办”，邮局看成了南邦",l:["给阿金：这里枕头不够，我拿包当枕头，醒来脖子就歪一边了。队伍往左走，我的脸朝右","我那大块头战友抱住我的头一扳，咔嚓一声，满树的鸟都飞了。现在能转了，我先朝你家那边转 — 阿丹"],e:[N("拜布看完，问那个朋友叫什么。她想知道他用的是哪一招"),D("名字不知道，只记得那声响")]},
- uttaradit:{n:7,t:"为一盘饭打架",q:"我赢了一盘饭，和一个朋友",a:"信封上写着“诚意”，邮局看成了程逸",l:["给阿金：这里一人一盘饭。我想添，厨子说想要就打一架。他有碗柜那么大","我缠麻绳，他举锅盖，打到饭都凉了，最后分着吃。我赢了一盘饭，和一个朋友 — 阿丹"],e:[S("那个厨子后来呢"),D("就是来爸婚礼的那个叔叔啊，吃了七桌的那位")]},
- udon:{n:9,t:"钢盔木瓜沙拉",q:"不知道这头盔能挡什么，捣出来倒是真香",a:"信封上写着“想喝乌龙”，邮局看成了乌隆",l:["给阿金：没有石臼，我就拿钢盔捣木瓜沙拉，全连都来排队","中士过来问是谁的头盔，我说是您的。不知道这头盔能挡什么，捣出来倒是真香 — 阿丹"],e:[N("塔婷连看三遍，然后去问五金店这种头盔多少钱一顶"),D("别，会生锈")]},
- suphan:{n:11,t:"阿暖每晚都抱着我睡",q:"营地新来了只狗，棕毛，耷拉耳朵，名叫阿暖",f:"let_suphan",a:"信封上写着“素林”，这种字，邮局看成了素攀",l:["给阿金：营地新来了只狗，棕毛，耷拉耳朵，名叫阿暖。毯子只有一条，它连毯子带我一起压着睡","我的床只剩十厘米，剩下全是它的。可它身上真暖，我不敢动，怕吵醒它 — 阿丹"],e:[T("要是这页先到，我就不用扫三年寺院了",1),D("……可你练出步法了啊",1),T("阿丹！",1)]},
- khonkaen:{n:13,t:"没放假的四月",q:"我用纸串了花环，给自己戴上",a:"信封上写着“空静”，邮局看成了孔敬",l:["给阿金：泼水节没放假。我爬到小山上，看远处村子放火箭，真好看，可惜听不见声音","我用纸串了花环，给自己戴上。阿暖也有一条，被它吃了。明年我给你戴 — 阿丹"],e:[N("金叶师傅什么也没说，转身剪了半个钟头彩纸，说是要贴门上的")]},
- ubon:{n:15,t:"中士的裤子",q:"它不是偷，只是跑得比主人快",a:"信封上写着“捂温”，邮局看成了乌汶",l:["给阿金：今早中士在洗澡，阿暖叼着他的裤子满场跑。我追阿暖，中士追我，全连以为是操练，也跟着跑","最后裤子找回来了，只剩一条腿。它不是偷，只是跑得比主人快 — 阿丹"],e:[K("那中士怎么办！","surprised"),D("中士就穿着一条裤腿点名啊，没人敢看")]},
- lopburi:{n:17,t:"队伍前的歌",q:"跟着唱的只有一只，就是阿暖",a:"信封上写着“话不离你”，邮局看成了华富里",l:["给阿金：我睡过头了，中士罚我在队伍前唱歌。我唱了你喜欢的那首，扯着嗓子唱的","前排全捂上了耳朵，跟着唱的只有一只，就是阿暖。可中士背过身去擦眼睛，说是进了灰 — 阿丹"],e:[N("艾丽西亚请丹师傅唱一句"),D("不要",1),T("第一句就跑调了",2)]},
- phetchaburi:{n:20,t:"十二个人加一只的合影",q:"照片里人人都睁着眼，除了我",a:"信封上写着“芙蓉比你”，邮局看成了佛丕",l:["给阿金：今天拍了合影，十二个人加一只。阿暖坐在正中间，比谁都稳","照片里人人都睁着眼，除了我。照相的说胶卷用完了，我就永远在那张照片里睡着了 — 阿丹"],e:[T("什么芙蓉？我叫阿金"),D("那是比喻！",1),T("……下回比喻，要对得上名字",1)]},
- chanthaburi:{n:22,t:"榴莲突袭食堂",q:"离鼻子就一拃",a:"信封上写着“尖，注意！”，邮局看成了尖竹汶",l:["给阿金：食堂是草顶。今天一颗榴莲砸穿屋顶，正掉进我的饭盘，离鼻子就一拃","我一动没动，战友都夸我镇定，其实是腿麻了。然后我们把它吃了，真好吃 — 阿丹"],e:[N("金叶师傅看完，就去把厨房屋顶一片一片敲了一遍"),S("妈，担心就直说嘛",1),T("我在看有没有白蚁！",1)]},
- surat:{n:24,t:"是雨，不是眼泪",q:"今天信纸有点湿，是下雨",a:"信封淋了雨，只剩一个“素”字，邮局猜是素叻他尼",l:["给阿金：你一直没回信。中士说你肯定生气了，我说你肯定在苦练","今天信纸有点湿。是下雨，不是眼泪。屋顶正好漏在我脸上，两边都漏 — 阿丹"],e:[N("金叶师傅把这封信拿到门口晒太阳，虽然它早就干了四十年")]},
- chumphon:{n:27,t:"走水路寄",q:"邮局去不了，我就试试走水路",a:"信封上写着“船篷”，邮局看成了春蓬",l:["给阿金：营地淹水了，没有船。我就把信折成船，放走了六只","邮局去不了，我就试试走水路。要是有纸船停在家门口，记得打开看看 — 阿丹"],e:[T("……那年雨季，有只纸船卡在寺门口的空心菜丛里",1),N("大家都安静了"),T("墨全化开了，我还以为是小孩玩的。……不过我留着了",1)]},
- nakhonsi:{n:30,t:"帐篷飞走的那晚",q:"别的帐篷全飞了，我的没飞",a:"信封上写着“老困”，邮局看成了洛坤",l:["给阿金：今晚刮大风，别的帐篷全飞了，我的没飞，因为我挂在绳子上","我挂到天亮，进去一看，阿暖四脚朝天睡着，什么都不知道。我给它盖好毯子，又去跑十公里了 — 阿丹"],e:[N("查芭看完，点了一下头"),{n:"chaba",f:"happy",l:"casual",t:"……绳子不错"}]},
- songkhla:{n:33,t:"第一次看海",q:"比我想的还大，可是你不在这儿",a:"信封上写着“送卡”，邮局看成了宋卡",l:["给阿金：我见到海了，比我想的还大。我在沙滩上画了你的脸，眉毛画大了点。第一个浪就把它抹掉了","我不怪那浪，它大概也想见你。以后我带你来 — 阿丹"],e:[S("那你带妈去了没有"),D("……还没",1),T("我有一件泳衣，买了三十年，还没拆封",1)]},
- buriram:{n:36,t:"清晨五点",q:"不用来接我，太早了。……不过，你要是来了，我会很高兴",f:"let_buriram",a:"邮袋在武里南从火车上掉了，离家就差一站",l:["给阿金：明天我就退伍了，火车清晨五点到素林。不用来接我，太早了，你好好睡","……不过，你要是来了，我会很高兴 — 阿丹"],e:[N("那天站台空空的，他攥着路边的花一直等到中午"),N("如今金叶师傅把闹钟定在清晨五点，尽管五点没什么事要做")]}};
+ chiangrai:{n:1,t:"剃头第一天",q:"先别笑，会长出来的",a:"信封上写着“清凉”，邮局看成了清莱",l:["给阿金：第一天他们就把我头剃了，光溜溜的。风一吹，冷到下辈子","我找了半个钟头梳子，才想起没东西可梳。先别笑，会长出来的 — 阿丹"],p:[R("kati","surprised","丹师傅以前没有头发吗！"),N("大家同时对卡蒂比嘘，丹师傅就在门后面")],e:[T("……他比我先光的头"),D("才早三个月",1),T("早就是早")]},
+ nan:{n:3,t:"追着你跑",q:"我天天第一，因为我想着你在前面跑",a:"信封上写着“难分难舍”，邮局看成了难府",l:["给阿金：每天早上要跑十公里。我天天第一，因为我想着你在前面跑","中士问谁教我跑步的。我说没人教，我只是一直没追上 — 阿丹"],p:[R("ploy","flustered","明天师傅要是叫我们跑十公里，我一句都不抱怨……就抱怨一个字")],e:[T("我不是在躲你，我是跑去买油条",1),D("……四十年了才知道",1)]},
+ lampang:{n:5,t:"名叫“背包”的枕头",q:"咔嚓一声，满树的鸟都飞了",a:"信封上写着“难办”，邮局看成了南邦",l:["给阿金：这里枕头不够，我拿包当枕头，醒来脖子就歪一边了。队伍往左走，我的脸朝右","我那大块头战友抱住我的头一扳，咔嚓一声，满树的鸟都飞了。现在能转了，我先朝你家那边转 — 阿丹"],p:[R("rin","happy","我每天早上都看到师傅面向东边站着……我还以为他在看日出")],e:[R("baibua","flustered","师傅那位朋友叫什么名字？我想知道他是怎么扳的"),D("名字不知道，只记得那声响")]},
+ uttaradit:{n:7,t:"为一盘饭打架",q:"我赢了一盘饭，和一个朋友",a:"信封上写着“诚意”，邮局看成了程逸",l:["给阿金：这里一人一盘饭。我想添，厨子说想要就打一架。他有碗柜那么大","我缠麻绳，他举锅盖，打到饭都凉了，最后分着吃。我赢了一盘饭，和一个朋友 — 阿丹"],p:[R("fah","happy","打架可以换饭吃？！珐也要！"),N("阿黛姨拿起一个锅盖，就只是拿着，珐乖乖坐了回去")],e:[S("那个厨子后来呢"),D("就是来爸婚礼的那个叔叔啊，吃了七桌的那位")]},
+ udon:{n:9,t:"钢盔木瓜沙拉",q:"不知道这头盔能挡什么，捣出来倒是真香",a:"信封上写着“想喝乌龙”，邮局看成了乌隆",l:["给阿金：没有石臼，我就拿钢盔捣木瓜沙拉，全连都来排队","中士过来问是谁的头盔，我说是您的。不知道这头盔能挡什么，捣出来倒是真香 — 阿丹"],p:[N("塔婷连看三遍，然后去问五金店这种头盔多少钱一顶")],e:[R("tabtim","happy","丹师傅！我买了钢盔回来！今晚就用它捣青木瓜沙拉！"),D("这顶生锈了"),N("金叶师傅把钢盔拿去刷了半个钟头，一声不吭地放回石臼前面")]},
+ suphan:{n:11,t:"阿暖每晚都抱着我睡",q:"营地新来了只狗，棕毛，耷拉耳朵，名叫阿暖",f:"let_suphan",a:"信封上写着“素林”，这种字，邮局看成了素攀",l:["给阿金：营地新来了只狗，棕毛，耷拉耳朵，名叫阿暖。毯子只有一条，它连毯子带我一起压着睡","我的床只剩十厘米，剩下全是它的。可它身上真暖，我不敢动，怕吵醒它 — 阿丹"],p:[R("mali","happy","茉莉也想养一只叫阿暖的狗～ 茉莉的被子很大，可以分它一半")],e:[T("要是这页先到，我就不用扫三年寺院了",1),D("……可你练出步法了啊",1),T("阿丹！",1)]},
+ khonkaen:{n:13,t:"没放假的四月",q:"我用纸串了花环，给自己戴上",a:"信封上写着“空静”，邮局看成了孔敬",l:["给阿金：泼水节没放假。我爬到小山上，看远处村子放火箭，真好看，可惜听不见声音","我用纸串了花环，给自己戴上。阿暖也有一条，被它吃了。明年我给你戴 — 阿丹"],p:[R("fah","surprised","阿暖把花环吃了？！……那第二年他到底给她戴上了没有"),N("没有人能回答珐，丹师傅的“明年”，是四十年前的事了")],e:[N("金叶师傅什么也没说，转身剪了半个钟头彩纸，说是要贴门上的")]},
+ ubon:{n:15,t:"中士的裤子",q:"它不是偷，只是跑得比主人快",a:"信封上写着“捂温”，邮局看成了乌汶",l:["给阿金：今早中士在洗澡，阿暖叼着他的裤子满场跑。我追阿暖，中士追我，全连以为是操练，也跟着跑","最后裤子找回来了，只剩一条腿。它不是偷，只是跑得比主人快 — 阿丹"],p:[R("rin","flustered","我必须知道结局，班长拿那条只剩一边的裤子怎么办了"),N("大家探头看训练场上的丹师傅，又同时缩回来，现在还不能问")],e:[K("那中士怎么办！","surprised"),D("中士就穿着一条裤腿点名啊，没人敢看")]},
+ lopburi:{n:17,t:"队伍前的歌",q:"跟着唱的只有一只，就是阿暖",a:"信封上写着“话不离你”，邮局看成了华富里",l:["给阿金：我睡过头了，中士罚我在队伍前唱歌。我唱了你喜欢的那首，扯着嗓子唱的","前排全捂上了耳朵，跟着唱的只有一只，就是阿暖。可中士背过身去擦眼睛，说是进了灰 — 阿丹"],p:[R("alicia","happy","我每天早上都听到师傅在浴室唱歌……班长眼里肯定真的进沙了，两只耳朵也是")],e:[N("艾丽西亚请丹师傅唱一句"),D("不要",1),T("第一句就跑调了",2)]},
+ phetchaburi:{n:20,t:"十二个人加一只的合影",q:"照片里人人都睁着眼，除了我",a:"信封上写着“芙蓉比你”，邮局看成了佛丕",l:["给阿金：今天拍了合影，十二个人加一只。阿暖坐在正中间，比谁都稳","照片里人人都睁着眼，除了我。照相的说胶卷用完了，我就永远在那张照片里睡着了 — 阿丹"],p:[R("ploy","happy","我们馆的合照，师傅每张都闭着眼"),N("琳翻开相簿查了十二张，十二张全闭着")],e:[T("什么芙蓉？我叫阿金"),D("那是比喻！",1),T("……下回比喻，要对得上名字",1)]},
+ chanthaburi:{n:22,t:"榴莲突袭食堂",q:"离鼻子就一拃",a:"信封上写着“尖，注意！”，邮局看成了尖竹汶",l:["给阿金：食堂是草顶。今天一颗榴莲砸穿屋顶，正掉进我的饭盘，离鼻子就一拃","我一动没动，战友都夸我镇定，其实是腿麻了。然后我们把它吃了，真好吃 — 阿丹"],p:[R("kati","surprised","只差一个手掌吗！……难怪师傅叫我走在椰子树下要戴帽子")],e:[N("金叶师傅看完，就去把厨房屋顶一片一片敲了一遍"),S("妈，担心就直说嘛",1),T("我在看有没有白蚁！",1)]},
+ surat:{n:24,t:"是雨，不是眼泪",q:"今天信纸有点湿，是下雨",a:"信封淋了雨，只剩一个“素”字，邮局猜是素叻他尼",l:["给阿金：你一直没回信。中士说你肯定生气了，我说你肯定在苦练","今天信纸有点湿。是下雨，不是眼泪。屋顶正好漏在我脸上，两边都漏 — 阿丹"],p:[N("茉莉把那张信纸放在自己枕头上，把风扇开到最小"),R("mali","sad","怕它还没干")],e:[N("金叶师傅把这封信拿到门口晒太阳，虽然它早就干了四十年")]},
+ chumphon:{n:27,t:"走水路寄",q:"邮局去不了，我就试试走水路",a:"信封上写着“船篷”，邮局看成了春蓬",l:["给阿金：营地淹水了，没有船。我就把信折成船，放走了六只","邮局去不了，我就试试走水路。要是有纸船停在家门口，记得打开看看 — 阿丹"],p:[R("fah","happy","整整六艘耶！总有一艘会到的！"),R("rin","flustered","概率接近零……可是我也希望能送到")],e:[T("……那年雨季，有只纸船卡在寺门口的空心菜丛里",1),N("大家都安静了"),T("墨全化开了，我还以为是小孩玩的。……不过我留着了",1)]},
+ nakhonsi:{n:30,t:"帐篷飞走的那晚",q:"别的帐篷全飞了，我的没飞",a:"信封上写着“老困”，邮局看成了洛坤",l:["给阿金：今晚刮大风，别的帐篷全飞了，我的没飞，因为我挂在绳子上","我挂到天亮，进去一看，阿暖四脚朝天睡着，什么都不知道。我给它盖好毯子，又去跑十公里了 — 阿丹"],p:[N("查芭看完，点了一下头"),{n:"chaba",f:"happy",l:"casual",t:"……绳子不错"}],e:[T("睡不着也不说一声"),D("我说了啊，信封上写得老大"),T("那种字谁看得懂！",1)]},
+ songkhla:{n:33,t:"第一次看海",q:"比我想的还大，可是你不在这儿",a:"信封上写着“送卡”，邮局看成了宋卡",l:["给阿金：我见到海了，比我想的还大。我在沙滩上画了你的脸，眉毛画大了点。第一个浪就把它抹掉了","我不怪那浪，它大概也想见你。以后我带你来 — 阿丹"],p:[R("chaba","happy","……海浪不是擦掉它，是拿去送了"),N("查芭只说了这句，就去绑鞋带了，茉莉得跟琳要纸巾")],e:[S("那你带妈去了没有"),D("……还没",1),T("我有一件泳衣，买了三十年，还没拆封",1)]},
+ buriram:{n:36,t:"清晨五点",q:"不用来接我，太早了。……不过，你要是来了，我会很高兴",f:"let_buriram",a:"邮袋在武里南从火车上掉了，离家就差一站",l:["给阿金：明天我就退伍了，火车清晨五点到素林。不用来接我，太早了，你好好睡","……不过，你要是来了，我会很高兴 — 阿丹"],p:[R("kati","flustered","……那她去接他了吗？"),N("没有人知道，信里没写，知道的只有两个人")],e:[N("那天站台空空的，他攥着路边的花一直等到中午"),N("如今金叶师傅把闹钟定在清晨五点，尽管五点没什么事要做")]}};
 const BG_={north:"mountain",isan:"night_isan",central:"river_night",south:"samila"};
 for(const p of LET_READY){const X=L[p],f=letId(p);CARDS[f]={c:"coach",r:"SR",rg:1,let:1,t:X.t,q:X.q,hint:`小游戏：${ROAD_DEST[p].name} · ${letHow(p)}`,bg:BG_[ROAD_DEST[p].r],face:"coach_face",need:G=>!!(dlQ(G)&&(!DL_P.includes(p)||dlQ(G).got[p]||dlQ(G).s>1)&&letDone(G,p)),
-  steps:[N(`书信：${X.n}`),N(X.a),...X.l.map(t=>N(t,f)),...X.e]};CARD_ART[f]={f,at:2};}
+  steps:[N(`书信：${X.n}`),N(X.a),...X.l.map(t=>N(t,f)),{inject:G=>letHome(G)?X.e:X.p}]};CARD_ART[f]={f,at:2};}
 CARDS.let_surin={c:"coach",r:"SSR",rg:1,let:1,t:"清晨五点的素林站",q:"来接你，晚了点",hint:"把四封信送到金叶师傅手里",bg:"surin_station",face:"coach_face",need:G=>!!(dlQ(G)&&dlQ(G).s===3),steps:[
   N("还是那个站台，还是清晨五点，这回站着两个人"),D("来接你，晚了点",1),N("金叶师傅直视前方，抱着胳膊，一脸凶相，头顶却红透了","ssr_daeng_station"),T("才四十年",2),N("两人的肩膀刚好挨着，谁也没挪开","ssr_daeng_station"),D("这饭盒有几层"),T("四层。……最底下那层是阿暖的，我多做了一份",1),N("丹师傅笑得把饭盒都放下了。那趟火车晚开了两分钟")]};CARD_ART.let_surin={f:"ssr_daeng_station",at:2};}
 /* the line on a stage: which letter waits here, or the card itself once it is yours */

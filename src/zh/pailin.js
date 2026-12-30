@@ -261,9 +261,10 @@ Object.assign(CARDS,{
   xN("放大镜底下的旧表盘，褪色的细橡皮筋，至今还在同一个地方压着齿轮"),xP("happy","父亲用一条橡皮筋，骗了我二十年"),xP("flustered","……我会再留二十年")]},
  xl_pl_sr2:{c:"pailin",xl:1,r:"SR",t:"山上的姐妹",hint:"派琳从考艾打电话给珀洛伊",bg:"mountain",need:G=>!!G.seen.pl_ms_3,steps:[
   xN("雾中的手机屏幕，视频通话有两格，一格是在山顶的派琳，另一格是裹着棉被的珀洛伊"),{n:"ploy",f:"happy",l:"casual",t:"明年我也跑，姐禁止用爸的手表计时"},xP("happy","……知道了，用准的那支吧")]},
- xl_pl_ssr2:{c:"pailin",xl:1,r:"SSR",t:"二楼的房间",hint:"派琳的最终章 — 小拳馆咨询室",bg:"vector_lab",need:G=>!!G.seen.pl_ms_6,steps:[
+ xl_pl_ssr2:{rev:1,c:"pailin",xl:1,r:"SSR",t:"二楼的房间",hint:"派琳的最终章 — 小拳馆咨询室",bg:"vector_lab",need:G=>!!G.seen.pl_ms_6,steps:[
   xN("二楼房间的新窗户，午后的阳光照在刚拆掉塑料膜的跑步机上。第一张结果，折好放进了十四岁女孩的包包"),
-  xP("happy","这个房间没有参与者编号，只有名字"),xP("flustered","第一张结果，我留了一份副本……取得主人同意了")]}});
+  xP("happy","这个房间没有参与者编号，只有名字"),xP("flustered","第一张结果，我留了一份副本……取得主人同意了"),
+  xN("那孩子又跑了上来，说忘了问，这样的结果算不算厉害"),xP("happy","数字不会说你棒不棒，它只会说下个月我们要聊什么"),{choice:[{t:"“那到底棒不棒” 替孩子问",then:[xP("flustered","……很棒，非常棒，只是机器没有可以打这个字的栏位")]},{t:"拿笔在结果单上画一颗星星",then:[xN("派琳看着那颗星星好久，然后问单位是什么"),xP("happy","……我会把这一栏加到表格里")]}]},xN("隔天，诊所的表格多了一栏，叫做“很棒”，每一张都已经先打好勾了")]}});
 
 /* v1.91.447 (Man): Pailin is grown-up about it — she loves her family and what's fair, and hates scumbag men. Charm first (she silences
    a rude man with a stopwatch), then the arm-wrestle heartbreak and her exes (a woman, then a man — told plainly, not a twist),

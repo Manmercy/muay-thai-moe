@@ -85,7 +85,7 @@ function dlSurin(done){const L=dlRide(null),q=dlQ(G),yard={bg:"thong_camp",look:
   dlC("ワシが負け続けてたころ、チャイの兄貴が毎日カオソーイを食わせてくれた。それで一年手伝った。それからもう一年。…ムエタイってのはそういうもんだ。一ラウンド終われば、また次のラウンドがある"),dlS("クルー・トーンバイ","知ってる。だから追いかけなかった"),dlS("クルー・トーンバイ","あっちの子には、あんたしかいない。うちには頭が四つもある"),
   dlPick(["月に一度。ジムから休みを出します",[dlC("…休めるのか？",1),dlS("クルー・トーンバイ","四十年目に知った")]],["トーンバイ先生も、うちに遊びに来てください",[dlS("クルー・トーンバイ","…見に行くよ。人の亭主を四十年も取ってるのは、どんなジムだい",1)]])];
  const d10=[dlN("夜明け前、クルー・デーンは一人で汽車で帰ると言った。脚を伸ばしたいそうだ",{show:[]}),dlN("ホームには、もう誰か立っていた。ジャージ姿で、重ね弁当を持って"),dlC("…見送りか",1),dlS("クルー・トーンバイ","見送りじゃない。運動だよ"),dlC("弁当箱を持って運動か"),dlS("クルー・トーンバイ","重いんだよ！",1),dlN("汽車が入ってくる。駅の時計はちょうど五時"),dlC("迎えに来るのが遅くなったね"),dlS("クルー・トーンバイ","たった四十年さ",2)];
- const end=()=>{q.s=3;q.last=gameWeek(G);dlDust(DL_GIVE.end,"クルー・デーン、家に帰る");for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+5);G.log=G.log||[];G.log.push("手紙四通を、スリンのクルー・トーンバイに届けた。四十年遅れで");save();done();};
+ const end=()=>{q.s=3;if(typeof letAgain==="function")letAgain(G);q.last=gameWeek(G);dlDust(DL_GIVE.end,"クルー・デーン、家に帰る");for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+5);G.log=G.log||[];G.log.push("手紙四通を、スリンのクルー・トーンバイに届けた。四十年遅れで");save();done();};
  playScene(d5,()=>playScene(d6,()=>DL5.open(r=>playScene(r.win?[dlS("サイ","負けました、先生！"),dlS("クルー・トーンバイ","なんでうれしそうなんだい")]:[dlS("クルー・トーンバイ","入っていい。ただし皿洗いが先"),dlN("皿は四十枚。たらいは頭を洗うのと同じやつだ")],
   ()=>playScene(d7,()=>DL6.open(r2=>playScene(d7e(r2.win),()=>playScene(d8,()=>playScene(d9,()=>playScene(d10,end,{bg:"surin_station",look:"casual"}),night),night),ring)),yard),yard),{me:L[0]||dlMe()}),yard),yard);}
 

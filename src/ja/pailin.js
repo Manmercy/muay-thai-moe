@@ -261,9 +261,10 @@ Object.assign(CARDS,{
   xN("拡大鏡の下の古い文字盤。色あせた細い輪ゴムが、今も同じ場所で歯車を押さえている"),xP("happy","父は輪ゴム一本で、二十年も私に嘘をついていました"),xP("flustered","…あと二十年、取っておきます")]},
  xl_pl_sr2:{c:"pailin",xl:1,r:"SR",t:"山の上の姉妹",hint:"パイリンがカオヤイからプロイに電話する",bg:"mountain",need:G=>!!G.seen.pl_ms_3,steps:[
   xN("霧の中の携帯画面。ビデオ通話の枠は二つ。一つには頂上のパイリン、もう一つには布団をかぶったプロイ"),{n:"ploy",f:"happy",l:"casual",t:"来年は私も走る。姉さん、父さんの時計で計るの禁止"},xP("happy","…わかりました。正確なほうを使いましょう")]},
- xl_pl_ssr2:{c:"pailin",xl:1,r:"SSR",t:"二階の部屋",hint:"パイリンの最終章 ― 小さなジムのための相談室",bg:"vector_lab",need:G=>!!G.seen.pl_ms_6,steps:[
+ xl_pl_ssr2:{rev:1,c:"pailin",xl:1,r:"SSR",t:"二階の部屋",hint:"パイリンの最終章 ― 小さなジムのための相談室",bg:"vector_lab",need:G=>!!G.seen.pl_ms_6,steps:[
   xN("二階の部屋の新しい窓。ビニールをはがしたばかりのランニングマシンに、午後の日が差している。最初の結果の紙は、折りたたまれて、十四歳の女の子のかばんに入った"),
-  xP("happy","この部屋に、参加者番号はありません。あるのは名前だけです"),xP("flustered","最初の結果の紙は、写しを取ってあります…持ち主の許可をいただいて")]}});
+  xP("happy","この部屋に、参加者番号はありません。あるのは名前だけです"),xP("flustered","最初の結果の紙は、写しを取ってあります…持ち主の許可をいただいて"),
+  xN("あの子がまた駆け上がってきた。この結果はすごいのかどうか、聞き忘れたという"),xP("happy","数字は、すごいかどうかは教えてくれません。来月、何の話をするかを教えてくれるんです"),{choice:[{t:"「で、すごいの？」と、かわりに聞く",then:[xP("flustered","…すごいです。とても。でも、この機械にはその言葉を打つ欄がないんです")]},{t:"ペンを取って、結果用紙に星を描く",then:[xN("パイリンはその星を長いこと見て、単位は何かと聞いた"),xP("happy","…この欄、用紙に足しておきます")]}]},xN("翌日、クリニックの用紙に新しい欄ができていた。名前は「すごい」。全部の紙に、もうチェックが入っている")]}});
 
 /* v1.91.447 (Man): Pailin is grown-up about it — she loves her family and what's fair, and hates scumbag men. Charm first (she silences
    a rude man with a stopwatch), then the arm-wrestle heartbreak and her exes (a woman, then a man — told plainly, not a twist),

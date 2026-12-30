@@ -74,12 +74,13 @@ add2(c,{
   B("happy","This spot is the tightest. Just a little longer."),
   N("Tabtim slaps the mat, laughing through tears. Baibua keeps her polite smile, and her thumbs don't give a millimetre."),
   G5("tabtim","happy","...Can you come again tomorrow? My leg feels like it isn't even mine.")]},
- rgd2_bb_ssr:{r:"SSR",t:"The Elbow That Doesn't Apologise",hint:"Date Baibua for a year",bg:"ring",need:sn("rgd_baibua_ann_52"),steps:[
+ rgd2_bb_ssr:{rev:1,r:"SSR",t:"The Elbow That Doesn't Apologise",hint:"Date Baibua for a year",bg:"ring",need:sn("rgd_baibua_ann_52"),steps:[
   N("The anniversary fight, round three. Baibua's counter elbow lands on the chin right on time. Her opponent staggers into the ropes."),
   N("The whole camp holds its breath at ringside, waiting to see if she'll raise her hand to apologise like always."),
   N("Baibua doesn't raise her hand. She steps back into her guard, waits for her opponent to come back, and nods once."),
   B("happy","…I'll apologise once, after the fight. During the fight I'll go all out, the way she goes all out at me."),
-  B("flustered","Last year I couldn't. …This year I can, because someone sits by the ring who never once made me apologise.")]}});}
+  B("flustered","Last year I couldn't. …This year I can, because someone sits by the ring who never once made me apologise."),
+  N("When the fight is over Baibua spends two whole minutes apologising to her opponent. The woman walks into the changing room, and Baibua follows her in, still apologising."),{choice:[{t:"“Is that everyone?”",then:[B("flustered","There's still the referee, and the corner post, jao. I leaned on it a bit hard.")]},{t:"Hand her some water",then:[B("happy","Thank you, jao. …I don't have to wait till after the fight for that one.")]}]},N("That night her opponent sent a message: “Beautiful elbow. Thank you for not holding back.” Baibua hugged her phone all night.")]}});}
 
 /* ---------- ทับทิม ---------- */
 {const c="tabtim",T=(f,t)=>G5(c,f,t);
@@ -147,12 +148,13 @@ add2(c,{
   N("The last ring drops over the neck of the biggest bottle. The stall owner hauls down an orange cat plush as big as a person."),
   T("happy","Got it! The orange cat got an orange cat! Awesome!"),
   T("happy","One ring left. Manager, you throw it. We paid, so we use them all.")]},
- rgd2_tt_ssr:{r:"SSR",t:"The Long Table at Phimai",hint:"Date Tabtim for a year",bg:"camp_phimai",need:sn("rgd_tabtim_ann_52"),steps:[
+ rgd2_tt_ssr:{rev:1,r:"SSR",t:"The Long Table at Phimai",hint:"Date Tabtim for a year",bg:"camp_phimai",need:sn("rgd_tabtim_ann_52"),steps:[
   N("On the anniversary, a long table stands in the middle of the Mat Nak Phimai yard, six tables joined end to end."),
   N("Every seat is full: Phet, Mom, the little ones, everyone from Sirichai, and at the head of the table, Tabtim's father scooping sticky rice onto each plate."),
   T("sad","…Dad put rice on my plate himself. First time since that year, phi."),
   T("happy","We don't have to say anything. Sitting at the same table is enough."),
-  {inject:G=>G.region&&G.region.ep&&G.region.ep.isan&&G.region.ep.isan.fin?[N("Nil's seat is empty while the rice goes round, but before dessert he walks in and sits down without a word."),T("happy","I saved the biggest piece of grilled chicken for him since the start of dinner.")]:[N("The only empty seat is Nil's. Tabtim sets a plate there anyway, with the biggest piece of grilled chicken.")]}]} /* v1.91.389: Nil comes to the table once the Isan epic is over */});}
+  {inject:G=>G.region&&G.region.ep&&G.region.ep.isan&&G.region.ep.isan.fin?[N("Nil's seat is empty while the rice goes round, but before dessert he walks in and sits down without a word."),T("happy","I saved the biggest piece of grilled chicken for him since the start of dinner.")]:[N("The only empty seat is Nil's. Tabtim sets a plate there anyway, with the biggest piece of grilled chicken.")]},
+  N("Before the table is cleared her father says one word: “Tasty.” The whole table goes quiet and looks at one another."),{choice:[{t:"“Who was that for?”",then:[T("happy","Me! I pounded the som tam! …Phet, don't you argue!")]},{t:"Hold out your plate for more sticky rice",then:[N("Her father rolls you a ball of rice bigger than anyone else's. Tabtim's eyes go wide."),T("flustered","…That's bigger than mine! You've passed!")]}]},N("That night Tabtim sat counting the washed plates. Thirty-one. She said it was the most beautiful number she had ever counted.")]} /* v1.91.389: Nil comes to the table once the Isan epic is over */});}
 
 /* ---------- ชบา ---------- */
 {const c="chaba",S=(f,t)=>G5(c,f,t);
@@ -224,12 +226,13 @@ add2(c,{
   G5("mali","happy","Chaba's been sitting still like this for two hours. She won't get up to train at all."),
   S("flustered","If I get up it wakes up. ...Not that I care. Chaba's just lazy."),
   N("In the evening a little bowl of rice sits outside the camp, with a note beside it in big letters: 'Its. Not Chaba's.'")]},
- rgd2_cb_ssr:{r:"SSR",t:"Chaba Talks a Long Time",hint:"Date Chaba for a year",bg:"andaman",need:sn("rgd_chaba_ann_52"),steps:[
+ rgd2_cb_ssr:{rev:1,r:"SSR",t:"Chaba Talks a Long Time",hint:"Date Chaba for a year",bg:"andaman",need:sn("rgd_chaba_ann_52"),steps:[
   N("The beach at dusk. Chaba sits facing the sea, not turning her back on it like she used to."),
   S("happy","Last year Chaba barely talked, because she was scared talking would break things. Like her brother. Like the boat. Like everything."),
   S("happy","But at your camp, when Chaba says the wrong thing, nothing breaks. Mali laughs, Kru Daeng grumbles, everyone's still here."),
   S("flustered","…That's the longest Chaba's ever talked. Remember it. Next year she won't talk this long again."),
-  N("Then Chaba leans her head on a shoulder and watches the waves in silence until it's dark.")]}});}
+  N("Then Chaba leans her head on a shoulder and watches the waves in silence until it's dark."),
+  N("Half an hour goes by. Chaba's lips move as if she has something more to say."),S("happy","…Hungry."),{choice:[{t:"“I thought you were done talking.”",then:[S("flustered","…One word. Doesn't count.")]},{t:"Get up and hold out your hand",then:[N("Chaba takes your hand, gets up, and walks off just like that, as if she's forgotten to let go.")]}]},N("The beach restaurant has one last plate of prawns. Chaba peels them for you one by one until the plate is empty. She doesn't say a word, but you understand every one of them.")]}});}
 
 /* ---------- อลิเซีย ---------- */
 {const c="alicia",A=(f,t)=>G5(c,f,t),MB=t=>({n:"npc",who:"Mabelle",t}),MN=t=>({n:"npc",who:"Minnie",t});
@@ -309,10 +312,11 @@ add2(c,{
   MN("I got seventeen signs. I counted. Three were spelled wrong. I'm keeping every one."),
   MB("Mine got nineteen. ...Not that it's a contest. Just saying."),
   A("flustered","The seats weren't full. But the signs had all three names. Next year we sell it ourselves.")]},
- rgd2_al_ssr:{r:"SSR",t:"A Stage Without a Script",hint:"Date Alicia for a year",bg:"gala",need:sn("rgd_alicia_ann_52"),steps:[
+ rgd2_al_ssr:{rev:1,r:"SSR",t:"A Stage Without a Script",hint:"Date Alicia for a year",bg:"gala",need:sn("rgd_alicia_ann_52"),steps:[
   N("Sportygal's big concert, last song. Alicia asks for the mic and signals the band to stop."),
   A("happy","This song isn't in the script. It's my song, but tonight it has five verses. I only finished the last one last night."),
   N("She sang about a small camp and a ring light, and ended the last verse by raising her fist instead of blowing a kiss like always."),
   MB("…This girl's crying on stage. First time ever."),
-  A("flustered","I'm not crying. It's sweat. …Fine, a little. Because someone by the stage cried first.")]}});}
+  A("flustered","I'm not crying. It's sweat. …Fine, a little. Because someone by the stage cried first."),
+  {choice:[{t:"“Dust in my eye.”",then:[A("happy","In an air-conditioned hall? You're a terrible liar.")]},{t:"Hand her a hand wrap to dry her face",then:[N("Alicia dabs her face with the hand wrap, then breathes it in."),A("flustered","…It smells like the camp. Give me five more minutes.")]}]},N("The next day the most shared clip isn't any part of the song. It's Alicia raising her fist. Someone wrote underneath, “Elbow in, too. Proper form.”")]}});}
 }

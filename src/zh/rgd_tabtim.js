@@ -2,7 +2,7 @@
    (the year her father stopped eating with her after she chose kicks over his punches), her two big brothers, sitting in silence,
    Ploy and the Korat line, her little brother's law degree, her father's phin, and a mo lam stage at Phimai.
    Isan speech (ข้อย · เด้อ · บ่ · อีหลี · คัก · ม่วน). */
-{const c="tabtim",T=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),P=(f,t)=>({n:"ploy",f,l:"casual",t}),D=t=>({n:"npc",who:"塔婷的爸爸",t});
+{const c="tabtim",T=rgdS(c),N=rgdN,C=(t,n,then)=>rgdC(c,t,n,then),P=(f,t)=>({n:"ploy",f,l:"casual",t}),D=t=>({n:"npc",who:"塔婷的爸爸",t}),Q=(...L)=>({choice:L.map(([t,...then])=>({t,then}))});
 rgdRegister(c,{
  chats:[
   {id:"ttd_alone",x:[
@@ -207,5 +207,10 @@ rgdRegister(c,{
   rgd_tt_n:{r:"N",t:"这张桌子的规矩第1条",hint:"阅读塔婷第一章",bg:"kitchen",need:G=>!!G.seen.rgd_tabtim_ms_0,steps:[N("拳馆长桌最前头贴着一张纸，丹师傅的字迹：“这张桌子的规矩第1条：没有人一个人吃饭”"),T("happy","我已经护贝好了！下雨也不会烂！")]},
   rgd_tt_r1:{r:"R",t:"两个哥哥",hint:"塔婷在披迈跟宁哥上擂台",bg:"camp_phimai",need:G=>!!G.seen.rgd_tabtim_ms_1,steps:[N("碧哥和宁哥站在披迈重拳拳馆的擂台前，把塔婷夹在中间，三兄妹各举一只拳头，塔婷举的却是脚"),T("happy","两个拳头，一个踢腿……我们家的组合齐了！")]},
   rgd_tt_r2:{r:"R",t:"披迈的十分钟",hint:"塔婷在披迈石宫静静坐着",bg:"khmer",need:G=>!!G.seen.rgd_tabtim_ms_2,steps:[N("第一道光穿过石宫的门缝，塔婷静静坐在台阶上，没有音乐，没有声音，只有脸颊上干掉的泪痕"),T("flustered","……不准跟别人说我会安静，会坏了我的名声")]},
-  rgd_tt_sr:{r:"SR",t:"两个呵叻女孩",hint:"塔婷和珀洛伊一起吃丸子",bg:"camp",need:G=>!!G.seen.rgd_tabtim_ms_3,steps:[N("训练场角落，珀洛伊和塔婷靠着同一根柱子，一人一串丸子，珀洛伊在笑，塔婷正第五次讲同一个笑话"),P("happy","……已经第五次了，还是一样烂"),T("happy","可是珀洛伊每次都笑！")]},
-  rgd_tt_ssr:{r:"SSR",t:"披迈舞台上的莫兰",hint:"塔婷最终章",bg:"fair_fest",need:G=>!!G.seen.rgd_tabtim_ms_6,steps:[N("披迈石宫旁的莫兰舞台，塔婷随着爸爸的琴声跳呵叻拳的拜师舞，两个哥哥打鼓，全场静静看着"),T("happy","全场都安静，可是我一点都不怕……因为我知道，大家都在听"),T("flustered","今晚全家一起吃饭！谁都不准一个人吃！")]}}});}
+  rgd_tt_sr:{rev:1,r:"SR",t:"两个呵叻女孩",hint:"塔婷和珀洛伊一起吃丸子",bg:"camp",need:G=>!!G.seen.rgd_tabtim_ms_3,steps:[N("训练场角落，珀洛伊和塔婷靠着同一根柱子，一人一串丸子，塔婷正要第五次讲同一个笑话"),T("happy","哪个拳手从来不会饿！"),P("pout","……每场都吃拳头的那个"),T("happy","答对！你都记住了！"),
+   N("珀洛伊急急咬了一口丸子，肩膀开始抖，嘴里还嚼着就笑了出来"),P("happy","……已经第五次了，还是一样烂"),T("happy","可是珀洛伊每次都笑！"),
+   N("那天熄灯前，茉莉隔着墙听见珀洛伊在问珐，哪个拳手从来不会饿")]},
+  rgd_tt_ssr:{rev:1,r:"SSR",t:"披迈舞台上的莫兰",hint:"塔婷最终章",bg:"fair_fest",need:G=>!!G.seen.rgd_tabtim_ms_6,steps:[N("披迈石宫旁的莫兰舞台后面，塔婷已经安静了十分钟，团长来看过两次，以为她不舒服"),T("flustered","我讲了一辈子的话，可是从来没有一千个人同时停下来听"),
+   Q(["“忘了动作就讲笑话”",T("happy","吃拳头的那个？……不行不行，大家会跑光的")],["递给她一串丸子",N("塔婷三口吃完，然后很有气势地把竹签还给你"),T("happy","力气来啦！")]),
+   N("爸爸的琴声响起，塔婷走进灯光里，跳起呵叻拳的拜师舞，两个哥哥打着鼓，全场静静看着"),T("happy","全场都安静，可是我一点都不怕……因为我知道，大家都在听"),
+   N("最后一个动作，她抬着腿定住，没有人敢呼吸，然后肚子的咕噜声从四个喇叭里传了出来"),N("安静了一秒，全场同时笑出来，笑得最大声的是塔婷"),T("flustered","今晚全场一起吃饭！谁都不准一个人吃！")]}}});}

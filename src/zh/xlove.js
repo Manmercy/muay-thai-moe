@@ -442,16 +442,18 @@ Object.assign(CARDS,{
   xN("白钰教你交叉跳绳，用的是奶奶的旧绳子，木柄上的拇指痕迹磨得很深"),xB("happy","是奶奶年轻时跳的绳子，听说跳得比我好"),xB("flustered","……我从来没有让别人碰过这条绳子，你是第一个。不用觉得特别")]},
  xl_by_sr:{c:"prod_B",xl:1,r:"SR",t:"先赢我再说",hint:"我们拳馆赢下白钰的“证明心意”挑战",bg:"hall",need:G=>xlProofWon(G,"prod_B"),steps:[
   xN("比赛后，白钰靠着围绳坐着，白底金边的缠手带还缠在手上"),xB("sad","又输了……每一回合，我都没有手下留情"),xB("happy","这样就好。要是因为我放水才赢，我就不会相信你的话"),xB("flustered","……现在，你说什么都可以了")]},
- xl_by_ssr:{c:"prod_B",xl:1,r:"SSR",t:"有家可以回",hint:"与白钰成为恋人",bg:"camp_rain",need:G=>xlLov(G,"prod_B"),steps:[
-  xN("寺庙广场下着大雨，白钰停下练习，第一次到你的车上躲雨"),xB("happy","以前下雨我也继续练，因为没有别的地方可以去"),xB("flustered","……现在有了。所以，可以停下来")]},
+ xl_by_ssr:{rev:1,c:"prod_B",xl:1,r:"SSR",t:"有家可以回",hint:"与白钰成为恋人",bg:"camp_rain",need:G=>xlLov(G,"prod_B"),steps:[
+  xN("寺庙广场下着大雨，白钰停下练习，第一次到你的车上躲雨"),xB("happy","以前下雨我也继续练，因为没有别的地方可以去"),xB("flustered","……现在有了。所以，可以停下来"),
+  xN("她坐在车尾，数着车顶的雨滴，数了一会儿，然后不数了"),{choice:[{t:"递毛巾给她",then:[xB("flustered","……这条是谁的"),xN("毛巾角落绣着小小的“白钰”，你从上个月就备在车后面了")]},{t:"“数到几滴了”",then:[xB("happy","三百……你一说话，我就忘了")]}]},xN("雨停了十分钟，谁也没有先下车"),xB("pout","……还在下，那边，很远的地方")]},
  xl_pl_n:{c:"pailin",xl:1,r:"N",t:"第三杯咖啡",hint:"与派琳成为“相识”",bg:"cafe",need:G=>xlOn(G,"pailin")&&(G.F.pailin.bond||0)>=25,steps:[
   xN("窗边的位子上有三杯黑咖啡，一杯是派琳的，一杯是你的，还有一杯是“备用”"),xP("happy","备用的，是怕聊得比计算的还久"),xP("flustered","……虽然每次都会聊得更久")]},
  xl_pl_r:{c:"pailin",xl:1,r:"R",t:"三支手表",hint:"与派琳成为“亲近的关系”",bg:"river",need:G=>xlOn(G,"pailin")&&(G.F.pailin.bond||0)>=40,steps:[
   xN("派琳把手表一支一支摘下放在桌上，一支测心率，一支计步，一支是父亲的"),xP("sad","这是父亲帮我和珀洛伊计山坡时间的手表，已经慢了两分钟，十年了"),xP("happy","我从来没有修……有些东西，不准也没关系")]},
  xl_pl_sr:{c:"pailin",xl:1,r:"SR",t:"证据",hint:"我们拳馆赢下派琳的“证明心意”挑战",bg:"vector_lab",need:G=>xlProofWon(G,"pailin"),steps:[
   xN("深夜的维克特研究室，派琳把刚输掉的比赛看了十遍"),xP("pout","是我的数据错了，我承认"),xP("flustered","然后，照约定……我准备好听你说完所有的话了")]},
- xl_pl_ssr:{c:"pailin",xl:1,r:"SSR",t:"不用测量的东西",hint:"与派琳成为恋人",bg:"mountain",need:G=>xlLov(G,"pailin"),steps:[
-  xN("考艾的云海，派琳一支手表都没有戴"),xP("happy","今天我不知道几点，也不知道心率是多少"),xP("flustered","……我只知道，想在这里待得比计划更久")]}});
+ xl_pl_ssr:{rev:1,c:"pailin",xl:1,r:"SSR",t:"不用测量的东西",hint:"与派琳成为恋人",bg:"mountain",need:G=>xlLov(G,"pailin"),steps:[
+  xN("考艾的云海，派琳一支手表都没有戴"),xP("happy","今天我不知道几点，也不知道心率是多少"),xP("flustered","……我只知道，想在这里待得比计划更久"),
+  xN("过了好一会儿，派琳习惯性地抬起手腕，却只看到手腕"),{choice:[{t:"“想知道几点了吗”",then:[xP("flustered","不要告诉我……我正在猜，而且开始觉得好玩了")]},{t:"用手盖住她的手腕",then:[xN("派琳看着你的手，没有把手腕要回去"),xP("happy","大概三十六度……没有量哦，只是感觉")]}]},xN("回到车上，她的手机有十七通未接来电，派琳只回了一通"),xP("happy","珀洛伊，姐姐没事，姐姐只是很幸福")]}});
 
 /* ---------- v1.91.271 (Man): Baiyok and Pailin can join the harem — the hard way. The first time on the harem route she still says no
    ("not one of many"). After that: closeness 85, the camp has beaten her in her challenge, 8 weeks since the no, three more times together,
