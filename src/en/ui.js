@@ -2462,18 +2462,13 @@ function ybGo(){const L=ybGirls(),S=G.season||1,steps=[],dreamsNow=[];G.ybonus=G
   const done=UI.ybDone;UI.modal=null;UI.ybDone=null;save();playScene(steps,()=>{render();done&&done();});}
 // v1.90: week 37 — the camp's annual wai kru; pick the offering, then watch the rite
 function waiKhruYear(done){if(G&&G.casual){done();return;} /* v1.91.418 (Man): Story scenes stay out of Quick Mode */const S=G.season||1;if(G.ended||G.week<WAIKHRU_WEEK||G.week>48||(G.waikhru||{})[S]||!roster(G).length){done();return;}
-  UI.wkDone=done;UI.wkSkip=false;UI.modal={type:"waikhru",ph:"pick"};AU.startMusic&&AU.startMusic("waikhru");render();}
+  UI.wkDone=done;UI.modal={type:"waikhru",ph:"pick"};AU.startMusic&&AU.startMusic("waikhru");render();}
 function waiKhruHTML(){const S=G.season||1,R=(G.waikhru||{})[S],first=!Object.keys(G.waikhru||{}).length;
   if(UI.modal.ph==="pick")return `<h2>Annual wai kru · Year ${S}</h2>
    <div class="ctip"><img src="${faceSrc("coach")}" alt=""><span>${first?"Sirichai hasn't held a wai kru in ten years. This year I want the kids to pay respect to Grandpa Chai and all our teachers properly.":"Wai kru day again. Anyone new to the camp, I'll take in as a student this year."} How should we hold it?</span></div>
    <div class="wkset">${Object.entries(WAI_SET).map(([k,W])=>`<button class="wkopt" data-act="waipick" data-v="${k}" ${W.cost>0&&G.cash<W.cost?"disabled":""}><b>${W.n}</b><small>${W.d}</small><span class="meta">${W.cost?fmt(W.cost):"Free"} · Morale for everyone +${W.mor}${W.bless?` · Teacher's blessing ${W.bless} weeks (half the training injuries)`:""}${W.rep?" · Reputation +"+W.rep:""}</span></button>`).join("")}</div>`;
-  if(!R)return "";const now=UI.wkSkip?" now":"",T=WK_TL(R.ids.length),nm=id=>esc(G.F[id]?G.F[id].name:id);
-  const rows=[["Light incense and candles for the teachers","The pi java plays the wai kru song softly",T.t1],["Everyone kneels and bows three times",R.ids.map(nm).join(" · "),T.t3],
-    [R.krob.length?"Khrop khru: taken in as Sirichai students":"Kru Daeng crowns each fighter with the mongkol and blows a blessing",R.krob.length?R.krob.map(nm).join(" · "):"Everyone is already a student of this camp",T.t4-400],
-    ["Teacher's blessing",`Morale for everyone +${R.mor}${R.bless?` · half the training injuries for ${R.bless} weeks`:""}`,T.t4+200]];
-  return `<h2>Annual wai kru · Year ${S}</h2><div class="cfxwrap ctwrap" data-act="waiskip" role="button" aria-label="Skip scene"><canvas class="campcv" width="640" height="360" data-waikhru="1"></canvas></div>
-   <div class="ctscore">${rows.map(([a,b,d])=>`<div class="ctrow wkrow${now}" style="--d:${d}ms"><span>${a}<small>${b}</small></span></div>`).join("")}</div>
-   <div class="mfoot"><button class="btn primary wkgo${now}" style="${"--d:"+T.end+"ms"}" data-act="waidone">Continue</button></div>`;}
+  if(!R)return ""; /* v1.91.595: the rite itself is played on its own stage (waigame.js); this page only stands behind it */
+  return `<h2>Annual wai kru · Year ${S}</h2><p class="center">Everyone's morale +${R.mor}</p><div class="mfoot"><button class="btn primary" data-act="waidone">Continue</button></div>`;}
 // v1.86: week 30 — the district chief judges the camp, then the results night at the district office
 function contestScene(done){const S=G.season||1;if(G.casual||G.ended||G.week<CONTEST_WEEK||G.week>40||(G.contests||{})[S]){done();return;}
   /* v1.91.517 (Man: "it just pops up after the fight — the district chief should talk first, and it needs a cheeky tune") */
@@ -3452,9 +3447,8 @@ const ACT={
   gacha:()=>{const r=gachaPull(G);if(!r)return;if(CARDS[r.id]&&CARDS[r.id].r==="SSR")setTimeout(()=>buzz([60,50,60,50,200]),1400);AU.sfx&&AU.sfx(CARDS[r.id].r==="SSR"||CARDS[r.id].r==="SR"?"level":"ui");save();UI.modal={type:"gacha",res:r};render();},
   albf:d=>{UI.albF=d.v;render();},
   album:()=>{const from=UI.modal&&UI.modal.type;if(from!=="card"&&from!=="gbox")UI.albY=0;UI.modal={type:"album"};render();albRestore();},
-  waipick:d=>{const R=runWaiKhru(G,d.v);if(!R)return;save();UI.wkSkip=false;UI.wkT0=performance.now();UI.modal={type:"waikhru",ph:"rite"};AU.sfx&&AU.sfx("bell");render();},
-  waiskip:()=>{UI.wkSkip=true;document.querySelectorAll(".wkrow,.wkgo").forEach(e=>e.classList.add("now"));},
-  waidone:()=>{UI.modal=null;UI.wkSkip=false;AU.startMusic&&AU.startMusic("hub");const d=UI.wkDone;UI.wkDone=null;save();if(d)d();else render();},
+  waipick:d=>{const R=runWaiKhru(G,d.v);if(!R)return;save();UI.modal={type:"waikhru",ph:"rite"};AU.sfx&&AU.sfx("bell");render();WKG.open(R,ok=>{const X=ok&&waiExtra(G);if(X){UI.modal=null;playScene(X,()=>ACT.waidone(),{bg:"gym_night",look:"fight"});}else ACT.waidone();});},
+  waidone:()=>{if(WKG.st)WKG.kill();UI.modal=null;AU.startMusic&&AU.startMusic("hub");const d=UI.wkDone;UI.wkDone=null;save();if(d)d();else render();},
   contestskip:()=>{UI.ctSkip=true;document.querySelectorAll(".ctrow").forEach(e=>e.classList.add("now"));},
   contestaward:()=>{const R=(G.contests||{})[G.season||1];UI.ctSkip=false;UI.ctT0=performance.now();UI.modal={type:"contest",ph:"award"};render();
     if(R&&R.rank===1){setTimeout(()=>{if(UI.modal&&UI.modal.type==="contest"&&UI.modal.ph==="award"&&!UI.ctSkip)AU.sfx&&AU.sfx("champ");},6800);for(let i=0;i<6;i++)setTimeout(()=>{if(UI.modal&&UI.modal.type==="contest"&&UI.modal.ph==="award")AU.sfx&&AU.sfx("pop");},7200+i*1150);}

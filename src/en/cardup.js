@@ -12,11 +12,14 @@ const CU_SET={north:{2:{ctr:.02},3:{ctr:.04,ctrDmg:.06},d:"Counter"},isan:{2:{dm
   central:{2:{dmg:{punch:.05}},3:{dmg:{punch:.1}},d:"stronger punches"},south:{2:{evade:.015},3:{evade:.03},d:"Evade"}};
 const cuOn=()=>typeof upgOn==="function"&&upgOn()&&typeof scOn==="function"&&scOn();
 const cuOwner=id=>{const C=CARDS[id];return C&&C.c&&!(typeof scTeam==="function"&&scTeam(id))?(typeof REQ_ALIAS!=="undefined"&&REQ_ALIAS[C.c])||C.c:null;};
+/* v1.91.595: "the card of her mate" means the girl on the card herself. The line-up name (Baibua counts as Kati, and so on) is only for the region sets:
+   with it, a champion's or Baiyok's card never fired when she was the mate, and fired for someone else instead */
+const cuRaw=id=>{const C=CARDS[id];return C&&C.c&&!(typeof scTeam==="function"&&scTeam(id))?C.c:null;};
 /* ---- 1. bond training: rolled once per fighter per week ---- */
 function cuBond(G,f){if(!cuOn()||!f||f.camp!=="player")return null;const wk=typeof absWeek==="function"?absWeek(G):G.week;if(f.__bondWk===wk)return f.__bond||null;
-  f.__bondWk=wk;f.__bond=null;const mate=typeof sparOn==="function"&&sparOn(G,f.id)?sparMate(G,f.id):null;if(!mate)return null;const L=scList(G,f).filter(id=>{const o=cuOwner(id);return o===mate&&G.F[o]&&typeof hAt==="function"&&hAt(G,o)>=CU_BOND_HEART;});if(!L.length)return null;
+  f.__bondWk=wk;f.__bond=null;const mate=typeof sparOn==="function"&&sparOn(G,f.id)?sparMate(G,f.id):null;if(!mate)return null;const L=scList(G,f).filter(id=>{const o=cuRaw(id);return o===mate&&G.F[o]&&typeof hAt==="function"&&hAt(G,o)>=CU_BOND_HEART;});if(!L.length)return null;
   const rng=typeof mulberry32==="function"?mulberry32(((G.seed||1)^0xb0d)+wk*131+f.id.length*7):Math.random;const p=Math.min(CU_BOND_MAX,CU_BOND_BASE+CU_BOND_PER*(L.length-1));
-  if(rng()>=p)return null;const id=L[Math.floor(rng()*L.length)],T=scTheme(id);f.__bond={id,o:cuOwner(id),tr:T.tr||ATTRS.map(a=>a[0])};
+  if(rng()>=p)return null;const id=L[Math.floor(rng()*L.length)],T=scTheme(id);f.__bond={id,o:cuRaw(id),tr:T.tr||ATTRS.map(a=>a[0])};
   try{const who=G.F[f.__bond.o];G.log=G.log||[];G.log.push(`💗 In-sync training! ${who?who.name:"Sparring partners"} and ${f.name} are perfectly in sync · ${f.__bond.tr.map(k=>(ATTRS.find(a=>a[0]===k)||[k,k])[1]).join(" ")} get ×${CU_BOND_MUL}`);
     G.ms=G.ms||{};G.ms.bondT=(G.ms.bondT||0)+1;}catch(e){}return f.__bond;}
 if(typeof scTrainMul==="function"){const o=scTrainMul;window.scTrainMul=scTrainMul=function(G,f,k){const m=o.apply(this,arguments);try{const b=cuBond(G,f);if(b&&b.tr.includes(k))return m*CU_BOND_MUL;}catch(e){}return m;};}

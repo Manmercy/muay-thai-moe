@@ -2334,7 +2334,7 @@ const merchRate=G=>{const M=merchOf(G),w=gameWeek(G),lv=(G.fac&&G.fac.shop)||0,q
 const merchGain=it=>it.price-MERCH_COST[it.k];
 /* the one thing to do now: owed pieces first, then a full room, then running low — or nothing at all */
 function merchTip(G){const M=merchOf(G),L=LIVE_ITEMS.filter(it=>it.open(G)),st=k=>(M.st[k]||0)+merchSum(M.inc,k),pre=k=>merchSum(M.pre,k),mk=(k,q)=>{q=Math.min(merchMaxQ(G,k),Math.ceil(q/10)*10);return q>0?{k,q,c:merchUnit(k,q)*q}:null;};
-  const ow=L.find(it=>pre(it.k)>st(it.k));if(ow)return {s:"owe",t:`未発送：${ow.name} ${pre(ow.k)-st(ow.k)}個。催促される前に注文を`,o:mk(ow.k,pre(ow.k)-st(ow.k))};
+  const ow=L.find(it=>pre(it.k)>st(it.k));if(ow)return {s:"owe",t:`未発送：${ow.name} ${pre(ow.k)-st(ow.k)}個。催促される前に注文を`,o:(n=>{const a=mk(ow.k,n+Math.max(10,merchRate(G)*3));return a&&a.c<=G.cash*.4?a:mk(ow.k,n);})(pre(ow.k)-st(ow.k))}; /* v1.91.595: enough for what is owed and a few weeks of sales — the exact debt left one piece on the shelf */
   const tot=L.reduce((n,it)=>n+Math.max(0,st(it.k)-pre(it.k)),0),r=merchRate(G),wk=Math.floor(tot/r);if(wk>=6||merchRoom(G)<10)return {s:"ok",t:`在庫はあと約${Math.min(52,wk)}週間ぶん。まだ注文しなくて大丈夫`};
   const N=typeof ofKinds==="function"?Math.max(2,SHOP_KINDS[(G.fac&&G.fac.shop)||0]||0):2,sorted=L.map(it=>M.st[it.k]||0).sort((a,b)=>b-a),kth=sorted[N-1]||0,B=[...L].sort((a,b)=>merchGain(b)-merchGain(a));
   for(const it of B){const q=Math.max(20,r*6,kth-(M.st[it.k]||0)+10),o=mk(it.k,q);if(o&&o.q>=20&&o.c<=G.cash*.4)return {s:"low",t:tot?`残りの在庫は約${Math.max(1,wk)}週 · ${it.name}今いちばんもうかる`:`売り切れです · ${it.name}今いちばんもうかる`,o};}
@@ -2402,14 +2402,14 @@ const merchLockTxt=k=>({oil:"12週目に解放",key:"ジムのペットが必要
 function merchGridHTML(G,sel,act){const M=merchOf(G),on=typeof ofKinds==="function"?ofKinds(G).map(it=>it.k):[],best=LIVE_ITEMS.filter(it=>it.open(G)).sort((a,b)=>merchGain(b)-merchGain(a))[0];
   return `<div class="igrid">${LIVE_ITEMS.map(it=>{const op=it.open(G),st=M.st[it.k]||0,inc=merchSum(M.inc,it.k),pre=merchSum(M.pre,it.k);
     return `<button class="islot ${it.k===sel?"on":""} ${op?"":"lock"}" ${op?act(it.k):"disabled"} aria-label="${it.name}">${op?merchImg(it.k):`<span class="ilock">🔒</span>`}
-      ${op?`<b class="iq ${st?"":"z"}">${st}</b>${inc?`<i class="iin">+${inc}</i>`:""}${pre?`<i class="ipre">−${pre}</i>`:""}`:""}<small>${op?it.name:merchLockTxt(it.k)}</small>${op?`<em class="ig">${it===best?"★ ":""}+฿${merchGain(it)}</em>${on.includes(it.k)?`<u class="io">販売中</u>`:""}`:""}</button>`;}).join("")}</div>`;}
+      ${op?`<b class="iq ${st||inc?"":"z"}">${st}</b>`:""}<small>${op?it.name:merchLockTxt(it.k)}</small>${op?`<em class="ig">${it===best?"★ ":""}+฿${merchGain(it)}</em>${on.includes(it.k)?`<u class="io">販売中</u>`:""}${inc?`<u class="io in">+${inc} 来週</u>`:""}${pre>st+inc?`<u class="io ow">未発送 ${pre}</u>`:""}`:""}</button>`;}).join("")}</div>`;}
 function merchCapHTML(G){const M=merchOf(G),cap=merchCap(G),h=merchHeld(G),lv=(G.fac&&G.fac.shop)||0,w=gameWeek(G),pre=M.pre.reduce((s,p)=>s+p.n,0),ch=[];
   if(M.hype&&w<=M.hype.until)ch.push(`🔥 勝利のあとで絶好調 ×${M.hype.m}`);if(M.promo&&w<=M.promo.until)ch.push("📣 宣伝中");if(pre)ch.push(`<span class="negt">📝 未発送 ${pre}</span>`);
   return `<div class="icap one"><b>📦 倉庫</b><div class="ibar"><i style="width:${Math.min(100,Math.round(100*h/cap))}%"></i></div><span class="num">${h}<small>/${cap}</small></span></div>${cap-h<10&&lv<3?`<p class="meta icf">倉庫がいっぱいです。売店を強化すると${MERCH_CAP[lv+1]}個まで置けます</p>`:""}${ch.length?`<div class="ichips">${ch.map(x=>`<span>${x}</span>`).join("")}</div>`:""}`;}
 /* detail + order slider for the selected slot */
 function merchDetailHTML(G,k,buyAttr){const it=merchItem(k),M=merchOf(G);if(!it.open(G))return "";const st=M.st[k]||0,inc=merchSum(M.inc,k),pre=merchSum(M.pre,k),mx=merchMaxQ(G,k),TP=merchTip(G).o,q=Math.min(mx,TP&&TP.k===k?TP.q:50);
   return `<div class="idet">${merchImg(k,"big")}<div class="idet-i"><b>${it.name}</b><small>1個の利益 <b class="pos">฿${merchGain(it)}</b>（売値 ${it.price} 原価 ${MERCH_COST[k]}）</small>
-      <div class="istat"><span>在庫 <b>${st}</b></span><span>配送中 <b>${inc}</b></span>${pre?`<span>未発送 <b class="negt">${pre}</b></span>`:""}<span>今月の販売 <b>${merchSold(G,k)}</b></span></div></div>
+      <div class="istat"><span>在庫 <b>${st}</b></span>${pre?`<span>未発送 <b class="negt">${pre}</b></span>`:""}<span>今月の販売 <b>${merchSold(G,k)}</b></span></div>${inc?`<div class="iinc">注文済み <b>${inc}</b> 個、来週届く${pre?` · 予約分を送ると、売れるのは <b>${Math.max(0,st+inc-pre)}</b>`:""}</div>`:""}</div>
     <div class="iord">${mx>0?`<div class="iord-h"><span>発注数 <b id="mqn">${q}</b> 個</span><span class="meta" id="mqd">${merchDiscTxt(q)}</span></div>
       <input type="range" id="mqr" data-mq="${k}" min="10" max="${mx}" step="10" value="${q}" aria-label="発注する数">
       <div class="iord-f"><span>1個 ฿<b id="mqu">${merchUnit(k,q)}</b> · 合計 <b class="goldt">฿<span id="mqt">${(merchUnit(k,q)*q).toLocaleString()}</span></b><small class="meta"> · 残金 ฿<span id="mql">${Math.round(G.cash-merchUnit(k,q)*q).toLocaleString()}</span></small></span>
@@ -2425,7 +2425,7 @@ function merchPageHTML(G,sel,selAttr,buyAttr){return `<div class="istore">${type
 
 /* v1.91.222 (Man): how-to for the stockroom, shown the first time the Merch tab opens (and from the ❔ link) */
 function merchHelpMaybe(){if(!G)return;G.flags=G.flags||{};if(G.flags.merchHelp)return;G.flags.merchHelp=1;UI.modal={type:"merchhelp"};save();}
-function merchHelpHTML(){const st=[["📦","在庫を見る","一番上のバーは、在庫数と倉庫の容量 · 枠の角の数字は手元の数 <b class=\"pos\">+緑</b>＝配送中 <b class=\"neg\">−赤</b>＝未発送の予約"],
+function merchHelpHTML(){const st=[["📦","在庫を見る","一番上のバーは在庫と倉庫の容量 · 角の数字は今ある在庫 · 青い帯 = 来週届く分 · <b class=\"neg\">赤字</b> = まだ発送していない予約分"],
   ["👆","数を選ぶ","商品の枠をタップし、バーを動かして数を選ぶ · 100個以上で5%引き · 200個以上で10%引き · 合計と残金はすぐに変わる"],
   ["🚚","発注する","代金は発注時に支払い、商品は来週届く · 倉庫がいっぱいだと発注できない。売店を強化して容量を増やそう"],
   ["📱","商品を売る","配信で売るか、売店で毎週自動的に売れる · 配信中に売り切れても予約を受けられるが、2週間以内に発送しないと返金になり、名声も下がる"]];

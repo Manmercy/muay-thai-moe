@@ -8074,7 +8074,7 @@ function mountCanvases(){
     LOOPS.add(t=>{if(!cv.isConnected)return;const look=key==="coach"?COACH_LOOK:key==="player"?(G?G.avatar:UI.creator):UI.creator;if(!look)return;
       x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingEnabled=false;const fr={dy:Math.floor(t/400)%2,blink:Math.floor(t/150)%24===0};
       const c=CHIBI.canvasFor(look,fr);const s=Math.floor(Math.min(cv.width/24,cv.height/32));x.drawImage(c,(cv.width-24*s)/2,cv.height-32*s,24*s,32*s);});});
-  if(typeof mountSpar==="function")mountSpar();if(typeof mountCampFx==="function")mountCampFx();if(typeof mountContest==="function")mountContest();if(typeof mountWinPop==="function")mountWinPop();if(typeof mountWaiKhru==="function")mountWaiKhru();if(typeof mountLoyWish==="function")mountLoyWish();if(typeof mountGbox==="function")mountGbox();
+  if(typeof mountSpar==="function")mountSpar();if(typeof mountCampFx==="function")mountCampFx();if(typeof mountContest==="function")mountContest();if(typeof mountWinPop==="function")mountWinPop();if(typeof mountLoyWish==="function")mountLoyWish();if(typeof mountGbox==="function")mountGbox();
   document.querySelectorAll("canvas[data-drill]").forEach(cv=>{const x=cv.getContext("2d");const id=cv.dataset.drill;
     LOOPS.add(t=>{if(!cv.isConnected||!G)return;const f=G.F[id],D=UI.drill;if(!f)return;const W=cv.width,H=cv.height;x.clearRect(0,0,W,H);x.imageSmoothingEnabled=false;
       tgDrill(x,f,D,W,H,t);});});
@@ -8587,45 +8587,6 @@ function drawContestAward(ctx,G,t,R){const S=2,P=(x,y,w,h,c)=>{ctx.fillStyle=c;c
     for(let b=0;b<5;b++){const per=1150,tt=(t-6800+b*230)%per,cyc=Math.floor((t-6800+b*230)/per),rr=mulberry32(b*97+cyc*13),cx=30+rr()*260,cy=14+rr()*50,col=["#ffd36b","#ff7b8a","#8ad7ff","#9dff8a","#f2a0ff"][(b+cyc)%5];
       if(tt<300){P(cx,cy+60-tt/5,1,3,"#fff3c4");}else{const k=(tt-300)/(per-300);ctx.globalAlpha=Math.max(0,1-k);for(let s=0;s<12;s++){const a=s/12*Math.PI*2;P(cx+Math.cos(a)*k*26,cy+Math.sin(a)*k*20+k*k*8,2,2,col);}ctx.globalAlpha=1;}}
     for(let i=0;i<24;i++){const ph=((t/1600)+i/24)%1;P((i*41+Math.sin(t/300+i)*6)%320,ph*180,2,3,["#ffd36b","#ff7b8a","#8ad7ff","#9dff8a"][i%4]);}}}
-// ===== v1.90: annual wai kru — altar with Grandpa Chai's photo, candles and incense; the camp kneels, bows three times, Kru Daeng crowns each fighter =====
-const WK_TL=n=>{const t1=1500,t2=t1+1500,t3=t2+3*1000,t4=t3+Math.max(1,n)*1100;return {t1,t2,t3,t4,end:t4+900};};
-function drawWaiKhru(ctx,G,t,R){const S=2,W=320,H=180,P=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x*S),Math.round(y*S),Math.max(1,Math.round(w*S)),Math.max(1,Math.round(h*S)));};
-  ctx.imageSmoothingEnabled=false;const T=WK_TL(R.ids.length);
-  // hall: warm wall, wooden floor, the ring rope behind
-  P(0,0,W,H,"#2a1a22");for(let i=0;i<8;i++)P(i*40,0,38,112,i%2?"#3a2530":"#36222c");P(0,112,W,68,"#5a3a26");for(let i=0;i<12;i++)P(0,116+i*6,W,1,"rgba(0,0,0,.18)");
-  P(0,96,W,2,"#c8283c");P(0,102,W,2,"#e8e2d6");
-  // altar shelf, Grandpa Chai's photo, mongkol on its stand, phan of flowers, two candles
-  const ax=246;P(ax-58,58,116,6,"#7a4a26");P(ax-54,64,4,32,"#5a3420");P(ax+50,64,4,32,"#5a3420");P(ax-60,56,120,3,"#a0683a");
-  P(ax-13,22,26,32,"#c9a14a");P(ax-11,24,22,28,"#3a2c26");P(ax-6,30,12,12,"#b97d55");P(ax-7,28,14,4,"#c9ced8");P(ax-5,42,10,8,"#c8283c");
-  const glowT=Math.min(1,t/T.t1);
-  [[-34,0],[34,0]].forEach(([dx])=>{P(ax+dx-2,44,4,12,"#f4ead2");if(t>200){const fl=Math.floor(t/120)%2;ctx.globalAlpha=glowT;P(ax+dx-1,40-fl,2,4,"#ffd36b");P(ax+dx,38-fl,1,2,"#fff3c4");ctx.globalAlpha=glowT*.18;P(ax+dx-10,30,20,20,"#ffcf6b");ctx.globalAlpha=1;}});
-  P(ax-24,50,14,6,"#e0b41b");P(ax-22,44,10,6,"#f4f1ea");P(ax-20,42,6,3,"#ffe27a");P(ax+12,50,14,6,"#e0b41b");P(ax+13,44,12,6,"#f2a640");P(ax+15,42,8,3,"#ff8a3a");
-  P(ax-4,50,8,6,"#7a4a26");P(ax-3,47,6,3,"#e8e2d6");P(ax-2,46,4,1,"#c8283c");
-  // incense: three sticks, smoke curls upward once lit
-  for(let i=0;i<3;i++){P(ax-2+i*2,48-6,1,6,"#8a5a32");if(t>600){for(let k=0;k<5;k++){const ph=((t/1400)+k/5+i*.13)%1;ctx.globalAlpha=(1-ph)*.45*glowT;P(ax-2+i*2+Math.sin(ph*6+i+t/500)*3,40-ph*34,2,2,"#d9d4e6");}ctx.globalAlpha=1;}}
-  // fighters walk in, kneel on the mat facing the altar, bow three times; Kru Daeng walks the row with the mongkol
-  const ids=R.ids.slice(0,6),n=ids.length,fy=H*.96,fh=H*.62,matY=H*.9,span=Math.min(.52,(n-1)*.2),pos=i=>W*(.14+(n>1?i*span/(n-1):0)+(n<4?.12:0));
-  const crownAt=i=>T.t3+i*1100;
-  ids.forEach((id,i)=>{const f=G.F[id];if(!f)return;const cx=pos(i),k=Math.min(1,Math.max(0,(t-T.t1)/(T.t2-T.t1))),face=1;
-    let x=cx,row="idle",h=fh,y=fy,bow=0;const kneel=t>=T.t2;
-    if(!kneel){x=-30+(cx+30)*k;row=k<1?"walk":"idle";}
-    if(kneel&&t<T.t3){const ph=((t-T.t2)%1000)/1000;bow=ph<.4?ph/.4:ph<.7?1:1-(ph-.7)/.3;}
-    const foot=kneel?y+h*.16:y;ctx.save();
-    if(bow>0){const hx=x*S,hy=(foot-h*.42)*S;ctx.translate(hx,hy);ctx.rotate(face*bow*.5);ctx.translate(-hx,-hy);}
-    drawFrame(ctx,sheetFor(f),ROW[row],Math.floor(t/(row==="idle"?260:150))%4,x*S,foot*S,h*S,face<0);ctx.restore();
-    if(kneel&&t>crownAt(i)+600){const hy=foot-h*.8;P(x-7,hy,14,2,"#f4f1ea");P(x-7,hy+1,14,1,"#c8283c");P(x-1,hy-2,2,3,"#f4f1ea");}
-    if(t>crownAt(i)&&t<crownAt(i)+1100&&R.krob.includes(id)){ctx.save();ctx.font=`700 ${7*S}px "Chakra Petch","IBM Plex Sans Thai",sans-serif`;ctx.fillStyle="#ffd36b";ctx.textAlign="center";ctx.fillText("クロップクルー",x*S,(foot-h-6)*S);ctx.restore();}});
-  if(t>=T.t3&&t<T.t4+600){const i=Math.min(n-1,Math.floor((t-T.t3)/1100)),bob=Math.floor(t/300)%2,sc=1.7;
-    ctChib(ctx,S,COACH_LOOK,"coachwk",pos(i)+14,matY-32*sc+3,sc,true,bob);}
-  // the mat hides the folded legs
-  P(0,matY,W,H-matY,"#7a2a2e");P(0,matY,W,2,"#a8443e");for(let i=0;i<16;i++)P(i*20+4,matY+6,12,1,"rgba(255,220,160,.25)");
-  if(t>=T.t3&&t<T.t4){const i=Math.min(n-1,Math.floor((t-T.t3)/1100));if((t-T.t3)%1100<550)ctBubble(ctx,S,pos(i)+34,matY-58,"ふー…",false);}
-  // flower petals drift over the end
-  if(t>T.t4-300)for(let i=0;i<18;i++){const ph=((t/2200)+i/18)%1;P((i*53+Math.sin(t/400+i)*6)%W,ph*H,2,2,["#ffe27a","#f4f1ea","#f2a640"][i%3]);}
-  // warm vignette
-  ctx.globalAlpha=.22;P(0,0,W,10,"#000");P(0,H-10,W,10,"#000");ctx.globalAlpha=1;}
-function mountWaiKhru(){document.querySelectorAll("canvas[data-waikhru]").forEach(cv=>{const x=cv.getContext("2d");
-  LOOPS.add(t=>{if(!cv.isConnected||!G)return;const R=(G.waikhru||{})[G.season||1];if(!R)return;let tt=t-(UI.wkT0||t);if(UI.wkSkip)tt+=60000;x.clearRect(0,0,cv.width,cv.height);drawWaiKhru(x,G,tt,R);});});}
 /* v1.89.24: Loy Krathong night — the five girls float their krathongs off the pier, lanterns rise; then the player makes a wish */
 const LW_TL=n=>{const k0=1400,gap=650;return {k0,gap,stand:k0+n*gap+900,cheer:k0+n*gap+2200,end:k0+n*gap+3000};};
 function drawLoyWish(ctx,t,ids,tf){const S=2,W=320,H=180,P=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x*S),Math.round(y*S),Math.max(1,Math.round(w*S)),Math.max(1,Math.round(h*S)));};
@@ -12670,18 +12631,13 @@ function ybGo(){const L=ybGirls(),S=G.season||1,steps=[],dreamsNow=[];G.ybonus=G
   const done=UI.ybDone;UI.modal=null;UI.ybDone=null;save();playScene(steps,()=>{render();done&&done();});}
 // v1.90: week 37 — the camp's annual wai kru; pick the offering, then watch the rite
 function waiKhruYear(done){if(G&&G.casual){done();return;} /* v1.91.418 (Man): Story scenes stay out of Quick Mode */const S=G.season||1;if(G.ended||G.week<WAIKHRU_WEEK||G.week>48||(G.waikhru||{})[S]||!roster(G).length){done();return;}
-  UI.wkDone=done;UI.wkSkip=false;UI.modal={type:"waikhru",ph:"pick"};AU.startMusic&&AU.startMusic("waikhru");render();}
+  UI.wkDone=done;UI.modal={type:"waikhru",ph:"pick"};AU.startMusic&&AU.startMusic("waikhru");render();}
 function waiKhruHTML(){const S=G.season||1,R=(G.waikhru||{})[S],first=!Object.keys(G.waikhru||{}).length;
   if(UI.modal.ph==="pick")return `<h2>年に一度のワイクルー ${S}</h2>
    <div class="ctip"><img src="${faceSrc("coach")}" alt=""><span>${first?"シリチャイジムはもう10年もワイクルーをやっていない。今年は子どもたちに、チャイじいちゃんと師匠たちにきちんと拝ませてやりたい":"またワイクルーの日が来た。新しく入った者は、今年ワシが弟子として迎え入れる"} どう執り行う？</span></div>
    <div class="wkset">${Object.entries(WAI_SET).map(([k,W])=>`<button class="wkopt" data-act="waipick" data-v="${k}" ${W.cost>0&&G.cash<W.cost?"disabled":""}><b>${W.n}</b><small>${W.d}</small><span class="meta">${W.cost?fmt(W.cost):"費用なし"} · 全員の士気 +${W.mor}${W.bless?` · 師の加護 ${W.bless}週（練習でのケガが半分に）`:""}${W.rep?" · 名声 +"+W.rep:""}</span></button>`).join("")}</div>`;
-  if(!R)return "";const now=UI.wkSkip?" now":"",T=WK_TL(R.ids.length),nm=id=>esc(G.F[id]?G.F[id].name:id);
-  const rows=[["線香とろうそくを師に捧げる","ピー・チャワーがワイクルーの曲を静かに吹く",T.t1],["全員がひざまずき、師に三度拝む",R.ids.map(nm).join(" · "),T.t3],
-    [R.krob.length?"入門の儀、シリチャイジムの弟子として迎える":"クルー・デーンがモンコンをかぶせ、一人ずつ頭に息を吹きかける",R.krob.length?R.krob.map(nm).join(" · "):"全員がこのジムの弟子になった",T.t4-400],
-    ["師の加護",`全員の士気 +${R.mor}${R.bless?` · 練習でのケガが半分に ${R.bless}週`:""}`,T.t4+200]];
-  return `<h2>年に一度のワイクルー ${S}</h2><div class="cfxwrap ctwrap" data-act="waiskip" role="button" aria-label="シーンをスキップ"><canvas class="campcv" width="640" height="360" data-waikhru="1"></canvas></div>
-   <div class="ctscore">${rows.map(([a,b,d])=>`<div class="ctrow wkrow${now}" style="--d:${d}ms"><span>${a}<small>${b}</small></span></div>`).join("")}</div>
-   <div class="mfoot"><button class="btn primary wkgo${now}" style="${"--d:"+T.end+"ms"}" data-act="waidone">進む</button></div>`;}
+  if(!R)return ""; /* v1.91.595: the rite itself is played on its own stage (waigame.js); this page only stands behind it */
+  return `<h2>年に一度のワイクルー ${S}</h2><p class="center">全員のやる気 +${R.mor}</p><div class="mfoot"><button class="btn primary" data-act="waidone">次へ</button></div>`;}
 // v1.86: week 30 — the district chief judges the camp, then the results night at the district office
 function contestScene(done){const S=G.season||1;if(G.casual||G.ended||G.week<CONTEST_WEEK||G.week>40||(G.contests||{})[S]){done();return;}
   /* v1.91.517 (Man: "it just pops up after the fight — the district chief should talk first, and it needs a cheeky tune") */
@@ -13660,9 +13616,8 @@ const ACT={
   gacha:()=>{const r=gachaPull(G);if(!r)return;if(CARDS[r.id]&&CARDS[r.id].r==="SSR")setTimeout(()=>buzz([60,50,60,50,200]),1400);AU.sfx&&AU.sfx(CARDS[r.id].r==="SSR"||CARDS[r.id].r==="SR"?"level":"ui");save();UI.modal={type:"gacha",res:r};render();},
   albf:d=>{UI.albF=d.v;render();},
   album:()=>{const from=UI.modal&&UI.modal.type;if(from!=="card"&&from!=="gbox")UI.albY=0;UI.modal={type:"album"};render();albRestore();},
-  waipick:d=>{const R=runWaiKhru(G,d.v);if(!R)return;save();UI.wkSkip=false;UI.wkT0=performance.now();UI.modal={type:"waikhru",ph:"rite"};AU.sfx&&AU.sfx("bell");render();},
-  waiskip:()=>{UI.wkSkip=true;document.querySelectorAll(".wkrow,.wkgo").forEach(e=>e.classList.add("now"));},
-  waidone:()=>{UI.modal=null;UI.wkSkip=false;AU.startMusic&&AU.startMusic("hub");const d=UI.wkDone;UI.wkDone=null;save();if(d)d();else render();},
+  waipick:d=>{const R=runWaiKhru(G,d.v);if(!R)return;save();UI.modal={type:"waikhru",ph:"rite"};AU.sfx&&AU.sfx("bell");render();WKG.open(R,ok=>{const X=ok&&waiExtra(G);if(X){UI.modal=null;playScene(X,()=>ACT.waidone(),{bg:"gym_night",look:"fight"});}else ACT.waidone();});},
+  waidone:()=>{if(WKG.st)WKG.kill();UI.modal=null;AU.startMusic&&AU.startMusic("hub");const d=UI.wkDone;UI.wkDone=null;save();if(d)d();else render();},
   contestskip:()=>{UI.ctSkip=true;document.querySelectorAll(".ctrow").forEach(e=>e.classList.add("now"));},
   contestaward:()=>{const R=(G.contests||{})[G.season||1];UI.ctSkip=false;UI.ctT0=performance.now();UI.modal={type:"contest",ph:"award"};render();
     if(R&&R.rank===1){setTimeout(()=>{if(UI.modal&&UI.modal.type==="contest"&&UI.modal.ph==="award"&&!UI.ctSkip)AU.sfx&&AU.sfx("champ");},6800);for(let i=0;i<6;i++)setTimeout(()=>{if(UI.modal&&UI.modal.type==="contest"&&UI.modal.ph==="award")AU.sfx&&AU.sfx("pop");},7200+i*1150);}
@@ -16779,7 +16734,7 @@ const merchRate=G=>{const M=merchOf(G),w=gameWeek(G),lv=(G.fac&&G.fac.shop)||0,q
 const merchGain=it=>it.price-MERCH_COST[it.k];
 /* the one thing to do now: owed pieces first, then a full room, then running low — or nothing at all */
 function merchTip(G){const M=merchOf(G),L=LIVE_ITEMS.filter(it=>it.open(G)),st=k=>(M.st[k]||0)+merchSum(M.inc,k),pre=k=>merchSum(M.pre,k),mk=(k,q)=>{q=Math.min(merchMaxQ(G,k),Math.ceil(q/10)*10);return q>0?{k,q,c:merchUnit(k,q)*q}:null;};
-  const ow=L.find(it=>pre(it.k)>st(it.k));if(ow)return {s:"owe",t:`未発送：${ow.name} ${pre(ow.k)-st(ow.k)}個。催促される前に注文を`,o:mk(ow.k,pre(ow.k)-st(ow.k))};
+  const ow=L.find(it=>pre(it.k)>st(it.k));if(ow)return {s:"owe",t:`未発送：${ow.name} ${pre(ow.k)-st(ow.k)}個。催促される前に注文を`,o:(n=>{const a=mk(ow.k,n+Math.max(10,merchRate(G)*3));return a&&a.c<=G.cash*.4?a:mk(ow.k,n);})(pre(ow.k)-st(ow.k))}; /* v1.91.595: enough for what is owed and a few weeks of sales — the exact debt left one piece on the shelf */
   const tot=L.reduce((n,it)=>n+Math.max(0,st(it.k)-pre(it.k)),0),r=merchRate(G),wk=Math.floor(tot/r);if(wk>=6||merchRoom(G)<10)return {s:"ok",t:`在庫はあと約${Math.min(52,wk)}週間ぶん。まだ注文しなくて大丈夫`};
   const N=typeof ofKinds==="function"?Math.max(2,SHOP_KINDS[(G.fac&&G.fac.shop)||0]||0):2,sorted=L.map(it=>M.st[it.k]||0).sort((a,b)=>b-a),kth=sorted[N-1]||0,B=[...L].sort((a,b)=>merchGain(b)-merchGain(a));
   for(const it of B){const q=Math.max(20,r*6,kth-(M.st[it.k]||0)+10),o=mk(it.k,q);if(o&&o.q>=20&&o.c<=G.cash*.4)return {s:"low",t:tot?`残りの在庫は約${Math.max(1,wk)}週 · ${it.name}今いちばんもうかる`:`売り切れです · ${it.name}今いちばんもうかる`,o};}
@@ -16847,14 +16802,14 @@ const merchLockTxt=k=>({oil:"12週目に解放",key:"ジムのペットが必要
 function merchGridHTML(G,sel,act){const M=merchOf(G),on=typeof ofKinds==="function"?ofKinds(G).map(it=>it.k):[],best=LIVE_ITEMS.filter(it=>it.open(G)).sort((a,b)=>merchGain(b)-merchGain(a))[0];
   return `<div class="igrid">${LIVE_ITEMS.map(it=>{const op=it.open(G),st=M.st[it.k]||0,inc=merchSum(M.inc,it.k),pre=merchSum(M.pre,it.k);
     return `<button class="islot ${it.k===sel?"on":""} ${op?"":"lock"}" ${op?act(it.k):"disabled"} aria-label="${it.name}">${op?merchImg(it.k):`<span class="ilock">🔒</span>`}
-      ${op?`<b class="iq ${st?"":"z"}">${st}</b>${inc?`<i class="iin">+${inc}</i>`:""}${pre?`<i class="ipre">−${pre}</i>`:""}`:""}<small>${op?it.name:merchLockTxt(it.k)}</small>${op?`<em class="ig">${it===best?"★ ":""}+฿${merchGain(it)}</em>${on.includes(it.k)?`<u class="io">販売中</u>`:""}`:""}</button>`;}).join("")}</div>`;}
+      ${op?`<b class="iq ${st||inc?"":"z"}">${st}</b>`:""}<small>${op?it.name:merchLockTxt(it.k)}</small>${op?`<em class="ig">${it===best?"★ ":""}+฿${merchGain(it)}</em>${on.includes(it.k)?`<u class="io">販売中</u>`:""}${inc?`<u class="io in">+${inc} 来週</u>`:""}${pre>st+inc?`<u class="io ow">未発送 ${pre}</u>`:""}`:""}</button>`;}).join("")}</div>`;}
 function merchCapHTML(G){const M=merchOf(G),cap=merchCap(G),h=merchHeld(G),lv=(G.fac&&G.fac.shop)||0,w=gameWeek(G),pre=M.pre.reduce((s,p)=>s+p.n,0),ch=[];
   if(M.hype&&w<=M.hype.until)ch.push(`🔥 勝利のあとで絶好調 ×${M.hype.m}`);if(M.promo&&w<=M.promo.until)ch.push("📣 宣伝中");if(pre)ch.push(`<span class="negt">📝 未発送 ${pre}</span>`);
   return `<div class="icap one"><b>📦 倉庫</b><div class="ibar"><i style="width:${Math.min(100,Math.round(100*h/cap))}%"></i></div><span class="num">${h}<small>/${cap}</small></span></div>${cap-h<10&&lv<3?`<p class="meta icf">倉庫がいっぱいです。売店を強化すると${MERCH_CAP[lv+1]}個まで置けます</p>`:""}${ch.length?`<div class="ichips">${ch.map(x=>`<span>${x}</span>`).join("")}</div>`:""}`;}
 /* detail + order slider for the selected slot */
 function merchDetailHTML(G,k,buyAttr){const it=merchItem(k),M=merchOf(G);if(!it.open(G))return "";const st=M.st[k]||0,inc=merchSum(M.inc,k),pre=merchSum(M.pre,k),mx=merchMaxQ(G,k),TP=merchTip(G).o,q=Math.min(mx,TP&&TP.k===k?TP.q:50);
   return `<div class="idet">${merchImg(k,"big")}<div class="idet-i"><b>${it.name}</b><small>1個の利益 <b class="pos">฿${merchGain(it)}</b>（売値 ${it.price} 原価 ${MERCH_COST[k]}）</small>
-      <div class="istat"><span>在庫 <b>${st}</b></span><span>配送中 <b>${inc}</b></span>${pre?`<span>未発送 <b class="negt">${pre}</b></span>`:""}<span>今月の販売 <b>${merchSold(G,k)}</b></span></div></div>
+      <div class="istat"><span>在庫 <b>${st}</b></span>${pre?`<span>未発送 <b class="negt">${pre}</b></span>`:""}<span>今月の販売 <b>${merchSold(G,k)}</b></span></div>${inc?`<div class="iinc">注文済み <b>${inc}</b> 個、来週届く${pre?` · 予約分を送ると、売れるのは <b>${Math.max(0,st+inc-pre)}</b>`:""}</div>`:""}</div>
     <div class="iord">${mx>0?`<div class="iord-h"><span>発注数 <b id="mqn">${q}</b> 個</span><span class="meta" id="mqd">${merchDiscTxt(q)}</span></div>
       <input type="range" id="mqr" data-mq="${k}" min="10" max="${mx}" step="10" value="${q}" aria-label="発注する数">
       <div class="iord-f"><span>1個 ฿<b id="mqu">${merchUnit(k,q)}</b> · 合計 <b class="goldt">฿<span id="mqt">${(merchUnit(k,q)*q).toLocaleString()}</span></b><small class="meta"> · 残金 ฿<span id="mql">${Math.round(G.cash-merchUnit(k,q)*q).toLocaleString()}</span></small></span>
@@ -16870,7 +16825,7 @@ function merchPageHTML(G,sel,selAttr,buyAttr){return `<div class="istore">${type
 
 /* v1.91.222 (Man): how-to for the stockroom, shown the first time the Merch tab opens (and from the ❔ link) */
 function merchHelpMaybe(){if(!G)return;G.flags=G.flags||{};if(G.flags.merchHelp)return;G.flags.merchHelp=1;UI.modal={type:"merchhelp"};save();}
-function merchHelpHTML(){const st=[["📦","在庫を見る","一番上のバーは、在庫数と倉庫の容量 · 枠の角の数字は手元の数 <b class=\"pos\">+緑</b>＝配送中 <b class=\"neg\">−赤</b>＝未発送の予約"],
+function merchHelpHTML(){const st=[["📦","在庫を見る","一番上のバーは在庫と倉庫の容量 · 角の数字は今ある在庫 · 青い帯 = 来週届く分 · <b class=\"neg\">赤字</b> = まだ発送していない予約分"],
   ["👆","数を選ぶ","商品の枠をタップし、バーを動かして数を選ぶ · 100個以上で5%引き · 200個以上で10%引き · 合計と残金はすぐに変わる"],
   ["🚚","発注する","代金は発注時に支払い、商品は来週届く · 倉庫がいっぱいだと発注できない。売店を強化して容量を増やそう"],
   ["📱","商品を売る","配信で売るか、売店で毎週自動的に売れる · 配信中に売り切れても予約を受けられるが、2週間以内に発送しないと返金になり、名声も下がる"]];
@@ -26653,11 +26608,14 @@ const CU_SET={north:{2:{ctr:.02},3:{ctr:.04,ctrDmg:.06},d:"カウンター"},isa
   central:{2:{dmg:{punch:.05}},3:{dmg:{punch:.1}},d:"パンチが強くなる"},south:{2:{evade:.015},3:{evade:.03},d:"回避"}};
 const cuOn=()=>typeof upgOn==="function"&&upgOn()&&typeof scOn==="function"&&scOn();
 const cuOwner=id=>{const C=CARDS[id];return C&&C.c&&!(typeof scTeam==="function"&&scTeam(id))?(typeof REQ_ALIAS!=="undefined"&&REQ_ALIAS[C.c])||C.c:null;};
+/* v1.91.595: "the card of her mate" means the girl on the card herself. The line-up name (Baibua counts as Kati, and so on) is only for the region sets:
+   with it, a champion's or Baiyok's card never fired when she was the mate, and fired for someone else instead */
+const cuRaw=id=>{const C=CARDS[id];return C&&C.c&&!(typeof scTeam==="function"&&scTeam(id))?C.c:null;};
 /* ---- 1. bond training: rolled once per fighter per week ---- */
 function cuBond(G,f){if(!cuOn()||!f||f.camp!=="player")return null;const wk=typeof absWeek==="function"?absWeek(G):G.week;if(f.__bondWk===wk)return f.__bond||null;
-  f.__bondWk=wk;f.__bond=null;const mate=typeof sparOn==="function"&&sparOn(G,f.id)?sparMate(G,f.id):null;if(!mate)return null;const L=scList(G,f).filter(id=>{const o=cuOwner(id);return o===mate&&G.F[o]&&typeof hAt==="function"&&hAt(G,o)>=CU_BOND_HEART;});if(!L.length)return null;
+  f.__bondWk=wk;f.__bond=null;const mate=typeof sparOn==="function"&&sparOn(G,f.id)?sparMate(G,f.id):null;if(!mate)return null;const L=scList(G,f).filter(id=>{const o=cuRaw(id);return o===mate&&G.F[o]&&typeof hAt==="function"&&hAt(G,o)>=CU_BOND_HEART;});if(!L.length)return null;
   const rng=typeof mulberry32==="function"?mulberry32(((G.seed||1)^0xb0d)+wk*131+f.id.length*7):Math.random;const p=Math.min(CU_BOND_MAX,CU_BOND_BASE+CU_BOND_PER*(L.length-1));
-  if(rng()>=p)return null;const id=L[Math.floor(rng()*L.length)],T=scTheme(id);f.__bond={id,o:cuOwner(id),tr:T.tr||ATTRS.map(a=>a[0])};
+  if(rng()>=p)return null;const id=L[Math.floor(rng()*L.length)],T=scTheme(id);f.__bond={id,o:cuRaw(id),tr:T.tr||ATTRS.map(a=>a[0])};
   try{const who=G.F[f.__bond.o];G.log=G.log||[];G.log.push(`💗 心を合わせた練習！ ${who?who.name:"スパー相手"}と${f.name}息ぴったり · ${f.__bond.tr.map(k=>(ATTRS.find(a=>a[0]===k)||[k,k])[1]).join(" ")} ×${CU_BOND_MUL}`);
     G.ms=G.ms||{};G.ms.bondT=(G.ms.bondT||0)+1;}catch(e){}return f.__bond;}
 if(typeof scTrainMul==="function"){const o=scTrainMul;window.scTrainMul=scTrainMul=function(G,f,k){const m=o.apply(this,arguments);try{const b=cuBond(G,f);if(b&&b.tr.includes(k))return m*CU_BOND_MUL;}catch(e){}return m;};}
@@ -32835,4 +32793,111 @@ Object.assign(TANI_FITS,{dino:{n:"恐竜",own:()=>typeof G!=="undefined"&&!!(G&&
 function fevDemo(k){if(!FEV[k])return;UI.modal=null;toast("イベントを開いています…");Promise.all([fetch(`saves/trial4.json?v=${window.MTM_BUILD||Date.now()}`).then(r=>{if(!r.ok)throw 0;return r.json();}),festLoad()]).then(([s])=>{if(typeof I18N_FIX==="function")s=I18N_FIX(s);s=safeFix(s);if(!s)throw 0;const sv=typeof loadSave==="function"?loadSave():null;G=s;delete G.demo;G.trial=1;G.lb={off:1};G.gid="fest"+Date.now().toString(36);G.newsSeen=PATCH.id;if(sv&&sv.player)G.player={name:sv.player.name,gender:sv.player.gender};
   G.ev={};G.region=null;try{Object.assign(GHX.ghSt(G),{on:1,stage:3,shrine:1,shrineOK:1});}catch(e){}UI.slot="f";UI.title=null;UI.creator=null;UI.tab="home";UI.advCache={};try{AU.resume();}catch(e){}render();fevOpen(k);}).catch(e=>{console.error(e);toast("イベントを開けませんでした。もう一度お試しください");});}
 try{const _h=window.MTM_FESTGO||((/fest=(kid|cny|val)/.exec(location.hash||"")||[])[1]);if(_h)setTimeout(()=>{if(fevDev()&&!(typeof G!=="undefined"&&G))fevDemo(_h);},900);}catch(e){}
+
+/* v1.91.595 (Man, 30 Dec, with a picture of the yearly wai khru window: "should this one be more of a mini-game?" · "go ahead"): the yearly wai khru, played.
+   About half a minute, one thumb: light the candle before Grandpa Chai's picture (hold, let go in the gold) → three bows with the reed → follow Kru Daeng's dance, three postures
+   from the camp's own ram book, so a posture learned this year is danced this year → the blessing.
+   Nothing is lost by missing or by leaving early: the blessing, the morale and the price are the old ones (runWaiKhru), only a dance without a slip opens a short scene.
+   Everyone wears the plain fight outfit here: no festival suits in front of the teachers. */
+const WG_PO={phrom:"A",hong:"B",phra:"C",sotsoi:"F",thepnom:"A",truatlom:"A",yangsam:"D",suelak:"E",labhok:"F",narai:"C",saonoi:"F",thawaibang:"A",thawaimat:"F",khumchoeng:"E",taimek:"D",songmek:"F",krobmek:"A",thaksin:"E",krobthorani:"A",
+  p_chiangrai:"B",p_nan:"F",p_lampang:"D",p_chiangmai:"B",p_udon:"F",p_buriram:"B",p_ubon:"A",p_suphan:"C",p_phetchaburi:"B",p_chanthaburi:"F",p_ayutthaya:"E",p_chumphon:"B",p_nakhonsi:"C",p_songkhla:"F",p_phuket:"E",
+  s_tani:"B",s_luangpho:"A",s_kati:"F"};
+/* the joke postures of the book (the banana seller's, Kru Daeng's own, the dinosaur) stay out of this rite */
+/* the six shapes the sprites can hold: [row, col] for a fighter, then for Kru Daeng */
+const WG_FR={A:[1,0,1,0],B:[5,3,5,3],C:[3,2,3,2],D:[4,1,4,1],E:[2,1,2,1],F:[5,1,5,2]};
+const WG_HIP=88,WG_FOOT=120.32;
+const WG_BOW=["父と母へ","師匠たちへ","チャイじいちゃんへ"];
+const wgSheet=f=>{try{return sheetFor({...f,outfit:"base"});}catch(e){return sheetFor(f);}};
+/* sitting back on the heels, and the bow: the legs are folded short, the body turns at the hip */
+function wgKneel(x,sh,r,c,X,fy,h,bow,fl){if(!sh||!(sh.width||sh.naturalWidth)||sh.complete===false)return;const k=sheetK(sh,false),s=h/CELL,lh=(122-WG_HIP)*s*.5,A=c*CELL*k,B=r*CELL*k;x.save();x.translate(X,fy);if(fl)x.scale(-1,1);
+  x.fillStyle="rgba(12,6,22,.4)";x.fillRect(-h*.24,-3,h*.48,6);x.drawImage(sh,A,B+WG_HIP*k,CELL*k,(122-WG_HIP)*k,-CELL*s*.37,-lh,CELL*s*.74,lh);
+  x.translate(0,-lh-bow*7*s);x.rotate(bow*.98);x.drawImage(sh,A,B,CELL*k,(WG_HIP+3)*k,-CELL*s/2,-WG_HIP*s,CELL*s,(WG_HIP+3)*s);x.restore();}
+/* three postures this year: the ones learned last come first, each a different shape */
+function wgPoses(G){try{ramBook(G);}catch(e){}const B=G.ramBook||{},L=Object.keys(WG_PO).filter(k=>ramHas(G,k)).sort((a,b)=>(B[b]||0)-(B[a]||0)),out=[],u={};for(const k of [...L,"phrom","hong","phra"]){if(out.length<3&&!u[WG_PO[k]]){u[WG_PO[k]]=1;out.push(k);}}return out;}
+const wgSnd=fn=>{try{if(fxOk())fn(fxOut(),AU.ctx.currentTime+.01);}catch(e){}};
+const WKG={st:null,el:()=>document.getElementById("waig"),
+ open(R,done){const el=RMK.shell("waig"),P=wgPoses(G),kr=R.krob||[],ids=[...R.ids].sort((a,b)=>(b==="kati")-(a==="kati")||kr.includes(b)-kr.includes(a));el.classList.add("wg");
+  this.st={R,done,ids,P,step:"candle",t:0,p:0,hold:0,try:0,lit:0,stars:0,miss:0,round:0,seq:[],at:0,pose:null,bow:0,hits:0,auto:0};img("bg_gym_night.webp");img("coach_daeng_sheet.webp");
+  const st=RMK.q(this,".rmst");st.insertAdjacentHTML("beforeend",`<div class="wgph"><i></i><b>チャイじいちゃん</b></div><div class="wgcap"></div><div class="wgsl"></div>`);RMK.q(this,".wgph i").style.backgroundImage="url("+ASSET+"npc_puchai.webp)";st.append(RMK.q(this,".rmpan"));
+  const dn=k=>{const S=this.st;if(!S)return;if(S.step==="candle"&&!S.lit)S.hold=1;else if(S.step==="bow")this.bowTap();else if(S.step==="dance"&&k!=null)this.tap(+k);},up=()=>{const S=this.st;if(S&&S.hold)this.release();};
+  el.onpointerdown=e=>{if(e.target.closest("[data-wg]"))return;const b=e.target.closest("[data-kd]");if(b||(e.target.closest(".rmst")&&this.st&&this.st.step!=="dance")){e.preventDefault();dn(b&&b.dataset.kd);}};this.up=up;addEventListener("pointerup",up);addEventListener("pointercancel",up);el.oncontextmenu=e=>e.preventDefault();
+  el.onclick=e=>{const b=e.target.closest("[data-wg]");if(!b||!this.st)return;if(b.dataset.wg==="skip"){this.st.skip=1;this.end();}else this.close();};
+  this.kd=e=>{const S=this.st;if(!S||e.repeat)return;if(S.step==="end"){if(e.key==="Enter"||e.key===" "||e.key==="Escape"){e.preventDefault();e.stopPropagation();this.close();}return;}if(e.key==="Escape"){e.stopPropagation();S.skip=1;this.end();}else if(e.key===" "||e.key==="Enter"){e.preventDefault();dn(null);}else if(/^[1-3]$/.test(e.key))dn(+e.key-1);};this.ku=e=>{if(e.key===" "||e.key==="Enter")up();};
+  document.addEventListener("keydown",this.kd,true);document.addEventListener("keyup",this.ku,true);this.draw();RMK.loop(this);try{window.MTM_STATS&&MTM_STATS.track("waikhru_open",{y:G.season||1});}catch(e){}return true;},
+ kill(){const el=this.el();document.removeEventListener("keydown",this.kd,true);document.removeEventListener("keyup",this.ku,true);removeEventListener("pointerup",this.up);removeEventListener("pointercancel",this.up);this.st=null;if(el)el.remove();},
+ close(){const S=this.st;if(!S)return;const d=S.done,ok=S.clean&&!S.skip;try{window.MTM_STATS&&MTM_STATS.track("waikhru_done",{y:G.season||1,star:S.stars,clean:ok?1:0,skip:S.skip?1:0});}catch(e){}this.kill();d(ok);},
+ cap(t){const e=RMK.q(this,".wgcap");if(e){e.textContent=t||"";e.classList.remove("in");void e.offsetWidth;if(t)e.classList.add("in");}},
+ mid(t,c){const e=RMK.q(this,".rmst");if(e)RMK.pop(this,e.clientWidth/2,e.clientHeight*.44,t,c);},
+ hud(a,b){RMK.hud(this,`<img src="${faceSrc("coach")}" alt=""><span class="sp"><b>${a}</b><small>${b}</small></span><button class="btn sm wgskip" data-wg="skip">スキップ</button>`);},
+ draw(){const S=this.st;RMK.pan(this,"");
+  if(S.step==="candle"){this.hud("ろうそくを灯す","長押しして金色で離す");RMK.ctl(this,`<button class="btn primary" data-kd="0">長押し</button>`);}
+  else if(S.step==="bow"){this.hud("三度の礼拝","金の枠が写真に重なったらタップ");RMK.ctl(this,`<button class="btn primary" data-kd="0">拝む</button>`);}
+  else if(S.step==="dance"){this.hud("クルーに続いて舞う",S.show!=null?"まずクルーを見る":"順番に型をタップ");const f=G.F[S.ids[0]],now=gameWeek(G),B=G.ramBook||{};
+   RMK.ctl(this,S.P.map((k,i)=>`<button class="btn wgb" data-kd="${i}" ${S.show!=null?"disabled":""}><canvas width="192" height="192"></canvas><span>${RAM[k].name}</span>${B[k]&&now-B[k]<48?`<i>新</i>`:""}</button>`).join(""));
+   const sh=wgSheet(f);RMK.q(this,".rmctl").querySelectorAll("canvas").forEach((c,i)=>{const x=c.getContext("2d"),p=WG_FR[WG_PO[S.P[i]]],pt=()=>{if(!c.isConnected)return;if(!(sh.width||sh.naturalWidth)){setTimeout(pt,120);return;}x.imageSmoothingEnabled=false;x.clearRect(0,0,192,192);drawFrame(x,sh,p[0],p[1],96,186,196);};pt();});this.slots();}
+  else if(S.step==="bless"){this.hud("師の加護","");RMK.ctl(this,`<button class="btn" data-kd="x" style="visibility:hidden" disabled></button>`);}},
+ slots(){const S=this.st,e=RMK.q(this,".wgsl");if(e)e.innerHTML=S.step==="dance"?S.seq.map((_,i)=>`<i class="${i<S.at?"on":i===S.at&&S.show==null?"now":""}">${i+1}</i>`).join(""):"";},
+ go(k){const S=this.st;S.step=k;S.t=0;this.cap("");this.draw();
+  if(k==="bow"){S.b=0;S.bt=-.2;S.done1=0;}
+  if(k==="dance")this.next();
+  if(k==="bless"){this.slots();wgSnd((D,t)=>{SV.ching(D,t,.13);SV.tum(D,t,.2);S.ids.slice(0,6).forEach((_,i)=>SV.bell(D,t+.35+i*.22,[76,79,81,84,86,88][i],.06));SV.reed(D,t+.2,69,.07,1.4);});}},
+ release(){const S=this.st;S.hold=0;if(S.step!=="candle"||S.lit)return;const p=S.p;if(p<.2){S.p=0;return;}if(p<.6&&S.try<2){S.try++;this.mid("まだ火が弱い","m");RMK.sfx("ui");S.p=0;return;}
+  S.lit=.001;const ok=p>=.6&&p<=.86&&S.try<1;if(p>=.6&&p<=.86){this.mid("ぴったり！","p big");if(ok)S.stars++;}else this.mid(p>.86?"ちょっと強い":"ついた","g");wgSnd((D,t)=>{SV.bell(D,t,72,.1);SV.ching(D,t+.12,.13);SV.reed(D,t+.25,64,.07,1);});const c=RMK.q(this,".rmctl button");if(c)c.disabled=true;},
+ bowTap(){const S=this.st,d=S.bt-1.15;if(S.b>2||S.done1||d<-.5)return;S.done1=1;const a=Math.abs(d);if(a<.14){S.hits++;this.mid("そろった！","p big");}else if(a<.27){S.hits++;this.mid("グッド","g");}else this.mid(d<0?"少し早い":"少し遅い","m");S.bow=S.bow||.001;this.bowSnd();},
+ bowSnd(){const b=this.st.b;wgSnd((D,t)=>{SV.chap(D,t,.12);SV.tum(D,t,.22);if(b===2)SV.ching(D,t+.05,.12);});},
+ next(){const S=this.st,Y=G.season||1,r=mulberry32((G.seed||1)*31+Y*77+S.round*13+7),L=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]];}if(S.round&&Y>1)L.push(L[Math.floor(r()*2)]);S.seq=L;S.at=0;S.show=-1;S.sh=0;S.gap=S.round?.72:.95;S.pose=null;S.left=null;this.draw();if(S.round)this.mid("少し速く","g");},
+ drum(i){wgSnd((D,t)=>{SV.tum(D,t,.26);SV.ting(D,t+.02,.12,i%2);SV.reed(D,t+.03,[64,67,69,72][i%4],.075,.42);});},
+ tap(k){const S=this.st;if(S.step!=="dance"||S.show!=null||S.out)return;const w=S.seq[S.at];if(k!==w){if(S.bad)return;S.bad=1;S.miss++;this.mid("その型はまだ","m");RMK.sfx("miss");this.hint(w);setTimeout(()=>{if(this.st===S)S.bad=0;},260);return;}
+  S.pose={k:WG_PO[S.P[w]],t:0,w:1};this.drum(S.at);S.at++;S.left=S.lim;this.hint(-1);this.cap(RAM[S.P[w]].name);this.slots();RMK.punch(this,.35);
+  if(S.at>=S.seq.length){S.out=.001;this.mid(S.miss?"できた":"見事！",S.miss?"g":"p big");}},
+ hint(w){const c=RMK.q(this,".rmctl");if(c)c.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("hot",i===w));},
+ skip(){},
+ step(dt){const S=this.st;S.t+=dt;S.heat=0;/* no burning edges in a rite */if(S.pose)S.pose.t+=dt;if(S.bow){S.bow+=dt;if(S.bow>1.05)S.bow=0;}
+  if(S.step==="candle"){if(S.lit){S.lit+=dt;if(S.lit>1.25)this.go("bow");}else if(S.hold){S.p=Math.min(1,S.p+dt/1.5);if(S.p>=1)this.release();}else S.p=Math.max(0,S.p-dt*2);}
+  else if(S.step==="bow"){const o=S.bt;S.bt+=dt;if(o<.02&&S.bt>=.02){this.cap(WG_BOW[S.b]);const m=[64,67,69][S.b];wgSnd((D,t)=>SV.reed(D,t,m,.085,1.25));}
+    if(S.bt>1.15+.3&&!S.done1){S.done1=1;S.bow=.001;this.bowSnd();this.mid("少し遅い","m");}
+    if(S.bt>1.15+1.05){S.b++;S.bt=-.12;S.done1=0;if(S.b>2){if(S.hits>1)S.stars++;this.go("dance");}}}
+  else if(S.step==="dance"){if(S.show!=null){S.sh+=dt;const i=Math.floor((S.sh-.55)/S.gap);if(i!==S.show&&i>=0){if(i>=S.seq.length){S.show=null;S.pose=null;S.lim=S.left=S.round?2.6:3.4;this.cap("");this.draw();this.mid("さあ、こっちの番！","p");}else{S.show=i;const k=S.P[S.seq[i]];S.pose={k:WG_PO[k],t:0};this.cap(RAM[k].name);this.drum(i);}}}
+    else if(S.out){S.out+=dt;if(S.out>1){S.out=0;S.round++;if(S.round<2)this.next();else{S.clean=!S.miss;if(S.miss<2)S.stars++;this.go("bless");}}}
+    else if(S.left!=null){S.left-=dt;if(S.left<=0){S.left=null;S.miss++;this.hint(S.seq[S.at]);this.mid("クルーが教えてくれた","g");}}}
+  else if(S.step==="bless"&&S.t>2.6)this.end();},
+ end(){const S=this.st;if(!S||S.step==="end")return;const R=S.R;S.step="end";S.t=0;S.pose=null;S.bow=0;S.lit=S.lit||1.3;this.cap("");this.slots();const e=RMK.q(this,".wgsl");if(e)e.innerHTML="";const nm=id=>esc(G.F[id]?G.F[id].name:id);
+  RMK.hud(this,`<img src="${faceSrc("coach")}" alt=""><span class="sp"><b>年に一度のワイクルー ${G.season||1}</b></span>`);
+  RMK.pan(this,`<h3>師の加護</h3>${S.skip?"":RMK.stars(S.stars)}${RMK.who("coach",null,S.skip?"よし、拝んだなら十分だ。練習に戻るぞ":S.clean?"全部そろった。じいさんも棚の上で足で拍子を取ってただろうよ":"一つ二つ迷ったが、気にするな。師匠たちが見てるのは心だ")}
+   <div class="res"><span>全員のやる気 +${R.mor}</span>${R.bless?`<span>師の加護 ${R.bless}週</span>`:""}${R.k==="l"?`<span>評判 +1</span>`:""}</div>${R.krob.length?`<p class="wgkr">弟子として入門: ${R.krob.map(nm).join(" · ")}</p>`:""}`);
+  RMK.ctl(this,`<button class="btn primary" data-wg="end">次へ ▸</button>`);if(!S.skip)RMK.sfx("level");},
+ flame(x,X,Y,s,p,now){const f=Math.floor(now/90)%3,q=s*p,P=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(X+a*q),Math.round(Y-b*q),Math.ceil(w*q),Math.ceil(h*q));},w=[0,.04,-.04][f];if(p<=.02)return;
+  P(-.22,.62,.44,.6,"#e8642a");P(-.14+w,.86,.28,.3,"#e8642a");P(-.07+w*2,1.04,.14,.2,"#e8642a");P(-.15,.52,.3,.48,"#ffb43a");P(-.08+w,.72,.16,.24,"#ffb43a");P(-.08,.38,.16,.34,"#fff3c4");},
+ candle(x,X,Y,h,p,now){const u=h/16,P=(a,b,w,q,c)=>{x.fillStyle=c;x.fillRect(Math.round(X+a*u),Math.round(Y-b*u),Math.ceil(w*u),Math.ceil(q*u));};
+  P(-5,1.6,10,1.6,"#5a3018");P(-4,3,8,1.6,"#c98a2e");P(-4,3,8,.6,"#ffd36b");P(-2.6,4,5.2,1.2,"#8a5a22");P(-1.8,13,3.6,9.4,"#1a0e1e");P(-1.4,12.6,2.8,8.8,"#f6e6bc");P(.6,12.6,.8,8.8,"#d9b878");P(-1.4,12.6,2.8,.9,"#fff6dc");P(-1.4,10.6,.9,2,"#fff6dc");P(-.25,13.7,.5,1.2,"#2a1a16");this.flame(x,X,Y-13.4*u,h*.36,p,now);},
+ paint(x,W,H,now){const S=this.st,bg=img("bg_gym_night.webp"),wide=W>=520,low=H<330;x.fillStyle="#1a1020";x.fillRect(0,0,W,H);
+  if(bg.complete&&bg.naturalWidth){const s=Math.max(W/bg.naturalWidth,H/bg.naturalHeight),w=bg.naturalWidth*s,h=bg.naturalHeight*s;x.imageSmoothingEnabled=true;x.drawImage(bg,wide?(W-w)/2:Math.min(0,Math.max(W-w,W*.5-w*.52)),H-h,w,h);x.imageSmoothingEnabled=false;}
+  const lit=S.step==="candle"?(S.lit?Math.min(1,S.lit/.7):0):1,fy=H*(low?.95:.93),h=Math.min(H*(low?.6:.34),W*(wide?.24:.44)),ids=S.ids,n=Math.min(ids.length,wide?6:5),fr=wide?Math.min(n,4):Math.min(n,3),bk=n-fr,span=wide?.5:.42,L=[];
+  const px=(i,m,o)=>W*((wide?.12:.13)+(m>1?i*span/(m-1):span/2)+o);
+  for(let i=0;i<bk;i++)L.push({id:ids[fr+i],X:px(i+.5,fr,0),y:fy-h*.3,h:h*.86,i:fr+i});for(let i=0;i<fr;i++)L.push({id:ids[i],X:px(i,fr,0),y:fy,h,i});
+  const kn=S.step==="candle"||S.step==="bow"||S.step==="bless"||S.step==="end",bw=S.bow?(S.bow<.3?S.bow/.3:S.bow<.62?1:Math.max(0,1-(S.bow-.62)/.38)):0;
+  const cp=S.pose&&!S.pose.w&&S.show!=null?WG_FR[S.pose.k]:null,cX=W*(wide?.82:low?.78:.87),ch=h*1.12,cs=img("coach_daeng_sheet.webp"),mv=S.step==="bless"?Math.min(1,S.t/2.3):0;
+  {const cx=S.step==="bless"?cX-(cX-L[L.length-fr].X-h*.3)*Math.min(1,mv*1.05):cX;drawFrame(x,cs,cp?cp[2]:S.step==="bless"&&mv<1?2:0,cp?cp[3]:Math.floor(now/(S.step==="bless"?150:260))%4,cx,fy-h*.12+(cp?-Math.max(0,1-S.pose.t/.14)*8:0),ch,true);}
+  for(const q of L){const f=G.F[q.id];if(!f)continue;const sh=wgSheet(f);if(kn){const late=q.i%3*.05,b=S.bow?Math.max(0,Math.min(1,bw-(S.bow<.3?late*2:0))):0;wgKneel(x,sh,1,b?0:Math.floor(now/320+q.i)%2,q.X,q.y,q.h,b);
+     if(S.step==="end"||S.step==="bless"&&S.t>.45+q.i*.24){const k=S.step==="end"?1:Math.min(1,(S.t-.45-q.i*.24)/.22),s=q.h/CELL,yy=q.y-(WG_HIP-30)*s-(122-WG_HIP)*s*.5-(1-k)*26,xx=q.X;x.globalAlpha=k;x.fillStyle="#1a0e1e";x.fillRect(xx-17*s,yy-2*s,34*s,8*s);x.fillStyle="#f4f1ea";x.fillRect(xx-16*s,yy-s,32*s,6*s);x.fillStyle="#c8283c";for(let j=0;j<4;j++)x.fillRect(xx+(-13+j*8)*s,yy-s,3*s,6*s);x.globalAlpha=1;}}
+   else{const p=S.pose&&S.pose.w?WG_FR[S.pose.k]:null,j=p?Math.max(0,1-S.pose.t/.16)*7:0;x.fillStyle="rgba(12,6,22,.4)";x.fillRect(q.X-q.h*.22,q.y-3,q.h*.44,6);drawFrame(x,sh,p?p[0]:0,p?p[1]:Math.floor(now/260+q.i)%4,q.X,q.y-j,q.h);}}
+  /* the night, and the light of one candle */
+  const big=S.step==="candle"?1-Math.min(1,Math.max(0,(S.lit-.75)/.5)):0,CX=W*(.5+(wide?.19:low?.14:.22)*(1-big)),CY=fy+(low?2:H*.035)-big*H*.05,CH=h*(.42+big*(low?.5:.62)),glow=S.step==="candle"&&!S.lit?S.p*.5:lit,Ly=CY-CH*.9,R=Math.max(W,H)*(.16+glow*1.05);
+  if(glow<1||S.step==="candle"){const g=x.createRadialGradient(CX,Ly,0,CX,Ly,R);g.addColorStop(0,"rgba(8,5,22,0)");g.addColorStop(.34,`rgba(8,5,22,${.22*(1-lit*.8)})`);g.addColorStop(.35,`rgba(8,5,22,${.4*(1-lit*.8)})`);g.addColorStop(.66,`rgba(8,5,22,${.46*(1-lit*.8)})`);g.addColorStop(.67,`rgba(8,5,22,${.68*(1-lit*.9)})`);g.addColorStop(1,`rgba(8,5,22,${.76*(1-lit)})`);x.fillStyle=g;x.fillRect(0,0,W,H);}
+  x.globalCompositeOperation="lighter";for(const [r,a] of [[.3,.1],[.55,.07],[.95,.05]]){x.fillStyle=`rgba(255,170,70,${a*(S.step==="candle"&&!S.lit?S.p:1)*(.9+.1*Math.sin(now/170))})`;x.beginPath();x.arc(CX,Ly,CH*(r+big*.3)*(1+lit*.5),0,7);x.fill();}x.globalCompositeOperation="source-over";
+  this.candle(x,CX,CY,CH,S.step==="candle"&&!S.lit?.15+S.p*1.15:big*.35+.75,now);
+  if(S.step==="candle"&&!S.lit){const bh=CH*.86,bx=CX+CH*.44,by=CY-bh,w=18;x.fillStyle="#0d0818";x.fillRect(bx-4,by-4,w+8,bh+8);x.fillStyle="#7a66b8";x.fillRect(bx-2,by-2,w+4,bh+4);x.fillStyle="#1a1230";x.fillRect(bx,by,w,bh);x.fillStyle="#e87a2a";x.fillRect(bx,by+bh*(1-S.p),w,bh*S.p);x.fillStyle="rgba(255,207,61,.55)";x.fillRect(bx,by+bh*.14,w,bh*.26);x.strokeStyle="#ffcf3d";x.lineWidth=3;x.strokeRect(bx-1.5,by+bh*.14,w+3,bh*.26);x.fillStyle="#fff";x.fillRect(bx-7,by+bh*(1-S.p)-2,w+14,5);}
+  /* the gold frame that closes on Grandpa's picture */
+  if(S.step==="bow"&&S.bt>0&&!S.done1){const e=RMK.q(this,".wgph i"),a=RMK.q(this,".rmst");if(e&&a){const q=e.getBoundingClientRect(),o=a.getBoundingClientRect(),mx=q.left-o.left+q.width/2,my=q.top-o.top+q.height/2,u=Math.max(0,1-S.bt/1.15),s=q.width/2+5+u*W*(wide?.2:.32);x.strokeStyle=u<.13?"#fff8dc":"#ffd34d";x.lineWidth=u<.13?8:5;x.strokeRect(Math.round(mx-s),Math.round(my-s),Math.round(s*2),Math.round(s*2));}}
+  if(S.step==="dance"&&S.left!=null&&!S.out&&S.show==null){const w=Math.min(W*.6,300),q=Math.max(0,S.left/S.lim),y=H-10;x.fillStyle="#0d0818";x.fillRect(W/2-w/2-3,y-3,w+6,11);x.fillStyle="#3a2c5c";x.fillRect(W/2-w/2,y,w,5);x.fillStyle=q<.35?"#ff7a5a":"#ffd34d";x.fillRect(W/2-w/2,y,w*q,5);}
+  if(S.step==="bless"||(S.step==="end"&&!S.skip&&S.t>=0))for(let i=0;i<20;i++){const p=((now/3200)+i/20)%1;x.fillStyle=["#ffe27a","#f4f1ea","#f2a640"][i%3];x.globalAlpha=Math.min(1,(1-p)*3)*.9;x.fillRect(Math.round((i*83+Math.sin(now/600+i)*14)%W),Math.round(p*H),6,5);x.globalAlpha=1;}
+  if(S.step==="end")S.t+=.016;}
+};
+/* ---- a dance without a slip: one short scene a year ---- */
+function waiExtra(G){const on=id=>G.F[id]&&G.F[id].camp==="player";if(!on("kati"))return null;const c=t=>({n:"coach",t}),k=(f,t)=>({n:"kati",f,t}),a=t=>({n:"nar",t}),p=["mali","fah","rin","ploy"].find(on);
+ const T=[[a("ろうそくはほとんど消え、チャイじいちゃんの写真の前の一本だけが残っている。誰も立ち上がらない"),c("十年前、じいさんはここで舞ったんだ。もう膝が悪かったのに、一つの型も飛ばさなかった"),k("happy","覚えてます。舞い終わったじいちゃんが、毎年長くなるなあって言ってました"),c("長さは同じだ。じいさんの息が続かなくなっただけでな"),a("ジム中が笑って、それから示し合わせたわけでもないのに、一斉に静かになった"),k("shy","じいちゃん、今年は最後まで舞えた人がいるよ。もう一人じゃないからね")],
+  [a("笛はとっくに終わっている。クルー・デーンはまだ最後の型のまま固まっていた"),...(p?[{n:p,f:"surprised",t:{mali:"クルー、もう終わりましたよ〜 おろして大丈夫です",fah:"クルー、終わったよ。見せつけなくていいから",rin:"終わりました、クルー。もう十二秒そのままです",ploy:"クルー… もう終わりました"}[p]}]:[]),c("分かってる … 腰が終わらせてくれんのだ"),k("surprised","軟膏を取ってきますね"),c("静かにな。じいさんに聞こえる。腰を伸ばせって、ここに来た年からずっと言われてたんだ")],
+  [a("舞が終わり、みんなで一本のろうそくを囲む。クルー・デーンが布包みから古いモンコンを取り出した"),c("これはチャイじいさんが県の王座戦の日にかぶせてくれたやつだ。もう糸がほつれきってる"),k("happy","縫いましょうか？"),c("いらん。ほつれた糸一本ずつ、どの試合のものか覚えてる"),a("それをチャイじいちゃんの写真の前に一晩置いて、それからあと二回、まっすぐに直した"),k("happy","明日の朝、私が片付けておきます。クルーはゆっくり寝てください"),c("ワシはどうせ五時に起きる … でも、ありがとな")],
+  [a("路地の子どもが三人、ジムの扉にしがみついて、笛が終わるまでずっと真似していた"),c("見ろ、ワイクルーを一回やっただけで弟子が三人増えた"),k("surprised","まだ申し込んでもいませんよ、クルー"),c("曲が終わるまで真似してた。あれが入門届だ"),a("クルー・デーンは歩いていって、さっきより広く扉を開け、最初の型をもう一度ゆっくり舞ってみせる")]];
+ return T[((G.season||1)-1)%T.length];}
 

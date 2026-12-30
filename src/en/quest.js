@@ -2334,7 +2334,7 @@ const merchRate=G=>{const M=merchOf(G),w=gameWeek(G),lv=(G.fac&&G.fac.shop)||0,q
 const merchGain=it=>it.price-MERCH_COST[it.k];
 /* the one thing to do now: owed pieces first, then a full room, then running low — or nothing at all */
 function merchTip(G){const M=merchOf(G),L=LIVE_ITEMS.filter(it=>it.open(G)),st=k=>(M.st[k]||0)+merchSum(M.inc,k),pre=k=>merchSum(M.pre,k),mk=(k,q)=>{q=Math.min(merchMaxQ(G,k),Math.ceil(q/10)*10);return q>0?{k,q,c:merchUnit(k,q)*q}:null;};
-  const ow=L.find(it=>pre(it.k)>st(it.k));if(ow)return {s:"owe",t:`Owed: ${ow.name} ${pre(ow.k)-st(ow.k)} pcs. Order before the customers ask`,o:mk(ow.k,pre(ow.k)-st(ow.k))};
+  const ow=L.find(it=>pre(it.k)>st(it.k));if(ow)return {s:"owe",t:`Owed: ${ow.name} ${pre(ow.k)-st(ow.k)} pcs. Order before the customers ask`,o:(n=>{const a=mk(ow.k,n+Math.max(10,merchRate(G)*3));return a&&a.c<=G.cash*.4?a:mk(ow.k,n);})(pre(ow.k)-st(ow.k))}; /* v1.91.595: enough for what is owed and a few weeks of sales — the exact debt left one piece on the shelf */
   const tot=L.reduce((n,it)=>n+Math.max(0,st(it.k)-pre(it.k)),0),r=merchRate(G),wk=Math.floor(tot/r);if(wk>=6||merchRoom(G)<10)return {s:"ok",t:`Enough stock for about ${Math.min(52,wk)} weeks. No need to order yet`};
   const N=typeof ofKinds==="function"?Math.max(2,SHOP_KINDS[(G.fac&&G.fac.shop)||0]||0):2,sorted=L.map(it=>M.st[it.k]||0).sort((a,b)=>b-a),kth=sorted[N-1]||0,B=[...L].sort((a,b)=>merchGain(b)-merchGain(a));
   for(const it of B){const q=Math.max(20,r*6,kth-(M.st[it.k]||0)+10),o=mk(it.k,q);if(o&&o.q>=20&&o.c<=G.cash*.4)return {s:"low",t:tot?`Stock left for about ${Math.max(1,wk)} weeks left · ${it.name} Best profit right now`:`The shop is sold out · ${it.name} Best profit right now`,o};}
@@ -2402,14 +2402,14 @@ const merchLockTxt=k=>({oil:"Opens week 12",key:"Needs a camp pet",shorts:"Camp 
 function merchGridHTML(G,sel,act){const M=merchOf(G),on=typeof ofKinds==="function"?ofKinds(G).map(it=>it.k):[],best=LIVE_ITEMS.filter(it=>it.open(G)).sort((a,b)=>merchGain(b)-merchGain(a))[0];
   return `<div class="igrid">${LIVE_ITEMS.map(it=>{const op=it.open(G),st=M.st[it.k]||0,inc=merchSum(M.inc,it.k),pre=merchSum(M.pre,it.k);
     return `<button class="islot ${it.k===sel?"on":""} ${op?"":"lock"}" ${op?act(it.k):"disabled"} aria-label="${it.name}">${op?merchImg(it.k):`<span class="ilock">🔒</span>`}
-      ${op?`<b class="iq ${st?"":"z"}">${st}</b>${inc?`<i class="iin">+${inc}</i>`:""}${pre?`<i class="ipre">−${pre}</i>`:""}`:""}<small>${op?it.name:merchLockTxt(it.k)}</small>${op?`<em class="ig">${it===best?"★ ":""}+฿${merchGain(it)}</em>${on.includes(it.k)?`<u class="io">On sale</u>`:""}`:""}</button>`;}).join("")}</div>`;}
+      ${op?`<b class="iq ${st||inc?"":"z"}">${st}</b>`:""}<small>${op?it.name:merchLockTxt(it.k)}</small>${op?`<em class="ig">${it===best?"★ ":""}+฿${merchGain(it)}</em>${on.includes(it.k)?`<u class="io">On sale</u>`:""}${inc?`<u class="io in">+${inc} next week</u>`:""}${pre>st+inc?`<u class="io ow">Owed ${pre}</u>`:""}`:""}</button>`;}).join("")}</div>`;}
 function merchCapHTML(G){const M=merchOf(G),cap=merchCap(G),h=merchHeld(G),lv=(G.fac&&G.fac.shop)||0,w=gameWeek(G),pre=M.pre.reduce((s,p)=>s+p.n,0),ch=[];
   if(M.hype&&w<=M.hype.until)ch.push(`🔥 Post-win demand ×${M.hype.m}`);if(M.promo&&w<=M.promo.until)ch.push("📣 Promo running");if(pre)ch.push(`<span class="negt">📝 Owed ${pre}</span>`);
   return `<div class="icap one"><b>📦 Stock</b><div class="ibar"><i style="width: ${Math.min(100,Math.round(100*h/cap))}%"></i></div><span class="num">${h}<small>/${cap}</small></span></div>${cap-h<10&&lv<3?`<p class="meta icf">Storage is full. Upgrade the camp shop to hold ${MERCH_CAP[lv+1]} pcs</p>`:""}${ch.length?`<div class="ichips">${ch.map(x=>`<span>${x}</span>`).join("")}</div>`:""}`;}
 /* detail + order slider for the selected slot */
 function merchDetailHTML(G,k,buyAttr){const it=merchItem(k),M=merchOf(G);if(!it.open(G))return "";const st=M.st[k]||0,inc=merchSum(M.inc,k),pre=merchSum(M.pre,k),mx=merchMaxQ(G,k),TP=merchTip(G).o,q=Math.min(mx,TP&&TP.k===k?TP.q:50);
   return `<div class="idet">${merchImg(k,"big")}<div class="idet-i"><b>${it.name}</b><small>Profit each <b class="pos">฿${merchGain(it)}</b> (price ${it.price} cost ${MERCH_COST[k]})</small>
-      <div class="istat"><span>In stock <b>${st}</b></span><span>Arriving <b>${inc}</b></span>${pre?`<span>Owed <b class="negt">${pre}</b></span>`:""}<span>Sold this month <b>${merchSold(G,k)}</b></span></div></div>
+      <div class="istat"><span>In stock <b>${st}</b></span>${pre?`<span>Owed <b class="negt">${pre}</b></span>`:""}<span>Sold this month <b>${merchSold(G,k)}</b></span></div>${inc?`<div class="iinc">Ordered <b>${inc}</b> pcs, arriving next week ${pre?` · after the owed ones ship, left to sell: <b>${Math.max(0,st+inc-pre)}</b>`:""}</div>`:""}</div>
     <div class="iord">${mx>0?`<div class="iord-h"><span>Order <b id="mqn">${q}</b> pcs</span><span class="meta" id="mqd">${merchDiscTxt(q)}</span></div>
       <input type="range" id="mqr" data-mq="${k}" min="10" max="${mx}" step="10" value="${q}" aria-label="Quantity to order">
       <div class="iord-f"><span>฿<b id="mqu">${merchUnit(k,q)}</b> · total <b class="goldt">฿<span id="mqt">${(merchUnit(k,q)*q).toLocaleString()}</span></b><small class="meta"> · cash left ฿<span id="mql">${Math.round(G.cash-merchUnit(k,q)*q).toLocaleString()}</span></small></span>
@@ -2425,7 +2425,7 @@ function merchPageHTML(G,sel,selAttr,buyAttr){return `<div class="istore">${type
 
 /* v1.91.222 (Man): how-to for the stockroom, shown the first time the Merch tab opens (and from the ❔ link) */
 function merchHelpMaybe(){if(!G)return;G.flags=G.flags||{};if(G.flags.merchHelp)return;G.flags.merchHelp=1;UI.modal={type:"merchhelp"};save();}
-function merchHelpHTML(){const st=[["📦","Check your stock","The top bar shows stock against stockroom capacity · the number in each slot is what you have, <b class=\"pos\">+green</b> = arriving, <b class=\"neg\">−red</b> = pre-orders owed"],
+function merchHelpHTML(){const st=[["📦","Check your stock","The bar on top compares what you hold with the room you have · the number in the corner is what is in stock · blue strip = arriving next week · <b class=\"neg\">red</b> = pre-orders still owed"],
   ["👆","Pick a quantity","Tap an item slot, then drag the slider to pick a quantity · 100+ pieces 5% off · 200+ 10% off · the total and cash left update as you drag"],
   ["🚚","Order","Pay when you order, it arrives next week · a full stockroom takes no more; upgrade the camp shop for more room"],
   ["📱","Sell","Sell through the live-selling activity, or the camp shop that sells every week · run out mid-stream and you can take pre-orders, but ship within 2 weeks or you refund and lose fame"]];

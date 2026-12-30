@@ -2334,7 +2334,7 @@ const merchRate=G=>{const M=merchOf(G),w=gameWeek(G),lv=(G.fac&&G.fac.shop)||0,q
 const merchGain=it=>it.price-MERCH_COST[it.k];
 /* the one thing to do now: owed pieces first, then a full room, then running low — or nothing at all */
 function merchTip(G){const M=merchOf(G),L=LIVE_ITEMS.filter(it=>it.open(G)),st=k=>(M.st[k]||0)+merchSum(M.inc,k),pre=k=>merchSum(M.pre,k),mk=(k,q)=>{q=Math.min(merchMaxQ(G,k),Math.ceil(q/10)*10);return q>0?{k,q,c:merchUnit(k,q)*q}:null;};
-  const ow=L.find(it=>pre(it.k)>st(it.k));if(ow)return {s:"owe",t:`ค้างส่ง${ow.name} ${pre(ow.k)-st(ow.k)} ชิ้น รีบสั่งก่อนลูกค้าทวง`,o:mk(ow.k,pre(ow.k)-st(ow.k))};
+  const ow=L.find(it=>pre(it.k)>st(it.k));if(ow)return {s:"owe",t:`ค้างส่ง${ow.name} ${pre(ow.k)-st(ow.k)} ชิ้น รีบสั่งก่อนลูกค้าทวง`,o:(n=>{const a=mk(ow.k,n+Math.max(10,merchRate(G)*3));return a&&a.c<=G.cash*.4?a:mk(ow.k,n);})(pre(ow.k)-st(ow.k))}; /* v1.91.595: enough for what is owed and a few weeks of sales — the exact debt left one piece on the shelf */
   const tot=L.reduce((n,it)=>n+Math.max(0,st(it.k)-pre(it.k)),0),r=merchRate(G),wk=Math.floor(tot/r);if(wk>=6||merchRoom(G)<10)return {s:"ok",t:`ของพอขายอีกราว ${Math.min(52,wk)} สัปดาห์ ยังไม่ต้องสั่ง`};
   const N=typeof ofKinds==="function"?Math.max(2,SHOP_KINDS[(G.fac&&G.fac.shop)||0]||0):2,sorted=L.map(it=>M.st[it.k]||0).sort((a,b)=>b-a),kth=sorted[N-1]||0,B=[...L].sort((a,b)=>merchGain(b)-merchGain(a));
   for(const it of B){const q=Math.max(20,r*6,kth-(M.st[it.k]||0)+10),o=mk(it.k,q);if(o&&o.q>=20&&o.c<=G.cash*.4)return {s:"low",t:tot?`ของเหลือพอขายราว ${Math.max(1,wk)} สัปดาห์ · ${it.name}กำไรดีสุดตอนนี้`:`ของหมดร้านแล้ว · ${it.name}กำไรดีสุดตอนนี้`,o};}
@@ -2402,14 +2402,14 @@ const merchLockTxt=k=>({oil:"เปิดสัปดาห์ 12",key:"ต้�
 function merchGridHTML(G,sel,act){const M=merchOf(G),on=typeof ofKinds==="function"?ofKinds(G).map(it=>it.k):[],best=LIVE_ITEMS.filter(it=>it.open(G)).sort((a,b)=>merchGain(b)-merchGain(a))[0];
   return `<div class="igrid">${LIVE_ITEMS.map(it=>{const op=it.open(G),st=M.st[it.k]||0,inc=merchSum(M.inc,it.k),pre=merchSum(M.pre,it.k);
     return `<button class="islot ${it.k===sel?"on":""} ${op?"":"lock"}" ${op?act(it.k):"disabled"} aria-label="${it.name}">${op?merchImg(it.k):`<span class="ilock">🔒</span>`}
-      ${op?`<b class="iq ${st?"":"z"}">${st}</b>${inc?`<i class="iin">+${inc}</i>`:""}${pre?`<i class="ipre">−${pre}</i>`:""}`:""}<small>${op?it.name:merchLockTxt(it.k)}</small>${op?`<em class="ig">${it===best?"★ ":""}+฿${merchGain(it)}</em>${on.includes(it.k)?`<u class="io">วางขายอยู่</u>`:""}`:""}</button>`;}).join("")}</div>`;}
+      ${op?`<b class="iq ${st||inc?"":"z"}">${st}</b>`:""}<small>${op?it.name:merchLockTxt(it.k)}</small>${op?`<em class="ig">${it===best?"★ ":""}+฿${merchGain(it)}</em>${on.includes(it.k)?`<u class="io">วางขายอยู่</u>`:""}${inc?`<u class="io in">+${inc} สัปดาห์หน้า</u>`:""}${pre>st+inc?`<u class="io ow">ค้างส่ง ${pre}</u>`:""}`:""}</button>`;}).join("")}</div>`;}
 function merchCapHTML(G){const M=merchOf(G),cap=merchCap(G),h=merchHeld(G),lv=(G.fac&&G.fac.shop)||0,w=gameWeek(G),pre=M.pre.reduce((s,p)=>s+p.n,0),ch=[];
   if(M.hype&&w<=M.hype.until)ch.push(`🔥 ขายดีหลังชนะ ×${M.hype.m}`);if(M.promo&&w<=M.promo.until)ch.push("📣 โปรโมทอยู่");if(pre)ch.push(`<span class="negt">📝 ค้างส่ง ${pre}</span>`);
   return `<div class="icap one"><b>📦 คลัง</b><div class="ibar"><i style="width:${Math.min(100,Math.round(100*h/cap))}%"></i></div><span class="num">${h}<small>/${cap}</small></span></div>${cap-h<10&&lv<3?`<p class="meta icf">คลังเต็ม อัปเกรดร้านค่ายแล้วเก็บได้ ${MERCH_CAP[lv+1]} ชิ้น</p>`:""}${ch.length?`<div class="ichips">${ch.map(x=>`<span>${x}</span>`).join("")}</div>`:""}`;}
 /* detail + order slider for the selected slot */
 function merchDetailHTML(G,k,buyAttr){const it=merchItem(k),M=merchOf(G);if(!it.open(G))return "";const st=M.st[k]||0,inc=merchSum(M.inc,k),pre=merchSum(M.pre,k),mx=merchMaxQ(G,k),TP=merchTip(G).o,q=Math.min(mx,TP&&TP.k===k?TP.q:50);
   return `<div class="idet">${merchImg(k,"big")}<div class="idet-i"><b>${it.name}</b><small>กำไรชิ้นละ <b class="pos">฿${merchGain(it)}</b> (ขาย ${it.price} ทุน ${MERCH_COST[k]})</small>
-      <div class="istat"><span>ในคลัง <b>${st}</b></span><span>กำลังมา <b>${inc}</b></span>${pre?`<span>ค้างส่ง <b class="negt">${pre}</b></span>`:""}<span>ขายไปเดือนนี้ <b>${merchSold(G,k)}</b></span></div></div>
+      <div class="istat"><span>ในคลัง <b>${st}</b></span>${pre?`<span>ค้างส่ง <b class="negt">${pre}</b></span>`:""}<span>ขายไปเดือนนี้ <b>${merchSold(G,k)}</b></span></div>${inc?`<div class="iinc">สั่งแล้ว <b>${inc}</b> ชิ้น มาถึงสัปดาห์หน้า${pre?` · ส่งที่ค้างแล้วเหลือขาย <b>${Math.max(0,st+inc-pre)}</b>`:""}</div>`:""}</div>
     <div class="iord">${mx>0?`<div class="iord-h"><span>สั่งผลิต <b id="mqn">${q}</b> ชิ้น</span><span class="meta" id="mqd">${merchDiscTxt(q)}</span></div>
       <input type="range" id="mqr" data-mq="${k}" min="10" max="${mx}" step="10" value="${q}" aria-label="จำนวนที่จะสั่ง">
       <div class="iord-f"><span>ชิ้นละ ฿<b id="mqu">${merchUnit(k,q)}</b> · รวม <b class="goldt">฿<span id="mqt">${(merchUnit(k,q)*q).toLocaleString()}</span></b><small class="meta"> · เหลือเงิน ฿<span id="mql">${Math.round(G.cash-merchUnit(k,q)*q).toLocaleString()}</span></small></span>
@@ -2425,7 +2425,7 @@ function merchPageHTML(G,sel,selAttr,buyAttr){return `<div class="istore">${type
 
 /* v1.91.222 (Man): how-to for the stockroom, shown the first time the Merch tab opens (and from the ❔ link) */
 function merchHelpMaybe(){if(!G)return;G.flags=G.flags||{};if(G.flags.merchHelp)return;G.flags.merchHelp=1;UI.modal={type:"merchhelp"};save();}
-function merchHelpHTML(){const st=[["📦","ดูของในคลัง","แถบบนสุดบอกจำนวนของเทียบกับความจุคลัง · ตัวเลขมุมช่องคือของที่มี <b class=\"pos\">+เขียว</b> = กำลังมาส่ง <b class=\"neg\">−แดง</b> = พรีออเดอร์ที่ค้างส่ง"],
+function merchHelpHTML(){const st=[["📦","ดูของในคลัง","แถบบนสุดบอกจำนวนของเทียบกับความจุคลัง · ตัวเลขมุมช่องคือของที่มี · แถบฟ้า = ของที่มาถึงสัปดาห์หน้า · <b class=\"neg\">ตัวแดง</b> = พรีออเดอร์ที่ค้างส่ง"],
   ["👆","เลือกจำนวน","แตะช่องสินค้า แล้วเลื่อนแถบเลือกจำนวน · ซื้อ 100 ชิ้นขึ้นไปลด 5% · 200 ขึ้นไปลด 10% · ราคารวมกับเงินที่จะเหลือเปลี่ยนตามทันที"],
   ["🚚","กดสั่งผลิต","จ่ายเงินตอนสั่ง ของมาถึงสัปดาห์หน้า · คลังเต็มแล้วสั่งไม่ได้ อัปเกรดร้านค่ายเพื่อขยายคลัง"],
   ["📱","ขายของ","ขายผ่านกิจกรรมไลฟ์ขายของ หรือร้านค่ายที่ขายเองทุกสัปดาห์ · ของหมดกลางไลฟ์รับพรีออเดอร์ได้ แต่ต้องส่งภายใน 2 สัปดาห์ ไม่งั้นต้องคืนเงินและเสียชื่อ"]];
