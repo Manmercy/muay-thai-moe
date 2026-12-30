@@ -18,12 +18,12 @@ Object.assign(FXN,{
 const VLI="val_items.webp",VL_K=["グローブ","ハート","象","モンコン"];
 
 /* ---------- 1) the chocolate line: pour at the first tap, sprinkle at the second; a red flag means "no topping, please" ---------- */
-const VLC=fxGame("fxval1",{name:"チョコレート工房",song:"rm_choco",go:"火をつけて！",need:[40,130,280],ask:"台所を手伝うのは？",leads:THAI_IDS,face:k=>k+"_val_sheet.webp",win:"全部ちょうどいい甘さ！",ok:"思ったよりきれい",lose:"ちょっと焦げたけど食べられる",outT:2,T0:42,fg:[.045,.022,.12],cut:i=>i+"_val.webp",rv:["ココア",520],
+const VLC=fxGame("fxval1",{name:"チョコレート工房",song:"rm_choco",go:"火をつけて！",need:[45,150,330],ask:"台所を手伝うのは？",leads:THAI_IDS,face:k=>k+"_val_sheet.webp",win:"全部ちょうどいい甘さ！",ok:"思ったよりきれい",lose:"ちょっと焦げたけど食べられる",outT:2,T0:42,fg:[.045,.022,.12],cut:i=>i+"_val.webp",rv:["ココア",620],
  tw:[{id:"fast",n:"暴走ベルト",s:"いつもより速い。手早く！"},{id:"flag",n:"注文の多いお客さん",s:"赤い旗だらけ。よく見てからふりかけて"},{id:"twin",n:"ペア注文",s:"型がふたつずつ来る"}],
  say:{w:[["mali","テーウおばさん、三つ味見して、まだ味がわからないって～"],["rin","チョコがひとかけらも残っていません。…誰かボウルをなめましたか？"]],o:[["kati","これ曲がってるけど、わざとだよ！"],["ploy","まあ、きれいね。まだ笑わないで"]],l:[["fah","こげてないよ。これはビターって言うの"],["mali","こげたところはマリが食べます～"]]},img:["bg_val_kitchen.webp",VLI,...THAI_IDS.map(i=>i+"_val_sheet.webp")]});
 fvAdd(VLC,{T:42,
  fired(){for(const m of this.st.q)if(m.flag&&!m.s)m.flag=false;},
- tip:()=>"型が蛇口の下に来たら<b>注ぐ</b>、つぎに<b>ふる</b><br><b>赤い旗</b>の型にはふらない",
+ tip:()=>"型が<b>左の枠</b>に来たら注ぐ · <b>右の枠</b>でふりかけ<br><b>赤い旗</b>にはかけない",
  hud(){const S=this.st;RMK.hud(this,`<span class="sp fxtm"><b id="vcT" style="width:100%"></b></span><b class="fxsc" id="vcS">${Math.round(S.sc||0)}</b>`);},
  keys(){RMK.ctl(this,`<button class="btn" data-kd="0">注ぐ</button><button class="btn primary" data-kd="1">ふる</button>`);},
  start(){Object.assign(this.st,{q:[],nx:0,c:0,dn:[],bx:0,pr:0,sp:0,cheer:0,sad:0,n:0,out2:[]});},
@@ -34,26 +34,31 @@ fvAdd(VLC,{T:42,
  touch(X){this.key(X<(this.st.x1+this.st.x2)/2?"0":"1");},
  key(k){const S=this.st,a=+k,at=a?14:8,X=a?S.x2:S.x1;let b=null;for(const m of S.q){const d=Math.abs(m.d-at);if(d<1.5&&!(a?m.s:m.p)&&(!b||d<Math.abs(b.d-at)))b=m;}if(a)S.sp=.22;else S.pr=.22;RMK.sfx(a?"vldust":"vlpour");
   if(!b){S.c=0;return;}const d=Math.abs(b.d-at),q=d<(S.fv>0?.7:.42)?"p":d<(S.fv>0?1.3:.95)?"g":"m";if(q==="m")this.feed("m");
-  if(a){if(b.flag){this.feed("m");b.s="x";S.c=0;S.sad=.7;RMK.pop(this,X,S.by-S.iw*1.3,"これはふらない！","m");RMK.sfx("fvfft");return;}if(!b.p){b.s="x";S.c=0;RMK.pop(this,X,S.by-S.iw*1.3,"まだ注いでない！","m");return;}b.s=q;}else b.p=q;
-  if(q==="m"){S.c=0;RMK.pop(this,X,S.by-S.iw*1.3,"ちょっとこぼれた","m");this.add(1,"m");return;}
-  S.c++;this.add((q==="p"?2:1)+Math.min(2,Math.floor(S.c/8)),q);RMK.pop(this,X,S.by-S.iw*1.3,q==="p"?(S.c>5?`あまい！ ×${S.c}`:"あまい！"):"わかった",q);RMK.sfx("whrise"+Math.min(8,S.c>>1));RMK.burst(S,X,S.by-S.iw*.4,q==="p"?10:5,a?["#fff","#ffd34d","#ff8a6a"]:["#7a3a1a","#a8562a","#d98a4a"],150,460,.5,5);if(S.c%10===0){S.cheer=1;RMK.sfx("rgcrowd");}},
+  if(a){if(b.flag){this.feed("m");b.s="x";S.c=0;S.sad=.7;RMK.pop(this,X,S.by-S.iw*2.1,"これはふらない！","m");RMK.sfx("fvfft");return;}if(!b.p){b.s="x";S.c=0;RMK.pop(this,X,S.by-S.iw*2.1,"まだ注いでない！","m");return;}b.s=q;}else b.p=q;
+  if(q==="m"){S.c=0;RMK.pop(this,X,S.by-S.iw*2.1,"ちょっとこぼれた","m");this.add(1,"m");return;}
+  S.c++;this.add((q==="p"?2:1)+Math.min(2,Math.floor(S.c/8)),q);RMK.pop(this,X,S.by-S.iw*2.1,q==="p"?(S.c>5?`あまい！ ×${S.c}`:"あまい！"):"わかった",q);RMK.sfx("whrise"+Math.min(8,S.c>>1));RMK.burst(S,X,S.by-S.iw*.4,q==="p"?10:5,a?["#fff","#ffd34d","#ff8a6a"]:["#7a3a1a","#a8562a","#d98a4a"],150,460,.5,5);if(S.c%10===0){S.cheer=1;RMK.sfx("rgcrowd");}},
  step(dt,now){const S=this.st;this.frame(dt);const W=S.W,H=S.H;S.by=H*.86;S.x1=W*.3;S.x2=W*.72;S.sp1=(S.x2-S.x1)/6;S.iw=Math.min(W*.24,H*.2,120);S.pr=Math.max(0,(S.pr||0)-dt);S.sp=Math.max(0,(S.sp||0)-dt);S.cheer=Math.max(0,(S.cheer||0)-dt);S.sad=Math.max(0,(S.sad||0)-dt);if(!S.q){S.q=[];S.out2=[];S.dn=[];S.bx=0;}
   if(S.phase!=="play")return;const v=this.v(),left=this.T-S.t,b=document.getElementById("vcT");if(b){b.style.width=Math.max(0,left/this.T*100)+"%";b.parentNode.classList.toggle("lo",left<8);}if(left<8)RMU.last();
   S.run=(S.run||0)+v*dt;for(const m of S.q)m.d+=v*dt;
   if(left>3.4&&S.run>=S.nx){S.n++;/* the gaps are musical: four steps, then threes, then a pair */const g=this.is("twin")?S.n%2?2.3:5:S.n<4?5:[4,3,4,3,5,2.5][Math.floor(Math.random()*(S.n<14?4:6))];S.nx=S.run+g;S.q.push({d:-1,k:Math.floor(Math.random()*4),p:null,s:null,flag:!(S.fv>0)&&S.n>(this.is("flag")?1:3)&&Math.random()<(this.is("flag")?.56:.24)});}
-  for(const m of S.q){if(!m.p&&m.d>9.5&&!m.mi){m.mi=1;S.c=0;this.feed("m");S.N.m++;RMK.pop(this,S.x1,S.by-S.iw*1.3,"注ぎ忘れ！","m");}if(m.p&&!m.flag&&!m.s&&m.d>15.5&&!m.mt){m.mt=1;S.c=0;this.feed("m");S.N.m++;RMK.pop(this,S.x2,S.by-S.iw*1.3,"ふり忘れ！","m");}
-   if(m.p&&m.flag&&!m.s&&m.d>15.2&&!m.fk){m.fk=1;m.s="ok";this.add(2,"g");S.c++;RMK.pop(this,S.x2,S.by-S.iw*1.3,"注文どおり！","p");}
+  for(const m of S.q){if(!m.p&&m.d>9.5&&!m.mi){m.mi=1;S.c=0;this.feed("m");S.N.m++;RMK.pop(this,S.x1,S.by-S.iw*2.1,"注ぎ忘れ！","m");}if(m.p&&!m.flag&&!m.s&&m.d>15.5&&!m.mt){m.mt=1;S.c=0;this.feed("m");S.N.m++;RMK.pop(this,S.x2,S.by-S.iw*2.1,"ふり忘れ！","m");}
+   if(m.p&&m.flag&&!m.s&&m.d>15.2&&!m.fk){m.fk=1;m.s="ok";this.add(2,"g");S.c++;RMK.pop(this,S.x2,S.by-S.iw*2.1,"注文どおり！","p");}
    if(m.d>18.2&&!m.gone){m.gone=1;if(m.p&&m.p!=="m"&&(m.flag?m.s==="ok":m.s&&m.s!=="x")){S.dn.push(m.k);if(S.dn.length>=4){S.bx++;S.dn=[];S.cheer=1.2;this.add(6,"b");RMK.sfx("vlbox");RMK.punch(this,1.1);RMK.pop(this,W*.5,H*.24,`完成した箱：${S.bx}!`,"p big");S.out2.push({t:0});RMK.burst(S,W*.86,H*.4,24,["#ff5a9a","#ffd34d","#fff"],260,360,.8,7);}}}}
   S.q=S.q.filter(m=>m.d<21);for(const o of S.out2)o.t+=dt;S.out2=S.out2.filter(o=>o.t<1.2);if(left<=0&&!S.q.some(m=>m.d<18.5))this.over();else if(left<-3)this.over();},
  paint(x,W,H,now){const S=this.st,wide=W>H*1.2;if(!RMK.cover(x,"bg_val_kitchen.webp",0,0,W,H,.5,.45))RMK.grad(x,0,0,W,H,"#5a2a1a","#2a1410");if(!S.iw)return;const by=S.by,iw=S.iw;
   /* the girl who helps, behind the counter */
-  const gh=Math.min(H*.46,W*.7,330),gx=W*.5,row=S.phase==="out"||S.phase==="end"?5:S.cheer>0?5:S.sp>0||S.pr>0?3:0;fvS(x,(S.lead||"kati")+"_val_sheet.webp",row,row===5?Math.floor(now/160):row===3?2:Math.floor(now/280),gx,by+gh*.07-(S.cheer>0?Math.abs(Math.sin(now/110))*14:0),gh,{f:S.sp<=0&&S.pr>0,r:S.sad>0?Math.sin(now/40)*.06:0});if(S.sad>0)fvT(x,"!",gx+gh*.2,by-gh*.8,30,"#ff8a8a");
+  const gh=Math.min(H*.42,W*.6,300),gx=(S.x1+S.x2)/2,row=S.phase==="out"||S.phase==="end"?5:S.cheer>0?5:0;fvS(x,(S.lead||"kati")+"_val_sheet.webp",row,row===5?Math.floor(now/160):Math.floor(now/280),gx,by+gh*.07-(S.cheer>0?Math.abs(Math.sin(now/110))*14:0),gh,{r:S.sad>0?Math.sin(now/40)*.06:0});if(S.sad>0)fvT(x,"!",gx+gh*.2,by-gh*.8,30,"#ff8a8a");
   /* the belt */
   fvR(x,0,by-4,W,H-by+4,"#0d0818");fvR(x,0,by,W,14,"#8a7ab0");fvR(x,0,by,W,4,"#c9bfe6");fvR(x,0,by+14,W,H-by-14,"#3a2f55");const st=((S.run||0)*S.sp1)%36;for(let X=-36+st;X<W+36;X+=36){fvR(x,X,by+2,4,10,"#5a4a86");fvR(x,X+8,by+22,14,14,"#0d0818");fvR(x,X+10,by+24,10,10,"#7a68ac");}
   /* two stations: a copper tap and a shaker */
-  const sta=(X,on,c,a)=>{const y=by-iw*1.75-(on?-6:0);fvR(x,X-iw*.3-3,y-iw*.5-3,iw*.6+6,iw*.5+6,"#0d0818");fvR(x,X-iw*.3,y-iw*.5,iw*.6,iw*.5,c);fvR(x,X-iw*.3,y-iw*.5,iw*.6,5,"#ffffff66");fvR(x,X-9,y,18,iw*.16+4,"#0d0818");fvR(x,X-6,y,12,iw*.16,a?"#e8e0ff":"#d98a4a");fvT(x,a?"ふる":"注ぐ",X,y-iw*.18,Math.max(15,iw*.19),"#fff");
-    fvR(x,X-iw*.42,by-3,iw*.84,3,on?"#ffd34d":"#fff");};
-  if(S.pr>0){const u=S.pr/.22;fvR(x,S.x1-7,by-iw*1.6,14,iw*1.3,"#2a120a");fvR(x,S.x1-5,by-iw*1.6,10,iw*1.3*(1.1-u*.1),"#7a3a1a");fvR(x,S.x1-3,by-iw*1.6,3,iw*1.3,"#b8683a");}if(S.sp>0)for(let i=0;i<9;i++)fvR(x,S.x2+(i*37%50-25)*iw/90,by-iw*1.5+((now/3+i*53)%(iw*1.2)),4,5,["#fff","#ffd34d","#ff8a6a"][i%3]);
+  /* a station: the spout hangs right over a frame on the belt. The frame is where it lands: white, green when a mould is coming in, gold when it is dead centre */
+  const ny=by-iw*1.28,near=(at,k)=>S.q.reduce((m,q)=>!(k?q.s||q.flag||!q.p:q.p)?Math.min(m,Math.abs(q.d-at)):m,9),fw=S.fv>0;
+  const sta=(X,on,c,a)=>{const d=S.phase==="play"?near(a?14:8,a):9,col=d<(fw?.7:.42)?"#ffd34d":d<(fw?1.3:.95)?"#8fe08a":"#ffffffcc",y=ny-iw*.2-(on?-5:0),w=iw*.72;fvR(x,X-w/2-4,y-iw*.52-4,w+8,iw*.52+8,"#0d0818");fvR(x,X-w/2,y-iw*.52,w,iw*.52,c);fvR(x,X-w/2,y-iw*.52,w,6,"#ffffff66");
+    /* the funnel */for(let i=0;i<4;i++){const q=iw*(.36-i*.075);fvR(x,X-q-3,y+i*iw*.05,q*2+6,iw*.05+3,"#0d0818");fvR(x,X-q,y+i*iw*.05,q*2,iw*.05,a?"#c9bfe6":"#d98a4a");}
+    fvT(x,a?"ふる":"注ぐ",X,y-iw*.17,Math.max(18,iw*.24),"#fff");
+    /* the frame */const fz=iw*.56,t=d<.95?6:4,fy=by-iw*1.02,fh=iw*1.04,L=iw*.2;for(const sx of [-1,1])for(const sy of [0,1]){const cx=X+sx*fz,cy=fy+sy*fh;fvR(x,sx<0?cx-2:cx-L-2,cy-2,L+4,t+4,"#0d0818");fvR(x,cx-(sx<0?0:t)-2,(sy?cy-L:cy)-2,t+4,L+4,"#0d0818");fvR(x,sx<0?cx:cx-L,cy,L,t,col);fvR(x,cx-(sx<0?0:t),sy?cy-L+t:cy,t,L,col);}
+    if(d<(fw?.7:.42)&&S.n<9)fvT(x,"押して！",X,fy-iw*.02,24,"#ffd34d");};
+  if(S.pr>0){const u=S.pr/.22;fvR(x,S.x1-9,ny,18,by-iw*.45-ny,"#2a120a");fvR(x,S.x1-7,ny,14,(by-iw*.45-ny)*(1.1-u*.1),"#7a3a1a");fvR(x,S.x1-4,ny,4,by-iw*.45-ny,"#b8683a");}if(S.sp>0)for(let i=0;i<9;i++)fvR(x,S.x2+(i*37%50-25)*iw/90,ny+((now/3+i*53)%(iw*.7)),4,5,["#fff","#ffd34d","#ff8a6a"][i%3]);
   if(S.fv>0)for(let i=0;i<14;i++)fvR(x,(i*97+now/7)%W,by+4+(i*31%8),6,4,"#ffd34d");for(const m of S.q){const X=this.x(m.d),r=m.p&&m.p!=="m"||m.p?m.s&&m.s!=="x"&&m.s!=="ok"?2:1:0;if(X<-iw||X>W+iw)continue;const hop=m.d>18?-Math.sin(Math.min(1,(m.d-18)/2.4)*3.1)*iw*.6:0;fvI(x,VLI,m.k,r,X,by+iw*.1+hop,iw,{ay:.98,a:m.p==="m"?.85:1});if(S.fv>0){const g=now/120+m.d;for(let i=0;i<4;i++)fvR(x,X+Math.cos(g+i*1.57)*iw*.5-4,by-iw*.45+hop+Math.sin(g+i*1.57)*iw*.4-4,8,8,i%2?"#fff3b8":"#ffd34d");}if(m.flag){fvR(x,X+iw*.3,by-iw*.95+hop,4,iw*.55,"#0d0818");fvR(x,X+iw*.3+4,by-iw*.95+hop,iw*.24,iw*.17,"#0d0818");fvR(x,X+iw*.3+4,by-iw*.95+2+hop,iw*.24-2,iw*.17-4,"#ff4a4a");}}
   sta(S.x1,S.pr>0,"#a8562a",0);sta(S.x2,S.sp>0,"#6a58a0",1);
   /* the box that fills up, four at a time */
@@ -63,17 +68,17 @@ fvAdd(VLC,{T:42,
 
 /* ---------- 2) how many boxes: catch what the crowd throws, carry the pile to the red corner, and mind the durians ---------- */
 const vlDur=()=>RMK.pix("vldur",30,30,x=>{x.fillStyle="#6a7a1e";x.beginPath();x.ellipse(15,17,11,11,0,0,7);x.fill();x.fillStyle="#a8b83a";x.beginPath();x.ellipse(13,15,8,8,0,0,7);x.fill();x.fillStyle="#d8dc6a";for(let i=0;i<14;i++){const a=i*2.4,r=3+i%4*2.6;x.fillRect(Math.round(14+Math.cos(a)*r),Math.round(16+Math.sin(a)*r),2,2);}x.fillStyle="#6a7a1e";for(let i=0;i<12;i++){const a=i/12*6.283;x.fillRect(Math.round(14+Math.cos(a)*12),Math.round(16+Math.sin(a)*12),3,3);}x.fillStyle="#7a4a1e";x.fillRect(13,1,4,6);});
-const VLB=fxGame("fxval2",{name:"箱をキャッチ",song:"rm_boxes",go:"投げてこい！",need:[22,58,110],ask:"舞台に上がるのは？",leads:THAI_IDS,face:k=>k+"_val_sheet.webp",win:"もう持てない！",ok:"両腕いっぱい",lose:"ドリアンが多すぎた",outT:2.4,T0:42,fd:6.5,fg:[.05,.05,.3],cut:i=>i+"_val.webp",rv:["ココア",210],
+const VLB=fxGame("fxval2",{name:"箱をキャッチ",song:"rm_boxes",go:"投げてこい！",need:[22,60,120],ask:"舞台に上がるのは？",leads:THAI_IDS,face:k=>k+"_val_sheet.webp",win:"もう持てない！",ok:"両腕いっぱい",lose:"ドリアンが多すぎた",outT:2.4,T0:42,fd:6.5,fg:[.05,.05,.3],cut:i=>i+"_val.webp",rv:["ココア",320],
  tw:[{id:"wind",n:"冷たい強風",s:"箱が風に流される"},{id:"big",n:"特大の箱",s:"ひとつで三つ分"},{id:"spot",n:"ステージ停電",s:"残った明かりはひとつ、彼女を照らす"}],
  say:{w:[["kati","前が見えない！ でも箱でいっぱい！"],["ploy","べつに喜んでないわよ。…そっと置きなさい"]],o:[["mali","ひとつは、もち米と豚肉でした～ これは本物の愛です"],["rin","二回数えたら合いませんでした。誰かがひとつ取りましたね"]],l:[["fah","ドリアン投げた人、ちょっと立って"],["kati","ドリアンだってプレゼントだよ。トゲがあるだけ！"]]},img:["bg_val_stage.webp",VLI,"koko_sheet.webp",...THAI_IDS.map(i=>i+"_val_sheet.webp")]});
 fvAdd(VLB,{T:42,
  /* fire: every durian in the air turns into a heart */
  fired(){for(const o of this.st.it)if(o.k==="d"){o.k="h";RMK.burst(this.st,o.x,o.y,10,["#ff5a9a","#ffd34d"],160,300,.5,6);}},
- tip:()=>"<b>指でドラッグ</b>して箱をキャッチ、<b>赤コーナー</b>へ運んで得点<br>高く積むほど高得点。ドリアンに注意！",
+ tip:()=>"<b>ドラッグ</b>で箱を受けて、<b>赤い看板まで届けよう</b><br>届けて初めて得点。高く積むほどお得。ドリアンに注意！",
  hud(){const S=this.st;RMK.hud(this,`<span class="sp fxtm"><b id="vbT" style="width:100%"></b></span><small>ココア <b id="vbK">${S.k?S.k.n:0}</b></small><b class="fxsc" id="vbS">${Math.round(S.sc||0)}</b>`);},
  keys(){RMK.ctl(this,`<button class="btn" data-kd="0" aria-label="左">◀</button><button class="btn" data-kd="1" aria-label="右">▶</button>`);},
  keyOf:k=>k==="ArrowLeft"||k==="a"?"0":k==="ArrowRight"||k==="d"?"1":null,
- start(){const S=this.st,W=S.W||360;Object.assign(S,{x:W*.5,vx:0,tx:null,st:[],it:[],nx:.5,ln:0,lv:0,k:{x:W*.8,n:0,j:0,t:0},hurt:0,pile:0,pl:[],bank:0,f:0,fs:[],hold:null,drag:0});},
+ start(){const S=this.st,W=S.W||360;Object.assign(S,{x:W*.5,vx:0,tx:null,st:[],it:[],nx:.5,ln:0,lv:0,k:{x:W*.8,n:0,j:0,t:0},hurt:0,pile:0,pl:[],bank:0,f:0,fs:[],hold:null,drag:0,told:0});},
  key(){this.st.tx=null;},up(){},touch(X){this.st.tx=X;},move(X){this.st.tx=X;},
  add(n,q){const S=this.st;S.sc+=this.pts(n);S.N[q]=(S.N[q]||0)+1;const e=document.getElementById("vbS");if(e)e.textContent=Math.round(S.sc);},
  topY(){const S=this.st;return S.gy-S.gh*.86-S.st.length*S.bs*.52;},
@@ -97,15 +102,18 @@ fvAdd(VLB,{T:42,
   /* Koko's own feet: she goes for the nearest one on the right half */
   S.k.t-=dt;let g=null;for(const o of S.it)if(o.k!=="d"&&o.x>W*.52&&o.y>H*.1&&(!g||o.y>g.y))g=o;const kx=g?g.x:W*.82;S.k.v=Math.max(-W*.55,Math.min(W*.55,(kx-S.k.x)*5));S.k.x=Math.max(W*.5,Math.min(W*.94,S.k.x+S.k.v*dt));
   /* the red corner */
-  if(S.st.length&&S.x<W*.15){const n=S.st.length,p=n+Math.floor(n*(n-1)/6);this.add(p,"p");S.pile+=n;S.bank=.6;for(let i=0;i<n;i++)S.pl.push({k:S.st[i],t:-i*.04});S.pl=S.pl.slice(-26);S.st=[];S.ln=0;S.lv=0;RMK.pop(this,W*.3,H*.4,`+${p}${n>6?" 大きな山！":""}`,"p big");RMK.sfx("vlbox");RMK.sfx("coin");RMK.burst(S,W*.12,S.gy-40,12+n*2,["#ff5a9a","#ffd34d","#fff"],260,400,.7,7);RMK.punch(this,Math.min(1.4,.4+n*.1));}
+  if(S.st.length>=3&&!S.told){S.told=1;RMK.pop(this,W*.5,H*.3,"赤い看板へ走って！","p big");}
+  if(S.st.length&&S.x<W*.19){const n=S.st.length,p=n+Math.floor(n*(n-1)/6);this.add(p,"p");S.pile+=n;S.bank=.6;for(let i=0;i<n;i++)S.pl.push({k:S.st[i],t:-i*.04});S.pl=S.pl.slice(-26);S.st=[];S.ln=0;S.lv=0;RMK.pop(this,W*.3,H*.4,`+${p}${n>6?" 大きな山！":""}`,"p big");RMK.sfx("vlbox");RMK.sfx("coin");RMK.burst(S,W*.12,S.gy-40,12+n*2,["#ff5a9a","#ffd34d","#fff"],260,400,.7,7);RMK.punch(this,Math.min(1.4,.4+n*.1));}
   for(const p of S.pl)p.t+=dt;if(left<=0){if(S.st.length){this.add(S.st.length,"g");}this.over();}},
  drop(n){const S=this.st;for(let i=0;i<n&&S.st.length;i++){const k=S.st.pop(),y=this.topY();S.fs.push({k,x:S.x+S.ln*S.st.length*S.bs*.3,y,vx:(Math.random()-.5)*340+S.ln*260,vy:-240-Math.random()*160,r:0,w:(Math.random()-.5)*12,t:0});}},
  last(){const S=this.st;RMK.sfx("rgcrowd");},
  res(){const S=this.st;return `<span>${S.sc>S.k.n?"ココアに勝った":"ココアがリード"} ${S.pile} : ${S.k.n}</span>`;},
  item(x,k,X,Y,w,r){if(k==="d")RMK.put(x,vlDur(),X,Y,w/26,{r});else{const c=k==="b"||k==="B"?3:k==="h"?0:2;fvI(x,VLI,c,3,X,Y,w*(k==="B"?2.2:k==="g"?1.25:1.18),{r});}},
  paint(x,W,H,now){const S=this.st,wide=W>H*1.2;if(!RMK.cover(x,"bg_val_stage.webp",0,0,W,H,.5,.6,wide?1.25:1.5))RMK.grad(x,0,0,W,H,"#1a1440","#4a1a3a");if(!S.gh)return;const gy=S.gy,gh=S.gh,bs=S.bs;
-  /* the red corner, and the pile that grows in it */
-  fvR(x,0,gy-gh*.95,W*.055+4,gh*.95,"#0d0818");fvR(x,0,gy-gh*.95+4,W*.055,gh*.95-4,"#c8323a");fvR(x,0,gy-gh*.95+4,W*.02,gh*.95-4,"#ff6a6a");if(S.bank>0||(S.st||[]).length>4&&Math.floor(now/200)%2){fvT(x,"◀ 置く",W*.17,gy-gh*1.08,18,"#ffd34d");}
+  /* the drop-off: a red mat, a sign with an arrow over it, and the pile that grows on it */
+  {const n=(S.st||[]).length,zw=W*.2,go=S.phase==="play"&&n>=2,bl=Math.floor(now/170)%2,top=gy-gh*1.5;x.save();x.globalAlpha=go?.34+.16*Math.sin(now/120):.16;x.fillStyle="#ffd34d";x.fillRect(0,top+34,zw,gy-top-34);x.restore();fvR(x,0,gy-6,zw+4,18,"#0d0818");fvR(x,0,gy-3,zw,12,go&&bl?"#ff6a6a":"#c8323a");for(let i=0;i<4;i++)fvR(x,4+i*zw/4,gy-3,zw/9,12,"#ffffff55");
+   fvR(x,2,top-4,zw+8,42,"#0d0818");fvR(x,6,top,zw,34,go&&bl?"#ff6a6a":"#c8323a");fvR(x,6,top,zw,4,"#ffffff66");fvT(x,"お届け",6+zw/2,top+24,Math.min(20,zw*.27),"#fff");const ay=top+44+(go?Math.abs(Math.sin(now/150))*12:0);for(let i=0;i<4;i++){fvR(x,6+zw/2-14+i*3.5,ay+i*5,28-i*7,7,"#0d0818");}for(let i=0;i<4;i++)fvR(x,6+zw/2-11+i*3,ay+i*5,22-i*6,5,"#ffd34d");
+   if(S.phase==="play"&&n>=3){const p=Math.round(this.pts(n+Math.floor(n*(n-1)/6))),X=S.x,Y=Math.max(70,this.topY()-34);/* what the pile is worth, and the way to go */if(X>W*.24){const q=Math.abs(Math.sin(now/140))*10;for(let k=0;k<3;k++){const ax=X-gh*.36-k*18-q;for(let i=0;i<4;i++){fvR(x,ax-i*4-2,gy-gh*.55-i*4-2,8,8,"#0d0818");fvR(x,ax-i*4-2,gy-gh*.55+i*4-2-0,8,8,"#0d0818");}for(let i=0;i<4;i++){const c=k===Math.floor(now/110)%3?"#fff":"#ffd34d";fvR(x,ax-(3-i)*4,gy-gh*.55-i*4,5,5,c);fvR(x,ax-(3-i)*4,gy-gh*.55+i*4,5,5,c);}}}fvT(x,"届けて +"+p,Math.max(56,Math.min(W-56,X)),Y,18,"#ffd34d");}}
   (S.pl||[]).forEach((p,i)=>{if(p.t<0)return;const c=i%5,r=Math.floor(i/5);this.item(x,p.k,W*.05+c*bs*.52+r*4,gy-bs*.38-r*bs*.56,bs*.86,0);});
   for(const o of S.it||[]){const k=Math.max(.2,Math.min(1,(o.y+40)/gy));fvR(x,o.x-bs*.34*k,gy+2,bs*.68*k,5,o.k==="d"?"rgba(255,90,90,.6)":"rgba(255,211,77,.5)");}
   /* Koko */
@@ -124,6 +132,25 @@ const vlEnd=c=>(G,L)=>{fvCardGive(G,"fev_val_"+c);if(L&&!(L.ev||{})[c]){L.ev=L.e
 /* an evening of the player's choice */
 UPG_MODAL.fevdate=m=>{const L=fevOf(G,"val");return `<h2>今夜は誰とすごす？</h2><div class="fvp">${THAI_IDS.filter(id=>G.F[id]).map(id=>{const d=(L.ev||{})[id];return `<button data-act="fevdate" data-v="${id}" ${!d&&!L.dt?"disabled":""}><img src="${ASSET}${id}_val${d?"":"_fl"}.webp" alt=""><b>${NM(id)}</b><small>${d?"もう一度見る":CARDS["fev_val_"+id].t}</small></button>`;}).join("")}</div>`;};
 Object.assign(ACT,{fevdates:()=>{UI.modal={type:"fevdate"};render();},fevdate:d=>{const L=fevOf(G,"val"),n=!(L.ev||{})[d.v];if(n){if(!L.dt)return;L.dt--;}evTrack("fest_evening",{id:d.v,again:n?0:1});FXG.story("val","v_"+d.v,()=>{if(n){UI.modal={type:"fevgot",k:"val",got:[{t:`SRカード “${CARDS["fev_val_"+d.v].t}”`,img:CARD_ART["fev_val_"+d.v].f+".webp"}]};render();}else fevHub("val");});}});
+/* rose petals over the whole picture, for as long as the last song lasts */
+function vlPetals(){try{if(RMK.calm())return;const d=document.createElement("div");d.className="vlpt";for(let i=0;i<26;i++){const p=document.createElement("i");p.style.cssText=`left:${(i*37+7)%100}%;--d:${(Math.random()*5).toFixed(2)}s;--t:${(5+Math.random()*4).toFixed(2)}s;--x:${Math.round(Math.random()*120-60)}px;background:${["#ff5a8a","#ff9ac0","#ffd0e0","#e83a6a"][i%4]}`;d.appendChild(p);}document.body.appendChild(d);const n=setInterval(()=>{if(!UI.scene){d.remove();clearInterval(n);}},500);}catch(e){}}
+(()=>{const s=document.createElement("style");s.textContent=".vlpt{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}.vlpt i{position:absolute;top:-20px;width:12px;height:9px;animation:vlpt var(--t) steps(46) var(--d) infinite both}@keyframes vlpt{0%{transform:none;opacity:0}8%{opacity:1}50%{transform:translate(var(--x),52vh) rotate(200deg)}92%{opacity:1}100%{transform:translate(calc(var(--x)*-.4),106vh) rotate(420deg);opacity:0}}";document.head.appendChild(s);})();
+/* the last song: whoever is in the camp can be asked; the ones closest to the player first, five at most, and the whole ring as the last choice */
+const VL_D={
+ kati:["カティが思いっきり手をたたきつけてきた。踊りというより、試合前のグローブタッチみたいだ。","踊りは無理ですよ！ フットワークしかできません！","二歩前へ、一歩後ろへ。彼女がリードして、あなたがついていく。コーナーポストにぶつかって、いっしょに笑った。","…曲より、心臓のほうが速いです。ウォームアップしすぎたかも。"],
+ mali:["マリは差し出された手を見て、それからきょろきょろした。誰に差し出しているのかと。","…マリに、ですか？","とても軽いステップだった。花びらが髪に落ちても、そのままにしていた。","いつものマリは、あげるほうが好きなの。でも今夜は…いただきますね。"],
+ rin:["リンは眼鏡を外してふき、かけ直してから、やっと手を重ねた。","理論上、この曲は三拍子です。いち、に…","二周目に入るころには、もう数えるのをやめていた。","…どこまで数えたか、忘れました。まあ、いいです。"],
+ ploy:["プロイは差し出された手を五秒もにらみつけて、それから、必要以上にしっかり握った。","一曲だけよ。イベントのためだからね。","曲のあいだ、一度もこちらを見なかった。でも、手も離さなかった。","…曲、短すぎない？ 誰が選んだの。"],
+ fah:["ファーがコーナーポストから飛び降りて、差し出すより先に、あなたの手をつかんだ。","おそい！ ファー、一曲目からずっと待ってたんだけど。","曲より一回転ぶん速く回って、ぴたっと止まった。チョコの香りがするくらい、近くで。","…まだ行かないでよ。ファー、ぜんぜん目が回ってないもん。"],
+ prod_B:["バイヨックは自分の足をじっと見て、それからあなたの足をじっと見た。","三曲、ほかの人を見てた。ステップはぜんぶ写したわ。","そして、一歩目であなたの足を踏んだ。","…これは、まねできる見本がないの。手を差し出してもらったこと、一度もなかったから。"],
+ pailin:["パイリンは腕のストップウォッチを止めてから、手を重ねた。","私、力が強いの。痛かったら言ってくださいね。","おどしたわりに、手を握る力は、ずっとやさしかった。","…この曲は、時間を計らないわ。続くだけ、続いてほしいから。"],
+ baibua:["バイブアはまず手を合わせておじぎをして、それから、そっと手を重ねた。","足を踏んじゃったらごめんなさい。先に謝っておきますね。","一歩も踏まなかった。爪の舞いみたいに、しなやかだった。","…胸が、すごくどきどきしています。聞こえますか？"],
+ tabtim:["タプティムは大笑いして、あなたをリングの真ん中まで引っぱっていった。","踊るよー！","曲の倍の速さで踊っていたのに、ふいにゆっくりになって、とうとう曲より遅くなった。","…うち、静かにするの苦手なのに。今は、なんて言ったらいいかわかんない。"],
+ chaba:["チャバーはあなたの手を見て、それからリングを囲む人たちを見た。","…踊れん。","それでも手を重ねて、そっと揺れた。風のやんだ海の、小舟みたいに。","…こういうのも、いいね。"],
+ alicia:["リングのまわりでフラッシュが光る。アリシアは、すべてのカメラに背を向けた。","今夜は、誰かに見せるために来たんじゃないの。","一歩だけリズムを外した。でも、直そうとはしなかった。","Don't post this. …ふたりだけで見ましょうね。"]};
+const vlDance=G=>{const five=id=>THAI_IDS.includes(id),L=Object.keys(VL_D).filter(id=>fvIn(G,id)||(five(id)&&G.F[id]&&G.F[id].camp==="player")).sort((a,b)=>(G.F[b].bond||0)-(G.F[a].bond||0)).slice(0,5);
+ return [...L.map(id=>{const D=VL_D[id],lk=five(id)?"val":"casual";return {t:`手を差し出す：${NM(id)}`,fx:()=>evTrack("fest_dance",{id}),then:[vlN(D[0]),{n:id,l:lk,f:id==="ploy"||id==="chaba"?"pout":"happy",t:D[1]},vlN(D[2]),{n:id,l:lk,f:"flustered",t:D[3]}]};}),
+  {t:"みんなに手を差し出す",fx:()=>evTrack("fest_dance",{id:"all"}),then:[vlN("両手を差し出すと、みんなが次々に手をつないで、リングをぐるりと囲む大きな輪になった。"),vlG("kati","これがいちばん楽しいです！ 見てるだけの人、いないもん！"),vlN("輪はどんどん速く回り、とうとうクルー・デーンがひとり、飛んでいった。"),vlG("mali","先生をつかまえて～！")]}];};
 FXG.reg("val",{song:"rm_choco",fit:"val",fitn:id=>({kati:"ハートのセーター",mali:"ピンクのカフェ服",rin:"若草色のカーディガン",ploy:"紫のニットワンピ",fah:"こトラのパーカー"})[id]||"バレンタイン",
  band:G=>[...THAI_IDS.filter(id=>G.F[id]).map(id=>({f:`${id}_val_sheet.webp`})),{f:"koko_sheet.webp"}],
  track:[{at:3,t:"好きなバレンタイン衣装1着",pick:1,give:()=>({t:""})},{at:8,t:"誰かとバレンタインの夜",give:(G,L)=>{L.dt=(L.dt||0)+1;return {t:"一夜をすごす相手をえらべる",img:"ssr_val_mali.webp"};}},{at:13,t:"衣装もう1着と ✦40",pick:1,also:1,give:G=>fvDust(G,40)},{at:18,t:"もう一夜と ฿3,000",give:(G,L)=>{L.dt=(L.dt||0)+1;fvCash(G,3000);return {t:"もう一夜と ฿3,000",img:"ssr_val_fah.webp"};}},
@@ -132,56 +159,88 @@ FXG.reg("val",{song:"rm_choco",fit:"val",fitn:id=>({kati:"ハートのセータ�
  extra:(G,L)=>L.dt||Object.keys(L.ev||{}).length?`<button class="btn ${L.dt&&THAI_IDS.some(id=>G.F[id]&&!(L.ev||{})[id])?"gold":""} fvpk" data-act="fevdates">バレンタインの夜${L.dt&&THAI_IDS.some(id=>G.F[id]&&!(L.ev||{})[id])?" · えらべる":""} ▸</button>`:"",
  scenes:{
   a:{n:"プレゼントの女王",bg:"valstage",look:"train",steps:G=>[
-   vlN("二月十二日。寺の前の市に新しい舞台が立った。空いっぱいにピンクの紙傘。看板には「得点は箱の数」"),
-   vlTr("rin","ルールは、お客さんがプレゼントを舞台に投げ、一番多く受けとった人の勝ち。審判なし、ラウンドなし、理屈もまったくありません"),
-   vlK("こんにちは、ココアです。昼はチョコ職人、夜はエキシビション選手。プレゼント三連覇中よ。去年は二百十箱で、車を借りて運んだの"),
-   vlTr("kati","二百十！ 全部開けたんですか？"),
-   vlK("…一人で開けると、時間かかるのよね"),
-   vlTr("fah","じゃあ今年はファーを呼んで。開けるの手伝う。食べ物が出てきたら、それも手伝う"),
-   vlTr("ploy","ファー、あなたは勝負しに来たの。食べに来たんじゃない","pout"),
-   {n:"coach",t:"プレゼントを投げるなら、ワシの顔に気をつけろ。去年はドリアンを食らった"},
+   vlN("もうすぐバレンタイン。お寺の前の市場に新しいステージができて、空いっぱいにピンクの紙の傘がつるされている。"),
+   vlTr("rin","今年のイベントは「このリング、何箱？」です。各ジムがひとりずつエキシビションに出て、気に入った選手にお客さんがプレゼントの箱を投げます。"),
+   vlTr("kati","箱がいちばん多い人が勝ちなんですか！ 審判は？"),
+   vlTr("rin","いません。点数も、ラウンドもありません。…私には、ちょっと受け入れがたいルールです。","pout"),
+   vlN("ステージの横で、誰かが足を止めた。エプロンにはチョコの染み、首にはグローブ。"),
+   vlK("こんにちは、ココアです。昼はチョコレート作り、夜はエキシビション。この祭りは三年連続で一位なの。",1),
+   vlK("去年は二百十箱。車を借りて持って帰ったんだから。",1),
+   vlTr("mali","二百十箱！ 開けるの、誰が手伝ってくれるんですか～？"),
+   vlK("…ひとりで。四日かかったよ。"),
+   vlN("答えるのが早かった。笑うのは、もっと早かった。"),
+   vlTr("fah","四日もひとりで？ さびしいじゃん。今年はファーを呼びなよ。開けるの速いよ。"),
+   vlTr("ploy","あなたは、お菓子が食べたいだけでしょ。"),
+   vlK("あはは。…私に勝てたら、ぜんぶ開けるの手伝わせてあげる。",1),
+   {n:"coach",t:"何を投げるにしても、ワシの顔には気をつけろよ。去年はドリアンが飛んできた。"},
    vlTr("mali","ドリアンもプレゼントに入るんですか～？"),
    {n:"coach",t:"投げた本人は、愛をこめて投げたと言っとった"},
-   vlN("テーウおばさんがガスボンベほどもあるチョコの鍋を押してきて、台所の前に止めた"),
-   {n:"npc",who:"テーウおばさん",t:"買ったものは誰でもあげられる。手作りはね、もらった人にはわかるんだよ。ほら、まず手を洗っといで"},
-   {choice:[{t:"「じゃあ全部手作りで」",then:[vlTr("rin","計算しました。チョコレートが14キロ必要です"),vlTr("ploy","で、鍋は誰が洗うの"),vlN("みんながクルー・デーンを見た")]},{t:"「ココアも一緒に作らない？」",then:[vlK("わたし… ライバルなんだけど"),{n:"npc",who:"テーウおばさん",t:"ライバルだって手は洗うんだよ。職人さんもね"},vlK("…はい、おばさん",1)]}]}]},
+   vlN("テーウおばさんが、ガスボンベくらいあるチョコの鍋を押して通りかかり、しばらく立ち止まって聞いていた。"),
+   {n:"npc",who:"テーウおばさん",t:"何箱もらえるかばっかり数えて。今年、誰かにあげようって考えた子は、いるのかい？"},
+   vlN("みんな顔を見合わせた。そのことは、誰も考えていなかった。"),
+   {n:"npc",who:"テーウおばさん",t:"買ったものなら、誰だってあげられるよ。手作りはね、もらった人にちゃんと伝わるんだ。ほら、台所へおいで。まず手を洗って。"},
+   vlTr("rin","…手作りしたら、誰にあげてもいいんですか？","flustered"),
+   vlTr("ploy","なんで聞くの。…私だって、ちょっと聞いただけよ。","flustered"),
+   vlN("五人が同時にちらっとあなたを見て、同時に目をそらした。"),
+   ...(fvIn(G,"pailin")?[{n:"pailin",l:"casual",t:"研究所のバレンタインは「会議をしない日」だったの。今年は、チョコのあるほうを試してみたいわ。"}]:[]),
+   ...(fvIn(G,"prod_B")?[{n:"prod_B",l:"casual",t:"人の箱を数えたことしかない。…誰かに作ったことはないの。どこから始めればいい？"},vlTr("mali","まずは手を洗うところからですよ、バイヨックお姉ちゃん～")]:[]),
+   {choice:[{t:"「じゃあ、みんなの分を作ろう」",then:[vlTr("rin","チョコレートが十四キロ必要です。"),vlTr("ploy","で、鍋は誰が洗うの"),vlN("みんながクルー・デーンを見た")]},{t:"「ココアも一緒に作らない？」",then:[vlK("わたし… ライバルなんだけど"),{n:"npc",who:"テーウおばさん",t:"ライバルだって手は洗うんだよ。職人さんもね"},vlK("…はい、おばさん",1)]}]},
+   vlN("今夜行ける場所はふたつ。テーウおばさんのチョコレートの台所と、箱が降りやまないステージ。")]},
   b:{n:"二百十箱",at:13,bg:"valkitchen",look:"train",steps:G=>[
-   vlN("夜十時、台所にはまだ明かりがついていた。ココアは隅で自分の箱を開け、カードを一枚ずつ読んでいる"),
-   vlTr("mali","いっぱいですね～ なんて書いてあるんですか？"),
-   vlK("「チャンピオンへ」「麗しのチャンピオンへ」「愛してる、チャンピオン」… これもチャンピオン"),
-   vlTr("kati","すごいじゃないですか！"),
-   vlK("去年の二百十箱、ココアって書いてあるのは一枚もなかった。確かめたの。二回"),
+   vlN("夜の十時。ジムの台所には、まだ明かりがついている。ココアは毎晩チョコ作りを手伝いに来る。今夜は、自分がもらった箱を持ってきて、ここで開けていた。"),
+   vlTr("mali","たくさんありますね～ なんて書いてあるんですか？"),
+   vlK("読むね。「チャンピオンへ」…「うるわしのチャンピオンへ」…「チャンピオン大好き」"),
+   vlTr("kati","こんなに好かれてるんだ！ いいなあ！"),
+   vlK("うん。…みんな、チャンピオンが好きなの。",1),
+   vlN("次のカード、また次のカードとめくっていく。何かをさがしているみたいに。"),
+   vlTr("rin","ココアさん、何をさがしてるんですか？"),
+   vlK("私の名前。三年で六百箱以上。なのに「ココア」って書いてあるカードは、一枚もないの。"),
    vlN("台所が静まりかえり、チョコのふつふつという音が聞こえた"),
-   vlTr("ploy","…前のジムのとき、みんなリングネームで叫んでた。わたしの好物を知ってる人は、誰もいなかった"),
+   vlTr("ploy","…わかるわ。前のジムじゃ、みんなリングネームしか叫ばなかった。私が何を食べるのが好きか、誰も知らなかったもの。"),
    vlTr("fah","で、プロイは何が好きなの？"),
    vlTr("ploy","卵焼きごはん","flustered"),
-   vlTr("rin","記録しました"),
-   vlTr("kati","じゃあココアは？ 何が好き？ チャンピオンじゃなくて、ココアは"),
-   vlK("…チョコレート。おかしいでしょ。キャンドルももらう、マフラーももらう。でも、チョコ職人にチョコを作ってくれた人はいないの。点数をつけられると思ってるのね"),
-   vlN("テーウおばさんは何も言わず、象の型を手に取って洗いはじめた"),
-   vlTr("mali","それじゃ、もう一箱作らなきゃですね～ ちゃんと名前を書いて")]},
-  c:{n:"名前のある箱",at:24,bg:"valstage",look:"val",steps:G=>[
-   vlN("最後の夜。箱はコーナーポストより高く積まれ、審判は観客の指まで借りて数えた"),
+   vlTr("fah","覚えた。"),
+   vlTr("kati","じゃあ、ココアさんは？ 何が好き？ チャンピオンじゃなくて、ココアさんに聞いてるの。"),
+   vlK("…チョコレート。おかしいよね。毎日作って売ってるのに、誰かが私に作ってくれたことは、一度もないの。"),
+   vlK("シェフにあげるのは、こわいんだって。点数をつけられそうで。",1),
+   vlN("テーウおばさんがゾウの型を洗って、マリの前にことりと置いた。何も言わずに。"),
+   vlK("もう遅いから、帰るね。また明日、リングで。",1),
+   vlN("ドアが閉まると、台所じゅうが顔を見合わせた。",{show:[]}),
+   vlTr("mali","あの人に、ひと箱作りませんか～？ お名前も、ちゃんと書いて。"),
+   vlTr("kati","やります！ カティ、耳つくる！"),
+   vlTr("rin","私が図面を描きます。高さ四センチのゾウです。"),
+   vlTr("fah","ファー、味見する。"),
+   vlTr("ploy","誰か、ファーをコンロから離して。","angry"),
+   {choice:[{t:"リボンを結ぶのを手伝う",then:[vlTr("ploy","…結ぶの、上手じゃない。どこで習ったの？","flustered")]},{t:"鍋を洗うのを手伝う",then:[{n:"coach",t:"やっと、そこに気づいてくれるやつが出たか。"}]}]},
+   vlN("台所の明かりが消えたのは、午前一時。テーブルには、ココアの箱がひとつ。それから、みんながこっそり作った箱がいくつも。誰にあげるのかは、誰も言わない。")]},
+  c:{n:"最後の曲",at:24,bg:"valstage",look:"val",steps:G=>[
+   vlN("最終日の夜。箱の山は、コーナーポストより高い。審判は指が足りなくて、お客さんの指まで借りて数えている。"),
    vlG("rin","うちの合計が追い抜きました。じつは昨日の時点で"),
-   vlK("おめでとう… 来年はもう、車を借りなくていいのね",1),
-   vlN("笑うのがとても上手だった。うちのジムの誰かさんと同じくらい。だから、最初に歩み寄ったのはマリだった"),
-   vlG("mali","まだです。もう一箱あります"),
-   vlN("リボンの曲がった小さな箱。中には鼻の折れたチョコの象。カードには五人の字で「ココアへ。採点禁止」"),
-   vlK("…"),
-   vlK("リボンは曲がってる。表面はでこぼこ。鼻は折れてる。…満点"),
-   vlG("kati","採点禁止って書いたのに！ …なんで泣くの？ 苦かった？","surprised"),
-   vlG("fah","その象、ファーが作ったの。鼻が折れてるのは味見したから"),
+   vlK("おめでとう。今年は車を借りなくてすむわ。",1),
+   vlN("笑うのが、とても上手だった。その笑顔を見て、マリが真っ先に歩み寄る。そういう笑い方を、マリはよく知っているから。"),
+   vlG("mali","まだ終わりじゃないですよ。箱がもうひとつ。これは、ココアさんの分です。"),
+   vlN("小さな箱に、曲がったリボン。中身は、鼻の折れたゾウのチョコレート。カードには五人分の字で「ココアへ。点数はつけないこと」。"),
+   vlK("…ココアへ。"),
+   vlN("その言葉を、彼女は何度も何度も読み返した。"),
+   vlK("リボンは曲がってる、表面はでこぼこ、鼻は折れてる。…十点満点。"),
+   vlG("kati","点数つけちゃだめって書いてあるのに！ …なんで泣いてるんですか？ 苦かった？","surprised"),
+   vlK("ぜんぜん苦くない。今まで食べた中で、いちばん甘いよ。",1),
+   vlG("fah","鼻が折れてるのは、ファーが味見したから。落としたんじゃないよ。"),
    vlG("ploy","来年、うちに練習に来てもいいわよ。…ちょうど鍋を洗う人が足りないし","pout"),
-   vlK("洗うのは下手だけど、箱を投げるのは得意よ",1),
-   {n:"coach",t:"投げるな—"},
-   vlN("山の下に、もう一箱残っていた。名前がない。みんな顔を見合わせ、そして見ていないふりをした"),
-   vlG("rin","五人で一箱。確率は20パーセントです。…言ってみただけです","flustered"),
-   vlG("kati","開けて、開けて！"),
-   vlN("中身は半分しかない。ソムタムのスプーンの跡がついている"),
+   vlN("山の下に、もうひとつ箱が残っていた。名前なし。チョコは半分しかなく、ソムタムのスプーンの跡がついている。"),
    {n:"npc",who:"テーウおばさん",t:"あら、誰のだい？ 余りものかと思ったよ。おいしかったけどね"},
    {n:"coach",t:"…おばさんに買ったんじゃ。ツケにしとるソムタム二十三皿ぶんの礼に"},
    {n:"npc",who:"テーウおばさん",t:"二十六皿だよ"},
-   vlN("ココアは笑いすぎて、舞台に座りこんだ。今年、彼女が持って帰るのは一箱だけ。自分の手で持てる。車はいらない")]},
+   {fx:vlPetals},
+   vlN("ステージの明かりが落ち、ひとつだけになった。紙の傘から、バラの花びらがゆっくり舞い落ちる。バンドが、最後の曲だと告げた。",{show:[]}),
+   vlK("最後の曲は、ここの習わしなの。ありがとうを言いたい人がいたら、その人に手を差し出して。",1),
+   vlN("誰も動かない。床を見ている子。ライトを見ている子。…でもみんな、あなたのほうを向いて立っている。",{show:[]}),
+   {choiceFn:vlDance},
+   vlN("曲がゆっくりと終わる。誰も、急いで手を離そうとはしなかった。"),
+   vlN("リングのまわりで、ほかのみんなも踊りはじめた。クルー・デーンはテーウおばさんの足を二回踏んだ。ココアは輪の真ん中でくるくる回り、誰よりも大きな声で笑っている。",{show:[]}),
+   vlN("今年、ココアが持って帰った箱は、ひとつだけ。自分の手で持てる。車を借りなくてもいい。"),
+   vlN("みんながこっそり作っていた箱は…翌朝、あなたの部屋の前に、ひとつ残らず並んでいた。誰からとは、どれにも書いていない。でも、あなたにはぜんぶわかった。"),
+   ...(kdTani(G)?[vlN("それと、もうひとつ。ハートの形に折ったバナナの葉の包み。これだけは、ジムの誰も自分が作ったと認めない。")]:[])]},
   v_kati:{n:"カティと",bg:"backstage",look:"val",end:vlEnd("kati"),steps:G=>[
    vlN("舞台裏。お客さんは帰り、箱はまだそのまま。あなたの手には、リボンで切った傷がある"),
    vlG("kati","座ってください！ わたしが巻きます。バンテージは得意なんです"),

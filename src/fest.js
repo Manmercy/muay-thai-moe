@@ -31,15 +31,40 @@ let FEST_P=null;
 function festLoad(){if(typeof FXG!=="undefined")return Promise.resolve(1);if(FEST_P)return FEST_P;if(typeof window==="undefined"||!window.MTM_JS)return Promise.reject(new Error("no loader"));
   const l=window.LANG;FEST_P=window.MTM_JS((l==="en"?"fest-en.js":l==="ja"?"fest-ja.js":l==="zh"?"fest-zh.js":"fest.js")+"?v="+(window.MTM_BUILD||"")).then(()=>{if(typeof FXG==="undefined")throw new Error("fest.js did not run");return 1;},e=>{FEST_P=null;throw e;});return FEST_P;}
 function fevNew(G,k){G.ev=G.ev||{};const d=G.ev[k]&&G.ev[k].dress||{},y=+todayStr().slice(0,4);G.ev[k]=Object.assign({st:0,best:{},runs:{},seen:{},rw:{},won:0},G.ev[k]||{},{got:G.week||1,season:G.season||1,yr:todayStr()>fevWin(k,y).to?y+1:y,dress:d});return G.ev[k];}
-function fevOpen(k){if(!G||!FEV[k])return;festLoad().then(()=>{const L=fevOf(G,k)||fevNew(G,k);evTrack("fest_open",{k,first:L.seen.a?0:1,day:fevDayN(G,k),st:L.st,week:G.week,season:G.season||1});save();if(!L.seen.a)FXG.story(k,"a",()=>fevHub(k));else fevHub(k);})
+/* a bout of an event dresses its fighter for the evening; if the page was closed in the middle she gets her own clothes back here */
+function fevUndress(G){if(typeof UI!=="undefined"&&UI.fight)return;for(const k in FEV){const L=fevOf(G,k);if(L&&L.of){for(const [id,o] of L.of)if(G.F[id])G.F[id].outfit=o;delete L.of;}}}
+function fevOpen(k){if(!G||!FEV[k])return;fevUndress(G);festLoad().then(()=>{const L=fevOf(G,k)||fevNew(G,k);evTrack("fest_open",{k,first:L.seen.a?0:1,day:fevDayN(G,k),st:L.st,week:G.week,season:G.season||1});save();if(!L.seen.a)FXG.story(k,"a",()=>fevHub(k));else fevHub(k);})
   .catch(e=>{console.warn("fest",e);evTrack("fest_fail",{k,msg:String(e&&e.message||e).slice(0,120)});toast("เปิดงานไม่ได้ ลองใหม่อีกครั้ง");});}
 function fevHub(k){UI.modal={type:"fev",k};render();}
 UPG_MODAL.fev=m=>{if(typeof FXG==="undefined"){festLoad().then(()=>render()).catch(()=>{});return `<p class="center">กำลังเปิดงาน…</p>`;}return FXG.hub(m.k);};
+/* ---------- Tani, some nights later: she kept the suit on, and comes to say so in a dream (Man, 30 Dec) ---------- */
+{const T=t=>({n:"npc",who:"นางตานี",img:"tani_dino",t}),R=t=>({n:"npc",who:"นางตานี",img:"tani_cny",t}),N=(t,o)=>({n:"nar",t,...(o||{})}),due=(G,k)=>{const L=fevOf(G,k);return !!(L&&L.tani&&!G.casual&&!G.trial&&typeof GHX!=="undefined"&&GHX.gnHas(G)&&absWeek(G)>=(L.twk||0)+2);};
+EVENTS.push({id:"fev_tani_kid",pri:22,look:"casual",bg:"dream",when:G=>due(G,"kid"),steps:G=>[
+  N("คืนนั้นคุณฝันว่ายืนอยู่หน้ากอกล้วย ใบกล้วยไหวทั้งที่ไม่มีลม"),
+  T("หลับแล้วใช่ไหม ดี ข้าไม่ชอบพูดกับคนกรน"),
+  N("นางตานียังใส่ชุดไดโนเสาร์อยู่ หางพาดอยู่บนใบตอง"),
+  T("อย่าเข้าใจผิด ข้าใส่เพราะมันอุ่น …กลางคืนในกอกล้วยมันเย็น"),
+  {choice:[{t:"\"เข้ากับเธอดีนะ\"",then:[T("…พูดอีกทีซิ เมื่อครู่ลมมันแรง ข้าไม่ได้ยิน")]},{t:"\"สมัยก่อนมีวันเด็กไหม\"",then:[T("ไม่มีหรอก สมัยข้า เด็กโตขึ้นทีละนิด โดยไม่มีใครฉลองให้")]}]},
+  T("ข้าจำไม่ได้แล้วว่าตอนเจ็ดขวบเป็นอย่างไร มันนานเกินไป"),
+  T("แต่วันนั้น ตอนที่เจ้าเด็กผมขาวปีนขึ้นมาขี่คอข้า ข้านึกออกขึ้นมานิดหนึ่ง …ว่าเคยมีคนให้ข้าขี่คอเหมือนกัน"),
+  N("ใบกล้วยใบหนึ่งร่วงลงในมือคุณ มันถูกพับเป็นไดโนเสาร์ตัวเล็ก ๆ"),
+  T("เอาไปให้พวกนั้น บอกว่าเก็บได้ อย่าบอกว่าข้าพับ"),
+  N("ตอนเช้า ในมือคุณมีใบตองแห้งหนึ่งใบ ยังพับเป็นรูปเดิม",{bg:"camp",show:[]})]},
+ {id:"fev_tani_cny",pri:22,look:"casual",bg:"dream",when:G=>due(G,"cny"),steps:G=>[
+  N("คุณฝันเห็นโคมแดงดวงหนึ่ง แขวนอยู่กลางกอกล้วย ทั้งที่ไม่มีใครเอาไปแขวน"),
+  R("คนเขาว่าผีกลัวสีแดง ข้าใส่มาทั้งคืนแล้ว ไม่เห็นกลัวเลย"),
+  {choice:[{t:"\"สีแดงสวยดี\"",then:[R("…ข้ารู้อยู่แล้ว แต่พูดต่อได้")]},{t:"\"คืนนั้นกินอิ่มไหม\"",then:[R("ผีไม่อิ่ม ผีได้แค่กลิ่น …แต่กลิ่นหมูกรอบนั่นใช้ได้")]}]},
+  R("สมัยก่อน คืนแบบนั้น แต่ละบ้านจะวางจานเผื่อไว้หนึ่งใบ ให้คนที่ไม่อยู่แล้ว"),
+  R("ข้าเห็นนะ ที่โต๊ะของพวกเจ้ามีจานเกินมาใบหนึ่ง ไม่มีใครถามว่าของใคร"),
+  N("คุณนึกออก คืนนั้นมะลินับจานสองรอบ แล้วบอกว่าครบแล้ว ทั้งที่มันเกิน"),
+  R("หกสิบปีแล้ว ที่ไม่มีใครวางจานให้ข้า"),
+  R("…บอกนางด้วยว่าอร่อย"),
+  N("เช้าวันนั้นมีส้มหนึ่งลูกวางอยู่บนโต๊ะครัว ข้าง ๆ จานของมะลิ ไม่มีใครรู้ว่าใครเอามาวาง",{bg:"camp",show:[]})]});}
 /* ---------- the letter: one per event and year, from somebody who has a part in it ---------- */
 const fevMail=(G,k)=>(G.mail||[]).find(m=>m.kind==="event"&&m.ev===k);
 function fevWeekly(G){if(!G||G.casual||G.trial||G.ended)return;for(const k in FEV){if(!fevOn(k)||!evOpen(G))continue;const y=+todayStr().slice(0,4),F=G.flags=G.flags||{};if(F["fev_"+k]===y||fevMail(G,k))continue;F["fev_"+k]=y;
   addMail(G,{kind:"event",ev:k,from:FEV[k].from,title:`${FEV[k].n}: ${FEV[k].t}`,body:FEV[k].say});evTrack("fest_letter",{k,week:G.week,season:G.season||1});}}
-{const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{fevWeekly(G);}catch(e){console.warn("fest letter",e);}return r;};}
+{const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{fevUndress(G);fevWeekly(G);}catch(e){console.warn("fest letter",e);}return r;};}
 {const _a=evMailAct;evMailAct=function(m){if(!m||!FEV[m.ev])return _a.apply(this,arguments);const W=fevWin(m.ev);return `<button class="fevgo" data-act="fevgo" data-v="${m.ev}"><span style="background-image:url(${ASSET+FEV[m.ev].img})"></span><b>ไปงาน${FEV[m.ev].n} ▸</b><small>ถึง ${dayTxt(W.to)}</small></button>`;};}
 {const _k=mailKeep;mailKeep=function(m){return m&&m.kind==="event"&&FEV[m.ev]?"event":_k.apply(this,arguments);};}
 {const _h=loyMailHot;loyMailHot=function(m){return m&&m.kind==="event"&&FEV[m.ev]?true:_h.apply(this,arguments);};}

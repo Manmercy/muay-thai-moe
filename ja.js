@@ -26547,7 +26547,7 @@ function ladBout(a,b,rounds,live,tier,cb){const bk={id:"blad"+Date.now(),a,b,wee
   if(!live){const F=quickFight(G.F[a],G.F[b],(G.seed^0x1add)+Math.floor(Math.random()*1e6),rounds);cb(F);return;}
   openFight2(bk,()=>{cb(typeof LASTF!=="undefined"?LASTF:null);});
   /* raid rounds (Man 16 Dec): straight into the ring, no pre-fight sheet — the player picked the fighter on the raid board */
-  if(tier==="raid"||tier==="dream")setTimeout(()=>{const U=UI.fight;if(U&&U.b===bk&&U.stage==="pre")beginFight(false);},0);}
+  if(tier==="raid"||tier==="dream"||tier==="evgang")setTimeout(()=>{const U=UI.fight;if(U&&U.b===bk&&U.stage==="pre")beginFight(false);},0);}
 const ladWin=F=>F?(typeof dmWinFrom==="function"?dmWinFrom(F):(F.result&&F.result.win)):"B";
 const ladKO=F=>!!(F&&F.result&&/KO|น็อก|TKO|ยอมแพ้|ซับ/.test(F.result.type||""));
 const ladHp=(F,s)=>F&&F[s]?clamp(F[s].hp/(F[s].hp0||100),0,1):1;
@@ -32641,15 +32641,40 @@ let FEST_P=null;
 function festLoad(){if(typeof FXG!=="undefined")return Promise.resolve(1);if(FEST_P)return FEST_P;if(typeof window==="undefined"||!window.MTM_JS)return Promise.reject(new Error("no loader"));
   const l=window.LANG;FEST_P=window.MTM_JS((l==="en"?"fest-en.js":l==="ja"?"fest-ja.js":l==="zh"?"fest-zh.js":"fest.js")+"?v="+(window.MTM_BUILD||"")).then(()=>{if(typeof FXG==="undefined")throw new Error("fest.js did not run");return 1;},e=>{FEST_P=null;throw e;});return FEST_P;}
 function fevNew(G,k){G.ev=G.ev||{};const d=G.ev[k]&&G.ev[k].dress||{},y=+todayStr().slice(0,4);G.ev[k]=Object.assign({st:0,best:{},runs:{},seen:{},rw:{},won:0},G.ev[k]||{},{got:G.week||1,season:G.season||1,yr:todayStr()>fevWin(k,y).to?y+1:y,dress:d});return G.ev[k];}
-function fevOpen(k){if(!G||!FEV[k])return;festLoad().then(()=>{const L=fevOf(G,k)||fevNew(G,k);evTrack("fest_open",{k,first:L.seen.a?0:1,day:fevDayN(G,k),st:L.st,week:G.week,season:G.season||1});save();if(!L.seen.a)FXG.story(k,"a",()=>fevHub(k));else fevHub(k);})
+/* a bout of an event dresses its fighter for the evening; if the page was closed in the middle she gets her own clothes back here */
+function fevUndress(G){if(typeof UI!=="undefined"&&UI.fight)return;for(const k in FEV){const L=fevOf(G,k);if(L&&L.of){for(const [id,o] of L.of)if(G.F[id])G.F[id].outfit=o;delete L.of;}}}
+function fevOpen(k){if(!G||!FEV[k])return;fevUndress(G);festLoad().then(()=>{const L=fevOf(G,k)||fevNew(G,k);evTrack("fest_open",{k,first:L.seen.a?0:1,day:fevDayN(G,k),st:L.st,week:G.week,season:G.season||1});save();if(!L.seen.a)FXG.story(k,"a",()=>fevHub(k));else fevHub(k);})
   .catch(e=>{console.warn("fest",e);evTrack("fest_fail",{k,msg:String(e&&e.message||e).slice(0,120)});toast("イベントを開けませんでした。もう一度お試しください");});}
 function fevHub(k){UI.modal={type:"fev",k};render();}
 UPG_MODAL.fev=m=>{if(typeof FXG==="undefined"){festLoad().then(()=>render()).catch(()=>{});return `<p class="center">イベントを開いています…</p>`;}return FXG.hub(m.k);};
+/* ---------- Tani, some nights later: she kept the suit on, and comes to say so in a dream (Man, 30 Dec) ---------- */
+{const T=t=>({n:"npc",who:"ナーン・ターニー",img:"tani_dino",t}),R=t=>({n:"npc",who:"ナーン・ターニー",img:"tani_cny",t}),N=(t,o)=>({n:"nar",t,...(o||{})}),due=(G,k)=>{const L=fevOf(G,k);return !!(L&&L.tani&&!G.casual&&!G.trial&&typeof GHX!=="undefined"&&GHX.gnHas(G)&&absWeek(G)>=(L.twk||0)+2);};
+EVENTS.push({id:"fev_tani_kid",pri:22,look:"casual",bg:"dream",when:G=>due(G,"kid"),steps:G=>[
+  N("その夜、バナナの木立の前に立っている夢を見た。風もないのに、葉がゆれている。"),
+  T("眠ったな？ よし。いびきをかく者と話すのは好かぬ。"),
+  N("ターニーはまだ恐竜の着ぐるみを着ていた。しっぽがバナナの葉にのっかっている。"),
+  T("勘違いするでない。あたたかいから着ておるだけじゃ。…夜の木立は冷えるからの。"),
+  {choice:[{t:"「似合ってるよ」",then:[T("…もう一度言うてみよ。今、風が強くて聞こえなんだ。")]},{t:"「昔も、こどもの日ってあった？」",then:[T("ない。わらわの時代の子どもは、少しずつ大きくなるだけじゃ。誰も祝ってはくれなんだ。")]}]},
+  T("七つのころがどんなふうだったか、もう覚えておらぬ。昔すぎての。"),
+  T("じゃが、あの日。白い髪の子がわらわの肩によじのぼってきたとき、少しだけ思い出したのじゃ。…わらわも、誰かに肩車してもらったことがあると。"),
+  N("バナナの葉が一枚、手の中に落ちてきた。小さな恐竜の形に折ってある。"),
+  T("あの子らにやれ。拾ったと言うのじゃぞ。わらわが折ったとは言うな。"),
+  N("朝、手の中に乾いたバナナの葉が一枚。まだ、あの形に折られたままだった。",{bg:"camp",show:[]})]},
+ {id:"fev_tani_cny",pri:22,look:"casual",bg:"dream",when:G=>due(G,"cny"),steps:G=>[
+  N("夢を見た。バナナの木立の真ん中に、赤い提灯がひとつ。誰も掛けていないはずなのに。"),
+  R("幽霊は赤をこわがると言うが、一晩じゅう着ておっても、ちっともこわくないぞ。"),
+  {choice:[{t:"「赤、似合ってるよ」",then:[R("…知っておる。じゃが、続けてよいぞ。")]},{t:"「あの夜、おなかいっぱいになった？」",then:[R("幽霊は腹がふくれぬ。もらえるのは匂いだけじゃ。…あのカリカリ豚の匂いは、なかなかであったがの。")]}]},
+  R("昔はの、ああいう夜には、どの家も皿を一枚余分に置いたものじゃ。もうおらぬ者のために。"),
+  R("見ておったぞ。そなたらの食卓に、皿が一枚多かった。誰の分かと聞く者はおらなんだ。"),
+  N("思い出した。あの夜、マリはお皿を二回数えて「ぴったりです」と言った。一枚多かったのに。"),
+  R("わらわに皿を置いてくれた者など、六十年ぶりじゃ。"),
+  R("…うまかったと、あの娘に伝えておけ。"),
+  N("その朝、台所のテーブルにみかんがひとつ置いてあった。マリのお皿のとなりに。誰が置いたのか、誰も知らない。",{bg:"camp",show:[]})]});}
 /* ---------- the letter: one per event and year, from somebody who has a part in it ---------- */
 const fevMail=(G,k)=>(G.mail||[]).find(m=>m.kind==="event"&&m.ev===k);
 function fevWeekly(G){if(!G||G.casual||G.trial||G.ended)return;for(const k in FEV){if(!fevOn(k)||!evOpen(G))continue;const y=+todayStr().slice(0,4),F=G.flags=G.flags||{};if(F["fev_"+k]===y||fevMail(G,k))continue;F["fev_"+k]=y;
   addMail(G,{kind:"event",ev:k,from:FEV[k].from,title:`${FEV[k].n}: ${FEV[k].t}`,body:FEV[k].say});evTrack("fest_letter",{k,week:G.week,season:G.season||1});}}
-{const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{fevWeekly(G);}catch(e){console.warn("fest letter",e);}return r;};}
+{const _w=mailWeekly;mailWeekly=function(G){const r=_w.apply(this,arguments);try{fevUndress(G);fevWeekly(G);}catch(e){console.warn("fest letter",e);}return r;};}
 {const _a=evMailAct;evMailAct=function(m){if(!m||!FEV[m.ev])return _a.apply(this,arguments);const W=fevWin(m.ev);return `<button class="fevgo" data-act="fevgo" data-v="${m.ev}"><span style="background-image:url(${ASSET+FEV[m.ev].img})"></span><b>会場へ：${FEV[m.ev].n} ▸</b><small>終了日 ${dayTxt(W.to)}</small></button>`;};}
 {const _k=mailKeep;mailKeep=function(m){return m&&m.kind==="event"&&FEV[m.ev]?"event":_k.apply(this,arguments);};}
 {const _h=loyMailHot;loyMailHot=function(m){return m&&m.kind==="event"&&FEV[m.ev]?true:_h.apply(this,arguments);};}
