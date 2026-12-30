@@ -532,7 +532,7 @@ const MORNING=()=>({n:"nar",t:"— 隔天早上 —",bg:"camp",show:[]});
      N("绿光插进拳台正中央，芭蕉娘娘双手抱胸站着，长长的头发铺满整座拳台"),TN("在这里压人家的床，是只有妾身才有的权利！乡下来的，到别的地方去！","angry"),
      MY("（……她又站到我们前面了）"),TN(`才不是保护！妾身只是在守地盘！……${f.name}，小只的妾身来收拾，那匹疯马，就交给你了`,"angry_smile"),
      CHOOSE(`为${f.name}加油，对战马鬼 (梦中比赛)`,"念经，只看结果")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"mabong",adj:.4,live,bg:"bg_ghost_ruin.webp"},win=>{S.stage=Math.max(S.stage,2);save();
+      ghDuel({fid:f.id,kind:"mabong",adj:.4,live},win=>{S.stage=Math.max(S.stage,2);save();
         ghPlay([N(win?"马鬼嘶嘶叫着逃出了拳馆，剩下三只，也四散跟了上去":"选手被马鬼踢飞了，不过芭蕉娘娘冲进来，用香蕉叶把它打跑了"),
           TN(win?"哼……还算可以吧":"你看吧，要是没有妾身，你们就危险了",win?"angry_smile":"angry"),
           TN("别以为妾身是在帮你们……不过，明年你们要是积了够多功德，搬到有屋顶的地方，倒是可以考虑考虑","shy"),
@@ -561,7 +561,7 @@ const MORNING=()=>({n:"nar",t:"— 隔天早上 —",bg:"camp",show:[]});
      {n:"npc",who:"光鼻鬼长老",t:"呼哧……三年了，这拳馆让全区的鬼都不吓人了，我们的名声全毁了！今晚做个了断，你们赢两场，我们就不再来闹"},
      TN("妾身接受！第一场是这家的选手，第二场是妾身","angry"),MY("（这次不用别人说……只管喊到没声音，拼命加油）"),
      CHOOSE(`为${f.name}加油，对战飘头鬼 (梦中比赛)`,"念经，只看结果")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"krasue",adj:.6,live,bg:"bg_ghost_ruin.webp"},win=>{w1=win;
+      ghDuel({fid:f.id,kind:"krasue",adj:.6,live},win=>{w1=win;
         ghPlay([N(win?`${f.name}把飘头鬼打得团团转，飘过田野上空不见了`:`飘头鬼咯咯笑着，${f.name}瘫倒在拳台中央`),TN(win?"漂亮！接下来，轮到妾身了":"别在意……下一场，妾身帮你们讨回来",win?"smile":"angry"),
           CHOOSE("为芭蕉娘娘加油，对战光鼻鬼长老（梦中的比赛）","念经，只看结果")],()=>{const live2=UI.ghLive;UI.ghLive=null;
           ghDuel({fid:f.id,kind:"phiphong",adj:1,live:live2,tani:1,bg:"bg_ghost_ruin.webp"},win2=>{const both=w1&&win2;S.truce=win2?1:0;S.tb=clamp((S.tb||0)+(win2?6:2),0,ghCap(G));save();
@@ -764,9 +764,9 @@ function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b
     save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 击退了鬼 ${W.beat}/${n} 只 · ฿${cash.toLocaleString()} · 💚 亲密度 +${W.beat*2+(all?3:0)}${all?"":" · 🪷 拳馆功德 −3"}`),GMOFF(),MORNING(),
       N(`获得鬼贝 ${W.beat*3+(all?4:0)} 枚`),(all?C("昨晚是今年睡得最好的一次……不过，神龛的糯米球怎么全部不见了"):N("拳馆的人静静地起床，昨晚的梦，没有人提起"))],()=>gnShop(done),{bg:"dream",look:"casual"});};
   const bout=()=>{const k=W.k,qid=foe(k),a=ghAlly(G,ref),rounds=k===n-1?3:2,clean=()=>{delete G.F[qid];delete G.F[a];};
-    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:"dream",look:"casual"});};
+    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:W.k===n-1?"ghost_banyan":"dream",look:"casual"});};
     if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x3a7e)+gameWeek(G)*19+k,rounds);after(dmWinFrom(F)==="A");return;}
-    const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"gnight",rounds,ev:1,dream:1,ctrl:true,waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:"bg_ghost_banyan.webp"};ghCtrlToast(bk);
+    const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"gnight",rounds,ev:1,dream:1,ctrl:true,waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:k===n-1?"bg_ghost_banyan.webp":"bg_dream.webp"};ghCtrlToast(bk);
     try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF,win=!!(F&&F.result&&F.result.win==="A");if(F){W.hp=Math.min(100,Math.round(F.A.hp)+18);W.sta=Math.min(100,Math.round(F.A.sta)+25);}after(win);});};
   ghPlay(intro,()=>bout(),{bg:"dream_room",look:"casual"});}
 {const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended){const S=ghSt(G);if(ghWaveDue(G)&&gameWeek(G)-(S.lastAny??-99)>=GH_GAP){S.lastAny=gameWeek(G);ghWave(done);return true;}}}catch(e){console.error("ghost wave",e);}return false;};}
@@ -867,7 +867,7 @@ function gnFirst(done){const S=gnSt(G),f=gnRef(G);if(!f){done();return;}S.last=g
     {choice:[{t:`${f.name}去和芭蕉娘娘比比力气`,fx:()=>{W.go=1;}},{t:"向芭蕉娘娘道歉，然后继续睡",fx:()=>{W.go=0;}}]}],()=>{if(W.go)ghDuel({fid:f.id,kind:"tani",adj:-2,live:1},end);else end(null);},{bg:"dream_room",look:"casual"});}
 
 /* ---------- a ghost night ---------- */
-const GN_IN=["隔壁三条狗一齐嚎叫，随即鸦雀无声。梦里，大榕树下立着一座擂台","凌晨两点，飘来没人点过的香味。梦里你站在榕树下的擂台边","窗户都关着，芭蕉丛却吹过一阵冷风。榕树下，擂台的灯一盏盏自己亮了起来"];
+const GN_IN=["隔壁三条狗一齐嚎叫，随即鸦雀无声。梦里，芭蕉林中央立着一座擂台","凌晨两点，飘来没人点过的香味。梦里你站在芭蕉林的擂台边","窗户都关着，芭蕉丛却吹过一阵冷风。林子里，擂台的灯一盏盏自己亮了起来"];
 const GN_GO=["又来一个，你来当我的场边","这拳馆已经有主了，谁准你进来的？","我正好饿了，赶紧解决，然后去逛鬼市"];
 const GN_W=["走开！告诉你的同伙，这里有人守着","嘻嘻，我又变强了，看见没？","你在角落指挥得不错嘛"],GN_L=["今晚这家伙比我想的强，下次先给我供点吃的","我只是滑了一下！……别跟别人说","记住它的把戏，下次讨回来"];
 /* one bout of hers: live with the player in the corner, or decided while he sleeps on */
@@ -882,9 +882,9 @@ function gnGain(S,win,F,x){const l0=gnLv(G)[0],E=gnE(G),ko=win&&F&&F.result&&/KO
 function gnNight(done){const S=gnSt(G),k=S.nk,wd=S.wd!=null?GH_WANDER[S.wd]:null,nm=wd?wd[1]:GH_NAME[k],kn=(S.kn[k]||0)>0,W={live:1};(S.ogSeen=S.ogSeen||{})[k]=G.season||1;
   ghPlay([N(pk(GN_IN)),{n:"npc",who:nm,t:wd?wd[2]:GH_SOUND[k]},TN(pk(GN_GO),"angry_smile"),...(kn?[N(`红师傅的鬼怪簿：${GN[k].tip}`)]:[]),
     {choice:[{t:"站到芭蕉娘娘的角落",fx:()=>{W.live=1;}},{t:"继续睡，交给芭蕉娘娘处理",fx:()=>{W.live=0;}}]}],()=>
-    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_ghost_banyan.webp"},(win,F)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
-      ghPlay([TN(pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"ghost_banyan",look:"casual"});}),{bg:"ghost_banyan",look:"casual"});}
-TIER.gnight={...TIER.dream,name:"鬼夜"};TIER_BG.gnight="bg_ghost_banyan.webp";BGIMG.ghost_banyan="bg_ghost_banyan.webp";BGIMG.ghost_ruin="bg_ghost_ruin.webp";
+    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_dream.webp"},(win,F)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
+      ghPlay([TN(pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"dream",look:"casual"});}),{bg:"dream",look:"casual"});}
+TIER.gnight={...TIER.dream,name:"鬼夜"};TIER_BG.gnight="bg_dream.webp";BGIMG.ghost_banyan="bg_ghost_banyan.webp";BGIMG.ghost_ruin="bg_ghost_ruin.webp";
 
 /* ---------- three wins: what still ties it here ---------- */
 const GN_KNOT={
@@ -893,8 +893,8 @@ const GN_KNOT={
  mabong:{who:"马鬼",a:["我答应过一个姑娘，天亮前一定赶到……所以我每晚都跑，一次也没赶上","她一定很生我的气"],o:"龙婆说过，有位老奶奶每个佛日都为没能赶到的恋人做功德，一直到去世",z:["……她一直在等我？没生气？","咴……我可以不用再跑了吧？"]},
  phiphong:{who:"光鼻鬼",a:["这光不是用来吓人的，我在找东西……我的结婚戒指掉进你们拳馆边的水沟里了","我照着找了几十年了"],o:"明天全拳馆一起下去帮你找",z:["呼哧……我没哭，我鼻子本来就这样","金子还是原来的颜色……谢谢。以后换我打着灯帮你们找东西"]}};
 function gnFree(k,done){const S=gnSt(G),X=GN_KNOT[k],n=t=>({n:"npc",who:X.who,t});S.fr[k]=G.season||1;S.merit=clamp(S.merit+6,0,GH_MAX);S.tb=clamp((S.tb||0)+2,0,ghCap(G));gnPlan(G);save();
-  ghPlay([N(`${X.who}这次没有逃走，而是在擂台边坐了下来`),MY("你还放不下什么吗？"),...X.a.map(n),{choice:[{t:X.o,then:[]},{t:"双手合十，为它回向",then:[N("你双手合十，芭蕉娘娘也跟着合十。榕树下第一次这样安静")]}]},...X.z.map(n),TN("你啊……根本不会赶鬼，只会请鬼来住","shy"),
-    N(`${X.who}不再吓人，改去凌晨三点的鬼市摆摊了 · 拳馆功德 +6`)],done,{bg:"ghost_banyan",look:"casual"});}
+  ghPlay([N(`${X.who}这次没有逃走，而是在擂台边坐了下来`),MY("你还放不下什么吗？"),...X.a.map(n),{choice:[{t:X.o,then:[]},{t:"双手合十，为它回向",then:[N("你双手合十，芭蕉娘娘也跟着合十。整片芭蕉林第一次这样安静")]}]},...X.z.map(n),TN("你啊……根本不会赶鬼，只会请鬼来住","shy"),
+    N(`${X.who}不再吓人，改去凌晨三点的鬼市摆摊了 · 拳馆功德 +6`)],done,{bg:"dream",look:"casual"});}
 
 /* ---------- the big one, once a year, the night Lent ends ---------- */
 const GN_BOSS=[["krahang","mabong","寺院的老簸箕鬼","你曾祖父出生以前，我就在这寺上盘旋了"],["mabong","krasue","红眼马鬼","我的蹄声七个村子都听得见，你跑不掉的"],["krasue","phiphong","千年飘头鬼","佛塔还没建的时候，我就飘在塔尖上了"],["phiphong","krahang","照野光鼻鬼","今晚整片田野都由我的鼻子来照亮"]];
@@ -1116,5 +1116,23 @@ EVENTS.push(
   C("……傍晚，我也去供一杯红色汽水，帮我跟她说，谢谢她看顾拳馆"),
   N("那天晚上的神龛，有两杯红色汽水，一杯是你的，另一杯贴着字迹潦草的纸条，“丹 敬上”"),
   TN("你们师傅，一直都知道吗……","shy"),TN("这是妾身这一百年来最害羞的一次！……不过，汽水很好喝呢","smile"),TSEND(6)]});
-try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
+/* v1.91.595 (Man: "the ghosts' lines after a fight" — a krahang was talking about his mother watching the live stream): every ghost has its own parting words, in the bubble over the ring.
+   chief = the last one of a procession · big_* = the once-a-year ones. The green banana grove (bg_dream) is the ordinary ghosts' ring, the red ones only for these two. */
+const GH_BUB={
+ krasue:{lose:["我的头发缠在围绳上了！谁来帮我解开！","我只有一颗头，打哪儿都是打脸啊！","我认输，认输。我没有手可以合十，点个头代替吧","我的光灭了……借个手电筒让我回家吧","打输了好饿，你们拳馆的厨房还剩什么吃的吗"],win:["咯咯……我连一个拳头都没有，还是赢了你","踢得再高也够不着我，咯咯","赢了，先吃饭吧。厨房在哪边？","先别开灯，我正发着好看的光呢"],draw:["平手？那我就飘在这儿等下一晚"]},
+ krahang:{lose:["我的簸箕破了个洞！今晚我怎么飞回去啊","簸箕的主人要是知道它破了，我肯定得再死一回","啪嗒……啪嗒……哎哟，翅膀扭了，有药膏吗","是风太大！我自己没站稳，跟你没关系","我的杵掉哪儿了……让我收拾一下，自己会飞走"],win:["啪嗒啪嗒！你还没看清我从屋顶下来吧","我就两个簸箕一根杵，照样赢你","我赢了！今晚绕着拳馆屋顶飞一圈给你看","谁家有米要扬？我心情好，免费帮忙"],draw:["平手……那谁先上屋顶谁赢，怎么样？"]},
+ mabong:{lose:["嘶……我的腿软了，四条全软了","我掉了一只蹄铁，不然才不会输！","嘶！我只是跑过了头，不是掉下擂台","输就输吧，要是赛跑，你绝对追不上我","给我一把草……不对，给我一杯水"],win:["嘶嘶！你只看见我扬起的灰吧","一只蹄子就够了，另外三只还没用呢","先去练练跑步，再来跟马打","你看，我的鬃毛都没乱，嘶！"],draw:["嘶……平手。要不绕拳馆跑一圈定胜负？"]},
+ phiphong:{lose:["嗅嗅……我的鼻子！你碰到电灯开关了！","谁开电扇把我的味道吹走了！这不公平！","输就输吧，但让我带碗发酵鱼回家","你整场都憋着气打？……我很受伤的","让我先吃只青蛙，等会儿自己起来"],win:["嗅嗅……刺眼吧？下次戴副墨镜来","闻到我就晕了吧？我还没用力呢","赢了！快舀发酵鱼来庆祝！","我的光比擂台的灯还亮，看见没？"],draw:["平手……嗅嗅。那发酵鱼一人一半"]},
+ chief:{lose:["撤！整队都撤！","当了一百年头目，今晚头一回在手下面前输"],win:["看见没，小的们，这间拳馆的主人也不过如此","走，今晚整间拳馆随便吓！"],draw:["平手……谁说出去就赶出队伍"]},
+ big_krahang:{lose:["我绕着这座寺飞了几百年，从没落过地……直到今晚"],win:["抬头看清楚，那不是云，是我的翅膀"]},
+ big_mabong:{lose:["我的蹄声停了……今晚七个村子都能睡个好觉"],win:["跑吧……我让你先跑"]},
+ big_krasue:{lose:["一千年了，今晚我才头一次觉得疼……"],win:["别闭眼……我就在那里等着"]},
+ big_phiphong:{lose:["整片田野的火都灭了……从来没人做到过"],win:["要是在田里看见光，千万别跟过去……那就是我"]},
+ big:{draw:["还没完……我可以再等一百年"]},
+ tani:{lose:["妾身的披肩全皱了！你得帮妾身熨平","妾身的头发全乱了！谁教你这么打的"],win:["嘻嘻，一片芭蕉鞘就够了","醒了别忘了去跟妾身的树道歉"],draw:["平手？那今晚就各睡各的吧"]},
+ morphi:{lose:["等等等等！让我先翻翻书！","我的咒语只念错了一个字而已！","我的腰布要掉了！先停，先停！"],win:["看见没！七座寺的圣水可是真货！","我赢了！……我是真的赢了吧？"],draw:["平手？那这次的谢礼收一半就好"]}};
+{const _p=postBubble,last={};postBubble=function(op,res,seed){if(op&&op.grp==="ghost"){const big=op.gn&&op.gn.k2,k=big?"big_"+op.kind:/^boss_/.test(op.sprite||"")?"chief":op.kind,L=(GH_BUB[k]||{})[res]||(big?GH_BUB.big[res]:null);
+  if(L){let i=Math.abs(seed|0)%L.length;if(L.length>1&&last[k+res]===i)i=(i+1)%L.length;last[k+res]=i;return L[i];}}return _p.apply(this,arguments);};}
+
+try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,GH_BUB,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();

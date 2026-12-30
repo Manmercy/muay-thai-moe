@@ -532,7 +532,7 @@ const MORNING=()=>({n:"nar",t:"— เช้าวันต่อมา —",bg:
      N("แสงเขียวพุ่งลงมาขวางกลางเวที นางตานียืนกอดอก ผมยาวสยายเต็มเวที"),TN("ที่ตรงนี้ข้าจองไว้อำคนเดียว! พวกบ้านนอกไปอำที่อื่น!","angry"),
      MY("(…เธอออกมายืนข้างหน้าพวกเราอีกแล้ว)"),TN(`ไม่ได้ปกป้อง! ข้าแค่หวงที่! …${f.name} ข้าจัดการตัวเล็ก ๆ เอง เจ้าเอาเจ้าม้าบ้าตัวนั้นไป`,"angry_smile"),
      CHOOSE(`เชียร์${f.name}สู้กับผีม้าบ้อง (ชกในฝัน)`,"ท่องอิติปิโส ให้ผลออกเอง")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"mabong",adj:.4,live,bg:"bg_ghost_ruin.webp"},win=>{S.stage=Math.max(S.stage,2);save();
+      ghDuel({fid:f.id,kind:"mabong",adj:.4,live},win=>{S.stage=Math.max(S.stage,2);save();
         ghPlay([N(win?"ผีม้าบ้องวิ่งหนีออกนอกค่าย ร้องฮี้ไปตลอดทาง ผีอีกสามตนแตกฮือตามไป":"ผีม้าบ้องถีบนักมวยกระเด็น แต่นางตานีพุ่งเข้าไปฟาดกาบกล้วยจนมันวิ่งหนี"),
           TN(win?"ฮึ… พอใช้ได้":"เห็นไหม ไม่มีข้าพวกเจ้าแย่แน่",win?"angry_smile":"angry"),
           TN("อย่าคิดว่าข้าช่วยนะ… แต่ถ้าปีหน้าพวกเจ้าทำบุญดีพอ ข้าอาจจะคิดเรื่องย้ายไปอยู่ที่ที่มีหลังคา","shy"),
@@ -561,7 +561,7 @@ const MORNING=()=>({n:"nar",t:"— เช้าวันต่อมา —",bg:
      {n:"npc",who:"ผีโพงผู้เฒ่า",t:"ฟุดฟิด… สามปีแล้วที่ค่ายนี้ทำให้ผีทั้งตำบลเลิกหลอกคน เสียชื่อหมด! คืนนี้ตัดสินกัน ชนะสองไฟต์ พวกข้าจะไม่มาวุ่นวายอีก"},
      TN("รับคำท้า! ไฟต์แรกให้นักมวยของบ้านนี้ ไฟต์หลังข้าเอง","angry"),MY("(ครั้งนี้ไม่ต้องให้ใครบอก… เชียร์สุดเสียง)"),
      CHOOSE(`เชียร์${f.name}สู้กับกระสือ (ชกในฝัน)`,"ท่องอิติปิโส ให้ผลออกเอง")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"krasue",adj:.6,live,bg:"bg_ghost_ruin.webp"},win=>{w1=win;
+      ghDuel({fid:f.id,kind:"krasue",adj:.6,live},win=>{w1=win;
         ghPlay([N(win?`${f.name}ซัดกระสือหมุนติ้วลอยหายไปเหนือทุ่งนา`:`กระสือหัวเราะคิกคัก ${f.name}ทรุดลงกลางเวที`),TN(win?"เก่งมาก! ทีนี้ตาข้า":"ไม่เป็นไร… ไฟต์หลังข้าเอาคืนให้",win?"smile":"angry"),
           CHOOSE("เชียร์นางตานีสู้กับผีโพงผู้เฒ่า (ชกในฝัน)","ท่องอิติปิโส ให้ผลออกเอง")],()=>{const live2=UI.ghLive;UI.ghLive=null;
           ghDuel({fid:f.id,kind:"phiphong",adj:1,live:live2,tani:1,bg:"bg_ghost_ruin.webp"},win2=>{const both=w1&&win2;S.truce=win2?1:0;S.tb=clamp((S.tb||0)+(win2?6:2),0,ghCap(G));save();
@@ -764,9 +764,9 @@ function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b
     save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 ปราบผีได้ ${W.beat}/${n} ตน · ฿${cash.toLocaleString()} · 💚 ความสนิท +${W.beat*2+(all?3:0)}${all?"":" · 🪷 บุญค่าย −3"}`),GMOFF(),MORNING(),
       N(`ได้เบี้ยผี ${W.beat*3+(all?4:0)} เบี้ย`),(all?C("เมื่อคืนครูหลับสบายที่สุดในรอบปี… แต่ทำไมขนมต้มที่ศาลหายเกลี้ยงก็ไม่รู้"):N("ทั้งค่ายตื่นมาเงียบ ๆ ไม่มีใครพูดถึงความฝันเมื่อคืน"))],()=>gnShop(done),{bg:"dream",look:"casual"});};
   const bout=()=>{const k=W.k,qid=foe(k),a=ghAlly(G,ref),rounds=k===n-1?3:2,clean=()=>{delete G.F[qid];delete G.F[a];};
-    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:"dream",look:"casual"});};
+    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:W.k===n-1?"ghost_banyan":"dream",look:"casual"});};
     if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x3a7e)+gameWeek(G)*19+k,rounds);after(dmWinFrom(F)==="A");return;}
-    const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"gnight",rounds,ev:1,dream:1,ctrl:true,waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:"bg_ghost_banyan.webp"};ghCtrlToast(bk);
+    const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"gnight",rounds,ev:1,dream:1,ctrl:true,waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:k===n-1?"bg_ghost_banyan.webp":"bg_dream.webp"};ghCtrlToast(bk);
     try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF,win=!!(F&&F.result&&F.result.win==="A");if(F){W.hp=Math.min(100,Math.round(F.A.hp)+18);W.sta=Math.min(100,Math.round(F.A.sta)+25);}after(win);});};
   ghPlay(intro,()=>bout(),{bg:"dream_room",look:"casual"});}
 {const _q=questExtra;questExtra=function(done,rng){if(_q(done,rng))return true;try{if(G&&!G.ended){const S=ghSt(G);if(ghWaveDue(G)&&gameWeek(G)-(S.lastAny??-99)>=GH_GAP){S.lastAny=gameWeek(G);ghWave(done);return true;}}}catch(e){console.error("ghost wave",e);}return false;};}
@@ -867,7 +867,7 @@ function gnFirst(done){const S=gnSt(G),f=gnRef(G);if(!f){done();return;}S.last=g
     {choice:[{t:`${f.name}ขอลองแรงกับนางตานีดู`,fx:()=>{W.go=1;}},{t:"ขอโทษนางตานี แล้วนอนต่อ",fx:()=>{W.go=0;}}]}],()=>{if(W.go)ghDuel({fid:f.id,kind:"tani",adj:-2,live:1},end);else end(null);},{bg:"dream_room",look:"casual"});}
 
 /* ---------- a ghost night ---------- */
-const GN_IN=["หมาข้างค่ายหอนพร้อมกันสามตัว แล้วเงียบกริบ ในฝันมีเวทีตั้งอยู่ใต้ต้นไทรใหญ่","ตีสอง กลิ่นธูปลอยมาทั้งที่ไม่มีใครจุด ในฝันคุณยืนอยู่ข้างเวทีใต้ต้นไทร","ลมเย็นพัดผ่านกอกล้วยทั้งที่หน้าต่างปิดหมด ใต้ต้นไทรมีไฟเวทีติดขึ้นเองทีละดวง"];
+const GN_IN=["หมาข้างค่ายหอนพร้อมกันสามตัว แล้วเงียบกริบ ในฝันมีเวทีตั้งอยู่กลางดงกล้วย","ตีสอง กลิ่นธูปลอยมาทั้งที่ไม่มีใครจุด ในฝันคุณยืนอยู่ข้างเวทีกลางดงกล้วย","ลมเย็นพัดผ่านกอกล้วยทั้งที่หน้าต่างปิดหมด ไฟเวทีกลางดงกล้วยติดขึ้นเองทีละดวง"];
 const GN_GO=["มาอีกตนแล้ว เจ้ายืนมุมให้ข้านะ","ค่ายนี้มีเจ้าที่แล้ว ใครอนุญาตให้เข้ามา","ข้าหิวพอดี รีบจัดการแล้วไปตลาดกัน"];
 const GN_W=["ไปซะ! แล้วบอกพวกด้วยว่าที่นี่มีคนเฝ้า","ฮิ ๆ ข้าเก่งขึ้นอีกแล้ว เห็นไหม","เจ้าสั่งมุมเข้าท่าดีนี่"],GN_L=["คืนนี้มันแรงกว่าที่คิด คราวหน้าเอาของกินมาให้ข้าก่อนสิ","ข้าแค่ลื่น! …อย่าไปเล่าให้ใครฟังนะ","จำลูกเล่นมันไว้ คราวหน้าเอาคืน"];
 /* one bout of hers: live with the player in the corner, or decided while he sleeps on */
@@ -882,9 +882,9 @@ function gnGain(S,win,F,x){const l0=gnLv(G)[0],E=gnE(G),ko=win&&F&&F.result&&/KO
 function gnNight(done){const S=gnSt(G),k=S.nk,wd=S.wd!=null?GH_WANDER[S.wd]:null,nm=wd?wd[1]:GH_NAME[k],kn=(S.kn[k]||0)>0,W={live:1};(S.ogSeen=S.ogSeen||{})[k]=G.season||1;
   ghPlay([N(pk(GN_IN)),{n:"npc",who:nm,t:wd?wd[2]:GH_SOUND[k]},TN(pk(GN_GO),"angry_smile"),...(kn?[N(`สมุดผีครูแดง: ${GN[k].tip}`)]:[]),
     {choice:[{t:"ยืนมุมให้นางตานี",fx:()=>{W.live=1;}},{t:"นอนต่อ ให้นางตานีจัดการเอง",fx:()=>{W.live=0;}}]}],()=>
-    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_ghost_banyan.webp"},(win,F)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
-      ghPlay([TN(pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"ghost_banyan",look:"casual"});}),{bg:"ghost_banyan",look:"casual"});}
-TIER.gnight={...TIER.dream,name:"คืนผี"};TIER_BG.gnight="bg_ghost_banyan.webp";BGIMG.ghost_banyan="bg_ghost_banyan.webp";BGIMG.ghost_ruin="bg_ghost_ruin.webp";
+    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_dream.webp"},(win,F)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
+      ghPlay([TN(pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"dream",look:"casual"});}),{bg:"dream",look:"casual"});}
+TIER.gnight={...TIER.dream,name:"คืนผี"};TIER_BG.gnight="bg_dream.webp";BGIMG.ghost_banyan="bg_ghost_banyan.webp";BGIMG.ghost_ruin="bg_ghost_ruin.webp";
 
 /* ---------- three wins: what still ties it here ---------- */
 const GN_KNOT={
@@ -893,8 +893,8 @@ const GN_KNOT={
  mabong:{who:"ผีม้าบ้อง",a:["ข้าสัญญากับสาวคนหนึ่งไว้ ว่าจะไปถึงก่อนฟ้าสาง… ข้าเลยวิ่งมาทุกคืน ไม่เคยทันเลยสักคืน","เขาคงโกรธข้ามาก"],o:"หลวงพ่อเล่าว่ามีแม่เฒ่าคนหนึ่ง ทำบุญให้คนรักที่มาไม่ถึง ทุกวันพระจนสิ้นอายุ",z:["……เขารอข้าอยู่เหรอ ไม่ได้โกรธเหรอ","ฮี้… ข้าไม่ต้องวิ่งแล้วใช่ไหม"]},
  phiphong:{who:"ผีโพง",a:["แสงนี่ข้าไม่ได้เอาไว้หลอกใคร ข้าหาของ… แหวนแต่งงานข้าตกในคูน้ำข้างค่ายนี่แหละ","ข้าส่องหามาหลายสิบปีแล้ว"],o:"พรุ่งนี้ทั้งค่ายจะช่วยกันลงไปหาให้",z:["ฟุดฟิด… นี่ไม่ได้ร้องไห้นะ จมูกข้ามันเป็นแบบนี้เอง","ทองยังสีเดิมเลย… ขอบใจนะ ข้าส่องไฟหาของให้พวกเจ้าบ้างดีกว่า"]}};
 function gnFree(k,done){const S=gnSt(G),X=GN_KNOT[k],n=t=>({n:"npc",who:X.who,t});S.fr[k]=G.season||1;S.merit=clamp(S.merit+6,0,GH_MAX);S.tb=clamp((S.tb||0)+2,0,ghCap(G));gnPlan(G);save();
-  ghPlay([N(`${X.who}ไม่ได้หนีไปเหมือนทุกครั้ง แต่นั่งลงข้างเวที`),MY("ยังห่วงอะไรอยู่เหรอ"),...X.a.map(n),{choice:[{t:X.o,then:[]},{t:"พนมมือ แล้วแผ่เมตตาให้",then:[N("คุณพนมมือ นางตานีพนมตาม ใต้ต้นไทรเงียบสนิทเป็นครั้งแรก")]}]},...X.z.map(n),TN("เจ้านี่… ไล่ผีไม่เป็นหรอก เจ้าเป็นแต่ชวนผีมาอยู่ด้วย","shy"),
-    N(`${X.who}เลิกหลอกคนแล้ว ไปเปิดแผงในตลาดผีตีสามแทน · บุญค่าย +6`)],done,{bg:"ghost_banyan",look:"casual"});}
+  ghPlay([N(`${X.who}ไม่ได้หนีไปเหมือนทุกครั้ง แต่นั่งลงข้างเวที`),MY("ยังห่วงอะไรอยู่เหรอ"),...X.a.map(n),{choice:[{t:X.o,then:[]},{t:"พนมมือ แล้วแผ่เมตตาให้",then:[N("คุณพนมมือ นางตานีพนมตาม ทั้งดงกล้วยเงียบสนิทเป็นครั้งแรก")]}]},...X.z.map(n),TN("เจ้านี่… ไล่ผีไม่เป็นหรอก เจ้าเป็นแต่ชวนผีมาอยู่ด้วย","shy"),
+    N(`${X.who}เลิกหลอกคนแล้ว ไปเปิดแผงในตลาดผีตีสามแทน · บุญค่าย +6`)],done,{bg:"dream",look:"casual"});}
 
 /* ---------- the big one, once a year, the night Lent ends ---------- */
 const GN_BOSS=[["krahang","mabong","กระหังเฒ่าแห่งลานวัด","ข้าบินวนวัดนี้มาก่อนพ่อของปู่เจ้าจะเกิดเสียอีก"],["mabong","krasue","ม้าบ้องตาแดง","เสียงกีบข้าดังไปเจ็ดหมู่บ้าน เจ้าหนีไปไหนไม่พ้นหรอก"],["krasue","phiphong","กระสือพันปี","ข้าลอยอยู่เหนือยอดเจดีย์ตั้งแต่ยังไม่มีเจดีย์"],["phiphong","krahang","ผีโพงไฟท่วมทุ่ง","คืนนี้ทั้งทุ่งจะสว่างด้วยจมูกข้าเอง"]];
@@ -1116,5 +1116,23 @@ EVENTS.push(
   C("……เย็นนี้ครูจะเอาน้ำแดงไปไหว้ด้วยอีกแก้ว ฝากบอกเขาว่าครูขอบใจที่ช่วยดูแลค่าย"),
   N("คืนนั้น ที่ศาลมีน้ำแดงสองแก้ว แก้วหนึ่งของคุณ อีกแก้วมีกระดาษเขียนลายมือหวัด ๆ ว่า “จากแดง”"),
   TN("ครูเจ้ารู้มาตลอดเลยเหรอ……","shy"),TN("น่าอายที่สุดในรอบร้อยปี! …แต่น้ำแดงอร่อยนะ","smile"),TSEND(6)]});
-try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
+/* v1.91.595 (Man: "the ghosts' lines after a fight" — a krahang was talking about his mother watching the live stream): every ghost has its own parting words, in the bubble over the ring.
+   chief = the last one of a procession · big_* = the once-a-year ones. The green banana grove (bg_dream) is the ordinary ghosts' ring, the red ones only for these two. */
+const GH_BUB={
+ krasue:{lose:["ผมข้าพันเชือกเวทีแล้ว! ใครก็ได้ช่วยแกะที","ข้ามีแต่หัวนะ โดนตรงไหนก็โดนหน้าข้าหมด!","ยอมแล้ว ๆ ข้าไม่มีมือไหว้ ขอผงกหัวแทนนะ","แสงข้าดับแล้ว… ขอยืมไฟฉายกลับบ้านหน่อยสิ","แพ้แล้วหิว ในครัวค่ายนี้เหลืออะไรกินบ้างไหม"],win:["คิก… คิก… ข้าไม่มีหมัดสักข้าง ยังชนะเจ้าเลย","เตะสูงแค่ไหนก็ไม่ถึงข้าหรอก คิก ๆ","ชนะแล้วขอกินข้าวก่อนนะ ครัวอยู่ทางไหน","อย่าเพิ่งเปิดไฟนะ ข้ากำลังเรืองแสงสวย ๆ อยู่เลย"],draw:["เสมอเหรอ… งั้นข้าลอยรอตรงนี้แหละ คืนหน้ามาใหม่"]},
+ krahang:{lose:["กระด้งข้าทะลุแล้ว! คืนนี้ข้าจะบินกลับยังไงล่ะ","เจ้าของกระด้งรู้เข้าว่ามันขาด ข้าตายอีกรอบแน่","พึ่บ… พั่บ… โอ๊ย ปีกเคล็ด มียาหม่องไหม","ลมแรงต่างหาก! ข้าเสียหลักเอง ไม่เกี่ยวกับเจ้า","สากข้าหล่นไว้ตรงไหนนะ… ขอเก็บของก่อน เดี๋ยวบินไปเอง"],win:["พึ่บพั่บ! ยังไม่ทันเห็นข้าลงจากหลังคาเลยละสิ","ข้ามีแค่กระด้งสองใบกับสากหนึ่งอัน ยังชนะเจ้าได้","ชนะแล้ว! คืนนี้ข้าจะบินโชว์รอบหลังคาค่ายให้ดู","ใครมีข้าวให้ฝัดบ้าง ข้าอารมณ์ดี จะฝัดให้ฟรี"],draw:["เสมอ… งั้นใครขึ้นถึงหลังคาก่อนเป็นฝ่ายชนะ ตกลงไหม"]},
+ mabong:{lose:["ฮี้… ขาข้าอ่อนหมดแล้ว ครบทั้งสี่ขาเลย","เกือกข้าหลุดไปข้างหนึ่ง ไม่งั้นข้าไม่แพ้หรอก!","ฮี้! ข้าแค่วิ่งเลยเวที ไม่ได้ตกเวทีนะ","แพ้ก็ได้ แต่ถ้าแข่งวิ่ง เจ้าไม่มีทางทันข้า","ขอหญ้าสักกำ… เอ๊ย ขอน้ำสักแก้ว"],win:["ฮี้ฮี้! เห็นแต่ฝุ่นข้าละสิ","กีบเดียวก็พอแล้ว อีกสามข้างข้ายังไม่ได้ใช้เลย","ไปหัดวิ่งมาก่อนนะ แล้วค่อยมาชกกับม้า","แผงคอข้ายังไม่ยุ่งเลย ดูสิ ฮี้!"],draw:["ฮี้… เสมอ งั้นวิ่งรอบค่ายตัดสินกันไหม"]},
+ phiphong:{lose:["ฟุดฟิด… จมูกข้า! เจ้าไปโดนสวิตช์ไฟเข้าแล้ว!","ใครเปิดพัดลมไล่กลิ่นข้า! แบบนี้ไม่ยุติธรรม!","แพ้ก็ได้ แต่ขอปลาร้ากลับบ้านสักถ้วยนะ","เจ้ากลั้นหายใจชกทั้งไฟต์เลยเหรอ… ข้าน้อยใจนะ","ขอกินกบสักตัวก่อนได้ไหม เดี๋ยวข้าลุกเอง"],win:["ฟุดฟิด… แสบตาละสิ คราวหน้าใส่แว่นกันแดดมานะ","ได้กลิ่นข้าก็มึนแล้วใช่ไหม ข้ายังไม่ได้ออกแรงเลย","ชนะแล้ว! ตักปลาร้ามาฉลองเร็ว!","ไฟข้าสว่างกว่าไฟเวทีอีก เห็นไหม"],draw:["เสมอ… ฟุดฟิด งั้นแบ่งปลาร้ากันคนละครึ่ง"]},
+ chief:{lose:["ถอยก่อน! ทั้งขบวนถอยก่อน!","เป็นหัวโจกมาร้อยปี เพิ่งแพ้ต่อหน้าลูกน้องก็คืนนี้"],win:["เห็นไหมลูกน้อง เจ้าที่ค่ายนี้ก็แค่นี้เอง","ไปพวกเรา คืนนี้หลอกได้ทั้งค่าย!"],draw:["เสมอ… ใครเอาไปเล่าต่อ ข้าไล่ออกจากขบวน"]},
+ big_krahang:{lose:["ข้าบินวนวัดนี้มาหลายร้อยปี ไม่เคยร่วงลงพื้นสักครั้ง… จนถึงคืนนี้"],win:["เงยหน้าดูดี ๆ นั่นไม่ใช่เมฆ นั่นปีกข้า"]},
+ big_mabong:{lose:["เสียงกีบข้าเงียบลงแล้ว… คืนนี้เจ็ดหมู่บ้านคงได้นอนเต็มตา"],win:["วิ่งสิ… ข้าให้เจ้าออกตัวก่อน"]},
+ big_krasue:{lose:["พันปีมานี้ ข้าเพิ่งเคยเจ็บก็คืนนี้…"],win:["อย่าหลับตานะ… ข้าอยู่ตรงนั้นพอดี"]},
+ big_phiphong:{lose:["ไฟทั้งทุ่งดับหมดแล้ว… ไม่เคยมีใครทำได้มาก่อน"],win:["เห็นแสงกลางทุ่งเมื่อไหร่ อย่าเดินตาม… นั่นข้าเอง"]},
+ big:{draw:["ยังไม่จบ… ข้ารอได้อีกร้อยปี"]},
+ tani:{lose:["สไบข้ายับหมดแล้ว! เจ้าต้องรีดให้ข้าด้วย","ผมข้ายุ่งหมด! ใครสอนให้เจ้าชกแบบนี้"],win:["ฮิ ๆ แค่กาบกล้วยใบเดียวเอง","ตื่นแล้วอย่าลืมไปขอโทษต้นกล้วยข้าด้วยล่ะ"],draw:["เสมอเหรอ… งั้นคืนนี้ต่างคนต่างนอน"]},
+ morphi:{lose:["เดี๋ยว ๆ ๆ ขอข้าเปิดตำราดูก่อน!","คาถาข้าท่องผิดไปคำเดียวเอง!","ผ้าขาวม้าข้าจะหลุดแล้ว หยุดก่อน ๆ!"],win:["เห็นไหม! น้ำมนต์เจ็ดวัดของจริง!","ข้าชนะแล้ว! …ข้าชนะจริง ๆ ใช่ไหม"],draw:["เสมอเหรอ… งั้นค่าครูคิดครึ่งเดียวก็แล้วกัน"]}};
+{const _p=postBubble,last={};postBubble=function(op,res,seed){if(op&&op.grp==="ghost"){const big=op.gn&&op.gn.k2,k=big?"big_"+op.kind:/^boss_/.test(op.sprite||"")?"chief":op.kind,L=(GH_BUB[k]||{})[res]||(big?GH_BUB.big[res]:null);
+  if(L){let i=Math.abs(seed|0)%L.length;if(L.length>1&&last[k+res]===i)i=(i+1)%L.length;last[k+res]=i;return L[i];}}return _p.apply(this,arguments);};}
+
+try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,GH_BUB,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
 })();
