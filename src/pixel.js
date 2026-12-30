@@ -479,9 +479,9 @@ function campYard(ctx,G,t,S,P,L){
   const bubble=[];const bi=Math.floor(t/2600);const who=n&&!L.empty?Math.floor(mulberry32(bi*31)()*n):-1;
   /* v1.91.380 (Man: "don't the students go home at night?"): they file out through the gate at sunset, two wait by the gate for a lift at night,
      and they walk back in at dawn. Fighters, the coach and the pets stay. */
-  const mood=L.mood||"day",ph=L.phase||0,POS={s:[]},GATE=[-14,158],late=Math.min(2,n);
+  const mood=L.mood||"day",ph=L.phase||0,POS={s:[]},GATE=[-14,158],late=Math.min(typeof nfOn==="function"&&nfOn()&&!L.lineup&&!L.area?6:2,n);
   for(let i=0;i<n;i++){const look2=CHIBI.random(srng);if(L.two){if(mood==="night"||L.shelter){if(L.area)continue;}else if((n>=5&&i%4===3)!==!!L.area)continue;}
-    if(mood==="night"){if(i<n-late)continue;const j=i-(n-late),K=L.fbKey==="art"&&typeof tcKid==="function"?tcKid(t,j):null,x=K?K.x:10+j*13,y=K?K.y:140+j*2;chib(look2,"s"+i,x,y,.72,!!K&&K.flip,Math.floor(t/(K&&K.mv?110:700)+j)%2);POS.s.push([x+9,y-2]);continue;}
+    if(mood==="night"){if(i<n-late)continue;const j=i-(n-late),FW=typeof nfKids==="function"&&!L.lineup?nfKids(j,t):null;if(FW){chib(look2,"s"+i,FW.x,FW.y,.72,j%2===1,FW.dy);POS.s.push([FW.x+9,FW.y-2]);if(i===who)bubble.push([FW.x+9,FW.y-2]);continue;}if(j<late-2)continue;const K=L.fbKey==="art"&&typeof tcKid==="function"?tcKid(t,j-Math.max(0,late-2)):null,x=K?K.x:10+(j-Math.max(0,late-2))*13,y=K?K.y:140+(j-Math.max(0,late-2))*2;chib(look2,"s"+i,x,y,.72,!!K&&K.flip,Math.floor(t/(K&&K.mv?110:700)+j)%2);POS.s.push([x+9,y-2]);continue;}
     let x,y,flip=false,dy;
     if(i%3===0&&!L.area){const jab=Math.floor(t/220+i)%4;x=L.drill[0]+(i/3)*L.drill[1]+(jab===1?2:0);y=L.drill[2];dy=jab%2;}
     else{const w=wander(900+i,t+i*700,L.stu,3600+i*260);x=w.x;y=w.y;flip=w.flip;dy=w.moving?Math.floor(t/120)%2:Math.floor(t/500+i)%2;}
@@ -495,7 +495,7 @@ function campYard(ctx,G,t,S,P,L){
   const cst=L.two?cbStay(L,2,t-hl("c")):[1,null];if(cst&&cst[0]<1){cw.x=cbX(L,cw.x,cst[0]);cw.flip=cst[1];cw.moving=true;}
   if(cst)POS.c=[cw.x+10,cw.y-12];
   if(G.noCoach||!cst){}/* a branch camp: Kru Daeng stays home */
-  else if(csh.complete&&csh.naturalWidth){const row=L.lineup?5:cw.moving?2:[0,1,3,1,4][Math.floor((t+700)/2600)%5],fr=Math.floor(t/(row===0||row===5?260:160))%4,fy=cw.y+27;
+  else if(csh.complete&&csh.naturalWidth){const row=L.lineup||!cw.moving&&mood==="night"&&typeof nfCheer==="function"&&nfCheer(t)?5:cw.moving?2:[0,1,3,1,4][Math.floor((t+700)/2600)%5],fr=Math.floor(t/(row===0||row===5?260:160))%4,fy=cw.y+27;
     D.push({y:fy,f:()=>{ctx.imageSmoothingEnabled=true;drawFrame(ctx,csh,row,fr,(cw.x+10+cl[0])*S,(fy-cl[1])*S,44*S,cw.flip);mask(csh,row,fr,(cw.x+10+cl[0])*S,(fy-cl[1])*S,44*S,cw.flip);}});}
   else chib(COACH_LOOK,"coach",cw.x,cw.y,.85,cw.flip,cw.moving?Math.floor(t/140)%2:Math.floor(t/500)%2);
   // v1.23: hired trainers walk the yard with their own pixel sprites
@@ -532,7 +532,7 @@ function campYard(ctx,G,t,S,P,L){
     else if(GP&&GP.tc&&GP.near(p.f.id)){const m=tcNear(GP,p.f.id,fbStore(L)[p.f.id],t);x=m.x;y=m.y;flip=m.flip;row=m.row;fr=m.fr;} /* v1.91.578: tanichase.js */
     else{const m=campMove(G,p,t,L,POS,PPL,mood);x=m.x;y=m.y;flip=m.flip;row=m.row;fr=m.fr;}
     POS[p.f.id]=[x,y-40];if(GP&&GP.tc&&GP.fz.includes(p.f.id))POS["F"+GP.fz.indexOf(p.f.id)]=[x,y-40];
-    const f=p.f,hop=L.cheer&&!L.lineup&&(L.cheer.hop||!L.cheer.g)?Math.abs(Math.sin(t/160+p.pi))*6:typeof ctHop==="function"&&!L.lineup?ctHop(f.id,t):0,rr=hop?"win":row;D.push({y,f:()=>{ctx.imageSmoothingEnabled=true;const sh=sheetFor(f);drawFrame(ctx,sh,ROW[rr],fr,x*S,(y-hop)*S,46*S*ringK(f),flip);mask(sh,ROW[rr],fr,x*S,(y-hop)*S,46*S*ringK(f),flip);}});}
+    const f=p.f,hop=L.cheer&&!L.lineup&&(L.cheer.hop||!L.cheer.g)?Math.abs(Math.sin(t/160+p.pi))*6:typeof ctHop==="function"&&!L.lineup?ctHop(f.id,t)||(mood==="night"&&typeof nfHop==="function"?nfHop(f.id,t):0):0,rr=hop?"win":row;D.push({y,f:()=>{ctx.imageSmoothingEnabled=true;const sh=sheetFor(f);drawFrame(ctx,sh,ROW[rr],fr,x*S,(y-hop)*S,46*S*ringK(f),flip);mask(sh,ROW[rr],fr,x*S,(y-hop)*S,46*S*ringK(f),flip);}});}
   if(typeof CT!=="undefined"&&!L.lineup&&ctx.canvas.dataset&&ctx.canvas.dataset.act==="campmenu")CT.pos=POS; /* v1.91.561: tap somebody in the camp picture (micro.js) */
   // birds cross the sky now and then
   {const bt=(t%14000)/14000;if(bt<.5){const bxp=-10+bt*2*340;for(let k=0;k<3;k++){const yy=26+k*5+Math.sin(t/200+k)*2,wing=Math.floor(t/160+k)%2;P(bxp-k*9,yy,2,1,"#1b1230");P(bxp-k*9-2,yy-wing,2,1,"#1b1230");P(bxp-k*9+2,yy-wing,2,1,"#1b1230");}}}
@@ -816,14 +816,14 @@ function talkPick(G,POS,mood,L){
   if((G.cash||0)<3000)pools.push(CTALK_BROKE);
   if(hurt)pools.push(CTALK_HURT);
   if(POS.t)pools.push(CTALK_TANIP);pools.push(mood==="night"?CTALK_PETN:CTALK_PET);if(POS.R0&&POS.R1)pools.push(CTALK_RING,CTALK_RING);pools.push(CTALK_MGR);if(typeof CTALK_AFTER!=="undefined"){const af=CTALK_AFTER.filter(x=>{try{return x.need(G)}catch(e){return false}}).map(x=>x.sk);if(af.length)pools.push(af,af);}if(mood!=="night")pools.push(CTALK_TEACH);if(typeof ctalkRG==="function")try{pools.push(...ctalkRG(G,mood));}catch(e){}
-  const base=mood==="night"?CTALK_NIGHT:CTALK_DAY;
+  const base=mood==="night"?CTALK_NIGHT:CTALK_DAY,NFT=typeof nfTalk==="function"&&nfTalk(mood);if(NFT){pools.length=0;pools.push(NFT);} /* v1.91.616: fireworks are all they talk about */
   /* v1.91.380 (Man: "watch the positions — when they're far apart the scene gets confusing"): everyone in a skit must stand close together;
      a student line goes to the student nearest the others */
   const near=sk=>{const pts=sk.filter(([sp])=>sp!=="s").map(([sp])=>talkAt(POS,sp,hurt)).filter(Boolean);if(!pts.length)return true;
     const lim=sk[0][0]==="t"?150:105;for(const a of pts)for(const b of pts)if(Math.abs(a[0]-b[0])>lim||Math.abs(a[1]-b[1])>60)return false;
     if(sk.some(([sp])=>sp==="s"))return (POS.s||[]).some(q=>pts.every(a=>Math.abs(a[0]-q[0])<lim&&Math.abs(a[1]-q[1])<60));return true;};
   const ok=sk=>sk.every(([sp])=>talkHas(POS,G,sp,hurt))&&!CTALK.hist.includes(sk)&&near(sk);
-  let cand=[];if(pools.length&&(POS.t||Math.random()<.55)){for(const P of pools)cand=cand.concat(P.filter(ok));}
+  let cand=[];if(pools.length&&(NFT||POS.t||Math.random()<.55)){for(const P of pools)cand=cand.concat(P.filter(ok));}
   if(!cand.length)cand=base.filter(ok);if(!cand.length)cand=CTALK_DAY.filter(ok);if(!cand.length)return null;
   const sk=cand[Math.floor(Math.random()*cand.length)];CTALK.hist.push(sk);if(CTALK.hist.length>8)CTALK.hist.shift();
   const pts=sk.filter(([sp])=>sp!=="s").map(([sp])=>talkAt(POS,sp,hurt)).filter(Boolean),cx=pts.length?pts.reduce((a,q)=>a+q[0],0)/pts.length:160;

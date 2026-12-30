@@ -33686,3 +33686,186 @@ Object.assign(EVP,{vote:{on:G=>votCan(G)&&lbLive()&&["open","hide"].includes(vot
 /* the countdown runs without drawing the page again; after the end the result is fetched once, so the popup knows it */
 setInterval(()=>{try{const c=document.querySelector(".vot-cd");if(c){const t=votLeft();if(c.textContent!==t)c.textContent=t;}if(document.visibilityState==="visible"&&typeof G!=="undefined"&&G&&votPh()==="over"&&!(votGet()||{win:1}).win&&!UI.fight)votAsk();votPaint();}catch(e){}},1000);
 
+/* ================= v1.91.616 (Man, 31 Dec 2026, 01:09): "from New Year's Day to 30 January, fireworks over the camp at night, and everybody excited about them" =================
+   Every January, by itself. The first three nights are the big ones, the first week is full, after that two short shows a night, so it stays something to look up for.
+   The shells are worked out from the clock alone, so both yards and the camp card show the same sky; they go off behind the hills and light the camp up for a moment.
+   People leave what they are doing and come out to watch, hop when a big one opens, and talk about it. Fah does not care for a whole sky going off at once: she stands close to somebody and never hops at the finale.
+   A tap on the night sky sends one up. pixel.js and campart.js ask nfSky, nfHop, nfTalk and nfKids; nothing runs outside January. */
+const NF_TO=30;
+const nfDay=()=>{const d=hnTh();return d.getUTCMonth()===0&&d.getUTCDate()<=NF_TO?d.getUTCDate():0;};
+let nfD=0,nfDt=-1e9;const nfOn=()=>{const n=performance.now();if(n-nfDt>4000){nfDt=n;nfD=nfDay();}return nfD;};
+/* when in the night: [from, to, how thick 0..1]; 1 = a finale */
+const NF_SHOW={big:[[.06,.3,.6],[.3,.4,1],[.46,.72,.6],[.72,.94,1]],week:[[.07,.24,.55],[.24,.32,1],[.44,.58,.5],[.7,.8,.6],[.8,.92,1]],rest:[[.14,.24,.5],[.24,.29,1],[.62,.7,.5],[.7,.76,.9]]};
+const nfThick=ph=>{const d=nfOn();if(!d)return 0;for(const [a,b,k] of NF_SHOW[d<=3?"big":d<=7?"week":"rest"])if(ph>=a&&ph<b)return k;return 0;};
+let nfNow=0,nfSeen=-1e9; /* what the camp picture is showing at this moment */
+const nfLive=()=>nfNow>0&&performance.now()-nfSeen<600;
+const NF_C=[["#ffc928","#fff3b0"],["#ff4f8b","#ffc4da"],["#3fc0ff","#d0f2ff"],["#6bec5e","#e0ffd0"],["#b478ff","#ead6ff"],["#ff7a2e","#ffdca0"],["#ff4a4a","#ffd9a0"]],NF_K=["round","round","ring","willow","round","heart","double","round"];
+const NF_TAP=[];
+/* one shell: e = ms since it left the ground. Little squares on the picture's own grid */
+function nfShell(ctx,S,s,e,LIGHTS){const UPT=820,q=(X,Y,z,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(X*2)/2*S,Math.round(Y*2)/2*S,z*S,z*S);};
+ if(e<UPT){const u=e/UPT,y=84+(s.y-84)*(1-Math.pow(1-u,2)),x=s.x+(1-u)*s.d;ctx.globalAlpha=1;q(x,y,1,"#fff6d0");ctx.globalAlpha=.55;q(x+(1-u)*.4,y+2,1,"#ffb347");ctx.globalAlpha=.25;q(x+(1-u)*.8,y+4.5,1,"#ff8a3a");return;}
+ const wl=s.k==="willow",T=wl?2300:1500,u=(e-UPT)/T;if(u>=1)return;const R=s.r*(1-Math.pow(1-Math.min(1,u*1.25),3)),g=u*u*(wl?17:7),fl=u<.09?1-u/.09:0,al=1-Math.pow(u,2.2);
+ if(LIGHTS)LIGHTS.push([s.x,s.y+g*.6,s.r*1.8+6,2.4*Math.min(1,al*2.2)+fl],[s.x,98,96,.4*(1-u)*(1-u)+fl*.3]);
+ if(fl>0){ctx.globalAlpha=fl;q(s.x-2,s.y-2,4,"#ffffff");}
+ const pt=(a,k,z,c,b)=>{ctx.globalAlpha=al*(b||1);q(s.x+Math.cos(a)*R*k,s.y+Math.sin(a)*R*k*.96+g,z,c);},tw=i=>u>.55&&(Math.floor(e/90)+i)%3===0;
+ if(s.k==="heart"){for(let i=0;i<26;i++){const a=i/26*6.2832,hx=16*Math.pow(Math.sin(a),3)/16,hy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16;if(tw(i))continue;ctx.globalAlpha=al;q(s.x+hx*R,s.y+hy*R+g,u<.55?2:1.5,i%4?s.c[0]:s.c[1]);ctx.globalAlpha=al*.8;q(s.x+hx*R*.66,s.y+hy*R*.66+g,1,s.c[0]);}return;}
+ const n=s.k==="ring"?24:wl?18:22;for(let i=0;i<n;i++){const a=i/n*6.2832+s.a;if(tw(i))continue;if(wl){for(let j=0;j<4;j++){const v=Math.max(0,u-j*.05),r=s.r*(1-Math.pow(1-Math.min(1,v*1.25),3)),gg=v*v*17;ctx.globalAlpha=al*(1-j*.24);q(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r*.8+gg,j?1:1.5,j?"#ffb03a":"#ffe48a");}continue;}
+  pt(a,1,u<.45?2:u<.75?1.5:1,i%3?s.c[0]:s.c[1]);if(u>.08&&u<.7)pt(a,.86,1,s.c[0],.6);/* a short tail */if(s.k!=="ring"){pt(a+.14,.64,u<.5?1.5:1,s.k==="double"?s.c2:s.c[0],.95);if(i%2)pt(a+.07,.34,1,s.c[1],.9);}else if(i%2)pt(a,.42,1.5,s.c[1],.9);}}
+/* which shells are in the air at t; the same answer for every canvas */
+function nfList(t,k){const GAP=230,L=[],n=Math.floor(t/GAP);for(let i=0;i<14;i++){const m=n-i,r=mulberry32((m*7919+13)>>>0),p=k>=1?.74:k*.4;if(r()>p)continue;const h=r()<.5?98+r()*98:176+r()*134;L.push([{x:h,y:15+r()*26,d:(r()-.5)*14,r:14+r()*(k>=1?13:9),a:r()*6.28,k:NF_K[Math.floor(r()*NF_K.length)],c:NF_C[Math.floor(r()*NF_C.length)],c2:NF_C[Math.floor(r()*NF_C.length)][0]},t-m*GAP]);}return L;}
+function nfSky(ctx,S,t,LIGHTS,main){const calm=typeof ffCalm==="function"&&ffCalm(),k=nfThick(campPhase());if(main){nfSeen=performance.now();if(k>0&&!nfNow)nfGather();nfNow=k;}
+ if(!k&&!NF_TAP.length)return;ctx.save();
+ if(k&&calm){nfList(6000,.6).slice(0,4).forEach(([s],i)=>nfShell(ctx,S,s,1250,LIGHTS));}
+ else if(k)for(const [s,e] of nfList(t,k)){nfShell(ctx,S,s,e,LIGHTS);if(main&&e>=820&&e<900)nfBoom(s,k);}
+ for(let i=NF_TAP.length-1;i>=0;i--){const q=NF_TAP[i],e=performance.now()-q.t;if(e>3200)NF_TAP.splice(i,1);else nfShell(ctx,S,q,calm?1250:e+380,LIGHTS);}
+ ctx.globalAlpha=1;ctx.restore();}
+/* far-off thumps: never more than one in 1.6 s, only on the home page with nothing open */
+FXN.nfboom=(D,t)=>{SV.n(D,t,"lowpass",210,.8,.13,.42);SV.o(D,t,"sine",74,.09,.01,.34,38);SV.n(D,t+.09,"highpass",5200,.5,.012,.5);};
+let nfBt=0,nfBig=-1e9;function nfBoom(s,k){const n=performance.now();if(s.r>17)nfBig=Math.max(nfBig,n);if(n-nfBt<1600||UI.modal||UI.scene||UI.fight||UI.tab!=="home")return;nfBt=n;try{AU.sfx("nfboom");}catch(e){}}
+/* the first shell: whoever is not in the ring stops and comes */
+function nfGather(){for(const S of [CAMP_FB]){const t=performance.now();for(const id in S){const q=S[id];if(q&&q.act&&q.act!=="ring"&&q.act!=="go"&&q.act!=="sky"&&q.end>t+1600)q.end=t+300+hashStr(id)%1300;}}}
+{const _c=fbChoose;fbChoose=function(G,p,t,L,POS,PPL,st,mood){if(mood!=="night"||L.shelter||!nfLive()||L.fbKey!=="art"||Math.random()>.85||p.f.injury)return _c.apply(this,arguments);
+ const X=L.area?[86,150,128,16]:[122,166,138,24],FB=fbStore(L),mates=PPL.filter(q=>q.f.id!==p.f.id&&FB[q.f.id]&&FB[q.f.id].act==="sky"&&FB[q.f.id].at);
+ st.act="sky";st.end=t+12000+Math.random()*9000;st.onTrack=false;st.with=null;st.here=false;
+ /* Fah goes and stands next to somebody */
+ if(p.f.id==="fah"&&mates.length){const m=FB[mates[Math.floor(Math.random()*mates.length)].f.id].at;st.at=[Math.max(20,m[0]-15),m[1]+1];return;}
+ let b=null,bd=-1;for(let i=0;i<6;i++){const c=[X[0]+Math.random()*X[1],X[2]+Math.random()*X[3]],d=mates.reduce((a,q)=>Math.min(a,Math.abs(FB[q.f.id].at[0]-c[0])+Math.abs(FB[q.f.id].at[1]-c[1])),99);if(d>bd){bd=d;b=c;}}st.at=b;};}
+/* hop: a second after a big one opens; everybody has her own moment. Ploy only when nobody could notice */
+function nfHop(id,t){if(!nfLive()||ffCalm()||id==="fah"&&nfNow>=1)return 0;const q=CAMP_FB[id];if(q&&!(q.act==="sky"&&q.here))return 0;const P=id==="ploy"?9000:nfNow>=1?2100:3600,k=(t+hashStr(id)%5000)%P;return k<720?Math.abs(Math.sin(k/720*Math.PI*2))*(id==="ploy"?2.5:6):0;}
+const nfCheer=t=>nfLive()&&(t%9000)<2600;
+/* the little ones stay up on these nights: where the j-th child stands, or null */
+function nfKids(j,t){if(!nfOn())return null;const x=[38,60,82,104,48,71][j%6]+(j>5?9:0),y=[136,143,138,145,153,155][j%6],h=ffCalm()||!nfLive()?0:Math.abs(Math.sin(t/150+j*1.7))*(((t+j*700)%2600)<1300?5:0);return {x,y:y-h,dy:Math.floor(t/(nfLive()?160:600)+j)%2};}
+const NF_SAY=["พลุ!","โห!","อีก!","สวยจัง!","ดูนั่น!","หัวใจ!","ใหญ่มาก!","ปุ้ง!"];
+const CTALK_NF=[
+ [["k","โห!! ดอกนั้นใหญ่กว่าเวทีเราอีก!"],["c","อย่าคิดกระโดดเตะเชียว"]],
+ [["m","ดอกชมพูนั่น เหมือนขนมถ้วยฟูเลยค่ะ~"],["k","หิวเลย!"]],
+ [["r","แสงมาก่อนเสียงสองวินาที ไกลราวเจ็ดร้อยเมตรค่ะ"],["f","ดูเฉย ๆ ไม่เป็นเหรอ!"]],
+ [["f","ฟ้าไม่ได้ปิดหูนะ! แค่จัดผม"],["p","…ยืนข้างพี่ก็ได้"]],
+ [["p","…สวยดี"],["k","พี่พลอยยิ้ม! หนูเห็นนะคะ!"],["p","แสงมันแยงตา"]],
+ [["s","ครูครับ! พลุ! พลุ!"],["c","เห็นแล้ว ครูตาไม่บอด"]],
+ [["c","พลุมันสวยเพราะทุ่มหมดตัวในทีเดียว"],["r","แผนแบบนั้น หมดแรงยกแรกค่ะ"]],
+ [["m","ขอพรได้ไหมคะ"],["r","ขอพรใช้กับดาวตกค่ะ"],["m","งั้นขอสองรอบเลย~"]],
+ [["k","ลูกต่อไป สีแดงแน่ ๆ!"],["f","สีทองต่างหาก!"],["p","…เขียว"]],
+ [["d","(มุดใต้เวที)"],["m","ไม่เป็นไรนะ มะลิอยู่นี่"]],
+ [["s","เมื่อกี้หัวใจ! เห็นไหม!"]],
+ [["f","ดังพร้อมกันหมดเลย …ใครก็ได้ จับแขนเสื้อฟ้าไว้ที"],["m","จับแล้วค่ะ~"]],
+ [["f","มา! ฟ้าจุดเองก็ได้ ถ้ารู้ว่าจะดังตอนไหน"],["c","ไม่ต้อง! ยืนดูเฉย ๆ"]],
+ [["k","ผู้จัดการ แตะท้องฟ้าดูสิคะ!"]],
+ [["r","คืนนี้นับได้สามสิบเจ็ดดอกแล้วค่ะ"],["k","ริน หายใจบ้างก็ได้นะ!"]],
+ [["p","เสียงเหมือนตอนเตะเป้าเลย"],["c","งั้นพรุ่งนี้เตะให้ดังเท่านี้"]],
+ [["t","สมัยข้ามีแค่ตะเกียง …อันนี้ดีกว่า"]],
+ [["b","กล้องอยู่ในห้อง …ช่างเถอะ ดูด้วยตาก็พอ"]],
+ [["B","งามแต๊ ๆ เจ้า!"],["k","ใบบัวโดดสูงกว่าพลุอีก!"]],
+ [["T","โอ้ย งามหลาย! ขอเบิ่งอีกดอก!"]],
+ [["A","No camera tonight. ขอดูเองค่ะ"]],
+ [["C","ที่ทะเล เห็นสองดอก ในน้ำอีกดอก"]]];
+const CTALK_NF1=[[["k","สวัสดีปีใหม่ค่าาา!"],["s","สวัสดีปีใหม่!"]],[["m","ปีใหม่แล้วค่ะ! ใครยังไม่ได้กอดมะลิบ้าง~"],["f","คิวยาวขนาดนี้เลย!?"]],[["c","ปีใหม่ ขอให้ทุกคนไม่เจ็บ"],["r","ฉันจดเป็นเป้าหมายข้อหนึ่งแล้วค่ะ"]]];
+const CTALK_NFP=[[["p","วันเกิดปีนี้ …มีพลุให้ด้วย"],["c","ใครจุดก็ไม่รู้ ครูไม่เกี่ยว"]]];
+const nfTalk=mood=>mood==="night"&&nfLive()?CTALK_NF.concat(nfOn()<=3?[...CTALK_NF1,...CTALK_NF1]:[],nfOn()===1?[...CTALK_NFP,...CTALK_NFP]:[]):null;
+const NF_W={kati:["โห ดูนั่น!","อีกลูก!"],mali:["สวยจังเลย~","ว้าว!"],rin:["ดอกที่สามสิบแปด","สวยค่ะ …ไม่ต้องคำนวณ"],ploy:["…อืม สวย"],fah:["ฟ้าไม่ได้ตกใจ!","ยืนตรงนี้แหละ อย่าขยับ"],c:["เออ สวยดี"],d:["โฮ่ง!?"]};
+{const _w=ctWord;ctWord=function(id){const W=nfLive()&&NF_W[id];return W&&Math.random()<.65?W[Math.floor(Math.random()*W.length)]:_w.apply(this,arguments);};}
+/* a tap on the night sky */
+document.addEventListener("click",e=>{const cv=e.target&&e.target.closest&&e.target.closest('canvas.campcv[data-act="campmenu"]');if(!cv||!nfOn()||cv.__caMood!=="night"||UI.modal||UI.scene||UI.campMenu||typeof G==="undefined"||!G)return;
+ const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320,y=(e.clientY-r.top)/r.height*180;if(y>58||x<88)return;e.stopPropagation();e.preventDefault();
+ const n=performance.now();if(NF_TAP.length>7)NF_TAP.shift();NF_TAP.push({t:n,x,y:Math.max(10,Math.min(44,y)),d:(Math.random()-.5)*8,r:16+Math.random()*9,a:Math.random()*6.28,k:NF_K[Math.floor(Math.random()*NF_K.length)],c:NF_C[Math.floor(Math.random()*NF_C.length)],c2:"#ffffff"});nfSeen=n;
+ AU.resume();AU.sfx("hypop");if(typeof buzz==="function")buzz(8);if(!nfTap1){nfTap1=1;try{MTM_STATS.track("nyfw_tap",{day:nfOn()});}catch(x2){}}if(typeof startLoops==="function"&&ffCalm())startLoops();},true);
+let nfTap1=0;
+
+/* ================= v1.91.616 (Man, 31 Dec 2026, 01:09): "on New Year's Day, a recap of everything you have played, fun to look at, in the spirit of Spotify's; and you can open it any time from Settings" =================
+   Ten full-screen pages at the most, a tap goes on. Every number is counted from this save (G.ms, G.cal, G.cards, G.honors); a page with nothing to tell is left out, and nothing is guessed.
+   The last page is one picture to save or share. Opens from the New Year greeting, once by itself in the first week of January (evpop.js), and from Settings whenever wanted. */
+const WR={el:null,L:[],i:0,D:null,t0:0,url:null,from:""};
+const WR_COL={kati:["#d92f45","#8e1428"],mali:["#2f74e0","#123c8c"],rin:["#2f9a55","#12522c"],ploy:["#7a3fd0","#3a1672"],fah:["#d98a12","#7c4304"],prod_B:["#3f6f8e","#17364c"],pailin:["#2f3f9a","#121a52"],baibua:["#d9558f","#80204e"],tabtim:["#c8442a","#701c0c"],alicia:["#2f9ac0","#0f4f6c"],chaba:["#128a7c","#064a44"]};
+const WR_LINE={kati:"ผู้จัดการจำได้ทุกไฟต์เลยเหรอคะ …หนูก็จำได้ค่ะ ทุกครั้งที่คุณยืนอยู่ข้างเวที",mali:"หน้านี้สวยที่สุดเลยค่ะ! มะลิขอเก็บไว้ดูตอนล้างจานนะคะ~",rin:"ฉันตรวจตัวเลขแล้วค่ะ ถูกทุกข้อ …ข้อนี้ด้วย",ploy:"…ดูนานไปแล้ว หน้าถัดไปได้แล้ว",fah:"ก็…ไม่ได้ดีใจหรอกนะ! แค่แคปหน้าจอไว้เฉย ๆ",
+ prod_B:"ที่หนึ่งเหรอ …ไม่เคยมีใครให้ฉันเป็นที่หนึ่งมาก่อน",pailin:"ข้อมูลหน้านี้ถูกต้อง ไม่ต้องตรวจซ้ำ",baibua:"หนูเหรอเจ้า …หนูจะบ่ลบหน้านี้เลยเน้อ",tabtim:"โอ้ย ข้อยเหรอ! มื้อนี้ข้อยเลี้ยงข้าวพี่เอง",alicia:"หน้านี้ไม่ต้องตัดต่อค่ะ ฉันชอบแบบนี้",chaba:"…อืม ดี"};
+/* what kind of manager: each habit against how long the camp has been open; the strongest one wins */
+const WR_TYPE=[["ko","สายบวก","จบเร็ว กลับบ้านเร็ว ครูชอบ","",D=>D.kos/D.weeks/.2,D=>`ชนะน็อก ${D.kos} ครั้ง`],
+ ["love","สายใส่ใจ","จำได้หมดว่าใครชอบกินอะไร ครูยังจำไม่ได้เลย","",D=>(D.talk+D.gifts)/D.weeks/1.3,D=>`คุยและใช้เวลาด้วยกัน ${D.talk} ครั้ง`],
+ ["card","สายสะสม","เห็นบอกว่าใบสุดท้าย มาสิบรอบแล้ว","",D=>D.cards.length/D.weeks/.75,D=>`การ์ดในอัลบั้ม ${D.cards.length} ใบ`],
+ ["train","สายซ้อมหนัก","ตารางพักของครู แขวนไว้ให้ดูเฉย ๆ เรอะ","",D=>D.train/D.weeks/3.2,D=>`ซ้อมไป ${D.train} ครั้ง`],
+ ["deco","สายแต่งค่าย","ซุ้มใหม่ก่อน ค่าไฟทีหลัง ได้เรอะ","",D=>D.deco/D.weeks/45e2,D=>`แต่งค่ายไป ${fmt(D.deco)}`],
+ ["merit","สายบุญ","ใส่บาตรก่อน ค่อยไปใส่คู่ชก ถูกแล้ว","",D=>D.merit/D.weeks/.14,D=>`ทำบุญ ${D.merit} ครั้ง`],
+ ["under","สายล้มยักษ์","ยิ่งเป็นรอง ยิ่งตาวาว ครูใจจะวาย","",D=>D.upsets/D.weeks/.14,D=>`ชนะคู่ที่เก่งกว่า ${D.upsets} ครั้ง`],
+ ["calm","สายใจเย็น","ค่อย ๆ ไป แต่ไม่เคยหยุด ดีที่สุดแล้ว","",()=>.8,D=>`อยู่ด้วยกันมา ${D.weeks} สัปดาห์`]];
+const wrOK=G=>!!G&&!G.casual&&!G.trial&&!G.demo&&!G.noCoach&&gameWeek(G)>=4&&((G.cal||[]).length>0||((G.ms||{}).fights||0)>0);
+const wrYear=()=>{const d=hnTh();return d.getUTCFullYear()-(d.getUTCMonth()===0?1:0);},wrYr=()=>wrYear()+(CUR_LANG==="th"?543:0);
+const wrT=(n,o)=>{try{MTM_STATS.track(n,o||{});}catch(e){}};
+function wrData(G){const M=G.ms||{},C=(G.cal||[]).filter(x=>x&&x.a&&x.res),n=k=>C.filter(x=>x.res===k).length,ko=x=>x.res==="W"&&/KO|น็อก/.test(x.type||""),D={weeks:Math.max(1,gameWeek(G)-1)};
+ D.fights=Math.max(M.fights||0,C.length);D.w=Math.max(M.wins||0,n("W"));D.d=n("D");D.l=Math.max(0,D.fights-D.w-D.d);D.kos=Math.max(M.kos||0,C.filter(ko).length);D.landed=M.landed||0;D.train=M.train||0;D.upsets=M.upsets||0;D.merit=M.merit||0;D.talk=(M.chats||0)+(M.hangs||0);
+ D.earned=Math.round(Math.max(M.earned||0,M.pay||0,C.reduce((s,x)=>s+(+x.pay||0),0)));D.best=C.reduce((a,x)=>(+x.pay||0)>(a?+a.pay:0)?x:a,null);D.honors=(G.honors||[]).length;D.pulls=G.pulls||0;D.deco=G.decorSpent||0;
+ /* who fought most */
+ const F={};for(const x of C){const q=F[x.a]=F[x.a]||{n:0,w:0,k:0};q.n++;if(x.res==="W")q.w++;if(ko(x))q.k++;}for(const id in M.f||{}){const m=M.f[id],q=F[id]=F[id]||{n:0,w:0,k:0};q.n=Math.max(q.n,m.fights||0);q.w=Math.max(q.w,m.wins||0);q.k=Math.max(q.k,m.kos||0);}
+ D.star=Object.keys(F).filter(id=>G.F[id]&&G.F[id].camp==="player"&&F[id].n).sort((a,b)=>F[b].n-F[a].n||F[b].w-F[a].w)[0]||null;D.sf=D.star?F[D.star]:null;
+ /* who we met most */
+ const R={};for(const x of C){const q=R[x.b]=R[x.b]||{id:x.b,nm:x.bn,n:0,w:0,l:0,a:{}};q.n++;if(x.res==="W")q.w++;if(x.res==="L")q.l++;q.a[x.a]=(q.a[x.a]||0)+1;}D.riv=Object.values(R).filter(q=>q.n>1&&q.nm).sort((a,b)=>b.n-a.n||b.l-a.l)[0]||null;if(D.riv)D.riv.me=Object.keys(D.riv.a).filter(id=>G.F[id]).sort((a,b)=>D.riv.a[b]-D.riv.a[a])[0]||D.star;
+ const bd=f=>(f.bond||0)+(f.bondX||0);D.love=Object.keys(WR_LINE).filter(id=>G.F[id]&&(G.F[id].camp==="player"||G.F[id].met)&&bd(G.F[id])>0).sort((a,b)=>bd(G.F[b])-bd(G.F[a]))[0]||"kati";D.gifts=Object.values(G.F).reduce((s,f)=>s+(f.giftTot||0),0);D.lg=G.F[D.love].giftTot||0;
+ const RK={SSR:0,SR:1,R:2,N:3};D.cards=Object.keys(G.cards||{}).filter(k=>CARDS[k]).sort((a,b)=>(RK[CARDS[a].r]??4)-(RK[CARDS[b].r]??4)||((G.cards[b].lv||1)-(G.cards[a].lv||1)));
+ D.type=WR_TYPE.map(T=>[T,T[4](D)||0]).sort((a,b)=>b[1]-a[1])[0][0];
+ /* one square per week: 3 a win, 2 a draw, 1 a loss, 0 training */
+ D.grid=new Uint8Array(D.weeks);for(const x of C){const i=Math.max(0,Math.min(D.weeks-1,(x.absWeek||1)-1)),v=x.res==="W"?3:x.res==="D"?2:1;D.grid[i]=Math.max(D.grid[i],v);}return D;}
+/* ---------- pictures ---------- */
+const wrArt=(id,fl)=>id==="prod_B"?fl?"npc_baiyok_casual_flustered":"npc_baiyok_white_happy":id==="coach"?"coach":fl?id+"_casual_flustered":id+"_fight_happy";
+const wrCx=f=>(typeof STANDFIT!=="undefined"&&(STANDFIT[f]||STANDFIT[f.replace(/^npc_baiyok_(white|black)_.*/,"npc_baiyok_black")])||[])[2]||.5;
+const wrPic=(id,fl)=>{if(!WR_LINE[id]&&id!=="coach")return wrSpr(id,"win",240);const f=wrArt(id,fl),src=`src="${ASSET}${f}.webp" style="--x:${-wrCx(f)*100}%"`;return `<div class="wr-p"><img ${src} alt=""></div>`;};
+const wrSpr=(id,mode,px,cl)=>`<canvas class="wr-spr ${cl||""}" width="${px*2}" height="${px*2}" style="width:${px}px;height:${px}px" data-sprite="${id}" data-mode="${mode}" data-live="1" aria-hidden="true"></canvas>`;
+const wrN=(n,m)=>`<b class="wr-n" data-n="${n}"${m?' data-m="1"':""}>${m?fmt(0):0}</b>`;
+/* ---------- the pages ---------- */
+function wrPages(G,D){const P=[],T=["kati","mali","rin","ploy","fah"].filter(id=>G.F[id]&&G.F[id].camp==="player"),nm=id=>esc(ccNm(G.F[id])),add=(k,c,ink,t,a)=>P.push({k,c,ink,t,a}),wr=D.fights?D.w/D.fights:0;
+ const night=`style="background-image:url(${ASSET}bg_newyear.webp)"`;
+ add("in",["#1a1450","#0b0a24"],"#fff",`<p class="wr-u">ค่ายศิริชัย</p><h2 class="wr-u">ย้อนดูปี ${wrYr()}</h2><p class="wr-u wr-m">ตั้งแต่วันแรก จนถึงคืนนี้</p>`,`<div class="wr-night" ${night}><canvas class="hy-fw" width="180" height="200"></canvas><div class="wr-row">${T.map(id=>wrSpr(id,"win",118)).join("")}</div></div>`);
+ add("wk",["#ffc93d","#ff9d2e"],"#2a1405",`<p class="wr-u">เราอยู่ด้วยกันมา</p><h2 class="wr-big wr-u">${wrN(D.weeks)}<small>สัปดาห์</small></h2>${D.train?`<p class="wr-u wr-m">ซ้อมไปแล้ว ${D.train.toLocaleString("en-US")} ครั้ง</p>`:""}`,`<canvas class="wr-grid" aria-hidden="true"></canvas><p class="wr-key"><i style="background:#1f9d55"></i>ชนะ<i style="background:#d92f45"></i>แพ้<i style="background:#fff3c4"></i>ซ้อม</p>`);
+ add("fi",["#e0384c","#9c1230"],"#fff",`<p class="wr-u">ขึ้นเวทีไปทั้งหมด</p><h2 class="wr-big wr-u">${wrN(D.fights)}<small>ไฟต์</small></h2><div class="wr-vs wr-u"><span style="flex:${Math.max(.12,wr)}"><b>${D.w}</b>ชนะ</span><span class="l" style="flex:${Math.max(.12,1-wr)}"><b>${D.l}</b>แพ้</span></div><p class="wr-u wr-m">${wr>=.75?"คู่ชกเริ่มถามว่าย้ายไปสายอื่นได้ไหม":D.w>D.l?"ชนะมากกว่าแพ้ ครูแดงแอบยิ้มมุมปาก":D.w===D.l?"ชนะเท่าแพ้พอดี ไฟต์หน้าตัดสิน":"แพ้บ่อย แต่ไม่เคยขาดซ้อม"}</p>`,`<div class="wr-hit">${wrSpr(D.star||"kati","punch",320)}<i></i></div>${D.kos?`<p class="wr-tag wr-u">น็อก ${D.kos}${D.landed?` · เข้าเป้า ${D.landed.toLocaleString("en-US")} ครั้ง`:""}</p>`:""}`);
+ if(D.star)add("st",WR_COL[D.star]||["#d92f45","#8e1428"],"#fff",`<p class="wr-u">คนที่ขึ้นเวทีบ่อยที่สุด</p><h2 class="wr-big wr-u wr-late">${nm(D.star)}</h2><p class="wr-u wr-late">${D.sf.n} ไฟต์ · ชนะ ${D.sf.w}${D.sf.k?` · น็อก ${D.sf.k}`:""}</p>`,`<div class="wr-late2">${wrPic(D.star)}</div>`);
+ if(D.riv&&D.riv.me){const q=D.riv,has=!!G.F[q.id];add("ri",["#2d3190","#11133f"],"#fff",`<p class="wr-u">คู่ปรับที่เจอกันบ่อยที่สุด</p><h2 class="wr-u">${esc(q.nm)}</h2><p class="wr-u">เจอกัน ${q.n} ครั้ง · ชนะ ${q.w} · แพ้ ${q.l}</p><p class="wr-u wr-m">${q.w>=q.l?"ป่านนี้คงจำหมัดเราขึ้นใจแล้ว":"รู้ทางเราหมดแล้ว ปีนี้ต้องเปลี่ยนแผน"}</p>`,`<div class="wr-duel">${wrSpr(q.me,"guard",230)}<b>VS</b>${has?wrSpr(q.id,"guard",230,"fl"):`<span class="wr-dark">${wrSpr("kati","guard",230,"fl")}</span>`}</div>`);}
+ if(D.earned>0)add("mo",["#1fa468","#0b5a3c"],"#fff",`<p class="wr-u">หาเงินเข้าค่ายได้</p><h2 class="wr-big wr-u money">${wrN(D.earned,1)}</h2><p class="wr-u wr-m">เท่ากับหมูกระทะ ${Math.max(1,Math.floor(D.earned/199)).toLocaleString("en-US")} ที่</p>${D.best&&D.best.pay>0?`<p class="wr-u wr-tag">ค่าตัวก้อนใหญ่สุด ${fmt(D.best.pay)}</p>`:""}`,`<div class="wr-coins">${Array.from({length:16},(_,i)=>`<i style="--l:${(i*37+9)%94}%;--w:${(i*53)%19/10}s;--z:${26+(i*7)%22}px">${PIC("coin")}</i>`).join("")}</div>${wrSpr("mali","win",270,"bot")}`);
+ add("lo",["#ff86b8","#e2508e"],"#3c0a26",`<p class="wr-u">คนที่ใกล้คุณที่สุด</p><h2 class="wr-big wr-u wr-late">${nm(D.love)}</h2><p class="wr-say wr-u wr-late">${WR_LINE[D.love]}</p>`,`<div class="wr-late2">${wrPic(D.love,1)}</div>${D.lg||D.talk?`<p class="wr-tag wr-u wr-late">${D.lg?`ของขวัญ ${D.lg} ชิ้น`:`คุยกันในค่าย ${D.talk} ครั้ง`}</p>`:""}`);
+ if(D.cards.length)add("ca",["#6a3be0","#2f1482"],"#fff",`<p class="wr-u">การ์ดในอัลบั้ม</p><h2 class="wr-big wr-u">${wrN(D.cards.length)}<small>ใบ</small></h2>${D.pulls?`<p class="wr-u wr-m">จั่วไป ${D.pulls} ครั้ง ไม่มีใครว่า</p>`:""}`,`<div class="wr-fan">${D.cards.slice(0,3).reverse().map((k,i,A)=>{const c=CARDS[k];return `<figure class="r${c.r}" style="--a:${(i-(A.length-1)/2)*11}deg;--dx:${(i-(A.length-1)/2)*62}px;--w:${.35+i*.22}s"><img src="${cardFaceSrc(c)}" alt=""><figcaption>${c.r}</figcaption></figure>`;}).join("")}</div>`);
+ {const T2=D.type;add("ty",["#ff8a2b","#c93c0a"],"#2a0f00",`<p class="wr-u">ครูแดงสรุปว่า คุณเป็นผู้จัดการ</p><h2 class="wr-big wr-u wr-late wr-ty">${T2[1]}</h2><p class="wr-say wr-u wr-late">${T2[2]}</p>`,`<div class="wr-late2">${wrPic("coach")}</div><p class="wr-tag wr-u wr-late">${T2[5](D)}</p>`);}
+ add("su",["#1a1450","#0b0a24"],"#fff","",`<div class="wr-sum"><img alt="" hidden><p>กำลังทำภาพ…</p></div><div class="wr-btn"><button data-wr="save">บันทึก / แชร์</button><button data-wr="again">ดูอีกรอบ</button><button data-wr="close">ปิด</button></div>`);return P;}
+/* ---------- the stage ---------- */
+function wrOpen(from){if(!wrOK(G)||WR.el)return;const D=WR.D=wrData(G);WR.L=wrPages(G,D);WR.i=-1;WR.url=null;WR.from=from;WR.at=Date.now();try{localStorage.setItem("mtm_wr",String(wrYear()));}catch(e){}UI.modal={type:"recap"};render();
+ const el=WR.el=document.createElement("div");el.className="wrp";el.setAttribute("role","dialog");el.setAttribute("aria-label","ย้อนดูปีของค่าย");
+ el.innerHTML=`<div class="wrp-st"><div class="wr-bar">${WR.L.map(()=>"<i><b></b></i>").join("")}</div><button class="wr-x" data-wr="close" aria-label="ปิด">✕</button><div class="wr-body"></div><p class="wr-tap">แตะเพื่อไปต่อ ▸</p></div>`;document.body.appendChild(el);
+ el.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("[data-wr]");if(b){const k=b.dataset.wr;if(k==="close")wrClose("x");else if(k==="again")wrGo(0);else if(k==="save")wrSave();return;}if(performance.now()-WR.t0<260)return;const r=el.firstChild.getBoundingClientRect();if(e.clientX<r.left+r.width*.28)wrGo(Math.max(0,WR.i-1));else if(WR.i<WR.L.length-1)wrGo(WR.i+1);});
+ AU.resume();AU.startMusic("parade");wrT("recap_open",{from,pages:WR.L.length,weeks:D.weeks});wrGo(0);wrCanvas(D).then(u=>{WR.url=u;wrShow();}).catch(e=>console.warn("recap",e));}
+function wrShow(){const im=WR.el&&WR.el.querySelector(".wr-sum img");if(im&&WR.url){im.src=WR.url;im.hidden=false;im.nextElementSibling.hidden=true;}}
+function wrGo(i){const el=WR.el;if(!el)return;const P=WR.L[i],st=el.firstChild,B=el.querySelector(".wr-body"),back=i<WR.i;WR.i=i;WR.t0=performance.now();
+ st.style.setProperty("--c",P.c[0]);st.style.setProperty("--d",P.c[1]);st.style.setProperty("--ink",P.ink);st.className="wrp-st p-"+P.k;B.className="wr-body"+(back?" back":"");
+ B.innerHTML=`<div class="wr-wipe" aria-hidden="true">${"<i></i>".repeat(7)}</div>${P.t?`<div class="wr-t">${P.t}</div>`:""}<div class="wr-a">${P.a}</div>`;B.querySelectorAll(".wr-t .wr-u,.wr-a .wr-u").forEach((e,k)=>e.style.setProperty("--k",k));
+ el.querySelectorAll(".wr-bar i").forEach((b,k)=>b.className=k<i?"on":k===i?"on now":"");el.querySelector(".wr-tap").hidden=i===WR.L.length-1;
+ if(typeof mountCanvases==="function")mountCanvases();if(P.k==="in"){hyL=[];if(!hyRaf)hyRaf=requestAnimationFrame(hyDraw);}
+ if(P.k==="su"){wrShow();AU.sfx("cgopen3");wrT("recap_end",{s:Math.round((Date.now()-WR.at)/1000),type:WR.D.type[0]});}else AU.sfx(["st","lo","ty"].includes(P.k)?"whrise6":"whup");
+ if(["st","lo","ty"].includes(P.k)){const my=WR.t0;setTimeout(()=>{if(WR.el&&WR.t0===my)AU.sfx(P.k==="lo"?"gift":"cgopen");},JUICE_RM()?0:850);}
+ wrCount(B);if(P.k==="wk")wrGrid(B.querySelector(".wr-grid"),WR.D);}
+function wrClose(how){if(!WR.el)return;const last=WR.i;WR.el.remove();WR.el=null;UI.modal=null;AU.startMusic("hub");wrT("recap_close",{how,page:WR.L[last]?WR.L[last].k:null,s:Math.round((Date.now()-WR.at)/1000)});render();}
+UPG_MODAL.recap=()=>`<p class="center">ย้อนดูปีของค่าย</p>`;
+const wrEase=k=>1-Math.pow(1-k,4);
+function wrCount(B){const L=[...B.querySelectorAll(".wr-n")],t0=performance.now(),put=(e,v)=>e.textContent=e.dataset.m?fmt(v):Math.round(v).toLocaleString("en-US");if(JUICE_RM()){L.forEach(e=>put(e,+e.dataset.n));return;}
+ const f=()=>{const k=Math.min(1,(performance.now()-t0-250)/1100);if(!L.length||!L[0].isConnected)return;L.forEach(e=>put(e,+e.dataset.n*wrEase(Math.max(0,k))));if(k<1)requestAnimationFrame(f);};f();}
+/* the weeks fill in one after another, oldest first */
+function wrGrid(c,D){const r=c.parentElement.getBoundingClientRect(),W=Math.max(120,c.clientWidth),H=Math.max(100,Math.min(r.height-44,c.clientHeight||r.height-44)),d=Math.min(3,devicePixelRatio||1);c.width=W*d;c.height=H*d;const x=c.getContext("2d");x.scale(d,d);
+ let z=Math.min(D.weeks<40?64:34,Math.floor(Math.sqrt(W*H/D.weeks)));while(z>4&&Math.ceil(D.weeks/Math.floor(W/z))*z>H)z--;const n=Math.floor(W/z),rows=Math.ceil(D.weeks/n),ox=Math.floor((W-Math.min(n,D.weeks)*z)/2),oy=Math.max(0,Math.floor((H-rows*z)/2)),C=["#fff3c4","#d92f45","#8f8a7a","#1f9d55"],t0=performance.now(),g=z>9?3:z>6?2:1;
+ const f=()=>{if(!c.isConnected)return;const k=JUICE_RM()?1:Math.min(1,(performance.now()-t0-200)/1500),m=D.weeks*Math.max(0,k);x.clearRect(0,0,W,H);for(let i=0;i<D.weeks;i++){const a=Math.min(1,(m-i)/Math.max(1,D.weeks*.06));if(a<=0)break;const q=(z-g)*(.4+.6*a),X=ox+(i%n)*z+(z-g-q)/2,Y=oy+Math.floor(i/n)*z+(z-g-q)/2;x.fillStyle="rgba(70,30,0,.28)";x.fillRect(X,Y+Math.max(1,g-1),q,q);x.fillStyle=C[D.grid[i]];x.fillRect(X,Y,q,q);if(z>12&&D.grid[i]){x.fillStyle="rgba(255,255,255,.35)";x.fillRect(X,Y,q,Math.max(1,q*.18));}}if(k<1)requestAnimationFrame(f);};f();}
+/* ---------- the picture to keep ---------- */
+async function wrCanvas(D){const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),SF=getComputedStyle(document.body).fontFamily||"sans-serif";try{await Promise.all(["700 60px "+SF,"500 34px "+SF].map(f=>document.fonts.load(f,"กA1")));}catch(e){}
+ const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s;}),id=WR_LINE[D.star]?D.star:"kati",f=wrArt(id),[bg,im,fa,sa,ca]=await Promise.all([load(ASSET+"bg_newyear.webp"),load(ASSET+f+".webp"),load(faceSrc(D.love,"happy")),load(faceSrc(id,"happy")),D.cards.length?load(cardFaceSrc(CARDS[D.cards[0]])):null]);
+ const R=(a,b,w,h,q)=>{x.fillStyle=q;x.fillRect(a,b,w,h);},tx=(s,a,b,z,q,wt,mw,al)=>{x.textAlign=al||"left";x.textBaseline="alphabetic";let k=z;x.font=`${wt||700} ${k}px ${SF}`;while(mw&&x.measureText(s).width>mw&&k>16){k-=2;x.font=`${wt||700} ${k}px ${SF}`;}x.fillStyle=q;x.fillText(s,a,b);},Y1=860;
+ R(0,0,W,H,"#140d30");if(bg){const s=Math.max(W/bg.width,900/bg.height);x.imageSmoothingEnabled=true;x.drawImage(bg,(W-bg.width*s)/2,0,bg.width*s,bg.height*s);}{const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,"rgba(16,9,38,.95)");g.addColorStop(.5,"rgba(16,9,38,.72)");g.addColorStop(1,"rgba(16,9,38,.1)");x.fillStyle=g;x.fillRect(0,0,W,H);}
+ const col=WR_COL[id]||WR_COL.kati;if(im){const h=1480,w=im.width*h/im.height;x.save();x.beginPath();x.rect(0,0,W,Y1);x.clip();x.drawImage(im,800-wrCx(f)*w,44,w,h);x.restore();}
+ tx("ย้อนดูปี",60,96,44,"#ffe08a",700,480);tx(String(wrYr()),56,212,124,"#ffffff",700,480);R(60,238,120,10,col[0]);
+ const st=(y,n,l,m)=>{tx(n,60,y,80,"#ffffff",700,m||450);tx(l,62,y+42,32,"#d6cbf8",500,450);};st(352,String(D.weeks),"สัปดาห์ในค่าย");st(494,`${D.w}–${D.l}`,"ชนะ–แพ้");st(636,D.kos?String(D.kos):String(D.fights),D.kos?"ชนะน็อก":"ไฟต์");st(778,fmt(D.earned),"หาเงินเข้าค่าย",430);
+ R(0,Y1,W,H-Y1,"#1b1240");R(0,Y1,W,118,col[0]);R(0,Y1,W,6,"rgba(255,255,255,.35)");R(0,Y1+112,W,6,"rgba(0,0,0,.35)");tx("ผู้จัดการ"+D.type[1],W/2,Y1+78,60,"#ffffff",700,980,"center");
+ const nm=q=>ccNm(G.F[q]),bx=(i,l,n,pic,sub)=>{const w=322,a=40+i*339,y=1002,h=236;R(a,y,w,h,"#2a1d5e");R(a,y,w,6,"#5a45a8");R(a,y+h-6,w,6,"#0f0828");const s=128;if(pic){x.save();x.beginPath();x.rect(a+16,y+74,s,s);x.clip();const k=Math.max(s/pic.width,s/pic.height);x.drawImage(pic,a+16+(s-pic.width*k)/2,y+74,pic.width*k,pic.height*k);x.restore();x.strokeStyle="#ffd34d";x.lineWidth=5;x.strokeRect(a+16,y+74,s,s);}tx(l,a+16,y+50,32,"#d6cbf8",500,w-32);const L=a+(pic?162:20);tx(n,L,y+(sub?134:154),52,"#ffffff",700,w-(pic?176:40));if(sub)tx(sub,L,y+182,30,"#ffe08a",500,w-(pic?176:40));};
+ bx(0,"คนที่ใกล้ที่สุด",nm(D.love),fa,D.lg?`ของขวัญ ${D.lg}`:"");bx(1,"นักมวยแห่งปี",D.star?nm(D.star):"–",D.star?sa:null,D.sf?`${D.sf.n} ไฟต์`:"");bx(2,"การ์ดในอัลบั้ม",String(D.cards.length),ca,ca?`ดีสุด ${CARDS[D.cards[0]].r}`:"");
+ tx("MUAY THAI MOE",40,1312,40,"#ffd34d",700);tx("manmercy.github.io/muay-thai-moe",W-40,1310,28,"#d6cbf8",500,600,"right");
+ return c.toDataURL("image/png");}
+async function wrSave(){if(!WR.url)return;const url=WR.url,fn=`muay-thai-moe-${wrYear()}.png`;wrT("recap_save",{});AU.sfx("ui");
+ try{const blob=await (await fetch(url)).blob(),file=new File([blob],fn,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"ค่ายมวยศิริชัย",text:"ปีที่ผ่านมาของค่ายเรา เล่นฟรีบนเว็บ https://manmercy.github.io/muay-thai-moe/?ref=recap"});return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast("บันทึกภาพแล้ว");}catch(e){if(e&&e.name==="AbortError")return;toast("กดค้างที่ภาพ แล้วเลือกบันทึกรูปได้เลย");}}
+document.addEventListener("keydown",e=>{if(!WR.el)return;const k=e.key;if(k==="Escape"){e.preventDefault();e.stopPropagation();wrClose("esc");}else if(k==="ArrowRight"||k===" "||k==="Enter"){if(e.target&&e.target.dataset&&e.target.dataset.wr)return;e.preventDefault();e.stopPropagation();if(WR.i<WR.L.length-1)wrGo(WR.i+1);}else if(k==="ArrowLeft"){e.preventDefault();e.stopPropagation();wrGo(Math.max(0,WR.i-1));}},true);
+/* ---------- the ways in ---------- */
+const wrSeen=()=>{try{return +localStorage.getItem("mtm_wr")>=wrYear();}catch(e){return true;}};
+Object.assign(ACT,{recap:d=>wrOpen(d&&d.v||"settings")});
+EVP.recap={on:G=>hnDay()>=1&&hnDay()<=7&&wrOK(G)&&!wrSeen(),open:()=>wrOpen("auto")};
+const wrRow=()=>wrOK(G)?`<button class="set setguide wr-set" data-act="recap"><span class="setguide-ic">${PIC("cam")}</span><span><b>ย้อนดูปีของค่าย</b><small>สถิติทั้งหมดของเซฟนี้ เล่าให้ดูทีละหน้า</small></span><span class="setguide-go">›</span></button>`:"";
+
