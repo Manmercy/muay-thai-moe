@@ -1297,7 +1297,7 @@ const DAENG_COST=[0,15000,30000];
 function facTotal(G){return Object.keys(FACILITIES).filter(k=>!FACILITIES[k].prot).reduce((s,k)=>s+(G.fac[k]||0),0)+(G.fac.daeng-1);}
 /* v1.91.497 (Man): camp Lv.4–5 — upgrade steps plus reputation 40 / 60 (best reached, so a dip in fame never shrinks the camp) */
 /* v1.91.578 (Man, 29 Dec: "28 empty steps is odd"): 18 / 23 → 26 / 38 of the 51 steps, so each level costs about as much more as the camp earns by then; Lv.4–5 belong to Arc 4 (Lv.6–7 are kept for Arc 5, Lv.8–10 for Arc 6). A level already reached is never taken back */
-const CAMP_LV_ARC={4:{t:"参加四大区之战",ok:G=>!!G.region},5:{t:"击败第一位大区冠军",ok:G=>!!(G.region&&(G.region.cups||[]).length)||(G.honors||[]).some(h=>/^rg_/.test(h.kind||""))}};
+const CAMP_LV_ARC={4:{t:"参加四地区之战",ok:G=>!!G.region},5:{t:"击败第一位大区冠军",ok:G=>!!(G.region&&(G.region.cups||[]).length)||(G.honors||[]).some(h=>/^rg_/.test(h.kind||""))}};
 const campArcOk=(G,L)=>!CAMP_LV_ARC[L]||CAMP_LV_ARC[L].ok(G);
 /* people count too (Man: "the level is about buildings and people"): coaches + kids' teachers + corner team + the shop's seller */
 const CAMP_LV_TEAM=[0,0,0,0,6,9];
@@ -1327,7 +1327,7 @@ function studentCap(G){const ks=kidSeats(G);return Math.min(STU_MAX+ks,STU_MAX_K
 const REP_TIERS=[{min:0,n:"区里的小拳馆",p:"开始有名气"},{min:20,n:"在县里有名",p:"想学泰拳的人变多"},{min:40,n:"在府里有名",p:"出场费 +20% · 每位选手有3个比赛报价"},{min:60,n:"府级优秀拳馆",p:"赞助提高到 ฿2,500/周 · 出场费 +24%",lk:{t:"Arc 1 通关",ok:G=>typeof saArcOpen!=="function"||saArcOpen(G,2)}},{min:80,n:"闻名整个北部",p:"赞助 ฿4,000/周 · 出场费 +28% · 学员涌入",lk:{t:"进入 Arc 3",ok:G=>typeof saArcOpen!=="function"||saArcOpen(G,3)}},
  /* v1.91.596 (Man, 30 Dec: "fame should reach many systems and be capped by the arc"): a step above needs its part of the story — until then fame stops just under it.
     110 / 140 belong to Arc 4. To add an arc: put its steps here with their lk, their share in REP_MORE, and a scene (story.js fame110 / fame140) */
- {min:110,n:"闻名四大区",p:"地区行程费用 −10% · 商店销售 +10% · 酒店来当赞助商",lk:{t:"赢得第一座地区奖杯",ok:G=>CAMP_LV_ARC[5].ok(G)}},
+ {min:110,n:"闻名四地区",p:"地区行程费用 −10% · 商店销售 +10% · 酒店来当赞助商",lk:{t:"赢得第一座地区奖杯",ok:G=>CAMP_LV_ARC[5].ok(G)}},
  {min:140,n:"全国顶尖",p:"地区行程费用 −20% · 商店销售 +20% · 医院来当赞助商",lk:{t:"Arc 4 通关",ok:G=>typeof saArcDone==="function"&&(saArcDone(G,4)||rgAwOld(G))}},
  {min:170,n:"名扬海外",p:"",lk:{t:"Arc 5 · 即将开放",ok:()=>false}}];
 /* what the steps above the North add, on top of what fame itself does: purse, students, shop speed, regional travel, branches */
