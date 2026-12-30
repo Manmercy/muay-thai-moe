@@ -34,6 +34,8 @@ const CC_MOODS=[["day","☀️ 昼"],["sunset","🌇 夕方"],["dawn","🌅 夜�
    The weather / line-up chips still make a posed card instead. Opened from elsewhere (settings, trophy room) there is no frame, so it stays posed. */
 function ccSnapTake(){UI.ccSnap=null;try{const cv=document.querySelector(".camp-wrap canvas.campcv");if(!cv||!cv.width||!cv.isConnected||cv.getBoundingClientRect().height<10)return;
   const c=document.createElement("canvas");c.width=cv.width;c.height=cv.height;c.getContext("2d").drawImage(cv,0,0);UI.ccSnap={cv:c,id:Date.now()};const o=ccOpt();o.snap=1;o.side=UI.campBack?1:0;}catch(e){UI.ccSnap=null;}}
+/* v1.91.605: is the camp picture painted yet? A card taken before its art has loaded has an empty hole in it, so the windows that open by themselves wait for this */
+const ccSnapReady=()=>{try{const cv=document.querySelector(".camp-wrap canvas.campcv");if(!cv||!cv.width||cv.getBoundingClientRect().height<10)return false;const c=document.createElement("canvas");c.width=8;c.height=6;const x=c.getContext("2d");x.drawImage(cv,0,0,8,6);const d=x.getImageData(0,0,8,6).data;for(let i=3;i<d.length;i+=4)if(d[i]<250)return false;return true;}catch(e){return false;}};
 /* v1.91.578 (Man, 29 Dec: "tick who is on it, choose the poses, many ways to make it yours, but easy and tidy; a dice and an overview"):
    five small tabs under the card, one row or two in each; the choices stay with the save (G.flags.cc) */
 const CC_DEF={mood:"sunset",theme:"dex",side:0,who:null,all:"win",pose:{},foil:"",say:0,face:0,tro:null,tab:"",pw:""};
@@ -101,11 +103,14 @@ const XSHOW_FROM=Date.UTC(2026,11,4,5),XSHOW_END=Date.UTC(2027,0,4,17);
 const xshowReal=()=>typeof TEST_HOST!=="undefined"&&!TEST_HOST&&!(typeof navigator!=="undefined"&&navigator.webdriver);
 const xshowOn=()=>{const t=Date.now();return xshowReal()&&t>=XSHOW_FROM&&t<XSHOW_END&&typeof LB_URL!=="undefined";};
 let xshowBusy=0;
+/* v1.91.605 (the draw now shows the names in the game): until now the button promised that nobody sees the camp's name, so the sender decides. The answer travels with the card as an "n" after the version; without it the list says "a secret camp" */
+const xshowNamed=()=>!(G&&G.flags&&G.flags.xhide);
+const xshowNameHTML=()=>`<button class="xnm" data-act="xshowName" role="checkbox" aria-checked="${xshowNamed()}"><i></i><span>抽選の名簿にジム名を出す</span></button>`;
 function xshowHTML(){if(!xshowOn()||typeof G==="undefined"||!G)return "";const F=G.flags||{},o=ccOpt();
-  if(o.ask){const t1="このカードをクルー・デーンに送る？",t2="カードはスタッフにだけ届く。公開ルームには投稿されず、ジムの名前は誰にも見られない",
+  if(o.ask){const t1="このカードをクルー・デーンに送る？",t2="カードを見るのは運営だけ。公開はしません",
       t3=F.xcamp?"このセーブはもう ✦130 を受け取った":"初めて送ると、すぐに星のかけら ✦130",t4="送った人は全員、クリスマスの美しいジム賞3つのチャンス。結果は1月5日、賞品はゲーム内で受け取れる",
       no="まだいい",go=xshowBusy?"送信中…":"📮 送る";
-    return `<div class="ccsend-ask"><b>${t1}</b><p>${t2}</p><p>${t3} · ${t4}</p><div class="ccsend-row"><button class="btn ghost" data-act="xshowNo">${no}</button><button class="btn gold" data-act="xshowGo"${xshowBusy?" disabled":""}>${go}</button></div></div>`;}
+    return `<div class="ccsend-ask"><b>${t1}</b><p>${t2}</p><p>${t3} · ${t4}</p>${xshowNameHTML()}<div class="ccsend-row"><button class="btn ghost" data-act="xshowNo">${no}</button><button class="btn gold" data-act="xshowGo"${xshowBusy?" disabled":""}>${go}</button></div></div>`;}
   return `<button class="btn gold ccsend" data-act="xshowAsk">📮 ${F.xshow?"新しいカードをクルー・デーンに送る":"ジム自慢イベントに送る"}</button>
    <p class="meta center ccnote">${F.xshow?"送信済み ✓ 結果は1月5日 · 送り直してもいい。最新のカードが使われる":"クルー・デーンに個人的に届く。Discord不要 · クリスマスの美しいジム賞を狙おう"}</p>`;}
 async function xshowJPEG(){const im=await ccPNG(0);
@@ -114,10 +119,10 @@ async function xshowJPEG(){const im=await ccPNG(0);
 async function xshowSend(){if(xshowBusy||!G||!xshowOn())return;xshowBusy=1;render();
   let res=null;try{const img=await xshowJPEG();if(!img){xshowBusy=0;render();toast("カードが描き終わるまで待って、もう一度送ってね");return;}
     const name=(G.hof&&G.hof.name)||(G.player&&G.player.name)||"";
-    const r=await fetch(LB_URL+"/show",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),name,img,week:G.week|0,ver:VERSION,lang:(window.LANG||"th")})});
+    const r=await fetch(LB_URL+"/show",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),name,img,week:G.week|0,ver:VERSION+(xshowNamed()?"n":""),lang:(window.LANG||"th")})});
     res={st:r.status,j:await r.json().catch(()=>({}))};}catch(e){res={st:0,j:{}};}
   xshowBusy=0;const o=ccOpt();
-  if(res.st===200&&res.j.ok){G.flags=G.flags||{};const first=!G.flags.xcamp;G.flags.xshow=(G.flags.xshow||0)+1;o.ask=0;
+  if(res.st===200&&res.j.ok){G.flags=G.flags||{};const first=!G.flags.xcamp;G.flags.xshow=(G.flags.xshow||0)+1;G.flags.xshowQ=1;o.ask=0;
     if(first){G.flags.xcamp=1;G.dust=(G.dust||0)+130;}save();AU.sfx("level");render();
     toast(first?"クルー・デーンがジムのカードを受け取った！星のかけら ✦130 · 1月5日の結果をお楽しみに":"クルー・デーンが新しいカードを受け取った。このカードで賞を狙おう");
     return;}

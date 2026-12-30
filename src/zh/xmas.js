@@ -1087,15 +1087,8 @@ function xbPickHTML(){const P=Object.keys(CARDS).filter(k=>CARDS[k].xg&&(CARDS[k
   return `<h2>🏆 2026年圣诞美丽拳馆</h2><p class="meta">你的拳馆卡已获得金框和称号 · 选1张还没有的圣诞卡</p>
    ${P.length?`<div class="gbmulti xsrp">${P.map(k=>{const C=CARDS[k],a=CARD_ART[k];return `<button class="gbm" data-act="xbget" data-v="${k}" data-rarity="${C.r}" style="--rc:${CARD_R[C.r].c};opacity:1;animation:none"><span class="gbmi" style="background-image:url(${a&&a.f?ASSET+a.f+(/\./.test(a.f)?"":".webp"):ASSET+xmasArt(C.c)+".webp"})"></span><b>${C.r}</b><small>${esc(C.t)}</small></button>`;}).join("")}</div>`
    :`<p>圣诞的SR和SSR卡你已经全部拥有，改领星屑 ✦ 300吧</p><div class="center endbtns"><button class="btn gold" data-act="xbget" data-v="dust">领取星屑</button></div>`}`;}
-/* v1.91.469 (Man, 15 Dec): players who sent their camp card from the game (privately) are in the same 5 Jan draw.
-   Their prize arrives in the game: discord/xwin.json holds only SHA-256 hashes of the winning camps' ids (the repo is public). */
-let xwinDone="";
-async function xwinCheck(){if(typeof G==="undefined"||!G||!G.flags||!G.flags.xshow||G.flags.xbest||!G.hofId||xwinDone===G.hofId)return;if(Date.now()<Date.UTC(2027,0,4,17))return;xwinDone=G.hofId;
-  try{const r=await fetch("discord/xwin.json",{cache:"no-store"});if(!r.ok)return;const j=await r.json();
-    const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("mtm-xwin|"+G.hofId));const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
-    if(!Array.isArray(j.h)||!j.h.includes(h)||G.flags.xbest)return;
-    G.flags.xbest=1;G.flags.xbpick=(G.flags.xbpick||0)+1;save();AU.sfx("level");UI.modal={type:"xbpick"};render();toast("🏆 恭喜！在丹师傅的抽选中，你的拳馆当选为2026年圣诞美丽拳馆");}catch(e){}}
-setInterval(()=>{if(typeof UI!=="undefined"&&!UI.scene&&!UI.fight&&!UI.modal)xwinCheck();},20000);
+/* v1.91.469 (Man, 15 Dec): players who sent their camp card from the game are in the same 5 Jan draw. v1.91.605: their prize arrives with Kru Daeng's letter and the spinning names (src/xdraw.js);
+   the bot still writes discord/xwin.json for tabs left open on an older version */
 Object.assign(ACT,{
  xbpick:()=>{if(G&&G.flags&&G.flags.xbpick){UI.modal={type:"xbpick"};render();}},
  xbget:d=>{if(!G.flags||!G.flags.xbpick)return;if(d.v==="dust"){G.flags.xbpick--;G.dust=(G.dust||0)+300;save();UI.modal=null;render();toast("星屑 ✦ +300");return;}

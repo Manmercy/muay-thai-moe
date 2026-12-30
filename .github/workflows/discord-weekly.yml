@@ -13,6 +13,9 @@ on:
     - cron: '33 5 4 12 *'
     - cron: '23 3 5 1 *'
     - cron: '53 5 5 1 *'
+    # v1.91.605: two more tries (GitHub sometimes skips a run); the draw itself happens only once
+    - cron: '23 9 5 1 *'
+    - cron: '23 3 6 1 *'
     # contest room scan every 2 hours, 4 Dec – 4 Jan
     - cron: '29 */2 4-31 12 *'
     - cron: '29 */2 1-4 1 *'
@@ -22,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'prompt / judge / monthly / ranks / survey / devroom / roadmap / xopen / xscan / xannounce / xcode / xfix / xmid / xjudge / xaudit'
+        description: 'prompt / judge / monthly / ranks / survey / devroom / roadmap / xopen / xscan / xannounce / xcode / xfix / xmid / xjudge / xresult / xaudit'
         required: true
         default: prompt
 permissions:
@@ -44,7 +47,7 @@ jobs:
             '13 3 1 * *'|'43 6 1 * *') echo "mode=monthly" >> $GITHUB_OUTPUT ;;
             '17 13 * * *') echo "mode=ranks" >> $GITHUB_OUTPUT ;;
             '3 5 4 12 *'|'33 5 4 12 *') echo "mode=xopen" >> $GITHUB_OUTPUT ;;
-            '23 3 5 1 *'|'53 5 5 1 *') echo "mode=xjudge" >> $GITHUB_OUTPUT ;;
+            '23 3 5 1 *'|'53 5 5 1 *'|'23 9 5 1 *'|'23 3 6 1 *') echo "mode=xjudge" >> $GITHUB_OUTPUT ;;
             '29 */2 4-31 12 *'|'29 */2 1-4 1 *') echo "mode=xscan" >> $GITHUB_OUTPUT ;;
             '7 12 13 12 *'|'37 13 13 12 *') echo "mode=xmid" >> $GITHUB_OUTPUT ;;
             *) echo "mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT ;;
@@ -67,10 +70,16 @@ jobs:
         run: node tools/discord-patch.js --send --edit
       - name: Save the fan wall and survey
         run: |
-          if [ -n "$(git status --porcelain -- discord/fans.json discord/survey.json discord/xbest.json discord/xmas.json discord/xwin.json)" ]; then
+          if [ -n "$(git status --porcelain -- discord/fans.json discord/survey.json discord/xbest.json discord/xmas.json discord/xwin.json discord/xdraw.json)" ]; then
             git config user.name "Coach Daeng bot"
             git config user.email "actions@users.noreply.github.com"
-            git add -- discord/fans.json $( [ -f discord/survey.json ] && echo discord/survey.json ) $( [ -f discord/xbest.json ] && echo discord/xbest.json ) $( [ -f discord/xmas.json ] && echo discord/xmas.json ) $( [ -f discord/xwin.json ] && echo discord/xwin.json )
+            git add -- discord/fans.json $( [ -f discord/survey.json ] && echo discord/survey.json ) $( [ -f discord/xbest.json ] && echo discord/xbest.json ) $( [ -f discord/xmas.json ] && echo discord/xmas.json ) $( [ -f discord/xwin.json ] && echo discord/xwin.json ) $( [ -f discord/xdraw.json ] && echo discord/xdraw.json )
             git commit -m "Discord bot: fan wall / server survey"
             for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
           fi
+      # v1.91.605: after the draw is pushed; waits until the site serves it, then posts once in the contest room and the announcement room
+      - name: Tell Discord the draw is in the game
+        if: steps.m.outputs.mode == 'xjudge'
+        env:
+          DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
+        run: node tools/discord-weekly.js xresult

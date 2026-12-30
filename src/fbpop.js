@@ -28,9 +28,9 @@ if(typeof document!=="undefined"){document.addEventListener("input",e=>{const f=
    In its last two days a camp that has not sent one is asked once a day; the picture is her own camp right now and one tap sends it. A later event only needs new XSHOW dates */
 const XLC_DAYS=2,xlcLeft=()=>thDay(XSHOW_END-1)-thDay(Date.now()),xlcOn=()=>!!G&&!G.casual&&!G.trial&&!G.demo&&xshowOn()&&xlcLeft()<XLC_DAYS&&!(G.flags&&G.flags.xshow);
 function xlcHTML(){const S=UI.xlc=UI.xlc||{},F=G.flags||{},done=!!F.xshow,pic=`<div class="xlc-pic">${S.url?`<img src="${S.url}" alt="การ์ดค่ายของคุณ">`:""}</div>`;
-  if(done)return `<div class="wnew wn2 xlcp"><div class="wn2h"><img src="${faceSrc("coach")}" alt=""><div><span>${"กิจกรรมอวดค่าย"}</span><h2>ครูได้รับการ์ดแล้ว</h2></div></div>${pic}<p class="wn2l">ลุ้นผล 5 ม.ค. ถ้าได้รางวัล จะเด้งขึ้นมาในเกมเอง</p></div><div class="mfoot"><button class="btn primary" data-act="xlcclose">เล่นต่อ ▸</button></div>`;
+  if(done)return `<div class="wnew wn2 xlcp"><div class="wn2h"><img src="${faceSrc("coach")}" alt=""><div><span>${"กิจกรรมอวดค่าย"}</span><h2>ครูได้รับการ์ดแล้ว</h2></div></div>${pic}<p class="wn2l">5 ม.ค. มาหมุนรายชื่อดูผลด้วยกันในเกม</p></div><div class="mfoot"><button class="btn primary" data-act="xlcclose">เล่นต่อ ▸</button></div>`;
   return `<div class="wnew wn2 xlcp"><div class="wn2h"><img src="${faceSrc("coach")}" alt=""><div><span>${"กิจกรรมอวดค่าย"}</span><h2>${xlcLeft()<1?"วันนี้ส่งได้วันสุดท้าย!":"พรุ่งนี้วันสุดท้ายแล้ว!"}</h2></div></div>${pic}
-    <p class="wn2l">ส่งการ์ดค่ายใบนี้ ลุ้น 3 รางวัล ผลออก 5 ม.ค.${F.xcamp?"":`<br>${"ส่งแล้วรับ ✦130 ทันที"}`}</p><p class="wn2f">ส่งถึงทีมงานเท่านั้น ไม่โพสต์ที่ไหน</p></div>
+    <p class="wn2l">ส่งการ์ดค่ายใบนี้ ลุ้น 3 รางวัล ผลออก 5 ม.ค.${F.xcamp?"":`<br>${"ส่งแล้วรับ ✦130 ทันที"}`}</p>${xshowNameHTML()}</div>
     <div class="mfoot"><button class="btn ghost" data-act="xlcclose">ไว้ก่อน</button><button class="btn" data-act="xlcedit">แต่งการ์ด</button><button class="btn primary" data-act="xlcsend" ${xshowBusy||!S.url?"disabled":""}>${xshowBusy?"กำลังส่ง…":"ส่งเลย"}</button></div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.xlast=xlcHTML;
 const popT=(n,o)=>{try{window.MTM_STATS&&MTM_STATS.track(n,o||{});}catch(e){}};
@@ -39,11 +39,22 @@ function xlcOpen(){ccSnapTake();const S=UI.xlc={};UI.modal={type:"xlast"};render
 if(typeof ACT!=="undefined")Object.assign(ACT,{xlcclose:()=>{popT("xcard_last",{how:G.flags&&G.flags.xshow?"sent":"later"});UI.xlc=null;UI.modal=null;render();},
   xlcedit:()=>{popT("xcard_last",{how:"edit"});UI.xlc=null;UI.modal=null;ACT.showcase({});},
   xlcsend:async()=>{if(xshowBusy)return;await xshowSend();if(G.flags&&G.flags.xshow)popT("xcard_last",{how:"send"});}});
+/* v1.91.605: a camp that sent its card while the button still said "nobody sees your camp's name" is asked once whether the wheel may show it. Yes sends the card again with the name; no changes nothing */
+let xnqW=0;const xnqOn=()=>!!G&&!G.casual&&!!(G.flags&&G.flags.xshow&&!G.flags.xshowQ)&&xshowOn()&&Date.now()>xnqW;
+const xnqHTML=()=>`<div class="wnew wn2 xnq"><div class="wn2h"><img src="${faceSrc("coach")}" alt=""><div><span>${"กิจกรรมอวดค่าย"}</span><h2>โชว์ชื่อค่ายในวงล้อไหม</h2></div></div>
+    <div class="xd-reel one"><i class="xd-a l"></i><span class="xd-r">${esc((G.hof&&G.hof.name)||(G.player&&G.player.name)||"")}</span><i class="xd-a r"></i></div>
+    <p class="wn2l">5 ม.ค. ครูจะหมุนรายชื่อให้ทุกค่ายดูในเกม<br>ไม่โชว์ก็ยังได้ลุ้นเหมือนเดิม</p></div>
+    <div class="mfoot"><button class="btn ghost" data-act="xnqno">ไม่โชว์</button><button class="btn primary" data-act="xnqyes" ${xshowBusy?"disabled":""}>${xshowBusy?"กำลังส่ง…":"โชว์ชื่อ"}</button></div>`;
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.xname=xnqHTML;
+if(typeof ACT!=="undefined")Object.assign(ACT,{xnqno:()=>{G.flags.xhide=1;save();popT("xcard_name",{show:0});UI.modal=null;AU.sfx("ui");render();},
+  xnqyes:async()=>{if(xshowBusy)return;const g=G,n=G.flags.xshow;G.flags.xhide=0;await xshowSend();if(G!==g)return;const ok=G.flags.xshow>n;if(!ok){G.flags.xshowQ=0;xnqW=Date.now()+36e5;}save();popT("xcard_name",{show:1,ok});if(UI.modal&&UI.modal.type==="xname")UI.modal=null;render();}});
 /* the two that open by themselves share one watch: only on a quiet camp page, and never both on the same day */
 let popSit=null;
-function fbTick(){if(typeof G==="undefined"||!G||G.ended||G.trial||G.demo||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home"||typeof onStage==="function"&&onStage()||(G.newsSeen&&G.newsSeen!==PATCH.id))return;
+const popQuiet=()=>!(typeof G==="undefined"||!G||G.ended||G.trial||G.demo||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home"||typeof onStage==="function"&&onStage()||(G.newsSeen&&G.newsSeen!==PATCH.id));
+function fbTick(){if(!popQuiet())return;
   const w=gameWeek(G),now=Date.now();if(!popSit||popSit.s!==UI.slot||w<popSit.w)popSit={s:UI.slot,w};
-  if(w>=4&&xlcOn()&&thDay(popAt("mtm_xlast"))!==thDay(now)){if(popAt("mtm_xlast",now)===Infinity)return;xlcOpen();return;}
+  if(xnqOn()&&ccSnapReady()){ccSnapTake();G.flags.xshowQ=1;save();UI.modal={type:"xname"};render();popT("xcard_name_open");return;}
+  if(w>=4&&xlcOn()&&ccSnapReady()&&thDay(popAt("mtm_xlast"))!==thDay(now)){if(popAt("mtm_xlast",now)===Infinity)return;xlcOpen();return;}
   if(w<6||w<popSit.w+2||now-fbLast()<7*POP_DAY||thDay(popAt("mtm_xlast"))===thDay(now))return;if(popAt("mtm_fbwk",now)===Infinity)return;fbOpen();popT("feedback_open",{from:"weekly"});}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")fbTick();}catch(e){}},5000);
 if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=function(){return _h.apply(this,arguments).replace(/(<div class="cmenu" role="menu">)/,m=>m+`<button class="btn sm" data-act="fbpopen">${PIC("envo")} ส่งความเห็น</button>`);};}

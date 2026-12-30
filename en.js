@@ -9608,6 +9608,8 @@ const CC_MOODS=[["day","☀️ Day"],["sunset","🌇 Sunset"],["dawn","🌅 Dawn
    The weather / line-up chips still make a posed card instead. Opened from elsewhere (settings, trophy room) there is no frame, so it stays posed. */
 function ccSnapTake(){UI.ccSnap=null;try{const cv=document.querySelector(".camp-wrap canvas.campcv");if(!cv||!cv.width||!cv.isConnected||cv.getBoundingClientRect().height<10)return;
   const c=document.createElement("canvas");c.width=cv.width;c.height=cv.height;c.getContext("2d").drawImage(cv,0,0);UI.ccSnap={cv:c,id:Date.now()};const o=ccOpt();o.snap=1;o.side=UI.campBack?1:0;}catch(e){UI.ccSnap=null;}}
+/* v1.91.605: is the camp picture painted yet? A card taken before its art has loaded has an empty hole in it, so the windows that open by themselves wait for this */
+const ccSnapReady=()=>{try{const cv=document.querySelector(".camp-wrap canvas.campcv");if(!cv||!cv.width||cv.getBoundingClientRect().height<10)return false;const c=document.createElement("canvas");c.width=8;c.height=6;const x=c.getContext("2d");x.drawImage(cv,0,0,8,6);const d=x.getImageData(0,0,8,6).data;for(let i=3;i<d.length;i+=4)if(d[i]<250)return false;return true;}catch(e){return false;}};
 /* v1.91.578 (Man, 29 Dec: "tick who is on it, choose the poses, many ways to make it yours, but easy and tidy; a dice and an overview"):
    five small tabs under the card, one row or two in each; the choices stay with the save (G.flags.cc) */
 const CC_DEF={mood:"sunset",theme:"dex",side:0,who:null,all:"win",pose:{},foil:"",say:0,face:0,tro:null,tab:"",pw:""};
@@ -9675,11 +9677,14 @@ const XSHOW_FROM=Date.UTC(2026,11,4,5),XSHOW_END=Date.UTC(2027,0,4,17);
 const xshowReal=()=>typeof TEST_HOST!=="undefined"&&!TEST_HOST&&!(typeof navigator!=="undefined"&&navigator.webdriver);
 const xshowOn=()=>{const t=Date.now();return xshowReal()&&t>=XSHOW_FROM&&t<XSHOW_END&&typeof LB_URL!=="undefined";};
 let xshowBusy=0;
+/* v1.91.605 (the draw now shows the names in the game): until now the button promised that nobody sees the camp's name, so the sender decides. The answer travels with the card as an "n" after the version; without it the list says "a secret camp" */
+const xshowNamed=()=>!(G&&G.flags&&G.flags.xhide);
+const xshowNameHTML=()=>`<button class="xnm" data-act="xshowName" role="checkbox" aria-checked="${xshowNamed()}"><i></i><span>Show my camp's name in the prize draw</span></button>`;
 function xshowHTML(){if(!xshowOn()||typeof G==="undefined"||!G)return "";const F=G.flags||{},o=ccOpt();
-  if(o.ask){const t1="Send this card to Coach Daeng?",t2="Only the team sees it. It isn't posted in any public room and nobody sees your camp's name",
+  if(o.ask){const t1="Send this card to Coach Daeng?",t2="Only the team sees the card. It is never posted in public",
       t3=F.xcamp?"This save already got its ✦130":"First send gives star dust ✦130 right away",t4="Everyone who sends one is in the draw for 3 Best-Decorated Camp of Christmas prizes · results on 5 Jan, prize delivered in the game",
       no="Not yet",go=xshowBusy?"Sending…":"📮 Send it";
-    return `<div class="ccsend-ask"><b>${t1}</b><p>${t2}</p><p>${t3} · ${t4}</p><div class="ccsend-row"><button class="btn ghost" data-act="xshowNo">${no}</button><button class="btn gold" data-act="xshowGo"${xshowBusy?" disabled":""}>${go}</button></div></div>`;}
+    return `<div class="ccsend-ask"><b>${t1}</b><p>${t2}</p><p>${t3} · ${t4}</p>${xshowNameHTML()}<div class="ccsend-row"><button class="btn ghost" data-act="xshowNo">${no}</button><button class="btn gold" data-act="xshowGo"${xshowBusy?" disabled":""}>${go}</button></div></div>`;}
   return `<button class="btn gold ccsend" data-act="xshowAsk">📮 ${F.xshow?"Send Coach Daeng a new card":"Enter the camp showcase"}</button>
    <p class="meta center ccnote">${F.xshow?"Sent ✓ Results on 5 Jan · You can send a new one; your latest card counts":"Goes privately to Coach Daeng · no Discord needed · a chance at Best-Decorated Camp"}</p>`;}
 async function xshowJPEG(){const im=await ccPNG(0);
@@ -9688,10 +9693,10 @@ async function xshowJPEG(){const im=await ccPNG(0);
 async function xshowSend(){if(xshowBusy||!G||!xshowOn())return;xshowBusy=1;render();
   let res=null;try{const img=await xshowJPEG();if(!img){xshowBusy=0;render();toast("Wait for the card to finish drawing, then tap send again");return;}
     const name=(G.hof&&G.hof.name)||(G.player&&G.player.name)||"";
-    const r=await fetch(LB_URL+"/show",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),name,img,week:G.week|0,ver:VERSION,lang:(window.LANG||"th")})});
+    const r=await fetch(LB_URL+"/show",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:hofId(G),name,img,week:G.week|0,ver:VERSION+(xshowNamed()?"n":""),lang:(window.LANG||"th")})});
     res={st:r.status,j:await r.json().catch(()=>({}))};}catch(e){res={st:0,j:{}};}
   xshowBusy=0;const o=ccOpt();
-  if(res.st===200&&res.j.ok){G.flags=G.flags||{};const first=!G.flags.xcamp;G.flags.xshow=(G.flags.xshow||0)+1;o.ask=0;
+  if(res.st===200&&res.j.ok){G.flags=G.flags||{};const first=!G.flags.xcamp;G.flags.xshow=(G.flags.xshow||0)+1;G.flags.xshowQ=1;o.ask=0;
     if(first){G.flags.xcamp=1;G.dust=(G.dust||0)+130;}save();AU.sfx("level");render();
     toast(first?"Coach Daeng got your camp card! Star dust ✦ 130 · Results on 5 Jan":"Coach Daeng got your new card. This one is your entry now");
     return;}
@@ -10210,7 +10215,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","ジンロンの手下":"gang_group","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","金龙手下":"gang_group","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.604";
+const VERSION="1.91.605";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -13831,7 +13836,7 @@ const ACT={
   merchbuyq:d=>{if(merchBuyQ(G,d.v))toast("Ordered — it arrives next week");render();},
   merchbuy:d=>{if(merchBuy(G,d.v))toast("Ordered — it arrives next week");render();},
   showcaseSave:()=>{campCardSave();},
-  xshowAsk:()=>{ccOpt().ask=1;render();},xshowNo:()=>{ccOpt().ask=0;render();},xshowGo:()=>{xshowSend();},
+  xshowAsk:()=>{ccOpt().ask=1;render();},xshowNo:()=>{ccOpt().ask=0;render();},xshowName:()=>{G.flags=G.flags||{};G.flags.xhide=G.flags.xhide?0:1;save();AU.sfx("ui");render();},xshowGo:()=>{xshowSend();},
   obseen:()=>{G.flags=G.flags||{};G.flags.obSeen=1;save();render();},
   
   decorslot:d=>{UI.decorSlot=d.v;AU.sfx&&AU.sfx("ui");render();},
@@ -14540,7 +14545,7 @@ let MAILN=0;
 function addMail(G,m){if(typeof casualOn==="function"&&casualOn(G))return m;/* v1.91.418 (Man): no letters in Quick Mode */G.mail=G.mail||[];m.id="m"+G.week+"_"+(++MAILN)+"_"+Math.floor(Math.random()*1e4);m.wk=G.week;m.season=G.season||1;if(m.exp!=null)m.expAbs=gameWeek(G)+(m.exp-G.week);m.read=false;G.mail.unshift(m);for(let i=G.mail.length-1;G.mail.length>40&&i>=0;i--)if(!mailKeep(G.mail[i]))G.mail.splice(i,1);if(G.mail.length>60)G.mail=G.mail.slice(0,60);return m;}
 /* v1.91.165 (Man): a daily/weekly event letter whose fight can no longer be taken (played today, or the event window has closed) settles as done — no blinking frame, no red dot, no badge */
 function evSettle(m){if(m&&!m.done&&m.kind==="event"&&((m.ev==="tuy"&&typeof tuyReady==="function"&&!tuyReady(G))||(m.ev==="thief"&&typeof thiefReady==="function"&&!thiefReady(G))))m.done=true;return m;}
-const mailOpen=m=>(evSettle(m),!m.done)&&!m.expired&&(["take","pay","quiz","quest","camp","pduel"].includes(m.kind)||(m.kind==="spb"&&m.psp)||(m.kind==="dm"&&dmOfferOn(G))||(m.kind==="lg"&&leagueOn(G)&&!((G.spTut||{}).league&&ladMS(G).best))||(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow")));
+const mailOpen=m=>(evSettle(m),!m.done)&&!m.expired&&(["take","pay","quiz","quest","camp","pduel"].includes(m.kind)||(m.kind==="spb"&&m.psp)||(m.kind==="dm"&&dmOfferOn(G))||(m.kind==="lg"&&leagueOn(G)&&!((G.spTut||{}).league&&ladMS(G).best))||(m.kind==="event"&&(m.ev==="kongka"||m.ev==="thief"||m.ev==="tuy"||m.ev==="xtum"||m.ev==="dress"||m.ev==="qshow"||m.ev==="xdraw")));
 /* v1.91.32: the player may delete letters — never an event invitation, and only once a letter no longer waits on an answer */
 function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&(m.ev==="loy"||m.ev==="xmas"))return "event";if(m.bk&&!m.done)return "event";if(m.lg)return "event";if(m.done||m.expired)return "";if(mailOpen(m))return "act";
   if(m.kind==="lotto"){try{const [s,i]=String(m.draw).split("_").map(Number),d=lottoSt(G).draws.find(x=>x.season===s&&x.i===i);return d&&d.res&&!d.done?"act":"";}catch(e){return "";}}
@@ -14548,7 +14553,7 @@ function mailKeep(m){if(!m)return "";evSettle(m);if(m.kind==="event"&&(m.ev==="l
 const mailDelN=()=>(G.mail||[]).filter(m=>m.read&&!mailKeep(m)).length;
 /* v1.91.583 (Man, 29 Dec: "event letters can be deleted, and a week or two on show is enough, so they don't get in the way of the normal game") — any event letter can be deleted on its own
    (only a gift not taken yet is held back); the "delete all read" button still leaves them. What was opened is played from Settings, like an event opened with its code. */
-const evDelOK=m=>!!m&&m.kind==="event"&&!(["dress","kongka","xgrt"].includes(m.ev)&&!m.done);
+const evDelOK=m=>!!m&&m.kind==="event"&&!(["dress","kongka","xgrt"].includes(m.ev)&&!m.done)&&!(m.ev==="xdraw"&&xdOwes());
 function mailDel(ids,one){const S=new Set(ids);const n0=(G.mail||[]).length;G.mail=(G.mail||[]).filter(m=>!S.has(m.id)||(!(one&&evDelOK(m))&&mailKeep(m)));return n0-G.mail.length;}
 /* not interested = not sent again this time round: the krathong thieves for this year, Kru Nuch's reminder for this Christmas */
 function evDelNote(m){if(!evDelOK(m))return;const L=loyOf(G),X=typeof xmasOf==="function"&&xmasOf(G);if(L&&m.ev==="thief")L.noThief=G.season||1;if(L&&m.ev==="tuy")L.noTuy=todayStr().slice(0,4);if(X&&m.ev==="xrem")X.noRem=xmasYr();
@@ -23926,15 +23931,8 @@ function xbPickHTML(){const P=Object.keys(CARDS).filter(k=>CARDS[k].xg&&(CARDS[k
   return `<h2>🏆 Best Christmas Camp 2026</h2><p class="meta">Your camp card now has a gold frame and the title · pick 1 Christmas card you don't have yet</p>
    ${P.length?`<div class="gbmulti xsrp">${P.map(k=>{const C=CARDS[k],a=CARD_ART[k];return `<button class="gbm" data-act="xbget" data-v="${k}" data-rarity="${C.r}" style="--rc:${CARD_R[C.r].c};opacity:1;animation:none"><span class="gbmi" style="background-image:url(${a&&a.f?ASSET+a.f+(/\./.test(a.f)?"":".webp"):ASSET+xmasArt(C.c)+".webp"})"></span><b>${C.r}</b><small>${esc(C.t)}</small></button>`;}).join("")}</div>`
    :`<p>You already own every Christmas SR and SSR card — take Stardust ✦ 300 instead</p><div class="center endbtns"><button class="btn gold" data-act="xbget" data-v="dust">Take Stardust</button></div>`}`;}
-/* v1.91.469 (Man, 15 Dec): players who sent their camp card from the game (privately) are in the same 5 Jan draw.
-   Their prize arrives in the game: discord/xwin.json holds only SHA-256 hashes of the winning camps' ids (the repo is public). */
-let xwinDone="";
-async function xwinCheck(){if(typeof G==="undefined"||!G||!G.flags||!G.flags.xshow||G.flags.xbest||!G.hofId||xwinDone===G.hofId)return;if(Date.now()<Date.UTC(2027,0,4,17))return;xwinDone=G.hofId;
-  try{const r=await fetch("discord/xwin.json",{cache:"no-store"});if(!r.ok)return;const j=await r.json();
-    const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("mtm-xwin|"+G.hofId));const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
-    if(!Array.isArray(j.h)||!j.h.includes(h)||G.flags.xbest)return;
-    G.flags.xbest=1;G.flags.xbpick=(G.flags.xbpick||0)+1;save();AU.sfx("level");UI.modal={type:"xbpick"};render();toast("🏆 Congratulations! Coach Daeng drew your camp as Best-Decorated Camp of Christmas 2026");}catch(e){}}
-setInterval(()=>{if(typeof UI!=="undefined"&&!UI.scene&&!UI.fight&&!UI.modal)xwinCheck();},20000);
+/* v1.91.469 (Man, 15 Dec): players who sent their camp card from the game are in the same 5 Jan draw. v1.91.605: their prize arrives with Kru Daeng's letter and the spinning names (src/xdraw.js);
+   the bot still writes discord/xwin.json for tabs left open on an older version */
 Object.assign(ACT,{
  xbpick:()=>{if(G&&G.flags&&G.flags.xbpick){UI.modal={type:"xbpick"};render();}},
  xbget:d=>{if(!G.flags||!G.flags.xbpick)return;if(d.v==="dust"){G.flags.xbpick--;G.dust=(G.dust||0)+300;save();UI.modal=null;render();toast("Stardust ✦ +300");return;}
@@ -32015,9 +32013,9 @@ if(typeof document!=="undefined"){document.addEventListener("input",e=>{const f=
    In its last two days a camp that has not sent one is asked once a day; the picture is her own camp right now and one tap sends it. A later event only needs new XSHOW dates */
 const XLC_DAYS=2,xlcLeft=()=>thDay(XSHOW_END-1)-thDay(Date.now()),xlcOn=()=>!!G&&!G.casual&&!G.trial&&!G.demo&&xshowOn()&&xlcLeft()<XLC_DAYS&&!(G.flags&&G.flags.xshow);
 function xlcHTML(){const S=UI.xlc=UI.xlc||{},F=G.flags||{},done=!!F.xshow,pic=`<div class="xlc-pic">${S.url?`<img src="${S.url}" alt="Your camp card">`:""}</div>`;
-  if(done)return `<div class="wnew wn2 xlcp"><div class="wn2h"><img src="${faceSrc("coach")}" alt=""><div><span>${"Camp card event"}</span><h2>Kru Daeng has your card</h2></div></div>${pic}<p class="wn2l">Results on 5 Jan. If you win, the game will tell you</p></div><div class="mfoot"><button class="btn primary" data-act="xlcclose">Keep playing ▸</button></div>`;
+  if(done)return `<div class="wnew wn2 xlcp"><div class="wn2h"><img src="${faceSrc("coach")}" alt=""><div><span>${"Camp card event"}</span><h2>Coach Daeng has your card</h2></div></div>${pic}<p class="wn2l">On 5 Jan, come spin the names in the game and see who won</p></div><div class="mfoot"><button class="btn primary" data-act="xlcclose">Keep playing ▸</button></div>`;
   return `<div class="wnew wn2 xlcp"><div class="wn2h"><img src="${faceSrc("coach")}" alt=""><div><span>${"Camp card event"}</span><h2>${xlcLeft()<1?"Last day to send!":"Tomorrow is the last day!"}</h2></div></div>${pic}
-    <p class="wn2l">Send this camp card for a chance at 3 prizes. Results on 5 Jan ${F.xcamp?"":`<br>${"Get ✦130 right away"}`}</p><p class="wn2f">Goes to the team only. Never posted anywhere</p></div>
+    <p class="wn2l">Send this camp card for a chance at 3 prizes. Results on 5 Jan ${F.xcamp?"":`<br>${"Get ✦130 right away"}`}</p>${xshowNameHTML()}</div>
     <div class="mfoot"><button class="btn ghost" data-act="xlcclose">Later</button><button class="btn" data-act="xlcedit">Edit card</button><button class="btn primary" data-act="xlcsend" ${xshowBusy||!S.url?"disabled":""}>${xshowBusy?"Sending…":"Send it"}</button></div>`;}
 if(typeof UPG_MODAL!=="undefined")UPG_MODAL.xlast=xlcHTML;
 const popT=(n,o)=>{try{window.MTM_STATS&&MTM_STATS.track(n,o||{});}catch(e){}};
@@ -32026,14 +32024,90 @@ function xlcOpen(){ccSnapTake();const S=UI.xlc={};UI.modal={type:"xlast"};render
 if(typeof ACT!=="undefined")Object.assign(ACT,{xlcclose:()=>{popT("xcard_last",{how:G.flags&&G.flags.xshow?"sent":"later"});UI.xlc=null;UI.modal=null;render();},
   xlcedit:()=>{popT("xcard_last",{how:"edit"});UI.xlc=null;UI.modal=null;ACT.showcase({});},
   xlcsend:async()=>{if(xshowBusy)return;await xshowSend();if(G.flags&&G.flags.xshow)popT("xcard_last",{how:"send"});}});
+/* v1.91.605: a camp that sent its card while the button still said "nobody sees your camp's name" is asked once whether the wheel may show it. Yes sends the card again with the name; no changes nothing */
+let xnqW=0;const xnqOn=()=>!!G&&!G.casual&&!!(G.flags&&G.flags.xshow&&!G.flags.xshowQ)&&xshowOn()&&Date.now()>xnqW;
+const xnqHTML=()=>`<div class="wnew wn2 xnq"><div class="wn2h"><img src="${faceSrc("coach")}" alt=""><div><span>${"Camp card event"}</span><h2>Show your camp's name?</h2></div></div>
+    <div class="xd-reel one"><i class="xd-a l"></i><span class="xd-r">${esc((G.hof&&G.hof.name)||(G.player&&G.player.name)||"")}</span><i class="xd-a r"></i></div>
+    <p class="wn2l">On 5 Jan the names will spin in the game for every camp to see<br>You're still in the draw either way</p></div>
+    <div class="mfoot"><button class="btn ghost" data-act="xnqno">No thanks</button><button class="btn primary" data-act="xnqyes" ${xshowBusy?"disabled":""}>${xshowBusy?"Sending…":"Show it"}</button></div>`;
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.xname=xnqHTML;
+if(typeof ACT!=="undefined")Object.assign(ACT,{xnqno:()=>{G.flags.xhide=1;save();popT("xcard_name",{show:0});UI.modal=null;AU.sfx("ui");render();},
+  xnqyes:async()=>{if(xshowBusy)return;const g=G,n=G.flags.xshow;G.flags.xhide=0;await xshowSend();if(G!==g)return;const ok=G.flags.xshow>n;if(!ok){G.flags.xshowQ=0;xnqW=Date.now()+36e5;}save();popT("xcard_name",{show:1,ok});if(UI.modal&&UI.modal.type==="xname")UI.modal=null;render();}});
 /* the two that open by themselves share one watch: only on a quiet camp page, and never both on the same day */
 let popSit=null;
-function fbTick(){if(typeof G==="undefined"||!G||G.ended||G.trial||G.demo||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home"||typeof onStage==="function"&&onStage()||(G.newsSeen&&G.newsSeen!==PATCH.id))return;
+const popQuiet=()=>!(typeof G==="undefined"||!G||G.ended||G.trial||G.demo||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||UI.tab!=="home"||typeof onStage==="function"&&onStage()||(G.newsSeen&&G.newsSeen!==PATCH.id));
+function fbTick(){if(!popQuiet())return;
   const w=gameWeek(G),now=Date.now();if(!popSit||popSit.s!==UI.slot||w<popSit.w)popSit={s:UI.slot,w};
-  if(w>=4&&xlcOn()&&thDay(popAt("mtm_xlast"))!==thDay(now)){if(popAt("mtm_xlast",now)===Infinity)return;xlcOpen();return;}
+  if(xnqOn()&&ccSnapReady()){ccSnapTake();G.flags.xshowQ=1;save();UI.modal={type:"xname"};render();popT("xcard_name_open");return;}
+  if(w>=4&&xlcOn()&&ccSnapReady()&&thDay(popAt("mtm_xlast"))!==thDay(now)){if(popAt("mtm_xlast",now)===Infinity)return;xlcOpen();return;}
   if(w<6||w<popSit.w+2||now-fbLast()<7*POP_DAY||thDay(popAt("mtm_xlast"))===thDay(now))return;if(popAt("mtm_fbwk",now)===Infinity)return;fbOpen();popT("feedback_open",{from:"weekly"});}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(document.visibilityState==="visible")fbTick();}catch(e){}},5000);
 if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=function(){return _h.apply(this,arguments).replace(/(<div class="cmenu" role="menu">)/,m=>m+`<button class="btn sm" data-act="fbpopen">${PIC("envo")} Send feedback</button>`);};}
+
+/* ================= v1.91.605 (Man, 30 Dec: "announce the prizes with a popup that spins the names in the game; winners take their prize there, everyone else who sent a card takes a consolation prize; every device gets the same list; it arrives by itself as a letter on the day") =================
+   The bot draws once (tools/discord-weekly.js xjudge, 5 Jan) and writes discord/xdraw.json: e = [hash of the camp id, name or 0], w = the places in e that won, in the order they were drawn. Every device reads that one file, so everybody sees the same names and the same winners;
+   the spinning is only the telling. A camp that did not want its name shown is "a secret camp" to the others and itself on its own device. The file holds no camp ids, only hashes (the repo is public). */
+const XDRAW={id:"xmas26",from:Date.UTC(2027,0,4,17),days:14,gift:90,url:"discord/xdraw.json"};
+let XD=null,xdWait=0,xdBusy=0;
+const xdSt=()=>{const F=G.flags=G.flags||{};if(!F.xdr||F.xdr.id!==XDRAW.id)F.xdr={id:XDRAW.id};return F.xdr;};
+const xdHash=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("mtm-xdraw|"+s)))].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,20);
+async function xdLoad(){if(XD)return XD;if(xdBusy)return null;xdBusy=1;try{const r=await fetch(XDRAW.url,{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&j.id===XDRAW.id&&Array.isArray(j.e)&&Array.isArray(j.w)&&j.w.length&&j.w.every(i=>j.e[i]))XD=j;}}catch(e){}xdBusy=0;return XD;}
+/* where this save stands in the list: w = won, c = sent a card, "" = did not take part */
+async function xdMe(){const j=await xdLoad();if(!j||!G)return null;const g=G,S=xdSt();let i=-1;if(g.hofId){try{const h=await xdHash(g.hofId);i=j.e.findIndex(x=>x&&x[0]===h);}catch(e){return null;}}if(G!==g)return null;S.n=i;S.me=i<0?"":j.w.includes(i)?"w":"c";return S;}
+/* a prize not taken yet: the letter cannot be thrown away */
+const xdOwes=()=>{const S=G&&G.flags&&G.flags.xdr;return !!(S&&S.me&&!S.got);};
+async function xdTick(){if(typeof G==="undefined"||!G||!G.player||G.casual||G.trial||G.demo||G.ended||Date.now()<XDRAW.from)return;const S=(G.flags||{}).xdr;
+  if(S&&S.mail){if(S.me&&!S.seen&&!S.pop&&popQuiet()&&!xdBusy){const g=G;if(!await xdLoad()||G!==g||!popQuiet())return;S.pop=1;save();xdOpen();}return;}
+  if(UI.title||UI.fight||UI.scene||Date.now()<xdWait)return;const late=Date.now()>=XDRAW.from+XDRAW.days*864e5;if(late&&!((G.flags||{}).xshow))return;xdWait=Date.now()+6e5; /* the draw may not be up yet: look again in ten minutes */
+  const g=G,R=await xdMe();if(!R||G!==g||R.mail)return;if(!R.me&&(late||!((G.season||1)>1||G.week>=3))){if(late)R.mail=1;xdWait=0;return;}
+  R.mail=1;addMail(G,{kind:"event",ev:"xdraw",from:"Kru Daeng",title:"Best Christmas Camp results are in",body:"I wrote the name of every camp that sent a card, dropped them in a box, shook it for half the day and pulled out three.\n\nI'm not telling you who got it yet. Come spin and see."});save();if(!UI.modal)render();}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{if(document.visibilityState==="visible")xdTick().catch(()=>{});},5000);
+/* ---- the letter ---- */
+{const _a=evMailAct;evMailAct=function(m){if(!m||m.ev!=="xdraw")return _a(m);const S=xdSt();
+  return `<button class="btn ${S.seen&&!xdOwes()?"ghost":"primary"}" data-act="xdopen">${!S.seen?"Spin the names ▸":xdOwes()?"Take the prize ▸":"See the names again"}</button>`;};}
+const xdSettle=()=>{const S=xdSt();if(S.seen&&!xdOwes())for(const m of G.mail||[])if(m.ev==="xdraw")m.done=true;};
+/* ---- the names ---- */
+const xdOwn=()=>(G.hof&&G.hof.name)||(G.player&&G.player.name)||"";
+function xdName(i){const S=xdSt();if(i===S.n)return esc(xdOwn());const n=XD.e[i][1];if(n)return esc(String(n));let k=0;for(let j=0;j<=i;j++)if(!XD.e[j][1])k++;return `Secret camp ${k}`;}
+const xdMine=i=>i===xdSt().n;
+function xdOpen(){const S=xdSt();UI.modal={type:"xdraw",i:S.seen?XD.w.length:0,st:"still"};AU.sfx("ui");render();popT("xdraw_open",{me:S.me||"none",again:!!S.seen});}
+/* the strip for one spin: every camp still in the box, shuffled over and over, the winner near the end */
+function xdStrip(M){const out=XD.w.slice(0,M.i),pool=XD.e.map((_,i)=>i).filter(i=>!out.includes(i)),win=XD.w[M.i],L=[];const mix=()=>{const a=pool.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  while(L.length<34){for(const x of mix()){if(pool.length>1&&L[L.length-1]===x)continue;L.push(x);}}
+  L.length=34;L[30]=win;if(pool.length>1)for(const k of [29,31])if(L[k]===win)L[k]=pool.find(x=>x!==win);return L;}
+const xdRow=i=>`<span class="xd-r${xdMine(i)?" me":""}">${xdName(i)}</span>`;
+function xdHTML(){const M=UI.modal||{};if(!XD)return `<div class="wnew wn2 xdw"><p class="wn2l">Opening the list…</p></div>`;const S=xdSt(),W=XD.w,n=XD.e.length,end=M.i>=W.length;
+  if(!end&&!M.L)M.L=xdStrip(M);
+  const slot=(w,k)=>`<span class="xd-s${k<M.i?" on"+(xdMine(w)?" me":""):k===M.i?" now":""}" data-n="${k}">${PIC(k<M.i?"star":"g_giftbox")}<b>${k<M.i?xdName(w):"?"}</b></span>`;
+  const head=`<div class="wn2h"><img src="${faceSrc("coach")}" alt=""><div><span>Best Christmas Camp 2026</span><h2>${!end?`Drawing ${W.length} of ${n}`:S.me==="w"?"Our camp won!":"All three drawn!"}</h2></div></div>`;
+  if(!end)return `<div class="wnew wn2 xdw spin noroll">${head}<div class="xd-w">${W.map(slot).join("")}</div>
+    <div class="xd-reel" data-act="xdfast"><div class="xd-t" style="transform:translateY(${M.st==="spin"?0:-44}px)">${M.L.map(xdRow).join("")}</div><i class="xd-a l"></i><i class="xd-a r"></i></div></div>
+    <div class="mfoot"><button class="btn ghost" data-act="xdskip">Skip</button><button class="btn primary" data-act="xdspin">Spin ${M.i+1}!</button></div>`;
+  const say=S.me==="w"?"A gold frame and a title on your camp card, plus one Christmas card of your choice":S.me?`Thanks for sending your card. Coach Daeng has something for you`:`Camps that entered: ${n}`;
+  return `<div class="wnew wn2 xdw end noroll">${head}<div class="xd-w">${W.map(slot).join("")}</div><p class="wn2l">${say}</p>
+    <div class="xd-all">${XD.e.map((_,i)=>W.includes(i)?"":`<span class="xd-c${xdMine(i)?" me":""}">${xdName(i)}</span>`).join("")}</div></div>
+    <div class="mfoot"><button class="btn primary" data-act="${xdOwes()?"xdget":"xdclose"}">${!xdOwes()?"Keep playing ▸":S.me==="w"?"Take the prize ▸":`Take ✦${XDRAW.gift}`}</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.xdraw=xdHTML;
+/* one spin, worked out frame by frame: each name that passes the arrows ticks, it runs a little past the winner and drops back */
+function xdSpin(M){if(UI.modal!==M||M.st==="spin")return;M.st="spin";M.fast=0;const R=document.querySelector(".xd-reel"),T=R&&R.firstElementChild;if(!T){M.st="still";return;}document.querySelectorAll(".m-xdraw .mfoot .btn").forEach(b=>b.disabled=true);R.classList.add("go");AU.sfx("whup");buzz(14);
+  const last=M.i===XD.w.length-1,D=last?4200:3100,A=44,B=29*44,E=x=>1-Math.pow(1-x,3.4),t0=performance.now();let k0=1,lt=0,f0=0,fy=0,y=A,roll=0;
+  const fr=()=>{if(UI.modal!==M||M.st!=="spin"||!T.isConnected){if(UI.modal===M&&M.st==="spin")xdLand(M);return;}const now=performance.now();let x;
+    if(M.fast){if(!f0){f0=now;fy=y;}x=Math.min(1,(now-f0)/420);y=fy+(B-fy)*E(x);}else{x=Math.min(1,(now-t0)/D);y=A+(B+15-A)*E(Math.min(1,x/.93));if(x>.93)y=B+15*(1-(x-.93)/.07);}
+    if(last&&!roll&&!M.fast&&x>.5){roll=1;AU.sfx("grroll");}
+    T.style.transform=`translateY(${-y.toFixed(1)}px)`;const k=Math.round(y/44);if(k!==k0){k0=k;if(now-lt>45){lt=now;AU.sfx("tick");}R.style.setProperty("--k",k%2);}
+    if(x<1)requestAnimationFrame(fr);else xdLand(M);};
+  if(JUICE_RM())setTimeout(()=>xdLand(M),200);else requestAnimationFrame(fr);}
+function xdLand(M){if(UI.modal!==M||M.st!=="spin")return;const w=XD.w[M.i],me=xdMine(w),k=M.i,R=document.querySelector(".xd-reel");M.st="land";if(R){R.classList.remove("go");R.classList.add("hit");}AU.sfx(me?"grwow":k===XD.w.length-1?"champ":"level");buzz(me?[60,40,120]:24);
+  const q=R&&R.getBoundingClientRect();if(q)grConf(q.left+q.width/2,q.top+q.height/2,me?46:22);if(q&&me){setTimeout(()=>grConf(innerWidth*.2,innerHeight*.3,16),180);setTimeout(()=>grConf(innerWidth*.8,innerHeight*.26,16),320);}
+  setTimeout(()=>{if(UI.modal!==M)return;M.i++;M.L=null;M.st="still";if(M.i>=XD.w.length)xdSeen("spin");render();const s=document.querySelector(`.xd-s[data-n="${k}"]`);if(s)mcAnim(s,[{transform:"scale(1.35)",filter:"brightness(1.9)"},{transform:"scale(.94)",offset:.5},{transform:"none",filter:"none"}],{duration:420,easing:"steps(12)"});},JUICE_RM()?500:me?1700:1050);}
+function xdSeen(how){const S=xdSt();if(!S.seen){S.seen=1;popT("xdraw_seen",{me:S.me||"none",how});}xdSettle();save();}
+Object.assign(ACT,{xdopen:async()=>{if(!XD){toast("Opening the list…");if(!await xdMe()){toast("Couldn't open the list. Check your internet and try again");return;}}else if(xdSt().n==null)await xdMe();xdOpen();},
+  xdspin:()=>{const M=UI.modal;if(M&&M.type==="xdraw"&&M.st==="still")xdSpin(M);},xdfast:()=>{const M=UI.modal;if(!M||M.type!=="xdraw")return;if(M.st==="still")xdSpin(M);else if(M.st==="spin")M.fast=1;},
+  xdskip:()=>{const M=UI.modal;if(!M||M.type!=="xdraw"||M.st!=="still")return;M.i=XD.w.length;xdSeen("skip");AU.sfx(xdSt().me==="w"?"grwow":"level");render();},
+  xdclose:()=>{UI.modal=null;AU.sfx("ui");render();},
+  xdget:()=>{const S=xdSt();if(!xdOwes()||!S.seen)return;S.got=1;popT("xdraw_prize",{me:S.me});
+    if(S.me==="w"){if(!G.flags.xbest){G.flags.xbest=1;G.flags.xbpick=(G.flags.xbpick||0)+1;}xdSettle();save();AU.sfx("champ");if(G.flags.xbpick)UI.modal={type:"xbpick"};else UI.modal=null;render();return;}
+    G.dust=(G.dust||0)+XDRAW.gift;xdSettle();save();AU.sfx("gift");UI.modal=null;render();toast(`Stardust +✦ ${XDRAW.gift} · 3 card pulls`);}});
 
 /* ================= v1.91.568 (Man, 28 Dec 2026): "are the building and staff pages pretty, easy, and fun when you press upgrade? if not, fix them" · "let players hire a seller for the offline shop and decide what kind of person they want" =================
    They were rows of text with 16-pixel icons, while the camp's real buildings only ever stood in the camp picture, and the people were below the fold.

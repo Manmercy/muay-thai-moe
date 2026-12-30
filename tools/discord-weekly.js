@@ -155,7 +155,8 @@ async function ranks(){const g=await guild(),roles=await api('GET','/guilds/'+g.
 /* ---- main ---- */
 /* ---- Man (3 Dec 2026): Christmas camp-decorating contest, 4 Dec 2026 – 4 Jan 2027 ----
    xopen   make/find the contest room, post + pin the rules, dress the bot as Santa
-   xjudge  (5 Jan) everyone who posted a picture of their camp gets XCAMP… by DM; 3 random posters get their own XBEST… code;
+   xjudge  (5 Jan) draws 3 among the Discord posters and the cards sent from the game, writes discord/xdraw.json (told in the game), DMs the Discord people;
+           xresult then posts it on Discord (no camp names) — everyone who posted a picture gets XCAMP… by DM; 3 random posters get their own XBEST… code;
            only SHA-256 hashes of those go into discord/xbest.json (the game checks them); the bot takes the Santa hat off
    xscan   every 2 h during the event: new posters get the role 🎄 อวดค่ายคริสต์มาส, a ✅ and the participant code by DM (discord/xmas.json keeps hashed ids)
    xannounce  4 Dec (run by xopen): Coach Daeng posts the event + poster in the announcement room
@@ -248,40 +249,66 @@ async function xopen(){const g=await guild(),ch=await xRoom(g.id),me=await api('
 const XW_F=path.join(ROOT,'discord','xwin.json');
 async function xGameEntries(gid,meId){const chs=await api('GET','/guilds/'+gid+'/channels');const ch=(chs||[]).find(c=>c.type===0&&c.name.includes('อวดค่ายจากในเกม'));
   if(!ch){console.log('no in-game camp-card room yet');return new Map();}
+  /* newest first, so a camp's latest card counts. v1.91.605: the name is shown in the game's draw only when the card says so (an "n" after the version); cards sent before that were promised that nobody sees the name */
   const msgs=await history(ch.id,XC_FROM,6000),E=new Map(),skip=new Set();
-  for(const m of msgs){if(m.author.id!==meId)continue;for(const e of (m.embeds||[])){const f=(e.footer&&e.footer.text)||'';const k=/ค่าย ([a-z0-9]{20})/.exec(f);if(k&&xcSkip(k[1]))skip.add(k[1]);else if(k&&!E.has(k[1]))E.set(k[1],1);}}
-  console.log('in-game entries: '+E.size+' (test bots left out: '+skip.size+')');return E;}
+  for(const m of msgs){if(m.author.id!==meId)continue;for(const e of (m.embeds||[])){const f=(e.footer&&e.footer.text)||'';const k=/ค่าย ([a-z0-9]{20})/.exec(f);if(k&&xcSkip(k[1]))skip.add(k[1]);
+    else if(k&&!E.has(k[1])){const n=/ผู้จัดการ \*\*(.+?)\*\*/.exec(e.description||'');E.set(k[1],{name:/ v[\d.]+n( |$)/.test(f)&&n?cleanName(n[1]):'',t:m.timestamp});}}}
+  console.log('in-game entries: '+E.size+' (names shown: '+[...E.values()].filter(x=>x.name).length+', test bots left out: '+skip.size+')');return E;}
 /* 24 Dec: read-only list of the in-game cards, to tell test bots from players. The run log is public: no names, camp ids cut to 4 characters */
 async function xaudit(){const g=await guild(),me=await api('GET','/users/@me');await xGameEntries(g.id,me.id);const chs=await api('GET','/guilds/'+g.id+'/channels');const ch=(chs||[]).find(c=>c.type===0&&c.name.includes('อวดค่ายจากในเกม'));if(!ch)return;
   for(const m of await history(ch.id,XC_FROM,6000)){if(m.author.id!==me.id)continue;for(const e of (m.embeds||[])){const f=(e.footer&&e.footer.text)||'',k=/ค่าย ([a-z0-9]{20})/.exec(f);if(k)console.log(xcSkip(k[1])?'skip':'card',m.timestamp,k[1].slice(0,4),xcHash(k[1]).slice(0,12),f.replace(/^ค่าย \S+ · /,'').replace('สัปดาห์','week').replace('ผู้เล่น','player'));}}}
 const xcSkip=c=>(CFG.xmasSkipCamps||[]).includes(xcHash(c).slice(0,12));
 const xcHash=c=>crypto.createHash('sha256').update('mtm-xskip|'+c).digest('hex');
-async function xjudge(){const g=await guild(),ch=await xRoom(g.id),me=await api('GET','/users/@me');
+/* v1.91.605 (Man, 30 Dec: "spin the names in the game, every device the same list"): the draw is written to discord/xdraw.json and told in the game (src/xdraw.js); xresult then tells Discord, once the file is really on the site.
+   The file being there means the draw is done, so a second run never draws again. It is public: hashes of the camp ids, and names only of those who said yes. */
+const XD_F=path.join(ROOT,'discord','xdraw.json'),XR_F=path.join(require('os').tmpdir(),'xresult.json');
+const xdHash=c=>crypto.createHash('sha256').update('mtm-xdraw|'+c).digest('hex').slice(0,20);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=crypto.randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+async function xjudge(){if(fs.existsSync(XD_F)){console.log('already drawn');return;}
+  const now=new Date(Date.now()+7*36e5).toISOString().slice(0,10);if(now<'2027-01-05'){console.log('too early: cards are taken until the end of 4 Jan');return;}
+  const g=await guild(),ch=await xRoom(g.id),me=await api('GET','/users/@me');
   const msgs=await history(ch.id,XC_FROM,6000);if(msgs.some(m=>m.author.id===me.id&&(m.content||'').startsWith(XC_DONE))){console.log('already judged');return;}
-  const pic=m=>(m.attachments||[]).some(a=>/^image\//.test(a.content_type||'')||/\.(png|jpe?g|gif|webp)$/i.test(a.filename||''))||/https?:\/\/\S+/.test(m.content||'');
   const gd=await api('GET','/guilds/'+g.id),staff=new Set([gd&&gd.owner_id,me.id,...(CFG.xmasExclude||[])]);const people=new Map();
-  for(const m of msgs)if(!m.author.bot&&!staff.has(m.author.id)&&pic(m)&&!people.has(m.author.id))people.set(m.author.id,m.author);
+  for(const m of msgs)if(!m.author.bot&&!staff.has(m.author.id)&&xPic(m)&&!people.has(m.author.id))people.set(m.author.id,m.author);
   const games=await xGameEntries(g.id,me.id);
   if(!people.size&&!games.size){await api('POST','/channels/'+ch.id+'/messages',{content:XC_DONE+'\nปีนี้ยังไม่มีใครส่งรูปเลย ครูขอบคุณทุกคนที่มาเล่นอีเวนต์นะ 🎄'});await botAvatar('avatar_coach.png');return;}
-  const pool=[...[...people.keys()].map(id=>({d:id})),...[...games.keys()].map(c=>({c}))];for(let i=pool.length-1;i>0;i--){const j=crypto.randomInt(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}
+  /* one ticket a person (the rule pinned in the room): camps known to be the same player's share one, and the newest card stands for it */
+  const same=CFG.xmasSamePerson||[],tick=new Map();for(const c of games.keys()){const h=xcHash(c).slice(0,12),i=same.findIndex(S=>S.includes(h)),k=i<0?c:'same'+i;if(!tick.has(k))tick.set(k,c);}
+  const pool=shuffle([...[...people.keys()].map(id=>({d:id})),...[...tick.values()].map(c=>({c}))]);
   const ids=[...people.keys()];
   const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',code=()=>'XBEST'+Array.from({length:6},()=>AB[crypto.randomInt(AB.length)]).join(''),cP=xcampCode();
   const thanks=`🎄 ขอบคุณที่มาอวดค่ายคริสต์มาสนะ! โค้ดร่วมกิจกรรม: **${cP}** (เศษดาว ✦ 130)\nใส่โค้ดในเกม: ตั้งค่า › ใส่โค้ด`;
   /* Discord winners are drawn among people the bot can reach: a code that can't be delivered is never made (the run log is public, so codes are never printed) */
-  const W=[],GW=[],noDM=[],done=new Set();let sent=0;
-  for(const e of pool){if(W.length+GW.length>=3)break;
-    if(e.c){GW.push(e.c);continue;}
+  const W=[],GW=[],win=[],noDM=[],done=new Set();let sent=0;
+  for(const e of pool){if(win.length>=3)break;
+    if(e.c){GW.push(e.c);win.push('c'+e.c);continue;}
     const id=e.d,c=code();
     const ok=await dm(id,`🏆 ยินดีด้วย! ครูแดงสุ่มได้ค่ายของคุณเป็น **ค่ายสวยประจำคริสต์มาส 2026**\nโค้ดรางวัลของคุณ: **${c}** (ใช้ได้กับเซฟเดียว อย่าส่งต่อนะ) · ได้กรอบทอง + ฉายาบนการ์ดค่าย และเลือกการ์ดคริสต์มาสได้ 1 ใบ\n(ถ้าโค้ดยังใช้ไม่ได้ รอสัก 5 นาทีแล้วลองใหม่)\n\n`+thanks);
-    done.add(id);if(ok){W.push({id,code:c});sent++;}else noDM.push(id);await sleep(400);}
+    done.add(id);if(ok){W.push({id,code:c});win.push('d'+id);sent++;}else noDM.push(id);await sleep(400);}
+  /* the list every device reads; two camps with the same name are told apart by a number */
+  const list=shuffle([...[...games].map(([c,x])=>({k:'c'+c,h:xdHash(c),n:x.name})),...[...people].map(([id,u])=>({k:'d'+id,h:'',n:cleanName(who(u))}))]),cnt={},nth={};
+  for(const x of list)if(x.n)cnt[x.n]=(cnt[x.n]||0)+1;for(const x of list)if(x.n&&cnt[x.n]>1){nth[x.n]=(nth[x.n]||0)+1;x.s=x.n+' ('+nth[x.n]+')';}
+  fs.writeFileSync(XD_F,JSON.stringify({id:'xmas26',at:now,e:list.map(x=>[x.h,x.s||x.n||0]),w:win.map(k=>list.findIndex(x=>x.k===k))})+'\n');console.log('xdraw.json: '+list.length+' camps, '+win.length+' drawn');
   const X=(()=>{try{return JSON.parse(fs.readFileSync(XB_F,'utf8'));}catch(e){return {h:[]};}})();X.h=[...(X.h||[]),...W.map(w=>crypto.createHash('sha256').update('mtm-xbest|'+w.code).digest('hex'))];
   X.updated=new Date().toISOString().slice(0,10);fs.writeFileSync(XB_F,JSON.stringify(X,null,1)+'\n');console.log('xbest.json: '+X.h.length+' hashes');
+  /* for tabs still open on a version older than 1.91.605 */
   const XW=(()=>{try{return JSON.parse(fs.readFileSync(XW_F,'utf8'));}catch(e){return {h:[]};}})();XW.h=[...new Set([...(XW.h||[]),...GW.map(c=>crypto.createHash('sha256').update('mtm-xwin|'+c).digest('hex'))])];
   XW.updated=new Date().toISOString().slice(0,10);fs.writeFileSync(XW_F,JSON.stringify(XW,null,1)+'\n');console.log('xwin.json: '+XW.h.length+' hashes');
   const XD=new Set(xsLoad().done);for(const id of ids){if(done.has(id)||XD.has(xh(id)))continue;if(await dm(id,thanks))sent++;else noDM.push(id);await sleep(400);}
-  const wl=W.map((w,i)=>`${i+1}. <@${w.id}>`).join('\n'),gl=GW.length?`\n${W.length?'และอีก ':''}${GW.length} ค่ายที่ส่งการ์ดจากในเกมแบบส่วนตัว (เปิดเกมแล้วรับรางวัลได้เลย ครูไม่บอกชื่อนะ 🤫)`:'';
-  await api('POST','/channels/'+ch.id+'/messages',{content:`${XC_DONE}\nครูแดงสุ่มแล้ว! ค่ายสวยประจำคริสต์มาส 2026 ได้แก่\n${wl}${gl}\n\nขอบคุณทุกคนที่ส่งรูปมา ${people.size+games.size} ค่าย`+(W.length?' ครูส่งโค้ดให้ทาง DM แล้ว':'')+(noDM.length?`\n\nครูส่ง DM ไม่ถึง: ${noDM.map(id=>'<@'+id+'>').join(' ')} เปิดรับข้อความจากสมาชิกเซิร์ฟเวอร์แล้วทักแอดมินได้เลยนะ`:''),allowed_mentions:{users:[...W.map(w=>w.id),...noDM].slice(0,100)}});
-  console.log('xjudge: '+people.size+' posters, '+games.size+' in-game, '+W.length+' Discord winners, '+GW.length+' in-game winners, DMs '+sent+', failed '+noDM.length);
+  fs.writeFileSync(XR_F,JSON.stringify({w:W.map(x=>x.id),no:noDM})); /* Discord ids stay on the runner, never in the repo */
+  console.log('xjudge: '+people.size+' posters, '+games.size+' in-game, '+W.length+' Discord winners, '+GW.length+' in-game winners, DMs '+sent+', failed '+noDM.length);}
+/* after the draw is pushed: wait until the site really serves it, then tell the contest room and the announcement room, each once. No names of camps here — the game tells who won */
+async function xresult(){if(!fs.existsSync(XD_F)){console.log('nothing drawn yet');return;}const D=JSON.parse(fs.readFileSync(XD_F,'utf8'));
+  let live=false;for(let i=0;i<40&&!live;i++){try{const r=await fetch(SITE+'discord/xdraw.json?t='+Date.now(),{cache:'no-store'});if(r.ok)live=JSON.stringify(await r.json())===JSON.stringify(D);}catch(e){}if(!live)await sleep(+process.env.XR_WAIT||20000);}
+  if(!live){console.log('the site does not serve the draw yet — the next run will post');process.exitCode=1;return;}
+  const g=await guild(),me=await api('GET','/users/@me'),all=await api('GET','/guilds/'+g.id+'/channels'),want=CFG.announce||'ประกาศ';
+  const R=(()=>{try{return JSON.parse(fs.readFileSync(XR_F,'utf8'));}catch(e){return {w:[],no:[]};}})();
+  const text=`${XC_DONE} ออกแล้ว!\nครูแดงจับรายชื่อ ${D.w.length} ค่าย จาก ${D.e.length} ค่ายที่ส่งการ์ดมา แต่ครูยังไม่บอกว่าใครได้ 🤫\n\nเปิดเกม › **ตู้จดหมาย** › "ผลค่ายสวยประจำคริสต์มาสออกแล้ว" แล้วมาหมุนดูด้วยกัน\n🏆 ค่ายที่ได้: กรอบทอง ฉายาบนการ์ดค่าย และเลือกการ์ดคริสต์มาส 1 ใบ\n🎁 ค่ายที่ส่งแต่ยังไม่ได้: เศษดาว ✦90\nกดรับในเกมได้เลย ขอบคุณทุกค่ายที่ส่งมานะ\n${SITE}`;
+  const room=await xRoom(g.id),ann=all.find(c=>(c.type===0||c.type===5)&&c.name.includes(want)&&c.name!==CFG.rankName&&!c.name.includes(CFG.rankRoom||'~'));
+  for(const c of [room,ann]){if(!c)continue;const L=await api('GET','/channels/'+c.id+'/messages?limit=50');if((L||[]).some(m=>m.author.id===me.id&&(m.content||'').includes(XC_DONE))){console.log('already posted in '+c.name);continue;}
+    const own=c===room,x=own?(R.w.length?'\n\n'+R.w.map(i=>'<@'+i+'>').join(' ')+' ได้รางวัล ครูส่งโค้ดให้ทาง DM แล้ว':'')+(R.no.length?'\n\nครูส่ง DM ไม่ถึง: '+R.no.map(i=>'<@'+i+'>').join(' ')+' เปิดรับข้อความจากสมาชิกเซิร์ฟเวอร์แล้วทักแอดมินได้เลยนะ':''):'';
+    const ping=!own&&CFG.xresultEveryone===true;
+    await api('POST','/channels/'+c.id+'/messages',{content:(ping?'@everyone\n':'')+text+x,embeds:[{color:0xf2b632,image:{url:SITE+'discord/news/xdraw_2026.jpg'}}],allowed_mentions:ping?{parse:['everyone']}:{users:own?[...R.w,...R.no].slice(0,100):[]}});console.log('result posted in '+c.name);await sleep(600);}
   await botAvatar('avatar_coach.png');}
 /* ---- v1.91.358 (Man 8 Dec): "🛠 เบื้องหลัง & เทคนิค" — a category for behind-the-scenes posts and game-dev talk.
    node tools/discord-weekly.js devroom  → makes whatever is missing (category, 3 rooms) and pins an intro in each. Safe to run again.
@@ -330,5 +357,5 @@ async function roadmap(){const g=await guild(),me=await api('GET','/users/@me');
   if(!CFG.eventChannel&&mode!=='survey'&&mode!=='ranks'){console.log('discord/config.json has no eventChannel yet — skipped');return;}
   if(mode==='devroom')return devroom();if(mode==='roadmap')return roadmap();
   if(mode==='survey')return survey();if(mode==='ranks')return ranks();if(mode==='prompt')return prompt();if(mode==='judge')return judge();if(mode==='monthly')return monthly();
-  if(mode==='xopen')return xopen();if(mode==='xjudge')return xjudge();if(mode==='xscan')return xscan();if(mode==='xannounce')return xannounce();if(mode==='xcode')return xcode();if(mode==='xfix')return xfix();if(mode==='xmid')return xmid();if(mode==='xaudit')return xaudit();
+  if(mode==='xopen')return xopen();if(mode==='xjudge')return xjudge();if(mode==='xresult')return xresult();if(mode==='xscan')return xscan();if(mode==='xannounce')return xannounce();if(mode==='xcode')return xcode();if(mode==='xfix')return xfix();if(mode==='xmid')return xmid();if(mode==='xaudit')return xaudit();
   console.log('unknown mode '+mode);})().catch(e=>{console.error(e.message);process.exit(1);});

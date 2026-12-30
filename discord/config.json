@@ -60,5 +60,14 @@
   "9661507226e7",
   "281e0a550a2f",
   "c314c8f5e2e7"
- ]
+ ],
+ "_xmasSamePerson": "30 Dec: camps sent from one device share one ticket (one ticket a person). Hashed like xmasSkipCamps",
+ "xmasSamePerson": [
+  [
+   "5a9c8abd8082",
+   "7e077c49ea0c"
+  ]
+ ],
+ "_xresultEveryone": "true = the 5 Jan result post in the announcement room pings @everyone",
+ "xresultEveryone": false
 }
