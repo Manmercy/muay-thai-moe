@@ -33,7 +33,7 @@ if(typeof ACT!=="undefined")ACT.rghow=()=>{if(!G.region)return;REGION.css();UI.m
 
 /* ---------- the steps ---------- */
 function rhStep(){if(typeof G==="undefined"||!G||!G.region||G.casual||!regionOn()||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight||UI.title)return null;
-  const R=G.region,M=UI.modal,mt=M&&M.type;return rhPace(rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhRookie(M)||rhBranch(M,mt));}
+  const R=G.region,M=UI.modal,mt=M&&M.type;return rhPace(rhTravel(R,M,mt)||rhSeries(R,M,mt)||rhRookie(M,mt)||rhBranch(M,mt));}
 /* the way to the travel map from wherever the player is: the button on the regional tab, or the signpost on the camp picture */
 function rhToMap(key,t){if(UI.tab==="fights"&&UI.fsub==="region")return {k:key,mode:"tap",sel:['.rg-path [data-act="rgtravel"]:not([disabled])'],t};
   if(UI.tab!=="home")return rhTab("home",key+"_h",t);return {k:key,mode:"tap",sel:[UI.campBack?".cbgo":".tripvan"],t};}
@@ -56,11 +56,11 @@ function rhSeries(R,M,mt){if(rhOff("rs")||gtDone("rs_ser"))return null;
 function rhCamp(grp,sub,key,t1,t2){if(UI.tab!=="camp")return rhTab("camp",key,t1);const cur=UI.csub||"money",g=CAMP_GROUPS.find(x=>x[0]===grp);
   if(!g||cur===sub)return null;if(!g[3].some(x=>x[0]===cur))return {k:key+"_g",mode:"tap",sel:[`[data-act="cgroup"][data-v="${grp}"]`],t:t2};
   return {k:key+"_s",mode:"tap",sel:[`.csubchips [data-act="csub"][data-v="${sub}"]`],t:t2};}
-function rhRookie(M){if(M||rhOff("rk")||gtDone("rk_lic")||typeof rkOn!=="function"||!rkOn(G)||!(G.rk&&G.rk.intro)||(G.pops&&G.pops.length))return null;const L=rkList(G);
-  if(L.some(k=>k.mentor)||roster(G).some(f=>rkLic(f)>0)){RH_KEYS.rk.forEach(gtMark);return null;}
-  if(!L.length)return null;const on=UI.tab==="camp"&&UI.csub==="rookie";
+function rhRookie(M,mt){if(M&&mt!=="rkman"||rhOff("rk")||gtDone("rk_lic")||typeof rkOn!=="function"||!rkOn(G)||!(G.rk&&G.rk.intro)||(G.pops&&G.pops.length))return null;const L=rkList(G);
+  if(L.some(k=>k.mentor||k.tc)){RH_KEYS.rk.forEach(gtMark);return null;}
+  if(!L.length||(G.rk.ap&&G.rk.ap.c))return null;if(M)return rkFreeT(G)?{k:"rk_lic",mode:"info",sel:[".modal .rkx-ps"],t:"<b>先生</b>をタップして選ぼう。うちの選手のほうが効果的だけど、先に試験が必要"}:null;const on=UI.tab==="camp"&&UI.csub==="rookie";
   if(!on)return rhNew("rk_go")?rhCamp("people","rookie","rk_go0","最初の<b>若手</b>が来たぞ。<b>ジム</b>を見に行こう","タップ：<b>"+(CAMP_GROUPS.find(x=>x[0]==="people")[3].some(x=>x[0]===(UI.csub||"money"))?"若手":"人材")+"</b>"):null;
-  RH_KEYS.rk.forEach(gtMark);return null;}
+  return rkFreeT(G)?{k:"rk_row",mode:"tap",sel:['.rkx-t[data-act="rkman"]'],t:"タップして若手の<b>先生</b>を選ぼう"}:null;}
 function rhBranch(M,mt){if(rhOff("br")||gtDone("br_mail")||typeof brList!=="function"||(G.pops&&G.pops.length))return null;const L=brList(G),open=RG_ORDER.filter(r=>brCanOpen(G,r)),on=UI.tab==="camp"&&UI.csub==="branch";
   if(!L.length){if(!open.length||M||gtDone("br_land"))return null;
     if(!on)return rhNew("br_go")?rhCamp("biz","branch","br_go0","<b>支部</b>を開けるようになった。<b>ジム</b>を見に行こう","タップ：<b>"+(CAMP_GROUPS.find(x=>x[0]==="biz")[3].some(x=>x[0]===(UI.csub||"money"))?"支部：":"ビジネス")+"</b>"):null;

@@ -1290,7 +1290,7 @@ if(G.F)for(const id in G.F){const f=G.F[id];if(f&&hasTree(id)&&!f.spv){f.sp=(f.s
     (G.dmLog||[]).forEach((x,i)=>{if(G.F[x.champ]?.camp==="player")G.honors.push({key:`legacy:dm:${i}`,season:null,week:x.wk,id:x.champ,div:G.F[x.champ].div,kind:"dm"});});
     for(const [div,b] of Object.entries(G.belt||{}))if(G.F[b.id]?.camp==="player")G.honors.push({key:`legacy:belt:${div}`,season:null,week:b.since||0,id:b.id,div,kind:"belt"});
     for(const f of Object.values(G.F))if(f.camp==="player"&&f.belts>0&&!G.honors.some(h=>h.kind==="belt"&&h.id===f.id))G.honors.push({key:`legacy:belt:${f.id}`,season:null,week:0,id:f.id,div:f.div,kind:"belt"});}
-  G.awards=Array.isArray(G.awards)?G.awards:[];G.rank=G.rank||{A:{},B:{}};for(const d of ["A","B"])G.rank[d]=G.rank[d]||{};for(const f of Object.values(G.F))if(f.camp!=="free"&&f.camp!=="quest"&&(f.div==="A"||f.div==="B")&&!G.rank[f.div][f.id])G.rank[f.div][f.id]={pts:0,w:0,l:0,d:0};G.decor=G.decor||{};if(G.goldHelmetWins==null)G.goldHelmetWins=G.gang&&G.gang.st>=5?1:0;grantDecorUnlocks(G);for(const [slot,key] of Object.entries(G.decor))if(CAMP_DECOR[slot]&&CAMP_DECOR[slot].items[key]&&!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);lateSeasonOpposition(G);return G;}
+  G.awards=Array.isArray(G.awards)?G.awards:[];G.rank=G.rank||{A:{},B:{}};for(const d of ["A","B"])G.rank[d]=G.rank[d]||{};for(const f of Object.values(G.F))if(f.camp!=="free"&&f.camp!=="quest"&&!ourKid(f)&&(f.div==="A"||f.div==="B")&&!G.rank[f.div][f.id])G.rank[f.div][f.id]={pts:0,w:0,l:0,d:0};G.decor=G.decor||{};if(G.goldHelmetWins==null)G.goldHelmetWins=G.gang&&G.gang.st>=5?1:0;grantDecorUnlocks(G);for(const [slot,key] of Object.entries(G.decor))if(CAMP_DECOR[slot]&&CAMP_DECOR[slot].items[key]&&!G.decorUnlocks[slot].includes(key))G.decorUnlocks[slot].push(key);lateSeasonOpposition(G);return G;}
 function recordHonor(G,kind,id,div,week=G.week,venue=null,opp=null,oppId=null){if(!G.F[id]||G.F[id].camp!=="player")return null;G.honors=G.honors||[];G.awards=G.awards||[];
   const season=G.season||1,key=`${season}:${kind}:${div}:${venue||""}:${kind==="dm"||kind==="belt"||kind==="defense"?week:id}`;
   if(G.honors.some(h=>h.key===key))return null;const h={key,season,week,at:Date.now(),id,div,kind,...(venue?{venue}:{}),...(opp?{opp}:{}),...(oppId&&G.F[oppId]&&oppId!==id?{oppId}:{})};G.honors.push(h);G.awards.push(h);if(typeof merchHype==="function")merchHype(G,1.6);return h;}
@@ -1459,6 +1459,8 @@ const BONUS_BASE=[0,10000,30000,60000],bonusMul=G=>Math.min(2,1+.25*((G.season||
 const upkeep=G=>G&&G.casual?1800+petFood(G):1800+(G?(facTotal(G)-((G.fac&&G.fac.shop)||0))*220+CAMP_LV_UPKEEP[campLevel(G)]+petFood(G)+acBill(G):0); // v1.43: a bigger camp costs more to run (the merch shop adds no upkeep)
 function weeklyNet(G){return classIncome(G)-upkeep(G)-wages(G);}
 
+/* v1.91.617: juniors at the camp and at the branches are ours — never offered as a rival, never on the circuit's table, no second bout from the circuit's own week */
+const ourKid=f=>!!f&&(f.camp==="rookie"||f.camp==="branch");
 function eligible(G,f){const st=stageOf(G.week);
   if(st==="local")return true; if(st==="district")return G.qual[f.div].includes(f.id); return false;}
 function isBooked(G,id,week){return !!(G.dm&&!G.dm.done&&(week==null||week===G.dm.wk)&&(G.dm.slots||[]).includes(id))||G.bookings.some(b=>(b.a===id||b.b===id)&&(week==null||b.week===week));}
@@ -1554,7 +1556,7 @@ function genOffers(G,opt){
     for(let i=0;i<n;i++){
       const wk=myB.length?weeks[weeks.length-1-(i%weeks.length)]:weeks[Math.min(i*2,weeks.length-1)-(i===3&&weeks.length>2?1:0)];
       const tier=ranked&&wk<=stageEnd?st:"exhibition";
-      const pool=Object.values(G.F).filter(o=>o.div===f.div&&o.camp!=="player"&&o.camp!=="free"&&o.injury===0&&!used.has(o.id)&&!isBooked(G,o.id,wk)&&(tier==="exhibition"||eligible(G,o)));
+      const pool=Object.values(G.F).filter(o=>o.div===f.div&&o.camp!=="player"&&!ourKid(o)&&o.camp!=="free"&&o.injury===0&&!used.has(o.id)&&!isBooked(G,o.id,wk)&&(tier==="exhibition"||eligible(G,o)));
       if(!pool.length)continue;
       const weakWk=((G.week+f.id.length*7+(G.season||1))%(G.rep>=40?4:3))===0; /* v1.83.1: an easy pick is on the table only some weeks */
       const y2=(G.season||1)>=2,c=(f.mmOff||0)+(G.week<=14&&!y2?[.4,.8,.5][i%3]:y2?(i===0&&weakWk?-1.6:EFF_BANDS[i%EFF_BANDS.length]):(i===0&&!weakWk?.15:OFFER_BANDS[i%OFFER_BANDS.length]))+(i>=3?(rng()-.5)*1.6:0); // early weeks: even fights, losses happen
@@ -1565,7 +1567,7 @@ function genOffers(G,opt){
     }
     // v1.26: every 3 weeks a promoter offers a clearly stronger opponent for a bigger purse
     if(G.week>=9&&G.week<=42&&G.week%3===0){const wk=weeks[weeks.length-1],tier=ranked&&wk<=stageEnd?st:"exhibition";
-      const hp=Object.values(G.F).filter(o=>o.div===f.div&&o.camp!=="player"&&o.camp!=="free"&&!o.canon&&o.injury===0&&!used.has(o.id)&&!isBooked(G,o.id,wk)&&(tier==="exhibition"||eligible(G,o)))
+      const hp=Object.values(G.F).filter(o=>o.div===f.div&&o.camp!=="player"&&!ourKid(o)&&o.camp!=="free"&&!o.canon&&o.injury===0&&!used.has(o.id)&&!isBooked(G,o.id,wk)&&(tier==="exhibition"||eligible(G,o)))
         .map(o=>[o,effGap(G,f,o)-(f.mmOff||0)]).filter(x=>x[1]>=.8&&x[1]<=2.1).sort((a,b)=>Math.abs(a[1]-1.4)-Math.abs(b[1]-1.4));
       if(hp.length){const o=hp[0][0];used.add(o.id);const mult=1.5*clamp(1+effGap(G,f,o)*.12,.7,1.6)*(1+(Math.min(f.lvl,20)-1)*.04)*repPurse(G)*fameMult(f);
         G.offers.push({id:`o${G.week}_${f.id}_h`,a:f.id,b:o.id,week:wk,tier,hard:1,win:Math.round(TIER[tier].win*mult/100)*100,lose:Math.round(TIER[tier].lose*mult/100)*100});}}
@@ -1596,12 +1598,12 @@ function genOffers(G,opt){
     const myB=G.bookings.filter(b=>b.a===f.id).map(b=>b.week);const wk=[G.week+1,G.week+2,G.week+3].find(w=>!myB.some(x=>Math.abs(x-w)<=1)&&!G.offers.some(x=>x.a===f.id&&x.week===w));
     if(wk){let o=null,cross=false;const X=G.F[CROSS_OF[f.id]];
       if(G.week>=8&&X&&X.camp!=="player"&&!X.injury&&!isBooked(G,X.id,wk)&&rng()<.35){o=X;cross=true;}
-      else{const pool=Object.values(G.F).filter(x=>x.div===f.div&&x.camp!=="player"&&!x.canon&&!x.injury&&!isBooked(G,x.id,wk)).map(x=>[x,Math.abs(ovr(x.a)-ovr(f.a)-.1)]).sort((a,b)=>a[1]-b[1]).slice(0,4);if(pool.length)o=pool[Math.floor(rng()*pool.length)][0];}
+      else{const pool=Object.values(G.F).filter(x=>x.div===f.div&&x.camp!=="player"&&!ourKid(x)&&!x.canon&&!x.injury&&!isBooked(G,x.id,wk)).map(x=>[x,Math.abs(ovr(x.a)-ovr(f.a)-.1)]).sort((a,b)=>a[1]-b[1]).slice(0,4);if(pool.length)o=pool[Math.floor(rng()*pool.length)][0];}
       if(o){const m=(1+Math.min(G.rep,50)/80)*(cross?1.6:1);G.offers.push({id:`o${G.week}_${f.id}_fair`,a:f.id,b:o.id,week:wk,tier:"exhibition",fair:1,cross:cross?1:0,win:Math.round(TIER.exhibition.win*m/100)*100,lose:Math.round(TIER.exhibition.lose*m/100)*100});}}}}
   /* v1.91.322 (Man: new players quit in week 1 before ever seeing a fight) — a first temple-fair show bout fought at the end of week 1: off the ranking, a slightly weaker opponent */
   if((G.season||1)===1&&G.week===1&&!(G.flags&&G.flags.fair1)&&!(opt&&opt.midweek)){const f=G.F.kati;
     if(f&&f.camp==="player"&&!f.injury&&!(typeof isAway==="function"&&isAway(G,"kati"))&&!G.bookings.some(b=>b.a==="kati"&&b.week===1)){
-      const pool=Object.values(G.F).filter(x=>x.div===f.div&&x.camp!=="player"&&!x.canon&&!x.injury&&!isBooked(G,x.id,1)).map(x=>[x,Math.abs(effGap(G,f,x)+2.2)]).sort((a,b)=>a[1]-b[1]); /* a clearly weaker opponent: the first bout is a showcase, not a test */
+      const pool=Object.values(G.F).filter(x=>x.div===f.div&&x.camp!=="player"&&!ourKid(x)&&!x.canon&&!x.injury&&!isBooked(G,x.id,1)).map(x=>[x,Math.abs(effGap(G,f,x)+2.2)]).sort((a,b)=>a[1]-b[1]); /* a clearly weaker opponent: the first bout is a showcase, not a test */
       if(pool.length){const o=pool[0][0];G.offers.unshift({id:`o1_kati_first`,a:"kati",b:o.id,week:1,tier:"exhibition",fair:1,first:1,win:Math.round(TIER.exhibition.win/100)*100,lose:Math.round(TIER.exhibition.lose/100)*100});}}}
   if(G.region)G.offers=G.offers.filter(o=>!regionBlock(G,o.week)); /* v1.90: no home bouts while the camp is away */
 }
@@ -1710,7 +1712,7 @@ function simNPCWeek(G){
   const st=stageOf(G.week);if(st!=="local"&&st!=="district")return;
   const rng=mulberry32(G.seed+G.week*104729);
   for(const div of ["A","B"]){
-    let pool=Object.values(G.F).filter(f=>f.div===div&&f.camp!=="player"&&f.camp!=="free"&&f.injury===0&&(f.lastFightAbs==null||gameWeek(G)-f.lastFightAbs>=3)&&!isBooked(G,f.id)&&eligible(G,f));
+    let pool=Object.values(G.F).filter(f=>f.div===div&&f.camp!=="player"&&!ourKid(f)&&f.camp!=="free"&&f.injury===0&&(f.lastFightAbs==null||gameWeek(G)-f.lastFightAbs>=3)&&!isBooked(G,f.id)&&eligible(G,f));
     pool.sort(()=>rng()-.5);
     let n=0;while(pool.length>=2&&n<2){const a=pool.pop(),b=pool.pop();n++;
       const F=quickFight(a,b,Math.floor(rng()*1e9),3);
@@ -2315,7 +2317,7 @@ function newSeasonCore(G){
   for(const f of Object.values(G.F)){f.form=[];f.injury=0;f.fatigue=Math.min(f.fatigue,20);
     // v1.50: the whole field trains through the off-season too, so year 2 is not a walkover
     if(f.camp!=="player"){f.potential=Math.min(20,(f.potential||14)+1.5);for(const k in f.a)f.a[k]=Math.min(20,f.a[k]+(f.canon?.4:.6+rng()*.5));}
-    if(f.camp!=="free"&&f.camp!=="quest"&&G.rank[f.div])G.rank[f.div][f.id]={pts:0,w:0,l:0,d:0};} /* v1.81.1: a beast/gang bout booked over new year (div X) used to crash here and block year 6 */
+    if(f.camp!=="free"&&f.camp!=="quest"&&!ourKid(f)&&G.rank[f.div])G.rank[f.div][f.id]={pts:0,w:0,l:0,d:0};} /* v1.81.1: a beast/gang bout booked over new year (div X) used to crash here and block year 6 */
   lateSeasonOpposition(G);syncFighterAges(G);
   /* v1.84: over the off-season every rating drifts part-way toward the fighter's real strength (ours count skills too), so tiers follow growth */
   for(const f of Object.values(G.F))if(f.elo!=null&&f.camp!=="free"&&f.camp!=="quest")f.elo=Math.round(f.elo*.6+seedRating(f)*.4);
@@ -8114,7 +8116,7 @@ function mountCanvases(){
   LOOPS.clear();
   document.querySelectorAll("canvas[data-camp]").forEach(cv=>{const x=cv.getContext("2d");LOOPS.add(t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);drawCamp(x,G,t);});});
   document.querySelectorAll("canvas[data-sprite]").forEach(cv=>{const x=cv.getContext("2d");const id=cv.dataset.sprite;const mode=cv.dataset.mode||"";
-    LOOPS.add(t=>{if(!cv.isConnected||!G)return;let f=G.F[id];if(!f)return;if(cv.dataset.outfit)f={...f,outfit:cv.dataset.outfit,camp:"player"}; /* v1.91.357: outfit thumbnails */x.clearRect(0,0,cv.width,cv.height);
+    LOOPS.add(t=>{if(!cv.isConnected||!G)return;let f=G.F[id]||(G.rk&&G.rk.ap&&G.rk.ap.c&&(G.rk.ap.c.find(x=>x.f.id===id)||{}).f);if(!f)return;if(cv.dataset.outfit)f={...f,outfit:cv.dataset.outfit,camp:"player"}; /* v1.91.357: outfit thumbnails */x.clearRect(0,0,cv.width,cv.height);
       if(cv.dataset.train&&!f.injury){tgTrain(x,cv,f,t);return;}let row=mode||(f.injury?"idle":PRESET_ROW[f.plan.preset]||"guard");if(row==="cycle")row=["guard","punch","knee","walk"][Math.floor(t/1800)%4];
       let sp=null;if(!mode&&typeof spPose==="function"){sp=spPose(f,row,t);row=sp.row;}const fr=Math.floor(t/(row==="idle"?260:150))%4;x.imageSmoothingEnabled=!cv.dataset.px;
       if(cv.dataset.half){const hh=cv.width*HALF_K;drawFrame(x,sheetFor(f),ROW[row],fr,cv.width*(cv.dataset.flip==="1"?.54:.46),cv.height*.2+.816*hh,hh,cv.dataset.flip==="1");return;} /* v1.91.512: poster — upper body fills the canvas */
@@ -11644,7 +11646,7 @@ const CAMP_GROUPS=[["money","💸","钱",[["money","收支"]]],["camp","🏠","�
  /* v1.91.517 (Man: "players come to look at this and it vanished") — the camp's honours are a fifth tab of their own; the pet keeper sits with the other staff */
  ["hall","🏆","荣誉",[["hall","荣誉"]]]];
 function campSubOn(k){if(k==="money")return true;if(k==="branch")return typeof brShow==="function"&&brShow(G);if(k==="rookie")return typeof rkOn==="function"&&rkOn(G);if(k==="souv")return souvHas();if(k==="keeper")return typeof keeperHTML==="function"&&(G.pets||[]).length>0;/* v1.91.491 (Man): the pet keeper is staff too */return typeof featOn!=="function"||featOn(k);}
-function campSubDot(k){if(k==="rookie"&&typeof rkList==="function"&&typeof rkOn==="function"&&rkOn(G)){if(rkList(G).some(x=>!x.mentor))return true;if(roster(G).some(f=>typeof rkExamOk==="function"&&rkLic(f)===0&&!rkExamOk(G,f)))return false;}
+function campSubDot(k){if(k==="rookie"&&typeof rkList==="function"&&typeof rkOn==="function"&&rkOn(G)){return rkDot(G);}
   if(k==="souv")return !!souvCount();return false;}
 function campNavHTML(cs){const gs=CAMP_GROUPS.map(([g,ic,n,subs])=>[g,ic,n,subs.filter(([k])=>campSubOn(k))]).filter(x=>x[3].length);
   const cur=gs.find(x=>x[3].some(([k])=>k===cs))||gs[0];
@@ -14494,13 +14496,13 @@ const STADIUMS={
 };
 function beltStore(G,venue="tha"){if(venue==="tha")return G.belt=G.belt||{};G.venueBelts=G.venueBelts||{};return G.venueBelts[venue]=G.venueBelts[venue]||{};}
 
-function beltHolder(G,div,venue="tha"){const B=beltStore(G,venue);if(!B[div]||!G.F[B[div].id]){const c=Object.values(G.F).filter(f=>f.div===div&&f.camp!=="player"&&f.camp!=="free"&&!f.canon&&f.injury===0).sort((a,b)=>ovr(b.a)-ovr(a.a));const chosen=c[Math.min(venue==="tha"?0:venue==="ping"?1:2,c.length-1)];if(!chosen)return null;B[div]={id:chosen.id,def:2,since:G.week};}return G.F[B[div].id];}
-function beltChallenger(G,div,not){let ids=Object.values(G.F).filter(f=>f.div===div&&f.camp!=="player"&&f.camp!=="free"&&f.camp!=="quest"&&f.id!==not&&!f.injury&&!isBooked(G,f.id,G.week)).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,8).map(f=>f.id);let round=0;
+function beltHolder(G,div,venue="tha"){const B=beltStore(G,venue);if(!B[div]||!G.F[B[div].id]){const c=Object.values(G.F).filter(f=>f.div===div&&f.camp!=="player"&&!ourKid(f)&&f.camp!=="free"&&!f.canon&&f.injury===0).sort((a,b)=>ovr(b.a)-ovr(a.a));const chosen=c[Math.min(venue==="tha"?0:venue==="ping"?1:2,c.length-1)];if(!chosen)return null;B[div]={id:chosen.id,def:2,since:G.week};}return G.F[B[div].id];}
+function beltChallenger(G,div,not){let ids=Object.values(G.F).filter(f=>f.div===div&&f.camp!=="player"&&!ourKid(f)&&f.camp!=="free"&&f.camp!=="quest"&&f.id!==not&&!f.injury&&!isBooked(G,f.id,G.week)).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,8).map(f=>f.id);let round=0;
   while(ids.length>1){const next=[];for(let i=0;i<ids.length;i+=2){if(!ids[i+1]){next.push(ids[i]);continue;}const F=quickFight(G.F[ids[i]],G.F[ids[i+1]],G.seed+gameWeek(G)*313+round*17+i,5);next.push(dmWinFrom(F)==="A"?ids[i]:ids[i+1]);}ids=next;round++;}return G.F[ids[0]]||null;}
 // A title is earned through the division bracket; defenses remain one bout.
 function beltTournament(G,m,fid){if(G.dm&&!G.dm.done)return null;const me=G.F[fid],venue=m.venue||"tha",holder=beltHolder(G,m.div,venue);
   if(!me||me.div!==m.div||!holder||holder.camp==="player"||!dmCanEnter(me)||isBooked(G,holder.id,G.week))return null;
-  const pool=Object.values(G.F).filter(f=>f.id!==fid&&f.div===m.div&&f.camp!=="player"&&f.camp!=="quest"&&f.camp!=="free"&&!f.injury&&!isBooked(G,f.id,G.week));
+  const pool=Object.values(G.F).filter(f=>f.id!==fid&&f.div===m.div&&f.camp!=="player"&&!ourKid(f)&&f.camp!=="quest"&&f.camp!=="free"&&!f.injury&&!isBooked(G,f.id,G.week));
   const ids=[holder.id,...pool.filter(f=>f.id!==holder.id).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,6).map(f=>f.id)];
   const slots=Array(8).fill(null);slots[0]=fid;slots[7]=holder.id;[1,2,3,4,5,6].forEach((slot,i)=>slots[slot]=ids[i+1]||null);
   return {wk:G.week,absWeek:gameWeek(G),slots,w:[[],[],[]],r:0,mine:[fid],out:{},done:false,belt:{venue,div:m.div,pay:m.pay||STADIUMS[venue].win,holder:holder.id}};}
@@ -15064,7 +15066,7 @@ const DM_STAGE=["八强赛","半决赛","决赛"];
 const dmOfferOn=G=>!(G.dm&&!G.dm.done)&&DM_WEEKS.includes(G.week)&&!(G.dmSeenSeason===(G.season||1)&&(G.dmSeen||{})[G.week])&&!G.ended;
 const dmMine=id=>G.F[id]&&G.F[id].camp==="player";
 const dmCanEnter=f=>!!f&&f.camp==="player"&&!f.injury&&!isBooked(G,f.id,G.week);
-function dmBuild(G,mine){mine=[...new Set(mine)].filter(id=>G.F[id]&&G.F[id].camp==="player"&&!G.F[id].injury&&!isBooked(G,id,G.week)).slice(0,3);if(!mine.length)return null;const pool=Object.values(G.F).filter(f=>!mine.includes(f.id)&&f.camp!=="player"&&f.camp!=="quest"&&f.camp!=="free"&&!f.injury&&f.div!=="X"&&!isBooked(G,f.id,G.week));
+function dmBuild(G,mine){mine=[...new Set(mine)].filter(id=>G.F[id]&&G.F[id].camp==="player"&&!G.F[id].injury&&!isBooked(G,id,G.week)).slice(0,3);if(!mine.length)return null;const pool=Object.values(G.F).filter(f=>!mine.includes(f.id)&&f.camp!=="player"&&!ourKid(f)&&f.camp!=="quest"&&f.camp!=="free"&&!f.injury&&f.div!=="X"&&!isBooked(G,f.id,G.week));
   /* v1.91.512: matched on real ring strength (stats + ring craft / our hidden edge), not raw stats — late-game fields carry their edge as ring craft */
   const avg=mine.reduce((s,id)=>s+effOvr(G,G.F[id]),0)/mine.length;
   const stars=["ploy","fah"].filter(id=>pool.some(f=>f.id===id));
@@ -20222,12 +20224,12 @@ const GH_BUB={
  krahang:{lose:["我的簸箕破了个洞！今晚我怎么飞回去啊","簸箕的主人要是知道它破了，我肯定得再死一回","啪嗒……啪嗒……哎哟，翅膀扭了，有药膏吗","是风太大！我自己没站稳，跟你没关系","我的杵掉哪儿了……让我收拾一下，自己会飞走"],win:["啪嗒啪嗒！你还没看清我从屋顶下来吧","我就两个簸箕一根杵，照样赢你","我赢了！今晚绕着拳馆屋顶飞一圈给你看","谁家有米要扬？我心情好，免费帮忙"],draw:["平手……那谁先上屋顶谁赢，怎么样？"]},
  mabong:{lose:["嘶……我的腿软了，四条全软了","我掉了一只蹄铁，不然才不会输！","嘶！我只是跑过了头，不是掉下擂台","输就输吧，要是赛跑，你绝对追不上我","给我一把草……不对，给我一杯水"],win:["嘶嘶！你只看见我扬起的灰吧","一只蹄子就够了，另外三只还没用呢","先去练练跑步，再来跟马打","你看，我的鬃毛都没乱，嘶！"],draw:["嘶……平手。要不绕拳馆跑一圈定胜负？"]},
  phiphong:{lose:["嗅嗅……我的鼻子！你碰到电灯开关了！","谁开电扇把我的味道吹走了！这不公平！","输就输吧，但让我带碗发酵鱼回家","你整场都憋着气打？……我很受伤的","让我先吃只青蛙，等会儿自己起来"],win:["嗅嗅……刺眼吧？下次戴副墨镜来","闻到我就晕了吧？我还没用力呢","赢了！快舀发酵鱼来庆祝！","我的光比擂台的灯还亮，看见没？"],draw:["平手……嗅嗅。那发酵鱼一人一半"]},
- chief:{lose:["撤！整队都撤！","当了一百年头目，今晚头一回在手下面前输"],win:["看见没，小的们，这间拳馆的主人也不过如此","走，今晚整间拳馆随便吓！"],draw:["平手……谁说出去就赶出队伍"]},
- big_krahang:{lose:["我绕着这座寺飞了几百年，从没落过地……直到今晚"],win:["抬头看清楚，那不是云，是我的翅膀"]},
- big_mabong:{lose:["我的蹄声停了……今晚七个村子都能睡个好觉"],win:["跑吧……我让你先跑"]},
- big_krasue:{lose:["一千年了，今晚我才头一次觉得疼……"],win:["别闭眼……我就在那里等着"]},
- big_phiphong:{lose:["整片田野的火都灭了……从来没人做到过"],win:["要是在田里看见光，千万别跟过去……那就是我"]},
- big:{draw:["还没完……我可以再等一百年"]},
+ chief:{lose:["撤！整队都撤！","当了一百年头目，今晚头一回在手下面前输","小的们！…都跑哪儿去了"],win:["看见没，小的们，这间拳馆的主人也不过如此","走，今晚整间拳馆随便吓！","排好队！咱们要像赢家一样回家"],draw:["平手……谁说出去就赶出队伍"]},
+ big_krahang:{lose:["我绕着这座寺飞了几百年，从没落过地……直到今晚","这簸箕在你出生之前就编好了…今晚却碎了","风停了…我从没听过这样的寂静"],win:["抬头看清楚，那不是云，是我的翅膀","这个区的每一座屋顶，我都落过脚","刚才的风声…是我在笑"]},
+ big_mabong:{lose:["我的蹄声停了……今晚七个村子都能睡个好觉","从没有人追得上我…可你没有追，你站在那里等","够了…我的腿几百年前就想歇歇了"],win:["跑吧……我让你先跑","听见身后的蹄声了吗…我已经在你前面了","别眨眼，我已经跑过去三趟了"]},
+ big_krasue:{lose:["一千年了，今晚我才头一次觉得疼……","我的光头一回暗了下来…别告诉别的村子","帮我把灯关了…今晚我也想睡一觉"],win:["别闭眼……我就在那里等着","你一路跟着的那道光…就是我","一千年了，我还没吃饱"]},
+ big_phiphong:{lose:["整片田野的火都灭了……从来没人做到过","我的气味没了…只剩雨后泥土的味道","把我的火灭了，那就摸黑回家吧"],win:["要是在田里看见光，千万别跟过去……那就是我","这片田野里只有一盏光…你以为是谁点的","憋着气吧…我比你更能等"]},
+ big:{draw:["还没完……我可以再等一百年","天快亮了…算你走运"]},
  tani:{lose:["妾身的披肩全皱了！你得帮妾身熨平","妾身的头发全乱了！谁教你这么打的"],win:["嘻嘻，一片芭蕉鞘就够了","醒了别忘了去跟妾身的树道歉"],draw:["平手？那今晚就各睡各的吧"]},
  morphi:{lose:["等等等等！让我先翻翻书！","我的咒语只念错了一个字而已！","我的腰布要掉了！先停，先停！"],win:["看见没！七座寺的圣水可是真货！","我赢了！……我是真的赢了吧？"],draw:["平手？那这次的谢礼收一半就好"]}};
 {const _p=postBubble,last={};postBubble=function(op,res,seed){if(op&&op.grp==="ghost"){const big=op.gn&&op.gn.k2,k=big?"big_"+op.kind:/^boss_/.test(op.sprite||"")?"chief":op.kind,L=(GH_BUB[k]||{})[res]||(big?GH_BUB.big[res]:null);
@@ -31968,7 +31970,7 @@ function khWeekly(G){if(!G||G.casual||G.ended)return;const now=gameWeek(G),K=G.k
   if(K.st==="shop"&&now-K.at>=4){K.at=now;K.sp=(K.sp||0)+1;G.cash+=1500;G.log=G.log||[];G.log.push("小姜订了拳馆T恤放在刨冰摊卖 +฿1,500");}
   if(K.st==="rook"&&!K.rk&&typeof rkOn==="function"&&rkOn(G)&&typeof rkNew==="function"){try{const k=rkNew(G,Math.min(7,3+Math.floor((now-K.at)/20)),"walk"),f=G.F[k.id];f.name=f.full=KH_N;f.sprite="khing";k.loy=85;k.kh=1;K.rk=k.id;}catch(e){}}}
 {const _m=mailWeekly;mailWeekly=function(g){const r=_m.apply(this,arguments);try{khWeekly(g);}catch(e){console.warn("khing",e);}return r;};
- const _a=campMailAct;campMailAct=function(m){if(m.ev!=="kh"||m.done||m.expired)return _a.apply(this,arguments);return `<div class="khm"><canvas width="96" height="96" data-khing="1"></canvas><button class="btn khb" data-act="khans" data-id="${m.id}" data-v="yes"><b>${"收下她"}</b><small>${"会有2名学员要求换班 · 但她斗志十足"}</small></button><button class="btn khb" data-act="khans" data-id="${m.id}" data-v="no"><b>${"不接受"}</b><small>${"课堂和以前一样平静"}</small></button></div>`;};
+ const _a=campMailAct;campMailAct=function(m){if(m.ev!=="kh"||m.done||m.expired)return _a.apply(this,arguments);return `<div class="khm"><canvas width="96" height="96" data-khing="1"></canvas><button class="btn khb" data-act="khans" data-id="${m.id}" data-v="yes"><b>${"收下"}</b><small>${"会有2名学员要求换班 · 但她斗志十足"}</small></button><button class="btn khb" data-act="khans" data-id="${m.id}" data-v="no"><b>${"不接受"}</b><small>${"课堂和以前一样平静"}</small></button></div>`;};
  const _c=mountCanvases;mountCanvases=function(){const r=_c.apply(this,arguments);document.querySelectorAll("canvas[data-khing]").forEach(cv=>{if(cv._k)return;cv._k=1;const x=cv.getContext("2d");const go=()=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingEnabled=true;drawFrame(x,sheetFor(khF),ROW.idle,Math.floor(performance.now()/260)%4,cv.width/2,cv.height*.95,cv.height*.95,false);requestAnimationFrame(go);};go();});return r;};}
 ACT.khans=d=>{const m=(G.mail||[]).find(x=>x.id===d.id);if(!m||m.done||!G.kh)return;m.done=true;const now=gameWeek(G);if(d.v==="no"){m.res="没有收下小姜";G.kh.st="no";G.kh.at=now;save();toast("已回信");render();return;}
   m.res="小姜加入了拳馆";G.kh.st="in";G.kh.at=now;G.kh.on=now;G.stu=Math.max(0,students(G)-2);UI.modal=null;save();
