@@ -67,7 +67,22 @@ async function pvpTicket(camp, opp) {
 const pvpOut = async (camp, r) => ({ c: await pvpTicket(camp, r.camp), name: r.name, team: JSON.parse(r.team), pw: r.pw, r: r.r });
 // boards and shadows are written by the live game only: test bots on local servers left rows on them (env.DEV opens it for wrangler dev)
 const fromGame = (req, env) => !!env.DEV || req.headers.get("Origin") === ORIGINS[0];
-const GAME_ONLY = ["/hof", "/lb", "/qlb", "/pvp/team", "/pvp/result", "/mg"];
+const GAME_ONLY = ["/hof", "/lb", "/qlb", "/pvp/team", "/pvp/result", "/mg", "/vote"];
+/* v1.91.614 (Man, 31 Dec: "vote for who you like most: fifteen days, a countdown, the results shown in the game"): one line per vote, times are Thai midnights.
+   One vote per device, kept for good. Percentages go only to somebody who has voted, and to nobody in the last three days; everybody sees the result afterwards. No totals are ever given out. */
+const VOTES = { fav1: { from: "2027-01-18", hide: "2027-01-30", to: "2027-02-02", who: ["kati", "mali", "rin", "ploy", "fah", "tani", "coach"] } };
+const thMid = d => Date.parse(d + "T00:00:00+07:00");
+async function voteState(env, k, id) {
+  const V = VOTES[k], t = Date.now(), ph = t < thMid(V.from) ? "soon" : t >= thMid(V.to) ? "over" : t >= thMid(V.hide) ? "hide" : "open";
+  const me = id ? await env.DB.prepare("SELECT pick FROM vote WHERE k = ? AND id = ?").bind(k, id).first() : null, o = { ok: true, k, ph, mine: me ? me.pick : null };
+  if (ph === "over" || (ph === "open" && me)) {
+    const R = (await env.DB.prepare("SELECT pick, COUNT(*) AS n, MAX(t) AS last FROM vote WHERE k = ? GROUP BY pick").bind(k).all()).results || [], sum = R.reduce((a, r) => a + r.n, 0), pc = {};
+    for (const w of V.who) { const r = R.find(x => x.pick === w); pc[w] = sum ? Math.round((r ? r.n : 0) * 1000 / sum) / 10 : 0; }
+    o.pc = pc;
+    if (ph === "over" && sum) o.win = R.filter(r => V.who.includes(r.pick)).sort((a, b) => b.n - a.n || a.last - b.last)[0].pick; // a tie goes to whoever got there first
+  }
+  return o;
+}
 // v1.91.577 mini-game stages: one board per game, a camp's best score only. The number is the highest score the game can give (a bit above a perfect level 5).
 const MG = { mas: 16000, rkt: 4500, sail: 8000, storm: 9000, sing: 9000, fk_north: 9000, fk_isan: 14000, fk_central: 9000, fk_south: 14000, dl1: 6000, dl2: 5000, dl3: 6000, dl5: 9000 };
 
@@ -230,6 +245,22 @@ export default {
         if (!(await allow(env, "inv:" + id, 3600, 6))) return json(req, { ok: false, error: "slow down" }, 429);
         await env.DB.prepare("INSERT OR IGNORE INTO inv (camp, code, ok, t) VALUES (?, ?, 0, ?)").bind(camp, code, Date.now()).run();
         return json(req, { ok: true });
+      }
+      if (p === "/vote" && req.method === "GET") {
+        const k = String(url.searchParams.get("k") || ""), id = String(url.searchParams.get("id") || "");
+        if (!Object.hasOwn(VOTES, k) || (id && !/^[a-z0-9]{12,40}$/.test(id))) return json(req, { ok: false, error: "bad" }, 400);
+        return json(req, await voteState(env, k, id), 200, { "Cache-Control": "no-store" });
+      }
+      if (p === "/vote" && req.method === "POST") {
+        const b = await body(req, 300), who_ = await who(req), k = String(b.k || ""), id = String(b.id || ""), pick = String(b.pick || "");
+        if (!Object.hasOwn(VOTES, k) || !/^[a-z0-9]{12,40}$/.test(id) || !VOTES[k].who.includes(pick)) return json(req, { ok: false, error: "bad" }, 400);
+        const t = Date.now(); if (t < thMid(VOTES[k].from) || t >= thMid(VOTES[k].to)) return json(req, { ok: false, error: "closed" }, 403);
+        const had = await env.DB.prepare("SELECT 1 AS y FROM vote WHERE k = ? AND id = ?").bind(k, id).first();
+        if (!had) { // a home or a school shares one address, so a few devices may; a hundred may not
+          if (!(await allow(env, "vote:" + k + ":" + who_, 60 * 86400, 8))) return json(req, { ok: false, error: "slow down" }, 429);
+          await env.DB.prepare("INSERT OR IGNORE INTO vote (k, id, pick, t) VALUES (?, ?, ?, ?)").bind(k, id, pick, t).run();
+        }
+        return json(req, await voteState(env, k, id));
       }
       if (p === "/fb" && req.method === "POST") {
         const b = await body(req, 2000), id = await who(req);

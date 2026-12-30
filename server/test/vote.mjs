@@ -1,0 +1,20 @@
+/* node --experimental-sqlite server/test/vote.mjs — the favourite vote on a throw-away database in memory, with the clock moved. Nothing leaves this machine. */
+import {DatabaseSync} from 'node:sqlite';import fs from 'node:fs';import path from 'node:path';import {pathToFileURL,fileURLToPath} from 'node:url';import os from 'node:os';
+const S=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'vote-'));fs.mkdirSync(tmp+'/src');
+fs.writeFileSync(tmp+'/src/index.mjs',fs.readFileSync(S+'/src/index.js','utf8').replace('import NEWS from "../news.json";','const NEWS={items:[]};'));
+const W=(await import(pathToFileURL(tmp+'/src/index.mjs'))).default,db=new DatabaseSync(':memory:');db.exec(fs.readFileSync(S+'/schema.sql','utf8'));db.exec(fs.readFileSync(S+'/schema.sql','utf8'));
+const DB={prepare(q){const mk=a=>({bind:(...b)=>mk(b),first:async()=>db.prepare(q).get(...a)??null,all:async()=>({results:db.prepare(q).all(...a)}),run:async()=>db.prepare(q).run(...a)});return mk([]);},batch:async l=>{for(const s of l)await s.run();}},env={DB};
+const real=Date.now;let T=0;Date.now=()=>T;const at=s=>{T=Date.parse(s+':00+07:00');};let ok=0,bad=0;const t=(n,c,x)=>{c?ok++:(bad++,console.log('FAIL',n,JSON.stringify(x)));};
+const O='https://manmercy.github.io',call=async(m,u,b,ip='1.1.1.1',o=O)=>{const r=await W.fetch(new Request('https://x.dev'+u,{method:m,headers:{'CF-Connecting-IP':ip,...(o?{Origin:o}:{})},body:b?JSON.stringify(b):undefined}),env,{waitUntil(){}});return {s:r.status,...(await r.json())};};
+const id=i=>'dev'+String(i).padStart(12,'0'),vote=(i,p,ip,o)=>call('POST','/vote',{k:'fav1',id:id(i),pick:p},ip,o),get=i=>call('GET','/vote?k=fav1'+(i==null?'':'&id='+id(i)));
+at('2027-01-17T23:59');t('soon',(await get(1)).ph==='soon',0);t('closed before',(await vote(1,'kati')).s===403,0);
+at('2027-01-18T00:00');let r=await get(1);t('open, no numbers before a vote',r.ph==='open'&&!r.pc&&r.mine===null,r);
+r=await vote(1,'rin');t('vote gives percent',r.ok&&r.mine==='rin'&&r.pc.rin===100&&r.pc.kati===0&&!JSON.stringify(r).includes('"n"'),r);
+r=await vote(1,'kati');t('one vote per device, kept',r.mine==='rin'&&r.pc.kati===0,r);
+t('unknown pick',(await vote(2,'vega')).s===400,0);t('unknown vote',(await call('POST','/vote',{k:'constructor',id:id(2),pick:'rin'})).s===400,0);t('bad id',(await call('POST','/vote',{k:'fav1',id:"x' OR 1",pick:'rin'})).s===400,0);t('other sites may not',(await vote(3,'rin','1.1.1.1','https://evil.example')).s===403,0);
+for(let i=2;i<=8;i++)t('same address '+i,(await vote(i,'kati')).ok,i);t('the ninth from one address',(await vote(9,'kati')).s===429,0);t('a voter there still sees',(await vote(8,'mali')).mine==='kati',0);
+for(let i=20;i<26;i++){T+=1000;await vote(i,'tani','2.2.2.'+i);}T+=1000;await vote(30,'rin','3.3.3.3');
+r=await get(30);t('percent adds up',Math.abs(Object.values(r.pc).reduce((a,b)=>a+b,0)-100)<.5&&r.pc.kati>r.pc.tani,r);t('no numbers for others',!(await get(99)).pc&&!(await get()).pc,0);
+at('2027-01-30T00:00');r=await get(30);t('last three days hidden',r.ph==='hide'&&!r.pc&&r.mine==='rin'&&!r.win,r);r=await vote(40,'tani','4.4.4.4');t('still open, still hidden',r.ok&&r.mine==='tani'&&!r.pc,r);
+at('2027-02-01T23:59');t('last minute',(await vote(41,'fah','5.5.5.5')).ok,0);at('2027-02-02T00:00');t('closed after',(await vote(42,'fah','6.6.6.6')).s===403,0);
+r=await get();t('result for all: a tie goes to the first there',r.ph==='over'&&r.win==='kati'&&r.pc.kati===r.pc.tani,r);console.log(JSON.stringify(r));Date.now=real;console.log('OK '+ok+' FAIL '+bad);fs.rmSync(tmp,{recursive:true});process.exit(bad?1:0);

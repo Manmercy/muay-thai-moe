@@ -29,3 +29,6 @@ CREATE TABLE IF NOT EXISTS pvpq (camp TEXT NOT NULL, opp TEXT NOT NULL, day INTE
 -- v1.91.577 (Man, 28 Dec: "a leaderboard in each mini-game"): one row per camp and game, its best score only.
 CREATE TABLE IF NOT EXISTS mg (camp TEXT NOT NULL, g TEXT NOT NULL, name TEXT NOT NULL, sc INTEGER NOT NULL, lv INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (camp, g));
 CREATE INDEX IF NOT EXISTS mg_rank ON mg (g, sc DESC, t);
+-- v1.91.614 (Man, 31 Dec 2026: vote for the favourite): one row per device and vote. id is a random string made for the vote on that device, nothing else is stored.
+CREATE TABLE IF NOT EXISTS vote (k TEXT NOT NULL, id TEXT NOT NULL, pick TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (k, id));
+CREATE INDEX IF NOT EXISTS vote_pick ON vote (k, pick);
