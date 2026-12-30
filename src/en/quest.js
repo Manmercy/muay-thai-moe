@@ -554,6 +554,7 @@ function newsSync(){if(!NEWS)return;const box=!!document.querySelector(".camp-wr
   const want=G&&!UI.ending&&UI.tab==="home"&&!UI.scene&&!UI.fight&&!UI.montage&&!UI.modal&&UI.spot==null&&UI.newsWeek!==G.week&&!!document.querySelector(".hud")&&(typeof obOpen!=="function"||obOpen("news"))&&!document.querySelector(".obnew"); /* v1.91.357: waits until the "what's unlocked" card is closed, so it never covers it */
   clearTimeout(NEWS.nx);
   if(!want){if(NEWS.el){NEWS.i++;newsDrop(true);}return;}
+  if(box&&typeof nfLive==="function"&&nfLive()){if(NEWS.el){NEWS.at=Date.now()+4000;newsDrop();}NEWS.nx=setTimeout(()=>newsSync(),6000);return;} /* v1.91.618: fireworks first, news after */
   const hud=document.querySelector(".hud"),top=Math.round(hud.getBoundingClientRect().bottom)+6;
   if(NEWS.el){NEWS.el.style.top=top+"px";document.body.classList.add("hasnews");return;}
   if(NEWS.wk!==gameWeek(G)){NEWS.wk=gameWeek(G);NEWS.q=newsFeed();NEWS.i=0;NEWS.at=0;}

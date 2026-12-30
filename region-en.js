@@ -10887,3 +10887,111 @@ const RGF_PLOT=pxIcon(["..kkkkkkkk..",".kwwwwwwwwk.",".kwhhhhhhwk.",".kwhddddhwk
  const u0=UPG_MODAL.cuup;UPG_MODAL.cuup=m=>{let h=u0(m);if(FACILITIES[m.k].rg)h=h.replace(/<div class="cu-lv st[\s\S]*?<\/span><\/div>/,"");return m.map?h.replace('data-act="closeModal"','data-act="rgtravel"'):h;};}
 (()=>{const s=document.createElement("style");s.textContent=`.rm-bld{position:absolute;width:12.6%;aspect-ratio:1;transform:translate(-50%,-62%);padding:0;border:0;background:none;z-index:6;touch-action:manipulation}.rm-bld img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;filter:drop-shadow(0 2px 0 rgba(20,10,34,.55))}.rm-bld.plot{width:10.5%}.rm-bld.plot svg{width:100%;height:100%;display:block;image-rendering:pixelated;filter:drop-shadow(0 2px 0 rgba(20,10,34,.5))}.rm-bld.plot.can{animation:rmbld 1.6s steps(8) infinite}.rm-bld::after{content:"";position:absolute;inset:-4px}.rm-bld:active{transform:translate(-50%,-58%)}@keyframes rmbld{0%,100%{margin-top:0}50%{margin-top:-4px}}@media (prefers-reduced-motion:reduce){.rm-bld.plot.can{animation:none}}`;document.head.appendChild(s);})();
 
+/* ================= v1.91.619 (Man, 31 Dec 2026, 01:47): "once a champion has moved in, is there as much to do with her as with the first girls? gifts, chat and so on; add more if it should be added, cute and fitting" =================
+   Their chats and dates were already level with the five. What was missing is everyday life in the camp: an answer of their own for the twelve presents of the moment (giftmo.js) and the six silly ones,
+   the morning after a loss (how each of them takes it, and how each of them looks after somebody else), the snack they bring for the whole camp, and more to say when they sell on a live. */
+const RGG={
+ baibua:{mo_press:"It's warm… My mum wraps it like this too, but tighter …I'm not complaining. I like it loose",
+  mo_balm:"It went right up my nose! …My eyes are watering. I'm not crying, it's the balm",
+  mo_ice:"I lost, and I get ice cream… Then I don't have to say sorry for losing, do I?",
+  mo_tissue:"I wiped my tears on the bear and it still smiled at me …I apologised to it",
+  mo_banana:"May I give half the banana to my opponent? …She must be nervous too",
+  mo_charm:"So tiny! I'll embroider a lotus on it …and make another for you, so they're a pair",
+  mo_mookata:"For two… So I don't have to queue behind anyone, right? Can we go now?",
+  mo_news:"I'm in the middle of the picture… I used to stand at the edge and get cropped out",
+  mo_cake:"My name is on the cake… in tiny letters. I'll save that part for last",
+  mo_blanket:"So soft …May I give half to the dog at the gate? It's so cold it's curled into a circle",
+  mo_fan:"It's strong! My embroidery thread flew onto your face …Sor— not sorry. It looks nice",
+  mo_rain:"Ducks! I'll wear it to the market when it rains …I can wear it when it doesn't, right?",
+  moo:"Pork skewers! …One is enough to make me happy. But may I have three?",
+  pla:"A whole basket of mackerel …I'll make green chilli dip to go with it. The north meets the sea",
+  yadom:"Twelve of them. I'll give everyone one …I embroidered a little pouch for yours",
+  helmet:"A bad person's helmet… I wiped it clean. I'll grow a plant in it",
+  poster:"You're life-size in this… I bowed to it twice without thinking",
+  rooster:"A rooster! …I stay here. It stays there. Nobody moves, okay?"},
+ tabtim:{mo_press:"Owww! Warm! …It doesn't hurt. I screamed early, just in case",
+  mo_balm:"Big as a pot lid! I'm putting it on the whole camp! Walk past me and you're next!",
+  mo_ice:"This whole tub is mine?! …Here, your spoon. I'm sharing because I'm sad. Normally I don't",
+  mo_tissue:"They heard me crying at the market! Three, please! …The bear's crying with me",
+  mo_banana:"Banana and eggs! That's the snack, right? …So where's the rice?!",
+  mo_charm:"A little glove! So cute! I'm naming it Skinny, so it gets some confidence!",
+  mo_mookata:"Mookata! Hooo!! For two, so I get both, right?! …Oh, one's yours. Fine, fine",
+  mo_news:"Do I really open my mouth that wide?! Hahaha! Send it to Mum, she'll put it on the fridge!",
+  mo_cake:"Cake! I blew too hard and the cream's all over your face …It's still good to eat!",
+  mo_blanket:"So warm! I'll wrap myself up like a grilled fish! …Somebody roll me to dinner",
+  mo_fan:"So cool! I used it to dry chilli for the papaya salad …The whole table's sneezing. Sorry, sorry!",
+  mo_rain:"Ducks everywhere! Quack! I'm going to dance in the rain! Come with me!",
+  moo:"Twenty pork skewers! You really love me, huh! …Don't answer, I'm chewing!",
+  pla:"A big basket of mackerel! Spicy fish dip today! If you can't take the heat, run now!",
+  yadom:"One sniff, both nostrils! It went cold all the way to my brain! Haha!",
+  helmet:"A gold helmet! I wore it to buy sticky rice, and the stall lady put her hands up!",
+  poster:"Whoa! You're as big as a door! I'll use it to scare the mice out of the kitchen!",
+  rooster:"A rooster! Gorgeous! But this fella can't out-crow me! COCK-A-DOODLE-DOO!"},
+ alicia:{mo_press:"No filter needed… My face is red from the steam. Only the steam",
+  mo_balm:"My perfume costs ten thousand baht …Today I'd rather smell like this",
+  mo_ice:"No shoot tomorrow. I checked …This spoon is yours. Let's go",
+  mo_tissue:"My make-up is waterproof. I don't need any …One, please. It's not THAT waterproof",
+  mo_banana:"I eat bananas before concerts too …I always bought them myself. This is the first time someone brought me one",
+  mo_charm:"So tiny! …And not one sponsor logo on it. I love it",
+  mo_mookata:"Do I need to wear a hat? …No. The smoke will hide my face for me",
+  mo_news:"This article doesn't say “idol” once. Only “fighter” …Could you read it to me again?",
+  mo_cake:"Last year my cake had three layers and two hundred people took photos. Nobody cut me a slice …Let's cut this one now",
+  mo_blanket:"Softer than a five-star hotel …because I don't have to give this one back at checkout",
+  mo_fan:"Fans usually blow my hair for photos …This one just keeps me cool. It feels strange, in a good way",
+  mo_rain:"Ducks… Nobody will recognise me in this. Perfect. It's going to rain tomorrow, so let's go to the market",
+  moo:"It's a little burnt here …That's the best part.",
+  pla:"…They're looking at me. The whole basket. Thank you. The kitchen is that way",
+  yadom:"Fans have given me thirty of these …But this is the one I'll use",
+  helmet:"Gold all over… A robber's taste. I'll wear it for my album cover",
+  poster:"I've signed posters for people my whole life …This time, you sign one for me",
+  rooster:"No. No no no. …It's following me! Why is it following me!"},
+ chaba:{mo_press:"…Hot. …No, no, don't take it off yet. …Just right",
+  mo_balm:"…Fine thread on the lid. The tin seals well. …The balm's good too",
+  mo_ice:"…(gives you the first spoonful) …Cheering someone up is tiring too",
+  mo_tissue:"…Didn't use it. …Used a little. …The bear got wet. Sorry, bear",
+  mo_banana:"…Peeled clean. Not a mark. …Chaba will fight that smooth",
+  mo_charm:"…The ring's loose. …(squeezes it with pliers) …Tight. Won't fall off",
+  mo_mookata:"…Go. …Now. …Every grill table tilts. Chaba will level it",
+  mo_news:"…My sister wants one too. …Sent her a copy. Keeping the real one",
+  mo_cake:"…(looks at the candle for a long time) …Blow it and it's gone. A waste. …Can we light it again?",
+  mo_blanket:"…It's not cold in the south. It's cold here. …Not cold now",
+  mo_fan:"…The motor sounds good. …Can I open it up? …Not yet. Use it first",
+  mo_rain:"…Ducks. …Chaba used to swim better than ducks. …I'll wear it for rain first. One step at a time",
+  moo:"…Pork. …Chaba eats the burnt ones. You take the good ones",
+  pla:"…Fresh. …Mum makes good sour curry. Chaba remembers how. …We eat it tonight",
+  yadom:"…Number six has a bent cap. …Fixed it",
+  helmet:"…Good shape. Changed the foam inside. …It's yours. Wear it on the back of the bike",
+  poster:"…Too big. …The real one walks around here anyway",
+  rooster:"…It crows on time. …No need to buy a clock"}};
+for(const id in RGG)GIFT_TALK[id]=Object.assign(GIFT_TALK[id]||{},RGG[id]);
+/* ---------- the morning after a bout (hang.js) ---------- */
+Object.assign(AF_LOSE,{
+ baibua:["I lost… I counted. I apologised to my pillow twelve times last night","Mum called. She didn't ask about the fight, only if I was cold …So I cried","She was really good. I went and told her so. She looked confused for a long time","I embroidered all night. Every lotus came out looking grumpy"],
+ tabtim:["I cried already! So loud every rooster in the village woke up …Now I'm hungry","It still stings! But food tastes better when I'm mad. No idea why","I was quiet for ten minutes last night, and Mum phoned to ask what was wrong …How did she know?!","Next time I'll win it back! …Can I just sit next to you today?"],
+ alicia:["Last night I smiled for the cameras until the lights went off …Then I didn't smile again till morning","Mint took my phone. She said no comments today …I love her","I lost. …It's lighter than I thought, once you say it","I wrote one verse. It's very sad. Don't ask to hear it …You can ask"],
+ chaba:["…Lost. …Fixed six chairs last night. None of them were broken","…My sister called. Nobody said anything for ten minutes. …Feels better","…It hurts. …Never used that word before","…She's good. …Chaba's good too. Today she was a bit better"]});
+Object.assign(AF_CARE,{
+ baibua:["{A}… I embroidered you a handkerchief. For tears or for sweat, either is fine","{A}, have some khao soi first. I already said sorry to the referee for you","I'll sit with you, {A}. I'm the best in camp at sitting quietly"],
+ tabtim:["{A}! Up! Hot sticky rice is here! Better sad and full than sad and hungry!","Who made {A} cry!? …Oh, she just lost? Then I'll cry too!","{A}, today I'm singing you a verse of mor lam. If you don't smile, I keep going!"],
+ alicia:["{A}, I have two pairs of sunglasses. Nobody can tell you've been crying. Trust me, I'm a pro","{A}, that take didn't work, so we shoot it again. Nobody cancels a movie over one take","I'll put some music on. {A}, you pick. The saddest one is fine too. I'll sing harmony"],
+ chaba:["…{A}. …Sit here. …Chaba fixed this chair. It's the best one","…(puts cold water next to {A} and sits down without a word)","…{A} isn't broken. …Just needs a small turn of the screw"]});
+Object.assign(AF_RA,{
+ baibua:["Yes! Next time I won't close my eyes before the elbow","The tape… May I hide half my face behind a pillow? I'll watch with the other half","Tomorrow, then! …Was I too loud? I'm not going to say sorry"],
+ tabtim:["Let's fix it together! You hold the pads, I'll do the shouting! …Oh, and the kicking","Watching tape needs snacks! I'll go make popcorn first. Hurry up!","Tomorrow, 5 a.m.! I'll wake the whole camp up. No alarm clock needed"],
+ alicia:["Deal. Next time, one take","You can watch it, but don't pause when I make a funny face …You just did, didn't you?","I'm cancelling tomorrow's photo shoot …Tell them I'm training with you"],
+ chaba:["…See the loose part now. …Let's tighten it together","…Stop there. …Chaba's elbow drops. …Just one loose screw","…Tomorrow. …Chaba will open the gym. Has a key. Made it"]});
+Object.assign(AF_RB,{
+ baibua:["Let's go… May I order by myself? I've practised. “One bowl of khao soi, please!”","Let's walk slowly. I wish the road were a little longer …Quite a lot, actually","Every round… Then there was somebody in the crowd looking at me"],
+ tabtim:["Let's go! I know a place where the owner is louder than me! …Haha, no such place","No boxing talk… Then can I talk about you? I've got a lot on that","…You made me go quiet again. You're really sweet, you know that?"],
+ alicia:["A place where nobody asks me for a photo …But if you ask, I'll say yes","No boxing talk. …Then tell me about when you were little. I really want to know","…I'm putting that line in a song. You can't stop me"],
+ chaba:["…Go. …Chaba pays. …No arguing","…(walks beside you in silence down the whole lane) …Out of words today. Don't want to go back yet","…Saw every round. …Chaba saw you every round too"]});
+/* ---------- the snack for the whole camp (daily.js): something from home ---------- */
+Object.assign(TREATS,{baibua:"I made watermelon rice crackers… Half the bag broke. I already apologised to the crackers",tabtim:"Hot grilled rice with egg, coming through! Late means none! …Kidding, I saved one for everybody!",alicia:"My first homemade cookies… They're a little dark. Everyone said “delicious” before tasting them. What does that mean?",chaba:"…Crispy roti. …Chaba made it. …Fixed the stove too"});
+/* ---------- selling on a live (quest.js): an answer of their own to what people ask most ---------- */
+const RGLV={
+ baibua:{price:{g:["h|The price includes one lotus I'll embroider for you …The manager doesn't know"]},size:{g:["h|We have every size. I wear an S, but my elbows are probably XL"]},order:{g:["h|Thank you! I'll wrap it nicely and write sorry… no, I'll write thank you"]},bargain:{g:["s|I can't lower the price… (looks down) May I add a spool of thread?"]},fan:{g:["s|People came to watch me too… I thought you'd opened the wrong room"]},food:{g:["h|Khao soi! And my mum's green chilli dip. It makes your elbows strong"]},loss:{g:["d|I lost that one …but I didn't close my eyes this time"]},love:{g:["s|A boyfriend… (pricks her finger with the needle) Ow! May I skip this question?"]},pet:{g:["h|The dog is here! …It won't look at the camera. It's looking at the meatballs"]},kid:{g:["h|Please bring them. I'll teach them the Lanna wai khru dance, slow and beautiful"]}},
+ tabtim:{price:{g:["h|At this price it's not a sale, it's a giveaway! …No wait, we ARE selling!"]},size:{g:["h|S all the way to XXL! It fits even after two baskets of sticky rice!"]},order:{g:["h|Hooo!! An order! Can I bang the gong?! …The manager said no"]},bargain:{g:["h|Haggling with me? My mum runs a stall! No discount, but I'll sing you some mor lam!"]},fan:{g:["h|Thank you so much! Udon people, hands up! Khon Kaen people, feet up! Haha!"]},food:{g:["h|Sticky rice, grilled chicken, papaya salad, and more sticky rice! That's just breakfast!"]},loss:{g:["d|I lost, yeah! I cried, I ate, and now I'm ready to fight again!"]},love:{g:["s|A boyfriend… (silent for two seconds; the whole live panics) …Next, next! Look at this shirt!"]},pet:{g:["h|Come here! Be on camera with me! …My voice scared it off"]},kid:{g:["h|Bring the kid! I'll teach them myself! They'll go home louder, guaranteed!"]}},
+ alicia:{price:{g:["h|This costs a tenth of my concert ticket, and you can wear it much longer"]},size:{g:["h|I wear an M. Let me turn around once …Stage habit, sorry. That was three times"]},order:{g:["h|Thank you! …I didn't read that one off a card"]},bargain:{g:["h|I can't lower the price, but if we sell a hundred, I'll sing one verse live"]},fan:{g:["s|That name… You were in the front row in Lopburi, weren't you? I remember your light board"]},food:{g:["h|Chicken rice before a fight. Two plates of chicken rice after. No regrets."]},loss:{g:["d|I really lost. It wasn't in the script …Come watch me rewrite the ending next time"]},love:{g:["s|My staff used to make me answer “my fans are my boyfriend” …They're not here today. Next question!"]},pet:{g:["h|The cat's here …and it's blocking me perfectly. It knows the camera better than I do"]},kid:{g:["h|Bring them over! Nobody here asks about looks. We only ask if they can kick yet"]}},
+ chaba:{price:{g:["h|…Price is on the sign. …Chaba nailed the sign. It's straight"]},size:{g:["h|…All sizes. …If it doesn't fit, Chaba will sew it"]},order:{g:["h|…Thanks. …(ties the parcel so tight the live goes silent) …Won't come loose"]},bargain:{g:["h|…No discount. …Free nut with it. A good one"]},fan:{g:["s|…Saw the name. …Remember it. …Thanks. Twice"]},food:{g:["h|…Sour curry. …Spicy. …Kru Daeng ate it and went quiet for half a day"]},loss:{g:["d|…Lost. …Fixed now"]},love:{g:["s|…(looks behind the camera, then back) …The shirt is good. Buy one"]},pet:{g:["h|…The cat is asleep in the toolbox. …Can't take the wrench now"]},kid:{g:["h|…They can come. …Chaba made a small pad. Child height"]}}};
+if(typeof LIVE_VOICE!=="undefined")for(const id in RGLV)if(LIVE_VOICE[id]){const r=LIVE_VOICE[id].r=LIVE_VOICE[id].r||{};for(const k in RGLV[id]){const q=r[k]=r[k]||{};q.g=[...(q.g||[]),...RGLV[id][k].g];}}
+

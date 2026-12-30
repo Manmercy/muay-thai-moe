@@ -72,6 +72,21 @@ EV_SHOWN.push("kid","cny","val");
 /* an event that was opened is played from Settings from then on, like the older ones */
 {const _c=codeContentHTML;codeContentHTML=function(){const h=_c.apply(this,arguments),B=Object.keys(FEV).filter(k=>fevOf(G,k)||(fevDev()&&!liveEvOff())).map(k=>`<button class="btn sm" data-act="fevgo" data-v="${k}">${FEV[k].n} ▸</button>`).join("");if(!B)return h;
   return h?h.replace('<span class="obtns">',`<span class="obtns">${B}`):`<div class="set"><span><b>Events</b><small>Go back and play any time</small></span><span class="obtns">${B}</span></div>`;};}
+/* ================= v1.91.618 (Man, 31 Dec 2026, 01:10): "make camp decorations to give away in the Children's Day, Chinese New Year and Valentine events too, along the lines of Christmas" =================
+   Six pieces an event, all of them won with the stars of the board and none of them sold; they stay with the camp for good. The pictures are put together from the events' own drawings (balloons, firecrackers, chocolate boxes) on the camp's own gates, rings and trees.
+   [stars, slot, name, stars on the decor page] — the slot's key is f + the event */
+const FEV_DEC={kid:[[2,"bags","Balloon Bags","R"],[6,"track","Balloon Track","R"],[11,"gate","Dinosaur Balloon Gate","SR"],[16,"tree","Balloon Tree","SR"],[20,"vehicle","Children's Day Parade Truck","SR"],[24,"ring","Children's Day Ring","SR"]],
+ cny:[[2,"bags","Plum Blossom Bags","R"],[6,"track","Lucky Carpet Track","R"],[11,"gate","Firecracker Lantern Gate","SR"],[16,"tree","Red Envelope Plum Tree","SR"],[20,"vehicle","Lion Troupe Red Truck","SR"],[24,"ring","Gold Ingot Ring","SR"]],
+ val:[[2,"bags","Heart Bags","R"],[6,"track","Heart Track","R"],[11,"gate","Heart Flower Gate","SR"],[16,"tree","Heart Sakura Tree","SR"],[20,"vehicle","Chocolate Delivery Van","SR"],[24,"ring","Heart Box Ring","SR"]]};
+{const COL={kid:{ring:"blue",tree:"green",track:"blue"},cny:{tree:"pink"},val:{}},ALL={kid:"yellow",cny:"red",val:"pink"};
+ for(const k in FEV_DEC)for(const [at,slot,name,r] of FEV_DEC[k]){CAMP_DECOR[slot].items["f"+k]={name,r,fe:k,xq:`Event: ${FEV[k].n} ★ ${at}`};DECOR_COL[slot]=Object.assign(DECOR_COL[slot]||{},{["f"+k]:COL[k][slot]||ALL[k]});}}
+/* on the decor page from the day the event opens; afterwards only for whoever has it */
+{const _v=decorVis;decorVis=function(G,slot,key){const D=CAMP_DECOR[slot]&&CAMP_DECOR[slot].items[key];if(D&&D.fe&&!decorOwned(G,slot,key)&&!fevOn(D.fe))return false;return _v.apply(this,arguments);};}
+const FEV_PFX={bags:"bag_",track:"track_",gate:"gate_",tree:"tree_",vehicle:"car_",ring:"ring_"},fevDecImg=(slot,k)=>"camp/"+FEV_PFX[slot]+"f"+k+".webp";
+/* everything the stars have earned by now and the camp does not have yet */
+function fevDecDue(G,k){const L=fevOf(G,k);return L?FEV_DEC[k].filter(([at,slot])=>L.st>=at&&!decorOwned(G,slot,"f"+k)):[];}
+function fevDecGive(G,k){return fevDecDue(G,k).map(([at,slot,name])=>{xUnlockDec(slot,"f"+k);evTrack("fest_decor",{k,slot,at,day:fevDayN(G,k)});return {t:name,img:fevDecImg(slot,k),dec:slot};});}
+const fevDecUse=(G,k,slot)=>{G.decor=G.decor||{};G.decor[slot]="f"+k;};
 Object.assign(ACT,{fevgo:d=>{AU.sfx&&AU.sfx("gift");UI.modal=null;fevOpen(d.v);}});
 /* ---------- festival clothes in the talks: look "kid", "dino", "cny", "val" ---------- */
 function festArt(id,look,mood){if(!/^(kid|dino|cny|val)$/.test(look||""))return null;const five=THAI_IDS.includes(id);if(id==="coach")return look==="cny"?"coach_cny":look==="val"?null:"coach_dino";

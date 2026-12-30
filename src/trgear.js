@@ -3,7 +3,7 @@
    Looks only: the gauge, the timing and the bonus are the same. */
 const TG_KIT={balanced:"bag",punch:"bag",elbow:"bag",kick:"bag",knee:"bag",prep:"bag",defense:"ball",cond:"tyre"},TG={burst:0,st:new Map()};
 const TG_ROW={balanced:["punch","punch","knee","guard"],punch:["punch","punch","punch","guard"],elbow:["punch","guard","punch","punch"],kick:["knee","knee","guard"],knee:["knee","knee","knee","guard"],defense:["guard","guard","punch","guard"],cond:["walk","walk","knee","walk","walk","knee"],prep:["guard","punch","guard","knee"],rest:["idle"]};
-const tgCol=()=>{try{const k=decorChoice(G,"bags");return /^(plain|red|blue|team|gold|green|black|pink|white|orange|yellow|xcandy|xever|xsanta|xstar)$/.test(k)?k:"plain";}catch(e){return "plain";}};
+const tgCol=()=>{try{const k0=decorChoice(G,"bags"),k={fkid:"yellow",fcny:"red",fval:"pink"}[k0]||k0;return /^(plain|red|blue|team|gold|green|black|pink|white|orange|yellow|xcandy|xever|xsanta|xstar)$/.test(k)?k:"plain";}catch(e){return "plain";}};
 const tgImg=k=>k==="tyre"?img("qgym/hill_1.webp"):img("train/"+(k==="ball"?"ball_":"bag_")+tgCol()+".webp");
 /* the bag on its chain: a damped swing, pushed by each blow */
 /* v1.91.578 (Man, 29 Dec: "the bags don't bounce any more"): every tap redraws the sheet with a new canvas, and the swing was kept on the canvas, so each blow was forgotten before it moved the bag. It is kept by fighter now */
