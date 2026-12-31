@@ -6730,8 +6730,7 @@ html[lang=en] .fchip .fcl small,html[lang=ja] .fchip .fcl small{flex-basis:58px}
 .choices.who .cface.ok{box-shadow:inset 0 0 0 2px #4a3f6b;background:rgba(0,0,0,.2);cursor:default}.choices.who .cface.ok img{filter:grayscale(.8) brightness(.6)}.choices.who .cface.ok small{color:#8fe0a0}
 .choices.who button:not(.cface){grid-column:1/-1;order:9;text-align:center;padding:10px 12px}
 
-/* ================= v1.91.567 the road (src/rgtrip.js, rgstops.js, rgmap.js, rgbook.js) =================
-   pressable = a raised pixel key, everything else lies flat */
+/* ================= v1.91.567 the road (src/rgtrip.js, rgstops.js, rgmap.js, rgbook.js) ==========   pressable = a raised pixel key, everything else lies flat */
 .rti{image-rendering:pixelated;display:block;flex:none}
 .rtchip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 6px;background:#1b1430;box-shadow:0 0 0 2px #0d0818,0 0 0 4px #7a66b8;font-weight:700;font-size:16px;color:#ffe9a0;white-space:nowrap}.rtchip .pic{width:20px;height:20px}
 /* the trip: map, driving frame, talk */
@@ -7333,6 +7332,8 @@ body:has(#roadtrip) .gt-ov,body:has(.mgame) .gt-ov{display:none!important}
 .otile.lock .ork{filter:saturate(.55) brightness(.8)}
 .olname .orn{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}.olname .orn .ork{font-size:12px;padding:2px 7px}
 @media (prefers-reduced-motion:reduce){.olook2 .ork.l{animation:none}}
+/* v1.91.620: the demo's end card on a phone held sideways */
+@media (max-height:480px) and (orientation:landscape){.m-demoend{max-width:560px}.m-demoend .dmo{display:block}.m-demoend .dmo .rgs-h{padding-right:44px}.m-demoend .dmo-e{grid-template-columns:76px minmax(0,1fr);margin-top:8px}.m-demoend .dmo-f{grid-template-columns:1.4fr 1fr 1fr}.m-demoend .dmo-f .primary{grid-column:auto}}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -9170,7 +9171,7 @@ function applyResult(G,F,booking){
   const {A,B}=F;const fa=A.f.__base||A.f,fb=B.f.__base||B.f,r=F.result,tier=TIER[booking.tier];
   /* v1.91.217 (Man): regional bouts count now — belt 24 · local 16 · champion series and Naka 36 · Ladda 48; side bouts and dev tests stay unrated */
   const RX=booking.region,rgK=RX&&!RX.side&&!booking.nltest?(RX.nlfinal==="ladda"?48:RX.nlfinal||RX.series!=null||RX.nlleg?36:RX.local?16:24):0;
-  try{const pw=r.win==="A"?fa:r.win==="B"?fb:null;if(pw&&pw.camp==="player"&&!RX&&!booking.beast&&!booking.nltest)vnMine(G,pw,pw===fa?fb:fa,r.type);clBeat(G,pw,pw===fa?fb:fa);}catch(e){}
+  try{const pw=r.win==="A"?fa:r.win==="B"?fb:null;if(pw&&pw.camp==="player"&&!RX&&!booking.beast&&!booking.nltest)vnMine(G,pw,pw===fa?fb:fa,r.type);if(pw&&pw.camp==="player"&&(pw===fa?fb:fa).camp!=="player")clBeat(G,pw,pw===fa?fb:fa);}catch(e){} /* v1.91.620: our own losses and draws were counted too, and the village heard that "Sirichai went quiet after losing to Sirichai" */
   try{const pw=r.win==="A"?fa:r.win==="B"?fb:null;if(pw&&!(TIER[booking.tier]||{}).off)grudgeMark(G,pw,pw===fa?fb:fa,booking);if(pw&&pw.camp!=="player"&&G.grudge&&G.grudge[pw.id])G.grudge[pw.id].done=1;else if(pw&&pw.camp==="player"){const lo=pw===fa?fb:fa;if(G.grudge&&G.grudge[lo.id]&&booking.rm)G.grudge[lo.id].due=gameWeek(G)+GRUDGE_WK+4;}}catch(e){} /* v1.91.450 */
   if((!tier.off||rgK)&&!booking.beast&&!booking.nltest&&!(booking.pd&&r.win!=="A")){if(!G.tierStart||G.tierStart.season!==(G.season||1))snapTiers(G);rateBout(G,fa,fb,r.win==="D"?"D":r.win==="A"?"W":"L",booking.tier,rgK);}
   let ret=null;
@@ -9451,7 +9452,8 @@ const clPromo=G=>Math.max(8000,Math.round(classIncome(G)*.8/1000)*1000);
 const clRefund=(G,k)=>{let n=0;for(let l=2;l<=staffLv(G,k);l++)n+=STAFF_COURSE[l].c;return Math.round(n*.5/1000)*1000;};
 function campLifeWeek(G){const now=gameWeek(G),S=G.season||1;if(!G.cl)G.cl={next:now+(S===1?Math.max(6,16-G.week):6),ally:{}};const L=G.cl;L.ally=L.ally||{};
   /* v1.91.269 (Man, spec §5): a camp whose fighters we keep beating loses face — it goes quiet for a while, then comes back with news */
-  L.heat=L.heat||{};L.quiet=L.quiet||{};for(const g of Object.keys(L.heat)){L.heat[g]=Math.max(0,L.heat[g]-.12);
+  L.heat=L.heat||{};L.quiet=L.quiet||{};{const own=gymOf({camp:"player"}),live=new Set(Object.values(G.F).map(gymOf));for(const g of Object.keys({...L.heat,...L.quiet}))if(g===own||!live.has(g)){delete L.heat[g];delete L.quiet[g];}} /* v1.91.620: never our own camp, never a camp nobody fights for any more */
+  for(const g of Object.keys(L.heat)){L.heat[g]=Math.max(0,L.heat[g]-.12);
     if(L.heat[g]>=2&&!L.quiet[g]){L.quiet[g]=1;vnPush(G,`ค่าย ${g} เงียบไปหลังแพ้ค่ายศิริชัยติดกัน ครูใหญ่ปิดค่ายซ้อมหนักไม่รับแขก`);}
     else if(L.heat[g]<.5&&L.quiet[g]){delete L.quiet[g];vnPush(G,`ค่าย ${g} กลับมาแล้ว ประกาศว่า "ปิดค่ายไปซ้อมมาเต็มที่ คราวนี้ไม่แพ้ง่าย ๆ"`);}
     if(!L.heat[g])delete L.heat[g];}
@@ -13096,7 +13098,7 @@ EVENTS.push(
   {inject:G=>{const b=G.bookings.filter(b=>G.F[b.a].camp==="player"&&b.week>G.week).sort((x,y)=>x.week-y.week)[0];G.scoutAbs=G.scoutAbs||{};G.scoutAbs[b.b]=absWeek(G);const op=G.F[b.b];
    return [{n:"nar",t:`"${op.name} · ${(FSTYLE[fightStyle(op)]||"")} · ถนัดออกอาวุธช่วงต้นยก ยกท้าย ๆ ช้าลงชัดเจน" ตัวเลขยาวเหยียดเต็มหน้ากระดาษ`},{n:"coach",t:"ใครเขียนวะเนี่ย… ละเอียดกว่าที่ครูดูเทปเองอีก"},{n:"nar",t:"(ได้ข้อมูลคู่ชกไฟต์ถัดไปฟรี)"}];}},
   {fx:G=>{add(G,"rin","bond",3);}}]},
- {id:"mali_day1",look:"casual",when:G=>inCamp(G,"mali")&&G.week>=5,bg:"camp",steps:[
+ {id:"mali_day1",look:"casual",when:G=>inCamp(G,"mali")&&G.week>=5&&!G.demo,bg:"camp",steps:[ /* v1.91.620: in the demo she has been here all along */
   {n:"nar",t:"มะลิมาถึงค่ายพร้อมกระเป๋าเป้ใบใหญ่กว่าตัว กระถางต้นมะลิหนึ่งกระถาง และถุงข้าวเหนียวจากบ้าน"},
   {n:"mali",f:"happy",l:"casual",t:G=>`${CALL(G,"mali")}คะ! หนูมาแล้วค่ะ! แม่ฝากข้าวเหนียวมาให้ทั้งค่าย บอกว่าถ้าลูกสาวดื้อ ตีได้เลย!`},
   {n:"kati",f:"happy",l:"casual",t:"ห้องนอนอยู่ข้างห้องหนูนะ มีหน้าต่างรับแดดเช้า ต้นมะลิน่าจะชอบ"},
@@ -17769,7 +17771,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.620";
+const VERSION="1.91.621";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -19976,7 +19978,9 @@ function sceneNext(){const S=UI.scene;if(!S)return;
   const d=S.done;UI.scene=null;save();UI.scGap=1;try{render();}finally{UI.scGap=0;}if(d)d();if(G&&G.pops&&G.pops.length&&!UI.modal&&!UI.scene&&!UI.fight)render();}
 // v1.35: once she is close she calls you by name, not by title
 function nameCall(n,t){if(typeof t!=="string"||!G||!G.F[n]||!G.F[n].canon||(G.F[n].bond||0)<25)return t;const nm=G.player.name;return t.replace(/^ผู้จัดการ(?=คะ|ครับ|!|…| )/,"คุณ"+nm).replace(/^Manager(?=[,!…. ])/,nm);}
-function sceneChoose(k){const S=UI.scene,c=S.cur.choice[k];if(!c||c.dn)return;AU.sfx("ui");if(typeof chxBefore==="function")chxBefore();if(c.fx)c.fx(G);S.steps.splice(S.i+1,0,...(c.then||[]));S.i++;sceneNext();if(typeof chxAfter==="function")chxAfter(S,c);}
+function sceneChoose(k){const S=UI.scene,c=S.cur.choice[k];if(!c||c.dn)return;AU.sfx("ui");if(typeof chxBefore==="function")chxBefore();if(c.fx)c.fx(G);S.steps.splice(S.i+1,0,...(c.then||[]));S.i++;
+  /* v1.91.620: the last answer of a scene also starts what comes after it (the week's bills, the circuit's bouts). The line under the answer is measured before that, so it only says what the answer did */
+  const dn=S.done;let sn=null;if(dn&&typeof chxSnap==="function")S.done=function(){try{sn=chxSnap(G);}catch(e){}return dn.apply(this,arguments);};sceneNext();S.done=dn;if(typeof chxAfter==="function")chxAfter(S,c,sn);}
 /* v1.91.77: art drawn crouching/sitting (not standing full height) is shown smaller so heads match everyone else */
 const STAND_LOW=["npc:thief"],STAND_SOLO=["lada"];
 /* Most scene portraits are 960px tall; these painted originals are about 1500px tall. */
@@ -20556,9 +20560,9 @@ const CALL_AGE={mali:20,prod_B:20,kati:21,fah:22,baibua:22,alicia:23,rin:24,ploy
 const CALL_PLAIN=new Set(["kati>fah","fah>kati","alicia>rin","tabtim>ploy","ploy>tabtim"]);
 function callName(me,op){const nm=op&&op.name||"",a=CALL_AGE[me],b=op&&CALL_AGE[op.id];if(a==null||b==null||b<=a||op.id==="baibua"||CALL_PLAIN.has(me+">"+op.id))return nm;return "พี่"+nm;}
 function waiCtx(me,op,b){const C=WAI_CTX[me.id];if(!C||!op)return null;const r=me.rec||{},n=(r.w||0)+(r.l||0)+(r.d||0),fm=me.form||[],hard=[],soft=[];
-  if((G.losses||[]).some(x=>x.a===me.id&&x.b===op.id))hard.push("rev");if(b.tier==="final"||b.tier==="semi"||waiBig(b)||(b.region&&b.region.series))hard.push("final");if(!n)hard.push("debut");if(fm[0]==="L"&&fm[1]==="L")hard.push("lose2");
+  if((G.losses||[]).some(x=>x.a===me.id&&x.b===op.id))hard.push("rev");const pv=!!(b.region&&b.region.dest&&!b.region.local&&!b.region.series);/* v1.91.620: sixteen provincial belts are not sixteen finals — the big-fight line is one of several there, only the regional cup keeps it every time */if(b.tier==="final"||b.tier==="semi"||(waiBig(b)&&!pv)||(b.region&&b.region.series))hard.push("final");else if(pv)soft.push("final");if(!n)hard.push("debut");if(fm[0]==="L"&&fm[1]==="L")hard.push("lose2");
   if((me.wst||0)>=3)soft.push("hot");if(op.camp==="rival")soft.push("rival");if((G.season||1)>=4)soft.push("vet");
-  const k=hard[0]||(soft.length&&Math.random()<.6?soft[Math.floor(Math.random()*soft.length)]:null);b.ctx=hard[0]||null;if(!k||!C[k])return null;
+  const k=hard[0]||(soft.length&&Math.random()<.6?soft[Math.floor(Math.random()*soft.length)]:null);b.ctx=hard[0]||(k==="final"?k:null);if(!k||!C[k])return null;
   return vary("ctx_"+k+"_"+me.id,C[k]).replace("{O}",callName(me.id,op)).replace("{W}",String(me.wst||0));}
 /* v1.91.231: the right words for the moment — a rematch, a slump, a final, a debut */
 const WAI_CHEER_CTX={"kati": {"rev": ["ครั้งนี้เธอรู้ทางเขาแล้ว เหลือแค่เชื่อตัวเอง", "…ค่ะ! ครั้งนี้หนูจะไม่ให้เขาได้หมัดเดิมซ้ำแน่!", 1], "lose2": ["สองไฟต์นั้นไม่ได้บอกว่าเธอเป็นใคร ไฟต์นี้ต่างหาก", "…ค่ะ หนูจะให้ไฟต์นี้เป็นตัวหนูจริง ๆ", 1], "final": ["ไฟต์ใหญ่แค่ไหน ก็ชกแบบที่เธอชกทุกวันที่ค่าย", "แบบทุกวัน… ได้ค่ะ! หนูชกแบบนั้นเป็นที่สุดแล้ว", 1], "debut": ["ไม่ต้องเก่งที่สุด แค่สนุกให้ที่สุดพอ", "สนุกที่สุด… อันนั้นหนูทำได้แน่นอนค่ะ!", 1]}, "mali": {"rev": ["รอบนี้ไม่ต้องยิ้มกลบอะไรแล้ว ชกให้หายค้างใจ", "…จริงด้วย~ มะลิจะชกให้หายค้างใจเลย!", 1], "lose2": ["ร้องไห้ได้ ยิ้มได้ แต่ขาเธอยังเร็วที่สุดในค่ายนะ", "…ฮิ ขาของมะลิไม่เคยแพ้ใครจริง ๆ น้า~", 1], "final": ["เวทีใหญ่ = ที่ให้ฟุตเวิร์กเธอวิ่งเยอะขึ้น", "จริงด้วย~ ที่กว้างขนาดนี้ มะลิเต้นได้ทั้งคืนเลย!", 1], "debut": ["คนดูจะจำรอยยิ้มแรกของเธอได้ตลอด", "งั้นมะลิจะยิ้มให้สวยที่สุดเลย~", 1]}, "rin": {"rev": ["เธอไม่ใช่คนเดิมที่แพ้ครั้งนั้น ข้อมูลเธอก็ไม่ใช่", "…ถูกต้องค่ะ ตัวแปรเปลี่ยนแล้ว ผลก็ต้องเปลี่ยน", 1], "lose2": ["ฉันไม่ได้ดูตัวเลข ฉันดูเธอ และเธอยังพร้อม", "…ประโยคนั้นไม่มีหน่วยวัด แต่ฉันเชื่อค่ะ", 1], "final": ["แผนไหนก็ได้ ฉันเชื่อแผนที่เธอเลือกตอนอยู่บนเวที", "…ขอบคุณค่ะ งั้นแผนที่สี่ก็ไม่ต้องเขียนแล้ว", 1], "debut": ["ข้างเวทีกับบนเวทีต่างกันแค่ก้าวเดียว ก้าวไปเลย", "…ก้าวเดียว ค่ะ ฉันก้าวแล้ว", 1]}, "ploy": {"rev": ["คืนนี้ไม่ต้องพิสูจน์ ให้เข่าพี่พูดแทน", "…ได้ คืนนี้พี่ปล่อยให้เข่าพูดเอง", 1], "lose2": ["ส่งที่แบกมาให้ผมถือครึ่งหนึ่ง แล้วไปชก", "…ขอบใจนะ พี่ตัวเบาขึ้นจริง ๆ", 1], "final": ["เสื้อค่ายนี้เธอเลือกเอง ใส่ให้มันมีความหมาย", "…จะใส่ให้สมกับที่เลือก ไม่ให้ใครเสียใจ", 1], "debut": ["ฝั่งนี้ของเวที ยินดีต้อนรับ", "…ฮึ ขอบใจ ฝั่งนี้อุ่นกว่าที่คิดนะ", 1]}, "fah": {"rev": ["เสือที่หมอบรอ ไม่เคยพลาดรอบสอง", "…ใช่ คราวนี้ฟ้าไม่พลาดแน่!", 1], "lose2": ["ผมอยู่มุมนี้ แพ้กี่ไฟต์ก็อยู่", "ใ-ใครถามล่ะ! …แต่จำไว้นะ ห้ามพูดแล้วไม่ทำ", 1], "final": ["มือเย็นไม่เป็นไร เดี๋ยวได้อุ่นตอนต่อย", "…ฮึ นายพูดถูกครั้งหนึ่งในชีวิตละกัน", 1], "debut": ["ยินดีต้อนรับกลับบ้าน เสือ", "…ไม่ได้ซึ้งหรอกนะ! …แค่ฝุ่นเข้าตา", 1]}};
@@ -33706,7 +33710,7 @@ function annSeen(){try{return JSON.parse(localStorage.getItem("mtm_ann")||"[]");
 function annLoad(){if(ANN.list||ANN.busy)return;ANN.busy=true;try{fetch("https://mtm-online.muaythaimoe.workers.dev/news").then(r=>r.ok?r.json():null).then(j=>{ANN.list=j&&j.ok&&Array.isArray(j.items)?j.items:[];}).catch(()=>{ANN.list=[];});}catch(e){ANN.list=[];}}
 const annUrl=u=>{try{const x=new URL(u);return x.protocol==="https:"&&/(^|\.)(discord\.gg|discord\.com|manmercy\.github\.io)$/.test(x.hostname)?x.href:null;}catch(e){return null;}};
 function annText(it){const L=(typeof window!=="undefined"&&window.LANG)||"th";return it[L]||it.th||it.en||{};}
-function annTick(){if(typeof G==="undefined"||!G||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat)return;
+function annTick(){if(typeof G==="undefined"||!G||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat||onStage())return;
   if(typeof obOpen==="function"&&!obOpen("news"))return;if(!ANN.list){annLoad();return;}
   const seen=annSeen(),it=ANN.list.find(i=>!seen.includes(i.id));if(!it)return;
   try{localStorage.setItem("mtm_ann",JSON.stringify(seen.concat(it.id).slice(-50)));}catch(e){}
@@ -33887,7 +33891,7 @@ function invRefresh(G,quiet){if(!G||!G.inv||!INV_RE.test(G.inv.code||"")||invBus
 /* a quiet check every 10 minutes once the player has shared her link */
 if(typeof setInterval!=="undefined")setInterval(()=>{try{if(typeof G!=="undefined"&&G&&G.inv&&G.inv.sh&&(!G.inv.at||Date.now()-G.inv.at>600000))invRefresh(G,true);}catch(e){}},60000);
 /* the welcome window for a friend who came in through a link: once, on the camp screen, not over a scene or the first quiet weeks' guides */
-function invHelloTick(){if(typeof G==="undefined"||!G||!G.invBy||G.invHello||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat)return;
+function invHelloTick(){if(typeof G==="undefined"||!G||!G.invBy||G.invHello||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat||onStage())return;
   if(typeof obOpen==="function"&&!obOpen("news"))return;G.invHello=1;try{save();}catch(e){}UI.modal={type:"invite",hello:1};render();}
 if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{invHelloTick();}catch(e){}},4000);
 const invTitle=G=>invN(G)>=3?INV_TITLE:"";
@@ -34150,7 +34154,7 @@ if(typeof campHTML==="function"){const oc=campHTML;window.campHTML=campHTML=func
 function saStoryTagHTML(b){return "";try{if(!upgOn()||!G||G.casual||!b)return "";const o=G.F[b.b];if(!(b.tg||b.vc||b.region||b.tier==="tigerfin"||(o&&saStoryOpp(G,o))))return "";const c=saCurArc(G);
   return `<button class="bkstory" data-act="arcmap" data-v="${c}" style="--arc:${STORY_ARCS[c-1].col}">📘 ARC ${c} · ไฟต์เนื้อเรื่อง</button>`;}catch(e){return "";}}
 /* show the cards once, when the camp screen is free; an old save is told which arc it is in once, and earlier endings are skipped */
-function saArcTick(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat||UI.title)return;
+function saArcTick(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||onStage())return;/* v1.91.620: not under a car trip or a minigame */
   if(typeof obOpen==="function"&&!obOpen("news"))return;const c=saCurArc(G);
   if(G.arcSeen==null){G.arcSeen=0;G.arcEnd={};for(const A of STORY_ARCS)if(!A.soon&&A.n<c&&A.done(G))G.arcEnd[A.n]=1;}
   G.arcEnd=G.arcEnd||{};
@@ -39578,7 +39582,7 @@ let CHX_A=null;
 function chxPrev(S){try{for(let j=S.i-1;j>=0&&j>S.i-6;j--){const s=S.steps[j];if(!s||s.choice||!("t" in s))continue;const t=String(val(s.t)||"").replace(/\s+/g," ").trim();if(!t)continue;const n=s.who||(G.F[s.n]?G.F[s.n].name:s.n==="coach"&&typeof coachNm==="function"?coachNm():"");return {n:String(val(n)||""),t:t.length>72?t.slice(0,70).replace(/\s\S*$/,"")+"…":t};}}catch(e){}return null;}
 let CHX_P=null;
 function chxBefore(){try{CHX_P=UI.scene?chxPrev(UI.scene):null;CHX_A=chxSnap(G);}catch(e){CHX_A=null;}}
-function chxAfter(S,c){const A=CHX_A;CHX_A=null;if(!A||!S||!G)return;try{const t=String(val(c.t)||""),D=chxDiff(G,A,chxSnap(G));if(D){if(CHX_NUM.test(t)&&/\(/.test(t))return;const nx=(c.then||[]).find(x=>x&&x.n==="nar");if(nx&&CHX_NUM.test(String(val(nx.t)||"")))return;chxSay(D);return;}
+function chxAfter(S,c,B){const A=CHX_A;CHX_A=null;if(!A||!S||!G)return;try{const t=String(val(c.t)||""),D=chxDiff(G,A,B||chxSnap(G));if(D){if(CHX_NUM.test(t)&&/\(/.test(t))return;const nx=(c.then||[]).find(x=>x&&x.n==="nar");if(nx&&CHX_NUM.test(String(val(nx.t)||"")))return;chxSay(D);return;}
   if(!c.fx&&!c.nk)chxKeep(S,t,c.mem);}catch(e){console.warn("choice",e);}}
 function chxSay(t,k){if(typeof document==="undefined")return;document.querySelectorAll(".chxs").forEach(e=>e.remove());const b=document.querySelector(".vn .vbox"),e=document.createElement("div");e.className="chxs"+(k?" mem":"");e.setAttribute("role","status");e.textContent=t;const y=b?b.getBoundingClientRect().top:innerHeight*.66;e.style.top=Math.round(y-46)+"px";document.body.appendChild(e);AU.sfx&&AU.sfx(k?"tick":"whrise4");
   if(typeof mcAnim==="function"&&!mcRM()){const a=mcAnim(e,[{translate:"-50% 14px",opacity:0,scale:".9"},{translate:"-50% -3px",opacity:1,scale:"1.04",offset:.09},{translate:"-50% 0",opacity:1,scale:"1",offset:.14},{translate:"-50% 0",opacity:1,offset:.86},{translate:"-50% -10px",opacity:0}],{duration:2300,fill:"forwards"});if(a){a.onfinish=()=>e.remove();return;}}setTimeout(()=>e.remove(),2300);}
@@ -40100,7 +40104,7 @@ UPG_MODAL.cuhire=m=>{const S=m.sl?SELLERS[m.k]:anyStaff(m.k);return `<div class=
 /* ---------- the demo ---------- */
 const DEMO_RG={north:{n:"ภาคเหนือ",c:"ใบบัว"},isan:{n:"ภาคอีสาน",c:"ทับทิม"},central:{n:"ภาคกลาง",c:"อลิเซีย"},south:{n:"ภาคใต้",c:"ชบา"}},DEMO_CASH=80000;
 const demoFace=(i,x="")=>`<i class="dm4" style="background-image:url(${ASSET}rg_four.webp);background-position:${(i*100/3).toFixed(3)}% 0${x}"></i>`;
-function demoSet(r){G.demo={r};G.cash=DEMO_CASH;G.region.first=r;for(const id in G.F){const f=G.F[id];if(f.camp==="player"&&!["kati","mali","rin"].includes(id)){f.camp="demo";G.bookings=(G.bookings||[]).filter(b=>b.a!==id&&b.b!==id);G.offers=(G.offers||[]).filter(o=>o.a!==id&&o.b!==id);}}}
+function demoSet(r){G.demo={r};G.lvNews=[];/* the save was made in Thai */G.cash=DEMO_CASH;G.region.first=r;for(const id in G.F){const f=G.F[id];if(f.camp==="player"&&!["kati","mali","rin"].includes(id)){f.camp="demo";G.bookings=(G.bookings||[]).filter(b=>b.a!==id&&b.b!==id);G.offers=(G.offers||[]).filter(o=>o.a!==id&&o.b!==id);}}}
 /* two provinces were won before the player arrived; the "first belt" ceremony belongs to a camp's very first one */
 function demoBelts(){const R=G.region,r=G.demo.r;R.belts[r]=R.belts[r]||{};for(const p of RG[r].prov.slice(0,2))R.belts[r][p]=1;(R.ms=R.ms||{}).belt1=1;(R.arrived=R.arrived||{})[r]=R.arrived[r]||gameWeek(G);}
 if(typeof UPG_MODAL!=="undefined"){
@@ -41716,15 +41720,15 @@ EVP.recap={on:G=>hnDay()>=1&&hnDay()<=7&&wrOK(G)&&!wrSeen(),open:()=>wrOpen("aut
 const wrRow=()=>wrOK(G)?`<button class="set setguide wr-set" data-act="recap"><span class="setguide-ic">${PIC("cam")}</span><span><b>ย้อนดูปีของค่าย</b><small>สถิติทั้งหมดของเซฟนี้ เล่าให้ดูทีละหน้า</small></span><span class="setguide-go">›</span></button>`:"";
 
 /* ================= v1.91.620 (Man, 31 Dec 2026, 01:39): "should outfits have a rarity — rare, epic, legend, event, limited, a small tag on each? Later a wild one could change the win or the ring behind her" → "go ahead" =================
-   Two marks on an outfit. How much it is worth looking at (Man, 08:43–09:17): Rare = her own suit in new colours, won while playing · Epic = new colours and an effect of its own, won by an activity · Unique = a suit drawn for her · Legend = drawn by Man, won by something really hard, and it changes the ring when she walks in and when she wins.
-   And where it is from: a festival (it comes round every year) or Limited (one time only). No outfit gives any power, and a Legend's ring is only ever painted behind the fighters: at the walk-in and after the win, never while they fight or rest.
+   Two marks on an outfit. How much it is worth looking at (Man, 08:43–09:17): Rare = her own suit in new colours, won while playing · Epic = new colours and an effect of its own, won by an activity · Unique = a suit drawn for her · Legend = drawn by Man, won by something really hard, and it changes the ring.
+   And where it is from: a festival (it comes round every year) or Limited (one time only). No outfit gives any power, and what an outfit brings to the ring is only ever painted behind the fighters (outring.js).
    A new Legend needs its line in OUT_LV and its picture in LEG. */
 const OUT_LV={sk:"r",kt:"r",ny:"r",drum:"r",live:"r",tiger:"r",heart:"r",champ:"r",pal:"e",gang:"e",star:"e",ladder:"e",ladgold:"e",tw_out:"e",pv_out:"e",fw:"e",cr:"e",loy:"u",xmas:"u",xfun:"u",dino:"u",cny:"u",val:"u"}; /* ladgold: "l" once its own sheet exists; its ring below wakes up by itself */
 const OUT_OR={sk:"f",kt:"f",ny:"f",loy:"f",xmas:"f",xfun:"f",dino:"f",cny:"f",val:"f",fw:"f",cr:"x"};
 const OR_NM={r:"RARE",e:"EPIC",u:"UNIQUE",l:"LEGEND"};
 const OR_IC={f:pxIcon(["..kk..",".kyyk.","krrrrk","krYYrk","krrrrk",".kyyk.","..ry.."],{k:"#2a1020",y:"#ffd34a",r:"#ff5148",Y:"#fff0a0"}),x:pxIcon(["...k...","..kyk..","kkyyykk","kyyYyyk",".kyyyk.","kyykyyk","kkk.kkk"],{k:"#2a1020",y:"#ffd34a",Y:"#ffffff"})};
 const orTag=k=>OUT_LV[k]?`<i class="ork ${OUT_LV[k]}" aria-hidden="true">${OUT_OR[k]?OR_IC[OUT_OR[k]]:""}${OR_NM[OUT_LV[k]]}</i>`:"";
-const orLine=k=>!OUT_LV[k]?"":`<span class="orn">${orTag(k)}${OUT_LV[k]==="l"?`<small>เปลี่ยนเวทีตอนเดินขึ้นและตอนชนะ</small>`:OUT_OR[k]==="f"?`<small>งานเทศกาล · กลับมาทุกปี</small>`:OUT_OR[k]==="x"?`<small>Limited · มีครั้งเดียว</small>`:""}</span>`;
+const orLine=k=>!OUT_LV[k]?"":`<span class="orn">${orTag(k)}${OUT_LV[k]==="l"?`<small>วาร์ปเข้าเวที · แต่งเวที · ฉากจบพิเศษ</small>`:OUT_OR[k]==="f"?`<small>งานเทศกาล · กลับมาทุกปี</small>`:OUT_OR[k]==="x"?`<small>Limited · มีครั้งเดียว</small>`:""}</span>`;
 const orMark=(h,cur)=>h.replace(/(<canvas width="96"[^>]*data-outfit="(\w+)"[^>]*><\/canvas>)/g,(m,c,k)=>c+orTag(k)).replace(/(<div class="olname"><b>[^<]*<\/b>)<small>[^<]*<\/small>/,(m,b)=>orLine(cur)?b+orLine(cur):m);
 {const _l=lookTabHTML;lookTabHTML=function(f){return orMark(_l.apply(this,arguments),f.outfit||"base");};}
 {const _x=xlLookTabHTML;xlLookTabHTML=function(f){return orMark(_x.apply(this,arguments),xlOutOf(f.id));};}
@@ -41822,7 +41826,9 @@ const EPX={
  /* the star shop: she stands on the moon, small crescents circle her, a falling star */
  moon(x,h,p,t,sd,front){if(!front){epGlow(x,h,.5,.1,"#b77bff",.2);const R=Math.round(h*.44/p);x.globalAlpha=.96;x.imageSmoothingEnabled=false;const c=epCv("mf"+R,R*2+3,Math.round(R*.36)+3,(g,w,H)=>{const m=w>>1,k=H/w,D=(X,Y,r,c)=>{g.fillStyle=c;for(let y=-r*k;y<=r*k;y++){const W=Math.sqrt(Math.max(0,r*r-(y/k)*(y/k)));g.fillRect(Math.round(X-W),Math.round(Y+y),Math.round(W*2),1);}};D(m,H/2,R,"#6a3fa8");D(m,H/2-.6,R*.94,"#c9a6f0");D(m,H/2-.8,R*.84,"#f4e8ff");[[-.5,-.3,.15],[.45,.35,.19],[.56,-.36,.11],[-.34,.5,.12],[-.74,.14,.08],[.08,.62,.1]].forEach(([a,b,r])=>D(m+a*R,H/2+b*R*k,r*R,"#cdb2ee"));});x.drawImage(c,-Math.round(c.width*p/2),-Math.round(c.height*p/2),c.width*p,c.height*p);}
   epOrbit(x,h,p,t,front,4,.06,.14,5600,(X,Y,i)=>{x.globalAlpha=1;ffPic(x,"moonp",X*1.05,Y,Math.max(1,p),null,i%2,1);});
-  if(front){for(let i=0;i<7;i++){const k=Math.floor((t+i*290)/2030),ph=((t+i*290)%2030)/2030,s=i%2?1:-1;if(ph<.62)epStar(x,s*h*(.25+.2*sxR(i+k*3)),-h*(.06+.76*sxR(i*5+k)),p,Math.sin(ph/.62*3.14),i%3?"#f2c4ff":"#ffffff");}
+  /* Man, 31 Dec 12:25: "a few more twinkling stars round her": small ones hang on both her sides and over her head, big ones flare up between them */
+  for(let i=0;i<34;i++){const up=i>27;if(up===!!front)continue;const s=i%2?1:-1,X=up?h*(-.3+.12*(i-28)):s*h*(.25+.27*sxR(i*3+1))+Math.sin(t/1900+i)*h*.012,Y=up?-h*(1+.1*sxR(i)):-h*(.1+.9*((i>>1)+sxR(i*5))/14),tw=.5+.5*Math.sin(t/(190+(i*37)%160)+i*1.9);if(tw<.12)continue;x.globalAlpha=.35+.65*tw;const c=["#ffffff","#f2c4ff","#c9b4ff","#ffe9a8"][i%4],z=tw>.72?1:0;epQ(x,X-p/2,Y-p/2,p,p,c);if(tw>.45){epQ(x,X-p*1.5,Y-p/2,p,p,c);epQ(x,X+p/2,Y-p/2,p,p,c);epQ(x,X-p/2,Y-p*1.5,p,p,c);epQ(x,X-p/2,Y+p/2,p,p,c);}if(z){epQ(x,X-p/2,Y-p*2.5,p,p,c);epQ(x,X-p/2,Y+p*1.5,p,p,c);epQ(x,X-p*2.5,Y-p/2,p,p,c);epQ(x,X+p*1.5,Y-p/2,p,p,c);}}x.globalAlpha=1;
+  if(front){for(let i=0;i<9;i++){const k=Math.floor((t+i*226)/2034),ph=((t+i*226)%2034)/2034,s=i%2?1:-1;if(ph<.62)epStar(x,s*h*(.28+.2*sxR(i+k*3)),-h*(.06+.86*sxR(i*5+k)),p,Math.sin(ph/.62*3.14)*1.15,i%3?"#f2c4ff":"#ffffff");}
    const f=(t%2600)/520;if(f<1)for(let j=0;j<9;j++){x.globalAlpha=(1-j/9)*Math.sin(f*3.14);epQ(x,h*(.48-.9*f)+j*p*2,-h*(.98-.3*f)-j*p,j<2?p*2:p,j<2?p*2:p,j<3?"#ffffff":"#d8a8ff");}}x.globalAlpha=1;},
  /* the shop of shadow battles: a black pool under her, smoke low round her feet; her shadows only step out when she strikes (drawFrame below) */
  shade(x,h,p,t,sd,front){if(!front){epGlow(x,h,.5,.095,"#54487a",.5);epGlow(x,h,.45,.08,"#08060c",.92);}
@@ -41933,9 +41939,9 @@ const DCR={
  /* the funny Christmas: a pile of presents with a candy cane */
  xfun(x,d,X,Y,t){dcPut(x,"gfs",34,34,X,Y,d>0,g=>{g.fillStyle="#1b1020";g.fillRect(27,4,5,30);for(let y=4;y<33;y++){g.fillStyle=((y>>1)%4)<2?"#ffffff":"#e0283c";g.fillRect(28,y,3,1);}const K=(a,b,c)=>{g.fillStyle="#1b1020";g.fillRect(a-1,b-1,5,5);};const Q=[[28,2],[26,0],[23,0],[20,1],[19,3],[19,6]];Q.forEach(q=>K(q[0],q[1]+1));Q.forEach((q,i)=>{g.fillStyle=i%2?"#e0283c":"#ffffff";g.fillRect(q[0],q[1]+1,3,3);});dcBox(g,1,17,15,16,"#e0283c","#9c1424","#ffd34a");dcBox(g,17,21,12,12,"#3f9a4a","#24642e","#ffffff");dcBox(g,6,6,13,10,"#4fb4ff","#2a6ab8","#ffe08a");g.fillStyle="#ffe08a";g.fillRect(9,3,3,3);g.fillRect(14,3,3,3);g.fillRect(12,4,2,2);});
   if(Math.floor(t/600+d)%4===0)ffPic(x,"glint",X-20,Y-110,4);},
- /* the dinosaur suit: big ferns and eggs, one of them about to hatch */
+ /* the dinosaur suit: big ferns and an egg about to hatch */
  dino(x,d,X,Y,t){const sw=Math.sin(t/900+d)*.05;pxShadow(x,X,Y-2,70,8,.34);for(let k=0;k<8;k++){const a0=-1.571+(k-3.5)*.37,l=(k===3||k===4?112:k===2||k===5?104:82)-(k%2)*8,s=a0<-1.571?-1:1;for(let j=0;j<=l/8;j++){const u=j*8/l,a=a0+(sw+u*u*.5)*s,X1=X+Math.cos(a)*l*u,Y1=Y-6+Math.sin(a)*l*u,w=Math.sin(Math.min(1,u+.06)*3.1)*24;for(let v=-w;v<=w;v+=8){const e=Math.abs(v)>w-9;ffSq(x,X1-Math.sin(a)*v,Y1+Math.cos(a)*v,8,Math.abs(v)<5?"#c6ee7a":e?"#2c6426":v*s<0?"#5fae3c":"#458f30");}}}
-  const j=Math.floor(t/90)%26<4?(Math.floor(t/45)%2?4:-4):0;ffPic(x,"egg",X-d*34+j,Y-12,6,["#7fae3a"]);ffPic(x,"egg",X+d*30,Y-8,4,["#e0603a"],1);},
+  const j=Math.floor(t/90)%26<4?(Math.floor(t/45)%2?4:-4):0;ffPic(x,"egg",X-d*62+j,Y-14,6,["#7fae3a"]);},
  /* Chinese New Year: a mandarin tree in a red pot, red envelopes and gold at its foot; the lanterns over the ring were there already */
  cny(x,d,X,Y,t){dcPut(x,"org",28,38,X,Y,d>0,g=>{const D=(a,b,r,c)=>{g.fillStyle=c;for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r-y*y+r*.6));g.fillRect(a-w,b+y,w*2+1,1);}};[[14,13,12],[7,17,7],[21,17,7]].forEach(q=>D(...q,"#123f20"));[[14,12,11],[7,16,6],[21,16,6]].forEach(q=>D(...q,"#2f7a3a"));[[11,8,6],[6,14,3],[19,12,4]].forEach(q=>D(...q,"#4fa84f"));[[7,9],[14,5],[20,9],[4,16],[11,14],[17,16],[24,16],[9,20],[20,21],[14,21]].forEach(([a,b])=>{D(a,b,2,"#a8480c");D(a,b-0,1,"#ff9a24");g.fillStyle="#ffe08a";g.fillRect(a-1,b-1,1,1);});g.fillStyle="#6a3c1c";g.fillRect(13,24,2,4);g.fillStyle="#1b1020";g.fillRect(5,27,18,11);g.fillStyle="#c8202c";g.fillRect(6,28,16,9);g.fillStyle="#8e0f1a";g.fillRect(19,28,3,9);g.fillStyle="#ffc83a";g.fillRect(5,27,18,2);g.fillRect(12,31,4,4);g.fillStyle="#c8202c";g.fillRect(13,32,2,2);g.fillStyle="#e0283c";g.fillRect(2,19,3,6);g.fillRect(24,20,3,6);g.fillStyle="#ffc83a";g.fillRect(3,21,1,2);g.fillRect(25,22,1,2);});
   ffPic(x,"ingot",X-d*52,Y-8,4);if(Math.floor(t/500)%5===(d>0?1:3))ffPic(x,"glint",X-d*42,Y-22,4);},
@@ -42031,7 +42037,7 @@ LEG.reg=function(x,s,t,W,H,k,e,win){const g=x.createLinearGradient(0,0,0,H),a=k*
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="9d2232db7b";
+var B="f9c085c9ba";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";

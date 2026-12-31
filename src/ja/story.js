@@ -2392,7 +2392,7 @@ EVENTS.push(
   {inject:G=>{const b=G.bookings.filter(b=>G.F[b.a].camp==="player"&&b.week>G.week).sort((x,y)=>x.week-y.week)[0];G.scoutAbs=G.scoutAbs||{};G.scoutAbs[b.b]=absWeek(G);const op=G.F[b.b];
    return [{n:"nar",t:`"${op.name} · ${(FSTYLE[fightStyle(op)]||"")}・ラウンド序盤に攻めるのが得意、終盤は明らかに遅くなる" ページいっぱいに数字が並んでいる`},{n:"coach",t:"誰が書いたんだ、こりゃ…ワシが自分で映像を見るより細かいぞ"},{n:"nar",t:"（次の対戦相手のデータをタダで手に入れた）"}];}},
   {fx:G=>{add(G,"rin","bond",3);}}]},
- {id:"mali_day1",look:"casual",when:G=>inCamp(G,"mali")&&G.week>=5,bg:"camp",steps:[
+ {id:"mali_day1",look:"casual",when:G=>inCamp(G,"mali")&&G.week>=5&&!G.demo,bg:"camp",steps:[ /* v1.91.620: in the demo she has been here all along */
   {n:"nar",t:"マリが体より大きいリュックと、ジャスミンの鉢植え一つと、家から持ってきたもち米の袋を抱えてジムにやってきた"},
   {n:"mali",f:"happy",l:"casual",t:G=>`${CALL(G,"mali")}、来ました！お母さんがジムのみんなにもち米を持たせてくれました。娘がわがまま言ったら叩いていいって！`},
   {n:"kati",f:"happy",l:"casual",t:"寝室はわたしの隣だよ。朝日が入る窓があるから、ジャスミンも喜ぶと思う"},

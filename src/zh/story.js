@@ -2392,7 +2392,7 @@ EVENTS.push(
   {inject:G=>{const b=G.bookings.filter(b=>G.F[b.a].camp==="player"&&b.week>G.week).sort((x,y)=>x.week-y.week)[0];G.scoutAbs=G.scoutAbs||{};G.scoutAbs[b.b]=absWeek(G);const op=G.F[b.b];
    return [{n:"nar",t:`"${op.name} · ${(FSTYLE[fightStyle(op)]||"")} · 擅长在回合开头出招，后段回合明显变慢”，密密麻麻的数字写满整张纸`},{n:"coach",t:"这是谁写的……比我自己看录像还细"},{n:"nar",t:"（免费得到了下一个对手的数据）"}];}},
   {fx:G=>{add(G,"rin","bond",3);}}]},
- {id:"mali_day1",look:"casual",when:G=>inCamp(G,"mali")&&G.week>=5,bg:"camp",steps:[
+ {id:"mali_day1",look:"casual",when:G=>inCamp(G,"mali")&&G.week>=5&&!G.demo,bg:"camp",steps:[ /* v1.91.620: in the demo she has been here all along */
   {n:"nar",t:"茉莉背着比自己还大的背包，抱着一盆茉莉花和一袋从家里带来的糯米，来到了拳馆"},
   {n:"mali",f:"happy",l:"casual",t:G=>`${CALL(G,"mali")}！茉莉来了！妈妈托我带糯米给全馆，她说女儿要是不听话，尽管打！`},
   {n:"kati",f:"happy",l:"casual",t:"你的房间在我隔壁哦，有扇窗晒得到早上的太阳，茉莉花也会喜欢的"},

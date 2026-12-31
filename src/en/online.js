@@ -127,7 +127,7 @@ function annSeen(){try{return JSON.parse(localStorage.getItem("mtm_ann")||"[]");
 function annLoad(){if(ANN.list||ANN.busy)return;ANN.busy=true;try{fetch("https://mtm-online.muaythaimoe.workers.dev/news").then(r=>r.ok?r.json():null).then(j=>{ANN.list=j&&j.ok&&Array.isArray(j.items)?j.items:[];}).catch(()=>{ANN.list=[];});}catch(e){ANN.list=[];}}
 const annUrl=u=>{try{const x=new URL(u);return x.protocol==="https:"&&/(^|\.)(discord\.gg|discord\.com|manmercy\.github\.io)$/.test(x.hostname)?x.href:null;}catch(e){return null;}};
 function annText(it){const L=(typeof window!=="undefined"&&window.LANG)||"th";return it[L]||it.th||it.en||{};}
-function annTick(){if(typeof G==="undefined"||!G||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat)return;
+function annTick(){if(typeof G==="undefined"||!G||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat||onStage())return;
   if(typeof obOpen==="function"&&!obOpen("news"))return;if(!ANN.list){annLoad();return;}
   const seen=annSeen(),it=ANN.list.find(i=>!seen.includes(i.id));if(!it)return;
   try{localStorage.setItem("mtm_ann",JSON.stringify(seen.concat(it.id).slice(-50)));}catch(e){}

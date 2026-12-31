@@ -1877,6 +1877,11 @@ const RG_SIDE={
    {n:"baibua",f:"sad",l:"casual",t:"พ่อจะลุกออกไปทั้งที่เข่ายังเจ็บ หนูห้ามพ่อบ่อยู่แล้วเจ้า"}],
   go:"\"รออยู่ตรงนั้น ค่ายเรากำลังไป\"",no:"\"คืนนี้ทุกคนล้ามาก ขอโทษนะ\"",
   noT:G=>[{n:"baibua",f:"sad",l:"casual",t:"…บ่เป็นหยังเจ้า หนูเข้าใจ ค่ายมวยก็ต้องดูแลคนของตัวเองก่อน"},{n:"nar",t:"ใบบัววางสายไปก่อน เสียงตะโกนยังดังอยู่ปลายสาย"}],
+  re:(G,D)=>({intro:[{n:"nar",t:"โทรศัพท์ผู้จัดการดังขึ้นอีกคืน เบอร์ใบบัว"},
+    {n:"baibua",f:"sad",l:"casual",t:"ผู้จัดการเจ้า… รถตู้คันเดิมมาจอดหน้าสปาแหมแล้วเจ้า"}],
+   arrive:[{n:"nar",bg:"camp_buatasao",t:"ป้ายร้านนวดยังมีรอยสีแดงที่ล้างไม่ออก เฮียหลงนั่งไขว่ห้างรออยู่บนขอบเวทีซ้อม"},
+    {n:"npc",who:"เฮียหลง",t:"อ้าว มาให้ข้ากินรวบอีกตาเหรอ กติกาเดิม สามคู่ แพ้คู่เดียวก็จบ"},
+    {n:"coach",t:"คราวก่อนเราเห็นมวยเขาหมดแล้ว คืนนี้ใครพร้อมก็ขึ้น"}]}),
   arrive:G=>[{n:"nar",bg:"camp_buatasao",t:"รถเลี้ยวเข้าซอยบัวท่าเสาตอนฟ้ายังแดงอยู่ ผู้ชายเสื้อหนังดำห้าหกคนยืนล้อมป้ายร้านนวดที่โดนพ่นสีแดง"},
    {n:"npc",who:"ลูกน้องจินหลง",t:"ค่ายมวยที่ไหนมาเนี่ย ที่นี่ไม่ใช่เรื่องของแก"},
    {n:"baibua",f:"angry",l:"casual",t:"ที่ดินบ้านหนูบ่ขาย! ใครอยากได้ ขึ้นเวทีหลังค่ายมาเอาเอง"},
@@ -1925,6 +1930,12 @@ RG_SIDE.isan={cid:"tabtim",bg:"fair",ring:"bg_fair_fest.webp",title:"ไฟต�
    {n:"tabtim",f:"happy",l:"casual",t:`พี่ผู้จัดการ! คืนนี้งานวัดที่${D.name} พี่ชายทับทิมได้รับเชิญมาชกโชว์ มาเที่ยวกันเด้อ ทับทิมเลี้ยงลูกชิ้นปิ้งเอง!`}],
   go:"\"ไปสิ เดี๋ยวพาทุกคนไปด้วย\"",no:"\"คืนนี้ขอพักก่อนนะ\"",
   noT:G=>[{n:"tabtim",f:"pout",l:"casual",t:"โธ่… บ่เป็นหยังเด้อ ไว้คราวหน้า ทับทิมจะเก็บลูกชิ้นไว้ให้ไม้หนึ่ง"}],
+  re:(G,D)=>({intro:[{n:"nar",t:"ทับทิมส่งรูปเวทีงานวัดมาอีกแล้ว ข้างล่างมีข้อความยาวผิดปกติ"},
+    {n:"tabtim",f:"angry",l:"casual",t:`เสือด่างมาโผล่งานวัดที่${D.name}ด้วยเด้อ! ทับทิมบ่ยอมให้มันหัวเราะอีกรอบ ไปเอาคืนกันบ่!`}],
+   arrive:[{n:"nar",bg:"fair",t:"เสียงหมอลำซิ่งดังเหมือนเดิม เสือด่างเห็นค่ายเราเดินมา ก็ชูแก้วเหล้าขาวทักแต่ไกล"},
+    {n:"npc",who:"เสือด่าง",t:"มาอีกแล้วเรอะ! คราวก่อนยังเจ็บไม่พอใช่ไหม"},
+    {n:"npc",who:"พี่เพชร",t:"…คราวนี้ตั้งการ์ดให้สูงกว่าเดิม"},
+    {n:"coach",t:"กล้ากลับมาก็ดีครึ่งหนึ่งแล้ว อีกครึ่งไปเอาบนเวที ใครพร้อมก็ขึ้น"}]}),
   arrive:G=>[{n:"nar",bg:"fair",t:"งานวัดคนแน่นจนเดินไหล่ชนกัน เสียงหมอลำซิ่งดังมาจากเวทีฝั่งโน้น ข้างเวทีมวยมีคนมุงขอถ่ายรูปผู้ชายตัวใหญ่สองคน"},
    {n:"tabtim",f:"happy",l:"casual",t:"นั่นพี่เพชรกับพี่นิล พี่ชายทับทิมเอง ดังกว่าทับทิมอีกเด้อ ฮ่า ๆ"},
    {n:"npc",who:"พี่เพชร",t:"…มาแล้วรึ ทับทิม ค่ายเชียงใหม่ที่เอ็งเล่าให้ฟังนี่ล่ะสิ"},
@@ -1975,6 +1986,12 @@ RG_SIDE.south={cid:"chaba",bg:"pier_south",ring:"bg_pier_south.webp",title:"ไ�
    {n:"chaba",f:"sad",l:"casual",t:"พี่ชายลงมาช่วยน้าเฝ้าร้าน คืนนี้อยู่คนเดียว นั่งรถเข็น …ม่ายอยากขอ แต่ขอ"}],
   go:"\"ส่งที่อยู่มา ไปเดี๋ยวนี้\"",no:"\"คืนนี้ทุกคนหมดแรงแล้ว ขอโทษนะ\"",
   noT:G=>[{n:"chaba",f:"sad",l:"casual",t:"…อือ ม่ายเป็นไร ชบาไปเอง"},{n:"nar",t:"สายตัดไปโดยไม่ทันได้ร่ำลา"}],
+  re:(G,D)=>({intro:[{n:"nar",t:"เบอร์เดิมโทรเข้ามา คราวนี้ปลายสายไม่เงียบ"},
+    {n:"chaba",f:"sad",l:"casual",t:`…ไวต์แบร์ อีกแล้ว คราวนี้ร้านในเครือที่${D.name} พี่ชายก็อยู่ …มาได้ไหม`}],
+   arrive:[{n:"nar",bg:"pier_south",t:"โต๊ะล้มอยู่สองตัว บอริสยืนพิงประตูร้านเหมือนกำลังรอใครสักคน"},
+    {n:"npc",who:"บอริส",t:"…กลับมาทำไม คราวก่อนจบไปแล้ว"},
+    {n:"chaba",f:"angry",l:"casual",t:"ยังม่ายจบ"},
+    {n:"coach",t:"พื้นลื่นเหมือนเดิม แต่คราวนี้เรารู้แล้ว ใครพร้อมก็ขึ้น"}]}),
   arrive:G=>[{n:"nar",bg:"pier_south",t:"ร้านอาหารทะเลริมท่าเรือ โต๊ะล้มกระจาย ผู้ชายตัวใหญ่สามคนยืนล้อมรถเข็นของพี่ชายชบาไว้"},
    {n:"npc",who:"บอริส",t:"ค่าคุ้มครองเดือนนี้ขึ้นเป็นสองเท่า ร้านในเครือทุกร้าน ไม่จ่าย เรือหาปลาของบ้านแกจะไม่ได้ออกจากท่าอีก"},
    {n:"chaba",f:"angry",l:"casual",t:"…ออกไปจากร้าน"},
@@ -2014,6 +2031,12 @@ RG_SIDE.central={cid:"alicia",bg:"tvstudio",ring:"bg_tvstudio.webp",title:"ไ�
    {n:"alicia",f:"flustered",l:"casual",t:"การ์ดของอีเวนต์มีสองคน …ไม่ได้ขอให้มานะคะ แค่บอกไว้เฉย ๆ เผื่อคุณว่าง"}],
   go:"\"ส่งโลเคชันมา ค่ายเรากำลังไป\"",no:"\"แจ้งการ์ดเพิ่มนะ คืนนี้ค่ายเราไม่ไหวจริง ๆ\"",
   noT:G=>[{n:"alicia",f:"pout",l:"casual",t:"…It's fine. ฉันชินแล้ว"}],
+  re:(G,D)=>({intro:[{n:"nar",t:"ข้อความจากอลิเซียเด้งขึ้นมา คราวนี้เป็นตัวหนังสือ ไม่ใช่เสียง"},
+    {n:"alicia",f:"sad",l:"casual",t:`พวกซาแซงตามมาถึง${D.name}แล้วค่ะ …คราวก่อนคุณมา ฉันเลยกล้าบอกอีกครั้ง`}],
+   arrive:[{n:"nar",bg:"tvstudio",t:"ทางเดินหลังเวทีแคบเท่าเดิม แท่งไฟเรียงเป็นแถวขวางประตูห้องแต่งตัว"},
+    {n:"npc",who:"มาเบลล์",t:"มาแล้ว! คราวนี้เราล็อกประตูไว้สองชั้นเลยค่ะ"},
+    {n:"npc",who:"หัวหน้าแฟนคลับซาแซง",t:"ค่ายมวยอีกแล้วเหรอ คราวก่อนยังไม่เข็ดใช่ไหม"},
+    {n:"coach",t:"จำจังหวะเขาได้แล้วใช่ไหม ใครพร้อมก็ขึ้น"}]}),
   arrive:G=>[{n:"nar",bg:"tvstudio",t:"หลังเวทีคอนเสิร์ต ป้ายนาคาเอเนอร์จี้ดริงค์สีเขียวทองตั้งเรียงเต็มทางเดิน ประตูหลังถูกกลุ่มคนถือแท่งไฟกับกล้องเลนส์ยาวเบียดจนแง้ม"},
    {n:"npc",who:"มาเบลล์",t:"ผู้จัดการค่ายศิริชัยใช่ไหมคะ! มาพอดีเลย การ์ดสองคนกันไม่อยู่แล้ว"},
    {n:"npc",who:"มินนี่",t:"อลิเซียอยู่ห้องแต่งตัว ล็อกประตูไว้ ไม่ยอมออกมาเลย"},
@@ -2409,9 +2432,10 @@ const REGION={
       if(A){playScene(A,goB,{bg:"gas_station",look:"casual"});}else goB();}});},
   /* v1.91.121 (Man): off-schedule fight — the call, the choice to go, then bout after bout */
   sideRun(T,X,done){const R=G.region,r=ROAD_DEST[T.dest].r,S=R.side[r];S.triedAbs=T.abs;rgTouch(G,X.cid);
-    let go=0;playScene([...X.intro(G,ROAD_DEST[T.dest]),{n:"nar",t:"จะทำยังไงดี?",choice:[{t:X.go,fx:()=>{go=1;}},{t:X.no,then:X.noT(G)}]}],()=>{
+    const D0=ROAD_DEST[T.dest],re=S.went&&X.re?X.re(G,D0):null; /* v1.91.620: a second try is not a first meeting — a short way in of its own */
+    let go=0;playScene([...(re?re.intro:X.intro(G,D0)),{n:"nar",t:"จะทำยังไงดี?",choice:[{t:X.go,fx:()=>{go=1;}},{t:X.no,then:X.noT(G)}]}],()=>{
       if(!go){save();done();return;}
-      playScene(X.arrive(G),()=>this.sideBout(T,X,0,done),{bg:X.bg,look:"casual"});},{bg:this.hotelBg[r],look:"casual"});},
+      S.went=1;playScene(re?re.arrive:X.arrive(G),()=>this.sideBout(T,X,0,done),{bg:X.bg,look:"casual"});},{bg:this.hotelBg[r],look:"casual"});},
   sideBout(T,X,i,done){const R=G.region,r=ROAD_DEST[T.dest].r,S=R.side[r],N=X.foes.length,F=X.foes[i],K=QK[F.qk];
     const P=T.party||null,riders=roster(G).filter(f=>(!P||P.includes(f.id))&&!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));
     const fin=(won)=>{if(won){S.won=1;R.sideN=(R.sideN||0)+1;G.rep=(G.rep||0)+1;G.log=G.log||[];G.log.push(`${X.title} · ชนะครบ ${N} คู่ · ชื่อเสียง +1`);}
@@ -9218,7 +9242,7 @@ Object.assign(REGION,{
     /* who would like to come along for this chapter (was on the old list, v1.91.543) */
     const way=ep&&typeof EP_WAYS!=="undefined"?(EP_WAYS[ep.id]||[]).find(x=>x.need&&x.need!==epCid(D.r)&&rgIn(G,x.need)):null,nm=way?(G.F[way.need]?G.F[way.need].name:EP_HINT[way.need]||""):"";
     const abs=this.base(G)+(wk||G.week),P=roadPlan(G,dest,null,abs),bus=P.car==="none",W=RG_PSP[dest],n=this.beltTotal(G),poor=G.cash<Math.max(0,P.fuel+P.toll);
-    const Q=rgQuest(G,dest),price=bus?Math.round(P.bus/Math.max(1,P.onBus)):P.fuel,U=P.unit||"ลิตร",ok=wk===G.week&&!poor;UI.rgPump={dest,car:P.car,ev:P.ft==="ev",bus,price,lit:bus?1:P.litres,fresh,t0:fresh?performance.now():(UI.rgPump&&UI.rgPump.dest===dest?UI.rgPump.t0:0),region:D.r};setTimeout(rmPump,0);
+    const Q=rgQuest(G,dest),price=bus?Math.round(P.bus/Math.max(1,P.onBus)):P.fuel,U=P.unit||"ลิตร",ok=wk===G.week&&!poor;UI.rgPump={dest,car:P.car,ev:P.ft==="ev",bus,price,lit:bus?1:P.litres,fresh,t0:fresh?performance.now():(UI.rgPump&&UI.rgPump.dest===dest?UI.rgPump.t0:0),out:!fresh&&UI.rgPump&&UI.rgPump.dest===dest?UI.rgPump.out:0,region:D.r};setTimeout(rmPump,0);
     return `<section class="rm-sheet${fresh?" in":""}${UI.rmFold?" fold":""}" style="--rc:${C.col}">${this.rmHead(dest)}<div class="rm-bd">
       <div class="rm-qs">${Q.map(q=>`<div class="rm-qr ${q.k}">${q.ic}<span><small>${q.h}</small><b>${esc(q.t)}</b>${q.s?`<small>${esc(q.s)}</small>`:""}</span></div>`).join("")}${nm?`<p class="meta">${esc(nm)+"น่าจะอยากไปด้วย"}</p>`:""}</div>
       <div class="rm-pump"><canvas id="rmpump" aria-hidden="true"></canvas><div class="rm-led"><p><small>${bus?"ตั๋วต่อคน":"บาท"}</small><b id="rmlb">0</b></p>${bus?"":`<p><small>${esc(U)}</small><b id="rmll">0</b></p><p class="u"><small>${"ราคาต่อหน่วย"}</small><b class="${P.band}">${P.price.toFixed(2)}</b></p>`}</div></div>
@@ -9255,8 +9279,8 @@ if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo
   rgmdev:()=>{UI.rmDev=UI.rmDev?0:1;AU.sfx&&AU.sfx("ui");render();},
   rgmback:()=>{UI.rgSel=null;render();},
   rgmmap:()=>{const k=UI.modal&&UI.modal.dest;UI.rgSel=k||null;RM_LAST="m:"+(k||"");UI.modal={type:"rgtravel"};render();},
-  /* the car pulls away from the pump, then the next page opens */
-  rgmok:d=>{const go=()=>{UI.rgPump=null;UI.rgFid=null;UI.rgBill=false;UI.modal={type:"rgplan",dest:d.v};render();},P=UI.rgPump;if(P&&P.out)return;AU.sfx&&AU.sfx("sign");if(!P||JUICE_RM()||!document.getElementById("rmpump")){go();return;}P.out=performance.now();AU.sfx&&AU.sfx("whlaunch");setTimeout(()=>{if(UI.rgPump===P)go();},430);},
+  /* the car pulls away from the pump, then the next page opens. v1.91.620: the page may be drawn again in that half second (a new pump each time) — the button must still work */
+  rgmok:d=>{const go=()=>{UI.rgPump=null;UI.rgFid=null;UI.rgBill=false;UI.modal={type:"rgplan",dest:d.v};render();},P=UI.rgPump;if(P&&P.out&&performance.now()-P.out<900)return;AU.sfx&&AU.sfx("sign");if(!P||JUICE_RM()||!document.getElementById("rmpump")){go();return;}P.out=performance.now();AU.sfx&&AU.sfx("whlaunch");setTimeout(()=>{if(UI.modal&&UI.modal.type==="rgtravel"&&UI.rgSel===d.v)go();},430);},
   rgcr:d=>rmCrit(d.v),
   rgboss:()=>{const R=G.region,F=R.final,n=(R.cups||[]).length;if(F&&(F.won||gameWeek(G)>=F.abs)){UI.modal={type:"rgfline"};ACT.rgfline?ACT.rgfline({}):render();return;}toast(F?`โกดังท่าเรือคลองเตย เปิดในอีก ${F.abs-gameWeek(G)} สัปดาห์`:((G.region.cups||[]).length>=4?"เขารู้แล้วว่าเราได้ครบ 4 ถ้วย รอการ์ดสีดำได้เลย":`มีใครบางคนรออยู่ในโกดัง · ได้ถ้วยครบ 4 ภาคก่อน (${n}/4)`));},
   rgbook:d=>{UI.rgBk=(d&&d.v)||UI.rgBk||"north";UI.modal={type:"rgbook"};render();},

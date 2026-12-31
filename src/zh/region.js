@@ -1592,6 +1592,11 @@ const RG_SIDE={
    {n:"baibua",f:"sad",l:"casual",t:"爸爸膝盖还在痛，却要起身出去，我拦不住他"}],
   go:"“在那里等着，我们拳馆马上过去”",no:"“今晚大家都很累，对不起”",
   noT:G=>[{n:"baibua",f:"sad",l:"casual",t:"……没关系，我懂，拳馆本来就要先照顾自己的人"},{n:"nar",t:"拜布先挂了电话，电话那头还听得到叫骂声"}],
+  re:(G,D)=>({intro:[{n:"nar",t:"经理的电话又在夜里响了，是拜布打来的"},
+    {n:"baibua",f:"sad",l:"casual",t:"经理…还是那辆面包车，又停在水疗馆门口了"}],
+   arrive:[{n:"nar",bg:"camp_buatasao",t:"按摩店招牌上还留着洗不掉的红漆。龙哥翘着腿坐在练习拳台边上等着"},
+    {n:"npc",who:"龙哥",t:"哟，又来让我通吃一把？规矩照旧，三场，输一场就算完"},
+    {n:"coach",t:"上次他们的路数我们都看清了。今晚谁准备好谁上"}]}),
   arrive:G=>[{n:"nar",bg:"camp_buatasao",t:"天还红着的时候，车子转进莲花他绍的巷子，五六个穿黑皮衣的男人围着被喷上红漆的按摩店招牌"},
    {n:"npc",who:"金龙手下",t:"你们哪来的拳馆，这里不关你们的事"},
    {n:"baibua",f:"angry",l:"casual",t:"我家的地不卖！谁想要，就上拳馆后面的擂台自己来拿！"},
@@ -1640,6 +1645,12 @@ RG_SIDE.isan={cid:"tabtim",bg:"fair",ring:"bg_fair_fest.webp",title:"计划外�
    {n:"tabtim",f:"happy",l:"casual",t:`经理！今晚${D.name}的庙会，塔婷的哥哥们受邀来打表演赛，来玩嘛，塔婷亲自请吃烤丸子！`}],
   go:"“好啊，我带大家一起去”",no:"“今晚先休息吧”",
   noT:G=>[{n:"tabtim",f:"pout",l:"casual",t:"啊……没关系，下次吧，塔婷会帮你留一串丸子"}],
+  re:(G,D)=>({intro:[{n:"nar",t:"塔婷又发来庙会拳台的照片，下面的留言长得反常"},
+    {n:"tabtim",f:"angry",l:"casual",t:`斑虎跑到${D.name}的庙会了！塔婷可不让他再笑一次，走，讨回来！`}],
+   arrive:[{n:"nar",bg:"fair",t:"快节奏的莫兰还是那么响。斑虎看见我们走来，老远就举起了白酒杯"},
+    {n:"npc",who:"斑虎",t:"又来了？！上次还没疼够是吧"},
+    {n:"npc",who:"碧哥",t:"…这次防守抬高一点"},
+    {n:"coach",t:"敢回来就赢了一半，另一半去台上拿。准备好的就上"}]}),
   arrive:G=>[{n:"nar",bg:"fair",t:"庙会人多到肩膀碰肩膀，那头舞台传来现代莫兰的声音，拳赛擂台边，一群人围着两个大个子要合照"},
    {n:"tabtim",f:"happy",l:"casual",t:"那是碧哥和宁哥，塔婷的哥哥们，比塔婷还红哦，哈哈"},
    {n:"npc",who:"碧哥",t:"……来了啊，塔婷，你跟我们说的清迈拳馆，就是这间吧"},
@@ -1690,6 +1701,12 @@ RG_SIDE.south={cid:"chaba",bg:"pier_south",ring:"bg_pier_south.webp",title:"计�
    {n:"chaba",f:"sad",l:"casual",t:"哥哥下来帮忙顾店，今晚一个人，坐着轮椅……不想求人，可是求你"}],
   go:"“把地址传来，我现在就过去”",no:"“今晚大家都没力气了，对不起”",
   noT:G=>[{n:"chaba",f:"sad",l:"casual",t:"……嗯，没关系，查芭自己去"},{n:"nar",t:"还来不及道别，电话就断了"}],
+  re:(G,D)=>({intro:[{n:"nar",t:"同一个号码打来了，这次对方没有沉默"},
+    {n:"chaba",f:"sad",l:"casual",t:`…白熊，又来了。这次是同伴的店，在${D.name}。哥哥也在……能来吗`}],
+   arrive:[{n:"nar",bg:"pier_south",t:"两张桌子翻倒在地，鲍里斯靠在店门上，像是在等什么人"},
+    {n:"npc",who:"鲍里斯",t:"…回来做什么？上次已经结束了"},
+    {n:"chaba",f:"angry",l:"casual",t:"还没完"},
+    {n:"coach",t:"地还是一样滑，但这次我们心里有数。准备好的就上"}]}),
   arrive:G=>[{n:"nar",bg:"pier_south",t:"码头边的海鲜餐厅，桌子东倒西歪，三个大汉围着查芭哥哥的轮椅"},
    {n:"npc",who:"鲍里斯",t:"这个月的保护费加倍，同一挂的店都要，不付的话，你家的渔船就别想再出港"},
    {n:"chaba",f:"angry",l:"casual",t:"……滚出这家店"},
@@ -1729,6 +1746,12 @@ RG_SIDE.central={cid:"alicia",bg:"tvstudio",ring:"bg_tvstudio.webp",title:"计�
    {n:"alicia",f:"flustered",l:"casual",t:"活动保全有两个人……不是要你来哦，只是说一声，万一你有空"}],
   go:"“把位置传来，我们拳馆马上过去”",no:"“请他们加派保全吧，今晚我们拳馆真的撑不住了”",
   noT:G=>[{n:"alicia",f:"pout",l:"casual",t:"……It's fine. 我习惯了"}],
+  re:(G,D)=>({intro:[{n:"nar",t:"艾丽西亚发来一条信息，这次是文字，不是语音"},
+    {n:"alicia",f:"sad",l:"casual",t:`私生饭跟到了${D.name}了……上次你来了，所以我才敢再说一次`}],
+   arrive:[{n:"nar",bg:"tvstudio",t:"后台走廊还是那么窄，一排荧光棒挡在化妆间门口"},
+    {n:"npc",who:"梅贝尔",t:"你们来了！这次我们把门锁了两道！"},
+    {n:"npc",who:"私生饭头头",t:"又是拳馆的人？上次还没吃够苦头？"},
+    {n:"coach",t:"他们的节奏都记住了吧？准备好的就上"}]}),
   arrive:G=>[{n:"nar",bg:"tvstudio",t:"演唱会后台，走道上排满绿金色的那伽能量饮料看板，后门被一群拿着荧光棒和长镜头的人挤开一条缝"},
    {n:"npc",who:"梅贝尔",t:"是诗里猜拳馆的经理对吧！来得正好，两个保全挡不住了"},
    {n:"npc",who:"米妮",t:"艾丽西亚在化妆室里，门锁着，怎么都不肯出来"},
@@ -2128,9 +2151,10 @@ const REGION={
       if(A){playScene(A,goB,{bg:"gas_station",look:"casual"});}else goB();}});},
   /* v1.91.121 (Man): off-schedule fight — the call, the choice to go, then bout after bout */
   sideRun(T,X,done){const R=G.region,r=ROAD_DEST[T.dest].r,S=R.side[r];S.triedAbs=T.abs;rgTouch(G,X.cid);
-    let go=0;playScene([...X.intro(G,ROAD_DEST[T.dest]),{n:"nar",t:"该怎么办？",choice:[{t:X.go,fx:()=>{go=1;}},{t:X.no,then:X.noT(G)}]}],()=>{
+    const D0=ROAD_DEST[T.dest],re=S.went&&X.re?X.re(G,D0):null; /* v1.91.620: a second try is not a first meeting — a short way in of its own */
+    let go=0;playScene([...(re?re.intro:X.intro(G,D0)),{n:"nar",t:"该怎么办？",choice:[{t:X.go,fx:()=>{go=1;}},{t:X.no,then:X.noT(G)}]}],()=>{
       if(!go){save();done();return;}
-      playScene(X.arrive(G),()=>this.sideBout(T,X,0,done),{bg:X.bg,look:"casual"});},{bg:this.hotelBg[r],look:"casual"});},
+      S.went=1;playScene(re?re.arrive:X.arrive(G),()=>this.sideBout(T,X,0,done),{bg:X.bg,look:"casual"});},{bg:this.hotelBg[r],look:"casual"});},
   sideBout(T,X,i,done){const R=G.region,r=ROAD_DEST[T.dest].r,S=R.side[r],N=X.foes.length,F=X.foes[i],K=QK[F.qk];
     const P=T.party||null,riders=roster(G).filter(f=>(!P||P.includes(f.id))&&!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));
     const fin=(won)=>{if(won){S.won=1;R.sideN=(R.sideN||0)+1;G.rep=(G.rep||0)+1;G.log=G.log||[];G.log.push(`${X.title} · 全胜 ${N} 场 · 名望 +1`);}

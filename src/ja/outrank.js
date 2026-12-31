@@ -1,13 +1,13 @@
 /* ================= v1.91.620 (Man, 31 Dec 2026, 01:39): "should outfits have a rarity — rare, epic, legend, event, limited, a small tag on each? Later a wild one could change the win or the ring behind her" → "go ahead" =================
-   Two marks on an outfit. How much it is worth looking at (Man, 08:43–09:17): Rare = her own suit in new colours, won while playing · Epic = new colours and an effect of its own, won by an activity · Unique = a suit drawn for her · Legend = drawn by Man, won by something really hard, and it changes the ring when she walks in and when she wins.
-   And where it is from: a festival (it comes round every year) or Limited (one time only). No outfit gives any power, and a Legend's ring is only ever painted behind the fighters: at the walk-in and after the win, never while they fight or rest.
+   Two marks on an outfit. How much it is worth looking at (Man, 08:43–09:17): Rare = her own suit in new colours, won while playing · Epic = new colours and an effect of its own, won by an activity · Unique = a suit drawn for her · Legend = drawn by Man, won by something really hard, and it changes the ring.
+   And where it is from: a festival (it comes round every year) or Limited (one time only). No outfit gives any power, and what an outfit brings to the ring is only ever painted behind the fighters (outring.js).
    A new Legend needs its line in OUT_LV and its picture in LEG. */
 const OUT_LV={sk:"r",kt:"r",ny:"r",drum:"r",live:"r",tiger:"r",heart:"r",champ:"r",pal:"e",gang:"e",star:"e",ladder:"e",ladgold:"e",tw_out:"e",pv_out:"e",fw:"e",cr:"e",loy:"u",xmas:"u",xfun:"u",dino:"u",cny:"u",val:"u"}; /* ladgold: "l" once its own sheet exists; its ring below wakes up by itself */
 const OUT_OR={sk:"f",kt:"f",ny:"f",loy:"f",xmas:"f",xfun:"f",dino:"f",cny:"f",val:"f",fw:"f",cr:"x"};
 const OR_NM={r:"RARE",e:"EPIC",u:"UNIQUE",l:"LEGEND"};
 const OR_IC={f:pxIcon(["..kk..",".kyyk.","krrrrk","krYYrk","krrrrk",".kyyk.","..ry.."],{k:"#2a1020",y:"#ffd34a",r:"#ff5148",Y:"#fff0a0"}),x:pxIcon(["...k...","..kyk..","kkyyykk","kyyYyyk",".kyyyk.","kyykyyk","kkk.kkk"],{k:"#2a1020",y:"#ffd34a",Y:"#ffffff"})};
 const orTag=k=>OUT_LV[k]?`<i class="ork ${OUT_LV[k]}" aria-hidden="true">${OUT_OR[k]?OR_IC[OUT_OR[k]]:""}${OR_NM[OUT_LV[k]]}</i>`:"";
-const orLine=k=>!OUT_LV[k]?"":`<span class="orn">${orTag(k)}${OUT_LV[k]==="l"?`<small>入場と勝利でリングが変わる</small>`:OUT_OR[k]==="f"?`<small>お祭り · 毎年もどってくる</small>`:OUT_OR[k]==="x"?`<small>Limited · 一度きり</small>`:""}</span>`;
+const orLine=k=>!OUT_LV[k]?"":`<span class="orn">${orTag(k)}${OUT_LV[k]==="l"?`<small>ワープ登場・リングの飾り・特別な勝利演出</small>`:OUT_OR[k]==="f"?`<small>お祭り · 毎年もどってくる</small>`:OUT_OR[k]==="x"?`<small>Limited · 一度きり</small>`:""}</span>`;
 const orMark=(h,cur)=>h.replace(/(<canvas width="96"[^>]*data-outfit="(\w+)"[^>]*><\/canvas>)/g,(m,c,k)=>c+orTag(k)).replace(/(<div class="olname"><b>[^<]*<\/b>)<small>[^<]*<\/small>/,(m,b)=>orLine(cur)?b+orLine(cur):m);
 {const _l=lookTabHTML;lookTabHTML=function(f){return orMark(_l.apply(this,arguments),f.outfit||"base");};}
 {const _x=xlLookTabHTML;xlLookTabHTML=function(f){return orMark(_x.apply(this,arguments),xlOutOf(f.id));};}
@@ -67,8 +67,7 @@ const LEG={lad(x,s,t,W,H,k,e,win){const cx=W/2,N=12,foot=Math.round(H*.735/4)*4,
   if(!(i%3))for(const X of [L-4,L+w-8]){x.fillStyle="#6a3c0c";x.fillRect(X,y-20,12,20);x.fillStyle="#ffd34a";x.fillRect(X,y-20,8,20);x.fillStyle=Math.floor(t/160+i)%3?"#fff0a0":"#ff9a3a";x.fillRect(X+(Math.floor(t/110+i)%2)*4-2,y-32,8,12);}}
  x.globalAlpha=k*sun;if(sun>0)ffPic(x,"crown",cx,sy+Math.sin(t/420)*5+(1-sun)*-60,win?12:8);x.globalAlpha=1;}};
 const LEG_IN=3400; /* the round card covers the first second */
-/* painted before anything else that stands behind the fighters */
-{const _m=FS.mid;FS.mid=function(x,t){try{if(!ffCalm())legMood(x,t);}catch(e){console.warn("legend",e);}return _m&&_m.apply(this,arguments);};}
+/* painted before anything else that stands behind the fighters: see outring.js */
 function legMood(x,t){const S=FS,W=S.cv.width,H=S.cv.height,L=[S.A,S.B].filter(s=>s&&s.f&&OUT_LV[s.f.outfit]==="l"&&LEG[ffOf(s.f)]);if(!L.length)return;const w=L.find(s=>s.win);
  for(const s of L){const th=ffOf(s.f);if(s.lg0==null)s.lg0=t;
   if(w){if(s!==w)continue;if(s.lg1==null){s.lg1=t;AU.sfx("legin");}const e=t-s.lg1;x.save();LEG[th](x,s,t,W,H,Math.min(1,e/260),e,1);x.restore();continue;}

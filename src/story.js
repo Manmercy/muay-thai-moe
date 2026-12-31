@@ -2392,7 +2392,7 @@ EVENTS.push(
   {inject:G=>{const b=G.bookings.filter(b=>G.F[b.a].camp==="player"&&b.week>G.week).sort((x,y)=>x.week-y.week)[0];G.scoutAbs=G.scoutAbs||{};G.scoutAbs[b.b]=absWeek(G);const op=G.F[b.b];
    return [{n:"nar",t:`"${op.name} · ${(FSTYLE[fightStyle(op)]||"")} · ถนัดออกอาวุธช่วงต้นยก ยกท้าย ๆ ช้าลงชัดเจน" ตัวเลขยาวเหยียดเต็มหน้ากระดาษ`},{n:"coach",t:"ใครเขียนวะเนี่ย… ละเอียดกว่าที่ครูดูเทปเองอีก"},{n:"nar",t:"(ได้ข้อมูลคู่ชกไฟต์ถัดไปฟรี)"}];}},
   {fx:G=>{add(G,"rin","bond",3);}}]},
- {id:"mali_day1",look:"casual",when:G=>inCamp(G,"mali")&&G.week>=5,bg:"camp",steps:[
+ {id:"mali_day1",look:"casual",when:G=>inCamp(G,"mali")&&G.week>=5&&!G.demo,bg:"camp",steps:[ /* v1.91.620: in the demo she has been here all along */
   {n:"nar",t:"มะลิมาถึงค่ายพร้อมกระเป๋าเป้ใบใหญ่กว่าตัว กระถางต้นมะลิหนึ่งกระถาง และถุงข้าวเหนียวจากบ้าน"},
   {n:"mali",f:"happy",l:"casual",t:G=>`${CALL(G,"mali")}คะ! หนูมาแล้วค่ะ! แม่ฝากข้าวเหนียวมาให้ทั้งค่าย บอกว่าถ้าลูกสาวดื้อ ตีได้เลย!`},
   {n:"kati",f:"happy",l:"casual",t:"ห้องนอนอยู่ข้างห้องหนูนะ มีหน้าต่างรับแดดเช้า ต้นมะลิน่าจะชอบ"},
