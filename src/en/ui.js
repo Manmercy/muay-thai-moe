@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.627";
+const VERSION="1.91.628";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1234,12 +1234,12 @@ function cardLinkHTML(id){const own=G.cards||{},out=[];const pv=CARD_SEQ[id];if(
 /* v1.91.29x (Man): the boxes sit in one compact strip (event boxes first), with a filter by card set under it */
 function albBoxesHTML(){const P=f=>{const A=Object.keys(CARDS).filter(k=>f(CARDS[k])&&cardOpen(G,k));return [A.filter(k=>(G.cards||{})[k]).length,A.length];};const T=[];
   const tile=(box,img,name,sub,btn,soon)=>`<button class="gbtile ${box}${soon?" soon":""}" ${soon?"disabled":`data-act="gopen" data-v="${box}"`} style="background-image:linear-gradient(90deg,rgba(14,10,24,.92) 30%,rgba(14,10,24,.35)),url(${ASSET+img})"><b>${name}</b><small>${sub}</small><i>${btn}</i></button>`;
-  if(typeof xmasOn==="function"&&xmasOn()){const [o,a]=P(C=>C.xg),fr=G.xmasFree||0;T.push(tile("xmas","bg_xmas_lights.webp","🎄 Christmas box",`Until 4 Jan · ${o}/${a} more`,fr?`Free ${fr}`:`${XG_COST}✦`));}
+  if(typeof xmasOn==="function"&&xmasOn()){const [o,a]=P(C=>C.xg),fr=G.xmasFree||0;T.push(tile("xmas","bg_xmas_lights.webp","🎄 Christmas box",`Until 4 Jan · ${o}/${a} cards`,fr?`Free ${fr}`:`${XG_COST}✦`));}
   else if(typeof xmasSoon==="function"&&xmasSoon())T.push(tile("xmas","bg_xmas_lights.webp","🎄 Christmas box","Opens 4 Dec","🔒",1));
-  if(typeof loyFest==="function"&&loyFest()){const [o,a]=P(C=>C.lg);T.push(tile("loy","bg_river.webp","🏮 Loy Krathong box",`Until ${dayTxt(LOY_FEST.to)} · ${o}/${a} more`,`${LG_COST}✦`));}
+  if(typeof loyFest==="function"&&loyFest()){const [o,a]=P(C=>C.lg);T.push(tile("loy","bg_river.webp","🏮 Loy Krathong box",`Until ${dayTxt(LOY_FEST.to)} · ${o}/${a} cards`,`${LG_COST}✦`));}
   else if(typeof loySoon==="function"&&loySoon())T.push(tile("loy","bg_river.webp","🏮 Loy Krathong box",`Opens ${dayTxt(LOY_FEST.from)}`,"🔒",1));
-  if(G.region&&typeof g4On==="function"){if(g4On(G)){const L=g4Pool(G);T.push(tile("four","rg_four.webp","Four Regions machine",`${L.filter(k=>(G.cards||{})[k]).length}/${L.length} more`,`${GACHA_COST}✦`));}else T.push(tile("four","rg_four.webp","Four Regions machine","Beat your first regional champion to open","🔒",1));} /* v1.91.569 (Man): opens with the first regional cup */
-  {const [o,a]=P(C=>!C.lg&&!C.xg&&!C.g4);T.push(tile("n","bg_fair.webp","🎰 Gacha box",`Regular cards · ${o}/${a} more`,`${GACHA_COST}✦`));}
+  if(G.region&&typeof g4On==="function"){if(g4On(G)){const L=g4Pool(G);T.push(tile("four","rg_four.webp","Four Regions machine",`${L.filter(k=>(G.cards||{})[k]).length}/${L.length} cards`,`${GACHA_COST}✦`));}else T.push(tile("four","rg_four.webp","Four Regions machine","Beat your first regional champion to open","🔒",1));} /* v1.91.569 (Man): opens with the first regional cup */
+  {const [o,a]=P(C=>!C.lg&&!C.xg&&!C.g4);T.push(tile("n","bg_fair.webp","🎰 Gacha box",`Regular cards · ${o}/${a} cards`,`${GACHA_COST}✦`));}
   const has=f=>Object.keys(CARDS).some(k=>f(CARDS[k])&&cardOpen(G,k)&&((G.cards||{})[k]||UI.albAll)),F=[["all","All"],["n","Normal"]].concat(has(C=>C.lg)?[["loy","Loy Krathong"]]:[]).concat(has(C=>C.xg)?[["xmas","Christmas"]]:[]).concat(G.region&&has(C=>C.g4)?[["four","Four Regions"]]:[]),AF=UI.albF||"all";
   return `<div class="gbtiles">${T.join("")}</div>${F.length>2?`<div class="albf" role="tablist">${F.map(([k,n])=>`<button class="${AF===k?"on":""}" role="tab" aria-selected="${AF===k}" data-act="albf" data-v="${k}">${n}</button>`).join("")}</div>`:""}`;}
 function albKeep(){try{const o=document.querySelector(".overlay");if(UI.modal&&UI.modal.type==="album"&&o)UI.albY=o.scrollTop;}catch(e){}}
@@ -2078,7 +2078,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
          :`<button class="ccard pxc lock" data-rarity="${C.r}" style="--rc:#77747d" data-act="cardinfo" data-v="${id}" aria-label="Uncollected card">${cardArtHTML(C,true)}<i class="rr">${C.r}</i><span class="tstar">${"★".repeat(R.s)}</span><b>???</b></button>`;}).join("")}</div>`).join("")}<div class="center"><button class="btn sm" data-act="albtog">${UI.albAll?"Hide cards not yet collected":"Show cards not yet collected (hints)"}</button></div>`;}
   if(m.type==="cardnew"&&G.casual){G.cardPend=[];UI.modal=null;return "";}
   if(m.type==="cardnew"){const P=G.cardPend||[];const id=P[0];const C=CARDS[id];if(!C){G.cardPend=[];UI.modal=null;return "";}const RR=CARD_R[C.r];body=`<h2>New card!</h2><div class="gres" style="--rc: ${RR.c}"><div class="ccard big" data-rarity="${C.r}" style="--rc:${RR.c}">${cardArtHTML(C)}<span class="tstar">${"★".repeat(RR.s)}</span><b>${esc(C.t)}</b><small>${C.r}</small></div>
-    <p class="center meta">${C.hint?esc(C.hint)+" · ":""} Stardust <b class="goldt">✦ 5</b>${P.length>1?` · new cards left: ${P.length-1} more`:""}</p>${typeof scOn==="function"&&scOn()&&!(G.flags||{}).scHow?"<p class=\"center meta\">💡 You can equip cards on fighters: fighter info → \"Cards\" tab</p>":""}</div>
+    <p class="center meta">${C.hint?esc(C.hint)+" · ":""} Stardust <b class="goldt">✦ 5</b>${P.length>1?` · new cards left: ${P.length-1} cards`:""}</p>${typeof scOn==="function"&&scOn()&&!(G.flags||{}).scHow?"<p class=\"center meta\">💡 You can equip cards on fighters: fighter info → \"Cards\" tab</p>":""}</div>
     <div class="mfoot roadbtns"><button class="btn primary" data-act="cardplay" data-v="${id}" data-from="new">View story now</button><button class="btn" data-act="cardlater">Save for later</button></div>`;foot=false;}
   if(m.type==="gacha"){const R=m.res,C=CARDS[R.id],RR=CARD_R[C.r];body=`<h2>Pull result</h2><div class="gres" style="--rc: ${RR.c}"><div class="ccard big" data-rarity="${C.r}" style="--rc:${RR.c}">${cardArtHTML(C)}<span class="tstar">${"★".repeat(RR.s)}</span><b>${esc(C.t)}</b><small>${C.r}</small></div>
     <p class="center">${R.isNew?"<b class=\"goldt\">New card!</b>":R.canUp?`<b class="goldt">Duplicate!</b> You can level this card up (spares: ${R.spare})`:`Card already at max level · kept as a spare (${R.spare} spare) <small class="meta">break spares into stardust on the card page</small>`}</p></div>

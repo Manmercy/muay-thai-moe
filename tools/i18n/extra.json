@@ -2070,7 +2070,7 @@
  "31 ธันวาคม บ่ายแก่ ๆ ตลาดวโรรสคนแน่นไปทั้งซอย ทั้งค่ายแห่กันมาซื้อของไปฉลองคืนข้ามปี": "December 31st, late afternoon. Warorot Market is packed down every lane, and the whole camp has come to shop for New Year's Eve.",
  "ครูแดง (โทรมา)": "Coach Daeng (on the phone)",
  "\" data-from=\"new\">ดูเรื่องราวเลย</button><button class=\"btn\" data-act=\"cardlater\">เก็บไว้ดูทีหลัง</button></div>": "\" data-from=\"new\">View story now</button><button class=\"btn\" data-act=\"cardlater\">Save for later</button></div>",
- " ใบ": " more",
+ " ใบ": " cards",
  " · ยังมีการ์ดใหม่อีก ": " · new cards left: ",
  "ได้เศษดาว <b class=\"goldt\">✦ 5</b>": "Stardust <b class=\"goldt\">✦ 5</b>",
  "<h2>ได้การ์ดใหม่!</h2><div class=\"gres\" style=\"--rc:": "<h2>New card!</h2><div class=\"gres\" style=\"--rc:",
@@ -60186,5 +60186,7 @@
  "เสือลากหางตะปบ": "Tail-Dragging Tiger Pounce",
  "เปิด 2 ม.ค.": "Opens 2 Jan",
  "<div class=\"sphrow off\"><span class=\"spic\">🌙</span><span><b>บันไดฝันปู่ชัย</b><small>เปิด 2 ม.ค.</small></span></div>": "<div class=\"sphrow off\"><span class=\"spic\">🌙</span><span><b>Grandpa's Dream Stairs</b><small>Opens 2 Jan</small></span></div>",
- "dr_pop.webp\" alt=\"\" width=\"480\" height=\"320\"><span>เปิดแล้ววันนี้</span></div><h2>บันไดฝันปู่ชัย</h2><p class=\"wn2l\">ปู่ชัยพาทั้งค่ายไต่ 50 ชั้นในความทรงจำ บนยอดมีใครบางคนรออยู่</p><p class=\"wn2f\">ชกเล่นนอกปฏิทิน ไม่เสียสัปดาห์ ไม่เหนื่อย</p></div>\n  <div class=\"mfoot\"><button class=\"btn\" data-act=\"drpoplater\">ไว้ก่อน</button><button class=\"btn primary\" data-act=\"drpopgo\">ลองไปเล่น ▸</button></div>": "dr_pop.webp\" alt=\"\" width=\"480\" height=\"320\"><span>Out today</span></div><h2>Grandpa's Dream Stairs</h2><p class=\"wn2l\">Grandpa Chai takes the whole camp up 50 floors of his memories. Somebody waits at the top</p><p class=\"wn2f\">Bouts outside the calendar. No week spent, nobody tired</p></div>\n  <div class=\"mfoot\"><button class=\"btn\" data-act=\"drpoplater\">Later</button><button class=\"btn primary\" data-act=\"drpopgo\">Try it ▸</button></div>"
+ "dr_pop.webp\" alt=\"\" width=\"480\" height=\"320\"><span>เปิดแล้ววันนี้</span></div><h2>บันไดฝันปู่ชัย</h2><p class=\"wn2l\">ปู่ชัยพาทั้งค่ายไต่ 50 ชั้นในความทรงจำ บนยอดมีใครบางคนรออยู่</p><p class=\"wn2f\">ชกเล่นนอกปฏิทิน ไม่เสียสัปดาห์ ไม่เหนื่อย</p></div>\n  <div class=\"mfoot\"><button class=\"btn\" data-act=\"drpoplater\">ไว้ก่อน</button><button class=\"btn primary\" data-act=\"drpopgo\">ลองไปเล่น ▸</button></div>": "dr_pop.webp\" alt=\"\" width=\"480\" height=\"320\"><span>Out today</span></div><h2>Grandpa's Dream Stairs</h2><p class=\"wn2l\">Grandpa Chai takes the whole camp up 50 floors of his memories. Somebody waits at the top</p><p class=\"wn2f\">Bouts outside the calendar. No week spent, nobody tired</p></div>\n  <div class=\"mfoot\"><button class=\"btn\" data-act=\"drpoplater\">Later</button><button class=\"btn primary\" data-act=\"drpopgo\">Try it ▸</button></div>",
+ "</div><h2>ตู้ศึกสี่ภาคเปิดแล้ว!</h2><p>การ์ดใหม่ ": "</div><h2>The Four Regions machine is open!</h2><p>",
+ " ใบรออยู่ในตู้</p><div class=\"g4new-b\"><button class=\"btn primary\" data-act=\"g4newgo\">ไปที่ตู้ ▸</button><button class=\"btn\" data-act=\"closeModal\">ไว้ก่อน</button></div></div>": " new cards are waiting inside</p><div class=\"g4new-b\"><button class=\"btn primary\" data-act=\"g4newgo\">Go to the machine ▸</button><button class=\"btn\" data-act=\"closeModal\">Later</button></div></div>"
 }

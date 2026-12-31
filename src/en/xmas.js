@@ -812,7 +812,7 @@ function xmasTodayHTML(L,on){if(!on)return "";const td=todayStr(),rows=[];
   if((L.tier||0)>=1){const W=xmasWalkers(G),wait=L.dress?W.filter(id=>!L.walk[id]):W.filter(id=>!xmasDressed(id)&&(L.wd||{})[id]!==td);
    row({ic:"🌃",t:"City-lights walk",s:wait.length?`Waiting for a walk: ${wait.map(id=>esc(G.F[id].name)).join(" · ")}${L.dress?"":" · 3 days earns her outfit"}`:L.dress?"Walked with everyone · you can walk again":"Walked with everyone today · "+xmasTomorrow(),todo:wait.length>0,cool:!wait.length,btn:`<button class="btn" data-act="xmaswalkopen">Invite</button>`});}
   /* machine */
-  if(!xmasOn()){if((G.xmasFree||0)>0)row({ic:"🎰",t:"Free Christmas cards",s:`Open ${G.xmasFree} more`,todo:true,btn:`<button class="btn" data-act="oevcard">Open a card</button>`});}
+  if(!xmasOn()){if((G.xmasFree||0)>0)row({ic:"🎰",t:"Free Christmas cards",s:`Open ${G.xmasFree} cards`,todo:true,btn:`<button class="btn" data-act="oevcard">Open a card</button>`});}
   else{const fr=G.xmasFree||0;row({ic:"🎰",t:"Christmas box",s:fr?`Free pulls: ${fr} times`:`Costs ✦${XG_COST} per pull · you have ✦${G.dust||0}`,todo:fr>0,btn:`<button class="btn" data-act="gopen" data-v="xmas">Open machine</button>`});}
   return xmasRowsHTML(rows);}
 function xmasRowsHTML(rows){const A=rows.filter(r=>r.todo),B=rows.filter(r=>!r.todo);let first=true;
@@ -834,7 +834,7 @@ const XFIN_GIFT={kati:[["happy","Hand wraps! I sewed them myself, with your name
  pailin:[["happy","A pen. By my calculation you lose two pens a month on average."],["flustered","This one has a lanyard… not because I worry. It's about efficiency."]]};
 function xmasFinale(G){const L=xmasOf(G),W=xmasWalkers(G),med=XG_TIERS.slice().reverse().filter(T=>(L.gtiers||{})[T[0]]).map(T=>T[1]),walk=W.filter(id=>L.walk[id]).length,own=Object.keys(G.cards||{}).filter(k=>CARDS[k]&&CARDS[k].xg).length;
   const recap=[`🎁 Gift rounds at the school: ${L.runs||0} rounds · best score ${(L.best||0).toLocaleString()}`,...(L.hb?[`🔥 Best hard-mode score ${L.hb.toLocaleString()}`]:[]),
-    ...(L.gruns?[`🎅 Fake Santa round-up nights: ${L.gruns} night(s)${med.length?` · medals: ${med.join(" ")}`:""}`]:[]),...(L.tumC?[`🦌 Fake reindeer caught: ${L.tumC} times`]:[]),...(walk?[`🌃 Walked the lights with ${walk} fighters in camp`]:[]),...(own?[`🃏 Christmas cards: ${own} more`]:[])]; /* v1.91.483 (Man: "make it fun"): only what you did — no "0 times" lines */
+    ...(L.gruns?[`🎅 Fake Santa round-up nights: ${L.gruns} night(s)${med.length?` · medals: ${med.join(" ")}`:""}`]:[]),...(L.tumC?[`🦌 Fake reindeer caught: ${L.tumC} times`]:[]),...(walk?[`🌃 Walked the lights with ${walk} fighters in camp`]:[]),...(own?[`🃏 Christmas cards: ${own} cards`]:[])]; /* v1.91.483 (Man: "make it fun"): only what you did — no "0 times" lines */
   const S=[XN("Christmas night at camp. The lights around the camp blink slowly, and Coach Daeng calls everyone to sit around the table in the yard.","camp_night"),
    XC("This year our camp played Santa for a whole month. I wrote it all down. Listen."),{n:"nar",t:recap.join("\n")},
    XC("…I've never seen a camp work this hard for something that pays nothing. But it was worth it."),

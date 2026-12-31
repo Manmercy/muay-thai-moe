@@ -5531,6 +5531,16 @@ function g4Pull(G){if(!g4On(G)||(G.dust||0)<GACHA_COST)return null;const S=G.g4;
   let L=by(r);if(pity){const nw=L.filter(k=>!G.cards[k]);if(nw.length)L=nw;}const id=L[Math.floor(srand(G,S.n*103+9)*L.length)];
   const o=G.cards[id];if(!o){G.cards[id]={n:1,lv:1,wk:absWeek(G),seen:false};g4Track(G,id,true);return {id,isNew:true};}
   g4Track(G,id,false);o.n=(o.n||1)+1;o.spare=(o.spare||0)+1;return {id,spare:o.spare,canUp:(o.lv||1)<3};}
+/* v1.91.628 (Man, 1 Jan: "it should pop up when the box opens"): once per save, on the quiet camp page after the first regional title — three cards, one line, one button.
+   A camp that has already drawn from it knows; the demo and the trial never see it */
+function g4NewHTML(){const Z=g4Zones(G)[0],W={SSR:0,SR:1},L=Object.keys(CARDS).filter(k=>CARDS[k].g4&&CARDS[k].zone===Z&&W[CARDS[k].r]!=null&&CARD_ART[k]).sort((a,b)=>W[CARDS[a].r]-W[CARDS[b].r]).slice(0,3),n=g4Pool(G).length;
+  return `<div class="g4new"><div class="g4new-c">${L.map((k,i)=>`<i style="--i:${i-1};background-image:url(${ASSET}${CARD_ART[k].f}.webp)"></i>`).join("")}</div><h2>四地方ガチャが開きました！</h2><p>新しいカード ${n}枚が待っています</p><div class="g4new-b"><button class="btn primary" data-act="g4newgo">ガチャへ ▸</button><button class="btn" data-act="closeModal">また今度ね</button></div></div>`;}
+function g4Tick(){if(typeof popQuiet!=="function"||!popQuiet()||!g4On(G)||G.g4.told)return;G.g4.told=1;try{save();}catch(e){}if(G.g4.n)return;UI.modal={type:"g4new"};render();try{AU.sfx&&AU.sfx("level");}catch(e){}try{if(typeof track==="function")track("box_open_popup",{box:"four",dust:G.dust||0});}catch(e){}}
+if(typeof XMODAL!=="undefined")XMODAL.g4new=()=>({body:g4NewHTML(),foot:false});
+if(typeof ACT!=="undefined")ACT.g4newgo=()=>{UI.modal=null;ACT.gopen({v:"four"});};
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{g4Tick();}catch(e){}},1500);
+/* found it by herself in the album: no popup after that */
+if(typeof ACT!=="undefined"&&ACT.gopen&&!ACT._g4n){ACT._g4n=1;const o=ACT.gopen;ACT.gopen=function(d){if(d&&d.v==="four"&&typeof G!=="undefined"&&G&&g4On(G))G.g4.told=1;return o.apply(this,arguments);};}
 /* a cup just won: one quiet line, no letter */
 if(typeof REGION!=="undefined"&&REGION.seriesResult){const o=REGION.seriesResult;REGION.seriesResult=function(G,r,p){const n=g4Zones(G).length,v=o.apply(this,arguments);
   try{const m=g4Zones(G).length;if(m>n){G.log=G.log||[];G.log.push(n?"四地方ガチャに新しいカードが10枚入りました":"四地方ガチャが開きました。カードアルバムから見られます");}}catch(e){}return v;};}
@@ -9340,7 +9350,7 @@ if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo
   rggonow:function(d){if(rmFree(G))G.region.first=null;UI.rgSel=null;return _go.call(ACT,d);},
   rggo:function(d){if(rmFree(G))G.region.first=null;UI.rgSel=null;return _bk.call(ACT,d);}});}
 {const c0=REGION.css;REGION.css=function(){c0.call(this);if(typeof document==="undefined"||document.getElementById("rmap-css"))return;const st=document.createElement("style");st.id="rmap-css";st.textContent=`
-.overlay:has(>.m-rgtravel),.overlay:has(>.m-rgplan){padding:0;overflow:hidden;background:#151026}
+.overlay:has(>.m-rgtravel),.overlay:has(>.m-rgplan){padding:0!important;overflow:hidden;background:#151026}
 .modal.m-rgtravel,.modal.m-rgplan{width:100%;height:100dvh;max-height:none;margin:0;padding:0;border:0;box-shadow:none;clip-path:none;background:none;display:block;overflow:hidden}
 .m-rgtravel>.xbtn,.m-rgplan>.xbtn{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:12}
 .rmp{position:absolute;inset:0;background:linear-gradient(#433f5f 0 12%,#2a4a78 55%,#1a4a78);overflow:hidden}
@@ -9406,7 +9416,7 @@ if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo
 @media (max-width:379px){.rm-top h2{font-size:18px;top:-38px}.rm-side{width:136px}.rm-book{font-size:13px;gap:6px;padding-left:6px;white-space:nowrap}}@media (max-width:760px) and (max-height:760px){.rm-side{gap:9px}.rm-tot p:nth-of-type(n+2){display:none}.rm-ph{height:56px}.rm-pump canvas{height:92px}}
 @media (min-width:761px){.rmp .rm-side,.rmp.has .rm-side{display:grid;right:auto;left:24px;bottom:28px;width:172px}.rm-view{right:400px}.rm-map{width:min(100%,calc(100dvh*.5856))}.rm-sheet{left:auto;right:24px;bottom:auto;top:50%;width:360px;transform:translateY(-50%);box-shadow:0 0 0 4px var(--rc),0 0 0 8px #0d0818}.rm-sheet.in{animation:rmind .2s}@keyframes rmind{from{opacity:0;transform:translateY(-46%)}}.rm-ph{height:130px}.rm-pin span,.rm-camp span{font-size:14px}
  .rm-pl{inset:auto;left:50%;top:50%;width:min(980px,100%);max-height:100dvh;transform:translate(-50%,-50%);grid-template-rows:auto auto minmax(0,auto) auto;box-shadow:0 0 0 4px var(--rc),0 0 0 8px #0d0818}.rm-vs{height:clamp(120px,26dvh,230px)}.rm-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));padding:16px}.rmc .face{width:84px;height:84px}.rm-pl footer{grid-template-columns:minmax(0,1fr) 300px;align-items:center}.rm-pl footer>*{grid-column:1}.rm-pl footer .rm-go{grid-column:2;grid-row:1/span 4}}
-@media (min-width:761px) and (max-height:560px){.rmp .rm-side{position:fixed;left:auto;right:112px;bottom:auto;top:50%;transform:translateY(-46%)}.rmp.has .rm-side{display:none}.rm-pump canvas{height:84px}.rm-qr{min-height:42px}.rm-view{right:0;padding-right:400px;overflow-y:auto;align-items:flex-start}.rm-map{width:min(100%,360px)}.rm-top{top:52px}.rm-sheet{max-height:100dvh;overflow:auto;right:8px}.rm-ph{height:56px}.rm-vs{height:88px}.rm-grid{align-content:start;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;padding:10px}.rmc .face{width:48px;height:48px}}
+@media (min-width:761px) and (max-height:560px){.rmp .rm-side{position:fixed;left:auto;right:112px;bottom:auto;top:50%;transform:translateY(-46%)}.rmp.has .rm-side{display:none}.rm-pump canvas{height:84px}.rm-qr{min-height:42px}.rm-view{right:0;padding-right:400px;overflow-y:auto;align-items:flex-start}.rm-map{width:min(100%,360px)}.rm-top{top:52px}.rm-sheet{max-height:100dvh;overflow:auto;right:8px}.rm-ph{height:56px}.rm-pl{height:100dvh;grid-template-rows:auto auto minmax(0,1fr) auto}.rm-vs{height:88px}.rm-grid{align-content:start;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;padding:10px}.rmc .face{width:48px;height:48px}}
 @media (min-width:761px){.rm-ph>.rm-fd{display:none}}
 @media (prefers-reduced-motion:reduce){.rm-pin i,.rm-pin em,.rm-ol,.rm-rt .f,.rm-rt g,.rm-cl,.rm-sheet.in{animation:none!important}.rm-cr .rti{animation:none!important}}
 `;document.head.appendChild(st);};}
