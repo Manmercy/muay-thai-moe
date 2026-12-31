@@ -17,7 +17,7 @@ function trialNew(r){r=["north","isan","central","south"].includes(r)?r:"north";
     s=safeFix(s);if(!s)throw 0;const sv=loadSave();G=s;G.trial=1;G.lb={off:1};G.gid="trial"+Date.now().toString(36);G.newsSeen=PATCH.id;G.seed=Math.floor(Math.random()*1e9);if(sv&&sv.player){G.player={name:sv.player.name,gender:sv.player.gender};if(sv.avatar)G.avatar=sv.avatar;}
     /* v1.91.566: a truck stands in the yard and the first trip can leave this very week — tap it, pick a place, go */
     G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks.vehicle=[...new Set([...(G.decorUnlocks.vehicle||["none"]),"songthaew"])];G.decor={...(G.decor||{}),vehicle:"songthaew"};G.region.nextTripAbs=Math.min(G.region.nextTripAbs||0,((G.season||1)-1)*52+G.week);
-    demoSet(r);trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{region:r});}catch(e){}
+    demoSet(r);UI.demoT0=performance.now();trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{region:r});}catch(e){}
     playScene(trialIntro(),()=>{playScene(demoGala(),()=>{G.region.gala=1;G.region.galaDone=1;try{rgMeet(G,RG_CID0[G.demo.r],1);}catch(e){}demoBelts();UI.demoGo=0;playScene(demoAfter(),()=>{UI.tab="home";save();AU.startMusic("hub");render();if(UI.demoGo){UI.demoGo=0;ACT.rgtravel({});}},{bg:"camp",look:"train"});},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
   }).catch(e=>{UI.trBusy=0;console.error(e);if(G&&G.trial){G=null;UI.title="menu";}render();toast("เปิดโหมดลองเล่นไม่ได้ ลองใหม่อีกครั้ง");});}
 /* v1.91.553 (Man 26 Dec): a new player waited through 59 lines before the first tap of their own; it became 23, the video, and a round of the guests that could not be left before one talk.

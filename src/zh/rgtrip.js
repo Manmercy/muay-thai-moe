@@ -71,13 +71,13 @@ const RT_GAMES={drive:["前方路况复杂","躲开路上的东西，尽量多�
 Object.assign(ROAD,{
  rtTime(f){const S=this.st;return S.end==="day"?"day":S.end==="dusk"?(f<.55?"day":"dusk"):f<.34?"day":f<.67?"dusk":"night";},
  drive(P,time,wet){const S=this.st,D=P.D,R=G&&G.region,bus=P.car==="none";Object.assign(S,{phase:"drive",plan:P,end:time,time:"day",wet:!!wet,r:D.r,v:64,carX:138,seed:((G&&G.seed)||7)+(G?gameWeek(G):0)*7+D.km,road:rtRoad(P.dest),f:0,dir:1,signAt:null,cash:G?G.cash:0,fuel:1});S.dest=P.dest;
-  const nS=D.km<500?1:2,pool=bus?["food","photo"]:["drive","pump","food","photo"],k0=R?(R.rtN=R.rtN||0):Math.floor(Math.random()*4);S.stops=Array.from({length:nS},(_,i)=>pool[(k0+i)%pool.length]);if(R)R.rtN=k0+nS;
+  const D1=typeof demoFirst==="function"&&demoFirst()/* the demo's first trip: no stops (demo.js) */,nS=D1?0:D.km<500?1:2,pool=bus?["food","photo"]:["drive","pump","food","photo"],k0=R?(R.rtN=R.rtN||0):Math.floor(Math.random()*4);S.stops=Array.from({length:nS},(_,i)=>pool[(k0+i)%pool.length]);if(R)R.rtN=k0+nS;
   /* v1.91.582: one thing happens on the road every trip (rgev.js), somewhere between the games */
-  const K=S.stops.map(g=>({g})),ev=typeof rtEvPick==="function"?rtEvPick(S):null;if(ev)K.splice(Math.floor(Math.random()*(K.length+1)),0,{ev});const nM=K.length;
+  const K=S.stops.map(g=>({g})),ev=!D1&&typeof rtEvPick==="function"?rtEvPick(S):null;if(ev)K.splice(Math.floor(Math.random()*(K.length+1)),0,{ev});const nM=K.length;
   S.marks=K.map((k,i)=>({...k,i:Math.round(S.road.N*(i+1)/(nM+1)),done:0}));
   const used=[],rng=mulberry32(S.seed),pick=a=>a[Math.floor(rng()*a.length)],scn=()=>rtScn(D.r),talk=(f,go)=>go&&rtTalk(S,this.rtTime(f),used,1)||rtTalk(S,this.rtTime(f),used)||[scn()];S.seg=[];
   for(let i=0;i<=nM;i++){const L=[];if(!i){L.push({n:"nar",t:`${roadCarName(P.car)}离开拳馆，前往${D.name}`});if(S.opts&&S.opts.sponsor)L.push({n:"nar",t:"挑战地区冠军的拳馆，旅费由那伽能量饮料负担"});if(!bus&&S.front&&ROAD_SHOTGUN[S.front]&&R&&!(R.rtSg=R.rtSg||{})[S.front]){R.rtSg[S.front]=1;L.push({n:S.front,t:ROAD_SHOTGUN[S.front]});}}
-    else if(!K[i-1].ev&&(i<nM||rng()<.5))L.push(scn());L.push(...talk((i+.5)/(nM+1),!i));if(i===nM)L.push({n:"nar",t:`到了！${D.name}`,sign:1});S.seg.push(L);}
+    else if(!K[i-1].ev&&(i<nM||rng()<.5))L.push(scn());if(!D1)L.push(...talk((i+.5)/(nM+1),!i));else if(L.length<2)L.push(scn());if(i===nM)L.push({n:"nar",t:`到了！${D.name}`,sign:1});S.seg.push(L);}
   S.lines=S.seg.flat();S.s=0;S.i=0;S.hold=0;S.t0=performance.now();S.lineAt=S.t0;RMU.H=0;RMU.nt=0;try{AU.startMusic&&AU.startMusic("rm_"+S.r);}catch(e){}this.rtDraw();RMK.sfx((ROAD_CAR[P.car]||{}).fuel==="ev"?"rgkeyev":"rgkey");try{RAMB.on(S);}catch(e){}cancelAnimationFrame(this.raf);
   let last=performance.now();const loop=now=>{const S=this.st;if(!S||S.phase!=="drive")return;const dt=Math.min(.05,(now-last)/1000);last=now;this.rtStep(dt,now);if(this.st===S&&S.phase==="drive")this.raf=requestAnimationFrame(loop);};this.raf=requestAnimationFrame(loop);},
  rtDur:l=>Math.min(4300,1250+l.t.length*46),
