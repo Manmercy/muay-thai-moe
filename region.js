@@ -743,18 +743,18 @@ function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
       {t:"แล้วอีกหกสิบเก้าล่ะ",nk:1,then:[C("pailin","happy","คือส่วนที่ฉันอยากเห็นว่าคุณจะทำยังไงค่ะ")]},
       {t:"แท็บเล็ตก็คิดผิดได้นะ",then:[C("pailin","pout","ได้ค่ะ ปีนี้ผิดไปสองครั้ง …ทั้งสองครั้งเป็นค่ายคุณ")]}]})];
   return [];}
-/* tr:1 = kept in the short gala of the try-it camp (trial.js) */
+/* tr:1 with d:1 = kept in the short gala of the try-it camp (demoGala in trial.js); the rest of tr:1 is picked there by region */
 function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),HS={met:{},n:0};return [
- {tr:1,n:"nar",bg:"gala",t:"รถจอดหน้าโรงแรมกลางกรุงเทพฯ ป้ายนาคาเอเนอร์จี้ดริงค์สูงเท่าตึกสามชั้น พญานาคสีเขียวทองขดตัวชูคออยู่กลางป้าย"},
+ {tr:1,d:1,n:"nar",bg:"gala",t:"รถจอดหน้าโรงแรมกลางกรุงเทพฯ ป้ายนาคาเอเนอร์จี้ดริงค์สูงเท่าตึกสามชั้น พญานาคสีเขียวทองขดตัวชูคออยู่กลางป้าย"},
  {n:"nar",t:"มาสคอตพญานาคตัวเท่าคนยืนโบกมืออยู่หน้าประตู ทุกครั้งที่มีแขกเดินผ่าน มันจะชกลมให้ดูสองที"},
  {n:"coach",t:"ครูใส่สูทครั้งล่าสุดตอนงานบวชหลานชาย… คอเสื้อมันรัดชะมัด"},
  ...rgIf(fah,[{n:"fah",f:"flustered",l:"casual",t:"ไหนบอกว่างานเลี้ยงไง! ทำไมทุกคนแต่งตัวเหมือนไปงานแต่งงาน ฟ้าใส่ชุดวอร์มมานะ!"}]),
  ...rgIf(fah&&rgIn(G,"kati"),[{n:"kati",f:"happy",l:"casual",t:"หนูบอกแล้วนะคะว่าบัตรเชิญเขียนว่า \"แต่งกายสุภาพ\"… ฟ้าตอบว่า \"ชุดวอร์มก็สุภาพ\""}]),
  {n:"nar",show:[],t:"ไฟในห้องบอลรูมหรี่ลง เสียงกลองยาวรัวขึ้น พิธีกรเดินออกมากลางเวที"},
- {tr:1,n:"npc",who:"พิธีกร",t:"ขอต้อนรับทุกท่านสู่ศึกชิงเจ้าสี่ภาค ครั้งแรกของประเทศไทย! ขอเชิญประธานนาคาเอเนอร์จี้ดริงค์ อดีตความหวังเหรียญโอลิมปิกของชาติ… คุณเกริกครับ!"},
+ {tr:1,d:1,n:"npc",who:"พิธีกร",t:"ขอต้อนรับทุกท่านสู่ศึกชิงเจ้าสี่ภาค ครั้งแรกของประเทศไทย! ขอเชิญประธานนาคาเอเนอร์จี้ดริงค์ อดีตความหวังเหรียญโอลิมปิกของชาติ… คุณเกริกครับ!"},
  {n:"nar",show:[{id:"npc:krerk"}],t:"ชายในสูทเขียวเข้มปักลายนาคสีทองเดินขึ้นเวที ยิ้มกว้าง แล้วยกมือห้ามเสียงปรบมือเบา ๆ"},
  {n:"npc",who:"คุณเกริก",t:"เรื่องโอลิมปิกมันนานมาแล้วครับ วันนี้เป็นวันของน้อง ๆ นักมวย ไม่ใช่ของคนแก่ที่ชกไม่ได้แล้ว"},
- {tr:1,n:"npc",who:"คุณเกริก",t:"กติกาง่าย ๆ ครับ ภาคละสี่จังหวัด เก็บเข็มขัดแชมป์ประจำจังหวัดให้ครบสี่เส้น แล้วจะได้สิทธิ์ท้าแชมป์ประจำภาค ชกสามนัด ชนะสองได้ถ้วย"},
+ {tr:1,d:1,n:"npc",who:"คุณเกริก",t:"กติกาง่าย ๆ ครับ ภาคละสี่จังหวัด เก็บเข็มขัดแชมป์ประจำจังหวัดให้ครบสี่เส้น แล้วจะได้สิทธิ์ท้าแชมป์ประจำภาค ชกสามนัด ชนะสองได้ถ้วย"},
  {tr:1,n:"npc",who:"คุณเกริก",t:"ค่ายไหนได้ครบสี่ถ้วย ค่ายนั้นคือเจ้าสี่ภาคครับ"},
  {n:"npc",who:"คุณเกริก",t:"ค่าเดินทางตอนเก็บเข็มขัด ค่ายจ่ายเองนะครับ ทริปไหนแพง ผู้จัดช่วยออกให้ส่วนหนึ่ง ส่วนศึกชิงถ้วย นาคาเอเนอร์จี้ออกให้หมด… ดื่มนาคา ชกไม่มีหมด!"},
  {n:"nar",show:[],t:"เสียงหัวเราะดังทั่วห้อง สปอตไลต์สี่ดวงส่องลงมาบนเวที พิธีกรอ่านชื่อแชมป์ประจำภาคทีละคน"},
@@ -6751,7 +6751,9 @@ if(typeof CHAT!=="undefined"&&typeof RW_CHATS!=="undefined")for(const c in RF_CH
    and Baibua cracks her joints with the elbow she is famous for: nape, shoulders, upper arms and nothing else. The manager only calls the moment and touches nobody. Same ring, same timing, same rewards. */
 /* v1.91.582 (Man, 29 Dec: "make it harder and more of a challenge, faster, rapid-fire"): it used to be 100% three stars at every level. Eight points instead of six, a quicker ring, smaller windows,
    and no two rings close at the same pace: the marked ones (!) come half closed, two or three in a row, so the hand has to answer at once. One tap a point, still no mashing */
-const RG_MAS={st:null,N:8,get DUR(){return .74*(1-.06*mgK());},get WP(){return .076-.007*mgK();},get WG(){return .17-.011*mgK();},el(){return document.getElementById("rgmas");},
+/* v1.91.625 (Man, 31 Dec: "a little too hard"): a step back, not all the way — the ring takes .82s instead of .74, the windows are a fifth wider (±92 ms for a crack, ±190 for a knock),
+   and a rapid-fire ring comes a third closed after 140 ms instead of nearly half closed after 90. Eight points, the pace changes and the climb by level stay */
+const RG_MAS={st:null,N:8,get DUR(){return .82*(1-.06*mgK());},get WP(){return .092-.007*mgK();},get WG(){return .19-.011*mgK();},el(){return document.getElementById("rgmas");},
  /* where the elbow lands, in the sprite's own 128 units, and from which side */
  AT:[[63,64,0],[88,69,1],[55,70,0],[92,77,1],[53,79,0],[88,69,1],[55,70,0],[63,64,0]],
  say:{p:{kati:"โอ้โห! เบาหวิวเลยค่ะ!",mali:"ดังเหมือนข้าวเกรียบเลยค่ะ~!",rin:"องศากลับมาตรงแล้วค่ะ",ploy:"…ดังไปถึงหน้าค่าย",fah:"กร๊อบเดียวตื่นเลย!"},
@@ -6773,12 +6775,12 @@ const RG_MAS={st:null,N:8,get DUR(){return .74*(1-.06*mgK());},get WP(){return .
  dur(){const S=this.st,p=S.pts&&S.pts[S.k];return (this.DUR-Math.min(2,S.i)*.04-S.k*.012)*(p?p.sp:1);}/* every point comes a little sooner than the last */,
  /* 0 when the ring appears, 1 when it sits on the point */
  u(now){const S=this.st;return (now-S.t0)/1000/this.dur();},
- tap(){const S=this.st;if(!S||S.phase!=="play"||S.wait)return;const now=performance.now(),u=this.u(now);if(u<(S.pts[S.k].q?.62:.42))return;/* a stray early tap costs nothing */const d=(u-1)*this.dur();this.grade(Math.abs(d)<this.WP?"p":Math.abs(d)<this.WG?"g":"m",d>0);},
+ tap(){const S=this.st;if(!S||S.phase!=="play"||S.wait)return;const now=performance.now(),u=this.u(now);if(u<(S.pts[S.k].q?.56:.42))return;/* a stray early tap costs nothing */const d=(u-1)*this.dur();this.grade(Math.abs(d)<this.WP?"p":Math.abs(d)<this.WG?"g":"m",d>0);},
  grade(g,hard){const S=this.st,p=S.pts[S.k],last=S.k===this.N-1;p.st=g;S.got[g]++;S.hit[g]++;S.combo=g==="m"?0:S.combo+1;S.sc=(S.sc||0)+(g==="p"?100+Math.min(5,S.combo-1)*20:g==="g"?50:0);S.wait=1;S.act={g,t:performance.now(),x:S.kx,y:S.ky,f:p.a[2],last};if(g==="p")RMK.stop(this,last?80:46);
   RMK.pop(this,(S.W||380)*.52,Math.max(70,(S.hy||S.ky)-18),g==="p"?(last?"กร๊อบบบ!":S.combo>2?`กร๊อบ! ×${S.combo}`:"กร๊อบ!"):g==="g"?"กึก":hard?"ช้าไปนิด":"เร็วไปนิด",g==="p"?"p big":g);RMK.sfx(g==="p"?"rgcrack":g==="g"?"rgknock":"rgbump");if(g==="p")RMK.sfx("whrise"+Math.min(8,S.combo));
   if(g!=="m")RMK.burst(S,S.kx,S.ky,g==="p"?24:10,g==="p"?["#ffd34d","#fff","#fff3b0"]:["#a8e67a","#e8ffd0"],g==="p"?260:150,300,.7,7);
   S.mood=g==="m"?(hard?"surprised":"flustered"):"happy";const F=document.getElementById("msface"),T=document.getElementById("mssay");if(F)F.src=faceSrc(this.f().id,S.mood);if(T)T.textContent=this.line(g==="m"?(hard?"s":"w"):"p");
-  S.to=setTimeout(()=>{if(this.st!==S)return;S.wait=0;S.k++;const nx=S.pts[S.k];S.t0=performance.now()-(nx&&nx.q?this.dur()*440:0);if(S.k>=this.N)this.patientDone();},g==="m"?300:last?420:S.pts[S.k+1]&&S.pts[S.k+1].q?90:170);},
+  S.to=setTimeout(()=>{if(this.st!==S)return;S.wait=0;S.k++;const nx=S.pts[S.k];S.t0=performance.now()-(nx&&nx.q?this.dur()*320:0);if(S.k>=this.N)this.patientDone();},g==="m"?300:last?420:S.pts[S.k+1]&&S.pts[S.k+1].q?140:170);},
  patientDone(){const S=this.st;if(!S||S.phase!=="play")return;S.per.push({id:S.ids[S.i],q:(S.got.p+.6*S.got.g)/this.N});S.i++;if(S.i<S.ids.length){this.start();return;}this.finish();},
  finish(){const S=this.st,tot=S.per.length*this.N,q=(S.hit.p+.6*S.hit.g)/tot,lines=[];
   for(const P of S.per){const f=G.F[P.id];if(!f)continue;if(MGR.on)continue;const fa=Math.round(8+16*P.q),mo=Math.round(2+4*P.q);f.fatigue=Math.max(0,(f.fatigue||0)-fa);f.morale=Math.min(100,(f.morale||0)+mo);lines.push(`${esc(f.name)} ความล้า −${fa} · กำลังใจ +${mo}`);}

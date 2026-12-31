@@ -743,18 +743,18 @@ function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
       {t:"那剩下的六十九呢？",nk:1,then:[C("pailin","happy","那部分，我想看看你会怎么做。")]},
       {t:"平板也会算错的",then:[C("pailin","pout","会啊。今年错过两次……两次都是你们拳馆。")]}]})];
   return [];}
-/* tr:1 = kept in the short gala of the try-it camp (trial.js) */
+/* tr:1 with d:1 = kept in the short gala of the try-it camp (demoGala in trial.js); the rest of tr:1 is picked there by region */
 function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),HS={met:{},n:0};return [
- {tr:1,n:"nar",bg:"gala",t:"车子停在曼谷市中心的饭店前，那伽能量饮料的看板有三层楼高，绿金色的那伽盘着身子昂首立在正中央"},
+ {tr:1,d:1,n:"nar",bg:"gala",t:"车子停在曼谷市中心的饭店前，那伽能量饮料的看板有三层楼高，绿金色的那伽盘着身子昂首立在正中央"},
  {n:"nar",t:"跟真人一样大的那伽吉祥物站在门口挥手，每有客人经过，就打两下空拳给人看"},
  {n:"coach",t:"我上次穿西装是孙子剃度的时候……领口勒得要命"},
  ...rgIf(fah,[{n:"fah",f:"flustered",l:"casual",t:"不是说只是宴会吗！为什么大家穿得像去喝喜酒，珐可是穿运动服来的！"}]),
  ...rgIf(fah&&rgIn(G,"kati"),[{n:"kati",f:"happy",l:"casual",t:"我说过了，邀请卡上写着“请着正式服装”……珐说“运动服也很正式”"}]),
  {n:"nar",show:[],t:"宴会厅灯光暗下，长鼓声越来越急，主持人走到舞台中央"},
- {tr:1,n:"npc",who:"主持人",t:"欢迎各位莅临四地区冠军赛，泰国史上第一次！有请那伽能量饮料的董事长，昔日国家的奥运奖牌希望……格立先生！"},
+ {tr:1,d:1,n:"npc",who:"主持人",t:"欢迎各位莅临四地区冠军赛，泰国史上第一次！有请那伽能量饮料的董事长，昔日国家的奥运奖牌希望……格立先生！"},
  {n:"nar",show:[{id:"npc:krerk"}],t:"一位身穿深绿西装、绣着金色那伽的男人走上台，笑容灿烂，然后抬手轻轻止住掌声"},
  {n:"npc",who:"格立先生",t:"奥运是很久以前的事了，今天是年轻拳手们的日子，不是打不动的老人的"},
- {tr:1,n:"npc",who:"格立先生",t:"规则很简单，每个地区四个府，集齐四条府冠军腰带，就有资格挑战地区冠军，打三场，赢两场拿奖杯"},
+ {tr:1,d:1,n:"npc",who:"格立先生",t:"规则很简单，每个地区四个府，集齐四条府冠军腰带，就有资格挑战地区冠军，打三场，赢两场拿奖杯"},
  {tr:1,n:"npc",who:"格立先生",t:"哪家拳馆集齐四座奖杯，就是四地区冠军"},
  {n:"npc",who:"格立先生",t:"收集腰带时的旅费，请各拳馆自行负担，路费贵的行程，主办方会补助一部分。至于奖杯战，那伽能量全额支付……喝那伽，打不完！"},
  {n:"nar",show:[],t:"笑声响遍全场，四盏聚光灯照在舞台上，主持人逐一念出各地区冠军的名字"},
@@ -6790,7 +6790,9 @@ if(typeof CHAT!=="undefined"&&typeof RW_CHATS!=="undefined")for(const c in RF_CH
    and Baibua cracks her joints with the elbow she is famous for: nape, shoulders, upper arms and nothing else. The manager only calls the moment and touches nobody. Same ring, same timing, same rewards. */
 /* v1.91.582 (Man, 29 Dec: "make it harder and more of a challenge, faster, rapid-fire"): it used to be 100% three stars at every level. Eight points instead of six, a quicker ring, smaller windows,
    and no two rings close at the same pace: the marked ones (!) come half closed, two or three in a row, so the hand has to answer at once. One tap a point, still no mashing */
-const RG_MAS={st:null,N:8,get DUR(){return .74*(1-.06*mgK());},get WP(){return .076-.007*mgK();},get WG(){return .17-.011*mgK();},el(){return document.getElementById("rgmas");},
+/* v1.91.625 (Man, 31 Dec: "a little too hard"): a step back, not all the way — the ring takes .82s instead of .74, the windows are a fifth wider (±92 ms for a crack, ±190 for a knock),
+   and a rapid-fire ring comes a third closed after 140 ms instead of nearly half closed after 90. Eight points, the pace changes and the climb by level stay */
+const RG_MAS={st:null,N:8,get DUR(){return .82*(1-.06*mgK());},get WP(){return .092-.007*mgK();},get WG(){return .19-.011*mgK();},el(){return document.getElementById("rgmas");},
  /* where the elbow lands, in the sprite's own 128 units, and from which side */
  AT:[[63,64,0],[88,69,1],[55,70,0],[92,77,1],[53,79,0],[88,69,1],[55,70,0],[63,64,0]],
  say:{p:{kati:"哇！整个人都轻了！",mali:"像虾片一样脆～！",rin:"角度恢复正常了",ploy:"…营地门口都听见了",fah:"一声就清醒了！"},
@@ -6812,12 +6814,12 @@ const RG_MAS={st:null,N:8,get DUR(){return .74*(1-.06*mgK());},get WP(){return .
  dur(){const S=this.st,p=S.pts&&S.pts[S.k];return (this.DUR-Math.min(2,S.i)*.04-S.k*.012)*(p?p.sp:1);}/* every point comes a little sooner than the last */,
  /* 0 when the ring appears, 1 when it sits on the point */
  u(now){const S=this.st;return (now-S.t0)/1000/this.dur();},
- tap(){const S=this.st;if(!S||S.phase!=="play"||S.wait)return;const now=performance.now(),u=this.u(now);if(u<(S.pts[S.k].q?.62:.42))return;/* a stray early tap costs nothing */const d=(u-1)*this.dur();this.grade(Math.abs(d)<this.WP?"p":Math.abs(d)<this.WG?"g":"m",d>0);},
+ tap(){const S=this.st;if(!S||S.phase!=="play"||S.wait)return;const now=performance.now(),u=this.u(now);if(u<(S.pts[S.k].q?.56:.42))return;/* a stray early tap costs nothing */const d=(u-1)*this.dur();this.grade(Math.abs(d)<this.WP?"p":Math.abs(d)<this.WG?"g":"m",d>0);},
  grade(g,hard){const S=this.st,p=S.pts[S.k],last=S.k===this.N-1;p.st=g;S.got[g]++;S.hit[g]++;S.combo=g==="m"?0:S.combo+1;S.sc=(S.sc||0)+(g==="p"?100+Math.min(5,S.combo-1)*20:g==="g"?50:0);S.wait=1;S.act={g,t:performance.now(),x:S.kx,y:S.ky,f:p.a[2],last};if(g==="p")RMK.stop(this,last?80:46);
   RMK.pop(this,(S.W||380)*.52,Math.max(70,(S.hy||S.ky)-18),g==="p"?(last?"咔嚓嚓！":S.combo>2?`咔嚓！×${S.combo}`:"咔嚓！"):g==="g"?"咯噔":hard?"慢了一点":"快了一点",g==="p"?"p big":g);RMK.sfx(g==="p"?"rgcrack":g==="g"?"rgknock":"rgbump");if(g==="p")RMK.sfx("whrise"+Math.min(8,S.combo));
   if(g!=="m")RMK.burst(S,S.kx,S.ky,g==="p"?24:10,g==="p"?["#ffd34d","#fff","#fff3b0"]:["#a8e67a","#e8ffd0"],g==="p"?260:150,300,.7,7);
   S.mood=g==="m"?(hard?"surprised":"flustered"):"happy";const F=document.getElementById("msface"),T=document.getElementById("mssay");if(F)F.src=faceSrc(this.f().id,S.mood);if(T)T.textContent=this.line(g==="m"?(hard?"s":"w"):"p");
-  S.to=setTimeout(()=>{if(this.st!==S)return;S.wait=0;S.k++;const nx=S.pts[S.k];S.t0=performance.now()-(nx&&nx.q?this.dur()*440:0);if(S.k>=this.N)this.patientDone();},g==="m"?300:last?420:S.pts[S.k+1]&&S.pts[S.k+1].q?90:170);},
+  S.to=setTimeout(()=>{if(this.st!==S)return;S.wait=0;S.k++;const nx=S.pts[S.k];S.t0=performance.now()-(nx&&nx.q?this.dur()*320:0);if(S.k>=this.N)this.patientDone();},g==="m"?300:last?420:S.pts[S.k+1]&&S.pts[S.k+1].q?140:170);},
  patientDone(){const S=this.st;if(!S||S.phase!=="play")return;S.per.push({id:S.ids[S.i],q:(S.got.p+.6*S.got.g)/this.N});S.i++;if(S.i<S.ids.length){this.start();return;}this.finish();},
  finish(){const S=this.st,tot=S.per.length*this.N,q=(S.hit.p+.6*S.hit.g)/tot,lines=[];
   for(const P of S.per){const f=G.F[P.id];if(!f)continue;if(MGR.on)continue;const fa=Math.round(8+16*P.q),mo=Math.round(2+4*P.q);f.fatigue=Math.max(0,(f.fatigue||0)-fa);f.morale=Math.min(100,(f.morale||0)+mo);lines.push(`${esc(f.name)} 疲劳 −${fa} · 士气 +${mo}`);}

@@ -18,20 +18,23 @@ function trialNew(r){r=["north","isan","central","south"].includes(r)?r:"north";
     /* v1.91.566: a truck stands in the yard and the first trip can leave this very week — tap it, pick a place, go */
     G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks.vehicle=[...new Set([...(G.decorUnlocks.vehicle||["none"]),"songthaew"])];G.decor={...(G.decor||{}),vehicle:"songthaew"};G.region.nextTripAbs=Math.min(G.region.nextTripAbs||0,((G.season||1)-1)*52+G.week);
     demoSet(r);trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{region:r});}catch(e){}
-    playScene(trialIntro(),()=>{playScene(rgGala(G).filter(s=>s.tr),()=>{G.region.gala=1;G.region.galaDone=1;demoBelts();playScene(demoAfter(),()=>{UI.tab="home";save();AU.startMusic("hub");render();},{bg:"camp",look:"train"});},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
+    playScene(trialIntro(),()=>{playScene(demoGala(),()=>{G.region.gala=1;G.region.galaDone=1;try{rgMeet(G,RG_CID0[G.demo.r],1);}catch(e){}demoBelts();UI.demoGo=0;playScene(demoAfter(),()=>{UI.tab="home";save();AU.startMusic("hub");render();if(UI.demoGo){UI.demoGo=0;ACT.rgtravel({});}},{bg:"camp",look:"train"});},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
   }).catch(e=>{UI.trBusy=0;console.error(e);if(G&&G.trial){G=null;UI.title="menu";}render();toast("Could not open the trial. Please try again.");});}
-/* v1.91.553 (Man 26 Dec): a new player waited through 59 lines before the first tap of their own — now about 20; the full gala stays in Story Mode */
+/* v1.91.553 (Man 26 Dec): a new player waited through 59 lines before the first tap of their own; it became 23, the video, and a round of the guests that could not be left before one talk.
+   v1.91.624 (Man 31 Dec, PostHog: two of six left during the gala, one after pressing skip six times): 10 lines and the video, only the champion of the region they picked, no round of the guests.
+   Skip runs once through all three scenes and stops at "shall we go today?", and "let's go" opens the map at once. The full gala stays in Story Mode. */
 const trialIntro=()=>{const D=DEMO_RG[(G.demo||{}).r]||DEMO_RG.north;return [
  {n:"coach",t:`Welcome, Manager. We've just been invited to the Four Regions. Today, let's try ${D.n} first.`},
- {n:"kati",f:"happy",l:"train",t:"I'm Kati! Grandpa Chai's granddaughter. This is his camp. I'm ready!"},
- {n:"mali",f:"happy",l:"train",t:"I'm Mali~ Best smile in the camp. Good kicks, too!"},
- {n:"rin",f:"happy",l:"train",t:"Rin. I watch every opponent's tape and write it all in my black notebook."}];};
+ {n:"kati",f:"happy",l:"train",t:"I'm Kati! Grandpa Chai's granddaughter. This is his camp. Mali and Rin are coming too. All three of us are ready!"}];};
+/* d:1 in rgGala = kept here; the champions' lines only for the region of this demo */
+const demoGala=()=>{const cid=RG_CID0[(G.demo||{}).r]||"baibua";return rgGala(G).filter(s=>s.tr&&(s.d||s.vid||s.fx||s.n===cid||(s.show&&s.show[0]&&s.show[0].id===cid)));};
 /* the tournament opens at the gala; two months on the road happen off screen */
 const demoAfter=()=>{const D=DEMO_RG[(G.demo||{}).r]||DEMO_RG.north;return [
  {n:"nar",bg:"camp",t:"Two months later"},
  {n:"coach",t:`We already have two belts. Two provinces to go, then the cup against ${D.c}`},
- {n:"kati",f:"happy",l:"train",t:"My bag's already in the truck! Can we go today?"},
- {n:"coach",t:"Tap the truck in front of the camp, pick a province on the map, choose who comes along, and off you go."}];};
+ {n:"kati",f:"happy",l:"train",t:"My bag's already in the truck! Can we go today?",choice:[
+  {t:"Drive to the fight now",fx:()=>{UI.demoGo=1;}},
+  {t:"Let me look around first",then:[{n:"coach",t:"Tap the truck in front of the camp, pick a province on the map, choose who comes along, and off you go."}]}]}];};
 if(typeof ACT!=="undefined")Object.assign(ACT,{trialnew:()=>{UI.modal={type:"demopick"};render();},demogo:d=>trialNew(d.v),
  trialcont:()=>{const s0=trialSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("This save cannot be opened in this version");return;}G=s;G.trial=1;trialEnter();trTrack("trial_continue",{region:(G.demo||{}).r||null});withArt(()=>{AU.startMusic("hub");if(G.ended)UI.ending=endingScene(G);render();});}});
 /* the way out: a row at the top of Settings, only in the trial camp (the game stays saved) */

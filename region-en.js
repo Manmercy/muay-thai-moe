@@ -743,18 +743,18 @@ function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
       {t:"And the other sixty-nine?",nk:1,then:[C("pailin","happy","That is the part I want to watch you work out.")]},
       {t:"Tablets can be wrong, you know",then:[C("pailin","pout","It can. It has been wrong twice this year… and both times it was your gym.")]}]})];
   return [];}
-/* tr:1 = kept in the short gala of the try-it camp (trial.js) */
+/* tr:1 with d:1 = kept in the short gala of the try-it camp (demoGala in trial.js); the rest of tr:1 is picked there by region */
 function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),HS={met:{},n:0};return [
- {tr:1,n:"nar",bg:"gala",t:"Our ride pulls up in front of a hotel in the middle of Bangkok. A Naga Energy Drink banner three storeys high hangs above, a green-gold naga coiled at the centre, head raised high."},
+ {tr:1,d:1,n:"nar",bg:"gala",t:"Our ride pulls up in front of a hotel in the middle of Bangkok. A Naga Energy Drink banner three storeys high hangs above, a green-gold naga coiled at the centre, head raised high."},
  {n:"nar",t:"A life-size naga mascot waves at the door. Every time a guest walks past, it throws two punches at the air."},
  {n:"coach",t:"The last time I wore a suit was my nephew's ordination… This collar's strangling me."},
  ...rgIf(fah,[{n:"fah",f:"flustered",l:"casual",t:"You said it was a party! Why is everyone dressed for a wedding? Fah came in a tracksuit!"}]),
  ...rgIf(fah&&rgIn(G,"kati"),[{n:"kati",f:"happy",l:"casual",t:"I told you the invitation said \"smart dress\"… and Fah said \"tracksuits are smart\"."}]),
  {n:"nar",show:[],t:"The ballroom lights dim. A long drum roll starts, and the MC walks out to centre stage."},
- {tr:1,n:"npc",who:"MC",t:"Welcome, everyone, to the Four Regions Cup, the first in Thailand! Please welcome the chairman of Naga Energy Drink, once the nation's Olympic medal hope… Khun Krerk!"},
+ {tr:1,d:1,n:"npc",who:"MC",t:"Welcome, everyone, to the Four Regions Cup, the first in Thailand! Please welcome the chairman of Naga Energy Drink, once the nation's Olympic medal hope… Khun Krerk!"},
  {n:"nar",show:[{id:"npc:krerk"}],t:"A man in a dark green suit embroidered with a golden naga walks on stage, smiling wide, and gently raises a hand to quiet the applause."},
  {n:"npc",who:"Khun Krerk",t:"The Olympics was a long time ago. Today belongs to the young fighters, not to an old man who can't fight anymore."},
- {tr:1,n:"npc",who:"Khun Krerk",t:"The rules are simple. Each region has four provinces. Collect all four provincial champion belts and you earn the right to challenge the regional champion. Three bouts, win two, take the cup."},
+ {tr:1,d:1,n:"npc",who:"Khun Krerk",t:"The rules are simple. Each region has four provinces. Collect all four provincial champion belts and you earn the right to challenge the regional champion. Three bouts, win two, take the cup."},
  {tr:1,n:"npc",who:"Khun Krerk",t:"The camp that takes all four cups is champion of the Four Regions"},
  {n:"npc",who:"Khun Krerk",t:"Camps pay their own way while collecting belts, and the organizer chips in on the expensive trips. For the cup bouts, Naga Energy covers everything… Drink Naga, never run out of gas!"},
  {n:"nar",show:[],t:"Laughter fills the room. Four spotlights fall on the stage, and the MC reads out the regional champions one by one."},
@@ -6790,7 +6790,9 @@ if(typeof CHAT!=="undefined"&&typeof RW_CHATS!=="undefined")for(const c in RF_CH
    and Baibua cracks her joints with the elbow she is famous for: nape, shoulders, upper arms and nothing else. The manager only calls the moment and touches nobody. Same ring, same timing, same rewards. */
 /* v1.91.582 (Man, 29 Dec: "make it harder and more of a challenge, faster, rapid-fire"): it used to be 100% three stars at every level. Eight points instead of six, a quicker ring, smaller windows,
    and no two rings close at the same pace: the marked ones (!) come half closed, two or three in a row, so the hand has to answer at once. One tap a point, still no mashing */
-const RG_MAS={st:null,N:8,get DUR(){return .74*(1-.06*mgK());},get WP(){return .076-.007*mgK();},get WG(){return .17-.011*mgK();},el(){return document.getElementById("rgmas");},
+/* v1.91.625 (Man, 31 Dec: "a little too hard"): a step back, not all the way — the ring takes .82s instead of .74, the windows are a fifth wider (±92 ms for a crack, ±190 for a knock),
+   and a rapid-fire ring comes a third closed after 140 ms instead of nearly half closed after 90. Eight points, the pace changes and the climb by level stay */
+const RG_MAS={st:null,N:8,get DUR(){return .82*(1-.06*mgK());},get WP(){return .092-.007*mgK();},get WG(){return .19-.011*mgK();},el(){return document.getElementById("rgmas");},
  /* where the elbow lands, in the sprite's own 128 units, and from which side */
  AT:[[63,64,0],[88,69,1],[55,70,0],[92,77,1],[53,79,0],[88,69,1],[55,70,0],[63,64,0]],
  say:{p:{kati:"Whoa! I feel light as air!",mali:"It sounds like prawn crackers~!",rin:"The angle is straight again.",ploy:"…They heard that at the camp gate.",fah:"One crack and I'm wide awake!"},
@@ -6812,12 +6814,12 @@ const RG_MAS={st:null,N:8,get DUR(){return .74*(1-.06*mgK());},get WP(){return .
  dur(){const S=this.st,p=S.pts&&S.pts[S.k];return (this.DUR-Math.min(2,S.i)*.04-S.k*.012)*(p?p.sp:1);}/* every point comes a little sooner than the last */,
  /* 0 when the ring appears, 1 when it sits on the point */
  u(now){const S=this.st;return (now-S.t0)/1000/this.dur();},
- tap(){const S=this.st;if(!S||S.phase!=="play"||S.wait)return;const now=performance.now(),u=this.u(now);if(u<(S.pts[S.k].q?.62:.42))return;/* a stray early tap costs nothing */const d=(u-1)*this.dur();this.grade(Math.abs(d)<this.WP?"p":Math.abs(d)<this.WG?"g":"m",d>0);},
+ tap(){const S=this.st;if(!S||S.phase!=="play"||S.wait)return;const now=performance.now(),u=this.u(now);if(u<(S.pts[S.k].q?.56:.42))return;/* a stray early tap costs nothing */const d=(u-1)*this.dur();this.grade(Math.abs(d)<this.WP?"p":Math.abs(d)<this.WG?"g":"m",d>0);},
  grade(g,hard){const S=this.st,p=S.pts[S.k],last=S.k===this.N-1;p.st=g;S.got[g]++;S.hit[g]++;S.combo=g==="m"?0:S.combo+1;S.sc=(S.sc||0)+(g==="p"?100+Math.min(5,S.combo-1)*20:g==="g"?50:0);S.wait=1;S.act={g,t:performance.now(),x:S.kx,y:S.ky,f:p.a[2],last};if(g==="p")RMK.stop(this,last?80:46);
   RMK.pop(this,(S.W||380)*.52,Math.max(70,(S.hy||S.ky)-18),g==="p"?(last?"CRAAACK!":S.combo>2?`Crack! ×${S.combo}`:"Crack!"):g==="g"?"Clunk":hard?"A little late":"A bit early",g==="p"?"p big":g);RMK.sfx(g==="p"?"rgcrack":g==="g"?"rgknock":"rgbump");if(g==="p")RMK.sfx("whrise"+Math.min(8,S.combo));
   if(g!=="m")RMK.burst(S,S.kx,S.ky,g==="p"?24:10,g==="p"?["#ffd34d","#fff","#fff3b0"]:["#a8e67a","#e8ffd0"],g==="p"?260:150,300,.7,7);
   S.mood=g==="m"?(hard?"surprised":"flustered"):"happy";const F=document.getElementById("msface"),T=document.getElementById("mssay");if(F)F.src=faceSrc(this.f().id,S.mood);if(T)T.textContent=this.line(g==="m"?(hard?"s":"w"):"p");
-  S.to=setTimeout(()=>{if(this.st!==S)return;S.wait=0;S.k++;const nx=S.pts[S.k];S.t0=performance.now()-(nx&&nx.q?this.dur()*440:0);if(S.k>=this.N)this.patientDone();},g==="m"?300:last?420:S.pts[S.k+1]&&S.pts[S.k+1].q?90:170);},
+  S.to=setTimeout(()=>{if(this.st!==S)return;S.wait=0;S.k++;const nx=S.pts[S.k];S.t0=performance.now()-(nx&&nx.q?this.dur()*320:0);if(S.k>=this.N)this.patientDone();},g==="m"?300:last?420:S.pts[S.k+1]&&S.pts[S.k+1].q?140:170);},
  patientDone(){const S=this.st;if(!S||S.phase!=="play")return;S.per.push({id:S.ids[S.i],q:(S.got.p+.6*S.got.g)/this.N});S.i++;if(S.i<S.ids.length){this.start();return;}this.finish();},
  finish(){const S=this.st,tot=S.per.length*this.N,q=(S.hit.p+.6*S.hit.g)/tot,lines=[];
   for(const P of S.per){const f=G.F[P.id];if(!f)continue;if(MGR.on)continue;const fa=Math.round(8+16*P.q),mo=Math.round(2+4*P.q);f.fatigue=Math.max(0,(f.fatigue||0)-fa);f.morale=Math.min(100,(f.morale||0)+mo);lines.push(`${esc(f.name)} fatigue −${fa} · morale +${mo}`);}

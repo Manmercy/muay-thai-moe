@@ -1,0 +1,8 @@
+const {chromium}=require('playwright'),fs=require('fs'),{spawn}=require('child_process');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const p=await b.newPage({viewport:{width:1920,height:1080}});p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>console.log(m.text()));
+await p.goto('http://127.0.0.1:8771/comp.html');const L={};for(const d of fs.readdirSync('cap'))L[d]=fs.readdirSync('cap/'+d).length;const N=await p.evaluate(L=>init(L),L);console.log('frames',N);
+const m=process.argv[2];if(m==='still'){fs.mkdirSync('st',{recursive:true});const P=60/136;for(const a of process.argv[3].split(',')){const f=Math.round(+a*P*30);const id=await p.evaluate(f=>draw(f),f);fs.writeFileSync(`st/${String(f).padStart(4,'0')}_${id}.jpg`,Buffer.from(await p.evaluate(()=>grab()),'base64'));}}
+else{const [a,z]=[+process.argv[3],Math.min(N,+process.argv[4])],tmp=m.replace('.mp4','.tmp.mp4');const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-r','30','-i','-','-c:v','libx264','-preset','medium','-crf','17','-g','30','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709','-threads','1',tmp],{stdio:['pipe','inherit','inherit']});
+ for(let f=a;f<z;f++){await p.evaluate(f=>draw(f),f);const d=Buffer.from(await p.evaluate(()=>grab()),'base64');if(!ff.stdin.write(d))await new Promise(r=>ff.stdin.once('drain',r));}
+ ff.stdin.end();await new Promise(r=>ff.on('close',c=>{if(c===0)fs.renameSync(tmp,m);console.log(m,z-a,c);r();}));}
+await b.close();})();
