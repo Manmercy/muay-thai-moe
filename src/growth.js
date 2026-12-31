@@ -196,21 +196,23 @@ const actTop=()=>{const H=G.actHist||[],C=G.actN||{};return [...new Set([...Obje
    slots: Lv.3 1 · Lv.4 2 · Lv.5 3 · each season 4 offers drawn from 8 sponsors (by reputation) · a deal runs the season and pays every 4 weeks
    if its condition holds; miss twice and the sponsor walks (reputation −1). No real brands. */
 const SPB_SLOTS=[0,0,0,1,2,3];
+/* v1.91.622: of the lines under "what it costs", the one that has to be done before pay day (the letters used to quote the wrong one) */
+const spNeed=D=>D.cost[D.need||0];
 const spbDev=()=>typeof location!=="undefined"&&/spdev/.test(location.hash||"");
 const spbSlots=G=>spbDev()?3:SPB_SLOTS[campLevel(G)]||0;
 const spbRec=G=>roster(G).reduce((a,f)=>{const r=f.rec||{};a.w+=r.w||0;a.n+=(r.w||0)+(r.l||0)+(r.d||0);return a;},{w:0,n:0});
 const SPB={
  khaosoi:{n:"ร้านข้าวซอยหน้าตลาด",ic:"🍜",rep:0,pay:1500,cat:"food",gain:["เงินน้อยแต่ชัวร์","ทุกคนล้า −2 ทุกสัปดาห์"],cost:["ไม่มีเงื่อนไข"],ok:()=>true,wk:G=>roster(G).forEach(f=>f.fatigue=clamp(f.fatigue-2,0,100))},
  otop:{n:"ผ้าทอบ้านต้นแก้ว",ic:"🧵",rep:0,pay:1000,clean:1,gain:["ชื่อเสียง +0.5 ทุก 4 สัปดาห์","นักท่องเที่ยวจ่ายเพิ่ม 20%"],cost:["เงินน้อยที่สุด"],ok:()=>true,pd:G=>{G.rep+=.5;}},
- energy:{n:"เครื่องดื่ม \"หมัดเหล็ก\"",ic:"⚡",rep:30,pay:4500,cat:"food",gain:["เงินสูง"],cost:["ทำคลิป ไลฟ์ หรือรับสื่อทุก 4 สัปดาห์","รับร้านอาหารเจ้าอื่นไม่ได้"],ok:G=>gameWeek(G)-((G.spMedia)||-99)<4},
- sportswear:{n:"ชุดกีฬา \"ล้านนาไฟต์\"",ic:"👕",rep:30,pay:2500,gain:["ผลการฝึก +3%"],cost:["ความสวยงามค่าย 7 ขึ้นไปตอนวันจ่าย"],ok:G=>bty(G)>=7,train:.03},
+ energy:{n:"เครื่องดื่ม \"หมัดเหล็ก\"",ic:"⚡",rep:30,pay:4500,cat:"food",gain:["เงินสูง"],need:0,cost:["ทำคลิป ไลฟ์ หรือรับสื่อทุก 4 สัปดาห์","รับร้านอาหารเจ้าอื่นไม่ได้"],ok:G=>gameWeek(G)-((G.spMedia)||-99)<4},
+ sportswear:{n:"ชุดกีฬา \"ล้านนาไฟต์\"",ic:"👕",rep:30,pay:2500,gain:["ผลการฝึก +3%"],need:0,cost:["ความสวยงามค่าย 7 ขึ้นไปตอนวันจ่าย"],ok:G=>bty(G)>=7,train:.03},
  fuel:{n:"ปั๊มน้ำมัน \"เสือดาวออยล์\"",ic:"⛽",rep:30,pay:2500,gain:["คืนค่ารถ ฿500 ทุกไฟต์"],cost:["ทุก 4 สัปดาห์ถ่ายโฆษณา ทุกคนล้า +6"],ok:()=>true,pd:G=>roster(G).forEach(f=>f.fatigue=clamp(f.fatigue+6,0,100)),fight:(G,n)=>{G.cash+=500*n;}},
  gold:{n:"ร้านทอง \"ทองดีศรีเวียง\"",ic:"💰",rep:0,pay:0,gain:["ชนะไฟต์ละ ฿3,000"],cost:["ไม่มีเงินประจำ แพ้ไม่ได้อะไร"],ok:()=>true,win:(G,n)=>{G.cash+=3000*n;}},
- tv:{n:"ช่อง \"สนามมวยทีวี\"",ic:"📺",rep:45,pay:4000,clean:1,gain:["เงินสูง","ชื่อเสียง +0.3 ทุกสัปดาห์"],cost:["ต้องชก 3 ไฟต์ขึ้นไปทุก 4 สัปดาห์"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
+ tv:{n:"ช่อง \"สนามมวยทีวี\"",ic:"📺",rep:45,pay:4000,clean:1,gain:["เงินสูง","ชื่อเสียง +0.3 ทุกสัปดาห์"],need:0,cost:["ต้องชก 3 ไฟต์ขึ้นไปทุก 4 สัปดาห์"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
  helmet:{n:"หมวกทองกรุ๊ป",ic:"⛑️",rep:0,pay:7000,dirty:1,gain:["เงินสูงที่สุด"],cost:["ชื่อเสียง −1 ทุก 4 สัปดาห์","ความเชื่อใจทุกคน −1 ทุก 4 สัปดาห์","สปอนเซอร์สายสะอาดจะไม่มาเสนอ"],ok:()=>true,pd:G=>{G.rep=Math.max(0,G.rep-1);roster(G).forEach(f=>add(G,f.id,"trust",-1));}},
  /* v1.91.596: they come with the fame steps of Arc 4 (t = the step, REP_TIERS) */
- hotel:{n:"โรงแรม \"เรือนสี่ภาค\"",ic:"🏨",rep:110,t:5,pay:3000,gain:["ทริปภาคพักฟรีทุกคืน"],cost:["ต้องไปทริปภาคทุก 4 สัปดาห์"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
- clinic:{n:"โรงพยาบาลกีฬา \"เวียงเวช\"",ic:"🩹",rep:140,t:6,pay:4000,gain:["บาดเจ็บหายเร็วขึ้นทั้งค่าย"],cost:["ต้องชก 3 ไฟต์ขึ้นไปทุก 4 สัปดาห์"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
+ hotel:{n:"โรงแรม \"เรือนสี่ภาค\"",ic:"🏨",rep:110,t:5,pay:3000,gain:["ทริปภาคพักฟรีทุกคืน"],need:0,cost:["ต้องไปทริปภาคทุก 4 สัปดาห์"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
+ clinic:{n:"โรงพยาบาลกีฬา \"เวียงเวช\"",ic:"🩹",rep:140,t:6,pay:4000,gain:["บาดเจ็บหายเร็วขึ้นทั้งค่าย"],need:0,cost:["ต้องชก 3 ไฟต์ขึ้นไปทุก 4 สัปดาห์"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
 const spbState=G=>{const S=G.spb=G.spb||{};if(S.season!==(G.season||1)){S.season=G.season||1;S.deals=(S.deals||[]).filter(d=>d.keep);S.offers=null;}return S;};
 const spbHas=(G,k)=>(spbState(G).deals||[]).some(d=>d.k===k);
 function spbBlocked(G,k){const D=SPB[k],deals=spbState(G).deals||[];if(D.clean&&deals.some(d=>SPB[d.k]&&SPB[d.k].dirty))return "ไม่ยุ่งกับหมวกทอง";if(D.dirty&&deals.some(d=>SPB[d.k]&&SPB[d.k].clean))return "สปอนเซอร์สายสะอาดไม่ยอม";
@@ -222,12 +224,12 @@ function spbWeek(G){if(!G||G.casual||!G.spb)return;const S=spbState(G),now=gameW
   for(const d of (S.deals||[]).slice()){const D=SPB[d.k];if(!D)continue;if(D.wk)D.wk(G,d);
     const nw=rec.w-(d.w||0),nn=rec.n-(d.nAll||0);if(nw>0&&D.win)D.win(G,nw);if(nn>0&&D.fight)D.fight(G,nn);d.w=rec.w;d.nAll=rec.n;
     if(now-d.abs>=4){d.abs=now;if(D.ok(G,d)){const c=D.pay*4;if(c){G.cash+=c;G.log.push(`${D.ic} ${D.n} จ่าย ฿${c.toLocaleString()}`);}if(D.pd)D.pd(G,d);d.miss=0;}
-      else{d.miss=(d.miss||0)+1;if(D.pd&&D.dirty)D.pd(G,d);G.log.push(`${D.ic} ${D.n} ไม่จ่ายรอบนี้: ${D.cost[0]}`);if(d.miss===1&&typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,title:"เตือน: ยังไม่ผ่านเงื่อนไขสปอนเซอร์",body:`รอบนี้เรายังไม่จ่าย เพราะยังไม่ผ่านเงื่อนไข "${D.cost[0]}" ถ้ารอบหน้ายังไม่ผ่าน เราขอถอนสัญญา`});if(d.miss>=2){S.deals=S.deals.filter(x=>x!==d);G.rep=Math.max(0,G.rep-1);G.log.push(`${D.ic} ${D.n} ถอนสัญญา ชื่อเสียง −1`);}}
+      else{d.miss=(d.miss||0)+1;if(D.pd&&D.dirty)D.pd(G,d);G.log.push(`${D.ic} ${D.n} ไม่จ่ายรอบนี้: ${spNeed(D)}`);if(d.miss===1&&typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,sg:d.k,title:"เตือน: ยังไม่ผ่านเงื่อนไขสปอนเซอร์",body:`รอบนี้เรายังไม่จ่าย เพราะยังไม่ครบข้อนี้: ${spNeed(D)} ถ้ารอบหน้ายังไม่ครบ เราขอถอนสัญญา`});if(d.miss>=2){S.deals=S.deals.filter(x=>x!==d);G.rep=Math.max(0,G.rep-1);G.log.push(`${D.ic} ${D.n} ถอนสัญญา ชื่อเสียง −1`);}}
       d.n0=rec.n;}}}
 function spbCard(G,k,mode){const D=SPB[k],S=spbState(G),deal=(S.deals||[]).find(d=>d.k===k),bl=deal?"":spbBlocked(G,k),full=(S.deals||[]).length>=spbSlots(G);
-  const st=deal?(D.ok(G,deal)?`<span class="spst ok">✓ ผ่านเงื่อนไข</span>`:`<span class="spst no">⚠ ยังไม่ผ่าน</span>`):"";
+  const st="";
   return `<div class="spb px ${deal?"on":""} ${D.dirty?"dirty":""}"><div class="spbh"><i>${D.ic}</i><b>${D.n}</b>${D.pay?`<span class="num pos">฿${(D.pay*4).toLocaleString()}<small>/4 สัปดาห์</small></span>`:""}</div>
-   <div class="gchips">${D.gain.map(x=>`<span class="gchip spg">+ ${x}</span>`).join("")}${D.cost.map(x=>`<span class="gchip spc">− ${x}</span>`).join("")}</div>
+   <div class="gchips">${D.gain.map(x=>`<span class="gchip spg">+ ${x}</span>`).join("")}${D.cost.map((x,i)=>i===D.need?`<span class="gchip spn">ต้องทำ: ${x.replace(/^ต้อง/,"")}</span>`:`<span class="gchip spc">− ${x}</span>`).join("")}</div>${deal?spgRow(spgCamp(G,deal)):""}
    <div class="spbf">${st}${deal?`<button class="btn sm ghost" data-act="spbdrop" data-v="${k}">ยกเลิกสัญญา</button>`:bl?`<span class="spst no">${bl}</span>`:`<button class="btn sm gold" data-act="spbsign" data-v="${k}" ${full?"disabled":""}>เซ็นสัญญา</button>`}</div></div>`;}
 function spbHTML(){const S=spbState(G),sl=spbSlots(G),deals=S.deals||[],offers=spbOffers(G).filter(k=>!deals.some(d=>d.k===k));
   return `<h2>กระดานสปอนเซอร์</h2><div class="ahead"><small>ช่องสปอนเซอร์</small><span class="gdots">${Array.from({length:3},(_,i)=>`<i class="${i<deals.length?"on":i<sl?"":"lk"}"></i>`).join("")}</span><small>${deals.length}/${sl} · ฤดูกาลนี้</small></div>
@@ -244,7 +246,7 @@ Object.assign(ACT,{spopen:()=>{if(!spbSlots(G))return;UI.modal={type:"sponsor"};
 /* the tourist bonus from the weaving sponsor */
 {const _ca=doCampAction;doCampAction=function(G,k){const c0=G.cash,n=_ca.apply(this,arguments);if(n!=null&&k==="tourist"&&spbHas(G,"otop")){const x=Math.round(Math.max(0,G.cash-c0)*.2/100)*100;if(x){G.cash+=x;return `${n} · ผ้าทอบ้านต้นแก้วฝากขายเพิ่ม ฿${x.toLocaleString()}`;}}return n;};}
 function spbRowHTML(){if(!G||G.casual)return "";const sl=spbSlots(G);if(!sl)return "";const deals=spbState(G).deals||[];
-  return `<div class="kv-row sprow"><span>🤝 สปอนเซอร์ ${deals.length}/${sl}${deals.length?` · ${deals.map(d=>SPB[d.k]?SPB[d.k].ic:"").join(" ")}`:""}${deals.some(d=>SPB[d.k]&&!SPB[d.k].ok(G,d))?" · ⚠":""}</span><button class="btn sm gold" data-act="spopen">${deals.length<sl?"เลือกสปอนเซอร์":"ดูสัญญา"}</button></div>`;}
+  return `<div class="kv-row sprow"><span>🤝 สปอนเซอร์ ${deals.length}/${sl}${deals.length?` · ${deals.map(d=>SPB[d.k]?SPB[d.k].ic:"").join(" ")}`:""}${deals.some(d=>spgBad(spgCamp(G,d)))?` · <b class="spgw">ยังมีสิ่งที่ต้องทำ</b>`:""}</span><button class="btn sm gold" data-act="spopen">${deals.length<sl?"เลือกสปอนเซอร์":"ดูสัญญา"}</button></div>`;}
 {const _lr=loanRowHTML;loanRowHTML=function(){return spbRowHTML()+_lr.apply(this,arguments);};}
 
 /* ---- v1.91.499 (Man: "สปอนส่วนตัวอยู่ที่ชื่อเสียงนักมวย · ไม่ให้ได้เงินเยอะไป · แต่ละเจ้ามีข้อดีข้อเสียต่างกัน") — personal sponsors ----
@@ -252,14 +254,14 @@ function spbRowHTML(){if(!G||G.casual)return "";const sl=spbSlots(G);if(!sl)retu
    Pays every 4 weeks; break the condition twice and the sponsor walks. They don't take camp slots. */
 const fRec=f=>{const r=f.rec||{};return {w:r.w||0,n:(r.w||0)+(r.l||0)+(r.d||0)};};
 const PSP={
- coffee:{n:"ร้านกาแฟดอย \"ม่อนกาแฟ\"",ic:"☕",wins:2,pay:2500,gain:["กำลังใจเธอ +2 ทุกสัปดาห์"],cost:["แพ้ 3 ไฟต์ติดกันสปอนเซอร์ถอน"],wk:(G,f)=>{f.morale=clamp(f.morale+2,0,100);},ok:(G,f)=>!(f.form||[]).slice(0,3).every(x=>x==="L")||(f.form||[]).length<3},
+ coffee:{n:"ร้านกาแฟดอย \"ม่อนกาแฟ\"",ic:"☕",wins:2,pay:2500,gain:["กำลังใจเธอ +2 ทุกสัปดาห์"],need:0,cost:["แพ้ 3 ไฟต์ติดกันสปอนเซอร์ถอน"],wk:(G,f)=>{f.morale=clamp(f.morale+2,0,100);},ok:(G,f)=>!(f.form||[]).slice(0,3).every(x=>x==="L")||(f.form||[]).length<3},
  food:{n:"ร้านอาหารเหนือ \"ข่วงเมือง\"",ic:"🍲",wins:1,pay:0,goods:1,gain:["ของแทนเงิน: เธอล้า −3 ทุกสัปดาห์"],cost:["ไม่มีเงิน"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue-3,0,100);},ok:()=>true},
- oil:{n:"น้ำมันมวยสมุนไพร \"แม่ปิง\"",ic:"🧴",wins:2,pay:0,goods:1,gain:["ของแทนเงิน: บาดเจ็บหายไวขึ้น"],cost:["ไม่มีเงิน","ต้องขึ้นชกทุก 4 สัปดาห์"],wk:(G,f)=>{if(f.injury>1&&Math.random()<.35)f.injury--;},ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1},
+ oil:{n:"น้ำมันมวยสมุนไพร \"แม่ปิง\"",ic:"🧴",wins:2,pay:0,goods:1,gain:["ของแทนเงิน: บาดเจ็บหายไวขึ้น"],need:1,cost:["ไม่มีเงิน","ต้องขึ้นชกทุก 4 สัปดาห์"],wk:(G,f)=>{if(f.injury>1&&Math.random()<.35)f.injury--;},ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1},
  salon:{n:"ร้านเสริมสวย \"สวยใสเชียงใหม่\"",ic:"💇",wins:3,pay:0,gain:["ขึ้นชกไฟต์ละ ฿500 แพ้ก็ได้","กำลังใจเธอ +3 ทุกไฟต์"],cost:["ถ่ายแบบทุก 4 สัปดาห์ เธอล้า +6"],fight:(G,f,n)=>{G.cash+=500*n;f.morale=clamp(f.morale+3*n,0,100);},pd:(G,f)=>{f.fatigue=clamp(f.fatigue+6,0,100);},ok:()=>true},
  longan:{n:"สวนลำไย \"ป้าบัวผัน\"",ic:"🌳",wins:4,pay:2000,gain:["ชื่อเสียงค่าย +0.2 ทุก 4 สัปดาห์"],cost:["ช่วยเก็บลำไยทุก 4 สัปดาห์ เธอล้า +5"],pd:(G,f)=>{G.rep+=.2;f.fatigue=clamp(f.fatigue+5,0,100);},ok:()=>true},
- gloves:{n:"ร้านนวม \"ศักดิ์เวียงบ็อกซิ่ง\"",ic:"🥊",wins:5,pay:0,goods:1,gain:["ของแทนเงิน: ผลการฝึกเธอ +6%"],cost:["ไม่มีเงิน","ต้องขึ้นชกทุก 4 สัปดาห์ ไม่งั้นเรียกของคืน"],ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1,train:.06},
+ gloves:{n:"ร้านนวม \"ศักดิ์เวียงบ็อกซิ่ง\"",ic:"🥊",wins:5,pay:0,goods:1,gain:["ของแทนเงิน: ผลการฝึกเธอ +6%"],need:1,cost:["ไม่มีเงิน","ต้องขึ้นชกทุก 4 สัปดาห์ ไม่งั้นเรียกของคืน"],ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1,train:.06},
  moto:{n:"โชว์รูม \"เวียงพิงค์มอเตอร์\"",ic:"🏍️",wins:8,pay:0,gain:["ชนะไฟต์ละ ฿1,500","ชนะน็อกได้อีก ฿1,500"],cost:["แพ้ไฟต์ไหน เธอกำลังใจ −4"],win:(G,f,n)=>{G.cash+=1500*n;},lose:(G,f,n)=>{f.morale=clamp(f.morale-4*n,0,100);},ok:()=>true},
- condo:{n:"คอนโด \"ริมปิงเรสซิเดนซ์\"",ic:"🏙️",wins:12,pay:6000,gain:["เงินสูงสุดของสายส่วนตัว"],cost:["ต้องชนะอย่างน้อย 1 ไฟต์ทุก 4 สัปดาห์","ออกงานเปิดตัว เธอล้า +2 ทุกสัปดาห์"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue+2,0,100);},ok:(G,f,d)=>fRec(f).w-(d.w0||0)>=1}};
+ condo:{n:"คอนโด \"ริมปิงเรสซิเดนซ์\"",ic:"🏙️",wins:12,pay:6000,gain:["เงินสูงสุดของสายส่วนตัว"],need:0,cost:["ต้องชนะอย่างน้อย 1 ไฟต์ทุก 4 สัปดาห์","ออกงานเปิดตัว เธอล้า +2 ทุกสัปดาห์"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue+2,0,100);},ok:(G,f,d)=>fRec(f).w-(d.w0||0)>=1}};
 const pspOf=(G,f)=>(spbState(G).pd||{})[f.id];
 const pspOn=(G,f)=>!!pspOffer(G,f);
 /* who comes knocking: real wins open the door (2+), then belts and camp fame move a fighter up the shop list without paying more */
@@ -278,8 +280,8 @@ function pspWeek(G){const S=spbState(G),P=S.pd||{},now=gameWeek(G);
     if(nn>0&&D.fight)D.fight(G,f,nn);if(nw>0&&D.win){D.win(G,f,nw);if(d.k==="moto"){const ko=(f.form||[]).slice(0,nw).length&&(G.cal||[]).filter(c=>c.a===id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length-(d.ko||0);if(ko>0){G.cash+=1500*ko;}d.ko=(G.cal||[]).filter(c=>c.a===id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length;}}
     if(nl>0&&D.lose)D.lose(G,f,nl);d.w=r.w;d.n=r.n;
     if(now-d.abs>=4){d.abs=now;if(D.ok(G,f,d)){if(D.pay){G.cash+=D.pay;G.log.push(`${D.ic} ${D.n} (สปอนเซอร์${f.name}) จ่าย ฿${D.pay.toLocaleString()}`);}if(D.pd)D.pd(G,f,d);d.miss=0;}
-      else{d.miss=(d.miss||0)+1;G.log.push(`${D.ic} ${D.n} (สปอนเซอร์${f.name}) ไม่พอใจ: ${D.cost[D.cost.length-1]}`);if(d.miss>=2){delete P[id];add(G,id,"morale",-5);G.log.push(`${D.ic} ${D.n} ถอนสัญญากับ${f.name}`);}
-        else if(typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,title:`เตือน: สปอนเซอร์ของ${f.name}ไม่พอใจ`,who:f.id,body:`รอบนี้ยังไม่ผ่านเงื่อนไข "${D.cost[D.cost.length-1]}" ถ้ารอบหน้ายังไม่ผ่าน เราขอยกเลิกสัญญากับ${f.name}`});}
+      else{d.miss=(d.miss||0)+1;G.log.push(`${D.ic} ${D.n} (สปอนเซอร์${f.name}) ไม่พอใจ: ${spNeed(D)}`);if(d.miss>=2){delete P[id];add(G,id,"morale",-5);G.log.push(`${D.ic} ${D.n} ถอนสัญญากับ${f.name}`);}
+        else if(typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,sg:d.k,title:`เตือน: สปอนเซอร์ของ${f.name}ไม่พอใจ`,who:f.id,body:`รอบนี้ยังไม่ครบข้อนี้: ${spNeed(D)} ถ้ารอบหน้ายังไม่ครบ เราขอยกเลิกสัญญากับ${f.name}`});}
       d.n0=r.n;d.w0=r.w;}
     if(P[id]&&now>=d.end)pspEnd(G,f,d);}}
 /* the contract is up: a sponsor happy with her asks to stay, in the same letter as the other shops; one that is not says goodbye. The letter comes the same week */
@@ -292,7 +294,7 @@ function pspLetter(G,f,o={}){const L=pspOffers(G,f,o.keep).filter(k=>k!==o.left)
       `${(f.belts||0)>0?`เห็น${f.name}คาดเข็มขัดแล้ว`:`ชื่อของ${f.name}เริ่มติดปากคนดูแล้ว`} ${L.length>1?"อ่านเงื่อนไขแต่ละร้านก่อน แล้วเลือกเซ็นได้เจ้าเดียว":PSP_WHY[L[0]]||""}`});}
 const pspOpenLetter=f=>(G.mail||[]).find(m=>m.kind==="spb"&&m.psp===f.id&&!m.done&&!m.expired);
 const pspPay=D=>D.pay?`฿${D.pay.toLocaleString()} ทุก 4 สัปดาห์`:D.goods?"ให้ของแทนเงิน":"จ่ายตามไฟต์";
-const pspTerms=D=>`<ul class="pspt">${D.gain.map(x=>`<li class="g">${x}</li>`).join("")}${D.cost.map(x=>`<li class="c">${x}</li>`).join("")}</ul>`;
+const pspTerms=D=>`<ul class="pspt">${D.gain.map(x=>`<li class="g">${x}</li>`).join("")}${D.cost.map((x,i)=>i===D.need?`<li class="n"><b>ต้องทำ</b> ${x.replace(/^ต้อง/,"")}</li>`:`<li class="c">${x}</li>`).join("")}</ul>`;
 function pspLetterHTML(m){const f=G.F[m.who];if(!f)return "";
   const sad=m.sad&&!m.sadSeen?`<button class="btn pspsad" data-act="pspsad" data-v="${m.id}">${faceImg(f,"sm")}<span>ไปหา${esc(f.name)}</span></button>`:"";
   if(m.done)return `<p class="meta center">${m.signed?`เซ็นกับ ${esc(PSP[m.signed].n)} แล้ว`:m.opts&&m.opts.length?"ไม่ได้เซ็นกับใคร":""}</p>${sad}`;
@@ -302,10 +304,10 @@ function pspLetterHTML(m){const f=G.F[m.who];if(!f)return "";
 const pspShort=D=>(D.n.match(/"(.+?)"/)||[0,D.n])[1];
 function pspChip(f){if(!G||G.casual||!G.spb)return "";const d=pspOf(G,f);return d&&PSP[d.k]?`<span class="pspchip">สปอนเซอร์ ${esc(pspShort(PSP[d.k]))}</span>`:"";}
 function pspFold(f){if(!G||G.casual)return "";const d=pspOf(G,f),D=d&&PSP[d.k],m=pspOpenLetter(f),left=D&&d.end!=null?Math.max(0,d.end-gameWeek(G)):null;
-  return `<details class="pfold" name="pf"><summary>สปอนเซอร์ส่วนตัว <small>${D?esc(pspShort(D)):m?`รอคำตอบ ${m.opts.length} ร้าน`:"ยังไม่มี"}</small></summary>${D?`<div class="pspo in"><div class="pspo-h"><b>${esc(D.n)}</b><span class="pill ${D.ok(G,f,d)?"green":"gold"}">${D.ok(G,f,d)?"ผ่านเงื่อนไข":"รอบนี้ยังไม่ครบเงื่อนไข"}</span></div><em>${pspPay(D)}${left!=null?` · เหลือ ${left} สัปดาห์`:""}</em>${pspTerms(D)}<button class="btn sm ghost" data-act="pspdrop" data-v="${f.id}">ยกเลิกสัญญา</button></div>`
+  return `<details class="pfold" name="pf"><summary>สปอนเซอร์ส่วนตัว <small>${D?esc(pspShort(D)):m?`รอคำตอบ ${m.opts.length} ร้าน`:"ยังไม่มี"}</small></summary>${D?`<div class="pspo in"><div class="pspo-h"><b>${esc(D.n)}</b></div><em>${pspPay(D)}${left!=null?` · เหลือ ${left} สัปดาห์`:""}</em>${pspTerms(D)}${spgRow(spgOwn(G,f,d))}<button class="btn sm ghost" data-act="pspdrop" data-v="${f.id}">ยกเลิกสัญญา</button></div>`
     :m?`<button class="btn gold pspgo" data-act="mopen" data-v="${m.id}">อ่านข้อเสนอในจดหมาย</button>`:`<p class="meta">ชนะ 2 ไฟต์ขึ้นไป ร้านค้าจะส่งข้อเสนอมาทางจดหมาย เรตติ้งยิ่งสูง ยิ่งมีให้เลือกหลายเจ้า</p>`}</details>`;}
 function pspSectionHTML(){const P=spbState(G).pd||{},R=roster(G).filter(f=>f.camp==="player");if(!R.length)return "";
-  return `<h4 class="agh"><span>👤 สปอนเซอร์ส่วนตัวของนักมวย</span></h4><div class="pspw">${R.map(f=>{const d=P[f.id],D=d&&PSP[d.k],m=D?null:pspOpenLetter(f);return `<div>${faceImg(f,"sm")}<b>${esc(f.name)}</b><span>${D?`${esc(pspShort(D))} · เหลือ ${Math.max(0,(d.end==null?PSP_TERM:d.end-gameWeek(G)))} สัปดาห์`:m?`รอคำตอบ ${m.opts.length} ร้าน`:"ยังไม่มี"}</span>${m?`<button class="btn sm gold" data-act="mopen" data-v="${m.id}">อ่านจดหมาย</button>`:""}</div>`;}).join("")}</div><p class="meta">ข้อเสนอใหม่มาทางจดหมาย</p>`;}
+  return `<h4 class="agh"><span>👤 สปอนเซอร์ส่วนตัวของนักมวย</span></h4><div class="pspw">${R.map(f=>{const d=P[f.id],D=d&&PSP[d.k],m=D?null:pspOpenLetter(f);return `<div>${faceImg(f,"sm")}<b>${esc(f.name)}</b><span>${D?`${esc(pspShort(D))} · ${spgBad(spgOwn(G,f,d))?`<b class="spgw">${spgOwn(G,f,d).s}</b>`:`เหลือ ${Math.max(0,(d.end==null?PSP_TERM:d.end-gameWeek(G)))} สัปดาห์`}`:m?`รอคำตอบ ${m.opts.length} ร้าน`:"ยังไม่มี"}</span>${m?`<button class="btn sm gold" data-act="mopen" data-v="${m.id}">อ่านจดหมาย</button>`:""}</div>`;}).join("")}</div><p class="meta">ข้อเสนอใหม่มาทางจดหมาย</p>`;}
 Object.assign(ACT,{pspsign:d=>{const f=G.F[d.v];if(!f)return;const S=spbState(G);S.pd=S.pd||{};if(S.pd[f.id])return;const m=(G.mail||[]).find(x=>x.id===d.id),k=d.k;if(!PSP[k]||!m||m.done||m.psp!==f.id||!(m.opts||[]).includes(k))return;m.done=true;m.signed=k;const r=fRec(f);
     S.pd[f.id]={k,end:gameWeek(G)+PSP_TERM,cw:r.w,cn:r.n,abs:gameWeek(G),w:r.w,n:r.n,n0:r.n,w0:r.w,ko:(G.cal||[]).filter(c=>c.a===f.id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length};add(G,f.id,"morale",4);save();toast(`${f.name}ได้สปอนเซอร์ส่วนตัวแล้ว`);render();},
   pspdrop:d=>{const S=spbState(G);if(S.pd&&S.pd[d.v]){delete S.pd[d.v];add(G,d.v,"morale",-3);(S.mL=S.mL||{})[d.v]=gameWeek(G);save();toast("ยกเลิกสัญญาแล้ว");render();}},
@@ -369,9 +371,9 @@ const PSP_SAD={
       {n:"coach",t:"เงินยิ่งเยอะ เงื่อนไขยิ่งเยอะ อ่านแถบสีส้มก่อนเซ็นทุกครั้ง …ครูเคยเซ็นไม่อ่านมาแล้วหนนึง อย่าถามต่อ"}],()=>{_o.apply(this,[]);},{bg:"camp",look:"casual"});return;}
   return _o.apply(this,arguments);};}
 {const _pw=pspWeek;pspWeek=function(G){const before=Object.assign({},(spbState(G).pd)||{});const r=_pw.apply(this,arguments);const after=spbState(G).pd||{};
-  for(const id of Object.keys(before))if(!after[id]&&G.F[id]&&PSP[before[id].k]&&(before[id].miss||0)>=2&&typeof addMail==="function"){const D=PSP[before[id].k];spbState(G).mL=Object.assign(spbState(G).mL||{},{[id]:gameWeek(G)});addMail(G,{kind:"spb",who:id,sad:id,from:D.n,title:`ถอนสัญญากับ${G.F[id].name}แล้ว`,body:`ไม่ผ่านเงื่อนไข "${D.cost[D.cost.length-1]}" สองรอบติด เราขอยุติสัญญา ไว้ผลงานดีขึ้นค่อยคุยกันใหม่`});}return r;};}
+  for(const id of Object.keys(before))if(!after[id]&&G.F[id]&&PSP[before[id].k]&&(before[id].miss||0)>=2&&typeof addMail==="function"){const D=PSP[before[id].k];spbState(G).mL=Object.assign(spbState(G).mL||{},{[id]:gameWeek(G)});addMail(G,{kind:"spb",who:id,sad:id,from:D.n,title:`ถอนสัญญากับ${G.F[id].name}แล้ว`,body:`ไม่ครบข้อนี้สองรอบติด: ${spNeed(D)} เราขอยุติสัญญา ไว้ผลงานดีขึ้นค่อยคุยกันใหม่`});}return r;};}
 {const _bw=spbWeek;spbWeek=function(G){const before=((G.spb&&G.spb.deals)||[]).slice();const r=_bw.apply(this,arguments);const after=(G.spb&&G.spb.deals)||[];
-  for(const d of before)if(!after.includes(d)&&SPB[d.k]&&d.miss>=2&&typeof addMail==="function")addMail(G,{kind:"spb",from:SPB[d.k].n,title:"ถอนสัญญาสปอนเซอร์ค่าย",body:`ไม่ผ่านเงื่อนไข "${SPB[d.k].cost[0]}" สองรอบติด เราขอยุติสัญญาฤดูกาลนี้ ช่องสปอนเซอร์ค่ายว่างให้เลือกเจ้าใหม่ได้`});return r;};}
+  for(const d of before)if(!after.includes(d)&&SPB[d.k]&&d.miss>=2&&typeof addMail==="function")addMail(G,{kind:"spb",from:SPB[d.k].n,title:"ถอนสัญญาสปอนเซอร์ค่าย",body:`ไม่ครบข้อนี้สองรอบติด: ${spNeed(SPB[d.k])} เราขอยุติสัญญาฤดูกาลนี้ ช่องสปอนเซอร์ค่ายว่างให้เลือกเจ้าใหม่ได้`});return r;};}
 
 /* v1.91.499 cognitive-load pass (Man: "ถ้ามาเยอะเกินคนเล่นจะมึน")
    · a big-fight week stays about the fight: errands, quizzes and escaped animals wait one week (their deadlines move with them)

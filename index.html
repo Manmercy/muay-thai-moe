@@ -7334,6 +7334,49 @@ body:has(#roadtrip) .gt-ov,body:has(.mgame) .gt-ov{display:none!important}
 @media (prefers-reduced-motion:reduce){.olook2 .ork.l{animation:none}}
 /* v1.91.620: the demo's end card on a phone held sideways */
 @media (max-height:480px) and (orientation:landscape){.m-demoend{max-width:560px}.m-demoend .dmo{display:block}.m-demoend .dmo .rgs-h{padding-right:44px}.m-demoend .dmo-e{grid-template-columns:76px minmax(0,1fr);margin-top:8px}.m-demoend .dmo-f{grid-template-columns:1.4fr 1fr 1fr}.m-demoend .dmo-f .primary{grid-column:auto}}
+/* v1.91.622: what a sponsor wants before pay day, how far we are, and the way there (sponguide.js) */
+.spgd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;margin:8px 0 4px;padding:9px 11px 10px;background:#33260f;box-shadow:inset 0 0 0 2px #c98a2a;text-align:left;color:#fff}
+.spgd .spgd-t{display:grid;gap:1px;min-width:0}.spgd small{font-size:12.5px;line-height:1.3;color:#ffcf7a;opacity:1}.spgd .spgd-t b{font-size:15.5px;line-height:1.35;color:#fff}
+.spgd .spgd-n{font-size:21px;line-height:1;color:#ffd968;justify-self:end}.spgd .spgd-f{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}.spgd .spgd-b{grid-column:1/-1;display:block;height:8px;background:#120c1f;box-shadow:0 0 0 1px #6b4a18}.spgd .spgd-b i{display:block;height:100%;background:#ffc22e}
+.spgd em{font-style:normal;font-size:13.5px;font-weight:400;color:#e8dcc4}.spgd .btn{margin:0!important;min-height:40px!important;font-size:14.5px!important;flex:none}
+.spgd.hot{background:#3d1420;box-shadow:inset 0 0 0 2px #e0485a}.spgd.hot small{color:#ff9aa4}.spgd.hot .spgd-b{box-shadow:0 0 0 1px #7a2a38}.spgd.hot .spgd-b i{background:#ff6a74}.spgd.hot .spgd-n{color:#ff9aa4}
+.spgd.ok{background:#14301f;box-shadow:inset 0 0 0 2px #3fa865}.spgd.ok small{color:#8fe0a8}.spgd.ok .spgd-b i{background:#5fd08a}.spgd.ok .spgd-n{color:#8fe0a8}
+.gchip.spn{color:#ffe2a0;border-color:#c98a2a;white-space:normal}.pspt .n{color:#ffe2a0;padding-left:0}.pspt .n b{display:inline-block;margin-right:4px;padding:0 6px;font-size:12.5px;background:#c98a2a;color:#1d1204}.spgw{color:#ffb35a;font-weight:700}
+.letter .spgd b,.letter .spgd em,.letter .spgd small{text-shadow:none}
+/* v1.91.622: the knockout stage (bracket.js) */
+.brk-h{margin-right:44px!important}.brk-m{margin:2px 0 8px!important}
+.brk{--f:52px;position:relative;height:clamp(330px,calc(100dvh - 300px),452px);margin:0 -2px 10px;overflow:hidden;background:linear-gradient(rgba(14,7,34,.62),rgba(14,7,34,.86)),var(--bg) center/cover;box-shadow:0 0 0 2px #0a0614,inset 0 0 0 2px #6a55a8;isolation:isolate}
+.brk .brk-c{position:absolute;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated;pointer-events:none}.brk .brk-c.top{z-index:9}
+.brk .brk-n{position:absolute;z-index:2;transform:translate(-50%,-50%);width:var(--f);height:var(--f);display:grid;place-items:center}
+.brk .brk-n>span{display:block;width:100%;height:100%;box-sizing:border-box;padding:2px;background:var(--c);box-shadow:0 0 0 2px #0a0614,0 3px 0 2px #0a0614;overflow:hidden}
+.brk .brk-n>span>*{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 12%;background:linear-gradient(#4b3a7a,#1c1433)}
+.brk .brk-n>b{position:absolute;left:50%;transform:translateX(-50%);max-width:calc(var(--f)*1.62);padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;line-height:1.3;color:#fff;text-shadow:0 1px 0 #0a0614,1px 0 0 #0a0614,-1px 0 0 #0a0614,0 -1px 0 #0a0614}
+.brk .brk-n.r0[data-i="0"]>b,.brk .brk-n.r0[data-i="1"]>b,.brk .brk-n.r0[data-i="2"]>b,.brk .brk-n.r0[data-i="3"]>b{bottom:calc(100% + 2px)}.brk .brk-n.r0>b{top:auto}.brk .brk-n.r0:not([data-i="0"]):not([data-i="1"]):not([data-i="2"]):not([data-i="3"])>b{top:calc(100% + 4px)}
+.brk .brk-n.r1{--f:44px}.brk .brk-n.r2{--f:54px;z-index:3}.brk .brk-n.r3{--f:92px;z-index:4}
+.brk .brk-n.tbd{background:#160e2b;box-shadow:0 0 0 2px #0a0614,inset 0 0 0 2px #54457f}.brk .brk-n.tbd.r3{background:none;box-shadow:none}.brk .brk-n.tbd>b{position:static;transform:none;font-size:15px;color:#ffd34a}
+.brk .brk-n.vs{background:#5a1424;box-shadow:0 0 0 2px #0a0614,inset 0 0 0 2px #ff5f7f;animation:brkVs 1.1s ease-in-out infinite}
+.brk .brk-n.me>span{background:#ffc22e;box-shadow:0 0 0 2px #0a0614,0 3px 0 2px #0a0614,0 0 14px 3px rgba(255,194,46,.55)}.brk .brk-n.me>b{color:#ffe08a}
+.brk .brk-n.on>span{animation:brkOn 1.1s ease-in-out infinite}
+.brk .brk-n.out>span,.brk .brk-n.out>b{animation:brkOut .35s steps(4) both;animation-delay:var(--ld)}
+.brk .brk-n.drop{animation:brkDrop .42s cubic-bezier(.2,.9,.3,1.35) both;animation-delay:var(--dd)}
+.brk .brk-n.fly{z-index:6}.brk .brk-n.champ>span{padding:3px;background:#ffc22e;box-shadow:0 0 0 3px #0a0614,0 0 0 5px #fff3b8,0 0 26px 8px rgba(255,194,46,.6)}
+.brk .brk-n.champ>b{bottom:-15px;max-width:180px;padding:1px 10px 2px;font-size:16px;color:#2b1700;text-shadow:none;background:#ffd34a;box-shadow:0 0 0 2px #0a0614}
+.brk .brk-ok{position:absolute;z-index:3;right:-14px;top:-12px;padding:0 6px;font-style:normal;font-weight:800;font-size:13px;line-height:1.5;color:#fff;background:#e2364a;box-shadow:0 0 0 2px #fff,0 0 0 4px #0a0614;animation:brkOk .3s cubic-bezier(.2,.9,.3,1.6) both;animation-delay:var(--d)}
+.brk.hit{animation:brkHit .3s linear}.brk.hit2{animation:brkHit2 .2s linear}
+.brk-f{display:grid;gap:6px}.brk-f>*{margin:0!important}.brk-f.wait{animation:brkFoot .3s ease-out both;animation-delay:var(--d)}.brk-f .dmend{margin:0!important}
+.brk.wide{--f:46px;height:clamp(208px,calc(100dvh - 210px),380px)}.brk.wide .brk-n.r1{--f:42px}.brk.wide .brk-n.r2{--f:50px}.brk.wide .brk-n.r3{--f:88px}
+.brk.wide .brk-n.r0>b{top:50%!important;bottom:auto!important;transform:translateY(-50%);left:auto;right:calc(100% + 7px);max-width:80px;padding:0}.brk.wide .brk-n.r0:is([data-i="4"],[data-i="5"],[data-i="6"],[data-i="7"])>b{right:auto;left:calc(100% + 7px)}
+@media (max-height:480px) and (orientation:landscape){.brk-m{display:none!important}.brk.wide{--f:40px;height:clamp(168px,calc(100dvh - 176px),260px);margin-top:8px}.brk.wide .brk-n.r1{--f:36px}.brk.wide .brk-n.r2{--f:42px}.brk.wide .brk-n.r3{--f:76px}.brk-f:has(.dmend){grid-template-columns:minmax(0,1fr) auto;align-items:center}.brk-f .meta{font-size:13px}.brk-f .dmend{padding:4px 8px}}
+@media (max-height:740px) and (orientation:portrait){.brk{--f:46px}.brk .brk-n.r1{--f:38px}.brk .brk-n.r2{--f:44px}.brk .brk-n.r3{--f:70px}}
+@keyframes brkVs{50%{background:#a81e3a;box-shadow:0 0 0 2px #0a0614,inset 0 0 0 2px #ffd34a,0 0 14px 2px rgba(255,95,127,.7)}}
+@keyframes brkOn{50%{box-shadow:0 0 0 2px #0a0614,0 3px 0 2px #0a0614,0 0 18px 6px rgba(255,211,74,.75)}}
+@keyframes brkOut{from{filter:none;opacity:1}to{filter:grayscale(1) brightness(.5);opacity:.75}}
+@keyframes brkDrop{from{opacity:0;transform:translate(-50%,-150%) scale(1.5)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes brkOk{from{opacity:0;transform:scale(2.4) rotate(-14deg)}to{opacity:1;transform:rotate(-8deg)}}
+@keyframes brkHit{0%,100%{transform:none}20%{transform:translate(-4px,3px)}45%{transform:translate(4px,-3px)}70%{transform:translate(-2px,2px)}}
+@keyframes brkHit2{0%,100%{transform:none}50%{transform:translateY(2px)}}
+@keyframes brkFoot{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.brk .brk-n,.brk .brk-n>*,.brk .brk-ok,.brk,.brk-f.wait{animation-duration:.01ms!important;animation-delay:0s!important}}
 /* v1.92 UI2 (Man) — the new look, only when <html class="ui2"> (src/ui2.js). Every rule starts with html.ui2 so the old look never changes.
    Tokens: red #C8102E · gold #E3A83B · night #1B1E45 · cream #FFFBF3 · ink #1F2340 / #4A4E6A / #8A8DA6 · pink #E8638C
    Type: Mitr (headings, buttons) · Noto Sans Thai (body) · Pixelify Sans (numbers) · Mali (handwriting)
@@ -17471,7 +17514,15 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   // play a 1-sample buffer to unlock, and ask Safari to ignore the silent switch for game audio
   /* v1.91.617 (Man, 31 Dec 2026, 01:44: "the music does not have to play all the time; it is enough that it is there when I come back to the screen"): leaving the game stops every sound at once, coming back picks the song up where it was */
   away(h){const c=this.ctx;if(!c)return;if(h||document.hidden){this.out=1;try{const p=c.suspend();if(p&&p.catch)p.catch(()=>{});}catch(e){}return;}
-    this.out=0;this.resume();let n=0;const k=()=>{if(this.out||c.state==="running"||++n>10)return;this.resume();setTimeout(k,250);};setTimeout(k,250);},
+    this.out=0;this.wk=1;this.ct=null;this.resume();this.wake();},
+  /* v1.91.622 (Man, 31 Dec 12:30: "I switch windows and the music does not come back"): an iPhone may say "running" while the clock of the sound stands still, or refuse to resume until the screen is touched.
+     So coming back is only over when the clock really moves: ask again, then stop and start it, and if a touch still brings nothing the sound is built anew and the same song starts. */
+  wake(g){const c=this.ctx;if(!c||this.out||document.hidden)return;clearTimeout(this.wT);const t=c.currentTime,live=c.state==="running"&&this.ct!=null&&t>this.ct+.004;this.ct=t;if(live){this.wk=0;if(this.playing&&this.next<t)this.next=t+.05;return;}
+    const n=this.wk=(this.wk||0)+1,q=p=>{if(p&&p.catch)p.catch(()=>{});return p;};if(g&&n>6&&this.renew())return;
+    try{if(c.state!=="running")q(c.resume());else if(n>3&&n%3===1){const p=q(c.suspend());if(p&&p.then)p.then(()=>{if(!this.out)q(c.resume());}).catch(()=>{});}}catch(e){}
+    if(n<30)this.wT=setTimeout(()=>this.wake(),n<5?180:450);},
+  renew(){const old=this.ctx,was=this.playing,mode=this.mode;if(!old||this.rnAt&&Date.now()-this.rnAt<4000)return false;this.rnAt=Date.now();try{clearInterval(this.timer);this.playing=false;this.trk=this.trkHot=this.trkBase=null;this.trkMode=null;if(typeof SC!=="undefined"){SC.deck=null;SC.on=false;SC.cur=null;}}catch(e){}
+    this.ctx=null;this.unlocked=false;if(!this.init()){this.ctx=old;return false;}try{const p=old.close();if(p&&p.catch)p.catch(()=>{});}catch(e){}this.wk=1;this.ct=null;this.resume();if(was&&typeof SETTINGS!=="undefined"&&SETTINGS.music)this.startMusic(mode||"hub");try{window.MTM_STATS&&MTM_STATS.track("audio_renew",{});}catch(e){}this.wT=setTimeout(()=>this.wake(),200);return true;},
   resume(){if(!this.init())return;if(this.out&&document.hidden)return;this.out=0;const c=this.ctx;try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}
     if(c.state!=="running"){const p=c.resume();if(p&&p.catch)p.catch(()=>{});}
     if(!this.unlocked){try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0);this.unlocked=true;}catch(e){}}
@@ -17580,7 +17631,7 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
     this.crowdG.gain.setTargetAtTime(this.muted||mode!=="fight"?0:.03,this.ctx.currentTime,.5);
     if(this.playing)return;this.playing=true;this.step=0;this.next=this.ctx.currentTime+.1;
     this.timer=setInterval(()=>this.sched(),25);},
-  watch(){if(!this.ctx||!this.playing)return;if(this.ctx.state!=="running")this.resume();if(this.next<this.ctx.currentTime-.2)this.next=this.ctx.currentTime+.05;},
+  watch(){if(!this.ctx||!this.playing)return;if(this.ctx.state!=="running")this.resume();if(!this.wk||this.wk>=30){this.wk=this.wk>=30?20:0;this.wake();}if(this.next<this.ctx.currentTime-.2)this.next=this.ctx.currentTime+.05;},
   stopMusic(){this.playing=false;clearInterval(this.timer);this.trkStop();if(this.crowdG){const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(0,t,.3);}},
   setTempo(b){this.tempo=b;},
   setHeat(h){this.heat=Math.max(0,Math.min(3,h|0));if(this.trkHot)this.trkHeat();},
@@ -18812,7 +18863,7 @@ function coachSheetHTML(){const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R)
     const ic=!t?"":t.p==="rest"?"😴":t.p==="prep"?"🥊":"💪";
     const prog=t?`<span class="cqp ${t.p==="rest"?"rest":""}"><i class="cico">${ic}</i>${esc(planName(t.p,t.i))}</span>`:`<span class="cqp keep">โปรแกรมเดิม</span>`;
     const fl=bs.map(b=>{const op=G.F[b.b],c=coachPick(b);return `<span class="cqf">🥊 ${esc(op?op.name.split(" ")[0]:"")} สัปดาห์ ${b.week} · ${esc(PLANS[c.pl].name)}${scouted(b.b)?"":`<em> · ยังไม่ดูเทป</em>`}</span>`;}).join("");
-    const det=[t?esc(t.two&&!t.two.pick?"ไม่มีไฟต์ใกล้ ครูเลือกทางอุดจุดอ่อนให้ก่อน":t.why):"",...bs.map(b=>{const op=G.F[b.b],sc=scouted(b.b),cost=scoutCost(b.b);return sc?`ครูดูเทปคู่ชกแล้ว · แผนนี้ได้เปรียบที่สุด`:`ยังไม่ได้ดูเทป${esc(op?op.name:"")} เลยใช้แผนสมดุลไว้ก่อน <button class="btn sm" data-act="scout" data-v="${b.b}" ${G.cash<cost?"disabled":""}>ดูเทป${cost?` ฿${cost.toLocaleString()}`:""}</button>`;})].filter(Boolean).map(x=>`<p>${x}</p>`).join("");
+    const det=[t?esc(t.two&&!t.two.pick?"ไม่มีไฟต์ใกล้ ครูเลือกทางอุดจุดอ่อนให้ก่อน":t.why):"",...bs.map(b=>{const op=G.F[b.b],sc=scouted(b.b),cost=scoutCost(b.b);return sc?`ครูดูเทปคู่ชกแล้ว · แผนนี้ได้เปรียบที่สุด`:`ยังไม่ได้ดูเทป${esc(op?op.name:"")} เลยใช้แผนสมดุลไว้ก่อน <button class="btn sm" data-act="scout" data-v="${b.b}" ${G.cash<cost?"disabled":""}>${scoutLabel(b.b)}</button>`;})].filter(Boolean).map(x=>`<p>${x}</p>`).join("");
     return `<details class="cqrow"><summary><img src="${faceSrc(id,"happy")}" alt=""><b>${esc(f.name)}</b><span class="cqr">${prog}${fl}</span><i>›</i></summary>${det}</details>`;}).join("");
   return `<div class="wnew cq"><div class="cqh"><img src="${faceSrc("coach")}" alt=""><div><h2>แผนสัปดาห์นี้ของ${coachNm()}</h2><p class="lead">${lead}</p></div></div>
    <div class="cqlist">${rows}</div>
@@ -18871,7 +18922,7 @@ function fplanHTML(bid){const b=fpBooking(bid);if(!b)return "";const q=b===UI.qb
   const adv=coachOn()&&(UI.fpDraft.adv||scouted(op.id))?planAdvice(b):null,st=on=>on?`<i class="fps" role="img" aria-label="ครูแนะนำ">★</i>`:"";
   return `<h2>แผนไฟต์ · ${esc(f.name)} vs ${esc(op.name)}</h2>
    ${/* v1.91.578 (Man, 29 Dec): the top as in v1.91.577 — style in one line, tape and Kru Daeng side by side; the plans below as players know them, three to a row with the words under them */""}<div class="fp-i">${styMatchHTML(f,op)}${scouted(op.id)?`<p class="meta">ถนัด ${oppIntel(op).top}</p>`:""}</div>
-   ${scouted(op.id)&&(adv||!coachOn())?"":`<div class="fp-b">${scouted(op.id)?"":`<button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>ดูเทป ${fmt(scoutCost(op.id))}</button>`}${coachOn()&&!adv?`<button class="btn sm fpadv" data-act="fpbest" data-id="${b.id}">ครูแนะนำ</button>`:""}</div>`}
+   ${scouted(op.id)&&(adv||!coachOn())?"":`<div class="fp-b">${scouted(op.id)?"":`<button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>${scoutLabel(op.id)}</button>`}${coachOn()&&!adv?`<button class="btn sm fpadv" data-act="fpbest" data-id="${b.id}">ครูแนะนำ</button>`:""}</div>`}
    ${adv?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>ครูแนะนำ: ${PLANS[adv.pl].name} · ${TGT[adv.tg]}</b><br>${esc(adv.why)}</span></div>`:""}
    ${flavorHTML(b)}
    <h3>แผน</h3><div class="tgrid five">${Object.entries(PLANS).map(([k,p])=>{return `<button data-act="fpd" data-k="plan" data-v="${k}" aria-pressed="${pl===k}">${st(adv&&adv.pl===k)}${p.name}</button>`;}).join("")}</div><p class="meta tdesc">${esc(PLANS[pl].desc)}</p>
@@ -21040,17 +21091,19 @@ const autoBig=b=>!!b&&(BIGFIGHT(b)||["cupfin","tigerfin"].includes(b.tier)||!!(b
 function autoOK(U){if(!U||!U.F||U.tape||U.brawl)return false;const b=U.b||{};if(b.watch||(b.dream&&!b.ctrl))return false;return !(typeof gtOn==="function"&&gtOn()&&b.id===GT_BOUT);}
 function autoBtn(U){return autoOK(U)?`<button class="btn sm autob${U.auto?" on":""}" data-act="fauto" aria-pressed="${!!U.auto}" title="AUTO ใช้สกิลกับดูพักยกให้">${PIX.loop}<span>AUTO</span></button>`:"";}
 const autoGain=C=>{const g=C.gain||{};return [g.hp>0?`เลือด +${g.hp}`:"",g.sta>0?`แรง +${g.sta}`:""].filter(Boolean).join(" · ")||"แรงเต็มแล้ว";};
-const autoHold=U=>!!(UI.confirmTowel||U.hint||UI.modal||UI.scene);
+/* v1.91.622 (Man: "sometimes AUTO does not go on to the next round"): a window waiting behind the ring (the Death Match draw, a popup) cannot be seen or closed from here, so it no longer holds AUTO; only what is open on this page does */
+const autoHold=U=>!!(UI.confirmTowel||U.hint||U.cshow);
 const autoPick=(U,F)=>{const r=aiCorner(F,F.A,F.B),L=nbCorner(U,F,r);return L.includes(r)?r:L[L.length-1];};
-/* the start button fills up while AUTO waits, so the next round never comes as a surprise; picking an order by hand stops it */
+/* the start button fills up while AUTO waits, so the next round never comes as a surprise; picking another order starts the wait again */
 function autoBar(U){return U.auto&&U.autoT&&!autoHold(U)?`<i class="cgauto" style="animation-duration:${U.autoMs}ms;animation-delay:-${Math.round(performance.now()-U.autoT)}ms"></i>`:"";}
 function autoStop(U){clearTimeout(U.autoTm);U.autoT=0;}
 function autoCorner(){const U=UI.fight,F=U&&U.F;if(!U||U.stage!=="corner"||!U.auto||!autoOK(U))return;const C=U.care;
   if(C&&C.mode!=="off"&&!C.done){C.done=true;C.auto=2;C.q=AUTO_CARE;careApply(U,C);}
   if(!U.pick)U.pick=autoPick(U,F);
-  autoStop(U);U.autoT=performance.now();U.autoMs=AUTO_WAIT[UI.speed]||AUTO_WAIT[1];
+  autoRun(U,AUTO_WAIT[UI.speed]||AUTO_WAIT[1]);render();}
+function autoRun(U,ms){autoStop(U);U.autoT=performance.now();U.autoMs=ms;
   const loop=()=>{if(UI.fight!==U||U.stage!=="corner"||!U.auto||!U.autoT)return;if(autoHold(U))U.autoT=performance.now();else if(performance.now()-U.autoT>=U.autoMs){U.autoT=0;ACT.cgo();return;}U.autoTm=setTimeout(loop,150);};
-  U.autoTm=setTimeout(loop,150);render();}
+  U.autoTm=setTimeout(loop,150);}
 function playRound(){const U=UI.fight,F=U.F;if(FS.ground)FS.ground();fightMusic(F);F.B.instr=aiCorner(F,F.B,F.A);F.A.autoSkill=!!(U.auto&&autoOK(U));if(U.brawl||U.b.watch){F.A.instr=aiCorner(F,F.A,F.B);F.A.autoSkill=true;}(U.rdI=U.rdI||[]).push([F.A.instr||"none",F.B.instr||"none"]);roundBegin(F);
   const rng=mulberry32(F.seed+F.round);U.rng=rng;U.tiredShown=false;
   F.tier=F.tier||U.b.tier;const sl=startLine(F,rng);U.pending=[{rd:`ยกที่ ${F.round}`,cap:{text:sl.text,side:"",heat:sl.heat},bell:true}];U.rban={n:F.round,t:performance.now(),last:F.round===F.rounds&&F.rounds>1};setTimeout(()=>{if(UI.fight&&UI.fight.rban)render();},1550);
@@ -21462,7 +21515,7 @@ const ACT={
   chint:()=>{UI.fight.hint=!UI.fight.hint;render();},
   repinfo:()=>{UI.modal={type:"repinfo"};render();},
   skdesc:d=>{UI.skOpen=UI.skOpen===d.v?null:d.v;render();},
-  cshow:()=>{autoStop(UI.fight);UI.fight.cshow=!UI.fight.cshow;render();},
+  cshow:()=>{UI.fight.cshow=!UI.fight.cshow;render();},
   frev:()=>{UI.fight.rev=!UI.fight.rev;render();},
   testsave:()=>{if(!UI.tsAsk){UI.tsAsk=1;render();return;}loadTestSave("test");},
   otip:d=>{UI.modal={type:"otip",id:d.v};render();},
@@ -21476,7 +21529,7 @@ const ACT={
   lossrev:()=>{UI.revIdx=0;UI.modal={type:"lossrev"};render();},
   stylehelp:d=>{UI.modal={type:"stylehelp",id:d.id,back:UI.modal&&UI.modal.type!=="stylehelp"?UI.modal:null};render();},
   revpick:d=>{UI.revIdx=+d.v;render();},
-  cpick:d=>{autoStop(UI.fight);UI.fight.pick=d.v;render();},
+  cpick:d=>{const U=UI.fight;U.pick=d.v;/* with AUTO on, another order only starts the wait again */if(U.auto&&U.stage==="corner"&&autoOK(U))autoRun(U,AUTO_WAIT[1]);else autoStop(U);render();},
   fauto:()=>{const U=UI.fight;if(!autoOK(U)||(U.stage!=="playing"&&U.stage!=="corner"))return;U.auto=!U.auto;U.F.A.autoSkill=U.auto;if(!autoBig(U.b)){SETTINGS.autoFight=U.auto;saveSettings();}AU.sfx("ui");
     if(U.auto){if(!SETTINGS.autoSeen){SETTINGS.autoSeen=1;saveSettings();toast("AUTO ใช้สกิลกับดูพักยกให้ แตะเล่นเองได้ตลอด");}if(U.stage==="corner"){autoCorner();return;}}else autoStop(U);render();},
   cauto:()=>{const U=UI.fight,C=U&&U.care;if(!C||C.done)return;C.done=true;C.auto=true;C.q=.99;careApply(U,C);AU.sfx("ui");render();},
@@ -21506,8 +21559,8 @@ const ACT={
 const QUIET_ACTS=new Set(["gpull","gskip","vnext","vchoose","corner","tapstart","fspeed","care","cgo"]);
 document.addEventListener("click",e=>{AU.resume();const el=e.target.closest("[data-act]");if(!el)return;const a=el.dataset.act;if(!a||!ACT[a])return;if(el.disabled)return;
   if(el.classList.contains("title")&&e.target.closest("button"))return;if(a==="vnext")AU.sfx("tick");else if(a==="vchoose")AU.sfx("choose");else if(!QUIET_ACTS.has(a))AU.sfx("ui");ACT[a](el.dataset,e);});
-["pointerdown","touchend","keydown"].forEach(t=>document.addEventListener(t,()=>AU.resume(),{passive:true}));
-document.addEventListener("visibilitychange",()=>AU.away());addEventListener("pagehide",()=>AU.away(1));addEventListener("pageshow",()=>AU.away());
+["pointerdown","touchend","keydown"].forEach(t=>document.addEventListener(t,()=>{AU.resume();if(AU.wk&&t!=="pointerdown")AU.wake(1);},{passive:true}));
+document.addEventListener("visibilitychange",()=>AU.away());addEventListener("pagehide",()=>AU.away(1));addEventListener("pageshow",()=>AU.away());addEventListener("focus",()=>{if(AU.ctx&&AU.playing&&!document.hidden&&AU.ctx.state!=="running")AU.away();});try{navigator.audioSession&&navigator.audioSession.addEventListener&&navigator.audioSession.addEventListener("statechange",()=>{if(navigator.audioSession.state==="active"&&!document.hidden&&AU.ctx&&AU.ctx.state!=="running")AU.away();});}catch(e){}
 document.addEventListener("change",e=>{const el=e.target;if(el.dataset&&el.dataset.act==="importsave"&&el.files&&el.files[0]){if(!G)UI.slot=1;const f0=el.files[0];/* v1.87: a save from the other language needs the dictionary first */(window.MTM_DICT?window.MTM_DICT().catch(()=>{}):Promise.resolve()).then(()=>importSave(f0));return;}if(el.dataset&&el.dataset.act==="bplan"){const b=G.bookings.find(x=>x.id===el.dataset.id);if(b){b.plan=el.value;save();AU.sfx("ui");render();}}});
 /* v1.91.284 (Man): desktop tooltips — anything with data-tip shows a small label next to the mouse (mouse only; phones never see it) */
 (function(){if(typeof window==="undefined"||!window.matchMedia||!matchMedia("(hover:hover) and (pointer:fine)").matches)return;let box=null,cur=null;
@@ -22044,40 +22097,9 @@ function beltTournament(G,m,fid){if(G.dm&&!G.dm.done)return null;const me=G.F[fi
   return {wk:G.week,absWeek:gameWeek(G),slots,w:[[],[],[]],r:0,mine:[fid],out:{},done:false,belt:{venue,div:m.div,pay:m.pay||STADIUMS[venue].win,holder:holder.id}};}
 function beltTournamentFinish(D){const S=D.belt,champ=D.champ,won=dmMine(champ);beltStore(G,S.venue)[S.div]={id:champ,def:0,since:G.week};D.best=won?4:(D.out[D.mine[0]]||1);D.prize=won?S.pay:0;
   if(won){G.cash+=D.prize;G.wkFight=(G.wkFight||0)+D.prize;G.rep+=3;G.F[champ].belts=(G.F[champ].belts||0)+1;const rival=D.w[1].find(id=>id!==champ);recordHonor(G,"belt",champ,S.div,D.wk,S.venue==="tha"?null:S.venue,G.F[rival]?.name,rival);}save();}
-/* v1.91.213 (Man: the belt bracket had no motion when someone advanced) — same pair layout as the Death Match bracket (won / out / ?),
-   the holder marked 👑, and names that just moved up a round slide in once */
-/* v1.91.214 (Man: real bracket lines that light up as the winner moves on) — an SVG layer joins each pair to its next slot;
-   the winner's path turns gold, and a path just won draws itself in ("วื้บ") right before the name lands */
-function bracketLines(){if(typeof document==="undefined")return;const box=document.querySelector(".dmb");if(!box||!box.querySelector("[data-ri]"))return;
-  let svg=box.querySelector("svg.dmlines");if(!svg){svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","dmlines");box.prepend(svg);}
-  const W=box.clientWidth,H=box.clientHeight;svg.setAttribute("width",W);svg.setAttribute("height",H);svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
-  /* layout offsets, not screen rects: a name still mid-whoosh is transformed, its slot is not */
-  const at=(r,i)=>box.querySelector(`[data-ri="${r}:${i}"]`),rc=e=>{let x=0,y=0,n=e;while(n&&n!==box){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent;}return {l:x,r:x+e.offsetWidth,y:y+e.offsetHeight/2};};
-  const rm=typeof JUICE_RM==="function"&&JUICE_RM();let out="";
-  for(let r=0;r<3;r++){const n=[8,4,2][r];for(let i=0;i<n;i+=2){const a=at(r,i),b=at(r,i+1),t=at(r+1,i/2);if(!a||!b||!t)continue;
-    const A=rc(a),Bc=rc(b),T=rc(t),mx=Math.round((Math.max(A.r,Bc.r)+T.l)/2),win=t.dataset.id&&(t.dataset.id===a.dataset.id?A:t.dataset.id===b.dataset.id?Bc:null);
-    const seg=P=>`M${P.r},${P.y} H${mx} V${T.y} H${T.l}`;
-    out+=`<path class="dml" d="${seg(A)}"/><path class="dml" d="${seg(Bc)}"/>`;
-    if(win){const isNew=t.classList.contains("new"),len=Math.abs(mx-win.r)+Math.abs(T.y-win.y)+Math.abs(T.l-mx)+2,d=((r+1)-1)*.22;
-      out+=`<path class="dml win ${isNew&&!rm?"lnew":""} ${t.classList.contains("mine")?"mine":""}" d="${seg(win)}" style="--len:${len};--d:${d}s"/>`;}}}
-  svg.innerHTML=out;}
-if(typeof window!=="undefined")window.addEventListener("resize",()=>bracketLines());
-/* whoosh in, then a thump: shake the bracket, buzz, and a punchy sound as each name lands (ours louder; a title gets the champ sting) */
-function bracketJuice(){if(typeof document==="undefined")return;const rm=typeof JUICE_RM==="function"&&JUICE_RM();const box=document.querySelector(".dmb");if(!box)return;
-  document.querySelectorAll(".dmb .dmc.new[data-r]").forEach(el=>{const r=+el.dataset.r,land=((r-1)*.22+.42)*1000,mine=el.classList.contains("mine");
-    setTimeout(()=>{if(!el.isConnected)return;if(!rm){box.classList.remove("shake");void box.offsetWidth;box.classList.add(mine?"shake":"shake sm");}
-      try{AU.sfx&&AU.sfx(mine?(r===3?"champ":"kd"):"pop");}catch(e){}if(mine&&typeof buzz==="function")buzz(r===3?[40,60,40]:[25]);},rm?0:land);});}
 function beltBracketHTML(D){const title=STADIUMS[D.belt.venue].name+" · "+D.belt.div,nm=id=>id&&G.F[id]?esc(G.F[id].name):"…",nx=dmNextMatch();
-  const seen=UI.dmSeen&&UI.dmSeen.k===D.wk+":"+D.belt.venue?UI.dmSeen:(UI.dmSeen={k:D.wk+":"+D.belt.venue,s:{}}),fresh=[];
-  const cell=(id,r,ix)=>{if(!id||!G.F[id])return `<div class="dmc tbd" data-ri="${r}:${ix}">?</div>`;const won=r<3&&(D.w[r]||[]).includes(id),src=r===0?D.slots:D.w[r-1],lost=r<3&&!won&&D.w[r]&&D.w[r].length*2>src.indexOf(id);
-    const k=r+":"+id,isNew=r>0&&!seen.s[k];if(isNew)fresh.push(k);
-    const st=isNew&&dmMine(id)?`<i class="dmstamp">${r===3?"แชมป์!":"ผ่าน!"}</i>`:"";
-    return `<div class="dmc ${dmMine(id)?"mine":""} ${won?"won":""} ${lost?"lost":""} ${isNew?"new":""}" style="--d:${(r-1)*.22}s" data-ri="${r}:${ix}" data-id="${id}" ${isNew?`data-r="${r}"`:""}>${G.F[id].canon?`<img src="${faceSrc(id,"happy")}" alt="">`:""}<b>${nm(id)}${id===D.belt.holder?" 👑":""}</b>${st}</div>`;};
-  const col=(L,r,t)=>`<div class="dmcol"><h4>${t}</h4>${Array.from({length:L.length/2},(_,i)=>`<div class="dmm">${cell(L[i*2],r,i*2)}${cell(L[i*2+1],r,i*2+1)}</div>`).join("")}</div>`;
-  const pad=(L,n)=>[...L.slice(0,n),...Array(Math.max(0,n-L.length)).fill(null)];
-  setTimeout(bracketLines,0);if(fresh.length){setTimeout(()=>fresh.forEach(k=>seen.s[k]=1),1600);setTimeout(bracketJuice,30);}
-  const action=D.done?`<p class="center goldt">🏆 ${nm(D.champ)} · ${fmt(D.prize||0)}</p><button class="btn primary" data-act="dmclose">กลับค่าย</button>`:nx?`<button class="btn primary" data-act="dmgo" data-id="${dmMine(nx[0])?nx[0]:nx[1]}" data-v="${dmMine(nx[0])?nx[1]:nx[0]}">${nm(nx[0])} vs ${nm(nx[1])} ▸</button>`:"";
-  return `<h2>ทัวร์นาเมนต์ชิงเข็มขัด ${title}</h2><p class="meta">รุ่นเดียวกัน · แพ้คัดออก · ชกไฟต์ละห้ายก · 👑 แชมป์เดิม</p><div class="dmb">${col(D.slots,0,"8 คน")}${col(pad(D.w[0],4),1,"รองฯ")}${col(pad(D.w[1],2),2,"ชิง")}<div class="dmcol"><h4>🏆</h4><div class="dmm">${D.w[2][0]?cell(D.w[2][0],3,0):'<div class="dmc tbd" data-ri="3:0">?</div>'}</div></div></div>${action}`;}
+  const action=D.done?`<p class="center goldt">แชมป์ ${nm(D.champ)} · ${fmt(D.prize||0)}</p><button class="btn primary" data-act="dmclose">กลับค่าย</button>`:nx?`<button class="btn primary" data-act="dmgo" data-id="${dmMine(nx[0])?nx[0]:nx[1]}" data-v="${dmMine(nx[0])?nx[1]:nx[0]}">${nm(nx[0])} vs ${nm(nx[1])} ▸</button>`:"";
+  return brkHTML(D,{k:"belt"+D.belt.venue,title:`ชิงเข็มขัด ${title}`,sub:"รุ่นเดียวกัน แพ้คัดออก · ไฟต์ละ 5 ยก · ♛ แชมป์เดิม",bg:STADIUMS[D.belt.venue].bg||"bg_hall.webp",crown:D.belt.holder,foot:action});}
 const QGRP_BG={gang:"bg_market.webp",rooster:"bg_rooster.webp",bull:"bg_farm.webp"};
 /* v1.91.83 (Man): the quest foes kept pace with her stats only, so a late-game girl with a full skill tree outgrew even the bosses.
    They now read a fifth of her hidden edge (the season bonus halved to make room) (skills, perks, level) like the Loy thief, carry whatever the stat ceiling cannot hold as ring craft,
@@ -22634,18 +22656,13 @@ function dmFinish(){const D=G.dm;if(!D||D.paid)return;const champ=D.w[2][0];if(!
   if(best===4){G.rep+=4;roster(G).forEach(f=>f.morale=Math.min(100,f.morale+10));recordHonor(G,"dm",champ,G.F[champ].div,D.wk,null,null,D.w[1].find(id=>id!==champ));}else if(best===3)G.rep+=1.5;
   G.dmLog=(G.dmLog||[]).concat([{wk:D.wk,champ,best,prize}]);save();}
 function dmBracketHTML(){const D=G.dm;if(!D)return "";if(D.qq&&typeof qqBracketHTML==="function")return qqBracketHTML();if(D.belt)return beltBracketHTML(D);const nm=id=>id&&G.F[id]?esc(G.F[id].name):"…";
-  const cell=(id,r)=>{if(!id||!G.F[id])return `<div class="dmc tbd">…</div>`;const won=(D.w[r]||[]).includes(id),lost=r<3&&D.w[r]&&D.w[r].length*2>((r===0?D.slots:D.w[r-1]).indexOf(id))&&!won;
-    return `<div class="dmc ${dmMine(id)?"mine":""} ${won?"won":""} ${lost?"lost":""}">${G.F[id].canon?`<img src="${faceSrc(id,"happy")}" alt="">`:""}<b>${nm(id)}</b><small>${G.F[id].div==="A"?"รุ่น A":"รุ่น B"}</small></div>`;};
-  const col=(L,r,title)=>`<div class="dmcol"><h4>${title}</h4>${Array.from({length:L.length/2},(_,i)=>`<div class="dmm">${cell(L[i*2],r)}${cell(L[i*2+1],r)}</div>`).join("")}</div>`;
-  const pad=(L,n)=>[...L.slice(0,n),...Array(Math.max(0,n-L.length)).fill(null)];
   const nx=dmNextMatch();let foot="";
   if(D.done){const lab=["","ตกรอบ 8 คน","ตกรอบรองฯ","ได้รองแชมป์","แชมป์!"][D.best];
-    foot=`<div class="dmend ${D.best===4?"champ":""}"><b>${D.best===4?`🏆 ${nm(D.champ)} คว้าแชมป์ Death Match!`:`แชมป์คือ ${nm(D.champ)} · ค่ายเรา${lab}`}</b><span>เงินรางวัล ${fmt(D.prize||0)}${D.best===4?" · ชื่อเสียง +4 · กำลังใจทั้งค่าย +10":D.best===3?" · ชื่อเสียง +1.5":""}</span></div><button class="btn primary big" data-act="dmclose">กลับค่าย</button>`;}
+    foot=`<div class="dmend ${D.best===4?"champ":""}"><b>${D.best===4?`${nm(D.champ)} คว้าแชมป์ Death Match!`:`แชมป์คือ ${nm(D.champ)} · ค่ายเรา${lab}`}</b><span>เงินรางวัล ${fmt(D.prize||0)}${D.best===4?" · ชื่อเสียง +4 · กำลังใจทั้งค่าย +10":D.best===3?" · ชื่อเสียง +1.5":""}</span></div><button class="btn primary big" data-act="dmclose">กลับค่าย</button>`;}
   else if(nx){const [a,b]=nx;const both=dmMine(a)&&dmMine(b);
     foot=both?`<p class="meta center">นักมวยค่ายเราเจอกันเอง! เลือกว่าจะคุมใคร อีกคนครูแดงจะคุมให้</p><div class="row2"><button class="btn gold" data-act="dmgo" data-id="${a}" data-v="${b}">คุม${nm(a)}</button><button class="btn gold" data-act="dmgo" data-id="${b}" data-v="${a}">คุม${nm(b)}</button></div>`
       :`<button class="btn primary big" data-act="dmgo" data-id="${dmMine(a)?a:b}" data-v="${dmMine(a)?b:a}">ขึ้นชก! ${nm(dmMine(a)?a:b)} vs ${nm(dmMine(a)?b:a)} ▸</button><p class="meta center">${DM_STAGE[D.r]} · แรงที่เสียไปจะติดตัวไปรอบถัดไป</p>`;}
-  return `<h2>ศึก Death Match</h2><p class="meta">8 คน ข้ามรุ่น แพ้คัดออก · ไม่นับอันดับ · ชกรวดเดียวจบในสัปดาห์นี้</p>
-   <div class="dmb">${col(D.slots,0,"8 คน")}${col(pad(D.w[0],4),1,"รองฯ")}${col(pad(D.w[1],2),2,"ชิง")}<div class="dmcol"><h4>แชมป์</h4><div class="dmm">${D.w[2][0]?cell(D.w[2][0],3):'<div class="dmc tbd">?</div>'}</div></div></div>${foot}`;}
+  return brkHTML(D,{k:"dm",title:"ศึก Death Match",sub:"8 คน ข้ามรุ่น แพ้คัดออก · ชกจบในสัปดาห์นี้",bg:"bg_dm.webp",foot});}
 /* v1.91.517 (Man: "ให้กดรับ และเลือกสู้ผ่านทางจดหมาย"): the offer arrives as a letter, the fighters are picked inside it */
 const dmLetter=G=>(G.mail||[]).find(m=>m.kind==="dm"&&m.wk===G.week&&m.season===(G.season||1));
 function dmMail(G){if(!G||G.casual||!dmOfferOn(G))return null;const m=dmLetter(G);if(m)return m;
@@ -31889,21 +31906,23 @@ const actTop=()=>{const H=G.actHist||[],C=G.actN||{};return [...new Set([...Obje
    slots: Lv.3 1 · Lv.4 2 · Lv.5 3 · each season 4 offers drawn from 8 sponsors (by reputation) · a deal runs the season and pays every 4 weeks
    if its condition holds; miss twice and the sponsor walks (reputation −1). No real brands. */
 const SPB_SLOTS=[0,0,0,1,2,3];
+/* v1.91.622: of the lines under "what it costs", the one that has to be done before pay day (the letters used to quote the wrong one) */
+const spNeed=D=>D.cost[D.need||0];
 const spbDev=()=>typeof location!=="undefined"&&/spdev/.test(location.hash||"");
 const spbSlots=G=>spbDev()?3:SPB_SLOTS[campLevel(G)]||0;
 const spbRec=G=>roster(G).reduce((a,f)=>{const r=f.rec||{};a.w+=r.w||0;a.n+=(r.w||0)+(r.l||0)+(r.d||0);return a;},{w:0,n:0});
 const SPB={
  khaosoi:{n:"ร้านข้าวซอยหน้าตลาด",ic:"🍜",rep:0,pay:1500,cat:"food",gain:["เงินน้อยแต่ชัวร์","ทุกคนล้า −2 ทุกสัปดาห์"],cost:["ไม่มีเงื่อนไข"],ok:()=>true,wk:G=>roster(G).forEach(f=>f.fatigue=clamp(f.fatigue-2,0,100))},
  otop:{n:"ผ้าทอบ้านต้นแก้ว",ic:"🧵",rep:0,pay:1000,clean:1,gain:["ชื่อเสียง +0.5 ทุก 4 สัปดาห์","นักท่องเที่ยวจ่ายเพิ่ม 20%"],cost:["เงินน้อยที่สุด"],ok:()=>true,pd:G=>{G.rep+=.5;}},
- energy:{n:"เครื่องดื่ม \"หมัดเหล็ก\"",ic:"⚡",rep:30,pay:4500,cat:"food",gain:["เงินสูง"],cost:["ทำคลิป ไลฟ์ หรือรับสื่อทุก 4 สัปดาห์","รับร้านอาหารเจ้าอื่นไม่ได้"],ok:G=>gameWeek(G)-((G.spMedia)||-99)<4},
- sportswear:{n:"ชุดกีฬา \"ล้านนาไฟต์\"",ic:"👕",rep:30,pay:2500,gain:["ผลการฝึก +3%"],cost:["ความสวยงามค่าย 7 ขึ้นไปตอนวันจ่าย"],ok:G=>bty(G)>=7,train:.03},
+ energy:{n:"เครื่องดื่ม \"หมัดเหล็ก\"",ic:"⚡",rep:30,pay:4500,cat:"food",gain:["เงินสูง"],need:0,cost:["ทำคลิป ไลฟ์ หรือรับสื่อทุก 4 สัปดาห์","รับร้านอาหารเจ้าอื่นไม่ได้"],ok:G=>gameWeek(G)-((G.spMedia)||-99)<4},
+ sportswear:{n:"ชุดกีฬา \"ล้านนาไฟต์\"",ic:"👕",rep:30,pay:2500,gain:["ผลการฝึก +3%"],need:0,cost:["ความสวยงามค่าย 7 ขึ้นไปตอนวันจ่าย"],ok:G=>bty(G)>=7,train:.03},
  fuel:{n:"ปั๊มน้ำมัน \"เสือดาวออยล์\"",ic:"⛽",rep:30,pay:2500,gain:["คืนค่ารถ ฿500 ทุกไฟต์"],cost:["ทุก 4 สัปดาห์ถ่ายโฆษณา ทุกคนล้า +6"],ok:()=>true,pd:G=>roster(G).forEach(f=>f.fatigue=clamp(f.fatigue+6,0,100)),fight:(G,n)=>{G.cash+=500*n;}},
  gold:{n:"ร้านทอง \"ทองดีศรีเวียง\"",ic:"💰",rep:0,pay:0,gain:["ชนะไฟต์ละ ฿3,000"],cost:["ไม่มีเงินประจำ แพ้ไม่ได้อะไร"],ok:()=>true,win:(G,n)=>{G.cash+=3000*n;}},
- tv:{n:"ช่อง \"สนามมวยทีวี\"",ic:"📺",rep:45,pay:4000,clean:1,gain:["เงินสูง","ชื่อเสียง +0.3 ทุกสัปดาห์"],cost:["ต้องชก 3 ไฟต์ขึ้นไปทุก 4 สัปดาห์"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
+ tv:{n:"ช่อง \"สนามมวยทีวี\"",ic:"📺",rep:45,pay:4000,clean:1,gain:["เงินสูง","ชื่อเสียง +0.3 ทุกสัปดาห์"],need:0,cost:["ต้องชก 3 ไฟต์ขึ้นไปทุก 4 สัปดาห์"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
  helmet:{n:"หมวกทองกรุ๊ป",ic:"⛑️",rep:0,pay:7000,dirty:1,gain:["เงินสูงที่สุด"],cost:["ชื่อเสียง −1 ทุก 4 สัปดาห์","ความเชื่อใจทุกคน −1 ทุก 4 สัปดาห์","สปอนเซอร์สายสะอาดจะไม่มาเสนอ"],ok:()=>true,pd:G=>{G.rep=Math.max(0,G.rep-1);roster(G).forEach(f=>add(G,f.id,"trust",-1));}},
  /* v1.91.596: they come with the fame steps of Arc 4 (t = the step, REP_TIERS) */
- hotel:{n:"โรงแรม \"เรือนสี่ภาค\"",ic:"🏨",rep:110,t:5,pay:3000,gain:["ทริปภาคพักฟรีทุกคืน"],cost:["ต้องไปทริปภาคทุก 4 สัปดาห์"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
- clinic:{n:"โรงพยาบาลกีฬา \"เวียงเวช\"",ic:"🩹",rep:140,t:6,pay:4000,gain:["บาดเจ็บหายเร็วขึ้นทั้งค่าย"],cost:["ต้องชก 3 ไฟต์ขึ้นไปทุก 4 สัปดาห์"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
+ hotel:{n:"โรงแรม \"เรือนสี่ภาค\"",ic:"🏨",rep:110,t:5,pay:3000,gain:["ทริปภาคพักฟรีทุกคืน"],need:0,cost:["ต้องไปทริปภาคทุก 4 สัปดาห์"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
+ clinic:{n:"โรงพยาบาลกีฬา \"เวียงเวช\"",ic:"🩹",rep:140,t:6,pay:4000,gain:["บาดเจ็บหายเร็วขึ้นทั้งค่าย"],need:0,cost:["ต้องชก 3 ไฟต์ขึ้นไปทุก 4 สัปดาห์"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
 const spbState=G=>{const S=G.spb=G.spb||{};if(S.season!==(G.season||1)){S.season=G.season||1;S.deals=(S.deals||[]).filter(d=>d.keep);S.offers=null;}return S;};
 const spbHas=(G,k)=>(spbState(G).deals||[]).some(d=>d.k===k);
 function spbBlocked(G,k){const D=SPB[k],deals=spbState(G).deals||[];if(D.clean&&deals.some(d=>SPB[d.k]&&SPB[d.k].dirty))return "ไม่ยุ่งกับหมวกทอง";if(D.dirty&&deals.some(d=>SPB[d.k]&&SPB[d.k].clean))return "สปอนเซอร์สายสะอาดไม่ยอม";
@@ -31915,12 +31934,12 @@ function spbWeek(G){if(!G||G.casual||!G.spb)return;const S=spbState(G),now=gameW
   for(const d of (S.deals||[]).slice()){const D=SPB[d.k];if(!D)continue;if(D.wk)D.wk(G,d);
     const nw=rec.w-(d.w||0),nn=rec.n-(d.nAll||0);if(nw>0&&D.win)D.win(G,nw);if(nn>0&&D.fight)D.fight(G,nn);d.w=rec.w;d.nAll=rec.n;
     if(now-d.abs>=4){d.abs=now;if(D.ok(G,d)){const c=D.pay*4;if(c){G.cash+=c;G.log.push(`${D.ic} ${D.n} จ่าย ฿${c.toLocaleString()}`);}if(D.pd)D.pd(G,d);d.miss=0;}
-      else{d.miss=(d.miss||0)+1;if(D.pd&&D.dirty)D.pd(G,d);G.log.push(`${D.ic} ${D.n} ไม่จ่ายรอบนี้: ${D.cost[0]}`);if(d.miss===1&&typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,title:"เตือน: ยังไม่ผ่านเงื่อนไขสปอนเซอร์",body:`รอบนี้เรายังไม่จ่าย เพราะยังไม่ผ่านเงื่อนไข "${D.cost[0]}" ถ้ารอบหน้ายังไม่ผ่าน เราขอถอนสัญญา`});if(d.miss>=2){S.deals=S.deals.filter(x=>x!==d);G.rep=Math.max(0,G.rep-1);G.log.push(`${D.ic} ${D.n} ถอนสัญญา ชื่อเสียง −1`);}}
+      else{d.miss=(d.miss||0)+1;if(D.pd&&D.dirty)D.pd(G,d);G.log.push(`${D.ic} ${D.n} ไม่จ่ายรอบนี้: ${spNeed(D)}`);if(d.miss===1&&typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,sg:d.k,title:"เตือน: ยังไม่ผ่านเงื่อนไขสปอนเซอร์",body:`รอบนี้เรายังไม่จ่าย เพราะยังไม่ครบข้อนี้: ${spNeed(D)} ถ้ารอบหน้ายังไม่ครบ เราขอถอนสัญญา`});if(d.miss>=2){S.deals=S.deals.filter(x=>x!==d);G.rep=Math.max(0,G.rep-1);G.log.push(`${D.ic} ${D.n} ถอนสัญญา ชื่อเสียง −1`);}}
       d.n0=rec.n;}}}
 function spbCard(G,k,mode){const D=SPB[k],S=spbState(G),deal=(S.deals||[]).find(d=>d.k===k),bl=deal?"":spbBlocked(G,k),full=(S.deals||[]).length>=spbSlots(G);
-  const st=deal?(D.ok(G,deal)?`<span class="spst ok">✓ ผ่านเงื่อนไข</span>`:`<span class="spst no">⚠ ยังไม่ผ่าน</span>`):"";
+  const st="";
   return `<div class="spb px ${deal?"on":""} ${D.dirty?"dirty":""}"><div class="spbh"><i>${D.ic}</i><b>${D.n}</b>${D.pay?`<span class="num pos">฿${(D.pay*4).toLocaleString()}<small>/4 สัปดาห์</small></span>`:""}</div>
-   <div class="gchips">${D.gain.map(x=>`<span class="gchip spg">+ ${x}</span>`).join("")}${D.cost.map(x=>`<span class="gchip spc">− ${x}</span>`).join("")}</div>
+   <div class="gchips">${D.gain.map(x=>`<span class="gchip spg">+ ${x}</span>`).join("")}${D.cost.map((x,i)=>i===D.need?`<span class="gchip spn">ต้องทำ: ${x.replace(/^ต้อง/,"")}</span>`:`<span class="gchip spc">− ${x}</span>`).join("")}</div>${deal?spgRow(spgCamp(G,deal)):""}
    <div class="spbf">${st}${deal?`<button class="btn sm ghost" data-act="spbdrop" data-v="${k}">ยกเลิกสัญญา</button>`:bl?`<span class="spst no">${bl}</span>`:`<button class="btn sm gold" data-act="spbsign" data-v="${k}" ${full?"disabled":""}>เซ็นสัญญา</button>`}</div></div>`;}
 function spbHTML(){const S=spbState(G),sl=spbSlots(G),deals=S.deals||[],offers=spbOffers(G).filter(k=>!deals.some(d=>d.k===k));
   return `<h2>กระดานสปอนเซอร์</h2><div class="ahead"><small>ช่องสปอนเซอร์</small><span class="gdots">${Array.from({length:3},(_,i)=>`<i class="${i<deals.length?"on":i<sl?"":"lk"}"></i>`).join("")}</span><small>${deals.length}/${sl} · ฤดูกาลนี้</small></div>
@@ -31937,7 +31956,7 @@ Object.assign(ACT,{spopen:()=>{if(!spbSlots(G))return;UI.modal={type:"sponsor"};
 /* the tourist bonus from the weaving sponsor */
 {const _ca=doCampAction;doCampAction=function(G,k){const c0=G.cash,n=_ca.apply(this,arguments);if(n!=null&&k==="tourist"&&spbHas(G,"otop")){const x=Math.round(Math.max(0,G.cash-c0)*.2/100)*100;if(x){G.cash+=x;return `${n} · ผ้าทอบ้านต้นแก้วฝากขายเพิ่ม ฿${x.toLocaleString()}`;}}return n;};}
 function spbRowHTML(){if(!G||G.casual)return "";const sl=spbSlots(G);if(!sl)return "";const deals=spbState(G).deals||[];
-  return `<div class="kv-row sprow"><span>🤝 สปอนเซอร์ ${deals.length}/${sl}${deals.length?` · ${deals.map(d=>SPB[d.k]?SPB[d.k].ic:"").join(" ")}`:""}${deals.some(d=>SPB[d.k]&&!SPB[d.k].ok(G,d))?" · ⚠":""}</span><button class="btn sm gold" data-act="spopen">${deals.length<sl?"เลือกสปอนเซอร์":"ดูสัญญา"}</button></div>`;}
+  return `<div class="kv-row sprow"><span>🤝 สปอนเซอร์ ${deals.length}/${sl}${deals.length?` · ${deals.map(d=>SPB[d.k]?SPB[d.k].ic:"").join(" ")}`:""}${deals.some(d=>spgBad(spgCamp(G,d)))?` · <b class="spgw">ยังมีสิ่งที่ต้องทำ</b>`:""}</span><button class="btn sm gold" data-act="spopen">${deals.length<sl?"เลือกสปอนเซอร์":"ดูสัญญา"}</button></div>`;}
 {const _lr=loanRowHTML;loanRowHTML=function(){return spbRowHTML()+_lr.apply(this,arguments);};}
 
 /* ---- v1.91.499 (Man: "สปอนส่วนตัวอยู่ที่ชื่อเสียงนักมวย · ไม่ให้ได้เงินเยอะไป · แต่ละเจ้ามีข้อดีข้อเสียต่างกัน") — personal sponsors ----
@@ -31945,14 +31964,14 @@ function spbRowHTML(){if(!G||G.casual)return "";const sl=spbSlots(G);if(!sl)retu
    Pays every 4 weeks; break the condition twice and the sponsor walks. They don't take camp slots. */
 const fRec=f=>{const r=f.rec||{};return {w:r.w||0,n:(r.w||0)+(r.l||0)+(r.d||0)};};
 const PSP={
- coffee:{n:"ร้านกาแฟดอย \"ม่อนกาแฟ\"",ic:"☕",wins:2,pay:2500,gain:["กำลังใจเธอ +2 ทุกสัปดาห์"],cost:["แพ้ 3 ไฟต์ติดกันสปอนเซอร์ถอน"],wk:(G,f)=>{f.morale=clamp(f.morale+2,0,100);},ok:(G,f)=>!(f.form||[]).slice(0,3).every(x=>x==="L")||(f.form||[]).length<3},
+ coffee:{n:"ร้านกาแฟดอย \"ม่อนกาแฟ\"",ic:"☕",wins:2,pay:2500,gain:["กำลังใจเธอ +2 ทุกสัปดาห์"],need:0,cost:["แพ้ 3 ไฟต์ติดกันสปอนเซอร์ถอน"],wk:(G,f)=>{f.morale=clamp(f.morale+2,0,100);},ok:(G,f)=>!(f.form||[]).slice(0,3).every(x=>x==="L")||(f.form||[]).length<3},
  food:{n:"ร้านอาหารเหนือ \"ข่วงเมือง\"",ic:"🍲",wins:1,pay:0,goods:1,gain:["ของแทนเงิน: เธอล้า −3 ทุกสัปดาห์"],cost:["ไม่มีเงิน"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue-3,0,100);},ok:()=>true},
- oil:{n:"น้ำมันมวยสมุนไพร \"แม่ปิง\"",ic:"🧴",wins:2,pay:0,goods:1,gain:["ของแทนเงิน: บาดเจ็บหายไวขึ้น"],cost:["ไม่มีเงิน","ต้องขึ้นชกทุก 4 สัปดาห์"],wk:(G,f)=>{if(f.injury>1&&Math.random()<.35)f.injury--;},ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1},
+ oil:{n:"น้ำมันมวยสมุนไพร \"แม่ปิง\"",ic:"🧴",wins:2,pay:0,goods:1,gain:["ของแทนเงิน: บาดเจ็บหายไวขึ้น"],need:1,cost:["ไม่มีเงิน","ต้องขึ้นชกทุก 4 สัปดาห์"],wk:(G,f)=>{if(f.injury>1&&Math.random()<.35)f.injury--;},ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1},
  salon:{n:"ร้านเสริมสวย \"สวยใสเชียงใหม่\"",ic:"💇",wins:3,pay:0,gain:["ขึ้นชกไฟต์ละ ฿500 แพ้ก็ได้","กำลังใจเธอ +3 ทุกไฟต์"],cost:["ถ่ายแบบทุก 4 สัปดาห์ เธอล้า +6"],fight:(G,f,n)=>{G.cash+=500*n;f.morale=clamp(f.morale+3*n,0,100);},pd:(G,f)=>{f.fatigue=clamp(f.fatigue+6,0,100);},ok:()=>true},
  longan:{n:"สวนลำไย \"ป้าบัวผัน\"",ic:"🌳",wins:4,pay:2000,gain:["ชื่อเสียงค่าย +0.2 ทุก 4 สัปดาห์"],cost:["ช่วยเก็บลำไยทุก 4 สัปดาห์ เธอล้า +5"],pd:(G,f)=>{G.rep+=.2;f.fatigue=clamp(f.fatigue+5,0,100);},ok:()=>true},
- gloves:{n:"ร้านนวม \"ศักดิ์เวียงบ็อกซิ่ง\"",ic:"🥊",wins:5,pay:0,goods:1,gain:["ของแทนเงิน: ผลการฝึกเธอ +6%"],cost:["ไม่มีเงิน","ต้องขึ้นชกทุก 4 สัปดาห์ ไม่งั้นเรียกของคืน"],ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1,train:.06},
+ gloves:{n:"ร้านนวม \"ศักดิ์เวียงบ็อกซิ่ง\"",ic:"🥊",wins:5,pay:0,goods:1,gain:["ของแทนเงิน: ผลการฝึกเธอ +6%"],need:1,cost:["ไม่มีเงิน","ต้องขึ้นชกทุก 4 สัปดาห์ ไม่งั้นเรียกของคืน"],ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1,train:.06},
  moto:{n:"โชว์รูม \"เวียงพิงค์มอเตอร์\"",ic:"🏍️",wins:8,pay:0,gain:["ชนะไฟต์ละ ฿1,500","ชนะน็อกได้อีก ฿1,500"],cost:["แพ้ไฟต์ไหน เธอกำลังใจ −4"],win:(G,f,n)=>{G.cash+=1500*n;},lose:(G,f,n)=>{f.morale=clamp(f.morale-4*n,0,100);},ok:()=>true},
- condo:{n:"คอนโด \"ริมปิงเรสซิเดนซ์\"",ic:"🏙️",wins:12,pay:6000,gain:["เงินสูงสุดของสายส่วนตัว"],cost:["ต้องชนะอย่างน้อย 1 ไฟต์ทุก 4 สัปดาห์","ออกงานเปิดตัว เธอล้า +2 ทุกสัปดาห์"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue+2,0,100);},ok:(G,f,d)=>fRec(f).w-(d.w0||0)>=1}};
+ condo:{n:"คอนโด \"ริมปิงเรสซิเดนซ์\"",ic:"🏙️",wins:12,pay:6000,gain:["เงินสูงสุดของสายส่วนตัว"],need:0,cost:["ต้องชนะอย่างน้อย 1 ไฟต์ทุก 4 สัปดาห์","ออกงานเปิดตัว เธอล้า +2 ทุกสัปดาห์"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue+2,0,100);},ok:(G,f,d)=>fRec(f).w-(d.w0||0)>=1}};
 const pspOf=(G,f)=>(spbState(G).pd||{})[f.id];
 const pspOn=(G,f)=>!!pspOffer(G,f);
 /* who comes knocking: real wins open the door (2+), then belts and camp fame move a fighter up the shop list without paying more */
@@ -31971,8 +31990,8 @@ function pspWeek(G){const S=spbState(G),P=S.pd||{},now=gameWeek(G);
     if(nn>0&&D.fight)D.fight(G,f,nn);if(nw>0&&D.win){D.win(G,f,nw);if(d.k==="moto"){const ko=(f.form||[]).slice(0,nw).length&&(G.cal||[]).filter(c=>c.a===id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length-(d.ko||0);if(ko>0){G.cash+=1500*ko;}d.ko=(G.cal||[]).filter(c=>c.a===id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length;}}
     if(nl>0&&D.lose)D.lose(G,f,nl);d.w=r.w;d.n=r.n;
     if(now-d.abs>=4){d.abs=now;if(D.ok(G,f,d)){if(D.pay){G.cash+=D.pay;G.log.push(`${D.ic} ${D.n} (สปอนเซอร์${f.name}) จ่าย ฿${D.pay.toLocaleString()}`);}if(D.pd)D.pd(G,f,d);d.miss=0;}
-      else{d.miss=(d.miss||0)+1;G.log.push(`${D.ic} ${D.n} (สปอนเซอร์${f.name}) ไม่พอใจ: ${D.cost[D.cost.length-1]}`);if(d.miss>=2){delete P[id];add(G,id,"morale",-5);G.log.push(`${D.ic} ${D.n} ถอนสัญญากับ${f.name}`);}
-        else if(typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,title:`เตือน: สปอนเซอร์ของ${f.name}ไม่พอใจ`,who:f.id,body:`รอบนี้ยังไม่ผ่านเงื่อนไข "${D.cost[D.cost.length-1]}" ถ้ารอบหน้ายังไม่ผ่าน เราขอยกเลิกสัญญากับ${f.name}`});}
+      else{d.miss=(d.miss||0)+1;G.log.push(`${D.ic} ${D.n} (สปอนเซอร์${f.name}) ไม่พอใจ: ${spNeed(D)}`);if(d.miss>=2){delete P[id];add(G,id,"morale",-5);G.log.push(`${D.ic} ${D.n} ถอนสัญญากับ${f.name}`);}
+        else if(typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,sg:d.k,title:`เตือน: สปอนเซอร์ของ${f.name}ไม่พอใจ`,who:f.id,body:`รอบนี้ยังไม่ครบข้อนี้: ${spNeed(D)} ถ้ารอบหน้ายังไม่ครบ เราขอยกเลิกสัญญากับ${f.name}`});}
       d.n0=r.n;d.w0=r.w;}
     if(P[id]&&now>=d.end)pspEnd(G,f,d);}}
 /* the contract is up: a sponsor happy with her asks to stay, in the same letter as the other shops; one that is not says goodbye. The letter comes the same week */
@@ -31985,7 +32004,7 @@ function pspLetter(G,f,o={}){const L=pspOffers(G,f,o.keep).filter(k=>k!==o.left)
       `${(f.belts||0)>0?`เห็น${f.name}คาดเข็มขัดแล้ว`:`ชื่อของ${f.name}เริ่มติดปากคนดูแล้ว`} ${L.length>1?"อ่านเงื่อนไขแต่ละร้านก่อน แล้วเลือกเซ็นได้เจ้าเดียว":PSP_WHY[L[0]]||""}`});}
 const pspOpenLetter=f=>(G.mail||[]).find(m=>m.kind==="spb"&&m.psp===f.id&&!m.done&&!m.expired);
 const pspPay=D=>D.pay?`฿${D.pay.toLocaleString()} ทุก 4 สัปดาห์`:D.goods?"ให้ของแทนเงิน":"จ่ายตามไฟต์";
-const pspTerms=D=>`<ul class="pspt">${D.gain.map(x=>`<li class="g">${x}</li>`).join("")}${D.cost.map(x=>`<li class="c">${x}</li>`).join("")}</ul>`;
+const pspTerms=D=>`<ul class="pspt">${D.gain.map(x=>`<li class="g">${x}</li>`).join("")}${D.cost.map((x,i)=>i===D.need?`<li class="n"><b>ต้องทำ</b> ${x.replace(/^ต้อง/,"")}</li>`:`<li class="c">${x}</li>`).join("")}</ul>`;
 function pspLetterHTML(m){const f=G.F[m.who];if(!f)return "";
   const sad=m.sad&&!m.sadSeen?`<button class="btn pspsad" data-act="pspsad" data-v="${m.id}">${faceImg(f,"sm")}<span>ไปหา${esc(f.name)}</span></button>`:"";
   if(m.done)return `<p class="meta center">${m.signed?`เซ็นกับ ${esc(PSP[m.signed].n)} แล้ว`:m.opts&&m.opts.length?"ไม่ได้เซ็นกับใคร":""}</p>${sad}`;
@@ -31995,10 +32014,10 @@ function pspLetterHTML(m){const f=G.F[m.who];if(!f)return "";
 const pspShort=D=>(D.n.match(/"(.+?)"/)||[0,D.n])[1];
 function pspChip(f){if(!G||G.casual||!G.spb)return "";const d=pspOf(G,f);return d&&PSP[d.k]?`<span class="pspchip">สปอนเซอร์ ${esc(pspShort(PSP[d.k]))}</span>`:"";}
 function pspFold(f){if(!G||G.casual)return "";const d=pspOf(G,f),D=d&&PSP[d.k],m=pspOpenLetter(f),left=D&&d.end!=null?Math.max(0,d.end-gameWeek(G)):null;
-  return `<details class="pfold" name="pf"><summary>สปอนเซอร์ส่วนตัว <small>${D?esc(pspShort(D)):m?`รอคำตอบ ${m.opts.length} ร้าน`:"ยังไม่มี"}</small></summary>${D?`<div class="pspo in"><div class="pspo-h"><b>${esc(D.n)}</b><span class="pill ${D.ok(G,f,d)?"green":"gold"}">${D.ok(G,f,d)?"ผ่านเงื่อนไข":"รอบนี้ยังไม่ครบเงื่อนไข"}</span></div><em>${pspPay(D)}${left!=null?` · เหลือ ${left} สัปดาห์`:""}</em>${pspTerms(D)}<button class="btn sm ghost" data-act="pspdrop" data-v="${f.id}">ยกเลิกสัญญา</button></div>`
+  return `<details class="pfold" name="pf"><summary>สปอนเซอร์ส่วนตัว <small>${D?esc(pspShort(D)):m?`รอคำตอบ ${m.opts.length} ร้าน`:"ยังไม่มี"}</small></summary>${D?`<div class="pspo in"><div class="pspo-h"><b>${esc(D.n)}</b></div><em>${pspPay(D)}${left!=null?` · เหลือ ${left} สัปดาห์`:""}</em>${pspTerms(D)}${spgRow(spgOwn(G,f,d))}<button class="btn sm ghost" data-act="pspdrop" data-v="${f.id}">ยกเลิกสัญญา</button></div>`
     :m?`<button class="btn gold pspgo" data-act="mopen" data-v="${m.id}">อ่านข้อเสนอในจดหมาย</button>`:`<p class="meta">ชนะ 2 ไฟต์ขึ้นไป ร้านค้าจะส่งข้อเสนอมาทางจดหมาย เรตติ้งยิ่งสูง ยิ่งมีให้เลือกหลายเจ้า</p>`}</details>`;}
 function pspSectionHTML(){const P=spbState(G).pd||{},R=roster(G).filter(f=>f.camp==="player");if(!R.length)return "";
-  return `<h4 class="agh"><span>👤 สปอนเซอร์ส่วนตัวของนักมวย</span></h4><div class="pspw">${R.map(f=>{const d=P[f.id],D=d&&PSP[d.k],m=D?null:pspOpenLetter(f);return `<div>${faceImg(f,"sm")}<b>${esc(f.name)}</b><span>${D?`${esc(pspShort(D))} · เหลือ ${Math.max(0,(d.end==null?PSP_TERM:d.end-gameWeek(G)))} สัปดาห์`:m?`รอคำตอบ ${m.opts.length} ร้าน`:"ยังไม่มี"}</span>${m?`<button class="btn sm gold" data-act="mopen" data-v="${m.id}">อ่านจดหมาย</button>`:""}</div>`;}).join("")}</div><p class="meta">ข้อเสนอใหม่มาทางจดหมาย</p>`;}
+  return `<h4 class="agh"><span>👤 สปอนเซอร์ส่วนตัวของนักมวย</span></h4><div class="pspw">${R.map(f=>{const d=P[f.id],D=d&&PSP[d.k],m=D?null:pspOpenLetter(f);return `<div>${faceImg(f,"sm")}<b>${esc(f.name)}</b><span>${D?`${esc(pspShort(D))} · ${spgBad(spgOwn(G,f,d))?`<b class="spgw">${spgOwn(G,f,d).s}</b>`:`เหลือ ${Math.max(0,(d.end==null?PSP_TERM:d.end-gameWeek(G)))} สัปดาห์`}`:m?`รอคำตอบ ${m.opts.length} ร้าน`:"ยังไม่มี"}</span>${m?`<button class="btn sm gold" data-act="mopen" data-v="${m.id}">อ่านจดหมาย</button>`:""}</div>`;}).join("")}</div><p class="meta">ข้อเสนอใหม่มาทางจดหมาย</p>`;}
 Object.assign(ACT,{pspsign:d=>{const f=G.F[d.v];if(!f)return;const S=spbState(G);S.pd=S.pd||{};if(S.pd[f.id])return;const m=(G.mail||[]).find(x=>x.id===d.id),k=d.k;if(!PSP[k]||!m||m.done||m.psp!==f.id||!(m.opts||[]).includes(k))return;m.done=true;m.signed=k;const r=fRec(f);
     S.pd[f.id]={k,end:gameWeek(G)+PSP_TERM,cw:r.w,cn:r.n,abs:gameWeek(G),w:r.w,n:r.n,n0:r.n,w0:r.w,ko:(G.cal||[]).filter(c=>c.a===f.id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length};add(G,f.id,"morale",4);save();toast(`${f.name}ได้สปอนเซอร์ส่วนตัวแล้ว`);render();},
   pspdrop:d=>{const S=spbState(G);if(S.pd&&S.pd[d.v]){delete S.pd[d.v];add(G,d.v,"morale",-3);(S.mL=S.mL||{})[d.v]=gameWeek(G);save();toast("ยกเลิกสัญญาแล้ว");render();}},
@@ -32062,9 +32081,9 @@ const PSP_SAD={
       {n:"coach",t:"เงินยิ่งเยอะ เงื่อนไขยิ่งเยอะ อ่านแถบสีส้มก่อนเซ็นทุกครั้ง …ครูเคยเซ็นไม่อ่านมาแล้วหนนึง อย่าถามต่อ"}],()=>{_o.apply(this,[]);},{bg:"camp",look:"casual"});return;}
   return _o.apply(this,arguments);};}
 {const _pw=pspWeek;pspWeek=function(G){const before=Object.assign({},(spbState(G).pd)||{});const r=_pw.apply(this,arguments);const after=spbState(G).pd||{};
-  for(const id of Object.keys(before))if(!after[id]&&G.F[id]&&PSP[before[id].k]&&(before[id].miss||0)>=2&&typeof addMail==="function"){const D=PSP[before[id].k];spbState(G).mL=Object.assign(spbState(G).mL||{},{[id]:gameWeek(G)});addMail(G,{kind:"spb",who:id,sad:id,from:D.n,title:`ถอนสัญญากับ${G.F[id].name}แล้ว`,body:`ไม่ผ่านเงื่อนไข "${D.cost[D.cost.length-1]}" สองรอบติด เราขอยุติสัญญา ไว้ผลงานดีขึ้นค่อยคุยกันใหม่`});}return r;};}
+  for(const id of Object.keys(before))if(!after[id]&&G.F[id]&&PSP[before[id].k]&&(before[id].miss||0)>=2&&typeof addMail==="function"){const D=PSP[before[id].k];spbState(G).mL=Object.assign(spbState(G).mL||{},{[id]:gameWeek(G)});addMail(G,{kind:"spb",who:id,sad:id,from:D.n,title:`ถอนสัญญากับ${G.F[id].name}แล้ว`,body:`ไม่ครบข้อนี้สองรอบติด: ${spNeed(D)} เราขอยุติสัญญา ไว้ผลงานดีขึ้นค่อยคุยกันใหม่`});}return r;};}
 {const _bw=spbWeek;spbWeek=function(G){const before=((G.spb&&G.spb.deals)||[]).slice();const r=_bw.apply(this,arguments);const after=(G.spb&&G.spb.deals)||[];
-  for(const d of before)if(!after.includes(d)&&SPB[d.k]&&d.miss>=2&&typeof addMail==="function")addMail(G,{kind:"spb",from:SPB[d.k].n,title:"ถอนสัญญาสปอนเซอร์ค่าย",body:`ไม่ผ่านเงื่อนไข "${SPB[d.k].cost[0]}" สองรอบติด เราขอยุติสัญญาฤดูกาลนี้ ช่องสปอนเซอร์ค่ายว่างให้เลือกเจ้าใหม่ได้`});return r;};}
+  for(const d of before)if(!after.includes(d)&&SPB[d.k]&&d.miss>=2&&typeof addMail==="function")addMail(G,{kind:"spb",from:SPB[d.k].n,title:"ถอนสัญญาสปอนเซอร์ค่าย",body:`ไม่ครบข้อนี้สองรอบติด: ${spNeed(SPB[d.k])} เราขอยุติสัญญาฤดูกาลนี้ ช่องสปอนเซอร์ค่ายว่างให้เลือกเจ้าใหม่ได้`});return r;};}
 
 /* v1.91.499 cognitive-load pass (Man: "ถ้ามาเยอะเกินคนเล่นจะมึน")
    · a big-fight week stays about the fight: errands, quizzes and escaped animals wait one week (their deadlines move with them)
@@ -32622,10 +32641,6 @@ function qqFinish(D){const p=casPick(G),wk=D.qq,Q=QQ[wk];D.done=true;D.paid=true
   if(lv===3)recordHonor(G,"local",p,D.div,wk,null,Q.n,runner);
   save();}
 function qqBracketHTML(){const D=G.dm,Q=QQ[D.qq],p=casPick(G),nm=id=>id&&G.F[id]?esc(G.F[id].name):"…";
-  const cell=(id,r)=>{if(!id||!G.F[id])return `<div class="dmc tbd">…</div>`;const won=(D.w[r]||[]).includes(id),lost=r<3&&D.w[r]&&D.w[r].length*2>((r===0?D.slots:D.w[r-1]).indexOf(id))&&!won;
-    return `<div class="dmc ${id===p?"mine":""} ${won?"won":""} ${lost?"lost":""}">${G.F[id].canon?`<img src="${faceSrc(id,"happy")}" alt="">`:""}<b>${nm(id)}</b><small>#${D.slots.indexOf(id)>=0?[1,8,4,5,2,7,3,6][D.slots.indexOf(id)]:"–"}</small></div>`;};
-  const col=(L,r,title)=>`<div class="dmcol"><h4>${title}</h4>${Array.from({length:L.length/2},(_,i)=>`<div class="dmm">${cell(L[i*2],r)}${cell(L[i*2+1],r)}</div>`).join("")}</div>`;
-  const pad=(L,n)=>[...L.slice(0,n),...Array(Math.max(0,n-L.length)).fill(null)];
   const nx=dmNextMatch();let foot="";
   const through=D.w[0].includes(p),out=D.out[p]!=null||(D.done&&!through);
   if(D.done){const lab=["ตกรอบแรก","ผ่านเข้ารอบ · ตกรอบรองฯ","ผ่านเข้ารอบ · รองแชมป์","แชมป์รายการ!"][D.best];
@@ -32633,8 +32648,7 @@ function qqBracketHTML(){const D=G.dm,Q=QQ[D.qq],p=casPick(G),nm=id=>id&&G.F[id]
   else if(nx){const a=nx[0]===p?nx[0]:nx[1],b=nx[0]===p?nx[1]:nx[0];
     foot=`<button class="btn primary big" data-act="dmgo" data-id="${a}" data-v="${b}">ขึ้นชก! ${nm(a)} vs ${nm(b)} ▸</button><p class="meta center">${["รอบ 8 คน · ชนะไฟต์นี้ = ผ่านเข้ารอบ","รอบรองฯ · ชนะต่อได้เงินรางวัลและมือวางที่ดีกว่า","รอบชิงแชมป์รายการ"][D.r]}</p>`;}
   else if(through&&!D.done)foot=`<button class="btn primary big" data-act="qqrest">ดูผลที่เหลือ ▸</button>`;
-  return `<h2>${Q.n}</h2><p class="meta">8 คนในรุ่น แพ้คัดออก ชกจบในสัปดาห์นี้ · ชนะไฟต์แรก = ผ่านเข้ารอบ · ${esc(G.F[p].name)} เป็นมือวาง ${D.seed}</p>
-   <div class="dmb">${col(D.slots,0,"8 คน")}${col(pad(D.w[0],4),1,"4 คน")}${col(pad(D.w[1],2),2,"ชิง")}<div class="dmcol"><h4>แชมป์</h4><div class="dmm">${D.w[2][0]?cell(D.w[2][0],3):'<div class="dmc tbd">?</div>'}</div></div></div>${foot}`;}
+  return brkHTML(D,{k:"qq",title:Q.n,sub:`8 คนในรุ่น แพ้คัดออก · ${esc(G.F[p].name)} เป็นมือวาง ${D.seed}`,bg:"bg_hall.webp",mine:id=>id===p,foot});}
 {const _ew=ACT.endweek;ACT.endweek=function(...a){if(qqDue(G)){ACT.qqopen();return;}return _ew.apply(this,a);};}
 Object.assign(ACT,{
   qqopen:()=>{if(!qqDue(G))return;if(!(G.dm&&G.dm.qq===G.week)){const p=casPick(G);G.dm=qqBuild(G);save();
@@ -41620,6 +41634,21 @@ document.addEventListener("click",e=>{const cv=e.target&&e.target.closest&&e.tar
  const n=performance.now();if(NF_TAP.length>7)NF_TAP.shift();NF_TAP.push({t:n,x,y:Math.max(10,Math.min(44,y)),d:(Math.random()-.5)*8,r:19+Math.random()*9,k:NF_K[Math.floor(Math.random()*NF_K.length)],c:NF_C[Math.floor(Math.random()*NF_C.length)],c2:"#ffffff"});nfSeen=n;
  AU.resume();AU.sfx("hypop");if(typeof buzz==="function")buzz(8);if(!nfTap1){nfTap1=1;try{MTM_STATS.track("nyfw_tap",{day:nfOn()});}catch(x2){}}if(typeof startLoops==="function"&&ffCalm())startLoops();},true);
 let nfTap1=0;
+/* v1.91.622 (Man, 31 Dec 12:40: "when the fireworks over the camp spell Muay Thai Moe, everybody wishes each other a happy New Year"): as the three words stand in the sky the whole yard calls it out,
+   one after the other from left to right, and hops. Until the middle of January; after that they only cheer, as before */
+const NF_HNY={kati:"สวัสดีปีใหม่ค่าาา!",mali:"สวัสดีปีใหม่ค่ะ~",rin:"สวัสดีปีใหม่ค่ะ",ploy:"…สวัสดีปีใหม่",fah:"สวัสดีปีใหม่! เย้!",c:"สวัสดีปีใหม่ทุกคน!",s:"สวัสดีปีใหม่คร้าบ!",me:"สวัสดีปีใหม่!",d:"โฮ่ง!"},NF_HMS=4300;
+/* how long the name has been up, or -1 */
+function nfWishE(t){if(!nfOn()||nfOn()>15||!nfLive()||typeof ffCalm==="function"&&ffCalm())return -1;const k=nfNow;if(k<=.3)return -1;const n=Math.floor(t/230);for(let i=5;i<26;i++){const m=n-i,w=((m%144)+144)%144;if(w===4||k>=1&&w===76){const e=t-m*230-1300;return e>=0&&e<NF_HMS?e:-1;}}return -1;}
+function nfWish(ctx,t,S,P,POS){const e=nfWishE(t);if(e<0)return false;const L=[],add=(k,at,tx)=>{if(at&&isFinite(at[0])&&isFinite(at[1])&&at[0]>4&&at[0]<316)L.push({k,x:at[0],y:at[1],tx});};
+ for(const k in POS){const v=POS[k];if(k==="s"){(v||[]).slice(0,2).forEach((q,i)=>add("s"+i,q,i?"สวัสดีปีใหม่!":NF_HNY.s));continue;}if(!(k==="c"||k==="me"||k==="d"||G.F[k])||!Array.isArray(v))continue;add(k,v,NF_HNY[k]||"สวัสดีปีใหม่!");}
+ if(L.length<2)return false;L.sort((a,b)=>a.x-b.x);ctx.save();ctx.font=`700 ${7*S}px "Chakra Petch","IBM Plex Sans Thai",sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
+ /* those in front speak from just over their heads; whoever would cover them speaks a line higher */
+ const B=[];L.forEach((q,i)=>{q.d=i*190;q.w=Math.min(96,ctx.measureText(typeof val==="function"?val(q.tx):q.tx).width/S+8);});
+ [...L].sort((a,b)=>b.y-a.y).forEach(q=>{let x=Math.max(2,Math.min(318-q.w,q.x-q.w/2)),y=q.y-13;for(let n=0;n<9&&B.some(b=>x<b.x+b.w+1&&x+q.w+1>b.x&&y<b.y+12&&y+12>b.y);n++)y-=4;if(y<58)return;B.push({x,y,w:q.w,q});});
+ for(const b of B){const u=(e-b.q.d)/130;if(u<=0||e>NF_HMS-260&&e>NF_HMS-260+b.q.d*.1)continue;const k=Math.min(1,u),o=u<1?(1-k)*3:0;ctx.globalAlpha=k;P(b.x-.5,b.y-.5+o,b.w+1,11.5,"#1b1230");P(b.x,b.y+o,b.w,10.5,"#fff7d6");P(Math.max(b.x+3,Math.min(b.x+b.w-5,b.q.x-1)),b.y+10.5+o,2,2,"#fff7d6");ctx.fillStyle="#6b1230";ctx.fillText(b.q.tx,(b.x+b.w/2)*S,(b.y+5.6+o)*S,(b.w-3)*S);}
+ ctx.restore();return true;}
+{const _t=campTalk;campTalk=function(ctx,G,t,S,P,POS,mood){return mood==="night"&&!(typeof window!=="undefined"&&window.__campTalk===false)&&nfWish(ctx,t,S,P,POS)?true:_t.apply(this,arguments);};}
+{const _h=nfHop;nfHop=function(id,t){const e=nfWishE(t);if(e<0)return _h.apply(this,arguments);const q=CAMP_FB[id];if(q&&!(q.act==="sky"&&q.here))return 0;const k=e-hashStr(id)%500;return k>0&&k<2100?Math.abs(Math.sin(k/700*Math.PI*2))*(id==="ploy"?2.5:6):0;};}
 
 /* ================= v1.91.617 (Man, 31 Dec 2026, 01:09): "on New Year's Day, a recap of everything you have played, fun to look at, in the spirit of Spotify's; and you can open it any time from Settings" =================
    Ten full-screen pages at the most, a tap goes on. Every number is counted from this save (G.ms, G.cal, G.cards, G.honors); a page with nothing to tell is left out, and nothing is guessed.
@@ -42033,11 +42062,119 @@ LEG.reg=function(x,s,t,W,H,k,e,win){const g=x.createLinearGradient(0,0,0,H),a=k*
  [.135,.235,.765,.865].forEach((u,i)=>{const o=Math.min(1,Math.max(0,(e-i*90)/240)),X0=W*u,X1=cx+(i-1.5)*W*.05;for(let j=0;j<34*o;j++){const v=j/34,w=26+v*90;x.globalAlpha=k*(.3-.004*j);x.fillStyle=EP_RG[i][0];x.fillRect(Math.round((X0+(X1-X0)*v-w/2)/4)*4,v*H*.77,Math.round(w/4)*4,H*.77/34+1);}});x.globalAlpha=1;
  if(win){const op=sxE((e-250)/500);if(op>0){for(let r=6;r>0;r--){x.fillStyle=`rgba(255,190,70,${(.05*op).toFixed(3)})`;x.beginPath();x.arc(cx,cy,r*28*op,0,7);x.fill();}x.globalCompositeOperation="source-over";for(let i=0;i<16;i++){const a=i/16*6.283+t/7000,l=(i%2?74:104)*op,C=EP_RG[(i>>1)%4];for(let j=0;j<12;j++){const v=j/12,r=(58+v*l)*op,w=Math.max(4,Math.round((Math.sin((1-v)*2.4)*11+3)/4)*4);x.fillStyle=i%2?C[0]:v>.8?"#fff6cf":v>.4?"#ffc83a":"#e08a1c";x.fillRect(Math.round((cx+Math.cos(a+v*.22)*r-w/2)/4)*4,Math.round((cy+Math.sin(a+v*.22)*r-w/2)/4)*4,w,w);}}ffRing(x,cx,cy,58*op,58*op,"#ffe48a",8);ffPic(x,"crown",cx,cy+Math.sin(t/400)*4,Math.max(1,Math.round(7*op)));}x.globalCompositeOperation="source-over";x.globalAlpha=k;lgConf(x,t,W,H,["#ffd34a","#1f9d57","#d42a3a","#2f6fe0","#ffffff"]);x.globalAlpha=1;}};
 
+/* ================= v1.91.622 (Man, 31 Dec 2026, 12:22): "I don't really get the sponsors: what do we have to do? Can the game guide a bit more?" =================
+   A deal with a condition now always says the same four things: what to do, how far we are, when they pay, and a button to the page where it is done.
+   Shown on the sponsor board, on her own page, in the warning letters, and by Kru Daeng on the home page when pay day is near and it is not done. Nothing about money, weeks or conditions is changed. */
+const SPG_LEFT=(G,d)=>Math.max(0,(d.abs||0)+4-gameWeek(G)); /* 0 = they pay at the end of this week */
+const spgWhen=n=>n<=0?"จ่ายสิ้นสัปดาห์นี้":`อีก ${n} สัปดาห์ถึงวันจ่าย`;
+/* t what to do · s the same in a few words · have/of · go: where the button leads */
+function spgCamp(G,d){const D=SPB[d.k];if(!D||D.need==null)return null;const n=spbRec(G).n-(d.n0||0),o={left:SPG_LEFT(G,d),miss:d.miss||0,n:D.n};
+  if(d.k==="energy")return {...o,t:"ทำคลิป ไลฟ์ หรือรับสื่อ 1 ครั้ง",s:"รอคลิปหรือไลฟ์ 1 ครั้ง",have:(G.spMedia||-99)>d.abs?1:0,of:1,go:"media"};
+  if(d.k==="sportswear")return {...o,t:"แต่งค่ายให้สวยถึง 7",s:"รอค่ายสวยถึง 7",have:Math.floor(bty(G)),of:7,go:"decor"};
+  if(d.k==="hotel")return {...o,t:"ไปทริปภาค 1 ครั้ง",s:"รอทริปภาค 1 ครั้ง",have:D.ok(G,d)?1:0,of:1,go:"region"};
+  return {...o,t:"ชกให้ครบ 3 ไฟต์ นับทุกคนในค่าย",s:`ต้องชกอีก ${Math.max(0,3-n)} ไฟต์`,have:n,of:3,go:"fights"};}
+function spgOwn(G,f,d){const D=PSP[d.k];if(!D||D.need==null)return null;const r=fRec(f),o={left:SPG_LEFT(G,d),miss:d.miss||0,n:D.n,who:f.id};
+  if(d.k==="coffee"){let k=0;for(const x of f.form||[]){if(x!=="L")break;k++;}return k<2?null:{...o,t:`${f.name}แพ้มา ${k} ไฟต์ติด ต้องชนะไฟต์หน้า`,s:"ต้องชนะไฟต์หน้า",have:0,of:1,go:"fights"};}
+  if(d.k==="condo")return {...o,t:`${f.name}ต้องชนะ 1 ไฟต์`,s:"ต้องชนะ 1 ไฟต์",have:r.w-(d.w0||0),of:1,go:"fights"};
+  return {...o,t:`${f.name}ต้องขึ้นชก 1 ไฟต์`,s:"ต้องขึ้นชก 1 ไฟต์",have:r.n-(d.n0||0),of:1,go:"fights"};}
+const spgDone=N=>!!N&&N.have>=N.of,spgBad=N=>!!N&&N.have<N.of;
+const SPG_GO={media:"เลือกกิจกรรมค่าย",decor:"ไปแต่งค่าย",region:"ดูทริปภาค",fights:"ไปหาไฟต์"};
+function spgRow(N){if(!N)return "";const ok=spgDone(N),h=Math.max(0,Math.min(N.of,N.have));
+  return `<div class="spgd ${ok?"ok":N.miss||N.left<=1?"hot":""}"><div class="spgd-t"><small>${ok?"ทำครบแล้ว":N.miss?"ครั้งสุดท้ายก่อนถอนสัญญา":"ต้องทำก่อนวันจ่าย"}</small><b>${esc(N.t)}</b></div><b class="spgd-n num">${h}/${N.of}</b><i class="spgd-b"><i style="width:${Math.round(h/N.of*100)}%"></i></i><div class="spgd-f"><em>${spgWhen(N.left)}</em>${ok?"":`<button class="btn sm gold" data-act="spggo" data-v="${N.go}">${SPG_GO[N.go]} ▸</button>`}</div></div>`;}
+/* every deal of the camp that still wants something, the nearest pay day first */
+function spgOpen(G){if(!G||G.casual||!G.spb)return [];const S=spbState(G),L=(S.deals||[]).map(d=>spgCamp(G,d)),P=S.pd||{};for(const id in P){const f=G.F[id];if(f&&f.camp==="player")L.push(spgOwn(G,f,P[id]));}return L.filter(spgBad).sort((a,b)=>a.left-b.left||b.miss-a.miss);}
+ACT.spggo=d=>{UI.modal=null;const v=d.v;if(v==="media"){UI.tab="home";render();ACT.campacts({});return;}if(v==="decor"){ACT.tab({v:"camp",sub:"decor"});return;}if(v==="region"&&typeof ACT.rgtravel==="function"&&G.region){ACT.rgtravel({});return;}ACT.tab({v:"fights"});};
+/* Kru Daeng says it when there is still time to do it */
+{const _c=coachTips;coachTips=function(){const T=_c.apply(this,arguments);try{const N=spgOpen(G)[0];if(N&&(coachOn()||arguments[0])&&(N.left<=1||N.miss)){const sh=(N.n.match(/"(.+?)"/)||[0,N.n])[1],who=N.who?G.F[N.who].name:"";T.push({p:N.left<=1?8.5:8,s:`สปอนเซอร์${who?`ของ${who}`:sh} ${N.s}`,t:`สปอนเซอร์ ${N.n}${who?` ของ${who}`:""} ${spgWhen(N.left)} ${N.t} ไม่งั้นรอบนี้ไม่จ่าย`,act:{k:"spggo",v:N.go,label:"ไปทำ"}});T.sort((a,b)=>b.p-a.p);}}catch(e){console.warn("sponsor tip",e);}return T;};}
+/* a warning letter shows the same line, live; letters sent before this version find their deal by the name of the sender */
+{const _l=letterHTML;letterHTML=function(m){const h=_l.apply(this,arguments);if(!m||m.kind!=="spb"||m.psp||!/^เตือน/.test(m.title||""))return h;const S=spbState(G);let N=null;if(m.who){const d=(S.pd||{})[m.who],f=G.F[m.who];if(d&&f&&PSP[d.k]&&PSP[d.k].n===m.from)N=spgOwn(G,f,d);}else{const d=(S.deals||[]).find(d=>SPB[d.k]&&SPB[d.k].n===m.from);if(d)N=spgCamp(G,d);}
+  if(!N)return h;const b=`<p>${esc(m.body)}</p>`,nb=m.sg?b:`<p>รอบที่แล้วยังทำไม่ครบ ถ้ารอบหน้ายังไม่ครบ เราขอถอนสัญญา</p>`;return h.replace(b,()=>nb+spgRow(N)).replace(/<button class="btn primary" data-act="spopen">[^<]*<\/button>/,"");};}
+{const _t=ACT.tipact;ACT.tipact=function(d){return d.k==="spggo"?ACT.spggo(d):_t.apply(this,arguments);};}
+
+/* ================= v1.91.622 (Man, 31 Dec 2026, 12:22): "make the Death Match page look and move like a real event, with a beautiful effect when someone moves up" =================
+   One stage for every eight-woman knockout (Death Match, belt tournaments, the quick-mode qualifiers). The two halves of the draw face each other and the champion's place is in the middle:
+   four faces, then [semi, final, semi] on one line, the trophy, and the same again mirrored. On a wide screen the stage lies on its side.
+   When somebody has just won: the loser goes grey, the line lights up in the winner's colour and her picture rides along it into the next place, lands with sparks; the champion lands in the middle under the lights.
+   Only what is new since the page was last open is played, one tap on the stage skips it, and with "reduce motion" nothing moves. No rule, draw or result is touched here. */
+const BRK={cur:null};
+const brkWide=()=>innerWidth>innerHeight*1.15;
+/* places in per cent of the stage: round 0-3, place 0-7 (upright; on its side x and y change over) */
+const BRK_P=[[[12.5,13],[37.5,13],[62.5,13],[87.5,13],[12.5,87],[37.5,87],[62.5,87],[87.5,87]],[[25,33],[75,33],[25,67],[75,67]],[[50,33],[50,67]],[[50,50]]];
+const BRK_W=[[[17,12.5],[17,37.5],[17,62.5],[17,87.5],[83,12.5],[83,37.5],[83,62.5],[83,87.5]],[[32,25],[32,75],[68,25],[68,75]],[[32,50],[68,50]],[[50,50]]];
+const brkAt=(r,i,w)=>(w?BRK_W:BRK_P)[r][i];
+/* the way from a place to the next one, corner by corner */
+function brkPath(r,i,w,W,H){const a=brkAt(r,i,w),b=brkAt(r+1,i>>1,w),P=p=>[p[0]*W/100,p[1]*H/100],A=P(a),B=P(b);if(r)return [A,B];
+  if(w){const m=A[0]+(B[0]-A[0])*.62;return [A,[m,A[1]],[m,B[1]],B];}const m=A[1]+(B[1]-A[1])*.56;return [A,[A[0],m],[B[0],m],B];}
+const brkLen=L=>{let s=0;for(let i=1;i<L.length;i++)s+=Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]);return s;};
+function brkOn(L,u){let d=brkLen(L)*u;for(let i=1;i<L.length;i++){const k=Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]);if(d<=k||i===L.length-1){const q=k?Math.min(1,d/k):1;return [L[i-1][0]+(L[i][0]-L[i-1][0])*q,L[i-1][1]+(L[i][1]-L[i-1][1])*q];}d-=k;}return L[0];}
+const brkE=u=>u<=0?0:u>=1?1:u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+const brkCol=id=>{const f=G.F[id];return f&&/^#[0-9a-f]{6}$/i.test(f.color||"")?f.color:"#ffd34a";};
+const brkPlace=(D,r,id)=>r?D.w[r-1].indexOf(id):D.slots.indexOf(id);
+/* a face for everybody: painted portrait for the known girls, the head of her own sprite for the others */
+const brkFace=f=>f.canon||f.id==="pailin"?`<img src="${faceSrc(f.id,"happy")}" alt="">`:`<canvas width="112" height="112" data-brkf="${f.id}"></canvas>`;
+function brkHTML(D,o){const w=brkWide(),mine=o.mine||dmMine,rm=JUICE_RM(),key=[o.k,D.absWeek!=null?D.absWeek:D.wk,D.slots.join()].join(":");
+  const S=UI.brk&&UI.brk.key===key?UI.brk:(UI.brk={key,s:{},first:1}),L=r=>r?D.w[r-1]:D.slots,nx=dmNextMatch()||[];
+  /* what is new, in the order it is told */
+  const ev=[];let t=S.first&&!D.w[0].length?1150:380;for(let r=1;r<4;r++)(D.w[r-1]||[]).forEach((id,i)=>{if(!G.F[id]||S.s[r+":"+id])return;const me=mine(id),d=r===3?1000:me?720:460;ev.push({r,i,id,me,t0:t,d,from:brkPlace(D,r-1,id)});t+=r===3?d:me?d*.8:260;});
+  const last=ev[ev.length-1],end=rm?0:ev.length?last.t0+last.d+(last.r===3?700:250):S.first?1150:0,evOf=(r,id)=>ev.find(e=>e.r===r&&e.id===id);
+  const lost=(id,r)=>{const src=L(r),i=src.indexOf(id);return r<3&&i>=0&&(D.w[r]||[]).length*2>i&&!(D.w[r]||[]).includes(id);};
+  const node=(r,i)=>{const id=L(r)[i],f=id&&G.F[id],p=brkAt(r,i,w),st=`left:${p[0]}%;top:${p[1]}%;`;
+    const pair=r<3&&nx.length&&r===D.r+1&&i===D.w[D.r].length,hole=`<div class="brk-n r${r} tbd${pair?" vs":""}" style="${st}">${pair?"<b>VS</b>":""}</div>`;
+    if(!f)return hole;
+    const e=evOf(r,id),lo=lost(id,r),le=lo&&evOf(r+1,L(r)[i^1]),me=mine(id),on=!D.done&&nx.includes(id)&&r===D.r;
+    return (e&&!rm&&r<3?hole:"")+`<div class="brk-n r${r}${me?" me":""}${lo?" out":""}${on?" on":""}${r===3?" champ":""}${e&&!rm?" fly":""}${S.first&&!r?" drop":""}" data-r="${r}" data-i="${i}" style="${st}--c:${brkCol(id)};--ld:${le&&!rm?le.t0:0}ms;--dd:${i*85}ms"><span>${brkFace(f)}</span>${r===0||r===3?`<b>${esc((f.canon?f.name:String(f.name).split(" ")[0])+(id===o.crown?" ♛":""))}</b>`:""}${e&&me&&r<3&&!rm?`<i class="brk-ok" style="--d:${e.t0+e.d}ms">ผ่าน!</i>`:""}</div>`;};
+  BRK.next={D,S,ev,end,w,mine,key,nx:nx.slice(),rm,first:S.first&&!rm};setTimeout(brkBind,0);
+  return `<h2 class="brk-h">${o.title}</h2><p class="meta brk-m">${o.sub}</p><div class="brk${w?" wide":""}${D.done?" done":""}" data-act="brkskip" style="--bg:url(${ASSET}${o.bg})"><canvas class="brk-c"></canvas>${[0,1,2,3].map(r=>Array.from({length:[8,4,2,1][r]},(_,i)=>node(r,i)).join("")).join("")}<canvas class="brk-c top"></canvas></div><div class="brk-f${end?" wait":""}" style="--d:${Math.max(0,end-250)}ms">${o.foot}</div>`;}
+/* a trophy, 15×17 cells */
+const BRK_CUP=["...ooooooooo...",".oooyywwyyyooo.","oyoyywyyyyyoyoo","oyoyywyyyydoyo.","oyoyywyyyydoyo.",".oyoywyyydoyo..","..oooyyydooo...","....oyyydo.....",".....oydo......","......oyo......","......oyo......",".....oyydo.....","....ooooooo....","...obbbbbbbo...","...obrrrrrbo...","...obbbbbbbo...","...ooooooooo..."];
+const BRK_CC={o:"#3a1d06",y:"#ffc936",w:"#fff6cf",d:"#d98a16",b:"#5a2a3a",r:"#e23b4e"};
+function brkBind(){const N=BRK.next,box=document.querySelector(".modal .brk");if(!N||!box)return;BRK.next=null;const S=N.S,cvs=box.querySelectorAll(".brk-c"),W=box.clientWidth,H=box.clientHeight,q=2,cw=Math.ceil(W/q),ch=Math.ceil(H/q),X=[...cvs].map(c=>{c.width=cw;c.height=ch;return c.getContext("2d");});
+  const T={N,box,W,H,q,X,t0:performance.now(),sp:[],hit:{},over:!N.end,N0:0};BRK.cur=T;S.first=0;N.ev.forEach(e=>S.s[e.r+":"+e.id]=1);
+  for(const e of N.ev){e.path=brkPath(e.r-1,e.from,N.w,W,H);e.el=box.querySelector(`.brk-n[data-r="${e.r}"][data-i="${e.i}"]`);
+    if(N.rm||!e.el||!e.el.animate)continue;const B=e.path[e.path.length-1],K=[];for(let k=0;k<=16;k++){const u=k/16,p=brkOn(e.path,brkE(u));K.push({transform:`translate(calc(-50% + ${(p[0]-B[0]).toFixed(1)}px),calc(-50% + ${(p[1]-B[1]).toFixed(1)}px)) scale(${(e.r===3?.62+.38*u:1+.16*Math.sin(u*Math.PI)).toFixed(3)})`});}
+    e.an=e.el.animate(K,{duration:e.d,delay:e.t0,fill:"backwards"});e.vis=e.el.animate([{opacity:0},{opacity:0}],{duration:e.t0,fill:"none"});}
+  if(!N.rm)N.ev.forEach(e=>{const s=e.from!=null&&box.querySelector(`.brk-n[data-r="${e.r-1}"][data-i="${e.from}"]`);if(s&&s.animate)s.animate([{filter:"brightness(1)"},{filter:"brightness(2.1)",offset:.35},{filter:"brightness(1)"}],{duration:420,delay:Math.max(0,e.t0-260)});});
+  let lt=0,n=0;const fn=t=>{if(!box.isConnected){LOOPS.delete(fn);if(BRK.cur===T)BRK.cur=null;return;}if(t-lt<30)return;lt=t;brkPaint(T,performance.now()-T.t0,t);if(!(n++%5))brkFaces(box,t);};LOOPS.add(fn);startLoops();brkFaces(box,0);brkPaint(T,0,0);
+  if(N.first)for(let i=0;i<8;i+=2)setTimeout(()=>{if(box.isConnected&&!T.over)try{AU.sfx("pop");}catch(e){}},120+i*85);}
+function brkFaces(box,t){box.querySelectorAll("canvas[data-brkf]").forEach(c=>{const f=G.F[c.dataset.brkf];if(!f)return;const x=c.getContext("2d"),h=c.width*2.35;x.clearRect(0,0,c.width,c.height);x.imageSmoothingEnabled=false;try{drawFrame(x,sheetFor(f),ROW.idle,Math.floor(t/300)%4,c.width*.5,c.height*.08+h*.86,h,false);}catch(e){}});}
+/* everything still running is finished at once */
+function brkSkip(){const T=BRK.cur;if(!T||T.over)return false;T.t0-=T.N.end;T.over=1;T.box.querySelectorAll(".brk-n").forEach(n=>{if(n.getAnimations)n.getAnimations({subtree:true}).forEach(a=>{try{a.finish();}catch(e){}});});const f=T.box.nextElementSibling;if(f)f.classList.remove("wait");return true;}
+ACT.brkskip=()=>{brkSkip();};
+function brkBurst(T,x,y,c,n,k){for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.5,v=(26+Math.random()*52)*k;T.sp.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-14*k,l:.45+Math.random()*.4,m:0,c:i%3?c:"#fff6cf",g:70});}T.ring=(T.ring||[]).concat([{x,y,c,m:0,k}]);}
+function brkPaint(T,ms,t){const {N,X,q,W,H}=T,x=X[0],y=X[1],cw=x.canvas.width,ch=x.canvas.height,D=N.D,dt=Math.min(.06,Math.max(0,(ms-(T.pm||0))/1000));T.pm=ms;x.clearRect(0,0,cw,ch);y.clearRect(0,0,cw,ch);if(ms>=N.end)T.over=1;
+  const champ=D.w[2][0],ce=N.ev.find(e=>e.r===3),cu=champ?ce&&!N.rm?Math.max(0,Math.min(1,(ms-ce.t0-ce.d*.8)/500)):1:0,cx=cw/2,cy=ch/2,rm=N.rm;
+  /* the lights over the middle */
+  x.globalCompositeOperation="lighter";const beam=(bx,sw,a,c)=>{const g=x.createLinearGradient(bx,0,cx,cy);g.addColorStop(0,c+Math.round(a*255).toString(16).padStart(2,"0"));g.addColorStop(1,c+"00");x.fillStyle=g;x.beginPath();x.moveTo(bx-3,-2);x.lineTo(bx+3,-2);x.lineTo(cx+sw+22,cy+26);x.lineTo(cx+sw-22,cy+26);x.fill();};
+  const sway=rm?0:Math.sin(t/1700)*9;beam(cw*.22,sway,.3+cu*.25,"#7a5cff");beam(cw*.78,-sway,.3+cu*.25,"#ff4f7a");beam(cw*.5,0,.2+cu*.35,"#ffd34a");x.globalCompositeOperation="source-over";
+  if(cu>0){const n=14,R=Math.max(cw,ch)*.62*brkE(cu);x.save();x.translate(cx,cy);x.rotate(rm?0:t/5200);for(let i=0;i<n;i++){x.rotate(Math.PI*2/n);const g=x.createLinearGradient(0,0,0,-R);g.addColorStop(0,"rgba(255,211,74,.42)");g.addColorStop(1,"rgba(255,211,74,0)");x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.lineTo(-R*.09,-R);x.lineTo(R*.09,-R);x.fill();}x.restore();}
+  /* lines: the draw first, then what has been won */
+  const seg=(L,u,c,wd)=>{x.strokeStyle=c;x.lineWidth=wd;x.lineJoin="miter";x.lineCap="square";x.beginPath();let d=brkLen(L)*u;x.moveTo(L[0][0]/q,L[0][1]/q);for(let i=1;i<L.length&&d>0;i++){const k=Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]),z=k?Math.min(1,d/k):1;x.lineTo((L[i-1][0]+(L[i][0]-L[i-1][0])*z)/q,(L[i-1][1]+(L[i][1]-L[i-1][1])*z)/q);d-=k;}x.stroke();};
+  const P=T.P||(T.P=[8,4,2].map((n,r)=>Array.from({length:n},(_,i)=>brkPath(r,i,N.w,W,H)))),iu=N.first?brkE(Math.max(0,Math.min(1,(ms-520)/560))):1;
+  if(iu>0){P.forEach(R=>R.forEach(L=>seg(L,iu,"#07040f",5)));P.forEach(R=>R.forEach(L=>seg(L,iu,"#54457f",2)));}
+  /* the bout that comes next breathes */
+  if(!D.done&&N.nx.length&&T.over){const a=rm?.6:.35+.35*Math.sin(t/260);for(const id of N.nx){const i=brkPlace(D,D.r,id);if(i<0)continue;x.globalAlpha=a;seg(P[D.r][i],1,"#ffd34a",2);x.globalAlpha=1;}}
+  const won=[];for(let r=0;r<3;r++)(D.w[r]||[]).forEach((id,m)=>{const i=brkPlace(D,r,id);if(i<0||!G.F[id])return;const e=N.ev.find(v=>v.r===r+1&&v.id===id),u=e&&!rm?brkE((ms-e.t0)/e.d):1;if(u<=0)return;won.push({L:P[r][i],u,e,id,me:N.mine(id),out:r<2&&D.w[r+1].length*2>m&&!D.w[r+1].includes(id)});});
+  won.sort((a,b)=>(a.me?1:0)-(b.me?1:0));for(const o of won){const c=o.me?"#ffc22e":brkCol(o.id);x.globalAlpha=o.out&&!o.me?.45:1;seg(o.L,o.u,"#07040f",7);seg(o.L,o.u,c,4);seg(o.L,o.u,o.me?"#fff3b8":"#ffffff",1);x.globalAlpha=1;
+    if(o.u<1&&!T.over){const p=brkOn(o.L,o.u),k=o.me||o.e.r===3?3:1;for(let i=0;i<k;i++)T.sp.push({x:p[0]/q+(Math.random()-.5)*10,y:p[1]/q+(Math.random()-.5)*10,vx:(Math.random()-.5)*16,vy:(Math.random()-.5)*16,l:.4+Math.random()*.3,m:0,c:Math.random()<.4?"#fff6cf":c,g:14});}
+    /* a light keeps running along our own road */
+    else if(o.me&&!rm&&!o.out){const u=(t/1500+o.L[0][0]*.01)%1,p=brkOn(o.L,u);x.fillStyle="#fff";x.fillRect(Math.round(p[0]/q)-1,Math.round(p[1]/q)-1,3,3);}}
+  /* landings */
+  for(const e of N.ev){if(T.hit[e.r+e.id]||ms<e.t0+e.d*.93)continue;T.hit[e.r+e.id]=1;if(rm||ms>e.t0+e.d+400)continue;const p=e.path[e.path.length-1],c=e.me?"#ffc22e":brkCol(e.id);brkBurst(T,p[0]/q,p[1]/q,c,e.r===3?46:e.me?26:12,e.r===3?1.7:e.me?1.15:.7);
+    if(e.r===3)for(let i=0;i<(e.me?90:36);i++)T.sp.push({x:Math.random()*cw,y:-Math.random()*50,vx:(Math.random()-.5)*14,vy:28+Math.random()*34,l:2.2+Math.random()*1.4,m:0,c:["#ffd34a","#ff5f7f","#5fd0ff","#7be08a","#fff"][i%5],g:4,cf:1});
+    if(!T.over||e.r===3){T.box.classList.remove("hit","hit2");void T.box.offsetWidth;T.box.classList.add(e.me||e.r===3?"hit":"hit2");}
+    try{AU.sfx(e.r===3&&e.me?"champ":e.me||e.r===3?"kd":"pop");}catch(z){}if(e.me&&typeof buzz==="function")buzz(e.r===3?[40,60,40]:[25]);}
+  if(T.ring)T.ring=T.ring.filter(r=>{r.m+=dt*2.6;if(r.m>=1)return false;y.globalAlpha=1-r.m;y.strokeStyle=r.c;y.lineWidth=3*(1-r.m)+1;y.beginPath();y.arc(r.x,r.y,(12+44*r.m)*r.k*.8,0,7);y.stroke();y.globalAlpha=1;return true;});
+  /* the trophy waits in the middle until somebody takes its place */
+  if(cu<=0||cu<1&&ce&&ms<ce.t0+ce.d*.7){const s=2,bx=Math.round(cx-15*s/2),by=Math.round(cy-17*s/2+(rm?0:Math.sin(t/520)*1.5));x.fillStyle="rgba(7,4,15,.55)";x.beginPath();x.ellipse(cx,cy+18,20,5,0,0,7);x.fill();BRK_CUP.forEach((l,j)=>{for(let i=0;i<15;i++){const c=BRK_CC[l[i]];if(c){x.fillStyle=c;x.fillRect(bx+i*s,by+j*s,s,s);}}});
+    if(!rm){const k=(t%2600)/2600;if(k<.16){const g=k/.16,sx=cx+8,sy=by+6,z=Math.round(6*Math.sin(g*Math.PI));x.fillStyle="#fff";x.fillRect(sx-z,sy,z*2+1,1);x.fillRect(sx,sy-z,1,z*2+1);}}}
+  T.sp=T.sp.filter(s=>{s.m+=dt;if(s.m>=s.l)return false;s.vy+=s.g*dt;s.x+=s.vx*dt+(s.cf?Math.sin(s.m*7+s.vx)*.4:0);s.y+=s.vy*dt;const k=1-s.m/s.l,z=s.cf?2:k>.5?2:1;y.globalAlpha=Math.min(1,k*2);y.fillStyle=s.c;y.fillRect(Math.round(s.x),Math.round(s.y),z,s.cf&&Math.sin(s.m*9)>0?1:z);y.globalAlpha=1;return true;});}
+if(typeof window!=="undefined")window.addEventListener("resize",()=>{if(UI.modal&&UI.modal.type==="dm"&&document.querySelector(".modal .brk")){clearTimeout(BRK.rz);BRK.rz=setTimeout(()=>{if(UI.modal&&UI.modal.type==="dm"&&!UI.fight)render();},160);}});
+
 </script>
 <script>
 (function(){
 /* v1.87: Thai code ships inside index.html; English code (en.js) and the dictionary (i18n.js) load only when needed */
-var B="f9c085c9ba";
+var B="d0be656a1b";
 var L="";try{L=localStorage.getItem("mtm_lang")||"";}catch(e){}
 try{var h=(location.hash||"").match(/lang=(th|en|ja|zh)/);if(h)L=h[1];}catch(e){}
 if(L!=="th"&&L!=="en"&&L!=="ja"&&L!=="zh")L="th";

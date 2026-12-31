@@ -31,7 +31,15 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
   // play a 1-sample buffer to unlock, and ask Safari to ignore the silent switch for game audio
   /* v1.91.617 (Man, 31 Dec 2026, 01:44: "the music does not have to play all the time; it is enough that it is there when I come back to the screen"): leaving the game stops every sound at once, coming back picks the song up where it was */
   away(h){const c=this.ctx;if(!c)return;if(h||document.hidden){this.out=1;try{const p=c.suspend();if(p&&p.catch)p.catch(()=>{});}catch(e){}return;}
-    this.out=0;this.resume();let n=0;const k=()=>{if(this.out||c.state==="running"||++n>10)return;this.resume();setTimeout(k,250);};setTimeout(k,250);},
+    this.out=0;this.wk=1;this.ct=null;this.resume();this.wake();},
+  /* v1.91.622 (Man, 31 Dec 12:30: "I switch windows and the music does not come back"): an iPhone may say "running" while the clock of the sound stands still, or refuse to resume until the screen is touched.
+     So coming back is only over when the clock really moves: ask again, then stop and start it, and if a touch still brings nothing the sound is built anew and the same song starts. */
+  wake(g){const c=this.ctx;if(!c||this.out||document.hidden)return;clearTimeout(this.wT);const t=c.currentTime,live=c.state==="running"&&this.ct!=null&&t>this.ct+.004;this.ct=t;if(live){this.wk=0;if(this.playing&&this.next<t)this.next=t+.05;return;}
+    const n=this.wk=(this.wk||0)+1,q=p=>{if(p&&p.catch)p.catch(()=>{});return p;};if(g&&n>6&&this.renew())return;
+    try{if(c.state!=="running")q(c.resume());else if(n>3&&n%3===1){const p=q(c.suspend());if(p&&p.then)p.then(()=>{if(!this.out)q(c.resume());}).catch(()=>{});}}catch(e){}
+    if(n<30)this.wT=setTimeout(()=>this.wake(),n<5?180:450);},
+  renew(){const old=this.ctx,was=this.playing,mode=this.mode;if(!old||this.rnAt&&Date.now()-this.rnAt<4000)return false;this.rnAt=Date.now();try{clearInterval(this.timer);this.playing=false;this.trk=this.trkHot=this.trkBase=null;this.trkMode=null;if(typeof SC!=="undefined"){SC.deck=null;SC.on=false;SC.cur=null;}}catch(e){}
+    this.ctx=null;this.unlocked=false;if(!this.init()){this.ctx=old;return false;}try{const p=old.close();if(p&&p.catch)p.catch(()=>{});}catch(e){}this.wk=1;this.ct=null;this.resume();if(was&&typeof SETTINGS!=="undefined"&&SETTINGS.music)this.startMusic(mode||"hub");try{window.MTM_STATS&&MTM_STATS.track("audio_renew",{});}catch(e){}this.wT=setTimeout(()=>this.wake(),200);return true;},
   resume(){if(!this.init())return;if(this.out&&document.hidden)return;this.out=0;const c=this.ctx;try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}
     if(c.state!=="running"){const p=c.resume();if(p&&p.catch)p.catch(()=>{});}
     if(!this.unlocked){try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0);this.unlocked=true;}catch(e){}}
@@ -140,7 +148,7 @@ const AU={ctx:null,master:null,music:null,sfxBus:null,crowdG:null,timer:null,ste
     this.crowdG.gain.setTargetAtTime(this.muted||mode!=="fight"?0:.03,this.ctx.currentTime,.5);
     if(this.playing)return;this.playing=true;this.step=0;this.next=this.ctx.currentTime+.1;
     this.timer=setInterval(()=>this.sched(),25);},
-  watch(){if(!this.ctx||!this.playing)return;if(this.ctx.state!=="running")this.resume();if(this.next<this.ctx.currentTime-.2)this.next=this.ctx.currentTime+.05;},
+  watch(){if(!this.ctx||!this.playing)return;if(this.ctx.state!=="running")this.resume();if(!this.wk||this.wk>=30){this.wk=this.wk>=30?20:0;this.wake();}if(this.next<this.ctx.currentTime-.2)this.next=this.ctx.currentTime+.05;},
   stopMusic(){this.playing=false;clearInterval(this.timer);this.trkStop();if(this.crowdG){const g=this.crowdG.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(0,t,.3);}},
   setTempo(b){this.tempo=b;},
   setHeat(h){this.heat=Math.max(0,Math.min(3,h|0));if(this.trkHot)this.trkHeat();},
