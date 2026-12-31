@@ -1,4 +1,4 @@
-/* ================= v1.91.622 (Man, 31 Dec 2026, 12:22): "make the Death Match page look and move like a real event, with a beautiful effect when someone moves up" =================
+/* ================= v1.91.623 (Man, 31 Dec 2026, 12:22): "make the Death Match page look and move like a real event, with a beautiful effect when someone moves up" =================
    One stage for every eight-woman knockout (Death Match, belt tournaments, the quick-mode qualifiers). The two halves of the draw face each other and the champion's place is in the middle:
    four faces, then [semi, final, semi] on one line, the trophy, and the same again mirrored. On a wide screen the stage lies on its side.
    When somebody has just won: the loser goes grey, the line lights up in the winner's colour and her picture rides along it into the next place, lands with sparks; the champion lands in the middle under the lights.

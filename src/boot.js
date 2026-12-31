@@ -33,7 +33,12 @@ function walk(o,m,split,depth){if(depth>12||!o||typeof o!=="object")return o;
 window.I18N_FIX=function(s){try{if(!s||typeof s!=="object")return s;var from=s._lang||"th";if(from===L)return s;if(!D)return s;
   /* v1.92: every save goes back to Thai first, then to the language being played */
   if(from==="en")walk(s,rev(),false,0);else if(XD[from])walk(s,revX(from),false,0);
-  if(L==="en")walk(s,fwd(),true,0);else if(XD[L])walk(s,XD[L],false,0);s._lang=L;}catch(e){}return s;};
+  if(L==="en")walk(s,fwd(),true,0);else if(XD[L])walk(s,XD[L],false,0);s._lang=L;
+  /* v1.91.621: news lines are written once with names inside, so no dictionary entry matches them. A save that crosses into another language drops the ones still in Thai (village news, off-season news, the rival-camp mood by gym name); they fill up again as the weeks go by */
+  if(L!=="th"){var TH=/[\u0E00-\u0E7F]/,C=s.cl;if(Array.isArray(s.vnews))s.vnews=s.vnews.filter(function(x){return !(x&&typeof x.t==="string"&&TH.test(x.t));});
+    if(Array.isArray(s.lvNews))s.lvNews=s.lvNews.filter(function(x){return typeof x!=="string"||!TH.test(x);});
+    if(C&&typeof C==="object"){["heat","quiet","ally"].forEach(function(k){var o=C[k];if(o&&typeof o==="object")Object.keys(o).forEach(function(g){if(TH.test(g))delete o[g];});});if(C.cut&&TH.test(String(C.cut.gym||"")))delete C.cut;}}
+  }catch(e){}return s;};
 /* a small boot screen while English or the dictionary downloads */
 function veil(t){var v=document.getElementById("mtm-veil");if(!v){v=document.createElement("div");v.id="mtm-veil";
   v.innerHTML='<div class="mv-box"><img src="a/logo.webp" alt="Muay Thai Moe"><div class="mv-bar"><i></i></div><p></p></div>';document.body.appendChild(v);}

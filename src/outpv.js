@@ -1,4 +1,4 @@
-/* ================= v1.91.622 (Man, 31 Dec 2026, 12:27): "show the outfits and their effects where they are won, moving, so people see what they get and want to do the activity" =================
+/* ================= v1.91.623 (Man, 31 Dec 2026, 12:27): "show the outfits and their effects where they are won, moving, so people see what they get and want to do the activity" =================
    A small ring that plays by itself: the outfit on one of our girls, two blows and a critical with its real effect, then again. It is the ring of the bouts itself (FS) drawn into a small canvas, so what is shown is what they get; no video or GIF to load.
    One canvas at a time, about 30 pictures a second, never while a bout is open, nothing at all when no such canvas is on the page. A still picture with "reduce motion".
    opvCv(keys)  the moving picture · ACT.opv  the big one, with the name, the rank and how to win it · a tap on it puts the outfit on somebody else */

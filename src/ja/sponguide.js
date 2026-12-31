@@ -1,4 +1,4 @@
-/* ================= v1.91.622 (Man, 31 Dec 2026, 12:22): "I don't really get the sponsors: what do we have to do? Can the game guide a bit more?" =================
+/* ================= v1.91.623 (Man, 31 Dec 2026, 12:22): "I don't really get the sponsors: what do we have to do? Can the game guide a bit more?" =================
    A deal with a condition now always says the same four things: what to do, how far we are, when they pay, and a button to the page where it is done.
    Shown on the sponsor board, on her own page, in the warning letters, and by Kru Daeng on the home page when pay day is near and it is not done. Nothing about money, weeks or conditions is changed. */
 const SPG_LEFT=(G,d)=>Math.max(0,(d.abs||0)+4-gameWeek(G)); /* 0 = they pay at the end of this week */

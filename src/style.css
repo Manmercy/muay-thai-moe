@@ -7393,3 +7393,6 @@ body:has(#roadtrip) .gt-ov,body:has(.mgame) .gt-ov{display:none!important}
 .opv-l{display:flex;gap:8px;padding:0 14px 14px}.opv-l button{width:66px;height:66px;padding:0;border:0;background:#2a2048;box-shadow:inset 0 0 0 2px #4a3f6b;cursor:pointer}.opv-l button[aria-pressed=true]{background:#43347a;box-shadow:inset 0 0 0 3px #ffd34a}.opv-l canvas{display:block;width:100%;height:100%}
 @media (max-height:480px) and (orientation:landscape){.opv-in{width:min(700px,100%);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.opv-s{height:min(78dvh,300px);grid-row:1/3}.opv-t{align-content:start;padding-top:56px;grid-template-columns:1fr;justify-items:start}}
 .opvt.sm{margin-right:7px}
+
+/* v1.91.621: the coach's advice is taller than a phone — its close button stays in view instead of waiting under the fold */
+.fpop-in>.btn.primary[data-act="chint"]{position:sticky;bottom:0;z-index:2;box-shadow:0 -12px 10px -2px var(--surface),0 16px 0 var(--surface)}
