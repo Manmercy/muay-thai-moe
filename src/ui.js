@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.621";
+const VERSION="1.91.622";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1644,7 +1644,7 @@ function souvBagHTML(){const S=G.souv||{},L=SOUV_IDS.filter(k=>S[k]>0);
   return `<section class="px card cpane on"><h3>กระเป๋าของฝาก</h3><p class="meta">ซื้อได้ที่ร้านของฝากตอนไปทริปต่างจังหวัด (เมนูคืนที่โรงแรม หรือก่อนขึ้นรถกลับ) · มอบได้คนละ 1 ชิ้นต่อสัปดาห์ รวมกับของขวัญ</p>
     ${L.length?`<div class="souvbag">${L.map(k=>`<div class="sv-item">${typeof svPic==="function"?svPic(k,2):""}<span><b>${esc(GIFTS[k].name)}</b><small>${GIFTS[k].pv&&typeof ROAD_DEST!=="undefined"&&ROAD_DEST[GIFTS[k].pv]?`ของขึ้นชื่อ${esc(ROAD_DEST[GIFTS[k].pv].name)}`:`ของฝาก${SOUV_RN[GIFTS[k].souv]}`} · มี ${S[k]} ชิ้น</small></span><button class="btn sm gold" data-act="souvpick" data-v="${k}">มอบให้… ▸</button></div>`).join("")}</div>`:`<p class="meta">กระเป๋ายังว่าง</p>`}</section>`;}
 function souvGiveHTML(k){const it=GIFTS[k];if(!it)return "";const L=roster(G).filter(f=>GIFT_LINES[f.id]&&!isAway(G,f.id));
-  return `<h2>มอบ${esc(it.name)}ให้ใคร?</h2><div class="sv-who">${L.map(f=>{const hd=(f.giftC||{})[k],cd=hd||f.giftWeek===gameWeek(G);return `<button class="sv-pc" data-act="give" data-id="${f.id}" data-v="${k}" ${cd?"disabled":""}>${faceImg(f,"sm")}<b>${esc(f.name)}</b><small>${hd?"เคยได้ชิ้นนี้แล้ว":cd?"ให้ของไปแล้วสัปดาห์นี้":`♥Lv.${heartLv(f)}`}</small></button>`;}).join("")}</div>
+  return `<h2>มอบ${esc(it.name)}ให้ใคร?</h2><div class="sv-who">${L.map(f=>{const hd=(f.giftC||{})[k],cd=hd||f.giftWeek===gameWeek(G);return `<button class="sv-pc" data-act="give" data-id="${f.id}" data-v="${k}" ${cd?"disabled":""}>${faceImg(f,"sm")}<b>${esc(f.name)}</b><small>${hd?"เคยได้ชิ้นนี้แล้ว":cd?"ให้ของไปแล้วสัปดาห์นี้":`♥Lv.${heartLv(f).lv}`}</small></button>`;}).join("")}</div>
     <div class="mfoot"><button class="btn" data-act="closeModal">ไว้ก่อน</button></div>`;}
 /* v1.89.23: souvenirs bought on regional trips — free to give, one gift a week like the rest */
 function souvHTML(id){const S=G.souv||{},L=SOUV_IDS.filter(k=>S[k]>0&&!((G.F[id]||{}).giftC||{})[k]);if(!L.length)return "";

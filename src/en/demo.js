@@ -3,7 +3,12 @@
 /* ---------- the demo ---------- */
 const DEMO_RG={north:{n:"the North",c:"Baibua"},isan:{n:"Isan",c:"Tabtim"},central:{n:"the Central Plains",c:"Alicia"},south:{n:"the South",c:"Chaba"}},DEMO_CASH=80000;
 const demoFace=(i,x="")=>`<i class="dm4" style="background-image:url(${ASSET}rg_four.webp);background-position:${(i*100/3).toFixed(3)}% 0${x}"></i>`;
-function demoSet(r){G.demo={r};G.lvNews=[];/* the save was made in Thai */G.cash=DEMO_CASH;G.region.first=r;for(const id in G.F){const f=G.F[id];if(f.camp==="player"&&!["kati","mali","rin"].includes(id)){f.camp="demo";G.bookings=(G.bookings||[]).filter(b=>b.a!==id&&b.b!==id);G.offers=(G.offers||[]).filter(o=>o.a!==id&&o.b!==id);}}}
+/* v1.91.621: the demo camp's past was written in Thai (the old invitation letter, old result lines, old honours). In another language those lines are dropped instead of shown in Thai */
+function demoClean(){if((window.LANG||"th")==="th")return;const TH=/[\u0E00-\u0E7F]/,bad=x=>typeof x==="string"&&TH.test(x);
+  G.mail=(G.mail||[]).filter(m=>!(bad(m.body)||bad(m.title)));if(G.lastReport&&Array.isArray(G.lastReport.log))G.lastReport.log=G.lastReport.log.filter(x=>!bad(x));
+  for(const k in G.tl||{}){const T=G.tl[k];if(T&&Array.isArray(T.log))T.log=T.log.filter(x=>!bad(x));}for(const h of G.honors||[])if(h&&bad(h.opp))h.opp="";
+  if(G.campRk&&G.campRk.pos)for(const g of Object.keys(G.campRk.pos))if(TH.test(g))delete G.campRk.pos[g];}
+function demoSet(r){G.demo={r};G.lvNews=[];/* the save was made in Thai */try{demoClean();}catch(e){}G.cash=DEMO_CASH;G.region.first=r;for(const id in G.F){const f=G.F[id];if(f.camp==="player"&&!["kati","mali","rin"].includes(id)){f.camp="demo";G.bookings=(G.bookings||[]).filter(b=>b.a!==id&&b.b!==id);G.offers=(G.offers||[]).filter(o=>o.a!==id&&o.b!==id);}}}
 /* two provinces were won before the player arrived; the "first belt" ceremony belongs to a camp's very first one */
 function demoBelts(){const R=G.region,r=G.demo.r;R.belts[r]=R.belts[r]||{};for(const p of RG[r].prov.slice(0,2))R.belts[r][p]=1;(R.ms=R.ms||{}).belt1=1;(R.arrived=R.arrived||{})[r]=R.arrived[r]||gameWeek(G);}
 if(typeof UPG_MODAL!=="undefined"){
