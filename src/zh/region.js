@@ -458,18 +458,18 @@ function rgHallTalk(G,id){const C=(n,f,t,x)=>({n,f,l:"casual",t,...x});
       {t:"那剩下的六十九呢？",nk:1,then:[C("pailin","happy","那部分，我想看看你会怎么做。")]},
       {t:"平板也会算错的",then:[C("pailin","pout","会啊。今年错过两次……两次都是你们拳馆。")]}]})];
   return [];}
-/* tr:1 = kept in the short gala of the try-it camp (trial.js) */
+/* tr:1 with d:1 = kept in the short gala of the try-it camp (demoGala in trial.js); the rest of tr:1 is picked there by region */
 function rgGala(G){if(typeof vidWarm==="function")vidWarm("regional_open");const top=rgTopGirl(G),fah=rgIn(G,"fah"),ploy=rgIn(G,"ploy"),HS={met:{},n:0};return [
- {tr:1,n:"nar",bg:"gala",t:"车子停在曼谷市中心的饭店前，那伽能量饮料的看板有三层楼高，绿金色的那伽盘着身子昂首立在正中央"},
+ {tr:1,d:1,n:"nar",bg:"gala",t:"车子停在曼谷市中心的饭店前，那伽能量饮料的看板有三层楼高，绿金色的那伽盘着身子昂首立在正中央"},
  {n:"nar",t:"跟真人一样大的那伽吉祥物站在门口挥手，每有客人经过，就打两下空拳给人看"},
  {n:"coach",t:"我上次穿西装是孙子剃度的时候……领口勒得要命"},
  ...rgIf(fah,[{n:"fah",f:"flustered",l:"casual",t:"不是说只是宴会吗！为什么大家穿得像去喝喜酒，珐可是穿运动服来的！"}]),
  ...rgIf(fah&&rgIn(G,"kati"),[{n:"kati",f:"happy",l:"casual",t:"我说过了，邀请卡上写着“请着正式服装”……珐说“运动服也很正式”"}]),
  {n:"nar",show:[],t:"宴会厅灯光暗下，长鼓声越来越急，主持人走到舞台中央"},
- {tr:1,n:"npc",who:"主持人",t:"欢迎各位莅临四地区冠军赛，泰国史上第一次！有请那伽能量饮料的董事长，昔日国家的奥运奖牌希望……格立先生！"},
+ {tr:1,d:1,n:"npc",who:"主持人",t:"欢迎各位莅临四地区冠军赛，泰国史上第一次！有请那伽能量饮料的董事长，昔日国家的奥运奖牌希望……格立先生！"},
  {n:"nar",show:[{id:"npc:krerk"}],t:"一位身穿深绿西装、绣着金色那伽的男人走上台，笑容灿烂，然后抬手轻轻止住掌声"},
  {n:"npc",who:"格立先生",t:"奥运是很久以前的事了，今天是年轻拳手们的日子，不是打不动的老人的"},
- {tr:1,n:"npc",who:"格立先生",t:"规则很简单，每个地区四个府，集齐四条府冠军腰带，就有资格挑战地区冠军，打三场，赢两场拿奖杯"},
+ {tr:1,d:1,n:"npc",who:"格立先生",t:"规则很简单，每个地区四个府，集齐四条府冠军腰带，就有资格挑战地区冠军，打三场，赢两场拿奖杯"},
  {tr:1,n:"npc",who:"格立先生",t:"哪家拳馆集齐四座奖杯，就是四地区冠军"},
  {n:"npc",who:"格立先生",t:"收集腰带时的旅费，请各拳馆自行负担，路费贵的行程，主办方会补助一部分。至于奖杯战，那伽能量全额支付……喝那伽，打不完！"},
  {n:"nar",show:[],t:"笑声响遍全场，四盏聚光灯照在舞台上，主持人逐一念出各地区冠军的名字"},

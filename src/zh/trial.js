@@ -18,20 +18,23 @@ function trialNew(r){r=["north","isan","central","south"].includes(r)?r:"north";
     /* v1.91.566: a truck stands in the yard and the first trip can leave this very week — tap it, pick a place, go */
     G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks.vehicle=[...new Set([...(G.decorUnlocks.vehicle||["none"]),"songthaew"])];G.decor={...(G.decor||{}),vehicle:"songthaew"};G.region.nextTripAbs=Math.min(G.region.nextTripAbs||0,((G.season||1)-1)*52+G.week);
     demoSet(r);trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{region:r});}catch(e){}
-    playScene(trialIntro(),()=>{playScene(rgGala(G).filter(s=>s.tr),()=>{G.region.gala=1;G.region.galaDone=1;demoBelts();playScene(demoAfter(),()=>{UI.tab="home";save();AU.startMusic("hub");render();},{bg:"camp",look:"train"});},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
+    playScene(trialIntro(),()=>{playScene(demoGala(),()=>{G.region.gala=1;G.region.galaDone=1;try{rgMeet(G,RG_CID0[G.demo.r],1);}catch(e){}demoBelts();UI.demoGo=0;playScene(demoAfter(),()=>{UI.tab="home";save();AU.startMusic("hub");render();if(UI.demoGo){UI.demoGo=0;ACT.rgtravel({});}},{bg:"camp",look:"train"});},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
   }).catch(e=>{UI.trBusy=0;console.error(e);if(G&&G.trial){G=null;UI.title="menu";}render();toast("无法打开试玩模式，请再试一次");});}
-/* v1.91.553 (Man 26 Dec): a new player waited through 59 lines before the first tap of their own — now about 20; the full gala stays in Story Mode */
+/* v1.91.553 (Man 26 Dec): a new player waited through 59 lines before the first tap of their own; it became 23, the video, and a round of the guests that could not be left before one talk.
+   v1.91.624 (Man 31 Dec, PostHog: two of six left during the gala, one after pressing skip six times): 10 lines and the video, only the champion of the region they picked, no round of the guests.
+   Skip runs once through all three scenes and stops at "shall we go today?", and "let's go" opens the map at once. The full gala stays in Story Mode. */
 const trialIntro=()=>{const D=DEMO_RG[(G.demo||{}).r]||DEMO_RG.north;return [
  {n:"coach",t:`欢迎，经理。我们刚收到四区争霸的邀请。今天先从${D.n}开始`},
- {n:"kati",f:"happy",l:"train",t:"我是卡蒂！拳馆创办人猜爷爷的孙女，我准备好了！"},
- {n:"mali",f:"happy",l:"train",t:"茉莉是茉莉～，全馆最会笑的，踢腿也很厉害哦～"},
- {n:"rin",f:"happy",l:"train",t:"我是琳，每个对手的录像我都看，全部写进黑色笔记本"}];};
+ {n:"kati",f:"happy",l:"train",t:"我是卡蒂！拳馆创办人猜爷爷的孙女，这次茉莉和琳也一起去，我们三个都准备好了！"}];};
+/* d:1 in rgGala = kept here; the champions' lines only for the region of this demo */
+const demoGala=()=>{const cid=RG_CID0[(G.demo||{}).r]||"baibua";return rgGala(G).filter(s=>s.tr&&(s.d||s.vid||s.fx||s.n===cid||(s.show&&s.show[0]&&s.show[0].id===cid)));};
 /* the tournament opens at the gala; two months on the road happen off screen */
 const demoAfter=()=>{const D=DEMO_RG[(G.demo||{}).r]||DEMO_RG.north;return [
  {n:"nar",bg:"camp",t:"两个月后"},
  {n:"coach",t:`我们已经拿到两条腰带，还剩两个府，然后争夺奖杯的对手是${D.c}`},
- {n:"kati",f:"happy",l:"train",t:"我的包已经放上车了！今天就出发吗？"},
- {n:"coach",t:"点击拳馆门口的车，在地图上选府，挑好同行的人，就能出发。"}];};
+ {n:"kati",f:"happy",l:"train",t:"我的包已经放上车了！今天就出发吗？",choice:[
+  {t:"开车去比赛",fx:()=>{UI.demoGo=1;}},
+  {t:"先看看拳馆",then:[{n:"coach",t:"点击拳馆门口的车，在地图上选府，挑好同行的人，就能出发。"}]}]}];};
 if(typeof ACT!=="undefined")Object.assign(ACT,{trialnew:()=>{UI.modal={type:"demopick"};render();},demogo:d=>trialNew(d.v),
  trialcont:()=>{const s0=trialSave();if(!s0)return;const s=safeFix(s0);if(!s){toast("这个存档无法在此版本打开");return;}G=s;G.trial=1;trialEnter();trTrack("trial_continue",{region:(G.demo||{}).r||null});withArt(()=>{AU.startMusic("hub");if(G.ended)UI.ending=endingScene(G);render();});}});
 /* the way out: a row at the top of Settings, only in the trial camp (the game stays saved) */
