@@ -2431,7 +2431,7 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
     const fight=(cb)=>T.local?this.localRun(b,T,cb):typeof rfBout==="function"?rfBout(b,T,cb):openFight(b,cb); /* v1.91.533: the province champion walks in with her own habit */
     if(T.quick&&this.canQuick(G,dest)){this.arrive(G,T,P,null);fight(()=>{const n=P.nights||0;if(n){for(const f of roadRiders(G))f.fatigue=Math.max(0,(f.fatigue||0)-10*n);}
       try{if(RMU.T(AU.mode))AU.startMusic("hub");}catch(e){}G.log=G.log||[];G.log.push(`Back at camp from ${ROAD_DEST[dest].name}${n?` · rested at the hotel ${n} night(s), fatigue −${10*n}`:""}`);save();done();});return;}
-    ROAD.open(dest,{paid:true,plan:P,onArrive:(P2,front)=>{this.arrive(G,T,P2||P,front);window.__rgHotelR=ROAD_DEST[dest].r;const go=()=>this.hotel(b,T,()=>fight(()=>this.night(T,P2||P,1,done))),A=this.firstArrive(G,ROAD_DEST[dest].r,dest),Bp=this.provArrive(G,dest,!!A);T.fa=A?1:0;
+    ROAD.open(dest,{paid:true,plan:P,onArrive:(P2,front)=>{this.arrive(G,T,P2||P,front);window.__rgHotelR=ROAD_DEST[dest].r;const D1=typeof demoFirst==="function"&&demoFirst(),bout=()=>fight(()=>this.night(T,P2||P,1,done)),go=D1?()=>{demoBell(dest);bout();}:()=>this.hotel(b,T,bout),A=this.firstArrive(G,ROAD_DEST[dest].r,dest),Bp=this.provArrive(G,dest,!!A);T.fa=A?1:0;
       const goB=()=>Bp?playScene(Bp,go,{bg:RG_RBG[ROAD_DEST[dest].r],look:"casual"}):go();
       if(A){playScene(A,goB,{bg:"gas_station",look:"casual"});}else goB();}});},
   /* v1.91.121 (Man): off-schedule fight — the call, the choice to go, then bout after bout */
@@ -2458,7 +2458,7 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
         playScene([{n:"nar",t:`${me.name} wins! ${(X.between||[])[i]||""}`,...(typeof foeLost==="function"?foeLost(F.qk):{})}],()=>this.sideBout(T,X,i+1,done),{bg:X.bg,look:"casual"});});},{bg:X.bg,look:"casual"});},
   /* v1.91.114 (Man): the champion meets the camp the first time it reaches each of her belt provinces (after her first-arrival scene, only the province part) */
   provArrive(G,dest,after){const R=G.region,D=ROAD_DEST[dest];if(!R||!D||!RG_PROV[dest])return null;R.provMet=R.provMet||{};if(R.provMet[dest])return null;
-    const cid=RG_CID[D.r];if(R.joined&&R.joined[cid])return null;R.provMet[dest]=1;rgTouch(G,cid);const S=RG_PROV[dest](G,D);return after?S.body:[...S.meet,...S.body];},
+    const cid=RG_CID[D.r];if(R.joined&&R.joined[cid])return null;R.provMet[dest]=1;rgTouch(G,cid);const S=RG_PROV[dest](G,D);if(!after&&typeof demoFirst==="function"&&demoFirst())return S.meet;/* demo.js */return after?S.body:[...S.meet,...S.body];},
   /* v1.91.76 (Man): drive → hotel → "head for the ring" → the bout */
   hotel(b,T,go,again){const D=ROAD_DEST[T.dest],me=G.F[b.a],op=G.F[b.b];if(!me||!op){go();return;}T.planB=!T.local&&op.a&&G.bookings.some(x=>x.id===b.id)?1:0;/* v1.91.582 (Man: "there should be a way to watch the tape and set the plan before the bout"): a trip that leaves the same week never passed the Fights page */
     const girls=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)).sort((a,b2)=>(b2.bond||0)-(a.bond||0)),menu=this.hotelMenu(T,D,girls,1,true);
@@ -9483,13 +9483,13 @@ const RT_GAMES={drive:["Busy road ahead","Dodge what is on the road, grab all th
 Object.assign(ROAD,{
  rtTime(f){const S=this.st;return S.end==="day"?"day":S.end==="dusk"?(f<.55?"day":"dusk"):f<.34?"day":f<.67?"dusk":"night";},
  drive(P,time,wet){const S=this.st,D=P.D,R=G&&G.region,bus=P.car==="none";Object.assign(S,{phase:"drive",plan:P,end:time,time:"day",wet:!!wet,r:D.r,v:64,carX:138,seed:((G&&G.seed)||7)+(G?gameWeek(G):0)*7+D.km,road:rtRoad(P.dest),f:0,dir:1,signAt:null,cash:G?G.cash:0,fuel:1});S.dest=P.dest;
-  const nS=D.km<500?1:2,pool=bus?["food","photo"]:["drive","pump","food","photo"],k0=R?(R.rtN=R.rtN||0):Math.floor(Math.random()*4);S.stops=Array.from({length:nS},(_,i)=>pool[(k0+i)%pool.length]);if(R)R.rtN=k0+nS;
+  const D1=typeof demoFirst==="function"&&demoFirst()/* the demo's first trip: no stops (demo.js) */,nS=D1?0:D.km<500?1:2,pool=bus?["food","photo"]:["drive","pump","food","photo"],k0=R?(R.rtN=R.rtN||0):Math.floor(Math.random()*4);S.stops=Array.from({length:nS},(_,i)=>pool[(k0+i)%pool.length]);if(R)R.rtN=k0+nS;
   /* v1.91.582: one thing happens on the road every trip (rgev.js), somewhere between the games */
-  const K=S.stops.map(g=>({g})),ev=typeof rtEvPick==="function"?rtEvPick(S):null;if(ev)K.splice(Math.floor(Math.random()*(K.length+1)),0,{ev});const nM=K.length;
+  const K=S.stops.map(g=>({g})),ev=!D1&&typeof rtEvPick==="function"?rtEvPick(S):null;if(ev)K.splice(Math.floor(Math.random()*(K.length+1)),0,{ev});const nM=K.length;
   S.marks=K.map((k,i)=>({...k,i:Math.round(S.road.N*(i+1)/(nM+1)),done:0}));
   const used=[],rng=mulberry32(S.seed),pick=a=>a[Math.floor(rng()*a.length)],scn=()=>rtScn(D.r),talk=(f,go)=>go&&rtTalk(S,this.rtTime(f),used,1)||rtTalk(S,this.rtTime(f),used)||[scn()];S.seg=[];
   for(let i=0;i<=nM;i++){const L=[];if(!i){L.push({n:"nar",t:`${roadCarName(P.car)} leaves the gym for ${D.name}`});if(S.opts&&S.opts.sponsor)L.push({n:"nar",t:"NAGA Energy Drink covers travel for camps in a regional title fight"});if(!bus&&S.front&&ROAD_SHOTGUN[S.front]&&R&&!(R.rtSg=R.rtSg||{})[S.front]){R.rtSg[S.front]=1;L.push({n:S.front,t:ROAD_SHOTGUN[S.front]});}}
-    else if(!K[i-1].ev&&(i<nM||rng()<.5))L.push(scn());L.push(...talk((i+.5)/(nM+1),!i));if(i===nM)L.push({n:"nar",t:`Here we are: ${D.name}`,sign:1});S.seg.push(L);}
+    else if(!K[i-1].ev&&(i<nM||rng()<.5))L.push(scn());if(!D1)L.push(...talk((i+.5)/(nM+1),!i));else if(L.length<2)L.push(scn());if(i===nM)L.push({n:"nar",t:`Here we are: ${D.name}`,sign:1});S.seg.push(L);}
   S.lines=S.seg.flat();S.s=0;S.i=0;S.hold=0;S.t0=performance.now();S.lineAt=S.t0;RMU.H=0;RMU.nt=0;try{AU.startMusic&&AU.startMusic("rm_"+S.r);}catch(e){}this.rtDraw();RMK.sfx((ROAD_CAR[P.car]||{}).fuel==="ev"?"rgkeyev":"rgkey");try{RAMB.on(S);}catch(e){}cancelAnimationFrame(this.raf);
   let last=performance.now();const loop=now=>{const S=this.st;if(!S||S.phase!=="drive")return;const dt=Math.min(.05,(now-last)/1000);last=now;this.rtStep(dt,now);if(this.st===S&&S.phase==="drive")this.raf=requestAnimationFrame(loop);};this.raf=requestAnimationFrame(loop);},
  rtDur:l=>Math.min(4300,1250+l.t.length*46),

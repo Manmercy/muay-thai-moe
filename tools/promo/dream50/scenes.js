@@ -1,6 +1,6 @@
 // J(name, beats or seconds, setup, [[at, fn, arg]…], {settle, pv:[seconds to look at], nowipe}) — the film is cut on the beat: 144 a minute, 72 beats = 30 seconds
 module.exports=(J,F)=>{const V=F==='v',B=60/144;
- const PLAY=([k,i,intro,sub,title,dark,rate])=>{const m=DMV[k].m[i];DMX.por=null;for(const q in DM_PC)delete DM_PC[q];if(dark){if(!window.__sil){const im=dmPor(k),c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#0a0416';x.fillRect(0,0,c.width,c.height);c.naturalWidth=c.width;c.naturalHeight=c.height;window.__sil=c;}DMX.por={[k]:window.__sil};}CAP();dmPlay(k,m,{sub:sub||'',title:title==null?m.n:title,mute:1,intro,rate:rate||1,T:intro?4000:0,shot:()=>ST.cv},()=>{});};
+ const PLAY=([k,i,intro,sub,title,dark,rate])=>{const m=DMV[k].m[i];DMX.por=null;for(const q in DM_PC)delete DM_PC[q];if(dark){const d=document.querySelector('.dst');if(d&&!intro)[...d.children].forEach(e=>{if(!e.matches('.dmx,.dmx *')&&!e.querySelector('.dmx'))e.style.visibility='hidden';});DMX.por={[k]:window.__sil};}CAP();dmPlay(k,m,{sub:sub||'',title:title==null?m.n:title,mute:1,intro,rate:rate||1,T:intro?4000:0,shot:()=>ST.cv},()=>{});};
  const strong=()=>{};
  J('run1',6,()=>{ST0(0,0,1);},[[0,h=>{CAP(h);ACT.drrun();},'<small>ถ้าคืนนี้…</small>ปู่ชัยมาเข้าฝัน']],{pv:[.3,1,1.8,2.4],noin:1});
  J('talk',6,()=>{ST0(0);UI.drCards=[{t:'talk',k:'open'}];UI.drLn=0;render();},[],{pv:[.5,2.2]});

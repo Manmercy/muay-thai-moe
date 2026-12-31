@@ -9,7 +9,7 @@
    - a level cap per arc (numbers waiting for Man's approval)
    Hidden behind UPG_LIVE; testers open it with #upgdev. */
 const UPG_LIVE=true; /* v1.91.505 (Man, 18 Dec): every upgrade feature is live */
-/* v1.91.626 (Man, 31 Dec: "set it to open on the 2nd"): Grandpa's dream stairs, 50 rings (dream.js + stair.js), open by themselves on 2 Jan 2027, 00:00 in Thailand; the popup is drpop.js */
+/* v1.91.627 (Man, 31 Dec: "set it to open on the 2nd"): Grandpa's dream stairs, 50 rings (dream.js + stair.js), open by themselves on 2 Jan 2027, 00:00 in Thailand; the popup is drpop.js */
 const DREAM_AT=Date.UTC(2027,0,1,17),dreamNow=()=>typeof votNow==="function"?votNow():Date.now();
 function dreamOn(){if(!upgOn())return false;if(dreamNow()>=DREAM_AT)return true;try{if(typeof location!=="undefined"&&/upgdev/.test(location.hash||""))localStorage.setItem("mtm_upgdev","1");return localStorage.getItem("mtm_upgdev")==="1";}catch(e){return false;}}
 function upgOn(){if(typeof G!=="undefined"&&G&&G.casual)return false;if(typeof window!=="undefined"&&window.__upgOff)return false; /* tests of the classic story order */if(UPG_LIVE)return true;

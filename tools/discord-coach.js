@@ -18,7 +18,7 @@ const payload={
   embeds:[{
     author:{name:'💡 ทริคประจำวันจากครูแดง · ข้อ '+(n+1)},
     title:T.t,description:T.b,color:0xD94B3D,
-    image:T.img?{url:SITE+'discord/img/tip_'+T.img+'.jpg'}:undefined,
+    image:T.img?{url:SITE+'discord/img/'+(T.img.includes('/')?T.img:'tip_'+T.img)+'.jpg'}:undefined, /* 31 Dec 2026: the redone tips live in discord/img/coach/ (the old pictures stay where they were, for old posts) */
     thumbnail:T.img?undefined:{url:SITE+COACH_AV},
     footer:{text:'Muay Thai Moe · เล่นได้ที่ manmercy.github.io/muay-thai-moe'}
   }]

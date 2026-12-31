@@ -1,4 +1,4 @@
-/* ================= v1.91.626 (Man, 31 Dec 2026, 17:30): "let it open on the 2nd, with a popup, light like a GIF, and a button to go and try" =================
+/* ================= v1.91.627 (Man, 31 Dec 2026, 17:30): "let it open on the 2nd, with a popup, light like a GIF, and a button to go and try" =================
    Grandpa's dream stairs open by the clock (DREAM_AT in arcs.js, 2 Jan 2027, 00:00 in Thailand), also on a page that is already open.
    One window, once per camp, on a quiet camp page: a short silent loop filmed in the game, one line, "ลองไปเล่น". It opens the stairs there and then, whatever week the camp is in
    (without it they come in week 16 as before). Only for the first month, and not before a camp's fourth week. #upgdev opens everything early for testers. */

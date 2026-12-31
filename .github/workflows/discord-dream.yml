@@ -1,0 +1,43 @@
+name: Rin announces Grandpa's dream stairs
+# The stairs open by themselves on 2 Jan 2027, 00:00 Thai time (DREAM_AT in src/arcs.js). Rin tells Discord the same day, at 09:00 at the earliest and never after 21:30.
+# Scheduled runs arrive hours late, so several are asked for; a run that comes too early waits, and a post that is already in the room is not sent again.
+on:
+  schedule:
+    - cron: '13 17 1 1 *'
+    - cron: '37 19 1 1 *'
+    - cron: '11 21 1 1 *'
+    - cron: '41 23 1 1 *'
+    - cron: '9 2 2 1 *'
+    - cron: '17 4 2 1 *'
+    - cron: '47 6 2 1 *'
+    - cron: '23 9 2 1 *'
+    - cron: '41 11 2 1 *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: discord-dream
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Wait for the morning, only on 2 Jan 2027
+        id: y
+        run: |
+          export TZ=Asia/Bangkok
+          now=$(date +%s); at=$(date -d '2027-01-02 09:00' +%s); end=$(date -d '2027-01-02 21:30' +%s)
+          if [ $now -gt $end ] || [ $((at - now)) -gt 21000 ]; then echo "not now"; echo "ok=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ $now -lt $at ] && sleep $((at - now))
+          echo "ok=1" >> "$GITHUB_OUTPUT"
+      - name: Send
+        if: steps.y.outputs.ok == '1'
+        env:
+          DISCORD_RIN: ${{ secrets.DISCORD_RIN }}
+          DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
+        run: node tools/discord-news.js discord/news/post_2027-01-02-dream.json --send

@@ -10,6 +10,10 @@ function demoClean(){if((window.LANG||"th")==="th")return;const TH=/[\u0E00-\u0E
   if(G.campRk&&G.campRk.pos)for(const g of Object.keys(G.campRk.pos))if(TH.test(g))delete G.campRk.pos[g];}
 function demoSet(r){G.demo={r};G.lvNews=[];/* the save was made in Thai */try{demoClean();}catch(e){}G.cash=DEMO_CASH;G.region.first=r;for(const id in G.F){const f=G.F[id];if(f.camp==="player"&&!["kati","mali","rin"].includes(id)){f.camp="demo";G.bookings=(G.bookings||[]).filter(b=>b.a!==id&&b.b!==id);G.offers=(G.offers||[]).filter(o=>o.a!==id&&o.b!==id);}}}
 /* two provinces were won before the player arrived; the "first belt" ceremony belongs to a camp's very first one */
+/* v1.91.626 (Man 31 Dec, PostHog: nine of eleven set off, five reached the ring; the others left on the road, in the champion's town or at the hotel): the demo's first trip goes straight to the bell —
+   three lines on the road and no stops, the champion's advice, the opponent's walk-in. The stops, her town and the hotel are all there from the second trip on. */
+const demoFirst=()=>!!(typeof G!=="undefined"&&G&&G.demo&&!G.demo.t1);
+function demoBell(dest){if(!demoFirst())return;G.demo.t1=1;try{window.MTM_STATS&&MTM_STATS.track("demo_bell",{region:G.demo.r,dest,sec:UI.demoT0?Math.round((performance.now()-UI.demoT0)/1000):null});}catch(e){}}
 function demoBelts(){const R=G.region,r=G.demo.r;R.belts[r]=R.belts[r]||{};for(const p of RG[r].prov.slice(0,2))R.belts[r][p]=1;(R.ms=R.ms||{}).belt1=1;(R.arrived=R.arrived||{})[r]=R.arrived[r]||gameWeek(G);}
 if(typeof UPG_MODAL!=="undefined"){
  UPG_MODAL.demopick=()=>`<div class="wnew wn2 rgs dmo"><div class="rgs-h"><span>DEMO</span><h2>どの地方にする？</h2></div><p class="wn2l">カティ、マリ、リンは準備万端。ベルトは2本獲得済み、あと2本で優勝杯へ</p>

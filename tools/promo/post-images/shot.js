@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const p=await b.newPage({viewport:{width:1920,height:1080}});await p.goto('http://127.0.0.1:8773/page.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(500);
+for(const [i,n] of [['a','1-title'],['b','2-features'],['c','3-in-game']])await (await p.$('#'+i)).screenshot({path:'out/muay-thai-moe-post-'+n+'.png'});await b.close();})();

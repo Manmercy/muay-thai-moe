@@ -8339,7 +8339,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     if(typeof pfxDraw==="function"&&typeof pfxCalm==="function"&&!pfxCalm())for(const s of [S.A,S.B]){if(!s||!s.f)continue;const sp=String(s.f.sprite||""),sc=H/540*3,foot=H*.8;
       if(PFX_GHOST.includes(sp)){pfxDraw(x,"wisp",s.x-H*.13,foot-H*.22,t,sc*.8);pfxDraw(x,"wisp",s.x+H*.12,foot-H*.3,t+1300,sc*.65,true);}
       if(s.side==="B"&&typeof UI!=="undefined"&&UI.fight&&UI.fight.b&&UI.fight.b.tier==="raid"&&UI.raid&&UI.raid.bmax&&UI.raid.bhp/UI.raid.bmax<.5){pfxDraw(x,"shadow-flames",s.x-H*.09,foot+H*.01,t,sc*1.5,false,.9);pfxDraw(x,"shadow-flames",s.x+H*.09,foot+H*.01,t+800,sc*1.5,true,.9);}}
-    if(typeof dmAura==="function")try{dmAura(x,S,t,W,H);}catch(e){} /* v1.91.626: the air around the bosses of the dream stairs (dmove.js) */
+    if(typeof dmAura==="function")try{dmAura(x,S,t,W,H);}catch(e){} /* v1.91.627: the air around the bosses of the dream stairs (dmove.js) */
     /* v1.91.63: the arena darkens while a hot special plays — a little for champions/Naka, near-black with lightning for Ladda (v1.91.280: green and pink, Man's redesign) */
     if(S.heat){const Ht=S.heat,hk=(t-Ht.t0)/Ht.len;if(hk>1||hk<0)S.heat=null;else{const a=Math.min(1,hk/.1)*(hk>.82?(1-hk)/.18:1),at=Ht.side==="A"?S.A:S.B;
       x.save();if(Ht.tier===3){x.fillStyle=`rgba(4,14,10,${.66*a})`;x.fillRect(-20,-20,W+40,H+40);
@@ -10258,7 +10258,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.626";
+const VERSION="1.91.627";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -26210,7 +26210,7 @@ function trialNew(r){r=["north","isan","central","south"].includes(r)?r:"north";
     s=safeFix(s);if(!s)throw 0;const sv=loadSave();G=s;G.trial=1;G.lb={off:1};G.gid="trial"+Date.now().toString(36);G.newsSeen=PATCH.id;G.seed=Math.floor(Math.random()*1e9);if(sv&&sv.player){G.player={name:sv.player.name,gender:sv.player.gender};if(sv.avatar)G.avatar=sv.avatar;}
     /* v1.91.566: a truck stands in the yard and the first trip can leave this very week — tap it, pick a place, go */
     G.decorUnlocks=G.decorUnlocks||{};G.decorUnlocks.vehicle=[...new Set([...(G.decorUnlocks.vehicle||["none"]),"songthaew"])];G.decor={...(G.decor||{}),vehicle:"songthaew"};G.region.nextTripAbs=Math.min(G.region.nextTripAbs||0,((G.season||1)-1)*52+G.week);
-    demoSet(r);trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{region:r});}catch(e){}
+    demoSet(r);UI.demoT0=performance.now();trialEnter();try{window.MTM_STATS&&MTM_STATS.track("trial_start",{region:r});}catch(e){}
     playScene(trialIntro(),()=>{playScene(demoGala(),()=>{G.region.gala=1;G.region.galaDone=1;try{rgMeet(G,RG_CID0[G.demo.r],1);}catch(e){}demoBelts();UI.demoGo=0;playScene(demoAfter(),()=>{UI.tab="home";save();AU.startMusic("hub");render();if(UI.demoGo){UI.demoGo=0;ACT.rgtravel({});}},{bg:"camp",look:"train"});},{bg:"gala",look:"casual"});},{bg:"camp",look:"train"});
   }).catch(e=>{UI.trBusy=0;console.error(e);if(G&&G.trial){G=null;UI.title="menu";}render();toast("Could not open the trial. Please try again.");});}
 /* v1.91.553 (Man 26 Dec): a new player waited through 59 lines before the first tap of their own; it became 23, the video, and a round of the guests that could not be left before one talk.
@@ -26400,7 +26400,7 @@ if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=func
    - a level cap per arc (numbers waiting for Man's approval)
    Hidden behind UPG_LIVE; testers open it with #upgdev. */
 const UPG_LIVE=true; /* v1.91.505 (Man, 18 Dec): every upgrade feature is live */
-/* v1.91.626 (Man, 31 Dec: "set it to open on the 2nd"): Grandpa's dream stairs, 50 rings (dream.js + stair.js), open by themselves on 2 Jan 2027, 00:00 in Thailand; the popup is drpop.js */
+/* v1.91.627 (Man, 31 Dec: "set it to open on the 2nd"): Grandpa's dream stairs, 50 rings (dream.js + stair.js), open by themselves on 2 Jan 2027, 00:00 in Thailand; the popup is drpop.js */
 const DREAM_AT=Date.UTC(2027,0,1,17),dreamNow=()=>typeof votNow==="function"?votNow():Date.now();
 function dreamOn(){if(!upgOn())return false;if(dreamNow()>=DREAM_AT)return true;try{if(typeof location!=="undefined"&&/upgdev/.test(location.hash||""))localStorage.setItem("mtm_upgdev","1");return localStorage.getItem("mtm_upgdev")==="1";}catch(e){return false;}}
 function upgOn(){if(typeof G!=="undefined"&&G&&G.casual)return false;if(typeof window!=="undefined"&&window.__upgOff)return false; /* tests of the classic story order */if(UPG_LIVE)return true;
@@ -32612,6 +32612,10 @@ function demoClean(){if((window.LANG||"th")==="th")return;const TH=/[\u0E00-\u0E
   if(G.campRk&&G.campRk.pos)for(const g of Object.keys(G.campRk.pos))if(TH.test(g))delete G.campRk.pos[g];}
 function demoSet(r){G.demo={r};G.lvNews=[];/* the save was made in Thai */try{demoClean();}catch(e){}G.cash=DEMO_CASH;G.region.first=r;for(const id in G.F){const f=G.F[id];if(f.camp==="player"&&!["kati","mali","rin"].includes(id)){f.camp="demo";G.bookings=(G.bookings||[]).filter(b=>b.a!==id&&b.b!==id);G.offers=(G.offers||[]).filter(o=>o.a!==id&&o.b!==id);}}}
 /* two provinces were won before the player arrived; the "first belt" ceremony belongs to a camp's very first one */
+/* v1.91.626 (Man 31 Dec, PostHog: nine of eleven set off, five reached the ring; the others left on the road, in the champion's town or at the hotel): the demo's first trip goes straight to the bell —
+   three lines on the road and no stops, the champion's advice, the opponent's walk-in. The stops, her town and the hotel are all there from the second trip on. */
+const demoFirst=()=>!!(typeof G!=="undefined"&&G&&G.demo&&!G.demo.t1);
+function demoBell(dest){if(!demoFirst())return;G.demo.t1=1;try{window.MTM_STATS&&MTM_STATS.track("demo_bell",{region:G.demo.r,dest,sec:UI.demoT0?Math.round((performance.now()-UI.demoT0)/1000):null});}catch(e){}}
 function demoBelts(){const R=G.region,r=G.demo.r;R.belts[r]=R.belts[r]||{};for(const p of RG[r].prov.slice(0,2))R.belts[r][p]=1;(R.ms=R.ms||{}).belt1=1;(R.arrived=R.arrived||{})[r]=R.arrived[r]||gameWeek(G);}
 if(typeof UPG_MODAL!=="undefined"){
  UPG_MODAL.demopick=()=>`<div class="wnew wn2 rgs dmo"><div class="rgs-h"><span>DEMO</span><h2>Which region?</h2></div><p class="wn2l">Kati, Mali and Rin are ready. Two belts won, two to go, then the cup</p>
@@ -34922,7 +34926,7 @@ function stDom(w,E,j){const b=ST.cv&&ST.cv.parentElement;if(!b)return;
 if(typeof window!=="undefined")window.addEventListener("resize",()=>{if(ST.cv&&ST.cv.isConnected){clearTimeout(ST.rz);ST.rz=setTimeout(()=>{LOOPS.clear&&render();},160);}});
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{stSync();}catch(e){console.warn("stair",e);}return r;};}
 
-/* ================= v1.91.626 (Man, 31 Dec 2026, 17:30): "beautiful effects for the bosses, many styles, grand moves worthy of Grandpa Chai's rivals — and Grandpa himself brutal" =================
+/* ================= v1.91.627 (Man, 31 Dec 2026, 17:30): "beautiful effects for the bosses, many styles, grand moves worthy of Grandpa Chai's rivals — and Grandpa himself brutal" =================
    The great moves of the dream stairs. Every boss has a scene of his own that fills the whole screen for two seconds and ends in a blow that really lands in the ring:
    the bout engine decides the blow, the scene only announces it (at most once a round), so no number changes because of it.
    tiger: claws of fire · four lines: four regions, one word each, one fist · every style: a dragon of wind · king: he puts the lights of the stadium out ·
@@ -34973,7 +34977,7 @@ const DM_PC={};
 function dmMan(x,C,X,top,h,al,o){const im=dmPor(C.k);if(!dmOk(im)||al<=0)return;const H0=Math.round(h),key=C.k+H0+C.D.c;let c=DM_PC[key];
   if(!c){for(const q in DM_PC)delete DM_PC[q];const sc=H0/im.naturalHeight*1.75,w=Math.round(im.naturalWidth*sc),b=Math.round(H0*.03);c=document.createElement("canvas");c.width=w+b*4;c.height=H0;const y=c.getContext("2d");y.imageSmoothingQuality="high";y.shadowColor=C.D.c;y.shadowBlur=b*1.6;y.drawImage(im,b*2,b*2,w,im.naturalHeight*sc);y.shadowBlur=0;y.globalCompositeOperation="destination-out";const g=y.createLinearGradient(0,H0*.72,0,H0);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"#000");y.fillStyle=g;y.fillRect(0,H0*.72,c.width,H0*.28);DM_PC[key]=c;}
   x.save();x.globalAlpha=Math.min(1,al);x.drawImage(c,Math.round(X-c.width/2),Math.round(top));if(o&&o.hot){x.globalCompositeOperation="lighter";x.globalAlpha=Math.min(1,al)*o.hot;x.drawImage(c,Math.round(X-c.width/2),Math.round(top));}x.restore();}
-const dmDim=(x,C,a)=>{x.globalAlpha=a;x.fillStyle=C.D.d;x.fillRect(0,0,C.W,C.H);x.globalAlpha=1;};
+const dmDim=(x,C,a)=>{if(DMX.film)a=Math.max(a,.88);x.globalAlpha=a;x.fillStyle=C.D.d;x.fillRect(0,0,C.W,C.H);x.globalAlpha=1;};
 const dmFlash=(x,C,at,col,a,len)=>{if(DMX.film)return;const u=(C.t-at)/(len||190);if(u<0||u>1)return;x.globalAlpha=a*(1-u);x.fillStyle=col;x.fillRect(0,0,C.W,C.H);x.globalAlpha=1;};
 const dmHit=C=>[C.W*(C.P?.42:.36),C.H*(C.P?.43:.55)];
 /* where he stands in the picture: right side, half length */
@@ -35097,7 +35101,7 @@ function dmAura(x,S,t,W,H){const s=S.B;if(!s||!s.f||typeof UI==="undefined"||!UI
   if(hot&&k==="dr_chai"&&!s.ko&&!dmCalm()){x.save();x.fillStyle=`rgba(30,8,64,${.34+.08*Math.sin(t/300)})`;x.fillRect(-20,-20,W+40,H+40);x.restore();}
   if(!s.ko&&!s.down)dmAuraAt(x,k,s.x,H*.8,H*.52,t,hot);}
 
-/* ================= v1.91.626 (Man, 31 Dec 2026, 17:30): "let it open on the 2nd, with a popup, light like a GIF, and a button to go and try" =================
+/* ================= v1.91.627 (Man, 31 Dec 2026, 17:30): "let it open on the 2nd, with a popup, light like a GIF, and a button to go and try" =================
    Grandpa's dream stairs open by the clock (DREAM_AT in arcs.js, 2 Jan 2027, 00:00 in Thailand), also on a page that is already open.
    One window, once per camp, on a quiet camp page: a short silent loop filmed in the game, one line, "ลองไปเล่น". It opens the stairs there and then, whatever week the camp is in
    (without it they come in week 16 as before). Only for the first month, and not before a camp's fourth week. #upgdev opens everything early for testers. */

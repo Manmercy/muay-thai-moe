@@ -1,4 +1,4 @@
-/* ================= v1.91.626 (Man, 31 Dec 2026, 17:30): "beautiful effects for the bosses, many styles, grand moves worthy of Grandpa Chai's rivals — and Grandpa himself brutal" =================
+/* ================= v1.91.627 (Man, 31 Dec 2026, 17:30): "beautiful effects for the bosses, many styles, grand moves worthy of Grandpa Chai's rivals — and Grandpa himself brutal" =================
    The great moves of the dream stairs. Every boss has a scene of his own that fills the whole screen for two seconds and ends in a blow that really lands in the ring:
    the bout engine decides the blow, the scene only announces it (at most once a round), so no number changes because of it.
    tiger: claws of fire · four lines: four regions, one word each, one fist · every style: a dragon of wind · king: he puts the lights of the stadium out ·
@@ -49,7 +49,7 @@ const DM_PC={};
 function dmMan(x,C,X,top,h,al,o){const im=dmPor(C.k);if(!dmOk(im)||al<=0)return;const H0=Math.round(h),key=C.k+H0+C.D.c;let c=DM_PC[key];
   if(!c){for(const q in DM_PC)delete DM_PC[q];const sc=H0/im.naturalHeight*1.75,w=Math.round(im.naturalWidth*sc),b=Math.round(H0*.03);c=document.createElement("canvas");c.width=w+b*4;c.height=H0;const y=c.getContext("2d");y.imageSmoothingQuality="high";y.shadowColor=C.D.c;y.shadowBlur=b*1.6;y.drawImage(im,b*2,b*2,w,im.naturalHeight*sc);y.shadowBlur=0;y.globalCompositeOperation="destination-out";const g=y.createLinearGradient(0,H0*.72,0,H0);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"#000");y.fillStyle=g;y.fillRect(0,H0*.72,c.width,H0*.28);DM_PC[key]=c;}
   x.save();x.globalAlpha=Math.min(1,al);x.drawImage(c,Math.round(X-c.width/2),Math.round(top));if(o&&o.hot){x.globalCompositeOperation="lighter";x.globalAlpha=Math.min(1,al)*o.hot;x.drawImage(c,Math.round(X-c.width/2),Math.round(top));}x.restore();}
-const dmDim=(x,C,a)=>{x.globalAlpha=a;x.fillStyle=C.D.d;x.fillRect(0,0,C.W,C.H);x.globalAlpha=1;};
+const dmDim=(x,C,a)=>{if(DMX.film)a=Math.max(a,.88);x.globalAlpha=a;x.fillStyle=C.D.d;x.fillRect(0,0,C.W,C.H);x.globalAlpha=1;};
 const dmFlash=(x,C,at,col,a,len)=>{if(DMX.film)return;const u=(C.t-at)/(len||190);if(u<0||u>1)return;x.globalAlpha=a*(1-u);x.fillStyle=col;x.fillRect(0,0,C.W,C.H);x.globalAlpha=1;};
 const dmHit=C=>[C.W*(C.P?.42:.36),C.H*(C.P?.43:.55)];
 /* where he stands in the picture: right side, half length */
