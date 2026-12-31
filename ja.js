@@ -13182,7 +13182,7 @@ let capCtx=null;const capTwo=cap=>{if(!cap||innerWidth>760)return "";try{const w
 const capShort=t=>{const F=UI.fight&&UI.fight.F;if(F)for(const x of [F.A,F.B])if(x&&x.f){const s=fShort(x.f);if(s!==x.f.name)t=String(t).split(x.f.name).join(s);}return t;};
 function fightHTML(){const U=UI.fight,b=U.b,me=G.F[b.a],op=G.F[b.b],F=U.F;
   const last=U.shown.filter(x=>x.ha!=null).slice(-1)[0];const sv=(s,k)=>F?(last?last[k]:s):100;
-  const side=(f,cls,hp,sta)=>`<div class="fside ${cls}"><div class="fn">${f.canon||f.id==="pailin"?`<img class="face sm" src="${faceSrc(f.id,"happy")}" alt="">`:""}<b>${esc(fShort(f))}</b><span class="meta">Lv.${lvSeen(f)}</span>${U.stage==="pre"?"":hotBadge(f,1)}${cls==="b"&&typeof finFoeMark==="function"?finFoeMark():""}</div>
+  const side=(f,cls,hp,sta)=>`<div class="fside ${cls}"><div class="fn${f.facePic?" fp":""}">${f.canon||f.id==="pailin"?`<img class="face sm" src="${faceSrc(f.id,"happy")}" alt="">`:f.facePic?`<img class="face sm${/^npc_/.test(f.facePic)?"":" shd"}" src="${ASSET}${f.facePic}_face.webp" alt="" onerror="this.remove()">`:""}<b>${esc(fShort(f))}</b><span class="meta">Lv.${lvSeen(f)}</span>${U.stage==="pre"?"":hotBadge(f,1)}${cls==="b"&&typeof finFoeMark==="function"?finFoeMark():""}</div>
     <div class="meter">${hpGhost(cls,hp)}<i style="--v:${clamp(hp,0,100)}%;--bc:${hp>50?"var(--green)":hp>25?"var(--warn)":"var(--red)"}"></i></div><div class="meter thin"><i style="--v:${clamp(sta,0,100)}%;--bc:var(--gold)"></i></div></div>`;
   const hpN=(S,v)=>S&&S.f.hpX?v*100/(S.hp0||100):v; /* v1.90.13: a boss with extra hp shows her bar as a share of her own max */
   const hpA=F?hpN(F.A,sv(F.A.hp,"ha")):100,hpB=F?hpN(F.B,sv(F.B.hp,"hb")):100,stA=F?sv(F.A.sta,"sa"):100,stB=F?sv(F.B.sta,"sb"):100;
@@ -13566,8 +13566,8 @@ function staPop(d){if(!d||typeof document==="undefined")return;const m=document.
 /* v1.91.83: sprite-only fighters (quest foes, Naka League, prodigies) have no cut-in portrait — show the shouting frame of their sheet instead */
 /* v1.91.94 (Man): the skill cut-in shows the painted portrait whenever one exists (the Naga team, Ladda, the regional champions showed a blown-up sprite) — face framed from the scene-portrait measurements */
 /* v1.91.318 (Man): quest/event foes that have a painted portrait (the helmet gang, the Christmas Santa gang, Ai Tum and Ai Tuy, Nang Tani, Petchara) show it in the skill cut-in instead of a blown-up pixel sprite — sprite name → portrait, face framed from the portrait's measurements */
-const CUT_PORT={khing:"npc_khing_angry",rg_jinlong2:"npc_hialong_angry",rg_chaytrae2:"npc_suea_angry",rg_russian2:"npc_boris",baiyok:"npc_baiyok_black_angry",baiyok_white:"npc_baiyok_white_angry",gang4:"npc_gang_goldblack",gang5:"npc_gang_boss",gangsilver:"npc_gang_silver",petchara:"npc_petchara",tani:"npc_tani_angry",morphi:"npc_morphi_confident",gang1:"npc_gang2"}; /* v1.91.41x: the red helmets (gang1, gang2) use Man's red-helmet street fighter (a/npc_gang2.webp), the black-red helmet (gang3) is cut from his flame-riders crew art (a/npc_gang3.webp), Mor Phi his confident portrait */
-const CUT_FIT={"npc_gang1_xmas":[1.692,-0.796,0.495],"npc_gang2_xmas":[1.692,-0.803,0.493],"npc_gang3_xmas":[1.692,-0.8,0.528],"npc_gang4_xmas":[1.692,-0.796,0.476],"npc_gang5_xmas":[1.692,-0.798,0.467],"npc_gangsilver_xmas":[1.692,-0.801,0.494],"npc_thief":[1.158,-0.212,0.3],"npc_thief2":[1.467,-0.578,0.4],"npc_thief_xmas":[1.375,-0.408,0.31],"npc_thief2_xmas":[1.467,-0.512,0.36],"npc_tani_angry":[2.468,-1.552,0.478],"npc_tani_xmas":[1.692,-0.798,0.466],"npc_gang2":[1.375,-0.531,0.527],"npc_gang3":[0.759,0.094,0.62],"npc_morphi_confident":[1.76,-0.895,0.5]};
+const CUT_PORT={dr_chai:"npc_dr_chai_fight",khing:"npc_khing_angry",rg_jinlong2:"npc_hialong_angry",rg_chaytrae2:"npc_suea_angry",rg_russian2:"npc_boris",baiyok:"npc_baiyok_black_angry",baiyok_white:"npc_baiyok_white_angry",gang4:"npc_gang_goldblack",gang5:"npc_gang_boss",gangsilver:"npc_gang_silver",petchara:"npc_petchara",tani:"npc_tani_angry",morphi:"npc_morphi_confident",gang1:"npc_gang2"}; /* v1.91.41x: the red helmets (gang1, gang2) use Man's red-helmet street fighter (a/npc_gang2.webp), the black-red helmet (gang3) is cut from his flame-riders crew art (a/npc_gang3.webp), Mor Phi his confident portrait */
+const CUT_FIT={"npc_dr_tiger":[1.333,-0.496,0.49],"npc_dr_fourlines":[1.497,-0.662,0.525],"npc_dr_allstyle":[1.294,-0.455,0.528],"npc_dr_king":[1.864,-1.027,0.537],"npc_dr_daeng":[1.279,-0.439,0.5],"npc_dr_chai_fight":[1.517,-0.676,0.486],"npc_gang1_xmas":[1.692,-0.796,0.495],"npc_gang2_xmas":[1.692,-0.803,0.493],"npc_gang3_xmas":[1.692,-0.8,0.528],"npc_gang4_xmas":[1.692,-0.796,0.476],"npc_gang5_xmas":[1.692,-0.798,0.467],"npc_gangsilver_xmas":[1.692,-0.801,0.494],"npc_thief":[1.158,-0.212,0.3],"npc_thief2":[1.467,-0.578,0.4],"npc_thief_xmas":[1.375,-0.408,0.31],"npc_thief2_xmas":[1.467,-0.512,0.36],"npc_tani_angry":[2.468,-1.552,0.478],"npc_tani_xmas":[1.692,-0.798,0.466],"npc_gang2":[1.375,-0.531,0.527],"npc_gang3":[0.759,0.094,0.62],"npc_morphi_confident":[1.76,-0.895,0.5]};
 function cutPortKey(f){if(!f||!f.sprite)return "";const s=String(f.sprite).replace(/_sheet$/,"");return CUT_PORT[s]||("npc_"+s);}
 function cutPicArt(id){const f=typeof G!=="undefined"&&G.F&&G.F[id];let k=f&&f.nl?(f.nl==="ladda"?"lada_fight_angry":`nl_${f.nl}_por`):`${id}_fight_angry`;
   if(typeof STANDFIT==="undefined")return "";if(!STANDFIT[k]&&!CUT_FIT[k]&&f&&f.sprite&&!f.nl){const pk=cutPortKey(f);if(STANDFIT[pk]||CUT_FIT[pk])k=pk;}
@@ -27266,9 +27266,11 @@ const DR_SCHOOL={
  thasao:{n:"ターサオ流",d:"速いローキック",foe:{dmg:{kick:.12}},weak:"inside"},
  krabi:{n:"クラビー・クラボーン",d:"間合いが遠く、こちらのキックとヒザが入りにくい",me:{hit:{kick:-.04,knee:-.04}},weak:"pressure"},
  sumo:{n:"相撲",d:"ロープに押しこむ。ヒザとヒジが両者とも強くなる",fx:{dmg:{knee:.12,elbow:.12}},weak:"footwork"},
+ judo:{n:"柔道",d:"懐で投げる。ヒザとヒジが両者とも強くなる",fx:{dmg:{knee:.12,elbow:.12}},weak:"footwork"},
+ kendo:{n:"剣道",d:"間合いが遠く、こちらのキックとヒザが入りにくい",me:{hit:{kick:-.04,knee:-.04}},weak:"pressure"},
  capo:{n:"カポエイラ",d:"動きが読みにくく、よくかわす",foe:{evade:.03},weak:"pressure"},
  kungfu:{n:"カンフー",d:"速いカウンターパンチ",foe:{ctr:.03,ctrDmg:.05},weak:"power"},
- boxing:{n:"ボクシング",d:"連打。両者ともキック禁止",fx:{dmg:{kick:-.3}},foe:{dmg:{punch:.12}},weak:"inside"},
+ boxing:{n:"ボクシング",d:"パンチが重い。キックは両者とも弱くなる",fx:{dmg:{kick:-.3}},foe:{dmg:{punch:.12}},weak:"inside"},
  karate:{n:"空手",d:"一撃が重い",foe:{dmg:{punch:.08,kick:.08,knee:.08,elbow:.08},hit:{punch:-.02,kick:-.02}},weak:"counter"},
  gold:{n:"黄金時代の大舞台",d:"達人、決して折れない心",foe:{prep:.03,mor:.03},weak:null},
  all4:{n:"ムエタイ四流派",d:"ラウンドごとに流派を替える。ガードが固くカウンターが鋭い",foe:{evade:.015,ctr:.02,dmg:{kick:.06}},weak:null},
@@ -27279,7 +27281,7 @@ const DR_N=50,DR_SEG=10;
 const DR_CH=[
  {n:"若き日のじいちゃんのお寺ムエタイ",bg:"bg_dream_1.webp",boss:["荒くれ拳のスア","kad","pressure","dr_tiger"],foes:[["棍棒拳のメーデーン","temple","power","npc1"],["ヤシの実を蹴る娘","temple","footwork","npc3"],["北寺の闘鶏","temple","pressure","rooster1"],["南寺の闘鶏","temple","counter","rooster3"],["荷車引きの母水牛","temple","inside","bull1"],["寺裏のリケー女優","temple","counter","npc4",290],["剛腕のカノムクロック売り","kad","power","npc5",130],["長太鼓の娘","temple","pressure","npc9"],["足の速い寺の子","kad","footwork","npc11"],["縁日の水牛","kad","inside","bull2"]]},
  {n:"ムエタイ四流派",bg:"bg_dream_2.webp",boss:["四流派の大師範","all4","counter","dr_fourlines"],foes:[["チャイヤーのペット師","chaiya","counter","rgp_surat"],["コラートのヒン師","korat","power","rgp_khonkaen"],["ロッブリーのトーン師","lopburi","footwork","rgp_lopburi"],["ターサオのケーオ師","thasao","pressure","rgp_uttaradit"],["鉄壁のチャイヤー門下","chaiya","inside","rgp_chumphon"],["大振りのコラート門下","korat","pressure","rgp_ubon"],["すり抜けるロッブリー門下","lopburi","counter","rgp_suphan"],["ローキックのターサオ門下","thasao","footwork","rgp_lampang"],["双ヒジのチャイヤー門下","chaiya","counter","rgp_nakhonsi"],["せっかちなコラート門下","korat","power","rgp_buriram"]]},
- {n:"異国の武術",bg:"bg_dream_3.webp",boss:["全流派のチャンピオン","kad","power","dr_allstyle"],foes:[["酔拳の姐さん","kungfu","counter","npc4"],["黒帯の女侍","karate","power","npc8"],["巨体のヨコ水牛","sumo","inside","bull3"],["カポエイラのパウラ","capo","footwork","npc12"],["ボクサーのジェニー","boxing","pressure","npc14"],["クラビー・クラボーンの師範","krabi","footwork","npc6"],["足払いの阿妹","kungfu","footwork","npc10",45],["マニラの闘鶏","boxing","pressure","rooster2"],["投げっぱなし柔道娘","sumo","inside","npc13"],["竹刀の剣士","krabi","counter","npc7"]]},
+ {n:"異国の武術",bg:"bg_dream_3.webp",boss:["全流派のチャンピオン","kad","power","dr_allstyle"],foes:[["酔拳の姐さん","kungfu","counter","dr_drunk"],["黒帯の女侍","karate","power","dr_karate"],["巨体のヨコ水牛","sumo","inside","bull3"],["カポエイラのパウラ","capo","footwork","dr_capo"],["ボクサーのジェニー","boxing","pressure","dr_boxing"],["クラビー・クラボーンの師範","krabi","footwork","dr_krabi"],["足払いの阿妹","kungfu","footwork","dr_wushu"],["マニラの闘鶏","boxing","pressure","rooster2"],["投げっぱなし柔道娘","judo","inside","dr_judo"],["竹刀の剣士","kendo","counter","dr_kendo"]]},
  {n:"黄金時代の大舞台",bg:"bg_dream_4.webp",boss:["ラーチャダムヌンの王者","gold","counter","dr_king"],foes:[["飛びヒザの女神","gold","inside","npc13"],["ハイキックの女王","gold","footwork","npc7"],["風を切る左","gold","power","npc9"],["天を揺るがすバックヒジ","gold","counter","npc6"],["不屈の雌獅子","gold","pressure","npc11"],["大舞台の黄金鶏","gold","counter","rooster5"],["メインの黒い赤尾","gold","footwork","rooster4"],["メインの女帝","gold","inside","npc8"],["リングサイドの人気者","gold","pressure","npc2"],["ヒット&アウェイの名人","gold","footwork","npc10",280]]},
  {n:"夢の頂",bg:"bg_dream_5.webp",boss:["若き日のチャイ","chai","pressure","dr_chai"],foes:[]}];
 /* what a boss says while she waits on her ring */
@@ -27339,7 +27341,7 @@ function drFloor(G,n){const D=drS(G),seed=[...D.k].reduce((h,c)=>(h*31+c.charCod
   if(boss)f=C.boss;
   else if(ch<4){const r=drRng(seed+ch*977),L=C.foes.slice();for(let q=L.length-1;q>0;q--){const w=Math.floor(r()*(q+1));[L[q],L[w]]=[L[w],L[q]];}f=L[i];}
   else if(i<4){const B=DR_CH[i].boss;f=[B[0]+"(再戦)",B[1],B[2],B[3]];}
-  else if(i===4)f=["若き日のデーン","gold","pressure","coach_daeng"];
+  else if(i===4)f=["若き日のデーン","gold","pressure","dr_daeng"];
   else{const L=CANON_IDS.filter(id=>["kati","mali","rin","ploy","fah"].includes(id)&&G.F[id]),r=drRng(seed+4e3),q=Math.floor(r()*L.length),id=L[(q+i)%L.length]||"kati";f=["心の影 "+(G.F[id]||{name:"カティ"}).name,"mirror",G.F[id]?fightStyle(G.F[id]):"counter",id,null,1];}
   return {n,ch,boss,name:f[0],sch:f[1],sty:f[2],spr:f[3],hue:f[4],shade:f[5],t:+(drT(n)+(!boss&&i===4?.4:0)).toFixed(2),seed:(seed+n*7919)>>>0,ro:boss?5:3};}
 const drCur=G=>{const D=drS(G);return UI.drRe&&UI.drRe<=D.fl?UI.drRe:Math.min(DR_N,D.fl+1);};
@@ -27347,12 +27349,16 @@ const drRo=(D,fl)=>fl.boss?5:D.bo.includes("short")?2:3;
 /* a shadow of one of the girls: her own sheet, painted over with the night */
 function drShade(id){const k="drsh_"+id+"_sheet.webp";if(IMGS[k])return "drsh_"+id;const s=img(spriteFile(id+"_sheet"));if(!s.complete||!s.naturalWidth)return id;
   const c=document.createElement("canvas");c.width=s.naturalWidth;c.height=s.naturalHeight;const x=c.getContext("2d");x.drawImage(s,0,0);x.globalCompositeOperation="source-atop";x.fillStyle="rgba(30,12,66,.72)";x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation="lighter";x.globalAlpha=.16;x.drawImage(s,0,0);IMGS[k]=c;return "drsh_"+id;}
+/* who has a painted face: the people of Grandpa's memory, and the shadows (the girl herself, darkened) */
+const DR_POR={dr_tiger:1,dr_fourlines:1,dr_allstyle:1,dr_king:1,dr_chai:1,dr_daeng:1};
+const drFacePic=fl=>fl.shade?fl.spr+"_angry":DR_POR[fl.spr]?"npc_"+fl.spr:"";
+const drFace=fl=>{const k=drFacePic(fl);return k?`<img class="dfa${fl.shade?" shd":""}" src="${ASSET}${k}_face.webp" alt="" onerror="this.remove()">`:"";};
 function drFoe(G,D,fl,last){const rng=drRng(fl.seed),t=fl.t,a={};let sty=fl.sty;if(fl.sch==="chai"&&last&&G.F[last])sty=fightStyle(G.F[last]); /* Young Chai boxes in the style of the girl we send */
   for(const [x] of ATTRS)a[x]=clamp(t+((LAD_TILT[sty]||{})[x]||0)+(rng()*1.2-.6),3,24.5);const d=t-ovr(a);for(const [x] of ATTRS)a[x]=clamp(a[x]+d,3,24.5);
   const id="q_lad_dream",o=baseFighter(id,{name:fl.name,full:fl.name,div:"X",camp:"quest",color:fl.sch==="chai"?"#c8a24a":fl.shade?"#6a4bd0":"#a0784a",potential:t+2,a});
   {const short=t-ovr(a);if(short>.05)o.vet=+Math.min(typeof Q_VET_MAX!=="undefined"?Q_VET_MAX:2,short).toFixed(2);}
   o.sprite=fl.shade?drShade(fl.spr):fl.spr;if(fl.hue!=null)o.tintHue=fl.hue;
-  o.fstyle=sty;o.fatigue=0;o.morale=80;o.injury=0;o.rec={w:0,l:0,d:0};o.form=[];o.grp="ladder";o.dream=1;o.lvl=powLv(o);G.F[id]=o;return id;}
+  o.fstyle=sty;o.fatigue=0;o.morale=80;o.injury=0;o.rec={w:0,l:0,d:0};o.form=[];o.grp="ladder";o.dream=1;o.facePic=drFacePic(fl);o.lvl=powLv(o);G.F[id]=o;return id;}
 function drFx(D,f,fl){const fx={dmg:{},hit:{}},S=DR_SCHOOL[fl.sch];for(const k of D.bo){const b=DR_BOON[k];if(b&&b.fx){for(const w in b.fx.dmg||{})fx.dmg[w]=(fx.dmg[w]||0)+b.fx.dmg[w];fx.ctr=(fx.ctr||0)+(b.fx.ctr||0);fx.prep=(fx.prep||0)+(b.fx.prep||0);}}
   if(D.bo.includes("school")&&S&&S.weak&&fightStyle(f)===S.weak)for(const w of ["punch","kick","knee","elbow"])fx.dmg[w]=(fx.dmg[w]||0)+.08;return fx;}
 /* each school is a ring rule of the fight engine (the hook of the old tower) */
@@ -27375,10 +27381,11 @@ function drSettle(G,n,id,F){const D=drS(G),fl=drFloor(G,n),win=ladWin(F)==="A",h
     if(D.bo.includes("heart")&&!D.hu[id]){D.hu[id]=1;D.hp[id]=.25;E.held=1;}else{D.hp[id]=0;D.sl[id]=1;}
     if(fl.boss){const H=D.hurt&&D.hurt.n===n?D.hurt:{n,k:0};H.k++;H.hp=left;D.hurt=H.k>=DR_TRIES?null:H;if(!D.hurt)E.fresh=1;}
     if(!drAwake(G,D).length)E.out=1;}
+  if(E.cards.length)D.show=(D.show||[]).concat(E.cards); /* kept in the save: closing the window or the game during the run does not lose them */
   if(typeof popT==="function")popT("dream_bout",{feat:"dream",floor:n,part:fl.ch+1,boss:!!fl.boss,school:fl.sch,win,stars:st,style:G.F[id]?fightStyle(G.F[id]):null,ovr:G.F[id]?+ovr(G.F[id].a).toFixed(1):null,hp_left:Math.round(hp*100),quick:!!UI.drRunning,again:!E.up&&win,lessons:D.bo.length});
   return E;}
-function drFight(G,n,id,live,cb){const D=drS(G),f=G.F[id],fl=drFloor(G,n);ladClean(G);const foe=drFoe(G,D,fl,id);f.__ladHp=drHp(D,id);f.__ladSta=Math.round(D.sta[id]||0);f.__ladFx=drFx(D,f,fl);if(fl.boss&&D.hurt&&D.hurt.n===n)G.F[foe].__ladHp=D.hurt.hp;
-  LAD_BG=DR_CH[fl.ch].bg;LAD_RULE="dr_"+fl.sch;const end=F=>{LAD_RULE=null;LAD_BG=null;let E=null;try{E=drSettle(G,n,id,F);}finally{ladClean(G);}cb(E);};
+function drFight(G,n,id,live,cb){const D=drS(G),k0=D.k,f=G.F[id],fl=drFloor(G,n);ladClean(G);const foe=drFoe(G,D,fl,id);f.__ladHp=drHp(D,id);f.__ladSta=Math.round(D.sta[id]||0);f.__ladFx=drFx(D,f,fl);if(fl.boss&&D.hurt&&D.hurt.n===n)G.F[foe].__ladHp=D.hurt.hp;
+  LAD_BG=DR_CH[fl.ch].bg;LAD_RULE="dr_"+fl.sch;const end=F=>{LAD_RULE=null;LAD_BG=null;let E=null;try{if(drS(G).k===k0)E=drSettle(G,n,id,F);/* the real month turned during the bout: that stair is gone */else{UI.drRe=null;D.was=null;toast("新しい月、新しい階段！");}}finally{ladClean(G);}cb(E);};
   try{ladBout(id,foe,drRo(D,fl),!!live,"dream",end);}catch(e){console.error("dream",e);LAD_RULE=null;LAD_BG=null;ladClean(G);cb(null);}}
 /* how strong one of ours really is: her stats, and from the second year the edge her skills give (the same measure the bout offers use). It takes a while to work out,
    so a girl nobody has measured yet counts by her stats until the small steps below are through */
@@ -27409,7 +27416,8 @@ function drTake(G,k){const D=drS(G);if(!D.pick||!D.pick.includes(k))return;if(k=
 /* ---------- the window: the stair fills it, one small panel lies on it ---------- */
 const drPic=(k,c)=>`<i class="dpi${c?" "+c:""}">${PIC(k)}</i>`;
 /* cards that come after the run: a story of Grandpa's, an outfit, a title */
-function drShow(E){const L=[].concat(E),C=[];L.forEach(e=>C.push(...(e.cards||[])));UI.drSel=null;UI.drEvs=L;stPlay(L,()=>{const l=L[L.length-1];UI.drEvs=null;UI.drCards=C.length?C:null;UI.drNote=l.win?(L.length>1?{t:"run",n:L.length,st:L.reduce((a,e)=>a+Math.max(0,e.st-(e.was||0)),0)}:null):{t:l.out?"out":l.held?"held":l.fresh?"fresh":"lost",id:l.id,n:l.n};if(l.win&&UI.drRe)UI.drRe=null;render();});}
+const drWait=G=>{const D=drS(G);return D.show&&D.show.length?D.show.slice():null;};
+function drShow(E){const L=[].concat(E);UI.drSel=null;UI.drEvs=L;stPlay(L,()=>{const l=L[L.length-1];UI.drEvs=null;UI.drCards=drWait(G);UI.drNote=l.win?(L.length>1?{t:"run",n:L.length,st:L.reduce((a,e)=>a+Math.max(0,e.st-(e.was||0)),0)}:null):{t:l.out?"out":l.held?"held":l.fresh?"fresh":"lost",id:l.id,n:l.n};if(l.win&&UI.drRe)UI.drRe=null;render();});}
 /* the words over the run: the ring, the new time, what was won */
 function drBig(E){const fl=drFloor(G,E.n),nx=E.up&&E.n<DR_N?drPart(E.n+1):fl.ch,got=E.got.map(([k,n,c])=>`<span>${c?s2Pic("sp_chestx","mid"):""}${s2Pic(k,"mid")}+${n}</span>`).join("");
   return `${E.up?E.n>=DR_N?"<b>夢の頂上だ!</b>":nx!==fl.ch?`<small>時代 ${nx+1}</small><b>${esc(DR_CH[nx].n)}</b>`:`<b>フロア ${E.n}</b>`:`<b>${E.st>(E.was||0)?"星を獲得!":"星は増えず"}</b>`}${got?`<em>${got}</em>`:""}`;}
@@ -27432,7 +27440,7 @@ function dreamHTML(){const D=drS(G),st=drStars(D),n=drCur(G),fl=drFloor(G,n),mv=
     else if(!aw.length)p=`<div class="dsh sum">${drGp()}<p class="dq">“${esc(DR_WAKE[(D.nb||0)%DR_WAKE.length])}”</p><p class="dn">みんな眠ってしまった。ひと休みしたら続きから · 階: ${n}</p><div class="dft"><button class="btn" data-act="closeModal">ジムに戻る</button><button class="btn gold" data-act="drrest">起きた! 続ける</button></div>${drLostNote(D)}</div>`;
     else{const f=drSel(G,D,fl),S=DR_SCHOOL[fl.sch]||{},c=drTag(fl.t-drPow(G,f)),re=!!UI.drRe,run=drCanRun(G,D),had=D.st[n]||0,hu=fl.boss&&D.hurt&&D.hurt.n===n?D.hurt:null,N=UI.drNote,hurtAny=T.some(q=>D.sl[q.id]||drHp(D,q.id)<.995);
       const note=N&&N.t!=="run"&&G.F[N.id]?`<p class="dn bad">${N.t==="held"?`${esc(G.F[N.id].name)}の心は折れない。まだ戦える!`:N.t==="fresh"?`もう${DR_TRIES}人が挑戦した。ボスの体力が全回復`:`${esc(G.F[N.id].name)}は眠ってしまった。ほかの子を送ろう`}</p>`:"";
-      p=`<div class="dsh"><div class="dfo"><div><b>${fl.boss?drPic("qz_crown"):""}${esc(fl.name)}</b><small>${esc(S.n||"")}${S.weak?` · 苦手${esc(FSTYLE[S.weak]||"")}`:""} · ${drRo(D,fl)}ラウンド</small></div><span class="dcp ${c[1]}">${c[0]}</span></div>
+      p=`<div class="dsh"><div class="dfo">${drFace(fl)}<div><b>${fl.boss?drPic("qz_crown"):""}${esc(fl.name)}</b><small>${esc(S.n||"")}${S.weak?` · 苦手${esc(FSTYLE[S.weak]||"")}`:""} · ${drRo(D,fl)}ラウンド</small></div><span class="dcp ${c[1]}">${c[0]}</span></div>
         ${hu?`<u class="dbh"><s style="width:${Math.round(hu.hp*100)}%"></s><em>ボス体力 ${Math.round(hu.hp*100)}% · あと ${DR_TRIES-hu.k}人</em></u>`:""}
         <div class="dgo"><span class="${had>=1?"on":""}">${PIC("star")}勝利</span><span class="${had>=2?"on":""}">${PIC("star")}体力75%</span><span class="${had>=3?"on":""}">${PIC("star")}KO</span></div>${note}
         <div class="dtm" data-sk="drtm">${T.map(q=>drChip(q,D,fl,q.id===f.id)).join("")}</div>
@@ -27450,14 +27458,14 @@ function drInfoHTML(D,st){const M=[[20,"ladder"],[40,"ladgold"]].map(([n,k])=>`<
     <h3>おじいちゃんの話</h3><div class="dst5">${DR_STORY.map((s,i)=>D.story[i]?`<button data-act="drread" data-v="${i}">${drPic("g_book")}${esc(s[0])}</button>`:`<span>${drPic("g_book")}ボスを倒す · 階: ${(i+1)*DR_SEG}</span>`).join("")}</div>
     <p class="dn sm">ジム全員で登れます。体力は10階ごとのボスを倒すまで回復しません · 負けても下の階には落ちません · 新しい階段まで ${drDays()}日</p></div>
     <div class="dft"><button class="btn gold" data-act="drinfo">階段に戻る</button></div></div>`;}
-function drCardHTML(c){if(c.t==="story"){const s=DR_STORY[c.i];return `<div class="dsh card sto">${drGp()}<small>おじいちゃんの話</small><h3>${esc(s[0])}</h3>${s.slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}<div class="dft"><button class="btn gold" data-act="drcard">聞き終わった</button></div></div>`;}
+function drCardHTML(c){if(c.t==="story"){const s=DR_STORY[c.i];return `<div class="dsh card sto">${drGp()}<img class="dsp" src="${ASSET}dream_story_${c.i+1}.webp" alt="" onerror="this.remove()"><small>じいちゃんの話</small><h3>${esc(s[0])}</h3>${s.slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}<div class="dft"><button class="btn gold" data-act="drcard">聞き終わった</button></div></div>`;}
   if(c.t==="out")return `<div class="dsh card"><div class="dop">${opvCv(c.k)}</div><h3>${esc(OUTFITS[c.k].name)}を手に入れた!</h3><p class="dn">キャラ画面の「衣装」で着られます</p><div class="dft"><button class="btn gold" data-act="drcard">やった</button></div></div>`;
   return `<div class="dsh card"><h3>ジムの新しい称号</h3><p class="dtt">${esc(c.v)}</p><div class="dft"><button class="btn gold" data-act="drcard">誇らしい</button></div></div>`;}
 UPG_MODAL.dream=dreamHTML;
 /* small still pictures of the two outfits */
 function drThumbs(k){let left=0;document.querySelectorAll("canvas[data-dro]").forEach(c=>{if(c.__ok)return;const q=c.dataset.dro,f=G.F[opvWho(q)],s=f&&sheetFor({...f,outfit:q,camp:"player"});if(!s||s.complete===false||!(s.width||s.naturalWidth)){left=1;return;}const x=c.getContext("2d");x.clearRect(0,0,112,112);drawFrame(x,s,ROW.guard,0,56,107,106,false);c.__ok=1;});if(left&&(k||0)<40)setTimeout(()=>drThumbs((k||0)+1),150);}
 Object.assign(ACT,{
-  dreamopen:()=>{if(!dreamOn())return;const D=drS(G);Object.assign(UI,{drRestAsk:0,drInfo:0,drRe:null,drSel:null,drNote:null,drCards:null,drEvs:null,drBusy:0,drHush:0});ST.ev=null;ST.cam=null;ST.free=null;if(D.was){toast(`新しい月、新しい階段! 先月の到達階: ${D.was.fl}`);D.was=null;save();}
+  dreamopen:()=>{if(!dreamOn())return;const D=drS(G);Object.assign(UI,{drRestAsk:0,drInfo:0,drRe:null,drSel:null,drNote:null,drCards:drWait(G),drEvs:null,drBusy:0,drHush:0});ST.ev=null;ST.cam=null;ST.free=null;if(D.was){toast(`新しい月、新しい階段! 先月の到達階: ${D.was.fl}`);D.was=null;save();}
     if(!D.seen){D.seen=1;if(typeof popT==="function")popT("dream_start",{feat:"dream",month:D.k,team:drTeam(G).length,best:D.best||0});}UI.modal={type:"dream"};render();drWarm(G);},
   drsel:d=>{UI.drSel=d.v;UI.drRestAsk=0;UI.drNote=null;ST.hopId=d.v;ST.hopT=performance.now();try{AU.sfx("ui");}catch(e){}render();},
   drgo:d=>{UI.drRestAsk=0;UI.drNote=null;drGo(G,d&&d.v==="live");},
@@ -27467,8 +27475,8 @@ Object.assign(ACT,{
   drrest:()=>{const D=drS(G);if(D.bo.length&&!UI.drRestAsk&&drAwake(G,D).length){UI.drRestAsk=1;render();return;}UI.drRestAsk=0;UI.drNote=null;drRest(G);try{AU.sfx("whsoft");}catch(e){}render();},
   drinfo:()=>{UI.drInfo=UI.drInfo?0:1;UI.drRestAsk=0;render();if(UI.drInfo)drThumbs(0);},
   drre:d=>{UI.drRe=+d.v||null;UI.drInfo=0;UI.drSel=null;UI.drNote=null;ST.cam=null;render();},
-  drread:d=>{UI.drInfo=0;UI.drCards=[{t:"story",i:+d.v}];render();},
-  drcard:()=>{const C=UI.drCards||[];C.shift();UI.drCards=C.length?C:null;render();}});
+  drread:d=>{UI.drInfo=0;UI.drCards=[{t:"story",i:+d.v,re:1}];render();},
+  drcard:()=>{const C=UI.drCards||[],c=C.shift(),D=drS(G);if(c&&!c.re&&D.show){D.show.shift();if(!D.show.length)delete D.show;save();}UI.drCards=C.length?C:null;render();}});
 /* the two outfits that belong to the stair: whoever had them from the old tower keeps them */
 {const N={ladder:[20,15],ladgold:[40,50]};for(const k in N)if(OUTFITS[k]){OUTFITS[k].hint=`チャイじいちゃんの夢の階段で到達: ${N[k][0]}`;OUTFITS[k].need=G=>((G.dstair&&G.dstair.best)||0)>=N[k][0]||((G.ladder&&G.ladder.best)||0)>=N[k][1];}}
 
@@ -34698,10 +34706,17 @@ function stFill(x,P,col){let y0=1e9,y1=-1e9;for(const p of P){y0=Math.min(y0,p[1
     X.sort((a,b)=>a-b);for(let i=0;i+1<X.length;i+=2){const l=Math.round(X[i]),r=Math.round(X[i+1]);if(typeof col==="string"){x.fillStyle=col;x.fillRect(l,y,Math.max(1,r-l),1);}else for(let q=l;q<Math.max(l+1,r);q++){x.fillStyle=col(q,y);x.fillRect(q,y,1,1);}}}}
 /* where a place on the stair is: u from 0 (this landing) to 1 (the next one), r = distance from the pillar; flat on the landings */
 const stRise=u=>Math.pow(clamp((u-ST_U0)/(1-2*ST_U0),0,1),1.32); /* gentle at first, steeper at the end: so the steps on the right are not hidden under the next ring */
-const stPos=(S,u,r,h)=>{const a=Math.PI/2+u*Math.PI*2;return [r*Math.cos(a),(h==null?-S.P*stRise(u):-h)+r*ST_TILT*Math.sin(a)];};
-function stSizes(W,H,side){const fw=side?W-side:W,ch=clamp(Math.min(fw*.225,H*.135),66,118),P=Math.round(ch*2/2)*2,R=Math.round(Math.min(fw*.335,ch*1.75));return {W,H,side,ch,P,R,r0:Math.round(R*.4),R2:R+Math.round(ch*.2),R3:R+Math.round(ch*.4)};}
+const stPos=(S,u,r,h)=>{const a=Math.PI/2+u*Math.PI*2;return [r*Math.cos(a),(h==null?-S.P*stRise(u):-h)+r*S.T*Math.sin(a)];};
+function stSizes(W,H,side){const fw=side?W-side:W,ch=clamp(Math.min(fw*.225,H*.135),66,118),P=Math.round(ch*2/2)*2,R=Math.round(Math.min(fw*.335,ch*1.75));return {W,H,side,ch,P,R,r0:Math.round(R*.4),R2:Math.round(R*1.114),R3:Math.round(R*1.229),T:ST_TILT*(P/400)/(R/350)};} /* the painted stairs are 400 high and 350 wide: the tilt follows when they are stretched to a window */
 /* paint one look: steps behind the pillar, steps in front, a landing, a piece of the pillar */
-function stArt(k){const S=ST.sz,key=k+":"+S.P+":"+S.R;if(ST.art[key])return ST.art[key];const T=ST_TH[k],q=ST_PX,p=S.P/q,r0=S.r0/q,R2=S.R2/q,R3=S.R3/q,w=Math.ceil(R3+14)*2,pad=34,h=Math.ceil(p)+pad*2,L={P:p},mk=(W,H)=>{const c=document.createElement("canvas");c.width=W;c.height=H;return c;};
+/* Man's painted pieces (Codex, 31 Dec): one picture per time with the back steps, the front steps and the landing under one another, and a pillar that repeats upwards. Until they are loaded the drawn ones below stand in */
+const ST_CUT={back:[0,0,916,536],front:[0,536,916,536],land:[0,1072,916,198]};
+function stPics(k,A,S){const im=img(`dream_stair_${k+1}.webp`),pl=img(`dream_pillar_${k+1}.webp`);if(!(im.complete&&im.naturalWidth&&pl.complete&&pl.naturalWidth))return A;const d=ST.d||1,sx=S.R/350,sy=S.P/400,q=im.naturalWidth/916,mk=(w,h,f)=>{const c=document.createElement("canvas");c.width=Math.round(w*d);c.height=Math.round(h*d);const x=c.getContext("2d");x.imageSmoothingQuality="high";f(x,c.width,c.height);return c;},cut=n=>{const [X,Y,W,H]=ST_CUT[n];return mk(W*sx,H*sy,(x,w,h)=>x.drawImage(im,X*q,Y*q,W*q,H*q,0,0,w,h));};
+  return {...A,back:cut("back"),front:cut("front"),land:cut("land"),pil:mk(S.r0*2,S.P+1,(x,w,h)=>x.drawImage(pl,0,0,w,h)),w:916*sx,h:536*sy,cx:458*sx,cy:468*sy,ly:20*sy,lh:198*sy,lamps:ST_LAMP.map(([X,Y,b])=>({x:X*sx,y:Y*sy,b})),pic:1};}
+/* the tips of the posts in the painted picture, measured from the middle of the landing below */
+const ST_LAMP=(()=>{const L=[],G0={P:400,T:ST_TILT};for(let i=1;i<ST_N;i+=3){const m=ST_U0+(1-2*ST_U0)*(i+.5)/ST_N,z=Math.sin(Math.PI/2+m*Math.PI*2);if(z>=.25)continue;const [a,b]=stPos(G0,m,390,400*stRise(m));L.push([a,b-38,z<0?.8:1]);}return L;})();
+const stArt=k=>{const S=ST.sz,key=k+":"+S.P+":"+S.R,a=ST.art[key]||(ST.art[key]=stDraw(k));if(a.pic)return a;const b=stPics(k,a,S);if(b!==a)ST.art[key]=b;return b;};
+function stDraw(k){const S=ST.sz;const T=ST_TH[k],q=ST_PX,p=S.P/q,r0=S.r0/q,R2=S.R2/q,R3=S.R3/q,w=Math.ceil(R3+14)*2,pad=34,h=Math.ceil(p)+pad*2,L={P:p,T:S.T},mk=(W,H)=>{const c=document.createElement("canvas");c.width=W;c.height=H;return c;};
   const cx=w/2,cy=h-pad,pt=(u,r,hh)=>{const [a,b]=stPos(L,u,r,hh);return [cx+a,cy+b];},rnd=drRng(97+k*31),lamps=[];
   const back=mk(w,h),front=mk(w,h),bx=back.getContext("2d"),fx=front.getContext("2d");
   const N=ST_N,st=[];for(let i=0;i<N;i++){const u0=ST_U0+(1-2*ST_U0)*i/N,u1=ST_U0+(1-2*ST_U0)*(i+1)/N,m=(u0+u1)/2;st.push({i,u0,u1,m,hh:p*stRise((u0+u1)/2),z:Math.sin(Math.PI/2+m*Math.PI*2)});}
@@ -34715,7 +34730,7 @@ function stArt(k){const S=ST.sz,key=k+":"+S.P+":"+S.R;if(ST.art[key])return ST.a
     stLine(x,D,A,T.k);stLine(x,[D[0],D[1]-1],[A[0],A[1]-1],lite);if(s.z>=-.35){stLine(x,D,M,lite);stLine(x,M,C,lite);}
     if(s.z<.25&&s.i%3===1)stPost(x,mid,T,k,lamps,s.z<0?.8:1);}
   /* the landing */
-  const land=mk(w,Math.ceil(R3*ST_TILT)+40),lx=land.getContext("2d"),ly=10,lp=(u,r)=>{const a=Math.PI/2+u*Math.PI*2;return [cx+r*Math.cos(a),ly+r*ST_TILT*Math.sin(a)];},edge=[];for(let i=0;i<=16;i++)edge.push(lp(-.115+.23*i/16,R3));const inn=[];for(let i=16;i>=0;i--)inn.push(lp(-.115+.23*i/16,r0*.9));
+  const land=mk(w,Math.ceil(R3*S.T)+40),lx=land.getContext("2d"),ly=10,lp=(u,r)=>{const a=Math.PI/2+u*Math.PI*2;return [cx+r*Math.cos(a),ly+r*S.T*Math.sin(a)];},edge=[];for(let i=0;i<=16;i++)edge.push(lp(-.115+.23*i/16,R3));const inn=[];for(let i=16;i>=0;i--)inn.push(lp(-.115+.23*i/16,r0*.9));
   const th=8;stFill(lx,[...edge,...edge.slice().reverse().map(a=>[a[0],a[1]+th+1])],T.k);stFill(lx,[...edge,...edge.slice().reverse().map(a=>[a[0],a[1]+th])],(X,Y)=>T.c);
   stFill(lx,[...edge,...inn],(X,Y)=>{const g=Math.floor((X-cx)/5);return ((X-cx)%5+5)%5===0?T.c:k===1&&(Y%4===0)?T.c:(g*13+Y)%17===0?T.b:T.a;});
   for(let i=0;i<16;i++)stLine(lx,edge[i],edge[i+1],T.b);
@@ -34724,7 +34739,7 @@ function stArt(k){const S=ST.sz,key=k+":"+S.P+":"+S.R;if(ST.art[key])return ST.a
   /* the pillar, one storey */
   const pil=mk(r0*2|0,p|0),px=pil.getContext("2d"),W2=pil.width,H2=pil.height;
   for(let X=0;X<W2;X++){const v=(X+.5)/W2*2-1,sh=Math.sqrt(1-v*v),l=clamp(.35+sh*.65-(v>0?v*.28:0),.2,1);for(let Y=0;Y<H2;Y++){px.fillStyle=stPil(k,T,X,Y,v,W2,H2,l);px.fillRect(X,Y,1,1);}}
-  return ST.art[key]={back,front,land,pil,w:w*q,h:h*q,cx:cx*q,cy:cy*q,ly:ly*q,lamps:lamps.map(l=>({x:(l.x-cx)*q,y:(l.y-cy)*q,b:l.b})),T};}
+  return {back,front,land,pil,w:w*q,h:h*q,cx:cx*q,cy:cy*q,ly:ly*q,lh:land.height*q,lamps:lamps.map(l=>({x:(l.x-cx)*q,y:(l.y-cy)*q,b:l.b})),T};}
 const stHex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const stMix=(a,b,k)=>{const A=stHex(a),B=stHex(b);return "#"+A.map((v,i)=>clamp(Math.round(v+(B[i]-v)*clamp(k,-.2,1)),0,255).toString(16).padStart(2,"0")).join("");};
 function stLine(x,a,b,c){x.fillStyle=c;const n=Math.max(1,Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))));for(let i=0;i<=n;i++)x.fillRect(Math.round(a[0]+(b[0]-a[0])*i/n),Math.round(a[1]+(b[1]-a[1])*i/n),1,1);}
@@ -34744,7 +34759,7 @@ function stPil(k,T,X,Y,v,W,H,l){const [m,li,dk]=T.p,s=c=>stMix(c,"#160a26",(1-l)
 /* ---------- pictures used while running ---------- */
 let ST_GLOW=null;function stGlow(){if(ST_GLOW)return ST_GLOW;const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,"rgba(255,255,255,.95)");g.addColorStop(.25,"rgba(255,220,150,.5)");g.addColorStop(1,"rgba(255,190,90,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return ST_GLOW=c;}
 /* a pixel star, three looks: lit, waiting, lost */
-const ST_STAR=["......k......",".....kGk.....",".....kGk.....","....kGwgk....","kkkkkGwgkkkkk","kGGGGwwggggok",".kGgwwwgggok.","..kGwwwggok..","..kGgwggggk..",".kGggggggook.",".kGgookooook.",".kook...kook.",".kk.......kk."];
+const ST_STAR=["......k......",".....kGk.....",".....kGk.....","....kGwgk....","kkkkkGwgkkkkk","kGGGGwwggggok",".kGgwwwgggok.","..kGwwwggok..","..kGgwggggk..",".kGggggggook.",".kGgokkkoook.",".kook...kook.",".kkk.....kkk."];
 const ST_SC=[{},{k:"#5a2c08",G:"#fff0a0",g:"#ffc93c",w:"#ffffff",o:"#e08a1c"},{k:"rgba(255,240,200,.9)",G:"rgba(20,10,40,.6)",g:"rgba(20,10,40,.6)",w:"rgba(20,10,40,.6)",o:"rgba(20,10,40,.6)"},{k:"rgba(30,16,50,.75)",G:"rgba(120,110,140,.55)",g:"rgba(120,110,140,.55)",w:"rgba(120,110,140,.55)",o:"rgba(120,110,140,.55)"}];
 const ST_SI={};function stStarImg(m){if(ST_SI[m])return ST_SI[m];const c=document.createElement("canvas");c.width=c.height=13;const x=c.getContext("2d");ST_STAR.forEach((r,Y)=>[...r].forEach((q,X)=>{if(q!=="."){x.fillStyle=ST_SC[m][q];x.fillRect(X,Y,1,1);}}));return ST_SI[m]=c;}
 function stStar(x,m,X,Y,h,sq){const im=stStarImg(m);x.imageSmoothingEnabled=false;const w=h*Math.max(.12,Math.abs(sq==null?1:sq));x.drawImage(im,Math.round(X-w/2),Math.round(Y-h/2),Math.round(w),Math.round(h));x.imageSmoothingEnabled=true;}
@@ -34764,7 +34779,7 @@ const stTeam=()=>{const D=drS(G),all=drTeam(G),up=all.filter(f=>!D.sl[f.id]||ST.
 /* times of one event in ms */
 const stT=(E,many)=>E.win?E.up?{fall:many?230:620,run:many?820:1750,end:many?60:820}:{fall:620,run:0,end:900}:{fall:0,run:0,end:1500};
 function stForm(S,j,n){const wide=S.R3*1.3,fr=n<=5?n:Math.min(6,Math.ceil(n/2)),bk=n-fr,ff=j<fr,i=ff?j:j-fr,m=ff?fr:bk,gap=Math.min(S.ch*.5,wide/Math.max(3,m-1||1)),o=ff?(i===0?0:(i%2?-1:1)*Math.ceil(i/2)):i-(m-1)/2;
-  return [o*gap+(ff&&m%2===0?gap*.5*(i===0?0:.4):0),S.R*ST_TILT+(ff?(i===0?S.ch*.08:i%2?-S.ch*.04:0):-S.ch*.24)];}
+  return [o*gap+(ff&&m%2===0?gap*.5*(i===0?0:.4):0),S.R*S.T+(ff?(i===0?S.ch*.08:i%2?-S.ch*.04:0):-S.ch*.24)];}
 /* where a runner is: s = 0..1 along the storey that starts at ring "at" */
 function stRun(S,at,s,j,n){const f=stForm(S,j,n),q=.13;let u=clamp(s,0,1),p=stPos(S,u,S.R,null),a=Math.PI/2+u*Math.PI*2;if(u<q){const w=stPos(S,q,S.R,null),k=stE(u/q);p=[f[0]+(w[0]-f[0])*k,f[1]+(w[1]-f[1])*k];}else if(u>1-q){const w=stPos(S,1-q,S.R,null),k=stE((u-1+q)/q);p=[w[0]+(f[0]-w[0])*k,w[1]+(f[1]-S.P-w[1])*k];}
   return {x:p[0],y:p[1]-at*S.P,z:u<q||u>1-q?1:Math.sin(a),left:Math.sin(a)>0};}
@@ -34778,14 +34793,14 @@ function stPaint(now){const S=ST.sz,x=ST.x,cv=ST.cv,D=drS(G),W=S.W,H=S.H;if(!x||
   const cx=(W-ST.free.r)/2,fh=H-ST.free.b,base=H-ST.free.b;
   /* the camera: the camp stands low, the next ring is in sight above it; while they run it follows the first one */
   let want;const lead=run?clamp(run.t/run.d,0,1):0;if(run)want=(at+stRise(stE(lead)))*S.P+S.P*.25;else want=(ev&&E&&E.up&&e>T.fall?E.n:at)*S.P;want-=ST.side||ev?0:0;
-  const low=Math.max(S.R*ST_TILT+26,Math.min(fh*.24,fh-S.P-S.ch*1.35));if(ST.cam==null)ST.cam=want;ST.cam+=(want-ST.cam)*(calm?1:run?.2:.12);
+  const low=Math.max(S.R*S.T+26,Math.min(fh*.24,fh-S.P-S.ch*1.35));if(ST.cam==null)ST.cam=want;ST.cam+=(want-ST.cam)*(calm?1:run?.2:.12);
   const Y=y=>base-low+ST.cam+y; /* world (up is minus) → window */
   x.setTransform(ST.d,0,0,ST.d,0,0);x.imageSmoothingEnabled=true;
   /* the picture behind: it slides down as they climb through the ten rings, and melts into the next one */
   const pos=clamp(ST.cam/S.P,0,DR_N),part=drPart(Math.max(1,Math.floor(pos-.35)+1)),kf=clamp((pos-part*DR_SEG)/DR_SEG,0,1);stBack(x,W,H,part,kf,now);
-  const y0=base-low+ST.cam,i0=Math.max(0,Math.floor((ST.cam-low-S.P*.4)/S.P)-1),i1=Math.min(DR_N-1,Math.ceil((ST.cam+base)/S.P)+1),cp=(im,ix,iy,w,h)=>{x.imageSmoothingEnabled=false;x.drawImage(im,Math.round(ix),Math.round(iy),w,h);x.imageSmoothingEnabled=true;};
+  const y0=base-low+ST.cam,i0=Math.max(0,Math.floor((ST.cam-low-S.P*.4)/S.P)-1),i1=Math.min(DR_N-1,Math.ceil((ST.cam+base)/S.P)+1),cp=(im,ix,iy,w,h,pic)=>{x.imageSmoothingEnabled=!!pic;x.drawImage(im,Math.round(ix),Math.round(iy),w,h);x.imageSmoothingEnabled=true;};
   const A=i=>stArt(drPart(i+1)),La=i=>stArt(drPart(Math.max(1,i)));
-  for(let i=i0;i<=i1;i++){const a=A(i);cp(a.back,cx-a.cx,Y(-i*S.P)-a.cy,a.w,a.h);}
+  for(let i=i0;i<=i1;i++){const a=A(i);cp(a.back,cx-a.cx,Y(-i*S.P)-a.cy,a.w,a.h,a.pic);}
   /* runners */
   const team=stTeam(),n=team.length,L=[];team.forEach((f,j)=>{const hp=drHp(D,f.id),tired=hp<.35;let q;if(run){const s=(run.t-j*run.late)/(run.d*(tired?1.12:1));q=stRun(S,at,stE(clamp(s,0,1))*.5+clamp(s,0,1)*.5,j,n);q.go=s>0&&s<1;q.done=s>=1;}else{q=stRun(S,ev&&E.up&&e>T.fall?E.n:at,0,j,n);q.go=false;}q.f=f;q.j=j;q.tired=tired;L.push(q);});
   L.sort((a,b)=>a.z-b.z||a.y-b.y||b.j-a.j);
@@ -34802,12 +34817,12 @@ function stPaint(now){const S=ST.sz,x=ST.x,cv=ST.cv,D=drS(G),W=S.W,H=S.H;if(!x||
     if(q.go&&Math.random()<.16)ST.pt.push({x:X-cx,y:q.y-2,vx:(q.left?1:-1)*12,vy:-10,t:now,l:380,c:"255,240,214",r:3});};
   const bk=L.filter(q=>q.z<0),ft=L.filter(q=>q.z>=0);bk.forEach(draw);
   /* pillar, landings and steps in front */
-  for(let i=i0-1;i<=i1;i++){if(i<0)continue;const a=A(i);cp(a.pil,cx-S.r0,Y(-(i+1)*S.P)+S.R*0,S.r0*2,S.P+1);}
-  if(i0===0){const a=A(0);cp(a.pil,cx-S.r0,Y(0),S.r0*2,S.P);}
+  for(let i=i0-1;i<=i1;i++){if(i<0)continue;const a=A(i);cp(a.pil,cx-S.r0,Y(-(i+1)*S.P),S.r0*2,S.P+1,a.pic);}
+  if(i0===0){const a=A(0);cp(a.pil,cx-S.r0,Y(0),S.r0*2,S.P+1,a.pic);}
   if(i1>=DR_N-1)stTop(x,cx,Y(-DR_N*S.P),S,now);
-  for(let i=i0;i<=i1;i++){const a=A(i);cp(a.front,cx-a.cx,Y(-i*S.P)-a.cy,a.w,a.h);}
-  for(let i=i0;i<=i1+1;i++){if(i>DR_N)break;const a=La(i),ly=Y(-i*S.P)-a.ly;cp(a.land,cx-a.cx,ly,a.w,a.land.height*ST_PX);stPlate(x,cx,Y(-i*S.P)+S.R3*ST_TILT+12,i,D,S,now);}
-  if(i0===0)stSea(x,W,Y(S.R3*ST_TILT+16),now);
+  for(let i=i0;i<=i1;i++){const a=A(i);cp(a.front,cx-a.cx,Y(-i*S.P)-a.cy,a.w,a.h,a.pic);}
+  for(let i=i0;i<=i1+1;i++){if(i>DR_N)break;const a=La(i),ly=Y(-i*S.P)-a.ly;cp(a.land,cx-a.cx,ly,a.w,a.lh,a.pic);stPlate(x,cx,Y(-i*S.P)+S.R3*S.T+12,i,D,S,now);}
+  if(i0===0)stSea(x,W,Y(S.R3*S.T+16),now);
   /* lamps breathe */
   x.globalCompositeOperation="lighter";for(let i=i0;i<=i1;i++){const a=A(i);for(let j=0;j<a.lamps.length;j++){const l=a.lamps[j],g=S.ch*(.62+.06*Math.sin(now/310+j*2+i))*l.b;x.globalAlpha=.5*Math.min(1,l.b);x.drawImage(stGlow(),cx+l.x-g/2,Y(-i*S.P)+l.y-g/2,g,g);}}x.globalAlpha=1;x.globalCompositeOperation="source-over";
   /* the stars on the way up */
@@ -34825,7 +34840,7 @@ function stBack(x,W,H,k,kf,now){const go=(i,a)=>{const im=img(DR_CH[i].bg);if(!i
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(18,8,38,.5)");g.addColorStop(.28,"rgba(18,8,38,.16)");g.addColorStop(.7,"rgba(18,8,38,.2)");g.addColorStop(1,"rgba(18,8,38,.62)");x.fillStyle=g;x.fillRect(0,0,W,H);
   /* the stair stands out from the picture */const S=ST.sz,c=(W-(ST.free?ST.free.r:0))/2,q=x.createLinearGradient(c-S.R3*1.5,0,c+S.R3*1.5,0);q.addColorStop(0,"rgba(18,8,38,0)");q.addColorStop(.3,"rgba(18,8,38,.36)");q.addColorStop(.7,"rgba(18,8,38,.36)");q.addColorStop(1,"rgba(18,8,38,0)");x.fillStyle=q;x.fillRect(c-S.R3*1.5,0,S.R3*3,H);}
 /* the number of a ring and the stars got there, on the front of the landing */
-function stPlate(x,cx,y,i,D,S,now){if(i<1)return;const ev=ST.ev,E=ev&&ev.L[ev.i];let s=D.st[i]||0,up=i<=D.fl;/* a star shows on the plate once it was picked up */if(E&&i>=E.n&&E.win){up=i===E.n;s=Math.max(E.was||0,[0,1,2].filter(j=>ev[E.up?"s"+ev.i+j:"s"+j]).length?[0,1,2].reduce((n,j)=>ev[E.up?"s"+ev.i+j:"s"+j]?j+1:n,0):0);}const w=S.ch*.5,h=S.ch*.24;x.fillStyle="#2a1230";x.fillRect(Math.round(cx-w/2-2),Math.round(y-2),Math.round(w+4),Math.round(h+4));x.fillStyle=i%DR_SEG===0?"#f2c14e":"#fff3d6";x.fillRect(Math.round(cx-w/2),Math.round(y),Math.round(w),Math.round(h));x.fillStyle="#2a1230";x.font=`700 ${Math.round(h*.92)}px "Pixelify Sans",var(--f-pixel),monospace`;x.textAlign="center";x.textBaseline="middle";x.fillText(i,cx,y+h*.54);
+function stPlate(x,cx,y,i,D,S,now){if(i<1)return;const ev=ST.ev,E=ev&&ev.L[ev.i];let s=D.st[i]||0,up=i<=D.fl;/* a star shows on the plate once it was picked up */if(E&&i>=E.n&&E.win){up=i===E.n;s=Math.max(E.was||0,[0,1,2].filter(j=>ev[E.up?"s"+ev.i+j:"s"+j]).length?[0,1,2].reduce((n,j)=>ev[E.up?"s"+ev.i+j:"s"+j]?j+1:n,0):0);}const w=S.ch*.5,h=S.ch*.24;x.fillStyle="#2a1230";x.fillRect(Math.round(cx-w/2-2),Math.round(y-2),Math.round(w+4),Math.round(h+4));x.fillStyle=i%DR_SEG===0?"#f2c14e":"#fff3d6";x.fillRect(Math.round(cx-w/2),Math.round(y),Math.round(w),Math.round(h));x.fillStyle="#2a1230";x.font=`700 ${Math.round(h*.92)}px "MTM Num","Pixelify Sans",monospace`;x.textAlign="center";x.textBaseline="middle";x.fillText(i,cx,y+h*.54);
   if(up){x.fillStyle="rgba(42,18,48,.72)";x.fillRect(Math.round(cx-S.ch*.32),Math.round(y+h+3),Math.round(S.ch*.64),Math.round(S.ch*.2));}
   if(up)for(let j=0;j<3;j++)stStar(x,j<s?1:3,cx+(j-1)*S.ch*.2,y+h+S.ch*.12,S.ch*.17);}
 /* three stars wait on the steps; the ones that were earned light up and are picked up on the way */
@@ -34839,8 +34854,8 @@ function stStars(x,cx,Y,S,D,at,ev,E,run,now){if(at>=DR_N&&!ev)return;const n=at+
     stStar(x,m,X,y,S.ch*.28,m===1&&!stCalm()?Math.cos(now/420+j):1);}
   const box=ST.cv.parentElement.querySelector(".dst-st"),cr=ST.cv.getBoundingClientRect(),br=box&&box.getBoundingClientRect(),tx=br?br.left-cr.left+16:S.W/2,ty=br?br.top-cr.top+br.height/2:30;
   ST.fly=ST.fly.filter(f=>{const k=(now-f.t)/620;if(k>=1)return false;const u=stE(k);stStar(x,1,f.x+(tx-f.x)*u+Math.sin(k*3.1)*30,f.y+(ty-f.y)*u-Math.sin(k*3.1)*40,S.ch*(.32-.12*u),Math.cos(now/90));return true;});}
-function stFoeFall(E){ST.fall={E,t:performance.now()};if(!E.win)return;const S=ST.sz;for(let q=0;q<26;q++)ST.pt.push({x:(Math.random()-.5)*S.ch*.6,y:-E.n*S.P+S.R*ST_TILT-Math.random()*S.ch*.9,vx:(Math.random()-.5)*90,vy:-40-Math.random()*90,t:performance.now()+160,l:700,c:["255,214,90","255,255,255","214,160,255"][q%3],r:q%3?4:3});}
-function stFoes(x,cx,Y,S,D,at,ev,E,T,e,now){const put=(fl,n,mode)=>{const sh=stSheet(fl);if(!sh)return;const big=fl.boss?1.2:1,h=S.ch*1.02*big*ringK(stFoe(fl)),y=Y(-n*S.P+S.R*ST_TILT),X=cx;let a=1,dy=0;
+function stFoeFall(E){ST.fall={E,t:performance.now()};if(!E.win)return;const S=ST.sz;for(let q=0;q<26;q++)ST.pt.push({x:(Math.random()-.5)*S.ch*.6,y:-E.n*S.P+S.R*S.T-Math.random()*S.ch*.9,vx:(Math.random()-.5)*90,vy:-40-Math.random()*90,t:performance.now()+160,l:700,c:["255,214,90","255,255,255","214,160,255"][q%3],r:q%3?4:3});}
+function stFoes(x,cx,Y,S,D,at,ev,E,T,e,now){const put=(fl,n,mode)=>{const sh=stSheet(fl);if(!sh)return;const big=fl.boss?1.2:1,h=S.ch*1.02*big*ringK(stFoe(fl)),y=Y(-n*S.P+S.R*S.T),X=cx;let a=1,dy=0;
     if(mode==="dark"){const s=stSil(sh);if(!s)return;x.globalAlpha=.9;x.globalCompositeOperation="lighter";x.globalAlpha=.4;const g=h*1.3;x.drawImage(stGlow(),X-g/2,y-h*.5-g/2,g,g);x.globalCompositeOperation="source-over";x.globalAlpha=1;drawFrame(x,s,ROW.guard,Math.floor(now/300)%4,X,y,h,true,.92);return;}
     if(mode==="fall"){const k=clamp(e/(T.fall||1),0,1);x.save();x.translate(X,y);x.rotate(stOut(k*1.5)*Math.PI/2);drawFrame(x,sh,ROW.guard,0,0,h*.1*k,h,true,1-stE((k-.55)/.45));x.restore();return;}
     if(mode==="win"){dy=Math.abs(Math.sin(now/150))*7;}
@@ -34849,11 +34864,11 @@ function stFoes(x,cx,Y,S,D,at,ev,E,T,e,now){const put=(fl,n,mode)=>{const sh=stS
     x.fillStyle="rgba(10,4,24,.38)";x.beginPath();x.ellipse(X,y-1,h*.25,h*.06,0,0,7);x.fill();drawFrame(x,sh,mode==="win"?ROW.win:ROW.guard,Math.floor(now/(mode==="win"?170:220))%4,X,y-dy,h,true,a);};
   const nx=n=>n<=DR_N?drFloor(G,n):null;
   if(ev){const fl=drFloor(G,E.n);if(!E.win)put(fl,E.n,"win");else if(e<T.fall)put(fl,E.n,"fall");const a=E.up&&nx(E.n+1);if(a&&!(E.boss&&e<T.fall+T.run*.6))put(a,E.n+1,"dark");}
-  else if(ST.top){const h=S.ch*1.1,fl=drFloor(G,DR_N),sh=stSheet(fl);if(sh)drawFrame(x,sh,ROW.win,Math.floor(now/220)%4,cx,Y(-DR_N*S.P+S.R*ST_TILT)-S.ch*.62,h,false);}
-  else{const fl=drFloor(G,at+1),b=fl.boss&&ST.cv.parentElement.querySelector(".dsay");if(b){const y=Math.round(Math.max(b.offsetHeight+58,Y(-(at+1)*S.P+S.R*ST_TILT)-S.ch*1.25)-b.offsetHeight-12);if(b.__y!==y){b.__y=y;b.style.top=y+"px";}}put(fl,at+1,ST.inT&&now-ST.inT<430?"in":"");const a=nx(at+2);if(a)put(a,at+2,"dark");}}
+  else if(ST.top){const h=S.ch*1.1,fl=drFloor(G,DR_N),sh=stSheet(fl);if(sh)drawFrame(x,sh,ROW.win,Math.floor(now/220)%4,cx,Y(-DR_N*S.P+S.R*S.T)-S.ch*.62,h,false);}
+  else{const fl=drFloor(G,at+1),b=fl.boss&&ST.cv.parentElement.querySelector(".dsay");if(b){const y=Math.round(Math.max(b.offsetHeight+58,Y(-(at+1)*S.P+S.R*S.T)-S.ch*1.25)-b.offsetHeight-12);if(b.__y!==y){b.__y=y;b.style.top=y+"px";}}put(fl,at+1,ST.inT&&now-ST.inT<430?"in":"");const a=nx(at+2);if(a)put(a,at+2,"dark");}}
 /* the sea of dream clouds the stair grows out of */
-let ST_CL=null;function stCloud(){if(ST_CL)return ST_CL;const c=document.createElement("canvas");c.width=300;c.height=70;const x=c.getContext("2d"),r=drRng(5);for(const [y,col,n] of [[14,"#8f7bc4",13],[22,"#b9a5e2",12],[31,"#dccdf4",11],[42,"#f6ecff",10]]){for(let i=0;i<=n;i++){const cx=i/n*300,rr=11+r()*9,cy=y+r()*5;for(let Y=Math.max(0,Math.floor(cy-rr*.8));Y<70;Y++){const d=(Y-cy)/(rr*.8),w=Y>cy?rr:rr*Math.sqrt(Math.max(0,1-d*d));x.fillStyle=col;x.fillRect(Math.round(cx-w),Y,Math.round(w*2),1);}}}return ST_CL=c;}
-function stSea(x,W,y,now){const im=stCloud(),w=im.width*ST_PX,h=im.height*ST_PX;x.imageSmoothingEnabled=false;for(let k=0;k<2;k++){const o=((now/(k?70:110)+k*240)%w);x.globalAlpha=k?1:.6;for(let X=-o;X<W;X+=w)x.drawImage(im,Math.round(X),Math.round(y+k*22),w,h);}x.globalAlpha=1;if(y+h+20<ST.sz.H){x.fillStyle="#f6ecff";x.fillRect(0,Math.round(y+h+20),W,ST.sz.H);}x.imageSmoothingEnabled=true;}
+let ST_CL=null;function stCloud(){const g=img("dream_sea.webp");if(g.complete&&g.naturalWidth)return g;if(ST_CL)return ST_CL;const c=document.createElement("canvas");c.width=300;c.height=70;const x=c.getContext("2d"),r=drRng(5);for(const [y,col,n] of [[14,"#8f7bc4",13],[22,"#b9a5e2",12],[31,"#dccdf4",11],[42,"#f6ecff",10]]){for(let i=0;i<=n;i++){const cx=i/n*300,rr=11+r()*9,cy=y+r()*5;for(let Y=Math.max(0,Math.floor(cy-rr*.8));Y<70;Y++){const d=(Y-cy)/(rr*.8),w=Y>cy?rr:rr*Math.sqrt(Math.max(0,1-d*d));x.fillStyle=col;x.fillRect(Math.round(cx-w),Y,Math.round(w*2),1);}}}return ST_CL=c;}
+function stSea(x,W,y,now){const im=stCloud(),pic=!!im.naturalWidth,h=(pic?112:70)*ST_PX,w=pic?im.naturalWidth*h/im.naturalHeight:im.width*ST_PX;x.imageSmoothingEnabled=pic;for(let k=0;k<2;k++){const o=((now/(k?70:110)+k*240)%w);x.globalAlpha=k?1:.6;for(let X=-o;X<W;X+=w)x.drawImage(im,Math.round(X),Math.round(y+k*22),w,h);}x.globalAlpha=1;if(y+h+20<ST.sz.H){x.fillStyle=pic?"#a16bdb":"#f6ecff";x.fillRect(0,Math.round(y+h+20),W,ST.sz.H);}x.imageSmoothingEnabled=true;}
 /* the light at the very top */
 function stTop(x,cx,y,S,now){x.globalCompositeOperation="lighter";x.globalAlpha=.5+.1*Math.sin(now/500);const g=S.R*4;x.drawImage(stGlow(),cx-g/2,y-S.ch-g/2,g,g);x.globalAlpha=1;x.globalCompositeOperation="source-over";}
 function stZ(x,X,y,now){x.fillStyle="#cfe0ff";x.textAlign="center";for(let i=0;i<3;i++){const v=(now/1300+i/3)%1;x.globalAlpha=1-v;x.font=`700 ${12+i*4}px "Pixelify Sans",monospace`;x.fillText("z",X+Math.sin(v*5+i)*7+i*9,y-v*38);}x.globalAlpha=1;}

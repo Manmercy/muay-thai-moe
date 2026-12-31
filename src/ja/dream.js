@@ -16,9 +16,11 @@ const DR_SCHOOL={
  thasao:{n:"ターサオ流",d:"速いローキック",foe:{dmg:{kick:.12}},weak:"inside"},
  krabi:{n:"クラビー・クラボーン",d:"間合いが遠く、こちらのキックとヒザが入りにくい",me:{hit:{kick:-.04,knee:-.04}},weak:"pressure"},
  sumo:{n:"相撲",d:"ロープに押しこむ。ヒザとヒジが両者とも強くなる",fx:{dmg:{knee:.12,elbow:.12}},weak:"footwork"},
+ judo:{n:"柔道",d:"懐で投げる。ヒザとヒジが両者とも強くなる",fx:{dmg:{knee:.12,elbow:.12}},weak:"footwork"},
+ kendo:{n:"剣道",d:"間合いが遠く、こちらのキックとヒザが入りにくい",me:{hit:{kick:-.04,knee:-.04}},weak:"pressure"},
  capo:{n:"カポエイラ",d:"動きが読みにくく、よくかわす",foe:{evade:.03},weak:"pressure"},
  kungfu:{n:"カンフー",d:"速いカウンターパンチ",foe:{ctr:.03,ctrDmg:.05},weak:"power"},
- boxing:{n:"ボクシング",d:"連打。両者ともキック禁止",fx:{dmg:{kick:-.3}},foe:{dmg:{punch:.12}},weak:"inside"},
+ boxing:{n:"ボクシング",d:"パンチが重い。キックは両者とも弱くなる",fx:{dmg:{kick:-.3}},foe:{dmg:{punch:.12}},weak:"inside"},
  karate:{n:"空手",d:"一撃が重い",foe:{dmg:{punch:.08,kick:.08,knee:.08,elbow:.08},hit:{punch:-.02,kick:-.02}},weak:"counter"},
  gold:{n:"黄金時代の大舞台",d:"達人、決して折れない心",foe:{prep:.03,mor:.03},weak:null},
  all4:{n:"ムエタイ四流派",d:"ラウンドごとに流派を替える。ガードが固くカウンターが鋭い",foe:{evade:.015,ctr:.02,dmg:{kick:.06}},weak:null},
@@ -29,7 +31,7 @@ const DR_N=50,DR_SEG=10;
 const DR_CH=[
  {n:"若き日のじいちゃんのお寺ムエタイ",bg:"bg_dream_1.webp",boss:["荒くれ拳のスア","kad","pressure","dr_tiger"],foes:[["棍棒拳のメーデーン","temple","power","npc1"],["ヤシの実を蹴る娘","temple","footwork","npc3"],["北寺の闘鶏","temple","pressure","rooster1"],["南寺の闘鶏","temple","counter","rooster3"],["荷車引きの母水牛","temple","inside","bull1"],["寺裏のリケー女優","temple","counter","npc4",290],["剛腕のカノムクロック売り","kad","power","npc5",130],["長太鼓の娘","temple","pressure","npc9"],["足の速い寺の子","kad","footwork","npc11"],["縁日の水牛","kad","inside","bull2"]]},
  {n:"ムエタイ四流派",bg:"bg_dream_2.webp",boss:["四流派の大師範","all4","counter","dr_fourlines"],foes:[["チャイヤーのペット師","chaiya","counter","rgp_surat"],["コラートのヒン師","korat","power","rgp_khonkaen"],["ロッブリーのトーン師","lopburi","footwork","rgp_lopburi"],["ターサオのケーオ師","thasao","pressure","rgp_uttaradit"],["鉄壁のチャイヤー門下","chaiya","inside","rgp_chumphon"],["大振りのコラート門下","korat","pressure","rgp_ubon"],["すり抜けるロッブリー門下","lopburi","counter","rgp_suphan"],["ローキックのターサオ門下","thasao","footwork","rgp_lampang"],["双ヒジのチャイヤー門下","chaiya","counter","rgp_nakhonsi"],["せっかちなコラート門下","korat","power","rgp_buriram"]]},
- {n:"異国の武術",bg:"bg_dream_3.webp",boss:["全流派のチャンピオン","kad","power","dr_allstyle"],foes:[["酔拳の姐さん","kungfu","counter","npc4"],["黒帯の女侍","karate","power","npc8"],["巨体のヨコ水牛","sumo","inside","bull3"],["カポエイラのパウラ","capo","footwork","npc12"],["ボクサーのジェニー","boxing","pressure","npc14"],["クラビー・クラボーンの師範","krabi","footwork","npc6"],["足払いの阿妹","kungfu","footwork","npc10",45],["マニラの闘鶏","boxing","pressure","rooster2"],["投げっぱなし柔道娘","sumo","inside","npc13"],["竹刀の剣士","krabi","counter","npc7"]]},
+ {n:"異国の武術",bg:"bg_dream_3.webp",boss:["全流派のチャンピオン","kad","power","dr_allstyle"],foes:[["酔拳の姐さん","kungfu","counter","dr_drunk"],["黒帯の女侍","karate","power","dr_karate"],["巨体のヨコ水牛","sumo","inside","bull3"],["カポエイラのパウラ","capo","footwork","dr_capo"],["ボクサーのジェニー","boxing","pressure","dr_boxing"],["クラビー・クラボーンの師範","krabi","footwork","dr_krabi"],["足払いの阿妹","kungfu","footwork","dr_wushu"],["マニラの闘鶏","boxing","pressure","rooster2"],["投げっぱなし柔道娘","judo","inside","dr_judo"],["竹刀の剣士","kendo","counter","dr_kendo"]]},
  {n:"黄金時代の大舞台",bg:"bg_dream_4.webp",boss:["ラーチャダムヌンの王者","gold","counter","dr_king"],foes:[["飛びヒザの女神","gold","inside","npc13"],["ハイキックの女王","gold","footwork","npc7"],["風を切る左","gold","power","npc9"],["天を揺るがすバックヒジ","gold","counter","npc6"],["不屈の雌獅子","gold","pressure","npc11"],["大舞台の黄金鶏","gold","counter","rooster5"],["メインの黒い赤尾","gold","footwork","rooster4"],["メインの女帝","gold","inside","npc8"],["リングサイドの人気者","gold","pressure","npc2"],["ヒット&アウェイの名人","gold","footwork","npc10",280]]},
  {n:"夢の頂",bg:"bg_dream_5.webp",boss:["若き日のチャイ","chai","pressure","dr_chai"],foes:[]}];
 /* what a boss says while she waits on her ring */
@@ -89,7 +91,7 @@ function drFloor(G,n){const D=drS(G),seed=[...D.k].reduce((h,c)=>(h*31+c.charCod
   if(boss)f=C.boss;
   else if(ch<4){const r=drRng(seed+ch*977),L=C.foes.slice();for(let q=L.length-1;q>0;q--){const w=Math.floor(r()*(q+1));[L[q],L[w]]=[L[w],L[q]];}f=L[i];}
   else if(i<4){const B=DR_CH[i].boss;f=[B[0]+"(再戦)",B[1],B[2],B[3]];}
-  else if(i===4)f=["若き日のデーン","gold","pressure","coach_daeng"];
+  else if(i===4)f=["若き日のデーン","gold","pressure","dr_daeng"];
   else{const L=CANON_IDS.filter(id=>["kati","mali","rin","ploy","fah"].includes(id)&&G.F[id]),r=drRng(seed+4e3),q=Math.floor(r()*L.length),id=L[(q+i)%L.length]||"kati";f=["心の影 "+(G.F[id]||{name:"カティ"}).name,"mirror",G.F[id]?fightStyle(G.F[id]):"counter",id,null,1];}
   return {n,ch,boss,name:f[0],sch:f[1],sty:f[2],spr:f[3],hue:f[4],shade:f[5],t:+(drT(n)+(!boss&&i===4?.4:0)).toFixed(2),seed:(seed+n*7919)>>>0,ro:boss?5:3};}
 const drCur=G=>{const D=drS(G);return UI.drRe&&UI.drRe<=D.fl?UI.drRe:Math.min(DR_N,D.fl+1);};
@@ -97,12 +99,16 @@ const drRo=(D,fl)=>fl.boss?5:D.bo.includes("short")?2:3;
 /* a shadow of one of the girls: her own sheet, painted over with the night */
 function drShade(id){const k="drsh_"+id+"_sheet.webp";if(IMGS[k])return "drsh_"+id;const s=img(spriteFile(id+"_sheet"));if(!s.complete||!s.naturalWidth)return id;
   const c=document.createElement("canvas");c.width=s.naturalWidth;c.height=s.naturalHeight;const x=c.getContext("2d");x.drawImage(s,0,0);x.globalCompositeOperation="source-atop";x.fillStyle="rgba(30,12,66,.72)";x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation="lighter";x.globalAlpha=.16;x.drawImage(s,0,0);IMGS[k]=c;return "drsh_"+id;}
+/* who has a painted face: the people of Grandpa's memory, and the shadows (the girl herself, darkened) */
+const DR_POR={dr_tiger:1,dr_fourlines:1,dr_allstyle:1,dr_king:1,dr_chai:1,dr_daeng:1};
+const drFacePic=fl=>fl.shade?fl.spr+"_angry":DR_POR[fl.spr]?"npc_"+fl.spr:"";
+const drFace=fl=>{const k=drFacePic(fl);return k?`<img class="dfa${fl.shade?" shd":""}" src="${ASSET}${k}_face.webp" alt="" onerror="this.remove()">`:"";};
 function drFoe(G,D,fl,last){const rng=drRng(fl.seed),t=fl.t,a={};let sty=fl.sty;if(fl.sch==="chai"&&last&&G.F[last])sty=fightStyle(G.F[last]); /* Young Chai boxes in the style of the girl we send */
   for(const [x] of ATTRS)a[x]=clamp(t+((LAD_TILT[sty]||{})[x]||0)+(rng()*1.2-.6),3,24.5);const d=t-ovr(a);for(const [x] of ATTRS)a[x]=clamp(a[x]+d,3,24.5);
   const id="q_lad_dream",o=baseFighter(id,{name:fl.name,full:fl.name,div:"X",camp:"quest",color:fl.sch==="chai"?"#c8a24a":fl.shade?"#6a4bd0":"#a0784a",potential:t+2,a});
   {const short=t-ovr(a);if(short>.05)o.vet=+Math.min(typeof Q_VET_MAX!=="undefined"?Q_VET_MAX:2,short).toFixed(2);}
   o.sprite=fl.shade?drShade(fl.spr):fl.spr;if(fl.hue!=null)o.tintHue=fl.hue;
-  o.fstyle=sty;o.fatigue=0;o.morale=80;o.injury=0;o.rec={w:0,l:0,d:0};o.form=[];o.grp="ladder";o.dream=1;o.lvl=powLv(o);G.F[id]=o;return id;}
+  o.fstyle=sty;o.fatigue=0;o.morale=80;o.injury=0;o.rec={w:0,l:0,d:0};o.form=[];o.grp="ladder";o.dream=1;o.facePic=drFacePic(fl);o.lvl=powLv(o);G.F[id]=o;return id;}
 function drFx(D,f,fl){const fx={dmg:{},hit:{}},S=DR_SCHOOL[fl.sch];for(const k of D.bo){const b=DR_BOON[k];if(b&&b.fx){for(const w in b.fx.dmg||{})fx.dmg[w]=(fx.dmg[w]||0)+b.fx.dmg[w];fx.ctr=(fx.ctr||0)+(b.fx.ctr||0);fx.prep=(fx.prep||0)+(b.fx.prep||0);}}
   if(D.bo.includes("school")&&S&&S.weak&&fightStyle(f)===S.weak)for(const w of ["punch","kick","knee","elbow"])fx.dmg[w]=(fx.dmg[w]||0)+.08;return fx;}
 /* each school is a ring rule of the fight engine (the hook of the old tower) */
@@ -125,10 +131,11 @@ function drSettle(G,n,id,F){const D=drS(G),fl=drFloor(G,n),win=ladWin(F)==="A",h
     if(D.bo.includes("heart")&&!D.hu[id]){D.hu[id]=1;D.hp[id]=.25;E.held=1;}else{D.hp[id]=0;D.sl[id]=1;}
     if(fl.boss){const H=D.hurt&&D.hurt.n===n?D.hurt:{n,k:0};H.k++;H.hp=left;D.hurt=H.k>=DR_TRIES?null:H;if(!D.hurt)E.fresh=1;}
     if(!drAwake(G,D).length)E.out=1;}
+  if(E.cards.length)D.show=(D.show||[]).concat(E.cards); /* kept in the save: closing the window or the game during the run does not lose them */
   if(typeof popT==="function")popT("dream_bout",{feat:"dream",floor:n,part:fl.ch+1,boss:!!fl.boss,school:fl.sch,win,stars:st,style:G.F[id]?fightStyle(G.F[id]):null,ovr:G.F[id]?+ovr(G.F[id].a).toFixed(1):null,hp_left:Math.round(hp*100),quick:!!UI.drRunning,again:!E.up&&win,lessons:D.bo.length});
   return E;}
-function drFight(G,n,id,live,cb){const D=drS(G),f=G.F[id],fl=drFloor(G,n);ladClean(G);const foe=drFoe(G,D,fl,id);f.__ladHp=drHp(D,id);f.__ladSta=Math.round(D.sta[id]||0);f.__ladFx=drFx(D,f,fl);if(fl.boss&&D.hurt&&D.hurt.n===n)G.F[foe].__ladHp=D.hurt.hp;
-  LAD_BG=DR_CH[fl.ch].bg;LAD_RULE="dr_"+fl.sch;const end=F=>{LAD_RULE=null;LAD_BG=null;let E=null;try{E=drSettle(G,n,id,F);}finally{ladClean(G);}cb(E);};
+function drFight(G,n,id,live,cb){const D=drS(G),k0=D.k,f=G.F[id],fl=drFloor(G,n);ladClean(G);const foe=drFoe(G,D,fl,id);f.__ladHp=drHp(D,id);f.__ladSta=Math.round(D.sta[id]||0);f.__ladFx=drFx(D,f,fl);if(fl.boss&&D.hurt&&D.hurt.n===n)G.F[foe].__ladHp=D.hurt.hp;
+  LAD_BG=DR_CH[fl.ch].bg;LAD_RULE="dr_"+fl.sch;const end=F=>{LAD_RULE=null;LAD_BG=null;let E=null;try{if(drS(G).k===k0)E=drSettle(G,n,id,F);/* the real month turned during the bout: that stair is gone */else{UI.drRe=null;D.was=null;toast("新しい月、新しい階段！");}}finally{ladClean(G);}cb(E);};
   try{ladBout(id,foe,drRo(D,fl),!!live,"dream",end);}catch(e){console.error("dream",e);LAD_RULE=null;LAD_BG=null;ladClean(G);cb(null);}}
 /* how strong one of ours really is: her stats, and from the second year the edge her skills give (the same measure the bout offers use). It takes a while to work out,
    so a girl nobody has measured yet counts by her stats until the small steps below are through */
@@ -159,7 +166,8 @@ function drTake(G,k){const D=drS(G);if(!D.pick||!D.pick.includes(k))return;if(k=
 /* ---------- the window: the stair fills it, one small panel lies on it ---------- */
 const drPic=(k,c)=>`<i class="dpi${c?" "+c:""}">${PIC(k)}</i>`;
 /* cards that come after the run: a story of Grandpa's, an outfit, a title */
-function drShow(E){const L=[].concat(E),C=[];L.forEach(e=>C.push(...(e.cards||[])));UI.drSel=null;UI.drEvs=L;stPlay(L,()=>{const l=L[L.length-1];UI.drEvs=null;UI.drCards=C.length?C:null;UI.drNote=l.win?(L.length>1?{t:"run",n:L.length,st:L.reduce((a,e)=>a+Math.max(0,e.st-(e.was||0)),0)}:null):{t:l.out?"out":l.held?"held":l.fresh?"fresh":"lost",id:l.id,n:l.n};if(l.win&&UI.drRe)UI.drRe=null;render();});}
+const drWait=G=>{const D=drS(G);return D.show&&D.show.length?D.show.slice():null;};
+function drShow(E){const L=[].concat(E);UI.drSel=null;UI.drEvs=L;stPlay(L,()=>{const l=L[L.length-1];UI.drEvs=null;UI.drCards=drWait(G);UI.drNote=l.win?(L.length>1?{t:"run",n:L.length,st:L.reduce((a,e)=>a+Math.max(0,e.st-(e.was||0)),0)}:null):{t:l.out?"out":l.held?"held":l.fresh?"fresh":"lost",id:l.id,n:l.n};if(l.win&&UI.drRe)UI.drRe=null;render();});}
 /* the words over the run: the ring, the new time, what was won */
 function drBig(E){const fl=drFloor(G,E.n),nx=E.up&&E.n<DR_N?drPart(E.n+1):fl.ch,got=E.got.map(([k,n,c])=>`<span>${c?s2Pic("sp_chestx","mid"):""}${s2Pic(k,"mid")}+${n}</span>`).join("");
   return `${E.up?E.n>=DR_N?"<b>夢の頂上だ!</b>":nx!==fl.ch?`<small>時代 ${nx+1}</small><b>${esc(DR_CH[nx].n)}</b>`:`<b>フロア ${E.n}</b>`:`<b>${E.st>(E.was||0)?"星を獲得!":"星は増えず"}</b>`}${got?`<em>${got}</em>`:""}`;}
@@ -182,7 +190,7 @@ function dreamHTML(){const D=drS(G),st=drStars(D),n=drCur(G),fl=drFloor(G,n),mv=
     else if(!aw.length)p=`<div class="dsh sum">${drGp()}<p class="dq">“${esc(DR_WAKE[(D.nb||0)%DR_WAKE.length])}”</p><p class="dn">みんな眠ってしまった。ひと休みしたら続きから · 階: ${n}</p><div class="dft"><button class="btn" data-act="closeModal">ジムに戻る</button><button class="btn gold" data-act="drrest">起きた! 続ける</button></div>${drLostNote(D)}</div>`;
     else{const f=drSel(G,D,fl),S=DR_SCHOOL[fl.sch]||{},c=drTag(fl.t-drPow(G,f)),re=!!UI.drRe,run=drCanRun(G,D),had=D.st[n]||0,hu=fl.boss&&D.hurt&&D.hurt.n===n?D.hurt:null,N=UI.drNote,hurtAny=T.some(q=>D.sl[q.id]||drHp(D,q.id)<.995);
       const note=N&&N.t!=="run"&&G.F[N.id]?`<p class="dn bad">${N.t==="held"?`${esc(G.F[N.id].name)}の心は折れない。まだ戦える!`:N.t==="fresh"?`もう${DR_TRIES}人が挑戦した。ボスの体力が全回復`:`${esc(G.F[N.id].name)}は眠ってしまった。ほかの子を送ろう`}</p>`:"";
-      p=`<div class="dsh"><div class="dfo"><div><b>${fl.boss?drPic("qz_crown"):""}${esc(fl.name)}</b><small>${esc(S.n||"")}${S.weak?` · 苦手${esc(FSTYLE[S.weak]||"")}`:""} · ${drRo(D,fl)}ラウンド</small></div><span class="dcp ${c[1]}">${c[0]}</span></div>
+      p=`<div class="dsh"><div class="dfo">${drFace(fl)}<div><b>${fl.boss?drPic("qz_crown"):""}${esc(fl.name)}</b><small>${esc(S.n||"")}${S.weak?` · 苦手${esc(FSTYLE[S.weak]||"")}`:""} · ${drRo(D,fl)}ラウンド</small></div><span class="dcp ${c[1]}">${c[0]}</span></div>
         ${hu?`<u class="dbh"><s style="width:${Math.round(hu.hp*100)}%"></s><em>ボス体力 ${Math.round(hu.hp*100)}% · あと ${DR_TRIES-hu.k}人</em></u>`:""}
         <div class="dgo"><span class="${had>=1?"on":""}">${PIC("star")}勝利</span><span class="${had>=2?"on":""}">${PIC("star")}体力75%</span><span class="${had>=3?"on":""}">${PIC("star")}KO</span></div>${note}
         <div class="dtm" data-sk="drtm">${T.map(q=>drChip(q,D,fl,q.id===f.id)).join("")}</div>
@@ -200,14 +208,14 @@ function drInfoHTML(D,st){const M=[[20,"ladder"],[40,"ladgold"]].map(([n,k])=>`<
     <h3>おじいちゃんの話</h3><div class="dst5">${DR_STORY.map((s,i)=>D.story[i]?`<button data-act="drread" data-v="${i}">${drPic("g_book")}${esc(s[0])}</button>`:`<span>${drPic("g_book")}ボスを倒す · 階: ${(i+1)*DR_SEG}</span>`).join("")}</div>
     <p class="dn sm">ジム全員で登れます。体力は10階ごとのボスを倒すまで回復しません · 負けても下の階には落ちません · 新しい階段まで ${drDays()}日</p></div>
     <div class="dft"><button class="btn gold" data-act="drinfo">階段に戻る</button></div></div>`;}
-function drCardHTML(c){if(c.t==="story"){const s=DR_STORY[c.i];return `<div class="dsh card sto">${drGp()}<small>おじいちゃんの話</small><h3>${esc(s[0])}</h3>${s.slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}<div class="dft"><button class="btn gold" data-act="drcard">聞き終わった</button></div></div>`;}
+function drCardHTML(c){if(c.t==="story"){const s=DR_STORY[c.i];return `<div class="dsh card sto">${drGp()}<img class="dsp" src="${ASSET}dream_story_${c.i+1}.webp" alt="" onerror="this.remove()"><small>じいちゃんの話</small><h3>${esc(s[0])}</h3>${s.slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}<div class="dft"><button class="btn gold" data-act="drcard">聞き終わった</button></div></div>`;}
   if(c.t==="out")return `<div class="dsh card"><div class="dop">${opvCv(c.k)}</div><h3>${esc(OUTFITS[c.k].name)}を手に入れた!</h3><p class="dn">キャラ画面の「衣装」で着られます</p><div class="dft"><button class="btn gold" data-act="drcard">やった</button></div></div>`;
   return `<div class="dsh card"><h3>ジムの新しい称号</h3><p class="dtt">${esc(c.v)}</p><div class="dft"><button class="btn gold" data-act="drcard">誇らしい</button></div></div>`;}
 UPG_MODAL.dream=dreamHTML;
 /* small still pictures of the two outfits */
 function drThumbs(k){let left=0;document.querySelectorAll("canvas[data-dro]").forEach(c=>{if(c.__ok)return;const q=c.dataset.dro,f=G.F[opvWho(q)],s=f&&sheetFor({...f,outfit:q,camp:"player"});if(!s||s.complete===false||!(s.width||s.naturalWidth)){left=1;return;}const x=c.getContext("2d");x.clearRect(0,0,112,112);drawFrame(x,s,ROW.guard,0,56,107,106,false);c.__ok=1;});if(left&&(k||0)<40)setTimeout(()=>drThumbs((k||0)+1),150);}
 Object.assign(ACT,{
-  dreamopen:()=>{if(!dreamOn())return;const D=drS(G);Object.assign(UI,{drRestAsk:0,drInfo:0,drRe:null,drSel:null,drNote:null,drCards:null,drEvs:null,drBusy:0,drHush:0});ST.ev=null;ST.cam=null;ST.free=null;if(D.was){toast(`新しい月、新しい階段! 先月の到達階: ${D.was.fl}`);D.was=null;save();}
+  dreamopen:()=>{if(!dreamOn())return;const D=drS(G);Object.assign(UI,{drRestAsk:0,drInfo:0,drRe:null,drSel:null,drNote:null,drCards:drWait(G),drEvs:null,drBusy:0,drHush:0});ST.ev=null;ST.cam=null;ST.free=null;if(D.was){toast(`新しい月、新しい階段! 先月の到達階: ${D.was.fl}`);D.was=null;save();}
     if(!D.seen){D.seen=1;if(typeof popT==="function")popT("dream_start",{feat:"dream",month:D.k,team:drTeam(G).length,best:D.best||0});}UI.modal={type:"dream"};render();drWarm(G);},
   drsel:d=>{UI.drSel=d.v;UI.drRestAsk=0;UI.drNote=null;ST.hopId=d.v;ST.hopT=performance.now();try{AU.sfx("ui");}catch(e){}render();},
   drgo:d=>{UI.drRestAsk=0;UI.drNote=null;drGo(G,d&&d.v==="live");},
@@ -217,7 +225,7 @@ Object.assign(ACT,{
   drrest:()=>{const D=drS(G);if(D.bo.length&&!UI.drRestAsk&&drAwake(G,D).length){UI.drRestAsk=1;render();return;}UI.drRestAsk=0;UI.drNote=null;drRest(G);try{AU.sfx("whsoft");}catch(e){}render();},
   drinfo:()=>{UI.drInfo=UI.drInfo?0:1;UI.drRestAsk=0;render();if(UI.drInfo)drThumbs(0);},
   drre:d=>{UI.drRe=+d.v||null;UI.drInfo=0;UI.drSel=null;UI.drNote=null;ST.cam=null;render();},
-  drread:d=>{UI.drInfo=0;UI.drCards=[{t:"story",i:+d.v}];render();},
-  drcard:()=>{const C=UI.drCards||[];C.shift();UI.drCards=C.length?C:null;render();}});
+  drread:d=>{UI.drInfo=0;UI.drCards=[{t:"story",i:+d.v,re:1}];render();},
+  drcard:()=>{const C=UI.drCards||[],c=C.shift(),D=drS(G);if(c&&!c.re&&D.show){D.show.shift();if(!D.show.length)delete D.show;save();}UI.drCards=C.length?C:null;render();}});
 /* the two outfits that belong to the stair: whoever had them from the old tower keeps them */
 {const N={ladder:[20,15],ladgold:[40,50]};for(const k in N)if(OUTFITS[k]){OUTFITS[k].hint=`チャイじいちゃんの夢の階段で到達: ${N[k][0]}`;OUTFITS[k].need=G=>((G.dstair&&G.dstair.best)||0)>=N[k][0]||((G.ladder&&G.ladder.best)||0)>=N[k][1];}}

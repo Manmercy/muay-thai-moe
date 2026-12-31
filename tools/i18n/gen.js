@@ -10,7 +10,7 @@ for(const f in pos){let code=fs.readFileSync(SRC+f+'.js','utf8');const L=pos[f].
   for(const x of L){if(!(x.v in D)){miss.add(x.v);continue;}let en=D[x.v];let rep;
     if(x.k==='s'){if(x.pre&&/^[A-Za-z0-9(]/.test(en)&&!/^\s/.test(x.v))en=' '+en;if(x.post&&/[A-Za-z,:]$/.test(en)&&!/\s$/.test(x.v))en=en+' ';}
     if(x.k==='t'){const before=code[x.s-1],after=code.slice(x.e,x.e+2);
-      if(before==='}'&&/^[A-Za-z0-9(]/.test(en))en=' '+en;
+      if(before==='}'&&/^[A-Za-z0-9(]/.test(en)&&code.slice(x.s-8,x.s)!=='${ASSET}')en=' '+en; /* the folder and its file name stay together */
       if(after==='${'&&/[A-Za-z,:]$/.test(en)&&!/(^|[^A-Za-z])[A-Za-z]$/.test(en))en=en+' ';}
     if(x.k==='s')rep=JSON.stringify(en);else rep=en.replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/\$\{/g,'\\${');
     code=code.slice(0,x.s)+rep+code.slice(x.e);}

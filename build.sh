@@ -21,7 +21,7 @@ echo '<style>'; cat src/style.css src/ui2.css; echo '</style></head><body>' # v1
 # v1.91.321 (Man): something on screen at once while the 5 MB page downloads — the game replaces it on its first render
 echo '<div id="bootsp"><img src="a/logo.webp" alt="Muay Thai Moe"><i></i><span>กำลังเปิดค่ายมวย…</span><small>เกมบริหารค่ายมวยไทยหญิง · เล่นฟรีบนเว็บ</small></div>'
 # v1.91.28: sprite sheets, special moves and NPC portraits the game can quietly fetch ahead of time
-ART=$(cd a && ls | grep -E '(_sheet|_special)\.(webp|png)$|^npc_.*\.webp$|^npc_(baiyok|vector_|petchara).*\.png$' | grep -Ev '^(alicia|baibua|tabtim|chaba)_(sheet|special)\.webp$|_(dino|cny|val|kid)_sheet\.webp$|^dr_[a-z]+_sheet\.webp$|^npc_dr_chai(_fight)?\.webp$|^(ch_show|lion|hong|koko)_sheet\.webp$|^npc_(hong|koko|tani_dino|tani_cny|baiyok_cny)(_smile|_laugh|_face)?\.webp$|^npc_(baiyok(_black)?|petchara)\.webp$|_face\.png$' | sed 's/.*/"&"/' | paste -sd, -)
+ART=$(cd a && ls | grep -E '(_sheet|_special)\.(webp|png)$|^npc_.*\.webp$|^npc_(baiyok|vector_|petchara).*\.png$' | grep -Ev '^(alicia|baibua|tabtim|chaba)_(sheet|special)\.webp$|_(dino|cny|val|kid)_sheet\.webp$|^dr_[a-z]+_sheet\.webp$|^npc_dr_[a-z_]+\.webp$|^(ch_show|lion|hong|koko)_sheet\.webp$|^npc_(hong|koko|tani_dino|tani_cny|baiyok_cny)(_smile|_laugh|_face)?\.webp$|^npc_(baiyok(_black)?|petchara)\.webp$|_face\.png$' | sed 's/.*/"&"/' | paste -sd, -)
 echo "<script>window.__MTM_ART=[$ART];</script>"
 # v1.91.144: pets with their own pixel art (a/pet_<kind>.webp)
 PETART=$(cd a && ls | grep -E '^pet_[a-z]+\.webp$' | sed 's/^pet_//;s/\.webp$//;s/.*/"&"/' | paste -sd, -)
