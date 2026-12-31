@@ -84,11 +84,11 @@ spHubHTML=function(){const o=arenaOpen(G),P=pvpS(G),pl=Math.max(0,(P.max||PVP_DA
     ${T(o.pvp,"pvpopen","fight",`<span class="s2fs">${sh}</span>`,"ศึกเงา",o.pvp?`เรตติ้ง ${s2N(P.r|0)}`:"",o.pvp&&pl?`เหลือ ${pl}`:"")}
     ${T(o.raid,"raidopen","",`<img class="s2bo" src="${ASSET}${B?B.img:"npc_gang_silver.webp"}" alt="">`,"แท็กทีมบอส",o.raid?esc(rdName(G,B)):"เปิดหลังจบฤดูกาลปีที่ 1",rl?`เหลือ ${rl}`:"")}
     ${lg?T(1,"ladopen","month",s2Pic("sp_chest","big"),"ลีกเซียน",`${ladStars(M)}/36 ดาว · ถึงสัปดาห์ ${LG_WEEKS[1]}`,""):o.league?T(0,"","",s2Pic("sp_chest","big"),"ลีกเซียน",`เปิดสัปดาห์ ${LG_WEEKS[0]}–${LG_WEEKS[1]}`,""):""}
-    ${dream&&o.lad?T(1,"dreamopen","",`<img class="s2bo" src="${faceSrc("coach")}" alt="">`,"ฝันของปู่ชัย",esc(DR_LV[drS(G).lvl||1].n),""):""}</div>
+    ${dream&&o.lad?T(1,"dreamopen","",`<img class="s2bo" src="${ASSET}npc_puchai.webp" alt="">`,"บันไดฝันปู่ชัย",`ชั้น ${drS(G).fl}/${DR_N} · ${drStars(drS(G))} ดาว`,""):""}</div>
     ${o.pvp?s2GoalHTML("pvp"):""}${o.raid||lg||o.lad?s2GoalHTML("tower"):""}</section>`;};
 
 /* ---------- the first lesson of a mode: its picture instead of an icon ---------- */
-{const o=UPG_MODAL.sptut;UPG_MODAL.sptut=function(m){const k=m.k,B=k==="raid"&&rdBossOf(G);const pic=k==="raid"?`<img class="s2bo" src="${ASSET}${B.img}" alt="">`:k==="pvp"?`<span class="s2fs">${pvpTeam(G).map(f=>s2Face(f.id)).join("")}</span><i class="s2x">VS</i><span class="s2fs">${pvpTeam(G).map((f,j)=>s2Face("",{name:"a"},j)).join("")}</span>`:k==="league"?["sp_chest","sp_chest","sp_chestx"].map(x=>s2Pic(x,"big")).join(""):"";
+{const o=UPG_MODAL.sptut;UPG_MODAL.sptut=function(m){const k=m.k,B=k==="raid"&&rdBossOf(G);const pic=k==="raid"?`<img class="s2bo" src="${ASSET}${B.img}" alt="">`:k==="pvp"?`<span class="s2fs">${pvpTeam(G).map(f=>s2Face(f.id)).join("")}</span><i class="s2x">VS</i><span class="s2fs">${pvpTeam(G).map((f,j)=>s2Face("",{name:"a"},j)).join("")}</span>`:k==="lad"?`<img class="s2bo" src="${ASSET}npc_puchai.webp" alt="">`:k==="league"?["sp_chest","sp_chest","sp_chestx"].map(x=>s2Pic(x,"big")).join(""):"";
   const h=o.apply(this,arguments);return pic?h.replace(/<span class="sptic">[\s\S]*?<\/span>/,()=>`<div class="s2tp">${pic}</div>`).replace('class="sptut"','class="sptut s2"'):h;};}
 
 Object.assign(ACT,{s2opp:d=>{UI.s2o=+d.v;AU.sfx("ui");render();},

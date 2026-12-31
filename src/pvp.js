@@ -101,7 +101,7 @@ function spHubHTML(){const o=arenaOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
     :`<div class="sphrow lock" aria-disabled="true"><span class="spic">🔒</span><span><b>${t}</b><small>${lockTxt}</small></span></div>`;
   return `<section class="px card sphub"><p class="meta">ชกนอกปฏิทิน · ไม่เสียสัปดาห์ ไม่เหนื่อย ไม่บาดเจ็บ</p><div class="splist">
     ${row(o.pvp,"pvpopen","fight","⚔️","ศึกเงา (PvP)",`เรตติ้ง ${P.r|0} · เหลือ ${(P.max||PVP_DAY)-P.used}`,"")}
-    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>ฝันของปู่ชัย</b><small>เร็ว ๆ นี้</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","ฝันของปู่ชัย",`${esc(DR_LV[drS(G).lvl||1].n)} · สถิติ ${Math.max(0,...Object.values(drS(G).best||{0:0}))}/${DR_FLOORS}${drS(G).run&&!drS(G).run.done?" · ฝันค้างอยู่":""}`,"เปิดปีที่ 1 สัปดาห์ที่ 16"):row(o.lad,"ladopen","tower","🌟","บันไดสังเวียน",`ชั้น ${L.best}/${LAD_FLOORS}`,"เปิดปีที่ 1 สัปดาห์ที่ 16")}
+    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>บันไดฝันปู่ชัย</b><small>เร็ว ๆ นี้</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","บันไดฝันปู่ชัย",`ชั้น ${drS(G).fl}/${DR_N}`,"เปิดปีที่ 1 สัปดาห์ที่ 16"):row(o.lad,"ladopen","tower","🌟","บันไดสังเวียน",`ชั้น ${L.best}/${LAD_FLOORS}`,"เปิดปีที่ 1 สัปดาห์ที่ 16")}
     ${row(o.raid,"raidopen","","💀","ศึกแท็กทีมบอส",typeof rdS==="function"?`บอสสัปดาห์นี้: ${esc(rdName(G,rdBossOf(G)))} · เหลือ ${rdMax(rdS(G))-rdS(G).tries}`:"","เปิดหลังจบฤดูกาลปีที่ 1")}
     ${leagueOn(G)?row(true,"ladopen","month","🏆","ลีกเซียน",`${ladStars(M)}/36 ดาว · ถึงสัปดาห์ ${LG_WEEKS[1]}`,""):""}</div>
     <div class="spcoins"><button class="btn sm" data-act="shopopen" data-v="tower" ${o.lad?"":"disabled"}>🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · ร้านดาว</button><button class="btn sm" data-act="shopopen" data-v="pvp" ${o.pvp?"":"disabled"}>🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · ร้านตราศึก</button></div></section>`;}
@@ -109,10 +109,10 @@ function spHubHTML(){const o=arenaOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
 
 /* ---- unlock cards and first-time lessons ---- */
 const SP_TUT={
- lad:{ic:"🌙",t:"ฝันของปู่ชัย",open:G=>ACT.dreamopen(),steps:[
-  ["ปู่มาเข้าฝัน","ปู่ชัยพานักมวย 3 คนไต่สังเวียนในความทรงจำ 12 ชั้น จากมวยวัดยุคปู่หนุ่มจนเจอชัยหนุ่ม"],
-  ["เลือดไม่ฟื้นระหว่างชั้น","ชนะแล้วเลือกคำสอนปู่ 1 อย่าง · จบแต่ละช่วงเลือกพักหรือเดิมพัน · ทุกรอบเริ่มชั้น 1 ใหม่"],
-  ["สัปดาห์ละหนึ่งรอบที่ได้รางวัล","ได้เหรียญดาวกับเรื่องเล่าของปู่ · ตื่นมาไม่เหนื่อย ไม่เจ็บ · รอบอื่นเป็นฝันซ้อม"]]},
+ lad:{ic:"🌙",t:"บันไดฝันปู่ชัย",open:G=>ACT.dreamopen(),steps:[
+  ["ปู่มาเข้าฝัน","ปู่ชัยพาทั้งค่ายไต่ 50 ชั้นในความทรงจำ บนยอดมีใครบางคนรออยู่"],
+  ["ไปกันทุกคน เลือกชกทีละคน","ชนะแล้วเลือดไม่ฟื้นจนกว่าจะล้มบอสทุก 10 ชั้น · แพ้ไม่ตกชั้น"],
+  ["ชั้นละ 3 ดาว","ชนะ เลือดเหลือ 75% และน็อก ได้อย่างละดวง · บันไดเริ่มใหม่ทุกต้นเดือน"]]},
  league:{ic:"🏆",t:"ลีกเซียน",open:G=>ACT.ladopen({v:"month"}),steps:[
   ["มาปีละครั้ง","สัปดาห์ 26–29 ของทุกปี มี 12 ด่าน กติกาไม่ซ้ำกัน เก็บดาวได้ด่านละ 1–3 ดวง"],
   ["ดาวแลกหีบ","ครบ 12 ★ 24 ★ 36 ★ เปิดหีบเศษดาว · ครบ 36 ★ ได้ฉายา “เซียนแห่งปี”"]]},

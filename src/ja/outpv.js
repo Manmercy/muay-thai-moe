@@ -6,7 +6,6 @@ const OPV={cv:null,raf:0,k:0,t0:0,ev:0,lt:0,wait:0,mute:0,box:null};
 const OPV_EV=[[650,"punch"],[1450,"kick"],[2250,"punch"],[3250,"kick",1]],OPV_LEN=5100;
 const opvGirls=k=>Object.values(typeof G!=="undefined"&&G?G.F:{}).filter(f=>f&&f.canon&&f.camp==="player"&&KIT_MASK[f.id]&&(!OUTFITS[k]||!OUTFITS[k].art||LOY_SP.includes(f.id))).map(f=>f.id);
 const opvWho=k=>{const L=opvGirls(k);return L.includes(UI.opw)?UI.opw:L[0]||"kati";};
-/* outfits that can really be won now: the ladder is closed until Grandpa's dream opens */
 const opvCan=k=>!!(OUTFITS[k]&&OUT_LV[k]&&OUT_LV[k]!=="r");
 const opvCv=(keys,cls)=>`<canvas class="opvc${cls?" "+cls:""}" width="960" height="540" data-opv="${[].concat(keys).join()}" aria-hidden="true"></canvas>`;
 /* the rest of a picture that opens the big one: a small play mark on its corner */
@@ -57,5 +56,3 @@ const OPV_INV=["pal","gang","star"];
 /* the outfit page: the one she wears, and what a locked one looks like when it is something to go and win */
 {const o=lookTabHTML;lookTabHTML=function(f){const c=f.outfit||"base",H=UI.olockHint;let h=o.apply(this,arguments);if(opvCan(c))h=h.replace(/(<div class="olname">.*?)(<\/div>)/s,(m,a,b)=>a+opvBtn(c)+b);
   if(H&&H.id===f.id&&opvCan(H.k)&&(!OUTFITS[H.k].art||LOY_SP.includes(f.id)))h=h.replace(/(<div class="olhint px">.*?<\/span>)/s,(m,a)=>a+opvBtn(H.k));return h;};}
-/* the ladder itself is closed since the dream took its place in the special arenas: its two outfits say so instead of naming floors nobody can climb */
-if(typeof drS==="function")for(const k of ["ladder","ladgold"])if(OUTFITS[k])OUTFITS[k].hint="新しい特別リングと一緒に近日登場";

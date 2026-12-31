@@ -101,7 +101,7 @@ function spHubHTML(){const o=arenaOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
     :`<div class="sphrow lock" aria-disabled="true"><span class="spic">🔒</span><span><b>${t}</b><small>${lockTxt}</small></span></div>`;
   return `<section class="px card sphub"><p class="meta">赛程外的比赛 · 不花周数、不累、不受伤</p><div class="splist">
     ${row(o.pvp,"pvpopen","fight","⚔️","影子对战（PvP）",`积分 ${P.r|0} · 还剩 ${(P.max||PVP_DAY)-P.used}`,"")}
-    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>猜爷爷的梦</b><small>即将开放</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","猜爷爷的梦",`${esc(DR_LV[drS(G).lvl||1].n)} · 战绩 ${Math.max(0,...Object.values(drS(G).best||{0:0}))}/${DR_FLOORS}${drS(G).run&&!drS(G).run.done?" · 梦到一半":""}`,"第1年 第16周解锁"):row(o.lad,"ladopen","tower","🌟","拳台天梯",`楼层 ${L.best}/${LAD_FLOORS}`,"第1年 第16周解锁")}
+    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>猜爷爷的梦之阶</b><small>即将推出</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","猜爷爷的梦之阶",`楼层 ${drS(G).fl}/${DR_N}`,"第1年 第16周解锁"):row(o.lad,"ladopen","tower","🌟","拳台天梯",`楼层 ${L.best}/${LAD_FLOORS}`,"第1年 第16周解锁")}
     ${row(o.raid,"raidopen","","💀","组队头目讨伐战",typeof rdS==="function"?`本周头目：${esc(rdName(G,rdBossOf(G)))} · 还剩 ${rdMax(rdS(G))-rdS(G).tries}`:"","第1年赛季结束后解锁")}
     ${leagueOn(G)?row(true,"ladopen","month","🏆","高手联赛",`${ladStars(M)}/36 星 · 举办到第${LG_WEEKS[1]}周 `,""):""}</div>
     <div class="spcoins"><button class="btn sm" data-act="shopopen" data-v="tower" ${o.lad?"":"disabled"}>🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · 星星商店</button><button class="btn sm" data-act="shopopen" data-v="pvp" ${o.pvp?"":"disabled"}>🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · 战章商店</button></div></section>`;}
@@ -109,10 +109,10 @@ function spHubHTML(){const o=arenaOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
 
 /* ---- unlock cards and first-time lessons ---- */
 const SP_TUT={
- lad:{ic:"🌙",t:"猜爷爷的梦",open:G=>ACT.dreamopen(),steps:[
-  ["爷爷来到梦里","猜爷爷带着3名选手，爬上回忆里的拳台12层，从爷爷年轻时的庙会泰拳，一直到和年轻的阿猜对决"],
-  ["楼层之间体力不会恢复","赢了可以选一条爷爷的教导 · 每到关口选择休息或赌一把 · 每次都从第1层重来"],
-  ["奖励每周只能领1次","能得到星币和爷爷的往事 · 醒来后不累也不受伤 · 其他次数是练习梦"]]},
+ lad:{ic:"🌙",t:"猜爷爷的梦之阶",open:G=>ACT.dreamopen(),steps:[
+  ["爷爷来到梦里","猜爷爷带着全拳馆爬上记忆中的 50 层，顶端有人在等着"],
+  ["全员同行，逐个派上场","每 10 层击败 BOSS 后体力才恢复 · 输了不会掉层"],
+  ["每层 3 颗星","获胜、体力剩 75%、击倒各得一颗 · 阶梯每月初重新开始"]]},
  league:{ic:"🏆",t:"高手联赛",open:G=>ACT.ladopen({v:"month"}),steps:[
   ["一年一度","每年第26〜29周，共12关，规则每次不同，每关1〜3颗星"],
   ["用星星开宝箱","12★ 24★ 36★ 是星屑宝箱 · 36★ 获得称号“年度高手”"]]},

@@ -1111,8 +1111,8 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     if(S.zoomAt&&t>=S.zoomAt){const zk=1-(t-S.zoomAt)/200;if(zk<=0)S.zoomAt=0;else{const z=1+(S.zoomAmt||.03)*Math.sin(zk*Math.PI/2);x.translate(W/2,H*.55);x.scale(z,z);x.translate(-W/2,-H*.55);}}
     if(S.bg&&S.bg.naturalWidth){const r=S.bg.naturalWidth/S.bg.naturalHeight,fit=BG_FIT[(S.bg.src||"").split("/").pop()];
       if(fit){const dh=H*fit.z,dw=dh*r;x.drawImage(S.bg,(W-dw)/2+(fit.dx||0)*dw,H*.8-fit.fy*dh,dw,dh);}else{const bw=H*r;x.drawImage(S.bg,(W-bw)/2,0,bw,H);if(/bg_dm\.webp/.test(S.bg.src)&&typeof dmTent==="function")dmTent(x,t,W,H,S);}}else{x.fillStyle="#221b3d";x.fillRect(0,0,W,H);}
-    /* ฝันของปู่ชัย: an old-film tint over the ring */
-    if(typeof UI!=="undefined"&&UI.fight&&UI.fight.b&&UI.fight.b.tier==="dream"){x.save();x.fillStyle="rgba(120,78,30,.36)";x.fillRect(-20,-20,W+40,H+40);x.globalAlpha=.07;x.fillStyle="#000";for(let i=0;i<3;i++){const lx=((t/7+i*331)%W);x.fillRect(lx,0,1.5,H);}x.restore();}
+    /* Grandpa's dream: a thin old-film tint; the five rings have their own light since v1.91.624 */
+    if(typeof UI!=="undefined"&&UI.fight&&UI.fight.b&&UI.fight.b.tier==="dream"){x.save();x.fillStyle="rgba(120,78,30,.1)";x.fillRect(-20,-20,W+40,H+40);x.globalAlpha=.07;x.fillStyle="#000";for(let i=0;i<3;i++){const lx=((t/7+i*331)%W);x.fillRect(lx,0,1.5,H);}x.restore();}
     /* pixelfx auras (Man 17 Dec), drawn behind the fighters: spirit wisps drift around ghost fighters; a raid boss below half HP burns with red flames */
     if(typeof pfxDraw==="function"&&typeof pfxCalm==="function"&&!pfxCalm())for(const s of [S.A,S.B]){if(!s||!s.f)continue;const sp=String(s.f.sprite||""),sc=H/540*3,foot=H*.8;
       if(PFX_GHOST.includes(sp)){pfxDraw(x,"wisp",s.x-H*.13,foot-H*.22,t,sc*.8);pfxDraw(x,"wisp",s.x+H*.12,foot-H*.3,t+1300,sc*.65,true);}

@@ -101,7 +101,7 @@ function spHubHTML(){const o=arenaOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
     :`<div class="sphrow lock" aria-disabled="true"><span class="spic">🔒</span><span><b>${t}</b><small>${lockTxt}</small></span></div>`;
   return `<section class="px card sphub"><p class="meta">カレンダー外の試合 · 週を使わない、疲れない、ケガしない</p><div class="splist">
     ${row(o.pvp,"pvpopen","fight","⚔️","シャドウバトル（PvP）",`レーティング ${P.r|0} · 残り ${(P.max||PVP_DAY)-P.used}`,"")}
-    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>チャイじいちゃんの夢</b><small>近日公開</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","チャイじいちゃんの夢",`${esc(DR_LV[drS(G).lvl||1].n)} · 戦績 ${Math.max(0,...Object.values(drS(G).best||{0:0}))}/${DR_FLOORS}${drS(G).run&&!drS(G).run.done?" · 夢の途中":""}`,"1年目 第16週に解放"):row(o.lad,"ladopen","tower","🌟","リングラダー",`階 ${L.best}/${LAD_FLOORS}`,"1年目 第16週に解放")}
+    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>チャイじいちゃんの夢の階段</b><small>近日公開</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","チャイじいちゃんの夢の階段",`階 ${drS(G).fl}/${DR_N}`,"1年目 第16週に解放"):row(o.lad,"ladopen","tower","🌟","リングラダー",`階 ${L.best}/${LAD_FLOORS}`,"1年目 第16週に解放")}
     ${row(o.raid,"raidopen","","💀","タッグチーム・ボスレイド",typeof rdS==="function"?`今週のボス：${esc(rdName(G,rdBossOf(G)))} · 残り ${rdMax(rdS(G))-rdS(G).tries}`:"","1年目のシーズン終了後に解放")}
     ${leagueOn(G)?row(true,"ladopen","month","🏆","マスターリーグ",`${ladStars(M)}/36 スター · 最終週：${LG_WEEKS[1]}`,""):""}</div>
     <div class="spcoins"><button class="btn sm" data-act="shopopen" data-v="tower" ${o.lad?"":"disabled"}>🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · 星のショップ</button><button class="btn sm" data-act="shopopen" data-v="pvp" ${o.pvp?"":"disabled"}>🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · 戦章ショップ</button></div></section>`;}
@@ -109,10 +109,10 @@ function spHubHTML(){const o=arenaOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
 
 /* ---- unlock cards and first-time lessons ---- */
 const SP_TUT={
- lad:{ic:"🌙",t:"チャイじいちゃんの夢",open:G=>ACT.dreamopen(),steps:[
-  ["じいちゃんが夢に来る","チャイじいちゃんが選手3人を連れて、思い出の中のリングを12階登る。じいちゃんが若かった頃のお祭りムエタイから、若き日のチャイとの対決まで"],
-  ["階の間で体力は回復しない","勝つとじいちゃんの教えを1つ選べる · 区切りごとに休むか賭けるか選ぶ · 毎回1階からやり直し"],
-  ["報酬がもらえるのは週1回","星コインとじいちゃんの昔話がもらえる · 目覚めても疲れもケガもない · ほかの回は練習の夢"]]},
+ lad:{ic:"🌙",t:"チャイじいちゃんの夢の階段",open:G=>ACT.dreamopen(),steps:[
+  ["じいちゃんが夢に来る","チャイじいちゃんが記憶の50階へジム全員を連れていく。頂上で誰かが待っている"],
+  ["全員で登り、戦う子を選ぶ","体力は10階ごとのボスを倒すまで回復しない · 負けても落ちない"],
+  ["1階につき星3つ","勝利・体力75%・KOで1つずつ · 階段は毎月はじめに新しくなる"]]},
  league:{ic:"🏆",t:"マスターリーグ",open:G=>ACT.ladopen({v:"month"}),steps:[
   ["年に一度","毎年26〜29週目に12ステージ。ルールは毎回違い、1ステージで星1〜3個"],
   ["星で宝箱を開ける","12★ 24★ 36★ で星のかけらの宝箱 · 36★ で二つ名「今年の名人」"]]},

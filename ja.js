@@ -8333,8 +8333,8 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     if(S.zoomAt&&t>=S.zoomAt){const zk=1-(t-S.zoomAt)/200;if(zk<=0)S.zoomAt=0;else{const z=1+(S.zoomAmt||.03)*Math.sin(zk*Math.PI/2);x.translate(W/2,H*.55);x.scale(z,z);x.translate(-W/2,-H*.55);}}
     if(S.bg&&S.bg.naturalWidth){const r=S.bg.naturalWidth/S.bg.naturalHeight,fit=BG_FIT[(S.bg.src||"").split("/").pop()];
       if(fit){const dh=H*fit.z,dw=dh*r;x.drawImage(S.bg,(W-dw)/2+(fit.dx||0)*dw,H*.8-fit.fy*dh,dw,dh);}else{const bw=H*r;x.drawImage(S.bg,(W-bw)/2,0,bw,H);if(/bg_dm\.webp/.test(S.bg.src)&&typeof dmTent==="function")dmTent(x,t,W,H,S);}}else{x.fillStyle="#221b3d";x.fillRect(0,0,W,H);}
-    /* ฝันของปู่ชัย: an old-film tint over the ring */
-    if(typeof UI!=="undefined"&&UI.fight&&UI.fight.b&&UI.fight.b.tier==="dream"){x.save();x.fillStyle="rgba(120,78,30,.36)";x.fillRect(-20,-20,W+40,H+40);x.globalAlpha=.07;x.fillStyle="#000";for(let i=0;i<3;i++){const lx=((t/7+i*331)%W);x.fillRect(lx,0,1.5,H);}x.restore();}
+    /* Grandpa's dream: a thin old-film tint; the five rings have their own light since v1.91.624 */
+    if(typeof UI!=="undefined"&&UI.fight&&UI.fight.b&&UI.fight.b.tier==="dream"){x.save();x.fillStyle="rgba(120,78,30,.1)";x.fillRect(-20,-20,W+40,H+40);x.globalAlpha=.07;x.fillStyle="#000";for(let i=0;i<3;i++){const lx=((t/7+i*331)%W);x.fillRect(lx,0,1.5,H);}x.restore();}
     /* pixelfx auras (Man 17 Dec), drawn behind the fighters: spirit wisps drift around ghost fighters; a raid boss below half HP burns with red flames */
     if(typeof pfxDraw==="function"&&typeof pfxCalm==="function"&&!pfxCalm())for(const s of [S.A,S.B]){if(!s||!s.f)continue;const sp=String(s.f.sprite||""),sc=H/540*3,foot=H*.8;
       if(PFX_GHOST.includes(sp)){pfxDraw(x,"wisp",s.x-H*.13,foot-H*.22,t,sc*.8);pfxDraw(x,"wisp",s.x+H*.12,foot-H*.3,t+1300,sc*.65,true);}
@@ -10257,7 +10257,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.623";
+const VERSION="1.91.624";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -12232,7 +12232,7 @@ const PATCH_V291={id:"2.9.1",ver:"Muay Thai Moe v2.9.1",img:"discord/news/rin_v2
  foot:"まだ上の端が隠れている人は、一度ゲームを閉じてから開き直してみてくださいね"};
 /* v3.0 (Man 19 Dec: "เตรียมโพสต์สไตล์เดิม แล้วอัปเดตในดิสคอร์ด") — the big upgrade round: special arena, camp Lv.4–5 + sponsors, fight posters, story map in the camp tab, Japanese beta */
 const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jpg",title:"特別リング + ジムが大きく成長",lead:"ジムを開いてから一番大きなアップデートです。マネージャー、ひとつずつゆっくり試してみてくださいね",items:[
- ["🏟️","特別リング","試合タブ ▸ 特別リング · 4人のタッグチーム・ボスレイド · リングラダー · マスターリーグ（26〜29週目） · ほかのマネージャーのジムとシャドウバトル · 週を使わない、疲れない、ケガしない"],
+ ["🏟️","特別リング","試合タブ ▸ 特別リング · 4人のタッグチーム・ボスレイド · チャイじいちゃんの夢の階段50階 · マスターリーグ（26〜29週目） · ほかのマネージャーのジムとシャドウバトル · 週を使わない、疲れない、ケガしない"],
  ["🏯","ジム Lv.4–5 + スポンサー","ジムは伝説級まで成長 · レベルに応じてジム活動が増える · スポンサーがオファーに来る。どれも長所と短所がある"],
  ["🥊","試合ポスター","大きな試合には専用のポスター。画像を保存して自慢しよう"],
  ["📜","ストーリーマップ","物語の進み具合はジムタブで確認 · 新しい段階があると印がつく"],
@@ -26395,8 +26395,8 @@ if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=func
    - "ซีซัน" in the header instead of "ปีที่"
    - a level cap per arc (numbers waiting for Man's approval)
    Hidden behind UPG_LIVE; testers open it with #upgdev. */
-const UPG_LIVE=true; /* v1.91.505 (Man, 18 Dec): every upgrade feature is live except Grandpa's dream (DREAM_LIVE) */
-const DREAM_LIVE=false; /* dream waits for its sprites; testers still see it with #upgdev */
+const UPG_LIVE=true; /* v1.91.505 (Man, 18 Dec): every upgrade feature is live */
+const DREAM_LIVE=true; /* v1.91.624: Grandpa's dream stairs, 50 rings (dream.js + stair.js); it waited for its sprites until 31 Dec */
 function dreamOn(){if(!upgOn())return false;if(DREAM_LIVE)return true;try{if(typeof location!=="undefined"&&/upgdev/.test(location.hash||""))localStorage.setItem("mtm_upgdev","1");return localStorage.getItem("mtm_upgdev")==="1";}catch(e){return false;}}
 function upgOn(){if(typeof G!=="undefined"&&G&&G.casual)return false;if(typeof window!=="undefined"&&window.__upgOff)return false; /* tests of the classic story order */if(UPG_LIVE)return true;
   try{if(typeof location!=="undefined"&&/upgdev/.test(location.hash||""))localStorage.setItem("mtm_upgdev","1");return localStorage.getItem("mtm_upgdev")==="1";}catch(e){return false;}}
@@ -26623,7 +26623,7 @@ if(typeof ACHV!=="undefined"&&upgOn())ACHV.push(
  ["heart","💗","満タンのハート","女の子たちのハートの合計",[10,25,50,75,100,130,160,200,250,300],()=>SA_GIRLS.reduce((n,id)=>n+(G.F[id]&&typeof hAt==="function"?(hAt(G,id)||0):0),0)],
  ["outfit","👗","ジムのファッション","解放した衣装",[1,2,3,5,7,9,11,13,15,18],()=>typeof OUTFITS==="undefined"?0:Object.values(OUTFITS).filter(o=>{try{return o.need&&o.need(G);}catch(e){return false;}}).length],
  ["belt","🏅","ベルトコンプリート","ジムが獲得したベルト",[1,2,3,5,8,12,16,20,25,30],M=>Math.max(M.beltsEver||0,Object.values(G.venueBelts||{}).reduce((n,ds)=>n+Object.values(ds).filter(b=>G.F[b.id]&&G.F[b.id].camp==="player").length,0)+(G.titles||[]).length)],
- ["ladder","🌟","リングラダー","到達した最高階",[1,5,10,15,20,25,30,35,40,50],()=>(G.ladder&&G.ladder.best)||0]);
+ ["ladder","🌟","チャイじいちゃんの夢の階段","到達した最高階",[1,5,10,15,20,25,30,35,40,50],()=>Math.max((G.dstair&&G.dstair.best)||0,(G.ladder&&G.ladder.best)||0)]);
 
 /* ---- world difficulty (Man 16 Dec: "one difficulty for the whole world"), like Genshin's World Level ----
    One setting for the save (G.wdiff — not the game difficulty G.diff), changed from Settings or the regional tab. It moves the story opponents only — rival heroines while they are
@@ -27098,7 +27098,7 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
 /* v1.91.494 hidden upgrade (Man, 16 Dec: "each mode its own coin, to trade for that mode's rewards — more variety in the economy").
    Three currencies in all: star shards (✦, the gacha) · tower coins (🌟, the Ladder and the monthly league) · battle marks (🏅, PvP).
    Each mode has its own shop: an outfit and a title only that mode sells, plus a few monthly-limited helpers (spark points, shards, EXP). */
-const SHOP_CUR={tower:{n:"星コイン",ic:"🌟",k:"tcoin",get from(){return typeof dreamOn==="function"&&dreamOn()?"チャイじいちゃんの夢、タッグチーム・ボスレイド、マスターリーグ":"タッグチーム・ボスレイド、マスターリーグ";}},pvp:{n:"戦章",ic:"🏅",k:"pmark",from:"シャドウバトル（PvP）"}};
+const SHOP_CUR={tower:{n:"星コイン",ic:"🌟",k:"tcoin",get from(){return typeof dreamOn==="function"&&dreamOn()?"チャイじいちゃんの夢の階段、タッグチーム・ボスレイド、マスターリーグ":"タッグチーム・ボスレイド、マスターリーグ";}},pvp:{n:"戦章",ic:"🏅",k:"pmark",from:"シャドウバトル（PvP）"}};
 const shopBal=(G,c)=>(G&&G[SHOP_CUR[c].k])||0;
 function shopGain(G,c,n){if(!G||!n||!SHOP_CUR[c])return 0;const k=SHOP_CUR[c].k;G[k]=(G[k]||0)+n;return n;}
 const shopOwn=(G,id)=>!!(G.shopOwn&&G.shopOwn[id]);
@@ -27248,11 +27248,15 @@ if(typeof ACT!=="undefined")Object.assign(ACT,{
 /* dev (Man 18 Dec, test links jump straight to what changed): "#raiddev" opens the tag-team boss window on the current save with this week's tries refilled */
 (function(){if(typeof location==="undefined"||!/raiddev/.test(location.hash||""))return;setTimeout(()=>{try{if(!G||!G.F||!upgOn())return;const R=rdS(G);R.tries=0;UI.raid=null;UI.modal={type:"raid"};render();}catch(e){}},2500);})();
 
-/* ฝันของปู่ชัย — the roguelite tower (Man 17 Dec 2026, design: project doc claude/grandpa-dream-tower.md).
-   Grandpa Chai visits the manager's dream and takes three fighters up the rings of his memories: 12 floors in 5 parts, HP and tiredness carry
-   from floor to floor, every win offers one of Grandpa's lessons, each part ends with a fork (rest or wager). Young Chai waits at the top.
-   One rewarded run per in-game week (more runs are practice); nothing carries back to the real camp except a little morale.
-   Hidden behind upgOn() with the rest of the big upgrade. Run state lives in G.dream.run so a reload doesn't lose it. */
+/* ================= Grandpa Chai's dream stairs (Man, 31 Dec 2026: "take everybody, then choose who boxes; 50 floors, bosses from Grandpa's memory, other fighters in between, start over every month";
+   "make it fun and pretty; stars between the floors, by how well it went") =================
+   Fifty rings on one winding stair, five times of Grandpa's life, ten rings each. The whole camp runs up together (the picture is src/stair.js); the player picks who boxes on each ring.
+   - Health carries from ring to ring; the end of each time gives it all back. A girl who loses falls asleep. Resting gives everything back at any moment, for the price of the newest lesson.
+   - Losing never sends anybody down. A new REAL month (Thai time) starts the stairs again with another order of opponents, the same for every camp.
+   - Three stars a ring: won, three quarters of her health left, knocked out. They lie on the steps up to the next ring and open the chests of the month.
+   - Grandpa gives one lesson of three every five rings. Outfits, titles and Grandpa's stories stay for good.
+   - Strength per ring is fixed; it does not follow the player's team (Man's rule).
+   State: G.dstair (G.dream belongs to the girls' own dream funds and to the hidden 12-floor version of 17 Dec, which is not read any more). */
 const DR_SCHOOL={
  temple:{n:"お寺のムエタイ",d:"通常ルール"},
  kad:{n:"カートチュアック（縄巻きムエタイ）",d:"どの武器も強くなるが、両者とも疲れやすい",fx:{dmg:{punch:.1,kick:.1,knee:.1,elbow:.1},staCut:5},weak:"counter"},
@@ -27268,39 +27272,39 @@ const DR_SCHOOL={
  karate:{n:"空手",d:"一撃が重い",foe:{dmg:{punch:.08,kick:.08,knee:.08,elbow:.08},hit:{punch:-.02,kick:-.02}},weak:"counter"},
  gold:{n:"黄金時代の大舞台",d:"達人、決して折れない心",foe:{prep:.03,mor:.03},weak:null},
  all4:{n:"ムエタイ四流派",d:"ラウンドごとに流派を替える。ガードが固くカウンターが鋭い",foe:{evade:.015,ctr:.02,dmg:{kick:.06}},weak:null},
+ mirror:{n:"心の影 ",d:"本人とまったく同じ戦い方",weak:null},
  chai:{n:"シリチャイ流",d:"じいちゃんは孫の技を全部覚えている",foe:{prep:.03,ctr:.02},weak:null}};
-/* the five parts of the dream — 2+3+3+3+1 = 12 floors */
+/* the five times: background, boss, and the people one meets on the way (name, school, style, sprite, new colour of a red kit) */
+const DR_N=50,DR_SEG=10;
 const DR_CH=[
- {n:"若き日のじいちゃんのお寺ムエタイ",bg:"bg_temple_dusk.webp",floors:2,foes:[["杖拳のデーン","temple","power","dr_daeng"],["ヤシの実蹴りの若者","temple","footwork","dr_coconut"]],boss:["荒くれ拳のスア","kad","pressure","dr_tiger"]},
- {n:"ムエタイ四流派",bg:"bg_fair_fest.webp",floors:3,foes:[["チャイヤーのペット師","chaiya","counter","dr_chaiya"],["コラートのヒン師","korat","power","dr_korat"],["ロッブリーのトーン師","lopburi","footwork","dr_lopburi"],["ターサオのケーオ師","thasao","pressure","dr_thasao"]],boss:["四流派の大師範","all4","counter","dr_fourlines"]},
- {n:"異国の武術",bg:"bg_gang_hq.webp",floors:3,foes:[["酔拳の師匠","kungfu","counter","dr_kungfu"],["黒帯の侍空手家","karate","power","dr_karate"],["巨漢の横綱","sumo","inside","dr_sumo"],["カポエイリスタのパウロ","capo","footwork","dr_capo"],["ボクサーのジョニー","boxing","pressure","dr_boxer"],["クラビー・クラボーンの師範","krabi","footwork","dr_krabi"]],boss:["全流派のチャンピオン","kad","power","dr_allstyle"]},
- {n:"黄金時代の大舞台",bg:"bg_final.webp",floors:3,foes:[["飛びヒザの貴公子","gold","inside","dr_knee"],["首折りキックの王","gold","footwork","dr_kick"],["風を切る左","gold","power","dr_left"],["天を揺るがすバックヒジ","gold","counter","dr_elbow"],["獅子の心の若者","gold","pressure","dr_lion"]],boss:["ラーチャダムヌンの王者","gold","counter","dr_king"]},
- {n:"夢の頂",bg:"bg_grandpa_letter.webp",floors:1,foes:[],boss:["若き日のチャイ","chai","pressure","dr_chai"]}];
-/* sprite sheets that exist in a/ (dr_*_sheet.webp, brief: claude/dream-sprite-brief.md); until then a plain NPC sprite stands in */
-const DR_HAVE=new Set([]);
-/* what each part's boss says before the bout (shown on the floor card) */
+ {n:"若き日のじいちゃんのお寺ムエタイ",bg:"bg_dream_1.webp",boss:["荒くれ拳のスア","kad","pressure","dr_tiger"],foes:[["棍棒拳のメーデーン","temple","power","npc1"],["ヤシの実を蹴る娘","temple","footwork","npc3"],["北寺の闘鶏","temple","pressure","rooster1"],["南寺の闘鶏","temple","counter","rooster3"],["荷車引きの母水牛","temple","inside","bull1"],["寺裏のリケー女優","temple","counter","npc4",290],["剛腕のカノムクロック売り","kad","power","npc5",130],["長太鼓の娘","temple","pressure","npc9"],["足の速い寺の子","kad","footwork","npc11"],["縁日の水牛","kad","inside","bull2"]]},
+ {n:"ムエタイ四流派",bg:"bg_dream_2.webp",boss:["四流派の大師範","all4","counter","dr_fourlines"],foes:[["チャイヤーのペット師","chaiya","counter","rgp_surat"],["コラートのヒン師","korat","power","rgp_khonkaen"],["ロッブリーのトーン師","lopburi","footwork","rgp_lopburi"],["ターサオのケーオ師","thasao","pressure","rgp_uttaradit"],["鉄壁のチャイヤー門下","chaiya","inside","rgp_chumphon"],["大振りのコラート門下","korat","pressure","rgp_ubon"],["すり抜けるロッブリー門下","lopburi","counter","rgp_suphan"],["ローキックのターサオ門下","thasao","footwork","rgp_lampang"],["双ヒジのチャイヤー門下","chaiya","counter","rgp_nakhonsi"],["せっかちなコラート門下","korat","power","rgp_buriram"]]},
+ {n:"異国の武術",bg:"bg_dream_3.webp",boss:["全流派のチャンピオン","kad","power","dr_allstyle"],foes:[["酔拳の姐さん","kungfu","counter","npc4"],["黒帯の女侍","karate","power","npc8"],["巨体のヨコ水牛","sumo","inside","bull3"],["カポエイラのパウラ","capo","footwork","npc12"],["ボクサーのジェニー","boxing","pressure","npc14"],["クラビー・クラボーンの師範","krabi","footwork","npc6"],["足払いの阿妹","kungfu","footwork","npc10",45],["マニラの闘鶏","boxing","pressure","rooster2"],["投げっぱなし柔道娘","sumo","inside","npc13"],["竹刀の剣士","krabi","counter","npc7"]]},
+ {n:"黄金時代の大舞台",bg:"bg_dream_4.webp",boss:["ラーチャダムヌンの王者","gold","counter","dr_king"],foes:[["飛びヒザの女神","gold","inside","npc13"],["ハイキックの女王","gold","footwork","npc7"],["風を切る左","gold","power","npc9"],["天を揺るがすバックヒジ","gold","counter","npc6"],["不屈の雌獅子","gold","pressure","npc11"],["大舞台の黄金鶏","gold","counter","rooster5"],["メインの黒い赤尾","gold","footwork","rooster4"],["メインの女帝","gold","inside","npc8"],["リングサイドの人気者","gold","pressure","npc2"],["ヒット&アウェイの名人","gold","footwork","npc10",280]]},
+ {n:"夢の頂",bg:"bg_dream_5.webp",boss:["若き日のチャイ","chai","pressure","dr_chai"],foes:[]}];
+/* what a boss says while she waits on her ring */
 const DR_BOSS_LINE={"荒くれ拳のスア":"チャイ！前は逃げやがったが、今日は孫を代わりによこしたのか","四流派の大師範":"四方のムエタイはすべてワシの中にある。どの負け方がいいか選べ",
- "全流派のチャンピオン":"中国の拳、日本の蹴り、相撲の押し。全部そろってるぞ","ラーチャダムヌンの王者":"若いチャイはワシのリングに一度だけ上がった…どっちが勝ったか覚えてるか","若き日のチャイ":"来たか、孫よ。じいちゃんに見せてくれ。うちのジムがどこまで来たのか"};
-const DR_FLOORS=DR_CH.reduce((n,c)=>n+c.floors,0);
-const DR_LV_MAX=5;
-/* Grandpa's lessons — one of three after every win (shown with pixel icons in the UI) */
+ "全流派のチャンピオン":"中国の拳、日本の蹴り、相撲の押し。全部そろってるぞ","ラーチャダムヌンの王者":"若いチャイが俺のリングに上がったのは一度きり。どっちが勝ったか覚えてるか","若き日のチャイ":"来たか、孫よ。じいちゃんに見せてくれ。うちのジムがどこまで来たのか","若き日のデーン":"チャイ師匠の一番弟子はここだ! 会いたければ俺を倒していけ"};
+/* strength per ring: a first-year camp gets stuck around ring 10, a fifth-year one around 35–40, the top is for those who can beat Ladda (checked with bots, tools/dream-bot.js) */
+const DR_T=[[1,6.8],[5,9.8],[10,13.2],[15,15.4],[20,18],[30,23],[40,26.8],[49,28.8],[50,29.2]];
+const drT=n=>{for(let i=1;i<DR_T.length;i++)if(n<=DR_T[i][0]){const [a,x]=DR_T[i-1],[b,y]=DR_T[i];return x+(y-x)*(n-a)/(b-a);}return DR_T[DR_T.length-1][1];};
+/* Grandpa's lessons, one of three every five rings; they stay until the month ends or the camp takes a rest */
 const DR_BOON={
- breath:{n:"深く息を吸え",d:"全員の体力がすぐに20%回復",ic:"heal"},
- jab:{n:"最初のパンチを当てろ",d:"パンチ +8%",ic:"punch",fx:{dmg:{punch:.08}}},
- kick:{n:"首まで蹴り上げろ",d:"キック +10%",ic:"kick",fx:{dmg:{kick:.1}}},
- knee:{n:"ヒザはじいちゃんの宝物",d:"ヒザ +10%",ic:"knee",fx:{dmg:{knee:.1}}},
- elbow:{n:"ヒジは鋭く",d:"ヒジ +10%",ic:"elbow",fx:{dmg:{elbow:.1}}},
- counter:{n:"かわしてから返せ",d:"カウンター +3%",ic:"counter",fx:{ctr:.03}},
- heart:{n:"心が倒れなければ、体も倒れない",d:"最初の負けで眠らず、体力15%で残る（1人1回）",ic:"heart"},
- calm:{n:"焦るな",d:"疲労のたまり方が半分",ic:"calm"},
- rice:{n:"大鍋のお粥",d:"眠った選手を1人起こす、体力40%",ic:"rice",need:R=>R.team.some(id=>R.sleep[id])},
- cheer:{n:"夢の応援団",d:"試合前のコンディション +3%",ic:"cheer",fx:{prep:.03}},
- short:{n:"子どもの頃のクルー・デーン",d:"通常の階は2ラウンドだけ",ic:"clock"},
- school:{n:"同じ流派",d:"その階の武術に有利なスタイルを出すと、全武器 +8%",ic:"book"},
- sight:{n:"敵を知り己を知る",d:"次の2階の武術が見える",ic:"eye"}};
-const DR_LV=[null,{n:"浅い夢",d:"はじまり"},{n:"深い夢",d:"マンゴーの木の下で休んでも体力は20%しか戻らない"},{n:"とても深い夢",d:"じいちゃんの教えは2枚から選ぶ"},
- {n:"夢の中の夢",d:"すべての敵がさらに1段階強くなる"},{n:"夢の中心",d:"若き日のチャイが本気の2段階"}];
-/* Grandpa's short stories — first win over each part's boss, any dream level */
+ breath:{n:"深く息を吸え",d:"全員の体力がすぐに35%回復",ic:"s_breath",now:1},
+ jab:{n:"最初のパンチを当てろ",d:"パンチ+8%",ic:"punch",fx:{dmg:{punch:.08}}},
+ kick:{n:"首まで蹴り上げろ",d:"キック+10%",ic:"kick",fx:{dmg:{kick:.1}}},
+ knee:{n:"ヒザはじいちゃんの宝物",d:"ヒザ+10%",ic:"knee",fx:{dmg:{knee:.1}}},
+ elbow:{n:"ヒジは鋭く",d:"ヒジ+10%",ic:"elbow",fx:{dmg:{elbow:.1}}},
+ counter:{n:"かわしてから返せ",d:"カウンター率+3%",ic:"defense",fx:{ctr:.03}},
+ heart:{n:"心が倒れなければ、体も倒れない",d:"最初の負けは眠らず体力25%で残る",ic:"heart",one:1},
+ calm:{n:"焦るな",d:"疲労のたまり方が半分",ic:"tape",one:1},
+ rice:{n:"大鍋のお粥",d:"眠っている全員が体力50%で起きる",ic:"p_bowl",now:1,need:(G,D)=>drTeam(G).some(f=>D.sl[f.id])},
+ cheer:{n:"夢の応援団",d:"試合前の準備+3%",ic:"p_mic",fx:{prep:.03}},
+ short:{n:"速戦速決",d:"通常の階は2ラウンドだけ",ic:"bell",one:1},
+ school:{n:"同じ流派",d:"有利なスタイルの子は全攻撃+8%",ic:"g_book",one:1}};
+const DR_CHEST=[[30,{coin:15}],[60,{dust:20}],[90,{coin:30}],[120,{dust:40}],[150,{coin:60}]];
+const DR_MILE={20:{out:"ladder"},30:{title:"チャイじいちゃんの孫"},40:{out:"ladgold"},50:{title:"夢のリングの後継者"}};
+const DR_HP2=.75,DR_TRIES=3; /* a boss keeps her wounds while up to three of ours box her one after the other */
 const DR_STORY=[
  ["じいちゃんが初めてリングに上がった夜","じいちゃんは16歳。隣の兄さんに借りたパンツで、人が足りないからとお寺のお祭りのリングに上がった","3ラウンドで負けたが、お粥一杯と、ばあちゃんの声援をもらった","「あの夜から、じいちゃんは一度もリングを降りたいと思わなかった」"],
  ["四方を巡る","じいちゃんは三等列車で全地方を回った。持っていたのは古いグローブひと組だけ","チャイヤーではガードを固められてまったく入らず、コラートでは大振りを食らって耳鳴りがした","「ムエタイは土地ごとの方言みたいなもんだ。まず聞き取れるようになってから答えろ」"],
@@ -27317,139 +27321,156 @@ const DR_WAKE=["起きな、孫よ。ニワトリが鳴いたぞ","あの夏、�
  "体育館の屋根は左の隅が雨漏りしてるんだ。じいちゃん、直す時間がなくてな","デーンおばさんのカノムクロックは相変わらずうまいか","カティに伝えてくれ。じいちゃんはあの子を引き取ったことを一度も後悔してないって",
  "じいちゃんも昔は大一番の前に眠れなかった。恥ずかしがることはない","棚の古いグローブ、もう捨てていいぞ…いや、まだ捨てるな","おやすみ、孫よ。今夜はちょっと顔を見に来ただけだ"];
 
-const drS=G=>{const D=G.dream=G.dream||{lvl:1,best:{},story:{},clr:{},runs:0};D.best=D.best||{};D.story=D.story||{};D.clr=D.clr||{};return D;};
+
+/* ---------- the state ---------- */
+const drMonth=()=>{const d=hnTh();return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0");};
+const drDays=()=>{const d=hnTh();return Math.max(1,Math.ceil((Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)-d.getTime())/864e5));};
 const drRng=s=>{let a=s>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};};
-/* the 12 floors of a run: fixed strength per dream level (does not follow the player's team — Man's rule) */
-function drFloors(R){if(R.fl)return R.fl;const r=drRng(R.seed),L=R.lvl,t0=9+(L-1)*2.5,t1=[0,18,20.5,23,25,26.5][L],out=[];let i=0;
-  DR_CH.forEach((c,ci)=>{const pool=c.foes.slice();for(let k=0;k<c.floors;k++){const boss=k===c.floors-1,f=boss?c.boss:pool.splice(Math.floor(r()*pool.length),1)[0];
-      out.push({ch:ci,boss,n:f[0],sch:f[1],sty:f[2],spr:f[3],t:+(t0+(t1-t0)*i/(DR_FLOORS-1)+(boss?.5:0)).toFixed(2),seed:Math.floor(r()*1e9)});i++;}});
-  R.fl=out;return out;}
-const drFloor=R=>drFloors(R)[R.floor];
-const drAwake=R=>R.team.filter(id=>!R.sleep[id]&&G.F[id]);
-const drPractice=(G,D)=>D.wk===gameWeek(G);
-/* ---- the foe ---- */
-function drFoe(G,R,fl){const rng=drRng(fl.seed),t=fl.t,a={};let sty=fl.sty;
-  if(fl.sch==="chai"&&R.last&&G.F[R.last])sty=fightStyle(G.F[R.last]); /* Young Chai fights in the style of the fighter we sent last */
+function drS(G){const D=G.dstair=G.dstair||{best:0,paid:{},story:{},titles:[]},k=drMonth();
+  if(D.k!==k){D.was=D.k&&D.fl?{fl:D.fl,st:drStars(D)}:null;Object.assign(D,{k,fl:0,st:{},hp:{},sta:{},sl:{},hu:{},bo:[],pick:null,hurt:null,ch:{},nb:0});}
+  return D;}
+const drStars=D=>Object.values(D.st||{}).reduce((n,s)=>n+s,0);
+function drTeam(G){return ladRoster().filter(f=>f.canon||f.id==="prod_B").sort((a,b)=>ovr(b.a)-ovr(a.a));}
+const drAwake=(G,D)=>drTeam(G).filter(f=>!D.sl[f.id]);
+const drHp=(D,id)=>D.hp[id]==null?1:D.hp[id];
+const drPart=n=>Math.min(DR_CH.length-1,Math.floor((Math.max(1,n)-1)/DR_SEG));
+/* one ring; the order of the month is the same for every camp */
+function drFloor(G,n){const D=drS(G),seed=[...D.k].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7),ch=drPart(n),C=DR_CH[ch],i=(n-1)%DR_SEG,boss=i===DR_SEG-1;let f;
+  if(boss)f=C.boss;
+  else if(ch<4){const r=drRng(seed+ch*977),L=C.foes.slice();for(let q=L.length-1;q>0;q--){const w=Math.floor(r()*(q+1));[L[q],L[w]]=[L[w],L[q]];}f=L[i];}
+  else if(i<4){const B=DR_CH[i].boss;f=[B[0]+"(再戦)",B[1],B[2],B[3]];}
+  else if(i===4)f=["若き日のデーン","gold","pressure","coach_daeng"];
+  else{const L=CANON_IDS.filter(id=>["kati","mali","rin","ploy","fah"].includes(id)&&G.F[id]),r=drRng(seed+4e3),q=Math.floor(r()*L.length),id=L[(q+i)%L.length]||"kati";f=["心の影 "+(G.F[id]||{name:"カティ"}).name,"mirror",G.F[id]?fightStyle(G.F[id]):"counter",id,null,1];}
+  return {n,ch,boss,name:f[0],sch:f[1],sty:f[2],spr:f[3],hue:f[4],shade:f[5],t:+(drT(n)+(!boss&&i===4?.4:0)).toFixed(2),seed:(seed+n*7919)>>>0,ro:boss?5:3};}
+const drCur=G=>{const D=drS(G);return UI.drRe&&UI.drRe<=D.fl?UI.drRe:Math.min(DR_N,D.fl+1);};
+const drRo=(D,fl)=>fl.boss?5:D.bo.includes("short")?2:3;
+/* a shadow of one of the girls: her own sheet, painted over with the night */
+function drShade(id){const k="drsh_"+id+"_sheet.webp";if(IMGS[k])return "drsh_"+id;const s=img(spriteFile(id+"_sheet"));if(!s.complete||!s.naturalWidth)return id;
+  const c=document.createElement("canvas");c.width=s.naturalWidth;c.height=s.naturalHeight;const x=c.getContext("2d");x.drawImage(s,0,0);x.globalCompositeOperation="source-atop";x.fillStyle="rgba(30,12,66,.72)";x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation="lighter";x.globalAlpha=.16;x.drawImage(s,0,0);IMGS[k]=c;return "drsh_"+id;}
+function drFoe(G,D,fl,last){const rng=drRng(fl.seed),t=fl.t,a={};let sty=fl.sty;if(fl.sch==="chai"&&last&&G.F[last])sty=fightStyle(G.F[last]); /* Young Chai boxes in the style of the girl we send */
   for(const [x] of ATTRS)a[x]=clamp(t+((LAD_TILT[sty]||{})[x]||0)+(rng()*1.2-.6),3,24.5);const d=t-ovr(a);for(const [x] of ATTRS)a[x]=clamp(a[x]+d,3,24.5);
-  const pool=Object.values(G.F||{}).filter(f=>f&&f.camp!=="player"&&!f.canon&&f.camp!=="quest"&&!/^q_/.test(f.id)&&!f.sprite);
-  const src=pool.length?pool[Math.floor(rng()*pool.length)]:null,id="q_lad_dream";
-  const o=src?Object.assign(JSON.parse(JSON.stringify(src)),{id,name:fl.n,full:fl.n,div:"X",camp:"quest",a,potential:t+2}):baseFighter(id,{name:fl.n,full:fl.n,div:"X",camp:"quest",color:"#a0784a",potential:t+2,a});
+  const id="q_lad_dream",o=baseFighter(id,{name:fl.name,full:fl.name,div:"X",camp:"quest",color:fl.sch==="chai"?"#c8a24a":fl.shade?"#6a4bd0":"#a0784a",potential:t+2,a});
   {const short=t-ovr(a);if(short>.05)o.vet=+Math.min(typeof Q_VET_MAX!=="undefined"?Q_VET_MAX:2,short).toFixed(2);}
-  if(fl.spr&&DR_HAVE.has(fl.spr))o.sprite=fl.spr; /* Man's sprites (Codex) — listed in DR_HAVE once each sheet is in a/ */
-  o.fstyle=sty;o.lvl=clamp(Math.round(t-(fl.boss?4:6)),1,60);o.fatigue=0;o.morale=80;o.injury=0;o.rec={w:0,l:0,d:0};o.form=[];o.grp="ladder";o.dream=1;
-  if(fl.sch==="chai"){o.color="#c8a24a";if(R.lvl>=5&&R.foeHp!=null&&R.foeHp<.5)o.__ladFx={dmg:{punch:.12,kick:.12,knee:.12,elbow:.12},prep:.04};}
-  G.F[id]=o;return id;}
-/* our side: Grandpa's lessons → one fx block */
-function drBoonFx(R,f,fl){const fx={dmg:{},hit:{}};for(const k of R.boons){const b=DR_BOON[k];if(b&&b.fx){for(const w in b.fx.dmg||{})fx.dmg[w]=(fx.dmg[w]||0)+b.fx.dmg[w];fx.ctr=(fx.ctr||0)+(b.fx.ctr||0);fx.prep=(fx.prep||0)+(b.fx.prep||0);}}
-  const S=DR_SCHOOL[fl.sch];if(R.boons.includes("school")&&S&&S.weak&&fightStyle(f)===S.weak)for(const w of ["punch","kick","knee","elbow"])fx.dmg[w]=(fx.dmg[w]||0)+.08;return fx;}
-/* register each school as a ring rule so the fight engine applies it (same hook as the tower's rules) */
-if(typeof LAD_RULES!=="undefined")for(const [k,s] of Object.entries(DR_SCHOOL))LAD_RULES["dr_"+k]={n:s.n,d:s.d,ic:"",fx:s.fx,me:s.me,foe:s.foe};
-/* ---- start / fight / pick / fork / wake ---- */
-function drStart(G,ids,lvl){const D=drS(G);if(D.run)return D.run;const team=(ids||[]).filter(id=>G.F[id]&&G.F[id].camp==="player").slice(0,3);if(team.length<1)return null;
-  const R={lvl:clamp(lvl||1,1,D.lvl||1),team,hp:{},sta:{},sleep:{},used:{},boons:[],floor:0,seed:Math.floor(Math.random()*1e9),log:[],won:0,practice:drPractice(G,D),pick:null,fork:null,quick:0};
-  team.forEach(id=>{R.hp[id]=1;R.sta[id]=0;});if(!R.practice)D.wk=gameWeek(G);D.runs=(D.runs||0)+1;D.run=R;drFloors(R);save();return R;}
-function drBout(G,id,live){const D=drS(G),R=D.run;if(!R||R.pick||R.fork||R.done||R.busy)return;const f=G.F[id];if(!f||R.sleep[id])return;const fl=drFloor(R);
-  ladClean(G);const foe=drFoe(G,R,fl),fo=G.F[foe];f.__ladHp=R.hp[id];f.__ladSta=Math.round(R.sta[id]||0);f.__ladFx=drBoonFx(R,f,fl);if(R.foeHp!=null)fo.__ladHp=R.foeHp;
-  const rounds=fl.boss?5:(R.boons.includes("short")?2:3);LAD_BG=DR_CH[fl.ch].bg;LAD_RULE="dr_"+fl.sch;R.busy=1;R.last=id;
-  if(fl.sch==="chai"&&live)toast(`若き日のチャイ：“${DR_CHAI_LINE[id]||DR_CHAI_DEF}”`);
-  const after=F=>{R.busy=0;LAD_RULE=null;LAD_BG=null;const win=ladWin(F)==="A";const mine=F?clamp(F.A.hp/(F.A.hp0||100),0,1):R.hp[id];
-    R.sta[id]=Math.min(40,(R.sta[id]||0)+(R.boons.includes("calm")?3:6));
-    if(win){R.hp[id]=Math.max(.05,mine);R.foeHp=null;R.won++;R.log.unshift({id,fl:R.floor,win:1});drNext(G,R);}
-    else{const foeLeft=F?clamp(F.B.hp/(F.B.hp0||100),0,1):1;R.foeHp=Math.max(.05,foeLeft);
-      if(R.boons.includes("heart")&&!R.used[id]){R.used[id]=1;R.hp[id]=.15;R.log.unshift({id,fl:R.floor,heart:1});}
-      else{R.hp[id]=0;R.sleep[id]=1;R.log.unshift({id,fl:R.floor,sleep:1});}
-      if(!drAwake(R).length)drEnd(G,false);}
-    ladClean(G);save();UI.modal={type:"dream"};render();};
-  if(live)UI.modal=null;
-  try{ladBout(id,foe,rounds,!!live,"dream",after);}catch(e){console.error("dream",e);R.busy=0;LAD_RULE=null;LAD_BG=null;ladClean(G);render();}}
-/* after a won floor: Grandpa's lesson, then (at a part's end) the fork, then the next floor */
-function drNext(G,R){const fl=drFloor(R);if(R.floor>=DR_FLOORS-1){drEnd(G,true);return;}
-  R.floor++;R.wager=0;if(R.quick)return; /* "ฝันผ่าน" deals one lesson at the end of the part instead */
-  const n=R.lvl>=3?2:3;R.pick=drDeal(R,n,R.extra?2:1);R.extra=0;R.forkAfter=fl.boss&&fl.ch<DR_CH.length-1?1:0;}
-function drDeal(R,n,take){const r=drRng(R.seed+R.floor*31+R.won*7),keys=Object.keys(DR_BOON).filter(k=>{const b=DR_BOON[k];if(b.need&&!b.need(R))return false;return !["short","school","sight","calm","heart"].includes(k)||!R.boons.includes(k);});
-  const out=[];while(out.length<n&&keys.length)out.push(keys.splice(Math.floor(r()*keys.length),1)[0]);return {opts:out,take:take||1};}
-function drTake(G,k){const R=drS(G).run;if(!R||!R.pick||!R.pick.opts.includes(k))return;const b=DR_BOON[k];
-  if(k==="breath")R.team.forEach(id=>{if(!R.sleep[id])R.hp[id]=Math.min(1,R.hp[id]+.2);});
-  else if(k==="rice"){const s=R.team.find(id=>R.sleep[id]);if(s){R.sleep[s]=0;R.hp[s]=.4;R.sta[s]=0;}}
-  else R.boons.push(k);
-  R.pick.opts=R.pick.opts.filter(x=>x!==k);R.pick.take--;if(R.pick.take<=0||!R.pick.opts.length){R.pick=null;if(R.forkAfter){R.forkAfter=0;R.fork=1;}}save();render();}
-function drFork(G,v){const R=drS(G).run;if(!R||!R.fork)return;R.fork=null;
-  if(v==="rest"){const k=R.lvl>=2?.2:.35;R.team.forEach(id=>{if(!R.sleep[id]){R.hp[id]=Math.min(1,R.hp[id]+k);R.sta[id]=0;}});}
-  else{R.wager=1;R.extra=1;const fl=drFloor(R);fl.t=+(fl.t+.8).toFixed(2);}save();render();}
-/* "ฝันผ่าน": sim a whole part when the team clearly outclasses it — one lesson at the end instead of one per floor */
-function drCanQuick(G,R){if(!R||R.pick||R.fork||R.busy||R.done)return false;const fl=drFloor(R),c=DR_CH[fl.ch];if(fl.ch>=DR_CH.length-1)return false;
-  const first=drFloors(R).findIndex(x=>x.ch===fl.ch);if(R.floor!==first||R.foeHp!=null)return false;const top=Math.max(...drFloors(R).filter(x=>x.ch===fl.ch).map(x=>x.t));
-  const aw=drAwake(R);return aw.length&&aw.reduce((n,id)=>n+ovr(G.F[id].a),0)/aw.length>=top+2.5;}
-function drQuick(G){const R=drS(G).run;if(!drCanQuick(G,R))return;const ch=drFloor(R).ch;let guard=0;R.quick=1;
-  while(!R.done&&R.floor<DR_FLOORS&&drFloor(R).ch===ch&&guard++<12){const aw=drAwake(R).sort((a,b)=>R.hp[b]-R.hp[a]);if(!aw.length)break;drBout(G,aw[0],false);}
-  R.quick=0;if(!R.done&&drFloor(R).ch!==ch){const n=R.lvl>=3?2:3;R.pick=drDeal(R,n,1);R.forkAfter=ch<DR_CH.length-1?1:0;}save();UI.modal={type:"dream"};render();}
-function drEnd(G,cleared){const D=drS(G),R=D.run;if(!R||R.done)return;R.done=cleared?"win":"lose";const fl=R.won,L=R.lvl;const res={floors:fl,coins:0,dust:0,story:null,unlock:null,title:null};
-  D.best[L]=Math.max(D.best[L]||0,fl);
-  if(!R.practice){res.coins=Math.round(4*fl*(1+.25*(L-1)))+(cleared?30:0);if(res.coins)shopGain(G,"tower",res.coins);
-    const reached=drFloors(R).filter((x,i)=>i<fl&&x.boss).map(x=>x.ch);for(const ch of reached){const k=L+":"+ch;if(!D.clr[k]){D.clr[k]=1;res.dust+=10+5*ch;}}
-    if(res.dust)G.dust=(G.dust||0)+res.dust;
-    const used=R.team.filter(id=>G.F[id]);if(fl>=drFloors(R).findIndex(x=>x.ch===2))used.forEach(id=>{G.F[id].morale=Math.min(100,(G.F[id].morale||70)+2);});
-    if(cleared)Object.values(G.F).forEach(f=>{if(f&&f.camp==="player")f.morale=Math.min(100,(f.morale||70)+2);});}
-  for(const ch of drFloors(R).filter((x,i)=>i<fl&&x.boss).map(x=>x.ch))if(!D.story[ch]){D.story[ch]=1;if(res.story==null)res.story=ch;}
-  if(cleared){if(L>=(D.lvl||1)&&L<DR_LV_MAX){D.lvl=L+1;res.unlock=L+1;}
-    const t=L===1?"チャイじいちゃんの孫":L===5?"夢のリングの後継者":null;if(t&&!(D.titles||[]).includes(t)){(D.titles=D.titles||[]).push(t);if(!G.ptitle)G.ptitle=t;res.title=t;}}
-  res.wake=DR_WAKE[(D.runs||0)%DR_WAKE.length];R.res=res;save();try{AU.sfx&&AU.sfx(cleared?"level":"ui");}catch(e){}}
-function drWake(G){const R=drS(G).run;if(!R||R.busy)return;if(!R.done)drEnd(G,false);render();}
-TIER.dream={name:"チャイじいちゃんの夢",win:0,lose:0,rep:0,off:1};
-/* ---- the window ---- */
-const DR_ICO={heal:"💚",punch:"👊",kick:"🦶",knee:"🦵",elbow:"💥",counter:"🛡",heart:"♥",calm:"⏳",rice:"☕",cheer:"📣",clock:"⏱",book:"📘",eye:"👁"}; /* all have pixel versions (pxemoji.js) */
-function drBoonCard(k,act){const b=DR_BOON[k];return `<button class="drboon" ${act?`data-act="drtake" data-v="${k}"`:"disabled"}><i class="drbi">${DR_ICO[b.ic]||"✦"}</i><b>${esc(b.n)}</b><small>${esc(b.d)}</small></button>`;}
-function dreamHTML(){const D=drS(G),R=D.run;
-  if(R&&R.done){const r=R.res||{},st=r.story!=null?DR_STORY[r.story]:null;
-    return `<div class="drw"><div class="drhead done"><small>${R.done==="win"?"若き日のチャイに勝った！":"目が覚めた"} · ${esc(DR_LV[R.lvl].n)}</small><h2>到達 階 ${r.floors}/${DR_FLOORS}</h2><p class="drwake">じいちゃん：“${esc(r.wake||"")}”</p></div>
-      ${R.practice?`<p class="meta">練習の夢 — 今週の報酬はもう受け取った</p>`:`<p class="drrew">🌟 +${r.coins||0}${r.dust?` · ✦ +${r.dust}`:""}${r.unlock?` · 解放 <b>${esc(DR_LV[r.unlock].n)}</b>`:""}${r.title?` · 二つ名 “${esc(r.title)}”`:""}</p>`}
-      ${st?`<div class="drstory"><h3>じいちゃんの話：${esc(st[0])}</h3>${st.slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}</div>`:""}</div>
-      <div class="mfoot"><button class="btn gold" data-act="drclear">夢の画面に戻る</button><button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
-  if(!R){const okIds=Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a)).map(f=>f.id);const need=Math.min(3,okIds.length); /* v1.91.504 bug hunt: a camp with fewer than 3 healthy fighters could never enter; injured/away fighters stayed in an old pick */
-    const pick=(UI.drPick&&UI.drPick.length?UI.drPick:okIds.slice(0,3)).filter(id=>okIds.includes(id));UI.drPick=pick;
-    const lv=clamp(UI.drLv||D.lvl||1,1,D.lvl||1),prac=drPractice(G,D);
-    const roster=Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a));
-    const stories=DR_STORY.map((s,i)=>D.story[i]?`<button class="drst" data-act="drread" data-v="${i}">${esc(s[0])}</button>`:`<span class="drst lock">???</span>`).join("");
-    return `<div class="drw"><div class="drhead"><small>ジムが静かな夜…</small><h2>チャイじいちゃんの夢</h2><p>じいちゃんと思い出のリングを登る ${DR_FLOORS} 階 · 階の間で体力は回復しない · 勝つとじいちゃんの教えを選べる</p></div>
-      <div class="drlv">${Array.from({length:DR_LV_MAX},(_,i)=>{const L=i+1,ok=L<=(D.lvl||1);return `<button class="drlvb${L===lv?" on":""}" ${ok?`data-act="drlv" data-v="${L}"`:"disabled"} title="${esc(DR_LV[L].d)}"><b>${L}</b><small>${ok?esc(DR_LV[L].n):"🔒"}</small></button>`;}).join("")}</div>
-      <p class="meta">${esc(DR_LV[lv].n)}: ${esc(DR_LV[lv].d)} · 最高 階 ${D.best[lv]||0}/${DR_FLOORS}</p>
-      ${need?"":`<p class="meta center">今は試合に出られる選手がいない（ケガかジムにいない）· 治ったらまた夢に来てね</p>`}${need&&need<3?`<p class="meta center">出られる選手 ${need} 人 · 登れるけど難しくなる</p>`:""}<div class="rdpick drpick">${roster.map(f=>{const on=pick.includes(f.id);return `<button class="rdpf${on?" on":""}" data-act="drpick" data-v="${f.id}" aria-pressed="${on}"><img src="${faceSrc(f.id,"happy")}" alt=""><b>${esc(f.name)}</b><small>${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")}</small></button>`;}).join("")}</div>
-      <details class="ladguide"><summary>じいちゃんの話（${Object.keys(D.story).length}/${DR_STORY.length})</summary><div class="drsts">${stories}</div></details>
-      ${UI.drRead!=null&&D.story[UI.drRead]?`<div class="drstory"><h3>${esc(DR_STORY[UI.drRead][0])}</h3>${DR_STORY[UI.drRead].slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}</div>`:""}</div>
-      <div class="mfoot">${!need?`<button class="btn gold need" disabled>試合に出られる選手がいない</button>`:pick.length>=need?`<button class="btn gold" data-act="drgo">${prac?"練習の夢（報酬なし）":"夢に入る"}</button>`:`<button class="btn gold need" disabled>あと ${need-pick.length}人</button>`}<button class="btn primary" data-act="closeModal">閉じる</button></div>`;}
-  /* in a run */
-  const fl=drFloor(R),S=DR_SCHOOL[fl.sch]||{},F=drFloors(R),ch=DR_CH[fl.ch];
-  const path=DR_CH.map((c,ci)=>`<li class="${ci<fl.ch?"past":ci===fl.ch?"now":""}"><b>${esc(c.n)}</b><span>${F.map((x,i)=>x.ch===ci?`<i class="${i<R.floor?"ok":i===R.floor?"cur":""}${x.boss?" boss":""}"></i>`:"").join("")}</span></li>`).join("");
-  const peek=R.boons.includes("sight")?F.slice(R.floor+1,R.floor+3).map(x=>esc((DR_SCHOOL[x.sch]||{}).n||"")).join(" · "):"";
-  const team=R.team.map(id=>{const f=G.F[id];if(!f)return "";const out=!!R.sleep[id],weak=S.weak&&fightStyle(f)===S.weak;
-    return `<button class="rdm${UI.drSel===id?" sel":""}${out?" out":""}${weak&&!out?" react":""}" data-act="drsel" data-v="${id}" ${out||R.pick||R.fork?"disabled":""}><img src="${faceSrc(id,out?"sad":"happy")}" alt=""><b>${esc(f.name)}</b>
-      <i class="rdhp"><u style="width:${Math.round((R.hp[id]||0)*100)}%"></u></i><small>${out?"深い眠り":weak?"この武術に有利":`疲労が ${Math.round(R.sta[id]||0)}`}</small></button>`;}).join("");
-  const boons=R.boons.length?`<div class="drown">${R.boons.map(k=>`<span title="${esc(DR_BOON[k].d)}">${DR_ICO[DR_BOON[k].ic]||"✦"} ${esc(DR_BOON[k].n)}</span>`).join("")}</div>`:"";
-  let mid="",foot="";
-  if(R.pick){mid=`<div class="drpickb"><h3>じいちゃんの教え${R.pick.take>1?` （選ぶ数 ${R.pick.take})`:""}</h3><div class="drboons">${R.pick.opts.map(k=>drBoonCard(k,1)).join("")}</div></div>`;foot=`<button class="btn" data-act="drskip">受け取らない</button>`;}
-  else if(R.fork){mid=`<div class="drpickb"><h3>夢の分かれ道</h3><div class="drboons"><button class="drboon" data-act="drfork" data-v="rest"><i class="drbi">♥</i><b>マンゴーの木の下で休む</b><small>全員の体力が ${R.lvl>=2?20:35}% 回復し、疲れも取れる</small></button><button class="drboon" data-act="drfork" data-v="bet"><i class="drbi">✦</i><b>賭けの勝負</b><small>次の階が難しくなるが、じいちゃんの教えを2つもらえる</small></button></div></div>`;}
-  else{const sel=UI.drSel&&!R.sleep[UI.drSel]?UI.drSel:null;
-    foot=`${drCanQuick(G,R)?`<button class="btn" data-act="drquick">この区切りを夢で通過</button>`:""}${sel?`<button class="btn" data-act="drgo1" data-v="sim">シミュレーション</button><button class="btn gold" data-act="drgo1" data-v="live">${esc(G.F[sel].name)}をリングへ！</button>`:`<button class="btn gold need" disabled>先に選手をタップ</button>`}`;}
-  return `<div class="drw"><div class="drhead run"><small>${esc(DR_LV[R.lvl].n)}${R.practice?" · 練習の夢":""} · 階 ${R.floor+1}/${DR_FLOORS}</small><h2>${fl.boss?"👑 ":""}${esc(fl.n)}</h2>
-      <p class="drsch"><b>${esc(S.n||"")}</b> ${esc(S.d||"")}${S.weak?` · 苦手${esc((typeof FSTYLE!=="undefined"&&FSTYLE[S.weak])||"")}`:""} · ${fl.boss?5:(R.boons.includes("short")?2:3)} ラウンド${R.foeHp!=null?` · 残り体力 ${Math.round(R.foeHp*100)}%`:""}${R.wager?" · 賭け":""}</p>${fl.boss&&DR_BOSS_LINE[fl.n]?`<p class="drbl">“${esc(DR_BOSS_LINE[fl.n])}”</p>`:""}${peek?`<p class="meta">次：${peek}</p>`:""}</div>
-    <ol class="drpath">${path}</ol>${mid}<div class="rdparty">${team}</div>${boons}<p class="drwkrow"><button class="drwk${UI.drWakeAsk?" ask":""}" data-act="drwake">${UI.drWakeAsk?`もう一度タップで目覚める · 終了 階 ${R.floor+1}/${DR_FLOORS}`:"夢から覚める（この回を終える）"}</button></p></div>
-    <div class="mfoot">${foot}<button class="btn primary" data-act="closeModal" title="ウィンドウを閉じる。あとで続きを登れる">ひとまず休む</button></div>`;}
-if(typeof UPG_MODAL!=="undefined")UPG_MODAL.dream=dreamHTML;
-if(typeof ACT!=="undefined")Object.assign(ACT,{
-  dreamopen:()=>{if(!dreamOn())return;UI.drWakeAsk=0;UI.modal={type:"dream"};render();},
-  drlv:d=>{UI.drLv=+d.v;render();},
-  drpick:d=>{const cur=(UI.drPick||[]).slice(),i=cur.indexOf(d.v);if(i>=0)cur.splice(i,1);else{if(cur.length>=3)cur.shift();cur.push(d.v);}UI.drPick=cur;render();},
-  drread:d=>{UI.drRead=UI.drRead===+d.v?null:+d.v;render();},
-  drgo:()=>{if(!drStart(G,UI.drPick,UI.drLv||drS(G).lvl)){toast("先に選手を選ぶ");return;}UI.drSel=null;render();},
-  drsel:d=>{UI.drSel=d.v;UI.drWakeAsk=0;render();},
-  drgo1:d=>{UI.drWakeAsk=0;if(UI.drSel)drBout(G,UI.drSel,d&&d.v==="live");},
+  o.sprite=fl.shade?drShade(fl.spr):fl.spr;if(fl.hue!=null)o.tintHue=fl.hue;
+  o.fstyle=sty;o.fatigue=0;o.morale=80;o.injury=0;o.rec={w:0,l:0,d:0};o.form=[];o.grp="ladder";o.dream=1;o.lvl=powLv(o);G.F[id]=o;return id;}
+function drFx(D,f,fl){const fx={dmg:{},hit:{}},S=DR_SCHOOL[fl.sch];for(const k of D.bo){const b=DR_BOON[k];if(b&&b.fx){for(const w in b.fx.dmg||{})fx.dmg[w]=(fx.dmg[w]||0)+b.fx.dmg[w];fx.ctr=(fx.ctr||0)+(b.fx.ctr||0);fx.prep=(fx.prep||0)+(b.fx.prep||0);}}
+  if(D.bo.includes("school")&&S&&S.weak&&fightStyle(f)===S.weak)for(const w of ["punch","kick","knee","elbow"])fx.dmg[w]=(fx.dmg[w]||0)+.08;return fx;}
+/* each school is a ring rule of the fight engine (the hook of the old tower) */
+for(const [k,s] of Object.entries(DR_SCHOOL))LAD_RULES["dr_"+k]={n:s.n,d:s.d,ic:"",fx:s.fx,me:s.me,foe:s.foe};
+TIER.dream={name:"チャイじいちゃんの夢の階段",win:0,lose:0,rep:0,off:1};
+
+/* ---------- one bout ---------- */
+const drStarOf=(win,hp,ko)=>win?1+(hp>=DR_HP2?1:0)+(ko?1:0):0;
+/* the bout itself: fills in the state and says what happened; it draws nothing */
+function drSettle(G,n,id,F){const D=drS(G),fl=drFloor(G,n),win=ladWin(F)==="A",hp=win?Math.max(.05,ladHp(F,"A")):0,ko=win&&ladKO(F),st=drStarOf(win,hp,ko),E={n,id,win,ko,hp,st,got:[],cards:[],spr:fl.spr};
+  D.nb=(D.nb||0)+1;D.sta[id]=Math.min(40,(D.sta[id]||0)+(D.bo.includes("calm")?3:6));
+  if(win){D.hp[id]=hp;D.hurt=null;const was=D.st[n]||0,t0=drStars(D);if(st>was)D.st[n]=st;E.was=was;const t1=drStars(D);
+    if(n===D.fl+1){D.fl=n;E.up=1;const c=4+2*fl.ch+(fl.boss?20:0);
+      if(!D.paid[n]){D.paid[n]=1;shopGain(G,"tower",c);E.got.push(["sp_coin",c]);if(fl.boss){const u=10+5*fl.ch;G.dust=(G.dust||0)+u;E.got.push(["sp_dust",u]);}}
+      if(n>(D.best||0)){D.best=n;const M=DR_MILE[n];if(M){if(M.out)E.cards.push({t:"out",k:M.out});if(M.title&&!(D.titles||[]).includes(M.title)){(D.titles=D.titles||[]).push(M.title);if(!G.ptitle)G.ptitle=M.title;E.cards.push({t:"title",v:M.title});}}}
+      if(fl.boss){E.boss=1;D.hp={};D.sta={};D.sl={};D.hu={};if(!D.story[fl.ch]){D.story[fl.ch]=1;E.cards.unshift({t:"story",i:fl.ch});}for(const f of drTeam(G))f.morale=Math.min(100,(f.morale||70)+2);}
+      if(n%5===0&&n<DR_N)D.pick=drDeal(G,D,n);}
+    for(const [q,g] of DR_CHEST)if(t0<q&&t1>=q&&!D.ch[q]){D.ch[q]=1;if(g.coin){shopGain(G,"tower",g.coin);E.got.push(["sp_coin",g.coin,"chest"]);}if(g.dust){G.dust=(G.dust||0)+g.dust;E.got.push(["sp_dust",g.dust,"chest"]);}}}
+  else{const left=F?Math.max(.05,ladHp(F,"B")):1;
+    if(D.bo.includes("heart")&&!D.hu[id]){D.hu[id]=1;D.hp[id]=.25;E.held=1;}else{D.hp[id]=0;D.sl[id]=1;}
+    if(fl.boss){const H=D.hurt&&D.hurt.n===n?D.hurt:{n,k:0};H.k++;H.hp=left;D.hurt=H.k>=DR_TRIES?null:H;if(!D.hurt)E.fresh=1;}
+    if(!drAwake(G,D).length)E.out=1;}
+  if(typeof popT==="function")popT("dream_bout",{feat:"dream",floor:n,part:fl.ch+1,boss:!!fl.boss,school:fl.sch,win,stars:st,style:G.F[id]?fightStyle(G.F[id]):null,ovr:G.F[id]?+ovr(G.F[id].a).toFixed(1):null,hp_left:Math.round(hp*100),quick:!!UI.drRunning,again:!E.up&&win,lessons:D.bo.length});
+  return E;}
+function drFight(G,n,id,live,cb){const D=drS(G),f=G.F[id],fl=drFloor(G,n);ladClean(G);const foe=drFoe(G,D,fl,id);f.__ladHp=drHp(D,id);f.__ladSta=Math.round(D.sta[id]||0);f.__ladFx=drFx(D,f,fl);if(fl.boss&&D.hurt&&D.hurt.n===n)G.F[foe].__ladHp=D.hurt.hp;
+  LAD_BG=DR_CH[fl.ch].bg;LAD_RULE="dr_"+fl.sch;const end=F=>{LAD_RULE=null;LAD_BG=null;let E=null;try{E=drSettle(G,n,id,F);}finally{ladClean(G);}cb(E);};
+  try{ladBout(id,foe,drRo(D,fl),!!live,"dream",end);}catch(e){console.error("dream",e);LAD_RULE=null;LAD_BG=null;ladClean(G);cb(null);}}
+/* how strong one of ours really is: her stats, and from the second year the edge her skills give (the same measure the bout offers use). It takes a while to work out,
+   so a girl nobody has measured yet counts by her stats until the small steps below are through */
+const drPow=(G,f)=>ovr(f.a)+(f.vet||0)+((G.season||1)>=2&&_edge[f.id]?_edge[f.id].v:0);
+function drWarm(G){if((G.season||1)<2||UI.drWarm)return;const L=drTeam(G).filter(f=>!_edge[f.id]);if(!L.length)return;UI.drWarm=1;let g=null,ch=0;const go=()=>{const t=performance.now();while(performance.now()-t<7){if(!g){const f=L.shift();if(!f||!UI.modal||UI.modal.type!=="dream"){UI.drWarm=0;if(ch&&UI.modal&&UI.modal.type==="dream"&&!UI.drEvs)render();return;}g=edgeRun(f);ch=1;}if(g.next().done)g=null;}setTimeout(go,16);};setTimeout(go,900);}
+/* what that means for the player */
+const drTag=d=>d<-1?["やさしい","easy"]:d<1.5?["互角",""]:d<3.5?["むずかしい","hard"]:["とても難しい","hard"];
+/* who to send when nobody is chosen: whoever has the best mix of strength, health and the right style */
+function drScore(G,D,fl,f){const S=DR_SCHOOL[fl.sch]||{};return drPow(G,f)+(S.weak&&fightStyle(f)===S.weak?1:0)-(1-drHp(D,f.id))*7-(D.sta[f.id]||0)*.04;}
+const drBest=(G,D,fl)=>drAwake(G,D).sort((a,b)=>drScore(G,D,fl,b)-drScore(G,D,fl,a))[0]||null;
+const drSel=(G,D,fl)=>{const s=UI.drSel&&G.F[UI.drSel];return s&&s.camp==="player"&&!D.sl[s.id]&&drTeam(G).some(f=>f.id===s.id)?s:drBest(G,D,fl);};
+function drGo(G,live){const D=drS(G);if(UI.drBusy||D.pick)return;const n=drCur(G),fl=drFloor(G,n),f=drSel(G,D,fl);if(!f)return;UI.drBusy=1;
+  if(fl.sch==="chai"&&live)toast(`若き日のチャイ：“${DR_CHAI_LINE[f.id]||DR_CHAI_DEF}”`);if(live)UI.modal=null;
+  drFight(G,n,f.id,live,E=>{UI.drBusy=0;save();UI.modal={type:"dream"};if(E)drShow(E);render();});}
+/* rings far below the team are run through, up to the next lesson */
+const DR_EASY=2;
+function drCanRun(G,D){if(D.pick||UI.drRe||D.fl>=DR_N)return false;const f=drBest(G,D,drFloor(G,D.fl+1));return !!f&&drHp(D,f.id)>=.45&&drPow(G,f)>=drFloor(G,D.fl+1).t+DR_EASY;}
+function drRun(G){const D=drS(G);if(UI.drBusy||!drCanRun(G,D))return;const L=[];UI.drRunning=1;let g=0;
+  while(!D.pick&&D.fl<DR_N&&g++<DR_SEG&&drCanRun(G,D)){const n=D.fl+1,f=drBest(G,D,drFloor(G,n));let E=null;drFight(G,n,f.id,false,x=>{E=x;});if(!E)break;L.push(E);if(!E.win)break;}
+  UI.drRunning=0;if(typeof popT==="function")popT("dream_quick",{feat:"dream",from:L.length?L[0].n:null,to:D.fl,n:L.length});save();if(L.length)drShow(L);render();}
+function drRest(G){const D=drS(G),lost=D.bo.pop()||null;D.hp={};D.sta={};D.sl={};D.hu={};D.hurt=null;if(typeof popT==="function")popT("dream_rest",{feat:"dream",floor:D.fl+1,lost});save();return lost;}
+/* ---------- lessons ---------- */
+function drDeal(G,D,n){const r=drRng((drFloor(G,n).seed^((G.seed||1)*2654435761))>>>0),K=Object.keys(DR_BOON).filter(k=>{const b=DR_BOON[k];if(b.need&&!b.need(G,D))return false;if(k==="breath"&&n%DR_SEG===0)return false;return !b.one||!D.bo.includes(k);}),o=[];while(o.length<3&&K.length)o.push(K.splice(Math.floor(r()*K.length),1)[0]);return o;}
+function drTake(G,k){const D=drS(G);if(!D.pick||!D.pick.includes(k))return;if(k==="breath")for(const f of drTeam(G)){if(!D.sl[f.id])D.hp[f.id]=Math.min(1,drHp(D,f.id)+.35);}
+  else if(k==="rice"){for(const id in D.sl)if(D.sl[id]){D.sl[id]=0;D.hp[id]=.5;D.sta[id]=0;}}
+  else D.bo.push(k);D.pick=null;if(typeof popT==="function")popT("dream_boon",{feat:"dream",boon:k,floor:D.fl});try{AU.sfx("whup");}catch(e){}save();render();}
+
+/* ---------- the window: the stair fills it, one small panel lies on it ---------- */
+const drPic=(k,c)=>`<i class="dpi${c?" "+c:""}">${PIC(k)}</i>`;
+/* cards that come after the run: a story of Grandpa's, an outfit, a title */
+function drShow(E){const L=[].concat(E),C=[];L.forEach(e=>C.push(...(e.cards||[])));UI.drSel=null;UI.drEvs=L;stPlay(L,()=>{const l=L[L.length-1];UI.drEvs=null;UI.drCards=C.length?C:null;UI.drNote=l.win?(L.length>1?{t:"run",n:L.length,st:L.reduce((a,e)=>a+Math.max(0,e.st-(e.was||0)),0)}:null):{t:l.out?"out":l.held?"held":l.fresh?"fresh":"lost",id:l.id,n:l.n};if(l.win&&UI.drRe)UI.drRe=null;render();});}
+/* the words over the run: the ring, the new time, what was won */
+function drBig(E){const fl=drFloor(G,E.n),nx=E.up&&E.n<DR_N?drPart(E.n+1):fl.ch,got=E.got.map(([k,n,c])=>`<span>${c?s2Pic("sp_chestx","mid"):""}${s2Pic(k,"mid")}+${n}</span>`).join("");
+  return `${E.up?E.n>=DR_N?"<b>夢の頂上だ!</b>":nx!==fl.ch?`<small>時代 ${nx+1}</small><b>${esc(DR_CH[nx].n)}</b>`:`<b>フロア ${E.n}</b>`:`<b>${E.st>(E.was||0)?"星を獲得!":"星は増えず"}</b>`}${got?`<em>${got}</em>`:""}`;}
+/* Grandpa looks over the edge of the panel when it is him who speaks */
+const drGp=()=>`<span class="dgp" aria-hidden="true"><img src="${ASSET}npc_puchai.webp" alt=""></span>`;
+const drStarRow=(s,c)=>`<span class="dst3${c?" "+c:""}">${[0,1,2].map(i=>`<i class="${i<s?"on":""}">${PIC("star")}</i>`).join("")}</span>`;
+function drChip(f,D,fl,sel){const S=DR_SCHOOL[fl.sch]||{},out=!!D.sl[f.id],hp=Math.round(drHp(D,f.id)*100),good=!out&&S.weak&&fightStyle(f)===S.weak;
+  return `<button class="dch${sel?" on":""}${out?" out":""}${good?" good":""}" data-act="drsel" data-v="${f.id}" aria-pressed="${sel}" ${out?"disabled":""}><span><img src="${faceSrc(f.id,out?"sad":hp<35?"flustered":"happy")}" alt="" onerror="this.onerror=null;this.src='${faceSrc(f.id,"happy")}'">${good?`<em>有利</em>`:""}${out?`<em class="z">睡眠</em>`:""}</span><b>${esc(f.name)}</b><u class="${hp<35?"lo":hp<65?"md":""}"><s style="width:${out?0:hp}%"></s></u></button>`;}
+function dreamHTML(){const D=drS(G),st=drStars(D),n=drCur(G),fl=drFloor(G,n),mv=!!UI.drEvs,top=D.fl>=DR_N&&!UI.drRe;
+  const shown=mv?UI.drEvs[0].n-1:D.fl,s0=mv?st-UI.drEvs.reduce((a,e)=>a+(e.win?Math.max(0,e.st-(e.was||0)):0),0):st;
+  const head=`<div class="dst-top"><h2>${UI.drInfo?"賞品と思い出":`フロア <b>${Math.max(0,shown)}</b><small>/${DR_N}</small>`}</h2><button class="dst-st" data-act="drinfo" aria-label="賞品と星を見る">${drPic("star")}<b>${s0}</b><small>/150</small></button></div>`;
+  let p="";
+  if(mv)p="";
+  else if(UI.drInfo)p=drInfoHTML(D,st);
+  else if(UI.drCards&&UI.drCards.length)p=drCardHTML(UI.drCards[0]);
+  else if(D.pick)p=`<div class="dsh pick">${drGp()}<h3>どの教えをもらう?</h3><div class="dbs">${D.pick.map(k=>{const b=DR_BOON[k];return `<button class="dbn" data-act="drtake" data-v="${k}">${drPic(b.ic,"big")}<b>${esc(b.n)}</b><small>${esc(b.d)}</small></button>`;}).join("")}</div></div>`;
+  else if(top)p=`<div class="dsh sum">${drGp()}<p class="dq">“${esc(DR_WAKE[(D.nb||0)%DR_WAKE.length])}”</p><p class="dn">${st>=150?"星をすべて集めました":`あと ${150-st} 個の星が残っています。階をタップして取りに戻ろう`}</p>${st>=150?"":drMissHTML(D)}<div class="dft"><button class="btn gold" data-act="closeModal">ジムに戻る</button></div></div>`;
+  else{const T=drTeam(G),aw=drAwake(G,D);
+    if(!T.length)p=`<div class="dsh"><p class="dn">今は戦える子がいません。けがが治るか、ジムに戻ってからまた来よう</p><div class="dft"><button class="btn gold" data-act="closeModal">ジムに戻る</button></div></div>`;
+    else if(!aw.length)p=`<div class="dsh sum">${drGp()}<p class="dq">“${esc(DR_WAKE[(D.nb||0)%DR_WAKE.length])}”</p><p class="dn">みんな眠ってしまった。ひと休みしたら続きから · 階: ${n}</p><div class="dft"><button class="btn" data-act="closeModal">ジムに戻る</button><button class="btn gold" data-act="drrest">起きた! 続ける</button></div>${drLostNote(D)}</div>`;
+    else{const f=drSel(G,D,fl),S=DR_SCHOOL[fl.sch]||{},c=drTag(fl.t-drPow(G,f)),re=!!UI.drRe,run=drCanRun(G,D),had=D.st[n]||0,hu=fl.boss&&D.hurt&&D.hurt.n===n?D.hurt:null,N=UI.drNote,hurtAny=T.some(q=>D.sl[q.id]||drHp(D,q.id)<.995);
+      const note=N&&N.t!=="run"&&G.F[N.id]?`<p class="dn bad">${N.t==="held"?`${esc(G.F[N.id].name)}の心は折れない。まだ戦える!`:N.t==="fresh"?`もう${DR_TRIES}人が挑戦した。ボスの体力が全回復`:`${esc(G.F[N.id].name)}は眠ってしまった。ほかの子を送ろう`}</p>`:"";
+      p=`<div class="dsh"><div class="dfo"><div><b>${fl.boss?drPic("qz_crown"):""}${esc(fl.name)}</b><small>${esc(S.n||"")}${S.weak?` · 苦手${esc(FSTYLE[S.weak]||"")}`:""} · ${drRo(D,fl)}ラウンド</small></div><span class="dcp ${c[1]}">${c[0]}</span></div>
+        ${hu?`<u class="dbh"><s style="width:${Math.round(hu.hp*100)}%"></s><em>ボス体力 ${Math.round(hu.hp*100)}% · あと ${DR_TRIES-hu.k}人</em></u>`:""}
+        <div class="dgo"><span class="${had>=1?"on":""}">${PIC("star")}勝利</span><span class="${had>=2?"on":""}">${PIC("star")}体力75%</span><span class="${had>=3?"on":""}">${PIC("star")}KO</span></div>${note}
+        <div class="dtm" data-sk="drtm">${T.map(q=>drChip(q,D,fl,q.id===f.id)).join("")}</div>
+        <div class="dft">${re?`<button class="btn" data-act="drre" data-v="0">上の階へ</button>`:hurtAny?`<button class="btn drr${UI.drRestAsk?" ask":""}" data-act="drrest">${UI.drRestAsk?`「${esc(DR_BOON[D.bo[D.bo.length-1]].n)}”?`:"休む"}</button>`:""}${run?`<button class="btn" data-act="drrun">一気に登る</button>`:`<button class="btn" data-act="drgo" data-v="sim">結果だけ</button>`}<button class="btn gold" data-act="drgo" data-v="live">試合開始!</button></div></div>`;}}
+  const say=!mv&&!UI.drInfo&&!UI.drCards&&!D.pick&&!top&&DR_BOSS_LINE[fl.name]&&!UI.drHush?`<p class="dsay">${DR_BOSS_LINE[fl.name].split(" ").map(w=>`<span>${esc(w)}</span>`).join(" ")}</p>`:"";
+  return `<div class="dst${mv?" mv":""}${UI.drInfo?" inf":""}"><canvas data-dst aria-hidden="true"${mv?' data-act="drskip"':""}></canvas>${head}<div class="dst-big" aria-live="polite"></div>${say}${p}</div>`;}
+const drLostNote=D=>D.bo.length?`<p class="dn sm">いちばん新しい教えが消えます: ${esc(DR_BOON[D.bo[D.bo.length-1]].n)}</p>`:"";
+/* rings below that still miss a star */
+const drMissHTML=D=>{const L=[];for(let i=D.fl;i>=1;i--)if((D.st[i]||0)<3)L.push(i);return L.length?`<div class="dms" data-sk="drms">${L.map(i=>`<button data-act="drre" data-v="${i}" aria-label="戻るフロア ${i}"><b>${i}</b>${drStarRow(D.st[i]||0)}</button>`).join("")}</div>`:"";};
+function drInfoHTML(D,st){const M=[[20,"ladder"],[40,"ladgold"]].map(([n,k])=>`<li class="${outfitOk(G,null,k)?"got":""}"><button data-act="opv" data-v="ladder,ladgold" data-i="${n===20?0:1}" aria-label="リングで見る">${`<canvas width="112" height="112" data-dro="${k}"></canvas>`}</button><b>フロア ${n}</b><small>${esc(OUTFITS[k].name)}</small></li>`).join("")+`<li class="${D.best>=DR_N?"got":""}"><span class="${D.best>=DR_N-1?"":"who"}"><img src="${ASSET}npc_dr_chai_fight.webp" alt=""></span><b>フロア ${DR_N}</b><small>${D.best>=DR_N-1?"若き日のチャイ":"頂上で待つのは?"}</small></li>`;
+  return `<div class="dsh dinf"><div class="dif" data-sk="drif"><ul class="dmi">${M}</ul>
+    <div class="s2ch dci"><u class="s2bar"><s style="width:${Math.min(100,Math.round(st/150*100))}%"></s></u>${DR_CHEST.map(([q,g])=>`<span class="${D.ch[q]?"got":""}" style="left:${q/150*100}%">${s2Pic(D.ch[q]?"sp_chestx":"sp_chest","mid")}<small>${q}</small><b>${s2Pic(g.coin?"sp_coin":"sp_dust")}${g.coin||g.dust}</b></span>`).join("")}</div>
+    ${D.bo.length?`<h3>身につけた教え</h3><div class="dbo">${D.bo.map(k=>`<span>${drPic(DR_BOON[k].ic)}${esc(DR_BOON[k].n)}</span>`).join("")}</div>`:""}
+    ${drMissHTML(D)?`<h3>星3つがまだの階</h3>${drMissHTML(D)}`:""}
+    <h3>おじいちゃんの話</h3><div class="dst5">${DR_STORY.map((s,i)=>D.story[i]?`<button data-act="drread" data-v="${i}">${drPic("g_book")}${esc(s[0])}</button>`:`<span>${drPic("g_book")}ボスを倒す · 階: ${(i+1)*DR_SEG}</span>`).join("")}</div>
+    <p class="dn sm">ジム全員で登れます。体力は10階ごとのボスを倒すまで回復しません · 負けても下の階には落ちません · 新しい階段まで ${drDays()}日</p></div>
+    <div class="dft"><button class="btn gold" data-act="drinfo">階段に戻る</button></div></div>`;}
+function drCardHTML(c){if(c.t==="story"){const s=DR_STORY[c.i];return `<div class="dsh card sto">${drGp()}<small>おじいちゃんの話</small><h3>${esc(s[0])}</h3>${s.slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}<div class="dft"><button class="btn gold" data-act="drcard">聞き終わった</button></div></div>`;}
+  if(c.t==="out")return `<div class="dsh card"><div class="dop">${opvCv(c.k)}</div><h3>${esc(OUTFITS[c.k].name)}を手に入れた!</h3><p class="dn">キャラ画面の「衣装」で着られます</p><div class="dft"><button class="btn gold" data-act="drcard">やった</button></div></div>`;
+  return `<div class="dsh card"><h3>ジムの新しい称号</h3><p class="dtt">${esc(c.v)}</p><div class="dft"><button class="btn gold" data-act="drcard">誇らしい</button></div></div>`;}
+UPG_MODAL.dream=dreamHTML;
+/* small still pictures of the two outfits */
+function drThumbs(k){let left=0;document.querySelectorAll("canvas[data-dro]").forEach(c=>{if(c.__ok)return;const q=c.dataset.dro,f=G.F[opvWho(q)],s=f&&sheetFor({...f,outfit:q,camp:"player"});if(!s||s.complete===false||!(s.width||s.naturalWidth)){left=1;return;}const x=c.getContext("2d");x.clearRect(0,0,112,112);drawFrame(x,s,ROW.guard,0,56,107,106,false);c.__ok=1;});if(left&&(k||0)<40)setTimeout(()=>drThumbs((k||0)+1),150);}
+Object.assign(ACT,{
+  dreamopen:()=>{if(!dreamOn())return;const D=drS(G);Object.assign(UI,{drRestAsk:0,drInfo:0,drRe:null,drSel:null,drNote:null,drCards:null,drEvs:null,drBusy:0,drHush:0});ST.ev=null;ST.cam=null;ST.free=null;if(D.was){toast(`新しい月、新しい階段! 先月の到達階: ${D.was.fl}`);D.was=null;save();}
+    if(!D.seen){D.seen=1;if(typeof popT==="function")popT("dream_start",{feat:"dream",month:D.k,team:drTeam(G).length,best:D.best||0});}UI.modal={type:"dream"};render();drWarm(G);},
+  drsel:d=>{UI.drSel=d.v;UI.drRestAsk=0;UI.drNote=null;ST.hopId=d.v;ST.hopT=performance.now();try{AU.sfx("ui");}catch(e){}render();},
+  drgo:d=>{UI.drRestAsk=0;UI.drNote=null;drGo(G,d&&d.v==="live");},
+  drrun:()=>{UI.drRestAsk=0;UI.drNote=null;drRun(G);},
+  drskip:()=>{if(ST.ev)ST.ev.skip=1;},
   drtake:d=>drTake(G,d.v),
-  drskip:()=>{const R=drS(G).run;if(R&&R.pick){R.pick=null;if(R.forkAfter){R.forkAfter=0;R.fork=1;}save();render();}},
-  drfork:d=>drFork(G,d.v),
-  drquick:()=>drQuick(G),
-  drwake:()=>{if(!UI.drWakeAsk){UI.drWakeAsk=1;render();return;}UI.drWakeAsk=0;drWake(G);},
-  drclear:()=>{drS(G).run=null;UI.drSel=null;save();render();},
-});
+  drrest:()=>{const D=drS(G);if(D.bo.length&&!UI.drRestAsk&&drAwake(G,D).length){UI.drRestAsk=1;render();return;}UI.drRestAsk=0;UI.drNote=null;drRest(G);try{AU.sfx("whsoft");}catch(e){}render();},
+  drinfo:()=>{UI.drInfo=UI.drInfo?0:1;UI.drRestAsk=0;render();if(UI.drInfo)drThumbs(0);},
+  drre:d=>{UI.drRe=+d.v||null;UI.drInfo=0;UI.drSel=null;UI.drNote=null;ST.cam=null;render();},
+  drread:d=>{UI.drInfo=0;UI.drCards=[{t:"story",i:+d.v}];render();},
+  drcard:()=>{const C=UI.drCards||[];C.shift();UI.drCards=C.length?C:null;render();}});
+/* the two outfits that belong to the stair: whoever had them from the old tower keeps them */
+{const N={ladder:[20,15],ladgold:[40,50]};for(const k in N)if(OUTFITS[k]){OUTFITS[k].hint=`チャイじいちゃんの夢の階段で到達: ${N[k][0]}`;OUTFITS[k].need=G=>((G.dstair&&G.dstair.best)||0)>=N[k][0]||((G.ladder&&G.ladder.best)||0)>=N[k][1];}}
 
 /* v1.91.494 hidden upgrade (Man, 16 Dec: "PvP against other players' fighter shadows — go ahead").
    ศึกเงา: the camp's best three go up to the server as a "shadow" (stats, level, style, skills — nothing personal). Each day the player gets
@@ -27554,7 +27575,7 @@ function spHubHTML(){const o=arenaOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
     :`<div class="sphrow lock" aria-disabled="true"><span class="spic">🔒</span><span><b>${t}</b><small>${lockTxt}</small></span></div>`;
   return `<section class="px card sphub"><p class="meta">カレンダー外の試合 · 週を使わない、疲れない、ケガしない</p><div class="splist">
     ${row(o.pvp,"pvpopen","fight","⚔️","シャドウバトル（PvP）",`レーティング ${P.r|0} · 残り ${(P.max||PVP_DAY)-P.used}`,"")}
-    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>チャイじいちゃんの夢</b><small>近日公開</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","チャイじいちゃんの夢",`${esc(DR_LV[drS(G).lvl||1].n)} · 戦績 ${Math.max(0,...Object.values(drS(G).best||{0:0}))}/${DR_FLOORS}${drS(G).run&&!drS(G).run.done?" · 夢の途中":""}`,"1年目 第16週に解放"):row(o.lad,"ladopen","tower","🌟","リングラダー",`階 ${L.best}/${LAD_FLOORS}`,"1年目 第16週に解放")}
+    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>チャイじいちゃんの夢の階段</b><small>近日公開</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","チャイじいちゃんの夢の階段",`階 ${drS(G).fl}/${DR_N}`,"1年目 第16週に解放"):row(o.lad,"ladopen","tower","🌟","リングラダー",`階 ${L.best}/${LAD_FLOORS}`,"1年目 第16週に解放")}
     ${row(o.raid,"raidopen","","💀","タッグチーム・ボスレイド",typeof rdS==="function"?`今週のボス：${esc(rdName(G,rdBossOf(G)))} · 残り ${rdMax(rdS(G))-rdS(G).tries}`:"","1年目のシーズン終了後に解放")}
     ${leagueOn(G)?row(true,"ladopen","month","🏆","マスターリーグ",`${ladStars(M)}/36 スター · 最終週：${LG_WEEKS[1]}`,""):""}</div>
     <div class="spcoins"><button class="btn sm" data-act="shopopen" data-v="tower" ${o.lad?"":"disabled"}>🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · 星のショップ</button><button class="btn sm" data-act="shopopen" data-v="pvp" ${o.pvp?"":"disabled"}>🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · 戦章ショップ</button></div></section>`;}
@@ -27562,10 +27583,10 @@ function spHubHTML(){const o=arenaOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
 
 /* ---- unlock cards and first-time lessons ---- */
 const SP_TUT={
- lad:{ic:"🌙",t:"チャイじいちゃんの夢",open:G=>ACT.dreamopen(),steps:[
-  ["じいちゃんが夢に来る","チャイじいちゃんが選手3人を連れて、思い出の中のリングを12階登る。じいちゃんが若かった頃のお祭りムエタイから、若き日のチャイとの対決まで"],
-  ["階の間で体力は回復しない","勝つとじいちゃんの教えを1つ選べる · 区切りごとに休むか賭けるか選ぶ · 毎回1階からやり直し"],
-  ["報酬がもらえるのは週1回","星コインとじいちゃんの昔話がもらえる · 目覚めても疲れもケガもない · ほかの回は練習の夢"]]},
+ lad:{ic:"🌙",t:"チャイじいちゃんの夢の階段",open:G=>ACT.dreamopen(),steps:[
+  ["じいちゃんが夢に来る","チャイじいちゃんが記憶の50階へジム全員を連れていく。頂上で誰かが待っている"],
+  ["全員で登り、戦う子を選ぶ","体力は10階ごとのボスを倒すまで回復しない · 負けても落ちない"],
+  ["1階につき星3つ","勝利・体力75%・KOで1つずつ · 階段は毎月はじめに新しくなる"]]},
  league:{ic:"🏆",t:"マスターリーグ",open:G=>ACT.ladopen({v:"month"}),steps:[
   ["年に一度","毎年26〜29週目に12ステージ。ルールは毎回違い、1ステージで星1〜3個"],
   ["星で宝箱を開ける","12★ 24★ 36★ で星のかけらの宝箱 · 36★ で二つ名「今年の名人」"]]},
@@ -27899,7 +27920,7 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
 /* v1.91.504 (Man, 18 Dec: "ติด PostHog ให้ละเอียดกับฟีเจอร์ใหม่") — play statistics for the big upgrade.
    Sends through MTM_STATS.track (stats.js), so it follows the same rules: anonymous id, no names, off for local/automated pages
    and when the player turns statistics off. Every event carries upg:1 plus the feature name in `feat`.
-   Events: feat_view · sp_unlock · sp_tut · dream_start/bout/boon/fork/quick/wake/end · raid_start/round/end ·
+   Events: feat_view · sp_unlock · sp_tut · dream_start/bout/boon/quick/rest (dream.js) · raid_start/round/end ·
    league_fight · pvp_find/fight · shop_buy/shop_view · arc_done · story_replay */
 (function(){
   if(typeof window==="undefined")return;
@@ -27917,21 +27938,14 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
 
   /* ---------- which screen of which feature was opened ---------- */
   const FEAT={dream:"dream",raid:"raid",ladder:"league",ladres:"league",pvp:"pvp",pvpres:"pvp",sptut:"tutorial",shop:"shop",arcmap:"story_map",arc:"arc_card",spark:"card_spark"};
-  let lastModal=null,lastSub=null,seenLog=null,lastArc=null;
+  let lastModal=null,lastSub=null,lastArc=null;
   const watch=()=>{try{if(typeof G==="undefined"||!G||!G.player||!upgOn())return;
     const m=UI.modal&&UI.modal.type||null;
     if(m!==lastModal){lastModal=m;if(m&&FEAT[m]){const p={feat:FEAT[m],screen:m};
-        if(m==="dream"){const D=drS(G);p.in_run=!!(D.run&&!D.run.done);p.lvl=D.lvl||1;}
+        if(m==="dream"){const D=drS(G);p.floor=D.fl;p.best=D.best||0;p.stars=drStars(D);}
         if(m==="shop")p.cur=UI.modal.cur||null;if(m==="ladder")p.tab=UI.ladTab||null;if(m==="arcmap")p.from=UI.arcFrom||"other";if(m==="sptut")p.mode=UI.modal.k||null;
         T("feat_view",p);}}
     const sub=UI.tab==="fights"?UI.fsub:null;if(sub!==lastSub){lastSub=sub;if(sub==="sp")T("feat_view",{feat:"special_hub",screen:"fights_sp"});}
-    /* dream bouts: every new line in the run log is one bout */
-    const R=typeof drS==="function"?drS(G).run:null;
-    if(R&&R.log){const k=(R.seed||0)+":"+R.log.length;if(seenLog===null||seenLog.seed!==R.seed){seenLog={seed:R.seed,n:R.log.length};}
-      else if(R.log.length>seenLog.n){R.log.slice(0,R.log.length-seenLog.n).reverse().forEach(e=>{const F=drFloors(R)[e.fl]||{};const f=G.F[e.id]||{};
-          T("dream_bout",{feat:"dream",lvl:R.lvl,floor:e.fl+1,part:(F.ch|0)+1,boss:!!F.boss,school:F.sch||null,win:!!e.win,style:sty(f),ovr:ov(f),hp_left:Math.round((R.hp[e.id]||0)*100),practice:!!R.practice,wager:!!R.wager,quick:!!R.quick});});
-        seenLog.n=R.log.length;}}
-    else seenLog=null;
     /* story arcs finished */
     if(typeof saCurArc==="function"){const a=saCurArc(G);if(lastArc!==null&&a!==lastArc&&typeof saArcDone==="function"&&saArcDone(G,lastArc))T("arc_done",{feat:"story",arc:lastArc,next:a,season:G.season});lastArc=a;}
   }catch(e){}};
@@ -27941,15 +27955,7 @@ if(typeof render==="function"){const o=render;window.render=render=function(){co
   wrapFn("spU",G0=>G0&&G0.spU?Object.assign({},G0.spU):{},(U,a,before)=>{if(!U||!before)return;for(const k of ["lad","raid","league","pvp"])if(U[k]!=null&&before[k]==null&&(k!=="lad"||typeof dreamOn!=="function"||dreamOn()))T("sp_unlock",{feat:k==="lad"?"dream":k,mode:k,at_gw:U[k]});});
   wrapAct("sptutnext",{pre:()=>UI.modal&&UI.modal.k,post:(d,k)=>T("sp_tut",{feat:"tutorial",mode:k,step:UI.modal&&UI.modal.type==="sptut"?UI.modal.i:"done"})});
 
-  /* ---------- Grandpa's dream ---------- */
-  wrapFn("drStart",null,(R,a)=>{if(!R||R.__tk)return;R.__tk=1;const ts=team(R.team);T("dream_start",{feat:"dream",lvl:R.lvl,practice:!!R.practice,team:ts.map(f=>f.id).join(","),styles:ts.map(sty).join(","),ovr_avg:avg(ts.map(ov)),best:(drS(G).best||{})[R.lvl]||0});});
-  wrapFn("drTake",(G0,k)=>{const R=drS(G0).run;return R?{floor:R.floor}:null;},(r,a,b)=>{if(b)T("dream_boon",{feat:"dream",boon:a[1],floor:b.floor+1});});
-  wrapAct("drskip",{pre:()=>{const R=drS(G).run;return R&&R.pick?R.floor:null;},post:(d,f)=>{if(f!=null)T("dream_boon",{feat:"dream",boon:"skip",floor:f+1});}});
-  wrapFn("drFork",(G0,v)=>{const R=drS(G0).run;return R?R.floor:null;},(r,a,f)=>T("dream_fork",{feat:"dream",choice:a[1],floor:f!=null?f+1:null}));
-  wrapFn("drQuick",G0=>{const R=drS(G0).run;return R?R.floor:null;},(r,a,f)=>{const R=drS(G).run;T("dream_quick",{feat:"dream",from:f!=null?f+1:null,to:R?R.floor+1:null});});
-  wrapAct("drwake",{pre:()=>({ask:!!UI.drWakeAsk,R:drS(G).run}),post:(d,b)=>{if(b&&b.R&&!b.R.done)T("dream_wake",{feat:"dream",step:b.ask?"confirm":"ask",floor:b.R.floor+1,lvl:b.R.lvl});}});
-  wrapFn("drEnd",G0=>{const R=drS(G0).run;return R&&!R.done?{lvl:R.lvl,practice:!!R.practice,boons:R.boons.length,floor:R.floor,team:R.team.length,asleep:Object.keys(R.sleep||{}).length,wake:!!UI.drWakeAsk||false}:null;},
-    (r,a,b)=>{if(!b)return;const R=drS(G).run||{},res=R.res||{};T("dream_end",{feat:"dream",result:a[1]?"clear":"lose",lvl:b.lvl,practice:b.practice,floors:R.won||0,reached:b.floor+1,boons:b.boons,asleep:b.asleep,coins:res.coins||0,dust:res.dust||0,story:res.story!=null,unlock:res.unlock||null,title:res.title||null});});
+  /* Grandpa's dream stairs report by themselves (dream.js: dream_start, dream_bout, dream_boon, dream_quick, dream_rest) */
 
   /* ---------- tag-team raid ---------- */
   wrapFn("rdStart",null,(S)=>{if(!S)return;const ts=(S.party||[]).map(x=>G.F[x.id||x]).filter(Boolean);const R=rdS(G);T("raid_start",{feat:"raid",boss:S.boss,party:ts.length,styles:ts.map(sty).join(","),ovr_avg:avg(ts.map(ov)),try_n:R.tries,tries_max:rdMax(R)});});
@@ -32829,11 +32835,11 @@ spHubHTML=function(){const o=arenaOpen(G),P=pvpS(G),pl=Math.max(0,(P.max||PVP_DA
     ${T(o.pvp,"pvpopen","fight",`<span class="s2fs">${sh}</span>`,"シャドウバトル",o.pvp?`レーティング ${s2N(P.r|0)}`:"",o.pvp&&pl?`残り ${pl}`:"")}
     ${T(o.raid,"raidopen","",`<img class="s2bo" src="${ASSET}${B?B.img:"npc_gang_silver.webp"}" alt="">`,"タッグボス",o.raid?esc(rdName(G,B)):"1年目のシーズン終了後に解放",rl?`残り ${rl}`:"")}
     ${lg?T(1,"ladopen","month",s2Pic("sp_chest","big"),"マスターリーグ",`${ladStars(M)}/36 スター · 最終週：${LG_WEEKS[1]}`,""):o.league?T(0,"","",s2Pic("sp_chest","big"),"マスターリーグ",`解放：第${LG_WEEKS[0]}–${LG_WEEKS[1]}`,""):""}
-    ${dream&&o.lad?T(1,"dreamopen","",`<img class="s2bo" src="${faceSrc("coach")}" alt="">`,"チャイじいちゃんの夢",esc(DR_LV[drS(G).lvl||1].n),""):""}</div>
+    ${dream&&o.lad?T(1,"dreamopen","",`<img class="s2bo" src="${ASSET}npc_puchai.webp" alt="">`,"チャイじいちゃんの夢の階段",`階 ${drS(G).fl}/${DR_N} · ${drStars(drS(G))} 星`,""):""}</div>
     ${o.pvp?s2GoalHTML("pvp"):""}${o.raid||lg||o.lad?s2GoalHTML("tower"):""}</section>`;};
 
 /* ---------- the first lesson of a mode: its picture instead of an icon ---------- */
-{const o=UPG_MODAL.sptut;UPG_MODAL.sptut=function(m){const k=m.k,B=k==="raid"&&rdBossOf(G);const pic=k==="raid"?`<img class="s2bo" src="${ASSET}${B.img}" alt="">`:k==="pvp"?`<span class="s2fs">${pvpTeam(G).map(f=>s2Face(f.id)).join("")}</span><i class="s2x">VS</i><span class="s2fs">${pvpTeam(G).map((f,j)=>s2Face("",{name:"a"},j)).join("")}</span>`:k==="league"?["sp_chest","sp_chest","sp_chestx"].map(x=>s2Pic(x,"big")).join(""):"";
+{const o=UPG_MODAL.sptut;UPG_MODAL.sptut=function(m){const k=m.k,B=k==="raid"&&rdBossOf(G);const pic=k==="raid"?`<img class="s2bo" src="${ASSET}${B.img}" alt="">`:k==="pvp"?`<span class="s2fs">${pvpTeam(G).map(f=>s2Face(f.id)).join("")}</span><i class="s2x">VS</i><span class="s2fs">${pvpTeam(G).map((f,j)=>s2Face("",{name:"a"},j)).join("")}</span>`:k==="lad"?`<img class="s2bo" src="${ASSET}npc_puchai.webp" alt="">`:k==="league"?["sp_chest","sp_chest","sp_chestx"].map(x=>s2Pic(x,"big")).join(""):"";
   const h=o.apply(this,arguments);return pic?h.replace(/<span class="sptic">[\s\S]*?<\/span>/,()=>`<div class="s2tp">${pic}</div>`).replace('class="sptut"','class="sptut s2"'):h;};}
 
 Object.assign(ACT,{s2opp:d=>{UI.s2o=+d.v;AU.sfx("ui");render();},
@@ -34619,7 +34625,6 @@ const OPV={cv:null,raf:0,k:0,t0:0,ev:0,lt:0,wait:0,mute:0,box:null};
 const OPV_EV=[[650,"punch"],[1450,"kick"],[2250,"punch"],[3250,"kick",1]],OPV_LEN=5100;
 const opvGirls=k=>Object.values(typeof G!=="undefined"&&G?G.F:{}).filter(f=>f&&f.canon&&f.camp==="player"&&KIT_MASK[f.id]&&(!OUTFITS[k]||!OUTFITS[k].art||LOY_SP.includes(f.id))).map(f=>f.id);
 const opvWho=k=>{const L=opvGirls(k);return L.includes(UI.opw)?UI.opw:L[0]||"kati";};
-/* outfits that can really be won now: the ladder is closed until Grandpa's dream opens */
 const opvCan=k=>!!(OUTFITS[k]&&OUT_LV[k]&&OUT_LV[k]!=="r");
 const opvCv=(keys,cls)=>`<canvas class="opvc${cls?" "+cls:""}" width="960" height="540" data-opv="${[].concat(keys).join()}" aria-hidden="true"></canvas>`;
 /* the rest of a picture that opens the big one: a small play mark on its corner */
@@ -34670,6 +34675,198 @@ const OPV_INV=["pal","gang","star"];
 /* the outfit page: the one she wears, and what a locked one looks like when it is something to go and win */
 {const o=lookTabHTML;lookTabHTML=function(f){const c=f.outfit||"base",H=UI.olockHint;let h=o.apply(this,arguments);if(opvCan(c))h=h.replace(/(<div class="olname">.*?)(<\/div>)/s,(m,a,b)=>a+opvBtn(c)+b);
   if(H&&H.id===f.id&&opvCan(H.k)&&(!OUTFITS[H.k].art||LOY_SP.includes(f.id)))h=h.replace(/(<div class="olhint px">.*?<\/span>)/s,(m,a)=>a+opvBtn(H.k));return h;};}
-/* the ladder itself is closed since the dream took its place in the special arenas: its two outfits say so instead of naming floors nobody can climb */
-if(typeof drS==="function")for(const k of ["ladder","ladgold"])if(OUTFITS[k])OUTFITS[k].hint="新しい特別リングと一緒に近日登場";
+
+/* ================= The winding stair of Grandpa Chai's dream (Man, 31 Dec 2026: "when they climb to the next ring, let them run up a spiral staircase"; "make it fun and pretty") =================
+   One canvas behind the whole window. A pillar with steps winding round it: the camp runs to the left, disappears behind the pillar, comes round on the right and arrives on the next ring,
+   picking up the stars that lie on the steps. The stair is painted once per time of Grandpa's life on a coarse grid (2 px), so it has the grain of the pictures behind it; after that a frame is a few copies.
+   ST keeps everything between two renders of the window: the game rebuilds its HTML, the picture goes on where it was.
+   stPlay(events, done) runs the bouts that were just decided · stSync() is called after every render. When Man's own stair pictures come, only stArt() changes. */
+const ST={cv:null,t0:0,at:0,cam:null,ev:null,art:{},sz:null,pt:[],star:[],fly:[],foe:null,free:null,big:0,hopId:null,hopT:0};
+const ST_PX=2,ST_U0=.1,ST_N=14,ST_TILT=.27;
+/* the five looks: step top, its light edge, riser, dark line; landing pattern; pillar; lamp; what stands on the outer posts */
+const ST_TH=[
+ {a:"#b67a42",b:"#e2ab68",c:"#7b4726",k:"#33190f",dr:["#b8323f","#f3e3c4"],p:["#8a5630","#a66b3c","#5c341c"],lamp:"255,176,84",post:"lan"},
+ {a:"#c08659",b:"#e6b98a",c:"#87513a",k:"#34201c",dr:["#2f8a57","#e9c04a"],p:["#a4603f","#bd7a52","#6e3c2b"],lamp:"255,206,120",post:"flag"},
+ {a:"#b83246",b:"#ee7a72",c:"#741a33",k:"#2a0c20",dr:["#f0b93e","#7a2ad0"],p:["#a8203a","#cf3d4c","#66102b"],lamp:"255,120,90",post:"red"},
+ {a:"#74513c",b:"#b98a5c",c:"#462c24",k:"#1c100f",dr:["#c8303e","#f4eee0"],p:["#5a3a2b","#75503a","#33201a"],lamp:"255,226,150",post:"spot"},
+ {a:"#f0dcae",b:"#fffbe6",c:"#cf9a45",k:"#7a4d28",dr:["#f7cf62","#fff3cd"],p:["#f3e2ba","#fff7dc","#c99a52"],lamp:"255,232,160",post:"lotus"}];
+const stCalm=()=>typeof ffCalm==="function"?ffCalm():!!(typeof RM!=="undefined"&&RM&&RM.matches);
+const stE=k=>k<0?0:k>1?1:k*k*(3-2*k),stOut=k=>1-Math.pow(1-clamp(k,0,1),3);
+/* a filled shape on the coarse grid: whole cells only, colour by place */
+function stFill(x,P,col){let y0=1e9,y1=-1e9;for(const p of P){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);}
+  for(let y=Math.floor(y0);y<=Math.ceil(y1);y++){const c=y+.5,X=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if((a[1]<=c)!==(b[1]<=c))X.push(a[0]+(c-a[1])*(b[0]-a[0])/(b[1]-a[1]));}
+    X.sort((a,b)=>a-b);for(let i=0;i+1<X.length;i+=2){const l=Math.round(X[i]),r=Math.round(X[i+1]);if(typeof col==="string"){x.fillStyle=col;x.fillRect(l,y,Math.max(1,r-l),1);}else for(let q=l;q<Math.max(l+1,r);q++){x.fillStyle=col(q,y);x.fillRect(q,y,1,1);}}}}
+/* where a place on the stair is: u from 0 (this landing) to 1 (the next one), r = distance from the pillar; flat on the landings */
+const stRise=u=>Math.pow(clamp((u-ST_U0)/(1-2*ST_U0),0,1),1.32); /* gentle at first, steeper at the end: so the steps on the right are not hidden under the next ring */
+const stPos=(S,u,r,h)=>{const a=Math.PI/2+u*Math.PI*2;return [r*Math.cos(a),(h==null?-S.P*stRise(u):-h)+r*ST_TILT*Math.sin(a)];};
+function stSizes(W,H,side){const fw=side?W-side:W,ch=clamp(Math.min(fw*.225,H*.135),66,118),P=Math.round(ch*2/2)*2,R=Math.round(Math.min(fw*.335,ch*1.75));return {W,H,side,ch,P,R,r0:Math.round(R*.4),R2:R+Math.round(ch*.2),R3:R+Math.round(ch*.4)};}
+/* paint one look: steps behind the pillar, steps in front, a landing, a piece of the pillar */
+function stArt(k){const S=ST.sz,key=k+":"+S.P+":"+S.R;if(ST.art[key])return ST.art[key];const T=ST_TH[k],q=ST_PX,p=S.P/q,r0=S.r0/q,R2=S.R2/q,R3=S.R3/q,w=Math.ceil(R3+14)*2,pad=34,h=Math.ceil(p)+pad*2,L={P:p},mk=(W,H)=>{const c=document.createElement("canvas");c.width=W;c.height=H;return c;};
+  const cx=w/2,cy=h-pad,pt=(u,r,hh)=>{const [a,b]=stPos(L,u,r,hh);return [cx+a,cy+b];},rnd=drRng(97+k*31),lamps=[];
+  const back=mk(w,h),front=mk(w,h),bx=back.getContext("2d"),fx=front.getContext("2d");
+  const N=ST_N,st=[];for(let i=0;i<N;i++){const u0=ST_U0+(1-2*ST_U0)*i/N,u1=ST_U0+(1-2*ST_U0)*(i+1)/N,m=(u0+u1)/2;st.push({i,u0,u1,m,hh:p*stRise((u0+u1)/2),z:Math.sin(Math.PI/2+m*Math.PI*2)});}
+  st.sort((a,b)=>a.z-b.z);
+  for(const s of st){const x=s.z<0?bx:fx,j=.94+rnd()*.12,mid=pt(s.m,R2,s.hh),lum=s.z<0?.74:1,top=stMix(T.a,"#120820",1-lum*j),lite=stMix(T.b,"#120820",1-lum),ris=stMix(T.c,"#120820",1-lum);
+    const A=pt(s.u0,r0,s.hh),B=pt(s.u1,r0,s.hh),C=pt(s.u1,R2,s.hh),D=pt(s.u0,R2,s.hh),M=pt(s.m,R2+1,s.hh),th=5;
+    if(s.z>=-.35){stFill(x,[D,M,C,[C[0],C[1]+th+1],[M[0],M[1]+th+1],[D[0],D[1]+th+1]],T.k);stFill(x,[D,M,C,[C[0],C[1]+th],[M[0],M[1]+th],[D[0],D[1]+th]],ris);}
+    else stFill(x,[[A[0],A[1]+3],[B[0],B[1]+3],B,A],T.k);
+    stFill(x,[A,B,C,M,D],(X,Y)=>(X*3+Y*7+s.i*5)%23===0?ris:top);
+    /* the light edge of the tread, on the side one steps on */
+    stLine(x,D,A,T.k);stLine(x,[D[0],D[1]-1],[A[0],A[1]-1],lite);if(s.z>=-.35){stLine(x,D,M,lite);stLine(x,M,C,lite);}
+    if(s.z<.25&&s.i%3===1)stPost(x,mid,T,k,lamps,s.z<0?.8:1);}
+  /* the landing */
+  const land=mk(w,Math.ceil(R3*ST_TILT)+40),lx=land.getContext("2d"),ly=10,lp=(u,r)=>{const a=Math.PI/2+u*Math.PI*2;return [cx+r*Math.cos(a),ly+r*ST_TILT*Math.sin(a)];},edge=[];for(let i=0;i<=16;i++)edge.push(lp(-.115+.23*i/16,R3));const inn=[];for(let i=16;i>=0;i--)inn.push(lp(-.115+.23*i/16,r0*.9));
+  const th=8;stFill(lx,[...edge,...edge.slice().reverse().map(a=>[a[0],a[1]+th+1])],T.k);stFill(lx,[...edge,...edge.slice().reverse().map(a=>[a[0],a[1]+th])],(X,Y)=>T.c);
+  stFill(lx,[...edge,...inn],(X,Y)=>{const g=Math.floor((X-cx)/5);return ((X-cx)%5+5)%5===0?T.c:k===1&&(Y%4===0)?T.c:(g*13+Y)%17===0?T.b:T.a;});
+  for(let i=0;i<16;i++)stLine(lx,edge[i],edge[i+1],T.b);
+  /* cloth swags on its front edge */
+  for(let i=0;i<edge.length-1;i++){const a=edge[i],b=edge[i+1],n=Math.max(1,Math.round(Math.abs(b[0]-a[0])));for(let q2=0;q2<n;q2++){const X=Math.round(a[0]+(b[0]-a[0])*q2/n),Y=Math.round(a[1]+(b[1]-a[1])*q2/n),v=((X-cx)%14+14)%14/14,d=3+Math.round(4*Math.sin(v*Math.PI));lx.fillStyle=T.dr[0];lx.fillRect(X,Y+2,1,d);lx.fillStyle=T.dr[1];lx.fillRect(X,Y+2+d,1,1);if(v<.08){lx.fillStyle=T.dr[1];lx.fillRect(X,Y+2,1,4);}}}
+  /* the pillar, one storey */
+  const pil=mk(r0*2|0,p|0),px=pil.getContext("2d"),W2=pil.width,H2=pil.height;
+  for(let X=0;X<W2;X++){const v=(X+.5)/W2*2-1,sh=Math.sqrt(1-v*v),l=clamp(.35+sh*.65-(v>0?v*.28:0),.2,1);for(let Y=0;Y<H2;Y++){px.fillStyle=stPil(k,T,X,Y,v,W2,H2,l);px.fillRect(X,Y,1,1);}}
+  return ST.art[key]={back,front,land,pil,w:w*q,h:h*q,cx:cx*q,cy:cy*q,ly:ly*q,lamps:lamps.map(l=>({x:(l.x-cx)*q,y:(l.y-cy)*q,b:l.b})),T};}
+const stHex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const stMix=(a,b,k)=>{const A=stHex(a),B=stHex(b);return "#"+A.map((v,i)=>clamp(Math.round(v+(B[i]-v)*clamp(k,-.2,1)),0,255).toString(16).padStart(2,"0")).join("");};
+function stLine(x,a,b,c){x.fillStyle=c;const n=Math.max(1,Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))));for(let i=0;i<=n;i++)x.fillRect(Math.round(a[0]+(b[0]-a[0])*i/n),Math.round(a[1]+(b[1]-a[1])*i/n),1,1);}
+/* posts on the outer rim: paper lanterns, four-school flags, round red lanterns, ring lamps, lotus lights */
+function stPost(x,m,T,k,lamps,b){const X=Math.round(m[0]),Y=Math.round(m[1]),R=(c,a,d,w,h)=>{x.fillStyle=c;x.fillRect(X+a,Y+d,w,h);};
+  if(T.post==="lan"){R(T.k,-1,-15,3,15);R(T.b,0,-15,1,15);R(T.k,-4,-24,9,10);R("#ffd68a",-3,-23,7,8);R("#fff2c4",-1,-22,3,6);R("#c43a3a",-3,-23,7,1);R("#c43a3a",-3,-16,7,1);lamps.push({x:X,y:Y-19,b});}
+  else if(T.post==="flag"){const C=["#2f8a57","#3a62c8","#e9b93c","#c8303e"][(lamps.length)%4];R(T.k,-1,-26,3,26);R("#e2b98a",0,-26,1,26);R(T.k,1,-27,10,12);R(C,2,-26,8,10);R("#ffe9a0",4,-23,4,1);R("#ffe9a0",5,-24,2,4);lamps.push({x:X,y:Y-20,b:b*.35});}
+  else if(T.post==="red"){R("#f0b93e",-1,-13,3,13);R(T.k,-5,-24,11,11);R("#e23b4e",-4,-23,9,9);R("#ff8a72",-2,-22,3,7);R("#f0b93e",-2,-25,5,2);R("#f0b93e",-2,-14,5,2);lamps.push({x:X,y:Y-19,b});}
+  else if(T.post==="spot"){R("#1c100f",-1,-20,3,20);R("#8a93a5",0,-20,1,20);R("#1c100f",-4,-25,9,7);R("#aab2c2",-3,-24,7,3);R("#fff3c0",-3,-21,7,2);lamps.push({x:X,y:Y-19,b:b*1.1});}
+  else{R("#c99a52",-1,-12,3,12);R("#fffbe6",-5,-17,11,4);R("#ffd98a",-3,-20,7,4);R("#fff",-1,-22,3,3);lamps.push({x:X,y:Y-18,b:b*1.1});}}
+function stPil(k,T,X,Y,v,W,H,l){const [m,li,dk]=T.p,s=c=>stMix(c,"#160a26",(1-l)*.86);
+  if(k===0){const r=(Y+Math.round(v*v*3))%H;if(r>H*.12&&r<H*.12+11){return ((Y+X)%4<1)?s("#8a6a3a"):s("#e6c88a");}if(r===Math.round(H*.12)||r===Math.round(H*.12)+11)return s(dk);return ((X*7+((Y/9)|0)*3)%11<2)?s(dk):(X*5+((Y/14)|0))%7===0?s(li):s(m);}
+  if(k===1){const bh=8,row=(Y/bh)|0,o=row%2?5:0;if(Y%bh===0||(X+o)%10===0)return s(dk);const c=Math.abs(v)<.44&&Y>H*.2&&Y<H*.74;if(c){const e=Y>H*.74-4+Math.abs(v)*6;if(e)return s("#e9c04a");if(Math.abs(v)>.39)return s("#e9c04a");const d=Math.abs(v)*18+Math.abs(Y-H*.46)*.55;return d<7&&d>4.4?s("#ffe9a0"):s("#2f8a57");}return (row*7+X)%13===0?s(li):(row*3+((X+o)/10|0))%5===0?s("#8f7a4a"):s(m);}
+  if(k===2){const r=Y%Math.round(H/3);if(r<3)return s(r===1?"#fff0b0":"#f0b93e");const d=Math.abs(v)*16+Math.abs(r-H/6)*.8;if(d<9&&d>6.6)return s("#f0b93e");if(d<3)return s("#ffe08a");return X%9===0?s(dk):s(m);}
+  if(k===3){const r=Y%H,a=[["#c8303e",.18],["#f4eee0",.25],["#3a62c8",.32]].find(q=>r>=H*q[1]&&r<H*q[1]+4);if(a)return (X+Y)%6===0?s("#d8d0c0"):s(a[0]);if(r>H*.55&&r<H*.78&&Math.abs(v)<.5){if(r<H*.55+2||r>H*.78-2||Math.abs(v)>.45)return s("#f0b93e");const d=Math.abs(v)*22+Math.abs(r-H*.665)*.9;return d<6&&d>3?s("#ffe08a"):s("#7a1f2c");}return ((X*5+((Y/16)|0)*7)%12<2)?s(dk):(X*3+((Y/11)|0))%9===0?s(li):s(m);}
+  const r=Y%H,z=Math.abs(((X/W*4)%1)-.5)*2;if(r>H*.08&&r<H*.08+12){const p=(r-H*.08)/12;return z<1-p?s("#ffd76a"):s("#fff7dc");}if(r>H*.08+12&&r<H*.08+14)return s("#c98a3a");if(r>H*.6&&r<H*.6+3)return s("#f0b93e");return X%8===0?s(dk):s(m);}
+/* ---------- pictures used while running ---------- */
+let ST_GLOW=null;function stGlow(){if(ST_GLOW)return ST_GLOW;const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,"rgba(255,255,255,.95)");g.addColorStop(.25,"rgba(255,220,150,.5)");g.addColorStop(1,"rgba(255,190,90,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return ST_GLOW=c;}
+/* a pixel star, three looks: lit, waiting, lost */
+const ST_STAR=["......k......",".....kGk.....",".....kGk.....","....kGwgk....","kkkkkGwgkkkkk","kGGGGwwggggok",".kGgwwwgggok.","..kGwwwggok..","..kGgwggggk..",".kGggggggook.",".kGgookooook.",".kook...kook.",".kk.......kk."];
+const ST_SC=[{},{k:"#5a2c08",G:"#fff0a0",g:"#ffc93c",w:"#ffffff",o:"#e08a1c"},{k:"rgba(255,240,200,.9)",G:"rgba(20,10,40,.6)",g:"rgba(20,10,40,.6)",w:"rgba(20,10,40,.6)",o:"rgba(20,10,40,.6)"},{k:"rgba(30,16,50,.75)",G:"rgba(120,110,140,.55)",g:"rgba(120,110,140,.55)",w:"rgba(120,110,140,.55)",o:"rgba(120,110,140,.55)"}];
+const ST_SI={};function stStarImg(m){if(ST_SI[m])return ST_SI[m];const c=document.createElement("canvas");c.width=c.height=13;const x=c.getContext("2d");ST_STAR.forEach((r,Y)=>[...r].forEach((q,X)=>{if(q!=="."){x.fillStyle=ST_SC[m][q];x.fillRect(X,Y,1,1);}}));return ST_SI[m]=c;}
+function stStar(x,m,X,Y,h,sq){const im=stStarImg(m);x.imageSmoothingEnabled=false;const w=h*Math.max(.12,Math.abs(sq==null?1:sq));x.drawImage(im,Math.round(X-w/2),Math.round(Y-h/2),Math.round(w),Math.round(h));x.imageSmoothingEnabled=true;}
+/* the dark shape of whoever waits further up */
+function stSil(sheet){if(!sheet||sheet.complete===false||!(sheet.naturalWidth||sheet.width))return null;if(sheet._sil)return sheet._sil;const W=sheet.naturalWidth||sheet.width,c=document.createElement("canvas");c.width=W;c.height=sheet.naturalHeight||sheet.height;const x=c.getContext("2d");x.drawImage(sheet,0,0);x.globalCompositeOperation="source-in";x.fillStyle="#1a0c33";x.fillRect(0,0,W,c.height);return sheet._sil=c;}
+const stFoe=fl=>({id:"q_lad_dream",sprite:fl.shade?drShade(fl.spr):fl.spr,tintHue:fl.hue!=null?fl.hue:undefined,camp:"quest"}),stSheet=fl=>sheetFor(stFoe(fl));
+/* ---------- hooks from the window ---------- */
+function stSync(){const cv=document.querySelector("canvas[data-dst]");if(!cv){if(ST.cv){ST.cv=null;ST.ev=null;ST.cam=null;ST.fly=[];}return;}
+  const box=cv.parentElement,r=box.getBoundingClientRect(),d=Math.min(2.5,window.devicePixelRatio||1),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ST.d=d;
+  const side=W>H*1.12&&W>=600,pn=box.querySelector(".dsh"),pr=pn&&pn.getBoundingClientRect(),sz=stSizes(W,H,side?(pr?pr.width+20:360):0);if(!ST.sz||ST.sz.P!==sz.P||ST.sz.R!==sz.R){ST.art={};ST.cam=null;}ST.sz=sz;ST.cv=cv;ST.x=cv.getContext("2d");ST.side=side;ST.pn=pn?(side?pr.width+16:pr.height):0;
+  if(!ST.ev)stIdle();const fn=t=>{if(!cv.isConnected||ST.cv!==cv){LOOPS.delete(fn);return;}if(t-(ST.lt||0)<15)return;ST.lt=t;try{stPaint(performance.now());}catch(e){console.warn("stair",e);LOOPS.delete(fn);}};LOOPS.add(fn);startLoops();try{stPaint(performance.now());}catch(e){console.warn("stair",e);}}
+/* the resting picture: the camp on its landing, the next opponent on the ring above */
+function stIdle(){const D=drS(G),top=D.fl>=DR_N&&!UI.drRe,n=drCur(G);ST.at=top?DR_N:n-1;ST.top=top;ST.foe=top?null:drFloor(G,n);const f=top?drBest(G,D,drFloor(G,DR_N)):drSel(G,D,ST.foe);ST.lead=f?f.id:null;}
+/* what was just decided, one after the other */
+function stPlay(L,done){ST.ev={L,i:0,t0:performance.now(),done,k:-1};}
+const stTeam=()=>{const D=drS(G),all=drTeam(G),up=all.filter(f=>!D.sl[f.id]||ST.ev&&ST.ev.L.some(e=>e.id===f.id)),L=(ST.nap=!up.length)?all.slice(0,8):up.slice(0,12),i=L.findIndex(f=>f.id===(ST.ev?ST.ev.L[Math.min(ST.ev.i,ST.ev.L.length-1)].id:ST.lead));if(i>0)L.unshift(L.splice(i,1)[0]);return L;};
+/* times of one event in ms */
+const stT=(E,many)=>E.win?E.up?{fall:many?230:620,run:many?820:1750,end:many?60:820}:{fall:620,run:0,end:900}:{fall:0,run:0,end:1500};
+function stForm(S,j,n){const wide=S.R3*1.3,fr=n<=5?n:Math.min(6,Math.ceil(n/2)),bk=n-fr,ff=j<fr,i=ff?j:j-fr,m=ff?fr:bk,gap=Math.min(S.ch*.5,wide/Math.max(3,m-1||1)),o=ff?(i===0?0:(i%2?-1:1)*Math.ceil(i/2)):i-(m-1)/2;
+  return [o*gap+(ff&&m%2===0?gap*.5*(i===0?0:.4):0),S.R*ST_TILT+(ff?(i===0?S.ch*.08:i%2?-S.ch*.04:0):-S.ch*.24)];}
+/* where a runner is: s = 0..1 along the storey that starts at ring "at" */
+function stRun(S,at,s,j,n){const f=stForm(S,j,n),q=.13;let u=clamp(s,0,1),p=stPos(S,u,S.R,null),a=Math.PI/2+u*Math.PI*2;if(u<q){const w=stPos(S,q,S.R,null),k=stE(u/q);p=[f[0]+(w[0]-f[0])*k,f[1]+(w[1]-f[1])*k];}else if(u>1-q){const w=stPos(S,1-q,S.R,null),k=stE((u-1+q)/q);p=[w[0]+(f[0]-w[0])*k,w[1]+(f[1]-S.P-w[1])*k];}
+  return {x:p[0],y:p[1]-at*S.P,z:u<q||u>1-q?1:Math.sin(a),left:Math.sin(a)>0};}
+function stPaint(now){const S=ST.sz,x=ST.x,cv=ST.cv,D=drS(G),W=S.W,H=S.H;if(!x||!S)return;const calm=stCalm(),ev=ST.ev;let E=null,T=null,e=0,at=ST.at,many=false,run=null;
+  if(ev){many=ev.L.length>1;E=ev.L[ev.i];T=stT(E,many);e=now-ev.t0;const team0=stTeam(),n0=team0.length,late=Math.min(90,(many?320:620)/Math.max(1,n0-1))*(n0-1);T.all=T.fall+(T.run?T.run*1.12+late:0)+T.end;if(calm&&T.run)T.all=T.fall+260;at=E.n-1;
+    if(ev.k!==ev.i){ev.k=ev.i;ev.hit=0;stSnd(E.win?"whthud":"bad");stFoeFall(E);stDom("ev",E);}
+    if(e>=T.all||ev.skip){ev.t0=now;ST.at=E.up?E.n:E.n-1;if(E.up)at=E.n;ev.i++;if(ev.i>=ev.L.length||ev.skip&&(ev.i=ev.L.length)){const last=ev.L[ev.L.length-1],dn=ev.done;ST.ev=null;ST.at=last.up?last.n:last.n-1;ST.fly=[];if(dn){dn();return;}}return stPaint(now);}
+    run=E.up&&T.run?{t:e-T.fall,late:late/Math.max(1,n0-1),d:T.run}:null;}
+  /* the free part of the window: above (or left of) the panel; the whole of it while they run */
+  const fr=ev?{r:0,b:Math.min(90,H*.1)}:ST.side?{r:ST.pn,b:26}:{r:0,b:ST.pn+4};if(!ST.free)ST.free=fr;const lk=calm?1:.13;ST.free.r+=(fr.r-ST.free.r)*lk;ST.free.b+=(fr.b-ST.free.b)*lk;
+  const cx=(W-ST.free.r)/2,fh=H-ST.free.b,base=H-ST.free.b;
+  /* the camera: the camp stands low, the next ring is in sight above it; while they run it follows the first one */
+  let want;const lead=run?clamp(run.t/run.d,0,1):0;if(run)want=(at+stRise(stE(lead)))*S.P+S.P*.25;else want=(ev&&E&&E.up&&e>T.fall?E.n:at)*S.P;want-=ST.side||ev?0:0;
+  const low=Math.max(S.R*ST_TILT+26,Math.min(fh*.24,fh-S.P-S.ch*1.35));if(ST.cam==null)ST.cam=want;ST.cam+=(want-ST.cam)*(calm?1:run?.2:.12);
+  const Y=y=>base-low+ST.cam+y; /* world (up is minus) → window */
+  x.setTransform(ST.d,0,0,ST.d,0,0);x.imageSmoothingEnabled=true;
+  /* the picture behind: it slides down as they climb through the ten rings, and melts into the next one */
+  const pos=clamp(ST.cam/S.P,0,DR_N),part=drPart(Math.max(1,Math.floor(pos-.35)+1)),kf=clamp((pos-part*DR_SEG)/DR_SEG,0,1);stBack(x,W,H,part,kf,now);
+  const y0=base-low+ST.cam,i0=Math.max(0,Math.floor((ST.cam-low-S.P*.4)/S.P)-1),i1=Math.min(DR_N-1,Math.ceil((ST.cam+base)/S.P)+1),cp=(im,ix,iy,w,h)=>{x.imageSmoothingEnabled=false;x.drawImage(im,Math.round(ix),Math.round(iy),w,h);x.imageSmoothingEnabled=true;};
+  const A=i=>stArt(drPart(i+1)),La=i=>stArt(drPart(Math.max(1,i)));
+  for(let i=i0;i<=i1;i++){const a=A(i);cp(a.back,cx-a.cx,Y(-i*S.P)-a.cy,a.w,a.h);}
+  /* runners */
+  const team=stTeam(),n=team.length,L=[];team.forEach((f,j)=>{const hp=drHp(D,f.id),tired=hp<.35;let q;if(run){const s=(run.t-j*run.late)/(run.d*(tired?1.12:1));q=stRun(S,at,stE(clamp(s,0,1))*.5+clamp(s,0,1)*.5,j,n);q.go=s>0&&s<1;q.done=s>=1;}else{q=stRun(S,ev&&E.up&&e>T.fall?E.n:at,0,j,n);q.go=false;}q.f=f;q.j=j;q.tired=tired;L.push(q);});
+  L.sort((a,b)=>a.z-b.z||a.y-b.y||b.j-a.j);
+  const draw=q=>{const f=q.f,sh=sheetFor(f),k=ringK(f)*(.9+.1*q.z),h=S.ch*k,X=cx+q.x,fy=Y(q.y);let row=ROW.idle,col=Math.floor(now/260+q.j)%4,hop=0,flip=q.j%2===0&&q.j>0?true:false;if(ST.nap&&!ev){x.save();x.translate(X,fy);x.rotate(q.j%2?Math.PI/2:-Math.PI/2);drawFrame(x,sh,ROW.idle,0,q.j%2?-h*.12:h*.12,h*.4,h,false);x.restore();stZ(x,X+(q.j%2?1:-1)*h*.1,fy-h*.42,now+q.j*400);return;}
+    if(q.go){row=ROW.walk;col=Math.floor(now/(q.tired?120:84)+q.j)%4;flip=q.left;hop=Math.abs(Math.sin(now/84+q.j))*3;}
+    else if(ev&&E.id===f.id&&!E.win){const g=e/500;x.save();x.translate(X,fy);x.rotate(-Math.PI/2*stOut(g));x.translate(-X,-fy);x.globalAlpha=1;drawFrame(x,sh,ROW.guard,0,X+h*.1*stOut(g),fy+h*.12*stOut(g),h,false);x.restore();if(g>1&&!E.held)stZ(x,X-h*.5,fy-h*.35,now);return;}
+    else if(ev&&E.win&&(q.done||!run||E.id===f.id&&e<T.fall+200||e<T.fall)){if(E.id===f.id||q.done||!E.up){row=ROW.win;col=Math.floor(now/170)%4;hop=E.id===f.id||q.done?Math.abs(Math.sin(now/130+q.j))*7:0;}}
+    else if(!ev&&f.id===ST.lead){row=ROW.guard;col=Math.floor(now/200)%4;flip=false;}
+    else if(!ev&&ST.top){row=ROW.win;col=Math.floor(now/200+q.j)%4;hop=Math.abs(Math.sin(now/200+q.j*1.3))*5;}
+    if(!ev&&ST.hopId===f.id&&now-ST.hopT<320)hop=Math.sin((now-ST.hopT)/320*Math.PI)*S.ch*.24;
+    x.fillStyle="rgba(10,4,24,.34)";x.beginPath();x.ellipse(X,fy-1,h*.23,h*.055,0,0,7);x.fill();if(!ev&&f.id===ST.lead&&!ST.top){x.strokeStyle=`rgba(255,214,102,${.6+.3*Math.sin(now/220)})`;x.lineWidth=2.5;x.beginPath();x.ellipse(X,fy-1,h*.29,h*.075,0,0,7);x.stroke();}
+    drawFrame(x,sh,row,col,X,fy-hop,h,flip);if(q.z<0){const s=stSil(sh);if(s)drawFrame(x,s,row,col,X,fy-hop,h,flip,.36);} /* the far side is a little darker */
+    if(q.tired&&(q.go||!ev)){const v=(now/620+q.j*.3)%1;x.fillStyle=`rgba(150,214,255,${1-v})`;x.fillRect(Math.round(X+(flip?1:-1)*h*.2),Math.round(fy-h*(.86-v*.2)),4,6);}
+    if(q.go&&Math.random()<.16)ST.pt.push({x:X-cx,y:q.y-2,vx:(q.left?1:-1)*12,vy:-10,t:now,l:380,c:"255,240,214",r:3});};
+  const bk=L.filter(q=>q.z<0),ft=L.filter(q=>q.z>=0);bk.forEach(draw);
+  /* pillar, landings and steps in front */
+  for(let i=i0-1;i<=i1;i++){if(i<0)continue;const a=A(i);cp(a.pil,cx-S.r0,Y(-(i+1)*S.P)+S.R*0,S.r0*2,S.P+1);}
+  if(i0===0){const a=A(0);cp(a.pil,cx-S.r0,Y(0),S.r0*2,S.P);}
+  if(i1>=DR_N-1)stTop(x,cx,Y(-DR_N*S.P),S,now);
+  for(let i=i0;i<=i1;i++){const a=A(i);cp(a.front,cx-a.cx,Y(-i*S.P)-a.cy,a.w,a.h);}
+  for(let i=i0;i<=i1+1;i++){if(i>DR_N)break;const a=La(i),ly=Y(-i*S.P)-a.ly;cp(a.land,cx-a.cx,ly,a.w,a.land.height*ST_PX);stPlate(x,cx,Y(-i*S.P)+S.R3*ST_TILT+12,i,D,S,now);}
+  if(i0===0)stSea(x,W,Y(S.R3*ST_TILT+16),now);
+  /* lamps breathe */
+  x.globalCompositeOperation="lighter";for(let i=i0;i<=i1;i++){const a=A(i);for(let j=0;j<a.lamps.length;j++){const l=a.lamps[j],g=S.ch*(.62+.06*Math.sin(now/310+j*2+i))*l.b;x.globalAlpha=.5*Math.min(1,l.b);x.drawImage(stGlow(),cx+l.x-g/2,Y(-i*S.P)+l.y-g/2,g,g);}}x.globalAlpha=1;x.globalCompositeOperation="source-over";
+  /* the stars on the way up */
+  stStars(x,cx,Y,S,D,at,ev,E,run,now);
+  /* opponents: this ring's, and the shape of the next */
+  stFoes(x,cx,Y,S,D,at,ev,E,T,e,now);
+  ft.forEach(draw);
+  stBits(x,cx,Y,S,now,W,H,part);
+  if(run&&!ev.hit&&run.t>run.d*.9){ev.hit=1;if(!many||ev.i===ev.L.length-1)stSnd("whup");else stSnd("tick");stDom("in",E);}
+  if(ev&&E.win&&!E.up&&!ev.hit&&e>T.fall){ev.hit=1;stDom("in",E);}
+  if(run){const s2=Math.floor(now/170);if(s2!==ST.step){ST.step=s2;if(s2%2)stSnd("tick");}}}
+function stBack(x,W,H,k,kf,now){const go=(i,a)=>{const im=img(DR_CH[i].bg);if(!im.complete||!im.naturalWidth)return;const z=Math.max(W/im.naturalWidth,H/im.naturalHeight)*1.16,w=im.naturalWidth*z,h=im.naturalHeight*z,dy=(h-H)*(1-(i===k?kf:0)),dx=(w-W)/2+Math.sin(now/9000)*4;x.globalAlpha=a;x.drawImage(im,-dx,-dy,w,h);x.globalAlpha=1;};
+  if(ST.bk==null)ST.bk=k;if(ST.bk!==k&&!ST.bt)ST.bt=now;if(ST.bt){const a=(now-ST.bt)/700;go(ST.bk,1);go(k,clamp(a,0,1));if(a>=1){ST.bk=k;ST.bt=0;}}else go(k,1);
+  if(k+1<DR_CH.length&&kf>.7)img(DR_CH[k+1].bg);
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(18,8,38,.5)");g.addColorStop(.28,"rgba(18,8,38,.16)");g.addColorStop(.7,"rgba(18,8,38,.2)");g.addColorStop(1,"rgba(18,8,38,.62)");x.fillStyle=g;x.fillRect(0,0,W,H);
+  /* the stair stands out from the picture */const S=ST.sz,c=(W-(ST.free?ST.free.r:0))/2,q=x.createLinearGradient(c-S.R3*1.5,0,c+S.R3*1.5,0);q.addColorStop(0,"rgba(18,8,38,0)");q.addColorStop(.3,"rgba(18,8,38,.36)");q.addColorStop(.7,"rgba(18,8,38,.36)");q.addColorStop(1,"rgba(18,8,38,0)");x.fillStyle=q;x.fillRect(c-S.R3*1.5,0,S.R3*3,H);}
+/* the number of a ring and the stars got there, on the front of the landing */
+function stPlate(x,cx,y,i,D,S,now){if(i<1)return;const ev=ST.ev,E=ev&&ev.L[ev.i];let s=D.st[i]||0,up=i<=D.fl;/* a star shows on the plate once it was picked up */if(E&&i>=E.n&&E.win){up=i===E.n;s=Math.max(E.was||0,[0,1,2].filter(j=>ev[E.up?"s"+ev.i+j:"s"+j]).length?[0,1,2].reduce((n,j)=>ev[E.up?"s"+ev.i+j:"s"+j]?j+1:n,0):0);}const w=S.ch*.5,h=S.ch*.24;x.fillStyle="#2a1230";x.fillRect(Math.round(cx-w/2-2),Math.round(y-2),Math.round(w+4),Math.round(h+4));x.fillStyle=i%DR_SEG===0?"#f2c14e":"#fff3d6";x.fillRect(Math.round(cx-w/2),Math.round(y),Math.round(w),Math.round(h));x.fillStyle="#2a1230";x.font=`700 ${Math.round(h*.92)}px "Pixelify Sans",var(--f-pixel),monospace`;x.textAlign="center";x.textBaseline="middle";x.fillText(i,cx,y+h*.54);
+  if(up){x.fillStyle="rgba(42,18,48,.72)";x.fillRect(Math.round(cx-S.ch*.32),Math.round(y+h+3),Math.round(S.ch*.64),Math.round(S.ch*.2));}
+  if(up)for(let j=0;j<3;j++)stStar(x,j<s?1:3,cx+(j-1)*S.ch*.2,y+h+S.ch*.12,S.ch*.17);}
+/* three stars wait on the steps; the ones that were earned light up and are picked up on the way */
+const ST_SU=[.2,.32,.84];
+function stStars(x,cx,Y,S,D,at,ev,E,run,now){if(at>=DR_N&&!ev)return;const n=at+1,had=E?(E.was||0):(D.st[n]||0),got=E?E.st||0:0;
+  for(let j=0;j<3;j++){const p=stPos(S,ST_SU[j],S.R,null),X=cx+p[0],y=Y(p[1]-at*S.P)-S.ch*(j===2?.52:.4)+Math.sin(now/300+j)*3,lit=j<Math.max(had,got),own=j<had;let m=lit?1:2;
+    if(run){const lead=stE(clamp(run.t/run.d,0,1))*.5+clamp(run.t/run.d,0,1)*.5;if(lead>ST_SU[j]-.03){if(lit&&!own){if(!ev["s"+ev.i+j]){ev["s"+ev.i+j]=1;stSnd("star"+j);ST.fly.push({x:X,y,t:now,j});for(let q=0;q<10;q++)ST.pt.push({x:p[0],y:p[1]-at*S.P-S.ch*.36,vx:Math.cos(q/10*6.28)*70,vy:Math.sin(q/10*6.28)*70,t:now,l:460,c:"255,214,90",r:4});stDom("star",E,j);}}continue;}if(!lit)m=3;}
+    else if(ev&&E.win&&!E.up){if(lit&&!own){const k=clamp((now-ev.t0-500-j*180)/240,0,1);if(k>0&&!ev["s"+j]){ev["s"+j]=1;stSnd("star"+j);stDom("star",E,j);}m=k>0?1:2;}}
+    else if(ev&&!E.win)m=own?1:2;
+    if(m===1){x.globalCompositeOperation="lighter";x.globalAlpha=.55;const g=S.ch*.62;x.drawImage(stGlow(),X-g/2,y-g/2,g,g);x.globalAlpha=1;x.globalCompositeOperation="source-over";}
+    stStar(x,m,X,y,S.ch*.28,m===1&&!stCalm()?Math.cos(now/420+j):1);}
+  const box=ST.cv.parentElement.querySelector(".dst-st"),cr=ST.cv.getBoundingClientRect(),br=box&&box.getBoundingClientRect(),tx=br?br.left-cr.left+16:S.W/2,ty=br?br.top-cr.top+br.height/2:30;
+  ST.fly=ST.fly.filter(f=>{const k=(now-f.t)/620;if(k>=1)return false;const u=stE(k);stStar(x,1,f.x+(tx-f.x)*u+Math.sin(k*3.1)*30,f.y+(ty-f.y)*u-Math.sin(k*3.1)*40,S.ch*(.32-.12*u),Math.cos(now/90));return true;});}
+function stFoeFall(E){ST.fall={E,t:performance.now()};if(!E.win)return;const S=ST.sz;for(let q=0;q<26;q++)ST.pt.push({x:(Math.random()-.5)*S.ch*.6,y:-E.n*S.P+S.R*ST_TILT-Math.random()*S.ch*.9,vx:(Math.random()-.5)*90,vy:-40-Math.random()*90,t:performance.now()+160,l:700,c:["255,214,90","255,255,255","214,160,255"][q%3],r:q%3?4:3});}
+function stFoes(x,cx,Y,S,D,at,ev,E,T,e,now){const put=(fl,n,mode)=>{const sh=stSheet(fl);if(!sh)return;const big=fl.boss?1.2:1,h=S.ch*1.02*big*ringK(stFoe(fl)),y=Y(-n*S.P+S.R*ST_TILT),X=cx;let a=1,dy=0;
+    if(mode==="dark"){const s=stSil(sh);if(!s)return;x.globalAlpha=.9;x.globalCompositeOperation="lighter";x.globalAlpha=.4;const g=h*1.3;x.drawImage(stGlow(),X-g/2,y-h*.5-g/2,g,g);x.globalCompositeOperation="source-over";x.globalAlpha=1;drawFrame(x,s,ROW.guard,Math.floor(now/300)%4,X,y,h,true,.92);return;}
+    if(mode==="fall"){const k=clamp(e/(T.fall||1),0,1);x.save();x.translate(X,y);x.rotate(stOut(k*1.5)*Math.PI/2);drawFrame(x,sh,ROW.guard,0,0,h*.1*k,h,true,1-stE((k-.55)/.45));x.restore();return;}
+    if(mode==="win"){dy=Math.abs(Math.sin(now/150))*7;}
+    if(mode==="in"){const k=clamp((now-ST.inT)/420,0,1);dy=S.P*.5*(1-stOut(k));a=k;}
+    if(fl.boss){x.globalCompositeOperation="lighter";x.globalAlpha=.55+.12*Math.sin(now/260);const g=h*1.75;x.drawImage(stGlow(),X-g/2,y-h*.48-g/2,g,g);x.globalAlpha=1;x.globalCompositeOperation="source-over";}
+    x.fillStyle="rgba(10,4,24,.38)";x.beginPath();x.ellipse(X,y-1,h*.25,h*.06,0,0,7);x.fill();drawFrame(x,sh,mode==="win"?ROW.win:ROW.guard,Math.floor(now/(mode==="win"?170:220))%4,X,y-dy,h,true,a);};
+  const nx=n=>n<=DR_N?drFloor(G,n):null;
+  if(ev){const fl=drFloor(G,E.n);if(!E.win)put(fl,E.n,"win");else if(e<T.fall)put(fl,E.n,"fall");const a=E.up&&nx(E.n+1);if(a&&!(E.boss&&e<T.fall+T.run*.6))put(a,E.n+1,"dark");}
+  else if(ST.top){const h=S.ch*1.1,fl=drFloor(G,DR_N),sh=stSheet(fl);if(sh)drawFrame(x,sh,ROW.win,Math.floor(now/220)%4,cx,Y(-DR_N*S.P+S.R*ST_TILT)-S.ch*.62,h,false);}
+  else{const fl=drFloor(G,at+1),b=fl.boss&&ST.cv.parentElement.querySelector(".dsay");if(b){const y=Math.round(Math.max(b.offsetHeight+58,Y(-(at+1)*S.P+S.R*ST_TILT)-S.ch*1.25)-b.offsetHeight-12);if(b.__y!==y){b.__y=y;b.style.top=y+"px";}}put(fl,at+1,ST.inT&&now-ST.inT<430?"in":"");const a=nx(at+2);if(a)put(a,at+2,"dark");}}
+/* the sea of dream clouds the stair grows out of */
+let ST_CL=null;function stCloud(){if(ST_CL)return ST_CL;const c=document.createElement("canvas");c.width=300;c.height=70;const x=c.getContext("2d"),r=drRng(5);for(const [y,col,n] of [[14,"#8f7bc4",13],[22,"#b9a5e2",12],[31,"#dccdf4",11],[42,"#f6ecff",10]]){for(let i=0;i<=n;i++){const cx=i/n*300,rr=11+r()*9,cy=y+r()*5;for(let Y=Math.max(0,Math.floor(cy-rr*.8));Y<70;Y++){const d=(Y-cy)/(rr*.8),w=Y>cy?rr:rr*Math.sqrt(Math.max(0,1-d*d));x.fillStyle=col;x.fillRect(Math.round(cx-w),Y,Math.round(w*2),1);}}}return ST_CL=c;}
+function stSea(x,W,y,now){const im=stCloud(),w=im.width*ST_PX,h=im.height*ST_PX;x.imageSmoothingEnabled=false;for(let k=0;k<2;k++){const o=((now/(k?70:110)+k*240)%w);x.globalAlpha=k?1:.6;for(let X=-o;X<W;X+=w)x.drawImage(im,Math.round(X),Math.round(y+k*22),w,h);}x.globalAlpha=1;if(y+h+20<ST.sz.H){x.fillStyle="#f6ecff";x.fillRect(0,Math.round(y+h+20),W,ST.sz.H);}x.imageSmoothingEnabled=true;}
+/* the light at the very top */
+function stTop(x,cx,y,S,now){x.globalCompositeOperation="lighter";x.globalAlpha=.5+.1*Math.sin(now/500);const g=S.R*4;x.drawImage(stGlow(),cx-g/2,y-S.ch-g/2,g,g);x.globalAlpha=1;x.globalCompositeOperation="source-over";}
+function stZ(x,X,y,now){x.fillStyle="#cfe0ff";x.textAlign="center";for(let i=0;i<3;i++){const v=(now/1300+i/3)%1;x.globalAlpha=1-v;x.font=`700 ${12+i*4}px "Pixelify Sans",monospace`;x.fillText("z",X+Math.sin(v*5+i)*7+i*9,y-v*38);}x.globalAlpha=1;}
+/* sparks, and what floats in the air of each time: lanterns, petals, confetti, flashes, gold dust */
+function stBits(x,cx,Y,S,now,W,H,part){ST.pt=ST.pt.filter(p=>{const k=(now-p.t)/p.l;if(k<0)return true;if(k>=1)return false;const s=(now-p.t)/1000,X=cx+p.x+p.vx*s,y=Y(p.y)+p.vy*s+90*s*s;x.fillStyle=`rgba(${p.c},${1-k})`;x.fillRect(Math.round(X),Math.round(y),p.r,p.r);return true;}).slice(-160);if(stCalm())return;
+  const C=[["255,190,110",16],["255,214,226",14],["255,120,130",16],["255,250,220",9],["255,226,140",20]][part];for(let i=0;i<C[1];i++){const v=((now/(9000+i*700))+i*.37)%1,sx=(i*97.3%1*W+i*53+Math.sin(now/1700+i)*18)%W,up=part===0||part===4,sy=up?H*(1-v):H*v;
+    if(part===3){const f=((now/900+i*.41)%3);if(f<.12){x.globalCompositeOperation="lighter";x.globalAlpha=.8*(1-f/.12);x.drawImage(stGlow(),(i*173)%W-20,H*.12+(i*61)%(H*.3),40,40);x.globalAlpha=1;x.globalCompositeOperation="source-over";}continue;}
+    const a=.75*Math.sin(v*Math.PI),r=part===0?(i%4===0?5:3):part===1?4:3;x.fillStyle=`rgba(${part===2?["255,120,130","255,214,90","150,190,255"][i%3]:C[0]},${a})`;x.fillRect(Math.round(sx),Math.round(sy),r,part===1?3:r);if(part===0&&i%4===0){x.globalCompositeOperation="lighter";x.globalAlpha=a*.5;x.drawImage(stGlow(),sx-12,sy-12,29,29);x.globalAlpha=1;x.globalCompositeOperation="source-over";}}}
+function stSnd(k){try{if(/^star/.test(k)){AU.ctx&&!AU.muted&&SETTINGS.sfx&&AU.tone(AU.ctx.currentTime+.01,{f:[784,988,1319][+k[4]]||988,type:"square",dur:.1,peak:.12});return;}AU.sfx(k);}catch(e){}}
+/* words over the picture: they live in the window's HTML, so they are translated like everything else */
+function stDom(w,E,j){const b=ST.cv&&ST.cv.parentElement;if(!b)return;
+  if(w==="star"){const n=b.querySelector(".dst-st b");if(n){n.textContent=+n.textContent+1;n.classList.remove("hit");void n.offsetWidth;n.classList.add("hit");}return;}
+  if(w==="in"){const f=b.querySelector(".dst-top h2 b");if(f&&E.up)f.textContent=E.n;const g=b.querySelector(".dst-big");if(g){g.innerHTML=drBig(E);g.classList.remove("on");void g.offsetWidth;g.classList.add("on");}ST.inT=performance.now()+(E.up?500:0);}}
+if(typeof window!=="undefined")window.addEventListener("resize",()=>{if(ST.cv&&ST.cv.isConnected){clearTimeout(ST.rz);ST.rz=setTimeout(()=>{LOOPS.clear&&render();},160);}});
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{stSync();}catch(e){console.warn("stair",e);}return r;};}
 

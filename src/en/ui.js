@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.623";
+const VERSION="1.91.624";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1974,7 +1974,7 @@ const PATCH_V291={id:"2.9.1",ver:"Muay Thai Moe v2.9.1",img:"discord/news/rin_v2
  foot:"If the top edge still looks covered, close the game and open it again once."};
 /* v3.0 (Man 19 Dec: "เตรียมโพสต์สไตล์เดิม แล้วอัปเดตในดิสคอร์ด") — the big upgrade round: special arena, camp Lv.4–5 + sponsors, fight posters, story map in the camp tab, Japanese beta */
 const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jpg",title:"Special arena + a fully grown camp",lead:"Our biggest update since the camp opened! Take your time and try things one by one, Manager.",items:[
- ["🏟️","Special arena","Fights tab ▸ Special arena · 4-fighter tag-team boss raids · Ring Ladder · Masters League (weeks 26–29) · Shadow Battles against other managers' camps · no weeks spent, no fatigue, no injuries"],
+ ["🏟️","Special arena","Fights tab ▸ Special arena · 4-fighter tag-team boss raids · the 50 floors of Grandpa's Dream Stairs · Masters League (weeks 26–29) · Shadow Battles against other managers' camps · no weeks spent, no fatigue, no injuries"],
  ["🏯","Camp Lv.4–5 + sponsors","Your camp can grow all the way to legend level · more activities open as it grows · sponsors make offers, each with its upsides and downsides"],
  ["🥊","Fight posters","Big fights get their own poster — save the picture and show it off"],
  ["📜","Story map","See how far the story has come in the Camp tab · a dot appears when there's a new step"],

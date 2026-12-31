@@ -1,8 +1,12 @@
-/* ฝันของปู่ชัย — the roguelite tower (Man 17 Dec 2026, design: project doc claude/grandpa-dream-tower.md).
-   Grandpa Chai visits the manager's dream and takes three fighters up the rings of his memories: 12 floors in 5 parts, HP and tiredness carry
-   from floor to floor, every win offers one of Grandpa's lessons, each part ends with a fork (rest or wager). Young Chai waits at the top.
-   One rewarded run per in-game week (more runs are practice); nothing carries back to the real camp except a little morale.
-   Hidden behind upgOn() with the rest of the big upgrade. Run state lives in G.dream.run so a reload doesn't lose it. */
+/* ================= Grandpa Chai's dream stairs (Man, 31 Dec 2026: "take everybody, then choose who boxes; 50 floors, bosses from Grandpa's memory, other fighters in between, start over every month";
+   "make it fun and pretty; stars between the floors, by how well it went") =================
+   Fifty rings on one winding stair, five times of Grandpa's life, ten rings each. The whole camp runs up together (the picture is src/stair.js); the player picks who boxes on each ring.
+   - Health carries from ring to ring; the end of each time gives it all back. A girl who loses falls asleep. Resting gives everything back at any moment, for the price of the newest lesson.
+   - Losing never sends anybody down. A new REAL month (Thai time) starts the stairs again with another order of opponents, the same for every camp.
+   - Three stars a ring: won, three quarters of her health left, knocked out. They lie on the steps up to the next ring and open the chests of the month.
+   - Grandpa gives one lesson of three every five rings. Outfits, titles and Grandpa's stories stay for good.
+   - Strength per ring is fixed; it does not follow the player's team (Man's rule).
+   State: G.dstair (G.dream belongs to the girls' own dream funds and to the hidden 12-floor version of 17 Dec, which is not read any more). */
 const DR_SCHOOL={
  temple:{n:"Temple fair muay",d:"Normal rules"},
  kad:{n:"Rope-bound Muay (Kad Chuek)",d:"Every weapon hits harder, but both sides tire fast",fx:{dmg:{punch:.1,kick:.1,knee:.1,elbow:.1},staCut:5},weak:"counter"},
@@ -18,39 +22,39 @@ const DR_SCHOOL={
  karate:{n:"Karate",d:"One heavy strike at a time",foe:{dmg:{punch:.08,kick:.08,knee:.08,elbow:.08},hit:{punch:-.02,kick:-.02}},weak:"counter"},
  gold:{n:"The Golden Era Stage",d:"Masters with hearts that never quit",foe:{prep:.03,mor:.03},weak:null},
  all4:{n:"The Four Lines of Muay Thai",d:"Switches lineage each round: tight guard and sharp counters",foe:{evade:.015,ctr:.02,dmg:{kick:.06}},weak:null},
+ mirror:{n:"Inner Shadow: ",d:"Fights exactly like her",weak:null},
  chai:{n:"Sirichai Muay",d:"Grandpa remembers all your moves",foe:{prep:.03,ctr:.02},weak:null}};
-/* the five parts of the dream — 2+3+3+3+1 = 12 floors */
+/* the five times: background, boss, and the people one meets on the way (name, school, style, sprite, new colour of a red kit) */
+const DR_N=50,DR_SEG=10;
 const DR_CH=[
- {n:"Temple Fair Bouts of Grandpa's Youth",bg:"bg_temple_dusk.webp",floors:2,foes:[["Mr Daeng the Cudgel Fist","temple","power","dr_daeng"],["Coconut-Kick Kid","temple","footwork","dr_coconut"]],boss:["Wild-Fist Tiger","kad","pressure","dr_tiger"]},
- {n:"The Four Lines of Muay Thai",bg:"bg_fair_fest.webp",floors:3,foes:[["Kru Phet of Chaiya","chaiya","counter","dr_chaiya"],["Kru Hin of Korat","korat","power","dr_korat"],["Kru Thong of Lopburi","lopburi","footwork","dr_lopburi"],["Kru Kaew of Tha Sao","thasao","pressure","dr_thasao"]],boss:["Grandmaster of the Four Lines","all4","counter","dr_fourlines"]},
- {n:"Foreign Arts",bg:"bg_gang_hq.webp",floors:3,foes:[["Drunken-Fist Sifu","kungfu","counter","dr_kungfu"],["Black-Belt Karate Samurai","karate","power","dr_karate"],["Giant Yokozuna","sumo","inside","dr_sumo"],["Paulo the Capoeirista","capo","footwork","dr_capo"],["Johnny the Boxer","boxing","pressure","dr_boxer"],["Master of Krabi-Krabong","krabi","footwork","dr_krabi"]],boss:["Champion of All Styles","kad","power","dr_allstyle"]},
- {n:"The Golden Era Stage",bg:"bg_final.webp",floors:3,foes:[["Flying-Knee Prince","gold","inside","dr_knee"],["Neck-Cutter Kick King","gold","footwork","dr_kick"],["Wind-Whipping Left","gold","power","dr_left"],["Sky-Splitting Back Elbow","gold","counter","dr_elbow"],["Lionheart Kid","gold","pressure","dr_lion"]],boss:["King of the Ratchadamnoen Stage","gold","counter","dr_king"]},
- {n:"Dream's Peak",bg:"bg_grandpa_letter.webp",floors:1,foes:[],boss:["Young Chai","chai","pressure","dr_chai"]}];
-/* sprite sheets that exist in a/ (dr_*_sheet.webp, brief: claude/dream-sprite-brief.md); until then a plain NPC sprite stands in */
-const DR_HAVE=new Set([]);
-/* what each part's boss says before the bout (shown on the floor card) */
+ {n:"Temple Fair Bouts of Grandpa's Youth",bg:"bg_dream_1.webp",boss:["Wild-Fist Tiger","kad","pressure","dr_tiger"],foes:[["Mae Daeng of the Club Fist","temple","power","npc1"],["Coconut-Kicking Girl","temple","footwork","npc3"],["North Temple Gamecock","temple","pressure","rooster1"],["South Temple Gamecock","temple","counter","rooster3"],["Cart-Pulling Buffalo Mama","temple","inside","bull1"],["Likay Star Behind the Temple","temple","counter","npc4",290],["Heavy-Handed Khanom Krok Seller","kad","power","npc5",130],["Long-Drum Girl","temple","pressure","npc9"],["Quick-Feet Temple Kid","kad","footwork","npc11"],["Fairground Buffalo","kad","inside","bull2"]]},
+ {n:"The Four Lines of Muay Thai",bg:"bg_dream_2.webp",boss:["Grandmaster of the Four Lines","all4","counter","dr_fourlines"],foes:[["Kru Phet of Chaiya","chaiya","counter","rgp_surat"],["Kru Hin of Korat","korat","power","rgp_khonkaen"],["Kru Thong of Lopburi","lopburi","footwork","rgp_lopburi"],["Kru Kaew of Tha Sao","thasao","pressure","rgp_uttaradit"],["Iron-Guard Chaiya Pupil","chaiya","inside","rgp_chumphon"],["Haymaker Korat Pupil","korat","pressure","rgp_ubon"],["Slippery Lopburi Pupil","lopburi","counter","rgp_suphan"],["Low-Kick Tha Sao Pupil","thasao","footwork","rgp_lampang"],["Twin-Elbow Chaiya Pupil","chaiya","counter","rgp_nakhonsi"],["Hot-Headed Korat Pupil","korat","power","rgp_buriram"]]},
+ {n:"Foreign Arts",bg:"bg_dream_3.webp",boss:["Champion of All Styles","kad","power","dr_allstyle"],foes:[["Auntie Drunken Fist","kungfu","counter","npc4"],["Black-Belt Samurai Girl","karate","power","npc8"],["Yoko-Buffalo the Giant","sumo","inside","bull3"],["Capoeira Paula","capo","footwork","npc12"],["Boxer Jenny","boxing","pressure","npc14"],["Master of Krabi-Krabong","krabi","footwork","npc6"],["Sweeping Ah Muay","kungfu","footwork","npc10",45],["Manila Gamecock","boxing","pressure","rooster2"],["Non-Stop Judo Girl","sumo","inside","npc13"],["Bamboo Swordswoman","krabi","counter","npc7"]]},
+ {n:"The Golden Era Stage",bg:"bg_dream_4.webp",boss:["King of the Ratchadamnoen Stage","gold","counter","dr_king"],foes:[["Flying-Knee Goddess","gold","inside","npc13"],["High-Kick Queen","gold","footwork","npc7"],["Wind-Whipping Left","gold","power","npc9"],["Sky-Splitting Back Elbow","gold","counter","npc6"],["Diamond-Heart Lioness","gold","pressure","npc11"],["Golden Rooster of the Big Ring","gold","counter","rooster5"],["Red-Tail Black, Main Event","gold","footwork","rooster4"],["Main-Event Empress","gold","inside","npc8"],["Ringside Darling","gold","pressure","npc2"],["Touch-and-Run Ace","gold","footwork","npc10",280]]},
+ {n:"Dream's Peak",bg:"bg_dream_5.webp",boss:["Young Chai","chai","pressure","dr_chai"],foes:[]}];
+/* what a boss says while she waits on her ring */
 const DR_BOSS_LINE={"Wild-Fist Tiger":"Chai! You got away last time — sending your grandkids instead today?","Grandmaster of the Four Lines":"All four directions of muay live in me. Pick which one you lose to.",
- "Champion of All Styles":"Chinese fists, Japanese kicks, a sumo shove — the full set, here it comes.","King of the Ratchadamnoen Stage":"Young Chai stepped into my ring once… remember who won?","Young Chai":"You came, kiddo. Show Grandpa how far our camp has come."};
-const DR_FLOORS=DR_CH.reduce((n,c)=>n+c.floors,0);
-const DR_LV_MAX=5;
-/* Grandpa's lessons — one of three after every win (shown with pixel icons in the UI) */
+ "Champion of All Styles":"Chinese fists, Japanese kicks, a sumo shove — the full set, here it comes.","King of the Ratchadamnoen Stage":"Young Chai stood in my ring just once. Remember who won?","Young Chai":"You came, kiddo. Show Grandpa how far our camp has come.","Young Daeng":"Grandpa Chai's best student is right here! Get past me first if you want to see him"};
+/* strength per ring: a first-year camp gets stuck around ring 10, a fifth-year one around 35–40, the top is for those who can beat Ladda (checked with bots, tools/dream-bot.js) */
+const DR_T=[[1,6.8],[5,9.8],[10,13.2],[15,15.4],[20,18],[30,23],[40,26.8],[49,28.8],[50,29.2]];
+const drT=n=>{for(let i=1;i<DR_T.length;i++)if(n<=DR_T[i][0]){const [a,x]=DR_T[i-1],[b,y]=DR_T[i];return x+(y-x)*(n-a)/(b-a);}return DR_T[DR_T.length-1][1];};
+/* Grandpa's lessons, one of three every five rings; they stay until the month ends or the camp takes a rest */
 const DR_BOON={
- breath:{n:"Breathe deep, kiddo",d:"Everyone heals 20% now",ic:"heal"},
- jab:{n:"Land the first punch",d:"Punches +8%",ic:"punch",fx:{dmg:{punch:.08}}},
- kick:{n:"Kick to the neck",d:"Kicks +10%",ic:"kick",fx:{dmg:{kick:.1}}},
- knee:{n:"Knees are Grandpa's favourite",d:"Knees +10%",ic:"knee",fx:{dmg:{knee:.1}}},
- elbow:{n:"Keep your elbows sharp",d:"Elbows +10%",ic:"elbow",fx:{dmg:{elbow:.1}}},
- counter:{n:"Dodge first, then counter",d:"Counters +3%",ic:"counter",fx:{ctr:.03}},
- heart:{n:"A heart that won't fall",d:"First loss doesn't put her to sleep — 15% HP left (once each)",ic:"heart"},
- calm:{n:"Don't rush",d:"Tiredness builds up half as fast",ic:"calm"},
- rice:{n:"A big pot of rice soup",d:"Wake one sleeper with 40% HP",ic:"rice",need:R=>R.team.some(id=>R.sleep[id])},
- cheer:{n:"Dream crowd",d:"Readiness before a bout +3%",ic:"cheer",fx:{prep:.03}},
- short:{n:"Young Kru Daeng",d:"Normal floors last only 2 rounds",ic:"clock"},
- school:{n:"Same lineage",d:"Send a style that counters the floor's style: all weapons +8%",ic:"book"},
- sight:{n:"Know your foe",d:"See the styles of the next two floors",ic:"eye"}};
-const DR_LV=[null,{n:"Shallow Dream",d:"The beginning"},{n:"Deep Dream",d:"Resting under the mango tree heals only 20%"},{n:"Deeper Dream",d:"Only 2 lessons to choose from"},
- {n:"Dream Within a Dream",d:"Every enemy one step stronger"},{n:"Heart of the Dream",d:"Young Chai fights in two phases"}];
-/* Grandpa's short stories — first win over each part's boss, any dream level */
+ breath:{n:"Breathe deep, kiddo",d:"Everybody gets 35% health back now",ic:"s_breath",now:1},
+ jab:{n:"Land the first punch",d:"Punches 8% harder",ic:"punch",fx:{dmg:{punch:.08}}},
+ kick:{n:"Kick to the neck",d:"Kicks 10% harder",ic:"kick",fx:{dmg:{kick:.1}}},
+ knee:{n:"Knees are Grandpa's favourite",d:"Knees 10% harder",ic:"knee",fx:{dmg:{knee:.1}}},
+ elbow:{n:"Keep your elbows sharp",d:"Elbows 10% harder",ic:"elbow",fx:{dmg:{elbow:.1}}},
+ counter:{n:"Dodge first, then counter",d:"Counters 3% more often",ic:"defense",fx:{ctr:.03}},
+ heart:{n:"A heart that won't fall",d:"Her first loss leaves 25% health, not sleep",ic:"heart",one:1},
+ calm:{n:"Don't rush",d:"Tiredness builds up half as fast",ic:"tape",one:1},
+ rice:{n:"A big pot of rice soup",d:"Everybody asleep wakes up with 50% health",ic:"p_bowl",now:1,need:(G,D)=>drTeam(G).some(f=>D.sl[f.id])},
+ cheer:{n:"Dream crowd",d:"Readiness +3%",ic:"p_mic",fx:{prep:.03}},
+ short:{n:"Fight fast, finish fast",d:"Normal floors last only 2 rounds",ic:"bell",one:1},
+ school:{n:"Same lineage",d:"Send a fighter with the edge: every strike 8% harder",ic:"g_book",one:1}};
+const DR_CHEST=[[30,{coin:15}],[60,{dust:20}],[90,{coin:30}],[120,{dust:40}],[150,{coin:60}]];
+const DR_MILE={20:{out:"ladder"},30:{title:"Grandpa Chai's Grandkid"},40:{out:"ladgold"},50:{title:"Heir of the Dream Ring"}};
+const DR_HP2=.75,DR_TRIES=3; /* a boss keeps her wounds while up to three of ours box her one after the other */
 const DR_STORY=[
  ["Grandpa's first night in the ring","Grandpa was sixteen, in shorts borrowed from the boy next door, fighting at a temple fair because they were a fighter short.","Lost in round three, but got a bowl of rice soup and Grandma's cheering.","\"From that night on, Grandpa never wanted to leave the ring again.\""],
  ["Touring the four directions","Grandpa rode third-class trains to every region with one old pair of gloves.","In Chaiya the guard shut him out; in Korat the looping punches left his ears ringing.","\"Every region's muay is like a dialect. Listen first, then answer.\""],
@@ -67,136 +71,153 @@ const DR_WAKE=["Time to wake up, kiddo. The rooster's crowed.","That summer you 
  "The gym roof leaks in the left corner. Grandpa never got round to fixing it.","Does Auntie Daeng still make khanom krok as good as ever?","Tell Kati Grandpa never once regretted taking her in.",
  "Grandpa couldn't sleep before big fights either. Nothing to be ashamed of.","Those old gloves in the cupboard, you can throw them out… no wait, don't.","Sweet dreams, kiddo. Grandpa just dropped by tonight."];
 
-const drS=G=>{const D=G.dream=G.dream||{lvl:1,best:{},story:{},clr:{},runs:0};D.best=D.best||{};D.story=D.story||{};D.clr=D.clr||{};return D;};
+
+/* ---------- the state ---------- */
+const drMonth=()=>{const d=hnTh();return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0");};
+const drDays=()=>{const d=hnTh();return Math.max(1,Math.ceil((Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)-d.getTime())/864e5));};
 const drRng=s=>{let a=s>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};};
-/* the 12 floors of a run: fixed strength per dream level (does not follow the player's team — Man's rule) */
-function drFloors(R){if(R.fl)return R.fl;const r=drRng(R.seed),L=R.lvl,t0=9+(L-1)*2.5,t1=[0,18,20.5,23,25,26.5][L],out=[];let i=0;
-  DR_CH.forEach((c,ci)=>{const pool=c.foes.slice();for(let k=0;k<c.floors;k++){const boss=k===c.floors-1,f=boss?c.boss:pool.splice(Math.floor(r()*pool.length),1)[0];
-      out.push({ch:ci,boss,n:f[0],sch:f[1],sty:f[2],spr:f[3],t:+(t0+(t1-t0)*i/(DR_FLOORS-1)+(boss?.5:0)).toFixed(2),seed:Math.floor(r()*1e9)});i++;}});
-  R.fl=out;return out;}
-const drFloor=R=>drFloors(R)[R.floor];
-const drAwake=R=>R.team.filter(id=>!R.sleep[id]&&G.F[id]);
-const drPractice=(G,D)=>D.wk===gameWeek(G);
-/* ---- the foe ---- */
-function drFoe(G,R,fl){const rng=drRng(fl.seed),t=fl.t,a={};let sty=fl.sty;
-  if(fl.sch==="chai"&&R.last&&G.F[R.last])sty=fightStyle(G.F[R.last]); /* Young Chai fights in the style of the fighter we sent last */
+function drS(G){const D=G.dstair=G.dstair||{best:0,paid:{},story:{},titles:[]},k=drMonth();
+  if(D.k!==k){D.was=D.k&&D.fl?{fl:D.fl,st:drStars(D)}:null;Object.assign(D,{k,fl:0,st:{},hp:{},sta:{},sl:{},hu:{},bo:[],pick:null,hurt:null,ch:{},nb:0});}
+  return D;}
+const drStars=D=>Object.values(D.st||{}).reduce((n,s)=>n+s,0);
+function drTeam(G){return ladRoster().filter(f=>f.canon||f.id==="prod_B").sort((a,b)=>ovr(b.a)-ovr(a.a));}
+const drAwake=(G,D)=>drTeam(G).filter(f=>!D.sl[f.id]);
+const drHp=(D,id)=>D.hp[id]==null?1:D.hp[id];
+const drPart=n=>Math.min(DR_CH.length-1,Math.floor((Math.max(1,n)-1)/DR_SEG));
+/* one ring; the order of the month is the same for every camp */
+function drFloor(G,n){const D=drS(G),seed=[...D.k].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7),ch=drPart(n),C=DR_CH[ch],i=(n-1)%DR_SEG,boss=i===DR_SEG-1;let f;
+  if(boss)f=C.boss;
+  else if(ch<4){const r=drRng(seed+ch*977),L=C.foes.slice();for(let q=L.length-1;q>0;q--){const w=Math.floor(r()*(q+1));[L[q],L[w]]=[L[w],L[q]];}f=L[i];}
+  else if(i<4){const B=DR_CH[i].boss;f=[B[0]+" (rematch)",B[1],B[2],B[3]];}
+  else if(i===4)f=["Young Daeng","gold","pressure","coach_daeng"];
+  else{const L=CANON_IDS.filter(id=>["kati","mali","rin","ploy","fah"].includes(id)&&G.F[id]),r=drRng(seed+4e3),q=Math.floor(r()*L.length),id=L[(q+i)%L.length]||"kati";f=["Inner Shadow: "+(G.F[id]||{name:"Kati"}).name,"mirror",G.F[id]?fightStyle(G.F[id]):"counter",id,null,1];}
+  return {n,ch,boss,name:f[0],sch:f[1],sty:f[2],spr:f[3],hue:f[4],shade:f[5],t:+(drT(n)+(!boss&&i===4?.4:0)).toFixed(2),seed:(seed+n*7919)>>>0,ro:boss?5:3};}
+const drCur=G=>{const D=drS(G);return UI.drRe&&UI.drRe<=D.fl?UI.drRe:Math.min(DR_N,D.fl+1);};
+const drRo=(D,fl)=>fl.boss?5:D.bo.includes("short")?2:3;
+/* a shadow of one of the girls: her own sheet, painted over with the night */
+function drShade(id){const k="drsh_"+id+"_sheet.webp";if(IMGS[k])return "drsh_"+id;const s=img(spriteFile(id+"_sheet"));if(!s.complete||!s.naturalWidth)return id;
+  const c=document.createElement("canvas");c.width=s.naturalWidth;c.height=s.naturalHeight;const x=c.getContext("2d");x.drawImage(s,0,0);x.globalCompositeOperation="source-atop";x.fillStyle="rgba(30,12,66,.72)";x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation="lighter";x.globalAlpha=.16;x.drawImage(s,0,0);IMGS[k]=c;return "drsh_"+id;}
+function drFoe(G,D,fl,last){const rng=drRng(fl.seed),t=fl.t,a={};let sty=fl.sty;if(fl.sch==="chai"&&last&&G.F[last])sty=fightStyle(G.F[last]); /* Young Chai boxes in the style of the girl we send */
   for(const [x] of ATTRS)a[x]=clamp(t+((LAD_TILT[sty]||{})[x]||0)+(rng()*1.2-.6),3,24.5);const d=t-ovr(a);for(const [x] of ATTRS)a[x]=clamp(a[x]+d,3,24.5);
-  const pool=Object.values(G.F||{}).filter(f=>f&&f.camp!=="player"&&!f.canon&&f.camp!=="quest"&&!/^q_/.test(f.id)&&!f.sprite);
-  const src=pool.length?pool[Math.floor(rng()*pool.length)]:null,id="q_lad_dream";
-  const o=src?Object.assign(JSON.parse(JSON.stringify(src)),{id,name:fl.n,full:fl.n,div:"X",camp:"quest",a,potential:t+2}):baseFighter(id,{name:fl.n,full:fl.n,div:"X",camp:"quest",color:"#a0784a",potential:t+2,a});
+  const id="q_lad_dream",o=baseFighter(id,{name:fl.name,full:fl.name,div:"X",camp:"quest",color:fl.sch==="chai"?"#c8a24a":fl.shade?"#6a4bd0":"#a0784a",potential:t+2,a});
   {const short=t-ovr(a);if(short>.05)o.vet=+Math.min(typeof Q_VET_MAX!=="undefined"?Q_VET_MAX:2,short).toFixed(2);}
-  if(fl.spr&&DR_HAVE.has(fl.spr))o.sprite=fl.spr; /* Man's sprites (Codex) — listed in DR_HAVE once each sheet is in a/ */
-  o.fstyle=sty;o.lvl=clamp(Math.round(t-(fl.boss?4:6)),1,60);o.fatigue=0;o.morale=80;o.injury=0;o.rec={w:0,l:0,d:0};o.form=[];o.grp="ladder";o.dream=1;
-  if(fl.sch==="chai"){o.color="#c8a24a";if(R.lvl>=5&&R.foeHp!=null&&R.foeHp<.5)o.__ladFx={dmg:{punch:.12,kick:.12,knee:.12,elbow:.12},prep:.04};}
-  G.F[id]=o;return id;}
-/* our side: Grandpa's lessons → one fx block */
-function drBoonFx(R,f,fl){const fx={dmg:{},hit:{}};for(const k of R.boons){const b=DR_BOON[k];if(b&&b.fx){for(const w in b.fx.dmg||{})fx.dmg[w]=(fx.dmg[w]||0)+b.fx.dmg[w];fx.ctr=(fx.ctr||0)+(b.fx.ctr||0);fx.prep=(fx.prep||0)+(b.fx.prep||0);}}
-  const S=DR_SCHOOL[fl.sch];if(R.boons.includes("school")&&S&&S.weak&&fightStyle(f)===S.weak)for(const w of ["punch","kick","knee","elbow"])fx.dmg[w]=(fx.dmg[w]||0)+.08;return fx;}
-/* register each school as a ring rule so the fight engine applies it (same hook as the tower's rules) */
-if(typeof LAD_RULES!=="undefined")for(const [k,s] of Object.entries(DR_SCHOOL))LAD_RULES["dr_"+k]={n:s.n,d:s.d,ic:"",fx:s.fx,me:s.me,foe:s.foe};
-/* ---- start / fight / pick / fork / wake ---- */
-function drStart(G,ids,lvl){const D=drS(G);if(D.run)return D.run;const team=(ids||[]).filter(id=>G.F[id]&&G.F[id].camp==="player").slice(0,3);if(team.length<1)return null;
-  const R={lvl:clamp(lvl||1,1,D.lvl||1),team,hp:{},sta:{},sleep:{},used:{},boons:[],floor:0,seed:Math.floor(Math.random()*1e9),log:[],won:0,practice:drPractice(G,D),pick:null,fork:null,quick:0};
-  team.forEach(id=>{R.hp[id]=1;R.sta[id]=0;});if(!R.practice)D.wk=gameWeek(G);D.runs=(D.runs||0)+1;D.run=R;drFloors(R);save();return R;}
-function drBout(G,id,live){const D=drS(G),R=D.run;if(!R||R.pick||R.fork||R.done||R.busy)return;const f=G.F[id];if(!f||R.sleep[id])return;const fl=drFloor(R);
-  ladClean(G);const foe=drFoe(G,R,fl),fo=G.F[foe];f.__ladHp=R.hp[id];f.__ladSta=Math.round(R.sta[id]||0);f.__ladFx=drBoonFx(R,f,fl);if(R.foeHp!=null)fo.__ladHp=R.foeHp;
-  const rounds=fl.boss?5:(R.boons.includes("short")?2:3);LAD_BG=DR_CH[fl.ch].bg;LAD_RULE="dr_"+fl.sch;R.busy=1;R.last=id;
-  if(fl.sch==="chai"&&live)toast(`Young Chai: “${DR_CHAI_LINE[id]||DR_CHAI_DEF}”`);
-  const after=F=>{R.busy=0;LAD_RULE=null;LAD_BG=null;const win=ladWin(F)==="A";const mine=F?clamp(F.A.hp/(F.A.hp0||100),0,1):R.hp[id];
-    R.sta[id]=Math.min(40,(R.sta[id]||0)+(R.boons.includes("calm")?3:6));
-    if(win){R.hp[id]=Math.max(.05,mine);R.foeHp=null;R.won++;R.log.unshift({id,fl:R.floor,win:1});drNext(G,R);}
-    else{const foeLeft=F?clamp(F.B.hp/(F.B.hp0||100),0,1):1;R.foeHp=Math.max(.05,foeLeft);
-      if(R.boons.includes("heart")&&!R.used[id]){R.used[id]=1;R.hp[id]=.15;R.log.unshift({id,fl:R.floor,heart:1});}
-      else{R.hp[id]=0;R.sleep[id]=1;R.log.unshift({id,fl:R.floor,sleep:1});}
-      if(!drAwake(R).length)drEnd(G,false);}
-    ladClean(G);save();UI.modal={type:"dream"};render();};
-  if(live)UI.modal=null;
-  try{ladBout(id,foe,rounds,!!live,"dream",after);}catch(e){console.error("dream",e);R.busy=0;LAD_RULE=null;LAD_BG=null;ladClean(G);render();}}
-/* after a won floor: Grandpa's lesson, then (at a part's end) the fork, then the next floor */
-function drNext(G,R){const fl=drFloor(R);if(R.floor>=DR_FLOORS-1){drEnd(G,true);return;}
-  R.floor++;R.wager=0;if(R.quick)return; /* "ฝันผ่าน" deals one lesson at the end of the part instead */
-  const n=R.lvl>=3?2:3;R.pick=drDeal(R,n,R.extra?2:1);R.extra=0;R.forkAfter=fl.boss&&fl.ch<DR_CH.length-1?1:0;}
-function drDeal(R,n,take){const r=drRng(R.seed+R.floor*31+R.won*7),keys=Object.keys(DR_BOON).filter(k=>{const b=DR_BOON[k];if(b.need&&!b.need(R))return false;return !["short","school","sight","calm","heart"].includes(k)||!R.boons.includes(k);});
-  const out=[];while(out.length<n&&keys.length)out.push(keys.splice(Math.floor(r()*keys.length),1)[0]);return {opts:out,take:take||1};}
-function drTake(G,k){const R=drS(G).run;if(!R||!R.pick||!R.pick.opts.includes(k))return;const b=DR_BOON[k];
-  if(k==="breath")R.team.forEach(id=>{if(!R.sleep[id])R.hp[id]=Math.min(1,R.hp[id]+.2);});
-  else if(k==="rice"){const s=R.team.find(id=>R.sleep[id]);if(s){R.sleep[s]=0;R.hp[s]=.4;R.sta[s]=0;}}
-  else R.boons.push(k);
-  R.pick.opts=R.pick.opts.filter(x=>x!==k);R.pick.take--;if(R.pick.take<=0||!R.pick.opts.length){R.pick=null;if(R.forkAfter){R.forkAfter=0;R.fork=1;}}save();render();}
-function drFork(G,v){const R=drS(G).run;if(!R||!R.fork)return;R.fork=null;
-  if(v==="rest"){const k=R.lvl>=2?.2:.35;R.team.forEach(id=>{if(!R.sleep[id]){R.hp[id]=Math.min(1,R.hp[id]+k);R.sta[id]=0;}});}
-  else{R.wager=1;R.extra=1;const fl=drFloor(R);fl.t=+(fl.t+.8).toFixed(2);}save();render();}
-/* "ฝันผ่าน": sim a whole part when the team clearly outclasses it — one lesson at the end instead of one per floor */
-function drCanQuick(G,R){if(!R||R.pick||R.fork||R.busy||R.done)return false;const fl=drFloor(R),c=DR_CH[fl.ch];if(fl.ch>=DR_CH.length-1)return false;
-  const first=drFloors(R).findIndex(x=>x.ch===fl.ch);if(R.floor!==first||R.foeHp!=null)return false;const top=Math.max(...drFloors(R).filter(x=>x.ch===fl.ch).map(x=>x.t));
-  const aw=drAwake(R);return aw.length&&aw.reduce((n,id)=>n+ovr(G.F[id].a),0)/aw.length>=top+2.5;}
-function drQuick(G){const R=drS(G).run;if(!drCanQuick(G,R))return;const ch=drFloor(R).ch;let guard=0;R.quick=1;
-  while(!R.done&&R.floor<DR_FLOORS&&drFloor(R).ch===ch&&guard++<12){const aw=drAwake(R).sort((a,b)=>R.hp[b]-R.hp[a]);if(!aw.length)break;drBout(G,aw[0],false);}
-  R.quick=0;if(!R.done&&drFloor(R).ch!==ch){const n=R.lvl>=3?2:3;R.pick=drDeal(R,n,1);R.forkAfter=ch<DR_CH.length-1?1:0;}save();UI.modal={type:"dream"};render();}
-function drEnd(G,cleared){const D=drS(G),R=D.run;if(!R||R.done)return;R.done=cleared?"win":"lose";const fl=R.won,L=R.lvl;const res={floors:fl,coins:0,dust:0,story:null,unlock:null,title:null};
-  D.best[L]=Math.max(D.best[L]||0,fl);
-  if(!R.practice){res.coins=Math.round(4*fl*(1+.25*(L-1)))+(cleared?30:0);if(res.coins)shopGain(G,"tower",res.coins);
-    const reached=drFloors(R).filter((x,i)=>i<fl&&x.boss).map(x=>x.ch);for(const ch of reached){const k=L+":"+ch;if(!D.clr[k]){D.clr[k]=1;res.dust+=10+5*ch;}}
-    if(res.dust)G.dust=(G.dust||0)+res.dust;
-    const used=R.team.filter(id=>G.F[id]);if(fl>=drFloors(R).findIndex(x=>x.ch===2))used.forEach(id=>{G.F[id].morale=Math.min(100,(G.F[id].morale||70)+2);});
-    if(cleared)Object.values(G.F).forEach(f=>{if(f&&f.camp==="player")f.morale=Math.min(100,(f.morale||70)+2);});}
-  for(const ch of drFloors(R).filter((x,i)=>i<fl&&x.boss).map(x=>x.ch))if(!D.story[ch]){D.story[ch]=1;if(res.story==null)res.story=ch;}
-  if(cleared){if(L>=(D.lvl||1)&&L<DR_LV_MAX){D.lvl=L+1;res.unlock=L+1;}
-    const t=L===1?"Grandpa Chai's Grandkid":L===5?"Heir of the Dream Ring":null;if(t&&!(D.titles||[]).includes(t)){(D.titles=D.titles||[]).push(t);if(!G.ptitle)G.ptitle=t;res.title=t;}}
-  res.wake=DR_WAKE[(D.runs||0)%DR_WAKE.length];R.res=res;save();try{AU.sfx&&AU.sfx(cleared?"level":"ui");}catch(e){}}
-function drWake(G){const R=drS(G).run;if(!R||R.busy)return;if(!R.done)drEnd(G,false);render();}
-TIER.dream={name:"Grandpa Chai's Dream",win:0,lose:0,rep:0,off:1};
-/* ---- the window ---- */
-const DR_ICO={heal:"💚",punch:"👊",kick:"🦶",knee:"🦵",elbow:"💥",counter:"🛡",heart:"♥",calm:"⏳",rice:"☕",cheer:"📣",clock:"⏱",book:"📘",eye:"👁"}; /* all have pixel versions (pxemoji.js) */
-function drBoonCard(k,act){const b=DR_BOON[k];return `<button class="drboon" ${act?`data-act="drtake" data-v="${k}"`:"disabled"}><i class="drbi">${DR_ICO[b.ic]||"✦"}</i><b>${esc(b.n)}</b><small>${esc(b.d)}</small></button>`;}
-function dreamHTML(){const D=drS(G),R=D.run;
-  if(R&&R.done){const r=R.res||{},st=r.story!=null?DR_STORY[r.story]:null;
-    return `<div class="drw"><div class="drhead done"><small>${R.done==="win"?"Beat Young Chai!":"Awake"} · ${esc(DR_LV[R.lvl].n)}</small><h2>Reached floor ${r.floors}/${DR_FLOORS}</h2><p class="drwake">Grandpa: “${esc(r.wake||"")}”</p></div>
-      ${R.practice?`<p class="meta">Practice dream — this week's reward is already claimed</p>`:`<p class="drrew">🌟 +${r.coins||0}${r.dust?` · ✦ +${r.dust}`:""}${r.unlock?` · unlocked <b>${esc(DR_LV[r.unlock].n)}</b>`:""}${r.title?` · Title “${esc(r.title)}”`:""}</p>`}
-      ${st?`<div class="drstory"><h3>Grandpa's story: ${esc(st[0])}</h3>${st.slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}</div>`:""}</div>
-      <div class="mfoot"><button class="btn gold" data-act="drclear">Back to the dream</button><button class="btn primary" data-act="closeModal">Close</button></div>`;}
-  if(!R){const okIds=Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a)).map(f=>f.id);const need=Math.min(3,okIds.length); /* v1.91.504 bug hunt: a camp with fewer than 3 healthy fighters could never enter; injured/away fighters stayed in an old pick */
-    const pick=(UI.drPick&&UI.drPick.length?UI.drPick:okIds.slice(0,3)).filter(id=>okIds.includes(id));UI.drPick=pick;
-    const lv=clamp(UI.drLv||D.lvl||1,1,D.lvl||1),prac=drPractice(G,D);
-    const roster=Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(f.injury>0)&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a));
-    const stories=DR_STORY.map((s,i)=>D.story[i]?`<button class="drst" data-act="drread" data-v="${i}">${esc(s[0])}</button>`:`<span class="drst lock">???</span>`).join("");
-    return `<div class="drw"><div class="drhead"><small>A quiet night at camp…</small><h2>Grandpa Chai's Dream</h2><p>Grandpa takes you up the rings of his memories: ${DR_FLOORS} floors · HP doesn't recover between floors · each win earns one of Grandpa's lessons</p></div>
-      <div class="drlv">${Array.from({length:DR_LV_MAX},(_,i)=>{const L=i+1,ok=L<=(D.lvl||1);return `<button class="drlvb${L===lv?" on":""}" ${ok?`data-act="drlv" data-v="${L}"`:"disabled"} title="${esc(DR_LV[L].d)}"><b>${L}</b><small>${ok?esc(DR_LV[L].n):"🔒"}</small></button>`;}).join("")}</div>
-      <p class="meta">${esc(DR_LV[lv].n)}: ${esc(DR_LV[lv].d)} · best floor ${D.best[lv]||0}/${DR_FLOORS}</p>
-      ${need?"":`<p class="meta center">No fighter is ready right now (injured or away) · come back to dream once they recover</p>`}${need&&need<3?`<p class="meta center">Fighters ready: ${need} ready · you can climb, but it is harder</p>`:""}<div class="rdpick drpick">${roster.map(f=>{const on=pick.includes(f.id);return `<button class="rdpf${on?" on":""}" data-act="drpick" data-v="${f.id}" aria-pressed="${on}"><img src="${faceSrc(f.id,"happy")}" alt=""><b>${esc(f.name)}</b><small>${esc((typeof FSTYLE!=="undefined"&&FSTYLE[fightStyle(f)])||"")}</small></button>`;}).join("")}</div>
-      <details class="ladguide"><summary>Grandpa's stories (${Object.keys(D.story).length}/${DR_STORY.length})</summary><div class="drsts">${stories}</div></details>
-      ${UI.drRead!=null&&D.story[UI.drRead]?`<div class="drstory"><h3>${esc(DR_STORY[UI.drRead][0])}</h3>${DR_STORY[UI.drRead].slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}</div>`:""}</div>
-      <div class="mfoot">${!need?`<button class="btn gold need" disabled>No fighter is ready</button>`:pick.length>=need?`<button class="btn gold" data-act="drgo">${prac?"Practice dream (no rewards)":"Enter the dream"}</button>`:`<button class="btn gold need" disabled>Pick ${need-pick.length} fighters</button>`}<button class="btn primary" data-act="closeModal">Close</button></div>`;}
-  /* in a run */
-  const fl=drFloor(R),S=DR_SCHOOL[fl.sch]||{},F=drFloors(R),ch=DR_CH[fl.ch];
-  const path=DR_CH.map((c,ci)=>`<li class="${ci<fl.ch?"past":ci===fl.ch?"now":""}"><b>${esc(c.n)}</b><span>${F.map((x,i)=>x.ch===ci?`<i class="${i<R.floor?"ok":i===R.floor?"cur":""}${x.boss?" boss":""}"></i>`:"").join("")}</span></li>`).join("");
-  const peek=R.boons.includes("sight")?F.slice(R.floor+1,R.floor+3).map(x=>esc((DR_SCHOOL[x.sch]||{}).n||"")).join(" · "):"";
-  const team=R.team.map(id=>{const f=G.F[id];if(!f)return "";const out=!!R.sleep[id],weak=S.weak&&fightStyle(f)===S.weak;
-    return `<button class="rdm${UI.drSel===id?" sel":""}${out?" out":""}${weak&&!out?" react":""}" data-act="drsel" data-v="${id}" ${out||R.pick||R.fork?"disabled":""}><img src="${faceSrc(id,out?"sad":"happy")}" alt=""><b>${esc(f.name)}</b>
-      <i class="rdhp"><u style="width:${Math.round((R.hp[id]||0)*100)}%"></u></i><small>${out?"Deep sleep":weak?"Counters this style":`Fatigue ${Math.round(R.sta[id]||0)}`}</small></button>`;}).join("");
-  const boons=R.boons.length?`<div class="drown">${R.boons.map(k=>`<span title="${esc(DR_BOON[k].d)}">${DR_ICO[DR_BOON[k].ic]||"✦"} ${esc(DR_BOON[k].n)}</span>`).join("")}</div>`:"";
-  let mid="",foot="";
-  if(R.pick){mid=`<div class="drpickb"><h3>Grandpa's lesson ${R.pick.take>1?` (pick ${R.pick.take})`:""}</h3><div class="drboons">${R.pick.opts.map(k=>drBoonCard(k,1)).join("")}</div></div>`;foot=`<button class="btn" data-act="drskip">Skip</button>`;}
-  else if(R.fork){mid=`<div class="drpickb"><h3>A fork in the dream</h3><div class="drboons"><button class="drboon" data-act="drfork" data-v="rest"><i class="drbi">♥</i><b>Rest under the mango tree</b><small>Everyone recovers ${R.lvl>=2?20:35}% and clears tiredness</small></button><button class="drboon" data-act="drfork" data-v="bet"><i class="drbi">✦</i><b>Wager bout</b><small>Next floor is harder, but you get 2 of Grandpa's lessons</small></button></div></div>`;}
-  else{const sel=UI.drSel&&!R.sleep[UI.drSel]?UI.drSel:null;
-    foot=`${drCanQuick(G,R)?`<button class="btn" data-act="drquick">Dream through this part</button>`:""}${sel?`<button class="btn" data-act="drgo1" data-v="sim">Simulate</button><button class="btn gold" data-act="drgo1" data-v="live">Send ${esc(G.F[sel].name)} — fight!</button>`:`<button class="btn gold need" disabled>Tap a fighter first</button>`}`;}
-  return `<div class="drw"><div class="drhead run"><small>${esc(DR_LV[R.lvl].n)}${R.practice?" · practice dream":""} · floor ${R.floor+1}/${DR_FLOORS}</small><h2>${fl.boss?"👑 ":""}${esc(fl.n)}</h2>
-      <p class="drsch"><b>${esc(S.n||"")}</b> ${esc(S.d||"")}${S.weak?` · weak to ${esc((typeof FSTYLE!=="undefined"&&FSTYLE[S.weak])||"")}`:""} · ${fl.boss?5:(R.boons.includes("short")?2:3)} rounds ${R.foeHp!=null?` · HP left ${Math.round(R.foeHp*100)}%`:""}${R.wager?" · wager":""}</p>${fl.boss&&DR_BOSS_LINE[fl.n]?`<p class="drbl">“${esc(DR_BOSS_LINE[fl.n])}”</p>`:""}${peek?`<p class="meta">Next: ${peek}</p>`:""}</div>
-    <ol class="drpath">${path}</ol>${mid}<div class="rdparty">${team}</div>${boons}<p class="drwkrow"><button class="drwk${UI.drWakeAsk?" ask":""}" data-act="drwake">${UI.drWakeAsk?`Tap again to wake · ends the run at floor ${R.floor+1}/${DR_FLOORS}`:"Wake up (end this run)"}</button></p></div>
-    <div class="mfoot">${foot}<button class="btn primary" data-act="closeModal" title="Close the window; you can keep climbing later">Pause</button></div>`;}
-if(typeof UPG_MODAL!=="undefined")UPG_MODAL.dream=dreamHTML;
-if(typeof ACT!=="undefined")Object.assign(ACT,{
-  dreamopen:()=>{if(!dreamOn())return;UI.drWakeAsk=0;UI.modal={type:"dream"};render();},
-  drlv:d=>{UI.drLv=+d.v;render();},
-  drpick:d=>{const cur=(UI.drPick||[]).slice(),i=cur.indexOf(d.v);if(i>=0)cur.splice(i,1);else{if(cur.length>=3)cur.shift();cur.push(d.v);}UI.drPick=cur;render();},
-  drread:d=>{UI.drRead=UI.drRead===+d.v?null:+d.v;render();},
-  drgo:()=>{if(!drStart(G,UI.drPick,UI.drLv||drS(G).lvl)){toast("Pick your fighters first");return;}UI.drSel=null;render();},
-  drsel:d=>{UI.drSel=d.v;UI.drWakeAsk=0;render();},
-  drgo1:d=>{UI.drWakeAsk=0;if(UI.drSel)drBout(G,UI.drSel,d&&d.v==="live");},
+  o.sprite=fl.shade?drShade(fl.spr):fl.spr;if(fl.hue!=null)o.tintHue=fl.hue;
+  o.fstyle=sty;o.fatigue=0;o.morale=80;o.injury=0;o.rec={w:0,l:0,d:0};o.form=[];o.grp="ladder";o.dream=1;o.lvl=powLv(o);G.F[id]=o;return id;}
+function drFx(D,f,fl){const fx={dmg:{},hit:{}},S=DR_SCHOOL[fl.sch];for(const k of D.bo){const b=DR_BOON[k];if(b&&b.fx){for(const w in b.fx.dmg||{})fx.dmg[w]=(fx.dmg[w]||0)+b.fx.dmg[w];fx.ctr=(fx.ctr||0)+(b.fx.ctr||0);fx.prep=(fx.prep||0)+(b.fx.prep||0);}}
+  if(D.bo.includes("school")&&S&&S.weak&&fightStyle(f)===S.weak)for(const w of ["punch","kick","knee","elbow"])fx.dmg[w]=(fx.dmg[w]||0)+.08;return fx;}
+/* each school is a ring rule of the fight engine (the hook of the old tower) */
+for(const [k,s] of Object.entries(DR_SCHOOL))LAD_RULES["dr_"+k]={n:s.n,d:s.d,ic:"",fx:s.fx,me:s.me,foe:s.foe};
+TIER.dream={name:"Grandpa's Dream Stairs",win:0,lose:0,rep:0,off:1};
+
+/* ---------- one bout ---------- */
+const drStarOf=(win,hp,ko)=>win?1+(hp>=DR_HP2?1:0)+(ko?1:0):0;
+/* the bout itself: fills in the state and says what happened; it draws nothing */
+function drSettle(G,n,id,F){const D=drS(G),fl=drFloor(G,n),win=ladWin(F)==="A",hp=win?Math.max(.05,ladHp(F,"A")):0,ko=win&&ladKO(F),st=drStarOf(win,hp,ko),E={n,id,win,ko,hp,st,got:[],cards:[],spr:fl.spr};
+  D.nb=(D.nb||0)+1;D.sta[id]=Math.min(40,(D.sta[id]||0)+(D.bo.includes("calm")?3:6));
+  if(win){D.hp[id]=hp;D.hurt=null;const was=D.st[n]||0,t0=drStars(D);if(st>was)D.st[n]=st;E.was=was;const t1=drStars(D);
+    if(n===D.fl+1){D.fl=n;E.up=1;const c=4+2*fl.ch+(fl.boss?20:0);
+      if(!D.paid[n]){D.paid[n]=1;shopGain(G,"tower",c);E.got.push(["sp_coin",c]);if(fl.boss){const u=10+5*fl.ch;G.dust=(G.dust||0)+u;E.got.push(["sp_dust",u]);}}
+      if(n>(D.best||0)){D.best=n;const M=DR_MILE[n];if(M){if(M.out)E.cards.push({t:"out",k:M.out});if(M.title&&!(D.titles||[]).includes(M.title)){(D.titles=D.titles||[]).push(M.title);if(!G.ptitle)G.ptitle=M.title;E.cards.push({t:"title",v:M.title});}}}
+      if(fl.boss){E.boss=1;D.hp={};D.sta={};D.sl={};D.hu={};if(!D.story[fl.ch]){D.story[fl.ch]=1;E.cards.unshift({t:"story",i:fl.ch});}for(const f of drTeam(G))f.morale=Math.min(100,(f.morale||70)+2);}
+      if(n%5===0&&n<DR_N)D.pick=drDeal(G,D,n);}
+    for(const [q,g] of DR_CHEST)if(t0<q&&t1>=q&&!D.ch[q]){D.ch[q]=1;if(g.coin){shopGain(G,"tower",g.coin);E.got.push(["sp_coin",g.coin,"chest"]);}if(g.dust){G.dust=(G.dust||0)+g.dust;E.got.push(["sp_dust",g.dust,"chest"]);}}}
+  else{const left=F?Math.max(.05,ladHp(F,"B")):1;
+    if(D.bo.includes("heart")&&!D.hu[id]){D.hu[id]=1;D.hp[id]=.25;E.held=1;}else{D.hp[id]=0;D.sl[id]=1;}
+    if(fl.boss){const H=D.hurt&&D.hurt.n===n?D.hurt:{n,k:0};H.k++;H.hp=left;D.hurt=H.k>=DR_TRIES?null:H;if(!D.hurt)E.fresh=1;}
+    if(!drAwake(G,D).length)E.out=1;}
+  if(typeof popT==="function")popT("dream_bout",{feat:"dream",floor:n,part:fl.ch+1,boss:!!fl.boss,school:fl.sch,win,stars:st,style:G.F[id]?fightStyle(G.F[id]):null,ovr:G.F[id]?+ovr(G.F[id].a).toFixed(1):null,hp_left:Math.round(hp*100),quick:!!UI.drRunning,again:!E.up&&win,lessons:D.bo.length});
+  return E;}
+function drFight(G,n,id,live,cb){const D=drS(G),f=G.F[id],fl=drFloor(G,n);ladClean(G);const foe=drFoe(G,D,fl,id);f.__ladHp=drHp(D,id);f.__ladSta=Math.round(D.sta[id]||0);f.__ladFx=drFx(D,f,fl);if(fl.boss&&D.hurt&&D.hurt.n===n)G.F[foe].__ladHp=D.hurt.hp;
+  LAD_BG=DR_CH[fl.ch].bg;LAD_RULE="dr_"+fl.sch;const end=F=>{LAD_RULE=null;LAD_BG=null;let E=null;try{E=drSettle(G,n,id,F);}finally{ladClean(G);}cb(E);};
+  try{ladBout(id,foe,drRo(D,fl),!!live,"dream",end);}catch(e){console.error("dream",e);LAD_RULE=null;LAD_BG=null;ladClean(G);cb(null);}}
+/* how strong one of ours really is: her stats, and from the second year the edge her skills give (the same measure the bout offers use). It takes a while to work out,
+   so a girl nobody has measured yet counts by her stats until the small steps below are through */
+const drPow=(G,f)=>ovr(f.a)+(f.vet||0)+((G.season||1)>=2&&_edge[f.id]?_edge[f.id].v:0);
+function drWarm(G){if((G.season||1)<2||UI.drWarm)return;const L=drTeam(G).filter(f=>!_edge[f.id]);if(!L.length)return;UI.drWarm=1;let g=null,ch=0;const go=()=>{const t=performance.now();while(performance.now()-t<7){if(!g){const f=L.shift();if(!f||!UI.modal||UI.modal.type!=="dream"){UI.drWarm=0;if(ch&&UI.modal&&UI.modal.type==="dream"&&!UI.drEvs)render();return;}g=edgeRun(f);ch=1;}if(g.next().done)g=null;}setTimeout(go,16);};setTimeout(go,900);}
+/* what that means for the player */
+const drTag=d=>d<-1?["Easy","easy"]:d<1.5?["Even",""]:d<3.5?["It is","hard"]:["Very hard","hard"];
+/* who to send when nobody is chosen: whoever has the best mix of strength, health and the right style */
+function drScore(G,D,fl,f){const S=DR_SCHOOL[fl.sch]||{};return drPow(G,f)+(S.weak&&fightStyle(f)===S.weak?1:0)-(1-drHp(D,f.id))*7-(D.sta[f.id]||0)*.04;}
+const drBest=(G,D,fl)=>drAwake(G,D).sort((a,b)=>drScore(G,D,fl,b)-drScore(G,D,fl,a))[0]||null;
+const drSel=(G,D,fl)=>{const s=UI.drSel&&G.F[UI.drSel];return s&&s.camp==="player"&&!D.sl[s.id]&&drTeam(G).some(f=>f.id===s.id)?s:drBest(G,D,fl);};
+function drGo(G,live){const D=drS(G);if(UI.drBusy||D.pick)return;const n=drCur(G),fl=drFloor(G,n),f=drSel(G,D,fl);if(!f)return;UI.drBusy=1;
+  if(fl.sch==="chai"&&live)toast(`Young Chai: “${DR_CHAI_LINE[f.id]||DR_CHAI_DEF}”`);if(live)UI.modal=null;
+  drFight(G,n,f.id,live,E=>{UI.drBusy=0;save();UI.modal={type:"dream"};if(E)drShow(E);render();});}
+/* rings far below the team are run through, up to the next lesson */
+const DR_EASY=2;
+function drCanRun(G,D){if(D.pick||UI.drRe||D.fl>=DR_N)return false;const f=drBest(G,D,drFloor(G,D.fl+1));return !!f&&drHp(D,f.id)>=.45&&drPow(G,f)>=drFloor(G,D.fl+1).t+DR_EASY;}
+function drRun(G){const D=drS(G);if(UI.drBusy||!drCanRun(G,D))return;const L=[];UI.drRunning=1;let g=0;
+  while(!D.pick&&D.fl<DR_N&&g++<DR_SEG&&drCanRun(G,D)){const n=D.fl+1,f=drBest(G,D,drFloor(G,n));let E=null;drFight(G,n,f.id,false,x=>{E=x;});if(!E)break;L.push(E);if(!E.win)break;}
+  UI.drRunning=0;if(typeof popT==="function")popT("dream_quick",{feat:"dream",from:L.length?L[0].n:null,to:D.fl,n:L.length});save();if(L.length)drShow(L);render();}
+function drRest(G){const D=drS(G),lost=D.bo.pop()||null;D.hp={};D.sta={};D.sl={};D.hu={};D.hurt=null;if(typeof popT==="function")popT("dream_rest",{feat:"dream",floor:D.fl+1,lost});save();return lost;}
+/* ---------- lessons ---------- */
+function drDeal(G,D,n){const r=drRng((drFloor(G,n).seed^((G.seed||1)*2654435761))>>>0),K=Object.keys(DR_BOON).filter(k=>{const b=DR_BOON[k];if(b.need&&!b.need(G,D))return false;if(k==="breath"&&n%DR_SEG===0)return false;return !b.one||!D.bo.includes(k);}),o=[];while(o.length<3&&K.length)o.push(K.splice(Math.floor(r()*K.length),1)[0]);return o;}
+function drTake(G,k){const D=drS(G);if(!D.pick||!D.pick.includes(k))return;if(k==="breath")for(const f of drTeam(G)){if(!D.sl[f.id])D.hp[f.id]=Math.min(1,drHp(D,f.id)+.35);}
+  else if(k==="rice"){for(const id in D.sl)if(D.sl[id]){D.sl[id]=0;D.hp[id]=.5;D.sta[id]=0;}}
+  else D.bo.push(k);D.pick=null;if(typeof popT==="function")popT("dream_boon",{feat:"dream",boon:k,floor:D.fl});try{AU.sfx("whup");}catch(e){}save();render();}
+
+/* ---------- the window: the stair fills it, one small panel lies on it ---------- */
+const drPic=(k,c)=>`<i class="dpi${c?" "+c:""}">${PIC(k)}</i>`;
+/* cards that come after the run: a story of Grandpa's, an outfit, a title */
+function drShow(E){const L=[].concat(E),C=[];L.forEach(e=>C.push(...(e.cards||[])));UI.drSel=null;UI.drEvs=L;stPlay(L,()=>{const l=L[L.length-1];UI.drEvs=null;UI.drCards=C.length?C:null;UI.drNote=l.win?(L.length>1?{t:"run",n:L.length,st:L.reduce((a,e)=>a+Math.max(0,e.st-(e.was||0)),0)}:null):{t:l.out?"out":l.held?"held":l.fresh?"fresh":"lost",id:l.id,n:l.n};if(l.win&&UI.drRe)UI.drRe=null;render();});}
+/* the words over the run: the ring, the new time, what was won */
+function drBig(E){const fl=drFloor(G,E.n),nx=E.up&&E.n<DR_N?drPart(E.n+1):fl.ch,got=E.got.map(([k,n,c])=>`<span>${c?s2Pic("sp_chestx","mid"):""}${s2Pic(k,"mid")}+${n}</span>`).join("");
+  return `${E.up?E.n>=DR_N?"<b>The top of the dream!</b>":nx!==fl.ch?`<small>Era ${nx+1}</small><b>${esc(DR_CH[nx].n)}</b>`:`<b>Floor ${E.n}</b>`:`<b>${E.st>(E.was||0)?"More stars!":"No new star"}</b>`}${got?`<em>${got}</em>`:""}`;}
+/* Grandpa looks over the edge of the panel when it is him who speaks */
+const drGp=()=>`<span class="dgp" aria-hidden="true"><img src="${ASSET}npc_puchai.webp" alt=""></span>`;
+const drStarRow=(s,c)=>`<span class="dst3${c?" "+c:""}">${[0,1,2].map(i=>`<i class="${i<s?"on":""}">${PIC("star")}</i>`).join("")}</span>`;
+function drChip(f,D,fl,sel){const S=DR_SCHOOL[fl.sch]||{},out=!!D.sl[f.id],hp=Math.round(drHp(D,f.id)*100),good=!out&&S.weak&&fightStyle(f)===S.weak;
+  return `<button class="dch${sel?" on":""}${out?" out":""}${good?" good":""}" data-act="drsel" data-v="${f.id}" aria-pressed="${sel}" ${out?"disabled":""}><span><img src="${faceSrc(f.id,out?"sad":hp<35?"flustered":"happy")}" alt="" onerror="this.onerror=null;this.src='${faceSrc(f.id,"happy")}'">${good?`<em>Edge</em>`:""}${out?`<em class="z">Asleep</em>`:""}</span><b>${esc(f.name)}</b><u class="${hp<35?"lo":hp<65?"md":""}"><s style="width:${out?0:hp}%"></s></u></button>`;}
+function dreamHTML(){const D=drS(G),st=drStars(D),n=drCur(G),fl=drFloor(G,n),mv=!!UI.drEvs,top=D.fl>=DR_N&&!UI.drRe;
+  const shown=mv?UI.drEvs[0].n-1:D.fl,s0=mv?st-UI.drEvs.reduce((a,e)=>a+(e.win?Math.max(0,e.st-(e.was||0)):0),0):st;
+  const head=`<div class="dst-top"><h2>${UI.drInfo?"Prizes and stories":`Floor <b>${Math.max(0,shown)}</b><small>/${DR_N}</small>`}</h2><button class="dst-st" data-act="drinfo" aria-label="See prizes and stars">${drPic("star")}<b>${s0}</b><small>/150</small></button></div>`;
+  let p="";
+  if(mv)p="";
+  else if(UI.drInfo)p=drInfoHTML(D,st);
+  else if(UI.drCards&&UI.drCards.length)p=drCardHTML(UI.drCards[0]);
+  else if(D.pick)p=`<div class="dsh pick">${drGp()}<h3>What should Grandpa teach?</h3><div class="dbs">${D.pick.map(k=>{const b=DR_BOON[k];return `<button class="dbn" data-act="drtake" data-v="${k}">${drPic(b.ic,"big")}<b>${esc(b.n)}</b><small>${esc(b.d)}</small></button>`;}).join("")}</div></div>`;
+  else if(top)p=`<div class="dsh sum">${drGp()}<p class="dq">“${esc(DR_WAKE[(D.nb||0)%DR_WAKE.length])}”</p><p class="dn">${st>=150?"You have every star":`${150-st} stars to go. Tap a floor to go back for them`}</p>${st>=150?"":drMissHTML(D)}<div class="dft"><button class="btn gold" data-act="closeModal">Back to camp</button></div></div>`;
+  else{const T=drTeam(G),aw=drAwake(G,D);
+    if(!T.length)p=`<div class="dsh"><p class="dn">Nobody can fight right now. Come back when somebody is healthy and at the camp</p><div class="dft"><button class="btn gold" data-act="closeModal">Back to camp</button></div></div>`;
+    else if(!aw.length)p=`<div class="dsh sum">${drGp()}<p class="dq">“${esc(DR_WAKE[(D.nb||0)%DR_WAKE.length])}”</p><p class="dn">Everybody is asleep. After a nap you go on from floor ${n}</p><div class="dft"><button class="btn" data-act="closeModal">Back to camp</button><button class="btn gold" data-act="drrest">Awake! Go on</button></div>${drLostNote(D)}</div>`;
+    else{const f=drSel(G,D,fl),S=DR_SCHOOL[fl.sch]||{},c=drTag(fl.t-drPow(G,f)),re=!!UI.drRe,run=drCanRun(G,D),had=D.st[n]||0,hu=fl.boss&&D.hurt&&D.hurt.n===n?D.hurt:null,N=UI.drNote,hurtAny=T.some(q=>D.sl[q.id]||drHp(D,q.id)<.995);
+      const note=N&&N.t!=="run"&&G.F[N.id]?`<p class="dn bad">${N.t==="held"?`${esc(G.F[N.id].name)} did not give up. She can still fight!`:N.t==="fresh"?`All ${DR_TRIES} have tried. The boss is fully recovered`:`${esc(G.F[N.id].name)} is fast asleep. Send somebody else`}</p>`:"";
+      p=`<div class="dsh"><div class="dfo"><div><b>${fl.boss?drPic("qz_crown"):""}${esc(fl.name)}</b><small>${esc(S.n||"")}${S.weak?` · weak to ${esc(FSTYLE[S.weak]||"")}`:""} · ${drRo(D,fl)} rounds</small></div><span class="dcp ${c[1]}">${c[0]}</span></div>
+        ${hu?`<u class="dbh"><s style="width:${Math.round(hu.hp*100)}%"></s><em>Boss health ${Math.round(hu.hp*100)}% · you can send ${DR_TRIES-hu.k} more</em></u>`:""}
+        <div class="dgo"><span class="${had>=1?"on":""}">${PIC("star")} Win</span><span class="${had>=2?"on":""}">${PIC("star")} 75% health</span><span class="${had>=3?"on":""}">${PIC("star")} Knockout</span></div>${note}
+        <div class="dtm" data-sk="drtm">${T.map(q=>drChip(q,D,fl,q.id===f.id)).join("")}</div>
+        <div class="dft">${re?`<button class="btn" data-act="drre" data-v="0">Back up</button>`:hurtAny?`<button class="btn drr${UI.drRestAsk?" ask":""}" data-act="drrest">${UI.drRestAsk?`Give up “${esc(DR_BOON[D.bo[D.bo.length-1]].n)}”?`:"Rest"}</button>`:""}${run?`<button class="btn" data-act="drrun">Rush up</button>`:`<button class="btn" data-act="drgo" data-v="sim">Simulate</button>`}<button class="btn gold" data-act="drgo" data-v="live">Fight!</button></div></div>`;}}
+  const say=!mv&&!UI.drInfo&&!UI.drCards&&!D.pick&&!top&&DR_BOSS_LINE[fl.name]&&!UI.drHush?`<p class="dsay">${DR_BOSS_LINE[fl.name].split(" ").map(w=>`<span>${esc(w)}</span>`).join(" ")}</p>`:"";
+  return `<div class="dst${mv?" mv":""}${UI.drInfo?" inf":""}"><canvas data-dst aria-hidden="true"${mv?' data-act="drskip"':""}></canvas>${head}<div class="dst-big" aria-live="polite"></div>${say}${p}</div>`;}
+const drLostNote=D=>D.bo.length?`<p class="dn sm">The newest lesson will be lost: ${esc(DR_BOON[D.bo[D.bo.length-1]].n)}</p>`:"";
+/* rings below that still miss a star */
+const drMissHTML=D=>{const L=[];for(let i=D.fl;i>=1;i--)if((D.st[i]||0)<3)L.push(i);return L.length?`<div class="dms" data-sk="drms">${L.map(i=>`<button data-act="drre" data-v="${i}" aria-label="Go back to floor ${i}"><b>${i}</b>${drStarRow(D.st[i]||0)}</button>`).join("")}</div>`:"";};
+function drInfoHTML(D,st){const M=[[20,"ladder"],[40,"ladgold"]].map(([n,k])=>`<li class="${outfitOk(G,null,k)?"got":""}"><button data-act="opv" data-v="ladder,ladgold" data-i="${n===20?0:1}" aria-label="See it in the ring">${`<canvas width="112" height="112" data-dro="${k}"></canvas>`}</button><b>Floor ${n}</b><small>${esc(OUTFITS[k].name)}</small></li>`).join("")+`<li class="${D.best>=DR_N?"got":""}"><span class="${D.best>=DR_N-1?"":"who"}"><img src="${ASSET} npc_dr_chai_fight.webp" alt=""></span><b>Floor ${DR_N}</b><small>${D.best>=DR_N-1?"Young Chai":"Who waits at the top?"}</small></li>`;
+  return `<div class="dsh dinf"><div class="dif" data-sk="drif"><ul class="dmi">${M}</ul>
+    <div class="s2ch dci"><u class="s2bar"><s style="width:${Math.min(100,Math.round(st/150*100))}%"></s></u>${DR_CHEST.map(([q,g])=>`<span class="${D.ch[q]?"got":""}" style="left:${q/150*100}%">${s2Pic(D.ch[q]?"sp_chestx":"sp_chest","mid")}<small>${q}</small><b>${s2Pic(g.coin?"sp_coin":"sp_dust")}${g.coin||g.dust}</b></span>`).join("")}</div>
+    ${D.bo.length?`<h3>Lessons you carry</h3><div class="dbo">${D.bo.map(k=>`<span>${drPic(DR_BOON[k].ic)}${esc(DR_BOON[k].n)}</span>`).join("")}</div>`:""}
+    ${drMissHTML(D)?`<h3>Floors still missing stars</h3>${drMissHTML(D)}`:""}
+    <h3>Grandpa's stories</h3><div class="dst5">${DR_STORY.map((s,i)=>D.story[i]?`<button data-act="drread" data-v="${i}">${drPic("g_book")}${esc(s[0])}</button>`:`<span>${drPic("g_book")} Beat the boss of floor ${(i+1)*DR_SEG}</span>`).join("")}</div>
+    <p class="dn sm">The whole camp comes along. Health does not come back until you beat the boss of every 10th floor · losing never sends you down · new stairs in ${drDays()} days</p></div>
+    <div class="dft"><button class="btn gold" data-act="drinfo">Back to the stairs</button></div></div>`;}
+function drCardHTML(c){if(c.t==="story"){const s=DR_STORY[c.i];return `<div class="dsh card sto">${drGp()}<small>Grandpa's story</small><h3>${esc(s[0])}</h3>${s.slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}<div class="dft"><button class="btn gold" data-act="drcard">I heard it all</button></div></div>`;}
+  if(c.t==="out")return `<div class="dsh card"><div class="dop">${opvCv(c.k)}</div><h3>${esc(OUTFITS[c.k].name)} is yours!</h3><p class="dn">Wear it on the character page, Outfits tab</p><div class="dft"><button class="btn gold" data-act="drcard">Great</button></div></div>`;
+  return `<div class="dsh card"><h3>A new title for the camp</h3><p class="dtt">${esc(c.v)}</p><div class="dft"><button class="btn gold" data-act="drcard">So proud</button></div></div>`;}
+UPG_MODAL.dream=dreamHTML;
+/* small still pictures of the two outfits */
+function drThumbs(k){let left=0;document.querySelectorAll("canvas[data-dro]").forEach(c=>{if(c.__ok)return;const q=c.dataset.dro,f=G.F[opvWho(q)],s=f&&sheetFor({...f,outfit:q,camp:"player"});if(!s||s.complete===false||!(s.width||s.naturalWidth)){left=1;return;}const x=c.getContext("2d");x.clearRect(0,0,112,112);drawFrame(x,s,ROW.guard,0,56,107,106,false);c.__ok=1;});if(left&&(k||0)<40)setTimeout(()=>drThumbs((k||0)+1),150);}
+Object.assign(ACT,{
+  dreamopen:()=>{if(!dreamOn())return;const D=drS(G);Object.assign(UI,{drRestAsk:0,drInfo:0,drRe:null,drSel:null,drNote:null,drCards:null,drEvs:null,drBusy:0,drHush:0});ST.ev=null;ST.cam=null;ST.free=null;if(D.was){toast(`New month, new stairs! Last month you reached floor ${D.was.fl}`);D.was=null;save();}
+    if(!D.seen){D.seen=1;if(typeof popT==="function")popT("dream_start",{feat:"dream",month:D.k,team:drTeam(G).length,best:D.best||0});}UI.modal={type:"dream"};render();drWarm(G);},
+  drsel:d=>{UI.drSel=d.v;UI.drRestAsk=0;UI.drNote=null;ST.hopId=d.v;ST.hopT=performance.now();try{AU.sfx("ui");}catch(e){}render();},
+  drgo:d=>{UI.drRestAsk=0;UI.drNote=null;drGo(G,d&&d.v==="live");},
+  drrun:()=>{UI.drRestAsk=0;UI.drNote=null;drRun(G);},
+  drskip:()=>{if(ST.ev)ST.ev.skip=1;},
   drtake:d=>drTake(G,d.v),
-  drskip:()=>{const R=drS(G).run;if(R&&R.pick){R.pick=null;if(R.forkAfter){R.forkAfter=0;R.fork=1;}save();render();}},
-  drfork:d=>drFork(G,d.v),
-  drquick:()=>drQuick(G),
-  drwake:()=>{if(!UI.drWakeAsk){UI.drWakeAsk=1;render();return;}UI.drWakeAsk=0;drWake(G);},
-  drclear:()=>{drS(G).run=null;UI.drSel=null;save();render();},
-});
+  drrest:()=>{const D=drS(G);if(D.bo.length&&!UI.drRestAsk&&drAwake(G,D).length){UI.drRestAsk=1;render();return;}UI.drRestAsk=0;UI.drNote=null;drRest(G);try{AU.sfx("whsoft");}catch(e){}render();},
+  drinfo:()=>{UI.drInfo=UI.drInfo?0:1;UI.drRestAsk=0;render();if(UI.drInfo)drThumbs(0);},
+  drre:d=>{UI.drRe=+d.v||null;UI.drInfo=0;UI.drSel=null;UI.drNote=null;ST.cam=null;render();},
+  drread:d=>{UI.drInfo=0;UI.drCards=[{t:"story",i:+d.v}];render();},
+  drcard:()=>{const C=UI.drCards||[];C.shift();UI.drCards=C.length?C:null;render();}});
+/* the two outfits that belong to the stair: whoever had them from the old tower keeps them */
+{const N={ladder:[20,15],ladgold:[40,50]};for(const k in N)if(OUTFITS[k]){OUTFITS[k].hint=`Reach this floor of Grandpa's Dream Stairs: ${N[k][0]}`;OUTFITS[k].need=G=>((G.dstair&&G.dstair.best)||0)>=N[k][0]||((G.ladder&&G.ladder.best)||0)>=N[k][1];}}

@@ -8,8 +8,8 @@
    - "ซีซัน" in the header instead of "ปีที่"
    - a level cap per arc (numbers waiting for Man's approval)
    Hidden behind UPG_LIVE; testers open it with #upgdev. */
-const UPG_LIVE=true; /* v1.91.505 (Man, 18 Dec): every upgrade feature is live except Grandpa's dream (DREAM_LIVE) */
-const DREAM_LIVE=false; /* dream waits for its sprites; testers still see it with #upgdev */
+const UPG_LIVE=true; /* v1.91.505 (Man, 18 Dec): every upgrade feature is live */
+const DREAM_LIVE=true; /* v1.91.624: Grandpa's dream stairs, 50 rings (dream.js + stair.js); it waited for its sprites until 31 Dec */
 function dreamOn(){if(!upgOn())return false;if(DREAM_LIVE)return true;try{if(typeof location!=="undefined"&&/upgdev/.test(location.hash||""))localStorage.setItem("mtm_upgdev","1");return localStorage.getItem("mtm_upgdev")==="1";}catch(e){return false;}}
 function upgOn(){if(typeof G!=="undefined"&&G&&G.casual)return false;if(typeof window!=="undefined"&&window.__upgOff)return false; /* tests of the classic story order */if(UPG_LIVE)return true;
   try{if(typeof location!=="undefined"&&/upgdev/.test(location.hash||""))localStorage.setItem("mtm_upgdev","1");return localStorage.getItem("mtm_upgdev")==="1";}catch(e){return false;}}
@@ -237,7 +237,7 @@ if(typeof ACHV!=="undefined"&&upgOn())ACHV.push(
  ["heart","💗","Full hearts","Total heart levels of the girls",[10,25,50,75,100,130,160,200,250,300],()=>SA_GIRLS.reduce((n,id)=>n+(G.F[id]&&typeof hAt==="function"?(hAt(G,id)||0):0),0)],
  ["outfit","👗","Camp fashion","Outfits unlocked",[1,2,3,5,7,9,11,13,15,18],()=>typeof OUTFITS==="undefined"?0:Object.values(OUTFITS).filter(o=>{try{return o.need&&o.need(G);}catch(e){return false;}}).length],
  ["belt","🏅","Full belt set","Belts the camp has won",[1,2,3,5,8,12,16,20,25,30],M=>Math.max(M.beltsEver||0,Object.values(G.venueBelts||{}).reduce((n,ds)=>n+Object.values(ds).filter(b=>G.F[b.id]&&G.F[b.id].camp==="player").length,0)+(G.titles||[]).length)],
- ["ladder","🌟","Ring Ladder","Highest floor cleared",[1,5,10,15,20,25,30,35,40,50],()=>(G.ladder&&G.ladder.best)||0]);
+ ["ladder","🌟","Grandpa's Dream Stairs","Highest floor cleared",[1,5,10,15,20,25,30,35,40,50],()=>Math.max((G.dstair&&G.dstair.best)||0,(G.ladder&&G.ladder.best)||0)]);
 
 /* ---- world difficulty (Man 16 Dec: "one difficulty for the whole world"), like Genshin's World Level ----
    One setting for the save (G.wdiff — not the game difficulty G.diff), changed from Settings or the regional tab. It moves the story opponents only — rival heroines while they are

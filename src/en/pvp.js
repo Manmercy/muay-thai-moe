@@ -101,7 +101,7 @@ function spHubHTML(){const o=arenaOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
     :`<div class="sphrow lock" aria-disabled="true"><span class="spic">🔒</span><span><b>${t}</b><small>${lockTxt}</small></span></div>`;
   return `<section class="px card sphub"><p class="meta">Off the calendar · no week used, no fatigue, no injuries</p><div class="splist">
     ${row(o.pvp,"pvpopen","fight","⚔️","Shadow Battles (PvP)",`Rating ${P.r|0} · ${(P.max||PVP_DAY)-P.used}`,"")}
-    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>Grandpa Chai's Dream</b><small>Coming soon</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","Grandpa Chai's Dream",`${esc(DR_LV[drS(G).lvl||1].n)} · record ${Math.max(0,...Object.values(drS(G).best||{0:0}))}/${DR_FLOORS}${drS(G).run&&!drS(G).run.done?" · a dream in progress":""}`,"Opens Year 1, Week 16"):row(o.lad,"ladopen","tower","🌟","Ring Ladder",`Floor ${L.best}/${LAD_FLOORS}`,"Opens Year 1, Week 16")}
+    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>Grandpa's Dream Stairs</b><small>Soon</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","Grandpa's Dream Stairs",`Floor ${drS(G).fl}/${DR_N}`,"Opens Year 1, Week 16"):row(o.lad,"ladopen","tower","🌟","Ring Ladder",`Floor ${L.best}/${LAD_FLOORS}`,"Opens Year 1, Week 16")}
     ${row(o.raid,"raidopen","","💀","Tag-team Boss Raid",typeof rdS==="function"?`This week's boss: ${esc(rdName(G,rdBossOf(G)))} · ${rdMax(rdS(G))-rdS(G).tries}`:"","Opens after the Year 1 season")}
     ${leagueOn(G)?row(true,"ladopen","month","🏆","Masters League",`${ladStars(M)}/36 stars · until week ${LG_WEEKS[1]}`,""):""}</div>
     <div class="spcoins"><button class="btn sm" data-act="shopopen" data-v="tower" ${o.lad?"":"disabled"}>🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · Star shop</button><button class="btn sm" data-act="shopopen" data-v="pvp" ${o.pvp?"":"disabled"}>🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · Battle Mark shop</button></div></section>`;}
@@ -109,10 +109,10 @@ function spHubHTML(){const o=arenaOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
 
 /* ---- unlock cards and first-time lessons ---- */
 const SP_TUT={
- lad:{ic:"🌙",t:"Grandpa Chai's Dream",open:G=>ACT.dreamopen(),steps:[
-  ["Grandpa visits your dream","Grandpa Chai takes 3 fighters up 12 rings of his memories, from the temple fairs of his youth to Young Chai himself"],
-  ["HP doesn't recover between floors","Win and pick one of Grandpa's lessons · at each part's end, rest or wager · every run starts again at floor 1"],
-  ["One rewarded run a week","Earn star coins and Grandpa's stories · you wake up with no tiredness or injury · other runs are practice"]]},
+ lad:{ic:"🌙",t:"Grandpa's Dream Stairs",open:G=>ACT.dreamopen(),steps:[
+  ["Grandpa visits your dream","Grandpa Chai takes the whole camp up 50 floors of his memories. Somebody waits at the top"],
+  ["Everybody comes, you pick who fights","Health comes back only after the boss of every 10th floor · losing never sends you down"],
+  ["3 stars a floor","One for the win, one for 75% health left, one for a knockout · the stairs start over every month"]]},
  league:{ic:"🏆",t:"Masters League",open:G=>ACT.ladopen({v:"month"}),steps:[
   ["Once a year","Weeks 26–29 every year: 12 stages, each with its own rule, 1–3 stars per stage"],
   ["Stars open chests","Reach 12 ★, 24 ★ and 36 ★ to open star-shard chests · 36 ★ earns the title “Master of the Year”"]]},

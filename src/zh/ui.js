@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.623";
+const VERSION="1.91.624";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -1974,7 +1974,7 @@ const PATCH_V291={id:"2.9.1",ver:"Muay Thai Moe v2.9.1",img:"discord/news/rin_v2
  foot:"如果上方边缘还是被遮住，请先关掉游戏再打开一次"};
 /* v3.0 (Man 19 Dec: "เตรียมโพสต์สไตล์เดิม แล้วอัปเดตในดิสคอร์ด") — the big upgrade round: special arena, camp Lv.4–5 + sponsors, fight posters, story map in the camp tab, Japanese beta */
 const PATCH_V30={id:"3.0",ver:"Muay Thai Moe v3.0",img:"discord/news/rin_v3.0.jpg",title:"特别拳台 + 拳馆大成长",lead:"这是开馆以来最大的更新。经理，一项一项慢慢试吧",items:[
- ["🏟️","特别拳台","比赛 ▸ 特别拳台 · 4人组队打团队Boss · 拳台阶梯 · 大师联赛（第26〜29周） · 和其他经理的拳馆打影子对战 · 不占用周数、不累、不受伤"],
+ ["🏟️","特别拳台","比赛 ▸ 特别拳台 · 4人组队打团队Boss · 猜爷爷的梦之阶 50 层 · 大师联赛（第26〜29周） · 和其他经理的拳馆打影子对战 · 不占用周数、不累、不受伤"],
  ["🏯","拳馆 Lv.4–5 + 赞助","拳馆可以成长到传说级 · 拳馆活动随等级增加 · 赞助商会来提条件，各有优缺点"],
  ["🥊","比赛海报","大比赛有专属海报，可以存图炫耀"],
  ["📜","故事地图","在拳馆栏查看故事进度 · 有新阶段时会有标记"],
