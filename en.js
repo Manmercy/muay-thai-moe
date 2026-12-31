@@ -10257,7 +10257,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.621";
+const VERSION="1.91.622";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -11298,7 +11298,7 @@ function coachSheetHTML(){const R=roster(G),T=coachAllTodo(R),P=coachAllPlans(R)
     const ic=!t?"":t.p==="rest"?"😴":t.p==="prep"?"🥊":"💪";
     const prog=t?`<span class="cqp ${t.p==="rest"?"rest":""}"><i class="cico">${ic}</i>${esc(planName(t.p,t.i))}</span>`:`<span class="cqp keep">Same program</span>`;
     const fl=bs.map(b=>{const op=G.F[b.b],c=coachPick(b);return `<span class="cqf">🥊 ${esc(op?op.name.split(" ")[0]:"")} week ${b.week} · ${esc(PLANS[c.pl].name)}${scouted(b.b)?"":`<em> · no tape yet</em>`}</span>`;}).join("");
-    const det=[t?esc(t.two&&!t.two.pick?"No fight soon, so Kru starts by patching her weak spot.":t.why):"",...bs.map(b=>{const op=G.F[b.b],sc=scouted(b.b),cost=scoutCost(b.b);return sc?`Kru has watched the tape · this plan has the edge`:`Haven't scouted ${esc(op?op.name:"")} yet, so Balanced for now <button class="btn sm" data-act="scout" data-v="${b.b}" ${G.cash<cost?"disabled":""}>Watch tape ${cost?` ฿${cost.toLocaleString()}`:""}</button>`;})].filter(Boolean).map(x=>`<p>${x}</p>`).join("");
+    const det=[t?esc(t.two&&!t.two.pick?"No fight soon, so Kru starts by patching her weak spot.":t.why):"",...bs.map(b=>{const op=G.F[b.b],sc=scouted(b.b),cost=scoutCost(b.b);return sc?`Kru has watched the tape · this plan has the edge`:`Haven't scouted ${esc(op?op.name:"")} yet, so Balanced for now <button class="btn sm" data-act="scout" data-v="${b.b}" ${G.cash<cost?"disabled":""}>${scoutLabel(b.b)}</button>`;})].filter(Boolean).map(x=>`<p>${x}</p>`).join("");
     return `<details class="cqrow"><summary><img src="${faceSrc(id,"happy")}" alt=""><b>${esc(f.name)}</b><span class="cqr">${prog}${fl}</span><i>›</i></summary>${det}</details>`;}).join("");
   return `<div class="wnew cq"><div class="cqh"><img src="${faceSrc("coach")}" alt=""><div><h2>This week's plan from ${coachNm()}</h2><p class="lead">${lead}</p></div></div>
    <div class="cqlist">${rows}</div>
@@ -11357,7 +11357,7 @@ function fplanHTML(bid){const b=fpBooking(bid);if(!b)return "";const q=b===UI.qb
   const adv=coachOn()&&(UI.fpDraft.adv||scouted(op.id))?planAdvice(b):null,st=on=>on?`<i class="fps" role="img" aria-label="Coach's pick">★</i>`:"";
   return `<h2>Fight plan · ${esc(f.name)} vs ${esc(op.name)}</h2>
    ${/* v1.91.578 (Man, 29 Dec): the top as in v1.91.577 — style in one line, tape and Kru Daeng side by side; the plans below as players know them, three to a row with the words under them */""}<div class="fp-i">${styMatchHTML(f,op)}${scouted(op.id)?`<p class="meta">Best at ${oppIntel(op).top}</p>`:""}</div>
-   ${scouted(op.id)&&(adv||!coachOn())?"":`<div class="fp-b">${scouted(op.id)?"":`<button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>Scout ${fmt(scoutCost(op.id))}</button>`}${coachOn()&&!adv?`<button class="btn sm fpadv" data-act="fpbest" data-id="${b.id}">Kru tip</button>`:""}</div>`}
+   ${scouted(op.id)&&(adv||!coachOn())?"":`<div class="fp-b">${scouted(op.id)?"":`<button class="btn sm gold" data-act="scout" data-v="${op.id}" ${G.cash<scoutCost(op.id)?"disabled":""}>${scoutLabel(op.id)}</button>`}${coachOn()&&!adv?`<button class="btn sm fpadv" data-act="fpbest" data-id="${b.id}">Kru tip</button>`:""}</div>`}
    ${adv?`<div class="ctip"><img src="${faceSrc("coach")}" alt=""><span><b>Kru suggests: ${PLANS[adv.pl].name} · ${TGT[adv.tg]}</b><br>${esc(adv.why)}</span></div>`:""}
    ${flavorHTML(b)}
    <h3>Plan</h3><div class="tgrid five">${Object.entries(PLANS).map(([k,p])=>{return `<button data-act="fpd" data-k="plan" data-v="${k}" aria-pressed="${pl===k}">${st(adv&&adv.pl===k)}${p.name}</button>`;}).join("")}</div><p class="meta tdesc">${esc(PLANS[pl].desc)}</p>
@@ -13526,17 +13526,19 @@ const autoBig=b=>!!b&&(BIGFIGHT(b)||["cupfin","tigerfin"].includes(b.tier)||!!(b
 function autoOK(U){if(!U||!U.F||U.tape||U.brawl)return false;const b=U.b||{};if(b.watch||(b.dream&&!b.ctrl))return false;return !(typeof gtOn==="function"&&gtOn()&&b.id===GT_BOUT);}
 function autoBtn(U){return autoOK(U)?`<button class="btn sm autob${U.auto?" on":""}" data-act="fauto" aria-pressed="${!!U.auto}" title="AUTO handles skills and the corner">${PIX.loop}<span>AUTO</span></button>`:"";}
 const autoGain=C=>{const g=C.gain||{};return [g.hp>0?`HP +${g.hp}`:"",g.sta>0?`stamina +${g.sta}`:""].filter(Boolean).join(" · ")||"stamina already full";};
-const autoHold=U=>!!(UI.confirmTowel||U.hint||UI.modal||UI.scene);
+/* v1.91.622 (Man: "sometimes AUTO does not go on to the next round"): a window waiting behind the ring (the Death Match draw, a popup) cannot be seen or closed from here, so it no longer holds AUTO; only what is open on this page does */
+const autoHold=U=>!!(UI.confirmTowel||U.hint||U.cshow);
 const autoPick=(U,F)=>{const r=aiCorner(F,F.A,F.B),L=nbCorner(U,F,r);return L.includes(r)?r:L[L.length-1];};
-/* the start button fills up while AUTO waits, so the next round never comes as a surprise; picking an order by hand stops it */
+/* the start button fills up while AUTO waits, so the next round never comes as a surprise; picking another order starts the wait again */
 function autoBar(U){return U.auto&&U.autoT&&!autoHold(U)?`<i class="cgauto" style="animation-duration:${U.autoMs}ms;animation-delay:-${Math.round(performance.now()-U.autoT)}ms"></i>`:"";}
 function autoStop(U){clearTimeout(U.autoTm);U.autoT=0;}
 function autoCorner(){const U=UI.fight,F=U&&U.F;if(!U||U.stage!=="corner"||!U.auto||!autoOK(U))return;const C=U.care;
   if(C&&C.mode!=="off"&&!C.done){C.done=true;C.auto=2;C.q=AUTO_CARE;careApply(U,C);}
   if(!U.pick)U.pick=autoPick(U,F);
-  autoStop(U);U.autoT=performance.now();U.autoMs=AUTO_WAIT[UI.speed]||AUTO_WAIT[1];
+  autoRun(U,AUTO_WAIT[UI.speed]||AUTO_WAIT[1]);render();}
+function autoRun(U,ms){autoStop(U);U.autoT=performance.now();U.autoMs=ms;
   const loop=()=>{if(UI.fight!==U||U.stage!=="corner"||!U.auto||!U.autoT)return;if(autoHold(U))U.autoT=performance.now();else if(performance.now()-U.autoT>=U.autoMs){U.autoT=0;ACT.cgo();return;}U.autoTm=setTimeout(loop,150);};
-  U.autoTm=setTimeout(loop,150);render();}
+  U.autoTm=setTimeout(loop,150);}
 function playRound(){const U=UI.fight,F=U.F;if(FS.ground)FS.ground();fightMusic(F);F.B.instr=aiCorner(F,F.B,F.A);F.A.autoSkill=!!(U.auto&&autoOK(U));if(U.brawl||U.b.watch){F.A.instr=aiCorner(F,F.A,F.B);F.A.autoSkill=true;}(U.rdI=U.rdI||[]).push([F.A.instr||"none",F.B.instr||"none"]);roundBegin(F);
   const rng=mulberry32(F.seed+F.round);U.rng=rng;U.tiredShown=false;
   F.tier=F.tier||U.b.tier;const sl=startLine(F,rng);U.pending=[{rd:`Round ${F.round}`,cap:{text:sl.text,side:"",heat:sl.heat},bell:true}];U.rban={n:F.round,t:performance.now(),last:F.round===F.rounds&&F.rounds>1};setTimeout(()=>{if(UI.fight&&UI.fight.rban)render();},1550);
@@ -13948,7 +13950,7 @@ const ACT={
   chint:()=>{UI.fight.hint=!UI.fight.hint;render();},
   repinfo:()=>{UI.modal={type:"repinfo"};render();},
   skdesc:d=>{UI.skOpen=UI.skOpen===d.v?null:d.v;render();},
-  cshow:()=>{autoStop(UI.fight);UI.fight.cshow=!UI.fight.cshow;render();},
+  cshow:()=>{UI.fight.cshow=!UI.fight.cshow;render();},
   frev:()=>{UI.fight.rev=!UI.fight.rev;render();},
   testsave:()=>{if(!UI.tsAsk){UI.tsAsk=1;render();return;}loadTestSave("test");},
   otip:d=>{UI.modal={type:"otip",id:d.v};render();},
@@ -13962,7 +13964,7 @@ const ACT={
   lossrev:()=>{UI.revIdx=0;UI.modal={type:"lossrev"};render();},
   stylehelp:d=>{UI.modal={type:"stylehelp",id:d.id,back:UI.modal&&UI.modal.type!=="stylehelp"?UI.modal:null};render();},
   revpick:d=>{UI.revIdx=+d.v;render();},
-  cpick:d=>{autoStop(UI.fight);UI.fight.pick=d.v;render();},
+  cpick:d=>{const U=UI.fight;U.pick=d.v;/* with AUTO on, another order only starts the wait again */if(U.auto&&U.stage==="corner"&&autoOK(U))autoRun(U,AUTO_WAIT[1]);else autoStop(U);render();},
   fauto:()=>{const U=UI.fight;if(!autoOK(U)||(U.stage!=="playing"&&U.stage!=="corner"))return;U.auto=!U.auto;U.F.A.autoSkill=U.auto;if(!autoBig(U.b)){SETTINGS.autoFight=U.auto;saveSettings();}AU.sfx("ui");
     if(U.auto){if(!SETTINGS.autoSeen){SETTINGS.autoSeen=1;saveSettings();toast("AUTO handles skills and the corner. Tap to play it yourself anytime");}if(U.stage==="corner"){autoCorner();return;}}else autoStop(U);render();},
   cauto:()=>{const U=UI.fight,C=U&&U.care;if(!C||C.done)return;C.done=true;C.auto=true;C.q=.99;careApply(U,C);AU.sfx("ui");render();},
@@ -13992,8 +13994,8 @@ const ACT={
 const QUIET_ACTS=new Set(["gpull","gskip","vnext","vchoose","corner","tapstart","fspeed","care","cgo"]);
 document.addEventListener("click",e=>{AU.resume();const el=e.target.closest("[data-act]");if(!el)return;const a=el.dataset.act;if(!a||!ACT[a])return;if(el.disabled)return;
   if(el.classList.contains("title")&&e.target.closest("button"))return;if(a==="vnext")AU.sfx("tick");else if(a==="vchoose")AU.sfx("choose");else if(!QUIET_ACTS.has(a))AU.sfx("ui");ACT[a](el.dataset,e);});
-["pointerdown","touchend","keydown"].forEach(t=>document.addEventListener(t,()=>AU.resume(),{passive:true}));
-document.addEventListener("visibilitychange",()=>AU.away());addEventListener("pagehide",()=>AU.away(1));addEventListener("pageshow",()=>AU.away());
+["pointerdown","touchend","keydown"].forEach(t=>document.addEventListener(t,()=>{AU.resume();if(AU.wk&&t!=="pointerdown")AU.wake(1);},{passive:true}));
+document.addEventListener("visibilitychange",()=>AU.away());addEventListener("pagehide",()=>AU.away(1));addEventListener("pageshow",()=>AU.away());addEventListener("focus",()=>{if(AU.ctx&&AU.playing&&!document.hidden&&AU.ctx.state!=="running")AU.away();});try{navigator.audioSession&&navigator.audioSession.addEventListener&&navigator.audioSession.addEventListener("statechange",()=>{if(navigator.audioSession.state==="active"&&!document.hidden&&AU.ctx&&AU.ctx.state!=="running")AU.away();});}catch(e){}
 document.addEventListener("change",e=>{const el=e.target;if(el.dataset&&el.dataset.act==="importsave"&&el.files&&el.files[0]){if(!G)UI.slot=1;const f0=el.files[0];/* v1.87: a save from the other language needs the dictionary first */(window.MTM_DICT?window.MTM_DICT().catch(()=>{}):Promise.resolve()).then(()=>importSave(f0));return;}if(el.dataset&&el.dataset.act==="bplan"){const b=G.bookings.find(x=>x.id===el.dataset.id);if(b){b.plan=el.value;save();AU.sfx("ui");render();}}});
 /* v1.91.284 (Man): desktop tooltips — anything with data-tip shows a small label next to the mouse (mouse only; phones never see it) */
 (function(){if(typeof window==="undefined"||!window.matchMedia||!matchMedia("(hover:hover) and (pointer:fine)").matches)return;let box=null,cur=null;
@@ -14531,40 +14533,9 @@ function beltTournament(G,m,fid){if(G.dm&&!G.dm.done)return null;const me=G.F[fi
   return {wk:G.week,absWeek:gameWeek(G),slots,w:[[],[],[]],r:0,mine:[fid],out:{},done:false,belt:{venue,div:m.div,pay:m.pay||STADIUMS[venue].win,holder:holder.id}};}
 function beltTournamentFinish(D){const S=D.belt,champ=D.champ,won=dmMine(champ);beltStore(G,S.venue)[S.div]={id:champ,def:0,since:G.week};D.best=won?4:(D.out[D.mine[0]]||1);D.prize=won?S.pay:0;
   if(won){G.cash+=D.prize;G.wkFight=(G.wkFight||0)+D.prize;G.rep+=3;G.F[champ].belts=(G.F[champ].belts||0)+1;const rival=D.w[1].find(id=>id!==champ);recordHonor(G,"belt",champ,S.div,D.wk,S.venue==="tha"?null:S.venue,G.F[rival]?.name,rival);}save();}
-/* v1.91.213 (Man: the belt bracket had no motion when someone advanced) — same pair layout as the Death Match bracket (won / out / ?),
-   the holder marked 👑, and names that just moved up a round slide in once */
-/* v1.91.214 (Man: real bracket lines that light up as the winner moves on) — an SVG layer joins each pair to its next slot;
-   the winner's path turns gold, and a path just won draws itself in ("วื้บ") right before the name lands */
-function bracketLines(){if(typeof document==="undefined")return;const box=document.querySelector(".dmb");if(!box||!box.querySelector("[data-ri]"))return;
-  let svg=box.querySelector("svg.dmlines");if(!svg){svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","dmlines");box.prepend(svg);}
-  const W=box.clientWidth,H=box.clientHeight;svg.setAttribute("width",W);svg.setAttribute("height",H);svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
-  /* layout offsets, not screen rects: a name still mid-whoosh is transformed, its slot is not */
-  const at=(r,i)=>box.querySelector(`[data-ri="${r}:${i}"]`),rc=e=>{let x=0,y=0,n=e;while(n&&n!==box){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent;}return {l:x,r:x+e.offsetWidth,y:y+e.offsetHeight/2};};
-  const rm=typeof JUICE_RM==="function"&&JUICE_RM();let out="";
-  for(let r=0;r<3;r++){const n=[8,4,2][r];for(let i=0;i<n;i+=2){const a=at(r,i),b=at(r,i+1),t=at(r+1,i/2);if(!a||!b||!t)continue;
-    const A=rc(a),Bc=rc(b),T=rc(t),mx=Math.round((Math.max(A.r,Bc.r)+T.l)/2),win=t.dataset.id&&(t.dataset.id===a.dataset.id?A:t.dataset.id===b.dataset.id?Bc:null);
-    const seg=P=>`M${P.r},${P.y} H${mx} V${T.y} H${T.l}`;
-    out+=`<path class="dml" d="${seg(A)}"/><path class="dml" d="${seg(Bc)}"/>`;
-    if(win){const isNew=t.classList.contains("new"),len=Math.abs(mx-win.r)+Math.abs(T.y-win.y)+Math.abs(T.l-mx)+2,d=((r+1)-1)*.22;
-      out+=`<path class="dml win ${isNew&&!rm?"lnew":""} ${t.classList.contains("mine")?"mine":""}" d="${seg(win)}" style="--len:${len};--d:${d}s"/>`;}}}
-  svg.innerHTML=out;}
-if(typeof window!=="undefined")window.addEventListener("resize",()=>bracketLines());
-/* whoosh in, then a thump: shake the bracket, buzz, and a punchy sound as each name lands (ours louder; a title gets the champ sting) */
-function bracketJuice(){if(typeof document==="undefined")return;const rm=typeof JUICE_RM==="function"&&JUICE_RM();const box=document.querySelector(".dmb");if(!box)return;
-  document.querySelectorAll(".dmb .dmc.new[data-r]").forEach(el=>{const r=+el.dataset.r,land=((r-1)*.22+.42)*1000,mine=el.classList.contains("mine");
-    setTimeout(()=>{if(!el.isConnected)return;if(!rm){box.classList.remove("shake");void box.offsetWidth;box.classList.add(mine?"shake":"shake sm");}
-      try{AU.sfx&&AU.sfx(mine?(r===3?"champ":"kd"):"pop");}catch(e){}if(mine&&typeof buzz==="function")buzz(r===3?[40,60,40]:[25]);},rm?0:land);});}
 function beltBracketHTML(D){const title=STADIUMS[D.belt.venue].name+" · "+D.belt.div,nm=id=>id&&G.F[id]?esc(G.F[id].name):"…",nx=dmNextMatch();
-  const seen=UI.dmSeen&&UI.dmSeen.k===D.wk+":"+D.belt.venue?UI.dmSeen:(UI.dmSeen={k:D.wk+":"+D.belt.venue,s:{}}),fresh=[];
-  const cell=(id,r,ix)=>{if(!id||!G.F[id])return `<div class="dmc tbd" data-ri="${r}:${ix}">?</div>`;const won=r<3&&(D.w[r]||[]).includes(id),src=r===0?D.slots:D.w[r-1],lost=r<3&&!won&&D.w[r]&&D.w[r].length*2>src.indexOf(id);
-    const k=r+":"+id,isNew=r>0&&!seen.s[k];if(isNew)fresh.push(k);
-    const st=isNew&&dmMine(id)?`<i class="dmstamp">${r===3?"champion!":"Through!"}</i>`:"";
-    return `<div class="dmc ${dmMine(id)?"mine":""} ${won?"won":""} ${lost?"lost":""} ${isNew?"new":""}" style="--d:${(r-1)*.22}s" data-ri="${r}:${ix}" data-id="${id}" ${isNew?`data-r="${r}"`:""}>${G.F[id].canon?`<img src="${faceSrc(id,"happy")}" alt="">`:""}<b>${nm(id)}${id===D.belt.holder?" 👑":""}</b>${st}</div>`;};
-  const col=(L,r,t)=>`<div class="dmcol"><h4>${t}</h4>${Array.from({length:L.length/2},(_,i)=>`<div class="dmm">${cell(L[i*2],r,i*2)}${cell(L[i*2+1],r,i*2+1)}</div>`).join("")}</div>`;
-  const pad=(L,n)=>[...L.slice(0,n),...Array(Math.max(0,n-L.length)).fill(null)];
-  setTimeout(bracketLines,0);if(fresh.length){setTimeout(()=>fresh.forEach(k=>seen.s[k]=1),1600);setTimeout(bracketJuice,30);}
-  const action=D.done?`<p class="center goldt">🏆 ${nm(D.champ)} · ${fmt(D.prize||0)}</p><button class="btn primary" data-act="dmclose">Back to camp</button>`:nx?`<button class="btn primary" data-act="dmgo" data-id="${dmMine(nx[0])?nx[0]:nx[1]}" data-v="${dmMine(nx[0])?nx[1]:nx[0]}">${nm(nx[0])} vs ${nm(nx[1])} ▸</button>`:"";
-  return `<h2>Belt Tournament ${title}</h2><p class="meta">Same division · single elimination · five rounds a bout · 👑 current champion</p><div class="dmb">${col(D.slots,0,"Last 8")}${col(pad(D.w[0],4),1,"Semis")}${col(pad(D.w[1],2),2,"Final")}<div class="dmcol"><h4>🏆</h4><div class="dmm">${D.w[2][0]?cell(D.w[2][0],3,0):'<div class="dmc tbd" data-ri="3:0">?</div>'}</div></div></div>${action}`;}
+  const action=D.done?`<p class="center goldt">Champion: ${nm(D.champ)} · ${fmt(D.prize||0)}</p><button class="btn primary" data-act="dmclose">Back to camp</button>`:nx?`<button class="btn primary" data-act="dmgo" data-id="${dmMine(nx[0])?nx[0]:nx[1]}" data-v="${dmMine(nx[0])?nx[1]:nx[0]}">${nm(nx[0])} vs ${nm(nx[1])} ▸</button>`:"";
+  return brkHTML(D,{k:"belt"+D.belt.venue,title:`Belt tournament: ${title}`,sub:"Same division, one loss and out · 5 rounds each · ♛ defending champion",bg:STADIUMS[D.belt.venue].bg||"bg_hall.webp",crown:D.belt.holder,foot:action});}
 const QGRP_BG={gang:"bg_market.webp",rooster:"bg_rooster.webp",bull:"bg_farm.webp"};
 /* v1.91.83 (Man): the quest foes kept pace with her stats only, so a late-game girl with a full skill tree outgrew even the bosses.
    They now read a fifth of her hidden edge (the season bonus halved to make room) (skills, perks, level) like the Loy thief, carry whatever the stat ceiling cannot hold as ring craft,
@@ -15121,18 +15092,13 @@ function dmFinish(){const D=G.dm;if(!D||D.paid)return;const champ=D.w[2][0];if(!
   if(best===4){G.rep+=4;roster(G).forEach(f=>f.morale=Math.min(100,f.morale+10));recordHonor(G,"dm",champ,G.F[champ].div,D.wk,null,null,D.w[1].find(id=>id!==champ));}else if(best===3)G.rep+=1.5;
   G.dmLog=(G.dmLog||[]).concat([{wk:D.wk,champ,best,prize}]);save();}
 function dmBracketHTML(){const D=G.dm;if(!D)return "";if(D.qq&&typeof qqBracketHTML==="function")return qqBracketHTML();if(D.belt)return beltBracketHTML(D);const nm=id=>id&&G.F[id]?esc(G.F[id].name):"…";
-  const cell=(id,r)=>{if(!id||!G.F[id])return `<div class="dmc tbd">…</div>`;const won=(D.w[r]||[]).includes(id),lost=r<3&&D.w[r]&&D.w[r].length*2>((r===0?D.slots:D.w[r-1]).indexOf(id))&&!won;
-    return `<div class="dmc ${dmMine(id)?"mine":""} ${won?"won":""} ${lost?"lost":""}">${G.F[id].canon?`<img src="${faceSrc(id,"happy")}" alt="">`:""}<b>${nm(id)}</b><small>${G.F[id].div==="A"?"Div A":"Div B"}</small></div>`;};
-  const col=(L,r,title)=>`<div class="dmcol"><h4>${title}</h4>${Array.from({length:L.length/2},(_,i)=>`<div class="dmm">${cell(L[i*2],r)}${cell(L[i*2+1],r)}</div>`).join("")}</div>`;
-  const pad=(L,n)=>[...L.slice(0,n),...Array(Math.max(0,n-L.length)).fill(null)];
   const nx=dmNextMatch();let foot="";
   if(D.done){const lab=["","out in the last 8","out in the semis","finished runner-up","champion!"][D.best];
-    foot=`<div class="dmend ${D.best===4?"champ":""}"><b>${D.best===4?`🏆 ${nm(D.champ)} wins the Death Match!`:`Champion: ${nm(D.champ)} · our camp ${lab}`}</b><span>Prize ${fmt(D.prize||0)}${D.best===4?" · Fame +4 · whole camp morale +10":D.best===3?" · Fame +1.5":""}</span></div><button class="btn primary big" data-act="dmclose">Back to camp</button>`;}
+    foot=`<div class="dmend ${D.best===4?"champ":""}"><b>${D.best===4?`${nm(D.champ)} wins the Death Match!`:`Champion: ${nm(D.champ)} · our camp ${lab}`}</b><span>Prize ${fmt(D.prize||0)}${D.best===4?" · Fame +4 · whole camp morale +10":D.best===3?" · Fame +1.5":""}</span></div><button class="btn primary big" data-act="dmclose">Back to camp</button>`;}
   else if(nx){const [a,b]=nx;const both=dmMine(a)&&dmMine(b);
     foot=both?`<p class="meta center">Our own fighters meet! Choose who to control; Coach Daeng corners the other</p><div class="row2"><button class="btn gold" data-act="dmgo" data-id="${a}" data-v="${b}">Control ${nm(a)}</button><button class="btn gold" data-act="dmgo" data-id="${b}" data-v="${a}">Control ${nm(b)}</button></div>`
       :`<button class="btn primary big" data-act="dmgo" data-id="${dmMine(a)?a:b}" data-v="${dmMine(a)?b:a}">Fight! ${nm(dmMine(a)?a:b)} vs ${nm(dmMine(a)?b:a)} ▸</button><p class="meta center">${DM_STAGE[D.r]} · energy lost carries into the next round</p>`;}
-  return `<h2>Death Match</h2><p class="meta">8 fighters, all divisions, knockout · not ranked · all fought this week</p>
-   <div class="dmb">${col(D.slots,0,"Last 8")}${col(pad(D.w[0],4),1,"Semis")}${col(pad(D.w[1],2),2,"Final")}<div class="dmcol"><h4>Champ</h4><div class="dmm">${D.w[2][0]?cell(D.w[2][0],3):'<div class="dmc tbd">?</div>'}</div></div></div>${foot}`;}
+  return brkHTML(D,{k:"dm",title:"Death Match",sub:"8 fighters, both divisions, one loss and out · over within this week",bg:"bg_dm.webp",foot});}
 /* v1.91.517 (Man: "ให้กดรับ และเลือกสู้ผ่านทางจดหมาย"): the offer arrives as a letter, the fighters are picked inside it */
 const dmLetter=G=>(G.mail||[]).find(m=>m.kind==="dm"&&m.wk===G.week&&m.season===(G.season||1));
 function dmMail(G){if(!G||G.casual||!dmOfferOn(G))return null;const m=dmLetter(G);if(m)return m;
@@ -24376,21 +24342,23 @@ const actTop=()=>{const H=G.actHist||[],C=G.actN||{};return [...new Set([...Obje
    slots: Lv.3 1 · Lv.4 2 · Lv.5 3 · each season 4 offers drawn from 8 sponsors (by reputation) · a deal runs the season and pays every 4 weeks
    if its condition holds; miss twice and the sponsor walks (reputation −1). No real brands. */
 const SPB_SLOTS=[0,0,0,1,2,3];
+/* v1.91.622: of the lines under "what it costs", the one that has to be done before pay day (the letters used to quote the wrong one) */
+const spNeed=D=>D.cost[D.need||0];
 const spbDev=()=>typeof location!=="undefined"&&/spdev/.test(location.hash||"");
 const spbSlots=G=>spbDev()?3:SPB_SLOTS[campLevel(G)]||0;
 const spbRec=G=>roster(G).reduce((a,f)=>{const r=f.rec||{};a.w+=r.w||0;a.n+=(r.w||0)+(r.l||0)+(r.d||0);return a;},{w:0,n:0});
 const SPB={
  khaosoi:{n:"Khao soi shop by the market",ic:"🍜",rep:0,pay:1500,cat:"food",gain:["Small but reliable money","Everyone fatigue −2 every week"],cost:["No conditions"],ok:()=>true,wk:G=>roster(G).forEach(f=>f.fatigue=clamp(f.fatigue-2,0,100))},
  otop:{n:"Ban Ton Kaeo weaving",ic:"🧵",rep:0,pay:1000,clean:1,gain:["Reputation +0.5 every 4 weeks","Tourists pay 20% more"],cost:["The least money"],ok:()=>true,pd:G=>{G.rep+=.5;}},
- energy:{n:"\"Iron Fist\" energy drink",ic:"⚡",rep:30,pay:4500,cat:"food",gain:["Big money"],cost:["A clip, live stream or media visit every 4 weeks","Can't take another food sponsor"],ok:G=>gameWeek(G)-((G.spMedia)||-99)<4},
- sportswear:{n:"\"Lanna Fight\" sportswear",ic:"👕",rep:30,pay:2500,gain:["Training +3%"],cost:["Camp beauty 7+ on payday"],ok:G=>bty(G)>=7,train:.03},
+ energy:{n:"\"Iron Fist\" energy drink",ic:"⚡",rep:30,pay:4500,cat:"food",gain:["Big money"],need:0,cost:["A clip, live stream or media visit every 4 weeks","Can't take another food sponsor"],ok:G=>gameWeek(G)-((G.spMedia)||-99)<4},
+ sportswear:{n:"\"Lanna Fight\" sportswear",ic:"👕",rep:30,pay:2500,gain:["Training +3%"],need:0,cost:["Camp beauty 7+ on payday"],ok:G=>bty(G)>=7,train:.03},
  fuel:{n:"\"Leopard Oil\" petrol station",ic:"⛽",rep:30,pay:2500,gain:["฿500 back on travel for every fight"],cost:["An ad shoot every 4 weeks, everyone fatigue +6"],ok:()=>true,pd:G=>roster(G).forEach(f=>f.fatigue=clamp(f.fatigue+6,0,100)),fight:(G,n)=>{G.cash+=500*n;}},
  gold:{n:"\"Thongdee Sri Wiang\" gold shop",ic:"💰",rep:0,pay:0,gain:["฿3,000 per fight won"],cost:["No regular pay, losses earn nothing"],ok:()=>true,win:(G,n)=>{G.cash+=3000*n;}},
- tv:{n:"\"Fight Arena TV\" channel",ic:"📺",rep:45,pay:4000,clean:1,gain:["Big money","Reputation +0.3 every week"],cost:["Must fight 3+ bouts every 4 weeks"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
+ tv:{n:"\"Fight Arena TV\" channel",ic:"📺",rep:45,pay:4000,clean:1,gain:["Big money","Reputation +0.3 every week"],need:0,cost:["Must fight 3+ bouts every 4 weeks"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
  helmet:{n:"Gold Helmet Group",ic:"⛑️",rep:0,pay:7000,dirty:1,gain:["The most money"],cost:["Reputation −1 every 4 weeks","Everyone's trust −1 every 4 weeks","Clean sponsors stop making offers"],ok:()=>true,pd:G=>{G.rep=Math.max(0,G.rep-1);roster(G).forEach(f=>add(G,f.id,"trust",-1));}},
  /* v1.91.596: they come with the fame steps of Arc 4 (t = the step, REP_TIERS) */
- hotel:{n:"\"Four Regions House\" Hotel",ic:"🏨",rep:110,t:5,pay:3000,gain:["Free rooms on every regional trip"],cost:["Take a regional trip every 4 weeks"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
- clinic:{n:"\"Wiang Wet\" Sports Hospital",ic:"🩹",rep:140,t:6,pay:4000,gain:["Injuries heal faster for everyone"],cost:["Must fight 3+ bouts every 4 weeks"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
+ hotel:{n:"\"Four Regions House\" Hotel",ic:"🏨",rep:110,t:5,pay:3000,gain:["Free rooms on every regional trip"],need:0,cost:["Take a regional trip every 4 weeks"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
+ clinic:{n:"\"Wiang Wet\" Sports Hospital",ic:"🩹",rep:140,t:6,pay:4000,gain:["Injuries heal faster for everyone"],need:0,cost:["Must fight 3+ bouts every 4 weeks"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
 const spbState=G=>{const S=G.spb=G.spb||{};if(S.season!==(G.season||1)){S.season=G.season||1;S.deals=(S.deals||[]).filter(d=>d.keep);S.offers=null;}return S;};
 const spbHas=(G,k)=>(spbState(G).deals||[]).some(d=>d.k===k);
 function spbBlocked(G,k){const D=SPB[k],deals=spbState(G).deals||[];if(D.clean&&deals.some(d=>SPB[d.k]&&SPB[d.k].dirty))return "Won't deal with Gold Helmet";if(D.dirty&&deals.some(d=>SPB[d.k]&&SPB[d.k].clean))return "The clean sponsors refuse";
@@ -24402,12 +24370,12 @@ function spbWeek(G){if(!G||G.casual||!G.spb)return;const S=spbState(G),now=gameW
   for(const d of (S.deals||[]).slice()){const D=SPB[d.k];if(!D)continue;if(D.wk)D.wk(G,d);
     const nw=rec.w-(d.w||0),nn=rec.n-(d.nAll||0);if(nw>0&&D.win)D.win(G,nw);if(nn>0&&D.fight)D.fight(G,nn);d.w=rec.w;d.nAll=rec.n;
     if(now-d.abs>=4){d.abs=now;if(D.ok(G,d)){const c=D.pay*4;if(c){G.cash+=c;G.log.push(`${D.ic} ${D.n} paid ฿${c.toLocaleString()}`);}if(D.pd)D.pd(G,d);d.miss=0;}
-      else{d.miss=(d.miss||0)+1;if(D.pd&&D.dirty)D.pd(G,d);G.log.push(`${D.ic} ${D.n} skipped this payment: ${D.cost[0]}`);if(d.miss===1&&typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,title:"Warning: a sponsor condition isn't met yet",body:`We're not paying this time because the condition wasn't met: "${D.cost[0]}". If it isn't met next time, we'll pull out.`});if(d.miss>=2){S.deals=S.deals.filter(x=>x!==d);G.rep=Math.max(0,G.rep-1);G.log.push(`${D.ic} ${D.n} pulled out, reputation −1`);}}
+      else{d.miss=(d.miss||0)+1;if(D.pd&&D.dirty)D.pd(G,d);G.log.push(`${D.ic} ${D.n} skipped this payment: ${spNeed(D)}`);if(d.miss===1&&typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,sg:d.k,title:"Warning: a sponsor condition isn't met yet",body:`We are not paying this time, because this was not done: ${spNeed(D)} If it is still not done next time, we will pull out`});if(d.miss>=2){S.deals=S.deals.filter(x=>x!==d);G.rep=Math.max(0,G.rep-1);G.log.push(`${D.ic} ${D.n} pulled out, reputation −1`);}}
       d.n0=rec.n;}}}
 function spbCard(G,k,mode){const D=SPB[k],S=spbState(G),deal=(S.deals||[]).find(d=>d.k===k),bl=deal?"":spbBlocked(G,k),full=(S.deals||[]).length>=spbSlots(G);
-  const st=deal?(D.ok(G,deal)?`<span class="spst ok">✓ Condition met</span>`:`<span class="spst no">⚠ Not met yet</span>`):"";
+  const st="";
   return `<div class="spb px ${deal?"on":""} ${D.dirty?"dirty":""}"><div class="spbh"><i>${D.ic}</i><b>${D.n}</b>${D.pay?`<span class="num pos">฿${(D.pay*4).toLocaleString()}<small>/4 weeks</small></span>`:""}</div>
-   <div class="gchips">${D.gain.map(x=>`<span class="gchip spg">+ ${x}</span>`).join("")}${D.cost.map(x=>`<span class="gchip spc">− ${x}</span>`).join("")}</div>
+   <div class="gchips">${D.gain.map(x=>`<span class="gchip spg">+ ${x}</span>`).join("")}${D.cost.map((x,i)=>i===D.need?`<span class="gchip spn">To do: ${x.replace(/^ต้อง/,"")}</span>`:`<span class="gchip spc">− ${x}</span>`).join("")}</div>${deal?spgRow(spgCamp(G,deal)):""}
    <div class="spbf">${st}${deal?`<button class="btn sm ghost" data-act="spbdrop" data-v="${k}">Cancel contract</button>`:bl?`<span class="spst no">${bl}</span>`:`<button class="btn sm gold" data-act="spbsign" data-v="${k}" ${full?"disabled":""}>Sign</button>`}</div></div>`;}
 function spbHTML(){const S=spbState(G),sl=spbSlots(G),deals=S.deals||[],offers=spbOffers(G).filter(k=>!deals.some(d=>d.k===k));
   return `<h2>Sponsor board</h2><div class="ahead"><small>Sponsor slots</small><span class="gdots">${Array.from({length:3},(_,i)=>`<i class="${i<deals.length?"on":i<sl?"":"lk"}"></i>`).join("")}</span><small>${deals.length}/${sl} · this season</small></div>
@@ -24424,7 +24392,7 @@ Object.assign(ACT,{spopen:()=>{if(!spbSlots(G))return;UI.modal={type:"sponsor"};
 /* the tourist bonus from the weaving sponsor */
 {const _ca=doCampAction;doCampAction=function(G,k){const c0=G.cash,n=_ca.apply(this,arguments);if(n!=null&&k==="tourist"&&spbHas(G,"otop")){const x=Math.round(Math.max(0,G.cash-c0)*.2/100)*100;if(x){G.cash+=x;return `${n} · the weaving sponsor sells extra, +฿${x.toLocaleString()}`;}}return n;};}
 function spbRowHTML(){if(!G||G.casual)return "";const sl=spbSlots(G);if(!sl)return "";const deals=spbState(G).deals||[];
-  return `<div class="kv-row sprow"><span>🤝 Sponsors ${deals.length}/${sl}${deals.length?` · ${deals.map(d=>SPB[d.k]?SPB[d.k].ic:"").join(" ")}`:""}${deals.some(d=>SPB[d.k]&&!SPB[d.k].ok(G,d))?" · ⚠":""}</span><button class="btn sm gold" data-act="spopen">${deals.length<sl?"Pick sponsors":"See deals"}</button></div>`;}
+  return `<div class="kv-row sprow"><span>🤝 Sponsors ${deals.length}/${sl}${deals.length?` · ${deals.map(d=>SPB[d.k]?SPB[d.k].ic:"").join(" ")}`:""}${deals.some(d=>spgBad(spgCamp(G,d)))?` · <b class="spgw">something left to do</b>`:""}</span><button class="btn sm gold" data-act="spopen">${deals.length<sl?"Pick sponsors":"See deals"}</button></div>`;}
 {const _lr=loanRowHTML;loanRowHTML=function(){return spbRowHTML()+_lr.apply(this,arguments);};}
 
 /* ---- v1.91.499 (Man: "สปอนส่วนตัวอยู่ที่ชื่อเสียงนักมวย · ไม่ให้ได้เงินเยอะไป · แต่ละเจ้ามีข้อดีข้อเสียต่างกัน") — personal sponsors ----
@@ -24432,14 +24400,14 @@ function spbRowHTML(){if(!G||G.casual)return "";const sl=spbSlots(G);if(!sl)retu
    Pays every 4 weeks; break the condition twice and the sponsor walks. They don't take camp slots. */
 const fRec=f=>{const r=f.rec||{};return {w:r.w||0,n:(r.w||0)+(r.l||0)+(r.d||0)};};
 const PSP={
- coffee:{n:"\"Mon Kafae\" mountain coffee",ic:"☕",wins:2,pay:2500,gain:["Her morale +2 every week"],cost:["Three losses in a row and they pull out"],wk:(G,f)=>{f.morale=clamp(f.morale+2,0,100);},ok:(G,f)=>!(f.form||[]).slice(0,3).every(x=>x==="L")||(f.form||[]).length<3},
+ coffee:{n:"\"Mon Kafae\" mountain coffee",ic:"☕",wins:2,pay:2500,gain:["Her morale +2 every week"],need:0,cost:["Three losses in a row and they pull out"],wk:(G,f)=>{f.morale=clamp(f.morale+2,0,100);},ok:(G,f)=>!(f.form||[]).slice(0,3).every(x=>x==="L")||(f.form||[]).length<3},
  food:{n:"\"Khuang Mueang\" Northern Thai restaurant",ic:"🍲",wins:1,pay:0,goods:1,gain:["Goods: her fatigue −3 every week"],cost:["No money"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue-3,0,100);},ok:()=>true},
- oil:{n:"\"Mae Ping\" herbal boxing oil",ic:"🧴",wins:2,pay:0,goods:1,gain:["Goods: injuries heal faster"],cost:["No money","Must fight every 4 weeks"],wk:(G,f)=>{if(f.injury>1&&Math.random()<.35)f.injury--;},ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1},
+ oil:{n:"\"Mae Ping\" herbal boxing oil",ic:"🧴",wins:2,pay:0,goods:1,gain:["Goods: injuries heal faster"],need:1,cost:["No money","Must fight every 4 weeks"],wk:(G,f)=>{if(f.injury>1&&Math.random()<.35)f.injury--;},ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1},
  salon:{n:"\"Suay Sai Chiang Mai\" beauty salon",ic:"💇",wins:3,pay:0,gain:["฿500 per fight, even a loss","Her morale +3 every fight"],cost:["A photo shoot every 4 weeks, her fatigue +6"],fight:(G,f,n)=>{G.cash+=500*n;f.morale=clamp(f.morale+3*n,0,100);},pd:(G,f)=>{f.fatigue=clamp(f.fatigue+6,0,100);},ok:()=>true},
  longan:{n:"\"Auntie Bua Phan\" longan orchard",ic:"🌳",wins:4,pay:2000,gain:["Camp reputation +0.2 every 4 weeks"],cost:["Helps with the longan harvest every 4 weeks, her fatigue +5"],pd:(G,f)=>{G.rep+=.2;f.fatigue=clamp(f.fatigue+5,0,100);},ok:()=>true},
- gloves:{n:"\"Sak Wiang Boxing\" glove shop",ic:"🥊",wins:5,pay:0,goods:1,gain:["Goods: her training +6%"],cost:["No money","Must fight every 4 weeks or the gear goes back"],ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1,train:.06},
+ gloves:{n:"\"Sak Wiang Boxing\" glove shop",ic:"🥊",wins:5,pay:0,goods:1,gain:["Goods: her training +6%"],need:1,cost:["No money","Must fight every 4 weeks or the gear goes back"],ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1,train:.06},
  moto:{n:"\"Wiang Ping Motors\" showroom",ic:"🏍️",wins:8,pay:0,gain:["฿1,500 per win","Another ฿1,500 for a KO win"],cost:["Each loss, her morale −4"],win:(G,f,n)=>{G.cash+=1500*n;},lose:(G,f,n)=>{f.morale=clamp(f.morale-4*n,0,100);},ok:()=>true},
- condo:{n:"\"Rim Ping Residence\" condo",ic:"🏙️",wins:12,pay:6000,gain:["The most money among personal sponsors"],cost:["Must win at least 1 fight every 4 weeks","Launch events, her fatigue +2 every week"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue+2,0,100);},ok:(G,f,d)=>fRec(f).w-(d.w0||0)>=1}};
+ condo:{n:"\"Rim Ping Residence\" condo",ic:"🏙️",wins:12,pay:6000,gain:["The most money among personal sponsors"],need:0,cost:["Must win at least 1 fight every 4 weeks","Launch events, her fatigue +2 every week"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue+2,0,100);},ok:(G,f,d)=>fRec(f).w-(d.w0||0)>=1}};
 const pspOf=(G,f)=>(spbState(G).pd||{})[f.id];
 const pspOn=(G,f)=>!!pspOffer(G,f);
 /* who comes knocking: real wins open the door (2+), then belts and camp fame move a fighter up the shop list without paying more */
@@ -24458,8 +24426,8 @@ function pspWeek(G){const S=spbState(G),P=S.pd||{},now=gameWeek(G);
     if(nn>0&&D.fight)D.fight(G,f,nn);if(nw>0&&D.win){D.win(G,f,nw);if(d.k==="moto"){const ko=(f.form||[]).slice(0,nw).length&&(G.cal||[]).filter(c=>c.a===id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length-(d.ko||0);if(ko>0){G.cash+=1500*ko;}d.ko=(G.cal||[]).filter(c=>c.a===id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length;}}
     if(nl>0&&D.lose)D.lose(G,f,nl);d.w=r.w;d.n=r.n;
     if(now-d.abs>=4){d.abs=now;if(D.ok(G,f,d)){if(D.pay){G.cash+=D.pay;G.log.push(`${D.ic} ${D.n} (sponsor of ${f.name}) paid ฿${D.pay.toLocaleString()}`);}if(D.pd)D.pd(G,f,d);d.miss=0;}
-      else{d.miss=(d.miss||0)+1;G.log.push(`${D.ic} ${D.n} (sponsor of ${f.name}) is unhappy: ${D.cost[D.cost.length-1]}`);if(d.miss>=2){delete P[id];add(G,id,"morale",-5);G.log.push(`${D.ic} ${D.n} pulled out of its deal with ${f.name}`);}
-        else if(typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,title:`Warning: a sponsor of ${f.name} unhappy`,who:f.id,body:`This time the condition wasn't met: "${D.cost[D.cost.length-1]}". If it isn't met next time, we'll cancel our contract with ${f.name}`});}
+      else{d.miss=(d.miss||0)+1;G.log.push(`${D.ic} ${D.n} (sponsor of ${f.name}) is unhappy: ${spNeed(D)}`);if(d.miss>=2){delete P[id];add(G,id,"morale",-5);G.log.push(`${D.ic} ${D.n} pulled out of its deal with ${f.name}`);}
+        else if(typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,sg:d.k,title:`Warning: a sponsor of ${f.name} unhappy`,who:f.id,body:`Not done this time: ${spNeed(D)} If it is still not done next time, we will end the deal with ${f.name}`});}
       d.n0=r.n;d.w0=r.w;}
     if(P[id]&&now>=d.end)pspEnd(G,f,d);}}
 /* the contract is up: a sponsor happy with her asks to stay, in the same letter as the other shops; one that is not says goodbye. The letter comes the same week */
@@ -24472,7 +24440,7 @@ function pspLetter(G,f,o={}){const L=pspOffers(G,f,o.keep).filter(k=>k!==o.left)
       `${(f.belts||0)>0?`We saw ${f.name} with a belt now.`:`The name ${f.name} is on everyone's lips now.`} ${L.length>1?"Read each shop's terms first, she can sign with only one":PSP_WHY[L[0]]||""}`});}
 const pspOpenLetter=f=>(G.mail||[]).find(m=>m.kind==="spb"&&m.psp===f.id&&!m.done&&!m.expired);
 const pspPay=D=>D.pay?`฿${D.pay.toLocaleString()} every 4 weeks`:D.goods?"Goods instead of money":"Paid per fight";
-const pspTerms=D=>`<ul class="pspt">${D.gain.map(x=>`<li class="g">${x}</li>`).join("")}${D.cost.map(x=>`<li class="c">${x}</li>`).join("")}</ul>`;
+const pspTerms=D=>`<ul class="pspt">${D.gain.map(x=>`<li class="g">${x}</li>`).join("")}${D.cost.map((x,i)=>i===D.need?`<li class="n"><b>To do</b> ${x.replace(/^ต้อง/,"")}</li>`:`<li class="c">${x}</li>`).join("")}</ul>`;
 function pspLetterHTML(m){const f=G.F[m.who];if(!f)return "";
   const sad=m.sad&&!m.sadSeen?`<button class="btn pspsad" data-act="pspsad" data-v="${m.id}">${faceImg(f,"sm")}<span>Go to ${esc(f.name)}</span></button>`:"";
   if(m.done)return `<p class="meta center">${m.signed?`Signed with ${esc(PSP[m.signed].n)}`:m.opts&&m.opts.length?"Signed with no one":""}</p>${sad}`;
@@ -24482,10 +24450,10 @@ function pspLetterHTML(m){const f=G.F[m.who];if(!f)return "";
 const pspShort=D=>(D.n.match(/"(.+?)"/)||[0,D.n])[1];
 function pspChip(f){if(!G||G.casual||!G.spb)return "";const d=pspOf(G,f);return d&&PSP[d.k]?`<span class="pspchip">Sponsor: ${esc(pspShort(PSP[d.k]))}</span>`:"";}
 function pspFold(f){if(!G||G.casual)return "";const d=pspOf(G,f),D=d&&PSP[d.k],m=pspOpenLetter(f),left=D&&d.end!=null?Math.max(0,d.end-gameWeek(G)):null;
-  return `<details class="pfold" name="pf"><summary>Own sponsor <small>${D?esc(pspShort(D)):m?`Waiting for an answer: ${m.opts.length} shop`:"none yet"}</small></summary>${D?`<div class="pspo in"><div class="pspo-h"><b>${esc(D.n)}</b><span class="pill ${D.ok(G,f,d)?"green":"gold"}">${D.ok(G,f,d)?"Condition met":"Not met yet this round"}</span></div><em>${pspPay(D)}${left!=null?` · ${left} weeks`:""}</em>${pspTerms(D)}<button class="btn sm ghost" data-act="pspdrop" data-v="${f.id}">End the contract</button></div>`
+  return `<details class="pfold" name="pf"><summary>Own sponsor <small>${D?esc(pspShort(D)):m?`Waiting for an answer: ${m.opts.length} shop`:"none yet"}</small></summary>${D?`<div class="pspo in"><div class="pspo-h"><b>${esc(D.n)}</b></div><em>${pspPay(D)}${left!=null?` · ${left} weeks`:""}</em>${pspTerms(D)}${spgRow(spgOwn(G,f,d))}<button class="btn sm ghost" data-act="pspdrop" data-v="${f.id}">End the contract</button></div>`
     :m?`<button class="btn gold pspgo" data-act="mopen" data-v="${m.id}">Read the offers in the letter</button>`:`<p class="meta">After 2 wins shops send offers by letter. The higher her rating, the more to choose from</p>`}</details>`;}
 function pspSectionHTML(){const P=spbState(G).pd||{},R=roster(G).filter(f=>f.camp==="player");if(!R.length)return "";
-  return `<h4 class="agh"><span>👤 Fighters' own sponsors</span></h4><div class="pspw">${R.map(f=>{const d=P[f.id],D=d&&PSP[d.k],m=D?null:pspOpenLetter(f);return `<div>${faceImg(f,"sm")}<b>${esc(f.name)}</b><span>${D?`${esc(pspShort(D))} · ${Math.max(0,(d.end==null?PSP_TERM:d.end-gameWeek(G)))} weeks`:m?`Waiting for an answer: ${m.opts.length} shop`:"none yet"}</span>${m?`<button class="btn sm gold" data-act="mopen" data-v="${m.id}">Read the letter</button>`:""}</div>`;}).join("")}</div><p class="meta">New offers come by letter</p>`;}
+  return `<h4 class="agh"><span>👤 Fighters' own sponsors</span></h4><div class="pspw">${R.map(f=>{const d=P[f.id],D=d&&PSP[d.k],m=D?null:pspOpenLetter(f);return `<div>${faceImg(f,"sm")}<b>${esc(f.name)}</b><span>${D?`${esc(pspShort(D))} · ${spgBad(spgOwn(G,f,d))?`<b class="spgw">${spgOwn(G,f,d).s}</b>`:`${Math.max(0,(d.end==null?PSP_TERM:d.end-gameWeek(G)))} weeks`}`:m?`Waiting for an answer: ${m.opts.length} shop`:"none yet"}</span>${m?`<button class="btn sm gold" data-act="mopen" data-v="${m.id}">Read the letter</button>`:""}</div>`;}).join("")}</div><p class="meta">New offers come by letter</p>`;}
 Object.assign(ACT,{pspsign:d=>{const f=G.F[d.v];if(!f)return;const S=spbState(G);S.pd=S.pd||{};if(S.pd[f.id])return;const m=(G.mail||[]).find(x=>x.id===d.id),k=d.k;if(!PSP[k]||!m||m.done||m.psp!==f.id||!(m.opts||[]).includes(k))return;m.done=true;m.signed=k;const r=fRec(f);
     S.pd[f.id]={k,end:gameWeek(G)+PSP_TERM,cw:r.w,cn:r.n,abs:gameWeek(G),w:r.w,n:r.n,n0:r.n,w0:r.w,ko:(G.cal||[]).filter(c=>c.a===f.id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length};add(G,f.id,"morale",4);save();toast(`${f.name} now has a personal sponsor`);render();},
   pspdrop:d=>{const S=spbState(G);if(S.pd&&S.pd[d.v]){delete S.pd[d.v];add(G,d.v,"morale",-3);(S.mL=S.mL||{})[d.v]=gameWeek(G);save();toast("Contract cancelled");render();}},
@@ -24549,9 +24517,9 @@ const PSP_SAD={
       {n:"coach",t:"Bigger money, bigger conditions. Read the orange line before you sign, every time. …I signed one without reading once. Don't ask."}],()=>{_o.apply(this,[]);},{bg:"camp",look:"casual"});return;}
   return _o.apply(this,arguments);};}
 {const _pw=pspWeek;pspWeek=function(G){const before=Object.assign({},(spbState(G).pd)||{});const r=_pw.apply(this,arguments);const after=spbState(G).pd||{};
-  for(const id of Object.keys(before))if(!after[id]&&G.F[id]&&PSP[before[id].k]&&(before[id].miss||0)>=2&&typeof addMail==="function"){const D=PSP[before[id].k];spbState(G).mL=Object.assign(spbState(G).mL||{},{[id]:gameWeek(G)});addMail(G,{kind:"spb",who:id,sad:id,from:D.n,title:`Deal ended with ${G.F[id].name}`,body:`Missed the condition "${D.cost[D.cost.length-1]}" twice in a row. We're ending the deal. Let's talk again when results pick up.`});}return r;};}
+  for(const id of Object.keys(before))if(!after[id]&&G.F[id]&&PSP[before[id].k]&&(before[id].miss||0)>=2&&typeof addMail==="function"){const D=PSP[before[id].k];spbState(G).mL=Object.assign(spbState(G).mL||{},{[id]:gameWeek(G)});addMail(G,{kind:"spb",who:id,sad:id,from:D.n,title:`Deal ended with ${G.F[id].name}`,body:`Not done two times in a row: ${spNeed(D)} We are ending the deal. Let us talk again when results are better`});}return r;};}
 {const _bw=spbWeek;spbWeek=function(G){const before=((G.spb&&G.spb.deals)||[]).slice();const r=_bw.apply(this,arguments);const after=(G.spb&&G.spb.deals)||[];
-  for(const d of before)if(!after.includes(d)&&SPB[d.k]&&d.miss>=2&&typeof addMail==="function")addMail(G,{kind:"spb",from:SPB[d.k].n,title:"Camp sponsor pulled out",body:`Missed the condition "${SPB[d.k].cost[0]}" twice in a row. We're ending our deal for this season. The camp sponsor slot is free for a new partner.`});return r;};}
+  for(const d of before)if(!after.includes(d)&&SPB[d.k]&&d.miss>=2&&typeof addMail==="function")addMail(G,{kind:"spb",from:SPB[d.k].n,title:"Camp sponsor pulled out",body:`Not done two times in a row: ${spNeed(SPB[d.k])} We are ending the deal for this season. The camp sponsor slot is free for somebody new`});return r;};}
 
 /* v1.91.499 cognitive-load pass (Man: "ถ้ามาเยอะเกินคนเล่นจะมึน")
    · a big-fight week stays about the fight: errands, quizzes and escaped animals wait one week (their deadlines move with them)
@@ -25109,10 +25077,6 @@ function qqFinish(D){const p=casPick(G),wk=D.qq,Q=QQ[wk];D.done=true;D.paid=true
   if(lv===3)recordHonor(G,"local",p,D.div,wk,null,Q.n,runner);
   save();}
 function qqBracketHTML(){const D=G.dm,Q=QQ[D.qq],p=casPick(G),nm=id=>id&&G.F[id]?esc(G.F[id].name):"…";
-  const cell=(id,r)=>{if(!id||!G.F[id])return `<div class="dmc tbd">…</div>`;const won=(D.w[r]||[]).includes(id),lost=r<3&&D.w[r]&&D.w[r].length*2>((r===0?D.slots:D.w[r-1]).indexOf(id))&&!won;
-    return `<div class="dmc ${id===p?"mine":""} ${won?"won":""} ${lost?"lost":""}">${G.F[id].canon?`<img src="${faceSrc(id,"happy")}" alt="">`:""}<b>${nm(id)}</b><small>#${D.slots.indexOf(id)>=0?[1,8,4,5,2,7,3,6][D.slots.indexOf(id)]:"–"}</small></div>`;};
-  const col=(L,r,title)=>`<div class="dmcol"><h4>${title}</h4>${Array.from({length:L.length/2},(_,i)=>`<div class="dmm">${cell(L[i*2],r)}${cell(L[i*2+1],r)}</div>`).join("")}</div>`;
-  const pad=(L,n)=>[...L.slice(0,n),...Array(Math.max(0,n-L.length)).fill(null)];
   const nx=dmNextMatch();let foot="";
   const through=D.w[0].includes(p),out=D.out[p]!=null||(D.done&&!through);
   if(D.done){const lab=["out in the first round","through · out in the semi-final","through · runner-up","won the qualifier!"][D.best];
@@ -25120,8 +25084,7 @@ function qqBracketHTML(){const D=G.dm,Q=QQ[D.qq],p=casPick(G),nm=id=>id&&G.F[id]
   else if(nx){const a=nx[0]===p?nx[0]:nx[1],b=nx[0]===p?nx[1]:nx[0];
     foot=`<button class="btn primary big" data-act="dmgo" data-id="${a}" data-v="${b}">Fight! ${nm(a)} vs ${nm(b)} ▸</button><p class="meta center">${["Last 8 · win this bout = through","Semi-final · another win pays and earns a better seed","Final of the qualifier"][D.r]}</p>`;}
   else if(through&&!D.done)foot=`<button class="btn primary big" data-act="qqrest">See the rest ▸</button>`;
-  return `<h2>${Q.n}</h2><p class="meta">8 fighters from the division, knockout, all this week · win the first bout = through · ${esc(G.F[p].name)} is seed ${D.seed}</p>
-   <div class="dmb">${col(D.slots,0,"Last 8")}${col(pad(D.w[0],4),1,"Last 4")}${col(pad(D.w[1],2),2,"Final")}<div class="dmcol"><h4>Champ</h4><div class="dmm">${D.w[2][0]?cell(D.w[2][0],3):'<div class="dmc tbd">?</div>'}</div></div></div>${foot}`;}
+  return brkHTML(D,{k:"qq",title:Q.n,sub:`8 in the division, one loss and out · ${esc(G.F[p].name)} is seed ${D.seed}`,bg:"bg_hall.webp",mine:id=>id===p,foot});}
 {const _ew=ACT.endweek;ACT.endweek=function(...a){if(qqDue(G)){ACT.qqopen();return;}return _ew.apply(this,a);};}
 Object.assign(ACT,{
   qqopen:()=>{if(!qqDue(G))return;if(!(G.dm&&G.dm.qq===G.week)){const p=casPick(G);G.dm=qqBuild(G);save();
@@ -34107,6 +34070,21 @@ document.addEventListener("click",e=>{const cv=e.target&&e.target.closest&&e.tar
  const n=performance.now();if(NF_TAP.length>7)NF_TAP.shift();NF_TAP.push({t:n,x,y:Math.max(10,Math.min(44,y)),d:(Math.random()-.5)*8,r:19+Math.random()*9,k:NF_K[Math.floor(Math.random()*NF_K.length)],c:NF_C[Math.floor(Math.random()*NF_C.length)],c2:"#ffffff"});nfSeen=n;
  AU.resume();AU.sfx("hypop");if(typeof buzz==="function")buzz(8);if(!nfTap1){nfTap1=1;try{MTM_STATS.track("nyfw_tap",{day:nfOn()});}catch(x2){}}if(typeof startLoops==="function"&&ffCalm())startLoops();},true);
 let nfTap1=0;
+/* v1.91.622 (Man, 31 Dec 12:40: "when the fireworks over the camp spell Muay Thai Moe, everybody wishes each other a happy New Year"): as the three words stand in the sky the whole yard calls it out,
+   one after the other from left to right, and hops. Until the middle of January; after that they only cheer, as before */
+const NF_HNY={kati:"Happy New Yeeear!",mali:"Happy New Year~",rin:"Happy New Year",ploy:"…Happy New Year.",fah:"Happy New Year! Yay!",c:"Happy New Year, all!",s:"Happy New Year!",me:"Happy New Year!",d:"Woof!"},NF_HMS=4300;
+/* how long the name has been up, or -1 */
+function nfWishE(t){if(!nfOn()||nfOn()>15||!nfLive()||typeof ffCalm==="function"&&ffCalm())return -1;const k=nfNow;if(k<=.3)return -1;const n=Math.floor(t/230);for(let i=5;i<26;i++){const m=n-i,w=((m%144)+144)%144;if(w===4||k>=1&&w===76){const e=t-m*230-1300;return e>=0&&e<NF_HMS?e:-1;}}return -1;}
+function nfWish(ctx,t,S,P,POS){const e=nfWishE(t);if(e<0)return false;const L=[],add=(k,at,tx)=>{if(at&&isFinite(at[0])&&isFinite(at[1])&&at[0]>4&&at[0]<316)L.push({k,x:at[0],y:at[1],tx});};
+ for(const k in POS){const v=POS[k];if(k==="s"){(v||[]).slice(0,2).forEach((q,i)=>add("s"+i,q,i?"Happy New Year!":NF_HNY.s));continue;}if(!(k==="c"||k==="me"||k==="d"||G.F[k])||!Array.isArray(v))continue;add(k,v,NF_HNY[k]||"Happy New Year!");}
+ if(L.length<2)return false;L.sort((a,b)=>a.x-b.x);ctx.save();ctx.font=`700 ${7*S}px "Chakra Petch","IBM Plex Sans Thai",sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
+ /* those in front speak from just over their heads; whoever would cover them speaks a line higher */
+ const B=[];L.forEach((q,i)=>{q.d=i*190;q.w=Math.min(96,ctx.measureText(typeof val==="function"?val(q.tx):q.tx).width/S+8);});
+ [...L].sort((a,b)=>b.y-a.y).forEach(q=>{let x=Math.max(2,Math.min(318-q.w,q.x-q.w/2)),y=q.y-13;for(let n=0;n<9&&B.some(b=>x<b.x+b.w+1&&x+q.w+1>b.x&&y<b.y+12&&y+12>b.y);n++)y-=4;if(y<58)return;B.push({x,y,w:q.w,q});});
+ for(const b of B){const u=(e-b.q.d)/130;if(u<=0||e>NF_HMS-260&&e>NF_HMS-260+b.q.d*.1)continue;const k=Math.min(1,u),o=u<1?(1-k)*3:0;ctx.globalAlpha=k;P(b.x-.5,b.y-.5+o,b.w+1,11.5,"#1b1230");P(b.x,b.y+o,b.w,10.5,"#fff7d6");P(Math.max(b.x+3,Math.min(b.x+b.w-5,b.q.x-1)),b.y+10.5+o,2,2,"#fff7d6");ctx.fillStyle="#6b1230";ctx.fillText(b.q.tx,(b.x+b.w/2)*S,(b.y+5.6+o)*S,(b.w-3)*S);}
+ ctx.restore();return true;}
+{const _t=campTalk;campTalk=function(ctx,G,t,S,P,POS,mood){return mood==="night"&&!(typeof window!=="undefined"&&window.__campTalk===false)&&nfWish(ctx,t,S,P,POS)?true:_t.apply(this,arguments);};}
+{const _h=nfHop;nfHop=function(id,t){const e=nfWishE(t);if(e<0)return _h.apply(this,arguments);const q=CAMP_FB[id];if(q&&!(q.act==="sky"&&q.here))return 0;const k=e-hashStr(id)%500;return k>0&&k<2100?Math.abs(Math.sin(k/700*Math.PI*2))*(id==="ploy"?2.5:6):0;};}
 
 /* ================= v1.91.617 (Man, 31 Dec 2026, 01:09): "on New Year's Day, a recap of everything you have played, fun to look at, in the spirit of Spotify's; and you can open it any time from Settings" =================
    Ten full-screen pages at the most, a tap goes on. Every number is counted from this save (G.ms, G.cal, G.cards, G.honors); a page with nothing to tell is left out, and nothing is guessed.
@@ -34524,29 +34502,29 @@ LEG.reg=function(x,s,t,W,H,k,e,win){const g=x.createLinearGradient(0,0,0,H),a=k*
    A deal with a condition now always says the same four things: what to do, how far we are, when they pay, and a button to the page where it is done.
    Shown on the sponsor board, on her own page, in the warning letters, and by Kru Daeng on the home page when pay day is near and it is not done. Nothing about money, weeks or conditions is changed. */
 const SPG_LEFT=(G,d)=>Math.max(0,(d.abs||0)+4-gameWeek(G)); /* 0 = they pay at the end of this week */
-const spgWhen=n=>n<=0?"จ่ายสิ้นสัปดาห์นี้":`อีก ${n} สัปดาห์ถึงวันจ่าย`;
+const spgWhen=n=>n<=0?"pays at the end of this week":`${n} weeks to pay day`;
 /* t what to do · s the same in a few words · have/of · go: where the button leads */
 function spgCamp(G,d){const D=SPB[d.k];if(!D||D.need==null)return null;const n=spbRec(G).n-(d.n0||0),o={left:SPG_LEFT(G,d),miss:d.miss||0,n:D.n};
-  if(d.k==="energy")return {...o,t:"ทำคลิป ไลฟ์ หรือรับสื่อ 1 ครั้ง",s:"รอคลิปหรือไลฟ์ 1 ครั้ง",have:(G.spMedia||-99)>d.abs?1:0,of:1,go:"media"};
-  if(d.k==="sportswear")return {...o,t:"แต่งค่ายให้สวยถึง 7",s:"รอค่ายสวยถึง 7",have:Math.floor(bty(G)),of:7,go:"decor"};
-  if(d.k==="hotel")return {...o,t:"ไปทริปภาค 1 ครั้ง",s:"รอทริปภาค 1 ครั้ง",have:D.ok(G,d)?1:0,of:1,go:"region"};
-  return {...o,t:"ชกให้ครบ 3 ไฟต์ นับทุกคนในค่าย",s:`ต้องชกอีก ${Math.max(0,3-n)} ไฟต์`,have:n,of:3,go:"fights"};}
+  if(d.k==="energy")return {...o,t:"Make 1 clip, live or press day",s:"wants 1 clip or live",have:(G.spMedia||-99)>d.abs?1:0,of:1,go:"media"};
+  if(d.k==="sportswear")return {...o,t:"Decorate the camp to beauty 7",s:"wants camp beauty 7",have:Math.floor(bty(G)),of:7,go:"decor"};
+  if(d.k==="hotel")return {...o,t:"Go on 1 region trip",s:"wants 1 region trip",have:D.ok(G,d)?1:0,of:1,go:"region"};
+  return {...o,t:"Fight 3 bouts, everybody in the camp counts",s:`still to fight: ${Math.max(0,3-n)} fights`,have:n,of:3,go:"fights"};}
 function spgOwn(G,f,d){const D=PSP[d.k];if(!D||D.need==null)return null;const r=fRec(f),o={left:SPG_LEFT(G,d),miss:d.miss||0,n:D.n,who:f.id};
-  if(d.k==="coffee"){let k=0;for(const x of f.form||[]){if(x!=="L")break;k++;}return k<2?null:{...o,t:`${f.name}แพ้มา ${k} ไฟต์ติด ต้องชนะไฟต์หน้า`,s:"ต้องชนะไฟต์หน้า",have:0,of:1,go:"fights"};}
-  if(d.k==="condo")return {...o,t:`${f.name}ต้องชนะ 1 ไฟต์`,s:"ต้องชนะ 1 ไฟต์",have:r.w-(d.w0||0),of:1,go:"fights"};
-  return {...o,t:`${f.name}ต้องขึ้นชก 1 ไฟต์`,s:"ต้องขึ้นชก 1 ไฟต์",have:r.n-(d.n0||0),of:1,go:"fights"};}
+  if(d.k==="coffee"){let k=0;for(const x of f.form||[]){if(x!=="L")break;k++;}return k<2?null:{...o,t:`${f.name} has lost ${k} in a row and has to win the next bout`,s:"has to win the next bout",have:0,of:1,go:"fights"};}
+  if(d.k==="condo")return {...o,t:`${f.name} has to win 1 bout`,s:"has to win 1 bout",have:r.w-(d.w0||0),of:1,go:"fights"};
+  return {...o,t:`${f.name} has to fight 1 bout`,s:"has to fight 1 bout",have:r.n-(d.n0||0),of:1,go:"fights"};}
 const spgDone=N=>!!N&&N.have>=N.of,spgBad=N=>!!N&&N.have<N.of;
-const SPG_GO={media:"เลือกกิจกรรมค่าย",decor:"ไปแต่งค่าย",region:"ดูทริปภาค",fights:"ไปหาไฟต์"};
+const SPG_GO={media:"Pick an activity",decor:"Decorate the camp",region:"See the trips",fights:"Find a bout"};
 function spgRow(N){if(!N)return "";const ok=spgDone(N),h=Math.max(0,Math.min(N.of,N.have));
-  return `<div class="spgd ${ok?"ok":N.miss||N.left<=1?"hot":""}"><div class="spgd-t"><small>${ok?"ทำครบแล้ว":N.miss?"ครั้งสุดท้ายก่อนถอนสัญญา":"ต้องทำก่อนวันจ่าย"}</small><b>${esc(N.t)}</b></div><b class="spgd-n num">${h}/${N.of}</b><i class="spgd-b"><i style="width:${Math.round(h/N.of*100)}%"></i></i><div class="spgd-f"><em>${spgWhen(N.left)}</em>${ok?"":`<button class="btn sm gold" data-act="spggo" data-v="${N.go}">${SPG_GO[N.go]} ▸</button>`}</div></div>`;}
+  return `<div class="spgd ${ok?"ok":N.miss||N.left<=1?"hot":""}"><div class="spgd-t"><small>${ok?"All done":N.miss?"Last chance before they pull out":"To do before pay day"}</small><b>${esc(N.t)}</b></div><b class="spgd-n num">${h}/${N.of}</b><i class="spgd-b"><i style="width:${Math.round(h/N.of*100)}%"></i></i><div class="spgd-f"><em>${spgWhen(N.left)}</em>${ok?"":`<button class="btn sm gold" data-act="spggo" data-v="${N.go}">${SPG_GO[N.go]} ▸</button>`}</div></div>`;}
 /* every deal of the camp that still wants something, the nearest pay day first */
 function spgOpen(G){if(!G||G.casual||!G.spb)return [];const S=spbState(G),L=(S.deals||[]).map(d=>spgCamp(G,d)),P=S.pd||{};for(const id in P){const f=G.F[id];if(f&&f.camp==="player")L.push(spgOwn(G,f,P[id]));}return L.filter(spgBad).sort((a,b)=>a.left-b.left||b.miss-a.miss);}
 ACT.spggo=d=>{UI.modal=null;const v=d.v;if(v==="media"){UI.tab="home";render();ACT.campacts({});return;}if(v==="decor"){ACT.tab({v:"camp",sub:"decor"});return;}if(v==="region"&&typeof ACT.rgtravel==="function"&&G.region){ACT.rgtravel({});return;}ACT.tab({v:"fights"});};
 /* Kru Daeng says it when there is still time to do it */
-{const _c=coachTips;coachTips=function(){const T=_c.apply(this,arguments);try{const N=spgOpen(G)[0];if(N&&(coachOn()||arguments[0])&&(N.left<=1||N.miss)){const sh=(N.n.match(/"(.+?)"/)||[0,N.n])[1],who=N.who?G.F[N.who].name:"";T.push({p:N.left<=1?8.5:8,s:`สปอนเซอร์${who?`ของ${who}`:sh} ${N.s}`,t:`สปอนเซอร์ ${N.n}${who?` ของ${who}`:""} ${spgWhen(N.left)} ${N.t} ไม่งั้นรอบนี้ไม่จ่าย`,act:{k:"spggo",v:N.go,label:"ไปทำ"}});T.sort((a,b)=>b.p-a.p);}}catch(e){console.warn("sponsor tip",e);}return T;};}
+{const _c=coachTips;coachTips=function(){const T=_c.apply(this,arguments);try{const N=spgOpen(G)[0];if(N&&(coachOn()||arguments[0])&&(N.left<=1||N.miss)){const sh=(N.n.match(/"(.+?)"/)||[0,N.n])[1],who=N.who?G.F[N.who].name:"";T.push({p:N.left<=1?8.5:8,s:`Sponsor · ${who||sh}: ${N.s}`,t:`${N.n}${who?` (${who})`:""}: ${N.t} · ${spgWhen(N.left)}`,act:{k:"spggo",v:N.go,label:"Do it"}});T.sort((a,b)=>b.p-a.p);}}catch(e){console.warn("sponsor tip",e);}return T;};}
 /* a warning letter shows the same line, live; letters sent before this version find their deal by the name of the sender */
 {const _l=letterHTML;letterHTML=function(m){const h=_l.apply(this,arguments);if(!m||m.kind!=="spb"||m.psp||!/^เตือน/.test(m.title||""))return h;const S=spbState(G);let N=null;if(m.who){const d=(S.pd||{})[m.who],f=G.F[m.who];if(d&&f&&PSP[d.k]&&PSP[d.k].n===m.from)N=spgOwn(G,f,d);}else{const d=(S.deals||[]).find(d=>SPB[d.k]&&SPB[d.k].n===m.from);if(d)N=spgCamp(G,d);}
-  if(!N)return h;const b=`<p>${esc(m.body)}</p>`,nb=m.sg?b:`<p>รอบที่แล้วยังทำไม่ครบ ถ้ารอบหน้ายังไม่ครบ เราขอถอนสัญญา</p>`;return h.replace(b,()=>nb+spgRow(N)).replace(/<button class="btn primary" data-act="spopen">[^<]*<\/button>/,"");};}
+  if(!N)return h;const b=`<p>${esc(m.body)}</p>`,nb=m.sg?b:`<p>Last time it was not done. If it is still not done next time, we will pull out</p>`;return h.replace(b,()=>nb+spgRow(N)).replace(/<button class="btn primary" data-act="spopen">[^<]*<\/button>/,"");};}
 {const _t=ACT.tipact;ACT.tipact=function(d){return d.k==="spggo"?ACT.spggo(d):_t.apply(this,arguments);};}
 
 /* ================= v1.91.622 (Man, 31 Dec 2026, 12:22): "make the Death Match page look and move like a real event, with a beautiful effect when someone moves up" =================
@@ -34580,7 +34558,7 @@ function brkHTML(D,o){const w=brkWide(),mine=o.mine||dmMine,rm=JUICE_RM(),key=[o
     const pair=r<3&&nx.length&&r===D.r+1&&i===D.w[D.r].length,hole=`<div class="brk-n r${r} tbd${pair?" vs":""}" style="${st}">${pair?"<b>VS</b>":""}</div>`;
     if(!f)return hole;
     const e=evOf(r,id),lo=lost(id,r),le=lo&&evOf(r+1,L(r)[i^1]),me=mine(id),on=!D.done&&nx.includes(id)&&r===D.r;
-    return (e&&!rm&&r<3?hole:"")+`<div class="brk-n r${r}${me?" me":""}${lo?" out":""}${on?" on":""}${r===3?" champ":""}${e&&!rm?" fly":""}${S.first&&!r?" drop":""}" data-r="${r}" data-i="${i}" style="${st}--c:${brkCol(id)};--ld:${le&&!rm?le.t0:0}ms;--dd:${i*85}ms"><span>${brkFace(f)}</span>${r===0||r===3?`<b>${esc((f.canon?f.name:String(f.name).split(" ")[0])+(id===o.crown?" ♛":""))}</b>`:""}${e&&me&&r<3&&!rm?`<i class="brk-ok" style="--d:${e.t0+e.d}ms">ผ่าน!</i>`:""}</div>`;};
+    return (e&&!rm&&r<3?hole:"")+`<div class="brk-n r${r}${me?" me":""}${lo?" out":""}${on?" on":""}${r===3?" champ":""}${e&&!rm?" fly":""}${S.first&&!r?" drop":""}" data-r="${r}" data-i="${i}" style="${st}--c:${brkCol(id)};--ld:${le&&!rm?le.t0:0}ms;--dd:${i*85}ms"><span>${brkFace(f)}</span>${r===0||r===3?`<b>${esc((f.canon?f.name:String(f.name).split(" ")[0])+(id===o.crown?" ♛":""))}</b>`:""}${e&&me&&r<3&&!rm?`<i class="brk-ok" style="--d:${e.t0+e.d} ms">Through!</i>`:""}</div>`;};
   BRK.next={D,S,ev,end,w,mine,key,nx:nx.slice(),rm,first:S.first&&!rm};setTimeout(brkBind,0);
   return `<h2 class="brk-h">${o.title}</h2><p class="meta brk-m">${o.sub}</p><div class="brk${w?" wide":""}${D.done?" done":""}" data-act="brkskip" style="--bg:url(${ASSET}${o.bg})"><canvas class="brk-c"></canvas>${[0,1,2,3].map(r=>Array.from({length:[8,4,2,1][r]},(_,i)=>node(r,i)).join("")).join("")}<canvas class="brk-c top"></canvas></div><div class="brk-f${end?" wait":""}" style="--d:${Math.max(0,end-250)}ms">${o.foot}</div>`;}
 /* a trophy, 15×17 cells */
@@ -34627,4 +34605,66 @@ function brkPaint(T,ms,t){const {N,X,q,W,H}=T,x=X[0],y=X[1],cw=x.canvas.width,ch
     if(!rm){const k=(t%2600)/2600;if(k<.16){const g=k/.16,sx=cx+8,sy=by+6,z=Math.round(6*Math.sin(g*Math.PI));x.fillStyle="#fff";x.fillRect(sx-z,sy,z*2+1,1);x.fillRect(sx,sy-z,1,z*2+1);}}}
   T.sp=T.sp.filter(s=>{s.m+=dt;if(s.m>=s.l)return false;s.vy+=s.g*dt;s.x+=s.vx*dt+(s.cf?Math.sin(s.m*7+s.vx)*.4:0);s.y+=s.vy*dt;const k=1-s.m/s.l,z=s.cf?2:k>.5?2:1;y.globalAlpha=Math.min(1,k*2);y.fillStyle=s.c;y.fillRect(Math.round(s.x),Math.round(s.y),z,s.cf&&Math.sin(s.m*9)>0?1:z);y.globalAlpha=1;return true;});}
 if(typeof window!=="undefined")window.addEventListener("resize",()=>{if(UI.modal&&UI.modal.type==="dm"&&document.querySelector(".modal .brk")){clearTimeout(BRK.rz);BRK.rz=setTimeout(()=>{if(UI.modal&&UI.modal.type==="dm"&&!UI.fight)render();},160);}});
+
+/* ================= v1.91.622 (Man, 31 Dec 2026, 12:27): "show the outfits and their effects where they are won, moving, so people see what they get and want to do the activity" =================
+   A small ring that plays by itself: the outfit on one of our girls, two blows and a critical with its real effect, then again. It is the ring of the bouts itself (FS) drawn into a small canvas, so what is shown is what they get; no video or GIF to load.
+   One canvas at a time, about 30 pictures a second, never while a bout is open, nothing at all when no such canvas is on the page. A still picture with "reduce motion".
+   opvCv(keys)  the moving picture · ACT.opv  the big one, with the name, the rank and how to win it · a tap on it puts the outfit on somebody else */
+const OPV={cv:null,raf:0,k:0,t0:0,ev:0,lt:0,wait:0,mute:0,box:null};
+const OPV_EV=[[650,"punch"],[1450,"kick"],[2250,"punch"],[3250,"kick",1]],OPV_LEN=5100;
+const opvGirls=k=>Object.values(typeof G!=="undefined"&&G?G.F:{}).filter(f=>f&&f.canon&&f.camp==="player"&&KIT_MASK[f.id]&&(!OUTFITS[k]||!OUTFITS[k].art||LOY_SP.includes(f.id))).map(f=>f.id);
+const opvWho=k=>{const L=opvGirls(k);return L.includes(UI.opw)?UI.opw:L[0]||"kati";};
+/* outfits that can really be won now: the ladder is closed until Grandpa's dream opens */
+const opvCan=k=>!!(OUTFITS[k]&&OUT_LV[k]&&OUT_LV[k]!=="r");
+const opvCv=(keys,cls)=>`<canvas class="opvc${cls?" "+cls:""}" width="960" height="540" data-opv="${[].concat(keys).join()}" aria-hidden="true"></canvas>`;
+/* the rest of a picture that opens the big one: a small play mark on its corner */
+const opvTap=(h,keys,i,sm)=>`<span class="opvt${sm?" sm":""}" role="button" tabindex="0" aria-label="See it in the ring" data-act="opv" data-v="${[].concat(keys).join()}" data-i="${i||0}">${h}<i class="opvp" aria-hidden="true"></i></span>`;
+const opvBtn=(keys,i)=>`<button class="btn sm opvb" data-act="opv" data-v="${[].concat(keys).join()}" data-i="${i||0}"><i class="opvp" aria-hidden="true"></i>In the ring</button>`;
+function opvKick(){if(OPV.raf||typeof document==="undefined"||!document.querySelector("canvas[data-opv]"))return;OPV.raf=requestAnimationFrame(opvStep);}
+function opvStop(){if(OPV.cv&&FS.cv===OPV.cv){FS.cv=FS.ctx=null;FS.A=FS.B=null;FS.fx=[];FS.banner=null;}OPV.cv=null;OPV.mute=0;}
+function opvStart(cv,t){const K=cv.dataset.opv.split(","),k=K[OPV.k%K.length],id=opvWho(k),a=G.F[id]||G.F.kati,fa={...a,outfit:k,camp:"player",injury:0},o=Object.values(G.F).find(f=>f&&f.canon&&f.id!==id&&KIT_MASK[f.id]&&f.id!=="ploy")||G.F.ploy,fb={...o,outfit:null,camp:"player",injury:0};
+  const s=sheetFor(fa),s2=sheetFor(fb),bg=img("bg_hall.webp");if(!s||!(s.width||s.naturalWidth)||s.complete===false||!s2||s2.complete===false||!bg||!bg.complete)return false;
+  FS.init(cv,"bg_hall.webp",fa,fb);OPV.cv=cv;OPV.key=k;OPV.who=id;OPV.t0=t;OPV.ev=0;OPV.lag=OUT_LV[k]==="l"?1500:0;OPV.mute=cv.closest(".opv")?0:1;
+  const n=cv.parentElement&&cv.parentElement.querySelector("[data-opvn]");if(n)n.textContent=OUTFITS[k].name;return true;}
+function opvStep(){OPV.raf=0;const L=document.querySelectorAll("canvas[data-opv]"),cv=L[L.length-1],t=performance.now();
+  if(!cv||typeof G==="undefined"||!G||UI.fight||FS.cv&&FS.cv.isConnected&&FS.cv!==OPV.cv){opvStop();if(cv&&!UI.fight)setTimeout(opvKick,900);return;}
+  OPV.raf=requestAnimationFrame(opvStep);if(document.visibilityState!=="visible"||t-OPV.lt<30)return;OPV.lt=t;
+  try{const calm=typeof ffCalm==="function"&&ffCalm();if(OPV.cv!==cv){opvStop();OPV.k=0;if(!opvStart(cv,t)){return;}}
+   const e=t-OPV.t0;if(calm){if(!cv.__st){cv.__st=1;FS.render(t);}return;}
+   if(e>OPV_LEN+OPV.lag){if(OPV.box)OPV.k=OPV.box.i;else OPV.k++;const c=cv;OPV.cv=null;if(!opvStart(c,t)){OPV.cv=c;OPV.t0=t-OPV_LEN+400;}return;}
+   while(OPV.ev<OPV_EV.length&&e>=OPV_EV[OPV.ev][0]+OPV.lag){const [,w,c]=OPV_EV[OPV.ev++];FS.play({ev:"hit",side:"A",w,crit:c?1:0},t);}
+   FS.render(t);}catch(x){console.warn("outfit preview",x);cancelAnimationFrame(OPV.raf);OPV.raf=0;opvStop();}}
+{const _s=AU.sfx;AU.sfx=function(k){if(OPV.mute&&!UI.fight&&/^(ff|leg|lg)/.test(String(k)))return;return _s.apply(this,arguments);};}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);opvKick();return r;};}
+/* ---------- the big one ---------- */
+function opvPaint(){const B=OPV.box;if(!B)return;const k=B.k[B.i],O=OUTFITS[k],own=outfitOk(G,null,k),n=opvGirls(k).length;
+  B.el.innerHTML=`<div class="opv-in"><button class="opv-x" data-act="opvx" aria-label="Close">✕</button><div class="opv-s"${n>1?' data-act="opvwho" role="button"':""}>${opvCv(k)}${n>1?"<em>Tap to change girl</em>":""}</div>
+   <div class="opv-t">${orTag(k)}<b>${esc(O.name)}</b><small class="${own?"ok":""}">${own?"Yours · wear it on the character page, Outfits tab":esc(O.hint||"")}</small></div>
+   ${B.k.length>1?`<div class="opv-l">${B.k.map((q,i)=>`<button data-act="opvpick" data-v="${i}" aria-pressed="${i===B.i}" aria-label="${esc(OUTFITS[q].name)}">${`<canvas width="112" height="112" data-opt="${q}"></canvas>`}</button>`).join("")}</div>`:""}</div>`;
+  opvThumbs(0);OPV.k=B.i;opvStop();opvKick();}
+/* the small pictures: one still each, tried again until the dye is ready */
+function opvThumbs(n){const B=OPV.box;if(!B)return;let left=0;B.el.querySelectorAll("canvas[data-opt]").forEach(c=>{if(c.__ok)return;const q=c.dataset.opt,f=G.F[opvWho(q)],s=f&&sheetFor({...f,outfit:q,camp:"player"});if(!s||s.complete===false||!(s.width||s.naturalWidth)){left=1;return;}const x=c.getContext("2d");x.clearRect(0,0,112,112);drawFrame(x,s,ROW.guard,0,56,107,106,false);c.__ok=1;});if(left&&n<40)setTimeout(()=>opvThumbs(n+1),150);}
+Object.assign(ACT,{
+ opv:d=>{const k=String(d.v).split(",").filter(q=>OUTFITS[q]);if(!k.length||OPV.box)return;const el=document.createElement("div");el.className="opv";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.dataset.act="opvbg";document.body.appendChild(el);OPV.box={el,k,i:Math.min(k.length-1,+d.i||0)};opvPaint();try{AU.sfx("ui");}catch(e){}if(typeof popT==="function")popT("outfit_preview",{id:k[OPV.box.i],from:UI.modal&&UI.modal.type||UI.tab});},
+ opvx:()=>{const B=OPV.box;if(!B)return;OPV.box=null;opvStop();B.el.remove();OPV.k=0;opvKick();},
+ opvbg:()=>ACT.opvx(),opvnone:()=>{},
+ opvpick:d=>{const B=OPV.box;if(!B)return;B.i=+d.v;opvPaint();},
+ opvwho:()=>{const B=OPV.box;if(!B)return;const L=opvGirls(B.k[B.i]);UI.opw=L[(L.indexOf(opvWho(B.k[B.i]))+1)%L.length];opvPaint();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&OPV.box){e.stopPropagation();ACT.opvx();}},true);
+/* ---------- the places where they are won ---------- */
+/* the two shops: the prize plays in the stage it already had */
+{const o=UPG_MODAL.shop;UPG_MODAL.shop=function(){return o.apply(this,arguments).replace(/(<button class="s2st"[^>]*>)<canvas[^>]*data-outfit="(\w+)"[^>]*><\/canvas>/,(m,b,k)=>opvCan(k)?b+opvCv(k):m);};
+ const w=ACT.s2who;if(w)ACT.s2who=function(){const r=w.apply(this,arguments);UI.opw=s2Who();opvStop();render();return r;};}
+/* friends: the three prizes open the big one; in the popup they play one after the other */
+const OPV_INV=["pal","gang","star"];
+{const o=inviteHTML;inviteHTML=function(){return o.apply(this,arguments).replace(/<canvas[^>]*data-outfit="(pal|gang|star)"[^>]*><\/canvas>/g,(m,k)=>opvTap(m,OPV_INV,OPV_INV.indexOf(k),/width="88"/.test(m)));};}
+{const o=UPG_MODAL.evp;UPG_MODAL.evp=function(){return o.apply(this,arguments).replace(/<div class="evp-p inv"[^>]*>.*?<\/div>/s,`<div class="evp-p opvw" data-act="opv" data-v="${OPV_INV}">${opvCv(OPV_INV)}<b class="opvn" data-opvn></b></div>`).replace(/<\/span><\/div><h2>/,()=>{const k={kid:"dino",cny:"cny",val:"val"}[(UI.modal||{}).k];return `</span>${opvCan(k)?`<button class="opvc2" data-act="opv" data-v="${k}"><i class="opvp" aria-hidden="true"></i>See it in the ring</button>`:""}</div><h2>`;});};}
+/* the seventh New Year present, and the crown of the vote */
+{const o=UPG_MODAL.ny7;UPG_MODAL.ny7=function(){return o.apply(this,arguments).replace(/<li class="hnb ([^"]*big[^"]*)"><span class="hnp">.*?<\/span>/s,(m,c)=>`<li class="hnb ${c} opvw" data-act="opv" data-v="fw">${opvCv("fw")}<i class="opvp" aria-hidden="true"></i>`);};}
+{const o=UPG_MODAL.vote;UPG_MODAL.vote=function(){return o.apply(this,arguments).replace(/<canvas[^>]*data-outfit="cr"[^>]*><\/canvas>/g,m=>opvTap(m,"cr",0,/width="88"/.test(m)));};}
+/* the outfit page: the one she wears, and what a locked one looks like when it is something to go and win */
+{const o=lookTabHTML;lookTabHTML=function(f){const c=f.outfit||"base",H=UI.olockHint;let h=o.apply(this,arguments);if(opvCan(c))h=h.replace(/(<div class="olname">.*?)(<\/div>)/s,(m,a,b)=>a+opvBtn(c)+b);
+  if(H&&H.id===f.id&&opvCan(H.k)&&(!OUTFITS[H.k].art||LOY_SP.includes(f.id)))h=h.replace(/(<div class="olhint px">.*?<\/span>)/s,(m,a)=>a+opvBtn(H.k));return h;};}
+/* the ladder itself is closed since the dream took its place in the special arenas: its two outfits say so instead of naming floors nobody can climb */
+if(typeof drS==="function")for(const k of ["ladder","ladgold"])if(OUTFITS[k])OUTFITS[k].hint="Comes with a new special arena, soon";
 

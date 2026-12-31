@@ -196,21 +196,23 @@ const actTop=()=>{const H=G.actHist||[],C=G.actN||{};return [...new Set([...Obje
    slots: Lv.3 1 · Lv.4 2 · Lv.5 3 · each season 4 offers drawn from 8 sponsors (by reputation) · a deal runs the season and pays every 4 weeks
    if its condition holds; miss twice and the sponsor walks (reputation −1). No real brands. */
 const SPB_SLOTS=[0,0,0,1,2,3];
+/* v1.91.622: of the lines under "what it costs", the one that has to be done before pay day (the letters used to quote the wrong one) */
+const spNeed=D=>D.cost[D.need||0];
 const spbDev=()=>typeof location!=="undefined"&&/spdev/.test(location.hash||"");
 const spbSlots=G=>spbDev()?3:SPB_SLOTS[campLevel(G)]||0;
 const spbRec=G=>roster(G).reduce((a,f)=>{const r=f.rec||{};a.w+=r.w||0;a.n+=(r.w||0)+(r.l||0)+(r.d||0);return a;},{w:0,n:0});
 const SPB={
  khaosoi:{n:"市場前のカオソーイ屋",ic:"🍜",rep:0,pay:1500,cat:"food",gain:["少額だが確実","毎週全員の疲労 −2"],cost:["条件なし"],ok:()=>true,wk:G=>roster(G).forEach(f=>f.fatigue=clamp(f.fatigue-2,0,100))},
  otop:{n:"トンケーオ村の織物",ic:"🧵",rep:0,pay:1000,clean:1,gain:["4週ごとに名声 +0.5","観光客が20%多く払う"],cost:["いちばん少額"],ok:()=>true,pd:G=>{G.rep+=.5;}},
- energy:{n:"ドリンク「鉄の拳」",ic:"⚡",rep:30,pay:4500,cat:"food",gain:["高額"],cost:["4週ごとに動画、ライブ、取材のどれか","ほかの飲食店とは契約できない"],ok:G=>gameWeek(G)-((G.spMedia)||-99)<4},
- sportswear:{n:"スポーツウェア「ランナー・ファイト」",ic:"👕",rep:30,pay:2500,gain:["練習効果 +3%"],cost:["支払日にジムの美しさ7以上"],ok:G=>bty(G)>=7,train:.03},
+ energy:{n:"ドリンク「鉄の拳」",ic:"⚡",rep:30,pay:4500,cat:"food",gain:["高額"],need:0,cost:["4週ごとに動画、ライブ、取材のどれか","ほかの飲食店とは契約できない"],ok:G=>gameWeek(G)-((G.spMedia)||-99)<4},
+ sportswear:{n:"スポーツウェア「ランナー・ファイト」",ic:"👕",rep:30,pay:2500,gain:["練習効果 +3%"],need:0,cost:["支払日にジムの美しさ7以上"],ok:G=>bty(G)>=7,train:.03},
  fuel:{n:"ガソリンスタンド「ヒョウ・オイル」",ic:"⛽",rep:30,pay:2500,gain:["試合ごとに交通費 ฿500"],cost:["4週ごとにCM撮影、全員の疲労 +6"],ok:()=>true,pd:G=>roster(G).forEach(f=>f.fatigue=clamp(f.fatigue+6,0,100)),fight:(G,n)=>{G.cash+=500*n;}},
  gold:{n:"金の店「トーンディー・シーウィエン」",ic:"💰",rep:0,pay:0,gain:["勝利ごとに ฿3,000"],cost:["固定収入なし、負けたら何もなし"],ok:()=>true,win:(G,n)=>{G.cash+=3000*n;}},
- tv:{n:"チャンネル「ムエタイTV」",ic:"📺",rep:45,pay:4000,clean:1,gain:["高額","毎週名声 +0.3"],cost:["4週ごとに3試合以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
+ tv:{n:"チャンネル「ムエタイTV」",ic:"📺",rep:45,pay:4000,clean:1,gain:["高額","毎週名声 +0.3"],need:0,cost:["4週ごとに3試合以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
  helmet:{n:"金ヘルメット・グループ",ic:"⛑️",rep:0,pay:7000,dirty:1,gain:["いちばん高額"],cost:["4週ごとに名声 −1","4週ごとに全員の信頼 −1","クリーンなスポンサーは声をかけてこない"],ok:()=>true,pd:G=>{G.rep=Math.max(0,G.rep-1);roster(G).forEach(f=>add(G,f.id,"trust",-1));}},
  /* v1.91.596: they come with the fame steps of Arc 4 (t = the step, REP_TIERS) */
- hotel:{n:"ホテル「四地方の宿」",ic:"🏨",rep:110,t:5,pay:3000,gain:["地方遠征の宿泊が毎晩無料"],cost:["4週ごとに地方遠征が必要"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
- clinic:{n:"スポーツ病院「ウィアンウェート」",ic:"🩹",rep:140,t:6,pay:4000,gain:["全員のケガの治りが早くなる"],cost:["4週ごとに3試合以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
+ hotel:{n:"ホテル「四地方の宿」",ic:"🏨",rep:110,t:5,pay:3000,gain:["地方遠征の宿泊が毎晩無料"],need:0,cost:["4週ごとに地方遠征が必要"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
+ clinic:{n:"スポーツ病院「ウィアンウェート」",ic:"🩹",rep:140,t:6,pay:4000,gain:["全員のケガの治りが早くなる"],need:0,cost:["4週ごとに3試合以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
 const spbState=G=>{const S=G.spb=G.spb||{};if(S.season!==(G.season||1)){S.season=G.season||1;S.deals=(S.deals||[]).filter(d=>d.keep);S.offers=null;}return S;};
 const spbHas=(G,k)=>(spbState(G).deals||[]).some(d=>d.k===k);
 function spbBlocked(G,k){const D=SPB[k],deals=spbState(G).deals||[];if(D.clean&&deals.some(d=>SPB[d.k]&&SPB[d.k].dirty))return "金ヘルメットと関わらない";if(D.dirty&&deals.some(d=>SPB[d.k]&&SPB[d.k].clean))return "クリーンなスポンサーが承知しない";
@@ -222,12 +224,12 @@ function spbWeek(G){if(!G||G.casual||!G.spb)return;const S=spbState(G),now=gameW
   for(const d of (S.deals||[]).slice()){const D=SPB[d.k];if(!D)continue;if(D.wk)D.wk(G,d);
     const nw=rec.w-(d.w||0),nn=rec.n-(d.nAll||0);if(nw>0&&D.win)D.win(G,nw);if(nn>0&&D.fight)D.fight(G,nn);d.w=rec.w;d.nAll=rec.n;
     if(now-d.abs>=4){d.abs=now;if(D.ok(G,d)){const c=D.pay*4;if(c){G.cash+=c;G.log.push(`${D.ic} ${D.n} 支払い ฿${c.toLocaleString()}`);}if(D.pd)D.pd(G,d);d.miss=0;}
-      else{d.miss=(d.miss||0)+1;if(D.pd&&D.dirty)D.pd(G,d);G.log.push(`${D.ic} ${D.n} 今回は支払いなし：${D.cost[0]}`);if(d.miss===1&&typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,title:"注意：まだスポンサーの条件を満たしていない",body:`今回はまだ条件を満たしていないので支払いはしません「${D.cost[0]}」次回も満たしていなければ、契約を打ち切らせていただきます`});if(d.miss>=2){S.deals=S.deals.filter(x=>x!==d);G.rep=Math.max(0,G.rep-1);G.log.push(`${D.ic} ${D.n} が契約を打ち切った。名声 −1`);}}
+      else{d.miss=(d.miss||0)+1;if(D.pd&&D.dirty)D.pd(G,d);G.log.push(`${D.ic} ${D.n} 今回は支払いなし：${spNeed(D)}`);if(d.miss===1&&typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,sg:d.k,title:"注意：まだスポンサーの条件を満たしていない",body:`今回はお支払いできません。未達成の条件: ${spNeed(D)} 次回も未達成なら契約を終了します`});if(d.miss>=2){S.deals=S.deals.filter(x=>x!==d);G.rep=Math.max(0,G.rep-1);G.log.push(`${D.ic} ${D.n} が契約を打ち切った。名声 −1`);}}
       d.n0=rec.n;}}}
 function spbCard(G,k,mode){const D=SPB[k],S=spbState(G),deal=(S.deals||[]).find(d=>d.k===k),bl=deal?"":spbBlocked(G,k),full=(S.deals||[]).length>=spbSlots(G);
-  const st=deal?(D.ok(G,deal)?`<span class="spst ok">✓ 条件クリア</span>`:`<span class="spst no">⚠ 未達成</span>`):"";
+  const st="";
   return `<div class="spb px ${deal?"on":""} ${D.dirty?"dirty":""}"><div class="spbh"><i>${D.ic}</i><b>${D.n}</b>${D.pay?`<span class="num pos">฿${(D.pay*4).toLocaleString()}<small>/4週</small></span>`:""}</div>
-   <div class="gchips">${D.gain.map(x=>`<span class="gchip spg">+ ${x}</span>`).join("")}${D.cost.map(x=>`<span class="gchip spc">− ${x}</span>`).join("")}</div>
+   <div class="gchips">${D.gain.map(x=>`<span class="gchip spg">+ ${x}</span>`).join("")}${D.cost.map((x,i)=>i===D.need?`<span class="gchip spn">やること: ${x.replace(/^ต้อง/,"")}</span>`:`<span class="gchip spc">− ${x}</span>`).join("")}</div>${deal?spgRow(spgCamp(G,deal)):""}
    <div class="spbf">${st}${deal?`<button class="btn sm ghost" data-act="spbdrop" data-v="${k}">契約を解除</button>`:bl?`<span class="spst no">${bl}</span>`:`<button class="btn sm gold" data-act="spbsign" data-v="${k}" ${full?"disabled":""}>契約する</button>`}</div></div>`;}
 function spbHTML(){const S=spbState(G),sl=spbSlots(G),deals=S.deals||[],offers=spbOffers(G).filter(k=>!deals.some(d=>d.k===k));
   return `<h2>スポンサーボード</h2><div class="ahead"><small>スポンサー枠</small><span class="gdots">${Array.from({length:3},(_,i)=>`<i class="${i<deals.length?"on":i<sl?"":"lk"}"></i>`).join("")}</span><small>${deals.length}/${sl} · 今シーズン</small></div>
@@ -244,7 +246,7 @@ Object.assign(ACT,{spopen:()=>{if(!spbSlots(G))return;UI.modal={type:"sponsor"};
 /* the tourist bonus from the weaving sponsor */
 {const _ca=doCampAction;doCampAction=function(G,k){const c0=G.cash,n=_ca.apply(this,arguments);if(n!=null&&k==="tourist"&&spbHas(G,"otop")){const x=Math.round(Math.max(0,G.cash-c0)*.2/100)*100;if(x){G.cash+=x;return `${n} · トンケーオ村の織物の委託販売 +฿${x.toLocaleString()}`;}}return n;};}
 function spbRowHTML(){if(!G||G.casual)return "";const sl=spbSlots(G);if(!sl)return "";const deals=spbState(G).deals||[];
-  return `<div class="kv-row sprow"><span>🤝 スポンサー ${deals.length}/${sl}${deals.length?` · ${deals.map(d=>SPB[d.k]?SPB[d.k].ic:"").join(" ")}`:""}${deals.some(d=>SPB[d.k]&&!SPB[d.k].ok(G,d))?" · ⚠":""}</span><button class="btn sm gold" data-act="spopen">${deals.length<sl?"スポンサーを選ぶ":"契約を見る"}</button></div>`;}
+  return `<div class="kv-row sprow"><span>🤝 スポンサー ${deals.length}/${sl}${deals.length?` · ${deals.map(d=>SPB[d.k]?SPB[d.k].ic:"").join(" ")}`:""}${deals.some(d=>spgBad(spgCamp(G,d)))?` · <b class="spgw">やることが残っています</b>`:""}</span><button class="btn sm gold" data-act="spopen">${deals.length<sl?"スポンサーを選ぶ":"契約を見る"}</button></div>`;}
 {const _lr=loanRowHTML;loanRowHTML=function(){return spbRowHTML()+_lr.apply(this,arguments);};}
 
 /* ---- v1.91.499 (Man: "สปอนส่วนตัวอยู่ที่ชื่อเสียงนักมวย · ไม่ให้ได้เงินเยอะไป · แต่ละเจ้ามีข้อดีข้อเสียต่างกัน") — personal sponsors ----
@@ -252,14 +254,14 @@ function spbRowHTML(){if(!G||G.casual)return "";const sl=spbSlots(G);if(!sl)retu
    Pays every 4 weeks; break the condition twice and the sponsor walks. They don't take camp slots. */
 const fRec=f=>{const r=f.rec||{};return {w:r.w||0,n:(r.w||0)+(r.l||0)+(r.d||0)};};
 const PSP={
- coffee:{n:"山のカフェ「モーン・カフェ」",ic:"☕",wins:2,pay:2500,gain:["毎週その子の士気 +2"],cost:["3連敗でスポンサー撤退"],wk:(G,f)=>{f.morale=clamp(f.morale+2,0,100);},ok:(G,f)=>!(f.form||[]).slice(0,3).every(x=>x==="L")||(f.form||[]).length<3},
+ coffee:{n:"山のカフェ「モーン・カフェ」",ic:"☕",wins:2,pay:2500,gain:["毎週その子の士気 +2"],need:0,cost:["3連敗でスポンサー撤退"],wk:(G,f)=>{f.morale=clamp(f.morale+2,0,100);},ok:(G,f)=>!(f.form||[]).slice(0,3).every(x=>x==="L")||(f.form||[]).length<3},
  food:{n:"北部料理店「クアン・ムアン」",ic:"🍲",wins:1,pay:0,goods:1,gain:["現物支給：毎週その子の疲労 −3"],cost:["お金なし"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue-3,0,100);},ok:()=>true},
- oil:{n:"ハーブのムエタイオイル「メーピン」",ic:"🧴",wins:2,pay:0,goods:1,gain:["現物支給：ケガの回復が早くなる"],cost:["お金なし","4週ごとに試合に出ること"],wk:(G,f)=>{if(f.injury>1&&Math.random()<.35)f.injury--;},ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1},
+ oil:{n:"ハーブのムエタイオイル「メーピン」",ic:"🧴",wins:2,pay:0,goods:1,gain:["現物支給：ケガの回復が早くなる"],need:1,cost:["お金なし","4週ごとに試合に出ること"],wk:(G,f)=>{if(f.injury>1&&Math.random()<.35)f.injury--;},ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1},
  salon:{n:"美容院「スワイサイ・チェンマイ」",ic:"💇",wins:3,pay:0,gain:["試合に出るたび ฿500、負けてもOK","試合ごとにその子の士気 +3"],cost:["4週ごとにモデル撮影、その子の疲労 +6"],fight:(G,f,n)=>{G.cash+=500*n;f.morale=clamp(f.morale+3*n,0,100);},pd:(G,f)=>{f.fatigue=clamp(f.fatigue+6,0,100);},ok:()=>true},
  longan:{n:"ロンガン農園「ブアパンおばさん」",ic:"🌳",wins:4,pay:2000,gain:["4週ごとにジムの名声 +0.2"],cost:["4週ごとにロンガン収穫の手伝い、その子の疲労 +5"],pd:(G,f)=>{G.rep+=.2;f.fatigue=clamp(f.fatigue+5,0,100);},ok:()=>true},
- gloves:{n:"グローブ店「サックウィエン・ボクシング」",ic:"🥊",wins:5,pay:0,goods:1,gain:["現物支給：その子の練習効果 +6%"],cost:["お金なし","4週ごとに試合に出ること。出なければ品物を回収"],ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1,train:.06},
+ gloves:{n:"グローブ店「サックウィエン・ボクシング」",ic:"🥊",wins:5,pay:0,goods:1,gain:["現物支給：その子の練習効果 +6%"],need:1,cost:["お金なし","4週ごとに試合に出ること。出なければ品物を回収"],ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1,train:.06},
  moto:{n:"ショールーム「ウィエンピン・モーター」",ic:"🏍️",wins:8,pay:0,gain:["勝利ごとに ฿1,500","KO勝ちでさらに ฿1,500"],cost:["負けた試合ごとにその子の士気 −4"],win:(G,f,n)=>{G.cash+=1500*n;},lose:(G,f,n)=>{f.morale=clamp(f.morale-4*n,0,100);},ok:()=>true},
- condo:{n:"コンド「リムピン・レジデンス」",ic:"🏙️",wins:12,pay:6000,gain:["個人スポンサーで最高額"],cost:["4週ごとに最低1勝","発表イベントに出演、毎週その子の疲労 +2"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue+2,0,100);},ok:(G,f,d)=>fRec(f).w-(d.w0||0)>=1}};
+ condo:{n:"コンド「リムピン・レジデンス」",ic:"🏙️",wins:12,pay:6000,gain:["個人スポンサーで最高額"],need:0,cost:["4週ごとに最低1勝","発表イベントに出演、毎週その子の疲労 +2"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue+2,0,100);},ok:(G,f,d)=>fRec(f).w-(d.w0||0)>=1}};
 const pspOf=(G,f)=>(spbState(G).pd||{})[f.id];
 const pspOn=(G,f)=>!!pspOffer(G,f);
 /* who comes knocking: real wins open the door (2+), then belts and camp fame move a fighter up the shop list without paying more */
@@ -278,8 +280,8 @@ function pspWeek(G){const S=spbState(G),P=S.pd||{},now=gameWeek(G);
     if(nn>0&&D.fight)D.fight(G,f,nn);if(nw>0&&D.win){D.win(G,f,nw);if(d.k==="moto"){const ko=(f.form||[]).slice(0,nw).length&&(G.cal||[]).filter(c=>c.a===id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length-(d.ko||0);if(ko>0){G.cash+=1500*ko;}d.ko=(G.cal||[]).filter(c=>c.a===id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length;}}
     if(nl>0&&D.lose)D.lose(G,f,nl);d.w=r.w;d.n=r.n;
     if(now-d.abs>=4){d.abs=now;if(D.ok(G,f,d)){if(D.pay){G.cash+=D.pay;G.log.push(`${D.ic} ${D.n} （スポンサー：${f.name}）支払い ฿${D.pay.toLocaleString()}`);}if(D.pd)D.pd(G,f,d);d.miss=0;}
-      else{d.miss=(d.miss||0)+1;G.log.push(`${D.ic} ${D.n} （スポンサー：${f.name}）不満：${D.cost[D.cost.length-1]}`);if(d.miss>=2){delete P[id];add(G,id,"morale",-5);G.log.push(`${D.ic} ${D.n} が契約を解除：${f.name}`);}
-        else if(typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,title:`注意：${f.name}のスポンサーが不満`,who:f.id,body:`今回はまだ条件を満たしていない「${D.cost[D.cost.length-1]}」次回も満たしていなければ、契約を解除させていただきます：${f.name}`});}
+      else{d.miss=(d.miss||0)+1;G.log.push(`${D.ic} ${D.n} （スポンサー：${f.name}）不満：${spNeed(D)}`);if(d.miss>=2){delete P[id];add(G,id,"morale",-5);G.log.push(`${D.ic} ${D.n} が契約を解除：${f.name}`);}
+        else if(typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,sg:d.k,title:`注意：${f.name}のスポンサーが不満`,who:f.id,body:`今回まだ未達成: ${spNeed(D)} 次回も未達成なら契約を終了します: ${f.name}`});}
       d.n0=r.n;d.w0=r.w;}
     if(P[id]&&now>=d.end)pspEnd(G,f,d);}}
 /* the contract is up: a sponsor happy with her asks to stay, in the same letter as the other shops; one that is not says goodbye. The letter comes the same week */
@@ -292,7 +294,7 @@ function pspLetter(G,f,o={}){const L=pspOffers(G,f,o.keep).filter(k=>k!==o.left)
       `${(f.belts||0)>0?`拝見しました、${f.name}がベルトを巻いたと聞きました。`:` ${f.name}の名前が観客の間で広まっています。`} ${L.length>1?"各店の条件を読んでから選ぼう。契約できるのは1社だけ":PSP_WHY[L[0]]||""}`});}
 const pspOpenLetter=f=>(G.mail||[]).find(m=>m.kind==="spb"&&m.psp===f.id&&!m.done&&!m.expired);
 const pspPay=D=>D.pay?`฿${D.pay.toLocaleString()} / 4週ごと`:D.goods?"お金の代わりに物品":"試合ごとに支払い";
-const pspTerms=D=>`<ul class="pspt">${D.gain.map(x=>`<li class="g">${x}</li>`).join("")}${D.cost.map(x=>`<li class="c">${x}</li>`).join("")}</ul>`;
+const pspTerms=D=>`<ul class="pspt">${D.gain.map(x=>`<li class="g">${x}</li>`).join("")}${D.cost.map((x,i)=>i===D.need?`<li class="n"><b>やること</b> ${x.replace(/^ต้อง/,"")}</li>`:`<li class="c">${x}</li>`).join("")}</ul>`;
 function pspLetterHTML(m){const f=G.F[m.who];if(!f)return "";
   const sad=m.sad&&!m.sadSeen?`<button class="btn pspsad" data-act="pspsad" data-v="${m.id}">${faceImg(f,"sm")}<span>会いに行く：${esc(f.name)}</span></button>`:"";
   if(m.done)return `<p class="meta center">${m.signed?`契約：${esc(PSP[m.signed].n)}に読み込みました`:m.opts&&m.opts.length?"どことも契約しなかった":""}</p>${sad}`;
@@ -302,10 +304,10 @@ function pspLetterHTML(m){const f=G.F[m.who];if(!f)return "";
 const pspShort=D=>(D.n.match(/"(.+?)"/)||[0,D.n])[1];
 function pspChip(f){if(!G||G.casual||!G.spb)return "";const d=pspOf(G,f);return d&&PSP[d.k]?`<span class="pspchip">スポンサー：${esc(pspShort(PSP[d.k]))}</span>`:"";}
 function pspFold(f){if(!G||G.casual)return "";const d=pspOf(G,f),D=d&&PSP[d.k],m=pspOpenLetter(f),left=D&&d.end!=null?Math.max(0,d.end-gameWeek(G)):null;
-  return `<details class="pfold" name="pf"><summary>個人スポンサー <small>${D?esc(pspShort(D)):m?`返事待ち：${m.opts.length} ショップ`:"未所持"}</small></summary>${D?`<div class="pspo in"><div class="pspo-h"><b>${esc(D.n)}</b><span class="pill ${D.ok(G,f,d)?"green":"gold"}">${D.ok(G,f,d)?"条件達成":"今期はまだ未達成"}</span></div><em>${pspPay(D)}${left!=null?` · 残り ${left}週`:""}</em>${pspTerms(D)}<button class="btn sm ghost" data-act="pspdrop" data-v="${f.id}">契約を解除</button></div>`
+  return `<details class="pfold" name="pf"><summary>個人スポンサー <small>${D?esc(pspShort(D)):m?`返事待ち：${m.opts.length} ショップ`:"未所持"}</small></summary>${D?`<div class="pspo in"><div class="pspo-h"><b>${esc(D.n)}</b></div><em>${pspPay(D)}${left!=null?` · 残り ${left}週`:""}</em>${pspTerms(D)}${spgRow(spgOwn(G,f,d))}<button class="btn sm ghost" data-act="pspdrop" data-v="${f.id}">契約を解除</button></div>`
     :m?`<button class="btn gold pspgo" data-act="mopen" data-v="${m.id}">手紙でオファーを読む</button>`:`<p class="meta">2勝すると店から手紙でオファーが届く。レーティングが高いほど選べる店が増える</p>`}</details>`;}
 function pspSectionHTML(){const P=spbState(G).pd||{},R=roster(G).filter(f=>f.camp==="player");if(!R.length)return "";
-  return `<h4 class="agh"><span>👤 選手の個人スポンサー</span></h4><div class="pspw">${R.map(f=>{const d=P[f.id],D=d&&PSP[d.k],m=D?null:pspOpenLetter(f);return `<div>${faceImg(f,"sm")}<b>${esc(f.name)}</b><span>${D?`${esc(pspShort(D))} · 残り ${Math.max(0,(d.end==null?PSP_TERM:d.end-gameWeek(G)))}週`:m?`返事待ち：${m.opts.length} ショップ`:"未所持"}</span>${m?`<button class="btn sm gold" data-act="mopen" data-v="${m.id}">手紙を読む</button>`:""}</div>`;}).join("")}</div><p class="meta">新しいオファーは手紙で届く</p>`;}
+  return `<h4 class="agh"><span>👤 選手の個人スポンサー</span></h4><div class="pspw">${R.map(f=>{const d=P[f.id],D=d&&PSP[d.k],m=D?null:pspOpenLetter(f);return `<div>${faceImg(f,"sm")}<b>${esc(f.name)}</b><span>${D?`${esc(pspShort(D))} · ${spgBad(spgOwn(G,f,d))?`<b class="spgw">${spgOwn(G,f,d).s}</b>`:`残り ${Math.max(0,(d.end==null?PSP_TERM:d.end-gameWeek(G)))}週`}`:m?`返事待ち：${m.opts.length} ショップ`:"未所持"}</span>${m?`<button class="btn sm gold" data-act="mopen" data-v="${m.id}">手紙を読む</button>`:""}</div>`;}).join("")}</div><p class="meta">新しいオファーは手紙で届く</p>`;}
 Object.assign(ACT,{pspsign:d=>{const f=G.F[d.v];if(!f)return;const S=spbState(G);S.pd=S.pd||{};if(S.pd[f.id])return;const m=(G.mail||[]).find(x=>x.id===d.id),k=d.k;if(!PSP[k]||!m||m.done||m.psp!==f.id||!(m.opts||[]).includes(k))return;m.done=true;m.signed=k;const r=fRec(f);
     S.pd[f.id]={k,end:gameWeek(G)+PSP_TERM,cw:r.w,cn:r.n,abs:gameWeek(G),w:r.w,n:r.n,n0:r.n,w0:r.w,ko:(G.cal||[]).filter(c=>c.a===f.id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length};add(G,f.id,"morale",4);save();toast(`${f.name}個人スポンサーがついた`);render();},
   pspdrop:d=>{const S=spbState(G);if(S.pd&&S.pd[d.v]){delete S.pd[d.v];add(G,d.v,"morale",-3);(S.mL=S.mL||{})[d.v]=gameWeek(G);save();toast("契約を解除した");render();}},
@@ -369,9 +371,9 @@ const PSP_SAD={
       {n:"coach",t:"金が多いほど条件も多い。契約する前に必ずオレンジの帯を読め …ワシは一度読まずにサインしたことがある。それ以上聞くな"}],()=>{_o.apply(this,[]);},{bg:"camp",look:"casual"});return;}
   return _o.apply(this,arguments);};}
 {const _pw=pspWeek;pspWeek=function(G){const before=Object.assign({},(spbState(G).pd)||{});const r=_pw.apply(this,arguments);const after=spbState(G).pd||{};
-  for(const id of Object.keys(before))if(!after[id]&&G.F[id]&&PSP[before[id].k]&&(before[id].miss||0)>=2&&typeof addMail==="function"){const D=PSP[before[id].k];spbState(G).mL=Object.assign(spbState(G).mL||{},{[id]:gameWeek(G)});addMail(G,{kind:"spb",who:id,sad:id,from:D.n,title:`契約解除：${G.F[id].name}`,body:`条件未達成「${D.cost[D.cost.length-1]}」が2回続いたため、契約を終了させていただきます。成績が上がったら、またお話ししましょう`});}return r;};}
+  for(const id of Object.keys(before))if(!after[id]&&G.F[id]&&PSP[before[id].k]&&(before[id].miss||0)>=2&&typeof addMail==="function"){const D=PSP[before[id].k];spbState(G).mL=Object.assign(spbState(G).mL||{},{[id]:gameWeek(G)});addMail(G,{kind:"spb",who:id,sad:id,from:D.n,title:`契約解除：${G.F[id].name}`,body:`2回続けて未達成: ${spNeed(D)} 契約はここまでとします。成績が上がったらまた話しましょう`});}return r;};}
 {const _bw=spbWeek;spbWeek=function(G){const before=((G.spb&&G.spb.deals)||[]).slice();const r=_bw.apply(this,arguments);const after=(G.spb&&G.spb.deals)||[];
-  for(const d of before)if(!after.includes(d)&&SPB[d.k]&&d.miss>=2&&typeof addMail==="function")addMail(G,{kind:"spb",from:SPB[d.k].n,title:"ジムのスポンサーが撤退",body:`条件未達成「${SPB[d.k].cost[0]}」が2回続いたため、今シーズンの契約を終了させていただきます。ジムのスポンサー枠が空いたので、新しい相手を選べる`});return r;};}
+  for(const d of before)if(!after.includes(d)&&SPB[d.k]&&d.miss>=2&&typeof addMail==="function")addMail(G,{kind:"spb",from:SPB[d.k].n,title:"ジムのスポンサーが撤退",body:`2回続けて未達成: ${spNeed(SPB[d.k])} 今季の契約はここまでとします。ジムのスポンサー枠が空いたので、新しい相手を選べます`});return r;};}
 
 /* v1.91.499 cognitive-load pass (Man: "ถ้ามาเยอะเกินคนเล่นจะมึน")
    · a big-fight week stays about the fight: errands, quizzes and escaped animals wait one week (their deadlines move with them)

@@ -196,21 +196,23 @@ const actTop=()=>{const H=G.actHist||[],C=G.actN||{};return [...new Set([...Obje
    slots: Lv.3 1 · Lv.4 2 · Lv.5 3 · each season 4 offers drawn from 8 sponsors (by reputation) · a deal runs the season and pays every 4 weeks
    if its condition holds; miss twice and the sponsor walks (reputation −1). No real brands. */
 const SPB_SLOTS=[0,0,0,1,2,3];
+/* v1.91.622: of the lines under "what it costs", the one that has to be done before pay day (the letters used to quote the wrong one) */
+const spNeed=D=>D.cost[D.need||0];
 const spbDev=()=>typeof location!=="undefined"&&/spdev/.test(location.hash||"");
 const spbSlots=G=>spbDev()?3:SPB_SLOTS[campLevel(G)]||0;
 const spbRec=G=>roster(G).reduce((a,f)=>{const r=f.rec||{};a.w+=r.w||0;a.n+=(r.w||0)+(r.l||0)+(r.d||0);return a;},{w:0,n:0});
 const SPB={
  khaosoi:{n:"市场口的咖喱面店",ic:"🍜",rep:0,pay:1500,cat:"food",gain:["金额少但稳定","每周全员疲劳 −2"],cost:["没有条件"],ok:()=>true,wk:G=>roster(G).forEach(f=>f.fatigue=clamp(f.fatigue-2,0,100))},
  otop:{n:"通告村织布",ic:"🧵",rep:0,pay:1000,clean:1,gain:["每4周名望 +0.5","游客多付20%"],cost:["金额最少"],ok:()=>true,pd:G=>{G.rep+=.5;}},
- energy:{n:"能量饮料“铁拳头”",ic:"⚡",rep:30,pay:4500,cat:"food",gain:["金额高"],cost:["每4周要拍影片、直播或受访其中一项","不能和其他餐饮店签约"],ok:G=>gameWeek(G)-((G.spMedia)||-99)<4},
- sportswear:{n:"运动服“Runner Fight”",ic:"👕",rep:30,pay:2500,gain:["训练效果 +3%"],cost:["付款日拳馆美观要7以上"],ok:G=>bty(G)>=7,train:.03},
+ energy:{n:"能量饮料“铁拳头”",ic:"⚡",rep:30,pay:4500,cat:"food",gain:["金额高"],need:0,cost:["每4周要拍影片、直播或受访其中一项","不能和其他餐饮店签约"],ok:G=>gameWeek(G)-((G.spMedia)||-99)<4},
+ sportswear:{n:"运动服“Runner Fight”",ic:"👕",rep:30,pay:2500,gain:["训练效果 +3%"],need:0,cost:["付款日拳馆美观要7以上"],ok:G=>bty(G)>=7,train:.03},
  fuel:{n:"加油站“豹油”",ic:"⛽",rep:30,pay:2500,gain:["每场比赛补贴车费 ฿500"],cost:["每4周拍一次广告，全员疲劳 +6"],ok:()=>true,pd:G=>roster(G).forEach(f=>f.fatigue=clamp(f.fatigue+6,0,100)),fight:(G,n)=>{G.cash+=500*n;}},
  gold:{n:"金店“通迪西维昂”",ic:"💰",rep:0,pay:0,gain:["每赢一场 ฿3,000"],cost:["没有固定收入，输了什么都没有"],ok:()=>true,win:(G,n)=>{G.cash+=3000*n;}},
- tv:{n:"频道“泰拳TV”",ic:"📺",rep:45,pay:4000,clean:1,gain:["金额高","每周名望 +0.3"],cost:["每4周要打3场以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
+ tv:{n:"频道“泰拳TV”",ic:"📺",rep:45,pay:4000,clean:1,gain:["金额高","每周名望 +0.3"],need:0,cost:["每4周要打3场以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
  helmet:{n:"金盔集团",ic:"⛑️",rep:0,pay:7000,dirty:1,gain:["金额最高"],cost:["每4周名望 −1","每4周全员信任 −1","清白的赞助商不会来找你"],ok:()=>true,pd:G=>{G.rep=Math.max(0,G.rep-1);roster(G).forEach(f=>add(G,f.id,"trust",-1));}},
  /* v1.91.596: they come with the fame steps of Arc 4 (t = the step, REP_TIERS) */
- hotel:{n:"酒店“四区之家”",ic:"🏨",rep:110,t:5,pay:3000,gain:["地区行程每晚免费住宿"],cost:["每4周要去一次地区行程"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
- clinic:{n:"运动医院“维昂威”",ic:"🩹",rep:140,t:6,pay:4000,gain:["全馆伤势恢复更快"],cost:["每4周要打3场以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
+ hotel:{n:"酒店“四区之家”",ic:"🏨",rep:110,t:5,pay:3000,gain:["地区行程每晚免费住宿"],need:0,cost:["每4周要去一次地区行程"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
+ clinic:{n:"运动医院“维昂威”",ic:"🩹",rep:140,t:6,pay:4000,gain:["全馆伤势恢复更快"],need:0,cost:["每4周要打3场以上"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
 const spbState=G=>{const S=G.spb=G.spb||{};if(S.season!==(G.season||1)){S.season=G.season||1;S.deals=(S.deals||[]).filter(d=>d.keep);S.offers=null;}return S;};
 const spbHas=(G,k)=>(spbState(G).deals||[]).some(d=>d.k===k);
 function spbBlocked(G,k){const D=SPB[k],deals=spbState(G).deals||[];if(D.clean&&deals.some(d=>SPB[d.k]&&SPB[d.k].dirty))return "不跟金盔扯上关系";if(D.dirty&&deals.some(d=>SPB[d.k]&&SPB[d.k].clean))return "清白的赞助商不同意";
@@ -222,12 +224,12 @@ function spbWeek(G){if(!G||G.casual||!G.spb)return;const S=spbState(G),now=gameW
   for(const d of (S.deals||[]).slice()){const D=SPB[d.k];if(!D)continue;if(D.wk)D.wk(G,d);
     const nw=rec.w-(d.w||0),nn=rec.n-(d.nAll||0);if(nw>0&&D.win)D.win(G,nw);if(nn>0&&D.fight)D.fight(G,nn);d.w=rec.w;d.nAll=rec.n;
     if(now-d.abs>=4){d.abs=now;if(D.ok(G,d)){const c=D.pay*4;if(c){G.cash+=c;G.log.push(`${D.ic} ${D.n} 支付 ฿${c.toLocaleString()}`);}if(D.pd)D.pd(G,d);d.miss=0;}
-      else{d.miss=(d.miss||0)+1;if(D.pd&&D.dirty)D.pd(G,d);G.log.push(`${D.ic} ${D.n} 这次不付款：${D.cost[0]}`);if(d.miss===1&&typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,title:"注意：还没达到赞助商的条件",body:`这次我们先不付款，因为还没达到条件“${D.cost[0]}”。下次再没达到，我们就要解约了`});if(d.miss>=2){S.deals=S.deals.filter(x=>x!==d);G.rep=Math.max(0,G.rep-1);G.log.push(`${D.ic} ${D.n} 解约了，名望 −1`);}}
+      else{d.miss=(d.miss||0)+1;if(D.pd&&D.dirty)D.pd(G,d);G.log.push(`${D.ic} ${D.n} 这次不付款：${spNeed(D)}`);if(d.miss===1&&typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,sg:d.k,title:"注意：还没达到赞助商的条件",body:`本期暂不付款，因为这项没有做到：${spNeed(D)} 下期还没做到的话，我们将撤约`});if(d.miss>=2){S.deals=S.deals.filter(x=>x!==d);G.rep=Math.max(0,G.rep-1);G.log.push(`${D.ic} ${D.n} 解约了，名望 −1`);}}
       d.n0=rec.n;}}}
 function spbCard(G,k,mode){const D=SPB[k],S=spbState(G),deal=(S.deals||[]).find(d=>d.k===k),bl=deal?"":spbBlocked(G,k),full=(S.deals||[]).length>=spbSlots(G);
-  const st=deal?(D.ok(G,deal)?`<span class="spst ok">✓ 达成条件</span>`:`<span class="spst no">⚠ 未达成</span>`):"";
+  const st="";
   return `<div class="spb px ${deal?"on":""} ${D.dirty?"dirty":""}"><div class="spbh"><i>${D.ic}</i><b>${D.n}</b>${D.pay?`<span class="num pos">฿${(D.pay*4).toLocaleString()}<small>/4周</small></span>`:""}</div>
-   <div class="gchips">${D.gain.map(x=>`<span class="gchip spg">+ ${x}</span>`).join("")}${D.cost.map(x=>`<span class="gchip spc">− ${x}</span>`).join("")}</div>
+   <div class="gchips">${D.gain.map(x=>`<span class="gchip spg">+ ${x}</span>`).join("")}${D.cost.map((x,i)=>i===D.need?`<span class="gchip spn">要做：${x.replace(/^ต้อง/,"")}</span>`:`<span class="gchip spc">− ${x}</span>`).join("")}</div>${deal?spgRow(spgCamp(G,deal)):""}
    <div class="spbf">${st}${deal?`<button class="btn sm ghost" data-act="spbdrop" data-v="${k}">解约</button>`:bl?`<span class="spst no">${bl}</span>`:`<button class="btn sm gold" data-act="spbsign" data-v="${k}" ${full?"disabled":""}>签约</button>`}</div></div>`;}
 function spbHTML(){const S=spbState(G),sl=spbSlots(G),deals=S.deals||[],offers=spbOffers(G).filter(k=>!deals.some(d=>d.k===k));
   return `<h2>赞助公告板</h2><div class="ahead"><small>赞助格</small><span class="gdots">${Array.from({length:3},(_,i)=>`<i class="${i<deals.length?"on":i<sl?"":"lk"}"></i>`).join("")}</span><small>${deals.length}/${sl} · 本赛季</small></div>
@@ -244,7 +246,7 @@ Object.assign(ACT,{spopen:()=>{if(!spbSlots(G))return;UI.modal={type:"sponsor"};
 /* the tourist bonus from the weaving sponsor */
 {const _ca=doCampAction;doCampAction=function(G,k){const c0=G.cash,n=_ca.apply(this,arguments);if(n!=null&&k==="tourist"&&spbHas(G,"otop")){const x=Math.round(Math.max(0,G.cash-c0)*.2/100)*100;if(x){G.cash+=x;return `${n} · 通告村织布寄卖，再得 ฿${x.toLocaleString()}`;}}return n;};}
 function spbRowHTML(){if(!G||G.casual)return "";const sl=spbSlots(G);if(!sl)return "";const deals=spbState(G).deals||[];
-  return `<div class="kv-row sprow"><span>🤝 赞助 ${deals.length}/${sl}${deals.length?` · ${deals.map(d=>SPB[d.k]?SPB[d.k].ic:"").join(" ")}`:""}${deals.some(d=>SPB[d.k]&&!SPB[d.k].ok(G,d))?" · ⚠":""}</span><button class="btn sm gold" data-act="spopen">${deals.length<sl?"选择赞助商":"查看合约"}</button></div>`;}
+  return `<div class="kv-row sprow"><span>🤝 赞助 ${deals.length}/${sl}${deals.length?` · ${deals.map(d=>SPB[d.k]?SPB[d.k].ic:"").join(" ")}`:""}${deals.some(d=>spgBad(spgCamp(G,d)))?` · <b class="spgw">还有要做的事</b>`:""}</span><button class="btn sm gold" data-act="spopen">${deals.length<sl?"选择赞助商":"查看合约"}</button></div>`;}
 {const _lr=loanRowHTML;loanRowHTML=function(){return spbRowHTML()+_lr.apply(this,arguments);};}
 
 /* ---- v1.91.499 (Man: "สปอนส่วนตัวอยู่ที่ชื่อเสียงนักมวย · ไม่ให้ได้เงินเยอะไป · แต่ละเจ้ามีข้อดีข้อเสียต่างกัน") — personal sponsors ----
@@ -252,14 +254,14 @@ function spbRowHTML(){if(!G||G.casual)return "";const sl=spbSlots(G);if(!sl)retu
    Pays every 4 weeks; break the condition twice and the sponsor walks. They don't take camp slots. */
 const fRec=f=>{const r=f.rec||{};return {w:r.w||0,n:(r.w||0)+(r.l||0)+(r.d||0)};};
 const PSP={
- coffee:{n:"山上咖啡馆“蒙咖啡”",ic:"☕",wins:2,pay:2500,gain:["每周她的士气 +2"],cost:["三连败就撤回赞助"],wk:(G,f)=>{f.morale=clamp(f.morale+2,0,100);},ok:(G,f)=>!(f.form||[]).slice(0,3).every(x=>x==="L")||(f.form||[]).length<3},
+ coffee:{n:"山上咖啡馆“蒙咖啡”",ic:"☕",wins:2,pay:2500,gain:["每周她的士气 +2"],need:0,cost:["三连败就撤回赞助"],wk:(G,f)=>{f.morale=clamp(f.morale+2,0,100);},ok:(G,f)=>!(f.form||[]).slice(0,3).every(x=>x==="L")||(f.form||[]).length<3},
  food:{n:"北部菜馆“宽芒”",ic:"🍲",wins:1,pay:0,goods:1,gain:["实物支付：每周她的疲劳 −3"],cost:["没有钱"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue-3,0,100);},ok:()=>true},
- oil:{n:"草药泰拳油“湄屏”",ic:"🧴",wins:2,pay:0,goods:1,gain:["实物支付：伤好得更快"],cost:["没有钱","每4周要出赛一次"],wk:(G,f)=>{if(f.injury>1&&Math.random()<.35)f.injury--;},ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1},
+ oil:{n:"草药泰拳油“湄屏”",ic:"🧴",wins:2,pay:0,goods:1,gain:["实物支付：伤好得更快"],need:1,cost:["没有钱","每4周要出赛一次"],wk:(G,f)=>{if(f.injury>1&&Math.random()<.35)f.injury--;},ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1},
  salon:{n:"美发店“靓彩清迈”",ic:"💇",wins:3,pay:0,gain:["每出赛一次 ฿500，输了也有","每场比赛她的士气 +3"],cost:["每4周当一次模特，她的疲劳 +6"],fight:(G,f,n)=>{G.cash+=500*n;f.morale=clamp(f.morale+3*n,0,100);},pd:(G,f)=>{f.fatigue=clamp(f.fatigue+6,0,100);},ok:()=>true},
  longan:{n:"龙眼园“布瓦潘阿姨”",ic:"🌳",wins:4,pay:2000,gain:["每4周拳馆名望 +0.2"],cost:["每4周帮忙收龙眼，她的疲劳 +5"],pd:(G,f)=>{G.rep+=.2;f.fatigue=clamp(f.fatigue+5,0,100);},ok:()=>true},
- gloves:{n:"拳套店“萨维昂拳击”",ic:"🥊",wins:5,pay:0,goods:1,gain:["实物支付：她的训练效果 +6%"],cost:["没有钱","每4周要出赛一次，没出赛就收回东西"],ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1,train:.06},
+ gloves:{n:"拳套店“萨维昂拳击”",ic:"🥊",wins:5,pay:0,goods:1,gain:["实物支付：她的训练效果 +6%"],need:1,cost:["没有钱","每4周要出赛一次，没出赛就收回东西"],ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1,train:.06},
  moto:{n:"展示厅“维昂平汽车”",ic:"🏍️",wins:8,pay:0,gain:["每赢一场 ฿1,500","KO胜再加 ฿1,500"],cost:["每输一场她的士气 −4"],win:(G,f,n)=>{G.cash+=1500*n;},lose:(G,f,n)=>{f.morale=clamp(f.morale-4*n,0,100);},ok:()=>true},
- condo:{n:"公寓“临屏雅居”",ic:"🏙️",wins:12,pay:6000,gain:["个人赞助中金额最高"],cost:["每4周至少要赢1场","要出席发布活动，每周她的疲劳 +2"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue+2,0,100);},ok:(G,f,d)=>fRec(f).w-(d.w0||0)>=1}};
+ condo:{n:"公寓“临屏雅居”",ic:"🏙️",wins:12,pay:6000,gain:["个人赞助中金额最高"],need:0,cost:["每4周至少要赢1场","要出席发布活动，每周她的疲劳 +2"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue+2,0,100);},ok:(G,f,d)=>fRec(f).w-(d.w0||0)>=1}};
 const pspOf=(G,f)=>(spbState(G).pd||{})[f.id];
 const pspOn=(G,f)=>!!pspOffer(G,f);
 /* who comes knocking: real wins open the door (2+), then belts and camp fame move a fighter up the shop list without paying more */
@@ -278,8 +280,8 @@ function pspWeek(G){const S=spbState(G),P=S.pd||{},now=gameWeek(G);
     if(nn>0&&D.fight)D.fight(G,f,nn);if(nw>0&&D.win){D.win(G,f,nw);if(d.k==="moto"){const ko=(f.form||[]).slice(0,nw).length&&(G.cal||[]).filter(c=>c.a===id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length-(d.ko||0);if(ko>0){G.cash+=1500*ko;}d.ko=(G.cal||[]).filter(c=>c.a===id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length;}}
     if(nl>0&&D.lose)D.lose(G,f,nl);d.w=r.w;d.n=r.n;
     if(now-d.abs>=4){d.abs=now;if(D.ok(G,f,d)){if(D.pay){G.cash+=D.pay;G.log.push(`${D.ic} ${D.n} （赞助：${f.name}）支付 ฿${D.pay.toLocaleString()}`);}if(D.pd)D.pd(G,f,d);d.miss=0;}
-      else{d.miss=(d.miss||0)+1;G.log.push(`${D.ic} ${D.n} （赞助：${f.name}）不满意：${D.cost[D.cost.length-1]}`);if(d.miss>=2){delete P[id];add(G,id,"morale",-5);G.log.push(`${D.ic} ${D.n} 解约：${f.name}`);}
-        else if(typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,title:`注意：赞助商不满意，选手：${f.name} `,who:f.id,body:`这次还没达到条件“${D.cost[D.cost.length-1]}”。下次再没达到，我们就要解约了，选手：${f.name}`});}
+      else{d.miss=(d.miss||0)+1;G.log.push(`${D.ic} ${D.n} （赞助：${f.name}）不满意：${spNeed(D)}`);if(d.miss>=2){delete P[id];add(G,id,"morale",-5);G.log.push(`${D.ic} ${D.n} 解约：${f.name}`);}
+        else if(typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,sg:d.k,title:`注意：赞助商不满意，选手：${f.name} `,who:f.id,body:`本期还没做到：${spNeed(D)} 下期还没做到的话，我们将终止合约：${f.name}`});}
       d.n0=r.n;d.w0=r.w;}
     if(P[id]&&now>=d.end)pspEnd(G,f,d);}}
 /* the contract is up: a sponsor happy with her asks to stay, in the same letter as the other shops; one that is not says goodbye. The letter comes the same week */
@@ -292,7 +294,7 @@ function pspLetter(G,f,o={}){const L=pspOffers(G,f,o.keep).filter(k=>k!==o.left)
       `${(f.belts||0)>0?`看到${f.name}戴上腰带了`:`名字：${f.name}，开始被观众挂在嘴边了`} ${L.length>1?"看清楚各家的条件再选，只能签一家":PSP_WHY[L[0]]||""}`});}
 const pspOpenLetter=f=>(G.mail||[]).find(m=>m.kind==="spb"&&m.psp===f.id&&!m.done&&!m.expired);
 const pspPay=D=>D.pay?`฿${D.pay.toLocaleString()} 每4周`:D.goods?"用实物代替钱":"按场支付";
-const pspTerms=D=>`<ul class="pspt">${D.gain.map(x=>`<li class="g">${x}</li>`).join("")}${D.cost.map(x=>`<li class="c">${x}</li>`).join("")}</ul>`;
+const pspTerms=D=>`<ul class="pspt">${D.gain.map(x=>`<li class="g">${x}</li>`).join("")}${D.cost.map((x,i)=>i===D.need?`<li class="n"><b>要做</b> ${x.replace(/^ต้อง/,"")}</li>`:`<li class="c">${x}</li>`).join("")}</ul>`;
 function pspLetterHTML(m){const f=G.F[m.who];if(!f)return "";
   const sad=m.sad&&!m.sadSeen?`<button class="btn pspsad" data-act="pspsad" data-v="${m.id}">${faceImg(f,"sm")}<span>找的是：${esc(f.name)}</span></button>`:"";
   if(m.done)return `<p class="meta center">${m.signed?`签约：${esc(PSP[m.signed].n)} `:m.opts&&m.opts.length?"哪家都没有签":""}</p>${sad}`;
@@ -302,10 +304,10 @@ function pspLetterHTML(m){const f=G.F[m.who];if(!f)return "";
 const pspShort=D=>(D.n.match(/"(.+?)"/)||[0,D.n])[1];
 function pspChip(f){if(!G||G.casual||!G.spb)return "";const d=pspOf(G,f);return d&&PSP[d.k]?`<span class="pspchip">赞助 ${esc(pspShort(PSP[d.k]))}</span>`:"";}
 function pspFold(f){if(!G||G.casual)return "";const d=pspOf(G,f),D=d&&PSP[d.k],m=pspOpenLetter(f),left=D&&d.end!=null?Math.max(0,d.end-gameWeek(G)):null;
-  return `<details class="pfold" name="pf"><summary>个人赞助 <small>${D?esc(pspShort(D)):m?`等待回复 ${m.opts.length} 家`:"还没有"}</small></summary>${D?`<div class="pspo in"><div class="pspo-h"><b>${esc(D.n)}</b><span class="pill ${D.ok(G,f,d)?"green":"gold"}">${D.ok(G,f,d)?"已达成条件":"本期还没达成"}</span></div><em>${pspPay(D)}${left!=null?` · 还剩 ${left} 周`:""}</em>${pspTerms(D)}<button class="btn sm ghost" data-act="pspdrop" data-v="${f.id}">解约</button></div>`
+  return `<details class="pfold" name="pf"><summary>个人赞助 <small>${D?esc(pspShort(D)):m?`等待回复 ${m.opts.length} 家`:"还没有"}</small></summary>${D?`<div class="pspo in"><div class="pspo-h"><b>${esc(D.n)}</b></div><em>${pspPay(D)}${left!=null?` · 还剩 ${left} 周`:""}</em>${pspTerms(D)}${spgRow(spgOwn(G,f,d))}<button class="btn sm ghost" data-act="pspdrop" data-v="${f.id}">解约</button></div>`
     :m?`<button class="btn gold pspgo" data-act="mopen" data-v="${m.id}">看信里的邀约</button>`:`<p class="meta">赢2场后，店家会来信邀约。积分越高，可选的店越多</p>`}</details>`;}
 function pspSectionHTML(){const P=spbState(G).pd||{},R=roster(G).filter(f=>f.camp==="player");if(!R.length)return "";
-  return `<h4 class="agh"><span>👤 选手个人赞助</span></h4><div class="pspw">${R.map(f=>{const d=P[f.id],D=d&&PSP[d.k],m=D?null:pspOpenLetter(f);return `<div>${faceImg(f,"sm")}<b>${esc(f.name)}</b><span>${D?`${esc(pspShort(D))} · 还剩 ${Math.max(0,(d.end==null?PSP_TERM:d.end-gameWeek(G)))} 周`:m?`等待回复 ${m.opts.length} 家`:"还没有"}</span>${m?`<button class="btn sm gold" data-act="mopen" data-v="${m.id}">看信</button>`:""}</div>`;}).join("")}</div><p class="meta">新邀约会用信件寄来</p>`;}
+  return `<h4 class="agh"><span>👤 选手个人赞助</span></h4><div class="pspw">${R.map(f=>{const d=P[f.id],D=d&&PSP[d.k],m=D?null:pspOpenLetter(f);return `<div>${faceImg(f,"sm")}<b>${esc(f.name)}</b><span>${D?`${esc(pspShort(D))} · ${spgBad(spgOwn(G,f,d))?`<b class="spgw">${spgOwn(G,f,d).s}</b>`:`还剩 ${Math.max(0,(d.end==null?PSP_TERM:d.end-gameWeek(G)))} 周`}`:m?`等待回复 ${m.opts.length} 家`:"还没有"}</span>${m?`<button class="btn sm gold" data-act="mopen" data-v="${m.id}">看信</button>`:""}</div>`;}).join("")}</div><p class="meta">新邀约会用信件寄来</p>`;}
 Object.assign(ACT,{pspsign:d=>{const f=G.F[d.v];if(!f)return;const S=spbState(G);S.pd=S.pd||{};if(S.pd[f.id])return;const m=(G.mail||[]).find(x=>x.id===d.id),k=d.k;if(!PSP[k]||!m||m.done||m.psp!==f.id||!(m.opts||[]).includes(k))return;m.done=true;m.signed=k;const r=fRec(f);
     S.pd[f.id]={k,end:gameWeek(G)+PSP_TERM,cw:r.w,cn:r.n,abs:gameWeek(G),w:r.w,n:r.n,n0:r.n,w0:r.w,ko:(G.cal||[]).filter(c=>c.a===f.id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length};add(G,f.id,"morale",4);save();toast(`${f.name}有个人赞助了`);render();},
   pspdrop:d=>{const S=spbState(G);if(S.pd&&S.pd[d.v]){delete S.pd[d.v];add(G,d.v,"morale",-3);(S.mL=S.mL||{})[d.v]=gameWeek(G);save();toast("已解约");render();}},
@@ -369,9 +371,9 @@ const PSP_SAD={
       {n:"coach",t:"钱多，条件也多。签约前一定要看清楚橙色那一条……我有一次没看就签了，别再问了"}],()=>{_o.apply(this,[]);},{bg:"camp",look:"casual"});return;}
   return _o.apply(this,arguments);};}
 {const _pw=pspWeek;pspWeek=function(G){const before=Object.assign({},(spbState(G).pd)||{});const r=_pw.apply(this,arguments);const after=spbState(G).pd||{};
-  for(const id of Object.keys(before))if(!after[id]&&G.F[id]&&PSP[before[id].k]&&(before[id].miss||0)>=2&&typeof addMail==="function"){const D=PSP[before[id].k];spbState(G).mL=Object.assign(spbState(G).mL||{},{[id]:gameWeek(G)});addMail(G,{kind:"spb",who:id,sad:id,from:D.n,title:`解约：${G.F[id].name} `,body:`没达到条件“${D.cost[D.cost.length-1]}”，连续两次，合约到此为止。等成绩好了再谈吧`});}return r;};}
+  for(const id of Object.keys(before))if(!after[id]&&G.F[id]&&PSP[before[id].k]&&(before[id].miss||0)>=2&&typeof addMail==="function"){const D=PSP[before[id].k];spbState(G).mL=Object.assign(spbState(G).mL||{},{[id]:gameWeek(G)});addMail(G,{kind:"spb",who:id,sad:id,from:D.n,title:`解约：${G.F[id].name} `,body:`连续两期没有做到：${spNeed(D)} 合约到此为止。等成绩好了再谈`});}return r;};}
 {const _bw=spbWeek;spbWeek=function(G){const before=((G.spb&&G.spb.deals)||[]).slice();const r=_bw.apply(this,arguments);const after=(G.spb&&G.spb.deals)||[];
-  for(const d of before)if(!after.includes(d)&&SPB[d.k]&&d.miss>=2&&typeof addMail==="function")addMail(G,{kind:"spb",from:SPB[d.k].n,title:"拳馆赞助商撤出",body:`没达到条件“${SPB[d.k].cost[0]}”，连续两次，本赛季合约到此为止。拳馆赞助格空出来了，可以选新的`});return r;};}
+  for(const d of before)if(!after.includes(d)&&SPB[d.k]&&d.miss>=2&&typeof addMail==="function")addMail(G,{kind:"spb",from:SPB[d.k].n,title:"拳馆赞助商撤出",body:`连续两期没有做到：${spNeed(SPB[d.k])} 本赛季的合约到此为止。拳馆赞助位空出来了，可以另选一家`});return r;};}
 
 /* v1.91.499 cognitive-load pass (Man: "ถ้ามาเยอะเกินคนเล่นจะมึน")
    · a big-fight week stays about the fight: errands, quizzes and escaped animals wait one week (their deadlines move with them)

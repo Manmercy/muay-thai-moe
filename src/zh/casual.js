@@ -455,10 +455,6 @@ function qqFinish(D){const p=casPick(G),wk=D.qq,Q=QQ[wk];D.done=true;D.paid=true
   if(lv===3)recordHonor(G,"local",p,D.div,wk,null,Q.n,runner);
   save();}
 function qqBracketHTML(){const D=G.dm,Q=QQ[D.qq],p=casPick(G),nm=id=>id&&G.F[id]?esc(G.F[id].name):"…";
-  const cell=(id,r)=>{if(!id||!G.F[id])return `<div class="dmc tbd">…</div>`;const won=(D.w[r]||[]).includes(id),lost=r<3&&D.w[r]&&D.w[r].length*2>((r===0?D.slots:D.w[r-1]).indexOf(id))&&!won;
-    return `<div class="dmc ${id===p?"mine":""} ${won?"won":""} ${lost?"lost":""}">${G.F[id].canon?`<img src="${faceSrc(id,"happy")}" alt="">`:""}<b>${nm(id)}</b><small>#${D.slots.indexOf(id)>=0?[1,8,4,5,2,7,3,6][D.slots.indexOf(id)]:"–"}</small></div>`;};
-  const col=(L,r,title)=>`<div class="dmcol"><h4>${title}</h4>${Array.from({length:L.length/2},(_,i)=>`<div class="dmm">${cell(L[i*2],r)}${cell(L[i*2+1],r)}</div>`).join("")}</div>`;
-  const pad=(L,n)=>[...L.slice(0,n),...Array(Math.max(0,n-L.length)).fill(null)];
   const nx=dmNextMatch();let foot="";
   const through=D.w[0].includes(p),out=D.out[p]!=null||(D.done&&!through);
   if(D.done){const lab=["首战落败","晋级 · 半决赛落败","晋级 · 亚军","大赛冠军！"][D.best];
@@ -466,8 +462,7 @@ function qqBracketHTML(){const D=G.dm,Q=QQ[D.qq],p=casPick(G),nm=id=>id&&G.F[id]
   else if(nx){const a=nx[0]===p?nx[0]:nx[1],b=nx[0]===p?nx[1]:nx[0];
     foot=`<button class="btn primary big" data-act="dmgo" data-id="${a}" data-v="${b}">上场！ ${nm(a)} vs ${nm(b)} ▸</button><p class="meta center">${["8人首战 · 赢了就晋级","半决赛 · 赢了有奖金和更好的种子位","大赛决赛"][D.r]}</p>`;}
   else if(through&&!D.done)foot=`<button class="btn primary big" data-act="qqrest">看剩下的结果 ▸</button>`;
-  return `<h2>${Q.n}</h2><p class="meta">同级别8人，单败淘汰，本周内打完 · 赢第一场 = 晋级 · ${esc(G.F[p].name)} 的种子顺位：第 ${D.seed}</p>
-   <div class="dmb">${col(D.slots,0,"八强")}${col(pad(D.w[0],4),1,"4人")}${col(pad(D.w[1],2),2,"决赛")}<div class="dmcol"><h4>冠军</h4><div class="dmm">${D.w[2][0]?cell(D.w[2][0],3):'<div class="dmc tbd">?</div>'}</div></div></div>${foot}`;}
+  return brkHTML(D,{k:"qq",title:Q.n,sub:`同级别 8 人淘汰赛 · ${esc(G.F[p].name)} 的种子顺位：第 ${D.seed}`,bg:"bg_hall.webp",mine:id=>id===p,foot});}
 {const _ew=ACT.endweek;ACT.endweek=function(...a){if(qqDue(G)){ACT.qqopen();return;}return _ew.apply(this,a);};}
 Object.assign(ACT,{
   qqopen:()=>{if(!qqDue(G))return;if(!(G.dm&&G.dm.qq===G.week)){const p=casPick(G);G.dm=qqBuild(G);save();

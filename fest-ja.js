@@ -79,7 +79,7 @@ const FXG={E:{},S:null,
   if(sc)this.story(k,sc,show);else show();},
  hub(k){const D=this.E[k],L=fevOf(G,k)||fevNew(G,k),T=this.total(k),W=fevWin(k,L.yr),t=todayStr(),lf=Math.round((new Date(W.to+"T00:00:00")-new Date(t+"T00:00:00"))/864e5),cap=fevCap(G,k),full=L.st>=T,hit=!full&&L.st>=cap,nx=D.track.find(R=>L.st<R.at);if(fevDecGive(G,k).length)save();/* stars from before the camp pieces existed */
   setTimeout(()=>FXG.band(k),30);
-  return `<div class="fvh" style="--bg:url(${ASSET}${FEV[k].img})"><div class="fvb"><canvas id="fvcv"></canvas><div class="fvt"><small>${FEV[k].n} · ${t<W.from?"テストモード":lf<0?"一年中あそべる":lf===0?"最終日":`残り ${lf}日`}${FEV_LIVE[k]&&fevBig(k)&&!full?" · 今日は星2倍":""}</small><h2>${FEV[k].t}</h2></div></div>
+  return `<div class="fvh" style="--bg:url(${ASSET}${FEV[k].img})"><div class="fvb"><canvas id="fvcv"></canvas><div class="fvt"><small>${FEV[k].n} · ${t<W.from?"テストモード":lf<0?"一年中あそべる":lf===0?"最終日":`残り ${lf}日`}${FEV_LIVE[k]&&fevBig(k)&&!full?" · 今日は星2倍":""}</small><h2>${FEV[k].t}</h2></div>${typeof opvCan==="function"&&opvCan(D.fit)?`<button class="opvc2" data-act="opv" data-v="${D.fit}"><i class="opvp" aria-hidden="true"></i>リングで見る</button>`:""}</div>
    <div class="fvs"><div class="fvbar"><i style="width:${L.st/T*100}%"></i>${D.track.map(R=>`<button class="${L.st>=R.at?"on":""}" style="left:${R.at/T*100}%" data-act="fevnode" data-k="${k}" data-v="${R.at}" aria-label="${R.at} スター：${R.t}"><b>${L.st>=R.at?"✓":R.at}</b></button>`).join("")}</div>
    <p>★ <b>${L.st}</b>/${T} ${full?"· ごほうびは全部もらった":hit?`· 今日の星はいっぱい。明日の追加 ${FEV[k].per}`:`· あと <b>${nx.at-L.st}</b>で ${nx.t}`}</p></div>
    ${L.pick?`<button class="btn gold fvpk" data-act="fevpick" data-v="${k}">衣装を選ぶ (${L.pick})</button>`:""}

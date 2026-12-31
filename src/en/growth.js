@@ -196,21 +196,23 @@ const actTop=()=>{const H=G.actHist||[],C=G.actN||{};return [...new Set([...Obje
    slots: Lv.3 1 · Lv.4 2 · Lv.5 3 · each season 4 offers drawn from 8 sponsors (by reputation) · a deal runs the season and pays every 4 weeks
    if its condition holds; miss twice and the sponsor walks (reputation −1). No real brands. */
 const SPB_SLOTS=[0,0,0,1,2,3];
+/* v1.91.622: of the lines under "what it costs", the one that has to be done before pay day (the letters used to quote the wrong one) */
+const spNeed=D=>D.cost[D.need||0];
 const spbDev=()=>typeof location!=="undefined"&&/spdev/.test(location.hash||"");
 const spbSlots=G=>spbDev()?3:SPB_SLOTS[campLevel(G)]||0;
 const spbRec=G=>roster(G).reduce((a,f)=>{const r=f.rec||{};a.w+=r.w||0;a.n+=(r.w||0)+(r.l||0)+(r.d||0);return a;},{w:0,n:0});
 const SPB={
  khaosoi:{n:"Khao soi shop by the market",ic:"🍜",rep:0,pay:1500,cat:"food",gain:["Small but reliable money","Everyone fatigue −2 every week"],cost:["No conditions"],ok:()=>true,wk:G=>roster(G).forEach(f=>f.fatigue=clamp(f.fatigue-2,0,100))},
  otop:{n:"Ban Ton Kaeo weaving",ic:"🧵",rep:0,pay:1000,clean:1,gain:["Reputation +0.5 every 4 weeks","Tourists pay 20% more"],cost:["The least money"],ok:()=>true,pd:G=>{G.rep+=.5;}},
- energy:{n:"\"Iron Fist\" energy drink",ic:"⚡",rep:30,pay:4500,cat:"food",gain:["Big money"],cost:["A clip, live stream or media visit every 4 weeks","Can't take another food sponsor"],ok:G=>gameWeek(G)-((G.spMedia)||-99)<4},
- sportswear:{n:"\"Lanna Fight\" sportswear",ic:"👕",rep:30,pay:2500,gain:["Training +3%"],cost:["Camp beauty 7+ on payday"],ok:G=>bty(G)>=7,train:.03},
+ energy:{n:"\"Iron Fist\" energy drink",ic:"⚡",rep:30,pay:4500,cat:"food",gain:["Big money"],need:0,cost:["A clip, live stream or media visit every 4 weeks","Can't take another food sponsor"],ok:G=>gameWeek(G)-((G.spMedia)||-99)<4},
+ sportswear:{n:"\"Lanna Fight\" sportswear",ic:"👕",rep:30,pay:2500,gain:["Training +3%"],need:0,cost:["Camp beauty 7+ on payday"],ok:G=>bty(G)>=7,train:.03},
  fuel:{n:"\"Leopard Oil\" petrol station",ic:"⛽",rep:30,pay:2500,gain:["฿500 back on travel for every fight"],cost:["An ad shoot every 4 weeks, everyone fatigue +6"],ok:()=>true,pd:G=>roster(G).forEach(f=>f.fatigue=clamp(f.fatigue+6,0,100)),fight:(G,n)=>{G.cash+=500*n;}},
  gold:{n:"\"Thongdee Sri Wiang\" gold shop",ic:"💰",rep:0,pay:0,gain:["฿3,000 per fight won"],cost:["No regular pay, losses earn nothing"],ok:()=>true,win:(G,n)=>{G.cash+=3000*n;}},
- tv:{n:"\"Fight Arena TV\" channel",ic:"📺",rep:45,pay:4000,clean:1,gain:["Big money","Reputation +0.3 every week"],cost:["Must fight 3+ bouts every 4 weeks"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
+ tv:{n:"\"Fight Arena TV\" channel",ic:"📺",rep:45,pay:4000,clean:1,gain:["Big money","Reputation +0.3 every week"],need:0,cost:["Must fight 3+ bouts every 4 weeks"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>{G.rep+=.3;}},
  helmet:{n:"Gold Helmet Group",ic:"⛑️",rep:0,pay:7000,dirty:1,gain:["The most money"],cost:["Reputation −1 every 4 weeks","Everyone's trust −1 every 4 weeks","Clean sponsors stop making offers"],ok:()=>true,pd:G=>{G.rep=Math.max(0,G.rep-1);roster(G).forEach(f=>add(G,f.id,"trust",-1));}},
  /* v1.91.596: they come with the fame steps of Arc 4 (t = the step, REP_TIERS) */
- hotel:{n:"\"Four Regions House\" Hotel",ic:"🏨",rep:110,t:5,pay:3000,gain:["Free rooms on every regional trip"],cost:["Take a regional trip every 4 weeks"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
- clinic:{n:"\"Wiang Wet\" Sports Hospital",ic:"🩹",rep:140,t:6,pay:4000,gain:["Injuries heal faster for everyone"],cost:["Must fight 3+ bouts every 4 weeks"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
+ hotel:{n:"\"Four Regions House\" Hotel",ic:"🏨",rep:110,t:5,pay:3000,gain:["Free rooms on every regional trip"],need:0,cost:["Take a regional trip every 4 weeks"],ok:G=>!!G.region&&(!!G.region.trip||gameWeek(G)-((G.region.nextTripAbs||0)-(G.region.g1?1:2))<=4)},
+ clinic:{n:"\"Wiang Wet\" Sports Hospital",ic:"🩹",rep:140,t:6,pay:4000,gain:["Injuries heal faster for everyone"],need:0,cost:["Must fight 3+ bouts every 4 weeks"],ok:(G,S)=>spbRec(G).n-(S.n0||0)>=3,wk:G=>roster(G).forEach(f=>{if(f.injury>1&&Math.random()<.5)f.injury--;})}};
 const spbState=G=>{const S=G.spb=G.spb||{};if(S.season!==(G.season||1)){S.season=G.season||1;S.deals=(S.deals||[]).filter(d=>d.keep);S.offers=null;}return S;};
 const spbHas=(G,k)=>(spbState(G).deals||[]).some(d=>d.k===k);
 function spbBlocked(G,k){const D=SPB[k],deals=spbState(G).deals||[];if(D.clean&&deals.some(d=>SPB[d.k]&&SPB[d.k].dirty))return "Won't deal with Gold Helmet";if(D.dirty&&deals.some(d=>SPB[d.k]&&SPB[d.k].clean))return "The clean sponsors refuse";
@@ -222,12 +224,12 @@ function spbWeek(G){if(!G||G.casual||!G.spb)return;const S=spbState(G),now=gameW
   for(const d of (S.deals||[]).slice()){const D=SPB[d.k];if(!D)continue;if(D.wk)D.wk(G,d);
     const nw=rec.w-(d.w||0),nn=rec.n-(d.nAll||0);if(nw>0&&D.win)D.win(G,nw);if(nn>0&&D.fight)D.fight(G,nn);d.w=rec.w;d.nAll=rec.n;
     if(now-d.abs>=4){d.abs=now;if(D.ok(G,d)){const c=D.pay*4;if(c){G.cash+=c;G.log.push(`${D.ic} ${D.n} paid ฿${c.toLocaleString()}`);}if(D.pd)D.pd(G,d);d.miss=0;}
-      else{d.miss=(d.miss||0)+1;if(D.pd&&D.dirty)D.pd(G,d);G.log.push(`${D.ic} ${D.n} skipped this payment: ${D.cost[0]}`);if(d.miss===1&&typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,title:"Warning: a sponsor condition isn't met yet",body:`We're not paying this time because the condition wasn't met: "${D.cost[0]}". If it isn't met next time, we'll pull out.`});if(d.miss>=2){S.deals=S.deals.filter(x=>x!==d);G.rep=Math.max(0,G.rep-1);G.log.push(`${D.ic} ${D.n} pulled out, reputation −1`);}}
+      else{d.miss=(d.miss||0)+1;if(D.pd&&D.dirty)D.pd(G,d);G.log.push(`${D.ic} ${D.n} skipped this payment: ${spNeed(D)}`);if(d.miss===1&&typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,sg:d.k,title:"Warning: a sponsor condition isn't met yet",body:`We are not paying this time, because this was not done: ${spNeed(D)} If it is still not done next time, we will pull out`});if(d.miss>=2){S.deals=S.deals.filter(x=>x!==d);G.rep=Math.max(0,G.rep-1);G.log.push(`${D.ic} ${D.n} pulled out, reputation −1`);}}
       d.n0=rec.n;}}}
 function spbCard(G,k,mode){const D=SPB[k],S=spbState(G),deal=(S.deals||[]).find(d=>d.k===k),bl=deal?"":spbBlocked(G,k),full=(S.deals||[]).length>=spbSlots(G);
-  const st=deal?(D.ok(G,deal)?`<span class="spst ok">✓ Condition met</span>`:`<span class="spst no">⚠ Not met yet</span>`):"";
+  const st="";
   return `<div class="spb px ${deal?"on":""} ${D.dirty?"dirty":""}"><div class="spbh"><i>${D.ic}</i><b>${D.n}</b>${D.pay?`<span class="num pos">฿${(D.pay*4).toLocaleString()}<small>/4 weeks</small></span>`:""}</div>
-   <div class="gchips">${D.gain.map(x=>`<span class="gchip spg">+ ${x}</span>`).join("")}${D.cost.map(x=>`<span class="gchip spc">− ${x}</span>`).join("")}</div>
+   <div class="gchips">${D.gain.map(x=>`<span class="gchip spg">+ ${x}</span>`).join("")}${D.cost.map((x,i)=>i===D.need?`<span class="gchip spn">To do: ${x.replace(/^ต้อง/,"")}</span>`:`<span class="gchip spc">− ${x}</span>`).join("")}</div>${deal?spgRow(spgCamp(G,deal)):""}
    <div class="spbf">${st}${deal?`<button class="btn sm ghost" data-act="spbdrop" data-v="${k}">Cancel contract</button>`:bl?`<span class="spst no">${bl}</span>`:`<button class="btn sm gold" data-act="spbsign" data-v="${k}" ${full?"disabled":""}>Sign</button>`}</div></div>`;}
 function spbHTML(){const S=spbState(G),sl=spbSlots(G),deals=S.deals||[],offers=spbOffers(G).filter(k=>!deals.some(d=>d.k===k));
   return `<h2>Sponsor board</h2><div class="ahead"><small>Sponsor slots</small><span class="gdots">${Array.from({length:3},(_,i)=>`<i class="${i<deals.length?"on":i<sl?"":"lk"}"></i>`).join("")}</span><small>${deals.length}/${sl} · this season</small></div>
@@ -244,7 +246,7 @@ Object.assign(ACT,{spopen:()=>{if(!spbSlots(G))return;UI.modal={type:"sponsor"};
 /* the tourist bonus from the weaving sponsor */
 {const _ca=doCampAction;doCampAction=function(G,k){const c0=G.cash,n=_ca.apply(this,arguments);if(n!=null&&k==="tourist"&&spbHas(G,"otop")){const x=Math.round(Math.max(0,G.cash-c0)*.2/100)*100;if(x){G.cash+=x;return `${n} · the weaving sponsor sells extra, +฿${x.toLocaleString()}`;}}return n;};}
 function spbRowHTML(){if(!G||G.casual)return "";const sl=spbSlots(G);if(!sl)return "";const deals=spbState(G).deals||[];
-  return `<div class="kv-row sprow"><span>🤝 Sponsors ${deals.length}/${sl}${deals.length?` · ${deals.map(d=>SPB[d.k]?SPB[d.k].ic:"").join(" ")}`:""}${deals.some(d=>SPB[d.k]&&!SPB[d.k].ok(G,d))?" · ⚠":""}</span><button class="btn sm gold" data-act="spopen">${deals.length<sl?"Pick sponsors":"See deals"}</button></div>`;}
+  return `<div class="kv-row sprow"><span>🤝 Sponsors ${deals.length}/${sl}${deals.length?` · ${deals.map(d=>SPB[d.k]?SPB[d.k].ic:"").join(" ")}`:""}${deals.some(d=>spgBad(spgCamp(G,d)))?` · <b class="spgw">something left to do</b>`:""}</span><button class="btn sm gold" data-act="spopen">${deals.length<sl?"Pick sponsors":"See deals"}</button></div>`;}
 {const _lr=loanRowHTML;loanRowHTML=function(){return spbRowHTML()+_lr.apply(this,arguments);};}
 
 /* ---- v1.91.499 (Man: "สปอนส่วนตัวอยู่ที่ชื่อเสียงนักมวย · ไม่ให้ได้เงินเยอะไป · แต่ละเจ้ามีข้อดีข้อเสียต่างกัน") — personal sponsors ----
@@ -252,14 +254,14 @@ function spbRowHTML(){if(!G||G.casual)return "";const sl=spbSlots(G);if(!sl)retu
    Pays every 4 weeks; break the condition twice and the sponsor walks. They don't take camp slots. */
 const fRec=f=>{const r=f.rec||{};return {w:r.w||0,n:(r.w||0)+(r.l||0)+(r.d||0)};};
 const PSP={
- coffee:{n:"\"Mon Kafae\" mountain coffee",ic:"☕",wins:2,pay:2500,gain:["Her morale +2 every week"],cost:["Three losses in a row and they pull out"],wk:(G,f)=>{f.morale=clamp(f.morale+2,0,100);},ok:(G,f)=>!(f.form||[]).slice(0,3).every(x=>x==="L")||(f.form||[]).length<3},
+ coffee:{n:"\"Mon Kafae\" mountain coffee",ic:"☕",wins:2,pay:2500,gain:["Her morale +2 every week"],need:0,cost:["Three losses in a row and they pull out"],wk:(G,f)=>{f.morale=clamp(f.morale+2,0,100);},ok:(G,f)=>!(f.form||[]).slice(0,3).every(x=>x==="L")||(f.form||[]).length<3},
  food:{n:"\"Khuang Mueang\" Northern Thai restaurant",ic:"🍲",wins:1,pay:0,goods:1,gain:["Goods: her fatigue −3 every week"],cost:["No money"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue-3,0,100);},ok:()=>true},
- oil:{n:"\"Mae Ping\" herbal boxing oil",ic:"🧴",wins:2,pay:0,goods:1,gain:["Goods: injuries heal faster"],cost:["No money","Must fight every 4 weeks"],wk:(G,f)=>{if(f.injury>1&&Math.random()<.35)f.injury--;},ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1},
+ oil:{n:"\"Mae Ping\" herbal boxing oil",ic:"🧴",wins:2,pay:0,goods:1,gain:["Goods: injuries heal faster"],need:1,cost:["No money","Must fight every 4 weeks"],wk:(G,f)=>{if(f.injury>1&&Math.random()<.35)f.injury--;},ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1},
  salon:{n:"\"Suay Sai Chiang Mai\" beauty salon",ic:"💇",wins:3,pay:0,gain:["฿500 per fight, even a loss","Her morale +3 every fight"],cost:["A photo shoot every 4 weeks, her fatigue +6"],fight:(G,f,n)=>{G.cash+=500*n;f.morale=clamp(f.morale+3*n,0,100);},pd:(G,f)=>{f.fatigue=clamp(f.fatigue+6,0,100);},ok:()=>true},
  longan:{n:"\"Auntie Bua Phan\" longan orchard",ic:"🌳",wins:4,pay:2000,gain:["Camp reputation +0.2 every 4 weeks"],cost:["Helps with the longan harvest every 4 weeks, her fatigue +5"],pd:(G,f)=>{G.rep+=.2;f.fatigue=clamp(f.fatigue+5,0,100);},ok:()=>true},
- gloves:{n:"\"Sak Wiang Boxing\" glove shop",ic:"🥊",wins:5,pay:0,goods:1,gain:["Goods: her training +6%"],cost:["No money","Must fight every 4 weeks or the gear goes back"],ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1,train:.06},
+ gloves:{n:"\"Sak Wiang Boxing\" glove shop",ic:"🥊",wins:5,pay:0,goods:1,gain:["Goods: her training +6%"],need:1,cost:["No money","Must fight every 4 weeks or the gear goes back"],ok:(G,f,d)=>fRec(f).n-(d.n0||0)>=1,train:.06},
  moto:{n:"\"Wiang Ping Motors\" showroom",ic:"🏍️",wins:8,pay:0,gain:["฿1,500 per win","Another ฿1,500 for a KO win"],cost:["Each loss, her morale −4"],win:(G,f,n)=>{G.cash+=1500*n;},lose:(G,f,n)=>{f.morale=clamp(f.morale-4*n,0,100);},ok:()=>true},
- condo:{n:"\"Rim Ping Residence\" condo",ic:"🏙️",wins:12,pay:6000,gain:["The most money among personal sponsors"],cost:["Must win at least 1 fight every 4 weeks","Launch events, her fatigue +2 every week"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue+2,0,100);},ok:(G,f,d)=>fRec(f).w-(d.w0||0)>=1}};
+ condo:{n:"\"Rim Ping Residence\" condo",ic:"🏙️",wins:12,pay:6000,gain:["The most money among personal sponsors"],need:0,cost:["Must win at least 1 fight every 4 weeks","Launch events, her fatigue +2 every week"],wk:(G,f)=>{f.fatigue=clamp(f.fatigue+2,0,100);},ok:(G,f,d)=>fRec(f).w-(d.w0||0)>=1}};
 const pspOf=(G,f)=>(spbState(G).pd||{})[f.id];
 const pspOn=(G,f)=>!!pspOffer(G,f);
 /* who comes knocking: real wins open the door (2+), then belts and camp fame move a fighter up the shop list without paying more */
@@ -278,8 +280,8 @@ function pspWeek(G){const S=spbState(G),P=S.pd||{},now=gameWeek(G);
     if(nn>0&&D.fight)D.fight(G,f,nn);if(nw>0&&D.win){D.win(G,f,nw);if(d.k==="moto"){const ko=(f.form||[]).slice(0,nw).length&&(G.cal||[]).filter(c=>c.a===id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length-(d.ko||0);if(ko>0){G.cash+=1500*ko;}d.ko=(G.cal||[]).filter(c=>c.a===id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length;}}
     if(nl>0&&D.lose)D.lose(G,f,nl);d.w=r.w;d.n=r.n;
     if(now-d.abs>=4){d.abs=now;if(D.ok(G,f,d)){if(D.pay){G.cash+=D.pay;G.log.push(`${D.ic} ${D.n} (sponsor of ${f.name}) paid ฿${D.pay.toLocaleString()}`);}if(D.pd)D.pd(G,f,d);d.miss=0;}
-      else{d.miss=(d.miss||0)+1;G.log.push(`${D.ic} ${D.n} (sponsor of ${f.name}) is unhappy: ${D.cost[D.cost.length-1]}`);if(d.miss>=2){delete P[id];add(G,id,"morale",-5);G.log.push(`${D.ic} ${D.n} pulled out of its deal with ${f.name}`);}
-        else if(typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,title:`Warning: a sponsor of ${f.name} unhappy`,who:f.id,body:`This time the condition wasn't met: "${D.cost[D.cost.length-1]}". If it isn't met next time, we'll cancel our contract with ${f.name}`});}
+      else{d.miss=(d.miss||0)+1;G.log.push(`${D.ic} ${D.n} (sponsor of ${f.name}) is unhappy: ${spNeed(D)}`);if(d.miss>=2){delete P[id];add(G,id,"morale",-5);G.log.push(`${D.ic} ${D.n} pulled out of its deal with ${f.name}`);}
+        else if(typeof addMail==="function")addMail(G,{kind:"spb",from:D.n,sg:d.k,title:`Warning: a sponsor of ${f.name} unhappy`,who:f.id,body:`Not done this time: ${spNeed(D)} If it is still not done next time, we will end the deal with ${f.name}`});}
       d.n0=r.n;d.w0=r.w;}
     if(P[id]&&now>=d.end)pspEnd(G,f,d);}}
 /* the contract is up: a sponsor happy with her asks to stay, in the same letter as the other shops; one that is not says goodbye. The letter comes the same week */
@@ -292,7 +294,7 @@ function pspLetter(G,f,o={}){const L=pspOffers(G,f,o.keep).filter(k=>k!==o.left)
       `${(f.belts||0)>0?`We saw ${f.name} with a belt now.`:`The name ${f.name} is on everyone's lips now.`} ${L.length>1?"Read each shop's terms first, she can sign with only one":PSP_WHY[L[0]]||""}`});}
 const pspOpenLetter=f=>(G.mail||[]).find(m=>m.kind==="spb"&&m.psp===f.id&&!m.done&&!m.expired);
 const pspPay=D=>D.pay?`฿${D.pay.toLocaleString()} every 4 weeks`:D.goods?"Goods instead of money":"Paid per fight";
-const pspTerms=D=>`<ul class="pspt">${D.gain.map(x=>`<li class="g">${x}</li>`).join("")}${D.cost.map(x=>`<li class="c">${x}</li>`).join("")}</ul>`;
+const pspTerms=D=>`<ul class="pspt">${D.gain.map(x=>`<li class="g">${x}</li>`).join("")}${D.cost.map((x,i)=>i===D.need?`<li class="n"><b>To do</b> ${x.replace(/^ต้อง/,"")}</li>`:`<li class="c">${x}</li>`).join("")}</ul>`;
 function pspLetterHTML(m){const f=G.F[m.who];if(!f)return "";
   const sad=m.sad&&!m.sadSeen?`<button class="btn pspsad" data-act="pspsad" data-v="${m.id}">${faceImg(f,"sm")}<span>Go to ${esc(f.name)}</span></button>`:"";
   if(m.done)return `<p class="meta center">${m.signed?`Signed with ${esc(PSP[m.signed].n)}`:m.opts&&m.opts.length?"Signed with no one":""}</p>${sad}`;
@@ -302,10 +304,10 @@ function pspLetterHTML(m){const f=G.F[m.who];if(!f)return "";
 const pspShort=D=>(D.n.match(/"(.+?)"/)||[0,D.n])[1];
 function pspChip(f){if(!G||G.casual||!G.spb)return "";const d=pspOf(G,f);return d&&PSP[d.k]?`<span class="pspchip">Sponsor: ${esc(pspShort(PSP[d.k]))}</span>`:"";}
 function pspFold(f){if(!G||G.casual)return "";const d=pspOf(G,f),D=d&&PSP[d.k],m=pspOpenLetter(f),left=D&&d.end!=null?Math.max(0,d.end-gameWeek(G)):null;
-  return `<details class="pfold" name="pf"><summary>Own sponsor <small>${D?esc(pspShort(D)):m?`Waiting for an answer: ${m.opts.length} shop`:"none yet"}</small></summary>${D?`<div class="pspo in"><div class="pspo-h"><b>${esc(D.n)}</b><span class="pill ${D.ok(G,f,d)?"green":"gold"}">${D.ok(G,f,d)?"Condition met":"Not met yet this round"}</span></div><em>${pspPay(D)}${left!=null?` · ${left} weeks`:""}</em>${pspTerms(D)}<button class="btn sm ghost" data-act="pspdrop" data-v="${f.id}">End the contract</button></div>`
+  return `<details class="pfold" name="pf"><summary>Own sponsor <small>${D?esc(pspShort(D)):m?`Waiting for an answer: ${m.opts.length} shop`:"none yet"}</small></summary>${D?`<div class="pspo in"><div class="pspo-h"><b>${esc(D.n)}</b></div><em>${pspPay(D)}${left!=null?` · ${left} weeks`:""}</em>${pspTerms(D)}${spgRow(spgOwn(G,f,d))}<button class="btn sm ghost" data-act="pspdrop" data-v="${f.id}">End the contract</button></div>`
     :m?`<button class="btn gold pspgo" data-act="mopen" data-v="${m.id}">Read the offers in the letter</button>`:`<p class="meta">After 2 wins shops send offers by letter. The higher her rating, the more to choose from</p>`}</details>`;}
 function pspSectionHTML(){const P=spbState(G).pd||{},R=roster(G).filter(f=>f.camp==="player");if(!R.length)return "";
-  return `<h4 class="agh"><span>👤 Fighters' own sponsors</span></h4><div class="pspw">${R.map(f=>{const d=P[f.id],D=d&&PSP[d.k],m=D?null:pspOpenLetter(f);return `<div>${faceImg(f,"sm")}<b>${esc(f.name)}</b><span>${D?`${esc(pspShort(D))} · ${Math.max(0,(d.end==null?PSP_TERM:d.end-gameWeek(G)))} weeks`:m?`Waiting for an answer: ${m.opts.length} shop`:"none yet"}</span>${m?`<button class="btn sm gold" data-act="mopen" data-v="${m.id}">Read the letter</button>`:""}</div>`;}).join("")}</div><p class="meta">New offers come by letter</p>`;}
+  return `<h4 class="agh"><span>👤 Fighters' own sponsors</span></h4><div class="pspw">${R.map(f=>{const d=P[f.id],D=d&&PSP[d.k],m=D?null:pspOpenLetter(f);return `<div>${faceImg(f,"sm")}<b>${esc(f.name)}</b><span>${D?`${esc(pspShort(D))} · ${spgBad(spgOwn(G,f,d))?`<b class="spgw">${spgOwn(G,f,d).s}</b>`:`${Math.max(0,(d.end==null?PSP_TERM:d.end-gameWeek(G)))} weeks`}`:m?`Waiting for an answer: ${m.opts.length} shop`:"none yet"}</span>${m?`<button class="btn sm gold" data-act="mopen" data-v="${m.id}">Read the letter</button>`:""}</div>`;}).join("")}</div><p class="meta">New offers come by letter</p>`;}
 Object.assign(ACT,{pspsign:d=>{const f=G.F[d.v];if(!f)return;const S=spbState(G);S.pd=S.pd||{};if(S.pd[f.id])return;const m=(G.mail||[]).find(x=>x.id===d.id),k=d.k;if(!PSP[k]||!m||m.done||m.psp!==f.id||!(m.opts||[]).includes(k))return;m.done=true;m.signed=k;const r=fRec(f);
     S.pd[f.id]={k,end:gameWeek(G)+PSP_TERM,cw:r.w,cn:r.n,abs:gameWeek(G),w:r.w,n:r.n,n0:r.n,w0:r.w,ko:(G.cal||[]).filter(c=>c.a===f.id&&c.res==="W"&&/KO|น็อก/.test(c.type||"")).length};add(G,f.id,"morale",4);save();toast(`${f.name} now has a personal sponsor`);render();},
   pspdrop:d=>{const S=spbState(G);if(S.pd&&S.pd[d.v]){delete S.pd[d.v];add(G,d.v,"morale",-3);(S.mL=S.mL||{})[d.v]=gameWeek(G);save();toast("Contract cancelled");render();}},
@@ -369,9 +371,9 @@ const PSP_SAD={
       {n:"coach",t:"Bigger money, bigger conditions. Read the orange line before you sign, every time. …I signed one without reading once. Don't ask."}],()=>{_o.apply(this,[]);},{bg:"camp",look:"casual"});return;}
   return _o.apply(this,arguments);};}
 {const _pw=pspWeek;pspWeek=function(G){const before=Object.assign({},(spbState(G).pd)||{});const r=_pw.apply(this,arguments);const after=spbState(G).pd||{};
-  for(const id of Object.keys(before))if(!after[id]&&G.F[id]&&PSP[before[id].k]&&(before[id].miss||0)>=2&&typeof addMail==="function"){const D=PSP[before[id].k];spbState(G).mL=Object.assign(spbState(G).mL||{},{[id]:gameWeek(G)});addMail(G,{kind:"spb",who:id,sad:id,from:D.n,title:`Deal ended with ${G.F[id].name}`,body:`Missed the condition "${D.cost[D.cost.length-1]}" twice in a row. We're ending the deal. Let's talk again when results pick up.`});}return r;};}
+  for(const id of Object.keys(before))if(!after[id]&&G.F[id]&&PSP[before[id].k]&&(before[id].miss||0)>=2&&typeof addMail==="function"){const D=PSP[before[id].k];spbState(G).mL=Object.assign(spbState(G).mL||{},{[id]:gameWeek(G)});addMail(G,{kind:"spb",who:id,sad:id,from:D.n,title:`Deal ended with ${G.F[id].name}`,body:`Not done two times in a row: ${spNeed(D)} We are ending the deal. Let us talk again when results are better`});}return r;};}
 {const _bw=spbWeek;spbWeek=function(G){const before=((G.spb&&G.spb.deals)||[]).slice();const r=_bw.apply(this,arguments);const after=(G.spb&&G.spb.deals)||[];
-  for(const d of before)if(!after.includes(d)&&SPB[d.k]&&d.miss>=2&&typeof addMail==="function")addMail(G,{kind:"spb",from:SPB[d.k].n,title:"Camp sponsor pulled out",body:`Missed the condition "${SPB[d.k].cost[0]}" twice in a row. We're ending our deal for this season. The camp sponsor slot is free for a new partner.`});return r;};}
+  for(const d of before)if(!after.includes(d)&&SPB[d.k]&&d.miss>=2&&typeof addMail==="function")addMail(G,{kind:"spb",from:SPB[d.k].n,title:"Camp sponsor pulled out",body:`Not done two times in a row: ${spNeed(SPB[d.k])} We are ending the deal for this season. The camp sponsor slot is free for somebody new`});return r;};}
 
 /* v1.91.499 cognitive-load pass (Man: "ถ้ามาเยอะเกินคนเล่นจะมึน")
    · a big-fight week stays about the fight: errands, quizzes and escaped animals wait one week (their deadlines move with them)

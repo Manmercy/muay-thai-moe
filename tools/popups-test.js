@@ -124,5 +124,25 @@ const MIME={html:'text/html',js:'text/javascript',json:'application/json',webp:'
     {const P=cell('ploy','kt',5,3);let g=0,v=0;for(let y=30;y<48;y++)for(let x=90;x<107;x++){const i=(y*128+x)*4;if(P[i+3]<200)continue;if(P[i+1]>P[i]&&P[i+1]>P[i+2])g++;else if(P[i+2]>P[i+1]+30)v++;}r.push(g>80&&v<20||[g,v].join());}
     return r;});
   T(L+' outfit marks, and a Legend ring only at walk-in and win',rk.every(x=>x===true),rk);
+  /* v1.91.622: the knockout stage fits, tells only what is new and can be skipped; sponsors name the real condition; the small ring plays and lets go; a hidden window no longer holds AUTO; the yard wishes a happy New Year under the name */
+  const v622=await p.evaluate(async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms)),r=[],dm0=G.dm;UI.fight=null;UI.scene=null;UI.modal=null;const calm=typeof JUICE_RM==='function'&&JUICE_RM();
+    G.dm=dmBuild(G,['kati']);dmAdvance();UI.brk=null;UI.modal={type:'dm'};render();await w(120);const box=()=>document.querySelector('.modal .brk'),q=s=>[...document.querySelectorAll(s)];
+    const fit=()=>{const B=box().getBoundingClientRect();return q('.brk .brk-n').every(e=>{const c=e.getBoundingClientRect();return c.width<20||c.left>=B.left-1&&c.right<=B.right+1&&c.top>=B.top-1&&c.bottom<=B.bottom+1;})&&q('.brk .brk-n.r0>b').every(e=>{const c=e.getBoundingClientRect();return c.left>=B.left-1&&c.right<=B.right+1&&c.top>=B.top-1&&c.bottom<=B.bottom+1;});};
+    brkSkip();await w(500);r.push(q('.brk-n.r0 span').length===8&&fit()||['fit',q('.brk-n.r0 span').length]);r.push(document.querySelector('.modal').scrollWidth<=document.querySelector('.modal').clientWidth+1);
+    {const D=G.dm;D.w[0].push('kati');dmAdvance();UI.modal={type:'dm'};render();await w(60);r.push(calm||q('.brk-n.fly').length===4);ACT.brkskip();await w(80);r.push(!document.querySelector('.brk-f.wait')&&brkSkip()===false);render();await w(60);r.push(q('.brk-n.fly').length===0);
+     let n=0;while(!D.done&&n++<6){const nx=dmNextMatch();D.w[D.r].push('kati');D.out[nx.find(i=>i!=='kati')]=D.r+1;dmAdvance();}UI.modal={type:'dm'};render();await w(60);brkSkip();await w(400);r.push(q('.brk-n.champ').length===1&&fit());}
+    G.dm=dm0;UI.modal=null;
+    /* sponsors */
+    {const S=spbState(G),d0=S.deals,p0=S.pd,f=G.F.kati,R=fRec(f),g=gameWeek(G);r.push(Object.values(SPB).every(D=>typeof spNeed(D)==='string')&&/ชนะ/.test(spNeed(PSP.condo))&&/ขึ้นชก/.test(spNeed(PSP.gloves))||spNeed(PSP.condo));S.deals=[{k:'energy',abs:g-3,n0:0,w:0,miss:0}];G.spMedia=-99;S.pd={kati:{k:'condo',abs:g-4,n0:R.n,w0:R.w,end:g+9,miss:1}};const O=spgOpen(G);r.push(O.length===2&&O[0].left===0&&O[0].go==='fights'&&O[1].left===1&&O[1].go==='media');
+     const h=letterHTML({id:'zz',kind:'spb',from:PSP.condo.n,title:'เตือน: x',who:'kati',body:'รอบนี้ยังไม่ผ่านเงื่อนไข "ออกงานเปิดตัว เธอล้า +2 ทุกสัปดาห์"',wk:1});r.push(/spgd hot/.test(h)&&!/เธอล้า/.test(h));G.spMedia=g;r.push(spgOpen(G).length===1&&spgDone(spgCamp(G,S.deals[0])));S.deals=d0;S.pd=p0;}
+    /* AUTO */
+    UI.modal={type:'dm'};r.push(!autoHold({})&&!!autoHold({hint:1}));UI.modal=null;
+    /* the small ring */
+    {G.shopOwn={};ACT.shopopen({v:'tower'});let ok=0;for(let i=0;i<40&&!ok;i++){await w(150);ok=OPV.cv&&OPV.cv.isConnected&&FS.cv===OPV.cv;}r.push(!!ok);const c=document.querySelector('canvas[data-opv]');let px=0;if(c){await w(300);const D=c.getContext('2d').getImageData(300,200,360,240).data;for(let i=0;i<D.length;i+=400)if(D[i]+D[i+1]+D[i+2]>60)px++;}r.push(px>100);
+     UI.modal=null;render();await w(260);r.push(!OPV.raf&&!FS.cv);ACT.opv({v:'pal,gang,star',i:2});await w(900);const b=document.querySelector('.opv-in').getBoundingClientRect();r.push(b.left>=0&&b.right<=innerWidth+1&&b.top>=0&&b.bottom<=innerHeight+1&&document.querySelectorAll('.opv-l button').length===3);ACT.opvx();await w(200);r.push(!document.querySelector('.opv')&&!OPV.raf);}
+    /* the wishes */
+    {__jump('2027-01-02T05:00:00Z');nfDt=-1e9;const l0=nfNow,s0=nfSeen;nfNow=1;nfSeen=performance.now();const t=230*(144*30+4)+1300+800;r.push(calm||nfWishE(t)===800&&nfWishE(t+9000)===-1);const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');let n=0;const P=(a,b,ww,h,col)=>{n++;};r.push(calm||nfWish(x,t+1200,2,P,{kati:[80,120],mali:[100,122],c:[200,118],s:[[40,130]],cat:[60,150],meFoot:[1,1]})===true&&n>=12);__jump('2027-01-20T05:00:00Z');nfDt=-1e9;nfSeen=performance.now();r.push(nfWishE(t)===-1);nfNow=l0;nfSeen=s0;}
+    return r;});
+  T(L+' knockout stage, sponsor guide, small ring, AUTO, New Year wishes',v622.every(x=>x===true),v622);
   T(L+' no page errors',!errs.length,errs.slice(0,3));await c.close();}
  console.log(`OK ${ok} FAIL ${bad}`);await b.close();process.exit(bad?1:0);})();

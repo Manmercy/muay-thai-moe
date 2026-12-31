@@ -143,3 +143,18 @@ document.addEventListener("click",e=>{const cv=e.target&&e.target.closest&&e.tar
  const n=performance.now();if(NF_TAP.length>7)NF_TAP.shift();NF_TAP.push({t:n,x,y:Math.max(10,Math.min(44,y)),d:(Math.random()-.5)*8,r:19+Math.random()*9,k:NF_K[Math.floor(Math.random()*NF_K.length)],c:NF_C[Math.floor(Math.random()*NF_C.length)],c2:"#ffffff"});nfSeen=n;
  AU.resume();AU.sfx("hypop");if(typeof buzz==="function")buzz(8);if(!nfTap1){nfTap1=1;try{MTM_STATS.track("nyfw_tap",{day:nfOn()});}catch(x2){}}if(typeof startLoops==="function"&&ffCalm())startLoops();},true);
 let nfTap1=0;
+/* v1.91.622 (Man, 31 Dec 12:40: "when the fireworks over the camp spell Muay Thai Moe, everybody wishes each other a happy New Year"): as the three words stand in the sky the whole yard calls it out,
+   one after the other from left to right, and hops. Until the middle of January; after that they only cheer, as before */
+const NF_HNY={kati:"あけましておめでとうございまーす！",mali:"おめでとうございます~",rin:"おめでとうございます",ploy:"…あけましておめでとう",fah:"あけおめ! イェイ!",c:"みんな、おめでとう!",s:"あけおめ〜!",me:"あけましておめでとう！",d:"ワン！"},NF_HMS=4300;
+/* how long the name has been up, or -1 */
+function nfWishE(t){if(!nfOn()||nfOn()>15||!nfLive()||typeof ffCalm==="function"&&ffCalm())return -1;const k=nfNow;if(k<=.3)return -1;const n=Math.floor(t/230);for(let i=5;i<26;i++){const m=n-i,w=((m%144)+144)%144;if(w===4||k>=1&&w===76){const e=t-m*230-1300;return e>=0&&e<NF_HMS?e:-1;}}return -1;}
+function nfWish(ctx,t,S,P,POS){const e=nfWishE(t);if(e<0)return false;const L=[],add=(k,at,tx)=>{if(at&&isFinite(at[0])&&isFinite(at[1])&&at[0]>4&&at[0]<316)L.push({k,x:at[0],y:at[1],tx});};
+ for(const k in POS){const v=POS[k];if(k==="s"){(v||[]).slice(0,2).forEach((q,i)=>add("s"+i,q,i?"あけましておめでとう！":NF_HNY.s));continue;}if(!(k==="c"||k==="me"||k==="d"||G.F[k])||!Array.isArray(v))continue;add(k,v,NF_HNY[k]||"あけましておめでとう！");}
+ if(L.length<2)return false;L.sort((a,b)=>a.x-b.x);ctx.save();ctx.font=`700 ${7*S}px "Chakra Petch","IBM Plex Sans Thai",sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
+ /* those in front speak from just over their heads; whoever would cover them speaks a line higher */
+ const B=[];L.forEach((q,i)=>{q.d=i*190;q.w=Math.min(96,ctx.measureText(typeof val==="function"?val(q.tx):q.tx).width/S+8);});
+ [...L].sort((a,b)=>b.y-a.y).forEach(q=>{let x=Math.max(2,Math.min(318-q.w,q.x-q.w/2)),y=q.y-13;for(let n=0;n<9&&B.some(b=>x<b.x+b.w+1&&x+q.w+1>b.x&&y<b.y+12&&y+12>b.y);n++)y-=4;if(y<58)return;B.push({x,y,w:q.w,q});});
+ for(const b of B){const u=(e-b.q.d)/130;if(u<=0||e>NF_HMS-260&&e>NF_HMS-260+b.q.d*.1)continue;const k=Math.min(1,u),o=u<1?(1-k)*3:0;ctx.globalAlpha=k;P(b.x-.5,b.y-.5+o,b.w+1,11.5,"#1b1230");P(b.x,b.y+o,b.w,10.5,"#fff7d6");P(Math.max(b.x+3,Math.min(b.x+b.w-5,b.q.x-1)),b.y+10.5+o,2,2,"#fff7d6");ctx.fillStyle="#6b1230";ctx.fillText(b.q.tx,(b.x+b.w/2)*S,(b.y+5.6+o)*S,(b.w-3)*S);}
+ ctx.restore();return true;}
+{const _t=campTalk;campTalk=function(ctx,G,t,S,P,POS,mood){return mood==="night"&&!(typeof window!=="undefined"&&window.__campTalk===false)&&nfWish(ctx,t,S,P,POS)?true:_t.apply(this,arguments);};}
+{const _h=nfHop;nfHop=function(id,t){const e=nfWishE(t);if(e<0)return _h.apply(this,arguments);const q=CAMP_FB[id];if(q&&!(q.act==="sky"&&q.here))return 0;const k=e-hashStr(id)%500;return k>0&&k<2100?Math.abs(Math.sin(k/700*Math.PI*2))*(id==="ploy"?2.5:6):0;};}

@@ -79,7 +79,7 @@ const FXG={E:{},S:null,
   if(sc)this.story(k,sc,show);else show();},
  hub(k){const D=this.E[k],L=fevOf(G,k)||fevNew(G,k),T=this.total(k),W=fevWin(k,L.yr),t=todayStr(),lf=Math.round((new Date(W.to+"T00:00:00")-new Date(t+"T00:00:00"))/864e5),cap=fevCap(G,k),full=L.st>=T,hit=!full&&L.st>=cap,nx=D.track.find(R=>L.st<R.at);if(fevDecGive(G,k).length)save();/* stars from before the camp pieces existed */
   setTimeout(()=>FXG.band(k),30);
-  return `<div class="fvh" style="--bg:url(${ASSET}${FEV[k].img})"><div class="fvb"><canvas id="fvcv"></canvas><div class="fvt"><small>${FEV[k].n} · ${t<W.from?"测试模式":lf<0?"全年都能玩":lf===0?"最后一天":`还剩 ${lf} 天`}${FEV_LIVE[k]&&fevBig(k)&&!full?" · 今天星星 ×2":""}</small><h2>${FEV[k].t}</h2></div></div>
+  return `<div class="fvh" style="--bg:url(${ASSET}${FEV[k].img})"><div class="fvb"><canvas id="fvcv"></canvas><div class="fvt"><small>${FEV[k].n} · ${t<W.from?"测试模式":lf<0?"全年都能玩":lf===0?"最后一天":`还剩 ${lf} 天`}${FEV_LIVE[k]&&fevBig(k)&&!full?" · 今天星星 ×2":""}</small><h2>${FEV[k].t}</h2></div>${typeof opvCan==="function"&&opvCan(D.fit)?`<button class="opvc2" data-act="opv" data-v="${D.fit}"><i class="opvp" aria-hidden="true"></i>看擂台效果</button>`:""}</div>
    <div class="fvs"><div class="fvbar"><i style="width:${L.st/T*100}%"></i>${D.track.map(R=>`<button class="${L.st>=R.at?"on":""}" style="left:${R.at/T*100}%" data-act="fevnode" data-k="${k}" data-v="${R.at}" aria-label="${R.at} 颗星：${R.t}"><b>${L.st>=R.at?"✓":R.at}</b></button>`).join("")}</div>
    <p>★ <b>${L.st}</b>/${T} ${full?"· 奖励已全部拿到":hit?`· 今天的星星满了，明天再加 ${FEV[k].per}`:`· 还差 <b>${nx.at-L.st}</b> 获得 ${nx.t}`}</p></div>
    ${L.pick?`<button class="btn gold fvpk" data-act="fevpick" data-v="${k}">选衣服 (${L.pick})</button>`:""}
