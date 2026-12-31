@@ -7362,6 +7362,7 @@ body:has(#roadtrip) .gt-ov,body:has(.mgame) .gt-ov{display:none!important}
 .brk.wide .brk-n.r0>b{top:50%!important;bottom:auto!important;transform:translateY(-50%);left:auto;right:calc(100% + 7px);max-width:80px;padding:0}.brk.wide .brk-n.r0:is([data-i="4"],[data-i="5"],[data-i="6"],[data-i="7"])>b{right:auto;left:calc(100% + 7px)}
 @media (max-height:480px) and (orientation:landscape){.brk-m{display:none!important}.brk.wide{--f:40px;height:clamp(168px,calc(100dvh - 176px),260px);margin-top:8px}.brk.wide .brk-n.r1{--f:36px}.brk.wide .brk-n.r2{--f:42px}.brk.wide .brk-n.r3{--f:76px}.brk-f:has(.dmend){grid-template-columns:minmax(0,1fr) auto;align-items:center}.brk-f .meta{font-size:13px}.brk-f .dmend{padding:4px 8px}}
 @media (max-height:740px) and (orientation:portrait){.brk{--f:46px}.brk .brk-n.r1{--f:38px}.brk .brk-n.r2{--f:44px}.brk .brk-n.r3{--f:70px}}
+@media (max-height:600px) and (orientation:portrait){.brk{--f:41px}.brk .brk-n.r1{--f:34px}.brk .brk-n.r2{--f:40px}.brk .brk-n.r3{--f:62px}}
 @keyframes brkVs{50%{background:#a81e3a;box-shadow:0 0 0 2px #0a0614,inset 0 0 0 2px #ffd34a,0 0 14px 2px rgba(255,95,127,.7)}}
 @keyframes brkOn{50%{box-shadow:0 0 0 2px #0a0614,0 3px 0 2px #0a0614,0 0 18px 6px rgba(255,211,74,.75)}}
 @keyframes brkOut{from{filter:none;opacity:1}to{filter:grayscale(1) brightness(.5);opacity:.75}}

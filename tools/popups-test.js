@@ -133,7 +133,7 @@ const MIME={html:'text/html',js:'text/javascript',json:'application/json',webp:'
      let n=0;while(!D.done&&n++<6){const nx=dmNextMatch();D.w[D.r].push('kati');D.out[nx.find(i=>i!=='kati')]=D.r+1;dmAdvance();}UI.modal={type:'dm'};render();await w(60);brkSkip();await w(400);r.push(q('.brk-n.champ').length===1&&fit());}
     G.dm=dm0;UI.modal=null;
     /* sponsors */
-    {const S=spbState(G),d0=S.deals,p0=S.pd,f=G.F.kati,R=fRec(f),g=gameWeek(G);r.push(Object.values(SPB).every(D=>typeof spNeed(D)==='string')&&/ชนะ/.test(spNeed(PSP.condo))&&/ขึ้นชก/.test(spNeed(PSP.gloves))||spNeed(PSP.condo));S.deals=[{k:'energy',abs:g-3,n0:0,w:0,miss:0}];G.spMedia=-99;S.pd={kati:{k:'condo',abs:g-4,n0:R.n,w0:R.w,end:g+9,miss:1}};const O=spgOpen(G);r.push(O.length===2&&O[0].left===0&&O[0].go==='fights'&&O[1].left===1&&O[1].go==='media');
+    {const S=spbState(G),d0=S.deals,p0=S.pd,f=G.F.kati,R=fRec(f),g=gameWeek(G);r.push(Object.values(SPB).every(D=>typeof spNeed(D)==='string')&&spNeed(PSP.condo)===PSP.condo.cost[0]&&spNeed(PSP.gloves)===PSP.gloves.cost[1]||spNeed(PSP.condo));S.deals=[{k:'energy',abs:g-3,n0:0,w:0,miss:0}];G.spMedia=-99;S.pd={kati:{k:'condo',abs:g-4,n0:R.n,w0:R.w,end:g+9,miss:1}};const O=spgOpen(G);r.push(O.length===2&&O[0].left===0&&O[0].go==='fights'&&O[1].left===1&&O[1].go==='media');
      const h=letterHTML({id:'zz',kind:'spb',from:PSP.condo.n,title:'เตือน: x',who:'kati',body:'รอบนี้ยังไม่ผ่านเงื่อนไข "ออกงานเปิดตัว เธอล้า +2 ทุกสัปดาห์"',wk:1});r.push(/spgd hot/.test(h)&&!/เธอล้า/.test(h));G.spMedia=g;r.push(spgOpen(G).length===1&&spgDone(spgCamp(G,S.deals[0])));S.deals=d0;S.pd=p0;}
     /* AUTO */
     UI.modal={type:'dm'};r.push(!autoHold({})&&!!autoHold({hint:1}));UI.modal=null;
