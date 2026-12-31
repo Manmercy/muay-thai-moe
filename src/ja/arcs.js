@@ -217,7 +217,7 @@ if(typeof campHTML==="function"){const oc=campHTML;window.campHTML=campHTML=func
 function saStoryTagHTML(b){return "";try{if(!upgOn()||!G||G.casual||!b)return "";const o=G.F[b.b];if(!(b.tg||b.vc||b.region||b.tier==="tigerfin"||(o&&saStoryOpp(G,o))))return "";const c=saCurArc(G);
   return `<button class="bkstory" data-act="arcmap" data-v="${c}" style="--arc:${STORY_ARCS[c-1].col}">📘 ARC ${c} · ストーリー試合</button>`;}catch(e){return "";}}
 /* show the cards once, when the camp screen is free; an old save is told which arc it is in once, and earlier endings are skipped */
-function saArcTick(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat||UI.title)return;
+function saArcTick(){if(!upgOn()||typeof G==="undefined"||!G||G.casual||G.ended||UI.scene||UI.modal||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||onStage())return;/* v1.91.620: not under a car trip or a minigame */
   if(typeof obOpen==="function"&&!obOpen("news"))return;const c=saCurArc(G);
   if(G.arcSeen==null){G.arcSeen=0;G.arcEnd={};for(const A of STORY_ARCS)if(!A.soon&&A.n<c&&A.done(G))G.arcEnd[A.n]=1;}
   G.arcEnd=G.arcEnd||{};

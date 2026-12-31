@@ -54,7 +54,7 @@ Object.assign(REGION,{
     /* who would like to come along for this chapter (was on the old list, v1.91.543) */
     const way=ep&&typeof EP_WAYS!=="undefined"?(EP_WAYS[ep.id]||[]).find(x=>x.need&&x.need!==epCid(D.r)&&rgIn(G,x.need)):null,nm=way?(G.F[way.need]?G.F[way.need].name:EP_HINT[way.need]||""):"";
     const abs=this.base(G)+(wk||G.week),P=roadPlan(G,dest,null,abs),bus=P.car==="none",W=RG_PSP[dest],n=this.beltTotal(G),poor=G.cash<Math.max(0,P.fuel+P.toll);
-    const Q=rgQuest(G,dest),price=bus?Math.round(P.bus/Math.max(1,P.onBus)):P.fuel,U=P.unit||"litre",ok=wk===G.week&&!poor;UI.rgPump={dest,car:P.car,ev:P.ft==="ev",bus,price,lit:bus?1:P.litres,fresh,t0:fresh?performance.now():(UI.rgPump&&UI.rgPump.dest===dest?UI.rgPump.t0:0),region:D.r};setTimeout(rmPump,0);
+    const Q=rgQuest(G,dest),price=bus?Math.round(P.bus/Math.max(1,P.onBus)):P.fuel,U=P.unit||"litre",ok=wk===G.week&&!poor;UI.rgPump={dest,car:P.car,ev:P.ft==="ev",bus,price,lit:bus?1:P.litres,fresh,t0:fresh?performance.now():(UI.rgPump&&UI.rgPump.dest===dest?UI.rgPump.t0:0),out:!fresh&&UI.rgPump&&UI.rgPump.dest===dest?UI.rgPump.out:0,region:D.r};setTimeout(rmPump,0);
     return `<section class="rm-sheet${fresh?" in":""}${UI.rmFold?" fold":""}" style="--rc:${C.col}">${this.rmHead(dest)}<div class="rm-bd">
       <div class="rm-qs">${Q.map(q=>`<div class="rm-qr ${q.k}">${q.ic}<span><small>${q.h}</small><b>${esc(q.t)}</b>${q.s?`<small>${esc(q.s)}</small>`:""}</span></div>`).join("")}${nm?`<p class="meta">${esc(nm)+" would like to come"}</p>`:""}</div>
       <div class="rm-pump"><canvas id="rmpump" aria-hidden="true"></canvas><div class="rm-led"><p><small>${bus?"Ticket each":"Baht"}</small><b id="rmlb">0</b></p>${bus?"":`<p><small>${esc(U)}</small><b id="rmll">0</b></p><p class="u"><small>${"Price per unit"}</small><b class="${P.band}">${P.price.toFixed(2)}</b></p>`}</div></div>
@@ -91,8 +91,8 @@ if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo
   rgmdev:()=>{UI.rmDev=UI.rmDev?0:1;AU.sfx&&AU.sfx("ui");render();},
   rgmback:()=>{UI.rgSel=null;render();},
   rgmmap:()=>{const k=UI.modal&&UI.modal.dest;UI.rgSel=k||null;RM_LAST="m:"+(k||"");UI.modal={type:"rgtravel"};render();},
-  /* the car pulls away from the pump, then the next page opens */
-  rgmok:d=>{const go=()=>{UI.rgPump=null;UI.rgFid=null;UI.rgBill=false;UI.modal={type:"rgplan",dest:d.v};render();},P=UI.rgPump;if(P&&P.out)return;AU.sfx&&AU.sfx("sign");if(!P||JUICE_RM()||!document.getElementById("rmpump")){go();return;}P.out=performance.now();AU.sfx&&AU.sfx("whlaunch");setTimeout(()=>{if(UI.rgPump===P)go();},430);},
+  /* the car pulls away from the pump, then the next page opens. v1.91.620: the page may be drawn again in that half second (a new pump each time) — the button must still work */
+  rgmok:d=>{const go=()=>{UI.rgPump=null;UI.rgFid=null;UI.rgBill=false;UI.modal={type:"rgplan",dest:d.v};render();},P=UI.rgPump;if(P&&P.out&&performance.now()-P.out<900)return;AU.sfx&&AU.sfx("sign");if(!P||JUICE_RM()||!document.getElementById("rmpump")){go();return;}P.out=performance.now();AU.sfx&&AU.sfx("whlaunch");setTimeout(()=>{if(UI.modal&&UI.modal.type==="rgtravel"&&UI.rgSel===d.v)go();},430);},
   rgcr:d=>rmCrit(d.v),
   rgboss:()=>{const R=G.region,F=R.final,n=(R.cups||[]).length;if(F&&(F.won||gameWeek(G)>=F.abs)){UI.modal={type:"rgfline"};ACT.rgfline?ACT.rgfline({}):render();return;}toast(F?`The Khlong Toei warehouse opens in ${F.abs-gameWeek(G)} weeks`:((G.region.cups||[]).length>=4?"He knows we have all 4 cups. The black card is on its way":`Somebody is waiting in the warehouse · win all 4 regional cups first (${n}/4)`));},
   rgbook:d=>{UI.rgBk=(d&&d.v)||UI.rgBk||"north";UI.modal={type:"rgbook"};render();},

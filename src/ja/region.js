@@ -1592,6 +1592,11 @@ const RG_SIDE={
    {n:"baibua",f:"sad",l:"casual",t:"父が、膝が痛いのに出ていこうとしてるんです。私じゃ止められません"}],
   go:"「そこで待ってて。今、みんなで行くから」",no:"「今夜はみんな疲れ切ってて。ごめんね」",
   noT:G=>[{n:"baibua",f:"sad",l:"casual",t:"…大丈夫です、わかります。ジムは、まず自分たちの選手を大事にしないと"},{n:"nar",t:"先に電話を切ったのはバイブアだった。切れる直前まで、怒鳴り声が聞こえていた"}],
+  re:(G,D)=>({intro:[{n:"nar",t:"その夜もマネージャーの電話が鳴った。バイブアからだ"},
+    {n:"baibua",f:"sad",l:"casual",t:"マネージャーさん… 前と同じバンが、またスパの前に停まってます"}],
+   arrive:[{n:"nar",bg:"camp_buatasao",t:"マッサージ店の看板には落ちない赤い跡が残っている。ロン兄貴は練習リングの端に足を組んで待っていた"},
+    {n:"npc",who:"ロン兄貴",t:"おや、また総取りさせに来たのか？ルールは同じだ。三試合、一つでも負けたら終わりだ"},
+    {n:"coach",t:"前回で相手の手は全部見た。今夜、準備のできた者から上がれ"}]}),
   arrive:G=>[{n:"nar",bg:"camp_buatasao",t:"空がまだ赤いうちに、車がブア・ターサオの路地に入った。黒い革ジャンの男が五、六人、赤いスプレーをかけられたマッサージ店の看板を囲んでいる"},
    {n:"npc",who:"ジンロンの手下",t:"どこのジムだ、おまえら。関係ないやつは引っ込んでろ"},
    {n:"baibua",f:"angry",l:"casual",t:"うちの土地は売りません！ほしいなら、ジムの裏のリングに上がって、自分で取りに来なさい！"},
@@ -1640,6 +1645,12 @@ RG_SIDE.isan={cid:"tabtim",bg:"fair",ring:"bg_fair_fest.webp",title:"予定外�
    {n:"tabtim",f:"happy",l:"casual",t:`マネージャーさん！今夜の${D.name}のお祭りで、うちの兄ちゃんたちが見せ試合に呼ばれてるんだ。遊びにおいでよ。焼きつくね団子、あたしがおごる！`}],
   go:"「行くよ。みんなも連れていくね」",no:"「今夜は休ませて」",
   noT:G=>[{n:"tabtim",f:"pout",l:"casual",t:"そっか… 平気平気、また今度ね。つくね団子、一本取っとくから"}],
+  re:(G,D)=>({intro:[{n:"nar",t:"タプティムからまたお祭りのリングの写真が届いた。下のメッセージがいつになく長い"},
+    {n:"tabtim",f:"angry",l:"casual",t:`スアダーンが${D.name}のお祭りにも来てるよ！二度も笑わせないから。やり返しに行こう！`}],
+   arrive:[{n:"nar",bg:"fair",t:"モーラムの音は相変わらず大きい。スアダーンはこちらに気づくと、遠くから焼酎のグラスを掲げた"},
+    {n:"npc",who:"スアダーン",t:"また来たのか！前回じゃ痛みが足りなかったか？"},
+    {n:"npc",who:"ペット兄ちゃん",t:"…今度はガードをもっと高く"},
+    {n:"coach",t:"戻ってきただけで半分は勝ちだ。残り半分はリングで取ってこい。準備のできた者から上がれ"}]}),
   arrive:G=>[{n:"nar",bg:"fair",t:"お祭りは肩がぶつかるほどの大混雑。向こうの舞台からモーラムシンが聞こえる。リングの横で、大柄な男二人が人だかりに囲まれ、写真を頼まれていた"},
    {n:"tabtim",f:"happy",l:"casual",t:"あれがペット兄ちゃんとニン兄ちゃん。あたしの兄ちゃんたちだよ。あたしより有名なの、あはは"},
    {n:"npc",who:"ペット兄ちゃん",t:"…来たか、タプティム。話してたチェンマイのジムってのは、これだな"},
@@ -1690,6 +1701,12 @@ RG_SIDE.south={cid:"chaba",bg:"pier_south",ring:"bg_pier_south.webp",title:"予�
    {n:"chaba",f:"sad",l:"casual",t:"兄さんが、店の番に来てる。今夜、一人。車椅子 …頼みたくない。でも、頼む"}],
   go:"「住所を送って。今すぐ行く」",no:"「今夜はみんなもう動けないんだ。ごめんね」",
   noT:G=>[{n:"chaba",f:"sad",l:"casual",t:"…うん。大丈夫。自分で行く"},{n:"nar",t:"別れの言葉もなく、電話は切れた"}],
+  re:(G,D)=>({intro:[{n:"nar",t:"同じ番号から電話が来た。今度は黙っていない"},
+    {n:"chaba",f:"sad",l:"casual",t:`…ホワイトベア、また。今度は仲間の店、${D.name}。兄さんもいる …来られる？`}],
+   arrive:[{n:"nar",bg:"pier_south",t:"テーブルが二つ倒れている。ボリスは誰かを待つように店のドアにもたれていた"},
+    {n:"npc",who:"ボリス",t:"…なぜ戻ってきた。前回で終わったはずだ"},
+    {n:"chaba",f:"angry",l:"casual",t:"まだ、終わってない"},
+    {n:"coach",t:"床は相変わらず滑る。だが今度はわかってる。準備のできた者から行け"}]}),
   arrive:G=>[{n:"nar",bg:"pier_south",t:"港のそばの海鮮の店。テーブルが倒れて散らばり、大柄な男が三人、チャバーの兄の車椅子を囲んでいた"},
    {n:"npc",who:"ボリス",t:"今月のみかじめ料は倍だ。系列の店は全部。払わないなら、おまえの家の漁船は二度と港を出られない"},
    {n:"chaba",f:"angry",l:"casual",t:"…店から、出てって"},
@@ -1729,6 +1746,12 @@ RG_SIDE.central={cid:"alicia",bg:"tvstudio",ring:"bg_tvstudio.webp",title:"予�
    {n:"alicia",f:"flustered",l:"casual",t:"イベントの警備員は二人です …来てくださいって頼んでるんじゃありませんよ。暇だったらと思って、言ってみただけです"}],
   go:"「場所を送って。今、みんなで行くから」",no:"「警備員を増やしてもらって。今夜はうちも本当に限界なんだ」",
   noT:G=>[{n:"alicia",f:"pout",l:"casual",t:"…It's fine. 慣れてますから"}],
+  re:(G,D)=>({intro:[{n:"nar",t:"アリシアからメッセージが届いた。今回は音声ではなく文字だ"},
+    {n:"alicia",f:"sad",l:"casual",t:`サセンたちが${D.name}まで来ました …前回来てくれたから、もう一度言う勇気が出ました`}],
+   arrive:[{n:"nar",bg:"tvstudio",t:"舞台裏の通路は前と同じ狭さ。ペンライトの列が楽屋のドアをふさいでいる"},
+    {n:"npc",who:"メイベル",t:"来てくれた！今回はドアを二重に鍵かけてあります！"},
+    {n:"npc",who:"サセンの頭",t:"またジムの連中？前回で懲りてないの？"},
+    {n:"coach",t:"相手のリズムは覚えたな。準備のできた者から上がれ"}]}),
   arrive:G=>[{n:"nar",bg:"tvstudio",t:"コンサートの舞台裏。緑と金のナーガ・エナジードリンクの看板が、通路にずらりと並んでいる。ペンライトと長いレンズのカメラを持った集団に押されて、裏口の扉が開きかけていた"},
    {n:"npc",who:"メイベル",t:"シリチャイジムのマネージャーさんですよね！ちょうどよかった。警備員二人じゃ、もう抑えられないの"},
    {n:"npc",who:"ミニー",t:"アリシアは楽屋にいるよ。鍵をかけて、全然出てこないの"},
@@ -2128,9 +2151,10 @@ const REGION={
       if(A){playScene(A,goB,{bg:"gas_station",look:"casual"});}else goB();}});},
   /* v1.91.121 (Man): off-schedule fight — the call, the choice to go, then bout after bout */
   sideRun(T,X,done){const R=G.region,r=ROAD_DEST[T.dest].r,S=R.side[r];S.triedAbs=T.abs;rgTouch(G,X.cid);
-    let go=0;playScene([...X.intro(G,ROAD_DEST[T.dest]),{n:"nar",t:"どうする？",choice:[{t:X.go,fx:()=>{go=1;}},{t:X.no,then:X.noT(G)}]}],()=>{
+    const D0=ROAD_DEST[T.dest],re=S.went&&X.re?X.re(G,D0):null; /* v1.91.620: a second try is not a first meeting — a short way in of its own */
+    let go=0;playScene([...(re?re.intro:X.intro(G,D0)),{n:"nar",t:"どうする？",choice:[{t:X.go,fx:()=>{go=1;}},{t:X.no,then:X.noT(G)}]}],()=>{
       if(!go){save();done();return;}
-      playScene(X.arrive(G),()=>this.sideBout(T,X,0,done),{bg:X.bg,look:"casual"});},{bg:this.hotelBg[r],look:"casual"});},
+      S.went=1;playScene(re?re.arrive:X.arrive(G),()=>this.sideBout(T,X,0,done),{bg:X.bg,look:"casual"});},{bg:this.hotelBg[r],look:"casual"});},
   sideBout(T,X,i,done){const R=G.region,r=ROAD_DEST[T.dest].r,S=R.side[r],N=X.foes.length,F=X.foes[i],K=QK[F.qk];
     const P=T.party||null,riders=roster(G).filter(f=>(!P||P.includes(f.id))&&!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));
     const fin=(won)=>{if(won){S.won=1;R.sideN=(R.sideN||0)+1;G.rep=(G.rep||0)+1;G.log=G.log||[];G.log.push(`${X.title} · 勝ち抜き ${N}試合 · 名声 +1`);}

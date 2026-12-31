@@ -2392,7 +2392,7 @@ EVENTS.push(
   {inject:G=>{const b=G.bookings.filter(b=>G.F[b.a].camp==="player"&&b.week>G.week).sort((x,y)=>x.week-y.week)[0];G.scoutAbs=G.scoutAbs||{};G.scoutAbs[b.b]=absWeek(G);const op=G.F[b.b];
    return [{n:"nar",t:`"${op.name} · ${(FSTYLE[fightStyle(op)]||"")} · strongest early in each round, clearly slower in the late rounds." Columns of numbers fill the page.`},{n:"coach",t:"Who on earth wrote this… It's more thorough than my own tape study."},{n:"nar",t:"(Free scouting info on the next opponent)"}];}},
   {fx:G=>{add(G,"rin","bond",3);}}]},
- {id:"mali_day1",look:"casual",when:G=>inCamp(G,"mali")&&G.week>=5,bg:"camp",steps:[
+ {id:"mali_day1",look:"casual",when:G=>inCamp(G,"mali")&&G.week>=5&&!G.demo,bg:"camp",steps:[ /* v1.91.620: in the demo she has been here all along */
   {n:"nar",t:"Mali arrives with a backpack bigger than she is, a potted jasmine, and a bag of sticky rice from home."},
   {n:"mali",f:"happy",l:"casual",t:G=>`${CALL(G,"mali")}! I'm here! Mom sent sticky rice for the whole camp, and says if I'm naughty you're allowed to smack me!`},
   {n:"kati",f:"happy",l:"casual",t:"Your room's next to mine. The window gets morning sun. Your jasmine will love it."},

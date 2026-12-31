@@ -1877,6 +1877,11 @@ const RG_SIDE={
    {n:"baibua",f:"sad",l:"casual",t:"Dad's going to go out there even with his bad knee. I can't stop him."}],
   go:"\"Stay there. The camp is on its way.\"",no:"\"Everyone's exhausted tonight. I'm sorry.\"",
   noT:G=>[{n:"baibua",f:"sad",l:"casual",t:"...It's all right. I understand. A camp has to look after its own people first."},{n:"nar",t:"Baibua hangs up first. The shouting is still going on at her end."}],
+  re:(G,D)=>({intro:[{n:"nar",t:"The manager's phone rings for another night. It's Baibua."},
+    {n:"baibua",f:"sad",l:"casual",t:"Manager, jao… the same van is parked in front of the spa again."}],
+   arrive:[{n:"nar",bg:"camp_buatasao",t:"The massage sign still has red stains that won't wash off. Hia Long sits cross-legged on the edge of the ring, waiting."},
+    {n:"npc",who:"Hia Long",t:"Oh, back so I can sweep the table again? Same rules. Three bouts, lose one and it's over."},
+    {n:"coach",t:"We saw everything they've got last time. Whoever's ready tonight, go."}]}),
   arrive:G=>[{n:"nar",bg:"camp_buatasao",t:"Our ride turns into the Bua Tha Sao lane while the sky is still red. Five or six men in black leather jackets stand around the massage shop's sign, sprayed over in red paint."},
    {n:"npc",who:"Jin Long thug",t:"Which boxing camp are you? This is none of your business."},
    {n:"baibua",f:"angry",l:"casual",t:"Our land isn't for sale! Whoever wants it can climb into the ring behind the camp and take it."},
@@ -1925,6 +1930,12 @@ RG_SIDE.isan={cid:"tabtim",bg:"fair",ring:"bg_fair_fest.webp",title:"Off-schedul
    {n:"tabtim",f:"happy",l:"casual",t:`Manager! There's a temple fair tonight in ${D.name}. My brothers were invited to fight an exhibition. Come and have fun! I'm buying the grilled meatballs!`}],
   go:"\"Sure, I'll bring everyone\"",no:"\"I'll rest tonight\"",
   noT:G=>[{n:"tabtim",f:"pout",l:"casual",t:"Aww... it's okay. Next time. I'll save you a skewer."}],
+  re:(G,D)=>({intro:[{n:"nar",t:"Tabtim sends another photo of a temple-fair ring. The message under it is unusually long."},
+    {n:"tabtim",f:"angry",l:"casual",t:`Suea Dang's turned up at the temple fair in ${D.name} too, der! Tabtim won't let him laugh a second time. Let's go get him back!`}],
+   arrive:[{n:"nar",bg:"fair",t:"The mor lam is as loud as ever. Suea Dang sees us coming and raises his glass of rice whisky from afar."},
+    {n:"npc",who:"Seua Dang",t:"Back again?! Didn't it hurt enough last time?"},
+    {n:"npc",who:"Brother Petch",t:"…Keep your guard higher this time."},
+    {n:"coach",t:"Coming back is half of it. Go get the other half in the ring. Whoever's ready, go."}]}),
   arrive:G=>[{n:"nar",bg:"fair",t:"The fair is so packed people bump shoulders. Mor lam sing blares from the far stage, and beside the boxing ring a crowd queues for photos with two big men."},
    {n:"tabtim",f:"happy",l:"casual",t:"That's Brother Petch and Brother Nil, my older brothers. They're more famous than me, ha ha."},
    {n:"npc",who:"Brother Petch",t:"...You came, Tabtim. So this is the Chiang Mai camp you told me about."},
@@ -1975,6 +1986,12 @@ RG_SIDE.south={cid:"chaba",bg:"pier_south",ring:"bg_pier_south.webp",title:"Off-
    {n:"chaba",f:"sad",l:"casual",t:"My brother came down to help my aunt mind the shop. He's alone tonight, in his wheelchair. …I don't want to ask. But I'm asking."}],
   go:"\"Send me the address. We're coming now.\"",no:"\"Everyone's spent tonight. I'm sorry.\"",
   noT:G=>[{n:"chaba",f:"sad",l:"casual",t:"...Okay. It's fine. Chaba will go alone."},{n:"nar",t:"The line goes dead before anyone can say goodbye."}],
+  re:(G,D)=>({intro:[{n:"nar",t:"The same number calls. This time the line isn't silent."},
+    {n:"chaba",f:"sad",l:"casual",t:`…White Bear. Again. This time it's one of our shops in ${D.name}. My brother's there too. …Can you come?`}],
+   arrive:[{n:"nar",bg:"pier_south",t:"Two tables lie overturned. Boris leans on the shop door as if he's waiting for someone."},
+    {n:"npc",who:"Boris",t:"…Why come back? It ended last time."},
+    {n:"chaba",f:"angry",l:"casual",t:"It's not over."},
+    {n:"coach",t:"The ground's as slippery as before, but now we know. Whoever's ready, go."}]}),
   arrive:G=>[{n:"nar",bg:"pier_south",t:"A seafood restaurant by the pier, tables knocked over. Three big men stand around Chaba's brother's wheelchair."},
    {n:"npc",who:"Boris",t:"Protection's doubled this month. Every shop in the network. Don't pay, and your family's fishing boats never leave the pier again."},
    {n:"chaba",f:"angry",l:"casual",t:"...Get out of the shop."},
@@ -2014,6 +2031,12 @@ RG_SIDE.central={cid:"alicia",bg:"tvstudio",ring:"bg_tvstudio.webp",title:"Off-s
    {n:"alicia",f:"flustered",l:"casual",t:"The event has two guards... I'm not asking you to come. Just telling you, in case you're free."}],
   go:"\"Send the location. We're on our way.\"",no:"\"Get more security. Our camp really can't tonight.\"",
   noT:G=>[{n:"alicia",f:"pout",l:"casual",t:"...It's fine. I'm used to it."}],
+  re:(G,D)=>({intro:[{n:"nar",t:"A message from Alicia pops up. This time it's text, not voice."},
+    {n:"alicia",f:"sad",l:"casual",t:`The sasaeng fans followed me to ${D.name}. …You came last time, so I dared to tell you again.`}],
+   arrive:[{n:"nar",bg:"tvstudio",t:"The backstage corridor is as narrow as before. A row of lightsticks blocks the dressing-room door."},
+    {n:"npc",who:"Mabelle",t:"You're here! We double-locked the door this time!"},
+    {n:"npc",who:"Sasaeng fan club leader",t:"The boxing camp again? Didn't you learn last time?"},
+    {n:"coach",t:"You remember their rhythm now, don't you? Whoever's ready, go."}]}),
   arrive:G=>[{n:"nar",bg:"tvstudio",t:"Backstage, green-and-gold Naka Energy Drink banners line the whole corridor. The back door has been pushed ajar by a crowd with lightsticks and long-lens cameras."},
    {n:"npc",who:"Mabelle",t:"You're the manager of Sirichai Camp, right? Perfect timing. Our two guards can't hold them anymore."},
    {n:"npc",who:"Minnie",t:"Alicia's in the dressing room. She's locked the door and won't come out."},
@@ -2413,9 +2436,10 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
       if(A){playScene(A,goB,{bg:"gas_station",look:"casual"});}else goB();}});},
   /* v1.91.121 (Man): off-schedule fight — the call, the choice to go, then bout after bout */
   sideRun(T,X,done){const R=G.region,r=ROAD_DEST[T.dest].r,S=R.side[r];S.triedAbs=T.abs;rgTouch(G,X.cid);
-    let go=0;playScene([...X.intro(G,ROAD_DEST[T.dest]),{n:"nar",t:"What do you do?",choice:[{t:X.go,fx:()=>{go=1;}},{t:X.no,then:X.noT(G)}]}],()=>{
+    const D0=ROAD_DEST[T.dest],re=S.went&&X.re?X.re(G,D0):null; /* v1.91.620: a second try is not a first meeting — a short way in of its own */
+    let go=0;playScene([...(re?re.intro:X.intro(G,D0)),{n:"nar",t:"What do you do?",choice:[{t:X.go,fx:()=>{go=1;}},{t:X.no,then:X.noT(G)}]}],()=>{
       if(!go){save();done();return;}
-      playScene(X.arrive(G),()=>this.sideBout(T,X,0,done),{bg:X.bg,look:"casual"});},{bg:this.hotelBg[r],look:"casual"});},
+      S.went=1;playScene(re?re.arrive:X.arrive(G),()=>this.sideBout(T,X,0,done),{bg:X.bg,look:"casual"});},{bg:this.hotelBg[r],look:"casual"});},
   sideBout(T,X,i,done){const R=G.region,r=ROAD_DEST[T.dest].r,S=R.side[r],N=X.foes.length,F=X.foes[i],K=QK[F.qk];
     const P=T.party||null,riders=roster(G).filter(f=>(!P||P.includes(f.id))&&!(f.injury>=3)).sort((a,b)=>(a.fatigue||0)-(b.fatigue||0));
     const fin=(won)=>{if(won){S.won=1;R.sideN=(R.sideN||0)+1;G.rep=(G.rep||0)+1;G.log=G.log||[];G.log.push(`${X.title} · won all ${N} bouts · fame +1`);}
@@ -9262,7 +9286,7 @@ Object.assign(REGION,{
     /* who would like to come along for this chapter (was on the old list, v1.91.543) */
     const way=ep&&typeof EP_WAYS!=="undefined"?(EP_WAYS[ep.id]||[]).find(x=>x.need&&x.need!==epCid(D.r)&&rgIn(G,x.need)):null,nm=way?(G.F[way.need]?G.F[way.need].name:EP_HINT[way.need]||""):"";
     const abs=this.base(G)+(wk||G.week),P=roadPlan(G,dest,null,abs),bus=P.car==="none",W=RG_PSP[dest],n=this.beltTotal(G),poor=G.cash<Math.max(0,P.fuel+P.toll);
-    const Q=rgQuest(G,dest),price=bus?Math.round(P.bus/Math.max(1,P.onBus)):P.fuel,U=P.unit||"litre",ok=wk===G.week&&!poor;UI.rgPump={dest,car:P.car,ev:P.ft==="ev",bus,price,lit:bus?1:P.litres,fresh,t0:fresh?performance.now():(UI.rgPump&&UI.rgPump.dest===dest?UI.rgPump.t0:0),region:D.r};setTimeout(rmPump,0);
+    const Q=rgQuest(G,dest),price=bus?Math.round(P.bus/Math.max(1,P.onBus)):P.fuel,U=P.unit||"litre",ok=wk===G.week&&!poor;UI.rgPump={dest,car:P.car,ev:P.ft==="ev",bus,price,lit:bus?1:P.litres,fresh,t0:fresh?performance.now():(UI.rgPump&&UI.rgPump.dest===dest?UI.rgPump.t0:0),out:!fresh&&UI.rgPump&&UI.rgPump.dest===dest?UI.rgPump.out:0,region:D.r};setTimeout(rmPump,0);
     return `<section class="rm-sheet${fresh?" in":""}${UI.rmFold?" fold":""}" style="--rc:${C.col}">${this.rmHead(dest)}<div class="rm-bd">
       <div class="rm-qs">${Q.map(q=>`<div class="rm-qr ${q.k}">${q.ic}<span><small>${q.h}</small><b>${esc(q.t)}</b>${q.s?`<small>${esc(q.s)}</small>`:""}</span></div>`).join("")}${nm?`<p class="meta">${esc(nm)+" would like to come"}</p>`:""}</div>
       <div class="rm-pump"><canvas id="rmpump" aria-hidden="true"></canvas><div class="rm-led"><p><small>${bus?"Ticket each":"Baht"}</small><b id="rmlb">0</b></p>${bus?"":`<p><small>${esc(U)}</small><b id="rmll">0</b></p><p class="u"><small>${"Price per unit"}</small><b class="${P.band}">${P.price.toFixed(2)}</b></p>`}</div></div>
@@ -9299,8 +9323,8 @@ if(typeof ACT!=="undefined"){const _tr=ACT.rgtravel,_go=ACT.rggonow,_bk=ACT.rggo
   rgmdev:()=>{UI.rmDev=UI.rmDev?0:1;AU.sfx&&AU.sfx("ui");render();},
   rgmback:()=>{UI.rgSel=null;render();},
   rgmmap:()=>{const k=UI.modal&&UI.modal.dest;UI.rgSel=k||null;RM_LAST="m:"+(k||"");UI.modal={type:"rgtravel"};render();},
-  /* the car pulls away from the pump, then the next page opens */
-  rgmok:d=>{const go=()=>{UI.rgPump=null;UI.rgFid=null;UI.rgBill=false;UI.modal={type:"rgplan",dest:d.v};render();},P=UI.rgPump;if(P&&P.out)return;AU.sfx&&AU.sfx("sign");if(!P||JUICE_RM()||!document.getElementById("rmpump")){go();return;}P.out=performance.now();AU.sfx&&AU.sfx("whlaunch");setTimeout(()=>{if(UI.rgPump===P)go();},430);},
+  /* the car pulls away from the pump, then the next page opens. v1.91.620: the page may be drawn again in that half second (a new pump each time) — the button must still work */
+  rgmok:d=>{const go=()=>{UI.rgPump=null;UI.rgFid=null;UI.rgBill=false;UI.modal={type:"rgplan",dest:d.v};render();},P=UI.rgPump;if(P&&P.out&&performance.now()-P.out<900)return;AU.sfx&&AU.sfx("sign");if(!P||JUICE_RM()||!document.getElementById("rmpump")){go();return;}P.out=performance.now();AU.sfx&&AU.sfx("whlaunch");setTimeout(()=>{if(UI.modal&&UI.modal.type==="rgtravel"&&UI.rgSel===d.v)go();},430);},
   rgcr:d=>rmCrit(d.v),
   rgboss:()=>{const R=G.region,F=R.final,n=(R.cups||[]).length;if(F&&(F.won||gameWeek(G)>=F.abs)){UI.modal={type:"rgfline"};ACT.rgfline?ACT.rgfline({}):render();return;}toast(F?`The Khlong Toei warehouse opens in ${F.abs-gameWeek(G)} weeks`:((G.region.cups||[]).length>=4?"He knows we have all 4 cups. The black card is on its way":`Somebody is waiting in the warehouse · win all 4 regional cups first (${n}/4)`));},
   rgbook:d=>{UI.rgBk=(d&&d.v)||UI.rgBk||"north";UI.modal={type:"rgbook"};render();},

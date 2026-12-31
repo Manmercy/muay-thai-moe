@@ -1,5 +1,5 @@
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.619";
+const VERSION="1.91.620";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -2206,7 +2206,9 @@ function sceneNext(){const S=UI.scene;if(!S)return;
   const d=S.done;UI.scene=null;save();UI.scGap=1;try{render();}finally{UI.scGap=0;}if(d)d();if(G&&G.pops&&G.pops.length&&!UI.modal&&!UI.scene&&!UI.fight)render();}
 // v1.35: once she is close she calls you by name, not by title
 function nameCall(n,t){if(typeof t!=="string"||!G||!G.F[n]||!G.F[n].canon||(G.F[n].bond||0)<25)return t;const nm=G.player.name;return t.replace(/^ผู้จัดการ(?=คะ|ครับ|!|…| )/,""+nm).replace(/^Manager(?=[,!…. ])/,nm);}
-function sceneChoose(k){const S=UI.scene,c=S.cur.choice[k];if(!c||c.dn)return;AU.sfx("ui");if(typeof chxBefore==="function")chxBefore();if(c.fx)c.fx(G);S.steps.splice(S.i+1,0,...(c.then||[]));S.i++;sceneNext();if(typeof chxAfter==="function")chxAfter(S,c);}
+function sceneChoose(k){const S=UI.scene,c=S.cur.choice[k];if(!c||c.dn)return;AU.sfx("ui");if(typeof chxBefore==="function")chxBefore();if(c.fx)c.fx(G);S.steps.splice(S.i+1,0,...(c.then||[]));S.i++;
+  /* v1.91.620: the last answer of a scene also starts what comes after it (the week's bills, the circuit's bouts). The line under the answer is measured before that, so it only says what the answer did */
+  const dn=S.done;let sn=null;if(dn&&typeof chxSnap==="function")S.done=function(){try{sn=chxSnap(G);}catch(e){}return dn.apply(this,arguments);};sceneNext();S.done=dn;if(typeof chxAfter==="function")chxAfter(S,c,sn);}
 /* v1.91.77: art drawn crouching/sitting (not standing full height) is shown smaller so heads match everyone else */
 const STAND_LOW=["npc:thief"],STAND_SOLO=["lada"];
 /* Most scene portraits are 960px tall; these painted originals are about 1500px tall. */
@@ -2786,9 +2788,9 @@ const CALL_AGE={mali:20,prod_B:20,kati:21,fah:22,baibua:22,alicia:23,rin:24,ploy
 const CALL_PLAIN=new Set(["kati>fah","fah>kati","alicia>rin","tabtim>ploy","ploy>tabtim"]);
 function callName(me,op){const nm=op&&op.name||"",a=CALL_AGE[me],b=op&&CALL_AGE[op.id];if(a==null||b==null||b<=a||op.id==="baibua"||CALL_PLAIN.has(me+">"+op.id))return nm;return ""+nm;}
 function waiCtx(me,op,b){const C=WAI_CTX[me.id];if(!C||!op)return null;const r=me.rec||{},n=(r.w||0)+(r.l||0)+(r.d||0),fm=me.form||[],hard=[],soft=[];
-  if((G.losses||[]).some(x=>x.a===me.id&&x.b===op.id))hard.push("rev");if(b.tier==="final"||b.tier==="semi"||waiBig(b)||(b.region&&b.region.series))hard.push("final");if(!n)hard.push("debut");if(fm[0]==="L"&&fm[1]==="L")hard.push("lose2");
+  if((G.losses||[]).some(x=>x.a===me.id&&x.b===op.id))hard.push("rev");const pv=!!(b.region&&b.region.dest&&!b.region.local&&!b.region.series);/* v1.91.620: sixteen provincial belts are not sixteen finals — the big-fight line is one of several there, only the regional cup keeps it every time */if(b.tier==="final"||b.tier==="semi"||(waiBig(b)&&!pv)||(b.region&&b.region.series))hard.push("final");else if(pv)soft.push("final");if(!n)hard.push("debut");if(fm[0]==="L"&&fm[1]==="L")hard.push("lose2");
   if((me.wst||0)>=3)soft.push("hot");if(op.camp==="rival")soft.push("rival");if((G.season||1)>=4)soft.push("vet");
-  const k=hard[0]||(soft.length&&Math.random()<.6?soft[Math.floor(Math.random()*soft.length)]:null);b.ctx=hard[0]||null;if(!k||!C[k])return null;
+  const k=hard[0]||(soft.length&&Math.random()<.6?soft[Math.floor(Math.random()*soft.length)]:null);b.ctx=hard[0]||(k==="final"?k:null);if(!k||!C[k])return null;
   return vary("ctx_"+k+"_"+me.id,C[k]).replace("{O}",callName(me.id,op)).replace("{W}",String(me.wst||0));}
 /* v1.91.231: the right words for the moment — a rematch, a slump, a final, a debut */
 const WAI_CHEER_CTX={"kati": {"rev": ["今回は相手の手はもうわかってる。あとは自分を信じるだけだ", "…はい！ 今回は同じパンチは絶対にもらいません！", 1], "lose2": ["あの2試合でお前が決まるわけじゃない。決めるのはこの試合だ", "…はい。この試合で本当のわたしを見せます", 1], "final": ["どんなに大きな試合でも、毎日ジムで戦ってるように戦え", "毎日みたいに… はい！ それが一番得意です", 1], "debut": ["一番強くなくていい。一番楽しめばいい", "一番楽しむ… それなら絶対できます！", 1]}, "mali": {"rev": ["今回はもう笑ってごまかさなくていい。すっきりするまで戦え", "…そうだね～ マリ、すっきりするまで戦う！", 1], "lose2": ["泣いてもいい、笑ってもいい。でもお前の脚はジムで一番速いんだぞ", "…ふふ、マリの脚は本当に誰にも負けたことないもんね～", 1], "final": ["大きいリング＝お前のフットワークがもっと走れる場所", "そうだね～ こんなに広かったら、マリ一晩中踊れちゃう！", 1], "debut": ["お客さんは、お前の最初の笑顔をずっと覚えてるさ", "じゃあマリ、一番きれいに笑うね～", 1]}, "rin": {"rev": ["お前はあのとき負けたお前じゃない。データも同じじゃない", "…その通りです。変数が変わったなら、結果も変わるはずです", 1], "lose2": ["数字を見てるんじゃない。お前を見てる。お前はまだいける", "…その文には単位がありません。でも、信じます", 1], "final": ["どの作戦でもいい。リングの上でお前が選んだ作戦を信じる", "…ありがとうございます。それなら4つ目は書かなくていいですね", 1], "debut": ["リングサイドとリングの上は、一歩しか違わない。踏み出せ", "…一歩。はい、踏み出しました", 1]}, "ploy": {"rev": ["今夜は証明しなくていい。ヒザに語らせろ", "…わかった。今夜はヒザに語らせるよ", 1], "lose2": ["背負ってるものを半分よこせ。それから戦ってこい", "…ありがとう。本当に体が軽くなった", 1], "final": ["このジムのシャツはお前が選んだんだ。意味のあるものにしろ", "…選んだにふさわしく着るよ。誰も後悔させない", 1], "debut": ["リングのこっち側へ、ようこそ", "…ふん、ありがと。こっち側は思ったより温かいね", 1]}, "fah": {"rev": ["伏せて待つ虎は、二度目は外さない", "…そう。今度こそファーは外さない！", 1], "lose2": ["何試合負けても、このコーナーにいる", "だ、誰も聞いてないし！ …でも覚えときなさいよ、言ったからにはやってよね", 1], "final": ["手が冷たくても大丈夫。打てばすぐ温まる", "…ふん、一生に一度くらいはあんたが正しいってことにしといてあげる", 1], "debut": ["おかえり、虎", "…感動なんかしてないから！ …目にほこりが入っただけ", 1]}};
