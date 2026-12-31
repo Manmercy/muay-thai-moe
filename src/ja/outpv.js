@@ -14,7 +14,7 @@ const opvTap=(h,keys,i,sm)=>`<span class="opvt${sm?" sm":""}" role="button" tabi
 const opvBtn=(keys,i)=>`<button class="btn sm opvb" data-act="opv" data-v="${[].concat(keys).join()}" data-i="${i||0}"><i class="opvp" aria-hidden="true"></i>リングで見る</button>`;
 function opvKick(){if(OPV.raf||typeof document==="undefined"||!document.querySelector("canvas[data-opv]"))return;OPV.raf=requestAnimationFrame(opvStep);}
 function opvStop(){if(OPV.cv&&FS.cv===OPV.cv){FS.cv=FS.ctx=null;FS.A=FS.B=null;FS.fx=[];FS.banner=null;}OPV.cv=null;OPV.mute=0;}
-function opvStart(cv,t){const K=cv.dataset.opv.split(","),k=K[OPV.k%K.length],id=opvWho(k),a=G.F[id]||G.F.kati,fa={...a,outfit:k,camp:"player",injury:0},o=Object.values(G.F).find(f=>f&&f.canon&&f.id!==id&&KIT_MASK[f.id]&&f.id!=="ploy")||G.F.ploy,fb={...o,outfit:null,camp:"player",injury:0};
+function opvStart(cv,t){const K=cv.dataset.opv.split(","),k=K[OPV.k%K.length],id=opvWho(k),a=G.F[id]||G.F.kati,fa={...a,outfit:k,camp:"player",injury:0},o=G.F[id==="rin"?"kati":"rin"]||G.F.ploy,fb={...o,outfit:null,camp:"player",injury:0};
   const s=sheetFor(fa),s2=sheetFor(fb),bg=img("bg_hall.webp");if(!s||!(s.width||s.naturalWidth)||s.complete===false||!s2||s2.complete===false||!bg||!bg.complete)return false;
   FS.init(cv,"bg_hall.webp",fa,fb);OPV.cv=cv;OPV.key=k;OPV.who=id;OPV.t0=t;OPV.ev=0;OPV.lag=OUT_LV[k]==="l"?1500:0;OPV.mute=cv.closest(".opv")?0:1;
   const n=cv.parentElement&&cv.parentElement.querySelector("[data-opvn]");if(n)n.textContent=OUTFITS[k].name;return true;}

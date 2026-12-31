@@ -34558,7 +34558,7 @@ function brkHTML(D,o){const w=brkWide(),mine=o.mine||dmMine,rm=JUICE_RM(),key=[o
     const pair=r<3&&nx.length&&r===D.r+1&&i===D.w[D.r].length,hole=`<div class="brk-n r${r} tbd${pair?" vs":""}" style="${st}">${pair?"<b>VS</b>":""}</div>`;
     if(!f)return hole;
     const e=evOf(r,id),lo=lost(id,r),le=lo&&evOf(r+1,L(r)[i^1]),me=mine(id),on=!D.done&&nx.includes(id)&&r===D.r;
-    return (e&&!rm&&r<3?hole:"")+`<div class="brk-n r${r}${me?" me":""}${lo?" out":""}${on?" on":""}${r===3?" champ":""}${e&&!rm?" fly":""}${S.first&&!r?" drop":""}" data-r="${r}" data-i="${i}" style="${st}--c:${brkCol(id)};--ld:${le&&!rm?le.t0:0}ms;--dd:${i*85}ms"><span>${brkFace(f)}</span>${r===0||r===3?`<b>${esc((f.canon?f.name:String(f.name).split(" ")[0])+(id===o.crown?" ♛":""))}</b>`:""}${e&&me&&r<3&&!rm?`<i class="brk-ok" style="--d:${e.t0+e.d}ms">晋级！</i>`:""}</div>`;};
+    return (e&&!rm&&r<3?hole:"")+`<div class="brk-n r${r}${me?" me":""}${lo?le&&!rm?" out":" out was":""}${on?" on":""}${r===3?" champ":""}${e&&!rm?" fly":""}${S.first&&!r?" drop":""}" data-r="${r}" data-i="${i}" style="${st}--c:${brkCol(id)};--ld:${le&&!rm?le.t0:0}ms;--dd:${i*85}ms"><span>${brkFace(f)}</span>${r===0||r===3?`<b>${esc((f.canon?f.name:String(f.name).split(" ")[0])+(id===o.crown?" ♛":""))}</b>`:""}${e&&me&&r<3&&!rm?`<i class="brk-ok" style="--d:${e.t0+e.d}ms">晋级！</i>`:""}</div>`;};
   BRK.next={D,S,ev,end,w,mine,key,nx:nx.slice(),rm,first:S.first&&!rm};setTimeout(brkBind,0);
   return `<h2 class="brk-h">${o.title}</h2><p class="meta brk-m">${o.sub}</p><div class="brk${w?" wide":""}${D.done?" done":""}" data-act="brkskip" style="--bg:url(${ASSET}${o.bg})"><canvas class="brk-c"></canvas>${[0,1,2,3].map(r=>Array.from({length:[8,4,2,1][r]},(_,i)=>node(r,i)).join("")).join("")}<canvas class="brk-c top"></canvas></div><div class="brk-f${end?" wait":""}" style="--d:${Math.max(0,end-250)}ms">${o.foot}</div>`;}
 /* a trophy, 15×17 cells */
@@ -34622,7 +34622,7 @@ const opvTap=(h,keys,i,sm)=>`<span class="opvt${sm?" sm":""}" role="button" tabi
 const opvBtn=(keys,i)=>`<button class="btn sm opvb" data-act="opv" data-v="${[].concat(keys).join()}" data-i="${i||0}"><i class="opvp" aria-hidden="true"></i>擂台效果</button>`;
 function opvKick(){if(OPV.raf||typeof document==="undefined"||!document.querySelector("canvas[data-opv]"))return;OPV.raf=requestAnimationFrame(opvStep);}
 function opvStop(){if(OPV.cv&&FS.cv===OPV.cv){FS.cv=FS.ctx=null;FS.A=FS.B=null;FS.fx=[];FS.banner=null;}OPV.cv=null;OPV.mute=0;}
-function opvStart(cv,t){const K=cv.dataset.opv.split(","),k=K[OPV.k%K.length],id=opvWho(k),a=G.F[id]||G.F.kati,fa={...a,outfit:k,camp:"player",injury:0},o=Object.values(G.F).find(f=>f&&f.canon&&f.id!==id&&KIT_MASK[f.id]&&f.id!=="ploy")||G.F.ploy,fb={...o,outfit:null,camp:"player",injury:0};
+function opvStart(cv,t){const K=cv.dataset.opv.split(","),k=K[OPV.k%K.length],id=opvWho(k),a=G.F[id]||G.F.kati,fa={...a,outfit:k,camp:"player",injury:0},o=G.F[id==="rin"?"kati":"rin"]||G.F.ploy,fb={...o,outfit:null,camp:"player",injury:0};
   const s=sheetFor(fa),s2=sheetFor(fb),bg=img("bg_hall.webp");if(!s||!(s.width||s.naturalWidth)||s.complete===false||!s2||s2.complete===false||!bg||!bg.complete)return false;
   FS.init(cv,"bg_hall.webp",fa,fb);OPV.cv=cv;OPV.key=k;OPV.who=id;OPV.t0=t;OPV.ev=0;OPV.lag=OUT_LV[k]==="l"?1500:0;OPV.mute=cv.closest(".opv")?0:1;
   const n=cv.parentElement&&cv.parentElement.querySelector("[data-opvn]");if(n)n.textContent=OUTFITS[k].name;return true;}

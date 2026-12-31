@@ -3,7 +3,7 @@ const root=path.resolve(__dirname,'..');
 let failures=0;
 for(const lang of ['th','en']){
  const dir=path.join(root,'src',lang==='en'?'en':'');
- const c=vm.createContext({console,XMODAL:{},ACT:{},pxIcon:()=>'',module:{exports:{}},save:()=>{},render:()=>{},esc:String,fmt:String,faceSrc:()=>'',UI:{},brkHTML:()=>''});
+ const c=vm.createContext({console,XMODAL:{},ACT:{},pxIcon:()=>'',module:{exports:{}},save:()=>{},render:()=>{},esc:String,fmt:String,faceSrc:()=>'',UI:{},brkHTML:(D,o)=>o.title+o.foot});
  for(const file of ['engine','data','story','chat','quest'])vm.runInContext(fs.readFileSync(path.join(dir,file+'.js'),'utf8'),c);
  for(const file of ['pixel','ui'])new vm.Script(fs.readFileSync(path.join(dir,file+'.js'),'utf8'));
  const cases={

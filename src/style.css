@@ -7352,6 +7352,7 @@ body:has(#roadtrip) .gt-ov,body:has(.mgame) .gt-ov{display:none!important}
 .brk .brk-n.me>span{background:#ffc22e;box-shadow:0 0 0 2px #0a0614,0 3px 0 2px #0a0614,0 0 14px 3px rgba(255,194,46,.55)}.brk .brk-n.me>b{color:#ffe08a}
 .brk .brk-n.on>span{animation:brkOn 1.1s ease-in-out infinite}
 .brk .brk-n.out>span,.brk .brk-n.out>b{animation:brkOut .35s steps(4) both;animation-delay:var(--ld)}
+.brk .brk-n.out.was>span,.brk .brk-n.out.was>b{animation:none;filter:grayscale(1) brightness(.5);opacity:.75}
 .brk .brk-n.drop{animation:brkDrop .42s cubic-bezier(.2,.9,.3,1.35) both;animation-delay:var(--dd)}
 .brk .brk-n.fly{z-index:6}.brk .brk-n.champ>span{padding:3px;background:#ffc22e;box-shadow:0 0 0 3px #0a0614,0 0 0 5px #fff3b8,0 0 26px 8px rgba(255,194,46,.6)}
 .brk .brk-n.champ>b{bottom:-15px;max-width:180px;padding:1px 10px 2px;font-size:16px;color:#2b1700;text-shadow:none;background:#ffd34a;box-shadow:0 0 0 2px #0a0614}
