@@ -94,14 +94,14 @@ function spU(G){const U=G.spU=G.spU||{},now=typeof absWeek==="function"?absWeek(
   if(U.pvp==null)U.pvp=now; /* v1.91.517 (Man: "เล่นได้เลย ไม่ต้องล็อคปี"): Shadow Battles are open from the first week */
   return U;}
 function arenaOpen(G){const U=spU(G);return {lad:U.lad!=null,league:U.league!=null,pvp:U.pvp!=null,raid:U.raid!=null,any:U.lad!=null||U.pvp!=null};}
-/* v1.91.514 (Man: "สนามพิเศษ dot stuck"): the dream row is "coming soon" while DREAM_LIVE is off, so its lesson can never be opened — it no longer keeps the dot lit */
+/* v1.91.514 (Man: "สนามพิเศษ dot stuck"): the dream row is "coming soon" until DREAM_AT, so its lesson can never be opened — it no longer keeps the dot lit */
 function spDot(G){const o=arenaOpen(G),U=G.spU||{},T=G.spTut||{};if(o.lad&&!T.lad&&typeof dreamOn==="function"&&dreamOn())return true;if(leagueOn(G)&&!T.league)return true;if(o.pvp&&!T.pvp&&(typeof absWeek!=="function"||absWeek(G)>=SP_PVP_NOTE))return true;if(o.raid&&!T.raid)return true;return false;}
 function spHubHTML(){const o=arenaOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
   const row=(ok,act,v,ic,t,sub,lockTxt)=>ok?`<button class="sphrow" data-act="${act}" data-v="${v}"><span class="spic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><i>›</i></button>`
     :`<div class="sphrow lock" aria-disabled="true"><span class="spic">🔒</span><span><b>${t}</b><small>${lockTxt}</small></span></div>`;
   return `<section class="px card sphub"><p class="meta">赛程外的比赛 · 不花周数、不累、不受伤</p><div class="splist">
     ${row(o.pvp,"pvpopen","fight","⚔️","影子对战（PvP）",`积分 ${P.r|0} · 还剩 ${(P.max||PVP_DAY)-P.used}`,"")}
-    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>猜爷爷的梦之阶</b><small>即将推出</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","猜爷爷的梦之阶",`楼层 ${drS(G).fl}/${DR_N}`,"第1年 第16周解锁"):row(o.lad,"ladopen","tower","🌟","拳台天梯",`楼层 ${L.best}/${LAD_FLOORS}`,"第1年 第16周解锁")}
+    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>猜爷爷的梦之阶</b><small>1月2日开放</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","猜爷爷的梦之阶",`楼层 ${drS(G).fl}/${DR_N}`,"第1年 第16周解锁"):row(o.lad,"ladopen","tower","🌟","拳台天梯",`楼层 ${L.best}/${LAD_FLOORS}`,"第1年 第16周解锁")}
     ${row(o.raid,"raidopen","","💀","组队头目讨伐战",typeof rdS==="function"?`本周头目：${esc(rdName(G,rdBossOf(G)))} · 还剩 ${rdMax(rdS(G))-rdS(G).tries}`:"","第1年赛季结束后解锁")}
     ${leagueOn(G)?row(true,"ladopen","month","🏆","高手联赛",`${ladStars(M)}/36 星 · 举办到第${LG_WEEKS[1]}周 `,""):""}</div>
     <div class="spcoins"><button class="btn sm" data-act="shopopen" data-v="tower" ${o.lad?"":"disabled"}>🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · 星星商店</button><button class="btn sm" data-act="shopopen" data-v="pvp" ${o.pvp?"":"disabled"}>🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · 战章商店</button></div></section>`;}

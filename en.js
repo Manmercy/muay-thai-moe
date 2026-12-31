@@ -8339,6 +8339,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     if(typeof pfxDraw==="function"&&typeof pfxCalm==="function"&&!pfxCalm())for(const s of [S.A,S.B]){if(!s||!s.f)continue;const sp=String(s.f.sprite||""),sc=H/540*3,foot=H*.8;
       if(PFX_GHOST.includes(sp)){pfxDraw(x,"wisp",s.x-H*.13,foot-H*.22,t,sc*.8);pfxDraw(x,"wisp",s.x+H*.12,foot-H*.3,t+1300,sc*.65,true);}
       if(s.side==="B"&&typeof UI!=="undefined"&&UI.fight&&UI.fight.b&&UI.fight.b.tier==="raid"&&UI.raid&&UI.raid.bmax&&UI.raid.bhp/UI.raid.bmax<.5){pfxDraw(x,"shadow-flames",s.x-H*.09,foot+H*.01,t,sc*1.5,false,.9);pfxDraw(x,"shadow-flames",s.x+H*.09,foot+H*.01,t+800,sc*1.5,true,.9);}}
+    if(typeof dmAura==="function")try{dmAura(x,S,t,W,H);}catch(e){} /* v1.91.626: the air around the bosses of the dream stairs (dmove.js) */
     /* v1.91.63: the arena darkens while a hot special plays — a little for champions/Naka, near-black with lightning for Ladda (v1.91.280: green and pink, Man's redesign) */
     if(S.heat){const Ht=S.heat,hk=(t-Ht.t0)/Ht.len;if(hk>1||hk<0)S.heat=null;else{const a=Math.min(1,hk/.1)*(hk>.82?(1-hk)/.18:1),at=Ht.side==="A"?S.A:S.B;
       x.save();if(Ht.tier===3){x.fillStyle=`rgba(4,14,10,${.66*a})`;x.fillRect(-20,-20,W+40,H+40);
@@ -26399,8 +26400,9 @@ if(typeof homeHTML==="function"){const _h=homeHTML;window.homeHTML=homeHTML=func
    - a level cap per arc (numbers waiting for Man's approval)
    Hidden behind UPG_LIVE; testers open it with #upgdev. */
 const UPG_LIVE=true; /* v1.91.505 (Man, 18 Dec): every upgrade feature is live */
-const DREAM_LIVE=true; /* v1.91.624: Grandpa's dream stairs, 50 rings (dream.js + stair.js); it waited for its sprites until 31 Dec */
-function dreamOn(){if(!upgOn())return false;if(DREAM_LIVE)return true;try{if(typeof location!=="undefined"&&/upgdev/.test(location.hash||""))localStorage.setItem("mtm_upgdev","1");return localStorage.getItem("mtm_upgdev")==="1";}catch(e){return false;}}
+/* v1.91.626 (Man, 31 Dec: "set it to open on the 2nd"): Grandpa's dream stairs, 50 rings (dream.js + stair.js), open by themselves on 2 Jan 2027, 00:00 in Thailand; the popup is drpop.js */
+const DREAM_AT=Date.UTC(2027,0,1,17),dreamNow=()=>typeof votNow==="function"?votNow():Date.now();
+function dreamOn(){if(!upgOn())return false;if(dreamNow()>=DREAM_AT)return true;try{if(typeof location!=="undefined"&&/upgdev/.test(location.hash||""))localStorage.setItem("mtm_upgdev","1");return localStorage.getItem("mtm_upgdev")==="1";}catch(e){return false;}}
 function upgOn(){if(typeof G!=="undefined"&&G&&G.casual)return false;if(typeof window!=="undefined"&&window.__upgOff)return false; /* tests of the classic story order */if(UPG_LIVE)return true;
   try{if(typeof location!=="undefined"&&/upgdev/.test(location.hash||""))localStorage.setItem("mtm_upgdev","1");return localStorage.getItem("mtm_upgdev")==="1";}catch(e){return false;}}
 const UPG_MODAL={};
@@ -27285,11 +27287,11 @@ const DR_CH=[
  {n:"Temple Fair Bouts of Grandpa's Youth",bg:"bg_dream_1.webp",boss:["Wild-Fist Tiger","kad","pressure","dr_tiger"],foes:[["Mae Daeng of the Club Fist","temple","power","npc1"],["Coconut-Kicking Girl","temple","footwork","npc3"],["North Temple Gamecock","temple","pressure","rooster1"],["South Temple Gamecock","temple","counter","rooster3"],["Cart-Pulling Buffalo Mama","temple","inside","bull1"],["Likay Star Behind the Temple","temple","counter","npc4",290],["Heavy-Handed Khanom Krok Seller","kad","power","npc5",130],["Long-Drum Girl","temple","pressure","npc9"],["Quick-Feet Temple Kid","kad","footwork","npc11"],["Fairground Buffalo","kad","inside","bull2"]]},
  {n:"The Four Lines of Muay Thai",bg:"bg_dream_2.webp",boss:["Grandmaster of the Four Lines","all4","counter","dr_fourlines"],foes:[["Kru Phet of Chaiya","chaiya","counter","rgp_surat"],["Kru Hin of Korat","korat","power","rgp_khonkaen"],["Kru Thong of Lopburi","lopburi","footwork","rgp_lopburi"],["Kru Kaew of Tha Sao","thasao","pressure","rgp_uttaradit"],["Iron-Guard Chaiya Pupil","chaiya","inside","rgp_chumphon"],["Haymaker Korat Pupil","korat","pressure","rgp_ubon"],["Slippery Lopburi Pupil","lopburi","counter","rgp_suphan"],["Low-Kick Tha Sao Pupil","thasao","footwork","rgp_lampang"],["Twin-Elbow Chaiya Pupil","chaiya","counter","rgp_nakhonsi"],["Hot-Headed Korat Pupil","korat","power","rgp_buriram"]]},
  {n:"Foreign Arts",bg:"bg_dream_3.webp",boss:["Champion of All Styles","kad","power","dr_allstyle"],foes:[["Auntie Drunken Fist","kungfu","counter","dr_drunk"],["Black-Belt Samurai Girl","karate","power","dr_karate"],["Yoko-Buffalo the Giant","sumo","inside","bull3"],["Capoeira Paula","capo","footwork","dr_capo"],["Boxer Jenny","boxing","pressure","dr_boxing"],["Master of Krabi-Krabong","krabi","footwork","dr_krabi"],["Sweeping Ah Muay","kungfu","footwork","dr_wushu"],["Manila Gamecock","boxing","pressure","rooster2"],["Non-Stop Judo Girl","judo","inside","dr_judo"],["Bamboo Swordswoman","kendo","counter","dr_kendo"]]},
- {n:"The Golden Era Stage",bg:"bg_dream_4.webp",boss:["King of the Ratchadamnoen Stage","gold","counter","dr_king"],foes:[["Flying-Knee Goddess","gold","inside","npc13"],["High-Kick Queen","gold","footwork","npc7"],["Wind-Whipping Left","gold","power","npc9"],["Sky-Splitting Back Elbow","gold","counter","npc6"],["Diamond-Heart Lioness","gold","pressure","npc11"],["Golden Rooster of the Big Ring","gold","counter","rooster5"],["Red-Tail Black, Main Event","gold","footwork","rooster4"],["Main-Event Empress","gold","inside","npc8"],["Ringside Darling","gold","pressure","npc2"],["Touch-and-Run Ace","gold","footwork","npc10",280]]},
+ {n:"The Golden Era Stage",bg:"bg_dream_4.webp",boss:["King of the Big Ring","gold","counter","dr_king"],foes:[["Flying-Knee Goddess","gold","inside","npc13"],["High-Kick Queen","gold","footwork","npc7"],["Wind-Whipping Left","gold","power","npc9"],["Sky-Splitting Back Elbow","gold","counter","npc6"],["Diamond-Heart Lioness","gold","pressure","npc11"],["Golden Rooster of the Big Ring","gold","counter","rooster5"],["Red-Tail Black, Main Event","gold","footwork","rooster4"],["Main-Event Empress","gold","inside","npc8"],["Ringside Darling","gold","pressure","npc2"],["Touch-and-Run Ace","gold","footwork","npc10",280]]},
  {n:"Dream's Peak",bg:"bg_dream_5.webp",boss:["Young Chai","chai","pressure","dr_chai"],foes:[]}];
 /* what a boss says while she waits on her ring */
 const DR_BOSS_LINE={"Wild-Fist Tiger":"Chai! You got away last time — sending your grandkids instead today?","Grandmaster of the Four Lines":"All four directions of muay live in me. Pick which one you lose to.",
- "Champion of All Styles":"Chinese fists, Japanese kicks, a sumo shove — the full set, here it comes.","King of the Ratchadamnoen Stage":"Young Chai stood in my ring just once. Remember who won?","Young Chai":"You came, kiddo. Show Grandpa how far our camp has come.","Young Daeng":"Grandpa Chai's best student is right here! Get past me first if you want to see him"};
+ "Champion of All Styles":"Chinese fists, Japanese kicks, a sumo shove — the full set, here it comes.","King of the Big Ring":"Young Chai stood in my ring just once. Remember who won?","Young Chai":"You came, kiddo. Show Grandpa how far our camp has come.","Young Daeng":"Master Chai's first student is right here! Want to see him? Get past me!"};
 /* strength per ring: a first-year camp gets stuck around ring 10, a fifth-year one around 35–40, the top is for those who can beat Ladda (checked with bots, tools/dream-bot.js) */
 const DR_T=[[1,6.8],[5,9.8],[10,13.2],[15,15.4],[20,18],[30,23],[40,26.8],[49,28.8],[50,29.2]];
 const drT=n=>{for(let i=1;i<DR_T.length;i++)if(n<=DR_T[i][0]){const [a,x]=DR_T[i-1],[b,y]=DR_T[i];return x+(y-x)*(n-a)/(b-a);}return DR_T[DR_T.length-1][1];};
@@ -27310,12 +27312,32 @@ const DR_BOON={
 const DR_CHEST=[[30,{coin:15}],[60,{dust:20}],[90,{coin:30}],[120,{dust:40}],[150,{coin:60}]];
 const DR_MILE={20:{out:"ladder"},30:{title:"Grandpa Chai's Grandkid"},40:{out:"ladgold"},50:{title:"Heir of the Dream Ring"}};
 const DR_HP2=.75,DR_TRIES=3; /* a boss keeps her wounds while up to three of ours box her one after the other */
-const DR_STORY=[
- ["Grandpa's first night in the ring","Grandpa was sixteen, in shorts borrowed from the boy next door, fighting at a temple fair because they were a fighter short.","Lost in round three, but got a bowl of rice soup and Grandma's cheering.","\"From that night on, Grandpa never wanted to leave the ring again.\""],
- ["Touring the four directions","Grandpa rode third-class trains to every region with one old pair of gloves.","In Chaiya the guard shut him out; in Korat the looping punches left his ears ringing.","\"Every region's muay is like a dialect. Listen first, then answer.\""],
- ["The night he traded blows with foreigners","Fighters from abroad came to challenge Muay Thai at a fair. Grandpa volunteered first.","Won some, lost some, but ate dinner together every night.","\"Fists speak different languages, but tiredness speaks just one.\""],
- ["The one big stage of his life","Grandpa fought on the big stage in Bangkok just once, against the best of his era.","He lost on points, but it was the one purse he hadn't managed to give away yet. It bought the land by the river.","\"That spot is where Sirichai Camp stands today.\""],
- ["Young Chai","In the dream, young Grandpa smiles wider than in any photo at home.","\"Grandpa didn't come to teach muay. He just wanted to see how far our camp has come.\"","\"Go on, kiddo. Grandpa's watching.\""]];
+/* Man, 31 Dec 17:30: "a fun story; let us understand Grandpa Chai better, know him better". Ten chapters he tells himself, one every five rings, one line at a time,
+   told against himself: every one holds something he was wrong about. They answer the scenes of src/chai.js from his side (canon: claude/character-bible-update-2026-12-30.md, part 1).
+   who: p Grandpa · s Grandma Siri · otherwise the name. The last chapter asks the player a question */
+const DR_WHO={p:"Grandpa Chai",s:"Grandma Siri",t:"Suea",k:"Khru Yai",a:"Champion of All Styles",r:"Ring King",d:"Young Daeng",y:"Young Chai",n:"Reporter"};
+const DR_TALE={
+ 5:{t:"Borrowed Shorts",pic:1,L:[["p","My first night in the ring I was sixteen. I didn't even want to box. They were one man short"],["p","The shorts were borrowed from next door, two sizes too big. One hand for my guard, one hand for the waistband"],["p","My opponent was called Suea, built like a water jar. He looked at my shorts and laughed"],["p","In round three he stopped laughing. So I went down"],["p","I woke up with a bowl of rice soup by my head. Who left it? ...I didn't know yet"]]},
+ 10:{t:"The First Bowl of Rice Soup",pic:2,L:[["p","Ten years later I found out. It was Suea who left that bowl of rice soup"],["t","Your stomach was louder than the bell. It annoyed me"],["p","He told me, 'Eat first, be angry later.' I never did get around to the angry part"],["p","That morning I took a third-class train with one old pair of gloves. I wanted to see how other towns box"],["p","Everywhere I went I met hungry people. I ended up using his words more than my fists"]]},
+ 15:{t:"The Bench Outside the Fence",pic:"fence",L:[["p","I wanted to learn all four lines of Muay Thai, but had no money for a teacher. So I hung on the fence and watched"],["p","They kicked inside, I kicked outside. Three of their banana trees did not survive"],["k","I saw him the first day. So I taught a bit louder every day"],["p","On the fifth day there was a bench outside the fence. Nobody said a word"],["p","So when I had my own camp, I never put a bolt on the gate. Somebody might be at the fence"]]},
+ 20:{t:"Nineteen Bags of Sticky Rice",pic:"mango",L:[["p","The year I turned twenty I lost so much I couldn't buy food. The mango sticky rice girl held out a bag"],["s","On credit. Pay me when you win"],["p","I kept losing. Nineteen bags in the end. She tied a knot in a string for every one"],["p","Friends asked why I never ate anywhere else. Nobody else scolds me, I said"],["p","The next year I won. I called her up and paid in the middle of the ring. With a ring"],["s","And the other eighteen bags?"]]},
+ 25:{t:"The Money Is in My Friends' Bellies",pic:3,L:[["p","Somebody paid for me to box abroad, a few trips a year. Judo, kung fu, Western boxing, I met them all"],["p","Afterwards we all had the same split lip, so we went to eat together"],["p","The Tokyo team lost and had no money left for food, so I fed the lot of them with my purse"],["p","Fists speak different languages. A growling stomach sounds the same everywhere"],["p","Back home your grandma asked where the money was. In my friends' bellies, I said"]]},
+ 30:{t:"The Snow Globe",pic:"home",L:[["p","That trip I had money left for a single gift. A snow globe"],["s","The rice ran out on Tuesday"],["p","Only then I saw her necklace was gone. She had pawned it to feed the children"],["p","She didn't scold me once. She shook the globe and said, 'Pretty. Can't eat it'"],["p","I helped the whole world, except on a Tuesday in my own house"]]},
+ 35:{t:"The Other Broom",pic:"broom",L:[["p","When the camp got famous, a reporter came asking for the owner. I was sweeping the yard in a torn shirt"],["p","I said he was out, and handed him the other broom"],["n","I had swept half the yard before I realized who I was talking to"],["p","He asked where the trophies were. At the kids' mothers' houses, I said. Whoever washes the shorts should get to show them off"],["p","He wrote that I was humble. ...Truth is, I was too lazy to polish trophies"]]},
+ 40:{t:"The one big stage of his life",pic:4,L:[["p","I boxed in the big Bangkok ring just once. The lights were so bright I couldn't see the crowd"],["p","Five rounds. The referee raised the other man's hand. I stood there a bit too long"],["p","I wasn't sad. I was listening. In the very top row, one sticky rice seller was shouting my name"],["p","That purse was the only one I never gave away. Your grandma grabbed it first"],["s","I bought a plot by the river. Go cut the grass"],["p","And that is where Sirichai Camp stands today"]]},
+ 45:{t:"Daeng's First Step",pic:"steps",L:[["p","Daeng loves to tell how I stood alone against a whole gang of bandits"],["p","He leaves out that my legs shook so hard the lantern flickered, and the bandits thought there were many of us"],["p","The doctor said his leg would never work the same. I held up the pads: 'Then use it differently'"],["p","On his first kick he fell over. So did I. We laughed until your grandma came out to look"],["d","I asked how I could ever pay him back. Master said, 'Eat first'"],["p","He's been eating for forty years. Still not full"]]},
+ 50:{t:"The One I Forgot to Ask",pic:5,L:[["p","I asked the whole world if it had eaten yet"],["p","But there was one person I never asked whether he wanted to box"],["p","He won nine fights out of eleven. I was too proud to see that he didn't enjoy a single one"],["p","Your father"],["p","This time I'll ask the right person. ...Do you really want to run this camp?",[["I do","Then I can sleep well"],["Not sure yet","Good. I was forty before I could answer that. Take your time"]]],["p","Whatever your answer is... eat first, child"]]}};
+const DR_TALES=Object.keys(DR_TALE).map(Number);
+const drTalePic=q=>`dream_story_${q}.webp`;
+/* the first time somebody of Grandpa's past stands in the way, the two of them talk over our heads (once for good) */
+const DR_TALK={
+ open:[["p","Oh, you're here, child. Shoes off, I just swept the stairs"],["p","Fifty floors up here. Every one is somebody I once met"],["p","Some knocked me down. Some fed me. Some did both in one night"],["p","Take the kids up and say hello. With fists. It's the polite way"]],
+ dr_tiger:[["t","Chai! Did you ever give those shorts back?!"],["p","I did. ...A bit torn"],["t","Sent your grandkid today, eh? Good! I didn't finish laughing last time"],["p","Watch his right hand, child. I can still taste it"]],
+ dr_fourlines:[["k","All four directions of muay live in me. Pick which one you lose to."],["p","Master, I still owe you for three banana trees"],["k","It's in my book. Your grandchild can pay it back"]],
+ dr_allstyle:[["a","Chinese fists, Japanese kicks, a sumo shove. The full set!"],["p","This boy studied at nine schools. Did he finish a single one?"],["a","...I'm still enrolled, sir"]],
+ dr_king:[["r","Chai stood in my ring just once. Remember who won?"],["p","I remember. That night's purse bought me a plot by the river. What did your belt ever buy?"],["r","…"],["p","See, child? Lose on the right night and you get a whole camp"]],
+ dr_daeng:[["d","Master Chai's first student is right here! Want to see him? Get past me!"],["p","Daeng, is that knee better?"],["d","It doesn't hurt in dreams, Master!"]],
+ dr_chai:[["y","So you made it. Show me how far our camp has come"],["p","That one is me, before anybody taught me to hold back"],["y","You're family. That's why I can't go easy"],["p","Child... let me say sorry in advance"]]};
 /* lines when Young Chai borrows a fighter's move — Man 17 Dec: grandpa has met every region's muay */
 const DR_CHAI_LINE={kati:"This punch… Grandpa taught you this one.",ploy:"You're the girl Grandpa sent a letter to, aren't you… you made it after all.",mali:"A guard that tight… that's Chaiya muay from your home, isn't it?",
  baibua:"An elbow like that… the same Lanna line Grandpa traded with at Khuang Mueang.",tabtim:"Long kicks, keeping range… Grandpa's shins went blue from these.",
@@ -27324,7 +27346,8 @@ const DR_CHAI_DEF="Daeng taught you that one, didn't he?";
 /* what grandpa says to the manager (his real grandson) when the run ends */
 const DR_WAKE=["Time to wake up, kiddo. The rooster's crowed.","That summer you tipped Kati into the ditch, Grandpa laughed all night.","Keep the camp books tidy. Grandpa never could.","Eat breakfast, kiddo. Don't work till you forget.","Is Daeng still stubborn? Keep an eye on his knee for me.","This camp isn't Grandpa's anymore. It's yours now.",
  "The gym roof leaks in the left corner. Grandpa never got round to fixing it.","Does Auntie Daeng still make khanom krok as good as ever?","Tell Kati Grandpa never once regretted taking her in.",
- "Grandpa couldn't sleep before big fights either. Nothing to be ashamed of.","Those old gloves in the cupboard, you can throw them out… no wait, don't.","Sweet dreams, kiddo. Grandpa just dropped by tonight."];
+ "Grandpa couldn't sleep before big fights either. Nothing to be ashamed of.","Those old gloves in the cupboard, you can throw them out… no wait, don't.","Sweet dreams, kiddo. Grandpa just dropped by tonight.",
+ "Don't tell Daeng I told you about the lantern","About those forty pairs of gloves... I do still miss the truck a little","Grandma wants to know who is paying for the other eighteen bags"];
 
 
 /* ---------- the state ---------- */
@@ -27377,7 +27400,8 @@ function drSettle(G,n,id,F){const D=drS(G),fl=drFloor(G,n),win=ladWin(F)==="A",h
     if(n===D.fl+1){D.fl=n;E.up=1;const c=4+2*fl.ch+(fl.boss?20:0);
       if(!D.paid[n]){D.paid[n]=1;shopGain(G,"tower",c);E.got.push(["sp_coin",c]);if(fl.boss){const u=10+5*fl.ch;G.dust=(G.dust||0)+u;E.got.push(["sp_dust",u]);}}
       if(n>(D.best||0)){D.best=n;const M=DR_MILE[n];if(M){if(M.out)E.cards.push({t:"out",k:M.out});if(M.title&&!(D.titles||[]).includes(M.title)){(D.titles=D.titles||[]).push(M.title);if(!G.ptitle)G.ptitle=M.title;E.cards.push({t:"title",v:M.title});}}}
-      if(fl.boss){E.boss=1;D.hp={};D.sta={};D.sl={};D.hu={};if(!D.story[fl.ch]){D.story[fl.ch]=1;E.cards.unshift({t:"story",i:fl.ch});}for(const f of drTeam(G))f.morale=Math.min(100,(f.morale||70)+2);}
+      if(fl.boss){E.boss=1;D.hp={};D.sta={};D.sl={};D.hu={};for(const f of drTeam(G))f.morale=Math.min(100,(f.morale||70)+2);}
+      if(DR_TALE[n]&&!D.story["f"+n]){D.story["f"+n]=1;E.cards.unshift({t:"story",n});}
       if(n%5===0&&n<DR_N)D.pick=drDeal(G,D,n);}
     for(const [q,g] of DR_CHEST)if(t0<q&&t1>=q&&!D.ch[q]){D.ch[q]=1;if(g.coin){shopGain(G,"tower",g.coin);E.got.push(["sp_coin",g.coin,"chest"]);}if(g.dust){G.dust=(G.dust||0)+g.dust;E.got.push(["sp_dust",g.dust,"chest"]);}}}
   else{const left=F?Math.max(.05,ladHp(F,"B")):1;
@@ -27401,8 +27425,9 @@ function drScore(G,D,fl,f){const S=DR_SCHOOL[fl.sch]||{};return drPow(G,f)+(S.we
 const drBest=(G,D,fl)=>drAwake(G,D).sort((a,b)=>drScore(G,D,fl,b)-drScore(G,D,fl,a))[0]||null;
 const drSel=(G,D,fl)=>{const s=UI.drSel&&G.F[UI.drSel];return s&&s.camp==="player"&&!D.sl[s.id]&&drTeam(G).some(f=>f.id===s.id)?s:drBest(G,D,fl);};
 function drGo(G,live){const D=drS(G);if(UI.drBusy||D.pick)return;const n=drCur(G),fl=drFloor(G,n),f=drSel(G,D,fl);if(!f)return;UI.drBusy=1;
-  if(fl.sch==="chai"&&live)toast(`Young Chai: “${DR_CHAI_LINE[f.id]||DR_CHAI_DEF}”`);if(live)UI.modal=null;
-  drFight(G,n,f.id,live,E=>{UI.drBusy=0;save();UI.modal={type:"dream"};if(E)drShow(E);render();});}
+  const go=()=>{if(live)UI.modal=null;
+  drFight(G,n,f.id,live,E=>{UI.drBusy=0;save();UI.modal={type:"dream"};if(E)drShow(E);render();});};
+  const B=live&&typeof DMV!=="undefined"&&DMV[fl.spr];if(B){dmWarm(fl.spr);dmPlay(fl.spr,B.m[B.m.length-1],{intro:1,T:1750,sub:`Floor ${n}`,title:fl.name,say:fl.sch==="chai"?DR_CHAI_LINE[f.id]||DR_CHAI_DEF:fl.boss?DR_BOSS_LINE[fl.name]||"":""},go);}else go();}
 /* rings far below the team are run through, up to the next lesson */
 const DR_EASY=2;
 function drCanRun(G,D){if(D.pick||UI.drRe||D.fl>=DR_N)return false;const f=drBest(G,D,drFloor(G,D.fl+1));return !!f&&drHp(D,f.id)>=.45&&drPow(G,f)>=drFloor(G,D.fl+1).t+DR_EASY;}
@@ -27419,8 +27444,8 @@ function drTake(G,k){const D=drS(G);if(!D.pick||!D.pick.includes(k))return;if(k=
 /* ---------- the window: the stair fills it, one small panel lies on it ---------- */
 const drPic=(k,c)=>`<i class="dpi${c?" "+c:""}">${PIC(k)}</i>`;
 /* cards that come after the run: a story of Grandpa's, an outfit, a title */
-const drWait=G=>{const D=drS(G);return D.show&&D.show.length?D.show.slice():null;};
-function drShow(E){const L=[].concat(E);UI.drSel=null;UI.drEvs=L;stPlay(L,()=>{const l=L[L.length-1];UI.drEvs=null;UI.drCards=drWait(G);UI.drNote=l.win?(L.length>1?{t:"run",n:L.length,st:L.reduce((a,e)=>a+Math.max(0,e.st-(e.was||0)),0)}:null):{t:l.out?"out":l.held?"held":l.fresh?"fresh":"lost",id:l.id,n:l.n};if(l.win&&UI.drRe)UI.drRe=null;render();});}
+const drWait=G=>{const D=drS(G);if(D.show){D.show=D.show.filter(c=>c.t!=="story"||DR_TALE[c.n]);if(!D.show.length)delete D.show;}return D.show&&D.show.length?D.show.slice():null;};
+function drShow(E){const L=[].concat(E);UI.drSel=null;UI.drEvs=L;stPlay(L,()=>{const l=L[L.length-1];UI.drEvs=null;UI.drCards=drWait(G);UI.drLn=0;UI.drAns=null;UI.drNote=l.win?(L.length>1?{t:"run",n:L.length,st:L.reduce((a,e)=>a+Math.max(0,e.st-(e.was||0)),0)}:null):{t:l.out?"out":l.held?"held":l.fresh?"fresh":"lost",id:l.id,n:l.n};if(l.win&&UI.drRe)UI.drRe=null;render();});}
 /* the words over the run: the ring, the new time, what was won */
 function drBig(E){const fl=drFloor(G,E.n),nx=E.up&&E.n<DR_N?drPart(E.n+1):fl.ch,got=E.got.map(([k,n,c])=>`<span>${c?s2Pic("sp_chestx","mid"):""}${s2Pic(k,"mid")}+${n}</span>`).join("");
   return `${E.up?E.n>=DR_N?"<b>The top of the dream!</b>":nx!==fl.ch?`<small>Era ${nx+1}</small><b>${esc(DR_CH[nx].n)}</b>`:`<b>Floor ${E.n}</b>`:`<b>${E.st>(E.was||0)?"More stars!":"No new star"}</b>`}${got?`<em>${got}</em>`:""}`;}
@@ -27430,6 +27455,7 @@ const drStarRow=(s,c)=>`<span class="dst3${c?" "+c:""}">${[0,1,2].map(i=>`<i cla
 function drChip(f,D,fl,sel){const S=DR_SCHOOL[fl.sch]||{},out=!!D.sl[f.id],hp=Math.round(drHp(D,f.id)*100),good=!out&&S.weak&&fightStyle(f)===S.weak;
   return `<button class="dch${sel?" on":""}${out?" out":""}${good?" good":""}" data-act="drsel" data-v="${f.id}" aria-pressed="${sel}" ${out?"disabled":""}><span><img src="${faceSrc(f.id,out?"sad":hp<35?"flustered":"happy")}" alt="" onerror="this.onerror=null;this.src='${faceSrc(f.id,"happy")}'">${good?`<em>Edge</em>`:""}${out?`<em class="z">Asleep</em>`:""}</span><b>${esc(f.name)}</b><u class="${hp<35?"lo":hp<65?"md":""}"><s style="width:${out?0:hp}%"></s></u></button>`;}
 function dreamHTML(){const D=drS(G),st=drStars(D),n=drCur(G),fl=drFloor(G,n),mv=!!UI.drEvs,top=D.fl>=DR_N&&!UI.drRe;
+  if(!mv&&!UI.drInfo&&!UI.drCards&&!D.pick&&!top&&!UI.drRe){const T=D.tk||{},k=!T.open?"open":DR_TALK[fl.spr]&&(fl.boss||fl.spr==="dr_daeng")&&!T[fl.spr]?fl.spr:null;if(k){UI.drCards=[{t:"talk",k}];UI.drLn=0;UI.drAns=null;}}
   const shown=mv?UI.drEvs[0].n-1:D.fl,s0=mv?st-UI.drEvs.reduce((a,e)=>a+(e.win?Math.max(0,e.st-(e.was||0)):0),0):st;
   const head=`<div class="dst-top"><h2>${UI.drInfo?"Prizes and stories":`Floor <b>${Math.max(0,shown)}</b><small>/${DR_N}</small>`}</h2><button class="dst-st" data-act="drinfo" aria-label="See prizes and stars">${drPic("star")}<b>${s0}</b><small>/150</small></button></div>`;
   let p="";
@@ -27458,17 +27484,22 @@ function drInfoHTML(D,st){const M=[[20,"ladder"],[40,"ladgold"]].map(([n,k])=>`<
     <div class="s2ch dci"><u class="s2bar"><s style="width:${Math.min(100,Math.round(st/150*100))}%"></s></u>${DR_CHEST.map(([q,g])=>`<span class="${D.ch[q]?"got":""}" style="left:${q/150*100}%">${s2Pic(D.ch[q]?"sp_chestx":"sp_chest","mid")}<small>${q}</small><b>${s2Pic(g.coin?"sp_coin":"sp_dust")}${g.coin||g.dust}</b></span>`).join("")}</div>
     ${D.bo.length?`<h3>Lessons you carry</h3><div class="dbo">${D.bo.map(k=>`<span>${drPic(DR_BOON[k].ic)}${esc(DR_BOON[k].n)}</span>`).join("")}</div>`:""}
     ${drMissHTML(D)?`<h3>Floors still missing stars</h3>${drMissHTML(D)}`:""}
-    <h3>Grandpa's stories</h3><div class="dst5">${DR_STORY.map((s,i)=>D.story[i]?`<button data-act="drread" data-v="${i}">${drPic("g_book")}${esc(s[0])}</button>`:`<span>${drPic("g_book")} Beat the boss of floor ${(i+1)*DR_SEG}</span>`).join("")}</div>
+    <h3>Grandpa's stories</h3><div class="dst5">${DR_TALES.map(n=>D.story["f"+n]?`<button data-act="drread" data-v="${n}">${drPic("g_book")}${esc(DR_TALE[n].t)}</button>`:`<span>${drPic("g_book")} Reach floor ${n}</span>`).join("")}</div>
     <p class="dn sm">The whole camp comes along. Health does not come back until you beat the boss of every 10th floor · losing never sends you down · new stairs in ${drDays()} days</p></div>
     <div class="dft"><button class="btn gold" data-act="drinfo">Back to the stairs</button></div></div>`;}
-function drCardHTML(c){if(c.t==="story"){const s=DR_STORY[c.i];return `<div class="dsh card sto">${drGp()}<img class="dsp" src="${ASSET}dream_story_${c.i+1}.webp" alt="" onerror="this.remove()"><small>Grandpa's story</small><h3>${esc(s[0])}</h3>${s.slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}<div class="dft"><button class="btn gold" data-act="drcard">I heard it all</button></div></div>`;}
+/* a chapter or a talk, one line at a time: who speaks, what he says, on to the next */
+const drLines=c=>c.t==="story"?DR_TALE[c.n].L:DR_TALK[c.k];
+function drSayHTML(c){const L=drLines(c),i=Math.min(UI.drLn||0,L.length-1),l=L[i],A=l[2],an=A&&UI.drAns!=null?A[UI.drAns]:null,w=l[0],ask=A&&!an,face=w==="p"?`<img class="dfa gp" src="${ASSET}npc_puchai.webp" alt="">`:{t:"dr_tiger",k:"dr_fourlines",a:"dr_allstyle",r:"dr_king",d:"dr_daeng",y:"dr_chai"}[w]?`<img class="dfa" src="${ASSET}npc_${{t:"dr_tiger",k:"dr_fourlines",a:"dr_allstyle",r:"dr_king",d:"dr_daeng",y:"dr_chai"}[w]}_face.webp" alt="" onerror="this.remove()">`:"";
+  return `<div class="dsl w-${w}" aria-live="polite">${face}<div><small>${esc(DR_WHO[w])}</small><p>${esc(an?an[1]:l[1])}</p></div></div><div class="dft"><span class="dsn" aria-hidden="true">${L.map((_,q)=>`<i class="${q<=i?"on":""}"></i>`).join("")}</span>${ask?A.map((q,n)=>`<button class="btn ${n?"":"gold"}" data-act="drans" data-v="${n}">${esc(q[0])}</button>`).join(""):`${i<L.length-1?`<button class="btn dsk" data-act="drcard" data-v="skip">Skip</button>`:""}<button class="btn gold" data-act="drcard">${i<L.length-1?"Next ▸":c.t==="talk"&&c.k!=="open"?"Let's box!":"Keep climbing ▸"}</button>`}</div>`;}
+function drCardHTML(c){if(c.t==="story"){const q=DR_TALE[c.n];return `<div class="dsh card sto"><img class="dsp" src="${ASSET}${drTalePic(q.pic)}" alt="" onerror="this.remove()"><h3><small>Grandpa's story ${DR_TALES.indexOf(c.n)+1}/${DR_TALES.length}</small>${esc(q.t)}</h3>${drSayHTML(c)}</div>`;}
+  if(c.t==="talk")return `<div class="dsh card sto tlk">${drSayHTML(c)}</div>`;
   if(c.t==="out")return `<div class="dsh card"><div class="dop">${opvCv(c.k)}</div><h3>${esc(OUTFITS[c.k].name)} is yours!</h3><p class="dn">Wear it on the character page, Outfits tab</p><div class="dft"><button class="btn gold" data-act="drcard">Great</button></div></div>`;
   return `<div class="dsh card"><h3>A new title for the camp</h3><p class="dtt">${esc(c.v)}</p><div class="dft"><button class="btn gold" data-act="drcard">So proud</button></div></div>`;}
 UPG_MODAL.dream=dreamHTML;
 /* small still pictures of the two outfits */
 function drThumbs(k){let left=0;document.querySelectorAll("canvas[data-dro]").forEach(c=>{if(c.__ok)return;const q=c.dataset.dro,f=G.F[opvWho(q)],s=f&&sheetFor({...f,outfit:q,camp:"player"});if(!s||s.complete===false||!(s.width||s.naturalWidth)){left=1;return;}const x=c.getContext("2d");x.clearRect(0,0,112,112);drawFrame(x,s,ROW.guard,0,56,107,106,false);c.__ok=1;});if(left&&(k||0)<40)setTimeout(()=>drThumbs((k||0)+1),150);}
 Object.assign(ACT,{
-  dreamopen:()=>{if(!dreamOn())return;const D=drS(G);Object.assign(UI,{drRestAsk:0,drInfo:0,drRe:null,drSel:null,drNote:null,drCards:drWait(G),drEvs:null,drBusy:0,drHush:0});ST.ev=null;ST.cam=null;ST.free=null;if(D.was){toast(`New month, new stairs! Last month you reached floor ${D.was.fl}`);D.was=null;save();}
+  dreamopen:()=>{if(!dreamOn()){toast("Opens 2 Jan");return;}const D=drS(G);Object.assign(UI,{drRestAsk:0,drInfo:0,drRe:null,drSel:null,drNote:null,drLn:0,drAns:null,drCards:drWait(G),drEvs:null,drBusy:0,drHush:0});ST.ev=null;ST.cam=null;ST.free=null;if(D.was){toast(`New month, new stairs! Last month you reached floor ${D.was.fl}`);D.was=null;save();}
     if(!D.seen){D.seen=1;if(typeof popT==="function")popT("dream_start",{feat:"dream",month:D.k,team:drTeam(G).length,best:D.best||0});}UI.modal={type:"dream"};render();drWarm(G);},
   drsel:d=>{UI.drSel=d.v;UI.drRestAsk=0;UI.drNote=null;ST.hopId=d.v;ST.hopT=performance.now();try{AU.sfx("ui");}catch(e){}render();},
   drgo:d=>{UI.drRestAsk=0;UI.drNote=null;drGo(G,d&&d.v==="live");},
@@ -27478,8 +27509,11 @@ Object.assign(ACT,{
   drrest:()=>{const D=drS(G);if(D.bo.length&&!UI.drRestAsk&&drAwake(G,D).length){UI.drRestAsk=1;render();return;}UI.drRestAsk=0;UI.drNote=null;drRest(G);try{AU.sfx("whsoft");}catch(e){}render();},
   drinfo:()=>{UI.drInfo=UI.drInfo?0:1;UI.drRestAsk=0;render();if(UI.drInfo)drThumbs(0);},
   drre:d=>{UI.drRe=+d.v||null;UI.drInfo=0;UI.drSel=null;UI.drNote=null;ST.cam=null;render();},
-  drread:d=>{UI.drInfo=0;UI.drCards=[{t:"story",i:+d.v,re:1}];render();},
-  drcard:()=>{const C=UI.drCards||[],c=C.shift(),D=drS(G);if(c&&!c.re&&D.show){D.show.shift();if(!D.show.length)delete D.show;save();}UI.drCards=C.length?C:null;render();}});
+  drread:d=>{UI.drInfo=0;UI.drLn=0;UI.drAns=null;UI.drCards=[{t:"story",n:+d.v,re:1}];render();},
+  drans:d=>{UI.drAns=+d.v;const D=drS(G);D.ans=+d.v;try{AU.sfx("choose");}catch(e){}if(typeof popT==="function")popT("dream_answer",{feat:"dream",answer:+d.v});save();render();},
+  drcard:d=>{const C=UI.drCards||[],q=C[0],D=drS(G);if(q&&(q.t==="story"||q.t==="talk")){const L=drLines(q),i=UI.drLn||0,ask=L.findIndex((l,n)=>n>=i&&l[2]&&!(n===i&&UI.drAns!=null));
+      if(d&&d.v==="skip"&&ask>=0||i<L.length-1&&!(d&&d.v==="skip")){UI.drLn=d&&d.v==="skip"?ask:i+1;UI.drAns=null;try{AU.sfx("ui");}catch(e){}render();return;}}
+    UI.drLn=0;UI.drAns=null;C.shift();if(q&&q.t==="talk"){(D.tk=D.tk||{})[q.k]=1;UI.drHush=1;save();}else if(q&&!q.re&&D.show){D.show.shift();if(!D.show.length)delete D.show;save();}UI.drCards=C.length?C:null;render();}});
 /* the two outfits that belong to the stair: whoever had them from the old tower keeps them */
 {const N={ladder:[20,15],ladgold:[40,50]};for(const k in N)if(OUTFITS[k]){OUTFITS[k].hint=`Reach this floor of Grandpa's Dream Stairs: ${N[k][0]}`;OUTFITS[k].need=G=>((G.dstair&&G.dstair.best)||0)>=N[k][0]||((G.ladder&&G.ladder.best)||0)>=N[k][1];}}
 
@@ -27579,14 +27613,14 @@ function spU(G){const U=G.spU=G.spU||{},now=typeof absWeek==="function"?absWeek(
   if(U.pvp==null)U.pvp=now; /* v1.91.517 (Man: "เล่นได้เลย ไม่ต้องล็อคปี"): Shadow Battles are open from the first week */
   return U;}
 function arenaOpen(G){const U=spU(G);return {lad:U.lad!=null,league:U.league!=null,pvp:U.pvp!=null,raid:U.raid!=null,any:U.lad!=null||U.pvp!=null};}
-/* v1.91.514 (Man: "สนามพิเศษ dot stuck"): the dream row is "coming soon" while DREAM_LIVE is off, so its lesson can never be opened — it no longer keeps the dot lit */
+/* v1.91.514 (Man: "สนามพิเศษ dot stuck"): the dream row is "coming soon" until DREAM_AT, so its lesson can never be opened — it no longer keeps the dot lit */
 function spDot(G){const o=arenaOpen(G),U=G.spU||{},T=G.spTut||{};if(o.lad&&!T.lad&&typeof dreamOn==="function"&&dreamOn())return true;if(leagueOn(G)&&!T.league)return true;if(o.pvp&&!T.pvp&&(typeof absWeek!=="function"||absWeek(G)>=SP_PVP_NOTE))return true;if(o.raid&&!T.raid)return true;return false;}
 function spHubHTML(){const o=arenaOpen(G),L=ladS(G),M=ladMS(G),P=pvpS(G);
   const row=(ok,act,v,ic,t,sub,lockTxt)=>ok?`<button class="sphrow" data-act="${act}" data-v="${v}"><span class="spic">${ic}</span><span><b>${t}</b><small>${sub}</small></span><i>›</i></button>`
     :`<div class="sphrow lock" aria-disabled="true"><span class="spic">🔒</span><span><b>${t}</b><small>${lockTxt}</small></span></div>`;
   return `<section class="px card sphub"><p class="meta">Off the calendar · no week used, no fatigue, no injuries</p><div class="splist">
     ${row(o.pvp,"pvpopen","fight","⚔️","Shadow Battles (PvP)",`Rating ${P.r|0} · ${(P.max||PVP_DAY)-P.used}`,"")}
-    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>Grandpa's Dream Stairs</b><small>Soon</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","Grandpa's Dream Stairs",`Floor ${drS(G).fl}/${DR_N}`,"Opens Year 1, Week 16"):row(o.lad,"ladopen","tower","🌟","Ring Ladder",`Floor ${L.best}/${LAD_FLOORS}`,"Opens Year 1, Week 16")}
+    ${typeof drS==="function"&&!dreamOn()?`<div class="sphrow off"><span class="spic">🌙</span><span><b>Grandpa's Dream Stairs</b><small>Opens 2 Jan</small></span></div>`:typeof drS==="function"?row(o.lad,"dreamopen","","🌙","Grandpa's Dream Stairs",`Floor ${drS(G).fl}/${DR_N}`,"Opens Year 1, Week 16"):row(o.lad,"ladopen","tower","🌟","Ring Ladder",`Floor ${L.best}/${LAD_FLOORS}`,"Opens Year 1, Week 16")}
     ${row(o.raid,"raidopen","","💀","Tag-team Boss Raid",typeof rdS==="function"?`This week's boss: ${esc(rdName(G,rdBossOf(G)))} · ${rdMax(rdS(G))-rdS(G).tries}`:"","Opens after the Year 1 season")}
     ${leagueOn(G)?row(true,"ladopen","month","🏆","Masters League",`${ladStars(M)}/36 stars · until week ${LG_WEEKS[1]}`,""):""}</div>
     <div class="spcoins"><button class="btn sm" data-act="shopopen" data-v="tower" ${o.lad?"":"disabled"}>🌟 ${shopBal(G,"tower").toLocaleString("en-US")} · Star shop</button><button class="btn sm" data-act="shopopen" data-v="pvp" ${o.pvp?"":"disabled"}>🏅 ${shopBal(G,"pvp").toLocaleString("en-US")} · Battle Mark shop</button></div></section>`;}
@@ -32846,7 +32880,7 @@ spHubHTML=function(){const o=arenaOpen(G),P=pvpS(G),pl=Math.max(0,(P.max||PVP_DA
     ${T(o.pvp,"pvpopen","fight",`<span class="s2fs">${sh}</span>`,"Shadow Battle",o.pvp?`Rating ${s2N(P.r|0)}`:"",o.pvp&&pl?`${pl}`:"")}
     ${T(o.raid,"raidopen","",`<img class="s2bo" src="${ASSET}${B?B.img:"npc_gang_silver.webp"}" alt="">`,"Tag-team boss",o.raid?esc(rdName(G,B)):"Opens after the Year 1 season",rl?`${rl}`:"")}
     ${lg?T(1,"ladopen","month",s2Pic("sp_chest","big"),"Masters League",`${ladStars(M)}/36 stars · until week ${LG_WEEKS[1]}`,""):o.league?T(0,"","",s2Pic("sp_chest","big"),"Masters League",`Opens week ${LG_WEEKS[0]}–${LG_WEEKS[1]}`,""):""}
-    ${dream&&o.lad?T(1,"dreamopen","",`<img class="s2bo" src="${ASSET}npc_puchai.webp" alt="">`,"Grandpa's Dream Stairs",`Floor ${drS(G).fl}/${DR_N} · ${drStars(drS(G))} stars`,""):""}</div>
+    ${dream&&o.lad?T(1,"dreamopen","",`<img class="s2bo" src="${ASSET}npc_puchai.webp" alt="">`,"Grandpa's Dream Stairs",`Floor ${drS(G).fl}/${DR_N} · ${drStars(drS(G))} stars`,""):!dream&&typeof drS==="function"&&typeof dreamOn==="function"&&upgOn()?T(0,"","",`<img class="s2bo" src="${ASSET}npc_puchai.webp" alt="">`,"Grandpa's Dream Stairs","Opens 2 Jan",""):""}</div>
     ${o.pvp?s2GoalHTML("pvp"):""}${o.raid||lg||o.lad?s2GoalHTML("tower"):""}</section>`;};
 
 /* ---------- the first lesson of a mode: its picture instead of an icon ---------- */
@@ -33842,7 +33876,7 @@ const evpGet=()=>{try{return JSON.parse(localStorage.getItem("mtm_evp")||"{}")||
 const evpKey=k=>k+(k==="inv"?"":"_"+hnYr()); /* next year's festival asks again */
 const evpList=()=>{const M=evpGet();if(!M)return [];return Object.keys(EVP).filter(k=>EVP[k].on(G)&&!(M[evpKey(k)]||{}).off).sort((a,b)=>((M[evpKey(a)]||{}).at||0)-((M[evpKey(b)]||{}).at||0));};
 let evpDone=0,evpT0=0,evpWhat=null;
-function evpTick(){if(evpDone||typeof G==="undefined"||!G)return;if(hyDue())return;const m=UI.modal&&UI.modal.type;if(["whatsnew","fbpop","xlast","xname","xdraw","rgsoon","rgfix","feat","sptut"].includes(m)){evpDone=1;return;}
+function evpTick(){if(evpDone||typeof G==="undefined"||!G)return;if(hyDue())return;const m=UI.modal&&UI.modal.type;if(["whatsnew","fbpop","xlast","xname","xdraw","rgsoon","rgfix","feat","sptut","drpop"].includes(m)){evpDone=1;return;}
  if(typeof popQuiet!=="function"||!popQuiet()||G.casual||gameWeek(G)<3||!document.querySelector(".camp-wrap")){evpT0=0;return;}
  if(typeof xlcOn==="function"&&xlcOn()&&thDay(popAt("mtm_xlast"))!==thDay(Date.now())||typeof xnqOn==="function"&&xnqOn())return; /* the prize draw asks first */
  const now=Date.now();if(!evpT0){evpT0=now;return;}if(now-evpT0<3000)return;evpDone=1;
@@ -34864,7 +34898,7 @@ function stFoes(x,cx,Y,S,D,at,ev,E,T,e,now){const put=(fl,n,mode)=>{const sh=stS
     if(mode==="win"){dy=Math.abs(Math.sin(now/150))*7;}
     if(mode==="in"){const k=clamp((now-ST.inT)/420,0,1);dy=S.P*.5*(1-stOut(k));a=k;}
     if(fl.boss){x.globalCompositeOperation="lighter";x.globalAlpha=.55+.12*Math.sin(now/260);const g=h*1.75;x.drawImage(stGlow(),X-g/2,y-h*.48-g/2,g,g);x.globalAlpha=1;x.globalCompositeOperation="source-over";}
-    x.fillStyle="rgba(10,4,24,.38)";x.beginPath();x.ellipse(X,y-1,h*.25,h*.06,0,0,7);x.fill();drawFrame(x,sh,mode==="win"?ROW.win:ROW.guard,Math.floor(now/(mode==="win"?170:220))%4,X,y-dy,h,true,a);};
+    if(typeof dmAuraAt==="function"&&!mode)dmAuraAt(x,fl.spr,X,y,h*.94,now);x.fillStyle="rgba(10,4,24,.38)";x.beginPath();x.ellipse(X,y-1,h*.25,h*.06,0,0,7);x.fill();drawFrame(x,sh,mode==="win"?ROW.win:ROW.guard,Math.floor(now/(mode==="win"?170:220))%4,X,y-dy,h,true,a);};
   const nx=n=>n<=DR_N?drFloor(G,n):null;
   if(ev){const fl=drFloor(G,E.n);if(!E.win)put(fl,E.n,"win");else if(e<T.fall)put(fl,E.n,"fall");const a=E.up&&nx(E.n+1);if(a&&!(E.boss&&e<T.fall+T.run*.6))put(a,E.n+1,"dark");}
   else if(ST.top){const h=S.ch*1.1,fl=drFloor(G,DR_N),sh=stSheet(fl);if(sh)drawFrame(x,sh,ROW.win,Math.floor(now/220)%4,cx,Y(-DR_N*S.P+S.R*S.T)-S.ch*.62,h,false);}
@@ -34887,4 +34921,203 @@ function stDom(w,E,j){const b=ST.cv&&ST.cv.parentElement;if(!b)return;
   if(w==="in"){const f=b.querySelector(".dst-top h2 b");if(f&&E.up)f.textContent=E.n;const g=b.querySelector(".dst-big");if(g){g.innerHTML=drBig(E);g.classList.remove("on");void g.offsetWidth;g.classList.add("on");}ST.inT=performance.now()+(E.up?500:0);}}
 if(typeof window!=="undefined")window.addEventListener("resize",()=>{if(ST.cv&&ST.cv.isConnected){clearTimeout(ST.rz);ST.rz=setTimeout(()=>{LOOPS.clear&&render();},160);}});
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{stSync();}catch(e){console.warn("stair",e);}return r;};}
+
+/* ================= v1.91.626 (Man, 31 Dec 2026, 17:30): "beautiful effects for the bosses, many styles, grand moves worthy of Grandpa Chai's rivals — and Grandpa himself brutal" =================
+   The great moves of the dream stairs. Every boss has a scene of his own that fills the whole screen for two seconds and ends in a blow that really lands in the ring:
+   the bout engine decides the blow, the scene only announces it (at most once a round), so no number changes because of it.
+   tiger: claws of fire · four lines: four regions, one word each, one fist · every style: a dragon of wind · king: he puts the lights of the stadium out ·
+   young Daeng: a meteor · Young Chai: three moves, the last one breaks the dream like glass.
+   Pictures: a/dream_fx_*.webp, light on black, laid over the ring as light. Without them the scenes still work with what is drawn here. */
+const DMV={
+ dr_tiger:{m:[{n:"Tail-Dragging Tiger Pounce",s:"tiger",T:2100}],c:"#ff8a2a",d:"#2a0c04",max:3},
+ dr_fourlines:{m:[{n:"Four Lines, One Fist",s:"four",T:2500}],c:"#ffd65a",d:"#120c2c",max:3},
+ dr_allstyle:{m:[{n:"Wind Dragon Leaps the Stream",s:"wind",T:2200}],c:"#6ff0ea",d:"#03202a",max:3},
+ dr_king:{m:[{n:"Lion Snuffs the Lamp",s:"king",T:2700}],c:"#ffd65a",d:"#050208",max:3},
+ dr_daeng:{m:[{n:"Red Meteor Fist",s:"meteor",T:2000}],c:"#ff5a3c",d:"#260406",max:3},
+ dr_chai:{m:[{n:"Kick Without a Bolt",s:"gate",T:1900},{n:"Yard-Sweeping Elbow",s:"sweep",T:1900},{n:"Sirichai Shakes Fifty Floors",s:"chai",T:3700}],c:"#c79bff",d:"#0a0418",max:5}};
+const DM_PIC={tiger:"tiger",four:"fourlines",wind:"allstyle",king:"king",meteor:"daeng",chai:"chai"},DM_FOUR=[["Korat power","#ff6a4d"],["Clever Lopburi","#ffd65a"],["Fine form of Chaiya","#6fe3a0"],["Tha Sao speed","#7fb8ff"]];
+const DMX={el:null,run:0};/* a film turns the flashes off (DMX.film) or swaps a portrait (DMX.por): tools/promo/dream50 */
+const dmC=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),dmOut=u=>1-Math.pow(1-u,3),dmIn=u=>u*u*u,dmIO=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,dmR=(i,k)=>{const q=Math.sin(i*127.1+(k||0)*311.7+1.3)*43758.5453;return q-Math.floor(q);};
+const dmCalm=()=>{try{return HIT_CALM()||typeof pfxCalm==="function"&&pfxCalm();}catch(e){return false;}};
+const dmOk=im=>!!(im&&(im.naturalWidth||im.width)&&im.complete!==false);
+/* the pictures are light on black. The black is taken out here, once (how bright a dot is = how solid it is), so no dark box is laid over the ring; the files stay half as big */
+const DM_FXC={};
+function dmFx(n){const c=DM_FXC[n];if(c&&c.width)return c;const im=img(`dream_fx_${n}.webp`);if(c!==0&&dmOk(im))try{const q=document.createElement("canvas"),w=q.width=im.naturalWidth,h=q.height=im.naturalHeight,y=q.getContext("2d");y.drawImage(im,0,0);const d=y.getImageData(0,0,w,h),a=d.data;for(let i=0;i<a.length;i+=4){const m=Math.max(a[i],a[i+1],a[i+2]);if(m<7){a[i+3]=0;continue;}const k=255/m;a[i]*=k;a[i+1]*=k;a[i+2]*=k;a[i+3]=m;}y.putImageData(d,0,0);q.naturalWidth=w;q.naturalHeight=h;return DM_FXC[n]=q;}catch(e){DM_FXC[n]=0;}return im;}
+/* loaded when the ring of a boss is chosen, not before */
+function dmWarm(k){const D=DMV[k];if(!D)return;for(const m of D.m)if(DM_PIC[m.s]){const n=DM_PIC[m.s],im=img(`dream_fx_${n}.webp`);if(dmOk(im))dmFx(n);else im.addEventListener("load",()=>dmFx(n),{once:true});}img(`npc_${k}${k==="dr_chai"?"_fight":""}.webp`);}
+const dmPor=k=>DMX.por&&DMX.por[k]||img(`npc_${k}${k==="dr_chai"?"_fight":""}.webp`);
+
+/* ---------- small tools of the scenes ---------- */
+function dmLight(x,im,cx,cy,w,rot,al,flip){if(!dmOk(im)||al<=0)return;const h=w*im.naturalHeight/im.naturalWidth;x.save();x.globalCompositeOperation="lighter";x.globalAlpha=Math.min(1,al);x.translate(cx,cy);if(rot)x.rotate(rot);if(flip)x.scale(-1,1);x.drawImage(im,-w/2,-h/2,w,h);x.restore();}
+function dmGlow(x,cx,cy,r,col,al){if(al<=0||r<=0)return;const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,"rgba(0,0,0,0)");x.save();x.globalCompositeOperation="lighter";x.globalAlpha=Math.min(1,al);x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2);x.restore();}
+function dmRing(x,cx,cy,r,w,col,al){if(al<=0||r<=0)return;x.save();x.globalCompositeOperation="lighter";x.globalAlpha=Math.min(1,al);x.strokeStyle=col;x.lineWidth=Math.max(1,w);x.beginPath();x.arc(cx,cy,r,0,6.2832);x.stroke();x.restore();}
+/* one cut of light: thick in the middle, a point at both ends */
+function dmCut(x,cx,cy,len,ang,wid,u,col){if(u<=0)return;const v=dmOut(Math.min(1,u*1.6)),f=1-dmC(u,.55,1);x.save();x.globalCompositeOperation="lighter";x.translate(cx,cy);x.rotate(ang);const L=len*v,a=-len/2,b=a+L;
+  for(const [k,c,al] of [[1,col,.75],[.42,"#fff8e0",1]]){const w=wid*k*(.35+.65*f);x.globalAlpha=al*f;x.fillStyle=c;x.beginPath();x.moveTo(a,0);x.quadraticCurveTo((a+b)/2,-w,b,0);x.quadraticCurveTo((a+b)/2,w*.35,a,0);x.fill();}x.restore();}
+/* the same picture, held by one point of it (part of its width, already turned to face left): that point stays where it is told to be, whatever the size */
+const dmAt=(x,im,sx,cy,fx,w,rot,al)=>dmLight(x,im,sx-(fx-.5)*w,cy,w,rot,al,true);
+/* a kick or an elbow drawn as a crescent: the head runs ahead, the tail follows */
+function dmCres(x,cx,cy,R,a0,a1,wid,u,cols,sq){if(u<=0||u>=1)return;const hd=a0+(a1-a0)*dmOut(Math.min(1,u*1.7)),tl=a0+(a1-a0)*dmIO(dmC(u,.22,1)),n=30;x.save();x.globalCompositeOperation="lighter";x.translate(cx,cy);x.scale(1,sq||1);
+  cols.forEach((c,q)=>{const w=wid*[1,.6,.26][q],al=[.75,.9,1][q]*(1-dmC(u,.58,.86));x.globalAlpha=al;x.fillStyle=c;x.beginPath();for(let k=0;k<=n;k++){const a=tl+(hd-tl)*k/n,r=R+w*.18;k?x.lineTo(Math.cos(a)*r,Math.sin(a)*r):x.moveTo(Math.cos(a)*r,Math.sin(a)*r);}for(let k=n;k>=0;k--){const v=k/n,a=tl+(hd-tl)*v,r=R+w*.18-w*Math.pow(v,.75)*(1-Math.pow(v,9));x.lineTo(Math.cos(a)*r,Math.sin(a)*r);}x.fill();});x.restore();}
+/* thunder: the same shape for eighty milliseconds, so it reads as a branch and not as noise */
+function dmBolt(x,C,seed,X,Y,dx,dy,wild,thick){const M=Math.max(C.W,C.H),p=C.p*(thick||1),pts=[[X,Y]];for(let s=0;s<9;s++){X+=dx/9+(dmR(seed+s,50)-.5)*M*(wild||.13)*(dy?1:.3);Y+=dy/9+(dmR(seed+s,51)-.5)*M*(wild||.13)*(dx?.6:.15);pts.push([X,Y]);}
+  x.save();x.globalCompositeOperation="lighter";x.lineCap=x.lineJoin="round";for(const [w,c,al] of [[p*7,"#8a3cff",.35],[p*2.6,"#d9b8ff",.8],[p,"#fff",1]]){x.globalAlpha=al;x.strokeStyle=c;x.lineWidth=w;x.beginPath();pts.forEach((q,j)=>j?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();}x.restore();}
+/* the drawn frame of a blow in a comic: black spikes on white, then the other way round. Once per blow, a tenth of a second */
+function dmImpact(x,C,at,cx,cy,col){const u=C.t-at;if(u<0||u>140||DMX.film)return;const M=Math.hypot(C.W,C.H),inv=u>75;x.save();x.globalAlpha=1;x.fillStyle=inv?C.D.d:"#fff";x.fillRect(-C.W*.1,-C.H*.1,C.W*1.2,C.H*1.2);x.translate(cx,cy);x.fillStyle=inv?col:"#07030f";for(let i=0;i<34;i++){const a=i/34*6.2832+(dmR(i,71)-.5)*.16,r=M*(.13+.2*dmR(i,72))*(inv?1.25:1),w=.03+.05*dmR(i,73);x.beginPath();x.moveTo(Math.cos(a)*r,Math.sin(a)*r);x.lineTo(Math.cos(a-w)*M*1.2,Math.sin(a-w)*M*1.2);x.lineTo(Math.cos(a+w)*M*1.2,Math.sin(a+w)*M*1.2);x.fill();}x.restore();}
+function dmLines(x,C,col,al,dir,n){const {W,H,t}=C;x.save();x.globalCompositeOperation="lighter";for(let i=0;i<n;i++){const y=H*dmR(i,1),l=W*(.18+.5*dmR(i,2)),v=(1.4+2.2*dmR(i,3))*W/1000,o=((t*v+dmR(i,4)*W*3)%(W+l*2))-l;x.globalAlpha=al*(.25+.75*dmR(i,5));x.fillStyle=i%4?col:"#fff";x.fillRect(dir<0?W-o:o-l,y,l,C.p*(i%5?.5:1));}x.restore();}
+/* pixels that drift: vx, vy in screen parts a second */
+function dmDust(x,C,n,cols,o){const {W,H,t,p}=C,s=t/1000;x.save();if(!o.solid)x.globalCompositeOperation="lighter";for(let i=0;i<n;i++){const X=((dmR(i,6)+(o.vx||0)*(.5+dmR(i,7))*s)%1+1)%1,Y=((dmR(i,8)+(o.vy||0)*(.5+dmR(i,9))*s)%1+1)%1,z=p*(.6+1.6*dmR(i,10))*(o.z||1),w=Math.sin(s*3+i)*W*.012;
+    x.globalAlpha=(o.al==null?1:o.al)*(.4+.6*dmR(i,11));x.fillStyle=cols[i%cols.length];x.fillRect(Math.round(X*W+w),Math.round(Y*H),z,z*(o.tall||1));}x.restore();}
+/* the man himself, head to waist, with a rim of his colour; drawn once per size */
+const DM_PC={};
+function dmMan(x,C,X,top,h,al,o){const im=dmPor(C.k);if(!dmOk(im)||al<=0)return;const H0=Math.round(h),key=C.k+H0+C.D.c;let c=DM_PC[key];
+  if(!c){for(const q in DM_PC)delete DM_PC[q];const sc=H0/im.naturalHeight*1.75,w=Math.round(im.naturalWidth*sc),b=Math.round(H0*.03);c=document.createElement("canvas");c.width=w+b*4;c.height=H0;const y=c.getContext("2d");y.imageSmoothingQuality="high";y.shadowColor=C.D.c;y.shadowBlur=b*1.6;y.drawImage(im,b*2,b*2,w,im.naturalHeight*sc);y.shadowBlur=0;y.globalCompositeOperation="destination-out";const g=y.createLinearGradient(0,H0*.72,0,H0);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"#000");y.fillStyle=g;y.fillRect(0,H0*.72,c.width,H0*.28);DM_PC[key]=c;}
+  x.save();x.globalAlpha=Math.min(1,al);x.drawImage(c,Math.round(X-c.width/2),Math.round(top));if(o&&o.hot){x.globalCompositeOperation="lighter";x.globalAlpha=Math.min(1,al)*o.hot;x.drawImage(c,Math.round(X-c.width/2),Math.round(top));}x.restore();}
+const dmDim=(x,C,a)=>{x.globalAlpha=a;x.fillStyle=C.D.d;x.fillRect(0,0,C.W,C.H);x.globalAlpha=1;};
+const dmFlash=(x,C,at,col,a,len)=>{if(DMX.film)return;const u=(C.t-at)/(len||190);if(u<0||u>1)return;x.globalAlpha=a*(1-u);x.fillStyle=col;x.fillRect(0,0,C.W,C.H);x.globalAlpha=1;};
+const dmHit=C=>[C.W*(C.P?.42:.36),C.H*(C.P?.43:.55)];
+/* where he stands in the picture: right side, half length */
+function dmStand(x,C,push,al,o){const {W,H,t,P}=C,e=dmOut(dmC(t,0,300)),h=H*(P?.62:.98);dmMan(x,C,W*(P?.7:.79)+(1-e)*W*.4-(push||0)*W*.06,P?H*(DMX.film?.25:.2):H*.06,h,e*(al==null?1:al),o);}
+
+/* ---------- the scenes ---------- */
+const DMS={
+ tiger(x,C){const {W,H,t,T,P}=C,im=dmFx("tiger"),[hx,hy]=dmHit(C);dmDim(x,C,.86*dmC(t,0,180));dmGlow(x,W*.75,H*1.02,Math.max(W,H)*.75,"rgba(255,96,20,.8)",.75*dmC(t,60,420));dmDust(x,C,70,["#ff8a2a","#ffd65a","#ff4a1a"],{vy:-.55,vx:-.08});
+  dmStand(x,C,dmC(t,760,900),1-dmC(t,520,860)*.72);
+  const u=dmC(t,380,1050),w=P?W*2:W*1.02;if(u>0)for(let j=3;j>=0;j--){const v=dmC(t-j*55,380,1050),e=dmIO(v);dmAt(x,im,W*(1.35-(P?1.03:1.06)*e),H*(P?.42:.5)-Math.sin(v*3.14)*H*.08,.24,w*(.66+.4*e),-.16+.18*e,(j?.2:1)*(1-dmC(t,1450,1800)));}
+  for(let i=0;i<5;i++)dmCut(x,hx+(i-2)*W*(P?.15:.07),hy+(i-2)*H*.012,H*(P?.5:.95),2.05+i*.03,H*.028,dmC(t,1000+i*52,1520+i*52),"#ff7a1a");
+  dmFlash(x,C,1230,"#fff1cf",.5);dmDust(x,C,t>1230?40:0,["#fff6d8","#ffb347"],{vy:.9,vx:-.4,z:1.4,al:1-dmC(t,1230,1900)});},
+ four(x,C){const {W,H,t,P}=C,im=dmFx("fourlines"),M=Math.max(W,H),cx=W*(P?.5:.46),cy=H*(P?.44:.52);dmDim(x,C,.88*dmC(t,0,180));dmStand(x,C,0,1-dmC(t,240,620)*.8);
+  const beat=300;for(let i=0;i<4;i++){const at=260+i*beat,u=dmC(t,at,at+520);if(u<=0)continue;const a=[-2.36,-.78,.78,2.36][i],c=DM_FOUR[i][1],fx=cx+Math.cos(a)*M,fy=cy+Math.sin(a)*M,q=dmOut(u);x.save();x.globalCompositeOperation="lighter";x.translate(fx,fy);x.rotate(a+3.1416);
+    for(let j=0;j<7;j++){const y=(j-3)*M*.035,l=M*(.55+.5*dmR(i*9+j,2))*q;x.globalAlpha=(j%2?.35:.75)*(1-dmC(t,1500,1750));x.fillStyle=j===3?"#fff":c;x.fillRect(0,y,l,C.p*(j===3?1.6:2.6));}x.restore();dmGlow(x,cx+Math.cos(a)*M*.3,cy+Math.sin(a)*M*.3,M*.3,c,.55*(1-u));}
+  const g=dmC(t,240,1500),z=dmC(t,1500,1720),b=dmC(t,1740,2150),sp=-(t/1000)*(1.2+9*g*g);dmLight(x,im,cx,cy,(P?W*1.5:W*.8)*(.3+.75*dmOut(g))*(1-.72*dmIn(z))*(1+2.1*dmOut(b)),sp,g>0?(1-b):0);
+  if(b>0){for(let i=0;i<4;i++)dmRing(x,cx,cy,M*(.08+.62*dmOut(dmC(t,1740+i*60,2240+i*60))),C.p*7*(1-b),DM_FOUR[i][1],1-b);dmGlow(x,cx,cy,M*.6,"rgba(255,250,225,.95)",1-b);}dmFlash(x,C,1740,"#fff8e0",.5);},
+ wind(x,C){const {W,H,t,P,p}=C,im=dmFx("allstyle"),[hx,hy]=dmHit(C);dmDim(x,C,.84*dmC(t,0,180));dmStand(x,C,dmC(t,800,1000),1-dmC(t,480,860)*.74);
+  x.save();x.globalCompositeOperation="lighter";for(let i=0;i<9;i++){x.globalAlpha=.32*dmC(t,60,420)*(1-dmC(t,1700,2100));x.strokeStyle=i%3?"#6ff0ea":"#fff";x.lineWidth=p*(i%3?1.2:.8);x.beginPath();for(let s=0;s<=16;s++){const X=W*(1.05-s/16*1.1),Y=H*(.1+.1*i)+Math.sin(s*.7+t/150+i*1.7)*H*.05;s?x.lineTo(X,Y):x.moveTo(X,Y);}x.stroke();}x.restore();
+  if(dmOk(im)){/* he swims: cut in upright strips on a small canvas first, so no seam shows */const u=dmC(t,320,1300),e=dmIO(u),w=Math.round(P?W*2.1:W*1.15),h=Math.round(w*im.naturalHeight/im.naturalWidth),N=36,q=C.off||(C.off=document.createElement("canvas")),y0=Math.round(h*.08);if(q.width!==w){q.width=w;q.height=h+y0*2;}const y=q.getContext("2d");y.clearRect(0,0,q.width,q.height);for(let i=0;i<N;i++){const a=Math.round(i*w/N),b=Math.round((i+1)*w/N);y.drawImage(im,i*im.naturalWidth/N,0,im.naturalWidth/N,im.naturalHeight,a,y0+Math.round(Math.sin(i*.36-t/95)*h*.05*(1-i/N*.5)),b-a,h);}
+   const al=dmC(u,0,.08)*(1-dmC(t,1450,1850)),X=W*(1.5-(P?1.34:1.32)*e)+w*.39;x.save();x.globalCompositeOperation="lighter";x.globalAlpha=al;x.translate(X,H*(P?.43:.5));x.scale(-1,1);x.drawImage(q,-w/2,-q.height/2);x.restore();}
+  dmDust(x,C,44,["#d9fff6","#8fe6b0","#fff"],{vx:-1.5,vy:.25,z:1.5,tall:.6});
+  const v=dmC(t,1180,1900);if(v>0){for(let i=0;i<7;i++){x.save();x.globalCompositeOperation="lighter";x.globalAlpha=(1-v)*.9;x.strokeStyle=i%2?"#fff":"#6ff0ea";x.lineWidth=p*(3.5-i*.35);x.beginPath();const a=t/70+i*.9;x.arc(hx,hy,H*(.05+.055*i)*(.6+.9*dmOut(v)),a,a+3.6);x.stroke();x.restore();}}dmFlash(x,C,1240,"#e6fffb",.45);},
+ king(x,C){const {W,H,t,P,p}=C,im=dmFx("king"),L=5,dark=dmC(t,860,960);dmDim(x,C,.62*dmC(t,0,160)+.34*dark);
+  for(let i=0;i<L;i++){const off=240+i*135,on=t<off;if(!on&&t<off+60||on){const X=W*(.1+.8*i/(L-1)),a=on?1:.4;x.save();x.globalCompositeOperation="lighter";const g=x.createLinearGradient(X,0,X,H);g.addColorStop(0,"rgba(255,240,200,.62)");g.addColorStop(1,"rgba(255,220,140,0)");x.globalAlpha=a*dmC(t,0,120);x.fillStyle=g;x.beginPath();x.moveTo(X-W*.015,0);x.lineTo(X+W*.015,0);x.lineTo(X+W*.12,H);x.lineTo(X-W*.12,H);x.fill();x.restore();}}
+  if(t<900)dmStand(x,C,0,1-.93*dmC(t,240,780));
+  const u=dmC(t,1080,1500),b=dmC(t,1080,2300);if(u>0){const cx=W*(P?.5:.44),cy=H*(P?.44:.5),e=dmOut(u),M=Math.max(W,H);x.save();x.globalCompositeOperation="lighter";x.translate(cx,cy);for(let i=0;i<22;i++){x.rotate(6.2832/22);x.globalAlpha=(i%2?.16:.3)*(1-dmC(t,2000,2500));x.fillStyle=i%3?"#ffcf5a":"#fff";x.beginPath();x.moveTo(0,0);x.lineTo(M*e*1.1,-M*.02*(1+Math.sin(t/60+i)));x.lineTo(M*e*1.1,M*.02);x.fill();}x.restore();
+   const r=1+.06*Math.sin(t/28)*(1-b);dmAt(x,im,W*(P?.44:.34),cy,.3,(P?W*1.75:W*.98)*(.55+.6*dmOut(b))*r,0,dmC(u,0,.2)*(1-dmC(t,2150,2550)));
+   for(let i=0;i<9;i++){const at=1120+i*105,v=dmC(t,at,at+150);if(v>0&&v<1){const X=W*dmR(i,21),Y=H*(.08+.8*dmR(i,22));dmGlow(x,X,Y,H*.16,"rgba(255,255,255,.9)",(1-v)*.8);x.save();x.globalCompositeOperation="lighter";x.globalAlpha=1-v;x.fillStyle="#fff";x.fillRect(X-H*.09,Y-p/2,H*.18,p);x.fillRect(X-p/2,Y-H*.09,p,H*.18);x.restore();}}
+   dmDust(x,C,60,["#ffd65a","#fff0b0","#e8a020"],{vy:.45,z:1.7,tall:.6,al:1-dmC(t,2200,2650)});}dmFlash(x,C,1080,"#fff4d0",.5,260);},
+ meteor(x,C){const {W,H,t,P,p}=C,im=dmFx("daeng"),[hx,hy0]=dmHit(C),hy=hy0+H*.08;dmDim(x,C,.84*dmC(t,0,160));dmGlow(x,W*1.02,-H*.02,Math.max(W,H)*.8,"rgba(255,60,30,.9)",.8*dmC(t,60,500));dmStand(x,C,dmC(t,500,640),1-dmC(t,900,1150)*.6);
+  const u=dmC(t,420,1060);if(u>0&&t<1200)for(let j=4;j>=0;j--){const v=dmC(t-j*38,420,1060),e=dmIn(v)*.45+v*.55;dmLight(x,im,W*1.3+(hx-W*1.3)*e,-H*.25+(hy+H*.25)*e,(P?W*1.6:W*.72)*(.45+.75*e),P?-.95:-.55,(j?.2:1)*(1-dmC(t,1080,1200)),true);}
+  const b=dmC(t,1060,1750);if(b>0){const M=Math.max(W,H),q=dmOut(b);dmGlow(x,hx,hy,M*(.25+.45*q),"rgba(255,190,110,.95)",1-b);for(let i=0;i<3;i++)dmRing(x,hx,hy,M*(.06+.55*dmOut(dmC(t,1060+i*90,1700+i*90))),p*(9-i*2)*(1-b),i?"#ff5a3c":"#fff",1-b);
+   x.save();x.globalCompositeOperation="lighter";x.lineCap="round";for(let i=0;i<13;i++){const a=i/13*6.2832+dmR(i,3)*.35;let X=hx,Y=hy,l=M*(.18+.3*dmR(i,4))*q/5;for(const [w,c] of [[p*4,"#ff4a2a"],[p*1.4,"#fff4d8"]]){x.strokeStyle=c;x.lineWidth=w*(1-b*.8);x.globalAlpha=1-b*b;x.beginPath();x.moveTo(X=hx,Y=hy);for(let s=0;s<5;s++){const k=a+(dmR(i*7+s,5)-.5)*1.1;X+=Math.cos(k)*l;Y+=Math.sin(k)*l*.8;x.lineTo(X,Y);}x.stroke();}}
+   for(let i=0;i<46;i++){const a=dmR(i,12)*6.2832,r=M*.55*q*(.25+dmR(i,13)),z=p*(1+2.4*dmR(i,14))*(1-b);x.globalAlpha=1;x.fillStyle=i%3?"#ff7a2a":"#ffe9b0";x.fillRect(hx+Math.cos(a)*r,hy+Math.sin(a)*r+b*b*H*.18,z,z);}x.restore();}
+  dmDust(x,C,50,["#ff5a3c","#ffb347"],{vy:-.35,vx:-.5});dmFlash(x,C,1060,"#fff0dc",.52);},
+ /* Young Chai 1: "this door has no bolt" — the door of the camp is kicked open, light comes through */
+ gate(x,C){const {W,H,t,P,p}=C,o=dmOut(dmC(t,640,900)),s=dmC(t,0,220);dmDim(x,C,.88*s);const gw=W*.5;dmGlow(x,W/2,H*.5,Math.max(W,H)*.85,"rgba(214,170,255,.95)",o*(1-dmC(t,1300,1800)));
+  if(o>0){x.save();x.globalCompositeOperation="lighter";x.translate(W/2,H*.5);for(let i=0;i<18;i++){x.rotate(.349);x.globalAlpha=.2*(1-dmC(t,1200,1750));x.fillStyle=i%2?"#ffd65a":"#e3c8ff";x.beginPath();x.moveTo(0,0);x.lineTo(H*1.4*o,-H*.05);x.lineTo(H*1.4*o,H*.05);x.fill();}x.restore();}
+  for(const q of [-1,1]){x.save();x.globalAlpha=s*(1-dmC(t,1300,1700));const X=q<0?-gw*o*1.05:W/2+gw*o*1.05;x.fillStyle="#241036";x.fillRect(X,0,gw,H);for(let i=0;i<5;i++){x.fillStyle=i%2?"#2f1748":"#1b0a2a";x.fillRect(X+gw*i/5,0,gw/5-p,H);}x.fillStyle="#c98e1f";for(const y of [.16,.5,.84])x.fillRect(X,H*y,gw,p*3);x.fillStyle="#ffd65a";x.fillRect(q<0?X+gw-p*3:X,0,p*3,H);x.restore();}
+  dmMan(x,C,W*(P?.6:.62)-o*W*.06,P?H*.2:H*.05,H*(P?.64:1),dmC(t,620,760)*(1-dmC(t,1350,1700)),{hot:.35*(1-dmC(t,760,1000))});
+  const [hx,hy]=dmHit(C);const M=Math.max(W,H),K=Math.floor(t/80);for(let j=2;j>=0;j--)dmCres(x,W*(P?1.02:.8),H*(P?.62:.72),M*(P?.44:.46)*(1+.05*j),1.95,4.45,M*.2*(1-.2*j),dmC(t-j*45,840,1520),j?["#6a2bd6"]:["#8a3cff","#e2b8ff","#fff"],P?1.15:.95);dmCres(x,W*(P?1:.8),H*(P?.62:.72),M*(P?.34:.36),2.1,4.3,M*.07,dmC(t,900,1520),["#ffb01f","#ffe28a","#fff"],P?1.15:.95);
+  if(t>1000&&t<1560)for(let i=0;i<3;i++)dmBolt(x,C,K*9+i*31,hx,hy,(i-1)*W*.9,(i%2?-1:1)*H*.5,.1);dmImpact(x,C,1010,hx,hy,"#d9b8ff");dmDust(x,C,40,["#c79bff","#ffd65a"],{vx:-1.1,z:1.3,al:dmC(t,640,760)});dmFlash(x,C,660,"#f4e6ff",.5);},
+ /* Young Chai 2: the elbow that sweeps the yard: a broom of golden dust from edge to edge, twice */
+ sweep(x,C){const {W,H,t,P,p}=C,M=Math.max(W,H);dmDim(x,C,.86*dmC(t,0,180));dmStand(x,C,dmC(t,560,900),1-dmC(t,1300,1600)*.7,{hot:.25*dmC(t,350,520)*(1-dmC(t,560,800))});
+  for(const [at,dir,cy,c] of [[480,-1,.62,"#ffd65a"],[860,1,.42,"#c79bff"]]){const u=dmC(t,at,at+520);if(u<=0||u>=1)continue;const e=dmIO(u),n=90;x.save();x.globalCompositeOperation="lighter";for(let i=0;i<n;i++){const k=i/n,a=(dir<0?.15:3.0)+(dir<0?2.85:-2.85)*Math.max(0,e-k*.32),r=M*(.34+.3*dmR(i,at))*(P?.8:1),X=W*.5+Math.cos(a)*r*(P?.7:1),Y=H*cy+Math.sin(a)*r*.42*(dir<0?1:-1),z=p*(1.2+3.6*dmR(i,9))*(1-k*.6);x.globalAlpha=(1-k)*.95;x.fillStyle=i%4?c:"#fff";x.fillRect(X,Y,z*2.4,z);}x.restore();}
+  const [hx,hy]=dmHit(C),K=Math.floor(t/80);for(let j=2;j>=0;j--){dmCres(x,W*.62,H*(P?.6:.72),M*(P?.36:.42)*(1+.06*j),.35,-3.3,M*.13*(1-.2*j),dmC(t-j*42,440,960),j?["#9a5a08"]:["#ffa51f","#ffe08a","#fff"],P?.62:.55);dmCres(x,W*.4,H*(P?.34:.3),M*(P?.36:.42)*(1+.06*j),3.5,-.1,M*.15*(1-.2*j),dmC(t-j*42,820,1420),j?["#5a22b8"]:["#8a3cff","#e2b8ff","#fff"],P?.7:.6);}
+  if(t>1020&&t<1560)for(let i=0;i<3;i++)dmBolt(x,C,K*7+i*37,hx,hy,(i-1)*W*.8,(i%2?1:-1)*H*.42,.1);dmImpact(x,C,1040,hx,hy,"#ffd65a");dmDust(x,C,70,["#ffd65a","#fff0b0","#c98e1f"],{vx:-.9,vy:-.1,al:.8*dmC(t,480,620)*(1-dmC(t,1500,1850))});},
+ /* Young Chai 3: fifty floors shake. The world stops, the count runs up, the storm breaks out, the dream breaks like glass */
+ chai(x,C){const {W,H,t,T,P,p}=C,im=dmFx("chai"),M=Math.max(W,H),cx=W*.5,cy=H*(P?.44:.5);dmDim(x,C,.55*dmC(t,0,300)+.42*dmC(t,300,700));
+  const beat=Math.max(0,Math.sin(dmC(t,120,520)*3.14))+Math.max(0,Math.sin(dmC(t,620,960)*3.14));dmGlow(x,cx,cy,M*.7,"rgba(140,70,255,.8)",.35*beat+.55*dmC(t,900,1600));
+  if(t<1900)dmMan(x,C,cx,P?H*(DMX.film?.25:.17):H*.05,H*(P?.66:1.02),dmC(t,260,760)*(1-dmC(t,1650,1880)),{hot:.5*dmC(t,900,1500)});
+  if(t>420&&t<1700){const n=Math.min(50,1+Math.floor(dmIn(dmC(t,420,1560))*50));x.save();x.globalCompositeOperation="lighter";x.textAlign="center";x.textBaseline="middle";x.fillStyle="#ffd65a";for(let i=0;i<3;i++){x.globalAlpha=[.95,.3,.14][i];x.font=`700 ${Math.round(H*(P?.13:.24)*(1+i*.18+.1*dmC(t,1300,1650)))}px "MTM Num","Pixelify Sans",monospace`;x.fillText(Math.max(1,n-i),P?cx:W*.17,(P?H*.13:H*.5)+i*H*.0);}x.restore();}
+  if(t>760&&t<3000){const k=Math.floor(t/85);for(let i=0;i<(t>1650?5:2);i++)if(dmR(k,i+30)>=.35)dmBolt(x,C,k*13+i*29,W*dmR(k,i+40),-10,0,H*1.12);}
+  const u=dmC(t,1640,2520),b=dmC(t,2520,3300);if(u>0&&t<3100){const e=dmIn(u)*.6+u*.4;for(let j=2;j>=0;j--)dmLight(x,im,cx-e*W*.05,cy,(P?W*1.7:W*.9)*(.34+1.1*e)*(1+.5*b)*(1-j*.09),Math.sin(t/38)*.012,(j?.18:1)*dmC(u,0,.08)*(1-dmC(t,2620,3050)),true);}
+  if(b>0){/* the ring as it was a moment ago, in pieces */const S=C.shot,g=C.shards||(C.shards=(()=>{const A=[],nx=P?4:7,ny=P?7:4,pt=(i,j)=>[(i+(i&&i<nx?(dmR(i*9+j,61)-.5)*.7:0))/nx,(j+(j&&j<ny?(dmR(i*9+j,62)-.5)*.7:0))/ny];for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=pt(i,j),c=pt(i+1,j),d=pt(i,j+1),f=pt(i+1,j+1);A.push([a,c,d],[c,f,d]);}return A;})());
+   g.forEach((q,i)=>{const mx=(q[0][0]+q[1][0]+q[2][0])/3,my=(q[0][1]+q[1][1]+q[2][1])/3,v=dmC(t,2520+dmR(i,63)*120,3420),e=dmOut(v),dx=(mx-.5)*W*1.5*e,dy=(my-.5)*H*.9*e+v*v*H*.7;if(v>=1)return;x.save();x.translate(mx*W+dx,my*H+dy);x.rotate((dmR(i,64)-.5)*4*e);x.scale(1-.35*e,(1-.35*e)*Math.max(.12,Math.cos(e*(2+3*dmR(i,65)))));x.beginPath();q.forEach((z,j)=>{const X=(z[0]-mx)*W,Y=(z[1]-my)*H;j?x.lineTo(X,Y):x.moveTo(X,Y);});x.closePath();x.globalAlpha=1-v*v;x.fillStyle="#2a1450";x.fill();if(S){x.save();x.clip();x.globalAlpha*=.85;x.drawImage(S,-mx*W,-my*H,W,H);x.restore();}x.strokeStyle="#f3e6ff";x.lineWidth=p*.8;x.stroke();x.restore();});
+   for(let i=0;i<4;i++)dmRing(x,cx,cy,M*(.05+.8*dmOut(dmC(t,2520+i*110,3250+i*110))),p*(12-i*2)*(1-b),i%2?"#ffd65a":"#d9b8ff",1-b);dmGlow(x,cx,cy,M*.8,"rgba(255,244,255,.95)",(1-b)*(DMX.film?.3:.9));}
+  dmDust(x,C,80,["#c79bff","#ffd65a","#fff"],{vy:-.5,z:1.3,al:dmC(t,700,1100)*(1-dmC(t,3200,3650))});dmFlash(x,C,1640,"#e6d0ff",.35,220);dmImpact(x,C,2500,cx,cy,"#c79bff");dmFlash(x,C,2640,"#fff",.45,300);}};
+
+/* ---------- their sound: made on the spot, like every other sound of the ring ---------- */
+function dmSnd(s,k,rate){try{if(!AU.init()||AU.muted||!SETTINGS.sfx)return;const r=1/(rate||1),t0=AU.ctx.currentTime+.02,at=ms=>t0+ms/1000*r,N=(ms,o)=>AU.noiseHit(at(ms),o),O=(ms,o)=>AU.tone(at(ms),o),boom=(ms,g)=>{O(ms,{f:88,to:26,dur:.75,peak:g});O(ms,{f:44,to:22,dur:.9,peak:g*.8});N(ms,{f:900,dur:.5,peak:g*.8,sweep:.12});};
+  if(s==="tiger"){O(60,{f:120,to:62,type:"sawtooth",dur:.75,peak:.34});N(60,{f:420,type:"bandpass",q:1.4,dur:.8,peak:.5,sweep:.5});N(520,{f:700,type:"bandpass",q:.8,dur:.5,peak:.4,sweep:3});for(let i=0;i<5;i++)N(1000+i*52,{f:5200,type:"highpass",dur:.12,peak:.5,sweep:.4});boom(1230,.9);}
+  if(s==="four"){[196,262,330,392].forEach((f,i)=>{O(260+i*300,{f,type:"square",dur:.16,peak:.16});O(260+i*300,{f:f/2,to:f/4,dur:.22,peak:.6});N(260+i*300,{f:1500,dur:.1,peak:.5});});O(1300,{f:150,to:900,type:"sawtooth",dur:.42,peak:.1});boom(1740,1);[523,659,784].forEach(f=>O(1760,{f,type:"triangle",dur:.7,peak:.12}));}
+  if(s==="wind"){N(40,{f:500,type:"bandpass",q:.7,dur:1.3,peak:.42,sweep:4});O(320,{f:300,to:1250,type:"triangle",dur:.8,peak:.1});N(760,{f:3600,type:"bandpass",q:.6,dur:.55,peak:.42,sweep:.15});boom(1240,.75);N(1240,{f:2600,type:"bandpass",q:.8,dur:.6,peak:.3,sweep:.3});}
+  if(s==="king"){for(let i=0;i<5;i++){N(240+i*135,{f:2400,type:"bandpass",q:3,dur:.05,peak:.7});O(240+i*135,{f:240-i*22,to:90,type:"square",dur:.09,peak:.16});}O(1080,{f:98,to:58,type:"sawtooth",dur:1,peak:.36});N(1080,{f:520,type:"bandpass",q:1.1,dur:1,peak:.6,sweep:.45});for(let i=0;i<9;i++)N(1120+i*105,{f:6500,type:"highpass",dur:.05,peak:.2});boom(1090,.9);AU.cheer(1);}
+  if(s==="meteor"){N(300,{f:900,type:"bandpass",q:.7,dur:.8,peak:.5,sweep:3.2});O(420,{f:900,to:120,type:"sawtooth",dur:.64,peak:.14});boom(1060,1.05);N(1150,{f:400,dur:.7,peak:.5,sweep:.4});}
+  if(s==="gate"){O(0,{f:60,dur:.5,peak:.5});N(640,{f:380,dur:.3,peak:1});O(640,{f:140,to:46,type:"square",dur:.3,peak:.4});[392,523,784].forEach((f,i)=>O(700+i*50,{f,type:"triangle",dur:.6,peak:.12}));boom(1010,.8);}
+  if(s==="sweep"){N(480,{f:2600,type:"bandpass",q:.6,dur:.45,peak:.55,sweep:.4});N(860,{f:1800,type:"bandpass",q:.6,dur:.45,peak:.55,sweep:2.4});boom(1040,.8);}
+  if(s==="chai"){O(140,{f:52,to:40,dur:.3,peak:1});O(640,{f:52,to:40,dur:.3,peak:1});O(700,{f:70,to:560,type:"sawtooth",dur:.95,peak:.12});for(let i=0;i<16;i++)O(420+1140*Math.cbrt(i/16),{f:520+i*46,type:"square",dur:.03,peak:.08});
+    for(const m of [900,1250,1640,1980,2260]){N(m,{f:2200,type:"bandpass",q:.5,dur:.4,peak:.5,sweep:.12});O(m,{f:110,to:34,dur:.4,peak:.5});}boom(1640,.7);boom(2520,1.15);N(2520,{f:7000,type:"highpass",dur:.6,peak:.5});for(let i=0;i<9;i++)O(2560+i*70*(1+dmR(i,3)),{f:1800+dmR(i,4)*2600,type:"triangle",dur:.14,peak:.09});boom(2700,.8);AU.cheer(1);}
+  if(s==="in"){O(0,{f:70,to:40,dur:.5,peak:.8});N(0,{f:700,dur:.3,peak:.5});O(260,{f:196,type:"sawtooth",dur:.5,peak:.1});O(260,{f:294,type:"sawtooth",dur:.5,peak:.08});}}catch(e){}}
+
+/* ---------- the player: one canvas over everything; a tap ends it ---------- */
+const dmLet=s=>{let i=0;return String(s).split(" ").map(w=>`<span>${(w.match(/[\s\S][\u0E31\u0E33-\u0E3A\u0E47-\u0E4E]*/g)||[]).map(c=>`<i style="--i:${i++}">${esc(c)}</i>`).join("")}</span>`).join(" ");}; /* words stay whole, letters land one by one */
+function dmStop(){DMX.run++;const f=DMX.done;DMX.done=null;if(DMX.el){DMX.el.remove();DMX.el=null;}document.body.classList.remove("dm-stop");if(f)f();}
+function dmPlay(k,m,o,done){const D=DMV[k];if(!D||typeof document==="undefined"){done&&done();return;}dmStop();const run=++DMX.run,calm=dmCalm(),el=document.createElement("div"),rate=o.rate||1,T=calm?900:o.T||m.T;DMX.done=done;DMX.el=el;el.className=`dmx ${o.intro?"in":"mv"} s-${m.s}${calm?" calm":""}`;el.style.cssText=`--c:${D.c};--T:${Math.round(T/rate)}ms;--k:${1/rate}`;
+  el.innerHTML=`<canvas aria-hidden="true"></canvas>${m.s==="four"&&!o.intro&&!calm?DM_FOUR.map(([w,c],i)=>`<em class="w${i}" style="--c:${c};--i:${i}">${esc(w)}</em>`).join(""):""}<div class="dmx-t" role="status"><small>${esc(o.sub||"")}</small><b aria-label="${esc(o.title)}">${calm?esc(o.title):dmLet(o.title)}</b>${o.say?`<p>${esc(o.say)}</p>`:""}</div>`;
+  document.body.appendChild(el);el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(DMX.run===run&&performance.now()-t0>250)dmStop();});
+  const cv=el.firstChild,x=cv.getContext("2d"),r=el.getBoundingClientRect(),W0=Math.max(1,r.width),H0=Math.max(1,r.height),d=Math.min(window.devicePixelRatio||1,1.5,Math.sqrt(17e5/(W0*H0)));cv.width=Math.round(W0*d);cv.height=Math.round(H0*d);x.imageSmoothingQuality="medium";
+  const C={W:cv.width,H:cv.height,P:W0<H0*1.05,p:Math.max(2,Math.round(Math.max(cv.width,cv.height)/330)),k,D,T,t:0,shot:null};if(m.s==="chai"&&!o.intro){document.body.classList.add("dm-stop");}
+  if(!o.mute)dmSnd(o.intro?"in":m.s,k,rate);const t0=performance.now(),f0=C.t;
+  const step=now=>{if(DMX.run!==run)return;const t=C.t=(now-t0)*rate;if(t>=T){dmStop();return;}
+    try{x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation="source-over";x.clearRect(0,0,C.W,C.H);
+      if(calm){dmDim(x,C,.86);C.t=600;dmMan(x,C,C.W*(C.P?.62:.7),C.P?C.H*.2:C.H*.06,C.H*(C.P?.62:.98),1);}
+      else if(o.intro)dmIntroDraw(x,C,m);
+      else{if(m.s==="chai"&&!C.shot&&t>1500){try{const q=document.createElement("canvas");q.width=480;q.height=Math.round(480*C.H/C.W);const y=q.getContext("2d"),s=o.shot&&o.shot();if(s&&s.width){const z=Math.max(q.width/s.width,q.height/s.height);y.drawImage(s,(q.width-s.width*z)/2,(q.height-s.height*z)/2,s.width*z,s.height*z);}C.shot=q;}catch(e){C.shot=null;}}
+        const sh=DM_SH[m.s]||[],a=sh.reduce((v,[at,g,l])=>Math.max(v,t>=at&&t<at+l?g*(1-(t-at)/l):0),0);x.setTransform(1.08,0,0,1.08,-C.W*.04+(dmR(Math.floor(t/24),1)-.5)*a*C.W*.045,-C.H*.04+(dmR(Math.floor(t/24),2)-.5)*a*C.H*.045);DMS[m.s](x,C);}
+      cv.style.opacity=1-dmC(t,T-(m.s==="chai"&&!o.intro?420:300),T);}catch(e){console.error("dmove",e);dmStop();return;}
+    requestAnimationFrame(step);};requestAnimationFrame(step);
+  setTimeout(()=>{if(DMX.run===run)dmStop();},T/rate+1500);/* a page in the background draws nothing: never leave the bout waiting */}
+/* when the picture shakes: [from ms, strength, length] */
+const DM_SH={tiger:[[1000,.6,260],[1230,1,420]],four:[[260,.3,120],[560,.3,120],[860,.3,120],[1160,.35,120],[1740,1,460]],wind:[[1240,.9,420]],king:[[1080,.8,900]],meteor:[[1060,1.2,560]],gate:[[640,.8,260],[1010,.8,320]],sweep:[[1040,.8,360]],chai:[[1640,.5,860],[2520,1.6,800]]};
+/* he walks in before the bout: his light behind him, his name, one line */
+function dmIntroDraw(x,C,m){const {W,H,t,T,P}=C,im=DM_PIC[m.s]?dmFx(DM_PIC[m.s]):dmFx("chai"),e=dmOut(dmC(t,0,420));dmDim(x,C,.9*dmC(t,0,200));dmGlow(x,W*(P?.55:.72),H*.45,Math.max(W,H)*.7,C.D.c,.5*e);dmLight(x,im,W*(P?.5:.62)-t/T*W*.05,H*(P?.4:.5),(P?W*1.7:W*.95)*(.9+.14*t/T),0,.42*e,true);dmLines(x,C,C.D.c,.35*e,-1,18);
+  dmMan(x,C,W*(P?.58:.72)+(1-e)*W*.45-t/T*W*.02,P?H*(DMX.film?.25:.13):H*.05,H*(P?.62:1),e,{hot:.4*(1-dmC(t,200,620))});dmDust(x,C,44,[C.D.c,"#fff"],{vy:-.25,al:.9*e});dmFlash(x,C,120,"#fff",.4,200);}
+
+/* ---------- when it comes ---------- */
+const dmKey=f=>{const s=f&&String(f.sprite||"");return DMV[s]?s:null;};
+/* the blow that is about to land. Bouts on these stairs are short, many end in the first round: a heavy blow is announced at once, any other clean one from the third exchange on,
+   so nobody gets past a boss without having seen what he can do (if nothing of his lands, she slips the great one: that is worth a cheer too). Once a round; Young Chai twice */
+function dmWant(U,k){const F=U.F,D=DMV[k],e=U.pending[0],n=U.pending[1],R=F.round||1,x=F.ex||0;if(!e||!(e.ev==="hit"||e.ev==="counter"||e.ev==="miss"&&x>=3&&!(U.dm&&U.dm.n))||e.fin||(e.ev==="miss"?e.mside:sideOf(e,F))!=="B")return false;const S=U.dm||(U.dm={n:0,r:0,x:0}),two=k==="dr_chai"&&S.r===R&&S.c<2&&x>=S.x+4;if(S.n>=D.max||S.r===R&&!two)return false;
+  return !!(e.crit||n&&(n.ev==="kd"||n.ev==="ko")||x>=(R>1?2:3));}
+if(typeof tick==="function"){const o=tick;window.tick=tick=function(){const U=typeof UI!=="undefined"&&UI.fight;if(!U||U.stage!=="playing"||!U.F||!U.b||U.b.tier!=="dream")return o.apply(this,arguments);if(U.dmBusy)return;
+  const k=dmKey(U.F.B&&U.F.B.f);if(k){if(!U.pending.length)try{feedRound();}catch(e){}
+    if(dmWant(U,k)){const D=DMV[k],S=U.dm,e=U.pending[0],F=U.F,last=S.n>=2||(F.round||1)>=(F.rounds||5)||U.pending[1]&&U.pending[1].ev==="ko",m=D.m.length>1?D.m[last?2:S.n%2]:D.m[0];S.n++;S.c=S.r===(F.round||1)?S.c+1:1;S.r=F.round||1;S.x=F.ex||0;S.k=S.k||{};S.k[m.s]=1;U.dmBusy=1;clearTimeout(U.timer);
+      const nm=F.B.name;dmPlay(k,m,{sub:nm,title:m.n,rate:spdK()/1.35,shot:()=>FS.cv},()=>{U.dmBusy=0;if(UI.fight!==U||U.stage!=="playing")return;const now=performance.now();const hit=e.ev!=="miss";o.call(window);if(hit&&!dmCalm()){FS.shakeAt=now+60;FS.shakeAmt=26;FS.flashAt=now+60;FS.flashCol=D.c;FS.zoomAt=now+60;FS.zoomAmt=.12;}
+        U.caption={text:`${nm} unleashes ${m.n}!! The whole crowd is on its feet!`,side:"B",heat:typeof fightHeat==="function"?fightHeat(F):3};try{AU.cheer(1);}catch(q){}render();});return;}}
+  return o.apply(this,arguments);};}
+
+/* ---------- the air around them in the ring and on the stair: drawn behind the man ---------- */
+function dmAuraAt(x,k,cx,foot,h,t,hot){const D=DMV[k];if(!D||dmCalm())return;const p=Math.max(1,h/90),q=(a,b,z,c,al)=>{x.globalAlpha=al;x.fillStyle=c;x.fillRect(Math.round(cx+a*h),Math.round(foot-b*h),z*p,z*p);};x.save();x.globalCompositeOperation="lighter";
+  const g=x.createRadialGradient(cx,foot-h*.45,0,cx,foot-h*.45,h*(hot?.95:.75));g.addColorStop(0,D.c+(hot?"88":"55"));g.addColorStop(1,D.c+"00");x.globalAlpha=.75+.2*Math.sin(t/240);x.fillStyle=g;x.fillRect(cx-h,foot-h*1.45,h*2,h*2);
+  if(k==="dr_tiger"||k==="dr_daeng"){for(let i=0;i<16;i++){const v=(t/(900+300*dmR(i,1))+dmR(i,2))%1;q((dmR(i,3)-.5)*.8+Math.sin(t/300+i)*.03,v*(k==="dr_daeng"?1.05:.9),(3.4-2.4*v),i%3?D.c:"#ffe08a",(1-v)*.95);}}
+  if(k==="dr_fourlines")for(let i=0;i<4;i++)for(let j=0;j<7;j++){const a=t/620+i*1.571-j*.11;q(Math.cos(a)*.5,.45+Math.sin(a)*.16+Math.sin(t/500+i)*.05,3.6-j*.42,DM_FOUR[i][1],(1-j/7)*.95);}
+  if(k==="dr_allstyle"){x.strokeStyle="#bffcf6";for(let i=0;i<4;i++){x.globalAlpha=.55;x.lineWidth=p*1.4;x.beginPath();const a=t/260+i*1.7;x.ellipse(cx,foot-h*(.12+.24*i),h*(.32+.05*i),h*.08,0,a,a+3.4);x.stroke();}for(let i=0;i<9;i++){const a=t/420+i*.7;q(Math.cos(a)*.56,.15+((t/1900+dmR(i,4))%1)*.8,2.6,i%2?"#8fe6b0":"#fff",.8);}}
+  if(k==="dr_king"){const g2=x.createLinearGradient(0,foot-h*2.1,0,foot);g2.addColorStop(0,"rgba(255,236,180,.55)");g2.addColorStop(1,"rgba(255,220,140,.08)");x.globalAlpha=.8;x.fillStyle=g2;x.beginPath();x.moveTo(cx-h*.1,foot-h*2.1);x.lineTo(cx+h*.1,foot-h*2.1);x.lineTo(cx+h*.52,foot);x.lineTo(cx-h*.52,foot);x.fill();for(let i=0;i<14;i++){const v=(t/2300+dmR(i,5))%1;q((dmR(i,6)-.5)*.9,1.5*(1-v),2.4,i%3?"#ffd65a":"#fff",.9*Math.sin(v*3.14));}}
+  if(k==="dr_chai"){for(let i=0;i<20;i++){const v=(t/1100+dmR(i,7))%1;q((dmR(i,8)-.5)*(1-v*.5),v*1.25,3-1.8*v,i%3?"#c79bff":"#ffd65a",(1-v)*.95);}const K=Math.floor(t/90);if(dmR(K,9)<(hot?.75:.4)){x.strokeStyle="#f0e0ff";x.lineWidth=p*1.3;x.globalAlpha=.95;for(let i=0;i<(hot?3:1);i++){let X=cx+(dmR(K,i+10)-.5)*h*.9,Y=foot-h*1.15;x.beginPath();x.moveTo(X,Y);for(let s=0;s<6;s++){X+=(dmR(K+s*5,i+12)-.5)*h*.24;Y+=h*.2;x.lineTo(X,Y);}x.stroke();}}}
+  x.restore();}
+function dmAura(x,S,t,W,H){const s=S.B;if(!s||!s.f||typeof UI==="undefined"||!UI.fight||!UI.fight.b||UI.fight.b.tier!=="dream")return;const k=dmKey(s.f);if(!k)return;const B=UI.fight.F&&UI.fight.F.B,hot=B&&B.hp<=(B.hp0||100)*.5;
+  if(hot&&k==="dr_chai"&&!s.ko&&!dmCalm()){x.save();x.fillStyle=`rgba(30,8,64,${.34+.08*Math.sin(t/300)})`;x.fillRect(-20,-20,W+40,H+40);x.restore();}
+  if(!s.ko&&!s.down)dmAuraAt(x,k,s.x,H*.8,H*.52,t,hot);}
+
+/* ================= v1.91.626 (Man, 31 Dec 2026, 17:30): "let it open on the 2nd, with a popup, light like a GIF, and a button to go and try" =================
+   Grandpa's dream stairs open by the clock (DREAM_AT in arcs.js, 2 Jan 2027, 00:00 in Thailand), also on a page that is already open.
+   One window, once per camp, on a quiet camp page: a short silent loop filmed in the game, one line, "ลองไปเล่น". It opens the stairs there and then, whatever week the camp is in
+   (without it they come in week 16 as before). Only for the first month, and not before a camp's fourth week. #upgdev opens everything early for testers. */
+const DRP_END=DREAM_AT+30*864e5;
+const drPopDue=()=>!!(typeof G!=="undefined"&&G&&!G.ended&&!G.trial&&!G.demo&&!G.casual&&!G.drPop&&dreamOn()&&dreamNow()<DRP_END&&!(G.dstair&&G.dstair.seen)&&((G.season||1)>1||(G.week||1)>=4));
+function drPopHTML(){return `<div class="wnew wn2 drp"><div class="drp-v wnv"><img src="${ASSET}dr_pop.webp" alt="" width="480" height="320"><span>Out today</span></div><h2>Grandpa's Dream Stairs</h2><p class="wn2l">Grandpa Chai takes the whole camp up 50 floors of his memories. Somebody waits at the top</p><p class="wn2f">Bouts outside the calendar. No week spent, nobody tired</p></div>
+  <div class="mfoot"><button class="btn" data-act="drpoplater">Later</button><button class="btn primary" data-act="drpopgo">Try it ▸</button></div>`;}
+if(typeof UPG_MODAL!=="undefined")UPG_MODAL.drpop=drPopHTML;
+/* seen: the stairs are open for this camp from now on, and the older "new arena" card and lesson have nothing left to say */
+function drPopSeen(how){if(!G)return;G.drPop=1;const U=spU(G);if(U.lad==null)U.lad=absWeek(G);(G.spAnn=G.spAnn||{}).lad=1;(G.spTut=G.spTut||{}).lad=1;if(typeof popT==="function")popT("dream_popup",{how,week:gameWeek(G)});}
+{const _c=ACT.closeModal,_b=ACT.closeModalBg;
+ ACT.closeModal=function(){if(UI.modal&&UI.modal.type==="drpop"){ACT.drpoplater();return;}return _c.apply(this,arguments);};
+ ACT.closeModalBg=function(d,e){if(UI.modal&&UI.modal.type==="drpop"&&e&&e.target.classList.contains("overlay")){ACT.drpoplater();return;}return _b.apply(this,arguments);};
+ Object.assign(ACT,{drpoplater:()=>{drPopSeen("later");UI.modal=null;save();render();},
+  drpopgo:()=>{drPopSeen("go");UI.modal=null;save();ACT.dreamopen({});}});}
+/* the loop comes over the still picture; reduced motion, data saver or a phone that refuses to play keep the still */
+function drPopVid(){const b=document.querySelector(".drp-v");if(!b||b.querySelector("video")||typeof JUICE_RM==="function"&&JUICE_RM()||navigator.connection&&navigator.connection.saveData)return;
+  const v=document.createElement("video");v.muted=v.defaultMuted=v.loop=v.playsInline=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.disablePictureInPicture=true;v.tabIndex=-1;v.setAttribute("aria-hidden","true");v.onplaying=()=>v.classList.add("on");v.onerror=()=>v.remove();v.src=ASSET+"dr_pop.mp4";b.insertBefore(v,b.querySelector("span"));const q=v.play();if(q&&q.catch)q.catch(()=>v.remove());}
+let drpT0=0;
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(()=>{try{if(UI.modal&&UI.modal.type==="drpop"){drPopVid();return;}
+  if(document.visibilityState!=="visible"||!drPopDue()||!popQuiet()||typeof hyDue==="function"&&hyDue()||!document.querySelector(".camp-wrap")){drpT0=0;return;}
+  const now=Date.now();if(!drpT0){drpT0=now;const i=new Image();i.src=ASSET+"dr_pop.webp";return;}if(now-drpT0<1400)return;UI.modal={type:"drpop"};try{AU.sfx("level");}catch(e){}render();drPopVid();}catch(e){}},600);
 

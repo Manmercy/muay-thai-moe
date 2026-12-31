@@ -12,7 +12,7 @@ const evpGet=()=>{try{return JSON.parse(localStorage.getItem("mtm_evp")||"{}")||
 const evpKey=k=>k+(k==="inv"?"":"_"+hnYr()); /* next year's festival asks again */
 const evpList=()=>{const M=evpGet();if(!M)return [];return Object.keys(EVP).filter(k=>EVP[k].on(G)&&!(M[evpKey(k)]||{}).off).sort((a,b)=>((M[evpKey(a)]||{}).at||0)-((M[evpKey(b)]||{}).at||0));};
 let evpDone=0,evpT0=0,evpWhat=null;
-function evpTick(){if(evpDone||typeof G==="undefined"||!G)return;if(hyDue())return;const m=UI.modal&&UI.modal.type;if(["whatsnew","fbpop","xlast","xname","xdraw","rgsoon","rgfix","feat","sptut"].includes(m)){evpDone=1;return;}
+function evpTick(){if(evpDone||typeof G==="undefined"||!G)return;if(hyDue())return;const m=UI.modal&&UI.modal.type;if(["whatsnew","fbpop","xlast","xname","xdraw","rgsoon","rgfix","feat","sptut","drpop"].includes(m)){evpDone=1;return;}
  if(typeof popQuiet!=="function"||!popQuiet()||G.casual||gameWeek(G)<3||!document.querySelector(".camp-wrap")){evpT0=0;return;}
  if(typeof xlcOn==="function"&&xlcOn()&&thDay(popAt("mtm_xlast"))!==thDay(Date.now())||typeof xnqOn==="function"&&xnqOn())return; /* the prize draw asks first */
  const now=Date.now();if(!evpT0){evpT0=now;return;}if(now-evpT0<3000)return;evpDone=1;

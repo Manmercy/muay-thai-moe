@@ -1117,6 +1117,7 @@ const FS={cv:null,ctx:null,bg:null,A:null,B:null,fx:[],shake:0,
     if(typeof pfxDraw==="function"&&typeof pfxCalm==="function"&&!pfxCalm())for(const s of [S.A,S.B]){if(!s||!s.f)continue;const sp=String(s.f.sprite||""),sc=H/540*3,foot=H*.8;
       if(PFX_GHOST.includes(sp)){pfxDraw(x,"wisp",s.x-H*.13,foot-H*.22,t,sc*.8);pfxDraw(x,"wisp",s.x+H*.12,foot-H*.3,t+1300,sc*.65,true);}
       if(s.side==="B"&&typeof UI!=="undefined"&&UI.fight&&UI.fight.b&&UI.fight.b.tier==="raid"&&UI.raid&&UI.raid.bmax&&UI.raid.bhp/UI.raid.bmax<.5){pfxDraw(x,"shadow-flames",s.x-H*.09,foot+H*.01,t,sc*1.5,false,.9);pfxDraw(x,"shadow-flames",s.x+H*.09,foot+H*.01,t+800,sc*1.5,true,.9);}}
+    if(typeof dmAura==="function")try{dmAura(x,S,t,W,H);}catch(e){} /* v1.91.626: the air around the bosses of the dream stairs (dmove.js) */
     /* v1.91.63: the arena darkens while a hot special plays — a little for champions/Naka, near-black with lightning for Ladda (v1.91.280: green and pink, Man's redesign) */
     if(S.heat){const Ht=S.heat,hk=(t-Ht.t0)/Ht.len;if(hk>1||hk<0)S.heat=null;else{const a=Math.min(1,hk/.1)*(hk>.82?(1-hk)/.18:1),at=Ht.side==="A"?S.A:S.B;
       x.save();if(Ht.tier===3){x.fillStyle=`rgba(4,14,10,${.66*a})`;x.fillRect(-20,-20,W+40,H+40);

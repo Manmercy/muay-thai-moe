@@ -32,11 +32,11 @@ const DR_CH=[
  {n:"若き日のじいちゃんのお寺ムエタイ",bg:"bg_dream_1.webp",boss:["荒くれ拳のスア","kad","pressure","dr_tiger"],foes:[["棍棒拳のメーデーン","temple","power","npc1"],["ヤシの実を蹴る娘","temple","footwork","npc3"],["北寺の闘鶏","temple","pressure","rooster1"],["南寺の闘鶏","temple","counter","rooster3"],["荷車引きの母水牛","temple","inside","bull1"],["寺裏のリケー女優","temple","counter","npc4",290],["剛腕のカノムクロック売り","kad","power","npc5",130],["長太鼓の娘","temple","pressure","npc9"],["足の速い寺の子","kad","footwork","npc11"],["縁日の水牛","kad","inside","bull2"]]},
  {n:"ムエタイ四流派",bg:"bg_dream_2.webp",boss:["四流派の大師範","all4","counter","dr_fourlines"],foes:[["チャイヤーのペット師","chaiya","counter","rgp_surat"],["コラートのヒン師","korat","power","rgp_khonkaen"],["ロッブリーのトーン師","lopburi","footwork","rgp_lopburi"],["ターサオのケーオ師","thasao","pressure","rgp_uttaradit"],["鉄壁のチャイヤー門下","chaiya","inside","rgp_chumphon"],["大振りのコラート門下","korat","pressure","rgp_ubon"],["すり抜けるロッブリー門下","lopburi","counter","rgp_suphan"],["ローキックのターサオ門下","thasao","footwork","rgp_lampang"],["双ヒジのチャイヤー門下","chaiya","counter","rgp_nakhonsi"],["せっかちなコラート門下","korat","power","rgp_buriram"]]},
  {n:"異国の武術",bg:"bg_dream_3.webp",boss:["全流派のチャンピオン","kad","power","dr_allstyle"],foes:[["酔拳の姐さん","kungfu","counter","dr_drunk"],["黒帯の女侍","karate","power","dr_karate"],["巨体のヨコ水牛","sumo","inside","bull3"],["カポエイラのパウラ","capo","footwork","dr_capo"],["ボクサーのジェニー","boxing","pressure","dr_boxing"],["クラビー・クラボーンの師範","krabi","footwork","dr_krabi"],["足払いの阿妹","kungfu","footwork","dr_wushu"],["マニラの闘鶏","boxing","pressure","rooster2"],["投げっぱなし柔道娘","judo","inside","dr_judo"],["竹刀の剣士","kendo","counter","dr_kendo"]]},
- {n:"黄金時代の大舞台",bg:"bg_dream_4.webp",boss:["ラーチャダムヌンの王者","gold","counter","dr_king"],foes:[["飛びヒザの女神","gold","inside","npc13"],["ハイキックの女王","gold","footwork","npc7"],["風を切る左","gold","power","npc9"],["天を揺るがすバックヒジ","gold","counter","npc6"],["不屈の雌獅子","gold","pressure","npc11"],["大舞台の黄金鶏","gold","counter","rooster5"],["メインの黒い赤尾","gold","footwork","rooster4"],["メインの女帝","gold","inside","npc8"],["リングサイドの人気者","gold","pressure","npc2"],["ヒット&アウェイの名人","gold","footwork","npc10",280]]},
+ {n:"黄金時代の大舞台",bg:"bg_dream_4.webp",boss:["大舞台の王","gold","counter","dr_king"],foes:[["飛びヒザの女神","gold","inside","npc13"],["ハイキックの女王","gold","footwork","npc7"],["風を切る左","gold","power","npc9"],["天を揺るがすバックヒジ","gold","counter","npc6"],["不屈の雌獅子","gold","pressure","npc11"],["大舞台の黄金鶏","gold","counter","rooster5"],["メインの黒い赤尾","gold","footwork","rooster4"],["メインの女帝","gold","inside","npc8"],["リングサイドの人気者","gold","pressure","npc2"],["ヒット&アウェイの名人","gold","footwork","npc10",280]]},
  {n:"夢の頂",bg:"bg_dream_5.webp",boss:["若き日のチャイ","chai","pressure","dr_chai"],foes:[]}];
 /* what a boss says while she waits on her ring */
 const DR_BOSS_LINE={"荒くれ拳のスア":"チャイ！前は逃げやがったが、今日は孫を代わりによこしたのか","四流派の大師範":"四方のムエタイはすべてワシの中にある。どの負け方がいいか選べ",
- "全流派のチャンピオン":"中国の拳、日本の蹴り、相撲の押し。全部そろってるぞ","ラーチャダムヌンの王者":"若いチャイが俺のリングに上がったのは一度きり。どっちが勝ったか覚えてるか","若き日のチャイ":"来たか、孫よ。じいちゃんに見せてくれ。うちのジムがどこまで来たのか","若き日のデーン":"チャイ師匠の一番弟子はここだ! 会いたければ俺を倒していけ"};
+ "全流派のチャンピオン":"中国の拳、日本の蹴り、相撲の押し。全部そろってるぞ","大舞台の王":"若いチャイが俺のリングに上がったのは一度きり。どっちが勝ったか覚えてるか","若き日のチャイ":"来たか、孫よ。じいちゃんに見せてくれ。うちのジムがどこまで来たのか","若き日のデーン":"チャイ師匠の一番弟子はここだ！会いたけりゃ俺を倒していけ！"};
 /* strength per ring: a first-year camp gets stuck around ring 10, a fifth-year one around 35–40, the top is for those who can beat Ladda (checked with bots, tools/dream-bot.js) */
 const DR_T=[[1,6.8],[5,9.8],[10,13.2],[15,15.4],[20,18],[30,23],[40,26.8],[49,28.8],[50,29.2]];
 const drT=n=>{for(let i=1;i<DR_T.length;i++)if(n<=DR_T[i][0]){const [a,x]=DR_T[i-1],[b,y]=DR_T[i];return x+(y-x)*(n-a)/(b-a);}return DR_T[DR_T.length-1][1];};
@@ -57,12 +57,32 @@ const DR_BOON={
 const DR_CHEST=[[30,{coin:15}],[60,{dust:20}],[90,{coin:30}],[120,{dust:40}],[150,{coin:60}]];
 const DR_MILE={20:{out:"ladder"},30:{title:"チャイじいちゃんの孫"},40:{out:"ladgold"},50:{title:"夢のリングの後継者"}};
 const DR_HP2=.75,DR_TRIES=3; /* a boss keeps her wounds while up to three of ours box her one after the other */
-const DR_STORY=[
- ["じいちゃんが初めてリングに上がった夜","じいちゃんは16歳。隣の兄さんに借りたパンツで、人が足りないからとお寺のお祭りのリングに上がった","3ラウンドで負けたが、お粥一杯と、ばあちゃんの声援をもらった","「あの夜から、じいちゃんは一度もリングを降りたいと思わなかった」"],
- ["四方を巡る","じいちゃんは三等列車で全地方を回った。持っていたのは古いグローブひと組だけ","チャイヤーではガードを固められてまったく入らず、コラートでは大振りを食らって耳鳴りがした","「ムエタイは土地ごとの方言みたいなもんだ。まず聞き取れるようになってから答えろ」"],
- ["異国の拳と打ち合った夜","フェアに異国の格闘家がムエタイに挑みに来た。じいちゃんは真っ先に名乗り出た","勝ったり負けたり。でも毎晩一緒にご飯を食べに行った","「拳の言葉はちがっても、疲れの言葉はみんな同じだ」"],
- ["一生に一度の大舞台","じいちゃんがバンコクの大舞台に立ったのは一度だけ。相手はその時代の達人だった","判定負け。でもその夜のファイトマネーだけは、みんなに配りきる前だった。それで川沿いの土地を買えたんじゃ","「その場所こそが、今のシリチャイジムだ」"],
- ["若き日のチャイ","夢の中の若いじいちゃんは、家にあるどの写真よりも大きく笑っていた","「じいちゃんはムエタイを教えに来たんじゃない。うちのジムがどこまで行けたのか見たかっただけさ」","「行きな、孫よ。じいちゃんが見てるから」"]];
+/* Man, 31 Dec 17:30: "a fun story; let us understand Grandpa Chai better, know him better". Ten chapters he tells himself, one every five rings, one line at a time,
+   told against himself: every one holds something he was wrong about. They answer the scenes of src/chai.js from his side (canon: claude/character-bible-update-2026-12-30.md, part 1).
+   who: p Grandpa · s Grandma Siri · otherwise the name. The last chapter asks the player a question */
+const DR_WHO={p:"チャイじいちゃん",s:"シリばあちゃん",t:"スア",k:"校長先生",a:"全流派のチャンピオン",r:"リングの王",d:"若き日のデーン",y:"若き日のチャイ",n:"記者"};
+const DR_TALE={
+ 5:{t:"借り物のパンツ",pic:1,L:[["p","初めてリングに上がった夜、わしは十六。戦いたかったわけじゃない。人が足りなかっただけじゃ"],["p","パンツは隣の兄さんからの借り物で、二つも大きい。片手でガード、もう片手はパンツを押さえとった"],["p","相手の名はスア。水がめみたいな体でな。わしのパンツを見て笑いおった"],["p","三ラウンド目、あいつが笑うのをやめた。それでわしは倒れた"],["p","目を覚ますと、枕元におかゆが一杯。誰が置いたのか…そのときは知らんかった"]]},
+ 10:{t:"はじめてのおかゆ",pic:2,L:[["p","十年たって知った。あのおかゆを置いてくれたのは、スアだったんじゃ"],["t","腹の音がゴングよりうるさかったんでな。耳ざわりだったのよ"],["p","「まず飯を食え、恨むのはそれからだ」と言われた。おかげで、誰かを恨む暇は一度もなかった"],["p","その朝、古いグローブ一組を抱えて三等列車に乗った。よその土地の戦い方が見たくてな"],["p","どこへ行っても腹をすかせた者ばかり。拳より、あいつの言葉のほうをよく使ったわい"]]},
+ 15:{t:"柵の外のベンチ",pic:"fence",L:[["p","四流派すべてを学びたかったが、入門の金がない。だから柵にしがみついて見とった"],["p","中で蹴れば、わしも外で蹴る。バナナの木が三本折れた"],["k","初日から気づいておった。だから毎日少しずつ声を大きくして教えた"],["p","五日目、柵の外にベンチが置いてあった。誰も何も言わんかった"],["p","だから自分のジムを持ったとき、門にかんぬきは付けなかった。柵の外に誰かおるかもしれんからな"]]},
+ 20:{t:"もち米十九袋",pic:"mango",L:[["p","二十歳の年、負け続けて飯も食えんかった。マンゴーもち米の売り子が、一袋差し出してくれた"],["s","ツケでいいわ。勝ったら払いに来て"],["p","わしは負け続け、ツケは十九袋。ばあさんは一袋ごとに紐に結び目を作っとった"],["p","なぜ他の店で食わんのかと聞かれた。他の店は叱ってくれんからじゃ"],["p","翌年、勝った。リングの真ん中に呼んで払った。指輪でな"],["s","で、残りの十八袋は？"]]},
+ 25:{t:"金は友だちの腹の中",pic:3,L:[["p","金を出してくれる人がいて、年に何度も海外で試合をした。柔道、中国拳法、ボクシング、みんなと会った"],["p","終わればみんな同じように口が切れとる。だから一緒に飯を食いに行った"],["p","東京のチームは負けて飯代もなかった。わしのファイトマネーで全員に食わせた"],["p","拳の言葉は国ごとに違う。じゃが、腹の鳴る音は世界じゅう同じじゃ"],["p","家に帰ると、ばあさんに金はと聞かれた。友だちの腹の中じゃと答えた"]]},
+ 30:{t:"スノードーム",pic:"home",L:[["p","あの遠征で残った金で買えた土産はひとつ。スノードームじゃ"],["s","お米は火曜日からないの"],["p","そのとき初めて、首飾りがないのに気づいた。子どもの米のために質に入れたんじゃ"],["p","ばあさんは一言も責めなかった。スノードームを振って「きれいね。食べられないけど」とだけ"],["p","世界じゅうを助けて回ったのに、わが家の火曜日だけは助けられんかった"]]},
+ 35:{t:"もう一本のほうき",pic:"broom",L:[["p","ジムが有名になったころ、記者が来てオーナーはいるかと聞いた。わしは破れたシャツで庭を掃いとった"],["p","留守じゃと答えて、もう一本のほうきを渡した"],["n","庭を半分掃いたところで、誰と話しているのかやっと気づきました"],["p","優勝カップはどこかと聞かれた。子どもらの母親の家じゃ。パンツを洗う人が飾るもんじゃろ"],["p","謙虚な人だと記事に書かれた…本当は、カップを磨くのが面倒だっただけじゃ"]]},
+ 40:{t:"一生に一度の大舞台",pic:4,L:[["p","バンコクの大舞台に立ったのは一度きり。照明がまぶしくて客が見えんかった"],["p","五ラウンドが終わり、上がったのは相手の手。わしは少し長く立ちすぎた"],["p","悲しかったんじゃない。聞いとったんじゃ。最上段で、もち米売りがひとり、わしの名を叫んどった"],["p","あの夜の金だけは配れんかった。ばあさんに先に取られたからな"],["s","川沿いの土地を買っといたわ。草を刈ってきなさい"],["p","そこが、今のシリチャイジムじゃ"]]},
+ 45:{t:"デーンの最初の一歩",pic:"steps",L:[["p","デーンのやつは、わしが一人で賊の一味に立ちはだかったと話したがる"],["p","わしの脚が震えてランタンがちらつき、賊が何人もいると勘違いしたことは、絶対に言わん"],["p","医者は、脚は元どおりには動かんと言った。わしはミットを構えた。「なら、違う使い方をすればいい」"],["p","最初の蹴りであいつは転び、わしも転んだ。ばあさんが見に来るまで笑ったわい"],["d","どうやって恩を返せばいいかって聞いたら、師匠は「まず飯を食え」って"],["p","あいつは四十年食い続けて、まだ腹いっぱいにならん"]]},
+ 50:{t:"聞きそびれた人",pic:5,L:[["p","世界じゅうの人に、飯は食ったかと聞いてきた"],["p","じゃが、ボクシングをしたいかと、一度も聞かなかった者がひとりおる"],["p","十一戦九勝。わしは誇らしすぎて、あの子が一試合も好きじゃなかったことに気づかんかった"],["p","お前の父さんじゃ"],["p","今度こそ、聞くべき相手に聞こう…お前は本当に、このジムをやりたいか",[["やりたい","なら、わしは安心して眠れる"],["まだわからない","それでいい。わしも答えられたのは四十のときじゃ。ゆっくり考えろ"]]],["p","どう答えてもいい…まずは飯を食え、孫よ"]]}};
+const DR_TALES=Object.keys(DR_TALE).map(Number);
+const drTalePic=q=>`dream_story_${q}.webp`;
+/* the first time somebody of Grandpa's past stands in the way, the two of them talk over our heads (once for good) */
+const DR_TALK={
+ open:[["p","おお、来たか孫よ。靴を脱げ、階段は掃いたばかりじゃ"],["p","ここは五十階。どの階にも、わしが昔出会った者がおる"],["p","わしを倒した者、飯を食わせてくれた者。一晩で両方やった者もおる"],["p","子どもらを連れて挨拶してこい。拳でな。それが一番の礼儀じゃ"]],
+ dr_tiger:[["t","チャイ！あのパンツ、持ち主に返したのか！"],["p","返したとも…ちょっと破れとったがな"],["t","今日は孫をよこしたか。いいぞ！前は笑い足りなかったからな"],["p","右の拳に気をつけろよ、孫。あの味は今でも忘れられん"]],
+ dr_fourlines:[["k","四方のムエタイはすべてワシの中にある。どの負け方がいいか選べ"],["p","師匠、バナナの木三本分、まだ借りたままです"],["k","帳面につけてある。孫に払ってもらおう"]],
+ dr_allstyle:[["a","中国の拳、日本の蹴り、相撲の押し。フルセットだぜ！"],["p","この若いの、道場を九つ渡り歩いたそうじゃ。ひとつでも卒業したんか"],["a","…ただいま在学中です"]],
+ dr_king:[["r","チャイが俺のリングに上がったのは一度きり。どっちが勝ったか覚えてるか"],["p","覚えとるとも。あの夜のファイトマネーで川沿いの土地が買えた。お前のベルトで何が買えた？"],["r","…"],["p","見たか、孫よ。負ける夜さえ間違えなければ、ジムがまるごと手に入る"]],
+ dr_daeng:[["d","チャイ師匠の一番弟子はここだ！会いたけりゃ俺を倒していけ！"],["p","デーン、ヒザはもういいのか"],["d","夢の中じゃ痛くないっす、師匠！"]],
+ dr_chai:[["y","来たか。うちのジムがどこまで来たか、見せてみろ"],["p","あれはわしじゃ。手加減ってものを、まだ誰にも教わっとらんころのな"],["y","孫だからこそ、本気でいく"],["p","孫よ…先に謝っておくぞ"]]};
 /* lines when Young Chai borrows a fighter's move — Man 17 Dec: grandpa has met every region's muay */
 const DR_CHAI_LINE={kati:"この拳…じいちゃんが教えたやつじゃないか",ploy:"お前さんは、じいちゃんが手紙を出した子だな…とうとう来てくれたか",mali:"このガードの固さ、チャイヤー流だな",
  baibua:"このヒジ…じいちゃんがクアンムアンのリングで打ち合ったのと同じランナー流だ",tabtim:"長い蹴りで間合いを保つ…じいちゃんもこれで脚が青あざだらけになったもんだ",
@@ -71,7 +91,8 @@ const DR_CHAI_DEF="この技はデーンのヤツが教えたんだな";
 /* what grandpa says to the manager (his real grandson) when the run ends */
 const DR_WAKE=["起きな、孫よ。ニワトリが鳴いたぞ","あの夏、お前さんがカティをどぶに落としたとき、じいちゃんは一晩じゅう笑ってたよ","ジムの帳簿はちゃんとつけるんだぞ。じいちゃんは一度もできなかった","朝ごはんも食べるんだぞ、孫よ。仕事に夢中で忘れるな","デーンのヤツはまだ頑固か？あいつのヒザを見てやってくれ","このジムはもうじいちゃんのものじゃない。お前さんのものだ",
  "体育館の屋根は左の隅が雨漏りしてるんだ。じいちゃん、直す時間がなくてな","デーンおばさんのカノムクロックは相変わらずうまいか","カティに伝えてくれ。じいちゃんはあの子を引き取ったことを一度も後悔してないって",
- "じいちゃんも昔は大一番の前に眠れなかった。恥ずかしがることはない","棚の古いグローブ、もう捨てていいぞ…いや、まだ捨てるな","おやすみ、孫よ。今夜はちょっと顔を見に来ただけだ"];
+ "じいちゃんも昔は大一番の前に眠れなかった。恥ずかしがることはない","棚の古いグローブ、もう捨てていいぞ…いや、まだ捨てるな","おやすみ、孫よ。今夜はちょっと顔を見に来ただけだ",
+ "ランタンの話をしたこと、デーンには内緒じゃぞ","あの四十組のグローブな…車のことは、まだちょっぴり惜しい","ばあさんが聞いとるぞ。残りの十八袋は誰が払うんじゃと"];
 
 
 /* ---------- the state ---------- */
@@ -124,7 +145,8 @@ function drSettle(G,n,id,F){const D=drS(G),fl=drFloor(G,n),win=ladWin(F)==="A",h
     if(n===D.fl+1){D.fl=n;E.up=1;const c=4+2*fl.ch+(fl.boss?20:0);
       if(!D.paid[n]){D.paid[n]=1;shopGain(G,"tower",c);E.got.push(["sp_coin",c]);if(fl.boss){const u=10+5*fl.ch;G.dust=(G.dust||0)+u;E.got.push(["sp_dust",u]);}}
       if(n>(D.best||0)){D.best=n;const M=DR_MILE[n];if(M){if(M.out)E.cards.push({t:"out",k:M.out});if(M.title&&!(D.titles||[]).includes(M.title)){(D.titles=D.titles||[]).push(M.title);if(!G.ptitle)G.ptitle=M.title;E.cards.push({t:"title",v:M.title});}}}
-      if(fl.boss){E.boss=1;D.hp={};D.sta={};D.sl={};D.hu={};if(!D.story[fl.ch]){D.story[fl.ch]=1;E.cards.unshift({t:"story",i:fl.ch});}for(const f of drTeam(G))f.morale=Math.min(100,(f.morale||70)+2);}
+      if(fl.boss){E.boss=1;D.hp={};D.sta={};D.sl={};D.hu={};for(const f of drTeam(G))f.morale=Math.min(100,(f.morale||70)+2);}
+      if(DR_TALE[n]&&!D.story["f"+n]){D.story["f"+n]=1;E.cards.unshift({t:"story",n});}
       if(n%5===0&&n<DR_N)D.pick=drDeal(G,D,n);}
     for(const [q,g] of DR_CHEST)if(t0<q&&t1>=q&&!D.ch[q]){D.ch[q]=1;if(g.coin){shopGain(G,"tower",g.coin);E.got.push(["sp_coin",g.coin,"chest"]);}if(g.dust){G.dust=(G.dust||0)+g.dust;E.got.push(["sp_dust",g.dust,"chest"]);}}}
   else{const left=F?Math.max(.05,ladHp(F,"B")):1;
@@ -148,8 +170,9 @@ function drScore(G,D,fl,f){const S=DR_SCHOOL[fl.sch]||{};return drPow(G,f)+(S.we
 const drBest=(G,D,fl)=>drAwake(G,D).sort((a,b)=>drScore(G,D,fl,b)-drScore(G,D,fl,a))[0]||null;
 const drSel=(G,D,fl)=>{const s=UI.drSel&&G.F[UI.drSel];return s&&s.camp==="player"&&!D.sl[s.id]&&drTeam(G).some(f=>f.id===s.id)?s:drBest(G,D,fl);};
 function drGo(G,live){const D=drS(G);if(UI.drBusy||D.pick)return;const n=drCur(G),fl=drFloor(G,n),f=drSel(G,D,fl);if(!f)return;UI.drBusy=1;
-  if(fl.sch==="chai"&&live)toast(`若き日のチャイ：“${DR_CHAI_LINE[f.id]||DR_CHAI_DEF}”`);if(live)UI.modal=null;
-  drFight(G,n,f.id,live,E=>{UI.drBusy=0;save();UI.modal={type:"dream"};if(E)drShow(E);render();});}
+  const go=()=>{if(live)UI.modal=null;
+  drFight(G,n,f.id,live,E=>{UI.drBusy=0;save();UI.modal={type:"dream"};if(E)drShow(E);render();});};
+  const B=live&&typeof DMV!=="undefined"&&DMV[fl.spr];if(B){dmWarm(fl.spr);dmPlay(fl.spr,B.m[B.m.length-1],{intro:1,T:1750,sub:`階 ${n}`,title:fl.name,say:fl.sch==="chai"?DR_CHAI_LINE[f.id]||DR_CHAI_DEF:fl.boss?DR_BOSS_LINE[fl.name]||"":""},go);}else go();}
 /* rings far below the team are run through, up to the next lesson */
 const DR_EASY=2;
 function drCanRun(G,D){if(D.pick||UI.drRe||D.fl>=DR_N)return false;const f=drBest(G,D,drFloor(G,D.fl+1));return !!f&&drHp(D,f.id)>=.45&&drPow(G,f)>=drFloor(G,D.fl+1).t+DR_EASY;}
@@ -166,8 +189,8 @@ function drTake(G,k){const D=drS(G);if(!D.pick||!D.pick.includes(k))return;if(k=
 /* ---------- the window: the stair fills it, one small panel lies on it ---------- */
 const drPic=(k,c)=>`<i class="dpi${c?" "+c:""}">${PIC(k)}</i>`;
 /* cards that come after the run: a story of Grandpa's, an outfit, a title */
-const drWait=G=>{const D=drS(G);return D.show&&D.show.length?D.show.slice():null;};
-function drShow(E){const L=[].concat(E);UI.drSel=null;UI.drEvs=L;stPlay(L,()=>{const l=L[L.length-1];UI.drEvs=null;UI.drCards=drWait(G);UI.drNote=l.win?(L.length>1?{t:"run",n:L.length,st:L.reduce((a,e)=>a+Math.max(0,e.st-(e.was||0)),0)}:null):{t:l.out?"out":l.held?"held":l.fresh?"fresh":"lost",id:l.id,n:l.n};if(l.win&&UI.drRe)UI.drRe=null;render();});}
+const drWait=G=>{const D=drS(G);if(D.show){D.show=D.show.filter(c=>c.t!=="story"||DR_TALE[c.n]);if(!D.show.length)delete D.show;}return D.show&&D.show.length?D.show.slice():null;};
+function drShow(E){const L=[].concat(E);UI.drSel=null;UI.drEvs=L;stPlay(L,()=>{const l=L[L.length-1];UI.drEvs=null;UI.drCards=drWait(G);UI.drLn=0;UI.drAns=null;UI.drNote=l.win?(L.length>1?{t:"run",n:L.length,st:L.reduce((a,e)=>a+Math.max(0,e.st-(e.was||0)),0)}:null):{t:l.out?"out":l.held?"held":l.fresh?"fresh":"lost",id:l.id,n:l.n};if(l.win&&UI.drRe)UI.drRe=null;render();});}
 /* the words over the run: the ring, the new time, what was won */
 function drBig(E){const fl=drFloor(G,E.n),nx=E.up&&E.n<DR_N?drPart(E.n+1):fl.ch,got=E.got.map(([k,n,c])=>`<span>${c?s2Pic("sp_chestx","mid"):""}${s2Pic(k,"mid")}+${n}</span>`).join("");
   return `${E.up?E.n>=DR_N?"<b>夢の頂上だ!</b>":nx!==fl.ch?`<small>時代 ${nx+1}</small><b>${esc(DR_CH[nx].n)}</b>`:`<b>フロア ${E.n}</b>`:`<b>${E.st>(E.was||0)?"星を獲得!":"星は増えず"}</b>`}${got?`<em>${got}</em>`:""}`;}
@@ -177,6 +200,7 @@ const drStarRow=(s,c)=>`<span class="dst3${c?" "+c:""}">${[0,1,2].map(i=>`<i cla
 function drChip(f,D,fl,sel){const S=DR_SCHOOL[fl.sch]||{},out=!!D.sl[f.id],hp=Math.round(drHp(D,f.id)*100),good=!out&&S.weak&&fightStyle(f)===S.weak;
   return `<button class="dch${sel?" on":""}${out?" out":""}${good?" good":""}" data-act="drsel" data-v="${f.id}" aria-pressed="${sel}" ${out?"disabled":""}><span><img src="${faceSrc(f.id,out?"sad":hp<35?"flustered":"happy")}" alt="" onerror="this.onerror=null;this.src='${faceSrc(f.id,"happy")}'">${good?`<em>有利</em>`:""}${out?`<em class="z">睡眠</em>`:""}</span><b>${esc(f.name)}</b><u class="${hp<35?"lo":hp<65?"md":""}"><s style="width:${out?0:hp}%"></s></u></button>`;}
 function dreamHTML(){const D=drS(G),st=drStars(D),n=drCur(G),fl=drFloor(G,n),mv=!!UI.drEvs,top=D.fl>=DR_N&&!UI.drRe;
+  if(!mv&&!UI.drInfo&&!UI.drCards&&!D.pick&&!top&&!UI.drRe){const T=D.tk||{},k=!T.open?"open":DR_TALK[fl.spr]&&(fl.boss||fl.spr==="dr_daeng")&&!T[fl.spr]?fl.spr:null;if(k){UI.drCards=[{t:"talk",k}];UI.drLn=0;UI.drAns=null;}}
   const shown=mv?UI.drEvs[0].n-1:D.fl,s0=mv?st-UI.drEvs.reduce((a,e)=>a+(e.win?Math.max(0,e.st-(e.was||0)):0),0):st;
   const head=`<div class="dst-top"><h2>${UI.drInfo?"賞品と思い出":`フロア <b>${Math.max(0,shown)}</b><small>/${DR_N}</small>`}</h2><button class="dst-st" data-act="drinfo" aria-label="賞品と星を見る">${drPic("star")}<b>${s0}</b><small>/150</small></button></div>`;
   let p="";
@@ -205,17 +229,22 @@ function drInfoHTML(D,st){const M=[[20,"ladder"],[40,"ladgold"]].map(([n,k])=>`<
     <div class="s2ch dci"><u class="s2bar"><s style="width:${Math.min(100,Math.round(st/150*100))}%"></s></u>${DR_CHEST.map(([q,g])=>`<span class="${D.ch[q]?"got":""}" style="left:${q/150*100}%">${s2Pic(D.ch[q]?"sp_chestx":"sp_chest","mid")}<small>${q}</small><b>${s2Pic(g.coin?"sp_coin":"sp_dust")}${g.coin||g.dust}</b></span>`).join("")}</div>
     ${D.bo.length?`<h3>身につけた教え</h3><div class="dbo">${D.bo.map(k=>`<span>${drPic(DR_BOON[k].ic)}${esc(DR_BOON[k].n)}</span>`).join("")}</div>`:""}
     ${drMissHTML(D)?`<h3>星3つがまだの階</h3>${drMissHTML(D)}`:""}
-    <h3>おじいちゃんの話</h3><div class="dst5">${DR_STORY.map((s,i)=>D.story[i]?`<button data-act="drread" data-v="${i}">${drPic("g_book")}${esc(s[0])}</button>`:`<span>${drPic("g_book")}ボスを倒す · 階: ${(i+1)*DR_SEG}</span>`).join("")}</div>
+    <h3>おじいちゃんの話</h3><div class="dst5">${DR_TALES.map(n=>D.story["f"+n]?`<button data-act="drread" data-v="${n}">${drPic("g_book")}${esc(DR_TALE[n].t)}</button>`:`<span>${drPic("g_book")}到達：階 ${n}</span>`).join("")}</div>
     <p class="dn sm">ジム全員で登れます。体力は10階ごとのボスを倒すまで回復しません · 負けても下の階には落ちません · 新しい階段まで ${drDays()}日</p></div>
     <div class="dft"><button class="btn gold" data-act="drinfo">階段に戻る</button></div></div>`;}
-function drCardHTML(c){if(c.t==="story"){const s=DR_STORY[c.i];return `<div class="dsh card sto">${drGp()}<img class="dsp" src="${ASSET}dream_story_${c.i+1}.webp" alt="" onerror="this.remove()"><small>じいちゃんの話</small><h3>${esc(s[0])}</h3>${s.slice(1).map(l=>`<p>${esc(l)}</p>`).join("")}<div class="dft"><button class="btn gold" data-act="drcard">聞き終わった</button></div></div>`;}
+/* a chapter or a talk, one line at a time: who speaks, what he says, on to the next */
+const drLines=c=>c.t==="story"?DR_TALE[c.n].L:DR_TALK[c.k];
+function drSayHTML(c){const L=drLines(c),i=Math.min(UI.drLn||0,L.length-1),l=L[i],A=l[2],an=A&&UI.drAns!=null?A[UI.drAns]:null,w=l[0],ask=A&&!an,face=w==="p"?`<img class="dfa gp" src="${ASSET}npc_puchai.webp" alt="">`:{t:"dr_tiger",k:"dr_fourlines",a:"dr_allstyle",r:"dr_king",d:"dr_daeng",y:"dr_chai"}[w]?`<img class="dfa" src="${ASSET}npc_${{t:"dr_tiger",k:"dr_fourlines",a:"dr_allstyle",r:"dr_king",d:"dr_daeng",y:"dr_chai"}[w]}_face.webp" alt="" onerror="this.remove()">`:"";
+  return `<div class="dsl w-${w}" aria-live="polite">${face}<div><small>${esc(DR_WHO[w])}</small><p>${esc(an?an[1]:l[1])}</p></div></div><div class="dft"><span class="dsn" aria-hidden="true">${L.map((_,q)=>`<i class="${q<=i?"on":""}"></i>`).join("")}</span>${ask?A.map((q,n)=>`<button class="btn ${n?"":"gold"}" data-act="drans" data-v="${n}">${esc(q[0])}</button>`).join(""):`${i<L.length-1?`<button class="btn dsk" data-act="drcard" data-v="skip">スキップ</button>`:""}<button class="btn gold" data-act="drcard">${i<L.length-1?"続ける ▸":c.t==="talk"&&c.k!=="open"?"いざ勝負！":"登り続ける ▸"}</button>`}</div>`;}
+function drCardHTML(c){if(c.t==="story"){const q=DR_TALE[c.n];return `<div class="dsh card sto"><img class="dsp" src="${ASSET}${drTalePic(q.pic)}" alt="" onerror="this.remove()"><h3><small>じいちゃんの話 ${DR_TALES.indexOf(c.n)+1}/${DR_TALES.length}</small>${esc(q.t)}</h3>${drSayHTML(c)}</div>`;}
+  if(c.t==="talk")return `<div class="dsh card sto tlk">${drSayHTML(c)}</div>`;
   if(c.t==="out")return `<div class="dsh card"><div class="dop">${opvCv(c.k)}</div><h3>${esc(OUTFITS[c.k].name)}を手に入れた!</h3><p class="dn">キャラ画面の「衣装」で着られます</p><div class="dft"><button class="btn gold" data-act="drcard">やった</button></div></div>`;
   return `<div class="dsh card"><h3>ジムの新しい称号</h3><p class="dtt">${esc(c.v)}</p><div class="dft"><button class="btn gold" data-act="drcard">誇らしい</button></div></div>`;}
 UPG_MODAL.dream=dreamHTML;
 /* small still pictures of the two outfits */
 function drThumbs(k){let left=0;document.querySelectorAll("canvas[data-dro]").forEach(c=>{if(c.__ok)return;const q=c.dataset.dro,f=G.F[opvWho(q)],s=f&&sheetFor({...f,outfit:q,camp:"player"});if(!s||s.complete===false||!(s.width||s.naturalWidth)){left=1;return;}const x=c.getContext("2d");x.clearRect(0,0,112,112);drawFrame(x,s,ROW.guard,0,56,107,106,false);c.__ok=1;});if(left&&(k||0)<40)setTimeout(()=>drThumbs((k||0)+1),150);}
 Object.assign(ACT,{
-  dreamopen:()=>{if(!dreamOn())return;const D=drS(G);Object.assign(UI,{drRestAsk:0,drInfo:0,drRe:null,drSel:null,drNote:null,drCards:drWait(G),drEvs:null,drBusy:0,drHush:0});ST.ev=null;ST.cam=null;ST.free=null;if(D.was){toast(`新しい月、新しい階段! 先月の到達階: ${D.was.fl}`);D.was=null;save();}
+  dreamopen:()=>{if(!dreamOn()){toast("1月2日オープン");return;}const D=drS(G);Object.assign(UI,{drRestAsk:0,drInfo:0,drRe:null,drSel:null,drNote:null,drLn:0,drAns:null,drCards:drWait(G),drEvs:null,drBusy:0,drHush:0});ST.ev=null;ST.cam=null;ST.free=null;if(D.was){toast(`新しい月、新しい階段! 先月の到達階: ${D.was.fl}`);D.was=null;save();}
     if(!D.seen){D.seen=1;if(typeof popT==="function")popT("dream_start",{feat:"dream",month:D.k,team:drTeam(G).length,best:D.best||0});}UI.modal={type:"dream"};render();drWarm(G);},
   drsel:d=>{UI.drSel=d.v;UI.drRestAsk=0;UI.drNote=null;ST.hopId=d.v;ST.hopT=performance.now();try{AU.sfx("ui");}catch(e){}render();},
   drgo:d=>{UI.drRestAsk=0;UI.drNote=null;drGo(G,d&&d.v==="live");},
@@ -225,7 +254,10 @@ Object.assign(ACT,{
   drrest:()=>{const D=drS(G);if(D.bo.length&&!UI.drRestAsk&&drAwake(G,D).length){UI.drRestAsk=1;render();return;}UI.drRestAsk=0;UI.drNote=null;drRest(G);try{AU.sfx("whsoft");}catch(e){}render();},
   drinfo:()=>{UI.drInfo=UI.drInfo?0:1;UI.drRestAsk=0;render();if(UI.drInfo)drThumbs(0);},
   drre:d=>{UI.drRe=+d.v||null;UI.drInfo=0;UI.drSel=null;UI.drNote=null;ST.cam=null;render();},
-  drread:d=>{UI.drInfo=0;UI.drCards=[{t:"story",i:+d.v,re:1}];render();},
-  drcard:()=>{const C=UI.drCards||[],c=C.shift(),D=drS(G);if(c&&!c.re&&D.show){D.show.shift();if(!D.show.length)delete D.show;save();}UI.drCards=C.length?C:null;render();}});
+  drread:d=>{UI.drInfo=0;UI.drLn=0;UI.drAns=null;UI.drCards=[{t:"story",n:+d.v,re:1}];render();},
+  drans:d=>{UI.drAns=+d.v;const D=drS(G);D.ans=+d.v;try{AU.sfx("choose");}catch(e){}if(typeof popT==="function")popT("dream_answer",{feat:"dream",answer:+d.v});save();render();},
+  drcard:d=>{const C=UI.drCards||[],q=C[0],D=drS(G);if(q&&(q.t==="story"||q.t==="talk")){const L=drLines(q),i=UI.drLn||0,ask=L.findIndex((l,n)=>n>=i&&l[2]&&!(n===i&&UI.drAns!=null));
+      if(d&&d.v==="skip"&&ask>=0||i<L.length-1&&!(d&&d.v==="skip")){UI.drLn=d&&d.v==="skip"?ask:i+1;UI.drAns=null;try{AU.sfx("ui");}catch(e){}render();return;}}
+    UI.drLn=0;UI.drAns=null;C.shift();if(q&&q.t==="talk"){(D.tk=D.tk||{})[q.k]=1;UI.drHush=1;save();}else if(q&&!q.re&&D.show){D.show.shift();if(!D.show.length)delete D.show;save();}UI.drCards=C.length?C:null;render();}});
 /* the two outfits that belong to the stair: whoever had them from the old tower keeps them */
 {const N={ladder:[20,15],ladgold:[40,50]};for(const k in N)if(OUTFITS[k]){OUTFITS[k].hint=`チャイじいちゃんの夢の階段で到達: ${N[k][0]}`;OUTFITS[k].need=G=>((G.dstair&&G.dstair.best)||0)>=N[k][0]||((G.ladder&&G.ladder.best)||0)>=N[k][1];}}

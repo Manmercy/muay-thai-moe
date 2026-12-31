@@ -84,7 +84,7 @@ spHubHTML=function(){const o=arenaOpen(G),P=pvpS(G),pl=Math.max(0,(P.max||PVP_DA
     ${T(o.pvp,"pvpopen","fight",`<span class="s2fs">${sh}</span>`,"Shadow Battle",o.pvp?`Rating ${s2N(P.r|0)}`:"",o.pvp&&pl?`${pl}`:"")}
     ${T(o.raid,"raidopen","",`<img class="s2bo" src="${ASSET}${B?B.img:"npc_gang_silver.webp"}" alt="">`,"Tag-team boss",o.raid?esc(rdName(G,B)):"Opens after the Year 1 season",rl?`${rl}`:"")}
     ${lg?T(1,"ladopen","month",s2Pic("sp_chest","big"),"Masters League",`${ladStars(M)}/36 stars · until week ${LG_WEEKS[1]}`,""):o.league?T(0,"","",s2Pic("sp_chest","big"),"Masters League",`Opens week ${LG_WEEKS[0]}–${LG_WEEKS[1]}`,""):""}
-    ${dream&&o.lad?T(1,"dreamopen","",`<img class="s2bo" src="${ASSET}npc_puchai.webp" alt="">`,"Grandpa's Dream Stairs",`Floor ${drS(G).fl}/${DR_N} · ${drStars(drS(G))} stars`,""):""}</div>
+    ${dream&&o.lad?T(1,"dreamopen","",`<img class="s2bo" src="${ASSET}npc_puchai.webp" alt="">`,"Grandpa's Dream Stairs",`Floor ${drS(G).fl}/${DR_N} · ${drStars(drS(G))} stars`,""):!dream&&typeof drS==="function"&&typeof dreamOn==="function"&&upgOn()?T(0,"","",`<img class="s2bo" src="${ASSET}npc_puchai.webp" alt="">`,"Grandpa's Dream Stairs","Opens 2 Jan",""):""}</div>
     ${o.pvp?s2GoalHTML("pvp"):""}${o.raid||lg||o.lad?s2GoalHTML("tower"):""}</section>`;};
 
 /* ---------- the first lesson of a mode: its picture instead of an icon ---------- */

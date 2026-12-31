@@ -175,7 +175,7 @@ function stFoes(x,cx,Y,S,D,at,ev,E,T,e,now){const put=(fl,n,mode)=>{const sh=stS
     if(mode==="win"){dy=Math.abs(Math.sin(now/150))*7;}
     if(mode==="in"){const k=clamp((now-ST.inT)/420,0,1);dy=S.P*.5*(1-stOut(k));a=k;}
     if(fl.boss){x.globalCompositeOperation="lighter";x.globalAlpha=.55+.12*Math.sin(now/260);const g=h*1.75;x.drawImage(stGlow(),X-g/2,y-h*.48-g/2,g,g);x.globalAlpha=1;x.globalCompositeOperation="source-over";}
-    x.fillStyle="rgba(10,4,24,.38)";x.beginPath();x.ellipse(X,y-1,h*.25,h*.06,0,0,7);x.fill();drawFrame(x,sh,mode==="win"?ROW.win:ROW.guard,Math.floor(now/(mode==="win"?170:220))%4,X,y-dy,h,true,a);};
+    if(typeof dmAuraAt==="function"&&!mode)dmAuraAt(x,fl.spr,X,y,h*.94,now);x.fillStyle="rgba(10,4,24,.38)";x.beginPath();x.ellipse(X,y-1,h*.25,h*.06,0,0,7);x.fill();drawFrame(x,sh,mode==="win"?ROW.win:ROW.guard,Math.floor(now/(mode==="win"?170:220))%4,X,y-dy,h,true,a);};
   const nx=n=>n<=DR_N?drFloor(G,n):null;
   if(ev){const fl=drFloor(G,E.n);if(!E.win)put(fl,E.n,"win");else if(e<T.fall)put(fl,E.n,"fall");const a=E.up&&nx(E.n+1);if(a&&!(E.boss&&e<T.fall+T.run*.6))put(a,E.n+1,"dark");}
   else if(ST.top){const h=S.ch*1.1,fl=drFloor(G,DR_N),sh=stSheet(fl);if(sh)drawFrame(x,sh,ROW.win,Math.floor(now/220)%4,cx,Y(-DR_N*S.P+S.R*S.T)-S.ch*.62,h,false);}
