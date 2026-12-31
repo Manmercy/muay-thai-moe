@@ -18,18 +18,18 @@ const orMark=(h,cur)=>h.replace(/(<canvas width="96"[^>]*data-outfit="(\w+)"[^>]
  T("ladder",{tm:["#5e0a08","#f4460c","#ffe04a"],sw:"linear-gradient(0deg,#ffe45a,#ff6a12 55%,#a01408)",fx:"f_fire"}); /* Man, 09:18: "the ladder climber could be on fire, hot" */
  T("tw_out",{tm:["#1c0a40","#5b24b4","#f2a8ff"],tstar:1,sw:"linear-gradient(135deg,#4a1c9c 60%,#f2a8ff)"});
  T("pv_out",{tm:["#060509","#1c1822","#6e6680"],sw:"linear-gradient(135deg,#0c0a10 55%,#6e6680)"});}
-/* the ladder climber burns: tongues of fire behind her, low flames and sparks in front */
+/* the ladder climber burns: a ring of low fire round her feet and sparks in front (Man, 31 Dec 11:47: nothing tall behind her back) */
 Object.assign(FF_IC,{flame:["..r..",".rr..",".ror.","rooor","royor","oyYyo",".yYy."],spark:[".y.","yYo",".o."]});
 FEST.fire={am:["spark"],mv:"rise",hit:["flame","spark","flame"],c1:"#ff7a1c",c2:"#ffe45a"};
 FXN.fffire=(D,t)=>{SV.n(D,t,"bandpass",420,.7,.5,.42,1500,.03);SV.n(D,t+.05,"lowpass",260,.9,.5,.4);for(let i=0;i<6;i++)SV.n(D,t+.08+i*.05+(i%3)*.013,"highpass",2400+i*300,.8,.16,.03);};
 {const _o=outfitFx;window.outfitFx=outfitFx=function(x,kind,h,cx,front){if(kind!=="f_fire")return _o.apply(this,arguments);if(x.canvas.dataset&&x.canvas.dataset.sil)return;
- const calm=ffCalm(),t=calm?700:performance.now(),p=Math.max(1,Math.round(h/60)),sd=Math.abs(Math.round(cx||0))%97,N=Math.ceil(h*.4/p),q=(X,Y,w,H,c)=>{x.fillStyle=c;x.fillRect(X,Y,w,H);};x.save();
+ const calm=ffCalm(),t=calm?700:performance.now(),p=Math.max(1,Math.round(h/60)),sd=Math.abs(Math.round(cx||0))%97,N=Math.ceil(h*.45/p),q=(X,Y,w,H,c)=>{x.fillStyle=c;x.fillRect(X,Y,w,H);};x.save();
  /* one column = one tongue: how high it stands follows two slow waves and a quick flicker */
  const tall=(i,k)=>{const u=Math.abs(i)/N,a=i/N*5.2,w=Math.max(0,Math.sin(a+t/210+sd))*.62+Math.max(0,Math.sin(a*1.7-t/150+sd*2+k))*.5,f=sxR(i*7+Math.floor(t/75)*13+k*31);return Math.max(0,(1-Math.pow(u,2.6))*(.3+.62*w)+(f-.5)*.16*(1-u));};
- const foot=i=>Math.round(h*.034*(1-i*i/N/N)/p)*p; /* the fire stands on a round patch of floor */
- if(!front){x.globalAlpha=.36+.08*Math.sin(t/200);x.fillStyle="#ff6a1a";x.beginPath();x.ellipse(0,0,h*.32,h*.055,0,0,Math.PI*2);x.fill();x.globalAlpha=.92;
-  for(let i=-N;i<=N;i++){const H=Math.round(tall(i,0)*h*.92/p)*p;if(H<p*2)continue;const X=i*p-(p>>1),Z=foot(i);q(X,Z-H,p,H,"#c81e10");q(X,Z-H*.78,p,H*.78,"#ff5a14");q(X,Z-H*.5,p,H*.5,"#ff9c24");q(X,Z-H*.26,p,H*.26,"#ffe45a");}}
- else{x.globalAlpha=.85;for(let i=-N;i<=N;i++){const H=Math.round(tall(i,5)*h*.14/p)*p;if(H<p)continue;const X=i*p-(p>>1),Z=foot(i)+p;q(X,Z-H,p,H,"#ff5a14");q(X,Z-H*.6,p,H*.6,"#ffb02a");}
+ const foot=i=>Math.round(h*.055*(front?1:-1)*Math.sqrt(Math.max(0,1-i*i/N/N))/p)*p; /* the fire stands on a round patch of floor */
+ if(!front){x.globalAlpha=.36+.08*Math.sin(t/200);x.fillStyle="#ff6a1a";x.beginPath();x.ellipse(0,0,h*.42,h*.075,0,0,Math.PI*2);x.fill();x.globalAlpha=.92;
+  for(let i=-N;i<=N;i++){const H=Math.round(tall(i,0)*h*.42/p)*p;if(H<p*2)continue;const X=i*p-(p>>1),Z=foot(i);q(X,Z-H,p,H,"#c81e10");q(X,Z-H*.78,p,H*.78,"#ff5a14");q(X,Z-H*.5,p,H*.5,"#ff9c24");q(X,Z-H*.26,p,H*.26,"#ffe45a");}}
+ else{x.globalAlpha=.85;for(let i=-N;i<=N;i++){const H=Math.round(tall(i,5)*h*.17/p)*p;if(H<p)continue;const X=i*p-(p>>1),Z=foot(i)+p;q(X,Z-H,p,H,"#ff5a14");q(X,Z-H*.6,p,H*.6,"#ffb02a");}
   if(!calm)for(let i=0;i<8;i++){const per=1150+i*90,ph=((t+i*per/8+sd*31)%per)/per,X=Math.round((i%2?1:-1)*h*(.14+.2*sxR(i+sd))+Math.sin(ph*8+i)*h*.03),Y=Math.round(-h*(.06+.86*ph)),z=ph<.45?p*2:p;x.globalAlpha=1-ph*ph;q(X,Y,z,z,ph<.35?"#fff0a0":ph<.7?"#ffa02a":"#e8321a");}}
  x.restore();};}
 /* her critical: a pillar of fire goes up where the blow lands */
@@ -66,11 +66,11 @@ const LEG={lad(x,s,t,W,H,k,e,win){const cx=W/2,N=12,foot=Math.round(H*.735/4)*4,
   const c=G8(w*.34);x.fillStyle="#7c0f1c";x.fillRect(G4(cx-c/2),y,c,h);x.fillStyle="#c8202c";x.fillRect(G4(cx-c/2),y,c,h-8);x.fillStyle=run===i?"#ffd0c0":"#ff6a5a";x.fillRect(G4(cx-c/2),y,c,4);x.fillStyle="#ffd34a";x.fillRect(G4(cx-c/2)-4,y,4,h);x.fillRect(G4(cx+c/2),y,4,h);
   if(!(i%3))for(const X of [L-4,L+w-8]){x.fillStyle="#6a3c0c";x.fillRect(X,y-20,12,20);x.fillStyle="#ffd34a";x.fillRect(X,y-20,8,20);x.fillStyle=Math.floor(t/160+i)%3?"#fff0a0":"#ff9a3a";x.fillRect(X+(Math.floor(t/110+i)%2)*4-2,y-32,8,12);}}
  x.globalAlpha=k*sun;if(sun>0)ffPic(x,"crown",cx,sy+Math.sin(t/420)*5+(1-sun)*-60,win?12:8);x.globalAlpha=1;}};
-const LEG_IN=4300; /* the round card covers the first second */
+const LEG_IN=3400; /* the round card covers the first second */
 /* painted before anything else that stands behind the fighters */
 {const _m=FS.mid;FS.mid=function(x,t){try{if(!ffCalm())legMood(x,t);}catch(e){console.warn("legend",e);}return _m&&_m.apply(this,arguments);};}
 function legMood(x,t){const S=FS,W=S.cv.width,H=S.cv.height,L=[S.A,S.B].filter(s=>s&&s.f&&OUT_LV[s.f.outfit]==="l"&&LEG[ffOf(s.f)]);if(!L.length)return;const w=L.find(s=>s.win);
- for(const s of L){const th=ffOf(s.f);if(s.lg0==null){s.lg0=t;if(typeof UI!=="undefined"&&UI.fight)AU.sfx("legin");}
+ for(const s of L){const th=ffOf(s.f);if(s.lg0==null)s.lg0=t;
   if(w){if(s!==w)continue;if(s.lg1==null){s.lg1=t;AU.sfx("legin");}const e=t-s.lg1;x.save();LEG[th](x,s,t,W,H,Math.min(1,e/260),e,1);x.restore();continue;}
   const st=typeof UI!=="undefined"&&UI.fight&&UI.fight.stage;if(st&&st!=="playing")s.lg0=-1e9; /* a round skipped at once: nothing may change in the ring at the break */
   const e=t-s.lg0;if(e<LEG_IN&&!S.A.ko&&!S.B.ko){x.save();LEG[th](x,s,t,W,H,Math.min(1,e/260)*Math.min(1,(LEG_IN-e)/600),e,0);x.restore();}}}
