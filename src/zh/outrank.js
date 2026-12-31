@@ -2,7 +2,7 @@
    Two marks on an outfit. How much it is worth looking at: Rare = her own suit in new colours, Epic = a suit drawn for her, Legend = one that also changes the ring when she walks in and when she wins.
    And where it is from: a festival (it comes round every year) or Limited (one time only). No outfit gives any power, and a Legend's ring is only ever painted behind the fighters: at the walk-in and after the win, never while they fight or rest.
    A new Legend needs its line in OUT_LV and its picture in LEG. */
-const OUT_LV={sk:"r",kt:"r",ny:"r",drum:"r",live:"r",tiger:"r",heart:"r",champ:"r",pal:"r",gang:"r",star:"r",ladder:"r",tw_out:"r",pv_out:"r",fw:"r",cr:"r",loy:"e",xmas:"e",xfun:"e",dino:"e",cny:"e",val:"e",ladgold:"l"};
+const OUT_LV={sk:"r",kt:"r",ny:"r",drum:"r",live:"r",tiger:"r",heart:"r",champ:"r",pal:"r",gang:"r",star:"r",ladder:"r",tw_out:"r",pv_out:"r",fw:"r",cr:"r",loy:"e",xmas:"e",xfun:"e",dino:"e",cny:"e",val:"e",ladgold:"r"}; /* Man, 31 Dec 08:40: the golden ladder suit "looks only dyed" — Rare it is. A Legend is drawn by Man and won by something really hard; set "l" here once its sheet exists and its ring below wakes up */
 const OUT_OR={sk:"f",kt:"f",ny:"f",loy:"f",xmas:"f",xfun:"f",dino:"f",cny:"f",val:"f",fw:"f",cr:"x"};
 const OR_NM={r:"RARE",e:"EPIC",l:"LEGEND"};
 const OR_IC={f:pxIcon(["..kk..",".kyyk.","krrrrk","krYYrk","krrrrk",".kyyk.","..ry.."],{k:"#2a1020",y:"#ffd34a",r:"#ff5148",Y:"#fff0a0"}),x:pxIcon(["...k...","..kyk..","kkyyykk","kyyYyyk",".kyyyk.","kyykyyk","kkk.kkk"],{k:"#2a1020",y:"#ffd34a",Y:"#ffffff"})};
@@ -13,7 +13,7 @@ const orMark=(h,cur)=>h.replace(/(<canvas width="96"[^>]*data-outfit="(\w+)"[^>]
 {const _x=xlLookTabHTML;xlLookTabHTML=function(f){return orMark(_x.apply(this,arguments),xlOutOf(f.id));};}
 
 /* ---------- the first Legend: ชุดราชันบันไดทอง, for climbing all fifty floors ---------- */
-if(OUTFITS.ladgold)OUTFITS.ladgold.fx="f_lad";
+if(OUTFITS.ladgold&&OUT_LV.ladgold==="l")OUTFITS.ladgold.fx="f_lad";
 Object.assign(FF_IC,{crown:["y....y....y","yy..yYy..yy","yYy.yYy.yYy","yYYyYwYyYYy","yYYYYYYYYYy","yrYYsYYrYYy","ooooooooooo"],gem:[".Y.","Yyy","yyo",".o."]});
 FEST.lad={am:["glint","gem","lamp"],mv:"rise",hit:["coin","gem","glint"],c1:"#ffc83a",c2:"#fff0a0"};
 FXN.fflad=(D,t)=>{[67,74,79,86].forEach((n,i)=>SV.bell(D,t+i*.06,n,.1));SV.ching(D,t+.1,.12);SV.n(D,t,"lowpass",420,.9,.24,.22);};
@@ -44,7 +44,7 @@ const LEG={lad(x,s,t,W,H,k,e,win){const cx=W/2,N=12,foot=Math.round(H*.735/4)*4,
 const LEG_IN=4300; /* the round card covers the first second */
 /* painted before anything else that stands behind the fighters */
 {const _m=FS.mid;FS.mid=function(x,t){try{if(!ffCalm())legMood(x,t);}catch(e){console.warn("legend",e);}return _m&&_m.apply(this,arguments);};}
-function legMood(x,t){const S=FS,W=S.cv.width,H=S.cv.height,L=[S.A,S.B].filter(s=>s&&s.f&&LEG[ffOf(s.f)]);if(!L.length)return;const w=L.find(s=>s.win);
+function legMood(x,t){const S=FS,W=S.cv.width,H=S.cv.height,L=[S.A,S.B].filter(s=>s&&s.f&&OUT_LV[s.f.outfit]==="l"&&LEG[ffOf(s.f)]);if(!L.length)return;const w=L.find(s=>s.win);
  for(const s of L){const th=ffOf(s.f);if(s.lg0==null){s.lg0=t;if(typeof UI!=="undefined"&&UI.fight)AU.sfx("legin");}
   if(w){if(s!==w)continue;if(s.lg1==null){s.lg1=t;AU.sfx("legin");}const e=t-s.lg1;x.save();LEG[th](x,s,t,W,H,Math.min(1,e/260),e,1);x.restore();continue;}
   const st=typeof UI!=="undefined"&&UI.fight&&UI.fight.stage;if(st&&st!=="playing")s.lg0=-1e9; /* a round skipped at once: nothing may change in the ring at the break */

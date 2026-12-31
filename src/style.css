@@ -7319,7 +7319,9 @@ body:has(#roadtrip) .gt-ov,body:has(.mgame) .gt-ov{display:none!important}
 @media (orientation:landscape) and (max-height:520px){.m-rkman{max-width:760px;width:calc(100% - 24px)}.rkx-p{flex-basis:92px}.rkx-p img,.rkx-p canvas{width:44px;height:44px}.rkx-x{grid-template-columns:120px minmax(0,1fr);text-align:left;justify-items:stretch;align-items:center}.rkx-x>img,.rkx-x>.face{grid-row:1/span 4}}
 /* v1.91.620: how rare an outfit is, and where it is from (outrank.js) */
 .otile .ork,.olname .ork{display:inline-flex;align-items:center;gap:3px;padding:1px 5px 1px 4px;font:800 11px/1.35 var(--f-display);font-style:normal;letter-spacing:.02em;color:#fff;box-shadow:0 0 0 1px #120c22}
-.otile .ork{position:relative;z-index:1;margin-top:-5px}.ork svg{width:13px;height:13px;flex:none}
+.ork svg{width:13px;height:13px;flex:none}
+/* Man, 31 Dec: small, in the top right of each tile, clear of the picture; the padlock and the tick move to the left */
+.otile .ork{position:absolute;z-index:1;top:3px;right:3px;padding:0 3px;gap:2px;font-size:9px;line-height:13px;letter-spacing:.01em}.otile .ork svg{width:9px;height:9px}.otile .olk,.otile .ochk{right:auto;left:4px}
 .olook2 .ork.r{background:#2f6fd0}.olook2 .ork.e{background:#8a3fd0}.olook2 .ork.l{color:#2a1602;background:linear-gradient(100deg,#ffb02a 0 38%,#fff6c8 50%,#ffb02a 62% 100%);background-size:260% 100%;animation:orkl 3.6s linear infinite}
 @keyframes orkl{0%,55%{background-position:100% 0}85%,100%{background-position:-40% 0}}
 .otile.lock .ork{filter:saturate(.55) brightness(.8)}
