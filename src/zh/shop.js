@@ -11,13 +11,13 @@ function shopTitle(G){return G.ptitle||"";}
 const shopXP=G=>{for(const f of Object.values(G.F))if(f&&f.camp==="player"&&f.canon&&typeof gainXP==="function")gainXP(G,f,150);};
 const SHOP_ITEMS={
  tower:[
-  {id:"tw_out",n:"星空服装",d:"星光闪烁的蓝紫色服装 · 全馆都能穿",cost:300,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).tw_out=1;}},
+  {id:"tw_out",n:"星空服装",d:"背后一轮满月的夜紫色服装 · 全馆都能穿",cost:300,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).tw_out=1;}},
   {id:"tw_title",n:"称号“梦的征服者”",d:"显示在特别拳台和影子对战的拳馆称号",cost:200,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).tw_title=1;G.ptitle="梦的征服者";}},
   {id:"tw_spark",n:"抽卡次数券 +5",d:"增加5次的计数 · 满40次可以自选1张SSR卡",cost:150,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
   {id:"tw_dust",n:"星屑 ×40",d:"用于拳馆抽卡",cost:120,month:2,give:G=>{G.dust=(G.dust||0)+40;}},
   {id:"tw_xp",n:"特别训练手册",d:"全体主力选手经验值 +150（不超过Arc上限）",cost:100,month:3,give:shopXP}],
  pvp:[
-  {id:"pv_out",n:"影子斗士服装",d:"火星飞舞的黑红色服装 · 全馆都能穿",cost:400,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).pv_out=1;}},
+  {id:"pv_out",n:"影子斗士服装",d:"暗影之力环绕的黑色服装 · 全馆都能穿",cost:400,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).pv_out=1;}},
   {id:"pv_title",n:"称号“影子之王”",d:"显示在特别拳台和影子对战的拳馆称号",cost:250,once:1,give:G=>{(G.shopOwn=G.shopOwn||{}).pv_title=1;G.ptitle="影子之王";}},
   {id:"pv_spark",n:"抽卡次数券 +5",d:"增加5次的计数 · 满40次可以自选1张SSR卡",cost:120,month:2,give:G=>{G.spark=(G.spark||0)+5;}},
   {id:"pv_dust",n:"星屑 ×40",d:"用于拳馆抽卡",cost:100,month:2,give:G=>{G.dust=(G.dust||0)+40;}},

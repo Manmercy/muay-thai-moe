@@ -55,16 +55,28 @@ const KIT_MASK={kati:(h,l,s)=>(h<.035||h>.93)&&s>.38&&l>.12&&l<.8,mali:(h,l,s)=>
  baibua:(h,l,s,fy,fx)=>h>.9&&s>.3&&l>.1&&l<.76&&fy>.47&&!(fx<.38&&fy<.66),tabtim:(h,l,s,fy,fx)=>h>.89&&s>.3&&l>.1&&l<.7&&fy>.47&&!(fx<.36&&fy<.52),
  alicia:(h,l,s,fy)=>h>.55&&h<.74&&s>.2&&l>.08&&fy>.46,chaba:(h,l,s,fy,fx)=>h>.42&&h<.6&&s>.15&&l>.05&&fy>.47&&!(fx<.38&&fy<.62)};
 function outfitOk(G,f,k){const O=OUTFITS[k];return !!O&&(!O.need||O.need(G,f));}
+/* v1.91.620: hair in the colour of the kit (Ploy's side locks, the end of Baibua's ponytail) was dyed where it came down to the height of the gloves; a big piece that starts at the top of the head is hair, all of it (3).
+   A glove (4) is one round, full-coloured piece: dyed whole wherever she holds it — it used to change colour when she raised it. Kati's open mouth and her eyes are red like her kit: left alone */
+const KIT_HAIR=["ploy","baibua","tabtim","chaba","alicia","fah","kati"];
+function kitHair(p,W,HH,FW,FH,M,FACE_RED){const N=W*HH,mk=new Uint8Array(N),st=new Int32Array(N),big=FW*FW/40;for(let m=0;m<N;m++){const i=m*4;if(p[i+3]<10)continue;const r=p[i]/255,g=p[i+1]/255,b=p[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dd=mx-mn;if(dd<.001)continue;const s=l>.5?dd/(2-mx-mn):dd/(mx+mn);let h=mx===r?(g-b)/dd+(g<b?6:0):mx===g?(b-r)/dd+2:(r-g)/dd+4;if(M(h/6,l,s,1,1))mk[m]=1;}
+  for(let m=0;m<N;m++){if(mk[m]!==1)continue;let n=0,q=0,top=1,x0=W,x1=0,y0=HH,y1=0,sat=0;st[n++]=m;mk[m]=2;while(q<n){const a=st[q++],y=((a/W|0)%FH)/FH,X=a%W;if(y<top)top=y;if(X<x0)x0=X;if(X>x1)x1=X;{const Y=a/W|0,i=a*4,mx=Math.max(p[i],p[i+1],p[i+2]),mn=Math.min(p[i],p[i+1],p[i+2]),l=(mx+mn)/510;if(Y<y0)y0=Y;if(Y>y1)y1=Y;sat+=(mx-mn)/255/(l>.5?2.001-2*l:2*l+.001);}if(X&&mk[a-1]===1){mk[a-1]=2;st[n++]=a-1;}if(X<W-1&&mk[a+1]===1){mk[a+1]=2;st[n++]=a+1;}if(a>=W&&mk[a-W]===1){mk[a-W]=2;st[n++]=a-W;}if(a+W<N&&mk[a+W]===1){mk[a+W]=2;st[n++]=a+W;}}
+    const bw=x1-x0+1,bh=y1-y0+1,v=top<.36&&n>big?3:n>FW*FW/140&&n<FW*FW/48&&n/bw/bh>.58&&sat/n>.44&&Math.max(bw,bh)<FW*.17?4:n<FW*FW/150&&FACE_RED&&FACE_RED((x0+x1)/2%FW/FW,(y0+y1)/2%FH/FH)?3:0;if(v)for(let j=0;j<n;j++)mk[st[j]]=v;}return mk;}
 function outfitSheet(f,k,sp){const key=f.id+"|"+k+(sp?"|sp":"");if(TINTS[key])return TINTS[key];const O=OUTFITS[k]&&OUTFITS[k].sheet?OUTFITS[k].dye:OUTFITS[k], /* v1.91.451 (Man): the regional champions wear the Thai and Santa outfits as a re-dye of their own kit for now */M=KIT_MASK[f.id],src=sp||img(spriteFile(f.id+"_sheet"));if(!O||!M||!src.complete||!src.naturalWidth)return src;
   const c=document.createElement("canvas");c.width=src.naturalWidth;c.height=src.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0);const FW=c.width/4,FH=c.height/(sp?2:6);
   try{const d=x.getImageData(0,0,c.width,c.height),p=d.data,W=c.width;
+    const HR=KIT_HAIR.includes(f.id)?kitHair(p,W,c.height,FW,FH,M,f.id==="kati"&&!sp?(a,b)=>a>.38&&a<.7&&b>.31&&b<.5:null):null,TM=O.tm&&O.tm.map(q=>[1,3,5].map(i=>parseInt(q.slice(i,i+2),16))),TP=O.tp||[0,.55,1],TI=[],TL=[]; /* v1.91.620: a three-tone kit (shade, colour, light) in place of one hue */
     for(let i=0;i<p.length;i+=4){if(p[i+3]<10)continue;const r=p[i]/255,g=p[i+1]/255,b=p[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dd=mx-mn;if(dd<.001)continue;
       const s=l>.5?dd/(2-mx-mn):dd/(mx+mn);let h=mx===r?(g-b)/dd+(g<b?6:0):mx===g?(b-r)/dd+2:(r-g)/dd+4;h/=6;const px=(i/4)%W,py=Math.floor(i/4/W),fx=(px%FW)/FW,fy=(py%FH)/FH;
-      if(!M(h,l,s,fy,fx))continue;
+      if(!M(h,l,s,fy,fx)&&!(HR&&HR[i>>2]===4))continue;
+      if(HR&&HR[i>>2]===3)continue;
+      if(TM){TI.push(i);TL.push(l);continue;}
       if(O.dots&&((px*7+py*3)%13===0)&&l>.3){p[i]=255;p[i+1]=250;p[i+2]=240;continue;}
       const L=Math.min(.92,l*O.lm),S=O.s,q=L<.5?L*(1+S):L+S-L*S,pp=2*L-q;const fn=t=>{t=(t+1)%1;return t<1/6?pp+(q-pp)*6*t:t<1/2?q:t<2/3?pp+(q-pp)*(2/3-t)*6:pp;};
       const H=O.rb?RB_H[Math.max(0,Math.min(5,Math.floor((fy-.5)/.4*6)))]:O.h; /* v1.91.468: rainbow outfit — pastel bands from top to shoes */
       p[i]=fn(H+1/3)*255;p[i+1]=fn(H)*255;p[i+2]=fn(H-1/3)*255;}
+    if(TI.length){const mk=new Uint8Array(W*c.height);for(const i of TI)mk[i>>2]=1;const Z=Float32Array.from(TL).sort(),lo=Z[(Z.length*.04)|0],hi=Math.max(lo+.05,Z[(Z.length*.93)|0]);let cd=null;if(O.teq){cd=new Float32Array(256);for(const l of TL)cd[(l*255)|0]++;for(let v=1;v<256;v++)cd[v]+=cd[v-1];} /* teq: the same share of black and gold on every girl, however bright her own kit is */
+     for(let n=0;n<TI.length;n++){const i=TI[n],m=i>>2;{let k=0;for(let v=-2;v<3;v++)for(let w=-2;w<3;w++)k+=mk[m+v*W+w]||0;if(k<8)continue;} /* lone specks (lips, a shine in the hair) keep their colour */const t=cd?cd[(TL[n]*255)|0]/TL.length:Math.max(0,Math.min(1,(TL[n]-lo)/(hi-lo)));let j=0;while(j<TM.length-2&&t>TP[j+1])j++;const u=(t-TP[j])/(TP[j+1]-TP[j]);for(let z=0;z<3;z++)p[i+z]=TM[j][z]+(TM[j+1][z]-TM[j][z])*u;
+      if(O.tstar&&t>.2&&((m/W|0)%FH)/FH>.52&&((m%W)*7+(m/W|0)*13)%61===0){p[i]=255;p[i+1]=244;p[i+2]=255;}}}
     x.putImageData(d,0,0);}catch(e){return src;}
   c._fx=sp?null:(OUTFITS[k]&&OUTFITS[k].fx)||null; /* v1.91.468: the invite outfits carry a small pixel effect, drawn by drawFrame */
   TINTS[key]=c;return c;}
@@ -895,7 +907,7 @@ function mountCanvases(){
   LOOPS.clear();
   document.querySelectorAll("canvas[data-camp]").forEach(cv=>{const x=cv.getContext("2d");LOOPS.add(t=>{if(!cv.isConnected)return;x.clearRect(0,0,cv.width,cv.height);drawCamp(x,G,t);});});
   document.querySelectorAll("canvas[data-sprite]").forEach(cv=>{const x=cv.getContext("2d");const id=cv.dataset.sprite;const mode=cv.dataset.mode||"";
-    LOOPS.add(t=>{if(!cv.isConnected||!G)return;let f=G.F[id]||(G.rk&&G.rk.ap&&G.rk.ap.c&&(G.rk.ap.c.find(x=>x.f.id===id)||{}).f);if(!f)return;if(cv.dataset.outfit)f={...f,outfit:cv.dataset.outfit,camp:"player"}; /* v1.91.357: outfit thumbnails */x.clearRect(0,0,cv.width,cv.height);
+    let lt=0;LOOPS.add(t=>{if(!cv.isConnected||!G)return;if(cv.dataset.outfit&&!cv.dataset.live){if(t-lt<62)return;lt=t+Math.random()*16-8;} /* v1.91.620: twenty-odd small outfit pictures need not be painted sixty times a second */let f=G.F[id]||(G.rk&&G.rk.ap&&G.rk.ap.c&&(G.rk.ap.c.find(x=>x.f.id===id)||{}).f);if(!f)return;if(cv.dataset.outfit)f={...f,outfit:cv.dataset.outfit,camp:"player"}; /* v1.91.357: outfit thumbnails */x.clearRect(0,0,cv.width,cv.height);
       if(cv.dataset.train&&!f.injury){tgTrain(x,cv,f,t);return;}let row=mode||(f.injury?"idle":PRESET_ROW[f.plan.preset]||"guard");if(row==="cycle")row=["guard","punch","knee","walk"][Math.floor(t/1800)%4];
       let sp=null;if(!mode&&typeof spPose==="function"){sp=spPose(f,row,t);row=sp.row;}const fr=Math.floor(t/(row==="idle"?260:150))%4;x.imageSmoothingEnabled=!cv.dataset.px;
       if(cv.dataset.half){const hh=cv.width*HALF_K;drawFrame(x,sheetFor(f),ROW[row],fr,cv.width*(cv.dataset.flip==="1"?.54:.46),cv.height*.2+.816*hh,hh,cv.dataset.flip==="1");return;} /* v1.91.512: poster — upper body fills the canvas */

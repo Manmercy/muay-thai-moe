@@ -30,6 +30,11 @@ const NF_D={0:"111101101101111",1:"010110010010111",2:"111001111100111",3:"11100
 /* the year, drawn in sparks: dots on the lit cells and halfway to each lit neighbour */
 function nfYear(){const y=String(hnTh().getUTCFullYear()+(typeof CUR_LANG!=="undefined"&&CUR_LANG!=="th"?0:543));if(NF_P.text&&NF_P.textY===y)return NF_P.text;const O=[];[...y].forEach((c,d)=>{const M=NF_D[c],on=(x,q)=>x<3&&q<5&&M[q*3+x]==="1",X=(d-1.5)*4.1-1;
   for(let q=0;q<5;q++)for(let x=0;x<3;x++)if(on(x,q)){O.push([X+x,q-2]);if(on(x+1,q))O.push([X+x+.5,q-2]);if(on(x,q+1))O.push([X+x,q-1.5]);}});NF_P.textY=y;return NF_P.text=O.map(([x,q])=>[x/7.5,q/7.5]);}
+/* v1.91.620 (Man, 31 Dec 09:47: "could the fireworks sometimes spell Muay Thai Moe, in turn with the others?"): three shells, one word each, one after the other; M is five squares wide, I is one */
+const NF_AB={M:["10001","11011","10101","10001","10001"],U:["101","101","101","101","111"],A:["111","101","111","101","101"],Y:["101","101","111","010","010"],T:["111","010","010","010","010"],H:["101","101","111","101","101"],I:["1","1","1","1","1"],O:["111","101","101","101","111"],E:["111","100","110","100","111"]},NF_WP={};
+function nfWord(w){if(NF_WP[w])return NF_WP[w];const O=[],W=[...w].reduce((n,c)=>n+NF_AB[c][0].length+1,-1);let X=-(W-1)/2;for(const c of w){const M=NF_AB[c],on=(x,q)=>M[q]&&M[q][x]==="1";M.forEach((l,q)=>[...l].forEach((v,x)=>{if(v!=="1")return;O.push([X+x,q-2]);if(on(x+1,q))O.push([X+x+.5,q-2]);if(on(x,q+1))O.push([X+x,q-1.5]);if(c==="M"&&q<2)for(const d of [-1,1])if(on(x+d,q+1))O.push([X+x+d*.5,q-1.5]);}));X+=M[0].length+1;}
+ return NF_WP[w]=O.map(([x,q])=>[x*.0985,q*.0985]);}
+const NF_NAME=[["MUAY",122,17,0],["THAI",181,17,1],["MOE",150,38,3]];
 let nfSt=1; /* every spark of the tails, or on a slow phone every other one */
 /* one shell: e = ms since it left the ground. Small squares on the picture's own grid, light added to light; W collects the colour thrown on the camp */
 function nfShell(f,S,s,e,W){const H=S/2,px=(X,Y,z)=>f.fillRect(Math.round(X*2)*H,Math.round(Y*2)*H,z*S,z*S);
@@ -38,7 +43,7 @@ function nfShell(f,S,s,e,W){const H=S/2,px=(X,Y,z)=>f.fillRect(Math.round(X*2)*H
   const [x,y]=at(e);f.globalAlpha=.3;f.drawImage(nfGl("#ffb03a"),(x-5)*S,(y-5)*S,10*S,10*S);return;}
  const b=e-NF_UP,T=NF_T[s.k],u=b/T;if(u>=1)return;const [c0,c1,c2]=s.c,wl=s.k==="willow",pm=s.k==="palm",tx=s.k==="text",sh=tx||s.k==="heart"||s.k==="lotus",R=tx?1:s.r,al=wl?1-Math.pow(u,2.6):1-Math.pow(u,sh?3.4:2.4);
  /* the halo, the flash */
- {const G=R*(tx?0:1.75)*(.7+.3*Math.min(1,u*6)),ga=(1-u)*(1-u)*.62;if(!tx){f.globalAlpha=ga;f.drawImage(nfGl(c0),(s.x-G)*S,(s.y-G)*S,G*2*S,G*2*S);}else{f.globalAlpha=ga*.55;f.drawImage(nfGl(c0),(s.x-58)*S,(s.y-26)*S,116*S,52*S);}
+ {const G=R*(tx?0:1.75)*(.7+.3*Math.min(1,u*6)),ga=(1-u)*(1-u)*.62;if(!tx){f.globalAlpha=ga;f.drawImage(nfGl(c0),(s.x-G)*S,(s.y-G)*S,G*2*S,G*2*S);}else{f.globalAlpha=ga*.55;const hw=s.w?34:58;f.drawImage(nfGl(c0),(s.x-hw)*S,(s.y-(s.w?20:26))*S,hw*2*S,(s.w?40:52)*S);}
   if(b<150){const q=1-b/150;f.globalAlpha=q;f.drawImage(nfGl("#ffffff"),(s.x-13)*S,(s.y-13)*S,26*S,26*S);f.fillStyle="#ffffff";px(s.x-1.5,s.y-1.5,3);}
   if(W){const w=Math.max(0,1-b/900);if(w>0){const [r,g,l]=nfRGB(c0),k=w*w*(tx?1.2:s.r/24);W[0]+=r*k;W[1]+=g*k;W[2]+=l*k;W[3]+=k;}}}
  const GR=wl?30:pm?20:sh?5:9,EX=wl?2.6:sh?6:3.8,E1=1-Math.exp(-EX),rad=v=>R*(1-Math.exp(-EX*v))/E1,fall=v=>GR*Math.pow(Math.max(0,v-(sh?.35:0)),2),tk=Math.floor(b/70);
@@ -53,12 +58,15 @@ function nfShell(f,S,s,e,W){const H=S/2,px=(X,Y,z)=>f.fillRect(Math.round(X*2)*H
  else if(s.k==="lotus"){draw(NF_P.lotus,4,.022,1.5,s.c,{tw:.72});draw(NF_P.in.slice(0,9),3,.022,1.5,["#ffd84a","#ffffff","#ffb02e"],{tw:.72,sp:()=>.55});}
  else if(s.k==="cross"){const v0=.24;if(u<v0)draw(NF_P.cross,9,.018,2.5,s.c);else{const B=rad(v0),w=(u-v0)/(1-v0);for(let j=7;j>=0;j--){const q=w-j*.035;if(q<=0)continue;const k=s.r*.62*(1-Math.exp(-3.4*q)),g=fall(v0)+GR*q*q;f.globalAlpha=al*Math.pow(1-j/8,1.3);f.fillStyle=j?j<3?c0:c2:w>.6&&tk%2?c1:c0;for(let i=0;i<9;i++){const p=NF_P.cross[i];for(let d=0;d<4;d++){if(w>.6&&(i*4+d+tk)%4===0)continue;const a=d*1.5708+i*.7;px(s.x+p[0]*B+Math.cos(a)*k-.5,s.y+p[1]*B+Math.sin(a)*k+g-.5,j?1:1.5);}}}}}
  else if(s.k==="crackle"){draw(NF_P.crackle,11,.03,1.5,["#ffd250","#ffffff","#ff8a2a"],{tw:.5});if(u>.38){const r=rad(u),g=fall(u);f.fillStyle="#ffffff";f.globalAlpha=Math.min(1,(1-u)*2.4);for(let i=0;i<34;i++){const h=((i*127+tk*311)%997)/997,a=((i*53+tk*89)%360)/57.3;if((i+tk)%3)continue;const k=r*(.35+.75*h);px(s.x+Math.cos(a)*k,s.y+Math.sin(a)*k*.95+g,h>.8?1.5:1);}}}
- else if(tx){const P=nfYear(),k=16.5*(1-Math.exp(-7*u));for(let j=2;j>=0;j--){const q=16.5*(1-Math.exp(-7*Math.max(0,u-j*.02)));f.globalAlpha=al*(j?.4:1);f.fillStyle=j?c2:u<.1||u>.6&&tk%2?c1:c0;for(let i=0;i<P.length;i++){if(u>.66&&(i*5+tk)%4===0)continue;px(s.x+P[i][0]*(j?q:k)*2-.75,s.y+P[i][1]*(j?q:k)*2+fall(u)-1,j?1:u<.8?2:1.5);}}}
+ else if(tx){const P=s.w?nfWord(s.w):nfYear(),k=16.5*(1-Math.exp(-7*u));for(let j=2;j>=0;j--){const q=16.5*(1-Math.exp(-7*Math.max(0,u-j*.02)));f.globalAlpha=al*(j?.4:1);f.fillStyle=j?c2:u<.1||u>.6&&tk%2?c1:c0;for(let i=0;i<P.length;i++){if(u>.66&&(i*5+tk)%4===0)continue;px(s.x+P[i][0]*(j?q:k)*2-.75,s.y+P[i][1]*(j?q:k)*2+fall(u)-1,j?1:u<.8?2:1.5);}}}
  else draw(NF_P.round,10,.03,2,s.c);}
 /* which shells are in the air at t; the same answer for every canvas. A finale sends three at once every few seconds, and on the first three nights writes the year */
-function nfList(t,k){const GAP=230,L=[],n=Math.floor(t/GAP),big=nfOn()<=3;for(let i=0;i<20;i++){const m=n-i,e=t-m*GAP,r=mulberry32((m*7919+13)>>>0),z=r(),C=()=>NF_C[Math.floor(r()*NF_C.length)];
+function nfList(t,k){const GAP=230,L=[],n=Math.floor(t/GAP),big=nfOn()<=3;for(let i=0;i<23;i++){const m=n-i,e=t-m*GAP,r=mulberry32((m*7919+13)>>>0),z=r(),C=()=>NF_C[Math.floor(r()*NF_C.length)];
   if(k>=1&&big&&m%72===40){L.push([{x:146,y:25,d:0,r:26,k:"text",c:NF_C[0],c2:"#ffffff"},e]);continue;}
   if(k>=1&&big&&(m%72+72)%72>40&&(m%72+72)%72<50)continue; /* the year has the sky to itself */
+  /* the name of the game: once in every big round, every other round in the smaller shows; it has the sky to itself too */
+  const w=((m%144)+144)%144;if(k>.3&&(w===4||k>=1&&w===76)){NF_NAME.forEach(([q,x,y,c],j)=>L.push([{x,y,d:(j-1)*6,r:20,k:"text",w:q,c:NF_C[c],c2:"#ffffff"},e-j*300]));continue;}
+  if(k>.3&&(w<18||w>136||k>=1&&w>68&&w<90))continue; /* and a clear sky just before */
   if(k>=1&&m%20===0){const K=["round","willow","double","crackle"][Math.floor(r()*4)],c=C(),c2=C()[0];for(const j of [-1,0,1])L.push([{x:150+j*44,y:j?28:16,d:-j*9,r:j?19:25,k:K,c,c2},e]);continue;}
   if(z>(k>=1?.44:k>.3?k*.36:.045))continue;const h=r()<.66?96+r()*112:206+r()*104,K=NF_K[Math.floor(r()*NF_K.length)];
   L.push([{x:h,y:15+r()*22,d:(r()-.5)*14,r:(K==="willow"||K==="palm"?21:17)+r()*(k>=1?12:9),k:K,c:K==="palm"&&r()<.6?NF_C[0]:C(),c2:C()[0]},e]);}return L;}
