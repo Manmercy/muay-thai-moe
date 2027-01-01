@@ -236,7 +236,7 @@ const HAPPENINGS=[
  {id:"h_youtuber",bg:"camp",steps:[{n:"coach",t:"旅游YouTuber想拍一支和真正选手练一天的影片"},
   {choice:[{t:"欢迎，可以宣传拳馆",fx:G=>{G.rep+=1.4;for(const f of roster(G))f.fatigue=Math.min(100,f.fatigue+6);},then:[{n:"nar",t:"影片播放20万次，整整一周问课程的电话响个不停"}]},
    {t:"婉拒，选手需要休息",fx:G=>{for(const f of roster(G))add(G,f.id,"trust",2);},then:[{n:"coach",t:"明白了，谢谢你替孩子们着想"}]}]}]},
- {id:"h_curry",bg:"food",steps:[{n:"nar",t:"阿丹姨端来一大锅缅式咖喱炖肉：“也做了选手们的份，多吃点才有力气”"},
+ {id:"h_curry",bg:"food",steps:[{n:"nar",show:[{id:"npc:padaeng"}],t:"阿丹姨端来一大锅缅式咖喱炖肉：“也做了选手们的份，多吃点才有力气”"},
   {fx:G=>{for(const f of roster(G))add(G,f.id,"morale",4);}},{n:"coach",t:"吃了好吃的，大家都有精神了（全员士气 +4）"}]},
  {id:"h_spy",bg:"camp",steps:[{n:"coach",t:"今天早上，黄金虎拳馆有人偷拍我们训练"},
   {choice:[{t:"出去当面说",fx:G=>{add(G,"fah","bond",2);G.rep+=.3;},then:[{n:"fah",f:"flustered",l:"casual",t:"……被发现了？哎呀，珐是自己来的啦，想知道卡蒂在练什么"}]},

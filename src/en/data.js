@@ -236,7 +236,7 @@ const HAPPENINGS=[
  {id:"h_youtuber",bg:"camp",steps:[{n:"coach",t:"A travel YouTuber wants to film a whole day training with real fighters"},
   {choice:[{t:"Welcome! The camp will get famous",fx:G=>{G.rep+=1.4;for(const f of roster(G))f.fatigue=Math.min(100,f.fatigue+6);},then:[{n:"nar",t:"The clip hits two hundred thousand views; people call about classes all week"}]},
    {t:"Decline, the fighters need rest",fx:G=>{for(const f of roster(G))add(G,f.id,"trust",2);},then:[{n:"coach",t:"Understood. The kids thank you for thinking of them"}]}]}]},
- {id:"h_curry",bg:"food",steps:[{n:"nar",t:"Auntie Daeng brings a huge pot of hang lay curry: 'Made extra for the fighters, eat lots so you're strong'"},
+ {id:"h_curry",bg:"food",steps:[{n:"nar",show:[{id:"npc:padaeng"}],t:"Auntie Daeng brings a huge pot of hang lay curry: 'Made extra for the fighters, eat lots so you're strong'"},
   {fx:G=>{for(const f of roster(G))add(G,f.id,"morale",4);}},{n:"coach",t:"Good food, everyone looks stronger (everyone's morale +4)"}]},
  {id:"h_spy",bg:"camp",steps:[{n:"coach",t:"This morning someone from Golden Tiger was secretly filming our training"},
   {choice:[{t:"Go out and talk to them directly",fx:G=>{add(G,"fah","bond",2);G.rep+=.3;},then:[{n:"fah",f:"flustered",l:"casual",t:"…Caught me? Yeah, yeah, it's Fah. Wanted to see what Kati's been training"}]},

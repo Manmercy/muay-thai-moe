@@ -5,7 +5,7 @@
    the boy with the iced coffee is Arun of Yaksha (Arc 5), the girl of the postcards coaches the national team (Arc 6) — nobody says their names here. */
 const chAt=(G,prev,gap,at)=>!G.casual&&absWeek(G)>=at&&(!prev||!!(G.seenAbs&&G.seenAbs[prev]!=null&&gameWeek(G)>=G.seenAbs[prev]+gap));
 const chAll=n=>G=>{for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+n);};
-const chDad=t=>({n:"npc",who:"Dad",show:[],t});
+const chDad=(t,s)=>({n:"npc",who:"Dad",img:s?"medad_soft":"medad",show:[],t}); /* v1.91.630: he has a face from the morning he comes himself; on the phone he stays a voice */
 const chWho=(G,ids)=>ids.find(id=>mgIn(G,id));
 EVENTS.push(
  /* 1 · the soldier under the banana trees */
@@ -45,7 +45,7 @@ EVENTS.push(
 
  /* 3 · a famous camp with an empty shelf */
  {id:"ch_fame",pri:2,look:"casual",bg:"camp_day",when:G=>chAt(G,"ch_name",8,42),steps:[
-  {n:"nar",t:"An old man with a film camera on his shoulder walks into camp. He used to write for a boxing paper, he says."},
+  {n:"nar",show:[{id:"npc:reporter"}],t:"An old man with a film camera on his shoulder walks into camp. He used to write for a boxing paper, he says."},
   {n:"npc",who:"Old reporter",t:"I'd like a picture of your trophy cabinet. Last time I came, the owner wouldn't let me."},
   {n:"nar",t:"He unfolds an old clipping. The headline shouts: 'Sirichai, the camp nobody wants to be matched with'. In the photo, fighters stand three rows deep."},
   {inject:G=>{const w=chWho(G,["mali","fah","rin","kati"]);return w==="mali"?[{n:"mali",f:"surprised",l:"casual",t:"Three rows~? Where did they all sleep"}]:w==="fah"?[{n:"fah",f:"surprised",l:"casual",t:"Three rows! Our camp used to be bigger than Golden Tiger!?"}]:w==="rin"?[{n:"rin",f:"surprised",l:"casual",t:"Forty-two people. …I counted twice"}]:w?[{n:"kati",f:"surprised",l:"casual",t:"Three rows! Grandpa never told me about this"}]:[];}},
@@ -142,7 +142,7 @@ EVENTS.push(
 
  /* 9 (v1.91.603, Man 19:21): his friends were everywhere and the funeral was told to nobody — the people who find out late. The one from Tokyo is the first of those who come back in Arc 5 */
  {id:"ch_late",pri:2,look:"casual",bg:"camp_day",when:G=>chAt(G,"ch_dad2",8,100),steps:[
-  {n:"nar",t:"An old foreign man stands at the gate, back straight as a ruler, holding a box of sweets wrapped in cloth in both hands."},
+  {n:"nar",show:[{id:"npc:tokyo"}],t:"An old foreign man stands at the gate, back straight as a ruler, holding a box of sweets wrapped in cloth in both hands."},
   {n:"npc",who:"Old foreign man",t:"…Chai."},
   {n:"nar",t:"He holds out an old photograph. Two young men flat on their backs on a judo mat, laughing with every tooth showing."},
   {n:"coach",t:"…That's Chai. From when he fought abroad."},
@@ -154,7 +154,7 @@ EVENTS.push(
    {t:"Ask him to sit down and eat with you",fx:chAll(3),then:[{n:"nar",t:"Auntie Daeng brings him a big bowl of khao soi. He looks at it, and slowly says something in Thai."}]},
    {t:"Ask how he knew Grandpa",fx:chAll(3),then:[{n:"nar",t:"He doesn't understand, but he points at the bowl of rice on the table, and then back at Grandpa's picture."}]}]},
   {n:"npc",who:"Old foreign man",t:"Eat… first."},
-  {n:"nar",t:"Kru Daeng looks the other way. The old man laughs, with tears running down to his chin."},
+  {n:"nar",show:[{id:"npc:tokyo_tear"}],t:"Kru Daeng looks the other way. The old man laughs, with tears running down to his chin."},
   {inject:G=>mgIn(G,"rin")?[{n:"nar",t:"Before he leaves he writes something down for you. Rin holds her phone over it to translate."},{n:"rin",f:"happy",l:"casual",t:"It's an address in Tokyo. …The bottom line says, 'If you're hungry, come any time'"}]:[{n:"nar",t:"Before he leaves he writes down an address in Tokyo. The bottom line says, 'If you're hungry, come any time.'"}]}]},
 
  /* 10 · two mistakes a page: the book of bowls. The core of Arcs 5–6 — everyone behind a bowl comes back when the big camps lean on his grandchild (project doc claude/m11-core-chai-friends.md) */
@@ -187,12 +187,12 @@ EVENTS.push(
   {n:"nar",show:[],t:"Dad walks to the shelf, takes a thin gold necklace from his shirt pocket, and hangs it on the frame of Grandma's picture."},
   chDad("I bought it back with my very first pay. She wouldn't take it. Told me to keep it for my wife. Then your mother found out, and she won't wear it either. Says it's Grandma's."),
   {n:"nar",show:[],t:"Then Dad turns to Grandpa's picture, and stands there for a very long time."},
-  chDad("…Is the food here still good, Dad?"),
+  chDad("…Is the food here still good, Dad?",1),
   {n:"nar",show:[],t:"What do you do?",choice:[
-   {t:"\"Eat first.\"",fx:chAll(5),then:[{n:"coach",t:"Kid, that was your father's line."},chDad("…Yes, sir. I'll eat.")]},
+   {t:"\"Eat first.\"",fx:chAll(5),then:[{n:"coach",t:"Kid, that was your father's line."},chDad("…Yes, sir. I'll eat.",1)]},
    {t:"Hand him the new roll book",fx:chAll(5),then:[{n:"nar",show:[],t:"Dad writes his own name on the last line. Under 'Here to', he puts: 'check the books'."}]}]},
   {n:"nar",show:[],t:"Dad stays three days. He checks every one of the camp's ledgers and finds two mistakes."},
   chDad("Two mistakes. …Your grandpa made two a page."),
-  {n:"nar",show:[],bg:"bus_terminal",t:"Before he gets on the bus, Dad picks up your hand and wraps it, just the one, too fast to follow."},
-  {n:"nar",show:[],t:"Wrapped exactly the way Grandpa did it."}]}
+  {n:"nar",show:[{id:"npc:medad_soft"}],bg:"bus_terminal",t:"Before he gets on the bus, Dad picks up your hand and wraps it, just the one, too fast to follow."},
+  {n:"nar",show:[{id:"npc:medad_soft"}],t:"Wrapped exactly the way Grandpa did it."}]}
 );

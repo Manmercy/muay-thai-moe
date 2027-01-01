@@ -287,10 +287,10 @@ const EVENTS=[
   {fx:G=>{G.F.rin.met=true;G.flags.rinRecruit=true;}}]},
 
  {id:"first_win",look:"casual",when:G=>!!G.flags.firstWin,bg:"food",steps:[
-  {n:"nar",t:"その夜、ジム全員でデーンおばさんのカオソーイ屋に祝いに行った。おばさんはゆで卵を一人二個ずつおまけしてくれた"},
+  {n:"nar",show:[{id:"npc:padaeng"}],t:"その夜、ジム全員でデーンおばさんのカオソーイ屋に祝いに行った。おばさんはゆで卵を一人二個ずつおまけしてくれた"},
   {n:G=>G.flags.firstWin,f:"happy",t:"勝ちました！本当に勝ったんです！作戦を立ててくれてありがとうございます、マネージャー"},
   {n:"coach",t:"このジムにとって二年ぶりの勝利だ。チャイじいさんも空の上で笑っとるだろう"},
-  {inject:G=>G.flags.firstWin==="kati"?[{n:"nar",t:"店のドアがばんと開き、カフェのエプロンをつけた女の子が「カティ シリチャイ」と大きく書いた段ボールのプラカードを持って駆け込んできた"},{n:"kati",f:"surprised",t:"ヌン！！市場から直接来たの？…しかもまたわたしの名前、つづり間違えてる！"},{n:"kati",f:"happy",t:"マネージャー、こちらヌンです。小学一年からの友達で、全部の試合を応援しに来てくれるんですけど、一度もつづりを合ってたことがないんです"},{fx:G=>{(G.flags=G.flags||{}).nunMet=1;}}]:[]},
+  {inject:G=>G.flags.firstWin==="kati"?[{n:"nar",show:[{id:"npc:nun_cheer"}],t:"店のドアがばんと開き、カフェのエプロンをつけた女の子が「カティ シリチャイ」と大きく書いた段ボールのプラカードを持って駆け込んできた"},{n:"kati",f:"surprised",t:"ヌン！！市場から直接来たの？…しかもまたわたしの名前、つづり間違えてる！"},{n:"kati",f:"happy",t:"マネージャー、こちらヌンです。小学一年からの友達で、全部の試合を応援しに来てくれるんですけど、一度もつづりを合ってたことがないんです"},{fx:G=>{(G.flags=G.flags||{}).nunMet=1;}}]:[]},
   {fx:G=>{add(G,G.flags.firstWin,"bond",5);add(G,G.flags.firstWin,"trust",3);}}]},
 
  {id:"first_loss",look:"fight",when:G=>!!G.flags.firstLoss,bg:"night",steps:[
@@ -1155,7 +1155,7 @@ const PACT_WK=[3,10];
 const PC=(t,sc,then)=>({t,sc,then});
 const PACT_DATES={
  kati:[[{n:"nar",bg:"market",t:"朝七時。カティはあなたを朝市の小さなコーヒー屋台の前に引っぱってきた。手書きの看板には「ヌンのコーヒー」"},
-   {n:"nar",t:"カティの小学一年からの親友ヌンは、あなたを頭のてっぺんからつま先まで眺め回し、大きな声でカティに聞いた"},
+   {n:"nar",show:[{id:"npc:nun"}],t:"カティの小学一年からの親友ヌンは、あなたを頭のてっぺんからつま先まで眺め回し、大きな声でカティに聞いた"},
    {n:"kati",f:"happy",l:"casual",t:"そういうのじゃないってば！うちのジムの仲間だよ。うちのジムを続けられるようにしてくれた人"},
    {n:"nar",t:"ヌンはゆっくりうなずき、カティのよりも大きいカップでコーヒーを淹れてくれた。「じゃあティのことちゃんと見ててね。この子、練習しすぎてごはん忘れるから」"},
    {choice:[PC("毎日練習のあと、カオマンガイに引きずっていくよ",3,[{n:"kati",f:"flustered",l:"casual",t:"二人で組んだんですか！いいですよ、でもヌンも一緒に来てね"}]),
@@ -1886,7 +1886,7 @@ EVENTS.push(
   {n:"nar",t:"真夜中、練習室の明かりがまだついている。カティはサンドバッグにもたれて、バンテージを巻いたまま、いつの間にか眠っていた"},
   {n:"nar",t:"サンドバッグの横のスマホが光った。ヌンからのメッセージ。「ティ、練習室の明かりついてるよ。家の前から見えてる。もう寝な」"},
   {inject:G=>nunIntro(G)},
-  {n:"kati",f:"sad",l:"train",t:"…あっ、マネージャー。わたし、ただ…もう少し蹴りたくて。プロイ先輩はこんなに練習しなくても、わたしより強いのに"},
+  {n:"kati",f:"sad",l:"train",show:[],t:"…あっ、マネージャー。わたし、ただ…もう少し蹴りたくて。プロイ先輩はこんなに練習しなくても、わたしより強いのに"},
   {choice:[{t:"休むのも練習のうちだよ。もう寝なさい",fx:G=>{G.F.kati.fatigue=Math.max(0,G.F.kati.fatigue-10);add(G,"kati","trust",5);add(G,"kati","bond",4);},then:[{n:"kati",f:"flustered",l:"train",t:"…はい。でも明日の朝五時ですからね！"}]},
    {t:"じゃあミットを持つよ。あと二十分したら寝よう",fx:G=>{gainXP(G,G.F.kati,18);add(G,"kati","bond",6);G.F.kati.fatigue=Math.min(100,G.F.kati.fatigue+5);},then:[{n:"nar",t:"二十分が一時間になり、ミットの音が路地じゅうに響いた"},{n:"kati",f:"happy",l:"train",t:"今日は一番いい蹴りができました。ミットを持ってくれる人がいたから"}]}]}]},
  {id:"ploy_fear",look:"casual",when:G=>G.week>=38&&G.F.ploy.met,bg:"river",steps:[
@@ -3660,11 +3660,11 @@ function KATI_MOM(G,o){o=o||{};G.seen=G.seen||{};G.seen.kati_grown=1;const K=(f,
    {n:"nar",t:"ヌンの大きな声は部屋の反対側にいるあなたにまで聞こえた。今夜ティーが眠れないのはわかってた、ティーの初めての遠征だもん、コーヒー屋台の開店日のことでまだ怒ってても電話しなきゃって"},
    K("sad","ヌン…ごめんね。あの日、本当に忘れちゃってたの"),
    {n:"nar",t:"電話を切るとき、ヌンは絵文字を三十個送ってきて、いつもどおり彼女を「ティー」と呼んだ"}]:[
-   {n:"nar",t:"お寺の境内からサンダルの音がした。アイスコーヒーを二つ持ったヌンが、少し離れたところで息を切らして立っている"},
+   {n:"nar",show:[{id:"npc:nun_cool"}],t:"お寺の境内からサンダルの音がした。アイスコーヒーを二つ持ったヌンが、少し離れたところで息を切らして立っている"},
    K("surprised","…ヌン？どうやって来たの"),
    {n:"nar",t:"ヌンは言った。今週の日曜は命日でしょ、ティーは毎年ここに来る。コーヒー屋台の開店日のことでまだ怒ってても、来なきゃって"},
    K("sad","ヌン…ごめんね。あの日、本当に忘れちゃってたの"),
-   {n:"nar",t:"ヌンはコーヒーを一つ差し出し、いつもどおり彼女を「ティー」と呼んだ"}];}},
+   {n:"nar",show:[{id:"npc:nun"}],t:"ヌンはコーヒーを一つ差し出し、いつもどおり彼女を「ティー」と呼んだ"}];}},
   K("happy","マネージャー、わたしはずっと怖くて戦ってきたんです。ジムの最初の年も、小さいジムの子でも戦えるって証明するために戦ってました"),
   K("flustered","…でも今は、もう何も証明しなくていいんです。楽しいから戦うんです。それに、大好きな人が見ててくれるから"),
   {choice:[
@@ -3673,7 +3673,7 @@ function KATI_MOM(G,o){o=o||{};G.seen=G.seen||{};G.seen.kati_grown=1;const K=(f,
           :{t:"一緒に彼女の両親に手を合わせる",fx:G=>{add(G,"kati","bond",3);add(G,"kati","morale",4);},then:[{n:"nar",t:"あなたも手を合わせた。カティはお父さんとお母さんにささやいた。この人がおじいちゃんにジムを託された人だよ…それから、わたしのことも"}]}]}];}
 /* fallback timing for a camp that never takes the girl on the road: year 2 without a regional chapter, or year 3 anyway */
 /* v1.91.427: the first time Nun turns up, a line says who she is (the introduction in first_win only plays when Kati wins the camp's first fight) */
-function nunIntro(G){G.flags=G.flags||{};if(G.flags.nunMet)return [];G.flags.nunMet=1;return [{n:"nar",t:"ヌンはカティの小学一年からの親友だ。朝市でコーヒーの屋台を引いていて、家はジムと同じ路地の入り口にある。カティを「ティー」と呼ぶのは彼女だけだ"}];}
+function nunIntro(G){G.flags=G.flags||{};if(G.flags.nunMet)return [];G.flags.nunMet=1;return [{n:"nar",show:[{id:"npc:nun"}],t:"ヌンはカティの小学一年からの親友だ。朝市でコーヒーの屋台を引いていて、家はジムと同じ路地の入り口にある。カティを「ティー」と呼ぶのは彼女だけだ"}];}
 const kcLate=(G,wk)=>(!G.region&&(G.season||1)>=2&&G.week>=wk)||((G.season||1)>=3&&G.week>=10);
 const kcMet=(G,r)=>!!(G.region&&G.region.arrived&&G.region.arrived[r]);
 /* Mali — on a southern trip (RG_WARM mali_grow), else at the camp. o.has(id) = that girl is here */
@@ -3739,17 +3739,17 @@ EVENTS.push(
  {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>absWeek(G)>=22&&inCamp(G,"kati"),steps:[
   {n:"nar",t:"日曜の夕方、カティは一人でサンドバッグを蹴っていた。ベンチの上のスマホがずっと震えている"},
   {inject:G=>nunIntro(G)},
-  {n:"kati",f:"surprised",l:"train",t:"しまった！今日ヌンの新しいコーヒー屋台の開店日なのに。朝七時から最初のお客さんになるって約束してたんです"},
+  {n:"kati",f:"surprised",l:"train",show:[],t:"しまった！今日ヌンの新しいコーヒー屋台の開店日なのに。朝七時から最初のお客さんになるって約束してたんです"},
   {n:"kati",f:"sad",l:"train",t:"ヌンから「いいよ、ティーは練習して」ってメッセージが来ました…でも絵文字がないんです。ヌンはどのメッセージにも絵文字をつけるのに"},
   {choice:[
    {t:"今すぐ一緒にヌンのところへ行こう。車で送るよ",fx:G=>{add(G,"kati","bond",5);add(G,"kati","morale",6);},then:[
     {n:"nar",t:"コーヒー屋台は市場の前に止まっていた。「ヌンのコーヒー」の看板には、まだ風船が二つ結んである"},
     {n:"kati",f:"sad",l:"casual",t:"ヌン…ごめんね、忘れてた。わたしいつもこうなの。ムエタイ以外のこと、何も覚えてられない"},
-    {n:"nar",t:"ヌンはしばらく黙っていたが、やがてアイスコーヒーを二つ差し出した。一つには「ティー」、もう一つには「マネージャー」と書いてある"},
+    {n:"nar",show:[{id:"npc:nun"}],t:"ヌンはしばらく黙っていたが、やがてアイスコーヒーを二つ差し出した。一つには「ティー」、もう一つには「マネージャー」と書いてある"},
     {n:"kati",f:"happy",l:"casual",t:"ヌン、朝から用意してくれてたの…マネージャー、わたしヌンのことでアラームかけておきます"}]},
    {t:"まず練習を終わらせて、明日の朝謝りに行こう",fx:G=>{add(G,"kati","bond",1);add(G,"kati","morale",-3);(G.flags=G.flags||{}).nunCold=1;},then:[
     {n:"kati",f:"sad",l:"train",t:"…はい。マネージャーの言うとおりです"},
-    {n:"nar",t:"翌朝、カティはカノムクロックを一箱持って市場へ行った。ヌンの屋台には長い行列ができていた。ヌンは箱を受け取って笑った。お客さんに向けるのと同じ笑顔で"},
+    {n:"nar",show:[{id:"npc:nun_cool"}],t:"翌朝、カティはカノムクロックを一箱持って市場へ行った。ヌンの屋台には長い行列ができていた。ヌンは箱を受け取って笑った。お客さんに向けるのと同じ笑顔で"},
     {n:"kati",f:"sad",l:"casual",t:"ヌンは気にしないでって言ってくれました…でも今朝、わたしのこと「ティー」って呼んでくれなかったんです"}]}]}]},
  {id:"kati_grown",look:"casual",bg:"market",when:G=>inCamp(G,"kati")&&!!G.seen.kati_nun_cart&&kcLate(G,30),steps:[{inject:G=>KATI_MOM(G,{})}]},
 
@@ -3888,7 +3888,7 @@ EVENTS.push(
    {t:"君はもうかわいいよ。君がかわいい人だって、僕はずっと知ってた",fx:G=>{add(G,"fah","bond",4);add(G,"fah","trust",4);(G.flags=G.flags||{}).fahCute=1;},then:[{n:"fah",f:"surprised",l:"casual",t:"…は？"},{n:"fah",f:"flustered",l:"casual",t:"な、何言ってんのあんた！…もう一回言ってくれる？聞き取れなかった"},{n:"nar",t:"ファーはあなたの腕にくっつくように歩き、ジムの前まで何も言わなかった"},{n:"fah",f:"happy",l:"casual",t:"ファー泣いてないからね。川風が強いだけ"}]},
    {t:"君みたいな虎を、誰がまともに見られるっていうんだ",fx:G=>{add(G,"fah","bond",1);add(G,"fah","morale",-2);(G.flags=G.flags||{}).fahCuteCold=1;},then:[{n:"fah",f:"happy",l:"casual",t:"…だよね！ファーは虎だもんね！"},{n:"nar",t:"彼女は大声で笑ったが、帰り道ずっとあなたのほうを見なかった"}]}]}]},
  {id:"fah_jo",look:"casual",bg:"camp",when:G=>inCamp(G,"fah")&&absWeek(G)>=(((G.flags||{}).fahJoinedAbs)??-99)+10,steps:[
-  {n:"nar",t:"タトゥー屋のジョー兄さんが、ファーが店に忘れていったデザイン帳を持ってジムに立ち寄った"},
+  {n:"nar",show:[{id:"npc:jo"}],t:"タトゥー屋のジョー兄さんが、ファーが店に忘れていったデザイン帳を持ってジムに立ち寄った"},
   {n:"npc",who:"ジョー兄さん",t:"みんな見てよ、ファーの虎のデザイン。俺のよりうまいんだ。店の前に貼らせてもらおうと思って"},
   {n:"fah",f:"angry",l:"casual",t:"誰が見せていいって言ったの！ジョー兄さん、余計なことしないで！ファー上手に描けてないし！返して！"},
   {n:"nar",t:"ジョー兄さんは笑顔のまま固まり、黙って帳面をテーブルに戻すと、バイクのほうへ歩いていった"},
@@ -4006,7 +4006,7 @@ EVENTS.push(
  {id:"kati_nun2",look:"casual",bg:"market",pri:2,when:G=>inCamp(G,"kati")&&!!(G.flags&&G.flags.nunCold)&&pairAfter(G,"kati_nun_cart",5),steps:[
   {n:"nar",t:"日曜の朝、カティは朝市を三回往復した。毎回、ヌンのコーヒー屋台からちょうど十歩のところで立ち止まる"},
   {n:"kati",f:"sad",l:"casual",t:"ヌン、まだわたしのことティーって呼んでくれないんです。他人みたいに「カティ」ってフルネームで"},
-  {n:"nar",t:"カティがあなたのほうを振り向いた",choice:[{t:"「一緒に行こう。今日最初の一杯を買いに」",fx:G=>{(G.flags=G.flags||{}).nunCold=0;add(G,"kati","bond",2);},then:[{n:"nar",t:"カティは震える声で注文した。「アイスラテ一つ…それと、ごめんなさいを一つ」。ヌンはしばらく黙ってから、マジックでカップに名前を書いた"},{n:"kati",f:"happy",l:"casual",t:"…「ティー」って書いてあります、マネージャー。ティーって！"}]},{t:"「ヌンが君にしてくれたみたいに、ヌンの店の応援ボードを作ろう」",fx:G=>{(G.flags=G.flags||{}).nunCold=0;add(G,"kati","bond",2);},then:[{n:"nar",t:"カティは自分の手でボードを書いた。わざとかどうか、一語だけつづりを間違えて。ヌンはカップを置かなきゃいけないほど笑った"},{n:"kati",f:"happy",l:"casual",t:"ヌン、「こんなつづり間違い、絶対ティーだ」って言ってくれました"}]}]}]},
+  {n:"nar",t:"カティがあなたのほうを振り向いた",choice:[{t:"「一緒に行こう。今日最初の一杯を買いに」",fx:G=>{(G.flags=G.flags||{}).nunCold=0;add(G,"kati","bond",2);},then:[{n:"nar",show:[{id:"npc:nun_cool"}],t:"カティは震える声で注文した。「アイスラテ一つ…それと、ごめんなさいを一つ」。ヌンはしばらく黙ってから、マジックでカップに名前を書いた"},{n:"kati",f:"happy",l:"casual",show:[{id:"npc:nun"}],t:"…「ティー」って書いてあります、マネージャー。ティーって！"}]},{t:"「ヌンが君にしてくれたみたいに、ヌンの店の応援ボードを作ろう」",fx:G=>{(G.flags=G.flags||{}).nunCold=0;add(G,"kati","bond",2);},then:[{n:"nar",show:[{id:"npc:nun"}],t:"カティは自分の手でボードを書いた。わざとかどうか、一語だけつづりを間違えて。ヌンはカップを置かなきゃいけないほど笑った"},{n:"kati",f:"happy",l:"casual",t:"ヌン、「こんなつづり間違い、絶対ティーだ」って言ってくれました"}]}]}]},
  {id:"mali_rin2",look:"casual",bg:"kitchen",pri:2,when:G=>inCamp(G,"mali")&&inCamp(G,"rin")&&!!(G.flags&&G.flags.maliRinCold)&&pairAfter(G,"mali_split",5),steps:[
   {n:"nar",t:"夜遅く、マリは台所で一人カノムクロックを焼いていた。二皿作って、一皿はリンの好きなネギ抜き"},
   {n:"mali",f:"sad",l:"casual",t:"ムーガタのことがあってから、マリ、リン先輩とちゃんと話せてないんです…どう切り出したらいいかわからなくて"},

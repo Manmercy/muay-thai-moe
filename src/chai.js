@@ -5,7 +5,7 @@
    the boy with the iced coffee is Arun of Yaksha (Arc 5), the girl of the postcards coaches the national team (Arc 6) — nobody says their names here. */
 const chAt=(G,prev,gap,at)=>!G.casual&&absWeek(G)>=at&&(!prev||!!(G.seenAbs&&G.seenAbs[prev]!=null&&gameWeek(G)>=G.seenAbs[prev]+gap));
 const chAll=n=>G=>{for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+n);};
-const chDad=t=>({n:"npc",who:"พ่อ",show:[],t});
+const chDad=(t,s)=>({n:"npc",who:"พ่อ",img:s?"medad_soft":"medad",show:[],t}); /* v1.91.630: he has a face from the morning he comes himself; on the phone he stays a voice */
 const chWho=(G,ids)=>ids.find(id=>mgIn(G,id));
 EVENTS.push(
  /* 1 · the soldier under the banana trees */
@@ -45,7 +45,7 @@ EVENTS.push(
 
  /* 3 · a famous camp with an empty shelf */
  {id:"ch_fame",pri:2,look:"casual",bg:"camp_day",when:G=>chAt(G,"ch_name",8,42),steps:[
-  {n:"nar",t:"ชายแก่สะพายกล้องฟิล์มเดินเข้ามาในค่าย บอกว่าเคยเป็นนักข่าวหนังสือพิมพ์มวย"},
+  {n:"nar",show:[{id:"npc:reporter"}],t:"ชายแก่สะพายกล้องฟิล์มเดินเข้ามาในค่าย บอกว่าเคยเป็นนักข่าวหนังสือพิมพ์มวย"},
   {n:"npc",who:"ลุงนักข่าวเก่า",t:"ลุงมาขอถ่ายตู้ถ้วยหน่อย คราวก่อนที่มา เจ้าของเขาไม่ยอมให้ถ่าย"},
   {n:"nar",t:"เขากางข่าวตัดเก่า ๆ ออก พาดหัวตัวโตว่า 'ศิริชัย ค่ายที่ไม่มีใครอยากประกบคู่' ในรูปมีนักมวยยืนเรียงกันสามแถว"},
   {inject:G=>{const w=chWho(G,["mali","fah","rin","kati"]);return w==="mali"?[{n:"mali",f:"surprised",l:"casual",t:"สามแถวเลยเหรอคะ~ แล้วนอนกันยังไง"}]:w==="fah"?[{n:"fah",f:"surprised",l:"casual",t:"สามแถว! ค่ายเราเคยใหญ่กว่าพยัคฆ์ทองอีกเหรอ!"}]:w==="rin"?[{n:"rin",f:"surprised",l:"casual",t:"สี่สิบสองคนค่ะ …ฉันนับสองรอบแล้ว"}]:w?[{n:"kati",f:"surprised",l:"casual",t:"สามแถว! ปู่ไม่เคยเล่าให้หนูฟังเลยค่ะ"}]:[];}},
@@ -142,7 +142,7 @@ EVENTS.push(
 
  /* 9 (v1.91.603, Man 19:21): his friends were everywhere and the funeral was told to nobody — the people who find out late. The one from Tokyo is the first of those who come back in Arc 5 */
  {id:"ch_late",pri:2,look:"casual",bg:"camp_day",when:G=>chAt(G,"ch_dad2",8,100),steps:[
-  {n:"nar",t:"ชายชราต่างชาติคนหนึ่งยืนอยู่หน้าประตูค่าย หลังตรงเหมือนไม้บรรทัด สองมือถือกล่องขนมห่อผ้า"},
+  {n:"nar",show:[{id:"npc:tokyo"}],t:"ชายชราต่างชาติคนหนึ่งยืนอยู่หน้าประตูค่าย หลังตรงเหมือนไม้บรรทัด สองมือถือกล่องขนมห่อผ้า"},
   {n:"npc",who:"ชายชราต่างชาติ",t:"…ชัย"},
   {n:"nar",t:"เขายื่นรูปเก่าให้ดู หนุ่มสองคนนอนหงายอยู่บนเบาะยูโด หัวเราะกันจนเห็นฟันครบทุกซี่"},
   {n:"coach",t:"…นั่นพี่ชัย ตอนไปต่อยเมืองนอก"},
@@ -154,7 +154,7 @@ EVENTS.push(
    {t:"ชวนเขานั่งกินข้าวด้วยกัน",fx:chAll(3),then:[{n:"nar",t:"ป้าแดงตักข้าวซอยมาให้ชามใหญ่ เขามองชาม แล้วพูดคำไทยออกมาช้า ๆ"}]},
    {t:"ถามว่ารู้จักปู่ได้ยังไง",fx:chAll(3),then:[{n:"nar",t:"เขาฟังไม่ออก แต่ชี้ไปที่ชามข้าวบนโต๊ะ แล้วชี้กลับไปที่รูปปู่"}]}]},
   {n:"npc",who:"ชายชราต่างชาติ",t:"กิน…ข้าว…ก่อน"},
-  {n:"nar",t:"ครูแดงหันหน้าไปทางอื่น ชายชราหัวเราะ ทั้งที่น้ำตาไหลลงมาถึงคาง"},
+  {n:"nar",show:[{id:"npc:tokyo_tear"}],t:"ครูแดงหันหน้าไปทางอื่น ชายชราหัวเราะ ทั้งที่น้ำตาไหลลงมาถึงคาง"},
   {inject:G=>mgIn(G,"rin")?[{n:"nar",t:"ก่อนกลับ เขาเขียนอะไรไว้ให้หนึ่งแผ่น รินเอาโทรศัพท์ส่องแปล"},{n:"rin",f:"happy",l:"casual",t:"ที่อยู่ในโตเกียวค่ะ …บรรทัดล่างเขียนว่า 'ถ้าหิว มาได้ทุกเมื่อ'"}]:[{n:"nar",t:"ก่อนกลับ เขาเขียนที่อยู่ในโตเกียวไว้ให้หนึ่งแผ่น บรรทัดล่างแปลได้ว่า 'ถ้าหิว มาได้ทุกเมื่อ'"}]}]},
 
  /* 10 · two mistakes a page: the book of bowls. The core of Arcs 5–6 — everyone behind a bowl comes back when the big camps lean on his grandchild (project doc claude/m11-core-chai-friends.md) */
@@ -187,12 +187,12 @@ EVENTS.push(
   {n:"nar",show:[],t:"พ่อเดินไปที่หิ้ง หยิบสร้อยทองเส้นเล็กออกจากกระเป๋าเสื้อ คล้องไว้ที่กรอบรูปย่า"},
   chDad("พ่อไถ่มาตั้งแต่เงินเดือนเดือนแรก ย่าแกไม่ยอมรับคืน บอกให้เก็บไว้ให้เมีย พอแม่แกรู้ก็ไม่ยอมใส่ บอกว่าของย่า"),
   {n:"nar",show:[],t:"แล้วพ่อก็หันไปหารูปปู่ ยืนอยู่อย่างนั้นนานมาก"},
-  chDad("…กับข้าวที่นี่ยังอร่อยอยู่ไหม พ่อ"),
+  chDad("…กับข้าวที่นี่ยังอร่อยอยู่ไหม พ่อ",1),
   {n:"nar",show:[],t:"จะทำอะไรดี",choice:[
-   {t:"\"กินข้าวก่อน\"",fx:chAll(5),then:[{n:"coach",t:"ไอ้หนู นั่นประโยคของพ่อเอ็งเลยนะ"},chDad("…ครับ กินครับ")]},
+   {t:"\"กินข้าวก่อน\"",fx:chAll(5),then:[{n:"coach",t:"ไอ้หนู นั่นประโยคของพ่อเอ็งเลยนะ"},chDad("…ครับ กินครับ",1)]},
    {t:"ยื่นสมุดทะเบียนเล่มใหม่ให้",fx:chAll(5),then:[{n:"nar",show:[],t:"พ่อเขียนชื่อตัวเองลงบรรทัดสุดท้าย ช่อง 'มาทำอะไร' เขียนว่า 'ตรวจบัญชี'"}]}]},
   {n:"nar",show:[],t:"พ่ออยู่สามวัน ตรวจบัญชีค่ายย้อนหลังทุกเล่ม เจอผิดสองจุด"},
   chDad("สองจุด …ของปู่แกผิดหน้าละสองจุด"),
-  {n:"nar",show:[],bg:"bus_terminal",t:"ก่อนขึ้นรถ พ่อจับมือคุณขึ้นมา แล้วพันผ้าให้ข้างหนึ่ง เร็วจนมองไม่ทัน"},
-  {n:"nar",show:[],t:"พันแบบเดียวกับปู่ไม่มีผิด"}]}
+  {n:"nar",show:[{id:"npc:medad_soft"}],bg:"bus_terminal",t:"ก่อนขึ้นรถ พ่อจับมือคุณขึ้นมา แล้วพันผ้าให้ข้างหนึ่ง เร็วจนมองไม่ทัน"},
+  {n:"nar",show:[{id:"npc:medad_soft"}],t:"พันแบบเดียวกับปู่ไม่มีผิด"}]}
 );

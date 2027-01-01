@@ -5,7 +5,7 @@
    the boy with the iced coffee is Arun of Yaksha (Arc 5), the girl of the postcards coaches the national team (Arc 6) — nobody says their names here. */
 const chAt=(G,prev,gap,at)=>!G.casual&&absWeek(G)>=at&&(!prev||!!(G.seenAbs&&G.seenAbs[prev]!=null&&gameWeek(G)>=G.seenAbs[prev]+gap));
 const chAll=n=>G=>{for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+n);};
-const chDad=t=>({n:"npc",who:"父",show:[],t});
+const chDad=(t,s)=>({n:"npc",who:"父",img:s?"medad_soft":"medad",show:[],t}); /* v1.91.630: he has a face from the morning he comes himself; on the phone he stays a voice */
 const chWho=(G,ids)=>ids.find(id=>mgIn(G,id));
 EVENTS.push(
  /* 1 · the soldier under the banana trees */
@@ -45,7 +45,7 @@ EVENTS.push(
 
  /* 3 · a famous camp with an empty shelf */
  {id:"ch_fame",pri:2,look:"casual",bg:"camp_day",when:G=>chAt(G,"ch_name",8,42),steps:[
-  {n:"nar",t:"フィルムカメラを提げた老人がジムに入ってきた。昔、ムエタイ新聞の記者だったという"},
+  {n:"nar",show:[{id:"npc:reporter"}],t:"フィルムカメラを提げた老人がジムに入ってきた。昔、ムエタイ新聞の記者だったという"},
   {n:"npc",who:"元記者のおじさん",t:"トロフィー棚を撮らせてくれんかね。前に来た時は、会長に断られたんだ"},
   {n:"nar",t:"古い切り抜きを広げる。大見出しは「シリチャイ、誰も当たりたくないジム」。写真には、選手が三列に並んでいた"},
   {inject:G=>{const w=chWho(G,["mali","fah","rin","kati"]);return w==="mali"?[{n:"mali",f:"surprised",l:"casual",t:"三列も～？ みんなどうやって寝てたんですか"}]:w==="fah"?[{n:"fah",f:"surprised",l:"casual",t:"三列！ うちって昔、黄金虎より大きかったの！？"}]:w==="rin"?[{n:"rin",f:"surprised",l:"casual",t:"四十二人です。…二回数えました"}]:w?[{n:"kati",f:"surprised",l:"casual",t:"三列も！ おじいちゃん、そんな話してくれませんでした"}]:[];}},
@@ -142,7 +142,7 @@ EVENTS.push(
 
  /* 9 (v1.91.603, Man 19:21): his friends were everywhere and the funeral was told to nobody — the people who find out late. The one from Tokyo is the first of those who come back in Arc 5 */
  {id:"ch_late",pri:2,look:"casual",bg:"camp_day",when:G=>chAt(G,"ch_dad2",8,100),steps:[
-  {n:"nar",t:"ジムの門の前に、外国の老人が立っている。背筋は定規のようにまっすぐ。両手で、風呂敷に包んだ菓子折りを持っている"},
+  {n:"nar",show:[{id:"npc:tokyo"}],t:"ジムの門の前に、外国の老人が立っている。背筋は定規のようにまっすぐ。両手で、風呂敷に包んだ菓子折りを持っている"},
   {n:"npc",who:"外国の老人",t:"…チャイ"},
   {n:"nar",t:"老人が古い写真を差し出した。柔道の畳に若い男が二人、大の字に寝ころんで、歯をぜんぶ見せて笑っている"},
   {n:"coach",t:"…チャイの兄貴だ。外国で試合してた頃のな"},
@@ -154,7 +154,7 @@ EVENTS.push(
    {t:"一緒に食べていくよう誘う",fx:chAll(3),then:[{n:"nar",t:"デーンおばさんが、カオソーイを大盛りで出した。老人は丼を見て、ゆっくりとタイ語を口にした"}]},
    {t:"じいさんとどう知り合ったのか聞く",fx:chAll(3),then:[{n:"nar",t:"言葉は通じない。けれど食卓の茶碗を指さし、それからじいさんの写真を指さした"}]}]},
   {n:"npc",who:"外国の老人",t:"まず…飯を…食え"},
-  {n:"nar",t:"クルー・デーンが顔をそむけた。老人は笑っている。涙があごまで伝っているのに"},
+  {n:"nar",show:[{id:"npc:tokyo_tear"}],t:"クルー・デーンが顔をそむけた。老人は笑っている。涙があごまで伝っているのに"},
   {inject:G=>mgIn(G,"rin")?[{n:"nar",t:"帰る前に、何かを一枚書いてくれた。リンがスマホをかざして翻訳する"},{n:"rin",f:"happy",l:"casual",t:"東京の住所です。…一番下に「腹が減ったら、いつでも来なさい」と書いてあります"}]:[{n:"nar",t:"帰る前に、東京の住所を一枚書いてくれた。一番下の行には「腹が減ったら、いつでも来なさい」とある"}]}]},
 
  /* 10 · two mistakes a page: the book of bowls. The core of Arcs 5–6 — everyone behind a bowl comes back when the big camps lean on his grandchild (project doc claude/m11-core-chai-friends.md) */
@@ -187,12 +187,12 @@ EVENTS.push(
   {n:"nar",show:[],t:"父さんは棚の前まで歩き、シャツのポケットから細い金のネックレスを出して、ばあちゃんの写真立てに掛けた"},
   chDad("父さんが初任給で請け出したんだ。ばあさんは受け取らなかった。嫁さんのためにとっておけって。そしたら母さんも、それを知って着けようとせん。おばあちゃんのものだからってな"),
   {n:"nar",show:[],t:"それから父さんはじいさんの写真に向き直り、長いあいだ立っていた"},
-  chDad("…ここの飯は、まだうまいか。親父"),
+  chDad("…ここの飯は、まだうまいか。親父",1),
   {n:"nar",show:[],t:"どうする？",choice:[
-   {t:"「まず飯を食え」",fx:chAll(5),then:[{n:"coach",t:"坊主、そいつはお前の親父の口ぐせだぞ"},chDad("…はい。いただきます")]},
+   {t:"「まず飯を食え」",fx:chAll(5),then:[{n:"coach",t:"坊主、そいつはお前の親父の口ぐせだぞ"},chDad("…はい。いただきます",1)]},
    {t:"新しい門下生名簿を差し出す",fx:chAll(5),then:[{n:"nar",show:[],t:"父さんは最後の行に自分の名前を書いた。「来た目的」の欄には「帳簿の点検」とある"}]}]},
   {n:"nar",show:[],t:"父さんは三日いた。ジムの帳簿を全部さかのぼって調べ、間違いを二か所見つけた"},
   chDad("二か所か。…じいさんは一ページに二か所だった"),
-  {n:"nar",show:[],bg:"bus_terminal",t:"バスに乗る前、父さんはあなたの手を取って、片方だけバンデージを巻いた。速すぎて目が追いつかない"},
-  {n:"nar",show:[],t:"じいさんとそっくり同じ巻き方だった"}]}
+  {n:"nar",show:[{id:"npc:medad_soft"}],bg:"bus_terminal",t:"バスに乗る前、父さんはあなたの手を取って、片方だけバンデージを巻いた。速すぎて目が追いつかない"},
+  {n:"nar",show:[{id:"npc:medad_soft"}],t:"じいさんとそっくり同じ巻き方だった"}]}
 );

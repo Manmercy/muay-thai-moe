@@ -5,7 +5,7 @@
    the boy with the iced coffee is Arun of Yaksha (Arc 5), the girl of the postcards coaches the national team (Arc 6) — nobody says their names here. */
 const chAt=(G,prev,gap,at)=>!G.casual&&absWeek(G)>=at&&(!prev||!!(G.seenAbs&&G.seenAbs[prev]!=null&&gameWeek(G)>=G.seenAbs[prev]+gap));
 const chAll=n=>G=>{for(const f of roster(G))f.morale=Math.min(100,(f.morale||0)+n);};
-const chDad=t=>({n:"npc",who:"爸爸",show:[],t});
+const chDad=(t,s)=>({n:"npc",who:"爸爸",img:s?"medad_soft":"medad",show:[],t}); /* v1.91.630: he has a face from the morning he comes himself; on the phone he stays a voice */
 const chWho=(G,ids)=>ids.find(id=>mgIn(G,id));
 EVENTS.push(
  /* 1 · the soldier under the banana trees */
@@ -45,7 +45,7 @@ EVENTS.push(
 
  /* 3 · a famous camp with an empty shelf */
  {id:"ch_fame",pri:2,look:"casual",bg:"camp_day",when:G=>chAt(G,"ch_name",8,42),steps:[
-  {n:"nar",t:"一个背着胶片相机的老人走进拳馆，说自己以前是拳击报的记者"},
+  {n:"nar",show:[{id:"npc:reporter"}],t:"一个背着胶片相机的老人走进拳馆，说自己以前是拳击报的记者"},
   {n:"npc",who:"老记者",t:"我想拍一下奖杯柜，上次来的时候，馆主不让我拍"},
   {n:"nar",t:"他摊开一张旧剪报，头条大字写着“诗里猜，没人想对上的拳馆”，照片里的拳手站了整整三排"},
   {inject:G=>{const w=chWho(G,["mali","fah","rin","kati"]);return w==="mali"?[{n:"mali",f:"surprised",l:"casual",t:"三排耶～那要怎么睡啊"}]:w==="fah"?[{n:"fah",f:"surprised",l:"casual",t:"三排！我们拳馆以前比黄金虎还大吗！"}]:w==="rin"?[{n:"rin",f:"surprised",l:"casual",t:"四十二个人……我数了两遍"}]:w?[{n:"kati",f:"surprised",l:"casual",t:"三排！爷爷从来没跟我说过"}]:[];}},
@@ -142,7 +142,7 @@ EVENTS.push(
 
  /* 9 (v1.91.603, Man 19:21): his friends were everywhere and the funeral was told to nobody — the people who find out late. The one from Tokyo is the first of those who come back in Arc 5 */
  {id:"ch_late",pri:2,look:"casual",bg:"camp_day",when:G=>chAt(G,"ch_dad2",8,100),steps:[
-  {n:"nar",t:"一位外国老人站在拳馆门口，背挺得像尺子一样直，双手捧着一盒用布包着的点心"},
+  {n:"nar",show:[{id:"npc:tokyo"}],t:"一位外国老人站在拳馆门口，背挺得像尺子一样直，双手捧着一盒用布包着的点心"},
   {n:"npc",who:"外国老人",t:"……猜"},
   {n:"nar",t:"他递来一张旧照片，两个年轻人仰面躺在柔道垫上，笑得牙齿全露了出来"},
   {n:"coach",t:"……那是猜哥，他在国外打拳的时候"},
@@ -154,7 +154,7 @@ EVENTS.push(
    {t:"请他坐下来一起吃饭",fx:chAll(3),then:[{n:"nar",t:"阿丹姨端来一大碗咖喱面，他看着碗，慢慢说出几个泰语字"}]},
    {t:"问他怎么认识爷爷的",fx:chAll(3),then:[{n:"nar",t:"他听不懂，却指了指桌上的饭碗，又指回爷爷的照片"}]}]},
   {n:"npc",who:"外国老人",t:"先……吃……饭"},
-  {n:"nar",t:"丹师傅把脸转开。老人笑了，眼泪却一直流到下巴"},
+  {n:"nar",show:[{id:"npc:tokyo_tear"}],t:"丹师傅把脸转开。老人笑了，眼泪却一直流到下巴"},
   {inject:G=>mgIn(G,"rin")?[{n:"nar",t:"临走前，他写了张纸条，琳用手机对着翻译"},{n:"rin",f:"happy",l:"casual",t:"是东京的地址……最下面写着“饿了，随时来”"}]:[{n:"nar",t:"临走前，他写下一个东京的地址，最下面一行的意思是“饿了，随时来”"}]}]},
 
  /* 10 · two mistakes a page: the book of bowls. The core of Arcs 5–6 — everyone behind a bowl comes back when the big camps lean on his grandchild (project doc claude/m11-core-chai-friends.md) */
@@ -187,12 +187,12 @@ EVENTS.push(
   {n:"nar",show:[],t:"爸爸走到供架前，从衬衫口袋里拿出一条细细的金项链，挂在奶奶的相框上"},
   chDad("我领第一份薪水就赎回来了。你奶奶不肯收，叫我留给老婆。你妈知道以后也不肯戴，说那是奶奶的"),
   {n:"nar",show:[],t:"然后爸爸转向爷爷的照片，就那样站了很久很久"},
-  chDad("……这里的饭菜还好吃吗，爸"),
+  chDad("……这里的饭菜还好吃吗，爸",1),
   {n:"nar",show:[],t:"要怎么做？",choice:[
-   {t:"“先吃饭”",fx:chAll(5),then:[{n:"coach",t:"小子，那可是你爸的口头禅"},chDad("……好，我吃")]},
+   {t:"“先吃饭”",fx:chAll(5),then:[{n:"coach",t:"小子，那可是你爸的口头禅"},chDad("……好，我吃",1)]},
    {t:"把新的门生名册递给他",fx:chAll(5),then:[{n:"nar",show:[],t:"爸爸在最后一行写下自己的名字，“来做什么”那一栏写着“查账”"}]}]},
   {n:"nar",show:[],t:"爸爸住了三天，把拳馆所有旧账都查了一遍，找出两处错误"},
   chDad("两处啊。……你爷爷是一页错两处"),
-  {n:"nar",show:[],bg:"bus_terminal",t:"上车前，爸爸拉起你的手，替你缠了一只手的绷带，快得看不清"},
-  {n:"nar",show:[],t:"缠法跟爷爷一模一样"}]}
+  {n:"nar",show:[{id:"npc:medad_soft"}],bg:"bus_terminal",t:"上车前，爸爸拉起你的手，替你缠了一只手的绷带，快得看不清"},
+  {n:"nar",show:[{id:"npc:medad_soft"}],t:"缠法跟爷爷一模一样"}]}
 );

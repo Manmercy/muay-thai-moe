@@ -236,7 +236,7 @@ const HAPPENINGS=[
  {id:"h_youtuber",bg:"camp",steps:[{n:"coach",t:"旅行系YouTuberが、本物の選手と一日練習する動画を撮りたいと"},
   {choice:[{t:"歓迎する。ジムの宣伝になる",fx:G=>{G.rep+=1.4;for(const f of roster(G))f.fatigue=Math.min(100,f.fatigue+6);},then:[{n:"nar",t:"動画は20万回再生。1週間ずっと教室の問い合わせの電話が鳴った"}]},
    {t:"断る。選手は休まないと",fx:G=>{for(const f of roster(G))add(G,f.id,"trust",2);},then:[{n:"coach",t:"わかった。子どもたちのことを考えてくれてありがとう"}]}]}]},
- {id:"h_curry",bg:"food",steps:[{n:"nar",t:"デーンおばさんが大鍋のゲーン・ハンレーを持ってきてくれた。「選手の分も作ったよ。たくさん食べて力をつけな」"},
+ {id:"h_curry",bg:"food",steps:[{n:"nar",show:[{id:"npc:padaeng"}],t:"デーンおばさんが大鍋のゲーン・ハンレーを持ってきてくれた。「選手の分も作ったよ。たくさん食べて力をつけな」"},
   {fx:G=>{for(const f of roster(G))add(G,f.id,"morale",4);}},{n:"coach",t:"おいしいものを食べて、みんな元気が出たみたいだ（全員の士気 +4）"}]},
  {id:"h_spy",bg:"camp",steps:[{n:"coach",t:"今朝、黄金虎ジムの誰かがうちの練習をこっそり撮影していた"},
   {choice:[{t:"出ていって直接話す",fx:G=>{add(G,"fah","bond",2);G.rep+=.3;},then:[{n:"fah",f:"flustered",l:"casual",t:"…見つかった？ ああもう、ファーが自分で来たの。カティが何を練習してるか知りたくて"}]},
