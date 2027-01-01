@@ -705,6 +705,19 @@ const RG_ODD={
    {t:"{g}试着用南部话点饭，老板娘回了好长一串，结果{g}拿到三盘饭",fx:"none"}]};
 const RG_ODD_FX={tired:["大家睡得少 · 疲劳 +4",G=>{for(const f of roadRiders(G))f.fatigue=Math.min(100,(f.fatigue||0)+4);}],exp:["意外练到了 · 经验 +3",G=>{for(const f of roadRiders(G))f.exp=(f.exp||0)+3;}],
   morale:["全馆心情好 · 士气 +3",G=>{for(const f of roadRiders(G))f.morale=Math.min(100,(f.morale||0)+3);}],none:[null,()=>{}]};
+/* v1.91.633 (Man: the same hotel and car-park lines come round too often): four of each, in turn */
+const RG_VARL={
+ inn:[(D,me)=>`入住饭店 · ${D.name}，大家放下行李，${me.name}坐在床尾静静缠着手带`,
+   (D,me)=>`到了${D.name}的旅馆。行李堆满了大厅。${me.name}第一个拿了房间钥匙，上楼安静地拉伸`,
+   (D,me)=>`${D.name}的旅馆里，服务员帮忙提拳套包，问今晚谁上场。大家一起指向${me.name}`,
+   (D,me)=>`${D.name}的旅馆房间里有新床单的香味。${me.name}选了靠窗的床，把拳套放在枕头边`],
+ rest:["大家在房间小睡，恢复了精神 · 疲劳 −10","拉上窗帘，开好空调，定了三个闹钟，一个都没人听见 · 疲劳 −10",
+   "大家排成一排泡脚，聊不到两句就在椅子上睡着了 · 疲劳 −10","各自窝在角落玩手机，十分钟后只剩呼噜声 · 疲劳 −10"],
+ pad:["在停车场的灯光下踢靶，踢到饭店警卫跑来看 · 经验 +6","沿着停车线练步法，踩到线的人做俯卧撑 · 经验 +6",
+   "在车旁打靶，声音大到二楼的客人开窗加油 · 经验 +6","在唯一一盏灯下跳绳，旅馆的猫坐着看完了整个回合 · 经验 +6"],
+ bed:["大家都睡了，早上醒来神清气爽 · 疲劳 −10","十点熄灯。早上闹钟还没响，大家就被粥香叫醒了 · 疲劳 −10",
+   "头一沾枕头就睡着了，醒来没有一个人喊疼 · 疲劳 −10","小雨下了一整夜，睡得太舒服，差点错过发车 · 疲劳 −10"]};
+const rgVarI=(G,k)=>((G.region.vl||{})[k]||0)%RG_VARL[k].length,rgVar=(G,k)=>RG_VARL[k][rgVarI(G,k)],rgVarGo=(G,k)=>{const V=G.region.vl=G.region.vl||{};V[k]=(rgVarI(G,k)+1)%RG_VARL[k].length;};
 const RG_CID={north:"baibua",isan:"tabtim",central:"alicia",south:"chaba"};
 const RG_CID0={...RG_CID}; /* v1.91.30: the four first champions — fixed, even when a later edition crowns someone new */
 const rgIn=(G,id)=>!!(G.F[id]&&G.F[id].camp==="player");
@@ -2337,13 +2350,15 @@ const REGION={
   canLeave(G){const T=G.region&&G.region.trip,f=T&&G.F[T.fid];if(!T||!f)return false;if(T.abs===gameWeek(G))return !f.injury;return !this.stayWhy(G)&&this.riders(G,G.week).some(x=>x.id===T.fid);},
   /* v1.91.612 (Man): the car leaves the moment the button is pressed — drive, hotel, bout, night, home — and the camp is back in the same week with everything else still to do */
   leave(G,r){const R=G.region,T=r?null:R&&R.trip,b=r?this.finDay(G,r):T&&(G.bookings||[]).find(x=>x.id===T.bid);if(!b||UI.scene||UI.fight||UI.montage||!r&&!this.canLeave(G))return false;
-    const now=gameWeek(G);b.pst=1;/* no fight poster over the road */if(T){b.week=T.wk=G.week;T.abs=now;T.season=G.season||1;}const inj={},n0=(G.log=G.log||[]).length;for(const f of roster(G))inj[f.id]=f.injury||0;UI.modal=null;UI.tab="home";save();render();
-    this.trip(b,()=>{G.bookings=G.bookings.filter(x=>x.id!==b.id&&!String(x.id).startsWith(b.id+"_r"));this.flush(G);if(R.trip&&R.trip.bid===b.id)R.trip=null;R.nextTripAbs=Math.max(R.nextTripAbs||0,now+RG_TRIP_GAP);
+    const now=gameWeek(G);b.pst=1;/* no fight poster over the road */if(T){b.week=T.wk=G.week;T.abs=now;T.season=G.season||1;}const inj={},n0=(G.log=G.log||[]).length;for(const f of roster(G))inj[f.id]=f.injury||0;UI.modal=null;UI.tab="home";
+    R.mid={now,n0,inj,id:b.id,b:{...b},trip:R.trip&&R.trip.bid===b.id?{...R.trip}:null};this.live=G;save();render(); /* v1.91.633: how far the trip got, so a game closed on the way goes on from there (src/triprs.js) */
+    this.trip(b,()=>this.leaveEnd(G,b.id,now,inj,n0));return true;},
+  leaveEnd(G,id,now,inj,n0){const R=G.region;delete R.mid;this.live=null;G.bookings=G.bookings.filter(x=>x.id!==id&&!String(x.id).startsWith(id+"_r"));this.flush(G);if(R.trip&&R.trip.bid===id)R.trip=null;R.nextTripAbs=Math.max(R.nextTripAbs||0,now+RG_TRIP_GAP);
       for(const f of roster(G))if((f.injury||0)>(inj[f.id]||0))f.injury++; /* the end of this week takes one off: she still misses as many weeks as before */
       R.tlog={w:now,l:G.log.slice(n0)}; /* training starts a new log; the report gets these lines back */
       save();playHonorQueue(()=>{try{if(typeof cardCheck==="function"){const c=cardCheck(G);if(c.length)G.cardPend=(G.cardPend||[]).concat(c);}}catch(e){}
         if((G.levelUps||[]).length){const ids=[...new Set(G.levelUps)];G.levelUps=[];AU.sfx("level");setTimeout(()=>toast(`LEVEL UP! ${ids.filter(id=>G.F[id]).map(id=>`${G.F[id].name} Lv.${G.F[id].lvl}`).join(" · ")}`),500);}
-        UI.tab="home";if(!UI.modal&&(G.cardPend||[]).length&&(typeof featOn!=="function"||featOn("cards"))){AU.sfx&&AU.sfx("level");UI.modal={type:"cardnew"};}save();render();});});return true;},
+        UI.tab="home";if(!UI.modal&&(G.cardPend||[]).length&&(typeof featOn!=="function"||featOn("cards"))){AU.sfx&&AU.sfx("level");UI.modal={type:"cardnew"};}save();render();});},
   /* a championship bout is booked within a week of this one (the camp needs its rest week either side) */
   nearSeries(G,abs,skip){return RG_ORDER.some(r=>{const c=G.region.champ[r];return r!==skip&&c&&c.next&&c.next.abs===abs;});},
   riders(G,wk){return roster(G).filter(f=>!f.injury&&!G.bookings.some(b=>b.week===wk&&(b.a===f.id||b.b===f.id)));},
@@ -2401,7 +2416,7 @@ const REGION={
       const gap=now-R.meetT[cid];
       if(gap>=3&&!R.miss[cid]){R.miss[cid]=1;rgSay(G,r,`来信 · ${RG[r].champ}`,RG_MISS[r]);}
       if(gap>=4){const pk=(R.meetPk||{})[cid]||m[cid],fl=RG_FLOOR.find(t=>pk>=t)||0;if(m[cid]>fl)m[cid]=Math.max(fl,Math.round((m[cid]-.25)*100)/100);}}},
-  weekly(G){const R=G.region;rgApply(G);this.lbWeek(G);this.flush(G);this.legendMail(G);this.seriesWeekly(G);this.fade(G);this.letters(G);this.finalWeekly(G);this.joinWeekly(G);this.joinPerks(G);this.loopWeekly(G);const T=R.trip;
+  weekly(G){const R=G.region;delete R.mid;rgApply(G);this.lbWeek(G);this.flush(G);this.legendMail(G);this.seriesWeekly(G);this.fade(G);this.letters(G);this.finalWeekly(G);this.joinWeekly(G);this.joinPerks(G);this.loopWeekly(G);const T=R.trip;
     /* a trip whose bout vanished (the week went by, the booking was dropped) is let go */
     if(T&&gameWeek(G)>T.abs&&!G.bookings.some(b=>b.id===T.bid)){(R.gc=R.gc||[]).push(T.opp);R.trip=null;R.nextTripAbs=Math.max(R.nextTripAbs||0,T.abs+RG_TRIP_GAP);}
     const keep=new Set(G.bookings.map(b=>b.b));R.gc=(R.gc||[]).filter(id=>{if(keep.has(id))return true;if(G.F[id]&&(G.F[id].rg||G.F[id].rgLocal))delete G.F[id];return false;});},
@@ -2415,8 +2430,8 @@ const REGION={
     const f=baseFighter(id,mkNPC(id,nm,"X",Math.min(18,Math.round(T-2)),rng,Math.floor(rng()*9)));liftOpponent(f,T,20);
     f.camp="quest";f.div="X";f.rgLocal=1;f.lvl=rgEarly(G,this.beltTotal(G))?rgBeltLv(G,this.beltTotal(G))-3+k:Math.max(1,(me.lvl||1)-2+k);f.fatigue=0;f.morale=70;G.F[id]=f;syncFighterAges(G);return id;},
   localPurse(G,k){const w=Math.round(2500*k*(1+Math.min(G.rep||0,50)/100)/100)*100;return {win:w,lose:500};},
-  localRun(b,T,cb){const D=ROAD_DEST[T.dest],k=(b.region&&b.region.lr)||1,RND=["首轮","半决赛","决赛"];
-    openFight(b,()=>{const R=G.region,L=R.lastRes,res=L&&L.bid===b.id?L.res:null,me=G.F[b.a],bg=b.bg?b.bg.replace(/\.webp$/,"").replace(/^bg_/,""):"camp";
+  localRun(b,T,cb,after){const D=ROAD_DEST[T.dest],k=(b.region&&b.region.lr)||1,RND=["首轮","半决赛","决赛"];if(!after)this.midAt("bout",{b});
+    (after?f=>f():f=>openFight(b,f))(()=>{const R=G.region,L=R.lastRes,res=L&&L.bid===b.id?L.res:null,me=G.F[b.a],bg=b.bg?b.bg.replace(/\.webp$/,"").replace(/^bg_/,""):"camp";
       if(res==="W"&&k<3&&me&&!(me.injury>0)){const opp=this.localOpp(G,T.dest,me,T.abs,k+1),pay=this.localPurse(G,k+1),b2={...b,id:`${b.id}_r${k+1}`,b:opp,win:pay.win,lose:pay.lose,region:{...b.region,lr:k+1}};G.bookings.push(b2);save();
         playScene([{n:"nar",t:`胜${RND[k-1]}！播报员在台上宣布 · ${D.name} · ${me.name} 晋级${RND[k]}`},{n:"nar",t:`休息十五分钟，下一个对手是 ${G.F[opp].name} ${k===1?"同样赢了首轮":"今晚的头号热门"} · 本轮奖金 ${fmt(pay.win)}`}],()=>this.localRun(b2,T,cb),{bg,look:"fight"});return;}
       const champ=res==="W"&&k===3;
@@ -2428,12 +2443,14 @@ const REGION={
     if(!T||!ROAD_DEST[dest]||typeof ROAD==="undefined"){openFight(b,done);return;}
     this.css();const P=roadPlan(G,dest,T.car||null,T.abs);
     /* v1.91.50 (playtest): a quick trip to a region you know — no drive, no hotel menu, no shop; the nights are rest */
-    const fight=(cb)=>T.local?this.localRun(b,T,cb):typeof rfBout==="function"?rfBout(b,T,cb):openFight(b,cb); /* v1.91.533: the province champion walks in with her own habit */
-    if(T.quick&&this.canQuick(G,dest)){this.arrive(G,T,P,null);fight(()=>{const n=P.nights||0;if(n){for(const f of roadRiders(G))f.fatigue=Math.max(0,(f.fatigue||0)-10*n);}
-      try{if(RMU.T(AU.mode))AU.startMusic("hub");}catch(e){}G.log=G.log||[];G.log.push(`回到拳馆，行程：${ROAD_DEST[dest].name}${n?` · 住饭店 ${n} 晚 疲劳 −${10*n}`:""}`);save();done();});return;}
-    ROAD.open(dest,{paid:true,plan:P,onArrive:(P2,front)=>{this.arrive(G,T,P2||P,front);window.__rgHotelR=ROAD_DEST[dest].r;const D1=typeof demoFirst==="function"&&demoFirst(),bout=()=>fight(()=>this.night(T,P2||P,1,done)),go=D1?()=>{demoBell(dest);bout();}:()=>this.hotel(b,T,bout),A=this.firstArrive(G,ROAD_DEST[dest].r,dest),Bp=this.provArrive(G,dest,!!A);T.fa=A?1:0;
+    const fight=(cb)=>this.boutRun(b,T,cb);
+    if(T.quick&&this.canQuick(G,dest)){this.arrive(G,T,P,null);T.qk=1;this.midAt("bout",{T,P,b});fight(()=>this.quickEnd(T,P,done));return;}
+    ROAD.open(dest,{paid:true,plan:P,onArrive:(P2,front)=>{this.arrive(G,T,P2||P,front);window.__rgHotelR=ROAD_DEST[dest].r;const D1=typeof demoFirst==="function"&&demoFirst(),bout=()=>fight(()=>this.night(T,P2||P,1,done)),go=D1?()=>{demoBell(dest);this.midAt("bout",{T,P:P2||P,b});bout();}:()=>{this.midAt("bout",{T,P:P2||P,b});this.hotel(b,T,bout);},A=this.firstArrive(G,ROAD_DEST[dest].r,dest),Bp=this.provArrive(G,dest,!!A);T.fa=A?1:0;
       const goB=()=>Bp?playScene(Bp,go,{bg:RG_RBG[ROAD_DEST[dest].r],look:"casual"}):go();
       if(A){playScene(A,goB,{bg:"gas_station",look:"casual"});}else goB();}});},
+  boutRun(b,T,cb){if(T.local)this.localRun(b,T,cb);else if(typeof rfBout==="function")rfBout(b,T,cb);else openFight(b,cb);}, /* v1.91.533: the province champion walks in with her own habit */
+  quickEnd(T,P,done){const dest=T.dest,n=P.nights||0;if(n){for(const f of roadRiders(G))f.fatigue=Math.max(0,(f.fatigue||0)-10*n);}
+      try{if(RMU.T(AU.mode))AU.startMusic("hub");}catch(e){}G.log=G.log||[];G.log.push(`回到拳馆，行程：${ROAD_DEST[dest].name}${n?` · 住饭店 ${n} 晚 疲劳 −${10*n}`:""}`);this.midAt("quick",{T});save();done();},
   /* v1.91.121 (Man): off-schedule fight — the call, the choice to go, then bout after bout */
   sideRun(T,X,done){const R=G.region,r=ROAD_DEST[T.dest].r,S=R.side[r];S.triedAbs=T.abs;rgTouch(G,X.cid);
     const D0=ROAD_DEST[T.dest],re=S.went&&X.re?X.re(G,D0):null; /* v1.91.620: a second try is not a first meeting — a short way in of its own */
@@ -2460,9 +2477,10 @@ const REGION={
   provArrive(G,dest,after){const R=G.region,D=ROAD_DEST[dest];if(!R||!D||!RG_PROV[dest])return null;R.provMet=R.provMet||{};if(R.provMet[dest])return null;
     const cid=RG_CID[D.r];if(R.joined&&R.joined[cid])return null;R.provMet[dest]=1;rgTouch(G,cid);const S=RG_PROV[dest](G,D);if(!after&&typeof demoFirst==="function"&&demoFirst())return S.meet;/* demo.js */return after?S.body:[...S.meet,...S.body];},
   /* v1.91.76 (Man): drive → hotel → "head for the ring" → the bout */
-  hotel(b,T,go,again){const D=ROAD_DEST[T.dest],me=G.F[b.a],op=G.F[b.b];if(!me||!op){go();return;}T.planB=!T.local&&op.a&&G.bookings.some(x=>x.id===b.id)?1:0;/* v1.91.582 (Man: "there should be a way to watch the tape and set the plan before the bout"): a trip that leaves the same week never passed the Fights page */
+  hotel(b,T,go,again){const D=ROAD_DEST[T.dest],me=G.F[b.a],op=G.F[b.b];if(!me||!op){go();return;}if(again)this.midAt("bout",{T,hs:1});T.planB=!T.local&&op.a&&G.bookings.some(x=>x.id===b.id)?1:0;/* v1.91.582 (Man: "there should be a way to watch the tape and set the plan before the bout"): a trip that leaves the same week never passed the Fights page */
     const girls=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)).sort((a,b2)=>(b2.bond||0)-(a.bond||0)),menu=this.hotelMenu(T,D,girls,1,true);
-    const intro=again?[]:[{n:"nar",t:`入住饭店 · ${D.name}，大家放下行李，${me.name}坐在床尾静静缠着手带`},...(typeof rlArrive==="function"?rlArrive(G,T,girls):[]),
+    const inn=again?null:rgVar(G,"inn")(D,me);if(inn)rgVarGo(G,"inn");
+    const intro=again?[]:[{n:"nar",t:inn},...(typeof rlArrive==="function"?rlArrive(G,T,girls):[]),
       T.local?{n:"nar",t:`这趟是来玩的，不过今晚当地擂台有比赛，地点在${D.name}，当地八人淘汰赛，连赢三场就是当晚冠军，${me.name}已经报名了`}:
       roadCoachIn(G)?{n:"coach",t:`今晚的对手是${op.name}，府冠军，在她家乡的人面前打，别被欢呼声吓到`}:{n:"nar",t:`今晚的对手是${op.name}，府冠军，在她家乡的人面前打，丹师傅打电话来简短地说：别被欢呼声吓到`}];
     playScene([...intro,{n:"nar",show:[],t:again?"还没到上场时间，接下来做什么？":"上场前还有时间，做什么好？",choice:menu}],()=>{save();
@@ -2477,7 +2495,7 @@ const REGION={
     if(front&&G.F[front]){add(G,front,"bond",1);G.F[front].morale=Math.min(100,(G.F[front].morale||0)+2);}
     G.log=G.log||[];G.log.push(`全馆抵达 · ${ROAD_DEST[T.dest].name} · 疲劳 +${fat}`);},
   /* night n of the trip. Far trips stay over (1–2 nights); a day trip may stay one extra night if you pay for the rooms */
-  night(T,P,n,done){const D=ROAD_DEST[T.dest],r=D.r,nights=P.nights||0;
+  night(T,P,n,done){const D=ROAD_DEST[T.dest],r=D.r,nights=P.nights||0;this.midAt("night",{T,P,n});
     if(T.won==null){const L=G.region&&G.region.lastRes;T.won=L&&L.res==="W"&&(!T.bid||!L.bid||L.bid===T.bid)?1:0;}
     /* after the cup: the champion's private night takes the place of the first hotel night (even on a day trip) */
     if(T.cupNight&&n===1){playScene(RG_CH[r].night(G,T),()=>{T.cupNight=0;this.night(T,P,2,done);},{bg:RG_CH[r].nightBg,look:"casual"});return;}
@@ -2524,19 +2542,20 @@ const REGION={
       ...(outs.length>1?[did.out?{t:did.out===1?"已全队出游":`已出游：${did.out}`,pic:"ic_team",dn:1}:{t:`出去玩：${D.name} ▸`,pic:"ic_team",then:[{n:"nar",t:"邀谁去好？",choice:outs}]}]:[]),
       did.ch?{t:`已出游：${C.champ}`,pim:rgFace(G,r),dn:1}:{t:`一起出去：${C.champ}（冠军：${C.name})`,pim:rgFace(G,r),fx:G2=>{did.ch=1;rgMeet(G2,cid,3);this.dateMark(G2,cid,T.dest);},
         then:[...this.dateLines(cid,D,T.dest),...rgJealStep(G,C.champ,3)]},
-      ...(pre?[did.rest?{t:"已休息",pic:"ic_bed",dn:1}:{t:"在饭店休息（疲劳 −10）",pic:"ic_bed",fx:G2=>{did.rest=1;for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:"大家在房间小睡，恢复了精神 · 疲劳 −10"}]}]:[]),
-      ...(pre?[]:[did.pad?{t:"已轻松练过",pic:"ic_glove",dn:1}:{t:"在饭店停车场轻松练习",pic:"ic_glove",fx:G2=>{did.pad=1;for(const f of roadRiders(G2)){f.exp=(f.exp||0)+6;f.fatigue=Math.min(100,(f.fatigue||0)+2);}},then:[{n:"nar",t:"在停车场的灯光下踢靶，踢到饭店警卫跑来看 · 经验 +6"}]}]),
-      {t:`买伴手礼${D.name}（不花时间）`,pic:"ic_bag",fx:()=>{T.goShop=1;}},
+      ...(pre?[did.rest?{t:"已休息",pic:"ic_bed",dn:1}:{t:"在饭店休息（疲劳 −10）",pic:"ic_bed",fx:G2=>{did.rest=1;rgVarGo(G2,"rest");for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:rgVar(G,"rest")}]}]:[]),
+      ...(pre?[]:[did.pad?{t:"已轻松练过",pic:"ic_glove",dn:1}:{t:"在饭店停车场轻松练习",pic:"ic_glove",fx:G2=>{did.pad=1;rgVarGo(G2,"pad");for(const f of roadRiders(G2)){f.exp=(f.exp||0)+6;f.fatigue=Math.min(100,(f.fatigue||0)+2);}},then:[{n:"nar",t:rgVar(G,"pad")}]}]),
+      ...(L=>!L.length?[]:L.every(k=>(T.sold||{})[k])?[{t:"特产全买齐了",pic:"ic_bag",dn:1}]:[{t:`买伴手礼${D.name}（不花时间）`,pic:"ic_bag",fx:()=>{T.goShop=1;}}])(this.shopL(T)),
       ...(pre&&T.planB?[{t:T.planSet?"修改今晚的作战计划":"看对手录像，制定作战计划",pic:"ic_book",wd:1,fx:()=>{T.goPlan=1;}}]:[]),
       ...(pre?[{t:"直接前往拳场 ▸",pic:"ic_ring",wd:1,hot:1,fx:()=>{T.goRing=1;}}]
-        :[{t:"睡觉 ▸ (疲劳 −10)",pic:"ic_bed",wd:1,hot:1,fx:G2=>{T.sleep=1;for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:"大家都睡了，早上醒来神清气爽 · 疲劳 −10"}]}])];},
-  home(T,done){window.__rgHotelR=null;const R=G.region;try{svTrip(G,T);}catch(e){}R.shopSeen=R.shopSeen||{};if(!T.shopDone){T.shopDone=1;if(!R.shopSeen[T.dest]){R.shopSeen[T.dest]=1;this.shop(T,()=>this.home(T,done),1);return;}} /* v1.91.166 (Man): the roadside shop stop only the first time per province — the hotel shop stays open every trip */try{if(RMU.T(AU.mode))AU.startMusic("hub");}catch(e){}G.log=G.log||[];G.log.push(`回到拳馆，行程：${ROAD_DEST[T.dest].name}`);save();done();},
+        :[{t:"睡觉 ▸ (疲劳 −10)",pic:"ic_bed",wd:1,hot:1,fx:G2=>{T.sleep=1;rgVarGo(G2,"bed");for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:rgVar(G,"bed")}]}])];},
+  home(T,done){window.__rgHotelR=null;this.midAt("home",{T});const R=G.region;try{svTrip(G,T);}catch(e){}R.shopSeen=R.shopSeen||{};if(!T.shopDone){T.shopDone=1;if(!R.shopSeen[T.dest]){R.shopSeen[T.dest]=1;this.shop(T,()=>this.home(T,done),1);return;}} /* v1.91.166 (Man): the roadside shop stop only the first time per province — the hotel shop stays open every trip */try{if(RMU.T(AU.mode))AU.startMusic("hub");}catch(e){}G.log=G.log||[];G.log.push(`回到拳馆，行程：${ROAD_DEST[T.dest].name}`);save();done();},
   /* v1.89.23: the souvenir shop on the way out of town — the only place regional souvenirs are sold; keep buying until you get back on the bus */
   shopIntro:{north:"回程时车子停在路边的伴手礼店，桑皮纸伞挂成一排，漂亮的织布折好放在木桌上",
     isan:"离开城市前，车子停在府立丝绸中心，三角枕堆得像山，帕瓦丝绸挂在玻璃柜里",
     central:"回去之前，车子停在路边的泰式工艺店，孔剧面具从墙上瞪下来，五彩瓷碗排在架上",
     south:"离开城市前，车子停在海边的伴手礼店，皮影人偶透光挂在店门口，玻璃柜里摆着珍珠"},
-  shop(T,next,first,hotel){const r=ROAD_DEST[T.dest].r,L=SOUV_IDS.filter(k=>GIFTS[k].souv===r&&(!GIFTS[k].pv||GIFTS[k].pv===T.dest)).sort((a,b)=>(GIFTS[b].pv?1:0)-(GIFTS[a].pv?1:0));if(!L.length){next();return;}
+  shopL(T){const r=ROAD_DEST[T.dest].r;return SOUV_IDS.filter(k=>GIFTS[k].souv===r&&(!GIFTS[k].pv||GIFTS[k].pv===T.dest)).sort((a,b)=>(GIFTS[b].pv?1:0)-(GIFTS[a].pv?1:0));},
+  shop(T,next,first,hotel){const r=ROAD_DEST[T.dest].r,L=this.shopL(T);if(!L.length){next();return;}
     G.souv=G.souv||{};const st={},sold=T.sold=T.sold||{};
     const choice=[...L.map(k=>({t:sold[k]?`${GIFTS[k].name} (${"已买"})`:`${GIFTS[k].name} (${fmt(GIFTS[k].price)}${G.souv[k]?` · 持有 ${G.souv[k]}`:""})`,dn:sold[k]?1:0,pic:RTi["sv_"+k]?"sv_"+k:"ic_bag",
         fx:G2=>{if(G2.cash<GIFTS[k].price){st.no=1;return;}G2.cash-=GIFTS[k].price;G2.souv=G2.souv||{};G2.souv[k]=(G2.souv[k]||0)+1;sold[k]=1;st.got=k;}})),
@@ -2635,7 +2654,7 @@ ${RG[r].champ}（${RG[r].name}冠军）再次接受地区冠军挑战 · 重赛�
   seriesTrip(b,done){const r=b.region.r,c=G.region.champ[r],dest=RG[r].fin;
     if(!c||!ROAD_DEST[dest]||typeof ROAD==="undefined"){openFight(b,done);return;}
     this.css();const abs=c.next?c.next.abs:gameWeek(G),P=roadPlan(G,dest,null,abs),T={abs,dest,fid:b.a,series:1,bid:b.id};P.help=0;P.fame=0;P.total=P.gross;/* the sponsor pays the whole bill here */G.region.just=null;
-    ROAD.open(dest,{paid:true,sponsor:true,plan:P,onArrive:(P2,front)=>{const PP=P2||P;this.arrive(G,T,PP,front);
+    ROAD.open(dest,{paid:true,sponsor:true,plan:P,onArrive:(P2,front)=>{const PP=P2||P;this.arrive(G,T,PP,front);this.midAt("bout",{T,P:PP,b});
       playScene(this.preBout(r,b),()=>openFight2(b,()=>this.afterBout(T,PP,done)),{bg:"rg_"+RG_CH[r].ring,look:"fight"});}});},
   preBout(r,b){const c=G.region.champ[r],H=RG_CH[r],cid=this.champId[r],me=G.F[b.a],n=b.region.series,sc=`${c.w}-${c.l}`;
     const t=c.tries||0,head={n:"nar",t:`${H.venue} · ${RG_TITLE[r]} 第${n}场${n>1?` · 比分 ${me.name} ${sc} ${RG[r].champ}`:""}${t?` · 第${t}次重赛`:""}`};
@@ -6915,7 +6934,7 @@ const RG_RKT={st:null,MARK:240,NS(){return 3+Math.floor(mgK()/2);},PX:5,mk(){ret
   for(let i=0;i<16;i++){const m=70+i*24,y=Y(m);if(y<-60||y>H+60)continue;if(i%3===2){for(let j=0;j<3;j++)RMK.put(x,sky,(W*(.1+.31*j)+i*37+Math.sin(t+i+j)*10)%W,y+j*22,2);}else RMK.put(x,cl,((i*173)%W+Math.sin(t*.3+i)*14),y,wide?3.4:2.4,{a:.62,f:i%2});}
   /* ground: the fair, the crowd, the launch frame */
   const moon=()=>{const mx=W*(wide?.8:.78),my=80+cam*.05,m=RMK.pix("moon",40,40,q=>{q.fillStyle="#fff3cf";q.beginPath();q.arc(20,20,17,0,7);q.fill();q.fillStyle="#e6d3a4";[[12,14,5],[25,24,6],[22,10,3],[13,27,3]].forEach(a=>{q.beginPath();q.arc(a[0],a[1],a[2],0,7);q.fill();});},false);const g=x.createRadialGradient(mx,my,20,mx,my,110);g.addColorStop(0,"rgba(255,240,200,.3)");g.addColorStop(1,"rgba(255,240,200,0)");x.fillStyle=g;x.fillRect(mx-110,my-110,220,220);RMK.put(x,m,mx,my,2);};let md=0;if(wide||cam>H*.5){moon();md=1;}
-  const gy=Y(0);if(gy-H*.75<H){const gh=wide?Math.max(W*.5625,H*.86):H*.86,g0=gy+H*.2-gh;const im=img("bg_night_isan.webp");if(im.complete&&im.naturalWidth){x.save();x.imageSmoothingEnabled=true;const sw=Math.min(1280,W/gh*720);x.drawImage(im,(1280-sw)*.62,0,sw,720,0,g0,W,gh);const z=skAt(g0),fh=Math.min(150,gh*.3),q=x.createLinearGradient(0,g0-1,0,g0+fh);q.addColorStop(0,`rgba(${z},1)`);q.addColorStop(.35,`rgba(${z},.8)`);q.addColorStop(1,`rgba(${z},0)`);x.fillStyle=q;x.fillRect(0,g0-1,W,fh);x.restore();}
+  const gy=Y(0);if(gy-H*.75<H){const gh=wide?Math.max(W*.5625,H*.86):H*.86,g0=gy+H*.2-gh;const im=img("bg_night_isan.webp");if(im.complete&&im.naturalWidth){x.save();x.imageSmoothingEnabled=true;const iw=im.naturalWidth,ih=im.naturalHeight,sw=Math.min(iw,W/gh*ih);x.drawImage(im,(iw-sw)*.62,0,sw,ih,0,g0,W,gh);const z=skAt(g0),fh=Math.min(150,gh*.3),q=x.createLinearGradient(0,g0-1,0,g0+fh);q.addColorStop(0,`rgba(${z},1)`);q.addColorStop(.35,`rgba(${z},.8)`);q.addColorStop(1,`rgba(${z},0)`);x.fillStyle=q;x.fillRect(0,g0-1,W,fh);x.restore();}
    if(!md){moon();md=1;}
    const up=S.fly&&S.fly.pass,nc=wide?26:11;for(let i=0;i<nc;i++){const k=(i*7+i%3)%4,c=RMK.pix("crowd"+k,30,40,q=>{q.fillStyle=["#2a1a46","#221338","#311d4e","#1d1030"][k];q.beginPath();q.arc(15,12,8,0,7);q.fill();RMK.poly(q,q.fillStyle,4,40,5,26,10,21,20,21,25,26,26,40);if(k===1){q.fillRect(5,10,4,14);q.fillRect(21,10,4,14);}if(k===2){q.beginPath();q.arc(15,3,4,0,7);q.fill();}if(k===3)q.fillRect(6,5,18,4);q.fillStyle="#6a3f7a";q.fillRect(9,5,4,2);q.fillRect(6,25,3,2);},[14,8,26]);
      const b=Math.abs(Math.sin(t*(up?9:3)+i*1.7))*(up?16:4),X=(i+.5)*W/nc,z=wide?2:1.7;if(up||i%3===0){x.fillStyle="#24153a";x.fillRect(X-15*z,gy+H*.2-46*z-b,4*z,24*z);x.fillRect(X+11*z,gy+H*.2-46*z-b,4*z,24*z);}RMK.put(x,c,X,gy+H*.2+8-b,z,{ay:1});}}
@@ -8037,7 +8056,7 @@ const epBadge=(G,dest)=>epDueAt(G,dest)?`<span class="ep-badge">📜 有故事�
 /* ---------- hooks into the chapter ---------- */
 if(typeof REGION!=="undefined"&&!REGION.__ep){REGION.__ep=1;
   /* local trips: the chapter takes the first night (or comes straight after the bout on a quick trip) */
-  const n0=REGION.night;REGION.night=function(T,P,n,done){if(n===1&&!T.epSeen){ /* v1.91.481: belt trips run a waiting chapter too — chapters no longer wait for the belt */const e=epDueAt(G,T.dest);if(e){T.epSeen=1;epRun(G,T,e,ROAD_DEST[T.dest].r,()=>n0.call(this,T,P,n,done));return;}}return n0.call(this,T,P,n,done);};
+  const n0=REGION.night;REGION.night=function(T,P,n,done){if(n===1&&!T.epSeen){ /* v1.91.481: belt trips run a waiting chapter too — chapters no longer wait for the belt */const e=epDueAt(G,T.dest);if(e){T.epSeen=1;epRun(G,T,e,ROAD_DEST[T.dest].r,()=>this.night(T,P,n,done));return;}}return n0.call(this,T,P,n,done);};
   const t0=REGION.trip;REGION.trip=function(b,done){const R=G.region,T=R&&R.trip&&R.trip.bid===b.id?{...R.trip}:null;
     if(T&&T.local&&T.quick&&this.canQuick(G,T.dest)){const e=epDueAt(G,T.dest);if(e){return t0.call(this,b,()=>epRun(G,T,e,ROAD_DEST[T.dest].r,done));}}
     return t0.call(this,b,done);};
@@ -11193,4 +11212,28 @@ const RGLV={
  alicia:{price:{g:["h|价格只有我演唱会门票的十分之一，还能穿更久"]},size:{g:["h|我穿M，转一圈给你们看……舞台习惯，不好意思，转了三圈"]},order:{g:["h|Thank you! ……这句不是照稿念的"]},bargain:{g:["h|不能便宜，不过卖满一百件我就现场唱一段"]},fan:{g:["s|这个名字……你在华富里演唱会坐第一排对吧？我记得你的灯牌"]},food:{g:["h|赛前吃海南鸡饭，赛后吃两盘海南鸡饭。No regrets."]},loss:{g:["d|真的输了，不是剧本……下次来看我改写结局吧"]},love:{g:["s|以前团队让我回答“粉丝就是我的恋人”……今天他们不在，下一题！"]},pet:{g:["h|猫来了……正好挡住我，它比我还懂镜头"]},kid:{g:["h|让孩子来吧！这里没人问长相，只问会不会踢"]}},
  chaba:{price:{g:["h|……看牌子上的价。……牌子查芭钉的，很正"]},size:{g:["h|……尺码都有。……不合身，查芭改"]},order:{g:["h|……谢谢。……（包裹绑得太紧，直播间都安静了）……不会散"]},bargain:{g:["h|……不能便宜。……送一颗螺母，好货"]},fan:{g:["s|……看到名字了。……记得。……谢谢，两次"]},food:{g:["h|……酸咖喱。……辣。……丹师傅吃完半天没说话"]},loss:{g:["d|……输了。……修好了"]},love:{g:["s|……（看了眼镜头后面，又转回来）……衣服很好，买吧"]},pet:{g:["h|……猫睡在工具箱里。……不敢拿扳手"]},kid:{g:["h|……可以来。……查芭做了小靶子，刚好小孩高"]}}};
 if(typeof LIVE_VOICE!=="undefined")for(const id in RGLV)if(LIVE_VOICE[id]){const r=LIVE_VOICE[id].r=LIVE_VOICE[id].r||{};for(const k in RGLV[id]){const q=r[k]=r[k]||{};q.g=[...(q.g||[]),...RGLV[id][k].g];}}
+
+/* v1.91.633 (Man, 2 Jan: a game closed on the way should go on with the rest of the trip).
+   G.region.mid = how far the trip got: st undefined (still driving; the trip stays booked and can leave again) · "bout" (arrived, the bout not over) · "night" (night n at the hotel) · "home" · "quick" (a quick trip, only a waiting chapter left).
+   It is written and saved at the start of each of those steps, so what is opened again is always a whole step, never half of one. */
+Object.assign(REGION,{
+  midAt(st,o){const M=G&&G.region&&G.region.mid;if(!M||this.live!==G)return;Object.assign(M,JSON.parse(JSON.stringify(o)),{st,wm:{...(G.region.warm||{})}});save();},
+  midDue(G){const M=G&&G.region&&G.region.mid;return !!M&&this.live!==G&&M.now===gameWeek(G);},
+  resume(){const R=G.region,M=R.mid,T=M.T,P=M.P,D=T&&ROAD_DEST[T.dest];if(!M.st||!D||!P||!M.b||!G.F[M.b.a]){delete R.mid;save();render();return;}
+    this.css();this.live=G;window.__rgHotelR=D.r;UI.tab="home";if(!R.trip&&M.trip)R.trip={...M.trip}; /* opening the save settles the bout and lets the trip go; the party is still needed */
+    /* an evening's story that was cut off is told from its start again */
+    const sd=(R.side||{})[D.r],fk=R.folk;if(sd&&!sd.won&&!T.sideSeen&&sd.triedAbs===T.abs)delete sd.triedAbs;if(fk&&fk.tried&&!(fk.won||{})[D.r]&&!T.folkSeen&&fk.tried[D.r]===T.abs)delete fk.tried[D.r];if(M.wm)R.warm={...M.wm};
+    const end=()=>this.leaveEnd(G,M.id,M.now,M.inj||{},M.n0||0),after=()=>T.series?this.afterBout(T,P,end):T.qk?this.quickEnd(T,P,()=>this.midEp(T,end)):this.night(T,P,1,end);
+    const bk=M.st==="bout"?(G.bookings||[]).find(x=>x.id===M.b.id&&!x.fought):null,bg=T.series?"rg_"+RG_CH[D.r].ring:this.hotelBg[D.r];
+    const go=()=>{if(M.st==="home"){this.home(T,end);return;}if(M.st==="quick"){this.midEp(T,end);return;}if(M.st==="night"){this.night(T,P,M.n||1,end);return;}
+      if(!bk){if(T.local){this.localRun(M.b,T,after,1);return;}if(T.series&&!R.just)this.flush(G);after();return;}
+      if(T.series){playScene(this.preBout(D.r,bk),()=>openFight2(bk,after),{bg,look:"fight"});return;}
+      const ring=()=>this.boutRun(bk,T,after);if(T.qk||T.local&&(bk.region.lr||1)>1)ring();else this.hotel(bk,T,ring,M.hs?1:0);};
+    if(T.qk){go();return;}
+    let home=0;playScene([{n:"nar",t:`去${D.name}的旅程还没结束，全营的人还在那里等着`,...(bk?{}:{choice:[{t:"从那里继续 ▸",pic:"ic_wheel",hot:1,wd:1},{t:"直接回拳馆",pic:"ic_bed",wd:1,fx:()=>{home=1;}}]})}],()=>{if(home)this.home(T,end);else go();},{bg,look:"casual"});},
+  /* the chapter that was waiting after a quick local trip */
+  midEp(T,end){const e=T.local&&typeof epDueAt==="function"?epDueAt(G,T.dest):null;if(e)epRun(G,T,e,ROAD_DEST[T.dest].r,end);else end();}});
+function midTick(){if(typeof G==="undefined"||!G||!REGION.midDue(G)||document.visibilityState!=="visible"||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||typeof onStage==="function"&&onStage())return;
+  try{REGION.resume();}catch(e){console.error(e);if(G.region)delete G.region.mid;REGION.live=null;UI.scene=null;save();render();}}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(midTick,500);
 

@@ -128,7 +128,7 @@ const MGA={
  /* ---------- tug of war ---------- */
  tug(S,now){const cv=document.getElementById("tgcv"),st=cv&&RMK.stage(cv,360,200);if(!st)return;const {x,W,H}=st,dt=Math.min(.05,S.pn?(now-S.pn)/1000:.016),t=now/1000,calm=RMK.calm();S.pn=now;x.save();RMK.cam(S,x,W,H,now);
   if(!S.tm)S.tm=["me","tiger"].map(k=>{try{return spSquad(k).slice(0,4);}catch(e){return [];}});
-  const im=img("bg_sportsday.webp"),gy=H*.5;if(im.complete&&im.naturalWidth){const r=Math.max(W/1280,(H*1.02)/720),w=W/r,h=H/r;x.save();x.imageSmoothingEnabled=true;x.drawImage(im,(1280-w)*.45,Math.max(0,(720-h)*.55),w,h,0,0,W,H);x.restore();}else RMK.grad(x,0,0,W,H,"#8fc8f0","#6aa84a");
+  const im=img("bg_sportsday.webp"),gy=H*.5;if(im.complete&&im.naturalWidth){const iw=im.naturalWidth,ih=im.naturalHeight,r=Math.max(W/iw,(H*1.02)/ih),w=W/r,h=H/r;x.save();x.imageSmoothingEnabled=true;x.drawImage(im,(iw-w)*.45,Math.max(0,(ih-h)*.55),w,h,0,0,W,H);x.restore();}else RMK.grad(x,0,0,W,H,"#8fc8f0","#6aa84a");
   RMK.grad(x,0,gy,W,H-gy,"rgba(20,40,10,0)","rgba(20,40,10,.28)");
   const wd=W>H*1.5,n=wd?4:3,sh=Math.min(H*.56,W*(wd?.25:.35),170),fy=H-Math.max(12,H*(H>W?.2:.1)),gap=Math.min(sh*.5,(W/2-sh*.24)/(n+.85)),pv=S.vis==null?0:S.vis;S.vis=pv+(Math.max(-1,Math.min(1,S.p))-pv)*Math.min(1,dt*9);const mv=Math.min(W*.2,gap*1.7),off=-S.vis*mv,cx=W/2-off*.6/* the camera goes along with the rope, so nobody is pulled out of the picture */,hv=Math.max(0,1-(now-(S.hv||-9e3))/420),ot=Math.max(0,Math.sin(t*1.7))*.5;
   /* centre line and the two marks to reach */

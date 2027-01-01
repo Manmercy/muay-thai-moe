@@ -705,6 +705,19 @@ const RG_ODD={
    {t:"{g} tried ordering in the southern dialect. The vendor answered at such length that {g} ended up with three plates of rice.",fx:"none"}]};
 const RG_ODD_FX={tired:["nobody slept much · fatigue +4",G=>{for(const f of roadRiders(G))f.fatigue=Math.min(100,(f.fatigue||0)+4);}],exp:["accidental training · experience +3",G=>{for(const f of roadRiders(G))f.exp=(f.exp||0)+3;}],
   morale:["the whole camp's in a good mood · morale +3",G=>{for(const f of roadRiders(G))f.morale=Math.min(100,(f.morale||0)+3);}],none:[null,()=>{}]};
+/* v1.91.633 (Man: the same hotel and car-park lines come round too often): four of each, in turn */
+const RG_VARL={
+ inn:[(D,me)=>`Checked into a hotel in ${D.name}. Everyone drops their bags. ${me.name} sits at the end of the bed, quietly wrapping her hands`,
+   (D,me)=>`At the hotel in ${D.name}. Bags fill the lobby. ${me.name} asks for the room key before anyone else and goes up to stretch in silence`,
+   (D,me)=>`In ${D.name}, a hotel porter helps with the glove bags and asks who is fighting tonight. Everyone points at ${me.name}`,
+   (D,me)=>`The hotel room in ${D.name} smells of fresh sheets. ${me.name} takes the bed by the window and sets her gloves beside the pillow`],
+ rest:["Everyone naps until they feel better · Fatigue −10","Curtains shut, air-con on, three alarms set. Nobody hears a single one · Fatigue −10",
+   "A row of feet in warm water. Two sentences in, they are asleep in their chairs · Fatigue −10","Everyone lies in a corner with a phone. Ten minutes later there is only snoring · Fatigue −10"],
+ pad:["Pad work under the parking-lot lights until the hotel guard comes to watch · EXP +6","Footwork along the parking lines. Step on a line, do push-ups · EXP +6",
+   "Pad work beside the van, so loud that guests on the second floor open their windows to cheer · EXP +6","Jump rope under a single lamp. The hotel cat watches the whole round · EXP +6"],
+ bed:["Everyone goes to bed and wakes up fresh · Fatigue −10","Lights out at ten. In the morning the smell of rice porridge beats the alarm · Fatigue −10",
+   "Out the moment they hit the pillow. Nobody wakes up sore · Fatigue −10","Light rain all night. They sleep so well they nearly miss the van · Fatigue −10"]};
+const rgVarI=(G,k)=>((G.region.vl||{})[k]||0)%RG_VARL[k].length,rgVar=(G,k)=>RG_VARL[k][rgVarI(G,k)],rgVarGo=(G,k)=>{const V=G.region.vl=G.region.vl||{};V[k]=(rgVarI(G,k)+1)%RG_VARL[k].length;};
 const RG_CID={north:"baibua",isan:"tabtim",central:"alicia",south:"chaba"};
 const RG_CID0={...RG_CID}; /* v1.91.30: the four first champions — fixed, even when a later edition crowns someone new */
 const rgIn=(G,id)=>!!(G.F[id]&&G.F[id].camp==="player");
@@ -2337,13 +2350,15 @@ const REGION={
   canLeave(G){const T=G.region&&G.region.trip,f=T&&G.F[T.fid];if(!T||!f)return false;if(T.abs===gameWeek(G))return !f.injury;return !this.stayWhy(G)&&this.riders(G,G.week).some(x=>x.id===T.fid);},
   /* v1.91.612 (Man): the car leaves the moment the button is pressed — drive, hotel, bout, night, home — and the camp is back in the same week with everything else still to do */
   leave(G,r){const R=G.region,T=r?null:R&&R.trip,b=r?this.finDay(G,r):T&&(G.bookings||[]).find(x=>x.id===T.bid);if(!b||UI.scene||UI.fight||UI.montage||!r&&!this.canLeave(G))return false;
-    const now=gameWeek(G);b.pst=1;/* no fight poster over the road */if(T){b.week=T.wk=G.week;T.abs=now;T.season=G.season||1;}const inj={},n0=(G.log=G.log||[]).length;for(const f of roster(G))inj[f.id]=f.injury||0;UI.modal=null;UI.tab="home";save();render();
-    this.trip(b,()=>{G.bookings=G.bookings.filter(x=>x.id!==b.id&&!String(x.id).startsWith(b.id+"_r"));this.flush(G);if(R.trip&&R.trip.bid===b.id)R.trip=null;R.nextTripAbs=Math.max(R.nextTripAbs||0,now+RG_TRIP_GAP);
+    const now=gameWeek(G);b.pst=1;/* no fight poster over the road */if(T){b.week=T.wk=G.week;T.abs=now;T.season=G.season||1;}const inj={},n0=(G.log=G.log||[]).length;for(const f of roster(G))inj[f.id]=f.injury||0;UI.modal=null;UI.tab="home";
+    R.mid={now,n0,inj,id:b.id,b:{...b},trip:R.trip&&R.trip.bid===b.id?{...R.trip}:null};this.live=G;save();render(); /* v1.91.633: how far the trip got, so a game closed on the way goes on from there (src/triprs.js) */
+    this.trip(b,()=>this.leaveEnd(G,b.id,now,inj,n0));return true;},
+  leaveEnd(G,id,now,inj,n0){const R=G.region;delete R.mid;this.live=null;G.bookings=G.bookings.filter(x=>x.id!==id&&!String(x.id).startsWith(id+"_r"));this.flush(G);if(R.trip&&R.trip.bid===id)R.trip=null;R.nextTripAbs=Math.max(R.nextTripAbs||0,now+RG_TRIP_GAP);
       for(const f of roster(G))if((f.injury||0)>(inj[f.id]||0))f.injury++; /* the end of this week takes one off: she still misses as many weeks as before */
       R.tlog={w:now,l:G.log.slice(n0)}; /* training starts a new log; the report gets these lines back */
       save();playHonorQueue(()=>{try{if(typeof cardCheck==="function"){const c=cardCheck(G);if(c.length)G.cardPend=(G.cardPend||[]).concat(c);}}catch(e){}
         if((G.levelUps||[]).length){const ids=[...new Set(G.levelUps)];G.levelUps=[];AU.sfx("level");setTimeout(()=>toast(`LEVEL UP! ${ids.filter(id=>G.F[id]).map(id=>`${G.F[id].name} Lv.${G.F[id].lvl}`).join(" · ")}`),500);}
-        UI.tab="home";if(!UI.modal&&(G.cardPend||[]).length&&(typeof featOn!=="function"||featOn("cards"))){AU.sfx&&AU.sfx("level");UI.modal={type:"cardnew"};}save();render();});});return true;},
+        UI.tab="home";if(!UI.modal&&(G.cardPend||[]).length&&(typeof featOn!=="function"||featOn("cards"))){AU.sfx&&AU.sfx("level");UI.modal={type:"cardnew"};}save();render();});},
   /* a championship bout is booked within a week of this one (the camp needs its rest week either side) */
   nearSeries(G,abs,skip){return RG_ORDER.some(r=>{const c=G.region.champ[r];return r!==skip&&c&&c.next&&c.next.abs===abs;});},
   riders(G,wk){return roster(G).filter(f=>!f.injury&&!G.bookings.some(b=>b.week===wk&&(b.a===f.id||b.b===f.id)));},
@@ -2401,7 +2416,7 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
       const gap=now-R.meetT[cid];
       if(gap>=3&&!R.miss[cid]){R.miss[cid]=1;rgSay(G,r,`A letter from ${RG[r].champ}`,RG_MISS[r]);}
       if(gap>=4){const pk=(R.meetPk||{})[cid]||m[cid],fl=RG_FLOOR.find(t=>pk>=t)||0;if(m[cid]>fl)m[cid]=Math.max(fl,Math.round((m[cid]-.25)*100)/100);}}},
-  weekly(G){const R=G.region;rgApply(G);this.lbWeek(G);this.flush(G);this.legendMail(G);this.seriesWeekly(G);this.fade(G);this.letters(G);this.finalWeekly(G);this.joinWeekly(G);this.joinPerks(G);this.loopWeekly(G);const T=R.trip;
+  weekly(G){const R=G.region;delete R.mid;rgApply(G);this.lbWeek(G);this.flush(G);this.legendMail(G);this.seriesWeekly(G);this.fade(G);this.letters(G);this.finalWeekly(G);this.joinWeekly(G);this.joinPerks(G);this.loopWeekly(G);const T=R.trip;
     /* a trip whose bout vanished (the week went by, the booking was dropped) is let go */
     if(T&&gameWeek(G)>T.abs&&!G.bookings.some(b=>b.id===T.bid)){(R.gc=R.gc||[]).push(T.opp);R.trip=null;R.nextTripAbs=Math.max(R.nextTripAbs||0,T.abs+RG_TRIP_GAP);}
     const keep=new Set(G.bookings.map(b=>b.b));R.gc=(R.gc||[]).filter(id=>{if(keep.has(id))return true;if(G.F[id]&&(G.F[id].rg||G.F[id].rgLocal))delete G.F[id];return false;});},
@@ -2415,8 +2430,8 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
     const f=baseFighter(id,mkNPC(id,nm,"X",Math.min(18,Math.round(T-2)),rng,Math.floor(rng()*9)));liftOpponent(f,T,20);
     f.camp="quest";f.div="X";f.rgLocal=1;f.lvl=rgEarly(G,this.beltTotal(G))?rgBeltLv(G,this.beltTotal(G))-3+k:Math.max(1,(me.lvl||1)-2+k);f.fatigue=0;f.morale=70;G.F[id]=f;syncFighterAges(G);return id;},
   localPurse(G,k){const w=Math.round(2500*k*(1+Math.min(G.rep||0,50)/100)/100)*100;return {win:w,lose:500};},
-  localRun(b,T,cb){const D=ROAD_DEST[T.dest],k=(b.region&&b.region.lr)||1,RND=["first round","Semifinal","Final"];
-    openFight(b,()=>{const R=G.region,L=R.lastRes,res=L&&L.bid===b.id?L.res:null,me=G.F[b.a],bg=b.bg?b.bg.replace(/\.webp$/,"").replace(/^bg_/,""):"camp";
+  localRun(b,T,cb,after){const D=ROAD_DEST[T.dest],k=(b.region&&b.region.lr)||1,RND=["first round","Semifinal","Final"];if(!after)this.midAt("bout",{b});
+    (after?f=>f():f=>openFight(b,f))(()=>{const R=G.region,L=R.lastRes,res=L&&L.bid===b.id?L.res:null,me=G.F[b.a],bg=b.bg?b.bg.replace(/\.webp$/,"").replace(/^bg_/,""):"camp";
       if(res==="W"&&k<3&&me&&!(me.injury>0)){const opp=this.localOpp(G,T.dest,me,T.abs,k+1),pay=this.localPurse(G,k+1),b2={...b,id:`${b.id}_r${k+1}`,b:opp,win:pay.win,lose:pay.lose,region:{...b.region,lr:k+1}};G.bookings.push(b2);save();
         playScene([{n:"nar",t:`Win ${RND[k-1]}! The ring announcer of ${D.name} announces ${me.name} into the ${RND[k]}`},{n:"nar",t:`Fifteen minutes' rest. Next up: ${G.F[opp].name} ${k===1?"also won the first round":"tonight's favourite"} · purse this round ${fmt(pay.win)}`}],()=>this.localRun(b2,T,cb),{bg,look:"fight"});return;}
       const champ=res==="W"&&k===3;
@@ -2428,12 +2443,14 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
     if(!T||!ROAD_DEST[dest]||typeof ROAD==="undefined"){openFight(b,done);return;}
     this.css();const P=roadPlan(G,dest,T.car||null,T.abs);
     /* v1.91.50 (playtest): a quick trip to a region you know — no drive, no hotel menu, no shop; the nights are rest */
-    const fight=(cb)=>T.local?this.localRun(b,T,cb):typeof rfBout==="function"?rfBout(b,T,cb):openFight(b,cb); /* v1.91.533: the province champion walks in with her own habit */
-    if(T.quick&&this.canQuick(G,dest)){this.arrive(G,T,P,null);fight(()=>{const n=P.nights||0;if(n){for(const f of roadRiders(G))f.fatigue=Math.max(0,(f.fatigue||0)-10*n);}
-      try{if(RMU.T(AU.mode))AU.startMusic("hub");}catch(e){}G.log=G.log||[];G.log.push(`Back at camp from ${ROAD_DEST[dest].name}${n?` · rested at the hotel ${n} night(s), fatigue −${10*n}`:""}`);save();done();});return;}
-    ROAD.open(dest,{paid:true,plan:P,onArrive:(P2,front)=>{this.arrive(G,T,P2||P,front);window.__rgHotelR=ROAD_DEST[dest].r;const D1=typeof demoFirst==="function"&&demoFirst(),bout=()=>fight(()=>this.night(T,P2||P,1,done)),go=D1?()=>{demoBell(dest);bout();}:()=>this.hotel(b,T,bout),A=this.firstArrive(G,ROAD_DEST[dest].r,dest),Bp=this.provArrive(G,dest,!!A);T.fa=A?1:0;
+    const fight=(cb)=>this.boutRun(b,T,cb);
+    if(T.quick&&this.canQuick(G,dest)){this.arrive(G,T,P,null);T.qk=1;this.midAt("bout",{T,P,b});fight(()=>this.quickEnd(T,P,done));return;}
+    ROAD.open(dest,{paid:true,plan:P,onArrive:(P2,front)=>{this.arrive(G,T,P2||P,front);window.__rgHotelR=ROAD_DEST[dest].r;const D1=typeof demoFirst==="function"&&demoFirst(),bout=()=>fight(()=>this.night(T,P2||P,1,done)),go=D1?()=>{demoBell(dest);this.midAt("bout",{T,P:P2||P,b});bout();}:()=>{this.midAt("bout",{T,P:P2||P,b});this.hotel(b,T,bout);},A=this.firstArrive(G,ROAD_DEST[dest].r,dest),Bp=this.provArrive(G,dest,!!A);T.fa=A?1:0;
       const goB=()=>Bp?playScene(Bp,go,{bg:RG_RBG[ROAD_DEST[dest].r],look:"casual"}):go();
       if(A){playScene(A,goB,{bg:"gas_station",look:"casual"});}else goB();}});},
+  boutRun(b,T,cb){if(T.local)this.localRun(b,T,cb);else if(typeof rfBout==="function")rfBout(b,T,cb);else openFight(b,cb);}, /* v1.91.533: the province champion walks in with her own habit */
+  quickEnd(T,P,done){const dest=T.dest,n=P.nights||0;if(n){for(const f of roadRiders(G))f.fatigue=Math.max(0,(f.fatigue||0)-10*n);}
+      try{if(RMU.T(AU.mode))AU.startMusic("hub");}catch(e){}G.log=G.log||[];G.log.push(`Back at camp from ${ROAD_DEST[dest].name}${n?` · rested at the hotel ${n} night(s), fatigue −${10*n}`:""}`);this.midAt("quick",{T});save();done();},
   /* v1.91.121 (Man): off-schedule fight — the call, the choice to go, then bout after bout */
   sideRun(T,X,done){const R=G.region,r=ROAD_DEST[T.dest].r,S=R.side[r];S.triedAbs=T.abs;rgTouch(G,X.cid);
     const D0=ROAD_DEST[T.dest],re=S.went&&X.re?X.re(G,D0):null; /* v1.91.620: a second try is not a first meeting — a short way in of its own */
@@ -2460,9 +2477,10 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
   provArrive(G,dest,after){const R=G.region,D=ROAD_DEST[dest];if(!R||!D||!RG_PROV[dest])return null;R.provMet=R.provMet||{};if(R.provMet[dest])return null;
     const cid=RG_CID[D.r];if(R.joined&&R.joined[cid])return null;R.provMet[dest]=1;rgTouch(G,cid);const S=RG_PROV[dest](G,D);if(!after&&typeof demoFirst==="function"&&demoFirst())return S.meet;/* demo.js */return after?S.body:[...S.meet,...S.body];},
   /* v1.91.76 (Man): drive → hotel → "head for the ring" → the bout */
-  hotel(b,T,go,again){const D=ROAD_DEST[T.dest],me=G.F[b.a],op=G.F[b.b];if(!me||!op){go();return;}T.planB=!T.local&&op.a&&G.bookings.some(x=>x.id===b.id)?1:0;/* v1.91.582 (Man: "there should be a way to watch the tape and set the plan before the bout"): a trip that leaves the same week never passed the Fights page */
+  hotel(b,T,go,again){const D=ROAD_DEST[T.dest],me=G.F[b.a],op=G.F[b.b];if(!me||!op){go();return;}if(again)this.midAt("bout",{T,hs:1});T.planB=!T.local&&op.a&&G.bookings.some(x=>x.id===b.id)?1:0;/* v1.91.582 (Man: "there should be a way to watch the tape and set the plan before the bout"): a trip that leaves the same week never passed the Fights page */
     const girls=roadRiders(G).filter(f=>CANON_IDS.includes(f.id)).sort((a,b2)=>(b2.bond||0)-(a.bond||0)),menu=this.hotelMenu(T,D,girls,1,true);
-    const intro=again?[]:[{n:"nar",t:`Checked into a hotel in ${D.name}. Everyone drops their bags. ${me.name} sits at the end of the bed, quietly wrapping her hands`},...(typeof rlArrive==="function"?rlArrive(G,T,girls):[]),
+    const inn=again?null:rgVar(G,"inn")(D,me);if(inn)rgVarGo(G,"inn");
+    const intro=again?[]:[{n:"nar",t:inn},...(typeof rlArrive==="function"?rlArrive(G,T,girls):[]),
       T.local?{n:"nar",t:`This trip is a holiday, but tonight the local ring of ${D.name} runs a knockout of eight locals — win three in a row and you're champion of the night. ${me.name} is already signed up`}:
       roadCoachIn(G)?{n:"coach",t:`Tonight ${op.name}, the province champion, fights in front of her home crowd tonight. Don't let the cheering rattle you.`}:{n:"nar",t:`Tonight ${op.name}, the province champion, fights in front of her home crowd tonight. Kru Daeng calls briefly: don't let the cheering rattle you.`}];
     playScene([...intro,{n:"nar",show:[],t:again?"The bout is still a while away. What next?":"There's still time before the bout. What now?",choice:menu}],()=>{save();
@@ -2477,7 +2495,7 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
     if(front&&G.F[front]){add(G,front,"bond",1);G.F[front].morale=Math.min(100,(G.F[front].morale||0)+2);}
     G.log=G.log||[];G.log.push(`The whole camp arrives in ${ROAD_DEST[T.dest].name} · fatigue +${fat}`);},
   /* night n of the trip. Far trips stay over (1–2 nights); a day trip may stay one extra night if you pay for the rooms */
-  night(T,P,n,done){const D=ROAD_DEST[T.dest],r=D.r,nights=P.nights||0;
+  night(T,P,n,done){const D=ROAD_DEST[T.dest],r=D.r,nights=P.nights||0;this.midAt("night",{T,P,n});
     if(T.won==null){const L=G.region&&G.region.lastRes;T.won=L&&L.res==="W"&&(!T.bid||!L.bid||L.bid===T.bid)?1:0;}
     /* after the cup: the champion's private night takes the place of the first hotel night (even on a day trip) */
     if(T.cupNight&&n===1){playScene(RG_CH[r].night(G,T),()=>{T.cupNight=0;this.night(T,P,2,done);},{bg:RG_CH[r].nightBg,look:"casual"});return;}
@@ -2524,19 +2542,20 @@ Pick your fighter under Fights › Four Regions Championship`+((t=>t?`\n\n(${t})
       ...(outs.length>1?[did.out?{t:did.out===1?"The whole team went out":`Went out with ${did.out}`,pic:"ic_team",dn:1}:{t:`Go out around ${D.name} ▸`,pic:"ic_team",then:[{n:"nar",t:"Who do you ask out?",choice:outs}]}]:[]),
       did.ch?{t:`Went out with ${C.champ}`,pim:rgFace(G,r),dn:1}:{t:`Go out with ${C.champ} (champion of ${C.name})`,pim:rgFace(G,r),fx:G2=>{did.ch=1;rgMeet(G2,cid,3);this.dateMark(G2,cid,T.dest);},
         then:[...this.dateLines(cid,D,T.dest),...rgJealStep(G,C.champ,3)]},
-      ...(pre?[did.rest?{t:"Rested",pic:"ic_bed",dn:1}:{t:"Rest at the hotel (fatigue −10)",pic:"ic_bed",fx:G2=>{did.rest=1;for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:"Everyone naps until they feel better · Fatigue −10"}]}]:[]),
-      ...(pre?[]:[did.pad?{t:"Light training done",pic:"ic_glove",dn:1}:{t:"Light training in the hotel parking lot",pic:"ic_glove",fx:G2=>{did.pad=1;for(const f of roadRiders(G2)){f.exp=(f.exp||0)+6;f.fatigue=Math.min(100,(f.fatigue||0)+2);}},then:[{n:"nar",t:"Pad work under the parking-lot lights until the hotel guard comes to watch · EXP +6"}]}]),
-      {t:`Buy souvenirs ${D.name} (takes no time)`,pic:"ic_bag",fx:()=>{T.goShop=1;}},
+      ...(pre?[did.rest?{t:"Rested",pic:"ic_bed",dn:1}:{t:"Rest at the hotel (fatigue −10)",pic:"ic_bed",fx:G2=>{did.rest=1;rgVarGo(G2,"rest");for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:rgVar(G,"rest")}]}]:[]),
+      ...(pre?[]:[did.pad?{t:"Light training done",pic:"ic_glove",dn:1}:{t:"Light training in the hotel parking lot",pic:"ic_glove",fx:G2=>{did.pad=1;rgVarGo(G2,"pad");for(const f of roadRiders(G2)){f.exp=(f.exp||0)+6;f.fatigue=Math.min(100,(f.fatigue||0)+2);}},then:[{n:"nar",t:rgVar(G,"pad")}]}]),
+      ...(L=>!L.length?[]:L.every(k=>(T.sold||{})[k])?[{t:"All souvenirs bought",pic:"ic_bag",dn:1}]:[{t:`Buy souvenirs ${D.name} (takes no time)`,pic:"ic_bag",fx:()=>{T.goShop=1;}}])(this.shopL(T)),
       ...(pre&&T.planB?[{t:T.planSet?"Change tonight's fight plan":"Watch the tape, then set the fight plan",pic:"ic_book",wd:1,fx:()=>{T.goPlan=1;}}]:[]),
       ...(pre?[{t:"Straight to the ring ▸",pic:"ic_ring",wd:1,hot:1,fx:()=>{T.goRing=1;}}]
-        :[{t:"Go to bed ▸ (Fatigue −10)",pic:"ic_bed",wd:1,hot:1,fx:G2=>{T.sleep=1;for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:"Everyone goes to bed and wakes up fresh · Fatigue −10"}]}])];},
-  home(T,done){window.__rgHotelR=null;const R=G.region;try{svTrip(G,T);}catch(e){}R.shopSeen=R.shopSeen||{};if(!T.shopDone){T.shopDone=1;if(!R.shopSeen[T.dest]){R.shopSeen[T.dest]=1;this.shop(T,()=>this.home(T,done),1);return;}} /* v1.91.166 (Man): the roadside shop stop only the first time per province — the hotel shop stays open every trip */try{if(RMU.T(AU.mode))AU.startMusic("hub");}catch(e){}G.log=G.log||[];G.log.push(`Back at camp from ${ROAD_DEST[T.dest].name}`);save();done();},
+        :[{t:"Go to bed ▸ (Fatigue −10)",pic:"ic_bed",wd:1,hot:1,fx:G2=>{T.sleep=1;rgVarGo(G2,"bed");for(const f of roadRiders(G2))f.fatigue=Math.max(0,(f.fatigue||0)-10);},then:[{n:"nar",t:rgVar(G,"bed")}]}])];},
+  home(T,done){window.__rgHotelR=null;this.midAt("home",{T});const R=G.region;try{svTrip(G,T);}catch(e){}R.shopSeen=R.shopSeen||{};if(!T.shopDone){T.shopDone=1;if(!R.shopSeen[T.dest]){R.shopSeen[T.dest]=1;this.shop(T,()=>this.home(T,done),1);return;}} /* v1.91.166 (Man): the roadside shop stop only the first time per province — the hotel shop stays open every trip */try{if(RMU.T(AU.mode))AU.startMusic("hub");}catch(e){}G.log=G.log||[];G.log.push(`Back at camp from ${ROAD_DEST[T.dest].name}`);save();done();},
   /* v1.89.23: the souvenir shop on the way out of town — the only place regional souvenirs are sold; keep buying until you get back on the bus */
   shopIntro:{north:"On the way home the bus stops at a roadside souvenir shop. Paper umbrellas hang in rows; fine handwoven cloth lies folded on a wooden table.",
     isan:"On the way out of town the bus stops at the provincial silk centre. Triangle pillows are piled like a mountain; Praewa silk hangs behind glass.",
     central:"Before heading home the bus stops at a roadside Thai crafts shop. Khon masks stare down from the walls; Benjarong cups line the shelves.",
     south:"On the way out of town the bus stops at a seaside souvenir shop. Shadow puppets glow in the shopfront; pearls sit in a glass case."},
-  shop(T,next,first,hotel){const r=ROAD_DEST[T.dest].r,L=SOUV_IDS.filter(k=>GIFTS[k].souv===r&&(!GIFTS[k].pv||GIFTS[k].pv===T.dest)).sort((a,b)=>(GIFTS[b].pv?1:0)-(GIFTS[a].pv?1:0));if(!L.length){next();return;}
+  shopL(T){const r=ROAD_DEST[T.dest].r;return SOUV_IDS.filter(k=>GIFTS[k].souv===r&&(!GIFTS[k].pv||GIFTS[k].pv===T.dest)).sort((a,b)=>(GIFTS[b].pv?1:0)-(GIFTS[a].pv?1:0));},
+  shop(T,next,first,hotel){const r=ROAD_DEST[T.dest].r,L=this.shopL(T);if(!L.length){next();return;}
     G.souv=G.souv||{};const st={},sold=T.sold=T.sold||{};
     const choice=[...L.map(k=>({t:sold[k]?`${GIFTS[k].name} (${"Bought"})`:`${GIFTS[k].name} (${fmt(GIFTS[k].price)}${G.souv[k]?` · own ${G.souv[k]}`:""})`,dn:sold[k]?1:0,pic:RTi["sv_"+k]?"sv_"+k:"ic_bag",
         fx:G2=>{if(G2.cash<GIFTS[k].price){st.no=1;return;}G2.cash-=GIFTS[k].price;G2.souv=G2.souv||{};G2.souv[k]=(G2.souv[k]||0)+1;sold[k]=1;st.got=k;}})),
@@ -2635,7 +2654,7 @@ ${RG[r].champ}, the new champion of ${RG[r].name} is open to a title challenge a
   seriesTrip(b,done){const r=b.region.r,c=G.region.champ[r],dest=RG[r].fin;
     if(!c||!ROAD_DEST[dest]||typeof ROAD==="undefined"){openFight(b,done);return;}
     this.css();const abs=c.next?c.next.abs:gameWeek(G),P=roadPlan(G,dest,null,abs),T={abs,dest,fid:b.a,series:1,bid:b.id};P.help=0;P.fame=0;P.total=P.gross;/* the sponsor pays the whole bill here */G.region.just=null;
-    ROAD.open(dest,{paid:true,sponsor:true,plan:P,onArrive:(P2,front)=>{const PP=P2||P;this.arrive(G,T,PP,front);
+    ROAD.open(dest,{paid:true,sponsor:true,plan:P,onArrive:(P2,front)=>{const PP=P2||P;this.arrive(G,T,PP,front);this.midAt("bout",{T,P:PP,b});
       playScene(this.preBout(r,b),()=>openFight2(b,()=>this.afterBout(T,PP,done)),{bg:"rg_"+RG_CH[r].ring,look:"fight"});}});},
   preBout(r,b){const c=G.region.champ[r],H=RG_CH[r],cid=this.champId[r],me=G.F[b.a],n=b.region.series,sc=`${c.w}-${c.l}`;
     const t=c.tries||0,head={n:"nar",t:`${H.venue} · ${RG_TITLE[r]} bout ${n}${n>1?` · score ${me.name} ${sc} ${RG[r].champ}`:""}${t?` · rematch no. ${t}`:""}`};
@@ -6915,7 +6934,7 @@ const RG_RKT={st:null,MARK:240,NS(){return 3+Math.floor(mgK()/2);},PX:5,mk(){ret
   for(let i=0;i<16;i++){const m=70+i*24,y=Y(m);if(y<-60||y>H+60)continue;if(i%3===2){for(let j=0;j<3;j++)RMK.put(x,sky,(W*(.1+.31*j)+i*37+Math.sin(t+i+j)*10)%W,y+j*22,2);}else RMK.put(x,cl,((i*173)%W+Math.sin(t*.3+i)*14),y,wide?3.4:2.4,{a:.62,f:i%2});}
   /* ground: the fair, the crowd, the launch frame */
   const moon=()=>{const mx=W*(wide?.8:.78),my=80+cam*.05,m=RMK.pix("moon",40,40,q=>{q.fillStyle="#fff3cf";q.beginPath();q.arc(20,20,17,0,7);q.fill();q.fillStyle="#e6d3a4";[[12,14,5],[25,24,6],[22,10,3],[13,27,3]].forEach(a=>{q.beginPath();q.arc(a[0],a[1],a[2],0,7);q.fill();});},false);const g=x.createRadialGradient(mx,my,20,mx,my,110);g.addColorStop(0,"rgba(255,240,200,.3)");g.addColorStop(1,"rgba(255,240,200,0)");x.fillStyle=g;x.fillRect(mx-110,my-110,220,220);RMK.put(x,m,mx,my,2);};let md=0;if(wide||cam>H*.5){moon();md=1;}
-  const gy=Y(0);if(gy-H*.75<H){const gh=wide?Math.max(W*.5625,H*.86):H*.86,g0=gy+H*.2-gh;const im=img("bg_night_isan.webp");if(im.complete&&im.naturalWidth){x.save();x.imageSmoothingEnabled=true;const sw=Math.min(1280,W/gh*720);x.drawImage(im,(1280-sw)*.62,0,sw,720,0,g0,W,gh);const z=skAt(g0),fh=Math.min(150,gh*.3),q=x.createLinearGradient(0,g0-1,0,g0+fh);q.addColorStop(0,`rgba(${z},1)`);q.addColorStop(.35,`rgba(${z},.8)`);q.addColorStop(1,`rgba(${z},0)`);x.fillStyle=q;x.fillRect(0,g0-1,W,fh);x.restore();}
+  const gy=Y(0);if(gy-H*.75<H){const gh=wide?Math.max(W*.5625,H*.86):H*.86,g0=gy+H*.2-gh;const im=img("bg_night_isan.webp");if(im.complete&&im.naturalWidth){x.save();x.imageSmoothingEnabled=true;const iw=im.naturalWidth,ih=im.naturalHeight,sw=Math.min(iw,W/gh*ih);x.drawImage(im,(iw-sw)*.62,0,sw,ih,0,g0,W,gh);const z=skAt(g0),fh=Math.min(150,gh*.3),q=x.createLinearGradient(0,g0-1,0,g0+fh);q.addColorStop(0,`rgba(${z},1)`);q.addColorStop(.35,`rgba(${z},.8)`);q.addColorStop(1,`rgba(${z},0)`);x.fillStyle=q;x.fillRect(0,g0-1,W,fh);x.restore();}
    if(!md){moon();md=1;}
    const up=S.fly&&S.fly.pass,nc=wide?26:11;for(let i=0;i<nc;i++){const k=(i*7+i%3)%4,c=RMK.pix("crowd"+k,30,40,q=>{q.fillStyle=["#2a1a46","#221338","#311d4e","#1d1030"][k];q.beginPath();q.arc(15,12,8,0,7);q.fill();RMK.poly(q,q.fillStyle,4,40,5,26,10,21,20,21,25,26,26,40);if(k===1){q.fillRect(5,10,4,14);q.fillRect(21,10,4,14);}if(k===2){q.beginPath();q.arc(15,3,4,0,7);q.fill();}if(k===3)q.fillRect(6,5,18,4);q.fillStyle="#6a3f7a";q.fillRect(9,5,4,2);q.fillRect(6,25,3,2);},[14,8,26]);
      const b=Math.abs(Math.sin(t*(up?9:3)+i*1.7))*(up?16:4),X=(i+.5)*W/nc,z=wide?2:1.7;if(up||i%3===0){x.fillStyle="#24153a";x.fillRect(X-15*z,gy+H*.2-46*z-b,4*z,24*z);x.fillRect(X+11*z,gy+H*.2-46*z-b,4*z,24*z);}RMK.put(x,c,X,gy+H*.2+8-b,z,{ay:1});}}
@@ -8036,7 +8055,7 @@ const epBadge=(G,dest)=>epDueAt(G,dest)?`<span class="ep-badge">📜 Story waiti
 /* ---------- hooks into the chapter ---------- */
 if(typeof REGION!=="undefined"&&!REGION.__ep){REGION.__ep=1;
   /* local trips: the chapter takes the first night (or comes straight after the bout on a quick trip) */
-  const n0=REGION.night;REGION.night=function(T,P,n,done){if(n===1&&!T.epSeen){ /* v1.91.481: belt trips run a waiting chapter too — chapters no longer wait for the belt */const e=epDueAt(G,T.dest);if(e){T.epSeen=1;epRun(G,T,e,ROAD_DEST[T.dest].r,()=>n0.call(this,T,P,n,done));return;}}return n0.call(this,T,P,n,done);};
+  const n0=REGION.night;REGION.night=function(T,P,n,done){if(n===1&&!T.epSeen){ /* v1.91.481: belt trips run a waiting chapter too — chapters no longer wait for the belt */const e=epDueAt(G,T.dest);if(e){T.epSeen=1;epRun(G,T,e,ROAD_DEST[T.dest].r,()=>this.night(T,P,n,done));return;}}return n0.call(this,T,P,n,done);};
   const t0=REGION.trip;REGION.trip=function(b,done){const R=G.region,T=R&&R.trip&&R.trip.bid===b.id?{...R.trip}:null;
     if(T&&T.local&&T.quick&&this.canQuick(G,T.dest)){const e=epDueAt(G,T.dest);if(e){return t0.call(this,b,()=>epRun(G,T,e,ROAD_DEST[T.dest].r,done));}}
     return t0.call(this,b,done);};
@@ -11192,4 +11211,28 @@ const RGLV={
  alicia:{price:{g:["h|This costs a tenth of my concert ticket, and you can wear it much longer"]},size:{g:["h|I wear an M. Let me turn around once …Stage habit, sorry. That was three times"]},order:{g:["h|Thank you! …I didn't read that one off a card"]},bargain:{g:["h|I can't lower the price, but if we sell a hundred, I'll sing one verse live"]},fan:{g:["s|That name… You were in the front row in Lopburi, weren't you? I remember your light board"]},food:{g:["h|Chicken rice before a fight. Two plates of chicken rice after. No regrets."]},loss:{g:["d|I really lost. It wasn't in the script …Come watch me rewrite the ending next time"]},love:{g:["s|My staff used to make me answer “my fans are my boyfriend” …They're not here today. Next question!"]},pet:{g:["h|The cat's here …and it's blocking me perfectly. It knows the camera better than I do"]},kid:{g:["h|Bring them over! Nobody here asks about looks. We only ask if they can kick yet"]}},
  chaba:{price:{g:["h|…Price is on the sign. …Chaba nailed the sign. It's straight"]},size:{g:["h|…All sizes. …If it doesn't fit, Chaba will sew it"]},order:{g:["h|…Thanks. …(ties the parcel so tight the live goes silent) …Won't come loose"]},bargain:{g:["h|…No discount. …Free nut with it. A good one"]},fan:{g:["s|…Saw the name. …Remember it. …Thanks. Twice"]},food:{g:["h|…Sour curry. …Spicy. …Kru Daeng ate it and went quiet for half a day"]},loss:{g:["d|…Lost. …Fixed now"]},love:{g:["s|…(looks behind the camera, then back) …The shirt is good. Buy one"]},pet:{g:["h|…The cat is asleep in the toolbox. …Can't take the wrench now"]},kid:{g:["h|…They can come. …Chaba made a small pad. Child height"]}}};
 if(typeof LIVE_VOICE!=="undefined")for(const id in RGLV)if(LIVE_VOICE[id]){const r=LIVE_VOICE[id].r=LIVE_VOICE[id].r||{};for(const k in RGLV[id]){const q=r[k]=r[k]||{};q.g=[...(q.g||[]),...RGLV[id][k].g];}}
+
+/* v1.91.633 (Man, 2 Jan: a game closed on the way should go on with the rest of the trip).
+   G.region.mid = how far the trip got: st undefined (still driving; the trip stays booked and can leave again) · "bout" (arrived, the bout not over) · "night" (night n at the hotel) · "home" · "quick" (a quick trip, only a waiting chapter left).
+   It is written and saved at the start of each of those steps, so what is opened again is always a whole step, never half of one. */
+Object.assign(REGION,{
+  midAt(st,o){const M=G&&G.region&&G.region.mid;if(!M||this.live!==G)return;Object.assign(M,JSON.parse(JSON.stringify(o)),{st,wm:{...(G.region.warm||{})}});save();},
+  midDue(G){const M=G&&G.region&&G.region.mid;return !!M&&this.live!==G&&M.now===gameWeek(G);},
+  resume(){const R=G.region,M=R.mid,T=M.T,P=M.P,D=T&&ROAD_DEST[T.dest];if(!M.st||!D||!P||!M.b||!G.F[M.b.a]){delete R.mid;save();render();return;}
+    this.css();this.live=G;window.__rgHotelR=D.r;UI.tab="home";if(!R.trip&&M.trip)R.trip={...M.trip}; /* opening the save settles the bout and lets the trip go; the party is still needed */
+    /* an evening's story that was cut off is told from its start again */
+    const sd=(R.side||{})[D.r],fk=R.folk;if(sd&&!sd.won&&!T.sideSeen&&sd.triedAbs===T.abs)delete sd.triedAbs;if(fk&&fk.tried&&!(fk.won||{})[D.r]&&!T.folkSeen&&fk.tried[D.r]===T.abs)delete fk.tried[D.r];if(M.wm)R.warm={...M.wm};
+    const end=()=>this.leaveEnd(G,M.id,M.now,M.inj||{},M.n0||0),after=()=>T.series?this.afterBout(T,P,end):T.qk?this.quickEnd(T,P,()=>this.midEp(T,end)):this.night(T,P,1,end);
+    const bk=M.st==="bout"?(G.bookings||[]).find(x=>x.id===M.b.id&&!x.fought):null,bg=T.series?"rg_"+RG_CH[D.r].ring:this.hotelBg[D.r];
+    const go=()=>{if(M.st==="home"){this.home(T,end);return;}if(M.st==="quick"){this.midEp(T,end);return;}if(M.st==="night"){this.night(T,P,M.n||1,end);return;}
+      if(!bk){if(T.local){this.localRun(M.b,T,after,1);return;}if(T.series&&!R.just)this.flush(G);after();return;}
+      if(T.series){playScene(this.preBout(D.r,bk),()=>openFight2(bk,after),{bg,look:"fight"});return;}
+      const ring=()=>this.boutRun(bk,T,after);if(T.qk||T.local&&(bk.region.lr||1)>1)ring();else this.hotel(bk,T,ring,M.hs?1:0);};
+    if(T.qk){go();return;}
+    let home=0;playScene([{n:"nar",t:`The trip to ${D.name} isn't over. The whole camp is still waiting there`,...(bk?{}:{choice:[{t:"Carry on from there ▸",pic:"ic_wheel",hot:1,wd:1},{t:"Head back to camp",pic:"ic_bed",wd:1,fx:()=>{home=1;}}]})}],()=>{if(home)this.home(T,end);else go();},{bg,look:"casual"});},
+  /* the chapter that was waiting after a quick local trip */
+  midEp(T,end){const e=T.local&&typeof epDueAt==="function"?epDueAt(G,T.dest):null;if(e)epRun(G,T,e,ROAD_DEST[T.dest].r,end);else end();}});
+function midTick(){if(typeof G==="undefined"||!G||!REGION.midDue(G)||document.visibilityState!=="visible"||UI.modal||UI.scene||UI.fight||UI.montage||UI.creator||UI.chat||UI.title||UI.ending||UI.replay||typeof onStage==="function"&&onStage())return;
+  try{REGION.resume();}catch(e){console.error(e);if(G.region)delete G.region.mid;REGION.live=null;UI.scene=null;save();render();}}
+if(typeof setInterval!=="undefined"&&typeof document!=="undefined")setInterval(midTick,500);
 
