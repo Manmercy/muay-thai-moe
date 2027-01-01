@@ -69,8 +69,8 @@ function smMapHTML(m){const cur=saCurArc(G),n=m.n||cur,A=STORY_ARCS[n-1],pc=v=>M
       <span class="smcth"${x.bg&&!hide?` style="background-image:url('${smImg(x.bg)}')"`:""}>${hide?"❔":""}</span>
       <div class="smcb"><small>ARC ${n}${FK?"":` · 段階 ${sel+1}/${st.length}`}${x.g?` · ${esc(x.g)}`:""}</small><b>${hide?"???":esc(x.t)}</b>
         <span class="smst">${kind}${x.opt?" · サイド段階":""} · ${d?"達成":me?"📍 現在地":hide?"まだ明かされていない":free?"行ける":"まだ先"}${pr&&!hide?` · ${pr}`:""}</span>
-        ${!d&&x.hint&&!hide?`<p>${esc(x.hint)}</p>`:""}${d&&smCanReplay(G,x,d)?`<p class="smnote">読み返せる · 選び直しはできない</p>`:""}
-        <div class="smcbtn">${d&&smCanReplay(G,x,d)?`<button class="btn gold" data-act="smreplay" data-v="${n}:${sel}">📘 もう一度読む</button>`:""}${(me||free)&&x.go?`<button class="btn gold" data-act="arcgo" data-v="${x.go}">行く</button>`:""}</div></div></div>`;
+        ${!d&&x.hint&&!hide?`<p>${esc(x.hint)}</p>`:""}${!d&&typeof smReq==="function"?smReq(n,sel):""}${d&&smCanReplay(G,x,d)?`<p class="smnote">読み返せる · 選び直しはできない</p>`:""}
+        <div class="smcbtn">${d&&smCanReplay(G,x,d)?`<button class="btn gold" data-act="smreplay" data-v="${n}:${sel}">📘 もう一度読む</button>`:""}${(me||free)&&x.go&&!smWait(x)?`<button class="btn gold" data-act="arcgo" data-v="${x.go}">行く</button>`:""}</div></div></div>`;
     body=`<div class="smwrap${vert?" vert":""}"><div class="smroad" style="width:${RWd}px;height:${H}px">
         <svg class="smsvg" width="${RWd}" height="${H}" viewBox="0 0 ${RWd} ${H}" aria-hidden="true"><path d="${path}" class="smp"/><path d="${pathDone}" class="smpd"/></svg>${flags.join("")}${nodes}</div></div>${card}
       ${saArcDone(G,n)&&A.next?`<p class="arcteaser smteaser">${esc(A.next)}</p>`:""}`;}

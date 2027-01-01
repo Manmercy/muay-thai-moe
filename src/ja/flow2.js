@@ -73,9 +73,9 @@ ACT.rlfast=()=>{const M=UI.montage;if(!M||M.fast)return;M.fast=1;(M.T||[]).forEa
 /* ---------- 3 one press for the whole team ---------- */
 const TU_PTS=L=>L.reduce((n,f)=>n+f.sp,0),tuAim=f=>{const m=(UI.tuAim||{})[f.id],c=hasTree(f.id)?heroLine(f):-1;if(m==null&&f.skAim!=null&&c>=0)return f.skAim;return m==null||(m!==c&&flStySim(f,m).mode!=="add")?c:m;};
 XMODAL.flteam=()=>{const L=flPts();if(!L.length)return {body:"",foot:true};
-  return {foot:false,body:`<h2>チーム全員を強化</h2><p class="flsp">残り<b class="goldt">${TU_PTS(L)}</b>ポイント · 名前をタップでスタイル変更</p><div class="tul pxscroll">${L.map(f=>{const S=hasTree(f.id)&&styleLines(f),li=tuAim(f),x=S&&S.find(q=>q.i===li);
-    return `<button class="tur" data-act="${S?"flskill":"fighter"}" data-id="${f.id}" ${S?"":'data-v="skill"'}>${faceImg(f)}<span><b>${esc(f.name)}</b><small>${f.sp}ポイント</small></span>${x?flBd(x.st):""}<i aria-hidden="true">▸</i></button>`;}).join("")}</div>
-   <div class="mfoot"><button class="btn primary big" data-act="tugo">全員を強化</button></div>`};};
+  return {foot:false,body:`<h2>スキルptのある選手</h2><p class="flsp">合計 <b class="goldt">${TU_PTS(L)}</b>ポイント · 名前をタップするとスキルページへ</p><div class="tul pxscroll">${L.map(f=>{const S=hasTree(f.id)&&styleLines(f),li=tuAim(f),x=S&&S.find(q=>q.i===li);
+    return `<button class="tur" data-act="fighter" data-id="${f.id}" data-v="skill">${faceImg(f)}<span><b>${esc(f.name)}</b><small>${f.sp}ポイント</small></span>${x?flBd(x.st):""}<i aria-hidden="true">▸</i></button>`;}).join("")}</div>
+   <div class="mfoot"><button class="btn big" data-act="tugo">クルーに全員分をまかせる</button></div>`};};
 /* what each one had and has now, read off the fighter herself, so the show can never say more than what happened */
 const tuSnap=f=>({...(f.skills||{})}),tuRank=f=>Object.values(f.skills||{}).reduce((n,v)=>n+v,0);
 function tuRun(L){const T0=roster(G).reduce((n,f)=>n+tuRank(f),0),out=[];for(const f of L){const a=tuSnap(f),li=tuAim(f);flUp(G,f,li);const got=skillList(f.id).map(k=>({n:k.name,a:a[k.id]||0,b:(f.skills||{})[k.id]||0})).filter(x=>x.b>x.a).sort((x,y)=>(y.b-y.a)-(x.b-x.a));if(got.length)out.push({f,got,up:got.reduce((n,x)=>n+x.b-x.a,0)});}

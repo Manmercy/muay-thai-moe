@@ -82,7 +82,7 @@ function outfitSheet(f,k,sp){const key=f.id+"|"+k+(sp?"|sp":"");if(TINTS[key])re
   TINTS[key]=c;return c;}
 /* v1.89.24: Loy Krathong pixel outfits — every event bout, and off-stage when the gold-tier "Thai dress" toggle is on */
 const LOY_SP=["kati","mali","rin","ploy","fah"];
-function loyLookNow(){try{if(typeof UI!=="undefined"&&UI.fight&&UI.fight.b)return !!UI.fight.b.ev;return false;} /* v1.91.97: Loy Krathong sprites only in the event's own fights */catch(e){return false;}}
+function loyLookNow(){try{if(typeof UI!=="undefined"&&UI.fight&&UI.fight.b)return UI.fight.b.tier==="evloy";return false;} /* v1.91.629: every bout off the calendar (stairs, shadows, bosses, dreams) has b.ev, so the girls were put in the Thai dress there whatever they wore */ /* v1.91.97: Loy Krathong sprites only in the event's own fights */catch(e){return false;}}
 /* v1.91.288 Christmas: the Santa sheets (Man's art) — worn as an outfit, and in the Christmas event's own bouts */
 function xmasLookNow(){try{return typeof UI!=="undefined"&&!!(UI.fight&&UI.fight.b&&UI.fight.b.xev);}catch(e){return false;}}
 const xmasWear=f=>!!f&&LOY_SP.includes(f.id)&&f.canon&&(xmasLookNow()||(f.outfit==="xmas"&&f.camp==="player"));
@@ -133,6 +133,8 @@ function manSheet(id,o){if(MAN_SHEETS[id])return MAN_SHEETS[id];
   const k=3.4,w=Math.round(24*k),h=Math.round(32*k),top=Math.round(CELL*.94)-h,left=(CELL-w)>>1;
   for(let r=0;r<6;r++)for(let c=0;c<4;c++){const fr=manFrame(o,r===2?"run":r===5?"win":"idle",c);x.drawImage(fr,c*CELL+left,r*CELL+top+(r!==2&&c%2?1:0),w,h);}
   return MAN_SHEETS[id]=cv;}
+/* her sheet in one outfit, whatever day it is here */
+function pvoSheet(id,k){const f={id,canon:true,camp:"player",outfit:k},S=LOY_SP.includes(id);if(S&&k==="xmas")return img(id+"_xmas_sheet.webp");if(S&&k==="xfun")return img(id+"_xfun_sheet.webp");if(S&&k==="loy")return img(id+"_loykrathong_sheet.webp");if(S&&OUTFITS[k]&&OUTFITS[k].art)return img(id+"_"+k+"_sheet.webp");return OUTFITS[k]&&k!=="base"?outfitSheet(f,k):img(spriteFile(id+"_sheet"));}
 function sheetFor(f){
   {const k2=xmasWear2(f);if(k2)return img(k2+"_xmas_sheet.webp");const k3=xfunWear2(f);if(k3)return img(k3+"_xfun_sheet.webp");}
   if(xmasWear(f))return img(f.id+"_xmas_sheet.webp");
@@ -142,6 +144,7 @@ function sheetFor(f){
   if(f.canon){if(f.outfit==="loy"&&f.camp==="player"&&LOY_SP.includes(f.id))return img(f.id+"_loykrathong_sheet.webp");if(f.outfit&&f.outfit!=="base"&&f.camp==="player"&&OUTFITS[f.outfit])return outfitSheet(f,f.outfit);return img(spriteFile(f.id+"_sheet"));}
   if(f.manLook)return manSheet(f.id,f.manLook);
   if(f.sprite==="tani"&&typeof taniFit==="function"&&taniFit()!=="base")return img(TANI_FITS[taniFit()].sheet); /* v1.91.339 (Man): Nang Tani dresses for Christmas in the dream fights during the festival, once she has her present (v1.91.340) */
+if(f.sprite&&f.pvo)return pvoSheet(f.sprite,f.pvo); /* v1.91.629: a shadow of another player's fighter, in the outfit that player gave her */
   if(f.sprite)return f.tintHue!=null?spriteTint(f.sprite,f.tintHue):img(f.sprite+"_sheet.webp"); // v1.23: gang, roosters, bulls · v1.89.24: tintHue re-dyes the red kit (the krathong thief)
   if(TINTS[f.id])return TINTS[f.id];
   const nb=npcBase(f.id),base=nb.base,blonde=!!(f.prodigy||(f.id||"").startsWith("prod_")),lab=!!f.lab&&!blonde,hue=blonde?42:lab?276:nb.hue,dark=blonde?true:lab?false:nb.dark; /* v1.88: Vector camp fighters wear their black-purple kit */const src=img(base+"_sheet.webp"); /* v1.56: Golden Tiger prodigies: black-gold kit; v1.88: hair dyed silver like Fah */if(!src.complete||!src.naturalWidth)return src;
@@ -544,7 +547,7 @@ function campYard(ctx,G,t,S,P,L){
     else if(GP&&GP.tc&&GP.near(p.f.id)){const m=tcNear(GP,p.f.id,fbStore(L)[p.f.id],t);x=m.x;y=m.y;flip=m.flip;row=m.row;fr=m.fr;} /* v1.91.578: tanichase.js */
     else{const m=campMove(G,p,t,L,POS,PPL,mood);x=m.x;y=m.y;flip=m.flip;row=m.row;fr=m.fr;}
     POS[p.f.id]=[x,y-40];if(GP&&GP.tc&&GP.fz.includes(p.f.id))POS["F"+GP.fz.indexOf(p.f.id)]=[x,y-40];
-    const f=p.f,hop=L.cheer&&!L.lineup&&(L.cheer.hop||!L.cheer.g)?Math.abs(Math.sin(t/160+p.pi))*6:typeof ctHop==="function"&&!L.lineup?ctHop(f.id,t)||(mood==="night"&&typeof nfHop==="function"?nfHop(f.id,t):0):0,rr=hop?"win":row;D.push({y,f:()=>{ctx.imageSmoothingEnabled=true;const sh=sheetFor(f);drawFrame(ctx,sh,ROW[rr],fr,x*S,(y-hop)*S,46*S*ringK(f),flip);mask(sh,ROW[rr],fr,x*S,(y-hop)*S,46*S*ringK(f),flip);}});}
+    const f=p.f,hop=L.cheer&&!L.lineup&&(L.cheer.hop||!L.cheer.g)?Math.abs(Math.sin(t/160+p.pi))*6:typeof ctHop==="function"&&!L.lineup?ctHop(f.id,t)||(mood==="night"&&typeof nfHop==="function"?nfHop(f.id,t):0):0,rr=hop?"win":row;D.push({y,f:()=>{ctx.imageSmoothingEnabled=true;const sh=sheetFor(f);if(typeof tbRim==="function"&&!L.lineup)tbRim(ctx,f,sh,ROW[rr],fr,x*S,(y-hop)*S,46*S*ringK(f),flip,t,S);drawFrame(ctx,sh,ROW[rr],fr,x*S,(y-hop)*S,46*S*ringK(f),flip);mask(sh,ROW[rr],fr,x*S,(y-hop)*S,46*S*ringK(f),flip);}});}
   if(typeof CT!=="undefined"&&!L.lineup&&ctx.canvas.dataset&&ctx.canvas.dataset.act==="campmenu")CT.pos=POS; /* v1.91.561: tap somebody in the camp picture (micro.js) */
   // birds cross the sky now and then
   {const bt=(t%14000)/14000;if(bt<.5){const bxp=-10+bt*2*340;for(let k=0;k<3;k++){const yy=26+k*5+Math.sin(t/200+k)*2,wing=Math.floor(t/160+k)%2;P(bxp-k*9,yy,2,1,"#1b1230");P(bxp-k*9-2,yy-wing,2,1,"#1b1230");P(bxp-k*9+2,yy-wing,2,1,"#1b1230");}}}
@@ -556,9 +559,10 @@ function campYard(ctx,G,t,S,P,L){
   D.sort((a,b)=>a.y-b.y).forEach(d=>d.f());
   if(L.post)L.post();
   const talking=!L.lineup&&(typeof ctDraw==="function"&&ctx.canvas.dataset&&ctx.canvas.dataset.act==="campmenu"&&ctDraw(ctx,t,S,P,POS)||campTalk(ctx,G,t,S,P,POS,mood,L));
+  if(typeof tbDraw==="function"&&!L.lineup)tbDraw(ctx,t,S,POS);
   if(typeof hdPost==="function"&&!L.lineup)hdPost(ctx,t,S,P,POS);
   if(!talking&&!(typeof window!=="undefined"&&window.__campTalk===false))for(const [x,y] of bubble){const tx=SAYS[bi%SAYS.length];ctx.save();ctx.font=`700 ${7*S}px "Chakra Petch",sans-serif`;const w=ctx.measureText(tx).width/S+6;
-    P(x-w/2,y-10,w,9,"#ffffff");P(x-1,y-1,2,2,"#ffffff");ctx.fillStyle="#1b1230";ctx.textAlign="center";ctx.fillText(tx,x*S,(y-3)*S);ctx.restore();}
+    const B=pxBub(ctx,S,x-w/2-2,y-16,w+4,12,x,{round:3});CTALK.box=[...B,t];ctx.fillStyle="#1b1230";ctx.textAlign="center";ctx.fillText(tx,(B[0]+B[2]/2)*S,(B[1]+8.6)*S);ctx.restore();}
 }
 /* v1.91.380 (Man: "people box in the same spot all day — I want them walking around: swapping partners in the ring, chatting here and there,
    playing with the pets, teaching the students, coming over to talk to the player"). Every 10-18 s each fighter picks something to do and walks there.
@@ -670,14 +674,14 @@ const CTALK_DAY=[
  [["s","丹师傅，你为什么没有头发？"],["c","……去跑三圈"]],
  [["b","刚才卡蒂的招式，我已经记住了"],["k","咦！？那招我昨天才想出来的耶！"]],
  [["p","水。大家都喝水"],["m","珀洛伊姐好像妈妈哦～"],["p","……喝水"]],
- [["k","小棉传来新应援牌的照片！……又写错字了"],["r","三张，三种不同的错法，很有意思"]],
+ [["k","我给自己做了应援牌！……又写错字了"],["r","三张，三种不同的错法，很有意思"]],
  [["m","琳姐～36乘25是多少？"],["r","……请稍等"],["m","是900～又是茉莉赢了～"]],
  [["m","昨天那部剧，大结局主角死掉了～"],["f","……珐才没看！……可是为什么要死啊！"]],
  [["r","今天的煎蛋没有焦"],["k","那怎么是黑的，琳姐"],["r","……是酱汁"]],
  [["p","谁踩了空心菜田"],["d","汪"],["p","……阿丹"]],
  [["f","那台咔嗒咔嗒响的摩托车是谁的？给珐看看！"],["s","我的自行车也可以吗，珐姐"],["f","可以！免费的！"]],
  [["p","（一边缠手带一边哼着老歌）"],["m","珀洛伊姐在唱歌！？再来一次～"],["p","……我没唱"]],
- [["k","小棉一大早就传了30个贴图来"],["c","小棉比你还有干劲呢"]],
+ [["k","我今天比闹钟早醒了三个小时"],["c","我就是被你吵醒的"]],
  [["f","珐，这已经是第51只老虎的画了！"],["k","给我看！"],["f","……谁敢笑尾巴我就不原谅"]],
  [["r","阿飘把护膝贴布托给珀洛伊姐了"],["p","……帮我跟她说谢谢"]],
  [["r","今晚公园有尊巴，有人要一起去吗"],["m","茉莉要去～！"],["f","……珐也去。不过站后排"]],
@@ -855,11 +859,12 @@ function campTalk(ctx,G,t,S,P,POS,mood,L){
   ctx.save();const px=7.6;ctx.font=`700 ${px*S}px "Chakra Petch","IBM Plex Sans Thai",sans-serif`;const mw=q=>ctx.measureText(q).width/S;
   /* v1.91.380 (Man: Rin's bubble was too long): anything wider than ~120 units wraps onto two lines at the space nearest the middle */
   let lines=[tx];if(mw(tx)>120){const sp=[...tx.matchAll(/ /g)].map(m=>m.index);if(sp.length){const c=sp.reduce((a,b)=>Math.abs(b-tx.length/2)<Math.abs(a-tx.length/2)?b:a);lines=[tx.slice(0,c),tx.slice(c+1)];}}
-  const w=Math.min(170,Math.max(...lines.map(mw))+9),bh=lines.length*9.4+3;
-  let bx=at[0]-w/2+jx;bx=Math.max(2,Math.min(318-w,bx));const by=Math.max(2,at[1]-bh-3);const bg=sp==="t"?"#e3f6e6":"#ffffff",ink=sp==="t"?"#1d4a2a":"#1b1230";
+  const w=Math.min(172,Math.max(...lines.map(mw))+12),bh=Math.round(lines.length*9.4+5);
+  let bx=at[0]-w/2+jx;bx=Math.max(2,Math.min(318-w,bx));const by=Math.max(2,at[1]-bh-5);const bg=sp==="t"?"#e3f6e6":"#ffffff",ink=sp==="t"?"#1d4a2a":"#1b1230";
+  if(typeof TB!=="undefined"&&TB.r.some(r=>tbHit([bx,by,w,bh+5],r))){ctx.restore();CTALK.cur=null;CTALK.t0=t;CTALK.wait=2200;return false;} /* camptalk.js: somebody is waiting to talk to the player, the small talk makes room */
   const pop=Math.min(1,(t-CTALK.t0)/140);ctx.globalAlpha=pop;
-  P(bx-.5,by-.5,w+1,bh+1,"#1b1230");P(bx,by,w,bh,bg);P(at[0]-1+jx,by+bh,2,2,bg);P(at[0]-.5+jx,by+bh+2,1,1,bg);
-  ctx.fillStyle=ink;ctx.textAlign="center";ctx.textBaseline="middle";lines.forEach((q,k)=>ctx.fillText(q,(bx+w/2)*S,(by+6.2+k*9.4)*S,(w-4)*S));ctx.restore();return true;}
+  const B=pxBub(ctx,S,bx,by,w,bh,at[0]+jx,{round:3,bg,ink,lo:sp==="t"?"#b9dcc2":"#dcd3ea"});CTALK.box=[...B,t];
+  ctx.fillStyle=ink;ctx.textAlign="center";ctx.textBaseline="middle";lines.forEach((q,k)=>ctx.fillText(q,(B[0]+B[2]/2)*S,(B[1]+7.4+k*9.4)*S,(w-8)*S));ctx.restore();return true;}
 /* v1.88 yearly themes on the camp scene: flood water over the yard, PM2.5 haze over everything */
 function yearFx(ctx,P,G,t){if(typeof ytIn!=="function")return;
   if(ytIn(G,"flood")){P(0,146,320,34,"rgba(70,120,175,.55)");for(let i=0;i<14;i++){const x=((i*53+t/40)%340)-10,y=150+(i*7)%26;P(x,y,12,1,"rgba(210,235,255,.55)");}

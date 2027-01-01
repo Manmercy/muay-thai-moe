@@ -479,7 +479,7 @@ const XL_HM_SAY={prod_B:{kati:"There's nothing for me to accept or not. Baiyok g
   ploy:"Golden Tiger taught us to fight each other for a place to stand. Not here… I promise you that.",
   fah:"Baiyok! Fah's fine with it… but in the ring Fah's still going to beat you. Don't think Fah'll go easy just because we're on the same team!"},
  pailin:{kati:"I never thought I'd share a table with the head of Vector… but if the manager is happy, I'm happy too. Welcome, Pailin.",
-  mali:"Pailin's here~ Mali has one condition: whenever you come up to Chiang Mai, you eat mookata with everyone. No living on black coffee.",
+  mali:"Pailin's here~ Mali has one condition: whenever you come up to Chiang Mai, you eat moo kratha with everyone. No living on black coffee.",
   rin:"Pailin and I use numbers very differently… but arguing about fight tapes over dinner sounds fun. Welcome.",
   ploy:"Sis… I never thought I'd have this talk with my own sister. But if you're happy, I won't stand in the way. One rule: don't analyse me in front of them.",
   fah:"Pailin runs a rival camp! …But if you've chosen, Fah won't mind. Just don't play Fah's tapes at the dinner table."}};

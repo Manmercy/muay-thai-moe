@@ -133,7 +133,7 @@ const GUIDE=[
  {id:"merit",ic:"🪷",t:"Camp merit and Nang Tani",on:()=>typeof G!=="undefined"&&!!(G&&G.gh&&G.gh.on),h:()=>
   gl(["<b>Camp merit</b> 0–100, shown at the top of the camp-activity list","Under 50, merit drops by 1 a week · at 50 or more it holds","Under 25, Nang Tani haunts more often and fights harder"])+
   gh("Making merit (camp activities)")+
-  gl(["<b>Morning alms</b> ฿300 · +6, every week","<b>Wai kru</b> +10 (needs the Por Gae shrine)","<b>Feed the monks at camp</b> ฿8,000 · +16 · <b>Pha pa offering</b> ฿4,000 · +12 (6 weeks apart)","<b>Kathin</b> after Lent +30 · <b>novice ordination</b> in April +24 (once a year)"])+
+  gl(["<b>Morning alms</b> ฿300 · +6, every week","<b>Wai khru</b> +10 (needs the Por Gae shrine)","<b>Feed the monks at camp</b> ฿8,000 · +16 · <b>Pha pa offering</b> ฿4,000 · +12 (6 weeks apart)","<b>Kathin</b> after Lent +30 · <b>novice ordination</b> in April +24 (once a year)"])+
   gh("Haunted dreams")+
   gl(["One fighter boxes the ghost in a dream; losing means a week in bed with a fever","Hire a <b>mor phi</b> ฿6,000: the ghost goes quiet for a while if the rite works (no guarantee)"])+
   gh("Nang Tani's shrine")+

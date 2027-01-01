@@ -114,7 +114,7 @@ const X2_DATES={prod_B:[
  pailin:[
   {name:"Nimman coffee shop",bg:"cafe",steps:G=>[x2N("Pailin orders three coffees, doesn't drink them, just tastes and writes scores on a napkin."),x2P("happy","The second cup wins. Nicely sour, like you."),x2N("She slides the napkin over. Your score column says 'No score — biased.'")]},
   {name:"Running up Doi Suthep",bg:"mountain",steps:G=>[x2N("Five-thirty. Pailin times you with her father's watch and leads you up the Doi Suthep trail."),x2P("happy","The watch runs two minutes slow, so you ran two minutes faster than you think."),x2N("At the viewpoint she doesn't look at the watch once, just at the city below."),x2P("flustered","Dad took me running up the hill when I was ten. I never brought anyone myself, until today.")]},
-  {name:"Arm-wrestling at the mookata place",bg:"food",steps:G=>[x2N("The mookata place has a sign: 'Beat the owner at arm-wrestling, eat free.' Pailin rolls up her sleeve at once."),x2P("happy","Three seconds."),x2N("Five seconds later the owner gives up. The whole place claps."),x2P("flustered","…Five seconds. Two seconds off my plan, but the meal's free. Eat a lot today.")]}]};
+  {name:"Arm-wrestling at the moo kratha place",bg:"food",steps:G=>[x2N("The moo kratha place has a sign: 'Beat the owner at arm-wrestling, eat free.' Pailin rolls up her sleeve at once."),x2P("happy","Three seconds."),x2N("Five seconds later the owner gives up. The whole place claps."),x2P("flustered","…Five seconds. Two seconds off my plan, but the meal's free. Eat a lot today.")]}]};
 
 /* ---------- camp talk ---------- */
 const X2_TALK=[

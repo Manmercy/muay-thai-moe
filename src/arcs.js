@@ -54,10 +54,10 @@ const STORY_ARCS=[
    {k:"s",t:"ความฝันของกะทิ",bg:"gymdusk",ev:"kati_why",done:G=>saArcSeenK(G,"kati_why"),hint:"อยู่กับกะทิในค่ายสักพัก"},
    {k:"f",t:"ชนะไฟต์แรก",bg:"ring",ev:"first_win",done:G=>saArcWins(G)>=1,hint:"หาไฟต์ในหน้า ไฟต์",go:"fights"},
    {k:"s",t:"พบคู่แข่ง: ฟ้า",bg:"market_morning",ev:"rival_meet",done:G=>saArcSeenK(G,"rival_meet")||saArcIn(G,"fah"),hint:"เรื่องจะเกิดเองระหว่างฤดูกาล"},
-   {k:"s",t:"มะลิมาร่วมค่าย",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet")&&!(G.flags||{}).maliSoon,hint:"ชวนจากหน้าจัดการค่าย เมื่อชื่อเสียงค่ายพอ",go:"camp"},
-   {k:"s",t:"รินมาร่วมค่าย",bg:"cafe",ev:"rin_meet",done:G=>saArcIn(G,"rin")||saArcSeenK(G,"rin_meet"),hint:"ชวนจากหน้าจัดการค่าย เมื่อชื่อเสียงค่ายพอ",go:"camp"},
+   {k:"s",t:"มะลิมาร่วมค่าย",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet")&&!(G.flags||{}).maliSoon,hint:"มะลิจะมาหาที่ค่ายเอง หลังชกงานวัดที่รับปากไว้ครบ",go:"camp"},
+   {k:"s",t:"รินมาร่วมค่าย",bg:"cafe",ev:"rin_meet",done:G=>saArcIn(G,"rin")||saArcSeenK(G,"rin_meet"),hint:"รินจะมาดูค่ายเอง แล้วค่อยชวนเธอเซ็นสัญญา",go:"camp"},
    {k:"f",t:"ผ่านรอบคัดเลือก",bg:"local",ev:"qual_result",done:G=>saArcSeenK(G,"qual_result"),hint:"ติดอันดับในตำบลก่อนปิดรอบ",go:"fights"},
-   {k:"s",t:"เด็กสาวริมแม่น้ำ",bg:"river",ev:"ploy_river",sp:1,done:G=>saArcSeenK(G,"ploy_river")||saArcIn(G,"ploy")},
+   {k:"s",t:"เด็กสาวริมแม่น้ำ",bg:"river",ev:"ploy_river",sp:1,done:G=>saArcSeenK(G,"ploy_river")||saArcIn(G,"ploy"),hint:"เรื่องจะมาเองระหว่างฤดูกาล"},
    {k:"f",t:"ศึกระดับอำเภอ",bg:"district",ev:"district_mid",done:G=>saArcSeenK(G,"district_mid"),hint:"ไต่อันดับระดับอำเภอ",go:"fights"},
    {k:"f",t:"รอบรองชนะเลิศจังหวัด",bg:"hall",ev:"semi_result",done:G=>saArcSeenK(G,"semi_result")||saArcProvT(G),hint:"ชิงแชมป์จังหวัดปลายปี",go:"fights"},
    {k:"f",t:"คว้าแชมป์จังหวัด",w:2,bg:"final",ev:"final_result",done:G=>saArcProvT(G),hint:"ติดอันดับตำบล → อำเภอ → ชิงแชมป์จังหวัดปลายปี",go:"fights"},
@@ -69,7 +69,7 @@ const STORY_ARCS=[
    {k:"s",t:"ฟ้าย้ายมาค่ายเรา",bg:"rooftop",ev:"fah_join",done:G=>saArcIn(G,"fah")||!!saArcTg(G).tgEnd,hint:"ความสัมพันธ์กับฟ้า และผลงานของค่าย"},
    {k:"s",t:"พลอยมาร่วมทีม",bg:"camp_day",ev:"ploy_join",done:G=>saArcIn(G,"ploy")||!!saArcTg(G).tgEnd,hint:"เรื่องของพลอยกับเข่าที่บาดเจ็บ"},
    {k:"h",t:"พลอยหายเจ็บ พร้อมลงเวที",bg:"gym",done:G=>!!saArcTg(G).tgEnd||saArcIn(G,"ploy")&&!(G.F.ploy&&G.F.ploy.injury>0)&&G.flags&&G.flags.ployJoinedAbs!=null,hint:"ให้พลอยพักฟื้นจนหาย"},
-   {k:"s",t:"พยัคฆ์ทองมาท้าชน",bg:"camp_night",ev:"tg_gate",done:G=>saArcSeenK(G,"tg_gate")||!!saArcTg(G).tgEnd},
+   {k:"s",t:"พยัคฆ์ทองมาท้าชน",bg:"camp_night",ev:"tg_gate",done:G=>saArcSeenK(G,"tg_gate")||!!saArcTg(G).tgEnd,hint:"พยัคฆ์ทองจะมาหาเอง หลังฟ้าย้ายมาอยู่กับเรา"},
    {k:"f",t:"ไฟต์สัญญาของฟ้า",bg:"ring",ev:"tg_contract",done:G=>!!saArcTg(G).tgContract||!!saArcTg(G).tgEnd,hint:"ไฟต์ถูกจองให้เอง ดูในหน้า ไฟต์",go:"fights"},
    {k:"f",t:"ท้าชนคู่ที่ 1",bg:"ring",done:G=>saArcTgN(G)>=1,hint:"ไฟต์ท้าชนถูกจองให้ตามนัด",go:"fights"},
    {k:"f",t:"ท้าชนคู่ที่ 2",bg:"district",done:G=>saArcTgN(G)>=2,hint:"ไฟต์ท้าชนถูกจองให้ตามนัด",go:"fights"},
@@ -85,17 +85,17 @@ const STORY_ARCS=[
   open:G=>!!G.vec||saArcOpen(G,4),done:G=>saArcVecEnd(G)||saArcOpen(G,4),
   nodes:[
    {k:"s",opt:1,t:"ใบหยกมาร่วมค่าย (ถ้าสนิทพอ)",bg:"gym",done:G=>saArcIn(G,"prod_B"),hint:"ไปหาใบหยกบ่อย ๆ หลังเธอออกจากพยัคฆ์ทอง"},
-   {k:"s",t:"ไพลินมาถึง",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G)},
+   {k:"s",t:"ไพลินมาถึง",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G),hint:"เรื่องจะเกิดเองเมื่อพลอยอยู่ค่าย"},
    {k:"f",t:"ศึกท้าชนเวกเตอร์ ครั้งที่ 1",bg:"ring",done:G=>saArcVecN(G)>=1,hint:"ไฟต์ถูกจองให้ ดูในหน้า ไฟต์",go:"fights"},
    {k:"s",t:"บ้านของสองพี่น้อง",bg:"camp",ev:"vec_home",done:G=>saArcSeenK(G,"vec_home")||saArcVecEnd(G),hint:"เรื่องจะเกิดเองเมื่อพลอยอยู่ค่าย"},
    {k:"s",t:"เยือนแล็บเวกเตอร์",bg:"vector_lab",ev:"vec_lab",done:G=>saArcSeenK(G,"vec_lab")||saArcVecEnd(G),hint:"เรื่องจะเกิดเองเมื่อพลอยอยู่ค่าย"},
    {k:"f",t:"ศึกท้าชนเวกเตอร์ ครั้งที่ 2",bg:"night",done:G=>saArcVecN(G)>=2,hint:"ไฟต์ถูกจองให้ ดูในหน้า ไฟต์",go:"fights"},
-   {k:"s",t:"ข้อเสนอจากเวกเตอร์",bg:"camp",ev:"vec_offer",sp:1,done:G=>saArcSeenK(G,"vec_offer")||saArcVecEnd(G)},
-   {k:"s",t:"คืนพายุ",bg:"camp_rain",ev:"vec_storm",sp:1,done:G=>saArcSeenK(G,"vec_storm")||saArcVecEnd(G)},
-   {k:"s",t:"แม่ของสองพี่น้อง",bg:"camp_day",ev:"vec_mom",sp:1,done:G=>saArcSeenK(G,"vec_mom")||saArcVecEnd(G)},
+   {k:"s",t:"ข้อเสนอจากเวกเตอร์",bg:"camp",ev:"vec_offer",sp:1,done:G=>saArcSeenK(G,"vec_offer")||saArcVecEnd(G),hint:"เรื่องจะเกิดเองเมื่อพลอยอยู่ค่าย"},
+   {k:"s",t:"คืนพายุ",bg:"camp_rain",ev:"vec_storm",sp:1,done:G=>saArcSeenK(G,"vec_storm")||saArcVecEnd(G),hint:"เรื่องจะเกิดเองเมื่อพลอยอยู่ค่าย"},
+   {k:"s",t:"แม่ของสองพี่น้อง",bg:"camp_day",ev:"vec_mom",sp:1,done:G=>saArcSeenK(G,"vec_mom")||saArcVecEnd(G),hint:"เรื่องจะเกิดเองเมื่อพลอยอยู่ค่าย"},
    {k:"h",t:"ใจของพลอยอยู่ที่ค่ายเรา",bg:"river_dawn",done:G=>!!(G.vec&&((G.vec.stay||0)>=60||G.vec.end)),prog:G=>G.vec?`${Math.round(G.vec.stay||0)}/60`:"",frac:G=>G.vec?Math.min(1,(G.vec.stay||0)/60):0,hint:"ใช้เวลากับพลอย ให้เธอได้เป็นตัวเองที่ค่ายเรา"},
    {k:"f",t:"นัดศึกสองพี่น้อง",bg:"letter",done:G=>!!(G.vec&&(G.vec.finOn||G.vec.end)),hint:"จะนัดได้เมื่อพลอยพร้อมและว่าง"},
-   {k:"s",t:"คืนก่อนศึก",bg:"backstage",ev:"vec_eve",done:G=>saArcSeenK(G,"vec_eve")||saArcVecEnd(G)},
+   {k:"s",t:"คืนก่อนศึก",bg:"backstage",ev:"vec_eve",done:G=>saArcSeenK(G,"vec_eve")||saArcVecEnd(G),hint:"มาเองคืนก่อนวันนัดศึก"},
    {k:"f",t:"ชนะไพลินและค่ายเวกเตอร์ · เวทีโคราช",bg:"final",ev:"vec_after",w:2,done:G=>saArcVecEnd(G),hint:"เตรียมพลอยให้พร้อมที่สุด",go:"train"}],
   next:"จดหมายจากสมาคมมวยไทยสี่ภาค… แชมป์แต่ละภาครออยู่"},
  {n:4,title:"ศึกชิงเจ้าสี่ภาค",sub:"เหนือ อีสาน กลาง ใต้ — สี่แชมป์ สี่สังเวียน หนึ่งบัลลังก์",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",fork:1,
@@ -172,7 +172,7 @@ function saArcCardHTML(m){const A=STORY_ARCS[m.n-1];if(!A)return "";const ended=
   return `<div class="arccard${ended?" end":""}" style="--arc:${A.col}"><div class="arcbg" style="background-image:url(${ASSET}${A.bg||"bg_camp"}.webp)"></div>${art}
     <div class="arctxt"><span class="arcno">ARC ${A.n}${ended?" · จบบท":""}</span><h2>${esc(A.title)}</h2><p>${esc(ended?"ผ่านมาได้ทั้งหมดนี้":A.sub)}</p>${steps}
     ${ended&&N?(saFreeMode(G)?`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">ARC ${N.n} ${esc(N.title)} · เร็ว ๆ นี้</span><p class="arcfree">ตอนนี้เป็น<b>โหมดอิสระ</b> เล่นต่อได้ไม่จำกัด ฝึก ชก ไต่บันไดสังเวียน และเก็บความสัมพันธ์ จนกว่า Arc ใหม่จะมา</p>`:`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">ต่อไป · ARC ${N.n} ${esc(N.title)}</span>`):""}
-    <div class="arcbtns"><button class="btn gold" data-act="arcmap" data-v="${ended&&N&&!N.soon?N.n:A.n}">ดูแผนที่เนื้อเรื่อง</button><button class="btn primary" data-act="closeModal">${ended?"ไปต่อ":"เริ่มเลย!"}</button></div></div></div>`;}
+    ${ended?"":`<p class="arcwhere">ดูว่าเรื่องถึงไหนได้ที่ปุ่มแผนที่ บนภาพค่ายหน้าหลัก</p>`}<div class="arcbtns"><button class="btn gold" data-act="arcmap" data-v="${ended&&N&&!N.soon?N.n:A.n}">ดูแผนที่เนื้อเรื่อง</button><button class="btn primary" data-act="closeModal">${ended?"ไปต่อ":"เริ่มเลย!"}</button></div></div></div>`;}
 UPG_MODAL.arc=saArcCardHTML;
 /* ---- the story map: a road of arcs; the current one open, its steps with what to do next ---- */
 function saArcMapHTML(m){const cur=saCurArc(G),sel=m.n||cur,pc=v=>Math.round(v*100);

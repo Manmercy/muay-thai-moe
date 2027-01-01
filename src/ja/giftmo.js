@@ -6,7 +6,7 @@ Object.assign(GIFTS,{
  mo_press:{name:"温かいハーブボール",price:180,cat:"keep",mo:"h"},mo_balm:{name:"ふんわり拳バーム大缶",price:90,cat:"keep",mo:"h"},
  mo_ice:{name:"ココナッツアイス、スプーン二本",price:120,cat:"food",mo:"l"},mo_tissue:{name:"クマのティッシュ大箱",price:60,cat:"keep",mo:"l"},
  mo_banana:{name:"試合前のバナナとゆで卵",price:50,cat:"food",mo:"b"},mo_charm:{name:"ミニグローブのキーホルダー",price:220,cat:"keep",mo:"b"},
- mo_mookata:{name:"ムーカタ二人券",price:398,cat:"exp",mo:"w"},mo_news:{name:"最新試合の記事（額入り）",price:350,cat:"keep",mo:"w"},
+ mo_mookata:{name:"ムーガタ二人券",price:398,cat:"exp",mo:"w"},mo_news:{name:"最新試合の記事（額入り）",price:350,cat:"keep",mo:"w"},
  mo_cake:{name:"ろうそくの小さなケーキ",price:290,cat:"food",mo:"bd"},
  mo_blanket:{name:"ふわふわ毛布",price:450,cat:"keep",mo:"cold"},mo_fan:{name:"ミニ扇風機",price:199,cat:"keep",mo:"hot"},mo_rain:{name:"アヒルのレインコート",price:159,cat:"wear",mo:"rain"}});
 /* what is going on with her: things that happened to her first, the weather last */
@@ -40,7 +40,7 @@ const GM_TALK={
   mo_tissue:"このクマ、眠い時のクルー・デーンにそっくり…うう、笑いながら泣いちゃいます。",
   mo_banana:"バナナはマリの～、卵はマネージャーの。マネージャーも緊張してるんでしょう？",
   mo_charm:"かわいくて、緊張するの忘れちゃいました～。かばんの中から、マリの試合を見ててもらいますね。",
-  mo_mookata:"ムーカタ！！一口目はマネージャーに焼きますね。二口目から五十口目はマリの～。",
+  mo_mookata:"ムーガタ！！一口目はマネージャーに焼きますね。二口目から五十口目はマリの～。",
   mo_news:"お母さんに写真を送ったら、新聞を十部買って、市場じゅうに配っちゃいました～。",
   mo_cake:"覚えててくれた…（笑ってしまって、ろうそくが消えない）…待って、もう一回。口が閉じないんです。",
   mo_blanket:"蒸しパンみたいにふわふわ～。ドラマを見る時に使います。みんなにも角を一つずつ。",

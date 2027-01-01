@@ -11,10 +11,11 @@ const TLOCK_PX=typeof pxIcon==="function"?pxIcon(["..kkkk..",".k....k.",".k....k
 const TAB_WK={people:3,camp:6};
 const lean2=()=>!!(typeof G!=="undefined"&&G&&!G.casual&&G.lean&&G.lean.v>=2);
 /* a tab stays in its place, dimmed with a padlock, until its week — or until the story sends the player there (then it stays open) */
-function tabLocked(k){if(!lean2()||!TAB_WK[k]||gameWeek(G)>=TAB_WK[k]||(G.lean.op&&G.lean.op[k]))return false;
+const tabWk=k=>(typeof TAB_WK3!=="undefined"&&lean3()?TAB_WK3:TAB_WK)[k];
+function tabLocked(k){if(!lean2()||!TAB_WK[k]||gameWeek(G)>=tabWk(k)||(G.lean.op&&G.lean.op[k]))return false;
   if(UI.tab===k){G.lean.op=G.lean.op||{};G.lean.op[k]=1;return false;}return true;}
 const FEAT_NAME={gift:"Gift",staff:"Team",fac:"Upgraded ",dgift:"Daily gift box",cards:"Guard",merch:"Merch",decor:"Decor",hall:"The "};
-function featOn(k){if(typeof G==="undefined"||!G||G.casual||!G.lean)return true;const w=(lean2()?FEAT_WK2:FEAT_WK)[k];if(w==null)return true;
+function featOn(k){if(typeof G==="undefined"||!G||G.casual||!G.lean)return true;if(typeof lean3==="function"&&lean3()){const x=st3On(k);return x==null?true:x;}const w=(lean2()?FEAT_WK2:FEAT_WK)[k];if(w==null)return true;
   if((k==="staff"||k==="fac")&&G.lean.op&&G.lean.op.camp)return true;
   if(k==="hall"&&Object.values(G.champ||{}).length)return true; /* the trophy room opens early with the first belt */
   if(k==="hall"&&G.ms&&G.ms.ach&&Object.values(G.ms.ach).some(Boolean)&&(!lean2()||gameWeek(G)>=4))return true; /* v1.91.488: …or with the first achievement badge · v1.91.561: not before week 4 of a new camp */
@@ -28,12 +29,12 @@ const FEAT_TEACH={
  gift:[["coach","The kids train hard all week. A little something goes a long way."],["coach","The Characters page has a \"Gift\" button now, once per person per week. Give what she likes and you will grow closer faster than with any old present."]],
  staff:[["coach","The camp is getting a name. Kids around here are asking about lessons."],["coach","Under Camp there is a \"Team\" tab for students and hiring coaches, and an \"Upgrade\" tab to fix the camp one thing at a time. No need to do it all at once."]],
  dgift:[["coach","From this week a gift box drops into the camp yard every day. Tap it and it is yours"],["coach","There is stardust or a card inside. Keep playing for a while and another box will drop"]],
- cards:[["coach","I like keeping photos of the camp's big moments. They've turned into cards now."],["coach","Cards can be equipped on fighters to make training pay off more. Check each fighter's training card and the card album on the Characters page."]],
+ cards:[["coach","I like keeping photos of the camp's big moments. They've turned into cards now."],["coach","Fighters can wear cards, and training pays off more. See what you own in \"Card album\" on the People page. New ones come from \"Gacha\", right beside it"]],
  merch:[["coach","People around the district are asking for Sirichai camp shirts now, you know."],["coach","The \"Merch\" tab under Camp lets us make things to sell for extra income. Start small."]],
  decor:[["coach","Grandpa's camp looks a bit run-down. Want to make it nicer?"],["coach","The \"Decor\" tab lets you change the trees, ring and running track. A nicer camp brings in more students."]],
  hall:[["coach","Every trophy and certificate is up in the trophy room now."],["coach","The \"Trophies\" tab under Camp shows what we've won and the certificates still missing."]]};
 for(const [k,L] of Object.entries(FEAT_TEACH))EVENTS.push({id:"feat_"+k,pri:72,look:"casual",bg:"camp",
-  when:G=>!!(G&&G.lean&&!G.casual&&featOn(k)&&!(G.lean.taught||{})[k]),
+  when:G=>!!(G&&G.lean&&!G.casual&&!(typeof lean3==="function"&&lean3())&&featOn(k)&&!(G.lean.taught||{})[k]),
   steps:[{fx:G=>{G.lean.taught=G.lean.taught||{};G.lean.taught[k]=1;G.lean.nb=G.lean.nb||{};G.lean.nb[k]=1;if(k==="staff")G.lean.nb.fac=1;if(k==="cards"&&lean2())G.cardPend=[];/* cards found before the album opened wait in it, not in a row of pop-ups */}},{n:"nar",t:`Kru Daeng walks over with his old notebook · New: ${FEAT_NAME[k]}`},...L.map(([n,t])=>({n,t}))]});
 /* sparring is taught to everyone (old saves too) the first time the camp has two fighters */
 EVENTS.push({id:"feat_spar",pri:71,look:"train",bg:"gym",when:G=>!!(G&&!G.casual&&roster(G).length>=2),
@@ -50,12 +51,14 @@ if(typeof ACT!=="undefined"){const wrap=(a,k)=>{const o=ACT[a];if(!o)return;ACT[
    when all are learned his normal weekly advice takes over. New camps only (G.lean.v 2). */
 const NB_N=3;
 const NEXT_OPEN={2:"Camp activities",3:"Chat with your fighters",4:"Days out",5:"Gift",6:"Camp",7:"Daily gift box",8:"Guard",9:"Camp goods",10:"Decorate the camp",11:"Trophy Room"};
+const NX3={2:"Camp activities",3:"Chat with your fighters",4:"Days out",6:"Gift",8:"Camp",10:"Guard"};
+const nextOpen=w=>(typeof lean3==="function"&&lean3()?NX3:NEXT_OPEN)[w];
 function nbStep(){if(!lean2()||(G.season||1)>1||G.week>12)return null;const D=G.lean.did||{},R=roster(G),f=R.find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x));
   const learn=k=>(D[k]||0)<NB_N;
   if(f&&learn("train"))return {s:`${f.name} hasn't trained yet. Training makes her stronger`,t:`${f.name} hasn't trained this week. Training raises her stats.`,act:{k:"tab",v:"train",label:"Go to training"}};
   if(G.week>1&&!G.campUsed&&learn("act"))return {s:"Pick a camp activity for cash or stats",t:"Pick one camp activity. It gives cash or raises stats.",act:{k:"campacts",label:"Choose activity"}};
   if(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")&&learn("fight"))return {s:"A fight offer is in. Green ones are easier to win",t:"You have fight offers. Take a green-tag opponent first: easier to beat, and it pays cash and fame.",act:{k:"tab",v:"fights",label:"See opponents"}};
-  if(!weekTodo().length&&(learn("train")||learn("act")||learn("fight"))){const n=NEXT_OPEN[G.week+1];return {s:"All done. You can end the week.",t:`All done. You can end the week.${n?` Opens next week: ${n}`:""}`,act:{k:"endweek",label:"End week"}};}
+  if(!weekTodo().length&&(learn("train")||learn("act")||learn("fight"))){const n=nextOpen(G.week+1);return {s:"All done. You can end the week.",t:`All done. You can end the week.${n?` Opens next week: ${n}`:""}`,act:{k:"endweek",label:"End week"}};}
   return null;}
 /* counted when the week closes, from what the player really did */
 {const _wf=weekFinish;weekFinish=function(G){try{if(G&&G.lean&&G.lean.v>=2&&!G.casual&&(G.season||1)===1){const D=G.lean.did=G.lean.did||{},R=roster(G);
@@ -65,7 +68,7 @@ function nbStep(){if(!lean2()||(G.season||1)>1||G.week>12)return null;const D=G.
 const nbRank=()=>{const f=roster(G)[0];if(!f)return null;const i=standings(G,f.div||"A").findIndex(r=>r.f.id===f.id);return i<0?null:i+1;}; /* the same rank the home goal shows */
 function nbq(){return lean2()&&(G.season||1)===1&&G.week<=5;}
 {const _r=render;render=function(){try{document.documentElement.classList.toggle("nbq",!!nbq());if(lean2()&&G.week===1&&G.lean.c1==null){G.lean.c1=G.cash;G.lean.r1=nbRank();}}catch(e){}return _r.apply(this,arguments);};}
-Object.assign(ACT,{tablock:d=>{toast(`${d.v==="camp"?"Camp":"Portrait"} Opens week ${TAB_WK[d.v]}`);}});
+Object.assign(ACT,{tablock:d=>{toast(`${d.v==="camp"?"Camp":"Portrait"} Opens week ${tabWk(d.v)}`);}});
 {const _t=ACT.tab;ACT.tab=function(d,e){if(d&&d.key&&tabLocked(d.v))return ACT.tablock(d);return _t.apply(this,arguments);};}
 
 /* ================= v1.91.516 (playtest: "why do the camp activities, what do I get?") — everyone: the card says what it gives (green) and costs (orange),
@@ -89,7 +92,7 @@ const CNOTE_KEEP=new Set(["promo","tape","clinicday","live","ramfuk","spar"]);
 {const _ca=ACT.campact;ACT.campact=function(d){const s=campSnap(),r=_ca.apply(this,arguments);try{const M=UI.modal;if(M&&M.type==="campres"&&M.k===d.v){M.d=campDiff(s);render();}}catch(e){}return r;};}
 
 /* v1.91.516 (playtest: "when the camp page opens, tell me what each upgrade gives") — the first visit offers two ways, side by side, then shows the number that moved */
-function upFirstDue(){return lean2()&&(G.season||1)===1&&G.week>=6&&G.week<=9&&!gtDone("cp")&&!(G.fac.gym||0)&&!(G.fac.classroom||0);}
+function upFirstDue(){return lean2()&&!(typeof lean3==="function"&&lean3())&&(G.season||1)===1&&G.week>=6&&G.week<=9&&!gtDone("cp")&&!(G.fac.gym||0)&&!(G.fac.classroom||0);}
 function upFirstOpt(){const cap=studentCap(G),d=studentDemand(G),n=Math.max(0,Math.min(d,cap+3)-Math.min(d,cap));
   return {gym:{ic:"💪",t:"Fighters improve faster",row:["Training results","+0%","+10%"]},
    classroom:{ic:"🏫",t:"Earn more each week",row:["Student places",String(cap),String(cap+3)],x:n?`Students: ${n} waiting to join, adds ${fmt(n*studentFee(G))} per week`:`Each student pays ${fmt(studentFee(G))} per week`}};}

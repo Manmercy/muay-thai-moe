@@ -29,7 +29,7 @@ const RT_TALK=[
 {i:"n_khao",r:"north",L:[["fah","I smell khao soi!"],["rin","The nearest shop is nine kilometers away."],["fah","My nose beats any map!"]]},
 {i:"n_cold",r:"north",L:[["ploy","Is it cold?"],["mali","A little"],["ploy","Take my scarf. …Keep it."]]},
 {i:"i_field",r:"isan",L:[["kati","The sky's so wide. You can see the whole cloud."],["mali","That one looks like a boxing glove~"],["fah","It's a grilled chicken, obviously."]]},
-{i:"i_som",r:"isan",L:[["fah","Tonight I'm eating somtam with ten chilies."],["coach","You've got a bout. Two chilies."],["fah","…Four."],["coach","Two and a half."]]},
+{i:"i_som",r:"isan",L:[["fah","Tonight I'm eating som tam with ten chilies."],["coach","You've got a bout. Two chilies."],["fah","…Four."],["coach","Two and a half."]]},
 {i:"i_buff",r:"isan",L:[["rin","That buffalo is staring at us."],["kati","He's so strong. I want him at our camp."],["rin","He's nine hundred kilos over the limit."]]},
 {i:"i_mor",r:"isan",L:[["mali","Can you hear the khaen~?"],["kati","I'm moving to it without thinking."],["ploy","No dancing in the car. It's rocking."]]},
 {i:"c_mon",r:"central",L:[["kati","That monkey just took someone's glasses!"],["rin","Mine."],["rin","…They suit him, though."]]},

@@ -1049,7 +1049,7 @@ const dif=G=>DIFF[(G&&G.diff)||"normal"]||DIFF.normal;
 function srand(G,salt){return mulberry32((((G&&G.seed)||1)+((G&&G.week)||0)*7919+(salt|0)*104729)>>>0)();}
 function newGame(opts){
   const seed=(opts.seed??Math.floor(Math.random()*1e9))>>>0;const rng=mulberry32(seed);
-  const G={v:1,timeV:3,snubV:2,dmSeenSeason:1,dmSeen:{},seed,week:1,diff:opts.diff||"normal",player:{name:opts.name||"トン",gender:opts.gender||"m"},cash:60000,debt:120000,rep:5,lean:{v:2,nb:{},taught:{},op:{},did:{}},
+  const G={v:1,timeV:3,snubV:2,dmSeenSeason:1,dmSeen:{},seed,week:1,diff:opts.diff||"normal",player:{name:opts.name||"トン",gender:opts.gender||"m"},cash:60000,debt:120000,rep:5,lean:{v:3,nb:{},taught:{},op:{},did:{}},
     fac:{gym:0,airgym:0,recovery:0,classroom:0,brand:0,dorm:0,kitchen:0,hill:0,video:0,ring:0,clinic:0,shrine:0,van:0,sauna:0,lights:0,hall:0,daeng:1,assistants:0},stu:1,staff:[],rankMove:{A:{},B:{}},camp:{beauty:0},campUsed:null,levelUps:[],avatar:opts.avatar||null,F:{},rank:{A:{},B:{}},qual:{A:[],B:[]},finalists:{A:[],B:[]},semis:{A:[],B:[]},champ:{},
     bookings:[],offers:[],log:[],flags:{},seen:{},freeUsed:false,negWeeks:0,history:[],honors:[],awards:[],ended:null,lastReport:null,romance:null,lovers:[],lovWk:{},cardRd:2};
   for(const [id,d] of Object.entries(CANON))G.F[id]=baseFighter(id,d);
@@ -1395,8 +1395,8 @@ const CAMP_ACTIONS={
 };
 /* v1.91.225 (Man): a new camp opens its activities a few at a time in the first weeks (year 1 only) */
 /* v1.91.516 (playtest: "too much at once"): camps started from this version (G.lean.v 2) open one activity a week in year 1; older saves keep w1 */
-const W1_V2={run:3,promo:4,merit:5,repair:6,somtam:7,live:9};
-const w1Of=(G,a)=>{if(G.lean&&G.lean.v>=2)for(const k in W1_V2)if(CAMP_ACTIONS[k]===a)return W1_V2[k];return a.w1;};
+const W1_V2={run:3,promo:4,merit:5,repair:6,somtam:7,live:9},W1_V3={run:3,merit:5,promo:7,repair:9,somtam:11,live:14}; /* v1.91.629: in the weeks nothing else opens */
+const w1Of=(G,a)=>{if(G.lean&&G.lean.v>=2){const W=G.lean.v>=3?W1_V3:W1_V2;for(const k in W)if(CAMP_ACTIONS[k]===a)return W[k];}return a.w1;};
 const campActLocked=(G,a)=>a.lk&&a.lk(G)?a.lk(G):w1Of(G,a)&&(G.season||1)===1&&G.week<w1Of(G,a)?`解放：第${w1Of(G,a)}週`:a.yt&&!ytIn(G,a.yt)?"PM2.5の煙害シーズンのみ":a.rep&&G.rep<a.rep?`名声 ${a.rep}`:a.fac&&(G.fac[a.fac[0]]||0)<a.fac[1]?`${FACILITIES[a.fac[0]].name}${a.fac[1]>1?` レベル ${a.fac[1]}`:""}`:"";
 function doCampAction(G,k){const A=CAMP_ACTIONS[k];if(!A||G.campUsed||(A.cost>0&&G.cash<A.cost)||campActLocked(G,A))return null; /* v1.91.470 (Man): a free activity works even when the camp is in the red */G.cash-=A.cost;G.campUsed=k;const R=roster(G);let note="";
   if(k==="rest"){R.forEach(f=>f.fatigue=clamp(f.fatigue-4,0,100));note="みんなひと息ついた。全員の疲労 −4";}
@@ -1893,7 +1893,7 @@ function vnFlavor(G,T){const L=T.filter(c=>!c.me&&c.n>0&&c.gym);if(!L.length)ret
 function campTick(G){const T=campTable(G),S=G.season||1,now=gameWeek(G),pos={};T.forEach((c,i)=>{pos[c.gym]=i+1;});
   const R=G.campRk;if(!R||R.season!==S){G.campRk={season:S,abs:now,prev:{},pos};return;}
   if(now-R.abs<4||T.length<3)return;const old=R.pos,me=T.find(c=>c.me),my=me?pos[me.gym]:null,mo=me?old[me.gym]:null;
-  if(T[0]&&T[0].pts>0&&old[T[0].gym]!==1)vnPush(G,T[0].me?"シリチャイジムが郡で1位に！ シーおばさんが市場じゅうに野菜を無料で配った":T[0].gym===GYM_TIGER?"黄金虎ジムが郡のジム順位でトップに。タオケー・スアがジム全員にムーカタをおごった":`${T[0].gym} が郡のジム順位でトップに`);
+  if(T[0]&&T[0].pts>0&&old[T[0].gym]!==1)vnPush(G,T[0].me?"シリチャイジムが郡で1位に！ シーおばさんが市場じゅうに野菜を無料で配った":T[0].gym===GYM_TIGER?"黄金虎ジムが郡のジム順位でトップに。タオケー・スアがジム全員にムーガタをおごった":`${T[0].gym} が郡のジム順位でトップに`);
   else if(me&&my<=3&&mo>3)vnPush(G,`シリチャイジムが郡のトップ3に入った。地区の人たちがまた噂し始めた`);
   const rv=T.find(c=>c.gym===GYM_TIGER);if(me&&rv&&my<pos[rv.gym]&&mo>old[rv.gym])vnPush(G,"シリチャイジムが郡の順位で黄金虎ジムを抜いた！ タオケー・スアの手下がこっそりジムの前で練習を見に来た");
   let big=null;for(const c of T)if(!c.me&&old[c.gym]&&old[c.gym]-pos[c.gym]>=3&&(!big||old[c.gym]-pos[c.gym]>old[big.gym]-pos[big.gym]))big=c;

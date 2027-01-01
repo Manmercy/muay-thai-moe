@@ -12,7 +12,11 @@ const pvpCamp=G=>typeof hofId==="function"?hofId(G):(G.hofId||"");
 const pvpName=G=>{try{return (typeof lbStats==="function"&&lbStats(G).name)||G.player&&G.player.name||"Sirichai Camp";}catch(e){return "Sirichai Camp";}};
 function pvpTeam(G){return Object.values(G.F).filter(f=>f&&f.camp==="player"&&f.canon&&!(typeof isAway==="function"&&isAway(G,f.id))).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,3);}
 const pvpPower=T=>T.length?Math.round(T.reduce((n,f)=>n+ovr(f.a),0)/T.length*10)/10:0;
-function pvpPack(f){const a={};for(const [k] of ATTRS)a[k]=Math.round((f.a[k]||1)*10)/10;return {id:f.id,name:f.name,lv:f.lvl||1,st:fightStyle(f),a,sk:{...(f.skills||{})}};}
+function pvpPack(f){const a={};for(const [k] of ATTRS)a[k]=Math.round((f.a[k]||1)*10)/10;return {id:f.id,name:f.name,lv:f.lvl||1,st:fightStyle(f),a,sk:{...(f.skills||{})},o:pvpOut(f.outfit)};} /* v1.91.629 (Benz 30): what she wears goes up too, so the other camp sees it */
+/* her whole figure, in what she wears */
+function pvSp(id,flip){return `<canvas class="pvsp big${flip?" flip":""}" width="220" height="220" data-sprite="${id}" data-mode="guard" data-floor="1"></canvas>`;}
+function pvMini(id,o,flip){return id&&G.F[id]&&G.F[id].canon?`<canvas class="pvsp mini${flip?" flip":""}" width="150" height="150" data-sprite="${id}" data-outfit="${pvpOut(o)}" data-live="1" data-mode="guard" data-floor="1"></canvas>`:"";}
+function pvpOut(o){return typeof o==="string"&&(OUTFITS[o]||o==="xmas"||o==="xfun")?o:"base";}
 const pvpNet=()=>typeof lbLive==="function"&&lbLive(); /* v1.91.541: test links and test bots never put a team on the live server; they fight the bot shadows */
 async function pvpUpload(G){const T=pvpTeam(G);if(!T.length||G.trial||!pvpNet())return null;try{const r=await netFetch(PVP_URL+"/pvp/team",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({camp:pvpCamp(G),name:pvpName(G),team:T.map(pvpPack),power:pvpPower(T)})});
   const j=r.ok?await r.json():null;if(j&&j.ok){const P=pvpS(G);P.r=j.rating;P.w=j.w;P.l=j.l;P.up=Date.now();return j;}}catch(e){}return null;}
@@ -27,8 +31,8 @@ async function pvpFind(G){const P=pvpS(G);UI.pvpBusy=1;render();let L=[];
 function pvpFoe(G,o,i){const m=o.team[i%o.team.length],id=`q_lad_pv${i}`,a={};for(const [k] of ATTRS)a[k]=clamp(+m.a[k]||8,1,25);
   const base=Object.values(G.F).find(f=>f&&f.camp!=="player"&&!f.canon&&!/^q_/.test(f.id)&&f.a);
   const f=base?Object.assign(JSON.parse(JSON.stringify(base)),{id,camp:"quest",div:"X"}):baseFighter(id,{camp:"quest",div:"X",color:"#222",a});
-  Object.assign(f,{name:`Shadow ${m.name}`,full:`Shadow ${m.name} (${o.name})`,a,lvl:m.lv||1,fstyle:m.st||"power",skills:{...(m.sk||{})},fatigue:0,injury:0,morale:80,rec:{w:0,l:0,d:0},form:[],potential:25,cap:25,grp:"pvp"});
-  if(m.id&&G.F[m.id]&&G.F[m.id].canon)f.sprite=m.id;G.F[id]=f;return id;}
+  Object.assign(f,{name:`Shadow ${m.name}`,full:`Shadow ${m.name} (${o.name})`,a,lvl:m.lv||1,fstyle:m.st||"power",skills:{...(m.sk||{})},fatigue:0,injury:0,morale:80,rec:{w:0,l:0,d:0},form:[],potential:25,cap:25,grp:"pvp",own:o.bot?"":o.name});
+  if(m.id&&G.F[m.id]&&G.F[m.id].canon){f.sprite=m.id;f.pvo=pvpOut(m.o);}G.F[id]=f;return id;}
 function pvpFight(G,k,live){const P=pvpS(G),o=P.opp&&P.opp[k];if(!o||P.used>=(P.max||PVP_DAY))return;const ours=pvpTeam(G).map(f=>f.id);if(!ours.length){toast("You need at least one fighter at camp");return;}
   P.used++;ladClean(G);const foes=[0,1,2].slice(0,Math.max(1,o.team.length)).map(i=>pvpFoe(G,o,i));UI.modal=null;
   ladRelay(ours,foes,3,live,"pvp",res=>{ladClean(G);pvpDone(G,o,res);});if(!live)render();}
@@ -54,8 +58,8 @@ function pvpHTML(m){const P=pvpS(G),T=pvpTeam(G),left=(P.max||PVP_DAY)-P.used,ta
     body=`<div class="pvmine"><small>Our shadow team (our three strongest)</small><div>${T.map(f=>`<span class="pvf">${pvpFace(f.id)}<b>${esc(f.name)}</b><small>Lv.${f.lvl} · ${Math.round(ovr(f.a)*10)/10}</small></span>`).join("")}</div></div>
      <p class="pvleft">Challenges left: <b>${left}</b> (unused ones carry over)${!P.first?` · first win of the day 🏅 +${PVP_FIRST}`:""}</p>
      ${UI.pvpBusy?`<p class="meta center">Finding rivals…</p>`:!opp||!opp.length?`<div class="center"><button class="btn gold" data-act="pvpfind" ${left?"":"disabled"}>Find rivals</button></div>`:
-      `<div class="pvopp">${opp.map((o,k)=>`<div class="pvo"><div class="pvoh"><b>${esc(o.name)}</b><small>${o.bot?"Bot shadow":"Player"} · rating ${o.r|0} · power ${o.pw}</small></div>
-        <div class="pvot">${o.team.map(x=>`<span class="pvf">${pvpFace(x.id,1)}<b>Shadow ${esc(x.name)}</b><small>Lv.${x.lv}</small></span>`).join("")}</div>
+      `<div class="pvopp">${opp.map((o,k)=>`<div class="pvo"><div class="pvoh"><b>${esc(o.name)}</b><small>${o.bot?"Bot shadow":"A player's team"} · rating ${o.r|0} · power ${o.pw}</small></div>
+        <div class="pvot">${o.team.map(x=>`<span class="pvf">${x.id&&G.F[x.id]&&G.F[x.id].canon?`<canvas class="pvsp" width="150" height="150" data-sprite="${x.id}" data-outfit="${pvpOut(x.o)}" data-mode="guard" data-floor="1"></canvas>`:pvpFace(x.id,1)}<b>Shadow ${esc(x.name)}</b><small>Lv.${x.lv}</small></span>`).join("")}</div>
         <div class="pvob"><button class="btn" data-act="pvpgo" data-v="${k}:sim" ${left?"":"disabled"}>Simulate</button><button class="btn gold" data-act="pvpgo" data-v="${k}:live" ${left?"":"disabled"}>Fight!</button></div></div>`).join("")}</div>
        <div class="center"><button class="btn sm" data-act="pvpfind" ${left?"":"disabled"}>Find new rivals</button></div>`}
      ${UI.pvpOff?`<p class="meta center">Can't reach the server right now · fight bot shadows meanwhile</p>`:""}`;}

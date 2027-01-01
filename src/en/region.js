@@ -3598,7 +3598,7 @@ RG_TRIPX.nan={bg:"fair",steps:G=>{const B=rgLine("baibua"),t=rgTopGirl(G),k=rgIn
 /* Tabtim × Fah: two loud mouths, two kinds of funny — they meet over the hottest dipping sauce in Khon Kaen */
 RG_PAIR.khonkaen="fah";
 RG_TRIPX.khonkaen={bg:"night_isan",steps:G=>{const T=rgLine("tabtim");return rgInT(G,"fah")?[
- {n:"nar",t:"That night in Khon Kaen, Tabtim drags the whole camp to a mookata place by Kaen Nakhon lake and grabs the longest table."},
+ {n:"nar",t:"That night in Khon Kaen, Tabtim drags the whole camp to a moo kratha place by Kaen Nakhon lake and grabs the longest table."},
  T("happy","Who can take the heat? Over here, eh! Tabtim pounded this sauce herself — thirty chillies!"),
  {n:"fah",f:"happy",l:"casual",t:"Thirty? Fah can handle forty! Bring it!"},
  {n:"nar",t:"Ten minutes later both of them have tears streaming down their faces, and neither will put her spoon down first."},
@@ -3608,7 +3608,7 @@ RG_TRIPX.khonkaen={bg:"night_isan",steps:G=>{const T=rgLine("tabtim");return rgI
   {t:"Hand them both an iced pink milk",fx:G2=>{rgMeet(G2,"tabtim",2);add(G2,"fah","bond",1);},then:[{n:"nar",t:"They grab the same glass, then burst out laughing at the same time — the loudest table in the place."}]},
   {t:"\"Call it a draw\"",fx:G2=>{rgMeet(G2,"tabtim",1);add(G2,"fah","bond",1);},then:[{n:"fah",f:"pout",l:"casual",t:"How is that a draw! Next time, fifty chillies!"},T("happy","You're on, eh!")]}]}),
  {fx:G2=>{G2.flags.ttFah=1;}},{n:"nar",t:"Fah and Tabtim swap numbers before they leave."}]
- :[{n:"nar",t:"That night Tabtim takes the whole camp to a mookata place by Kaen Nakhon lake and pounds a dipping sauce so hot nobody dares touch it."},T("pout","Nobody can out-eat Tabtim on spice… lonely, eh."),{fx:G2=>rgMeet(G2,"tabtim",1)}];}};
+ :[{n:"nar",t:"That night Tabtim takes the whole camp to a moo kratha place by Kaen Nakhon lake and pounds a dipping sauce so hot nobody dares touch it."},T("pout","Nobody can out-eat Tabtim on spice… lonely, eh."),{fx:G2=>rgMeet(G2,"tabtim",1)}];}};
 /* Tabtim's brother Nil sides with the drunk who says women only fight for show — Fah tells him off, Ploy says one line, Tabtim keeps the answer for the ring */
 {const X=RG_SIDE.isan,_a=X.arrive;X.arrive=G=>{const S=_a(G),i=S.findIndex(x=>x&&x.n==="tabtim"&&x.mk==="nil");if(i<0)return S;
   const fah=rgInT(G,"fah"),ploy=rgInT(G,"ploy"),ex=[];

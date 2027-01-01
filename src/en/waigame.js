@@ -74,7 +74,7 @@ const WKG={st:null,el:()=>document.getElementById("waig"),
     else if(S.left!=null){S.left-=dt;if(S.left<=0){S.left=null;S.miss++;this.hint(S.seq[S.at]);this.mid("Kru gives you a hint","g");}}}
   else if(S.step==="bless"&&S.t>1.7)this.end();},
  end(){const S=this.st;if(!S||S.step==="end")return;const R=S.R;S.step="end";S.t=0;S.pose=null;S.bow=0;S.lit=S.lit||1.3;this.cap("");this.slots();const e=RMK.q(this,".wgsl");if(e)e.innerHTML="";const nm=id=>esc(G.F[id]?G.F[id].name:id);
-  RMK.hud(this,`<img src="${faceSrc("coach")}" alt=""><span class="sp"><b>Annual wai kru · Year ${G.season||1}</b></span>`);
+  RMK.hud(this,`<img src="${faceSrc("coach")}" alt=""><span class="sp"><b>Annual wai khru · Year ${G.season||1}</b></span>`);
   RMK.pan(this,`<h3>Teacher's blessing</h3>${S.skip?"":RMK.stars(S.stars)}${RMK.who("coach",null,S.skip?"All right. You bowed, that counts. Back to training.":S.clean?"Every posture. The old man must be tapping his foot along up on that shelf.":"You lost a step or two. No matter, the teachers look at the heart.")}
    <div class="res"><span>Everyone's morale +${R.mor}</span>${R.bless?`<span>Teacher's blessing ${R.bless} more weeks</span>`:""}${R.k==="l"?`<span>Reputation +1</span>`:""}</div>${R.krob.length?`<p class="wgkr">New students (khuen khru): ${R.krob.map(nm).join(" · ")}</p>`:""}`);
   RMK.ctl(this,`<button class="btn primary" data-wg="end">Continue ▸</button>`);if(!S.skip)RMK.sfx("level");},

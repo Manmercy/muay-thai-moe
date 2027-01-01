@@ -26,7 +26,7 @@ const RGG={
   mo_tissue:"They heard me crying at the market! Three, please! …The bear's crying with me",
   mo_banana:"Banana and eggs! That's the snack, right? …So where's the rice?!",
   mo_charm:"A little glove! So cute! I'm naming it Skinny, so it gets some confidence!",
-  mo_mookata:"Mookata! Hooo!! For two, so I get both, right?! …Oh, one's yours. Fine, fine",
+  mo_mookata:"Moo kratha! Hooo!! For two, so I get both, right?! …Oh, one's yours. Fine, fine",
   mo_news:"Do I really open my mouth that wide?! Hahaha! Send it to Mum, she'll put it on the fridge!",
   mo_cake:"Cake! I blew too hard and the cream's all over your face …It's still good to eat!",
   mo_blanket:"So warm! I'll wrap myself up like a grilled fish! …Somebody roll me to dinner",

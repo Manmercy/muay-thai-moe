@@ -345,7 +345,7 @@ const PSP_WHY={coffee:"wants her holding the shop's coffee on her morning run th
   moto:"wants her to front the new model — the more she wins, the more they sell",condo:"wants a famous fighter as the face of its riverside project on the Ping"};
 const PSP_REACT={
   kati:[{n:"kati",f:"happy",l:"casual",t:"I… have my very own sponsor?!"},
-        {n:"kati",f:"flustered",l:"casual",t:"I have to go show Noon! …No, wait. Train hard enough to earn it first, then show off."}],
+        {n:"kati",f:"flustered",l:"casual",t:"I have to go brag to the whole market first! …No wait, first I train until I'm worth that purse. Then I brag."}],
   mali:[{n:"mali",f:"happy",l:"casual",t:"My name's in big letters on the contract…~ Now I have to give the camera the prettiest smile in Chiang Mai!"},
         {n:"mali",f:"flustered",l:"casual",t:"…This helps Mom and my little ones a bit more. Thank you, Manager."}],
   rin:[{n:"rin",f:"happy",l:"casual",t:"Read it three times. No fine print hiding anywhere."},
