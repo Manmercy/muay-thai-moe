@@ -36,13 +36,14 @@ const tsHand=f=>!!f&&!f.injury&&f.plan.preset!=="rest"&&f.plan.preset!=="prep";
 function trSheetHTML(id){const f=G.F[id];if(!f)return "";
   const cur=f.plan.preset,it=f.plan.intensity,hand=tsHand(f),I=drillInt(f),dsc=k=>esc((PRESETS[k].desc||"").split(":").pop().trim()),lv=Object.keys(INTENSITY),at=lv.indexOf(it);
   const tile=([k,t])=>`<button class="qh-m ${cur===k?"on":""}" data-act="preset" data-f="${id}" data-v="${k}" aria-pressed="${cur===k}" ${f.injury&&k!=="rest"?"disabled":""}><span class="qh-ic" aria-hidden="true">${PIC(k)}</span><b>${t}</b></button>`;
+  const PL=[["balanced","สมดุล"],...QH_L,...QH_R].filter(([k])=>prOn(k)||cur===k),half=Math.ceil(PL.length/2);
   const w=Object.entries(PRESETS[cur].w||{}).sort((a,b)=>b[1]-a[1]).slice(0,3),get=cur==="balanced"?["ทุกด้าน"]:hand?w.map(x=>ATTR_LABEL[x[0]]):[],tv=hand&&typeof twGet==="function"&&twGet(f),up=tv&&tv[cur]!=null?twPct(tv[cur]):0;
   const mt=typeof sparMate==="function"&&!f.injury&&cur!=="rest"&&typeof sparOn==="function"&&sparOn(G,id)?G.F[sparMate(G,id)]:null,pg=mt?Math.round(sparPresetGain(G,f,cur)*100):0,ft=fatigueAfter(G,f,cur,it),lo=Math.round(clamp(f.fatigue,0,100)),hi=Math.round(clamp(ft,0,100));
   return `<h2>เลือกโปรแกรมฝึก</h2>
-   <div class="fp-qh ts" style="--qc:${(typeof QP_COL!=="undefined"&&QP_COL[id])||"#d9373b"}"><div class="qh-main"><div class="qh-col">${[["balanced","สมดุล"],...QH_L].map(tile).join("")}</div>
+   <div class="fp-qh ts" style="--qc:${(typeof QP_COL!=="undefined"&&QP_COL[id])||"#d9373b"}"><div class="qh-main"><div class="qh-col">${PL.slice(0,half).map(tile).join("")}</div>
      <div class="qh-stage"><div class="qh-scene" style="background-image:url(${ASSET}${gymBg()})"><b class="tsnm">${esc(f.name)}</b><canvas width="440" height="380" data-sprite="${id}" data-train="1" data-floor="1"></canvas></div>
       <div class="tsget">${f.injury?`<p>พักรักษา · อีก ${f.injury} สัปดาห์</p>`:get.length?`<span>${get.map(x=>`<b>${esc(x)}</b>`).join("")}</span>${up>=5?`<em>โอกาสชนะ +${up}%</em>`:""}${pg>0?`<i class="tsmt">${faceImg(mt)}+${pg}%</i>`:""}`:`<p>${dsc(cur)}</p>`}</div></div>
-     <div class="qh-col">${QH_R.map(tile).join("")}</div></div>
+     <div class="qh-col">${PL.slice(half).map(tile).join("")}</div></div>
    ${cur==="rest"||f.injury?"":`<div class="tint"><div class="tsl noroll ti-${it}" role="radiogroup" aria-label="ความหนัก" data-f="${id}"><div class="tsl-t"><i class="tsl-f" style="width:${at*50}%"></i><b class="tsl-k" style="left:${at*50}%">${PIC("w_"+it)}</b></div>${lv.map(k=>{const t=`${INTENSITY[k].name} · ${fatWord(fatigueAfter(G,f,cur,k))}`;return `<button role="radio" data-act="intensity" data-f="${id}" data-v="${k}" aria-checked="${it===k}" tabindex="${it===k?0:-1}" aria-label="${t}" title="${t}">${PIC("w_"+k)}</button>`;}).join("")}</div>
      <div class="tint-f${hi>70?" hot":""}" role="img" aria-label="ความล้าตอนนี้ ${lo} → หลังซ้อมสัปดาห์นี้ ${hi}">${PIC("sweat")}<i class="fg2 ${hi>lo?"up":"down"}" style="--lo:${Math.min(lo,hi)}%;--hi:${Math.max(lo,hi)}%;--bc:${hi>70?"var(--red)":hi>55?"var(--warn)":"var(--green)"}"></i></div></div>`}</div>
    <label class="autotr"><input type="checkbox" data-act="autotr" data-id="${id}" ${autoOn(f)?"checked":""}><span>ซ้อมแผนนี้ต่อ 4 สัปดาห์${autoOn(f)?` <small>(เหลือ ${autoLeft(f)})</small>`:""}</span></label>
@@ -87,7 +88,8 @@ XMODAL.flsty=m=>{const f=G.F[m.id],x=styAt(f,m.li);if(!f||!x)return {body:"",foo
 const flCan=f=>!!f&&f.camp==="player"&&f.sp>0&&skillList(f.id).some(k=>hasTree(f.id)?!skillBlock(f,k.id).length:((k.lv||1)<=f.lvl&&((f.skills||{})[k.id]||0)<3));
 const flPts=()=>flOk()?roster(G).filter(flCan):[];
 function flBanHTML(){const L=flPts();if(!L.length||flS(G).skOff===gameWeek(G))return "";
-  return `<div class="flban"><button class="flbanb" data-act="flteam"><b>${L.length>1?`${L.slice(0,3).map(f=>esc(f.name)).join(" ")+(L.length>3?" +"+(L.length-3):"")} มีแต้มสกิล`:`${esc(L[0].name)}มีแต้มสกิล ${L[0].sp} แต้ม`}</b><span>แตะเพื่ออัปทั้งทีม ▸</span></button><button class="xbtn" data-act="flbanx" aria-label="ปิด">✕</button></div>`;}
+  /* v1.91.629 (Benz 32): one skill page for every way in. One fighter with points: the banner opens her page; several: a list of names first */
+  return `<div class="flban"><button class="flbanb" ${L.length>1?'data-act="flteam"':`data-act="fighter" data-id="${L[0].id}" data-v="skill"`}><b>${L.length>1?`${L.slice(0,3).map(f=>esc(f.name)).join(" ")+(L.length>3?" +"+(L.length-3):"")} มีแต้มสกิล`:`${esc(L[0].name)} · แต้มสกิล ★${L[0].sp}`}</b><span>${L.length>1?"แตะเพื่อเลือกว่าจะอัปใคร ▸":"แตะเพื่อไปหน้าสกิล ▸"}</span></button><button class="xbtn" data-act="flbanx" aria-label="ปิด">✕</button></div>`;}
 /* spend what is in hand along one line (then on moves that belong to no line); what she carries into the ring stays as the player set it */
 function flUp(g,f,li){if(li<0||!hasTree(f.id))return autoSkills(g,f);return flSpend(g,f,li,true,true);}
 XMODAL.flskill=m=>{const f=G.F[m.id];if(!f)return {body:"",foot:true};const L=f.camp==="player"?styleLines(f):null,cur=L?heroLine(f):-1,sel=m.li==null?(cur>=0&&f.skAim!=null?f.skAim:cur):m.li,c=JSON.parse(JSON.stringify(f));flUp({...G,F:{...G.F,[f.id]:c}},c,sel);

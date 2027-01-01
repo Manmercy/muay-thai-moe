@@ -12,8 +12,8 @@ const QS_HOST="Papa Piak";
 const QS_Q=[
 [ // tier 1 — warm-up (Q1–5)
 ["Muay Thai is known as “the art of how many limbs”?",["Two limbs","Eight limbs","A con artist","Umpteen"],1,"Punches, kicks, knees and elbows, two each — eight limbs"],
-["What is the dance a Thai boxer performs before fighting to honour the kru?",["Retro ramwong","Wai khru ram muay","Aerobics","A thanksgiving dance"],1,"The wai kru honours teachers, parents and the sacred, warms the body and sizes up the opponent"],
-["What is the headpiece boxers wear during the wai kru called?",["Mongkhon headband","A helmet","Cat-ear headband","A big garland"],0,"The kru or cornerman puts it on, and takes it off before the fight"],
+["What is the dance a Thai boxer performs before fighting to honour the kru?",["Retro ramwong","Wai khru ram muay","Aerobics","A thanksgiving dance"],1,"The wai khru honours teachers, parents and the sacred, warms the body and sizes up the opponent"],
+["What is the headpiece boxers wear during the wai khru called?",["Mongkhon headband","A helmet","Cat-ear headband","A big garland"],0,"The kru or cornerman puts it on, and takes it off before the fight"],
 ["What is the cloth tied on a boxer's upper arm for protection called?",["A pha khao ma","Prajiad armband","A scarf","Grandma's handkerchief"],1,""],
 ["What colours are the two fighters' corners?",["Red and blue","Pink and purple","White and black","Green and gold leaf"],0,"The other two are the neutral corners"],
 ["How many rounds is a pro Muay Thai fight in the big stadiums?",["3 rounds","5 rounds","12 rounds","Until the other one gets hungry"],1,"Three minutes a round, two minutes' rest between"],
@@ -31,7 +31,7 @@ const QS_Q=[
 ["If nobody is knocked out after all the rounds, how is the winner decided?",["The judges' scores","Rock-paper-scissors","Whoever is better-looking","A coin toss"],0,""],
 ["What is the knee thrown while leaping into the air called?",["Flying knee","Broken knee","Weak knees","Buckling knee"],0,""],
 ["In boxing, what is the “guard”?",["Raising the arms to protect yourself","A loyalty card","A wedding invitation","The game cards our camp collects"],0,"Drop your guard and the punch arrives"],
-["Why must a boxer step on the scale before fight day?",["Making weight for their division","Weighing up their feelings","Weighing gold","Weighing the pig's head for the wai kru"],0,""],
+["Why must a boxer step on the scale before fight day?",["Making weight for their division","Weighing up their feelings","Weighing gold","Weighing the pig's head for the wai khru"],0,""],
 ["Where does a boxer sit between rounds?",["Their own corner","The referee's lap","The opponent's corner","The ring apron by the crowd"],0,""],
 ["Which part of the leg do most Muay Thai kicks land with?",["The shin","The little toe","The shoe heel","Socks"],0,"Thai boxers harden their shins — one kick feels like a baseball bat"],
 ["Where does a “neck kick” land?",["The neck","A banana stalk","A joss stick","The ankle"],0,""],
@@ -43,7 +43,7 @@ const QS_Q=[
 ["What is grabbing the neck and kneeing at close range called?",["Plam (the clinch)","American pro wrestling","A goodbye hug","Wrestling with homework"],0,""]
 ],
 [ // tier 2 — getting warm (Q6–10)
-["What is the tune the pi-klong band plays during a Muay Thai fight?",["“Sarama”","“Lao Duang Duean”","“Elephant Song”","“Bat Eats Banana”"],0,"Slow during the wai kru, then faster as the fight heats up"],
+["What is the tune the pi-klong band plays during a Muay Thai fight?",["“Sarama”","“Lao Duang Duean”","“Elephant Song”","“Bat Eats Banana”"],0,"Slow during the wai khru, then faster as the fight heats up"],
 ["Why do Thai boxers usually step over the top rope instead of ducking under?",["The head is sacred and shouldn't go low","The bottom rope is electrified","Too lazy to bend","To show off long legs"],0,""],
 ["What is “Muay Khat Chueak”?",["Ancient boxing with rope-bound hands instead of gloves","Boxing on a tightrope","Boxing while dragging a rope","Jump rope to warm up"],0,"Later replaced by gloves for safety"],
 ["The old Muay verse says “heavy fists, ___; clever, Lopburi; good form, Chaiya; quick, Tha Sao.” Which town fills the blank?",["Korat","Phuket","Rayong","Bangkok"],0,"Muay Korat is famous for heavy swinging punches"],
@@ -56,7 +56,7 @@ const QS_Q=[
 ["What is the elbow that chops down onto the opponent from above called?",["Chopping Elbow","Rising elbow","Sideways elbow","Toothpick elbow"],0,"The rising elbow is the one that comes up from below"],
 ["Which is against the rules of pro Muay Thai?",["Headbutting","Clinch knees","Slashing elbow","Neck-Line Kick"],0,""],
 ["Who should take the mongkhon off the boxer's head before the fight?",["The kru or cornerman","The referee","Opponent","A kind fan in the front row"],0,"The mongkhon is sacred — never put it on the floor or step over it"],
-["How many times does a boxer usually bow down during the wai kru?",["Three times","Once","Seven, one per studio mortar","Ten if the purse is big"],0,""],
+["How many times does a boxer usually bow down during the wai khru?",["Three times","Once","Seven, one per studio mortar","Ten if the purse is big"],0,""],
 ["How long is the break between rounds in pro Muay Thai?",["2 minutes","10 seconds","Half an hour","Until Kru Daeng finishes his story"],0,""],
 ["What does a “Muay Femur” (technical) fighter focus on?",["Craft — evasion and counters","Heavy punches only","Marching forward to trade","Singing to annoy the opponent"],0,""],
 ["Where does the second part of a Thai boxer's ring name usually come from?",["Their camp or sponsor","Their mother's name","An instant-noodle brand","A phone number"],0,"Like “Sit…” or the name of their camp"],
@@ -119,7 +119,7 @@ const QS_Q=[
 ["In the old Muay Thai verse, which style is called “good form”?",["Chaiya style","Korat style","Lopburi style","Tha Sao style"],0,""],
 ["In which division did Samart Payakaroon win the WBC world boxing title?",["Super bantamweight","Heavyweight","Middleweight","Weightless division"],0,"Won the title in 1986"],
 ["Where was Nai Khanom Tom from before he was taken captive?",["Ayutthaya","Chiang Mai","Pattani","Nakhon Ratchasima"],0,""],
-["In Muay Thai, which ceremony do students hold every year to honour the kru who taught them?",["The annual wai kru ceremony","Kru's birthday","A grilled-pork party","Kicking a football"],0,""],
+["In Muay Thai, which ceremony do students hold every year to honour the kru who taught them?",["The annual wai khru ceremony","Kru's birthday","A grilled-pork party","Kicking a football"],0,""],
 ["Which of these is NOT a Mae Mai Muay Thai technique?",["Mackerel Jumps the Wok","Crocodile Sweeps Its Tail","Mon Braces the Post","Breaking Erawan's Neck"],0,"“Mackerel Jumps the Wok” — Papa Piak made that one up this morning"]
 ]];
 

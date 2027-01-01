@@ -6,7 +6,7 @@ Object.assign(GIFTS,{
  mo_press:{name:"Warm Herbal Compress",price:180,cat:"keep",mo:"h"},mo_balm:{name:"Big Tin of Soft Fist Balm",price:90,cat:"keep",mo:"h"},
  mo_ice:{name:"Coconut Ice Cream, Two Spoons",price:120,cat:"food",mo:"l"},mo_tissue:{name:"Big Box of Bear Tissues",price:60,cat:"keep",mo:"l"},
  mo_banana:{name:"Pre-Fight Banana and Eggs",price:50,cat:"food",mo:"b"},mo_charm:{name:"Tiny Glove Keyring",price:220,cat:"keep",mo:"b"},
- mo_mookata:{name:"Mookata Coupon for Two",price:398,cat:"exp",mo:"w"},mo_news:{name:"Framed Fight News",price:350,cat:"keep",mo:"w"},
+ mo_mookata:{name:"Moo Kratha Coupon for Two",price:398,cat:"exp",mo:"w"},mo_news:{name:"Framed Fight News",price:350,cat:"keep",mo:"w"},
  mo_cake:{name:"Little Cake with a Candle",price:290,cat:"food",mo:"bd"},
  mo_blanket:{name:"Soft Blanket",price:450,cat:"keep",mo:"cold"},mo_fan:{name:"Tiny Hand Fan",price:199,cat:"keep",mo:"hot"},mo_rain:{name:"Duck Raincoat",price:159,cat:"wear",mo:"rain"}});
 /* what is going on with her: things that happened to her first, the weather last */
@@ -40,7 +40,7 @@ const GM_TALK={
   mo_tissue:"This bear looks just like Kru Daeng when he's sleepy… Waah, now I'm laughing and crying.",
   mo_banana:"The banana is mine~ The egg is yours. You're nervous too, aren't you?",
   mo_charm:"It's so cute I forgot to be nervous~ The little glove can watch me fight from my bag.",
-  mo_mookata:"Mookata!! The first bite I grill is for you. Bites two to fifty are mine~",
+  mo_mookata:"Moo kratha!! The first bite I grill is for you. Bites two to fifty are mine~",
   mo_news:"I sent Mom the picture. She bought ten copies and gave them to the whole market~",
   mo_cake:"You remembered… (can't blow out the candle because she's smiling) …Wait, let me try again. My mouth won't close.",
   mo_blanket:"Soft as a steamed cupcake~ I'll watch dramas in it. Everybody gets one corner.",

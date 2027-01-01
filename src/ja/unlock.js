@@ -11,10 +11,11 @@ const TLOCK_PX=typeof pxIcon==="function"?pxIcon(["..kkkk..",".k....k.",".k....k
 const TAB_WK={people:3,camp:6};
 const lean2=()=>!!(typeof G!=="undefined"&&G&&!G.casual&&G.lean&&G.lean.v>=2);
 /* a tab stays in its place, dimmed with a padlock, until its week — or until the story sends the player there (then it stays open) */
-function tabLocked(k){if(!lean2()||!TAB_WK[k]||gameWeek(G)>=TAB_WK[k]||(G.lean.op&&G.lean.op[k]))return false;
+const tabWk=k=>(typeof TAB_WK3!=="undefined"&&lean3()?TAB_WK3:TAB_WK)[k];
+function tabLocked(k){if(!lean2()||!TAB_WK[k]||gameWeek(G)>=tabWk(k)||(G.lean.op&&G.lean.op[k]))return false;
   if(UI.tab===k){G.lean.op=G.lean.op||{};G.lean.op[k]=1;return false;}return true;}
 const FEAT_NAME={gift:"プレゼント",staff:"チーム",fac:"強化：",dgift:"毎日のプレゼントボックス",cards:"ガード",merch:"グッズ",decor:"飾りつけ",hall:"トロフィー"};
-function featOn(k){if(typeof G==="undefined"||!G||G.casual||!G.lean)return true;const w=(lean2()?FEAT_WK2:FEAT_WK)[k];if(w==null)return true;
+function featOn(k){if(typeof G==="undefined"||!G||G.casual||!G.lean)return true;if(typeof lean3==="function"&&lean3()){const x=st3On(k);return x==null?true:x;}const w=(lean2()?FEAT_WK2:FEAT_WK)[k];if(w==null)return true;
   if((k==="staff"||k==="fac")&&G.lean.op&&G.lean.op.camp)return true;
   if(k==="hall"&&Object.values(G.champ||{}).length)return true; /* the trophy room opens early with the first belt */
   if(k==="hall"&&G.ms&&G.ms.ach&&Object.values(G.ms.ach).some(Boolean)&&(!lean2()||gameWeek(G)>=4))return true; /* v1.91.488: …or with the first achievement badge · v1.91.561: not before week 4 of a new camp */
@@ -28,12 +29,12 @@ const FEAT_TEACH={
  gift:[["coach","一週間ずっと子どもたちはハードな練習だった。ちょっとしたものでも、気持ちは明るくなるぞ"],["coach","キャラクター画面に「プレゼント」ボタンができた。1人につき週1回渡せる。好きなものを渡すと、普通のものより親密度がぐんと上がる"]],
  staff:[["coach","ジムの名前が知られてきた。このあたりの子どもたちがムエタイを習いたいと聞きに来ているぞ"],["coach","ジム管理画面に「チーム」タブができた。練習生を見たり、トレーナーを雇ったりできる。「アップグレード」タブではジムを1つずつ直せる。一度に全部やらなくていい"]],
  dgift:[["coach","今週から毎日、ジムの庭にプレゼントの箱が落ちてくる。タップすれば受け取れるぞ"],["coach","中身は星のかけらかカードだ。しばらく遊んでいると、また新しい箱が落ちてくる"]],
- cards:[["coach","ワシはジムの大事な瞬間を写真に残すのが好きでな。それが今ではカードになった"],["coach","カードは選手に装備できて、練習の効果が上がる。それぞれの練習カードと、キャラクター画面のカードアルバムで見られる"]],
+ cards:[["coach","ワシはジムの大事な瞬間を写真に残すのが好きでな。それが今ではカードになった"],["coach","カードは選手につけられて、練習の効果が上がる。持っているカードは人物ページの「カードアルバム」、新しいカードは隣の「ガチャ」で引ける"]],
  merch:[["coach","地区の連中がシリチャイジムのTシャツはないかと聞いてくるようになったぞ、知ってたか"],["coach","ジム管理画面の「グッズ」タブで、副収入になる品物を作れる。まずは小さいものから試してみろ"]],
  decor:[["coach","じいさんのジムは少しボロいな。もう少し居心地よくしてみるか"],["coach","「デコレーション」タブで木、リング、ランニングコースを変えられる。ジムがきれいになれば、習いたい人も増える"]],
  hall:[["coach","トロフィーと賞状は全部、ワシがトロフィールームに飾っておいた"],["coach","ジム管理画面の「トロフィー」タブで、もらったものと、まだ足りない賞状を見られる"]]};
 for(const [k,L] of Object.entries(FEAT_TEACH))EVENTS.push({id:"feat_"+k,pri:72,look:"casual",bg:"camp",
-  when:G=>!!(G&&G.lean&&!G.casual&&featOn(k)&&!(G.lean.taught||{})[k]),
+  when:G=>!!(G&&G.lean&&!G.casual&&!(typeof lean3==="function"&&lean3())&&featOn(k)&&!(G.lean.taught||{})[k]),
   steps:[{fx:G=>{G.lean.taught=G.lean.taught||{};G.lean.taught[k]=1;G.lean.nb=G.lean.nb||{};G.lean.nb[k]=1;if(k==="staff")G.lean.nb.fac=1;if(k==="cards"&&lean2())G.cardPend=[];/* cards found before the album opened wait in it, not in a row of pop-ups */}},{n:"nar",t:`クルー・デーンが古いノートを持ってやって来た · 新しく開いた：${FEAT_NAME[k]}`},...L.map(([n,t])=>({n,t}))]});
 /* sparring is taught to everyone (old saves too) the first time the camp has two fighters */
 EVENTS.push({id:"feat_spar",pri:71,look:"train",bg:"gym",when:G=>!!(G&&!G.casual&&roster(G).length>=2),
@@ -50,12 +51,14 @@ if(typeof ACT!=="undefined"){const wrap=(a,k)=>{const o=ACT[a];if(!o)return;ACT[
    when all are learned his normal weekly advice takes over. New camps only (G.lean.v 2). */
 const NB_N=3;
 const NEXT_OPEN={2:"ジム活動",3:"選手とのチャット",4:"おでかけ",5:"プレゼント",6:"ジムのページ",7:"毎日のプレゼントボックス",8:"ガード",9:"ジムグッズ",10:"ジムの飾りつけ",11:"トロフィールーム"};
+const NX3={2:"ジム活動",3:"選手とのチャット",4:"おでかけ",6:"プレゼント",8:"ジムのページ",10:"ガード"};
+const nextOpen=w=>(typeof lean3==="function"&&lean3()?NX3:NEXT_OPEN)[w];
 function nbStep(){if(!lean2()||(G.season||1)>1||G.week>12)return null;const D=G.lean.did||{},R=roster(G),f=R.find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x));
   const learn=k=>(D[k]||0)<NB_N;
   if(f&&learn("train"))return {s:`${f.name}はまだ練習していない。練習すれば強くなる`,t:`${f.name}は今週まだ練習していない。練習すると能力が上がる。`,act:{k:"tab",v:"train",label:"練習へ"}};
   if(G.week>1&&!G.campUsed&&learn("act"))return {s:"ジム活動を選べ。お金か能力が増える",t:"ジムの活動を1つ選べる。お金か能力が増えるぞ。",act:{k:"campacts",label:"活動を選ぶ"}};
   if(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")&&learn("fight"))return {s:"試合の申し込みだ。緑の札のほうが勝ちやすい",t:"試合の申し込みが来ている。まずは緑の札の相手からだ。勝ちやすくて、お金と名声が入る。",act:{k:"tab",v:"fights",label:"相手を見る"}};
-  if(!weekTodo().length&&(learn("train")||learn("act")||learn("fight"))){const n=NEXT_OPEN[G.week+1];return {s:"全部終わった。「週を終える」を押していいぞ。",t:`全部終わった。「週を終える」を押していいぞ。${n?` 来週開くもの: ${n}`:""}`,act:{k:"endweek",label:"週を終える"}};}
+  if(!weekTodo().length&&(learn("train")||learn("act")||learn("fight"))){const n=nextOpen(G.week+1);return {s:"全部終わった。「週を終える」を押していいぞ。",t:`全部終わった。「週を終える」を押していいぞ。${n?` 来週開くもの: ${n}`:""}`,act:{k:"endweek",label:"週を終える"}};}
   return null;}
 /* counted when the week closes, from what the player really did */
 {const _wf=weekFinish;weekFinish=function(G){try{if(G&&G.lean&&G.lean.v>=2&&!G.casual&&(G.season||1)===1){const D=G.lean.did=G.lean.did||{},R=roster(G);
@@ -65,7 +68,7 @@ function nbStep(){if(!lean2()||(G.season||1)>1||G.week>12)return null;const D=G.
 const nbRank=()=>{const f=roster(G)[0];if(!f)return null;const i=standings(G,f.div||"A").findIndex(r=>r.f.id===f.id);return i<0?null:i+1;}; /* the same rank the home goal shows */
 function nbq(){return lean2()&&(G.season||1)===1&&G.week<=5;}
 {const _r=render;render=function(){try{document.documentElement.classList.toggle("nbq",!!nbq());if(lean2()&&G.week===1&&G.lean.c1==null){G.lean.c1=G.cash;G.lean.r1=nbRank();}}catch(e){}return _r.apply(this,arguments);};}
-Object.assign(ACT,{tablock:d=>{toast(`${d.v==="camp"?"ジムのページ":"立ち絵"}解放：第${TAB_WK[d.v]}週`);}});
+Object.assign(ACT,{tablock:d=>{toast(`${d.v==="camp"?"ジムのページ":"立ち絵"}解放：第${tabWk(d.v)}週`);}});
 {const _t=ACT.tab;ACT.tab=function(d,e){if(d&&d.key&&tabLocked(d.v))return ACT.tablock(d);return _t.apply(this,arguments);};}
 
 /* ================= v1.91.516 (playtest: "why do the camp activities, what do I get?") — everyone: the card says what it gives (green) and costs (orange),
@@ -89,7 +92,7 @@ const CNOTE_KEEP=new Set(["promo","tape","clinicday","live","ramfuk","spar"]);
 {const _ca=ACT.campact;ACT.campact=function(d){const s=campSnap(),r=_ca.apply(this,arguments);try{const M=UI.modal;if(M&&M.type==="campres"&&M.k===d.v){M.d=campDiff(s);render();}}catch(e){}return r;};}
 
 /* v1.91.516 (playtest: "when the camp page opens, tell me what each upgrade gives") — the first visit offers two ways, side by side, then shows the number that moved */
-function upFirstDue(){return lean2()&&(G.season||1)===1&&G.week>=6&&G.week<=9&&!gtDone("cp")&&!(G.fac.gym||0)&&!(G.fac.classroom||0);}
+function upFirstDue(){return lean2()&&!(typeof lean3==="function"&&lean3())&&(G.season||1)===1&&G.week>=6&&G.week<=9&&!gtDone("cp")&&!(G.fac.gym||0)&&!(G.fac.classroom||0);}
 function upFirstOpt(){const cap=studentCap(G),d=studentDemand(G),n=Math.max(0,Math.min(d,cap+3)-Math.min(d,cap));
   return {gym:{ic:"💪",t:"選手を早く強くしたい",row:["練習の効果","+0%","+10%"]},
    classroom:{ic:"🏫",t:"収入を増やしたい",row:["受け入れ人数",String(cap),String(cap+3)],x:n?`入会希望者${n}人が待っている。収入+${fmt(n*studentFee(G))}/週`:`生徒1人の月謝: ${fmt(studentFee(G))}/週`}};}

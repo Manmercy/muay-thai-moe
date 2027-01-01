@@ -3582,22 +3582,11 @@ li.goldt,p.goldt,div.goldt{white-space:normal}
 .xsrp{grid-template-columns:repeat(4,1fr)}@media (max-width:640px){.xsrp{grid-template-columns:repeat(3,1fr)}.xsrp .gbm small{display:block}}
 /* album: compact box strip, set filter, locked art teaser (Man, 3 Dec 2026) */
 .albtop{margin:2px 0 8px}
-.gbtiles{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory;scrollbar-width:thin}
-.gbtile{flex:0 0 min(230px,72%);scroll-snap-align:start;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;gap:0 8px;min-height:64px;padding:8px 10px;border:0;text-align:left;font:inherit;color:#fff;cursor:pointer;background-size:cover;background-position:center;image-rendering:pixelated;box-shadow:inset 0 0 0 2px var(--line)}
-.gbtile b{font-size:14px}.gbtile small{grid-column:1;font-size:12px;color:#e3dcf5}.gbtile i{grid-row:1/3;grid-column:2;font-style:normal;padding:4px 10px;background:#e7b443;color:#1a1222;font-family:var(--f-pixel);box-shadow:inset 0 -3px 0 #9a6f16}
-.gbtile.xmas{box-shadow:inset 0 0 0 2px #2f9e5b}.gbtile.xmas i{background:#c8323c;color:#fff;box-shadow:inset 0 -3px 0 #7a1020}.gbtile.loy{box-shadow:inset 0 0 0 2px #e7b443}
-.gbtile.soon{cursor:default;opacity:.7}.gbtile.soon i{background:#3a2f55;color:#cbc3e3;box-shadow:none}
-.gbtile:hover:not(.soon){filter:brightness(1.1)}
-@media (min-width:900px){.gbtile{flex:1 1 0}}
 .albf{display:flex;gap:4px;margin:6px 0 4px;flex-wrap:wrap}.albf button{padding:4px 12px;border:0;font:inherit;font-size:13px;color:var(--muted,#cbc3e3);background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line);cursor:pointer}.albf button.on{color:#1a1222;background:var(--gold,#e7b443);box-shadow:none}
 .cdartimg.lock{overflow:hidden;border-style:solid;opacity:1;cursor:pointer}.cdartimg.lock img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(9px) brightness(.5) saturate(.8);transform:scale(1.15)}.cdartimg.lock b,.cdartimg.lock span{position:relative;z-index:1;text-shadow:0 1px 2px #000;color:#fff}
 /* Man: boxes back to full-width stacked bars, slimmer, with their picture */
-.gbtiles{flex-direction:column;overflow:visible;gap:6px;padding:0 0 4px;scroll-snap-type:none}
-.gbtile{flex:none;width:100%;min-height:50px;padding:6px 10px;background-position:center 40%}
-.gbtile b{font-size:14px;line-height:1.2}.gbtile small{font-size:12px;line-height:1.25}.gbtile i{padding:5px 12px}
-@media (min-width:900px){.gbtile{flex:none}}
 /* usability pass (3 Dec 2026): bigger tap targets, no text under 12px in the new screens, readable status chips */
-.xhub .btn,.xhub .xhmore summary,.gbtiles .gbtile,.albf button,.gbbtns .btn{min-height:44px}
+.xhub .btn,.xhub .xhmore summary,.albf button,.gbbtns .btn{min-height:44px}
 .xhbody .btn{min-height:40px}.xhmore summary{display:flex;align-items:center}
 .xhsteps small{font-size:12px}.xhbt small{font-size:12px}.xhnode b{font-size:12px}
 button.xhnode{padding:6px;margin:-6px;border:0;background:none;cursor:pointer}
@@ -3653,13 +3642,14 @@ html.vnopen #xsnow{display:none}
 .wkcoach{margin:8px 0 2px;font-size:13.5px;line-height:1.45}.wkcoach img{width:34px;height:34px;border-radius:6px;object-fit:cover;flex:none}
 /* v1.91.324 guided first weeks (gtour.js): the screen dims, only the ringed button can be pressed */
 .gt-ov{position:fixed;inset:0;z-index:9000;pointer-events:none}
-.gt-b{position:fixed;background:rgba(8,4,16,.72);pointer-events:auto}.gt-b.clear{background:transparent}
+.gt-b{position:fixed;background:rgba(8,4,16,.26);pointer-events:auto}/* v1.91.629 (Benz 5): the page stays readable around the ring; it was .72 */.gt-b.clear{background:transparent}
 .gt-ring{position:fixed;border:3px solid var(--gold);border-radius:8px;box-shadow:0 0 0 3px rgba(242,193,78,.25),0 0 18px rgba(242,193,78,.55);pointer-events:none;animation:gtpulse 1.1s ease-in-out infinite}
 .gt-ring.info,.gt-ring.area{animation:none}
 @keyframes gtpulse{50%{box-shadow:0 0 0 7px rgba(242,193,78,.12),0 0 26px rgba(242,193,78,.8)}}
 .gt-box{position:fixed;left:50%;transform:translateX(-50%);width:min(92vw,420px);background:#1e1230;border:2px solid var(--gold);padding:12px 14px;display:grid;grid-template-columns:46px 1fr;gap:4px 12px;pointer-events:auto;z-index:9001}
 .gt-box img{width:46px;height:46px;object-fit:cover;border-radius:6px;grid-row:span 2}.gt-box p{margin:0;font-size:15px;line-height:1.5}
 .gt-ft{display:flex;align-items:center;justify-content:space-between;gap:8px}.gt-hint{font-size:12px;color:var(--muted)}
+.gt-ring.tap{border-width:4px;box-shadow:0 0 0 4px rgba(242,193,78,.38),0 0 26px 4px rgba(242,193,78,.85)}
 @media (prefers-reduced-motion:reduce){.gt-ring{animation:none}}
 /* v1.91.326 update bar */
 .updbar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:8500;display:flex;align-items:center;gap:10px;background:#1e1230;border:2px solid var(--gold);padding:8px 10px 8px 14px;font-size:14px;max-width:94vw}
@@ -7004,7 +6994,6 @@ body.opn-letter .vn .vbox .nextc{color:#8a5f38}
 @media (max-height:480px) and (min-width:640px){.m-buup,.m-buhire{max-width:640px}.bu .brcv{height:130px}}
 
 /* v1.91.569 (Man): the Four Regions card machine */
-.gbtile.four{box-shadow:inset 0 0 0 2px #f3c04a}.gbtile.four:not(.soon) i{background:#f3c04a}
 .gbstage.four{background-image:url(a/bg_temple_dusk.webp)}
 .ccard .card-art.body img[src*="/rgc_"]{position:absolute;left:0;right:0;top:0;bottom:auto;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center top;transform:translateY(-14%);image-rendering:pixelated}
 .gbteam img[src*="/rgc_"]{image-rendering:pixelated}
@@ -7454,3 +7443,67 @@ body.dm-stop .fight{filter:grayscale(1) contrast(1.15)}
 .g4new-b{display:grid;grid-template-columns:1.6fr 1fr;gap:8px;width:100%;margin-top:4px}.g4new-b .btn{min-height:48px;justify-content:center}
 @media (max-height:430px){.g4new-c{height:138px}.g4new-c i{top:8px;width:88px;height:117px;margin-left:-44px}}
 @media (prefers-reduced-motion:reduce){.g4new-c i{animation:none}}
+
+/* ================= v1.91.629 · plain.js (Benz's notes: easy to understand) ================= */
+.pl-w{margin:8px 0 0;padding:6px 10px;border-left:3px solid var(--gold);background:rgba(242,193,78,.1);color:#f3dfae;font-size:14px;line-height:1.45}
+.pl-pet{--k:1.7px;position:absolute;left:74%;bottom:var(--vb);z-index:4;width:calc(var(--w)*var(--k));height:calc(var(--h)*var(--k));transform:translateX(-50%);background-size:400% 500%;background-position:0 0;background-repeat:no-repeat;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));pointer-events:none;animation:plpet 2.8s steps(4) infinite}
+@keyframes plpet{to{background-position:133.333% 0}}
+.pl-rep.pl-rep{width:min(100%,420px);gap:6px}.pl-rep li{padding:8px 12px}.pl-rep span{display:grid;gap:1px}.pl-rep small{font-size:13px;line-height:1.35;color:var(--muted);font-weight:400}.pl-rep b{font-size:17px}
+.pl-h{margin:10px 0 4px;font:700 15px var(--f-display);color:var(--gold)}
+.pl-rel{display:grid;gap:6px;margin:0 0 10px;padding:0 0 10px;border-bottom:2px solid var(--line)}.pl-rel p{margin:0;font-size:14px;line-height:1.5}.pl-rel h4{margin:2px 0 0;font:700 14px var(--f-display);color:var(--gold)}
+.pl-rel ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.pl-rel li{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:baseline;font-size:14px;line-height:1.4}.pl-rel li b{color:#ff8fa3}.pl-rel small{color:var(--muted);font-size:13px}
+.pl-sc{grid-column:1/-1;margin:6px 0 0;font-size:13px;line-height:1.45}.pl-plan{margin:4px 0 8px;font-size:14px;line-height:1.5}.pl-plan b{color:var(--gold)}
+.pl-me{display:grid;gap:6px;margin:0 0 10px}.pl-me>div{display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(214,58,78,.16);box-shadow:inset 0 0 0 2px rgba(214,58,78,.55)}.pl-me span{display:grid;gap:1px}.pl-me b{font-size:16px}.pl-me b small{color:var(--muted);font-weight:500}.pl-me em{font-style:normal;font-size:13px;color:#f3dfae}
+.ftabs.ftabs .fspb{flex:0 0 84px}
+.pl-pvp{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;width:100%;margin:10px 0 0;padding:10px 12px;min-height:60px;text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--bg2)}.pl-pvp b{display:block;font-size:15px}.pl-pvp small{font-size:13px;color:var(--muted)}.pl-pvp em{font-style:normal;font-weight:700;font-size:13px;color:#1a1222;background:var(--gold);padding:3px 8px}.pl-pvp .s2fs{display:flex;gap:0}.pl-pvp .s2fs>*{width:30px!important;height:36px!important;flex:none}html.dk .pl-pvp{display:none}
+.pl-join{text-align:center}.pl-join img{width:96px;height:96px;object-fit:cover;box-shadow:0 0 0 3px var(--gold)}.pl-join h2{margin:10px 0 6px}.pl-join ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;text-align:left}.pl-join li{padding:8px 12px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line);font-size:15px;line-height:1.45}.pl-join li b{color:var(--gold)}
+.pl-cl{display:flex;align-items:center;gap:8px;margin:8px 0;padding:6px 6px 6px 12px;background:rgba(242,193,78,.1);border-left:3px solid var(--gold);font-size:14px;line-height:1.45}.pl-cl span{flex:1}.pl-cl .xbtn{position:static;flex:none}
+.pl-pay{margin:8px 0 0;text-align:center;font-size:14px}.pl-pay b{color:#8ff0b0}.pl-pay.no b{color:#ffb36b}
+.arcwhere{font-size:13px;line-height:1.5;opacity:.85;margin:10px 0 0}
+.albhd{display:flex;align-items:center;justify-content:space-between;gap:10px}.albhd p{margin:0}.albhd b{color:var(--gold,#e7b443)}.albhd .btn{min-height:44px;white-space:nowrap}.albhd .btn b{color:inherit}
+/* v1.91.629: the gacha page — one wide banner a machine (tools/gbanner.py draws them, GB_BAN in ui.js colours the button). Text stays on the left 40%, the girls are never covered */
+.gbtiles{display:grid;gap:10px;margin:8px 0 10px}@media (min-width:900px){.m-gboxes{width:min(880px,100%)}.gbtiles{grid-template-columns:1fr 1fr;gap:14px}}
+.gbban{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:100%;aspect-ratio:1062/303;padding:9px 0 9px 11px;border:0;cursor:pointer;text-align:left;color:#fff;font:inherit;background:var(--bg2) center/cover;box-shadow:0 0 0 2px #120c1e,0 3px 0 2px #0b0714;overflow:hidden;transition:transform .12s}
+.gbban>*{max-width:36%}.gbban>b{margin-bottom:3px;font:700 17px/1.25 "Chakra Petch","IBM Plex Sans Thai",sans-serif;text-shadow:0 1px 0 rgba(0,0,0,.4)}.gbban>small{font-size:12px;line-height:1.35;color:#fff}
+.gbban>u{position:absolute;left:0;bottom:0;width:100%;max-width:none;height:4px;background:rgba(0,0,0,.55);text-decoration:none}.gbban>u i{display:block;height:100%;background:var(--g1)}
+.gbban>em{margin-top:auto;padding:5px 10px 7px;font:700 14px/1.1 "Chakra Petch","IBM Plex Sans Thai",sans-serif;color:#24121c;background:var(--g1);box-shadow:inset 0 -2px 0 var(--g2),0 2px 0 rgba(0,0,0,.35);white-space:nowrap}
+@media (min-width:900px){.gbban>b{font-size:20px}.gbban>small{font-size:13px}.gbban>em{font-size:16px}}
+.gbban::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.34) 50%,transparent 58%);transform:translateX(-110%);animation:gbsh 6s ease-in-out infinite;pointer-events:none}.gbban:nth-child(2)::after{animation-delay:1.1s}.gbban:nth-child(3)::after{animation-delay:2.2s}.gbban:nth-child(n+4)::after{animation-delay:3.3s}
+@keyframes gbsh{0%{transform:translateX(-110%)}18%,100%{transform:translateX(110%)}}
+.gbban:active{transform:translateY(3px)}.gbban:hover:not(.soon){filter:brightness(1.06)}.gbban.soon{cursor:default;filter:grayscale(.85) brightness(.62)}.gbban.soon::after{display:none}.gbban.soon>em{font-size:13px;color:#fff;background:#3a2f55;box-shadow:none}
+.gbban>*{position:relative;z-index:1}.gbban>u{position:absolute}
+.gbban.fest{box-shadow:0 0 0 2px #120c1e,0 0 0 4px var(--g1),0 0 18px 3px color-mix(in srgb,var(--g1) 55%,transparent);animation:gbgl 1.3s steps(5) infinite alternate;margin:3px 0 5px}
+@keyframes gbgl{from{box-shadow:0 0 0 2px #120c1e,0 0 0 4px var(--g2),0 0 6px 0 transparent}to{box-shadow:0 0 0 2px #120c1e,0 0 0 4px var(--g1),0 0 22px 5px color-mix(in srgb,var(--g1) 60%,transparent)}}
+.gbban.fest::after{animation-duration:3.2s}
+.gbban>.gbp{position:absolute;z-index:0;inset:0;max-width:none;pointer-events:none;overflow:hidden}
+.gbp i{position:absolute;left:var(--x);width:var(--s);height:var(--s);background:#fff;opacity:.95;animation:var(--k,gbsn) var(--t) linear var(--d) infinite}
+.gbp.snow i{top:-8px}.gbp.lamp{--k:gblm}.gbp.lamp i{bottom:-10px;background:#ffd65c;height:calc(var(--s)*1.4);box-shadow:0 0 8px 2px rgba(255,150,40,.85)}
+@keyframes gbsn{0%{transform:translate(0,0)}25%{transform:translate(5px,34px)}50%{transform:translate(-2px,68px)}75%{transform:translate(6px,102px)}100%{transform:translate(0,136px)}}
+@keyframes gblm{0%{transform:translate(0,0);opacity:0}15%{opacity:1}50%{transform:translate(5px,-70px)}85%{opacity:1}100%{transform:translate(-3px,-140px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gbban::after,.gbp{display:none}.gbban.fest{animation:none}}
+.gbxh{display:flex;align-items:center;gap:10px;margin-right:52px}.gbxh h2{margin:0;flex:1}.gbxh>span{padding:5px 10px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line);font:700 16px "Chakra Petch",sans-serif;color:var(--gold,#e7b443)}
+html:not([lang="th"]) .gbban>b{font-size:15px;line-height:1.12}
+
+/* v1.91.629: the skill page opens bit by bit (src/steps.js) */
+.q-lk{width:10px;height:11px;flex:none}
+.q-o>.q-lk{position:absolute;right:-5px;bottom:-4px;width:14px;height:16px;color:#cdbdf0;background:#1a1530;padding:2px;box-sizing:border-box;box-shadow:0 0 0 1px #4a3f68}
+.q-tabs button.shut{opacity:.55;display:flex;align-items:center;justify-content:center;gap:5px}
+.q-f2:not(:has(button+button)){grid-template-columns:1fr}
+.q-sl:not(:has(.q-s+.q-s)){grid-template-columns:minmax(0,132px);justify-content:center}
+.q-sl:has(.q-s+.q-s):not(:has(.q-s+.q-s+.q-s)){grid-template-columns:repeat(2,minmax(0,132px));justify-content:center}
+.upf.one{grid-template-columns:1fr}
+/* v1.91.629: another player's shadow: her outfit on the board, her camp's name by her own in the fight */
+canvas.pvsp{width:76px;height:76px;background:none;border:0;box-shadow:none;clip-path:none;image-rendering:auto}
+canvas.pvsp.big{width:118px;height:118px}canvas.pvsp.flip{transform:scaleX(-1)}
+.s2fs.sp{gap:0;align-items:flex-end;min-height:60px}.s2fs.sp canvas.pvsp.mini{width:60px;height:60px;flex:none;margin:0 -7px}
+.fown{font-size:12px;color:#ffd65c;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fside .fown{display:block;max-width:none;margin-top:3px;line-height:1.2}.fside.b .fown{text-align:right}
+/* v1.91.629: conditions on the story map, and the unlocking */
+.smreq.in{margin:4px 0 0;display:grid;gap:3px;font-size:12px}.smreq.in li{display:flex;gap:6px;line-height:1.35}.smreq.in i{font-style:normal;flex:none;width:12px;text-align:center}
+.smcb .smgv{color:#ffe7a8}.smcb .smgv b{display:inline;font-size:12px;color:#ffd34d}
+.smnode.pre{filter:grayscale(1) brightness(.55)}.smnode.pre .smpin,.smnode.pre>em{visibility:hidden}
+.smnode.pop .smth{animation:smpop .5s steps(6)}@keyframes smpop{0%{transform:scale(.7);filter:brightness(3)}45%{transform:scale(1.25);filter:brightness(1.8)}100%{transform:scale(1);filter:none}}
+.smsp{position:absolute;left:50%;top:50%;width:6px;height:6px;background:var(--c);animation:smsp .7s steps(8) forwards;pointer-events:none}@keyframes smsp{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.smnode.drop .smpin{animation:smdrop .45s steps(6)}@keyframes smdrop{0%{transform:translate(-50%,-46px);opacity:0}70%{transform:translate(-50%,4px);opacity:1}100%{transform:translate(-50%,0)}}
+.smtab.unl{animation:smunl .9s steps(8)}@keyframes smunl{0%{filter:grayscale(1)}20%,40%{transform:translateX(-3px)}30%,50%{transform:translateX(3px)}65%{transform:scale(1.18);filter:brightness(2)}100%{transform:none}}
+.calo{display:block;margin:8px auto 0}.mbcal{text-align:center}.calb{display:grid;place-items:center;width:168px;height:168px;margin:14px auto;border:0;border-radius:50%;font:700 34px/1 "Chakra Petch","IBM Plex Sans Thai",sans-serif;color:#24121c;background:var(--gold);box-shadow:0 0 0 5px #120c1e,0 0 0 9px #a8741a,0 8px 0 9px #0b0714;touch-action:manipulation;cursor:pointer}.calb:active{transform:translateY(4px)}.calb:disabled{background:var(--green)}

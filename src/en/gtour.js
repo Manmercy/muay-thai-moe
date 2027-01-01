@@ -10,43 +10,44 @@ function gtMark(k){G.gtF=G.gtF||{};G.gtF[k]=1;}
 function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return null;
   const U=UI.fight;
   if(U){if(!U.b||U.b.id!==GT_BOUT)return null;
-    if(U.stage==="pre")return {k:"f_go",mode:"tap",sel:['[data-act="fstart"]'],t:"A longer bar means stronger. Tap <b>Fight!</b>"};
-    if(U.stage==="playing"){if(!gtDone("f_bar"))return {k:"f_bar",mode:"info",sel:[".fside.a"],t:"<b>Green</b> is health, <b>gold</b> is stamina. No health means you lose"};
+    if(U.stage==="pre")return {k:"f_go",mode:"tap",sel:['[data-act="fstart"]'],t:"This page compares the two fighters. <b>Red is Kati, blue is her opponent</b>. The longer bar is stronger in that skill.<br>Had a look? Tap <b>Fight!</b>"};
+    if(U.stage==="playing"){if(!gtDone("f_bar"))return {k:"f_bar",mode:"info",sel:[".fside.a"],t:"These two bars are Kati's. <b>Green is health</b>: empty means she loses. <b>Gold is stamina</b>: the lower it is, the more she misses"};
       /* v1.91.482: the skill button is taught at the first level-up, not before she has one */
       return null;}
     if(U.stage==="corner"&&!gtDone("f_corner")){const C=U.care;
-      if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>Round break!</b> Tap <b>1 → 2 → 3</b> in order to get stamina back"};
-      if(!U.pick)return {k:"f_pick",mode:"area",sel:[".opts"],t:"How should she fight next round? <b>Pick one</b>"};
-      return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"Tap <b>Start round 2</b>"};}
+      if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>Corner break</b>: help Kati recover before the next round. Tap in order, <b>1 → 2 → 3</b>"};
+      if(!U.pick)return {k:"f_pick",mode:"area",sel:[".opts"],t:"You decide how Kati fights the next round. <b>Pick one</b>"};
+      return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"Orders given. Tap <b>Start round 2</b> and see how it goes"};}
     return null;}
   /* first level-up: ring one "+" so the skill page isn't a wall */
   if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="lvgo"]'))
-    return {k:"lv",mode:"tap",sel:['.modal [data-act="lvgo"]'],t:"You got <b>skill points</b>! Tap <b>Learn skills</b>"};
+    return {k:"lv",mode:"tap",sel:['.modal [data-act="lvgo"]'],t:"Kati levelled up and got <b>skill points</b> for new moves. Tap <b>Learn skills</b>"};
   /* v1.91.526 (Man: "too many steps before the first fight — teach it short"): week 1 is only Fights tab → accept → ขึ้นชก.
      (v1.91.573: training is back in front of it, see below) */
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player"||UI.flq)return null; /* UI.flq: already on the way to the ring — "ขึ้นชก" used to flash up again between the wai khru and the bell */
-    if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"Tap <b>End the week</b>"};
+    if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"This week is ready. Tap <b>End the week</b>"};
     /* v1.91.573 (Man, 28 Dec: "meet Kati, then the camp page: teach training, press accept, end the week and go up — so the player understands the process"): training comes first again, by hand */
     if(UI.modal&&UI.modal.type==="drill")return gtTrain(); /* the programme counts as set the moment the gauge opens */
     if(!gtDone("t2")&&!k.injury){if(trLocked(k)){if(gtDone("t1"))gtMark("t2");}else{const T=gtTrain();if(T){gtMark("t1");return T;}if(UI.modal)return null;}}
     if(UI.modal)return null;
     const o=(G.offers||[]).find(x=>x.first);
-    if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"The temple fair wants Kati to <b>fight</b> tonight"};
-      return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"Losing won't hurt your rank. Tap <b>Accept</b>"};}
-    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:typeof fightsNow==="function"&&fightsNow()?"Trained, and a fight accepted. Tap <b>Fight!</b> to end the week":"Tap <b>End week</b>"};}
+    if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"The <b>Fights page</b> lists everyone who wants to fight us. The temple fair wants Kati tonight"};
+      return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"A temple-fair show bout. You get paid win or lose, and your rank is safe. Tap <b>Accept</b>"};}
+    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:typeof fightsNow==="function"&&fightsNow()?"Trained and booked. Tap <b>Fight!</b> to end the week and step into the ring":"Nothing left to do. Tap <b>End week</b>"};}
   /* v1.91.526: week 2 — now that she has fought, set her training (short: Train tab → programme → confirm) */
   if(G.week===2&&!gtDone("t2")){const k=G.F.kati;
     if(!k||k.camp!=="player"||k.injury||trLocked(k)){gtMark("t2");} /* v1.91.560: knocked out and hurt on the first night — nothing to train, the lesson moves on instead of pointing at a button that is not there */
     else return gtTrain();}
-  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"Tap <b>Confirm</b>"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"Try the <b>special class</b>: instant cash"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
+  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"Tap <b>Confirm</b>"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"The camp costs money every week. Try the <b>special class</b>: instant cash"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
     if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"Something new on <b>Home</b>"};
-    return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"One <b>camp activity</b> a week"};}}
+    return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"<b>Camp activity</b>: pick one a week for cash or better stats"};}}
   /* v1.91.359 (Man: Kru Daeng never taught the relationship side) — after the camp activity in week 2: Kati's first chat,
      what the hearts mean, then a day out together; week 3: the first gift. Kati's chat is sent for this lesson (gtRelSeed). */
   /* v1.91.482 (Man: one lesson a week) — week 3: chat + hearts · week 4: a day out · week 5: a gift */
   if(G.week>=3&&G.week<=7&&gtDone("w2")&&!gtDone("w2r")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w2r");return null;}
     if(UI.modal&&UI.modal.type==="chat"){gtMark("r_chat");return null;} /* v1.91.482: UI.chat stays set after the chat closes, which used to stall the lesson */
-    if(gtDone("r_chat")){gtMark("w2r");gtMark("w3g");return null;}/* v1.91.582 (Man, 29 Dec: "less teaching from Kru Daeng, not every week"): her first message is the whole lesson; hearts, a day out and gifts explain themselves when tapped */
+    if(typeof lean3==="function"&&lean3()){if(gtDone("r_chat")&&!UI.modal){if(gtDone("r_heart")||UI.tab!=="people"){gtMark("w2r");gtMark("w3g");return null;}return {k:"r_heart",mode:"info",sel:['.pcard:has([data-id="kati"]) .hearts','.pcard:has([data-id="kati"]) .pbond',".pcard"],t:"<b>Hearts</b> show how close you are. More hearts, more special scenes"};}}
+    else if(gtDone("r_chat")){gtMark("w2r");gtMark("w3g");return null;}/* v1.91.582 (Man, 29 Dec: "less teaching from Kru Daeng, not every week"): her first message is the whole lesson; hearts, a day out and gifts explain themselves when tapped */
     if(UI.modal&&UI.modal.type==="hang"){gtMark("w2r");return null;}
     if(UI.modal)return null;
     if(gtDone("r_heart")&&G.week>=4&&(G.freeUsed||isAway(G,"kati"))){gtMark("w2r");return null;}
@@ -64,15 +65,18 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     return {k:"g_gift",mode:"tap",sel:['.pcard [data-act="giftpick"][data-id="kati"]','.pcard .giftb'],t:"<b>One gift</b> a week"};}
   /* v1.91.516: week 6 — the camp page opens (the two-way upgrade choice pops up there: unlock.js) */
   if(typeof upFirstDue==="function"&&upFirstDue()&&!UI.modal&&UI.tab!=="camp")
-    return {k:"cp_tab",mode:"tap",sel:['.tabs [data-act="tab"][data-v="camp"]'],t:"The <b>Camp</b> page is open. Let's upgrade"};
+    return {k:"cp_tab",mode:"tap",sel:['.tabs [data-act="tab"][data-v="camp"]'],t:"The <b>Camp</b> page is open. Spend money there so training works better or more students can join"};
   return null;}
 /* Train tab → programme → do it yourself → the gauge */
-function gtTrain(){if(UI.modal&&UI.modal.type==="drill")return {k:"t2_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Tap <b>Punch!</b> when the needle is in the <b>gold zone</b>":"Tap <b>Next</b>"};
-  if(UI.modal&&UI.modal.type==="tpick")return {k:"t2_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"Tap <b>Train by hand</b>. Playing the gauge pays more"};
+function gtTrain(){if(UI.modal&&UI.modal.type==="drill")return {k:"t2_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"The needle swings back and forth. Tap <b>Punch!</b> in the <b>gold zone</b>. The more exact, the more she gains":"Training done. Tap <b>Next</b>"};
+  if(UI.modal&&UI.modal.type==="tpick")return {k:"t2_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"I picked <b>Balanced</b>, a bit of everything. Tap <b>Train by hand</b>: good timing pays more than Auto"};
   if(UI.modal)return null;
-  if(UI.tab!=="train")return {k:"t2_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"Want to win the next fight? <b>Train</b> her up"};
-  return {k:"t2_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"Tap the <b>training plan</b>"};}
+  if(UI.tab!=="train")return {k:"t2_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"The <b>Train page</b> is where Kati's stats go up. Train before a fight and she has the edge in the ring"};
+  return {k:"t2_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"Here you choose what she trains this week. Tap the <b>training plan</b>"};}
 let gtCur=null;
+/* v1.91.629 (Benz 4): the first camp on a device goes through Kru Daeng's first two weeks without a skip button. A step that has stood for 40 s gives the button back, so a player can never be locked in */
+let gtMK=null,gtMT=0;
+function gtMust(st){if(!G||!G.opf||G.week>2&&!/^st_/.test(st.k)||(G.season||1)>1||!gtOn()||/^(gh|sc)_/.test(st.k))return false;if(gtMK!==st.k){gtMK=st.k;gtMT=Date.now();setTimeout(()=>{if(gtCur&&gtCur.k===st.k)gtPaint();},40500);}return Date.now()-gtMT<40000;}
 function gtRelSeed(){try{if(gtOn()&&G.week>=3&&G.week<=6&&gtDone("w2")&&!gtDone("r_chat")&&!gtDone("w2r")){const k=G.F.kati;if(k&&k.camp==="player"&&k.met){G.chatIn=G.chatIn||{};if(!G.chatIn.kati)G.chatIn.kati=G.week;}}}catch(e){}}
 function gtFind(st){for(const s of st.sel)for(const e of document.querySelectorAll(s)){const r=e.getBoundingClientRect();if(r.width>0&&r.height>0)return e;}return null;}
 /* v1.91.367 (Man: "Kru Daeng's portrait while he teaches, like he's really talking to you"): his half-body art in the box, with a name plate;
@@ -99,7 +103,7 @@ function gtPaint(){gtRelSeed();document.querySelectorAll(".gt-ov").forEach(e=>e.
   ov.innerHTML=blk(`left:0;top:0;width:100%;height:${T}px`)+blk(`left:0;top:${T+H}px;width:100%;bottom:0`)+blk(`left:0;top:${T}px;width:${L}px;height:${H}px`)+blk(`left:${L+W}px;top:${T}px;right:0;height:${H}px`)
    +`<div class="gt-ring ${st.mode}" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>${st.mode==="info"?`<div class="gt-b clear" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>`:""}
    <div class="gt-vn"><img class="gt-stand${gtPorKey!==st.k?" in":""}" src="${stand("coach")}" alt="" aria-hidden="true"><div class="gt-dlg px">${gtPor(st.k)}<div class="gt-who"><b>Kru Daeng</b></div><p>${st.t}</p>
-    <div class="gt-ft"><button class="btn sm ghost" data-act="gtskip">Skip tutorial</button>${st.mode==="info"?`<button class="btn sm primary" data-act="gtnext" data-v="${st.k}">Next ▸</button>`:`${G.week>1&&typeof lean2==="function"&&lean2()?"":`<span class="gt-hint">${st.mode==="area"?"Use the lit-up area":"Tap the glowing button"}</span>`}`}</div></div></div>`;
+    <div class="gt-ft">${gtMust(st)?"<span></span>":`<button class="btn sm ghost" data-act="gtskip">Skip tutorial</button>`}${st.mode==="info"?`<button class="btn sm primary" data-act="gtnext" data-v="${st.k}">Next ▸</button>`:`${G.week>1&&typeof lean2==="function"&&lean2()?"":`<span class="gt-hint">${st.mode==="area"?"Use the lit-up area":"Tap the glowing button"}</span>`}`}</div></div></div>`;
   document.body.appendChild(ov);gtPlace(ov,{L,T,W,H});
   /* screens that slide or scale in move the button after the first paint — measure again once they settle */
   if(!gtPaint.again){gtPaint.again=1;setTimeout(()=>{gtPaint.again=0;if(gtCur&&gtCur.k===st.k)gtPaint.again=2,gtPaint(),gtPaint.again=0;},550);}}
@@ -122,7 +126,7 @@ function gtIdleArm(){ /* re-renders keep the same countdown; only a new step or 
   if(gtCur&&gtCur.mode==="tap"){key="t:"+gtCur.k;}
   else{try{if(G&&G.player&&G.gt&&(G.season||1)===1&&gameWeek(G)<=12&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!weekTodo().length&&fightsNow())key="ew:"+gameWeek(G);}catch(e){}}
   if(key===gtIdleK)return;gtIdleK=key;clearTimeout(gtIdleT);document.querySelectorAll(".gt-finger").forEach(e=>e.remove());if(!key)return;
-  gtIdleT=setTimeout(()=>{if(gtIdleK!==key)return;const t=key[0]==="t"?(gtCur&&gtFind(gtCur)):document.querySelector(".endweek");if(t)gtFinger(t);},key[0]==="t"?3500:9000);}
+  gtIdleT=setTimeout(()=>{if(gtIdleK!==key)return;const t=key[0]==="t"?(gtCur&&gtFind(gtCur)):document.querySelector(".endweek");if(t)gtFinger(t);},key[0]==="t"?1100:9000);}
 if(typeof window!=="undefined")["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{document.querySelectorAll(".gt-finger").forEach(e=>e.remove());gtIdleK=null;setTimeout(()=>{try{gtIdleArm();}catch(e){}},50);},true));
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{gtPaint();gtIdleArm();}catch(e){}return r;};}
 if(typeof window!=="undefined"){addEventListener("resize",()=>{if(gtCur)gtPaint();});addEventListener("scroll",()=>{if(gtCur&&!gtPaint.again){gtPaint.again=2;requestAnimationFrame(()=>{gtPaint();gtPaint.again=0;});}},true);
@@ -142,7 +146,7 @@ function ghTutStep(){if(typeof G==="undefined"||!G||!G.ghTut||G.ghTutOff||!G.gh|
       return null;}
     if(!gtDone("gh_did")&&!G.campUsed&&G.cash>=300)return open("gh","Nang Tani came in a dream. Make merit, quick! Tap the <b>Home</b> tab","All merit-making is in <b>camp activities</b>. Tap to open");
     if(M)return null;if(UI.tab!=="home")return {k:"gh_home2",mode:"tap",sel:[home],t:"Almost there. Tap the <b>Home</b> tab"};
-    if(!gtDone("gh_t1"))return {k:"gh_t1",mode:"info",sel:[".hs-camp"],t:(gtDone("gh_did")?"Nice! Camp merit +6<br>":"This week's camp activity is used. You can give alms next week<br>")+" There are more ways to make merit in camp activities: <b>Wai kru</b> +10 · <b>feed the monks at camp</b> +16 · <b>pha pa offering</b> +12<br>Seasonal ones, <b>Kathin</b> (after Lent) +30 and <b>novice ordination</b> (April) +24, appear by themselves when it's time"};
+    if(!gtDone("gh_t1"))return {k:"gh_t1",mode:"info",sel:[".hs-camp"],t:(gtDone("gh_did")?"Nice! Camp merit +6<br>":"This week's camp activity is used. You can give alms next week<br>")+" There are more ways to make merit in camp activities: <b>Wai khru</b> +10 · <b>feed the monks at camp</b> +16 · <b>pha pa offering</b> +12<br>Seasonal ones, <b>Kathin</b> (after Lent) +30 and <b>novice ordination</b> (April) +24, appear by themselves when it's time"};
     if(!gtDone("gh_t2"))return {k:"gh_t2",mode:"info",sel:[".hs-camp"],t:"The long-term goal is <b>Nang Tani's shrine 🏮</b><br>This year: keep camp merit high so she haunts less and fighters rarely fall ill<br>Next year: after Lent, if camp merit reaches <b>50</b>, Luang Pho comes about the shrine, and the game walks you through it step by step"};
     return {k:"gh_t9",mode:"info",sel:[".hs-camp"],t:"If she haunts a dream, a fighter has to box the ghost. <b>Losing means a week with a fever</b> · a <b>mor phi</b> can chase her off, but it may not work<br>Read this again from <b>What is camp merit?</b> in camp activities, or in the <b>Game guide</b>"};}
   /* the shrine quest, step by step: teak from Phrae (sq 2) → Tani's test in a dream (sq 3) → build it (sq 4) */
@@ -178,17 +182,17 @@ function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done"
    with Kru Daeng's one line on the home page. */
 function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week!==2||!gtDone("w2")||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
   const M=UI.modal,f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x)),tab=k=>`.tabs [data-act="tab"][data-v="${k}"]`;
-  if(M&&M.type==="drill")return {k:"l_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Tap <b>Punch!</b> when the needle is in the <b>gold zone</b>":"Training done. Press <b>OK</b>."};
+  if(M&&M.type==="drill")return {k:"l_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"Tap <b>Punch!</b> when the needle is in the <b>gold zone</b>. The more exact, the more she gains":"Training done. Press <b>OK</b>."};
   if(M&&M.type==="tpick"&&f){if(f.plan.preset!=="kick"&&!gtDone("l_kick")&&document.querySelector('.modal [data-act="preset"][data-v="kick"]:not([disabled])'))
-      return {k:"l_kick",mode:"tap",sel:['.modal [data-act="preset"][data-v="kick"]'],t:"Tap what you want to improve. Try <b>Kick</b>"};
+      return {k:"l_kick",mode:"tap",sel:['.modal [data-act="preset"][data-v="kick"]'],t:"Tap what you want to improve. Try <b>Kick</b>: her kick will rise the most"};
     return {k:"l_ok",mode:"tap",sel:['[data-act="tpickok"]'],t:"Tap <b>Train by hand</b>. Playing the gauge pays more"};}
   if(M)return null;
-  if(f){if(UI.tab!=="train")return {k:"l_train",mode:"tap",sel:[tab("train")],t:"Next, <b>training</b>. Every week"};
+  if(f){if(UI.tab!=="train")return {k:"l_train",mode:"tap",sel:[tab("train")],t:"Next, <b>training</b>. Do it every week and the next fight gets easier"};
     return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"Tap the <b>training plan</b>"};}
   const o=loopOffer();
-  if(o){if(UI.tab!=="fights")return {k:"l_fights",mode:"tap",sel:[tab("fights")],t:"Someone wants to <b>fight</b> us"};
+  if(o){if(UI.tab!=="fights")return {k:"l_fights",mode:"tap",sel:[tab("fights")],t:"Somebody wants to <b>fight</b> us. A win pays cash and ranking points"};
     return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:o.hard?"She is a bit stronger. Train first and you can take her. Tap <b>Accept</b>":"You can beat her. A win pays. Tap <b>Accept</b>"};}
-  return {k:"l_end",mode:"tap",sel:[".endweek"],t:"All done. Do the same every week"};}
+  return {k:"l_end",mode:"tap",sel:[".endweek"],t:"All done. Tap to go to next week. Every week goes like this: <b>activity, train, fight</b>"};}
 /* the easiest offer on the table; none is ringed when a fight is booked. v1.91.561: she is tired from her first bout in week 2, so today's odds could fall under 40% and the lesson
    skipped the fight altogether (about one new camp in five) — it is still ringed, with an honest line; a week of training brings her odds up */
 function loopOffer(){if(G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))return null;let best=null,r=-1;

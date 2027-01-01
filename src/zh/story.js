@@ -263,7 +263,7 @@ const EVENTS=[
   {n:"mali",f:"happy",t:G=>`咦，你是诗里猜拳馆的人吗？我叫茉莉，从乡下来的，到处打庙会比赛，寄钱回家`},
   {n:"mali",f:"sad",t:"没有拳馆肯收茉莉啦，都说我个子太小，上不了大拳台"},
   {choice:[
-   {t:"我们拳馆虽小，但会让你打真正的比赛",fx:G=>{add(G,"mali","trust",8);add(G,"mali","bond",4);MEM(G,"mali_promise");},then:[{inject:G=>maliEarly(G)?[{n:"mali",f:"flustered",t:"真的吗……那等我把答应好的庙会都打完，就直接去拳馆找你！"},{n:"nar",t:"茉莉在比赛海报背面写下“诗里猜”，还画了两道线。"}]:[{n:"mali",f:"flustered",t:"真的吗……那茉莉去看看你们拳馆哦！"},{n:"nar",t:"可以在“拳馆和钱”分页邀请茉莉加入拳馆"}]}]},
+   {t:"我们拳馆虽小，但会让你打真正的比赛",fx:G=>{add(G,"mali","trust",8);add(G,"mali","bond",4);MEM(G,"mali_promise");},then:[{inject:G=>maliEarly(G)?[{n:"mali",f:"flustered",t:"真的吗……那等我把答应好的庙会都打完，就直接去拳馆找你！"},{n:"nar",t:"茉莉在比赛海报背面写下“诗里猜”，还画了两道线。"}]:[{n:"mali",f:"flustered",t:"真的吗……那茉莉去看看你们拳馆哦！"},{n:"nar",t:"茉莉想加入拳馆，可在 拳馆 ▸ 人员 签约"}]}]},
    {t:"踢得非常漂亮，下次再见",fx:G=>add(G,"mali","bond",3),then:[{n:"mali",f:"happy",t:"下次再见哦！想要小只选手的时候，就来庙会找茉莉！"}]}]},
   {fx:G=>{G.F.mali.met=true;if(maliEarly(G))G.flags.maliSoon=1;else G.flags.maliRecruit=true;}}]},
  /* v1.91.569 (Man, 28 Dec): she waited in the queue until week 15 and a player saw nobody but Kati for three months. Now she is met around week 6 and comes to the gate herself when a second wage has always been affordable */
@@ -272,7 +272,7 @@ const EVENTS=[
   {inject:G=>HAS(G,"mali_promise")?[{n:"mali",f:"happy",l:"casual",t:"我按约定来啦～庙会全打完了，赢了六场，还送了我两只烤鸡呢！"}]:[{n:"mali",f:"happy",l:"casual",t:"我刚好路过这里～……从两个县外路过。赢了六场，还送了我两只烤鸡呢！"}]},
   {n:"kati",f:"surprised",l:"train",t:"这么小的个子赢了六场！？……那另一只鸡呢？"},
   {n:"mali",f:"flustered",l:"casual",t:"另一只……在路上不见了"},
-  {n:"nar",t:"茉莉的嘴角还有点油亮。· 可以在“拳馆和钱”分页邀请茉莉加入拳馆"},
+  {n:"nar",t:"茉莉的嘴角还有点油光 · 茉莉想加入拳馆，可在 拳馆 ▸ 人员 签约"},
   {fx:G=>{G.flags.maliRecruit=true;G.flags.maliSoon=0;}}]},
 
  {id:"rin_meet",look:"casual",when:G=>G.week>=14,bg:"camp",steps:[
@@ -282,7 +282,7 @@ const EVENTS=[
   {n:"rin",f:"flustered",t:"你们最近一场比赛，三个回合里错过了14次反击时机。改掉这点，结果就会不一样"},
   {n:"rin",f:"happy",t:"我还想上场，也想帮忙分析。如果你们拳馆付得起的话"},
   {choice:[
-   {t:"我们拳馆欢迎这样想的人",fx:G=>{add(G,"rin","trust",8);},then:[{n:"rin",f:"happy",t:"那就好，我们来谈合约吧"},{n:"nar",t:"可以在“拳馆和钱”分页邀请琳加入拳馆"}]},
+   {t:"我们拳馆欢迎这样想的人",fx:G=>{add(G,"rin","trust",8);},then:[{n:"rin",f:"happy",t:"那就好，我们来谈合约吧"},{n:"nar",t:"琳想加入拳馆，可在 拳馆 ▸ 人员 签约"}]},
    {t:"先让我看看预算",fx:G=>add(G,"rin","bond",2),then:[{n:"rin",f:"happy",t:"合理。我喜欢不靠感情做决定的人"}]}]},
   {fx:G=>{G.F.rin.met=true;G.flags.rinRecruit=true;}}]},
 
@@ -290,7 +290,7 @@ const EVENTS=[
   {n:"nar",show:[{id:"npc:padaeng"}],t:"那天晚上，全馆去阿丹姨的咖喱面店庆祝，阿姨每人多送两颗水煮蛋"},
   {n:G=>G.flags.firstWin,f:"happy",t:"我赢了！真的赢了！谢谢你帮我定计划，经理"},
   {n:"coach",t:"这是拳馆两年来的第一场胜利。猜师傅在天上也在笑吧"},
-  {inject:G=>G.flags.firstWin==="kati"?[{n:"nar",show:[{id:"npc:nun_cheer"}],t:"店门砰地打开，一个系着咖啡馆围裙的女孩，拿着写着“卡蒂 诗里猜”的大纸板冲了进来"},{n:"kati",f:"surprised",t:"小棉！！你直接从市场过来的？……而且你又把我的名字写错了！"},{n:"kati",f:"happy",t:"经理，这是小棉，我从小学一年级起的朋友。我每场比赛她都来加油，可是从来没写对过一次"},{fx:G=>{(G.flags=G.flags||{}).nunMet=1;}}]:[]},
+  {inject:G=>G.flags.firstWin==="kati"?[{n:"nar",t:"卡蒂扯过一张纸巾，用马克笔写上自己的名字，双手递给你"},{n:"kati",f:"flustered",t:"我的第一个签名！……要好好收着哦，总有一天会很值钱的"}]:[]},
   {fx:G=>{add(G,G.flags.firstWin,"bond",5);add(G,G.flags.firstWin,"trust",3);}}]},
 
  {id:"first_loss",look:"fight",when:G=>!!G.flags.firstLoss,bg:"night",steps:[
@@ -483,7 +483,7 @@ const EVENTS=[
  {id:"fame60",look:"casual",when:G=>G.rep>=60,bg:"camp",steps:[
   {n:"nar",t:"星期一早上，一块雕花大木招牌送到了：“府级优秀泰拳馆”，县长亲自来剪彩"},
   {n:"coach",t:G=>`猜师傅梦想过要得到这块招牌，${ME(G)} 把那个梦想变成真的了`},
-  {n:"kati",f:"happy",l:"casual",t:"这块招牌，我每天早上都会擦！……然后拍照传给小棉"},
+  {n:"kati",f:"happy",l:"casual",t:"这块招牌，我每天早上都会擦！……还要拍下来当锁屏"},
   {inject:G=>{roster(G).forEach(f=>{f.morale=Math.min(100,f.morale+10);f.trust=Math.min(100,(f.trust||0)+3);});G.camp.beauty=Math.min(10,(G.camp.beauty||0)+1);return [];}}]},
  /* v1.91.596: the fame steps of Arc 4 (REP_TIERS in engine.js) */
  {id:"fame110",look:"casual",when:G=>(G.repT||0)>=5,bg:"camp",steps:[
@@ -581,8 +581,8 @@ const FAH_YAI=[{n:"nar",t:"回程路上，珐口袋里的手机响了，铃声�
   {t:"替我向奶奶问好",fx:G=>leanAdd(G,"fah",-1),then:[{n:"fah",f:"happy",l:"casual",t:"奶奶一定会问“这个人是谁”，珐要怎么回答啊！"}]}]}];
 /* v1.91.475 (Man): a second crossroads at closeness 60 — one answer leans towards love, the other towards friendship (G.lean, hidden) */
 const FORK60={
- kati:[{n:"nar",t:"卡蒂拿着手机跑进来。好友小棉传来了学姐在早市办的婚礼照片"},{n:"kati",f:"happy",t:"小棉每天都问我，卡蒂什么时候才要带人去那家常去的海南鸡饭店呀"},{n:"kati",f:"flustered",t:"我都老实回答“还不知道”"},
-  ["到了那一天，我希望你带的人是我","经理！……你这样说，我会想一整晚啦"],["介绍小棉给我认识吧，你的朋友就是我的朋友","真的吗！小棉一定会做欢迎牌……然后又把字写错"]],
+ kati:[{n:"nar",t:"卡蒂拿着手机跑进来，屏幕上是一位前辈拳手的婚礼，她刚去帮忙端过饮料"},{n:"kati",f:"happy",t:"大家都在问我，什么时候带人去我常去的那家鸡饭店"},{n:"kati",f:"flustered",t:"我都老实回答“还不知道”"},
+  ["到了那一天，我希望你带的人是我","经理！……你这样说，我会想一整晚啦"],["先带我这个死党去吧，我很能吃的","真的吗！我还有固定座位呢……不过不许抢我的蘸料哦"]],
  mali:[{n:"nar",t:"茉莉端来一盘包着猜也咸蛋的椰香饼，放在你面前，还冒着热气"},{n:"mali",f:"happy",t:"这是开店时的招牌菜单食谱！还没有人尝过哦，你先吃吃看～"},
   ["你要是开店，我当一辈子的常客","……一辈子吗？那茉莉要留一张窗边的桌子，专门给你"],["叫全馆的人一起来吃吧，这么好吃","好呀！珐姐一定会抢最后一个。这次茉莉可要真的生气了哦～"]],
  rin:[{n:"rin",f:"flustered",t:"最近我睡不太好，同一件事一直在脑子里转"},{n:"rin",f:"sad",t:"也不是比赛的事。对我来说，非常罕见"},
@@ -1154,12 +1154,12 @@ function dateScene(G,id,act){
 const PACT_WK=[3,10];
 const PC=(t,sc,then)=>({t,sc,then});
 const PACT_DATES={
- kati:[[{n:"nar",bg:"market",t:"早上七点，卡蒂把你拉到早市一个小小的咖啡摊前，手写招牌上写着“小棉的咖啡”"},
-   {n:"nar",show:[{id:"npc:nun"}],t:"卡蒂从小学一年级起的好友小棉，把你从头打量到脚，然后大声问卡蒂"},
+ kati:[[{n:"nar",bg:"market",t:"早上七点，卡蒂拉你来到她常去的鸡饭店。最边上的桌子用她的旧拳套占着位"},
+   {n:"nar",t:"老板娘把你从头打量到脚，大声问卡蒂是不是带对象来了"},
    {n:"kati",f:"happy",l:"casual",t:"才不是那种关系啦！是我们拳馆的伙伴，让拳馆能继续开下去的人"},
-   {n:"nar",t:"小棉慢慢点了点头，给你冲了一杯比卡蒂那杯还大的咖啡：“那你要好好看着阿蒂哦，这家伙练起来会忘了吃饭”"},
-   {choice:[PC("每天训练后，我都会拖她去吃海南鸡饭",3,[{n:"kati",f:"flustered",l:"casual",t:"你们两个联手了！好啦，不过小棉也要一起来哦"}]),
-     PC("跟小棉碰杯",2,[{n:"kati",f:"happy",l:"casual",t:"啊哈哈，小棉从来没跟谁碰过杯耶，她认可你了"}])]}],
+   {n:"nar",t:"卡蒂从自己盘里夹了两块鸡给你，小声说这张桌子从没让别人坐过"},
+   {choice:[PC("每天训练后，我都会拖她去吃海南鸡饭",3,[{n:"kati",f:"flustered",l:"casual",t:"每天吗！……那我把这张桌子订到年底啦"}]),
+     PC("举起菊花茶和卡蒂碰杯",2,[{n:"kati",f:"happy",l:"casual",t:"哈哈，用菊花茶碰杯？行，干杯！"}])]}],
   [{n:"nar",bg:"gym",t:"晚上十一点，拳馆只剩一盏灯，卡蒂跟每晚一样踢着沙袋"},
    {n:"kati",f:"sad",l:"casual",t:"经理……我知道该休息了。可是一关灯，就好像让一天就这么结束了一样"},
    {n:"nar",t:"你没有回答，走过去扶住沙袋，一下一下数她的踢腿，数到一百"},
@@ -1720,7 +1720,8 @@ EVENTS.push(
    {t:"轮流守厨房",fx:G=>{trbRoster(G,f=>{f.fatigue=Math.min(100,f.fatigue+6);f.morale=Math.max(0,f.morale-3);});},then:[{n:"nar",t:"选手们轮流拿着扫帚守了厨房一个星期，对猴子两败一胜"}]}]}]},
  {id:"dis_funeral",pri:1,look:"casual",when:G=>G.week>=6&&G.cash>=4000,bg:"temple",steps:[
   {n:"nar",t:"巷子里的老街坊老叔，以前每到傍晚都来看选手训练，如今以九十岁高龄安详离世，守夜就办在拳馆隔壁"},
-  {n:"coach",t:"老叔是猜师傅的朋友，这三晚吵吵闹闹地训练不好。去帮忙，还是做功德、在屋里安静训练"},
+  {n:"coach",t:"老叔是猜爷爷的朋友，这三个晚上大声训练不合适"},
+  {n:"coach",t:"我们这里办丧事，邻居会在念经的每个晚上去帮忙，这是送别的方式。可以亲自去帮忙，也可以送花圈，然后在屋里轻声训练，没有人会怪我们"},
   {choice:[{t:G=>"做功德，送花圈和帛金（"+trbB(G,2000)+")",fx:G=>{G.cash-=trbC(G,2000);G.rep+=1;},then:[{n:"nar",t:"花圈上写着“诗里猜泰拳馆 满怀爱与哀悼”，老叔的儿孙们向丹师傅合十道谢"}]},
    {t:"停止吵闹的训练，去帮忙三晚",fx:G=>{trbSet(G,"帮忙巷子里的丧事",.85,1);G.rep+=2;trbRoster(G,f=>{f.trust=Math.min(100,(f.trust||0)+2);});},then:[
     {n:"nar",t:"选手们搬桌子、洗盘子、端水，还被巷子里的阿姨们拉着做木花做到深夜，一直夸这间拳馆的孩子手巧"},
@@ -1884,9 +1885,8 @@ EVENTS.push(
    {t:"那明天多练一个小时吧",fx:G=>{gainXP(G,G.F.kati,15);G.F.kati.fatigue=Math.min(100,G.F.kati.fatigue+6);},then:[{n:"kati",f:"angry",l:"casual",t:"两个小时！"}]}]}]},
  {id:"kati_overwork",look:"train",when:G=>G.week>=28&&G.F.kati.camp==="player",bg:"night",steps:[
   {n:"nar",t:"半夜，训练场的灯还亮着。卡蒂靠着沙袋，手上还缠着缠手带，不知不觉睡着了"},
-  {n:"nar",t:"沙袋旁的手机亮了，是小棉的讯息：“小蒂，训练场的灯还亮着哦，从我家门口看得到，快睡啦”"},
-  {inject:G=>nunIntro(G)},
-  {n:"kati",f:"sad",l:"train",show:[],t:"……啊，经理。我只是……想再踢一下。珀洛伊姐不用练这么多，就已经比我强了"},
+  {n:"nar",t:"沙袋旁的手机亮了，是卡蒂自己设的闹钟，写着“该睡了！”她已经按了三次稍后提醒"},
+  {n:"kati",f:"sad",l:"train",t:"……啊，经理。我只是……想再踢一下。珀洛伊姐不用练这么多，就已经比我强了"},
   {choice:[{t:"休息也是训练的一部分，快去睡",fx:G=>{G.F.kati.fatigue=Math.max(0,G.F.kati.fatigue-10);add(G,"kati","trust",5);add(G,"kati","bond",4);},then:[{n:"kati",f:"flustered",l:"train",t:"……好。不过明天早上五点哦！"}]},
    {t:"那我来拿手靶，再练二十分钟就睡",fx:G=>{gainXP(G,G.F.kati,18);add(G,"kati","bond",6);G.F.kati.fatigue=Math.min(100,G.F.kati.fatigue+5);},then:[{n:"nar",t:"二十分钟变成一小时，手靶的声音响遍巷子"},{n:"kati",f:"happy",l:"train",t:"今天踢出了最好的一脚，因为有人帮我拿手靶"}]}]}]},
  {id:"ploy_fear",look:"casual",when:G=>G.week>=38&&G.F.ploy.met,bg:"river",steps:[
@@ -1908,7 +1908,7 @@ const WIN_TEASE={kati:[a=>`看到没！ ${a} 昨晚太厉害了，我们拳馆�
   mali:[a=>`${a} 昨晚好帅～茉莉喊到嗓子都哑了！`,a=>`来一大盘椰香饼庆祝！ ${a} 请客哦，嘻嘻`,a=>`${a}～阿黛姨说要用你的名字来取菜名耶！`],
   rin:[a=>`我记下来了，准确度方面， ${a} 昨晚是今年最高的`,a=>`${a}，第二回合你的距离控制比平均好很多，我有图表`,a=>`这次获胜，前四强的几率上升了一点，对象是 ${a}，继续保持`]};
 const pickR=(L,G,k=0)=>{if(!Array.isArray(L))return L;G.rot=G.rot||{};const n=G.rot[k]=(G.rot[k]||0)+1;return L[n%L.length];};
-const WIN_SELF={kati:["可是还不够！我的目标，还在很远很远的前面","谢谢你……不过我还看到很多自己的失误","赢了！今晚早点睡，明天也照常早上五点","昨晚小棉又举了把我名字写错的应援牌……不过，我最喜欢那块牌子了"],
+const WIN_SELF={kati:["可是还不够！我的目标，还在很远很远的前面","谢谢你……不过我还看到很多自己的失误","赢了！今晚早点睡，明天也照常早上五点","昨晚我把自己的比赛看了六遍……第六遍还给自己鼓了掌"],
   mali:["太好了～。不过茉莉还没满足！请给我下一场比赛","脚有点肿，不过很值得～谁来做椰香饼给茉莉吃！","昨晚在聊天视频里，看到妈妈笑了呢～","这场奖金怎么花，茉莉已经决定了～一半寄回家，另一半买咸蛋来做椰香饼实验"],
   rin:["照计算获胜了……可是分差还太小，得再改进","结果符合模型，我会继续提高精准度","……我很高兴，只是不擅长表现出来","我把比赛结果传给普蕾了，她回了一个跳舞猫咪的贴图，我正在解读"]};
 const COACH_WIN=["赢了也别得意忘形，明天照常早上五点","很好。不过第二回合防守掉下来了，我都看到了","猜师傅在看着。赢成这样，他也会满意吧","好好吃饭，好好睡觉，然后回来训练","有赢就有输，别忘了今天是靠什么赢的"];
@@ -2586,11 +2586,12 @@ const favOr=(G,id)=>inCamp(G,id)?id:"kati";
 const petGate=G=>!["pet_cat","pet_dog","pet_rooster","pet_turtle"].some(id=>G.seen[id]&&G.seenAbs&&G.seenAbs[id]!=null&&gameWeek(G)-G.seenAbs[id]>=0&&gameWeek(G)-G.seenAbs[id]<3);/* one new pet every 3 weeks at most */
 EVENTS.push(
  {id:"pet_cat",look:"casual",bg:"night",pri:2,when:G=>G.week>=3&&petGate(G),steps:[
-  {n:"nar",t:"大雨倾盆的夜晚，拳馆的门打开，卡蒂浑身湿透地跑进来，怀里抱着一只比她还湿的胖橘猫"},
-  {n:"kati",f:"flustered",l:"casual",t:"是寺庙后面的橘猫！凉亭的屋顶刚好塌在它睡觉的地方……从它还是小猫的时候，我和小棉就每晚偷偷喂它"},
+  {n:"nar",t:"那天晚上，大家回到拳馆后下起了大雨，丹师傅正要关门"},
+  {n:"nar",t:"大门砰地打开，卡蒂浑身湿透地跑进来，怀里抱着一只比她还湿的胖橘猫"},
+  {n:"kati",f:"flustered",l:"casual",t:"是寺庙后面的橘猫！凉亭的屋顶刚好塌在它睡觉的地方……从它还是小猫的时候，我就每晚偷偷喂它"},
   {n:"coach",t:"我们拳馆养人都勉强了，还养猫……（可是师傅的手已经拿起毛巾在擦猫了）"},
   {n:"kati",f:"happy",l:"casual",t:G=>`${CALL(G,"kati")}，让它一起住吧，帮它取个名字！`},
-  nameChoice("cat","kati",[{n:"nar",t:"橘猫把水甩了大家一身，然后趴到沙袋上，好像从一开始就是拳馆的主人"}])]},
+  nameChoice("cat","kati",[{n:"nar",t:"橘猫把水甩了大家一身，然后趴到沙袋上，好像从一开始就是拳馆的主人"},{n:"nar",t:"拳馆有猫了 · 它会提升大家的士气，可以从主页的宠物按钮陪它玩。然后拳馆又回到平常的训练"}])]},
  {id:"pet_dog",look:"casual",bg:"camp",pri:2,when:G=>G.week>=9&&petGate(G),steps:[
   {n:"nar",t:"三天前起，一只背上有一道逆毛的泰国脊背犬就睡在拳馆门口，不叫也不讨东西，只是每天早上跟着选手晨跑"},
   {inject:G=>inCamp(G,"mali")?[{n:"mali",f:"flustered",l:"train",t:"茉、茉莉怕狗……小时候在田里被咬过。可是这只……每天早上都会放慢速度，等茉莉"},{n:"kati",f:"happy",l:"train",t:"你看，它选了茉莉呢"}]
@@ -3654,17 +3655,6 @@ function KATI_MOM(G,o){o=o||{};G.seen=G.seen||{};G.seen.kati_grown=1;const K=(f,
   K("sad","那一年，爸爸妈妈开车去外地送货，说一个晚上就回来……然后就再也没有回来"),
   K("happy","爷爷和奶奶收留了我。明明我都不吃，奶奶还是每晚都做芒果糯米饭……我第一次笑出来的那天，就是爷爷家的那个孩子骑车载我，一起掉进水沟的那天"),
   K("sad","从那以后，我一天都没有停下练习。因为总觉得一停下来，拳馆就会不见，人也会不见，就像那天晚上一样"),
-  {inject:G=>{if(!(G.flags&&G.flags.nunCold))return [];G.flags.nunCold=0;return o.place?[
-   {n:"nar",t:"半夜，卡蒂的手机震动了，屏幕上的名字是小棉"},
-   K("surprised","……小棉？已经一点了耶"),
-   {n:"nar",t:"小棉的大嗓门，连房间另一头的你都听得到。她说早知道小蒂今晚会睡不着，因为这是小蒂第一次远征，就算还在为咖啡摊开张那天的事生气，也非打来不可"},
-   K("sad","小棉……对不起。那天，我真的忘记了"),
-   {n:"nar",t:"挂电话时，小棉传来三十个表情符号，还是像平常一样叫她“小蒂”"}]:[
-   {n:"nar",show:[{id:"npc:nun_cool"}],t:"寺院里传来拖鞋的声音，小棉拿着两杯冰咖啡，喘着气站在不远处"},
-   K("surprised","……小棉？你怎么来了"),
-   {n:"nar",t:"小棉说，这个星期天是忌日，小蒂每年都会来这里。就算还在为咖啡摊开张那天的事生气，也非来不可"},
-   K("sad","小棉……对不起。那天，我真的忘记了"),
-   {n:"nar",show:[{id:"npc:nun"}],t:"小棉递来一杯咖啡，还是像平常一样叫她“小蒂”"}];}},
   K("happy","经理，我一直都是怕着打拳的。拳馆的第一年，我是为了证明小拳馆的孩子也能打，才在打"),
   K("flustered","……不过现在，我已经不用再证明什么了。我打，是因为开心，还因为有我最喜欢的人在看着"),
   {choice:[
@@ -3672,8 +3662,6 @@ function KATI_MOM(G,o){o=o||{};G.seen=G.seen||{};G.seen.kati_grown=1;const K=(f,
    o.place?{t:"陪在她身边，直到她睡着",fx:G=>{add(G,"kati","bond",3);add(G,"kati","morale",4);},then:[{n:"nar",t:"卡蒂在两点前睡着了，手还紧紧握着第一副拳套，眉头却已经不皱了"}]}
           :{t:"一起向她的爸爸妈妈合十",fx:G=>{add(G,"kati","bond",3);add(G,"kati","morale",4);},then:[{n:"nar",t:"你也合十行礼。卡蒂小声对爸爸妈妈说，这就是爷爷托付拳馆的人哦……还有，也把我托付给了这个人"}]}]}];}
 /* fallback timing for a camp that never takes the girl on the road: year 2 without a regional chapter, or year 3 anyway */
-/* v1.91.427: the first time Nun turns up, a line says who she is (the introduction in first_win only plays when Kati wins the camp's first fight) */
-function nunIntro(G){G.flags=G.flags||{};if(G.flags.nunMet)return [];G.flags.nunMet=1;return [{n:"nar",show:[{id:"npc:nun"}],t:"小棉是卡蒂从小学一年级以来的好朋友，在早市推着咖啡摊，家跟拳馆在同一个巷口，会叫卡蒂“小蒂”的，只有她一个"}];}
 const kcLate=(G,wk)=>(!G.region&&(G.season||1)>=2&&G.week>=wk)||((G.season||1)>=3&&G.week>=10);
 const kcMet=(G,r)=>!!(G.region&&G.region.arrived&&G.region.arrived[r]);
 /* Mali — on a southern trip (RG_WARM mali_grow), else at the camp. o.has(id) = that girl is here */
@@ -3736,22 +3724,22 @@ function PLOY_GROWN(G,o){o=o||{};G.seen=G.seen||{};G.seen.ploy_grown=1;const PM=
    {t:"再唱一首吧",fx:G=>{add(G,"ploy","bond",5);add(G,"ploy","morale",6);},then:[{n:"ploy",f:"flustered",l:"casual",t:"……只有一首，如果你跟我合唱的话"}]},
    {t:"谢谢你，让我们也一起分担",fx:G=>{add(G,"ploy","bond",3);add(G,"ploy","trust",5);},then:[{n:"ploy",f:"happy",l:"casual",t:"谢谢你没让我一个人扛着，明明我只会说“我行”。"}]}]}];}
 EVENTS.push(
- {id:"kati_nun_cart",look:"casual",bg:"food",when:G=>absWeek(G)>=22&&inCamp(G,"kati"),steps:[
-  {n:"nar",t:"星期天傍晚，卡蒂一个人踢着沙袋，长椅上的手机一直在震动"},
-  {inject:G=>nunIntro(G)},
-  {n:"kati",f:"surprised",l:"train",show:[],t:"糟了！今天是小棉新咖啡摊开张的日子。我答应她早上七点去当第一个客人的"},
-  {n:"kati",f:"sad",l:"train",t:"小棉传讯息来说“没关系，小蒂练习吧”……可是没有表情符号。小棉每条讯息都会加表情符号的"},
+ /* v1.91.629 (Man, 1 Jan 2027: "Nun should not turn up; Kati does not need lines that lean on other people"): her coffee-cart scene became a scene about Kati herself, who cannot stop training */
+ {id:"kati_sunday",look:"train",bg:"gym",when:G=>absWeek(G)>=22&&inCamp(G,"kati")&&!G.seen.kati_nun_cart,steps:[
+  {n:"nar",t:"星期天傍晚，沙袋旁的闹钟响了，屏幕上写着“休息日，禁止训练！！”"},
+  {n:"kati",f:"surprised",l:"train",t:"啊！是我自己设的。本来打算这星期真的休息……结果忘了自己有这个打算"},
+  {n:"kati",f:"sad",l:"train",t:"可真要休息，又不知道该做什么。大家都有喜欢的东西，我只有泰拳"},
   {choice:[
-   {t:"现在马上一起去找小棉，我开车送你",fx:G=>{add(G,"kati","bond",5);add(G,"kati","morale",6);},then:[
-    {n:"nar",t:"咖啡摊停在市场前，“小棉咖啡”的招牌上，还绑着两个气球"},
-    {n:"kati",f:"sad",l:"casual",t:"小棉……对不起，我忘了。我每次都这样，除了泰拳，什么都记不住"},
-    {n:"nar",show:[{id:"npc:nun"}],t:"小棉沉默了一会儿，然后递来两杯冰咖啡，一杯写着“小蒂”，另一杯写着“经理”"},
-    {n:"kati",f:"happy",l:"casual",t:"小棉从早上就帮我们准备好了……经理，我要设小棉的闹钟"}]},
-   {t:"先把练习做完，明天早上再去道歉",fx:G=>{add(G,"kati","bond",1);add(G,"kati","morale",-3);(G.flags=G.flags||{}).nunCold=1;},then:[
-    {n:"kati",f:"sad",l:"train",t:"……好，经理说得对"},
-    {n:"nar",show:[{id:"npc:nun_cool"}],t:"隔天早上，卡蒂拿着一盒椰香饼去市场，小棉的摊子前排着长长的队。小棉接过盒子笑了，是跟对客人一样的笑容"},
-    {n:"kati",f:"sad",l:"casual",t:"小棉叫我别在意……可是今天早上，她没有叫我“小蒂”"}]}]}]},
- {id:"kati_grown",look:"casual",bg:"market",when:G=>inCamp(G,"kati")&&!!G.seen.kati_nun_cart&&kcLate(G,30),steps:[{inject:G=>KATI_MOM(G,{})}]},
+   {t:"先放下拳套，去试试没做过的事",fx:G=>{add(G,"kati","bond",5);add(G,"kati","morale",6);},then:[
+    {n:"nar",bg:"market",show:[{id:"kati",l:"casual",f:"happy",relook:1}],t:"市场上有个摊子可以自己做椰奶小饼。卡蒂摆着格斗架势倒面糊，头十个全焦了"},
+    {n:"kati",f:"angry",l:"casual",t:"我输给了椰奶饼炉！……可以再来一锅吗"},
+    {n:"nar",t:"第四锅出了一个完美的，卡蒂给它拍了六张照片"},
+    {n:"kati",f:"happy",l:"casual",t:"找到了，泰拳以外喜欢的东西！下星期我真的要休息了哦"}]},
+   {t:"先练完吧，下星期再休息",fx:G=>{add(G,"kati","bond",1);add(G,"kati","morale",-3);(G.flags=G.flags||{}).sunCold=1;},then:[
+    {n:"kati",f:"sad",l:"train",t:"……好，下星期也行"},
+    {n:"nar",t:"卡蒂关掉闹钟，继续踢。沙袋一直响到天黑"},
+    {n:"kati",f:"sad",l:"train",t:"已经拖了三个星期了……不过没关系"}]}]}]},
+ {id:"kati_grown",look:"casual",bg:"market",when:G=>inCamp(G,"kati")&&!!(G.seen.kati_sunday||G.seen.kati_nun_cart)&&kcLate(G,30),steps:[{inject:G=>KATI_MOM(G,{})}]},
 
  {id:"mali_split",look:"casual",bg:"food",when:G=>absWeek(G)>=28/* v1.91.563: not only in year 1 — these three open the "grown" scenes later, and nobody had ever seen them */&&inCamp(G,"mali")&&inCamp(G,"rin"),steps:[
   {n:"nar",t:"练习后的烤肉火锅，桌上堆满空盘，账单有手臂那么长"},
@@ -4003,10 +3991,10 @@ EVENTS.push(
 /* v1.91.446 (Man: "more ways back, please, sometimes I pick wrong and it's sad"): every bad choice in a knot scene now gets a second
    chance at camp a few weeks later, on top of the fix in her growth scene. Both choices here mend it. */
 EVENTS.push(
- {id:"kati_nun2",look:"casual",bg:"market",pri:2,when:G=>inCamp(G,"kati")&&!!(G.flags&&G.flags.nunCold)&&pairAfter(G,"kati_nun_cart",5),steps:[
-  {n:"nar",t:"星期天早上，卡蒂在早市来回走了三趟，每次都在离小棉咖啡摊刚好十步的地方停下来"},
-  {n:"kati",f:"sad",l:"casual",t:"小棉还是不肯叫我小蒂。像外人一样，叫我的全名“卡蒂”"},
-  {n:"nar",t:"卡蒂转头看向你",choice:[{t:"“一起去吧，去买今天的第一杯”",fx:G=>{(G.flags=G.flags||{}).nunCold=0;add(G,"kati","bond",2);},then:[{n:"nar",show:[{id:"npc:nun_cool"}],t:"卡蒂用颤抖的声音点单：“一杯冰拿铁……还有，一份对不起。”小棉沉默了一会儿，用马克笔在杯子上写了名字"},{n:"kati",f:"happy",l:"casual",show:[{id:"npc:nun"}],t:"……上面写着“小蒂”，经理，是小蒂！"}]},{t:"“像小棉为你做的那样，来帮小棉的店做应援牌吧”",fx:G=>{(G.flags=G.flags||{}).nunCold=0;add(G,"kati","bond",2);},then:[{n:"nar",show:[{id:"npc:nun"}],t:"卡蒂亲手写了牌子，不知是不是故意的，写错了一个字。小棉笑到不得不把杯子放下来"},{n:"kati",f:"happy",l:"casual",t:"小棉说：“会写错成这样，绝对是小蒂”"}]}]}]},
+ {id:"kati_sunday2",look:"casual",bg:"gym",pri:2,when:G=>inCamp(G,"kati")&&!!(G.flags&&G.flags.sunCold)&&pairAfter(G,"kati_sunday",5),steps:[
+  {n:"nar",t:"星期天早上，卡蒂坐在沙袋前，拳套放在身旁，没有戴上"},
+  {n:"kati",f:"sad",l:"casual",t:"今天我决定要休息。坐了半个小时，还是想不出休息的人都在做什么"},
+  {n:"nar",t:"卡蒂转头看向你",choice:[{t:"“去散散步吧，不用有计划”",fx:G=>{(G.flags=G.flags||{}).sunCold=0;add(G,"kati","bond",2);},then:[{n:"nar",t:"走了两条巷子，卡蒂停下看小孩学滑板，借来试了一把。摔了五次，笑了六次"},{n:"kati",f:"happy",l:"casual",t:"没有裁判数秒的摔倒，真好玩！"}]},{t:"“一起做椰奶小饼吃怎么样？”",fx:G=>{(G.flags=G.flags||{}).sunCold=0;add(G,"kati","bond",2);},then:[{n:"nar",t:"第一锅全焦了，第二锅边缘酥脆得刚好。卡蒂吃了二十二个"},{n:"kati",f:"happy",l:"casual",t:"我有第二喜欢的东西了……第一还是泰拳哦"}]}]}]},
  {id:"mali_rin2",look:"casual",bg:"kitchen",pri:2,when:G=>inCamp(G,"mali")&&inCamp(G,"rin")&&!!(G.flags&&G.flags.maliRinCold)&&pairAfter(G,"mali_split",5),steps:[
   {n:"nar",t:"深夜，茉莉一个人在厨房烤椰香饼，做了两盘，其中一盘没有放葱，照琳喜欢的口味"},
   {n:"mali",f:"sad",l:"casual",t:"烤肉火锅那天以后，茉莉就没有好好跟琳姐说过话……不知道该怎么开口"},

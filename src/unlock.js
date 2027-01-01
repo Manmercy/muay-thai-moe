@@ -11,10 +11,11 @@ const TLOCK_PX=typeof pxIcon==="function"?pxIcon(["..kkkk..",".k....k.",".k....k
 const TAB_WK={people:3,camp:6};
 const lean2=()=>!!(typeof G!=="undefined"&&G&&!G.casual&&G.lean&&G.lean.v>=2);
 /* a tab stays in its place, dimmed with a padlock, until its week — or until the story sends the player there (then it stays open) */
-function tabLocked(k){if(!lean2()||!TAB_WK[k]||gameWeek(G)>=TAB_WK[k]||(G.lean.op&&G.lean.op[k]))return false;
+const tabWk=k=>(typeof TAB_WK3!=="undefined"&&lean3()?TAB_WK3:TAB_WK)[k];
+function tabLocked(k){if(!lean2()||!TAB_WK[k]||gameWeek(G)>=tabWk(k)||(G.lean.op&&G.lean.op[k]))return false;
   if(UI.tab===k){G.lean.op=G.lean.op||{};G.lean.op[k]=1;return false;}return true;}
 const FEAT_NAME={gift:"ของขวัญ",staff:"ทีม",fac:"อัปเกรด",dgift:"กล่องของขวัญประจำวัน",cards:"การ์ด",merch:"สินค้า",decor:"ตกแต่ง",hall:"ถ้วย"};
-function featOn(k){if(typeof G==="undefined"||!G||G.casual||!G.lean)return true;const w=(lean2()?FEAT_WK2:FEAT_WK)[k];if(w==null)return true;
+function featOn(k){if(typeof G==="undefined"||!G||G.casual||!G.lean)return true;if(typeof lean3==="function"&&lean3()){const x=st3On(k);return x==null?true:x;}const w=(lean2()?FEAT_WK2:FEAT_WK)[k];if(w==null)return true;
   if((k==="staff"||k==="fac")&&G.lean.op&&G.lean.op.camp)return true;
   if(k==="hall"&&Object.values(G.champ||{}).length)return true; /* the trophy room opens early with the first belt */
   if(k==="hall"&&G.ms&&G.ms.ach&&Object.values(G.ms.ach).some(Boolean)&&(!lean2()||gameWeek(G)>=4))return true; /* v1.91.488: …or with the first achievement badge · v1.91.561: not before week 4 of a new camp */
@@ -28,12 +29,12 @@ const FEAT_TEACH={
  gift:[["coach","ทั้งสัปดาห์เด็ก ๆ ซ้อมหนัก ของเล็ก ๆ น้อย ๆ ก็ทำให้ใจชื้นได้นะ"],["coach","หน้าตัวละครมีปุ่ม \"ของขวัญ\" แล้ว ให้ได้คนละครั้งต่อสัปดาห์ ให้ของที่เขาชอบ ความสนิทจะขึ้นเร็วกว่าของทั่วไป"]],
  staff:[["coach","ค่ายเริ่มมีชื่อ เด็กแถวนี้มาถามเรื่องเรียนมวยกันแล้ว"],["coach","หน้าจัดการค่ายมีแท็บ \"ทีม\" ไว้ดูนักเรียนกับจ้างครูมาช่วย และแท็บ \"อัปเกรด\" ไว้ซ่อมค่ายทีละอย่าง ไม่ต้องรีบทำทีเดียว"]],
  dgift:[["coach","ตั้งแต่สัปดาห์นี้ จะมีกล่องของขวัญตกลงมาที่ลานค่ายทุกวัน แตะแล้วรับได้เลย"],["coach","ข้างในมีเศษดาวหรือการ์ด เล่นต่อไปสักพัก ก็มีกล่องใหม่ตกลงมาอีก"]],
- cards:[["coach","ครูชอบเก็บรูปช่วงเวลาสำคัญของค่ายไว้ ตอนนี้มันกลายเป็นการ์ดแล้ว"],["coach","การ์ดติดให้นักมวยได้ ช่วยให้ซ้อมได้ผลขึ้น ดูได้ที่การ์ดซ้อมของแต่ละคน และอัลบั้มการ์ดในหน้าตัวละคร"]],
+ cards:[["coach","ครูชอบเก็บรูปช่วงเวลาสำคัญของค่ายไว้ ตอนนี้มันกลายเป็นการ์ดแล้ว"],["coach","การ์ดติดให้นักมวยได้ ช่วยให้ซ้อมได้ผลขึ้น ดูใบที่มีได้ที่ \"อัลบั้มการ์ด\" ในหน้าตัวละคร ส่วนใบใหม่หมุนได้ที่ \"ตู้กาชา\" ข้าง ๆ กัน"]],
  merch:[["coach","คนในตำบลเริ่มถามหาเสื้อค่ายศิริชัยแล้ว รู้ไหม"],["coach","แท็บ \"สินค้า\" ในหน้าจัดการค่าย ไว้ทำของขายเป็นรายได้เสริม ลองทำชิ้นเล็ก ๆ ก่อน"]],
  decor:[["coach","ค่ายของปู่ดูโทรมไปหน่อยนะ ลองแต่งให้น่าอยู่ขึ้นไหม"],["coach","แท็บ \"ตกแต่ง\" เปลี่ยนต้นไม้ เวที ลู่วิ่งได้ ค่ายสวยขึ้น คนก็อยากมาเรียนมากขึ้น"]],
  hall:[["coach","ถ้วยกับเกียรติบัตรทุกใบ ครูตั้งไว้ในห้องถ้วยรางวัลให้แล้ว"],["coach","แท็บ \"ถ้วย\" ในหน้าจัดการค่าย ดูของที่ได้ และเกียรติบัตรที่ยังขาดอยู่"]]};
 for(const [k,L] of Object.entries(FEAT_TEACH))EVENTS.push({id:"feat_"+k,pri:72,look:"casual",bg:"camp",
-  when:G=>!!(G&&G.lean&&!G.casual&&featOn(k)&&!(G.lean.taught||{})[k]),
+  when:G=>!!(G&&G.lean&&!G.casual&&!(typeof lean3==="function"&&lean3())&&featOn(k)&&!(G.lean.taught||{})[k]),
   steps:[{fx:G=>{G.lean.taught=G.lean.taught||{};G.lean.taught[k]=1;G.lean.nb=G.lean.nb||{};G.lean.nb[k]=1;if(k==="staff")G.lean.nb.fac=1;if(k==="cards"&&lean2())G.cardPend=[];/* cards found before the album opened wait in it, not in a row of pop-ups */}},{n:"nar",t:`ครูแดงเดินมาหาพร้อมสมุดเล่มเก่า · เปิดใหม่: ${FEAT_NAME[k]}`},...L.map(([n,t])=>({n,t}))]});
 /* sparring is taught to everyone (old saves too) the first time the camp has two fighters */
 EVENTS.push({id:"feat_spar",pri:71,look:"train",bg:"gym",when:G=>!!(G&&!G.casual&&roster(G).length>=2),
@@ -50,12 +51,14 @@ if(typeof ACT!=="undefined"){const wrap=(a,k)=>{const o=ACT[a];if(!o)return;ACT[
    when all are learned his normal weekly advice takes over. New camps only (G.lean.v 2). */
 const NB_N=3;
 const NEXT_OPEN={2:"กิจกรรมค่าย",3:"แชทกับนักมวย",4:"ชวนไปเที่ยว",5:"ของขวัญ",6:"หน้าค่าย",7:"กล่องของขวัญประจำวัน",8:"การ์ด",9:"สินค้าค่าย",10:"ตกแต่งค่าย",11:"ห้องถ้วยรางวัล"};
+const NX3={2:"กิจกรรมค่าย",3:"แชทกับนักมวย",4:"ชวนไปเที่ยว",6:"ของขวัญ",8:"หน้าค่าย",10:"การ์ด"};
+const nextOpen=w=>(typeof lean3==="function"&&lean3()?NX3:NEXT_OPEN)[w];
 function nbStep(){if(!lean2()||(G.season||1)>1||G.week>12)return null;const D=G.lean.did||{},R=roster(G),f=R.find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x));
   const learn=k=>(D[k]||0)<NB_N;
   if(f&&learn("train"))return {s:`${f.name}ยังไม่ได้ซ้อม ซ้อมแล้วเก่งขึ้น`,t:`${f.name}ยังไม่ได้ซ้อมสัปดาห์นี้ ซ้อมแล้วค่าพลังขึ้น`,act:{k:"tab",v:"train",label:"ไปหน้าฝึก"}};
   if(G.week>1&&!G.campUsed&&learn("act"))return {s:"เลือกกิจกรรมค่าย ได้เงินหรือค่าพลัง",t:"เลือกกิจกรรมค่ายได้ 1 อย่าง ได้เงินหรือค่าพลังเพิ่ม",act:{k:"campacts",label:"เลือกกิจกรรม"}};
   if(G.offers.length&&!G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player")&&learn("fight"))return {s:"มีคนขอชก รับป้ายเขียวก่อน ชนะง่ายกว่า",t:"มีคนขอชก รับคู่ป้ายเขียวก่อน ชนะง่ายกว่า ได้เงินและชื่อเสียง",act:{k:"tab",v:"fights",label:"ดูคู่ชก"}};
-  if(!weekTodo().length&&(learn("train")||learn("act")||learn("fight"))){const n=NEXT_OPEN[G.week+1];return {s:"ครบแล้ว กดจบสัปดาห์ได้เลย",t:`ครบแล้ว กดจบสัปดาห์ได้เลย${n?` สัปดาห์หน้าเปิด: ${n}`:""}`,act:{k:"endweek",label:"จบสัปดาห์"}};}
+  if(!weekTodo().length&&(learn("train")||learn("act")||learn("fight"))){const n=nextOpen(G.week+1);return {s:"ครบแล้ว กดจบสัปดาห์ได้เลย",t:`ครบแล้ว กดจบสัปดาห์ได้เลย${n?` สัปดาห์หน้าเปิด: ${n}`:""}`,act:{k:"endweek",label:"จบสัปดาห์"}};}
   return null;}
 /* counted when the week closes, from what the player really did */
 {const _wf=weekFinish;weekFinish=function(G){try{if(G&&G.lean&&G.lean.v>=2&&!G.casual&&(G.season||1)===1){const D=G.lean.did=G.lean.did||{},R=roster(G);
@@ -65,7 +68,7 @@ function nbStep(){if(!lean2()||(G.season||1)>1||G.week>12)return null;const D=G.
 const nbRank=()=>{const f=roster(G)[0];if(!f)return null;const i=standings(G,f.div||"A").findIndex(r=>r.f.id===f.id);return i<0?null:i+1;}; /* the same rank the home goal shows */
 function nbq(){return lean2()&&(G.season||1)===1&&G.week<=5;}
 {const _r=render;render=function(){try{document.documentElement.classList.toggle("nbq",!!nbq());if(lean2()&&G.week===1&&G.lean.c1==null){G.lean.c1=G.cash;G.lean.r1=nbRank();}}catch(e){}return _r.apply(this,arguments);};}
-Object.assign(ACT,{tablock:d=>{toast(`${d.v==="camp"?"หน้าค่าย":"หน้าตัวละคร"}เปิดสัปดาห์ ${TAB_WK[d.v]}`);}});
+Object.assign(ACT,{tablock:d=>{toast(`${d.v==="camp"?"หน้าค่าย":"หน้าตัวละคร"}เปิดสัปดาห์ ${tabWk(d.v)}`);}});
 {const _t=ACT.tab;ACT.tab=function(d,e){if(d&&d.key&&tabLocked(d.v))return ACT.tablock(d);return _t.apply(this,arguments);};}
 
 /* ================= v1.91.516 (playtest: "why do the camp activities, what do I get?") — everyone: the card says what it gives (green) and costs (orange),
@@ -89,7 +92,7 @@ const CNOTE_KEEP=new Set(["promo","tape","clinicday","live","ramfuk","spar"]);
 {const _ca=ACT.campact;ACT.campact=function(d){const s=campSnap(),r=_ca.apply(this,arguments);try{const M=UI.modal;if(M&&M.type==="campres"&&M.k===d.v){M.d=campDiff(s);render();}}catch(e){}return r;};}
 
 /* v1.91.516 (playtest: "when the camp page opens, tell me what each upgrade gives") — the first visit offers two ways, side by side, then shows the number that moved */
-function upFirstDue(){return lean2()&&(G.season||1)===1&&G.week>=6&&G.week<=9&&!gtDone("cp")&&!(G.fac.gym||0)&&!(G.fac.classroom||0);}
+function upFirstDue(){return lean2()&&!(typeof lean3==="function"&&lean3())&&(G.season||1)===1&&G.week>=6&&G.week<=9&&!gtDone("cp")&&!(G.fac.gym||0)&&!(G.fac.classroom||0);}
 function upFirstOpt(){const cap=studentCap(G),d=studentDemand(G),n=Math.max(0,Math.min(d,cap+3)-Math.min(d,cap));
   return {gym:{ic:"💪",t:"อยากให้นักมวยเก่งเร็วขึ้น",row:["ผลการฝึก","+0%","+10%"]},
    classroom:{ic:"🏫",t:"อยากมีรายได้มากขึ้น",row:["รับนักเรียนได้ (คน)",String(cap),String(cap+3)],x:n?`คนรอเรียนอยู่ ${n} คน เพิ่มรายได้ ${fmt(n*studentFee(G))} ต่อสัปดาห์`:`นักเรียน 1 คนจ่าย ${fmt(studentFee(G))} ต่อสัปดาห์`}};}

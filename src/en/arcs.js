@@ -54,10 +54,10 @@ const STORY_ARCS=[
    {k:"s",t:"Kati's dream",bg:"gymdusk",ev:"kati_why",done:G=>saArcSeenK(G,"kati_why"),hint:"Spend some time with Kati at camp"},
    {k:"f",t:"Win the first fight",bg:"ring",ev:"first_win",done:G=>saArcWins(G)>=1,hint:"Find a fight in the Fights tab",go:"fights"},
    {k:"s",t:"Meet a rival: Fah",bg:"market_morning",ev:"rival_meet",done:G=>saArcSeenK(G,"rival_meet")||saArcIn(G,"fah"),hint:"It happens on its own during the season"},
-   {k:"s",t:"Mali joins the camp",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet")&&!(G.flags||{}).maliSoon,hint:"Invite her from Manage once the camp is famous enough",go:"camp"},
-   {k:"s",t:"Rin joins the camp",bg:"cafe",ev:"rin_meet",done:G=>saArcIn(G,"rin")||saArcSeenK(G,"rin_meet"),hint:"Invite her from Manage once the camp is famous enough",go:"camp"},
+   {k:"s",t:"Mali joins the camp",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet")&&!(G.flags||{}).maliSoon,hint:"Mali comes to the camp herself, once she has fought every fair she promised",go:"camp"},
+   {k:"s",t:"Rin joins the camp",bg:"cafe",ev:"rin_meet",done:G=>saArcIn(G,"rin")||saArcSeenK(G,"rin_meet"),hint:"Rin comes to look at the camp herself. Then you can sign her",go:"camp"},
    {k:"f",t:"Pass the qualifiers",bg:"local",ev:"qual_result",done:G=>saArcSeenK(G,"qual_result"),hint:"Make the subdistrict ranking before the cut",go:"fights"},
-   {k:"s",t:"The girl by the river",bg:"river",ev:"ploy_river",sp:1,done:G=>saArcSeenK(G,"ploy_river")||saArcIn(G,"ploy")},
+   {k:"s",t:"The girl by the river",bg:"river",ev:"ploy_river",sp:1,done:G=>saArcSeenK(G,"ploy_river")||saArcIn(G,"ploy"),hint:"Happens by itself during the season"},
    {k:"f",t:"District bouts",bg:"district",ev:"district_mid",done:G=>saArcSeenK(G,"district_mid"),hint:"Climb the district ranking",go:"fights"},
    {k:"f",t:"Province semi-final",bg:"hall",ev:"semi_result",done:G=>saArcSeenK(G,"semi_result")||saArcProvT(G),hint:"The province final at year end",go:"fights"},
    {k:"f",t:"Win the provincial championship",w:2,bg:"final",ev:"final_result",done:G=>saArcProvT(G),hint:"Top the subdistrict → district → province final at year's end",go:"fights"},
@@ -69,7 +69,7 @@ const STORY_ARCS=[
    {k:"s",t:"Fah moves to our camp",bg:"rooftop",ev:"fah_join",done:G=>saArcIn(G,"fah")||!!saArcTg(G).tgEnd,hint:"Your bond with Fah and the camp's results"},
    {k:"s",t:"Ploy joins the team",bg:"camp_day",ev:"ploy_join",done:G=>saArcIn(G,"ploy")||!!saArcTg(G).tgEnd,hint:"Ploy's story and her injured knee"},
    {k:"h",t:"Ploy heals and is ready to fight",bg:"gym",done:G=>!!saArcTg(G).tgEnd||saArcIn(G,"ploy")&&!(G.F.ploy&&G.F.ploy.injury>0)&&G.flags&&G.flags.ployJoinedAbs!=null,hint:"Let Ploy rest until she heals"},
-   {k:"s",t:"Golden Tiger comes to challenge",bg:"camp_night",ev:"tg_gate",done:G=>saArcSeenK(G,"tg_gate")||!!saArcTg(G).tgEnd},
+   {k:"s",t:"Golden Tiger comes to challenge",bg:"camp_night",ev:"tg_gate",done:G=>saArcSeenK(G,"tg_gate")||!!saArcTg(G).tgEnd,hint:"Golden Tiger comes to you, after Fah moves in with us"},
    {k:"f",t:"Fah's contract fight",bg:"ring",ev:"tg_contract",done:G=>!!saArcTg(G).tgContract||!!saArcTg(G).tgEnd,hint:"Booked for you — see the Fights tab",go:"fights"},
    {k:"f",t:"Challenge bout 1",bg:"ring",done:G=>saArcTgN(G)>=1,hint:"Challenge bouts are booked for you",go:"fights"},
    {k:"f",t:"Challenge bout 2",bg:"district",done:G=>saArcTgN(G)>=2,hint:"Challenge bouts are booked for you",go:"fights"},
@@ -85,17 +85,17 @@ const STORY_ARCS=[
   open:G=>!!G.vec||saArcOpen(G,4),done:G=>saArcVecEnd(G)||saArcOpen(G,4),
   nodes:[
    {k:"s",opt:1,t:"Baiyok joins the camp (if close enough)",bg:"gym",done:G=>saArcIn(G,"prod_B"),hint:"Visit Baiyok often after she leaves Golden Tiger"},
-   {k:"s",t:"Pailin arrives",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G)},
+   {k:"s",t:"Pailin arrives",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G),hint:"Happens on its own while Ploy is at camp"},
    {k:"f",t:"Vector challenge · bout 1",bg:"ring",done:G=>saArcVecN(G)>=1,hint:"The fights are booked for you — see the Fights tab",go:"fights"},
    {k:"s",t:"The sisters' home",bg:"camp",ev:"vec_home",done:G=>saArcSeenK(G,"vec_home")||saArcVecEnd(G),hint:"Happens on its own while Ploy is at camp"},
    {k:"s",t:"Visit the Vector lab",bg:"vector_lab",ev:"vec_lab",done:G=>saArcSeenK(G,"vec_lab")||saArcVecEnd(G),hint:"Happens on its own while Ploy is at camp"},
    {k:"f",t:"Vector challenge · bout 2",bg:"night",done:G=>saArcVecN(G)>=2,hint:"The fights are booked for you — see the Fights tab",go:"fights"},
-   {k:"s",t:"Vector's offer",bg:"camp",ev:"vec_offer",sp:1,done:G=>saArcSeenK(G,"vec_offer")||saArcVecEnd(G)},
-   {k:"s",t:"The stormy night",bg:"camp_rain",ev:"vec_storm",sp:1,done:G=>saArcSeenK(G,"vec_storm")||saArcVecEnd(G)},
-   {k:"s",t:"The sisters' mother",bg:"camp_day",ev:"vec_mom",sp:1,done:G=>saArcSeenK(G,"vec_mom")||saArcVecEnd(G)},
+   {k:"s",t:"Vector's offer",bg:"camp",ev:"vec_offer",sp:1,done:G=>saArcSeenK(G,"vec_offer")||saArcVecEnd(G),hint:"Happens on its own while Ploy is at camp"},
+   {k:"s",t:"The stormy night",bg:"camp_rain",ev:"vec_storm",sp:1,done:G=>saArcSeenK(G,"vec_storm")||saArcVecEnd(G),hint:"Happens on its own while Ploy is at camp"},
+   {k:"s",t:"The sisters' mother",bg:"camp_day",ev:"vec_mom",sp:1,done:G=>saArcSeenK(G,"vec_mom")||saArcVecEnd(G),hint:"Happens on its own while Ploy is at camp"},
    {k:"h",t:"Ploy's heart is with our camp",bg:"river_dawn",done:G=>!!(G.vec&&((G.vec.stay||0)>=60||G.vec.end)),prog:G=>G.vec?`${Math.round(G.vec.stay||0)}/60`:"",frac:G=>G.vec?Math.min(1,(G.vec.stay||0)/60):0,hint:"Spend time with Ploy so she can be herself at our camp"},
    {k:"f",t:"Set the sisters' bout",bg:"letter",done:G=>!!(G.vec&&(G.vec.finOn||G.vec.end)),hint:"Can be set once Ploy is ready and free"},
-   {k:"s",t:"The night before",bg:"backstage",ev:"vec_eve",done:G=>saArcSeenK(G,"vec_eve")||saArcVecEnd(G)},
+   {k:"s",t:"The night before",bg:"backstage",ev:"vec_eve",done:G=>saArcSeenK(G,"vec_eve")||saArcVecEnd(G),hint:"Comes by itself the night before the bout"},
    {k:"f",t:"Beat Pailin and Vector · Korat stadium",bg:"final",ev:"vec_after",w:2,done:G=>saArcVecEnd(G),hint:"Get Ploy as ready as she can be",go:"train"}],
   next:"A letter from the Four Regions Muay Thai Association… each region's champion is waiting"},
  {n:4,title:"Four Regions Championship",sub:"North, Isan, Central, South — four champions, four rings, one throne",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",fork:1,
@@ -172,7 +172,7 @@ function saArcCardHTML(m){const A=STORY_ARCS[m.n-1];if(!A)return "";const ended=
   return `<div class="arccard${ended?" end":""}" style="--arc:${A.col}"><div class="arcbg" style="background-image:url(${ASSET}${A.bg||"bg_camp"}.webp)"></div>${art}
     <div class="arctxt"><span class="arcno">ARC ${A.n}${ended?" · complete":""}</span><h2>${esc(A.title)}</h2><p>${esc(ended?"Look how far you've come":A.sub)}</p>${steps}
     ${ended&&N?(saFreeMode(G)?`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">ARC ${N.n} ${esc(N.title)} · coming soon</span><p class="arcfree">You are now in <b>free mode</b> · keep training, fighting, climbing the Ladder and deepening bonds until the new Arc arrives</p>`:`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">Next · ARC ${N.n} ${esc(N.title)}</span>`):""}
-    <div class="arcbtns"><button class="btn gold" data-act="arcmap" data-v="${ended&&N&&!N.soon?N.n:A.n}">Story map</button><button class="btn primary" data-act="closeModal">${ended?"Continue":"Let's go!"}</button></div></div></div>`;}
+    ${ended?"":`<p class="arcwhere">See where the story is with the map button on the Home camp picture</p>`}<div class="arcbtns"><button class="btn gold" data-act="arcmap" data-v="${ended&&N&&!N.soon?N.n:A.n}">Story map</button><button class="btn primary" data-act="closeModal">${ended?"Continue":"Let's go!"}</button></div></div></div>`;}
 UPG_MODAL.arc=saArcCardHTML;
 /* ---- the story map: a road of arcs; the current one open, its steps with what to do next ---- */
 function saArcMapHTML(m){const cur=saCurArc(G),sel=m.n||cur,pc=v=>Math.round(v*100);

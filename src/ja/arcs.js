@@ -54,10 +54,10 @@ const STORY_ARCS=[
    {k:"s",t:"カティの夢",bg:"gymdusk",ev:"kati_why",done:G=>saArcSeenK(G,"kati_why"),hint:"しばらくカティとジムで過ごす"},
    {k:"f",t:"初勝利",bg:"ring",ev:"first_win",done:G=>saArcWins(G)>=1,hint:"「試合」画面で試合を探す",go:"fights"},
    {k:"s",t:"ライバル登場：ファー",bg:"market_morning",ev:"rival_meet",done:G=>saArcSeenK(G,"rival_meet")||saArcIn(G,"fah"),hint:"シーズン中に自然に起きる"},
-   {k:"s",t:"マリ、ジムに加入",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet")&&!(G.flags||{}).maliSoon,hint:"ジムの名声が足りたら、ジム管理画面から誘う",go:"camp"},
-   {k:"s",t:"リン、ジムに加入",bg:"cafe",ev:"rin_meet",done:G=>saArcIn(G,"rin")||saArcSeenK(G,"rin_meet"),hint:"ジムの名声が足りたら、ジム管理画面から誘う",go:"camp"},
+   {k:"s",t:"マリ、ジムに加入",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet")&&!(G.flags||{}).maliSoon,hint:"マリは約束した縁日の試合を全部終えたら、自分からジムに来る",go:"camp"},
+   {k:"s",t:"リン、ジムに加入",bg:"cafe",ev:"rin_meet",done:G=>saArcIn(G,"rin")||saArcSeenK(G,"rin_meet"),hint:"リンは自分からジムを見に来る。そのあと契約に誘える",go:"camp"},
    {k:"f",t:"予選突破",bg:"local",ev:"qual_result",done:G=>saArcSeenK(G,"qual_result"),hint:"地区大会の締め切り前に上位に入る",go:"fights"},
-   {k:"s",t:"川辺の少女",bg:"river",ev:"ploy_river",sp:1,done:G=>saArcSeenK(G,"ploy_river")||saArcIn(G,"ploy")},
+   {k:"s",t:"川辺の少女",bg:"river",ev:"ploy_river",sp:1,done:G=>saArcSeenK(G,"ploy_river")||saArcIn(G,"ploy"),hint:"シーズン中に自然に起こる"},
    {k:"f",t:"郡レベルの試合",bg:"district",ev:"district_mid",done:G=>saArcSeenK(G,"district_mid"),hint:"郡大会で順位を上げる",go:"fights"},
    {k:"f",t:"県大会準決勝",bg:"hall",ev:"semi_result",done:G=>saArcSeenK(G,"semi_result")||saArcProvT(G),hint:"年末の県チャンピオン決定戦",go:"fights"},
    {k:"f",t:"県王座を獲得",w:2,bg:"final",ev:"final_result",done:G=>saArcProvT(G),hint:"地区 → 郡 → 年末の県チャンピオン決定戦と勝ち上がる",go:"fights"},
@@ -69,7 +69,7 @@ const STORY_ARCS=[
    {k:"s",t:"ファーがうちのジムへ",bg:"rooftop",ev:"fah_join",done:G=>saArcIn(G,"fah")||!!saArcTg(G).tgEnd,hint:"ファーとの関係とジムの実績"},
    {k:"s",t:"プロイ、チームに加入",bg:"camp_day",ev:"ploy_join",done:G=>saArcIn(G,"ploy")||!!saArcTg(G).tgEnd,hint:"プロイとケガをしたヒザの物語"},
    {k:"h",t:"プロイのケガが治り、リングに立てる",bg:"gym",done:G=>!!saArcTg(G).tgEnd||saArcIn(G,"ploy")&&!(G.F.ploy&&G.F.ploy.injury>0)&&G.flags&&G.flags.ployJoinedAbs!=null,hint:"プロイを完治まで休ませる"},
-   {k:"s",t:"黄金虎の挑戦",bg:"camp_night",ev:"tg_gate",done:G=>saArcSeenK(G,"tg_gate")||!!saArcTg(G).tgEnd},
+   {k:"s",t:"黄金虎の挑戦",bg:"camp_night",ev:"tg_gate",done:G=>saArcSeenK(G,"tg_gate")||!!saArcTg(G).tgEnd,hint:"ファーがうちに移ってきたら、黄金虎のほうからやって来る"},
    {k:"f",t:"ファーの契約試合",bg:"ring",ev:"tg_contract",done:G=>!!saArcTg(G).tgContract||!!saArcTg(G).tgEnd,hint:"試合は自動で組まれる。「試合」画面で確認",go:"fights"},
    {k:"f",t:"挑戦試合 その1",bg:"ring",done:G=>saArcTgN(G)>=1,hint:"挑戦試合は約束通りに組まれる",go:"fights"},
    {k:"f",t:"挑戦試合 その2",bg:"district",done:G=>saArcTgN(G)>=2,hint:"挑戦試合は約束通りに組まれる",go:"fights"},
@@ -85,17 +85,17 @@ const STORY_ARCS=[
   open:G=>!!G.vec||saArcOpen(G,4),done:G=>saArcVecEnd(G)||saArcOpen(G,4),
   nodes:[
    {k:"s",opt:1,t:"バイヨク、ジムに加入（十分に親しければ）",bg:"gym",done:G=>saArcIn(G,"prod_B"),hint:"黄金虎を去ったバイヨクをよく訪ねる"},
-   {k:"s",t:"パイリン到着",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G)},
+   {k:"s",t:"パイリン到着",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G),hint:"プロイがジムにいると自然に起きる"},
    {k:"f",t:"ベクターとの挑戦試合 1回目",bg:"ring",done:G=>saArcVecN(G)>=1,hint:"試合は自動で組まれる。「試合」画面で確認",go:"fights"},
    {k:"s",t:"姉妹の家",bg:"camp",ev:"vec_home",done:G=>saArcSeenK(G,"vec_home")||saArcVecEnd(G),hint:"プロイがジムにいると自然に起きる"},
    {k:"s",t:"ベクターのラボを訪ねる",bg:"vector_lab",ev:"vec_lab",done:G=>saArcSeenK(G,"vec_lab")||saArcVecEnd(G),hint:"プロイがジムにいると自然に起きる"},
    {k:"f",t:"ベクターとの挑戦試合 2回目",bg:"night",done:G=>saArcVecN(G)>=2,hint:"試合は自動で組まれる。「試合」画面で確認",go:"fights"},
-   {k:"s",t:"ベクターからの提案",bg:"camp",ev:"vec_offer",sp:1,done:G=>saArcSeenK(G,"vec_offer")||saArcVecEnd(G)},
-   {k:"s",t:"嵐の夜",bg:"camp_rain",ev:"vec_storm",sp:1,done:G=>saArcSeenK(G,"vec_storm")||saArcVecEnd(G)},
-   {k:"s",t:"姉妹の母",bg:"camp_day",ev:"vec_mom",sp:1,done:G=>saArcSeenK(G,"vec_mom")||saArcVecEnd(G)},
+   {k:"s",t:"ベクターからの提案",bg:"camp",ev:"vec_offer",sp:1,done:G=>saArcSeenK(G,"vec_offer")||saArcVecEnd(G),hint:"プロイがジムにいると自然に起きる"},
+   {k:"s",t:"嵐の夜",bg:"camp_rain",ev:"vec_storm",sp:1,done:G=>saArcSeenK(G,"vec_storm")||saArcVecEnd(G),hint:"プロイがジムにいると自然に起きる"},
+   {k:"s",t:"姉妹の母",bg:"camp_day",ev:"vec_mom",sp:1,done:G=>saArcSeenK(G,"vec_mom")||saArcVecEnd(G),hint:"プロイがジムにいると自然に起きる"},
    {k:"h",t:"プロイの心はうちのジムに",bg:"river_dawn",done:G=>!!(G.vec&&((G.vec.stay||0)>=60||G.vec.end)),prog:G=>G.vec?`${Math.round(G.vec.stay||0)}/60`:"",frac:G=>G.vec?Math.min(1,(G.vec.stay||0)/60):0,hint:"プロイと過ごして、うちのジムで自分らしくいさせる"},
    {k:"f",t:"姉妹対決の約束",bg:"letter",done:G=>!!(G.vec&&(G.vec.finOn||G.vec.end)),hint:"プロイが準備できていて、空いていれば約束できる"},
-   {k:"s",t:"決戦前夜",bg:"backstage",ev:"vec_eve",done:G=>saArcSeenK(G,"vec_eve")||saArcVecEnd(G)},
+   {k:"s",t:"決戦前夜",bg:"backstage",ev:"vec_eve",done:G=>saArcSeenK(G,"vec_eve")||saArcVecEnd(G),hint:"試合前夜に自然に起こる"},
    {k:"f",t:"パイリンとベクタージムに勝つ · コラートのリング",bg:"final",ev:"vec_after",w:2,done:G=>saArcVecEnd(G),hint:"プロイを万全の状態に",go:"train"}],
   next:"四地方ムエタイ協会からの手紙… 各地方のチャンピオンが待っている"},
  {n:4,title:"四地方王座戦",sub:"北部、イサーン、中部、南部 — 4人のチャンピオン、4つのリング、ひとつの王座",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",fork:1,
@@ -172,7 +172,7 @@ function saArcCardHTML(m){const A=STORY_ARCS[m.n-1];if(!A)return "";const ended=
   return `<div class="arccard${ended?" end":""}" style="--arc:${A.col}"><div class="arcbg" style="background-image:url(${ASSET}${A.bg||"bg_camp"}.webp)"></div>${art}
     <div class="arctxt"><span class="arcno">ARC ${A.n}${ended?" · 完結":""}</span><h2>${esc(A.title)}</h2><p>${esc(ended?"ここまでの歩み":A.sub)}</p>${steps}
     ${ended&&N?(saFreeMode(G)?`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">ARC ${N.n} ${esc(N.title)} · 近日公開</span><p class="arcfree">今は<b>フリーモード</b>。練習、試合、リングラダー、人間関係を、新しいArcが来るまで無制限に続けられる</p>`:`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">次 · ARC ${N.n} ${esc(N.title)}</span>`):""}
-    <div class="arcbtns"><button class="btn gold" data-act="arcmap" data-v="${ended&&N&&!N.soon?N.n:A.n}">ストーリーマップを見る</button><button class="btn primary" data-act="closeModal">${ended?"続ける":"始めよう！"}</button></div></div></div>`;}
+    ${ended?"":`<p class="arcwhere">物語の進み具合は、ホームのジムの絵にある地図ボタンで見られます</p>`}<div class="arcbtns"><button class="btn gold" data-act="arcmap" data-v="${ended&&N&&!N.soon?N.n:A.n}">ストーリーマップを見る</button><button class="btn primary" data-act="closeModal">${ended?"続ける":"始めよう！"}</button></div></div></div>`;}
 UPG_MODAL.arc=saArcCardHTML;
 /* ---- the story map: a road of arcs; the current one open, its steps with what to do next ---- */
 function saArcMapHTML(m){const cur=saCurArc(G),sel=m.n||cur,pc=v=>Math.round(v*100);

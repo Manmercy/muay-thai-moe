@@ -7,11 +7,19 @@ const OP={amb:null,key:null,T:[]};
 /* this one scene keeps its own mood: no Santa hat on Kru Daeng, no lights on the camp. From the camp page on he is dressed for the festival as usual */
 function opNight(){return !!(typeof UI!=="undefined"&&UI.scene&&UI.scene.op);}
 const opOn=()=>!!(typeof UI!=="undefined"&&UI.scene&&UI.scene.op);
-function opStart(done){try{warm(ASSET+"bg_camp_night.webp");}catch(e){}
+/* v1.91.629 (Man, 1 Jan 2027: "better not skippable, not shortened either — I want them to watch it"; Benz 4): the first camp on a device has no skip in the opening
+   or in Kru Daeng's first lessons. Whoever has been through it once (this device, or any camp saved on it) gets the buttons back.
+   G.opf = this is that first camp · G.opw = its opening has not been watched to the end yet: closing the game half way and pressing Continue comes back to it */
+function opSeen(){try{if(localStorage.getItem("mtm_op1")==="1")return true;}catch(e){return true;}try{for(let i=1;i<=SLOTS;i++){const s=loadSlot(i);if(s&&!s.opw&&!s.opf)return true;}}catch(e){}return false;}
+const opMust=()=>opOn()&&!!(G&&G.opf);
+function opStart(done,from){try{warm(ASSET+"bg_camp_night.webp");}catch(e){}
   try{AU.stopMusic();}catch(e){}
-  const end=()=>{opQuiet();try{G.flags=G.flags||{};if(!G.flags.stPro){G.flags.stPro=1;window.MTM_STATS&&MTM_STATS.track("prologue_done",{skip:OP.skip?1:0,s:OP.t0?Math.round((Date.now()-OP.t0)/1000):null});}}catch(e){}done();};OP.skip=0;
-  vidWarm("kati_meet");playScene(EVENTS[0].steps,end,{bg:"bus",look:"train"});if(UI.scene){UI.scene.op=1;UI.scene.quiet=1;}opTick();}
-{const _s=ACT.vskip;ACT.vskip=function(){const S=UI.scene;if(!opOn())return _s.apply(this,arguments);try{window.MTM_STATS&&MTM_STATS.track("scene_skip",{id:"prologue",at:S.i+"/"+S.steps.length});}catch(e){}
+  const end=()=>{opQuiet();delete G.opw;try{localStorage.setItem("mtm_op1","1");}catch(e){}try{G.flags=G.flags||{};if(!G.flags.stPro){G.flags.stPro=1;window.MTM_STATS&&MTM_STATS.track("prologue_done",{skip:OP.skip?1:0,s:OP.t0?Math.round((Date.now()-OP.t0)/1000):null});}}catch(e){}done();};OP.skip=0;
+  vidWarm("kati_meet");/* half way already (her name question answered = the first save): carry on from there */const P=EVENTS[0].steps,at=from?P.findIndex(x=>x.ask==="name")+1:0;playScene(P.slice(at),end,{bg:at?"gymdusk":"bus",look:"train"});if(UI.scene){UI.scene.op=1;UI.scene.quiet=1;}opTick();}
+const opHome=()=>{save();UI.tab="home";UI.spot=G.gt?null:0;AU.startMusic("hub");render();};
+/* Continue / Load on a camp whose opening was left half way */
+function opResume(){if(typeof G==="undefined"||!G||!G.opw||G.casual||G.week>1||(G.season||1)>1)return false;G.newsSeen=PATCH.id;opStart(opHome,1);render();return true;}
+{const _s=ACT.vskip;ACT.vskip=function(){const S=UI.scene;if(!opOn())return _s.apply(this,arguments);if(opMust())return;try{window.MTM_STATS&&MTM_STATS.track("scene_skip",{id:"prologue",at:S.i+"/"+S.steps.length});}catch(e){}
   const n=document.getElementById("vname");if(n&&n.value.trim())G.player.name=n.value.trim();document.querySelectorAll(".opcard").forEach(e=>e.remove());OP.skip=1;UI.scene=null;save();S.done();};}
 /* the chapter card that closes the evening */
 function opCard(k,next){if(typeof document==="undefined"||navigator.webdriver&&!window.__opCard)return false;const el=document.createElement("div");el.className="opcard";el.innerHTML=`<div><small>${"Chapter 1"}</small><b>${"First Steps to Province Champion"}</b><i></i></div>`;document.body.appendChild(el);let go=false;

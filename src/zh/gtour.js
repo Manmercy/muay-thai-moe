@@ -10,43 +10,44 @@ function gtMark(k){G.gtF=G.gtF||{};G.gtF[k]=1;}
 function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return null;
   const U=UI.fight;
   if(U){if(!U.b||U.b.id!==GT_BOUT)return null;
-    if(U.stage==="pre")return {k:"f_go",mode:"tap",sel:['[data-act="fstart"]'],t:"条越长越强。<b>开始比赛</b>"};
-    if(U.stage==="playing"){if(!gtDone("f_bar"))return {k:"f_bar",mode:"info",sel:[".fside.a"],t:"<b>绿色</b>是体力，<b>金色</b>是耐力。体力没了就输"};
+    if(U.stage==="pre")return {k:"f_go",mode:"tap",sel:['[data-act="fstart"]'],t:"这一页比较双方实力，<b>红色是卡蒂，蓝色是对手</b>，哪边的条更长，那项就更强。<br>看完点<b>开打！</b>"};
+    if(U.stage==="playing"){if(!gtDone("f_bar"))return {k:"f_bar",mode:"info",sel:[".fside.a"],t:"这两条是卡蒂的。<b>绿色是血量</b>，没了就输；<b>金色是体力</b>，越少越容易打空"};
       /* v1.91.482: the skill button is taught at the first level-up, not before she has one */
       return null;}
     if(U.stage==="corner"&&!gtDone("f_corner")){const C=U.care;
-      if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>回合间！</b>按 <b>1 → 2 → 3</b> 的顺序点，耐力就会恢复"};
-      if(!U.pick)return {k:"f_pick",mode:"area",sel:[".opts"],t:"选<b>1个</b>下回合的打法"};
-      return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"进入<b>第2回合</b>"};}
+      if(C&&C.mode!=="off"&&!C.auto&&!C.done&&document.querySelector(".care"))return {k:"f_care",mode:"area",sel:[".care"],t:"<b>回合休息</b>：帮卡蒂在下一回合前恢复体力，按<b>1 → 2 → 3</b>顺序点"};
+      if(!U.pick)return {k:"f_pick",mode:"area",sel:[".opts"],t:"下一回合卡蒂怎么打由你决定，<b>选一项</b>"};
+      return {k:"f_cgo",mode:"tap",sel:['[data-act="cgo"]'],t:"指示下好了，进入<b>第2回合</b>看看效果"};}
     return null;}
   /* first level-up: ring one "+" so the skill page isn't a wall */
   if(UI.modal&&UI.modal.type==="levelup"&&!gtDone("lv")&&document.querySelector('.modal [data-act="lvgo"]'))
-    return {k:"lv",mode:"tap",sel:['.modal [data-act="lvgo"]'],t:"获得<b>技能点</b>！点<b>学习技能</b>"};
+    return {k:"lv",mode:"tap",sel:['.modal [data-act="lvgo"]'],t:"卡蒂升级了，获得<b>技能点</b>，可以学新招式，点<b>学习技能</b>"};
   /* v1.91.526 (Man: "too many steps before the first fight — teach it short"): week 1 is only Fights tab → accept → ขึ้นชก.
      (v1.91.573: training is back in front of it, see below) */
   if(G.week===1){const k=G.F.kati;if(!k||k.camp!=="player"||UI.flq)return null; /* UI.flq: already on the way to the ring — "ขึ้นชก" used to flash up again between the wai khru and the bell */
-    if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"直接<b>结束本周</b>吧"};
+    if(UI.modal&&UI.modal.type==="endwarn")return {k:"w1_endgo",mode:"tap",sel:['[data-act="endgo"]'],t:"这周准备好了，点<b>结束本周</b>"};
     /* v1.91.573 (Man, 28 Dec: "meet Kati, then the camp page: teach training, press accept, end the week and go up — so the player understands the process"): training comes first again, by hand */
     if(UI.modal&&UI.modal.type==="drill")return gtTrain(); /* the programme counts as set the moment the gauge opens */
     if(!gtDone("t2")&&!k.injury){if(trLocked(k)){if(gtDone("t1"))gtMark("t2");}else{const T=gtTrain();if(T){gtMark("t1");return T;}if(UI.modal)return null;}}
     if(UI.modal)return null;
     const o=(G.offers||[]).find(x=>x.first);
-    if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"今晚卡蒂在庙会有<b>比赛</b>"};
-      return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"输了名次也不会掉，点<b>接受比赛</b>"};}
-    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:typeof fightsNow==="function"&&fightsNow()?"训练好了，比赛也接了。点<b>上场！</b>结束这一周":"点<b>结束本周</b>"};}
+    if(o&&!G.bookings.some(b=>b.id===GT_BOUT)){if(UI.tab!=="fights")return {k:"w1_fights",mode:"tap",sel:['.tabs [data-act="tab"][data-v="fights"]'],t:"<b>比赛页</b>列出所有想跟我们打的人，庙会请卡蒂今晚上台"};
+      return {k:"w1_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:"庙会表演赛，输赢都有出场费，名次也不会掉，点<b>接受比赛</b>"};}
+    return {k:"w1_end",mode:"tap",sel:[".endweek"],t:typeof fightsNow==="function"&&fightsNow()?"练好了，比赛也接了，点<b>上场</b>结束本周并走上擂台":"没有待办的事了，点<b>结束本周</b>"};}
   /* v1.91.526: week 2 — now that she has fought, set her training (short: Train tab → programme → confirm) */
   if(G.week===2&&!gtDone("t2")){const k=G.F.kati;
     if(!k||k.camp!=="player"||k.injury||trLocked(k)){gtMark("t2");} /* v1.91.560: knocked out and hurt on the first night — nothing to train, the lesson moves on instead of pointing at a button that is not there */
     else return gtTrain();}
-  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"点<b>确定</b>"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"开<b>特别课</b>马上就有钱进来"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
+  if(G.week===2&&!gtDone("w2")){if(UI.modal&&UI.modal.type==="campacts"){if(G.campUsed){gtMark("w2");return null;}const M=UI.modal;if(M.pick)return M.pick==="class"?{k:"w2_ok",mode:"tap",sel:['.modal [data-act="campok"]'],t:"点<b>确定</b>"}:null;return {k:"w2_pick",mode:"tap",sel:['.modal [data-act="campick"][data-v="class"]:not([disabled])'],t:"拳馆每周都要花钱，开<b>特别课</b>马上就有钱进来"};}if(G.campUsed){gtMark("w2");}else if(UI.modal)return null;else{
     if(UI.tab!=="home")return {k:"w2_home",mode:"tap",sel:['.tabs [data-act="tab"][data-v="home"]'],t:"<b>首页</b>有新东西"};
-    return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"<b>拳馆活动</b>每周一次"};}}
+    return {k:"w2_act",mode:"tap",sel:[".hs-camp"],t:"<b>拳馆活动</b>每周选一项，可以赚钱或提升能力"};}}
   /* v1.91.359 (Man: Kru Daeng never taught the relationship side) — after the camp activity in week 2: Kati's first chat,
      what the hearts mean, then a day out together; week 3: the first gift. Kati's chat is sent for this lesson (gtRelSeed). */
   /* v1.91.482 (Man: one lesson a week) — week 3: chat + hearts · week 4: a day out · week 5: a gift */
   if(G.week>=3&&G.week<=7&&gtDone("w2")&&!gtDone("w2r")){const k=G.F.kati;if(!k||k.camp!=="player"){gtMark("w2r");return null;}
     if(UI.modal&&UI.modal.type==="chat"){gtMark("r_chat");return null;} /* v1.91.482: UI.chat stays set after the chat closes, which used to stall the lesson */
-    if(gtDone("r_chat")){gtMark("w2r");gtMark("w3g");return null;}/* v1.91.582 (Man, 29 Dec: "less teaching from Kru Daeng, not every week"): her first message is the whole lesson; hearts, a day out and gifts explain themselves when tapped */
+    if(typeof lean3==="function"&&lean3()){if(gtDone("r_chat")&&!UI.modal){if(gtDone("r_heart")||UI.tab!=="people"){gtMark("w2r");gtMark("w3g");return null;}return {k:"r_heart",mode:"info",sel:['.pcard:has([data-id="kati"]) .hearts','.pcard:has([data-id="kati"]) .pbond',".pcard"],t:"<b>爱心</b>代表感情，越多就会解锁特别剧情"};}}
+    else if(gtDone("r_chat")){gtMark("w2r");gtMark("w3g");return null;}/* v1.91.582 (Man, 29 Dec: "less teaching from Kru Daeng, not every week"): her first message is the whole lesson; hearts, a day out and gifts explain themselves when tapped */
     if(UI.modal&&UI.modal.type==="hang"){gtMark("w2r");return null;}
     if(UI.modal)return null;
     if(gtDone("r_heart")&&G.week>=4&&(G.freeUsed||isAway(G,"kati"))){gtMark("w2r");return null;}
@@ -64,15 +65,18 @@ function gtStep(){if(!gtOn()||UI.scene||UI.montage||UI.ending||UI.creator)return
     return {k:"g_gift",mode:"tap",sel:['.pcard [data-act="giftpick"][data-id="kati"]','.pcard .giftb'],t:"礼物<b>每周一个</b>"};}
   /* v1.91.516: week 6 — the camp page opens (the two-way upgrade choice pops up there: unlock.js) */
   if(typeof upFirstDue==="function"&&upFirstDue()&&!UI.modal&&UI.tab!=="camp")
-    return {k:"cp_tab",mode:"tap",sel:['.tabs [data-act="tab"][data-v="camp"]'],t:"<b>拳馆</b>页面开放了，来强化吧"};
+    return {k:"cp_tab",mode:"tap",sel:['.tabs [data-act="tab"][data-v="camp"]'],t:"<b>拳馆</b>页开放了，花钱改善拳馆，训练更有效，也能收更多学员"};
   return null;}
 /* Train tab → programme → do it yourself → the gauge */
-function gtTrain(){if(UI.modal&&UI.modal.type==="drill")return {k:"t2_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"指针进入<b>金色区</b>时<b>出拳！</b>":"点<b>下一步</b>"};
-  if(UI.modal&&UI.modal.type==="tpick")return {k:"t2_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"点<b>亲自练</b>，打准时机奖励更多"};
+function gtTrain(){if(UI.modal&&UI.modal.type==="drill")return {k:"t2_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"指针来回摆动，到<b>金色区</b>时<b>出拳！</b>越准提升越多":"训练有成果了，点<b>继续</b>"};
+  if(UI.modal&&UI.modal.type==="tpick")return {k:"t2_tpok",mode:"tap",sel:['[data-act="tpickok"]'],t:"我帮你选了<b>均衡</b>，各方面都练。点<b>亲自练</b>，时机准的话奖励比自动多"};
   if(UI.modal)return null;
-  if(UI.tab!=="train")return {k:"t2_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"想赢下一场，就靠<b>训练</b>变强"};
-  return {k:"t2_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"点<b>训练菜单</b>"};}
+  if(UI.tab!=="train")return {k:"t2_train",mode:"tap",sel:['.tabs [data-act="tab"][data-v="train"]'],t:"<b>训练页</b>用来提升卡蒂的能力。比赛前先训练，上台就占优势"};
+  return {k:"t2_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"在这里选这周练什么，点<b>训练菜单</b>"};}
 let gtCur=null;
+/* v1.91.629 (Benz 4): the first camp on a device goes through Kru Daeng's first two weeks without a skip button. A step that has stood for 40 s gives the button back, so a player can never be locked in */
+let gtMK=null,gtMT=0;
+function gtMust(st){if(!G||!G.opf||G.week>2&&!/^st_/.test(st.k)||(G.season||1)>1||!gtOn()||/^(gh|sc)_/.test(st.k))return false;if(gtMK!==st.k){gtMK=st.k;gtMT=Date.now();setTimeout(()=>{if(gtCur&&gtCur.k===st.k)gtPaint();},40500);}return Date.now()-gtMT<40000;}
 function gtRelSeed(){try{if(gtOn()&&G.week>=3&&G.week<=6&&gtDone("w2")&&!gtDone("r_chat")&&!gtDone("w2r")){const k=G.F.kati;if(k&&k.camp==="player"&&k.met){G.chatIn=G.chatIn||{};if(!G.chatIn.kati)G.chatIn.kati=G.week;}}}catch(e){}}
 function gtFind(st){for(const s of st.sel)for(const e of document.querySelectorAll(s)){const r=e.getBoundingClientRect();if(r.width>0&&r.height>0)return e;}return null;}
 /* v1.91.367 (Man: "Kru Daeng's portrait while he teaches, like he's really talking to you"): his half-body art in the box, with a name plate;
@@ -99,7 +103,7 @@ function gtPaint(){gtRelSeed();document.querySelectorAll(".gt-ov").forEach(e=>e.
   ov.innerHTML=blk(`left:0;top:0;width:100%;height:${T}px`)+blk(`left:0;top:${T+H}px;width:100%;bottom:0`)+blk(`left:0;top:${T}px;width:${L}px;height:${H}px`)+blk(`left:${L+W}px;top:${T}px;right:0;height:${H}px`)
    +`<div class="gt-ring ${st.mode}" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>${st.mode==="info"?`<div class="gt-b clear" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>`:""}
    <div class="gt-vn"><img class="gt-stand${gtPorKey!==st.k?" in":""}" src="${stand("coach")}" alt="" aria-hidden="true"><div class="gt-dlg px">${gtPor(st.k)}<div class="gt-who"><b>丹师傅</b></div><p>${st.t}</p>
-    <div class="gt-ft"><button class="btn sm ghost" data-act="gtskip">跳过教学</button>${st.mode==="info"?`<button class="btn sm primary" data-act="gtnext" data-v="${st.k}">下一步 ▸</button>`:`${G.week>1&&typeof lean2==="function"&&lean2()?"":`<span class="gt-hint">${st.mode==="area"?"请操作亮框里面":"点发光的按钮"}</span>`}`}</div></div></div>`;
+    <div class="gt-ft">${gtMust(st)?"<span></span>":`<button class="btn sm ghost" data-act="gtskip">跳过教学</button>`}${st.mode==="info"?`<button class="btn sm primary" data-act="gtnext" data-v="${st.k}">下一步 ▸</button>`:`${G.week>1&&typeof lean2==="function"&&lean2()?"":`<span class="gt-hint">${st.mode==="area"?"请操作亮框里面":"点发光的按钮"}</span>`}`}</div></div></div>`;
   document.body.appendChild(ov);gtPlace(ov,{L,T,W,H});
   /* screens that slide or scale in move the button after the first paint — measure again once they settle */
   if(!gtPaint.again){gtPaint.again=1;setTimeout(()=>{gtPaint.again=0;if(gtCur&&gtCur.k===st.k)gtPaint.again=2,gtPaint(),gtPaint.again=0;},550);}}
@@ -122,7 +126,7 @@ function gtIdleArm(){ /* re-renders keep the same countdown; only a new step or 
   if(gtCur&&gtCur.mode==="tap"){key="t:"+gtCur.k;}
   else{try{if(G&&G.player&&G.gt&&(G.season||1)===1&&gameWeek(G)<=12&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.montage&&!weekTodo().length&&fightsNow())key="ew:"+gameWeek(G);}catch(e){}}
   if(key===gtIdleK)return;gtIdleK=key;clearTimeout(gtIdleT);document.querySelectorAll(".gt-finger").forEach(e=>e.remove());if(!key)return;
-  gtIdleT=setTimeout(()=>{if(gtIdleK!==key)return;const t=key[0]==="t"?(gtCur&&gtFind(gtCur)):document.querySelector(".endweek");if(t)gtFinger(t);},key[0]==="t"?3500:9000);}
+  gtIdleT=setTimeout(()=>{if(gtIdleK!==key)return;const t=key[0]==="t"?(gtCur&&gtFind(gtCur)):document.querySelector(".endweek");if(t)gtFinger(t);},key[0]==="t"?1100:9000);}
 if(typeof window!=="undefined")["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{document.querySelectorAll(".gt-finger").forEach(e=>e.remove());gtIdleK=null;setTimeout(()=>{try{gtIdleArm();}catch(e){}},50);},true));
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{gtPaint();gtIdleArm();}catch(e){}return r;};}
 if(typeof window!=="undefined"){addEventListener("resize",()=>{if(gtCur)gtPaint();});addEventListener("scroll",()=>{if(gtCur&&!gtPaint.again){gtPaint.again=2;requestAnimationFrame(()=>{gtPaint();gtPaint.again=0;});}},true);
@@ -178,17 +182,17 @@ function scTutStep(){if(typeof G==="undefined"||!G||G.scTutOff||gtDone("sc_done"
    with Kru Daeng's one line on the home page. */
 function loopStep(){if(!gtOn()||typeof lean2!=="function"||!lean2()||G.week!==2||!gtDone("w2")||UI.scene||UI.montage||UI.ending||UI.creator||UI.fight)return null;
   const M=UI.modal,f=roster(G).find(x=>!x.injury&&!isAway(G,x.id)&&!trLocked(x)),tab=k=>`.tabs [data-act="tab"][data-v="${k}"]`;
-  if(M&&M.type==="drill")return {k:"l_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"指针进入<b>金色区</b>时<b>出拳！</b>":"训练结束，点<b>OK</b>"};
+  if(M&&M.type==="drill")return {k:"l_drill",mode:"tap",sel:['[data-act="dtap"]','[data-act="dskip"]'],t:document.querySelector('[data-act="dtap"]')?"指针进入<b>金色区</b>时<b>出拳！</b>越准提升越多":"训练结束，点<b>OK</b>"};
   if(M&&M.type==="tpick"&&f){if(f.plan.preset!=="kick"&&!gtDone("l_kick")&&document.querySelector('.modal [data-act="preset"][data-v="kick"]:not([disabled])'))
-      return {k:"l_kick",mode:"tap",sel:['.modal [data-act="preset"][data-v="kick"]'],t:"选想提升的能力，先从<b>踢腿</b>开始"};
+      return {k:"l_kick",mode:"tap",sel:['.modal [data-act="preset"][data-v="kick"]'],t:"想提升哪项就点哪项，试试<b>踢腿</b>，踢腿数值涨得最多"};
     return {k:"l_ok",mode:"tap",sel:['[data-act="tpickok"]'],t:"点<b>亲自练</b>，打准时机奖励更多"};}
   if(M)return null;
-  if(f){if(UI.tab!=="train")return {k:"l_train",mode:"tap",sel:[tab("train")],t:"接下来是<b>训练</b>，每周都要做"};
+  if(f){if(UI.tab!=="train")return {k:"l_train",mode:"tap",sel:[tab("train")],t:"接下来<b>训练</b>，每周都练，下一场就更容易赢"};
     return {k:"l_lock",mode:"tap",sel:['main .tcard [data-act="tpick"]','main [data-act="tpick"]'],t:"点<b>训练菜单</b>"};}
   const o=loopOffer();
-  if(o){if(UI.tab!=="fights")return {k:"l_fights",mode:"tap",sel:[tab("fights")],t:"有<b>比赛</b>邀约"};
+  if(o){if(UI.tab!=="fights")return {k:"l_fights",mode:"tap",sel:[tab("fights")],t:"有人想跟我们<b>打比赛</b>，赢了有钱也有排名分"};
     return {k:"l_accept",mode:"tap",sel:[`[data-act="accept"][data-v="${o.id}"]`],t:o.hard?"对手略强一点，先练好就能打。点<b>接比赛</b>":"赢得了的对手，赢了有钱拿，点<b>接受比赛</b>"};}
-  return {k:"l_end",mode:"tap",sel:[".endweek"],t:"全都OK，每周就这样重复"};}
+  return {k:"l_end",mode:"tap",sel:[".endweek"],t:"都做完了，点这里进入下周。每周都是这样：<b>活动、训练、比赛</b>"};}
 /* the easiest offer on the table; none is ringed when a fight is booked. v1.91.561: she is tired from her first bout in week 2, so today's odds could fall under 40% and the lesson
    skipped the fight altogether (about one new camp in five) — it is still ringed, with an honest line; a week of training brings her odds up */
 function loopOffer(){if(G.bookings.some(b=>G.F[b.a]&&G.F[b.a].camp==="player"))return null;let best=null,r=-1;

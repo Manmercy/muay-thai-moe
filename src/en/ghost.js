@@ -109,8 +109,8 @@ EVENTS.push({id:"gh_wake",look:"casual",bg:"camp_night",pri:6,when:G=>!ghSt(G).o
  C("……"),
  N("The whole camp goes silent for three seconds, then everyone starts talking at once. Same dream for all — the only difference is who got sat on longer"),
  C("That's Nang Tani! The banana-tree ghost! We kick her home every day and float her trunks down the river… we need to make merit, fast"),
- C("Alms in the morning, the wai kru, pha pa offerings — anything that's merit. With plenty of camp merit, ghosts calm down. When it drops… she'll visit again"),
- N("🪷 “Camp merit” unlocked — see it in camp activities. Make merit, hold the wai kru or big merit events to raise it. Do nothing and it slowly runs down"),
+ C("Alms in the morning, the wai khru, pha pa offerings — anything that's merit. With plenty of camp merit, ghosts calm down. When it drops… she'll visit again"),
+ N("🪷 “Camp merit” unlocked — see it in camp activities. Make merit, hold the wai khru or big merit events to raise it. Do nothing and it slowly runs down"),
  C("Kru will chant before bed tonight… every night, loudly. Apologies in advance to whoever's next door"),
 ],fx:null});
 /* the wake event turns the system on (events have no fx, so a watcher does it right after) */
@@ -643,7 +643,7 @@ function ghGoal(G){const S=ghSt(G),y=ghYear(G);if(!S.on)return "";
 const GH_HELP=G=>{const S=ghSt(G);return [N("🪷 What is camp merit?"),
   N(`Camp merit now ${S.merit}/100 · Shown on the home screen (Camp activity button) and above the camp activity list. Merit at 50 or more holds steady; below 50 it drops by 1 in any week without a merit activity`),
   N("High merit: weaker ghosts, a stronger Nang Tani · Under 25: stronger ghosts, a weaker Nang Tani, and she may sulk"),
-  N("Make merit through \"Camp activities\" (one a week): morning alms +6 · wai kru +10 · shrine offering +4 · pha pa +12 (every 6 weeks) · big merit meal +16 · summer ordination +24 (April) · kathin +30 (after Lent)"),
+  N("Make merit through \"Camp activities\" (one a week): morning alms +6 · wai khru +10 · shrine offering +4 · pha pa +12 (every 6 weeks) · big merit meal +16 · summer ordination +24 (April) · kathin +30 (after Lent)"),
   N("A ghost night comes about every six weeks. During Lent (late July to late October) the abbot stays in his temple and they come more often. On the night Lent ends, once a year, a big one comes to challenge you"),
   N(`🎯 Now: ${ghGoal(G)}`)];};
 Object.assign(ACT,{ghhelp:()=>{UI.modal=null;playScene(GH_HELP(G),()=>render(),{bg:"temple",look:"casual"});}});
@@ -665,7 +665,7 @@ for(const [k,v] of [["merit",6],["waikhru",10]]){const A=CAMP_ACTIONS[k];if(!A)c
 {const _s=ghStory;ghStory=function(done){const S=ghSt(G);if(!S.on)return false;
   if(S.lowRun>=8&&gameWeek(G)-(S.nudge??-99)>=20){S.nudge=gameWeek(G);save();
     playScene([C("Manager… can we talk about the camp's merit?"),C(`Our camp merit is down to ${S.merit}. The ghosts get stronger every month and I've chanted myself hoarse`),
-      C("No need for anything big. Morning alms every other week is enough, and it's cheap — three hundred baht. A wai kru is even better."),C("It's in camp activities — the 🪷 camp merit bar is at the top."),
+      C("No need for anything big. Morning alms every other week is enough, and it's cheap — three hundred baht. A wai khru is even better."),C("It's in camp activities — the 🪷 camp merit bar is at the top."),
       {choice:[{t:"Got it, Coach",nk:1,then:[C("Good! I'll get up at five and buy the alms food.")]},{t:"What is camp merit, again?",nk:1,then:GH_HELP(G)}]}],done,{bg:"camp",look:"casual"});return true;}
   return _s(done);};}
 const GH_WANDER=[["krasue","Young Krasue from Ban Pong","I hear this camp's guardian can fight. I've come to test her!"],["krahang","Drifting Krahang from Ayutthaya","I've flown three days and nights… one round, then some rice, please."],

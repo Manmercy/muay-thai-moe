@@ -54,10 +54,10 @@ const STORY_ARCS=[
    {k:"s",t:"卡蒂的梦想",bg:"gymdusk",ev:"kati_why",done:G=>saArcSeenK(G,"kati_why"),hint:"和卡蒂在拳馆度过一段时间"},
    {k:"f",t:"第一场胜利",bg:"ring",ev:"first_win",done:G=>saArcWins(G)>=1,hint:"在“比赛”页面找比赛",go:"fights"},
    {k:"s",t:"对手登场：珐",bg:"market_morning",ev:"rival_meet",done:G=>saArcSeenK(G,"rival_meet")||saArcIn(G,"fah"),hint:"赛季中会自然发生"},
-   {k:"s",t:"茉莉加入拳馆",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet")&&!(G.flags||{}).maliSoon,hint:"拳馆名望足够后，从拳馆管理页面邀请",go:"camp"},
-   {k:"s",t:"琳加入拳馆",bg:"cafe",ev:"rin_meet",done:G=>saArcIn(G,"rin")||saArcSeenK(G,"rin_meet"),hint:"拳馆名望足够后，从拳馆管理页面邀请",go:"camp"},
+   {k:"s",t:"茉莉加入拳馆",bg:"camp_day",ev:"mali_meet",done:G=>saArcIn(G,"mali")||saArcSeenK(G,"mali_meet")&&!(G.flags||{}).maliSoon,hint:"茉莉打完答应过的庙会比赛后，会自己来拳馆",go:"camp"},
+   {k:"s",t:"琳加入拳馆",bg:"cafe",ev:"rin_meet",done:G=>saArcIn(G,"rin")||saArcSeenK(G,"rin_meet"),hint:"琳会自己来看拳馆，之后再邀她签约",go:"camp"},
    {k:"f",t:"通过预赛",bg:"local",ev:"qual_result",done:G=>saArcSeenK(G,"qual_result"),hint:"在区大赛截止前挤进前几名",go:"fights"},
-   {k:"s",t:"河边的少女",bg:"river",ev:"ploy_river",sp:1,done:G=>saArcSeenK(G,"ploy_river")||saArcIn(G,"ploy")},
+   {k:"s",t:"河边的少女",bg:"river",ev:"ploy_river",sp:1,done:G=>saArcSeenK(G,"ploy_river")||saArcIn(G,"ploy"),hint:"赛季中会自己发生"},
    {k:"f",t:"县级比赛",bg:"district",ev:"district_mid",done:G=>saArcSeenK(G,"district_mid"),hint:"在县大赛提升排名",go:"fights"},
    {k:"f",t:"府大赛半决赛",bg:"hall",ev:"semi_result",done:G=>saArcSeenK(G,"semi_result")||saArcProvT(G),hint:"年末府冠军赛",go:"fights"},
    {k:"f",t:"夺得府冠军",w:2,bg:"final",ev:"final_result",done:G=>saArcProvT(G),hint:"区 → 县 → 年末府冠军赛，一路晋级",go:"fights"},
@@ -69,7 +69,7 @@ const STORY_ARCS=[
    {k:"s",t:"珐来到我们拳馆",bg:"rooftop",ev:"fah_join",done:G=>saArcIn(G,"fah")||!!saArcTg(G).tgEnd,hint:"和珐的关系，以及拳馆的成绩"},
    {k:"s",t:"珀洛伊加入团队",bg:"camp_day",ev:"ploy_join",done:G=>saArcIn(G,"ploy")||!!saArcTg(G).tgEnd,hint:"珀洛伊和受伤膝盖的故事"},
    {k:"h",t:"珀洛伊伤愈，能站上拳台",bg:"gym",done:G=>!!saArcTg(G).tgEnd||saArcIn(G,"ploy")&&!(G.F.ploy&&G.F.ploy.injury>0)&&G.flags&&G.flags.ployJoinedAbs!=null,hint:"让珀洛伊休养到完全康复"},
-   {k:"s",t:"黄金虎的挑战",bg:"camp_night",ev:"tg_gate",done:G=>saArcSeenK(G,"tg_gate")||!!saArcTg(G).tgEnd},
+   {k:"s",t:"黄金虎的挑战",bg:"camp_night",ev:"tg_gate",done:G=>saArcSeenK(G,"tg_gate")||!!saArcTg(G).tgEnd,hint:"珐搬来我们这边后，金虎会自己找上门"},
    {k:"f",t:"珐的合约比赛",bg:"ring",ev:"tg_contract",done:G=>!!saArcTg(G).tgContract||!!saArcTg(G).tgEnd,hint:"比赛会自动安排，在“比赛”页面查看",go:"fights"},
    {k:"f",t:"挑战赛 之一",bg:"ring",done:G=>saArcTgN(G)>=1,hint:"挑战赛会依约安排",go:"fights"},
    {k:"f",t:"挑战赛 之二",bg:"district",done:G=>saArcTgN(G)>=2,hint:"挑战赛会依约安排",go:"fights"},
@@ -85,17 +85,17 @@ const STORY_ARCS=[
   open:G=>!!G.vec||saArcOpen(G,4),done:G=>saArcVecEnd(G)||saArcOpen(G,4),
   nodes:[
    {k:"s",opt:1,t:"白钰加入拳馆（足够亲近的话）",bg:"gym",done:G=>saArcIn(G,"prod_B"),hint:"常去看离开黄金虎的白钰"},
-   {k:"s",t:"派琳到来",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G)},
+   {k:"s",t:"派琳到来",bg:"camp_day",ev:"vec_arrive",done:G=>saArcSeenK(G,"vec_arrive")||saArcVecEnd(G),hint:"珀洛伊在拳馆时会自然发生"},
    {k:"f",t:"和维克特的挑战赛 第1次",bg:"ring",done:G=>saArcVecN(G)>=1,hint:"比赛会自动安排，在“比赛”页面查看",go:"fights"},
    {k:"s",t:"姐妹的家",bg:"camp",ev:"vec_home",done:G=>saArcSeenK(G,"vec_home")||saArcVecEnd(G),hint:"珀洛伊在拳馆时会自然发生"},
    {k:"s",t:"造访维克特的实验室",bg:"vector_lab",ev:"vec_lab",done:G=>saArcSeenK(G,"vec_lab")||saArcVecEnd(G),hint:"珀洛伊在拳馆时会自然发生"},
    {k:"f",t:"和维克特的挑战赛 第2次",bg:"night",done:G=>saArcVecN(G)>=2,hint:"比赛会自动安排，在“比赛”页面查看",go:"fights"},
-   {k:"s",t:"维克特的提议",bg:"camp",ev:"vec_offer",sp:1,done:G=>saArcSeenK(G,"vec_offer")||saArcVecEnd(G)},
-   {k:"s",t:"暴风雨之夜",bg:"camp_rain",ev:"vec_storm",sp:1,done:G=>saArcSeenK(G,"vec_storm")||saArcVecEnd(G)},
-   {k:"s",t:"姐妹的母亲",bg:"camp_day",ev:"vec_mom",sp:1,done:G=>saArcSeenK(G,"vec_mom")||saArcVecEnd(G)},
+   {k:"s",t:"维克特的提议",bg:"camp",ev:"vec_offer",sp:1,done:G=>saArcSeenK(G,"vec_offer")||saArcVecEnd(G),hint:"珀洛伊在拳馆时会自然发生"},
+   {k:"s",t:"暴风雨之夜",bg:"camp_rain",ev:"vec_storm",sp:1,done:G=>saArcSeenK(G,"vec_storm")||saArcVecEnd(G),hint:"珀洛伊在拳馆时会自然发生"},
+   {k:"s",t:"姐妹的母亲",bg:"camp_day",ev:"vec_mom",sp:1,done:G=>saArcSeenK(G,"vec_mom")||saArcVecEnd(G),hint:"珀洛伊在拳馆时会自然发生"},
    {k:"h",t:"珀洛伊的心在我们拳馆",bg:"river_dawn",done:G=>!!(G.vec&&((G.vec.stay||0)>=60||G.vec.end)),prog:G=>G.vec?`${Math.round(G.vec.stay||0)}/60`:"",frac:G=>G.vec?Math.min(1,(G.vec.stay||0)/60):0,hint:"和珀洛伊相处，让她在我们拳馆做自己"},
    {k:"f",t:"姐妹对决的约定",bg:"letter",done:G=>!!(G.vec&&(G.vec.finOn||G.vec.end)),hint:"珀洛伊准备好、有空时就能约定"},
-   {k:"s",t:"决战前夜",bg:"backstage",ev:"vec_eve",done:G=>saArcSeenK(G,"vec_eve")||saArcVecEnd(G)},
+   {k:"s",t:"决战前夜",bg:"backstage",ev:"vec_eve",done:G=>saArcSeenK(G,"vec_eve")||saArcVecEnd(G),hint:"比赛前一晚会自己发生"},
    {k:"f",t:"击败派琳和维克特拳馆 · 呵叻的拳台",bg:"final",ev:"vec_after",w:2,done:G=>saArcVecEnd(G),hint:"让珀洛伊调整到最佳状态",go:"train"}],
   next:"四地区泰拳协会来信……各地区的冠军正在等着"},
  {n:4,title:"四地区冠军赛",sub:"北部、东北部、中部、南部 — 四位冠军、四座拳台、一个王座",bg:"bg_naka_underground",art:["baibua_fight_happy","tabtim_fight_happy","alicia_fight_happy","chaba_fight_happy"],col:"#7a3fd0",fork:1,
@@ -172,7 +172,7 @@ function saArcCardHTML(m){const A=STORY_ARCS[m.n-1];if(!A)return "";const ended=
   return `<div class="arccard${ended?" end":""}" style="--arc:${A.col}"><div class="arcbg" style="background-image:url(${ASSET}${A.bg||"bg_camp"}.webp)"></div>${art}
     <div class="arctxt"><span class="arcno">ARC ${A.n}${ended?" · 完结":""}</span><h2>${esc(A.title)}</h2><p>${esc(ended?"一路走来":A.sub)}</p>${steps}
     ${ended&&N?(saFreeMode(G)?`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">ARC ${N.n} ${esc(N.title)} · 即将开放</span><p class="arcfree">现在是<b>自由模式</b>，可以无限玩下去，训练、比赛、爬拳台天梯、培养感情，直到新的Arc到来</p>`:`<p class="arcteaser">${esc(A.next||"")}</p><span class="arcnext">接下来 · ARC ${N.n} ${esc(N.title)}</span>`):""}
-    <div class="arcbtns"><button class="btn gold" data-act="arcmap" data-v="${ended&&N&&!N.soon?N.n:A.n}">查看剧情地图</button><button class="btn primary" data-act="closeModal">${ended?"继续":"开始！"}</button></div></div></div>`;}
+    ${ended?"":`<p class="arcwhere">剧情进度可以点主页拳馆画面上的地图按钮查看</p>`}<div class="arcbtns"><button class="btn gold" data-act="arcmap" data-v="${ended&&N&&!N.soon?N.n:A.n}">查看剧情地图</button><button class="btn primary" data-act="closeModal">${ended?"继续":"开始！"}</button></div></div></div>`;}
 UPG_MODAL.arc=saArcCardHTML;
 /* ---- the story map: a road of arcs; the current one open, its steps with what to do next ---- */
 function saArcMapHTML(m){const cur=saCurArc(G),sel=m.n||cur,pc=v=>Math.round(v*100);

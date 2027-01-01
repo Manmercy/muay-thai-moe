@@ -17,7 +17,7 @@ const ctOn=t=>CT.id&&t-CT.t0<1300&&t>=CT.t0;
 /* how high she is off the ground right now: two hops */
 const ctHop=(id,t)=>{if(CT.id!==id||!ctOn(t)||CT.nh)return 0;const k=(t-CT.t0)/620;return k<1?Math.abs(Math.sin(k*Math.PI*2))*(k<.5?9:5):0;};
 function ctDraw(ctx,t,S,P,POS){if(!ctOn(t))return false;const at=POS[CT.id];if(!at)return false;const k=t-CT.t0,x0=at[0],y0=at[1]-ctHop(CT.id,t)-(typeof HD!=="undefined"&&HD.mode==="pat"&&HD.id===CT.id?15:0);ctx.save();ctx.font=`700 ${10.5*S}px "Chakra Petch","IBM Plex Sans Thai",sans-serif`;const w=ctx.measureText(CT.tx).width/S+10,z=k<90?.7:k<150?1.12:1,h=16*z,sd=at[2]||0,bx=sd?x0+(sd>0?18:-18-w*z):Math.max(2,Math.min(318-w,x0-w*z/2)),by=sd?Math.max(27,y0):Math.max(2,y0-h-3); /* held up high there is no room over her head, so the words go beside her */
-  P(bx,by+1,w*z,h-2,"#1b1230");P(bx+1,by,w*z-2,h,"#1b1230");P(bx+1,by+1,w*z-2,h-2,"#fff6e6");if(sd)P(sd>0?bx-1.5:bx+w*z,by+h/2-1.5,1.5,3,"#1b1230");else P(x0-1.5,by+h,3,1.5,"#1b1230");if(z===1||k>150){ctx.fillStyle="#1b1230";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(CT.tx,(bx+w/2)*S,(by+h/2+.8)*S);}ctx.restore();
+  if(sd){pxBub(ctx,S,bx,by,w*z,h,bx,{tail:0});P(sd>0?bx-1.5:bx+w*z,by+h/2-1.5,1.5,3,"#1b1230");}else pxBub(ctx,S,bx,by-2,w*z,h,x0);if(z===1||k>150){ctx.fillStyle="#1b1230";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(CT.tx,(bx+w/2)*S,(by+h/2+.8-(sd?0:2))*S);}ctx.restore();
   const f=G.F[CT.id];if(f&&typeof heartLv==="function"&&heartLv(f).lv>=3)for(let i=0;i<2;i++){const u=(k-120-i*160)/800;if(u>0&&u<1){const hx=x0+(i?7:-9)+Math.sin(u*6+i)*2,hy=y0-h-8-u*16;for(const [a,b,c] of [[0,0,2],[3,0,2],[0,1,5],[1,2,3],[2,3,1]])P(hx+a,hy+b,c,1,u>.8?"#ff9db0":"#ff4d6d");}}
   return true;}
 function ctFind(x,y,m=1){let best=null,bd=1e9;
@@ -28,6 +28,7 @@ document.addEventListener("click",e=>{const cv=e.target&&e.target.closest&&e.tar
   if(typeof HD!=="undefined"&&(HD.mode||performance.now()<HD.sup)){e.stopPropagation();e.preventDefault();return;} /* the end of a hold is not a tap */
   const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*320,py=(e.clientY-r.top)/r.height*180;if(typeof stfTap==="function"&&stfTap(px,py)||typeof gnTap==="function"&&gnTap(px,py)){e.stopPropagation();e.preventDefault();return;} /* Tani's table or shrine */
   const best=ctFind(px,py)||ctFind(px,py,1.5); /* v1.91.587: a finger that lands just beside her still means her, not the camp menu */
+  if(typeof tbTap==="function"&&tbTap(px,py,best)){e.stopPropagation();e.preventDefault();return;} /* camptalk.js: somebody with something to say */
   if(!best){if(ctNear(px,py)&&!UI.campMenu){e.stopPropagation();e.preventDefault();}return;}e.stopPropagation();e.preventDefault();CT.nh=0;if(CT.id!==best)CT.n=0;CT.id=best;CT.tx=ctWord(best);CT.t0=performance.now()+(mcRM()?0:70);if(typeof HD!=="undefined"&&!mcRM()){HD.pk={id:best,t0:performance.now()};if(G.flags&&!G.flags.hdTip&&++HD.tp>1){G.flags.hdTip=1;toast("กดค้างที่ตัวละคร จะหยิบขึ้นมาได้");}}AU.resume();AU.sfx(best==="d"?"dog":best==="cat"?"cat":"whrise"+(3+CT.n%4));buzz(10);
   if(mcRM()&&typeof startLoops==="function"){startLoops();setTimeout(startLoops,1320);}},true);
 

@@ -345,7 +345,7 @@ const PSP_WHY={coffee:"希望她早上跑过市场时拿着我们的杯子",food
   moto:"想请她当新车的代言人，赢得越多卖得越好",condo:"想请知名选手当屏河边建案的门面"};
 const PSP_REACT={
   kati:[{n:"kati",f:"happy",l:"casual",t:"我……有自己的赞助商了吗！"},
-        {n:"kati",f:"flustered",l:"casual",t:"我要马上去跟小棉炫耀！……不对，先练到对得起签约金再炫耀"}],
+        {n:"kati",f:"flustered",l:"casual",t:"得赶紧去跟整个市场炫耀！……不对，先练到配得上这份出场费，再去炫耀"}],
   mali:[{n:"mali",f:"happy",l:"casual",t:"合约上写着大大的茉莉的名字……～这下得用全清迈最好看的笑容上镜头了"},
         {n:"mali",f:"flustered",l:"casual",t:"……这样就能多帮妈妈和弟妹一点。谢谢你，经理"}],
   rin:[{n:"rin",f:"happy",l:"casual",t:"我看了三遍，没有小字附注"},

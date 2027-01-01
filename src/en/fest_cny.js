@@ -18,7 +18,7 @@ const LNI="cny_items.webp",LN_TOP=[.56,.355,.165,.165];/* where the cushion of e
 /* ---------- the lion on the poles ---------- */
 const CNL=fxGame("fxcny1",{name:"Lion on the Plum-Blossom Poles",song:"rm_lion",go:"Boom-chang!",end:1,need:[40,120,260],win:"Luck, luck, luck!",ok:"The tail is keeping up",lose:"Head went left, tail went right",outT:3.4,T0:42,fg:[.125,.05,.2],cuts:["kati","fah"],cut:i=>i+"_cny.webp",sheet:i=>i+"_cny_sheet.webp",rv:["Hong",480],
  tw:[{id:"sway",n:"Swaying Poles",s:"The cushions slide about. Judge it, then jump"},{id:"fuse",n:"Firecracker Tail",s:"Stay on one pole too long and the firecrackers go off!"},{id:"feast",n:"Lettuce Street",s:"Something to bite on every second pole"}],
- say:{w:[["fah","The tail is never wrong. It's the head."],["kati","We landed every pole! I haven't breathed yet"]],o:[["fah","Tell me before you turn, will you?"],["kati","Fah complains louder than the drum."]],l:[["kati","I count to three. Fah counts to two."],["fah","It's dark in here. And it smells of somtam."]]},img:["bg_cny_poles.webp","lion_sheet.webp",LNI]});
+ say:{w:[["fah","The tail is never wrong. It's the head."],["kati","We landed every pole! I haven't breathed yet"]],o:[["fah","Tell me before you turn, will you?"],["kati","Fah complains louder than the drum."]],l:[["kati","I count to three. Fah counts to two."],["fah","It's dark in here. And it smells of som tam."]]},img:["bg_cny_poles.webp","lion_sheet.webp",LNI]});
 /* no clock (Man, 30 Dec): it goes on, faster and faster, until the lion has come down three times. From pole 15 the next pole sways, from pole 30 a fuse burns */
 fvAdd(CNL,{
  tip:()=>"<b>Hold</b> until the arc reaches the next cushion, then <b>let go</b><br>If the tail slips, tap again to pull it up!",
