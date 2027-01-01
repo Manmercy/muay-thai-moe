@@ -56,7 +56,8 @@ function pvpMember(m) {
   for (const [k, v] of Object.entries(m.sk || {})) { if (n >= 60 || !/^[A-Za-z0-9_]{1,32}$/.test(k)) continue; const r = Math.floor(+v || 0); if (r > 0) { sk[k] = Math.min(10, r); n++; } }
   const id = /^[a-z0-9_]{1,24}$/.test(String(m.id || "")) ? String(m.id) : "";
   const name = BAD.test(String(m.name || "")) ? "?" : (nameOk(m.name) || "?");
-  return { id, name, lv: int(m.lv, 1, 99), st: PVP_STY.includes(m.st) ? m.st : "power", a, sk };
+  const o = /^[a-z0-9_]{1,16}$/.test(String(m.o || "")) ? String(m.o) : "base"; // 1 Jan 2027: the outfit she wears, shown to the other camp; the game checks the name against its own list
+  return { id, name, lv: int(m.lv, 1, 99), st: PVP_STY.includes(m.st) ? m.st : "power", a, sk, o };
 }
 /* 24 Dec: /pvp/match used to hand out the opponent's full camp id — the same string that lets a camp be taken off /lb and /hof.
    Now it gives a ticket that only works for this pair of camps; old games send it back unchanged, so nothing changes for them. */
