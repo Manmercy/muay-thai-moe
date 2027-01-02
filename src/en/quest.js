@@ -32,12 +32,14 @@ function beltTournament(G,m,fid){if(G.dm&&!G.dm.done)return null;const me=G.F[fi
   if(!me||me.div!==m.div||!holder||holder.camp==="player"||!dmCanEnter(me)||isBooked(G,holder.id,G.week))return null;
   const pool=Object.values(G.F).filter(f=>f.id!==fid&&f.div===m.div&&f.camp!=="player"&&!ourKid(f)&&f.camp!=="quest"&&f.camp!=="free"&&!f.injury&&!isBooked(G,f.id,G.week));
   const ids=[holder.id,...pool.filter(f=>f.id!==holder.id).sort((a,b)=>ovr(b.a)-ovr(a.a)).slice(0,6).map(f=>f.id)];
-  const slots=Array(8).fill(null);slots[0]=fid;slots[7]=holder.id;[1,2,3,4,5,6].forEach((slot,i)=>slots[slot]=ids[i+1]||null);
+  /* 3 Jan 2027 (Man): the list runs strongest first, and the strongest used to stand in the slot beside ours — every first-year player met Ploy in the opening bout at Tha Phae and lost (20 of 20).
+     She now starts in the other half, with the holder, so they can meet us only in the final */
+  const slots=Array(8).fill(null);slots[0]=fid;slots[7]=holder.id;[4,2,3,1,5,6].forEach((slot,i)=>slots[slot]=ids[i+1]||null);
   return {wk:G.week,absWeek:gameWeek(G),slots,w:[[],[],[]],r:0,mine:[fid],out:{},done:false,belt:{venue,div:m.div,pay:m.pay||STADIUMS[venue].win,holder:holder.id}};}
 function beltTournamentFinish(D){const S=D.belt,champ=D.champ,won=dmMine(champ);beltStore(G,S.venue)[S.div]={id:champ,def:0,since:G.week};D.best=won?4:(D.out[D.mine[0]]||1);D.prize=won?S.pay:0;
   if(won){G.cash+=D.prize;G.wkFight=(G.wkFight||0)+D.prize;G.rep+=3;G.F[champ].belts=(G.F[champ].belts||0)+1;const rival=D.w[1].find(id=>id!==champ);recordHonor(G,"belt",champ,S.div,D.wk,S.venue==="tha"?null:S.venue,G.F[rival]?.name,rival);}save();}
 function beltBracketHTML(D){const title=STADIUMS[D.belt.venue].name+" · "+D.belt.div,nm=id=>id&&G.F[id]?esc(G.F[id].name):"…",nx=dmNextMatch();
-  const action=D.done?`<p class="center goldt">Champion: ${nm(D.champ)} · ${fmt(D.prize||0)}</p><button class="btn primary" data-act="dmclose">Back to camp</button>`:nx?`<button class="btn primary" data-act="dmgo" data-id="${dmMine(nx[0])?nx[0]:nx[1]}" data-v="${dmMine(nx[0])?nx[1]:nx[0]}">${nm(nx[0])} vs ${nm(nx[1])} ▸</button>`:"";
+  const action=D.done?`${D.best===4?`<p class="center goldt">Champion: ${nm(D.champ)} · ${fmt(D.prize||0)}</p>`:`<div class="dmend"><b>Champion: ${nm(D.champ)} · our camp ${DM_OUT[D.best]}</b>${NOREC}</div>`}<button class="btn primary" data-act="dmclose">Back to camp</button>`:nx?`<button class="btn primary" data-act="dmgo" data-id="${dmMine(nx[0])?nx[0]:nx[1]}" data-v="${dmMine(nx[0])?nx[1]:nx[0]}">${nm(nx[0])} vs ${nm(nx[1])} ▸</button>`:"";
   return brkHTML(D,{k:"belt"+D.belt.venue,title:`Belt tournament: ${title}`,sub:"Same division, one loss and out · 5 rounds each · ♛ defending champion",bg:STADIUMS[D.belt.venue].bg||"bg_hall.webp",crown:D.belt.holder,foot:action});}
 const QGRP_BG={gang:"bg_market.webp",rooster:"bg_rooster.webp",bull:"bg_farm.webp"};
 /* v1.91.83 (Man): the quest foes kept pace with her stats only, so a late-game girl with a full skill tree outgrew even the bosses.
@@ -559,6 +561,8 @@ EVENTS.push(
 // =====================================================================================
 const DM_WEEKS=[6,10,14,18,22,26,30,34,38,42,46,50];
 const DM_PRIZE=[0,3000,8000,18000,40000];   // by how far our best fighter got: out in QF / SF / final / champion
+const DM_PLOY=18; // first year: the week Ploy starts to enter
+const DM_OUT=["","out in the last 8","out in the semis","finished runner-up","champion!"],NOREC=`<em class="norec">Off the record</em>`; // a loss here never touches the record, and the page says so
 const DM_STAGE=["Quarterfinal","Semifinal","Final"];
 const dmOfferOn=G=>!(G.dm&&!G.dm.done)&&DM_WEEKS.includes(G.week)&&!(G.dmSeenSeason===(G.season||1)&&(G.dmSeen||{})[G.week])&&!G.ended;
 const dmMine=id=>G.F[id]&&G.F[id].camp==="player";
@@ -566,8 +570,10 @@ const dmCanEnter=f=>!!f&&f.camp==="player"&&!f.injury&&!isBooked(G,f.id,G.week);
 function dmBuild(G,mine){mine=[...new Set(mine)].filter(id=>G.F[id]&&G.F[id].camp==="player"&&!G.F[id].injury&&!isBooked(G,id,G.week)).slice(0,3);if(!mine.length)return null;const pool=Object.values(G.F).filter(f=>!mine.includes(f.id)&&f.camp!=="player"&&!ourKid(f)&&f.camp!=="quest"&&f.camp!=="free"&&!f.injury&&f.div!=="X"&&!isBooked(G,f.id,G.week));
   /* v1.91.512: matched on real ring strength (stats + ring craft / our hidden edge), not raw stats — late-game fields carry their edge as ring craft */
   const avg=mine.reduce((s,id)=>s+effOvr(G,G.F[id]),0)/mine.length;
-  const stars=["ploy","fah"].filter(id=>pool.some(f=>f.id===id));
-  const rest=pool.filter(f=>!stars.includes(f.id)).map(f=>[f,Math.abs(effOvr(G,f)-(avg+.4))]).sort((a,b)=>a[1]-b[1]).map(x=>x[0].id);
+  /* 3 Jan 2027 (Man): Ploy stays away from the first three of the first year — nobody in the stats had beaten her there (18 of 18 lost), and the prize said "champion" all the same */
+  const shy=!G.casual&&(G.season||1)===1&&G.week<DM_PLOY;
+  const stars=["ploy","fah"].filter(id=>!(shy&&id==="ploy")&&pool.some(f=>f.id===id));
+  const rest=pool.filter(f=>!stars.includes(f.id)&&!(shy&&f.id==="ploy")).map(f=>[f,Math.abs(effOvr(G,f)-(avg+.4))]).sort((a,b)=>a[1]-b[1]).map(x=>x[0].id);
   let others=[...stars,...rest].slice(0,8-mine.length);
 
   const slots=Array(8).fill(null);[0,4,2,6].slice(0,mine.length).forEach((p,i)=>slots[p]=mine[i]);
@@ -596,8 +602,8 @@ function dmFinish(){const D=G.dm;if(!D||D.paid)return;const champ=D.w[2][0];if(!
   G.dmLog=(G.dmLog||[]).concat([{wk:D.wk,champ,best,prize}]);save();}
 function dmBracketHTML(){const D=G.dm;if(!D)return "";if(D.qq&&typeof qqBracketHTML==="function")return qqBracketHTML();if(D.belt)return beltBracketHTML(D);const nm=id=>id&&G.F[id]?esc(G.F[id].name):"…";
   const nx=dmNextMatch();let foot="";
-  if(D.done){const lab=["","out in the last 8","out in the semis","finished runner-up","champion!"][D.best];
-    foot=`<div class="dmend ${D.best===4?"champ":""}"><b>${D.best===4?`${nm(D.champ)} wins the Death Match!`:`Champion: ${nm(D.champ)} · our camp ${lab}`}</b><span>Prize ${fmt(D.prize||0)}${D.best===4?" · Fame +4 · whole camp morale +10":D.best===3?" · Fame +1.5":""}</span></div><button class="btn primary big" data-act="dmclose">Back to camp</button>`;}
+  if(D.done){const lab=DM_OUT[D.best];
+    foot=`<div class="dmend ${D.best===4?"champ":""}"><b>${D.best===4?`${nm(D.champ)} wins the Death Match!`:`Champion: ${nm(D.champ)} · our camp ${lab}`}</b><span>Prize ${fmt(D.prize||0)}${D.best===4?" · Fame +4 · whole camp morale +10":D.best===3?" · Fame +1.5":""}</span>${D.best===4?"":NOREC}</div><button class="btn primary big" data-act="dmclose">Back to camp</button>`;}
   else if(nx){const [a,b]=nx;const both=dmMine(a)&&dmMine(b);
     foot=both?`<p class="meta center">Our own fighters meet! Choose who to control; Coach Daeng corners the other</p><div class="row2"><button class="btn gold" data-act="dmgo" data-id="${a}" data-v="${b}">Control ${nm(a)}</button><button class="btn gold" data-act="dmgo" data-id="${b}" data-v="${a}">Control ${nm(b)}</button></div>`
       :`<button class="btn primary big" data-act="dmgo" data-id="${dmMine(a)?a:b}" data-v="${dmMine(a)?b:a}">Fight! ${nm(dmMine(a)?a:b)} vs ${nm(dmMine(a)?b:a)} ▸</button><p class="meta center">${DM_STAGE[D.r]} · energy lost carries into the next round</p>`;}

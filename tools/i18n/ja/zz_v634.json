@@ -212,5 +212,9 @@
  "<p class=\"mst-r\">ปีนี้ทุกคนเรียนครบแล้ว</p>": "<p class=\"mst-r\">今年は全員が学びました</p>",
  ">เชิญครู ": ">師範を招く ",
  "หยดน้ำค้าง": "露",
- "ล้มได้ ": "撃破 "
+ "ล้มได้ ": "撃破 ",
+ "<em class=\"norec\">ไม่นับสถิติ</em>": "<em class=\"norec\">戦績には入りません</em>",
+ "<button class=\"btn primary\" data-act=\"dmclose\">กลับค่าย</button>": "<button class=\"btn primary\" data-act=\"dmclose\">ジムへ戻る</button>",
+ "<div class=\"dmend\"><b>แชมป์คือ ": "<div class=\"dmend\"><b>優勝者は ",
+ "</div><button class=\"btn primary big\" data-act=\"dmclose\">กลับค่าย</button>": "</div><button class=\"btn primary big\" data-act=\"dmclose\">ジムへ戻る</button>"
 }

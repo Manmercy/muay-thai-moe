@@ -60818,5 +60818,9 @@
  "<em class=\"hot\">ไฮซีซัน</em>": "<em class=\"hot\">High season</em>",
  "<section class=\"cup inv\"><div class=\"inv-h\"><h3>บ้านพักนักเรียนต่างชาติ</h3>": "<section class=\"cup inv\"><div class=\"inv-h\"><h3>Foreign-student guest house</h3>",
  "ล้มได้ ": "Beaten ",
- "หยดน้ำค้าง": "Dew"
+ "หยดน้ำค้าง": "Dew",
+ "<em class=\"norec\">ไม่นับสถิติ</em>": "<em class=\"norec\">Off the record</em>",
+ "</div><button class=\"btn primary big\" data-act=\"dmclose\">กลับค่าย</button>": "</div><button class=\"btn primary big\" data-act=\"dmclose\">Back to camp</button>",
+ "<button class=\"btn primary\" data-act=\"dmclose\">กลับค่าย</button>": "<button class=\"btn primary\" data-act=\"dmclose\">Back to camp</button>",
+ "<div class=\"dmend\"><b>แชมป์คือ ": "<div class=\"dmend\"><b>Champion: "
 }

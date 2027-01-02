@@ -212,5 +212,9 @@
  "<p class=\"mst-r\">ปีนี้ทุกคนเรียนครบแล้ว</p>": "<p class=\"mst-r\">今年大家都学过了</p>",
  ">เชิญครู ": ">邀请师傅 ",
  "หยดน้ำค้าง": "露水",
- "ล้มได้ ": "击倒 "
+ "ล้มได้ ": "击倒 ",
+ "<em class=\"norec\">ไม่นับสถิติ</em>": "<em class=\"norec\">不计入战绩</em>",
+ "<button class=\"btn primary\" data-act=\"dmclose\">กลับค่าย</button>": "<button class=\"btn primary\" data-act=\"dmclose\">回拳馆</button>",
+ "<div class=\"dmend\"><b>แชมป์คือ ": "<div class=\"dmend\"><b>冠军是 ",
+ "</div><button class=\"btn primary big\" data-act=\"dmclose\">กลับค่าย</button>": "</div><button class=\"btn primary big\" data-act=\"dmclose\">回拳馆</button>"
 }
