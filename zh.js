@@ -1102,7 +1102,7 @@ function grantDecorUnlocks(G){G.decorUnlocks=G.decorUnlocks||{};for(const [slot,
 /* v1.91.550 (Man, 25 Dec: "should camp decor matter for reputation?" → yes, by collecting): in every slot the pieces you earn by playing make one set; a full set pays reputation once.
    Bought and seasonal pieces never count, so reputation can't be bought. Paid at the end of the week. */
 const DECOR_SET_REP=2;
-const decorSetKeys=slot=>Object.keys(CAMP_DECOR[slot].items).filter(k=>{const D=CAMP_DECOR[slot].items[k];return k!=="none"&&!D.shop&&!D.xm&&!D.fe;});
+const decorSetKeys=slot=>Object.keys(CAMP_DECOR[slot].items).filter(k=>{const D=CAMP_DECOR[slot].items[k];return k!=="none"&&!D.shop&&!D.xm&&!D.fe&&!D.md;});
 const decorSetHave=(G,slot)=>decorSetKeys(slot).filter(k=>!decorUnlockReason(G,slot,k)).length;
 function decorSetCheck(G){if(!G||G.casual)return [];const got=[];G.decorSets=G.decorSets||{};
  for(const slot of Object.keys(CAMP_DECOR))if(!G.decorSets[slot]&&decorSetHave(G,slot)>=decorSetKeys(slot).length){G.decorSets[slot]=gameWeek(G);got.push(slot);}
@@ -10251,7 +10251,7 @@ AU.petVoice=function(kind){try{if(!this.init()||this.muted||!SETTINGS.sfx)return
 const NPC_TR={"Announcer":"caster","Auntie Si":"vendor_green","Lantern seller":"vendor_green","Tea-field grandma":"grandma","Vegetable seller":"vendor_green","お祭りのリングアナウンサー":"caster","アナウンサー":"caster","アリシアの母":"alicia_mom","カレーご飯屋のおばさん":"vendor_green","クリット氏 個人マネージャー":"krit","クルーク氏":"krerk","シーおばさん":"vendor_green","スアダーン":"suea","スポーツ協会の代表":"sport_official","タプティムの母":"tabtim_mom","タプティムの父":"tabtim_dad","チャバーの兄":"chaba_bro","チャバーの父":"chaba_dad","チュアイおじさん":"chuay","トゥイ（トナカイ）":"thief2","トゥム（トナカイ）":"thief","ニン兄ちゃん":"nil","ノーラーのペン先生":"kru_phen","バイブアの母":"baibua_mom","バイブアの父":"baibua_dad","ブンマーばあちゃん":"bunma","ペット兄ちゃん":"phet","ボリス":"boris","マットおじさん":"uncle_mat","ミニー":"minnie","メイベル":"mabelle","ランプ売りの女性":"vendor_green","ロン兄貴":"hialong","主持人":"gala_mc","体育代表":"sport_official","佩查拉":"petchara","偷水灯的阿墩":"thief","偷灯笼的阿墩":"thief","元朝市の売り子。声は通りの端まで届く":"vendor_green","卖椰香饼的阿姨":"vendor_green","卖炸香蕉的阿姨":"vendor_green","卖衣服的":"vendor_green","占农村长（广播）":"nai","县长":"nai","吉先生 私人经纪人":"krit","咖喱饭店阿姨":"vendor_green","地元の司会者":"mc_central","地元の女性司会者":"mc_north_f","塔婷的妈妈":"tabtim_mom","塔婷的爸爸":"tabtim_dad","奈特":"vector_knight","奈特 · A级":"vector_knight","宁哥":"nil","寺庙旁边的平奶奶":"grandma","崔叔":"chuay","庙会擂台播报员":"caster","当地主持人":"mc_central","当地女主持人":"mc_north_f","拜布的妈妈":"baibua_mom","拜布的爸爸":"baibua_dad","拳台播报员":"caster","揚げバナナ屋のおばさん":"vendor_green","播报员":"caster","敏":"mint","斑虎":"suea","早市摊主出身，嗓门能传到巷口":"vendor_green","查芭的哥哥":"chaba_bro","查芭的爸爸":"chaba_dad","格立先生":"krerk","梅姐 · 地主":"vendor_red","梅莎":"vector_mesa","梅莎 · 维克特的星探":"vector_mesa","梅贝尔":"mabelle","汶玛奶奶":"bunma","洋服売り":"vendor_green","海南鸡饭店老板":"vendor_red","海南鸡饭店老板娘":"vendor_red","游行主持人":"caster","灯笼摊阿姨":"vendor_green","玛叔":"uncle_mat","珀洛伊的妈妈":"ploy_mom","珀洛伊的父亲":"pailin_dad","白钰":"=Baiyok","碧哥":"phet","米妮":"minnie","红盔小弟":"gang_group","红面罩的阿堆":"thief2","维嘉":"vector_vega","维嘉 · B级":"vector_vega","艾丽西亚的妈妈":"alicia_mom","茉莉的妈妈":"mali_mom","茶园奶奶":"grandma","茶畑のおばあさん":"grandma","虎老板":"tiger_boss","虎老板 · 黄金虎拳馆":"tiger_boss","解说员":"caster","诗姨":"vendor_green","诗姨 · 卖菜的":"vendor_green","诺拉舞的彭师傅":"kru_phen","赛姨":"vendor_red","野菜売りの女性":"vendor_green","金盔帮手下":"gang_goldblack","金盔老大":"gang_boss","金黑头盔圣诞老人":"gang_goldblack","金黒ヘルメットのサンタ":"gang_goldblack","阿堆（驯鹿）":"thief2","阿墩（驯鹿）":"thief","阿汤 · 区公所职员":"nai","阿黛姨":"vendor_red","阿黛姨 · 拳馆门口的青木瓜沙拉店":"vendor_red","阿黛姨 · 青木瓜沙拉店":"vendor_red","鞭炮店的阿姨":"vendor_green","马克（导游）":"mark_guide","鲍里斯":"boris","黄金虎的老板":"tiger_boss","龙哥":"hialong","龙婆":"luangpho"};
 
 // ================= MUAY THAI MOE v1.3 — UI =================
-const VERSION="1.91.633";
+const VERSION="1.91.634";
 const CUR_LANG=(typeof window!=="undefined"&&window.LANG)||"th";
 if(typeof window!=="undefined")setTimeout(()=>{try{fansLoad();}catch(e){}},1500);
 const TH_LABEL=String.fromCharCode(3652,3607,3618);
@@ -11734,10 +11734,7 @@ function campHTML(){const inc=classIncome(G),up=upkeep(G),wg=wages(G),lv=campLev
     ${staffHTML()}</section>
    </div>
    ${cs==="fac"?facPageHTML():""}
-   <div class="cpane ${cs==="fac"?"on":""}">${frnHTML()}</div><section class="px card cpane ${cs==="fac"?"on":""}"><h3>特别投资</h3>
-    <div class="item nw"><div><div class="t">请古泰拳宗师来授课</div><div class="meta">${fmt(18000)} · 选手技能点 +1，并按门派提升能力 · 每人每赛季1次 · 第16周开放</div></div><button class="btn sm gold" data-act="mastersOpen" ${G.week<16?"disabled":""}>选择</button></div>
-    <div class="item nw"><div><div class="t">在诗里猜拳馆办比赛</div><div class="meta">${fmt(SHOW_COST)} · 名望 +3，拳馆更漂亮，全员士气 +8 · 每周目1次</div></div><button class="btn sm gold" data-act="hostshow" ${G.cash<SHOW_COST||G.week<10||G.flags["show_"+stageOf(G.week)]?"disabled":""}>${G.flags["show_"+stageOf(G.week)]?"已举办":"举办"}</button></div>
-    <div class="item nw"><div><div class="t">还清猜爷爷的债</div><div class="meta">${G.debt>0?`剩余 ${fmt(G.debt)} · 没有利息，每4周自动扣 ฿5,000 · 一次还清可得名望 +2 和特别场景`:"债已还清"}</div></div>${G.debt>0?`<button class="btn sm gold" data-act="cleardebt" ${G.cash<G.debt?"disabled":""}>还清</button>`:"<span class=\"pill green\">完成</span>"}</div></section>
+   <div class="cpane ${cs==="fac"?"on":""}">${frnHTML()}</div>${invHTML(cs)}
    ${cs==="rookie"&&typeof rkHTML==="function"?rkHTML():""}${cs==="branch"?(typeof brHTML==="function"?brHTML():`<section class="px card cpane on"><p class="meta center">加载中…</p></section>`):""}
    ${cs==="merch"?(()=>{const sel=merchItem(UI.msel||"shirt").open(G)?(UI.msel||"shirt"):"shirt";return `<section class="px card cpane on">${merchPageHTML(G,sel,k=>`data-act="msel" data-v="${k}"`,`data-act="merchbuyq" data-v="${sel}"`)}${merchMonthHTML(G)}</section>`;})():""}
    ${decorHTML()}${cs==="souv"?souvBagHTML():""}<section class="px card cpane ${cs==="hall"?"on":""}"><h3>拳馆荣誉</h3>${sgoalHTML()}${hallHTML()}${achWallHTML()}</section>
@@ -12345,7 +12342,7 @@ function modalHTML(){const m=UI.modal;let body="",foot=true;
   if(m.type==="gacha"){const R=m.res,C=CARDS[R.id],RR=CARD_R[C.r];body=`<h2>抽卡结果</h2><div class="gres" style="--rc:${RR.c}"><div class="ccard big" data-rarity="${C.r}" style="--rc:${RR.c}">${cardArtHTML(C)}<span class="tstar">${"★".repeat(RR.s)}</span><b>${esc(C.t)}</b><small>${C.r}</small></div>
     <p class="center">${R.isNew?"<b class=\"goldt\">新卡！</b>":R.canUp?`<b class="goldt">重复卡！</b> 可以升级了（重复 ${R.spare} 张）`:`这张卡已满级 · 存成重复卡（有 ${R.spare} 张）<small class="meta">可在卡牌页分解成星屑</small>`}</p></div>
     <div class="mfoot roadbtns">${R.isNew?`<button class="btn" data-act="cardplay" data-v="${R.id}">看故事</button>`:`<button class="btn" data-act="cardinfo" data-v="${R.id}">${R.canUp?"⬆ 去升级":"卡牌页"}</button>`}<button class="btn gold" data-act="${R.loy?"loygacha":"gacha"}" ${(G.dust||0)<(R.loy?LG_COST:GACHA_COST)||(R.loy&&!loyFest())?"disabled":""}>再抽 ${GACHA_COST}✦（有 ${G.dust||0}）</button><button class="btn primary" data-act="album">返回卡册</button></div>`;foot=false;}
-  if(m.type==="masters"){body=`<h2>请古泰拳宗师</h2><p class="meta">${fmt(18000)} /次 · 每位选手每赛季只能学1次</p><div class="mlist">${Object.entries(MASTERS).map(([k,M])=>`<div class="mrow"><b>${M.name}</b><small>提升 ${M.attrs.map(a=>ATTR_LABEL[a]).join(" · ")}</small><div class="obtns">${roster(G).map(f=>`<button class="btn sm" data-act="hiremaster" data-id="${f.id}" data-v="${k}" ${G.cash<M.cost||f.masterSeason===(G.season||1)?"disabled":""}>${esc(f.name)}</button>`).join("")}</div></div>`).join("")}</div>`;}
+  if(m.type==="masters"){foot=false;body=mastersHTML(m);}
   if(m.type==="advice"){body=adviceHTML(m.id);foot=false;}
   if(m.type==="drill"){body=drillHTML();foot=false;}
   if(m.type==="tpick"){body=trSheetHTML(m.id);foot=false;} /* v1.91.561 (Man): the original sheet, easier to read (flow.js); tpickHTML is kept */
@@ -19131,7 +19128,7 @@ AU.ghostStep=function(s,t,spb){const m=this.music,st=s%16;
  const _st=AU.setTempo;AU.setTempo=function(b){if(this.mode==="ghost")return;return _st.call(this,b);};}
 const GMON=()=>({inject:()=>{try{AU.startMusic("ghost");if(UI.scene)UI.scene.music="ghost";}catch(e){}return [];}}),GMOFF=()=>({inject:()=>{try{AU.startMusic("hub");if(UI.scene)UI.scene.music=null;}catch(e){}return [];}});
 const ghPlay=(steps,done,opts)=>{playScene([GMON(),...steps],()=>{try{AU.startMusic("hub");}catch(e){}done&&done();},opts);};
-{const _fs=fightStart;fightStart=function(q){_fs(q);try{if(UI.fight&&UI.fight.b&&UI.fight.b.dream)AU.startMusic("ghost");}catch(e){}};}
+{const _fs=fightStart;fightStart=function(q){_fs(q);try{if(UI.fight&&UI.fight.b&&UI.fight.b.dream&&!(typeof FM!=="undefined"&&FM.ghost))AU.startMusic("ghost");}catch(e){}};} /* v1.91.634: ghost bouts have a band of their own (src/ghostmus.js) */
 const TANI="芭蕉娘娘",LP="龙婆",MP="驱鬼师阿变";
 const TN=(t,img)=>({n:"npc",who:TANI,img:"tani_"+(img||ghMood(G)),t}),N=t=>({n:"nar",t}),C=t=>({n:"coach",t}),MY=t=>({n:"me",t});
 const GL=(id,f,t,l)=>({n:id,f,l:l||"casual",t});
@@ -19628,11 +19625,11 @@ const MORNING=()=>({n:"nar",t:"— 隔天早上 —",bg:"camp",show:[]});
     ghPlay([N("解夏后的新月之夜，半夜，拳馆的灯同时熄灭了"),{n:"nar",t:"梦里，全馆的人站在芭蕉树的拳台上，周围是紫色的光、橘色的光、马蹄声、啪嗒啪嗒的翅膀声……四只鬼到齐了",bg:"dream"},
      {n:"npc",who:"马鬼",t:"嘶——！这间拳馆的功德太多了！我们要把它踩得扁扁的！"},TN("……你说谁，要踩扁什么？","scary"),
      N("绿光插进拳台正中央，芭蕉娘娘双手抱胸站着，长长的头发铺满整座拳台"),TN("在这里压人家的床，是只有妾身才有的权利！乡下来的，到别的地方去！","angry"),
-     MY("（……她又站到我们前面了）"),TN(`才不是保护！妾身只是在守地盘！……${f.name}，小只的妾身来收拾，那匹疯马，就交给你了`,"angry_smile"),
-     CHOOSE(`为${f.name}加油，对战马鬼 (梦中比赛)`,"念经，只看结果")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"mabong",adj:.4,live},win=>{S.stage=Math.max(S.stage,2);save();
-        ghPlay([N(win?"马鬼嘶嘶叫着逃出了拳馆，剩下三只，也四散跟了上去":"选手被马鬼踢飞了，不过芭蕉娘娘冲进来，用香蕉叶把它打跑了"),
-          TN(win?"哼……还算可以吧":"你看吧，要是没有妾身，你们就危险了",win?"angry_smile":"angry"),
+     MY("（……她又站到我们前面了）"),TN(`我才不是在保护谁！我只是护着自己的地盘！……那匹疯马我来对付。${f.name}，帮我看住那些小的`,"angry_smile"),
+     CHOOSE("站到芭蕉娘娘的角落，对战马鬼","念经，只看结果")],()=>{const live=UI.ghLive;UI.ghLive=null;
+      gnBout({k:"mabong",adj:.4,live,bg:"bg_dream.webp"},win=>{S.stage=Math.max(S.stage,2);save();
+        ghPlay([N(win?"马鬼嘶嘶叫着逃出了拳馆，剩下三只，也四散跟了上去":"马鬼把芭蕉娘娘踢飞，可她爬起来又抽了一记芭蕉茎，把它吓跑了"),
+          TN(win?"哼……这块地是我的，给我记住":"你看吧，要是没有妾身，你们就危险了",win?"angry_smile":"angry"),
           TN("别以为妾身是在帮你们……不过，明年你们要是积了够多功德，搬到有屋顶的地方，倒是可以考虑考虑","shy"),
           GMOFF(),MORNING(),C("昨晚，我梦到芭蕉娘娘来救我们……明年得认真积功德了"),
           N("📜 与芭蕉娘娘的第一年结束了 — 明年：撑过第二年的守夏。解夏后如果拳馆功德有50，龙婆就会来帮忙神龛的事")],done,{bg:"dream",look:"casual"});});},{bg:"dream_room",look:"casual"});return true;}
@@ -19657,13 +19654,13 @@ const MORNING=()=>({n:"nar",t:"— 隔天早上 —",bg:"camp",show:[]});
   if(!S.f3&&S.shrine&&y>=3&&G.week>L[1]&&R.length){S.f3=1;S.f3Abs=gameWeek(G);save();const f=ghPickFighter(G)||R[0];let w1=false;
     ghPlay([N("第三年的解夏，那天晚上风特别大，整片芭蕉丛的叶子，发出像好几百人同时低语的声音"),{n:"nar",t:"梦里，四个外地来的鬼在擂台上站成一排。中间是个从没见过的大光鼻鬼，鼻子的光亮得刺眼",bg:"dream"},
      {n:"npc",who:"光鼻鬼长老",t:"呼哧……三年了，这拳馆让全区的鬼都不吓人了，我们的名声全毁了！今晚做个了断，你们赢两场，我们就不再来闹"},
-     TN("妾身接受！第一场是这家的选手，第二场是妾身","angry"),MY("（这次不用别人说……只管喊到没声音，拼命加油）"),
-     CHOOSE(`为${f.name}加油，对战飘头鬼 (梦中比赛)`,"念经，只看结果")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"krasue",adj:.6,live},win=>{w1=win;
-        ghPlay([N(win?`${f.name}把飘头鬼打得团团转，飘过田野上空不见了`:`飘头鬼咯咯笑着，${f.name}瘫倒在拳台中央`),TN(win?"漂亮！接下来，轮到妾身了":"别在意……下一场，妾身帮你们讨回来",win?"smile":"angry"),
-          CHOOSE("为芭蕉娘娘加油，对战光鼻鬼长老（梦中的比赛）","念经，只看结果")],()=>{const live2=UI.ghLive;UI.ghLive=null;
-          ghDuel({fid:f.id,kind:"phiphong",adj:1,live:live2,tani:1,bg:"bg_ghost_ruin.webp"},win2=>{const both=w1&&win2;S.truce=win2?1:0;S.tb=clamp((S.tb||0)+(win2?6:2),0,ghCap(G));save();
-            ghPlay([N(win2?"芭蕉娘娘一个转身，用香蕉叶全力一挥，光鼻鬼长老滚进水沟，橘色的光啪地熄灭了":"芭蕉娘娘被光鼻鬼长老逼退到角柱，可是，她还站着"),
+     TN("应战！两场都由我上。我要是倒了，再让这家的拳手接着打","angry"),MY("（这次不用别人说……只管喊到没声音，拼命加油）"),
+     CHOOSE("站到芭蕉娘娘的角落，对战飘头鬼","念经，只看结果")],()=>{const live=UI.ghLive;UI.ghLive=null;
+      gnBout({k:"krasue",adj:.6,live,bg:"bg_dream.webp"},win=>{w1=win;
+        ghPlay([N(win?"飘头鬼打着转飞过稻田，把自己缠成了一团":"飘头鬼咯咯笑着，绕拳台飘了一圈就不见了"),TN(win?"解决一个！下一个！":"没关系……下一场我讨回来",win?"smile":"angry"),
+          CHOOSE("站到芭蕉娘娘的角落，对战光鼻鬼长老","念经，只看结果")],()=>{const live2=UI.ghLive;UI.ghLive=null;
+          gnBout({k:"phiphong",name:"光鼻鬼长老",adj:1,live:live2,bg:"bg_ghost_ruin.webp"},win2=>{const both=w1&&win2;S.truce=win2?1:0;S.tb=clamp((S.tb||0)+(win2?6:2),0,ghCap(G));save();
+            ghPlay([N(win2?"芭蕉茎啪地一声抽过去，光鼻鬼长老滚进水沟，橘光一下子灭了":"芭蕉娘娘被光鼻鬼长老逼退到角柱，可是，她还站着"),
               {n:"npc",who:"光鼻鬼长老",t:win2?"嗅嗅……认输了，认输了，说好的就是说好的，以后老夫只偶尔来……在厨房前面，放一碗发酵鱼就好":"嗅嗅……这家的守护神，很有骨气嘛。老夫不认输，不过，来的次数就少一点吧"},
               TN(win2?"听到了吗！这家可是有守护神的！":"……明年，妾身会更努力练习",win2?"angry_smile":"angry"),
               TN("已经三年了呢，你来到这里，踢树，吵闹，积功德，跟妾身聊天……这么不寂寞的三年，以前从来没有过","shy"),
@@ -19862,7 +19859,7 @@ function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b
     save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 击退了鬼 ${W.beat}/${n} 只 · ฿${cash.toLocaleString()} · 💚 亲密度 +${W.beat*2+(all?3:0)}${all?"":" · 🪷 拳馆功德 −3"}`),GMOFF(),MORNING(),
       N(`获得鬼贝 ${W.beat*3+(all?4:0)} 枚`),(all?C("昨晚是今年睡得最好的一次……不过，神龛的糯米球怎么全部不见了"):N("拳馆的人静静地起床，昨晚的梦，没有人提起"))],()=>gnShop(done),{bg:"dream",look:"casual"});};
   const bout=()=>{const k=W.k,qid=foe(k),a=ghAlly(G,ref),rounds=k===n-1?3:2,clean=()=>{delete G.F[qid];delete G.F[a];};
-    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:W.k===n-1?"ghost_banyan":"dream",look:"casual"});};
+    const after=win=>{const LF=LASTF;clean();if(!win&&W.live&&!W.sub){W.sub=1;ghSub(LF,k===n-1?"bg_ghost_banyan.webp":"bg_dream.webp",w=>{if(w){W.hp=70;W.sta=75;after(true);}else end();});return;}if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:W.k===n-1?"ghost_banyan":"dream",look:"casual"});};
     if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x3a7e)+gameWeek(G)*19+k,rounds);after(dmWinFrom(F)==="A");return;}
     const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"gnight",rounds,ev:1,dream:1,ctrl:true,waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:k===n-1?"bg_ghost_banyan.webp":"bg_dream.webp"};ghCtrlToast(bk);
     try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF,win=!!(F&&F.result&&F.result.win==="A");if(F){W.hp=Math.min(100,Math.round(F.A.hp)+18);W.sta=Math.min(100,Math.round(F.A.sta)+25);}after(win);});};
@@ -19955,22 +19952,31 @@ window.gnLate=function(done){try{if(G&&!G.ended&&!G.casual&&G.week!==44&&G.week!
 {const _s=ghStory;ghStory=function(done){const S=gnSt(G),a=S.f1,b=S.f3;return _s(()=>{if(!a&&S.f1||!b&&S.f3){S.bs=G.season||1;gnRelic(S);S.sh+=10;save();gnShop(done);}else done&&done();});};}
 const gnRelic=S=>{const k=Object.keys(GN_REL).find(k=>!S.it[k]);if(k)S.it[k]=1;return k;};
 
-/* ---------- the first night: she tries one of ours, gently; it can be slept through ---------- */
+/* ---------- the first night: another ghost climbs on what is hers, and she asks for somebody in her corner; it can be slept through ---------- */
 function gnFirst(done){const S=gnSt(G),f=gnRef(G);if(!f){done();return;}S.last=gameWeek(G);S.haunts++;save();const W={};
-  const end=win=>{S.alt=1;S.sh+=win==null?0:win?3:2;if(win)S.wins++;gnPlan(G);S.nw=gameWeek(G)+3;save();
-    ghPlay([...(win==null?[MY("芭蕉树的事对不起……明天我让大家轻一点"),TN("……还知道道歉，比我想的好","neutral")]:[TN(win?"这一脚够重，难怪我的树都青了":"嘻嘻，就这点本事？不过有斗志，我喜欢",win?"angry_smile":"smile")]),
+  const end=(win,F,by)=>{S.alt=1;S.sh+=win==null?0:win?3:2;if(win){S.wins++;S.kn.krahang=(S.kn.krahang||0)+1;}gnPlan(G);S.nw=gameWeek(G)+3;save();
+    ghPlay([...(win==null?[MY("芭蕉树的事对不起……明天我让大家轻一点"),TN("……还知道道歉，比我想的好","neutral")]:[TN(by?pk(GH_SUB_W).replace("{f}",by.name):win?"嘻嘻，你在角落指挥得不错嘛……树租给你减一半":"我只是踩到芭蕉叶滑倒了！……不过，谢谢你站在那儿陪我",win?"smile":"shy")]),
       GMOFF(),MORNING(),C("今早师傅把旧木桌和红汽水摆到芭蕉丛边了，咱们也该赔个不是"),{n:"nar",t:"那天夜里，红汽水少了半杯",bg:"camp_night"},
       TN("我可不是要帮你们。不过哪个鬼敢踩我的地盘，我自己会赶走","angry_smile"),N("点拳馆画面里芭蕉丛边的小桌，可以查看芭蕉娘娘的本领，并在下一个鬼夜前供奉")],done,{bg:"dream",look:"casual"});};
-  ghPlay([...GH_OPEN[1],TN("每天踢我的树三百下……上来，让我试试你的力气","angry_smile"),N((GH_ENTER[f.id]||GH_ENTER._).replace(/\{f\}/g,f.name)),
-    {choice:[{t:`${f.name}去和芭蕉娘娘比比力气`,fx:()=>{W.go=1;}},{t:"向芭蕉娘娘道歉，然后继续睡",fx:()=>{W.go=0;}}]}],()=>{if(W.go)ghDuel({fid:f.id,kind:"tani",adj:-2,live:1},end);else end(null);},{bg:"dream_room",look:"casual"});}
+  ghPlay([...GH_OPEN[1],TN("每天踢我的树三百下……今晚我来收芭蕉树的租金","angry_smile"),N("话还没说完，一道黑影从屋顶滑下来，落在拳台中央"),{n:"npc",who:GH_NAME.krahang,t:GH_SOUND.krahang},
+    TN("……谁准你踏上我的地盘","scary"),TN("那边的人，来给我当角落助手。从来没有人站过我的角落","shy"),
+    {choice:[{t:"站到芭蕉娘娘的角落",fx:()=>{W.go=1;}},{t:"向芭蕉娘娘道歉，然后继续睡",fx:()=>{W.go=0;}}]}],()=>{if(W.go)gnBout({k:"krahang",adj:-1.6,live:1,bg:"bg_dream.webp"},end);else end(null);},{bg:"dream_room",look:"casual"});}
 
 /* ---------- a ghost night ---------- */
 const GN_IN=["隔壁三条狗一齐嚎叫，随即鸦雀无声。梦里，芭蕉林中央立着一座擂台","凌晨两点，飘来没人点过的香味。梦里你站在芭蕉林的擂台边","窗户都关着，芭蕉丛却吹过一阵冷风。林子里，擂台的灯一盏盏自己亮了起来"];
 const GN_GO=["又来一个，你来当我的场边","这拳馆已经有主了，谁准你进来的？","我正好饿了，赶紧解决，然后去逛鬼市"];
 const GN_W=["走开！告诉你的同伙，这里有人守着","嘻嘻，我又变强了，看见没？","你在角落指挥得不错嘛"],GN_L=["今晚这家伙比我想的强，下次先给我供点吃的","我只是滑了一下！……别跟别人说","记住它的把戏，下次讨回来"];
+/* v1.91.634 (Man, 3 Jan 2027: "make Nang Tani fight first, before our fighters"): she opens every ghost bout. If she goes down, the camp's best one may climb in once, against what is left of the ghost.
+   cb(win, F, by): by = the fighter who finished it, or null when she did */
+const GH_SUB_T=["让我歇一小会儿……谁替我上去","它只剩一点点了，帮我一把","我的脚缠到披帛了！先别让它跑了"];
+const GH_SUB_W=["{f}还不错嘛……不过是我先把它打累的，记住了","你们馆的人踢得真重，所以我才天天抱怨啊","谢谢你，{f}……明天准你踢我的树五下，算送的"];
+function ghSub(F,bg,cb){const f=gnRef(G),q=F&&F.B&&F.B.f;if(!f||!q){cb(false,F,null);return;}const W={go:0},left=clamp((F.B.hp||50)/(F.B.hp0||100),.3,.85);
+  ghPlay([TN(pk(GH_SUB_T),"angry"),N((GH_ENTER[f.id]||GH_ENTER._).replace(/\{f\}/g,f.name)),{choice:[{t:`${f.name}接着上场`,fx:()=>{W.go=1;}},{t:"今晚就到这里",fx:()=>{W.go=0;}}]}],()=>{if(!W.go){cb(false,F,null);return;}
+    const id=q.id;G.F[id]=q;q.__ladHp=left;q.fatigue=0;const bk={id:"bsub"+gameWeek(G)+(W.n=Math.floor(Math.random()*1e4)),a:f.id,b:id,week:G.week,tier:"gnight",rounds:2,ev:1,dream:1,ctrl:true,waiDone:true,bg:bg||"bg_dream.webp"};
+    try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}delete q.__ladHp;delete G.F[id];const F2=LASTF,w=dmWinFrom(F2)==="A";cb(w,w?F2:F,w?f:null);});},{bg:"dream",look:"casual"});}
 /* one bout of hers: live with the player in the corner, or decided while he sleeps on */
 function gnBout(o,cb){const ref=gnRef(G),m0=ghSt(G).merit,qid=ghFoe(G,o.k,ref),q=G.F[qid],a=ghAlly(G,ref);for(const [x] of ATTRS)q.a[x]=clamp(q.a[x]+(o.adj||0)+Math.min(1.2,(gnLv(G)[0]-1)*.055),3,19.9);q.name=q.full=o.name||GH_NAME[o.k];q.hpX=o.hp||0;q.gn={k:o.k,k2:o.k2,kn:o.kn?1:0};if(o.k2)q.sprite="boss_"+o.k; /* the big ones have their own look: a/boss_<id>_sheet.webp (code-made stand-ins until Codex's art arrives, same file names) */
-  const end=F=>{delete G.F[qid];delete G.F[a];cb(dmWinFrom(F)==="A",F);};
+  const end=F=>{delete G.F[qid];delete G.F[a];const w=dmWinFrom(F)==="A";if(!w&&o.live)ghSub(F,o.bg,cb);else cb(w,F,null);};
   if(!o.live){end(quickFight(G.F[a],q,(G.seed^0x71e3)+gameWeek(G)*29,GH_ROUNDS));return;}
   const bk={id:"bgn"+gameWeek(G),a,b:qid,week:G.week,tier:"gnight",rounds:GH_ROUNDS,ev:1,dream:1,ctrl:true,waiDone:true,bg:o.bg};
   try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}end(LASTF);});}
@@ -19980,8 +19986,8 @@ function gnGain(S,win,F,x){const l0=gnLv(G)[0],E=gnE(G),ko=win&&F&&F.result&&/KO
 function gnNight(done){const S=gnSt(G),k=S.nk,wd=S.wd!=null?GH_WANDER[S.wd]:null,nm=wd?wd[1]:GH_NAME[k],kn=(S.kn[k]||0)>0,W={live:1};(S.ogSeen=S.ogSeen||{})[k]=G.season||1;
   ghPlay([N(pk(GN_IN)),{n:"npc",who:nm,t:wd?wd[2]:GH_SOUND[k]},TN(pk(GN_GO),"angry_smile"),...(kn?[N(`红师傅的鬼怪簿：${GN[k].tip}`)]:[]),
     {choice:[{t:"站到芭蕉娘娘的角落",fx:()=>{W.live=1;}},{t:"继续睡，交给芭蕉娘娘处理",fx:()=>{W.live=0;}}]}],()=>
-    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_dream.webp"},(win,F)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
-      ghPlay([TN(pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"dream",look:"casual"});}),{bg:"dream",look:"casual"});}
+    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_dream.webp"},(win,F,by)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
+      ghPlay([TN(by?pk(GH_SUB_W).replace("{f}",by.name):pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"dream",look:"casual"});}),{bg:"dream",look:"casual"});}
 TIER.gnight={...TIER.dream,name:"鬼夜"};TIER_BG.gnight="bg_dream.webp";BGIMG.ghost_banyan="bg_ghost_banyan.webp";BGIMG.ghost_ruin="bg_ghost_ruin.webp";
 
 /* ---------- three wins: what still ties it here ---------- */
@@ -19999,14 +20005,14 @@ const GN_BOSS=[["krahang","mabong","寺院的老簸箕鬼","你曾祖父出生�
 function gnBoss(done){const S=gnSt(G),B=GN_BOSS[((S.bn||0))%4],W={go:0};S.bs=G.season||1;save();
   ghPlay([N("解夏节之夜，月圆。梦里荒寺的院中立着一座旧擂台，观众全是影子"),{n:"npc",who:B[2],t:B[3]},TN("这家伙是真货……它有两种把戏，每回合轮换。打不打？听你的","angry"),
     {choice:[{t:"应战，站到芭蕉娘娘的角落",fx:()=>{W.go=1;}},{t:"今年先不要",fx:()=>{W.go=0;},then:[TN("行吧，反正它明年还来。去睡吧","neutral")]}]}],()=>{if(!W.go){done();return;}S.bn=(S.bn||0)+1;
-    gnBout({k:B[0],k2:B[1],name:B[2],live:1,adj:1.1,hp:12,kn:(S.kn[B[0]]||0)>0&&(S.kn[B[1]]||0)>0,bg:"bg_ghost_ruin.webp"},(win,F)=>{const g=gnGain(S,win,F,win?10:3),r=win?gnRelic(S):null;if(win)S.bw=(S.bw||0)+1;save();
-      ghPlay([TN(win?"赢了！我赢了那个家伙！你看见了吧？快说你看见了！":"差一点……就差一点点。明年我一定讨回来",win?"smile":"angry"),...g,...(r?[N(`发现“${GN_REL[r]}”掉在擂台中央，已交给芭蕉娘娘保管`)]:[])],()=>gnShop(done),{bg:"ghost_ruin",look:"casual"});});},{bg:"ghost_ruin",look:"casual"});}
+    gnBout({k:B[0],k2:B[1],name:B[2],live:1,adj:1.1,hp:12,kn:(S.kn[B[0]]||0)>0&&(S.kn[B[1]]||0)>0,bg:"bg_ghost_ruin.webp"},(win,F,by)=>{const g=gnGain(S,win,F,win?10:3),r=win?gnRelic(S):null;if(win)S.bw=(S.bw||0)+1;save();
+      ghPlay([TN(by?"赢了！……就算是一起赢的吧，分你一半":win?"赢了！我赢了那个家伙！你看见了吧？快说你看见了！":"差一点……就差一点点。明年我一定讨回来",win?"smile":"angry"),...g,...(r?[N(`发现“${GN_REL[r]}”掉在擂台中央，已交给芭蕉娘娘保管`)]:[])],()=>gnShop(done),{bg:"ghost_ruin",look:"casual"});});},{bg:"ghost_ruin",look:"casual"});}
 
 /* ---------- the 3 a.m. market: open only now ---------- */
 const gnPic=k=>`<i class="gni">${PIC("gn_"+k)}</i>`,gnSh=n=>`<span class="gnc">${PIC("gn_shell")}<b class="num">${n}</b></span>`;
 const gnCost=(S,k)=>{const o=GN_OFF[k]||GN_SHOP[k];return o.cost?o.cost(S.it[k]||0):o.s;};
 const gnStock=S=>[...Object.keys(GN_OFF).filter(k=>GN_OFF[k].s),...Object.keys(GN_SHOP)].filter(k=>{const o=GN_OFF[k]||GN_SHOP[k];return (!o.from||S.fr[o.from])&&!(o.col&&S.it[k])&&!(o.max&&(S.it[k]||0)>=o.max);});
-function gnShop(done){UI.gnDone=done;UI.gnW=gameWeek(G);UI.gnSay=null;UI.modal={type:"ghmkt"};try{AU.startMusic("ghost");}catch(e){}render();}
+function gnShop(done){UI.gnDone=done;UI.gnW=gameWeek(G);UI.gnSay=null;UI.modal={type:"ghmkt"};render();} /* v1.91.634: the market has its own tune (ghostmus.js) */
 const GN_HI=["鬼市三点开张，鸡叫收摊，快挑吧","鬼贝白天花不出去，青木瓜沙拉摊不收","这儿没有收据，不过没人敢骗我"];
 XMODAL.ghmkt=()=>{const S=gnSt(G),L=gnStock(S),fr=GN_KS.filter(k=>S.fr[k]),row=k=>{const o=GN_OFF[k]||GN_SHOP[k],c=gnCost(S,k),h=S.it[k]||0;return `<button class="gnr" data-act="gnbuy" data-v="${k}" ${S.sh<c?"disabled":""}>${gnPic(k)}<span><b>${o.n}${h&&!o.col?` <em>持有 ${h}</em>`:""}</b><small>${o.d}</small></span>${gnSh(c)}</button>`;},
   sec=(t,A)=>A.length?`<h3>${t}</h3><div class="gnl">${A.map(row).join("")}</div>`:"";
@@ -20232,7 +20238,7 @@ const GH_BUB={
 {const _p=postBubble,last={};postBubble=function(op,res,seed){if(op&&op.grp==="ghost"){const big=op.gn&&op.gn.k2,k=big?"big_"+op.kind:/^boss_/.test(op.sprite||"")?"chief":op.kind,L=(GH_BUB[k]||{})[res]||(big?GH_BUB.big[res]:null);
   if(L){let i=Math.abs(seed|0)%L.length;if(L.length>1&&last[k+res]===i)i=(i+1)%L.length;last[k+res]=i;return L[i];}}return _p.apply(this,arguments);};}
 
-try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,GH_BUB,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
+try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,GH_BUB,ghTk,ghSlv,ghShrineHTML,GH_TREE,GN_AUTO,GN_COL,GN_REL,GN_BOOK,GN_KS,GN_HI,GN_IDLE,GH_NAME,GH_WANDER,GH_SLV,GN_LV,gnAsk,gnStats,gnCost,gnStock,gnTb,ghSub,gnDone:()=>UI.gnDone};}catch(e){}
 })();
 
 // ================= MUAY THAI MOE — camp pets, deeper (v1.91.144, Man) =================
@@ -32848,7 +32854,7 @@ const s2Who=()=>{const L=Object.values(G.F).filter(f=>f&&f.canon&&f.camp==="play
 const s2Wear=(k,px,live)=>`<canvas width="${px*2}" height="${px*2}" style="width:${px}px;height:${px}px" data-sprite="${s2Who()}" data-outfit="${k}" data-mode="${live?"cycle":"guard"}"${live?' data-live="1"':""} aria-hidden="true"></canvas>`;
 const s2Plate=it=>`<span class="s2pl">${esc((/“(.+?)”/.exec(it.n)||[0,it.n])[1])}</span>`;
 /* the picture of a prize */
-const s2Prize=(it,px)=>{const k=s2Kind(it);return k==="out"?s2Wear(it.id,px||72):k==="title"?s2Plate(it):s2Pic(S2_ART[k],"big");};
+const s2Prize=(it,px)=>{const k=s2Kind(it);return k==="out"?s2Wear(it.id,px||72):k==="title"?s2Plate(it):it.dec?mdPic(...it.dec):it.card?s2Pic(it.card==="SR"?"sp_cardsr":"sp_cardr","big"):s2Pic(S2_ART[k],"big");};
 /* the prize being saved for: the outfit first, then the title, then the cheapest help of the month */
 function s2Goal(c){const L=SHOP_ITEMS[c]||[],b=shopBal(G,c),it=L.find(x=>x.once&&!shopOwn(G,x.id))||L.filter(x=>x.month&&shopUsed(G,x.id)<x.month).sort((a,q)=>a.cost-q.cost)[0];return it?{it,b,p:Math.min(100,Math.round(b/it.cost*100)),left:Math.max(0,it.cost-b)}:null;}
 function s2GoalHTML(c,back,from){const g=s2Goal(c),C=SHOP_CUR[c];if(!g)return `<button class="s2goal" data-act="shopopen" data-v="${c}${back?":"+back:""}">${s2Pic(S2_CUR[c],"mid")}<span><b>商店 ·${C.n}</b><small>${s2N(shopBal(G,c))}</small></span><i>›</i></button>`;
@@ -32859,15 +32865,21 @@ const s2Got=L=>`<div class="s2got">${L.filter(Boolean).map(([k,n,t])=>`<span>${s
 
 /* ---------- the two shops ---------- */
 const S2_D={spark:()=>`满 40 任选 SSR · 现有 ${G.spark||0}`,dust:()=>"用于拳馆抽卡",xp:()=>"全员 EXP +150",title:()=>"拳馆称号"};
-UPG_MODAL.shop=function(m){const c=m.cur||"tower",C=SHOP_CUR[c],b=shopBal(G,c),L=SHOP_ITEMS[c]||[],big=L.find(x=>s2Kind(x)==="out"),rest=L.filter(x=>x!==big);
-  const btn=it=>{const why=shopCan(G,c,it),own=it.once&&shopOwn(G,it.id);return own?`<span class="cu-l ok">已拥有</span>`:it.month&&shopUsed(G,it.id)>=it.month?`<span class="cu-l">下个月再来</span>`:`<button class="btn sm gold" data-act="shopbuy" data-v="${c}:${it.id}" ${why?"disabled":""} aria-label="兑换 ${esc(it.n)} ${it.cost} ${C.n}">${s2Pic(S2_CUR[c])}${s2N(it.cost)}</button>`;};
+/* v1.91.634: three drawers (to wear · for the camp · to use), so the window stays one screen with the new prizes in it */
+const s2Drawer=it=>it.dec?"dec":it.once?"out":"use";
+UPG_MODAL.shop=function(m){const c=m.cur||"tower",C=SHOP_CUR[c],b=shopBal(G,c),L=SHOP_ITEMS[c]||[],T=[["out","服装与称号"],["dec","拳馆装饰"],["use","道具"]].filter(([k])=>L.some(x=>s2Drawer(x)===k)),tab=T.some(([k])=>k===m.tab)?m.tab:T[0][0],S=L.filter(x=>s2Drawer(x)===tab),big=S.find(x=>s2Kind(x)==="out"),rest=S.filter(x=>x!==big);
+  const btn=it=>{const why=shopCan(G,c,it),own=it.once&&shopOwn(G,it.id);return own?it.dec&&!mdOn(...it.dec)?`<button class="btn sm" data-act="mduse" data-v="${it.dec.join(":")}">用在拳馆</button>`:`<span class="cu-l ok">${it.dec?"使用中":"已有"}</span>`:it.month&&shopUsed(G,it.id)>=it.month?`<span class="cu-l">下个月再来</span>`:`<button class="btn sm gold" data-act="shopbuy" data-v="${c}:${it.id}" ${why?"disabled":""} aria-label="兑换 ${esc(it.n)} ${it.cost} ${C.n}">${s2Pic(S2_CUR[c])}${s2N(it.cost)}</button>`;};
   const n=Object.values(G.F).filter(f=>f&&f.canon&&f.camp==="player"&&!f.injury).length;
-  return `<div class="s2 s2shop s2-${c}"><div class="s2h"><h2>商店 ·${C.n}</h2><b class="s2bal">${s2Pic(S2_CUR[c])}${s2N(b)}</b></div>
+  return `<div class="s2 s2shop s2-${c}"><div class="s2h"><h2>商店 ·${C.n}</h2><b class="s2bal">${s2Pic(S2_CUR[c])}${s2N(b)}</b></div>${s2Tabs(T,tab,"s2tab")}
     ${big?`<div class="s2big${shopOwn(G,big.id)?" own":""}"><button class="s2st" data-act="s2who" ${n>1?"":"disabled"} aria-label="让别人试穿">${s2Wear(big.id,150,1)}${n>1?`<em>点一下换人试穿</em>`:""}</button><div><b>${esc(big.n)}</b><small>全馆选手都能穿</small>${shopOwn(G,big.id)?"":`<u class="s2bar"><s style="width:${Math.min(100,Math.round(b/big.cost*100))}%"></s></u><small>${b>=big.cost?"可以兑换了！":`还差 ${s2N(big.cost-b)}`}</small>`}${btn(big)}</div></div>`:""}
-    <div class="cu-grid s2grid">${rest.map(it=>{const k=s2Kind(it);return `<div class="cut${it.once&&shopOwn(G,it.id)?" full":""}"><div class="s2p">${s2Prize(it)}${it.month?cuPips(it.month-shopUsed(G,it.id),it.month):""}</div><b>${k==="title"?"拳馆称号":esc(it.n)}</b><small>${k==="title"?"在特别赛场展示":S2_D[k]?S2_D[k]():esc(it.d)}</small>${btn(it)}</div>`;}).join("")}</div></div>
+    <div class="cu-grid s2grid">${rest.map(it=>{const k=s2Kind(it);return `<div class="cut${it.once&&shopOwn(G,it.id)?" full":""}"><div class="s2p${it.dec?" md-st":""}">${s2Prize(it)}${it.month?cuPips(it.month-shopUsed(G,it.id),it.month):""}</div><b>${k==="title"?"拳馆称号":esc(it.n)}</b><small>${k==="title"?"在特别赛场展示":it.dec?MD_C[it.dec[0]]:S2_D[k]?S2_D[k]():esc(it.d)}</small>${btn(it)}</div>`;}).join("")}</div></div>
     <div class="mfoot">${m.back?`<button class="btn" data-act="${m.back.act}" data-v="${m.back.v||""}">返回</button>`:`<button class="btn" data-act="closeModal">返回</button>`}</div>`;};
+ACT.s2tab=d=>{if(UI.modal&&UI.modal.type==="shop"){UI.modal.tab=d.v;AU.sfx("ui");render();}};
 /* a prize that was just bought gets its moment */
-UPG_MODAL.s2won=m=>{const it=(SHOP_ITEMS[m.c]||[]).find(x=>x.id===m.id);if(!it)return "";const k=s2Kind(it);return `<div class="s2 s2won"><div class="s2wp">${k==="out"?s2Wear(it.id,150,1):s2Prize(it)}</div><h2>获得${esc(it.n)}！</h2><p class="meta">${k==="out"?"在选手页的服装栏里可以换上":k==="title"?`我们拳馆现在是“${esc(G.ptitle||"")}”了`:S2_D[k]?S2_D[k]():""}</p></div><div class="mfoot"><button class="btn primary" data-act="shopopen" data-v="${m.c}">太棒了</button></div>`;};
+UPG_MODAL.s2won=m=>{const it=(SHOP_ITEMS[m.c]||[]).find(x=>x.id===m.id);if(!it)return "";const k=s2Kind(it);const cd=it.card&&UI.s2card&&CARDS[UI.s2card.id],bk=`data-act="s2back" data-v="${m.c}"`;if(it.dec)return `<div class="s2 s2won"><div class="s2wp md-st">${mdPic(...it.dec)}</div><h2>获得${esc(it.n)}到手！</h2><p class="meta">拳馆装饰 · ${MD_C[it.dec[0]]}</p></div><div class="mfoot"><button class="btn" ${bk}>先收着</button><button class="btn gold" data-act="mduse" data-v="${it.dec.join(":")}">立即使用</button></div>`;
+  if(cd)return `<div class="s2 s2won"><div class="s2wp">${pvCardPic(UI.s2card.id)}</div><h2>${esc(it.n)}</h2><p class="meta">${UI.s2card.isNew?"新卡！可在相册查看":"重复的卡，可以用来升级"}</p></div><div class="mfoot"><button class="btn primary" ${bk}>太好了</button></div>`;
+  return `<div class="s2 s2won"><div class="s2wp">${k==="out"?s2Wear(it.id,150,1):s2Prize(it)}</div><h2>获得${esc(it.n)}！</h2><p class="meta">${k==="out"?"在选手页的服装栏里可以换上":k==="title"?`我们拳馆现在是“${esc(G.ptitle||"")}”了`:S2_D[k]?S2_D[k]():""}</p></div><div class="mfoot"><button class="btn primary" ${bk}>太好了</button></div>`;};
+ACT.s2back=d=>{const m=UI.modal||{};UI.modal={type:"shop",cur:d.v,back:m.back||null,tab:m.tab};render();};
 
 /* ---------- Shadow Battles ---------- */
 const s2Dark=n=>String(n||"").replace(/^เงา+/,"");
@@ -32875,8 +32887,9 @@ const S2_SIL=["kati","mali","rin","ploy","fah","pailin"];
 const s2Face=(id,o,j)=>`<span class="s2f${o?" sh":""}${o&&!id?" sil":""}"><img src="${faceSrc(id||S2_SIL[(hashStr(o.name||"")+j*2)%S2_SIL.length],"angry")}" alt=""></span>`;
 const s2Cmp=(a,b)=>{const d=b-a;return d>1.2?["比我们强","hard"]:d<-1.2?["比我们弱","easy"]:["势均力敌","even"];};
 UPG_MODAL.pvp=function(m){const P=pvpS(G),T=pvpTeam(G),left=Math.max(0,(P.max||PVP_DAY)-P.used),tab=m.tab||"fight",mine=pvpPower(T);
-  const head=`<div class="s2h"><h2>影子对战</h2><b class="s2rt">${s2N(P.r|0)}<small>${P.w|0} 赢 ${P.l|0} 负</small></b></div>${s2Tabs([["fight","挑战"],["top","排名"]],tab,"pvptab")}`;
-  if(tab==="top"){const D=UI.pvpTop;return `<div class="s2 s2pv">${head}${!D?`<p class="meta center">正在读取排名……</p>`:D.err?`<p class="meta center">排名暂时加载不了，稍后再试</p>`:`<ol class="s2top">${D.top.map((x,i)=>`<li${i<3?` class="t${i+1}"`:""}><b>${i+1}</b><span>${esc(x.name)}</span><em>${s2N(x.r)}</em></li>`).join("")||`<li>还没有拳馆上榜</li>`}</ol>${D.me?`<p class="s2me">我们拳馆排名 <b>${D.me.rank}</b> / 共 ${D.n}</p>`:""}`}</div><div class="mfoot"><button class="btn" data-act="closeModal">返回</button></div>`;}
+  const head=`<div class="s2h"><h2>影子对战</h2><b class="s2rt">${s2N(P.r|0)}<small>${P.w|0} 赢 ${P.l|0} 负</small></b></div>${s2Tabs([["fight","挑战"],["top","排名"],["gift","奖杯"]],tab,"pvptab").replace(/(data-v="gift">[^<]*)/,pvReady(G)?"$1<i class=\"cu-dot\" aria-label=\"有奖品待领取\"></i>":"$1")}`;
+  if(tab==="gift")return `<div class="s2 s2pv">${head}${pvGiftHTML(pvG(G))}</div><div class="mfoot"><button class="btn" data-act="closeModal">返回</button><button class="btn gold" data-act="pvptab" data-v="fight">去比赛</button></div>`;
+  if(tab==="top")return `<div class="s2 s2pv">${head}${pvTopHTML()}</div><div class="mfoot"><button class="btn" data-act="closeModal">返回</button><button class="btn gold" data-act="pvptab" data-v="fight">挑战</button></div>`;
   const O=P.opp||[],k=Math.min(UI.s2o||0,Math.max(0,O.length-1)),o=O[k],c=o&&s2Cmp(mine,+o.pw||0),ok=left&&o&&!UI.pvpBusy;
   const vs=`<div class="s2vs"><div><span class="s2fs sp">${T.map(f=>pvMini(f.id,f.outfit)).join("")}</span><b>我们拳馆</b><small>战力 ${mine}</small></div><i>VS</i><div class="foe"><span class="s2fs sp">${o?o.team.map((x,j)=>pvMini(x.id,x.o,1)||s2Face(x.id,o,j)).join(""):`<i class="s2q">?</i><i class="s2q">?</i><i class="s2q">?</i>`}</span><b>${o?esc(o.name):UI.pvpBusy?"正在找对手…":"还没有对手"}</b><small>${o?`战力 ${o.pw}`:"&nbsp;"}</small></div></div>`;
   const pick=O.length>1?`<div class="s2ops">${O.map((x,i)=>{const q=s2Cmp(mine,+x.pw||0);return `<button class="${i===k?"on":""}" data-act="s2opp" data-v="${i}" aria-pressed="${i===k}">${s2Face((x.team[0]||{}).id,x,0)}<b>${esc(x.name)}</b><small class="${q[1]}">${q[0]}</small></button>`;}).join("")}</div>`:o?`<p class="s2one ${c[1]}">${c[0]}</p>`:"";
@@ -32925,7 +32938,7 @@ Object.assign(ACT,{s2opp:d=>{UI.s2o=+d.v;AU.sfx("ui");render();},
  s2who:()=>{const L=Object.values(G.F).filter(f=>f&&f.canon&&f.camp==="player"&&!f.injury).map(f=>f.id),i=L.indexOf(s2Who());UI.s2w=L[(i+1)%L.length];AU.sfx("ui");render();}});
 {const po=ACT.pvpopen;ACT.pvpopen=d=>{po(d);const m=UI.modal;if(m&&m.type==="pvp"&&(m.tab||"fight")==="fight"){const P=pvpS(G);if(!(P.opp||[]).length&&P.used<(P.max||PVP_DAY)&&!UI.pvpBusy){UI.s2o=0;pvpFind(G);}}};
  const pf=ACT.pvpfind;ACT.pvpfind=d=>{UI.s2o=0;pf(d);};
- const sb=ACT.shopbuy;ACT.shopbuy=d=>{const [c,id]=String(d.v).split(":"),b=shopBal(G,c),bk=UI.modal&&UI.modal.back;sb(d);if(shopBal(G,c)<b){document.querySelectorAll(".toast").forEach(e=>e.remove());UI.modal={type:"s2won",c,id,back:bk};render();if(typeof grConf==="function"&&!JUICE_RM())setTimeout(()=>{const e=document.querySelector(".s2wp");if(e){const r=e.getBoundingClientRect();grConf(r.left+r.width/2,r.top+r.height/2,30);}},120);}};}
+ const sb=ACT.shopbuy;ACT.shopbuy=d=>{const [c,id]=String(d.v).split(":"),b=shopBal(G,c),bk=UI.modal&&UI.modal.back,tb=UI.modal&&UI.modal.tab;sb(d);if(shopBal(G,c)<b){document.querySelectorAll(".toast").forEach(e=>e.remove());UI.toast=null;UI.toastQ=[];UI.modal={type:"s2won",c,id,back:bk,tab:tb};render();if(typeof grConf==="function"&&!JUICE_RM())setTimeout(()=>{const e=document.querySelector(".s2wp");if(e){const r=e.getBoundingClientRect();grConf(r.left+r.width/2,r.top+r.height/2,30);}},120);}};}
 
 /* ================= v1.91.582 (Man, 29 Dec 2026): "Pa Piak's show once a month … many different questions that never repeat, cheeky ones and lots about the world of Muay Thai (soft power)" =================
    [question, [right answer, three others], fact, kind] — k cheeky · m Muay Thai · s Thai soft power. The first answer is always the right one here (the show shuffles them).
@@ -35543,4 +35556,252 @@ function tbDraw(ctx,t,S,POS){if(!tbHome(ctx))return;TB.r=[];if(UI.modal||UI.scen
     ctx.save();pxBub(ctx,S,x,y,w,h,at[0]);tbDots(ctx,S,Math.round(x)+6,Math.round(y)+6,t);ctx.restore();TB.r.push([...box,id]);});}
 /* a tap on her or on her bubble */
 function tbTap(px,py,best){const r=TB.r.find(r=>px>=r[0]-3&&px<=r[0]+r[2]+3&&py>=r[1]-3&&py<=r[1]+r[3]),id=r?r[4]:best;if(!id||!tbWho(performance.now()).includes(id))return false;AU.resume();AU.sfx("whrise5");buzz(12);if(G.flags)G.flags.campTalk=1;TB.a=0;chatOpen(id);try{window.MTM_STATS&&MTM_STATS.track("camp_talk",{who:id});}catch(e){}return true;}
+
+/* ================= v1.91.634 (Man, 3 Jan 2027: "add music written in code to the ghost side too") =================
+   Three tunes around one small motif of hers (la-do-mi, re#-mi), all played live by the browser:
+   gntable  her table and shrine: plucked strings on tiptoe, a wooden ranat, a clock that ticks, a khlui that answers, a voice from nowhere at the end of each round
+   gnmarket the 3 a.m. market: an oom-pah that swings, hand drums, a cheeky reed, jars that ring
+   ghost    the band of her bouts (fightmus.js): running drums, a low growl, her motif fast, the pi over the top; it heats up with the bout like every other band
+   The slow heartbeat of the dream scenes stays where it was. */
+const GM_CH={Am:[45,57,60,64],F:[41,57,60,65],E:[40,56,59,64],C:[48,55,60,64],G:[43,55,59,62],Dm:[38,57,62,65],Bb:[46,58,62,65],Gm:[43,58,62,67],A:[45,57,61,64]};
+const GM_T={A:[69,0,72,76,0,75,76,0, 72,0,69,0,64,0,0,0, 65,0,69,72,0,71,72,0, 71,0,68,0,64,0,0,0, 69,0,72,76,0,75,76,0, 79,0,76,0,72,0,74,72, 71,72,71,69,68,0,71,0, 69,0,0,0,0,0,76,0],ac:["Am","Am","F","E","Am","C","E","Am"],
+ B:[[72,3],0,0,[74,1],[76,4],0,0,0, [74,3],0,0,[72,1],[71,4],0,0,0, [76,3],0,0,[79,1],[81,4],0,0,0, [79,2],0,[76,2],0,[75,4],0,0,0, [77,3],0,0,[76,1],[74,4],0,0,0, [76,3],0,0,[74,1],[72,4],0,0,0, [71,1],0,[72,1],0,[74,1],0,[75,1],0, [76,4],0,0,0,0,0,0,0],bc:["F","G","Am","E","Dm","Am","E","E"]};
+const GM_M={A:[74,0,77,76,74,0,69,0, 70,69,67,0,69,0,0,0, 74,0,77,79,81,0,77,0, 76,0,73,0,69,0,0,0, 74,0,77,76,74,0,69,0, 70,0,74,0,77,0,76,74, 73,74,76,73,69,0,73,0, 74,0,0,0,0,81,80,81],ac:["Dm","Gm","Dm","A","Dm","Bb","A","Dm"],
+ B:[82,0,81,79,77,0,74,0, 77,0,76,74,72,0,69,0, 70,0,74,77,82,0,81,79, 81,0,0,0,0,0,80,81, 82,0,81,79,77,0,79,77, 76,0,77,0,79,0,0,0, 81,79,77,76,74,73,76,73, 74,0,74,0,74,0,0,0],bc:["Gm","F","Bb","A","Gm","C","A","Dm"]};
+/* a voice from nowhere: slides into the note and shivers on it */
+function gmVoice(D,t,m,v,l,from){const c=AU.ctx,f=scHz(m),o=c.createOscillator(),w=c.createOscillator(),wg=c.createGain(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(scHz(from||m-5),t);o.frequency.exponentialRampToValueAtTime(f,t+Math.min(.35,l*.4));w.frequency.value=6.1;wg.gain.setValueAtTime(0,t);wg.gain.linearRampToValueAtTime(f*.022,t+l*.6);w.connect(wg);wg.connect(o.frequency);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.12);g.gain.setValueAtTime(v,t+l*.7);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g);g.connect(D);[o,w].forEach(x=>{x.start(t);x.stop(t+l+.05);});}
+const GM={n:0,c:null,g:null,
+ /* 16 bars of eighths: A, A with the khlui waiting, B, A */
+ gntable:{bpm:108,v:.74,f(n,t,h,D){const r=(n>>6)%4,p=r===2?"B":"A",i=n%64,e=i%8,b=i>>3,c=GM_CH[(p==="B"?GM_T.bc:GM_T.ac)[b]];
+   if(e===0||e===4)SV.piz(D,t,c[0]+(e?7:0),.34);if(e===2||e===6)c.slice(1).forEach((k,j)=>SV.piz(D,t+j*.012,k,.1));
+   if(e%2===0)SV.wood(D,t,e%4?.05:.085,e%4);if(e===7&&b%2)SV.wood(D,t+h/2,.06,1);if(e===0&&b%4===0)SV.ching(D,t,.09);
+   if(p==="A"){const m=GM_T.A[i];if(m){SV.mal(D,t,m,.24);if(r===1||r===3)SV.mal(D,t,m+12,.07);}if(r&&e===5&&!GM_T.A[i])SV.bell(D,t,c[2]+24,.03);}
+   else{const x=GM_T.B[i];if(x)SV.flu(D,t,x[0],.13,h*x[1]*.96);if(e%2)SV.mal(D,t,c[1+(e>>1)%3]+12,.07);}
+   if(b===7&&e===2)gmVoice(D,t,r===3?88:84,.05,h*5,r===3?76:79);
+   if(b===3&&e===5&&r%2)[0,.16].forEach((d,j)=>SV.o(D,t+d,"square",j?196:220,.035,.01,.09,j?150:190)); /* the gecko that keeps the score */
+   if(n%23===11)SV.bell(D,t,93+[0,3,7][n%3],.012);}},
+ gnmarket:{bpm:132,v:.8,f(n,t,h,D){const r=(n>>6)%3,p=r===2?"B":"A",i=n%64,e=i%8,b=i>>3,M=GM_M[p],c=GM_CH[(p==="B"?GM_M.bc:GM_M.ac)[b]],T=t+(e%2?h*.16:0),m=M[i];
+   if(e===0||e===4){SV.bas(D,T,c[0]-(e?5:0),.34,h*1.5);SV.tum(D,T,e?.18:.26);}if(e===2||e===6){c.slice(1).forEach(k=>SV.o(D,T,"square",scHz(k),.026,.004,h*.5));SV.ting(D,T,.17,e===6);}
+   if(e%2)SV.shk(D,T,.055);if(e===0)SV.ching(D,T,.12);if(e===4)SV.chap(D,T,.1);if(e===3||e===7)SV.ting(D,T,.1,1);
+   if(m){const l=h*(M[i+1]?.9:1.8);if(p==="A"&&r===0)SV.plk(D,T,m,.3,.5);else SV.reed(D,T,m,.075,l);SV.mal(D,T,m+(p==="B"?0:12),p==="B"?.13:.07);}
+   if(b%4===3&&e===5)[0,4,7,12].forEach((k,j)=>SV.bell(D,T+j*h*.4,c[1]+24+k,.03)); /* jars */
+   if(b===7&&e===4)[0,.5,1,1.5].forEach(d=>SV.tum(D,T+d*h,.14+d*.05));if(p==="B"&&b===3&&e===2)gmVoice(D,T,86,.045,h*4,81);}}};
+/* the band of her bouts */
+const GM_F=[[69,0,72,76,0,75,76,0, 81,0,79,76,72,0,76,0, 77,0,76,72,69,0,72,0, 71,0,68,71,76,0,0,0, 69,0,72,76,0,75,76,0, 79,0,76,79,84,0,81,79, 77,76,74,72,74,0,77,0, 76,0,75,76,0,80,76,0],
+ [81,0,0,0,79,0,76,0, 74,0,76,0,0,0,0,0, 72,0,74,0,76,0,79,0, 76,0,0,0,0,0,0,0, 81,0,0,83,84,0,83,81, 79,0,81,0,76,0,0,0, 74,0,72,0,71,0,74,0, 76,0,0,0,76,79,81,83]],GM_FC=["Am","Am","F","E","Am","C","Dm","E"];
+FM.ghost={r:[126,160],v:.8,f(n,e,b,t,h,H,D){const P=(b>>3)%3===2?1:0,c=GM_CH[GM_FC[b%8]],m=GM_F[P][n%64];
+  if(e===0||e===3||e===6)SV.kick(D,t,e?.4:.56);if(e===2||e===6){SV.clap(D,t,.17);SV.n(D,t,"bandpass",1500,.8,.2,.1);}if(fmIn([1,4,7],e)||H>1&&e===5)SV.tum(D,t,e===4?.34:.22);if(e%2)SV.ting(D,t,.13,e===7);SV.shk(D,t,.05);if(e===0&&b%2===0)SV.ching(D,t,.12);
+  [0,.5].forEach((d,i)=>{const T=t+d*h,k=c[0]-(c[0]>43?12:0);SV.o(D,T,"sawtooth",scHz(k+(e===7&&i?1:0)),i||e%2?.08:.13,.003,h*.42);SV.o(D,T,"triangle",scHz(k),.16,.003,h*.45);});
+  if(e===0)[c[1]+12,c[2]+12].forEach(k=>SV.o(D,t,"square",scHz(k),.02,.02,h*6.5));
+  if(m){const l=h*(GM_F[P][n%64+1]?1:2);if(P){if(!AU.samp("p"+m,t,{peak:1,dur:l*1.1,bus:D}))SV.reed(D,t,m,.13,l);}else{SV.mal(D,t,m,.24);SV.o(D,t,"square",scHz(m),.05,.004,h*.8);if(H>1){SV.mal(D,t+h/2,m,.12);SV.mal(D,t,m+12,.1);}}}
+  if(b%8===7&&e===4)gmVoice(D,t,88,.06,h*4,76);if(b%4===3&&e===7)SV.n(D,t,"bandpass",2600,.7,.3,.16,500); /* a banana leaf cracks */
+  if(b%8===3&&e>3||b%8===7&&e>5)[0,.5].forEach(d=>SV.tum(D,t+d*h,.16+e*.025));}};
+{const _k=fmKit;fmKit=function(U){const b=U&&U.b||{},o=U&&U.F&&U.F.B&&U.F.B.f||(typeof G!=="undefined"&&G&&G.F[b.b])||{};return b.dream&&o.grp==="ghost"&&b.tier!=="mpduel"||b.tier==="gnight"?"ghost":_k.apply(this,arguments);};}
+{const _p=AU.playStep;AU.playStep=function(s,t,spb){const K=GM[this.mode];if(!K||!K.f)return _p.apply(this,arguments);if(GM.c!==this.ctx||GM.k!==this.mode){GM.k=this.mode;GM.n=0;if(GM.g)try{GM.g.disconnect();}catch(e){}GM.c=this.ctx;GM.g=this.ctx.createGain();GM.g.gain.value=K.v;GM.g.connect(this.music);}try{K.f(GM.n++,t,spb,GM.g);}catch(e){console.warn("ghost tune",e);}};
+ const _s=AU.startMusic;AU.startMusic=function(mode){const r=_s.apply(this,arguments),K=GM[mode];try{if(K&&K.f&&this.ctx){this.tempo=K.bpm;if(this.music)this.music.gain.setTargetAtTime(.34,this.ctx.currentTime,.25);}else GM.k=null;}catch(e){}return r;};
+ const _t=AU.setTempo;AU.setTempo=function(b){if(GM[this.mode]&&GM[this.mode].f)return;return _t.apply(this,arguments);};}
+/* her page and the market bring their tune with them and give the camp its own back */
+function gmSync(){try{if(!AU.ctx||typeof UI==="undefined"||!UI||UI.fight||UI.scene)return;const m=UI.modal&&UI.modal.type,want=m==="ghmkt"?"gnmarket":m==="ghshrine"||m==="tanifit"?"gntable":null,on=GM[AU.mode]&&GM[AU.mode].f?AU.mode:null;
+  if(want&&want!==AU.mode&&typeof SETTINGS!=="undefined"&&SETTINGS.music)AU.startMusic(want);else if(!want&&on)AU.startMusic("hub");}catch(e){}}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);gmSync();return r;};}
+
+/* ================= v1.91.634 (Man, 3 Jan 2027: "bring the ghost side into today's look, make it fun") =================
+   Her table, her shrine and the 3 a.m. market were lists of text in boxes. Now she sits behind the table herself: what is given lands on a plate in front of her and she answers with her face ·
+   her numbers are five short columns and her moves a board of nine · Kru Daeng's notebook is a wall of ghosts that stay black until they have been met · the market is a street,
+   and a ghost who made its peace stands at its own stall. No price, effect, level or line of hers is changed. */
+const GX_D={tom:"体力 +12",red:"力量 +9%",jas:"闪避 +4%",silk:"命中 +5%",boba:"气力恢复快",fry:"力量 +16% 闪避 −3%",dew:"防住鬼的把戏",lotus:"体力 +20 恢复快",moon:"EXP ×2",fire:"鬼失误 +6%",pest:"力量 +15%",shoe:"闪避 +5% 恢复快",herb:"命中 +7%",seed:"永久变强",sleep:"全馆疲劳 −12",dream:"全馆士气 +5"};
+const GX_POKE=[["戳我干吗，我又不是沙袋","angry"],["嘻嘻，好痒","smile"],["盯着我看太久，小心梦见我","angry_smile"],["……我脸上有东西吗","shy"],["这片芭蕉叶可是我自己挑的","smile"],["再来一下，我今晚就进你的梦","scary"]];
+const gxImg=m=>{const F=TANI_FITS[taniFit()];return ASSET+(taniFit()==="base"?"npc_tani_"+m:F.pic)+".webp";};
+const gxFly=()=>`<i class="gx-ff" aria-hidden="true">${Array.from({length:7},(_,i)=>`<b style="--i:${i}"></b>`).join("")}</i>`;
+const gxSpr=(k,s,sil)=>`<canvas width="256" height="256" data-gh="${k}"${sil?' data-sil="1"':""} style="width:${s}px;height:${s}px" aria-hidden="true"></canvas>`;
+/* her, half-length, with a face for the moment */
+function gxTani(mood,say,x){const P=UI.gxP;if(P&&performance.now()<P.to){mood=P.m;say=P.t||say;}return `<button class="gx-her${P&&P.hop&&performance.now()<P.to?" hop":""}" data-act="gxpoke" aria-label="芭蕉娘娘"><span style="--cx:${taniFit()==="base"?50:taniFit()==="xmas"?58:52}%"><img src="${gxImg(mood)}" alt=""></span></button><p class="gx-say"><span>${say}</span></p>${x||""}`;}
+const gxPose=(m,t,ms,hop)=>{const P=UI.gxP={m,t,to:performance.now()+(ms||2600),hop};setTimeout(()=>{if(UI.gxP===P&&UI.modal&&/^gh(shrine|mkt)$/.test(UI.modal.type)){UI.gxP=null;render();}},(ms||2600)+40);};
+const gxTile=(act,k,n,d,foot,o={})=>`<button class="gx-it${o.c?" "+o.c:""}" data-act="${act}" data-v="${k}" ${o.no?"disabled":""} aria-label="${n}">${o.tag||""}<i class="gx-ic">${PIC("gn_"+k)}</i><b>${n}</b><small>${d}</small><em>${foot}</em></button>`;
+const gxSh=n=>`<span class="gx-sh">${PIC("gn_shell")}${n}</span>`;
+
+/* ---------- her table, later her shrine ---------- */
+GHX.ghShrineHTML=function(){const {gnSt,gnLv,ghSlv,gnStats,GN_OFF,GN_AUTO,GH_TREE,GN_COL,GN_REL,GN_BOOK,GN_KS,GN_SHOP,GH_NAME,GH_WANDER,GH_SLV,GN,GN_LV,GN_WISH,GN_IDLE,gnAsk,gnTb,gnTk,ghCap}=GHX;
+  const S=gnSt(G),t=UI.gnTab||"o",[l,x,n]=gnLv(G),lv=ghSlv(G),w=gameWeek(G),wk=S.nw==null?null:Math.max(1,S.nw-w),sulk=S.sulk===1,wn=gnAsk(S),used=S.mindW===w,hb=S.giftW!==w&&!sulk&&(S.tb||0)<ghCap(G);
+  const say=sulk?"……（背过身去）":wn?GN_WISH[wn][0]:GN_IDLE[w%GN_IDLE.length],mood=sulk?"angry":wn?"shy":S.pl.length>=3?"smile":["smile","neutral","angry_smile"][w%3];
+  const pl=[0,1,2].map(i=>{const k=S.pl[i];return `<i class="gx-pl${k?"":" no"}" data-i="${i}">${k?PIC("gn_"+k):""}</i>`;}).join("");
+  const st=`<div class="gx-st${lv?" shr":""}">${gxFly()}<h2>${lv?"芭蕉娘娘的神龛":"芭蕉丛边的小桌"}</h2>${gxTani(mood,say,`<button class="btn sm gx-mind ${used||sulk?"":"gold"}" data-act="gnmind" ${used||sulk?"disabled":""}>${used?"聊过了":"心灵相通"}</button>`)}
+    <div class="gx-tb"><span>${pl}</span></div>${taniOwn().length>1?`<button class="gx-fit" data-act="tfopen">换装</button>`:""}</div>
+   <div class="gx-in"><span class="gx-lv"><b>Lv.${l}</b><i class="s2bar"><s style="width:${l>=GN_LV?100:Math.round(x/n*100)}%"></s></i></span><span>♥ <b>${S.tb||0}</b></span><span class="bun">功德 <b>${S.merit}</b></span>${gxSh(S.sh)}</div>`;
+  const tabs=s2Tabs([["o","供奉"],["s","本领"],["b","鬼怪簿"]],t,"gntab");let b="";
+  if(t==="o"){const kn=S.wd!=null||S.kn[S.nk]||S.om&&S.om[S.nk],nm=S.wd!=null?GH_WANDER[S.wd][1]:kn?GH_NAME[S.nk]:"会是谁呢……";
+    b=`${sulk?`<p class="gx-nt bad"><span>芭蕉娘娘在闹别扭，先把功德攒到 <b>45</b> 吧</span></p>`:wk==null?"":`<div class="gx-nt">${gxSpr(S.nk||"krasue",62,!kn)}<span><small>下一次鬼夜</small><b>${nm}</b></span><em><b>${wk}</b><small>周</small></em></div>`}
+     <div class="gx-g">${Object.keys(GN_OFF).filter(k=>!GN_OFF[k].s||S.it[k]||S.pl.includes(k)).map(k=>{const o=GN_OFF[k],h=S.it[k]||0,on=S.pl.includes(k),want=wn===k&&!on,no=on||S.pl.length>=3&&wn!==k||(o.s?!h:G.cash<o.c);
+       return gxTile("gnoff",k,o.n,GX_D[k]||o.d,on?"已摆上":o.s?`持有 ${h}`:fmt(o.c),{no,c:(on?"on":"")+(want?" want":""),tag:want?`<u class="gx-hr">想要</u>`:hb&&!no&&gnTb(k)>0?`<u class="gx-hr">♥+${gnTb(k)}</u>`:""});}).join("")}</div>`;}
+  else if(t==="s"){const a=gnStats(G)||{},T=gnTk(G),nx=GH_SLV[lv+1],A=[["拳",a.punch||0],["腿",a.kick||0],["膝肘",((a.knee||0)+(a.elbow||0))/2],["防守",((a.guard||0)+(a.counter||0))/2],["韧性",((a.stamina||0)+(a.dur||0))/2]],nxm=GN_AUTO.find(([k])=>!T[k]),pk=UI.gxM||(nxm&&nxm[0])||"leaf1",pm=GH_TREE.find(q=>q.k===pk),pl=(GN_AUTO.find(q=>q[0]===pk)||[])[1];
+    b=`<div class="gx-col">${A.map(([k,v])=>`<span><b class="num">${v.toFixed(1)}</b><i><s style="height:${Math.min(100,v*5)}%"></s></i><small>${k.replace("/","/<wbr>")}</small></span>`).join("")}</div>
+     ${lv?`<div class="gx-up"><img src="${ASSET}camp/shrine_tanee.webp" alt=""><span><b>神龛 Lv.${lv}</b>${cuPips(lv,5)}</span>${nx?`<button class="btn sm gold" data-act="ghslvup" ${G.cash<nx.c?"disabled":""}>升级 ${fmt(nx.c)}</button>`:`<em>满级</em>`}</div>`:""}
+     <div class="gx-mv">${[["芭蕉树","seed"],["露水","dew"],["驱鬼","sleep"]].map(([h,ic])=>`<h4><i>${PIC("gn_"+ic)}</i>${h}</h4>`).join("")}${[1,2,3].map(r=>["leaf","dew","ex"].map(c=>{const k=c+r,m=GH_TREE.find(q=>q.k===k),at=GN_AUTO.find(q=>q[0]===k)[1],on=!!T[k];return `<button class="${on?"on":""}${pk===k?" sel":""}" data-act="gxmove" data-v="${k}" aria-pressed="${pk===k}"><b>${m.n}</b><small>${on?"已获得":`Lv.${at}`}</small></button>`;}).join("")).join("")}</div>
+     <p class="gx-ln"><b>${pm.n}</b>${T[pk]?"":` <em>Lv.${pl}</em>`}<br>${pm.d}</p>`;}
+  else{const bs=!!S.bw,C=["tani",...GN_KS,"boss"],sel=UI.gxB||"tani",seen=k=>k==="tani"||k==="boss"&&(S.bn||0)>0||!!(S.kn[k]||S.om&&S.om[k]),col=[...GN_COL,...Object.keys(GN_REL)],have=col.filter(k=>S.it[k]).length,c=UI.gxC&&S.it[UI.gxC]?UI.gxC:null;
+    b=`<div class="gx-bk">${C.map(k=>{const on=seen(k),w3=Math.min(3,S.kn[k]||0);return `<button class="${on?"":"no"}${sel===k&&!c?" sel":""}${S.fr[k]?" fr":""}" data-act="gxbook" data-v="${k}" aria-pressed="${sel===k}">${k==="tani"?`<img src="${ASSET}${TANI_FITS[taniFit()].face}.webp" alt="">`:gxSpr(k==="boss"?"boss_"+["krahang","mabong","krasue","phiphong"][(S.bn||0)%4]:k,82,!on)}<b>${k==="boss"?on?"大家伙":"???":on?GH_NAME[k]:"???"}</b><small>${k==="tani"?"地主神":k==="boss"?`击倒 ${S.bw||0}`:S.fr[k]?"已成朋友":cuPips(w3,3)}</small></button>`;}).join("")}</div>
+     <div class="gx-ln">${c?`<b>${GN_SHOP[c]?GN_SHOP[c].n:GN_REL[c]}</b><br>${GN_SHOP[c]?GN_SHOP[c].d:"从出夏节之夜的大家伙那里获得"}`:sel==="boss"?"<b>出夏节之夜的大家伙</b><br>每年来挑战一次，有两种把戏，每回合轮换":!seen(sel)?"<b>???</b><br>还没遇到过":`<b>${GH_NAME[sel]}</b><br>${GN_BOOK[sel][0]}<br><span>${GN_BOOK[sel][1]}</span>${S.kn[sel]&&GN[sel]?`<br><em>${GN[sel].tip}</em>`:""}`}</div>
+     <h3 class="gx-h">收藏品 ${have}/${col.length}</h3><div class="gx-cl">${col.map(k=>`<button class="${S.it[k]?"":"no"}${c===k?" sel":""}" data-act="gxcol" data-v="${k}" ${S.it[k]?"":"disabled"} aria-label="${S.it[k]?GN_SHOP[k]?GN_SHOP[k].n:GN_REL[k]:"还没有"}">${PIC("gn_"+k)}</button>`).join("")}</div>`;}
+  return `<div class="gx">${st}${tabs}${b}</div>`;};
+
+/* ---------- the 3 a.m. market ---------- */
+XMODAL.ghmkt=()=>{const {gnSt,gnStock,gnCost,GN_OFF,GN_SHOP,GN_KS,GH_NAME,GN_HI}=GHX,S=gnSt(G),L=gnStock(S),fr=GN_KS.filter(k=>S.fr[k]);
+  const sec=[["o","供品",L.filter(k=>GN_OFF[k]||k==="seed")],["u","带回拳馆",L.filter(k=>GN_SHOP[k]&&GN_SHOP[k].use)],["c","收藏品",L.filter(k=>GN_SHOP[k]&&GN_SHOP[k].col)]].filter(q=>q[2].length),cur=sec.find(q=>q[0]===UI.gxMk)||sec[0]||["o","",[]];
+  return {foot:false,body:`<div class="gx gx-m"><div class="gx-st mk">${gxFly()}<h2>凌晨三点的鬼市</h2><span class="gx-bal">${gxSh(S.sh)}</span>${gxTani("smile",UI.gnSay||GN_HI[(S.haunts||0)%GN_HI.length])}<div class="gx-sell">${fr.map(k=>`<span>${gxSpr(k,74)}<small>${GH_NAME[k]}</small></span>`).join("")}</div></div>
+   ${sec.length>1?s2Tabs(sec.map(([k,t,A])=>[k,`${t} ${A.length}`]),cur[0],"gxmk"):""}
+   <div class="gx-g">${cur[2].map(k=>{const o=GN_OFF[k]||GN_SHOP[k],c=gnCost(S,k),h=S.it[k]||0;return gxTile("gnbuy",k,o.n,GX_D[k]||o.d,gxSh(c),{no:S.sh<c,c:S.sh<c?"":"can",tag:h&&!o.col?`<u class="gx-hv">持有 ${h}</u>`:""});}).join("")||`<p class="meta">今晚的货都卖光了</p>`}</div>
+   <button class="btn primary gnbye" data-act="gnbye">鸡叫了，回去睡觉</button></div>`};};
+
+/* ---------- what answers a tap ---------- */
+function gxThrow(sel,to){const a=document.querySelector(sel);if(!a||JUICE_RM())return ()=>{};const r=a.getBoundingClientRect(),h=a.innerHTML;return ()=>{const q=document.querySelector(to);if(!q)return;const z=q.getBoundingClientRect(),e=document.createElement("i");e.className="gx-fl";e.innerHTML=h;e.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;document.body.appendChild(e);q.classList.add("wait");
+  const dx=z.left+z.width/2-r.left-r.width/2,dy=z.top+z.height/2-r.top-r.height/2;const an=e.animate([{transform:"none"},{transform:`translate(${dx*.5}px,${Math.min(dy*.5,0)-46}px) scale(1.25) rotate(-14deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.9)`}],{duration:430,easing:"cubic-bezier(.3,.1,.5,1)"});an.onfinish=an.oncancel=()=>{e.remove();q.classList.remove("wait");q.classList.add("land");try{AU.sfx("whthud");}catch(x){}};};}
+Object.assign(ACT,{gxpoke:()=>{const i=UI.gxPk=((UI.gxPk??-1)+1)%GX_POKE.length,S=GHX.gnSt(G);if(S.sulk===1)return;try{AU.sfx("choose");}catch(e){}gxPose(GX_POKE[i][1],GX_POKE[i][0],2200,1);render();},
+ gxmove:d=>{UI.gxM=d.v;AU.sfx("ui");render();},gxbook:d=>{UI.gxB=d.v;UI.gxC=null;AU.sfx("ui");render();},gxcol:d=>{UI.gxC=UI.gxC===d.v?null:d.v;AU.sfx("ui");render();},gxmk:d=>{UI.gxMk=d.v;AU.sfx("ui");render();}});
+{const o=ACT.gnoff;ACT.gnoff=d=>{const S=GHX.gnSt(G),n=S.pl.length,tb=S.tb||0,wish=GHX.gnAsk(S)===d.v,fly=gxThrow(`.gx-it[data-v="${d.v}"] .gx-ic`,`.gx-pl[data-i="${Math.min(n,2)}"]`),say=[],_t=toast;
+   toast=function(x){const m=/“([\s\S]+?)”/.exec(String(x));if(m)say.push(m[1]);else _t.apply(this,arguments);};try{o(d);}finally{toast=_t;} /* she says it herself now, no note on top of her face */
+   if(S.pl.length===n&&!wish)return;
+   gxPose(wish?"shy":"smile",say[say.length-1]||["谢谢，等你睡着了我再吃","就放那儿，我伸手正好够得到","嗯……挺会挑的嘛"][n%3],3200,1);render();fly();
+   const up=(S.tb||0)-tb;if(up>0&&!JUICE_RM()){const h=document.querySelector(".gx-her");if(h){const e=document.createElement("b");e.className="gx-hp";e.textContent=`♥ +${up}`;h.parentElement.appendChild(e);setTimeout(()=>e.remove(),1400);}}};
+ const b=ACT.gnbuy;ACT.gnbuy=d=>{const S=GHX.gnSt(G),s=S.sh,fly=gxThrow(`.gx-it[data-v="${d.v}"] .gx-ic`,".gx-her");b(d);if(S.sh<s){gxPose("angry_smile",UI.gnSay,3000,1);render();fly();}};}
+{const t=ACT.gntab;ACT.gntab=d=>{UI.gxC=null;t(d);};}
+/* the small ghosts: sprites that are in nobody's camp */
+const gxFoe=k=>({id:"gx_"+k,sprite:k,kind:k.replace("boss_",""),camp:"quest",grp:"ghost"});
+{const _m=mountCanvases;mountCanvases=function(){const r=_m.apply(this,arguments),L=document.querySelectorAll("canvas[data-gh]");if(!L.length)return r;L.forEach((cv,i)=>{const x=cv.getContext("2d"),f=gxFoe(cv.dataset.gh);LOOPS.add(t=>{if(!cv.isConnected)return;const s=sheetFor(f);if(!s||s.complete===false||!(s.width||s.naturalWidth))return;x.clearRect(0,0,256,256);const T=t+i*640,row=Math.floor(T/2400)%4===3?"guard":"idle";drawFrame(x,s,ROW[row],Math.floor(T/(row==="idle"?260:150))%4,128,250,250,false);
+   if(cv.dataset.sil){x.save();x.globalCompositeOperation="source-in";x.fillStyle="#0b1712";x.fillRect(0,0,256,256);x.restore();}});});startLoops();return r;};}
+
+/* ================= v1.91.634 (Man, 2–3 Jan 2027) =================
+   "add more rewards and promote PvP" · "the special modes could give camp decorations too" · "the ranking page should show each player's team in their latest outfits, laid out cool and beautiful"
+   Four decor sets, one a mode, all won and none sold for baht: Shadow Battles (mpv), Grandpa's dream stairs (mdr), the tag-team boss (mrd), the masters league (mlg).
+   Shadow Battles get a third tab: prizes for wins that add up, and a chest a week by rank. The ranking is a podium with the real teams on it. */
+const MD_PFX={bags:"bag_",gate:"gate_",vehicle:"car_",ring:"ring_"},MD_C={bags:"沙袋",gate:"入口大门",vehicle:"拳馆的车",ring:"拳台"};
+/* [mode, slot, name, stars, colour, how] */
+const MD_L=[["mpv","bags","影之沙袋","R","black","影子对战：3胜"],["mpv","gate","影焰门","SR","purple","影子对战：20胜"],["mpv","vehicle","影之厢车","SR","black","在战章商店兑换"],["mpv","ring","影之拳台","SSR","black","影子对战：50胜"],
+ ["mdr","bags","眠星沙袋","R","purple","梦之阶：通过第10层"],["mdr","gate","梦之阶门","SR","gold","梦之阶：通过第30层"],["mdr","vehicle","星云双排车","SR","purple","在星币商店兑换"],
+ ["mrd","bags","夜叉面沙袋","R","red","组队头目战：击倒头目3次"],["mrd","gate","守馆夜叉门","SR","green","组队头目战：击倒头目10次"],["mrd","vehicle","战鼓皮卡","SR","green","在星币商店兑换"],
+ ["mlg","bags","仙鹤沙袋","R","white","高手联赛：一年内12颗星"],["mlg","gate","翡翠月门","SR","white","高手联赛：一年内24颗星"],["mlg","vehicle","翡翠高手厢车","SR","green","在星币商店兑换"]];
+for(const [md,slot,name,r,col,xq] of MD_L){CAMP_DECOR[slot].items[md]={name,r,md,xq};DECOR_COL[slot]=Object.assign(DECOR_COL[slot]||{},{[md]:col});if(typeof CA_HD!=="undefined"){CA_HD[MD_PFX[slot]+md]=slot==="bags"?15:10;if(slot==="ring"){CA_HD["yard_"+md]=10;CA_RING_YARD[md]=md;}}}
+const mdImg=(slot,md)=>`${ASSET}camp/${MD_PFX[slot]}${md}.webp`,mdPic=(slot,md,c)=>`<img class="md-i md-${slot}${c?" "+c:""}" src="${mdImg(slot,md)}" alt="" draggable="false">`,mdN=(slot,md)=>CAMP_DECOR[slot].items[md].name;
+const mdGive=(slot,md)=>xUnlockDec(slot,md),mdUse=(slot,md)=>{G.decor=G.decor||{};G.decor[slot]=md;save();},mdOn=(slot,md)=>!!(G.decor&&G.decor[slot]===md);
+/* what the three other modes owe by now; an old save gets what it has already earned */
+const MD_AUTO=[["mdr","bags",G=>((G.dstair||{}).best||0)>=10],["mdr","gate",G=>((G.dstair||{}).best||0)>=30],["mrd","bags",G=>((G.raid||{}).clears||0)>=3],["mrd","gate",G=>((G.raid||{}).clears||0)>=10],
+ ["mlg","bags",G=>G.ladder&&G.ladder.m&&ladStars(G.ladder.m)>=12],["mlg","gate",G=>G.ladder&&G.ladder.m&&ladStars(G.ladder.m)>=24]];
+function mdCheck(G){if(!G||G.casual||G.trial||!upgOn())return;for(const [md,slot,ok] of MD_AUTO)if(!decorOwned(G,slot,md)&&ok(G)){mdGive(slot,md);(G.mdNew=G.mdNew||[]).push([slot,md]);evTrackMd("mode_decor",{k:md,slot});}}
+function evTrackMd(e,o){try{window.MTM_STATS&&MTM_STATS.track(e,Object.assign({week:G.week,season:G.season||1},o));}catch(x){}}
+{const _r=render;render=function(){try{if(typeof G!=="undefined"&&G&&G.F&&!UI.modal&&!UI.scene&&!UI.fight&&!UI.title&&!UI.ending&&!UI.montage&&!UI.creator&&UI.tab==="fights"){mdCheck(G);if(G.mdNew&&G.mdNew.length)UI.modal={type:"mdwon",d:G.mdNew.shift()};}}catch(e){console.warn("mode decor",e);}return _r.apply(this,arguments);};}
+UPG_MODAL.mdwon=m=>{const [slot,md]=m.d;return `<div class="s2 s2won md-w"><div class="s2wp md-st">${mdPic(slot,md)}</div><h2>获得${mdN(slot,md)}!</h2><p class="meta">拳馆装饰 · ${MD_C[slot]}</p></div><div class="mfoot"><button class="btn" data-act="closeModal">先收着</button><button class="btn gold" data-act="mduse" data-v="${slot}:${md}">立即使用</button></div>`;};
+ACT.mduse=d=>{const [slot,md]=d.v.split(":");if(!decorOwned(G,slot,md))return;mdUse(slot,md);AU.sfx("wear");toast(`${mdN(slot,md)} · 已用在拳馆`);const m=UI.modal;if(m&&m.type==="pvp")render();else if(m&&m.type==="s2won")ACT.s2back({v:m.c});else if(m&&m.type==="shop")render();else ACT.closeModal();};
+
+/* ---------- the shops ---------- */
+Object.assign(PIC_G,{
+ "sp_cardr":["...kkkkkkkkkkkkk....","..kBBBBBBBBBBBBBk...","..kBbbbbbbbbbbbnk...","..kBbWWWWWWWWWbnk...","..kBbWwwwwwwwWbnk...","..kBbWwwkkkwwWbnk...","..kBbWwkBBBkwWbnk...","..kBbWwkBbBkwWbnk...","..kBbWwwkkkwwWbnk...","..kBbWwkBBBkwWbnk...","..kBbWkBbbbBkWbnk...","..kBbWkBbbbBkWbnk...","..kBbWWWWWWWWWbnk...","..kBbbbbbbbbbbbnk...","..kBbbbbGGGbbbbnk...","..kBbbbbGgGbbbbnk...","..kBbbbbGGGbbbbnk...","..kBbbbbbbbbbbbnk...","..knnnnnnnnnnnnnk...","...kkkkkkkkkkkkk...."],
+ "sp_cardsr":["...kkkkkkkkkkkkk....","..kPPPPPPPPPPPPPk.G.","..kPppppppppppppkGwG","..kPpGGGGGGGGGppk.G.","..kPpGwwwwwwwGppk...","..kPpGwwkkkwwGppk...","..kPpGwkPPPkwGppk...","..kPpGwkPpPkwGppk...","..kPpGwwkkkwwGppk...","..kPpGwkPPPkwGppk...","..kPpGkPpppPkGppk...","..kPpGkPpppPkGppk...","..kPpGGGGGGGGGppk...","..kPppppppppppppk...","..kPGGGpGGGpGGGpk...","..kPGgGpGgGpGgGpk...","G.kPGGGpGGGpGGGpk...","wGkPppppppppppppk...","G.kPPPPPPPPPPPPPk...","...kkkkkkkkkkkkk...."]});
+const mdShop=(id,slot,md,cost)=>({id,n:mdN(slot,md),d:`拳馆装饰 · ${MD_C[slot]}`,cost,once:1,dec:[slot,md],give:G=>{(G.shopOwn=G.shopOwn||{})[id]=1;mdGive(slot,md);}});
+const mdCard=(id,r,cost,month)=>({id,n:`卡片 ${r}`,d:`获得 ${r} 卡1张`,cost,month,card:r,give:G=>{UI.s2card=dailyCard(G,r);}});
+SHOP_ITEMS.pvp.splice(2,0,mdShop("pv_car","vehicle","mpv",300),mdCard("pv_sr","SR",200,1),mdCard("pv_r","R",60,3));
+SHOP_ITEMS.tower.splice(2,0,mdShop("tw_cdr","vehicle","mdr",260),mdShop("tw_crd","vehicle","mrd",260),mdShop("tw_clg","vehicle","mlg",260));
+
+/* ---------- Shadow Battles: what wins add up to ---------- */
+const PV_TR=[[3,{dec:["bags","mpv"]}],[10,{dust:60,mark:50}],[20,{dec:["gate","mpv"]}],[35,{card:"SR",mark:40}],[50,{dec:["ring","mpv"]}]],PV_LOOP=20,PV_RANK=[[1,120,"1"],[3,80,"2–3"],[10,50,"4–10"],[1e9,25,"11+"]],PV_WKN=3;
+const pvWk=()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate();};
+function pvG(G){const P=pvpS(G);if(P.tw==null)P.tw=P.w||0;P.tg=P.tg||{};if(P.wk!==pvWk()){P.wk=pvWk();P.wf=0;P.wc=0;}return P;}
+const pvLoopN=P=>Math.max(0,Math.floor((P.tw-50)/PV_LOOP));/* after the last prize a smaller one every twenty wins */
+const pvReady=G=>{const P=pvG(G);return PV_TR.some(([n])=>P.tw>=n&&!P.tg[n])||pvLoopN(P)>(P.tl||0)||P.wf>=PV_WKN&&!P.wc;};
+{const _d=pvpDone;pvpDone=function(G,o,res){const P=pvG(G);P.wf++;if(res.win)P.tw++;return _d.apply(this,arguments);};}
+function pvPay(R){const got=[];if(R.dec){mdGive(...R.dec);got.push({t:mdN(...R.dec),h:mdPic(...R.dec),dec:R.dec});}if(R.mark){shopGain(G,"pvp",R.mark);got.push({t:`战章 +${R.mark}`,h:s2Pic("sp_mark","big")});}if(R.dust){G.dust=(G.dust||0)+R.dust;got.push({t:`星屑 +${R.dust}`,h:s2Pic("sp_dust","big")});}
+  if(R.card){const c=dailyCard(G,R.card);if(c)got.push({t:CARDS[c.id].t||`卡片 ${R.card}`,h:pvCardPic(c.id),s:c.isNew?"新卡！":"重复的卡"});}return got;}
+const pvCardPic=id=>{const C=CARDS[id];return C?`<span class="md-cd"><span class="ccard pxc" data-rarity="${C.r}" style="--rc:${CARD_R[C.r].c}">${cardArtHTML(C)}<i class="rr">${C.r}</i><b class="md-cn">${C.t||""}</b></span></span>`:"";};
+const pvRankOf=()=>{const D=UI.pvpTop;return D&&!D.err&&D.me?D.me.rank:null;},pvRankPay=r=>PV_RANK.find(([n])=>(r||1e9)<=n)[1];
+function pvGiftHTML(P){const nx=PV_TR.find(([n])=>P.tw<n),lp=pvLoopN(P),lr=lp>(P.tl||0),last=50+(P.tl||0)*PV_LOOP,to=nx?nx[0]:last+PV_LOOP,fr=nx?(PV_TR[PV_TR.indexOf(nx)-1]||[0])[0]:last,rk=pvRankOf(),wr=P.wf>=PV_WKN&&!P.wc;
+  const pic=R=>R.dec?mdPic(...R.dec):R.card?s2Pic("sp_cardsr","big"):`<span class="pvg-2">${s2Pic("sp_dust","mid")}${s2Pic("sp_mark","mid")}</span>`,nm=R=>R.dec?mdN(...R.dec):R.card?`卡片 ${R.card} + 战章 ${R.mark}`:`星屑 ${R.dust} + 战章 ${R.mark}`;
+  return `<div class="pvg-h"><b>${P.tw}</b><span>累计胜场<u class="s2bar"><s style="width:${Math.max(0,Math.min(100,Math.round((P.tw-fr)/(to-fr)*100)))}%"></s></u><small>${P.tw>=to?"有奖品待领取":`再赢 ${to-P.tw} 场可得下一件奖品`}</small></span></div>
+   <div class="pvg-g">${PV_TR.map(([n,R])=>{const ok=P.tw>=n,g=P.tg[n];return `<button class="${g?"got":ok?"can":""}" data-act="pvgift" data-v="${n}" ${ok&&!g?"":"disabled"}><i>胜 ${n}</i><span>${pic(R)}</span><b>${nm(R)}</b><em>${g?"已收下":ok?"领取":`${P.tw}/${n}`}</em></button>`;}).join("")}
+    <button class="${lr?"can":""}" data-act="pvgift" data-v="loop" ${lr?"":"disabled"}><i>每 ${PV_LOOP}</i><span>${s2Pic("sp_cardr","big")}</span><b>R卡 + 战章40</b><em>${lr?"领取":P.tw<50?"50胜之后":`${P.tw}/${last+PV_LOOP}`}</em></button></div>
+   <div class="pvg-w${wr?" can":""}"><div><b>每周排名宝箱</b><small>${P.wc?"已领取 · 周一有新宝箱":P.wf>=PV_WKN?rk?`目前排名 ${rk}`:"可以打开了":`再打 ${PV_WKN-P.wf} 场，本周内即可打开`}</small></div><div class="pvg-r">${PV_RANK.map(([n,v,t],i)=>`<span class="r${i+1}${rk&&pvRankPay(rk)===v?" me":""}"><small>排名 ${t}</small><b>${s2Pic("sp_mark")}${v}</b></span>`).join("")}</div>${P.wc?"":`<button class="btn ${wr?"gold":""}" data-act="pvgift" data-v="week" ${wr?"":"disabled"}>${s2Pic(wr?"sp_chestx":"sp_chest")}${wr?`打开宝箱 +${pvRankPay(rk)}`:"打开宝箱"}</button>`}</div>`;}
+UPG_MODAL.pvgot=m=>`<div class="s2 s2won md-w"><div class="s2wp${m.got[0].dec?" md-st":""}">${m.got.map(x=>x.h).join("")}</div><h2>${m.got.map(x=>esc(x.t)).join(" · ")}</h2>${m.got.some(x=>x.s)?`<p class="meta">${m.got.filter(x=>x.s).map(x=>x.s).join("")}</p>`:m.got[0].dec?`<p class="meta">拳馆装饰 · ${MD_C[m.got[0].dec[0]]}</p>`:""}</div><div class="mfoot"><button class="btn${m.got[0].dec?"":" gold"}" data-act="pvpopen" data-v="gift">${m.got[0].dec?"先收着":"太好了"}</button>${m.got[0].dec?`<button class="btn gold" data-act="pvuse" data-v="${m.got[0].dec.join(":")}">立即使用</button>`:""}</div>`;
+Object.assign(ACT,{pvgift:d=>{const P=pvG(G);let R=null;if(d.v==="week"){if(P.wf<PV_WKN||P.wc)return;P.wc=1;R={mark:pvRankPay(pvRankOf())};}else if(d.v==="loop"){if(pvLoopN(P)<=(P.tl||0))return;P.tl=(P.tl||0)+1;R={card:"R",mark:40};}else{const T=PV_TR.find(x=>x[0]===+d.v);if(!T||P.tw<T[0]||P.tg[T[0]])return;P.tg[T[0]]=1;R=T[1];}
+   const got=pvPay(R);evTrackMd("pvp_gift",{k:d.v,wins:P.tw,rank:pvRankOf()});save();UI.modal={type:"pvgot",got};render();AU.sfx("level");if(typeof grConf==="function"&&!JUICE_RM())setTimeout(()=>{const e=document.querySelector(".s2wp");if(e){const r=e.getBoundingClientRect();grConf(r.left+r.width/2,r.top+r.height/2,34);}},120);},
+ pvuse:d=>{const [slot,md]=d.v.split(":");mdUse(slot,md);AU.sfx("wear");toast(`${mdN(slot,md)} · 已用在拳馆`);ACT.pvpopen({v:"gift"});}});
+
+/* ---------- the ranking: a podium with the teams on it ---------- */
+const PVT_ID=["kati","mali","rin","ploy","fah","pailin","baiyok","baibua","tabtim","alicia","chaba"];
+/* drawn from her own sheet in the outfit her camp gave her, whether or not she has joined this save */
+function pvFig(m,live,nm){const id=m&&m.id,ok=PVT_ID.includes(id);return `<canvas class="pvsp${ok?"":" sil"}" width="176" height="176" data-pvo="${ok?id:S2_SIL[hashStr(nm||"")%S2_SIL.length]}" data-fit="${ok?pvpOut(m.o):"base"}"${live&&ok?' data-live="1"':""} aria-hidden="true"></canvas>`;}
+{const _m=mountCanvases;mountCanvases=function(){const r=_m.apply(this,arguments);document.querySelectorAll("canvas[data-pvo]").forEach((cv,i)=>{const x=cv.getContext("2d"),f={id:"pvo_"+cv.dataset.pvo,canon:false,sprite:cv.dataset.pvo,pvo:cv.dataset.fit},live=cv.dataset.live,sil=cv.classList.contains("sil"),W=cv.width;let lt=-999;
+  LOOPS.add(t=>{if(!cv.isConnected)return;if(t-lt<(live?40:300))return;lt=t;const s=sheetFor(f);if(!s||s.complete===false||!(s.width||s.naturalWidth))return;const T=t+i*410;x.clearRect(0,0,W,W);x.imageSmoothingEnabled=true;drawFrame(x,s,ROW.guard,live?Math.floor(T/150)%4:0,W/2,W*.95,W*.95,false);if(sil){x.save();x.globalCompositeOperation="source-in";x.fillStyle="#0a0714";x.fillRect(0,0,W,W);x.restore();}});});return r;};}
+/* the strongest stands in the middle, in front */
+const pvTm=(x,live)=>{const T=(x.team&&x.team.length?x.team:[{},{},{}]).slice(0,3),o=T.length===3?[T[1],T[0],T[2]]:T;return `<span class="pvt-tm n${T.length}">${o.map((m,i)=>pvFig(m,live,x.name+i)).join("")}</span>`;};
+const PV_CROWN=`<i class="pvt-cr"><svg viewBox="0 0 11 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1a1026" d="M0 0h2v1h1v1h1V1h1V0h1v1h1v1h1V1h1V0h2v8H0z"/><path fill="#ffd34d" d="M1 1h1v1h1v1h1V2h1V1h1v1h1v1h1V2h1V1h1v5H1z"/><path fill="#fff2a8" d="M1 1h1v3H1zM5 1h1v2H5z"/><path fill="#e0455e" d="M3 4h1v1H3zM7 4h1v1H7z"/><path fill="#7fe0ff" d="M5 4h1v1H5z"/></svg></i>`;
+function pvTopHTML(){const D=UI.pvpTop,P=pvpS(G);if(!D)return `<div class="pvt-st ld"><p>正在召集各拳馆上台……</p></div>`;if(D.err)return `<div class="pvt-st ld"><p>无法加载排名，请再试一次</p></div>`;const mr=D.me&&D.me.rank,T=(D.top||[]).map((x,i)=>mr===i+1&&!(x.team&&x.team.length)?{...x,team:pvpTeam(G).map(f=>({id:f.id,o:f.outfit||"base",lv:f.lvl||1}))}:x);D.top=T;if(!T.length)return `<div class="pvt-st ld"><p>还没有拳馆上榜</p></div>`;
+  const me=D.me&&D.me.rank,pil=i=>{const x=T[i];return x?`<button class="pvt-c p${i+1}${me===i+1?" me":""}" data-act="pvteam" data-v="${i}" aria-label="排名 ${i+1} ${esc(x.name)}">${pvTm(x,1)}${i?"":PV_CROWN}<span class="pvt-pl"><i>${i+1}</i><b>${esc(x.name)}</b><em>${s2N(x.r)}</em></span></button>`:`<span class="pvt-c p${i+1}"></span>`;};
+  const up=me>1&&T[Math.min(me,T.length+1)-2],gap=up&&me<=T.length+1?Math.max(1,up.r-(D.me.r??P.r)+1):0;
+  return `<div class="pvt-st"><u class="pvt-li a"></u><u class="pvt-li b"></u>${pil(1)}${pil(0)}${pil(2)}</div>
+   ${T.length>3?`<ol class="pvt-l">${T.slice(3).map((x,i)=>`<li class="${me===i+4?"me":""}"><button data-act="pvteam" data-v="${i+3}"><b>${i+4}</b>${pvTm(x,0)}<span>${esc(x.name)}</span><em>${s2N(x.r)}</em></button></li>`).join("")}</ol>`:""}
+   <div class="pvt-me">${pvTm({name:"me",team:pvpTeam(G).map(f=>({id:f.id,o:f.outfit||"base"}))},0)}<span><b>${me?`我们排第 ${me}`:"我们馆还没有排名"}</b><small>${me===1?"所有拳馆都在追赶我们":gap?`再得 ${gap} 分就能超过 ${esc(up.name)}`:me?`共 ${D.n} 间拳馆`:"打一场就能上榜"}</small></span><em>${s2N((D.me&&D.me.r)??P.r)}</em></div>`;}
+/* one camp, up close: who they are and what they wear */
+UPG_MODAL.pvteam=m=>{const x=UI.pvpTop&&UI.pvpTop.top&&UI.pvpTop.top[m.i];if(!x)return `<div class="mfoot"><button class="btn primary" data-act="pvpopen" data-v="top">返回</button></div>`;const T=(x.team||[]).slice(0,3);
+  return `<div class="s2 pvm"><div class="s2h"><h2>${esc(x.name)}</h2></div><div class="pvm-st r${Math.min(4,m.i+1)}"><u class="pvt-li a"></u><u class="pvt-li b"></u><i class="pvm-n">${m.i+1}</i><div>${(T.length?T:[{},{},{}]).map((t,j)=>pvFig(t,1,x.name+j)).join("")}</div></div>
+   ${T.length?`<ul class="pvm-l">${T.map(t=>{const f=G.F[t.id],o=pvpOut(t.o);return `<li><b>${f?esc(f.name):"???"}</b><small>${o==="base"?"专属服装":esc((OUTFITS[o]||{}).name||{xmas:"圣诞装",xfun:"特别服装"}[o]||"专属服装")}</small>${t.lv?`<em>Lv.${t.lv}</em>`:""}</li>`;}).join("")}</ul>`:""}
+   <div class="pvm-s"><span><small>积分</small><b>${s2N(x.r)}</b></span><span><small>胜</small><b>${x.w|0}</b></span><span><small>败</small><b>${x.l|0}</b></span></div></div><div class="mfoot"><button class="btn primary" data-act="pvpopen" data-v="top">返回排名</button></div>`;};
+ACT.pvteam=d=>{UI.modal={type:"pvteam",i:+d.v};AU.sfx("ui");render();};
+/* the board keeps its answer for a minute, so coming back from a team does not blink; our own team goes up first if anybody changed clothes */
+const pvSig=()=>pvpTeam(G).map(f=>f.id+":"+(f.outfit||"base")).join();
+{const _l=pvpTopLoad;let at=0;pvpTopLoad=function(){const D=UI.pvpTop,P=pvpS(G);if(D&&!D.err&&Date.now()-at<6e4&&P.sig===pvSig())return;const go=()=>{at=Date.now();_l();};if(P.sig!==pvSig()&&pvpNet()&&(P.w||P.l)){const s=pvSig();UI.pvpTop=null;pvpUpload(G).then(j=>{if(j)P.sig=s;go();},go);}else go();};
+ const _u=pvpUpload;pvpUpload=function(G){const s=pvSig(),P=pvpS(G);return _u.apply(this,arguments).then(j=>{if(j)P.sig=s;return j;});};
+ const _f=pvpFind;pvpFind=function(G){const P=pvpS(G);if(P.sig!==pvSig())P.up=0;return _f.apply(this,arguments);};
+ const _t=ACT.pvptab;ACT.pvptab=d=>{_t(d);if(d.v==="gift")pvpTopLoad();};const _o=ACT.pvpopen;ACT.pvpopen=d=>{_o(d);if(d&&d.v==="gift"&&UI.modal&&UI.modal.type==="pvp")pvpTopLoad();};}
+/* a yellow mark on the way in while something is waiting */
+{const _s=spDot;spDot=function(G){return _s.apply(this,arguments)||(arenaOpen(G).pvp&&pvReady(G));};
+ const _h=spHubHTML;spHubHTML=function(){const h=_h.apply(this,arguments);try{return pvReady(G)?h.replace(/(data-act="pvpopen" data-v=")fight("[^>]*>)/,"$1gift$2<i class=\"cu-dot\" aria-label=\"有奖品待领取\"></i>"):h;}catch(e){return h;}};}
+
+/* ================= v1.91.634 (Man, 3 Jan 2027: "should some gifts take tiredness away too?" → yes) =================
+   A gift used to give closeness and spirit only; even a whole day at the spa left her as tired as before. Now what she drinks, eats or soaks her feet in helps her rest, and the card says how much.
+   Still one gift a person a week. A gift she does not like goes to somebody else, so it takes nothing off. When she is worn out the wheel always holds at least one that helps. */
+const GREST={spa:15,coffee:3,tea:3,khanom:3,sausage:3,mo_press:8,footbath:10};
+Object.assign(GIFTS,{footbath:{name:"草药暖足浴套装",price:600,cat:"exp"}});
+if(GIFTS.mo_press)GIFTS.mo_press.price=350; /* the herbal compress was already in the shop, with a line for every girl; it only never helped */
+for(const g in GIFTS)if(GIFTS[g].cat==="food"&&!GREST[g])GREST[g]=3; /* anything she eats */
+for(const [id,k] of [["rin","footbath"],["mali","footbath"],["ploy","footbath"],["pailin","footbath"]])if(GIFT_PREF[id]&&!GIFT_PREF[id].like.includes(k))GIFT_PREF[id].like.push(k);
+if(GIFT_PREF.fah)GIFT_PREF.fah.love.push("footbath");
+{const T={kati:{footbath:"晨跑后泡脚……舒服得我终于感觉到十根脚趾都在"},
+ mali:{footbath:"还放了青柠和香兰叶～ 茉莉要叫大家一起围着盆坐"},
+ rin:{footbath:"温水十五分钟，刚刚好……不过我睡着了十分钟，别记下来哦"},
+ ploy:{footbath:"这双脚也走了很远的路呢……谢谢你想到它们"},
+ fah:{footbath:"才没有酸痛呢！……再五分钟"}};
+ for(const id in T)GIFT_TALK[id]=Object.assign(GIFT_TALK[id]||{},T[id]);}
+Object.assign(PIC_G,{
+ "g_footbath":["....W.....W",".....W...W....W","....W.....W..W","..............W","..kkkkkkkkkkkkkkkk",".kBBBBBBBBBBBBBBBBk",".kBwBBeBBCCBBBBwBBk",".kbbBeEeBBCBBeBBBbk",".kkbbbebbbbbbbbbbkk",".kMkkkkkkkkkkkkkkMk",".kMMMmMMMMmMMMMmMMk",".kkkkkkkkkkkkkkkkkk","..kMMmMMMMmMMMMmMk","..kmmhmmmmhmmmmhmk","..kmmhmmmmhmmmmhmk","..kkkkkkkkkkkkkkkk","...kmhmmmmhmmmmhk","...khhhhhhhhhhhhk","....kkkkkkkkkkkk",""]});
+const grRest=(id,k)=>GREST[k]&&giftTier(id,k)!=="dislike"?GREST[k]:0;
+{const _g=giveGift;giveGift=function(G,id,g){const r=_g.apply(this,arguments),n=r&&grRest(id,g),f=G.F[id];if(n&&f){const a=f.fatigue||0;f.fatigue=clamp(a-n,0,100);r.rest=Math.round(a-f.fatigue);}return r;};
+ const _s=giftScene;giftScene=function(id,res){if(!res||!res.rest)return _s.apply(this,arguments);const p=playScene;playScene=function(S,done,o){playScene=p;return p.call(this,[...S,{n:"nar",t:`${G.F[id].name} · 疲劳 −${res.rest}`}],done,o);};try{return _s.apply(this,arguments);}finally{playScene=p;}};
+ const _r=grRoll;grRoll=function(G,id){const f=G.F[id],w=gameWeek(G),had=f.giftRoll&&f.giftRoll.w===w,g=_r.apply(this,arguments);if(had||!g||g.length<2||(f.fatigue||0)<50||g.some(k=>grRest(id,k)))return g;
+   const L=giftsFor(id).filter(k=>grRest(id,k)&&giftBond(id,k)<=(f.bond||0)&&!grCool(f,k,w)&&GIFTS[k].price<=G.cash);if(L.length){g[g.length-1]=L[Math.floor(Math.random()*L.length)];if(f.giftRoll)f.giftRoll.g=g;}return g;};
+ const _h=giftHTML;giftHTML=function(id){const f=G.F[id],tag=k=>{const n=grRest(id,k);return n?`<s class="grrs">疲劳 −${n}</s>`:"";};
+   return _h.apply(this,arguments).replace(/(data-act="grpick" data-id="\w+" data-v="(\w+)"[\s\S]*?<em>[^<]*<\/em>)/g,(m,a,k)=>a+tag(k)).replace(/(class="giftbtn gic" data-act="give" data-id="\w+" data-v="(\w+)"[\s\S]*?<\/small>)/g,(m,a,k)=>a+tag(k)).replace(/(<p class="grlv">)/,a=>`${a}<b class="grft-f${(f.fatigue||0)>=60?" hot":""}">疲劳 ${Math.round(f.fatigue||0)}</b>`);};}
+
+/* ================= v1.91.634 (Man, 3 Jan 2027: "these have no pictures and still look like the old system — new pictures, make it better") =================
+   The guest house and the three special investments on the building page were lines of text. The house now stands there, as a shadow until it is built, and grows with every level;
+   the investments are pictures; the four old schools have a sign each and the fighter is picked by her face. No price, effect or condition is changed. */
+const INV_IM=n=>`${ASSET}camp/${n}.webp`,invBar=(a,b)=>`<u class="s2bar"><s style="width:${Math.max(2,Math.min(100,Math.round(a/b*100)))}%"></s></u>`;
+frnHTML=function(){const F=G.frn;if(!F)return "";const lv=F.lv||0,nx=lv<3?FRN_LV[lv+1]:null,cap=frnCap(G),st=F.stars==null?frnStarsNow(G):F.stars,n=(F.guests||[]).length,poor=nx&&G.cash<nx.c,hi=frnHigh(G),H=roster(G).filter(f=>FRN_HELP[f.id]);
+  const chip=(t,v,c)=>`<span${c?` class="${c}"`:""}><small>${t}</small><b>${v}</b></span>`;
+  return `<section class="cup inv"><div class="inv-h"><h3>外国学员宿舍</h3>${lv?cuPips(lv,3):""}</div>
+   <div class="inv-f"><div class="cu-p inv-st${lv?"":" new"}${hi?" hi":""}"><img src="${INV_IM("fu_frn_"+Math.max(1,lv))}" alt="" draggable="false">${lv?`<span class="inv-gs">${Array.from({length:cap},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`:"<em>未建造</em>"}${hi?`<em class="hot">旺季</em>`:""}</div>
+   <div class="inv-c">${lv?chip("学员",`${n}/${cap}`)+chip("评价",`${st.toFixed(1)}/5`,st>=4?"good":st<2.5?"bad":"")+chip("每人/周",fmt(frnFee(G)))+chip("总利润",fmt(F.tot||0),(F.tot||0)<0?"bad":"good"):chip("容纳",`${nx.cap} 人`)+chip("付费比泰国人","3.5倍","good")+chip("旺季","第26〜40周")}</div>
+   ${lv&&H.length?`<div class="inv-w"><small>谁来帮忙教 · 收入 +10% · 她的疲劳 +6</small><div>${[null,...H].map(f=>`<button data-act="frnhelp" data-v="${f?f.id:""}" aria-pressed="${f?F.help===f.id:!F.help}" aria-label="${f?esc(f.name):"无"}">${f?`<img src="${faceSrc(f.id,"happy")}" alt="">`:"<i>–</i>"}</button>`).join("")}</div></div>`:""}
+   ${nx?`<div class="inv-b">${poor?`<span>${invBar(G.cash,nx.c)}<small>还差 ${fmt(nx.c-G.cash)}</small></span>`:`<span><small>${lv?`可容纳 ${nx.cap} 人`:"钱够了，可以建了"}</small></span>`}<button class="btn gold" data-act="frnbuild" ${poor?"disabled":""}>${lv?"扩建":"建造"} ${fmt(nx.c)}</button></div>`:`<div class="inv-b"><span><small>已全部建成</small></span></div>`}</div></section>`;};
+function invHTML(cs){const on=cs==="fac"?" on":"",st=stageOf(G.week),done=!!G.flags["show_"+st],d=G.debt||0,tot=Math.max(120000,d),all=roster(G),left=all.filter(f=>f.masterSeason!==(G.season||1)).length,w16=G.week<16,w10=G.week<10;
+  const tile=(img,t,s,foot,c)=>`<div class="cut${c?" "+c:""}"><div class="cu-p"><img src="${INV_IM(img)}" alt="" draggable="false"></div><b>${t}</b><small>${s}</small>${foot}</div>`;
+  return `<section class="cpane cup inv${on}"><div class="inv-h"><h3>特别投资</h3></div><div class="cu-grid">
+   ${tile("fu_inv_master","古泰拳师傅",left?"技能点 +1 与流派属性":"今年大家都学过了",w16?`<span class="cu-l">第16周开放</span>`:left?`<button class="btn sm gold" data-act="mastersOpen">选师傅 ${fmt(18000)}</button>`:`<span class="cu-l ok">已满级</span>`,w16?"lock":left?"":"full")}
+   ${tile("fu_inv_show","在拳馆办比赛","名望 +3 · 全员士气 +8",w10?`<span class="cu-l">第10周开放</span>`:done?`<span class="cu-l ok">已举办 · 下阶段再来</span>`:`<button class="btn sm gold" data-act="hostshow" ${G.cash<SHOW_COST?"disabled":""}>举办 ${fmt(SHOW_COST)}</button>`,w10?"lock":done?"full":"")}
+   <div class="cut inv-d${d>0?"":" full"}"><div class="cu-p"><img src="${INV_IM("fu_inv_debt")}" alt="" draggable="false"></div><div><b>${d>0?"猜爷爷的债":"猜爷爷的债还清了！"}</b>${d>0?`${invBar(tot-d,tot)}<small>剩余 ${fmt(d)} · 一次还清名望 +2</small><button class="btn sm gold" data-act="cleardebt" ${G.cash<d?"disabled":""}>${G.cash<d?`还差 ${fmt(d-G.cash)}`:`还清 ${fmt(d)}`}</button>`:`<small>这个拳馆完全属于我们了</small>`}</div></div></div></section>`;}
+/* the old masters: a school, then a face */
+const MST_S={thasao:"迅捷数他绍",chaiya:"猜也的美形",lopburi:"聪慧的华富里",korat:"拳好数呵叻"};
+function mastersHTML(m){const k=MASTERS[m.k]?m.k:Object.keys(MASTERS)[0],M=MASTERS[k],R=roster(G),yr=G.season||1,can=R.filter(f=>f.masterSeason!==yr),f=can.find(x=>x.id===m.f)||can.slice().sort((a,b)=>ovr(b.a)-ovr(a.a))[0],poor=G.cash<M.cost;
+  return `<div class="s2 mst"><div class="s2h"><h2>邀请古泰拳师傅</h2></div><div class="mst-g">${Object.entries(MASTERS).map(([q,X])=>`<button class="${q===k?"on":""}" data-act="mstk" data-v="${q}" aria-pressed="${q===k}"><img src="${INV_IM("fu_ms_"+q)}" alt=""><b>${X.name.replace(/^ครูมวย/,"流派：")}</b><small>${X.attrs.map(a=>ATTR_LABEL[a]).join(" · ")}</small></button>`).join("")}</div>
+   <p class="mst-s">“${MST_S[k]}”</p><div class="mst-f"><small>谁来学？</small><div>${R.map(x=>{const no=x.masterSeason===yr;return `<button data-act="mstf" data-v="${x.id}" aria-pressed="${!!f&&x.id===f.id}" ${no?"disabled":""}>${faceImg(x,"sm")}<b>${esc(x.name)}</b>${no?"<em>已学</em>":""}</button>`;}).join("")}</div></div>
+   ${f?`<p class="mst-r"><b>${esc(f.name)}</b>：技能点 +1 · ${M.attrs.map(a=>ATTR_LABEL[a]).join("和")}提升 · 士气 +6</p>`:`<p class="mst-r">今年大家都学过了</p>`}</div>
+   <div class="mfoot"><button class="btn" data-act="closeModal">返回</button>${f?`<button class="btn gold" data-act="hiremaster" data-id="${f.id}" data-v="${k}" ${poor?"disabled":""}>邀请师傅 ${fmt(M.cost)}</button>`:""}</div>`;}
+Object.assign(ACT,{mstk:d=>{UI.modal.k=d.v;AU.sfx("ui");render();},mstf:d=>{UI.modal.f=d.v;AU.sfx("ui");render();}});
 

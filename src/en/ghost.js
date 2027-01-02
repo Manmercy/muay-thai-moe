@@ -33,7 +33,7 @@ AU.ghostStep=function(s,t,spb){const m=this.music,st=s%16;
  const _st=AU.setTempo;AU.setTempo=function(b){if(this.mode==="ghost")return;return _st.call(this,b);};}
 const GMON=()=>({inject:()=>{try{AU.startMusic("ghost");if(UI.scene)UI.scene.music="ghost";}catch(e){}return [];}}),GMOFF=()=>({inject:()=>{try{AU.startMusic("hub");if(UI.scene)UI.scene.music=null;}catch(e){}return [];}});
 const ghPlay=(steps,done,opts)=>{playScene([GMON(),...steps],()=>{try{AU.startMusic("hub");}catch(e){}done&&done();},opts);};
-{const _fs=fightStart;fightStart=function(q){_fs(q);try{if(UI.fight&&UI.fight.b&&UI.fight.b.dream)AU.startMusic("ghost");}catch(e){}};}
+{const _fs=fightStart;fightStart=function(q){_fs(q);try{if(UI.fight&&UI.fight.b&&UI.fight.b.dream&&!(typeof FM!=="undefined"&&FM.ghost))AU.startMusic("ghost");}catch(e){}};} /* v1.91.634: ghost bouts have a band of their own (src/ghostmus.js) */
 const TANI="Nang Tani",LP="The abbot",MP="Mor Phi Plian";
 const TN=(t,img)=>({n:"npc",who:TANI,img:"tani_"+(img||ghMood(G)),t}),N=t=>({n:"nar",t}),C=t=>({n:"coach",t}),MY=t=>({n:"me",t});
 const GL=(id,f,t,l)=>({n:id,f,l:l||"casual",t});
@@ -530,11 +530,11 @@ const MORNING=()=>({n:"nar",t:"— The next morning —",bg:"camp",show:[]});
     ghPlay([N("A moonless night after Lent. Every light in camp goes out at midnight."),{n:"nar",t:"In the dream the whole camp stands on a banana-tree ring. Around it: purple light, orange light, hoofbeats and flapping… all four ghosts have come at once.",bg:"dream"},
      {n:"npc",who:"Phi Ma Bong",t:"Neigh! This camp has far too much merit. We'll stamp the whole place flat!"},TN("…Who's flattening what?","scary"),
      N("A streak of green light drops into the middle of the ring. Nang Tani stands with her arms folded, her long hair spread across the ring."),TN("This spot is mine to haunt! You country bumpkins go haunt somewhere else!","angry"),
-     MY("(…She's standing in front of us again)"),TN(`I'm not protecting you! I'm just territorial! … ${f.name}, I'll handle the little ones. You take that crazy horse.`,"angry_smile"),
-     CHOOSE(`Cheer on ${f.name} against the Ma Bong ghost (dream fight)`,"Chant the Itipiso and let it play out")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"mabong",adj:.4,live},win=>{S.stage=Math.max(S.stage,2);save();
-        ghPlay([N(win?"The Ma Bong ghost bolts out of camp, neighing all the way. The other three scatter after it.":"The Ma Bong ghost kicks the fighter flying, but Nang Tani charges in with her banana sheath until it bolts."),
-          TN(win?"Hmph… not bad.":"See? Without me you'd all be done for.",win?"angry_smile":"angry"),
+     MY("(…She's standing in front of us again)"),TN(`I'm not protecting anyone! It's my ground, that's all! …I'll deal with that mad horse myself. ${f.name}, keep the little ones busy for me`,"angry_smile"),
+     CHOOSE("Stand in Nang Tani's corner against Phi Ma Bong","Chant the Itipiso and let it play out")],()=>{const live=UI.ghLive;UI.ghLive=null;
+      gnBout({k:"mabong",adj:.4,live,bg:"bg_dream.webp"},win=>{S.stage=Math.max(S.stage,2);save();
+        ghPlay([N(win?"The Ma Bong ghost bolts out of camp, neighing all the way. The other three scatter after it.":"Phi Ma Bong kicks Nang Tani flying, but she gets up and swings her banana stalk once more, and it runs"),
+          TN(win?"Hmph… This ground is mine. Remember it":"See? Without me you'd all be done for.",win?"angry_smile":"angry"),
           TN("Don't think I helped you… but if you make enough merit next year, I might think about moving somewhere with a roof.","shy"),
           GMOFF(),MORNING(),C("Last night I dreamt Nang Tani helped us… I think next year we really need to make merit."),
           N("📜 Your first year with Nang Tani is over — next year: get through the second Lent. If camp merit is 50 after Lent, Luang Pho will come to help with a shrine")],done,{bg:"dream",look:"casual"});});},{bg:"dream_room",look:"casual"});return true;}
@@ -559,13 +559,13 @@ const MORNING=()=>({n:"nar",t:"— The next morning —",bg:"camp",show:[]});
   if(!S.f3&&S.shrine&&y>=3&&G.week>L[1]&&R.length){S.f3=1;S.f3Abs=gameWeek(G);save();const f=ghPickFighter(G)||R[0];let w1=false;
     ghPlay([N("The end of the third Lent. That night the wind is strangely strong; the whole grove rustles like a hundred people whispering at once."),{n:"nar",t:"In the dream four strange ghosts stand in a row across the ring. In the middle is a huge Phi Phong you have never seen, the light from its nose bright enough to hurt",bg:"dream"},
      {n:"npc",who:"Elder Phi Phong",t:"Sniff… three years this camp has been talking every ghost in the district out of haunting. Our good name is ruined! We settle it tonight. Win two bouts and we'll trouble you no more"},
-     TN("Challenge accepted! The first fight goes to a fighter of this house. The second one's mine.","angry"),MY("(This time nobody needs to tell me… cheer as loud as I can)"),
-     CHOOSE(`Cheer on ${f.name} against the krasue (dream fight)`,"Chant the Itipiso and let it play out")],()=>{const live=UI.ghLive;UI.ghLive=null;
-      ghDuel({fid:f.id,kind:"krasue",adj:.6,live},win=>{w1=win;
-        ghPlay([N(win?`${f.name} sends the krasue spinning off over the rice fields`:`The krasue giggles; ${f.name} sinks to the canvas`),TN(win?"Brilliant! My turn now.":"Never mind… I'll win the second one back for you.",win?"smile":"angry"),
-          CHOOSE("Cheer on Nang Tani against the Elder Phi Phong (dream fight)","Chant the Itipiso and let it play out")],()=>{const live2=UI.ghLive;UI.ghLive=null;
-          ghDuel({fid:f.id,kind:"phiphong",adj:1,live:live2,tani:1,bg:"bg_ghost_ruin.webp"},win2=>{const both=w1&&win2;S.truce=win2?1:0;S.tb=clamp((S.tb||0)+(win2?6:2),0,ghCap(G));save();
-            ghPlay([N(win2?"Nang Tani spins and swings her banana sheath with everything she has. The Elder Phi Phong rolls into the ditch and the orange glow goes out.":"The Elder Phi Phong shoves Nang Tani back to the corner post, but she stays on her feet."),
+     TN("Challenge accepted! I'll take both bouts myself. If I go down, this house's fighter takes over","angry"),MY("(This time nobody needs to tell me… cheer as loud as I can)"),
+     CHOOSE("Stand in Nang Tani's corner against Krasue","Chant the Itipiso and let it play out")],()=>{const live=UI.ghLive;UI.ghLive=null;
+      gnBout({k:"krasue",adj:.6,live,bg:"bg_dream.webp"},win=>{w1=win;
+        ghPlay([N(win?"Krasue spins away over the rice fields, all tied up in knots":"Krasue giggles, floats once around the ring and is gone"),TN(win?"One down! Next!":"Never mind… I'll get it back in the next bout",win?"smile":"angry"),
+          CHOOSE("Stand in Nang Tani's corner against Elder Phi Phong","Chant the Itipiso and let it play out")],()=>{const live2=UI.ghLive;UI.ghLive=null;
+          gnBout({k:"phiphong",name:"Elder Phi Phong",adj:1,live:live2,bg:"bg_ghost_ruin.webp"},win2=>{const both=w1&&win2;S.truce=win2?1:0;S.tb=clamp((S.tb||0)+(win2?6:2),0,ghCap(G));save();
+            ghPlay([N(win2?"The banana stalk cracks. Elder Phi Phong rolls into the ditch and his orange light goes out":"The Elder Phi Phong shoves Nang Tani back to the corner post, but she stays on her feet."),
               {n:"npc",who:"Elder Phi Phong",t:win2?"Sniff sniff… I yield, I yield. A promise is a promise. We'll only drop by once in a while… just leave a cup of pla ra by the kitchen.":"Sniff sniff… this house's guardian has spirit. I'm not giving up, but I'll come round a little less."},
               TN(win2?"Hear that? This house has a guardian!":"…I'll train more next year.",win2?"angry_smile":"angry"),
               TN("Three years now, of you kicking, causing trouble, making merit, talking to me… I've never had years so un-lonely.","shy"),
@@ -764,7 +764,7 @@ function ghWave(done){const S=ghSt(G),R=roster(G).filter(f=>!f.injury).sort((a,b
     save();ghPlay([TN(pk(all?GH_WV_WIN:GH_WV_LOSE),all?"smile":"neutral"),N(`👻 Ghosts beaten: ${W.beat}/${n} · ฿${cash.toLocaleString()} · 💚 Closeness +${W.beat*2+(all?3:0)}${all?"":" · 🪷 Camp merit −3"}`),GMOFF(),MORNING(),
       N(`You receive ${W.beat*3+(all?4:0)} ghost cowries`),(all?C("Best night's sleep I've had all year… but why is every khanom tom at the shrine gone?"):N("The whole camp wakes up quietly. Nobody mentions last night's dream."))],()=>gnShop(done),{bg:"dream",look:"casual"});};
   const bout=()=>{const k=W.k,qid=foe(k),a=ghAlly(G,ref),rounds=k===n-1?3:2,clean=()=>{delete G.F[qid];delete G.F[a];};
-    const after=win=>{clean();if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:W.k===n-1?"ghost_banyan":"dream",look:"casual"});};
+    const after=win=>{const LF=LASTF;clean();if(!win&&W.live&&!W.sub){W.sub=1;ghSub(LF,k===n-1?"bg_ghost_banyan.webp":"bg_dream.webp",w=>{if(w){W.hp=70;W.sta=75;after(true);}else end();});return;}if(!win){end();return;}W.beat++;W.k++;if(W.k>=n){end();return;}ghPlay([TN(pk(GH_WV_NEXT),"angry_smile"),{n:"npc",who:GH_NAME[kinds[W.k]],t:GH_SOUND[kinds[W.k]]}],bout,{bg:W.k===n-1?"ghost_banyan":"dream",look:"casual"});};
     if(!W.live){const F=quickFight(G.F[a],G.F[qid],(G.seed^0x3a7e)+gameWeek(G)*19+k,rounds);after(dmWinFrom(F)==="A");return;}
     const bk={id:"bwave"+gameWeek(G)+k,a,b:qid,week:G.week,tier:"gnight",rounds,ev:1,dream:1,ctrl:true,waiDone:true,carry:{hp:W.hp,sta:W.sta},bg:k===n-1?"bg_ghost_banyan.webp":"bg_dream.webp"};ghCtrlToast(bk);
     try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}const F=LASTF,win=!!(F&&F.result&&F.result.win==="A");if(F){W.hp=Math.min(100,Math.round(F.A.hp)+18);W.sta=Math.min(100,Math.round(F.A.sta)+25);}after(win);});};
@@ -857,22 +857,31 @@ window.gnLate=function(done){try{if(G&&!G.ended&&!G.casual&&G.week!==44&&G.week!
 {const _s=ghStory;ghStory=function(done){const S=gnSt(G),a=S.f1,b=S.f3;return _s(()=>{if(!a&&S.f1||!b&&S.f3){S.bs=G.season||1;gnRelic(S);S.sh+=10;save();gnShop(done);}else done&&done();});};}
 const gnRelic=S=>{const k=Object.keys(GN_REL).find(k=>!S.it[k]);if(k)S.it[k]=1;return k;};
 
-/* ---------- the first night: she tries one of ours, gently; it can be slept through ---------- */
+/* ---------- the first night: another ghost climbs on what is hers, and she asks for somebody in her corner; it can be slept through ---------- */
 function gnFirst(done){const S=gnSt(G),f=gnRef(G);if(!f){done();return;}S.last=gameWeek(G);S.haunts++;save();const W={};
-  const end=win=>{S.alt=1;S.sh+=win==null?0:win?3:2;if(win)S.wins++;gnPlan(G);S.nw=gameWeek(G)+3;save();
-    ghPlay([...(win==null?[MY("I'm sorry about the banana trees… tomorrow I'll tell everyone to go easy"),TN("…So you do know how to apologise. Better than I expected","neutral")]:[TN(win?"That's a proper kick. No wonder my tree is bruised":"Hee hee, is that all? But you've got heart. I like that",win?"angry_smile":"smile")]),
+  const end=(win,F,by)=>{S.alt=1;S.sh+=win==null?0:win?3:2;if(win){S.wins++;S.kn.krahang=(S.kn.krahang||0)+1;}gnPlan(G);S.nw=gameWeek(G)+3;save();
+    ghPlay([...(win==null?[MY("I'm sorry about the banana trees… tomorrow I'll tell everyone to go easy"),TN("…So you do know how to apologise. Better than I expected","neutral")]:[TN(by?pk(GH_SUB_W).replace("{f}",by.name):win?"Hee hee, you're not bad in a corner …I'll let you off half the rent":"I only slipped on a banana leaf! …But thank you for standing there with me",win?"smile":"shy")]),
       GMOFF(),MORNING(),C("This morning I set out an old table and a red soda for her by the banana trees. It's only right to say sorry"),{n:"nar",t:"That night, half the red soda is gone",bg:"camp_night"},
       TN("I'm not doing this to help you. But any ghost that sets foot on my ground, I'll chase off myself","angry_smile"),N("Tap the table by the banana trees in the camp picture to see how Nang Tani is doing and set out offerings before the next ghost night")],done,{bg:"dream",look:"casual"});};
-  ghPlay([...GH_OPEN[1],TN("Three hundred kicks a day at my tree… get up here and let me feel how strong you are","angry_smile"),N((GH_ENTER[f.id]||GH_ENTER._).replace(/\{f\}/g,f.name)),
-    {choice:[{t:`${f.name} will try her strength against Nang Tani`,fx:()=>{W.go=1;}},{t:"Apologise to Nang Tani and go back to sleep",fx:()=>{W.go=0;}}]}],()=>{if(W.go)ghDuel({fid:f.id,kind:"tani",adj:-2,live:1},end);else end(null);},{bg:"dream_room",look:"casual"});}
+  ghPlay([...GH_OPEN[1],TN("Three hundred kicks a day on my tree… Tonight I've come for the rent","angry_smile"),N("Before she can finish, a black shadow glides down from the roof and lands in the middle of the ring"),{n:"npc",who:GH_NAME.krahang,t:GH_SOUND.krahang},
+    TN("…Who said you could step onto my ground?","scary"),TN("You there, come and stand in my corner. I've never had anyone in my corner before","shy"),
+    {choice:[{t:"Stand in Nang Tani's corner",fx:()=>{W.go=1;}},{t:"Apologise to Nang Tani and go back to sleep",fx:()=>{W.go=0;}}]}],()=>{if(W.go)gnBout({k:"krahang",adj:-1.6,live:1,bg:"bg_dream.webp"},end);else end(null);},{bg:"dream_room",look:"casual"});}
 
 /* ---------- a ghost night ---------- */
 const GN_IN=["Three dogs next door howl together, then not a sound. In the dream a ring stands in the middle of a banana grove","Two in the morning. There is a smell of incense nobody lit. In the dream you stand beside a ring in the banana grove","A cold wind blows through the banana trees though every window is shut. In the grove the ring lights come on one by one"];
 const GN_GO=["Here comes another. You take my corner","This camp already has a spirit. Who said you could come in?","I'm just getting hungry. Let's finish this and go to the market"];
 const GN_W=["Off you go! And tell the others this place is guarded","Hee hee, I got better again. Did you see?","You're not bad in a corner"],GN_L=["It was stronger than I thought. Feed me first next time","I just slipped! …Don't tell anyone","Remember its trick. Next time we pay it back"];
+/* v1.91.634 (Man, 3 Jan 2027: "make Nang Tani fight first, before our fighters"): she opens every ghost bout. If she goes down, the camp's best one may climb in once, against what is left of the ghost.
+   cb(win, F, by): by = the fighter who finished it, or null when she did */
+const GH_SUB_T=["Let me rest a moment… Somebody go up for me","It's almost done for. Give me a hand","My foot's caught in my sash! Don't let it get away yet"];
+const GH_SUB_W=["{f}'s not bad …But I tired it out first. Remember that","This camp really does kick hard. Now you see why I complain every day","Thank you, {f} …You may kick my tree five times tomorrow. On the house"];
+function ghSub(F,bg,cb){const f=gnRef(G),q=F&&F.B&&F.B.f;if(!f||!q){cb(false,F,null);return;}const W={go:0},left=clamp((F.B.hp||50)/(F.B.hp0||100),.3,.85);
+  ghPlay([TN(pk(GH_SUB_T),"angry"),N((GH_ENTER[f.id]||GH_ENTER._).replace(/\{f\}/g,f.name)),{choice:[{t:`${f.name} takes over`,fx:()=>{W.go=1;}},{t:"That's enough for tonight",fx:()=>{W.go=0;}}]}],()=>{if(!W.go){cb(false,F,null);return;}
+    const id=q.id;G.F[id]=q;q.__ladHp=left;q.fatigue=0;const bk={id:"bsub"+gameWeek(G)+(W.n=Math.floor(Math.random()*1e4)),a:f.id,b:id,week:G.week,tier:"gnight",rounds:2,ev:1,dream:1,ctrl:true,waiDone:true,bg:bg||"bg_dream.webp"};
+    try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}delete q.__ladHp;delete G.F[id];const F2=LASTF,w=dmWinFrom(F2)==="A";cb(w,w?F2:F,w?f:null);});},{bg:"dream",look:"casual"});}
 /* one bout of hers: live with the player in the corner, or decided while he sleeps on */
 function gnBout(o,cb){const ref=gnRef(G),m0=ghSt(G).merit,qid=ghFoe(G,o.k,ref),q=G.F[qid],a=ghAlly(G,ref);for(const [x] of ATTRS)q.a[x]=clamp(q.a[x]+(o.adj||0)+Math.min(1.2,(gnLv(G)[0]-1)*.055),3,19.9);q.name=q.full=o.name||GH_NAME[o.k];q.hpX=o.hp||0;q.gn={k:o.k,k2:o.k2,kn:o.kn?1:0};if(o.k2)q.sprite="boss_"+o.k; /* the big ones have their own look: a/boss_<id>_sheet.webp (code-made stand-ins until Codex's art arrives, same file names) */
-  const end=F=>{delete G.F[qid];delete G.F[a];cb(dmWinFrom(F)==="A",F);};
+  const end=F=>{delete G.F[qid];delete G.F[a];const w=dmWinFrom(F)==="A";if(!w&&o.live)ghSub(F,o.bg,cb);else cb(w,F,null);};
   if(!o.live){end(quickFight(G.F[a],q,(G.seed^0x71e3)+gameWeek(G)*29,GH_ROUNDS));return;}
   const bk={id:"bgn"+gameWeek(G),a,b:qid,week:G.week,tier:"gnight",rounds:GH_ROUNDS,ev:1,dream:1,ctrl:true,waiDone:true,bg:o.bg};
   try{document.body.classList.add("dreamfx");}catch(e){}openFight2(bk,()=>{try{document.body.classList.remove("dreamfx");}catch(e){}end(LASTF);});}
@@ -882,8 +891,8 @@ function gnGain(S,win,F,x){const l0=gnLv(G)[0],E=gnE(G),ko=win&&F&&F.result&&/KO
 function gnNight(done){const S=gnSt(G),k=S.nk,wd=S.wd!=null?GH_WANDER[S.wd]:null,nm=wd?wd[1]:GH_NAME[k],kn=(S.kn[k]||0)>0,W={live:1};(S.ogSeen=S.ogSeen||{})[k]=G.season||1;
   ghPlay([N(pk(GN_IN)),{n:"npc",who:nm,t:wd?wd[2]:GH_SOUND[k]},TN(pk(GN_GO),"angry_smile"),...(kn?[N(`Kru Daeng's ghost book: ${GN[k].tip}`)]:[]),
     {choice:[{t:"Stand in Nang Tani's corner",fx:()=>{W.live=1;}},{t:"Sleep on and let Nang Tani handle it",fx:()=>{W.live=0;}}]}],()=>
-    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_dream.webp"},(win,F)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
-      ghPlay([TN(pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"dream",look:"casual"});}),{bg:"dream",look:"casual"});}
+    gnBout({k,name:nm,kn,live:W.live,adj:wd?.35:0,bg:"bg_dream.webp"},(win,F,by)=>{if(win)S.kn[k]=(S.kn[k]||0)+1;gnPlan(G);const g=gnGain(S,win,F),fr=win&&!wd&&!S.fr[k]&&S.kn[k]>=3;
+      ghPlay([TN(by?pk(GH_SUB_W).replace("{f}",by.name):pk(win?GN_W:GN_L),win?"smile":"angry"),...g],()=>fr?gnFree(k,()=>gnShop(done)):gnShop(done),{bg:"dream",look:"casual"});}),{bg:"dream",look:"casual"});}
 TIER.gnight={...TIER.dream,name:"Ghost night"};TIER_BG.gnight="bg_dream.webp";BGIMG.ghost_banyan="bg_ghost_banyan.webp";BGIMG.ghost_ruin="bg_ghost_ruin.webp";
 
 /* ---------- three wins: what still ties it here ---------- */
@@ -901,14 +910,14 @@ const GN_BOSS=[["krahang","mabong","Old Krahang of the Temple Yard","I was circl
 function gnBoss(done){const S=gnSt(G),B=GN_BOSS[((S.bn||0))%4],W={go:0};S.bs=G.season||1;save();
   ghPlay([N("The night Lent ends, a full moon. In the dream an old ring stands in the yard of an abandoned temple, and every spectator is a shadow"),{n:"npc",who:B[2],t:B[3]},TN("This one's the real thing… it has two tricks and swaps them every round. Do we fight? It's up to you","angry"),
     {choice:[{t:"Accept, and stand in Nang Tani's corner",fx:()=>{W.go=1;}},{t:"Not this year",fx:()=>{W.go=0;},then:[TN("Fine. It'll be back next year anyway. Go to sleep","neutral")]}]}],()=>{if(!W.go){done();return;}S.bn=(S.bn||0)+1;
-    gnBout({k:B[0],k2:B[1],name:B[2],live:1,adj:1.1,hp:12,kn:(S.kn[B[0]]||0)>0&&(S.kn[B[1]]||0)>0,bg:"bg_ghost_ruin.webp"},(win,F)=>{const g=gnGain(S,win,F,win?10:3),r=win?gnRelic(S):null;if(win)S.bw=(S.bw||0)+1;save();
-      ghPlay([TN(win?"I won! I beat that one! You saw it, didn't you? Say you saw it!":"So close… just a little more. I'll get it back next year",win?"smile":"angry"),...g,...(r?[N(`You find “${GN_REL[r]}” lying in the middle of the ring. Nang Tani is keeping it for you`)]:[])],()=>gnShop(done),{bg:"ghost_ruin",look:"casual"});});},{bg:"ghost_ruin",look:"casual"});}
+    gnBout({k:B[0],k2:B[1],name:B[2],live:1,adj:1.1,hp:12,kn:(S.kn[B[0]]||0)>0&&(S.kn[B[1]]||0)>0,bg:"bg_ghost_ruin.webp"},(win,F,by)=>{const g=gnGain(S,win,F,win?10:3),r=win?gnRelic(S):null;if(win)S.bw=(S.bw||0)+1;save();
+      ghPlay([TN(by?"We won! …Let's call it a shared win. Half of it is yours":win?"I won! I beat that one! You saw it, didn't you? Say you saw it!":"So close… just a little more. I'll get it back next year",win?"smile":"angry"),...g,...(r?[N(`You find “${GN_REL[r]}” lying in the middle of the ring. Nang Tani is keeping it for you`)]:[])],()=>gnShop(done),{bg:"ghost_ruin",look:"casual"});});},{bg:"ghost_ruin",look:"casual"});}
 
 /* ---------- the 3 a.m. market: open only now ---------- */
 const gnPic=k=>`<i class="gni">${PIC("gn_"+k)}</i>`,gnSh=n=>`<span class="gnc">${PIC("gn_shell")}<b class="num">${n}</b></span>`;
 const gnCost=(S,k)=>{const o=GN_OFF[k]||GN_SHOP[k];return o.cost?o.cost(S.it[k]||0):o.s;};
 const gnStock=S=>[...Object.keys(GN_OFF).filter(k=>GN_OFF[k].s),...Object.keys(GN_SHOP)].filter(k=>{const o=GN_OFF[k]||GN_SHOP[k];return (!o.from||S.fr[o.from])&&!(o.col&&S.it[k])&&!(o.max&&(S.it[k]||0)>=o.max);});
-function gnShop(done){UI.gnDone=done;UI.gnW=gameWeek(G);UI.gnSay=null;UI.modal={type:"ghmkt"};try{AU.startMusic("ghost");}catch(e){}render();}
+function gnShop(done){UI.gnDone=done;UI.gnW=gameWeek(G);UI.gnSay=null;UI.modal={type:"ghmkt"};render();} /* v1.91.634: the market has its own tune (ghostmus.js) */
 const GN_HI=["The ghost market opens at three and shuts at cockcrow. Choose quickly","Ghost cowries are no good by day. The papaya salad stall won't take them","No receipts here, but nobody dares cheat me"];
 XMODAL.ghmkt=()=>{const S=gnSt(G),L=gnStock(S),fr=GN_KS.filter(k=>S.fr[k]),row=k=>{const o=GN_OFF[k]||GN_SHOP[k],c=gnCost(S,k),h=S.it[k]||0;return `<button class="gnr" data-act="gnbuy" data-v="${k}" ${S.sh<c?"disabled":""}>${gnPic(k)}<span><b>${o.n}${h&&!o.col?` <em>have ${h}</em>`:""}</b><small>${o.d}</small></span>${gnSh(c)}</button>`;},
   sec=(t,A)=>A.length?`<h3>${t}</h3><div class="gnl">${A.map(row).join("")}</div>`:"";
@@ -1134,5 +1143,5 @@ const GH_BUB={
 {const _p=postBubble,last={};postBubble=function(op,res,seed){if(op&&op.grp==="ghost"){const big=op.gn&&op.gn.k2,k=big?"big_"+op.kind:/^boss_/.test(op.sprite||"")?"chief":op.kind,L=(GH_BUB[k]||{})[res]||(big?GH_BUB.big[res]:null);
   if(L){let i=Math.abs(seed|0)%L.length;if(L.length>1&&last[k+res]===i)i=(i+1)%L.length;last[k+res]=i;return L[i];}}return _p.apply(this,arguments);};}
 
-try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,GH_BUB,ghTk,ghSlv,ghShrineHTML,GH_TREE};}catch(e){}
+try{window.GHX={ghMp,ghMpDue,ghAlly,ghFoeT:ghFoe,ghSt,ghAdd,ghHaunt,ghFight,ghStory,ghWeekly,ghHauntDue,ghReady,ghOther,ghOtherDue,ghOddPlay,ghTalk,TT,TH,gnMind,gnVisit,gnVisitPlay,gnHas,GN_WISH,GN_THX,TT0,ghYear,ghDuel,ghOddDue:ghOdd,ghGoal,ghCap,ghWave,ghWaveDue,gnSt,gnPlan,gnLv,gnBout,gnNight,gnBoss,gnShop,gnFree,gnFirst,gnTk,gnBossDue,GN,GN_OFF,GN_SHOP,GH_BUB,ghTk,ghSlv,ghShrineHTML,GH_TREE,GN_AUTO,GN_COL,GN_REL,GN_BOOK,GN_KS,GN_HI,GN_IDLE,GH_NAME,GH_WANDER,GH_SLV,GN_LV,gnAsk,gnStats,gnCost,gnStock,gnTb,ghSub,gnDone:()=>UI.gnDone};}catch(e){}
 })();

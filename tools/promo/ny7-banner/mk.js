@@ -1,0 +1,22 @@
+/* banner "New Year: 7 days, 7 gifts, codes on Discord" — 1920×1080, from the game's own art. node mk.js out|in */
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome'}),p=await(await b.newContext({viewport:{width:1920,height:1080}})).newPage();await p.route(u=>u.hostname!=='127.0.0.1',r=>r.abort());
+await p.goto('http://127.0.0.1:8771/index.html#lang=th');await p.waitForFunction(()=>typeof newGame==='function');await p.waitForTimeout(1500);
+await p.evaluate(()=>{G=newGame({seed:77});G.gtOff=1;G.week=12;UI.title=null;UI.scene=null;UI.modal=null;UI.screen='game';UI.tab='home';for(const id of ['mali','rin'])G.F[id].camp='player';window.evpDone=1;render();});
+const RC=await p.evaluate(()=>{const L=Object.values(CARDS).filter(c=>c.r==='R'&&/rin/.test(c.id+(c.f||c.who||'')));const R=Object.values(CARDS).filter(c=>c.r==='R').map(c=>[c.t,cardFaceSrc(c)]);return (R.find(x=>/rin_/.test(x[1]))||R[0]).concat(R.length);});console.log(RC);const css=require('fs').readFileSync(__dirname+'/b.css','utf8');
+for(const k of (process.argv.slice(2).length?process.argv.slice(2):['out','in'])){
+const pg=(d,ic,n,c)=>`<div class="pg ${c||''}"><u>${d}<em>ม.ค.</em></u><i>${ic}</i><b>${n}</b></div>`,P=(n,w)=>`<span data-pic="${n}" data-w="${w}"></span>`;
+const html=`<div class="bg"></div><div class="sh"></div>
+<div class="g1"><img src="a/mali_casual.webp"></div><div class="g2"><img src="a/kati_casual.webp"></div>
+<img class="logo" src="a/logo.webp">
+<h1>ปีใหม่ <s>7</s> วัน<br><s>7</s> ของขวัญ</h1>
+${k==='out'?`<div class="cta"><img src="_b/as/qr.png"><div><p>รับโค้ดใน Discord</p><q>discord.gg/pgBG3cd9HD</q></div></div>`:`<div class="cta in"><div><p>โค้ดใหม่ทุกวัน ในห้อง</p><q>${P('g_giftbox',62)}โค้ดของขวัญ</q></div></div>`}
+<div class="wire"></div><div class="row">${pg(1,P('sp_dust',118),'เศษดาว 120','lg')}${pg(2,P('packet',92),'฿15,000')}${pg(3,P('g_giftbox',122),'ของพิเศษ')}${pg(4,`<img class="cd r" src="${RC[1]}">`,'การ์ด R')}${pg(5,P('g_khanom',126),'เค้กทั้งค่าย')}${pg(6,'<img class="cd" src="a/sr_g4_mali.webp">','การ์ด SR')}${pg(7,`<span data-wear="fw" data-id="kati" data-sz="184" data-px="128"></span><span data-wear="fw" data-id="mali" data-sz="184" data-px="128"></span>`,'ชุดพลุปีใหม่','big')}</div>
+<div class="ft">ทุกโค้ดใช้ได้ถึง <s>15 ม.ค.</s> มาช้าก็ทัน</div>`;
+await p.evaluate(([css,html])=>{document.getElementById('pm')?.remove();const d=document.createElement('div');d.id='pm';d.innerHTML='<style>'+css+'</style>'+html;document.body.appendChild(d);
+ d.querySelectorAll('[data-pic]').forEach(e=>{e.innerHTML=PIC(e.dataset.pic);const q=e.firstElementChild;if(q){q.style.width=e.dataset.w+'px';q.style.height='auto';}});
+ d.querySelectorAll('[data-wear]').forEach(e=>{e.innerHTML=invWear(e.dataset.id,e.dataset.wear,+e.dataset.px,true);const c=e.firstElementChild;c.style.width=e.dataset.sz+'px';c.style.height='auto';});if(typeof mountCanvases==='function')mountCanvases();},[css,html]);
+await p.evaluate(()=>{const i=document.querySelector('#pm .big i'),c=document.createElement('canvas');c.className='bst';c.width=86;c.height=40;i.prepend(c);const x=c.getContext('2d'),q=(X,Y,z,k)=>{x.fillStyle=k;x.fillRect(Math.round(X),Math.round(Y),z,z);};for(const [X,Y,R,k] of [[43,13,11,'#ffd34a'],[6,17,8,'#ff7ab8'],[80,16,8,'#7fd8ff']]){for(let j=0;j<10;j++){const a=j*.6283;q(X+Math.cos(a)*R,Y+Math.sin(a)*R,1,k);q(X+Math.cos(a)*R*.75,Y+Math.sin(a)*R*.75,1,'#fff6cf');q(X+Math.cos(a+.3)*R*.45,Y+Math.sin(a+.3)*R*.45,1,k);}q(X,Y,1,'#fff');}});await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(3200);
+/* wait for a moment when both fireworks are open */
+let best=0;for(let i=0;i<60;i++){await p.evaluate(()=>{document.querySelectorAll('#pm .big [data-wear]').forEach(e=>{e.innerHTML=invWear(e.dataset.id,e.dataset.wear,+e.dataset.px,true);const c=e.firstElementChild;c.style.width=e.dataset.sz+'px';c.style.height='auto';});mountCanvases();});await p.waitForTimeout(60);const n=await p.evaluate(()=>[...document.querySelectorAll('#pm .big [data-wear] canvas')].reduce((a,c)=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height*.5|0),W=c.width;let n=0;for(let i=3;i<d.data.length;i+=4){const x=(i>>2)%W;if(x<W*.24||x>W*.76)n+=d.data[i]>120;}return a*n+n;},0));if(n>best){best=n;await p.screenshot({path:`/home/claude/ny7b/${k}.png`});}await p.waitForTimeout(110);}
+console.log(k,best);}
+await b.close();})();
