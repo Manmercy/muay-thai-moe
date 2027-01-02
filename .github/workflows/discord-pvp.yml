@@ -1,0 +1,38 @@
+name: Rin announces the shadow battle prizes
+# Man 3 Jan 2027, 01:13: a PvP post on a day with nothing else. Mon 11 Jan 2027, 20:00 Thai time, announcement room, tags nobody.
+# Scheduled runs arrive hours late, so several are asked for; an early one waits for the hour, and a post already in the room is not sent again. To cancel: disable this workflow.
+on:
+  schedule:
+    - cron: '31 7 11 1 *'
+    - cron: '47 8 11 1 *'
+    - cron: '9 10 11 1 *'
+    - cron: '23 11 11 1 *'
+    - cron: '41 12 11 1 *'
+    - cron: '17 13 11 1 *'
+    - cron: '43 14 11 1 *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = look at the room, send nothing · send = wait for the hour and post once'
+        default: check
+        type: choice
+        options: [check, send]
+permissions:
+  contents: read
+concurrency:
+  group: discord-pvp
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Post
+        env:
+          DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
+          MODE: ${{ inputs.mode || 'send' }}
+        run: node tools/discord-announce.js discord/news/announce_2027-01-11-pvp.json "--$MODE"
