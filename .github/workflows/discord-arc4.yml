@@ -1,34 +1,45 @@
 name: Rin announces the four regions
-# Man (29 Dec 2026): Rin's post with the four champions in the announcement room when the chapter opens, 30 Dec 2026 18:00 Thailand time.
-# Scheduled runs arrive 4-10 h late, so several are asked for; the script waits for 18:00, posts once and does nothing on any other day.
+# This branch only: two posts set by Man on 2 Jan 2027 (see tools/discord-arc4.js). A job may run six hours at most, so the long wait is split.
 on:
-  schedule:
-    - cron: '13 21 29 12 *'
-    - cron: '37 23 29 12 *'
-    - cron: '19 1 30 12 *'
-    - cron: '43 2 30 12 *'
-    - cron: '11 4 30 12 *'
-    - cron: '39 5 30 12 *'
-    - cron: '17 7 30 12 *'
-    - cron: '47 8 30 12 *'
-    - cron: '23 10 30 12 *'
-    - cron: '9 11 30 12 *'
-    - cron: '41 12 30 12 *'
-    - cron: '53 13 30 12 *'
   workflow_dispatch:
     inputs:
+      post:
+        default: dream
+        type: choice
+        options: [dream, codes]
       mode:
-        description: 'check = look at the room, send nothing · send = post (waits for 18:00 if it is earlier that day)'
+        description: 'check = look at the room, send nothing · send = wait for the hour and post once'
         default: check
         type: choice
         options: [check, send]
 permissions:
   contents: read
 concurrency:
-  group: arc4-announce
+  group: rin-${{ inputs.post }}-${{ inputs.mode }}
   cancel-in-progress: false
 jobs:
+  w1:
+    if: ${{ inputs.mode == 'send' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Wait
+        run: |
+          at=$(date -d '2027-01-0${{ inputs.post == 'dream' && '3 12' || '4 20' }}:00 +0700' +%s); left=$((at - 2400 - $(date +%s))); [ $left -gt 20400 ] && left=20400
+          echo "waiting $left seconds"; if [ $left -gt 0 ]; then sleep $left; fi
+  w2:
+    needs: w1
+    if: ${{ inputs.mode == 'send' && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Wait
+        run: |
+          at=$(date -d '2027-01-0${{ inputs.post == 'dream' && '3 12' || '4 20' }}:00 +0700' +%s); left=$((at - 2400 - $(date +%s))); [ $left -gt 20400 ] && left=20400
+          echo "waiting $left seconds"; if [ $left -gt 0 ]; then sleep $left; fi
   post:
+    needs: [w1, w2]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 358
     steps:
@@ -39,5 +50,4 @@ jobs:
       - name: Post
         env:
           DISCORD_COACH_APP: ${{ secrets.DISCORD_COACH_APP }}
-          MODE: ${{ inputs.mode || 'send' }}
-        run: node tools/discord-arc4.js --$MODE
+        run: node tools/discord-arc4.js ${{ inputs.post }} --${{ inputs.mode }}
