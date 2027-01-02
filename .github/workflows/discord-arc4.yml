@@ -25,7 +25,7 @@ jobs:
     steps:
       - name: Wait
         run: |
-          at=$(date -d '2027-01-0${{ inputs.post == 'dream' && '3 12' || '4 20' }}:00 +0700' +%s); left=$((at - 2400 - $(date +%s))); [ $left -gt 20400 ] && left=20400
+          at=$(date -d '2027-01-0${{ inputs.post == 'dream' && '3 12' || '3 21' }}:00 +0700' +%s); left=$((at - 2400 - $(date +%s))); [ $left -gt 20400 ] && left=20400
           echo "waiting $left seconds"; if [ $left -gt 0 ]; then sleep $left; fi
   w2:
     needs: w1
@@ -35,10 +35,30 @@ jobs:
     steps:
       - name: Wait
         run: |
-          at=$(date -d '2027-01-0${{ inputs.post == 'dream' && '3 12' || '4 20' }}:00 +0700' +%s); left=$((at - 2400 - $(date +%s))); [ $left -gt 20400 ] && left=20400
+          at=$(date -d '2027-01-0${{ inputs.post == 'dream' && '3 12' || '3 21' }}:00 +0700' +%s); left=$((at - 2400 - $(date +%s))); [ $left -gt 20400 ] && left=20400
+          echo "waiting $left seconds"; if [ $left -gt 0 ]; then sleep $left; fi
+  w3:
+    needs: w2
+    if: ${{ inputs.mode == 'send' && inputs.post == 'codes' && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Wait
+        run: |
+          at=$(date -d '2027-01-0${{ inputs.post == 'dream' && '3 12' || '3 21' }}:00 +0700' +%s); left=$((at - 2400 - $(date +%s))); [ $left -gt 20400 ] && left=20400
+          echo "waiting $left seconds"; if [ $left -gt 0 ]; then sleep $left; fi
+  w4:
+    needs: w3
+    if: ${{ inputs.mode == 'send' && inputs.post == 'codes' && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Wait
+        run: |
+          at=$(date -d '2027-01-0${{ inputs.post == 'dream' && '3 12' || '3 21' }}:00 +0700' +%s); left=$((at - 2400 - $(date +%s))); [ $left -gt 20400 ] && left=20400
           echo "waiting $left seconds"; if [ $left -gt 0 ]; then sleep $left; fi
   post:
-    needs: [w1, w2]
+    needs: [w1, w2, w3, w4]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 358
