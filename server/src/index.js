@@ -361,7 +361,9 @@ export default {
       if (p === "/pvp/top" && req.method === "GET") {
         const camp = String(url.searchParams.get("camp") || "");
         const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM pvp WHERE w + l > 0").first()).n;
-        const top = (await env.DB.prepare("SELECT name, r, w, l FROM pvp WHERE w + l > 0 ORDER BY r DESC, t LIMIT 10").all()).results;
+        // 3 Jan 2027 (Man): the board shows each camp's three in the clothes they wear now — only who they are and the outfit, never their numbers
+        const wear = j => { try { return JSON.parse(j).slice(0, 3).map(m => ({ id: m.id || "", o: m.o || "base", lv: m.lv || 1 })); } catch (e) { return []; } };
+        const top = (await env.DB.prepare("SELECT name, r, w, l, pw, team FROM pvp WHERE w + l > 0 ORDER BY r DESC, t LIMIT 10").all()).results.map(x => ({ ...x, team: wear(x.team) }));
         let me = null;
         if (/^[a-z0-9]{12,40}$/.test(camp)) {
           const r = await env.DB.prepare("SELECT r, w, l, t FROM pvp WHERE camp = ?").bind(camp).first();
